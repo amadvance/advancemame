@@ -118,6 +118,7 @@ adv_bool mame_game_working(const mame_game* game);
 const char* mame_game_resolution(const mame_game* game);
 const char* mame_game_resolutionclock(const mame_game* game);
 double mame_game_fps(const mame_game* game);
+double mame_emulated_time(void);
 unsigned mame_game_orientation(const mame_game* game);
 const char* mame_game_name(const mame_game* game);
 const char* mame_game_description(const mame_game* game);

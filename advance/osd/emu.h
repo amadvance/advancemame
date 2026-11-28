@@ -863,8 +863,9 @@ struct advance_video_state_context {
 	adv_bool fastest_flag; /**< Fastest active flag. */
 
 	/* Measure */
-	unsigned measure_counter; /**< Measure frame counter. */
 	adv_bool measure_flag; /**< Measure active flag. */
+	double measure_emu_start; /**< Emulated time at the start of the measure. */
+	double measure_emu_elapsed; /**< Emulated seconds at the end of the measure. */
 	target_clock_t measure_start; /**< Start of the measure. */
 	target_clock_t measure_stop; /**< End of the measure. */
 

@@ -329,12 +329,13 @@ static void video_command(struct advance_video_context* context, struct advance_
 	hardware_simulate_input_idle(SIMULATE_KEY, SCRIPT_TIME_UNIT / context->state.game_fps);
 
 	if (context->state.measure_flag) {
-		if (context->state.measure_counter > 0) {
-			--context->state.measure_counter;
-			if (context->state.measure_counter == 0) {
-				context->state.measure_stop = target_clock();
+		if (context->state.measure_stop == 0) {
+			double emulated = mame_emulated_time() - context->state.measure_emu_start;
 
-				/* force the exit at the next frame */
+			/* Pause can still update the display while the emulated clock is stopped. */
+			if (emulated >= context->config.measure_time) {
+				context->state.measure_emu_elapsed = emulated;
+				context->state.measure_stop = target_clock();
 				CONTEXT.input.state.input_forced_exit_flag = 1;
 			}
 		}
@@ -1379,7 +1380,7 @@ void osd2_video_done(void)
 	if (context->state.measure_flag
 		&& context->state.measure_stop > context->state.measure_start) {
 		double elapsed = (double)(context->state.measure_stop - context->state.measure_start) / TARGET_CLOCKS_PER_SEC;
-		target_out("Average speed: %.2f%%\n", (unsigned)(context->config.measure_time * context->state.game_fps) / context->state.game_fps / elapsed * 100.0);
+		target_out("Average speed: %.2f%%\n", context->state.measure_emu_elapsed / elapsed * 100.0);
 		target_out("Elapsed seconds: %.2f\n", elapsed);
 	}
 	if (CONTEXT.record.config.debug_exit != 0
@@ -1509,8 +1510,10 @@ void osd_reset(void)
 	context->state.fastest_flag = context->state.fastest_limit != 0;
 
 	/* initialize the measure state */
-	context->state.measure_counter = context->config.measure_time * context->state.game_fps;
-	context->state.measure_flag = context->state.measure_counter != 0;
+	context->state.measure_flag = context->config.measure_time != 0;
+	if (context->state.measure_flag)
+		context->state.measure_emu_start = mame_emulated_time();
+	context->state.measure_stop = 0;
 	context->state.measure_start = target_clock();
 	/* Keep frame-limited timing continuous across resets, like its frame counter. */
 	if (CONTEXT.record.config.debug_exit != 0 && CONTEXT.record.state.debug_time_start == 0)
