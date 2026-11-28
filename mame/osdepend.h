@@ -230,16 +230,6 @@ void osd_joystick_end_calibration(void);
 
 ******************************************************************************/
 
-/* inp header */
-typedef struct _inp_header inp_header;
-struct _inp_header
-{
-	char name[9];      /* 8 bytes for game->name + NUL */
-	char version[3];   /* byte[0] = 0, byte[1] = version byte[2] = beta_version */
-	char reserved[20]; /* for future use, possible store game options? */
-};
-
-
 /* These values are returned by osd_get_path_info */
 enum
 {

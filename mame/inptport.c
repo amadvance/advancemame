@@ -121,6 +121,10 @@
 #define JOYDIR_LEFT_BIT		(1 << JOYDIR_LEFT)
 #define JOYDIR_RIGHT_BIT	(1 << JOYDIR_RIGHT)
 
+#define INPUT_LOG_DIGITAL	1
+#define INPUT_LOG_ANALOG	2
+#define INPUT_LOG_STAMP_WORDS	4
+#define INPUT_LOG_ANALOG_WORDS	4
 
 
 /*************************************
@@ -136,6 +140,8 @@ struct _analog_port_info
 	input_port_entry *	port;		/* pointer to the input port referenced */
 	INT32				accum;		/* accumulated value (including relative adjustments) */
 	INT32				previous;	/* previous adjusted value */
+	INT32				playback_sensitivity;
+	UINT8				playback_reverse;
 	INT32				minimum;	/* minimum adjusted value */
 	INT32				maximum;	/* maximum adjusted value */
 	double				scalepos;	/* scale factor to apply to positive adjusted values */
@@ -188,7 +194,6 @@ struct _input_port_info
 	UINT32				analogmask;	/* mask of all analog inputs */
 	UINT32				digital;	/* value from digital inputs */
 	UINT32				vblank;		/* value of all IPT_VBLANK bits */
-	UINT32				playback;	/* current playback override */
 	UINT8				has_custom;	/* do we have any custom ports? */
 	input_bit_info 		bit[MAX_BITS_PER_PORT]; /* info about each bit in the port */
 	analog_port_info *	analoginfo;	/* pointer to linked list of analog port info */
@@ -242,6 +247,11 @@ struct _input_port_init_params
 
 /* current value of all the ports */
 static input_port_info port_info[MAX_INPUT_PORTS];
+
+/* active port layout for the current input log */
+static unsigned input_log_port_count;
+static unsigned input_log_analog_size;
+static UINT32 *input_log_analog_data;
 
 /* additiona tracking information for special types of controls */
 static digital_joystick_info joystick_info[MAX_PLAYERS][DIGITAL_JOYSTICKS_PER_PLAYER];
@@ -979,6 +989,7 @@ static void input_port_save(int config_type, xml_data_node *parentnode);
 static void update_digital_joysticks(void);
 static void update_analog_port(int port);
 static void interpolate_analog_port(int port);
+static int input_log_analog(int playback);
 
 
 
@@ -1060,6 +1071,7 @@ static void input_port_postload(void)
 {
 	input_port_entry *port;
 	int portnum, bitnum;
+	unsigned analog_count = 0;
 	UINT32 mask;
 
 	/* reset the pointers */
@@ -1092,6 +1104,13 @@ static void input_port_postload(void)
 			port_info[portnum].bit[bitnum].port = port;
 			port_info[portnum].bit[bitnum].impulse = 0;
 			port_info[portnum].bit[bitnum++].last = 0;
+
+			if (port->type == IPT_VBLANK)
+			{
+				port_info[portnum].vblank ^= port->mask;
+				if (Machine->drv->vblank_duration == 0)
+					logerror("Warning: you are using IPT_VBLANK with vblank_duration = 0. You need to increase vblank_duration for IPT_VBLANK to work.\n");
+			}
 
 			/* if this is a custom input, add it to the list */
 			if (port->custom != NULL)
@@ -1210,6 +1229,7 @@ static void input_port_postload(void)
 				/* hook in the list */
 				info->next = port_info[portnum].analoginfo;
 				port_info[portnum].analoginfo = info;
+				analog_count++;
 			}
 
 			/* if this is a digital joystick port, update info on it */
@@ -1220,6 +1240,20 @@ static void input_port_postload(void)
 				info->inuse = 1;
 			}
 		}
+	}
+
+	input_log_port_count = portnum + 1;
+	input_log_analog_data = NULL;
+	if (analog_count && (Machine->record_file || Machine->playback_file))
+	{
+		input_log_analog_size = INPUT_LOG_STAMP_WORDS + INPUT_LOG_ANALOG_WORDS * analog_count;
+		input_log_analog_data = auto_malloc(input_log_analog_size * sizeof(*input_log_analog_data));
+
+		/* CPU reset and the first digital update can read the initial analog state. */
+		if (Machine->playback_file)
+			input_log_analog(1);
+		if (Machine->record_file)
+			input_log_analog(0);
 	}
 
 	/* run an initial update */
@@ -2111,45 +2145,147 @@ profiler_mark(PROFILER_END);
 
 /*************************************
  *
- *  Playback/record helper
+ *  Input log
  *
  *************************************/
 
-static void update_playback_record(int portnum, UINT32 portvalue)
+static void input_playback_stop(const char *reason)
 {
-	/* handle playback */
-	if (Machine->playback_file != NULL)
+	/* The caller that opened the file retains ownership until shutdown. */
+	Machine->playback_file = NULL;
+	logerror("%s\n", reason);
+	ui_popup("%s", reason);
+}
+
+static void input_log_stamp(UINT32 *data, UINT32 phase)
+{
+	mame_time now = mame_timer_get_time();
+
+	/* Tag each sample by its emulated time and its position within the frame. */
+	data[0] = BIG_ENDIANIZE_INT32(phase);
+	data[1] = BIG_ENDIANIZE_INT32(now.seconds);
+	data[2] = BIG_ENDIANIZE_INT32((UINT64)now.subseconds >> 32);
+	data[3] = BIG_ENDIANIZE_INT32(now.subseconds);
+}
+
+static int input_log_read(UINT32 *data, unsigned words, UINT32 phase)
+{
+	UINT32 stamp[INPUT_LOG_STAMP_WORDS];
+	UINT32 size = words * sizeof(*data);
+	UINT32 bytes = mame_fread(Machine->playback_file, data, size);
+
+	if (bytes != size)
 	{
-		UINT32 result;
+		if (bytes == 0 && mame_feof(Machine->playback_file))
+			input_playback_stop("Input playback finished");
+		else
+			input_playback_stop("Input playback could not read a complete sample");
+		return 0;
+	}
 
-		/* a successful read goes into the playback field which overrides everything else */
-		if (mame_fread(Machine->playback_file, &result, sizeof(result)) == sizeof(result))
-			portvalue = port_info[portnum].playback = BIG_ENDIANIZE_INT32(result);
+	input_log_stamp(stamp, phase);
+	if (memcmp(data, stamp, sizeof(stamp)) != 0)
+	{
+		input_playback_stop("Input playback out of sync");
+		return 0;
+	}
 
-		/* a failure causes us to close the playback file and stop playback */
+	return 1;
+}
+
+static void input_log_write(UINT32 *data, unsigned words, UINT32 phase)
+{
+	UINT32 size = words * sizeof(*data);
+
+	input_log_stamp(data, phase);
+	if (mame_fwrite(Machine->record_file, data, size) != size)
+	{
+		Machine->record_file = NULL;
+		logerror("Error writing the input recording\n");
+		ui_popup("Error writing the input recording");
+	}
+}
+
+static int input_log_digital(int playback)
+{
+	UINT32 data[INPUT_LOG_STAMP_WORDS + 2 * MAX_INPUT_PORTS];
+	unsigned words = INPUT_LOG_STAMP_WORDS + 2 * input_log_port_count;
+	UINT32 *value = data + INPUT_LOG_STAMP_WORDS;
+	unsigned portnum;
+
+	if (playback && !input_log_read(data, words, INPUT_LOG_DIGITAL))
+		return 0;
+
+	for (portnum = 0; portnum < input_log_port_count; portnum++, value += 2)
+	{
+		input_port_info *port = &port_info[portnum];
+
+		if (playback)
+		{
+			port->defvalue = BIG_ENDIANIZE_INT32(value[0]);
+			port->digital = BIG_ENDIANIZE_INT32(value[1]);
+		}
 		else
 		{
-			mame_fclose(Machine->playback_file);
-			Machine->playback_file = NULL;
+			value[0] = BIG_ENDIANIZE_INT32(port->defvalue);
+			value[1] = BIG_ENDIANIZE_INT32(port->digital);
 		}
 	}
 
-	/* handle recording */
-	if (Machine->record_file != NULL)
+	if (!playback)
+		input_log_write(data, words, INPUT_LOG_DIGITAL);
+	return 1;
+}
+
+static int input_log_analog(int playback)
+{
+	UINT32 *value = input_log_analog_data + INPUT_LOG_STAMP_WORDS;
+	unsigned portnum;
+
+	if (playback)
 	{
-		UINT32 result = BIG_ENDIANIZE_INT32(portvalue);
+		unsigned word;
 
-		/* a successful write just works */
-		if (mame_fwrite(Machine->record_file, &result, sizeof(result)) == sizeof(result))
-			;
+		if (!input_log_read(input_log_analog_data, input_log_analog_size, INPUT_LOG_ANALOG))
+			return 0;
 
-		/* a failure causes us to close the record file and stop recording */
-		else
+		/* Validate every calibration before replacing any live input state. */
+		for (word = INPUT_LOG_STAMP_WORDS; word < input_log_analog_size; word += INPUT_LOG_ANALOG_WORDS)
 		{
-			mame_fclose(Machine->record_file);
-			Machine->record_file = NULL;
+			INT32 sensitivity = BIG_ENDIANIZE_INT32(input_log_analog_data[word + 2]);
+			UINT32 reverse = BIG_ENDIANIZE_INT32(input_log_analog_data[word + 3]);
+			if (sensitivity <= 0 || reverse > 1)
+			{
+				input_playback_stop("Invalid analog calibration in input playback");
+				return 0;
+			}
 		}
 	}
+
+	for (portnum = 0; portnum < input_log_port_count; portnum++)
+	{
+		analog_port_info *info;
+		for (info = port_info[portnum].analoginfo; info; info = info->next, value += INPUT_LOG_ANALOG_WORDS)
+			if (playback)
+			{
+				info->accum = BIG_ENDIANIZE_INT32(value[0]);
+				info->previous = BIG_ENDIANIZE_INT32(value[1]);
+				info->playback_sensitivity = BIG_ENDIANIZE_INT32(value[2]);
+				info->playback_reverse = BIG_ENDIANIZE_INT32(value[3]);
+			}
+			else
+			{
+				/* A simultaneous recording must use the calibration seen by the game. */
+				value[0] = BIG_ENDIANIZE_INT32(info->accum);
+				value[1] = BIG_ENDIANIZE_INT32(info->previous);
+				value[2] = BIG_ENDIANIZE_INT32(Machine->playback_file ? info->playback_sensitivity : info->port->analog.sensitivity);
+				value[3] = BIG_ENDIANIZE_INT32(Machine->playback_file ? info->playback_reverse : info->port->analog.reverse);
+			}
+	}
+
+	if (!playback)
+		input_log_write(input_log_analog_data, input_log_analog_size, INPUT_LOG_ANALOG);
+	return 1;
 }
 
 
@@ -2183,19 +2319,17 @@ void input_port_update_defaults(void)
 
 /*************************************
  *
- *  VBLANK start routine
+ *  Digital input sampling
  *
  *************************************/
 
-void input_port_vblank_start(void)
+static void input_port_update_digital(void)
 {
 	int ui_visible = ui_is_setup_active() || ui_is_onscrd_active();
 	int portnum, bitnum;
 
 	/* AdvanceMAME: Never disable the input port. */
 	ui_visible = 0;
-
-profiler_mark(PROFILER_INPUT);
 
 	/* update the digital joysticks first */
 	update_digital_joysticks();
@@ -2209,17 +2343,7 @@ profiler_mark(PROFILER_INPUT);
 		input_port_info *portinfo = &port_info[portnum];
 		input_bit_info *info;
 
-		/* compute the VBLANK mask */
-		portinfo->vblank = 0;
-		for (bitnum = 0, info = &portinfo->bit[0]; bitnum < MAX_BITS_PER_PORT && info->port; bitnum++, info++)
-			if (info->port->type == IPT_VBLANK)
-			{
-				portinfo->vblank ^= info->port->mask;
-				if (Machine->drv->vblank_duration == 0)
-					logerror("Warning: you are using IPT_VBLANK with vblank_duration = 0. You need to increase vblank_duration for IPT_VBLANK to work.\n");
-			}
-
-		/* now loop back and modify based on the inputs */
+		/* build the digital value from the host inputs */
 		portinfo->digital = 0;
 		for (bitnum = 0, info = &portinfo->bit[0]; bitnum < MAX_BITS_PER_PORT && info->port; bitnum++, info++)
 			if (input_port_condition(info->port))
@@ -2291,7 +2415,7 @@ profiler_mark(PROFILER_INPUT);
 					}
 				}
 
-				/* note that analog ports are handled instantaneously at port read time */
+				/* Analog controls are sampled at the end of VBLANK. */
 			}
 	}
 
@@ -2299,6 +2423,27 @@ profiler_mark(PROFILER_INPUT);
 	/* less MESS to MESSy things */
 	inputx_update();
 #endif
+}
+
+
+
+/*************************************
+ *
+ *  VBLANK start routine
+ *
+ *************************************/
+
+void input_port_vblank_start(void)
+{
+	int portnum;
+
+profiler_mark(PROFILER_INPUT);
+
+	/* Restore the sampled inputs before change callbacks observe this frame. */
+	if (!Machine->playback_file || !input_log_digital(1))
+		input_port_update_digital();
+	if (Machine->record_file)
+		input_log_digital(0);
 
 	/* call changed handlers */
 	for (portnum = 0; portnum < MAX_INPUT_PORTS; portnum++)
@@ -2317,17 +2462,10 @@ profiler_mark(PROFILER_INPUT);
 			port_info[portnum].changed_last_value = newvalue;
 		}
 
-	/* handle playback/record */
+	/* Keep the regular VBLANK poll of hardware-provided inputs. */
 	for (portnum = 0; portnum < MAX_INPUT_PORTS; portnum++)
-	{
-		/* analog ports automatically update on every read */
-		if (port_info[portnum].analoginfo)
+		if (port_info[portnum].custominfo)
 			readinputport(portnum);
-
-		/* non-analog ports must be manually updated */
-		else
-			update_playback_record(portnum, readinputport(portnum));
-	}
 
 profiler_mark(PROFILER_END);
 }
@@ -2343,14 +2481,20 @@ profiler_mark(PROFILER_END);
 void input_port_vblank_end(void)
 {
 	int ui_visible = ui_is_setup_active() || ui_is_onscrd_active();
-	int port;
+	int played;
 
 profiler_mark(PROFILER_INPUT);
 
-	/* update all analog ports if the UI isn't visible */
-	if (!ui_visible)
+	/* Keep analog samples at their original phase for mid-frame interpolation. */
+	played = Machine->playback_file && input_log_analog_data && input_log_analog(1);
+	if (!played && !ui_visible)
+	{
+		int port;
 		for (port = 0; port < MAX_INPUT_PORTS; port++)
 			update_analog_port(port);
+	}
+	if (Machine->record_file && input_log_analog_data)
+		input_log_analog(0);
 
 profiler_mark(PROFILER_END);
 }
@@ -2448,15 +2592,14 @@ static void update_digital_joysticks(void)
  *
  *************************************/
 
-INLINE INT32 apply_analog_min_max(const analog_port_info *info, INT32 value)
+INLINE INT32 apply_analog_min_max(const analog_port_info *info, INT32 value, INT32 sensitivity)
 {
-	const input_port_entry *port = info->port;
 	INT32 adjmax, adjmin;
 
 	/* take the analog minimum and maximum values and apply the inverse of the */
 	/* sensitivity so that we can clamp against them before applying sensitivity */
-	adjmin = APPLY_INVERSE_SENSITIVITY(info->minimum, port->analog.sensitivity);
-	adjmax = APPLY_INVERSE_SENSITIVITY(info->maximum, port->analog.sensitivity);
+	adjmin = APPLY_INVERSE_SENSITIVITY(info->minimum, sensitivity);
+	adjmax = APPLY_INVERSE_SENSITIVITY(info->maximum, sensitivity);
 
 	/* for absolute devices, clamp to the bounds absolutely */
 	if (info->absolute)
@@ -2499,7 +2642,7 @@ static void update_analog_port(int portnum)
 		int port_kind;
 
 		/* clamp the previous value to the min/max range and remember it */
-		info->previous = info->accum = apply_analog_min_max(info, info->accum);
+		info->previous = info->accum = apply_analog_min_max(info, info->accum, port->analog.sensitivity);
 
 		/* AdvanceMAME: Get the analog input for different players from the osd core. */
 		rawvalue = osd_get_analog_value(port->type, port->player, &analog_type);
@@ -2647,6 +2790,9 @@ profiler_mark(PROFILER_INPUT);
 	for (info = port_info[port].analoginfo; info != NULL; info = info->next)
 		if (input_port_condition(info->port))
 		{
+			int playback = Machine->playback_file != NULL;
+			INT32 sensitivity = playback ? info->playback_sensitivity : info->port->analog.sensitivity;
+			int reverse = playback ? info->playback_reverse : info->port->analog.reverse;
 			INT32 current;
 			INT32 value;
 
@@ -2657,15 +2803,15 @@ profiler_mark(PROFILER_INPUT);
 				current = info->accum;
 
 			/* apply the min/max and then the sensitivity */
-			current = apply_analog_min_max(info, current);
-			current = APPLY_SENSITIVITY(current, info->port->analog.sensitivity);
+			current = apply_analog_min_max(info, current, sensitivity);
+			current = APPLY_SENSITIVITY(current, sensitivity);
 
 			/* apply special reversal rules for pedals */
 			if (info->pedal)
-				current = !info->port->analog.reverse ? (info->maximum - current) : (-info->minimum + current);
+				current = !reverse ? (info->maximum - current) : (-info->minimum + current);
 
 			/* apply standard reversal rules for everything else */
-			else if (info->port->analog.reverse)
+			else if (reverse)
 				current = -current;
 
 			/* map differently for positive and negative values */
@@ -2712,14 +2858,6 @@ UINT32 readinputport(int port)
 
 	/* compute the current result: default value XOR the digital, merged with the analog */
 	result = ((portinfo->defvalue ^ portinfo->digital) & ~portinfo->analogmask) | portinfo->analog;
-
-	/* if we have analog data, update the recording state */
-	if (port_info[port].analoginfo)
-		update_playback_record(port, result);
-
-	/* if we're playing back, use the recorded value for inputs instead */
-	if (Machine->playback_file != NULL)
-		result = portinfo->playback;
 
 	/* handle VBLANK bits after inputs */
 	if (portinfo->vblank)
@@ -2778,6 +2916,7 @@ int input_port_analog_state_get(input_port_analog_state *map, int max)
 		for (info = port_info[portnum].analoginfo; info != NULL; info = info->next)
 		{
 			const input_port_entry *port = info->port;
+			INT32 sensitivity = Machine->playback_file ? info->playback_sensitivity : port->analog.sensitivity;
 			INT32 current;
 
 			if (mac >= max)
@@ -2786,20 +2925,20 @@ int input_port_analog_state_get(input_port_analog_state *map, int max)
 			if (!input_port_condition(port) || !input_port_active(port))
 				continue;
 
-			current = apply_analog_min_max(info, info->accum);
+			current = apply_analog_min_max(info, info->accum, sensitivity);
 
 			map[mac].port = port;
-			map[mac].delta = APPLY_SENSITIVITY(info->accum - info->previous, port->analog.sensitivity);
+			map[mac].delta = APPLY_SENSITIVITY(info->accum - info->previous, sensitivity);
 
 			if (info->absolute)
 			{
-				map[mac].value = APPLY_SENSITIVITY(current, port->analog.sensitivity);
+				map[mac].value = APPLY_SENSITIVITY(current, sensitivity);
 			}
 			else
 			{
 				/* relative controls wrap around, report the position as a fraction of the full range */
-				INT32 adjmin = APPLY_INVERSE_SENSITIVITY(info->minimum, port->analog.sensitivity);
-				INT32 adjmax = APPLY_INVERSE_SENSITIVITY(info->maximum, port->analog.sensitivity);
+				INT32 adjmin = APPLY_INVERSE_SENSITIVITY(info->minimum, sensitivity);
+				INT32 adjmax = APPLY_INVERSE_SENSITIVITY(info->maximum, sensitivity);
 				if (adjmax > adjmin)
 					map[mac].value = (INT32)((INT64)(current - adjmin) * 65536 / (adjmax - adjmin));
 				else

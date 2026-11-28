@@ -632,14 +632,36 @@ adv_bool mame_is_game_relative(const char* relative, const mame_game* game)
 	return 0;
 }
 
+#define INPUT_LOG_MAGIC "ADVINP1"
+
+struct input_log_header {
+	char magic[sizeof(INPUT_LOG_MAGIC)];
+	char game[DRIVER_NAME_MAX + 1];
+};
+
+static adv_bool input_log_header_valid(const struct input_log_header* header, const char* file)
+{
+	if (memcmp(header->magic, INPUT_LOG_MAGIC, sizeof(header->magic)) != 0) {
+		target_err("Unsupported input playback format in '%s'. Record a new input file.\n", file);
+		return 0;
+	}
+	if (!header->game[0] || !memchr(header->game, 0, sizeof(header->game))) {
+		target_err("Invalid game name in the input playback file '%s'.\n", file);
+		return 0;
+	}
+	return 1;
+}
+
 /**
  * Look for a game specification in a playback file.
  */
 const struct mame_game* mame_playback_look(const char* file)
 {
-	inp_header ih;
+	struct input_log_header header;
 	void* playback;
 	osd_file_error error;
+	const struct mame_game* game;
+	unsigned i;
 
 	playback = osd_fopen(FILETYPE_INPUTLOG, 0, file, "rb", &error);
 	if (!playback) {
@@ -648,7 +670,7 @@ const struct mame_game* mame_playback_look(const char* file)
 	}
 
 	/* read playback header */
-	if (osd_fread(playback, &ih, sizeof(inp_header)) != sizeof(inp_header)) {
+	if (osd_fread(playback, &header, sizeof(header)) != sizeof(header)) {
 		osd_fclose(playback);
 		target_err("Error reading the input playback file '%s'.\n", file);
 		return 0;
@@ -656,27 +678,16 @@ const struct mame_game* mame_playback_look(const char* file)
 
 	osd_fclose(playback);
 
-	if (!isalnum(ih.name[0])) {
-		target_err("No game specified in the playback file '%s'.\n", file);
+	if (!input_log_header_valid(&header, file))
 		return 0;
-	} else {
-		unsigned i;
-		const struct mame_game* game = mame_game_at(0);
 
-		for (i = 0; game != 0; ++i) {
-			if (strcmp(mame_game_name(game), ih.name) == 0) {
-				break;
-			}
-			game = mame_game_at(i + 1);
-		}
-
-		if (!game) {
-			target_err("Unknown game '%s' specified in the playback file.\n", ih.name);
-			return 0;
-		}
-
-		return game;
+	for (i = 0; (game = mame_game_at(i)) != 0; ++i) {
+		if (strcmp(mame_game_name(game), header.game) == 0)
+			return game;
 	}
+
+	target_err("Unknown game '%s' specified in the playback file.\n", header.game);
+	return 0;
 }
 
 #ifdef MAME_DEBUG
@@ -795,6 +806,68 @@ void debug_watch_hook(int space, offs_t address, unsigned size, UINT64 data, int
 }
 #endif
 
+static int input_log_open(const struct mame_option* advance)
+{
+	const char* playback = advance->playback_file_buffer;
+	const char* record = advance->record_file_buffer;
+	const char* game = mame_game_name(advance->game);
+	struct input_log_header header;
+
+	if (*playback && strcmp(playback, record) == 0) {
+		target_err("Use different files for input recording and playback.\n");
+		return -1;
+	}
+
+	/* validate the playback before opening the recording for writing */
+	if (*playback) {
+		log_std(("glue: opening playback file %s\n", playback));
+		options.playback = mame_fopen(playback, 0, FILETYPE_INPUTLOG, 0);
+		if (!options.playback) {
+			target_err("Error opening the input playback file '%s'.\n", playback);
+			goto error;
+		}
+		if (mame_fread(options.playback, &header, sizeof(header)) != sizeof(header)) {
+			target_err("Error reading the input playback file '%s'.\n", playback);
+			goto error;
+		}
+		if (!input_log_header_valid(&header, playback))
+			goto error;
+		if (strcmp(header.game, game) != 0) {
+			target_err("The playback game '%s' and the requested game '%s' don't match.\n", header.game, game);
+			goto error;
+		}
+	}
+
+	if (*record) {
+		log_std(("glue: opening record file %s\n", record));
+		options.record = mame_fopen(record, 0, FILETYPE_INPUTLOG, 1);
+		if (!options.record) {
+			target_err("Error opening the input record file '%s'.\n", record);
+			goto error;
+		}
+		memset(&header, 0, sizeof(header));
+		memcpy(header.magic, INPUT_LOG_MAGIC, sizeof(header.magic));
+		strncpy(header.game, game, sizeof(header.game) - 1);
+		if (mame_fwrite(options.record, &header, sizeof(header)) != sizeof(header)) {
+			target_err("Error writing the input record file '%s'.\n", record);
+			goto error;
+		}
+	}
+
+	return 0;
+
+error:
+	if (options.playback) {
+		mame_fclose(options.playback);
+		options.playback = 0;
+	}
+	if (options.record) {
+		mame_fclose(options.record);
+		options.record = 0;
+	}
+	return -1;
+}
+
 /**
  * Run a game
  */
@@ -894,85 +967,6 @@ int mame_game_run(struct advance_context* context, const struct mame_option* adv
 	options.debug_depth = 8;
 	options.controller = 0; /* no controller file to load */
 
-	if (advance->bios_buffer[0] == 0 || strcmp(advance->bios_buffer, "default") == 0)
-		options.bios = 0;
-	else
-		options.bios = strdup(advance->bios_buffer);
-
-	if (advance->language_file_buffer[0])
-		options.language_file = mame_fopen(0, advance->language_file_buffer, FILETYPE_LANGUAGE, 0);
-	else
-		options.language_file = 0;
-
-	if (advance->record_file_buffer[0]) {
-		inp_header ih;
-
-		log_std(("glue: opening record file %s\n", advance->record_file_buffer));
-
-		options.record = mame_fopen(advance->record_file_buffer, 0, FILETYPE_INPUTLOG, 1);
-		if (!options.record) {
-			target_err("Error opening the input record file '%s'.\n", advance->record_file_buffer);
-			return -1;
-		}
-
-		memset(&ih, 0, sizeof(inp_header));
-		strncpy(ih.name, mame_game_name(advance->game), 8);
-
-		ih.version[0] = 0;
-		ih.version[1] = 0;
-		ih.version[2] = 0;
-
-		if (mame_fwrite(options.record, &ih, sizeof(inp_header)) != sizeof(inp_header)) {
-			target_err("Error writing the input record file '%s'.\n", advance->record_file_buffer);
-			return -1;
-		}
-	} else
-		options.record = 0;
-
-	if (advance->playback_file_buffer[0]) {
-		inp_header ih;
-
-		log_std(("glue: opening playback file %s\n", advance->playback_file_buffer));
-
-		options.playback = mame_fopen(advance->playback_file_buffer, 0, FILETYPE_INPUTLOG, 0);
-		if (!options.playback) {
-			target_err("Error opening the input playback file '%s'.\n", advance->playback_file_buffer);
-			return -1;
-		}
-
-		/* read playback header */
-		if (mame_fread(options.playback, &ih, sizeof(inp_header)) != sizeof(inp_header)) {
-			target_err("Error reading the input playback file '%s'.\n", advance->playback_file_buffer);
-			return -1;
-		}
-
-		if (!isalnum(ih.name[0])) {
-			/* without header */
-			mame_fseek(options.playback, 0, SEEK_SET);
-		} else {
-			unsigned i;
-			const struct mame_game* game = mame_game_at(0);
-
-			for (i = 0; game != 0; ++i) {
-				if (strcmp(mame_game_name(game), ih.name) == 0) {
-					break;
-				}
-				game = mame_game_at(i + 1);
-			}
-
-			if (!game) {
-				target_err("Unknown game '%s' specified in the playback file.\n", ih.name);
-				return -1;
-			}
-
-			if (game != context->game) {
-				target_err("The playback game '%s' and the requested game '%s' don't match.\n", mame_game_name(game), mame_game_name(context->game));
-				return -1;
-			}
-		}
-	} else
-		options.playback = 0;
-
 #ifdef MESS
 	options.ram = advance->ram;
 	options.ui_flag = advance->ui_flag;
@@ -992,6 +986,17 @@ int mame_game_run(struct advance_context* context, const struct mame_option* adv
 	assert(drivers[game_index] != 0);
 	if (!drivers[game_index])
 		return -1;
+
+	if (input_log_open(advance) != 0)
+		return -1;
+
+	if (advance->bios_buffer[0] == 0 || strcmp(advance->bios_buffer, "default") == 0)
+		options.bios = 0;
+	else
+		options.bios = strdup(advance->bios_buffer);
+
+	if (advance->language_file_buffer[0])
+		options.language_file = mame_fopen(0, advance->language_file_buffer, FILETYPE_LANGUAGE, 0);
 
 	if (context->video.config.record_speed_flag)
 		GLUE.sound_speed = 1.0;
