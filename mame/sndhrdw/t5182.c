@@ -278,6 +278,12 @@ ADDRESS_MAP_END
 	// 30 R  coin inputs (bits 0 and 1, active high)
 	// 40  W external ROM banking? (the only 0 bit enables a ROM)
 	// 50  W test mode status flags (bit 0 = ROM test fail, bit 1 = RAM test fail, bit 2 = YM2151 IRQ not received)
+static READ8_HANDLER(t5182_coin_r)
+{
+	/* drivers without the T5182_COIN port use their own coin hack */
+	return readinputportbytag_safe(T5182COINPORT, 0);
+}
+
 ADDRESS_MAP_START( t5182_io, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
 	AM_RANGE(0x00, 0x00) AM_WRITE(YM2151_register_port_0_w)
@@ -287,5 +293,5 @@ ADDRESS_MAP_START( t5182_io, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x12, 0x12) AM_WRITE(t5182_ym2151_irq_ack_w)
 	AM_RANGE(0x13, 0x13) AM_WRITE(t5182_cpu_irq_ack_w)
 	AM_RANGE(0x20, 0x20) AM_READ(t5182_sharedram_semaphore_main_r)
-//    AM_RANGE(0x30, 0x30) AM_READ(port_tag_to_handler8(T5182COINPORT)) // incompatable code
+	AM_RANGE(0x30, 0x30) AM_READ(t5182_coin_r)
 ADDRESS_MAP_END
