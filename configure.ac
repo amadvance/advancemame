@@ -189,6 +189,7 @@ if test $ac_auto_cflags = yes; then
 			dnl Generic
 			AC_CHECK_CC_OPT([-march=native], [CFLAGS="$CFLAGS -march=native"], [])
 			AC_CHECK_CC_OPT([-fomit-frame-pointer], [CFLAGS="$CFLAGS -fomit-frame-pointer"], [])
+			AC_CHECK_CC_OPT([-fomit-frame-pointer], [CFLAGS="$CFLAGS -g"], [])
 		fi
 
 		dnl Code was written when compilers where not aggressively optimizing undefined behaviour about aliasing
