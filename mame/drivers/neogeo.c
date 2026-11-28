@@ -9225,4 +9225,4 @@ GAMEB( 2026, veilriot,   neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "T
 GAMEB( 2026, 1stdef,     neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "theSEGAshop", "1st Defence: The Final Upgrade", 0 )
 GAMEB( 2022, mslug5ast,  neogeo,   neogeo,   neogeo,  neogeo, mslug5ast, ROT0, "CB, Willnie", "Metal Slug Asteroids", 0 )
 
-GAMEB( 2026, fixfelng, 0, neogeo, neogeo_full, neogeo, neogeo, ROT270, "Zanac", "Fix-It Felix Jr. (Neo Geo)", 0 )
+GAMEB( 2026, fixfelng, fixfelc2, neogeo, neogeo_full, neogeo, neogeo, ROT270, "Zanac", "Fix-It Felix Jr. (Neo Geo)", 0 )
