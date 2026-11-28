@@ -312,6 +312,17 @@ static struct
 	te_rgb_coefficient tex_coef, src_coef;
 } m_blender;
 
+static struct
+{
+	UINT32 format, lod_base_bits[4];
+	UINT16 u_mask, v_mask, u_max, v_max, row_width;
+	UINT16 color_mask, alpha_mask;
+	UINT8 lod_max, texel_depth, texel_shift;
+	UINT8 color_depth, alpha_depth;
+	UINT8 filter, pip_offset, ssb_select, color_select, alpha_select;
+	bool lookup;
+} m_texture;
+
 static te_state m_state;
 
 static UINT32 m_pipram[PIP_RAM_WORDS];
@@ -329,12 +340,11 @@ static void te_walk_edges(UINT32 wrange);
 static void te_texcoord_gen(const te_raster_state *raster, UINT32 uw, UINT32 vw, UINT32 w,
 								UINT32 * uo, UINT32 * vo, UINT32 * wo);
 static UINT32 te_lod_calc(UINT32 u0, UINT32 v0, UINT32 u1, UINT32 v1);
-static UINT32 te_get_tram_bitdepth(void);
 static void te_get_texture_color(UINT32 u, UINT32 v, UINT32 lod,
 									UINT32 * r, UINT32 * g, UINT32 * b, UINT32 * a, UINT32 * s);
 static void te_addr_calc(UINT32 u, UINT32 v, UINT32 lod,
-							UINT32 * texaddr, UINT32 * texbit, UINT32 * tdepth);
-static void te_get_texel(UINT32 tex_addr, UINT32 tex_bit, UINT32 tdepth,
+							UINT32 * texaddr, UINT32 * texbit);
+static void te_get_texel(UINT32 tex_addr, UINT32 tex_bit,
 							UINT32 * r, UINT32 * g, UINT32 * b, UINT32 * a, UINT32 * ssb);
 static void te_texture_blend(
 	UINT32 ri, UINT32 gi, UINT32 bi, UINT32 ai,
@@ -1849,20 +1859,42 @@ static UINT32 te_lod_calc(UINT32 u0, UINT32 v0, UINT32 u1, UINT32 v1)
 	return 0;
 }
 
-static UINT32 te_get_tram_bitdepth(void)
+static void te_prepare_texture(void)
 {
-	const UINT32 tex_type = m_tm.tex_exptype;
+	const UINT32 address = m_tm.tex_addr_cntl;
+	const UINT32 format = m_tm.tex_exptype;
+	const UINT32 pip = m_tm.tex_pip_cntl;
 
-	UINT32 bitdepth = 0;
+	m_texture.lookup = !(m_gc.te_master_mode & TEMASTER_MODE_DTEXT) && (address & TXTADDRCNTL_LOOKUP_EN);
+	if (!m_texture.lookup)
+		return;
 
-	if (tex_type & TXTEXPFORM_COLORON)
-		bitdepth += (tex_type & TXTEXPFORM_CDEPTH_MASK) >> TXTEXPFORM_CDEPTH_SHIFT;
-	if (tex_type & TXTEXPFORM_ALPHAON)
-		bitdepth += (tex_type & TXTEXPFORM_ADEPTH_MASK) >> TXTEXPFORM_ADEPTH_SHIFT;
-	if (tex_type & TXTEXPFORM_SSBON)
-		++bitdepth;
+	m_texture.u_mask = (m_tm.uv_mask & TXTUVMASK_UMASK_MASK) >> TXTUVMASK_UMASK_SHIFT;
+	m_texture.v_mask = (m_tm.uv_mask & TXTUVMASK_VMASK_MASK) >> TXTUVMASK_VMASK_SHIFT;
+	m_texture.u_max = ((m_tm.uv_max & TXTUVMAX_UMAX_MASK) >> TXTUVMAX_UMAX_SHIFT) & m_texture.u_mask;
+	m_texture.v_max = ((m_tm.uv_max & TXTUVMAX_VMAX_MASK) >> TXTUVMAX_VMAX_SHIFT) & m_texture.v_mask;
+	m_texture.row_width = m_texture.u_max + 1;
+	m_texture.lod_max = address & TXTADDRCNTL_LODMAX_MASK;
+	m_texture.lod_base_bits[0] = m_tm.tex_lod_base0 << 3;
+	m_texture.lod_base_bits[1] = m_tm.tex_lod_base1 << 3;
+	m_texture.lod_base_bits[2] = m_tm.tex_lod_base2 << 3;
+	m_texture.lod_base_bits[3] = m_tm.tex_lod_base3 << 3;
 
-	return bitdepth;
+	m_texture.format = format;
+	m_texture.color_depth = (format & TXTEXPFORM_CDEPTH_MASK) >> TXTEXPFORM_CDEPTH_SHIFT;
+	m_texture.alpha_depth = (format & TXTEXPFORM_ADEPTH_MASK) >> TXTEXPFORM_ADEPTH_SHIFT;
+	m_texture.color_mask = (1U << m_texture.color_depth) - 1;
+	m_texture.alpha_mask = (1U << m_texture.alpha_depth) - 1;
+	m_texture.texel_depth = (format & TXTEXPFORM_COLORON ? m_texture.color_depth : 0)
+		+ (format & TXTEXPFORM_ALPHAON ? m_texture.alpha_depth : 0)
+		+ ((format & TXTEXPFORM_SSBON) != 0);
+	m_texture.texel_shift = (8U - m_texture.texel_depth) & 7;
+
+	m_texture.filter = (address >> TXTADDRCNTL_R12FILTERSEL_SHIFT) & TXTADDRCNTL_FILTERSEL_MASK;
+	m_texture.pip_offset = pip & TXTPIPCNTL_INDEX_OFFSET;
+	m_texture.ssb_select = (pip & TXTPIPCNTL_SSBSEL_MASK) >> TXTPIPCNTL_SSBSEL_SHIFT;
+	m_texture.color_select = (pip & TXTPIPCNTL_COLORSEL_MASK) >> TXTPIPCNTL_COLORSEL_SHIFT;
+	m_texture.alpha_select = (pip & TXTPIPCNTL_ALPHASEL_MASK) >> TXTPIPCNTL_ALPHASEL_SHIFT;
 }
 
 static void te_get_texture_color(UINT32 u, UINT32 v, UINT32 lod,
@@ -1870,17 +1902,15 @@ static void te_get_texture_color(UINT32 u, UINT32 v, UINT32 lod,
 {
 	UINT32 texaddr;
 	UINT32 texbit;
-	UINT32 texdepth = te_get_tram_bitdepth();
 
-	UINT32 filter = (m_tm.tex_addr_cntl >> TXTADDRCNTL_R12FILTERSEL_SHIFT) & TXTADDRCNTL_FILTERSEL_MASK;
-
-	switch (filter)
+	switch (m_texture.filter)
 	{
 		case TXTADDRCNTL_FILTERSEL_POINT:
 		case TXTADDRCNTL_FILTERSEL_LINEAR:
+		default:
 		{
-			te_addr_calc(u, v, lod, &texaddr, &texbit, &texdepth);
-			te_get_texel(texaddr, texbit, texdepth, r, g, b, a, s);
+			te_addr_calc(u, v, lod, &texaddr, &texbit);
+			te_get_texel(texaddr, texbit, r, g, b, a, s);
 			break;
 		}
 
@@ -1892,14 +1922,14 @@ static void te_get_texture_color(UINT32 u, UINT32 v, UINT32 lod,
 			UINT32 r2, g2, b2, a2, s2;
 			UINT32 r3, g3, b3, a3, s3;
 
-			te_addr_calc(u, v, lod, &texaddr, &texbit, &texdepth);
-			te_get_texel(texaddr, texbit, texdepth, &r0, &g0, &b0, &a0, &s0);
-			te_addr_calc(u + 0x10, v, lod, &texaddr, &texbit, &texdepth);
-			te_get_texel(texaddr, texbit, texdepth, &r1, &g1, &b1, &a1, &s1);
-			te_addr_calc(u, v + 0x10, lod, &texaddr, &texbit, &texdepth);
-			te_get_texel(texaddr, texbit, texdepth, &r2, &g2, &b2, &a2, &s2);
-			te_addr_calc(u + 0x10, v + 0x10, lod, &texaddr, &texbit, &texdepth);
-			te_get_texel(texaddr, texbit, texdepth, &r3, &g3, &b3, &a3, &s3);
+			te_addr_calc(u, v, lod, &texaddr, &texbit);
+			te_get_texel(texaddr, texbit, &r0, &g0, &b0, &a0, &s0);
+			te_addr_calc(u + 0x10, v, lod, &texaddr, &texbit);
+			te_get_texel(texaddr, texbit, &r1, &g1, &b1, &a1, &s1);
+			te_addr_calc(u, v + 0x10, lod, &texaddr, &texbit);
+			te_get_texel(texaddr, texbit, &r2, &g2, &b2, &a2, &s2);
+			te_addr_calc(u + 0x10, v + 0x10, lod, &texaddr, &texbit);
+			te_get_texel(texaddr, texbit, &r3, &g3, &b3, &a3, &s3);
 
 			UINT32 ufrac = u & 0xf;
 			UINT32 vfrac = v & 0xf;
@@ -1935,53 +1965,24 @@ static void te_get_texture_color(UINT32 u, UINT32 v, UINT32 lod,
 }
 
 static void te_addr_calc(UINT32 u, UINT32 v, UINT32 lod,
-							UINT32 * texaddr, UINT32 * texbit, UINT32 * tdepth)
+							UINT32 * texaddr, UINT32 * texbit)
 {
-	UINT32 u_mask = (m_tm.uv_mask & TXTUVMASK_UMASK_MASK) >> TXTUVMASK_UMASK_SHIFT;
-	UINT32 v_mask = (m_tm.uv_mask & TXTUVMASK_VMASK_MASK) >> TXTUVMASK_VMASK_SHIFT;
-	UINT32 u_max = (m_tm.uv_max & TXTUVMAX_UMAX_MASK) >> TXTUVMAX_UMAX_SHIFT;
-	UINT32 v_max = (m_tm.uv_max & TXTUVMAX_VMAX_MASK) >> TXTUVMAX_VMAX_SHIFT;
-
-	UINT32 u0 = u >> 4;
-	UINT32 v0 = v >> 4;
-
-	u0 = u0 & u_mask;
-	v0 = v0 & v_mask;
-
-	u_max &= u_mask;
-	v_max &= v_mask;
-
-	u0 = MIN(u0, u_max);
-	v0 = MIN(v0, v_max);
-
-	UINT32 lodmax = m_tm.tex_addr_cntl & TXTADDRCNTL_LODMAX_MASK;
-	UINT32 lod_shift = (lodmax - lod) & 3;
-
-	UINT32 voffset = (v0 * (u_max + 1)) << lod_shift;
-	UINT32 offset = (voffset + u0) >> lod_shift;
-
-	offset = offset * (*tdepth);
-
-	UINT32 base_addr = 0;
-
-	switch (lod)
-	{
-		case 0: base_addr = m_tm.tex_lod_base0; break;
-		case 1: base_addr = m_tm.tex_lod_base1; break;
-		case 2: base_addr = m_tm.tex_lod_base2; break;
-		case 3: base_addr = m_tm.tex_lod_base3; break;
-	}
-
-	UINT32 adsum = (base_addr << 3) + offset;
+	const UINT32 u0 = MIN((u >> 4) & m_texture.u_mask, m_texture.u_max);
+	const UINT32 v0 = MIN((v >> 4) & m_texture.v_mask, m_texture.v_max);
+	const UINT32 lod_shift = (m_texture.lod_max - lod) & 3;
+	const UINT32 voffset = (v0 * m_texture.row_width) << lod_shift;
+	const UINT32 offset = ((voffset + u0) >> lod_shift) * m_texture.texel_depth;
+	const UINT32 base = lod < 4 ? m_texture.lod_base_bits[lod] : 0;
+	const UINT32 adsum = base + offset;
 
 	(*texaddr) = adsum / 32;
 	(*texbit) = adsum & 31;
 }
 
-static void te_get_texel(UINT32 tex_addr, UINT32 tex_bit, UINT32 tdepth,
+static void te_get_texel(UINT32 tex_addr, UINT32 tex_bit,
 							UINT32 * r, UINT32 * g, UINT32 * b, UINT32 * a, UINT32 * ssb)
 {
-	const UINT32 tex_type = m_tm.tex_exptype;
+	const UINT32 tex_type = m_texture.format;
 
 	UINT8 rtex, gtex, btex, atex;
 	UINT8 ssbtex;
@@ -1993,29 +1994,19 @@ static void te_get_texel(UINT32 tex_addr, UINT32 tex_bit, UINT32 tdepth,
 
 	UINT32 texel = tram_data >> (tex_bit & ~7);
 
-	texel >>= (tex_bit ^ (8 - tdepth)) & 7;
+	texel >>= (tex_bit ^ m_texture.texel_shift) & 7;
 
-	UINT32 c_depth = (tex_type & TXTEXPFORM_CDEPTH_MASK) >> TXTEXPFORM_CDEPTH_SHIFT;
-	UINT32 a_depth = (tex_type & TXTEXPFORM_ADEPTH_MASK) >> TXTEXPFORM_ADEPTH_SHIFT;
-	UINT32 i_depth = c_depth;
+	const UINT32 c_depth = m_texture.color_depth;
+	const UINT32 a_depth = m_texture.alpha_depth;
 
-	if (tex_type & TXTEXPFORM_LITERAL)
+	if ((tex_type & (TXTEXPFORM_LITERAL | TXTEXPFORM_COLORON)) == (TXTEXPFORM_LITERAL | TXTEXPFORM_COLORON))
 	{
-		if (tex_type & TXTEXPFORM_COLORON)
-		{
-			UINT32 mask = (1 << c_depth) - 1;
-
-			btex = texel & mask;
-			texel >>= c_depth;
-			gtex = texel & mask;
-			texel >>= c_depth;
-			rtex = texel & mask;
-			texel >>= c_depth;
-		}
-		else
-		{
-			rtex = gtex = btex = 0;
-		}
+		btex = texel & m_texture.color_mask;
+		texel >>= c_depth;
+		gtex = texel & m_texture.color_mask;
+		texel >>= c_depth;
+		rtex = texel & m_texture.color_mask;
+		texel >>= c_depth;
 	}
 	else
 	{
@@ -2024,8 +2015,8 @@ static void te_get_texel(UINT32 tex_addr, UINT32 tex_bit, UINT32 tdepth,
 
 	if (tex_type & TXTEXPFORM_INDEXON)
 	{
-		UINT32 pipidx = texel & ((1 << i_depth) - 1);
-		UINT32 pipaddr = (m_tm.tex_pip_cntl & TXTPIPCNTL_INDEX_OFFSET) + pipidx;
+		UINT32 pipidx = texel & m_texture.color_mask;
+		UINT32 pipaddr = m_texture.pip_offset + pipidx;
 
 		UINT32 pipval = m_pipram[pipaddr & 0xff];
 
@@ -2035,7 +2026,7 @@ static void te_get_texel(UINT32 tex_addr, UINT32 tex_bit, UINT32 tdepth,
 		apip = (pipval >> 24) & 0x7f;
 		ssbpip = pipval >> 31;
 
-		texel >>= i_depth;
+		texel >>= c_depth;
 	}
 	else
 	{
@@ -2045,9 +2036,7 @@ static void te_get_texel(UINT32 tex_addr, UINT32 tex_bit, UINT32 tdepth,
 
 	if (tex_type & TXTEXPFORM_ALPHAON)
 	{
-		UINT32 mask = (1 << a_depth) - 1;
-
-		atex = texel & mask;
+		atex = texel & m_texture.alpha_mask;
 
 		if (a_depth == 4)
 			atex = (atex << 3) | (atex >> 1);
@@ -2064,7 +2053,7 @@ static void te_get_texel(UINT32 tex_addr, UINT32 tex_bit, UINT32 tdepth,
 	else
 		ssbtex = 0;
 
-	switch ((m_tm.tex_pip_cntl & TXTPIPCNTL_SSBSEL_MASK) >> TXTPIPCNTL_SSBSEL_SHIFT)
+	switch (m_texture.ssb_select)
 	{
 		case TXTPIPCNTL_SEL_CONSTANT:
 		{
@@ -2084,7 +2073,7 @@ static void te_get_texel(UINT32 tex_addr, UINT32 tex_bit, UINT32 tdepth,
 		}
 	}
 
-	switch ((m_tm.tex_pip_cntl & TXTPIPCNTL_COLORSEL_MASK) >> TXTPIPCNTL_COLORSEL_SHIFT)
+	switch (m_texture.color_select)
 	{
 		case TXTPIPCNTL_SEL_CONSTANT:
 		{
@@ -2110,7 +2099,7 @@ static void te_get_texel(UINT32 tex_addr, UINT32 tex_bit, UINT32 tdepth,
 		}
 	}
 
-	switch ((m_tm.tex_pip_cntl & TXTPIPCNTL_ALPHASEL_MASK) >> TXTPIPCNTL_ALPHASEL_SHIFT)
+	switch (m_texture.alpha_select)
 	{
 		case TXTPIPCNTL_SEL_CONSTANT:
 		{
@@ -2921,7 +2910,7 @@ static void te_walk_span(const te_raster_state *raster, te_blend_state *blend, U
 			w16 = (normalized_w >> 7) & 0xffff;
 		}
 
-		if (!(m_gc.te_master_mode & TEMASTER_MODE_DTEXT) && (m_tm.tex_addr_cntl & TXTADDRCNTL_LOOKUP_EN))
+		if (m_texture.lookup)
 		{
 			UINT32 u, v;
 
@@ -3030,7 +3019,7 @@ static void te_illegal_inst(void)
 
 static void te_execute(void)
 {
-	bool blender_prepared = false;
+	bool draw_prepared = false;
 #ifdef _OPENMP
 	bool parallel_draws = omp_get_max_threads() > 1;
 #endif
@@ -3056,7 +3045,7 @@ static void te_execute(void)
 				UINT32 offs = inst & 0xffff;
 				INT32 cnt = (inst >> 16) & 0xff;
 
-				blender_prepared = false;
+				draw_prepared = false;
 				while (cnt-- >= 0)
 				{
 					m2_te_write(offs >> 2, te_irp_fetch());
@@ -3084,10 +3073,11 @@ static void te_execute(void)
 				}
 
 				/* Register commands flush pending draws before changing the prepared state. */
-				if (!blender_prepared)
+				if (!draw_prepared)
 				{
+					te_prepare_texture();
 					te_prepare_blender();
-					blender_prepared = true;
+					draw_prepared = true;
 				}
 
 #ifdef _OPENMP
