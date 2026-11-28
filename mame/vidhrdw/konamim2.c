@@ -306,6 +306,7 @@ static struct
 	UINT32 src_origin;
 	UINT32 z_xoffs, z_yoffs, z_width, z_height;
 	UINT32 window_clip;
+	UINT32 dst_preserve_mask;
 	bool blend, source, depth;
 	UINT8 alu_op, alu_left_shift, alu_right_shift;
 	bool alu_saturate;
@@ -2350,6 +2351,7 @@ static void te_prepare_blender(void)
 	static const UINT8 right_shift[8] = { 0, 0, 0, 0, 0, 3, 2, 1 };
 	const UINT32 ctl = m_db.usergen_ctrl;
 	const UINT32 master = m_gc.te_master_mode;
+	const UINT32 dst_disabled = ~ctl & DBUSERGENCTL_DESTOUT_MASK;
 	const UINT32 divide = (m_db.alu_ctrl & DBALUCNTL_FINALDIVIDE_MASK) >> DBALUCNTL_FINALDIVIDE_SHIFT;
 	const UINT32 op = (m_db.alu_ctrl & DBALUCNTL_ALUOP_MASK) >> DBALUCNTL_ALUOP_SHIFT;
 
@@ -2360,6 +2362,18 @@ static void te_prepare_blender(void)
 	m_blender.win_ymin = (m_db.y_winclip & DBFBYWINCLIP_YMIN_MASK) >> DBFBYWINCLIP_YMIN_SHIFT;
 	m_blender.win_ymax = (m_db.y_winclip & DBFBYWINCLIP_YMAX_MASK) >> DBFBYWINCLIP_YMAX_SHIFT;
 	m_blender.window_clip = ctl & (DBUSERGENCTL_WCLIPINEN | DBUSERGENCTL_WCLIPOUTEN);
+
+	/* Only disabled output channels need bits from the old framebuffer pixel. */
+	if (m_db.dst_ctrl & DBDESTCNTL_32BPP)
+		m_blender.dst_preserve_mask = (dst_disabled & 8 ? 0xff000000U : 0)
+			| (dst_disabled & 4 ? 0x00ff0000U : 0)
+			| (dst_disabled & 2 ? 0x0000ff00U : 0)
+			| (dst_disabled & 1 ? 0x000000ffU : 0);
+	else
+		m_blender.dst_preserve_mask = (dst_disabled & 8 ? 0x8000 : 0)
+			| (dst_disabled & 4 ? 0x7c00 : 0)
+			| (dst_disabled & 2 ? 0x03e0 : 0)
+			| (dst_disabled & 1 ? 0x001f : 0);
 
 	m_blender.blend = (ctl & DBUSERGENCTL_BLENDEN) && !(master & TEMASTER_MODE_DBLEND);
 	m_blender.source = m_blender.blend && (ctl & DBUSERGENCTL_SRCINEN);
@@ -2402,44 +2416,27 @@ static void te_prepare_blender(void)
 
 static void te_write_dst_pixel(te_blend_state *blend)
 {
-	UINT32 mask = m_db.usergen_ctrl & DBUSERGENCTL_DESTOUT_MASK;
+	const UINT32 pixel = blend->y * m_db.dst_xstride + blend->x;
+	const UINT32 preserve = m_blender.dst_preserve_mask;
 
 	if (m_db.dst_ctrl & DBDESTCNTL_32BPP)
 	{
-		UINT32 dstaddr = m_db.dst_baseaddr + (blend->y * m_db.dst_xstride + blend->x) * sizeof(UINT32);
+		const UINT32 dstaddr = m_db.dst_baseaddr + pixel * sizeof(UINT32);
+		UINT32 out = ((UINT32)blend->dsb << 31) | ((UINT32)(blend->dst.a >> 1) << 24)
+			| (blend->dst.r << 16) | (blend->dst.g << 8) | blend->dst.b;
 
-		UINT32 old = m2_ram_dword(dstaddr);
-		UINT32 out = 0;
-
-		UINT8 sdsb_a = (old >> 24) & 0xff;
-		UINT8 sr = (old >> 16) & 0xff;
-		UINT8 sg = (old >> 8) & 0xff;
-		UINT8 sb = old & 0xff;
-
-		out |= (mask & 8 ? (blend->dsb << 7) | (blend->dst.a >> 1) : sdsb_a) << 24;
-		out |= (mask & 4 ? blend->dst.r : sr) << 16;
-		out |= (mask & 2 ? blend->dst.g : sg) << 8;
-		out |= mask & 1 ? blend->dst.b : sb;
-
+		if (preserve)
+			out = (out & ~preserve) | (m2_ram_dword(dstaddr) & preserve);
 		m2_ram_write_dword(dstaddr, out);
 	}
 	else
 	{
-		UINT32 dstaddr = m_db.dst_baseaddr + (blend->y * m_db.dst_xstride + blend->x) * sizeof(UINT16);
+		const UINT32 dstaddr = m_db.dst_baseaddr + pixel * sizeof(UINT16);
+		UINT16 out = (blend->dsb << 15) | ((blend->dst.r >> 3) << 10)
+			| ((blend->dst.g >> 3) << 5) | (blend->dst.b >> 3);
 
-		UINT16 old = m2_ram_word(dstaddr);
-		UINT16 out = 0;
-
-		UINT8 sdsb_a = (old >> 15) & 0x1;
-		UINT8 sr = (old >> 10) & 0x1f;
-		UINT8 sg = (old >> 5) & 0x1f;
-		UINT8 sb = old & 0x1f;
-
-		out |= (mask & 8 ? blend->dsb : sdsb_a) << 15;
-		out |= (mask & 4 ? blend->dst.r >> 3 : sr) << 10;
-		out |= (mask & 2 ? blend->dst.g >> 3 : sg) << 5;
-		out |= mask & 1 ? blend->dst.b >> 3 : sb;
-
+		if (preserve)
+			out = (out & ~preserve) | (m2_ram_word(dstaddr) & preserve);
 		m2_ram_write_word(dstaddr, out);
 	}
 }
