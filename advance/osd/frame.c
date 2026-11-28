@@ -1150,7 +1150,6 @@ static adv_error video_init_state(struct advance_video_context* context, struct 
 	context->state.fastest_limit = 0; /* initialize the fastest frame counter */
 	context->state.fastest_flag = 0; /* not active until the first reset call */
 
-	context->state.measure_counter = 0; /* initialize the measure frame counter */
 	context->state.measure_flag = 0; /* not active until the first reset call */
 	context->state.measure_start = 0;
 	context->state.measure_stop = 0;

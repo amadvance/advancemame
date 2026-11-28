@@ -2312,9 +2312,9 @@ Configuration
 	:misc_quiet yes | no
 
     misc_timetorun
-	Run the emulation only for the given number of seconds without
-	any throttling and at the exit print the number of real CPU
-	seconds used, followed by the emulation speed as a percentage.
+	Run for the given number of emulated seconds without throttling.
+	At exit, print the emulation speed as a percentage and the elapsed
+	wall-clock time.
 	Useful for benchmarking.
 
 	:misc_timetorun SECONDS

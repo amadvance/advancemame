@@ -199,6 +199,11 @@ double mame_game_fps(const mame_game* game)
 	return machine.frames_per_second;
 }
 
+double mame_emulated_time(void)
+{
+	return mame_time_to_double(mame_timer_get_time());
+}
+
 unsigned mame_game_orientation(const mame_game* game)
 {
 	const game_driver* driver = (const game_driver*)game;
