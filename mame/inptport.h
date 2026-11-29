@@ -716,6 +716,8 @@ void input_port_set_changed_callback(int port, UINT32 mask, void (*callback)(voi
 const char *port_type_to_token(int type, int player);
 int token_to_port_type(const char *string, int *player);
 
+extern int input_playback_finished;
+
 int input_port_type_pressed(int type, int player);
 int input_ui_pressed(int code);
 int input_ui_pressed_repeat(int code, int speed);

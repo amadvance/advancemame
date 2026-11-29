@@ -695,6 +695,14 @@ const struct mame_game* mame_playback_look(const char* file)
 	return 0;
 }
 
+/**
+ * Check if the input playback ended, completed or stopped by an error.
+ */
+adv_bool mame_is_playback_finished(void)
+{
+	return input_playback_finished != 0;
+}
+
 #ifdef MAME_DEBUG
 int debug_cpu_active = -2;
 int debug_break_active;
