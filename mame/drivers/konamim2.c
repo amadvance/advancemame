@@ -583,6 +583,7 @@ static VIDEO_UPDATE( m2_board )
 	UINT32 address = m2_vdl;
 	unsigned y = 0, start = 0, width = 0, xrepeat = 1, yrepeat = 1, pixel_bytes = 2;
 
+	m2_te_end_frame();
 	fillbitmap(bitmap, 0, cliprect);
 	if (m2_video_reset & 3)
 		return;
@@ -662,6 +663,12 @@ static VIDEO_UPDATE( m2_board )
 					visible->min_y + readinputportbytag(m2_gun_y_tag[gun]), cliprect, gun);
 		}
 	}
+}
+
+static VIDEO_EOF( m2_board )
+{
+	/* The Triangle Engine also finishes its work on frames without scanout. */
+	m2_te_end_frame();
 }
 
 static void m2_cde_irq(void)
@@ -1472,7 +1479,7 @@ static MACHINE_START( m2_board )
 	m2_id_timer = timer_alloc(m2_id_ready);
 	m2_dma[0].timer = timer_alloc(m2_dma_complete);
 	m2_dma[1].timer = timer_alloc(m2_dma_complete);
-	m2_te_init();
+	m2_te_init(m2_guns);
 	m2_dspp_init();
 	return 0;
 }
@@ -1551,6 +1558,7 @@ static MACHINE_DRIVER_START( m2_board )
 	MDRV_VISIBLE_AREA(126, 765, M2_VSTART, 259)
 	MDRV_PALETTE_LENGTH(32768)
 	MDRV_VIDEO_UPDATE(m2_board)
+	MDRV_VIDEO_EOF(m2_board)
 
 	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
 	MDRV_SOUND_ADD(CDDA, 0)

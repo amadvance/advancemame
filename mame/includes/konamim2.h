@@ -17,8 +17,9 @@ void m2_ram_parallel_begin(void);
 void m2_ram_parallel_end(void);
 #endif
 
-void m2_te_init(void);
+void m2_te_init(int defer_draws);
 void m2_te_reset(void);
+void m2_te_end_frame(void);
 UINT32 m2_te_read(offs_t offset);
 void m2_te_write(offs_t offset, UINT32 data);
 READ64_HANDLER( m2_te_tram_r );
