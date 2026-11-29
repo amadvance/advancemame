@@ -2149,10 +2149,14 @@ profiler_mark(PROFILER_END);
  *
  *************************************/
 
+/* set when the input playback ends, for the OSD to exit at that point */
+int input_playback_finished;
+
 static void input_playback_stop(const char *reason)
 {
 	/* The caller that opened the file retains ownership until shutdown. */
 	Machine->playback_file = NULL;
+	input_playback_finished = 1;
 	logerror("%s\n", reason);
 	ui_popup("%s", reason);
 }

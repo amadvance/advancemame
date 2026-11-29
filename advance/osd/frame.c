@@ -2061,6 +2061,9 @@ static void video_frame_game(struct advance_video_context* context, struct advan
 	/* Count emulated frames even when the video output is skipped. */
 	if (debug_frame) {
 		++record_context->state.debug_frame_counter;
+		/* with -debug_exit, also exit when the input playback ends, measuring up to this frame */
+		if (record_context->config.debug_exit != 0 && mame_is_playback_finished())
+			record_context->config.debug_exit = record_context->state.debug_frame_counter;
 		if (record_context->config.debug_exit != 0
 			&& record_context->state.debug_frame_counter >= record_context->config.debug_exit) {
 			record_context->state.debug_time_stop = target_clock();
