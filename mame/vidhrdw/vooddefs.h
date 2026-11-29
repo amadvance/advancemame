@@ -1881,9 +1881,12 @@ INLINE UINT32 normalize_color_path(UINT32 eff_color_path)
 
 INLINE UINT32 normalize_alpha_mode(UINT32 eff_alpha_mode)
 {
-	/* if not doing alpha testing, ignore the alpha function and ref value */
+	/* always ignore the alpha ref value, read at runtime by the alpha test */
+	eff_alpha_mode &= ~(0xff << 24);
+
+	/* if not doing alpha testing, ignore the alpha function */
 	if (!ALPHAMODE_ALPHATEST(eff_alpha_mode))
-		eff_alpha_mode &= ~((7 << 1) | (0xff << 24));
+		eff_alpha_mode &= ~(7 << 1);
 
 	/* if not doing alpha blending, ignore the source and dest blending factors */
 	if (!ALPHAMODE_ALPHABLEND(eff_alpha_mode))
@@ -2205,7 +2208,7 @@ do 																				\
 				goto skipdrawdepth;												\
 																				\
 			case 1:		/* alphaOP = less than */								\
-				if ((AA) >= ALPHAMODE_ALPHAREF(ALPHAMODE))						\
+				if ((AA) >= ALPHAMODE_ALPHAREF((VV)->reg[alphaMode].u))						\
 				{																\
 					(VV)->reg[fbiAfuncFail].u++;								\
 					goto skipdrawdepth;											\
@@ -2213,7 +2216,7 @@ do 																				\
 				break;															\
 																				\
 			case 2:		/* alphaOP = equal */									\
-				if ((AA) != ALPHAMODE_ALPHAREF(ALPHAMODE))						\
+				if ((AA) != ALPHAMODE_ALPHAREF((VV)->reg[alphaMode].u))						\
 				{																\
 					(VV)->reg[fbiAfuncFail].u++;								\
 					goto skipdrawdepth;											\
@@ -2221,7 +2224,7 @@ do 																				\
 				break;															\
 																				\
 			case 3:		/* alphaOP = less than or equal */						\
-				if ((AA) > ALPHAMODE_ALPHAREF(ALPHAMODE))						\
+				if ((AA) > ALPHAMODE_ALPHAREF((VV)->reg[alphaMode].u))						\
 				{																\
 					(VV)->reg[fbiAfuncFail].u++;								\
 					goto skipdrawdepth;											\
@@ -2229,7 +2232,7 @@ do 																				\
 				break;															\
 																				\
 			case 4:		/* alphaOP = greater than */							\
-				if ((AA) <= ALPHAMODE_ALPHAREF(ALPHAMODE))						\
+				if ((AA) <= ALPHAMODE_ALPHAREF((VV)->reg[alphaMode].u))						\
 				{																\
 					(VV)->reg[fbiAfuncFail].u++;								\
 					goto skipdrawdepth;											\
@@ -2237,7 +2240,7 @@ do 																				\
 				break;															\
 																				\
 			case 5:		/* alphaOP = not equal */								\
-				if ((AA) == ALPHAMODE_ALPHAREF(ALPHAMODE))						\
+				if ((AA) == ALPHAMODE_ALPHAREF((VV)->reg[alphaMode].u))						\
 				{																\
 					(VV)->reg[fbiAfuncFail].u++;								\
 					goto skipdrawdepth;											\
@@ -2245,7 +2248,7 @@ do 																				\
 				break;															\
 																				\
 			case 6:		/* alphaOP = greater than or equal */					\
-				if ((AA) < ALPHAMODE_ALPHAREF(ALPHAMODE))						\
+				if ((AA) < ALPHAMODE_ALPHAREF((VV)->reg[alphaMode].u))						\
 				{																\
 					(VV)->reg[fbiAfuncFail].u++;								\
 					goto skipdrawdepth;											\
