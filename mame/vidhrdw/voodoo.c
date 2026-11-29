@@ -160,6 +160,7 @@ bits(7:4) and bit(24)), X, and Y:
 #include "profiler.h"
 #include "voodoo.h"
 #include "polylgcy.h"
+#include "voodsimd.h"
 #include "vooddefs.h"
 #include <math.h>
 
