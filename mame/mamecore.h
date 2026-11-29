@@ -451,9 +451,14 @@ INLINE UINT64 d2u(double d)
 #ifndef count_leading_zeros
 INLINE UINT32 count_leading_zeros(UINT32 val)
 {
+#ifdef __GNUC__
+	/* __builtin_clz() is undefined for 0 */
+	return val ? __builtin_clz(val) : 32;
+#else
 	UINT32 count;
-	for (count = 0; (INT32)val >= 0; count++) val <<= 1;
+	for (count = 0; count < 32 && (INT32)val >= 0; count++) val <<= 1;
 	return count;
+#endif
 }
 #endif
 
@@ -462,9 +467,14 @@ INLINE UINT32 count_leading_zeros(UINT32 val)
 #ifndef count_leading_ones
 INLINE UINT32 count_leading_ones(UINT32 val)
 {
+#ifdef __GNUC__
+	/* __builtin_clz() is undefined for 0 */
+	return ~val ? __builtin_clz(~val) : 32;
+#else
 	UINT32 count;
-	for (count = 0; (INT32)val < 0; count++) val <<= 1;
+	for (count = 0; count < 32 && (INT32)val < 0; count++) val <<= 1;
 	return count;
+#endif
 }
 #endif
 
