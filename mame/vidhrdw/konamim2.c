@@ -164,7 +164,7 @@ static struct
 	};
 } m_es;
 
-static union
+typedef union
 {
 	struct
 	{
@@ -222,9 +222,11 @@ static union
 		UINT32 tex_srcexp;
 	};
 	UINT32 m_regs[21];
-} m_tm;
+} te_texture_regs;
 
-static union
+static te_texture_regs m_tm;
+
+typedef union
 {
 	struct
 	{
@@ -264,7 +266,9 @@ static union
 		UINT32 dither_mat_b;
 	};
 	UINT32 m_regs[34];
-} m_db;
+} te_blender_regs;
+
+static te_blender_regs m_db;
 
 typedef struct
 {
@@ -299,7 +303,7 @@ typedef struct
 	UINT8 select, bank;
 } te_rgb_coefficient;
 
-static struct
+typedef struct
 {
 	UINT32 fb_width, fb_height;
 	UINT32 win_xmin, win_xmax, win_ymin, win_ymax;
@@ -311,9 +315,11 @@ static struct
 	UINT8 alu_op, alu_left_shift, alu_right_shift;
 	bool alu_saturate;
 	te_rgb_coefficient tex_coef, src_coef;
-} m_blender;
+} te_blender_state;
 
-static struct
+static te_blender_state m_blender;
+
+typedef struct
 {
 	UINT32 format, lod_base_bits[4];
 	UINT16 u_mask, v_mask, u_max, v_max, row_width;
@@ -322,12 +328,26 @@ static struct
 	UINT8 color_depth, alpha_depth;
 	UINT8 filter, pip_offset, ssb_select, color_select, alpha_select;
 	bool lookup;
-} m_texture;
+} te_texture_state;
+
+static te_texture_state m_texture;
 
 static te_state m_state;
 
 static UINT32 m_pipram[PIP_RAM_WORDS];
 static UINT32 m_tram[TEXTURE_RAM_WORDS];
+
+typedef struct
+{
+	te_texture_regs tm;
+	te_blender_regs db;
+	te_texture_state texture;
+	te_blender_state blender;
+	UINT32 master_mode;
+	const UINT32 *tram, *pipram;
+} te_draw_state;
+
+static te_draw_state m_draw;
 
 static void te_set_interrupt(UINT32 mask);
 static void te_update_interrupts(void);
@@ -341,31 +361,31 @@ static void te_walk_edges(UINT32 wrange);
 static void te_texcoord_gen(const te_raster_state *raster, UINT32 uw, UINT32 vw, UINT32 w,
 								UINT32 * uo, UINT32 * vo, UINT32 * wo);
 static UINT32 te_lod_calc(UINT32 u0, UINT32 v0, UINT32 u1, UINT32 v1);
-static void te_get_texture_color(UINT32 u, UINT32 v, UINT32 lod,
+static void te_get_texture_color(const te_draw_state *draw, UINT32 u, UINT32 v, UINT32 lod,
 									UINT32 * r, UINT32 * g, UINT32 * b, UINT32 * a, UINT32 * s);
-static void te_addr_calc(UINT32 u, UINT32 v, UINT32 lod,
+static void te_addr_calc(const te_draw_state *draw, UINT32 u, UINT32 v, UINT32 lod,
 							UINT32 * texaddr, UINT32 * texbit);
-static void te_get_texel(UINT32 tex_addr, UINT32 tex_bit,
+static void te_get_texel(const te_draw_state *draw, UINT32 tex_addr, UINT32 tex_bit,
 							UINT32 * r, UINT32 * g, UINT32 * b, UINT32 * a, UINT32 * ssb);
-static void te_texture_blend(
+static void te_texture_blend(const te_draw_state *draw,
 	UINT32 ri, UINT32 gi, UINT32 bi, UINT32 ai,
 	UINT32 rt, UINT32 gt, UINT32 bt, UINT32 at, UINT32 ssbt,
 	UINT32 *ro, UINT32 *go, UINT32 *bo, UINT32 *ao, UINT32 *ssbo);
-static void te_select_lerp( UINT32 sel,
+static void te_select_lerp(const te_draw_state *draw, UINT32 sel,
 								UINT32 ri, UINT32 gi, UINT32 bi, UINT32 ai,
 								UINT32 rt, UINT32 gt, UINT32 bt, UINT32 at, UINT32 ssbt,
 								UINT32 * ar, UINT32 * ag, UINT32 * ab );
-static void te_select_mul(UINT32 sel, UINT32 ai, UINT32 at, UINT32 ssbt,
+static void te_select_mul(const te_draw_state *draw, UINT32 sel, UINT32 ai, UINT32 at, UINT32 ssbt,
 							   UINT32 * a );
-static void te_write_dst_pixel(te_blend_state *blend);
-static void te_destination_blend(te_blend_state *blend, UINT32 *status, UINT32 x, UINT32 y, UINT32 w, const rgba * ti_color, UINT8 ssb);
-static void te_select_tex_pixel(te_blend_state *blend);
-static void te_select_src_pixel(te_blend_state *blend);
+static void te_write_dst_pixel(const te_draw_state *draw, te_blend_state *blend);
+static void te_destination_blend(const te_draw_state *draw, te_blend_state *blend, UINT32 *status, UINT32 x, UINT32 y, UINT32 w, const rgba * ti_color, UINT8 ssb);
+static void te_select_tex_pixel(const te_draw_state *draw, te_blend_state *blend);
+static void te_select_src_pixel(const te_draw_state *draw, te_blend_state *blend);
 static UINT8 te_dither(UINT8 in, UINT8 dithval);
-static void te_select_alpha_dsb(te_blend_state *blend);
-static void te_blend_rgb(te_blend_state *blend);
-static UINT8 te_alu_calc(UINT16 a, UINT16 b);
-static void te_walk_span(const te_raster_state *raster, te_blend_state *blend, UINT32 *status, bool omit_right,
+static void te_select_alpha_dsb(const te_draw_state *draw, te_blend_state *blend);
+static void te_blend_rgb(const te_draw_state *draw, te_blend_state *blend);
+static UINT8 te_alu_calc(const te_draw_state *draw, UINT16 a, UINT16 b);
+static void te_walk_span(const te_draw_state *draw, const te_raster_state *raster, te_blend_state *blend, UINT32 *status, bool omit_right,
 							 UINT32 y, UINT32 xs, UINT32 xe,
 							 INT32 r, INT32 g, INT32 b, INT32 a,
 							 UINT32 uw, UINT32 vw,
@@ -386,6 +406,13 @@ static UINT32 te_read_pipram32(offs_t address);
 static void te_write_pipram32(offs_t address, UINT32 data);
 static UINT32 te_readbits_from_ram(UINT32 * src_addr, UINT32 * bit_offs, UINT32 bits);
 static void te_load_texture(void);
+static void te_prepare_texture(void);
+static void te_prepare_blender(void);
+
+#ifdef _OPENMP
+static bool m_te_defer_draws;
+static void te_discard_frame(void);
+#endif
 
 static INT32 te_clamp(INT32 value, INT32 min, INT32 max)
 {
@@ -807,6 +834,9 @@ static void write_te_reg(UINT32 *reg, UINT32 data, te_reg_wmode mode)
 void m2_te_reset(void)
 {
 	m_state = TE_STOPPED;
+#ifdef _OPENMP
+	te_discard_frame();
+#endif
 }
 
 UINT32 m2_te_read(offs_t offset)
@@ -974,7 +1004,7 @@ static void te_master_mode_w(UINT32 data, te_reg_wmode wmode)
 	write_te_reg(&m_gc.te_master_mode, data, wmode);
 
 	if (m_gc.te_master_mode & TEMASTER_MODE_RESET)
-		m2_te_reset();
+		m_state = TE_STOPPED;
 }
 
 static void te_teicntl_w(UINT32 data, te_reg_wmode wmode)
@@ -1391,6 +1421,7 @@ typedef struct
 	te_raster_state raster;
 	te_queued_span *spans;
 	UINT32 y1;
+	const te_draw_state *draw;
 } te_queued_triangle;
 
 typedef struct { UINT64 start, end; } te_ram_range;
@@ -1403,6 +1434,99 @@ static struct
 	te_ram_range dst, z;
 	bool enabled;
 } m_te_draws;
+
+typedef struct
+{
+	te_draw_state draw;
+	UINT32 tram[TEXTURE_RAM_WORDS], pipram[PIP_RAM_WORDS];
+} te_draw_snapshot;
+
+typedef struct
+{
+	te_raster_state raster;
+	size_t first_span, state;
+	UINT32 y;
+	unsigned rows, source_width;
+	bool down, parallel;
+} te_frame_triangle;
+
+static struct
+{
+	te_draw_snapshot *states;
+	te_frame_triangle *triangles;
+	te_queued_span *spans;
+	size_t state_count, triangle_count, span_count;
+	size_t state_capacity, triangle_capacity, span_capacity;
+	bool state_valid;
+} m_te_frame;
+
+static void te_discard_frame(void)
+{
+	m_te_frame.state_count = 0;
+	m_te_frame.triangle_count = 0;
+	m_te_frame.span_count = 0;
+	m_te_frame.state_valid = false;
+}
+
+static void te_free_frame(void)
+{
+	free(m_te_frame.states);
+	free(m_te_frame.triangles);
+	free(m_te_frame.spans);
+	memset(&m_te_frame, 0, sizeof(m_te_frame));
+}
+
+static void *te_reserve_frame(void *array, size_t *capacity, size_t count, size_t element_size)
+{
+	if (count > *capacity)
+	{
+		size_t size = MAX(count, *capacity ? *capacity * 2 : 64);
+
+		if (size > (size_t)-1 / element_size)
+			fatalerror("Triangle Engine frame queue size overflow");
+		array = realloc(array, size * element_size);
+		if (!array)
+			fatalerror("Could not allocate Triangle Engine frame queue");
+		*capacity = size;
+	}
+	return array;
+}
+
+static te_queued_span *te_defer_triangle(const te_raster_state *raster, bool down)
+{
+	unsigned rows = down ? m_es.y1 - m_es.y3 : m_es.y3 - m_es.y1;
+	te_frame_triangle *triangle;
+
+	if (!m_te_frame.state_valid)
+	{
+		te_draw_snapshot *state;
+
+		m_te_frame.states = te_reserve_frame(m_te_frame.states, &m_te_frame.state_capacity,
+			m_te_frame.state_count + 1, sizeof(*m_te_frame.states));
+		state = &m_te_frame.states[m_te_frame.state_count++];
+		state->draw = m_draw;
+		if (m_draw.texture.lookup)
+		{
+			memcpy(state->tram, m_tram, sizeof(state->tram));
+			memcpy(state->pipram, m_pipram, sizeof(state->pipram));
+		}
+		m_te_frame.state_valid = true;
+	}
+
+	m_te_frame.triangles = te_reserve_frame(m_te_frame.triangles, &m_te_frame.triangle_capacity,
+		m_te_frame.triangle_count + 1, sizeof(*m_te_frame.triangles));
+	triangle = &m_te_frame.triangles[m_te_frame.triangle_count++];
+	*triangle = (te_frame_triangle){
+		*raster, m_te_frame.span_count, m_te_frame.state_count - 1, m_es.y1,
+		rows, m_te_draws.source_width, down,
+		m_te_draws.enabled && !down && rows <= TE_MAX_ROWS && m_es.y3 <= m_te_draws.height
+	};
+
+	m_te_frame.spans = te_reserve_frame(m_te_frame.spans, &m_te_frame.span_capacity,
+		m_te_frame.span_count + rows, sizeof(*m_te_frame.spans));
+	m_te_frame.span_count += rows;
+	return &m_te_frame.spans[triangle->first_span];
+}
 
 static bool te_ranges_overlap(te_ram_range a, te_ram_range b)
 {
@@ -1487,10 +1611,10 @@ static bool te_can_queue_vertices(UINT32 flags, unsigned count)
 	return true;
 }
 
-static void te_render_queued_span(const te_raster_state *raster, te_queued_span *span, UINT32 y,
+static void te_render_queued_span(const te_draw_state *draw, const te_raster_state *raster, const te_queued_span *span, UINT32 y,
 	te_blend_state *blend, UINT32 *status)
 {
-	te_walk_span(raster, blend, status, span->omit_right, y, span->xs, span->xe,
+	te_walk_span(draw, raster, blend, status, span->omit_right, y, span->xs, span->xe,
 		span->r, span->g, span->b, span->a, span->uw, span->vw, span->w);
 }
 
@@ -1503,7 +1627,7 @@ static void te_poly_scanline(void *dest, INT32 y, const poly_extent *extent, con
 	{
 		span->blend = m_dbstate;
 		span->status = 0;
-		te_render_queued_span(&triangle->raster, span, y, &span->blend, &span->status);
+		te_render_queued_span(triangle->draw, &triangle->raster, span, y, &span->blend, &span->status);
 	}
 }
 
@@ -1551,7 +1675,8 @@ static te_queued_span *te_prepare_spans(bool du_scan)
 	return &m_te_draws.spans[m_te_draws.span_count];
 }
 
-static void te_submit_spans(const te_raster_state *raster, te_queued_span *spans, unsigned rows)
+static void te_submit_spans(const te_draw_state *draw, const te_raster_state *raster, te_queued_span *spans,
+	UINT32 y, unsigned rows, unsigned source_width)
 {
 	static poly_extent extents[TE_MAX_ROWS];
 	te_queued_triangle *triangle;
@@ -1571,11 +1696,11 @@ static void te_submit_spans(const te_raster_state *raster, te_queued_span *spans
 			start = left;
 		}
 		if (span->has_pixels && (start >= stop || stop > 0x7fff ||
-			(m_te_draws.source_width && stop > m_te_draws.source_width)))
+			(source_width && stop > source_width)))
 		{
 			te_flush_draws();
 			for (i = 0; i < rows; ++i)
-				te_render_queued_span(raster, &spans[i], m_es.y1 + i, &m_dbstate, &m_db.status);
+				te_render_queued_span(draw, raster, &spans[i], y + i, &m_dbstate, &m_db.status);
 			return;
 		}
 		extents[i].startx = span->has_pixels ? start : 0;
@@ -1584,12 +1709,76 @@ static void te_submit_spans(const te_raster_state *raster, te_queued_span *spans
 
 	/* Our bounded arena also keeps the manager below its implicit flush limits. */
 	triangle = poly_get_extra_data(m_te_poly);
-	*triangle = (te_queued_triangle){ *raster, spans, m_es.y1 };
-	poly_render_triangle_custom(m_te_poly, NULL, NULL, te_poly_scanline, m_es.y1, rows, extents);
+	*triangle = (te_queued_triangle){ *raster, spans, y, draw };
+	poly_render_triangle_custom(m_te_poly, NULL, NULL, te_poly_scanline, y, rows, extents);
 	m_te_draws.span_count += rows;
 	++m_te_draws.triangles;
 }
+
+static bool te_same_draw_layout(const te_draw_state *a, const te_draw_state *b)
+{
+	/* Interleaving scanlines across states requires each buffer to keep the same row owners. */
+	return a->db.dst_baseaddr == b->db.dst_baseaddr && a->db.dst_xstride == b->db.dst_xstride &&
+		a->db.fbclip == b->db.fbclip && !((a->db.dst_ctrl ^ b->db.dst_ctrl) & DBDESTCNTL_32BPP) &&
+		a->blender.depth == b->blender.depth &&
+		(!a->blender.depth || (a->db.z_baseaddr == b->db.z_baseaddr && a->db.z_clip == b->db.z_clip)) &&
+		a->blender.source == b->blender.source &&
+		(!a->blender.source || (a->db.src_baseaddr == b->db.src_baseaddr &&
+			a->db.src_xstride == b->db.src_xstride && !((a->db.src_ctrl ^ b->db.src_ctrl) & DBSRCCNTL_32BPP)));
+}
 #endif
+
+void m2_te_end_frame(void)
+{
+#ifdef _OPENMP
+	const te_draw_state *batch = NULL;
+	size_t i;
+
+	if (!m_te_frame.triangle_count)
+		return;
+
+	for (i = 0; i < m_te_frame.state_count; ++i)
+	{
+		te_draw_snapshot *state = &m_te_frame.states[i];
+
+		state->draw.tram = state->tram;
+		state->draw.pipram = state->pipram;
+	}
+
+	for (i = 0; i < m_te_frame.triangle_count; ++i)
+	{
+		const te_frame_triangle *triangle = &m_te_frame.triangles[i];
+		const te_draw_state *draw = &m_te_frame.states[triangle->state].draw;
+		te_queued_span *spans = &m_te_frame.spans[triangle->first_span];
+		unsigned rows = triangle->rows;
+
+		if (triangle->parallel)
+		{
+			te_queued_span *queued;
+
+			/* These batches run only here. The display list never drains the frame queue. */
+			if ((m_te_draws.span_count && draw != batch && !te_same_draw_layout(batch, draw)) ||
+				m_te_draws.span_count + rows > TE_MAX_SPANS || m_te_draws.triangles == TE_MAX_TRIANGLES)
+				te_flush_draws();
+			batch = draw;
+			queued = &m_te_draws.spans[m_te_draws.span_count];
+			memcpy(queued, spans, rows * sizeof(*queued));
+			te_submit_spans(draw, &triangle->raster, queued, triangle->y, rows, triangle->source_width);
+		}
+		else
+		{
+			unsigned row;
+
+			te_flush_draws();
+			for (row = 0; row < rows; ++row)
+				te_render_queued_span(draw, &triangle->raster, &spans[row],
+					triangle->down ? triangle->y - row : triangle->y + row, &m_dbstate, &m_db.status);
+		}
+	}
+	te_flush_draws();
+	te_discard_frame();
+#endif
+}
 
 static void te_walk_edges(UINT32 wrange)
 {
@@ -1616,7 +1805,8 @@ static void te_walk_edges(UINT32 wrange)
 	};
 	UINT32 y = m_es.y1;
 #ifdef _OPENMP
-	te_queued_span *spans = te_prepare_spans(du_scan);
+	te_queued_span *spans = m_te_defer_draws ? te_defer_triangle(&raster, du_scan) : te_prepare_spans(du_scan);
+	unsigned row = 0;
 #endif
 
 	if (m_es.y1 == m_es.y2)
@@ -1675,7 +1865,7 @@ static void te_walk_edges(UINT32 wrange)
 #ifdef _OPENMP
 		if (spans)
 		{
-			te_queued_span *span = &spans[y - m_es.y1];
+			te_queued_span *span = &spans[row++];
 
 			span->xs = xs;
 			span->xe = xe;
@@ -1690,7 +1880,7 @@ static void te_walk_edges(UINT32 wrange)
 		}
 		else
 #endif
-			te_walk_span(&raster, &m_dbstate, &m_db.status, omit_right, y, xs, xe, r, g, b, a, uw, vw, w);
+			te_walk_span(&m_draw, &raster, &m_dbstate, &m_db.status, omit_right, y, xs, xe, r, g, b, a, uw, vw, w);
 
 		omit_right = false;
 		cf_short += xystep;
@@ -1802,8 +1992,8 @@ static void te_walk_edges(UINT32 wrange)
 		y = next_y;
 	} while (y != m_es.y3);
 #ifdef _OPENMP
-	if (spans)
-		te_submit_spans(&raster, spans, m_es.y3 - m_es.y1);
+	if (spans && !m_te_defer_draws)
+		te_submit_spans(&m_draw, &raster, spans, m_es.y1, m_es.y3 - m_es.y1, m_te_draws.source_width);
 #endif
 }
 
@@ -1898,20 +2088,20 @@ static void te_prepare_texture(void)
 	m_texture.alpha_select = (pip & TXTPIPCNTL_ALPHASEL_MASK) >> TXTPIPCNTL_ALPHASEL_SHIFT;
 }
 
-static void te_get_texture_color(UINT32 u, UINT32 v, UINT32 lod,
+static void te_get_texture_color(const te_draw_state *draw, UINT32 u, UINT32 v, UINT32 lod,
 									UINT32 * r, UINT32 * g, UINT32 * b, UINT32 * a, UINT32 * s)
 {
 	UINT32 texaddr;
 	UINT32 texbit;
 
-	switch (m_texture.filter)
+	switch (draw->texture.filter)
 	{
 		case TXTADDRCNTL_FILTERSEL_POINT:
 		case TXTADDRCNTL_FILTERSEL_LINEAR:
 		default:
 		{
-			te_addr_calc(u, v, lod, &texaddr, &texbit);
-			te_get_texel(texaddr, texbit, r, g, b, a, s);
+			te_addr_calc(draw, u, v, lod, &texaddr, &texbit);
+			te_get_texel(draw, texaddr, texbit, r, g, b, a, s);
 			break;
 		}
 
@@ -1923,14 +2113,14 @@ static void te_get_texture_color(UINT32 u, UINT32 v, UINT32 lod,
 			UINT32 r2, g2, b2, a2, s2;
 			UINT32 r3, g3, b3, a3, s3;
 
-			te_addr_calc(u, v, lod, &texaddr, &texbit);
-			te_get_texel(texaddr, texbit, &r0, &g0, &b0, &a0, &s0);
-			te_addr_calc(u + 0x10, v, lod, &texaddr, &texbit);
-			te_get_texel(texaddr, texbit, &r1, &g1, &b1, &a1, &s1);
-			te_addr_calc(u, v + 0x10, lod, &texaddr, &texbit);
-			te_get_texel(texaddr, texbit, &r2, &g2, &b2, &a2, &s2);
-			te_addr_calc(u + 0x10, v + 0x10, lod, &texaddr, &texbit);
-			te_get_texel(texaddr, texbit, &r3, &g3, &b3, &a3, &s3);
+			te_addr_calc(draw, u, v, lod, &texaddr, &texbit);
+			te_get_texel(draw, texaddr, texbit, &r0, &g0, &b0, &a0, &s0);
+			te_addr_calc(draw, u + 0x10, v, lod, &texaddr, &texbit);
+			te_get_texel(draw, texaddr, texbit, &r1, &g1, &b1, &a1, &s1);
+			te_addr_calc(draw, u, v + 0x10, lod, &texaddr, &texbit);
+			te_get_texel(draw, texaddr, texbit, &r2, &g2, &b2, &a2, &s2);
+			te_addr_calc(draw, u + 0x10, v + 0x10, lod, &texaddr, &texbit);
+			te_get_texel(draw, texaddr, texbit, &r3, &g3, &b3, &a3, &s3);
 
 			UINT32 ufrac = u & 0xf;
 			UINT32 vfrac = v & 0xf;
@@ -1965,25 +2155,25 @@ static void te_get_texture_color(UINT32 u, UINT32 v, UINT32 lod,
 	}
 }
 
-static void te_addr_calc(UINT32 u, UINT32 v, UINT32 lod,
+static void te_addr_calc(const te_draw_state *draw, UINT32 u, UINT32 v, UINT32 lod,
 							UINT32 * texaddr, UINT32 * texbit)
 {
-	const UINT32 u0 = MIN((u >> 4) & m_texture.u_mask, m_texture.u_max);
-	const UINT32 v0 = MIN((v >> 4) & m_texture.v_mask, m_texture.v_max);
-	const UINT32 lod_shift = (m_texture.lod_max - lod) & 3;
-	const UINT32 voffset = (v0 * m_texture.row_width) << lod_shift;
-	const UINT32 offset = ((voffset + u0) >> lod_shift) * m_texture.texel_depth;
-	const UINT32 base = lod < 4 ? m_texture.lod_base_bits[lod] : 0;
+	const UINT32 u0 = MIN((u >> 4) & draw->texture.u_mask, draw->texture.u_max);
+	const UINT32 v0 = MIN((v >> 4) & draw->texture.v_mask, draw->texture.v_max);
+	const UINT32 lod_shift = (draw->texture.lod_max - lod) & 3;
+	const UINT32 voffset = (v0 * draw->texture.row_width) << lod_shift;
+	const UINT32 offset = ((voffset + u0) >> lod_shift) * draw->texture.texel_depth;
+	const UINT32 base = lod < 4 ? draw->texture.lod_base_bits[lod] : 0;
 	const UINT32 adsum = base + offset;
 
 	(*texaddr) = adsum / 32;
 	(*texbit) = adsum & 31;
 }
 
-static void te_get_texel(UINT32 tex_addr, UINT32 tex_bit,
+static void te_get_texel(const te_draw_state *draw, UINT32 tex_addr, UINT32 tex_bit,
 							UINT32 * r, UINT32 * g, UINT32 * b, UINT32 * a, UINT32 * ssb)
 {
-	const UINT32 tex_type = m_texture.format;
+	const UINT32 tex_type = draw->texture.format;
 
 	UINT8 rtex, gtex, btex, atex;
 	UINT8 ssbtex;
@@ -1991,22 +2181,22 @@ static void te_get_texel(UINT32 tex_addr, UINT32 tex_bit,
 	UINT8 rpip, gpip, bpip, apip;
 	UINT8 ssbpip;
 
-	UINT32 tram_data = m_tram[tex_addr];
+	UINT32 tram_data = draw->tram[tex_addr];
 
 	UINT32 texel = tram_data >> (tex_bit & ~7);
 
-	texel >>= (tex_bit ^ m_texture.texel_shift) & 7;
+	texel >>= (tex_bit ^ draw->texture.texel_shift) & 7;
 
-	const UINT32 c_depth = m_texture.color_depth;
-	const UINT32 a_depth = m_texture.alpha_depth;
+	const UINT32 c_depth = draw->texture.color_depth;
+	const UINT32 a_depth = draw->texture.alpha_depth;
 
 	if ((tex_type & (TXTEXPFORM_LITERAL | TXTEXPFORM_COLORON)) == (TXTEXPFORM_LITERAL | TXTEXPFORM_COLORON))
 	{
-		btex = texel & m_texture.color_mask;
+		btex = texel & draw->texture.color_mask;
 		texel >>= c_depth;
-		gtex = texel & m_texture.color_mask;
+		gtex = texel & draw->texture.color_mask;
 		texel >>= c_depth;
-		rtex = texel & m_texture.color_mask;
+		rtex = texel & draw->texture.color_mask;
 		texel >>= c_depth;
 	}
 	else
@@ -2016,10 +2206,10 @@ static void te_get_texel(UINT32 tex_addr, UINT32 tex_bit,
 
 	if (tex_type & TXTEXPFORM_INDEXON)
 	{
-		UINT32 pipidx = texel & m_texture.color_mask;
-		UINT32 pipaddr = m_texture.pip_offset + pipidx;
+		UINT32 pipidx = texel & draw->texture.color_mask;
+		UINT32 pipaddr = draw->texture.pip_offset + pipidx;
 
-		UINT32 pipval = m_pipram[pipaddr & 0xff];
+		UINT32 pipval = draw->pipram[pipaddr & 0xff];
 
 		bpip = pipval & 0xff;
 		gpip = (pipval >> 8) & 0xff;
@@ -2037,7 +2227,7 @@ static void te_get_texel(UINT32 tex_addr, UINT32 tex_bit,
 
 	if (tex_type & TXTEXPFORM_ALPHAON)
 	{
-		atex = texel & m_texture.alpha_mask;
+		atex = texel & draw->texture.alpha_mask;
 
 		if (a_depth == 4)
 			atex = (atex << 3) | (atex >> 1);
@@ -2054,11 +2244,11 @@ static void te_get_texel(UINT32 tex_addr, UINT32 tex_bit,
 	else
 		ssbtex = 0;
 
-	switch (m_texture.ssb_select)
+	switch (draw->texture.ssb_select)
 	{
 		case TXTPIPCNTL_SEL_CONSTANT:
 		{
-			UINT32 cnst = ssbtex ? m_tm.tex_srcconst1 : m_tm.tex_srcconst0;
+			UINT32 cnst = ssbtex ? draw->tm.tex_srcconst1 : draw->tm.tex_srcconst0;
 			(*ssb) = cnst >> 31;
 			break;
 		}
@@ -2074,11 +2264,11 @@ static void te_get_texel(UINT32 tex_addr, UINT32 tex_bit,
 		}
 	}
 
-	switch (m_texture.color_select)
+	switch (draw->texture.color_select)
 	{
 		case TXTPIPCNTL_SEL_CONSTANT:
 		{
-			UINT32 cnst = (*ssb) ? m_tm.tex_srcconst1 : m_tm.tex_srcconst0;
+			UINT32 cnst = (*ssb) ? draw->tm.tex_srcconst1 : draw->tm.tex_srcconst0;
 			(*r) = (cnst >> 16) & 0xff;
 			(*g) = (cnst >>  8) & 0xff;
 			(*b) = (cnst >>  0) & 0xff;
@@ -2100,11 +2290,11 @@ static void te_get_texel(UINT32 tex_addr, UINT32 tex_bit,
 		}
 	}
 
-	switch (m_texture.alpha_select)
+	switch (draw->texture.alpha_select)
 	{
 		case TXTPIPCNTL_SEL_CONSTANT:
 		{
-			UINT32 cnst = (*ssb) ? m_tm.tex_srcconst1 : m_tm.tex_srcconst0;
+			UINT32 cnst = (*ssb) ? draw->tm.tex_srcconst1 : draw->tm.tex_srcconst0;
 			(*a) = (cnst >> 24) & 0x7f;
 			break;
 		}
@@ -2143,7 +2333,7 @@ static inline UINT8 multiply(UINT8 a, UINT8 b)
 		return (a * b) >> 8;
 }
 
-static void te_texture_blend(
+static void te_texture_blend(const te_draw_state *draw,
 	UINT32 ri, UINT32 gi, UINT32 bi, UINT32 ai,
 	UINT32 rt, UINT32 gt, UINT32 bt, UINT32 at, UINT32 ssbt,
 	UINT32 *ro, UINT32 *go, UINT32 *bo, UINT32 *ao, UINT32 *ssbo)
@@ -2155,22 +2345,22 @@ static void te_texture_blend(
 		UINT32 br, bb, bg, ba;
 		UINT32 tr, tb, tg;
 
-		te_select_lerp( (m_tm.tex_tab_cntl & TXTTABCNTL_C_ASEL_MASK) >> TXTTABCNTL_C_ASEL_SHIFT,
+		te_select_lerp(draw, (draw->tm.tex_tab_cntl & TXTTABCNTL_C_ASEL_MASK) >> TXTTABCNTL_C_ASEL_SHIFT,
 					ri, gi, bi, ai,
 					rt, gt, bt, at, ssbt,
 					&ar, &ag, &ab );
 
-		te_select_lerp( (m_tm.tex_tab_cntl & TXTTABCNTL_C_BSEL_MASK) >> TXTTABCNTL_C_BSEL_SHIFT,
+		te_select_lerp(draw, (draw->tm.tex_tab_cntl & TXTTABCNTL_C_BSEL_MASK) >> TXTTABCNTL_C_BSEL_SHIFT,
 					ri, gi, bi, ai,
 					rt, gt, bt, at, ssbt,
 					&br, &bg, &bb );
 
-		te_select_lerp( (m_tm.tex_tab_cntl & TXTTABCNTL_C_TSEL_MASK) >> TXTTABCNTL_C_TSEL_SHIFT,
+		te_select_lerp(draw, (draw->tm.tex_tab_cntl & TXTTABCNTL_C_TSEL_MASK) >> TXTTABCNTL_C_TSEL_SHIFT,
 					ri, gi, bi, ai,
 					rt, gt, bt, at, ssbt,
 					&tr, &tg, &tb );
 
-		if (((m_tm.tex_tab_cntl & TXTTABCNTL_BLENDOP_MASK) >> TXTTABCNTL_BLENDOP_SHIFT) == TXTTABCNTL_BLENDOP_LERP)
+		if (((draw->tm.tex_tab_cntl & TXTTABCNTL_BLENDOP_MASK) >> TXTTABCNTL_BLENDOP_SHIFT) == TXTTABCNTL_BLENDOP_LERP)
 		{
 			rbl = lerp(ar, br, tr);
 			gbl = lerp(ag, bg, tg);
@@ -2178,11 +2368,11 @@ static void te_texture_blend(
 		}
 		else
 		{
-			te_select_mul( (m_tm.tex_tab_cntl & TXTTABCNTL_A_ASEL_MASK) >> TXTTABCNTL_A_ASEL_SHIFT,
+			te_select_mul(draw, (draw->tm.tex_tab_cntl & TXTTABCNTL_A_ASEL_MASK) >> TXTTABCNTL_A_ASEL_SHIFT,
 						ai, at, ssbt,
 						&aa);
 
-			te_select_mul( (m_tm.tex_tab_cntl & TXTTABCNTL_A_BSEL_MASK) >> TXTTABCNTL_A_BSEL_SHIFT,
+			te_select_mul(draw, (draw->tm.tex_tab_cntl & TXTTABCNTL_A_BSEL_MASK) >> TXTTABCNTL_A_BSEL_SHIFT,
 						ai, at, ssbt,
 						&ba);
 
@@ -2193,7 +2383,7 @@ static void te_texture_blend(
 		}
 	}
 
-	switch ((m_tm.tex_tab_cntl & TXTTABCNTL_C_OSEL_MASK) >> TXTTABCNTL_C_OSEL_SHIFT)
+	switch ((draw->tm.tex_tab_cntl & TXTTABCNTL_C_OSEL_MASK) >> TXTTABCNTL_C_OSEL_SHIFT)
 	{
 		case TXTTABCNTL_CO_SEL_CITER:
 		{
@@ -2223,7 +2413,7 @@ static void te_texture_blend(
 		}
 	}
 
-	switch ((m_tm.tex_tab_cntl & TXTTABCNTL_A_OSEL_MASK) >> TXTTABCNTL_A_OSEL_SHIFT)
+	switch ((draw->tm.tex_tab_cntl & TXTTABCNTL_A_OSEL_MASK) >> TXTTABCNTL_A_OSEL_SHIFT)
 	{
 		case TXTTABCNTL_AO_SEL_AITER:
 		{
@@ -2248,7 +2438,7 @@ static void te_texture_blend(
 	}
 }
 
-static void te_select_lerp( UINT32 sel,
+static void te_select_lerp(const te_draw_state *draw, UINT32 sel,
 								UINT32 ri, UINT32 gi, UINT32 bi, UINT32 ai,
 								UINT32 rt, UINT32 gt, UINT32 bt, UINT32 at, UINT32 ssbt,
 								UINT32 * ar, UINT32 * ag, UINT32 * ab )
@@ -2285,7 +2475,7 @@ static void te_select_lerp( UINT32 sel,
 		}
 		case TXTTABCNTL_C_ABTSEL_ACONST:
 		{
-			UINT32 cnst = ssbt ? m_tm.tex_srcconst3 : m_tm.tex_srcconst2;
+			UINT32 cnst = ssbt ? draw->tm.tex_srcconst3 : draw->tm.tex_srcconst2;
 			UINT8 aval = (cnst >> 24) & 0x7f;
 
 			aval = (aval << 1) | (aval >> 6);
@@ -2297,7 +2487,7 @@ static void te_select_lerp( UINT32 sel,
 		}
 		case TXTTABCNTL_C_ABTSEL_CCONST:
 		{
-			UINT32 cnst = ssbt ? m_tm.tex_srcconst3 : m_tm.tex_srcconst2;
+			UINT32 cnst = ssbt ? draw->tm.tex_srcconst3 : draw->tm.tex_srcconst2;
 
 			(*ar) = (cnst >> 16) & 0xff;
 			(*ag) = (cnst >>  8) & 0xff;
@@ -2314,7 +2504,7 @@ static void te_select_lerp( UINT32 sel,
 	}
 }
 
-static void te_select_mul(UINT32 sel, UINT32 ai, UINT32 at, UINT32 ssbt,
+static void te_select_mul(const te_draw_state *draw, UINT32 sel, UINT32 ai, UINT32 at, UINT32 ssbt,
 							   UINT32 * a )
 {
 	switch (sel)
@@ -2331,7 +2521,7 @@ static void te_select_mul(UINT32 sel, UINT32 ai, UINT32 at, UINT32 ssbt,
 		}
 		case TXTTABCNTL_A_ABSEL_ACONST:
 		{
-			UINT32 cnst = ssbt ? m_tm.tex_srcconst3 : m_tm.tex_srcconst2;
+			UINT32 cnst = ssbt ? draw->tm.tex_srcconst3 : draw->tm.tex_srcconst2;
 			UINT8 aval = (cnst >> 24) & 0x7f;
 
 			(*a) = (aval << 1) | (aval >> 6);
@@ -2414,14 +2604,14 @@ static void te_prepare_blender(void)
 	}
 }
 
-static void te_write_dst_pixel(te_blend_state *blend)
+static void te_write_dst_pixel(const te_draw_state *draw, te_blend_state *blend)
 {
-	const UINT32 pixel = blend->y * m_db.dst_xstride + blend->x;
-	const UINT32 preserve = m_blender.dst_preserve_mask;
+	const UINT32 pixel = blend->y * draw->db.dst_xstride + blend->x;
+	const UINT32 preserve = draw->blender.dst_preserve_mask;
 
-	if (m_db.dst_ctrl & DBDESTCNTL_32BPP)
+	if (draw->db.dst_ctrl & DBDESTCNTL_32BPP)
 	{
-		const UINT32 dstaddr = m_db.dst_baseaddr + pixel * sizeof(UINT32);
+		const UINT32 dstaddr = draw->db.dst_baseaddr + pixel * sizeof(UINT32);
 		UINT32 out = ((UINT32)blend->dsb << 31) | ((UINT32)(blend->dst.a >> 1) << 24)
 			| (blend->dst.r << 16) | (blend->dst.g << 8) | blend->dst.b;
 
@@ -2431,7 +2621,7 @@ static void te_write_dst_pixel(te_blend_state *blend)
 	}
 	else
 	{
-		const UINT32 dstaddr = m_db.dst_baseaddr + pixel * sizeof(UINT16);
+		const UINT32 dstaddr = draw->db.dst_baseaddr + pixel * sizeof(UINT16);
 		UINT16 out = (blend->dsb << 15) | ((blend->dst.r >> 3) << 10)
 			| ((blend->dst.g >> 3) << 5) | (blend->dst.b >> 3);
 
@@ -2441,7 +2631,7 @@ static void te_write_dst_pixel(te_blend_state *blend)
 	}
 }
 
-static void te_destination_blend(te_blend_state *blend, UINT32 *status, UINT32 x, UINT32 y, UINT32 w, const rgba * ti_color, UINT8 ssb)
+static void te_destination_blend(const te_draw_state *draw, te_blend_state *blend, UINT32 *status, UINT32 x, UINT32 y, UINT32 w, const rgba * ti_color, UINT8 ssb)
 {
 	blend->x = x;
 	blend->y = y;
@@ -2452,31 +2642,31 @@ static void te_destination_blend(te_blend_state *blend, UINT32 *status, UINT32 x
 	bool zpixout = true;
 	bool zbufout = false;
 	bool zclipdis = false;
-	bool fbclipdis = x >= m_blender.fb_width || y >= m_blender.fb_height;
+	bool fbclipdis = x >= draw->blender.fb_width || y >= draw->blender.fb_height;
 	bool winclipdis = false;
 	UINT32 zaddr = 0;
 
 	if (fbclipdis)
 		*status |= DBSTATUS_FBCLIP;
 
-	if (m_blender.window_clip)
+	if (draw->blender.window_clip)
 	{
-		const bool inside = x >= m_blender.win_xmin && x < m_blender.win_xmax &&
-			y >= m_blender.win_ymin && y < m_blender.win_ymax;
-		winclipdis = m_blender.window_clip & (inside ? DBUSERGENCTL_WCLIPINEN : DBUSERGENCTL_WCLIPOUTEN);
+		const bool inside = x >= draw->blender.win_xmin && x < draw->blender.win_xmax &&
+			y >= draw->blender.win_ymin && y < draw->blender.win_ymax;
+		winclipdis = draw->blender.window_clip & (inside ? DBUSERGENCTL_WCLIPINEN : DBUSERGENCTL_WCLIPOUTEN);
 
 		if (winclipdis)
 			*status |= DBSTATUS_WINCLIP;
 	}
 
-	te_select_src_pixel(blend);
+	te_select_src_pixel(draw, blend);
 
-	te_select_tex_pixel(blend);
+	te_select_tex_pixel(draw, blend);
 
-	if (m_blender.blend)
+	if (draw->blender.blend)
 	{
-		te_select_alpha_dsb(blend);
-		te_blend_rgb(blend);
+		te_select_alpha_dsb(draw, blend);
+		te_blend_rgb(draw, blend);
 	}
 	else
 	{
@@ -2487,12 +2677,12 @@ static void te_destination_blend(te_blend_state *blend, UINT32 *status, UINT32 x
 		blend->blend.b = blend->ti.b;
 	}
 
-	if (m_db.usergen_ctrl & DBUSERGENCTL_DITHEREN)
+	if (draw->db.usergen_ctrl & DBUSERGENCTL_DITHEREN)
 	{
 		UINT32 dith_x = x & 3;
 		UINT32 dith_y = y & 3;
 
-		UINT32 dith_mtx = dith_y & 2 ? m_db.dither_mat_b : m_db.dither_mat_a;
+		UINT32 dith_mtx = dith_y & 2 ? draw->db.dither_mat_b : draw->db.dither_mat_a;
 		UINT32 idx = 7 ^ (((dith_y & 1) << 2) | dith_x);
 		UINT8 val = (dith_mtx >> (idx * 4)) & 0xf;
 
@@ -2507,14 +2697,14 @@ static void te_destination_blend(te_blend_state *blend, UINT32 *status, UINT32 x
 		blend->dst.b = blend->blend.b;
 	}
 
-	if (m_blender.depth)
+	if (draw->blender.depth)
 	{
-		const UINT32 zx = x + m_blender.z_xoffs;
-		const UINT32 zy = y + m_blender.z_yoffs;
+		const UINT32 zx = x + draw->blender.z_xoffs;
+		const UINT32 zy = y + draw->blender.z_yoffs;
 
-		if (zx >= m_blender.z_width || zy >= m_blender.z_height)
+		if (zx >= draw->blender.z_width || zy >= draw->blender.z_height)
 		{
-			zclipdis = m_db.discard_ctrl & DBDISCARDCTL_ZCLIPDISEN;
+			zclipdis = draw->db.discard_ctrl & DBDISCARDCTL_ZCLIPDISEN;
 			if (zclipdis)
 				*status |= DBSTATUS_ZCLIP;
 		}
@@ -2522,58 +2712,58 @@ static void te_destination_blend(te_blend_state *blend, UINT32 *status, UINT32 x
 		{
 			INT32 zdiff;
 
-			zaddr = m_db.z_baseaddr + (zx + zy * m_db.dst_xstride) * 2;
+			zaddr = draw->db.z_baseaddr + (zx + zy * draw->db.dst_xstride) * 2;
 			zdiff = w - m2_ram_word(zaddr);
 			if (zdiff > 0)
 			{
-				zpixout = m_db.z_ctrl & 1;
-				zbufout = m_db.z_ctrl & 2;
+				zpixout = draw->db.z_ctrl & 1;
+				zbufout = draw->db.z_ctrl & 2;
 				*status |= DBSTATUS_ZFUNC_GT;
 			}
 			else if (zdiff == 0)
 			{
-				zpixout = m_db.z_ctrl & DBZCNTL_ZPIXOUT_EQ;
-				zbufout = m_db.z_ctrl & DBZCNTL_ZBUFOUT_EQ;
+				zpixout = draw->db.z_ctrl & DBZCNTL_ZPIXOUT_EQ;
+				zbufout = draw->db.z_ctrl & DBZCNTL_ZBUFOUT_EQ;
 				*status |= DBSTATUS_ZFUNC_EQ;
 			}
 			else
 			{
-				zpixout = m_db.z_ctrl & 0x10;
-				zbufout = m_db.z_ctrl & 0x20;
+				zpixout = draw->db.z_ctrl & 0x10;
+				zbufout = draw->db.z_ctrl & 0x20;
 				*status |= DBSTATUS_ZFUNC_LT;
 			}
 		}
 	}
 
 	{
-		bool ssbdis = (m_db.discard_ctrl & DBDISCARDCTL_SSBDISEN) && (blend->ssb == 0);
+		bool ssbdis = (draw->db.discard_ctrl & DBDISCARDCTL_SSBDISEN) && (blend->ssb == 0);
 
-		bool adis = (m_db.discard_ctrl & DBDISCARDCTL_ADISEN) && (blend->dst.a == 0);
+		bool adis = (draw->db.discard_ctrl & DBDISCARDCTL_ADISEN) && (blend->dst.a == 0);
 
-		bool rgbdis = (m_db.discard_ctrl & DBDISCARDCTL_RGBDISEN) &&
+		bool rgbdis = (draw->db.discard_ctrl & DBDISCARDCTL_RGBDISEN) &&
 					(blend->dst.r == 0) && (blend->dst.g == 0) && (blend->dst.b == 0);
 
 		if (fbclipdis || winclipdis || zclipdis || ssbdis || adis || rgbdis)
 			return;
 	}
 
-	if (zbufout && (m_db.usergen_ctrl & DBUSERGENCTL_ZOUTEN))
+	if (zbufout && (draw->db.usergen_ctrl & DBUSERGENCTL_ZOUTEN))
 		m2_ram_write_word(zaddr, w & 0xffff);
 
-	if (zpixout && (m_db.supergen_ctrl & DBSUPERGENCTL_DESTOUTEN))
-		te_write_dst_pixel(blend);
+	if (zpixout && (draw->db.supergen_ctrl & DBSUPERGENCTL_DESTOUTEN))
+		te_write_dst_pixel(draw, blend);
 }
 
-static void te_select_tex_pixel(te_blend_state *blend)
+static void te_select_tex_pixel(const te_draw_state *draw, te_blend_state *blend)
 {
 	UINT32 cntl;
 
 	if (blend->ti.a == 0)
-		cntl = (m_db.src_alpha_ctrl >> 4) & 3;
+		cntl = (draw->db.src_alpha_ctrl >> 4) & 3;
 	else if (blend->ti.a == 255)
-		cntl = m_db.src_alpha_ctrl & 3;
+		cntl = draw->db.src_alpha_ctrl & 3;
 	else
-		cntl = (m_db.src_alpha_ctrl >> 2) & 3;
+		cntl = (draw->db.src_alpha_ctrl >> 2) & 3;
 
 	switch (cntl)
 	{
@@ -2582,7 +2772,7 @@ static void te_select_tex_pixel(te_blend_state *blend)
 		case 2: blend->texpath.a = 0;                break;
 	}
 
-	switch ((m_db.txt_mult_cntl & DBTXTMULTCNTL_INSEL_MASK) >> DBTXTMULTCNTL_INSEL_SHIFT)
+	switch ((draw->db.txt_mult_cntl & DBTXTMULTCNTL_INSEL_MASK) >> DBTXTMULTCNTL_INSEL_SHIFT)
 	{
 		case DBTXTMULTCNTL_INSEL_CTI:
 		{
@@ -2593,7 +2783,7 @@ static void te_select_tex_pixel(te_blend_state *blend)
 		}
 		case DBTXTMULTCNTL_INSEL_CONSTANT:
 		{
-			UINT32 cnst = m_db.const_in;
+			UINT32 cnst = draw->db.const_in;
 			blend->texpath.r = (cnst >> 16) & 0xff;
 			blend->texpath.g = (cnst >> 8) & 0xff;
 			blend->texpath.b = cnst & 0xff;
@@ -2615,7 +2805,7 @@ static void te_select_tex_pixel(te_blend_state *blend)
 		}
 	}
 
-	if (m_db.txt_mult_cntl & DBTXTMULTCNTL_TXTRJUST)
+	if (draw->db.txt_mult_cntl & DBTXTMULTCNTL_TXTRJUST)
 	{
 		blend->texpath.r >>= 3;
 		blend->texpath.g >>= 3;
@@ -2623,15 +2813,15 @@ static void te_select_tex_pixel(te_blend_state *blend)
 	}
 }
 
-static void te_select_src_pixel(te_blend_state *blend)
+static void te_select_src_pixel(const te_draw_state *draw, te_blend_state *blend)
 {
-	if (m_blender.source)
+	if (draw->blender.source)
 	{
-		UINT32 pixel = blend->y * m_db.src_xstride + blend->x;
+		UINT32 pixel = blend->y * draw->db.src_xstride + blend->x;
 
-		if (m_db.src_ctrl & DBSRCCNTL_32BPP)
+		if (draw->db.src_ctrl & DBSRCCNTL_32BPP)
 		{
-			UINT32 srcaddr = m_blender.src_origin + pixel * sizeof(UINT32);
+			UINT32 srcaddr = draw->blender.src_origin + pixel * sizeof(UINT32);
 			UINT32 srcval = m2_ram_dword(srcaddr);
 
 			blend->src.a = ((srcval >> 24) & 0x7f) << 1;
@@ -2639,14 +2829,14 @@ static void te_select_src_pixel(te_blend_state *blend)
 			blend->src.g = (srcval >>  8) & 0xff;
 			blend->src.b = (srcval >>  0) & 0xff;
 
-			if (m_db.src_ctrl & DBSRCCNTL_MSBREP)
+			if (draw->db.src_ctrl & DBSRCCNTL_MSBREP)
 				blend->src.a |= (blend->src.a >> 6) & 1;
 
 			blend->dsb = (srcval >> 31) & 1;
 		}
 		else
 		{
-			UINT32 srcaddr = m_blender.src_origin + pixel * sizeof(UINT16);
+			UINT32 srcaddr = draw->blender.src_origin + pixel * sizeof(UINT16);
 			UINT32 srcval = m2_ram_word(srcaddr);
 
 			blend->src.r = (srcval >> 10) & 0x1f;
@@ -2659,7 +2849,7 @@ static void te_select_src_pixel(te_blend_state *blend)
 			blend->src.g <<= 3;
 			blend->src.b <<= 3;
 
-			if (m_db.src_ctrl & DBSRCCNTL_MSBREP)
+			if (draw->db.src_ctrl & DBSRCCNTL_MSBREP)
 			{
 				blend->src.r |= (blend->src.r >> 5);
 				blend->src.g |= (blend->src.g >> 5);
@@ -2676,7 +2866,7 @@ static void te_select_src_pixel(te_blend_state *blend)
 		blend->src.a = 0;
 	}
 
-	switch ((m_db.src_mult_cntl & DBSRCMULTCNTL_INSEL_MASK) >> DBSRCMULTCNTL_INSEL_SHIFT)
+	switch ((draw->db.src_mult_cntl & DBSRCMULTCNTL_INSEL_MASK) >> DBSRCMULTCNTL_INSEL_SHIFT)
 	{
 		case DBSRCMULTCNTL_INSEL_SRC:
 		{
@@ -2687,7 +2877,7 @@ static void te_select_src_pixel(te_blend_state *blend)
 		}
 		case DBSRCMULTCNTL_INSEL_CONSTANT:
 		{
-			UINT32 cnst = m_db.const_in;
+			UINT32 cnst = draw->db.const_in;
 			blend->srcpath.r = (cnst >> 16) & 0xff;
 			blend->srcpath.g = (cnst >> 8) & 0xff;
 			blend->srcpath.b = (cnst >> 0) & 0xff;
@@ -2709,7 +2899,7 @@ static void te_select_src_pixel(te_blend_state *blend)
 		}
 	}
 
-	if (m_db.src_mult_cntl & DBSRCMULTCNTL_SRCRJUST)
+	if (draw->db.src_mult_cntl & DBSRCMULTCNTL_SRCRJUST)
 	{
 		blend->srcpath.r >>= 3;
 		blend->srcpath.g >>= 3;
@@ -2770,23 +2960,23 @@ static UINT32 te_get_rgb_coefficients(const te_rgb_coefficient *config, const te
 	return coeff ^ config->invert;
 }
 
-static void te_select_alpha_dsb(te_blend_state *blend)
+static void te_select_alpha_dsb(const te_draw_state *draw, te_blend_state *blend)
 {
 	UINT32 sel = 0;
 	UINT8 aconst;
 
-	switch ((m_db.dst_alpha_ctrl & DBDSTACNTL_ADESTCONSTCNTL_MASK) >> DBDSTACNTL_ADESTCONSTCNTL_SHIFT)
+	switch ((draw->db.dst_alpha_ctrl & DBDSTACNTL_ADESTCONSTCNTL_MASK) >> DBDSTACNTL_ADESTCONSTCNTL_SHIFT)
 	{
 		case 0: sel = blend->ssb;    break;
 		case 1: sel = blend->dsb;    break;
 	}
 
 	if (sel)
-		aconst = (m_db.dst_alpha_const & DBDSTALPHACONST_CONST1_MASK) >> DBDSTALPHACONST_CONST1_SHIFT;
+		aconst = (draw->db.dst_alpha_const & DBDSTALPHACONST_CONST1_MASK) >> DBDSTALPHACONST_CONST1_SHIFT;
 	else
-		aconst = (m_db.dst_alpha_const & DBDSTALPHACONST_CONST0_MASK) >> DBDSTALPHACONST_CONST0_SHIFT;
+		aconst = (draw->db.dst_alpha_const & DBDSTALPHACONST_CONST0_MASK) >> DBDSTALPHACONST_CONST0_SHIFT;
 
-	switch ((m_db.dst_alpha_ctrl & DBDSTACNTL_ADESTSEL_MASK) >> DBDSTACNTL_ADESTSEL_SHIFT)
+	switch ((draw->db.dst_alpha_ctrl & DBDSTACNTL_ADESTSEL_MASK) >> DBDSTACNTL_ADESTSEL_SHIFT)
 	{
 		case 0: blend->dst.a = blend->texpath.a;  break;
 		case 1: blend->dst.a = aconst;               break;
@@ -2794,38 +2984,38 @@ static void te_select_alpha_dsb(te_blend_state *blend)
 		case 3: blend->dst.a = blend->blend.r;    break;
 	}
 
-	switch ((m_db.ssbdsb_ctrl & DBSSBDSBCNTL_DSBSEL_MASK) >> DBSSBDSBCNTL_DSBSEL_SHIFT)
+	switch ((draw->db.ssbdsb_ctrl & DBSSBDSBCNTL_DSBSEL_MASK) >> DBSSBDSBCNTL_DSBSEL_SHIFT)
 	{
 		case 0: blend->dsb = blend->ssb;      break;
-		case 1: blend->dsb = (m_db.ssbdsb_ctrl & DBSSBDSBCNTL_DSBCONST_MASK) >> DBSSBDSBCNTL_DSBCONST_SHIFT; break;
+		case 1: blend->dsb = (draw->db.ssbdsb_ctrl & DBSSBDSBCNTL_DSBCONST_MASK) >> DBSSBDSBCNTL_DSBCONST_SHIFT; break;
 		case 2: blend->dsb = blend->dsb;      break;
 	}
 }
 
-static UINT8 te_color_blend(UINT8 ct, UINT8 cs, UINT8 tcoef, UINT8 scoef)
+static UINT8 te_color_blend(const te_draw_state *draw, UINT8 ct, UINT8 cs, UINT8 tcoef, UINT8 scoef)
 {
 	UINT16 tm = tcoef == 255 ? ct : (ct == 255 ? tcoef : (tcoef * ct) >> 8);
 	UINT16 sm = scoef == 255 ? cs : (cs == 255 ? scoef : (scoef * cs) >> 8);
 
-	return te_alu_calc(tm, sm);
+	return te_alu_calc(draw, tm, sm);
 }
 
-static void te_blend_rgb(te_blend_state *blend)
+static void te_blend_rgb(const te_draw_state *draw, te_blend_state *blend)
 {
-	const UINT32 tex = te_get_rgb_coefficients(&m_blender.tex_coef, blend, &blend->src);
-	const UINT32 src = te_get_rgb_coefficients(&m_blender.src_coef, blend, &blend->ti);
+	const UINT32 tex = te_get_rgb_coefficients(&draw->blender.tex_coef, blend, &blend->src);
+	const UINT32 src = te_get_rgb_coefficients(&draw->blender.src_coef, blend, &blend->ti);
 
-	blend->blend.b = te_color_blend(blend->texpath.b, blend->srcpath.b, tex, src);
-	blend->blend.g = te_color_blend(blend->texpath.g, blend->srcpath.g, tex >> 8, src >> 8);
-	blend->blend.r = te_color_blend(blend->texpath.r, blend->srcpath.r, tex >> 16, src >> 16);
+	blend->blend.b = te_color_blend(draw, blend->texpath.b, blend->srcpath.b, tex, src);
+	blend->blend.g = te_color_blend(draw, blend->texpath.g, blend->srcpath.g, tex >> 8, src >> 8);
+	blend->blend.r = te_color_blend(draw, blend->texpath.r, blend->srcpath.r, tex >> 16, src >> 16);
 }
 
-static UINT8 te_alu_calc(UINT16 a, UINT16 b)
+static UINT8 te_alu_calc(const te_draw_state *draw, UINT16 a, UINT16 b)
 {
 	INT32 result = 0;
 	UINT32 blendout;
 	bool borrow = false;
-	const unsigned cntl = m_blender.alu_op;
+	const unsigned cntl = draw->blender.alu_op;
 
 	if ((cntl & 8) == 0)
 	{
@@ -2861,13 +3051,13 @@ static UINT8 te_alu_calc(UINT16 a, UINT16 b)
 		}
 	}
 
-	blendout = ((result & 0x1ff) << m_blender.alu_left_shift) >> m_blender.alu_right_shift;
-	if (m_blender.alu_saturate)
+	blendout = ((result & 0x1ff) << draw->blender.alu_left_shift) >> draw->blender.alu_right_shift;
+	if (draw->blender.alu_saturate)
 		return borrow ? 0 : MIN(blendout, 255);
 	return blendout & 0xff;
 }
 
-static void te_walk_span(const te_raster_state *raster, te_blend_state *blend, UINT32 *status, bool omit_right,
+static void te_walk_span(const te_draw_state *draw, const te_raster_state *raster, te_blend_state *blend, UINT32 *status, bool omit_right,
 							 UINT32 y, UINT32 xs, UINT32 xe,
 							 INT32 r, INT32 g, INT32 b, INT32 a,
 							 UINT32 uw, UINT32 vw,
@@ -2907,7 +3097,7 @@ static void te_walk_span(const te_raster_state *raster, te_blend_state *blend, U
 			w16 = (normalized_w >> 7) & 0xffff;
 		}
 
-		if (m_texture.lookup)
+		if (draw->texture.lookup)
 		{
 			UINT32 u, v;
 
@@ -2915,7 +3105,7 @@ static void te_walk_span(const te_raster_state *raster, te_blend_state *blend, U
 
 			UINT32 lod = te_lod_calc(u, v, u, v);
 
-			te_get_texture_color(u, v, lod, &rt, &gt, &bt, &at, &ssbt);
+			te_get_texture_color(draw, u, v, lod, &rt, &gt, &bt, &at, &ssbt);
 		}
 		else
 		{
@@ -2924,7 +3114,7 @@ static void te_walk_span(const te_raster_state *raster, te_blend_state *blend, U
 
 		UINT32 ri, gi, bi, ai;
 
-		if (!(m_gc.te_master_mode & TEMASTER_MODE_DSHADE))
+		if (!(draw->master_mode & TEMASTER_MODE_DSHADE))
 		{
 			ri = r >> 11;
 			gi = g >> 11;
@@ -2943,7 +3133,7 @@ static void te_walk_span(const te_raster_state *raster, te_blend_state *blend, U
 
 		UINT32 ssbo = ssbt;
 
-		te_texture_blend(ri, gi, bi, ai,
+		te_texture_blend(draw, ri, gi, bi, ai,
 					  rt, gt, bt, at, ssbt,
 					  &ro, &go, &bo, &ao, &ssbo);
 
@@ -2953,7 +3143,7 @@ static void te_walk_span(const te_raster_state *raster, te_blend_state *blend, U
 		texout.b = bo;
 		texout.a = ao;
 
-		te_destination_blend(blend, status, sx, sy, w16, &texout, ssbo);
+		te_destination_blend(draw, blend, status, sx, sy, w16, &texout, ssbo);
 
 		if (scan_lr)
 		{
@@ -3025,14 +3215,14 @@ static void te_execute(void)
 	{
 #ifdef _OPENMP
 		/* Read a command from RAM only after making overlapping writes visible. */
-		if (m_te_draws.span_count && te_command_hits_draws(m_gc.irp))
+		if (!m_te_defer_draws && m_te_draws.span_count && te_command_hits_draws(m_gc.irp))
 			te_flush_draws();
 #endif
 		UINT32 inst = te_irp_fetch();
 
 #ifdef _OPENMP
 		/* Register writes can replace textures and alter the buffers or the status. */
-		if ((inst & INST_MASK) != INST_VTX_SHORT)
+		if (!m_te_defer_draws && (inst & INST_MASK) != INST_VTX_SHORT)
 			te_flush_draws();
 #endif
 		switch (inst & INST_MASK)
@@ -3063,23 +3253,28 @@ static void te_execute(void)
 				if (ver != 0)
 				{
 #ifdef _OPENMP
-					te_flush_draws();
+					if (!m_te_defer_draws)
+						te_flush_draws();
 #endif
 					te_illegal_inst();
 					break;
 				}
 
-				/* Register commands flush pending draws before changing the prepared state. */
 				if (!draw_prepared)
 				{
 					te_prepare_texture();
 					te_prepare_blender();
+					m_draw = (te_draw_state){ m_tm, m_db, m_texture, m_blender,
+						m_gc.te_master_mode, m_tram, m_pipram };
+#ifdef _OPENMP
+					m_te_frame.state_valid = false;
+#endif
 					draw_prepared = true;
 				}
 
 #ifdef _OPENMP
 				m_te_draws.enabled = parallel_draws && te_can_queue_vertices(flags, cnt + 1);
-				if (!m_te_draws.enabled)
+				if (!m_te_defer_draws && !m_te_draws.enabled)
 					te_flush_draws();
 #endif
 				while (cnt-- >= 0)
@@ -3151,7 +3346,8 @@ static void te_execute(void)
 		if (m_gc.irp == m_gc.iwp)
 		{
 #ifdef _OPENMP
-			te_flush_draws();
+			if (!m_te_defer_draws)
+				te_flush_draws();
 #endif
 			m_state = m_gc.te_master_mode & TEICNTL_STPL ? TE_STOPPED : TE_PAUSED;
 			te_set_interrupt(INTSTAT_LIST_END);
@@ -3163,7 +3359,8 @@ static void te_execute(void)
 	};
 
 #ifdef _OPENMP
-	te_flush_draws();
+	if (!m_te_defer_draws)
+		te_flush_draws();
 	m_te_draws.enabled = false;
 #endif
 	if (m_gc.te_master_mode & TEICNTL_INT)
@@ -3524,10 +3721,13 @@ static void te_load_texture(void)
 	}
 }
 
-void m2_te_init(void)
+void m2_te_init(int defer_draws)
 {
 #ifdef _OPENMP
 	memset(&m_te_draws, 0, sizeof(m_te_draws));
+	m_te_defer_draws = defer_draws;
+	if (m_te_defer_draws)
+		add_exit_callback(te_free_frame);
 	/* The emulation team size can change when SMP is toggled. */
 	m_te_poly = poly_alloc(TE_MAX_TRIANGLES + 1, sizeof(te_queued_triangle), 0);
 #endif
