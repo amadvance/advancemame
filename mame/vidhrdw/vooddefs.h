@@ -1333,6 +1333,7 @@ static const UINT8 dither_matrix_2x2[4] =
  *************************************/
 
 typedef struct _voodoo_state voodoo_state;
+typedef struct _poly_extra_data poly_extra_data;
 
 union _voodoo_reg
 {
@@ -1565,7 +1566,7 @@ typedef struct _voodoo_stats voodoo_stats;
 struct _raster_info
 {
 	struct _raster_info *next;			/* pointer to next entry with the same hash */
-	void		(*callback)(voodoo_state *, UINT16 *); /* callback pointer */
+	poly_draw_scanline_func callback;	/* callback pointer */
 	UINT8		is_generic;				/* TRUE if this is one of the generic rasterizers */
 	UINT32		hits;					/* how many hits (pixels) we've used this for */
 	UINT32		polys;					/* how many polys we've used this for */
@@ -1577,6 +1578,104 @@ struct _raster_info
 	UINT32		eff_tex_mode_1;			/* effective textureMode value for TMU #1 */
 };
 typedef struct _raster_info raster_info;
+
+
+/*
+    Per-thread pixel statistics. The scanlines of the queued triangles are
+    rendered in parallel, so each thread counts in its own block, summed into
+    the registers by voodoo_wait(). Padded to 64 bytes to avoid sharing cache
+    lines between threads.
+*/
+struct _stats_block
+{
+	INT32		pixels_in;				/* pixels in statistic */
+	INT32		pixels_out;				/* pixels out statistic */
+	INT32		chroma_fail;			/* chroma test fail statistic */
+	INT32		zfunc_fail;				/* z function test fail statistic */
+	INT32		afunc_fail;				/* alpha function test fail statistic */
+	INT32		clip_fail;				/* clipping fail statistic */
+	INT32		stipple_count;			/* stipple statistic */
+	INT32		filler[64/4 - 7];		/* pad this structure to 64 bytes */
+};
+typedef struct _stats_block stats_block;
+
+
+/*
+    TMU parameters sampled when a triangle is queued. The field names match
+    tmu_state, so TEXTURE_PIPELINE() works on both.
+*/
+struct _tmu_raster
+{
+	UINT8 *		ram;					/* pointer to our RAM */
+	UINT32		mask;					/* mask to apply to pointers */
+	INT32		lodmin, lodmax;			/* min, max LOD values */
+	INT32		lodbias;				/* LOD bias */
+	UINT32		lodmask;				/* mask of available LODs */
+	UINT32		lodoffset[9];			/* offset of texture base for each LOD */
+	INT32		lodbase;				/* LOD base computed from the S,T deltas */
+	INT32		detailmax;				/* detail clamp */
+	INT32		detailbias;				/* detail bias */
+	UINT8		detailscale;			/* detail scale */
+	UINT32		wmask;					/* mask for the current texture width */
+	UINT32		hmask;					/* mask for the current texture height */
+	UINT32		bilinear_mask;			/* mask for bilinear resolution */
+	UINT32		texmode;				/* textureMode register */
+	rgb_t *		lookup;					/* currently selected lookup */
+
+	INT64		starts, startt;			/* starting S,T (14.18) */
+	INT64		startw;					/* starting W (2.30) */
+	INT64		dsdx, dtdx;				/* delta S,T per X */
+	INT64		dwdx;					/* delta W per X */
+	INT64		dsdy, dtdy;				/* delta S,T per Y */
+	INT64		dwdy;					/* delta W per Y */
+};
+typedef struct _tmu_raster tmu_raster;
+
+
+/*
+    Everything a rasterizer reads, sampled when the triangle is queued, so
+    the emulation can change the registers while the queued triangles are not
+    yet rendered. The fog table, the NCC/palette lookup tables and the
+    texture and frame buffer memory are not copied: their writers wait for
+    the queued rendering instead.
+*/
+struct _poly_extra_data
+{
+	voodoo_state *state;				/* pointer back to the voodoo state */
+
+	UINT32		fbzcp;					/* fbzColorPath register */
+	UINT32		fbzmode;				/* fbzMode register */
+	UINT32		alphamode;				/* alphaMode register */
+	UINT32		fogmode;				/* fogMode register */
+	UINT32		reg_color0;				/* color0 register */
+	UINT32		reg_color1;				/* color1 register */
+	UINT32		chromakey;				/* chromaKey register */
+	UINT32		chromarange;			/* chromaRange register */
+	UINT32		fogcolor;				/* fogColor register */
+	UINT32		zacolor;				/* zaColor register */
+	UINT32		clipleftright;			/* clipLeftRight register */
+	UINT32		cliplowyhighy;			/* clipLowYHighY register */
+	UINT32		reg_stipple;			/* stipple register, for the pattern mode */
+
+	UINT16 *	aux;					/* aux buffer */
+	UINT32		rowpixels;				/* pixels per row */
+	UINT32		yorigin;				/* Y origin subtract value */
+
+	INT16		ax, ay;					/* vertex A x,y (12.4) */
+	INT32		startr, startg, startb, starta; /* starting R,G,B,A (12.12) */
+	INT32		startz;					/* starting Z (20.12) */
+	INT64		startw;					/* starting W (16.32) */
+	INT32		drdx, dgdx, dbdx, dadx;	/* delta R,G,B,A per X */
+	INT32		dzdx;					/* delta Z per X */
+	INT64		dwdx;					/* delta W per X */
+	INT32		drdy, dgdy, dbdy, dady;	/* delta R,G,B,A per Y */
+	INT32		dzdy;					/* delta Z per Y */
+	INT64		dwdy;					/* delta W per Y */
+
+	tmu_raster	tmu[MAX_TMU];			/* TMU parameters */
+
+	UINT16		dither[16];				/* dither matrix, for fastfill */
+};
 
 
 struct _banshee_info
@@ -1624,6 +1723,13 @@ struct _voodoo_state
 	int			next_rasterizer;		/* next rasterizer index */
 	raster_info	rasterizer[MAX_RASTERIZERS]; /* array of rasterizers */
 	raster_info *raster_hash[RASTER_HASH_SIZE]; /* hash table of rasterizers */
+
+	poly_manager *poly;					/* queue of the triangles to render */
+	UINT8		pending;				/* something was queued since the last wait */
+	stats_block *thread_stats;			/* per-thread statistics */
+	int			thread_count;			/* number of thread statistics blocks */
+	stats_block	lfb_stats;				/* LFB pixel pipeline statistics */
+	poly_extent	extents[4096];			/* scanline extents of the current triangle */
 };
 /* typedef struct _voodoo_state voodoo_state; -- declared above */
 
@@ -2099,17 +2205,17 @@ while (0)
  *
  *************************************/
 
-#define APPLY_CHROMAKEY(VV, FBZMODE, COLOR)										\
+#define APPLY_CHROMAKEY(VV, STATS, FBZMODE, COLOR)										\
 do 																				\
 {																				\
 	if (FBZMODE_ENABLE_CHROMAKEY(FBZMODE))										\
 	{																			\
 		/* non-range version */													\
-		if (!CHROMARANGE_ENABLE((VV)->reg[chromaRange].u))						\
+		if (!CHROMARANGE_ENABLE((VV)->chromarange))						\
 		{																		\
-			if ((((COLOR) ^ (VV)->reg[chromaKey].u) & 0xffffff) == 0)			\
+			if ((((COLOR) ^ (VV)->chromakey) & 0xffffff) == 0)			\
 			{																	\
-				(VV)->reg[fbiChromaFail].u++;									\
+				(STATS)->chroma_fail++;									\
 				goto skipdrawdepth;												\
 			}																	\
 		}																		\
@@ -2122,34 +2228,34 @@ do 																				\
 			int results = 0;													\
 																				\
 			/* check blue */													\
-			low = RGB_BLUE((VV)->reg[chromaKey].u);								\
-			high = RGB_BLUE((VV)->reg[chromaRange].u);							\
+			low = RGB_BLUE((VV)->chromakey);								\
+			high = RGB_BLUE((VV)->chromarange);							\
 			test = RGB_BLUE(color);												\
 			results = (test >= low && test <= high);							\
-			results ^= CHROMARANGE_BLUE_EXCLUSIVE((VV)->reg[chromaRange].u);	\
+			results ^= CHROMARANGE_BLUE_EXCLUSIVE((VV)->chromarange);	\
 			results <<= 1;														\
 																				\
 			/* check green */													\
-			low = RGB_GREEN((VV)->reg[chromaKey].u);							\
-			high = RGB_GREEN((VV)->reg[chromaRange].u);							\
+			low = RGB_GREEN((VV)->chromakey);							\
+			high = RGB_GREEN((VV)->chromarange);							\
 			test = RGB_GREEN(color);											\
 			results |= (test >= low && test <= high);							\
-			results ^= CHROMARANGE_GREEN_EXCLUSIVE((VV)->reg[chromaRange].u);	\
+			results ^= CHROMARANGE_GREEN_EXCLUSIVE((VV)->chromarange);	\
 			results <<= 1;														\
 																				\
 			/* check red */														\
-			low = RGB_RED((VV)->reg[chromaKey].u);								\
-			high = RGB_RED((VV)->reg[chromaRange].u);							\
+			low = RGB_RED((VV)->chromakey);								\
+			high = RGB_RED((VV)->chromarange);							\
 			test = RGB_RED(color);												\
 			results |= (test >= low && test <= high);							\
-			results ^= CHROMARANGE_RED_EXCLUSIVE((VV)->reg[chromaRange].u);		\
+			results ^= CHROMARANGE_RED_EXCLUSIVE((VV)->chromarange);		\
 																				\
 			/* final result */													\
-			if (CHROMARANGE_UNION_MODE((VV)->reg[chromaRange].u))				\
+			if (CHROMARANGE_UNION_MODE((VV)->chromarange))				\
 			{																	\
 				if (results != 0)												\
 				{																\
-					(VV)->reg[fbiChromaFail].u++;								\
+					(STATS)->chroma_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 			}																	\
@@ -2157,7 +2263,7 @@ do 																				\
 			{																	\
 				if (results == 7)												\
 				{																\
-					(VV)->reg[fbiChromaFail].u++;								\
+					(STATS)->chroma_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 			}																	\
@@ -2174,14 +2280,14 @@ while (0)
  *
  *************************************/
 
-#define APPLY_ALPHAMASK(VV, FBZMODE, AA)										\
+#define APPLY_ALPHAMASK(VV, STATS, FBZMODE, AA)										\
 do 																				\
 {																				\
 	if (FBZMODE_ENABLE_ALPHA_MASK(FBZMODE))										\
 	{																			\
 		if (((AA) & 1) == 0)													\
 		{																		\
-			(VV)->reg[fbiAfuncFail].u++;										\
+			(STATS)->afunc_fail++;										\
 			goto skipdrawdepth;													\
 		}																		\
 	}																			\
@@ -2196,7 +2302,7 @@ while (0)
  *
  *************************************/
 
-#define APPLY_ALPHATEST(VV, ALPHAMODE, AA)										\
+#define APPLY_ALPHATEST(VV, STATS, ALPHAMODE, AA)										\
 do 																				\
 {																				\
 	if (ALPHAMODE_ALPHATEST(ALPHAMODE))											\
@@ -2204,53 +2310,53 @@ do 																				\
 		switch (ALPHAMODE_ALPHAFUNCTION(ALPHAMODE))								\
 		{																		\
 			case 0:		/* alphaOP = never */									\
-				(VV)->reg[fbiAfuncFail].u++;									\
+				(STATS)->afunc_fail++;									\
 				goto skipdrawdepth;												\
 																				\
 			case 1:		/* alphaOP = less than */								\
-				if ((AA) >= ALPHAMODE_ALPHAREF((VV)->reg[alphaMode].u))						\
+				if ((AA) >= ALPHAMODE_ALPHAREF((VV)->alphamode))						\
 				{																\
-					(VV)->reg[fbiAfuncFail].u++;								\
+					(STATS)->afunc_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 				break;															\
 																				\
 			case 2:		/* alphaOP = equal */									\
-				if ((AA) != ALPHAMODE_ALPHAREF((VV)->reg[alphaMode].u))						\
+				if ((AA) != ALPHAMODE_ALPHAREF((VV)->alphamode))						\
 				{																\
-					(VV)->reg[fbiAfuncFail].u++;								\
+					(STATS)->afunc_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 				break;															\
 																				\
 			case 3:		/* alphaOP = less than or equal */						\
-				if ((AA) > ALPHAMODE_ALPHAREF((VV)->reg[alphaMode].u))						\
+				if ((AA) > ALPHAMODE_ALPHAREF((VV)->alphamode))						\
 				{																\
-					(VV)->reg[fbiAfuncFail].u++;								\
+					(STATS)->afunc_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 				break;															\
 																				\
 			case 4:		/* alphaOP = greater than */							\
-				if ((AA) <= ALPHAMODE_ALPHAREF((VV)->reg[alphaMode].u))						\
+				if ((AA) <= ALPHAMODE_ALPHAREF((VV)->alphamode))						\
 				{																\
-					(VV)->reg[fbiAfuncFail].u++;								\
+					(STATS)->afunc_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 				break;															\
 																				\
 			case 5:		/* alphaOP = not equal */								\
-				if ((AA) == ALPHAMODE_ALPHAREF((VV)->reg[alphaMode].u))						\
+				if ((AA) == ALPHAMODE_ALPHAREF((VV)->alphamode))						\
 				{																\
-					(VV)->reg[fbiAfuncFail].u++;								\
+					(STATS)->afunc_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 				break;															\
 																				\
 			case 6:		/* alphaOP = greater than or equal */					\
-				if ((AA) < ALPHAMODE_ALPHAREF((VV)->reg[alphaMode].u))						\
+				if ((AA) < ALPHAMODE_ALPHAREF((VV)->alphamode))						\
 				{																\
-					(VV)->reg[fbiAfuncFail].u++;								\
+					(STATS)->afunc_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 				break;															\
@@ -2450,9 +2556,9 @@ do																				\
 		/* constant fog bypasses everything else */								\
 		if (FOGMODE_FOG_CONSTANT(FOGMODE))										\
 		{																		\
-			fr = RGB_RED((VV)->reg[fogColor].u);								\
-			fg = RGB_GREEN((VV)->reg[fogColor].u);								\
-			fb = RGB_BLUE((VV)->reg[fogColor].u);								\
+			fr = RGB_RED((VV)->fogcolor);								\
+			fg = RGB_GREEN((VV)->fogcolor);								\
+			fb = RGB_BLUE((VV)->fogcolor);								\
 		}																		\
 																				\
 		/* non-constant fog comes from several sources */						\
@@ -2463,9 +2569,9 @@ do																				\
 			/* if fog_add is zero, we start with the fog color */				\
 			if (FOGMODE_FOG_ADD(FOGMODE) == 0)									\
 			{																	\
-				fr = RGB_RED((VV)->reg[fogColor].u);							\
-				fg = RGB_GREEN((VV)->reg[fogColor].u);							\
-				fb = RGB_BLUE((VV)->reg[fogColor].u);							\
+				fr = RGB_RED((VV)->fogcolor);							\
+				fg = RGB_GREEN((VV)->fogcolor);							\
+				fb = RGB_BLUE((VV)->fogcolor);							\
 			}																	\
 			else																\
 				fr = fg = fb = 0;												\
@@ -2483,11 +2589,11 @@ do																				\
 			{																	\
 				case 0:		/* fog table */										\
 				{																\
-					INT32 delta = (VV)->fbi.fogdelta[wfloat >> 10];				\
+					INT32 delta = (VV)->state->fbi.fogdelta[wfloat >> 10];				\
 					INT32 deltaval;												\
 																				\
 					/* perform the multiply against lower 8 bits of wfloat */	\
-					deltaval = (delta & (VV)->fbi.fogdelta_mask) *				\
+					deltaval = (delta & (VV)->state->fbi.fogdelta_mask) *				\
 								((wfloat >> 2) & 0xff);							\
 																				\
 					/* fog zones allow for negating this value */				\
@@ -2502,7 +2608,7 @@ do																				\
 					deltaval >>= 4;												\
 																				\
 					/* add to the blending factor */							\
-					fogblend = (VV)->fbi.fogblend[wfloat >> 10] + deltaval;		\
+					fogblend = (VV)->state->fbi.fogblend[wfloat >> 10] + deltaval;		\
 					break;														\
 				}																\
 																				\
@@ -2919,41 +3025,40 @@ while (0)
  *
  *************************************/
 
-#define PIXEL_PIPELINE_BEGIN(VV, XX, YY, SCRY, FBZCOLORPATH, FBZMODE, ITERZ, ITERW)	\
+#define PIXEL_PIPELINE_BEGIN(VV, STATS, XX, YY, SCRY, FBZCOLORPATH, FBZMODE, ITERZ, ITERW)	\
 do 																				\
 {																				\
 	INT32 depthval, wfloat;														\
 	INT32 prefogr, prefogg, prefogb;											\
 	INT32 r, g, b, a;															\
 																				\
-	(VV)->reg[fbiPixelsIn].u++;													\
+	(STATS)->pixels_in++;													\
 																				\
 	/* apply clipping */														\
 	if (FBZMODE_ENABLE_CLIPPING(FBZMODE))										\
 	{																			\
-		if ((XX) < (((VV)->reg[clipLeftRight].u >> 16) & 0x3ff) ||				\
-			(XX) >= ((VV)->reg[clipLeftRight].u & 0x3ff) ||						\
-			(SCRY) < (((VV)->reg[clipLowYHighY].u >> 16) & 0x3ff) ||			\
-			(SCRY) >= ((VV)->reg[clipLowYHighY].u & 0x3ff))						\
+		if ((XX) < (((VV)->clipleftright >> 16) & 0x3ff) ||						\
+			(XX) >= ((VV)->clipleftright & 0x3ff) ||							\
+			(SCRY) < (((VV)->cliplowyhighy >> 16) & 0x3ff) ||					\
+			(SCRY) >= ((VV)->cliplowyhighy & 0x3ff))							\
 		{																		\
-			v->stats.total_clipped++;											\
+			(STATS)->clip_fail++;												\
 			goto skipdrawdepth;													\
 		}																		\
 	}																			\
 																				\
-	/* rotate stipple pattern */												\
-	if (FBZMODE_STIPPLE_PATTERN(FBZMODE) == 0)									\
-		(VV)->reg[stipple].u = ((VV)->reg[stipple].u << 1) | ((VV)->reg[stipple].u >> 31);\
-																				\
 	/* handle stippling */														\
 	if (FBZMODE_ENABLE_STIPPLE(FBZMODE))										\
 	{																			\
-		/* rotate mode */														\
+		/* rotate mode; these triangles are rendered serially in the */			\
+		/* pixel order, so the register can be rotated in place */				\
 		if (FBZMODE_STIPPLE_PATTERN(FBZMODE) == 0)								\
 		{																		\
-			if (((VV)->reg[stipple].u & 0x80000000) == 0)						\
+			UINT32 *rot = &(VV)->state->reg[stipple].u;							\
+			*rot = (*rot << 1) | (*rot >> 31);									\
+			if ((*rot & 0x80000000) == 0)										\
 			{																	\
-				v->stats.total_stippled++;										\
+				(STATS)->stipple_count++;										\
 				goto skipdrawdepth;												\
 			}																	\
 		}																		\
@@ -2962,9 +3067,9 @@ do 																				\
 		else																	\
 		{																		\
 			int stipple_index = (((YY) & 3) << 3) | (~(XX) & 7);				\
-			if ((((VV)->reg[stipple].u >> stipple_index) & 1) == 0)				\
+			if ((((VV)->reg_stipple >> stipple_index) & 1) == 0)					\
 			{																	\
-				v->stats.total_stippled++;										\
+				(STATS)->stipple_count++;										\
 				goto skipdrawdepth;												\
 			}																	\
 		}																		\
@@ -3010,7 +3115,7 @@ do 																				\
 	/* add the bias */															\
 	if (FBZMODE_ENABLE_DEPTH_BIAS(FBZMODE))										\
 	{																			\
-		depthval += (INT16)v->reg[zaColor].u;									\
+		depthval += (INT16)(VV)->zacolor;									\
 		CLAMP(depthval, 0, 0xffff);												\
 	}																			\
 																				\
@@ -3024,19 +3129,19 @@ do 																				\
 		if (FBZMODE_DEPTH_SOURCE_COMPARE(FBZMODE) == 0)							\
 			depthsource = depthval;												\
 		else																	\
-			depthsource = v->reg[zaColor].u & 0xffff;							\
+			depthsource = (VV)->zacolor & 0xffff;							\
 																				\
 		/* test against the depth buffer */										\
 		switch (FBZMODE_DEPTH_FUNCTION(FBZMODE))								\
 		{																		\
 			case 0:		/* depthOP = never */									\
-				(VV)->reg[fbiZfuncFail].u++;									\
+				(STATS)->zfunc_fail++;									\
 				goto skipdrawdepth;												\
 																				\
 			case 1:		/* depthOP = less than */								\
 				if (depthsource >= depth[XX])									\
 				{																\
-					(VV)->reg[fbiZfuncFail].u++;								\
+					(STATS)->zfunc_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 				break;															\
@@ -3044,7 +3149,7 @@ do 																				\
 			case 2:		/* depthOP = equal */									\
 				if (depthsource != depth[XX])									\
 				{																\
-					(VV)->reg[fbiZfuncFail].u++;								\
+					(STATS)->zfunc_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 				break;															\
@@ -3052,7 +3157,7 @@ do 																				\
 			case 3:		/* depthOP = less than or equal */						\
 				if (depthsource > depth[XX])									\
 				{																\
-					(VV)->reg[fbiZfuncFail].u++;								\
+					(STATS)->zfunc_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 				break;															\
@@ -3060,7 +3165,7 @@ do 																				\
 			case 4:		/* depthOP = greater than */							\
 				if (depthsource <= depth[XX])									\
 				{																\
-					(VV)->reg[fbiZfuncFail].u++;								\
+					(STATS)->zfunc_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 				break;															\
@@ -3068,7 +3173,7 @@ do 																				\
 			case 5:		/* depthOP = not equal */								\
 				if (depthsource == depth[XX])									\
 				{																\
-					(VV)->reg[fbiZfuncFail].u++;								\
+					(STATS)->zfunc_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 				break;															\
@@ -3076,7 +3181,7 @@ do 																				\
 			case 6:		/* depthOP = greater than or equal */					\
 				if (depthsource < depth[XX])									\
 				{																\
-					(VV)->reg[fbiZfuncFail].u++;								\
+					(STATS)->zfunc_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 				break;															\
@@ -3087,7 +3192,7 @@ do 																				\
 	}
 
 
-#define PIXEL_PIPELINE_END(VV, XX, YY, dest, depth, FBZMODE, FBZCOLORPATH, ALPHAMODE, FOGMODE, ITERZ, ITERW, ITERAXXX) \
+#define PIXEL_PIPELINE_END(VV, STATS, XX, YY, dest, depth, FBZMODE, FBZCOLORPATH, ALPHAMODE, FOGMODE, ITERZ, ITERW, ITERAXXX) \
 																				\
 	/* perform fogging */														\
 	prefogr = r;																\
@@ -3120,7 +3225,7 @@ do 																				\
 	}																			\
 																				\
 	/* track pixel writes to the frame buffer regardless of mask */				\
-	(VV)->reg[fbiPixelsOut].u++;												\
+	(STATS)->pixels_out++;												\
 																				\
 skipdrawdepth:																	\
 	;																			\
@@ -3172,7 +3277,7 @@ while (0)
 
     INT32 r, g, b, a;
 */
-#define COLORPATH_PIPELINE(VV, FBZCOLORPATH, FBZMODE, ALPHAMODE, TEXELARGB, ITERZ, ITERW, ITERARGB) \
+#define COLORPATH_PIPELINE(VV, STATS, FBZCOLORPATH, FBZMODE, ALPHAMODE, TEXELARGB, ITERZ, ITERW, ITERARGB) \
 do 																				\
 {																				\
 	INT32 blendr, blendg, blendb, blenda;										\
@@ -3193,7 +3298,7 @@ do 																				\
 			break;																\
 																				\
 		case 2:		/* color1 RGB */											\
-			c_other = (VV)->reg[color1].u;										\
+			c_other = (VV)->reg_color1;										\
 			break;																\
 																				\
 		default: 	/* reserved */												\
@@ -3202,7 +3307,7 @@ do 																				\
 	}																			\
 																				\
 	/* handle chroma key */														\
-	APPLY_CHROMAKEY(VV, FBZMODE, c_other);										\
+	APPLY_CHROMAKEY(VV, STATS, FBZMODE, c_other);										\
 																				\
 	/* compute a_other */														\
 	switch (FBZCP_CC_ASELECT(FBZCOLORPATH))										\
@@ -3216,7 +3321,7 @@ do 																				\
 			break;																\
 																				\
 		case 2:		/* color1 alpha */											\
-			a_other = RGB_ALPHA((VV)->reg[color1].u);							\
+			a_other = RGB_ALPHA((VV)->reg_color1);							\
 			break;																\
 																				\
 		default: 	/* reserved */												\
@@ -3225,10 +3330,10 @@ do 																				\
 	}																			\
 																				\
 	/* handle alpha mask */														\
-	APPLY_ALPHAMASK(VV, FBZMODE, a_other);										\
+	APPLY_ALPHAMASK(VV, STATS, FBZMODE, a_other);										\
 																				\
 	/* handle alpha test */														\
-	APPLY_ALPHATEST(VV, ALPHAMODE, a_other);									\
+	APPLY_ALPHATEST(VV, STATS, ALPHAMODE, a_other);									\
 																				\
 	/* compute c_local */														\
 	if (FBZCP_CC_LOCALSELECT_OVERRIDE(FBZCOLORPATH) == 0)						\
@@ -3236,14 +3341,14 @@ do 																				\
 		if (FBZCP_CC_LOCALSELECT(FBZCOLORPATH) == 0)	/* iterated RGB */		\
 			c_local = (ITERARGB);												\
 		else											/* color0 RGB */		\
-			c_local = (VV)->reg[color0].u;										\
+			c_local = (VV)->reg_color0;										\
 	}																			\
 	else																		\
 	{																			\
 		if (!((TEXELARGB) & 0x80000000))				/* iterated RGB */		\
 			c_local = (ITERARGB);												\
 		else											/* color0 RGB */		\
-			c_local = (VV)->reg[color0].u;										\
+			c_local = (VV)->reg_color0;										\
 	}																			\
 																				\
 	/* compute a_local */														\
@@ -3255,7 +3360,7 @@ do 																				\
 			break;																\
 																				\
 		case 1:		/* color0 alpha */											\
-			a_local = RGB_ALPHA((VV)->reg[color0].u);							\
+			a_local = RGB_ALPHA((VV)->reg_color0);							\
 			break;																\
 																				\
 		case 2:		/* clamped iterated Z[27:20] */								\
@@ -3425,191 +3530,113 @@ while (0)
 
 #define RASTERIZER(name, TMUS, FBZCOLORPATH, FBZMODE, ALPHAMODE, FOGMODE, TEXMODE0, TEXMODE1) \
 																				\
-static void raster_##name(voodoo_state *v, UINT16 *drawbuf)						\
+static void raster_##name(void *destbase, INT32 y, const poly_extent *extent, const void *extradata, int threadid) \
 {																				\
-	INT32 dxdy_minmid, dxdy_minmax, dxdy_midmax;								\
-	INT32 minx, miny, midx, midy, maxx, maxy;									\
-	INT32 starty, stopy;														\
-	INT32 x, y;																	\
+	const poly_extra_data *extra = (const poly_extra_data *)extradata;			\
+	stats_block *stats = &extra->state->thread_stats[threadid];					\
+	INT32 startx = extent->startx;												\
+	INT32 stopx = extent->stopx;												\
+	INT32 iterr, iterg, iterb, itera;											\
+	INT32 iterz;																\
+	INT64 iterw, iterw0 = 0, iterw1 = 0;										\
+	INT64 iters0 = 0, iters1 = 0;												\
+	INT64 itert0 = 0, itert1 = 0;												\
+	UINT16 *depth;																\
+	UINT16 *dest;																\
+	INT32 dx, dy;																\
+	INT32 scry;																	\
+	INT32 x;																	\
 																				\
-	/* sort the vertices */														\
-	if (v->fbi.ay <= v->fbi.by)													\
+	/* determine the screen Y */												\
+	scry = y;																	\
+	if (FBZMODE_Y_ORIGIN(FBZMODE))												\
+		scry = (extra->yorigin - y) & 0x3ff;									\
+																				\
+	/* get pointers to the target buffer and depth buffer */					\
+	dest = (UINT16 *)destbase + scry * extra->rowpixels;						\
+	depth = extra->aux ? (extra->aux + scry * extra->rowpixels) : NULL;			\
+																				\
+	/* compute the starting parameters */										\
+	dx = startx - (extra->ax >> 4);												\
+	dy = y - (extra->ay >> 4);													\
+	iterr = extra->startr + dy * extra->drdy + dx * extra->drdx;				\
+	iterg = extra->startg + dy * extra->dgdy + dx * extra->dgdx;				\
+	iterb = extra->startb + dy * extra->dbdy + dx * extra->dbdx;				\
+	itera = extra->starta + dy * extra->dady + dx * extra->dadx;				\
+	iterz = extra->startz + dy * extra->dzdy + dx * extra->dzdx;				\
+	iterw = extra->startw + dy * extra->dwdy + dx * extra->dwdx;				\
+	if (TMUS >= 1)																\
 	{																			\
-		if (v->fbi.by <= v->fbi.cy)												\
-		{																		\
-			minx = v->fbi.ax;	miny = v->fbi.ay;								\
-			midx = v->fbi.bx;	midy = v->fbi.by;								\
-			maxx = v->fbi.cx;	maxy = v->fbi.cy;								\
-		}																		\
-		else if (v->fbi.ay <= v->fbi.cy)										\
-		{																		\
-			minx = v->fbi.ax;	miny = v->fbi.ay;								\
-			midx = v->fbi.cx;	midy = v->fbi.cy;								\
-			maxx = v->fbi.bx;	maxy = v->fbi.by;								\
-		}																		\
-		else																	\
-		{																		\
-			minx = v->fbi.cx;	miny = v->fbi.cy;								\
-			midx = v->fbi.ax;	midy = v->fbi.ay;								\
-			maxx = v->fbi.bx;	maxy = v->fbi.by;								\
-		}																		\
+		iterw0 = extra->tmu[0].startw + dy * extra->tmu[0].dwdy +				\
+									dx * extra->tmu[0].dwdx;					\
+		iters0 = extra->tmu[0].starts + dy * extra->tmu[0].dsdy + 				\
+									dx * extra->tmu[0].dsdx;					\
+		itert0 = extra->tmu[0].startt + dy * extra->tmu[0].dtdy + 				\
+									dx * extra->tmu[0].dtdx;					\
 	}																			\
-	else																		\
+	if (TMUS >= 2)																\
 	{																			\
-		if (v->fbi.ay <= v->fbi.cy)												\
-		{																		\
-			minx = v->fbi.bx;	miny = v->fbi.by;								\
-			midx = v->fbi.ax;	midy = v->fbi.ay;								\
-			maxx = v->fbi.cx;	maxy = v->fbi.cy;								\
-		}																		\
-		else if (v->fbi.by <= v->fbi.cy)										\
-		{																		\
-			minx = v->fbi.bx;	miny = v->fbi.by;								\
-			midx = v->fbi.cx;	midy = v->fbi.cy;								\
-			maxx = v->fbi.ax;	maxy = v->fbi.ay;								\
-		}																		\
-		else																	\
-		{																		\
-			minx = v->fbi.cx;	miny = v->fbi.cy;								\
-			midx = v->fbi.bx;	midy = v->fbi.by;								\
-			maxx = v->fbi.ax;	maxy = v->fbi.ay;								\
-		}																		\
+		iterw1 = extra->tmu[1].startw + dy * extra->tmu[1].dwdy + 				\
+									dx * extra->tmu[1].dwdx;					\
+		iters1 = extra->tmu[1].starts + dy * extra->tmu[1].dsdy + 				\
+									dx * extra->tmu[1].dsdx;					\
+		itert1 = extra->tmu[1].startt + dy * extra->tmu[1].dtdy + 				\
+									dx * extra->tmu[1].dtdx;					\
 	}																			\
 																				\
-	/* compute the slopes as 16.16 numbers */									\
-	dxdy_minmid = (miny == midy) ? 0 : ((midx - minx) << 16) / (midy - miny);	\
-	dxdy_minmax = (miny == maxy) ? 0 : ((maxx - minx) << 16) / (maxy - miny);	\
-	dxdy_midmax = (midy == maxy) ? 0 : ((maxx - midx) << 16) / (maxy - midy);	\
-																				\
-	/* clamp to full pixels */													\
-	starty = (miny + 7) >> 4;													\
-	stopy = (maxy + 7) >> 4;													\
-																				\
-	/* loop in Y */																\
-	for (y = starty; y < stopy; y++)											\
+	/* loop in X */																\
+	for (x = startx; x < stopx; x++)											\
 	{																			\
-		INT32 iterr, iterg, iterb, itera;										\
-		INT32 iterz;															\
-		INT64 iterw, iterw0 = 0, iterw1 = 0;									\
-		INT64 iters0 = 0, iters1 = 0;											\
-		INT64 itert0 = 0, itert1 = 0;											\
-		INT32 startx, stopx;													\
-		INT32 fully;															\
-		UINT16 *depth;															\
-		UINT16 *dest;															\
-		INT32 dx, dy;															\
-		INT32 scry;																\
+		rgb_t iterargb = 0;														\
+		rgb_t texel = 0;														\
 																				\
-		/* compute X endpoints */												\
-		fully = (y << 4) + 8;													\
-		startx = minx + (((fully - miny) * dxdy_minmax) >> 16);					\
-		if (fully < midy)														\
-			stopx = minx + (((fully - miny) * dxdy_minmid) >> 16);				\
-		else																	\
-			stopx = midx + (((fully - midy) * dxdy_midmax) >> 16);				\
+		/* pixel pipeline part 1 handles depth testing and stippling */			\
+		PIXEL_PIPELINE_BEGIN(extra, stats, x, y, scry, FBZCOLORPATH, FBZMODE,	\
+								iterz, iterw);									\
 																				\
-		/* clamp to full pixels */												\
-		startx = (startx + 7) >> 4;												\
-		stopx = (stopx + 7) >> 4;												\
+		/* run the texture pipeline on TMU1 to produce a value in texel */		\
+		/* note that they set LOD min to 8 to "disable" a TMU */				\
+		if (TMUS >= 2 && extra->tmu[1].lodmin < (8 << 8))						\
+			TEXTURE_PIPELINE(&extra->tmu[1], x, y, TEXMODE1, texel,				\
+								extra->tmu[1].lookup, extra->tmu[1].lodbase,	\
+								iters1, itert1, iterw1, texel);					\
 																				\
-		/* force start < stop */												\
-		if (startx > stopx)														\
-		{																		\
-			int temp = startx;													\
-			startx = stopx;														\
-			stopx = temp;														\
-		}																		\
+		/* run the texture pipeline on TMU0 to produce a final */				\
+		/* result in texel */													\
+		/* note that they set LOD min to 8 to "disable" a TMU */				\
+		if (TMUS >= 1 && extra->tmu[0].lodmin < (8 << 8))						\
+			TEXTURE_PIPELINE(&extra->tmu[0], x, y, TEXMODE0, texel,				\
+								extra->tmu[0].lookup, extra->tmu[0].lodbase,	\
+								iters0, itert0, iterw0, texel);					\
 																				\
-		/* determine the screen Y */											\
-		scry = y;																\
-		if (FBZMODE_Y_ORIGIN(FBZMODE))											\
-			scry = (v->fbi.yorigin - y) & 0x3ff;								\
+		/* colorpath pipeline selects source colors and does blending */		\
+		CLAMPED_ARGB(iterr, iterg, iterb, itera, FBZCOLORPATH, iterargb);		\
+		COLORPATH_PIPELINE(extra, stats, FBZCOLORPATH, FBZMODE, ALPHAMODE,		\
+							texel, iterz, iterw, iterargb);						\
 																				\
-		/* get pointers to the target buffer and depth buffer */				\
-		dest = drawbuf + scry * v->fbi.rowpixels;								\
-		depth = v->fbi.aux ? (v->fbi.aux + scry * v->fbi.rowpixels) : NULL;		\
+		/* pixel pipeline part 2 handles fog, alpha, and final output */		\
+		PIXEL_PIPELINE_END(extra, stats, x, y, dest, depth, FBZMODE,			\
+							FBZCOLORPATH, ALPHAMODE, FOGMODE, iterz, iterw,		\
+							iterargb);											\
 																				\
-		/* compute the starting parameters */									\
-		dx = startx - (v->fbi.ax >> 4);											\
-		dy = y - (v->fbi.ay >> 4);												\
-		iterr = v->fbi.startr + dy * v->fbi.drdy + dx * v->fbi.drdx;			\
-		iterg = v->fbi.startg + dy * v->fbi.dgdy + dx * v->fbi.dgdx;			\
-		iterb = v->fbi.startb + dy * v->fbi.dbdy + dx * v->fbi.dbdx;			\
-		itera = v->fbi.starta + dy * v->fbi.dady + dx * v->fbi.dadx;			\
-		iterz = v->fbi.startz + dy * v->fbi.dzdy + dx * v->fbi.dzdx;			\
-		iterw = v->fbi.startw + dy * v->fbi.dwdy + dx * v->fbi.dwdx;			\
+		/* update the iterated parameters */									\
+		iterr += extra->drdx;													\
+		iterg += extra->dgdx;													\
+		iterb += extra->dbdx;													\
+		itera += extra->dadx;													\
+		iterz += extra->dzdx;													\
+		iterw += extra->dwdx;													\
 		if (TMUS >= 1)															\
 		{																		\
-			iterw0 = v->tmu[0].startw + dy * v->tmu[0].dwdy +					\
-										dx * v->tmu[0].dwdx;					\
-			iters0 = v->tmu[0].starts + dy * v->tmu[0].dsdy + 					\
-										dx * v->tmu[0].dsdx;					\
-			itert0 = v->tmu[0].startt + dy * v->tmu[0].dtdy + 					\
-										dx * v->tmu[0].dtdx;					\
+			iterw0 += extra->tmu[0].dwdx;										\
+			iters0 += extra->tmu[0].dsdx;										\
+			itert0 += extra->tmu[0].dtdx;										\
 		}																		\
 		if (TMUS >= 2)															\
 		{																		\
-			iterw1 = v->tmu[1].startw + dy * v->tmu[1].dwdy + 					\
-										dx * v->tmu[1].dwdx;					\
-			iters1 = v->tmu[1].starts + dy * v->tmu[1].dsdy + 					\
-										dx * v->tmu[1].dsdx;					\
-			itert1 = v->tmu[1].startt + dy * v->tmu[1].dtdy + 					\
-										dx * v->tmu[1].dtdx;					\
-		}																		\
-																				\
-		/* loop in X */															\
-		for (x = startx; x < stopx; x++)										\
-		{																		\
-			rgb_t iterargb = 0;													\
-			rgb_t texel = 0;													\
-																				\
-			/* pixel pipeline part 1 handles depth testing and stippling */		\
-			PIXEL_PIPELINE_BEGIN(v, x, y, scry, FBZCOLORPATH, FBZMODE, 			\
-									iterz, iterw);								\
-																				\
-			/* run the texture pipeline on TMU1 to produce a value in texel */	\
-			/* note that they set LOD min to 8 to "disable" a TMU */			\
-			if (TMUS >= 2 && v->tmu[1].lodmin < (8 << 8))						\
-				TEXTURE_PIPELINE(&v->tmu[1], x, y, TEXMODE1, texel,				\
-									v->tmu[1].lookup, v->tmu[1].lodbase,		\
-									iters1, itert1, iterw1, texel);				\
-																				\
-			/* run the texture pipeline on TMU0 to produce a final */			\
-			/* result in texel */												\
-			/* note that they set LOD min to 8 to "disable" a TMU */			\
-			if (TMUS >= 1 && v->tmu[0].lodmin < (8 << 8))						\
-				TEXTURE_PIPELINE(&v->tmu[0], x, y, TEXMODE0, texel, 			\
-									v->tmu[0].lookup, v->tmu[0].lodbase,		\
-									iters0, itert0, iterw0, texel);				\
-																				\
-			/* colorpath pipeline selects source colors and does blending */	\
-			CLAMPED_ARGB(iterr, iterg, iterb, itera, FBZCOLORPATH, iterargb);	\
-			COLORPATH_PIPELINE(v, FBZCOLORPATH, FBZMODE, ALPHAMODE,	texel,		\
-								iterz, iterw, iterargb);						\
-																				\
-			/* pixel pipeline part 2 handles fog, alpha, and final output */	\
-			PIXEL_PIPELINE_END(v, x, y, dest, depth, FBZMODE, FBZCOLORPATH,	 	\
-									ALPHAMODE, FOGMODE, iterz, iterw, iterargb);\
-																				\
-			/* update the iterated parameters */								\
-			iterr += v->fbi.drdx;												\
-			iterg += v->fbi.dgdx;												\
-			iterb += v->fbi.dbdx;												\
-			itera += v->fbi.dadx;												\
-			iterz += v->fbi.dzdx;												\
-			iterw += v->fbi.dwdx;												\
-			if (TMUS >= 1)														\
-			{																	\
-				iterw0 += v->tmu[0].dwdx;										\
-				iters0 += v->tmu[0].dsdx;										\
-				itert0 += v->tmu[0].dtdx;										\
-			}																	\
-			if (TMUS >= 2)														\
-			{																	\
-				iterw1 += v->tmu[1].dwdx;										\
-				iters1 += v->tmu[1].dsdx;										\
-				itert1 += v->tmu[1].dtdx;										\
-			}																	\
+			iterw1 += extra->tmu[1].dwdx;										\
+			iters1 += extra->tmu[1].dsdx;										\
+			itert1 += extra->tmu[1].dtdx;										\
 		}																		\
 	}																			\
 }

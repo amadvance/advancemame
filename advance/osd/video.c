@@ -1217,9 +1217,13 @@ static adv_bool video_driver_supports_openmp(const char* driver_source)
 	       || strcmp(driver, "apple2gs.c") == 0
 	       || strcmp(driver, "gticlub.c") == 0
 	       || strcmp(driver, "hng64.c") == 0
+	       || strcmp(driver, "hornet.c") == 0
 	       || strcmp(driver, "konamim2.c") == 0
 	       || strcmp(driver, "midzeus.c") == 0
 	       || strcmp(driver, "namcos22.c") == 0
+	       || strcmp(driver, "nwk-tr.c") == 0
+	       || strcmp(driver, "seattle.c") == 0
+	       || strcmp(driver, "vegas.c") == 0
 	       || strcmp(driver, "zr107.c") == 0;
 }
 #endif

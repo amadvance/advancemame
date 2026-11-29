@@ -134,14 +134,38 @@ bits(7:4) and bit(24)), X, and Y:
 
 **************************************************************************/
 
+/*
+    Differences from MAME:
+
+    Triangles and fast fills are queued with the polylgcy.c manager instead
+    of being rendered immediately, like the MAME versions from 0.121 to the
+    2021 rewrite, and the queued scanlines are rendered in parallel with
+    OpenMP. Unlike those MAME versions, every register read by the
+    rasterizers is sampled in the poly_extra_data of the triangle, so the
+    register writes don't need to wait for the queued rendering. The queue is
+    rendered (voodoo_wait) only before the accesses that need the rendered
+    frame buffer or that change data referenced by the queued triangles:
+    LFB and texture accesses, NCC, palette and fog table writes, frame
+    buffer layout changes, statistics reads, swaps and screen updates.
+    The scanline extents are computed with the original integer edge
+    walking, so the output is the same of the serial rendering. The stipple
+    register is rotated only when the rotating stipple is enabled, and these
+    triangles are rendered serially to keep the rotation order.
+*/
+
 #ifndef EXPAND_RASTERIZERS
 #define EXPAND_RASTERIZERS
 
 #include "driver.h"
 #include "profiler.h"
 #include "voodoo.h"
+#include "polylgcy.h"
 #include "vooddefs.h"
 #include <math.h>
+
+#ifdef _OPENMP
+#include <omp.h>
+#endif
 
 
 /*************************************
@@ -220,9 +244,11 @@ static raster_info *add_rasterizer(voodoo_state *v, const raster_info *cinfo);
 static raster_info *find_rasterizer(voodoo_state *v, int texcount);
 static void dump_rasterizer_stats(voodoo_state *v);
 
-static void raster_generic_0tmu(voodoo_state *v, UINT16 *drawbuf);
-static void raster_generic_1tmu(voodoo_state *v, UINT16 *drawbuf);
-static void raster_generic_2tmu(voodoo_state *v, UINT16 *drawbuf);
+static void raster_generic_0tmu(void *destbase, INT32 y, const poly_extent *extent, const void *extradata, int threadid);
+static void raster_generic_1tmu(void *destbase, INT32 y, const poly_extent *extent, const void *extradata, int threadid);
+static void raster_generic_2tmu(void *destbase, INT32 y, const poly_extent *extent, const void *extradata, int threadid);
+static void raster_fastfill(void *destbase, INT32 y, const poly_extent *extent, const void *extradata, int threadid);
+static void voodoo_wait(voodoo_state *v);
 
 
 
@@ -334,6 +360,17 @@ int voodoo_start(int which, int type, int fbmem_in_mb, int tmem0_in_mb, int tmem
 	v->subseconds_per_cycle = MAX_SUBSECONDS / v->freq;
 	v->trigger = 51324 + which;
 
+	/* allocate the triangle queue and a statistics block for each rendering thread */
+	v->poly = poly_alloc(4096, sizeof(poly_extra_data), 0);
+#ifdef _OPENMP
+	/* the OSD can change the number of threads later, up to the processors */
+	v->thread_count = MAX(omp_get_max_threads(), omp_get_num_procs());
+#else
+	v->thread_count = 1;
+#endif
+	v->thread_stats = auto_malloc(sizeof(stats_block) * v->thread_count);
+	memset(v->thread_stats, 0, sizeof(stats_block) * v->thread_count);
+
 	/* build the rasterizer table */
 #ifndef VOODOO_DRC
 {
@@ -417,9 +454,13 @@ int voodoo_start(int which, int type, int fbmem_in_mb, int tmem0_in_mb, int tmem
 void voodoo_update(int which, mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	voodoo_state *v = voodoo[which];
-	int drawbuf = v->fbi.frontbuf;
+	int drawbuf;
 	int statskey;
 	int x, y;
+
+	/* display the frame buffer with all the queued rendering */
+	voodoo_wait(v);
+	drawbuf = v->fbi.frontbuf;
 
 	/* if we are blank, just fill with black */
 	if (v->type <= VOODOO_2 && FBIINIT1_SOFTWARE_BLANK(v->reg[fbiInit1].u))
@@ -873,6 +914,105 @@ static void init_tmu(voodoo_state *v, tmu_state *t, int type, voodoo_reg *reg, v
 
 /*************************************
  *
+ *  Queued rendering
+ *
+ *************************************/
+
+/*
+    Render all the queued triangles and fast fills, and add the per-thread
+    statistics to the registers. Must be called before any access that reads
+    the rendered pixels or the statistics, and before any change of data that
+    the queued triangles reference instead of copying (see poly_extra_data).
+*/
+static void voodoo_wait(voodoo_state *v)
+{
+	int i;
+
+	/* fast path for the frequent accesses with nothing queued */
+	if (!v->pending)
+		return;
+	v->pending = FALSE;
+
+	poly_wait(v->poly, "voodoo");
+
+	for (i = 0; i < v->thread_count; ++i)
+	{
+		stats_block *stats = &v->thread_stats[i];
+
+		v->reg[fbiPixelsIn].u += stats->pixels_in;
+		v->reg[fbiPixelsOut].u += stats->pixels_out;
+		v->reg[fbiChromaFail].u += stats->chroma_fail;
+		v->reg[fbiZfuncFail].u += stats->zfunc_fail;
+		v->reg[fbiAfuncFail].u += stats->afunc_fail;
+		v->stats.total_pixels_in += stats->pixels_in;
+		v->stats.total_pixels_out += stats->pixels_out;
+		v->stats.total_chroma_fail += stats->chroma_fail;
+		v->stats.total_zfunc_fail += stats->zfunc_fail;
+		v->stats.total_afunc_fail += stats->afunc_fail;
+		v->stats.total_clipped += stats->clip_fail;
+		v->stats.total_stippled += stats->stipple_count;
+		memset(stats, 0, sizeof(*stats));
+	}
+}
+
+
+/* sample the registers read by the pixel pipeline */
+INLINE void setup_extra_regs(voodoo_state *v, poly_extra_data *extra)
+{
+	extra->state = v;
+	extra->fbzcp = v->reg[fbzColorPath].u;
+	extra->fbzmode = v->reg[fbzMode].u;
+	extra->alphamode = v->reg[alphaMode].u;
+	extra->fogmode = v->reg[fogMode].u;
+	extra->reg_color0 = v->reg[color0].u;
+	extra->reg_color1 = v->reg[color1].u;
+	extra->chromakey = v->reg[chromaKey].u;
+	extra->chromarange = v->reg[chromaRange].u;
+	extra->fogcolor = v->reg[fogColor].u;
+	extra->zacolor = v->reg[zaColor].u;
+	extra->clipleftright = v->reg[clipLeftRight].u;
+	extra->cliplowyhighy = v->reg[clipLowYHighY].u;
+	extra->reg_stipple = v->reg[stipple].u;
+	extra->aux = v->fbi.aux;
+	extra->rowpixels = v->fbi.rowpixels;
+	extra->yorigin = v->fbi.yorigin;
+}
+
+
+/* sample the parameters read by the texture pipeline */
+INLINE void setup_extra_tmu(tmu_raster *r, const tmu_state *t)
+{
+	r->ram = t->ram;
+	r->mask = t->mask;
+	r->lodmin = t->lodmin;
+	r->lodmax = t->lodmax;
+	r->lodbias = t->lodbias;
+	r->lodmask = t->lodmask;
+	memcpy(r->lodoffset, t->lodoffset, sizeof(r->lodoffset));
+	r->lodbase = t->lodbase;
+	r->detailmax = t->detailmax;
+	r->detailbias = t->detailbias;
+	r->detailscale = t->detailscale;
+	r->wmask = t->wmask;
+	r->hmask = t->hmask;
+	r->bilinear_mask = t->bilinear_mask;
+	r->texmode = t->reg[textureMode].u;
+	r->lookup = t->lookup;
+	r->starts = t->starts;
+	r->startt = t->startt;
+	r->startw = t->startw;
+	r->dsdx = t->dsdx;
+	r->dtdx = t->dtdx;
+	r->dwdx = t->dwdx;
+	r->dsdy = t->dsdy;
+	r->dtdy = t->dtdy;
+	r->dwdy = t->dwdy;
+}
+
+
+
+/*************************************
+ *
  *  VBLANK management
  *
  *************************************/
@@ -880,6 +1020,9 @@ static void init_tmu(voodoo_state *v, tmu_state *t, int type, voodoo_reg *reg, v
 static void swap_buffers(voodoo_state *v)
 {
 	int count;
+
+	/* the swapped buffer is going to be displayed */
+	voodoo_wait(v);
 
 	if (LOG_VBLANK_SWAP) logerror("--- swap_buffers @ %d\n", cpu_getscanline());
 
@@ -1050,6 +1193,9 @@ static void vblank_callback(void *param)
 
 static void reset_counters(voodoo_state *v)
 {
+	/* the pending pixels are counted before the reset */
+	voodoo_wait(v);
+
 	v->reg[fbiPixelsIn].u = 0;
 	v->reg[fbiChromaFail].u = 0;
 	v->reg[fbiZfuncFail].u = 0;
@@ -1081,6 +1227,9 @@ static void recompute_video_memory(voodoo_state *v)
 	UINT32 fifo_last_page = FBIINIT4_MEMORY_FIFO_STOP_ROW(v->reg[fbiInit4].u);
 	UINT32 memory_config;
 	int buf;
+
+	/* the queued triangles draw to the current layout */
+	voodoo_wait(v);
 
 	/* memory config is determined differently between V1 and V2 */
 	memory_config = FBIINIT2_ENABLE_TRIPLE_BUF(v->reg[fbiInit2].u);
@@ -2676,6 +2825,8 @@ static INT32 register_w(voodoo_state *v, offs_t offset, UINT32 data)
 		case nccTable+9:
 		case nccTable+10:
 		case nccTable+11:
+			/* the queued triangles reference the NCC and palette lookups */
+			voodoo_wait(v);
 			if (chips & 2) ncc_table_write(&v->tmu[0].ncc[0], regnum - nccTable, data);
 			if (chips & 4) ncc_table_write(&v->tmu[1].ncc[0], regnum - nccTable, data);
 			break;
@@ -2692,6 +2843,8 @@ static INT32 register_w(voodoo_state *v, offs_t offset, UINT32 data)
 		case nccTable+21:
 		case nccTable+22:
 		case nccTable+23:
+			/* the queued triangles reference the NCC and palette lookups */
+			voodoo_wait(v);
 			if (chips & 2) ncc_table_write(&v->tmu[0].ncc[1], regnum - (nccTable+12), data);
 			if (chips & 4) ncc_table_write(&v->tmu[1].ncc[1], regnum - (nccTable+12), data);
 			break;
@@ -2732,6 +2885,9 @@ static INT32 register_w(voodoo_state *v, offs_t offset, UINT32 data)
 			if (chips & 1)
 			{
 				int base = 2 * (regnum - fogTable);
+
+				/* the queued triangles reference the fog table */
+				voodoo_wait(v);
 				v->fbi.fogdelta[base + 0] = (data >> 0) & 0xff;
 				v->fbi.fogblend[base + 0] = (data >> 8) & 0xff;
 				v->fbi.fogdelta[base + 1] = (data >> 16) & 0xff;
@@ -2794,6 +2950,9 @@ static INT32 lfb_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask,
 	int sr[2], sg[2], sb[2], sa[2], sw[2];
 	int x, y, scry, mask;
 	int pixel, destbuf;
+
+	/* the LFB writes are ordered with the queued rendering */
+	voodoo_wait(v);
 
 	/* statistics */
 	v->stats.lfb_writes++;
@@ -3072,6 +3231,12 @@ static INT32 lfb_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask,
 	/* tricky case: run the full pixel pipeline on the pixel */
 	else
 	{
+		poly_extra_data extra;
+		stats_block *stats = &v->lfb_stats;
+
+		setup_extra_regs(v, &extra);
+		memset(stats, 0, sizeof(*stats));
+
 		if (LOG_LFB) logerror("VOODOO.%d.LFB:write pipelined mode %X (%d,%d) = %08X & %08X\n", v->index, LFBMODE_WRITE_FORMAT(v->reg[lfbMode].u), x, y, data, mem_mask);
 
 		/* determine the screen Y */
@@ -3094,7 +3259,7 @@ static INT32 lfb_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask,
 				INT32 iterz = sw[pixel] << 12;
 
 				/* pixel pipeline part 1 handles depth testing and stippling */
-				PIXEL_PIPELINE_BEGIN(v, x, y, scry, v->reg[fbzColorPath].u, v->reg[fbzMode].u, iterz, iterw);
+				PIXEL_PIPELINE_BEGIN(&extra, stats, x, y, scry, extra.fbzcp, extra.fbzmode, iterz, iterw);
 
 				/* use the RGBA we stashed above */
 				r = sr[pixel];
@@ -3103,18 +3268,27 @@ static INT32 lfb_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask,
 				a = sa[pixel];
 
 				/* apply chroma key, alpha mask, and alpha testing */
-				APPLY_CHROMAKEY(v, v->reg[fbzMode].u, MAKE_RGB(r, g, b));
-				APPLY_ALPHAMASK(v, v->reg[fbzMode].u, a);
-				APPLY_ALPHATEST(v, v->reg[alphaMode].u, a);
+				APPLY_CHROMAKEY(&extra, stats, extra.fbzmode, MAKE_RGB(r, g, b));
+				APPLY_ALPHAMASK(&extra, stats, extra.fbzmode, a);
+				APPLY_ALPHATEST(&extra, stats, extra.alphamode, a);
 
 				/* pixel pipeline part 2 handles color combine, fog, alpha, and final output */
-				PIXEL_PIPELINE_END(v, x, y, dest, depth, v->reg[fbzMode].u, v->reg[fbzColorPath].u, v->reg[alphaMode].u, v->reg[fogMode].u, iterz, iterw, v->reg[zaColor].u);
+				PIXEL_PIPELINE_END(&extra, stats, x, y, dest, depth, extra.fbzmode, extra.fbzcp, extra.alphamode, extra.fogmode, iterz, iterw, extra.zacolor);
 			}
 
 			/* advance our pointers */
 			x++;
 			mask >>= 4;
 		}
+
+		/* nothing is queued after the wait, so the counts go directly to the registers */
+		v->reg[fbiPixelsIn].u += stats->pixels_in;
+		v->reg[fbiPixelsOut].u += stats->pixels_out;
+		v->reg[fbiChromaFail].u += stats->chroma_fail;
+		v->reg[fbiZfuncFail].u += stats->zfunc_fail;
+		v->reg[fbiAfuncFail].u += stats->afunc_fail;
+		v->stats.total_clipped += stats->clip_fail;
+		v->stats.total_stippled += stats->stipple_count;
 	}
 
 	return 0;
@@ -3132,6 +3306,9 @@ static INT32 texture_w(voodoo_state *v, offs_t offset, UINT32 data)
 {
 	int tmunum = (offset >> 19) & 0x03;
 	tmu_state *t;
+
+	/* the queued triangles read the texture memory */
+	voodoo_wait(v);
 
 	/* statistics */
 	v->stats.tex_writes++;
@@ -3691,12 +3868,16 @@ static UINT32 register_r(voodoo_state *v, offs_t offset)
 			break;
 
 		/* all counters are 24-bit only */
-		case fbiTrianglesOut:
 		case fbiPixelsIn:
 		case fbiChromaFail:
 		case fbiZfuncFail:
 		case fbiAfuncFail:
 		case fbiPixelsOut:
+			/* the pixel counters include the queued rendering */
+			voodoo_wait(v);
+			result = v->reg[regnum].u;
+			/* fall through */
+		case fbiTrianglesOut:
 			result &= 0xffffff;
 			break;
 	}
@@ -3739,6 +3920,9 @@ static UINT32 lfb_r(voodoo_state *v, offs_t offset, int forcefront)
 	UINT32 bufoffs;
 	UINT32 data;
 	int x, y, scry, destbuf;
+
+	/* read the frame buffer with all the queued rendering */
+	voodoo_wait(v);
 
 	/* statistics */
 	v->stats.lfb_reads++;
@@ -3933,6 +4117,8 @@ static UINT32 banshee_fb_r(voodoo_state *v, offs_t offset, UINT32 mem_mask)
 
 	if (offset < v->fbi.lfb_base)
 	{
+		/* read the frame buffer memory with all the queued rendering */
+		voodoo_wait(v);
 		logerror("%08X:banshee_fb_r(%X)\n", activecpu_get_pc(), offset*4);
 		if (offset*4 <= v->fbi.mask)
 			result = ((UINT32 *)v->fbi.ram)[offset];
@@ -4227,6 +4413,8 @@ static void banshee_fb_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem
 			cmdfifo_w(v, &v->fbi.cmdfifo[1], (addr - v->fbi.cmdfifo[1].base) / 4, data);
 		else
 		{
+			/* the direct writes are ordered with the queued rendering */
+			voodoo_wait(v);
 			if (offset*4 <= v->fbi.mask)
 				COMBINE_DATA(&((UINT32 *)v->fbi.ram)[offset]);
 			logerror("%08X:banshee_fb_w(%X) = %08X & %08X\n", activecpu_get_pc(), offset*4, data, ~mem_mask);
@@ -4388,6 +4576,8 @@ static INT32 fastfill(voodoo_state *v)
 	int ex = (v->reg[clipLeftRight].u >> 0) & 0x3ff;
 	int sy = (v->reg[clipLowYHighY].u >> 16) & 0x3ff;
 	int ey = (v->reg[clipLowYHighY].u >> 0) & 0x3ff;
+	UINT16 *drawbuf = NULL;
+	poly_extra_data *extra;
 	int x, y;
 
 	/* if we're not clearing either, take no time */
@@ -4395,15 +4585,10 @@ static INT32 fastfill(voodoo_state *v)
 		!FBZMODE_AUX_BUFFER_MASK(v->reg[fbzMode].u))
 		return 0;
 
-	/* are we clearing the RGB buffer? */
+	/* determine the draw buffer */
 	if (FBZMODE_RGB_BUFFER_MASK(v->reg[fbzMode].u))
 	{
-		UINT16 dither[16];
-		UINT16 *drawbuf;
-		int destbuf;
-
-		/* determine the draw buffer */
-		destbuf = (v->type >= VOODOO_BANSHEE) ? 1 : FBZMODE_DRAW_BUFFER(v->reg[fbzMode].u);
+		int destbuf = (v->type >= VOODOO_BANSHEE) ? 1 : FBZMODE_DRAW_BUFFER(v->reg[fbzMode].u);
 		switch (destbuf)
 		{
 			case 0:		/* front buffer */
@@ -4417,8 +4602,14 @@ static INT32 fastfill(voodoo_state *v)
 			default:	/* reserved */
 				return 0;
 		}
+	}
 
-		/* determine the dither pattern */
+	extra = poly_get_extra_data(v->poly);
+	setup_extra_regs(v, extra);
+
+	/* determine the dither pattern */
+	if (drawbuf)
+	{
 		for (y = 0; y < 4; y++)
 			for (x = 0; x < 4; x++)
 			{
@@ -4427,52 +4618,23 @@ static INT32 fastfill(voodoo_state *v)
 				int b = RGB_BLUE(v->reg[color1].u);
 
 				APPLY_DITHER(v->reg[fbzMode].u, x, y, r, g, b);
-				dither[y*4 + x] = ((r & 0xf8) << 8) | ((g & 0xfc) << 3) | ((b & 0xf8) >> 3);
+				extra->dither[y*4 + x] = ((r & 0xf8) << 8) | ((g & 0xfc) << 3) | ((b & 0xf8) >> 3);
 			}
-
-		/* now do the fill */
-		for (y = sy; y < ey; y++)
-		{
-			UINT16 *ditherow = &dither[(y & 3) * 4];
-			UINT16 *dest;
-			int scry;
-
-			/* determine the screen Y */
-			scry = y;
-			if (FBZMODE_Y_ORIGIN(v->reg[fbzMode].u))
-				scry = (v->fbi.yorigin - y) & 0x3ff;
-
-			/* fill this row */
-			dest = drawbuf + scry * v->fbi.rowpixels;
-			for (x = sx; x < ex; x++)
-				dest[x] = ditherow[x & 3];
-		}
 
 		/* track pixel writes to the frame buffer regardless of mask */
 		v->reg[fbiPixelsOut].u += (ey - sy) * (ex - sx);
 	}
 
-	/* are we clearing the depth buffer? */
-	if (FBZMODE_AUX_BUFFER_MASK(v->reg[fbzMode].u) && v->fbi.aux)
+	/* queue the fill as scanlines; an empty rectangle fills nothing */
+	if (sx < ex && sy < ey)
 	{
-		UINT16 color = v->reg[zaColor].u;
-
-		/* now do the fill */
 		for (y = sy; y < ey; y++)
 		{
-			UINT16 *dest;
-			int scry;
-
-			/* determine the screen Y */
-			scry = y;
-			if (FBZMODE_Y_ORIGIN(v->reg[fbzMode].u))
-				scry = (v->fbi.yorigin - y) & 0x3ff;
-
-			/* fill this row */
-			dest = v->fbi.aux + scry * v->fbi.rowpixels;
-			for (x = sx; x < ex; x++)
-				dest[x] = color;
+			v->extents[y - sy].startx = sx;
+			v->extents[y - sy].stopx = ex;
 		}
+		poly_render_triangle_custom(v->poly, drawbuf, NULL, raster_fastfill, sy, ey - sy, v->extents);
+		v->pending = TRUE;
 	}
 
 	/* 2 pixels per clock */
@@ -4500,17 +4662,118 @@ static INT32 swapbuffer(voodoo_state *v, UINT32 data)
 }
 
 
+/*
+    Compute the scanline extents of the current triangle in v->extents with
+    the integer edge walking of the original rasterizers, so the covered
+    pixels don't change. Returns the number of pixels.
+*/
+static INT32 compute_triangle_extents(voodoo_state *v, INT32 *pstarty, INT32 *pnumscan)
+{
+	INT32 dxdy_minmid, dxdy_minmax, dxdy_midmax;
+	INT32 minx, miny, midx, midy, maxx, maxy;
+	INT32 starty, stopy, y;
+	INT32 pixels = 0;
+
+	/* sort the vertices */
+	if (v->fbi.ay <= v->fbi.by)
+	{
+		if (v->fbi.by <= v->fbi.cy)
+		{
+			minx = v->fbi.ax;	miny = v->fbi.ay;
+			midx = v->fbi.bx;	midy = v->fbi.by;
+			maxx = v->fbi.cx;	maxy = v->fbi.cy;
+		}
+		else if (v->fbi.ay <= v->fbi.cy)
+		{
+			minx = v->fbi.ax;	miny = v->fbi.ay;
+			midx = v->fbi.cx;	midy = v->fbi.cy;
+			maxx = v->fbi.bx;	maxy = v->fbi.by;
+		}
+		else
+		{
+			minx = v->fbi.cx;	miny = v->fbi.cy;
+			midx = v->fbi.ax;	midy = v->fbi.ay;
+			maxx = v->fbi.bx;	maxy = v->fbi.by;
+		}
+	}
+	else
+	{
+		if (v->fbi.ay <= v->fbi.cy)
+		{
+			minx = v->fbi.bx;	miny = v->fbi.by;
+			midx = v->fbi.ax;	midy = v->fbi.ay;
+			maxx = v->fbi.cx;	maxy = v->fbi.cy;
+		}
+		else if (v->fbi.by <= v->fbi.cy)
+		{
+			minx = v->fbi.bx;	miny = v->fbi.by;
+			midx = v->fbi.cx;	midy = v->fbi.cy;
+			maxx = v->fbi.ax;	maxy = v->fbi.ay;
+		}
+		else
+		{
+			minx = v->fbi.cx;	miny = v->fbi.cy;
+			midx = v->fbi.bx;	midy = v->fbi.by;
+			maxx = v->fbi.ax;	maxy = v->fbi.ay;
+		}
+	}
+
+	/* compute the slopes as 16.16 numbers */
+	dxdy_minmid = (miny == midy) ? 0 : ((midx - minx) << 16) / (midy - miny);
+	dxdy_minmax = (miny == maxy) ? 0 : ((maxx - minx) << 16) / (maxy - miny);
+	dxdy_midmax = (midy == maxy) ? 0 : ((maxx - midx) << 16) / (maxy - midy);
+
+	/* clamp to full pixels */
+	starty = (miny + 7) >> 4;
+	stopy = (maxy + 7) >> 4;
+
+	/* loop in Y */
+	for (y = starty; y < stopy; y++)
+	{
+		poly_extent *extent = &v->extents[y - starty];
+		INT32 fully = (y << 4) + 8;
+		INT32 startx, stopx;
+
+		/* compute X endpoints */
+		startx = minx + (((fully - miny) * dxdy_minmax) >> 16);
+		if (fully < midy)
+			stopx = minx + (((fully - miny) * dxdy_minmid) >> 16);
+		else
+			stopx = midx + (((fully - midy) * dxdy_midmax) >> 16);
+
+		/* clamp to full pixels */
+		startx = (startx + 7) >> 4;
+		stopx = (stopx + 7) >> 4;
+
+		/* force start < stop */
+		if (startx > stopx)
+		{
+			INT32 temp = startx;
+			startx = stopx;
+			stopx = temp;
+		}
+
+		extent->startx = startx;
+		extent->stopx = stopx;
+		pixels += stopx - startx;
+	}
+
+	*pstarty = starty;
+	*pnumscan = stopy > starty ? stopy - starty : 0;
+	return pixels;
+}
+
+
 static INT32 triangle(voodoo_state *v)
 {
-	INT32 start_pixels_in = v->reg[fbiPixelsIn].u;
-	INT32 start_pixels_out = v->reg[fbiPixelsOut].u;
-	INT32 start_chroma_fail = v->reg[fbiChromaFail].u;
-	INT32 start_zfunc_fail = v->reg[fbiZfuncFail].u;
-	INT32 start_afunc_fail = v->reg[fbiAfuncFail].u;
+	poly_extra_data serial_extra;
+	poly_extra_data *extra;
 	raster_info *info;
 	int texcount = 0;
 	UINT16 *drawbuf;
 	int destbuf;
+	INT32 starty, numscan, pixels;
+	int serial;
 
 	profiler_mark(PROFILER_USER2);
 
@@ -4574,27 +4837,80 @@ static INT32 triangle(voodoo_state *v)
 
 	/* find a rasterizer that matches our current state */
 	info = find_rasterizer(v, texcount);
-	(*info->callback)(v, drawbuf);
+
+	/*
+	 * The rotating stipple advances the register at every pixel, so the
+	 * result depends on the pixel order. Render these triangles serially,
+	 * after the queued ones, with the register rotated in place.
+	 */
+	serial = FBZMODE_ENABLE_STIPPLE(v->reg[fbzMode].u) && FBZMODE_STIPPLE_PATTERN(v->reg[fbzMode].u) == 0;
+	if (serial)
+	{
+		voodoo_wait(v);
+		extra = &serial_extra;
+	}
+	else
+		extra = poly_get_extra_data(v->poly);
+
+	/* sample all the parameters, the registers can change before the rendering */
+	setup_extra_regs(v, extra);
+	extra->ax = v->fbi.ax;
+	extra->ay = v->fbi.ay;
+	extra->startr = v->fbi.startr;
+	extra->startg = v->fbi.startg;
+	extra->startb = v->fbi.startb;
+	extra->starta = v->fbi.starta;
+	extra->startz = v->fbi.startz;
+	extra->startw = v->fbi.startw;
+	extra->drdx = v->fbi.drdx;
+	extra->dgdx = v->fbi.dgdx;
+	extra->dbdx = v->fbi.dbdx;
+	extra->dadx = v->fbi.dadx;
+	extra->dzdx = v->fbi.dzdx;
+	extra->dwdx = v->fbi.dwdx;
+	extra->drdy = v->fbi.drdy;
+	extra->dgdy = v->fbi.dgdy;
+	extra->dbdy = v->fbi.dbdy;
+	extra->dady = v->fbi.dady;
+	extra->dzdy = v->fbi.dzdy;
+	extra->dwdy = v->fbi.dwdy;
+	if (texcount >= 1)
+		setup_extra_tmu(&extra->tmu[0], &v->tmu[0]);
+	if (texcount >= 2)
+		setup_extra_tmu(&extra->tmu[1], &v->tmu[1]);
+
+	pixels = compute_triangle_extents(v, &starty, &numscan);
+
+	if (serial)
+	{
+		INT32 i;
+
+		/* the queue is empty, so the statistics of thread 0 are free to use */
+		for (i = 0; i < numscan; ++i)
+			(*info->callback)(drawbuf, starty + i, &v->extents[i], extra, 0);
+		v->pending = TRUE;
+	}
+	else if (numscan > 0)
+	{
+		poly_render_triangle_custom(v->poly, drawbuf, NULL, info->callback, starty, numscan, v->extents);
+		v->pending = TRUE;
+	}
+
 	info->polys++;
-	info->hits += v->reg[fbiPixelsIn].u - start_pixels_in;
+	info->hits += pixels;
 
 	/* update stats */
 	v->reg[fbiTrianglesOut].u++;
 
-	if (LOG_REGISTERS) logerror("cycles = %d\n", TRIANGLE_SETUP_CLOCKS + v->reg[fbiPixelsIn].u - start_pixels_in);
+	if (LOG_REGISTERS) logerror("cycles = %d\n", TRIANGLE_SETUP_CLOCKS + pixels);
 
 	/* update stats */
 	v->stats.total_triangles++;
-	v->stats.total_pixels_in += v->reg[fbiPixelsIn].u - start_pixels_in;
-	v->stats.total_pixels_out += v->reg[fbiPixelsOut].u - start_pixels_out;
-	v->stats.total_chroma_fail += v->reg[fbiChromaFail].u - start_chroma_fail;
-	v->stats.total_zfunc_fail += v->reg[fbiZfuncFail].u - start_zfunc_fail;
-	v->stats.total_afunc_fail += v->reg[fbiAfuncFail].u - start_afunc_fail;
 
 	profiler_mark(PROFILER_END);
 
 	/* 1 pixel per clock, plus some setup time */
-	return TRIANGLE_SETUP_CLOCKS + v->reg[fbiPixelsIn].u - start_pixels_in;
+	return TRIANGLE_SETUP_CLOCKS + pixels;
 }
 
 
@@ -4924,14 +5240,55 @@ static void dump_rasterizer_stats(voodoo_state *v)
  *
  *************************************/
 
-RASTERIZER(generic_0tmu, 0, v->reg[fbzColorPath].u, v->reg[fbzMode].u, v->reg[alphaMode].u,
-			v->reg[fogMode].u, 0, 0)
+RASTERIZER(generic_0tmu, 0, extra->fbzcp, extra->fbzmode, extra->alphamode,
+			extra->fogmode, 0, 0)
 
-RASTERIZER(generic_1tmu, 1, v->reg[fbzColorPath].u, v->reg[fbzMode].u, v->reg[alphaMode].u,
-			v->reg[fogMode].u, v->tmu[0].reg[textureMode].u, 0)
+RASTERIZER(generic_1tmu, 1, extra->fbzcp, extra->fbzmode, extra->alphamode,
+			extra->fogmode, extra->tmu[0].texmode, 0)
 
-RASTERIZER(generic_2tmu, 2, v->reg[fbzColorPath].u, v->reg[fbzMode].u, v->reg[alphaMode].u,
-			v->reg[fogMode].u, v->tmu[0].reg[textureMode].u, v->tmu[1].reg[textureMode].u)
+RASTERIZER(generic_2tmu, 2, extra->fbzcp, extra->fbzmode, extra->alphamode,
+			extra->fogmode, extra->tmu[0].texmode, extra->tmu[1].texmode)
+
+
+
+/*************************************
+ *
+ *  Fast fill rasterizer
+ *
+ *************************************/
+
+static void raster_fastfill(void *destbase, INT32 y, const poly_extent *extent, const void *extradata, int threadid)
+{
+	const poly_extra_data *extra = (const poly_extra_data *)extradata;
+	INT32 startx = extent->startx;
+	INT32 stopx = extent->stopx;
+	INT32 scry, x;
+
+	/* determine the screen Y */
+	scry = y;
+	if (FBZMODE_Y_ORIGIN(extra->fbzmode))
+		scry = (extra->yorigin - y) & 0x3ff;
+
+	/* fill the RGB buffer; destbase is NULL if not cleared */
+	if (destbase)
+	{
+		const UINT16 *ditherow = &extra->dither[(y & 3) * 4];
+		UINT16 *dest = (UINT16 *)destbase + scry * extra->rowpixels;
+
+		for (x = startx; x < stopx; x++)
+			dest[x] = ditherow[x & 3];
+	}
+
+	/* fill the depth buffer */
+	if (FBZMODE_AUX_BUFFER_MASK(extra->fbzmode) && extra->aux)
+	{
+		UINT16 color = extra->zacolor;
+		UINT16 *dest = extra->aux + scry * extra->rowpixels;
+
+		for (x = startx; x < stopx; x++)
+			dest[x] = color;
+	}
+}
 
 
 
