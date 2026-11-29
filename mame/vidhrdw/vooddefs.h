@@ -3521,6 +3521,38 @@ static void raster_##name(void *destbase, INT32 y, const poly_extent *extent, co
 	if (FBZMODE_Y_ORIGIN(FBZMODE))												\
 		scry = (extra->yorigin - y) & 0x3ff;									\
 																				\
+	/* apply the clipping to the whole scanline; the clipped pixels are */	\
+	/* counted as the per-pixel test of PIXEL_PIPELINE_BEGIN() does. */		\
+	/* The per-pixel test compares unsigned values, so it also clips the */	\
+	/* negative coordinates; the signed compares below do the same, as */	\
+	/* the clip limits are never negative */									\
+	if (FBZMODE_ENABLE_CLIPPING(FBZMODE))										\
+	{																			\
+		INT32 clipleft = (extra->clipleftright >> 16) & 0x3ff;					\
+		INT32 clipright = extra->clipleftright & 0x3ff;							\
+		INT32 cliplow = (extra->cliplowyhighy >> 16) & 0x3ff;					\
+		INT32 cliphigh = extra->cliplowyhighy & 0x3ff;							\
+		INT32 clipstart = startx, clipstop = stopx, clipped;					\
+		if (scry < cliplow || scry >= cliphigh)									\
+			clipstop = clipstart;												\
+		else																	\
+		{																		\
+			if (clipstart < clipleft)											\
+				clipstart = clipleft;											\
+			if (clipstop > clipright)											\
+				clipstop = clipright;											\
+			if (clipstop < clipstart)											\
+				clipstop = clipstart;											\
+		}																		\
+		clipped = (stopx - startx) - (clipstop - clipstart);					\
+		stats->pixels_in += clipped;											\
+		stats->clip_fail += clipped;											\
+		startx = clipstart;														\
+		stopx = clipstop;														\
+		if (startx >= stopx)													\
+			return;																\
+	}																			\
+																				\
 	/* get pointers to the target buffer and depth buffer */					\
 	dest = (UINT16 *)destbase + scry * extra->rowpixels;						\
 	depth = extra->aux ? (extra->aux + scry * extra->rowpixels) : NULL;			\
@@ -3559,9 +3591,10 @@ static void raster_##name(void *destbase, INT32 y, const poly_extent *extent, co
 		rgb_t iterargb = 0;														\
 		rgb_t texel = 0;														\
 																				\
-		/* pixel pipeline part 1 handles depth testing and stippling */			\
-		PIXEL_PIPELINE_BEGIN(extra, stats, x, y, scry, FBZCOLORPATH, FBZMODE,	\
-								iterz, iterw);									\
+		/* pixel pipeline part 1 handles depth testing and stippling; */		\
+		/* the clipping is already applied to the scanline */					\
+		PIXEL_PIPELINE_BEGIN(extra, stats, x, y, scry, FBZCOLORPATH,			\
+								(FBZMODE) & ~1, iterz, iterw);					\
 																				\
 		/* run the texture pipeline on TMU1 to produce a value in texel */		\
 		/* note that they set LOD min to 8 to "disable" a TMU */				\
