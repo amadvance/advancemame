@@ -2757,9 +2757,7 @@ do 																				\
 		/* bilinear filtered */													\
 																				\
 		UINT32 texel0, texel1, texel2, texel3;									\
-		UINT32 factor, factorsum;												\
 		UINT32 sfrac, tfrac;													\
-		UINT32 ag, rb;															\
 		INT32 s1, t1;															\
 																				\
 		/* adjust S/T for the LOD and strip off all but the low 8 bits of */	\
@@ -2799,17 +2797,15 @@ do 																				\
 		t *= smax + 1;															\
 		t1 *= smax + 1;															\
 																				\
-		/* fetch texel data */													\
+		/* fetch texel data and filter it */									\
 		if (TEXMODE_FORMAT(TEXMODE) < 8)										\
 		{																		\
 			texel0 = *(UINT8 *)&(TT)->ram[(texbase + t + s) & (TT)->mask];		\
 			texel1 = *(UINT8 *)&(TT)->ram[(texbase + t + s1) & (TT)->mask];		\
 			texel2 = *(UINT8 *)&(TT)->ram[(texbase + t1 + s) & (TT)->mask];		\
 			texel3 = *(UINT8 *)&(TT)->ram[(texbase + t1 + s1) & (TT)->mask];	\
-			texel0 = (LOOKUP)[texel0];											\
-			texel1 = (LOOKUP)[texel1];											\
-			texel2 = (LOOKUP)[texel2];											\
-			texel3 = (LOOKUP)[texel3];											\
+			c_local = voodoo_bilinear((LOOKUP)[texel0], (LOOKUP)[texel1],		\
+							(LOOKUP)[texel2], (LOOKUP)[texel3], sfrac, tfrac);	\
 		}																		\
 		else																	\
 		{																		\
@@ -2818,43 +2814,16 @@ do 																				\
 			texel2 = *(UINT16 *)&(TT)->ram[(texbase + 2*(t1 + s)) & (TT)->mask];\
 			texel3 = *(UINT16 *)&(TT)->ram[(texbase + 2*(t1 + s1)) & (TT)->mask];\
 			if (TEXMODE_FORMAT(TEXMODE) >= 10 && TEXMODE_FORMAT(TEXMODE) <= 12)	\
-			{																	\
-				texel0 = (LOOKUP)[texel0];										\
-				texel1 = (LOOKUP)[texel1];										\
-				texel2 = (LOOKUP)[texel2];										\
-				texel3 = (LOOKUP)[texel3];										\
-			}																	\
+				c_local = voodoo_bilinear((LOOKUP)[texel0], (LOOKUP)[texel1],	\
+							(LOOKUP)[texel2], (LOOKUP)[texel3], sfrac, tfrac);	\
 			else																\
-			{																	\
-				texel0 = ((LOOKUP)[texel0 & 0xff] & 0xffffff) | 				\
-							((texel0 & 0xff00) << 16);							\
-				texel1 = ((LOOKUP)[texel1 & 0xff] & 0xffffff) | 				\
-							((texel1 & 0xff00) << 16);							\
-				texel2 = ((LOOKUP)[texel2 & 0xff] & 0xffffff) | 				\
-							((texel2 & 0xff00) << 16);							\
-				texel3 = ((LOOKUP)[texel3 & 0xff] & 0xffffff) | 				\
-							((texel3 & 0xff00) << 16);							\
-			}																	\
+				c_local = voodoo_bilinear(										\
+							((LOOKUP)[texel0 & 0xff] & 0xffffff) | ((texel0 & 0xff00) << 16), \
+							((LOOKUP)[texel1 & 0xff] & 0xffffff) | ((texel1 & 0xff00) << 16), \
+							((LOOKUP)[texel2 & 0xff] & 0xffffff) | ((texel2 & 0xff00) << 16), \
+							((LOOKUP)[texel3 & 0xff] & 0xffffff) | ((texel3 & 0xff00) << 16), \
+							sfrac, tfrac);										\
 		}																		\
-																				\
-		/* weigh in each texel */												\
-		factorsum = factor = ((0x100 - sfrac) * (0x100 - tfrac)) >> 8;			\
-		ag = ((texel0 >> 8) & 0x00ff00ff) * factor;								\
-		rb = (texel0 & 0x00ff00ff) * factor;									\
-																				\
-		factorsum += factor = (sfrac * (0x100 - tfrac)) >> 8;					\
-		ag += ((texel1 >> 8) & 0x00ff00ff) * factor;							\
-		rb += (texel1 & 0x00ff00ff) * factor;									\
-																				\
-		factorsum += factor = ((0x100 - sfrac) * tfrac) >> 8;					\
-		ag += ((texel2 >> 8) & 0x00ff00ff) * factor;							\
-		rb += (texel2 & 0x00ff00ff) * factor;									\
-																				\
-		factor = 0x100 - factorsum;												\
-		ag += ((texel3 >> 8) & 0x00ff00ff) * factor;							\
-		rb += (texel3 & 0x00ff00ff) * factor;									\
-																				\
-		c_local = (ag & 0xff00ff00) | ((rb >> 8) & 0x00ff00ff);					\
 	}																			\
 																				\
 	/* select zero/other for RGB */												\
