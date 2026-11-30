@@ -3265,6 +3265,31 @@ V-V                           TP-027
 	DRIVER( nagano98 )	/* GX720, EAA */
 	DRIVER( simpbowl )	/* GQ829, UAA */
 
+	/* Konami System 573 */
+	DRIVER( sys573 )
+	DRIVER( strgchmp )
+	DRIVER( hndlchmp )
+	DRIVER( hndlchmpj )
+	DRIVER( darkhleg )
+	DRIVER( fbaitbc )
+	DRIVER( bassangl )
+	DRIVER( powyakex )
+	DRIVER( jppyex98 )
+	DRIVER( konam80s )
+	DRIVER( konam80u )
+	DRIVER( konam80j )
+	DRIVER( konam80a )
+	DRIVER( konam80k )
+	DRIVER( fbait2bc )
+	DRIVER( bassang2 )
+	DRIVER( fbaitmc )
+	DRIVER( fbaitmcu )
+	DRIVER( fbaitmcj )
+	DRIVER( fbaitmca )
+	DRIVER( cr589fw )
+	DRIVER( cr589fwa )
+	DRIVER( kicknkick )
+
 	/* Mitchell games */
 	DRIVER( mgakuen )	/* (c) 1988 Yuga */
 	DRIVER( 7toitsu )	/* (c) 1988 Yuga */
