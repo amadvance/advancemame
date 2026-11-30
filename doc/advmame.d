@@ -2177,6 +2177,21 @@ Configuration
 		no - Disable hardware slowdown simulation.
 		yes - Enable authentic arcade slowdown simulation (default).
 
+    misc_render
+	Selects how the emulated graphics hardware renders the images.
+	It doesn't change the gameplay, and it's not related to the
+	scaling and the effects of the video output.
+	At present it only affects the 3D games with the 3dfx Voodoo
+	graphics: with the fast rendering the textures are point
+	sampled, ignoring the bilinear filter requested by the game, so
+	the close textures look blocky.
+
+	:misc_render fast | accurate
+
+	Options:
+		fast - Simplify the rendering for the speed (default).
+		accurate - Render as the original hardware.
+
     misc_bios
 	Selects the game bios in AdvanceMAME.
 

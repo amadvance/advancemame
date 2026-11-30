@@ -1013,6 +1013,12 @@ adv_bool advance_video_is_programmable(const struct advance_video_context* conte
 #define DIFFICULTY_HARDEST 4
 /*@}*/
 
+/** Rendering of the emulated graphics hardware (enumeration). */
+/*@{*/
+#define RENDER_FAST 0 /**< Simplify the rendering for the speed. */
+#define RENDER_ACCURATE 1 /**< Render as the original hardware. */
+/*@}*/
+
 /** Language. */
 /*@{*/
 unsigned lang_identify_text(int lang, const char* text);
@@ -1028,6 +1034,7 @@ struct advance_global_config_context {
 	adv_bool mutedemo_flag; /**< Mute demo mode. */
 	adv_bool jit_flag; /**< JIT recompiler switch. */
 	adv_bool slowdown_flag; /**< Authentic hardware slowdown simulation switch. */
+	int render; /**< Rendering of the emulated graphics hardware. RENDER_* value. */
 	double pause_brightness; /**< Display brightness when paused. */
 	char lcd_server_buffer[256]; /**< Server (address:port) for the LCD output. */
 	int lcd_timeout; /**< LCD timeout in ms. */

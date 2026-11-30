@@ -170,6 +170,9 @@ bits(7:4) and bit(24)), X, and Y:
     rendering. The games read them for frame statistics (gauntleg, gauntdl,
     mace, sfrush, sfrushrk, hangplt, nbapbp) and in a boot test of the
     chroma key failures, which still read 0.
+    With the fast rendering (misc_render fast, the default), the textures
+    are always point sampled, ignoring the bilinear filter of the texture
+    mode, for the speed.
 */
 
 #ifndef EXPAND_RASTERIZERS
@@ -892,6 +895,7 @@ static void init_tmu(voodoo_state *v, tmu_state *t, int type, voodoo_reg *reg, v
 	t->reg = reg;
 	t->regdirty = TRUE;
 	t->bilinear_mask = (type >= VOODOO_2) ? 0xff : 0xf0;
+	t->point_sampling = !options.render_accurate;
 
 	/* mark the NCC tables dirty and configure their registers */
 	t->ncc[0].dirty = t->ncc[1].dirty = TRUE;
@@ -1014,6 +1018,7 @@ INLINE void setup_extra_tmu(tmu_raster *r, const tmu_state *t)
 	r->wmask = t->wmask;
 	r->hmask = t->hmask;
 	r->bilinear_mask = t->bilinear_mask;
+	r->point_sampling = t->point_sampling;
 	r->texmode = t->reg[textureMode].u;
 	r->lookup = t->lookup;
 	r->starts = t->starts;
