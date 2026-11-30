@@ -2041,6 +2041,32 @@ INLINE UINT32 normalize_fbz_mode(UINT32 eff_fbz_mode)
 }
 
 
+/* texture mode of a TMU that doesn't run */
+#define TEXMODE_NONE				0xffffffff
+
+/* bits of the texture combine equation */
+#define TEXMODE_EQUATION_MASK		0x3ffff000
+
+/* equation returning the local texel: zero other, add c_local and a_local */
+#define TEXMODE_EQUATION_IDENTITY	0x08241000
+
+/* the equation returns the local texel, whatever the other input */
+INLINE int tex_mode_is_identity(UINT32 eff_tex_mode)
+{
+	return TEXMODE_TC_ZERO_OTHER(eff_tex_mode) && !TEXMODE_TC_SUB_CLOCAL(eff_tex_mode)
+		&& TEXMODE_TC_ADD_ACLOCAL(eff_tex_mode) == 1 && !TEXMODE_TC_INVERT_OUTPUT(eff_tex_mode)
+		&& TEXMODE_TCA_ZERO_OTHER(eff_tex_mode) && !TEXMODE_TCA_SUB_CLOCAL(eff_tex_mode)
+		&& TEXMODE_TCA_ADD_ACLOCAL(eff_tex_mode) != 0 && !TEXMODE_TCA_INVERT_OUTPUT(eff_tex_mode);
+}
+
+
+/* the equation returns the other input unchanged: no bit set, as the blend factor is reversed to 0xff */
+INLINE int tex_mode_is_passthrough(UINT32 eff_tex_mode)
+{
+	return (eff_tex_mode & TEXMODE_EQUATION_MASK) == 0;
+}
+
+
 INLINE UINT32 normalize_tex_mode(UINT32 eff_tex_mode)
 {
 	/* ignore the NCC table and seq_8_downld flags */
@@ -2054,7 +2080,47 @@ INLINE UINT32 normalize_tex_mode(UINT32 eff_tex_mode)
 	else
 		eff_tex_mode = (eff_tex_mode & ~(0xf << 8)) | (8 << 8);
 
+	/* all the identity equations give the same result, use a single one */
+	if (tex_mode_is_identity(eff_tex_mode))
+		eff_tex_mode = (eff_tex_mode & ~TEXMODE_EQUATION_MASK) | TEXMODE_EQUATION_IDENTITY;
+
 	return eff_tex_mode;
+}
+
+
+/* the color path reads the texel */
+INLINE int color_path_uses_texel(UINT32 eff_color_path)
+{
+	return FBZCP_CC_RGBSELECT(eff_color_path) == 1 || FBZCP_CC_ASELECT(eff_color_path) == 1
+		|| FBZCP_CC_LOCALSELECT_OVERRIDE(eff_color_path)
+		|| FBZCP_CC_MSELECT(eff_color_path) == 4 || FBZCP_CC_MSELECT(eff_color_path) == 5
+		|| FBZCP_CCA_MSELECT(eff_color_path) == 4;
+}
+
+
+/*
+ * Leave out the TMUs that don't change the final texel, with the texture
+ * modes of the running TMUs, or TEXMODE_NONE. TMU1 feeds TMU0, and the
+ * texel starts at 0. The rasterizers skip the TMUs with TEXMODE_NONE,
+ * with the same result.
+ */
+INLINE void normalize_tmus(UINT32 eff_color_path, UINT32 *eff_tex_mode_0, UINT32 *eff_tex_mode_1)
+{
+	/* the texel isn't used */
+	if (!color_path_uses_texel(eff_color_path))
+	{
+		*eff_tex_mode_0 = TEXMODE_NONE;
+		*eff_tex_mode_1 = TEXMODE_NONE;
+		return;
+	}
+
+	/* TMU0 returns its own texel, so the TMU1 one is discarded */
+	if (*eff_tex_mode_0 != TEXMODE_NONE && tex_mode_is_identity(*eff_tex_mode_0))
+		*eff_tex_mode_1 = TEXMODE_NONE;
+
+	/* TMU0 returns the TMU1 texel unchanged, or 0 without TMU1, as the texel starts at 0 */
+	if (*eff_tex_mode_0 != TEXMODE_NONE && tex_mode_is_passthrough(*eff_tex_mode_0))
+		*eff_tex_mode_0 = TEXMODE_NONE;
 }
 
 
@@ -3586,7 +3652,7 @@ static void raster_##name(void *destbase, INT32 y, const poly_extent *extent, co
 	itera = extra->starta + dy * extra->dady + dx * extra->dadx;				\
 	iterz = extra->startz + dy * extra->dzdy + dx * extra->dzdx;				\
 	iterw = extra->startw + dy * extra->dwdy + dx * extra->dwdx;				\
-	if (TMUS >= 1)																\
+	if (TMUS >= 1 && (TEXMODE0) != TEXMODE_NONE)								\
 	{																			\
 		iterw0 = extra->tmu[0].startw + dy * extra->tmu[0].dwdy +				\
 									dx * extra->tmu[0].dwdx;					\
@@ -3595,7 +3661,7 @@ static void raster_##name(void *destbase, INT32 y, const poly_extent *extent, co
 		itert0 = extra->tmu[0].startt + dy * extra->tmu[0].dtdy + 				\
 									dx * extra->tmu[0].dtdx;					\
 	}																			\
-	if (TMUS >= 2)																\
+	if (TMUS >= 2 && (TEXMODE1) != TEXMODE_NONE)								\
 	{																			\
 		iterw1 = extra->tmu[1].startw + dy * extra->tmu[1].dwdy + 				\
 									dx * extra->tmu[1].dwdx;					\
@@ -3617,16 +3683,16 @@ static void raster_##name(void *destbase, INT32 y, const poly_extent *extent, co
 								(FBZMODE) & ~1, iterz, iterw);					\
 																				\
 		/* run the texture pipeline on TMU1 to produce a value in texel */		\
-		/* note that they set LOD min to 8 to "disable" a TMU */				\
-		if (TMUS >= 2 && extra->tmu[1].lodmin < (8 << 8))						\
+		/* note that they set LOD min to 8 to "disable" a TMU; the TMUs */		\
+		/* disabled or left out by normalize_tmus() have TEXMODE_NONE */		\
+		if (TMUS >= 2 && (TEXMODE1) != TEXMODE_NONE && extra->tmu[1].lodmin < (8 << 8)) \
 			TEXTURE_PIPELINE(&extra->tmu[1], x, y, TEXMODE1, texel,				\
 								extra->tmu[1].lookup, extra->tmu[1].lodbase,	\
 								iters1, itert1, iterw1, texel);					\
 																				\
 		/* run the texture pipeline on TMU0 to produce a final */				\
 		/* result in texel */													\
-		/* note that they set LOD min to 8 to "disable" a TMU */				\
-		if (TMUS >= 1 && extra->tmu[0].lodmin < (8 << 8))						\
+		if (TMUS >= 1 && (TEXMODE0) != TEXMODE_NONE && extra->tmu[0].lodmin < (8 << 8)) \
 			TEXTURE_PIPELINE(&extra->tmu[0], x, y, TEXMODE0, texel,				\
 								extra->tmu[0].lookup, extra->tmu[0].lodbase,	\
 								iters0, itert0, iterw0, texel);					\
@@ -3648,13 +3714,13 @@ static void raster_##name(void *destbase, INT32 y, const poly_extent *extent, co
 		itera += extra->dadx;													\
 		iterz += extra->dzdx;													\
 		iterw += extra->dwdx;													\
-		if (TMUS >= 1)															\
+		if (TMUS >= 1 && (TEXMODE0) != TEXMODE_NONE)							\
 		{																		\
 			iterw0 += extra->tmu[0].dwdx;										\
 			iters0 += extra->tmu[0].dsdx;										\
 			itert0 += extra->tmu[0].dtdx;										\
 		}																		\
-		if (TMUS >= 2)															\
+		if (TMUS >= 2 && (TEXMODE1) != TEXMODE_NONE)							\
 		{																		\
 			iterw1 += extra->tmu[1].dwdx;										\
 			iters1 += extra->tmu[1].dsdx;										\
