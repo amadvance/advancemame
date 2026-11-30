@@ -147,13 +147,13 @@ bits(7:4) and bit(24)), X, and Y:
     (voodoo_wait) only before the accesses that need the rendered frame
     buffer or that change data referenced by the queued triangles: LFB
     accesses, texture writes to the memory regions read by the queued
-    triangles, fog table writes, frame buffer layout changes and statistics
-    reads. The swaps don't wait, and the screen updates wait only for the
-    rendering queued before the last swap, so the rendering of a frame
-    continues while the next one is emulated. The NCC and palette lookup
-    tables changed while referenced by the queued triangles are moved to a
-    new storage from a pool, so the games that change them between the
-    triangles don't break the queue in small batches.
+    triangles, fog table writes and frame buffer layout changes. The swaps
+    don't wait, and the screen updates wait only for the rendering queued
+    before the last swap, so the rendering of a frame continues while the
+    next one is emulated. The NCC and palette lookup tables changed while
+    referenced by the queued triangles are moved to a new storage from a
+    pool, so the games that change them between the triangles don't break
+    the queue in small batches.
     The scanline extents are computed with the original integer edge
     walking, so the output is the same of the serial rendering. The stipple
     register is rotated only when the rotating stipple is enabled, and these
@@ -164,6 +164,12 @@ bits(7:4) and bit(24)), X, and Y:
     read the texel. The decision is taken for each triangle, with the TMUs
     disabled by LOD min, and it's part of the rasterizer key, together
     with a single form of the identity texture equations.
+    The pixel counters are estimated when the triangles are queued and the
+    LFB pixels written, with all the pixels passing every test, so the pixel
+    pipeline doesn't count them and the counter reads don't wait for the
+    rendering. The games read them for frame statistics (gauntleg, gauntdl,
+    mace, sfrush, sfrushrk, hangplt, nbapbp) and in a boot test of the
+    chroma key failures, which still read 0.
 */
 
 #ifndef EXPAND_RASTERIZERS
@@ -176,10 +182,6 @@ bits(7:4) and bit(24)), X, and Y:
 #include "voodsimd.h"
 #include "vooddefs.h"
 #include <math.h>
-
-#ifdef _OPENMP
-#include <omp.h>
-#endif
 
 
 /*************************************
@@ -378,14 +380,6 @@ int voodoo_start(int which, int type, int fbmem_in_mb, int tmem0_in_mb, int tmem
 	/* allocate the triangle queue and a statistics block for each rendering thread */
 	v->poly = poly_alloc(4096, sizeof(poly_extra_data), POLYFLAG_ASYNC);
 	v->lookup_pool = auto_malloc(sizeof(*v->lookup_pool) * LOOKUP_POOL_SIZE);
-#ifdef _OPENMP
-	/* the OSD can change the number of threads later, up to the processors */
-	v->thread_count = MAX(omp_get_max_threads(), omp_get_num_procs());
-#else
-	v->thread_count = 1;
-#endif
-	v->thread_stats = auto_malloc(sizeof(stats_block) * v->thread_count);
-	memset(v->thread_stats, 0, sizeof(stats_block) * v->thread_count);
 
 	/* build the rasterizer table */
 #ifndef VOODOO_DRC
@@ -977,25 +971,6 @@ static void voodoo_wait(voodoo_state *v)
 		}
 	if (v->lookup_pool_next != 0)
 		lookup_restore(v);
-
-	for (i = 0; i < v->thread_count; ++i)
-	{
-		stats_block *stats = &v->thread_stats[i];
-
-		v->reg[fbiPixelsIn].u += stats->pixels_in;
-		v->reg[fbiPixelsOut].u += stats->pixels_out;
-		v->reg[fbiChromaFail].u += stats->chroma_fail;
-		v->reg[fbiZfuncFail].u += stats->zfunc_fail;
-		v->reg[fbiAfuncFail].u += stats->afunc_fail;
-		v->stats.total_pixels_in += stats->pixels_in;
-		v->stats.total_pixels_out += stats->pixels_out;
-		v->stats.total_chroma_fail += stats->chroma_fail;
-		v->stats.total_zfunc_fail += stats->zfunc_fail;
-		v->stats.total_afunc_fail += stats->afunc_fail;
-		v->stats.total_clipped += stats->clip_fail;
-		v->stats.total_stippled += stats->stipple_count;
-		memset(stats, 0, sizeof(*stats));
-	}
 }
 
 
@@ -1366,9 +1341,6 @@ static void vblank_callback(void *param)
 
 static void reset_counters(voodoo_state *v)
 {
-	/* the pending pixels are counted before the reset */
-	voodoo_wait(v);
-
 	v->reg[fbiPixelsIn].u = 0;
 	v->reg[fbiChromaFail].u = 0;
 	v->reg[fbiZfuncFail].u = 0;
@@ -3422,10 +3394,9 @@ static INT32 lfb_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask,
 	else
 	{
 		poly_extra_data extra;
-		stats_block *stats = &v->lfb_stats;
+		UINT32 pixels = 0;
 
 		setup_extra_regs(v, &extra);
-		memset(stats, 0, sizeof(*stats));
 
 		if (LOG_LFB) logerror("VOODOO.%d.LFB:write pipelined mode %X (%d,%d) = %08X & %08X\n", v->index, LFBMODE_WRITE_FORMAT(v->reg[lfbMode].u), x, y, data, mem_mask);
 
@@ -3448,8 +3419,10 @@ static INT32 lfb_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask,
 				INT64 iterw = sw[pixel] << (30-16);
 				INT32 iterz = sw[pixel] << 12;
 
+				++pixels;
+
 				/* pixel pipeline part 1 handles depth testing and stippling */
-				PIXEL_PIPELINE_BEGIN(&extra, stats, x, y, scry, extra.fbzcp, extra.fbzmode, iterz, iterw);
+				PIXEL_PIPELINE_BEGIN(&extra, x, y, scry, extra.fbzcp, extra.fbzmode, iterz, iterw);
 
 				/* use the RGBA we stashed above */
 				r = sr[pixel];
@@ -3458,12 +3431,12 @@ static INT32 lfb_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask,
 				a = sa[pixel];
 
 				/* apply chroma key, alpha mask, and alpha testing */
-				APPLY_CHROMAKEY(&extra, stats, extra.fbzmode, MAKE_RGB(r, g, b));
-				APPLY_ALPHAMASK(&extra, stats, extra.fbzmode, a);
-				APPLY_ALPHATEST(&extra, stats, extra.alphamode, a);
+				APPLY_CHROMAKEY(&extra, extra.fbzmode, MAKE_RGB(r, g, b));
+				APPLY_ALPHAMASK(&extra, extra.fbzmode, a);
+				APPLY_ALPHATEST(&extra, extra.alphamode, a);
 
 				/* pixel pipeline part 2 handles color combine, fog, alpha, and final output */
-				PIXEL_PIPELINE_END(&extra, stats, x, y, dest, depth, extra.fbzmode, extra.fbzcp, extra.alphamode, extra.fogmode, iterz, iterw, extra.zacolor);
+				PIXEL_PIPELINE_END(&extra, x, y, dest, depth, extra.fbzmode, extra.fbzcp, extra.alphamode, extra.fogmode, iterz, iterw, extra.zacolor);
 			}
 
 			/* advance our pointers */
@@ -3471,14 +3444,11 @@ static INT32 lfb_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask,
 			mask >>= 4;
 		}
 
-		/* nothing is queued after the wait, so the counts go directly to the registers */
-		v->reg[fbiPixelsIn].u += stats->pixels_in;
-		v->reg[fbiPixelsOut].u += stats->pixels_out;
-		v->reg[fbiChromaFail].u += stats->chroma_fail;
-		v->reg[fbiZfuncFail].u += stats->zfunc_fail;
-		v->reg[fbiAfuncFail].u += stats->afunc_fail;
-		v->stats.total_clipped += stats->clip_fail;
-		v->stats.total_stippled += stats->stipple_count;
+		/* the pixel counters are estimated as for the triangles */
+		v->reg[fbiPixelsIn].u += pixels;
+		v->reg[fbiPixelsOut].u += pixels;
+		v->stats.total_pixels_in += pixels;
+		v->stats.total_pixels_out += pixels;
 	}
 
 	return 0;
@@ -4064,8 +4034,7 @@ static UINT32 register_r(voodoo_state *v, offs_t offset)
 		case fbiZfuncFail:
 		case fbiAfuncFail:
 		case fbiPixelsOut:
-			/* the pixel counters include the queued rendering */
-			voodoo_wait(v);
+			/* the counters are updated when the triangles are queued, see triangle() */
 			result = v->reg[regnum].u;
 			/* fall through */
 		case fbiTrianglesOut:
@@ -5088,11 +5057,22 @@ static INT32 triangle(voodoo_state *v)
 
 	pixels = compute_triangle_extents(v, &starty, &numscan);
 
+	/*
+	 * The pixel counters are estimated here, so the rasterizers don't count
+	 * and the reads don't wait for the rendering: all the covered pixels go
+	 * in and out, as if none failed the clipping, stipple, chroma key,
+	 * alpha and depth tests, whose counters stay unchanged.
+	 */
+	v->reg[fbiPixelsIn].u += pixels;
+	v->reg[fbiPixelsOut].u += pixels;
+	v->stats.total_pixels_in += pixels;
+	v->stats.total_pixels_out += pixels;
+
 	if (serial)
 	{
 		INT32 i;
 
-		/* the queue is empty, so the statistics of thread 0 are free to use */
+		/* the queue is empty, render the scanlines here in order */
 		for (i = 0; i < numscan; ++i)
 			(*info->callback)(drawbuf, starty + i, &v->extents[i], extra, 0);
 		v->pending = TRUE;
