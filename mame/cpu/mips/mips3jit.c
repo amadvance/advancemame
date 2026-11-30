@@ -251,7 +251,7 @@ static sljit_s32 jit_cache[32];
 #define JOFF_FPR(n)		((sljit_sw)(offsetof(mips3_regs, cpr) + (32 + (n)) * sizeof(UINT64)))	/* cpr[1][n] */
 #define JOFF_FCSR		((sljit_sw)(offsetof(mips3_regs, ccr) + (32 + 31) * sizeof(UINT64)))	/* ccr[1][31] */
 #define JOFF_SR			((sljit_sw)(offsetof(mips3_regs, cpr) + COP0_Status * sizeof(UINT64)))	/* cpr[0][COP0_Status] */
-/* mips3_icount, kept in S5 while a block runs (stored back when it leaves) */
+/* mips3_icount, kept in S5 across chained blocks */
 #define JICOUNT			SLJIT_S5, 0
 #define JHI				JMEM(JOFF_HI)
 #define JLO				JMEM(JOFF_LO)
@@ -1572,8 +1572,9 @@ static void jit_emit_leave(struct jit_ctx *ctx, UINT32 index, sljit_s32 src, slj
 		}
 	}
 	jit_cache_writeback(C);
-	sljit_emit_op1(C, SLJIT_MOV32, SLJIT_MEM0(), (sljit_sw)&mips3_icount, JICOUNT);
 	jit_emit_chain(C, src, srcw);
+	/* A successful chain carries JICOUNT to the next block. */
+	sljit_emit_op1(C, SLJIT_MOV32, SLJIT_MEM0(), (sljit_sw)&mips3_icount, JICOUNT);
 	sljit_emit_return(C, SLJIT_MOV32, src, srcw);
 }
 
@@ -2161,8 +2162,8 @@ static void jit_compile(struct jit_block *block, UINT32 pc)
 	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_S0, 0, SLJIT_IMM, (sljit_sw)&mips3);
 	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_S3, 0, SLJIT_IMM, (sljit_sw)jit_rtable);
 	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_S4, 0, SLJIT_IMM, (sljit_sw)jit_wtable);
-	entry = sljit_emit_label(C);
 	sljit_emit_op1(C, SLJIT_MOV32, JICOUNT, SLJIT_MEM0(), (sljit_sw)&mips3_icount);
+	entry = sljit_emit_label(C);
 	jit_cache_choose(host, count);
 	jit_cache_load(C);
 
