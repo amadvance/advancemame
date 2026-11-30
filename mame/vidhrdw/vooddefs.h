@@ -1745,6 +1745,8 @@ struct _voodoo_state
 	stats_block *thread_stats;			/* per-thread statistics */
 	int			thread_count;			/* number of thread statistics blocks */
 	stats_block	lfb_stats;				/* LFB pixel pipeline statistics */
+	UINT32		swap_fence;				/* rendering queued before the last swap */
+	UINT8		front_drawn;			/* the front buffer was drawn after the last swap */
 	rgb_t		(*lookup_pool)[256];	/* lookup tables still referenced by the queued triangles */
 	int			lookup_pool_next;		/* next free lookup pool table */
 	poly_extent	extents[4096];			/* scanline extents of the current triangle */
