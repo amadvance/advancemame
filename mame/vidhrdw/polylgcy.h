@@ -36,7 +36,8 @@
     Differences from MAME:
 
     See polylgcy.c. The poly_alloc() function has no running_machine
-    argument and the POLYFLAG_NO_WORK_QUEUE flag is removed.
+    argument and the POLYFLAG_NO_WORK_QUEUE flag is removed. The
+    POLYFLAG_ASYNC flag is added.
 */
 
 #ifndef __POLYLGCY_H__
@@ -55,6 +56,11 @@
 #define POLYFLAG_INCLUDE_BOTTOM_EDGE		0x01
 #define POLYFLAG_INCLUDE_RIGHT_EDGE			0x02
 #define POLYFLAG_ALLOW_QUADS				0x08
+
+/* render the queued polygons in the async thread while the emulation continues;
+   the scanline callbacks must not read data that the emulation changes before
+   poly_wait() */
+#define POLYFLAG_ASYNC						0x10
 
 
 

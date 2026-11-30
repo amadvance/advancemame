@@ -24,6 +24,11 @@
 
     The POLYFLAG_NO_WORK_QUEUE flag is removed, as it is always implied.
     The pre-save callback that waits for the rendering is not registered.
+
+    With the POLYFLAG_ASYNC flag the work units are accumulated in two
+    batches. When a batch is full, or large enough, it's rendered in the
+    OSD async thread (osd_async_run), while the emulation fills the other
+    batch. poly_wait() waits for both.
 */
 
 #include <math.h>
@@ -54,6 +59,9 @@
 
 /* minimum number of queued work units to render them in parallel */
 #define PARALLEL_MIN_UNITS				32
+
+/* number of queued work units to start the async rendering of a batch */
+#define ASYNC_FLUSH_UNITS				1024
 
 
 
@@ -164,6 +172,20 @@ struct _polygon_info
 };
 
 
+/* batch of work units, rendered at once */
+typedef struct _poly_batch poly_batch;
+struct _poly_batch
+{
+	work_unit **		unit;					/* array of work unit pointers */
+	polygon_info **		polygon;				/* array of polygon pointers */
+	void **				extra;					/* array of extra data pointers */
+	UINT16 *			unit_order;				/* work unit indexes sorted by bucket */
+	UINT32				unit_next;				/* number of work units to render */
+	unsigned			id;						/* async identifier of the rendering */
+	UINT8				pending;				/* the async rendering is not yet waited */
+};
+
+
 /* full poly manager description */
 struct _poly_manager
 {
@@ -193,6 +215,10 @@ struct _poly_manager
 	/* misc data */
 	UINT8				flags;					/* flags */
 
+	/* async batches, the current one is in the arrays above */
+	poly_batch			batch[2];
+	int					batch_cur;
+
 	/* buckets */
 	UINT16				unit_bucket[TOTAL_BUCKETS]; /* buckets for tracking unit usage */
 	UINT16 *			unit_order;				/* work unit indexes sorted by bucket */
@@ -219,6 +245,7 @@ struct _poly_manager
 
 static void **allocate_array(size_t *itemsize, UINT32 itemcount);
 static void poly_item_callback(work_unit *unit, int threadid);
+static void poly_flush(poly_manager *poly);
 
 
 
@@ -296,6 +323,21 @@ INLINE void copy_vertex(poly_vertex *outv, const poly_vertex *v, int paramcount)
 
 
 /*-------------------------------------------------
+    poly_release - free the queue arrays when they
+    are full: the async batches only start the
+    rendering of the full batch
+-------------------------------------------------*/
+
+INLINE void poly_release(poly_manager *poly, const char *debug_reason)
+{
+	if (poly->flags & POLYFLAG_ASYNC)
+		poly_flush(poly);
+	else
+		poly_wait(poly, debug_reason);
+}
+
+
+/*-------------------------------------------------
     allocate_polygon - allocate a new polygon
     object, blocking if we run out
 -------------------------------------------------*/
@@ -305,14 +347,14 @@ INLINE polygon_info *allocate_polygon(poly_manager *poly, int miny, int maxy)
 	/* wait for a work item if we have to */
 	if (poly->polygon_next + 1 > poly->polygon_count)
 	{
-		poly_wait(poly, "Out of polygons");
+		poly_release(poly, "Out of polygons");
 #if KEEP_STATISTICS
 		poly->polygon_waits++;
 #endif
 	}
 	else if (poly->unit_next + (maxy - miny) / SCANLINES_PER_BUCKET + 2 > poly->unit_count)
 	{
-		poly_wait(poly, "Out of work units");
+		poly_release(poly, "Out of work units");
 #if KEEP_STATISTICS
 		poly->unit_waits++;
 #endif
@@ -363,6 +405,20 @@ poly_manager *poly_alloc(int max_polys, size_t extra_data_size, UINT8 flags)
 	poly->unit = (work_unit **)allocate_array(&poly->unit_size, poly->unit_count);
 	poly->unit_order = auto_malloc(sizeof(UINT16) * poly->unit_count);
 
+	/* the async rendering uses a second set of arrays */
+	if (flags & POLYFLAG_ASYNC)
+	{
+		poly->batch[0].polygon = poly->polygon;
+		poly->batch[0].extra = poly->extra;
+		poly->batch[0].unit = poly->unit;
+		poly->batch[0].unit_order = poly->unit_order;
+		poly->batch[1].polygon = (polygon_info **)allocate_array(&poly->polygon_size, poly->polygon_count);
+		poly->batch[1].extra = allocate_array(&poly->extra_size, poly->extra_count);
+		poly->batch[1].unit = (work_unit **)allocate_array(&poly->unit_size, poly->unit_count);
+		poly->batch[1].unit_order = auto_malloc(sizeof(UINT16) * poly->unit_count);
+		poly->batch_cur = 0;
+	}
+
 	return poly;
 }
 
@@ -373,6 +429,10 @@ poly_manager *poly_alloc(int max_polys, size_t extra_data_size, UINT8 flags)
 
 void poly_free(poly_manager *poly)
 {
+	/* the async rendering uses the memory of the manager */
+	if (poly->flags & POLYFLAG_ASYNC)
+		poly_wait(poly, "free");
+
 #if KEEP_STATISTICS
 {
 	printf("Total triangles = %d\n", poly->triangles);
@@ -395,36 +455,35 @@ void poly_free(poly_manager *poly)
 ***************************************************************************/
 
 /*-------------------------------------------------
-    poly_wait - wait for all pending rendering
-    to complete
+    render_units - render the work units
 -------------------------------------------------*/
 
-void poly_wait(poly_manager *poly, const char *debug_reason)
+/*
+ * Units of different polygons can cover the same scanlines, so the queue
+ * order must be preserved for each scanline to keep the depth and blending
+ * results of the drawing order. Every unit covers scanlines of a single
+ * bucket, so the buckets are independent: each one is rendered by a single
+ * thread in the queue order, and different buckets in parallel.
+ * The scanline callbacks must only write to the scanline they receive.
+ */
+static void render_units(work_unit **unit, UINT16 *unit_order, UINT32 count)
 {
 	UINT32 unitnum;
 
-	/*
-	 * Units of different polygons can cover the same scanlines, so the queue
-	 * order must be preserved for each scanline to keep the depth and blending
-	 * results of the drawing order. Every unit covers scanlines of a single
-	 * bucket, so the buckets are independent: each one is rendered by a single
-	 * thread in the queue order, and different buckets in parallel.
-	 * The scanline callbacks must only write to the scanline they receive.
-	 */
 #ifdef _OPENMP
-	if (poly->unit_next >= PARALLEL_MIN_UNITS)
+	if (count >= PARALLEL_MIN_UNITS)
 	{
 		UINT32 start[TOTAL_BUCKETS + 1];
 		int bucketnum;
 
 		/* counting sort of the units by bucket, stable to keep the queue order */
 		memset(start, 0, sizeof(start));
-		for (unitnum = 0; unitnum < poly->unit_next; ++unitnum)
-			++start[((UINT32)poly->unit[unitnum]->shared.scanline / SCANLINES_PER_BUCKET) % TOTAL_BUCKETS + 1];
+		for (unitnum = 0; unitnum < count; ++unitnum)
+			++start[((UINT32)unit[unitnum]->shared.scanline / SCANLINES_PER_BUCKET) % TOTAL_BUCKETS + 1];
 		for (bucketnum = 0; bucketnum < TOTAL_BUCKETS; ++bucketnum)
 			start[bucketnum + 1] += start[bucketnum];
-		for (unitnum = 0; unitnum < poly->unit_next; ++unitnum)
-			poly->unit_order[start[((UINT32)poly->unit[unitnum]->shared.scanline / SCANLINES_PER_BUCKET) % TOTAL_BUCKETS]++] = unitnum;
+		for (unitnum = 0; unitnum < count; ++unitnum)
+			unit_order[start[((UINT32)unit[unitnum]->shared.scanline / SCANLINES_PER_BUCKET) % TOTAL_BUCKETS]++] = unitnum;
 
 		/* after the sort start[] holds the bucket ends; bucket N starts at the end of N-1 */
 #pragma omp parallel for schedule(dynamic)
@@ -433,24 +492,101 @@ void poly_wait(poly_manager *poly, const char *debug_reason)
 			int threadid = omp_get_thread_num();
 			UINT32 i;
 			for (i = bucketnum ? start[bucketnum - 1] : 0; i < start[bucketnum]; ++i)
-				poly_item_callback(poly->unit[poly->unit_order[i]], threadid);
+				poly_item_callback(unit[unit_order[i]], threadid);
 		}
+		return;
 	}
-	else
 #endif
-	{
-		for (unitnum = 0; unitnum < poly->unit_next; unitnum++)
-			poly_item_callback(poly->unit[unitnum], 0);
-	}
 
-	/* reset the state */
-	poly->polygon_next = poly->unit_next = 0;
-	memset(poly->unit_bucket, 0xff, sizeof(poly->unit_bucket));
+	for (unitnum = 0; unitnum < count; unitnum++)
+		poly_item_callback(unit[unitnum], 0);
+}
 
+
+static void render_batch(void *param)
+{
+	poly_batch *batch = param;
+
+	render_units(batch->unit, batch->unit_order, batch->unit_next);
+}
+
+
+/*-------------------------------------------------
+    poly_reset - start a new queue in the current
+    arrays, copying the last extra data from the
+    previous ones
+-------------------------------------------------*/
+
+static void poly_reset(poly_manager *poly, void **prevextra)
+{
 	/* we need to preserve the last extra data that was supplied */
 	if (poly->extra_next > 1)
-		memcpy(poly->extra[0], poly->extra[poly->extra_next - 1], poly->extra_size);
+		memcpy(poly->extra[0], prevextra[poly->extra_next - 1], poly->extra_size);
 	poly->extra_next = 1;
+
+	poly->polygon_next = poly->unit_next = 0;
+	memset(poly->unit_bucket, 0xff, sizeof(poly->unit_bucket));
+}
+
+
+/*-------------------------------------------------
+    poly_flush - start the async rendering of the
+    current batch and continue in the other
+-------------------------------------------------*/
+
+static void poly_flush(poly_manager *poly)
+{
+	poly_batch *cur = &poly->batch[poly->batch_cur];
+	poly_batch *next = &poly->batch[poly->batch_cur ^ 1];
+
+	/* the other batch is reused, so its rendering must be complete */
+	if (next->pending)
+	{
+		osd_async_wait(next->id);
+		next->pending = FALSE;
+	}
+
+	/* the units reference the polygons and extra data of the same batch */
+	cur->unit_next = poly->unit_next;
+	cur->id = osd_async_run(render_batch, cur);
+	cur->pending = TRUE;
+
+	poly->batch_cur ^= 1;
+	poly->polygon = next->polygon;
+	poly->extra = next->extra;
+	poly->unit = next->unit;
+	poly->unit_order = next->unit_order;
+	poly_reset(poly, cur->extra);
+}
+
+
+/*-------------------------------------------------
+    poly_wait - wait for all pending rendering
+    to complete
+-------------------------------------------------*/
+
+void poly_wait(poly_manager *poly, const char *debug_reason)
+{
+	int i;
+
+	if (!(poly->flags & POLYFLAG_ASYNC))
+	{
+		render_units(poly->unit, poly->unit_order, poly->unit_next);
+		poly_reset(poly, poly->extra);
+		return;
+	}
+
+	if (poly->unit_next != 0)
+		poly_flush(poly);
+	else
+		poly_reset(poly, poly->extra);
+
+	for (i = 0; i < 2; ++i)
+		if (poly->batch[i].pending)
+		{
+			osd_async_wait(poly->batch[i].id);
+			poly->batch[i].pending = FALSE;
+		}
 }
 
 
@@ -464,7 +600,7 @@ void *poly_get_extra_data(poly_manager *poly)
 	/* wait for a work item if we have to */
 	if (poly->extra_next + 1 > poly->extra_count)
 	{
-		poly_wait(poly, "Out of extra data");
+		poly_release(poly, "Out of extra data");
 #if KEEP_STATISTICS
 		poly->extra_waits++;
 #endif
@@ -779,6 +915,11 @@ UINT32 poly_render_triangle_custom(poly_manager *poly, void *dest, const rectang
 	/* return the total number of pixels in the object */
 	poly->triangles++;
 	poly->pixels += pixels;
+
+	/* render in the async thread while the emulation continues */
+	if ((poly->flags & POLYFLAG_ASYNC) && poly->unit_next >= ASYNC_FLUSH_UNITS)
+		poly_flush(poly);
+
 	return pixels;
 }
 

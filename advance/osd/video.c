@@ -971,6 +971,22 @@ static void video_thread_configure_openmp(struct advance_video_context* context)
 #endif
 
 /**
+ * Enable the async thread in SMP mode.
+ * The async thread renders the polygons queued by the emulation thread, so
+ * it uses the same OpenMP team size, while the emulation thread continues.
+ */
+static void video_thread_configure_async(struct advance_video_context* context)
+{
+	int threads = 1;
+
+#ifdef _OPENMP
+	threads = context->state.thread_emu_omp_threads;
+#endif
+
+	advance_async_configure(context->config.smp_flag, threads);
+}
+
+/**
  * Main video thread function.
  */
 static void* video_thread(void* void_context)
@@ -1100,9 +1116,13 @@ void advance_video_reconfigure(struct advance_video_context* context, struct adv
 		}
 	}
 
-#if defined(USE_SMP) && defined(_OPENMP)
-	if (old_config.smp_flag != context->config.smp_flag)
+#ifdef USE_SMP
+	if (old_config.smp_flag != context->config.smp_flag) {
+#ifdef _OPENMP
 		video_thread_configure_openmp(context);
+#endif
+		video_thread_configure_async(context);
+	}
 #endif
 }
 
@@ -1270,6 +1290,12 @@ int osd2_thread_init(const char* driver_source)
 #ifdef _OPENMP
 	video_thread_configure_openmp(context);
 #endif
+
+	if (advance_async_init() != 0) {
+		target_err("Error initializing the thread system.\n");
+		return -1;
+	}
+	video_thread_configure_async(context);
 #endif
 
 #if !defined(USE_SMP) || !defined(_OPENMP)
@@ -1288,6 +1314,10 @@ void osd2_thread_done(void)
 	struct advance_video_context* context = &CONTEXT.video;
 
 	log_std(("osd: osd2_thread_done\n"));
+
+	/* complete the queued rendering, the next runs immediately */
+	advance_async_done();
+
 	advance_video_thread_wait(context);
 
 	log_std(("advance:thread: exit signal\n"));

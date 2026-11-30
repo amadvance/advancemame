@@ -1,0 +1,269 @@
+/*
+ * This file is part of the Advance project.
+ *
+ * Copyright (C) 2026 Andrea Mazzoleni
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+ *
+ * In addition, as a special exception, Andrea Mazzoleni
+ * gives permission to link the code of this program with
+ * the MAME library (or with modified versions of MAME that use the
+ * same license as MAME), and distribute linked combinations including
+ * the two.  You must obey the GNU General Public License in all
+ * respects for all of the code used other than MAME.  If you modify
+ * this file, you may extend this exception to your version of the
+ * file, but you are not obligated to do so.  If you do not wish to
+ * do so, delete this exception statement from your version.
+ */
+
+/** \file
+ * Asynchronous work thread.
+ *
+ * The core queues functions with osd_async_run(), for example the rendering
+ * of a batch of polygons, and continues the emulation while a single work
+ * thread runs them in the queue order. The work thread parallelizes them
+ * with its own OpenMP team. Without the thread the functions run
+ * immediately, with the same result.
+ */
+
+#include "portable.h"
+
+#include "emu.h"
+
+#include "log.h"
+
+#ifdef USE_SMP
+#include <pthread.h>
+#endif
+
+#ifdef _OPENMP
+#include <omp.h>
+#endif
+
+#ifdef USE_SMP
+
+/** Maximum number of queued functions. */
+#define ASYNC_MAX 16
+
+struct async_job {
+	void (*func)(void*);
+	void* arg;
+};
+
+static struct {
+	adv_bool init_flag; /**< The work thread exists. */
+	adv_bool active_flag; /**< The functions run in the work thread. */
+	adv_bool exit_flag; /**< The work thread must exit after the queue. */
+	int omp_threads; /**< OpenMP team size of the work thread. */
+	pthread_t thread_id;
+	pthread_mutex_t mutex;
+	pthread_cond_t cond_job; /**< Signaled when a function is queued. */
+	pthread_cond_t cond_done; /**< Signaled when a function is completed. */
+	struct async_job job[ASYNC_MAX];
+	unsigned submitted; /**< Number of queued functions. */
+	unsigned completed; /**< Number of completed functions. */
+} ASYNC;
+
+/**
+ * Work thread.
+ * There is only one thread, so the next function is always the one after
+ * the completed ones, and the functions complete in the queue order.
+ */
+static void* async_thread(void* void_arg)
+{
+#ifdef _OPENMP
+	int omp_threads = 0;
+#endif
+
+	(void)void_arg;
+
+	pthread_mutex_lock(&ASYNC.mutex);
+
+	while (1) {
+		struct async_job job;
+#ifdef _OPENMP
+		int threads;
+#endif
+
+		while (ASYNC.completed == ASYNC.submitted && !ASYNC.exit_flag)
+			pthread_cond_wait(&ASYNC.cond_job, &ASYNC.mutex);
+
+		/* exit only with the queue empty, as the waiters count on the completion */
+		if (ASYNC.completed == ASYNC.submitted)
+			break;
+
+		job = ASYNC.job[ASYNC.completed % ASYNC_MAX];
+#ifdef _OPENMP
+		threads = ASYNC.omp_threads;
+#endif
+
+		pthread_mutex_unlock(&ASYNC.mutex);
+
+#ifdef _OPENMP
+		/* the team size is a property of the thread that starts the parallel region */
+		if (omp_threads != threads) {
+			omp_threads = threads;
+			omp_set_num_threads(omp_threads);
+		}
+#endif
+
+		job.func(job.arg);
+
+		/* the mutex also publishes the memory written by the function to the waiters */
+		pthread_mutex_lock(&ASYNC.mutex);
+		++ASYNC.completed;
+		pthread_cond_broadcast(&ASYNC.cond_done);
+	}
+
+	pthread_mutex_unlock(&ASYNC.mutex);
+
+	return 0;
+}
+
+/**
+ * Wait for the completion of all the queued functions.
+ * The mutex must be locked.
+ */
+static void async_drain(void)
+{
+	while (ASYNC.completed != ASYNC.submitted)
+		pthread_cond_wait(&ASYNC.cond_done, &ASYNC.mutex);
+}
+
+#endif
+
+unsigned osd_async_run(void (*func)(void*), void* arg)
+{
+#ifdef USE_SMP
+	unsigned id;
+
+	if (ASYNC.init_flag) {
+		pthread_mutex_lock(&ASYNC.mutex);
+		if (ASYNC.active_flag) {
+			/* wait for a free slot */
+			while (ASYNC.submitted - ASYNC.completed == ASYNC_MAX)
+				pthread_cond_wait(&ASYNC.cond_done, &ASYNC.mutex);
+
+			ASYNC.job[ASYNC.submitted % ASYNC_MAX].func = func;
+			ASYNC.job[ASYNC.submitted % ASYNC_MAX].arg = arg;
+			id = ++ASYNC.submitted;
+			pthread_cond_signal(&ASYNC.cond_job);
+			pthread_mutex_unlock(&ASYNC.mutex);
+			return id;
+		}
+		pthread_mutex_unlock(&ASYNC.mutex);
+	}
+#endif
+
+	/* without the work thread, run immediately; the queue is already empty */
+	func(arg);
+
+	return 0;
+}
+
+void osd_async_wait(unsigned id)
+{
+#ifdef USE_SMP
+	/* the identifier 0 is of a function already run immediately */
+	if (!ASYNC.init_flag || id == 0)
+		return;
+
+	pthread_mutex_lock(&ASYNC.mutex);
+	/* the identifiers wrap, so compare the distance */
+	while ((int)(ASYNC.completed - id) < 0)
+		pthread_cond_wait(&ASYNC.cond_done, &ASYNC.mutex);
+	pthread_mutex_unlock(&ASYNC.mutex);
+#else
+	(void)id;
+#endif
+}
+
+adv_error advance_async_init(void)
+{
+#ifdef USE_SMP
+	log_std(("osd: advance_async_init\n"));
+
+	ASYNC.active_flag = 0;
+	ASYNC.exit_flag = 0;
+	ASYNC.omp_threads = 1;
+	ASYNC.submitted = 0;
+	ASYNC.completed = 0;
+
+	if (pthread_mutex_init(&ASYNC.mutex, 0) != 0
+		|| pthread_cond_init(&ASYNC.cond_job, 0) != 0
+		|| pthread_cond_init(&ASYNC.cond_done, 0) != 0) {
+		log_std(("ERROR:advance: error initializing the async thread sync\n"));
+		return -1;
+	}
+
+	if (pthread_create(&ASYNC.thread_id, 0, async_thread, 0) != 0) {
+		log_std(("ERROR:advance: error calling pthread_create()\n"));
+		return -1;
+	}
+
+	ASYNC.init_flag = 1;
+#endif
+
+	return 0;
+}
+
+void advance_async_done(void)
+{
+#ifdef USE_SMP
+	if (!ASYNC.init_flag)
+		return;
+
+	log_std(("osd: advance_async_done\n"));
+
+	pthread_mutex_lock(&ASYNC.mutex);
+	ASYNC.exit_flag = 1;
+	pthread_cond_signal(&ASYNC.cond_job);
+	pthread_mutex_unlock(&ASYNC.mutex);
+
+	/* the thread exits after completing the queue */
+	pthread_join(ASYNC.thread_id, 0);
+
+	/* the next functions run immediately */
+	ASYNC.init_flag = 0;
+
+	pthread_cond_destroy(&ASYNC.cond_done);
+	pthread_cond_destroy(&ASYNC.cond_job);
+	pthread_mutex_destroy(&ASYNC.mutex);
+#endif
+}
+
+void advance_async_configure(adv_bool active, int omp_threads)
+{
+#ifdef USE_SMP
+	if (!ASYNC.init_flag)
+		return;
+
+	pthread_mutex_lock(&ASYNC.mutex);
+
+	/* the functions queued before must complete before running the next immediately */
+	if (!active)
+		async_drain();
+
+	ASYNC.active_flag = active;
+	ASYNC.omp_threads = omp_threads;
+
+	pthread_mutex_unlock(&ASYNC.mutex);
+
+	log_std(("osd: async thread %s, OpenMP threads %d\n", active ? "active" : "inactive", omp_threads));
+#else
+	(void)active;
+	(void)omp_threads;
+#endif
+}
