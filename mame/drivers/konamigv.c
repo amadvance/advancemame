@@ -1048,6 +1048,41 @@ INPUT_PORTS_END
 	ROM_REGION32_LE( 0x080000, REGION_USER1, 0 )	\
 	ROM_LOAD( "999a01.7e",   0x0000000, 0x080000, CRC(ad498d2d) SHA1(02a82a2fe1fba0404517c3602324bfa64e23e478) )
 
+/* visible area of the game play, without the black borders */
+
+static DRIVER_INIT( lacrazyc_crop )
+{
+	init_konamigv();
+	psx_gpu_crop_display( 0, 0, 0, 0 );
+}
+
+static MACHINE_DRIVER_START( lacrazyc_crop )
+	MDRV_IMPORT_FROM( konamigv )
+	MDRV_VISIBLE_AREA( 0, 319, 0, 235 )
+MACHINE_DRIVER_END
+
+static DRIVER_INIT( weddingr_crop )
+{
+	init_konamigv();
+	psx_gpu_crop_display( 0, 0, 0, 0 );
+}
+
+static MACHINE_DRIVER_START( weddingr_crop )
+	MDRV_IMPORT_FROM( konamigv )
+	MDRV_VISIBLE_AREA( 0, 314, 10, 233 )
+MACHINE_DRIVER_END
+
+static DRIVER_INIT( nagano98_crop )
+{
+	init_konamigv();
+	psx_gpu_crop_display( 0, 0, 0, 0 );
+}
+
+static MACHINE_DRIVER_START( nagano98_crop )
+	MDRV_IMPORT_FROM( konamigv )
+	MDRV_VISIBLE_AREA( 0, 511, 8, 231 )
+MACHINE_DRIVER_END
+
 ROM_START( konamigv )
 	GV_BIOS
 
@@ -1148,10 +1183,10 @@ GAME( 1995, konamigv, 0, konamigv, konamigv, konamigv, ROT0, "Konami", "Baby Pho
 
 GAME( 1996, powyak96, konamigv, konamigv, konamigv, konamigv, ROT0, "Konami", "Jikkyou Powerful Pro Yakyuu '96 (GV017 Japan 1.03)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
 GAME( 1996, hyperath, konamigv, konamigv, konamigv, konamigv, ROT0, "Konami", "Hyper Athlete (GV021 Japan 1.00)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
-GAME( 1996, lacrazyc, konamigv, konamigv, konamigv, konamigv, ROT0, "Konami", "Let's Attack Crazy Cross (GV027 Asia 1.10)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
-GAME( 1996, susume,   lacrazyc, konamigv, konamigv, konamigv, ROT0, "Konami", "Susume! Taisen Puzzle-Dama (GV027 Japan 1.20)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
+GAME( 1996, lacrazyc, konamigv, lacrazyc_crop, konamigv, lacrazyc_crop, ROT0, "Konami", "Let's Attack Crazy Cross (GV027 Asia 1.10)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
+GAME( 1996, susume,   lacrazyc, lacrazyc_crop, konamigv, lacrazyc_crop, ROT0, "Konami", "Susume! Taisen Puzzle-Dama (GV027 Japan 1.20)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
 GAME( 1996, btchamp,  konamigv, btchamp,  btchamp,  btchamp,  ROT0, "Konami", "Beat the Champ (GV053 UAA01)", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
 GAME( 1996, kdeadeye, konamigv, kdeadeye, kdeadeye, kdeadeye, ROT0, "Konami", "Dead Eye (GV054 UAA01)", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
-GAME( 1997, weddingr, konamigv, konamigv, weddingr, konamigv, ROT0, "Konami", "Wedding Rhapsody (GX624 JAA)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
-GAME( 1998, nagano98, konamigv, konamigv, konamigv, konamigv, ROT0, "Konami", "Nagano Winter Olympics '98 (GX720 EAA)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
+GAME( 1997, weddingr, konamigv, weddingr_crop, weddingr, weddingr_crop, ROT0, "Konami", "Wedding Rhapsody (GX624 JAA)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
+GAME( 1998, nagano98, konamigv, nagano98_crop, konamigv, nagano98_crop, ROT0, "Konami", "Nagano Winter Olympics '98 (GX720 EAA)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
 GAME( 2000, simpbowl, konamigv, simpbowl, simpbowl, simpbowl, ROT0, "Konami", "The Simpsons Bowling (GQ829 UAA)", GAME_IMPERFECT_SOUND )
