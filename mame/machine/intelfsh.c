@@ -284,7 +284,7 @@ void intelflash_write(int chip, UINT32 address, UINT32 data)
 			c->flash_mode = FM_READSTATUS;
 			break;
 		case 0xaa:	// AMD ID select part 1
-			if (address == 0x555)
+			if( ( address & 0xfff ) == 0x555 )
 			{
 				c->flash_mode = FM_READAMDID1;
 			}
@@ -295,7 +295,7 @@ void intelflash_write(int chip, UINT32 address, UINT32 data)
 		}
 		break;
 	case FM_READAMDID1:
-		if( address == 0x2aa && ( data & 0xff ) == 0x55 )
+		if( ( address & 0xffff ) == 0x2aa && ( data & 0xff ) == 0x55 )
 		{
 			c->flash_mode = FM_READAMDID2;
 		}
@@ -305,19 +305,19 @@ void intelflash_write(int chip, UINT32 address, UINT32 data)
 		}
 		break;
 	case FM_READAMDID2:
-		if( address == 0x555 && ( data & 0xff ) == 0x90 )
+		if( ( address & 0xfff ) == 0x555 && ( data & 0xff ) == 0x90 )
 		{
 			c->flash_mode = FM_READAMDID3;
 		}
-		else if (address == 0x555 && (data & 0xff) == 0x80)
+		else if( ( address & 0xfff ) == 0x555 && ( data & 0xff ) == 0x80 )
 		{
 			c->flash_mode = FM_ERASEAMD1;
 		}
-		else if (address == 0x555 && (data & 0xff) == 0xa0)
+		else if( ( address & 0xfff ) == 0x555 && ( data & 0xff ) == 0xa0 )
 		{
 			c->flash_mode = FM_BYTEPROGRAM;
 		}
-		else if (address == 0x555 && (data & 0xff) == 0xf0)
+		else if( ( address & 0xfff ) == 0x555 && ( data & 0xff ) == 0xf0 )
 		{
 			c->flash_mode = FM_NORMAL;
 		}
@@ -327,19 +327,19 @@ void intelflash_write(int chip, UINT32 address, UINT32 data)
 		}
 		break;
 	case FM_ERASEAMD1:
-		if (address == 0x555 && (data & 0xff) == 0xaa)
+		if( ( address & 0xfff ) == 0x555 && ( data & 0xff ) == 0xaa )
 		{
 			c->flash_mode = FM_ERASEAMD2;
 		}
 		break;
 	case FM_ERASEAMD2:
-		if (address == 0x2aa && (data & 0xff) == 0x55)
+		if( ( address & 0xffff ) == 0x2aa && ( data & 0xff ) == 0x55 )
 		{
 			c->flash_mode = FM_ERASEAMD3;
 		}
 		break;
 	case FM_ERASEAMD3:
-		if (address == 0x555 && (data & 0xff) == 0x10)
+		if( ( address & 0xfff ) == 0x555 && ( data & 0xff ) == 0x10 )
 		{
 			// chip erase
 			memset( c->flash_memory, 0xff, c->size);

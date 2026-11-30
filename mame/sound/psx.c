@@ -487,6 +487,11 @@ READ32_HANDLER( psx_spu_r )
 	{
 		switch( offset % 4 )
 		{
+		case SPU_CHANNEL_REG( 0x0 ):
+			return ( chip->m_p_n_volumeright[ n_channel ] << 16 ) | chip->m_p_n_volumeleft[ n_channel ];
+		case SPU_CHANNEL_REG( 0x4 ):
+			/* games read back the pitch to compute the playing note */
+			return ( chip->m_p_n_address[ n_channel ] << 16 ) | chip->m_p_n_pitch[ n_channel ];
 		case SPU_CHANNEL_REG( 0x8 ):
 			if( ACCESSING_LSW32 )
 			{
