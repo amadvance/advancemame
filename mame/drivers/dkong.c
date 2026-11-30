@@ -335,6 +335,17 @@ static struct EEPROM_interface braze_eeprom_intf =
 	"*10011xxxxx",	/* unlock command */
 };
 
+static UINT16 braze_dma_count[2];
+static UINT8 braze_dma_high_byte;
+static UINT8 braze_dma_mode;
+
+static READ8_HANDLER( braze_in2_r )
+{
+	/* Reading IN2 also feeds the board watchdog, including in attract mode. */
+	watchdog_reset();
+	return dkong_in2_r(offset);
+}
+
 NVRAM_HANDLER( braze )
 {
 	if (read_or_write)
@@ -356,6 +367,49 @@ static WRITE8_HANDLER( braze_a15_w )
 {
 	memory_set_bank(1, data & 0x01);
 	memory_set_bank(2, data & 0x01);
+}
+
+static WRITE8_HANDLER( braze_dma_register_w )
+{
+	if (offset == 8)
+	{
+		braze_dma_mode = data;
+		return;
+	}
+
+	/* The 8257 toggles the byte selector even when writing an address. */
+	if (offset == 1 || offset == 3)
+	{
+		UINT16 *count = &braze_dma_count[offset >> 1];
+		if (braze_dma_high_byte)
+			*count = (*count & 0xff) | ((data & 0x3f) << 8);
+		else
+			*count = (*count & 0x3f00) | data;
+	}
+	braze_dma_high_byte ^= 1;
+}
+
+static WRITE8_HANDLER( braze_dma_request_w )
+{
+	int channel;
+	int cycles = 0;
+
+	if (!(data & 1) || !(braze_dma_mode & 3))
+		return;
+
+	/* Video draws from the source RAM directly. The Z80 must still wait
+	 * four clocks per byte on each DMA channel or Remix can hang in its NMI. */
+	for (channel = 0; channel < 2; channel++)
+	{
+		if (braze_dma_mode & (1 << channel))
+		{
+			cycles += 4 * (braze_dma_count[channel] + 1);
+			braze_dma_count[channel] = 0x3fff;
+		}
+	}
+	if (braze_dma_mode & 0x40)
+		braze_dma_mode &= ~3;
+	cpu_spinuntil_time(TIME_IN_CYCLES(cycles, 0));
 }
 
 static WRITE8_HANDLER( braze_eeprom_w )
@@ -414,6 +468,32 @@ static MACHINE_RESET( dkong )
 	p[0] = p[1] = p[2] = p[3] = p[4] = p[5] = p[6] = p[7] = 255;
 	t[0] = t[1] = 1;
 	counter = 0;
+}
+
+static MACHINE_START( braze )
+{
+	state_save_register_global_array(braze_dma_count);
+	state_save_register_global(braze_dma_high_byte);
+	state_save_register_global(braze_dma_mode);
+	return machine_start_dkong();
+}
+
+static MACHINE_RESET( dkong_sound )
+{
+	machine_reset_dkong();
+
+	/* Reset leaves the active-low command idle and the 8035 ports high. */
+	dkong_sh_tuneselect_w(0, 0);
+	conversion_p2_w(0, 0xff);
+	conversion_dac_w(0, 0xff);
+}
+
+static MACHINE_RESET( braze )
+{
+	machine_reset_dkong_sound();
+	memset(braze_dma_count, 0, sizeof(braze_dma_count));
+	braze_dma_high_byte = 0;
+	braze_dma_mode = 0;
 }
 
 
@@ -528,10 +608,7 @@ static ADDRESS_MAP_START( dkong_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x7808, 0x7808) AM_WRITE(MWA8_RAM)	/* ???? */
 	AM_RANGE(0x7c00, 0x7c00) AM_WRITE(dkong_sh_tuneselect_w)
 //  AM_RANGE(0x7c80, 0x7c80)
-	AM_RANGE(0x7d00, 0x7d02) AM_WRITE(dkong_sh1_w)	/* walk/jump/boom sample trigger */
-	AM_RANGE(0x7d03, 0x7d03) AM_WRITE(dkong_sh_sound3_w)
-	AM_RANGE(0x7d04, 0x7d04) AM_WRITE(dkong_sh_sound4_w)
-	AM_RANGE(0x7d05, 0x7d05) AM_WRITE(dkong_sh_sound5_w)
+	AM_RANGE(0x7d00, 0x7d05) AM_WRITE(conversion_signals_w)
 	AM_RANGE(0x7d80, 0x7d80) AM_WRITE(dkong_sh_w)
 	AM_RANGE(0x7d81, 0x7d81) AM_WRITE(MWA8_RAM)	/* ???? */
 	AM_RANGE(0x7d82, 0x7d82) AM_WRITE(dkong_flipscreen_w)
@@ -833,6 +910,10 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( readmem_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x0fff) AM_READ(MRA8_ROM)
+ADDRESS_MAP_END
+
+static ADDRESS_MAP_START( dkong_readmem_sound, ADDRESS_SPACE_PROGRAM, 8 )
+	AM_RANGE(0x0000, 0x07ff) AM_MIRROR(0x0800) AM_READ(MRA8_ROM)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( conversion_readport_sound, ADDRESS_SPACE_IO, 8 )
@@ -1950,12 +2031,12 @@ static MACHINE_DRIVER_START( dkong )
 	MDRV_CPU_VBLANK_INT(nmi_line_pulse,1)
 
 	MDRV_CPU_ADD(I8035,6000000/15)	/* 6MHz crystal */
-	MDRV_CPU_PROGRAM_MAP(readmem_sound,writemem_sound)
-	MDRV_CPU_IO_MAP(readport_sound,writeport_sound)
+	MDRV_CPU_PROGRAM_MAP(dkong_readmem_sound,writemem_sound)
+	MDRV_CPU_IO_MAP(conversion_readport_sound,conversion_writeport_sound)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_MACHINE_START(dkong)
-	MDRV_MACHINE_RESET(dkong)
+	MDRV_MACHINE_RESET(dkong_sound)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
 	/* video hardware */
@@ -1971,57 +2052,21 @@ static MACHINE_DRIVER_START( dkong )
 	MDRV_VIDEO_UPDATE(dkong)
 
 	/* sound hardware */
-	MDRV_SOUND_START(dkong)
-
 	MDRV_SPEAKER_STANDARD_MONO("mono")
-	MDRV_SOUND_ADD(DAC, 0)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.55)
-
-	MDRV_SOUND_ADD(SAMPLES, 0)
-	MDRV_SOUND_CONFIG(dkong_samples_interface)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
+	MDRV_SOUND_ADD(DISCRETE, 0)
+	MDRV_SOUND_CONFIG(dkong_conversion)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.8)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START( braze )
 
-	/* basic machine hardware */
-	MDRV_CPU_ADD(Z80, 3072000)	/* 3.072 MHz (?) */
-	MDRV_CPU_PROGRAM_MAP(readmem,dkong_writemem)
-	MDRV_CPU_VBLANK_INT(nmi_line_pulse,1)
-
-	MDRV_CPU_ADD(I8035,6000000/15)	/* 6MHz crystal */
-	MDRV_CPU_PROGRAM_MAP(readmem_sound,writemem_sound)
-	MDRV_CPU_IO_MAP(readport_sound,writeport_sound)
-	
+	MDRV_IMPORT_FROM(dkong)
 	MDRV_NVRAM_HANDLER(braze)
 
-	MDRV_FRAMES_PER_SECOND(60)
-	MDRV_MACHINE_START(dkong)
-	MDRV_MACHINE_RESET(dkong)
-	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
-
-	/* video hardware */
-	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	MDRV_SCREEN_SIZE(32*8, 32*8)
-	MDRV_VISIBLE_AREA(0*8, 32*8-1, 2*8, 30*8-1)
-	MDRV_GFXDECODE(gfxdecodeinfo)
-	MDRV_PALETTE_LENGTH(256)
-	MDRV_COLORTABLE_LENGTH(64*4)
-
-	MDRV_PALETTE_INIT(dkong)
-	MDRV_VIDEO_START(dkong)
-	MDRV_VIDEO_UPDATE(dkong)
-
-	/* sound hardware */
-	MDRV_SOUND_START(dkong)
-
-	MDRV_SPEAKER_STANDARD_MONO("mono")
-	MDRV_SOUND_ADD(DAC, 0)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.55)
-
-	MDRV_SOUND_ADD(SAMPLES, 0)
-	MDRV_SOUND_CONFIG(dkong_samples_interface)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
+	MDRV_FRAMES_PER_SECOND(6144000.0 / 384 / 264)	/* pixel clock / total pixels / total lines */
+	MDRV_MACHINE_START(braze)
+	MDRV_MACHINE_RESET(braze)
+	MDRV_VBLANK_DURATION(2500)	/* 40 blank lines at 62.5 us per line */
 MACHINE_DRIVER_END
 
 static INTERRUPT_GEN( hunchbkd_interrupt )
@@ -3865,6 +3910,9 @@ static DRIVER_INIT( dkongx )
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8000, 0xffff, 0, 0, MRA8_BANK2 );
 
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xE000, 0xE000, 0, 0, braze_a15_w );
+	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x7800, 0x7808, 0, 0, braze_dma_register_w );
+	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x7D85, 0x7D85, 0, 0, braze_dma_request_w );
+	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x7D00, 0x7D00, 0, 0, braze_in2_r );
 
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xC800, 0xC800, 0, 0, braze_eeprom_r );
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xC800, 0xC800, 0, 0, braze_eeprom_w );
