@@ -987,6 +987,10 @@ void advance_thread_vidmode_done(struct advance_video_context* context, adv_bool
 adv_error advance_thread_vidmode_update(struct advance_video_context* context, adv_mode* mode, adv_bool ignore_input);
 void advance_video_thread_signal(struct advance_video_context* context, int ready);
 void advance_video_thread_wait(struct advance_video_context* context);
+
+adv_error advance_async_init(void);
+void advance_async_done(void);
+void advance_async_configure(adv_bool active, int omp_threads);
 void advance_video_reconfigure(struct advance_video_context* context, struct advance_video_config_context* config);
 
 void advance_video_skip(struct advance_video_context* context, struct advance_estimate_context* estimate_context, struct advance_record_context* record_context);

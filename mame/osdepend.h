@@ -83,6 +83,19 @@ int osd_skip_this_frame(void);
 
 
 /*
+  osd_async_run() runs func(arg) in a separate thread, after the functions
+  queued before, and returns an identifier for osd_async_wait(). The
+  emulation continues meanwhile. If the thread is not available, the
+  function runs immediately.
+  osd_async_wait() waits the completion of the function with the given
+  identifier, and of the ones queued before. The memory written by the
+  functions is visible after the wait.
+*/
+unsigned osd_async_run(void (*func)(void *), void *arg);
+void osd_async_wait(unsigned id);
+
+
+/*
   Update video and audio. game_bitmap contains the game display, while
   debug_bitmap an image of the debugger window (if the debugger is active; NULL
   otherwise). They can be shown one at a time, or in two separate windows,

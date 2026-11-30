@@ -448,6 +448,7 @@ ADVANCEOBJS += \
 	$(OBJ)/advance/osd/video.o \
 	$(OBJ)/advance/osd/frame.o \
 	$(OBJ)/advance/osd/sync.o \
+	$(OBJ)/advance/osd/async.o \
 	$(OBJ)/advance/osd/mode.o \
 	$(OBJ)/advance/osd/menu.o \
 	$(OBJ)/advance/osd/estimate.o \
