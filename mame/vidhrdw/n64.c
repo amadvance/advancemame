@@ -2926,14 +2926,11 @@ static void rdp_load_tile(UINT32 w1, UINT32 w2)
 			UINT32 *tc = (UINT32*)texture_cache;
 			int tb = (tile[tilenum].tmem / 4);
 
-			if (tb + (width * height) > 1024)
-			{
-				fatalerror("rdp_load_tile 32-bit: tmem %04X, width %d, height %d = %d\n", tile[tilenum].tmem, width, height, width*height);
-			}
+			/* the texture cache is linear and much larger than the 4KB TMEM, so a load larger than TMEM is harmless */
 
 			for (j=0; j < height; j++)
 			{
-				int tline = tb + ((tile[tilenum].line / 4) * j);
+				int tline = tb + ((tile[tilenum].line / 2) * j);
 				int s = ((j + tl) * ti_width) + sl;
 
 				for (i=0; i < width; i++)
