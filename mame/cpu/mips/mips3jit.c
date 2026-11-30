@@ -11,7 +11,8 @@
     unsupported instruction, are translated into native code. Everything
     else stays with the interpreter, which also runs whenever fewer cycles
     are left in the timeslice than a block needs, so the instruction
-    timing is exactly the interpreter's.
+    timing is exactly the interpreter's, including the extra cycles of the
+    idle loop hotspots (mips3_add_hotspot).
 
     Loads and stores go straight to fast RAM, found through a page table
     (4 KB pages; the store table leaves out pages near translated code).
@@ -2121,7 +2122,7 @@ static void jit_compile(struct jit_block *block, UINT32 pc)
 	ctx.count = count;
 	ctx.cost[0] = 0;
 	for (i = 0; i < count; i++)
-		ctx.cost[i + 1] = ctx.cost[i] + jit_cycles(JIT_OP(i));
+		ctx.cost[i + 1] = ctx.cost[i] + jit_cycles(JIT_OP(i)) + hotspot_cycles(pc + i * 4, JIT_OP(i));
 	ctx.target[0] = 1;
 	for (i = 0; i < count; i++)
 		if (kind[i])
