@@ -2328,6 +2328,7 @@ Configuration
 
     misc_timetorun
 	Run for the given number of emulated seconds without throttling.
+	Disables the `sync_startuptime` speedup so audio can play from startup.
 	At exit, print the emulation speed as a percentage and the elapsed
 	wall-clock time.
 	Useful for benchmarking.

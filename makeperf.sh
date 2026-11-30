@@ -8,13 +8,14 @@
 # indicates that tracked files differ from HEAD.
 #
 # The run directory contains perf.data, perf.log, the exact executable used,
-# and run.txt with the command, commit, configuration entries and INP hash.
-# Playback files are looked up in $HOME/.advance/inp by default.
+# a copy of the playback file when available, and run.txt with the command,
+# commit, configuration entries and INP hash.
+# Playback files are looked up in ${ADVANCE:-$HOME/.advance}/inp by default.
 # code.diff captures staged and unstaged changes to tracked files against HEAD.
 
 set -eu
 
-advance_dir=$HOME/.advance
+advance_dir=${ADVANCE:-$HOME/.advance}
 config=advmame.rc
 game=
 playback=
@@ -91,6 +92,13 @@ git diff --binary --no-color --no-ext-diff "$commit" -- > "$run_dir/code.diff"
 
 # Profile the archived copy so perf can resolve the recorded path after a rebuild.
 cp --reflink=auto -- ./advmame "$run_dir/advmame"
+archived_playback=
+if [ -f "$playback_path" ] && [ -r "$playback_path" ]; then
+	archived_playback=$run_dir/replay.inp
+	cp --reflink=auto -- "$playback_path" "$archived_playback"
+	# The last -playback option wins. Use the copy so the hash describes the input read by the emulator.
+	set -- "$@" -playback "$archived_playback"
+fi
 set -- perf record -o "$run_dir/perf.data" -D 500 -e cycles:u -F 1000 -g --call-graph dwarf -- "$run_dir/advmame" -display_magnify 1 -output window -timetorun 60 "$@"
 {
 	printf 'commit: %s\nworking directory: %s\nconfig: %s\n' "$commit" "$PWD" "$config"
@@ -107,9 +115,10 @@ set -- perf record -o "$run_dir/perf.data" -D 500 -e cycles:u -F 1000 -g --call-
 	fi
 	if [ -n "$playback_path" ]; then
 		printf 'playback: %s\n' "$playback"
-		if [ -f "$playback_path" ] && [ -r "$playback_path" ]; then
+		if [ -n "$archived_playback" ]; then
+			printf 'playback source: %s\n' "$playback_path"
 			printf 'playback SHA-256: '
-			sha256sum -- "$playback_path"
+			sha256sum -- "$archived_playback"
 		else
 			printf 'playback SHA-256 unavailable at %s\n' "$playback_path"
 		fi

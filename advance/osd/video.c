@@ -2124,8 +2124,9 @@ adv_error advance_video_config_load(struct advance_video_context* context, adv_c
 			return -1;
 		}
 	}
-	context->config.fastest_time = d;
 	context->config.measure_time = conf_int_get_default(cfg_context, "misc_timetorun");
+	/* the measurement already runs unthrottled, and fast startup would mute its audio */
+	context->config.fastest_time = context->config.measure_time ? 0 : d;
 	context->config.crash_flag = conf_bool_get_default(cfg_context, "debug_crash");
 	context->config.rawsound_flag = conf_bool_get_default(cfg_context, "debug_rawsound");
 
