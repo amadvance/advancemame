@@ -145,8 +145,12 @@ bits(7:4) and bit(24)), X, and Y:
     register writes don't need to wait for the queued rendering. The queue is
     rendered (voodoo_wait) only before the accesses that need the rendered
     frame buffer or that change data referenced by the queued triangles:
-    LFB and texture accesses, NCC, palette and fog table writes, frame
-    buffer layout changes, statistics reads, swaps and screen updates.
+    LFB accesses, texture writes to the memory regions read by the queued
+    triangles, fog table writes, frame buffer layout changes, statistics
+    reads, swaps and screen updates. The NCC and palette lookup tables
+    changed while referenced by the queued triangles are moved to a new
+    storage from a pool, so the games that change them between the
+    triangles don't break the queue in small batches.
     The scanline extents are computed with the original integer edge
     walking, so the output is the same of the serial rendering. The stipple
     register is rotated only when the rotating stipple is enabled, and these
@@ -250,6 +254,7 @@ static void raster_generic_1tmu(void *destbase, INT32 y, const poly_extent *exte
 static void raster_generic_2tmu(void *destbase, INT32 y, const poly_extent *extent, const void *extradata, int threadid);
 static void raster_fastfill(void *destbase, INT32 y, const poly_extent *extent, const void *extradata, int threadid);
 static void voodoo_wait(voodoo_state *v);
+static void lookup_restore(voodoo_state *v);
 
 
 
@@ -363,6 +368,7 @@ int voodoo_start(int which, int type, int fbmem_in_mb, int tmem0_in_mb, int tmem
 
 	/* allocate the triangle queue and a statistics block for each rendering thread */
 	v->poly = poly_alloc(4096, sizeof(poly_extra_data), 0);
+	v->lookup_pool = auto_malloc(sizeof(*v->lookup_pool) * LOOKUP_POOL_SIZE);
 #ifdef _OPENMP
 	/* the OSD can change the number of threads later, up to the processors */
 	v->thread_count = MAX(omp_get_max_threads(), omp_get_num_procs());
@@ -865,6 +871,14 @@ static void init_tmu(voodoo_state *v, tmu_state *t, int type, voodoo_reg *reg, v
 	/* allocate texture RAM */
 	t->ram = memory;
 	t->mask = tmem - 1;
+	for (t->region_shift = 0; ((UINT32)tmem >> t->region_shift) > 64; t->region_shift++)
+		;
+
+	/* the lookup tables start in their own storage */
+	t->ncc[0].texel = t->ncc[0].texel_own;
+	t->ncc[1].texel = t->ncc[1].texel_own;
+	t->palette = t->palette_own;
+	t->palettea = t->palettea_own;
 	t->reg = reg;
 	t->regdirty = TRUE;
 	t->bilinear_mask = (type >= VOODOO_2) ? 0xff : 0xf0;
@@ -935,6 +949,18 @@ static void voodoo_wait(voodoo_state *v)
 	v->pending = FALSE;
 
 	poly_wait(v->poly, "voodoo");
+
+	/* the lookup tables and the texture memory are no longer referenced */
+	for (i = 0; i < MAX_TMU; ++i)
+		if (v->chipmask & (2 << i))
+		{
+			tmu_state *t = &v->tmu[i];
+			t->ncc[0].shared = t->ncc[1].shared = FALSE;
+			t->palette_shared = t->palettea_shared = FALSE;
+			t->texpending = 0;
+		}
+	if (v->lookup_pool_next != 0)
+		lookup_restore(v);
 
 	for (i = 0; i < v->thread_count; ++i)
 	{
@@ -1008,6 +1034,131 @@ INLINE void setup_extra_tmu(tmu_raster *r, const tmu_state *t)
 	r->dsdy = t->dsdy;
 	r->dtdy = t->dtdy;
 	r->dwdy = t->dwdy;
+}
+
+
+/*
+    Record what the triangle just queued reads from the TMU: the lookup
+    table, that is moved before changing it, and the texture memory
+    regions, that are waited before writing them. Both are released by
+    voodoo_wait().
+*/
+INLINE void capture_tmu(tmu_state *t)
+{
+	UINT32 first, count;
+	UINT64 bits;
+
+	if (t->lookup == t->ncc[0].texel)
+		t->ncc[0].shared = TRUE;
+	else if (t->lookup == t->ncc[1].texel)
+		t->ncc[1].shared = TRUE;
+	else if (t->lookup == t->palette)
+		t->palette_shared = TRUE;
+	else if (t->lookup == t->palettea)
+		t->palettea_shared = TRUE;
+
+	/* the regions are a rotated mask, as the texture can wrap at the end of the memory */
+	first = t->texfoot_start >> t->region_shift;
+	count = ((t->texfoot_start + t->texfoot_len - 1) >> t->region_shift) - first + 1;
+	if (count >= 64)
+		bits = ~(UINT64)0;
+	else
+	{
+		bits = ((UINT64)1 << count) - 1;
+		bits = (bits << first) | (bits >> ((64 - first) & 63));
+	}
+	t->texpending |= bits;
+}
+
+
+INLINE int texture_pending(const tmu_state *t, UINT32 addr)
+{
+	return (t->texpending >> ((addr & t->mask) >> t->region_shift)) & 1;
+}
+
+
+/* point the lookups of the TMU to the current tables */
+static void update_tmu_lookup(tmu_state *t)
+{
+	t->texel[1] = t->texel[9] = t->ncc[TEXMODE_NCC_TABLE_SELECT(t->reg[textureMode].u)].texel;
+	t->texel[5] = t->texel[14] = t->palette;
+	if (t->texel[6])
+		t->texel[6] = t->palettea;
+	t->ncc[0].palette = t->palette;
+	if (t->ncc[0].palettea)
+		t->ncc[0].palettea = t->palettea;
+	t->lookup = t->texel[TEXMODE_FORMAT(t->reg[textureMode].u)];
+}
+
+
+/*
+    Move a lookup table referenced by the queued triangles to a new storage
+    before changing it, so the queued triangles keep reading the previous
+    content. When the pool is exhausted, wait for the queue instead.
+*/
+static void unshare_lookup(voodoo_state *v, rgb_t **table, UINT8 *shared, int copy)
+{
+	rgb_t *fresh;
+
+	if (v->lookup_pool_next == LOOKUP_POOL_SIZE)
+	{
+		/* the wait also returns the tables to their own storage */
+		voodoo_wait(v);
+		return;
+	}
+
+	fresh = v->lookup_pool[v->lookup_pool_next++];
+	if (copy)
+		memcpy(fresh, *table, sizeof(v->lookup_pool[0]));
+	*table = fresh;
+	*shared = FALSE;
+}
+
+
+/* return the lookup tables to their own storage, with the queue empty */
+static void lookup_restore(voodoo_state *v)
+{
+	int i, n;
+
+	for (i = 0; i < MAX_TMU; ++i)
+		if (v->chipmask & (2 << i))
+		{
+			tmu_state *t = &v->tmu[i];
+
+			for (n = 0; n < 2; ++n)
+				if (t->ncc[n].texel != t->ncc[n].texel_own)
+				{
+					memcpy(t->ncc[n].texel_own, t->ncc[n].texel, sizeof(t->ncc[n].texel_own));
+					t->ncc[n].texel = t->ncc[n].texel_own;
+				}
+			if (t->palette != t->palette_own)
+			{
+				memcpy(t->palette_own, t->palette, sizeof(t->palette_own));
+				t->palette = t->palette_own;
+			}
+			if (t->palettea != t->palettea_own)
+			{
+				memcpy(t->palettea_own, t->palettea, sizeof(t->palettea_own));
+				t->palettea = t->palettea_own;
+			}
+			update_tmu_lookup(t);
+		}
+
+	v->lookup_pool_next = 0;
+}
+
+
+/* the palette entries are written in place by ncc_table_write() */
+static void unshare_palette(voodoo_state *v, tmu_state *t, offs_t regnum, UINT32 data)
+{
+	if (regnum < 4 || !(data & 0x80000000) || !t->ncc[0].palette)
+		return;
+
+	if (t->palette_shared)
+		unshare_lookup(v, &t->palette, &t->palette_shared, TRUE);
+	if (t->palettea_shared)
+		unshare_lookup(v, &t->palettea, &t->palettea_shared, TRUE);
+	update_tmu_lookup(t);
 }
 
 
@@ -1492,7 +1643,7 @@ static void dacdata_r(dac_state *d, UINT8 regnum)
 static void recompute_texture_params(tmu_state *t)
 {
 	int bppscale;
-	UINT32 base;
+	UINT32 base, start;
 	int lod;
 
 	/* extract LOD parameters */
@@ -1525,6 +1676,7 @@ static void recompute_texture_params(tmu_state *t)
 		printf("Tiled texture\n");
 	base = (t->reg[texBaseAddr].u & t->texaddr_mask) << t->texaddr_shift;
 	t->lodoffset[0] = base & t->mask;
+	start = base;
 
 	/* LODs 1-3 are different depending on whether we are in multitex mode */
 	/* Several Voodoo 2 games leave the upper bits of TLOD == 0xff, meaning we think */
@@ -1563,6 +1715,10 @@ static void recompute_texture_params(tmu_state *t)
 		t->lodoffset[lod] = base & t->mask;
 	}
 
+	/* the memory read by the texture, up to the end of LOD 8 */
+	t->texfoot_start = start & t->mask;
+	t->texfoot_len = base + (4 << bppscale) - start;
+
 	/* set the NCC lookup appropriately */
 	t->texel[1] = t->texel[9] = t->ncc[TEXMODE_NCC_TABLE_SELECT(t->reg[textureMode].u)].texel;
 
@@ -1583,7 +1739,7 @@ static void recompute_texture_params(tmu_state *t)
 }
 
 
-INLINE void prepare_tmu(tmu_state *t)
+INLINE void prepare_tmu(voodoo_state *v, tmu_state *t)
 {
 	INT64 texdx, texdy;
 
@@ -1595,9 +1751,15 @@ INLINE void prepare_tmu(tmu_state *t)
 	if ((TEXMODE_FORMAT(t->reg[textureMode].u) & 7) == 1)
 	{
 		ncc_table *n = &t->ncc[TEXMODE_NCC_TABLE_SELECT(t->reg[textureMode].u)];
-		t->texel[1] = t->texel[9] = n->texel;
 		if (n->dirty)
+		{
+			/* the queued triangles keep the previous lookup */
+			if (n->shared)
+				unshare_lookup(v, &n->texel, &n->shared, FALSE);
 			ncc_table_update(n);
+		}
+		t->texel[1] = t->texel[9] = n->texel;
+		t->lookup = n->texel;
 	}
 
 	/* compute (ds^2 + dt^2) in both X and Y as 28.36 numbers */
@@ -2826,10 +2988,17 @@ static INT32 register_w(voodoo_state *v, offs_t offset, UINT32 data)
 		case nccTable+9:
 		case nccTable+10:
 		case nccTable+11:
-			/* the queued triangles reference the NCC and palette lookups */
-			voodoo_wait(v);
-			if (chips & 2) ncc_table_write(&v->tmu[0].ncc[0], regnum - nccTable, data);
-			if (chips & 4) ncc_table_write(&v->tmu[1].ncc[0], regnum - nccTable, data);
+			/* the NCC lookup is recomputed by prepare_tmu(), the palette is written here */
+			if (chips & 2)
+			{
+				unshare_palette(v, &v->tmu[0], regnum - nccTable, data);
+				ncc_table_write(&v->tmu[0].ncc[0], regnum - nccTable, data);
+			}
+			if (chips & 4)
+			{
+				unshare_palette(v, &v->tmu[1], regnum - nccTable, data);
+				ncc_table_write(&v->tmu[1].ncc[0], regnum - nccTable, data);
+			}
 			break;
 
 		case nccTable+12:
@@ -2844,8 +3013,7 @@ static INT32 register_w(voodoo_state *v, offs_t offset, UINT32 data)
 		case nccTable+21:
 		case nccTable+22:
 		case nccTable+23:
-			/* the queued triangles reference the NCC and palette lookups */
-			voodoo_wait(v);
+			/* the NCC lookup is recomputed by prepare_tmu() */
 			if (chips & 2) ncc_table_write(&v->tmu[0].ncc[1], regnum - (nccTable+12), data);
 			if (chips & 4) ncc_table_write(&v->tmu[1].ncc[1], regnum - (nccTable+12), data);
 			break;
@@ -3308,9 +3476,6 @@ static INT32 texture_w(voodoo_state *v, offs_t offset, UINT32 data)
 	int tmunum = (offset >> 19) & 0x03;
 	tmu_state *t;
 
-	/* the queued triangles read the texture memory */
-	voodoo_wait(v);
-
 	/* statistics */
 	v->stats.tex_writes++;
 
@@ -3371,6 +3536,8 @@ static INT32 texture_w(voodoo_state *v, offs_t offset, UINT32 data)
 		/* write the four bytes in little-endian order */
 		dest = t->ram;
 		tbaseaddr &= t->mask;
+		if (texture_pending(t, tbaseaddr))
+			voodoo_wait(v);
 		dest[BYTE4_XOR_LE(tbaseaddr + 0)] = (data >> 0) & 0xff;
 		dest[BYTE4_XOR_LE(tbaseaddr + 1)] = (data >> 8) & 0xff;
 		dest[BYTE4_XOR_LE(tbaseaddr + 2)] = (data >> 16) & 0xff;
@@ -3412,6 +3579,8 @@ static INT32 texture_w(voodoo_state *v, offs_t offset, UINT32 data)
 		/* write the two words in little-endian order */
 		dest = (UINT16 *)t->ram;
 		tbaseaddr &= t->mask;
+		if (texture_pending(t, tbaseaddr))
+			voodoo_wait(v);
 		tbaseaddr >>= 1;
 		dest[BYTE_XOR_LE(tbaseaddr + 0)] = (data >> 0) & 0xffff;
 		dest[BYTE_XOR_LE(tbaseaddr + 1)] = (data >> 16) & 0xffff;
@@ -4824,14 +4993,14 @@ static INT32 triangle(voodoo_state *v)
 	if (!FBIINIT3_DISABLE_TMUS(v->reg[fbiInit3].u) && FBZCP_TEXTURE_ENABLE(v->reg[fbzColorPath].u))
 	{
 		texcount = 1;
-		prepare_tmu(&v->tmu[0]);
+		prepare_tmu(v, &v->tmu[0]);
 		v->stats.texture_mode[TEXMODE_FORMAT(v->tmu[0].reg[textureMode].u)]++;
 
 		/* see if we need to deal with a second TMU */
 		if (v->chipmask & 0x04)
 		{
 			texcount = 2;
-			prepare_tmu(&v->tmu[1]);
+			prepare_tmu(v, &v->tmu[1]);
 			v->stats.texture_mode[TEXMODE_FORMAT(v->tmu[1].reg[textureMode].u)]++;
 		}
 	}
@@ -4876,9 +5045,15 @@ static INT32 triangle(voodoo_state *v)
 	extra->dzdy = v->fbi.dzdy;
 	extra->dwdy = v->fbi.dwdy;
 	if (texcount >= 1)
+	{
 		setup_extra_tmu(&extra->tmu[0], &v->tmu[0]);
+		capture_tmu(&v->tmu[0]);
+	}
 	if (texcount >= 2)
+	{
 		setup_extra_tmu(&extra->tmu[1], &v->tmu[1]);
+		capture_tmu(&v->tmu[1]);
+	}
 
 	pixels = compute_triangle_extents(v, &starty, &numscan);
 
