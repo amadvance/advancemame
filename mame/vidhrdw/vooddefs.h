@@ -1432,6 +1432,7 @@ struct _tmu_state
 	UINT32		hmask;					/* mask for the current texture height */
 
 	UINT32		bilinear_mask;			/* mask for bilinear resolution (0xf0 for V1, 0xff for V2) */
+	UINT8		point_sampling;			/* ignore the bilinear filter (misc_render fast) */
 
 	ncc_table	ncc[2];					/* two NCC tables */
 
@@ -1613,6 +1614,7 @@ struct _tmu_raster
 	UINT32		wmask;					/* mask for the current texture width */
 	UINT32		hmask;					/* mask for the current texture height */
 	UINT32		bilinear_mask;			/* mask for bilinear resolution */
+	UINT8		point_sampling;			/* ignore the bilinear filter */
 	UINT32		texmode;				/* textureMode register */
 	rgb_t *		lookup;					/* currently selected lookup */
 
@@ -2767,8 +2769,10 @@ do 																				\
 	smax = (TT)->wmask >> ilod;													\
 	tmax = (TT)->hmask >> ilod;													\
 																				\
-	/* determine whether we are point-sampled or bilinear */					\
-	if ((lod == (TT)->lodmin && !TEXMODE_MAGNIFICATION_FILTER(TEXMODE)) ||		\
+	/* determine whether we are point-sampled or bilinear; the point */		\
+	/* sampling is faster, see misc_render */								\
+	if ((TT)->point_sampling ||													\
+		(lod == (TT)->lodmin && !TEXMODE_MAGNIFICATION_FILTER(TEXMODE)) ||		\
 		(lod != (TT)->lodmin && !TEXMODE_MINIFICATION_FILTER(TEXMODE)))			\
 	{																			\
 		/* point sampled */														\
