@@ -37,7 +37,8 @@
 
     See polylgcy.c. The poly_alloc() function has no running_machine
     argument and the POLYFLAG_NO_WORK_QUEUE flag is removed. The
-    POLYFLAG_ASYNC flag is added.
+    POLYFLAG_ASYNC flag and the poly_fence() and poly_wait_fence()
+    functions are added.
 */
 
 #ifndef __POLYLGCY_H__
@@ -125,6 +126,12 @@ void poly_free(poly_manager *poly);
 
 /* render all the queued polygons */
 void poly_wait(poly_manager *poly, const char *debug_reason);
+
+/* start the rendering of the queued polygons and return a fence for poly_wait_fence() */
+UINT32 poly_fence(poly_manager *poly);
+
+/* wait for the rendering of the polygons queued before the fence */
+void poly_wait_fence(poly_manager *poly, UINT32 fence);
 
 /* get a pointer to the extra data for the next polygon */
 void *poly_get_extra_data(poly_manager *poly);

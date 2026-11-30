@@ -140,16 +140,19 @@ bits(7:4) and bit(24)), X, and Y:
     Triangles and fast fills are queued with the polylgcy.c manager instead
     of being rendered immediately, like the MAME versions from 0.121 to the
     2021 rewrite, and the queued scanlines are rendered in parallel with
-    OpenMP. Unlike those MAME versions, every register read by the
-    rasterizers is sampled in the poly_extra_data of the triangle, so the
-    register writes don't need to wait for the queued rendering. The queue is
-    rendered (voodoo_wait) only before the accesses that need the rendered
-    frame buffer or that change data referenced by the queued triangles:
-    LFB accesses, texture writes to the memory regions read by the queued
-    triangles, fog table writes, frame buffer layout changes, statistics
-    reads, swaps and screen updates. The NCC and palette lookup tables
-    changed while referenced by the queued triangles are moved to a new
-    storage from a pool, so the games that change them between the
+    OpenMP, in the OSD async thread while the emulation continues. Unlike
+    those MAME versions, every register read by the rasterizers is sampled
+    in the poly_extra_data of the triangle, so the register writes don't
+    need to wait for the queued rendering. The queue is rendered
+    (voodoo_wait) only before the accesses that need the rendered frame
+    buffer or that change data referenced by the queued triangles: LFB
+    accesses, texture writes to the memory regions read by the queued
+    triangles, fog table writes, frame buffer layout changes and statistics
+    reads. The swaps don't wait, and the screen updates wait only for the
+    rendering queued before the last swap, so the rendering of a frame
+    continues while the next one is emulated. The NCC and palette lookup
+    tables changed while referenced by the queued triangles are moved to a
+    new storage from a pool, so the games that change them between the
     triangles don't break the queue in small batches.
     The scanline extents are computed with the original integer edge
     walking, so the output is the same of the serial rendering. The stipple
@@ -367,7 +370,7 @@ int voodoo_start(int which, int type, int fbmem_in_mb, int tmem0_in_mb, int tmem
 	v->trigger = 51324 + which;
 
 	/* allocate the triangle queue and a statistics block for each rendering thread */
-	v->poly = poly_alloc(4096, sizeof(poly_extra_data), 0);
+	v->poly = poly_alloc(4096, sizeof(poly_extra_data), POLYFLAG_ASYNC);
 	v->lookup_pool = auto_malloc(sizeof(*v->lookup_pool) * LOOKUP_POOL_SIZE);
 #ifdef _OPENMP
 	/* the OSD can change the number of threads later, up to the processors */
@@ -465,8 +468,15 @@ void voodoo_update(int which, mame_bitmap *bitmap, const rectangle *cliprect)
 	int statskey;
 	int x, y;
 
-	/* display the frame buffer with all the queued rendering */
-	voodoo_wait(v);
+	/*
+	 * The front buffer was drawn before the last swap, so only that rendering
+	 * is waited, and the rendering of the next frame continues. A drawing to
+	 * the front buffer after the swap needs all the queued rendering.
+	 */
+	if (v->front_drawn)
+		voodoo_wait(v);
+	else
+		poly_wait_fence(v->poly, v->swap_fence);
 	drawbuf = v->fbi.frontbuf;
 
 	/* if we are blank, just fill with black */
@@ -1173,9 +1183,6 @@ static void swap_buffers(voodoo_state *v)
 {
 	int count;
 
-	/* the swapped buffer is going to be displayed */
-	voodoo_wait(v);
-
 	if (LOG_VBLANK_SWAP) logerror("--- swap_buffers @ %d\n", cpu_getscanline());
 
 	/* force a partial update */
@@ -1215,6 +1222,14 @@ static void swap_buffers(voodoo_state *v)
 		v->fbi.swaps_pending--;
 	v->fbi.vblank_count = 0;
 	v->fbi.vblank_swap_pending = FALSE;
+
+	/*
+	 * The swapped buffer is going to be displayed, start its rendering. The
+	 * partial update above displayed the previous front buffer, so it waited
+	 * only for the previous fence.
+	 */
+	v->swap_fence = poly_fence(v->poly);
+	v->front_drawn = FALSE;
 
 	/* reset the last_op_time to now and start processing the next command */
 	if (v->pci.op_pending)
@@ -4763,6 +4778,7 @@ static INT32 fastfill(voodoo_state *v)
 		{
 			case 0:		/* front buffer */
 				drawbuf = v->fbi.rgb[v->fbi.frontbuf];
+				v->front_drawn = TRUE;
 				break;
 
 			case 1:		/* back buffer */
@@ -4978,6 +4994,7 @@ static INT32 triangle(voodoo_state *v)
 	{
 		case 0:		/* front buffer */
 			drawbuf = v->fbi.rgb[v->fbi.frontbuf];
+			v->front_drawn = TRUE;
 			break;
 
 		case 1:		/* back buffer */

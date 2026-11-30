@@ -218,6 +218,7 @@ struct _poly_manager
 	/* async batches, the current one is in the arrays above */
 	poly_batch			batch[2];
 	int					batch_cur;
+	unsigned			last_id;				/* async identifier of the last batch */
 
 	/* buckets */
 	UINT16				unit_bucket[TOTAL_BUCKETS]; /* buckets for tracking unit usage */
@@ -550,6 +551,7 @@ static void poly_flush(poly_manager *poly)
 	cur->unit_next = poly->unit_next;
 	cur->id = osd_async_run(render_batch, cur);
 	cur->pending = TRUE;
+	poly->last_id = cur->id;
 
 	poly->batch_cur ^= 1;
 	poly->polygon = next->polygon;
@@ -576,17 +578,51 @@ void poly_wait(poly_manager *poly, const char *debug_reason)
 		return;
 	}
 
-	if (poly->unit_next != 0)
-		poly_flush(poly);
-	else
-		poly_reset(poly, poly->extra);
-
 	for (i = 0; i < 2; ++i)
 		if (poly->batch[i].pending)
 		{
 			osd_async_wait(poly->batch[i].id);
 			poly->batch[i].pending = FALSE;
 		}
+
+	/* with the async thread idle, render here, without the latency of a hand-off */
+	render_units(poly->unit, poly->unit_order, poly->unit_next);
+	poly_reset(poly, poly->extra);
+}
+
+
+/*-------------------------------------------------
+    poly_fence - start the rendering of the
+    queued polygons, and return a fence to wait
+    for them later
+-------------------------------------------------*/
+
+UINT32 poly_fence(poly_manager *poly)
+{
+	if (!(poly->flags & POLYFLAG_ASYNC))
+	{
+		poly_wait(poly, "fence");
+		return 0;
+	}
+
+	if (poly->unit_next != 0)
+		poly_flush(poly);
+
+	/* the async thread renders in the queue order, so the last batch covers the previous */
+	return poly->last_id;
+}
+
+
+/*-------------------------------------------------
+    poly_wait_fence - wait for the rendering of
+    the polygons queued before the fence, the
+    next ones can be still rendering
+-------------------------------------------------*/
+
+void poly_wait_fence(poly_manager *poly, UINT32 fence)
+{
+	if (poly->flags & POLYFLAG_ASYNC)
+		osd_async_wait(fence);
 }
 
 
