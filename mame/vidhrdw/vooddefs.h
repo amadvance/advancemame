@@ -1595,26 +1595,6 @@ typedef struct _raster_info raster_info;
 
 
 /*
-    Per-thread pixel statistics. The scanlines of the queued triangles are
-    rendered in parallel, so each thread counts in its own block, summed into
-    the registers by voodoo_wait(). Padded to 64 bytes to avoid sharing cache
-    lines between threads.
-*/
-struct _stats_block
-{
-	INT32		pixels_in;				/* pixels in statistic */
-	INT32		pixels_out;				/* pixels out statistic */
-	INT32		chroma_fail;			/* chroma test fail statistic */
-	INT32		zfunc_fail;				/* z function test fail statistic */
-	INT32		afunc_fail;				/* alpha function test fail statistic */
-	INT32		clip_fail;				/* clipping fail statistic */
-	INT32		stipple_count;			/* stipple statistic */
-	INT32		filler[64/4 - 7];		/* pad this structure to 64 bytes */
-};
-typedef struct _stats_block stats_block;
-
-
-/*
     TMU parameters sampled when a triangle is queued. The field names match
     tmu_state, so TEXTURE_PIPELINE() works on both.
 */
@@ -1742,9 +1722,6 @@ struct _voodoo_state
 
 	poly_manager *poly;					/* queue of the triangles to render */
 	UINT8		pending;				/* something was queued since the last wait */
-	stats_block *thread_stats;			/* per-thread statistics */
-	int			thread_count;			/* number of thread statistics blocks */
-	stats_block	lfb_stats;				/* LFB pixel pipeline statistics */
 	UINT32		swap_fence;				/* rendering queued before the last swap */
 	UINT8		front_drawn;			/* the front buffer was drawn after the last swap */
 	rgb_t		(*lookup_pool)[256];	/* lookup tables still referenced by the queued triangles */
@@ -2291,7 +2268,7 @@ while (0)
  *
  *************************************/
 
-#define APPLY_CHROMAKEY(VV, STATS, FBZMODE, COLOR)										\
+#define APPLY_CHROMAKEY(VV, FBZMODE, COLOR)										\
 do 																				\
 {																				\
 	if (FBZMODE_ENABLE_CHROMAKEY(FBZMODE))										\
@@ -2301,7 +2278,6 @@ do 																				\
 		{																		\
 			if ((((COLOR) ^ (VV)->chromakey) & 0xffffff) == 0)			\
 			{																	\
-				(STATS)->chroma_fail++;									\
 				goto skipdrawdepth;												\
 			}																	\
 		}																		\
@@ -2341,7 +2317,6 @@ do 																				\
 			{																	\
 				if (results != 0)												\
 				{																\
-					(STATS)->chroma_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 			}																	\
@@ -2349,7 +2324,6 @@ do 																				\
 			{																	\
 				if (results == 7)												\
 				{																\
-					(STATS)->chroma_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 			}																	\
@@ -2366,14 +2340,13 @@ while (0)
  *
  *************************************/
 
-#define APPLY_ALPHAMASK(VV, STATS, FBZMODE, AA)										\
+#define APPLY_ALPHAMASK(VV, FBZMODE, AA)										\
 do 																				\
 {																				\
 	if (FBZMODE_ENABLE_ALPHA_MASK(FBZMODE))										\
 	{																			\
 		if (((AA) & 1) == 0)													\
 		{																		\
-			(STATS)->afunc_fail++;										\
 			goto skipdrawdepth;													\
 		}																		\
 	}																			\
@@ -2388,7 +2361,7 @@ while (0)
  *
  *************************************/
 
-#define APPLY_ALPHATEST(VV, STATS, ALPHAMODE, AA)										\
+#define APPLY_ALPHATEST(VV, ALPHAMODE, AA)										\
 do 																				\
 {																				\
 	if (ALPHAMODE_ALPHATEST(ALPHAMODE))											\
@@ -2396,13 +2369,11 @@ do 																				\
 		switch (ALPHAMODE_ALPHAFUNCTION(ALPHAMODE))								\
 		{																		\
 			case 0:		/* alphaOP = never */									\
-				(STATS)->afunc_fail++;									\
 				goto skipdrawdepth;												\
 																				\
 			case 1:		/* alphaOP = less than */								\
 				if ((AA) >= ALPHAMODE_ALPHAREF((VV)->alphamode))						\
 				{																\
-					(STATS)->afunc_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 				break;															\
@@ -2410,7 +2381,6 @@ do 																				\
 			case 2:		/* alphaOP = equal */									\
 				if ((AA) != ALPHAMODE_ALPHAREF((VV)->alphamode))						\
 				{																\
-					(STATS)->afunc_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 				break;															\
@@ -2418,7 +2388,6 @@ do 																				\
 			case 3:		/* alphaOP = less than or equal */						\
 				if ((AA) > ALPHAMODE_ALPHAREF((VV)->alphamode))						\
 				{																\
-					(STATS)->afunc_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 				break;															\
@@ -2426,7 +2395,6 @@ do 																				\
 			case 4:		/* alphaOP = greater than */							\
 				if ((AA) <= ALPHAMODE_ALPHAREF((VV)->alphamode))						\
 				{																\
-					(STATS)->afunc_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 				break;															\
@@ -2434,7 +2402,6 @@ do 																				\
 			case 5:		/* alphaOP = not equal */								\
 				if ((AA) == ALPHAMODE_ALPHAREF((VV)->alphamode))						\
 				{																\
-					(STATS)->afunc_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 				break;															\
@@ -2442,7 +2409,6 @@ do 																				\
 			case 6:		/* alphaOP = greater than or equal */					\
 				if ((AA) < ALPHAMODE_ALPHAREF((VV)->alphamode))						\
 				{																\
-					(STATS)->afunc_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 				break;															\
@@ -3080,14 +3046,13 @@ while (0)
  *
  *************************************/
 
-#define PIXEL_PIPELINE_BEGIN(VV, STATS, XX, YY, SCRY, FBZCOLORPATH, FBZMODE, ITERZ, ITERW)	\
+#define PIXEL_PIPELINE_BEGIN(VV, XX, YY, SCRY, FBZCOLORPATH, FBZMODE, ITERZ, ITERW)	\
 do 																				\
 {																				\
 	INT32 depthval, wfloat;														\
 	INT32 prefogr, prefogg, prefogb;											\
 	INT32 r, g, b, a;															\
 																				\
-	(STATS)->pixels_in++;													\
 																				\
 	/* apply clipping */														\
 	if (FBZMODE_ENABLE_CLIPPING(FBZMODE))										\
@@ -3097,7 +3062,6 @@ do 																				\
 			(SCRY) < (((VV)->cliplowyhighy >> 16) & 0x3ff) ||					\
 			(SCRY) >= ((VV)->cliplowyhighy & 0x3ff))							\
 		{																		\
-			(STATS)->clip_fail++;												\
 			goto skipdrawdepth;													\
 		}																		\
 	}																			\
@@ -3113,7 +3077,6 @@ do 																				\
 			*rot = (*rot << 1) | (*rot >> 31);									\
 			if ((*rot & 0x80000000) == 0)										\
 			{																	\
-				(STATS)->stipple_count++;										\
 				goto skipdrawdepth;												\
 			}																	\
 		}																		\
@@ -3124,7 +3087,6 @@ do 																				\
 			int stipple_index = (((YY) & 3) << 3) | (~(XX) & 7);				\
 			if ((((VV)->reg_stipple >> stipple_index) & 1) == 0)					\
 			{																	\
-				(STATS)->stipple_count++;										\
 				goto skipdrawdepth;												\
 			}																	\
 		}																		\
@@ -3190,13 +3152,11 @@ do 																				\
 		switch (FBZMODE_DEPTH_FUNCTION(FBZMODE))								\
 		{																		\
 			case 0:		/* depthOP = never */									\
-				(STATS)->zfunc_fail++;									\
 				goto skipdrawdepth;												\
 																				\
 			case 1:		/* depthOP = less than */								\
 				if (depthsource >= depth[XX])									\
 				{																\
-					(STATS)->zfunc_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 				break;															\
@@ -3204,7 +3164,6 @@ do 																				\
 			case 2:		/* depthOP = equal */									\
 				if (depthsource != depth[XX])									\
 				{																\
-					(STATS)->zfunc_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 				break;															\
@@ -3212,7 +3171,6 @@ do 																				\
 			case 3:		/* depthOP = less than or equal */						\
 				if (depthsource > depth[XX])									\
 				{																\
-					(STATS)->zfunc_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 				break;															\
@@ -3220,7 +3178,6 @@ do 																				\
 			case 4:		/* depthOP = greater than */							\
 				if (depthsource <= depth[XX])									\
 				{																\
-					(STATS)->zfunc_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 				break;															\
@@ -3228,7 +3185,6 @@ do 																				\
 			case 5:		/* depthOP = not equal */								\
 				if (depthsource == depth[XX])									\
 				{																\
-					(STATS)->zfunc_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 				break;															\
@@ -3236,7 +3192,6 @@ do 																				\
 			case 6:		/* depthOP = greater than or equal */					\
 				if (depthsource < depth[XX])									\
 				{																\
-					(STATS)->zfunc_fail++;								\
 					goto skipdrawdepth;											\
 				}																\
 				break;															\
@@ -3247,7 +3202,7 @@ do 																				\
 	}
 
 
-#define PIXEL_PIPELINE_END(VV, STATS, XX, YY, dest, depth, FBZMODE, FBZCOLORPATH, ALPHAMODE, FOGMODE, ITERZ, ITERW, ITERAXXX) \
+#define PIXEL_PIPELINE_END(VV, XX, YY, dest, depth, FBZMODE, FBZCOLORPATH, ALPHAMODE, FOGMODE, ITERZ, ITERW, ITERAXXX) \
 																				\
 	/* perform fogging */														\
 	prefogr = r;																\
@@ -3280,7 +3235,6 @@ do 																				\
 	}																			\
 																				\
 	/* track pixel writes to the frame buffer regardless of mask */				\
-	(STATS)->pixels_out++;												\
 																				\
 skipdrawdepth:																	\
 	;																			\
@@ -3332,7 +3286,7 @@ while (0)
 
     INT32 r, g, b, a;
 */
-#define COLORPATH_PIPELINE(VV, STATS, FBZCOLORPATH, FBZMODE, ALPHAMODE, TEXELARGB, ITERZ, ITERW, ITERARGB) \
+#define COLORPATH_PIPELINE(VV, FBZCOLORPATH, FBZMODE, ALPHAMODE, TEXELARGB, ITERZ, ITERW, ITERARGB) \
 do 																				\
 {																				\
 	INT32 blendr, blendg, blendb, blenda;										\
@@ -3362,7 +3316,7 @@ do 																				\
 	}																			\
 																				\
 	/* handle chroma key */														\
-	APPLY_CHROMAKEY(VV, STATS, FBZMODE, c_other);										\
+	APPLY_CHROMAKEY(VV, FBZMODE, c_other);										\
 																				\
 	/* compute a_other */														\
 	switch (FBZCP_CC_ASELECT(FBZCOLORPATH))										\
@@ -3385,10 +3339,10 @@ do 																				\
 	}																			\
 																				\
 	/* handle alpha mask */														\
-	APPLY_ALPHAMASK(VV, STATS, FBZMODE, a_other);										\
+	APPLY_ALPHAMASK(VV, FBZMODE, a_other);										\
 																				\
 	/* handle alpha test */														\
-	APPLY_ALPHATEST(VV, STATS, ALPHAMODE, a_other);									\
+	APPLY_ALPHATEST(VV, ALPHAMODE, a_other);									\
 																				\
 	/* compute c_local */														\
 	if (FBZCP_CC_LOCALSELECT_OVERRIDE(FBZCOLORPATH) == 0)						\
@@ -3588,7 +3542,6 @@ while (0)
 static void raster_##name(void *destbase, INT32 y, const poly_extent *extent, const void *extradata, int threadid) \
 {																				\
 	const poly_extra_data *extra = (const poly_extra_data *)extradata;			\
-	stats_block *stats = &extra->state->thread_stats[threadid];					\
 	INT32 startx = extent->startx;												\
 	INT32 stopx = extent->stopx;												\
 	INT32 iterr, iterg, iterb, itera;											\
@@ -3607,9 +3560,8 @@ static void raster_##name(void *destbase, INT32 y, const poly_extent *extent, co
 	if (FBZMODE_Y_ORIGIN(FBZMODE))												\
 		scry = (extra->yorigin - y) & 0x3ff;									\
 																				\
-	/* apply the clipping to the whole scanline; the clipped pixels are */	\
-	/* counted as the per-pixel test of PIXEL_PIPELINE_BEGIN() does. */		\
-	/* The per-pixel test compares unsigned values, so it also clips the */	\
+	/* apply the clipping to the whole scanline; the per-pixel test */		\
+	/* compares unsigned values, so it also clips the */						\
 	/* negative coordinates; the signed compares below do the same, as */	\
 	/* the clip limits are never negative */									\
 	if (FBZMODE_ENABLE_CLIPPING(FBZMODE))										\
@@ -3618,7 +3570,7 @@ static void raster_##name(void *destbase, INT32 y, const poly_extent *extent, co
 		INT32 clipright = extra->clipleftright & 0x3ff;							\
 		INT32 cliplow = (extra->cliplowyhighy >> 16) & 0x3ff;					\
 		INT32 cliphigh = extra->cliplowyhighy & 0x3ff;							\
-		INT32 clipstart = startx, clipstop = stopx, clipped;					\
+		INT32 clipstart = startx, clipstop = stopx;								\
 		if (scry < cliplow || scry >= cliphigh)									\
 			clipstop = clipstart;												\
 		else																	\
@@ -3630,9 +3582,6 @@ static void raster_##name(void *destbase, INT32 y, const poly_extent *extent, co
 			if (clipstop < clipstart)											\
 				clipstop = clipstart;											\
 		}																		\
-		clipped = (stopx - startx) - (clipstop - clipstart);					\
-		stats->pixels_in += clipped;											\
-		stats->clip_fail += clipped;											\
 		startx = clipstart;														\
 		stopx = clipstop;														\
 		if (startx >= stopx)													\
@@ -3679,7 +3628,7 @@ static void raster_##name(void *destbase, INT32 y, const poly_extent *extent, co
 																				\
 		/* pixel pipeline part 1 handles depth testing and stippling; */		\
 		/* the clipping is already applied to the scanline */					\
-		PIXEL_PIPELINE_BEGIN(extra, stats, x, y, scry, FBZCOLORPATH,			\
+		PIXEL_PIPELINE_BEGIN(extra, x, y, scry, FBZCOLORPATH,		\
 								(FBZMODE) & ~1, iterz, iterw);					\
 																				\
 		/* run the texture pipeline on TMU1 to produce a value in texel */		\
@@ -3699,11 +3648,11 @@ static void raster_##name(void *destbase, INT32 y, const poly_extent *extent, co
 																				\
 		/* colorpath pipeline selects source colors and does blending */		\
 		CLAMPED_ARGB(iterr, iterg, iterb, itera, FBZCOLORPATH, iterargb);		\
-		COLORPATH_PIPELINE(extra, stats, FBZCOLORPATH, FBZMODE, ALPHAMODE,		\
+		COLORPATH_PIPELINE(extra, FBZCOLORPATH, FBZMODE, ALPHAMODE,	\
 							texel, iterz, iterw, iterargb);						\
 																				\
 		/* pixel pipeline part 2 handles fog, alpha, and final output */		\
-		PIXEL_PIPELINE_END(extra, stats, x, y, dest, depth, FBZMODE,			\
+		PIXEL_PIPELINE_END(extra, x, y, dest, depth, FBZMODE,		\
 							FBZCOLORPATH, ALPHAMODE, FOGMODE, iterz, iterw,		\
 							iterargb);											\
 																				\
