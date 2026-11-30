@@ -525,8 +525,6 @@ void segae_drawspriteline(UINT8 *dest, UINT8 chip, UINT8 line)
 
 	UINT16 spritebase;
 
-	nosprites = 0;
-
 	if (segae_vdp_regs[chip][1] & 0x1) {
 		ui_popup("double-size spr. not supported. ");
 		return;
@@ -535,26 +533,21 @@ void segae_drawspriteline(UINT8 *dest, UINT8 chip, UINT8 line)
 	spritebase =  (segae_vdp_regs[chip][5] & 0x7e) << 7;
 	spritebase += (segae_vdp_vrambank[chip] * 0x4000);
 
-	/*- find out how many sprites there are -*/
-
-	for (loopcount=0;loopcount<64;loopcount++) {
-		UINT8 ypos;
-
-		ypos = segae_vdp_vram[chip][spritebase+loopcount];
-
-		if (ypos==208) {
-			nosprites=loopcount;
+	/* The 0xd0 marker ends the list; a list without it uses all 64 entries. */
+	for (nosprites=0;nosprites<64;nosprites++) {
+		if (segae_vdp_vram[chip][spritebase+nosprites] == 0xd0)
 			break;
-		}
 	}
 
-	if (!strcmp(Machine->gamedrv->name,"ridleofp")) nosprites = 63; /* why, there must be a bug elsewhere i guess ?! */
-        if (!strcmp(Machine->gamedrv->name,"slapshtr")) nosprites = 63; /* why, there must be a bug elsewhere i guess ?! */
-         if (!strcmp(Machine->gamedrv->name,"megrescu")) nosprites = 63; /* why, there must be a bug elsewhere i guess ?! */
+	/* These games need the existing workaround that ignores the marker. */
+	if (!strcmp(Machine->gamedrv->name,"ridleofp") ||
+		!strcmp(Machine->gamedrv->name,"slapshtr") ||
+		!strcmp(Machine->gamedrv->name,"megrescu"))
+		nosprites = 64;
 			
 	/*- draw sprites IN REVERSE ORDER -*/
 
-	for (loopcount = nosprites; loopcount >= 0;loopcount--) {
+	for (loopcount = nosprites - 1; loopcount >= 0;loopcount--) {
 		int ypos;
 		UINT8 sheight;
 
