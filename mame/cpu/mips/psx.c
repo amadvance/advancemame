@@ -2923,14 +2923,16 @@ static void docop2( int gteop )
 		{
 			GTELOG( "OP" );
 			n_sf = 12 * GTE_SF( gteop );
+			n_lm = GTE_LM( gteop );
 			FLAG = 0;
 
-			MAC1 = A1( ( ( (INT64)(INT32)D2 * (INT16)IR3 ) - ( (INT64)(INT32)D3 * (INT16)IR2 ) ) >> n_sf );
-			MAC2 = A2( ( ( (INT64)(INT32)D3 * (INT16)IR1 ) - ( (INT64)(INT32)D1 * (INT16)IR3 ) ) >> n_sf );
-			MAC3 = A3( ( ( (INT64)(INT32)D1 * (INT16)IR2 ) - ( (INT64)(INT32)D2 * (INT16)IR1 ) ) >> n_sf );
-			IR1 = Lm_B1( (INT32)MAC1, 0 );
-			IR2 = Lm_B2( (INT32)MAC2, 0 );
-			IR3 = Lm_B3( (INT32)MAC3, 0 );
+			/* the diagonal is the 16 bit R11, R22 and R33, not the whole D1..D3 words that also hold R12 and R23 */
+			MAC1 = A1( ( ( (INT64)(INT16)R22 * (INT16)IR3 ) - ( (INT64)(INT16)R33 * (INT16)IR2 ) ) >> n_sf );
+			MAC2 = A2( ( ( (INT64)(INT16)R33 * (INT16)IR1 ) - ( (INT64)(INT16)R11 * (INT16)IR3 ) ) >> n_sf );
+			MAC3 = A3( ( ( (INT64)(INT16)R11 * (INT16)IR2 ) - ( (INT64)(INT16)R22 * (INT16)IR1 ) ) >> n_sf );
+			IR1 = Lm_B1( (INT32)MAC1, n_lm );
+			IR2 = Lm_B2( (INT32)MAC2, n_lm );
+			IR3 = Lm_B3( (INT32)MAC3, n_lm );
 			return;
 		}
 		break;
