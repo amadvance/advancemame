@@ -26,6 +26,9 @@ enum
 /* maximum number of TMUs */
 #define MAX_TMU					2
 
+/* lookup tables changed while referenced by the queued triangles, before waiting */
+#define LOOKUP_POOL_SIZE		256
+
 /* accumulate operations less than this number of clocks */
 #define ACCUMULATE_THRESHOLD	0
 
@@ -1390,7 +1393,9 @@ struct _ncc_table
 	INT32 		ir[4], ig[4], ib[4];	/* I values for R,G,B */
 	INT32 		qr[4], qg[4], qb[4];	/* Q values for R,G,B */
 	INT32 		y[16];					/* Y values */
-	rgb_t		texel[256];				/* texel lookup */
+	rgb_t *		texel;					/* texel lookup, in texel_own or in the lookup pool */
+	rgb_t		texel_own[256];			/* texel lookup storage */
+	UINT8		shared;					/* texel lookup referenced by the queued triangles */
 	rgb_t *		palette;				/* pointer to associated RGB palette */
 	rgb_t *		palettea;				/* pointer to associated ARGB palette */
 };
@@ -1433,8 +1438,17 @@ struct _tmu_state
 	rgb_t *		lookup;					/* currently selected lookup */
 	rgb_t *		texel[16];				/* texel lookups for each format */
 
-	rgb_t		palette[256];			/* palette lookup table */
-	rgb_t		palettea[256];			/* palette+alpha lookup table */
+	rgb_t *		palette;				/* palette lookup table, in palette_own or in the lookup pool */
+	rgb_t *		palettea;				/* palette+alpha lookup table, in palettea_own or in the lookup pool */
+	rgb_t		palette_own[256];		/* palette lookup storage */
+	rgb_t		palettea_own[256];		/* palette+alpha lookup storage */
+	UINT8		palette_shared;			/* palette referenced by the queued triangles */
+	UINT8		palettea_shared;		/* palette+alpha referenced by the queued triangles */
+
+	UINT32		texfoot_start;			/* first texture memory byte of the current texture */
+	UINT32		texfoot_len;			/* texture memory bytes of the current texture, all LODs */
+	UINT8		region_shift;			/* shift from texture address to one of 64 regions */
+	UINT64		texpending;				/* texture regions read by the queued triangles */
 };
 typedef struct _tmu_state tmu_state;
 
@@ -1635,9 +1649,11 @@ typedef struct _tmu_raster tmu_raster;
 /*
     Everything a rasterizer reads, sampled when the triangle is queued, so
     the emulation can change the registers while the queued triangles are not
-    yet rendered. The fog table, the NCC/palette lookup tables and the
-    texture and frame buffer memory are not copied: their writers wait for
-    the queued rendering instead.
+    yet rendered. The fog table and the texture and frame buffer memory are
+    not copied: their writers wait for the queued rendering instead, the
+    texture writers only if the queued triangles read the written region.
+    The NCC/palette lookup tables are moved to a new storage when they are
+    changed while referenced by the queued triangles.
 */
 struct _poly_extra_data
 {
@@ -1729,6 +1745,8 @@ struct _voodoo_state
 	stats_block *thread_stats;			/* per-thread statistics */
 	int			thread_count;			/* number of thread statistics blocks */
 	stats_block	lfb_stats;				/* LFB pixel pipeline statistics */
+	rgb_t		(*lookup_pool)[256];	/* lookup tables still referenced by the queued triangles */
+	int			lookup_pool_next;		/* next free lookup pool table */
 	poly_extent	extents[4096];			/* scanline extents of the current triangle */
 };
 /* typedef struct _voodoo_state voodoo_state; -- declared above */
