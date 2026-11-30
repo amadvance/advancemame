@@ -2461,6 +2461,14 @@ do																				\
 {																				\
 	if (ALPHAMODE_ALPHABLEND(ALPHAMODE))										\
 	{																			\
+		/* Full source alpha preserves RGB with ASRC_ALPHA and cancels			\
+		   AOMSRC_ALPHA even after dither subtraction. The source alpha			\
+		   already saturates the output alpha. */								\
+		if ((AA) == 0xff && ALPHAMODE_SRCRGBBLEND(ALPHAMODE) == 1 &&			\
+			ALPHAMODE_DSTRGBBLEND(ALPHAMODE) == 5 &&							\
+			ALPHAMODE_SRCALPHABLEND(ALPHAMODE) == 4)							\
+			break;																\
+																				\
 		int dpix = dest[XX];													\
 		int dr = (dpix >> 8) & 0xf8;											\
 		int dg = (dpix >> 3) & 0xfc;											\
