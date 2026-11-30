@@ -2046,6 +2046,25 @@ INLINE int tex_mode_is_passthrough(UINT32 eff_tex_mode)
 }
 
 
+INLINE int tex_mode_discards_other(UINT32 eff_tex_mode)
+{
+	/* A subtraction can still be scaled by the incoming alpha. */
+	return TEXMODE_TC_ZERO_OTHER(eff_tex_mode) && TEXMODE_TCA_ZERO_OTHER(eff_tex_mode)
+		&& (!TEXMODE_TC_SUB_CLOCAL(eff_tex_mode) || TEXMODE_TC_MSELECT(eff_tex_mode) != 2)
+		&& (!TEXMODE_TCA_SUB_CLOCAL(eff_tex_mode) || TEXMODE_TCA_MSELECT(eff_tex_mode) != 2);
+}
+
+
+INLINE int tex_mode_zero_from_zero(UINT32 eff_tex_mode)
+{
+	/* With zero input, the scaled difference is nonpositive and clamps to
+	   zero if nothing is added and the result isn't inverted. */
+	int rgb_add = TEXMODE_TC_ADD_ACLOCAL(eff_tex_mode);
+	return (rgb_add == 0 || rgb_add == 3) && !TEXMODE_TC_INVERT_OUTPUT(eff_tex_mode)
+		&& !TEXMODE_TCA_ADD_ACLOCAL(eff_tex_mode) && !TEXMODE_TCA_INVERT_OUTPUT(eff_tex_mode);
+}
+
+
 INLINE UINT32 normalize_tex_mode(UINT32 eff_tex_mode)
 {
 	/* ignore the NCC table and seq_8_downld flags */
@@ -2085,6 +2104,9 @@ INLINE int color_path_uses_texel(UINT32 eff_color_path)
  */
 INLINE void normalize_tmus(UINT32 eff_color_path, UINT32 *eff_tex_mode_0, UINT32 *eff_tex_mode_1)
 {
+	if (*eff_tex_mode_0 == TEXMODE_NONE && *eff_tex_mode_1 == TEXMODE_NONE)
+		return;
+
 	/* the texel isn't used */
 	if (!color_path_uses_texel(eff_color_path))
 	{
@@ -2093,12 +2115,16 @@ INLINE void normalize_tmus(UINT32 eff_color_path, UINT32 *eff_tex_mode_0, UINT32
 		return;
 	}
 
-	/* TMU0 returns its own texel, so the TMU1 one is discarded */
-	if (*eff_tex_mode_0 != TEXMODE_NONE && tex_mode_is_identity(*eff_tex_mode_0))
+	/* TMU1 starts with zero. Its output can be omitted if it is zero or unused. */
+	if (*eff_tex_mode_1 != TEXMODE_NONE &&
+		((*eff_tex_mode_0 != TEXMODE_NONE && tex_mode_discards_other(*eff_tex_mode_0)) ||
+		tex_mode_zero_from_zero(*eff_tex_mode_1)))
 		*eff_tex_mode_1 = TEXMODE_NONE;
 
-	/* TMU0 returns the TMU1 texel unchanged, or 0 without TMU1, as the texel starts at 0 */
-	if (*eff_tex_mode_0 != TEXMODE_NONE && tex_mode_is_passthrough(*eff_tex_mode_0))
+	/* Skipping TMU0 preserves either the TMU1 output or the initial zero. */
+	if (*eff_tex_mode_0 != TEXMODE_NONE &&
+		(tex_mode_is_passthrough(*eff_tex_mode_0) ||
+		(*eff_tex_mode_1 == TEXMODE_NONE && tex_mode_zero_from_zero(*eff_tex_mode_0))))
 		*eff_tex_mode_0 = TEXMODE_NONE;
 }
 
@@ -2882,6 +2908,13 @@ do 																				\
 		}																		\
 	}																			\
 																				\
+	/* Identity equations return the sampled texel directly. */					\
+	if (((TEXMODE) & TEXMODE_EQUATION_MASK) == TEXMODE_EQUATION_IDENTITY)		\
+	{																			\
+		(RESULT) = c_local;														\
+		break;																	\
+	}																			\
+																				\
 	/* select zero/other for RGB */												\
 	if (!TEXMODE_TC_ZERO_OTHER(TEXMODE))										\
 	{																			\
@@ -3636,16 +3669,15 @@ static void raster_##name(void *destbase, INT32 y, const poly_extent *extent, co
 								(FBZMODE) & ~1, iterz, iterw);					\
 																				\
 		/* run the texture pipeline on TMU1 to produce a value in texel */		\
-		/* note that they set LOD min to 8 to "disable" a TMU; the TMUs */		\
-		/* disabled or left out by normalize_tmus() have TEXMODE_NONE */		\
-		if (TMUS >= 2 && (TEXMODE1) != TEXMODE_NONE && extra->tmu[1].lodmin < (8 << 8)) \
+		/* Rasterizer selection represents disabled TMUs with TEXMODE_NONE. */	\
+		if (TMUS >= 2 && (TEXMODE1) != TEXMODE_NONE)							\
 			TEXTURE_PIPELINE(&extra->tmu[1], x, y, TEXMODE1, texel,				\
 								extra->tmu[1].lookup, extra->tmu[1].lodbase,	\
 								iters1, itert1, iterw1, texel);					\
 																				\
 		/* run the texture pipeline on TMU0 to produce a final */				\
 		/* result in texel */													\
-		if (TMUS >= 1 && (TEXMODE0) != TEXMODE_NONE && extra->tmu[0].lodmin < (8 << 8)) \
+		if (TMUS >= 1 && (TEXMODE0) != TEXMODE_NONE)							\
 			TEXTURE_PIPELINE(&extra->tmu[0], x, y, TEXMODE0, texel,				\
 								extra->tmu[0].lookup, extra->tmu[0].lodbase,	\
 								iters0, itert0, iterw0, texel);					\
