@@ -3415,6 +3415,41 @@ INPUT_PORTS_END
 	ROM_REGION( 0x000008, REGION_USER4, 0 ) /* CAT702, main board */ \
 	ROM_LOAD( "cp01.ic652", 0, 8, CRC(bb7ba033) SHA1(966f3aee5d00e1312c455f855915d621e6cb0672) )
 
+/* visible area of the game play, without the black borders */
+
+static DRIVER_INIT( sfchamp_crop )
+{
+	init_coh1000ta();
+	psx_gpu_crop_display( 0, 0, 0, 0 );
+}
+
+static MACHINE_DRIVER_START( sfchamp_crop )
+	MDRV_IMPORT_FROM( coh1000ta )
+	MDRV_VISIBLE_AREA( 0, 319, 8, 231 )
+MACHINE_DRIVER_END
+
+static DRIVER_INIT( mgcldtex_crop )
+{
+	init_coh1000ta();
+	psx_gpu_crop_display( 0, 0, 8, 8 );
+}
+
+static MACHINE_DRIVER_START( mgcldtex_crop )
+	MDRV_IMPORT_FROM( coh1000ta )
+	MDRV_VISIBLE_AREA( 0, 319, 8, 231 )
+MACHINE_DRIVER_END
+
+static DRIVER_INIT( raystorm_crop )
+{
+	init_coh1000tb();
+	psx_gpu_crop_display( 0, 0, 0, 0 );
+}
+
+static MACHINE_DRIVER_START( raystorm_crop )
+	MDRV_IMPORT_FROM( coh1000tb )
+	MDRV_VISIBLE_AREA( 0, 319, 8, 231 )
+MACHINE_DRIVER_END
+
 ROM_START( coh1000c )
 	CPZN1_BIOS
 ROM_END
@@ -6068,19 +6103,19 @@ GAME( 1996, sncwgltd, aerofgts, coh1002v, aerofgts, coh1002v, ROT270, "Video Sys
 /* it in every zip file */
 BIOS( 1995, coh1000t, 0, coh1000ta, znt2p, coh1000ta, ROT0, "Taito", "Taito FX-1", 0 )
 
-GAME( 1995, sfchamp, coh1000t, coh1000ta, znt2p, coh1000ta, ROT0, "Taito", "Super Football Champ (Ver 2.5O)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1995, sfchampo, sfchamp, coh1000ta, znt2p, coh1000ta, ROT0, "Taito", "Super Football Champ (Ver 2.4O)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1995, sfchampu, sfchamp, coh1000ta, znt2p, coh1000ta, ROT0, "Taito", "Super Football Champ (Ver 2.4A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1995, sfchampj, sfchamp, coh1000ta, znt2p, coh1000ta, ROT0, "Taito", "Super Football Champ (Ver 2.4J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1995, sfchamp, coh1000t, sfchamp_crop, znt2p, sfchamp_crop, ROT0, "Taito", "Super Football Champ (Ver 2.5O)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1995, sfchampo, sfchamp, sfchamp_crop, znt2p, sfchamp_crop, ROT0, "Taito", "Super Football Champ (Ver 2.4O)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1995, sfchampu, sfchamp, sfchamp_crop, znt2p, sfchamp_crop, ROT0, "Taito", "Super Football Champ (Ver 2.4A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1995, sfchampj, sfchamp, sfchamp_crop, znt2p, sfchamp_crop, ROT0, "Taito", "Super Football Champ (Ver 2.4J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1995, psyforce, coh1000t, coh1000ta, znt2p, coh1000ta, ROT0, "Taito", "Psychic Force (Ver 2.4O)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_NOT_WORKING ) // emulator hang
 GAME( 1995, psyforcej, psyforce, coh1000ta, znt2p, coh1000ta, ROT0, "Taito", "Psychic Force (Ver 2.4J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_NOT_WORKING ) // emulator hang
 GAME( 1995, psyforcex, psyforce, coh1000ta, znt2p, coh1000ta, ROT0, "Taito", "Psychic Force EX (Ver 2.0J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_NOT_WORKING ) // emulator hang
-GAME( 1996, mgcldate, mgcldtex, coh1000ta, znt2p, coh1000ta, ROT0, "Taito", "Magical Date / Magical Date - Dokidoki Kokuhaku Daisakusen (Ver 2.02J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1997, mgcldtex, coh1000t, coh1000ta, znt2p, coh1000ta, ROT0, "Taito", "Magical Date EX / Magical Date - Sotsugyou Kokuhaku Daisakusen (Ver 2.01J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1996, raystorm, coh1000t, coh1000tb, raystorm, coh1000tb, ROT0, "Taito", "Ray Storm (Ver 2.06A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1996, raystormo, raystorm, coh1000tb, raystorm, coh1000tb, ROT0, "Taito", "Ray Storm (Ver 2.05O)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1996, raystormu, raystorm, coh1000tb, raystorm, coh1000tb, ROT0, "Taito", "Ray Storm (Ver 2.05A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1996, raystormj, raystorm, coh1000tb, raystorm, coh1000tb, ROT0, "Taito", "Ray Storm (Ver 2.05J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1996, mgcldate, mgcldtex, mgcldtex_crop, znt2p, mgcldtex_crop, ROT0, "Taito", "Magical Date / Magical Date - Dokidoki Kokuhaku Daisakusen (Ver 2.02J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1997, mgcldtex, coh1000t, mgcldtex_crop, znt2p, mgcldtex_crop, ROT0, "Taito", "Magical Date EX / Magical Date - Sotsugyou Kokuhaku Daisakusen (Ver 2.01J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1996, raystorm, coh1000t, raystorm_crop, raystorm, raystorm_crop, ROT0, "Taito", "Ray Storm (Ver 2.06A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1996, raystormo, raystorm, raystorm_crop, raystorm, raystorm_crop, ROT0, "Taito", "Ray Storm (Ver 2.05O)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1996, raystormu, raystorm, raystorm_crop, raystorm, raystorm_crop, ROT0, "Taito", "Ray Storm (Ver 2.05A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1996, raystormj, raystorm, raystorm_crop, raystorm, raystorm_crop, ROT0, "Taito", "Ray Storm (Ver 2.05J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1996, ftimpact, ftimpcta, coh1000tb, znt2p, coh1000tb, ROT0, "Taito", "Fighters' Impact (Ver 2.02O)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1996, ftimpactu, ftimpcta, coh1000tb, znt2p, coh1000tb, ROT0, "Taito", "Fighters' Impact (Ver 2.02A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1996, ftimpactj, ftimpcta, coh1000tb, znt2p, coh1000tb, ROT0, "Taito", "Fighters' Impact (Ver 2.02J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )

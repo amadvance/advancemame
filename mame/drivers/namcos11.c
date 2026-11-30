@@ -1335,6 +1335,41 @@ INPUT_PORTS_START( ptblank2ua )
 INPUT_PORTS_END
 
 
+/* visible area of the game play, without the black borders */
+
+static DRIVER_INIT( tekken2_crop )
+{
+	init_namcos11();
+	psx_gpu_crop_display( 0, 0, 10, 0 );
+}
+
+static MACHINE_DRIVER_START( tekken2_crop )
+	MDRV_IMPORT_FROM( coh110 )
+	MDRV_VISIBLE_AREA( 0, 511, 10, 239 )
+MACHINE_DRIVER_END
+
+static DRIVER_INIT( tekken2b_crop )
+{
+	init_namcos11();
+	psx_gpu_crop_display( 0, 0, 10, 0 );
+}
+
+static MACHINE_DRIVER_START( tekken2b_crop )
+	MDRV_IMPORT_FROM( coh100 )
+	MDRV_VISIBLE_AREA( 0, 511, 10, 239 )
+MACHINE_DRIVER_END
+
+static DRIVER_INIT( starswep_crop )
+{
+	init_namcos11();
+	psx_gpu_crop_display( 0, 0, 16, 8 );
+}
+
+static MACHINE_DRIVER_START( starswep_crop )
+	MDRV_IMPORT_FROM( coh110 )
+	MDRV_VISIBLE_AREA( 0, 319, 16, 231 )
+MACHINE_DRIVER_END
+
 ROM_START( danceyes ) // Marked as DC1/VER.A but the 1 was crossed out and a handwritten "2" was added
 	ROM_REGION32_LE( 0x0400000, REGION_USER1, 0 ) /* main prg */
 	ROM_LOAD16_BYTE( "dc2verb.2l",   0x0000000, 0x100000, CRC(9f605dd9) SHA1(67a13a9195b766e66fe581099ea3d4615b8532b2) )
@@ -1902,10 +1937,10 @@ GAME( 1994, tekken,    0,        coh100, tekken, namcos11, ROT0, "Namco", "Tekke
 GAME( 1994, tekkenb,   tekken,   coh100, tekken, namcos11, ROT0, "Namco", "Tekken (World, TE2/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1994, tekkenac,  tekken,   coh100, tekken, namcos11, ROT0, "Namco", "Tekken (Asia, TE4/VER.C)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1994, tekkenjb,  tekken,   coh100, tekken, namcos11, ROT0, "Namco", "Tekken (Japan, TE1/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1996, tekken2,   0,        coh110, tekken, namcos11, ROT0, "Namco", "Tekken 2 Ver.B (World, TES2/VER.D)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1995, tekken2b,  tekken2,  coh100, tekken, namcos11, ROT0, "Namco", "Tekken 2 Ver.B (World, TES2/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1995, tekken2ub, tekken2,  coh100, tekken, namcos11, ROT0, "Namco", "Tekken 2 Ver.B (US, TES3/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1995, tekken2a,  tekken2,  coh100, tekken, namcos11, ROT0, "Namco", "Tekken 2 (World, TES2/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1996, tekken2,   0,        tekken2_crop, tekken, tekken2_crop, ROT0, "Namco", "Tekken 2 Ver.B (World, TES2/VER.D)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1995, tekken2b,  tekken2,  tekken2b_crop, tekken, tekken2b_crop, ROT0, "Namco", "Tekken 2 Ver.B (World, TES2/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1995, tekken2ub, tekken2,  tekken2b_crop, tekken, tekken2b_crop, ROT0, "Namco", "Tekken 2 Ver.B (US, TES3/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1995, tekken2a,  tekken2,  tekken2b_crop, tekken, tekken2b_crop, ROT0, "Namco", "Tekken 2 (World, TES2/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1996, souledge,  0,        coh110, souledge, namcos11, ROT0, "Namco", "Soul Edge Ver. II (Asia, SO4/VER.C)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1995, souledgeuc, souledge, coh110, souledge, namcos11, ROT0, "Namco", "Soul Edge Ver. II (US, SO3/VER.C)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1995, souledgeua, souledge, coh110, souledge, namcos11, ROT0, "Namco", "Soul Edge (US, SO3/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
@@ -1918,7 +1953,7 @@ GAME( 1996, primglex,  0,        coh110, tekken, namcos11, ROT0, "Namco", "Prime
 GAME( 1996, danceyes,  0,        coh110, namcos11, namcos11, ROT0, "Namco", "Dancing Eyes (World, DC2/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1996, danceyesj, danceyes, coh110, namcos11, namcos11, ROT0, "Namco", "Dancing Eyes (Japan, DC1/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1996, pocketrc,  0,        pocketrc, pocketrc, namcos11, ROT0, "Namco", "Pocket Racer (Japan, PKR1/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1997, starswep,  0,        coh110, namcos11, namcos11, ROT0, "Axela / Namco", "Star Sweep (World, STP2/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1997, starswepj, starswep, coh110, namcos11, namcos11, ROT0, "Axela / Namco", "Star Sweep (Japan, STP1/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1997, starswep,  0,        starswep_crop, namcos11, starswep_crop, ROT0, "Axela / Namco", "Star Sweep (World, STP2/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1997, starswepj, starswep, starswep_crop, namcos11, starswep_crop, ROT0, "Axela / Namco", "Star Sweep (Japan, STP1/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1998, myangel3,  0,        coh110, myangel3, namcos11, ROT0, "MOSS / Namco", "Kosodate Quiz My Angel 3 (Japan, KQT1/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1999, ptblank2ua, ptblank2, coh110g, ptblank2ua, namcos11, ROT0, "Namco", "Point Blank 2 (US, GNB3/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )

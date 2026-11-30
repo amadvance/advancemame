@@ -570,6 +570,12 @@ static int DebugTextureDisplay( mame_bitmap *bitmap )
 
 #endif
 
+static int m_b_cropdisplay;
+static int m_n_cropleft;
+static int m_n_cropright;
+static int m_n_croptop;
+static int m_n_cropbottom;
+
 static void updatevisiblearea( void )
 {
 	if( ( m_n_gpustatus & ( 1 << 0x14 ) ) != 0 )
@@ -631,7 +637,51 @@ static void updatevisiblearea( void )
 		m_n_screenwidth = 640;
 		break;
 	}
+	if( m_b_cropdisplay )
+	{
+		int n_overscantop = ( m_n_gpustatus & ( 1 << 0x14 ) ) != 0 ? 0x23 : 0x10;
+		int n_overscanleft = ( m_n_gpustatus & ( 1 << 0x14 ) ) != 0 ? 0x27e : 0x260;
+		int n_top = (INT32)m_n_vert_disstart - n_overscantop;
+		int n_bottom = (INT32)m_n_vert_disend - n_overscantop;
+		int n_left = ( ( (INT32)m_n_horiz_disstart - n_overscanleft ) * (INT32)m_n_screenwidth ) / 2560;
+		int n_right = ( ( (INT32)m_n_horiz_disend - n_overscanleft ) * (INT32)m_n_screenwidth ) / 2560;
+		int n_lineheight = 1;
+
+		if( ( m_n_gpustatus & ( 1 << 0x16 ) ) != 0 )
+		{
+			/* interlaced */
+			n_lineheight = 2;
+		}
+
+		/* the display range can exceed the screen, the game borders are removed from the visible part */
+		n_top = MAX( n_top * n_lineheight, 0 ) + m_n_croptop * n_lineheight;
+		n_bottom = MIN( n_bottom * n_lineheight, m_n_screenheight ) - m_n_cropbottom * n_lineheight;
+		n_left = MAX( n_left, 0 ) + m_n_cropleft;
+		n_right = MIN( n_right, m_n_screenwidth ) - m_n_cropright;
+
+		/* keep the full area while the display range is not set to a usable picture, like at boot */
+		if( n_bottom - n_top >= m_n_screenheight / 2 && n_right - n_left >= m_n_screenwidth / 2 )
+		{
+			set_visible_area( n_left, n_right - 1, n_top, n_bottom - 1 );
+			return;
+		}
+	}
+
 	set_visible_area( 0, m_n_screenwidth - 1, 0, m_n_screenheight - 1 );
+}
+
+/**
+ * Limit the visible area to the display range, removing also the given
+ * number of columns and lines that the game leaves black at the edges.
+ * The lines are display lines, doubled in the interlaced modes.
+ */
+void psx_gpu_crop_display( int left, int right, int top, int bottom )
+{
+	m_b_cropdisplay = 1;
+	m_n_cropleft = left;
+	m_n_cropright = right;
+	m_n_croptop = top;
+	m_n_cropbottom = bottom;
 }
 
 static int psx_gpu_init( void )
@@ -3826,11 +3876,19 @@ WRITE32_HANDLER( psx_gpu_w )
 			m_n_horiz_disstart = data & 4095;
 			m_n_horiz_disend = ( data >> 12 ) & 4095;
 			verboselog( 1, "horizontal display range %d %d\n", m_n_horiz_disstart, m_n_horiz_disend );
+			if( m_b_cropdisplay )
+			{
+				updatevisiblearea();
+			}
 			break;
 		case 0x07:
 			m_n_vert_disstart = data & 1023;
 			m_n_vert_disend = ( data >> 10 ) & 2047;
 			verboselog( 1, "vertical display range %d %d\n", m_n_vert_disstart, m_n_vert_disend );
+			if( m_b_cropdisplay )
+			{
+				updatevisiblearea();
+			}
 			break;
 		case 0x08:
 			verboselog( 1, "display mode %02x\n", data & 0xff );

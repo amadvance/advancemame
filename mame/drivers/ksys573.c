@@ -325,6 +325,9 @@ Differences from MAME:
 - The uPD4701 of the fishing reel board is emulated in the driver.
 - The onboard flash is a single 16MB region, with the eight chips in the
   order of the flash banks.
+- The visible area is limited to the display range set by the game, without
+  the black borders, and the default visible area of each game is the one
+  used during the game play.
 */
 
 #include "driver.h"
@@ -1024,6 +1027,7 @@ static void flash_init( void )
 static DRIVER_INIT( konami573 )
 {
 	psx_driver_init();
+	psx_gpu_crop_display( 0, 0, 0, 0 );
 	atapi_init();
 	psx_dma_install_read_handler( 5, cdrom_dma_read );
 	psx_dma_install_write_handler( 5, cdrom_dma_write );
@@ -1083,6 +1087,14 @@ static struct PSXSPUinterface konami573_psxspu_interface =
 	psx_dma_install_read_handler,
 	psx_dma_install_write_handler
 };
+
+static DRIVER_INIT( powyakex )
+{
+	init_konami573();
+
+	/* the game leaves 8 black lines at the top and bottom of the display range */
+	psx_gpu_crop_display( 0, 0, 8, 8 );
+}
 
 /*
 GE765-PWB(B)A
@@ -1227,7 +1239,7 @@ static MACHINE_DRIVER_START( konami573 )
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES( VIDEO_TYPE_RASTER )
 	MDRV_SCREEN_SIZE( 1024, 1024 )
-	MDRV_VISIBLE_AREA( 0, 639, 0, 479 )
+	MDRV_VISIBLE_AREA( 0, 318, 0, 239 )
 	MDRV_PALETTE_LENGTH( 65536 )
 
 	MDRV_PALETTE_INIT( psx )
@@ -1249,14 +1261,27 @@ MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START( konami573n )
 	MDRV_IMPORT_FROM( konami573 )
+	MDRV_VISIBLE_AREA( 0, 319, 0, 239 )
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START( konami573x )
 	MDRV_IMPORT_FROM( konami573 )
+	MDRV_VISIBLE_AREA( 0, 314, 10, 233 )
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START( powyakex )
+	MDRV_IMPORT_FROM( konami573x )
+	MDRV_VISIBLE_AREA( 0, 255, 8, 231 )
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START( konam80s )
+	MDRV_IMPORT_FROM( konami573x )
+	MDRV_VISIBLE_AREA( 0, 318, 8, 231 )
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START( fbaitbc )
 	MDRV_IMPORT_FROM( konami573 )
+	MDRV_VISIBLE_AREA( 0, 314, 10, 233 )
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START( kicknkick )
@@ -1695,13 +1720,13 @@ GAMEB( 1997, hndlchmpj, strgchmp, sys573, konami573n, hndlchmp,  konami573,  ROT
 GAMEB( 1998, darkhleg,  sys573,   sys573, konami573x, konami573, konami573,  ROT0, "Konami", "Dark Horse Legend (GX706 VER. JAA)", GAME_IMPERFECT_SOUND )
 GAMEB( 1998, fbaitbc,   sys573,   sys573, fbaitbc,    fbaitbc,   ge765pwbba, ROT0, "Konami", "Fisherman's Bait - A Bass Challenge (GE765 VER. UAB)", GAME_IMPERFECT_SOUND )
 GAMEB( 1998, bassangl,  fbaitbc,  sys573, fbaitbc,    fbaitbc,   ge765pwbba, ROT0, "Konami", "Bass Angler (GE765 VER. JAA)", GAME_IMPERFECT_SOUND )
-GAMEB( 1998, powyakex,  sys573,   sys573, konami573x, konami573, konami573,  ROT0, "Konami", "Jikkyou Pawafuru Puro Yakyu EX (GX802 VER. JAB)", GAME_IMPERFECT_SOUND )
-GAMEB( 1998, jppyex98,  sys573,   sys573, konami573x, konami573, konami573,  ROT0, "Konami", "Jikkyou Pawafuru Puro Yakyu EX '98 (GC811 VER. JAA)", GAME_IMPERFECT_SOUND )
-GAMEB( 1998, konam80s,  sys573,   sys573, konami573x, konami573, konami573,  ROT90, "Konami", "Konami 80's AC Special (GC826 VER. EAA)", GAME_IMPERFECT_SOUND )
-GAMEB( 1998, konam80u,  konam80s, sys573, konami573x, konami573, konami573,  ROT90, "Konami", "Konami 80's AC Special (GC826 VER. UAA)", GAME_IMPERFECT_SOUND )
-GAMEB( 1998, konam80j,  konam80s, sys573, konami573x, konami573, konami573,  ROT90, "Konami", "Konami 80's Gallery (GC826 VER. JAA)", GAME_IMPERFECT_SOUND )
-GAMEB( 1998, konam80a,  konam80s, sys573, konami573x, konami573, konami573,  ROT90, "Konami", "Konami 80's AC Special (GC826 VER. AAA)", GAME_IMPERFECT_SOUND )
-GAMEB( 1998, konam80k,  konam80s, sys573, konami573x, konami573, konami573,  ROT90, "Konami", "Konami 80's AC Special (GC826 VER. KAA)", GAME_IMPERFECT_SOUND )
+GAMEB( 1998, powyakex,  sys573,   sys573, powyakex,   konami573, powyakex,   ROT0, "Konami", "Jikkyou Pawafuru Puro Yakyu EX (GX802 VER. JAB)", GAME_IMPERFECT_SOUND )
+GAMEB( 1998, jppyex98,  sys573,   sys573, powyakex,   konami573, powyakex,   ROT0, "Konami", "Jikkyou Pawafuru Puro Yakyu EX '98 (GC811 VER. JAA)", GAME_IMPERFECT_SOUND )
+GAMEB( 1998, konam80s,  sys573,   sys573, konam80s,   konami573, konami573,  ROT90, "Konami", "Konami 80's AC Special (GC826 VER. EAA)", GAME_IMPERFECT_SOUND )
+GAMEB( 1998, konam80u,  konam80s, sys573, konam80s,   konami573, konami573,  ROT90, "Konami", "Konami 80's AC Special (GC826 VER. UAA)", GAME_IMPERFECT_SOUND )
+GAMEB( 1998, konam80j,  konam80s, sys573, konam80s,   konami573, konami573,  ROT90, "Konami", "Konami 80's Gallery (GC826 VER. JAA)", GAME_IMPERFECT_SOUND )
+GAMEB( 1998, konam80a,  konam80s, sys573, konam80s,   konami573, konami573,  ROT90, "Konami", "Konami 80's AC Special (GC826 VER. AAA)", GAME_IMPERFECT_SOUND )
+GAMEB( 1998, konam80k,  konam80s, sys573, konam80s,   konami573, konami573,  ROT90, "Konami", "Konami 80's AC Special (GC826 VER. KAA)", GAME_IMPERFECT_SOUND )
 GAMEB( 1998, fbait2bc,  sys573,   sys573, fbaitbc,    fbaitbc,   ge765pwbba, ROT0, "Konami", "Fisherman's Bait 2 - A Bass Challenge (GE865 VER. UAB)", GAME_IMPERFECT_SOUND )
 GAMEB( 1998, bassang2,  fbait2bc, sys573, fbaitbc,    fbaitbc,   ge765pwbba, ROT0, "Konami", "Bass Angler 2 (GE865 VER. JAA)", GAME_IMPERFECT_SOUND )
 GAMEB( 1999, fbaitmc,   sys573,   sys573, fbaitbc,    fbaitmc,   ge765pwbba, ROT0, "Konami", "Fisherman's Bait - Marlin Challenge (GX889 VER. EA)", GAME_IMPERFECT_SOUND )

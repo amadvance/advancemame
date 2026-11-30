@@ -21,6 +21,7 @@ extern void psx_gpu_write( UINT32 *p_ram, INT32 n_size );
 READ32_HANDLER( psx_gpu_r );
 WRITE32_HANDLER( psx_gpu_w );
 extern void psx_lightgun_set( int, int );
+extern void psx_gpu_crop_display( int left, int right, int top, int bottom );
 
 /*----------- defined in machine/psx.c -----------*/
 
