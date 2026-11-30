@@ -1146,6 +1146,8 @@ static READ16_HANDLER(s12_truck_inputs_r)
 
 static UINT32 m_n_bankoffset, m_n_bankoffseth;
 static int s12_truck_bank;
+/* the bank register sets the upper bank bits with bit 3 and the lower ones without it, and the ROM DMA is also banked */
+static int s12_alt_bank;
 static UINT8 *s12_openbus;
 
 // called after a state load to properly set things up again
@@ -1166,7 +1168,7 @@ static void s12_resetbank(void)
 
 static WRITE32_HANDLER( bankoffset_w )
 {
-	if( s12_truck_bank )
+	if( s12_alt_bank )
 	{
 		if( data & 8 ) m_n_bankoffset = (data - 8) << 2;
 		else m_n_bankoffset = (m_n_bankoffset & ~7) | (data & 7);
@@ -1232,7 +1234,7 @@ static void namcos12_rom_read( UINT32 n_address, INT32 n_size )
 	{
 		region = REGION_USER2;
 		offset &= 0x7fffffff;
-		if( s12_truck_bank ) offset += m_n_bankoffset * 0x200000;
+		if( s12_alt_bank ) offset += m_n_bankoffset * 0x200000;
 	}
 	m_n_tektagdmaoffset = 0xffffffff;
 	/* A zero count requests a full 64 KiB block from the C416.
@@ -1718,6 +1720,7 @@ static DRIVER_INIT( namcos12 )
 	memset(namcos12_sharedram, 0, 0x10000);
 	state_save_register_global_pointer(namcos12_sharedram, 0x10000 / sizeof(UINT32));
 	s12_truck_bank = !strcmp(Machine->gamedrv->name, "truckk");
+	s12_alt_bank = s12_truck_bank || !strcmp(Machine->gamedrv->name, "mdhorse");
 	s12_jvs_enabled = !strcmp(Machine->gamedrv->name, "aplarail") || !strcmp(Machine->gamedrv->name, "technodr");
 	if(s12_jvs_enabled)
 	{
