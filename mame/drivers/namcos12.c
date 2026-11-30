@@ -1200,7 +1200,14 @@ static WRITE32_HANDLER( bankoffset_w )
 
 static UINT32 m_n_dmaoffset;
 static UINT32 m_n_dmabias;
-static UINT32 m_n_tektagdmaoffset = 0xffffffff;
+static UINT32 m_n_tektagdmaoffset;
+/* armed by a read of 0x1f700000, the next ROM DMA uses the offset written to 0x1fb00000.
+   Arming it on the write instead lets the protection words written to the same register
+   redirect a later ROM DMA, which leaves the fighter data unloaded. */
+static int m_has_tektagt_dma;
+/* the two protection reference words written to 0x1fb00000 after the start trigger at 0x1fb80000 */
+static int m_ttt_cnt;
+static UINT32 m_ttt_val[2];
 
 static WRITE32_HANDLER( dmaoffset_w )
 {
@@ -1218,14 +1225,13 @@ static WRITE32_HANDLER( dmaoffset_w )
 
 static void namcos12_rom_read( UINT32 n_address, INT32 n_size )
 {
-	UINT32 offset = m_n_tektagdmaoffset != 0xffffffff ? m_n_tektagdmaoffset : m_n_dmaoffset;
+	UINT32 offset = m_has_tektagt_dma ? m_n_tektagdmaoffset : m_n_dmaoffset;
 	UINT32 length;
 	UINT16 *source;
 	int region;
 	INT32 left;
 
-	if( (offset & 0x80000000) || m_n_dmabias == 0x1f300000 ||
-		(m_n_tektagdmaoffset >= 0x04000000 && m_n_tektagdmaoffset <= 0x04400000) )
+	if( (offset & 0x80000000) || m_n_dmabias == 0x1f300000 )
 	{
 		region = REGION_USER1;
 		offset &= 0x3fffff;
@@ -1234,9 +1240,9 @@ static void namcos12_rom_read( UINT32 n_address, INT32 n_size )
 	{
 		region = REGION_USER2;
 		offset &= 0x7fffffff;
-		if( s12_alt_bank ) offset += m_n_bankoffset * 0x200000;
+		if( !m_has_tektagt_dma && s12_alt_bank ) offset += m_n_bankoffset * 0x200000;
 	}
-	m_n_tektagdmaoffset = 0xffffffff;
+	m_has_tektagt_dma = 0;
 	/* A zero count requests a full 64 KiB block from the C416.
 	   Skipping it leaves stale texture data in the destination buffer. */
 	if( n_size == 0 ) n_size = 0x4000;
@@ -1358,6 +1364,9 @@ static MACHINE_START( namcos12 )
 	state_save_register_global( s12_jvs_receiving );
 	state_save_register_global( s12_jvs_rx_ready );
 	state_save_register_global( m_n_tektagdmaoffset );
+	state_save_register_global( m_has_tektagt_dma );
+	state_save_register_global( m_ttt_cnt );
+	state_save_register_global_array( m_ttt_val );
 	state_save_register_global_array( s12_jvs_tx );
 	state_save_register_global_array( s12_jvs_rx );
 	state_save_register_global_array( s12_jvs_coins );
@@ -1380,12 +1389,25 @@ static WRITE32_HANDLER( kcon_w )
 
 static WRITE32_HANDLER( tektagt_protection_1_w )
 {
-	m_n_tektagdmaoffset = data;
+	/* the same register holds the second DMA offset and the protection reference words */
+	if( ACCESSING_LSW32 )
+	{
+		m_n_tektagdmaoffset = data & 0xffff;
+		if( m_ttt_cnt != 2 )
+			m_ttt_val[m_ttt_cnt] = data & 0xffff;
+	}
+	if( ACCESSING_MSW32 )
+	{
+		m_n_tektagdmaoffset |= data & 0xffff0000;
+		if( m_ttt_cnt != 2 )
+			m_ttt_val[m_ttt_cnt++] |= data & 0xffff0000;
+	}
 	verboselog( 1, "tektagt_protection_1_w( %08x, %08x, %08x)\n", offset, mem_mask, data );
 }
 
 static READ32_HANDLER( tektagt_protection_1_r )
 {
+	/* bit 15 is tested as a busy flag */
 	UINT32 data = 0x8000;
 	verboselog( 1, "tektagt_protection_1_r( %08x, %08x, %08x)\n", offset, mem_mask, data );
 	return data;
@@ -1393,14 +1415,37 @@ static READ32_HANDLER( tektagt_protection_1_r )
 
 static WRITE32_HANDLER( tektagt_protection_2_w )
 {
+	/* any write to the low halfword starts a new protection value write */
+	if( ACCESSING_LSW32 )
+		m_ttt_cnt = 0;
 	verboselog( 1, "tektagt_protection_2_w( %08x, %08x, %08x)\n", offset, mem_mask, data );
 }
 
 static READ32_HANDLER( tektagt_protection_2_r )
 {
-	UINT32 data = 0x36e2;
+	/* the answer depends on the pair of reference words, and the game also checks it during play */
+	UINT32 data = 0;
+	if( m_ttt_cnt == 2 )
+	{
+		if( m_ttt_val[0] == 0x806d2c24 && m_ttt_val[1] == 0xd5545715 )
+			data = 0x36e2;
+		else if( m_ttt_val[0] == 0x804c2c84 && m_ttt_val[1] == 0xd5545615 )
+			data = 0x2651;
+		else if( m_ttt_val[0] == 0x2aaba8e6 && m_ttt_val[1] == 0x00820040 )
+			data = 0x4186 << 16;
+		else if( m_ttt_val[0] == 0x2aaba592 && m_ttt_val[1] == 0x01780544 )
+			data = 0x3c7d << 16;
+		else if( ((m_ttt_val[1] >> 16) & 0xff) == 0xa9 )
+			data = 0x552e552e;
+	}
 	verboselog( 1, "tektagt_protection_2_r( %08x, %08x, %08x)\n", offset, mem_mask, data );
 	return data;
+}
+
+static READ32_HANDLER( tektagt_protection_3_r )
+{
+	m_has_tektagt_dma = 1;
+	return 0;
 }
 
 static MACHINE_START( truckk )
@@ -1419,7 +1464,10 @@ MACHINE_RESET( namcos12 )
 	memset(s12_jvs_coin_last, 0, sizeof(s12_jvs_coin_last));
 	psx_machine_init();
 	m_n_bankoffset = m_n_bankoffseth = m_n_dmaoffset = m_n_dmabias = 0;
-	m_n_tektagdmaoffset = 0xffffffff;
+	m_n_tektagdmaoffset = 0;
+	m_has_tektagt_dma = 0;
+	m_ttt_cnt = 0;
+	m_ttt_val[0] = m_ttt_val[1] = 0;
 	bankoffset_w(0,0,0);
 	if(s12_truck_bank) namcos12_cdxa_reset();
 
@@ -1432,6 +1480,9 @@ MACHINE_RESET( namcos12 )
 		memory_install_write32_handler(0, ADDRESS_SPACE_PROGRAM, 0x1fb00000, 0x1fb00003, 0, 0, tektagt_protection_1_w );
 		memory_install_read32_handler (0, ADDRESS_SPACE_PROGRAM, 0x1fb80000, 0x1fb80003, 0, 0, tektagt_protection_2_r );
 		memory_install_write32_handler(0, ADDRESS_SPACE_PROGRAM, 0x1fb80000, 0x1fb80003, 0, 0, tektagt_protection_2_w );
+		/* 0x1ff00000 is a mirror of the DMA arming register over the BIOS */
+		memory_install_read32_handler (0, ADDRESS_SPACE_PROGRAM, 0x1f700000, 0x1f700003, 0, 0, tektagt_protection_3_r );
+		memory_install_read32_handler (0, ADDRESS_SPACE_PROGRAM, 0x1ff00000, 0x1ff00003, 0, 0, tektagt_protection_3_r );
 	}
 
 	if( strcmp( Machine->gamedrv->name, "tektagt" ) == 0 ||
@@ -2775,10 +2826,10 @@ ROM_START( tektagt )
 	ROM_LOAD32_WORD( "teg3rom1o.14", 0x1000002, 0x800000, CRC(2434ceb6) SHA1(f19f1599acbd6fd48793a2ee5a500ca817d9df56) )
 	ROM_LOAD32_WORD( "teg3rom2e.11", 0x2000000, 0x800000, CRC(6e5c3428) SHA1(e3cdb60a4445406877b2e273385f34bfb0974220) )
 	ROM_LOAD32_WORD( "teg3rom2o.15", 0x2000002, 0x800000, CRC(21ce9dfa) SHA1(f27e8210ee236c327aa3e1ce4dd408abc6580a1b) )
-	ROM_LOAD16_BYTE( "teg3flel.4",   0x3000000, 0x200000, CRC(88b3823c) SHA1(6f31acb642c57daccbfdb87b790037e261c8c73c) )
-	ROM_LOAD16_BYTE( "teg3fleu.5",   0x3000001, 0x200000, CRC(36df0867) SHA1(6bec8560ad4c122dc909daa83aa9089ba5b281f7) )
-	ROM_LOAD16_BYTE( "teg3flol.6",   0x3400000, 0x200000, CRC(03a76765) SHA1(ae35ae28375f2a3e52d72b77ec09750c326cc269) )
-	ROM_LOAD16_BYTE( "teg3flou.7",   0x3400001, 0x200000, CRC(6d6947d1) SHA1(2f307bc4070fadb510c0473bc91d917b2d845ca5) )
+	ROM_LOAD32_BYTE( "teg3flel.4",   0x3000000, 0x200000, CRC(88b3823c) SHA1(6f31acb642c57daccbfdb87b790037e261c8c73c) )
+	ROM_LOAD32_BYTE( "teg3fleu.5",   0x3000001, 0x200000, CRC(36df0867) SHA1(6bec8560ad4c122dc909daa83aa9089ba5b281f7) )
+	ROM_LOAD32_BYTE( "teg3flol.6",   0x3000002, 0x200000, CRC(03a76765) SHA1(ae35ae28375f2a3e52d72b77ec09750c326cc269) )
+	ROM_LOAD32_BYTE( "teg3flou.7",   0x3000003, 0x200000, CRC(6d6947d1) SHA1(2f307bc4070fadb510c0473bc91d917b2d845ca5) )
 
 	ROM_REGION( 0x0080000, REGION_CPU2, 0 ) /* sound prg */
 	ROM_LOAD16_WORD_SWAP( "teg3verb.11s", 0x0000000, 0x080000, CRC(67d0c469) SHA1(da164702fc21b9f46a9e32c89e7b1d36070ddf79) )
@@ -2800,10 +2851,10 @@ ROM_START( tektagta )
 	ROM_LOAD32_WORD( "teg3rom1o.14", 0x1000002, 0x800000, CRC(2434ceb6) SHA1(f19f1599acbd6fd48793a2ee5a500ca817d9df56) )
 	ROM_LOAD32_WORD( "teg3rom2e.11", 0x2000000, 0x800000, CRC(6e5c3428) SHA1(e3cdb60a4445406877b2e273385f34bfb0974220) )
 	ROM_LOAD32_WORD( "teg3rom2o.15", 0x2000002, 0x800000, CRC(21ce9dfa) SHA1(f27e8210ee236c327aa3e1ce4dd408abc6580a1b) )
-	ROM_LOAD16_BYTE( "teg3flel.4",   0x3000000, 0x200000, CRC(88b3823c) SHA1(6f31acb642c57daccbfdb87b790037e261c8c73c) )
-	ROM_LOAD16_BYTE( "teg3fleu.5",   0x3000001, 0x200000, CRC(36df0867) SHA1(6bec8560ad4c122dc909daa83aa9089ba5b281f7) )
-	ROM_LOAD16_BYTE( "teg3flol.6",   0x3400000, 0x200000, CRC(03a76765) SHA1(ae35ae28375f2a3e52d72b77ec09750c326cc269) )
-	ROM_LOAD16_BYTE( "teg3flou.7",   0x3400001, 0x200000, CRC(6d6947d1) SHA1(2f307bc4070fadb510c0473bc91d917b2d845ca5) )
+	ROM_LOAD32_BYTE( "teg3flel.4",   0x3000000, 0x200000, CRC(88b3823c) SHA1(6f31acb642c57daccbfdb87b790037e261c8c73c) )
+	ROM_LOAD32_BYTE( "teg3fleu.5",   0x3000001, 0x200000, CRC(36df0867) SHA1(6bec8560ad4c122dc909daa83aa9089ba5b281f7) )
+	ROM_LOAD32_BYTE( "teg3flol.6",   0x3000002, 0x200000, CRC(03a76765) SHA1(ae35ae28375f2a3e52d72b77ec09750c326cc269) )
+	ROM_LOAD32_BYTE( "teg3flou.7",   0x3000003, 0x200000, CRC(6d6947d1) SHA1(2f307bc4070fadb510c0473bc91d917b2d845ca5) )
 
 	ROM_REGION( 0x0080000, REGION_CPU2, 0 ) /* sound prg */
 	ROM_LOAD16_WORD_SWAP( "teg3verb.11s", 0x0000000, 0x080000, CRC(67d0c469) SHA1(da164702fc21b9f46a9e32c89e7b1d36070ddf79) )
@@ -2825,10 +2876,10 @@ ROM_START( tektagtb )
 	ROM_LOAD32_WORD( "teg3rom1o.14", 0x1000002, 0x800000, CRC(2434ceb6) SHA1(f19f1599acbd6fd48793a2ee5a500ca817d9df56) )
 	ROM_LOAD32_WORD( "teg3rom2e.11", 0x2000000, 0x800000, CRC(6e5c3428) SHA1(e3cdb60a4445406877b2e273385f34bfb0974220) )
 	ROM_LOAD32_WORD( "teg3rom2o.15", 0x2000002, 0x800000, CRC(21ce9dfa) SHA1(f27e8210ee236c327aa3e1ce4dd408abc6580a1b) )
-	ROM_LOAD16_BYTE( "teg3flel.4",   0x3000000, 0x200000, CRC(88b3823c) SHA1(6f31acb642c57daccbfdb87b790037e261c8c73c) )
-	ROM_LOAD16_BYTE( "teg3fleu.5",   0x3000001, 0x200000, CRC(36df0867) SHA1(6bec8560ad4c122dc909daa83aa9089ba5b281f7) )
-	ROM_LOAD16_BYTE( "teg3flol.6",   0x3400000, 0x200000, CRC(03a76765) SHA1(ae35ae28375f2a3e52d72b77ec09750c326cc269) )
-	ROM_LOAD16_BYTE( "teg3flou.7",   0x3400001, 0x200000, CRC(6d6947d1) SHA1(2f307bc4070fadb510c0473bc91d917b2d845ca5) )
+	ROM_LOAD32_BYTE( "teg3flel.4",   0x3000000, 0x200000, CRC(88b3823c) SHA1(6f31acb642c57daccbfdb87b790037e261c8c73c) )
+	ROM_LOAD32_BYTE( "teg3fleu.5",   0x3000001, 0x200000, CRC(36df0867) SHA1(6bec8560ad4c122dc909daa83aa9089ba5b281f7) )
+	ROM_LOAD32_BYTE( "teg3flol.6",   0x3000002, 0x200000, CRC(03a76765) SHA1(ae35ae28375f2a3e52d72b77ec09750c326cc269) )
+	ROM_LOAD32_BYTE( "teg3flou.7",   0x3000003, 0x200000, CRC(6d6947d1) SHA1(2f307bc4070fadb510c0473bc91d917b2d845ca5) )
 
 	ROM_REGION( 0x0080000, REGION_CPU2, 0 ) /* sound prg */
 	ROM_LOAD16_WORD_SWAP( "teg3verb.11s", 0x0000000, 0x080000, CRC(67d0c469) SHA1(da164702fc21b9f46a9e32c89e7b1d36070ddf79) )
@@ -2850,10 +2901,10 @@ ROM_START( tektagtc )
 	ROM_LOAD32_WORD( "teg3rom1o.14", 0x1000002, 0x800000, CRC(2434ceb6) SHA1(f19f1599acbd6fd48793a2ee5a500ca817d9df56) )
 	ROM_LOAD32_WORD( "teg3rom2e.11", 0x2000000, 0x800000, CRC(6e5c3428) SHA1(e3cdb60a4445406877b2e273385f34bfb0974220) )
 	ROM_LOAD32_WORD( "teg3rom2o.15", 0x2000002, 0x800000, CRC(21ce9dfa) SHA1(f27e8210ee236c327aa3e1ce4dd408abc6580a1b) )
-	ROM_LOAD16_BYTE( "teg3flel.4",   0x3000000, 0x200000, CRC(88b3823c) SHA1(6f31acb642c57daccbfdb87b790037e261c8c73c) )
-	ROM_LOAD16_BYTE( "teg3fleu.5",   0x3000001, 0x200000, CRC(36df0867) SHA1(6bec8560ad4c122dc909daa83aa9089ba5b281f7) )
-	ROM_LOAD16_BYTE( "teg3flol.6",   0x3400000, 0x200000, CRC(03a76765) SHA1(ae35ae28375f2a3e52d72b77ec09750c326cc269) )
-	ROM_LOAD16_BYTE( "teg3flou.7",   0x3400001, 0x200000, CRC(6d6947d1) SHA1(2f307bc4070fadb510c0473bc91d917b2d845ca5) )
+	ROM_LOAD32_BYTE( "teg3flel.4",   0x3000000, 0x200000, CRC(88b3823c) SHA1(6f31acb642c57daccbfdb87b790037e261c8c73c) )
+	ROM_LOAD32_BYTE( "teg3fleu.5",   0x3000001, 0x200000, CRC(36df0867) SHA1(6bec8560ad4c122dc909daa83aa9089ba5b281f7) )
+	ROM_LOAD32_BYTE( "teg3flol.6",   0x3000002, 0x200000, CRC(03a76765) SHA1(ae35ae28375f2a3e52d72b77ec09750c326cc269) )
+	ROM_LOAD32_BYTE( "teg3flou.7",   0x3000003, 0x200000, CRC(6d6947d1) SHA1(2f307bc4070fadb510c0473bc91d917b2d845ca5) )
 
 	ROM_REGION( 0x0080000, REGION_CPU2, 0 ) /* sound prg */
 	ROM_LOAD16_WORD_SWAP( "teg3verb.11s", 0x0000000, 0x080000, CRC(67d0c469) SHA1(da164702fc21b9f46a9e32c89e7b1d36070ddf79) )
