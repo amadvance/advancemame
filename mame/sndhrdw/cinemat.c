@@ -25,6 +25,7 @@
 #include "sound/ay8910.h"
 #include "sound/custom.h"
 #include "streams.h"
+#include <math.h>
 
 
 /*************************************
@@ -1122,114 +1123,279 @@ MACHINE_DRIVER_END
  *
  *************************************/
 
-static const char *boxingb_sample_names[] =
+/*
+ * Digital wiring and analog voice approximations based on Aaron Giles's
+ * Boxing Bugs netlist (MAME, nl_boxingb.cpp, CC0-1.0).
+ */
+enum
 {
-	"*boxingb",
-    "softexpl.wav",
-	"loudexpl.wav",
-	"chirp.wav",
-	"eggcrack.wav",
-	"bugpusha.wav",
-	"bugpushb.wav",
-	"bugdie.wav",
-    "beetle.wav",
-    "music.wav",
-    "cannon.wav",
-    "bounce.wav",
-    "bell.wav",
-    NULL
+	/* The first eight voices follow the bit order of U47. */
+	BOXINGB_BEETLE,
+	BOXINGB_DYING,
+	BOXINGB_PUSH_B,
+	BOXINGB_PUSH_A,
+	BOXINGB_EGG,
+	BOXINGB_CHIRP,
+	BOXINGB_LOUD_EXPLOSION,
+	BOXINGB_SOFT_EXPLOSION,
+	BOXINGB_CANNON,
+	BOXINGB_BOUNCE,
+	BOXINGB_BELL,
+	BOXINGB_MUSIC,
+	BOXINGB_VOICES
 };
 
-static struct Samplesinterface boxingb_samples_interface =
+static const struct
 {
-	12,
-	boxingb_sample_names
+	float gain;
+	float release;
+	float start_hz;
+	float end_hz;
+	float sweep;
+} boxingb_voice[BOXINGB_VOICES] =
+{
+	{  780, 0.003f, 270,  795, 0.037f }, /* beetle */
+	{ 1550, 0.004f, 1740, 710, 0.037f }, /* dying bug */
+	{  650, 0.025f, 106.3f, 106.3f, 0 }, /* pushing B */
+	{  650, 0.025f, 212.6f, 212.6f, 0 }, /* pushing A */
+	{ 1470, 0.002f, 2750, 760, 0.030f }, /* egg cracking */
+	{ 2900, 0.002f, 190, 2700, 0.055f }, /* chirping birds */
+	{ 6000, 0.230f, 0,      0, 0      }, /* loud explosion */
+	{ 2700, 0.130f, 0,      0, 0      }, /* soft explosion */
+	{ 2850, 0.002f, 450, 1260, 0.013f }, /* cannon */
+	{ 1900, 0.300f, 145,   69, 0.085f }, /* bounce */
+	{ 2800, 0.190f, 1700, 1700, 0     }, /* bell (also 2446 Hz) */
+	{    0, 0.008f, 0,      0, 0      }  /* music (programmable) */
+};
+
+static sound_stream *boxingb_stream;
+static float boxingb_sample_period;
+static float boxingb_attack;
+static float boxingb_release[BOXINGB_VOICES];
+static float boxingb_sweep[BOXINGB_VOICES];
+static float boxingb_noise_fast;
+static float boxingb_noise_slow;
+static float boxingb_noise_gain;
+
+static struct
+{
+	UINT16 music;
+	UINT8 effects;
+	UINT8 direct;
+	UINT8 chirp_shift;
+	UINT32 chirp_clock;
+	UINT32 noise_shift;
+	float noise_fast;
+	float noise_slow;
+	float bell_phase;
+	float level[BOXINGB_VOICES];
+	float phase[BOXINGB_VOICES];
+	float sweep[BOXINGB_VOICES];
+} boxingb;
+
+static float boxingb_phase_step(float phase, float step)
+{
+	phase += step;
+	return phase - (int)phase;
+}
+
+/* Integrate the square wave over one sample, including any edge or wrap. */
+static float boxingb_square(float phase, float next, float step)
+{
+	float before = phase < 0.5f ? phase : 1.0f - phase;
+	float after = next < 0.5f ? next : 1.0f - next;
+
+	return (after - before) / step;
+}
+
+static void boxingb_sound_update(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int length)
+{
+	static const float music_gain[4] = { 4550, 1870, 2680, 0 };
+	stream_sample_t *buffer = outputs[0];
+	unsigned active = boxingb.effects ^ 0xf3;
+	float music_step = (20000000.0f / (4 * 9 * 2 * 4)) * boxingb_sample_period / (4096 - (boxingb.music & 0x0fff));
+	int voice, sample;
+
+	if (!(boxingb.music & 0x4000))
+		active |= 1 << BOXINGB_CANNON;
+	if (!(boxingb.direct & 0x04))
+		active |= 1 << BOXINGB_BOUNCE;
+	if (!(boxingb.direct & 0x08))
+		active |= 1 << BOXINGB_BELL;
+	if (boxingb.music & 0x8000)
+		active |= 1 << BOXINGB_MUSIC;
+
+	memset(buffer, 0, length * sizeof(*buffer));
+
+	/* The two explosion gates feed the same noise source through the
+	   board's low-pass network and have different discharge times. */
+	if ((active & 0xc0) || boxingb.level[BOXINGB_LOUD_EXPLOSION] > 0.25f || boxingb.level[BOXINGB_SOFT_EXPLOSION] > 0.25f)
+	{
+		float loud = active & 0x40 ? boxingb_voice[BOXINGB_LOUD_EXPLOSION].gain : 0;
+		float soft = active & 0x80 ? boxingb_voice[BOXINGB_SOFT_EXPLOSION].gain : 0;
+		float loud_rate = loud ? boxingb_attack : boxingb_release[BOXINGB_LOUD_EXPLOSION];
+		float soft_rate = soft ? boxingb_attack : boxingb_release[BOXINGB_SOFT_EXPLOSION];
+
+		for (sample = 0; sample < length; ++sample)
+		{
+			float noise = boxingb.noise_shift & 1 ? 1.0f : -1.0f;
+			boxingb.noise_shift = (boxingb.noise_shift >> 1) ^ (boxingb.noise_shift & 1 ? 0x80200003U : 0);
+			boxingb.noise_fast += (noise - boxingb.noise_fast) * boxingb_noise_fast;
+			boxingb.noise_slow += (boxingb.noise_fast - boxingb.noise_slow) * boxingb_noise_slow;
+			boxingb.level[BOXINGB_LOUD_EXPLOSION] += (loud - boxingb.level[BOXINGB_LOUD_EXPLOSION]) * loud_rate;
+			boxingb.level[BOXINGB_SOFT_EXPLOSION] += (soft - boxingb.level[BOXINGB_SOFT_EXPLOSION]) * soft_rate;
+			buffer[sample] = boxingb.noise_slow * boxingb_noise_gain * (boxingb.level[BOXINGB_LOUD_EXPLOSION] + boxingb.level[BOXINGB_SOFT_EXPLOSION]);
+		}
+	}
+
+	for (voice = 0; voice < BOXINGB_VOICES; ++voice)
+	{
+		int enabled = (active >> voice) & 1;
+		float target = enabled ? boxingb_voice[voice].gain : 0;
+		float rate = enabled ? boxingb_attack : boxingb_release[voice];
+		float start_step = boxingb_voice[voice].start_hz * boxingb_sample_period;
+		float sweep_step = (boxingb_voice[voice].end_hz - boxingb_voice[voice].start_hz) * boxingb_sample_period;
+
+		if (voice == BOXINGB_LOUD_EXPLOSION || voice == BOXINGB_SOFT_EXPLOSION)
+			continue;
+
+		if (voice == BOXINGB_MUSIC)
+		{
+			/* MEN gates the divide-by-4096 preset counter. The two
+			   attenuator switches have different resistor values. */
+			target = enabled ? music_gain[(boxingb.music >> 12) & 3] : 0;
+			start_step = music_step;
+			if (music_step >= 0.5f)
+				target = 0;
+			rate = target < boxingb.level[voice] ? boxingb_release[voice] : boxingb_attack;
+		}
+
+		if (!target && boxingb.level[voice] <= 0.25f)
+		{
+			boxingb.level[voice] = 0;
+			boxingb.sweep[voice] = 0;
+			continue;
+		}
+
+		for (sample = 0; sample < length; ++sample)
+		{
+			float step, next, wave;
+
+			boxingb.level[voice] += (target - boxingb.level[voice]) * rate;
+			boxingb.sweep[voice] += (enabled - boxingb.sweep[voice]) * boxingb_sweep[voice];
+			step = start_step + sweep_step * boxingb.sweep[voice];
+			if (voice == BOXINGB_CHIRP)
+			{
+				/* U11 clocks from the divide-by-16 sound timebase. */
+				boxingb.chirp_clock += 106;
+				if (boxingb.chirp_clock >= Machine->sample_rate)
+				{
+					UINT8 bits = boxingb.chirp_shift;
+					boxingb.chirp_clock -= Machine->sample_rate;
+					boxingb.chirp_shift = (bits << 1) | (((bits >> 7) ^ (bits >> 3) ^ (bits >> 2) ^ (bits >> 1) ^ 1) & 1);
+				}
+				if (!(boxingb.chirp_shift & 0x80))
+					step *= 0.8f;
+			}
+
+			next = boxingb_phase_step(boxingb.phase[voice], step);
+			if (voice == BOXINGB_DYING || voice == BOXINGB_EGG)
+			{
+				/* The three counter outputs are summed through a resistor ladder. */
+				wave = ((int)(8 * next) * 2 - 7) * (1.0f / 7.0f);
+			}
+			else
+				wave = boxingb_square(boxingb.phase[voice], next, step);
+
+			boxingb.phase[voice] = next;
+
+			if (voice == BOXINGB_CHIRP && !(boxingb.chirp_shift & 0x80))
+				wave *= 0.2f;
+
+			if (voice == BOXINGB_BELL)
+			{
+				float bell_step = 2446 * boxingb_sample_period;
+				float bell_next = boxingb_phase_step(boxingb.bell_phase, bell_step);
+				wave += boxingb_square(boxingb.bell_phase, bell_next, bell_step);
+				boxingb.bell_phase = bell_next;
+			}
+
+			buffer[sample] += wave * boxingb.level[voice];
+		}
+	}
+}
+
+static void *boxingb_sound_start(int clock, const struct CustomSound_interface *config)
+{
+	int rate = Machine->sample_rate;
+	int voice;
+
+	boxingb_sample_period = 1.0f / rate;
+	boxingb_attack = 1.0f - expf(-boxingb_sample_period / 0.001f);
+	boxingb_noise_fast = 1.0f - expf(-boxingb_sample_period / 0.0006f);
+	boxingb_noise_slow = 1.0f - expf(-boxingb_sample_period / 0.0016f);
+	/* Compensate for the bandwidth of the noise source changing with sample rate. */
+	boxingb_noise_gain = 0.8f * sqrtf(2 * rate * (0.0006f + 0.0016f));
+	for (voice = 0; voice < BOXINGB_VOICES; ++voice)
+	{
+		boxingb_release[voice] = 1.0f - expf(-boxingb_sample_period / boxingb_voice[voice].release);
+		boxingb_sweep[voice] = boxingb_voice[voice].sweep ? 1.0f - expf(-boxingb_sample_period / boxingb_voice[voice].sweep) : 0;
+	}
+
+	boxingb_stream = stream_create(0, 1, rate, NULL, boxingb_sound_update);
+	state_save_register_global(boxingb.music);
+	state_save_register_global(boxingb.effects);
+	state_save_register_global(boxingb.direct);
+	state_save_register_global(boxingb.chirp_shift);
+	state_save_register_global(boxingb.chirp_clock);
+	state_save_register_global(boxingb.noise_shift);
+	state_save_register_global(boxingb.noise_fast);
+	state_save_register_global(boxingb.noise_slow);
+	state_save_register_global(boxingb.bell_phase);
+	state_save_register_global_array(boxingb.level);
+	state_save_register_global_array(boxingb.phase);
+	state_save_register_global_array(boxingb.sweep);
+	return &boxingb;
+}
+
+static void boxingb_sound_reset(void *token)
+{
+	stream_update(boxingb_stream, 0);
+	memset(&boxingb, 0, sizeof(boxingb));
+	boxingb.effects = 0xf3;
+	boxingb.music = 0x7fff;
+	boxingb.direct = 0x0c;
+	boxingb.noise_shift = 1;
+}
+
+static const struct CustomSound_interface boxingb_sound_interface =
+{
+	boxingb_sound_start, NULL, boxingb_sound_reset, NULL
 };
 
 static void boxingb_sound_w(UINT8 sound_val, UINT8 bits_changed)
 {
-	/* on the rising edge of bit 0x10, clock bit 0x80 into the shift register */
+	UINT16 music = boxingb.music;
+	UINT8 effects = boxingb.effects;
+	UINT8 direct = sound_val & 0x0c;
+
+	/* U49 and U39 are cascaded. Each strobe copies the corresponding
+	   outputs to its own latch without consuming any serial bits. */
 	if (SOUNDVAL_RISING_EDGE(0x10))
-		current_shift = ((current_shift >> 1) & 0x7fff) | ((sound_val << 8) & 0x8000);
-
-	/* execute on the rising edge of bit 0x02 */
+		current_shift = (current_shift >> 1) | ((sound_val & 0x80) << 8);
 	if (SOUNDVAL_RISING_EDGE(0x02))
-	{
-		/* only the upper 8 bits matter */
-		current_shift >>= 8;
-
-		/* soft explosion - falling edge */
-		if (SHIFTREG_FALLING_EDGE(0x80))
-			sample_start(0, 0, 0);
-
-		/* loud explosion - falling edge */
-		if (SHIFTREG_FALLING_EDGE(0x40))
-			sample_start(1, 1, 0);
-
-		/* chirping birds - 0=on, 1=off */
-		if (SHIFTREG_FALLING_EDGE(0x20))
-			sample_start(2, 2, 0);
-		if (SHIFTREG_RISING_EDGE(0x20))
-			sample_stop(2);
-
-		/* egg cracking - falling edge */
-		if (SHIFTREG_FALLING_EDGE(0x10))
-			sample_start(3, 3, 0);
-
-		/* bug pushing A - rising edge */
-		if (SHIFTREG_RISING_EDGE(0x08))
-			sample_start(4, 4, 0);
-
-		/* bug pushing B - rising edge */
-		if (SHIFTREG_RISING_EDGE(0x04))
-			sample_start(5, 5, 0);
-
-		/* bug dying - falling edge */
-		if (SHIFTREG_FALLING_EDGE(0x02))
-			sample_start(6, 6, 0);
-
-		/* beetle on screen - falling edge */
-		if (SHIFTREG_FALLING_EDGE(0x01))
-			sample_start(7, 7, 0);
-
-		/* remember the previous value */
-		last_shift = current_shift;
-	}
-
-	/* clock music data on the rising edge of bit 0x01 */
+		effects = current_shift >> 8;
 	if (SOUNDVAL_RISING_EDGE(0x01))
+		music = current_shift;
+
+	/* Output gates use the old values until this CPU write takes effect. */
+	if (music != boxingb.music || effects != boxingb.effects || direct != boxingb.direct)
 	{
-		int freq, vol;
-
-		/* start/stop the music sample on the high bit */
-		if (SHIFTREG2_RISING_EDGE(0x8000))
-			sample_start(8, 8, 1);
-		if (SHIFTREG2_FALLING_EDGE(0x8000))
-			sample_stop(8);
-
-		/* set the frequency */
-		freq = 56818.181818 / (4096 - (current_shift & 0xfff));
-		sample_set_freq(8, 44100 * freq / 1050);
-
-		/* set the volume */
-		vol = (~current_shift >> 12) & 3;
-		sample_set_volume(8, vol / 3.0);
-
-        /* cannon - falling edge */
-        if (SHIFTREG2_RISING_EDGE(0x4000))
-        	sample_start(9, 9, 0);
-
-		/* remember the previous value */
-		last_shift2 = current_shift;
-    }
-
-	/* bounce - rising edge */
-	if (SOUNDVAL_RISING_EDGE(0x04))
-		sample_start(10, 10, 0);
-
-	/* bell - falling edge */
-	if (SOUNDVAL_RISING_EDGE(0x08))
-		sample_start(11, 11, 0);
+		stream_update(boxingb_stream, 0);
+		boxingb.music = music;
+		boxingb.effects = effects;
+		boxingb.direct = direct;
+	}
 }
 
 static MACHINE_RESET( boxingb )
@@ -1242,9 +1408,9 @@ MACHINE_DRIVER_START( boxingb_sound )
 
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
-	MDRV_SOUND_ADD(SAMPLES, 0)
-	MDRV_SOUND_CONFIG(boxingb_samples_interface)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
+	MDRV_SOUND_ADD(CUSTOM, 0)
+	MDRV_SOUND_CONFIG(boxingb_sound_interface)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
 
