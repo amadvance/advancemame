@@ -389,6 +389,39 @@ void mips3_add_poll_read(offs_t start, offs_t end)
 	}
 }
 
+/*
+	Idle loop hotspots, from the MAME 0.287 drivers (mips3drc_add_hotspot).
+	The instruction at the virtual address pc, when it is the given opcode,
+	takes the given extra cycles, so the loops that wait for an event take
+	less host time. The interpreter and the recompiler take the same
+	cycles, as the recompiler adds them to the cost of the instruction.
+*/
+#define MIPS3_MAX_HOTSPOTS	16
+static struct { offs_t pc; UINT32 opcode; UINT32 cycles; } hotspot[MIPS3_MAX_HOTSPOTS];
+static int hotspot_count;
+
+void mips3_add_hotspot(offs_t pc, UINT32 opcode, UINT32 cycles)
+{
+	if (hotspot_count < MIPS3_MAX_HOTSPOTS)
+	{
+		hotspot[hotspot_count].pc = pc;
+		hotspot[hotspot_count].opcode = opcode;
+		hotspot[hotspot_count].cycles = cycles;
+		hotspot_count++;
+	}
+}
+
+/* extra cycles of the instruction op at the virtual address pc */
+INLINE UINT32 hotspot_cycles(offs_t pc, UINT32 op)
+{
+	int i;
+
+	for (i = 0; i < hotspot_count; i++)
+		if (hotspot[i].pc == pc && hotspot[i].opcode == op)
+			return hotspot[i].cycles;
+	return 0;
+}
+
 /* recompiler hook (mips3jit.c): a write may hit translated code */
 INLINE void jit_check_write(const void *host);
 static void jit_flush(void);
@@ -724,6 +757,7 @@ static void mips3_init(int index, int clock, const void *_config, int (*irqcallb
 	mips3_set_jit(0);
 	cause_poll_enabled = 0;
 	pollread_count = 0;
+	hotspot_count = 0;
 }
 
 
@@ -2711,6 +2745,10 @@ int mips3_execute(int cycles)
 
 		/* instruction fetch */
 		op = ROPCODE(mips3.pcbase | (mips3.pc & 0xfff));
+
+		/* idle loop hotspot (see mips3_add_hotspot) */
+		if (hotspot_count)
+			mips3_icount -= hotspot_cycles(mips3.ppc, op);
 
 		/* Trap before committing a pending branch so EPC and Cause.BD
 		   still describe a fault in its delay slot. */

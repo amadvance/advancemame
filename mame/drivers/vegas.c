@@ -2978,6 +2978,12 @@ static DRIVER_INIT( gauntleg )
 {
 	dcs2_init(4, 0x0b5d);
 	init_common(MIDWAY_IOASIC_CALSPEED, 340/* 340=39", 322=27", others? */);
+
+	/* idle loop speedups, the hotspots of MAME 0.287 */
+	mips3_add_hotspot(0x80015430, 0x8CC38060, 250);
+	mips3_add_hotspot(0x80015464, 0x3C09801E, 250);
+	mips3_add_hotspot(0x800C8918, 0x8FA2004C, 250);
+	mips3_add_hotspot(0x800C8890, 0x8FA20024, 250);
 }
 
 
@@ -2985,6 +2991,12 @@ static DRIVER_INIT( gauntdl )
 {
 	dcs2_init(4, 0x0b5d);
 	init_common(MIDWAY_IOASIC_GAUNTDL, 346/* 347, others? */);
+
+	/* idle loop speedups, the hotspots of MAME 0.287 */
+	mips3_add_hotspot(0x800158B8, 0x8CC3CC40, 250);
+	mips3_add_hotspot(0x800158EC, 0x3C0C8022, 250);
+	mips3_add_hotspot(0x800D40C0, 0x8FA2004C, 250);
+	mips3_add_hotspot(0x800D4038, 0x8FA20024, 250);
 }
 
 
@@ -2992,6 +3004,9 @@ static DRIVER_INIT( warfa )
 {
 	dcs2_init(4, 0x0b5d);
 	init_common(MIDWAY_IOASIC_MACE, 337/* others? */);
+
+	/* idle loop speedups, the hotspots of MAME 0.287 */
+	mips3_add_hotspot(0x8009436C, 0x0C031663, 250);
 }
 
 
@@ -2999,6 +3014,12 @@ static DRIVER_INIT( tenthdeg )
 {
 	dcs2_init(4, 0x0afb);
 	init_common(MIDWAY_IOASIC_GAUNTDL, 330/* others? */);
+
+	/* idle loop speedups, the hotspots of MAME 0.287 */
+	mips3_add_hotspot(0x80051CD8, 0x0C023C15, 250);
+	mips3_add_hotspot(0x8005E674, 0x3C028017, 250);
+	mips3_add_hotspot(0x8002DBCC, 0x8FA2002C, 250);
+	mips3_add_hotspot(0x80015930, 0x8FC20244, 250);
 }
 
 
