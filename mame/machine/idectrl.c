@@ -168,6 +168,7 @@ struct ide_state
 
 	struct ide_interface *intf;
 	hard_disk_file *	disk;
+	void (*sector_read_filter)(hard_disk_file *disk, UINT32 lba, UINT8 *data);
 	void *	last_status_timer;
 	void *	reset_timer;
 	void *	event_timer[2];
@@ -417,6 +418,11 @@ void ide_set_dma_read_time(int which, double time)
 void ide_set_lba_offset(int which, UINT32 offset)
 {
 	idestate[which].lba_offset = offset;
+}
+
+void ide_set_sector_read_filter(int which, void (*filter)(hard_disk_file *disk, UINT32 lba, UINT8 *data))
+{
+	idestate[which].sector_read_filter = filter;
 }
 
 
@@ -903,6 +909,9 @@ static void read_sector_done(int which)
 	/* if we succeeded, advance to the next sector and set the nice bits */
 	if (count == 1)
 	{
+		if (!ide->verify_only && ide->sector_read_filter)
+			ide->sector_read_filter(ide->disk, lba, ide->buffer);
+
 		/* advance the pointers, unless this is the last sector */
 		/* Gauntlet: Dark Legacy checks to make sure we stop on the last sector */
 		if (ide->sector_count != 1)
