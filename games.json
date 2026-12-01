@@ -26639,7 +26639,7 @@
       "category": "original",
       "genre": "Driving",
       "platform": "Atari / Midway Seattle",
-      "players": 2,
+      "players": 1,
       "release_status": "released",
       "version": null,
       "parent_shortname": null,
@@ -36511,6 +36511,82 @@
     },
     {
       "shortnames": [
+        "cr589fw"
+      ],
+      "title": "CD-ROM Drive Updater 2.0",
+      "year": 1999,
+      "developer": "Konami",
+      "publisher": "Konami",
+      "category": "original",
+      "genre": "Utilities",
+      "platform": "Arcade",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "cr589fw",
+          "title": "CD-ROM Drive Updater 2.0 (700B04)",
+          "language": "English"
+        }
+      ],
+      "description": "Konami's CD-ROM Drive Updater 2.0 (700B04) is a 1999 maintenance utility for the System 573 arcade platform. Distributed as a bootable service disc, it updates the internal firmware of compatible Matsushita (Panasonic) CR-589 CD-ROM drives through the system's ATAPI interface. It is the second preserved edition of Konami's dedicated drive updater, rather than a new System 573 BIOS. Its preservation documents the maintenance of commodity optical drives in commercial arcade equipment.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/ksys573.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "cr589fwa"
+      ],
+      "title": "CD-ROM Drive Updater",
+      "year": 1999,
+      "developer": "Konami",
+      "publisher": "Konami",
+      "category": "original",
+      "genre": "Utilities",
+      "platform": "Arcade",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "cr589fwa",
+          "title": "CD-ROM Drive Updater (700A04)",
+          "language": "English"
+        }
+      ],
+      "description": "The CD-ROM Drive Updater (700A04) is Konami's 1999 service disc for updating the firmware of compatible Matsushita CR-589 optical drives used in its System 573 hardware. It runs on the arcade motherboard and communicates with the drive through the ATAPI interface. This is the earlier preserved edition of the utility, preceding the separately distributed Updater 2.0 (700B04). It is maintenance software, not a playable arcade game.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/ksys573.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "cracksht"
       ],
       "title": "Crackshot",
@@ -37494,8 +37570,8 @@
       "players": 2,
       "release_status": "released",
       "version": null,
-      "parent_shortname": null,
-      "original_game": null,
+      "parent_shortname": "csw2",
+      "original_game": "csw2",
       "variants": [
         {
           "shortname": "crswd2bl",
@@ -42151,6 +42227,51 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/segas32.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "darkhleg"
+      ],
+      "title": "Dark Horse Legend",
+      "year": 1998,
+      "developer": "Konami",
+      "publisher": "Konami",
+      "category": "original",
+      "genre": "Sports",
+      "platform": "Arcade",
+      "players": 2,
+      "release_status": "released",
+      "version": "VER. JAA",
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "darkhleg",
+          "title": "Dark Horse Legend (GX706 VER. JAA)",
+          "region": "North America",
+          "language": "English",
+          "version": "(GX706 VER. JAA)"
+        }
+      ],
+      "description": "Dark Horse Legend is a 3D horse racing game released by Konami in March 1998 for its System 573 hardware. Rather than betting on the outcome of a race, the player takes the role of a jockey, guiding a horse through the field and carefully managing its stamina. The horse can be urged to accelerate, but sustained high speed exhausts it, making the timing of the final sprint particularly important. A separate control changes the camera view.\n\nHorses have individual attributes and improve by earning experience through victories. Players choose their next event from races of varying difficulty, with more demanding competitions offering greater rewards. Finishing first is necessary to progress without continuing. Newspaper-style presentations frame the races and their results, complete with fictional advertisements, giving the career progression an unusually elaborate presentation for a coin-operated racing game.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=darkhleg&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/ksys573.c"
         }
       ],
       "confidence": "verified",
@@ -60221,6 +60342,189 @@
     },
     {
       "shortnames": [
+        "fbait2bc",
+        "bassang2"
+      ],
+      "title": "Fisherman's Bait 2 - A Bass Challenge",
+      "year": 1998,
+      "developer": "Konami",
+      "publisher": "Konami",
+      "category": "original",
+      "genre": "Sports",
+      "platform": "Arcade",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Fisherman's Bait",
+      "variants": [
+        {
+          "shortname": "fbait2bc",
+          "title": "Fisherman's Bait 2 - A Bass Challenge (GE865 VER. UAB)",
+          "region": "North America",
+          "language": "English",
+          "version": "VER. UAB"
+        },
+        {
+          "shortname": "bassang2",
+          "parent_shortname": "fbait2bc",
+          "title": "Bass Angler 2 (GE865 VER. JAA)",
+          "region": "North America",
+          "language": "English",
+          "version": "VER. JAA"
+        }
+      ],
+      "description": "Fisherman's Bait 2: A Bass Challenge, released in July 1998 as Bass Angler 2 in Japan, is Konami's sequel to its freshwater fishing simulator. It retains the dedicated movable reel controller and the original's combination of timed casting, lure manipulation and careful retrieval. Players must entice a largemouth bass to strike, set the hook with a pull of the controller and wind the reel without overstressing the line. Successful catches replenish the arcade timer.\n\nThe sequel broadens the choice of lures and expands the fishing circuit from three lakes to five, adding locations based on Japan's Lake Kitaura and Lake Yamanaka. Alongside the introductory and practice modes, its tournament selects three venues from the expanded circuit. A weigh-in option allows players to advance to the next round early. The game was subsequently adapted for the PlayStation, where it appeared under titles including Big Ol' Bass and Exciting Bass 2.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=fbait2bc&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/ksys573.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "fbaitbc",
+        "bassangl"
+      ],
+      "title": "Fisherman's Bait - A Bass Challenge",
+      "year": 1998,
+      "developer": "Konami",
+      "publisher": "Konami",
+      "category": "original",
+      "genre": "Sports",
+      "platform": "Arcade",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Fisherman's Bait",
+      "variants": [
+        {
+          "shortname": "fbaitbc",
+          "title": "Fisherman's Bait - A Bass Challenge (GE765 VER. UAB)",
+          "region": "North America",
+          "language": "English",
+          "version": "VER. UAB"
+        },
+        {
+          "shortname": "bassangl",
+          "parent_shortname": "fbaitbc",
+          "title": "Bass Angler (GE765 VER. JAA)",
+          "region": "North America",
+          "language": "English",
+          "version": "VER. JAA"
+        }
+      ],
+      "description": "Fisherman's Bait: A Bass Challenge, originally released in Japan as Bass Angler in March 1998, is Konami's freshwater fishing simulator for the System 573. Its cabinet features a movable fishing controller with a working reel handle, vibration feedback and a switch for releasing line. Players choose a fishing spot and lure, time their cast using a power indicator, and manipulate the lure to provoke a strike. An inset view shows its underwater movement, while a tension meter helps players avoid breaking the line during retrieval.\n\nBeginner mode provides instruction on a fictional lake, Training lets players explore individual fishing venues, and Tournament takes them through three lakes based on real Japanese locations: Kawaguchi, Kasumigaura and Biwa. Each tournament round has a preliminary weight requirement followed by a contest in which the player's three heaviest bass contribute to the standings. Landing fish extends the coin-operated time allowance, with an amusing exception to the usual rewards: even discarded boots and cans can earn extra fishing time.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=fbaitbc&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/ksys573.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "fbaitmc",
+        "fbaitmca",
+        "fbaitmcj",
+        "fbaitmcu"
+      ],
+      "title": "Fisherman's Bait - Marlin Challenge",
+      "year": 1999,
+      "developer": "Konami",
+      "publisher": "Konami",
+      "category": "original",
+      "genre": "Sports",
+      "platform": "Arcade",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Fisherman's Bait",
+      "variants": [
+        {
+          "shortname": "fbaitmc",
+          "title": "Fisherman's Bait - Marlin Challenge (GX889 VER. EA)",
+          "region": "North America",
+          "language": "English",
+          "version": "VER. EA"
+        },
+        {
+          "shortname": "fbaitmca",
+          "parent_shortname": "fbaitmc",
+          "title": "Fisherman's Bait - Marlin Challenge (GX889 VER. AA)",
+          "region": "North America",
+          "language": "English",
+          "version": "VER. AA"
+        },
+        {
+          "shortname": "fbaitmcj",
+          "parent_shortname": "fbaitmc",
+          "title": "Fisherman's Bait - Marlin Challenge (GX889 VER. JA)",
+          "region": "North America",
+          "language": "English",
+          "version": "VER. JA"
+        },
+        {
+          "shortname": "fbaitmcu",
+          "parent_shortname": "fbaitmc",
+          "title": "Fisherman's Bait - Marlin Challenge (GX889 VER. UA)",
+          "region": "North America",
+          "language": "English",
+          "version": "VER. UA"
+        }
+      ],
+      "description": "Fisherman's Bait: Marlin Challenge is Konami's 1999 move from freshwater bass angling to offshore sport fishing. The player searches for fish using an electronic fish finder, positions the boat over promising targets and works the lure with a dedicated fishing-reel controller. Once a fish strikes, the player must set the hook, reel it toward the boat and release line when the tension approaches its limit. The on-screen captain provides guidance during the struggle, while successful catches extend the available fishing time.\n\nA tutorial introduces the controls before two main competitions. All Fish Challenge consists of four stages in which the combined weight of any landed species counts toward the target. The more demanding three-stage Billfish Challenge counts only marlin, swordfish and sailfish, rewarding efficient catches of large game fish. The different scoring rules change the strategy from landing numerous manageable fish to pursuing heavier, more valuable specimens.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=fbaitmc&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/ksys573.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "fball"
       ],
       "title": "Fire Ball",
@@ -62877,6 +63181,7 @@
         },
         {
           "shortname": "fixfelng",
+          "parent_shortname": "fixfelc2",
           "title": "Fix-It Felix Jr. (Neo Geo)",
           "developer": "Zanac",
           "publisher": "Zanac"
@@ -85719,7 +86024,7 @@
       "category": "original",
       "genre": "Driving",
       "platform": "Atari / Midway Seattle",
-      "players": 2,
+      "players": 1,
       "release_status": "released",
       "version": null,
       "parent_shortname": null,
@@ -91561,6 +91866,51 @@
     },
     {
       "shortnames": [
+        "jppyex98"
+      ],
+      "title": "Jikkyou Pawafuru Puro Yakyu EX '98",
+      "year": 1998,
+      "developer": "Konami",
+      "publisher": "Konami",
+      "category": "original",
+      "genre": "Sports",
+      "platform": "Arcade",
+      "players": 2,
+      "release_status": "released",
+      "version": "VER. JAA",
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Jikkyou Powerful Pro Yakyuu",
+      "variants": [
+        {
+          "shortname": "jppyex98",
+          "title": "Jikkyou Pawafuru Puro Yakyu EX '98 (GC811 VER. JAA)",
+          "language": "Japanese",
+          "version": "(GC811 VER. JAA)"
+        }
+      ],
+      "description": "Jikkyou Pawafuru Puro Yakyu EX '98 is the July 1998 revision of Konami's arcade adaptation of its Powerful Pro Baseball series. It combines stylized, oversized-headed baseball players with officially licensed Japanese professional baseball teams and athletes. Players compete in conventional baseball matches, taking control of batting, pitching and fielding rather than merely managing a team. The principal change from the earlier EX release is its updated team rosters and player statistics for the 1998 Nippon Professional Baseball season, covering both the Central and Pacific leagues. It retains the System 573 hardware and the original game's cartoon presentation.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=jppyex98&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/ksys573.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "jrpacman",
         "jrpacmbl"
       ],
@@ -94618,6 +94968,51 @@
     },
     {
       "shortnames": [
+        "kicknkick"
+      ],
+      "title": "Kick & Kick",
+      "year": 2001,
+      "developer": "Konami",
+      "publisher": "Konami",
+      "category": "original",
+      "genre": "Sports",
+      "platform": "Arcade",
+      "players": 1,
+      "release_status": "released",
+      "version": "VER. EAA",
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "kicknkick",
+          "title": "Kick & Kick (GNA36 VER. EAA)",
+          "region": "North America",
+          "language": "English",
+          "version": "(GNA36 VER. EAA)"
+        }
+      ],
+      "description": "Kick & Kick is a physical soccer attraction released by Konami in Europe in March 2001, following the Japanese Football Masters of 2000. Instead of operating an ordinary joystick, the player kicks a real football toward the cabinet. Sensors measure the direction and strength of the kick, translating the movement into an on-screen shot. The System 573 electronics thus turn a player's actual kicking technique into the game's principal input.\n\nThree types of competition test different abilities: Set Play presents goal-scoring situations, Kick Target challenges the player to hit designated targets, and Power emphasizes the force of the shot. Rather than simulating a complete football match, Kick & Kick focuses on the physical skill of striking the ball and improving recorded performances.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=kicknkick&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/ksys573.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "kicknrun",
         "mexico86"
       ],
@@ -97631,6 +98026,95 @@
       "research_notes": [
         "Exact release year is not established."
       ]
+    },
+    {
+      "shortnames": [
+        "konam80s",
+        "konam80a",
+        "konam80j",
+        "konam80k",
+        "konam80u"
+      ],
+      "title": "Konami 80's AC Special",
+      "year": 1998,
+      "developer": "Konami",
+      "publisher": "Konami",
+      "category": "original",
+      "genre": "MultiGame",
+      "platform": "Arcade",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "konam80s",
+          "title": "Konami 80's AC Special (GC826 VER. EAA)",
+          "region": "North America",
+          "language": "English",
+          "version": "VER. EAA"
+        },
+        {
+          "shortname": "konam80a",
+          "parent_shortname": "konam80s",
+          "title": "Konami 80's AC Special (GC826 VER. AAA)",
+          "region": "North America",
+          "language": "English",
+          "version": "VER. AAA"
+        },
+        {
+          "shortname": "konam80j",
+          "parent_shortname": "konam80s",
+          "title": "Konami 80's Gallery (GC826 VER. JAA)",
+          "region": "North America",
+          "language": "English",
+          "version": "VER. JAA"
+        },
+        {
+          "shortname": "konam80k",
+          "parent_shortname": "konam80s",
+          "title": "Konami 80's AC Special (GC826 VER. KAA)",
+          "region": "North America",
+          "language": "English",
+          "version": "VER. KAA"
+        },
+        {
+          "shortname": "konam80u",
+          "parent_shortname": "konam80s",
+          "title": "Konami 80's AC Special (GC826 VER. UAA)",
+          "region": "North America",
+          "language": "English",
+          "version": "VER. UAA"
+        }
+      ],
+      "description": "Konami 80's AC Special is a ten-game arcade compilation released in 1998, known in Japan as Konami 80's Arcade Gallery. It brings together Scramble (1981), Super Cobra (1981), Pooyan (1982), Time Pilot (1982), Gyruss (1983), Roc'n Rope (1983), Circus Charlie (1984), Road Fighter (1984), Yie Ar Kung-Fu (1985) and Shao-Lin's Road (1985), also known as Kicker in North America. The selection spans aerial shooters, martial arts, racing and platform action, illustrating the breadth of Konami's early arcade catalogue.\n\nUnlike later home-console retro collections, this compilation was itself designed as a coin-operated arcade release, with a vertical monitor and shared joystick-and-button controls. Its System 573 hardware consolidated titles originally built for different arcade boards into a single installation. Following Namco's mid-1990s Classic Collection releases, it was an early example of established arcade publishers returning their own vintage catalogues to amusement centers. A PlayStation adaptation followed in 1999, under the title Konami Arcade Classics in North America.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Konami_80%27s_Arcade_Gallery"
+        },
+        {
+          "type": "reference",
+          "url": "https://tcrf.net/Konami_80's_AC_Special"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=konam80s&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/ksys573.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
     },
     {
       "shortnames": [
@@ -105150,7 +105634,7 @@
       "category": "original",
       "genre": "Fighter",
       "platform": "Atari / Midway Seattle",
-      "players": 4,
+      "players": 2,
       "release_status": "released",
       "version": null,
       "parent_shortname": null,
@@ -147187,6 +147671,55 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/konamigv.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "powyakex"
+      ],
+      "title": "Jikkyou Pawafuru Puro Yakyu EX",
+      "year": 1998,
+      "developer": "Konami",
+      "publisher": "Konami",
+      "category": "original",
+      "genre": "Sports",
+      "platform": "Arcade",
+      "players": 2,
+      "release_status": "released",
+      "version": "VER. JAB",
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Jikkyou Powerful Pro Yakyuu",
+      "variants": [
+        {
+          "shortname": "powyakex",
+          "title": "Jikkyou Pawafuru Puro Yakyu EX (GX802 VER. JAB)",
+          "language": "Japanese",
+          "version": "(GX802 VER. JAB)"
+        }
+      ],
+      "description": "Jikkyou Pawafuru Puro Yakyu EX, also known as Powerful Pro Baseball EX, is a Japanese arcade baseball game released by Konami in April 1998. It adapts the 1997 edition of the company's long-running Powerful Pro Baseball series to the PlayStation-derived System 573 hardware. Its distinctive large-headed characters represent licensed Japanese professional baseball players, combining a deliberately cartoonish appearance with the familiar contest between pitcher, batter and fielders. The arcade version uses a joystick and three action buttons and was followed in July by EX '98, a roster update reflecting the new baseball season.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=powyakex&arcade_only=0&autosearch=1"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=powyakex&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/ksys573.c"
         }
       ],
       "confidence": "verified",
@@ -190979,6 +191512,72 @@
     },
     {
       "shortnames": [
+        "strgchmp",
+        "hndlchmp",
+        "hndlchmpj"
+      ],
+      "title": "Steering Champ",
+      "year": 1997,
+      "developer": "Konami",
+      "publisher": "Konami",
+      "category": "original",
+      "genre": "Multiplay",
+      "platform": "Arcade",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "strgchmp",
+          "title": "Steering Champ (GQ710 97/12/18 VER. UAA)",
+          "region": "North America",
+          "language": "English",
+          "version": "VER. UAA"
+        },
+        {
+          "shortname": "hndlchmp",
+          "parent_shortname": "strgchmp",
+          "title": "Handle Champ (GQ710 97/12/18 VER. SAA)",
+          "region": "North America",
+          "language": "English",
+          "version": "VER. SAA"
+        },
+        {
+          "shortname": "hndlchmpj",
+          "parent_shortname": "strgchmp",
+          "title": "Handle Champ (GQ710 1997/12/08 VER. JAB)",
+          "language": "Japanese",
+          "version": "VER. JAB"
+        }
+      ],
+      "description": "Steering Champ, known as Handle Champ in Japan and South Korea, is Konami's 1997 variation on the competitive minigame format associated with Bishi Bashi. Its cabinet provides two steering wheels with accelerator pedals and horn buttons, but the seventeen challenges go far beyond ordinary driving. Players steer a car into bowling pins, tilt a maze to guide a miniature vehicle, race through hazardous courses and even control an elephant. Each new event requires a different interpretation of the same physical controls.\n\nSolo play sets score or performance targets, while two players can compete directly in the short challenges. Completing the full sequence begins another cycle at increased difficulty. The game's preservation has an unusual history: in 2012, a Gachaga Champ board was discovered with an older copy of Handle Champ still installed in its internal flash memory. Reinitializing the saved configuration and attaching the original style of driving controls allowed the rare program to run again.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://tcrf.net/Steering_Champ"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=strgchmp&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/ksys573.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "strhoop"
       ],
       "title": "Street Hoop / Street Slam / Dunk Dream",
@@ -195365,6 +195964,37 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/ssv.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "sys573"
+      ],
+      "title": "System 573 BIOS",
+      "year": 1997,
+      "developer": "Konami",
+      "publisher": "Konami",
+      "category": "original",
+      "genre": "System",
+      "platform": "Arcade",
+      "players": null,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "description": "The Konami System 573 is a modular arcade hardware platform dating to 1997, built around Sony's original PlayStation architecture. It combines a MIPS R3000A-compatible processor, dedicated graphics and geometry circuitry, and the PlayStation SPU sound processor with arcade-specific input and output interfaces. An IDE/ATAPI connection supports a CD-ROM drive, while onboard rewritable flash memory and PCMCIA expansion slots provide additional storage. A removable security cartridge handles software authentication and configuration data.\n\nThe motherboard accommodates conventional JAMMA wiring and JVS communication, with optional expansion boards for analog controls, digital audio and specialized cabinet peripherals. Its firmware combines a modified PlayStation kernel with Konami's own startup program, handling hardware initialization, boot media and system checks. The BIOS set preserves several versions of this firmware, including the 700A01 and 700B01 revisions, and represents the platform's underlying startup environment rather than a standalone playable program.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/ksys573.c"
         }
       ],
       "confidence": "verified",
@@ -212806,7 +213436,7 @@
       "category": "original",
       "genre": "Driving",
       "platform": "Atari / Midway Seattle",
-      "players": 2,
+      "players": 1,
       "release_status": "released",
       "version": null,
       "parent_shortname": null,
