@@ -3419,13 +3419,15 @@ static INT32 lfb_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask,
 			/* make sure we care about this pixel */
 			if (mask & 0x0f)
 			{
-				INT64 iterw = sw[pixel] << (30-16);
+				/* the written depth is the most significant fractional part of W, */
+				/* or zaColor if selected */
+				INT64 iterw = LFBMODE_WRITE_W_SELECT(v->reg[lfbMode].u) ? (UINT32)(extra.zacolor << 16) : (UINT32)sw[pixel] << 16;
 				INT32 iterz = sw[pixel] << 12;
 
 				++pixels;
 
 				/* pixel pipeline part 1 handles depth testing and stippling */
-				PIXEL_PIPELINE_BEGIN(&extra, x, y, scry, extra.fbzcp, extra.fbzmode, iterz, iterw);
+				PIXEL_PIPELINE_BEGIN_LFB(&extra, x, y, scry, extra.fbzmode, sw[pixel]);
 
 				/* use the RGBA we stashed above */
 				r = sr[pixel];
