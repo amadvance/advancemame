@@ -149,10 +149,12 @@ static void map_dram(void)
 
 		if (size > dram[i].size)
 		{
-			UINT32 *data = auto_malloc(size);
-			memset(data, 0, size);
-			if (dram[i].size)
-				memcpy(data, dram[i].data, dram[i].size);
+			/* The reset clears the window registers. The RAM itself must
+			   survive so the BIOS can map the existing banks again. */
+			UINT32 *data = realloc(dram[i].data, size);
+			if (!data)
+				fatalerror("Unable to allocate %u bytes for Eagle DRAM bank %d", size, i);
+			memset(data + dram[i].size / sizeof(*data), 0, size - dram[i].size);
 			dram[i].data = data;
 			dram[i].size = size;
 		}
@@ -935,9 +937,18 @@ static void cotw_calibration_filter(hard_disk_file *disk, UINT32 lba, UINT8 *dat
 	memcpy(data, record + offset, COTW_SECTOR_BYTES);
 }
 
+static void free_dram(void)
+{
+	int i;
+
+	for (i = 0; i < ARRAY_LENGTH(dram); i++)
+		free(dram[i].data);
+}
+
 static MACHINE_START( iteagle )
 {
 	memset(dram, 0, sizeof(dram));
+	add_exit_callback(free_dram);
 	dma_timer = timer_alloc(nile_dma);
 	disk_present = get_disk_handle(0) != NULL;
 	if (disk_present)
