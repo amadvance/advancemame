@@ -3091,7 +3091,7 @@ while (0)
  *
  *************************************/
 
-#define PIXEL_PIPELINE_BEGIN(VV, XX, YY, SCRY, FBZCOLORPATH, FBZMODE, ITERZ, ITERW)	\
+#define PIXEL_PIPELINE_SETUP(VV, XX, YY, SCRY, FBZMODE)							\
 do 																				\
 {																				\
 	INT32 depthval, wfloat;														\
@@ -3135,52 +3135,10 @@ do 																				\
 				goto skipdrawdepth;												\
 			}																	\
 		}																		\
-	}																			\
-																				\
-	/* compute "floating point" W value (used for depth and fog) */				\
-	if ((ITERW) & U64(0xffff00000000))											\
-		wfloat = 0x0000;														\
-	else																		\
-	{																			\
-		UINT32 temp = (UINT32)(ITERW);											\
-		if ((temp & 0xffff0000) == 0)											\
-			wfloat = 0xffff;													\
-		else																	\
-		{																		\
-			int exp = count_leading_zeros(temp);								\
-			wfloat = ((exp << 12) | ((~temp >> (19 - exp)) & 0xfff)) + 1;		\
-		}																		\
-	}																			\
-																				\
-	/* compute depth value (W or Z) for this pixel */							\
-	if (FBZMODE_WBUFFER_SELECT(FBZMODE) == 0)									\
-		CLAMPED_Z(ITERZ, FBZCOLORPATH, depthval);								\
-	else if (FBZMODE_DEPTH_FLOAT_SELECT(FBZMODE) == 0)							\
-		depthval = wfloat;														\
-	else																		\
-	{																			\
-		if ((ITERZ) & 0xf0000000)												\
-			depthval = 0x0000;													\
-		else																	\
-		{																		\
-			UINT32 temp = (ITERZ) << 4;											\
-			if ((temp & 0xffff0000) == 0)										\
-				depthval = 0xffff;												\
-			else																\
-			{																	\
-				int exp = count_leading_zeros(temp);							\
-				depthval = ((exp << 12) | ((~temp >> (19 - exp)) & 0xfff)) + 1;	\
-			}																	\
-		}																		\
-	}																			\
-																				\
-	/* add the bias */															\
-	if (FBZMODE_ENABLE_DEPTH_BIAS(FBZMODE))										\
-	{																			\
-		depthval += (INT16)(VV)->zacolor;									\
-		CLAMP(depthval, 0, 0xffff);												\
-	}																			\
-																				\
+	}
+
+
+#define PIXEL_PIPELINE_DEPTH_TEST(VV, XX, FBZMODE)								\
 	/* handle depth buffer testing */											\
 	if (FBZMODE_ENABLE_DEPTHBUF(FBZMODE))										\
 	{																			\
@@ -3245,6 +3203,75 @@ do 																				\
 				break;															\
 		}																		\
 	}
+
+
+#define PIXEL_PIPELINE_BEGIN(VV, XX, YY, SCRY, FBZCOLORPATH, FBZMODE, ITERZ, ITERW)	\
+	PIXEL_PIPELINE_SETUP(VV, XX, YY, SCRY, FBZMODE)								\
+																				\
+	/* compute "floating point" W value (used for depth and fog) */				\
+	if ((ITERW) & U64(0xffff00000000))											\
+		wfloat = 0x0000;														\
+	else																		\
+	{																			\
+		UINT32 temp = (UINT32)(ITERW);											\
+		if ((temp & 0xffff0000) == 0)											\
+			wfloat = 0xffff;													\
+		else																	\
+		{																		\
+			int exp = count_leading_zeros(temp);								\
+			wfloat = ((exp << 12) | ((~temp >> (19 - exp)) & 0xfff)) + 1;		\
+		}																		\
+	}																			\
+																				\
+	/* compute depth value (W or Z) for this pixel */							\
+	if (FBZMODE_WBUFFER_SELECT(FBZMODE) == 0)									\
+		CLAMPED_Z(ITERZ, FBZCOLORPATH, depthval);								\
+	else if (FBZMODE_DEPTH_FLOAT_SELECT(FBZMODE) == 0)							\
+		depthval = wfloat;														\
+	else																		\
+	{																			\
+		if ((ITERZ) & 0xf0000000)												\
+			depthval = 0x0000;													\
+		else																	\
+		{																		\
+			UINT32 temp = (ITERZ) << 4;											\
+			if ((temp & 0xffff0000) == 0)										\
+				depthval = 0xffff;												\
+			else																\
+			{																	\
+				int exp = count_leading_zeros(temp);							\
+				depthval = ((exp << 12) | ((~temp >> (19 - exp)) & 0xfff)) + 1;	\
+			}																	\
+		}																		\
+	}																			\
+																				\
+	/* add the bias */															\
+	if (FBZMODE_ENABLE_DEPTH_BIAS(FBZMODE))										\
+	{																			\
+		depthval += (INT16)(VV)->zacolor;									\
+		CLAMP(depthval, 0, 0xffff);												\
+	}																			\
+																				\
+	PIXEL_PIPELINE_DEPTH_TEST(VV, XX, FBZMODE)
+
+
+#define PIXEL_PIPELINE_BEGIN_LFB(VV, XX, YY, SCRY, FBZMODE, DEPTH)				\
+	PIXEL_PIPELINE_SETUP(VV, XX, YY, SCRY, FBZMODE)								\
+																				\
+	/* the pipelined LFB writes test and store the written depth as is, */		\
+	/* without the W/Z conversion and the depth bias; converting it made */		\
+	/* the Golden Tee Fore! golfer fail the depth test and disappear */			\
+	depthval = (DEPTH);															\
+																				\
+	/* the fog table is indexed by the written depth, with the bias */			\
+	wfloat = depthval;															\
+	if (FBZMODE_ENABLE_DEPTH_BIAS(FBZMODE))										\
+	{																			\
+		wfloat += (INT16)(VV)->zacolor;											\
+		CLAMP(wfloat, 0, 0xffff);												\
+	}																			\
+																				\
+	PIXEL_PIPELINE_DEPTH_TEST(VV, XX, FBZMODE)
 
 
 #define PIXEL_PIPELINE_END(VV, XX, YY, dest, depth, FBZMODE, FBZCOLORPATH, ALPHAMODE, FOGMODE, ITERZ, ITERW, ITERAXXX) \
