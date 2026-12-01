@@ -50,7 +50,7 @@
 
 struct os_context {
 	int is_quit; /**< Is termination requested. */
-	char title_buffer[128]; /**< Title of the window. */
+	char title_buffer[256]; /**< Title of the window. */
 	HHOOK g_hKeyboardHook;
 	STICKYKEYS g_StartupStickyKeys;
 	TOGGLEKEYS g_StartupToggleKeys;
