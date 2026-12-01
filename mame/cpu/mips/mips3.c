@@ -432,7 +432,7 @@ INLINE struct mips3_fastram *find_fastram(offs_t address)
 	int i;
 
 	/* most accesses hit the same region as the previous one */
-	if (address - r->start <= r->end - r->start)
+	if (fastram_count && address - r->start <= r->end - r->start)
 		return r;
 	for (i = 0; i < fastram_count; i++)
 		if (address - fastram[i].start <= fastram[i].end - fastram[i].start)
@@ -559,6 +559,15 @@ void mips3_add_fastram_wait(offs_t start, offs_t end, int readonly, void *base, 
 void mips3_add_fastram(offs_t start, offs_t end, int readonly, void *base)
 {
 	mips3_add_fastram_wait(start, end, readonly, base, 0);
+}
+
+void mips3_clear_fastram(void)
+{
+	/* A controller can move a bank while translated code still references it. */
+	jit_flush();
+	fastram_count = 0;
+	fastram_has_wait = 0;
+	fastram_last = &fastram[0];
 }
 
 static void update_fastram_regions(UINT32 select)

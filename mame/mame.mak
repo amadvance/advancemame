@@ -829,6 +829,7 @@ $(OBJ)/itech.a: \
 	$(OBJ)/drivers/capbowl.o $(OBJ)/vidhrdw/capbowl.o \
 	$(OBJ)/drivers/itech8.o $(OBJ)/machine/slikshot.o $(OBJ)/vidhrdw/itech8.o \
 	$(OBJ)/drivers/itech32.o $(OBJ)/vidhrdw/itech32.o \
+	$(OBJ)/drivers/iteagle.o $(OBJ)/sndhrdw/iteagle.o \
 
 $(OBJ)/jaleco.a: \
 	$(OBJ)/drivers/aeroboto.o $(OBJ)/vidhrdw/aeroboto.o \
@@ -1694,6 +1695,8 @@ $(OBJ)/cv1k.a: $(OBJ)/drivers/cv1k.o $(OBJ)/machine/cv1k_flash.o $(OBJ)/machine/
 
 
 $(OBJ)/sndhrdw/mw8080bw.o: mame/sound/mw_discrete.h
+$(OBJ)/drivers/iteagle.o $(OBJ)/sndhrdw/iteagle.o: mame/includes/iteagle.h
+$(OBJ)/vidhrdw/voodoo.o: mame/vidhrdw/vooddefs.h
 
 $(OBJ)/drivers/stv.o: mame/machine/stvrax.h
 $(OBJ)/cpu/adsp2100/adsp2100.o: mame/cpu/adsp2100/2100ops.c

@@ -980,8 +980,8 @@ static const UINT8 dither_matrix_4x4[16] =
 
 static const UINT8 dither_matrix_2x2[4] =
 {
-	 2, 10,
-	14,  6
+	 8, 10,
+	11,  9
 };
 
 
