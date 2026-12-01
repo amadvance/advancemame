@@ -3663,6 +3663,15 @@ static void take_interrupt(void)
 	{
 		int irq_vector;
 
+		/* The line state is updated through the deferred input event queue, so after
+		 * a RETI it can still be asserted for a request that was just acknowledged.
+		 * Acknowledging it would fetch a vector from no device and jump to garbage. */
+		if (Z80.daisy && z80daisy_update_irq_state(Z80.daisy) == CLEAR_LINE)
+		{
+			Z80.irq_state = CLEAR_LINE;
+			return;
+		}
+
 		/* there isn't a valid previous program counter */
 		PRVPC = -1;
 
