@@ -642,7 +642,7 @@ int os_main(int argc, char* argv[])
 	const char* section_map[32];
 	unsigned section_mac;
 	const mame_game* parent;
-	char buffer[128];
+	char buffer[256];
 	char cfg_buffer[512];
 	const char* control;
 
@@ -974,7 +974,10 @@ int os_main(int argc, char* argv[])
 
 	log_std(("emu: os_inner_init()\n"));
 
-	if (os_inner_init(ADV_TITLE) != 0) {
+	/* use the game description as window title */
+	snprintf(buffer, sizeof(buffer), "%s - %s", mame_game_description(option.game), ADV_TITLE);
+
+	if (os_inner_init(buffer) != 0) {
 		goto err_os;
 	}
 
