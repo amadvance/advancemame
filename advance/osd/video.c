@@ -510,6 +510,12 @@ static void video_command(struct advance_video_context* context, struct advance_
 
 		hardware_script_info(0, 0, 0, buffer);
 
+		/* rendering of the emulated graphics hardware, it changes with misc_render auto */
+		if (mame_ui_render_supported()) {
+			snprintf(buffer + l, sizeof(buffer) - l, " %s", context->state.render_fast_flag ? "fast" : "accurate");
+			l = strlen(buffer);
+		}
+
 #if defined(USE_SMP) && defined(_OPENMP)
 		snprintf(buffer + l, sizeof(buffer) - l, " omp %d/%d", context->state.thread_emu_omp_threads, context->state.thread_video_omp_threads);
 #endif

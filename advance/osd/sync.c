@@ -301,6 +301,70 @@ static void video_skip_recompute(struct advance_video_context* context, struct a
 	log_debug(("advance:skip: cycle %d/%d\n", context->state.skip_level_full, context->state.skip_level_skip));
 }
 
+/**
+ * Set the rendering of the emulated graphics hardware.
+ */
+static void video_render_set(struct advance_video_context* context, adv_bool fast_flag, double load)
+{
+	if (context->state.render_fast_flag == fast_flag)
+		return;
+
+	context->state.render_fast_flag = fast_flag;
+
+	mame_ui_render_accurate_set(!fast_flag);
+
+	log_std(("advance:render: %s at frame %u, load %g\n", fast_flag ? "fast" : "accurate", context->state.frame_counter, load));
+}
+
+/**
+ * Select the rendering for misc_render auto.
+ * The rendering quality is reduced before skipping frames: the accurate
+ * rendering is dropped when the frame doesn't fit in the frame time, and
+ * it's restored when the fast rendering leaves a margin of 10%. The margin
+ * and the delay of the time estimation are the hysteresis that avoids
+ * frequent switches.
+ * \return If the fast rendering was just selected, and the frameskip must not be
+ * recomputed with the time estimation that still measures the accurate rendering.
+ */
+static adv_bool video_render_recompute(struct advance_video_context* context, struct advance_estimate_context* estimate_context)
+{
+	double step = context->state.skip_step;
+	double full;
+	double skip;
+
+	/* without an emulated hardware that uses the rendering, switching it */
+	/* has no effect, and would only delay the frameskip */
+	if (CONTEXT.global.config.render != RENDER_AUTO || !mame_ui_render_supported())
+		return 0;
+
+	/* the startup and the turbo don't need quality */
+	if (context->state.fastest_flag || context->state.turbo_flag) {
+		video_render_set(context, 1, 0);
+		return 0;
+	}
+
+	/* the performance measure uses a fixed rendering */
+	if (context->state.measure_flag) {
+		video_render_set(context, 0, 0);
+		return 0;
+	}
+
+	video_time(context, estimate_context, &full, &skip);
+
+	if (!context->state.render_fast_flag) {
+		if (full >= step) {
+			video_render_set(context, 1, full / step);
+			return 1;
+		}
+	} else {
+		/* with this margin the frameskip is not active, as it requires full >= step */
+		if (full < 0.90 * step)
+			video_render_set(context, 0, full / step);
+	}
+
+	return 0;
+}
+
 static double video_frame_wait(double current, double expected)
 {
 	while (current < expected) {
@@ -511,8 +575,9 @@ static void video_frame_skip(struct advance_video_context* context, struct advan
 			/* restart the full/skip sequence */
 			context->state.skip_level_counter = 0;
 
-			/* recompute the frameskip */
-			if (!context->state.fastest_flag
+			/* recompute the rendering and the frameskip */
+			if (!video_render_recompute(context, estimate_context)
+				&& !context->state.fastest_flag
 				&& !context->state.measure_flag
 				&& (context->state.turbo_flag || context->config.frameskip_auto_flag)) {
 				video_skip_recompute(context, estimate_context);
@@ -525,6 +590,12 @@ static void video_frame_skip(struct advance_video_context* context, struct advan
 
 static void video_frame_skip_none(struct advance_video_context* context, struct advance_estimate_context* estimate_context)
 {
+	/* without throttle the time estimation is meaningless, the snapshots and the */
+	/* speed measures of debug_snap_step and debug_exit need a fixed rendering, */
+	/* and the video recording needs the best quality */
+	if (CONTEXT.global.config.render == RENDER_AUTO)
+		video_render_set(context, 0, 0);
+
 	context->state.skip_step = 1.0 / context->state.game_fps;
 	context->state.skip_flag = 0;
 	context->state.skip_level_counter = 0;

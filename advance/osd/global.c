@@ -1263,7 +1263,8 @@ static adv_conf_enum_int OPTION_DIFFICULTY[] = {
 
 static adv_conf_enum_int OPTION_RENDER[] = {
 	{ "fast", RENDER_FAST },
-	{ "accurate", RENDER_ACCURATE }
+	{ "accurate", RENDER_ACCURATE },
+	{ "auto", RENDER_AUTO }
 };
 
 static adv_conf_enum_int OPTION_RESTORE[] = {
@@ -1295,7 +1296,7 @@ adv_error advance_global_init(struct advance_global_context* context, adv_conf* 
 	conf_bool_register_default(cfg_context, "misc_mutedemo", 0);
 	conf_bool_register_default(cfg_context, "misc_jit", 1);
 	conf_bool_register_default(cfg_context, "misc_slowdown", 1);
-	conf_int_register_enum_default(cfg_context, "misc_render", conf_enum(OPTION_RENDER), RENDER_FAST);
+	conf_int_register_enum_default(cfg_context, "misc_render", conf_enum(OPTION_RENDER), RENDER_AUTO);
 	conf_float_register_limit_default(cfg_context, "display_pausebrightness", 0.0, 1.0, 1.0);
 
 #ifdef USE_LCD

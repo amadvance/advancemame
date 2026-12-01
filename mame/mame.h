@@ -231,7 +231,8 @@ struct _global_options
 	int		debug_depth;	/* requested depth of debugger bitmap */
 
 	const char *controller;	/* controller-specific cfg to load */
-	int		render_accurate;	/* 1 to render the graphics as the original hardware, 0 to simplify it for the speed */
+	int		render_accurate;	/* 1 to render the graphics as the original hardware, 0 to simplify it for the speed, it changes while running */
+	int		render_supported;	/* set to 1 by the emulated graphics hardware that changes its rendering with render_accurate */
 
 #ifdef MESS
 	UINT32	ram;

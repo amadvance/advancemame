@@ -828,6 +828,9 @@ struct advance_video_state_context {
 	unsigned skip_level_combine_counter; /**< Counter of slow frame before decreasing the combine effect. */
 	unsigned skip_level_combine_total; /**< Total counter of slow frame before decreasing the combine effect. */
 
+	/* Rendering */
+	adv_bool render_fast_flag; /**< If the emulated graphics hardware is using the fast rendering. */
+
 	int latency_diff; /**< Current sound latency error in samples. */
 
 #ifdef USE_SMP
@@ -1017,6 +1020,7 @@ adv_bool advance_video_is_programmable(const struct advance_video_context* conte
 /*@{*/
 #define RENDER_FAST 0 /**< Simplify the rendering for the speed. */
 #define RENDER_ACCURATE 1 /**< Render as the original hardware. */
+#define RENDER_AUTO 2 /**< Render as the original hardware if there is enough time, otherwise simplify it. */
 /*@}*/
 
 /** Language. */

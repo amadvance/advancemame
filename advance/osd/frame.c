@@ -1151,6 +1151,9 @@ static adv_error video_init_state(struct advance_video_context* context, struct 
 	context->state.fastest_flag = 0; /* not active until the first reset call */
 
 	context->state.measure_flag = 0; /* not active until the first reset call */
+
+	/* the same initial rendering set in options.render_accurate */
+	context->state.render_fast_flag = CONTEXT.global.config.render == RENDER_FAST;
 	context->state.measure_start = 0;
 	context->state.measure_stop = 0;
 
