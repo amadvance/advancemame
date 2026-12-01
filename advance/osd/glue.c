@@ -1982,13 +1982,29 @@ unsigned glue_port_seq_end(unsigned type)
 }
 
 /**
+ * Check if a MAME port type is a pedal.
+ * The MAME core moves the pedals only in the negative range, so they are
+ * pressed with the decrement sequence and released with the increment one.
+ * The first sequence of a pedal, named "push", must then be the decrement one.
+ */
+static adv_bool port_type_is_pedal(unsigned type)
+{
+	return type == IPT_PEDAL || type == IPT_PEDAL2 || type == IPT_PEDAL3;
+}
+
+/**
  * Return the sequence type of the specified index.
  * \param type Type of the port.
  * \param index Index of the port. The index must be from glue_port_seq_begin() to glue_port_seq_end() - 1;
  */
 int glue_port_seqtype(unsigned type, unsigned index)
 {
-	if (port_type_is_analog(type)) {
+	if (port_type_is_pedal(type)) {
+		switch (index) {
+		case 0 : return SEQ_TYPE_DECREMENT;
+		case 1 : return SEQ_TYPE_INCREMENT;
+		}
+	} else if (port_type_is_analog(type)) {
 		switch (index) {
 		case 0 : return SEQ_TYPE_INCREMENT;
 		case 1 : return SEQ_TYPE_DECREMENT;
@@ -2114,7 +2130,21 @@ unsigned glue_port_convert(unsigned type, unsigned player, unsigned seqtype, con
 		return glue_other_find(name);
 	}
 
-	if (port_type_is_analog(type)) {
+	if (port_type_is_pedal(type)) {
+		/* the "push" sequence of a pedal is the decrement one, see port_type_is_pedal() */
+		switch (seqtype) {
+		case SEQ_TYPE_STANDARD :  /* used for the mame_analog port */
+		case SEQ_TYPE_DECREMENT :
+			index = 0;
+			break;
+		case SEQ_TYPE_INCREMENT :
+			index = 1;
+			break;
+		default :
+			log_std(("ERROR:glue: convert unsupported SEQ_TYPE_ constant %d\n", seqtype));
+			return 0;
+		}
+	} else if (port_type_is_analog(type)) {
 		switch (seqtype) {
 		case SEQ_TYPE_STANDARD :  /* used for the mame_analog port */
 		case SEQ_TYPE_INCREMENT :
