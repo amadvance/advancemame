@@ -2082,6 +2082,9 @@ static void te_prepare_texture(void)
 	m_texture.texel_shift = (8U - m_texture.texel_depth) & 7;
 
 	m_texture.filter = (address >> TXTADDRCNTL_R12FILTERSEL_SHIFT) & TXTADDRCNTL_FILTERSEL_MASK;
+	/* the fast rendering point samples the filtered textures, see misc_render */
+	if (!options.render_accurate)
+		m_texture.filter = TXTADDRCNTL_FILTERSEL_POINT;
 	m_texture.pip_offset = pip & TXTPIPCNTL_INDEX_OFFSET;
 	m_texture.ssb_select = (pip & TXTPIPCNTL_SSBSEL_MASK) >> TXTPIPCNTL_SSBSEL_SHIFT;
 	m_texture.color_select = (pip & TXTPIPCNTL_COLORSEL_MASK) >> TXTPIPCNTL_COLORSEL_SHIFT;
@@ -3739,6 +3742,9 @@ void m2_te_init(int defer_draws)
 	memset(m_tram, 0, sizeof(m_tram));
 	memset(m_pipram, 0, sizeof(m_pipram));
 	m2_te_reset();
+
+	/* the texture filter changes with options.render_accurate */
+	options.render_supported = 1;
 }
 
 READ64_HANDLER( m2_te_tram_r )
