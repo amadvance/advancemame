@@ -2186,11 +2186,24 @@ Configuration
 	sampled, ignoring the bilinear filter requested by the game, so
 	the close textures look blocky.
 
-	:misc_render fast | accurate
+	:misc_render fast | accurate | auto
 
 	Options:
-		fast - Simplify the rendering for the speed (default).
+		fast - Simplify the rendering for the speed.
 		accurate - Render as the original hardware.
+		auto - Render as the original hardware, and switch to the
+			fast rendering when the emulation doesn't run at full
+			speed. The accurate rendering is restored when the
+			fast one has enough spare time. The rendering quality
+			is reduced before skipping frames (default).
+
+	Without throttling, like with the `-debug_exit' and
+	`-debug_snap_step' options, and during the video
+	recording, the auto rendering is always accurate.
+
+	For the games that support it, the speed information
+	displayed with `f11' reports the current rendering, `fast'
+	or `accurate'.
 
     misc_bios
 	Selects the game bios in AdvanceMAME.

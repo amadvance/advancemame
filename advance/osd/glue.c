@@ -931,7 +931,8 @@ int mame_game_run(struct advance_context* context, const struct mame_option* adv
 	options.cheat = advance->cheat_flag;
 	options.jit = context->global.config.jit_flag;
 	options.slowdown = context->global.config.slowdown_flag;
-	options.render_accurate = context->global.config.render == RENDER_ACCURATE;
+	options.render_accurate = context->global.config.render != RENDER_FAST; /* the auto rendering starts accurate */
+	options.render_supported = 0; /* set by the emulated graphics hardware when started */
 #ifdef MAME_DEBUG
 	if (options.mame_debug || debug_cpu_active >= -1 || debug_break_active)
 		options.jit = 0;
@@ -2839,6 +2840,16 @@ void mame_ui_refresh(void)
 void mame_ui_gamma_factor_set(double gamma)
 {
 	palette_set_global_gamma(palette_get_global_gamma() * gamma);
+}
+
+void mame_ui_render_accurate_set(adv_bool accurate_flag)
+{
+	options.render_accurate = accurate_flag;
+}
+
+adv_bool mame_ui_render_supported(void)
+{
+	return options.render_supported != 0;
 }
 
 /***************************************************************************/

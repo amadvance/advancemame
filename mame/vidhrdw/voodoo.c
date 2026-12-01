@@ -168,9 +168,13 @@ bits(7:4) and bit(24)), X, and Y:
     rendering. The games read them for frame statistics (gauntleg, gauntdl,
     mace, sfrush, sfrushrk, hangplt, nbapbp) and in a boot test of the
     chroma key failures, which still read 0.
-    With the fast rendering (misc_render fast, the default), the textures
-    are always point sampled, ignoring the bilinear filter of the texture
-    mode, for the speed.
+    With the fast rendering (misc_render fast), the textures are always
+    point sampled, ignoring the bilinear filter of the texture mode, for
+    the speed. With misc_render auto, the default, the OSD switches between
+    the fast and the accurate rendering with the emulation load, and the
+    new mode is taken at the buffer swap, so every displayed frame is
+    rendered with a single mode. The mode is sampled in the triangles when
+    they are queued, so the switch doesn't wait for the rendering.
 */
 
 #ifndef EXPAND_RASTERIZERS
@@ -320,6 +324,9 @@ int voodoo_start(int which, int type, int fbmem_in_mb, int tmem0_in_mb, int tmem
 	v = auto_malloc(sizeof(*v));
 	memset(v, 0, sizeof(*v));
 	voodoo[which] = v;
+
+	/* the texture filter changes with options.render_accurate */
+	options.render_supported = 1;
 
 	/* create a table of precomputed 1/n and log2(n) values */
 	/* n ranges from 1.0000 to 2.0000 */
@@ -1206,6 +1213,13 @@ static void swap_buffers(voodoo_state *v)
 		v->fbi.swaps_pending--;
 	v->fbi.vblank_count = 0;
 	v->fbi.vblank_swap_pending = FALSE;
+
+	/*
+	 * Take the rendering mode selected by misc_render auto for the next
+	 * frame. The queued triangles keep the mode sampled by setup_extra_tmu(),
+	 * so changing it here doesn't need to wait for the rendering.
+	 */
+	v->tmu[0].point_sampling = v->tmu[1].point_sampling = !options.render_accurate;
 
 	/*
 	 * The swapped buffer is going to be displayed, start its rendering. The
