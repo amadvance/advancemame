@@ -108,7 +108,12 @@ static void from_shiftreg(offs_t address, UINT16 *shiftreg)
 }
 static void display_changed(UINT32 address, int rowbytes, int scanline)
 {
-	force_partial_update(scanline - 1);
+	/* The address reloaded at the start of VBLANK is for the next frame: finish the
+	 * current one with the old address, or a buffer still being drawn is shown. */
+	if (scanline <= cpu_getscanline())
+		force_partial_update(Machine->visible_area.max_y);
+	else
+		force_partial_update(scanline - 1);
 	display_base = address;
 	display_rowbytes = rowbytes;
 	display_scanline = scanline;
