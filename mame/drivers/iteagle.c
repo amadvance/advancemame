@@ -17,6 +17,9 @@
 #include "machine/idectrl.h"
 #include "vidhrdw/voodoo.h"
 #include <time.h>
+#include <zlib.h>
+
+#define BBHCOTW_VERSION 0x02010603
 
 enum
 {
@@ -866,12 +869,85 @@ static void ide_irq(int state)
 
 static struct ide_interface eagle_ide = { ide_irq };
 
+enum
+{
+	COTW_SECTOR_BYTES = 512,
+	COTW_CAL_HEADER_BYTES = 32,
+	COTW_CAL_POINT_BYTES = 84,
+	COTW_CAL_POINTS = 9,
+	COTW_CAL_BYTES = COTW_CAL_POINTS * COTW_CAL_POINT_BYTES,
+	COTW_CAL_CRC_OFFSET = COTW_CAL_HEADER_BYTES + COTW_CAL_BYTES
+};
+
+static int cotw_calibration_header(const UINT8 *data)
+{
+	/* lasercal.dat has PMAD file number 0x10 and nine calibration points. */
+	return memcmp(data, "PMAD\x10\0\0\0", 8) == 0 &&
+		memcmp(data + 16, "\xf4\x02\0\0", 4) == 0;
+}
+
+static void cotw_calibration_filter(hard_disk_file *disk, UINT32 lba, UINT8 *data)
+{
+	static const UINT8 original_crc[] = { 0xf7, 0xcb, 0xa4, 0xde };
+	static const UINT8 one[] = { 0, 0, 0x80, 0x3f };
+	static const int quadrant_origin[] = { 0, 4, 5, 6 };
+	UINT8 record[2 * COTW_SECTOR_BYTES];
+	UINT8 *cal = record + COTW_CAL_HEADER_BYTES;
+	UINT32 crc;
+	int offset, i;
+
+	if (cotw_calibration_header(data))
+		offset = 0;
+	else if (lba && memcmp(data + COTW_CAL_CRC_OFFSET - COTW_SECTOR_BYTES, original_crc, sizeof(original_crc)) == 0)
+		offset = COTW_SECTOR_BYTES;
+	else
+		return;
+
+	/* The complete record must match the cabinet calibration on the dump.
+	   Operator calibrations live in the same file and can move to other sectors. */
+	memcpy(record + offset, data, COTW_SECTOR_BYTES);
+	if (hard_disk_read(disk, offset ? lba - 1 : lba + 1, 1, record + COTW_SECTOR_BYTES - offset) != 1 ||
+		!cotw_calibration_header(record) ||
+		memcmp(record + COTW_CAL_CRC_OFFSET, original_crc, sizeof(original_crc)) != 0 ||
+		crc32(0, cal, COTW_CAL_BYTES) != 0xdea4cbf7)
+		return;
+
+	/* A virtual gun reports screen coordinates directly. Each calibration
+	   sample therefore lands on its target, with unit gain and zero offset. */
+	for (i = 0; i < COTW_CAL_POINTS; i++)
+	{
+		UINT8 *point = cal + i * COTW_CAL_POINT_BYTES;
+		memcpy(point + 44, point + 36, 8);
+		memset(point + 52, 0, COTW_CAL_POINT_BYTES - 52);
+		memcpy(point + 60, one, sizeof(one));
+		memcpy(point + 64, one, sizeof(one));
+	}
+	for (i = 0; i < ARRAY_LENGTH(quadrant_origin); i++)
+	{
+		UINT8 *point = cal + quadrant_origin[i] * COTW_CAL_POINT_BYTES;
+		memcpy(point + 72, one, sizeof(one));
+		memcpy(point + 80, one, sizeof(one));
+	}
+
+	crc = crc32(0, cal, COTW_CAL_BYTES);
+	for (i = 0; i < 4; i++)
+		record[COTW_CAL_CRC_OFFSET + i] = crc >> (8 * i);
+	memcpy(data, record + offset, COTW_SECTOR_BYTES);
+}
+
 static MACHINE_START( iteagle )
 {
 	memset(dram, 0, sizeof(dram));
 	dma_timer = timer_alloc(nile_dma);
 	disk_present = get_disk_handle(0) != NULL;
-	return disk_present && ide_controller_init(0, &eagle_ide);
+	if (disk_present)
+	{
+		if (ide_controller_init(0, &eagle_ide))
+			return 1;
+		if (version == BBHCOTW_VERSION)
+			ide_set_sector_read_filter(0, cotw_calibration_filter);
+	}
+	return 0;
 }
 
 static MACHINE_RESET( iteagle )
@@ -1032,7 +1108,7 @@ static DRIVER_INIT( gtfore06 ) { eagle_init(0x01000406, 0x0c0b0d, 9); }
 static DRIVER_INIT( bbh )      { eagle_init(0x02010600, 0x0b0a0a, 7); }
 static DRIVER_INIT( bbhsc )    { eagle_init(0x02010600, 0x0c0a0a, 7); }
 static DRIVER_INIT( bbh2sp )   { eagle_init(0x02010602, 0x0d0a0a, 7); }
-static DRIVER_INIT( bbhcotw )  { eagle_init(0x02010603, 0x080704, 9); }
+static DRIVER_INIT( bbhcotw )  { eagle_init(BBHCOTW_VERSION, 0x080704, 9); }
 
 static INPUT_PORTS_START( iteagle )
 

@@ -21,6 +21,7 @@ int ide_controller_init_custom(int which, struct ide_interface *intf, chd_file *
 void ide_controller_reset(int which);
 void ide_set_dma_read_time(int which, double time);
 void ide_set_lba_offset(int which, UINT32 offset);
+void ide_set_sector_read_filter(int which, void (*filter)(hard_disk_file *disk, UINT32 lba, UINT8 *data));
 UINT8 *ide_get_features(int which);
 
 void ide_set_master_password(int which, UINT8 *password);
