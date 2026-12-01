@@ -307,7 +307,8 @@ INLINE void STORE_REGFILE(offs_t addr, UINT8 data)	/* Write to internal memory *
 					R.TMR0 = data; break;
 		case 02:	R.PCL = data;
 					R.PC = ((R.STATUS & PA_REG) << 4) | data; break;
-		case 03:	R.STATUS &= ~PA_REG; R.STATUS |= (data & PA_REG); break;
+		/* only TO and PD are read-only: bcf/bsf on C, DC and Z must take effect */
+		case 03:	R.STATUS = (R.STATUS & (TO_FLAG | PD_FLAG)) | (data & ~(TO_FLAG | PD_FLAG)); break;
 		case 04:	R.FSR = (data | (~picRAMmask)); break;
 		case 05:	data &= 0xf;		/* 4-bit port (only lower 4 bits used) */
 					P_OUT(0,data & (~R.TRISA)); R.PORTA = data; break;
