@@ -3419,6 +3419,29 @@ V-V                           TP-027
 	DRIVER( gtclasscp )	/* (c) 2001 Incredible Technologies */
 	DRIVER( gtclasscs )	/* (c) 2001 Incredible Technologies */
 
+	/* Incredible Technologies Eagle */
+	DRIVER( iteagle )
+	DRIVER( virtpool )
+	DRIVER( carnking )
+	DRIVER( gtfore01 )
+	DRIVER( gtfore02 )
+	DRIVER( gtfore03 )
+	DRIVER( gtfore03a )
+	DRIVER( gtfore04 )
+	DRIVER( gtfore04a )
+	DRIVER( gtfore05 )
+	DRIVER( gtfore05a )
+	DRIVER( gtfore05b )
+	DRIVER( gtfore05c )
+	DRIVER( gtfore06 )
+	DRIVER( bbh )
+	DRIVER( bbhsc )
+	DRIVER( bbhsca )
+	DRIVER( bbh2sp )
+	DRIVER( bbh2spa )
+	DRIVER( bbh2spb )
+	DRIVER( bbhcotw )
+
 	/* Leland games */
 	DRIVER( cerberus )	/* (c) 1985 Cinematronics */
 	DRIVER( mayhem )	/* (c) 1985 Cinematronics */
