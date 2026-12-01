@@ -235,7 +235,10 @@ struct _input_port_init_params
 #define JOYSTICK_DIR_FOR_PORT(in)	(((in)->type - __ipt_digital_joystick_start) % 4)
 
 #define APPLY_SENSITIVITY(x,s)		(((x) >= 0) ? (((INT64)(x) * (s) + 50) / 100) : ((-(INT64)(x) * (s) + 50) / -100))
-#define APPLY_INVERSE_SENSITIVITY(x,s) (((x) >= 0) ? (((INT64)(x) * 100 - 50) / (s)) : ((-(INT64)(x) * 100 - 50) / -(s)))
+/* AdvanceMAME: no rounding offset, as in modern MAME, so that 0 stays 0. */
+/* The 0.106 "- 50" mapped 0 to -2 with a sensitivity of 25, and pedals, whose maximum is 0, */
+/* were then clamped below the value reached by autocenter, keeping them always in motion. */
+#define APPLY_INVERSE_SENSITIVITY(x,s) ((INT64)(x) * 100 / (s))
 
 
 
