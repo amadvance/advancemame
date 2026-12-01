@@ -323,9 +323,10 @@ Differences from MAME:
 - The ATAPI interface is emulated in the driver, connected to a CR-589 drive
   with a reduced MMC command set.
 - The uPD4701 of the fishing reel board is emulated in the driver.
-- In the Bass Challenge games the unused inputs are removed, the player 1
-  button 1 also acts as start to cast the line, and the reel switch is on
-  the player 1 button 2.
+- In the fishing games the unused inputs are removed and the reel switch is
+  on the player 1 button 1. In the Bass Challenge games the player 1 button 1
+  also acts as start to cast the line, and the reel switch is on the player 1
+  button 2.
 - The onboard flash is a single 16MB region, with the eight chips in the
   order of the flash banks.
 - The visible area is limited to the display range set by the game, without
@@ -1402,25 +1403,29 @@ INPUT_PORTS_END
 static INPUT_PORTS_START( fbait )
 	PORT_INCLUDE( konami573 )
 
+	/* the I/O check shows only the player 1 joystick and start as used */
+	PORT_MODIFY( "IN2" )
+	PORT_BIT( 0x000070ff, IP_ACTIVE_LOW, IPT_UNUSED )
+
+	PORT_MODIFY( "IN3" )
+	PORT_BIT( 0x0f000b00, IP_ACTIVE_LOW, IPT_UNUSED )
+
 	PORT_START_TAG( "uPD4701_y" )
 	PORT_BIT( 0x0fff, 0, IPT_MOUSE_Y ) PORT_NAME( "Reel" ) PORT_MINMAX( 0, 0xfff ) PORT_SENSITIVITY( 15 ) PORT_KEYDELTA( 8 )
 
 	PORT_START_TAG( "uPD4701_switches" )
 	PORT_BIT( 0x1, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x2, IP_ACTIVE_LOW, IPT_BUTTON7 ) PORT_PLAYER( 1 )
+	PORT_BIT( 0x2, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_NAME( "Reel Switch" ) PORT_PLAYER( 1 )
 	PORT_BIT( 0x4, IP_ACTIVE_LOW, IPT_UNUSED )
 INPUT_PORTS_END
 
 static INPUT_PORTS_START( fbaitbc )
 	PORT_INCLUDE( fbait )
 
-	/* the I/O check shows only the player 1 joystick and start as used, the button 1 is an alias of start */
+	/* AdvanceMAME: the button 1 is an alias of start, used to cast the line */
 	PORT_MODIFY( "IN2" )
 	PORT_BIT( 0x000060ff, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x00001000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_NAME( "Cast" ) PORT_PLAYER( 1 )
-
-	PORT_MODIFY( "IN3" )
-	PORT_BIT( 0x0f000b00, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_MODIFY( "uPD4701_switches" )
 	PORT_BIT( 0x2, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_NAME( "Reel Switch" ) PORT_PLAYER( 1 )
