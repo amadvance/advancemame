@@ -578,6 +578,55 @@ void m2_ram_write_dword(UINT32 address, UINT32 data)
 	}
 }
 
+/* Convert the pixels [x, end) of one line. xrepeat is 1 or 2, so a shift replaces the division. */
+static void m2_scanout_line(UINT32 *pixels, unsigned x, unsigned end, unsigned start, unsigned xrepeat,
+	UINT32 source, unsigned pixel_bytes)
+{
+	unsigned xshift = xrepeat - 1;
+	UINT32 base = source - M2_RAM_BASE;
+	UINT32 first, last;
+
+	if (x >= end)
+		return;
+
+	/* Check the whole span once. A span leaving RAM, or wrapping around it, reads through the clipped helpers. */
+	first = base + ((x - start) >> xshift) * pixel_bytes;
+	last = base + ((end - 1 - start) >> xshift) * pixel_bytes;
+	if (first >= m2_ram_size || last >= m2_ram_size || last < first)
+	{
+		for (; x < end; ++x)
+		{
+			UINT32 pixel = source + ((x - start) >> xshift) * pixel_bytes;
+			if (pixel_bytes == 4)
+				pixels[x] = m2_ram_dword(pixel) & 0xffffff;
+			else
+			{
+				UINT16 rgb = m2_ram_word(pixel);
+				pixels[x] = MAKE_RGB(pal5bit(rgb >> 10), pal5bit(rgb >> 5), pal5bit(rgb));
+			}
+		}
+		return;
+	}
+
+	if (pixel_bytes == 4)
+	{
+		for (; x < end; ++x)
+		{
+			UINT32 offset = base + ((x - start) >> xshift) * 4;
+			pixels[x] = (m2_ram[offset >> 3] >> (32 - (offset & 4) * 8)) & 0xffffff;
+		}
+	}
+	else
+	{
+		for (; x < end; ++x)
+		{
+			UINT32 offset = base + ((x - start) >> xshift) * 2;
+			UINT32 rgb = m2_ram[offset >> 3] >> (48 - (offset & 6) * 8);
+			pixels[x] = MAKE_RGB(pal5bit(rgb >> 10), pal5bit(rgb >> 5), pal5bit(rgb));
+		}
+	}
+}
+
 static VIDEO_UPDATE( m2_board )
 {
 	UINT32 address = m2_vdl;
@@ -625,22 +674,9 @@ static VIDEO_UPDATE( m2_board )
 			{
 				if ((control & 0x200000) && y >= cliprect->min_y && y <= cliprect->max_y)
 				{
-					UINT32 *pixels = bitmap->line[y];
-					unsigned end = start + width * xrepeat;
-					unsigned x = MAX(start, cliprect->min_x);
+					unsigned end = MIN(start + width * xrepeat, cliprect->max_x + 1);
 
-					end = MIN(end, cliprect->max_x + 1);
-					for (; x < end; ++x)
-					{
-						UINT32 pixel = source + (x - start) / xrepeat * pixel_bytes;
-						if (pixel_bytes == 4)
-							pixels[x] = m2_ram_dword(pixel) & 0xffffff;
-						else
-							{
-							UINT16 rgb = m2_ram_word(pixel);
-							pixels[x] = MAKE_RGB(pal5bit(rgb >> 10), pal5bit(rgb >> 5), pal5bit(rgb));
-						}
-					}
+					m2_scanout_line(bitmap->line[y], MAX(start, cliprect->min_x), end, start, xrepeat, source, pixel_bytes);
 				}
 				++y;
 			}
