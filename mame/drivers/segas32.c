@@ -4137,6 +4137,7 @@ static void segas32_common_init(read16_handler custom_r, write16_handler custom_
 	custom_io_w[0] = custom_w;
 	system32_default_eeprom = default_eeprom;
 	system32_prot_vblank = NULL;
+	system32_opaque_blend = 1;
 }
 
 
@@ -4353,6 +4354,7 @@ static DRIVER_INIT( ga2 )
 static DRIVER_INIT( harddunk )
 {
 	segas32_common_init(extra_custom_io_r, NULL, NULL);
+	system32_opaque_blend = 0;
 }
 
 
@@ -4437,12 +4439,14 @@ static DRIVER_INIT( sonic )
 
 	/* install protection handlers */
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x20E5C4, 0x20E5C5, 0, 0, sonic_level_load_protection);
+	system32_opaque_blend = 0;
 }
 
 
 static DRIVER_INIT( sonicp )
 {
 	segas32_common_init(sonic_custom_io_r, sonic_custom_io_w, NULL);
+	system32_opaque_blend = 0;
 }
 
 
