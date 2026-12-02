@@ -6658,34 +6658,70 @@ BOMULEUL CHAJARA SEGA ST-V  1997/04/11
 
 	DRIVER( senkyu )	/* (c) 1995 Seibu Kaihatsu */
 	DRIVER( senkyua )	/* (c) 1995 Seibu Kaihatsu */
-	DRIVER( batlball )	/* (c) 1995 Seibu Kaihatsu (Tuning License) */
-	DRIVER( batlbala )	/* (c) 1995 Seibu Kaihatsu (Metrotainment License) */
+	DRIVER( batlball )	/* (c) 1995 Seibu Kaihatsu (Tuning license) */
+	DRIVER( batlballo )	/* (c) 1995 Seibu Kaihatsu (Tuning license) */
+	DRIVER( batlballu )	/* (c) 1995 Seibu Kaihatsu (Fabtek license) */
+	DRIVER( batlballa )	/* (c) 1995 Seibu Kaihatsu (Metrotainment license) */
+	DRIVER( batlballe )	/* (c) 1995 Seibu Kaihatsu (Metrotainment license) */
+	DRIVER( batlballpt )	/* (c) 1995 Seibu Kaihatsu */
 
 	DRIVER( viprp1 )	/* (c) 1995 Seibu Kaihatsu */
+	DRIVER( viprp1k )	/* (c) 1995 Seibu Kaihatsu (Dream Island license) */
+	DRIVER( viprp1u )	/* (c) 1995 Seibu Kaihatsu (Fabtek license) */
+	DRIVER( viprp1ua )	/* (c) 1995 Seibu Kaihatsu (Fabtek license) */
+	DRIVER( viprp1j )	/* (c) 1995 Seibu Kaihatsu */
 	DRIVER( viprp1s )	/* (c) 1995 Seibu Kaihatsu */
-	DRIVER( viprp1o )	/* (c) 1995 Seibu Kaihatsu */
-	DRIVER( viprp1ot )	/* (c) 1995 Seibu Kaihatsu (Tuning License) */
+	DRIVER( viprp1h )	/* (c) 1995 Seibu Kaihatsu */
+	DRIVER( viprp1t )	/* (c) 1995 Seibu Kaihatsu (Tuning license) */
+	DRIVER( viprp1pt )	/* (c) 1995 Seibu Kaihatsu */
+	DRIVER( viprp1ot )	/* (c) 1995 Seibu Kaihatsu (Tuning license) */
+	DRIVER( viprp1oj )	/* (c) 1995 Seibu Kaihatsu */
+	DRIVER( viprp1hk )	/* (c) 1995 Seibu Kaihatsu (Metrotainment license) */
 
 	DRIVER( ejanhs )	/* (c) 1996 Seibu Kaihatsu */
 
-	DRIVER( rdft )		/* (c) 1996 Seibu Kaihatsu */
-	DRIVER( rdftu )		/* (c) 1996 Seibu Kaihatsu (Fabtek license) */
-	DRIVER( rdftau )	/* (c) 1996 Seibu Kaihatsu */
+	DRIVER( rdft )		/* (c) 1996 Seibu Kaihatsu (Tuning license) */
 	DRIVER( rdftj )		/* (c) 1996 Seibu Kaihatsu */
-	DRIVER( rdftdi )	/* (c) 1996 Seibu Kaihatsu (Dream Island license) */
+	DRIVER( rdftja )	/* (c) 1996 Seibu Kaihatsu */
+	DRIVER( rdftu )		/* (c) 1996 Seibu Kaihatsu (Fabtek license) */
+	DRIVER( rdftauge )	/* (c) 1996 Seibu Kaihatsu (Tuning license) */
+	DRIVER( rdftua )	/* (c) 1996 Seibu Kaihatsu (Fabtek license) */
+	DRIVER( rdftjb )	/* (c) 1996 Seibu Kaihatsu */
+	DRIVER( rdftau )	/* (c) 1996 Seibu Kaihatsu */
+	DRIVER( rdftam )	/* (c) 1996 Seibu Kaihatsu (Metrotainment license) */
+	DRIVER( rdftadi )	/* (c) 1996 Seibu Kaihatsu (Dream Island license) */
+	DRIVER( rdfta )		/* (c) 1996 Seibu Kaihatsu */
+	DRIVER( rdftgb )	/* (c) 1996 Seibu Kaihatsu */
+	DRIVER( rdftgr )	/* (c) 1996 Seibu Kaihatsu */
+	DRIVER( rdftit )	/* (c) 1996 Seibu Kaihatsu */
+	DRIVER( rdftadia )	/* (c) 1996 Seibu Kaihatsu (Dream Island license) */
+	DRIVER( rdfts )		/* (c) 1996 Seibu Kaihatsu (Explorer System Corp. license) */
 
-	DRIVER( rdft2 )		/* (c) 1997 Seibu Kaihatsu (Tuning License) */
-	DRIVER( rdft2a )	/* (c) 1997 Seibu Kaihatsu (Metrotainment license) */
-	DRIVER( rdft2a2 )	/* (c) 1997 Seibu Kaihatsu (Dream Island license) */
+	DRIVER( rdft2 )		/* (c) 1997 Seibu Kaihatsu (Tuning license) */
 	DRIVER( rdft2j )	/* (c) 1997 Seibu Kaihatsu */
+	DRIVER( rdft2a )	/* (c) 1997 Seibu Kaihatsu (Metrotainment license) */
+	DRIVER( rdft2s )	/* (c) 1997 Seibu Kaihatsu */
+	DRIVER( rdft2ja )	/* (c) 1997 Seibu Kaihatsu */
+	DRIVER( rdft2aa )	/* (c) 1997 Seibu Kaihatsu (Dream Island license) */
+	DRIVER( rdft2it )	/* (c) 1997 Seibu Kaihatsu */
+	DRIVER( rdft2jb )	/* (c) 1997 Seibu Kaihatsu */
+	DRIVER( rdft2jc )	/* (c) 1997 Seibu Kaihatsu */
+	DRIVER( rdft2t )	/* (c) 1997 Seibu Kaihatsu */
+	DRIVER( rdft2u )	/* (c) 1997 Seibu Kaihatsu (Fabtek license) */
 	DRIVER( rdft2us )	/* (c) 1997 Seibu Kaihatsu (Fabtek license) */
 	DRIVER( rdft22kc )	/* (c) 2000 Seibu Kaihatsu */
 
-	DRIVER( rfjet )		/* (c) 1998 Seibu Kaihatsu (Tuning License) */
+	DRIVER( rfjet )		/* (c) 1998 Seibu Kaihatsu (Tuning license) */
 	DRIVER( rfjetu )	/* (c) 1998 Seibu Kaihatsu (Fabtek license) */
-	DRIVER( rfjeta )	/* (c) 1998 Seibu Kaihatsu (Dream Island license) */
 	DRIVER( rfjetj )	/* (c) 1998 Seibu Kaihatsu */
-	DRIVER( rfjetus )	/* (c) 1998 Seibu Kaihatsu (Fabtek license) */
+	DRIVER( rfjeta )	/* (c) 1998 Seibu Kaihatsu (Dream Island license) */
+	DRIVER( rfjett )	/* (c) 1998 Seibu Kaihatsu */
+	DRIVER( rfjets )	/* (c) 1999 Seibu Kaihatsu */
+	DRIVER( rfjetsa )	/* (c) 1999 Seibu Kaihatsu */
+	DRIVER( rfjet2kc )	/* (c) 2000 Seibu Kaihatsu */
+
+	DRIVER( ejsakura )	/* (c) 1999 Seibu Kaihatsu */
+	DRIVER( ejsakura12 )	/* (c) 1999 Seibu Kaihatsu */
 
 	/* Tad games (Tad games run on Seibu hardware) */
 	DRIVER( cabal )		/* (c) 1988 Tad */

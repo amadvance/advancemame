@@ -387,7 +387,7 @@ eaglshta:  ;******eagle shot golf (alt)
 rdft:
 rdftau:
 rdftj:  
-rdftdi:  ;******Raiden Fighters (Dream Island Co. license)
+rdftadia:  ;******Raiden Fighters (Dream Island Co. license)
 rdftu:  ;******Raiden Fighters (US)
 0:29bc1:aa:40:4f
 
@@ -549,7 +549,7 @@ rdft22kc:
 rdft2a:  
 rdft2:  ;******Raiden Fighters 2 
 rdft2j: 
-rdft2a2:
+rdft2aa:
 rdft2us:  ;******raiden fighters 2.1 (us, single board)
 0:285dc:1ab:01:2e
 
@@ -887,7 +887,7 @@ excelsr:
 rfjet:
 rfjeta:  ;******raiden fighters jet (asia)
 rfjetu:  ;******raiden fighters jet (us)
-rfjetus:  ;******raiden fighters jet (us,single board)
+rfjets:  ;******raiden fighters jet (us,single board)
 rfjetj:  ;******Raiden Fighters Jet (Japan)
 0:28cc8:1a2:2e:06
 
@@ -906,7 +906,7 @@ viprp1:
 viprp1s:  ;******Viper Phase 1 (Switzerland, New Version)
 0:1e610:c7:40:2e
 
-viprp1o:  ;******Viper Phase 1 (japan)
+viprp1oj:  ;******Viper Phase 1 (japan)
 0:1d7b9:c7:20:2e
 viprp1ot:  ;******Viper Phase 1 (Germany)
 0:1e600:c7:40:2e

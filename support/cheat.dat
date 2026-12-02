@@ -10051,14 +10051,14 @@
 :batcirj:00000000:FF58C4:00000005:FFFFFFFF:Region Switch = Brazil
 
 ; [ Battle Balls (Asia) ]
-:batlbala:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:batlbala:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:batlbala:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:batlbala:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:batlbala:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:batlbala:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:batlbala:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:batlbala:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+:batlballa:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:batlballa:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:batlballa:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:batlballa:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:batlballa:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:batlballa:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:batlballa:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:batlballa:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Battle Balls (Germany) ]
 :batlball:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -140390,60 +140390,60 @@
 :rdft2a:00010000:28570:00000000:FFFFFFFF:Rapid Fire (Crazy) PL2 (2/3)
 
 ; [ Raiden Fighters 2 (Asia, Dream Island license, SPI) ]
-:rdft2a2:00000000:28290:00000063:FFFFFFFF:Infinite Credits
-:rdft2a2:60000000:00000:00000000:00000000:[ If you want to select Dark Sword ]
-:rdft2a2:60000000:00000:00000000:00000000:[ Slave & Fairy, need to set Unlock]
-:rdft2a2:60000000:00000:00000000:00000000:[ & Enable cheats at the same time ]
-:rdft2a2:00800000:285B7:00000003:FFFFFFFF:Unlock Secret Characters:Enable before the character selection screen (title screen etc.)
-:rdft2a2:00800000:2880E:00000001:00000001:Enable Dark Sword:Move cursor to "?" then press a button to select Dark Sword
-:rdft2a2:00800000:2880E:00000002:00000002:Enable Slave & Fairy:Move cursor to "Miclus" then press a button to select Fairy
-:rdft2a2:62000000:00000:00000000:00000000:Select Current Medal
-:rdft2a2:00010000:28307:00000000:FFFFFFFF:Normal Medal
-:rdft2a2:00010000:28307:000000FF:FFFFFFFF:Special Medal
-:rdft2a2:00000000:28302:00000008:FFFFFFFF:Always Max Small Medal Rank
-:rdft2a2:00000000:28303:00000008:FFFFFFFF:Always Max Middle Medal Rank
-:rdft2a2:00000000:28304:00000008:FFFFFFFF:Always Max Big Medal Rank
-:rdft2a2:00000000:28305:00000009:FFFFFFFF:Always Max Special Medal Rank
-:rdft2a2:00000000:284F9:0000000F:FFFFFFFF:Infinite Lives PL1
-:rdft2a2:00000000:284FA:00000007:FFFFFFFF:Infinite Bombs PL1
-:rdft2a2:81000000:28504:00000001:0000004B:Invincibility "ON" PL1
-:rdft2a2:81000001:28504:00000002:0000004B:Invincibility "OFF" PL1
-:rdft2a2:00000000:284FD:00000004:FFFFFFFF:Always Maximum Shot Power PL1
-:rdft2a2:00000000:284FF:00000003:FFFFFFFF:Always Max Sub Weapon Power PL1
-:rdft2a2:82000000:28534:00000010:0000008C:Infinite Slave Energy - 1st PL1
-:rdft2a2:82000000:28538:00000010:0000008C:Infinite Slave Energy - 2nd PL1
-:rdft2a2:62000000:00000:00000000:00000000:Select Slave Formation PL1
-:rdft2a2:00010000:2853D:00000000:FFFFFFFF:Normal
-:rdft2a2:00010000:2853D:00000001:FFFFFFFF:Search
-:rdft2a2:00010000:2853D:00000002:FFFFFFFF:Front
-:rdft2a2:00010000:2853D:00000003:FFFFFFFF:Fix
-:rdft2a2:00010000:2853D:00000004:FFFFFFFF:Rolling
-:rdft2a2:00000000:3649C:00000000:00000010:Rapid Fire (Normal) PL1:Turn it OFF on the name entry screen
-:rdft2a2:00000000:3649C:00000000:00000010:Rapid Fire (Special) PL1:Turn it OFF on the name entry screen
-:rdft2a2:00010000:2A17C:00000000:FFFFFFFF:Rapid Fire (Special) PL1 (2/2)
-:rdft2a2:00000000:3649C:00000000:00000010:Rapid Fire (Crazy) PL1:Turn it OFF on the name entry screen
-:rdft2a2:00010000:2A17C:00000000:FFFFFFFF:Rapid Fire (Crazy) PL1 (2/3)
-:rdft2a2:00010000:2851A:00000000:FFFFFFFF:Rapid Fire (Crazy) PL1 (3/3)
-:rdft2a2:00000000:2854F:0000000F:FFFFFFFF:Infinite Lives PL2
-:rdft2a2:00000000:28550:00000007:FFFFFFFF:Infinite Bombs PL2
-:rdft2a2:81000000:2855A:00000001:0000004B:Invincibility "ON" PL2
-:rdft2a2:81000001:2855A:00000002:0000004B:Invincibility "OFF" PL2
-:rdft2a2:00000000:28553:00000004:FFFFFFFF:Always Maximum Shot Power PL2
-:rdft2a2:00000000:28555:00000003:FFFFFFFF:Always Max Sub Weapon Power PL2
-:rdft2a2:82000000:2858A:00000010:0000008C:Infinite Slave Energy - 1st PL2
-:rdft2a2:82000000:2858E:00000010:0000008C:Infinite Slave Energy - 2nd PL2
-:rdft2a2:62000000:00000:00000000:00000000:Select Slave Formation PL2
-:rdft2a2:00010000:28593:00000000:FFFFFFFF:Normal
-:rdft2a2:00010000:28593:00000001:FFFFFFFF:Search
-:rdft2a2:00010000:28593:00000002:FFFFFFFF:Front
-:rdft2a2:00010000:28593:00000003:FFFFFFFF:Fix
-:rdft2a2:00010000:28593:00000004:FFFFFFFF:Rolling
-:rdft2a2:00000000:3649D:00000000:00000010:Rapid Fire (Normal) PL2:Turn it OFF on the name entry screen
-:rdft2a2:00000000:3649D:00000000:00000010:Rapid Fire (Special) PL2:Turn it OFF on the name entry screen
-:rdft2a2:00010000:2A1FC:00000000:FFFFFFFF:Rapid Fire (Special) PL2 (2/2)
-:rdft2a2:00000000:3649D:00000000:00000010:Rapid Fire (Crazy) PL2:Turn it OFF on the name entry screen
-:rdft2a2:00010000:2A1FC:00000000:FFFFFFFF:Rapid Fire (Crazy) PL2 (2/3)
-:rdft2a2:00010000:28570:00000000:FFFFFFFF:Rapid Fire (Crazy) PL2 (2/3)
+:rdft2aa:00000000:28290:00000063:FFFFFFFF:Infinite Credits
+:rdft2aa:60000000:00000:00000000:00000000:[ If you want to select Dark Sword ]
+:rdft2aa:60000000:00000:00000000:00000000:[ Slave & Fairy, need to set Unlock]
+:rdft2aa:60000000:00000:00000000:00000000:[ & Enable cheats at the same time ]
+:rdft2aa:00800000:285B7:00000003:FFFFFFFF:Unlock Secret Characters:Enable before the character selection screen (title screen etc.)
+:rdft2aa:00800000:2880E:00000001:00000001:Enable Dark Sword:Move cursor to "?" then press a button to select Dark Sword
+:rdft2aa:00800000:2880E:00000002:00000002:Enable Slave & Fairy:Move cursor to "Miclus" then press a button to select Fairy
+:rdft2aa:62000000:00000:00000000:00000000:Select Current Medal
+:rdft2aa:00010000:28307:00000000:FFFFFFFF:Normal Medal
+:rdft2aa:00010000:28307:000000FF:FFFFFFFF:Special Medal
+:rdft2aa:00000000:28302:00000008:FFFFFFFF:Always Max Small Medal Rank
+:rdft2aa:00000000:28303:00000008:FFFFFFFF:Always Max Middle Medal Rank
+:rdft2aa:00000000:28304:00000008:FFFFFFFF:Always Max Big Medal Rank
+:rdft2aa:00000000:28305:00000009:FFFFFFFF:Always Max Special Medal Rank
+:rdft2aa:00000000:284F9:0000000F:FFFFFFFF:Infinite Lives PL1
+:rdft2aa:00000000:284FA:00000007:FFFFFFFF:Infinite Bombs PL1
+:rdft2aa:81000000:28504:00000001:0000004B:Invincibility "ON" PL1
+:rdft2aa:81000001:28504:00000002:0000004B:Invincibility "OFF" PL1
+:rdft2aa:00000000:284FD:00000004:FFFFFFFF:Always Maximum Shot Power PL1
+:rdft2aa:00000000:284FF:00000003:FFFFFFFF:Always Max Sub Weapon Power PL1
+:rdft2aa:82000000:28534:00000010:0000008C:Infinite Slave Energy - 1st PL1
+:rdft2aa:82000000:28538:00000010:0000008C:Infinite Slave Energy - 2nd PL1
+:rdft2aa:62000000:00000:00000000:00000000:Select Slave Formation PL1
+:rdft2aa:00010000:2853D:00000000:FFFFFFFF:Normal
+:rdft2aa:00010000:2853D:00000001:FFFFFFFF:Search
+:rdft2aa:00010000:2853D:00000002:FFFFFFFF:Front
+:rdft2aa:00010000:2853D:00000003:FFFFFFFF:Fix
+:rdft2aa:00010000:2853D:00000004:FFFFFFFF:Rolling
+:rdft2aa:00000000:3649C:00000000:00000010:Rapid Fire (Normal) PL1:Turn it OFF on the name entry screen
+:rdft2aa:00000000:3649C:00000000:00000010:Rapid Fire (Special) PL1:Turn it OFF on the name entry screen
+:rdft2aa:00010000:2A17C:00000000:FFFFFFFF:Rapid Fire (Special) PL1 (2/2)
+:rdft2aa:00000000:3649C:00000000:00000010:Rapid Fire (Crazy) PL1:Turn it OFF on the name entry screen
+:rdft2aa:00010000:2A17C:00000000:FFFFFFFF:Rapid Fire (Crazy) PL1 (2/3)
+:rdft2aa:00010000:2851A:00000000:FFFFFFFF:Rapid Fire (Crazy) PL1 (3/3)
+:rdft2aa:00000000:2854F:0000000F:FFFFFFFF:Infinite Lives PL2
+:rdft2aa:00000000:28550:00000007:FFFFFFFF:Infinite Bombs PL2
+:rdft2aa:81000000:2855A:00000001:0000004B:Invincibility "ON" PL2
+:rdft2aa:81000001:2855A:00000002:0000004B:Invincibility "OFF" PL2
+:rdft2aa:00000000:28553:00000004:FFFFFFFF:Always Maximum Shot Power PL2
+:rdft2aa:00000000:28555:00000003:FFFFFFFF:Always Max Sub Weapon Power PL2
+:rdft2aa:82000000:2858A:00000010:0000008C:Infinite Slave Energy - 1st PL2
+:rdft2aa:82000000:2858E:00000010:0000008C:Infinite Slave Energy - 2nd PL2
+:rdft2aa:62000000:00000:00000000:00000000:Select Slave Formation PL2
+:rdft2aa:00010000:28593:00000000:FFFFFFFF:Normal
+:rdft2aa:00010000:28593:00000001:FFFFFFFF:Search
+:rdft2aa:00010000:28593:00000002:FFFFFFFF:Front
+:rdft2aa:00010000:28593:00000003:FFFFFFFF:Fix
+:rdft2aa:00010000:28593:00000004:FFFFFFFF:Rolling
+:rdft2aa:00000000:3649D:00000000:00000010:Rapid Fire (Normal) PL2:Turn it OFF on the name entry screen
+:rdft2aa:00000000:3649D:00000000:00000010:Rapid Fire (Special) PL2:Turn it OFF on the name entry screen
+:rdft2aa:00010000:2A1FC:00000000:FFFFFFFF:Rapid Fire (Special) PL2 (2/2)
+:rdft2aa:00000000:3649D:00000000:00000010:Rapid Fire (Crazy) PL2:Turn it OFF on the name entry screen
+:rdft2aa:00010000:2A1FC:00000000:FFFFFFFF:Rapid Fire (Crazy) PL2 (2/3)
+:rdft2aa:00010000:28570:00000000:FFFFFFFF:Rapid Fire (Crazy) PL2 (2/3)
 
 ; [ Raiden Fighters 2 (Japan, SPI) ]
 :rdft2j:00000000:28290:00000063:FFFFFFFF:Infinite Credits
@@ -140603,53 +140603,53 @@
 :rdftau:00010000:29B17:00000004:FFFFFFFF:Roll
 
 ; [ Raiden Fighters (Dream Island Co. license) ]
-:rdftdi:00000000:29B7E:00000063:FFFFFFFF:Infinite Credits
-:rdftdi:00800000:29C92:00000004:00000004:Unlock Secret Characters:Raiden Mk-II, Judge Spear
-:rdftdi:62000000:00000:00000000:00000000:Select Current Medal
-:rdftdi:00010000:29BA7:00000000:FFFFFFFF:Normal Medal
-:rdftdi:00010000:29BA7:000000FF:FFFFFFFF:Special Medal
-:rdftdi:00000000:29BA2:00000008:FFFFFFFF:Always Max Small Medal Rank
-:rdftdi:00000000:29BA3:00000008:FFFFFFFF:Always Max Middle Medal Rank
-:rdftdi:00000000:29BA4:00000008:FFFFFFFF:Always Max Big Medal Rank
-:rdftdi:00000000:29BA5:00000009:FFFFFFFF:Always Max Special Medal Rank
-:rdftdi:00000000:29A81:0000000F:FFFFFFFF:Infinite Lives PL1
-:rdftdi:00000000:29A84:00000007:FFFFFFFF:Infinite Bombs PL1
-:rdftdi:81000000:29A8C:00000001:0000004B:Invincibility "ON" PL1
-:rdftdi:81000001:29A8C:00000002:0000004B:Invincibility "OFF" PL1
-:rdftdi:00000000:29A83:00000004:FFFFFFFF:Always Max Main Shot Power PL1
-:rdftdi:00000000:29A87:00000003:FFFFFFFF:Always Max Sub Shot Power PL1
-:rdftdi:00000000:369B0:00000000:00000010:Rapid Fire PL1:Turn it OFF on name entry screen
-:rdftdi:00010000:2AB68:00000000:FFFFFFFF:Rapid Fire PL1(2/2)
-:rdftdi:00000000:29A82:00000005:FFFFFFFF:Play as Raiden Mk-II PL1:Set on character select screen
-:rdftdi:00000000:29A82:00000006:FFFFFFFF:Play as Judge Spear PL1:Set on character select screen
-:rdftdi:00000000:29A82:00000007:FFFFFFFF:Play as Slave PL1:Set on character select screen
-:rdftdi:82000000:29AB0:00000008:0000008C:Infinite Slave Energy - 1st PL1
-:rdftdi:82000000:29AB4:00000008:0000008C:Infinite Slave Energy - 2nd PL1
-:rdftdi:62000000:00000:00000000:00000000:Select Slave Formation PL1
-:rdftdi:00010000:29ACB:00000000:FFFFFFFF:None
-:rdftdi:00010000:29ACB:00000001:FFFFFFFF:Search
-:rdftdi:00010000:29ACB:00000002:FFFFFFFF:Front
-:rdftdi:00010000:29ACB:00000003:FFFFFFFF:Fix
-:rdftdi:00010000:29ACB:00000004:FFFFFFFF:Roll
-:rdftdi:00000000:29ACD:0000000F:FFFFFFFF:Infinite Lives PL2
-:rdftdi:00000000:29AD0:00000007:FFFFFFFF:Infinite Bombs PL2
-:rdftdi:81000000:29AD8:00000001:0000004B:Invincibility "ON" PL2
-:rdftdi:81000001:29AD8:00000002:0000004B:Invincibility "OFF" PL2
-:rdftdi:00000000:29ACF:00000004:FFFFFFFF:Always Max Main Shot Power PL2
-:rdftdi:00000000:29AD3:00000003:FFFFFFFF:Always Max Sub Shot Power PL2
-:rdftdi:00000000:369B1:00000000:00000010:Rapid Fire PL2:Turn it OFF on name entry screen
-:rdftdi:00010000:2ABA8:00000000:FFFFFFFF:Rapid Fire PL2 (2/2)
-:rdftdi:00000000:29ACE:00000005:FFFFFFFF:Play as Raiden Mk-II PL2:Set on character select screen
-:rdftdi:00000000:29ACE:00000006:FFFFFFFF:Play as Judge Spear PL2:Set on character select screen
-:rdftdi:00000000:29ACE:00000007:FFFFFFFF:Play as Slave PL2:Set on character select screen
-:rdftdi:82000000:29AFC:00000008:0000008C:Infinite Slave Energy - 1st PL2
-:rdftdi:82000000:29B00:00000008:0000008C:Infinite Slave Energy - 2nd PL2
-:rdftdi:62000000:00000:00000000:00000000:Select Slave Formation PL2
-:rdftdi:00010000:29B17:00000000:FFFFFFFF:None
-:rdftdi:00010000:29B17:00000001:FFFFFFFF:Search
-:rdftdi:00010000:29B17:00000002:FFFFFFFF:Front
-:rdftdi:00010000:29B17:00000003:FFFFFFFF:Fix
-:rdftdi:00010000:29B17:00000004:FFFFFFFF:Roll
+:rdftadia:00000000:29B7E:00000063:FFFFFFFF:Infinite Credits
+:rdftadia:00800000:29C92:00000004:00000004:Unlock Secret Characters:Raiden Mk-II, Judge Spear
+:rdftadia:62000000:00000:00000000:00000000:Select Current Medal
+:rdftadia:00010000:29BA7:00000000:FFFFFFFF:Normal Medal
+:rdftadia:00010000:29BA7:000000FF:FFFFFFFF:Special Medal
+:rdftadia:00000000:29BA2:00000008:FFFFFFFF:Always Max Small Medal Rank
+:rdftadia:00000000:29BA3:00000008:FFFFFFFF:Always Max Middle Medal Rank
+:rdftadia:00000000:29BA4:00000008:FFFFFFFF:Always Max Big Medal Rank
+:rdftadia:00000000:29BA5:00000009:FFFFFFFF:Always Max Special Medal Rank
+:rdftadia:00000000:29A81:0000000F:FFFFFFFF:Infinite Lives PL1
+:rdftadia:00000000:29A84:00000007:FFFFFFFF:Infinite Bombs PL1
+:rdftadia:81000000:29A8C:00000001:0000004B:Invincibility "ON" PL1
+:rdftadia:81000001:29A8C:00000002:0000004B:Invincibility "OFF" PL1
+:rdftadia:00000000:29A83:00000004:FFFFFFFF:Always Max Main Shot Power PL1
+:rdftadia:00000000:29A87:00000003:FFFFFFFF:Always Max Sub Shot Power PL1
+:rdftadia:00000000:369B0:00000000:00000010:Rapid Fire PL1:Turn it OFF on name entry screen
+:rdftadia:00010000:2AB68:00000000:FFFFFFFF:Rapid Fire PL1(2/2)
+:rdftadia:00000000:29A82:00000005:FFFFFFFF:Play as Raiden Mk-II PL1:Set on character select screen
+:rdftadia:00000000:29A82:00000006:FFFFFFFF:Play as Judge Spear PL1:Set on character select screen
+:rdftadia:00000000:29A82:00000007:FFFFFFFF:Play as Slave PL1:Set on character select screen
+:rdftadia:82000000:29AB0:00000008:0000008C:Infinite Slave Energy - 1st PL1
+:rdftadia:82000000:29AB4:00000008:0000008C:Infinite Slave Energy - 2nd PL1
+:rdftadia:62000000:00000:00000000:00000000:Select Slave Formation PL1
+:rdftadia:00010000:29ACB:00000000:FFFFFFFF:None
+:rdftadia:00010000:29ACB:00000001:FFFFFFFF:Search
+:rdftadia:00010000:29ACB:00000002:FFFFFFFF:Front
+:rdftadia:00010000:29ACB:00000003:FFFFFFFF:Fix
+:rdftadia:00010000:29ACB:00000004:FFFFFFFF:Roll
+:rdftadia:00000000:29ACD:0000000F:FFFFFFFF:Infinite Lives PL2
+:rdftadia:00000000:29AD0:00000007:FFFFFFFF:Infinite Bombs PL2
+:rdftadia:81000000:29AD8:00000001:0000004B:Invincibility "ON" PL2
+:rdftadia:81000001:29AD8:00000002:0000004B:Invincibility "OFF" PL2
+:rdftadia:00000000:29ACF:00000004:FFFFFFFF:Always Max Main Shot Power PL2
+:rdftadia:00000000:29AD3:00000003:FFFFFFFF:Always Max Sub Shot Power PL2
+:rdftadia:00000000:369B1:00000000:00000010:Rapid Fire PL2:Turn it OFF on name entry screen
+:rdftadia:00010000:2ABA8:00000000:FFFFFFFF:Rapid Fire PL2 (2/2)
+:rdftadia:00000000:29ACE:00000005:FFFFFFFF:Play as Raiden Mk-II PL2:Set on character select screen
+:rdftadia:00000000:29ACE:00000006:FFFFFFFF:Play as Judge Spear PL2:Set on character select screen
+:rdftadia:00000000:29ACE:00000007:FFFFFFFF:Play as Slave PL2:Set on character select screen
+:rdftadia:82000000:29AFC:00000008:0000008C:Infinite Slave Energy - 1st PL2
+:rdftadia:82000000:29B00:00000008:0000008C:Infinite Slave Energy - 2nd PL2
+:rdftadia:62000000:00000:00000000:00000000:Select Slave Formation PL2
+:rdftadia:00010000:29B17:00000000:FFFFFFFF:None
+:rdftadia:00010000:29B17:00000001:FFFFFFFF:Search
+:rdftadia:00010000:29B17:00000002:FFFFFFFF:Front
+:rdftadia:00010000:29B17:00000003:FFFFFFFF:Fix
+:rdftadia:00010000:29B17:00000004:FFFFFFFF:Roll
 
 ; [ Raiden Fighters (Japan set 2) ]
 :rdftj:00000000:29B7E:00000063:FFFFFFFF:Infinite Credits
@@ -141400,33 +141400,33 @@
 :rfjetu:00010000:28C21:00000000:FFFFFFFF:Rapid Fire (Crazy) PL2 (3/3)
 
 ; [ Raiden Fighters Jet (US, Single Board) ]
-:rfjetus:00000000:28930:00000063:FFFFFFFF:Infinite Credits
-:rfjetus:00000000:28EFA:00000020:FFFFFFFF:Enable Slave & Fairy
-:rfjetus:00000000:28C80:00000004:00000004:Enable Special Mode:With this ON you can select Normal or Special game mode before the character selection screen.
-:rfjetus:00000000:28B89:0000000F:FFFFFFFF:Infinite Lives PL1:Do NOT enable on or before the character selection screen
-:rfjetus:00000000:28B8A:00000007:FFFFFFFF:Infinite Bombs PL1:Do NOT enable on or before the character selection screen
-:rfjetus:00000000:0158B:00000001:FFFFFFFF:Invincibility "ON" PL1
-:rfjetus:00000001:0158B:00000002:FFFFFFFF:Invincibility "OFF" PL1
-:rfjetus:00000000:28B8E:00000004:FFFFFFFF:Always Maximum Shot Power PL1
-:rfjetus:00000000:28B90:00000003:FFFFFFFF:Always Max Sub Weapon Power PL1
-:rfjetus:00000000:36814:00000000:00000010:Rapid Fire (Normal) PL1:Turn it OFF on name entry screen
-:rfjetus:00000000:36814:00000000:00000010:Rapid Fire (Special) PL1:Turn it OFF on name entry screen
-:rfjetus:00010000:2A120:00000000:FFFFFFFF:Rapid Fire (Special) PL1 (2/2)
-:rfjetus:00000000:36814:00000000:00000010:Rapid Fire (Crazy) PL1:Turn it OFF on name entry screen
-:rfjetus:00010000:2A120:00000000:FFFFFFFF:Rapid Fire (Crazy) PL1 (2/3)
-:rfjetus:00010000:28BA9:00000000:FFFFFFFF:Rapid Fire (Crazy) PL1 (3/3)
-:rfjetus:00000000:28C02:0000000F:FFFFFFFF:Infinite Lives PL2:Do NOT enable on or before the character selection screen
-:rfjetus:00000000:28C02:00000007:FFFFFFFF:Infinite Bombs PL2:Do NOT enable on or before the character selection screen
-:rfjetus:00000000:016DB:00000001:FFFFFFFF:Invincibility "ON" PL2
-:rfjetus:00000001:016DB:00000002:FFFFFFFF:Invincibility "OFF" PL2
-:rfjetus:00000000:28C06:00000004:FFFFFFFF:Always Maximum Shot Power PL2
-:rfjetus:00000000:28C08:00000003:FFFFFFFF:Always Max Sub Weapon Power PL2
-:rfjetus:00000000:36815:00000000:00000010:Rapid Fire (Normal) PL2:Turn it OFF on name entry screen
-:rfjetus:00000000:36815:00000000:00000010:Rapid Fire (Special) PL2:Turn it OFF on name entry screen
-:rfjetus:00010000:2A1A0:00000000:FFFFFFFF:Rapid Fire (Special) PL2 (2/2)
-:rfjetus:00000000:36814:00000000:00000010:Rapid Fire (Crazy) PL2:Turn it OFF on name entry screen
-:rfjetus:00010000:2A1A0:00000000:FFFFFFFF:Rapid Fire (Crazy) PL2 (2/3)
-:rfjetus:00010000:28C21:00000000:FFFFFFFF:Rapid Fire (Crazy) PL2 (3/3)
+:rfjets:00000000:28930:00000063:FFFFFFFF:Infinite Credits
+:rfjets:00000000:28EFA:00000020:FFFFFFFF:Enable Slave & Fairy
+:rfjets:00000000:28C80:00000004:00000004:Enable Special Mode:With this ON you can select Normal or Special game mode before the character selection screen.
+:rfjets:00000000:28B89:0000000F:FFFFFFFF:Infinite Lives PL1:Do NOT enable on or before the character selection screen
+:rfjets:00000000:28B8A:00000007:FFFFFFFF:Infinite Bombs PL1:Do NOT enable on or before the character selection screen
+:rfjets:00000000:0158B:00000001:FFFFFFFF:Invincibility "ON" PL1
+:rfjets:00000001:0158B:00000002:FFFFFFFF:Invincibility "OFF" PL1
+:rfjets:00000000:28B8E:00000004:FFFFFFFF:Always Maximum Shot Power PL1
+:rfjets:00000000:28B90:00000003:FFFFFFFF:Always Max Sub Weapon Power PL1
+:rfjets:00000000:36814:00000000:00000010:Rapid Fire (Normal) PL1:Turn it OFF on name entry screen
+:rfjets:00000000:36814:00000000:00000010:Rapid Fire (Special) PL1:Turn it OFF on name entry screen
+:rfjets:00010000:2A120:00000000:FFFFFFFF:Rapid Fire (Special) PL1 (2/2)
+:rfjets:00000000:36814:00000000:00000010:Rapid Fire (Crazy) PL1:Turn it OFF on name entry screen
+:rfjets:00010000:2A120:00000000:FFFFFFFF:Rapid Fire (Crazy) PL1 (2/3)
+:rfjets:00010000:28BA9:00000000:FFFFFFFF:Rapid Fire (Crazy) PL1 (3/3)
+:rfjets:00000000:28C02:0000000F:FFFFFFFF:Infinite Lives PL2:Do NOT enable on or before the character selection screen
+:rfjets:00000000:28C02:00000007:FFFFFFFF:Infinite Bombs PL2:Do NOT enable on or before the character selection screen
+:rfjets:00000000:016DB:00000001:FFFFFFFF:Invincibility "ON" PL2
+:rfjets:00000001:016DB:00000002:FFFFFFFF:Invincibility "OFF" PL2
+:rfjets:00000000:28C06:00000004:FFFFFFFF:Always Maximum Shot Power PL2
+:rfjets:00000000:28C08:00000003:FFFFFFFF:Always Max Sub Weapon Power PL2
+:rfjets:00000000:36815:00000000:00000010:Rapid Fire (Normal) PL2:Turn it OFF on name entry screen
+:rfjets:00000000:36815:00000000:00000010:Rapid Fire (Special) PL2:Turn it OFF on name entry screen
+:rfjets:00010000:2A1A0:00000000:FFFFFFFF:Rapid Fire (Special) PL2 (2/2)
+:rfjets:00000000:36814:00000000:00000010:Rapid Fire (Crazy) PL2:Turn it OFF on name entry screen
+:rfjets:00010000:2A1A0:00000000:FFFFFFFF:Rapid Fire (Crazy) PL2 (2/3)
+:rfjets:00010000:28C21:00000000:FFFFFFFF:Rapid Fire (Crazy) PL2 (3/3)
 
 ; [ Ribbit! ]
 :ribbit:00000000:FFC420:00000024:FFFFFFFF:Infinite Time
@@ -192934,44 +192934,44 @@
 :viprp1:00010000:1E51C:00000004:FFFFFFFF:Wide Shot
 
 ; [ Viper Phase 1 (Japan) ]
-:viprp1o:00000000:1D75A:00000009:FFFFFFFF:Infinite Credits
-:viprp1o:00000000:1D68E:0000000F:FFFFFFFF:Infinite Lives PL1
-:viprp1o:00000000:1D68F:00000007:FFFFFFFF:Infinite Bombs PL1
-:viprp1o:00000000:0142B:0000000B:FFFFFFFF:Invincibility "ON" PL1
-:viprp1o:00000000:0142B:00000002:FFFFFFFF:Invincibility "OFF" PL1
-:viprp1o:00000000:1D692:00000003:FFFFFFFF:Always Maximum Shot Power PL1
-:viprp1o:00000000:3583C:00000000:00000010:Rapid Fire PL1:Turn it OFF on name entry screen
-:viprp1o:00000000:1D691:00000003:FFFFFFFF:Always Max Extra Weapon Power PL1
-:viprp1o:00100000:1D684:00000500:FFFFFFFF:Infinite Extra Weapon Energy PL1
-:viprp1o:62000000:00000:00000000:00000000:Select Extra Weapon PL1
-:viprp1o:00010000:1D690:00000000:FFFFFFFF:None
-:viprp1o:00010000:1D690:00000001:FFFFFFFF:Laser
-:viprp1o:00010000:1D690:00000002:FFFFFFFF:Missile
-:viprp1o:00010000:1D690:00000003:FFFFFFFF:Napalm
-:viprp1o:00010000:1D690:00000004:FFFFFFFF:Wide Shot
-:viprp1o:00000000:1D6C6:0000000F:FFFFFFFF:Infinite Lives PL2
-:viprp1o:00000000:1D6C7:00000007:FFFFFFFF:Infinite Bombs PL2
-:viprp1o:00000000:01577:0000000C:FFFFFFFF:Invincibility "ON" PL2
-:viprp1o:00000000:01577:00000003:FFFFFFFF:Invincibility "OFF" PL2
-:viprp1o:00000000:1D6CA:00000003:FFFFFFFF:Always Maximum Shot Power PL2
-:viprp1o:00000000:3583D:00000000:00000010:Rapid Fire PL2:Turn it OFF on name entry screen
-:viprp1o:00000000:1D6C9:00000003:FFFFFFFF:Always Max Extra Weapon Power PL2
-:viprp1o:00100000:1D6BC:00000500:FFFFFFFF:Infinite Extra Weapon Energy PL2
-:viprp1o:62000000:00000:00000000:00000000:Select Extra Weapon PL2
-:viprp1o:00010000:1D6C8:00000000:FFFFFFFF:None
-:viprp1o:00010000:1D6C8:00000001:FFFFFFFF:Laser
-:viprp1o:00010000:1D6C8:00000002:FFFFFFFF:Missile
-:viprp1o:00010000:1D6C8:00000003:FFFFFFFF:Napalm
-:viprp1o:00010000:1D6C8:00000004:FFFFFFFF:Wide Shot
-:viprp1o:62000000:00000:00000000:00000000:Select Stage:Turn it OFF after you've started the stage
-:viprp1o:00010000:1D780:00000001:FFFFFFFF:Stage 1
-:viprp1o:00010000:1D780:00000002:FFFFFFFF:Stage 2
-:viprp1o:00010000:1D780:00000003:FFFFFFFF:Stage 3
-:viprp1o:00010000:1D780:00000004:FFFFFFFF:Stage 4
-:viprp1o:00010000:1D780:00000006:FFFFFFFF:Stage 5
-:viprp1o:00010000:1D780:00000007:FFFFFFFF:Stage 6
-:viprp1o:00010000:1D780:00000008:FFFFFFFF:Stage 7
-:viprp1o:00010000:1D780:00000009:FFFFFFFF:Stage 8
+:viprp1oj:00000000:1D75A:00000009:FFFFFFFF:Infinite Credits
+:viprp1oj:00000000:1D68E:0000000F:FFFFFFFF:Infinite Lives PL1
+:viprp1oj:00000000:1D68F:00000007:FFFFFFFF:Infinite Bombs PL1
+:viprp1oj:00000000:0142B:0000000B:FFFFFFFF:Invincibility "ON" PL1
+:viprp1oj:00000000:0142B:00000002:FFFFFFFF:Invincibility "OFF" PL1
+:viprp1oj:00000000:1D692:00000003:FFFFFFFF:Always Maximum Shot Power PL1
+:viprp1oj:00000000:3583C:00000000:00000010:Rapid Fire PL1:Turn it OFF on name entry screen
+:viprp1oj:00000000:1D691:00000003:FFFFFFFF:Always Max Extra Weapon Power PL1
+:viprp1oj:00100000:1D684:00000500:FFFFFFFF:Infinite Extra Weapon Energy PL1
+:viprp1oj:62000000:00000:00000000:00000000:Select Extra Weapon PL1
+:viprp1oj:00010000:1D690:00000000:FFFFFFFF:None
+:viprp1oj:00010000:1D690:00000001:FFFFFFFF:Laser
+:viprp1oj:00010000:1D690:00000002:FFFFFFFF:Missile
+:viprp1oj:00010000:1D690:00000003:FFFFFFFF:Napalm
+:viprp1oj:00010000:1D690:00000004:FFFFFFFF:Wide Shot
+:viprp1oj:00000000:1D6C6:0000000F:FFFFFFFF:Infinite Lives PL2
+:viprp1oj:00000000:1D6C7:00000007:FFFFFFFF:Infinite Bombs PL2
+:viprp1oj:00000000:01577:0000000C:FFFFFFFF:Invincibility "ON" PL2
+:viprp1oj:00000000:01577:00000003:FFFFFFFF:Invincibility "OFF" PL2
+:viprp1oj:00000000:1D6CA:00000003:FFFFFFFF:Always Maximum Shot Power PL2
+:viprp1oj:00000000:3583D:00000000:00000010:Rapid Fire PL2:Turn it OFF on name entry screen
+:viprp1oj:00000000:1D6C9:00000003:FFFFFFFF:Always Max Extra Weapon Power PL2
+:viprp1oj:00100000:1D6BC:00000500:FFFFFFFF:Infinite Extra Weapon Energy PL2
+:viprp1oj:62000000:00000:00000000:00000000:Select Extra Weapon PL2
+:viprp1oj:00010000:1D6C8:00000000:FFFFFFFF:None
+:viprp1oj:00010000:1D6C8:00000001:FFFFFFFF:Laser
+:viprp1oj:00010000:1D6C8:00000002:FFFFFFFF:Missile
+:viprp1oj:00010000:1D6C8:00000003:FFFFFFFF:Napalm
+:viprp1oj:00010000:1D6C8:00000004:FFFFFFFF:Wide Shot
+:viprp1oj:62000000:00000:00000000:00000000:Select Stage:Turn it OFF after you've started the stage
+:viprp1oj:00010000:1D780:00000001:FFFFFFFF:Stage 1
+:viprp1oj:00010000:1D780:00000002:FFFFFFFF:Stage 2
+:viprp1oj:00010000:1D780:00000003:FFFFFFFF:Stage 3
+:viprp1oj:00010000:1D780:00000004:FFFFFFFF:Stage 4
+:viprp1oj:00010000:1D780:00000006:FFFFFFFF:Stage 5
+:viprp1oj:00010000:1D780:00000007:FFFFFFFF:Stage 6
+:viprp1oj:00010000:1D780:00000008:FFFFFFFF:Stage 7
+:viprp1oj:00010000:1D780:00000009:FFFFFFFF:Stage 8
 
 ; [ Viper Phase 1 (Germany) ]
 :viprp1ot:00000000:1D75A:00000009:FFFFFFFF:Infinite Credits
@@ -203189,7 +203189,7 @@
 ; { Reason 01 } ; arescue   [ Air Rescue ]
 ; { Reason 01 } ; astrass   [ Astra SuperStars (J 980514 V1.002) ]
 ; { Reason 01 } ; bass      [ Sega Bass Fishing ]
-; { Reason 01 } ; batlbala  [ Battle Balls (Asia) ]
+; { Reason 01 } ; batlballa  [ Battle Balls (Asia) ]
 ; { Reason 01 } ; batlball  [ Battle Balls (Germany) ]
 ; { Reason 01 } ; batmanfr  [ Batman Forever (JUE 960507 V1.000) ]
 ; { Reason 01 } ; bbprot    [ Untitled Fighter 'BB' (prototype) ]
@@ -205190,8 +205190,8 @@
 ;rbff2=rbff2h=rbff2k
 ;rbibb=rbibba
 ;rbtapper=sutapper=tapper=tappera
-;rdft2=rdft2a=rdft2a2=rdft2j~=rdft22kc~=rdft2us (minor differences)
-;rdft=rdftau=rdftdi=rdftj=rdftu
+;rdft2=rdft2a=rdft2aa=rdft2j~=rdft22kc~=rdft2us (minor differences)
+;rdft=rdftau=rdftadia=rdftj=rdftu
 ;realbrk=realbrkj=realbrkk
 ;redclash=redclashta
 ;regulus=reguluso=regulusu
@@ -205199,7 +205199,7 @@
 ;rescraid=rescrdsa
 ;retofin1=retofin2=retofinv
 ;rezon=rezono
-;rfjet=rfjeta=rfjetj=rfjetu=rfjetus
+;rfjet=rfjeta=rfjetj=rfjetu=rfjets
 ;ridingfj=ridingfu=ridingf
 ;ridger2a=ridger2b=ridgera2    (unchecked relationship)
 ;ridgerac=ridgeraj
@@ -205476,7 +205476,7 @@
 ;vindctr2r1=vindctr2r2=vindctr2~(vindice3=vindice4=vindict1=vindict2=vindict4=vindicte=vindictg=vindictr)
 ;viofight=viofightu
 ;viostorm=viostrma=viostrmj=viostrmu
-;viprp1=viprp1s~=(viprp1o=viprp1ot)
+;viprp1=viprp1s~=(viprp1oj=viprp1ot)
 ;vliner=vliner54  (unchecked relationship)
 ;vmetal=vmetaln
 ;volfied=volfiedj=volfiedu
@@ -206641,7 +206641,7 @@
 ; gunhohki/mysticri (found by ShimaPong)
 ; ncv1/ncv1j/ncv1j2 (found by ShimaPong)
 ; kengo (found by ShimaPong)
-; rdft2/rdft2a/rdft2a2/rdft2j/rdft22kc/rdft2us (found by ShimaPong)
+; rdft2/rdft2a/rdft2aa/rdft2j/rdft22kc/rdft2us (found by ShimaPong)
 ; tenkomoj/tenkomor (found by ShimaPong)
 ; vamphalf (found by ShimaPong)
 ; danceyes (found by ShimaPong)

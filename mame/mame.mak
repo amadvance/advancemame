@@ -1266,7 +1266,6 @@ $(OBJ)/seibu.a: \
 	$(OBJ)/drivers/sengokmj.o $(OBJ)/vidhrdw/sengokmj.o \
 	$(OBJ)/drivers/stfight.o $(OBJ)/machine/stfight.o $(OBJ)/vidhrdw/stfight.o \
 	$(OBJ)/drivers/wiz.o $(OBJ)/vidhrdw/wiz.o \
-	$(OBJ)/machine/spisprit.o \
 	$(OBJ)/sndhrdw/seibu.o \
 
 $(OBJ)/seta.a: \
