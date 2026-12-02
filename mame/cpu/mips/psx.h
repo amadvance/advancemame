@@ -206,6 +206,9 @@ void psxcpu_set_jit( int enable );
 int psxcpu_jit_available( void );
 void psxcpu_add_fastram( offs_t start, offs_t end, int readonly, void *base );
 void psxcpu_ram_written( const void *host, UINT32 bytes );
+/* fn is called before the instruction at pc runs (0: none); set at the */
+/* machine reset, cleared at the CPU init */
+void psxcpu_set_pc_hook( UINT32 pc, void ( *fn )( void ) );
 
 extern void psxcpu_get_info(UINT32 state, union cpuinfo *info);
 #endif

@@ -20,6 +20,9 @@
 #include "machine/mb3773.h"
 #include "machine/znsec.h"
 #include "machine/idectrl.h"
+#include "machine/intelfsh16.h"
+#include "harddisk.h"
+#include "machine/ataflash.h"
 #include "sndhrdw/taitosnd.h"
 #include "sound/2610intf.h"
 #include "sound/ymz280b.h"
@@ -168,6 +171,143 @@ static void sio_dip_handler( int n_data )
 	}
 }
 
+/*
+    The MCU (uPD78081) as the znmcu_device of current MAME, on the boards
+    that read analog or trackball inputs through it (Taito G-NET); the
+    other boards keep the DIP switch reads above. Selected when znsecsel
+    bits 7, 3 and 2 are all set; bit 4 asks for the 8 analog inputs, bit 5
+    for the 4 trackball counters. It sends a header byte (data byte count,
+    DIP switches) and the data bytes, with a DSR pulse before each one.
+*/
+static int znmcu_enabled;
+static UINT8 znmcu_select, znmcu_sck, znmcu_bit, znmcu_byte, znmcu_databytes;
+static UINT8 znmcu_analog_read, znmcu_trackball_read;
+static int znmcu_fx1;	/* the DIP switch byte without the data byte count */
+static UINT8 znmcu_send[ 16 ];
+static UINT16 znmcu_trackball[ 4 ];
+static UINT16 ( *znmcu_trackball_cb )( int n );	/* 0: no trackballs */
+static mame_timer *znmcu_timer;
+
+static void znmcu_tick( int param )
+{
+	/* the DSR line is active low, as the ack of the DIP switch reads */
+	psx_sio_input( 0, PSX_SIO_IN_DSR, param ? 0 : PSX_SIO_IN_DSR );
+
+	if( !param )
+	{
+		if( znmcu_byte == 0 )
+		{
+			int i;
+
+			znmcu_databytes = znmcu_analog_read ? 8 : znmcu_trackball_read ? 6 : 1;
+			znmcu_send[ 0 ] = ( znmcu_databytes << 4 ) | ( readinputportbytag( "DSW" ) & 0xf );
+			/* the Ray Storm code of the FX-1 takes the whole byte as the DIP */
+			/* switches (the 4 not fitted read 0), else it boots in the test mode */
+			if( znmcu_fx1 )
+				znmcu_send[ 0 ] &= 0xf;
+			if( znmcu_analog_read )
+			{
+				znmcu_send[ 1 ] = readinputportbytag( "ANALOG1" );
+				znmcu_send[ 2 ] = readinputportbytag( "ANALOG2" );
+				for( i = 2; i < 8; ++i )
+					znmcu_send[ 1 + i ] = 0xff;
+			}
+			else if( znmcu_trackball_read )
+			{
+				UINT16 d[ 4 ];
+
+				for( i = 0; i < 4; ++i )
+				{
+					UINT16 c = znmcu_trackball_cb ? znmcu_trackball_cb( i ) : 0;
+					d[ i ] = c - znmcu_trackball[ i ];
+					znmcu_trackball[ i ] = c;
+				}
+				znmcu_send[ 1 ] = d[ 0 ];
+				znmcu_send[ 2 ] = ( ( d[ 0 ] & 0xf00 ) >> 8 ) | ( ( d[ 1 ] & 0xf00 ) >> 4 );
+				znmcu_send[ 3 ] = d[ 1 ];
+				znmcu_send[ 4 ] = d[ 2 ];
+				znmcu_send[ 5 ] = ( ( d[ 2 ] & 0xf00 ) >> 8 ) | ( ( d[ 3 ] & 0xf00 ) >> 4 );
+				znmcu_send[ 6 ] = d[ 3 ];
+			}
+		}
+		timer_adjust( znmcu_timer, TIME_IN_USEC( 5 ), 1, 0 );
+	}
+}
+
+static void sio_znmcu_handler( int n_data )
+{
+	int sck = ( n_data & PSX_SIO_OUT_CLOCK ) != 0;
+
+	if( sck != znmcu_sck )
+	{
+		if( !sck && !znmcu_select )
+		{
+			UINT8 data = 0;
+
+			if( znmcu_byte <= znmcu_databytes && znmcu_byte < sizeof( znmcu_send ) )
+				data = znmcu_send[ znmcu_byte ];
+			psx_sio_input( 0, PSX_SIO_IN_DATA, ( ( data >> znmcu_bit ) & 1 ) * PSX_SIO_IN_DATA );
+			++znmcu_bit;
+			if( znmcu_bit == 8 )
+			{
+				if( znmcu_byte < znmcu_databytes )
+					timer_adjust( znmcu_timer, TIME_IN_USEC( 50 ), 0, 0 );
+				znmcu_bit = 0;
+				++znmcu_byte;
+			}
+		}
+		znmcu_sck = sck;
+	}
+}
+
+static void znmcu_select_w( int state )
+{
+	if( znmcu_select != state )
+	{
+		if( !state )
+		{
+			znmcu_bit = 0;
+			znmcu_byte = 0;
+			timer_adjust( znmcu_timer, TIME_IN_USEC( 50 ), 0, 0 );
+		}
+		else
+		{
+			psx_sio_input( 0, PSX_SIO_IN_DATA | PSX_SIO_IN_DSR, PSX_SIO_IN_DATA );
+			timer_adjust( znmcu_timer, TIME_NEVER, 0, 0 );
+		}
+		znmcu_select = state;
+	}
+}
+
+/* driver init, after zn_driver_init */
+static void znmcu_init( UINT16 ( *trackball )( int n ) )
+{
+	znmcu_enabled = 1;
+	znmcu_fx1 = 0;
+	znmcu_trackball_cb = trackball;
+	znmcu_timer = timer_alloc( znmcu_tick );
+	state_save_register_item( "znmcu", 0, znmcu_select );
+	state_save_register_item( "znmcu", 0, znmcu_sck );
+	state_save_register_item( "znmcu", 0, znmcu_bit );
+	state_save_register_item( "znmcu", 0, znmcu_byte );
+	state_save_register_item( "znmcu", 0, znmcu_databytes );
+	state_save_register_item( "znmcu", 0, znmcu_analog_read );
+	state_save_register_item( "znmcu", 0, znmcu_trackball_read );
+	state_save_register_item_array( "znmcu", 0, znmcu_send );
+	state_save_register_item_array( "znmcu", 0, znmcu_trackball );
+}
+
+static void znmcu_reset( void )
+{
+	znmcu_select = 1;
+	znmcu_sck = 1;
+	znmcu_bit = znmcu_byte = znmcu_databytes = 0;
+	znmcu_analog_read = znmcu_trackball_read = 0;
+	memset( znmcu_send, 0, sizeof( znmcu_send ) );
+	memset( znmcu_trackball, 0, sizeof( znmcu_trackball ) );
+	timer_adjust( znmcu_timer, TIME_NEVER, 0, 0 );
+}
+
 static WRITE32_HANDLER( znsecsel_w )
 {
 	COMBINE_DATA( &m_n_znsecsel );
@@ -191,6 +331,14 @@ static WRITE32_HANDLER( znsecsel_w )
 		psx_sio_install_handler( 0, sio_znsec0_handler );
 		psx_sio_input( 0, PSX_SIO_IN_DSR, 0 );
 	}
+	else if( znmcu_enabled )
+	{
+		psx_sio_install_handler( 0, sio_znmcu_handler );
+		/* drop the DSR left active by the pad reads: the games wait for the */
+		/* interrupt of its rising edge, without it Zooo times out and takes */
+		/* the DIP switches as all on, booting in the test mode */
+		psx_sio_input( 0, PSX_SIO_IN_DSR, 0 );
+	}
 	else
 	{
 		/* the dips are read from the first bit and the games wait for the ack line
@@ -203,6 +351,13 @@ static WRITE32_HANDLER( znsecsel_w )
 		psx_sio_input( 0, PSX_SIO_IN_DSR, 0 );
 
 		timer_adjust( dip_timer, TIME_IN_USEC( 50 ), 1, 0 );
+	}
+
+	if( znmcu_enabled )
+	{
+		znmcu_analog_read = ( m_n_znsecsel >> 4 ) & 1;
+		znmcu_trackball_read = ( m_n_znsecsel >> 5 ) & 1;
+		znmcu_select_w( ( m_n_znsecsel & 0x8c ) != 0x8c );
 	}
 
 	verboselog( 2, "znsecsel_w( %08x, %08x, %08x )\n", offset, data, mem_mask );
@@ -275,8 +430,13 @@ static READ32_HANDLER( unknown_r )
 	return 0xffffffff;
 }
 
+static UINT8 zn_coin;	/* the last coin write: the mahjong panel rows of the Taito G-NET */
+
 static WRITE32_HANDLER( coin_w )
 {
+	if( ACCESSING_LSB32 )
+		zn_coin = data & 0xff;
+
 	/* 0x01=counter
        0x02=coin lock 1
        0x08=??
@@ -349,6 +509,7 @@ static NVRAM_HANDLER( zn_eeprom )
 
 static void zn_driver_init( void )
 {
+	znmcu_enabled = 0;
 	psx_driver_init();
 
 	dip_timer = timer_alloc( dip_timer_fired );
@@ -1396,6 +1557,496 @@ static MACHINE_DRIVER_START( coh1000tb )
 	MDRV_SOUND_CONFIG( taitozoom_custom_interface )
 	MDRV_SOUND_ROUTE(0, "left", 1.0)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
+MACHINE_DRIVER_END
+
+/***************************************************************************
+
+  Taito G-NET (COH-3002T ZN-2 / COH-1002T ZN-1 with 2MB VRAM), from the
+  taitogn.cpp driver of current MAME (Olivier Galibert, smf)
+
+  The game is on a PC card (an ATA flash card, most of them locked by a
+  Taito key) behind a Ricoh RF5C296. At power-up the BIOS checks the card:
+  when the flash memories do not hold its game, it copies it into them
+  (U30 the sub BIOS, U27 the MN10200 program, U56/U55/U29 the ZSG-2
+  samples), which takes a minute or more ("Loading now"). The flashes are
+  kept in the NVRAM, so the following boots are immediate.
+
+  0x1f000000-0x1f7fffff: a bank, bit 2 of the control register and JP1:
+    bank 0: U30 sub BIOS, 0x200000 the card attribute memory, 0x300000
+            U27 (MN10200 program)
+    bank 1, 3: the three sample flashes
+    bank 2: the BIOS EPROM (the flasher on the mod BIOS boards), 0x100000
+            U27, 0x200000 U30
+  0x1fb00000: the RF5C296 I/O space (the ATA registers of the card)
+  0x1fb40000: control: bit 5 watchdog, bit 4 sound reset, bit 2 bank
+  Sound: the Taito Zoom board of the FX-1B on the main board, its program
+  and samples in the flashes, and the PSX SPU.
+
+  Differences from MAME:
+  - JP1 has an "Auto" setting, the default of the games that boot the
+    flasher of the BIOS EPROM: on while U30 holds what it comes with, then
+    off once the flasher has written it, with the restart (power off) that
+    the flasher asks for.
+  - the IRQ hack of Space Invaders Anniversary and Kollon uses a PC hook of
+    the PSX CPU instead of a read tap.
+  - Ray Storm reads the DIP switch byte of the MCU without the data byte
+    count, as on the FX-1, else it boots in the test mode (as in MAME).
+  - the Mawasunda lamps and weights and the coin counters are not
+    emulated.
+
+***************************************************************************/
+
+#define GNET_FLASH_FIRM			( 0 )	/* U30, TE28F160: the sub BIOS */
+#define GNET_FLASH_ZOOMPROG		( 1 )	/* U27, E28F400B: the MN10200 program */
+#define GNET_FLASH_WAVE			( 2 )	/* U56, U55, U29, TE28F160: the samples */
+#define GNET_FLASHES			( 5 )
+
+enum
+{
+	GNET_STANDARD = 0,
+	GNET_MAHJONG,		/* the mahjong panel on P4, its rows on the coin register */
+	GNET_MAWASUNDA		/* ZN-1, the handles on the MCU trackball counters */
+};
+
+static int gnet_has_zoom;
+static int gnet_variant;
+static int gnet_irq_hack;
+static UINT8 gnet_control;
+static UINT16 gnet_control2;
+static UINT8 gnet_control3;
+static UINT8 gnet_bank;
+static UINT8 gnet_jp1;		/* the BIOS Flash jumper, as read at the machine reset */
+static UINT8 gnet_jp1_auto;	/* JP1 on "Auto": restart when the flasher is done */
+static double gnet_flash_write_time;	/* the last write to a flash in Auto mode (-1: none) */
+static UINT8 gnet_zoom_reset;	/* the MN10200 reset line */
+static UINT8 gnet_zn2_spu_hack;
+static UINT16 gnet_mawasunda_trackball[ 2 ];
+
+/* the bank window: byte address in it, 16-bit accesses */
+static UINT16 gnet_bank_r16( UINT32 a, UINT16 mem_mask )
+{
+	switch( gnet_bank )
+	{
+	case 0:
+		if( a < 0x200000 )
+			return intelfsh16_read( GNET_FLASH_FIRM, a >> 1 );
+		if( a < 0x300000 )
+			return rf5c296_mem_r( ( a - 0x200000 ) >> 1, mem_mask );
+		if( a < 0x380000 )
+			return intelfsh16_read( GNET_FLASH_ZOOMPROG, ( a - 0x300000 ) >> 1 );
+		break;
+
+	case 1:
+	case 3:
+		if( a < 0x600000 )
+			return intelfsh16_read( GNET_FLASH_WAVE + ( a >> 21 ), ( a & 0x1fffff ) >> 1 );
+		break;
+
+	case 2:
+		if( a < 0x100000 )
+			return ( (UINT16 *)memory_region( REGION_USER2 ) )[ a >> 1 ];
+		if( a < 0x200000 )
+			return intelfsh16_read( GNET_FLASH_ZOOMPROG, ( a & 0x7ffff ) >> 1 );
+		if( a < 0x400000 )
+			return intelfsh16_read( GNET_FLASH_FIRM, ( a - 0x200000 ) >> 1 );
+		break;
+	}
+	return 0;
+}
+
+static void gnet_bank_w16( UINT32 a, UINT16 data, UINT16 mem_mask )
+{
+	if( gnet_jp1_auto && gnet_jp1 )
+		gnet_flash_write_time = timer_get_time();
+	switch( gnet_bank )
+	{
+	case 0:
+		if( a < 0x200000 )
+			intelfsh16_write( GNET_FLASH_FIRM, a >> 1, data );
+		else if( a < 0x300000 )
+			rf5c296_mem_w( ( a - 0x200000 ) >> 1, data, mem_mask );
+		else if( a < 0x380000 )
+			intelfsh16_write( GNET_FLASH_ZOOMPROG, ( a - 0x300000 ) >> 1, data );
+		/* Mawasunda: 0x600000 the weights, 0x600002 the lamps */
+		break;
+
+	case 1:
+	case 3:
+		if( a < 0x600000 )
+			intelfsh16_write( GNET_FLASH_WAVE + ( a >> 21 ), ( a & 0x1fffff ) >> 1, data );
+		break;
+
+	case 2:
+		if( a >= 0x100000 && a < 0x200000 )
+			intelfsh16_write( GNET_FLASH_ZOOMPROG, ( a & 0x7ffff ) >> 1, data );
+		else if( a >= 0x200000 && a < 0x400000 )
+			intelfsh16_write( GNET_FLASH_FIRM, ( a - 0x200000 ) >> 1, data );
+		break;
+	}
+}
+
+/* a 16-bit device on the 32-bit bus: the lanes accessed, with the bits */
+/* that are accessed set (0.106 masks have them clear) */
+#define GNET_LANE0( mask )	( (UINT16)( ~( mask ) & 0xffff ) )
+#define GNET_LANE1( mask )	( (UINT16)( ~( mask ) >> 16 ) )
+
+static READ32_HANDLER( gnet_flashbank_r )
+{
+	UINT32 data = 0;
+
+	if( GNET_LANE0( mem_mask ) )
+		data |= gnet_bank_r16( offset * 4, GNET_LANE0( mem_mask ) );
+	if( GNET_LANE1( mem_mask ) )
+		data |= gnet_bank_r16( offset * 4 + 2, GNET_LANE1( mem_mask ) ) << 16;
+	return data;
+}
+
+static WRITE32_HANDLER( gnet_flashbank_w )
+{
+	if( GNET_LANE0( mem_mask ) )
+		gnet_bank_w16( offset * 4, data & 0xffff, GNET_LANE0( mem_mask ) );
+	if( GNET_LANE1( mem_mask ) )
+		gnet_bank_w16( offset * 4 + 2, data >> 16, GNET_LANE1( mem_mask ) );
+}
+
+static READ32_HANDLER( gnet_rf5c296_io_r )
+{
+	UINT32 data = 0;
+
+	if( GNET_LANE0( mem_mask ) )
+		data |= rf5c296_io_r( offset * 2, GNET_LANE0( mem_mask ) );
+	if( GNET_LANE1( mem_mask ) )
+		data |= rf5c296_io_r( offset * 2 + 1, GNET_LANE1( mem_mask ) ) << 16;
+	return data;
+}
+
+static WRITE32_HANDLER( gnet_rf5c296_io_w )
+{
+	if( GNET_LANE0( mem_mask ) )
+		rf5c296_io_w( offset * 2, data & 0xffff, GNET_LANE0( mem_mask ) );
+	if( GNET_LANE1( mem_mask ) )
+		rf5c296_io_w( offset * 2 + 1, data >> 16, GNET_LANE1( mem_mask ) );
+}
+
+static void gnet_bank_update( void )
+{
+	/* bits 1-0 may be part of it too, but they are always 0 */
+	gnet_bank = ( ( gnet_control >> 2 ) & 1 ) | ( gnet_jp1 << 1 );
+}
+
+/*
+    JP1 on boots the flasher of the BIOS EPROM (the mod BIOS boards, and the
+    v2 BIOS of the Compact Flash games), which writes U30 and asks to turn
+    the power off; with JP1 off the board then boots from U30 and copies
+    the card. "Auto" is on while U30 holds what it comes with, off once the
+    flasher has written it.
+*/
+static void gnet_jp1_update( void )
+{
+	gnet_jp1 = readinputportbytag( "JP1" ) & 3;
+	gnet_jp1_auto = gnet_jp1 > 1;
+	if( gnet_jp1_auto )
+		gnet_jp1 = memcmp( intelfsh16_data( GNET_FLASH_FIRM ), memory_region( REGION_USER3 ), intelfsh16_size( GNET_FLASH_FIRM ) ) == 0;
+	gnet_flash_write_time = -1;
+}
+
+/* Auto: the flasher has written U30 and has been idle for 3 seconds (it */
+/* only shows its message, kicking the watchdog): the power off of the board */
+static void gnet_jp1_auto_check( void )
+{
+	if( gnet_jp1_auto && gnet_jp1 && gnet_flash_write_time >= 0 && timer_get_time() - gnet_flash_write_time > 3.0 )
+	{
+		gnet_flash_write_time = -1;
+		mame_schedule_soft_reset();
+	}
+}
+
+static void gnet_zoom_reset_line( int state )
+{
+	if( state != gnet_zoom_reset )
+	{
+		gnet_zoom_reset = state;
+		cpunum_set_input_line( 1, INPUT_LINE_RESET, state ? ASSERT_LINE : CLEAR_LINE );
+	}
+}
+
+static READ32_HANDLER( gnet_control_r )	/* byte at 0x1fb40000 */
+{
+	return gnet_control;
+}
+
+static WRITE32_HANDLER( gnet_control_w )
+{
+	int i;
+
+	if( !ACCESSING_LSB32 )
+		return;
+	data &= 0xff;
+
+	/* 0x20: the MB3773 watchdog, the reset of the test mode exit */
+	mb3773_set_ck( ( data & 0x20 ) >> 5 );
+
+	/* 0x10: the sound board reset, on the games that use it */
+	if( gnet_has_zoom )
+	{
+		gnet_zoom_reset_line( ( data >> 4 ) & 1 );
+		if( ~data & gnet_control & 0x10 )
+		{
+			taitozoom_device_reset();
+			/* it also gets the sound flashes ready */
+			for( i = GNET_FLASH_ZOOMPROG; i < GNET_FLASHES; ++i )
+				intelfsh16_write( i, 0, 0xff );
+		}
+	}
+
+	gnet_control = data;
+	gnet_bank_update();
+	gnet_jp1_auto_check();
+}
+
+static WRITE32_HANDLER( gnet_control2_w )
+{
+	if( ACCESSING_LSW32 )
+		gnet_control2 = data & 0xffff;
+}
+
+static READ32_HANDLER( gnet_control3_r )	/* byte at 0x1fa30000 */
+{
+	return gnet_control3;
+}
+
+static WRITE32_HANDLER( gnet_control3_w )
+{
+	if( ACCESSING_LSB32 )
+		gnet_control3 = data & 0xff;
+}
+
+static READ32_HANDLER( gnet_1fb70000_r )
+{
+	/* the BIOS tests bit 1 eight times: 2 always works */
+	return 2;
+}
+
+/* P4: the mahjong panel, its rows on the coin register bits 2, 3, 6, 7 */
+static READ32_HANDLER( gnet_mahjong_r )
+{
+	UINT32 data = 0xff;
+
+	if( zn_coin & 0x04 ) data &= readinputportbytag( "KEY0" );
+	if( zn_coin & 0x08 ) data &= readinputportbytag( "KEY1" );
+	if( zn_coin & 0x40 ) data &= readinputportbytag( "KEY2" );
+	if( zn_coin & 0x80 ) data &= readinputportbytag( "KEY3" );
+	return data | 0xffffff00;
+}
+
+/* Mawasunda: the two handles turn the MCU trackball counters */
+static UINT16 gnet_mawasunda_trackball_r( int n )
+{
+	if( n > 1 )
+		return 0;
+	/* TODO (MAME): how each game balances the controls */
+	gnet_mawasunda_trackball[ n ] += ( ( (int)( readinputportbytag( n ? "HANDLE2" : "HANDLE1" ) & 0xff ) - 0x80 ) * ( n ? -193 : 256 ) ) / 256;
+	return gnet_mawasunda_trackball[ n ];
+}
+
+/* ZN-2: bit 3 toggles at each read (MAME zn2_spu_hack_r) */
+static READ32_HANDLER( gnet_zn2_spu_hack_r )
+{
+	gnet_zn2_spu_hack ^= 8;
+	return gnet_zn2_spu_hack;
+}
+
+/* the flashes as MAME starts them: U30 from the ROM, the others erased */
+static void gnet_flash_default( void )
+{
+	int i;
+
+	for( i = 0; i < GNET_FLASHES; ++i )
+		memset( intelfsh16_data( i ), 0xff, intelfsh16_size( i ) );
+	memcpy( intelfsh16_data( GNET_FLASH_FIRM ), memory_region( REGION_USER3 ), intelfsh16_size( GNET_FLASH_FIRM ) );
+}
+
+static NVRAM_HANDLER( taitogn )
+{
+	int i;
+
+	nvram_handler_at28c16_0( file, read_or_write );
+	if( read_or_write )
+	{
+		for( i = 0; i < GNET_FLASHES; ++i )
+			intelfsh16_nvram_save( i, file );
+	}
+	else if( file )
+	{
+		for( i = 0; i < GNET_FLASHES; ++i )
+			intelfsh16_nvram_load( i, file );
+	}
+	else
+	{
+		/* the EEPROM starts erased (0xff) as in MAME: Zooo takes the */
+		/* 0x00 contents for the request to enter the test mode */
+		for( i = 0; i < 0x800; i += 4 )
+			at28c16_32le_0_w( i / 4, 0xffffffff, 0 );
+		gnet_flash_default();
+	}
+}
+
+static void taitogn_postload( void )
+{
+	gnet_bank_update();
+}
+
+/* Space Invaders Anniversary, Kollon: the IRQs are still enabled while the */
+/* game clears its BSS. As MAME (ttgnirq_state) they are masked when the game */
+/* code starts, at 0x80010008 */
+static void gnet_irq_hack_hook( void )
+{
+	psx_irq_w( 1, 0, 0 );	/* 0x1f801074, the IRQ mask */
+}
+
+static void taitogn_init( int card, int has_zoom, int variant )
+{
+	int i;
+
+	memory_install_read32_handler ( 0, ADDRESS_SPACE_PROGRAM, 0x1f000000, 0x1f7fffff, 0, 0, gnet_flashbank_r );
+	memory_install_write32_handler( 0, ADDRESS_SPACE_PROGRAM, 0x1f000000, 0x1f7fffff, 0, 0, gnet_flashbank_w );
+	memory_install_read32_handler ( 0, ADDRESS_SPACE_PROGRAM, 0x1fa30000, 0x1fa30003, 0, 0, gnet_control3_r );
+	memory_install_write32_handler( 0, ADDRESS_SPACE_PROGRAM, 0x1fa30000, 0x1fa30003, 0, 0, gnet_control3_w );
+	memory_install_read32_handler ( 0, ADDRESS_SPACE_PROGRAM, 0x1fb00000, 0x1fb0ffff, 0, 0, gnet_rf5c296_io_r );
+	memory_install_write32_handler( 0, ADDRESS_SPACE_PROGRAM, 0x1fb00000, 0x1fb0ffff, 0, 0, gnet_rf5c296_io_w );
+	memory_install_read32_handler ( 0, ADDRESS_SPACE_PROGRAM, 0x1fb40000, 0x1fb40003, 0, 0, gnet_control_r );
+	memory_install_write32_handler( 0, ADDRESS_SPACE_PROGRAM, 0x1fb40000, 0x1fb40003, 0, 0, gnet_control_w );
+	memory_install_write32_handler( 0, ADDRESS_SPACE_PROGRAM, 0x1fb60000, 0x1fb60003, 0, 0, gnet_control2_w );
+	memory_install_read32_handler ( 0, ADDRESS_SPACE_PROGRAM, 0x1fb70000, 0x1fb70003, 0, 0, gnet_1fb70000_r );
+	memory_install_write32_handler( 0, ADDRESS_SPACE_PROGRAM, 0x1fb70000, 0x1fb70003, 0, 0, MWA32_NOP );	/* 0 or 1 all the time */
+	memory_install_write32_handler( 0, ADDRESS_SPACE_PROGRAM, 0x1fb80000, 0x1fb80003, 0, 0, taitozoom_reg_w );
+	memory_install_write32_handler( 0, ADDRESS_SPACE_PROGRAM, 0x1fba0000, 0x1fba0003, 0, 0, taitozoom_sound_irq_w );
+	memory_install_read32_handler ( 0, ADDRESS_SPACE_PROGRAM, 0x1fbc0000, 0x1fbc0003, 0, 0, taitozoom_sound_irq_r );
+	memory_install_read32_handler ( 0, ADDRESS_SPACE_PROGRAM, 0x1fbe0000, 0x1fbe01ff, 0, 0, taitozoom_shared_r );
+	memory_install_write32_handler( 0, ADDRESS_SPACE_PROGRAM, 0x1fbe0000, 0x1fbe01ff, 0, 0, taitozoom_shared_w );
+	if( variant == GNET_MAHJONG )
+		memory_install_read32_handler( 0, ADDRESS_SPACE_PROGRAM, 0x1fa10100, 0x1fa10103, 0, 0, gnet_mahjong_r );
+	/* the ZN-1 board of Mawasunda reads 0 */
+	if( variant != GNET_MAWASUNDA )
+		memory_install_read32_handler( 0, ADDRESS_SPACE_PROGRAM, 0x1fa60000, 0x1fa60003, 0, 0, gnet_zn2_spu_hack_r );
+
+	zn_driver_init();
+	mb3773_init();
+	znmcu_init( variant == GNET_MAWASUNDA ? gnet_mawasunda_trackball_r : 0 );
+
+	intelfsh16_init( GNET_FLASH_FIRM, INTELFSH16_INTEL_TE28F160, 0 );
+	/* U27 is the MN10200 program, read by the CPU straight from its region */
+	/* (the CPU is held in reset while U27 is written) */
+	intelfsh16_init( GNET_FLASH_ZOOMPROG, INTELFSH16_INTEL_E28F400B, (UINT16 *)memory_region( REGION_CPU2 ) );
+	/* the samples: the ZSG-2 reads the three flashes as one ROM region, */
+	/* little endian 32-bit words of host order 16-bit words (LSB_FIRST) */
+	for( i = 0; i < 3; ++i )
+		intelfsh16_init( GNET_FLASH_WAVE + i, INTELFSH16_INTEL_TE28F160, (UINT16 *)( memory_region( REGION_SOUND1 ) + i * 0x200000 ) );
+	gnet_flash_default();
+
+	ataflash_init( card, get_disk_handle( 0 ) );
+
+	taitozoom_init();
+
+	gnet_has_zoom = has_zoom;
+	gnet_variant = variant;
+	gnet_irq_hack = 0;
+	gnet_control2 = 0;
+	gnet_control3 = 0;
+	gnet_zn2_spu_hack = 0;
+	memset( gnet_mawasunda_trackball, 0, sizeof( gnet_mawasunda_trackball ) );
+
+	state_save_register_item( "taitogn", 0, gnet_control );
+	state_save_register_item( "taitogn", 0, gnet_control2 );
+	state_save_register_item( "taitogn", 0, gnet_control3 );
+	state_save_register_item( "taitogn", 0, gnet_jp1 );
+	state_save_register_item( "taitogn", 0, gnet_zoom_reset );
+	state_save_register_item( "taitogn", 0, gnet_zn2_spu_hack );
+	state_save_register_item( "taitogn", 0, zn_coin );
+	state_save_register_item_array( "taitogn", 0, gnet_mawasunda_trackball );
+	state_save_register_func_postload( taitogn_postload );
+}
+
+/* the card of each game, and whether it has the Zoom sound */
+static DRIVER_INIT( coh3002t )		{ taitogn_init( ATAFLASH_TAITO_PCCARD1, 1, GNET_STANDARD ); }
+static DRIVER_INIT( coh3002t_nz )	{ taitogn_init( ATAFLASH_TAITO_PCCARD1, 0, GNET_STANDARD ); }
+static DRIVER_INIT( coh3002t_t2 )	{ taitogn_init( ATAFLASH_TAITO_PCCARD2, 1, GNET_STANDARD ); }
+static DRIVER_INIT( coh3002t_t2nz )	{ taitogn_init( ATAFLASH_TAITO_PCCARD2, 0, GNET_STANDARD ); }
+static DRIVER_INIT( coh3002t_cf )	{ taitogn_init( ATAFLASH_TAITO_CF, 1, GNET_STANDARD ); }
+static DRIVER_INIT( coh3002t_cfnz )	{ taitogn_init( ATAFLASH_TAITO_CF, 0, GNET_STANDARD ); }
+static DRIVER_INIT( coh3002t_bl )	{ taitogn_init( ATAFLASH_GENERIC, 1, GNET_STANDARD ); }
+static DRIVER_INIT( coh3002t_blnz )	{ taitogn_init( ATAFLASH_GENERIC, 0, GNET_STANDARD ); }
+static DRIVER_INIT( mahjngoh )		{ taitogn_init( ATAFLASH_TAITO_PCCARD1, 1, GNET_MAHJONG ); }
+static DRIVER_INIT( usagi )			{ taitogn_init( ATAFLASH_TAITO_PCCARD2, 1, GNET_MAHJONG ); }
+static DRIVER_INIT( mawasunda )		{ taitogn_init( ATAFLASH_TAITO_CF, 1, GNET_MAWASUNDA ); }
+static DRIVER_INIT( sianniv )		{ taitogn_init( ATAFLASH_TAITO_PCCARD1, 0, GNET_STANDARD ); gnet_irq_hack = 1; }
+static DRIVER_INIT( raystormg )		{ taitogn_init( ATAFLASH_GENERIC, 1, GNET_STANDARD ); znmcu_fx1 = 1; }
+static DRIVER_INIT( kollon )		{ taitogn_init( ATAFLASH_TAITO_PCCARD1, 1, GNET_STANDARD ); gnet_irq_hack = 1; }
+
+static MACHINE_RESET( taitogn )
+{
+	int i;
+
+	gnet_control = 0x10;
+	gnet_jp1_update();
+	gnet_bank_update();
+	for( i = 0; i < GNET_FLASHES; ++i )
+		intelfsh16_reset( i );
+	taitozoom_reset();
+	/* the sound CPU is held in reset: there is no valid program at start */
+	gnet_zoom_reset = 1;
+	cpunum_set_input_line( 1, INPUT_LINE_RESET, ASSERT_LINE );
+	ataflash_reset();
+	znmcu_reset();
+	zn_machine_init();
+	if( gnet_irq_hack )
+		psxcpu_set_pc_hook( 0x80010008, gnet_irq_hack_hook );
+}
+
+/* ZN-2 */
+static MACHINE_DRIVER_START( coh3002t )
+	/* basic machine hardware */
+	MDRV_CPU_ADD_TAG( "main", PSXCPU, 100000000 / 4 ) /* CXD8661R, 100MHz XTAL */
+	MDRV_CPU_PROGRAM_MAP( zn_map, 0 )
+	MDRV_CPU_VBLANK_INT( psx_vblank, 1 )
+
+	MDRV_CPU_ADD( MN10200, 25000000 / 4 ) /* MN1020012A */
+	MDRV_CPU_PROGRAM_MAP( taitozoom_mn_map, 0 )
+
+	MDRV_FRAMES_PER_SECOND( 60 )
+	MDRV_VBLANK_DURATION( 0 )
+	MDRV_INTERLEAVE( 100 )
+
+	MDRV_MACHINE_RESET( taitogn )
+	MDRV_NVRAM_HANDLER( taitogn )
+
+	/* video hardware */
+	MDRV_VIDEO_ATTRIBUTES( VIDEO_TYPE_RASTER )
+	MDRV_SCREEN_SIZE( 1024, 1024 )
+	MDRV_VISIBLE_AREA( 0, 640-1, 0, 480-1 )
+	MDRV_PALETTE_LENGTH( 65536 )
+
+	MDRV_PALETTE_INIT( psx )
+	MDRV_VIDEO_START( psx_type2 )
+	MDRV_VIDEO_UPDATE( psx )
+
+	/* sound hardware */
+	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
+
+	MDRV_SOUND_ADD( PSXSPU, 0 )
+	MDRV_SOUND_CONFIG( psxspu_interface )
+	MDRV_SOUND_ROUTE(0, "left", 0.30)
+	MDRV_SOUND_ROUTE(1, "right", 0.30)
+	MDRV_SOUND_ADD( CUSTOM, 0 )
+	MDRV_SOUND_CONFIG( taitozoom_custom_interface )
+	MDRV_SOUND_ROUTE(0, "left", 1.0)
+	MDRV_SOUND_ROUTE(1, "right", 1.0)
+MACHINE_DRIVER_END
+
+/* ZN-1 with 2MB VRAM (Mawasunda) */
+static MACHINE_DRIVER_START( coh1002t )
+	MDRV_IMPORT_FROM( coh3002t )
+	MDRV_CPU_REPLACE( "main", PSXCPU, 33868800 / 2 ) /* CXD8530CQ, 67.7376MHz XTAL */
 MACHINE_DRIVER_END
 
 /*
@@ -3353,6 +4004,147 @@ INPUT_PORTS_START( raystorm )
 
 	PORT_MODIFY("P2")
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNUSED) /* P2 BUTTON3 */
+INPUT_PORTS_END
+
+/* Taito G-NET */
+INPUT_PORTS_START( taitogn )
+	PORT_INCLUDE(znt2p)
+
+	PORT_START_TAG("JP1")
+	PORT_DIPNAME(0x03, 0x00, "BIOS Flash (JP1)")
+	PORT_DIPSETTING(0x02, "Auto")
+	PORT_DIPSETTING(0x01, DEF_STR(On))
+	PORT_DIPSETTING(0x00, DEF_STR(Off))
+
+	PORT_START_TAG("ANALOG1")
+	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_START_TAG("ANALOG2")
+	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
+INPUT_PORTS_END
+
+/* JP1 on (MAME), Auto here: the Compact Flash games and the mod BIOS boards */
+INPUT_PORTS_START( taitogn_jp1 )
+	PORT_INCLUDE(taitogn)
+
+	PORT_MODIFY("JP1")
+	PORT_DIPNAME(0x03, 0x02, "BIOS Flash (JP1)")
+	PORT_DIPSETTING(0x02, "Auto")
+	PORT_DIPSETTING(0x01, DEF_STR(On))
+	PORT_DIPSETTING(0x00, DEF_STR(Off))
+INPUT_PORTS_END
+
+INPUT_PORTS_START( aerofgtsg )
+	PORT_INCLUDE(taitogn_jp1)
+
+	PORT_MODIFY("P1")
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNUSED) /* P1 BUTTON3 */
+
+	PORT_MODIFY("P2")
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNUSED) /* P2 BUTTON3 */
+
+	PORT_MODIFY("DSW")
+	PORT_DIPNAME(0x04, 0x04, "Test Mode") PORT_DIPLOCATION("S551:3")
+	PORT_DIPSETTING(0x04, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x08, 0x08, "Save") PORT_DIPLOCATION("S551:4")
+	PORT_DIPSETTING(0x08, DEF_STR(Yes))
+	PORT_DIPSETTING(0x00, DEF_STR(No))
+INPUT_PORTS_END
+
+INPUT_PORTS_START( gobyrc )
+	PORT_INCLUDE(taitogn)
+
+	PORT_MODIFY("P1")
+	PORT_BIT(0x7f, IP_ACTIVE_LOW, IPT_UNUSED) /* P1 UP/P1 DOWN/P1 LEFT/P1 RIGHT/P1 BUTTON1/P1 BUTTON2/P1 BUTTON3 */
+
+	PORT_MODIFY("P2")
+	PORT_BIT(0x7f, IP_ACTIVE_LOW, IPT_UNUSED) /* P2 UP/P2 DOWN/P2 LEFT/P2 RIGHT/P2 BUTTON1/P2 BUTTON2/P2 BUTTON3 */
+
+	PORT_MODIFY("SYSTEM")
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_UNUSED) /* START2 */
+
+	PORT_MODIFY("ANALOG1")
+	PORT_BIT(0xff, 0x80, IPT_PADDLE) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(30) PORT_NAME("Wheel")
+
+	PORT_MODIFY("ANALOG2")
+	PORT_BIT(0xff, 0x80, IPT_PADDLE_V) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(30) PORT_NAME("Trigger") PORT_REVERSE
+INPUT_PORTS_END
+
+INPUT_PORTS_START( mahjngoh )
+	PORT_INCLUDE(taitogn)
+
+	PORT_MODIFY("P2")
+	PORT_BIT(0x7f, IP_ACTIVE_LOW, IPT_UNUSED) /* P2 UP/P2 DOWN/P2 LEFT/P2 RIGHT/P2 BUTTON1/P2 BUTTON2/P2 BUTTON3 */
+
+	PORT_START_TAG("KEY0")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_MAHJONG_A)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_MAHJONG_E)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_MAHJONG_I)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_MAHJONG_M)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_MAHJONG_KAN)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0xc0, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_START_TAG("KEY1")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_MAHJONG_B)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_MAHJONG_F)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_MAHJONG_J)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_MAHJONG_N)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_MAHJONG_REACH)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_UNUSED) /* rate button */
+	PORT_BIT(0xc0, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_START_TAG("KEY2")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_MAHJONG_C)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_MAHJONG_G)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_MAHJONG_K)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_MAHJONG_CHI)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_MAHJONG_RON)
+	PORT_BIT(0xe0, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_START_TAG("KEY3")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_MAHJONG_D)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_MAHJONG_H)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_MAHJONG_L)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_MAHJONG_PON)
+	PORT_BIT(0xf0, IP_ACTIVE_LOW, IPT_UNUSED)
+INPUT_PORTS_END
+
+INPUT_PORTS_START( mawasunda )
+	PORT_INCLUDE(taitogn)
+
+	PORT_MODIFY("P1")
+	PORT_BIT(0x7f, IP_ACTIVE_LOW, IPT_UNUSED) /* P1 UP/P1 DOWN/P1 LEFT/P1 RIGHT/P1 BUTTON1/P1 BUTTON2/P1 BUTTON3 */
+
+	PORT_MODIFY("P2")
+	PORT_BIT(0x7f, IP_ACTIVE_LOW, IPT_UNUSED) /* P2 UP/P2 DOWN/P2 LEFT/P2 RIGHT/P2 BUTTON1/P2 BUTTON2/P2 BUTTON3 */
+
+	PORT_START_TAG("HANDLE1")
+	PORT_BIT(0xff, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0x01, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(16) PORT_CENTERDELTA(32) PORT_NAME("P1 Handle")
+
+	PORT_START_TAG("HANDLE2")
+	PORT_BIT(0xff, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0x01, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(16) PORT_CENTERDELTA(32) PORT_NAME("P2 Handle") PORT_PLAYER(2)
+INPUT_PORTS_END
+
+INPUT_PORTS_START( raystormg )
+	PORT_INCLUDE(taitogn_jp1)
+
+	PORT_MODIFY("P1")
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNUSED) /* P1 BUTTON3 */
+
+	PORT_MODIFY("P2")
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNUSED) /* P2 BUTTON3 */
+INPUT_PORTS_END
+
+INPUT_PORTS_START( usagi )
+	PORT_INCLUDE(mahjngoh)
+
+	PORT_MODIFY("P1")
+	PORT_BIT(0x7f, IP_ACTIVE_LOW, IPT_UNUSED) /* P1 UP/P1 DOWN/P1 LEFT/P1 RIGHT/P1 BUTTON1/P1 BUTTON2/P1 BUTTON3 */
+
+	PORT_MODIFY("SYSTEM")
+	PORT_BIT(0x03, IP_ACTIVE_LOW, IPT_UNUSED) /* START1/START2 */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( strider2 )
@@ -5498,6 +6290,373 @@ ROM_START( sfchampj )
 	ROM_LOAD( "tt02", 0, 8, CRC(b1585ac7) SHA1(d967eea539de2dd7a8d13fa2785c3033065bed9c) )
 ROM_END
 
+/* Taito G-NET: the main board BIOS and its CAT702 (TT10 on the ZN-2, TT01
+   on the ZN-1), the CAT702 of the G-NET board (TT16 / TT99), the U30 flash
+   as it comes, the BIOS EPROM of the game (MAME selects it as a system
+   BIOS: v1, v2 for the Compact Flash games, MB2011 for the mod BIOS
+   boards), the U27 and sample flashes (erased) and the PC card CHD */
+#define COH3002T_BIOS \
+	ROM_REGION32_LE( 0x080000, REGION_USER1, 0 ) /* bios */ \
+	ROM_LOAD( "m534002c-60.ic353", 0x000000, 0x080000, CRC(03967fa7) SHA1(0e17fec2286e4e25deb23d40e41ce0986f373d49) ) /* english */ \
+	ROM_REGION( 0x000008, REGION_USER4, 0 ) /* CAT702, main board */ \
+	ROM_LOAD( "tt10.ic652", 0x000000, 0x000008, CRC(235510b1) SHA1(2cc02113207a8f0b078152d31ce6503411750e70) ) \
+	ROM_REGION( 0x000008, REGION_USER5, 0 ) /* CAT702, G-NET board */ \
+	ROM_LOAD( "tt16.u17", 0x000000, 0x000008, CRC(6bb167b3) SHA1(9dcba08f10775a9adf2b1f382c947460edd3d239) ) \
+	ROM_REGION16_LE( 0x200000, REGION_USER3, 0 ) /* flash U30 */ \
+	ROM_LOAD( "flash.u30", 0x000000, 0x200000, CRC(c48c8236) SHA1(c6dad60266ce2ff635696bc0d91903c543273559) ) \
+	ROM_REGION16_LE( 0x080000, REGION_CPU2, ROMREGION_ERASEFF ) /* flash U27, the MN10200 program */ \
+	ROM_REGION32_LE( 0x600000, REGION_SOUND1, ROMREGION_ERASEFF ) /* flashes U56, U55, U29, the ZSG-2 samples */
+
+#define COH1002T_BIOS \
+	ROM_REGION32_LE( 0x080000, REGION_USER1, 0 ) /* bios */ \
+	ROM_LOAD( "m534002c-14.ic353", 0x000000, 0x080000, CRC(e3f23b6e) SHA1(e18907cf8c6ba54d96edba0a9a00487a90219e0d) ) /* japanese */ \
+	ROM_REGION( 0x000008, REGION_USER4, 0 ) /* CAT702, main board */ \
+	ROM_LOAD( "tt01.ic652", 0x000000, 0x000008, CRC(daac13e7) SHA1(96d94f2b06fb7ecd91454969f4959a583ffb9d5a) ) \
+	ROM_REGION( 0x000008, REGION_USER5, 0 ) /* CAT702, G-NET board */ \
+	ROM_LOAD( "tt99.u17", 0x000000, 0x000008, CRC(2989b6eb) SHA1(89981ec68d30729c27d31f820cbfd0c23ed14a03) ) \
+	ROM_REGION16_LE( 0x200000, REGION_USER3, 0 ) /* flash U30 */ \
+	ROM_LOAD( "flash.u30", 0x000000, 0x200000, CRC(9100dbf2) SHA1(9ce888bd2a7e575c8ca71d978cb85de22afb5660) ) \
+	ROM_REGION16_LE( 0x100000, REGION_USER2, ROMREGION_ERASEFF ) /* bios eprom: none */ \
+	ROM_REGION16_LE( 0x080000, REGION_CPU2, ROMREGION_ERASEFF ) /* flash U27, the MN10200 program */ \
+	ROM_REGION32_LE( 0x600000, REGION_SOUND1, ROMREGION_ERASEFF ) /* flashes U56, U55, U29, the ZSG-2 samples */
+
+#define GNET_EPROM_V1 \
+	ROM_REGION16_LE( 0x100000, REGION_USER2, 0 ) /* bios eprom */ \
+	ROM_LOAD( "f35-01_m27c800_v1.bin", 0x000000, 0x100000, CRC(cd15cc30) SHA1(78361f46fa7186d5058937c86c66247a86b1257f) ) /* hand made */
+
+#define GNET_EPROM_V2 \
+	ROM_REGION16_LE( 0x100000, REGION_USER2, 0 ) /* bios eprom */ \
+	ROM_LOAD( "f35-01_m27c800.bin", 0x000000, 0x100000, CRC(6225ec11) SHA1(047852d456b6ff85f8e640887caa03cf3e63ffad) )
+
+#define GNET_EPROM_MB2011 \
+	ROM_REGION16_LE( 0x100000, REGION_USER2, 0 ) /* bios eprom */ \
+	ROM_LOAD( "f35-01_m27c800_modbios_mb-2011.bin", 0x000000, 0x100000, CRC(f98ae118) SHA1(c6918dfbb6fcf686dde4b731e84f740177ab31f0) )
+
+ROM_START( coh3002t )
+	COH3002T_BIOS
+	ROM_REGION16_LE( 0x400000, REGION_USER2, 0 ) /* the four bios eproms */
+	ROM_LOAD( "f35-01_m27c800_v1.bin", 0x000000, 0x100000, CRC(cd15cc30) SHA1(78361f46fa7186d5058937c86c66247a86b1257f) ) /* hand made */
+	ROM_LOAD( "f35-01_m27c800.bin", 0x100000, 0x100000, CRC(6225ec11) SHA1(047852d456b6ff85f8e640887caa03cf3e63ffad) )
+	ROM_LOAD( "f35-01_m27c800_modbios_mb-2009_dump_by_aje_fr.bin", 0x200000, 0x100000, CRC(6367aedf) SHA1(8400775e0c974c8b017e26ef9339144cad457c63) )
+	ROM_LOAD( "f35-01_m27c800_modbios_mb-2011.bin", 0x300000, 0x100000, CRC(f98ae118) SHA1(c6918dfbb6fcf686dde4b731e84f740177ab31f0) )
+ROM_END
+
+ROM_START( coh1002t )
+	COH1002T_BIOS
+ROM_END
+
+ROM_START( chaoshea )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "chaosheat", 0, SHA1(c13b7d7025eee05f1f696d108801c7bafb3f1356) )
+ROM_END
+
+ROM_START( chaosheaj )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "chaosheatj", 0, SHA1(2f211ac08675ea8ec33c7659a13951db94eaa627) )
+ROM_END
+
+ROM_START( raycris )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "raycris", 0, SHA1(9d255710c87c3286542d357820d828807cc6ca07) )
+ROM_END
+
+ROM_START( raycrisj )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "raycrisj", 0, SHA1(015cb0e6c4421cc38809de28c4793b4491386aee) )
+ROM_END
+
+ROM_START( spuzbobl )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "spuzbobl", 0, SHA1(1b1c72fb7e5656021485fefaef8f2ba48e2b4ea8) )
+ROM_END
+
+ROM_START( spuzboblj )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "spuzbobj", 0, SHA1(dac433cf88543d2499bf797d7406b82ae4338726) )
+ROM_END
+
+ROM_START( gobyrc )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "gobyrc", 0, SHA1(0bee1f495fc8b033fd56aad9260ae94abb35eb58) )
+ROM_END
+
+ROM_START( rcdego )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "rcdego", 0, SHA1(9e177f2a3954cfea0c8c5a288e116324d10f5dd1) )
+ROM_END
+
+ROM_START( flipmaze )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "flipmaze", 0, SHA1(423b6c06f4f2d9a608ce20b61a3ac11687d22c40) )
+ROM_END
+
+ROM_START( mawasunda )
+	COH1002T_BIOS
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "e83-01__", 0, SHA1(ae5b14186905c93401ca65231dec43724df7957a) )
+ROM_END
+
+ROM_START( shikigam )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "shikigam", 0, SHA1(fa49a0bc47f5cb7c30d7e49e2c3696b21bafb840) )
+ROM_END
+
+ROM_START( shikigama )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "shikigama", 0, SHA1(a6fe194c86730963301be9710782ca4ac1bf3e8d) )
+ROM_END
+
+ROM_START( sianniv )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "sianniv", 0, SHA1(1e08b813190a9e1baf29bc16884172d6c8da7ae3) )
+ROM_END
+
+ROM_START( kollon )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "kollon", 0, SHA1(d8ea5b5b0ee99004b16ef89883e23de6c7ddd7ce) )
+ROM_END
+
+ROM_START( kollonc )
+	COH3002T_BIOS
+	GNET_EPROM_V2
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "kollonc", 0, SHA1(ce62181659701cfb8f7c564870ab902be4d8e060) )
+ROM_END
+
+ROM_START( otenamih )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "otenamih", 0, SHA1(b3babe3a1876c43745616ee1e7d87276ce7dad0b) )
+ROM_END
+
+ROM_START( psyvaria )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "psyvaria", 0, SHA1(3c7fca5180356190a8bf94b22a847fdd2e6a4e13) )
+ROM_END
+
+ROM_START( psyvarij )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "psyvarij", 0, SHA1(b981a42a10069322b77f7a268beae1d409b4156d) )
+ROM_END
+
+ROM_START( psyvarrv )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "psyvarrv", 0, SHA1(277c4f52502bcd7acc1889840962ec80d56465f3) )
+ROM_END
+
+ROM_START( zokuoten )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "zokuoten", 0, SHA1(116e58c90f39a3c18ca6fe0216c998ba02c58814) )
+ROM_END
+
+ROM_START( zokuotena )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "zokuotena", 0, SHA1(5ce13db00518f96af64935176c71ec68d2a51938) )
+ROM_END
+
+ROM_START( zooo )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "zooo", 0, SHA1(e275b3141b2bc49142990e6b497a5394a314a30b) )
+ROM_END
+
+ROM_START( otenamhf )
+	COH3002T_BIOS
+	GNET_EPROM_V2
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "otenamhf", 0, SHA1(5b15c33bf401e5546d78e905f538513d6ffcf562) )
+ROM_END
+
+ROM_START( mahjngoh )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "mahjngoh", 0, SHA1(3ef1110d15582d7c0187438d7ad61765dd121cff) )
+ROM_END
+
+ROM_START( shanghss )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "shanghss", 0, SHA1(7964f71ec5c81d2120d83b63a82f97fbad5a8e6d) )
+ROM_END
+
+ROM_START( soutenry )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "soutenry", 0, SHA1(9204d0be833d29f37b8cd3fbdf09da69b622254b) )
+ROM_END
+
+ROM_START( usagi )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "usagi", 0, SHA1(edf9dd271957f6cb06feed238ae21100514bef8e) )
+ROM_END
+
+ROM_START( shangtou )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "shanghaito", 0, SHA1(9901db5a9aae77e3af4157aa2c601eaab5b7ca85) )
+ROM_END
+
+ROM_START( nightrai )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "nightrai", 0, SHA1(74d0458f851cbcf10453c5cc4c47bb4388244cdf) )
+ROM_END
+
+ROM_START( otenki )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "otenki", 0, SHA1(7e745ca4c4570215f452fd09cdd56a42c39caeba) )
+ROM_END
+
+ROM_START( xiistag )
+	COH3002T_BIOS
+	GNET_EPROM_V1
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "xiistag", 0, SHA1(586e37c8d926293b2bd928e5f0d693910cfb05a2) )
+ROM_END
+
+ROM_START( aerofgtsg )
+	COH3002T_BIOS
+	GNET_EPROM_MB2011
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "aerofsp", 0, SHA1(2e768dc83d10e38b4814734f0c748cf55bb2b3ca) )
+ROM_END
+
+ROM_START( brvbladeg )
+	COH3002T_BIOS
+	GNET_EPROM_MB2011
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "braveblade", 0, SHA1(63d6de481eb34b261b4f91d1127dbadae01210be) )
+ROM_END
+
+ROM_START( flamegung )
+	COH3002T_BIOS
+	GNET_EPROM_MB2011
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "flamegun", 0, SHA1(4f011a88985620d4d5b696340c48d9ea2454b647) )
+ROM_END
+
+ROM_START( ftimpactg )
+	COH3002T_BIOS
+	GNET_EPROM_MB2011
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "ftimpact", 0, SHA1(aa6a0c1002c02b4a4ddb41eed64f9e47ac6adfa8) )
+ROM_END
+
+ROM_START( gdariusg )
+	COH3002T_BIOS
+	GNET_EPROM_MB2011
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "gdarius", 0, SHA1(2888fb3989c6628ad09307258ae78c175a8867c6) )
+ROM_END
+
+ROM_START( raystormg )
+	COH3002T_BIOS
+	GNET_EPROM_MB2011
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "raystorm", 0, SHA1(3ff1979c45670d813f292a88ada1a0e9586718e7) )
+ROM_END
+
+ROM_START( shngmtkbg )
+	COH3002T_BIOS
+	GNET_EPROM_MB2011
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "shangmtkb", 0, SHA1(ba4067698b92fa83202ea10b2f836c094cbfc357) )
+ROM_END
+
+ROM_START( tblkkuzug )
+	COH3002T_BIOS
+	GNET_EPROM_MB2011
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE( "tblkkuzushi", 0, SHA1(2801a8b1c789a8b0ea73f083d4bd3db1ef6971d8) )
+ROM_END
+
+
 /* Eighteen Raizing */
 
 #define PSARC95_BIOS \
@@ -6124,6 +7283,49 @@ GAME( 1997, gdarius, gdarius2, coh1000tb, znt2p, coh1000tb, ROT0, "Taito", "G-Da
 GAME( 1997, gdariusu, gdarius2, coh1000tb, znt2p, coh1000tb, ROT0, "Taito", "G-Darius (Ver 2.02A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1997, gdariusj, gdarius2, coh1000tb, znt2p, coh1000tb, ROT0, "Taito", "G-Darius (Ver 2.01J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1997, gdarius2, coh1000t, coh1000tb, znt2p, coh1000tb, ROT0, "Taito", "G-Darius Ver.2 (Ver 2.03J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+
+/* Taito G-NET */
+BIOS( 1998, coh3002t, 0, coh3002t, taitogn, coh3002t, ROT0, "Taito", "Taito G NET (COH-3002T)", 0 )
+BIOS( 1999, coh1002t, 0, coh1002t, taitogn, coh3002t, ROT0, "Taito", "Taito G NET (COH-1002T)", 0 )
+GAME( 1998, chaoshea, coh3002t, coh3002t, taitogn, coh3002t, ROT0, "Taito", "Chaos Heat (V2.09O 1998/10/02 17:00)", 0 )
+GAME( 1998, chaosheaj, chaoshea, coh3002t, taitogn, coh3002t, ROT0, "Taito", "Chaos Heat (V2.08J 1998/09/25 17:00)", 0 )
+GAME( 1998, raycris, coh3002t, coh3002t, taitogn, coh3002t, ROT0, "Taito", "Ray Crisis (V2.03O 1998/11/15 15:43)", 0 )
+GAME( 1998, raycrisj, raycris, coh3002t, taitogn, coh3002t, ROT0, "Taito", "Ray Crisis (V2.03J 1998/11/15 15:43)", 0 )
+GAME( 1999, spuzbobl, coh3002t, coh3002t, taitogn, coh3002t_t2, ROT0, "Taito", "Super Puzzle Bobble (V2.05O 1999/2/24 18:00)", 0 )
+GAME( 1999, spuzboblj, spuzbobl, coh3002t, taitogn, coh3002t_t2, ROT0, "Taito", "Super Puzzle Bobble (V2.04J 1999/2/17 02:10)", 0 )
+GAME( 1999, gobyrc, coh3002t, coh3002t, gobyrc, coh3002t_t2, ROT0, "Taito", "Go By RC (V2.03O 1999/05/25 13:31)", 0 )
+GAME( 1999, rcdego, gobyrc, coh3002t, gobyrc, coh3002t, ROT0, "Taito", "RC De Go (V2.03J 1999/05/22 19:29)", 0 )
+GAME( 1999, flipmaze, coh3002t, coh3002t, taitogn, coh3002t, ROT0, "MOSS / Taito", "Flip Maze (V2.04J 1999/09/02 20:00)", 0 )
+GAME( 2000, mawasunda, coh1002t, coh1002t, mawasunda, mawasunda, ROT0, "Taito", "Mawasunda!! (V2.08J 2000/02/01 11:02:54)", 0 )
+GAME( 2001, shikigam, coh3002t, coh3002t, taitogn, coh3002t, ROT270, "Alfa System / Taito", "Shikigami no Shiro (V2.03J 2001/08/07 18:11)", 0 )
+GAME( 2001, shikigama, coh3002t, coh3002t, taitogn, coh3002t, ROT270, "Alfa System / Taito", "Shikigami no Shiro - internal build (V1.02J 2001/09/27 18:45)", 0 )
+GAME( 2003, sianniv, coh3002t, coh3002t, taitogn, sianniv, ROT270, "Taito", "Space Invaders Anniversary (V2.02J 2003/09/12 20:00)", 0 )
+GAME( 2003, kollon, coh3002t, coh3002t, taitogn, kollon, ROT0, "Taito", "Kollon (V2.04JA 2003/11/01 12:00)", 0 )
+GAME( 2003, kollonc, kollon, coh3002t, taitogn_jp1, coh3002t_cf, ROT0, "Taito", "Kollon (V2.04JC 2003/11/01 12:00)", 0 )
+GAME( 1999, otenamih, coh3002t, coh3002t, taitogn, coh3002t_nz, ROT0, "Success", "Otenami Haiken (V2.04J 1999/02/01 18:00:00)", 0 )
+GAME( 2000, psyvaria, coh3002t, coh3002t, taitogn, coh3002t, ROT270, "Success", "Psyvariar -Medium Unit- (V2.02O 2000/02/22 13:00)", 0 )
+GAME( 2000, psyvarij, psyvaria, coh3002t, taitogn, coh3002t, ROT270, "Success", "Psyvariar -Medium Unit- (V2.04J 2000/02/15 11:00)", 0 )
+GAME( 2000, psyvarrv, coh3002t, coh3002t, taitogn, coh3002t, ROT270, "Success", "Psyvariar -Revision- (V2.04J 2000/08/11 22:00)", 0 )
+GAME( 2003, zokuoten, coh3002t, coh3002t, taitogn, coh3002t_t2nz, ROT0, "Success", "Zoku Otenamihaiken (V2.05J 2003/05/12 18:00)", 0 )
+GAME( 2001, zokuotena, zokuoten, coh3002t, taitogn, coh3002t_nz, ROT0, "Success", "Zoku Otenamihaiken (V2.03J 2001/02/16 16:00)", 0 )
+GAME( 2004, zooo, coh3002t, coh3002t, taitogn, coh3002t_nz, ROT0, "Success", "Zooo (V2.01JA 2004/04/13 12:00)", 0 )
+GAME( 2005, otenamhf, coh3002t, coh3002t, taitogn_jp1, coh3002t_cfnz, ROT0, "Success / Warashi", "Otenami Haiken Final (V2.07JC 2005/04/20 15:36)", 0 )
+GAME( 1999, mahjngoh, coh3002t, coh3002t, mahjngoh, mahjngoh, ROT0, "Warashi / Mahjong Kobo / Taito", "Mahjong Oh (V2.06J 1999/11/23 08:52:22)", 0 )
+GAME( 2000, shanghss, coh3002t, coh3002t, taitogn, coh3002t, ROT0, "Warashi", "Shanghai Shoryu Sairin (V2.03J 2000/05/26 12:45:28)", 0 )
+GAME( 2000, soutenry, coh3002t, coh3002t, taitogn, coh3002t, ROT0, "Warashi", "Soutenryu (V2.07J 2000/12/14 11:13:02)", 0 )
+GAME( 2001, usagi, coh3002t, coh3002t, usagi, usagi, ROT0, "Warashi / Mahjong Kobo / Taito", "Usagi (V2.02J 2001/10/02 12:41:19)", 0 )
+GAME( 2002, shangtou, coh3002t, coh3002t, taitogn, coh3002t, ROT0, "Warashi / Sunsoft / Taito", "Shanghai Sangokuhai Tougi (Ver 2.01J 2002/01/18 18:26:58)", 0 )
+GAME( 2001, nightrai, coh3002t, coh3002t, taitogn, coh3002t, ROT0, "Takumi", "Night Raid (V2.03J 2001/02/26 17:00)", 0 )
+GAME( 2001, otenki, coh3002t, coh3002t, taitogn, coh3002t, ROT0, "Takumi", "Otenki Kororin (V2.01J 2001/07/02 10:00)", 0 )
+GAME( 2002, xiistag, coh3002t, coh3002t, taitogn, coh3002t, ROT270, "Triangle Service", "XII Stag (V2.01J 2002/6/26 22:27)", 0 )
+GAME( 2011, aerofgtsg, coh3002t, coh3002t, aerofgtsg, coh3002t_blnz, ROT270, "bootleg (Arcade MOD BIOS)", "Aero Fighters Special (VER 1.00G)", 0 )
+GAME( 2011, brvbladeg, coh3002t, coh3002t, taitogn_jp1, coh3002t_blnz, ROT270, "bootleg (Arcade MOD BIOS)", "Brave Blade (VER 1.40G)", 0 )
+GAME( 2011, flamegung, coh3002t, coh3002t, taitogn_jp1, coh3002t_blnz, ROT0, "bootleg (Arcade MOD BIOS)", "Flame Gunner (VER 1.40G)", 0 )
+GAME( 2011, ftimpactg, coh3002t, coh3002t, taitogn_jp1, coh3002t_bl, ROT0, "bootleg (Arcade MOD BIOS)", "Fighters' Impact (VER 2.10G)", 0 )
+GAME( 2011, gdariusg, coh3002t, coh3002t, taitogn_jp1, coh3002t_bl, ROT0, "bootleg (Arcade MOD BIOS)", "G-Darius (VER 2.70G)", 0 )
+GAME( 2011, raystormg, coh3002t, coh3002t, raystormg, raystormg, ROT0, "bootleg (Arcade MOD BIOS)", "Ray Storm (VER 2.60G)", 0 )
+GAME( 2011, shngmtkbg, coh3002t, coh3002t, taitogn_jp1, coh3002t_blnz, ROT0, "bootleg (Arcade MOD BIOS)", "Shanghai Matekibuyuu (VER 1.20G)", 0 )
+GAME( 2011, tblkkuzug, coh3002t, coh3002t, taitogn_jp1, coh3002t_blnz, ROT0, "bootleg (Arcade MOD BIOS)", "The Block Kuzushi (VER 1.10G)", 0 )
 
 /* Eighting/Raizing */
 
