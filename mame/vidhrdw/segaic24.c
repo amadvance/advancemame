@@ -212,6 +212,67 @@ void sys24_tile_update(void)
 	}
 }
 
+/*
+  Groups of eight pixels (SWAR, from mame2003-plus 7ed1af53): the eight
+  bytes of the transparency bitmap of a group are read as a single 64-bit
+  word and compared with 'pat', the tile priority byte repeated in every
+  lane. A group without pixels of the layer is skipped with one test, a
+  group all of the layer is copied without a test for each pixel. The
+  tile priority is (layer & 1) | TILE_FLAG_FG_OPAQUE, so it always fits in
+  a byte.
+*/
+
+#define SYS24_ONES8 U64(0x0101010101010101)
+
+/* nonzero when one of the eight bytes is the byte of 'pat' (the usual zero byte test) */
+INLINE int sys24_trans8_has(const UINT8 *p, UINT64 pat)
+{
+	UINT64 w;
+	memcpy(&w, p, 8);
+	w ^= pat;
+	return ((w - SYS24_ONES8) & ~w & (SYS24_ONES8 << 7)) != 0;
+}
+
+/* nonzero when all the eight bytes are the byte of 'pat' */
+INLINE int sys24_trans8_all(const UINT8 *p, UINT64 pat)
+{
+	UINT64 w;
+	memcpy(&w, p, 8);
+	return w == pat;
+}
+
+/* eight pixels of the indexed version, 'ign' set with TILEMAP_IGNORE_TRANSPARENCY */
+INLINE void sys24_tile_draw8(UINT16 *dst, UINT8 *pr, const UINT16 *src, const UINT8 *srct, UINT16 tpri, UINT64 tpat, UINT8 lpri, int ign)
+{
+	int xx;
+	if(ign || sys24_trans8_all(srct, tpat)) {
+		for(xx=0; xx<8; xx++) {
+			dst[xx] = src[xx];
+			pr[xx] |= lpri;
+		}
+	} else if(sys24_trans8_has(srct, tpat)) {
+		for(xx=0; xx<8; xx++)
+			if(srct[xx] == tpri) {
+				dst[xx] = src[xx];
+				pr[xx] |= lpri;
+			}
+	}
+}
+
+/* eight pixels of the rgb version, 'ign' set with TILEMAP_IGNORE_TRANSPARENCY */
+INLINE void sys24_tile_draw8_rgb(UINT16 *dst, const UINT16 *src, const UINT8 *srct, const pen_t *pens, UINT16 tpri, UINT64 tpat, int ign)
+{
+	int xx;
+	if(ign || sys24_trans8_all(srct, tpat)) {
+		for(xx=0; xx<8; xx++)
+			dst[xx] = pens[src[xx]];
+	} else if(sys24_trans8_has(srct, tpat)) {
+		for(xx=0; xx<8; xx++)
+			if(srct[xx] == tpri)
+				dst[xx] = pens[src[xx]];
+	}
+}
+
 static void sys24_tile_draw_rect(mame_bitmap *bm, mame_bitmap *tm, mame_bitmap *dm, const UINT16 *mask,
 								 UINT16 tpri, UINT8 lpri, int flags, int win, int sx, int sy, int xx1, int yy1, int xx2, int yy2)
 {
@@ -220,8 +281,11 @@ static void sys24_tile_draw_rect(mame_bitmap *bm, mame_bitmap *tm, mame_bitmap *
 	const UINT8  *trans = ((UINT8 *) tm->base) + sx + sy*tm->rowpixels;
 	UINT8        *prib = priority_bitmap->base;
 	UINT16       *dest = dm->base;
+	int          ign = (flags & TILEMAP_IGNORE_TRANSPARENCY) != 0;
+	UINT64       tpat;
 
 	tpri |= TILE_FLAG_FG_OPAQUE;
+	tpat = SYS24_ONES8 * tpri;
 
 	dest += yy1*dm->rowpixels + xx1;
 	prib += yy1*priority_bitmap->rowpixels + xx1;
@@ -253,16 +317,14 @@ static void sys24_tile_draw_rect(mame_bitmap *bm, mame_bitmap *tm, mame_bitmap *
 				// Fast paths for the 128-pixels without side clipping case
 
 				if(!m) {
-					// 1- 128 pixels from this layer
+					// 1- 128 pixels from this layer, eight at a time
 					int x;
-					for(x=0; x<128; x++) {
-						if((*srct++ == tpri || (flags & TILEMAP_IGNORE_TRANSPARENCY))) {
-							*dst = *src;
-							*pr |= lpri;
-						}
-						src++;
-						dst++;
-						pr++;
+					for(x=0; x<128; x+=8) {
+						sys24_tile_draw8(dst, pr, src, srct, tpri, tpat, lpri, ign);
+						src += 8;
+						srct += 8;
+						dst += 8;
+						pr += 8;
 					}
 
 				} else if(m == 0xffff) {
@@ -276,14 +338,8 @@ static void sys24_tile_draw_rect(mame_bitmap *bm, mame_bitmap *tm, mame_bitmap *
 					// 3- 128 pixels from both layers
 					int x;
 					for(x=0; x<128; x+=8) {
-						if(!(m & 0x8000)) {
-							int xx;
-							for(xx=0; xx<8; xx++)
-								if((srct[xx] == tpri || (flags & TILEMAP_IGNORE_TRANSPARENCY))) {
-								   dst[xx] = src[xx];
-								   pr[xx] |= lpri;
-								}
-						}
+						if(!(m & 0x8000))
+							sys24_tile_draw8(dst, pr, src, srct, tpri, tpat, lpri, ign);
 						src += 8;
 						srct += 8;
 						dst += 8;
@@ -295,7 +351,18 @@ static void sys24_tile_draw_rect(mame_bitmap *bm, mame_bitmap *tm, mame_bitmap *
 				// Clipped path
 				int llx1 = llx >= 128 ? 128 : llx;
 
-				if(!m) {
+				if(!m && !((cur_x | llx1) & 7)) {
+					// 1- pixels from this layer in whole groups of eight, as the fast path
+					int x;
+					for(x = cur_x; x<llx1; x+=8) {
+						sys24_tile_draw8(dst, pr, src, srct, tpri, tpat, lpri, ign);
+						src += 8;
+						srct += 8;
+						dst += 8;
+						pr += 8;
+					}
+
+				} else if(!m) {
 					// 1- 128 pixels from this layer
 					int x;
 					for(x = cur_x; x<llx1; x++) {
@@ -354,8 +421,11 @@ static void sys24_tile_draw_rect_rgb(mame_bitmap *bm, mame_bitmap *tm, mame_bitm
 	const UINT8  *trans = ((UINT8 *) tm->base) + sx + sy*tm->rowpixels;
 	UINT16       *dest = dm->base;
 	pen_t        *pens   = Machine->pens;
+	int          ign = (flags & TILEMAP_IGNORE_TRANSPARENCY) != 0;
+	UINT64       tpat;
 
 	tpri |= TILE_FLAG_FG_OPAQUE;
+	tpat = SYS24_ONES8 * tpri;
 
 	dest += yy1*dm->rowpixels + xx1;
 	mask += yy1*4;
@@ -385,13 +455,13 @@ static void sys24_tile_draw_rect_rgb(mame_bitmap *bm, mame_bitmap *tm, mame_bitm
 				// Fast paths for the 128-pixels without side clipping case
 
 				if(!m) {
-					// 1- 128 pixels from this layer
+					// 1- 128 pixels from this layer, eight at a time
 					int x;
-					for(x=0; x<128; x++) {
-						if((*srct++ == tpri || (flags & TILEMAP_IGNORE_TRANSPARENCY)))
-							*dst = pens[*src];
-						src++;
-						dst++;
+					for(x=0; x<128; x+=8) {
+						sys24_tile_draw8_rgb(dst, src, srct, pens, tpri, tpat, ign);
+						src += 8;
+						srct += 8;
+						dst += 8;
 					}
 
 				} else if(m == 0xffff) {
@@ -404,12 +474,8 @@ static void sys24_tile_draw_rect_rgb(mame_bitmap *bm, mame_bitmap *tm, mame_bitm
 					// 3- 128 pixels from both layers
 					int x;
 					for(x=0; x<128; x+=8) {
-						if(!(m & 0x8000)) {
-							int xx;
-							for(xx=0; xx<8; xx++)
-								if((srct[xx] == tpri || (flags & TILEMAP_IGNORE_TRANSPARENCY)))
-								   dst[xx] = pens[src[xx]];
-						}
+						if(!(m & 0x8000))
+							sys24_tile_draw8_rgb(dst, src, srct, pens, tpri, tpat, ign);
 						src += 8;
 						srct += 8;
 						dst += 8;
@@ -420,7 +486,17 @@ static void sys24_tile_draw_rect_rgb(mame_bitmap *bm, mame_bitmap *tm, mame_bitm
 				// Clipped path
 				int llx1 = llx >= 128 ? 128 : llx;
 
-				if(!m) {
+				if(!m && !((cur_x | llx1) & 7)) {
+					// 1- pixels from this layer in whole groups of eight, as the fast path
+					int x;
+					for(x = cur_x; x<llx1; x+=8) {
+						sys24_tile_draw8_rgb(dst, src, srct, pens, tpri, tpat, ign);
+						src += 8;
+						srct += 8;
+						dst += 8;
+					}
+
+				} else if(!m) {
 					// 1- 128 pixels from this layer
 					int x;
 					for(x = cur_x; x<llx1; x++) {
