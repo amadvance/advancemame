@@ -272,6 +272,15 @@ void taitozoom_init( void )
 	state_save_register_func_postload( taitozoom_postload );
 }
 
+/* the reset of the board alone (MAME device_reset), from the G-NET control register */
+void taitozoom_device_reset( void )
+{
+	stream_update( zoom_stream, 0 );
+	zoom_reg_address = 0;
+	zsg2_reset();
+	tms57002dsp_reset();
+}
+
 void taitozoom_reset( void )
 {
 	timer_adjust( zoom_dsp_timer, TIME_NEVER, 0, 0 );

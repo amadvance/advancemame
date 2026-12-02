@@ -195,6 +195,12 @@ static struct psx_fastram *fastram_last = &fastram[ 0 ];
 INLINE void psx_jit_check_write( const void *host );
 static void jit_reset_flush( void );
 
+/* a driver hook called before the instruction at one address runs (the */
+/* hacks MAME does with a debugger breakpoint or a read tap on the code) */
+#define PC_HOOK_NONE	1	/* never an instruction address */
+static UINT32 pc_hook_pc = PC_HOOK_NONE;
+static void ( *pc_hook_fn )( void );
+
 /* set by any access outside fast RAM (see psxloop.c) */
 static int psx_slow_access;
 static int psx_fast_access;
@@ -1232,6 +1238,8 @@ static void mips_init( int index, int clock, const void *config, int (*irqcallba
 	fastram_count = 0;
 	fastram_last = &fastram[ 0 ];
 	psxcpu_set_jit( options.jit );
+	pc_hook_pc = PC_HOOK_NONE;
+	pc_hook_fn = 0;
 	mipscpu.irq_callback = irqcallback;
 
 	state_save_register_item( "psxcpu", index, mipscpu.op );
@@ -1300,6 +1308,16 @@ static void mips_reset( void )
 static void mips_exit( void )
 {
 	psxcpu_set_jit( 0 );
+	pc_hook_pc = PC_HOOK_NONE;
+	pc_hook_fn = 0;
+}
+
+void psxcpu_set_pc_hook( UINT32 pc, void ( *fn )( void ) )
+{
+	pc_hook_pc = fn && ( pc & 3 ) == 0 ? pc : PC_HOOK_NONE;
+	pc_hook_fn = fn;
+	/* the recompiler leaves that instruction to the interpreter */
+	jit_reset_flush();
 }
 
 INLINE void mips_step( void )
@@ -2516,6 +2534,8 @@ static int mips_execute( int cycles )
 	do
 	{
 		UINT32 from = mipscpu.pc;
+		if( from == pc_hook_pc )
+			pc_hook_fn();
 #if LOG_BIOSCALL
 		log_bioscall();
 #endif

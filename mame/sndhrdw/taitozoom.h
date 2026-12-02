@@ -18,5 +18,6 @@ extern struct CustomSound_interface taitozoom_custom_interface;
 
 void taitozoom_init( void );
 void taitozoom_reset( void );
+void taitozoom_device_reset( void );
 
 #endif
