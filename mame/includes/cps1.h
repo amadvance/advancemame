@@ -35,6 +35,7 @@ READ16_HANDLER( cps2_objram1_r );
 READ16_HANDLER( cps2_objram2_r );
 WRITE16_HANDLER( cps2_objram1_w );
 WRITE16_HANDLER( cps2_objram2_w );
+WRITE16_HANDLER( vsav2e_scroll_bank_w );
 
 VIDEO_START( cps1 );
 VIDEO_UPDATE( cps1 );
