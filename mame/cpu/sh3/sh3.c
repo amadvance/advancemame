@@ -141,6 +141,7 @@ typedef struct
 	UINT32	burst_continuation_remaining_cycles;
 	UINT32	cache_port_free;
 	UINT32	last_access_address;
+	INT32	last_op_rel;		/* see last_op_cycles() */
 	UINT32	last_op_cycles_lo, last_op_cycles_hi;	/* 64-bit cycle counts, saved */
 	UINT32	total_cycles_lo, total_cycles_hi;
 
@@ -201,15 +202,36 @@ static INLINE UINT64 total_cycles(void)
 	return sh3_exec_base + (sh3_exec_cycles - sh3_ICount);
 }
 
-static INLINE UINT64 last_op_cycles(void)
+/* the cycle count of the last bus access, kept in 32 bits: relative to
+   sh3_exec_base, or LAST_OP_FAR when it is more than 2^30 cycles away from
+   it. The bus timing only compares the cycles elapsed since that access
+   with small counts, so far is the same as any large count. The exact
+   64-bit value is in sh3.last_op_cycles_lo/hi for the save states, and
+   while far. */
+#define LAST_OP_NEAR		(1 << 30)
+#define LAST_OP_FAR			((INT32)0x80000000)
+
+/* the cycles from the last bus access to 'now' (sh3_exec_cycles -
+   sh3_ICount): exact up to 2^30, and at least 2^30 when more (far: 2^31
+   and more) or when the access is ahead */
+static INLINE UINT32 elapsed_since_last_op(INT32 now)
 {
-	return ((UINT64)sh3.last_op_cycles_hi << 32) | sh3.last_op_cycles_lo;
+	return (UINT32)now - (UINT32)sh3.last_op_rel;
 }
 
-static INLINE void set_last_op_cycles(UINT64 c)
+static UINT64 last_op_cycles(void)
 {
+	if (sh3.last_op_rel == LAST_OP_FAR)
+		return ((UINT64)sh3.last_op_cycles_hi << 32) | sh3.last_op_cycles_lo;
+	return sh3_exec_base + (INT64)sh3.last_op_rel;
+}
+
+static void set_last_op_cycles(UINT64 c)
+{
+	INT64 d = (INT64)(c - sh3_exec_base);
 	sh3.last_op_cycles_lo = (UINT32)c;
 	sh3.last_op_cycles_hi = (UINT32)(c >> 32);
+	sh3.last_op_rel = (d < -LAST_OP_NEAR || d > LAST_OP_NEAR) ? LAST_OP_FAR : (INT32)d;
 }
 
 
@@ -646,22 +668,22 @@ static void bsc_decode(void)
 	bsc_valid = 1;
 }
 
-static INLINE UINT64 remaining_cycles(UINT64 elapsed, UINT64 cycles)
+static INLINE UINT32 remaining_cycles(UINT32 elapsed, UINT32 cycles)
 {
 	return (elapsed < cycles) ? (cycles - elapsed) : 0;
 }
 
-static UINT32 access_penalty(UINT32 address, int write)
+static UINT32 access_penalty(UINT32 address, int write, INT32 now)
 {
 	int is_in_cache;
-	UINT64 elapsed_cycles;
+	UINT32 elapsed_cycles;
 	UINT32 cpu_penalty = 0;
 	UINT32 area, bus_penalty = 0;
 
 	if (!bsc_valid)
 		bsc_decode();
 	is_in_cache = cache_access(address, write);
-	elapsed_cycles = total_cycles() - last_op_cycles();
+	elapsed_cycles = elapsed_since_last_op(now);
 
 	if (!sh3.cache_port_free)
 		cpu_penalty++;
@@ -700,7 +722,7 @@ static UINT32 access_penalty(UINT32 address, int write)
 	if (area != sh3.last_area_accessed || (!sh3.last_area_accessed_was_write && !is_cacheable(address) && write))
 	{
 		UINT32 wcr1_idle_cycles = bsc_wcr1[area] * 2;
-		UINT64 wcr1_idle_cycles_left = remaining_cycles(elapsed_cycles, wcr1_idle_cycles);
+		UINT32 wcr1_idle_cycles_left = remaining_cycles(elapsed_cycles, wcr1_idle_cycles);
 		cpu_penalty += (UINT32)wcr1_idle_cycles_left;
 		elapsed_cycles -= (elapsed_cycles < wcr1_idle_cycles) ? elapsed_cycles : wcr1_idle_cycles;
 	}
@@ -710,7 +732,7 @@ static UINT32 access_penalty(UINT32 address, int write)
 
 	if (sh3.burst_continuation_remaining_cycles > 0)
 	{
-		UINT64 burst_cycles_left = remaining_cycles(elapsed_cycles, sh3.burst_continuation_remaining_cycles);
+		UINT32 burst_cycles_left = remaining_cycles(elapsed_cycles, sh3.burst_continuation_remaining_cycles);
 		cpu_penalty += (UINT32)burst_cycles_left;
 		elapsed_cycles -= (elapsed_cycles < sh3.burst_continuation_remaining_cycles) ? elapsed_cycles : sh3.burst_continuation_remaining_cycles;
 		sh3.burst_continuation_remaining_cycles = 0;
@@ -718,7 +740,7 @@ static UINT32 access_penalty(UINT32 address, int write)
 
 	if (sh3.wb_active_cycles > 0)
 	{
-		UINT64 wb_cycles_left = remaining_cycles(elapsed_cycles, sh3.wb_active_cycles);
+		UINT32 wb_cycles_left = remaining_cycles(elapsed_cycles, sh3.wb_active_cycles);
 		cpu_penalty += (UINT32)wb_cycles_left;
 		elapsed_cycles -= (elapsed_cycles < sh3.wb_active_cycles) ? elapsed_cycles : sh3.wb_active_cycles;
 		sh3.wb_active_cycles = 0;
@@ -752,7 +774,7 @@ static UINT32 access_penalty(UINT32 address, int write)
    is already the most recent one) and the miss path. A tag of 0 can be in
    more than one way (lines never filled), and cache_access() takes the
    first one: those go through access_penalty(). */
-static INLINE UINT32 access_penalty_fast(UINT32 address, int write)
+static INLINE UINT32 access_penalty_fast(UINT32 address, int write, INT32 now)
 {
 	if (is_cacheable(address))
 	{
@@ -765,7 +787,7 @@ static INLINE UINT32 access_penalty_fast(UINT32 address, int write)
 		way = cache_mru[cache_block];
 		if (cache_address != 0 && way < CACHE_ASSOC && sh3.cache_tag[cache_block][way] == cache_address)
 		{
-			UINT64 elapsed_cycles = total_cycles() - last_op_cycles();
+			UINT32 elapsed_cycles = elapsed_since_last_op(now);
 			UINT32 cpu_penalty = sh3.cache_port_free ? 0 : 1;
 
 			if (write)
@@ -780,19 +802,27 @@ static INLINE UINT32 access_penalty_fast(UINT32 address, int write)
 			return cpu_penalty;
 		}
 	}
-	return access_penalty(address, write);
+	return access_penalty(address, write, now);
 }
 
 static INLINE void update_access_cycles(UINT32 address, int write)
 {
-	/* the instruction fetch, sampled at the data accesses */
+	/* the instruction fetch, sampled at the data accesses; the cycle count
+	   stays in locals across the two penalties */
+	INT32 icount = sh3_ICount;
+	INT32 now = sh3_exec_cycles - icount;
+	UINT32 penalty;
 	if (is_cacheable(sh3.pc))
 	{
-		sh3_ICount -= access_penalty_fast(sh3.pc, 0);
-		set_last_op_cycles(total_cycles());
+		penalty = access_penalty_fast(sh3.pc, 0, now);
+		icount -= penalty;
+		now += penalty;
+		sh3.last_op_rel = now;
 	}
-	sh3_ICount -= access_penalty_fast(address, write);
-	set_last_op_cycles(total_cycles());
+	penalty = access_penalty_fast(address, write, now);
+	icount -= penalty;
+	sh3.last_op_rel = now + penalty;
+	sh3_ICount = icount;
 }
 
 void sh3_update_access_cycles(UINT32 address, int write)
@@ -2827,9 +2857,13 @@ static void execute_one(UINT16 opcode)
 
 int sh3_execute(int cycles)
 {
+	/* last_op_rel is relative to sh3_exec_base: carried to the new base */
+	UINT64 last_op = last_op_cycles();
+
 	sh3_ICount = cycles;
 	sh3_exec_cycles = cycles;
 	sh3_exec_base = ((UINT64)sh3.total_cycles_hi << 32) | sh3.total_cycles_lo;
+	set_last_op_cycles(last_op);
 
 	/* asleep with nothing to wake up: the cycles go */
 	if (sh3.sleep_mode == 1 && !sh3.test_irq)
@@ -2875,10 +2909,12 @@ int sh3_execute(int cycles)
 	{
 		int ran = cycles - sh3_ICount;
 		UINT64 total = sh3_exec_base + ran;
+		last_op = last_op_cycles();
 		sh3.total_cycles_lo = (UINT32)total;
 		sh3.total_cycles_hi = (UINT32)(total >> 32);
 		sh3_exec_base = total;
 		sh3_exec_cycles = sh3_ICount = 0;
+		set_last_op_cycles(last_op);
 		return ran;
 	}
 }
@@ -2915,8 +2951,15 @@ void sh3_set_irq_callback(int (*callback)(int irqline))
 	sh3.irq_callback = callback;
 }
 
+/* the saved last access is the exact 64-bit one */
+static void sh3_presave(void)
+{
+	set_last_op_cycles(last_op_cycles());
+}
+
 static void sh3_postload(void)
 {
+	set_last_op_cycles(((UINT64)sh3.last_op_cycles_hi << 32) | sh3.last_op_cycles_lo);
 	fetch_region = NULL;
 	bsc_valid = 0;
 	cache_mru_valid = 0;
@@ -2930,6 +2973,7 @@ void sh3_init(void)
 
 	memset(&sh3, 0, sizeof(sh3));
 	cache_mru_valid = 0;
+	set_last_op_cycles(0);
 	sh3.cpunum = cpu;
 	fastram_count = 0;
 	fastram_build_pages();
@@ -2985,6 +3029,7 @@ void sh3_init(void)
 	state_save_register_UINT32("sh3", cpu, "last_op_hi", &sh3.last_op_cycles_hi, 1);
 	state_save_register_UINT32("sh3", cpu, "total_lo", &sh3.total_cycles_lo, 1);
 	state_save_register_UINT32("sh3", cpu, "total_hi", &sh3.total_cycles_hi, 1);
+	state_save_register_func_presave(sh3_presave);
 	state_save_register_func_postload(sh3_postload);
 }
 
@@ -3019,6 +3064,7 @@ void sh3_reset(void *param)
 	sh3.cpunum = cpunum;
 	sh3.total_cycles_lo = total_lo;
 	sh3.total_cycles_hi = total_hi;
+	set_last_op_cycles(0);
 
 	if (conf)
 	{
