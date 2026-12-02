@@ -170,6 +170,11 @@ typedef struct
 static sh3_fastram fastram[SH3_FASTRAM_MAX];
 static int fastram_count;
 
+/* the region of each 64 KB page of the physical space: its index, -1 for
+   none, -2 for a page that is not all in one region (looked for one by one) */
+#define FASTRAM_PAGE_SHIFT	16
+static INT8 fastram_page[(AM + 1) >> FASTRAM_PAGE_SHIFT];
+
 /* the recompiler (sh3jit.c): where its code comes from in RAM, one byte
    per 4-byte granule of the physical address; a write there flushes it */
 #define JIT_CODEMAP_SIZE	(1 << 22)
@@ -1406,6 +1411,27 @@ static void internal_write(UINT32 a, UINT32 data, int size)
 	memory accesses
 ***************************************************************************/
 
+static void fastram_build_pages(void)
+{
+	UINT32 p;
+	int i;
+	for (p = 0; p < sizeof(fastram_page); ++p)
+	{
+		UINT32 first = p << FASTRAM_PAGE_SHIFT, last = first + (1 << FASTRAM_PAGE_SHIFT) - 1;
+		INT8 v = -1;
+		for (i = 0; i < fastram_count; ++i)
+		{
+			if (fastram[i].end < first || fastram[i].start > last)
+				continue;
+			if (v == -1 && fastram[i].start <= first && fastram[i].end >= last)
+				v = i;
+			else
+				v = -2;
+		}
+		fastram_page[p] = v;
+	}
+}
+
 void sh3_set_fastram(UINT32 start, UINT32 end, int readonly, UINT32 *base)
 {
 	if (fastram_count < SH3_FASTRAM_MAX)
@@ -1416,6 +1442,7 @@ void sh3_set_fastram(UINT32 start, UINT32 end, int readonly, UINT32 *base)
 		fastram[fastram_count].base = (UINT8 *)base;
 		fastram_count++;
 	}
+	fastram_build_pages();
 }
 
 /* the regions don't overlap: the one of the previous access first */
@@ -1424,6 +1451,14 @@ static int fastram_last;
 static INLINE sh3_fastram *find_fastram(UINT32 a)
 {
 	int i;
+	if (a <= AM)
+	{
+		i = fastram_page[a >> FASTRAM_PAGE_SHIFT];
+		if (i >= 0)
+			return &fastram[i];
+		if (i == -1)
+			return NULL;
+	}
 	if (fastram_last < fastram_count && a >= fastram[fastram_last].start && a <= fastram[fastram_last].end)
 		return &fastram[fastram_last];
 	for (i = 0; i < fastram_count; i++)
@@ -2897,6 +2932,7 @@ void sh3_init(void)
 	cache_mru_valid = 0;
 	sh3.cpunum = cpu;
 	fastram_count = 0;
+	fastram_build_pages();
 	fetch_region = NULL;
 	build_special_tables();
 
