@@ -635,7 +635,7 @@ tryagain:
         else if (tms->old_pitch == 0)
         {
             /* generate unvoiced samples here */
-            tms->randbit = (rand() % 2) * 2 - 1;
+            tms->randbit = (mame_rand() & 1) ? 1 : -1;
             current_val = (tms->randbit * tms->current_energy) / 4;
         }
         else

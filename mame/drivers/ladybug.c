@@ -86,7 +86,7 @@ extern WRITE8_HANDLER( mrsdyna_io_w );
 
 READ8_HANDLER( mrsdyna_rnd_r )
 {
-	return rand() % 4;
+	return mame_rand() % 4;
 }
 
 //extern UINT8 sraider_grid_status;

@@ -85,7 +85,7 @@ static void astrocade_update(void *param, stream_sample_t **inputs, stream_sampl
 
 		if (chip->current_count_N == 0)
 		{
-			chip->randbyte = rand() & 0xff;
+			chip->randbyte = mame_rand() & 0xff;
 		}
 
 		chip->current_size_V = 32768*chip->vibrato_speed/chip->div_by_N_factor;
@@ -115,7 +115,7 @@ static void astrocade_update(void *param, stream_sample_t **inputs, stream_sampl
 
 		if (chip->noise_am)
 		{
-			chip->randbit = rand() & 1;
+			chip->randbit = mame_rand() & 1;
 			data = data + chip->randbit*chip->vol_noise4;
 		}
 

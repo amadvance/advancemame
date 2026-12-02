@@ -694,7 +694,7 @@ static void coolridr_draw_object(struct cool_render_object *object)
 
 	if (b1mode)
 	{
-	//	b1colorNumber = rand()&0xfff;
+	//	b1colorNumber = mame_rand()&0xfff;
 	}
 
 	/************* object->spriteblit[3] *************/
@@ -768,7 +768,7 @@ static void coolridr_draw_object(struct cool_render_object *object)
 
 	if (blit4blendlevel==debug_randompal)
 	{
-		b1colorNumber = rand()&0xfff;
+		b1colorNumber = mame_rand()&0xfff;
 	}
 
 
@@ -1137,7 +1137,7 @@ static void coolridr_draw_object(struct cool_render_object *object)
 		if (clipminY>clipmaxY) clipminY = clipmaxY;
 
 
-		//b1colorNumber = rand()&0xfff;
+		//b1colorNumber = mame_rand()&0xfff;
 	}
 
 	/* DRAW */

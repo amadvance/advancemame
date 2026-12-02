@@ -120,7 +120,7 @@ static READ8_HANDLER( trvquest_vblank_r )
 
 static READ8_HANDLER( read_rand )
 {
-	return rand();
+	return mame_rand();
 }
 
 

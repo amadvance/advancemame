@@ -70,7 +70,7 @@ static WRITE8_HANDLER( findout_bitmap_w )
 static READ8_HANDLER( portC_r )
 {
 	return 4;
-//  return (rand()&2);
+//  return (mame_rand()&2);
 }
 
 static WRITE8_HANDLER( lamps_w )

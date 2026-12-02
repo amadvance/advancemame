@@ -458,7 +458,7 @@ static int count_roms(const rom_entry *romp)
 static void fill_random(UINT8 *base, UINT32 length)
 {
 	while (length--)
-		*base++ = rand();
+		*base++ = mame_rand();
 }
 
 

@@ -978,7 +978,9 @@ int mame_find_cpu_index(const char *tag)
 UINT32 mame_rand(void)
 {
 	rand_seed = 1664525 * rand_seed + 1013904223;
-	return rand_seed;
+	/* rotated by 16 bits, as in current MAME: the low bits of the generator have a
+	   short period (bit 0 alternates) and the drivers mostly use them, e.g. & 1 */
+	return (rand_seed >> 16) | (rand_seed << 16);
 }
 
 

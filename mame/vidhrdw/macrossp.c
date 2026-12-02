@@ -45,7 +45,7 @@ static void get_macrossp_scra_tile_info(int tile_index)
 			break;
 
 		default:
-			color = rand() & 7;
+			color = mame_rand() & 7;
 			break;
 	}
 
@@ -80,7 +80,7 @@ static void get_macrossp_scrb_tile_info(int tile_index)
 			break;
 
 		default:
-			color = rand() & 7;
+			color = mame_rand() & 7;
 			break;
 	}
 
@@ -115,7 +115,7 @@ static void get_macrossp_scrc_tile_info(int tile_index)
 			break;
 
 		default:
-			color = rand() & 7;
+			color = mame_rand() & 7;
 			break;
 	}
 
@@ -238,7 +238,7 @@ static void macrossp_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect
 					break;
 
 				default:
-					col = rand();
+					col = mame_rand();
 					break;
 			}
 

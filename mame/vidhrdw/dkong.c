@@ -321,7 +321,7 @@ static void draw_grid(mame_bitmap *bitmap)
 		{
 			if (table[counter] & 0x80)	/* star */
 			{
-				if (rand() & 1)	/* noise coming from sound board */
+				if (mame_rand() & 1)	/* noise coming from sound board */
 					plot_pixel(bitmap,x,y,Machine->pens[256]);
 			}
 			else if (grid_on)			/* radar */

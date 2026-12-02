@@ -141,7 +141,7 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		zoomx = 16 - zoomtable[zoomx]/8;
 		zoomy = 16 - zoomtable[zoomy]/8;
 
-		if (buffered_spriteram16[attr_start + 2] & 0x20ff) color = rand();
+		if (buffered_spriteram16[attr_start + 2] & 0x20ff) color = mame_rand();
 
 		for (y = 0;y <= ysize;y++)
 		{

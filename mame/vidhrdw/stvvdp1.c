@@ -671,7 +671,7 @@ INLINE void drawpixel(UINT16 *dest, int patterndata, int offsetcnt)
 				pix = pix+(stv2_current_sprite.CMDCOLR&0xff80);
 				transmask = 0x7f;
 				mode = 3;
-			//  pix = rand();
+			//  pix = mame_rand();
 				break;
 			case 0x0020: // mode 4 256 colour bank mode (8bits) (hanagumi title)
 				pix = gfxdata[patterndata+offsetcnt];
@@ -685,7 +685,7 @@ INLINE void drawpixel(UINT16 *dest, int patterndata, int offsetcnt)
 				transmask = 0x8000;
 				break;
 			default: // other settings illegal
-				pix = rand();
+				pix = mame_rand();
 				mode = 0;
 				transmask = 0xff;
 		}

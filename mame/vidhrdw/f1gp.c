@@ -358,7 +358,7 @@ static void f1gp2_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		zoomx = 32 - zoomx;
 		zoomy = 32 - zoomy;
 
-		if (f1gp2_spritelist[attr_start + 2] & 0x20ff) color = rand();
+		if (f1gp2_spritelist[attr_start + 2] & 0x20ff) color = mame_rand();
 
 		for (y = 0;y <= ysize;y++)
 		{

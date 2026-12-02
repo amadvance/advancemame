@@ -69,7 +69,7 @@ static READ8_HANDLER( hotblock_port4_r )
 {
 
 //  printf("port4_r\n");
-	return 0x00;//return rand(); // WHAT HERE?
+	return 0x00;//return mame_rand(); // WHAT HERE?
 }
 
 

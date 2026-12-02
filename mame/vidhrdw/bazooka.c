@@ -46,7 +46,7 @@ static int bazooka_bonus_time_awarded;
 /* Starting position for vehicles */
 void bazooka_video_reset(void){
   int i;
-  for(i=0;i<4; i++) bazooka_line_position[i] = rand() % 256;
+  for(i=0;i<4; i++) bazooka_line_position[i] = mame_rand() % 256;
   for(i=0;i<4; i++) bazooka_line_vehicle[i] =  i;
 }
 

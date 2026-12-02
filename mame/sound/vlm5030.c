@@ -370,7 +370,7 @@ static void vlm5030_update_callback(void *param,stream_sample_t **inputs, stream
 			}
 			else if (chip->old_pitch <= 1)
 			{	/* generate unvoiced samples here */
-				current_val = (rand()&1) ? chip->current_energy : -chip->current_energy;
+				current_val = (mame_rand()&1) ? chip->current_energy : -chip->current_energy;
 			}
 			else
 			{
