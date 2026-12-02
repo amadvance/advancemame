@@ -29,6 +29,7 @@
 #include "sound/qsound.h"
 #include "sound/psx.h"
 #include "sound/ymf271.h"
+#include "machine/rax.h"
 
 #define VERBOSE_LEVEL ( 0 )
 
@@ -2989,10 +2990,14 @@ static WRITE32_HANDLER( acpsx_10_w )
 	verboselog( 0, "acpsx_10_w( %08x, %08x, %08x )\n", offset, data, mem_mask );
 }
 
+/* all 16 bits go to the latch of the RAX sound board (see the sound test) */
 static WRITE32_HANDLER( nbajamex_80_w )
 {
 	verboselog( 0, "nbajamex_80_w( %08x, %08x, %08x )\n", offset, data, mem_mask );
-	psx_irq_set(0x400);
+	if( ( mem_mask & 0x0000ffff ) != 0x0000ffff )
+	{
+		rax_data_w( data & 0xffff );
+	}
 }
 
 static READ32_HANDLER( nbajamex_08_r )
@@ -3026,6 +3031,8 @@ DRIVER_INIT( coh1000a )
 		memory_install_write32_handler( 0, ADDRESS_SPACE_PROGRAM, 0x1fbfff80, 0x1fbfff83, 0, 0, nbajamex_80_w );
 		memory_install_read32_handler ( 0, ADDRESS_SPACE_PROGRAM, 0x1fbfff08, 0x1fbfff0b, 0, 0, nbajamex_08_r );
 		memory_install_read32_handler ( 0, ADDRESS_SPACE_PROGRAM, 0x1fbfff80, 0x1fbfff83, 0, 0, nbajamex_80_r );
+
+		rax_init( REGION_SOUND1 );
 	}
 
 	if( ( !strcmp( Machine->gamedrv->name, "jdredd" ) ) ||
@@ -3059,6 +3066,10 @@ MACHINE_RESET( coh1000a )
 	{
 		ide_controller_reset( 0 );
 	}
+	if( nbajamex_eeprom != 0 )
+	{
+		rax_reset();
+	}
 	jdredd_gun_mux = 0;
 }
 
@@ -3091,6 +3102,12 @@ static MACHINE_DRIVER_START( coh1000a )
 	MDRV_SOUND_CONFIG( psxspu_interface )
 	MDRV_SOUND_ROUTE(0, "left", 0.35)
 	MDRV_SOUND_ROUTE(1, "right", 0.35)
+MACHINE_DRIVER_END
+
+/* the RAX sound board, as in current MAME */
+static MACHINE_DRIVER_START( nbajamex )
+	MDRV_IMPORT_FROM( coh1000a )
+	MDRV_IMPORT_FROM( rax )
 MACHINE_DRIVER_END
 
 /* the light guns are read at vblank and drawn with the crosshairs */
@@ -7106,13 +7123,10 @@ ROM_START( nbajamexa )
 	ROM_LOAD16_BYTE( "nba6o.u5",    0x1a00001, 0x200000, CRC(b1dfb42e) SHA1(fb9627e228bf2a744842eb44afbca4a6232cadb2) )
 	ROM_LOAD16_BYTE( "nba6e.u19",   0x1a00000, 0x200000, CRC(6f17d8c1) SHA1(22cf263efb64cf62030e02b641c485debe75944d) )
 
-	ROM_REGION( 0x0a0000, REGION_CPU2, 0 ) /* 512k for the audio CPU, ADSP-2181 (+banks) */
-	ROM_LOAD( "360snda1.u52", 0x000000, 0x08000, CRC(36d8a628) SHA1(944a01c9128f5e90c7dba3557a3ecb2c5ca90831) )
-	ROM_CONTINUE(             0x010000, 0x78000 )
-
-	ROM_REGION( 0x400000, REGION_SOUND1, 0 )
-	ROM_LOAD( "sound0.u48",   0x000000, 0x200000, CRC(38873b67) SHA1(b2f8d32270ae604c099a1b9b71d2e06468c7d4a9) )
-	ROM_LOAD( "sound1.u49",   0x200000, 0x200000, CRC(57014589) SHA1(d360ff1c52424bd91a5a8d1a2a9c10bf7abb0602) )
+	ROM_REGION( 0x800000, REGION_SOUND1, 0 ) /* RAX: two banks of 4MB */
+	ROM_LOAD( "360snda1.u52", 0x000000, 0x080000, CRC(36d8a628) SHA1(944a01c9128f5e90c7dba3557a3ecb2c5ca90831) )
+	ROM_LOAD( "sound0.u48",   0x400000, 0x200000, CRC(38873b67) SHA1(b2f8d32270ae604c099a1b9b71d2e06468c7d4a9) )
+	ROM_LOAD( "sound1.u49",   0x600000, 0x200000, CRC(57014589) SHA1(d360ff1c52424bd91a5a8d1a2a9c10bf7abb0602) )
 
 	ROM_REGION( 0x000008, REGION_USER5, 0 ) /* CAT702, ROM board */
 	ROM_LOAD( "ac02", 0, 8, CRC(1412d475) SHA1(c2f62232a261870f58353d09dc0d6ce2ad17a729) )
@@ -7139,13 +7153,10 @@ ROM_START( nbajamex )
 	ROM_LOAD16_BYTE( "nba6o.u5",    0x1a00001, 0x200000, CRC(b1dfb42e) SHA1(fb9627e228bf2a744842eb44afbca4a6232cadb2) )
 	ROM_LOAD16_BYTE( "nba6e.u19",   0x1a00000, 0x200000, CRC(6f17d8c1) SHA1(22cf263efb64cf62030e02b641c485debe75944d) )
 
-	ROM_REGION( 0x0a0000, REGION_CPU2, 0 ) /* 512k for the audio CPU, ADSP-2181 (+banks) */
-	ROM_LOAD( "360snda1.u52", 0x000000, 0x08000, CRC(36d8a628) SHA1(944a01c9128f5e90c7dba3557a3ecb2c5ca90831) )
-	ROM_CONTINUE(             0x010000, 0x78000 )
-
-	ROM_REGION( 0x400000, REGION_SOUND1, 0 )
-	ROM_LOAD( "sound0.u48",   0x000000, 0x200000, CRC(38873b67) SHA1(b2f8d32270ae604c099a1b9b71d2e06468c7d4a9) )
-	ROM_LOAD( "sound1.u49",   0x200000, 0x200000, CRC(57014589) SHA1(d360ff1c52424bd91a5a8d1a2a9c10bf7abb0602) )
+	ROM_REGION( 0x800000, REGION_SOUND1, 0 ) /* RAX: two banks of 4MB */
+	ROM_LOAD( "360snda1.u52", 0x000000, 0x080000, CRC(36d8a628) SHA1(944a01c9128f5e90c7dba3557a3ecb2c5ca90831) )
+	ROM_LOAD( "sound0.u48",   0x400000, 0x200000, CRC(38873b67) SHA1(b2f8d32270ae604c099a1b9b71d2e06468c7d4a9) )
+	ROM_LOAD( "sound1.u49",   0x600000, 0x200000, CRC(57014589) SHA1(d360ff1c52424bd91a5a8d1a2a9c10bf7abb0602) )
 
 	ROM_REGION( 0x000008, REGION_USER5, 0 ) /* CAT702, ROM board */
 	ROM_LOAD( "ac02", 0, 8, CRC(1412d475) SHA1(c2f62232a261870f58353d09dc0d6ce2ad17a729) )
@@ -7297,8 +7308,8 @@ GAME( 1997, primrag2, coh1000w, coh1000w, primrag2, coh1000w, ROT0, "Atari", "Pr
 /* it in every zip file */
 BIOS( 1995, coh1000a, 0, coh1000a, zn, coh1000a, ROT0, "Acclaim", "Acclaim ZN-1", 0 )
 
-GAME( 1996, nbajamex, coh1000a, coh1000a, nbajamex, coh1000a, ROT0, "Acclaim", "NBA Jam Extreme (ver. 1.10I)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1996, nbajamexa, nbajamex, coh1000a, nbajamex, coh1000a, ROT0, "Acclaim", "NBA Jam Extreme (ver. 1.04)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1996, nbajamex, coh1000a, nbajamex, nbajamex, coh1000a, ROT0, "Acclaim", "NBA Jam Extreme (ver. 1.10I)", 0 )
+GAME( 1996, nbajamexa, nbajamex, nbajamex, nbajamex, coh1000a, ROT0, "Acclaim", "NBA Jam Extreme (ver. 1.04)", 0 )
 GAME( 1996, jdredd, coh1000a, jdredd, jdredd, coh1000a, ROT0, "Acclaim", "Judge Dredd (Rev C Dec. 17 1997)", 0 )
 GAME( 1996, jdreddb, jdredd, jdredd, jdredd, coh1000a, ROT0, "Acclaim", "Judge Dredd (Rev B Nov. 26 1997)", 0 )
 

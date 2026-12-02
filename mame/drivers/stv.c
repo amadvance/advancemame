@@ -3171,7 +3171,29 @@ static MACHINE_DRIVER_START( stv )
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
 
-#include "machine/stvrax.h"
+#include "machine/rax.h"
+
+WRITE32_HANDLER(stv_rax_w)
+{
+	if (!(mem_mask & 0xffff0000))
+		rax_data_w(data >> 16);
+}
+static MACHINE_START(batmanfr)
+{
+	rax_init(REGION_USER2);
+	return machine_start_stv();
+}
+static MACHINE_RESET(batmanfr)
+{
+	machine_reset_stv();
+	rax_reset();
+}
+static MACHINE_DRIVER_START(batmanfr)
+	MDRV_IMPORT_FROM(stv)
+	MDRV_IMPORT_FROM(rax)
+	MDRV_MACHINE_START(batmanfr)
+	MDRV_MACHINE_RESET(batmanfr)
+MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START( critcrsh )
 	MDRV_IMPORT_FROM( stv )
