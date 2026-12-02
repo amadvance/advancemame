@@ -1327,7 +1327,7 @@ VIDEO_UPDATE(cps3)
 
 							if (!flipx) current_xpos = (xpos+xpos2+((xx*16*xinc)>>16)  );
 							else current_xpos = (xpos+xpos2-((xx*16*xinc)>>16));
-							//current_xpos +=  rand()&0x3ff;
+							//current_xpos +=  mame_rand()&0x3ff;
 							current_xpos += gscrollx;
 							current_xpos += 1;
 							current_xpos &=0x3ff;

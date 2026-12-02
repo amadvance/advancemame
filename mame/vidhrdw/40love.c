@@ -289,7 +289,7 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 		color = (spriteram[offs+2] & 0x07) + 0x08;
 
 		if (spriteram[offs+2] & 0xe0)
-			color = rand()&0xf;
+			color = mame_rand()&0xf;
 
 		drawgfx(bitmap,Machine->gfx[1],
 				code,
@@ -318,7 +318,7 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 		color = (spriteram_2[offs+2] & 0x07) + 0x08;
 
 		if (spriteram_2[offs+2] & 0xe0)
-			color = rand()&0xf;
+			color = mame_rand()&0xf;
 
 		drawgfx(bitmap,Machine->gfx[1],
 				code,

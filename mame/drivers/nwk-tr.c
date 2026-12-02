@@ -350,7 +350,7 @@ static void jamma_r(int length)
 	int i;
 	for (i=0; i < length; i++)
 	{
-		jamma_rdata[i] = rand();
+		jamma_rdata[i] = mame_rand();
 	}
 }
 

@@ -266,7 +266,7 @@ static READ8_HANDLER( devram_r )
 		/* Reading eff4, F0 times must yield at most 80-1 consecutive
            equal values */
 		case 0xff4:
-			return rand();
+			return mame_rand();
 
 		default:
 			return devram[offset];

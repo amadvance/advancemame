@@ -319,7 +319,7 @@ Sprites 2:
 		if (gfxbank==3) {
 			/* Sprite chip 1 */
 			switch (spriteptr[offs+2]&0xe0) {
-//          case 0xc0: colour=rand()%0xff; tilemap_pri=256; break; //todo
+//          case 0xc0: colour=mame_rand()%0xff; tilemap_pri=256; break; //todo
 			case 0xc0: tilemap_pri=8; break; //? under other sprites
 			case 0x80: tilemap_pri=32; break; //? under other sprites
 			case 0x20: tilemap_pri=32; break; /* Over pf2 and under other sprite chip */

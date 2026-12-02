@@ -491,7 +491,7 @@ void dss_noise_step(struct node_description *node)
 		/* Only sample noise on rollover to next cycle */
 		if(context->phase>(2.0*M_PI))
 		{
-			int newval=rand() & 0x7fff;
+			int newval=mame_rand() & 0x7fff;
 			node->output=DSS_NOISE__AMP*(1-(newval/16384.0));
 
 			/* Add DC Bias component */

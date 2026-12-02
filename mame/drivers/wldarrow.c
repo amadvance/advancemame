@@ -86,7 +86,7 @@ static READ8_HANDLER( videoram3_r )
 
 static READ8_HANDLER( unk_r )
 {
-	return (rand()&0xf)|(input_port_2_r(0)&0xf0)|0x80;
+	return (mame_rand()&0xf)|(input_port_2_r(0)&0xf0)|0x80;
 }
 
 

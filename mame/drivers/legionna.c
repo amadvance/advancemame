@@ -113,7 +113,7 @@ static READ16_HANDLER( sdgndmrb_cop_mcu_r )
 		case (0x75c/2):
 			return input_port_5_word_r(0,0);
 	}
-//  return rand();
+//  return mame_rand();
 //  logerror("CPU0 PC %06x MCU read offset: %04x\n",activecpu_get_previouspc(),offset*2);
 //  ui_popup("CPU0 PC %06x MCU read offset: %04x",activecpu_get_previouspc(),offset*2);
 

@@ -300,7 +300,7 @@ void balsente_noise_gen(int chip, int count, short *buffer)
 	else
 	{
 		while (count--)
-			*buffer++ = rand() & 0x1000;
+			*buffer++ = mame_rand() & 0x1000;
 	}
 
 	/* remember the noise position */

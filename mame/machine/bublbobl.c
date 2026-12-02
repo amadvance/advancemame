@@ -265,7 +265,7 @@ READ8_HANDLER( boblbobl_ic43_a_r )
 	if (offset == 0)
 		return ic43_a << 4;
 	else
-		return rand() & 0xff;
+		return mame_rand() & 0xff;
 }
 
 WRITE8_HANDLER( boblbobl_ic43_a_w )

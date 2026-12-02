@@ -122,7 +122,7 @@ void vector_add_point (int x, int y, rgb_t color, int intensity)
 
 	if (flicker && (intensity > 0))
 	{
-		intensity += (intensity * (0x80-(rand()&0xff)) * flicker)>>16;
+		intensity += (intensity * (0x80-(int)(mame_rand()&0xff)) * flicker)>>16;
 		if (intensity < 0)
 			intensity = 0;
 		if (intensity > 0xff)

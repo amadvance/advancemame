@@ -829,7 +829,7 @@ ADDRESS_MAP_END
 
 static READ8_HANDLER(shanghai_rand_r)
 {
-	return rand();
+	return mame_rand();
 }
 
 static READ8_HANDLER( kothello_HD63484_status_r )

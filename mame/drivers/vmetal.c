@@ -114,7 +114,7 @@ READ16_HANDLER ( varia_crom_read )
 
 READ16_HANDLER ( varia_random )
 {
-//  return rand();  // dips etc.. weird
+//  return mame_rand();  // dips etc.. weird
 	return 0xffff;
 }
 

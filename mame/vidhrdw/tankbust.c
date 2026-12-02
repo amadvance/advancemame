@@ -47,11 +47,11 @@ static void get_bg_tile_info(int tile_index)
 #if 0
 	if (attr&0x08)	//priority bg/sprites (1 = this bg tile on top of sprites)
 	{
-		color = ((int)rand()) & 0x0f;
+		color = mame_rand() & 0x0f;
 	}
 	if (attr&0x80)  //al the roofs of all buildings have this bit set. What's this ???
 	{
-		color = ((int)rand()) & 0x0f;
+		color = mame_rand() & 0x0f;
 	}
 #endif
 
@@ -227,7 +227,7 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect)
 #if 0
 		if ((spriteram[offs+2] & 0x02))
 		{
-			code = ((int)rand()) & 63;
+			code = mame_rand() & 63;
 		}
 #endif
 

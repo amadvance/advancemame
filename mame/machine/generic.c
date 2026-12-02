@@ -331,7 +331,7 @@ void nvram_handler_generic_randfill(mame_file *file, int read_or_write)
 	{
 		UINT8 *nvram = nvram_select();
 		for (i = 0; i < generic_nvram_size; i++)
-			nvram[i] = rand();
+			nvram[i] = mame_rand();
 	}
 }
 

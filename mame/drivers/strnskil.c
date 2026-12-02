@@ -83,7 +83,7 @@ static READ8_HANDLER( protection_r )
 			break;
 		case 0x60:
 			/* enemy wave timer trigger, randomized */
-			arg = rand();
+			arg = mame_rand();
 			break;
 		case 0x70:
 			arg++;

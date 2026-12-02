@@ -346,7 +346,7 @@ ROM_END
 
 static READ16_HANDLER( vdp_fake_r )
 {
-	return rand();
+	return mame_rand();
 }
 
 static READ16_HANDLER(sbubsm_200051_r)

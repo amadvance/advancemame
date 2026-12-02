@@ -230,19 +230,19 @@ ADDRESS_MAP_END
 static READ8_HANDLER(snd_porta_r)
 {
 	//printf("PA R @%x\n",activecpu_get_pc());
-	return rand();
+	return mame_rand();
 }
 
 static READ8_HANDLER(snd_portb_r)
 {
 	//printf("PB R @%x\n",activecpu_get_pc());
-	return rand();
+	return mame_rand();
 }
 
 static READ8_HANDLER(snd_portc_r)
 {
 	//printf("PC R @%x\n",activecpu_get_pc());
-	return rand();
+	return mame_rand();
 }
 
 static WRITE8_HANDLER(snd_porta_w)
