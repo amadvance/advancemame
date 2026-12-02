@@ -1,8 +1,23 @@
 // license:BSD-3-Clause
-// copyright-holders:David Haywood, Angelo Salese, Olivier Galibert
+// copyright-holders:David Haywood, Angelo Salese, Olivier Galibert, Phil Bennett
+/*
+	Acclaim RAX sound board, shared by ST-V (Batman Forever) and ZN-1 (NBA Jam Extreme).
+
+	An ADSP-2181 at 16.67MHz boots from the first 32 words of the ROM and loads the rest
+	with its byte DMA. 4 banks of 8K words of external data RAM replace the internal one
+	through the data memory overlay. SPORT0 autobuffering feeds two DACs. The host writes
+	16-bit commands that the ADSP reads at I/O 3, which clears its IRQL0.
+
+	The driver adds the CPU with the "rax" tag and the two DMADAC with MDRV_IMPORT_FROM(rax),
+	calls rax_init() with the ROM region once and rax_reset() at every machine reset.
+*/
+
 #include "cpu/adsp2100/adsp2100.h"
 #include "sound/dmadac.h"
 
+static int rax_cpu;
+static UINT8 *rax_rom;
+static UINT32 rax_rom_mask;
 static UINT32 *rax_program;
 static UINT16 rax_ram[5][0x2000], rax_regs[32], rax_latch;
 static int rax_bank, rax_rombank, rax_overlay, rax_pf;
@@ -24,9 +39,9 @@ static void rax_dma_done(int address)
 	rax_regs[2] = address & 0x3fff;
 	rax_regs[3] = (rax_regs[3] & 0xff) | ((address >> 6) & 0xff00);
 	if (rax_regs[3] & 8)
-		cpunum_set_input_line(3, INPUT_LINE_RESET, PULSE_LINE);
+		cpunum_set_input_line(rax_cpu, INPUT_LINE_RESET, PULSE_LINE);
 	else
-		cpunum_set_input_line(3, ADSP2181_BDMA, PULSE_LINE);
+		cpunum_set_input_line(rax_cpu, ADSP2181_BDMA, PULSE_LINE);
 }
 static READ16_HANDLER(rax_control_r)
 {
@@ -39,18 +54,17 @@ static WRITE16_HANDLER(rax_control_w)
 	if (offset == 3) rax_regs[3] &= 0xff0f;
 	if (offset == 4)
 	{
-		UINT8 *rom = memory_region(REGION_USER2);
 		UINT32 address = ((rax_regs[3] >> 8) << 14) | rax_regs[2];
 		int count = rax_regs[4], type = rax_regs[3] & 3;
 		int direction = rax_regs[3] & 4;
 		int i;
 		for (i = 0; i < count; i++)
 		{
-			UINT32 location = (rax_rombank * 0x400000 + address) & 0xffffff;
-			UINT32 value = rom[location];
+			UINT32 location = (rax_rombank * 0x400000 + address) & rax_rom_mask;
+			UINT32 value = rax_rom[location];
 			int width = type == 0 ? 3 : type == 1 ? 2 : 1;
 			int j;
-			for (j = 1; j < width; j++) value = (value << 8) | rom[(location + j) & 0xffffff];
+			for (j = 1; j < width; j++) value = (value << 8) | rax_rom[(location + j) & rax_rom_mask];
 			if (!direction)
 			{
 				if (type == 0) program_write_dword_32le((rax_regs[1] & 0x3fff) * 4, value);
@@ -69,21 +83,21 @@ static WRITE16_HANDLER(rax_control_w)
 }
 static READ16_HANDLER(rax_host_r)
 {
-	cpunum_set_input_line(3, ADSP2181_IRQL0, CLEAR_LINE);
+	cpunum_set_input_line(rax_cpu, ADSP2181_IRQL0, CLEAR_LINE);
 	return rax_latch;
 }
 static WRITE16_HANDLER(rax_host_w) { rax_pf = 0; }
 static WRITE16_HANDLER(rax_bank_w) { rax_bank = data & 3; }
 static WRITE16_HANDLER(rax_rombank_w) { rax_rombank = data & 3; }
 
-WRITE32_HANDLER(stv_rax_w)
+/* a command from the host; the latch holds one word and NBA Jam Extreme writes each
+   command followed by 0x80e6 a few instructions later: with 1us timeslices the second
+   word overwrote the first before the ADSP took IRQL0, and no sound effect ever started */
+static void rax_data_w(UINT16 data)
 {
-	if (!(mem_mask & 0xffff0000))
-	{
-		rax_latch = data >> 16;
-		cpunum_set_input_line(3, ADSP2181_IRQL0, ASSERT_LINE);
-		cpu_boost_interleave(TIME_IN_USEC(1), TIME_IN_USEC(5));
-	}
+	rax_latch = data;
+	cpunum_set_input_line(rax_cpu, ADSP2181_IRQL0, ASSERT_LINE);
+	cpu_boost_interleave(0, TIME_IN_USEC(5));
 }
 static void rax_audio(int param)
 {
@@ -92,7 +106,7 @@ static void rax_audio(int param)
 	if (rax_inc <= 0) return;
 	count = rax_size / (4 * rax_inc);
 	if (count > 0x2000) count = 0x2000;
-	cpuintrf_push_context(3);
+	cpuintrf_push_context(rax_cpu);
 	address = activecpu_get_reg(ADSP2100_I0 + rax_ireg);
 	for (i = 0; i < count; i++, address += rax_inc)
 		samples[i] = data_read_word_16le((address & 0x3fff) * 2);
@@ -134,36 +148,34 @@ static ADDRESS_MAP_START(rax_io_map, ADDRESS_SPACE_IO, 16)
 	AM_RANGE(0x0001, 0x0001) AM_WRITE(rax_rombank_w)
 	AM_RANGE(0x0003, 0x0003) AM_READWRITE(rax_host_r, rax_host_w)
 ADDRESS_MAP_END
-static MACHINE_START(batmanfr)
+/* the ROM region length must be a power of 2 */
+static void rax_init(int region)
 {
+	rax_cpu = mame_find_cpu_index("rax");
+	rax_rom = memory_region(region);
+	rax_rom_mask = memory_region_length(region) - 1;
 	rax_dma_timer = timer_alloc(rax_dma_done);
 	rax_audio_timer = timer_alloc(rax_audio);
-	return machine_start_stv();
 }
-static MACHINE_RESET(batmanfr)
+static void rax_reset(void)
 {
-	UINT8 *rom = memory_region(REGION_USER2);
 	int i;
-	machine_reset_stv();
 	memset(rax_regs, 0, sizeof(rax_regs));
 	memset(rax_ram, 0, sizeof(rax_ram));
 	rax_bank = rax_rombank = rax_overlay = 0;
 	rax_pf = 1;
 	for (i = 0; i < 32; i++)
-		rax_program[i] = (rom[i*3] << 16) | (rom[i*3+1] << 8) | rom[i*3+2];
-	cpunum_set_info_fct(3, CPUINFO_PTR_ADSP2100_TX_HANDLER, (genf *)rax_tx);
-	cpunum_set_info_fct(3, CPUINFO_PTR_ADSP2100_DMOVLAY_HANDLER, (genf *)rax_dmovlay);
+		rax_program[i] = (rax_rom[i*3] << 16) | (rax_rom[i*3+1] << 8) | rax_rom[i*3+2];
+	cpunum_set_info_fct(rax_cpu, CPUINFO_PTR_ADSP2100_TX_HANDLER, (genf *)rax_tx);
+	cpunum_set_info_fct(rax_cpu, CPUINFO_PTR_ADSP2100_DMOVLAY_HANDLER, (genf *)rax_dmovlay);
 	timer_adjust(rax_dma_timer, TIME_NEVER, 0, 0);
 	timer_adjust(rax_audio_timer, TIME_NEVER, 0, 0);
 }
-static MACHINE_DRIVER_START(batmanfr)
-	MDRV_IMPORT_FROM(stv)
-	MDRV_CPU_ADD(ADSP2181, 16670000)
+static MACHINE_DRIVER_START(rax)
+	MDRV_CPU_ADD_TAG("rax", ADSP2181, 16670000)
 	MDRV_CPU_PROGRAM_MAP(rax_program_map, 0)
 	MDRV_CPU_DATA_MAP(rax_data_map, 0)
 	MDRV_CPU_IO_MAP(rax_io_map, 0)
-	MDRV_MACHINE_START(batmanfr)
-	MDRV_MACHINE_RESET(batmanfr)
 	MDRV_SOUND_ADD(DMADAC, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 1.0)
 	MDRV_SOUND_ADD(DMADAC, 0)

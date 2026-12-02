@@ -1696,7 +1696,7 @@ $(OBJ)/sndhrdw/mw8080bw.o: mame/sound/mw_discrete.h
 $(OBJ)/drivers/iteagle.o $(OBJ)/sndhrdw/iteagle.o: mame/includes/iteagle.h
 $(OBJ)/vidhrdw/voodoo.o: mame/vidhrdw/vooddefs.h
 
-$(OBJ)/drivers/stv.o: mame/machine/stvrax.h
+$(OBJ)/drivers/stv.o $(OBJ)/drivers/zn.o: mame/machine/rax.h
 $(OBJ)/cpu/adsp2100/adsp2100.o: mame/cpu/adsp2100/2100ops.c
 
 DRVLIBS += $(OBJ)/cidelsa.a
