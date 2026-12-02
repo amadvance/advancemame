@@ -38,6 +38,14 @@
       median throughput by 1.22% and 0.77%.
     - An earlier trial with 16384 direct-mapped slots reduced cache misses.
       Throughput changed by -0.20% and +1.33% relative to 8192 slots.
+    - Retrying the recompiler after every interpreted instruction, instead
+      of only after a taken branch, gave no gain in Evil Night gameplay.
+
+    The first 721 frames underrate the working set of the gameplay. In
+    3000 frames of Evil Night gameplay 8192 direct-mapped slots evicted
+    98.9% of the insertions and recompiled 1.9M blocks. 32768 slots with
+    4 ways reduce the evictions to 19.4% and the recompilations to 56K,
+    increasing the throughput by about 10%.
 
 ***************************************************************************/
 
@@ -62,8 +70,8 @@ struct jit_block
 	UINT8 valid;
 };
 
-#define JIT_TABLE_SIZE 8192
-#define JIT_CACHE_WAYS 1
+#define JIT_TABLE_SIZE 32768
+#define JIT_CACHE_WAYS 4
 #define JIT_CACHE_NAME "ppc602"
 #define JIT_CACHE_PC_SHIFT 2
 #define JIT_CACHE_XOR_SHIFT 15
