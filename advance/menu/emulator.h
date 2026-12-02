@@ -92,6 +92,8 @@ protected:
 	void scan_game(const game_set& gar, const std::string& path, const std::string& name);
 	void scan_dir(const game_set& gar, const std::string& dir, bool quiet);
 	void scan_dirlist(const game_set& gar, const std::string& dirlist, bool quiet);
+	bool scan_disk_find(const game_set& gar, const game& g, const std::string& dirlist, const std::string& disk) const;
+	void scan_disk(const game_set& gar, const std::string& dirlist) const;
 
 	void load_dir(game_set& gar, const std::string& dir, const std::string& filterlist, bool quiet);
 	void load_dirlist(game_set& gar, const std::string& dirlist, const std::string& filterlist, bool quiet);

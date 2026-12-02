@@ -132,6 +132,11 @@ Emulators
 	searched in the same directory as the emulator. In the Unix
 	version it is searched in the `$HOME/.advance` directory.
 
+	The directories specified in the `dir_image` option in the
+	`advmame.rc` file are used to detect the CHD disks of the
+	games, searched as `GAME/DISK.chd` in the game directory or
+	in the directory of one of its parents.
+
 	The directory specified in `dir_snap` is used to
 	detect the list of available snapshots.
 
@@ -185,7 +190,9 @@ Emulators
 
 	The directories specified in the `rompath` option in the
 	`mame.ini` file are used to detect the list of available
-	roms.
+	roms, and the CHD disks of the games, searched as
+	`GAME/DISK.chd` in the game directory or in the directory
+	of one of its parents.
 
 	The directory specified in `snapshot_directory` is used
 	to detect the list of available snapshots.
@@ -197,7 +204,9 @@ Emulators
 
 	The directories specified in the `rompath` option in the
 	`mame.cfg` file are used to detect the list of available
-	roms.
+	roms, and the CHD disks of the games, searched as
+	`GAME/DISK.chd` in the game directory or in the directory
+	of one of its parents.
 
 	The directory specified in `snap` is used to
 	detect the list of available snapshots.
@@ -582,6 +591,12 @@ Configuration
 		any - Any of the above; use this if you have
 			a poorly organized rom set.
 		disable - Check disabled.
+
+	The roms not dumped or optional are not required, so a
+	game without other roms of its own doesn't need a zip, like
+	a game made only of a CHD disk and of the roms of its bios.
+	A game with CHD disks is present only if all the disks not
+	shared with its parent are found.
 
     game
 	Contains various information about known games.

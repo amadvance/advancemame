@@ -84,6 +84,7 @@ game::game(const game& A) :
 	size(A.size),
 	rzs(A.rzs),
 	alt_name_bag(A.alt_name_bag),
+	disk_bag(A.disk_bag),
 	clone_bag(A.clone_bag),
 	parent(A.parent),
 	machinedevice_bag(A.machinedevice_bag),
