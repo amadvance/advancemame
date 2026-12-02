@@ -506,6 +506,10 @@ void game_set::cache(merge_t merge)
 
 		if (!is_dupe) {
 			for (string_bag::const_iterator a = i->alt_name_bag_get().begin(); a != i->alt_name_bag_get().end(); ++a) {
+				/* skip the same aliases skipped when counting, otherwise a game renamed inside the emulator (e.g. mame "jdredd" > "jdreddp") */
+				/* is marked as duplicate because the other game with the alias name (e.g. "jdreddp") exists also in another emulator */
+				if (*a == file_file(i->name_get()) || find(game(prefix + *a)) != end())
+					continue;
 				dupe_set::const_iterator ja = dar.find(dupe(machine + *a, 0));
 				if (ja != dar.end() && (i->play_best_get() == play_preliminary || ja->count_get() > 1)) {
 					is_dupe = true;
