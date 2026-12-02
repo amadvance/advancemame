@@ -73,13 +73,19 @@ In the gradius4 profile the interpreter takes about 19% of the time, while the
 Voodoo rasterizer takes about 55%, so the gain is limited: do first the Voodoo
 rasterizer.
 
-- Port the Voodoo rasterizer optimizations from MAME (mame/vidhrdw/voodoo.c)
-In the gradius4 profile raster_generic_1tmu takes about 48% of the time, plus
-about 4% in the few specialized rasterizers: many pixel pipeline states used by
-the Hornet games are not covered by the predefined ones.
-Compare with src/devices/video/voodoo_render.cpp in resource/mame, that has
-a much longer table of predefined rasterizers (RASTERIZER entries, generated
-by the statistics it prints at exit) and a faster generic path with
-precomputed per-triangle parameters and texture lookup.
-First collect the most used pixel pipeline states of gradius4, nbapbp and the
-other Hornet games, then add the matching RASTERIZER_ENTRY in voodoo.c.
+- Draw the ST-V VDP2 layers on several threads (mame/vidhrdw/stvvdp2.c)
+The ST-V video runs entirely on the emulation thread. mame2003-plus draws the
+VDP2 in horizontal bands on 2-4 threads (option "Threaded Video", disabled by
+default), in its src/vidhrdw/stvvid.c from current MAME (commits 273f904d7d,
+30f674fd, e71d9555 in resource/mame2003-plus-libretro); the VDP1 stays on one
+thread. That code cannot be applied here: our stvvdp2.c is a different
+implementation.
+First measure how much of the frame goes into the VDP2 in rsgun, sokyugrt,
+cotton2, shienryu, ffreveng, diehard and winterht. If it is worth it, split
+the frame in bands with OpenMP as in mame/vidhrdw/namcos22.c: move the state a
+layer changes while it draws to per-band storage, prepare the shared state
+(line scroll, windows, decoded tiles) before the bands on the main thread, and
+check that the picture stays identical (md5 of the snapshots). Measure on the
+Raspberry Pi too, the main target.
+See also mame2003-plus commit 4d5e7f3e17, faster single-thread ST-V video
+(VDP1 clear, VDP2 windows, tiles, sprites, rotation copy).
