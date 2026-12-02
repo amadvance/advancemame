@@ -59,6 +59,11 @@
 #define SLJIT_DEBUG				0
 #endif
 #define SLJIT_VERBOSE			0
+/* no locks in the executable memory allocator: every recompiler generates
+   and frees its code on the emulation thread, and the OpenMP and Voodoo
+   threads never call sljit. Set it back to 0 before calling sljit from
+   another thread, or concurrent allocations corrupt the allocator. */
+#define SLJIT_SINGLE_THREADED	1
 #include "sljitLir.h"
 #endif
 
