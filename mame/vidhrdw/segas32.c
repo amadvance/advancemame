@@ -240,6 +240,10 @@ UINT16 *system32_spriteram;
 UINT16 *system32_paletteram[2];
 UINT16 system32_displayenable[2];
 UINT16 system32_tilebank_external;
+/* draw pen 0 of NBG0-3 when bits 8-11 of 0x1ff8e are set, as in mame2003-plus (current MAME
+   never does): it restores the text panels of titlef, the rear view of radr and the
+   backgrounds of dbzvrvs; disabled for sonic, sonicp and harddunk, as in mame2003-plus */
+int system32_opaque_blend;
 
 
 
@@ -977,10 +981,7 @@ static void update_tilemap_zoom(struct layer_info *layer, const rectangle *clipr
 	get_tilemaps(bgnum, tilemaps);
 
 	/* configure the layer */
-	opaque = 0;
-//opaque = (system32_videoram[0x1ff8e/2] >> (8 + bgnum)) & 1;
-//if (code_pressed(KEYCODE_Z) && bgnum == 0) opaque = 1;
-//if (code_pressed(KEYCODE_X) && bgnum == 1) opaque = 1;
+	opaque = system32_opaque_blend ? (system32_videoram[0x1ff8e/2] >> (8 + bgnum)) & 1 : 0;
 
 	/* determine if we're flipped */
 	flip = ((system32_videoram[0x1ff00/2] >> 9) ^ (system32_videoram[0x1ff00/2] >> bgnum)) & 1;
@@ -1126,10 +1127,7 @@ static void update_tilemap_rowscroll(struct layer_info *layer, const rectangle *
 	get_tilemaps(bgnum, tilemaps);
 
 	/* configure the layer */
-	opaque = 0;
-//opaque = (system32_videoram[0x1ff8e/2] >> (8 + bgnum)) & 1;
-//if (code_pressed(KEYCODE_C) && bgnum == 2) opaque = 1;
-//if (code_pressed(KEYCODE_V) && bgnum == 3) opaque = 1;
+	opaque = system32_opaque_blend ? (system32_videoram[0x1ff8e/2] >> (8 + bgnum)) & 1 : 0;
 
 	/* determine if we're flipped */
 	flip = ((system32_videoram[0x1ff00/2] >> 9) ^ (system32_videoram[0x1ff00/2] >> bgnum)) & 1;

@@ -48,6 +48,7 @@ extern UINT16 *system32_spriteram;
 extern UINT16 *system32_paletteram[2];
 extern UINT16 system32_displayenable[2];
 extern UINT16 system32_tilebank_external;
+extern int system32_opaque_blend;
 
 VIDEO_START(system32);
 VIDEO_START(multi32);
