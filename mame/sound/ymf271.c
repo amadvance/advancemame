@@ -81,6 +81,9 @@ typedef struct
 	INT32 lfo_phase, lfo_step;
 	INT32 lfo_amplitude;
 	double lfo_phasemod;
+
+	/* the sample rate of the chip, clock / 384 (44100 at 16.9344MHz) */
+	UINT32 chip_rate;
 } YMF271Slot;
 
 typedef struct
@@ -112,6 +115,7 @@ typedef struct
 
 	int index;
 	sound_stream * stream;
+	UINT32 clock;
 } YMF271Chip;
 
 // slot mapping assists
@@ -307,15 +311,13 @@ static const double multiple_table[16] = { 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1
 
 static const double pow_table[16] = { 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 0.5, 1, 2, 4, 8, 16, 32, 64 };
 
-static const int fs_frequency[4] = { (CLOCK/384), (CLOCK/384)/2, (CLOCK/384)/4, (CLOCK/384)/8 };
-
 INLINE void calculate_step(YMF271Slot *slot)
 {
 	double st;
 
 	if (slot->waveform == 7)	// external waveform (PCM)
 	{
-		st = (double)(2 * (slot->fns | 2048)) * pow_table[slot->block] * (double)(fs_frequency[slot->fs]);
+		st = (double)(2 * (slot->fns | 2048)) * pow_table[slot->block] * (double)(slot->chip_rate >> slot->fs);
 		st = st * multiple_table[slot->multiple];
 
 		// LFO phase modulation
@@ -327,7 +329,7 @@ INLINE void calculate_step(YMF271Slot *slot)
 	}
 	else						// internal waveform (FM)
 	{
-		st = (double)(2 * slot->fns) * pow_table[slot->block] * (double)(CLOCK/384);
+		st = (double)(2 * slot->fns) * pow_table[slot->block] * (double)slot->chip_rate;
 		st = st * multiple_table[slot->multiple] * (double)(SIN_LEN);
 
 		// LFO phase modulation
@@ -1453,7 +1455,7 @@ static void ymf271_write_timer(YMF271Chip *chip, int data)
 					if (chip->irq_callback) chip->irq_callback(0);
 
 					//period = (double)(256.0 - chip->timerAVal ) * ( 384.0 * 4.0 / (double)CLOCK);
-					period = (384.0 * (1024.0 - chip->timerAVal)) / (double)CLOCK;
+					period = (384.0 * (1024.0 - chip->timerAVal)) / (double)chip->clock;
 
 					timer_adjust_ptr(chip->timA, TIME_IN_SEC(period), TIME_IN_SEC(period));
 				}
@@ -1464,7 +1466,7 @@ static void ymf271_write_timer(YMF271Chip *chip, int data)
 
 					if (chip->irq_callback) chip->irq_callback(0);
 
-					period = 6144.0 * (256.0 - (double)chip->timerBVal) / (double)CLOCK;
+					period = 6144.0 * (256.0 - (double)chip->timerBVal) / (double)chip->clock;
 
 					timer_adjust_ptr(chip->timB, TIME_IN_SEC(period), TIME_IN_SEC(period));
 				}
@@ -1483,12 +1485,15 @@ static void ymf271_write_timer(YMF271Chip *chip, int data)
 				chip->ext_address &= ~0xff0000;
 				chip->ext_address |= (data & 0x7f) << 16;
 				chip->ext_read = (data & 0x80) ? 1 : 0;
-				if( !chip->ext_read )
-					chip->ext_address = (chip->ext_address + 1) & 0x7fffff;
 				break;
 			case 0x17:
-				ymf271_write_ext_memory( chip, chip->ext_address, data );
+				/* as MAME, the address is incremented before each write: */
+				/* the SPI flash updater sets the address registers in any */
+				/* order, an increment done when 0x16 is written is lost */
+				/* when 0x14 follows, and shifts all the bytes by one */
 				chip->ext_address = (chip->ext_address + 1) & 0x7fffff;
+				if( !chip->ext_read )
+					ymf271_write_ext_memory( chip, chip->ext_address, data );
 				break;
 		}
 	}
@@ -1758,6 +1763,10 @@ static void *ymf271_start(int sndindex, int clock, const void *config)
 	chip = auto_malloc(sizeof(*chip));
 	memset(chip, 0, sizeof(*chip));
 	chip->index = sndindex;
+	/* the drivers without a clock have the usual 16.9344MHz one */
+	chip->clock = clock ? clock : CLOCK;
+	for (i = 0; i < 48; ++i)
+		chip->slots[i].chip_rate = chip->clock / 384;
 
 	intf = config;
 
