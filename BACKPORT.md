@@ -70,6 +70,23 @@ mkdir -p /tmp/advancemame/mameini && printf 'skip_warnings 1\n' > /tmp/advancema
 ```
 `-inipath` also stops MAME from reading its usual `mame.ini`, so always pass `-rompath` explicitly, including the CHD directories (e.g. `/extra/mame/image`).
 
+`skip_warnings 1` alone is not enough: MAME skips the screen only when `<cfg_directory>/<driver_name>.cfg` records the same warnings shown within the last 7 days (an `ui_warnings` element), so with a new or temporary cfg directory the screen still appears. Runs with `-seconds_to_run` below 300 never show it, which hides the problem in short tests and makes only long runs hang. For long runs write the record before starting, with one `feature` per imperfect or unemulated feature that `mame -listxml <driver_name>` lists (the driver itself and each device by its short name, e.g. `ymf271`):
+```bash
+mkdir -p /tmp/advancemame/mamecfg && now=$(date +%s) && cat > /tmp/advancemame/mamecfg/<driver_name>.cfg <<EOF
+<?xml version="1.0"?>
+<mameconfig version="10">
+    <system name="<driver_name>">
+        <ui_warnings launched="$now" warned="$now">
+            <feature device="<driver_name>" type="graphics" status="imperfect" />
+            <feature device="ymf271" type="sound" status="imperfect" />
+        </ui_warnings>
+    </system>
+</mameconfig>
+EOF
+/usr/local/bin/mame <driver_name> -inipath /tmp/advancemame/mameini -cfg_directory /tmp/advancemame/mamecfg ...
+```
+A blocked MAME ignores SIGTERM: stop it with `kill -9` on its PID.
+
 ### Execution Traces (-debugscript)
 Comparing instruction traces between AdvanceMAME and official MAME quickly pinpoints the branch, unmapped read or protection check where emulation diverges (boot freezes, protection traps). Create a debugger script (e.g. `/tmp/advancemame/trace.cmd`):
 ```text
