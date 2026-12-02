@@ -1,6 +1,6 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett, Ryan Holtz, Andrea Mazzoleni
-/* Native blocks for the Bulldog DSP's side-effect-free arithmetic. */
+/* Native blocks for the Bulldog DSP's side-effect-free arithmetic, RAM moves and branches. */
 
 #define DSPP_JIT_MAX_BLOCK 16
 
@@ -25,7 +25,6 @@ enum dspp_jit_reject
 {
 	DSPP_JIT_REJECT_NONE,
 	DSPP_JIT_REJECT_CONTROL,
-	DSPP_JIT_REJECT_SATURATION,
 	DSPP_JIT_REJECT_VARIABLE_SHIFT,
 	DSPP_JIT_REJECT_ALU,
 	DSPP_JIT_REJECT_OPERAND_COUNT,
@@ -74,12 +73,24 @@ enum dspp_jit_operand_type
 struct dspp_jit_operand
 {
 	enum dspp_jit_operand_type type;
-	UINT16 value;
+	UINT16 value, word;
+};
+
+/* The kinds from DSPP_JIT_JUMP on change the PC and end the block. */
+enum dspp_jit_kind
+{
+	DSPP_JIT_ARITHMETIC,
+	DSPP_JIT_MOVE,
+	DSPP_JIT_NOP,
+	DSPP_JIT_JUMP,
+	DSPP_JIT_BRANCH,
+	DSPP_JIT_COMPLEX_BRANCH
 };
 
 struct dspp_jit_instruction
 {
 	struct dspp_jit_operand a, b, dest, mul_a, mul_b;
+	enum dspp_jit_kind kind;
 	UINT16 opcode;
 	unsigned words, groups;
 	bool writeback;
@@ -154,7 +165,7 @@ static void dspp_jit_print_stats(void)
 		"fifo", "writeback", "budget", "register_range", "decode", "compile"
 	};
 	static const char *const reject_names[DSPP_JIT_REJECT_COUNT] = {
-		"none", "control", "saturation", "variable_shift", "alu", "operand_count",
+		"none", "control", "variable_shift", "alu", "operand_count",
 		"indirect_address", "io_address", "indirect_register", "immediate_dest"
 	};
 	UINT64 blocks = 0, instructions = 0;
@@ -205,33 +216,12 @@ static void dspp_jit_clear(void)
 	m_jit_dirty = false;
 }
 
-static bool dspp_jit_decode(UINT16 pc, struct dspp_jit_instruction *inst)
+/* Decode the operand words that follow the opcode at pc, as dspp_parse_operands() does. */
+static bool dspp_jit_decode_operands(UINT16 pc, unsigned numops, struct dspp_jit_operand *operands,
+	struct dspp_jit_instruction *inst)
 {
-	struct dspp_jit_operand operands[MAX_OPERANDS];
-#if DSPP_JIT_STATS
-	UINT16 immediate_words[MAX_OPERANDS];
-#endif
-	const struct dspp_jit_operand acc = { DSPP_JIT_ACC, 0 };
-	const struct dspp_jit_operand product = { DSPP_JIT_PRODUCT, 0 };
-	UINT16 op = dspp_read_op(pc);
-	unsigned numops = dspp_arithmetic_numops(op);
-	unsigned muxa = (op >> 10) & 3, muxb = (op >> 8) & 3;
-	unsigned alu = (op >> 4) & 0xf, barrel = op & 0xf;
-	unsigned count = 0, source = 0;
+	unsigned count = 0;
 
-	if ((op & 0x8000) || barrel == 7 || barrel == 8 || alu == 3 || (alu >= 5 && alu <= 7))
-		return DSPP_JIT_REJECT((op & 0x8000) ? DSPP_JIT_REJECT_CONTROL :
-			barrel == 7 ? DSPP_JIT_REJECT_SATURATION :
-			barrel == 8 ? DSPP_JIT_REJECT_VARIABLE_SHIFT : DSPP_JIT_REJECT_ALU, op);
-	if (muxa == 3 || muxb == 3)
-		source += op & 0x1000 ? 2 : 1;
-	source += (muxa == 1 || muxa == 2) + (muxb == 1 || muxb == 2);
-	if (source > numops)
-		return DSPP_JIT_REJECT(DSPP_JIT_REJECT_OPERAND_COUNT, op);
-
-	memset(inst, 0, sizeof(*inst));
-	inst->opcode = op;
-	inst->words = 1;
 	while (count < numops)
 	{
 		UINT16 word = dspp_read_op(pc + inst->words++);
@@ -239,10 +229,8 @@ static bool dspp_jit_decode(UINT16 pc, struct dspp_jit_instruction *inst)
 		if ((word & 0xc000) == 0xc000)
 		{
 			UINT16 value = word & 0x2000 ? (word & 0x1fff) << 3 : dspp_sign_extend(word, 13);
-#if DSPP_JIT_STATS
-			immediate_words[count] = word;
-#endif
-			operands[count++] = (struct dspp_jit_operand){ DSPP_JIT_IMMEDIATE, value };
+
+			operands[count++] = (struct dspp_jit_operand){ DSPP_JIT_IMMEDIATE, value, word };
 		}
 		else if ((word & 0xe000) == 0x8000)
 		{
@@ -250,7 +238,7 @@ static bool dspp_jit_decode(UINT16 pc, struct dspp_jit_instruction *inst)
 
 			if ((word & 0x0400) || addr >= ARRAY_LENGTH(m_data_ram))
 				return DSPP_JIT_REJECT((word & 0x0400) ? DSPP_JIT_REJECT_INDIRECT_ADDRESS : DSPP_JIT_REJECT_IO_ADDRESS, word);
-			operands[count] = (struct dspp_jit_operand){ DSPP_JIT_RAM, addr };
+			operands[count] = (struct dspp_jit_operand){ DSPP_JIT_RAM, addr, word };
 			if (word & 0x0800)
 			{
 				inst->dest = operands[count];
@@ -270,7 +258,7 @@ static bool dspp_jit_decode(UINT16 pc, struct dspp_jit_instruction *inst)
 				if (reg & 0x10)
 					return DSPP_JIT_REJECT(DSPP_JIT_REJECT_INDIRECT_REGISTER, word);
 				inst->groups |= 1U << (reg >> 2);
-				operands[count] = (struct dspp_jit_operand){ DSPP_JIT_REGISTER, reg };
+				operands[count] = (struct dspp_jit_operand){ DSPP_JIT_REGISTER, reg, word };
 				if ((nregs == 2 && i == 0 && (word & 0x1000)) ||
 					(nregs < 3 && i == nregs - 1 && (word & 0x0800)))
 				{
@@ -281,6 +269,89 @@ static bool dspp_jit_decode(UINT16 pc, struct dspp_jit_instruction *inst)
 			}
 		}
 	}
+	return true;
+}
+
+/* Control instructions without calls, returns, sleep, RBASE or I/O, as dspp_exec_control() runs them. */
+static bool dspp_jit_decode_control(UINT16 pc, UINT16 op, struct dspp_jit_instruction *inst)
+{
+	struct dspp_jit_operand operands[MAX_OPERANDS];
+
+	memset(inst, 0, sizeof(*inst));
+	inst->opcode = op;
+	inst->words = 1;
+	switch ((op >> 13) & 3)
+	{
+		case 0:
+			switch ((op >> 10) & 7)
+			{
+				case 0:
+				{
+					unsigned sel = (op >> 7) & 7;
+
+					/* Super-special 1, 4 and 7 jump to the accumulator, return and sleep. The others do nothing. */
+					if (sel == 1 || sel == 4 || sel == 7)
+						break;
+					inst->kind = DSPP_JIT_NOP;
+					return true;
+				}
+				case 1:
+					inst->kind = DSPP_JIT_JUMP;
+					return true;
+				case 3:
+					inst->kind = DSPP_JIT_NOP;
+					return true;
+				case 6:
+					if ((op & 0x3ff) >= ARRAY_LENGTH(m_data_ram))
+						return DSPP_JIT_REJECT(DSPP_JIT_REJECT_IO_ADDRESS, op);
+					if (!dspp_jit_decode_operands(pc, 1, operands, inst))
+						return false;
+					/* A MOVE leaves an operand writeback pending for the next arithmetic instruction. */
+					if (inst->writeback)
+						break;
+					inst->kind = DSPP_JIT_MOVE;
+					inst->a = operands[0];
+					inst->dest = (struct dspp_jit_operand){ DSPP_JIT_RAM, op & 0x3ff, op };
+					return true;
+			}
+			break;
+		case 1: case 2:
+			inst->kind = DSPP_JIT_BRANCH;
+			return true;
+		case 3:
+			inst->kind = DSPP_JIT_COMPLEX_BRANCH;
+			return true;
+	}
+	return DSPP_JIT_REJECT(DSPP_JIT_REJECT_CONTROL, op);
+}
+
+static bool dspp_jit_decode(UINT16 pc, struct dspp_jit_instruction *inst)
+{
+	struct dspp_jit_operand operands[MAX_OPERANDS];
+	const struct dspp_jit_operand acc = { DSPP_JIT_ACC, 0, 0 };
+	const struct dspp_jit_operand product = { DSPP_JIT_PRODUCT, 0, 0 };
+	UINT16 op = dspp_read_op(pc);
+	unsigned numops = dspp_arithmetic_numops(op);
+	unsigned muxa = (op >> 10) & 3, muxb = (op >> 8) & 3;
+	unsigned alu = (op >> 4) & 0xf, barrel = op & 0xf;
+	unsigned source = 0;
+
+	if (op & 0x8000)
+		return dspp_jit_decode_control(pc, op, inst);
+	if (barrel == 8 || alu == 3 || (alu >= 5 && alu <= 7))
+		return DSPP_JIT_REJECT(barrel == 8 ? DSPP_JIT_REJECT_VARIABLE_SHIFT : DSPP_JIT_REJECT_ALU, op);
+	if (muxa == 3 || muxb == 3)
+		source += op & 0x1000 ? 2 : 1;
+	source += (muxa == 1 || muxa == 2) + (muxb == 1 || muxb == 2);
+	if (source > numops)
+		return DSPP_JIT_REJECT(DSPP_JIT_REJECT_OPERAND_COUNT, op);
+
+	memset(inst, 0, sizeof(*inst));
+	inst->kind = DSPP_JIT_ARITHMETIC;
+	inst->opcode = op;
+	inst->words = 1;
+	if (!dspp_jit_decode_operands(pc, numops, operands, inst))
+		return false;
 
 	source = 0;
 	if (muxa == 3 || muxb == 3)
@@ -294,7 +365,7 @@ static bool dspp_jit_decode(UINT16 pc, struct dspp_jit_instruction *inst)
 	{
 		inst->dest = operands[source];
 		if (inst->dest.type == DSPP_JIT_IMMEDIATE)
-			return DSPP_JIT_REJECT(DSPP_JIT_REJECT_IMMEDIATE_DEST, immediate_words[source]);
+			return DSPP_JIT_REJECT(DSPP_JIT_REJECT_IMMEDIATE_DEST, inst->dest.word);
 	}
 	return true;
 }
@@ -402,6 +473,20 @@ static void dspp_jit_emit_arithmetic(struct sljit_compiler *c, const struct dspp
 		sljit_emit_op2(c, SLJIT_AND32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_IMM, 0xfffff);
 		sljit_emit_op2(c, SLJIT_LSHR32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_IMM, shift);
 	}
+	else if (barrel == 7)
+	{
+		/* Saturation: an overflow clamps to 0x7ffff when the result looks negative, else to 0xfff80000. */
+		sljit_emit_op2(c, SLJIT_SHL32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_IMM, 12);
+		sljit_emit_op2(c, SLJIT_ASHR32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_IMM, 12);
+		if (add_sub)
+		{
+			struct sljit_jump *exact = sljit_emit_cmp(c, SLJIT_EQUAL | SLJIT_32, DSPP_JIT_MEM(m_flag_over), SLJIT_IMM, 0);
+
+			sljit_emit_op2(c, SLJIT_ASHR32, SLJIT_R2, 0, SLJIT_R0, 0, SLJIT_IMM, 31);
+			sljit_emit_op2(c, SLJIT_XOR32, SLJIT_R0, 0, SLJIT_R2, 0, SLJIT_IMM, (sljit_s32)0xfff80000);
+			sljit_set_label(exact, sljit_emit_label(c));
+		}
+	}
 	else
 	{
 		unsigned left = barrel & 8 ? 12 : 12 + shift;
@@ -423,6 +508,73 @@ static void dspp_jit_emit_arithmetic(struct sljit_compiler *c, const struct dspp
 			sljit_emit_op1(c, SLJIT_MOV_U16, SLJIT_MEM2(SLJIT_S0, SLJIT_R1), 1, SLJIT_R0, 0);
 		}
 	}
+}
+
+static void dspp_jit_emit_move(struct sljit_compiler *c, const struct dspp_jit_instruction *inst)
+{
+	dspp_jit_load(c, SLJIT_R0, inst->a);
+	sljit_emit_op1(c, SLJIT_MOV_U16, DSPP_JIT_RAM_WORD(inst->dest.value), SLJIT_R0, 0);
+}
+
+/* Compute the condition in R0 as 0 or 1 and store the target PC when it holds.
+ * The dispatcher has already advanced the PC past the block for the fallthrough. */
+static void dspp_jit_emit_branch(struct sljit_compiler *c, const struct dspp_jit_instruction *inst)
+{
+	const UINT16 op = inst->opcode;
+	struct sljit_jump *skip;
+
+	if (inst->kind == DSPP_JIT_JUMP)
+	{
+		sljit_emit_op1(c, SLJIT_MOV_U16, DSPP_JIT_MEM(m_pc), SLJIT_IMM, op & 0x3ff);
+		return;
+	}
+	if (inst->kind == DSPP_JIT_BRANCH)
+	{
+		const unsigned select = (op >> 12) & 1, mask = (op >> 10) & 3;
+		const sljit_sw flag0 = select ? (sljit_sw)&m_core.m_flag_carry : (sljit_sw)&m_core.m_flag_neg;
+		const sljit_sw flag1 = select ? (sljit_sw)&m_core.m_flag_zero : (sljit_sw)&m_core.m_flag_over;
+
+		sljit_emit_op1(c, SLJIT_MOV32, SLJIT_R0, 0, SLJIT_IMM, 1);
+		if (mask & 2)
+			sljit_emit_op2(c, SLJIT_AND32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_MEM0(), flag0);
+		if (mask & 1)
+			sljit_emit_op2(c, SLJIT_AND32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_MEM0(), flag1);
+		if (((op >> 13) & 3) == 2)
+			sljit_emit_op2(c, SLJIT_XOR32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_IMM, 1);
+	}
+	else
+	{
+		const unsigned type = (op >> 10) & 7;
+
+		if (type < 4)
+		{
+			/* 0: N != V, 1: N != V or Z, 2: N == V, 3: N == V and not Z */
+			sljit_emit_op1(c, SLJIT_MOV32, SLJIT_R0, 0, DSPP_JIT_MEM(m_flag_neg));
+			sljit_emit_op2(c, SLJIT_XOR32, SLJIT_R0, 0, SLJIT_R0, 0, DSPP_JIT_MEM(m_flag_over));
+			if (type & 1)
+				sljit_emit_op2(c, SLJIT_OR32, SLJIT_R0, 0, SLJIT_R0, 0, DSPP_JIT_MEM(m_flag_zero));
+			if (type & 2)
+				sljit_emit_op2(c, SLJIT_XOR32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_IMM, 1);
+		}
+		else if (type < 6)
+		{
+			/* 4: C and not Z, 5: not C or Z */
+			sljit_emit_op2(c, SLJIT_XOR32, SLJIT_R0, 0, DSPP_JIT_MEM(m_flag_zero), SLJIT_IMM, 1);
+			sljit_emit_op2(c, SLJIT_AND32, SLJIT_R0, 0, SLJIT_R0, 0, DSPP_JIT_MEM(m_flag_carry));
+			if (type == 5)
+				sljit_emit_op2(c, SLJIT_XOR32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_IMM, 1);
+		}
+		else
+		{
+			/* 6: X, 7: not X */
+			sljit_emit_op1(c, SLJIT_MOV32, SLJIT_R0, 0, DSPP_JIT_MEM(m_flag_exact));
+			if (type == 7)
+				sljit_emit_op2(c, SLJIT_XOR32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_IMM, 1);
+		}
+	}
+	skip = sljit_emit_cmp(c, SLJIT_EQUAL | SLJIT_32, SLJIT_R0, 0, SLJIT_IMM, 0);
+	sljit_emit_op1(c, SLJIT_MOV_U16, DSPP_JIT_MEM(m_pc), SLJIT_IMM, op & 0x3ff);
+	sljit_set_label(skip, sljit_emit_label(c));
 }
 
 static void dspp_jit_compile(struct dspp_jit_block *block, UINT16 pc)
@@ -447,12 +599,26 @@ static void dspp_jit_compile(struct dspp_jit_block *block, UINT16 pc)
 	sljit_emit_op1(c, SLJIT_MOV_P, SLJIT_S0, 0, SLJIT_IMM, (sljit_sw)m_data_ram);
 	do
 	{
-		dspp_jit_emit_arithmetic(c, &inst);
+		switch (inst.kind)
+		{
+			case DSPP_JIT_ARITHMETIC:
+				dspp_jit_emit_arithmetic(c, &inst);
+				break;
+			case DSPP_JIT_MOVE:
+				dspp_jit_emit_move(c, &inst);
+				break;
+			case DSPP_JIT_NOP:
+				break;
+			default:
+				dspp_jit_emit_branch(c, &inst);
+				break;
+		}
 		block->groups |= inst.groups;
 		block->writeback |= inst.writeback;
 		block->last_opcode = inst.opcode;
 		cycles += inst.words;
-	} while (++count < DSPP_JIT_MAX_BLOCK && dspp_jit_decode(pc + cycles, &inst));
+		++count;
+	} while (inst.kind < DSPP_JIT_JUMP && count < DSPP_JIT_MAX_BLOCK && dspp_jit_decode(pc + cycles, &inst));
 	sljit_emit_return_void(c);
 	block->code = (dspp_jit_func)sljit_generate_code(c, 0, NULL);
 	sljit_free_compiler(c);
@@ -486,14 +652,15 @@ static bool dspp_jit_run(UINT64 remaining)
 			return DSPP_JIT_SKIP(DSPP_JIT_REGISTER_RANGE);
 	}
 
-	block->code();
-	/* Each consumed program word costs one cycle, including operand words. */
+	/* Each consumed program word costs one cycle, including operand words.
+	 * Advance the PC before the call, so a taken branch at the end of the block replaces it. */
 	cycles = block->cycles;
+	m_core.m_pc += cycles;
+	block->code();
 #if DSPP_JIT_STATS
 	++m_jit_stats.lengths[block->length];
 	m_jit_stats.native_words += cycles;
 #endif
-	m_core.m_pc += cycles;
 	m_core.m_tclock -= cycles;
 	m_elapsed_ticks += cycles;
 	m_core.m_op = block->last_opcode;
