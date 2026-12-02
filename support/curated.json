@@ -3897,6 +3897,45 @@
     },
     {
       "shortnames": [
+        "vsav2e"
+      ],
+      "title": "Darkstalkers 3 (Vampire Savior 2 full roster English bootleg)",
+      "category": "hack",
+      "original_game": "vsav2",
+      "hack_author": "Zanac",
+      "hack_year": 2026,
+      "modifications": [
+        {
+          "type": "characters",
+          "description": "Restores Jon Talbain, Rikuo and Sasquatch from Vampire Hunter 2, playable and as opponents, with their voices and stages, for a roster of 18 fighters."
+        },
+        {
+          "type": "translation",
+          "description": "Adds English menus, win quotes, character names and endings, based on the PlayStation Darkstalkers 3 texts, with Japanese selectable from the service menu."
+        },
+        {
+          "type": "other",
+          "description": "Gives every character an ending: Vampire Savior's endings for 14 fighters and new endings for Donovan, Huitzil and Pyron built from Saturn pictures."
+        },
+        {
+          "type": "graphics",
+          "description": "Uses the PlayStation Darkstalkers 3 title screen and an 18-portrait character select screen."
+        },
+        {
+          "type": "gameplay",
+          "description": "Lets the joining challenger choose the stage in versus matches."
+        }
+      ],
+      "description": "Zanac's fan-made rebuild of Capcom's CPS-2 fighting game Vampire Savior 2 combines it with Vampire Hunter 2 and Vampire Savior to resemble the PlayStation Darkstalkers 3. It runs on CPS-2 hardware extended with the larger program, sprite and QSound ROM spaces of CPS2Turbo and a scroll tile bank for the endings. The set is built from the user's own vsav2, vsav and vhunt2 sets.",
+      "websites": [
+        {
+          "type": "project",
+          "url": "https://github.com/zanac/vsav2e"
+        }
+      ]
+    },
+    {
+      "shortnames": [
         "warriorm"
       ],
       "title": "Warrior Man",

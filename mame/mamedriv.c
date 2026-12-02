@@ -2954,6 +2954,7 @@ V-V                           TP-027
 	DRIVER( vhunt2 )
 	DRIVER( vhunt2r1 )
 	DRIVER( vsav2 )
+	DRIVER( vsav2e )	/* bootleg, Darkstalkers 3 (Vampire Savior 2 full roster English bootleg) */
 	DRIVER( mvsc )
 	DRIVER( mvscr1 )
 	DRIVER( mvscu )
