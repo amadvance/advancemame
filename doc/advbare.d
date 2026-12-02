@@ -12,7 +12,10 @@ Description
 	dipswitches, ports, chips, sound channels, software lists).
 
 	The filtered output contains only the bare information (games,
-	descriptions, year, manufacturer, roms, video and driver status).
+	descriptions, year, manufacturer, roms, disks, video and driver status).
+	The status of the roms and disks is kept, so frontends can ignore
+	the files not dumped or optional, and check the CHD disks required
+	by the games.
 	This reduces the file size by almost 90% (e.g. from 272 MB to ~33 MB
 	for MAME) and dramatically speeds up AdvanceMENU startup time.
 

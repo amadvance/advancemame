@@ -77,7 +77,8 @@ static int is_game_child_tag(const char* name)
 		return strcmp(name, "description") == 0
 			|| strcmp(name, "driver") == 0
 			|| strcmp(name, "device") == 0
-			|| strcmp(name, "display") == 0;
+			|| strcmp(name, "display") == 0
+			|| strcmp(name, "disk") == 0;
 	case 'y':
 		return strcmp(name, "year") == 0;
 	case 'm':
@@ -158,7 +159,19 @@ static void start_handler(void* data, const XML_Char* name, const XML_Char** att
 			fputs("\t\t<rom", state->out);
 			for (i = 0; attributes[i]; i += 2) {
 				const char* k = attributes[i];
-				if (strcmp(k, "name") == 0 || strcmp(k, "size") == 0 || strcmp(k, "merge") == 0) {
+				/* status and optional tell the frontend which files are not required to run the game */
+				if (strcmp(k, "name") == 0 || strcmp(k, "size") == 0 || strcmp(k, "merge") == 0
+					|| strcmp(k, "status") == 0 || strcmp(k, "optional") == 0) {
+					write_attr(state->out, k, attributes[i + 1]);
+				}
+			}
+			fputs("/>\n", state->out);
+		} else if (strcmp(name, "disk") == 0) {
+			fputs("\t\t<disk", state->out);
+			for (i = 0; attributes[i]; i += 2) {
+				const char* k = attributes[i];
+				if (strcmp(k, "name") == 0 || strcmp(k, "merge") == 0
+					|| strcmp(k, "status") == 0 || strcmp(k, "optional") == 0) {
 					write_attr(state->out, k, attributes[i + 1]);
 				}
 			}

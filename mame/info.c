@@ -428,7 +428,15 @@ static void print_game_rom(FILE* out, int bare, const game_driver* game)
 
 
 			if (bare) {
-				rom_bare_size += length;
+				/* the frontend tells if a game is missing only from the files it must find, */
+				/* so the not dumped and optional files are left out, and the disks keep */
+				/* their name because they are searched as separate .chd files */
+				if (ROM_NOGOODDUMP(rom) || ROM_ISOPTIONAL(rom))
+					continue;
+				if (is_disk)
+					fprintf(out, "\t\t<disk name=\"%s\"/>\n", normalize_string(name));
+				else
+					rom_bare_size += length;
 				continue;
 			}
 

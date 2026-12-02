@@ -258,6 +258,58 @@ void emulator::scan_dirlist(const game_set& gar, const string& dirlist, bool qui
 	}
 }
 
+bool emulator::scan_disk_find(const game_set& gar, const game& g, const string& dirlist, const string& disk) const
+{
+	const game* p = &g;
+
+	/* like the emulator, search the disk in the game directory and then in the parent ones, */
+	/* because a clone may keep its own disk in the parent directory of a merged set */
+	while (p) {
+		string name = p->name_without_emulator_get();
+
+		unsigned i = 0;
+		while (i < dirlist.length()) {
+			int end = dirlist.find(':', i);
+			if (end == string::npos)
+				end = dirlist.length();
+
+			string path = string(dirlist, i, end - i) + "/" + name + "/" + disk + ".chd";
+			if (access(cpath_export(path), R_OK) == 0)
+				return true;
+
+			i = end + 1;
+		}
+
+		if (p->cloneof_get().length() == 0)
+			break;
+
+		game_set::const_iterator j = gar.find(game(p->cloneof_get()));
+		p = j != gar.end() ? &*j : 0;
+	}
+
+	return false;
+}
+
+void emulator::scan_disk(const game_set& gar, const string& dirlist) const
+{
+	for (game_set::const_iterator i = gar.begin(); i != gar.end(); ++i) {
+		if (i->emulator_get() != this || i->disk_bag_get().empty())
+			continue;
+
+		/* a game runs only with all its disks, even if its roms are present */
+		bool missing = false;
+		for (string_bag::const_iterator j = i->disk_bag_get().begin(); j != i->disk_bag_get().end(); ++j) {
+			if (!scan_disk_find(gar, *i, dirlist, *j)) {
+				log_std(("%s: missing disk '%s' of '%s'\n", user_name_get().c_str(), j->c_str(), i->name_get().c_str()));
+				missing = true;
+				break;
+			}
+		}
+
+		i->disk_missing_set(missing);
+	}
+}
+
 void emulator::load_dir(game_set& gar, const string& dir, const string& filterlist, bool quiet)
 {
 	DIR* d = opendir(cpath_export(dir));
@@ -1085,6 +1137,7 @@ bool dmame::load_cfg(const game_set& gar, bool quiet)
 	log_std(("%s: title_path %s\n", user_name_get().c_str(), cpath_export(config_title_path)));
 
 	scan_dirlist(gar, config_rom_path_get(), quiet);
+	scan_disk(gar, config_rom_path_get());
 
 	return true;
 }
@@ -1164,6 +1217,7 @@ bool wmame::load_cfg(const game_set& gar, bool quiet)
 	log_std(("%s: title_path %s\n", user_name_get().c_str(), cpath_export(config_title_path)));
 
 	scan_dirlist(gar, config_rom_path_get(), quiet);
+	scan_disk(gar, config_rom_path_get());
 
 	return true;
 }
@@ -1273,6 +1327,7 @@ bool umame::load_cfg(const game_set& gar, bool quiet)
 	log_std(("%s: title_path %s\n", user_name_get().c_str(), cpath_export(config_title_path)));
 
 	scan_dirlist(gar, config_rom_path_get(), quiet);
+	scan_disk(gar, config_rom_path_get());
 
 	return true;
 }
@@ -1314,6 +1369,7 @@ bool advmame::load_cfg(const game_set& gar, bool quiet)
 
 	conf_string_register(context, "dir_rom");
 	conf_string_register(context, "dir_snap");
+	conf_string_register(context, "dir_image");
 
 	// if configuration is missing, we use default rom path
 	if (validate_config_file(config_file)) {
@@ -1340,6 +1396,14 @@ bool advmame::load_cfg(const game_set& gar, bool quiet)
 		emu_snap_path = list_importmultidir("snap", ref_dir_os);
 	}
 
+	/* AdvanceMAME searches the disks in dir_image, and not in dir_rom */
+	string image_path;
+	if (conf_string_section_get(context, "", "dir_image", &s) == 0) {
+		image_path = list_importmultidir(s, ref_dir_os);
+	} else {
+		image_path = list_importmultidir("image", ref_dir_os);
+	}
+
 	log_std(("%s: emu_rom_path %s\n", user_name_get().c_str(), cpath_export(emu_rom_path)));
 	log_std(("%s: emu_software_path %s\n", user_name_get().c_str(), cpath_export(emu_software_path)));
 	log_std(("%s: emu_snap_path %s\n", user_name_get().c_str(), cpath_export(emu_snap_path)));
@@ -1363,6 +1427,7 @@ bool advmame::load_cfg(const game_set& gar, bool quiet)
 	log_std(("%s: title_path %s\n", user_name_get().c_str(), cpath_export(config_title_path)));
 
 	scan_dirlist(gar, config_rom_path_get(), quiet);
+	scan_disk(gar, image_path);
 
 	return true;
 }

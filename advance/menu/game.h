@@ -89,6 +89,7 @@ class game {
 	static const unsigned flag_tree_present = 0x40;
 	static const unsigned flag_duplicate = 0x80;
 	static const unsigned flag_filled = 0x100;
+	static const unsigned flag_disk_missing = 0x200;
 
 	friend class game_set;
 
@@ -123,6 +124,7 @@ class game {
 	mutable path_container rzs; // set of rom zip for the game
 
 	mutable string_bag alt_name_bag; // alternate/rename names for dupe matching
+	mutable string_bag disk_bag; // disks required by the game and not shared with the parent
 	mutable pgame_container clone_bag; // clones
 	mutable const game* parent; // parent
 
@@ -277,9 +279,14 @@ public:
 
 	machinedevice_container& machinedevice_bag_get() const { return machinedevice_bag; }
 
+	void disk_insert(const std::string& A) const { disk_bag.push_back(A); }
+	const string_bag& disk_bag_get() const { return disk_bag; }
+	void disk_missing_set(bool A) const { flag_set(A, flag_disk_missing); }
+
 	bool present_get() const
 	{
-		return size_get() == 0 || rom_zip_set_get().size() > 0;
+		/* a game without own roms needs no zip, but it still needs its own disks */
+		return (size_get() == 0 || rom_zip_set_get().size() > 0) && !flag_get(flag_disk_missing);
 	}
 	bool present_tree_get() const
 	{

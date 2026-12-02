@@ -76,7 +76,9 @@ struct state_t {
 	game_set* a; /**< Game archive. */
 	machinedevice* m; /**< Machine device. */
 	unsigned rom_size; /**< Size of the current rom. */
-	bool rom_merge; /**< Merge of the current rom. */
+	bool rom_merge; /**< Merge of the current rom or disk. */
+	bool rom_unneeded; /**< The current rom or disk is not dumped or optional. */
+	string disk_name; /**< Name of the current disk. */
 	string user_prefix; /**< Precomputed emulator user prefix. */
 	game_set::iterator last_inserted; /**< Hint iterator for faster sorted insertion. */
 };
@@ -246,14 +248,56 @@ static void process_rom(struct state_t* state, enum token_t t, const char* s, un
 {
 	if (t == token_open) {
 		state->rom_merge = false;
+		state->rom_unneeded = false;
 		state->rom_size = 0;
 	} else if (t == token_close) {
 		if (!state->g) {
 			process_error(state, 0, "invalid state");
 			return;
 		}
-		if (!state->rom_merge)
+		/* a not dumped or optional rom is not in the zip, so it must not make the game look missing */
+		if (!state->rom_merge && !state->rom_unneeded)
 			state->g->size_set(state->g->size_get() + state->rom_size);
+	}
+}
+
+static void process_disk(struct state_t* state, enum token_t t, const char* s, unsigned len, const char** attributes)
+{
+	if (t == token_open) {
+		state->rom_merge = false;
+		state->rom_unneeded = false;
+		state->disk_name.erase();
+	} else if (t == token_close) {
+		if (!state->g) {
+			process_error(state, 0, "invalid state");
+			return;
+		}
+		/* a merged disk is searched with the parent, like the merged roms */
+		if (!state->rom_merge && !state->rom_unneeded && state->disk_name.length() != 0)
+			state->g->disk_insert(state->disk_name);
+	}
+}
+
+static void process_diskname(struct state_t* state, enum token_t t, const char* s, unsigned len, const char** attributes)
+{
+	if (t == token_data) {
+		state->disk_name.assign(s, len);
+	}
+}
+
+static void process_romstatus(struct state_t* state, enum token_t t, const char* s, unsigned len, const char** attributes)
+{
+	if (t == token_data) {
+		if (len == 6 && memcmp(s, "nodump", 6) == 0)
+			state->rom_unneeded = true;
+	}
+}
+
+static void process_romoptional(struct state_t* state, enum token_t t, const char* s, unsigned len, const char** attributes)
+{
+	if (t == token_data) {
+		if (len == 3 && memcmp(s, "yes", 3) == 0)
+			state->rom_unneeded = true;
 	}
 }
 
@@ -405,6 +449,7 @@ static struct conversion_t CONV2[] = {
 	{ 2, { match_mamemessraine, match_gamemachine, "cloneof", 0, 0 }, process_cloneof },
 	{ 2, { match_mamemessraine, match_gamemachine, "romof", 0, 0 }, process_romof },
 	{ 2, { match_mamemessraine, match_gamemachine, "rom", 0, 0 }, process_rom },
+	{ 2, { match_mamemessraine, match_gamemachine, "disk", 0, 0 }, process_disk },
 	{ 2, { match_mamemessraine, match_gamemachine, "device", 0, 0 }, process_device },
 	{ 2, { match_mamemessraine, match_gamemachine, "driver", 0, 0 }, 0 },
 	{ 2, { match_mamemessraine, match_gamemachine, "video", 0, 0 }, 0 },
@@ -414,6 +459,12 @@ static struct conversion_t CONV2[] = {
 static struct conversion_t CONV3[] = {
 	{ 3, { match_mamemessraine, match_gamemachine, "rom", "merge", 0 }, process_rommerge },
 	{ 3, { match_mamemessraine, match_gamemachine, "rom", "size", 0 }, process_romsize },
+	{ 3, { match_mamemessraine, match_gamemachine, "rom", "status", 0 }, process_romstatus },
+	{ 3, { match_mamemessraine, match_gamemachine, "rom", "optional", 0 }, process_romoptional },
+	{ 3, { match_mamemessraine, match_gamemachine, "disk", "name", 0 }, process_diskname },
+	{ 3, { match_mamemessraine, match_gamemachine, "disk", "merge", 0 }, process_rommerge },
+	{ 3, { match_mamemessraine, match_gamemachine, "disk", "status", 0 }, process_romstatus },
+	{ 3, { match_mamemessraine, match_gamemachine, "disk", "optional", 0 }, process_romoptional },
 	{ 3, { match_mamemessraine, match_gamemachine, "device", "name", 0 }, process_devicename },
 	{ 3, { match_mamemessraine, match_gamemachine, "device", "type", 0 }, process_devicename }, /* from MESS 0.106, instead of "name" */
 	{ 3, { match_mamemessraine, match_gamemachine, "device", "extension", 0 }, 0 },
@@ -460,6 +511,7 @@ static inline bool is_game_child_tag(const char* name)
 		|| streq_const(name, "year")
 		|| streq_const(name, "manufacturer")
 		|| streq_const(name, "rom")
+		|| streq_const(name, "disk")
 		|| streq_const(name, "romof")
 		|| streq_const(name, "runnable")
 		|| streq_const(name, "video")
@@ -505,6 +557,23 @@ static inline void process_attributes_direct(struct state_t* state, const XML_Ch
 				process_romsize(state, token_data, v, 0, 0);
 			else if (streq_const(k, "merge"))
 				process_rommerge(state, token_data, v, 0, 0);
+			else if (streq_const(k, "status"))
+				process_romstatus(state, token_data, v, strlen(v), 0);
+			else if (streq_const(k, "optional"))
+				process_romoptional(state, token_data, v, strlen(v), 0);
+		}
+	} else if (streq_const(tag, "disk")) {
+		for (int i = 0; attributes[i]; i += 2) {
+			const char* k = attributes[i];
+			const char* v = attributes[i + 1];
+			if (streq_const(k, "name"))
+				process_diskname(state, token_data, v, strlen(v), 0);
+			else if (streq_const(k, "merge"))
+				process_rommerge(state, token_data, v, 0, 0);
+			else if (streq_const(k, "status"))
+				process_romstatus(state, token_data, v, strlen(v), 0);
+			else if (streq_const(k, "optional"))
+				process_romoptional(state, token_data, v, strlen(v), 0);
 		}
 	} else if (streq_const(tag, "driver")) {
 		for (int i = 0; attributes[i]; i += 2) {
