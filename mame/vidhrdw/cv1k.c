@@ -52,7 +52,6 @@ static UINT8 m_blitter_busy;
 static UINT32 blit_delay_ns;
 static UINT16 blit_idle_op_bytes;
 static mame_timer *blit_timer;
-static UINT32 palette16_to_32[0x8000];
 
 /***************************************************************************
 	SIMD: 8 pixels at a time with SSE2 (x86) or NEON (ARM), the same
@@ -872,17 +871,12 @@ WRITE32_HANDLER(cv1k_blitter_w)
 
 void cv1k_video_init(UINT32 *ram, int size)
 {
-	int p;
-
 	m_use_ram = (UINT16 *)ram;
 	m_main_rammask = size - 1;
 
 	/* padding after the VRAM: a source can run past the end of its row */
 	cv1k_vram = auto_malloc((VRAM_W * VRAM_H + 2 * VRAM_W) * sizeof(UINT16));
 	memset(cv1k_vram, 0, (VRAM_W * VRAM_H + 2 * VRAM_W) * sizeof(UINT16));
-
-	for (p = 0; p < 0x8000; p++)
-		palette16_to_32[p] = ((p & 0x7c00) << 9) | ((p & 0x03e0) << 6) | ((p & 0x001f) << 3);
 
 	blit_timer = timer_alloc(blit_done);
 	timer_adjust(blit_timer, TIME_NEVER, 0, 0);
@@ -923,17 +917,31 @@ VIDEO_UPDATE(cv1k)
 	for (y = cliprect->min_y; y <= cliprect->max_y; ++y)
 	{
 		const UINT16 *src = &cv1k_vram[((y + sy) & (VRAM_H - 1)) * VRAM_W];
-		if (bitmap->depth == 15 || bitmap->depth == 16)
+		UINT16 *dst = (UINT16 *)bitmap->line[y];
+
+		/* at most two runs: up to the right edge of the VRAM, then from its left */
+		for (x = cliprect->min_x; x <= cliprect->max_x; )
 		{
-			UINT16 *dst = (UINT16 *)bitmap->line[y];
-			for (x = cliprect->min_x; x <= cliprect->max_x; ++x)
-				dst[x] = src[(x + sx) & (VRAM_W - 1)] & 0x7fff;
-		}
-		else
-		{
-			UINT32 *dst = (UINT32 *)bitmap->line[y];
-			for (x = cliprect->min_x; x <= cliprect->max_x; ++x)
-				dst[x] = palette16_to_32[src[(x + sx) & (VRAM_W - 1)] & 0x7fff];
+			int srcx = (x + sx) & (VRAM_W - 1);
+			int count = cliprect->max_x - x + 1;
+			UINT16 *d;
+			const UINT16 *s;
+			if (count > VRAM_W - srcx)
+				count = VRAM_W - srcx;
+			d = &dst[x];
+			s = &src[srcx];
+			x += count;
+			/* the bitmap is the native xRGB 555 of the VRAM, without the
+			   transparency bit of the blitter */
+#if CV1K_SIMD
+			{
+				const v16 v_7fff = V_SET(0x7fff);
+				for (; count >= 8; count -= 8, d += 8, s += 8)
+					V_STORE(d, V_AND(V_LOAD(s), v_7fff));
+			}
+#endif
+			for (; count > 0; --count)
+				*d++ = *s++ & 0x7fff;
 		}
 	}
 }
