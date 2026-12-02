@@ -108,6 +108,19 @@ typedef struct
 	UINT32	ea;
 	UINT32	sleep_mode;
 
+	/* bus timing (first: the fields of every access near the start) */
+	int		cache_timing;
+	UINT32	cache_port_free;
+	UINT32	burst_continuation_remaining_cycles;
+	UINT32	last_access_address;
+	INT32	last_op_rel;		/* see last_op_cycles() */
+	UINT32	wb_address;
+	UINT32	last_area_accessed;
+	UINT32	last_area_accessed_was_write;
+	UINT32	wb_active_cycles;
+	UINT32	last_op_cycles_lo, last_op_cycles_hi;	/* 64-bit cycle counts, saved */
+	UINT32	total_cycles_lo, total_cycles_hi;
+
 	/* interrupts */
 	UINT32	pending_irq;
 	UINT32	test_irq;
@@ -130,27 +143,21 @@ typedef struct
 	UINT8	dma_timer_active[4];
 	void	*dma_timer[4];
 
-	/* cache and bus timing */
-	UINT32	cache_tag[CACHE_BLOCKS][CACHE_ASSOC];
-	UINT8	cache_lru[CACHE_BLOCKS][CACHE_ASSOC];
-	UINT8	cache_dirty[CACHE_BLOCKS][CACHE_ASSOC];
-	UINT32	wb_address;
-	UINT32	last_area_accessed;
-	UINT32	last_area_accessed_was_write;
-	UINT32	wb_active_cycles;
-	UINT32	burst_continuation_remaining_cycles;
-	UINT32	cache_port_free;
-	UINT32	last_access_address;
-	INT32	last_op_rel;		/* see last_op_cycles() */
-	UINT32	last_op_cycles_lo, last_op_cycles_hi;	/* 64-bit cycle counts, saved */
-	UINT32	total_cycles_lo, total_cycles_hi;
-
 	/* configuration */
 	int		cpunum;
-	int		cache_timing;
 	int		pm_clock;
 	UINT8	(*port_r)(int port);
 	void	(*port_w)(int port, UINT8 data);
+
+	/* the cache: the most recently used way of each block (the one with
+	   LRU 3) or CACHE_ASSOC, and its tag (CACHE_NO_TAG for no way or a tag
+	   of 0); kept with cache_lru and cache_tag, rebuilt from them when
+	   the cache is cleared or comes from a state */
+	UINT32	cache_mru_tag[CACHE_BLOCKS];
+	UINT8	cache_mru[CACHE_BLOCKS];
+	UINT32	cache_tag[CACHE_BLOCKS][CACHE_ASSOC];
+	UINT8	cache_lru[CACHE_BLOCKS][CACHE_ASSOC];
+	UINT8	cache_dirty[CACHE_BLOCKS][CACHE_ASSOC];
 } SH3;
 
 int sh3_ICount;
@@ -519,22 +526,26 @@ static INLINE int is_sdram_region(UINT32 address)
 	return get_area(address) == 3;
 }
 
-/* the most recently used way of each block (the one with LRU 3), or
-   CACHE_ASSOC: derived from cache_lru, rebuilt when cache_mru_valid is 0 */
-static UINT8 cache_mru[CACHE_BLOCKS];
-static int cache_mru_valid;
+#define CACHE_NO_TAG		0xffffffff
+
+static INLINE void cache_set_mru(UINT32 block, UINT32 way)
+{
+	UINT32 tag = sh3.cache_tag[block][way];
+	sh3.cache_mru[block] = way;
+	sh3.cache_mru_tag[block] = tag ? tag : CACHE_NO_TAG;
+}
 
 static void cache_mru_rebuild(void)
 {
 	UINT32 b, i;
 	for (b = 0; b < CACHE_BLOCKS; b++)
 	{
-		cache_mru[b] = CACHE_ASSOC;
+		sh3.cache_mru[b] = CACHE_ASSOC;
+		sh3.cache_mru_tag[b] = CACHE_NO_TAG;
 		for (i = 0; i < CACHE_ASSOC; i++)
 			if (sh3.cache_lru[b][i] == CACHE_ASSOC - 1)
-				cache_mru[b] = i;
+				cache_set_mru(b, i);
 	}
-	cache_mru_valid = 1;
 }
 
 static int cache_access(UINT32 address, int write)
@@ -561,7 +572,7 @@ static int cache_access(UINT32 address, int write)
 					if (sh3.cache_lru[cache_block][j] > sh3.cache_lru[cache_block][i])
 						sh3.cache_lru[cache_block][j]--;
 				sh3.cache_lru[cache_block][i] = CACHE_ASSOC - 1;
-				cache_mru[cache_block] = i;
+				cache_set_mru(cache_block, i);
 			}
 			return 1;
 		}
@@ -576,7 +587,7 @@ static int cache_access(UINT32 address, int write)
 				sh3.wb_address = sh3.cache_tag[cache_block][i] * CACHE_LINE_SIZE;
 			sh3.cache_tag[cache_block][i] = cache_address;
 			sh3.cache_lru[cache_block][i] = CACHE_ASSOC - 1;
-			cache_mru[cache_block] = i;
+			cache_set_mru(cache_block, i);
 			sh3.cache_dirty[cache_block][i] = write;
 			for (j = 0; j < CACHE_ASSOC; j++)
 				if (i != j && sh3.cache_lru[cache_block][j] != 0)
@@ -780,18 +791,13 @@ static INLINE UINT32 access_penalty_fast(UINT32 address, int write, INT32 now)
 	{
 		UINT32 cache_address = (address & AM) / CACHE_LINE_SIZE;
 		UINT32 cache_block = cache_address % CACHE_BLOCKS;
-		UINT32 way;
-
-		if (!cache_mru_valid)
-			cache_mru_rebuild();
-		way = cache_mru[cache_block];
-		if (cache_address != 0 && way < CACHE_ASSOC && sh3.cache_tag[cache_block][way] == cache_address)
+		if (sh3.cache_mru_tag[cache_block] == cache_address)
 		{
 			UINT32 elapsed_cycles = elapsed_since_last_op(now);
 			UINT32 cpu_penalty = sh3.cache_port_free ? 0 : 1;
 
 			if (write)
-				sh3.cache_dirty[cache_block][way] = 1;
+				sh3.cache_dirty[cache_block][sh3.cache_mru[cache_block]] = 1;
 			sh3.cache_port_free = !sh3.cache_port_free;
 			if (elapsed_cycles < 6 && sh3.burst_continuation_remaining_cycles >= 6)
 			{
@@ -849,7 +855,7 @@ static void sh3_cache_invalidate_penalty(void)
 	memset(sh3.cache_tag, 0, sizeof(sh3.cache_tag));
 	memset(sh3.cache_lru, 0, sizeof(sh3.cache_lru));
 	memset(sh3.cache_dirty, 0, sizeof(sh3.cache_dirty));
-	cache_mru_valid = 0;
+	cache_mru_rebuild();
 	if (sh3.cache_timing)
 	{
 		/* the uncached fetches of the flush loop, as current MAME */
@@ -2962,7 +2968,7 @@ static void sh3_postload(void)
 	set_last_op_cycles(((UINT64)sh3.last_op_cycles_hi << 32) | sh3.last_op_cycles_lo);
 	fetch_region = NULL;
 	bsc_valid = 0;
-	cache_mru_valid = 0;
+	cache_mru_rebuild();
 	jit_flush_pending = 1;
 }
 
@@ -2972,7 +2978,7 @@ void sh3_init(void)
 	int i;
 
 	memset(&sh3, 0, sizeof(sh3));
-	cache_mru_valid = 0;
+	cache_mru_rebuild();
 	set_last_op_cycles(0);
 	sh3.cpunum = cpu;
 	fastram_count = 0;
@@ -3055,7 +3061,7 @@ void sh3_reset(void *param)
 	irq_callback = sh3.irq_callback;
 
 	memset(&sh3, 0, sizeof(sh3));
-	cache_mru_valid = 0;
+	cache_mru_rebuild();
 	for (i = 0; i < 3; i++)
 		sh3.timer[i] = timer[i];
 	for (i = 0; i < 4; i++)
@@ -3131,7 +3137,7 @@ void sh3_set_context(void *src)
 		memcpy(&sh3, src, sizeof(sh3));
 	fetch_region = NULL;
 	bsc_valid = 0;
-	cache_mru_valid = 0;
+	cache_mru_rebuild();
 }
 
 offs_t sh3_dasm(char *buffer, offs_t pc)
