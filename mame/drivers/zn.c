@@ -2770,48 +2770,101 @@ static struct ide_interface jdredd_ide_intf =
 	jdredd_ide_interrupt
 };
 
-static READ32_HANDLER( jdredd_idestat_r )
+/* the IDE registers of a block (cs0 at 0x1f0, cs1 at 0x3f0), one per 16-bit
+   word; the data register is 16 bits, the others 8 bits on their byte lane */
+static UINT32 jdredd_ide_read( int n_base, offs_t offset, UINT32 mem_mask )
 {
-	return ide_controller_0_r(0x1f7);
-}
+	UINT32 n_data = 0;
+	int n_half;
 
-static READ32_HANDLER( jdredd_ide_r)
-{
-	int reg = offset*2;
-	int shift = 0;
-	int ret;
-
-	if (mem_mask == 0xff00ffff)
+	for( n_half = 0; n_half < 2; n_half++ )
 	{
-		shift = 16;
-		reg++;
-	}
-	else if (mem_mask == 0xffff0000)	// code sometimes reads shorts from the DATA register
-	{
-		if (reg != 0)
+		UINT32 n_halfmask = 0xffff << ( n_half * 16 );
+		if( ( mem_mask & n_halfmask ) != n_halfmask )
 		{
-			logerror("JDREDD IDE: read 16-bit from non-DATA register %d!\n", reg);
+			int n_reg = n_base + offset * 2 + n_half;
+			int n_lane = n_reg & 3;
+			UINT32 n_mask = ( n_reg == 0x1f0 ) ? 0xffff0000 : ~( 0xff << ( n_lane * 8 ) );
+			UINT32 n_value = ide_controller32_0_r( n_reg / 4, n_mask ) >> ( n_lane * 8 );
+			n_value &= ( n_reg == 0x1f0 ) ? 0xffff : 0xff;
+			n_data |= n_value << ( n_half * 16 );
 		}
-
-		return (ide_controller_0_r(0x1f0) | (ide_controller_0_r(0x1f0)<<8));
 	}
-
-	ret = ide_controller_0_r(0x1f0 + reg) << shift;
-
-	return ret;
+	return n_data;
 }
 
-static WRITE32_HANDLER( jdredd_ide_w )
+static void jdredd_ide_write( int n_base, offs_t offset, UINT32 data, UINT32 mem_mask )
 {
-	int reg = offset*2;
+	int n_half;
 
-	if (mem_mask == 0xff00ffff)
+	for( n_half = 0; n_half < 2; n_half++ )
 	{
-		data >>= 16;
-		reg++;
+		UINT32 n_halfmask = 0xffff << ( n_half * 16 );
+		if( ( mem_mask & n_halfmask ) != n_halfmask )
+		{
+			int n_reg = n_base + offset * 2 + n_half;
+			int n_lane = n_reg & 3;
+			UINT32 n_value = ( data >> ( n_half * 16 ) ) & ( ( n_reg == 0x1f0 ) ? 0xffff : 0xff );
+			UINT32 n_mask = ( n_reg == 0x1f0 ) ? 0xffff0000 : ~( 0xff << ( n_lane * 8 ) );
+			ide_controller32_0_w( n_reg / 4, n_value << ( n_lane * 8 ), n_mask );
+		}
 	}
+}
 
-	ide_controller_0_w(0x1f0 + reg, data);
+static READ32_HANDLER( jdredd_ide_cs0_r ) { return jdredd_ide_read( 0x1f0, offset, mem_mask ); }
+static WRITE32_HANDLER( jdredd_ide_cs0_w ) { jdredd_ide_write( 0x1f0, offset, data, mem_mask ); }
+static READ32_HANDLER( jdredd_ide_cs1_r ) { return jdredd_ide_read( 0x3f0, offset, mem_mask ); }
+static WRITE32_HANDLER( jdredd_ide_cs1_w ) { jdredd_ide_write( 0x3f0, offset, data, mem_mask ); }
+
+/* Judge Dredd light guns, as in current MAME: at each vblank the board
+   switches to the other gun, reported on SERVICE bit 3, and the GPU latches
+   its coordinates when it points at the screen. The gun ports have one more
+   step on each side, outside the screen, to reload by shooting off screen */
+#define JDREDD_GUN_MIN_X 0x392
+#define JDREDD_GUN_MAX_X 0xcb3
+#define JDREDD_GUN_MIN_Y 0x02c
+#define JDREDD_GUN_MAX_Y 0x218
+
+static UINT8 jdredd_gun_mux;
+
+/* the mux bit is active low like the rest of the port, as in current MAME
+   where the custom bit is inverted with the digital inputs: with the
+   opposite polarity the game swaps the guns and never sees an off screen
+   shot of the gun that has to reload */
+static READ32_HANDLER( jdredd_service_r )
+{
+	return ( readinputport( 2 ) & ~0x08 ) | ( jdredd_gun_mux ? 0 : 0x08 );
+}
+
+static INTERRUPT_GEN( jdredd_vblank )
+{
+	int n_x;
+	int n_y;
+
+	jdredd_gun_mux = !jdredd_gun_mux;
+	n_x = readinputportbytag( jdredd_gun_mux ? "GUN2X" : "GUN1X" );
+	n_y = readinputportbytag( jdredd_gun_mux ? "GUN2Y" : "GUN1Y" );
+	if( n_x > JDREDD_GUN_MIN_X && n_x < JDREDD_GUN_MAX_X && n_y > JDREDD_GUN_MIN_Y && n_y < JDREDD_GUN_MAX_Y )
+		psx_lightgun_set( n_x, n_y );
+	psx_vblank();
+}
+
+static VIDEO_UPDATE( jdredd )
+{
+	const rectangle *visible = &Machine->visible_area;
+	int n_gun;
+
+	video_update_psx( screen, bitmap, cliprect );
+
+	/* the gun ports span the whole visible area */
+	for( n_gun = 0; n_gun < 2; n_gun++ )
+	{
+		int n_x = readinputportbytag( n_gun ? "GUN2X" : "GUN1X" ) - JDREDD_GUN_MIN_X;
+		int n_y = readinputportbytag( n_gun ? "GUN2Y" : "GUN1Y" ) - JDREDD_GUN_MIN_Y;
+		n_x = visible->min_x + n_x * ( visible->max_x - visible->min_x ) / ( JDREDD_GUN_MAX_X - JDREDD_GUN_MIN_X );
+		n_y = visible->min_y + n_y * ( visible->max_y - visible->min_y ) / ( JDREDD_GUN_MAX_Y - JDREDD_GUN_MIN_Y );
+		draw_crosshair( bitmap, n_x, n_y, cliprect, n_gun );
+	}
 }
 
 static size_t nbajamex_eeprom_size;
@@ -2899,6 +2952,16 @@ static WRITE32_HANDLER( nbajamex_bank_w )
 static NVRAM_HANDLER( coh1000a )
 {
 	nvram_handler_zn_eeprom( file, read_or_write );
+	if( !read_or_write && !file && ( !strcmp( Machine->gamedrv->name, "jdredd" ) || !strcmp( Machine->gamedrv->name, "jdreddb" ) ) )
+	{
+		int i;
+		/* Judge Dredd needs a blank EEPROM erased to 0xff, as in current MAME:
+		   all zeros pass its checksum and leave the gun calibration at zero,
+		   and the game then divides by zero at the first gun read and halts;
+		   with 0xff it reports the bad NVRAM and restores the defaults on START */
+		for( i = 0; i < 0x800; i += 4 )
+			at28c16_32le_0_w( i / 4, 0xffffffff, 0 );
+	}
 	if( nbajamex_eeprom != 0 )
 	{
 		if( read_or_write )
@@ -2968,12 +3031,15 @@ DRIVER_INIT( coh1000a )
 	if( ( !strcmp( Machine->gamedrv->name, "jdredd" ) ) ||
 		( !strcmp( Machine->gamedrv->name, "jdreddb" ) ) )
 	{
-		memory_install_read32_handler ( 0, ADDRESS_SPACE_PROGRAM, 0x1fbfff8c, 0x1fbfff8f, 0, 0, jdredd_idestat_r );
-		memory_install_write32_handler( 0, ADDRESS_SPACE_PROGRAM, 0x1fbfff8c, 0x1fbfff8f, 0, 0, MWA32_NOP );
-		memory_install_read32_handler ( 0, ADDRESS_SPACE_PROGRAM, 0x1fbfff90, 0x1fbfff9f, 0, 0, jdredd_ide_r );
-		memory_install_write32_handler( 0, ADDRESS_SPACE_PROGRAM, 0x1fbfff90, 0x1fbfff9f, 0, 0, jdredd_ide_w );
+		memory_install_read32_handler ( 0, ADDRESS_SPACE_PROGRAM, 0x1fbfff80, 0x1fbfff8f, 0, 0, jdredd_ide_cs1_r );
+		memory_install_write32_handler( 0, ADDRESS_SPACE_PROGRAM, 0x1fbfff80, 0x1fbfff8f, 0, 0, jdredd_ide_cs1_w );
+		memory_install_read32_handler ( 0, ADDRESS_SPACE_PROGRAM, 0x1fbfff90, 0x1fbfff9f, 0, 0, jdredd_ide_cs0_r );
+		memory_install_write32_handler( 0, ADDRESS_SPACE_PROGRAM, 0x1fbfff90, 0x1fbfff9f, 0, 0, jdredd_ide_cs0_w );
+		memory_install_read32_handler ( 0, ADDRESS_SPACE_PROGRAM, 0x1fa00200, 0x1fa00203, 0, 0, jdredd_service_r );
 
 		ide_controller_init( 0, &jdredd_ide_intf );
+
+		state_save_register_global( jdredd_gun_mux );
 	}
 
 	zn_driver_init();
@@ -2993,11 +3059,12 @@ MACHINE_RESET( coh1000a )
 	{
 		ide_controller_reset( 0 );
 	}
+	jdredd_gun_mux = 0;
 }
 
 static MACHINE_DRIVER_START( coh1000a )
 	/* basic machine hardware */
-	MDRV_CPU_ADD( PSXCPU, 33868800 / 2 ) /* 33MHz ?? */
+	MDRV_CPU_ADD_TAG( "main", PSXCPU, 33868800 / 2 ) /* 33MHz ?? */
 	MDRV_CPU_PROGRAM_MAP( zn_map, 0 )
 	MDRV_CPU_VBLANK_INT( psx_vblank, 1 )
 
@@ -3024,6 +3091,15 @@ static MACHINE_DRIVER_START( coh1000a )
 	MDRV_SOUND_CONFIG( psxspu_interface )
 	MDRV_SOUND_ROUTE(0, "left", 0.35)
 	MDRV_SOUND_ROUTE(1, "right", 0.35)
+MACHINE_DRIVER_END
+
+/* the light guns are read at vblank and drawn with the crosshairs */
+static MACHINE_DRIVER_START( jdredd )
+	MDRV_IMPORT_FROM( coh1000a )
+	MDRV_CPU_MODIFY( "main" )
+	MDRV_CPU_VBLANK_INT( jdredd_vblank, 1 )
+
+	MDRV_VIDEO_UPDATE( jdredd )
 MACHINE_DRIVER_END
 
 /*
@@ -3955,6 +4031,18 @@ INPUT_PORTS_START( jdredd )
 
 	PORT_MODIFY("P4")
 	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED) /* P4 UP/P4 DOWN/P4 LEFT/P4 RIGHT/P4 BUTTON1/P4 BUTTON2/P4 BUTTON3/P4 BUTTON4 */
+
+	PORT_START_TAG("GUN1X")
+	PORT_BIT(0xffff, 0x0822, IPT_LIGHTGUN_X) PORT_MINMAX(JDREDD_GUN_MIN_X, JDREDD_GUN_MAX_X) PORT_SENSITIVITY(100) PORT_KEYDELTA(50)
+
+	PORT_START_TAG("GUN1Y")
+	PORT_BIT(0xffff, 0x0122, IPT_LIGHTGUN_Y) PORT_MINMAX(JDREDD_GUN_MIN_Y, JDREDD_GUN_MAX_Y) PORT_SENSITIVITY(100) PORT_KEYDELTA(15)
+
+	PORT_START_TAG("GUN2X")
+	PORT_BIT(0xffff, 0x0822, IPT_LIGHTGUN_X) PORT_MINMAX(JDREDD_GUN_MIN_X, JDREDD_GUN_MAX_X) PORT_SENSITIVITY(100) PORT_KEYDELTA(50) PORT_PLAYER(2)
+
+	PORT_START_TAG("GUN2Y")
+	PORT_BIT(0xffff, 0x0122, IPT_LIGHTGUN_Y) PORT_MINMAX(JDREDD_GUN_MIN_Y, JDREDD_GUN_MAX_Y) PORT_SENSITIVITY(100) PORT_KEYDELTA(15) PORT_PLAYER(2)
 INPUT_PORTS_END
 
 INPUT_PORTS_START( nbajamex )
@@ -7211,8 +7299,8 @@ BIOS( 1995, coh1000a, 0, coh1000a, zn, coh1000a, ROT0, "Acclaim", "Acclaim ZN-1"
 
 GAME( 1996, nbajamex, coh1000a, coh1000a, nbajamex, coh1000a, ROT0, "Acclaim", "NBA Jam Extreme (ver. 1.10I)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1996, nbajamexa, nbajamex, coh1000a, nbajamex, coh1000a, ROT0, "Acclaim", "NBA Jam Extreme (ver. 1.04)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1996, jdredd, coh1000a, coh1000a, jdredd, coh1000a, ROT0, "Acclaim", "Judge Dredd (Rev C Dec. 17 1997)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_NOT_WORKING )
-GAME( 1996, jdreddb, jdredd, coh1000a, jdredd, coh1000a, ROT0, "Acclaim", "Judge Dredd (Rev B Nov. 26 1997)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_NOT_WORKING )
+GAME( 1996, jdredd, coh1000a, jdredd, jdredd, coh1000a, ROT0, "Acclaim", "Judge Dredd (Rev C Dec. 17 1997)", 0 )
+GAME( 1996, jdreddb, jdredd, jdredd, jdredd, coh1000a, ROT0, "Acclaim", "Judge Dredd (Rev B Nov. 26 1997)", 0 )
 
 /* Tecmo */
 
