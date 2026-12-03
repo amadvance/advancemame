@@ -11,6 +11,15 @@
 
 ***************************************************************************/
 
+/*
+    Differences from MAME:
+
+    VR5500 uses the shared MIPS III/IV interpreter and the sljit recompiler.
+    Extended multiply and rotate encodings leave compiled blocks and execute
+    in the interpreter. Explicit data-cache lines and large TLB pages are
+    enabled for this CPU variant.
+*/
+
 #include <math.h>
 #include <stddef.h>
 #include "driver.h"
@@ -235,6 +244,7 @@ typedef struct
 	void *		compare_int_timer;
 	double		compare_timer_clock;
 	UINT8		is_mips4;
+	UINT8		compare_active;
 	UINT32		ll_value;
 	UINT64		lld_value;
 	UINT32		system_clock;
@@ -259,6 +269,10 @@ typedef struct
 	UINT32 *	dcache;
 	size_t		icache_size;
 	size_t		dcache_size;
+
+	UINT8 cache_data[1024][32];
+	UINT8 cache_state[1024], cache_lru[512];
+	UINT32 cache_tag[1024], cache_valid;
 
 	/* MMU */
 	struct
@@ -728,6 +742,9 @@ static void mips3_set_context(void *src)
 
 static void compare_int_callback(int cpu)
 {
+	cpuintrf_push_context(cpu);
+	mips3.compare_active = 0;
+	cpuintrf_pop_context();
 	cpunum_set_input_line(cpu, 5, ASSERT_LINE);
 }
 
@@ -808,6 +825,7 @@ static void mips3_reset(int bigendian, int mips4, UINT32 prid)
 	mips3.nextpc = ~0;
 	mips3.cpr[0][COP0_Status] = SR_BEV | SR_ERL;
 	mips3.cpr[0][COP0_Compare] = 0xffffffff;
+	mips3.compare_active = 0;
 	mips3.cpr[0][COP0_Count] = 0;
 	mips3.count_zero_time = activecpu_gettotalcycles64();
 
@@ -851,9 +869,12 @@ static void mips3_reset(int bigendian, int mips4, UINT32 prid)
 	configreg |= (((divisor < 2) ? 2 : (divisor > 8) ? 8 : divisor) - 2) << 28;
 
 	/* set up the architecture */
+	memset(mips3.cache_state, 0, sizeof(mips3.cache_state));
+	memset(mips3.cache_lru, 0, sizeof(mips3.cache_lru));
+	mips3.cache_valid = 0;
 	mips3.is_mips4 = mips4;
 	mips3.cpr[0][COP0_PRId] = prid;
-	mips3.cpr[0][COP0_Config] = configreg;
+	mips3.cpr[0][COP0_Config] = (prid == 0x5500) ? 0x003266f0 : configreg;
 
 	/* recompute the TLB table */
 	recompute_tlb_table();
@@ -897,6 +918,12 @@ static void r4700le_reset(void)
 
 
 #if (HAS_R5000)
+static void vr5500le_reset(void)
+{
+	mips3_reset(0, 1, 0x5500);
+	mips3.ccr[1][0] = 0x5500;
+}
+
 static void r5000be_reset(void)
 {
 	mips3_reset(1, 1, 0x2300);
@@ -959,7 +986,8 @@ static void map_tlb_entries(void)
 		/* only process if the ASID matches or if BOTH entries are marked global */
 		if (valid_asid == (hi & 0xff) || ((mips3.tlb[index].entry_lo[0] & 1) && (mips3.tlb[index].entry_lo[1] & 1)))
 		{
-			UINT32 count = (mips3.tlb[index].page_mask >> 13) & 0x00fff;
+			/* VR5500 firmware maps RAM and NAND with pages larger than 16 MiB. */
+			UINT32 count = (mips3.tlb[index].page_mask >> 13) & ((mips3.cpr[0][COP0_PRId] == 0x5500) ? 0x3ffff : 0x00fff);
 			UINT32 vpn = ((hi >> 13) & 0x07ffffff) << 1;
 			int which, i;
 
@@ -978,7 +1006,7 @@ static void map_tlb_entries(void)
 						UINT32 wp = (~lo >> 2) & 1;
 
 						for (i = 0; i <= count; i++, vpn++, pfn++)
-							if (vpn < 0x80000 || vpn >= 0xc0000)
+							if (vpn < 0x100000 && (vpn < 0x80000 || vpn >= 0xc0000))
 								mips3.tlb_table[vpn] = (pfn << 12) | wp;
 					}
 
@@ -999,7 +1027,7 @@ static void unmap_tlb_entries(void)
 	for (index = 0; index < 48; index++)
 	{
 		UINT64 hi = mips3.tlb[index].entry_hi;
-		UINT32 count = (mips3.tlb[index].page_mask >> 13) & 0x00fff;
+		UINT32 count = (mips3.tlb[index].page_mask >> 13) & ((mips3.cpr[0][COP0_PRId] == 0x5500) ? 0x3ffff : 0x00fff);
 		UINT32 vpn = ((hi >> 13) & 0x07ffffff) << 1;
 		int which, i;
 
@@ -1009,7 +1037,7 @@ static void unmap_tlb_entries(void)
 			/* loop over both the even and odd pages */
 			for (which = 0; which < 2; which++)
 				for (i = 0; i <= count; i++, vpn++)
-					if (vpn < 0x80000 || vpn >= 0xc0000)
+					if (vpn < 0x100000 && (vpn < 0x80000 || vpn >= 0xc0000))
 						mips3.tlb_table[vpn] = 0xffffffff;
 	}
 }
@@ -1059,13 +1087,21 @@ static int update_pcbase(void)
 }
 
 
+#include "mips3cache.c"
+
 INLINE int RBYTE(offs_t address, UINT32 *result)
 {
+	UINT64 cached;
 	UINT32 tlbval = mips3.tlb_table[address >> 12];
 	if (tlbval == 0xffffffff)
 	{
 		generate_tlb_exception(EXCEPTION_TLBLOAD, address);
 		return 0;
+	}
+	if (mips3.cache_valid && vr5500_cache_read(address, (tlbval & ~0xfff) | (address & 0xfff), 1, &cached))
+	{
+		*result = cached;
+		return 1;
 	}
 	*result = (*mips3.memory.readbyte)((tlbval & ~0xfff) | (address & 0xfff));
 	return 1;
@@ -1074,11 +1110,17 @@ INLINE int RBYTE(offs_t address, UINT32 *result)
 
 INLINE int RWORD(offs_t address, UINT32 *result)
 {
+	UINT64 cached;
 	UINT32 tlbval = mips3.tlb_table[address >> 12];
 	if (tlbval == 0xffffffff)
 	{
 		generate_tlb_exception(EXCEPTION_TLBLOAD, address);
 		return 0;
+	}
+	if (mips3.cache_valid && vr5500_cache_read(address, (tlbval & ~0xfff) | (address & 0xfff), 2, &cached))
+	{
+		*result = cached;
+		return 1;
 	}
 	*result = (*mips3.memory.readword)((tlbval & ~0xfff) | (address & 0xfff));
 	return 1;
@@ -1087,11 +1129,17 @@ INLINE int RWORD(offs_t address, UINT32 *result)
 
 INLINE int RLONG(offs_t address, UINT32 *result)
 {
+	UINT64 cached;
 	UINT32 tlbval = mips3.tlb_table[address >> 12];
 	if (tlbval == 0xffffffff)
 	{
 		generate_tlb_exception(EXCEPTION_TLBLOAD, address);
 		return 0;
+	}
+	if (mips3.cache_valid && vr5500_cache_read(address, (tlbval & ~0xfff) | (address & 0xfff), 4, &cached))
+	{
+		*result = cached;
+		return 1;
 	}
 	*result = (*mips3.memory.readlong)((tlbval & ~0xfff) | (address & 0xfff));
 	return 1;
@@ -1100,11 +1148,17 @@ INLINE int RLONG(offs_t address, UINT32 *result)
 
 INLINE int RDOUBLE(offs_t address, UINT64 *result)
 {
+	UINT64 cached;
 	UINT32 tlbval = mips3.tlb_table[address >> 12];
 	if (tlbval == 0xffffffff)
 	{
 		generate_tlb_exception(EXCEPTION_TLBLOAD, address);
 		return 0;
+	}
+	if (mips3.cache_valid && vr5500_cache_read(address, (tlbval & ~0xfff) | (address & 0xfff), 8, &cached))
+	{
+		*result = cached;
+		return 1;
 	}
 	*result = (*mips3.memory.readdouble)((tlbval & ~0xfff) | (address & 0xfff));
 	return 1;
@@ -1116,7 +1170,7 @@ INLINE void WBYTE(offs_t address, UINT8 data)
 	UINT32 tlbval = mips3.tlb_table[address >> 12];
 	if (tlbval & 1)
 		generate_tlb_exception(EXCEPTION_TLBSTORE, address);
-	else
+	else if (!mips3.cache_valid || !vr5500_cache_write(address, tlbval | (address & 0xfff), 1, data))
 		(*mips3.memory.writebyte)(tlbval | (address & 0xfff), data);
 }
 
@@ -1126,7 +1180,7 @@ INLINE void WWORD(offs_t address, UINT16 data)
 	UINT32 tlbval = mips3.tlb_table[address >> 12];
 	if (tlbval & 1)
 		generate_tlb_exception(EXCEPTION_TLBSTORE, address);
-	else
+	else if (!mips3.cache_valid || !vr5500_cache_write(address, tlbval | (address & 0xfff), 2, data))
 		(*mips3.memory.writeword)(tlbval | (address & 0xfff), data);
 }
 
@@ -1136,7 +1190,7 @@ INLINE void WLONG(offs_t address, UINT32 data)
 	UINT32 tlbval = mips3.tlb_table[address >> 12];
 	if (tlbval & 1)
 		generate_tlb_exception(EXCEPTION_TLBSTORE, address);
-	else
+	else if (!mips3.cache_valid || !vr5500_cache_write(address, tlbval | (address & 0xfff), 4, data))
 		(*mips3.memory.writelong)(tlbval | (address & 0xfff), data);
 }
 
@@ -1146,7 +1200,7 @@ INLINE void WDOUBLE(offs_t address, UINT64 data)
 	UINT32 tlbval = mips3.tlb_table[address >> 12];
 	if (tlbval & 1)
 		generate_tlb_exception(EXCEPTION_TLBSTORE, address);
-	else
+	else if (!mips3.cache_valid || !vr5500_cache_write(address, tlbval | (address & 0xfff), 8, data))
 		(*mips3.memory.writedouble)(tlbval | (address & 0xfff), data);
 }
 
@@ -1162,7 +1216,11 @@ static void update_cycle_counting(void)
 	mips3.compare_timer_clock = cycles_to_sec[cpu];
 
 	/* modify the timer to go off */
-	if ((SR & 0x8000) && mips3.cpr[0][COP0_Compare] != 0xffffffff)
+	/* Compare keeps counting while its interrupt is masked. Firmware enables
+	   IM7 after setting up the kernel; postponing the deadline until then
+	   can turn the first tick into a full 32-bit Count wrap. */
+	if ((mips3.cpr[0][COP0_PRId] == 0x5500 && mips3.compare_active)
+		|| (mips3.cpr[0][COP0_PRId] != 0x5500 && (SR & 0x8000) && mips3.cpr[0][COP0_Compare] != 0xffffffff))
 	{
 		UINT32 count = (activecpu_gettotalcycles64() - mips3.count_zero_time) / 2;
 		UINT32 compare = mips3.cpr[0][COP0_Compare];
@@ -1239,7 +1297,7 @@ INLINE void set_cop0_reg(int idx, UINT64 val)
 //          if (val & 0xe0)
 //              fatalerror("System set 64-bit addressing mode, SR=%08X", val);
 			mips3.cpr[0][idx] = val;
-			if (diff & 0x8000)
+			if ((diff & 0x8000) && mips3.cpr[0][COP0_PRId] != 0x5500)
 				update_cycle_counting();
 			/* the recompiler checks SR_COP1 and SR_FR at run time: no flush here */
 			check_irqs();
@@ -1254,6 +1312,7 @@ INLINE void set_cop0_reg(int idx, UINT64 val)
 		case COP0_Compare:
 			CAUSE &= ~0x8000;
 			mips3.cpr[0][idx] = val & 0xffffffff;
+			mips3.compare_active = 1;
 			update_cycle_counting();
 			break;
 
@@ -1551,7 +1610,7 @@ INLINE void handle_cop0(UINT32 op)
 					{
 						unmap_tlb_entries();
 						mips3.tlb[index].page_mask = mips3.cpr[0][COP0_PageMask];
-						mips3.tlb[index].entry_hi = mips3.cpr[0][COP0_EntryHi] & ~(mips3.tlb[index].page_mask & U64(0x0000000001ffe000));
+						mips3.tlb[index].entry_hi = mips3.cpr[0][COP0_EntryHi] & ~(mips3.tlb[index].page_mask & ((mips3.cpr[0][COP0_PRId] == 0x5500) ? U64(0x7fffe000) : U64(0x01ffe000)));
 						mips3.tlb[index].entry_lo[0] = mips3.cpr[0][COP0_EntryLo0];
 						mips3.tlb[index].entry_lo[1] = mips3.cpr[0][COP0_EntryLo1];
 						map_tlb_entries();
@@ -1569,7 +1628,7 @@ INLINE void handle_cop0(UINT32 op)
 					{
 						unmap_tlb_entries();
 						mips3.tlb[index].page_mask = mips3.cpr[0][COP0_PageMask];
-						mips3.tlb[index].entry_hi = mips3.cpr[0][COP0_EntryHi] & ~(mips3.tlb[index].page_mask & U64(0x0000000001ffe000));
+						mips3.tlb[index].entry_hi = mips3.cpr[0][COP0_EntryHi] & ~(mips3.tlb[index].page_mask & ((mips3.cpr[0][COP0_PRId] == 0x5500) ? U64(0x7fffe000) : U64(0x01ffe000)));
 						mips3.tlb[index].entry_lo[0] = mips3.cpr[0][COP0_EntryLo0];
 						mips3.tlb[index].entry_lo[1] = mips3.cpr[0][COP0_EntryLo1];
 						map_tlb_entries();
@@ -1580,7 +1639,7 @@ INLINE void handle_cop0(UINT32 op)
 //                  DEBUGGER_BREAK;
 					for (index = 0; index < 48; index++)
 					{
-						UINT64 mask = ~(mips3.tlb[index].page_mask & U64(0x0000000001ffe000)) & ~U64(0x1fff);
+						UINT64 mask = ~(mips3.tlb[index].page_mask & ((mips3.cpr[0][COP0_PRId] == 0x5500) ? U64(0x7fffe000) : U64(0x01ffe000))) & ~U64(0x1fff);
 #if PRINTF_TLB
 printf("Mask = %08X%08X  TLB = %08X%08X  MATCH = %08X%08X\n",
 	(UINT32)(mask >> 32), (UINT32)mask,
@@ -2669,6 +2728,18 @@ static void jit_cop1_helper(UINT32 op)
 		handle_cop1_fr1(op);
 }
 
+/* these encodings require VR5500 semantics even when a block uses the JIT */
+static int vr5500_extra_opcode(UINT32 op)
+{
+	unsigned fn = op & 63;
+	if (mips3.cpr[0][COP0_PRId] != 0x5500) return 0;
+	if ((op >> 26) == 0x1c) return 1;
+	if (op >> 26) return 0;
+	if ((fn == 0x18 || fn == 0x19) && (op & 0x7c0)) return 1;
+	return ((fn == 2 || fn == 0x3a || fn == 0x3e) && RSREG == 1)
+		|| ((fn == 6 || fn == 0x16) && SHIFT == 1);
+}
+
 #include "mips3jit.c"
 
 
@@ -2676,6 +2747,64 @@ static void jit_cop1_helper(UINT32 op)
 /***************************************************************************
     CORE EXECUTION LOOP
 ***************************************************************************/
+
+static UINT64 vr5500_rotate(UINT64 value, unsigned shift, unsigned width)
+{
+	shift &= width - 1;
+	if (width == 32) value = (UINT32)value;
+	if (!shift) return value;
+	return (value >> shift) | (value << (width - shift));
+}
+
+static void vr5500_extra(UINT32 op)
+{
+	unsigned fn = op & 63;
+	if (!(op >> 26))
+	{
+		if (fn == 0x18 || fn == 0x19)
+		{
+			UINT64 result = (op & 1) ? (UINT64)RSVAL32 * RTVAL32 : (UINT64)((INT64)(INT32)RSVAL32 * (INT32)RTVAL32);
+			if (SHIFT & 2) result = -result;
+			if (SHIFT & 4) result += ((UINT64)(UINT32)HIVAL64 << 32) | (UINT32)LOVAL64;
+			LOVAL64 = (INT32)result; HIVAL64 = (INT32)(result >> 32);
+			if (RDREG) RDVAL64 = (SHIFT & 8) ? HIVAL64 : LOVAL64;
+			mips3_icount -= 3;
+		}
+		else if (RDREG)
+		{
+			if (fn == 2 || fn == 6)
+				RDVAL64 = (INT32)vr5500_rotate(RTVAL32, fn == 2 ? SHIFT : RSVAL32, 32);
+			else
+				RDVAL64 = vr5500_rotate(RTVAL64, fn == 0x16 ? (RSVAL32 & 31) : (SHIFT + (fn == 0x3e ? 32 : 0)), 64);
+		}
+		return;
+	}
+	switch (fn)
+	{
+		case 0: case 1: case 4: case 5:
+		{
+			UINT64 product = (op & 1) ? (UINT64)RSVAL32 * RTVAL32 : (UINT64)((INT64)(INT32)RSVAL32 * (INT32)RTVAL32);
+			UINT64 accum = ((UINT64)(UINT32)HIVAL64 << 32) | (UINT32)LOVAL64;
+			UINT64 result = (op & 4) ? accum - product : accum + product;
+			LOVAL64 = (INT32)result; HIVAL64 = (INT32)(result >> 32);
+			--mips3_icount;
+			break;
+		}
+		case 2:
+			if (RDREG) RDVAL64 = (INT32)((UINT64)RSVAL32 * RTVAL32);
+			--mips3_icount;
+			break;
+		case 0x20: case 0x21:
+		{
+			UINT32 value = fn == 0x21 ? ~RSVAL32 : RSVAL32;
+			unsigned count = 0;
+			while (count < 32 && !(value & 0x80000000U)) { ++count; value <<= 1; }
+			if (RDREG) RDVAL64 = count;
+			break;
+		}
+		default: invalid_instruction(op); break;
+	}
+}
 
 int mips3_execute(int cycles)
 {
@@ -2779,7 +2908,9 @@ int mips3_execute(int cycles)
 			mips3.pc += 4;
 
 		/* parse the instruction */
-		switch (op >> 26)
+		if (vr5500_extra_opcode(op))
+			vr5500_extra(op);
+		else switch (op >> 26)
 		{
 			case 0x00:	/* SPECIAL */
 				switch (op & 63)
@@ -2981,7 +3112,7 @@ int mips3_execute(int cycles)
 			case 0x2c:	/* SDL */		(*mips3.sdl)(op);														break;
 			case 0x2d:	/* SDR */		(*mips3.sdr)(op);														break;
 			case 0x2e:	/* SWR */		(*mips3.swr)(op);														break;
-			case 0x2f:	/* CACHE */		/* effective no-op */													break;
+			case 0x2f:	/* CACHE */		vr5500_cache_op(op);													break;
 			case 0x30:	/* LL */		if (RLONG(SIMMVAL+RSVAL32, &temp) && RTREG) RTVAL64 = (UINT32)temp; mips3.ll_value = RTVAL32;		break;
 			case 0x31:	/* LWC1 */		if (RLONG(SIMMVAL+RSVAL32, &temp)) set_cop1_reg32(RTREG, temp);			break;
 			case 0x32:	/* LWC2 */		if (RLONG(SIMMVAL+RSVAL32, &temp)) set_cop2_reg(RTREG, temp);			break;
@@ -3760,6 +3891,16 @@ void r4700le_get_info(UINT32 state, union cpuinfo *info)
 /**************************************************************************
  * CPU-specific set_info
  **************************************************************************/
+
+void vr5500le_get_info(UINT32 state, union cpuinfo *info)
+{
+	switch (state)
+	{
+		case CPUINFO_PTR_RESET: info->reset = vr5500le_reset; break;
+		case CPUINFO_STR_NAME: strcpy(info->s = cpuintrf_temp_str(), "NEC VR5500 (little)"); break;
+		default: mips3_get_info(state, info); break;
+	}
+}
 
 void r5000be_get_info(UINT32 state, union cpuinfo *info)
 {

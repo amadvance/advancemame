@@ -551,7 +551,7 @@ ifneq ($$(filter R4600 R4650 R4700 R5000 QED5271 RM7000,$$($(1)CPUS)),)
 $(1)OBJDIRS += $(2)/cpu/mips
 $(1)CPUOBJS += $(2)/cpu/mips/mips3.o
 $(2)/cpu/mips/mips3.o: CFLAGS += -fno-strict-aliasing
-$(2)/cpu/mips/mips3.o: mips3.c mips3.h mips3jit.c mips3jit.h $$(srcdir)/mame/cpu/jitcache.h
+$(2)/cpu/mips/mips3.o: mips3.c mips3.h mips3cache.c mips3jit.c mips3jit.h $$(srcdir)/mame/cpu/jitcache.h
 $(1)DBGOBJS += $(2)/cpu/mips/mips3dsm.o
 endif
 

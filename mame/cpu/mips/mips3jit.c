@@ -609,6 +609,10 @@ struct jit_ctx
 
 static int jit_classify(UINT32 op)
 {
+	if (vr5500_extra_opcode(op)) return JIT_NONE;
+	if (mips3.cpr[0][COP0_PRId] == 0x5500 && ((op >> 26) == 0x2f
+		|| (mips3.cache_valid && ((op >> 26) >= 0x20 || (op >> 26) == 0x1a || (op >> 26) == 0x1b))))
+		return JIT_NONE;
 	switch (op >> 26)
 	{
 		case 0x00:	/* SPECIAL */
