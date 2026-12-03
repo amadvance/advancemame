@@ -1250,6 +1250,7 @@ static adv_bool video_driver_supports_openmp(const char* driver_source)
 	       || strcmp(driver, "nwk-tr.c") == 0
 	       || strcmp(driver, "seattle.c") == 0
 	       || strcmp(driver, "vegas.c") == 0
+	       || strcmp(driver, "y2.c") == 0
 	       || strcmp(driver, "zr107.c") == 0;
 }
 #endif

@@ -128,6 +128,7 @@ void r4700le_get_info(UINT32 state, union cpuinfo *info);
 #if (HAS_R5000)
 void r5000be_get_info(UINT32 state, union cpuinfo *info);
 void r5000le_get_info(UINT32 state, union cpuinfo *info);
+void vr5500le_get_info(UINT32 state, union cpuinfo *info);
 #endif
 
 #if (HAS_QED5271)

@@ -1194,6 +1194,10 @@ $(OBJ)/drivers/model1.o $(OBJ)/machine/model1.o $(OBJ)/vidhrdw/model1.o \
 $(OBJ)/drivers/model2.o $(OBJ)/machine/model2.o $(OBJ)/vidhrdw/model2.o \
 $(OBJ)/cpu/mb86233/mb86233.o $(OBJ)/cpu/mb86235/mb86235.o $(OBJ)/cpu/sharc/sharc.o: CFLAGS += $(MODEL2_STRICT_FP)
 
+$(OBJ)/drivers/y2.o: $(srcdir)/mame/includes/y2.h $(srcdir)/mame/sound/roland_rpp324.h $(srcdir)/mame/cpu/mips/mips3.h
+$(OBJ)/vidhrdw/y2.o: $(srcdir)/mame/includes/y2.h $(srcdir)/mame/vidhrdw/polylgcy.h
+$(OBJ)/sound/roland_rpp324.o: $(srcdir)/mame/sound/roland_rpp324.h $(srcdir)/mame/sound/roland_rpp324_codec.h
+
 $(OBJ)/sega.a: \
 	$(OBJ)/drivers/angelkds.o $(OBJ)/vidhrdw/angelkds.o \
 	$(OBJ)/drivers/blockade.o $(OBJ)/sndhrdw/blockade.o $(OBJ)/vidhrdw/blockade.o \
@@ -1207,6 +1211,7 @@ $(OBJ)/sega.a: \
 	$(OBJ)/drivers/megatech.o \
 	$(OBJ)/drivers/model1.o $(OBJ)/machine/model1.o $(OBJ)/vidhrdw/model1.o $(OBJ)/sndhrdw/segadsb.o $(OBJ)/sound/mpeg_audio.o \
 	$(OBJ)/drivers/model2.o $(OBJ)/machine/model2.o $(OBJ)/vidhrdw/model2.o $(OBJ)/machine/sega315_5881.o $(OBJ)/machine/sega315_5838.o \
+	$(OBJ)/drivers/y2.o $(OBJ)/vidhrdw/y2.o $(OBJ)/sound/roland_rpp324.o \
 	$(OBJ)/drivers/model3.o $(OBJ)/vidhrdw/model3.o $(OBJ)/machine/model3.o \
 	$(OBJ)/drivers/megadriv_ybox.o \
 	$(OBJ)/drivers/sega.o $(OBJ)/sndhrdw/sega.o $(OBJ)/vidhrdw/sega.o \

@@ -8524,4 +8524,9 @@ Other Sun games
 	DRIVER( aliencr )
 	DRIVER( paclandp )
 
+	DRIVER( systemy2 )
+	DRIVER( kof2002um )
+	DRIVER( kof2002umj )
+	DRIVER( higurashi )
+
 #endif	/* DRIVER_RECURSIVE */
