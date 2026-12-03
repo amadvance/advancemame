@@ -6,8 +6,9 @@
     Differences from MAME:
 
     Only VR5500 lines explicitly allocated by Create Dirty Exclusive are
-    stored. While these lines exist, memory instructions leave compiled
-    blocks so accesses use the cache-aware interpreter memory functions.
+    stored. While these lines exist, compiled blocks with memory
+    instructions are not entered, so accesses use the cache-aware
+    interpreter memory functions.
 */
 
 static int vr5500_cache_find(offs_t address, offs_t physical)
@@ -76,7 +77,7 @@ static void vr5500_cache_writeback(unsigned line)
 static void vr5500_cache_op(UINT32 op)
 {
 	UINT32 address, physical, tlb;
-	unsigned set, indexed, operation = RTREG, before = mips3.cache_valid;
+	unsigned set, indexed, operation = RTREG;
 	int hit;
 	if (mips3.cpr[0][COP0_PRId] != 0x5500 || (operation & 3) != 1)
 		return;
@@ -128,7 +129,5 @@ static void vr5500_cache_op(UINT32 op)
 			}
 			break;
 	}
-	/* old blocks must not bypass newly allocated cache lines; normal RAM
-	   accesses can be compiled again when the last explicit line is gone */
-	if ((!before) != (!mips3.cache_valid)) jit_flush();
+	/* no flush: translated blocks check cache_valid where they are entered */
 }

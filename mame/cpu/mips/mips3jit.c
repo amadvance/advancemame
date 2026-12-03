@@ -30,6 +30,10 @@
 
     Only code in fast RAM (mips3_add_fastram) is translated; writes to
     fast RAM that touch translated code flush the translation cache.
+    KSEG0/KSEG1 code and data are found in the regions registered at
+    those virtual addresses; code and data in the TLB mapped segments
+    (kuseg, KSEG2, KSEG3) through the TLB, in the regions registered at
+    the physical addresses the interpreter's memory handlers see.
 
     On 32-bit hosts each 64-bit MIPS register is handled as two 32-bit
     halves (low word first, as the little-endian host stores it); the few
@@ -100,6 +104,26 @@ static int jit_tables_for = -1;			/* fast RAM region count the tables were built
 static UINT32 jit_tpage0[MIPS3_MAX_FASTRAM], jit_tpage1[MIPS3_MAX_FASTRAM];	/* pages set, per region */
 static int jit_tregions;
 
+/*
+	TLB mapped segments (System Board Y2 runs from KSEG2, mapped once at
+	boot). Blocks are keyed by virtual PC and the tables by virtual page,
+	so once a mapped PC is found in fast RAM (jit_mapped), every TLB
+	change flushes the translations and the tables; until then TLB writes
+	cost nothing, as programs running from KSEG0/KSEG1 need. The tables
+	map runs of virtual pages lying contiguously in one fast RAM region;
+	jit_tables_code needs them to find each virtual alias of translated
+	code. Pages beyond JIT_MAX_RUNS runs stay out of the tables and their
+	accesses go to the interpreter.
+*/
+#define JIT_MAX_RUNS		64
+static int jit_mapped;
+static struct
+{
+	UINT32		vp0, vp1;		/* virtual pages [vp0, vp1) */
+	UINT8 *		host;			/* host address of page vp0 */
+} jit_runs[JIT_MAX_RUNS];
+static int jit_nruns;
+
 
 INLINE UINT32 jit_codemap_index(const void *host)
 {
@@ -116,6 +140,70 @@ static void jit_flush(void)
 	jit_tables_for = -1;		/* no translated code now: rebuilt by the next compile */
 }
 
+/* host address of the TLB mapped virtual page vp, with its region, or 0 if not in fast RAM */
+static UINT8 *jit_tlb_host(UINT32 vp, struct mips3_fastram **region)
+{
+	UINT32 tlb = mips3.tlb_table[vp], phys;
+	int i;
+	if (tlb == 0xffffffff)
+		return 0;
+	phys = tlb & ~(JIT_PAGE_SIZE - 1);
+	for (i = 0; i < fastram_count; i++)
+		if (phys - fastram[i].start <= fastram[i].end - fastram[i].start && fastram[i].end - phys >= JIT_PAGE_SIZE - 1)
+		{
+			*region = &fastram[i];
+			return fastram[i].base + (phys - fastram[i].start);
+		}
+	return 0;
+}
+
+/* the TLB mapped pages, through the TLB table as it is now (see jit_mapped) */
+static void jit_build_mapped(void)
+{
+	UINT32 vp = 0, v, p;
+
+	while (vp < JIT_PAGES && jit_nruns < JIT_MAX_RUNS)
+	{
+		struct mips3_fastram *r, *rn;
+		UINT32 end;
+		UINT8 *host;
+		sljit_sw diff;
+
+		/* KSEG0/KSEG1 are unmapped, see their own regions */
+		if (vp == 0x80000)
+			vp = 0xc0000;
+		host = jit_tlb_host(vp, &r);
+		if (!host)
+		{
+			++vp;
+			continue;
+		}
+
+		/* the following pages contiguous in the same region, inside the segment */
+		end = (vp < 0x80000) ? 0x80000 : JIT_PAGES;
+		for (v = vp + 1; v < end; ++v)
+			if (jit_tlb_host(v, &rn) != host + ((size_t)(v - vp) << JIT_PAGE_BITS) || rn != r)
+				break;
+
+		/* page p and the next one inside the run, as for the unmapped regions; */
+		/* stores also need both pages writable (TLB dirty bit), or the */
+		/* interpreter raises the TLB modification exception */
+		diff = (sljit_sw)host - (sljit_sw)((size_t)vp << JIT_PAGE_BITS);
+		for (p = vp; p + 1 < v; ++p)
+		{
+			if (!r->wait)
+				jit_rtable[p] = diff;
+			if (!r->readonly && !(mips3.tlb_table[p] & 1) && !(mips3.tlb_table[p + 1] & 1))
+				jit_wtable[p] = diff;
+		}
+		jit_runs[jit_nruns].vp0 = vp;
+		jit_runs[jit_nruns].vp1 = v;
+		jit_runs[jit_nruns].host = host;
+		++jit_nruns;
+		vp = v;
+	}
+}
+
 static void jit_build_tables(void)
 {
 	UINT32 p;
@@ -126,6 +214,10 @@ static void jit_build_tables(void)
 		for (p = jit_tpage0[i]; p < jit_tpage1[i]; p++)
 			jit_rtable[p] = jit_wtable[p] = 0;
 	jit_tregions = 0;
+	for (i = 0; i < jit_nruns; i++)
+		for (p = jit_runs[i].vp0; p < jit_runs[i].vp1; p++)
+			jit_rtable[p] = jit_wtable[p] = 0;
+	jit_nruns = 0;
 
 	for (i = 0; i < fastram_count; i++)
 	{
@@ -152,7 +244,19 @@ static void jit_build_tables(void)
 		jit_tpage1[jit_tregions] = p1;
 		jit_tregions++;
 	}
+	if (jit_mapped)
+		jit_build_mapped();
 	jit_tables_for = fastram_count;
+}
+
+/* no store fast path for MIPS addresses [m0, m1) */
+static void jit_tables_unstore(UINT32 m0, UINT32 m1)
+{
+	UINT32 p, plo;
+	/* a page's accesses reach up to 8 bytes into the next one */
+	plo = (m0 >= JIT_PAGE_SIZE + 8) ? (m0 - JIT_PAGE_SIZE - 7) >> JIT_PAGE_BITS : 0;
+	for (p = plo; p <= ((m1 - 1) >> JIT_PAGE_BITS); p++)
+		jit_wtable[p] = 0;
 }
 
 /* translated code at host bytes [h0, h1): no store fast path that could touch it */
@@ -162,17 +266,33 @@ static void jit_tables_code(const UINT8 *h0, const UINT8 *h1)
 	for (i = 0; i < fastram_count; i++)
 	{
 		const UINT8 *b0 = fastram[i].base, *b1 = fastram[i].base + (fastram[i].end - fastram[i].start) + 1;
-		UINT32 m0, m1, p, plo;
 		if (h1 <= b0 || h0 >= b1)
 			continue;
 		/* the MIPS addresses of those bytes in this region (any alias) */
-		m0 = fastram[i].start + (UINT32)(((h0 > b0) ? h0 : b0) - b0);
-		m1 = fastram[i].start + (UINT32)(((h1 < b1) ? h1 : b1) - b0);		/* exclusive */
-		/* a page's accesses reach up to 8 bytes into the next one */
-		plo = (m0 >= JIT_PAGE_SIZE + 8) ? (m0 - JIT_PAGE_SIZE - 7) >> JIT_PAGE_BITS : 0;
-		for (p = plo; p <= ((m1 - 1) >> JIT_PAGE_BITS); p++)
-			jit_wtable[p] = 0;
+		jit_tables_unstore(fastram[i].start + (UINT32)(((h0 > b0) ? h0 : b0) - b0),
+			fastram[i].start + (UINT32)(((h1 < b1) ? h1 : b1) - b0));
 	}
+	/* and their TLB mapped aliases */
+	for (i = 0; i < jit_nruns; i++)
+	{
+		const UINT8 *b0 = jit_runs[i].host, *b1 = b0 + ((size_t)(jit_runs[i].vp1 - jit_runs[i].vp0) << JIT_PAGE_BITS);
+		UINT32 m = jit_runs[i].vp0 << JIT_PAGE_BITS;
+		if (h1 <= b0 || h0 >= b1)
+			continue;
+		jit_tables_unstore(m + (UINT32)(((h0 > b0) ? h0 : b0) - b0), m + (UINT32)(((h1 < b1) ? h1 : b1) - b0));
+	}
+}
+
+/*
+	Called after every change of the TLB table (mips3.c). The translations
+	of mapped code and the mapped pages of the tables are only valid for
+	the TLB they were made with; this happens in the interpreter (no TLB
+	instruction is translated), never while a native block runs.
+*/
+static void jit_tlb_changed(void)
+{
+	if (jit_mapped)
+		jit_flush();
 }
 
 /* called by the fast RAM write handlers */
@@ -206,6 +326,8 @@ static void jit_init(void)
 	jit_wtable = calloc(JIT_PAGES, sizeof(jit_wtable[0]));
 	jit_tables_for = -1;
 	jit_tregions = 0;
+	jit_nruns = 0;
+	jit_mapped = 0;
 	if (!jit_blocks.table || !jit_codemap || !jit_rtable || !jit_wtable)
 	{
 		free(jit_blocks.table);
@@ -610,8 +732,8 @@ struct jit_ctx
 static int jit_classify(UINT32 op)
 {
 	if (vr5500_extra_opcode(op)) return JIT_NONE;
-	if (mips3.cpr[0][COP0_PRId] == 0x5500 && ((op >> 26) == 0x2f
-		|| (mips3.cache_valid && ((op >> 26) >= 0x20 || (op >> 26) == 0x1a || (op >> 26) == 0x1b))))
+	/* the VR5500 data cache lines (see jit_compile) */
+	if (mips3.cpr[0][COP0_PRId] == 0x5500 && (op >> 26) == 0x2f)
 		return JIT_NONE;
 	switch (op >> 26)
 	{
@@ -2055,7 +2177,16 @@ static void jit_compile(struct jit_block *block, UINT32 pc)
 	struct sljit_label *entry;
 	const UINT8 *host;
 	UINT32 count = 0, maxcount, op, i;
-	int ends = 0;
+	int ends = 0, mapped, mem = 0;
+
+	/* the first mapped PC in fast RAM: from now on the tables also hold */
+	/* the TLB mapped pages, and TLB changes flush (see jit_mapped) */
+	mapped = pc < 0x80000000 || pc >= 0xc0000000;
+	if (mapped && !jit_mapped && jit_tlb_host(pc >> JIT_PAGE_BITS, &region))
+	{
+		jit_mapped = 1;
+		jit_tables_for = -1;
+	}
 
 	/* the page tables, for the regions there are now */
 	if (jit_tables_for != fastram_count)
@@ -2071,12 +2202,33 @@ static void jit_compile(struct jit_block *block, UINT32 pc)
 	block->code = NULL;
 	block->entry = NULL;
 
-	/* code must sit in one fast RAM region */
-	region = find_fastram(pc);
-	if (!region || (pc & 3) || pc < 0x80000000)
+	/* code must sit in one fast RAM region (mapped code: in one run of pages) */
+	if (pc & 3)
 		return;
-	host = region->base + (pc - region->start);
-	maxcount = (region->end - pc + 1) / 4;
+	host = NULL;
+	maxcount = 0;
+	if (!mapped)
+	{
+		region = find_fastram(pc);
+		if (region)
+		{
+			host = region->base + (pc - region->start);
+			maxcount = (region->end - pc + 1) / 4;
+		}
+	}
+	else
+	{
+		for (i = 0; i < (UINT32)jit_nruns; i++)
+			if ((pc >> JIT_PAGE_BITS) - jit_runs[i].vp0 < jit_runs[i].vp1 - jit_runs[i].vp0)
+			{
+				UINT32 pages = jit_runs[i].vp1 - (pc >> JIT_PAGE_BITS);
+				host = jit_runs[i].host + (pc - (jit_runs[i].vp0 << JIT_PAGE_BITS));
+				maxcount = (pages > 1) ? JIT_MAX_BLOCK : (JIT_PAGE_SIZE - (pc & (JIT_PAGE_SIZE - 1))) / 4;
+				break;
+			}
+	}
+	if (!host)
+		return;
 	if (maxcount > JIT_MAX_BLOCK)
 		maxcount = JIT_MAX_BLOCK;
 
@@ -2170,6 +2322,24 @@ static void jit_compile(struct jit_block *block, UINT32 pc)
 	entry = sljit_emit_label(C);
 	jit_cache_choose(host, count);
 	jit_cache_load(C);
+
+	/*
+		VR5500 cache lines allocated by Create Dirty Exclusive hold data the
+		fast RAM does not have, and only the interpreter's memory functions
+		look in them: while any exists, a block with memory instructions
+		leaves before its first one. Only CACHE, never translated, changes
+		them, so the check where the block is entered (also from a chained
+		block) is enough. Dropping the translations instead at each change,
+		several times a frame in the Y2 games, would recompile all the code.
+	*/
+	if (mips3.cpr[0][COP0_PRId] == 0x5500)
+	{
+		for (i = 0; i < count; i++)
+			if (jit_classify(JIT_OP(i)) == JIT_MEM)
+				mem = 1;
+		if (mem)
+			jit_add_exit(&ctx, sljit_emit_cmp(C, SLJIT_NOT_EQUAL | SLJIT_32, SLJIT_MEM0(), (sljit_sw)&mips3.cache_valid, SLJIT_IMM, 0), 0);
+	}
 
 	memset(fused, 0, sizeof(fused));
 	for (i = 0; i < count; i++)
@@ -2272,6 +2442,7 @@ INLINE void jit_check_write(const void *host) { }
 static void jit_flush(void) { }
 static void jit_init(void) { }
 static void jit_exit(void) { }
+static void jit_tlb_changed(void) { }
 
 #endif	/* MIPS3_JIT_SUPPORTED */
 
