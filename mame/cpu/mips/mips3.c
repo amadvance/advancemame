@@ -439,6 +439,7 @@ INLINE UINT32 hotspot_cycles(offs_t pc, UINT32 op)
 /* recompiler hook (mips3jit.c): a write may hit translated code */
 INLINE void jit_check_write(const void *host);
 static void jit_flush(void);
+static void jit_tlb_changed(void);
 
 INLINE struct mips3_fastram *find_fastram(offs_t address)
 {
@@ -1016,6 +1017,9 @@ static void map_tlb_entries(void)
 				}
 		}
 	}
+
+	/* every TLB table change ends here (after unmap_tlb_entries too) */
+	jit_tlb_changed();
 }
 
 
@@ -2728,6 +2732,9 @@ static void jit_cop1_helper(UINT32 op)
 		handle_cop1_fr1(op);
 }
 
+/* the SPECIAL functions vr5500_extra_opcode can accept */
+#define VR5500_SPECIAL_MASK ((U64(1) << 0x02) | (U64(1) << 0x06) | (U64(1) << 0x16) | (U64(1) << 0x18) | (U64(1) << 0x19) | (U64(1) << 0x3a) | (U64(1) << 0x3e))
+
 /* these encodings require VR5500 semantics even when a block uses the JIT */
 static int vr5500_extra_opcode(UINT32 op)
 {
@@ -2907,8 +2914,9 @@ int mips3_execute(int cycles)
 		else
 			mips3.pc += 4;
 
-		/* parse the instruction */
-		if (vr5500_extra_opcode(op))
+		/* parse the instruction; only these SPECIAL functions and opcode */
+		/* 0x1c can be VR5500 encodings, checked without a call */
+		if ((op >> 26 ? (op >> 26) == 0x1c : (VR5500_SPECIAL_MASK >> (op & 63)) & 1) && vr5500_extra_opcode(op))
 			vr5500_extra(op);
 		else switch (op >> 26)
 		{
