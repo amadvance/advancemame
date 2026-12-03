@@ -572,11 +572,11 @@ static int buffer_clear(UINT32 control, UINT32 depth, UINT32 color)
 	}
 	if (clear_depth)
 	{
+		/* db is 256-byte aligned and count a multiple of 8: whole words */
 		const UINT32 value = y2_depth_encode(u2f(depth), depth_wide);
-		for (UINT32 i = 0; i < count; ++i)
-		{
-			y2_depth_write(db, depth_wide, i, value);
-		}
+		const UINT32 word = depth_wide ? value : (value | (value << 16));
+		for (UINT32 i = 0; i < depth_bytes / 4; ++i)
+			y2_ram[db / 4 + i] = word;
 	}
 	if (BIT(control, 30))
 	{
@@ -1153,6 +1153,46 @@ static INTERRUPT_GEN( y2_inputs )
 			y2_coin_pending[chute] = MIN(7, y2_coin_pending[chute] + 1);
 	old_coins = coins;
 }
+/* an RGB888 pixel of the display buffer, in pixel mode 'mode' */
+static inline UINT32 y2_display_pixel(UINT32 word, UINT32 address, const unsigned mode)
+{
+	UINT32 p = word >> ((mode == 3) ? 0 : (address & 2) * 8);
+	switch (mode)
+	{
+	case 0: return (pal5bit(p >> 10) << 16) | (pal5bit(p >> 5) << 8) | pal5bit(p);
+	case 1: return (pal5bit(p >> 11) << 16) | (pal6bit(p >> 5) << 8) | pal5bit(p);
+	case 2: return (pal4bit(p >> 8) << 16) | (pal4bit(p >> 4) << 8) | pal4bit(p);
+	default: return p & 0xffffff;
+	}
+}
+
+/* pixels x0 to x1 of the display row y (mode is a constant in each instance) */
+static inline void y2_update_row(UINT32 *dst, UINT32 base, unsigned width, int y, int x0, int x1, const unsigned mode)
+{
+	const int linear = BIT(base, 31);
+	const unsigned bytes = (mode == 3) ? 4 : 2;
+	const UINT32 start = base & 0x0ffffff0;
+	const UINT32 row = linear ? y * width : (y / 8) * (width / 8) * 64 + (y & 7) * 8;
+	const UINT32 last = start + (linear ? row + x1 : row + (x1 / 8) * 64 + 7) * bytes;
+	int x;
+	/* the whole row inside the RAM: no check per pixel */
+	if (last < Y2_RAM_SIZE)
+	{
+		for (x = x0; x <= x1; ++x)
+		{
+			const UINT32 address = start + (linear ? row + x : row + (x / 8) * 64 + (x & 7)) * bytes;
+			dst[x] = y2_display_pixel(y2_ram[address / 4], address, mode);
+		}
+		return;
+	}
+	for (x = x0; x <= x1; ++x)
+	{
+		const UINT32 address = start + (linear ? row + x : row + (x / 8) * 64 + (x & 7)) * bytes;
+		if (address < Y2_RAM_SIZE)
+			dst[x] = y2_display_pixel(y2_ram[address / 4], address, mode);
+	}
+}
+
 static VIDEO_UPDATE(y2)
 {
 	unsigned width = (y2_voc[0x74 / 4] & 0x7f8) + 8;
@@ -1162,14 +1202,18 @@ static VIDEO_UPDATE(y2)
 	fillbitmap(bitmap, y2_voc[0x48 / 4] & 0xffffff, cliprect);
 	if (!BIT(y2_voc[0], 0) || !BIT(y2_voc[0x50 / 4], 0) || mode > 3)
 		return;
+	const int x1 = MIN(cliprect->max_x, (int)width - 1);
+	if (cliprect->min_x > x1)
+		return;
 	for (int y = cliprect->min_y; y <= cliprect->max_y && y < height; ++y)
 	{
-		UINT32 *dst = bitmap->line[y];
-		for (int x = cliprect->min_x; x <= cliprect->max_x && x < width; ++x)
+		/* one loop per pixel format, the format being constant */
+		switch (mode)
 		{
-			UINT32 address = (base & 0x0ffffff0) + y2_buffer_offset(x, y, width, BIT(base, 31)) * (mode == 3 ? 4 : 2);
-			if (address < Y2_RAM_SIZE)
-				dst[x] = y2_pixel_read(address, mode) & 0xffffff;
+		case 0: y2_update_row(bitmap->line[y], base, width, y, cliprect->min_x, x1, 0); break;
+		case 1: y2_update_row(bitmap->line[y], base, width, y, cliprect->min_x, x1, 1); break;
+		case 2: y2_update_row(bitmap->line[y], base, width, y, cliprect->min_x, x1, 2); break;
+		default: y2_update_row(bitmap->line[y], base, width, y, cliprect->min_x, x1, 3); break;
 		}
 	}
 }

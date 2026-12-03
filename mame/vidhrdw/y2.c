@@ -8,6 +8,10 @@
     Triangles use polylgcy custom extents and its scanline worker threads.
     Palettes are captured in polygon data; textures are sampled from RAM.
     Feedback draws wait for queued work and execute in scanline order.
+    Unfiltered textured triangles on an RGB565 target with a 16-bit or no
+    depth buffer (nearly all the pixels of KOF 2002 UM) use a specialized
+    span with plane equations set up once per triangle, as FBNeo does with
+    RenderSpanFast; its rounding differs slightly from render_span.
  */
 #include "driver.h"
 #include "includes/y2.h"
@@ -17,6 +21,10 @@
 #define PIXEL_LANES 8
 #define COORD_LIMIT 524288.0f
 static UINT16 TEXTURE_MORTON[64];
+typedef struct y2_plane
+{
+	float dx, dy, base;
+} y2_plane;
 static poly_manager *y2_poly;
 static poly_extent *y2_extents;
 typedef struct y2_polygon
@@ -40,6 +48,7 @@ typedef struct y2_polygon
 	UINT32 texbase;
 	UINT32 palette;
 	unsigned tw, th;
+	float ftw, fth;								/* tw and th as floats, for render_span_fast */
 	unsigned texmode;
 	unsigned pmode;
 	unsigned bits;
@@ -51,6 +60,11 @@ typedef struct y2_polygon
 	int decoded_palette;
 	const UINT32 *pixels;
 	int filter;
+
+	/* render_span_fast: at the pixel (x, y) an attribute is base + dx * x + dy * y */
+	y2_plane plane_z, plane_u, plane_v;			/* u and v scaled by the texture size */
+	y2_plane plane_uz, plane_vz;				/* the same multiplied by z, for perspective */
+	y2_plane plane_color[4];					/* B, G, R, A of Gouraud shading */
 	UINT32 palette_copy[256];
 } y2_polygon;
 
@@ -186,6 +200,11 @@ static float edge(const y2_vertex p, y2_vertex q, float x, float y)
 
 static unsigned coord(int i, unsigned size, int clamp, int power2)
 {
+	/* inside the texture, wrap and clamp change nothing (no division) */
+	if ((unsigned)i < size)
+	{
+		return i;
+	}
 	if (clamp)
 	{
 		return CLAMP(i, 0, (int)(size) - 1);
@@ -466,6 +485,272 @@ static void render_span(void *dest, INT32 scanline, const poly_extent *extent, c
 	}
 }
 
+/* the plane of an attribute with values pa, pb, pc at the vertices, for pixel centers */
+static void plane_setup(y2_plane *plane, const y2_polygon *poly, double pa, double pb, double pc)
+{
+	const y2_vertex *a = &poly->a, *b = &poly->b, *c = &poly->c;
+	const double dx = (-(c->y - b->y) * pa - (a->y - c->y) * pb - (b->y - a->y) * pc) / poly->area;
+	const double dy = ((c->x - b->x) * pa + (a->x - c->x) * pb + (b->x - a->x) * pc) / poly->area;
+	plane->dx = dx;
+	plane->dy = dy;
+	plane->base = pa + dx * (0.5 - a->x) + dy * (0.5 - a->y);
+}
+
+/* texel of an unfiltered texture at scaled coordinates (kind 4/8: decoded palette, 16: 16-bit pixels) */
+static inline UINT32 fast_texel(const y2_polygon *poly, float u, float v, const int kind)
+{
+	/* the scaled bound of bound_coord, so the integer conversion stays defined */
+	const float limit = 1073741824.0f;
+	unsigned x, y;
+	UINT32 index, address;
+	/* inside the texture the truncation is the floor, and nothing wraps */
+	/* (tw and th are exact as floats, so x < tw and y < th) */
+	if (u >= 0 && u < poly->ftw && v >= 0 && v < poly->fth)
+	{
+		x = (unsigned)u;
+		y = (unsigned)v;
+	}
+	else
+	{
+		u = (fabs(u) <= limit) ? u : (u > 0) ? limit : -limit;
+		v = (fabs(v) <= limit) ? v : (v > 0) ? limit : -limit;
+		x = coord(floor_int(u), poly->tw, poly->clamp_u, poly->power2_u);
+		y = coord(floor_int(v), poly->th, poly->clamp_v, poly->power2_v);
+	}
+	index = y * poly->tw + x;
+	if (poly->swizzled)
+	{
+		index = poly->complete_tiles
+			? (y & ~63U) * poly->tw + ((x & ~63U) << 6) + TEXTURE_MORTON[x & 63] + (TEXTURE_MORTON[y & 63] << 1)
+			: y2_texture_offset(x, y, poly->tw, poly->th);
+	}
+	if (kind == 16)
+	{
+		UINT32 p;
+		address = poly->texbase + index * 2;
+		if (address >= Y2_RAM_SIZE)
+			return 0;
+		p = y2_ram[address / 4] >> ((address & 2) * 8);
+		switch (poly->texmode)
+		{
+		case 4: return ARGB(BIT(p, 15) ? 255 : 0, pal5bit(p >> 10), pal5bit(p >> 5), pal5bit(p));
+		case 5: return ARGB(255, pal5bit(p >> 11), pal6bit(p >> 5), pal5bit(p));
+		default: return ARGB(pal4bit(p >> 12), pal4bit(p >> 8), pal4bit(p >> 4), pal4bit(p));
+		}
+	}
+	address = poly->texbase + index * kind / 8;
+	if (address >= Y2_RAM_SIZE)
+		return 0;
+	{
+		const UINT8 packed = ((const UINT8 *)y2_ram)[BYTE4_XOR_LE(address)];
+		return poly->palette_copy[(kind == 4) ? ((packed >> ((index & 1) * 4)) & 15) : packed];
+	}
+}
+
+/*
+	render_span for the common case (see y2_fast_span): the attributes come
+	from their planes, so each pixel costs a multiply-add per attribute and,
+	with perspective, one division; the choices that do not depend on the
+	pixel are made once. kind, depth and perspective are constants in each
+	instance.
+*/
+static inline void render_span_fast(INT32 scanline, const poly_extent *extent, const y2_polygon *poly, const int kind, const int depth, const int perspective)
+{
+	const UINT32 control = poly->control;
+	const int y = scanline;
+	const float fy = (float)y;
+	const unsigned depth_func = (control >> 12) & 7;
+	const int depth_write = depth && BIT(control, 15);
+	const int color_write = BIT(control, 11);
+	const int cutout = ((control >> 16) & 7) == 1 && !BIT(control, 19);
+	const unsigned blend = control & 0x3f;
+	const int subtract = ((control >> 6) & 3) == 3;
+	const unsigned src_factor = (control >> 3) & 7, dst_factor = control & 7;
+	/* the factors that only depend on the alphas are the same for the three channels */
+	const int alpha_factors = (src_factor < 2 || src_factor >= 4) && (dst_factor < 2 || dst_factor >= 4);
+	const int gouraud = !poly->constant_color;
+	const int white = poly->a.color == 0xffffffff;
+	const UINT32 row = poly->linear ? y * poly->stride : (y / 8) * (poly->stride / 8) * 64 + (y & 7) * 8;
+	const float z0 = poly->plane_z.base + poly->plane_z.dy * fy, dz = poly->plane_z.dx;
+	/* a depth changing along the span needs a division per pixel, one only */
+	/* along y one per span, and a constant one none (the same as affine) */
+	const int divide = perspective && dz != 0;
+	const int span_divide = perspective && dz == 0 && poly->plane_z.dy != 0 && z0 > 0;
+	const float r0 = span_divide ? 1.0f / z0 : 0;
+	const float u0 = poly->plane_u.base + poly->plane_u.dy * fy, du = poly->plane_u.dx;
+	const float v0 = poly->plane_v.base + poly->plane_v.dy * fy, dv = poly->plane_v.dx;
+	const float uz0 = poly->plane_uz.base + poly->plane_uz.dy * fy, duz = poly->plane_uz.dx;
+	const float vz0 = poly->plane_vz.base + poly->plane_vz.dy * fy, dvz = poly->plane_vz.dx;
+	float c0[4], dc[4];
+	int x;
+
+	if (gouraud)
+		for (x = 0; x < 4; ++x)
+		{
+			c0[x] = poly->plane_color[x].base + poly->plane_color[x].dy * fy + 0.5f;
+			dc[x] = poly->plane_color[x].dx;
+		}
+
+	for (x = extent->startx; x < extent->stopx; ++x)
+	{
+		const float fx = (float)x;
+		const float iz = z0 + dz * fx;
+		const UINT32 index = poly->linear ? (row + x) : (row + (x / 8) * 64 + (x & 7));
+		UINT32 z = 0, depth_address = 0, tex, src, address, dst, color;
+		float u, v;
+
+		if (depth)
+		{
+			UINT32 oldz;
+			z = f2u(MAX(0.0f, iz)) >> 16;
+			depth_address = poly->db + index * 2;
+			oldz = (depth_address < Y2_RAM_SIZE) ? (y2_ram[depth_address / 4] >> ((depth_address & 2) * 8)) & 0xffff : 0;
+			if (!(depth_func & ((z < oldz) ? 1 : (z == oldz) ? 2 : 4)))
+				continue;
+		}
+
+		if (divide && iz > 0)
+		{
+			const float r = 1.0f / iz;
+			u = (uz0 + duz * fx) * r;
+			v = (vz0 + dvz * fx) * r;
+		}
+		else if (span_divide)
+		{
+			u = (uz0 + duz * fx) * r0;
+			v = (vz0 + dvz * fx) * r0;
+		}
+		else
+		{
+			u = u0 + du * fx;
+			v = v0 + dv * fx;
+		}
+		tex = fast_texel(poly, u, v, kind);
+
+		/* opaque textured draws keep cutout texels (KOF's paletted font) */
+		if (cutout && !(tex >> 24))
+			continue;
+		if (depth_write && depth_address < Y2_RAM_SIZE)
+		{
+			const unsigned shift = (depth_address & 2) * 8;
+			y2_ram[depth_address / 4] = (y2_ram[depth_address / 4] & ~(0xffffU << shift)) | (z << shift);
+		}
+		if (!color_write)
+			continue;
+
+		if (!gouraud)
+		{
+			if (white)
+				src = tex;
+			else
+			{
+				unsigned shift;
+				src = 0;
+				for (shift = 0; shift < 32; shift += 8)
+					src |= (((poly->a.color >> shift) & 255) * ((tex >> shift) & 255) / 255) << shift;
+			}
+		}
+		else
+		{
+			unsigned n;
+			src = 0;
+			for (n = 0; n < 4; ++n)
+			{
+				const unsigned col = CLAMP((int)(c0[n] + dc[n] * fx), 0, 255);
+				src |= (col * ((tex >> (n * 8)) & 255) / 255) << (n * 8);
+			}
+		}
+
+		address = poly->fb + index * 2;
+		if (address >= Y2_RAM_SIZE)
+			continue;
+
+		/* SRC=1,DST=0 and opaque source-over pixels do not read the destination */
+		if (blend == 8 || (blend == 0x25 && (src >> 24) == 255))
+		{
+			color = subtract ? 0xff000000 : src;
+		}
+		else
+		{
+			/* RGB565 has no alpha bit to update */
+			if (!(src >> 24) && (blend == 0x25 || blend == 0x21))
+				continue;
+			dst = y2_ram[address / 4] >> ((address & 2) * 8);
+			dst = ARGB(255, pal5bit(dst >> 11), pal6bit(dst >> 5), pal5bit(dst));
+			color = 0;
+			if (alpha_factors)
+			{
+				const int sf = blend_factor(src, dst, src_factor, 0), df = blend_factor(src, dst, dst_factor, 0);
+				unsigned shift;
+				for (shift = 0; shift < 24; shift += 8)
+				{
+					const int s = ((src >> shift) & 255) * sf, d = ((dst >> shift) & 255) * df;
+					color |= ((UINT32)CLAMP(((subtract ? d - s : d + s) + 127) / 255, 0, 255)) << shift;
+				}
+			}
+			else
+			{
+				unsigned shift;
+				for (shift = 0; shift < 24; shift += 8)
+				{
+					const int s = ((src >> shift) & 255) * blend_factor(src, dst, src_factor, shift);
+					const int d = ((dst >> shift) & 255) * blend_factor(src, dst, dst_factor, shift);
+					color |= ((UINT32)CLAMP(((subtract ? d - s : d + s) + 127) / 255, 0, 255)) << shift;
+				}
+			}
+		}
+		{
+			const unsigned shift = (address & 2) * 8;
+			const UINT32 packed = ((color >> 8) & 0xf800) | ((color >> 5) & 0x7e0) | ((color >> 3) & 0x1f);
+			y2_ram[address / 4] = (y2_ram[address / 4] & ~(0xffffU << shift)) | (packed << shift);
+		}
+	}
+}
+
+#define Y2_FAST_SPAN(kind, depth, perspective) \
+	static void render_span_fast_##kind##_##depth##_##perspective(void *dest, INT32 scanline, const poly_extent *extent, const void *extra, int threadid) \
+	{ \
+		render_span_fast(scanline, extent, extra, kind, depth, perspective); \
+	}
+Y2_FAST_SPAN(4, 0, 0) Y2_FAST_SPAN(4, 0, 1) Y2_FAST_SPAN(4, 1, 0) Y2_FAST_SPAN(4, 1, 1)
+Y2_FAST_SPAN(8, 0, 0) Y2_FAST_SPAN(8, 0, 1) Y2_FAST_SPAN(8, 1, 0) Y2_FAST_SPAN(8, 1, 1)
+Y2_FAST_SPAN(16, 0, 0) Y2_FAST_SPAN(16, 0, 1) Y2_FAST_SPAN(16, 1, 0) Y2_FAST_SPAN(16, 1, 1)
+
+/* the specialized span of a queued triangle, with its planes set up, or 0 for render_span */
+static poly_draw_scanline_func y2_fast_span(y2_polygon *poly)
+{
+	static const poly_draw_scanline_func SPANS[3][2][2] = {
+		{ { render_span_fast_4_0_0, render_span_fast_4_0_1 }, { render_span_fast_4_1_0, render_span_fast_4_1_1 } },
+		{ { render_span_fast_8_0_0, render_span_fast_8_0_1 }, { render_span_fast_8_1_0, render_span_fast_8_1_1 } },
+		{ { render_span_fast_16_0_0, render_span_fast_16_0_1 }, { render_span_fast_16_1_0, render_span_fast_16_1_1 } },
+	};
+	const y2_vertex *a = &poly->a, *b = &poly->b, *c = &poly->c;
+	const double tw = poly->tw, th = poly->th;
+	int kind, n;
+	if (!poly->textured || poly->filter || poly->mode != 1 || (poly->depth_enabled && poly->depth_wide))
+		return 0;
+	if (poly->texmode < 4 && poly->decoded_palette)
+		kind = (poly->bits == 4) ? 0 : 1;
+	else if (poly->texmode >= 4 && poly->texmode <= 6)
+		kind = 2;
+	else
+		return 0;
+	poly->ftw = poly->tw;
+	poly->fth = poly->th;
+	plane_setup(&poly->plane_z, poly, a->z, b->z, c->z);
+	plane_setup(&poly->plane_u, poly, a->u * tw, b->u * tw, c->u * tw);
+	plane_setup(&poly->plane_v, poly, a->v * th, b->v * th, c->v * th);
+	if (poly->perspective)
+	{
+		plane_setup(&poly->plane_uz, poly, (double)a->u * a->z * tw, (double)b->u * b->z * tw, (double)c->u * c->z * tw);
+		plane_setup(&poly->plane_vz, poly, (double)a->v * a->z * th, (double)b->v * b->z * th, (double)c->v * c->z * th);
+	}
+	if (!poly->constant_color)
+		for (n = 0; n < 4; ++n)
+			plane_setup(&poly->plane_color[n], poly, (a->color >> (n * 8)) & 255, (b->color >> (n * 8)) & 255, (c->color >> (n * 8)) & 255);
+	return SPANS[kind][poly->depth_enabled][poly->perspective];
+}
+
 void y2_poly_flush(const char *reason)
 {
 	poly_wait(y2_poly, reason);
@@ -524,6 +809,7 @@ int y2_draw_triangle(const UINT32 *attr, y2_vertex a, y2_vertex b, y2_vertex c)
 	int xmax = MIN((y2_rdc[0xa4 / 4] & 0x7fe) + 1, stride - 1);
 	int ymax = (y2_rdc[0xa4 / 4] >> 16) & 0x7ff;
 	int x0, x1, y0, y1, first = -1, last = -1, feedback;
+	poly_draw_scanline_func span;
 	UINT32 target_pixels, color_bytes, depth_bytes, texture_bytes;
 	if ((control & 0x00f00300) || ((control >> 6) & 3) == 2
 	    || (((control >> 16) & 7) != 1 && ((control >> 16) & 7) != 3)
@@ -619,7 +905,8 @@ int y2_draw_triangle(const UINT32 *attr, y2_vertex a, y2_vertex b, y2_vertex c)
 	/* polylgcy copies the spans before returning; workers do not retain
 	   the scratch array, which the next triangle can immediately reuse */
 	target.min_x = 0; target.max_x = xmax; target.min_y = 0; target.max_y = ymax;
-	poly_render_triangle_custom(y2_poly, 0, &target, render_span, first, last - first + 1, &extents[first - y0]);
+	span = y2_fast_span(queued);
+	poly_render_triangle_custom(y2_poly, 0, &target, span ? span : render_span, first, last - first + 1, &extents[first - y0]);
 	return 1;
 }
 
