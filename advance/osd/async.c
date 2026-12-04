@@ -65,6 +65,7 @@ struct async_job {
 static struct {
 	adv_bool init_flag; /**< The work thread exists. */
 	adv_bool active_flag; /**< The functions run in the work thread. */
+	adv_bool used_flag; /**< At least one function was queued to the work thread. */
 	adv_bool exit_flag; /**< The work thread must exit after the queue. */
 	int omp_threads; /**< OpenMP team size of the work thread. */
 	pthread_t thread_id;
@@ -156,6 +157,7 @@ unsigned osd_async_run(void (*func)(void*), void* arg)
 			while (ASYNC.submitted - ASYNC.completed == ASYNC_MAX)
 				pthread_cond_wait(&ASYNC.cond_done, &ASYNC.mutex);
 
+			ASYNC.used_flag = 1;
 			ASYNC.job[ASYNC.submitted % ASYNC_MAX].func = func;
 			ASYNC.job[ASYNC.submitted % ASYNC_MAX].arg = arg;
 			id = ++ASYNC.submitted;
@@ -196,6 +198,7 @@ adv_error advance_async_init(void)
 	log_std(("osd: advance_async_init\n"));
 
 	ASYNC.active_flag = 0;
+	ASYNC.used_flag = 0;
 	ASYNC.exit_flag = 0;
 	ASYNC.omp_threads = 1;
 	ASYNC.submitted = 0;
@@ -265,5 +268,29 @@ void advance_async_configure(adv_bool active, int omp_threads)
 #else
 	(void)active;
 	(void)omp_threads;
+#endif
+}
+
+/**
+ * Check if the emulation is using the work thread.
+ * The thread exists in SMP mode for all the drivers, but only the ones
+ * that render asynchronously queue functions to it.
+ */
+adv_bool advance_async_is_used(void)
+{
+#ifdef USE_SMP
+	adv_bool used;
+
+	if (!ASYNC.init_flag)
+		return 0;
+
+	/* active_flag changes in advance_async_configure(), always with the mutex */
+	pthread_mutex_lock(&ASYNC.mutex);
+	used = ASYNC.active_flag && ASYNC.used_flag;
+	pthread_mutex_unlock(&ASYNC.mutex);
+
+	return used;
+#else
+	return 0;
 #endif
 }

@@ -518,7 +518,10 @@ static void video_command(struct advance_video_context* context, struct advance_
 
 #if defined(USE_SMP) && defined(_OPENMP)
 		snprintf(buffer + l, sizeof(buffer) - l, " omp %d/%d", context->state.thread_emu_omp_threads, context->state.thread_video_omp_threads);
+		l = strlen(buffer);
 #endif
+		if (advance_async_is_used())
+			snprintf(buffer + l, sizeof(buffer) - l, " async");
 		advance_ui_direct_text(ui_context, buffer);
 	} else {
 		char buffer[256];
