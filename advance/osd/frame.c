@@ -2076,6 +2076,15 @@ static void video_frame_game(struct advance_video_context* context, struct advan
 
 	/* bitmap */
 	if (!skip_flag || record_context->state.debug_break_pending) {
+		/* direct overlays modify the bitmap saved in recordings; keep their settings for when recording ends */
+		if (advance_record_video_is_active(record_context)
+			|| (record_context->state.sound.active_flag && !record_context->state.sound.stopped_flag)) {
+			ui_context->state.ui_direct_text_flag = 0;
+			ui_context->state.ui_direct_slow_flag = 0;
+			ui_context->state.ui_direct_frameskip_flag = 0;
+			ui_context->state.ui_direct_fast_flag = 0;
+		}
+
 		video_frame_palette(context);
 		video_frame_screen(context, ui_context, bitmap);
 

@@ -1963,6 +1963,9 @@ Configuration
 	recording and to save the clip press `enter`. If you press the
 	start key more than one time the recording starts from the
 	last press.
+	The speed mark and on-screen speed information are hidden only
+	while sound or video recording is active, and resume normally
+	when recording stops.
 
     record_sound
 	Enables or disables the sound recording.
