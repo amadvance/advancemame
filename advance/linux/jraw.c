@@ -361,10 +361,17 @@ int joystickb_raw_poll(void)
 		int ret;
 		while ((ret = joystickb_read(item->f, &type, &code, &value)) == 1) {
 
-			/* ignore INIT events */
-			/* some drivers reports bogus values and we don't really need them */
-			if ((type & JS_EVENT_INIT) != 0)
-				continue;
+			if ((type & JS_EVENT_INIT) != 0) {
+				/* ignore INIT events of buttons */
+				/* some drivers reports bogus values and we don't really need them */
+				if ((type & ~JS_EVENT_INIT) != JS_EVENT_AXIS)
+					continue;
+
+				/* use INIT events of axes, as they are the only way to get their initial position */
+				/* otherwise axes resting at an extreme, like gamepad triggers, would read as half pressed */
+				/* until their first movement */
+				type &= ~JS_EVENT_INIT;
+			}
 
 			if (type == JS_EVENT_BUTTON) {
 				unsigned j;
