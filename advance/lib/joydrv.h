@@ -98,6 +98,7 @@ typedef struct joystickb_driver_struct {
 	int (*device_desc_get)(unsigned joystick, char* desc);
 	int (*bind)(unsigned joystick, unsigned code);
 	int (*revbind)(unsigned joystick, unsigned button);
+	adv_bool (*stick_axe_trigger_get)(unsigned joystick, unsigned stick, unsigned axe); /**< Optional. See joystickb_stick_axe_trigger_get(). */
 } joystickb_driver;
 
 #define JOYSTICK_DRIVER_MAX 8
@@ -150,6 +151,14 @@ const char* joystickb_rel_name_get(unsigned joystick, unsigned rel);
 unsigned joystickb_button_get(unsigned joystick, unsigned button);
 unsigned joystickb_stick_axe_digital_get(unsigned joystick, unsigned stick, unsigned axe, unsigned d);
 int joystickb_stick_axe_analog_get(unsigned joystick, unsigned stick, unsigned axe);
+
+/**
+ * Check if an axe is a trigger, resting at its minimum and increasing when pressed.
+ * For example a gamepad trigger or a pedal.
+ * \return 0 if the axe isn't a trigger, or if the driver doesn't know it.
+ */
+adv_bool joystickb_stick_axe_trigger_get(unsigned joystick, unsigned stick, unsigned axe);
+
 int joystickb_rel_get(unsigned joystick, unsigned rel);
 void joystickb_calib_start(void);
 const char* joystickb_calib_next(void);

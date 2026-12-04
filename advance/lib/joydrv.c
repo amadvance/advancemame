@@ -417,6 +417,19 @@ const char* joystickb_calib_next(void)
 		return 0;
 }
 
+adv_bool joystickb_stick_axe_trigger_get(unsigned joystick, unsigned stick, unsigned axe)
+{
+	assert(joystickb_state.is_active_flag);
+	assert(joystick < joystickb_count_get());
+	assert(stick < joystickb_stick_count_get(joystick));
+	assert(axe < joystickb_stick_axe_count_get(joystick, stick));
+
+	if (joystickb_state.driver_current->stick_axe_trigger_get)
+		return joystickb_state.driver_current->stick_axe_trigger_get(joystick, stick, axe);
+
+	return 0;
+}
+
 int joystickb_bind(unsigned joystick, unsigned code)
 {
 	const char* name;

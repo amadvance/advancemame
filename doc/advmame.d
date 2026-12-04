@@ -1539,8 +1539,11 @@ Configuration
 	Its full range is remapped to the pedal range, with the
 	minimum as released and the maximum as fully pressed.
 	With the `-` prefix the axe is resting at its maximum instead.
-	The `auto` mapping uses it for the `stick` `z` and `rz` axes,
-	assigned to the gas and brake pedals.
+	The `auto` mapping uses it for the gas and brake pedals, with
+	the `gas` and `brake` controls, and with the `stick` `z` and `rz`
+	axes of gamepads, usually the left and right triggers.
+	It's used only if the joystick driver reports the axe as a trigger,
+	at present only the Linux `event` driver.
 
 	The `joystick_ball` and `mouse` options are used to reference
 	all the analog controls which reports a relative position. For
