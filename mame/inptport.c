@@ -2655,8 +2655,6 @@ static void update_analog_port(int portnum)
 		rawvalue = osd_get_analog_value(port->type, port->player, &analog_type);
 
 		switch (port->type) {
-		case IPT_PADDLE:
-		case IPT_PADDLE_V:
 		case IPT_LIGHTGUN_X:
 		case IPT_LIGHTGUN_Y:
 		case IPT_DIAL:
@@ -2667,6 +2665,9 @@ static void update_analog_port(int portnum)
 		case IPT_MOUSE_Y:
 			port_kind = ANALOG_TYPE_RELATIVE;
 			break;
+		/* paddles represent a position, so preserve absolute joystick input */
+		case IPT_PADDLE:
+		case IPT_PADDLE_V:
 		case IPT_AD_STICK_X:
 		case IPT_AD_STICK_Y:
 		case IPT_AD_STICK_Z:
