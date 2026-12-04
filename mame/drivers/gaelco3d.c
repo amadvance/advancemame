@@ -10,10 +10,10 @@
         * Speed Up
         * Surf Planet
         * Radikal Bikers
+        * Football Power
 
     Known bugs:
         * EEPROM interface not right
-        * sound not hooked up
 
 ***************************************************************************
 
@@ -164,6 +164,10 @@ static UINT8 sound_status;
 static offs_t tms_offset_xor;
 static UINT8 analog_ports[4];
 static UINT8 framenum;
+static UINT32 fp_analog_ports[2];
+static UINT32 fp_length[2];
+static UINT8 fp_clock;
+static UINT8 fp_state;
 
 static mame_timer *adsp_autobuffer_timer;
 static UINT16 *adsp_control_regs;
@@ -221,6 +225,10 @@ static MACHINE_RESET( gaelco3d2 )
 {
 	init_machine_common();
 	tms_offset_xor = BYTE_XOR_BE(0);
+	fp_clock = 27;
+	fp_state = 0;
+	memset(fp_analog_ports, 0, sizeof(fp_analog_ports));
+	memset(fp_length, 0, sizeof(fp_length));
 }
 
 
@@ -236,6 +244,13 @@ static INTERRUPT_GEN( vblank_gen )
 	gaelco3d_render();
 	if (framenum++ % 2 == 1)
 		cpunum_set_input_line(0, 2, ASSERT_LINE);
+}
+
+
+static INTERRUPT_GEN( footbpow_vblank_gen )
+{
+	gaelco3d_render();
+	cpunum_set_input_line(0, 2, ASSERT_LINE);
 }
 
 
@@ -264,6 +279,7 @@ static struct EEPROM_interface gaelco2_eeprom_interface =
 	"*10011xxxxxx", /* unlock command */
 //  "*10001xxxxxx", /* write all */
 //  "*10010xxxxxx", /* erase all */
+	1
 };
 
 
@@ -420,6 +436,41 @@ static WRITE16_HANDLER( analog_port_latch_w )
 }
 static WRITE32_HANDLER( analog_port_latch_020_w ) { if ((mem_mask & 0xffff) != 0xffff) analog_port_latch_w(offset, data, mem_mask); }
 
+
+
+static UINT32 fp_analog_bit_r(void *param)
+{
+	int which = (int)(FPTR)param;
+	return (fp_analog_ports[which] >> fp_clock) & 1;
+}
+
+
+static WRITE32_HANDLER( fp_analog_clock_w )
+{
+	if (!(mem_mask & 0xff) && (data & 1) != fp_state)
+	{
+		fp_state = data & 1;
+		if (++fp_clock == 28)
+		{
+			int i;
+			fp_clock = 0;
+			for (i = 0; i < 2; i++)
+			{
+				UINT32 ay = readinputport(4 + i * 2);
+				UINT32 ax = readinputport(5 + i * 2);
+				INT32 dy = ay - 0x80;
+				INT32 dx = ax - 0x80;
+				UINT32 length = dy * dy + dx * dx;
+
+				/* The serial packet carries three accelerometers and the ball's return direction. */
+				fp_analog_ports[i] = (ax << 18) | ((ax ^ 0xff) << 10) | (ay << 2) | 1;
+				if (length <= fp_length[i])
+					fp_analog_ports[i] |= 2;
+				fp_length[i] = length;
+			}
+		}
+	}
+}
 
 
 /*************************************
@@ -809,6 +860,13 @@ static ADDRESS_MAP_START( tms_map, ADDRESS_SPACE_PROGRAM, 32 )
 ADDRESS_MAP_END
 
 
+static ADDRESS_MAP_START( footbpow_tms_map, ADDRESS_SPACE_PROGRAM, 32 )
+	AM_RANGE(0x000000, 0x007fff) AM_READWRITE(tms_m68k_ram_r, tms_m68k_ram_w)
+	AM_RANGE(0x400000, 0x7fffff) AM_ROM AM_REGION(REGION_USER2, 0)
+	AM_RANGE(0xc00000, 0xc00007) AM_WRITE(gaelco3d_render_w)
+ADDRESS_MAP_END
+
+
 static ADDRESS_MAP_START( adsp_program_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x0000, 0x03ff) AM_RAM AM_BASE(&adsp_ram_base)		/* 1k words internal RAM */
 	AM_RANGE(0x37ff, 0x37ff) AM_READNOP							/* speedup hammers this for no apparent reason */
@@ -938,6 +996,56 @@ INPUT_PORTS_END
 
 
 
+static INPUT_PORTS_START( footbpow )
+	PORT_START
+	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP )
+	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN )
+	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT )
+	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT )
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_NAME( "P1 Dribbling" )
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_NAME( "P1 Defense" )
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_VOLUME_DOWN )
+	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_START1 )
+	PORT_BIT( 0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
+
+	PORT_START
+	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
+	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
+	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(2)
+	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2) PORT_NAME( "P2 Dribbling" )
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2) PORT_NAME( "P2 Defense" )
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_VOLUME_UP )
+	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_START2 )
+	PORT_BIT( 0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
+
+	PORT_START
+	PORT_BIT( 0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN )
+	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_COIN1 )
+	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_UNKNOWN )
+	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_SERVICE1 )
+	PORT_SERVICE_NO_TOGGLE( 0x0800, IP_ACTIVE_LOW )
+	PORT_BIT( 0x1000, IP_ACTIVE_HIGH, IPT_SPECIAL) PORT_CUSTOM(fp_analog_bit_r, (void *)1)
+	PORT_BIT( 0x2000, IP_ACTIVE_HIGH, IPT_SPECIAL) PORT_CUSTOM(fp_analog_bit_r, (void *)0)
+	PORT_BIT( 0xc000, IP_ACTIVE_HIGH, IPT_UNKNOWN )
+
+	PORT_START
+	PORT_BIT( 0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )
+
+	PORT_START_TAG("ANALOG0")
+	PORT_BIT( 0xff, 0x80, IPT_AD_STICK_Y ) PORT_MINMAX(0x00, 0xff) PORT_REVERSE PORT_SENSITIVITY(25) PORT_KEYDELTA(50)
+
+	PORT_START_TAG("ANALOG1")
+	PORT_BIT( 0xff, 0x80, IPT_AD_STICK_X ) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(50)
+
+	PORT_START_TAG("ANALOG2")
+	PORT_BIT( 0xff, 0x80, IPT_AD_STICK_Y ) PORT_MINMAX(0x00, 0xff) PORT_PLAYER(2) PORT_REVERSE PORT_SENSITIVITY(25) PORT_KEYDELTA(50)
+
+	PORT_START_TAG("ANALOG3")
+	PORT_BIT( 0xff, 0x80, IPT_AD_STICK_X ) PORT_MINMAX(0x00, 0xff) PORT_PLAYER(2) PORT_SENSITIVITY(25) PORT_KEYDELTA(50)
+INPUT_PORTS_END
+
+
 /*************************************
  *
  *  Machine drivers
@@ -988,16 +1096,16 @@ MACHINE_DRIVER_START( gaelco3d )
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
-	MDRV_SOUND_ADD(DMADAC, 0)
+	MDRV_SOUND_ADD_TAG("dac0", DMADAC, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)	/* speedup: front mono */
 
-	MDRV_SOUND_ADD(DMADAC, 0)
+	MDRV_SOUND_ADD_TAG("dac1", DMADAC, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)	/* speedup: left rear */
 
-	MDRV_SOUND_ADD(DMADAC, 0)
+	MDRV_SOUND_ADD_TAG("dac2", DMADAC, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)	/* speedup: right rear */
 
-	MDRV_SOUND_ADD(DMADAC, 0)
+	MDRV_SOUND_ADD_TAG("dac3", DMADAC, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)	/* speedup: seat speaker */
 MACHINE_DRIVER_END
 
@@ -1014,6 +1122,29 @@ MACHINE_DRIVER_START( gaelco3d2 )
 	MDRV_MACHINE_RESET(gaelco3d2)
 MACHINE_DRIVER_END
 
+
+
+static MACHINE_DRIVER_START( footbpow )
+	MDRV_IMPORT_FROM(gaelco3d2)
+
+	MDRV_CPU_MODIFY("main")
+	MDRV_CPU_VBLANK_INT(footbpow_vblank_gen, 1)
+
+	MDRV_CPU_MODIFY("tms")
+	MDRV_CPU_PROGRAM_MAP(footbpow_tms_map,0)
+
+	MDRV_SOUND_MODIFY("dac0")
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.45)
+
+	MDRV_SOUND_MODIFY("dac1")
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.45)
+
+	MDRV_SOUND_MODIFY("dac2")
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.45)
+
+	MDRV_SOUND_MODIFY("dac3")
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.45)
+MACHINE_DRIVER_END
 
 
 /*************************************
@@ -1121,6 +1252,35 @@ ROM_END
 
 
 
+ROM_START( footbpow )
+	ROM_REGION( 0x200000, REGION_CPU1, 0 )
+	ROM_LOAD32_BYTE( "p_ic7_2431_3c9c_28-2_27c040.ic7",        0x000000, 0x80000, CRC(0f4baf2e) SHA1(d4bacc5d1d1dd901075ef125c2e9014f93710e04) )
+	ROM_LOAD32_BYTE( "p_ic12_1623_f0fb_28-2_27c040.ic12",      0x000001, 0x80000, CRC(a256a726) SHA1(421e1ec1da1f7cc8631a70256fb0b0ee282a6fc3) )
+	ROM_LOAD32_BYTE( "p_ic13_0815_4ab5_28-2_27c040.ic13",      0x000002, 0x80000, CRC(d5865820) SHA1(a9c7ec43b3487a12ade325544efe800988dacbec) )
+	ROM_LOAD32_BYTE( "p_ic19_0007_54c5_28-2_wait_27c040.ic19", 0x000003, 0x80000, CRC(48de8155) SHA1(da39621a1f65b48ad7e5dc9f15a00a7a24700143) )
+
+	ROM_REGION16_LE( 0x400000, REGION_USER1, 0 )
+	ROM_LOAD( "fop_ic23.ic23", 0x0000000, 0x400000, CRC(3c02f7c6) SHA1(2325f2a1b260ac60929c82640ced481ad67bb2e0) )
+
+	ROM_REGION32_LE( 0x1000000, REGION_USER2, 0 )
+	ROM_LOAD32_WORD( "fop_ic48.ic48", 0x000000, 0x800000, CRC(efddf5c1) SHA1(1014b0193d17de05ebcc733fc5d26089b932385b) )
+	ROM_LOAD32_WORD( "fop_ic42.ic42", 0x000002, 0x800000, CRC(8772e536) SHA1(530dfb4e27466bd97582c4fd50af01f14716ed2b) )
+
+	ROM_REGION( 0x2000000, REGION_GFX1, ROMREGION_DISPOSE )
+	ROM_LOAD( "fop_ic8.ic8",   0x0000000, 0x400000, CRC(eaff30ec) SHA1(63f5d33b98194a206c558f9e02c432e7e05aa0e6) )
+	ROM_LOAD( "fop_ic10.ic10", 0x0800000, 0x400000, CRC(536c822b) SHA1(235e96af470785f6cca010782560a4071f285901) )
+	ROM_LOAD( "fop_ic15.ic15", 0x1000000, 0x400000, CRC(c8903051) SHA1(b5927a0bbba017d42b98e7850df966cfa9eeb64a) )
+	ROM_LOAD( "fop_ic17.ic17", 0x1800000, 0x400000, CRC(559a38ae) SHA1(e36d596ad90d0f3657d677e3afa984be30c1fa3b) )
+
+	ROM_REGION( 0x0080000, REGION_GFX2, ROMREGION_DISPOSE )
+	ROM_LOAD( "fop_24.ic24", 0x0000000, 0x020000, CRC(3214ae1b) SHA1(3ae2fa28ef603b34b3c72313c513f200e2750b85) )
+	ROM_LOAD( "fop_25.ic25", 0x0020000, 0x020000, CRC(69a8734c) SHA1(835db85371d8fbf0c1a2bc0c6109286f12c95794) )
+	ROM_LOAD( "fop_26.ic26", 0x0040000, 0x020000, CRC(b5877b68) SHA1(6f6f00da84d6d84895691266c2022fd4cd92f228) )
+	ROM_LOAD( "fop_27.ic27", 0x0060000, 0x020000, CRC(58309912) SHA1(eb62ccfd75fc168338d30bc30214e6f9f62e5e70) )
+ROM_END
+
+
+
 /*************************************
  *
  *  Driver init
@@ -1160,6 +1320,19 @@ static DRIVER_INIT( gaelco3d )
 
 
 
+static DRIVER_INIT( footbpow )
+{
+	UINT32 *rom = (UINT32 *)memory_region(REGION_CPU1);
+
+	init_gaelco3d();
+	memory_install_write32_handler(0, ADDRESS_SPACE_PROGRAM, 0x510154, 0x510157, 0, 0, fp_analog_clock_w);
+
+	/* Valid player positions reach a leftover TRAP #1 in ball-target selection,
+	   entering the development monitor at kick-off instead of continuing play. */
+	rom[0x83e8 / 4] = (rom[0x83e8 / 4] & 0xffff0000) | 0x4e71;
+}
+
+
 /*************************************
  *
  *  Game drivers
@@ -1169,3 +1342,4 @@ static DRIVER_INIT( gaelco3d )
 GAME( 1996, speedup,  0,        gaelco3d,  speedup,  gaelco3d, ROT0, "Gaelco", "Speed Up", GAME_IMPERFECT_GRAPHICS )
 GAME( 1997, surfplnt, 0,        gaelco3d,  surfplnt, gaelco3d, ROT0, "Gaelco", "Surf Planet", GAME_IMPERFECT_GRAPHICS )
 GAME( 1998, radikalb, 0,        gaelco3d2, radikalb, gaelco3d, ROT0, "Gaelco", "Radikal Bikers", GAME_IMPERFECT_GRAPHICS )
+GAME( 1999, footbpow, 0,        footbpow, footbpow, footbpow, ROT0, "Gaelco", "Football Power (version 4.6)", GAME_IMPERFECT_GRAPHICS )
