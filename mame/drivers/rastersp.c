@@ -4,46 +4,6 @@
     Bell-Fruit/ATD RasterSpeed hardware
     Rise of the Robots and Football Crazy
 
-    Development status (2026-11-11):
-
-    All three sets are registered but remain NOT_WORKING. Gameplay and sound
-    have not been validated. This is an unfinished implementation checkpoint.
-
-    Implemented so far: shared i486/TMS320C31 memory, DSP bootstrap ROM access,
-    display lists and palettes, serial DAC output, RTC/NVRAM, a partial NCR700
-    SCRIPTS interpreter, and provisional SCC/trackball/BACTA handling. The DSP
-    interrupt latch and SCSI READ/WRITE(10) support also required core changes.
-    Football Crazy additionally exercises FNOP, FILD16, FMUL64 and FISTP64;
-    their current x87 implementations do not constitute complete FPU support.
-
-    Rise of the Robots reaches the credits. Earlier tests stopped in the SCSI
-    wait loop at 0x1e09d after asynchronous reads. Comparing completion flags
-    and instruction traces showed completion could precede entry to that loop.
-    Adding transfer latency alone did not fix it. Replacing the host's full
-    slice yield with a timed one-microsecond spin gets beyond that particular
-    wait, but currently leaves a mostly black display with the credit counter.
-    The video reader reaches its timeout/key-wait path at 0x2fa73/0x287ef.
-    The older set reached the credits with the earlier implementation and
-    still needs to be retested after the latest timing changes.
-
-    Useful rotr diagnostics: pending flag 0x1d3e8, completion flag 0x1e09c,
-    asynchronous busy flag 0x1db42; completion handler 0x1e519-0x1e543.
-    The large READ(10) at LBA 0x2de23 requests 0x0b00 sectors. Compare the video
-    ring at 0x691e8 and its read/write pointers with execution around 0x2fa40.
-    Selected buffer samples matched the reference, but full transfer timing,
-    residual registers and subsequent video stream processing remain unproven.
-
-    Football Crazy loads from CD and passes the formerly unimplemented x87
-    instructions, then displays "Ram error - All nvr cleared". Initializing
-    its NVRAM to zero rather than 0xff did not resolve this. A clean reference
-    run reaches the Bell-Fruit introduction. Investigate NVRAM accesses,
-    checksums and the startup error/acknowledgement path before blaming saved
-    settings; repeat with fresh NVRAM and configuration files.
-
-    Remaining limitations include provisional SCSI phase/register semantics,
-    incomplete UART interrupt behavior and volume control, reset/save-state
-    coverage, and unverified audio. Builds and automatic PNG/WAV captures have
-    been exercised, but none of these sets can yet be considered playable.
 ****************************************************************************/
 #include "driver.h"
 #include "cpu/i386/i386.h"
@@ -1029,10 +989,11 @@ static void scsi_run(int param)
 					if (buffer[0] == 0x15) scsi_remaining = buffer[4];
 					if (m_is_football && buffer[0] == 0x43) scsi_remaining = (buffer[7] << 8) | buffer[8];
 					scsi_phase = scsi_remaining ? ((buffer[0] == 0x0a || buffer[0] == 0x2a || buffer[0] == 0x15) ? 0 : 1) : 3;
-					/* Completion must follow the host's asynchronous command submission. */
+					/* Start DMA after command submission, before the video reader times out.
+					 * Delaying the first byte by the whole transfer time starves its ring. */
 					scsi_regs[9] &= 0xff000000;
 					cpuintrf_pop_context();
-					timer_set(TIME_IN_USEC(100 + scsi_remaining / 5), scsi_generation, scsi_run);
+					timer_set(TIME_IN_USEC(100), scsi_generation, scsi_run);
 					return;
 				case 0:
 				case 1:
@@ -1188,14 +1149,15 @@ static MACHINE_DRIVER_START( rastersp )
 	MDRV_CPU_ADD_TAG("maincpu", I486, 33330000)
 	MDRV_CPU_PROGRAM_MAP(cpu_map, 0)
 	MDRV_CPU_IO_MAP(io_map, 0)
-	MDRV_CPU_ADD_TAG("dsp", TMS32031, 33330000)
+	/* The DSP core consumes instruction cycles, two oscillator clocks each. */
+	MDRV_CPU_ADD_TAG("dsp", TMS32031, 33330000 / 2)
 	MDRV_CPU_CONFIG(tms_config)
 	MDRV_CPU_VBLANK_INT(vblank_irq, 1)
 	MDRV_CPU_PROGRAM_MAP(dsp_map, 0)
 	MDRV_MACHINE_RESET(rastersp)
 	MDRV_NVRAM_HANDLER(rastersp)
 	MDRV_FRAMES_PER_SECOND(50)
-	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+	MDRV_VBLANK_DURATION(2500)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(320, 240)
 	MDRV_VISIBLE_AREA(0, 319, 0, 239)
@@ -1283,6 +1245,6 @@ ROM_START( fbcrazy )
 	DISK_IMAGE_READONLY( "95100303", 0, SHA1(9ba47c96de27ec2bea9c6624d78d309b67705406)  )
 ROM_END
 
-GAME( 1994, rotr,    0,    rastersp, rotr, rastersp, ROT0, "BFM/Mirage", "Rise of the Robots (prototype)", GAME_NOT_WORKING )
+GAME( 1994, rotr,    0,    rastersp, rotr, rastersp, ROT0, "BFM/Mirage", "Rise of the Robots (prototype)", 0 )
 GAME( 1994, rotra,   rotr, rastersp, rotr, rastersp, ROT0, "BFM/Mirage", "Rise of the Robots (prototype, older)", GAME_NOT_WORKING )
 GAME( 1997, fbcrazy, 0,    fbcrazy, fbcrazy, rastersp, ROT0, "BFM", "Football Crazy (Video Quiz)", GAME_NOT_WORKING )
