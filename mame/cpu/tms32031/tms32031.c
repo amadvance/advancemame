@@ -102,6 +102,7 @@ typedef struct
 	UINT8			irq_pending;
 	UINT8			mcu_mode;
 	UINT8			is_idling;
+	UINT8			is_interlocked;
 	UINT8			is_32032;
 	UINT16			irq_state;
 	int				interrupt_cycles;
@@ -296,6 +297,8 @@ static void check_irqs(void)
 			tms32031.is_idling = 0;
 			if (!tms32031.delayed)
 			{
+				/* An interrupted SIGI resumes at the following instruction. */
+				tms32031.is_interlocked = 0;
 				/* A pulse remains pending until taken; active external levels retrigger. */
 				IREG(TMR_IF) &= ~(1 << (whichtrap - 1));
 				trap(whichtrap);
@@ -399,6 +402,7 @@ static void tms32031_reset(void)
 	/* reset internal stuff */
 	tms32031.delayed = tms32031.irq_pending = 0;
 	tms32031.is_idling = 0;
+	tms32031.is_interlocked = 0;
 	tms32031.irq_state = 0;
 	tms32031.is_32032 = 0;
 }
@@ -454,6 +458,11 @@ static int tms32031_execute(int cycles)
 
 	while (tms32031_icount > 0)
 	{
+		if (interlock_wait())
+		{
+			tms32031_icount = 0;
+			break;
+		}
 		if ((IREG(TMR_ST) & RMFLAG) && tms32031.pc == IREG(TMR_RE) + 1)
 		{
 			if ((INT32)--IREG(TMR_RC) >= 0)

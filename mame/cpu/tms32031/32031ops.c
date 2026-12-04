@@ -138,6 +138,19 @@ static void update_special(int dreg)
 		check_irqs();
 }
 
+static int interlock_wait(void)
+{
+	if (!tms32031.is_interlocked)
+		return 0;
+	if (IREG(TMR_IOF) & 0x80)
+		return 1;
+
+	tms32031.is_interlocked = 0;
+	IREG(TMR_IOF) |= 0x04;
+	update_special(TMR_IOF);
+	return 0;
+}
+
 
 
 /***************************************************************************
@@ -2643,7 +2656,13 @@ static void stii_ind(void) { unimplemented(); }
 
 /*-----------------------------------------------------*/
 
-static void sigi(void) { unimplemented(); }
+static void sigi(void)
+{
+	/* Keep XF0 asserted until XF1 acknowledges, without fetching another opcode. */
+	tms32031.is_interlocked = 1;
+	IREG(TMR_IOF) &= ~0x04;
+	update_special(TMR_IOF);
+}
 
 /*-----------------------------------------------------*/
 
