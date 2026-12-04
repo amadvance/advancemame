@@ -8,6 +8,8 @@
     Triangles use polylgcy custom extents and its scanline worker threads.
     Palettes are captured in polygon data; textures are sampled from RAM.
     Feedback draws wait for queued work and execute in scanline order.
+    The triangles of a list render in the background after its end (see
+    y2_poly_fence).
     Unfiltered textured triangles on an RGB565 target with a 16-bit or no
     depth buffer (nearly all the pixels of KOF 2002 UM) use a specialized
     span with plane equations set up once per triangle, as FBNeo does with
@@ -756,6 +758,21 @@ void y2_poly_flush(const char *reason)
 	poly_wait(y2_poly, reason);
 }
 
+/*
+	The end of a list starts rendering its triangles in the background,
+	while the CPU runs on: the status and the interrupt still say at once
+	that the list is done, so the emulation does not change. The games
+	touch the color and depth buffers and the textures of a list only
+	after the frame is shown, and neither the DMA nor the movie decoder
+	write them meanwhile (checked through a whole KOF 2002 UM play and
+	6000 attract frames); the driver waits at the video update, at the
+	next list and at reset.
+*/
+void y2_poly_fence(void)
+{
+	poly_fence(y2_poly);
+}
+
 static int edge_inside(y2_vertex p, y2_vertex q, int x, int y)
 {
 	float value = edge(p, q, x + 0.5f, y + 0.5f);
@@ -921,7 +938,7 @@ VIDEO_START(y2)
 		for (unsigned bit = 0; bit < 6; ++bit)
 			TEXTURE_MORTON[n] |= BIT(n, bit) << (bit * 2);
 	y2_extents = auto_malloc(2048 * sizeof(*y2_extents));
-	y2_poly = poly_alloc(1024, sizeof(y2_polygon), 0);
+	y2_poly = poly_alloc(1024, sizeof(y2_polygon), POLYFLAG_ASYNC);
 	if (!y2_poly)
 		return 1;
 	add_exit_callback(y2_video_stop);
