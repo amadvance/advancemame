@@ -152,7 +152,7 @@ void run(void)
 						digital = '/';
 					else
 						digital = '-';
-					sncatf(new_msg, sizeof(new_msg), " %d/%d [%6d %c]", j, k, joystickb_stick_axe_analog_get(i, j, k), digital);
+					sncatf(new_msg, sizeof(new_msg), " %s/%s [%6d %c]", joystickb_stick_name_get(i, j), joystickb_stick_axe_name_get(i, j, k), joystickb_stick_axe_analog_get(i, j, k), digital);
 				}
 			}
 
