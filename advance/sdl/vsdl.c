@@ -1248,8 +1248,8 @@ adv_error sdl_scroll(unsigned offset, adv_bool waitvsync)
 	/* normalize to 0 1 */
 	waitvsync = waitvsync != 0;
 
-/* SDL_RenderSetVSync is available only from 2.18 */
-#if SDL_MAJOR_VERSION > 2 || (SDL_MAJOR_VERSION == 2 && SDL_MAJOR_VERSION >= 18)
+/* SDL_RenderSetVSync is available only from 2.0.18 */
+#if SDL_VERSION_ATLEAST(2, 0, 18)
 	/* update the vsync configuration */
 	if (waitvsync != sdl_state.overlay_vsync) {
 		log_std(("video:sdl: change renderer vsync. New vsync=%d\n", waitvsync));
