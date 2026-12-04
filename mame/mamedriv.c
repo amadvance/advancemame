@@ -8241,6 +8241,7 @@ Other Sun games
 	DRIVER( x2222 )		/* (c) 2000 Oriental Soft / Promat */
 	DRIVER( x2222o )
 
+	DRIVER( mrkicker )
 	DRIVER( vamphalf )	/* (c) 1999 Danbi / F2 System */
 	DRIVER( vamphalfr1 )	/* (c) 1999 Danbi / F2 System */
 	DRIVER( vamphalfk )	/* (c) 1999 Danbi / F2 System */
