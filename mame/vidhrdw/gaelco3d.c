@@ -10,7 +10,7 @@
 
 #include "driver.h"
 #include "gaelco3d.h"
-#include "vidhrdw/poly.h"
+#include "vidhrdw/polylgcy.h"
 
 UINT8 *gaelco3d_texture;
 UINT8 *gaelco3d_texmask;
@@ -20,8 +20,6 @@ UINT32 gaelco3d_texmask_size;
 
 #define MAX_POLYGONS		4096
 #define MAX_POLYDATA		(MAX_POLYGONS * 21)
-
-#define BILINEAR_FILTER		1			/* should be 1, but can be set to 0 for speed */
 
 #define DISPLAY_TEXTURE		0
 #define LOG_POLYGONS		0
@@ -35,6 +33,18 @@ static mame_bitmap *zbuffer;
 static UINT16 *palette;
 static UINT32 *polydata_buffer;
 static UINT32 polydata_count;
+static poly_manager *poly;
+static int render_pending;
+static int bilinear_filter;
+
+struct gaelco3d_polydata
+{
+	UINT32 tex, color;
+	float ooz_dx, ooz_dy, ooz_base;
+	float uoz_dx, uoz_dy, uoz_base;
+	float voz_dx, voz_dy, voz_base;
+	float z0;
+};
 
 static int polygons;
 static int lastscan;
@@ -46,6 +56,12 @@ static int lastscan;
  *  Video init
  *
  *************************************/
+
+static void gaelco3d_exit(void)
+{
+	poly_free(poly);
+}
+
 
 VIDEO_START( gaelco3d )
 {
@@ -59,6 +75,14 @@ VIDEO_START( gaelco3d )
 
 	palette = auto_malloc(32768 * sizeof(palette[0]));
 	polydata_buffer = auto_malloc(MAX_POLYDATA * sizeof(polydata_buffer[0]));
+	poly = poly_alloc(MAX_POLYGONS, sizeof(struct gaelco3d_polydata), POLYFLAG_ASYNC);
+	add_exit_callback(gaelco3d_exit);
+	polydata_count = 0;
+	render_pending = 0;
+	bilinear_filter = options.render_accurate;
+	options.render_supported = 1;
+	polygons = 0;
+	lastscan = -1;
 
 	return 0;
 }
@@ -108,40 +132,176 @@ static float dsp_to_float(UINT32 val)
  *
  *************************************/
 
-static int render_poly(UINT32 *polydata)
+INLINE int texture_pixel(int u, int v, UINT32 tex, UINT32 color)
 {
-	/* these three parameters combine via A * x + B * y + C to produce a 1/z value */
-	float ooz_dx = dsp_to_float(polydata[4]) * GAELCO3D_RESOLUTION_DIVIDE;
-	float ooz_dy = dsp_to_float(polydata[3]) * GAELCO3D_RESOLUTION_DIVIDE;
-	float ooz_base = dsp_to_float(polydata[8]);
+	offs_t endmask = gaelco3d_texture_size - 1;
+	int pixeloffs;
+	int paldata, r, g, b, f, tf;
 
-	/* these three parameters combine via A * x + B * y + C to produce a u/z value */
-	float uoz_dx = dsp_to_float(polydata[6]) * GAELCO3D_RESOLUTION_DIVIDE;
-	float uoz_dy = dsp_to_float(polydata[5]) * GAELCO3D_RESOLUTION_DIVIDE;
-	float uoz_base = dsp_to_float(polydata[9]);
+	if (!bilinear_filter)
+	{
+		pixeloffs = (tex + ((v + 128) >> 8) * 4096 + ((u + 128) >> 8)) & endmask;
+		if (pixeloffs < gaelco3d_texmask_size && gaelco3d_texmask[pixeloffs])
+			return -1;
+		return palette[color | gaelco3d_texture[pixeloffs]];
+	}
 
-	/* these three parameters combine via A * x + B * y + C to produce a v/z value */
-	float voz_dx = dsp_to_float(polydata[2]) * GAELCO3D_RESOLUTION_DIVIDE;
-	float voz_dy = dsp_to_float(polydata[1]) * GAELCO3D_RESOLUTION_DIVIDE;
-	float voz_base = dsp_to_float(polydata[7]);
+	pixeloffs = (tex + (v >> 8) * 4096 + (u >> 8)) & endmask;
 
-	/* this parameter is used to scale 1/z to a formal Z buffer value */
-	float z0 = dsp_to_float(polydata[0]);
+	if (pixeloffs < gaelco3d_texmask_size && gaelco3d_texmask[pixeloffs])
+		return -1;
 
-	/* these two parameters are the X,Y origin of the texture data */
-	int xorigin = (INT32)polydata[12] >> 16;
-	int yorigin = (INT32)(polydata[12] << 18) >> 18;
+	paldata = palette[color | gaelco3d_texture[pixeloffs]];
+	tf = f = (~u & 0xff) * (~v & 0xff);
+	r = (paldata & 0x7c00) * f;
+	g = (paldata & 0x03e0) * f;
+	b = (paldata & 0x001f) * f;
 
-	int color = (polydata[10] & 0x7f) << 8;
-	int midx = Machine->drv->screen_width/2;
-	int midy = Machine->drv->screen_height/2;
-	struct poly_vertex vert[3];
-	rectangle clip;
-	int i;
+	/* Every filter tap wraps at the texture ROM address boundary. */
+	paldata = palette[color | gaelco3d_texture[(pixeloffs + 1) & endmask]];
+	tf += f = (u & 0xff) * (~v & 0xff);
+	r += (paldata & 0x7c00) * f;
+	g += (paldata & 0x03e0) * f;
+	b += (paldata & 0x001f) * f;
 
-	// shut up the compiler
-	(void)xorigin;
-	(void)yorigin;
+	paldata = palette[color | gaelco3d_texture[(pixeloffs + 4096) & endmask]];
+	tf += f = (~u & 0xff) * (v & 0xff);
+	r += (paldata & 0x7c00) * f;
+	g += (paldata & 0x03e0) * f;
+	b += (paldata & 0x001f) * f;
+
+	paldata = palette[color | gaelco3d_texture[(pixeloffs + 4097) & endmask]];
+	f = 0x10000 - tf;
+	r += (paldata & 0x7c00) * f;
+	g += (paldata & 0x03e0) * f;
+	b += (paldata & 0x001f) * f;
+
+	return ((r >> 16) & 0x7c00) | ((g >> 16) & 0x03e0) | (b >> 16);
+}
+
+
+static void render_noz_noperspective(void *destbase, INT32 scanline, const poly_extent *extent, const void *extradata, int threadid)
+{
+	const struct gaelco3d_polydata *extra = extradata;
+	mame_bitmap *bitmap = destbase;
+	UINT16 *dest = bitmap->line[scanline];
+	UINT16 *zbuf = zbuffer->line[scanline];
+	float zbase = 1.0f / extra->ooz_base;
+	float uoz_step = extra->uoz_dx * zbase;
+	float voz_step = extra->voz_dx * zbase;
+	float uoz = (extra->uoz_dy * scanline + extent->startx * extra->uoz_dx + extra->uoz_base) * zbase;
+	float voz = (extra->voz_dy * scanline + extent->startx * extra->voz_dx + extra->voz_base) * zbase;
+	int zbufval = (int)(-extra->z0 * zbase);
+	int x;
+
+	(void)threadid;
+	for (x = extent->startx; x < extent->stopx; x++)
+	{
+		int u = (int)uoz, v = (int)voz;
+		int color = texture_pixel(u, v, extra->tex, extra->color);
+		if (color >= 0)
+		{
+			dest[x] = color;
+			zbuf[x] = zbufval;
+		}
+		uoz += uoz_step;
+		voz += voz_step;
+	}
+}
+
+
+static void render_normal(void *destbase, INT32 scanline, const poly_extent *extent, const void *extradata, int threadid)
+{
+	const struct gaelco3d_polydata *extra = extradata;
+	mame_bitmap *bitmap = destbase;
+	UINT16 *dest = bitmap->line[scanline];
+	UINT16 *zbuf = zbuffer->line[scanline];
+	float ooz = extra->ooz_dy * scanline + extent->startx * extra->ooz_dx + extra->ooz_base;
+	float uoz = extra->uoz_dy * scanline + extent->startx * extra->uoz_dx + extra->uoz_base;
+	float voz = extra->voz_dy * scanline + extent->startx * extra->voz_dx + extra->voz_base;
+	int x;
+
+	(void)threadid;
+	for (x = extent->startx; x < extent->stopx; x++)
+	{
+		if (ooz > 0)
+		{
+			float z = 1.0f / ooz;
+			int zbufval = (int)(extra->z0 * z);
+			if (zbufval < zbuf[x] || zbufval < 0)
+			{
+				int u = (int)(uoz * z), v = (int)(voz * z);
+				int color = texture_pixel(u, v, extra->tex, extra->color);
+				if (color >= 0)
+				{
+					dest[x] = color;
+					zbuf[x] = (zbufval < 0) ? -zbufval : zbufval;
+				}
+			}
+		}
+		ooz += extra->ooz_dx;
+		uoz += extra->uoz_dx;
+		voz += extra->voz_dx;
+	}
+}
+
+
+static void render_alphablend(void *destbase, INT32 scanline, const poly_extent *extent, const void *extradata, int threadid)
+{
+	const struct gaelco3d_polydata *extra = extradata;
+	mame_bitmap *bitmap = destbase;
+	UINT16 *dest = bitmap->line[scanline];
+	UINT16 *zbuf = zbuffer->line[scanline];
+	float ooz = extra->ooz_dy * scanline + extent->startx * extra->ooz_dx + extra->ooz_base;
+	float uoz = extra->uoz_dy * scanline + extent->startx * extra->uoz_dx + extra->uoz_base;
+	float voz = extra->voz_dy * scanline + extent->startx * extra->voz_dx + extra->voz_base;
+	int x;
+
+	(void)threadid;
+	for (x = extent->startx; x < extent->stopx; x++)
+	{
+		if (ooz > 0)
+		{
+			float z = 1.0f / ooz;
+			int zbufval = (int)(extra->z0 * z);
+			if (zbufval < zbuf[x] || zbufval < 0)
+			{
+				int u = (int)(uoz * z), v = (int)(voz * z);
+				int color = texture_pixel(u, v, extra->tex, extra->color);
+				if (color >= 0)
+				{
+					dest[x] = ((dest[x] >> 1) & 0x3def) + ((color >> 1) & 0x3def);
+					zbuf[x] = (zbufval < 0) ? -zbufval : zbufval;
+				}
+			}
+		}
+		ooz += extra->ooz_dx;
+		uoz += extra->uoz_dx;
+		voz += extra->voz_dx;
+	}
+}
+
+
+static int render_poly(UINT32 *polydata, int available)
+{
+	struct gaelco3d_polydata *extra;
+	poly_draw_scanline_func draw;
+	poly_vertex vert[MAX_POLYGON_VERTS];
+	float midx = Machine->drv->screen_width / 2;
+	float midy = Machine->drv->screen_height / 2;
+	float scale = 1.0f / GAELCO3D_RESOLUTION_DIVIDE;
+	float texscale = 256.0f;
+	int length, i, count;
+
+	/* A frame boundary can split a packet; never decode vertices beyond it. */
+	for (length = 13; length + 1 < available; length += 2)
+		if (IS_POLYEND(polydata[length]))
+			break;
+	if (length + 1 >= available)
+		return available;
+	length += 2;
+	if (length < 19)
+		return length;
 
 	if (LOG_POLYGONS && code_pressed(KEYCODE_LSHIFT))
 	{
@@ -167,238 +327,58 @@ static int render_poly(UINT32 *polydata)
 		printf("\n");
 	}
 
-	/* compute the adjusted clip */
-	clip.min_x = Machine->visible_area.min_x - midx;
-	clip.min_y = Machine->visible_area.min_y - midy;
-	clip.max_x = Machine->visible_area.max_x - midx;
-	clip.max_y = Machine->visible_area.max_y - midy;
+	extra = poly_get_extra_data(poly);
+	extra->tex = polydata[11];
+	extra->color = (polydata[10] & 0x7f) << 8;
+	extra->z0 = dsp_to_float(polydata[0]);
 
-	/* extract the first two vertices */
-	vert[0].x = (((INT32)polydata[13] >> 16) + (GAELCO3D_RESOLUTION_DIVIDE/2)) / GAELCO3D_RESOLUTION_DIVIDE;
-	vert[0].y = (((INT32)(polydata[13] << 18) >> 18) + (GAELCO3D_RESOLUTION_DIVIDE/2)) / GAELCO3D_RESOLUTION_DIVIDE;
-	vert[1].x = (((INT32)polydata[15] >> 16) + (GAELCO3D_RESOLUTION_DIVIDE/2)) / GAELCO3D_RESOLUTION_DIVIDE;
-	vert[1].y = (((INT32)(polydata[15] << 18) >> 18) + (GAELCO3D_RESOLUTION_DIVIDE/2)) / GAELCO3D_RESOLUTION_DIVIDE;
+	/* Convert the DSP's centered, upward Y coordinates to bitmap coordinates. */
+	extra->ooz_dx = dsp_to_float(polydata[4]) * GAELCO3D_RESOLUTION_DIVIDE;
+	extra->ooz_dy = -dsp_to_float(polydata[3]) * GAELCO3D_RESOLUTION_DIVIDE;
+	extra->ooz_base = dsp_to_float(polydata[8]) - midx * extra->ooz_dx - midy * extra->ooz_dy;
+	extra->uoz_dx = dsp_to_float(polydata[6]) * GAELCO3D_RESOLUTION_DIVIDE * texscale;
+	extra->uoz_dy = -dsp_to_float(polydata[5]) * GAELCO3D_RESOLUTION_DIVIDE * texscale;
+	extra->uoz_base = dsp_to_float(polydata[9]) * texscale - midx * extra->uoz_dx - midy * extra->uoz_dy;
+	extra->voz_dx = dsp_to_float(polydata[2]) * GAELCO3D_RESOLUTION_DIVIDE * texscale;
+	extra->voz_dy = -dsp_to_float(polydata[1]) * GAELCO3D_RESOLUTION_DIVIDE * texscale;
+	extra->voz_base = dsp_to_float(polydata[7]) * texscale - midx * extra->voz_dx - midy * extra->voz_dy;
 
-	/* loop over the remaining verticies */
-	for (i = 17; !IS_POLYEND(polydata[i - 2]) && i < 1000; i += 2)
+	if (extra->color == 0x7f00)
+		draw = render_alphablend;
+	else if (extra->z0 < 0 && extra->ooz_dx == 0 && extra->ooz_dy == 0)
+		draw = render_noz_noperspective;
+	else
+		draw = render_normal;
+
+	count = 0;
+	for (i = 13; i < length; i += 2)
 	{
-		/* Neighboring filter taps wrap at the texture ROM boundary too. */
-		offs_t endmask = gaelco3d_texture_size - 1;
-		const struct poly_scanline_data *scans;
-		UINT32 tex = polydata[11];
-		int x, y;
-
-		/* extract vertex 2 */
-		vert[2].x = (((INT32)polydata[i] >> 16) + (GAELCO3D_RESOLUTION_DIVIDE/2)) / GAELCO3D_RESOLUTION_DIVIDE;
-		vert[2].y = (((INT32)(polydata[i] << 18) >> 18) + (GAELCO3D_RESOLUTION_DIVIDE/2)) / GAELCO3D_RESOLUTION_DIVIDE;
-
-		/* compute the scanning parameters */
-		scans = setup_triangle_0(&vert[0], &vert[1], &vert[2], &clip);
-		if (scans)
+		vert[count].x = midx + ((INT32)polydata[i] >> 16) * scale + 0.5f;
+		vert[count].y = midy - ((INT32)(polydata[i] << 18) >> 18) * scale + 0.5f;
+		count++;
+		if (count == MAX_POLYGON_VERTS)
 		{
-			int pixeloffs, zbufval, u, v;
-#if (BILINEAR_FILTER)
-			int paldata, r, g, b, f, tf;
-#endif
-			/* special case: no Z buffering and no perspective correction */
-			if (color != 0x7f00 && z0 < 0 && ooz_dx == 0 && ooz_dy == 0)
-			{
-				float zbase = 1.0f / ooz_base;
-				float uoz_step = uoz_dx * zbase;
-				float voz_step = voz_dx * zbase;
-				zbufval = (int)(-z0 * zbase);
-
-				/* loop over scanlines */
-				for (y = scans->sy; y <= scans->ey; y++)
-				{
-					const struct poly_scanline *scan = &scans->scanline[y - scans->sy];
-					UINT16 *dest = (UINT16 *)screenbits->line[midy - y] + midx;
-					UINT16 *zbuf = (UINT16 *)zbuffer->line[midy - y] + midx;
-					float uoz = (uoz_dy * y + scan->sx * uoz_dx + uoz_base) * zbase;
-					float voz = (voz_dy * y + scan->sx * voz_dx + voz_base) * zbase;
-
-					for (x = scan->sx; x <= scan->ex; x++)
-					{
-#if (!BILINEAR_FILTER)
-						u = (int)(uoz + 0.5); v = (int)(voz + 0.5);
-						pixeloffs = (tex + v * 4096 + u) & endmask;
-						if (pixeloffs >= gaelco3d_texmask_size || !gaelco3d_texmask[pixeloffs])
-						{
-							dest[x] = palette[color | gaelco3d_texture[pixeloffs]];
-							zbuf[x] = zbufval;
-						}
-#else
-						u = (int)(uoz * 256.0); v = (int)(voz * 256.0);
-						pixeloffs = (tex + (v >> 8) * 4096 + (u >> 8)) & endmask;
-						if (pixeloffs >= gaelco3d_texmask_size || !gaelco3d_texmask[pixeloffs])
-						{
-							paldata = palette[color | gaelco3d_texture[pixeloffs]];
-							tf = f = (~u & 0xff) * (~v & 0xff);
-							r = (paldata & 0x7c00) * f; g = (paldata & 0x03e0) * f; b = (paldata & 0x001f) * f;
-
-							paldata = palette[color | gaelco3d_texture[(pixeloffs + 1) & endmask]];
-							tf += f = (u & 0xff) * (~v & 0xff);
-							r += (paldata & 0x7c00) * f; g += (paldata & 0x03e0) * f; b += (paldata & 0x001f) * f;
-
-							paldata = palette[color | gaelco3d_texture[(pixeloffs + 4096) & endmask]];
-							tf += f = (~u & 0xff) * (v & 0xff);
-							r += (paldata & 0x7c00) * f; g += (paldata & 0x03e0) * f; b += (paldata & 0x001f) * f;
-
-							paldata = palette[color | gaelco3d_texture[(pixeloffs + 4097) & endmask]];
-							f = 0x10000 - tf;
-							r += (paldata & 0x7c00) * f; g += (paldata & 0x03e0) * f; b += (paldata & 0x001f) * f;
-
-							dest[x] = ((r >> 16) & 0x7c00) | ((g >> 16) & 0x03e0) | (b >> 16);
-							zbuf[x] = zbufval;
-						}
-#endif
-						/* advance texture params to the next pixel */
-						uoz += uoz_step;
-						voz += voz_step;
-					}
-				}
-			}
-
-			/* general case: non-alpha blended */
-			else if (color != 0x7f00)
-			{
-				/* loop over scanlines */
-				for (y = scans->sy; y <= scans->ey; y++)
-				{
-					const struct poly_scanline *scan = &scans->scanline[y - scans->sy];
-					UINT16 *dest = (UINT16 *)screenbits->line[midy - y] + midx;
-					UINT16 *zbuf = (UINT16 *)zbuffer->line[midy - y] + midx;
-					float ooz = ooz_dy * y + scan->sx * ooz_dx + ooz_base;
-					float uoz = uoz_dy * y + scan->sx * uoz_dx + uoz_base;
-					float voz = voz_dy * y + scan->sx * voz_dx + voz_base;
-
-					for (x = scan->sx; x <= scan->ex; x++)
-					{
-						if (ooz > 0)
-						{
-							/* compute Z and check the Z buffer value first */
-							float z = 1.0f / ooz;
-							zbufval = (int)(z0 * z);
-							if (zbufval < zbuf[x] || zbufval < 0)
-							{
-#if (!BILINEAR_FILTER)
-								u = (int)(uoz * z + 0.5); v = (int)(voz * z + 0.5);
-								pixeloffs = (tex + v * 4096 + u) & endmask;
-								if (pixeloffs >= gaelco3d_texmask_size || !gaelco3d_texmask[pixeloffs])
-								{
-									dest[x] = palette[color | gaelco3d_texture[pixeloffs]];
-									zbuf[x] = (zbufval < 0) ? -zbufval : zbufval;
-								}
-#else
-								u = (int)(uoz * z * 256.0); v = (int)(voz * z * 256.0);
-								pixeloffs = (tex + (v >> 8) * 4096 + (u >> 8)) & endmask;
-								if (pixeloffs >= gaelco3d_texmask_size || !gaelco3d_texmask[pixeloffs])
-								{
-									paldata = palette[color | gaelco3d_texture[pixeloffs]];
-									tf = f = (~u & 0xff) * (~v & 0xff);
-									r = (paldata & 0x7c00) * f; g = (paldata & 0x03e0) * f; b = (paldata & 0x001f) * f;
-
-									paldata = palette[color | gaelco3d_texture[(pixeloffs + 1) & endmask]];
-									tf += f = (u & 0xff) * (~v & 0xff);
-									r += (paldata & 0x7c00) * f; g += (paldata & 0x03e0) * f; b += (paldata & 0x001f) * f;
-
-									paldata = palette[color | gaelco3d_texture[(pixeloffs + 4096) & endmask]];
-									tf += f = (~u & 0xff) * (v & 0xff);
-									r += (paldata & 0x7c00) * f; g += (paldata & 0x03e0) * f; b += (paldata & 0x001f) * f;
-
-									paldata = palette[color | gaelco3d_texture[(pixeloffs + 4097) & endmask]];
-									f = 0x10000 - tf;
-									r += (paldata & 0x7c00) * f; g += (paldata & 0x03e0) * f; b += (paldata & 0x001f) * f;
-
-									dest[x] = ((r >> 16) & 0x7c00) | ((g >> 16) & 0x03e0) | (b >> 16);
-									zbuf[x] = (zbufval < 0) ? -zbufval : zbufval;
-								}
-#endif
-							}
-						}
-
-						/* advance texture params to the next pixel */
-						ooz += ooz_dx;
-						uoz += uoz_dx;
-						voz += voz_dx;
-					}
-				}
-			}
-
-			/* color 0x7f seems to be hard-coded as a 50% alpha blend */
-			else
-			{
-				/* loop over scanlines */
-				for (y = scans->sy; y <= scans->ey; y++)
-				{
-					const struct poly_scanline *scan = &scans->scanline[y - scans->sy];
-					UINT16 *dest = (UINT16 *)screenbits->line[midy - y] + midx;
-					UINT16 *zbuf = (UINT16 *)zbuffer->line[midy - y] + midx;
-					float ooz = ooz_dy * y + scan->sx * ooz_dx + ooz_base;
-					float uoz = uoz_dy * y + scan->sx * uoz_dx + uoz_base;
-					float voz = voz_dy * y + scan->sx * voz_dx + voz_base;
-
-					for (x = scan->sx; x <= scan->ex; x++)
-					{
-						if (ooz > 0)
-						{
-							/* compute Z and check the Z buffer value first */
-							float z = 1.0f / ooz;
-							zbufval = (int)(z0 * z);
-							if (zbufval < zbuf[x] || zbufval < 0)
-							{
-#if (!BILINEAR_FILTER)
-								u = (int)(uoz * z + 0.5); v = (int)(voz * z + 0.5);
-								pixeloffs = (tex + v * 4096 + u) & endmask;
-								if (pixeloffs >= gaelco3d_texmask_size || !gaelco3d_texmask[pixeloffs])
-								{
-									dest[x] = ((dest[x] >> 1) & 0x3def) + ((palette[color | gaelco3d_texture[pixeloffs]] >> 1) & 0x3def);
-									zbuf[x] = (zbufval < 0) ? -zbufval : zbufval;
-								}
-#else
-								u = (int)(uoz * z * 256.0); v = (int)(voz * z * 256.0);
-								pixeloffs = (tex + (v >> 8) * 4096 + (u >> 8)) & endmask;
-								if (pixeloffs >= gaelco3d_texmask_size || !gaelco3d_texmask[pixeloffs])
-								{
-									paldata = palette[color | gaelco3d_texture[pixeloffs]];
-									tf = f = (~u & 0xff) * (~v & 0xff);
-									r = (paldata & 0x7c00) * f; g = (paldata & 0x03e0) * f; b = (paldata & 0x001f) * f;
-
-									paldata = palette[color | gaelco3d_texture[(pixeloffs + 1) & endmask]];
-									tf += f = (u & 0xff) * (~v & 0xff);
-									r += (paldata & 0x7c00) * f; g += (paldata & 0x03e0) * f; b += (paldata & 0x001f) * f;
-
-									paldata = palette[color | gaelco3d_texture[(pixeloffs + 4096) & endmask]];
-									tf += f = (~u & 0xff) * (v & 0xff);
-									r += (paldata & 0x7c00) * f; g += (paldata & 0x03e0) * f; b += (paldata & 0x001f) * f;
-
-									paldata = palette[color | gaelco3d_texture[(pixeloffs + 4097) & endmask]];
-									f = 0x10000 - tf;
-									r += (paldata & 0x7c00) * f; g += (paldata & 0x03e0) * f; b += (paldata & 0x001f) * f;
-
-									paldata = ((r >> 17) & 0x7c00) | ((g >> 17) & 0x03e0) | (b >> 17);
-									dest[x] = ((dest[x] >> 1) & 0x3def) + (paldata & 0x3def);
-									zbuf[x] = (zbufval < 0) ? -zbufval : zbufval;
-								}
-#endif
-							}
-						}
-
-						/* advance texture params to the next pixel */
-						ooz += ooz_dx;
-						uoz += uoz_dx;
-						voz += voz_dx;
-					}
-				}
-			}
+			poly_render_triangle_fan(poly, screenbits, &Machine->visible_area, draw, 0, count, vert);
+			/* Continue large fans with the same center and shared edge. */
+			vert[1] = vert[count - 1];
+			count = 2;
 		}
-
-		/* copy vertex 2 to vertex 1 -- this hardware draws in fans */
-		vert[1] = vert[2];
 	}
+	if (count >= 3)
+		poly_render_triangle_fan(poly, screenbits, &Machine->visible_area, draw, 0, count, vert);
 
-	polygons++;
-	return i;
+	polygons += (length - 13) / 2 - 2;
+	return length;
+}
+
+
+static void wait_for_render(const char *reason)
+{
+	if (render_pending)
+	{
+		poly_wait(poly, reason);
+		render_pending = 0;
+	}
 }
 
 
@@ -411,12 +391,9 @@ static int render_poly(UINT32 *polydata)
 
 void gaelco3d_render(void)
 {
-	int i;
-
-	/* if frameskip is engaged, skip it */
-	if (!skip_this_frame())
-		for (i = 0; i < polydata_count; )
-			i += render_poly(&polydata_buffer[i]);
+	wait_for_render("Gaelco3D frame");
+	/* Keep the filter stable until every worker of this frame has finished. */
+	bilinear_filter = options.render_accurate;
 
 #if DISPLAY_STATS
 {
@@ -445,6 +422,17 @@ WRITE32_HANDLER( gaelco3d_render_w )
 	polydata_buffer[polydata_count++] = data;
 	if (polydata_count >= MAX_POLYDATA)
 		fatalerror("Out of polygon buffer space!");
+
+	/* The queue owns the decoded parameters, so the DSP can reuse this packet. */
+	if (polydata_count >= 19 && (polydata_count & 1) && IS_POLYEND(polydata_buffer[polydata_count - 2]))
+	{
+		if (!skip_this_frame())
+		{
+			render_poly(polydata_buffer, polydata_count);
+			render_pending = 1;
+		}
+		polydata_count = 0;
+	}
 #if DISPLAY_STATS
 	lastscan = cpu_getscanline();
 #endif
@@ -472,6 +460,8 @@ INLINE void update_palette_entry(offs_t offset, UINT16 data)
 
 WRITE16_HANDLER( gaelco3d_paletteram_w )
 {
+	/* Queued scanlines still read the palette of the preceding drawing commands. */
+	wait_for_render("Gaelco3D palette");
 	COMBINE_DATA(&paletteram16[offset]);
 	update_palette_entry(offset, paletteram16[offset]);
 }
@@ -479,6 +469,7 @@ WRITE16_HANDLER( gaelco3d_paletteram_w )
 
 WRITE32_HANDLER( gaelco3d_paletteram_020_w )
 {
+	wait_for_render("Gaelco3D palette");
 	COMBINE_DATA(&paletteram32[offset]);
 	update_palette_entry(offset*2+0, paletteram32[offset] >> 16);
 	update_palette_entry(offset*2+1, paletteram32[offset]);
@@ -495,6 +486,9 @@ WRITE32_HANDLER( gaelco3d_paletteram_020_w )
 VIDEO_UPDATE( gaelco3d )
 {
 	int x, y;
+
+	/* A partial screen update must not copy a framebuffer that is still rendering. */
+	wait_for_render("Gaelco3D screen update");
 
 	if (DISPLAY_TEXTURE && (code_pressed(KEYCODE_Z) || code_pressed(KEYCODE_X)))
 	{
