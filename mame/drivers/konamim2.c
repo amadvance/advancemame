@@ -12,6 +12,7 @@
     Evil Night           | GN810
     Heat of Eleven '98   | GX703
     Tobe! Polystars      | GX623
+    Total Vice           | GQ639
     Battle Tryst         | G?636
 
 */
@@ -321,7 +322,7 @@ static struct m2_dma_channel
 	mame_timer *timer;
 } m2_dma[2];
 static mame_timer *m2_vint_timer[2], *m2_id_timer;
-static int m2_guns, m2_irq_state;
+static int m2_guns, m2_irq_state, m2_has_timekeeper;
 static const char *const m2_gun_x_tag[] = { "GUNX1", "GUNX2", "GUNX3" };
 static const char *const m2_gun_y_tag[] = { "GUNY1", "GUNY2", "GUNY3" };
 
@@ -418,7 +419,8 @@ static void m2_schedule_vint(int index)
 
 	if (line)
 	{
-		int scanline = (line - 1 + M2_VTOTAL - M2_VSTART) % M2_VTOTAL;
+		int total = Machine->drv->screen_height;
+		int scanline = (line - 1 + total - M2_VSTART) % total;
 		double delay = cpu_getscanlinetime(scanline);
 		timer_adjust(m2_vint_timer[index], delay, index, 1.0 / Machine->drv->frames_per_second);
 	}
@@ -436,7 +438,7 @@ static UINT32 m2_vdu_r(offs_t offset)
 {
 	switch (offset)
 	{
-		case 0: return (((cpu_getscanline() + M2_VSTART) % M2_VTOTAL) + 1) << 3;
+		case 0: return (((cpu_getscanline() + M2_VSTART) % Machine->drv->screen_height) + 1) << 3;
 		case 4: return m2_vint;
 	}
 	return 0;
@@ -638,7 +640,7 @@ static VIDEO_UPDATE( m2_board )
 		return;
 
 	/* Each display-list header covers at least one line. Clip output even when the list points outside RAM. */
-	while (y < M2_VTOTAL && address - M2_RAM_BASE < m2_ram_size)
+	while (y < Machine->drv->screen_height && address - M2_RAM_BASE < m2_ram_size)
 	{
 		UINT32 control = m2_ram_dword(address);
 		UINT32 source = m2_ram_dword(address + 4);
@@ -666,11 +668,11 @@ static VIDEO_UPDATE( m2_board )
 		}
 
 		if (!lines)
-			lines = M2_VTOTAL - y;
-		for (line = 0; line < lines && y < M2_VTOTAL; ++line)
+			lines = Machine->drv->screen_height - y;
+		for (line = 0; line < lines && y < Machine->drv->screen_height; ++line)
 		{
 			unsigned repeat = (control & 0x200000) ? yrepeat : 1;
-			while (repeat-- && y < M2_VTOTAL)
+			while (repeat-- && y < Machine->drv->screen_height)
 			{
 				if ((control & 0x200000) && y >= cliprect->min_y && y <= cliprect->max_y)
 				{
@@ -690,7 +692,7 @@ static VIDEO_UPDATE( m2_board )
 		const rectangle *visible = &Machine->visible_area;
 		unsigned gun;
 
-		for (gun = 0; gun < ARRAY_LENGTH(m2_gun_x_tag); ++gun)
+		for (gun = 0; gun < m2_guns; ++gun)
 		{
 			UINT16 x = m2_gun_x(gun);
 
@@ -1409,6 +1411,8 @@ static UINT16 m2_gun_r(offs_t word)
 		return 0;
 
 	gun = word & 3;
+	if (gun >= m2_guns)
+		return 0;
 	x = m2_gun_x(gun);
 	value = word < 4 || !x ? x : readinputportbytag(m2_gun_y_tag[gun]);
 	return (value >> 8) | (value << 8);
@@ -1487,7 +1491,7 @@ static NVRAM_HANDLER( m2_board )
 			EEPROM_set_data(memory_region(REGION_USER2), memory_region_length(REGION_USER2));
 	}
 
-	if (m2_guns)
+	if (m2_has_timekeeper)
 		nvram_handler_timekeeper_0(file, read_or_write);
 }
 
@@ -1570,6 +1574,11 @@ static ADDRESS_MAP_START( m2_polystar, ADDRESS_SPACE_PROGRAM, 64 )
 	AM_RANGE(0x40000000, 0x407fffff) AM_RAM AM_WRITE(m2_ram_w) AM_SHARE(1) AM_BASE(&m2_ram)
 ADDRESS_MAP_END
 
+static ADDRESS_MAP_START( m2_totlvice, ADDRESS_SPACE_PROGRAM, 64 )
+	AM_RANGE(0x3e800000, 0x3e80000f) AM_READWRITE(m2_ymz_r64, m2_ymz_w64)
+	AM_RANGE(0x40000000, 0x40ffffff) AM_RAM AM_WRITE(m2_ram_w) AM_SHARE(1) AM_BASE(&m2_ram)
+ADDRESS_MAP_END
+
 static ADDRESS_MAP_START( m2_evilngt, ADDRESS_SPACE_PROGRAM, 64 )
 	AM_RANGE(0x36c00000, 0x36c03fff) AM_READWRITE(m2_timekeeper_r64, m2_timekeeper_w64)
 	AM_RANGE(0x3e800000, 0x3e80000f) AM_READWRITE(m2_ymz_r64, m2_ymz_w64)
@@ -1616,6 +1625,20 @@ MACHINE_DRIVER_END
 
 static const struct YMZ280Binterface m2_ymz = { REGION_SOUND1 };
 
+static MACHINE_DRIVER_START( m2_totlvice )
+	MDRV_IMPORT_FROM(m2_board)
+	MDRV_CPU_MODIFY("main")
+	MDRV_CPU_PROGRAM_MAP(m2_board, m2_totlvice)
+	MDRV_CPU_MODIFY("sub")
+	MDRV_CPU_PROGRAM_MAP(m2_board, m2_totlvice)
+	/* Total Vice polls the vertical counter beyond the visible field before continuing. */
+	MDRV_SCREEN_SIZE(768, 524)
+	MDRV_SOUND_ADD(YMZ280B, 16934400)
+	MDRV_SOUND_CONFIG(m2_ymz)
+	MDRV_SOUND_ROUTE(0, "left", 0.5)
+	MDRV_SOUND_ROUTE(1, "right", 0.5)
+MACHINE_DRIVER_END
+
 static MACHINE_DRIVER_START( m2_evilngt )
 	MDRV_IMPORT_FROM(m2_board)
 	MDRV_CPU_MODIFY("main")
@@ -1631,12 +1654,21 @@ MACHINE_DRIVER_END
 static DRIVER_INIT( m2_polystar )
 {
 	m2_guns = 0;
+	m2_has_timekeeper = 0;
 	m2_ram_size = 0x800000;
+}
+
+static DRIVER_INIT( m2_totlvice )
+{
+	m2_guns = 2;
+	m2_has_timekeeper = 0;
+	m2_ram_size = 0x1000000;
 }
 
 static DRIVER_INIT( m2_evilngt )
 {
-	m2_guns = 1;
+	m2_guns = 3;
+	m2_has_timekeeper = 1;
 	m2_ram_size = 0x1000000;
 	timekeeper_init(0, TIMEKEEPER_M48T58, memory_region(REGION_USER3));
 }
@@ -1759,6 +1791,24 @@ static INPUT_PORTS_START( evilngt )
 	PORT_BIT(0xec, IP_ACTIVE_LOW, IPT_UNUSED)
 INPUT_PORTS_END
 
+static INPUT_PORTS_START( totlvice )
+	PORT_INCLUDE( evilngt )
+
+	PORT_MODIFY("DIP")
+	PORT_DIPNAME( 0x01, 0x00, "Sound Output" )
+	PORT_DIPSETTING(    0x01, "Mono" )
+	PORT_DIPSETTING(    0x00, "Stereo" )
+
+	PORT_MODIFY("GUNX3")
+	PORT_BIT( 0xffff, IP_ACTIVE_LOW, IPT_UNUSED )
+
+	PORT_MODIFY("GUNY3")
+	PORT_BIT( 0xffff, IP_ACTIVE_LOW, IPT_UNUSED )
+
+	PORT_MODIFY("TRIGGERS")
+	PORT_BIT( 0xfcff, IP_ACTIVE_LOW, IPT_UNUSED )
+INPUT_PORTS_END
+
 ROM_START(polystar)
 	ROM_REGION64_BE(0x200000, REGION_USER1, 0)	/* boot rom */
 	ROM_LOAD16_WORD("623b01.8q", 0x000000, 0x200000, CRC(bd879f93) SHA1(e2d63bfbd2b15260a2664082652442eadea3eab6))
@@ -1810,11 +1860,17 @@ ROM_START(evilngt)
 ROM_END
 
 ROM_START(totlvice)
-	ROM_REGION64_BE(0x200000, REGION_USER1, 0)	/* boot rom */
-	ROM_LOAD16_WORD("636a01.8q", 0x000000, 0x200000, CRC(7b1dc738) SHA1(32ae8e7ddd38fcc70b4410275a2cc5e9a0d7d33b))
+	ROM_REGION64_BE( 0x200000, REGION_USER1, 0 )
+	ROM_LOAD16_WORD( "623b01.8q", 0x000000, 0x200000, CRC(bd879f93) SHA1(e2d63bfbd2b15260a2664082652442eadea3eab6) )
 
-	ROM_REGION( 0x100000, REGION_USER2, 0 ) /* sound rom on sub board */
-	ROM_LOAD( "639jaa02.bin",  0x000000, 0x100000, CRC(c6163818) SHA1(b6f8f2d808b98610becc0a5be5443ece3908df0b) )
+	ROM_REGION( 0x80, REGION_USER2, 0 )
+	ROM_LOAD( "93c46.7k", 0x000000, 0x000080, CRC(9c34554a) SHA1(2ca939c518649fdbf7789cfa481b611be8ec32ad) )
+
+	ROM_REGION( 0x100000, REGION_SOUND1, 0 )
+	ROM_LOAD( "639jaa02.bin", 0x000000, 0x100000, CRC(c6163818) SHA1(b6f8f2d808b98610becc0a5be5443ece3908df0b) )
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "639eba01", 0, BAD_DUMP SHA1(d95c13575e015169b126f7e8492d150bd7e5ebda) )
 ROM_END
 
 static DRIVER_INIT( btltryst )
@@ -1829,7 +1885,7 @@ static DRIVER_INIT( m2 )
 
 
 GAME( 1997, polystar,	0,	m2_polystar, polystar, m2_polystar,	ROT0,	"Konami",	"Tobe! Polystars (ver JAA)", GAME_IMPERFECT_SOUND )
-GAME( 1997, totlvice,	0,	m2, m2, m2,				ROT0,	"Konami",	"Total Vice (ver JAA)", GAME_NOT_WORKING | GAME_NO_SOUND )
+GAME( 1997, totlvice,	0,	m2_totlvice, totlvice, m2_totlvice,	ROT0,	"Konami",	"Total Vice (ver EBA)", 0 )
 GAME( 1998, btltryst,	0,	m2,	m2,	btltryst,		ROT0,	"Konami",	"Battle Tryst (ver JAC)", GAME_NOT_WORKING | GAME_NO_SOUND )
 GAME( 1998, heatof11,	0,	m2,	m2,	m2,				ROT0,	"Konami",	"Heat of Eleven '98 (ver EAA)", GAME_NOT_WORKING | GAME_NO_SOUND )
 GAME( 1998, evilngt,	0,	m2_evilngt, evilngt, m2_evilngt,	ROT0,	"Konami",	"Evil Night (ver UBA)", 0 )
