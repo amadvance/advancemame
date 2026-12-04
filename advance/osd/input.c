@@ -275,6 +275,7 @@ static char input_name_map[INPUT_DIGITAL_MAX][INPUT_NAME_MAX];
 struct analog_axe_info {
 	const char* control;
 	const char* axe;
+	adv_bool pedal; /**< If the axe rests at its minimum, like a gamepad trigger, and it's used as a pedal. */
 };
 
 struct analog_info {
@@ -291,8 +292,8 @@ struct analog_info ANALOG_INFO[] = {
 	{ INPUT_ANALOG_STICK_Z, "stickz", { { "stick", "z" } } },
 	{ INPUT_ANALOG_LIGHTGUN_X, "lightgunx", { { "stick", "x" }, { "relative", "x" } } },
 	{ INPUT_ANALOG_LIGHTGUN_Y, "lightguny", { { "stick", "y" }, { "relative", "y" } } },
-	{ INPUT_ANALOG_PEDAL, "pedalgas", { { "gas", "mono" } } },
-	{ INPUT_ANALOG_PEDAL2, "pedalbrake", { { "brake", "mono" } } },
+	{ INPUT_ANALOG_PEDAL, "pedalgas", { { "gas", "mono" }, { "stick", "z", 1 } } },
+	{ INPUT_ANALOG_PEDAL2, "pedalbrake", { { "brake", "mono" }, { "stick", "rz", 1 } } },
 	{ INPUT_ANALOG_PEDAL3, "pedalother", { } },
 	{ INPUT_ANALOG_DIAL_X, "dialx", { { "relative", "dial" }, { "relative", "x" }, { "stick", "x" } } },
 	{ INPUT_ANALOG_DIAL_Y, "dialy", { { "relative", "y" }, { "stick", "y" } } },
@@ -1809,7 +1810,7 @@ static void input_keyboard_update(struct advance_input_context* context)
 	}
 }
 
-static unsigned search_analog_control(unsigned player, const char* stick_name, const char* axe_name, unsigned* map, unsigned mac, unsigned max)
+static unsigned search_analog_control(unsigned player, const char* stick_name, const char* axe_name, adv_bool pedal, unsigned* map, unsigned mac, unsigned max)
 {
 	if (strcmp(stick_name, "relative") == 0) {
 		unsigned axe;
@@ -1847,6 +1848,8 @@ static unsigned search_analog_control(unsigned player, const char* stick_name, c
 						if (strcmp(axe_name, joystickb_stick_axe_name_get(player, stick, axe)) == 0) {
 							if (mac < max) {
 								map[mac] = ANALOG_JOY(player, stick, axe, 0);
+								if (pedal)
+									map[mac] |= ANALOG_JOY_PEDAL;
 								++mac;
 							}
 						}
@@ -1870,7 +1873,7 @@ static void input_setup_config(struct advance_input_context* context)
 
 				mac = 0;
 				for (k = 0; ANALOG_INFO[j].map[k].control; ++k) {
-					mac = search_analog_control(i, ANALOG_INFO[j].map[k].control, ANALOG_INFO[j].map[k].axe, context->config.analog_map[i][j].seq, mac, INPUT_MAP_MAX - 1);
+					mac = search_analog_control(i, ANALOG_INFO[j].map[k].control, ANALOG_INFO[j].map[k].axe, ANALOG_INFO[j].map[k].pedal, context->config.analog_map[i][j].seq, mac, INPUT_MAP_MAX - 1);
 				}
 				context->config.analog_map[i][j].seq[mac] = ANALOG_SPECIAL_NONE;
 			}
@@ -1947,6 +1950,8 @@ static void input_setup_log(struct advance_input_context* context)
 						log_std((" -joystick[%d,%d,%d]", d, s, a));
 					else
 						log_std((" joystick[%d,%d,%d]", d, s, a));
+					if (ANALOG_JOY_PEDAL_GET(v))
+						log_std(("/pedal"));
 				} else if (ANALOG_TYPE_GET(v) == ANALOG_TYPE_MOUSE) {
 					unsigned d = ANALOG_MOUSE_DEV_GET(v);
 					unsigned a = ANALOG_MOUSE_AXE_GET(v);
@@ -2638,11 +2643,15 @@ static int advance_input_analog_read(struct advance_input_context* context, unsi
 			unsigned a = ANALOG_JOY_AXE_GET(v);
 			adv_bool negate = ANALOG_JOY_NEGATE_GET(v);
 			if (j < INPUT_JOY_MAX && s < INPUT_STICK_MAX && a < INPUT_AXE_MAX) {
-				int z;
+				int z = context->state.joystick_analog_current[j][s][a];
 				if (negate)
-					absolute -= context->state.joystick_analog_current[j][s][a];
-				else
-					absolute += context->state.joystick_analog_current[j][s][a];
+					z = -z;
+				/* a trigger goes from -65536 at rest to 65536 when pressed, but MAME pedals */
+				/* accept only 0 when released to -65536 when pressed, and clamp positive values to 0. */
+				/* without remapping, the trigger at rest would be a fully pressed pedal */
+				if (ANALOG_JOY_PEDAL_GET(v))
+					z = -(z + 65536) / 2;
+				absolute += z;
 			}
 		} else if (ANALOG_TYPE_GET(v) == ANALOG_TYPE_MOUSE) {
 			unsigned m = ANALOG_MOUSE_DEV_GET(v);

@@ -88,7 +88,7 @@
 /* The ANALOG value can be changed without limitation. */
 #define ANALOG_TYPE_SPECIAL DIGITAL_TYPE_SPECIAL
 #define ANALOG_TYPE_MOUSE 5 /* Mouse - NAAAXXXTTT */
-#define ANALOG_TYPE_JOY 6 /* Joy - NAAASSSXXXTTT */
+#define ANALOG_TYPE_JOY 6 /* Joy - PNAAASSSXXXTTT */
 #define ANALOG_TYPE_BALL 7 /* Ball - NAAAXXXTTT */
 #define ANALOG_TYPE_GET(i) DIGITAL_TYPE_GET(i)
 
@@ -103,7 +103,13 @@
 #define ANALOG_JOY_STICK_GET(i) (((i) >> 6) & 0x7)
 #define ANALOG_JOY_AXE_GET(i) (((i) >> 9) & 0x7)
 #define ANALOG_JOY_NEGATE_GET(i) (((i) >> 12) & 0x1)
+#define ANALOG_JOY_PEDAL_GET(i) (((i) >> 13) & 0x1)
 #define ANALOG_JOY(joy, stick, axe, negate) (ANALOG_TYPE_JOY | (joy) << 3 | (stick) << 6 | (axe) << 9 | (negate) << 12)
+/**
+ * Flag of an axe resting at its minimum and increasing when pressed, like a gamepad trigger.
+ * Its full range is remapped to the pedal range, from 0 when released to -65536 when fully pressed.
+ */
+#define ANALOG_JOY_PEDAL (1 << 13)
 
 /* Analog Joy/ball */
 #define ANALOG_BALL_DEV_GET(i) (((i) >> 3) & 0x7)
