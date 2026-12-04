@@ -404,7 +404,7 @@ $(MESSOBJ)/nintendo.a:					\
 	$(MESSOBJ)/vidhrdw/n64.o			\
 
 $(MESSOBJ)/amiga.a: \
-	$(MESSOBJ)/vidhrdw/amiga.o			\
+	$(MESSOBJ)/vidhrdw/amigaaga.o $(MESSOBJ)/vidhrdw/amiga.o			\
 	$(MESSOBJ)/machine/amiga.o			\
 	$(MESSOBJ)/sndhrdw/amiga.o			\
 	$(MESSOBJ)/machine/6526cia.o		\
@@ -1040,3 +1040,6 @@ MESSCOREOBJS +=							\
 	$(MESSOBJ)/mess/machine/serial.o   \
 	$(MESSOBJ)/mess/formats/wavfile.o
 
+
+$(MESSOBJ)/machine/amiga.o $(MESSOBJ)/sndhrdw/amiga.o $(MESSOBJ)/vidhrdw/amiga.o $(MESSOBJ)/vidhrdw/amigaaga.o: $(srcdir)/mame/includes/amiga.h
+$(MESSOBJ)/mess/systems/amiga.o: $(srcdir)/mame/includes/amiga.h

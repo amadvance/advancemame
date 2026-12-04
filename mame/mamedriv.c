@@ -8529,4 +8529,18 @@ Other Sun games
 	DRIVER( kof2002umj )
 	DRIVER( higurashi )
 
+	/* Cubo CD32 */
+	DRIVER( cubo )
+	DRIVER( cndypuzl )
+	DRIVER( haremchl )
+	DRIVER( lsrquiz )
+	DRIVER( lsrquizg )
+	DRIVER( lsrquiz2i )
+	DRIVER( lasstixx )
+	DRIVER( mgnumber )
+	DRIVER( mgprem11 )
+	DRIVER( eldoralg )
+	DRIVER( odeontw )
+	DRIVER( odeontw2 )
+
 #endif	/* DRIVER_RECURSIVE */
