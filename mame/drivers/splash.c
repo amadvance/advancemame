@@ -1,5 +1,5 @@
 // license:BSD-3-Clause
-// copyright-holders:Manuel Abadia, David Haywood
+// copyright-holders:Manuel Abadia, David Haywood, Tomasz Slanina
 /***************************************************************************
 
 Splash! (c) 1992 Gaelco
@@ -27,9 +27,6 @@ XZeriX,
 MOCAS,
 Jonemaan
 BIOS-D
-
-note:
-Sound not working on Return of Lady Frog
 
 ----
 
@@ -74,11 +71,8 @@ static WRITE16_HANDLER( roldf_sh_irqtrigger_w )
 {
 	if (ACCESSING_LSB){
 		soundlatch_w(0,data & 0xff);
-		cpunum_set_input_line(1,0,HOLD_LINE);
+		cpunum_set_input_line(1,INPUT_LINE_NMI,ASSERT_LINE);
 	}
-
-	// give the z80 time to see it
-	cpu_spinuntil_time(TIME_IN_USEC(40));
 }
 
 static ADDRESS_MAP_START( splash_readmem, ADDRESS_SPACE_PROGRAM, 16 )
@@ -157,13 +151,68 @@ ADDRESS_MAP_END
 
 /* Return of Lady Frog Maps */
 /* note, sprite ram has moved, extra protection ram, and extra write for the pixel layer */
-/* sound hardware is also different -- not done yet! */
+
+static int roldfrog_sound_irq;
+static int roldfrog_vblank_irq;
+static int roldfrog_bombs;
+
+static void roldfrog_update_irq(void)
+{
+	int irq = (roldfrog_sound_irq ? 0x08 : 0) | (roldfrog_vblank_irq ? 0x18 : 0);
+
+	/* Both sources share IRQ0; keep it asserted until each source is acknowledged. */
+	cpunum_set_input_line_and_vector(1, 0, irq ? ASSERT_LINE : CLEAR_LINE, 0xc7 | irq);
+}
+
+static WRITE8_HANDLER( roldfrog_sound_bank_w )
+{
+	memory_set_bank(1, data & 0x0f);
+}
+
+static WRITE8_HANDLER( roldfrog_vblank_ack_w )
+{
+	roldfrog_vblank_irq = 0;
+	roldfrog_update_irq();
+}
+
+static WRITE8_HANDLER( roldfrog_nmi_ack_w )
+{
+	cpunum_set_input_line(1, INPUT_LINE_NMI, CLEAR_LINE);
+}
+
+static READ8_HANDLER( roldfrog_unk_r )
+{
+	return 0xff;
+}
+
+static INTERRUPT_GEN( roldfrog_interrupt )
+{
+	roldfrog_vblank_irq = 1;
+	roldfrog_update_irq();
+}
+
+static WRITE16_HANDLER( roldfrog_coin_w )
+{
+	if (ACCESSING_MSB)
+	{
+		switch (offset >> 3)
+		{
+			case 1:
+				coin_lockout_w(0, !(data & 0x0100));
+				coin_lockout_w(1, !(data & 0x0100));
+				break;
+			case 2:
+			case 3:
+				coin_counter_w((offset >> 3) & 1, data & 0x0100);
+				break;
+		}
+	}
+}
 
 static READ16_HANDLER( roldfrog_bombs_r )
 {
-	static int ret = 0x100;
-	ret ^= 0x100;
-	return ret;
+	roldfrog_bombs ^= 0x100;
+	return roldfrog_bombs;
 }
 
 static ADDRESS_MAP_START( roldfrog_readmem, ADDRESS_SPACE_PROGRAM, 16 )
@@ -189,7 +238,7 @@ static ADDRESS_MAP_START( roldfrog_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x408000, 0x4087ff) AM_WRITE(MWA16_RAM) 										/* Extra Ram */
 	AM_RANGE(0x800000, 0x83ffff) AM_WRITE(MWA16_RAM) AM_BASE(&splash_pixelram)			/* Pixel Layer */
 	AM_RANGE(0x84000e, 0x84000f) AM_WRITE(roldf_sh_irqtrigger_w)							/* Sound command */
-	AM_RANGE(0x84000a, 0x84003b) AM_WRITE(splash_coin_w)									/* Coin Counters + Coin Lockout */
+	AM_RANGE(0x84000a, 0x840079) AM_WRITE(roldfrog_coin_w)
 	AM_RANGE(0x880000, 0x8817ff) AM_WRITE(splash_vram_w) AM_BASE(&splash_videoram)				/* Video RAM */
 	AM_RANGE(0x881800, 0x881803) AM_WRITE(MWA16_RAM) AM_BASE(&splash_vregs)						/* Scroll registers */
 	AM_RANGE(0x881804, 0x881fff) AM_WRITE(MWA16_RAM)										/* Work RAM */
@@ -205,14 +254,17 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( roldf_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x6fff) AM_ROM
 	AM_RANGE(0x7000, 0x7fff) AM_RAM
-	AM_RANGE(0x8000, 0xffff) AM_REGION(REGION_CPU2, 0x8000)	/* wrong, probably banked somehow */
+	AM_RANGE(0x8000, 0xffff) AM_READ(MRA8_BANK1) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( roldf_sound_io_map, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x12, 0x12) AM_WRITE(YM2203_control_port_0_w)
-	AM_RANGE(0x13, 0x13) AM_WRITE(YM2203_write_port_0_w)
-	AM_RANGE(0x40, 0x40) AM_NOP	/* NMI ack */
+	AM_RANGE(0x10, 0x10) AM_READWRITE(YM2203_status_port_0_r, YM2203_control_port_0_w)
+	AM_RANGE(0x11, 0x11) AM_READWRITE(YM2203_read_port_0_r, YM2203_write_port_0_w)
+	AM_RANGE(0x20, 0x23) AM_READ(roldfrog_unk_r)
+	AM_RANGE(0x31, 0x31) AM_WRITE(roldfrog_sound_bank_w)
+	AM_RANGE(0x37, 0x37) AM_WRITE(roldfrog_vblank_ack_w)
+	AM_RANGE(0x40, 0x40) AM_WRITE(roldfrog_nmi_ack_w)
 	AM_RANGE(0x70, 0x70) AM_READ(soundlatch_r)
 ADDRESS_MAP_END
 
@@ -466,13 +518,34 @@ MACHINE_DRIVER_END
 
 static void ym_irq(int state)
 {
-	logerror("2203 IRQ: %d\n", state);
+	roldfrog_sound_irq = state;
+	roldfrog_update_irq();
 }
 
 static struct YM2203interface ym2203_interface =
 {
 	0,0,0,0,ym_irq
 };
+
+static MACHINE_START( roldfrog )
+{
+	/* The ROM region covers all sixteen bank selections, including unpopulated banks. */
+	memory_configure_bank(1, 0, 16, memory_region(REGION_CPU2) + 0x10000, 0x8000);
+	state_save_register_global(roldfrog_sound_irq);
+	state_save_register_global(roldfrog_vblank_irq);
+	state_save_register_global(roldfrog_bombs);
+	return 0;
+}
+
+static MACHINE_RESET( roldfrog )
+{
+	roldfrog_sound_irq = 0;
+	roldfrog_vblank_irq = 0;
+	roldfrog_bombs = 0x100;
+	memory_set_bank(1, 0);
+	cpunum_set_input_line(1, INPUT_LINE_NMI, CLEAR_LINE);
+	roldfrog_update_irq();
+}
 
 static MACHINE_DRIVER_START( roldfrog )
 
@@ -485,7 +558,10 @@ static MACHINE_DRIVER_START( roldfrog )
 	/* audio CPU */
 	MDRV_CPU_PROGRAM_MAP(roldf_sound_map,0)
 	MDRV_CPU_IO_MAP(roldf_sound_io_map,0)
-//  MDRV_CPU_VBLANK_INT(nmi_line_pulse,64)  /* needed for the msm5205 to play the samples */
+	MDRV_CPU_VBLANK_INT(roldfrog_interrupt,1)
+
+	MDRV_MACHINE_START(roldfrog)
+	MDRV_MACHINE_RESET(roldfrog)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
@@ -493,7 +569,7 @@ static MACHINE_DRIVER_START( roldfrog )
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64*8, 64*8)
-	MDRV_VISIBLE_AREA(2*8, 49*8-1, 2*8, 32*8-1)
+	MDRV_VISIBLE_AREA(2*8, 48*8-1, 2*8, 32*8-1)
 //  MDRV_VISIBLE_AREA(0*8, 64*8-1, 0*8, 64*8-1)
 	MDRV_GFXDECODE(gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(2048)
@@ -505,10 +581,10 @@ static MACHINE_DRIVER_START( roldfrog )
 
 	MDRV_SOUND_ADD(YM2203, 3000000)
 	MDRV_SOUND_CONFIG(ym2203_interface)
-	MDRV_SOUND_ROUTE(0, "mono", 0.60)
-	MDRV_SOUND_ROUTE(1, "mono", 0.60)
-	MDRV_SOUND_ROUTE(2, "mono", 0.60)
-	MDRV_SOUND_ROUTE(3, "mono", 0.40)
+	MDRV_SOUND_ROUTE(0, "mono", 0.20)
+	MDRV_SOUND_ROUTE(1, "mono", 0.20)
+	MDRV_SOUND_ROUTE(2, "mono", 0.20)
+	MDRV_SOUND_ROUTE(3, "mono", 1.0)
 MACHINE_DRIVER_END
 
 
@@ -605,9 +681,10 @@ ROM_START( roldfrog )
 	/* 68000 code - supplied by protection device? */
 	ROM_LOAD16_WORD_SWAP( "protdata.bin", 0x400000, 0x8000, CRC(ecaa8dd1) SHA1(b15f583d1a96b6b7ce50bcdca8cb28508f92b6a5) )
 
-	ROM_REGION( 0x90000, REGION_CPU2, 0 )	/* Z80 Code */
-	ROM_LOAD( "roldfrog.001", 0x00000, 0x20000, CRC(ba9eb1c6) SHA1(649d1103f3188554eaa3fc87a1f52c53233932b2) )
-	ROM_RELOAD(               0x20000, 0x20000 )
+	ROM_REGION( 0x90000, REGION_CPU2, ROMREGION_ERASEFF )
+	ROM_LOAD( "roldfrog.001", 0x00000, 0x08000, CRC(ba9eb1c6) SHA1(649d1103f3188554eaa3fc87a1f52c53233932b2) )
+	ROM_CONTINUE(             0x10000, 0x10000 )
+	ROM_CONTINUE(             0x38000, 0x08000 )
 
 	ROM_REGION( 0x80000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "roldfrog.010",       0x00000, 0x20000, CRC(51fd0e1a) SHA1(940c4231b21d16c62cad47c22fe735b18662af4a) )
@@ -629,9 +706,10 @@ ROM_START( roldfrga )
 	/* 68000 code - supplied by protection device? */
 	ROM_LOAD16_WORD_SWAP( "protdata.bin", 0x400000, 0x8000, CRC(ecaa8dd1) SHA1(b15f583d1a96b6b7ce50bcdca8cb28508f92b6a5) )
 
-	ROM_REGION( 0x90000, REGION_CPU2, 0 )	/* Z80 Code */
-	ROM_LOAD( "roldfrog.001", 0x00000, 0x20000, CRC(ba9eb1c6) SHA1(649d1103f3188554eaa3fc87a1f52c53233932b2) )
-	ROM_RELOAD(               0x20000, 0x20000 )
+	ROM_REGION( 0x90000, REGION_CPU2, ROMREGION_ERASEFF )
+	ROM_LOAD( "roldfrog.001", 0x00000, 0x08000, CRC(ba9eb1c6) SHA1(649d1103f3188554eaa3fc87a1f52c53233932b2) )
+	ROM_CONTINUE(             0x10000, 0x10000 )
+	ROM_CONTINUE(             0x38000, 0x08000 )
 
 	ROM_REGION( 0x80000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "roldfrog.010",       0x00000, 0x20000, CRC(51fd0e1a) SHA1(940c4231b21d16c62cad47c22fe735b18662af4a) )
@@ -911,11 +989,11 @@ DRIVER_INIT( funystrp )
 }
 
 GAME( 1992, splash,   0,        splash,   splash,   splash,   ROT0, "Gaelco",    "Splash! (Ver. 1.2 World)", 0 )
-GAME( 1992, splash10, splash,   splash,   splash,   splash10, ROT0, "Gaelco",    "Splash! (Ver. 1.0 World)", 0 )
 GAME( 1992, paintlad, splash,   splash,   splash,   splash,   ROT0, "Gaelco",    "Painted Lady (Splash) (Ver. 1.3 US)", 0 )
+GAME( 1992, splash10, splash,   splash,   splash,   splash10, ROT0, "Gaelco",    "Splash! (Ver. 1.0 World)", 0 )
 
-GAME( 1993, roldfrog, 0,        roldfrog, splash,   roldfrog, ROT0, "Microhard", "The Return of Lady Frog", GAME_NO_SOUND )
-GAME( 1993, roldfrga, roldfrog, roldfrog, splash,   roldfrog, ROT0, "Microhard", "The Return of Lady Frog (set 2)", GAME_NO_SOUND )
+GAME( 1993, roldfrog, 0,        roldfrog, splash,   roldfrog, ROT0, "Microhard", "The Return of Lady Frog (set 1)", 0 )
+GAME( 1993, roldfrga, roldfrog, roldfrog, splash,   roldfrog, ROT0, "Microhard", "The Return of Lady Frog (set 2)", 0 )
 GAME( 1995, rebus,    0,        roldfrog, splash,   rebus,    ROT0, "Microhard", "Rebus", GAME_NOT_WORKING|GAME_UNEMULATED_PROTECTION|GAME_NO_SOUND )
 GAME( 199?, funystrp, 0,        funystrp, funystrp, funystrp, ROT0, "Microhard / MagicGames",    "Funny Strip",GAME_NOT_WORKING|GAME_UNEMULATED_PROTECTION|GAME_NO_SOUND )
 GAME( 199?, puckpepl, funystrp, funystrp, funystrp, funystrp, ROT0, "Microhard",    "Puck People",GAME_NOT_WORKING|GAME_UNEMULATED_PROTECTION|GAME_NO_SOUND )
