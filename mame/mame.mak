@@ -1579,6 +1579,7 @@ $(OBJ)/misc.a: \
 	$(OBJ)/drivers/bmcbowl.o \
 	$(OBJ)/drivers/blackt96.o \
 	$(OBJ)/drivers/popobear.o \
+	$(OBJ)/drivers/carrera.o \
 	$(OBJ)/drivers/cave.o $(OBJ)/vidhrdw/cave.o \
 	$(OBJ)/drivers/cedar_magnet.o \
 	$(OBJ)/drivers/cherrym.o \
