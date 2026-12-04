@@ -366,6 +366,7 @@ static void gec_w(offs_t offset, UINT32 data, UINT32 mem_mask)
 
 static void geometry_start(void)
 {
+	y2_poly_flush("Geometry start");
 	const unsigned slot = y2_gfx_slot;
 	UINT32 * const list = &y2_gfx_list[slot * GFX_LIST_WORDS];
 	y2_gfx_words[slot] = 0;
@@ -419,6 +420,9 @@ static void geometry_start(void)
 
 static void render_start(void)
 {
+	/* the previous list may still render (y2_poly_fence); with frame skip */
+	/* no video update has waited for it */
+	y2_poly_flush("Render start");
 	for (unsigned slot = 0; slot < 2; ++slot)
 	{
 		if (y2_gfx_words[slot] && y2_gfx_base[slot] == y2_rdc[0x90 / 4])
@@ -462,7 +466,7 @@ static int execute_list(const UINT32 *list, unsigned words, int render)
 		case 12: count = attr[0] ? (4 + 2 * BIT(attr[0], 17) + 2 * BIT(attr[0], 16)) : 0; break;
 		case 15: {
 			if (render)
-				y2_poly_flush("List end");
+				y2_poly_fence();
 			return 1;
 		}
 		}
@@ -471,7 +475,7 @@ static int execute_list(const UINT32 *list, unsigned words, int render)
 			logerror("YATA graphics: unsupported command %08x %08x at stream +%x (%u words)\n", command, p[1], pos * 4, words);
 			{
 				if (render)
-					y2_poly_flush("List end");
+					y2_poly_fence();
 				return 0;
 			}
 		}
@@ -487,7 +491,7 @@ static int execute_list(const UINT32 *list, unsigned words, int render)
 				logerror("YATA GE: unsupported attribute %08x\n", attr[0]);
 				{
 					if (render)
-						y2_poly_flush("List end");
+						y2_poly_fence();
 					return 0;
 				}
 			}
@@ -508,7 +512,7 @@ static int execute_list(const UINT32 *list, unsigned words, int render)
 			{
 				{
 					if (render)
-						y2_poly_flush("List end");
+						y2_poly_fence();
 					return 0;
 				}
 			}
@@ -517,7 +521,7 @@ static int execute_list(const UINT32 *list, unsigned words, int render)
 			{
 				{
 					if (render)
-						y2_poly_flush("List end");
+						y2_poly_fence();
 					return 0;
 				}
 			}
@@ -540,7 +544,7 @@ static int execute_list(const UINT32 *list, unsigned words, int render)
 			{
 				{
 					if (render)
-						y2_poly_flush("List end");
+						y2_poly_fence();
 					return 0;
 				}
 			}
@@ -550,7 +554,7 @@ static int execute_list(const UINT32 *list, unsigned words, int render)
 	logerror("YATA graphics: missing end command\n");
 	{
 		if (render)
-			y2_poly_flush("List end");
+			y2_poly_fence();
 		return 0;
 	}
 }
@@ -1089,6 +1093,8 @@ static void y2_boot(int param);
 
 static MACHINE_RESET(y2)
 {
+	/* the boot rewrites the RAM that queued triangles may still use */
+	y2_poly_flush("Reset");
 	memset(y2_voc, 0, sizeof(y2_voc));
 	memset(y2_rdc, 0, sizeof(y2_rdc));
 	memset(y2_gec, 0, sizeof(y2_gec));
@@ -1195,6 +1201,8 @@ static inline void y2_update_row(UINT32 *dst, UINT32 base, unsigned width, int y
 
 static VIDEO_UPDATE(y2)
 {
+	/* the frame shown may still render (y2_poly_fence) */
+	y2_poly_flush("Video update");
 	unsigned width = (y2_voc[0x74 / 4] & 0x7f8) + 8;
 	unsigned height = ((y2_voc[0x74 / 4] >> 16) & 0x7ff) + 1;
 	UINT32 base = y2_voc[0x70 / 4];

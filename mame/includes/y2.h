@@ -21,5 +21,6 @@ UINT32 y2_pixel_read(UINT32 address, unsigned mode);
 void y2_pixel_write(UINT32 address, unsigned mode, UINT32 color);
 int y2_draw_triangle(const UINT32 *attr, y2_vertex a, y2_vertex b, y2_vertex c);
 void y2_poly_flush(const char *reason);
+void y2_poly_fence(void);
 VIDEO_START(y2);
 #endif
