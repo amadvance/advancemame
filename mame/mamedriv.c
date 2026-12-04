@@ -7035,6 +7035,7 @@ BOMULEUL CHAJARA SEGA ST-V  1997/04/11
 	DRIVER( speedup )	/* (c) 1996 - Ref ??? */
 	DRIVER( surfplnt )	/* (c) 1997 - Ref 971223 */
 	DRIVER( radikalb )	/* (c) 1998 - Ref ??? */
+	DRIVER( footbpow )
 
 	/*
     Remaining Gaelco Games:

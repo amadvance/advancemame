@@ -182,6 +182,7 @@ static int render_poly(UINT32 *polydata)
 	/* loop over the remaining verticies */
 	for (i = 17; !IS_POLYEND(polydata[i - 2]) && i < 1000; i += 2)
 	{
+		/* Neighboring filter taps wrap at the texture ROM boundary too. */
 		offs_t endmask = gaelco3d_texture_size - 1;
 		const struct poly_scanline_data *scans;
 		UINT32 tex = polydata[11];
@@ -212,7 +213,7 @@ static int render_poly(UINT32 *polydata)
 				{
 					const struct poly_scanline *scan = &scans->scanline[y - scans->sy];
 					UINT16 *dest = (UINT16 *)screenbits->line[midy - y] + midx;
-					UINT16 *zbuf = zbuffer->line[midy - y];
+					UINT16 *zbuf = (UINT16 *)zbuffer->line[midy - y] + midx;
 					float uoz = (uoz_dy * y + scan->sx * uoz_dx + uoz_base) * zbase;
 					float voz = (voz_dy * y + scan->sx * voz_dx + voz_base) * zbase;
 
@@ -235,15 +236,15 @@ static int render_poly(UINT32 *polydata)
 							tf = f = (~u & 0xff) * (~v & 0xff);
 							r = (paldata & 0x7c00) * f; g = (paldata & 0x03e0) * f; b = (paldata & 0x001f) * f;
 
-							paldata = palette[color | gaelco3d_texture[pixeloffs + 1]];
+							paldata = palette[color | gaelco3d_texture[(pixeloffs + 1) & endmask]];
 							tf += f = (u & 0xff) * (~v & 0xff);
 							r += (paldata & 0x7c00) * f; g += (paldata & 0x03e0) * f; b += (paldata & 0x001f) * f;
 
-							paldata = palette[color | gaelco3d_texture[pixeloffs + 4096]];
+							paldata = palette[color | gaelco3d_texture[(pixeloffs + 4096) & endmask]];
 							tf += f = (~u & 0xff) * (v & 0xff);
 							r += (paldata & 0x7c00) * f; g += (paldata & 0x03e0) * f; b += (paldata & 0x001f) * f;
 
-							paldata = palette[color | gaelco3d_texture[pixeloffs + 4097]];
+							paldata = palette[color | gaelco3d_texture[(pixeloffs + 4097) & endmask]];
 							f = 0x10000 - tf;
 							r += (paldata & 0x7c00) * f; g += (paldata & 0x03e0) * f; b += (paldata & 0x001f) * f;
 
@@ -266,7 +267,7 @@ static int render_poly(UINT32 *polydata)
 				{
 					const struct poly_scanline *scan = &scans->scanline[y - scans->sy];
 					UINT16 *dest = (UINT16 *)screenbits->line[midy - y] + midx;
-					UINT16 *zbuf = zbuffer->line[midy - y];
+					UINT16 *zbuf = (UINT16 *)zbuffer->line[midy - y] + midx;
 					float ooz = ooz_dy * y + scan->sx * ooz_dx + ooz_base;
 					float uoz = uoz_dy * y + scan->sx * uoz_dx + uoz_base;
 					float voz = voz_dy * y + scan->sx * voz_dx + voz_base;
@@ -297,15 +298,15 @@ static int render_poly(UINT32 *polydata)
 									tf = f = (~u & 0xff) * (~v & 0xff);
 									r = (paldata & 0x7c00) * f; g = (paldata & 0x03e0) * f; b = (paldata & 0x001f) * f;
 
-									paldata = palette[color | gaelco3d_texture[pixeloffs + 1]];
+									paldata = palette[color | gaelco3d_texture[(pixeloffs + 1) & endmask]];
 									tf += f = (u & 0xff) * (~v & 0xff);
 									r += (paldata & 0x7c00) * f; g += (paldata & 0x03e0) * f; b += (paldata & 0x001f) * f;
 
-									paldata = palette[color | gaelco3d_texture[pixeloffs + 4096]];
+									paldata = palette[color | gaelco3d_texture[(pixeloffs + 4096) & endmask]];
 									tf += f = (~u & 0xff) * (v & 0xff);
 									r += (paldata & 0x7c00) * f; g += (paldata & 0x03e0) * f; b += (paldata & 0x001f) * f;
 
-									paldata = palette[color | gaelco3d_texture[pixeloffs + 4097]];
+									paldata = palette[color | gaelco3d_texture[(pixeloffs + 4097) & endmask]];
 									f = 0x10000 - tf;
 									r += (paldata & 0x7c00) * f; g += (paldata & 0x03e0) * f; b += (paldata & 0x001f) * f;
 
@@ -332,7 +333,7 @@ static int render_poly(UINT32 *polydata)
 				{
 					const struct poly_scanline *scan = &scans->scanline[y - scans->sy];
 					UINT16 *dest = (UINT16 *)screenbits->line[midy - y] + midx;
-					UINT16 *zbuf = zbuffer->line[midy - y];
+					UINT16 *zbuf = (UINT16 *)zbuffer->line[midy - y] + midx;
 					float ooz = ooz_dy * y + scan->sx * ooz_dx + ooz_base;
 					float uoz = uoz_dy * y + scan->sx * uoz_dx + uoz_base;
 					float voz = voz_dy * y + scan->sx * voz_dx + voz_base;
@@ -363,15 +364,15 @@ static int render_poly(UINT32 *polydata)
 									tf = f = (~u & 0xff) * (~v & 0xff);
 									r = (paldata & 0x7c00) * f; g = (paldata & 0x03e0) * f; b = (paldata & 0x001f) * f;
 
-									paldata = palette[color | gaelco3d_texture[pixeloffs + 1]];
+									paldata = palette[color | gaelco3d_texture[(pixeloffs + 1) & endmask]];
 									tf += f = (u & 0xff) * (~v & 0xff);
 									r += (paldata & 0x7c00) * f; g += (paldata & 0x03e0) * f; b += (paldata & 0x001f) * f;
 
-									paldata = palette[color | gaelco3d_texture[pixeloffs + 4096]];
+									paldata = palette[color | gaelco3d_texture[(pixeloffs + 4096) & endmask]];
 									tf += f = (~u & 0xff) * (v & 0xff);
 									r += (paldata & 0x7c00) * f; g += (paldata & 0x03e0) * f; b += (paldata & 0x001f) * f;
 
-									paldata = palette[color | gaelco3d_texture[pixeloffs + 4097]];
+									paldata = palette[color | gaelco3d_texture[(pixeloffs + 4097) & endmask]];
 									f = 0x10000 - tf;
 									r += (paldata & 0x7c00) * f; g += (paldata & 0x03e0) * f; b += (paldata & 0x001f) * f;
 
