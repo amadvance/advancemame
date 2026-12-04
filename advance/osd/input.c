@@ -275,7 +275,7 @@ static char input_name_map[INPUT_DIGITAL_MAX][INPUT_NAME_MAX];
 struct analog_axe_info {
 	const char* control;
 	const char* axe;
-	adv_bool pedal; /**< If the axe rests at its minimum, like a gamepad trigger, and it's used as a pedal. */
+	adv_bool pedal; /**< If the axe is used as a pedal, only if the driver reports it as a trigger. */
 };
 
 struct analog_info {
@@ -292,8 +292,8 @@ struct analog_info ANALOG_INFO[] = {
 	{ INPUT_ANALOG_STICK_Z, "stickz", { { "stick", "z" } } },
 	{ INPUT_ANALOG_LIGHTGUN_X, "lightgunx", { { "stick", "x" }, { "relative", "x" } } },
 	{ INPUT_ANALOG_LIGHTGUN_Y, "lightguny", { { "stick", "y" }, { "relative", "y" } } },
-	{ INPUT_ANALOG_PEDAL, "pedalgas", { { "gas", "mono" }, { "stick", "z", 1 } } },
-	{ INPUT_ANALOG_PEDAL2, "pedalbrake", { { "brake", "mono" }, { "stick", "rz", 1 } } },
+	{ INPUT_ANALOG_PEDAL, "pedalgas", { { "gas", "mono", 1 }, { "stick", "z", 1 } } },
+	{ INPUT_ANALOG_PEDAL2, "pedalbrake", { { "brake", "mono", 1 }, { "stick", "rz", 1 } } },
 	{ INPUT_ANALOG_PEDAL3, "pedalother", { } },
 	{ INPUT_ANALOG_DIAL_X, "dialx", { { "relative", "dial" }, { "relative", "x" }, { "stick", "x" } } },
 	{ INPUT_ANALOG_DIAL_Y, "dialy", { { "relative", "y" }, { "stick", "y" } } },
@@ -1851,6 +1851,10 @@ static unsigned search_analog_control(unsigned player, const char* stick_name, c
 				if (strcmp(stick_name, joystickb_stick_name_get(player, stick)) == 0) {
 					for (axe = 0; axe < joystickb_stick_axe_count_get(player, stick); ++axe) {
 						if (strcmp(axe_name, joystickb_stick_axe_name_get(player, stick, axe)) == 0) {
+							/* use as pedal only the axes that the driver knows are triggers */
+							/* a centered axe, like a stick twist, would be a half pressed pedal at rest */
+							if (pedal && !joystickb_stick_axe_trigger_get(player, stick, axe))
+								continue;
 							if (mac < max) {
 								map[mac] = ANALOG_JOY(player, stick, axe, 0);
 								if (pedal)

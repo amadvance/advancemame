@@ -97,6 +97,7 @@ struct joystick_axe_context {
 	int flat;
 	int digit_low;
 	int digit_high;
+	adv_bool trigger; /**< If the axe rests at its minimum and increases when pressed. */
 	char name[EVENT_JOYSTICK_NAME_MAX];
 };
 
@@ -787,6 +788,20 @@ static adv_error joystickb_setup(struct joystick_item_context* item, int f)
 
 						sncpy(axe->name, sizeof(axe->name), stick_map[i].axe_map[j].name);
 
+						/* the Z and RZ axes are triggers only on gamepads, as on joysticks they */
+						/* are usually centered axes, like the stick twist or the throttle */
+						axe->trigger = 0;
+#ifdef ABS_GAS
+						if (code == ABS_GAS)
+							axe->trigger = 1;
+#endif
+#ifdef ABS_BRAKE
+						if (code == ABS_BRAKE)
+							axe->trigger = 1;
+#endif
+						if ((code == ABS_Z || code == ABS_RZ) && event_test_bit(BTN_GAMEPAD, key_bitmask))
+							axe->trigger = 1;
+
 						memset(features, 0, sizeof(features));
 						if (ioctl(f, EVIOCGABS(code), features) < 0) {
 							axe->min = 0;
@@ -977,6 +992,13 @@ const char* joystickb_event_stick_axe_name_get(unsigned joystick, unsigned stick
 	log_debug(("joystickb:event: joystickb_event_stick_axe_name_get()\n"));
 
 	return event_state.map[joystick].stick_map[stick].axe_map[axe].name;
+}
+
+adv_bool joystickb_event_stick_axe_trigger_get(unsigned joystick, unsigned stick, unsigned axe)
+{
+	log_debug(("joystickb:event: joystickb_event_stick_axe_trigger_get()\n"));
+
+	return event_state.map[joystick].stick_map[stick].axe_map[axe].trigger;
 }
 
 unsigned joystickb_event_stick_axe_digital_get(unsigned joystick, unsigned stick, unsigned axe, unsigned d)
@@ -1208,6 +1230,7 @@ joystickb_driver joystickb_event_driver = {
 	joystickb_event_device_name_get,
 	joystickb_event_device_desc_get,
 	joystickb_event_bind,
-	joystickb_event_revbind
+	joystickb_event_revbind,
+	joystickb_event_stick_axe_trigger_get
 };
 
