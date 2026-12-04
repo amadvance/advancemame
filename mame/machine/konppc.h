@@ -14,6 +14,7 @@ void set_cgboard_id(int board_id);
 int get_cgboard_id(void);
 int cgboard_output_3d_enabled(void);
 void set_cgboard_texture_bank(int);
+void set_cgboard_cpu_wait(int enabled);
 
 READ32_HANDLER( cgboard_dsp_comm_r_ppc );
 WRITE32_HANDLER( cgboard_dsp_comm_w_ppc );

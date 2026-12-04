@@ -41,21 +41,7 @@
     Jet Wave uses the lower board from GTI Club (GN678) and a ZR107 top board.
 */
 
-/*
-    Status:
-
-    - The self test passes and midnrun reaches the attract mode, the course
-      selection and the start of the race, with the 2D layers and the HUD
-      drawn correctly.
-    - The 3D polygons are never drawn during the game: at about frame 480 the
-      PowerPC detects a problem in the DSP handshake and resets the SHARC. After
-      that reboot the SHARC no longer sends display lists to the K001005.
-      The cause is not found yet.
-    - Sometimes the game stops at the "please adjust the steering wheel
-      mechanically" message, depending on the analog input value at boot.
-    - jetwave is untested and the LAN, force feedback and sensors are not
-      emulated.
-*/
+/* Network play, force feedback and cabinet sensors are not emulated. */
 
 #include "driver.h"
 #include "cpu/powerpc/ppc.h"
@@ -89,6 +75,8 @@ static int snd_int_pending, snd_int_enabled;
 /* the 68000 core keeps a single interrupt level, so the pending levels are tracked here */
 static UINT8 sound_ctrl;
 static int sound_irq_pending;
+static mame_timer *sound_timer;
+static int sound_timer_state;
 
 static WRITE32_HANDLER( paletteram32_w )
 {
@@ -172,7 +160,8 @@ VIDEO_UPDATE( midnrun )
 
 	K056832_tilemap_draw_dj(bitmap, cliprect, 1, 0, 0);
 
-	k001005_draw(bitmap, cliprect);
+	if (cgboard_output_3d_enabled())
+		k001005_draw(bitmap, cliprect);
 
 	K056832_tilemap_draw_dj(bitmap, cliprect, 0, 0, 0);
 
@@ -292,10 +281,13 @@ static WRITE32_HANDLER( sysreg_w )
 			{
 				cpunum_set_input_line(PPC_CPU, INPUT_LINE_IRQ0, CLEAR_LINE);
 			}
+			/* probing an absent CG board must not reset the installed DSP */
+			set_cgboard_id((data >> 28) & 3);
 			/* 0x04 = ADCS, 0x02 = ADDI, 0x01 = ADDSCLK */
-			adc083x_clk_write(0, (data >> 24) & 1);
-			adc083x_di_write(0, (data >> 25) & 1);
+			/* latch chip select and data before the sampling edge */
 			adc083x_cs_write(0, (data >> 26) & 1);
+			adc083x_di_write(0, (data >> 25) & 1);
+			adc083x_clk_write(0, (data >> 24) & 1);
 		}
 	}
 }
@@ -461,7 +453,21 @@ static WRITE16_HANDLER( dual539_w )
 	if (ACCESSING_LSB16)
 		K054539_1_w(offset, data);
 	if (ACCESSING_MSB16)
+	{
 		K054539_0_w(offset, data>>8);
+		if (offset == 0x227)
+		{
+			double period = TIME_IN_HZ((38 + (data >> 8)) * (48000.0 / 14400.0) * 2);
+
+			/* the sound program uses this programmable clock to advance its music */
+			timer_adjust(sound_timer, period, 0, period);
+			sound_timer_state = 0;
+		}
+		else if (offset == 0x22f && !(data & 0x2000))
+		{
+			sound_timer_state = 0;
+		}
+	}
 }
 
 /* K056800 sound side */
@@ -519,9 +525,13 @@ static WRITE16_HANDLER( sound_ctrl_w )
 	}
 }
 
-static void k054539_irq_gen(void)
+static void k054539_irq_gen(int param)
 {
-	if (sound_ctrl & 1)
+	if (!(K054539_0_r(0x22f) & 0x20))
+		return;
+
+	sound_timer_state ^= 1;
+	if (sound_timer_state && (sound_ctrl & 1))
 	{
 		sound_irq_pending |= 2;
 		sound_update_irq();
@@ -539,9 +549,7 @@ ADDRESS_MAP_END
 
 static struct K054539interface k054539_interface_1 =
 {
-	REGION_SOUND1,
-	0,
-	k054539_irq_gen
+	REGION_SOUND1
 };
 
 static struct K054539interface k054539_interface_2 =
@@ -609,7 +617,7 @@ INPUT_PORTS_START( midnrun )
 	PORT_BIT( 0xff, IP_ACTIVE_HIGH, IPT_UNUSED )
 
 	PORT_START_TAG("ANALOG1")
-	PORT_BIT( 0xff, 0x80, IPT_PADDLE ) PORT_NAME("Steering Wheel") PORT_MINMAX(0x00,0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(16)
+	PORT_BIT( 0xff, 0x80, IPT_PADDLE ) PORT_NAME("Steering Wheel") PORT_MINMAX(0x00,0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(8)
 
 	PORT_START_TAG("ANALOG2")
 	PORT_BIT( 0xff, 0x00, IPT_PEDAL ) PORT_NAME("Gas Pedal") PORT_MINMAX(0x00,0x80) PORT_SENSITIVITY(25) PORT_KEYDELTA(16)
@@ -700,17 +708,26 @@ static INTERRUPT_GEN( zr107_vblank )
 	cpunum_set_input_line(DSP_CPU, SHARC_INPUT_FLAG1, ASSERT_LINE);
 }
 
+static MACHINE_START( zr107 )
+{
+	sound_timer = timer_alloc(k054539_irq_gen);
+	return 0;
+}
+
 static MACHINE_RESET( zr107 )
 {
 	lanc_status = 0x08;
 	lanc_irq = CLEAR_LINE;
 	ccu_vcth = ccu_vctl = 0;
+	timer_adjust(sound_timer, TIME_NEVER, 0, 0);
+	sound_timer_state = 0;
 	sound_ctrl = 0;
 	sound_irq_pending = 0;
 	snd_int_pending = snd_int_enabled = 0;
 	memset(host_to_snd_regs, 0, sizeof(host_to_snd_regs));
 	memset(snd_to_host_regs, 0, sizeof(snd_to_host_regs));
 
+	set_cgboard_id(0);
 	cpunum_set_input_line(DSP_CPU, INPUT_LINE_RESET, ASSERT_LINE);
 }
 
@@ -731,8 +748,11 @@ static MACHINE_DRIVER_START( zr107 )
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(0)
+	/* the DSP handshake must complete before the next PowerPC timeout check */
+	MDRV_INTERLEAVE(250)
 
 	MDRV_NVRAM_HANDLER(93C46)
+	MDRV_MACHINE_START(zr107)
 	MDRV_MACHINE_RESET(zr107)
 
  	/* video hardware */
@@ -775,14 +795,20 @@ MACHINE_DRIVER_END
 static DRIVER_INIT(zr107)
 {
 	init_konami_cgboard(0, CGBOARD_TYPE_ZR107);
-	sharc_dataram = auto_malloc(0x100000);
+	/* both CPUs run at short intervals, without pausing the host on CG writes */
+	set_cgboard_cpu_wait(0);
+	sharc_dataram = auto_malloc(0x100000 * sizeof(UINT32));
+	memset(sharc_dataram, 0, 0x100000 * sizeof(UINT32));
 	adc083x_init(0, ADC0838, adc0838_callback);
 }
 
 static DRIVER_INIT(jetwave)
 {
 	init_konami_cgboard(0, CGBOARD_TYPE_GTICLUB);
-	sharc_dataram = auto_malloc(0x100000);
+	/* both CPUs run at short intervals, without pausing the host on CG writes */
+	set_cgboard_cpu_wait(0);
+	sharc_dataram = auto_malloc(0x100000 * sizeof(UINT32));
+	memset(sharc_dataram, 0, 0x100000 * sizeof(UINT32));
 	adc083x_init(0, ADC0838, adc0838_callback);
 }
 
@@ -870,6 +896,6 @@ ROM_END
 
 /*****************************************************************************/
 
-GAME( 1995, midnrun,	0,		zr107,	midnrun,	zr107,		ROT0,	"Konami",	"Midnight Run: Road Fighter 2 (EAA, Euro v1.11)", GAME_NOT_WORKING )
+GAME( 1995, midnrun,	0,		zr107,	midnrun,	zr107,		ROT0,	"Konami",	"Midnight Run: Road Fighter 2 (EAA, Euro v1.11)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1996, windheat,	0,		zr107,	midnrun,	zr107,		ROT0,	"Konami",	"Winding Heat", GAME_NOT_WORKING )
-GAME( 1996, jetwave,	0,		jetwave,	jetwave,	jetwave,	ROT0,	"Konami",	"Jet Wave (EAB, Euro v1.04)", GAME_NOT_WORKING )
+GAME( 1996, jetwave,	0,		jetwave,	jetwave,	jetwave,	ROT0,	"Konami",	"Jet Wave (EAB, Euro v1.04)", GAME_IMPERFECT_GRAPHICS )
