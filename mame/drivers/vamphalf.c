@@ -11,6 +11,7 @@
 
     Vamf x1/2                (c) 1999 Danbi / F2 System  (Europe and Korea versions)
     Mission Craft            (c) 2000 Sun                (version 2.7 and 2.4)
+    Mr. Kicker               (c) 2001 SemiCom            (F-E1-16-010 PCB)
     Minigame Cool Collection (c) 1999 SemiCom            (World and Italy versions)
     Super Lup Lup Puzzle     (c) 1999 Omega System       (version 4.0)
     Lup Lup Puzzle           (c) 1999 Omega System       (version 3.0, 2.9 and 1.05)
@@ -986,19 +987,6 @@ DRIVER_INIT( puzlbanga )
 	/* no flipscreen */
 }
 
-GAME( 1999, suplup,     0,        suplup,   common, suplup,     ROT0,  "Omega System",                "Super Lup Lup Puzzle / Zhuan Zhuan Puzzle (version 4.0 / 990518)", 0 ) // also has 'Puzzle Bang Bang' title but it can't be selected
-GAME( 1999, luplup,     suplup,   suplup,   common, luplup,     ROT0,  "Omega System",                "Lup Lup Puzzle / Zhuan Zhuan Puzzle (version 3.0 / 990128)", 0 )
-GAME( 1999, luplup29,   suplup,   suplup,   common, luplup29,   ROT0,  "Omega System",                "Lup Lup Puzzle / Zhuan Zhuan Puzzle (version 2.9 / 990108)", 0 )
-GAME( 1999, luplup10,   suplup,   suplup,   common, luplup10,   ROT0,  "Omega System (Adko license)", "Lup Lup Puzzle / Zhuan Zhuan Puzzle (version 1.05 / 981214)", 0 )
-GAME( 1999, puzlbang,   suplup,   suplup,   common, puzlbang,   ROT0,  "Omega System",                "Puzzle Bang Bang (Korea, version 2.9 / 990108)", 0 ) // Korean only
-GAME( 1999, puzlbanga,  suplup,   suplup,   common, puzlbanga,  ROT0,  "Omega System",                "Puzzle Bang Bang (Korea, version 2.8 / 990106)", 0 ) // Korean only
-GAME( 1999, vamphalf,   0,        vamphalf, common, vamphalf,   ROT0,  "Danbi / F2 System",           "Vamf x1/2 (Europe, version 1.1.0908)", 0 )
-GAME( 1999, vamphalfr1, vamphalf, vamphalf, common, vamphalfr1, ROT0,  "Danbi / F2 System",           "Vamf x1/2 (Europe, version 1.0.0903)", 0 )
-GAME( 1999, vamphalfk,  vamphalf, vamphalf, common, vamphalfk,  ROT0,  "Danbi / F2 System",           "Vamp x1/2 (Korea, version 1.1.0908)", 0 )
-GAME( 2000, misncrft,   0,        misncrft, common, misncrft,   ROT90, "Sun",                         "Mission Craft (version 2.7)", GAME_NO_SOUND )
-GAME( 2000, misncrfta,  misncrft, misncrft, common, misncrfta,  ROT90, "Sun",                         "Mission Craft (version 2.4)", GAME_NO_SOUND )
-GAME( 1999, coolmini,   0,        coolmini, common, coolmini,   ROT0,  "SemiCom",                     "Cool Minigame Collection", 0 )
-GAME( 1999, coolminii,  coolmini, coolmini, common, coolminii,  ROT0,  "SemiCom",                     "Cool Minigame Collection (Italy)", 0 )
 
 
 static UINT32 *aoh_tiles, *aoh_wram, *aoh_palette;
@@ -1008,6 +996,7 @@ static void select_sample_bank(int bank)
 {
 	UINT8 *dest = memory_region(sample_bank_chip ? REGION_SOUND2 : REGION_SOUND1);
 	OKIM6295_set_bank_base(sample_bank_chip, 0);
+	/* Keep the sample table and lower sample area fixed when switching banks. */
 	memcpy(dest + 0x20000, memory_region(REGION_USER2) + (bank & 3) * 0x20000, 0x20000);
 }
 
@@ -1019,7 +1008,7 @@ static MACHINE_RESET( banked_sound )
 	flipscreen = 0;
 }
 
-static WRITE16_HANDLER( dtfamily_bank_w )
+static WRITE16_HANDLER( mrkicker_bank_w )
 {
 	if (ACCESSING_LSB) select_sample_bank(data);
 }
@@ -1046,8 +1035,8 @@ static ADDRESS_MAP_START( mrdig_io, ADDRESS_SPACE_IO, 16 )
 	AM_RANGE(0x500, 0x503) AM_READ(input_port_0_word_r)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( dtfamily_io, ADDRESS_SPACE_IO, 16 )
-	AM_RANGE(0x002, 0x003) AM_WRITE(dtfamily_bank_w)
+static ADDRESS_MAP_START( mrkicker_io, ADDRESS_SPACE_IO, 16 )
+	AM_RANGE(0x002, 0x003) AM_WRITE(mrkicker_bank_w)
 	AM_RANGE(0x200, 0x203) AM_WRITE(flipscreen_w)
 	AM_RANGE(0x300, 0x303) AM_READ(input_port_1_word_r)
 	AM_RANGE(0x304, 0x307) AM_READ(input_port_0_word_r)
@@ -1170,8 +1159,25 @@ MACHINE_DRIVER_END
 static MACHINE_DRIVER_START( dtfamily )
 	MDRV_IMPORT_FROM(coolmini)
 	MDRV_CPU_MODIFY("main")
-	MDRV_CPU_IO_MAP(dtfamily_io, 0)
+	MDRV_CPU_IO_MAP(mrkicker_io, 0)
 	MDRV_MACHINE_RESET(banked_sound)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START( mrkicker )
+	MDRV_IMPORT_FROM(common)
+	MDRV_CPU_MODIFY("main")
+	MDRV_CPU_IO_MAP(mrkicker_io, 0)
+	MDRV_MACHINE_RESET(banked_sound)
+	MDRV_FRAMES_PER_SECOND(7000000.0 / (448 * 264))
+	MDRV_VISIBLE_AREA(31, 350, 16, 251)
+	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
+	MDRV_SOUND_ADD(YM2151, 28000000 / 8)
+	MDRV_SOUND_ROUTE(0, "left", 1.0)
+	MDRV_SOUND_ROUTE(1, "right", 1.0)
+	MDRV_SOUND_ADD(OKIM6295, 28000000 / 16 / 132)
+	MDRV_SOUND_CONFIG(okim6295_interface_region_1)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 1.0)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 1.0)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START( aoh )
@@ -1213,6 +1219,21 @@ static DRIVER_INIT( toyland ) { puzzle_init(0x780d8, 0x130c2, 0); }
 static DRIVER_INIT( dtfamily )
 {
 	puzzle_init(0xcc2a8, 0x12fa6, 0);
+	sample_bank_chip = 0;
+}
+
+static READ16_HANDLER( mrkicker_idle_r )
+{
+	if (activecpu_get_pc() == 0x41ec6)
+		activecpu_eat_cycles(50);
+	return wram[0x63fc0 / 2];
+}
+
+static DRIVER_INIT( mrkicker )
+{
+	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x63fc0, 0x63fc1, 0, 0, mrkicker_idle_r);
+	palshift = 0;
+	flip_bit = 1;
 	sample_bank_chip = 0;
 }
 
@@ -1317,6 +1338,20 @@ ROM_START( dtfamily )
 
 	ROM_REGION( 0x80000, REGION_USER2, 0 )
 	ROM_LOAD( "vrom1", 0x00000, 0x80000, CRC(4aacaef3) SHA1(c079170dc0ba0b91b1780cd175dc38151d640ff0) )
+
+	ROM_REGION( 0x40000, REGION_SOUND1, ROMREGION_ERASE00 )
+ROM_END
+
+ROM_START( mrkicker )
+	ROM_REGION16_BE( 0x100000, REGION_USER1, ROMREGION_ERASE00 )
+	ROM_LOAD( "3-semicom.rom2", 0x080000, 0x080000, CRC(3f7fa08b) SHA1(dbffd44d8387e6ed1a4b5ec85ccf64d69a108d88) )
+
+	ROM_REGION( 0x800000, REGION_GFX1, ROMREGION_DISPOSE )
+	ROM_LOAD32_WORD( "roml00", 0x000000, 0x200000, CRC(c677aac3) SHA1(356073a29260e8e6c29dd12b2113b30140c6108c) )
+	ROM_LOAD32_WORD( "romh00", 0x000002, 0x200000, CRC(b6337d4a) SHA1(2f46e2933af7fd0f71083900d5e6e4f602ab4c66) )
+
+	ROM_REGION( 0x80000, REGION_USER2, 0 )
+	ROM_LOAD( "11-semicom.vrom1", 0x000000, 0x080000, CRC(e8141fcd) SHA1(256fd1987030e0a1df0a66a228c1fea996cda686) )
 
 	ROM_REGION( 0x40000, REGION_SOUND1, ROMREGION_ERASE00 )
 ROM_END
@@ -1438,18 +1473,26 @@ ROM_START( toyland )
 
 ROM_END
 
-GAME( 2001, aoh, 0, aoh, aoh, aoh, ROT0, "Unico", "Age Of Heroes - Silkroad 2 (v0.63 - 2001/02/07)", 0 )
-
-GAME( 2001, dtfamily, 0, dtfamily, common, dtfamily, ROT0, "SemiCom", "Diet Family", 0 )
-
+GAME( 1999, coolmini,   0,        coolmini, common, coolmini,   ROT0,  "SemiCom",                     "Cool Minigame Collection", 0 )
+GAME( 1999, coolminii,  coolmini, coolmini, common, coolminii,  ROT0,  "SemiCom",                     "Cool Minigame Collection (Italy)", 0 )
 GAME( 1999, jmpbreak, 0, jmpbreak, common, jmpbreak, ROT0, "F2 System", "Jumping Break (set 1)", 0 )
 GAME( 1999, jmpbreaka, jmpbreak, jmpbreak, common, jmpbreaka, ROT0, "F2 System", "Jumping Break (set 2)", 0 )
-
-GAME( 2000, mrdig, 0, mrdig, common, mrdig, ROT0, "Sun", "Mr. Dig", 0 )
-
+GAME( 1999, poosho, 0, jmpbreak, common, poosho, ROT0, "F2 System", "Poosho Poosho", 0 )
 GAME( 1999, newxpang, 0, newxpang, common, newxpang, ROT0, "F2 System", "New Cross Pang (set 1)", 0 )
 GAME( 1999, newxpanga, newxpang, jmpbreak, common, newxpanga, ROT0, "F2 System", "New Cross Pang (set 2)", 0 )
-
-GAME( 1999, poosho, 0, jmpbreak, common, poosho, ROT0, "F2 System", "Poosho Poosho", 0 )
-
+GAME( 1999, suplup,     0,        suplup,   common, suplup,     ROT0,  "Omega System",                "Super Lup Lup Puzzle / Zhuan Zhuan Puzzle (version 4.0 / 990518)", 0 ) // also has 'Puzzle Bang Bang' title but it can't be selected
+GAME( 1999, luplup,     suplup,   suplup,   common, luplup,     ROT0,  "Omega System",                "Lup Lup Puzzle / Zhuan Zhuan Puzzle (version 3.0 / 990128)", 0 )
+GAME( 1999, luplup29,   suplup,   suplup,   common, luplup29,   ROT0,  "Omega System",                "Lup Lup Puzzle / Zhuan Zhuan Puzzle (version 2.9 / 990108)", 0 )
+GAME( 1999, luplup10,   suplup,   suplup,   common, luplup10,   ROT0,  "Omega System (Adko license)", "Lup Lup Puzzle / Zhuan Zhuan Puzzle (version 1.05 / 981214)", 0 )
+GAME( 1999, puzlbang,   suplup,   suplup,   common, puzlbang,   ROT0,  "Omega System",                "Puzzle Bang Bang (Korea, version 2.9 / 990108)", 0 ) // Korean only
+GAME( 1999, puzlbanga,  suplup,   suplup,   common, puzlbanga,  ROT0,  "Omega System",                "Puzzle Bang Bang (Korea, version 2.8 / 990106)", 0 ) // Korean only
+GAME( 1999, vamphalf,   0,        vamphalf, common, vamphalf,   ROT0,  "Danbi / F2 System",           "Vamf x1/2 (Europe, version 1.1.0908)", 0 )
+GAME( 1999, vamphalfr1, vamphalf, vamphalf, common, vamphalfr1, ROT0,  "Danbi / F2 System",           "Vamf x1/2 (Europe, version 1.0.0903)", 0 )
+GAME( 1999, vamphalfk,  vamphalf, vamphalf, common, vamphalfk,  ROT0,  "Danbi / F2 System",           "Vamp x1/2 (Korea, version 1.1.0908)", 0 )
+GAME( 2000, misncrft,   0,        misncrft, common, misncrft,   ROT90, "Sun",                         "Mission Craft (version 2.7)", GAME_NO_SOUND )
+GAME( 2000, misncrfta,  misncrft, misncrft, common, misncrfta,  ROT90, "Sun",                         "Mission Craft (version 2.4)", GAME_NO_SOUND )
+GAME( 2000, mrdig, 0, mrdig, common, mrdig, ROT0, "Sun", "Mr. Dig", 0 )
+GAME( 2001, dtfamily, 0, dtfamily, common, dtfamily, ROT0, "SemiCom", "Diet Family", 0 )
+GAME( 2001, mrkicker, 0, mrkicker, common, mrkicker, ROT0, "SemiCom", "Mr. Kicker (F-E1-16-010 PCB)", 0 )
 GAME( 2001, toyland, 0, coolmini, common, toyland, ROT0, "SemiCom", "Toy Land Adventure", 0 )
+GAME( 2001, aoh, 0, aoh, aoh, aoh, ROT0, "Unico", "Age Of Heroes - Silkroad 2 (v0.63 - 2001/02/07)", 0 )
