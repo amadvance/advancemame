@@ -38433,13 +38433,13 @@
 :dharma:00010000:40DD05:00000050:FFFFFFFF:Infinite Time
 
 ; [ Diamond Run ]
-:diamond:00000000:049C:00000006:FFFFFFFF:Infinite Lives
-:diamond:00000000:049B:00000005:FFFFFFFF:Start on level 5
-:diamond:00000000:049B:0000000A:FFFFFFFF:Start on level 10
-:diamond:00000001:1000:00000000:FFFFFFFF:Need 1 Diamond Now!
-:diamond:00010001:1001:00000000:FFFFFFFF:Need 1 Diamond Now! (2/2)
-:diamond:00000000:1001:00000000:FFFFFFFF:Need 1 Diamond Only
-:diamond:00010000:1000:00000000:FFFFFFFF:Need 1 Diamond Only (2/2)
+:diamrun:00000000:049C:00000006:FFFFFFFF:Infinite Lives
+:diamrun:00000000:049B:00000005:FFFFFFFF:Start on level 5
+:diamrun:00000000:049B:0000000A:FFFFFFFF:Start on level 10
+:diamrun:00000001:1000:00000000:FFFFFFFF:Need 1 Diamond Now!
+:diamrun:00010001:1001:00000000:FFFFFFFF:Need 1 Diamond Now! (2/2)
+:diamrun:00000000:1001:00000000:FFFFFFFF:Need 1 Diamond Only
+:diamrun:00010000:1000:00000000:FFFFFFFF:Need 1 Diamond Only (2/2)
 
 ; [ Die Hard Arcade (UET 960515 V1.000) ]
 :diehard:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1

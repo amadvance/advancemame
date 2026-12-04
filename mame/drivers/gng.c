@@ -200,7 +200,7 @@ GNG_COMMON
 	PORT_DIPSETTING(	0x00, DEF_STR( On ) )
 INPUT_PORTS_END
 
-INPUT_PORTS_START( diamond )
+INPUT_PORTS_START( diamrun )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_START2 )
@@ -580,7 +580,7 @@ ROM_START( makaimug )
 	ROM_LOAD( "63s141.2e",    0x0100, 0x0100, CRC(4a1285a4) SHA1(5018c3950b675af58db499e2883ecbc55419b491) )  /* priority (not used) */
 ROM_END
 
-ROM_START( diamond )
+ROM_START( diamrun )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )
 	ROM_LOAD( "d3o",          0x04000, 0x4000, CRC(ba4bf9f1) SHA1(460e01f5ba9cd0c76d1a2ea1e66e9ad49ef1e13b) ) /* 4000-5fff is page 4 */
 	ROM_LOAD( "d3",           0x08000, 0x8000, CRC(f436d6fa) SHA1(18287ac51e717ea2ba9b307a738f76735120f21b) )
@@ -2203,14 +2203,14 @@ ROM_START( makknightgenh )
 ROM_END
 
 
-static READ8_HANDLER( diamond_hack_r )
+static READ8_HANDLER( diamrun_hack_r )
 {
 	return 0;
 }
 
-static DRIVER_INIT( diamond )
+static DRIVER_INIT( diamrun )
 {
-	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x6000, 0x6000, 0, 0, diamond_hack_r);
+	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x6000, 0x6000, 0, 0, diamrun_hack_r);
 }
 
 
@@ -2292,5 +2292,5 @@ GAME( 2026, makmaidencenh, gngmaiden, gng, makaimur, 0, ROT0, "GoodLuckTrying / 
 GAME( 2026, makknightcenh, gngknight, gng, makaimur, 0, ROT0, "GoodLuckTrying / Poody", "Makaimura - Knight Artoria Edition (Enhanced) (Japan revision C)", 0 )
 GAME( 2026, makmaidengenh, gngmaiden, gng, makaimur, 0, ROT0, "GoodLuckTrying / Poody", "Makaimura - Maiden Artoria Edition (Enhanced) (Japan revision G)", 0 )
 GAME( 2026, makknightgenh, gngknight, gng, makaimur, 0, ROT0, "GoodLuckTrying / Poody", "Makaimura - Knight Artoria Edition (Enhanced) (Japan revision G)", 0 )
-GAME( 1989, diamond,  0,   gng, diamond,  diamond, ROT0, "KH Video", "Diamond Run", 0 )
+GAME( 1989, diamrun,  0,   gng, diamrun,  diamrun, ROT0, "KH Video", "Diamond Run", 0 )
 

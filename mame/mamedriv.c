@@ -2535,7 +2535,7 @@ V-V                           TP-027
 	DRIVER( makknightcenh )
 	DRIVER( makmaidengenh )
 	DRIVER( makknightgenh )
-	DRIVER( diamond )	/* (c) 1989 KH Video (NOT A CAPCOM GAME but runs on GnG hardware) */
+	DRIVER( diamrun )	/* (c) 1989 KH Video (NOT A CAPCOM GAME but runs on GnG hardware) */
 	DRIVER( gunsmoke )	/* 11/1985 (c) 1985 (World) */
 	DRIVER( gunsmoku )	/* 11/1985 (c) 1985 + Romstar (US) */
 	DRIVER( gunsmoka )	/* 11/1985 (c) 1985 (US) */

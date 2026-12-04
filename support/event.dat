@@ -589,7 +589,7 @@ gberet:
 zerocoin:0:db1f:match:ff:00
 demomode:0:db1e:match:ff:00
 
-diamond:
+diamrun:
 zerocoin:0:04a5:match:ff:00
 demomode:0:049b:match:ff:00
 
