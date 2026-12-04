@@ -1149,8 +1149,8 @@ static MACHINE_DRIVER_START( rastersp )
 	MDRV_CPU_ADD_TAG("maincpu", I486, 33330000)
 	MDRV_CPU_PROGRAM_MAP(cpu_map, 0)
 	MDRV_CPU_IO_MAP(io_map, 0)
-	/* The DSP core consumes instruction cycles, two oscillator clocks each. */
-	MDRV_CPU_ADD_TAG("dsp", TMS32031, 33330000 / 2)
+	/* The DSP core accounts for two oscillator clocks per instruction cycle. */
+	MDRV_CPU_ADD_TAG("dsp", TMS32031, 33330000)
 	MDRV_CPU_CONFIG(tms_config)
 	MDRV_CPU_VBLANK_INT(vblank_irq, 1)
 	MDRV_CPU_PROGRAM_MAP(dsp_map, 0)
