@@ -3334,6 +3334,60 @@
     },
     {
       "shortnames": [
+        "aerofgtsg"
+      ],
+      "title": "Aero Fighters Special",
+      "year": 2011,
+      "developer": "bootleg",
+      "publisher": "Arcade MOD BIOS",
+      "category": "bootleg",
+      "genre": "Shooter",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": "VER 1.00G",
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Aero Fighters",
+      "variants": [
+        {
+          "shortname": "aerofgtsg",
+          "title": "Aero Fighters Special (VER 1.00G)",
+          "region": "North America",
+          "language": "English",
+          "version": "(VER 1.00G)"
+        }
+      ],
+      "description": "Aero Fighters Special is the international arcade version of Video System's 1996 Sonic Wings Special, a vertically scrolling shooter that revisits the aircraft, pilots and settings of the earlier Aero Fighters games. Twelve pilots representing six teams join Project Blue in its campaign against the Fata Morgana organization. Each aircraft has its own armament, and the familiar combination of upgradeable guns and limited-use bombs supports both solo and simultaneous two-player play.\n\nOnly seven of the ten available stages appear in a single run, with performance determining the later destinations and final encounter. Bosses that escape can trigger failure endings, while successful runs reveal character-specific conclusions. Score items become more valuable the longer they remain uncollected, rewarding players willing to risk delaying their collection.\n\nThe VER 1.00G edition is an unofficial 2011 conversion for the Taito G-Net platform using the Arcade MOD BIOS, rather than a new installment developed by Video System.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Sonic_Wings_Special"
+        },
+        {
+          "type": "reference",
+          "url": "https://tcrf.net/Aero_Fighters_Special"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=aerofgtsg&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "afighter"
       ],
       "title": "Action Fighter",
@@ -15422,6 +15476,223 @@
     },
     {
       "shortnames": [
+        "bbh"
+      ],
+      "title": "Big Buck Hunter",
+      "year": 2000,
+      "developer": "Incredible Technologies",
+      "publisher": "Incredible Technologies",
+      "category": "original",
+      "genre": "Shooter",
+      "platform": "Arcade",
+      "players": 1,
+      "release_status": "released",
+      "version": "v1.00.14",
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Big Buck Hunter",
+      "variants": [
+        {
+          "shortname": "bbh",
+          "title": "Big Buck Hunter (v1.00.14)",
+          "region": "North America",
+          "language": "English",
+          "version": "(v1.00.14)"
+        }
+      ],
+      "description": "Released in December 2000, Big Buck Hunter, developed by Play Mechanix and published by Incredible Technologies, established a successful arcade franchise by translating recreational deer hunting into a fast, first-person shooting competition. Players choose a region of the United States and use a pump-action optical shotgun controller to hunt across a selection of stands. Deer scatter as each scene begins, leaving only a brief opportunity to identify and hit the antlered male without shooting a doe. A missed buck or a shot that hits a doe counts as a miss, with three misses ending the game.\n\nSuccessful hunts lead to bonus shooting events involving targets such as birds and clay pigeons. Unlike the later installments, the original game presents a single buck to be taken at each stand. Its approachable controls and short bursts of action made the concept particularly well suited to the bars and other social venues that had already embraced Incredible Technologies' Golden Tee series.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Big_Buck_Hunter"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=bbh&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/iteagle.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "bbh2sp",
+        "bbh2spa",
+        "bbh2spb"
+      ],
+      "title": "Big Buck Hunter II - Sportsman's Paradise",
+      "year": 2004,
+      "developer": "Incredible Technologies",
+      "publisher": "Incredible Technologies",
+      "category": "original",
+      "genre": "Shooter",
+      "platform": "Arcade",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Big Buck Hunter",
+      "variants": [
+        {
+          "shortname": "bbh2sp",
+          "title": "Big Buck Hunter II - Sportsman's Paradise (v2.02.11)",
+          "region": "North America",
+          "language": "English",
+          "version": "v2.02.11"
+        },
+        {
+          "shortname": "bbh2spa",
+          "parent_shortname": "bbh2sp",
+          "title": "Big Buck Hunter II - Sportsman's Paradise (v2.02.09)",
+          "year": 2003,
+          "region": "North America",
+          "language": "English",
+          "version": "v2.02.09"
+        },
+        {
+          "shortname": "bbh2spb",
+          "parent_shortname": "bbh2sp",
+          "title": "Big Buck Hunter II - Sportsman's Paradise (v2.02.08)",
+          "year": 2003,
+          "region": "North America",
+          "language": "English",
+          "version": "v2.02.08"
+        }
+      ],
+      "description": "Big Buck Hunter II: Sportsman's Paradise, introduced in 2002 by Play Mechanix and Incredible Technologies, expands the pump-action lightgun hunting formula beyond the original American deer hunts. Canadian locations introduce elk, and a larger selection of outdoor scenes presents animals under changing lighting and weather conditions. Players try to take up to three male animals at each stand without hitting a doe or cow, with bonus events providing a change of pace through moving targets and clay shooting.\n\nThe sequel also brought networked tournament competition to the series through Incredible Technologies' ITNet service, allowing scores from different venues to be compared. Up to four local participants could compete in turn using the same gun. The v2.02.11 edition represents a later software revision from 2004.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=bbh2sp&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/iteagle.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "bbhcotw"
+      ],
+      "title": "Big Buck Hunter Call of the Wild",
+      "year": 2006,
+      "developer": "Incredible Technologies",
+      "publisher": "Incredible Technologies",
+      "category": "original",
+      "genre": "Shooter",
+      "platform": "Arcade",
+      "players": 1,
+      "release_status": "released",
+      "version": "v3.02.5",
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Big Buck Hunter",
+      "variants": [
+        {
+          "shortname": "bbhcotw",
+          "title": "Big Buck Hunter Call of the Wild (v3.02.5)",
+          "region": "North America",
+          "language": "English",
+          "version": "(v3.02.5)"
+        }
+      ],
+      "description": "Big Buck Hunter 2006: Call of the Wild is a major expansion of the early Big Buck Hunter series, introduced in 2005 and offered both as a complete machine and as an upgrade. It adds antelope to the existing deer and elk hunts and greatly expands the selection of North American hunting scenes, including situations set in rain, fog, snow and darkness. The pump-action optical gun is used to shoot up to three male animals per stand while avoiding females.\n\nA dedicated Bonus Only mode allows players to concentrate on the shooting-gallery events instead of following a regular hunt. The game also extends the Hunt Club and tournament features and supports turn-taking competition for as many as four local players. Call of the Wild marks the end of the franchise's original Incredible Technologies era.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=bbhcotw&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/iteagle.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "bbhsc",
+        "bbhsca"
+      ],
+      "title": "Big Buck Hunter - Shooter's Challenge",
+      "year": 2002,
+      "developer": "Incredible Technologies",
+      "publisher": "Incredible Technologies",
+      "category": "original",
+      "genre": "Shooter",
+      "platform": "Arcade",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Big Buck Hunter",
+      "variants": [
+        {
+          "shortname": "bbhsc",
+          "title": "Big Buck Hunter - Shooter's Challenge (v1.60.01)",
+          "region": "North America",
+          "language": "English",
+          "version": "v1.60.01"
+        },
+        {
+          "shortname": "bbhsca",
+          "parent_shortname": "bbhsc",
+          "title": "Big Buck Hunter - Shooter's Challenge (v1.50.07)",
+          "region": "North America",
+          "language": "English",
+          "version": "v1.50.07"
+        }
+      ],
+      "description": "Big Buck Hunter: Shooter's Challenge is a 2002 expansion of the original arcade hunting game, also known as Big Buck Hunter v1.5. Its most consequential change is that as many as three bucks can be shot in each hunting stand, placing greater emphasis on rapid aiming and working the pump-action gun between shots. Shooting a doe remains a costly mistake.\n\nThe update introduces more hunting scenes, improved presentation and expanded bonus opportunities, with hunts taking place in daylight, twilight and darkness. It retains the original game's first-person perspective and single optical shotgun cabinet while increasing the scoring potential of a successful stand.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=bbhsc&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/iteagle.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "bbmanw",
         "bbmanwj",
         "bbmanwja",
@@ -23648,6 +23919,50 @@
     },
     {
       "shortnames": [
+        "brvbladeg"
+      ],
+      "title": "Brave Blade",
+      "year": 2011,
+      "developer": "bootleg",
+      "publisher": "Arcade MOD BIOS",
+      "category": "bootleg",
+      "genre": "Shooter",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": "VER 1.40G",
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "brvbladeg",
+          "title": "Brave Blade (VER 1.40G)",
+          "language": "Chinese",
+          "version": "(VER 1.40G)"
+        }
+      ],
+      "description": "Brave Blade is a vertically scrolling shooter by Eighting/Raizing, originally released around 2000 and notable as the studio's first polygonal shoot 'em up. Its fantasy-themed fighters can transform from aircraft into armored mechanical knights, trading conventional ranged fire for powerful sword attacks. Holding the transformation control also deploys a protective guard that consumes energy as it absorbs enemy shots.\n\nRaizing's characteristic medal-chaining system takes an unusual form here: a knight can strike falling medals with its melee weapon to increase their point value before collecting them. Pursuing high scores therefore involves juggling valuable items while managing the risks of incoming fire and a depleted guard.\n\nVER 1.40G is the unofficial 2011 Arcade MOD BIOS adaptation for Taito G-Net hardware, distinct from the original Eighting/Raizing arcade board.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=brvbladeg&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "bshark",
         "bsharkj",
         "bsharkjjs",
@@ -27609,6 +27924,51 @@
     },
     {
       "shortnames": [
+        "carnking"
+      ],
+      "title": "Carnival King",
+      "year": 2002,
+      "developer": "Incredible Technologies",
+      "publisher": "Incredible Technologies",
+      "category": "original",
+      "genre": "Shooter",
+      "platform": "Arcade",
+      "players": 1,
+      "release_status": "released",
+      "version": "v1.00.11",
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "carnking",
+          "title": "Carnival King (v1.00.11)",
+          "region": "North America",
+          "language": "English",
+          "version": "(v1.00.11)"
+        }
+      ],
+      "description": "Carnival King is a 2002 optical-gun shooting gallery from Incredible Technologies, styled after the midway attractions of traditional amusement parks. Players visit Arcadia, Dreamland and Lagoon Park, each offering a succession of timed challenges involving targets such as bottles, ducks and stars. Events including Animal Match, Cluster Buster and Knock 'Em Over emphasize different combinations of speed, target recognition and accuracy. A sufficiently strong score earns access to a bonus event. Its colorful, nonviolent presentation distinguishes it from the combat and hunting themes more commonly associated with arcade lightgun games.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=carnking&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/iteagle.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "carpolo"
       ],
       "title": "Car Polo",
@@ -30255,6 +30615,60 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/marineb.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "chaoshea",
+        "chaosheaj"
+      ],
+      "title": "Chaos Heat",
+      "year": 1998,
+      "developer": "Taito",
+      "publisher": "Taito",
+      "category": "original",
+      "genre": "Platform",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "chaoshea",
+          "title": "Chaos Heat (V2.09O 1998/10/02 17:00)",
+          "region": "North America",
+          "language": "English",
+          "version": "V2.09O"
+        },
+        {
+          "shortname": "chaosheaj",
+          "parent_shortname": "chaoshea",
+          "title": "Chaos Heat (V2.08J 1998/09/25 17:00)",
+          "region": "North America",
+          "language": "English",
+          "version": "V2.08J"
+        }
+      ],
+      "description": "Chaos Heat is a 1998 overhead third-person action game from Taito that combines arcade gun combat with the imagery of survival horror. An investigation into an unexplained thermal reaction takes three selectable specialists, Mitsuki, Rick and VOGT, into a biotechnology laboratory on an isolated island. The facility is overrun by mutated creatures, including grotesque humanoids and giant insects.\n\nPlayers advance through the complex by clearing infested areas, obtaining access cards and dealing with security systems. Each specialist has a distinct weapon with normal and charged attacks, supplemented by special cartridges such as gas and napalm. A second player can join the operation, and the game's completion rating determines access to its best ending. Chaos Heat is historically significant as the first release for Taito's G-Net arcade system, which used interchangeable flash-memory cards rather than conventional fixed game ROM boards.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=chaoshea&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
         }
       ],
       "confidence": "verified",
@@ -33819,6 +34233,43 @@
     },
     {
       "shortnames": [
+        "coh1002t"
+      ],
+      "title": "Taito G NET",
+      "year": 1999,
+      "developer": "Taito",
+      "publisher": "Taito",
+      "category": "original",
+      "genre": "System",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": null,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "coh1002t",
+          "title": "Taito G NET (COH-1002T)"
+        }
+      ],
+      "description": "COH-1002T is the BIOS designation for the Sony ZN-1-based version of Taito's G-Net arcade platform, cataloged in 1999. The system combines a PlayStation-derived MIPS processor and polygon-rendering hardware with Taito's own flash-memory and peripheral circuitry. Its interchangeable PCMCIA storage cards provide a compact distribution medium, while onboard flash memory participates in the startup and loading process.\n\nThe G-Net architecture also incorporates manufacturer-specific security devices and supports an expanded audio subsystem built around a Panasonic MN10200-family controller, Zoom ZSG-2 sample hardware and a Texas Instruments TMS57002 digital signal processor. COH-1002T identifies the earlier Sony motherboard architecture within the G-Net family, distinct from the ZN-2-based COH-3002T.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "coh1002v"
       ],
       "title": "Video System ZN-1",
@@ -33883,18 +34334,24 @@
       "shortnames": [
         "coh3002t"
       ],
-      "title": "Taito GNET BIOS",
-      "year": 1997,
-      "developer": "Sony/Taito",
-      "publisher": "Sony/Taito",
+      "title": "Taito G NET",
+      "year": 1998,
+      "developer": "Taito",
+      "publisher": "Taito",
       "category": "original",
       "genre": "System",
-      "platform": "Arcade",
+      "platform": "Sony ZN-1 / ZN-2",
       "players": null,
       "release_status": "released",
       "version": null,
       "parent_shortname": null,
       "original_game": null,
+      "variants": [
+        {
+          "shortname": "coh3002t",
+          "title": "Taito G NET (COH-3002T)"
+        }
+      ],
       "description": "Taito G-NET is a 1998 arcade platform built around Sony's ZN-2 PlayStation-derived motherboard and Taito's own storage and audio boards. The main assembly provides the CPU, graphics hardware, sound processing unit, RAM, EEPROM, BIOS, and interfaces; a separate FC board supplies flash memory and additional sound circuitry, and a CD board connects to removable PCMCIA media. On startup, the system checks the inserted card and can transfer its contents to onboard flash storage before execution. The COH-3002T firmware set includes motherboard boot code and G-NET flash-loader revisions. Optional communication and save boards broadened the machine's configuration possibilities.",
       "trivia": [],
       "tips": [],
@@ -33904,7 +34361,7 @@
         {
           "type": "source_code",
           "url": null,
-          "path": "mame/drivers/coh3002t.c"
+          "path": "mame/drivers/zn.c"
         }
       ],
       "confidence": "verified",
@@ -47167,7 +47624,7 @@
       "version": null,
       "parent_shortname": null,
       "original_game": null,
-      "description": "Diamond Run (1989), by KH Video, is an underground puzzle game in the Boulder Dash tradition. Players excavate passages and collect the required diamonds on each screen while avoiding spiders, dangerous faces and rocks that tumble when unsupported. Environmental objects complicate the route: green stones can explode near enemies, red balls detonate on impact, and some walls can be destroyed while others remain solid.\n\nProgress requires planning around gravity and enemy movement rather than simply moving toward the nearest gem, since the same falling objects that threaten the player can also eliminate enemies and reveal more diamonds.",
+      "description": "Diamond Run is a 1989 arcade puzzle game by KH Video inspired by First Star Software's Boulder Dash and implemented on hardware derived from Capcom's Ghosts'n Goblins. Players tunnel through underground chambers to collect the required number of diamonds and open an exit to the next cave. Gravity governs the rocks above excavated spaces, allowing them to crush pursuing enemies as readily as the player. Spiders, hostile red faces, explosive objects and destructible walls make planning a safe route as important as moving quickly. Defeated creatures can also yield additional diamonds.",
       "trivia": [],
       "tips": [],
       "scoring": [],
@@ -55859,7 +56316,7 @@
       "shortnames": [
         "ejanhs"
       ],
-      "title": "E-Jan High School",
+      "title": "E Jong High School",
       "year": 1996,
       "developer": "Seibu Kaihatsu",
       "publisher": "Seibu Kaihatsu",
@@ -55875,7 +56332,7 @@
       "variants": [
         {
           "shortname": "ejanhs",
-          "title": "E-Jan High School (Japan)",
+          "title": "E Jong High School (Japan)",
           "region": "Japan",
           "language": "Japanese",
           "version": "(Japan)"
@@ -55941,6 +56398,61 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/stv.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "ejsakura",
+        "ejsakura12"
+      ],
+      "title": "E-Jan Sakurasou",
+      "year": 1999,
+      "developer": "Seibu Kaihatsu",
+      "publisher": "Seibu Kaihatsu",
+      "category": "original",
+      "genre": "Tabletop * Mature *",
+      "platform": "Seibu SPI",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "E-Jan",
+      "variants": [
+        {
+          "shortname": "ejsakura",
+          "title": "E-Jan Sakurasou (Japan, SYS386F V2.0)",
+          "region": "Japan",
+          "language": "English",
+          "version": "V2.0"
+        },
+        {
+          "shortname": "ejsakura12",
+          "parent_shortname": "ejsakura",
+          "title": "E-Jan Sakurasou (Japan, SYS386F V1.2)",
+          "region": "Japan",
+          "language": "English",
+          "version": "V1.2"
+        }
+      ],
+      "description": "E-Jan Sakurasou is a Japanese arcade mahjong game released by Seibu Kaihatsu in September 1999. Set around a boarding house, it presents a succession of female opponents in two-player Japanese mahjong matches against the computer. Players construct winning tile combinations, with the game's scoring and progression built around the value of completed hands. Special advantages supplement the standard tile play, and victories are accompanied by adult-oriented illustrated scenes. The subtitle advertises vacancies at Sakura House, while the title also plays on Japanese mahjong terminology. The game uses Seibu's SYS386F hardware with an Intel 386-family processor and Yamaha YMZ280B sound chip.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=ejsakura&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/seibuspi.c"
         }
       ],
       "confidence": "verified",
@@ -60352,7 +60864,7 @@
       "category": "original",
       "genre": "Sports",
       "platform": "Arcade",
-      "players": 2,
+      "players": 1,
       "release_status": "released",
       "version": null,
       "parent_shortname": null,
@@ -60407,7 +60919,7 @@
       "category": "original",
       "genre": "Sports",
       "platform": "Arcade",
-      "players": 2,
+      "players": 1,
       "release_status": "released",
       "version": null,
       "parent_shortname": null,
@@ -60464,7 +60976,7 @@
       "category": "original",
       "genre": "Sports",
       "platform": "Arcade",
-      "players": 2,
+      "players": 1,
       "release_status": "released",
       "version": null,
       "parent_shortname": null,
@@ -63301,6 +63813,51 @@
     },
     {
       "shortnames": [
+        "flamegung"
+      ],
+      "title": "Flame Gunner",
+      "year": 2011,
+      "developer": "bootleg",
+      "publisher": "Arcade MOD BIOS",
+      "category": "bootleg",
+      "genre": "Shooter",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": "VER 1.40G",
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "flamegung",
+          "title": "Flame Gunner (VER 1.40G)",
+          "region": "North America",
+          "language": "English",
+          "version": "(VER 1.40G)"
+        }
+      ],
+      "description": "Flame Gunner is a third-person arcade shooter originally released by GAPS in 1999. Three selectable operatives, Falcon, Talia and Kai, battle through a terrorist-controlled space facility, where each encounter assigns a specific objective before the next section opens. The joystick-controlled characters fight enemies and bosses against pre-rendered scenery, and two players can cooperate to complete the mission. The VER 1.40G release is an unofficial 2011 port to Taito G-Net using the Arcade MOD BIOS, not the original GAPS arcade release.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=flamegung&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "flapchck"
       ],
       "title": "Flappy Chicken",
@@ -63514,6 +64071,51 @@
       "research_notes": [
         "Exact release year is not established."
       ]
+    },
+    {
+      "shortnames": [
+        "flipmaze"
+      ],
+      "title": "Flip Maze",
+      "year": 1999,
+      "developer": "MOSS / Taito",
+      "publisher": "MOSS / Taito",
+      "category": "original",
+      "genre": "Puzzle",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": "V2.04J",
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "flipmaze",
+          "title": "Flip Maze (V2.04J 1999/09/02 20:00)",
+          "region": "North America",
+          "language": "English",
+          "version": "(V2.04J 1999/09/02 20:00)"
+        }
+      ],
+      "description": "Flip Maze is a 1999 puzzle game developed by MOSS and published by Taito for its G-Net platform. Rather than dropping pieces from above, players move a character around a seven-by-six grid of cards, picking up, exchanging and discarding them to align at least three exposed matching symbols. Clearing a line reveals neighboring face-down cards, potentially triggering further matches and chain bonuses.\n\nTransparent obstacles enter the playfield from above and gradually restrict the character's movement. They can be pushed into free spaces or destroyed by clearing the cards beneath them, but the game ends if the advancing obstacles force the character out of the bottom of the field. The character-based movement and concealed cards give this two-player-capable matching puzzle a distinctive spatial element.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=flipmaze&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
     },
     {
       "shortnames": [
@@ -65601,6 +66203,51 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/tecmo16.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "ftimpactg"
+      ],
+      "title": "Fighters' Impact",
+      "year": 2011,
+      "developer": "bootleg",
+      "publisher": "Arcade MOD BIOS",
+      "category": "bootleg",
+      "genre": "Fighter",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": "VER 2.10G",
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "ftimpactg",
+          "title": "Fighters' Impact (VER 2.10G)",
+          "region": "North America",
+          "language": "English",
+          "version": "(VER 2.10G)"
+        }
+      ],
+      "description": "Fighters' Impact is a polygonal fighting game developed by Polygon Magic with Taito in 1996, during the rapid expansion of three-dimensional arcade fighters. Its characters have multiple martial-arts styles that alter their techniques and appearance, giving individual fighters a wider repertoire than a fixed move list might suggest. Its distinctive Motion Slide Combo system allows players to develop their own attack sequences, although repeating moves within a chain can leave a fighter vulnerable.\n\nThe original game later received the revised Fighters' Impact A and provided the foundation for Polygon Magic's PlayStation fighter Vs. The VER 2.10G edition is an unofficial 2011 Taito G-Net conversion using the Arcade MOD BIOS; the version number identifies the converted release rather than the date of the original fighting game.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=ftimpactg&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
         }
       ],
       "confidence": "verified",
@@ -69974,6 +70621,60 @@
     },
     {
       "shortnames": [
+        "gdariusg"
+      ],
+      "title": "G-Darius",
+      "year": 2011,
+      "developer": "bootleg",
+      "publisher": "Arcade MOD BIOS",
+      "category": "bootleg",
+      "genre": "Shooter",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": "VER 2.70G",
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Darius",
+      "variants": [
+        {
+          "shortname": "gdariusg",
+          "title": "G-Darius (VER 2.70G)",
+          "region": "North America",
+          "language": "English",
+          "version": "(VER 2.70G)"
+        }
+      ],
+      "description": "G-Darius is Taito's 1997 horizontally scrolling shooter and a major turning point for the Darius series. Its polygonal spacecraft, scenery and enormous mechanical sea-creature bosses bring three-dimensional graphics to the familiar two-dimensional combat of the Silver Hawk. Branching routes allow players to encounter different stages and bosses on successive attempts.\n\nThe central innovation is the Capture Ball, which converts many enemy craft into allies with their own weapons. A captured enemy can be sacrificed in a powerful explosion or converted into an Alpha Beam. When this beam collides with a boss's own energy beam, rapid presses of the fire button can overpower the opposing attack, creating one of the game's signature scoring and combat opportunities.\n\nThe VER 2.70G edition is an unofficial adaptation released in 2011 for the Taito G-Net system through the Arcade MOD BIOS project, rather than a separate official Darius sequel.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://en.wikipedia.org/wiki/G-Darius"
+        },
+        {
+          "type": "reference",
+          "url": "https://tcrf.net/G-Darius_(Arcade)"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=gdariusg&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "gdfs"
       ],
       "title": "Mobile Suit Gundam Final Shooting",
@@ -73283,6 +73984,60 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/neogeo.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "gobyrc",
+        "rcdego"
+      ],
+      "title": "Go By RC",
+      "year": 1999,
+      "developer": "Taito",
+      "publisher": "Taito",
+      "category": "original",
+      "genre": "Driving",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "gobyrc",
+          "title": "Go By RC (V2.03O 1999/05/25 13:31)",
+          "region": "North America",
+          "language": "English",
+          "version": "V2.03O"
+        },
+        {
+          "shortname": "rcdego",
+          "parent_shortname": "gobyrc",
+          "title": "RC De Go (V2.03J 1999/05/22 19:29)",
+          "region": "North America",
+          "language": "English",
+          "version": "V2.03J"
+        }
+      ],
+      "description": "Go By RC, released in Japan as RC de GO! in 1999, is Taito's arcade simulation of radio-controlled model-car racing. Its elevated perspective and polygonal tracks reproduce the experience of watching a miniature car from outside rather than sitting behind the wheel of a full-size vehicle. The distinctive cabinet controller resembles a pistol-grip RC transmitter, with a small steering wheel and a two-direction analog trigger for acceleration and braking.\n\nDeveloped with the involvement of RC manufacturer Kyosho and RC World magazine, the game emphasizes the handling of miniature racing vehicles around road and off-road circuits. Compatible arcade cabinets could be linked for competition between up to four drivers. The original Japanese and international releases are both represented in the preserved sets.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=gobyrc&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
         }
       ],
       "confidence": "verified",
@@ -76953,6 +77708,326 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/itech32.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "gtfore01"
+      ],
+      "title": "Golden Tee Fore!",
+      "year": 2000,
+      "developer": "Incredible Technologies",
+      "publisher": "Incredible Technologies",
+      "category": "original",
+      "genre": "Sports",
+      "platform": "Arcade",
+      "players": 1,
+      "release_status": "released",
+      "version": "v1.00.25",
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Golden Tee",
+      "variants": [
+        {
+          "shortname": "gtfore01",
+          "title": "Golden Tee Fore! (v1.00.25)",
+          "region": "North America",
+          "language": "English",
+          "version": "(v1.00.25)"
+        }
+      ],
+      "description": "Golden Tee Fore!, introduced in 2000, launched the fourth generation of Incredible Technologies' long-running arcade golf series. Its signature trackball translates the direction and speed of a player's physical swing into the trajectory and power of a virtual golf shot. Pulling the ball back and rolling it forward, with angled strokes for hooks and slices, allows a single control to reproduce a surprisingly wide range of golfing techniques. Club selection, wind and the contours of the green remain important tactical considerations.\n\nThe new generation debuted with three full-length courses, Mystic Hills, Suerte Del Sol and Crimson Rock, alongside two shorter layouts and expanded the franchise's networked competition through ITNet. Its combination of social play, skill-based tournaments and regularly refreshed course selections helped make Golden Tee Fore! a prominent fixture in bars throughout North America and beyond.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=gtfore01&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/iteagle.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "gtfore02"
+      ],
+      "title": "Golden Tee Fore! 2002",
+      "year": 2001,
+      "developer": "Incredible Technologies",
+      "publisher": "Incredible Technologies",
+      "category": "original",
+      "genre": "Sports",
+      "platform": "Arcade",
+      "players": 1,
+      "release_status": "released",
+      "version": "v2.01.06",
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Golden Tee",
+      "variants": [
+        {
+          "shortname": "gtfore02",
+          "title": "Golden Tee Fore! 2002 (v2.01.06)",
+          "region": "North America",
+          "language": "English",
+          "version": "(v2.01.06)"
+        }
+      ],
+      "description": "Golden Tee Fore! 2002, released in 2001, is the first annual follow-up to the original Golden Tee Fore! generation. It introduces a selection of five full-length fictional courses: Pine Meadow, Bayside, Rattlesnake Ridge, Maple Acres and Castleshire. Players use the cabinet's trackball to control the force and direction of each golf shot, adjusting for terrain, wind and hazards. The annual course rotation gives experienced players a fresh set of holes to master while preserving the familiar swing mechanics and networked competition of the Fore! platform.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=gtfore02&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/iteagle.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "gtfore03",
+        "gtfore03a"
+      ],
+      "title": "Golden Tee Fore! 2003",
+      "year": 2002,
+      "developer": "Incredible Technologies",
+      "publisher": "Incredible Technologies",
+      "category": "original",
+      "genre": "Sports",
+      "platform": "Arcade",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Golden Tee",
+      "variants": [
+        {
+          "shortname": "gtfore03",
+          "title": "Golden Tee Fore! 2003 (v3.00.10)",
+          "region": "North America",
+          "language": "English",
+          "version": "v3.00.10"
+        },
+        {
+          "shortname": "gtfore03a",
+          "parent_shortname": "gtfore03",
+          "title": "Golden Tee Fore! 2003 (v3.00.09)",
+          "region": "North America",
+          "language": "English",
+          "version": "v3.00.09"
+        }
+      ],
+      "description": "Golden Tee Fore! 2003 is the 2002 annual edition of Incredible Technologies' trackball golf simulation. Its five courses are Buckhorn, Crawdad Swamp, Kings Canyon, Kiwi Springs and Bluestone, each demanding different approaches to positioning shots and managing hazards. Players select clubs, shape shots with angled trackball movements and judge putting strength from the contours of the green. As with other Fore! editions, its original network services allowed competitive results to be compared between participating arcade locations.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=gtfore03&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/iteagle.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "gtfore04",
+        "gtfore04a"
+      ],
+      "title": "Golden Tee Fore! 2004 Extra",
+      "year": 2003,
+      "developer": "Incredible Technologies",
+      "publisher": "Incredible Technologies",
+      "category": "original",
+      "genre": "Sports",
+      "platform": "Arcade",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Golden Tee",
+      "variants": [
+        {
+          "shortname": "gtfore04",
+          "title": "Golden Tee Fore! 2004 Extra (v4.00.08)",
+          "region": "North America",
+          "language": "English",
+          "version": "v4.00.08"
+        },
+        {
+          "shortname": "gtfore04a",
+          "parent_shortname": "gtfore04",
+          "title": "Golden Tee Fore! 2004 (v4.00.00)",
+          "region": "North America",
+          "language": "English",
+          "version": "v4.00.00"
+        }
+      ],
+      "description": "Golden Tee Fore! 2004 Extra is the expanded edition of the 2003 Golden Tee Fore! 2004 release. The original course selection includes Heartland Creek, Tropical Falls, Eagles Peak, Blue Horizon and Sword's Pointe, with the Extra update adding Cedar Meadows and Shadow Swamp. The familiar trackball controls let players shape drives, finesse approach shots and putt without relying on a conventional button-timed swing meter. Available as an upgrade for existing Fore! installations, the extra courses prolonged the life of the annual edition without requiring a replacement cabinet.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=gtfore04&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/iteagle.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "gtfore05",
+        "gtfore05a",
+        "gtfore05b",
+        "gtfore05c"
+      ],
+      "title": "Golden Tee Fore! 2005 Extra",
+      "year": 2004,
+      "developer": "Incredible Technologies",
+      "publisher": "Incredible Technologies",
+      "category": "original",
+      "genre": "Sports",
+      "platform": "Arcade",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Golden Tee",
+      "variants": [
+        {
+          "shortname": "gtfore05",
+          "title": "Golden Tee Fore! 2005 Extra (v5.01.06)",
+          "region": "North America",
+          "language": "English",
+          "version": "v5.01.06"
+        },
+        {
+          "shortname": "gtfore05a",
+          "parent_shortname": "gtfore05",
+          "title": "Golden Tee Fore! 2005 Extra (v5.01.02)",
+          "region": "North America",
+          "language": "English",
+          "version": "v5.01.02"
+        },
+        {
+          "shortname": "gtfore05b",
+          "parent_shortname": "gtfore05",
+          "title": "Golden Tee Fore! 2005 Extra (v5.01.00)",
+          "region": "North America",
+          "language": "English",
+          "version": "v5.01.00"
+        },
+        {
+          "shortname": "gtfore05c",
+          "parent_shortname": "gtfore05",
+          "title": "Golden Tee Fore! 2005 Extra (v5.00.00)",
+          "region": "North America",
+          "language": "English",
+          "version": "v5.00.00"
+        }
+      ],
+      "description": "Golden Tee Fore! 2005 Extra extends the 2004 release of Golden Tee Fore! 2005, one of the final annual installments of Incredible Technologies' original Fore! generation. Its regular courses include Ridgewood, Painted Gorge, Oak Hollow, Sapphire Springs and Balmoral Greens, and the Extra upgrade expands the selection with two additional courses. The gameplay remains centered on the physical trackball swing, with control over shot strength, direction and curvature as players negotiate bunkers, water hazards and sloping greens. The release continued the series' strategy of updating installed arcade cabinets with new golfing challenges.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=gtfore05&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/iteagle.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "gtfore06"
+      ],
+      "title": "Golden Tee Fore! 2006 Complete",
+      "year": 2005,
+      "developer": "Incredible Technologies",
+      "publisher": "Incredible Technologies",
+      "category": "original",
+      "genre": "Sports",
+      "platform": "Arcade",
+      "players": 1,
+      "release_status": "released",
+      "version": "v6.00.01",
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "gtfore06",
+          "title": "Golden Tee Fore! 2006 Complete (v6.00.01)",
+          "region": "North America",
+          "language": "English",
+          "version": "(v6.00.01)"
+        }
+      ],
+      "description": "Golden Tee Fore! 2006 Complete, released in late 2005, is the culmination of the original Golden Tee Fore! arcade generation. It assembles 29 eighteen-hole course layouts in a single edition, including the regular courses accumulated across the preceding annual releases and four amateur layouts. The two short nine-hole courses from the original Fore! are not part of this collection.\n\nThe game's defining feature is its physical trackball swing, which determines a shot's power, direction and curvature without a conventional timing meter. Players can apply backspin, hook or slice around obstacles, compensate for wind and read the slope of a putting green. Its broad course library makes Complete particularly representative of the golf mechanics and competitive culture established throughout the Fore! years, before the franchise's transition to Golden Tee LIVE.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=gtfore06&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/iteagle.c"
         }
       ],
       "confidence": "verified",
@@ -82601,6 +83676,51 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/n8080.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "higurashi"
+      ],
+      "title": "Higurashi no Naku Koro ni Jong",
+      "year": 2009,
+      "developer": "AQ Interactive",
+      "publisher": "AQ Interactive",
+      "category": "original",
+      "genre": "Tabletop",
+      "platform": "Arcade",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "higurashi",
+          "title": "Higurashi no Naku Koro ni Jong (Japan)",
+          "region": "Japan",
+          "language": "Japanese",
+          "version": "(Japan)"
+        }
+      ],
+      "description": "Higurashi no Naku Koro ni Jong is a 2009 Japanese arcade mahjong game developed by AQ Interactive and based on 07th Expansion's Higurashi When They Cry franchise. It presents one-on-one mahjong matches with a deliberately unconventional rule system: characters can employ special cheating techniques, such as manipulating the tile draw, enabling an immediate winning opportunity after declaring riichi, or preventing an opponent's ron victory.\n\nThe arcade game features an original scenario supervised by series creator Ryukishi07, with animated character actions and voice performances by members of the anime cast. Both traditional mahjong panels and joystick-and-button controls were supported. The arcade release appeared on System Board Y2 hardware and was followed by a PlayStation Portable adaptation later in 2009.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=higurashi&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/y2.c"
         }
       ],
       "confidence": "verified",
@@ -89356,6 +90476,37 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/sammymdl.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "iteagle"
+      ],
+      "title": "Eagle BIOS",
+      "year": 2000,
+      "developer": "Incredible Technologies",
+      "publisher": "Incredible Technologies",
+      "category": "original",
+      "genre": "System",
+      "platform": "Arcade",
+      "players": null,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "description": "Eagle BIOS is the startup firmware for Incredible Technologies' Eagle arcade hardware, cataloged in 2000. The platform is built around a MIPS R5000-family processor, a PCI-based subsystem, 3dfx Voodoo graphics hardware and an Ensoniq ES1373 audio controller. Graphics-board configurations vary across revisions of the platform, while program and audiovisual data are stored on a hard disk.\n\nThe motherboard incorporates programmable logic for cabinet interfaces and peripheral functions, including analog controls and optical-gun input. Firmware and associated security circuitry support hardware initialization and configuration, and the system accommodates different monitor resolutions. The preserved BIOS set represents the common boot environment and related programmable-logic data rather than a standalone playable program.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/iteagle.c"
         }
       ],
       "confidence": "verified",
@@ -97310,6 +98461,63 @@
     },
     {
       "shortnames": [
+        "kof2002um",
+        "kof2002umj"
+      ],
+      "title": "The King of Fighters - Fuchou Zhi Lu",
+      "year": 2009,
+      "developer": "SNK Playmore / New Channel",
+      "publisher": "SNK Playmore / New Channel",
+      "category": "original",
+      "genre": "Fighter",
+      "platform": "Arcade",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "King of Fighters",
+      "variants": [
+        {
+          "shortname": "kof2002um",
+          "title": "The King of Fighters - Fuchou Zhi Lu (Chinese/English)",
+          "region": "China",
+          "language": "English",
+          "version": "(China)"
+        },
+        {
+          "shortname": "kof2002umj",
+          "parent_shortname": "kof2002um",
+          "title": "The King of Fighters 2002 - Unlimited Match (Japanese/English)",
+          "developer": "SNK Playmore",
+          "publisher": "SNK Playmore",
+          "region": "Japan",
+          "language": "English",
+          "version": "(Japan)"
+        }
+      ],
+      "description": "The King of Fighters: Fuchou Zhi Lu, also known as Road to Revenge, is the Chinese arcade release of SNK Playmore's The King of Fighters 2002 Unlimited Match from 2009. A substantially expanded remake of the 2002 Neo Geo fighting game, it revisits the traditional three-on-three team format in which successive fighters enter as their teammates are defeated. The roster draws heavily on the NESTS saga, restoring numerous characters and bosses from the 1999, 2000 and 2001 installments. Nameless replaces K9999 from the original game.\n\nThe remake features redesigned backgrounds, new music and extensive revisions to character balance and special moves. Its MAX mode supports advanced attack cancellation and demanding combo techniques, while the large cast offers a wide range of fighting styles. The Chinese Road to Revenge edition and the Japanese Unlimited Match release represented here use System Board Y2 arcade hardware, distinct from the original Neo Geo release and the console editions.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=kof2002um&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/y2.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "kof2003",
         "kf2k3bl",
         "kf2k3bla",
@@ -98026,6 +99234,60 @@
       "research_notes": [
         "Exact release year is not established."
       ]
+    },
+    {
+      "shortnames": [
+        "kollon",
+        "kollonc"
+      ],
+      "title": "Kollon",
+      "year": 2003,
+      "developer": "Taito",
+      "publisher": "Taito",
+      "category": "original",
+      "genre": "Puzzle",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "kollon",
+          "title": "Kollon (V2.04JA 2003/11/01 12:00)",
+          "region": "North America",
+          "language": "English",
+          "version": "V2.04JA"
+        },
+        {
+          "shortname": "kollonc",
+          "parent_shortname": "kollon",
+          "title": "Kollon (V2.04JC 2003/11/01 12:00)",
+          "region": "North America",
+          "language": "English",
+          "version": "V2.04JC"
+        }
+      ],
+      "description": "Kollon is a 2003 matching puzzle developed by MagicPot and published by CyberFront for Taito G-Net hardware. Players rotate a two-by-two group of colored blocks to form connected clusters of at least four matching pieces. Cleared blocks cause those above them to fall, creating opportunities for chains, while new rows steadily rise from the bottom. As the pace increases, players must create matches before the stack reaches the top of the screen.\n\nThe rotation mechanic and simultaneous two-player competition reward anticipating chain reactions rather than merely removing the largest immediately available group. The game later became a Japanese PlayStation Portable launch title and appeared overseas as Ultimate Block Party in North America and Koloomn in Europe.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=kollon&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
     },
     {
       "shortnames": [
@@ -107375,6 +108637,51 @@
     },
     {
       "shortnames": [
+        "mahjngoh"
+      ],
+      "title": "Mahjong Oh",
+      "year": 1999,
+      "developer": "Warashi / Mahjong Kobo / Taito",
+      "publisher": "Warashi / Mahjong Kobo / Taito",
+      "category": "original",
+      "genre": "Tabletop",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 1,
+      "release_status": "released",
+      "version": "V2.06J",
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "mahjngoh",
+          "title": "Mahjong Oh (V2.06J 1999/11/23 08:52:22)",
+          "region": "North America",
+          "language": "English",
+          "version": "(V2.06J 1999/11/23 08:52:22)"
+        }
+      ],
+      "description": "Mahjong Oh is a four-player Japanese mahjong simulation released in November 1999 for Taito's G-Net platform, developed by Warashi and Mahjong Kobo. The single human participant chooses one of four illustrated protagonists and takes a seat at a virtual mahjong table against three computer-controlled opponents. Its most unusual feature is the juxtaposition of animated player characters with opponents portrayed by real actors. Rather than reducing mahjong to a tile-matching puzzle, it presents a full competitive game of drawing, discarding and assembling scoring hands.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=mahjngoh&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "mahmajn"
       ],
       "title": "Tokoro San no MahMahjan",
@@ -109796,6 +111103,50 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/stv.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "mawasunda"
+      ],
+      "title": "Mawasunda!!",
+      "year": 2000,
+      "developer": "Taito",
+      "publisher": "Taito",
+      "category": "original",
+      "genre": "MultiGame",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": "V2.08J",
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "mawasunda",
+          "title": "Mawasunda!! (V2.08J 2000/02/01 11:02:54)",
+          "language": "Japanese",
+          "version": "(V2.08J 2000/02/01 11:02:54)"
+        }
+      ],
+      "description": "Mawasunda!!, also known as Turn It Around, is Taito's eccentric collection of rotation-based mini-games, released in Japanese arcades in February 2000 despite its 1999 copyright date. Instead of conventional joysticks, the cabinet features rotary handles that players turn clockwise or counterclockwise. Its challenges demand everything from frantic spinning to carefully regulated movement, with the appropriate technique changing from one event to the next.\n\nThe collection includes playful reinterpretations of Taito classics such as Arkanoid, Bubble Bobble and Cameltry. Its unusual physical interface distinguishes it from contemporary party games such as Bishi Bashi, while its short challenges lend themselves to head-to-head competition. Taito later adapted the concept for the PlayStation and Nintendo DS, where the handheld's touch screen took the place of the arcade handles.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=mawasunda&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
         }
       ],
       "confidence": "verified",
@@ -129000,6 +130351,51 @@
     },
     {
       "shortnames": [
+        "nightrai"
+      ],
+      "title": "Night Raid",
+      "year": 2001,
+      "developer": "Takumi",
+      "publisher": "Takumi",
+      "category": "original",
+      "genre": "Shooter",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": "V2.03J",
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "nightrai",
+          "title": "Night Raid (V2.03J 2001/02/26 17:00)",
+          "region": "North America",
+          "language": "English",
+          "version": "(V2.03J 2001/02/26 17:00)"
+        }
+      ],
+      "description": "Night Raid is Takumi's 2001 vertically scrolling science-fiction shooter for Taito G-Net, following the developer's experiments with unconventional scoring systems in Giga Wing and Mars Matrix. Set on a mechanized Earth where organic life has apparently vanished, it follows a program called Vector on a mission to penetrate the computer responsible for humanity's destruction. Across six stages, players combine conventional gunfire, bombs and the rechargeable Hug Launcher, an aggressive special weapon that sends the craft into enemy targets.\n\nIts most remarkable innovation is the Score Thermo system. Collecting items released by destroyed enemies increases a scoring multiplier, while allowing them to escape lowers it. The multiplier can cross below zero, turning enemy destruction into a deduction from the player's score. The arcade machine recognizes three separate scoring objectives: the highest positive score, the lowest negative score and the score closest to zero. This unusual arrangement makes deliberately poor item collection a legitimate strategy and gives the same shooting campaign several radically different approaches.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=nightrai&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "nightstr",
         "nightstrj",
         "nightstru"
@@ -134054,6 +135450,143 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/nbmj9195.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "otenamhf"
+      ],
+      "title": "Otenami Haiken Final",
+      "year": 2005,
+      "developer": "Success / Warashi",
+      "publisher": "Success / Warashi",
+      "category": "original",
+      "genre": "Multiplay",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": "V2.07JC",
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Otenami Haiken",
+      "variants": [
+        {
+          "shortname": "otenamhf",
+          "title": "Otenami Haiken Final (V2.07JC 2005/04/20 15:36)",
+          "region": "North America",
+          "language": "English",
+          "version": "(V2.07JC 2005/04/20 15:36)"
+        }
+      ],
+      "description": "Otenami Haiken Final is a 2005 collection of competitive table and puzzle games from Success and Warashi for Taito's G-Net system. Its four selections are shogi, Uno, Daifugo (the Japanese climbing card game also known as President) and Zoo Keeper, the animal-themed matching puzzle adapted here for competitive play. The collection accommodates one or two players and combines traditional strategic games with contemporary casual entertainment. Compared with the original Otenami Haiken, its selection shifts away from classical board games toward a more varied mixture of card play and quick visual puzzles.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=otenamhf&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "otenamih"
+      ],
+      "title": "Otenami Haiken",
+      "year": 1999,
+      "developer": "Success",
+      "publisher": "Success",
+      "category": "original",
+      "genre": "Multiplay",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": "V2.04J",
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Otenami Haiken",
+      "variants": [
+        {
+          "shortname": "otenamih",
+          "title": "Otenami Haiken (V2.04J 1999/02/01 18:00:00)",
+          "region": "North America",
+          "language": "English",
+          "version": "(V2.04J 1999/02/01 18:00:00)"
+        }
+      ],
+      "description": "Otenami Haiken is a 1999 collection of six traditional table games developed by Success for Taito's G-Net hardware. Players can choose shogi, Go, Gomoku, Reversi, poker or the Koi-Koi variant of hanafuda. In single-player matches, eight illustrated opponents represent progressively stronger levels of computer opposition, while a second human player can join for direct competition. Individual turns are timed to keep matches moving at an arcade-friendly pace.\n\nWinning a match offers a chance to obtain assistance items, including extra thinking time or the ability to take back a move. Its combination of familiar rules and accessible difficulty settings provided an alternative to the action and fighting games dominating Japanese amusement centers at the time. The collection proved sufficiently enduring to receive two arcade follow-ups and a PlayStation adaptation.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=otenamih&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "otenki"
+      ],
+      "title": "Otenki Kororin",
+      "year": 2001,
+      "developer": "Takumi",
+      "publisher": "Takumi",
+      "category": "original",
+      "genre": "Puzzle",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": "V2.01J",
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "otenki",
+          "title": "Otenki Kororin (V2.01J 2001/07/02 10:00)",
+          "region": "North America",
+          "language": "English",
+          "version": "(V2.01J 2001/07/02 10:00)"
+        }
+      ],
+      "description": "Otenki Kororin, also known as Weather Tales, is an October 2001 action-puzzle game from Takumi, a studio better known for its scrolling shooters. Rows of colorful weather-themed spheres rise from the bottom of the playfield, and players use a movable cursor to slide pieces sideways rather than dropping new pieces from above. Matching groups of at least four of the same color removes them, including right-angled arrangements, while clearing enough rows advances the game. Its cheerful weather mascots are rendered in a distinctive modeled-clay style, and the rising playfield creates pressure to find successive matches before the stack becomes unmanageable. The game supports two-player competition and was subsequently adapted for the PlayStation.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=otenki&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
         }
       ],
       "confidence": "verified",
@@ -149400,6 +150933,115 @@
     },
     {
       "shortnames": [
+        "psyvaria",
+        "psyvarij"
+      ],
+      "title": "Psyvariar -Medium Unit-",
+      "year": 2000,
+      "developer": "Success",
+      "publisher": "Success",
+      "category": "original",
+      "genre": "Shooter",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Psyvariar",
+      "variants": [
+        {
+          "shortname": "psyvaria",
+          "title": "Psyvariar -Medium Unit- (V2.02O 2000/02/22 13:00)",
+          "region": "North America",
+          "language": "English",
+          "version": "V2.02O"
+        },
+        {
+          "shortname": "psyvarij",
+          "parent_shortname": "psyvaria",
+          "title": "Psyvariar -Medium Unit- (V2.04J 2000/02/15 11:00)",
+          "region": "North America",
+          "language": "English",
+          "version": "V2.04J"
+        }
+      ],
+      "description": "Psyvariar -Medium Unit- is Success Corporation's 2000 vertical shooter and the original installment in a series built around deliberately approaching enemy fire. Its defining Buzz system awards experience when bullets or enemies brush against the outer portion of the player's spacecraft without touching its vulnerable center. Destroying enemies also contributes to progression, and filling the experience gauge raises the ship's level, briefly making it invulnerable. Rapidly alternating the joystick's direction causes the fighter to roll, making close encounters with bullets particularly profitable.\n\nRather than treating dense enemy patterns exclusively as obstacles, Psyvariar encourages players to seek them out, exploit the protection afforded by a level increase and use that opportunity to build toward another. The player's accumulated level determines which branches of the campaign become accessible, so skilled grazing reveals more challenging stages and encounters. This unusual relationship between scoring, survival and route selection became the defining identity of the series. Medium Unit was followed later in the same year by Psyvariar -Revision-, which substantially expanded the potential of the grazing system.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Psyvariar"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=psyvaria&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "psyvarrv"
+      ],
+      "title": "Psyvariar -Revision-",
+      "year": 2000,
+      "developer": "Success",
+      "publisher": "Success",
+      "category": "original",
+      "genre": "Shooter",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": "V2.04J",
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Psyvariar",
+      "variants": [
+        {
+          "shortname": "psyvarrv",
+          "title": "Psyvariar -Revision- (V2.04J 2000/08/11 22:00)",
+          "region": "North America",
+          "language": "English",
+          "version": "(V2.04J 2000/08/11 22:00)"
+        }
+      ],
+      "description": "Psyvariar -Revision- is Success Corporation's August 2000 reworking of Psyvariar -Medium Unit-. It retains the vertically scrolling action and experience-based Buzz system but introduces two especially consequential changes: the fighter's vulnerable core is smaller, and individual projectiles can be grazed repeatedly rather than awarding experience only once. The result is a more elaborate scoring game in which players can roll alongside dense bullet patterns and exploit successive periods of level-up invulnerability.\n\nThe stage progression and level requirements have been revised to accommodate much higher attainable levels, with additional hidden encounters rewarding expert play. Revision also introduces a replay mode that preserves successful stage performances and allows individual areas to be revisited for score improvement. Far more than a difficulty adjustment, it changes the incentives underlying the original game and makes sustained, carefully controlled grazing central to advanced play.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Psyvariar#Psyvariar_Revision"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=psyvarrv&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "ptblank",
         "gunbulet"
       ],
@@ -157310,6 +158952,69 @@
     },
     {
       "shortnames": [
+        "raycris",
+        "raycrisj"
+      ],
+      "title": "Ray Crisis",
+      "year": 1998,
+      "developer": "Taito",
+      "publisher": "Taito",
+      "category": "original",
+      "genre": "Shooter",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "RayForce",
+      "variants": [
+        {
+          "shortname": "raycris",
+          "title": "Ray Crisis (V2.03O 1998/11/15 15:43)",
+          "region": "North America",
+          "language": "English",
+          "version": "V2.03O"
+        },
+        {
+          "shortname": "raycrisj",
+          "parent_shortname": "raycris",
+          "title": "Ray Crisis (V2.03J 1998/11/15 15:43)",
+          "region": "North America",
+          "language": "English",
+          "version": "V2.03J"
+        }
+      ],
+      "description": "RayCrisis is Taito's 1998 conclusion to the Ray series of arcade shooters, following RayForce and RayStorm in release order while serving as a narrative prequel to RayForce. Instead of a conventional military campaign, the player pilots a Waverider, a computer-virus craft infiltrating the rogue supercomputer Con-Human. Its polygonal scenery represents regions of an artificial consciousness, including memory, emotion and intelligence, with striking transitions between abstract digital landscapes and mechanical environments.\n\nThe game preserves the series' combination of forward fire and target-locking secondary weapons. The standard WR-01 and WR-02 fighters differ in their weapon characteristics and simultaneous lock-on capacity, while the unlockable WR-03 uses a different weapons system. Its signature Encroachment mechanic measures the progress of the computer's defenses. Rapid enemy destruction and efficient boss battles help contain this percentage; allowing it to reach its limit can prematurely end the normal route and produce an unfavorable outcome. Variable stage arrangements and different endings give the campaign a structure quite unlike a fixed sequence of shooting levels.\n\nRayCrisis runs on Taito's PlayStation-derived G-Net hardware and supports simultaneous two-player cooperation in the original arcade release. Tamayo Kawamoto's evocative electronic soundtrack, produced within Taito's Zuntata sound team, reinforces the game's introspective science-fiction atmosphere and remains one of its most recognizable features.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://en.wikipedia.org/wiki/RayCrisis"
+        },
+        {
+          "type": "reference",
+          "url": "https://tcrf.net/RayCrisis_(Arcade)"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=raycris&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "raystorm",
         "raystormj",
         "raystormo",
@@ -157385,6 +159090,60 @@
         {
           "type": "reference",
           "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=raystorm&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "raystormg"
+      ],
+      "title": "Ray Storm",
+      "year": 2011,
+      "developer": "bootleg",
+      "publisher": "Arcade MOD BIOS",
+      "category": "bootleg",
+      "genre": "Shooter",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": "VER 2.60G",
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "RayForce",
+      "variants": [
+        {
+          "shortname": "raystormg",
+          "title": "Ray Storm (VER 2.60G)",
+          "region": "North America",
+          "language": "English",
+          "version": "(VER 2.60G)"
+        }
+      ],
+      "description": "RayStorm (VER 2.60G) is an unofficial 2011 conversion of Taito's 1996 arcade shooter from the Sony ZN-1-based Taito FX-1B platform to Taito G-Net hardware. The conversion, credited to Aje_fr, uses the Arcade MOD BIOS and flash-card storage instead of the original dedicated arcade ROM board. It should not be confused with an official sequel or a contemporary Taito release.\n\nThe underlying game is the second installment of the Ray series, pairing vertically scrolling combat with polygonal environments and a distinctive lock-on targeting system. Players pilot spacecraft equipped with forward weapons and secondary attacks capable of engaging multiple targets, including enemies below their flight path. Its combination of sweeping 3D camera movements, simultaneous two-player action and precision targeting translates the ideas of RayForce into a polygonal arcade setting.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://en.wikipedia.org/wiki/RayStorm"
+        },
+        {
+          "type": "reference",
+          "url": "https://tcrf.net/RayStorm_(Arcade)"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=raystormg&lang=en"
         }
       ],
       "sources": [
@@ -157924,15 +159683,26 @@
     {
       "shortnames": [
         "rdft",
+        "rdfta",
+        "rdftadi",
+        "rdftadia",
+        "rdftam",
         "rdftau",
-        "rdftdi",
+        "rdftauge",
+        "rdftgb",
+        "rdftgr",
+        "rdftit",
         "rdftj",
-        "rdftu"
+        "rdftja",
+        "rdftjb",
+        "rdfts",
+        "rdftu",
+        "rdftua"
       ],
       "title": "Raiden Fighters",
       "year": 1996,
       "developer": "Seibu Kaihatsu",
-      "publisher": "Seibu Kaihatsu",
+      "publisher": "Tuning",
       "category": "original",
       "genre": "Shooter",
       "platform": "Seibu SPI",
@@ -157945,44 +159715,144 @@
       "variants": [
         {
           "shortname": "rdft",
-          "title": "Raiden Fighters (Japan set 1)",
-          "region": "Japan",
+          "title": "Raiden Fighters (Germany)",
+          "region": "Germany",
           "language": "English",
           "version": "(Germany)"
         },
         {
-          "shortname": "rdftau",
+          "shortname": "rdfta",
           "parent_shortname": "rdft",
-          "title": "Raiden Fighters (Australia)",
-          "region": "Australia",
+          "title": "Raiden Fighters (Austria)",
+          "publisher": "Seibu Kaihatsu",
+          "region": "Austria",
           "language": "English",
-          "version": "(Australia)"
+          "version": "(Austria)"
         },
         {
-          "shortname": "rdftdi",
+          "shortname": "rdftadi",
           "parent_shortname": "rdft",
-          "title": "Raiden Fighters (Dream Island Co. license)",
+          "title": "Raiden Fighters (Korea, SUB4 cart)",
           "publisher": "Dream Island",
           "region": "Korea",
           "language": "English",
           "version": "(Korea, SUB4 cart)"
         },
         {
+          "shortname": "rdftadia",
+          "parent_shortname": "rdft",
+          "title": "Raiden Fighters (Korea, SUB2 cart)",
+          "publisher": "Dream Island",
+          "region": "Korea",
+          "language": "English",
+          "version": "(Korea, SUB2 cart)"
+        },
+        {
+          "shortname": "rdftam",
+          "parent_shortname": "rdft",
+          "title": "Raiden Fighters (Hong Kong)",
+          "publisher": "Metrotainment",
+          "region": "Hong Kong",
+          "language": "English",
+          "version": "(Hong Kong)"
+        },
+        {
+          "shortname": "rdftau",
+          "parent_shortname": "rdft",
+          "title": "Raiden Fighters (Australia)",
+          "publisher": "Seibu Kaihatsu",
+          "region": "Australia",
+          "language": "English",
+          "version": "(Australia)"
+        },
+        {
+          "shortname": "rdftauge",
+          "parent_shortname": "rdft",
+          "title": "Raiden Fighters (Evaluation Software For Show, Germany)",
+          "region": "Germany",
+          "language": "German",
+          "version": "(Evaluation Software For Show, Germany)"
+        },
+        {
+          "shortname": "rdftgb",
+          "parent_shortname": "rdft",
+          "title": "Raiden Fighters (Great Britain)",
+          "publisher": "Seibu Kaihatsu",
+          "region": "North America",
+          "language": "English",
+          "version": "(Great Britain)"
+        },
+        {
+          "shortname": "rdftgr",
+          "parent_shortname": "rdft",
+          "title": "Raiden Fighters (Greece)",
+          "publisher": "Seibu Kaihatsu",
+          "region": "Greece",
+          "language": "English",
+          "version": "(Greece)"
+        },
+        {
+          "shortname": "rdftit",
+          "parent_shortname": "rdft",
+          "title": "Raiden Fighters (Italy)",
+          "publisher": "Seibu Kaihatsu",
+          "region": "Italy",
+          "language": "English",
+          "version": "(Italy)"
+        },
+        {
           "shortname": "rdftj",
           "parent_shortname": "rdft",
-          "title": "Raiden Fighters (Japan set 2)",
+          "title": "Raiden Fighters (Japan, earlier)",
+          "publisher": "Seibu Kaihatsu",
           "region": "Japan",
           "language": "Japanese",
           "version": "(Japan, earlier)"
         },
         {
+          "shortname": "rdftja",
+          "parent_shortname": "rdft",
+          "title": "Raiden Fighters (Japan, earliest)",
+          "publisher": "Seibu Kaihatsu",
+          "region": "Japan",
+          "language": "Japanese",
+          "version": "(Japan, earliest)"
+        },
+        {
+          "shortname": "rdftjb",
+          "parent_shortname": "rdft",
+          "title": "Raiden Fighters (Japan, newer)",
+          "publisher": "Seibu Kaihatsu",
+          "region": "Japan",
+          "language": "Japanese",
+          "version": "(Japan, newer)"
+        },
+        {
+          "shortname": "rdfts",
+          "parent_shortname": "rdft",
+          "title": "Raiden Fighters (Taiwan, single board)",
+          "publisher": "Explorer System Corp.",
+          "region": "Taiwan",
+          "language": "English",
+          "version": "(Taiwan, single board)"
+        },
+        {
           "shortname": "rdftu",
           "parent_shortname": "rdft",
-          "title": "Raiden Fighters (US)",
+          "title": "Raiden Fighters (US, earlier)",
           "publisher": "Fabtek",
           "region": "USA",
           "language": "English",
           "version": "(US, earlier)"
+        },
+        {
+          "shortname": "rdftua",
+          "parent_shortname": "rdft",
+          "title": "Raiden Fighters (US, newer)",
+          "publisher": "Fabtek",
+          "region": "USA",
+          "language": "English",
+          "version": "(US, newer)"
         }
       ],
       "description": "Raiden Fighters (1996) is Seibu Kaihatsu's faster, more score-driven offshoot of its Raiden shooting series. Instead of piloting only the traditional Fighting Thunder craft, players choose from several military aircraft with different movement speeds, shot patterns and special weapons. Short, intense vertically scrolling stages pit the squadron against overwhelming formations of tanks, fighters and elaborate mechanical bosses.\n\nThe game shifts the emphasis toward chaining destruction, collecting medals and uncovering hidden scoring opportunities. Bombs remain essential for survival, but learning enemy appearances and optimizing the sequence of kills becomes a major part of expert play. Built for Seibu's SPI hardware, Raiden Fighters launched a trilogy celebrated by dedicated shoot-'em-up players for its speed and depth.",
@@ -158018,11 +159888,18 @@
         "rdft2",
         "rdft22kc",
         "rdft2a",
-        "rdft2a2",
+        "rdft2aa",
+        "rdft2it",
         "rdft2j",
+        "rdft2ja",
+        "rdft2jb",
+        "rdft2jc",
+        "rdft2s",
+        "rdft2t",
+        "rdft2u",
         "rdft2us"
       ],
-      "title": "Raiden Fighters 2",
+      "title": "Raiden Fighters 2 - Operation Hell Dive",
       "year": 1997,
       "developer": "Seibu Kaihatsu",
       "publisher": "Tuning",
@@ -158038,7 +159915,7 @@
       "variants": [
         {
           "shortname": "rdft2",
-          "title": "Raiden Fighters 2",
+          "title": "Raiden Fighters 2 - Operation Hell Dive (Germany)",
           "region": "Germany",
           "language": "English",
           "version": "(Germany)"
@@ -158046,7 +159923,7 @@
         {
           "shortname": "rdft22kc",
           "parent_shortname": "rdft2",
-          "title": "Raiden Fighters 2 - 2000 (China)",
+          "title": "Raiden Fighters 2 - Operation Hell Dive 2000 (China, SYS386I)",
           "year": 2000,
           "publisher": "Seibu Kaihatsu",
           "region": "China",
@@ -158056,34 +159933,97 @@
         {
           "shortname": "rdft2a",
           "parent_shortname": "rdft2",
-          "title": "Raiden Fighters 2 (Asia, Metrotainment license, SPI)",
+          "title": "Raiden Fighters 2 - Operation Hell Dive (Hong Kong)",
           "publisher": "Metrotainment",
-          "region": "Asia",
+          "region": "Hong Kong",
           "language": "English",
           "version": "(Hong Kong)"
         },
         {
-          "shortname": "rdft2a2",
+          "shortname": "rdft2aa",
           "parent_shortname": "rdft2",
-          "title": "Raiden Fighters 2 (Asia, Dream Island license, SPI)",
+          "title": "Raiden Fighters 2 - Operation Hell Dive (Korea)",
           "publisher": "Dream Island",
-          "region": "Asia",
+          "region": "Korea",
           "language": "English",
           "version": "(Korea)"
         },
         {
+          "shortname": "rdft2it",
+          "parent_shortname": "rdft2",
+          "title": "Raiden Fighters 2 - Operation Hell Dive (Italy)",
+          "publisher": "Seibu Kaihatsu",
+          "region": "Italy",
+          "language": "English",
+          "version": "(Italy)"
+        },
+        {
           "shortname": "rdft2j",
           "parent_shortname": "rdft2",
-          "title": "Raiden Fighters 2 (Japan, SPI)",
+          "title": "Raiden Fighters 2 - Operation Hell Dive (Japan set 1)",
           "publisher": "Seibu Kaihatsu",
           "region": "Japan",
           "language": "Japanese",
           "version": "(Japan set 1)"
         },
         {
+          "shortname": "rdft2ja",
+          "parent_shortname": "rdft2",
+          "title": "Raiden Fighters 2 - Operation Hell Dive (Japan set 2)",
+          "publisher": "Seibu Kaihatsu",
+          "region": "Japan",
+          "language": "Japanese",
+          "version": "(Japan set 2)"
+        },
+        {
+          "shortname": "rdft2jb",
+          "parent_shortname": "rdft2",
+          "title": "Raiden Fighters 2 - Operation Hell Dive (Japan set 3)",
+          "publisher": "Seibu Kaihatsu",
+          "region": "Japan",
+          "language": "Japanese",
+          "version": "(Japan set 3)"
+        },
+        {
+          "shortname": "rdft2jc",
+          "parent_shortname": "rdft2",
+          "title": "Raiden Fighters 2 - Operation Hell Dive (Japan set 4)",
+          "publisher": "Seibu Kaihatsu",
+          "region": "Japan",
+          "language": "English",
+          "version": "(Japan set 4)"
+        },
+        {
+          "shortname": "rdft2s",
+          "parent_shortname": "rdft2",
+          "title": "Raiden Fighters 2 - Operation Hell Dive (Switzerland)",
+          "publisher": "Seibu Kaihatsu",
+          "region": "North America",
+          "language": "English",
+          "version": "(Switzerland)"
+        },
+        {
+          "shortname": "rdft2t",
+          "parent_shortname": "rdft2",
+          "title": "Raiden Fighters 2 - Operation Hell Dive (Taiwan)",
+          "publisher": "Seibu Kaihatsu",
+          "region": "Taiwan",
+          "language": "English",
+          "version": "(Taiwan)"
+        },
+        {
+          "shortname": "rdft2u",
+          "parent_shortname": "rdft2",
+          "title": "Raiden Fighters 2 - Operation Hell Dive (US)",
+          "publisher": "Fabtek",
+          "region": "USA",
+          "language": "English",
+          "version": "(US)"
+        },
+        {
           "shortname": "rdft2us",
           "parent_shortname": "rdft2",
-          "title": "Raiden Fighters 2.1 (US, Single Board)",
+          "title": "Raiden Fighters 2 - Operation Hell Dive (US, single board)",
           "publisher": "Fabtek",
           "region": "USA",
           "language": "English",
@@ -159580,10 +161520,13 @@
     {
       "shortnames": [
         "rfjet",
+        "rfjet2kc",
         "rfjeta",
         "rfjetj",
-        "rfjetu",
-        "rfjetus"
+        "rfjets",
+        "rfjetsa",
+        "rfjett",
+        "rfjetu"
       ],
       "title": "Raiden Fighters Jet",
       "year": 1998,
@@ -159601,17 +161544,27 @@
       "variants": [
         {
           "shortname": "rfjet",
-          "title": "Raiden Fighters Jet",
+          "title": "Raiden Fighters Jet (Germany)",
           "region": "Germany",
           "language": "English",
           "version": "(Germany)"
         },
         {
+          "shortname": "rfjet2kc",
+          "parent_shortname": "rfjet",
+          "title": "Raiden Fighters Jet 2000 (China, SYS386I)",
+          "year": 2000,
+          "publisher": "Seibu Kaihatsu",
+          "region": "China",
+          "language": "English",
+          "version": "(China, SYS386I)"
+        },
+        {
           "shortname": "rfjeta",
           "parent_shortname": "rfjet",
-          "title": "Raiden Fighters Jet (Asia)",
+          "title": "Raiden Fighters Jet (Korea)",
           "publisher": "Dream Island",
-          "region": "Asia",
+          "region": "Korea",
           "language": "English",
           "version": "(Korea)"
         },
@@ -159625,6 +161578,35 @@
           "version": "(Japan)"
         },
         {
+          "shortname": "rfjets",
+          "parent_shortname": "rfjet",
+          "title": "Raiden Fighters Jet (US, single board)",
+          "year": 1999,
+          "publisher": "Seibu Kaihatsu",
+          "region": "USA",
+          "language": "English",
+          "version": "(US, single board)"
+        },
+        {
+          "shortname": "rfjetsa",
+          "parent_shortname": "rfjet",
+          "title": "Raiden Fighters Jet (US, single board, test version?)",
+          "year": 1999,
+          "publisher": "Seibu Kaihatsu",
+          "region": "USA",
+          "language": "English",
+          "version": "(US, single board, test version?)"
+        },
+        {
+          "shortname": "rfjett",
+          "parent_shortname": "rfjet",
+          "title": "Raiden Fighters Jet (Taiwan)",
+          "publisher": "Seibu Kaihatsu",
+          "region": "Taiwan",
+          "language": "English",
+          "version": "(Taiwan)"
+        },
+        {
           "shortname": "rfjetu",
           "parent_shortname": "rfjet",
           "title": "Raiden Fighters Jet (US)",
@@ -159632,16 +161614,6 @@
           "region": "USA",
           "language": "English",
           "version": "(US)"
-        },
-        {
-          "shortname": "rfjetus",
-          "parent_shortname": "rfjet",
-          "title": "Raiden Fighters Jet (US, Single Board)",
-          "year": 1999,
-          "publisher": "Fabtek",
-          "region": "USA",
-          "language": "English",
-          "version": "(US, single board)"
         }
       ],
       "description": "Raiden Fighters Jet (1998) is Seibu Kaihatsu's third and final game in the original Raiden Fighters trilogy. It retains the series' fleet of specialized aircraft, dense vertical shooting, secret bonuses and powerful cooperative Hybrid Attack, but reorganizes the campaign around performance. Rather than following a fixed sequence, players earn advancement through successive mission levels based on how well they play, eventually reaching the demanding real combat phases.\n\nThe shifting progression rewards survival, efficient enemy destruction and score-oriented techniques, making each route feel like a test of mastery. Modes aimed at different skill levels and an energetic rave-influenced soundtrack distinguish Jet from its predecessors. Its layered scoring systems and uncompromising speed have made it a favorite among expert arcade-shooter enthusiasts.",
@@ -170450,8 +172422,12 @@
     {
       "shortnames": [
         "senkyu",
-        "batlbala",
         "batlball",
+        "batlballa",
+        "batlballe",
+        "batlballo",
+        "batlballpt",
+        "batlballu",
         "senkyua"
       ],
       "title": "Senkyu",
@@ -170470,33 +172446,68 @@
       "variants": [
         {
           "shortname": "senkyu",
-          "title": "Senkyu (Japan)",
+          "title": "Senkyu (Japan, newer)",
           "region": "Japan",
           "language": "Japanese",
           "version": "(Japan, newer)"
         },
         {
-          "shortname": "batlbala",
-          "parent_shortname": "senkyu",
-          "title": "Battle Balls (Asia)",
-          "publisher": "Metrotainment",
-          "region": "Asia",
-          "language": "English",
-          "version": "(Hong Kong)"
-        },
-        {
           "shortname": "batlball",
           "parent_shortname": "senkyu",
-          "title": "Battle Balls (Germany)",
+          "title": "Battle Balls (Germany, newer)",
           "publisher": "Tuning",
           "region": "Germany",
           "language": "German",
           "version": "(Germany, newer)"
         },
         {
+          "shortname": "batlballa",
+          "parent_shortname": "senkyu",
+          "title": "Battle Balls (Hong Kong)",
+          "publisher": "Metrotainment",
+          "region": "Hong Kong",
+          "language": "English",
+          "version": "(Hong Kong)"
+        },
+        {
+          "shortname": "batlballe",
+          "parent_shortname": "senkyu",
+          "title": "Battle Balls (Hong Kong, earlier)",
+          "publisher": "Metrotainment",
+          "region": "Hong Kong",
+          "language": "English",
+          "version": "(Hong Kong, earlier)"
+        },
+        {
+          "shortname": "batlballo",
+          "parent_shortname": "senkyu",
+          "title": "Battle Balls (Germany, earlier)",
+          "publisher": "Tuning",
+          "region": "Germany",
+          "language": "German",
+          "version": "(Germany, earlier)"
+        },
+        {
+          "shortname": "batlballpt",
+          "parent_shortname": "senkyu",
+          "title": "Battle Balls (Portugal)",
+          "region": "North America",
+          "language": "English",
+          "version": "(Portugal)"
+        },
+        {
+          "shortname": "batlballu",
+          "parent_shortname": "senkyu",
+          "title": "Battle Balls (US)",
+          "publisher": "Fabtek",
+          "region": "USA",
+          "language": "English",
+          "version": "(US)"
+        },
+        {
           "shortname": "senkyua",
           "parent_shortname": "senkyu",
-          "title": "Senkyu (Japan, set 2)",
+          "title": "Senkyu (Japan, earlier)",
           "region": "Japan",
           "language": "Japanese",
           "version": "(Japan, earlier)"
@@ -174269,6 +176280,52 @@
     },
     {
       "shortnames": [
+        "shanghss"
+      ],
+      "title": "Shanghai Shoryu Sairin",
+      "year": 2000,
+      "developer": "Warashi",
+      "publisher": "Warashi",
+      "category": "original",
+      "genre": "Tabletop",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": "V2.03J",
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Shanghai",
+      "variants": [
+        {
+          "shortname": "shanghss",
+          "title": "Shanghai Shoryu Sairin (V2.03J 2000/05/26 12:45:28)",
+          "region": "North America",
+          "language": "English",
+          "version": "(V2.03J 2000/05/26 12:45:28)"
+        }
+      ],
+      "description": "Shanghai Shoryu Sairin is a 2000 mahjong-solitaire puzzle game developed by Warashi for Taito G-Net. Alongside the established Shanghai rules of removing matching exposed tiles from a stacked arrangement, it introduces a memory-oriented variation called Yin and Yang. Removing tiles can cause underlying pieces to turn face down, and successfully pairing concealed tiles earns additional points. A competitive variation, Pandemonium, emphasizes speed by comparing the number of tiles removed by the participants. The combination of classic layouts, concealed information and direct competition gives the game a broader strategic range than conventional Shanghai.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=shanghss&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "shangkid",
         "hiryuken"
       ],
@@ -174453,6 +176510,52 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/segaorun.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "shangtou"
+      ],
+      "title": "Shanghai Sangokuhai Tougi",
+      "year": 2002,
+      "developer": "Warashi / Sunsoft / Taito",
+      "publisher": "Warashi / Sunsoft / Taito",
+      "category": "original",
+      "genre": "Tabletop",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": "Ver 2.01J",
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Shanghai",
+      "variants": [
+        {
+          "shortname": "shangtou",
+          "title": "Shanghai Sangokuhai Tougi (Ver 2.01J 2002/01/18 18:26:58)",
+          "region": "North America",
+          "language": "English",
+          "version": "(Ver 2.01J 2002/01/18 18:26:58)"
+        }
+      ],
+      "description": "Shanghai Sangokuhai Tougi is a January 2002 installment of the Shanghai puzzle series developed for Taito's G-Net system in collaboration with Sunsoft and Warashi. Its presentation draws on the Chinese Three Kingdoms period, but the central activity remains mahjong solitaire rather than four-player mahjong. Players remove matching pairs of accessible tiles from layered formations, taking care not to leave necessary pieces trapped beneath others or blocked on both sides. The game supports up to two players and subsequently received a PlayStation 2 adaptation under the same title.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=shangtou&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
         }
       ],
       "confidence": "verified",
@@ -174916,6 +177019,100 @@
     },
     {
       "shortnames": [
+        "shikigam"
+      ],
+      "title": "Shikigami no Shiro",
+      "year": 2001,
+      "developer": "Alfa System / Taito",
+      "publisher": "Alfa System / Taito",
+      "category": "original",
+      "genre": "Shooter",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": "V2.03J",
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Shikigami no Shiro",
+      "variants": [
+        {
+          "shortname": "shikigam",
+          "title": "Shikigami no Shiro (V2.03J 2001/08/07 18:11)",
+          "region": "North America",
+          "language": "English",
+          "version": "(V2.03J 2001/08/07 18:11)"
+        }
+      ],
+      "description": "Shikigami no Shiro is Alfa System's 2001 vertically scrolling supernatural shooter, the first installment of the series later known internationally as Castle Shikigami. Set in a fictional Tokyo troubled by mysterious murders, it replaces conventional fighter aircraft with characters possessing supernatural combat abilities. Six initially available protagonists have individual shot patterns, powerful bombs and distinctive Shikigami attacks, with a further character accessible through a secret selection option. The campaign comprises five multi-part stages.\n\nHolding the normal attack button activates a character's Shikigami attack, generally slowing movement and drawing coins released by defeated enemies toward the player. The defining Tension Bonus System increases the value of kills and collected coins as the character approaches hostile bullets or enemies, reaching a multiplier of eight. At maximum tension, normal fire also becomes more powerful. The system rewards aggressive positioning without requiring players to sacrifice the precise movement needed to negotiate dense bullet patterns. The differing behavior of the protagonists' special attacks gives each character a distinct approach to combat and scoring.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Shikigami_no_Shiro"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=shikigam&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "shikigama"
+      ],
+      "title": "Shikigami no Shiro - internal build",
+      "year": 2001,
+      "developer": "Alfa System / Taito",
+      "publisher": "Alfa System / Taito",
+      "category": "original",
+      "genre": "Shooter",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": "V1.02J",
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "shikigama",
+          "title": "Shikigami no Shiro - internal build (V1.02J 2001/09/27 18:45)",
+          "language": "Japanese",
+          "version": "(V1.02J 2001/09/27 18:45)"
+        }
+      ],
+      "description": "This internal build of Alfa System's Shikigami no Shiro is identified as V1.02J and carries a compilation timestamp of September 27, 2001. Although its version number is lower than that of the standard V2.03J release, its timestamp is later, making it an unusual surviving development variant of the G-Net shooter. It was preserved from a separately dumped card rather than being a fan modification.\n\nThe underlying game features supernatural protagonists, character-specific Shikigami attacks and a Tension Bonus System that rewards fighting close to enemy projectiles. Its distinctive risk-based scoring can multiply points by up to eight, while special attacks provide alternative ways to defeat enemies and collect coins. Specific gameplay changes unique to this internal build are not reliably documented.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=shikigama&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "shimpact",
         "shimpacp"
       ],
@@ -175152,6 +177349,51 @@
         {
           "type": "reference",
           "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=shngmtkb&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "shngmtkbg"
+      ],
+      "title": "Shanghai Matekibuyuu",
+      "year": 2011,
+      "developer": "bootleg",
+      "publisher": "Arcade MOD BIOS",
+      "category": "bootleg",
+      "genre": "Tabletop",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": "VER 1.20G",
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "shngmtkbg",
+          "title": "Shanghai Matekibuyuu (VER 1.20G)",
+          "region": "North America",
+          "language": "English",
+          "version": "(VER 1.20G)"
+        }
+      ],
+      "description": "Shanghai Matekibuyuu (VER 1.20G) is an unofficial 2011 conversion for Taito G-Net using the Arcade MOD BIOS. It is based on Sunsoft's 1998 arcade puzzle game Shanghai Matekibuyuu, whose PlayStation adaptation was released internationally as Shanghai True Valor. The game follows the traditional Shanghai format: players clear layered arrangements of mahjong tiles by identifying matching accessible pairs and planning their removal so that the remaining pieces do not become permanently obstructed. This version is distinguished by its adapted hardware and flash-card distribution, rather than a documented redesign of the puzzle rules.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=shngmtkbg&lang=en"
         }
       ],
       "sources": [
@@ -176159,6 +178401,52 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/shuuz.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "sianniv"
+      ],
+      "title": "Space Invaders Anniversary",
+      "year": 2003,
+      "developer": "Taito",
+      "publisher": "Taito",
+      "category": "original",
+      "genre": "Shooter",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": "V2.02J",
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Space Invaders",
+      "variants": [
+        {
+          "shortname": "sianniv",
+          "title": "Space Invaders Anniversary (V2.02J 2003/09/12 20:00)",
+          "region": "North America",
+          "language": "English",
+          "version": "(V2.02J 2003/09/12 20:00)"
+        }
+      ],
+      "description": "Space Invaders Anniversary is Taito's 2003 commemorative arcade compilation celebrating twenty-five years since the original Space Invaders transformed the amusement industry in 1978. Running on G-Net hardware, it recreates several presentations of the original fixed-screen shooter, including monochrome, color-overlay and color table-cabinet versions, as well as an upright rendition and Space Invaders Part II. Players move a laser cannon horizontally beneath descending formations of aliens, using destructible shelters for protection and timing shots to intercept the passing mystery ship.\n\nThe compilation also includes Basic and Extra versions of Space Invaders 3D, reinterpreting the familiar invasion using polygonal graphics. Its historical variants are especially interesting because they preserve differences in the visual presentation of early Space Invaders machines rather than treating the original as a single standardized display. The collection was subsequently adapted for PlayStation 2 and personal computers, extending the anniversary project beyond its Japanese arcade release.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=sianniv&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
         }
       ],
       "confidence": "verified",
@@ -181560,6 +183848,51 @@
     },
     {
       "shortnames": [
+        "soutenry"
+      ],
+      "title": "Soutenryu",
+      "year": 2000,
+      "developer": "Warashi",
+      "publisher": "Warashi",
+      "category": "original",
+      "genre": "Puzzle",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": "V2.07J",
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "soutenry",
+          "title": "Soutenryu (V2.07J 2000/12/14 11:13:02)",
+          "region": "North America",
+          "language": "English",
+          "version": "(V2.07J 2000/12/14 11:13:02)"
+        }
+      ],
+      "description": "Soutenryu is Warashi's mahjong-tile puzzle for Taito G-Net, carrying a December 2000 software date and also documented in 2001 arcade-release records. Unlike conventional Shanghai, its tiles form connected rows, and matching pieces can be removed only when they can be reached along a straight path or one containing a single turn. Removing a pair causes the remaining tiles to slide together, continually changing the available combinations. Concealed tiles are revealed by removing adjacent pieces, while repeated matches of the same design earn additional points and time.\n\nPlayers move a cursor with the joystick and use separate buttons to confirm, cancel or request assistance. The game offers a tutorial, a nine-round main campaign and direct two-player competition. Its combination of shifting tile arrangements and restricted connections distinguishes it from both classical mahjong solitaire and conventional four-player mahjong.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=soutenry&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "spacbeam"
       ],
       "title": "Space Beam",
@@ -185388,6 +187721,61 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/sprint8.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "spuzbobl",
+        "spuzboblj"
+      ],
+      "title": "Super Puzzle Bobble",
+      "year": 1999,
+      "developer": "Taito",
+      "publisher": "Taito",
+      "category": "original",
+      "genre": "Puzzle",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Puzzle Bobble",
+      "variants": [
+        {
+          "shortname": "spuzbobl",
+          "title": "Super Puzzle Bobble (V2.05O 1999/2/24 18:00)",
+          "region": "North America",
+          "language": "English",
+          "version": "V2.05O"
+        },
+        {
+          "shortname": "spuzboblj",
+          "parent_shortname": "spuzbobl",
+          "title": "Super Puzzle Bobble (V2.04J 1999/2/17 02:10)",
+          "region": "North America",
+          "language": "English",
+          "version": "V2.04J"
+        }
+      ],
+      "description": "Super Puzzle Bobble is Taito's 1999 expansion of the bubble-matching series that began with Puzzle Bobble, also known as Bust-A-Move. Players aim a cannon at clusters of colored bubbles suspended overhead, matching at least three of a color to burst them and causing unsupported clusters to fall. Shots can be banked off the side walls to reach difficult positions, while the steadily encroaching mass of bubbles threatens to end the game.\n\nThis installment introduces bubbles of different sizes, new characters and a cooperative option in which two players share a playfield. Its competitive play retains the familiar tension of sending additional bubbles toward an opponent by clearing large formations. The PlayStation-derived G-Net hardware supports a more elaborate presentation, with expressive character animations accompanying successful combinations and impending defeat.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=spuzbobl&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
         }
       ],
       "confidence": "verified",
@@ -196002,6 +198390,37 @@
     },
     {
       "shortnames": [
+        "systemy2"
+      ],
+      "title": "System Board Y2",
+      "year": 2009,
+      "developer": "SI Electronics",
+      "publisher": "SI Electronics",
+      "category": "original",
+      "genre": "System",
+      "platform": "Arcade",
+      "players": null,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "description": "System Board Y2 is a general-purpose arcade hardware platform announced by SI Electronics in February 2009. Its proprietary YATA-2 system-on-chip integrates a 266 MHz 32-bit RISC processor, two-dimensional and three-dimensional graphics circuitry, a video decoder and an I/O controller. The manufacturer advertised support for 25,000 sprites per screen, one million polygons per second, SVGA video playback at 30 frames per second and 32 audio playback channels.\n\nThe system accepts dedicated ROM expansion boards and provides analog VGA video, stereo RCA audio, JAMMA and JVS cabinet interfaces, and 16 general-purpose I/O channels. SI Electronics designed its custom ASIC as an alternative to increasingly common PC-derived arcade platforms, aiming to reduce costs and maintain a dependable supply of components over the long service life of commercial amusement machines. The preserved motherboard firmware includes a 512 KiB SPI flash image used for FPGA configuration.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/y2.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "syvalion"
       ],
       "title": "Syvalion",
@@ -197558,6 +199977,51 @@
         {
           "type": "reference",
           "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=tblkkuzu&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "tblkkuzug"
+      ],
+      "title": "The Block Kuzushi",
+      "year": 2011,
+      "developer": "bootleg",
+      "publisher": "Arcade MOD BIOS",
+      "category": "bootleg",
+      "genre": "Ball & Paddle",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": "VER 1.10G",
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "tblkkuzug",
+          "title": "The Block Kuzushi (VER 1.10G)",
+          "region": "North America",
+          "language": "English",
+          "version": "(VER 1.10G)"
+        }
+      ],
+      "description": "The Block Kuzushi (VER 1.10G) is an unofficial 2011 G-Net adaptation of Tamsoft and D3 Publisher's block-breaking game, originally released for arcades in 2000. It uses the Arcade MOD BIOS to run the adapted software from flash-card media. The game belongs to the Breakout and Arkanoid tradition: the player moves a paddle horizontally, intercepts a bouncing ball and directs it into formations of blocks until the playfield is cleared. The conversion's distinguishing feature is its compatibility with Taito's interchangeable-card platform, rather than any confirmed change to the original block-breaking mechanics.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=tblkkuzug&lang=en"
         }
       ],
       "sources": [
@@ -212364,6 +214828,51 @@
     },
     {
       "shortnames": [
+        "usagi"
+      ],
+      "title": "Usagi",
+      "year": 2001,
+      "developer": "Warashi / Mahjong Kobo / Taito",
+      "publisher": "Warashi / Mahjong Kobo / Taito",
+      "category": "original",
+      "genre": "Tabletop",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 1,
+      "release_status": "released",
+      "version": "V2.02J",
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "usagi",
+          "title": "Usagi (V2.02J 2001/10/02 12:41:19)",
+          "region": "North America",
+          "language": "English",
+          "version": "(V2.02J 2001/10/02 12:41:19)"
+        }
+      ],
+      "description": "Usagi: Yasei no Touhai is a December 2001 mahjong game by Warashi and Mahjong Kobo, based on Makoto Ito's manga about extraordinarily talented mahjong players. The player selects a protagonist and a partner for a succession of two-against-two matches across five stages. Each character possesses a distinctive talent derived from the manga, such as sensing dangerous tiles or benefiting from exceptional luck, and effective use of these abilities is integral to the team strategy. Its dramatic interpretation of mahjong combines traditional hand-building and discarding with manga-inspired rivalries and character powers. The original Japanese G-Net release was later adapted for PlayStation 2.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=usagi&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "usclssic"
       ],
       "title": "U.S. Classic",
@@ -215812,9 +218321,17 @@
     {
       "shortnames": [
         "viprp1",
-        "viprp1o",
+        "viprp1h",
+        "viprp1hk",
+        "viprp1j",
+        "viprp1k",
+        "viprp1oj",
         "viprp1ot",
-        "viprp1s"
+        "viprp1pt",
+        "viprp1s",
+        "viprp1t",
+        "viprp1u",
+        "viprp1ua"
       ],
       "title": "Viper Phase 1",
       "year": 1995,
@@ -215832,13 +218349,46 @@
       "variants": [
         {
           "shortname": "viprp1",
-          "title": "Viper Phase 1 (Japan, New Version)",
-          "region": "Japan",
+          "title": "Viper Phase 1 (New Version, World)",
+          "region": "World",
           "language": "English",
           "version": "(New Version, World)"
         },
         {
-          "shortname": "viprp1o",
+          "shortname": "viprp1h",
+          "parent_shortname": "viprp1",
+          "title": "Viper Phase 1 (New Version, Holland)",
+          "language": "Dutch",
+          "version": "(New Version, Holland)"
+        },
+        {
+          "shortname": "viprp1hk",
+          "parent_shortname": "viprp1",
+          "title": "Viper Phase 1 (Hong Kong)",
+          "publisher": "Metrotainment",
+          "region": "Hong Kong",
+          "language": "English",
+          "version": "(Hong Kong)"
+        },
+        {
+          "shortname": "viprp1j",
+          "parent_shortname": "viprp1",
+          "title": "Viper Phase 1 (New Version, Japan)",
+          "region": "Japan",
+          "language": "Japanese",
+          "version": "(New Version, Japan)"
+        },
+        {
+          "shortname": "viprp1k",
+          "parent_shortname": "viprp1",
+          "title": "Viper Phase 1 (New Version, Korea)",
+          "publisher": "Dream Island",
+          "region": "Korea",
+          "language": "English",
+          "version": "(New Version, Korea)"
+        },
+        {
+          "shortname": "viprp1oj",
           "parent_shortname": "viprp1",
           "title": "Viper Phase 1 (Japan)",
           "region": "Japan",
@@ -215855,12 +218405,47 @@
           "version": "(Germany)"
         },
         {
+          "shortname": "viprp1pt",
+          "parent_shortname": "viprp1",
+          "title": "Viper Phase 1 (New Version, Portugal)",
+          "region": "North America",
+          "language": "English",
+          "version": "(New Version, Portugal)"
+        },
+        {
           "shortname": "viprp1s",
           "parent_shortname": "viprp1",
-          "title": "Viper Phase 1 (Switzerland, New Version)",
+          "title": "Viper Phase 1 (New Version, Switzerland)",
           "region": "North America",
           "language": "English",
           "version": "(New Version, Switzerland)"
+        },
+        {
+          "shortname": "viprp1t",
+          "parent_shortname": "viprp1",
+          "title": "Viper Phase 1 (New Version, Germany)",
+          "publisher": "Tuning",
+          "region": "Germany",
+          "language": "English",
+          "version": "(New Version, Germany)"
+        },
+        {
+          "shortname": "viprp1u",
+          "parent_shortname": "viprp1",
+          "title": "Viper Phase 1 (New Version, US set 1)",
+          "publisher": "Fabtek",
+          "region": "USA",
+          "language": "English",
+          "version": "(New Version, US set 1)"
+        },
+        {
+          "shortname": "viprp1ua",
+          "parent_shortname": "viprp1",
+          "title": "Viper Phase 1 (New Version, US set 2)",
+          "publisher": "Fabtek",
+          "region": "USA",
+          "language": "English",
+          "version": "(New Version, US set 2)"
         }
       ],
       "description": "Viper Phase 1 is Seibu Kaihatsu's 1995 space-based spin-off of the Raiden shooter series, built for the Seibu SPI arcade system. Set against a rebellion among humanity's distant colonies, it puts players in heavily armed starfighters for eight vertically scrolling stages. Battles range from swarms of small craft to giant warships, installations, and elaborate bosses, with the methodical movement and powerful weaponry associated with Raiden.\n\nA distinctive part of the game is its end-of-stage scoring, which rewards medals, enemies destroyed, ammunition or bombs conserved, and overall destruction percentage. Regional revisions change weapon balance: the American release grants continuous access to secondary weapons but makes them less damaging than their limited-ammunition counterparts. The original and revised editions are both worthwhile because the adjustments meaningfully affect strategy and difficulty.",
@@ -215886,6 +218471,42 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/seibuspi.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "virtpool"
+      ],
+      "title": "Virtual Pool",
+      "year": 1998,
+      "developer": "Incredible Technologies",
+      "publisher": "Incredible Technologies",
+      "category": "original",
+      "genre": "Sports",
+      "platform": "Arcade",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "description": "Virtual Pool is Incredible Technologies' exceptionally rare coin-operated adaptation of the PC billiards simulator published by Interplay. Dating from 1998 and reported in arcade records in 1999, it offers three-dimensional pool tables across eight playing locations, with eight-ball, nine-ball, straight pool and speed pool among its available disciplines. Its simulated cue-ball and object-ball motion emphasizes the geometry and timing of actual billiards rather than the abstract challenges of traditional overhead pool games.\n\nThe machine runs on an early version of Incredible Technologies' Eagle hardware, combining a MIPS R5000 processor, 3D graphics hardware and hard-disk storage. According to accounts from arcade preservationists, it never entered full commercial production and only a small number of cabinets were made. Its surviving software therefore documents an unusually ambitious attempt to bring a PC-style sports simulation into the coin-operated market.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=virtpool&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/iteagle.c"
         }
       ],
       "confidence": "verified",
@@ -216854,6 +219475,70 @@
         {
           "type": "reference",
           "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=vsav2&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/cps2.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "vsav2e"
+      ],
+      "title": "Darkstalkers 3 (Vampire Savior 2 full roster English bootleg)",
+      "year": 2026,
+      "developer": "Capcom",
+      "publisher": "Capcom",
+      "category": "hack",
+      "genre": "Fighter",
+      "platform": "CPS-2",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": "vsav2",
+      "original_game": "vsav2",
+      "series": "Darkstalkers",
+      "hack_author": "Zanac",
+      "modifications": [
+        {
+          "type": "characters",
+          "description": "Restores Jon Talbain, Rikuo and Sasquatch from Vampire Hunter 2, playable and as opponents, with their voices and stages, for a roster of 18 fighters."
+        },
+        {
+          "type": "translation",
+          "description": "Adds English menus, win quotes, character names and endings, based on the PlayStation Darkstalkers 3 texts, with Japanese selectable from the service menu."
+        },
+        {
+          "type": "other",
+          "description": "Gives every character an ending: Vampire Savior's endings for 14 fighters and new endings for Donovan, Huitzil and Pyron built from Saturn pictures."
+        },
+        {
+          "type": "graphics",
+          "description": "Uses the PlayStation Darkstalkers 3 title screen and an 18-portrait character select screen."
+        },
+        {
+          "type": "gameplay",
+          "description": "Lets the joining challenger choose the stage in versus matches."
+        }
+      ],
+      "description": "Zanac's fan-made rebuild of Capcom's CPS-2 fighting game Vampire Savior 2 combines it with Vampire Hunter 2 and Vampire Savior to resemble the PlayStation Darkstalkers 3. It runs on CPS-2 hardware extended with the larger program, sprite and QSound ROM spaces of CPS2Turbo and a scroll tile bank for the endings. The set is built from the user's own vsav2, vsav and vhunt2 sets.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "project",
+          "url": "https://github.com/zanac/vsav2e"
+        },
+        {
+          "type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Darkstalkers_3#Updates"
         }
       ],
       "sources": [
@@ -224064,6 +226749,55 @@
     },
     {
       "shortnames": [
+        "xiistag"
+      ],
+      "title": "XII Stag",
+      "year": 2002,
+      "developer": "Triangle Service",
+      "publisher": "Triangle Service",
+      "category": "original",
+      "genre": "Shooter",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": "V2.01J",
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "xiistag",
+          "title": "XII Stag (V2.01J 2002/6/26 22:27)",
+          "region": "North America",
+          "language": "English",
+          "version": "(V2.01J 2002/6/26 22:27)"
+        }
+      ],
+      "description": "XII Stag, pronounced Twelve Stag, is Triangle Service's 2002 vertically scrolling arcade shooter for Taito G-Net. Its futuristic fighter has a conventional upgradeable forward shot, a protective bomb barrier and two less conventional weapons. Rapid side-to-side joystick movements activate a lateral attack, while enemies approaching from behind can be destroyed by the ship's exhaust. These techniques encourage players to position themselves beside or ahead of enemy craft rather than relying solely on frontal shooting.\n\nDestroying enemies with the stronger side attack or the backfire attack increases the scoring multiplier, which can reach twelve times the normal value. Maintaining that bonus rewards sustained close-range combat, while the game's adaptive difficulty raises the pressure on successful players. Its emphasis on lateral movement, rear attacks and score comparisons makes it an early expression of Triangle Service's distinctive approach to arcade shooting games.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://en.wikipedia.org/wiki/XII_Stag"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=xiistag&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "xmcota",
         "xmcotaa",
         "xmcotaar1",
@@ -226875,6 +229609,60 @@
     },
     {
       "shortnames": [
+        "zokuoten",
+        "zokuotena"
+      ],
+      "title": "Zoku Otenamihaiken",
+      "year": 2003,
+      "developer": "Success",
+      "publisher": "Success",
+      "category": "original",
+      "genre": "Multiplay",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "zokuoten",
+          "title": "Zoku Otenamihaiken (V2.05J 2003/05/12 18:00)",
+          "language": "Japanese",
+          "version": "V2.05J"
+        },
+        {
+          "shortname": "zokuotena",
+          "parent_shortname": "zokuoten",
+          "title": "Zoku Otenamihaiken (V2.03J 2001/02/16 16:00)",
+          "year": 2001,
+          "region": "North America",
+          "language": "English",
+          "version": "V2.03J"
+        }
+      ],
+      "description": "Zoku Otenamihaiken is Success Corporation's follow-up to the original Otenami Haiken, released in February 2001 despite a 2000 copyright date. This compilation replaces much of the earlier selection of Japanese board and card games with a different set of table activities, including three-player mahjong, billiards, chess and Shanghai tile matching. The games retain the collection's emphasis on accessible, self-contained matches rather than action-oriented mini-games. The preserved G-Net software includes the original 2001 revision and a later V2.05J revision dated May 2003, explaining why the title is sometimes cataloged under the later year.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=zokuoten&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "zombraid"
       ],
       "title": "Zombie Raid",
@@ -226996,6 +229784,50 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/qix.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "zooo"
+      ],
+      "title": "Zooo",
+      "year": 2004,
+      "developer": "Success",
+      "publisher": "Success",
+      "category": "original",
+      "genre": "Puzzle",
+      "platform": "Sony ZN-1 / ZN-2",
+      "players": 2,
+      "release_status": "released",
+      "version": "V2.01JA",
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "zooo",
+          "title": "Zooo (V2.01JA 2004/04/13 12:00)",
+          "language": "Japanese",
+          "version": "(V2.01JA 2004/04/13 12:00)"
+        }
+      ],
+      "description": "Zooo is Success Corporation's 2004 arcade adaptation of the animal-themed Zoo Keeper tile-matching game originally created for browsers by Robot Communications. Players move a cursor over a grid of square animal portraits and exchange adjacent pieces to form horizontal or vertical lines of at least three identical animals. Matched pieces disappear and replacements fall into the gaps, potentially triggering further combinations. Progress depends on collecting the required number of each animal before the available time runs out.\n\nThe G-Net edition offers both solo play and a two-player cooperative mode, in which participants work together on the puzzle. Its immediately recognizable animal icons and cascading matches make it an early arcade example of the casual match-three format that later became widespread on handheld systems and mobile devices. Related home releases appeared under the names Zooo, Zoo Puzzle and Zoo Keeper.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=zooo&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/zn.c"
         }
       ],
       "confidence": "verified",
