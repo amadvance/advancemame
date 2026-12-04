@@ -25,10 +25,13 @@
     The POLYFLAG_NO_WORK_QUEUE flag is removed, as it is always implied.
     The pre-save callback that waits for the rendering is not registered.
 
-    With the POLYFLAG_ASYNC flag the work units are accumulated in two
-    batches. When a batch is full, or large enough, it's rendered in the
-    OSD async thread (osd_async_run), while the emulation fills the other
-    batch. poly_wait() waits for both.
+    With the POLYFLAG_ASYNC flag the work units are accumulated in a ring
+    of batches. When a batch is full, or large enough, it's rendered in the
+    OSD async thread (osd_async_run), while the emulation fills the next
+    one. With several batches the emulation waits only when it gets a whole
+    ring ahead of the rendering, so a burst of polygons, like a display
+    list executed at once, is handed off without waiting for its first
+    batches. poly_wait() waits for all.
 */
 
 #include <math.h>
@@ -62,6 +65,13 @@
 
 /* number of queued work units to start the async rendering of a batch */
 #define ASYNC_FLUSH_UNITS				1024
+
+/* number of async batches */
+#define ASYNC_BATCHES					4
+
+/* capacity of an async batch: the flush happens after a polygon, and this leaves */
+/* room for a polygon of 512 scanlines; a taller one releases the batch first */
+#define ASYNC_BATCH_UNITS				(ASYNC_FLUSH_UNITS + TOTAL_BUCKETS + 2)
 
 
 
@@ -216,7 +226,7 @@ struct _poly_manager
 	UINT8				flags;					/* flags */
 
 	/* async batches, the current one is in the arrays above */
-	poly_batch			batch[2];
+	poly_batch			batch[ASYNC_BATCHES];
 	int					batch_cur;
 	unsigned			last_id;				/* async identifier of the last batch */
 
@@ -390,6 +400,9 @@ poly_manager *poly_alloc(int max_polys, size_t extra_data_size, UINT8 flags)
 	/* allocate polygons */
 	poly->polygon_size = sizeof(polygon_info);
 	poly->polygon_count = MAX(max_polys, 1);
+	/* every async batch has its own arrays, sized for what it holds before the flush */
+	if (flags & POLYFLAG_ASYNC)
+		poly->polygon_count = MIN(poly->polygon_count, ASYNC_BATCH_UNITS);
 	poly->polygon_next = 0;
 	poly->polygon = (polygon_info **)allocate_array(&poly->polygon_size, poly->polygon_count);
 
@@ -402,21 +415,27 @@ poly_manager *poly_alloc(int max_polys, size_t extra_data_size, UINT8 flags)
 	/* allocate triangle work units */
 	poly->unit_size = (flags & POLYFLAG_ALLOW_QUADS) ? sizeof(quad_work_unit) : sizeof(tri_work_unit);
 	poly->unit_count = MIN(poly->polygon_count * UNITS_PER_POLY, 65535);
+	if (flags & POLYFLAG_ASYNC)
+		poly->unit_count = MIN(poly->unit_count, ASYNC_BATCH_UNITS);
 	poly->unit_next = 0;
 	poly->unit = (work_unit **)allocate_array(&poly->unit_size, poly->unit_count);
 	poly->unit_order = auto_malloc(sizeof(UINT16) * poly->unit_count);
 
-	/* the async rendering uses a second set of arrays */
+	/* the async rendering uses a set of arrays for each batch */
 	if (flags & POLYFLAG_ASYNC)
 	{
+		int i;
 		poly->batch[0].polygon = poly->polygon;
 		poly->batch[0].extra = poly->extra;
 		poly->batch[0].unit = poly->unit;
 		poly->batch[0].unit_order = poly->unit_order;
-		poly->batch[1].polygon = (polygon_info **)allocate_array(&poly->polygon_size, poly->polygon_count);
-		poly->batch[1].extra = allocate_array(&poly->extra_size, poly->extra_count);
-		poly->batch[1].unit = (work_unit **)allocate_array(&poly->unit_size, poly->unit_count);
-		poly->batch[1].unit_order = auto_malloc(sizeof(UINT16) * poly->unit_count);
+		for (i = 1; i < ASYNC_BATCHES; ++i)
+		{
+			poly->batch[i].polygon = (polygon_info **)allocate_array(&poly->polygon_size, poly->polygon_count);
+			poly->batch[i].extra = allocate_array(&poly->extra_size, poly->extra_count);
+			poly->batch[i].unit = (work_unit **)allocate_array(&poly->unit_size, poly->unit_count);
+			poly->batch[i].unit_order = auto_malloc(sizeof(UINT16) * poly->unit_count);
+		}
 		poly->batch_cur = 0;
 	}
 
@@ -532,15 +551,16 @@ static void poly_reset(poly_manager *poly, void **prevextra)
 
 /*-------------------------------------------------
     poly_flush - start the async rendering of the
-    current batch and continue in the other
+    current batch and continue in the next
 -------------------------------------------------*/
 
 static void poly_flush(poly_manager *poly)
 {
 	poly_batch *cur = &poly->batch[poly->batch_cur];
-	poly_batch *next = &poly->batch[poly->batch_cur ^ 1];
+	int next_index = (poly->batch_cur + 1) % ASYNC_BATCHES;
+	poly_batch *next = &poly->batch[next_index];
 
-	/* the other batch is reused, so its rendering must be complete */
+	/* the next batch is reused, so its rendering must be complete */
 	if (next->pending)
 	{
 		osd_async_wait(next->id);
@@ -553,7 +573,7 @@ static void poly_flush(poly_manager *poly)
 	cur->pending = TRUE;
 	poly->last_id = cur->id;
 
-	poly->batch_cur ^= 1;
+	poly->batch_cur = next_index;
 	poly->polygon = next->polygon;
 	poly->extra = next->extra;
 	poly->unit = next->unit;
@@ -578,7 +598,7 @@ void poly_wait(poly_manager *poly, const char *debug_reason)
 		return;
 	}
 
-	for (i = 0; i < 2; ++i)
+	for (i = 0; i < ASYNC_BATCHES; ++i)
 		if (poly->batch[i].pending)
 		{
 			osd_async_wait(poly->batch[i].id);
