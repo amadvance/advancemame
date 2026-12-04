@@ -162,6 +162,79 @@ static int button_compare(const void* void_a, const void* void_b)
 	return 0;
 }
 
+static void joystickb_event_axe_set(struct joystick_axe_context* axe, int value)
+{
+/*
+   The min_value is the minimum value that this particular axis can return, while
+   the max_value is the maximum value that it can return. The fuzz element is the
+   range of values that can be considered the same (due to mechanical sensor
+   tolerances, or some other reason), and is zero for most devices. The flat is the
+   range of values about the mid-point in the axes that are indicate a zero
+   response (typically, this is the "dead zone" around the null position of a
+   joystick).
+ */
+	int min = axe->min;
+	int max = axe->max;
+	int fuzz = axe->fuzz;
+	int flat = axe->flat;
+
+	axe->value = value;
+
+	if (min >= max) {
+		/* adjustment not possible */
+		axe->value_adj = 0;
+		return;
+	}
+
+	if (fuzz) {
+		/* detect edge values with some error */
+
+		int fuzz_min = min + fuzz;
+		int fuzz_max = max - fuzz;
+
+		if (value < fuzz_min) {
+			axe->value_adj = -JOYSTICK_DRIVER_BASE;
+			return;
+		}
+
+		if (value > fuzz_max) {
+			axe->value_adj = JOYSTICK_DRIVER_BASE;
+			return;
+		}
+	}
+
+	if (flat) {
+		/* remove the dead zone */
+
+		int middle = (max + min) / 2;
+		int flat_min = middle - flat;
+		int flat_max = middle + flat;
+
+		if (flat_min <= value && value <= flat_max) {
+			/* center position */
+			axe->value_adj = 0;
+			return;
+		}
+
+		if (min + 2 * flat >= max) {
+			/* adjustment not possible */
+			axe->value_adj = 0;
+			return;
+		}
+
+		min += flat;
+		max -= flat;
+
+		if (value < middle) {
+			value += flat;
+		} else {
+			value -= flat;
+		}
+	}
+
+	axe->value_adj = joystickb_adjust_analog(value, min, max);
+}
+
 static adv_error joystickb_setup(struct joystick_item_context* item, int f)
 {
 	unsigned char key_bitmask[KEY_MAX / 8 + 1];
@@ -734,8 +807,10 @@ static adv_error joystickb_setup(struct joystick_item_context* item, int f)
 							axe->flat = features[4];
 							axe->digit_low = middle - flat - (size - flat) / 8;
 							axe->digit_high = middle + flat + (size - flat) / 8;
-							axe->value = middle;
-							axe->value_adj = 0;
+							/* start from the current position reported by the device and not from the middle, */
+							/* as axes resting at an extreme, like gamepad triggers, would read as half pressed */
+							/* until their first movement */
+							joystickb_event_axe_set(axe, features[0]);
 						}
 
 						++stick->axe_mac;
@@ -994,79 +1069,6 @@ int joystickb_event_rel_get(unsigned joystick, unsigned rel)
 	event_state.map[joystick].rel_map[rel].value = 0;
 
 	return r;
-}
-
-static void joystickb_event_axe_set(struct joystick_axe_context* axe, int value)
-{
-/*
-   The min_value is the minimum value that this particular axis can return, while
-   the max_value is the maximum value that it can return. The fuzz element is the
-   range of values that can be considered the same (due to mechanical sensor
-   tolerances, or some other reason), and is zero for most devices. The flat is the
-   range of values about the mid-point in the axes that are indicate a zero
-   response (typically, this is the "dead zone" around the null position of a
-   joystick).
- */
-	int min = axe->min;
-	int max = axe->max;
-	int fuzz = axe->fuzz;
-	int flat = axe->flat;
-
-	axe->value = value;
-
-	if (min >= max) {
-		/* adjustment not possible */
-		axe->value_adj = 0;
-		return;
-	}
-
-	if (fuzz) {
-		/* detect edge values with some error */
-
-		int fuzz_min = min + fuzz;
-		int fuzz_max = max - fuzz;
-
-		if (value < fuzz_min) {
-			axe->value_adj = -JOYSTICK_DRIVER_BASE;
-			return;
-		}
-
-		if (value > fuzz_max) {
-			axe->value_adj = JOYSTICK_DRIVER_BASE;
-			return;
-		}
-	}
-
-	if (flat) {
-		/* remove the dead zone */
-
-		int middle = (max + min) / 2;
-		int flat_min = middle - flat;
-		int flat_max = middle + flat;
-
-		if (flat_min <= value && value <= flat_max) {
-			/* center position */
-			axe->value_adj = 0;
-			return;
-		}
-
-		if (min + 2 * flat >= max) {
-			/* adjustment not possible */
-			axe->value_adj = 0;
-			return;
-		}
-
-		min += flat;
-		max -= flat;
-
-		if (value < middle) {
-			value += flat;
-		} else {
-			value -= flat;
-		}
-	}
-
-	axe->value_adj = joystickb_adjust_analog(value, min, max);
 }
 
 int joystickb_event_bind(unsigned joystick, unsigned code)
