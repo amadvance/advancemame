@@ -1320,6 +1320,21 @@ static DRIVER_INIT( gaelco3d )
 
 
 
+static DRIVER_INIT( speedup )
+{
+	UINT16 *rom = (UINT16 *)memory_region(REGION_CPU1);
+
+	init_gaelco3d();
+
+	/* The wheel learns its limits one step per sample from an inverted range.
+	   Seed the calibrated limits for the paddle's 0x10..0xf0 travel so short
+	   movements cannot leave a displaced midpoint after returning to neutral.
+	   Keep the sum of the two constants unchanged for the ROM checksum. */
+	rom[0x831e / 2] = 0x0020;
+	rom[0x8324 / 2] = 0x00e0;
+}
+
+
 static DRIVER_INIT( footbpow )
 {
 	UINT32 *rom = (UINT32 *)memory_region(REGION_CPU1);
@@ -1339,7 +1354,7 @@ static DRIVER_INIT( footbpow )
  *
  *************************************/
 
-GAME( 1996, speedup,  0,        gaelco3d,  speedup,  gaelco3d, ROT0, "Gaelco", "Speed Up", GAME_IMPERFECT_GRAPHICS )
+GAME( 1996, speedup,  0,        gaelco3d,  speedup,  speedup,  ROT0, "Gaelco", "Speed Up", GAME_IMPERFECT_GRAPHICS )
 GAME( 1997, surfplnt, 0,        gaelco3d,  surfplnt, gaelco3d, ROT0, "Gaelco", "Surf Planet", GAME_IMPERFECT_GRAPHICS )
 GAME( 1998, radikalb, 0,        gaelco3d2, radikalb, gaelco3d, ROT0, "Gaelco", "Radikal Bikers", GAME_IMPERFECT_GRAPHICS )
 GAME( 1999, footbpow, 0,        footbpow, footbpow, footbpow, ROT0, "Gaelco", "Football Power (version 4.6)", GAME_IMPERFECT_GRAPHICS )
