@@ -19,6 +19,7 @@ static int cgboard_id;
 static int cgboard_texture_bank = -1;
 static int cgboard_type;
 static int num_cgboards;
+static int cgboard_cpu_wait = 1;
 
 static UINT32 *dsp_shared_ram[MAX_CG_BOARDS];
 
@@ -42,6 +43,8 @@ static UINT32 *k033906_ram[MAX_CG_BOARDS];
 
 void init_konami_cgboard(int board_id, int type)
 {
+	if (board_id == 0)
+		cgboard_cpu_wait = 1;
 	dsp_comm_ppc[board_id][0] = 0x00;
 	dsp_shared_ram[board_id] = auto_malloc(0x20000);
 	memset(dsp_shared_ram[board_id], 0, 0x20000);
@@ -93,6 +96,11 @@ int get_cgboard_id(void)
 	return (cgboard_id >= num_cgboards) ? 0 : cgboard_id;
 }
 
+void set_cgboard_cpu_wait(int enabled)
+{
+	cgboard_cpu_wait = enabled;
+}
+
 void set_cgboard_texture_bank(int bank)
 {
 	cgboard_texture_bank = bank;
@@ -134,7 +142,8 @@ WRITE32_HANDLER( cgboard_dsp_comm_w_ppc )
 				if (data & 0x10000000)
 				{
 					cpunum_set_input_line(2, INPUT_LINE_RESET, CLEAR_LINE);
-					cpu_spinuntil_time(TIME_IN_USEC(1000));		// Give the SHARC enough time to boot itself
+					if (cgboard_cpu_wait)
+						cpu_spinuntil_time(TIME_IN_USEC(1000));
 				}
 				else
 				{
@@ -144,12 +153,14 @@ WRITE32_HANDLER( cgboard_dsp_comm_w_ppc )
 				if (data & 0x02000000)
 				{
 					cpunum_set_input_line(2, INPUT_LINE_IRQ0, ASSERT_LINE);
-					cpu_spinuntil_time(TIME_IN_USEC(1000));		// Give the SHARC enough time to respond
+					if (cgboard_cpu_wait)
+						cpu_spinuntil_time(TIME_IN_USEC(1000));
 				}
 				if (data & 0x04000000)
 				{
 					cpunum_set_input_line(2, INPUT_LINE_IRQ1, ASSERT_LINE);
-					cpu_spinuntil_time(TIME_IN_USEC(1000));		// Give the SHARC enough time to respond
+					if (cgboard_cpu_wait)
+						cpu_spinuntil_time(TIME_IN_USEC(1000));
 				}
 
 			}
@@ -162,7 +173,8 @@ WRITE32_HANDLER( cgboard_dsp_comm_w_ppc )
 			if (!(mem_mask & 0x000000ff))
 			{
 				dsp_comm_ppc[cgboard_id][offset] = data & 0xff;
-				cpu_spinuntil_time(TIME_IN_USEC(500));			// Give the SHARC enough time to respond
+				if (cgboard_cpu_wait)
+					cpu_spinuntil_time(TIME_IN_USEC(500));
 			}
 		}
 		else
@@ -186,7 +198,8 @@ WRITE32_HANDLER( cgboard_dsp_comm_w_ppc )
 				if (data & 0x10000000)
 				{
 					cpunum_set_input_line(3, INPUT_LINE_RESET, CLEAR_LINE);
-					cpu_spinuntil_time(TIME_IN_USEC(1000));		// Give the SHARC enough time to boot itself
+					if (cgboard_cpu_wait)
+						cpu_spinuntil_time(TIME_IN_USEC(1000));
 				}
 				else
 				{
@@ -196,12 +209,14 @@ WRITE32_HANDLER( cgboard_dsp_comm_w_ppc )
 				if (data & 0x02000000)
 				{
 					cpunum_set_input_line(3, INPUT_LINE_IRQ0, ASSERT_LINE);
-					cpu_spinuntil_time(TIME_IN_USEC(1000));		// Give the SHARC enough time to respond
+					if (cgboard_cpu_wait)
+						cpu_spinuntil_time(TIME_IN_USEC(1000));
 				}
 				if (data & 0x04000000)
 				{
 					cpunum_set_input_line(3, INPUT_LINE_IRQ1, ASSERT_LINE);
-					cpu_spinuntil_time(TIME_IN_USEC(1000));		// Give the SHARC enough time to respond
+					if (cgboard_cpu_wait)
+						cpu_spinuntil_time(TIME_IN_USEC(1000));
 				}
 
 			}
@@ -214,7 +229,8 @@ WRITE32_HANDLER( cgboard_dsp_comm_w_ppc )
 			if (!(mem_mask & 0x000000ff))
 			{
 				dsp_comm_ppc[cgboard_id][offset] = data & 0xff;
-				cpu_spinuntil_time(TIME_IN_USEC(500));			// Give the SHARC enough time to respond
+				if (cgboard_cpu_wait)
+					cpu_spinuntil_time(TIME_IN_USEC(500));
 			}
 		}
 		else
@@ -245,13 +261,18 @@ WRITE32_HANDLER( cgboard_dsp_shared_w_ppc )
 
 /* CG Board DSP interface for SHARC */
 
+/* the host board selector does not change the board wired to this DSP */
 READ32_HANDLER( cgboard_dsp_comm_r_sharc )
 {
-	return dsp_comm_ppc[cgboard_id][offset];
+	int board = cpu_getactivecpu() - 2;
+
+	return dsp_comm_ppc[board][offset];
 }
 
 WRITE32_HANDLER( cgboard_dsp_comm_w_sharc )
 {
+	int board = cpu_getactivecpu() - 2;
+
 	if (offset >= 2)
 	{
 		fatalerror("dsp_comm_w: %08X, %08X", data, offset);
@@ -284,37 +305,41 @@ WRITE32_HANDLER( cgboard_dsp_comm_w_sharc )
 	}
 
 //  printf("cgboard_dsp_comm_w_sharc: %08X, %08X, %08X at %08X\n", data, offset, mem_mask, activecpu_get_pc());
-	dsp_comm_sharc[cgboard_id][offset] = data;
+	dsp_comm_sharc[board][offset] = data;
 }
 
 
 
 READ32_HANDLER( cgboard_dsp_shared_r_sharc )
 {
+	int board = cpu_getactivecpu() - 2;
+
 //  printf("dsp_shared_r: %08X, (%08X, %08X)\n", offset, dsp_shared_ram[(offset >> 1)], dsp_shared_ram[offset]);
 
 	if (offset & 0x1)
 	{
-		return (dsp_shared_ram[cgboard_id][(offset >> 1) + ((dsp_shared_ram_bank[cgboard_id] ^ 1) * 0x4000)] >> 0) & 0xffff;
+		return (dsp_shared_ram[board][(offset >> 1) + ((dsp_shared_ram_bank[board] ^ 1) * 0x4000)] >> 0) & 0xffff;
 	}
 	else
 	{
-		return (dsp_shared_ram[cgboard_id][(offset >> 1) + ((dsp_shared_ram_bank[cgboard_id] ^ 1) * 0x4000)] >> 16) & 0xffff;
+		return (dsp_shared_ram[board][(offset >> 1) + ((dsp_shared_ram_bank[board] ^ 1) * 0x4000)] >> 16) & 0xffff;
 	}
 }
 
 WRITE32_HANDLER( cgboard_dsp_shared_w_sharc )
 {
+	int board = cpu_getactivecpu() - 2;
+
 //  printf("dsp_shared_w: %08X, %08X\n", offset, data);
 	if (offset & 0x1)
 	{
-		dsp_shared_ram[cgboard_id][(offset >> 1) + ((dsp_shared_ram_bank[cgboard_id] ^ 1) * 0x4000)] &= 0xffff0000;
-		dsp_shared_ram[cgboard_id][(offset >> 1) + ((dsp_shared_ram_bank[cgboard_id] ^ 1) * 0x4000)] |= (data & 0xffff);
+		dsp_shared_ram[board][(offset >> 1) + ((dsp_shared_ram_bank[board] ^ 1) * 0x4000)] &= 0xffff0000;
+		dsp_shared_ram[board][(offset >> 1) + ((dsp_shared_ram_bank[board] ^ 1) * 0x4000)] |= (data & 0xffff);
 	}
 	else
 	{
-		dsp_shared_ram[cgboard_id][(offset >> 1) + ((dsp_shared_ram_bank[cgboard_id] ^ 1) * 0x4000)] &= 0x0000ffff;
-		dsp_shared_ram[cgboard_id][(offset >> 1) + ((dsp_shared_ram_bank[cgboard_id] ^ 1) * 0x4000)] |= ((data & 0xffff) << 16);
+		dsp_shared_ram[board][(offset >> 1) + ((dsp_shared_ram_bank[board] ^ 1) * 0x4000)] &= 0x0000ffff;
+		dsp_shared_ram[board][(offset >> 1) + ((dsp_shared_ram_bank[board] ^ 1) * 0x4000)] |= ((data & 0xffff) << 16);
 	}
 }
 
