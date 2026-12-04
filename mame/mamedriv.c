@@ -8543,4 +8543,12 @@ Other Sun games
 	DRIVER( odeontw )
 	DRIVER( odeontw2 )
 
+	/* BS Electronics */
+	DRIVER( carrera )
+	DRIVER( bsebman )
+	DRIVER( bsebmanbl )
+	DRIVER( bsebmanbl2 )
+	DRIVER( alantin )
+	DRIVER( drkseal )
+
 #endif	/* DRIVER_RECURSIVE */
