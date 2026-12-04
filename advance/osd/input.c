@@ -766,9 +766,11 @@ static adv_error parse_analog(unsigned* map, char* s)
 			return 0;
 		}
 
-		if (strcmp(t, "joystick") == 0 || strcmp(t, "-joystick") == 0) {
+		if (strcmp(t, "joystick") == 0 || strcmp(t, "-joystick") == 0
+			|| strcmp(t, "joystick_pedal") == 0 || strcmp(t, "-joystick_pedal") == 0) {
 			int joystick, stick, axe;
 			adv_bool negate;
+			adv_bool pedal;
 
 			if (c != '[') {
 				error_set("Missing [ in '%s'", t);
@@ -776,6 +778,7 @@ static adv_error parse_analog(unsigned* map, char* s)
 			}
 
 			negate = t[0] == '-';
+			pedal = strstr(t, "_pedal") != 0;
 
 			v0 = stoken(&c, &p, s, ",", " \t");
 			if (c != ',') {
@@ -820,6 +823,8 @@ static adv_error parse_analog(unsigned* map, char* s)
 			}
 
 			map[mac] = ANALOG_JOY(joystick, stick, axe, negate);
+			if (pedal)
+				map[mac] |= ANALOG_JOY_PEDAL;
 			++mac;
 		} else if (strcmp(t, "mouse") == 0 || strcmp(t, "-mouse") == 0) {
 			int mouse, axe;
@@ -1946,12 +1951,11 @@ static void input_setup_log(struct advance_input_context* context)
 					unsigned s = ANALOG_JOY_STICK_GET(v);
 					unsigned a = ANALOG_JOY_AXE_GET(v);
 					adv_bool negate = ANALOG_JOY_NEGATE_GET(v);
+					const char* name = ANALOG_JOY_PEDAL_GET(v) ? "joystick_pedal" : "joystick";
 					if (negate)
-						log_std((" -joystick[%d,%d,%d]", d, s, a));
+						log_std((" -%s[%d,%d,%d]", name, d, s, a));
 					else
-						log_std((" joystick[%d,%d,%d]", d, s, a));
-					if (ANALOG_JOY_PEDAL_GET(v))
-						log_std(("/pedal"));
+						log_std((" %s[%d,%d,%d]", name, d, s, a));
 				} else if (ANALOG_TYPE_GET(v) == ANALOG_TYPE_MOUSE) {
 					unsigned d = ANALOG_MOUSE_DEV_GET(v);
 					unsigned a = ANALOG_MOUSE_AXE_GET(v);
@@ -2211,7 +2215,7 @@ static adv_error input_load_map(struct advance_input_context* context, adv_conf*
 			if (parse_analog(context->config.analog_map[i][j].seq, d) != 0) {
 				free(d);
 				target_err("Invalid argument '%s' for option '%s'.\n%s.\n", s, tag_buffer, error_get());
-				target_err("Valid format is [-]joystick[JOYSTICK,STICK,AXE]/[-]mouse[MOUSE,AXE]/[-]joystick_ball[JOYSTICK,AXE].\n");
+				target_err("Valid format is [-]joystick[JOYSTICK,STICK,AXE]/[-]joystick_pedal[JOYSTICK,STICK,AXE]/[-]mouse[MOUSE,AXE]/[-]joystick_ball[JOYSTICK,AXE].\n");
 				return -1;
 			}
 			free(d);
