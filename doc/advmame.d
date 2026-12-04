@@ -1499,6 +1499,7 @@ Configuration
 	to the game's analog inputs.
 
 	:input_map[ANALOG] auto | [[-]joystick[JOY,CONTROL,AXE]]
+	:	[[-]joystick_pedal[JOY,CONTROL,AXE]]
 	:	[[-]mouse[MOUSE,AXE]] [[-]joystick_ball[JOY,AXE]] ...
 
 	Default is always `auto`.
@@ -1532,6 +1533,15 @@ Configuration
 	controls which report an absolute position. For example
 	stick, lightgun, steering wheel, pedal, throttle and rudder controls.
 
+	The `joystick_pedal` option is like `joystick`, but it's used
+	to reference an axe resting at its minimum and increasing when
+	pressed, like a gamepad trigger, to use it as a pedal.
+	Its full range is remapped to the pedal range, with the
+	minimum as released and the maximum as fully pressed.
+	With the `-` prefix the axe is resting at its maximum instead.
+	The `auto` mapping uses it for the `stick` `z` and `rz` axes,
+	assigned to the gas and brake pedals.
+
 	The `joystick_ball` and `mouse` options are used to reference
 	all the analog controls which reports a relative position. For
 	example trackball, dial and mouse controls.
@@ -1541,7 +1551,7 @@ Configuration
 
 	The exact CONTROL and AXE names can be checked interactively
 	using the `advj` and `advm` utility. `advj` is used for
-	`joystick[]` and `joystick_ball[]` specifications. `advm` is
+	`joystick[]`, `joystick_pedal[]` and `joystick_ball[]` specifications. `advm` is
 	used for `mouse[]` specifications.
 
 	The CONTROL names for the `joystick` option are:
@@ -1595,6 +1605,8 @@ Configuration
 		:input_map[p1_sticky] joystick[0,0,y] -joystick[0,1,y]
 		:input_map[p1_trackballx] mouse[0,x] -mouse[1,x]
 		:input_map[p1_trackbally] mouse[0,y] -mouse[1,y]
+		:input_map[p1_pedalgas] joystick_pedal[0,stick,z]
+		:input_map[p1_pedalbrake] joystick_pedal[0,stick,rz]
 
 	If required you can compose the options to get a rotation
 	of 45° of the control. For example:
