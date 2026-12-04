@@ -462,6 +462,7 @@ $(OBJ)/alpha.a: \
 $(OBJ)/amiga.a: \
 	$(OBJ)/machine/amiga.o $(OBJ)/sndhrdw/amiga.o $(OBJ)/vidhrdw/amiga.o \
 	$(OBJ)/drivers/arsystems.o \
+	$(OBJ)/drivers/cubo.o $(OBJ)/machine/akiko.o $(OBJ)/vidhrdw/amigaaga.o \
 	$(OBJ)/drivers/mquake.o \
 	$(OBJ)/drivers/upscope.o \
 
@@ -1713,3 +1714,7 @@ DRVLIBS += $(OBJ)/uapce.a
 $(OBJ)/uapce.a: $(OBJ)/drivers/uapce.o $(OBJ)/vidhrdw/huc6270.o
 $(OBJ)/drivers/uapce.o: mame/vidhrdw/huc6270.h
 $(OBJ)/vidhrdw/huc6270.o: mame/vidhrdw/huc6270.h
+
+$(OBJ)/machine/amiga.o $(OBJ)/sndhrdw/amiga.o $(OBJ)/vidhrdw/amiga.o $(OBJ)/vidhrdw/amigaaga.o $(OBJ)/drivers/cubo.o $(OBJ)/machine/akiko.o: $(srcdir)/mame/includes/amiga.h
+$(OBJ)/drivers/cubo.o $(OBJ)/machine/akiko.o: $(srcdir)/mame/includes/cubo.h
+$(OBJ)/drivers/arsystems.o $(OBJ)/drivers/mquake.o $(OBJ)/drivers/upscope.o: $(srcdir)/mame/includes/amiga.h

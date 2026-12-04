@@ -63,6 +63,7 @@ struct _autoconfig_device
  *************************************/
 
 UINT16 *amiga_chip_ram;
+UINT32 *amiga_chip_ram32;
 size_t amiga_chip_ram_size;
 UINT16 *amiga_custom_regs;
 UINT16 *amiga_expansion_ram;
@@ -256,7 +257,7 @@ MACHINE_RESET( amiga )
 
 INTERRUPT_GEN( amiga_scanline_callback )
 {
-	int scanline = 261 - cpu_getiloops();
+	int scanline = (IS_AGA(amiga_intf) ? 311 : 261) - cpu_getiloops();
 
 	/* on the first scanline, we do some extra bookkeeping */
 	if (scanline == 0)
@@ -276,7 +277,10 @@ INTERRUPT_GEN( amiga_scanline_callback )
 	cia_clock_tod(1);
 
 	/* render this scanline */
-	amiga_render_scanline(scanline);
+	if (IS_AGA(amiga_intf))
+		amiga_aga_render_scanline(tmpbitmap, scanline);
+	else
+		amiga_render_scanline(scanline);
 
 	/* force a sound update */
 	amiga_audio_update();
@@ -370,8 +374,8 @@ static unsigned int blit_ascending(void)
 {
 	unsigned int shifta = (CUSTOM_REG(REG_BLTCON0) >> 12) & 0xf;
 	unsigned int shiftb = (CUSTOM_REG(REG_BLTCON1) >> 12) & 0xf;
-	unsigned int height = (CUSTOM_REG(REG_BLTSIZE) >> 6) & 0x3ff;
-	unsigned int width = CUSTOM_REG(REG_BLTSIZE) & 0x3f;
+	unsigned int height = (IS_AGA(amiga_intf) ? CUSTOM_REG(REG_BLTSIZV) : ((CUSTOM_REG(REG_BLTSIZE) >> 6) & 0x3ff));
+	unsigned int width = (IS_AGA(amiga_intf) ? CUSTOM_REG(REG_BLTSIZH) : (CUSTOM_REG(REG_BLTSIZE) & 0x3f));
 	UINT32 acca = 0, accb = 0;
 	unsigned int blitsum = 0;
 	unsigned int x, y;
@@ -499,8 +503,8 @@ static unsigned int blit_descending(void)
 	unsigned int fill_inclusive = (CUSTOM_REG(REG_BLTCON1) >> 3);
 	unsigned int shifta = (CUSTOM_REG(REG_BLTCON0) >> 12) & 0xf;
 	unsigned int shiftb = (CUSTOM_REG(REG_BLTCON1) >> 12) & 0xf;
-	unsigned int height = (CUSTOM_REG(REG_BLTSIZE) >> 6) & 0x3ff;
-	unsigned int width = CUSTOM_REG(REG_BLTSIZE) & 0x3f;
+	unsigned int height = (IS_AGA(amiga_intf) ? CUSTOM_REG(REG_BLTSIZV) : ((CUSTOM_REG(REG_BLTSIZE) >> 6) & 0x3ff));
+	unsigned int width = (IS_AGA(amiga_intf) ? CUSTOM_REG(REG_BLTSIZH) : (CUSTOM_REG(REG_BLTSIZE) & 0x3f));
 	UINT32 acca = 0, accb = 0;
 	unsigned int blitsum = 0;
 	unsigned int x, y;
@@ -694,7 +698,7 @@ static unsigned int blit_line(void)
 		logerror("Blitter: Channel selection incorrect in line mode!\n" );
 
 	/* extract the length of the line */
-	height = (CUSTOM_REG(REG_BLTSIZE) >> 6) & 0x3ff;
+	height = (IS_AGA(amiga_intf) ? CUSTOM_REG(REG_BLTSIZV) : ((CUSTOM_REG(REG_BLTSIZE) >> 6) & 0x3ff));
 	if (height == 0)
 		height = 0x400;
 
@@ -842,7 +846,7 @@ static void blitter_proc(int param)
 	if (LOG_BLITS)
 	{
 		static const char *type[] = { "ASCENDING", "LINE", "DESCENDING", "LINE" };
-		logerror("BLIT %s: %dx%d  %04x %04x\n", type[CUSTOM_REG(REG_BLTCON1) & 0x0003], CUSTOM_REG(REG_BLTSIZE) & 0x3f, (CUSTOM_REG(REG_BLTSIZE) >> 6) & 0x3ff, CUSTOM_REG(REG_BLTCON0), CUSTOM_REG(REG_BLTCON1));
+		logerror("BLIT %s: %dx%d  %04x %04x\n", type[CUSTOM_REG(REG_BLTCON1) & 0x0003], (IS_AGA(amiga_intf) ? CUSTOM_REG(REG_BLTSIZH) : (CUSTOM_REG(REG_BLTSIZE) & 0x3f)), (IS_AGA(amiga_intf) ? CUSTOM_REG(REG_BLTSIZV) : ((CUSTOM_REG(REG_BLTSIZE) >> 6) & 0x3ff)), CUSTOM_REG(REG_BLTCON0), CUSTOM_REG(REG_BLTCON1));
 		if (CUSTOM_REG(REG_BLTCON0) & 0x0800)
 			logerror("  A: addr=%06X mod=%3d shift=%2d maskl=%04x maskr=%04x\n", CUSTOM_REG_LONG(REG_BLTAPTH), CUSTOM_REG_SIGNED(REG_BLTAMOD), CUSTOM_REG(REG_BLTCON0) >> 12, CUSTOM_REG(REG_BLTAFWM), CUSTOM_REG(REG_BLTALWM));
 		if (CUSTOM_REG(REG_BLTCON0) & 0x0400)
@@ -925,10 +929,10 @@ static void blitter_setup(void)
 	}
 
 	/* extract height/width */
-	width = (CUSTOM_REG(REG_BLTSIZE) & 0x3f);
+	width = ((IS_AGA(amiga_intf) ? CUSTOM_REG(REG_BLTSIZH) : (CUSTOM_REG(REG_BLTSIZE) & 0x3f)));
 	if (width == 0)
 		width = 0x40;
-	height = ((CUSTOM_REG(REG_BLTSIZE) >> 6) & 0x3ff);
+	height = ((IS_AGA(amiga_intf) ? CUSTOM_REG(REG_BLTSIZV) : ((CUSTOM_REG(REG_BLTSIZE) >> 6) & 0x3ff)));
 	if (height == 0)
 		height = 0x400;
 
@@ -1065,6 +1069,12 @@ static void custom_reset(void)
 			break;
 	}
 
+	if (IS_AGA(amiga_intf))
+	{
+		CUSTOM_REG(REG_VPOSR) = 0x2300;
+		CUSTOM_REG(REG_DENISEID) = 0xf8;
+		CUSTOM_REG(REG_SERDATR) = 0x3000;
+	}
 }
 
 
@@ -1081,16 +1091,22 @@ READ16_HANDLER( amiga_custom_r )
 
 	switch (offset & 0xff)
 	{
+		case REG_SERDATR:
+			return IS_AGA(amiga_intf) ? CUSTOM_REG(REG_SERDATR) : 0;
+
+		case REG_DENISEID:
+			return CUSTOM_REG(REG_DENISEID);
+
 		case REG_DMACONR:
 			return CUSTOM_REG(REG_DMACON);
 
 		case REG_VPOSR:
 			CUSTOM_REG(REG_VPOSR) &= 0xff00;
-			CUSTOM_REG(REG_VPOSR) |= amiga_gethvpos() >> 16;
+			CUSTOM_REG(REG_VPOSR) |= (IS_AGA(amiga_intf) ? amiga_aga_gethvpos() : amiga_gethvpos()) >> 16;
 			return CUSTOM_REG(REG_VPOSR);
 
 		case REG_VHPOSR:
-			return amiga_gethvpos() & 0xffff;
+			return (IS_AGA(amiga_intf) ? amiga_aga_gethvpos() : amiga_gethvpos()) & 0xffff;
 
 		case REG_JOY0DAT:
 			if (amiga_intf->read_joy0dat)
@@ -1124,11 +1140,17 @@ READ16_HANDLER( amiga_custom_r )
 			return CUSTOM_REG(REG_INTREQ);
 
 		case REG_COPJMP1:
-			copper_setpc(CUSTOM_REG_LONG(REG_COP1LCH));
+			if (IS_AGA(amiga_intf))
+				aga_copper_setpc(CUSTOM_REG_LONG(REG_COP1LCH));
+			else
+				copper_setpc(CUSTOM_REG_LONG(REG_COP1LCH));
 			break;
 
 		case REG_COPJMP2:
-			copper_setpc(CUSTOM_REG_LONG(REG_COP2LCH));
+			if (IS_AGA(amiga_intf))
+				aga_copper_setpc(CUSTOM_REG_LONG(REG_COP2LCH));
+			else
+				copper_setpc(CUSTOM_REG_LONG(REG_COP2LCH));
 			break;
 
 		case REG_CLXDAT:
@@ -1152,6 +1174,12 @@ READ16_HANDLER( amiga_custom_r )
  *
  *************************************/
 
+static void amiga_serial_sent(int param)
+{
+	CUSTOM_REG(REG_SERDATR) |= 0x3000;
+	amiga_custom_w(REG_INTREQ, 0x8000 | INTENA_TBE, 0);
+}
+
 WRITE16_HANDLER( amiga_custom_w )
 {
 	offset &= 0xff;
@@ -1169,39 +1197,92 @@ WRITE16_HANDLER( amiga_custom_w )
 			/* read-only registers */
 			break;
 
+		case REG_SERDAT:
+			if (IS_AGA(amiga_intf))
+			{
+				/* software waits for the transmitter even without a serial peripheral */
+				int bits = (CUSTOM_REG(REG_SERPER) & 0x8000) ? 11 : 10;
+				CUSTOM_REG(REG_SERDATR) &= ~0x3000;
+				timer_set(TIME_IN_CYCLES(2 * bits * ((CUSTOM_REG(REG_SERPER) & 0x7fff) + 1), 0), 0, amiga_serial_sent);
+			}
+			break;
+
+		case REG_POTGO:
+			if (amiga_intf->potgo_w) amiga_intf->potgo_w(data);
+			break;
+
+		case REG_DIWSTRT:
+		case REG_DIWSTOP:
+			if (IS_AGA(amiga_intf)) aga_diwhigh_written(0);
+			break;
+		case REG_DIWHIGH:
+			if (IS_AGA(amiga_intf)) aga_diwhigh_written(1);
+			break;
+
 		case REG_DSKLEN:
 			if (amiga_intf->write_dsklen)
 				amiga_intf->write_dsklen(data);
 			break;
 
+		case REG_BLTSIZV:
+			if (IS_AGA(amiga_intf)) data = (data & 0x7fff) ? (data & 0x7fff) : 0x8000;
+			break;
+		case REG_BLTSIZH:
+			if (IS_AGA(amiga_intf))
+			{
+				CUSTOM_REG(REG_BLTSIZH) = (data & 0x7ff) ? (data & 0x7ff) : 0x800;
+				blitter_setup();
+				return;
+			}
+			break;
+		case REG_BLTCON0L:
+			if (IS_AGA(amiga_intf)) CUSTOM_REG(REG_BLTCON0) = (CUSTOM_REG(REG_BLTCON0) & 0xff00) | (data & 0xff);
+			break;
 		case REG_BLTSIZE:
+			CUSTOM_REG(REG_BLTSIZV) = (data >> 6) ? (data >> 6) : 0x400;
+			CUSTOM_REG(REG_BLTSIZH) = (data & 0x3f) ? (data & 0x3f) : 0x40;
 			CUSTOM_REG(REG_BLTSIZE) = data;
 			blitter_setup();
 			break;
 
 		case REG_SPR0PTL:	case REG_SPR1PTL:	case REG_SPR2PTL:	case REG_SPR3PTL:
 		case REG_SPR4PTL:	case REG_SPR5PTL:	case REG_SPR6PTL:	case REG_SPR7PTL:
-			amiga_sprite_dma_reset((offset - REG_SPR0PTL) / 2);
+			if (IS_AGA(amiga_intf))
+				amiga_aga_sprite_dma_reset((offset - REG_SPR0PTL) / 2);
+			else
+				amiga_sprite_dma_reset((offset - REG_SPR0PTL) / 2);
 			break;
 
 		case REG_SPR0CTL:	case REG_SPR1CTL:	case REG_SPR2CTL:	case REG_SPR3CTL:
 		case REG_SPR4CTL:	case REG_SPR5CTL:	case REG_SPR6CTL:	case REG_SPR7CTL:
 			/* disable comparitor on writes here */
-			amiga_sprite_enable_comparitor((offset - REG_SPR0CTL) / 4, FALSE);
+			if (IS_AGA(amiga_intf))
+				amiga_aga_sprite_enable_comparitor((offset - REG_SPR0CTL) / 4, FALSE);
+			else
+				amiga_sprite_enable_comparitor((offset - REG_SPR0CTL) / 4, FALSE);
 			break;
 
 		case REG_SPR0DATA:	case REG_SPR1DATA:	case REG_SPR2DATA:	case REG_SPR3DATA:
 		case REG_SPR4DATA:	case REG_SPR5DATA:	case REG_SPR6DATA:	case REG_SPR7DATA:
 			/* enable comparitor on writes here */
-			amiga_sprite_enable_comparitor((offset - REG_SPR0DATA) / 4, TRUE);
+			if (IS_AGA(amiga_intf))
+				amiga_aga_sprite_enable_comparitor((offset - REG_SPR0DATA) / 4, TRUE);
+			else
+				amiga_sprite_enable_comparitor((offset - REG_SPR0DATA) / 4, TRUE);
 			break;
 
 		case REG_COPJMP1:
-			copper_setpc(CUSTOM_REG_LONG(REG_COP1LCH));
+			if (IS_AGA(amiga_intf))
+				aga_copper_setpc(CUSTOM_REG_LONG(REG_COP1LCH));
+			else
+				copper_setpc(CUSTOM_REG_LONG(REG_COP1LCH));
 			break;
 
 		case REG_COPJMP2:
-			copper_setpc(CUSTOM_REG_LONG(REG_COP2LCH));
+			if (IS_AGA(amiga_intf))
+				aga_copper_setpc(CUSTOM_REG_LONG(REG_COP2LCH));
+			else
+				copper_setpc(CUSTOM_REG_LONG(REG_COP2LCH));
 			break;
 
 		case REG_DDFSTRT:
@@ -1228,6 +1309,7 @@ WRITE16_HANDLER( amiga_custom_w )
 			/* if blitter-nasty has been turned on and we have a blit pending, reschedule it */
 			if ((data & 0x0400) && (CUSTOM_REG(offset) & 0x4000))
 				timer_adjust(amiga_blitter_timer, (double)BLITTER_NASTY_DELAY * TIME_IN_HZ(Machine->drv->cpu[0].cpu_clock), 0, 0);
+			amiga_audio_dmacon_w(data);
 			break;
 
 		case REG_INTENA:
@@ -1273,6 +1355,7 @@ WRITE16_HANDLER( amiga_custom_w )
 			break;
 
 		case REG_BPLCON0:
+			if (IS_AGA(amiga_intf)) break;
 			if ((data & (BPLCON0_BPU0 | BPLCON0_BPU1 | BPLCON0_BPU2)) == (BPLCON0_BPU0 | BPLCON0_BPU1 | BPLCON0_BPU2))
 			{
 				/* planes go from 0 to 6, inclusive */
@@ -1289,15 +1372,20 @@ WRITE16_HANDLER( amiga_custom_w )
 		case REG_COLOR20:	case REG_COLOR21:	case REG_COLOR22:	case REG_COLOR23:
 		case REG_COLOR24:	case REG_COLOR25:	case REG_COLOR26:	case REG_COLOR27:
 		case REG_COLOR28:	case REG_COLOR29:	case REG_COLOR30:	case REG_COLOR31:
-			data &= 0xfff;
-			CUSTOM_REG(offset + 32) = (data >> 1) & 0x777;
+			if (IS_AGA(amiga_intf))
+				aga_palette_write(offset - REG_COLOR00, data);
+			else
+			{
+				data &= 0xfff;
+				CUSTOM_REG(offset + 32) = (data >> 1) & 0x777;
+			}
 			break;
 
 		default:
 			break;
 	}
 
-	if (offset <= REG_COLOR31)
+	if (IS_AGA(amiga_intf) || offset <= REG_COLOR31)
 		CUSTOM_REG(offset) = data;
 }
 

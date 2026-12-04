@@ -1,5 +1,5 @@
 // license:BSD-3-Clause
-// copyright-holders:Aaron Giles
+// copyright-holders:Aaron Giles, Angelo Salese
 /***************************************************************************
 
     Amiga Computer / Arcadia Game System
@@ -46,7 +46,7 @@
 typedef struct _audio_channel audio_channel;
 struct _audio_channel
 {
-	mame_timer *	end_timer;
+	mame_timer *	irq_timer;
 	UINT32			curlocation;
 	UINT16			curlength;
 	UINT16			curticks;
@@ -89,14 +89,33 @@ static void signal_irq(int which)
 }
 
 
-static void dma_reload(audio_channel *chan)
+static void dma_reload(audio_channel *chan, int startup)
 {
 	chan->curlocation = CUSTOM_REG_LONG(REG_AUD0LCH + chan->index * 8);
 	chan->curlength = CUSTOM_REG(REG_AUD0LEN + chan->index * 8);
-	timer_set(TIME_IN_HZ(15750), chan->index, signal_irq);
+	if (startup)
+		timer_adjust(chan->irq_timer, TIME_IN_HZ(15750), chan->index, 0);
+	else
+		signal_irq(chan->index);
 	LOG(("dma_reload(%d): offs=%05X len=%04X\n", chan->index, chan->curlocation, chan->curlength));
 }
 
+
+
+void amiga_audio_dmacon_w(UINT16 data)
+{
+	int channum;
+
+	/* Latch the initial buffer before software programs the following loop. */
+	for (channum = 0; channum < 4; channum++)
+	{
+		audio_channel *chan = &audio_state->channel[channum];
+		int enabled = (data & 0x0200) && ((data >> channum) & 1);
+		if (enabled && !chan->dmaenabled)
+			dma_reload(chan, TRUE);
+		chan->dmaenabled = enabled;
+	}
+}
 
 
 /*************************************
@@ -140,15 +159,6 @@ static void amiga_stream_update(void *param, stream_sample_t **inputs, stream_sa
 		audio->channel[2].dmaenabled =
 		audio->channel[3].dmaenabled = FALSE;
 		return;
-	}
-
-	/* update the DMA states on each channel and reload if fresh */
-	for (channum = 0; channum < 4; channum++)
-	{
-		audio_channel *chan = &audio->channel[channum];
-		if (!chan->dmaenabled && ((CUSTOM_REG(REG_DMACON) >> channum) & 1))
-			dma_reload(chan);
-		chan->dmaenabled = (CUSTOM_REG(REG_DMACON) >> channum) & 1;
 	}
 
 	/* loop until done */
@@ -228,7 +238,11 @@ static void amiga_stream_update(void *param, stream_sample_t **inputs, stream_sa
 
 					/* if we run out of data, reload the dma */
 					if (chan->curlength == 0)
-						dma_reload(chan);
+					{
+						dma_reload(chan, FALSE);
+						/* The fetched word belongs past the old buffer; latch the new loop instead. */
+						CUSTOM_REG(REG_AUD0DAT + channum * 8) = amiga_chip_ram_r(chan->curlocation);
+					}
 				}
 
 				/* latch the next byte of the sample */
@@ -268,7 +282,10 @@ void *amiga_sh_start(int clock, const struct CustomSound_interface *config)
 	audio_state = auto_malloc(sizeof(*audio_state));
 	memset(audio_state, 0, sizeof(*audio_state));
 	for (i = 0; i < 4; i++)
+	{
 		audio_state->channel[i].index = i;
+		audio_state->channel[i].irq_timer = timer_alloc(signal_irq);
+	}
 
 	/* compute the sample period */
 	audio_state->sample_period = TIME_IN_HZ(clock);

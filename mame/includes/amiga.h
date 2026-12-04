@@ -1,5 +1,5 @@
 // license:BSD-3-Clause
-// copyright-holders:Ernesto Corvi, Mariusz Wojcieszek
+// copyright-holders:Aaron Giles, Ernesto Corvi, Mariusz Wojcieszek
 /***************************************************************************
 Amiga Computer / Arcadia Game System
 
@@ -293,6 +293,20 @@ Ernesto Corvi & Mariusz Wojcieszek
 #define ECS_CHIP_RAM_MASK		0x1ffffe
 
 
+#define REG_BLTCON0L	(0x05A/2)
+#define REG_BLTSIZV		(0x05C/2)
+#define REG_BLTSIZH		(0x05E/2)
+#define REG_DENISEID	(0x07C/2)
+#define REG_BPLCON3		(0x106/2)
+#define REG_BPLCON4		(0x10C/2)
+#define REG_BPL7DAT		(0x11C/2)
+#define REG_BPL8DAT		(0x11E/2)
+#define REG_DIWHIGH		(0x1E4/2)
+#define REG_FMODE		(0x1FC/2)
+#define BPLCON0_BPU3	0x0010
+#define AGA_CHIP_RAM_MASK		0x1ffffe
+#define FLAGS_AGA_CHIPSET	(1 << 0)
+
 typedef struct _amiga_machine_interface amiga_machine_interface;
 struct _amiga_machine_interface
 {
@@ -315,6 +329,8 @@ struct _amiga_machine_interface
 
 	void (*scanline_callback)(void);
 	void (*reset_callback)(void);
+	void (*potgo_w)(UINT16 data);
+	UINT32 flags;
 };
 
 
@@ -341,6 +357,18 @@ struct _amiga_autoconfig_device
 /*----------- defined in machine/amiga.c -----------*/
 
 extern UINT16 *amiga_chip_ram;
+extern UINT32 *amiga_chip_ram32;
+extern const amiga_machine_interface *amiga_intf;
+#define IS_AGA(intf) ((intf)->flags & FLAGS_AGA_CHIPSET)
+
+VIDEO_START(amiga_aga);
+void amiga_aga_render_scanline(mame_bitmap *bitmap, int scanline);
+UINT32 amiga_aga_gethvpos(void);
+void aga_palette_write(int color, UINT16 data);
+void aga_copper_setpc(UINT32 pc);
+void aga_diwhigh_written(int written);
+void amiga_aga_sprite_dma_reset(int which);
+void amiga_aga_sprite_enable_comparitor(int which, int enable);
 extern size_t amiga_chip_ram_size;
 
 extern UINT16 *amiga_custom_regs;
@@ -371,6 +399,7 @@ WRITE16_HANDLER( amiga_autoconfig_w );
 
 void *amiga_sh_start(int clock, const struct CustomSound_interface *config);
 void amiga_audio_update(void);
+void amiga_audio_dmacon_w(UINT16 data);
 void amiga_audio_data_w(int which, UINT16 data);
 
 
@@ -391,6 +420,9 @@ INLINE UINT16 amiga_chip_ram_r(offs_t offset)
 {
 	extern const amiga_machine_interface *amiga_intf;
 	offset &= amiga_intf->chip_ram_mask;
+	/* DMA sees 16-bit words in the 68020 native 32-bit RAM backing store. */
+	if (IS_AGA(amiga_intf))
+		return (offset < amiga_chip_ram_size) ? amiga_chip_ram32[offset/4] >> ((offset & 2) ? 0 : 16) : 0xffff;
 	return (offset < amiga_chip_ram_size) ? amiga_chip_ram[offset/2] : 0xffff;
 }
 
@@ -399,8 +431,22 @@ INLINE void amiga_chip_ram_w(offs_t offset, UINT16 data)
 	extern const amiga_machine_interface *amiga_intf;
 	offset &= amiga_intf->chip_ram_mask;
 	if (offset < amiga_chip_ram_size)
-		amiga_chip_ram[offset/2] = data;
+	{
+		if (IS_AGA(amiga_intf))
+		{
+			int shift = (offset & 2) ? 0 : 16;
+			amiga_chip_ram32[offset/4] = (amiga_chip_ram32[offset/4] & ~(0xffffU << shift)) | ((UINT32)data << shift);
+		}
+		else
+			amiga_chip_ram[offset/2] = data;
+	}
 }
 
+
+INLINE void amiga_chip_ram_w8(offs_t offset, UINT8 data)
+{
+	UINT16 word = amiga_chip_ram_r(offset & ~1);
+	amiga_chip_ram_w(offset & ~1, (offset & 1) ? ((word & 0xff00) | data) : ((word & 0xff) | (data << 8)));
+}
 
 #endif /* __AMIGA_H__ */
