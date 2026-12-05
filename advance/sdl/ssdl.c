@@ -32,6 +32,8 @@
 #include <config.h>
 #endif
 
+#include "SDL.h"
+
 #include "portable.h"
 
 #include "ssdl.h"
@@ -39,8 +41,6 @@
 #include "error.h"
 
 #include "ossdl.h"
-
-#include "SDL.h"
 
 /**
  * Base for the volume adjustment.
@@ -50,7 +50,7 @@
 /**
  * Default size of the SDL fragment, used with the "auto" option.
  */
-#ifdef __WIN32__ /* OSDEF Windows requires a special customization of the default number of sound sample with SDL 1.2.4 */
+#ifdef __WIN32__
 #define SDL_SAMPLES_DEFAULT 2048
 #else
 #define SDL_SAMPLES_DEFAULT 512
@@ -67,6 +67,11 @@ struct soundb_sdl_context {
 	adv_bool active_flag;
 
 	SDL_AudioSpec info;
+#if SDL_MAJOR_VERSION == 3
+	SDL_AudioStream* stream;
+	unsigned samples; /**< Estimated device fragment in input frames. */
+	unsigned requested_samples; /**< Fragment requested when opening the device. */
+#endif
 
 	unsigned fifo_pos; /**< Position of the first sample to play. */
 	unsigned fifo_mac; /**< Number of samples (for all channels) stored. */
@@ -121,19 +126,13 @@ static adv_device DEVICE[] = {
 };
 
 /**
- * Audio callback, called by SDL with the audio lock held.
+ * Read samples from the fifo with the SDL audio or stream lock held.
  */
-static void soundb_sdl_callback(void* userdata, Uint8* stream, int len)
+static void sdl_read(struct soundb_sdl_context* state, adv_sample* dst, unsigned count)
 {
-	struct soundb_sdl_context* state = userdata;
-	adv_sample* dst = (adv_sample*)stream;
-	unsigned count = len / sizeof(adv_sample);
-	unsigned run;
+	unsigned run = count;
 	unsigned first;
 
-	assert(state == &sdl_state);
-
-	run = count;
 	if (run > state->fifo_mac)
 		run = state->fifo_mac;
 
@@ -147,19 +146,222 @@ static void soundb_sdl_callback(void* userdata, Uint8* stream, int len)
 	state->fifo_pos = (state->fifo_pos + run) & (state->fifo_size - 1);
 	state->fifo_mac -= run;
 
-	/* complete with silence if not enough samples */
+	/* signed 16-bit samples use zero for silence in both SDL versions */
 	if (run < count) {
-		memset(dst + run, state->info.silence, (count - run) * sizeof(adv_sample));
+		memset(dst + run, 0, (count - run) * sizeof(adv_sample));
 		if (state->started_flag)
 			state->underflow_flag = 1;
 	}
 }
 
+#if SDL_MAJOR_VERSION == 3
+/**
+ * Audio callback, called by SDL with the stream lock held.
+ */
+static void SDLCALL soundb_sdl_callback(void* userdata, SDL_AudioStream* stream, int additional_amount, int total_amount)
+{
+	struct soundb_sdl_context* state = userdata;
+	adv_sample buffer[1024];
+	unsigned count;
+
+	assert(state == &sdl_state);
+
+	if (additional_amount <= 0)
+		return;
+
+	count = additional_amount / sizeof(adv_sample);
+	while (count) {
+		unsigned chunk = count;
+
+		if (chunk > sizeof(buffer) / sizeof(adv_sample))
+			chunk = sizeof(buffer) / sizeof(adv_sample);
+		sdl_read(state, buffer, chunk);
+
+		/* the callback holds the stream lock, keeping the fifo and queued data consistent */
+		if (!SDL_PutAudioStreamData(stream, buffer, chunk * sizeof(adv_sample)))
+			log_std(("ERROR:sound:sdl: Failed SDL_PutAudioStreamData(), %s\n", SDL_GetError()));
+		count -= chunk;
+	}
+}
+
+/**
+ * Open a paused stream. The fifo is preserved when changing latency.
+ */
+static adv_error sdl_open(void)
+{
+	char samples[32];
+	SDL_AudioSpec obtained;
+	int frames;
+
+	sdl_state.requested_samples = sdl_samples(sdl_state.info.freq);
+	snprintf(samples, sizeof(samples), "%u", sdl_state.requested_samples);
+	SDL_SetHint(SDL_HINT_AUDIO_DEVICE_SAMPLE_FRAMES, samples);
+
+	sdl_state.stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK,
+			&sdl_state.info, soundb_sdl_callback, &sdl_state);
+	if (!sdl_state.stream) {
+		error_set("Function SDL_OpenAudioDeviceStream(%d, SDL_AUDIO_S16, %d) failed, %s.\n", sdl_state.info.freq, sdl_state.info.channels, SDL_GetError());
+		return -1;
+	}
+
+	if (!SDL_GetAudioDeviceFormat(SDL_GetAudioStreamDevice(sdl_state.stream), &obtained, &frames)) {
+		error_set("Function SDL_GetAudioDeviceFormat() failed, %s.\n", SDL_GetError());
+		SDL_DestroyAudioStream(sdl_state.stream);
+		sdl_state.stream = 0;
+		return -1;
+	}
+
+	/* device frames use the output rate, while buffered() must report input frames */
+	sdl_state.samples = (double)frames * sdl_state.info.freq / obtained.freq;
+	log_std(("sound:sdl: obtained rate %d, format 0x%x, channels %d, fragment %d [samples]\n", obtained.freq, obtained.format, obtained.channels, frames));
+	return 0;
+}
+
+static void sdl_close(void)
+{
+	SDL_DestroyAudioStream(sdl_state.stream);
+	sdl_state.stream = 0;
+}
+
+static void sdl_lock(void)
+{
+	SDL_LockAudioStream(sdl_state.stream);
+}
+
+static void sdl_unlock(void)
+{
+	SDL_UnlockAudioStream(sdl_state.stream);
+}
+
+#ifdef __WIN32__
+static adv_error sdl_rate_auto(void)
+{
+	SDL_AudioSpec obtained;
+
+	if (SDL_GetAudioDeviceFormat(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &obtained, 0))
+		sdl_state.info.freq = obtained.freq;
+	return 0;
+}
+#endif
+
+void soundb_sdl_stop(void)
+{
+	log_std(("sound:sdl: soundb_sdl_stop()\n"));
+
+	SDL_PauseAudioStreamDevice(sdl_state.stream);
+
+	SDL_LockAudioStream(sdl_state.stream);
+	sdl_state.started_flag = 0;
+	SDL_UnlockAudioStream(sdl_state.stream);
+}
+
+unsigned soundb_sdl_buffered(void)
+{
+	unsigned buffered;
+	int queued;
+
+	SDL_LockAudioStream(sdl_state.stream);
+
+	/* the samples in the fragment passed to SDL are not measurable, */
+	/* and one fragment is added as an estimation of them */
+	queued = SDL_GetAudioStreamQueued(sdl_state.stream);
+	buffered = sdl_state.fifo_mac / sdl_state.info.channels + sdl_state.samples;
+	if (queued > 0)
+		buffered += queued / (sizeof(adv_sample) * sdl_state.info.channels);
+
+	SDL_UnlockAudioStream(sdl_state.stream);
+
+	return buffered;
+}
+#else
+/**
+ * Audio callback, called by SDL with the audio lock held.
+ */
+static void SDLCALL soundb_sdl_callback(void* userdata, Uint8* stream, int len)
+{
+	struct soundb_sdl_context* state = userdata;
+
+	assert(state == &sdl_state);
+
+	sdl_read(state, (adv_sample*)stream, len / sizeof(adv_sample));
+}
+
+static adv_error sdl_open(void)
+{
+	sdl_state.info.samples = sdl_samples(sdl_state.info.freq);
+	log_std(("sound:sdl: request fragment size %d [samples]\n", sdl_state.info.samples));
+
+	if (SDL_OpenAudio(&sdl_state.info, 0) != 0) {
+		error_set("Function SDL_OpenAudio(%d, AUDIO_S16SYS, %d, %d) failed, %s.\n", (unsigned)sdl_state.info.freq, (unsigned)sdl_state.info.channels, (unsigned)sdl_state.info.samples, SDL_GetError());
+		return -1;
+	}
+
+	log_std(("sound:sdl: result fragment size %d [samples], buffer size %d [bytes]\n", sdl_state.info.samples, sdl_state.info.size));
+	return 0;
+}
+
+static void sdl_close(void)
+{
+	SDL_CloseAudio();
+}
+
+static void sdl_lock(void)
+{
+	SDL_LockAudio();
+}
+
+static void sdl_unlock(void)
+{
+	SDL_UnlockAudio();
+}
+
+#ifdef __WIN32__
+static adv_error sdl_rate_auto(void)
+{
+	SDL_AudioSpec obtained;
+
+	/* probe the hardware mix rate, then reopen with our required format and channels */
+	if (SDL_OpenAudio(&sdl_state.info, &obtained) != 0) {
+		error_set("Function SDL_OpenAudio(%d, AUDIO_S16SYS, %d, %d) failed, %s.\n", (unsigned)sdl_state.info.freq, (unsigned)sdl_state.info.channels, (unsigned)sdl_state.info.samples, SDL_GetError());
+		return -1;
+	}
+
+	log_std(("sound:sdl: obtained rate %d, format 0x%x, channels %d\n", (unsigned)obtained.freq, (unsigned)obtained.format, (unsigned)obtained.channels));
+	SDL_CloseAudio();
+	sdl_state.info.freq = obtained.freq;
+	return 0;
+}
+#endif
+
+void soundb_sdl_stop(void)
+{
+	log_std(("sound:sdl: soundb_sdl_stop()\n"));
+
+	SDL_LockAudio();
+	sdl_state.started_flag = 0;
+	SDL_UnlockAudio();
+
+	SDL_PauseAudio(1);
+}
+
+unsigned soundb_sdl_buffered(void)
+{
+	unsigned buffered;
+
+	SDL_LockAudio();
+
+	/* the samples in the fragment passed to SDL are not measurable, */
+	/* and one fragment is added as an estimation of them */
+	buffered = sdl_state.fifo_mac / sdl_state.info.channels + sdl_state.info.samples;
+
+	SDL_UnlockAudio();
+
+	return buffered;
+}
+#endif
+
 adv_error soundb_sdl_init(int sound_id, unsigned* rate, adv_bool stereo_flag, double buffer_time)
 {
-#if SDL_MAJOR_VERSION == 1
-	char name[64];
-#endif
 	unsigned size;
 
 	log_std(("sound:sdl: soundb_sdl_init(id:%d, rate:%d, stereo:%d, buffer_time:%g)\n", (unsigned)sound_id, (unsigned)*rate, (int)stereo_flag, (double)buffer_time));
@@ -183,60 +385,40 @@ adv_error soundb_sdl_init(int sound_id, unsigned* rate, adv_bool stereo_flag, do
 	sdl_state.fifo_mac = 0;
 	sdl_state.volume = SDL_VOLUME_BASE;
 
+#if SDL_MAJOR_VERSION == 3
+	if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) {
+#else
 	if (SDL_InitSubSystem(SDL_INIT_AUDIO) != 0) {
+#endif
 		error_set("Function SDL_InitSubSystem(SDL_INIT_AUDIO) failed, %s.\n", SDL_GetError());
 		goto err;
 	}
 
-#if SDL_MAJOR_VERSION == 1
-	if (SDL_AudioDriverName(name, sizeof(name))) {
-		log_std(("sound:sdl: driver %s\n", name));
-	}
-#else
 	if (SDL_GetCurrentAudioDriver()) {
 		log_std(("sound:sdl: driver %s\n", SDL_GetCurrentAudioDriver()));
 	}
-#endif
 
 	/* in auto mode request the most common rate of the modern hardware */
 	sdl_state.info.freq = *rate != 0 ? *rate : 48000;
-	/* the native endianess allows to copy the samples directly */
-	sdl_state.info.format = AUDIO_S16SYS;
 	sdl_state.info.channels = stereo_flag ? 2 : 1;
+	/* the native endianess allows to copy the samples directly */
+#if SDL_MAJOR_VERSION == 3
+	sdl_state.info.format = SDL_AUDIO_S16;
+#else
+	sdl_state.info.format = AUDIO_S16SYS;
 	sdl_state.info.samples = sdl_samples(sdl_state.info.freq);
 	sdl_state.info.callback = soundb_sdl_callback;
 	sdl_state.info.userdata = &sdl_state;
-
-	log_std(("sound:sdl: request fragment size %d [samples]\n", sdl_state.info.samples));
-
-#if SDL_MAJOR_VERSION != 1 && defined(__WIN32__) /* OSDEF Only in Windows SDL may select a different rate, like the mix rate of WASAPI. In Linux it always uses the requested rate */
-	if (*rate == 0) {
-		SDL_AudioSpec obtained;
-
-		/* in auto mode allow SDL to select the rate of the device, */
-		/* like the mix rate of WASAPI, to avoid a resampling */
-		if (SDL_OpenAudio(&sdl_state.info, &obtained) != 0) {
-			error_set("Function SDL_OpenAudio(%d, AUDIO_S16SYS, %d, %d) failed, %s.\n", (unsigned)sdl_state.info.freq, (unsigned)sdl_state.info.channels, (unsigned)sdl_state.info.samples, SDL_GetError());
-			goto err_quit;
-		}
-
-		log_std(("sound:sdl: obtained rate %d, format 0x%x, channels %d\n", (unsigned)obtained.freq, (unsigned)obtained.format, (unsigned)obtained.channels));
-
-		/* allowing a change of the rate, SDL may also change the format */
-		/* and the channels, that are instead required by the play function, */
-		/* so reopen with the device rate, letting SDL convert the format */
-		SDL_CloseAudio();
-		sdl_state.info.freq = obtained.freq;
-		sdl_state.info.samples = sdl_samples(sdl_state.info.freq);
-	}
 #endif
 
-	if (SDL_OpenAudio(&sdl_state.info, 0) != 0) {
-		error_set("Function SDL_OpenAudio(%d, AUDIO_S16SYS, %d, %d) failed, %s.\n", (unsigned)sdl_state.info.freq, (unsigned)sdl_state.info.channels, (unsigned)sdl_state.info.samples, SDL_GetError());
+#ifdef __WIN32__
+	/* use the hardware mix rate in auto mode to avoid resampling */
+	if (*rate == 0 && sdl_rate_auto() != 0)
 		goto err_quit;
-	}
+#endif
 
-	log_std(("sound:sdl: result fragment size %d [samples], buffer size %d [bytes]\n", sdl_state.info.samples, sdl_state.info.size));
+	if (sdl_open() != 0)
+		goto err_quit;
 
 	/* allocate a fifo able to store the whole buffer time, */
 	/* the callback is not yet called because the audio is paused */
@@ -266,36 +448,10 @@ void soundb_sdl_done(void)
 
 	if (sdl_state.active_flag) {
 		sdl_state.active_flag = 0;
-		SDL_CloseAudio();
+		sdl_close();
 		SDL_QuitSubSystem(SDL_INIT_AUDIO);
 		free(sdl_state.fifo_map);
 	}
-}
-
-void soundb_sdl_stop(void)
-{
-	log_std(("sound:sdl: soundb_sdl_stop()\n"));
-
-	SDL_LockAudio();
-	sdl_state.started_flag = 0;
-	SDL_UnlockAudio();
-
-	SDL_PauseAudio(1);
-}
-
-unsigned soundb_sdl_buffered(void)
-{
-	unsigned buffered;
-
-	SDL_LockAudio();
-
-	/* the samples in the fragment passed to SDL are not measurable, */
-	/* and one fragment is added as an estimation of them */
-	buffered = sdl_state.fifo_mac / sdl_state.info.channels + sdl_state.info.samples;
-
-	SDL_UnlockAudio();
-
-	return buffered;
 }
 
 void soundb_sdl_volume(double volume)
@@ -311,7 +467,7 @@ void soundb_sdl_volume(double volume)
 
 /**
  * Write samples in the fifo.
- * It must be called with the audio lock held.
+ * It must be called with the SDL audio or stream lock held.
  */
 static void sdl_write(const adv_sample* sample_map, unsigned sample_count)
 {
@@ -348,7 +504,7 @@ static void sdl_write(const adv_sample* sample_map, unsigned sample_count)
 
 void soundb_sdl_play(const adv_sample* sample_map, unsigned sample_count)
 {
-	SDL_LockAudio();
+	sdl_lock();
 
 	log_debug(("sound:sdl: soundb_sdl_play(count:%d), stored %d\n", sample_count, sdl_state.fifo_mac / sdl_state.info.channels));
 
@@ -364,7 +520,7 @@ void soundb_sdl_play(const adv_sample* sample_map, unsigned sample_count)
 	/* by the remaining initialization of the program */
 	sdl_state.started_flag = 1;
 
-	SDL_UnlockAudio();
+	sdl_unlock();
 }
 
 adv_error soundb_sdl_start(double silence_time)
@@ -385,28 +541,26 @@ adv_error soundb_sdl_start(double silence_time)
 		/* if required, reopen with a smaller fragment for the latency. */
 		/* The fifo is kept because the callback is not running */
 		samples = sdl_samples(sdl_state.info.freq);
+#if SDL_MAJOR_VERSION == 3
+		if (samples != sdl_state.requested_samples) {
+#else
 		if (samples != sdl_state.info.samples) {
+#endif
 			log_std(("sound:sdl: reopen with fragment size %u [samples] for the latency\n", samples));
-
-			SDL_CloseAudio();
-			sdl_state.info.samples = samples;
-			if (SDL_OpenAudio(&sdl_state.info, 0) != 0) {
-				error_set("Function SDL_OpenAudio(%d, AUDIO_S16SYS, %d, %d) failed, %s.\n", (unsigned)sdl_state.info.freq, (unsigned)sdl_state.info.channels, (unsigned)sdl_state.info.samples, SDL_GetError());
+			sdl_close();
+			if (sdl_open() != 0)
 				return -1;
-			}
-
-			log_std(("sound:sdl: result fragment size %d [samples], buffer size %d [bytes]\n", sdl_state.info.samples, sdl_state.info.size));
 		}
 	}
 
 	for (i = 0; i < 256; ++i)
-		buf[i] = sdl_state.info.silence;
+		buf[i] = 0;
 
 	sample = silence_time * sdl_state.info.freq * sdl_state.info.channels;
 
 	log_std(("sound:sdl: writing %d bytes, %d sample of silence\n", sample / sdl_state.info.channels * 2, sample / sdl_state.info.channels));
 
-	SDL_LockAudio();
+	sdl_lock();
 	while (sample) {
 		unsigned run = sample;
 		if (run > 256)
@@ -414,9 +568,16 @@ adv_error soundb_sdl_start(double silence_time)
 		sample -= run;
 		sdl_write(buf, run / sdl_state.info.channels);
 	}
-	SDL_UnlockAudio();
+	sdl_unlock();
 
+#if SDL_MAJOR_VERSION == 3
+	if (!SDL_ResumeAudioStreamDevice(sdl_state.stream)) {
+		error_set("Function SDL_ResumeAudioStreamDevice() failed, %s.\n", SDL_GetError());
+		return -1;
+	}
+#else
 	SDL_PauseAudio(0);
+#endif
 
 	return 0;
 }

@@ -820,109 +820,84 @@ AC_SUBST([FREETYPECFLAGS],[$FREETYPE_CFLAGS])
 AC_SUBST([FREETYPELIBS],[$FREETYPE_LIBS])
 AC_SUBST([CONF_LIB_FREETYPE],[$ac_lib_freetype])
 
-dnl Checks for SDL v1 and v2
+dnl Checks for SDL2 and SDL3
 AC_ARG_ENABLE(
 	[sdl2],
 	AS_HELP_STRING([--enable-sdl2],[enable the use of the SDL2 library. (default auto)]),
 	[ac_lib_sdl2=$enableval],
 	[ac_lib_sdl2=auto]
 )
-if test $ac_lib_sdl2 = auto; then
-	if test $ac_enable_32 = yes ; then
+AC_ARG_ENABLE(
+	[sdl3],
+	AS_HELP_STRING([--enable-sdl3],[enable the use of the SDL3 library. (default auto)]),
+	[ac_lib_sdl3=$enableval],
+	[ac_lib_sdl3=auto]
+)
+if test $ac_lib_sdl2 = yes -a $ac_lib_sdl3 = yes; then
+	AC_MSG_ERROR([You cannot enable both SDL2 and SDL3])
+fi
+if test $ac_lib_sdl3 != no -a $ac_lib_sdl2 != yes; then
+	ac_requested_sdl3=$ac_lib_sdl3
+	PKG_CHECK_MODULES([SDL3], [sdl3], [ac_lib_sdl3=yes], [ac_lib_sdl3=no])
+	if test $ac_lib_sdl3 = yes; then
+		SDL_CFLAGS="$SDL3_CFLAGS -I`$PKG_CONFIG --variable=includedir sdl3`/SDL3"
+		SDL_LIBS="$SDL3_LIBS"
 		ac_save_CFLAGS="$CFLAGS"
 		ac_save_LIBS="$LIBS"
-		SDL_CFLAGS="-I/usr/include/SDL2 -I/usr/include -D_REENTRANT"
-		SDL_LIBS="-pthread -lSDL2"
 		CFLAGS="$SDL_CFLAGS $CFLAGS"
 		LIBS="$SDL_LIBS $LIBS"
-		AC_MSG_CHECKING([for SDL2])
+		AC_MSG_CHECKING([for linking SDL3])
+		AC_LINK_IFELSE([AC_LANG_PROGRAM([[
+				#include "SDL.h"
+			]], [[
+				SDL_Init(0);
+			]])],[ac_lib_sdl3=yes],[ac_lib_sdl3=no])
+		AC_MSG_RESULT([$ac_lib_sdl3])
+		CFLAGS="$ac_save_CFLAGS"
+		LIBS="$ac_save_LIBS"
+	fi
+	if test $ac_lib_sdl3 = no -a $ac_requested_sdl3 = yes; then
+		AC_MSG_ERROR([the SDL3 library is missing or cannot be linked])
+	fi
+	if test $ac_lib_sdl3 = yes; then
+		ac_lib_sdl2=no
+	fi
+else
+	ac_lib_sdl3=no
+fi
+if test $ac_lib_sdl2 = auto; then
+	if test $ac_enable_32 = yes ; then
+		SDL_CFLAGS="-I/usr/include/SDL2 -D_REENTRANT"
+		SDL_LIBS="-pthread -lSDL2"
+		ac_lib_sdl2=yes
+	else
+		PKG_CHECK_MODULES([SDL2], [sdl2], [ac_lib_sdl2=yes], [ac_lib_sdl2=no])
+		SDL_CFLAGS="$SDL2_CFLAGS"
+		SDL_LIBS="$SDL2_LIBS"
+	fi
+	if test $ac_lib_sdl2 = yes; then
+		ac_save_CFLAGS="$CFLAGS"
+		ac_save_LIBS="$LIBS"
+		CFLAGS="$SDL_CFLAGS $CFLAGS"
+		LIBS="$SDL_LIBS $LIBS"
+		AC_MSG_CHECKING([for linking SDL2])
 		AC_LINK_IFELSE([AC_LANG_PROGRAM([[
 				#include "SDL.h"
 				#undef main
 			]], [[
-				SDL_Init(SDL_INIT_EVERYTHING);
+				SDL_Init(0);
 			]])],[ac_lib_sdl2=yes],[ac_lib_sdl2=no])
 		AC_MSG_RESULT([$ac_lib_sdl2])
 		CFLAGS="$ac_save_CFLAGS"
 		LIBS="$ac_save_LIBS"
-	else
-		PKG_CHECK_MODULES([SDL], [sdl2], [ac_lib_sdl2=yes], [ac_lib_sdl2=no])
-		if test $ac_lib_sdl2 = yes; then
-			ac_save_CFLAGS="$CFLAGS"
-			ac_save_LIBS="$LIBS"
-			CFLAGS="$SDL_CFLAGS $CFLAGS"
-			LIBS="$SDL_LIBS $LIBS"
-			AC_MSG_CHECKING([for linking sdl2])
-			AC_LINK_IFELSE([AC_LANG_PROGRAM([[
-					#include "SDL.h"
-					#undef main
-				]], [[
-					SDL_Init(SDL_INIT_EVERYTHING);
-				]])],[ac_lib_sdl2=yes],[ac_lib_sdl2=no])
-			AC_MSG_RESULT([$ac_lib_sdl2])
-			CFLAGS="$ac_save_CFLAGS"
-			LIBS="$ac_save_LIBS"
-		fi
 	fi
 elif test $ac_lib_sdl2 = yes; then
-	PKG_CHECK_MODULES([SDL], [sdl2], [ac_lib_sdl2=yes], AC_MSG_ERROR([the SDL2 library is missing]))
-fi
-AC_ARG_ENABLE(
-	[sdl],
-	AS_HELP_STRING([--enable-sdl],[enable the use of the SDL library. (default auto)]),
-	[ac_lib_sdl=$enableval],
-	[ac_lib_sdl=auto]
-)
-if test $ac_lib_sdl = auto; then
-	if test $ac_lib_sdl2 = yes; then
-		ac_lib_sdl=no
-	else
-		if test $ac_enable_32 = yes ; then
-			dnl Force build for 32 bit x86
-			ac_save_CFLAGS="$CFLAGS"
-			ac_save_LIBS="$LIBS"
-			SDL_CFLAGS="-I/usr/include/SDL -D_GNU_SOURCE=1 -D_REENTRANT"
-			SDL_LIBS="-lSDL -lpthread"
-			CFLAGS="$SDL_CFLAGS $CFLAGS"
-			LIBS="$SDL_LIBS $LIBS"
-			AC_MSG_CHECKING([for SDL])
-					AC_LINK_IFELSE([AC_LANG_PROGRAM([[
-					#include "SDL.h"
-					#undef main
-				]], [[
-					SDL_Init(SDL_INIT_EVERYTHING);
-				]])],[ac_lib_sdl=yes],[ac_lib_sdl=no])
-			AC_MSG_RESULT([$ac_lib_sdl])
-			CFLAGS="$ac_save_CFLAGS"
-			LIBS="$ac_save_LIBS"
-		else
-			PKG_CHECK_MODULES([SDL], [sdl], [ac_lib_sdl=yes], [ac_lib_sdl=no])
-			if test $ac_lib_sdl = yes; then
-				ac_save_CFLAGS="$CFLAGS"
-				ac_save_LIBS="$LIBS"
-				CFLAGS="$SDL_CFLAGS $CFLAGS"
-				LIBS="$SDL_LIBS $LIBS"
-				AC_MSG_CHECKING([for SDL])
-					AC_LINK_IFELSE([AC_LANG_PROGRAM([[
-						#include "SDL.h"
-						#undef main
-					]], [[
-						SDL_Init(SDL_INIT_EVERYTHING);
-					]])],[ac_lib_sdl=yes],[ac_lib_sdl=no])
-				AC_MSG_RESULT([$ac_lib_sdl])
-				CFLAGS="$ac_save_CFLAGS"
-				LIBS="$ac_save_LIBS"
-			fi
-		fi
-	fi
-elif test $ac_lib_sdl = yes; then
-	if test $ac_lib_sdl2 = yes; then
-		AC_MSG_ERROR([You cannot enable both SDL and SDL2])
-	fi
-	PKG_CHECK_MODULES([SDL], [sdl], [ac_lib_sdl=yes], AC_MSG_ERROR([the SDL library is missing]))
+	PKG_CHECK_MODULES([SDL2], [sdl2], [], AC_MSG_ERROR([the SDL2 library is missing]))
+	SDL_CFLAGS="$SDL2_CFLAGS"
+	SDL_LIBS="$SDL2_LIBS"
 fi
 ac_lib_sdl_flag=no
-if test $ac_lib_sdl = yes -o $ac_lib_sdl2 = yes; then
+if test $ac_lib_sdl2 = yes -o $ac_lib_sdl3 = yes; then
 	ac_lib_video="$ac_lib_video sdl"
 	ac_lib_sound="$ac_lib_sound sdl"
 	ac_lib_keyboard="$ac_lib_keyboard sdl"
@@ -946,7 +921,7 @@ AC_ARG_ENABLE(
 )
 if test $ac_lib_svgawin = auto; then
 	if test $ac_system = windows; then
-		if test $ac_lib_sdl = yes; then
+		if test $ac_lib_sdl_flag = yes; then
 			ac_lib_svgawin=yes
 		else
 			ac_lib_svgawin=no
@@ -959,7 +934,7 @@ if test $ac_lib_svgawin = yes; then
 	if test ! $ac_system = windows; then
 		AC_MSG_ERROR([the SVGAWIN library is not supported in this host])
 	fi
-	if test $ac_lib_sdl = no; then
+	if test $ac_lib_sdl_flag = no; then
 		AC_MSG_ERROR([the SVGAWIN library requires the SDL library])
 	fi
 fi
@@ -1243,10 +1218,10 @@ if test $ac_enable_bare = no ; then
 if test $ac_enable_debug = no ; then
 if test $ac_enable_perf = no ; then
 	if test $ac_lib_video_flag = no; then
-		AC_MSG_ERROR([no video library found. If you have the SDL library installed somewhere try using the --with-sdl-prefix or --with-sdl2-prefix options.])
+		AC_MSG_ERROR([no video library found. Install SDL2 or SDL3 development files and set PKG_CONFIG_PATH for a nonstandard installation.])
 	else
 		if test $ac_lib_sdl_flag = no; then
-			AC_MSG_WARN([the SDL library was not found. You will not able to use this program in a window manager environment! If you have the SDL library installed somewhere try using the --with-sdl-prefix or --with-sdl2-prefix options.])
+			AC_MSG_WARN([the SDL library was not found. You will not able to use this program in a window manager environment! Install SDL2 or SDL3 development files and set PKG_CONFIG_PATH for a nonstandard installation.])
 		fi
 	fi
 	if test $ac_lib_sound_flag = no; then
@@ -1265,7 +1240,7 @@ echo "CC :" $CC
 echo "CXX :" $CXX
 echo "CFLAGS :" $CFLAGS $CFLAGS_OPTOPT
 echo "LDFLAGS :" $LDFLAGS
-if test $ac_lib_sdl = yes -o $ac_lib_sdl2 = yes; then
+if test $ac_lib_sdl2 = yes -o $ac_lib_sdl3 = yes; then
 	echo "SDLCFLAGS :" $SDLCFLAGS
 	echo "SDLLIBS :" $SDLLIBS
 fi

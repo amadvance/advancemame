@@ -42,9 +42,7 @@
 
 #include "SDL.h"
 
-#if SDL_MAJOR_VERSION != 1
-#define SDLK_LAST SDL_NUM_SCANCODES
-#endif
+#define SDL_KEY_NONE (~0U)
 
 struct inputb_sdl_context {
 	unsigned last; /**< Last key pressed. */
@@ -89,7 +87,7 @@ adv_error inputb_sdl_enable(adv_bool graphics)
 		return -1;
 	}
 
-	sdl_state.last = SDLK_LAST;
+	sdl_state.last = SDL_KEY_NONE;
 	sdl_state.shift = 0;
 
 	return 0;
@@ -104,17 +102,10 @@ adv_bool inputb_sdl_hit(void)
 {
 	log_debug(("inputb:sdl: inputb_sdl_count_get()\n"));
 
-	return sdl_state.last != SDLK_LAST;
+	return sdl_state.last != SDL_KEY_NONE;
 }
 
 #define SHIFT(l, u) (sdl_state.shift ? (u) : (l))
-
-/* Extra SDL missing keys */
-#define SDLK_PERCENT (SDLK_LAST + 1)
-#define SDLK_LEFTBRACE (SDLK_LAST + 2)
-#define SDLK_VERTICALBAR (SDLK_LAST + 3)
-#define SDLK_RIGHTBRACE (SDLK_LAST + 4)
-#define SDLK_TILDE (SDLK_LAST + 5)
 
 unsigned inputb_sdl_get(void)
 {
@@ -123,7 +114,7 @@ unsigned inputb_sdl_get(void)
 	log_debug(("inputb:sdl: inputb_sdl_get()\n"));
 
 	r = sdl_state.last;
-	sdl_state.last = SDLK_LAST;
+	sdl_state.last = SDL_KEY_NONE;
 
 	/* US keyboard mapping */
 	if (sdl_state.shift) {
@@ -133,18 +124,18 @@ unsigned inputb_sdl_get(void)
 		case SDLK_SLASH: r = SDLK_QUESTION; break;
 		case SDLK_MINUS: r = SDLK_UNDERSCORE; break;
 		case SDLK_EQUALS: r = SDLK_PLUS; break;
-		case SDLK_BACKQUOTE: r = SDLK_TILDE; break;
-		case SDLK_BACKSLASH: r = SDLK_VERTICALBAR; break;
+		case '`' : r = '~'; break;
+		case SDLK_BACKSLASH : r = '|'; break;
 		case SDLK_SEMICOLON: r = SDLK_COLON; break;
-		case SDLK_QUOTE: r = SDLK_QUOTEDBL; break;
-		case SDLK_LEFTBRACKET: r = SDLK_LEFTBRACE; break;
-		case SDLK_RIGHTBRACKET: r = SDLK_RIGHTBRACE; break;
+		case '\'' : r = '"'; break;
+		case SDLK_LEFTBRACKET : r = '{'; break;
+		case SDLK_RIGHTBRACKET : r = '}'; break;
 		case SDLK_0: r = SDLK_RIGHTPAREN; break;
 		case SDLK_1: r = SDLK_EXCLAIM; break;
 		case SDLK_2: r = SDLK_AT; break;
 		case SDLK_3: r = SDLK_HASH; break;
 		case SDLK_4: r = SDLK_DOLLAR; break;
-		case SDLK_5: r = SDLK_PERCENT; break;
+		case SDLK_5 : r = '%'; break;
 		case SDLK_6: r = SDLK_CARET; break;
 		case SDLK_7: r = SDLK_AMPERSAND; break;
 		case SDLK_8: r = SDLK_ASTERISK; break;
@@ -153,13 +144,13 @@ unsigned inputb_sdl_get(void)
 	}
 
 	switch (r) {
-	case SDLK_LAST: return INPUTB_NONE;
+	case SDL_KEY_NONE : return INPUTB_NONE;
 
-	case SDLK_PERCENT: return '%';
-	case SDLK_LEFTBRACE: return '{';
-	case SDLK_VERTICALBAR: return '|';
-	case SDLK_RIGHTBRACE: return '}';
-	case SDLK_TILDE: return '~';
+	case '%' : return '%';
+	case '{' : return '{';
+	case '|' : return '|';
+	case '}' : return '}';
+	case '~' : return '~';
 
 	case SDLK_BACKSPACE: return INPUTB_BACKSPACE;
 	case SDLK_TAB: return INPUTB_TAB;
@@ -167,11 +158,11 @@ unsigned inputb_sdl_get(void)
 	case SDLK_ESCAPE: return INPUTB_ESC;
 	case SDLK_SPACE: return INPUTB_SPACE;
 	case SDLK_EXCLAIM: return '!';
-	case SDLK_QUOTEDBL: return '"';
+	case '"' : return '"';
 	case SDLK_HASH: return '#';
 	case SDLK_DOLLAR: return '$';
 	case SDLK_AMPERSAND: return '&';
-	case SDLK_QUOTE: return '\'';
+	case '\'' : return '\'';
 	case SDLK_LEFTPAREN: return '(';
 	case SDLK_RIGHTPAREN: return ')';
 	case SDLK_ASTERISK: return '*';
@@ -197,51 +188,39 @@ unsigned inputb_sdl_get(void)
 	case SDLK_GREATER: return '>';
 	case SDLK_QUESTION: return '?';
 	case SDLK_AT: return '@';
-	case SDLK_LEFTBRACKET: return ']';
+	case SDLK_LEFTBRACKET : return '[';
 	case SDLK_BACKSLASH: return '\\';
-	case SDLK_RIGHTBRACKET: return '[';
+	case SDLK_RIGHTBRACKET : return ']';
 	case SDLK_CARET: return '^';
 	case SDLK_UNDERSCORE: return '_';
-	case SDLK_BACKQUOTE: return '`';
-	case SDLK_a: return SHIFT('a', 'A');
-	case SDLK_b: return SHIFT('b', 'B');
-	case SDLK_c: return SHIFT('c', 'C');
-	case SDLK_d: return SHIFT('d', 'D');
-	case SDLK_e: return SHIFT('e', 'E');
-	case SDLK_f: return SHIFT('f', 'F');
-	case SDLK_g: return SHIFT('g', 'G');
-	case SDLK_h: return SHIFT('h', 'H');
-	case SDLK_i: return SHIFT('i', 'I');
-	case SDLK_j: return SHIFT('j', 'J');
-	case SDLK_k: return SHIFT('k', 'K');
-	case SDLK_l: return SHIFT('l', 'L');
-	case SDLK_m: return SHIFT('m', 'M');
-	case SDLK_n: return SHIFT('n', 'N');
-	case SDLK_o: return SHIFT('o', 'O');
-	case SDLK_p: return SHIFT('p', 'P');
-	case SDLK_q: return SHIFT('q', 'W');
-	case SDLK_r: return SHIFT('r', 'R');
-	case SDLK_s: return SHIFT('s', 'S');
-	case SDLK_t: return SHIFT('t', 'T');
-	case SDLK_u: return SHIFT('u', 'U');
-	case SDLK_v: return SHIFT('v', 'V');
-	case SDLK_w: return SHIFT('w', 'W');
-	case SDLK_x: return SHIFT('x', 'X');
-	case SDLK_y: return SHIFT('y', 'Y');
-	case SDLK_z: return SHIFT('z', 'Z');
+	case '`': return '`';
+	case 'a' : return SHIFT('a', 'A');
+	case 'b' : return SHIFT('b', 'B');
+	case 'c' : return SHIFT('c', 'C');
+	case 'd' : return SHIFT('d', 'D');
+	case 'e' : return SHIFT('e', 'E');
+	case 'f' : return SHIFT('f', 'F');
+	case 'g' : return SHIFT('g', 'G');
+	case 'h' : return SHIFT('h', 'H');
+	case 'i' : return SHIFT('i', 'I');
+	case 'j' : return SHIFT('j', 'J');
+	case 'k' : return SHIFT('k', 'K');
+	case 'l' : return SHIFT('l', 'L');
+	case 'm' : return SHIFT('m', 'M');
+	case 'n' : return SHIFT('n', 'N');
+	case 'o' : return SHIFT('o', 'O');
+	case 'p' : return SHIFT('p', 'P');
+	case 'q' : return SHIFT('q', 'Q');
+	case 'r' : return SHIFT('r', 'R');
+	case 's' : return SHIFT('s', 'S');
+	case 't' : return SHIFT('t', 'T');
+	case 'u' : return SHIFT('u', 'U');
+	case 'v' : return SHIFT('v', 'V');
+	case 'w' : return SHIFT('w', 'W');
+	case 'x' : return SHIFT('x', 'X');
+	case 'y' : return SHIFT('y', 'Y');
+	case 'z' : return SHIFT('z', 'Z');
 	case SDLK_DELETE: return INPUTB_DEL;
-#if SDL_MAJOR_VERSION == 1
-	case SDLK_KP0: return '0';
-	case SDLK_KP1: return '1';
-	case SDLK_KP2: return '2';
-	case SDLK_KP3: return '3';
-	case SDLK_KP4: return '4';
-	case SDLK_KP5: return '5';
-	case SDLK_KP6: return '6';
-	case SDLK_KP7: return '7';
-	case SDLK_KP8: return '8';
-	case SDLK_KP9: return '9';
-#endif
 	case SDLK_KP_PERIOD: return '.';
 	case SDLK_KP_DIVIDE: return '/';
 	case SDLK_KP_MULTIPLY: return '*';
@@ -277,10 +256,26 @@ void inputb_sdl_event_press(unsigned code)
 {
 	log_debug(("inputb:sdl: inputb_sdl_event_press(%d)\n", code));
 
-	if (code == SDLK_RSHIFT || code == SDLK_LSHIFT)
+	/* modifiers must not consume the slot reserved for pending input */
+	switch (code) {
+	case SDLK_RSHIFT :
+	case SDLK_LSHIFT :
 		++sdl_state.shift;
+		return;
+	case SDLK_RCTRL :
+	case SDLK_LCTRL :
+	case SDLK_RALT :
+	case SDLK_LALT :
+	case SDLK_RGUI :
+	case SDLK_LGUI :
+	case SDLK_MODE :
+	case SDLK_CAPSLOCK :
+	case SDLK_NUMLOCKCLEAR :
+	case SDLK_SCROLLLOCK :
+		return;
+	}
 
-	if (code < SDLK_LAST && sdl_state.last == SDLK_LAST) {
+	if (code != SDL_KEY_NONE && sdl_state.last == SDL_KEY_NONE) {
 		sdl_state.last = code;
 	}
 }

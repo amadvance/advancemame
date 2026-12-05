@@ -66,7 +66,7 @@ typedef struct svgawin_internal_struct {
 	unsigned cap;
 	unsigned char regs_saved[ADV_SVGALIB_STATE_SIZE];
 
-	SDL_Surface* surface;
+	SDL_Window* window;
 } svgawin_internal;
 
 static svgawin_internal svgawin_state;
@@ -97,27 +97,10 @@ static adv_bool is_svgalib_framebuffer_valid(void)
 	return adv_svgalib_linear_pointer_get() != MAP_FAILED;
 }
 
-static adv_bool is_sdl_framebuffer_valid(void)
-{
-	if (svgawin_option.stub == STUB_FULLSCREEN) {
-		unsigned flags = SDL_FULLSCREEN | SDL_HWSURFACE;
-
-		return (svgawin_state.surface->flags & flags) == flags;
-	} else {
-		return 0;
-	}
-}
-
 static unsigned char* svgawin_svgalib_write_line(unsigned y)
 {
 	assert(svgawin_state.lock_active);
 	return (unsigned char*)adv_svgalib_linear_pointer_get() + adv_svgalib_scanline_get() * y;
-}
-
-static unsigned char* svgawin_sdl_write_line(unsigned y)
-{
-	assert(svgawin_state.lock_active);
-	return (unsigned char*)svgawin_state.surface->pixels + adv_svgalib_scanline_get() * y;;
 }
 
 /* Keep the same order of svgawin_chipset_struct cards */
@@ -191,39 +174,53 @@ static adv_device DEVICE[] = {
 
 #include "icondef.dat"
 
-static void SDL_WM_DefIcon(void)
+static void sdl_icon(SDL_Window* window)
 {
 	SDL_Surface* surface;
-	SDL_Color colors[ICON_PALETTE];
-	unsigned i, x, y;
+	unsigned x, y;
+	uint32* data;
 
-	surface = SDL_CreateRGBSurface(SDL_SWSURFACE, ICON_SIZE, ICON_SIZE, 8, 0, 0, 0, 0);
-	if (!surface) {
-		log_std(("os: SDL_WM_DefIcon() failed in SDL_CreateRGBSurface\n"));
+	data = malloc(ICON_SIZE * ICON_SIZE * 4);
+	if (!data) {
+		log_std(("video:sdl: Failed sdl_icon() in malloc()\n"));
 		return;
 	}
 
 	for (y = 0; y < ICON_SIZE; ++y) {
-		unsigned char* p = (unsigned char*)surface->pixels + y * surface->pitch;
-		for (x = 0; x < ICON_SIZE; ++x)
-			p[x] = icon_pixel[y * ICON_SIZE + x];
+		for (x = 0; x < ICON_SIZE; ++x) {
+			unsigned mask = icon_mask[y * 4 + 3] | (icon_mask[y * 4 + 2] << 8) | (icon_mask[y * 4 + 1] << 16) | (icon_mask[y * 4 + 0] << 24);
+			if (mask & (1 << (31 - x))) {
+				unsigned pal = icon_pixel[y * ICON_SIZE + x] * 3;
+				data[y * ICON_SIZE + x] = icon_palette[pal + 0]
+					| (icon_palette[pal + 1] << 8)
+					| (icon_palette[pal + 2] << 16)
+					| 0xff000000;
+			} else {
+				data[y * ICON_SIZE + x] = 0;
+			}
+		}
 	}
 
-	for (i = 0; i < ICON_PALETTE; ++i) {
-		colors[i].r = icon_palette[i * 3 + 0];
-		colors[i].g = icon_palette[i * 3 + 1];
-		colors[i].b = icon_palette[i * 3 + 2];
-	}
-
-	if (SDL_SetColors(surface, colors, 0, ICON_PALETTE) != 1) {
-		log_std(("os: SDL_WM_DefIcon() failed in SDL_SetColors\n"));
-		SDL_FreeSurface(surface);
+#if SDL_MAJOR_VERSION == 3
+	surface = SDL_CreateSurfaceFrom(ICON_SIZE, ICON_SIZE, SDL_PIXELFORMAT_ABGR8888, data, ICON_SIZE * 4);
+#else
+	surface = SDL_CreateRGBSurfaceFrom(data, ICON_SIZE, ICON_SIZE, 32, ICON_SIZE * 4, 0xff, 0xff00, 0xff0000, 0xff000000);
+#endif
+	if (!surface) {
+		log_std(("video:sdl: Failed sdl_icon() creating surface, %s\n", SDL_GetError()));
+		free(data);
 		return;
 	}
 
-	SDL_WM_SetIcon(surface, icon_mask);
+	SDL_SetWindowIcon(window, surface);
 
+#if SDL_MAJOR_VERSION == 3
+	SDL_DestroySurface(surface);
+#else
 	SDL_FreeSurface(surface);
+#endif
+
+	free(data);
 }
 
 adv_bool svgawin_is_active(void)
@@ -238,28 +235,21 @@ adv_bool svgawin_mode_is_active(void)
 
 static adv_error sdl_init(int device_id)
 {
-	char buf[64];
-	unsigned j;
-
-	assert(!svgawin_is_active());
-
-	svgawin_state.surface = 0;
+	svgawin_state.window = 0;
 
 	if (SDL_WasInit(SDL_INIT_VIDEO) == 0) {
 		log_std(("video:svgawin: call SDL_InitSubSystem(SDL_INIT_VIDEO)\n"));
+#if SDL_MAJOR_VERSION == 3
+		if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) {
+#else
 		if (SDL_InitSubSystem(SDL_INIT_VIDEO) != 0) {
+#endif
 			error_set("Unable to initialize the SDL library, %s.\n", SDL_GetError());
 			return -1;
 		}
-
-		/* set the window information */
-		SDL_WM_SetCaption(os_internal_sdl_title_get(), os_internal_sdl_title_get());
-		SDL_WM_DefIcon();
 	}
 
-	if (SDL_VideoDriverName(buf, sizeof(buf))) {
-		log_std(("video:svgawin: SDL driver %s\n", buf));
-	}
+	log_std(("video:svgawin: SDL driver %s\n", SDL_GetCurrentVideoDriver()));
 
 	return 0;
 }
@@ -441,14 +431,6 @@ void svgawin_write_lock(void)
 {
 	assert(!svgawin_state.lock_active);
 
-	if (svgawin_option.stub != STUB_NONE) {
-		if (SDL_MUSTLOCK(svgawin_state.surface)) {
-			while (SDL_LockSurface(svgawin_state.surface) != 0) {
-				SDL_Delay(1);
-			}
-		}
-	}
-
 	svgawin_state.lock_active = 1;
 }
 
@@ -456,22 +438,18 @@ void svgawin_write_unlock(unsigned x, unsigned y, unsigned size_x, unsigned size
 {
 	assert(svgawin_state.lock_active);
 
-	if (svgawin_option.stub != STUB_NONE) {
-		if (SDL_MUSTLOCK(svgawin_state.surface))
-			SDL_UnlockSurface(svgawin_state.surface);
-	}
-
 	svgawin_state.lock_active = 0;
 }
 
 static void sdl_mode_done(void)
 {
+	SDL_DestroyWindow(svgawin_state.window);
+	svgawin_state.window = 0;
+
 	if (SDL_WasInit(SDL_INIT_VIDEO) != 0) {
 		log_std(("video:svgawin: call SDL_QuitSubSystem(SDL_INIT_VIDEO)\n"));
 		SDL_QuitSubSystem(SDL_INIT_VIDEO);
 	}
-
-	svgawin_state.surface = 0;
 }
 
 static void windows_restore(void)
@@ -534,106 +512,65 @@ void svgawin_mode_done(adv_bool restore)
 
 static adv_error sdl_mode_set(const svgawin_video_mode* mode)
 {
-	const SDL_VideoInfo* info;
-	unsigned x, y, bits;
-	unsigned flags;
-	const char* sflags;
+	SDL_DisplayMode dm;
 
-	/* reopen the screen if needed */
-	if (SDL_WasInit(SDL_INIT_VIDEO) == 0) {
-		log_std(("video:svgawin: call SDL_InitSubSystem(SDL_INIT_VIDEO)\n"));
-		if (SDL_InitSubSystem(SDL_INIT_VIDEO) != 0) {
-			log_std(("video:svgawin: SDL_InitSubSystem(SDL_INIT_VIDEO) failed, %s\n", SDL_GetError()));
-			return -1;
-		}
-
-		/* set the window information */
-		SDL_WM_SetCaption(os_internal_sdl_title_get(), os_internal_sdl_title_get());
-		SDL_WM_DefIcon();
-	}
+	if (sdl_init(0) != 0)
+		return -1;
 
 #ifdef USE_KEYBOARD_SDL
 	/* clear all the keyboard state, it depends on the video */
 	keyb_sdl_event_release_all();
 #endif
 
-	info = SDL_GetVideoInfo();
-
-	log_std(("video:svgawin: video hw_available:%d\n", (unsigned)info->hw_available));
-	log_std(("video:svgawin: video wm_available:%d\n", (unsigned)info->wm_available));
-	log_std(("video:svgawin: video blit_hw:%d\n", (unsigned)info->blit_hw));
-	log_std(("video:svgawin: video blit_hw_CC:%d\n", (unsigned)info->blit_hw_CC));
-	log_std(("video:svgawin: video blit_hw_A:%d\n", (unsigned)info->blit_hw_A));
-	log_std(("video:svgawin: video blit_sw:%d\n", (unsigned)info->blit_sw));
-	log_std(("video:svgawin: video blit_sw_CC:%d\n", (unsigned)info->blit_sw_CC));
-	log_std(("video:svgawin: video blit_sw_A:%d\n", (unsigned)info->blit_sw_A));
-	log_std(("video:svgawin: video blit_fill:%d\n", (unsigned)info->blit_fill));
-	log_std(("video:svgawin: video video_mem:%d\n", (unsigned)info->video_mem));
-
-	/* the 640x480 mode is always available */
-	x = 640;
-	y = 480;
-
-	/* use the same bit depth of the requested mode */
-	bits = index_bits_per_pixel(mode->index);
-
-	/* HACK the nv3 driver displays incorrectly with 15 bit modes if the same bit depth of the video mode is used */
-	if (strcmp(adv_svgalib_driver_get(), "nv3") == 0 && bits == 15) {
-		log_std(("video:svgawin: adjusting bit depth from %d to 16 for nv3 driver", bits));
-		bits = 16;
-	}
-
-	if (svgawin_option.stub == STUB_FULLSCREEN) {
-		flags = SDL_FULLSCREEN | SDL_HWSURFACE;
-		sflags = "SDL_FULLSCREEN | SDL_HWSURFACE";
-	} else {
-		flags = 0;
-		sflags = "0";
-	}
-
-	log_std(("video:svgawin: call SDL_SetVideoMode(%d, %d, %d, %s)\n", x, y, bits, sflags));
-	svgawin_state.surface = SDL_SetVideoMode(x, y, bits, flags);
-	if (!svgawin_state.surface) {
-		log_std(("video:svgawin: SDL_SetVideoMode(%d, %d, %d, %s) failed, %s\n", x, y, bits, sflags, SDL_GetError()));
-		error_set("SDL is unable to set the video mode %dx%d, %d bits, %s flags.\n", x, y, bits, sflags);
+#if SDL_MAJOR_VERSION == 3
+	svgawin_state.window = SDL_CreateWindow(os_internal_sdl_title_get(), 640, 480, 0);
+#else
+	svgawin_state.window = SDL_CreateWindow(os_internal_sdl_title_get(), SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, 640, 480, 0);
+#endif
+	if (!svgawin_state.window) {
+		error_set("Unable to create the SDL window, %s.\n", SDL_GetError());
 		return -1;
 	}
 
-	log_std(("video:svgawin: surface %dx%dx%d\n", (unsigned)svgawin_state.surface->w, (unsigned)svgawin_state.surface->h, (unsigned)svgawin_state.surface->format->BitsPerPixel));
-	if ((svgawin_state.surface->flags & SDL_SWSURFACE) != 0)
-		log_std(("video:svgawin: surface flag SDL_SWSURFACE\n"));
-	if ((svgawin_state.surface->flags & SDL_HWSURFACE) != 0)
-		log_std(("video:svgawin: surface flag SDL_HWSURFACE\n"));
-	if ((svgawin_state.surface->flags & SDL_ASYNCBLIT) != 0)
-		log_std(("video:svgawin: surface flag SDL_ASYNCBLIT\n"));
-	if ((svgawin_state.surface->flags & SDL_ANYFORMAT) != 0)
-		log_std(("video:svgawin: surface flag SDL_ANYFORMAT\n"));
-	if ((svgawin_state.surface->flags & SDL_HWPALETTE) != 0)
-		log_std(("video:svgawin: surface flag SDL_HWPALETTE\n"));
-	if ((svgawin_state.surface->flags & SDL_DOUBLEBUF) != 0)
-		log_std(("video:svgawin: surface flag SDL_DOUBLEBUF\n"));
-	if ((svgawin_state.surface->flags & SDL_FULLSCREEN) != 0)
-		log_std(("video:svgawin: surface flag SDL_FULLSCREEN\n"));
-	if ((svgawin_state.surface->flags & SDL_RESIZABLE) != 0)
-		log_std(("video:svgawin: surface flag SDL_RESIZABLE\n"));
-	if ((svgawin_state.surface->flags & SDL_HWACCEL) != 0)
-		log_std(("video:svgawin: surface flag SDL_HWACCEL\n"));
-	if ((svgawin_state.surface->flags & SDL_SRCCOLORKEY) != 0)
-		log_std(("video:svgawin: surface flag SDL_SRCCOLORKEY\n"));
-	if ((svgawin_state.surface->flags & SDL_SRCALPHA) != 0)
-		log_std(("video:svgawin: surface flag SDL_SRCALPHA\n"));
-	if ((svgawin_state.surface->flags & SDL_PREALLOC) != 0)
-		log_std(("video:svgawin: surface flag SDL_PREALLOC\n"));
+	sdl_icon(svgawin_state.window);
 
-	/* disable the mouse cursor on fullscreen mode */
-	if ((svgawin_state.surface->flags & SDL_FULLSCREEN) != 0) {
-		SDL_ShowCursor(SDL_DISABLE);
-	} else {
-		SDL_ShowCursor(SDL_ENABLE);
+	if (svgawin_option.stub == STUB_FULLSCREEN) {
+#if SDL_MAJOR_VERSION == 3
+		if (!SDL_GetClosestFullscreenDisplayMode(SDL_GetPrimaryDisplay(), 640, 480, 0, false, &dm)
+			|| !SDL_SetWindowFullscreenMode(svgawin_state.window, &dm)
+			|| !SDL_SetWindowFullscreen(svgawin_state.window, true)) {
+#else
+		memset(&dm, 0, sizeof(dm));
+		dm.w = 640;
+		dm.h = 480;
+		switch (index_bits_per_pixel(mode->index)) {
+		case 8 : dm.format = SDL_PIXELFORMAT_INDEX8; break;
+		case 15 : dm.format = SDL_PIXELFORMAT_RGB555; break;
+		case 16 : dm.format = SDL_PIXELFORMAT_RGB565; break;
+		case 24 : dm.format = SDL_PIXELFORMAT_RGB24; break;
+		default : dm.format = SDL_PIXELFORMAT_RGB888; break;
+		}
+		/* the nv3 driver requires a 16 bit stub for a 15 bit hardware mode */
+		if (strcmp(adv_svgalib_driver_get(), "nv3") == 0 && dm.format == SDL_PIXELFORMAT_RGB555)
+			dm.format = SDL_PIXELFORMAT_RGB565;
+		if (SDL_SetWindowDisplayMode(svgawin_state.window, &dm) != 0
+			|| SDL_SetWindowFullscreen(svgawin_state.window, SDL_WINDOW_FULLSCREEN) != 0) {
+#endif
+			error_set("Unable to set the SDL fullscreen mode, %s.\n", SDL_GetError());
+			SDL_DestroyWindow(svgawin_state.window);
+			svgawin_state.window = 0;
+			return -1;
+		}
 	}
 
-	/* enable window manager events */
-	SDL_EventState(SDL_SYSWMEVENT, SDL_ENABLE);
+#if SDL_MAJOR_VERSION == 3
+	if (svgawin_option.stub == STUB_FULLSCREEN)
+		SDL_HideCursor();
+	else
+		SDL_ShowCursor();
+#else
+	SDL_ShowCursor(svgawin_option.stub == STUB_FULLSCREEN ? SDL_DISABLE : SDL_ENABLE);
+#endif
 
 	return 0;
 }
@@ -688,13 +625,10 @@ adv_error svgawin_mode_set(const svgawin_video_mode* mode)
 	log_std(("video:svgawin: lock the video memory\n"));
 	svgawin_write_lock();
 
-	/* select the framebuffer to use */
+	/* SDL2/3 surfaces use system memory; hardware writes require the svgalib mapping */
 	if (is_svgalib_framebuffer_valid()) {
 		svgawin_write_line = svgawin_svgalib_write_line;
 		log_std(("video:svgawin: using svgalib linear pointer %08x\n", (unsigned)adv_svgalib_linear_pointer_get()));
-	} else if (is_sdl_framebuffer_valid()) {
-		svgawin_write_line = svgawin_sdl_write_line;
-		log_std(("video:svgawin: using sdl linear pointer %08x\n", (unsigned)svgawin_state.surface->pixels));
 	} else {
 		error_set("Unusable framebuffer pointer.\n");
 		goto err_svgalib_lock;
@@ -754,11 +688,7 @@ adv_error svgawin_mode_change(const svgawin_video_mode* mode)
 	}
 
 	/* write handler */
-	if (svgawin_option.stub == STUB_FULLSCREEN) {
-		svgawin_write_line = svgawin_sdl_write_line;
-	} else {
-		svgawin_write_line = svgawin_svgalib_write_line;
-	}
+	svgawin_write_line = svgawin_svgalib_write_line;
 
 	svgawin_state.mode_active = 1;
 

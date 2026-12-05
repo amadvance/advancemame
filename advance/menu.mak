@@ -421,9 +421,6 @@ MENUOBJS += \
 	$(MENUOBJ)/sdl/ksdl.o \
 	$(MENUOBJ)/sdl/msdl.o \
 	$(MENUOBJ)/sdl/jsdl.o
-# Customize the SDL_main function
-MENUCFLAGS += -DNO_STDIO_REDIRECT
-MENUOBJS += $(MENUOBJ)/windows/sdlmain.o
 endif
 ifeq ($(CONF_LIB_SVGAWIN),yes)
 MENUOBJDIRS += \

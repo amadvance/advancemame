@@ -303,9 +303,6 @@ ADVANCEOBJS += \
 	$(OBJ)/advance/sdl/jsdl.o \
 	$(OBJ)/advance/sdl/ksdl.o \
 	$(OBJ)/advance/sdl/msdl.o
-# Customize the SDL_main function
-ADVANCECFLAGS += -DNO_STDIO_REDIRECT
-ADVANCEOBJS += $(OBJ)/advance/windows/sdlmain.o
 endif
 ifeq ($(CONF_LIB_SVGAWIN),yes)
 ADVANCEOBJDIRS += \

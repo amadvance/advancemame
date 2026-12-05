@@ -194,9 +194,6 @@ CFGLIBS += $(SDLLIBS)
 CFGOBJS += \
 	$(CFGOBJ)/sdl/vsdl.o \
 	$(CFGOBJ)/sdl/isdl.o
-# Customize the SDL_main function
-CFGCFLAGS += -DNO_STDIO_REDIRECT
-CFGOBJS += $(CFGOBJ)/windows/sdlmain.o
 endif
 ifeq ($(CONF_LIB_SVGAWIN),yes)
 CFGOBJDIRS += \

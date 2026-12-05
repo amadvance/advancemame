@@ -37,8 +37,6 @@
 #include "snstring.h"
 #include "oswin.h"
 
-#include "SDL.h"
-
 #include <windows.h>
 #include <io.h>
 
