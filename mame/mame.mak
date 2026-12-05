@@ -613,6 +613,7 @@ $(OBJ)/cinemat.a: \
 	$(OBJ)/drivers/cliffhgr.o $(OBJ)/vidhrdw/tms9928a.o \
 	$(OBJ)/drivers/firefox.o $(OBJ)/machine/ldvp931.o \
 	$(OBJ)/drivers/timetrv.o \
+	$(OBJ)/drivers/thayers.o $(OBJ)/sound/ssi263.o \
 	$(OBJ)/drivers/cubeqst.o $(OBJ)/machine/ldpr8210.o \
 	$(OBJ)/drivers/embargo.o \
 	$(OBJ)/drivers/jack.o $(OBJ)/vidhrdw/jack.o \

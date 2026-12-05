@@ -250,6 +250,10 @@ static void cop420_reset(void)
 	EN = 0;
 	R.counter = 0;
 	R.timerlatch = 1;
+	R.last_si = 0;
+	R.last_skip = 0;
+	SKL = 1;
+	OUT_SK(0);
 	skip = 0;
 	skipLBI = 0;
 	WRITE_G(0);
