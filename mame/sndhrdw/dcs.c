@@ -2063,6 +2063,11 @@ static OPBASE_HANDLER( dsio_opbase )
 	opcode_mask = 0xffff;
 	opcode_memory_min = 0;
 	opcode_memory_max = 0xffff;
+	/* The opcode window covers all program RAM even where data reads use
+	   a polling handler. Cache the same lookup tag change_pc() compares,
+	   so branches in that region do not reinstall this fixed mapping. */
+	opcode_entry = active_address_space[ADDRESS_SPACE_PROGRAM].readlookup[
+		LEVEL1_INDEX(address & active_address_space[ADDRESS_SPACE_PROGRAM].addrmask)];
 	return ~0;
 }
 

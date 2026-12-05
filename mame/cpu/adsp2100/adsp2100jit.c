@@ -894,6 +894,39 @@ static void adsp_jit_emit_call(struct sljit_compiler *C, UINT32 op)
 	sljit_emit_icall(C, SLJIT_CALL, SLJIT_ARGS1V(32), SLJIT_IMM, SLJIT_FUNC_ADDR(adsp_jit_ops[op >> 16]));
 }
 
+static void adsp_jit_change_pc(void)
+{
+	CHANGEPC();
+}
+
+/* Immediate conditional jumps outside an active DO loop. PC, PPC and the
+   preceding cycles are already current, as for the generic instruction. */
+static int adsp_jit_emit_jump(struct sljit_compiler *C, UINT32 op, UINT32 pc)
+{
+	UINT32 condition = op & 15, target = (op >> 4) & 0x3fff;
+	struct sljit_jump *not_taken = NULL;
+
+	/* CE decrements CNTR and may pop its stack; keep that case in C. */
+	if ((op >> 18) != 0x06 || condition == 14)
+		return 0;
+	if (condition != 15)
+	{
+		sljit_emit_op1(C, SLJIT_MOV_U32, SLJIT_R0, 0, AJ_MEM(astat));
+		sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_R1, 0, SLJIT_IMM, (sljit_sw)(condition_table + (condition << 8)));
+		sljit_emit_op1(C, SLJIT_MOV_U8, SLJIT_R0, 0, SLJIT_MEM2(SLJIT_R1, SLJIT_R0), 0);
+		not_taken = sljit_emit_cmp(C, SLJIT_EQUAL | SLJIT_32, SLJIT_R0, 0, SLJIT_IMM, 0);
+	}
+	sljit_emit_op1(C, SLJIT_MOV32, AJ_MEM(pc), SLJIT_IMM, target);
+	/* Preserve opcode mapping callbacks, including mappings outside the
+	   current opcode window. Only their branch-cache check remains in C. */
+	sljit_emit_icall(C, SLJIT_CALL, SLJIT_ARGS0V(), SLJIT_IMM, SLJIT_FUNC_ADDR(adsp_jit_change_pc));
+	if (target == pc)
+		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_IMM, 0);
+	if (not_taken)
+		sljit_set_label(not_taken, sljit_emit_label(C));
+	return 1;
+}
+
 #define AJ_SUBCOUNT(c)	do { if (c) sljit_emit_op2(C, SLJIT_SUB32, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_IMM, (c)); } while (0)
 #define AJ_ADDCOUNT(c)	do { if (c) sljit_emit_op2(C, SLJIT_ADD32, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_IMM, (c)); } while (0)
 
@@ -1093,7 +1126,8 @@ static void *adsp_jit_compile(UINT32 pc)
 		pending = 0;
 		sljit_emit_op1(C, SLJIT_MOV32, AJ_MEM(ppc), SLJIT_IMM, a);
 		sljit_emit_op1(C, SLJIT_MOV32, AJ_MEM(pc), SLJIT_IMM, a + 1);
-		adsp_jit_emit_call(C, op);
+		if (!adsp_jit_emit_jump(C, op, a))
+			adsp_jit_emit_call(C, op);
 		AJ_SUBCOUNT(1);
 
 		/* leave when the PC changed, program memory was written, or the */
