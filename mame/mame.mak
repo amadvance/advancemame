@@ -1393,6 +1393,7 @@ $(OBJ)/taito.a: \
 	$(OBJ)/drivers/rollrace.o $(OBJ)/vidhrdw/rollrace.o \
 	$(OBJ)/drivers/sbowling.o \
 	$(OBJ)/drivers/slapshot.o $(OBJ)/vidhrdw/slapshot.o \
+	$(OBJ)/drivers/spdheat.o \
 	$(OBJ)/drivers/ssrj.o $(OBJ)/vidhrdw/ssrj.o \
 	$(OBJ)/drivers/superchs.o $(OBJ)/vidhrdw/superchs.o \
 	$(OBJ)/drivers/superqix.o $(OBJ)/vidhrdw/superqix.o \
