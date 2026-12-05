@@ -4,7 +4,7 @@
 
     voodsimd.h
 
-    SIMD helpers for the Voodoo texture pipeline.
+    SIMD helpers for the Voodoo texture and color pipelines.
 
     Three implementations are selected at compile time, with the same
     detection of advance/lib/portable.h:
@@ -28,6 +28,7 @@
 #ifndef __VOODSIMD_H__
 #define __VOODSIMD_H__
 
+#if !defined(VOODOO_DISABLE_SIMD)
 #if defined(__x86_64__) || (defined(__i386__) && defined(__SSE2__))
 #define VOODOO_SSE2 1
 #include <emmintrin.h>
@@ -37,6 +38,91 @@
 #elif defined(__arm__) && (defined(__ARM_NEON) || defined(__ARM_NEON__))
 #define VOODOO_NEON32 1
 #include <arm_neon.h>
+#endif
+#endif
+
+
+/***************************************************************************
+    ITERATED COLOR
+***************************************************************************/
+
+/* Keep the four fixed-point channels in one register across pixels. This
+   leaves integer registers available for texture coordinates and depth. */
+#if defined(VOODOO_SSE2)
+
+typedef __m128i voodoo_iter_color;
+
+INLINE voodoo_iter_color voodoo_color_set(INT32 r, INT32 g, INT32 b, INT32 a)
+{
+	return _mm_set_epi32(a, r, g, b);
+}
+
+INLINE voodoo_iter_color voodoo_color_add(voodoo_iter_color color, voodoo_iter_color step)
+{
+	return _mm_add_epi32(color, step);
+}
+
+INLINE UINT32 voodoo_color_argb(voodoo_iter_color color, int clamp)
+{
+	if (clamp)
+		color = _mm_srai_epi32(color, 12);
+	else
+	{
+		__m128i under, over;
+		/* The hardware wraps to 12 bits, with two exceptional values:
+		   -1 becomes zero and 256 becomes 255. Saturation alone differs. */
+		color = _mm_and_si128(_mm_srli_epi32(color, 12), _mm_set1_epi32(0xfff));
+		under = _mm_cmpeq_epi32(color, _mm_set1_epi32(0xfff));
+		over = _mm_cmpeq_epi32(color, _mm_set1_epi32(0x100));
+		color = _mm_and_si128(_mm_andnot_si128(under, _mm_or_si128(color, over)), _mm_set1_epi32(0xff));
+	}
+	color = _mm_packs_epi32(color, color);
+	return _mm_cvtsi128_si32(_mm_packus_epi16(color, color));
+}
+
+#else
+
+typedef struct { INT32 r, g, b, a; } voodoo_iter_color;
+
+INLINE voodoo_iter_color voodoo_color_set(INT32 r, INT32 g, INT32 b, INT32 a)
+{
+	voodoo_iter_color color = { r, g, b, a };
+	return color;
+}
+
+INLINE voodoo_iter_color voodoo_color_add(voodoo_iter_color color, voodoo_iter_color step)
+{
+	/* Fixed-point addition wraps at 32 bits, including signed overflow. */
+	return voodoo_color_set((UINT32)color.r + step.r, (UINT32)color.g + step.g,
+		(UINT32)color.b + step.b, (UINT32)color.a + step.a);
+}
+
+INLINE UINT32 voodoo_color_channel(INT32 value, int clamp)
+{
+	value >>= 12;
+	if (!clamp)
+	{
+		value &= 0xfff;
+		if (value == 0xfff)
+			return 0;
+		if (value == 0x100)
+			return 0xff;
+		return value & 0xff;
+	}
+	if (value < 0)
+		return 0;
+	if (value > 255)
+		return 255;
+	return value;
+}
+
+INLINE UINT32 voodoo_color_argb(voodoo_iter_color color, int clamp)
+{
+	return MAKE_ARGB(voodoo_color_channel(color.a, clamp),
+		voodoo_color_channel(color.r, clamp), voodoo_color_channel(color.g, clamp),
+		voodoo_color_channel(color.b, clamp));
+}
+
 #endif
 
 
