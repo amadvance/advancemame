@@ -251,8 +251,8 @@ static UINT32 dasm_cop1x(UINT32 pc, UINT32 op, char *buffer)
 	{
 		case 0x00:	sprintf(buffer, "lwxc1   %s,%s(%s)", cpreg[1][fd], reg[rt], reg[rs]);				break;
 		case 0x01:	sprintf(buffer, "ldxc1   %s,%s(%s)", cpreg[1][fd], reg[rt], reg[rs]);				break;
-		case 0x08:	sprintf(buffer, "swxc1   %s,%s(%s)", cpreg[1][fd], reg[rt], reg[rs]);				break;
-		case 0x09:	sprintf(buffer, "sdxc1   %s,%s(%s)", cpreg[1][fd], reg[rt], reg[rs]);				break;
+		case 0x08:	sprintf(buffer, "swxc1   %s,%s(%s)", cpreg[1][fs], reg[rt], reg[rs]);				break;
+		case 0x09:	sprintf(buffer, "sdxc1   %s,%s(%s)", cpreg[1][fs], reg[rt], reg[rs]);				break;
 		case 0x0f:	sprintf(buffer, "prefx   %d,%s(%s)", rd, reg[rt], reg[rs]);							break;
 		case 0x20:
 		case 0x21:

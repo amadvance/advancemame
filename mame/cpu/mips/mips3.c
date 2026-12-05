@@ -18,6 +18,9 @@
     Extended multiply and rotate encodings leave compiled blocks and execute
     in the interpreter. Explicit data-cache lines and large TLB pages are
     enabled for this CPU variant.
+
+    Indexed COP1X stores use the FS field for the source register, matching
+    the MAME recompiler.
 */
 
 #include <math.h>
@@ -2513,11 +2516,11 @@ INLINE void handle_cop1x_fr0(UINT32 op)
 			break;
 
 		case 0x08:		/* SWXC1 */
-			WLONG(RSVAL32 + RTVAL32, get_cop1_reg32(FDREG));
+			WLONG(RSVAL32 + RTVAL32, get_cop1_reg32(FSREG));
 			break;
 
 		case 0x09:		/* SDXC1 */
-			WDOUBLE(RSVAL32 + RTVAL32, get_cop1_reg64(FDREG));
+			WDOUBLE(RSVAL32 + RTVAL32, get_cop1_reg64(FSREG));
 			break;
 
 		case 0x0f:		/* PREFX */
@@ -2593,11 +2596,11 @@ INLINE void handle_cop1x_fr1(UINT32 op)
 			break;
 
 		case 0x08:		/* SWXC1 */
-			WLONG(RSVAL32 + RTVAL32, get_cop1_reg32(FDREG));
+			WLONG(RSVAL32 + RTVAL32, get_cop1_reg32(FSREG));
 			break;
 
 		case 0x09:		/* SDXC1 */
-			WDOUBLE(RSVAL32 + RTVAL32, get_cop1_reg64(FDREG));
+			WDOUBLE(RSVAL32 + RTVAL32, get_cop1_reg64(FSREG));
 			break;
 
 		case 0x0f:		/* PREFX */

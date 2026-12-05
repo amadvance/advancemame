@@ -3120,8 +3120,8 @@ GAMEB(1999, nbanfl,   0,        nbanfl, vegasban, sportstation, nbanfl,   ROT0, 
 GAME( 2000, nbagold,  0,        nbagold,  sportstation, nbagold,  ROT0, "Midway Games", "SportStation: NBA Showtime NBA on NBC Gold Edition (ver 3.0, Feb 18 2000) / NFL Blitz 2000 Gold Edition", 0 )
 
 /* Durango + Denver SIO + Voodoo 3 */
-GAME( 1999, sf2049,   0,        denver,   sf2049,   sf2049,   ROT0, "Atari Games",  "San Francisco Rush 2049", GAME_NOT_WORKING )
-GAME( 2003, sf2049se, 0,        denver,   sf2049se, sf2049se, ROT0, "Atari Games",  "San Francisco Rush 2049: Special Edition", GAME_NOT_WORKING )
+GAME( 1999, sf2049,   0,        denver,   sf2049,   sf2049,   ROT0, "Atari Games",  "San Francisco Rush 2049", 0 )
+GAME( 2003, sf2049se, 0,        denver,   sf2049se, sf2049se, ROT0, "Atari Games",  "San Francisco Rush 2049: Special Edition", 0 )
 GAME( 1998, sf2049te, sf2049,   denver,   sf2049te, sf2049te, ROT0, "Atari Games",  "San Francisco Rush 2049: Tournament Edition", GAME_NO_SOUND | GAME_NOT_WORKING )
 
 /* Durango + Vegas SIO + Voodoo 3 */
