@@ -109,11 +109,11 @@ static void UpdateTimeRegisters( void )
 	struct tm 	*tmtime;
 	
 	/* Get seconds from epoch */
-	t=time(NULL);
+	t=mame_get_time(NULL);
 	if (t==-1) return;
 	
 	/* Convert seconds to local time */
-	tmtime=localtime(&t);
+	tmtime=mame_get_localtime(&t);
 
 	m6242_register_table[ 0x00 ] = dec_2_bcd(tmtime->tm_sec) & 0x0f;
 	m6242_register_table[ 0x01 ] = dec_2_bcd(tmtime->tm_sec) >> 4;

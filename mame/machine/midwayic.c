@@ -360,8 +360,8 @@ void midway_serial_pic2_w(UINT8 data)
 				{
 					struct tm *exptime;
 					time_t curtime;
-					time(&curtime);
-					exptime = localtime(&curtime);
+					mame_get_time(&curtime);
+					exptime = mame_get_localtime(&curtime);
 
 					pic.buffer[pic.total++] = make_bcd(exptime->tm_sec);
 					pic.buffer[pic.total++] = make_bcd(exptime->tm_min);

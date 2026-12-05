@@ -37,8 +37,8 @@ MACHINE_RESET( neogeo )
 
 
 
-	time(&ltime);
-	today = localtime(&ltime);
+	mame_get_time(&ltime);
+	today = mame_get_localtime(&ltime);
 
 	/* Disable Real Time Clock if the user selects to record or playback an .inp file   */
 	/* This is needed in order to playback correctly an .inp on several games,as these  */

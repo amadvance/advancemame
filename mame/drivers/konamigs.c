@@ -1068,8 +1068,8 @@ MACHINE_DRIVER_END
 
 static DRIVER_INIT(gsan)
 {
-	time_t now = time(NULL);
-	const struct tm *date = localtime(&now);
+	time_t now = mame_get_time(NULL);
+	const struct tm *date = mame_get_localtime(&now);
 
 	ymzram = memory_region(REGION_SOUND1);
 	medal = memory_region_length(REGION_SOUND1) == 0x400000;

@@ -644,7 +644,7 @@ static READ32_HANDLER( hng64_rtc_r )
 		return hng64_rtc_ctrl[reg - 13] | (reg == 13 ? 0x10 : 0);
 
 	now = hng64_rtc_epoch + (time_t)timer_get_time();
-	clock = localtime(&now);
+	clock = mame_get_localtime(&now);
 	if (reg == 12)
 		return clock->tm_wday;
 
@@ -1115,7 +1115,7 @@ static DRIVER_INIT( hng64 )
 	hng64_com_timer = timer_alloc(hng64_com_ready);
 	hng64_roadedge_3d = !strcmp(Machine->gamedrv->name, "roadedge");
 	hng64_samurai_3d = hng64_samurai_io;
-	hng64_rtc_epoch = time(NULL);
+	hng64_rtc_epoch = mame_get_time(NULL);
 	hng64_rtc_ctrl[2] = 4;
 	hng64_soundram = auto_malloc(0x200000);
 	memset(hng64_soundram, 0, 0x200000);

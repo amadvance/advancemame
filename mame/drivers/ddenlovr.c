@@ -1390,8 +1390,8 @@ static READ8_HANDLER( rtc_r )
 	if (Machine->record_file != NULL || Machine->playback_file != NULL)
 		return 0;
 
-	time(&tms);
-	tm = localtime(&tms);
+	mame_get_time(&tms);
+	tm = mame_get_localtime(&tms);
 	// The clock is not y2k-compatible, wrap back 10 years, screw the leap years
 	//  tm->tm_year -= 10;
 

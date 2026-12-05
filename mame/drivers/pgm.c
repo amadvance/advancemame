@@ -558,8 +558,8 @@ WRITE16_HANDLER( pgm_calendar_w )
 	// initialize the time, otherwise it crashes
 	if( !ltime )
 	{
-		time(&ltime);
-		today = localtime(&ltime);
+		mame_get_time(&ltime);
+		today = mame_get_localtime(&ltime);
 	}
 
 	CalCom <<= 1;
@@ -609,8 +609,8 @@ WRITE16_HANDLER( pgm_calendar_w )
 				break;
 
 			case 0xf:  //Load Date
-				time(&ltime);
-				today = localtime(&ltime);
+				mame_get_time(&ltime);
+				today = mame_get_localtime(&ltime);
 				break;
 		}
 	}

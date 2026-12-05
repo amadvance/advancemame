@@ -228,8 +228,8 @@ int rtc65271_file_load(mame_file *file)
 	{
 		/* Now we copy the host clock into the rtc */
 		/* All these functions should be ANSI */
-		time_t cur_time = time(NULL);
-		struct tm expanded_time = *localtime(& cur_time);
+		time_t cur_time = mame_get_time(NULL);
+		struct tm expanded_time = *mame_get_localtime(& cur_time);
 
 		/* set clock registers */
 		rtc.regs[reg_second] = expanded_time.tm_sec;

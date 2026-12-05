@@ -682,8 +682,8 @@ static READ32_HANDLER( timekeeper_r )
 
 		/* The boot ROM measures the RTC access latency. */
 		activecpu_eat_cycles(30);
-		time(&curtime);
-		exptime = localtime(&curtime);
+		mame_get_time(&curtime);
+		exptime = mame_get_localtime(&curtime);
 
 		/* return portions thereof */
 		switch (offset*4)

@@ -1086,7 +1086,7 @@ NVRAM_HANDLER( mac )
 			mac_reference.tm_year = 4;
 			mac_reference.tm_isdst = 0;
 
-			seconds = difftime(time(NULL), mktime(& mac_reference));
+			seconds = difftime(mame_get_time(NULL), mame_get_mktime(& mac_reference));
 
 			if (LOG_RTC)
 				logerror("second count 0x%lX\n", (unsigned long) seconds);

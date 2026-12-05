@@ -1515,6 +1515,7 @@ static void cpu_updatecallback(int param)
 
 	/* track total frames */
 	current_frame++;
+	mame_update_calendar();
 
 	/* reset the refresh timer */
 	mame_timer_adjust(refresh_timer, time_never, 0, time_never);

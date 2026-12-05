@@ -93,8 +93,8 @@ void mm58274c_init(int which, int mode24)
 	{
 		/* Now we copy the host clock into the rtc */
 		/* All these functions should be ANSI */
-		time_t cur_time = time(NULL);
-		struct tm expanded_time = *localtime(& cur_time);
+		time_t cur_time = mame_get_time(NULL);
+		struct tm expanded_time = *mame_get_localtime(& cur_time);
 
 		rtc[which].clk_set = expanded_time.tm_year & 3 << 2;
 		if (mode24)

@@ -410,8 +410,8 @@ static UINT8 bcd(int value)
 
 static void clock_update(void)
 {
-	time_t now = time(NULL);
-	struct tm *local = localtime(&now);
+	time_t now = mame_get_time(NULL);
+	struct tm *local = mame_get_localtime(&now);
 
 	rtc[0x7f8 / 4] = ((UINT32)bcd(local->tm_hour) << 24) | (bcd(local->tm_min) << 16) |
 		(bcd(local->tm_sec) << 8) | 0x40;
@@ -421,8 +421,8 @@ static void clock_update(void)
 
 static void cmos_update(void)
 {
-	time_t now = time(NULL);
-	struct tm *local = localtime(&now);
+	time_t now = mame_get_time(NULL);
+	struct tm *local = mame_get_localtime(&now);
 
 	cmos[0] = bcd(local->tm_sec);
 	cmos[2] = bcd(local->tm_min);

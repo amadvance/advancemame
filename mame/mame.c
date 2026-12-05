@@ -171,6 +171,9 @@ static region_info mem_region[MAX_MEMORY_REGIONS];
 /* random number seed */
 static UINT32 rand_seed;
 
+/* Calendar reads stay constant within a frame during input recording/playback. */
+static seconds_t calendar_seconds;
+
 /* logerror calback info */
 static callback_item *logerror_callback_list;
 
@@ -972,6 +975,69 @@ int mame_find_cpu_index(const char *tag)
 
 
 /*-------------------------------------------------
+    Deterministic calendar for input recording/playback
+-------------------------------------------------*/
+
+/* Sample the existing emulated clock once per frame. This retains changes of
+   refresh rate and soft resets without accumulating a separate frame clock. */
+void mame_update_calendar(void)
+{
+	calendar_seconds = mame_timer_get_time().seconds;
+}
+
+
+time_t mame_get_time(time_t *result)
+{
+	time_t value;
+	/* The option handles survive EOF and I/O errors; switching back to host
+	   time when Machine->playback_file is cleared would change the final frame. */
+	if (options.record || options.playback)
+		value = 946684800 + calendar_seconds; /* 2000-01-01 00:00:00 UTC */
+	else
+		value = time(NULL);
+	if (result)
+		*result = value;
+	return value;
+}
+
+
+struct tm *mame_get_localtime(const time_t *value)
+{
+	/* A fixed epoch alone is insufficient: localtime also depends on the
+	   host's timezone and daylight-saving rules. Replays always use UTC. */
+	return (options.record || options.playback) ? gmtime(value) : localtime(value);
+}
+
+
+time_t mame_get_mktime(struct tm *value)
+{
+	INT64 days;
+	int year, month, era, year_of_era;
+	time_t result;
+	if (!options.record && !options.playback)
+		return mktime(value);
+
+	/* Invert the replay's UTC calendar without consulting the host timezone.
+	   Normalize months first; adding days/hours also handles overflowing fields. */
+	year = value->tm_year + 1900 + value->tm_mon / 12;
+	month = value->tm_mon % 12;
+	if (month < 0)
+	{
+		month += 12;
+		--year;
+	}
+	year -= month < 2;
+	era = (year >= 0 ? year : year - 399) / 400;
+	year_of_era = year - era * 400;
+	days = (INT64)era * 146097 + year_of_era * 365 + year_of_era / 4 - year_of_era / 100
+		+ (153 * (month + (month > 1 ? -2 : 10)) + 2) / 5 + value->tm_mday - 1 - 719468;
+	result = days * 86400 + (INT64)value->tm_hour * 3600 + value->tm_min * 60 + value->tm_sec;
+	*value = *gmtime(&result);
+	return result;
+}
+
+
+/*-------------------------------------------------
     mame_rand - standardized random numbers
 -------------------------------------------------*/
 
@@ -1061,6 +1127,8 @@ static void init_machine(void)
 	config_init();
 	state_init();
 	state_save_allow_registration(TRUE);
+	calendar_seconds = 0;
+	state_save_register_global(calendar_seconds);
 	drawgfx_init();
 	generic_machine_init();
 	generic_video_init();
