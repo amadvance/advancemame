@@ -3633,7 +3633,7 @@ static void raster_##name(void *destbase, INT32 y, const poly_extent *extent, co
 	const poly_extra_data *extra = (const poly_extra_data *)extradata;			\
 	INT32 startx = extent->startx;												\
 	INT32 stopx = extent->stopx;												\
-	INT32 iterr, iterg, iterb, itera;											\
+	voodoo_iter_color color, colorstep;											\
 	INT32 iterz;																\
 	INT64 iterw, iterw0 = 0, iterw1 = 0;										\
 	INT64 iters0 = 0, iters1 = 0;												\
@@ -3686,10 +3686,12 @@ static void raster_##name(void *destbase, INT32 y, const poly_extent *extent, co
 	/* compute the starting parameters */										\
 	dx = startx - (extra->ax >> 4);												\
 	dy = y - (extra->ay >> 4);													\
-	iterr = extra->startr + dy * extra->drdy + dx * extra->drdx;				\
-	iterg = extra->startg + dy * extra->dgdy + dx * extra->dgdx;				\
-	iterb = extra->startb + dy * extra->dbdy + dx * extra->dbdx;				\
-	itera = extra->starta + dy * extra->dady + dx * extra->dadx;				\
+	color = voodoo_color_set(													\
+		extra->startr + dy * extra->drdy + dx * extra->drdx,					\
+		extra->startg + dy * extra->dgdy + dx * extra->dgdx,					\
+		extra->startb + dy * extra->dbdy + dx * extra->dbdx,					\
+		extra->starta + dy * extra->dady + dx * extra->dadx);					\
+	colorstep = voodoo_color_set(extra->drdx, extra->dgdx, extra->dbdx, extra->dadx);	\
 	iterz = extra->startz + dy * extra->dzdy + dx * extra->dzdx;				\
 	iterw = extra->startw + dy * extra->dwdy + dx * extra->dwdx;				\
 	if (TMUS >= 1 && (TEXMODE0) != TEXMODE_NONE)								\
@@ -3754,7 +3756,7 @@ static void raster_##name(void *destbase, INT32 y, const poly_extent *extent, co
 								recipw0, lodw0, texel);								\
 																				\
 		/* colorpath pipeline selects source colors and does blending */		\
-		CLAMPED_ARGB(iterr, iterg, iterb, itera, FBZCOLORPATH, iterargb);		\
+		iterargb = voodoo_color_argb(color, FBZCP_RGBZW_CLAMP(FBZCOLORPATH));	\
 		COLORPATH_PIPELINE(extra, FBZCOLORPATH, FBZMODE, ALPHAMODE,	\
 							texel, iterz, iterw, iterargb);						\
 																				\
@@ -3764,10 +3766,7 @@ static void raster_##name(void *destbase, INT32 y, const poly_extent *extent, co
 							iterargb);											\
 																				\
 		/* update the iterated parameters */									\
-		iterr += extra->drdx;													\
-		iterg += extra->dgdx;													\
-		iterb += extra->dbdx;													\
-		itera += extra->dadx;													\
+		color = voodoo_color_add(color, colorstep);								\
 		iterz += extra->dzdx;													\
 		iterw += extra->dwdx;													\
 		if (TMUS >= 1 && (TEXMODE0) != TEXMODE_NONE)							\
