@@ -420,6 +420,7 @@ static void sound_tx_callback(int port, INT32 data);
 static READ16_HANDLER( dcs_polling_r );
 static READ32_HANDLER( dcs_polling32_r );
 static READ32_HANDLER( dcs_polling32_2_r );
+static OPBASE_HANDLER( dsio_opbase );
 
 static void transfer_watchdog_callback(int param);
 static int preprocess_write(UINT16 data);
@@ -925,6 +926,12 @@ void dcs2_init(int dram_in_mb, offs_t polling_offset)
 			dcs_polling32_base2 = memory_install_read32_handler(dcs.cpunum, ADDRESS_SPACE_PROGRAM, polling_offset + 9, polling_offset + 9, 0, 0, dcs_polling32_2_r);
 		}
 	}
+
+	/* DSIO/Denver program RAM never banks. The polling handlers above are
+	   data reads of that RAM, not instruction fetches: resolving them as
+	   opcode banks on every branch needlessly scans the memory bank list. */
+	if (dcs.rev >= 3)
+		memory_set_opbase_handler(dcs.cpunum, dsio_opbase);
 
 	/* allocate a watchdog timer for HLE transfers */
 	if (HLE_TRANSFERS && dram_in_mb != 0 && dcs.rev < 3)
@@ -2039,6 +2046,16 @@ static void sound_tx_callback(int port, INT32 data)
 /***************************************************************************
     VERY BASIC & SAFE OPTIMIZATIONS
 ****************************************************************************/
+
+static OPBASE_HANDLER( dsio_opbase )
+{
+	opcode_base = opcode_arg_base = (UINT8 *)dcs_internal_program_ram;
+	opcode_mask = 0xffff;
+	opcode_memory_min = 0;
+	opcode_memory_max = 0xffff;
+	return ~0;
+}
+
 
 static READ16_HANDLER( dcs_polling_r )
 {
