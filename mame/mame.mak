@@ -1702,7 +1702,7 @@ $(OBJ)/cv1k.a: $(OBJ)/drivers/cv1k.o $(OBJ)/machine/cv1k_flash.o $(OBJ)/machine/
 
 $(OBJ)/sndhrdw/mw8080bw.o: mame/sound/mw_discrete.h
 $(OBJ)/drivers/iteagle.o $(OBJ)/sndhrdw/iteagle.o: mame/includes/iteagle.h
-$(OBJ)/vidhrdw/voodoo.o: mame/vidhrdw/vooddefs.h
+$(OBJ)/vidhrdw/voodoo.o: mame/vidhrdw/vooddefs.h mame/vidhrdw/voodsimd.h
 
 $(OBJ)/drivers/stv.o $(OBJ)/drivers/zn.o: mame/machine/rax.h
 $(OBJ)/cpu/adsp2100/adsp2100.o: mame/cpu/adsp2100/2100ops.c mame/cpu/adsp2100/adsp2100jit.c

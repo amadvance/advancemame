@@ -1842,6 +1842,17 @@ INLINE INT32 fifo_space(fifo_state *f)
  *
  *************************************/
 
+/* The reciprocal lookup discards the low 16 bits when W exceeds 32 bits.
+   If both ends stay in that same bin, every pixel has identical reciprocal
+   and LOD even with a small nonzero gradient. Varying negative W is not cached. */
+INLINE int reciplog_is_constant(INT64 start, INT64 step, int count)
+{
+	if (step == 0)
+		return 1;
+	return start > 0 && (start & U64(0xffff00000000)) &&
+		(start >> 16) == ((start + (count - 1) * step) >> 16);
+}
+
 INLINE INT32 fast_reciplog(INT64 value, INT32 *log2)
 {
 	extern UINT32 reciplog[];
@@ -2753,7 +2764,7 @@ while (0)
  *
  *************************************/
 
-#define TEXTURE_PIPELINE(TT, XX, YY, TEXMODE, COTHER, LOOKUP, LODBASE, ITERS, ITERT, ITERW, RESULT) \
+#define TEXTURE_PIPELINE(TT, XX, YY, TEXMODE, COTHER, LOOKUP, LODBASE, ITERS, ITERT, ITERW, CONSTW, RECIPW, LODW, RESULT) \
 do 																				\
 {																				\
 	INT32 blendr, blendg, blendb, blenda;										\
@@ -2766,7 +2777,13 @@ do 																				\
 	/* determine the S/T/LOD values for this texture */							\
 	if (TEXMODE_ENABLE_PERSPECTIVE(TEXMODE))									\
 	{																			\
-		oow = fast_reciplog((ITERW), &lod);										\
+		if (CONSTW)																\
+		{																		\
+			oow = (RECIPW);														\
+			lod = (LODW);														\
+		}																		\
+		else																	\
+			oow = fast_reciplog((ITERW), &lod);										\
 		s = ((INT64)oow * (ITERS)) >> 29;										\
 		t = ((INT64)oow * (ITERT)) >> 29;										\
 		lod += (LODBASE);														\
@@ -3621,6 +3638,8 @@ static void raster_##name(void *destbase, INT32 y, const poly_extent *extent, co
 	INT64 iterw, iterw0 = 0, iterw1 = 0;										\
 	INT64 iters0 = 0, iters1 = 0;												\
 	INT64 itert0 = 0, itert1 = 0;												\
+	INT32 recipw0 = 0, recipw1 = 0, lodw0 = 0, lodw1 = 0;						\
+	int constant_w0 = 0, constant_w1 = 0;										\
 	UINT16 *depth;																\
 	UINT16 *dest;																\
 	INT32 dx, dy;																\
@@ -3681,6 +3700,14 @@ static void raster_##name(void *destbase, INT32 y, const poly_extent *extent, co
 									dx * extra->tmu[0].dsdx;					\
 		itert0 = extra->tmu[0].startt + dy * extra->tmu[0].dtdy + 				\
 									dx * extra->tmu[0].dtdx;					\
+		/* Reuse the lookup only when its input is constant across the line. */	\
+		if (TEXMODE_ENABLE_PERSPECTIVE(TEXMODE0))								\
+		{																		\
+			constant_w0 = reciplog_is_constant(iterw0, extra->tmu[0].dwdx,	\
+				stopx - startx);													\
+			if (constant_w0)													\
+				recipw0 = fast_reciplog(iterw0, &lodw0);						\
+		}																		\
 	}																			\
 	if (TMUS >= 2 && (TEXMODE1) != TEXMODE_NONE)								\
 	{																			\
@@ -3690,6 +3717,13 @@ static void raster_##name(void *destbase, INT32 y, const poly_extent *extent, co
 									dx * extra->tmu[1].dsdx;					\
 		itert1 = extra->tmu[1].startt + dy * extra->tmu[1].dtdy + 				\
 									dx * extra->tmu[1].dtdx;					\
+		if (TEXMODE_ENABLE_PERSPECTIVE(TEXMODE1))								\
+		{																		\
+			constant_w1 = reciplog_is_constant(iterw1, extra->tmu[1].dwdx,	\
+				stopx - startx);													\
+			if (constant_w1)													\
+				recipw1 = fast_reciplog(iterw1, &lodw1);						\
+		}																		\
 	}																			\
 																				\
 	/* loop in X */																\
@@ -3708,14 +3742,16 @@ static void raster_##name(void *destbase, INT32 y, const poly_extent *extent, co
 		if (TMUS >= 2 && (TEXMODE1) != TEXMODE_NONE)							\
 			TEXTURE_PIPELINE(&extra->tmu[1], x, y, TEXMODE1, texel,				\
 								extra->tmu[1].lookup, extra->tmu[1].lodbase,	\
-								iters1, itert1, iterw1, texel);					\
+								iters1, itert1, iterw1, constant_w1,				\
+								recipw1, lodw1, texel);								\
 																				\
 		/* run the texture pipeline on TMU0 to produce a final */				\
 		/* result in texel */													\
 		if (TMUS >= 1 && (TEXMODE0) != TEXMODE_NONE)							\
 			TEXTURE_PIPELINE(&extra->tmu[0], x, y, TEXMODE0, texel,				\
 								extra->tmu[0].lookup, extra->tmu[0].lodbase,	\
-								iters0, itert0, iterw0, texel);					\
+								iters0, itert0, iterw0, constant_w0,				\
+								recipw0, lodw0, texel);								\
 																				\
 		/* colorpath pipeline selects source colors and does blending */		\
 		CLAMPED_ARGB(iterr, iterg, iterb, itera, FBZCOLORPATH, iterargb);		\
