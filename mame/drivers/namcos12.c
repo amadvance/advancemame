@@ -1568,8 +1568,8 @@ static READ8_HANDLER( s12_mcu_rtc_r )
 	struct tm *exptime;
 	static int weekday[7] = { 7, 1, 2, 3, 4, 5, 6 };
 
-	time(&curtime);
-	exptime = localtime(&curtime);
+	mame_get_time(&curtime);
+	exptime = mame_get_localtime(&curtime);
 
 	switch (s12_rtcstate)
 	{

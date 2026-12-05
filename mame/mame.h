@@ -12,6 +12,7 @@
 #define __MAME_H__
 
 #include "mamecore.h"
+#include <time.h>
 
 #ifdef MESS
 #include "device.h"
@@ -277,6 +278,13 @@ int run_game(int game);
 
 /* return the current phase */
 int mame_get_phase(void);
+
+/* Calendar time for emulated hardware; record/playback use a fixed UTC epoch. */
+time_t mame_get_time(time_t *result);
+struct tm *mame_get_localtime(const time_t *value);
+time_t mame_get_mktime(struct tm *value);
+/* Internal frame boundary hook, independent of display frameskip. */
+void mame_update_calendar(void);
 
 /* request callback on termination */
 void add_exit_callback(void (*callback)(void));

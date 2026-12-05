@@ -398,8 +398,8 @@ WRITE8_HANDLER( pc8801_ctrl_w )
 		pc8801_rtc_c = pc8801_rtc_c_unlatched;
 		if (pc8801_rtc_c == 3)
 		{
-			time_t t = time(NULL);
-			struct tm *tc = localtime(&t);
+			time_t t = mame_get_time(NULL);
+			struct tm *tc = mame_get_localtime(&t);
 			pc8801_rtc_shift_reg[0] = dec_2_bcd(tc->tm_sec);
 			pc8801_rtc_shift_reg[1] = dec_2_bcd(tc->tm_min);
 			pc8801_rtc_shift_reg[2] = dec_2_bcd(tc->tm_hour);

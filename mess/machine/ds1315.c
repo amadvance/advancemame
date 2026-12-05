@@ -122,11 +122,11 @@ static void ds1315_fill_raw_data( void )
 	int			raw[8], i, j;
 	
 	/* Get seconds from epoch */
-	t=time(NULL);
+	t=mame_get_time(NULL);
 	if (t==-1) return;
 	
 	/* Convert seconds to local time */
-	tmtime=localtime(&t);
+	tmtime=mame_get_localtime(&t);
 
 	raw[0] = 0;	/* tenths and hundreths of seconds are always zero */
 	raw[1] = dec_2_bcd(tmtime->tm_sec);

@@ -499,8 +499,8 @@ static void stv_SMPC_w8 (int offset, UINT8 data)
 {
 	time_t ltime;
 	struct tm *today;
-	time(&ltime);
-	today = localtime(&ltime);
+	mame_get_time(&ltime);
+	today = mame_get_localtime(&ltime);
 
 //  if(LOG_SMPC) logerror ("8-bit SMPC Write to Offset %02x with Data %02x\n", offset, data);
 	smpc_ram[offset] = data;
@@ -2206,8 +2206,8 @@ DRIVER_INIT ( saturn )
 {
 	time_t ltime;
 	struct tm *today;
-	time(&ltime);
-	today = localtime(&ltime);
+	mame_get_time(&ltime);
+	today = mame_get_localtime(&ltime);
 
 	/* amount of time to boost interleave for on MINIT / SINIT, needed for communication to work */
 	minit_boost = 400;

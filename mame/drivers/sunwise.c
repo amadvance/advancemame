@@ -123,8 +123,8 @@ static READ16_HANDLER( calendar_r )
 	struct tm *today;
 
 
-	time(&ltime);
-	today = localtime(&ltime);
+	mame_get_time(&ltime);
+	today = mame_get_localtime(&ltime);
 
 	switch (offset)
 	{

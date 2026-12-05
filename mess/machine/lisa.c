@@ -1038,8 +1038,8 @@ NVRAM_HANDLER(lisa)
 		{
 			/* Now we copy the host clock into the Lisa clock */
 			/* All these functions should be ANSI */
-			time_t cur_time = time(NULL);
-			struct tm expanded_time = *localtime(& cur_time);
+			time_t cur_time = mame_get_time(NULL);
+			struct tm expanded_time = *mame_get_localtime(& cur_time);
 
 			clock_regs.alarm = 0xfffffL;
 			/* The clock count starts on 1st January 1980 */

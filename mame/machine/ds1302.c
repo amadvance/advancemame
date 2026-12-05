@@ -62,8 +62,8 @@ void DS1302_CLK(UINT8 val)
 			{
 				time_t tim;
 				struct tm *tm2;
-				time(&tim);
-				tm2=localtime(&tim);
+				mame_get_time(&tim);
+				tm2=mame_get_localtime(&tim);
 				switch(ShiftIn)
 				{
 					case 0x81:	//Sec

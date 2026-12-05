@@ -294,8 +294,8 @@ static UINT8 rtc_get_reg(int reg)
 	time_t current_time;
 	struct tm* tms;
 
-	time( &current_time );
-	tms = localtime( &current_time );
+	mame_get_time( &current_time );
+	tms = mame_get_localtime( &current_time );
 
 	switch(reg)
 	{

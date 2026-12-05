@@ -178,7 +178,7 @@ static int unbcd(UINT8 value) { return (value >> 4) * 10 + (value & 15); }
 static void rtc_clock_to_ram(void)
 {
 	time_t now = rtc_base + (time_t)(timer_get_time() - rtc_epoch);
-	struct tm *t = localtime(&now);
+	struct tm *t = mame_get_localtime(&now);
 	rtc_ram[1] = 0xff;
 	rtc_ram[2] = bcd(t->tm_sec);
 	rtc_ram[3] = bcd(t->tm_min);
@@ -212,7 +212,7 @@ static void rtc_clock(void)
 					t.tm_min = unbcd(rtc_ram[3]);
 					t.tm_sec = unbcd(rtc_ram[2]);
 					t.tm_isdst = -1;
-					rtc_base = mktime(&t);
+					rtc_base = mame_get_mktime(&t);
 					rtc_epoch = timer_get_time();
 				}
 			}
@@ -396,7 +396,7 @@ static MACHINE_RESET( igs_fear )
 	xa_command = xa_latch0 = xa_latch2 = xa_irq_state = 0;
 	rtc_mode = rtc_count = rtc_addr = rtc_data = rtc_io = 0;
 	memset(rtc_ram, 0, sizeof(rtc_ram));
-	rtc_base = time(0);
+	rtc_base = mame_get_time(0);
 	rtc_epoch = timer_get_time();
 	ticket_dispenser_init(200, TICKET_MOTOR_ACTIVE_HIGH, TICKET_STATUS_ACTIVE_HIGH);
 	update_irq();

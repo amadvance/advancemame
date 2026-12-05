@@ -357,8 +357,8 @@ void cv1k_rtc_set_clock_line(int state)
 
 void cv1k_rtc_init(void)
 {
- time_t now = time(NULL);
- struct tm *t = localtime(&now);
+ time_t now = mame_get_time(NULL);
+ struct tm *t = mame_get_localtime(&now);
  memset(rtc9701_data, 0xff, sizeof(rtc9701_data));
  m_rtc.day = ((t->tm_mday / 10) << 4) | t->tm_mday % 10;
  m_rtc.month = (((t->tm_mon + 1) / 10) << 4) | (t->tm_mon + 1) % 10;

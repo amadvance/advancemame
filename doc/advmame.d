@@ -125,6 +125,9 @@ Options
 		Record all the game inputs in the specified file.
 		The file is saved in the directory specified by the
 		`dir_inp` configuration option.
+		During recording and playback, emulated hardware clocks start
+		at 2000-01-01 00:00:00 and advance with emulated frames.
+		They use a fixed calendar without timezone or daylight-saving changes.
 
 	-playback FILE
 		Play back the previously recorded game inputs in the

@@ -296,8 +296,8 @@ void timekeeper_init( int chip, int type, UINT8 *data )
 	}
 	c->data = data;
 
-	time(&currenttime);
-	mytime = localtime(&currenttime);
+	mame_get_time(&currenttime);
+	mytime = mame_get_localtime(&currenttime);
 
 	c->control = 0;
 	c->seconds = make_bcd( mytime->tm_sec );

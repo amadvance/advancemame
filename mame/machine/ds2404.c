@@ -296,9 +296,9 @@ void DS2404_init(int ref_year, int ref_month, int ref_day)
 	ref_tm.tm_mon = ref_month - 1;
 	ref_tm.tm_mday = ref_day;
 
-	ref_time = mktime( &ref_tm );
+	ref_time = mame_get_mktime( &ref_tm );
 
-	time( &current_time );
+	mame_get_time( &current_time );
 	current_time -= ref_time;
 
 	ds2404.rtc[ 0 ] = 0x0;

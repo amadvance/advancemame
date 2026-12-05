@@ -277,7 +277,7 @@ void mc146818_set_time(void)
 	time_t t;
 	struct tm *tmtime;
 
-	t=time(NULL);
+	t=mame_get_time(NULL);
 	if (t==-1) return;
 
 	tmtime=gmtime(&t);
