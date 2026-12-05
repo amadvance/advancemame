@@ -44,17 +44,15 @@ static void cop410_serial_tick(void)
 {
 	if (BIT(EN, 0))
 	{
-		int si = IN_SI();
+		OUT_SO(BIT(EN, 3));
+		/* SI must remain high and low for two cycles before a pulse is counted. */
+		R.last_si = ((R.last_si << 1) | BIT(IN_SI(), 0)) & 0x0f;
 
-		if (R.last_si && !si)
+		if (R.last_si == 0x0c)
 		{
 			SIO--;
 			SIO &= 0x0f;
 		}
-
-		R.last_si = si;
-
-		OUT_SO(BIT(EN, 3));
 
 		OUT_SK(SKL);
 	}
@@ -350,10 +348,8 @@ INSTRUCTION(lei)
 
 	EN = y;
 
-	if (!BIT(EN, 2))
-	{
-		OUT_L(0);
-	}
+	/* Enabling the L drivers exposes the existing Q latch immediately. */
+	OUT_L(BIT(EN, 2) ? Q : 0);
 }
 
 INSTRUCTION(skc)

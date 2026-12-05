@@ -1145,6 +1145,9 @@ trace_done:
 #define O3(name, re1, re2, re3) \
 	{ "other_" name, "Other " name, { re1, re2, re3 } },
 
+#define O4(name, re1, re2, re3, re4) \
+	{ "other_" name, "Other " name, { re1, re2, re3, re4 } },
+
 #define K1(name, re1) \
 	{ "key_" name, "Key " name, { re1 } },
 
@@ -1364,6 +1367,14 @@ static struct glue_port_name GLUE_OTHER_STD[] = {
 	O("double")
 	O("analyzer")
 	O("advance")
+	O("items")
+	O1("drop_item", "drop item")
+	O1("give_score", "give score")
+	O("replay")
+	O1("combine_action", "combine action")
+	O1("save_game", "save game")
+	O("update")
+	O("hint")
 	O("yes")
 	O("no")
 	O("chi")
@@ -1426,10 +1437,10 @@ static struct glue_port_name GLUE_OTHER_STD[] = {
 	O2("center", "center", "move?to?center")
 
 	O2("0", "0", "option?0")
-	O2("1", "1", "option?1")
+	O3("1", "1", "option?1", "1 / clear")
 	O2("2", "2", "option?2")
-	O2("3", "3", "option?3")
-	O2("4", "4", "option?4")
+	O3("3", "3", "option?3", "3 / enter")
+	O3("4", "4", "option?4", "4 / space")
 	O2("5", "5", "option?5")
 	O2("6", "6", "option?6")
 	O2("7", "7", "option?7")
@@ -1437,31 +1448,31 @@ static struct glue_port_name GLUE_OTHER_STD[] = {
 	O2("9", "9", "option?9")
 
 	O("q")
-	O("w")
-	O("e")
-	O("r")
-	O("t")
-	O("y")
-	O("u")
-	O("i")
-	O("o")
+	O2("w", "w", "w / amulet")
+	O2("e", "e", "e / black mace")
+	O2("r", "r", "r / blood sword")
+	O2("t", "t", "t / chalice")
+	O2("y", "y", "y / coins")
+	O2("u", "u", "u / cold fire")
+	O2("i", "i", "i / crown")
+	O2("o", "o", "o / crystal")
 	O("p")
 	O3("a", "a", "game?a", "skill?a")
-	O("s")
-	O("d")
-	O("f")
-	O("g")
-	O("h")
-	O("j")
-	O("k")
+	O2("s", "s", "s / dagger")
+	O2("d", "d", "d / great circlet")
+	O2("f", "f", "f / hunting horn")
+	O2("g", "g", "g / long bow")
+	O2("h", "h", "h / medallion")
+	O2("j", "j", "j / onyx seal")
+	O2("k", "k", "k / orb of quoid")
 	O("l")
-	O("z")
-	O("x")
-	O3("c", "c", "game?c", "skill?c")
-	O("v")
-	O3("b", "b", "game?b", "skill?b")
-	O("n")
-	O("m"){
+	O2("z", "z", "z / spell of release")
+	O2("x", "x", "x / scepter")
+	O4("c", "c", "game?c", "skill?c", "c / spell of seeing")
+	O2("v", "v", "v / shield")
+	O4("b", "b", "game?b", "skill?b", "b / silver wheat")
+	O2("n", "n", "n / staff")
+	O2("m", "m", "m / spell of understanding"){
 		0
 	}
 };
