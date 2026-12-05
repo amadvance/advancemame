@@ -1625,6 +1625,7 @@ $(OBJ)/misc.a: \
 	$(OBJ)/drivers/intrscti.o \
 	$(OBJ)/drivers/istrebiteli.o \
 	$(OBJ)/drivers/jackpool.o \
+	$(OBJ)/drivers/kingpin.o $(OBJ)/vidhrdw/tms9928a.o \
 	$(OBJ)/drivers/kyugo.o $(OBJ)/vidhrdw/kyugo.o \
 	$(OBJ)/drivers/ladyfrog.o $(OBJ)/vidhrdw/ladyfrog.o \
 	$(OBJ)/drivers/laserbas.o \

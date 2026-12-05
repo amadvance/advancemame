@@ -8553,4 +8553,9 @@ Other Sun games
 	DRIVER( alantin )
 	DRIVER( drkseal )
 
+	/* ACL Manufacturing */
+	DRIVER( kingpin )
+	DRIVER( maxideal )
+	DRIVER( dealracl )
+
 #endif	/* DRIVER_RECURSIVE */
