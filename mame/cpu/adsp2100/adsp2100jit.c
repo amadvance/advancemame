@@ -769,10 +769,90 @@ static void adsp_jit_emit_dag_step(struct sljit_compiler *C, int ireg, int mreg)
 	sljit_emit_op1(C, SLJIT_MOV32, SLJIT_MEM1(SLJIT_S0), offsetof(adsp2100_Regs, i) + ireg * 4, SLJIT_R2, 0);
 }
 
+/* Common ALU operations, with their operation and register offsets decoded
+   once. Destination 0 is AR, 1 is AF, 2 updates flags only (2181). */
+static int adsp_jit_emit_alu(struct sljit_compiler *C, UINT32 op, int destination, int constant_y)
+{
+	int operation = (op >> 13) & 15;
+	sljit_sw xoff = (const UINT8 *)alu_xregs[(op >> 8) & 7] - (const UINT8 *)&adsp2100;
+	sljit_sw yoff = (const UINT8 *)alu_yregs[(op >> 11) & 3] - (const UINT8 *)&adsp2100;
+
+	/* Carry-input, increment/decrement, negate and ABS retain their C forms. */
+	if (operation == 1 || operation == 2 || operation == 5 || operation == 6 ||
+		operation == 8 || operation == 10 || operation == 15)
+		return 0;
+	if (operation != 0 && operation != 4)
+		sljit_emit_op1(C, SLJIT_MOV_U16, SLJIT_R0, 0, SLJIT_MEM1(SLJIT_S0), xoff);
+	if (operation != 11)
+	{
+		if (constant_y)
+			sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R1, 0, SLJIT_IMM, constants[((op >> 5) & 7) | ((op >> 8) & 0x18)]);
+		else
+			sljit_emit_op1(C, SLJIT_MOV_U16, SLJIT_R1, 0, SLJIT_MEM1(SLJIT_S0), yoff);
+	}
+	switch (operation)
+	{
+		case 0: sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R2, 0, SLJIT_R1, 0); break;
+		case 3: sljit_emit_op2(C, SLJIT_ADD32, SLJIT_R2, 0, SLJIT_R0, 0, SLJIT_R1, 0); break;
+		case 4: sljit_emit_op2(C, SLJIT_XOR32, SLJIT_R2, 0, SLJIT_R1, 0, SLJIT_IMM, 0xffff); break;
+		case 7: sljit_emit_op2(C, SLJIT_SUB32, SLJIT_R2, 0, SLJIT_R0, 0, SLJIT_R1, 0); break;
+		case 9: sljit_emit_op2(C, SLJIT_SUB32, SLJIT_R2, 0, SLJIT_R1, 0, SLJIT_R0, 0); break;
+		case 11: sljit_emit_op2(C, SLJIT_XOR32, SLJIT_R2, 0, SLJIT_R0, 0, SLJIT_IMM, 0xffff); break;
+		case 12: sljit_emit_op2(C, SLJIT_AND32, SLJIT_R2, 0, SLJIT_R0, 0, SLJIT_R1, 0); break;
+		case 13: sljit_emit_op2(C, SLJIT_OR32, SLJIT_R2, 0, SLJIT_R0, 0, SLJIT_R1, 0); break;
+		case 14: sljit_emit_op2(C, SLJIT_XOR32, SLJIT_R2, 0, SLJIT_R0, 0, SLJIT_R1, 0); break;
+	}
+
+	/* Preserve sticky V and the non-ALU flags through the interpreter's
+	   current clear mask. Flags use the untruncated result, before AR saturation. */
+	sljit_emit_op2(C, SLJIT_AND32, SLJIT_R3, 0, AJ_MEM(astat), AJ_MEM(astat_clear));
+	if (operation == 3 || operation == 7 || operation == 9)
+	{
+		/* CALC_V: ((x ^ y ^ result ^ (result >> 1)) >> 13) & VFLAG. */
+		sljit_emit_op2(C, SLJIT_XOR32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_R1, 0);
+		sljit_emit_op2(C, SLJIT_XOR32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_R2, 0);
+		sljit_emit_op2(C, SLJIT_LSHR32, SLJIT_R1, 0, SLJIT_R2, 0, SLJIT_IMM, 1);
+		sljit_emit_op2(C, SLJIT_XOR32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_R1, 0);
+		sljit_emit_op2(C, SLJIT_LSHR32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_IMM, 13);
+		sljit_emit_op2(C, SLJIT_AND32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_IMM, VFLAG);
+		sljit_emit_op2(C, SLJIT_OR32, SLJIT_R3, 0, SLJIT_R3, 0, SLJIT_R0, 0);
+		sljit_emit_op2(C, SLJIT_LSHR32, SLJIT_R1, 0, SLJIT_R2, 0, SLJIT_IMM, 13);
+		if (operation != 3)
+			sljit_emit_op2(C, SLJIT_XOR32, SLJIT_R1, 0, SLJIT_R1, 0, SLJIT_IMM, CFLAG);
+		sljit_emit_op2(C, SLJIT_AND32, SLJIT_R1, 0, SLJIT_R1, 0, SLJIT_IMM, CFLAG);
+		sljit_emit_op2(C, SLJIT_OR32, SLJIT_R3, 0, SLJIT_R3, 0, SLJIT_R1, 0);
+	}
+	sljit_emit_op2(C, SLJIT_LSHR32, SLJIT_R1, 0, SLJIT_R2, 0, SLJIT_IMM, 14);
+	sljit_emit_op2(C, SLJIT_AND32, SLJIT_R1, 0, SLJIT_R1, 0, SLJIT_IMM, NFLAG);
+	sljit_emit_op2(C, SLJIT_OR32, SLJIT_R3, 0, SLJIT_R3, 0, SLJIT_R1, 0);
+	sljit_emit_op2u(C, SLJIT_AND32 | SLJIT_SET_Z, SLJIT_R2, 0, SLJIT_IMM, 0xffff);
+	sljit_emit_op_flags(C, SLJIT_OR32, SLJIT_R3, 0, SLJIT_ZERO);
+	sljit_emit_op1(C, SLJIT_MOV32, AJ_MEM(astat), SLJIT_R3, 0);
+	if (destination == 0)
+	{
+		struct sljit_jump *plain, *no_overflow;
+		sljit_emit_op2u(C, SLJIT_AND32 | SLJIT_SET_Z, AJ_MEM(mstat), SLJIT_IMM, MSTAT_SATURATE);
+		plain = sljit_emit_jump(C, SLJIT_ZERO);
+		sljit_emit_op2u(C, SLJIT_AND32 | SLJIT_SET_Z, SLJIT_R3, 0, SLJIT_IMM, VFLAG);
+		no_overflow = sljit_emit_jump(C, SLJIT_ZERO);
+		sljit_emit_op2(C, SLJIT_LSHR32, SLJIT_R2, 0, SLJIT_R3, 0, SLJIT_IMM, 3);
+		sljit_emit_op2(C, SLJIT_AND32, SLJIT_R2, 0, SLJIT_R2, 0, SLJIT_IMM, 1);
+		sljit_emit_op2(C, SLJIT_ADD32, SLJIT_R2, 0, SLJIT_R2, 0, SLJIT_IMM, 0x7fff);
+		sljit_set_label(plain, sljit_emit_label(C));
+		sljit_set_label(no_overflow, sljit_emit_label(C));
+	}
+	if (destination != 2)
+		sljit_emit_op1(C, SLJIT_MOV_U16, SLJIT_MEM1(SLJIT_S0),
+			destination ? offsetof(adsp2100_Regs, core.af) : offsetof(adsp2100_Regs, core.ar), SLJIT_R2, 0);
+	return 1;
+}
+
 /* the ALU/MAC operation of classes 0x60-0x7f by its two low class bits */
 static void adsp_jit_emit_aluop(struct sljit_compiler *C, UINT32 op, int which)
 {
 	static void (*const fn[4])(int) = { mac_op_mr, alu_op_ar, mac_op_mf, alu_op_af };
+	if ((which & 1) && adsp_jit_emit_alu(C, op, (which & 3) >> 1, 0))
+		return;
 	sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SLJIT_IMM, op);
 	sljit_emit_icall(C, SLJIT_CALL, SLJIT_ARGS1V(32), SLJIT_IMM, SLJIT_FUNC_ADDR(fn[which & 3]));
 }
@@ -839,6 +919,9 @@ static int adsp_jit_emit_native(struct sljit_compiler *C, UINT32 op)
 		static void (*const extended[4])(int) = { mac_op_mr_xop, alu_op_ar_const, mac_op_mf_xop, alu_op_af_const };
 		int which = (k >> 1) & 3;
 		void (*operation)(int) = fn[which];
+		if ((which & 1) && adsp_jit_emit_alu(C, op, which >> 1,
+			chip_type >= CHIP_TYPE_ADSP2181 && (op & 0x10)))
+			return 1;
 		if (chip_type >= CHIP_TYPE_ADSP2181 &&
 			((which & 1) ? (op & 0x10) : ((op & 0x18f0) == 0x10)))
 			operation = extended[which];
@@ -851,6 +934,8 @@ static int adsp_jit_emit_native(struct sljit_compiler *C, UINT32 op)
 		if (chip_type >= CHIP_TYPE_ADSP2181 && (k == 0x2a || k == 0x2b) && (op & 0xff) == 0xaa)
 		{
 			/* The 2181 flag-only form does not write AR or move a register. */
+			if (adsp_jit_emit_alu(C, op, 2, 0))
+				return 1;
 			sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SLJIT_IMM, op);
 			sljit_emit_icall(C, SLJIT_CALL, SLJIT_ARGS1V(32), SLJIT_IMM, SLJIT_FUNC_ADDR(alu_op_none));
 			return 1;
