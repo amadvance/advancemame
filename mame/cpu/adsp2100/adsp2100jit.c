@@ -39,6 +39,26 @@
 static int adsp_jit_enabled;
 /* adsp_jit_code (declared in adsp2100.c): translation of the block at each PC, or NULL */
 
+/* A clear bit guarantees no translation covers this program word. Bits
+   remain set after individual invalidations: stale bits only cause an
+   unnecessary scan, while clearing shared coverage could miss a block. */
+static UINT32 adsp_jit_pgm_covered[0x4000 / 32];
+
+static void adsp_jit_cover_block(UINT32 pc, UINT32 length)
+{
+	UINT32 end = pc + length - 1;
+	UINT32 first_mask = ~0U << (pc & 31);
+	UINT32 last_mask = ~0U >> (31 - (end & 31));
+	/* A block has at most 32 words, so it spans at most two bitmap entries. */
+	if ((pc >> 5) == (end >> 5))
+		adsp_jit_pgm_covered[pc >> 5] |= first_mask & last_mask;
+	else
+	{
+		adsp_jit_pgm_covered[pc >> 5] |= first_mask;
+		adsp_jit_pgm_covered[end >> 5] |= last_mask;
+	}
+}
+
 /* Program-data reads can trigger polling speedups. Decoding the current
    opcode window must have the same lack of side effects as ROPCODE(). */
 static UINT32 adsp_jit_readop(UINT32 pc)
@@ -133,6 +153,7 @@ static void adsp_jit_free_all(void)
 			sljit_free_code(adsp_jit_code[i], NULL);
 			adsp_jit_code[i] = NULL;
 		}
+	memset(adsp_jit_pgm_covered, 0, sizeof(adsp_jit_pgm_covered));
 }
 
 /* drops every translation, and finds the loop ends again in program
@@ -170,6 +191,10 @@ static void adsp_jit_pgm_write(UINT32 addr, UINT32 data)
 		adsp_jit_loopend[(data >> 4) & 0x3fff] = 1;
 		adsp_jit_pgm_write((data >> 4) & 0x3fff, 0);
 	}
+	/* A new DO can affect compiled code even when its own word is data,
+	   so discover and invalidate its loop end before taking this shortcut. */
+	if (!(adsp_jit_pgm_covered[addr >> 5] & (1U << (addr & 31))))
+		return;
 	for (s = (int)addr - (ADSP_JIT_MAX_BLOCK - 1); s <= (int)addr; s++)
 		if (s >= 0 && adsp_jit_code[s])
 		{
@@ -1118,7 +1143,10 @@ static void *adsp_jit_compile(UINT32 pc)
 	code = sljit_generate_code(C, 0, NULL);
 	sljit_free_compiler(C);
 	if (code)
+	{
 		adsp_jit_len[pc] = n;
+		adsp_jit_cover_block(pc, n);
+	}
 	return code;
 }
 
