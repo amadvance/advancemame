@@ -933,6 +933,16 @@ void dcs2_init(int dram_in_mb, offs_t polling_offset)
 	if (dcs.rev >= 3)
 		memory_set_opbase_handler(dcs.cpunum, dsio_opbase);
 
+	if (dcs.rev == 4)
+	{
+		/* DMOVLAY, Denver page writes and IDMA temporarily change this
+		   bank. Keep those accesses on the live map instead of embedding
+		   RAM pointers in translated instructions. Reads have no side effects. */
+		adsp2100_jit_banked_data(0x0000, 0x1fff);
+		adsp2100_jit_pure_read(0x0000, 0x1fff);
+		adsp2100_set_jit(options.jit);
+	}
+
 	/* allocate a watchdog timer for HLE transfers */
 	if (HLE_TRANSFERS && dram_in_mb != 0 && dcs.rev < 3)
 		transfer.watchdog = timer_alloc(transfer_watchdog_callback);

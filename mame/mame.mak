@@ -1705,7 +1705,7 @@ $(OBJ)/drivers/iteagle.o $(OBJ)/sndhrdw/iteagle.o: mame/includes/iteagle.h
 $(OBJ)/vidhrdw/voodoo.o: mame/vidhrdw/vooddefs.h
 
 $(OBJ)/drivers/stv.o $(OBJ)/drivers/zn.o: mame/machine/rax.h
-$(OBJ)/cpu/adsp2100/adsp2100.o: mame/cpu/adsp2100/2100ops.c
+$(OBJ)/cpu/adsp2100/adsp2100.o: mame/cpu/adsp2100/2100ops.c mame/cpu/adsp2100/adsp2100jit.c
 
 DRVLIBS += $(OBJ)/cidelsa.a
 $(OBJ)/cidelsa.a: $(OBJ)/drivers/cidelsa.o $(OBJ)/vidhrdw/cdp1869.o

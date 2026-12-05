@@ -27,7 +27,7 @@
     the word written; boot loads, reset and a loaded state drop them all.
 
     Off unless a driver enables it with adsp2100_set_jit(); used by
-    Killer Instinct only. The interpreter is unchanged: its code is the
+    Killer Instinct and Denver DCS. The interpreter is unchanged: its code is the
     same functions with fast = 0.
 
 ***************************************************************************/
@@ -38,6 +38,16 @@
 
 static int adsp_jit_enabled;
 /* adsp_jit_code (declared in adsp2100.c): translation of the block at each PC, or NULL */
+
+/* Program-data reads can trigger polling speedups. Decoding the current
+   opcode window must have the same lack of side effects as ROPCODE(). */
+static UINT32 adsp_jit_readop(UINT32 pc)
+{
+	offs_t address = pc << 2;
+	if (address >= opcode_memory_min && address <= opcode_memory_max)
+		return cpu_readop32_unsafe(address);
+	return RWORD_PGM(pc);
+}
 
 /*
 	Possible ends of DO loops: the addresses DO instructions in program
@@ -52,7 +62,7 @@ static void adsp_jit_scan_loops(void)
 	memset(adsp_jit_loopend, 0, sizeof(adsp_jit_loopend));
 	for (a = 0; a < 0x4000; a++)
 	{
-		UINT32 op = RWORD_PGM(a);
+		UINT32 op = adsp_jit_readop(a);
 		if ((op >> 18) == 0x05)		/* 0x14-0x17: DO */
 			adsp_jit_loopend[(op >> 4) & 0x3fff] = 1;
 	}
@@ -68,6 +78,17 @@ static void adsp_jit_scan_loops(void)
 	once the CPU runs, as the map is complete then.
 */
 static int adsp_dm_built;
+static UINT8 adsp_dm_banked[0x4000];
+
+void adsp2100_jit_banked_data(UINT32 start, UINT32 end)
+{
+	UINT32 a;
+	for (a = start; a <= end && a < 0x4000; a++)
+		adsp_dm_banked[a] = 1;
+	/* Fixed-address loads embed pointers, so changing this policy also
+	   invalidates translations, even if the driver configures it later. */
+	adsp_jit_flush_all = adsp2100_pgm_dirty = 1;
+}
 
 static void adsp_jit_build_dm(void)
 {
@@ -76,8 +97,14 @@ static void adsp_jit_build_dm(void)
 
 	for (a = 0; a < 0x4000; a++)
 	{
-		UINT8 *r = (UINT8 *)memory_get_read_ptr(cpunum, ADDRESS_SPACE_DATA, a << 1);
-		UINT8 *w = (UINT8 *)memory_get_write_ptr(cpunum, ADDRESS_SPACE_DATA, a << 1);
+		UINT8 *r, *w;
+		if (adsp_dm_banked[a])
+		{
+			adsp_dm_rptr[a] = adsp_dm_wptr[a] = NULL;
+			continue;
+		}
+		r = (UINT8 *)memory_get_read_ptr(cpunum, ADDRESS_SPACE_DATA, a << 1);
+		w = (UINT8 *)memory_get_write_ptr(cpunum, ADDRESS_SPACE_DATA, a << 1);
 		adsp_dm_rptr[a] = (r && w && r == w && !((size_t)r & 1)) ? (UINT16 *)r : NULL;
 		adsp_dm_wptr[a] = (r && w && r == w && !((size_t)w & 1)) ? (UINT16 *)w : NULL;
 	}
@@ -513,6 +540,12 @@ static void adsp_jit_step(void)
 static int adsp_jit_pure(UINT32 op)
 {
 	UINT32 k = op >> 16;
+	/* DMOVLAY changes the live data bank. Keep PC and cycles current for
+	   its callback, just as for other control-register writes. */
+	if (chip_type >= CHIP_TYPE_ADSP2181 &&
+		((k >= 0x38 && k <= 0x3b && (op & 15) == 15) ||
+		 (k == 0x0d && ((op >> 10) & 3) == 2 && ((op >> 4) & 15) == 15)))
+		return 0;
 	if (k == 0x00 || k == 0x05 || k == 0x06 || k == 0x07 || k == 0x0e || k == 0x0f || k == 0x10)
 		return 1;
 	if (k >= 0x20 && k <= 0x3b)		/* ... and loads of data and DAG registers */
@@ -778,12 +811,25 @@ static int adsp_jit_emit_native(struct sljit_compiler *C, UINT32 op)
 	if (k >= 0x20 && k <= 0x27 && (op & 15) == 15)		/* unconditional ALU/MAC */
 	{
 		static void (*const fn[4])(int) = { mac_op_mr, alu_op_ar, mac_op_mf, alu_op_af };
+		static void (*const extended[4])(int) = { mac_op_mr_xop, alu_op_ar_const, mac_op_mf_xop, alu_op_af_const };
+		int which = (k >> 1) & 3;
+		void (*operation)(int) = fn[which];
+		if (chip_type >= CHIP_TYPE_ADSP2181 &&
+			((which & 1) ? (op & 0x10) : ((op & 0x18f0) == 0x10)))
+			operation = extended[which];
 		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SLJIT_IMM, op);
-		sljit_emit_icall(C, SLJIT_CALL, SLJIT_ARGS1V(32), SLJIT_IMM, SLJIT_FUNC_ADDR(fn[(k >> 1) & 3]));
+		sljit_emit_icall(C, SLJIT_CALL, SLJIT_ARGS1V(32), SLJIT_IMM, SLJIT_FUNC_ADDR(operation));
 		return 1;
 	}
 	if (k >= 0x28 && k <= 0x2f)			/* ALU/MAC with a data register move */
 	{
+		if (chip_type >= CHIP_TYPE_ADSP2181 && (k == 0x2a || k == 0x2b) && (op & 0xff) == 0xaa)
+		{
+			/* The 2181 flag-only form does not write AR or move a register. */
+			sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SLJIT_IMM, op);
+			sljit_emit_icall(C, SLJIT_CALL, SLJIT_ARGS1V(32), SLJIT_IMM, SLJIT_FUNC_ADDR(alu_op_none));
+			return 1;
+		}
 		adsp_jit_emit_rdreg(C, 0, op & 15, SLJIT_S5);
 		adsp_jit_emit_aluop(C, op, (k >> 1) & 3);
 		adsp_jit_emit_wrreg(C, 0, (op >> 4) & 15, SLJIT_S5, 0);
@@ -852,14 +898,14 @@ static void *adsp_jit_compile(UINT32 pc)
 	{
 		UINT32 a = pc + i;
 		INT32 x;
-		ops[i] = RWORD_PGM(a);
+		ops[i] = adsp_jit_readop(a);
 		kind[i] = adsp_jit_kind(ops[i]);
 		body[i] = -1;
 		if (!adsp_jit_loopend[a] || kind[i] == AJ_OTHER)
 			continue;
 		for (x = (INT32)a - 1; x >= (INT32)pc - 1 && x >= 0; x--)
 		{
-			UINT32 o = RWORD_PGM(x);
+			UINT32 o = adsp_jit_readop(x);
 			if ((o >> 18) == 0x05 && ((o >> 4) & 0x3fff) == a)
 			{
 				if (x + 1 >= (INT32)pc && x + 1 < (INT32)a)
@@ -1086,8 +1132,6 @@ static void adsp_jit_run(void)
 		UINT32 pc = adsp2100.pc;
 		void *code;
 
-		if (!adsp_dm_built)
-			adsp_jit_build_dm();
 		if (adsp2100_pgm_dirty)
 		{
 			/* a boot load, a reset or too many writes: everything; else what was dropped */
@@ -1096,6 +1140,10 @@ static void adsp_jit_run(void)
 			adsp_jit_free_dead();
 			adsp2100_pgm_dirty = 0;
 		}
+		/* A reset/postload flush invalidates RAM pointers as well. Rebuild
+		   them before compiling fixed-address loads into native code. */
+		if (!adsp_dm_built)
+			adsp_jit_build_dm();
 		if (pc > 0x3fff)
 		{
 			adsp_jit_step();
@@ -1131,6 +1179,7 @@ static void adsp_jit_exit(void)
 static const int adsp_jit_enabled = 0;
 static void adsp_jit_pgm_write(UINT32 addr, UINT32 data) { }
 void adsp2100_jit_pure_read(UINT32 start, UINT32 end) { }
+void adsp2100_jit_banked_data(UINT32 start, UINT32 end) { }
 static void adsp_jit_run(void) { }
 static void adsp_jit_exit(void) { }
 
