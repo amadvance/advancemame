@@ -1687,6 +1687,8 @@ const game_driver * const drivers[] =
 	DRIVER( the26thz )	/* A72 (c) 1986 Ed/Taito */
 	DRIVER( buggychl )	/* A22 (c) 1984 Taito Corporation */
 	DRIVER( buggycht )	/* A22 (c) 1984 Taito Corporation + Tefri license */
+	DRIVER( spdheat )
+	DRIVER( spdheatj )
 	DRIVER( ssrj )		/* A40 (c) 1985 Taito Corporation */
 	DRIVER( bigevglf )	/* A67 (c) 1986 Taito America Corporation (US) */
 	DRIVER( flstory )	/* A45 (c) 1985 Taito Corporation */
