@@ -42,10 +42,6 @@
 #include "error.h"
 #include "snstring.h"
 
-#ifdef USE_SDL
-#include "SDL.h"
-#endif
-
 #define RAW_MOUSE_MAX 8
 #define RAW_MOUSE_NAME_MAX 128
 #define RAW_MOUSE_BUTTON_MAX 8
@@ -174,8 +170,8 @@ static int mouseb_compare(const void* void_a, const void* void_b)
 
 adv_error mouseb_rawinput_init(int mouseb_id)
 {
-#if defined(USE_SDL) && SDL_MAJOR_VERSION != 1
-	error_set("Incompatible with SDL2.\n");
+#if defined(USE_SDL)
+	error_set("Incompatible with SDL.\n");
 	return -1;
 #else
 	unsigned i;

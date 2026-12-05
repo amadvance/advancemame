@@ -44,7 +44,12 @@
 #include "oswin.h"
 
 #include "SDL.h"
+#if SDL_MAJOR_VERSION == 3
+/* SDL3 supplies WinMain in the header; SDL2 links SDL2main. */
+#include "SDL_main.h"
+#else
 #include "SDL_syswm.h"
+#endif
 
 #include <windows.h>
 
@@ -431,11 +436,14 @@ static void os_wait(void)
 
 int os_inner_init(const char* title)
 {
+#if SDL_MAJOR_VERSION == 3
+	int compiled;
+#else
 	SDL_version compiled;
+#endif
 	target_clock_t start, stop;
 	double delay_time;
 	unsigned i;
-	const char* video_driver;
 
 	os_fire();
 
@@ -468,42 +476,34 @@ int os_inner_init(const char* title)
 	log_std(("os: compiled big endian system\n"));
 #endif
 
-#if SDL_MAJOR_VERSION == 1
-	/* Note that from SDL 1.2.10 the "windib" driver is the default, previouly the default was "directx" */
-	video_driver = getenv("SDL_VIDEODRIVER");
-	if (video_driver) {
-		log_std(("os: SDL_VIDEODRIVER = %s\n", video_driver));
-	} else {
-		log_std(("os: SDL_VIDEODRIVER is unset\n"));
-#if !defined(USE_VIDEO_RESTORE)
-		/* Set directx, but only if the program doesn't start new process */
-		log_std(("os: Set SDL_VIDEODRIVER as directx\n"));
-		putenv("SDL_VIDEODRIVER=directx");
-		video_driver = getenv("SDL_VIDEODRIVER");
-		log_std(("os: SDL_VIDEODRIVER = %s\n", video_driver));
-#endif
-	}
-#endif
-
-	log_std(("os: SDL_Init(SDL_INIT_NOPARACHUTE)\n"));
+	log_std(("os: SDL_Init()\n"));
+#if SDL_MAJOR_VERSION == 3
+	/* preserve Advance's own signal handling */
+	SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS, "1");
+	if (!SDL_Init(0)) {
+#else
 	if (SDL_Init(SDL_INIT_NOPARACHUTE) != 0) {
+#endif
 		log_std(("os: SDL_Init() failed, %s\n", SDL_GetError()));
 		target_err("Error initializing the SDL video support.\n");
 		return -1;
 	}
 
+#if SDL_MAJOR_VERSION == 3
+	log_std(("os: compiled with sdl %d.%d.%d\n", SDL_MAJOR_VERSION, SDL_MINOR_VERSION, SDL_MICRO_VERSION));
+	compiled = SDL_GetVersion();
+	log_std(("os: linked with sdl %d.%d.%d\n", SDL_VERSIONNUM_MAJOR(compiled), SDL_VERSIONNUM_MINOR(compiled), SDL_VERSIONNUM_MICRO(compiled)));
+	log_std(("os: sdl cpu count %d\n", SDL_GetNumLogicalCPUCores()));
+#else
 	SDL_VERSION(&compiled);
 	log_std(("os: compiled with sdl %d.%d.%d\n", compiled.major, compiled.minor, compiled.patch));
-#if SDL_MAJOR_VERSION == 1
-	log_std(("os: linked with sdl %d.%d.%d\n", SDL_Linked_Version()->major, SDL_Linked_Version()->minor, SDL_Linked_Version()->patch));
-#else
 	SDL_GetVersion(&compiled);
 	log_std(("os: linked with sdl %d.%d.%d\n", compiled.major, compiled.minor, compiled.patch));
+	log_std(("os: sdl cpu count %d\n", SDL_GetCPUCount()));
+#endif
 	log_std(("os: sdl platform %s\n", SDL_GetPlatform()));
 	log_std(("os: sdl cpi cache line size %d\n", SDL_GetCPUCacheLineSize()));
-	log_std(("os: sdl cpu count %d\n", SDL_GetCPUCount()));
 	log_std(("os: sdl ram %d\n", SDL_GetSystemRAM()));
-#endif
 	if (SDL_BYTEORDER == SDL_LIL_ENDIAN)
 		log_std(("os: sdl little endian system\n"));
 	else
@@ -545,66 +545,76 @@ void os_poll(void)
 
 	while (SDL_PollEvent(&event)) {
 		switch (event.type) {
+#if SDL_MAJOR_VERSION == 3
+		case SDL_EVENT_KEY_DOWN :
+#ifdef USE_KEYBOARD_SDL
+			keyb_sdl_event_press(event.key.scancode);
+#endif
+#ifdef USE_INPUT_SDL
+			inputb_sdl_event_press(event.key.key);
+#endif
+#else
 		case SDL_KEYDOWN:
 #ifdef USE_KEYBOARD_SDL
-#if SDL_MAJOR_VERSION == 1
-			keyb_sdl_event_press(event.key.keysym.sym);
-#else
 			keyb_sdl_event_press(event.key.keysym.scancode);
-#endif
 #endif
 #ifdef USE_INPUT_SDL
 			inputb_sdl_event_press(event.key.keysym.sym);
 #endif
-
-#if SDL_MAJOR_VERSION == 1
-			/* toggle fullscreen check */
-			if (event.key.keysym.sym == SDLK_RETURN
-				&& (event.key.keysym.mod & KMOD_ALT) != 0) {
-				if (SDL_WasInit(SDL_INIT_VIDEO) && SDL_GetVideoSurface()) {
-					SDL_WM_ToggleFullScreen(SDL_GetVideoSurface());
-
-					if ((SDL_GetVideoSurface()->flags & SDL_FULLSCREEN) != 0) {
-						SDL_ShowCursor(SDL_DISABLE);
-					} else {
-						SDL_ShowCursor(SDL_ENABLE);
-					}
-				}
-			}
 #endif
 			break;
-		case SDL_SYSWMEVENT:
-			break;
+#if SDL_MAJOR_VERSION == 3
+		case SDL_EVENT_KEY_UP :
+#ifdef USE_KEYBOARD_SDL
+			keyb_sdl_event_release(event.key.scancode);
+#endif
+#ifdef USE_INPUT_SDL
+			inputb_sdl_event_release(event.key.key);
+#endif
+#else
 		case SDL_KEYUP:
 #ifdef USE_KEYBOARD_SDL
-#if SDL_MAJOR_VERSION == 1
-			keyb_sdl_event_release(event.key.keysym.sym);
-#else
 			keyb_sdl_event_release(event.key.keysym.scancode);
-#endif
 #endif
 #ifdef USE_INPUT_SDL
 			inputb_sdl_event_release(event.key.keysym.sym);
 #endif
+#endif
 			break;
+#if SDL_MAJOR_VERSION == 3
+		case SDL_EVENT_MOUSE_MOTION :
+#else
 		case SDL_MOUSEMOTION:
+#endif
 #ifdef USE_MOUSE_SDL
 			mouseb_sdl_event_move(event.motion.xrel, event.motion.yrel);
 #endif
 			break;
+#if SDL_MAJOR_VERSION == 3
+		case SDL_EVENT_MOUSE_BUTTON_DOWN :
+#else
 		case SDL_MOUSEBUTTONDOWN:
+#endif
 #ifdef USE_MOUSE_SDL
 			if (event.button.button > 0)
 				mouseb_sdl_event_press(event.button.button - 1);
 #endif
 			break;
+#if SDL_MAJOR_VERSION == 3
+		case SDL_EVENT_MOUSE_BUTTON_UP :
+#else
 		case SDL_MOUSEBUTTONUP:
+#endif
 #ifdef USE_MOUSE_SDL
 			if (event.button.button > 0)
 				mouseb_sdl_event_release(event.button.button - 1);
 #endif
 			break;
+#if SDL_MAJOR_VERSION == 3
+		case SDL_EVENT_QUIT :
+#else
 		case SDL_QUIT:
+#endif
 			OS.is_quit = 1;
 			break;
 		}
@@ -623,15 +633,8 @@ const char* os_internal_sdl_title_get(void)
 
 void* os_internal_window_get(void)
 {
-#if SDL_MAJOR_VERSION == 1
-	SDL_SysWMinfo info;
-
-	SDL_VERSION(&info.version);
-
-	if (!SDL_GetWMInfo(&info))
-		return 0;
-
-	return info.window;
+#if SDL_MAJOR_VERSION == 3
+	return SDL_GetPointerProperty(SDL_GetWindowProperties(os_internal_sdl_window_get()), SDL_PROP_WINDOW_WIN32_HWND_POINTER, 0);
 #else
 	SDL_SysWMinfo info;
 

@@ -9,7 +9,10 @@ Build
 	development tools.
 
 	What to install depends on your system, but in general you need the
-	GCC compiler and the SDL library.
+	GCC compiler and the SDL2 or SDL3 library.
+	SDL3 is selected when available, with SDL2 as a fallback.
+	Use --enable-sdl2 or --enable-sdl3 to select one explicitly;
+	the two libraries cannot be enabled together.
 
 	For Ubuntu run:
 		:$ sudo apt-get update
@@ -58,9 +61,8 @@ Build
 	of /usr/etc it is always used /etc.
 
 	The configure script automatically detects all the available
-	libraries and the optimization flags. You can use the
-	--with-sdl-prefix and --with-sdl2-prefix options to search for the
-	SDL and SDL2 libraries in a specific location.
+	libraries and the optimization flags. Set PKG_CONFIG_PATH
+	to search for SDL2 or SDL3 in a specific location.
 
 	The `make install` command installs the binaries and the documentation.
 

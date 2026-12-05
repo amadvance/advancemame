@@ -68,12 +68,7 @@ typedef struct sdl_internal_struct {
 	adv_bool mode_active; /**< !=0 if mode set. */
 	adv_bool lock_active; /**< !=0 if lock active. */
 	unsigned flags; /**< Precomputed driver flags. */
-#if SDL_MAJOR_VERSION == 1
-	/* With SDL1 we can use either a surface or a overlay */
-	SDL_Surface* surface; /**< Surface. */
-	SDL_Overlay* overlay; /**< Overlay. */
-#else
-	/* With SDL2 we use always an overlay */
+	/* use a streaming texture for both output modes */
 	SDL_Window* window; /**< Window. */
 	unsigned window_size_x; /**< Window size. */
 	unsigned window_size_y;
@@ -86,12 +81,10 @@ typedef struct sdl_internal_struct {
 	void* overlay_alloc; /**< Overlay allocated data. */
 	unsigned overlay_pitch; /**< Pitch of the overlay. */
 	adv_bool overlay_vsync; /**< Update happens in the vsync. */
-#endif
 	adv_output output; /**< Output mode. */
 	adv_cursor cursor; /**< Cursor mode. */
 	unsigned overlay_size_x;
 	unsigned overlay_size_y;
-	unsigned overlay_bit;
 	unsigned index; /**< Screen index. */
 } sdl_internal;
 
@@ -122,81 +115,12 @@ static unsigned sdl_flags(void)
 	return sdl_state.flags;
 }
 
-#if SDL_MAJOR_VERSION == 1
-static unsigned sdl_mode_flags(void)
-{
-	unsigned flags;
-
-	switch (sdl_state.output) {
-	default:
-		assert(0);
-	case adv_output_window:
-		flags = 0; /* software surface */
-		break;
-#ifdef USE_VIDEO_RESTORE
-	case adv_output_fullscreen:
-		flags = SDL_FULLSCREEN;
-		break;
-	case adv_output_overlay:
-		flags = SDL_FULLSCREEN;
-		break;
-#else
-	case adv_output_fullscreen:
-		flags = SDL_FULLSCREEN | SDL_HWSURFACE;
-		break;
-	case adv_output_overlay:
-		flags = SDL_FULLSCREEN | SDL_HWSURFACE;
-		break;
-#endif
-	}
-
-	return flags;
-}
-#endif
-
 #include "icondef.dat"
 
-#if SDL_MAJOR_VERSION == 1
-static void sdl_icon(void)
-{
-	SDL_Surface* surface;
-	SDL_Color colors[ICON_PALETTE];
-	unsigned i, x, y;
-
-	surface = SDL_CreateRGBSurface(SDL_SWSURFACE, ICON_SIZE, ICON_SIZE, 8, 0, 0, 0, 0);
-	if (!surface) {
-		log_std(("video:sdl: Failed sdl_icon() in SDL_CreateRGBSurface()\n"));
-		return;
-	}
-
-	for (y = 0; y < ICON_SIZE; ++y) {
-		unsigned char* p = (unsigned char*)surface->pixels + y * surface->pitch;
-		for (x = 0; x < ICON_SIZE; ++x)
-			p[x] = icon_pixel[y * ICON_SIZE + x];
-	}
-
-	for (i = 0; i < ICON_PALETTE; ++i) {
-		colors[i].r = icon_palette[i * 3 + 0];
-		colors[i].g = icon_palette[i * 3 + 1];
-		colors[i].b = icon_palette[i * 3 + 2];
-	}
-
-	if (SDL_SetColors(surface, colors, 0, ICON_PALETTE) != 1) {
-		log_std(("video:sdl: Failed sdl_icon() in SDL_SetColors()\n"));
-		SDL_FreeSurface(surface);
-		return;
-	}
-
-	SDL_WM_SetIcon(surface, icon_mask);
-
-	SDL_FreeSurface(surface);
-}
-#else
 static void sdl_icon(SDL_Window* window)
 {
 	SDL_Surface* surface;
-	unsigned i, x, y;
-	unsigned rmask, gmask, bmask, amask;
+	unsigned x, y;
 	uint32* data;
 
 	data = malloc(ICON_SIZE * ICON_SIZE * 4);
@@ -220,39 +144,152 @@ static void sdl_icon(SDL_Window* window)
 		}
 	}
 
+#if SDL_MAJOR_VERSION == 3
+	surface = SDL_CreateSurfaceFrom(ICON_SIZE, ICON_SIZE, SDL_PIXELFORMAT_ABGR8888, data, ICON_SIZE * 4);
+#else
 	surface = SDL_CreateRGBSurfaceFrom(data, ICON_SIZE, ICON_SIZE, 32, ICON_SIZE * 4, 0xff, 0xff00, 0xff0000, 0xff000000);
+#endif
 	if (!surface) {
-		log_std(("video:sdl: Failed sdl_icon() in SDL_CreateRGBSurfaceFrom()\n"));
+		log_std(("video:sdl: Failed sdl_icon() creating surface, %s\n", SDL_GetError()));
+		free(data);
 		return;
 	}
 
 	SDL_SetWindowIcon(window, surface);
 
+#if SDL_MAJOR_VERSION == 3
+	SDL_DestroySurface(surface);
+#else
 	SDL_FreeSurface(surface);
+#endif
 
 	free(data);
 }
-#endif
 
-static int abssum(int x1, int y1, int x2, int y2)
+#if SDL_MAJOR_VERSION == 3
+static adv_error sdl_display_info(SDL_DisplayMode* info_dm)
 {
-	return abs(x1 - x2) + abs(y1 - y2);
+	SDL_DisplayID* displays;
+	const SDL_DisplayMode* desktop;
+	int display_mac;
+	int display;
+	int driver;
+
+	displays = SDL_GetDisplays(&display_mac);
+	if (!displays) {
+		error_set("No displays available, %s.\n", SDL_GetError());
+		return -1;
+	}
+
+	for (display = 0; display < display_mac; ++display) {
+		SDL_DisplayMode** modes;
+		int mode_mac;
+		int mode;
+
+		desktop = SDL_GetDesktopDisplayMode(displays[display]);
+		if (desktop)
+			log_std(("video:sdl: Display %u : %dx%d %g Hz\n", displays[display], desktop->w, desktop->h, desktop->refresh_rate));
+
+		modes = SDL_GetFullscreenDisplayModes(displays[display], &mode_mac);
+		if (!modes)
+			continue;
+		for (mode = 0; mode < mode_mac; ++mode)
+			log_std(("video:sdl: Mode %d.%d : %dx%d %g Hz\n", display, mode, modes[mode]->w, modes[mode]->h, modes[mode]->refresh_rate));
+		SDL_free(modes);
+	}
+	SDL_free(displays);
+
+	for (driver = 0; driver < SDL_GetNumRenderDrivers(); ++driver)
+		log_std(("video:sdl: Render name: %s\n", SDL_GetRenderDriver(driver)));
+
+	desktop = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay());
+	if (!desktop) {
+		error_set("No current display mode, %s.\n", SDL_GetError());
+		return -1;
+	}
+	*info_dm = *desktop;
+	return 0;
 }
+#else
+static adv_error sdl_display_info(SDL_DisplayMode* info_dm)
+{
+	int display, display_mac;
+	int driver, driver_mac;
+
+	display_mac = SDL_GetNumVideoDisplays();
+	log_std(("video:sdl: SDL_GetNumVideoDisplays() -> %d\n", display_mac));
+	for (display = 0; display < display_mac; ++display) {
+		int mode;
+		int mode_mac;
+		SDL_DisplayMode dm;
+
+		if (SDL_GetDesktopDisplayMode(display, &dm) != 0) {
+			log_std(("video:sdl: Failed SDL_GetDesktopDisplayMode(%d, ...)\n", display));
+			continue;
+		}
+
+		log_std(("video:sdl: SDL_GetDesktopDisplayMode(%d) -> %dx%d %d Hz\n", display, dm.w, dm.h, dm.refresh_rate));
+
+		mode_mac = SDL_GetNumDisplayModes(display);
+		if (mode_mac <= 0) {
+			log_std(("video:sdl: Failed SDL_GetNumDisplayModes(%d)\n", display));
+			continue;
+		}
+
+		log_std(("video:sdl: SDL_GetNumDisplayModes(%d) -> %d\n", display, mode_mac));
+
+		for (mode = 0; mode < mode_mac; ++mode) {
+			if (SDL_GetDisplayMode(display, mode, &dm) != 0) {
+				log_std(("video:sdl: Failed SDL_GetDisplayMode(%d, %d, ...)\n", display, mode));
+				continue;
+			}
+
+			log_std(("video:sdl: Mode %d.%d : %dx%d %d Hz\n", display, mode, dm.w, dm.h, dm.refresh_rate));
+		}
+	}
+
+	driver_mac = SDL_GetNumRenderDrivers();
+	log_std(("video:sdl: SDL_GetNumRenderDrivers -> %d\n", driver_mac));
+	for (driver = 0; driver < driver_mac; ++driver) {
+		SDL_RendererInfo ri;
+		unsigned texture;
+
+		if (SDL_GetRenderDriverInfo(driver, &ri) != 0) {
+			log_std(("video:sdl: Failed SDL_GetRenderDriverInfo(%d, ...)\n", driver));
+			continue;
+		}
+
+		log_std(("video:sdl: Render name: %s\n", ri.name));
+		log_std(("video:sdl: flags:%s%s%s%s\n",
+			ri.flags & SDL_RENDERER_SOFTWARE ? " SDL_RENDERER_SOFTWARE" : "",
+			ri.flags & SDL_RENDERER_ACCELERATED ? " SDL_RENDERER_ACCELERATED" : "",
+			ri.flags & SDL_RENDERER_PRESENTVSYNC ? " SDL_RENDERER_PRESENTVSYNC" : "",
+			ri.flags & SDL_RENDERER_TARGETTEXTURE ? " SDL_RENDERER_TARGETTEXTURE" : ""
+		));
+		log_std(("video:sdl: max texture size: %ux%u\n", ri.max_texture_width, ri.max_texture_height));
+		log_std(("video:sdl: num formats: %u\n", ri.num_texture_formats));
+		for (texture = 0; texture < ri.num_texture_formats; ++texture)
+			log_std(("video:sdl: pixel format: %s, %u\n", SDL_GetPixelFormatName(ri.texture_formats[texture]), SDL_BYTESPERPIXEL(ri.texture_formats[texture])));
+	}
+
+	log_std(("video:sdl: You can select the render with SDL_RENDER_DRIVER=\n"));
+
+	if (SDL_GetDesktopDisplayMode(0, info_dm) != 0) {
+		log_std(("ERROR: video:sdl: Failed SDL_GetDesktopDisplayMode(0, ...)\n"));
+		error_set("No current display mode.\n");
+		return -1;
+	}
+
+	return 0;
+}
+#endif
 
 static adv_error sdl_init(int device_id, adv_output output, unsigned overlay_size, adv_cursor cursor)
 {
-	char name[64];
 	const adv_device* i;
-	unsigned j;
 	adv_bool has_window_manager;
-#if SDL_MAJOR_VERSION == 1
-	SDL_Rect** map; /* it must not be released */
-	const SDL_VideoInfo* info;
-#else
-	int display, display_mac;
 	int driver, driver_mac;
 	SDL_DisplayMode info_dm;
-#endif
 
 	adv_bool initialized_now;
 
@@ -305,217 +342,18 @@ static adv_error sdl_init(int device_id, adv_output output, unsigned overlay_siz
 	if (SDL_WasInit(SDL_INIT_VIDEO) == 0) {
 		log_std(("video:sdl: call SDL_InitSubSystem(SDL_INIT_VIDEO)\n"));
 
+#if SDL_MAJOR_VERSION == 3
+		if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) {
+#else
 		if (SDL_InitSubSystem(SDL_INIT_VIDEO) != 0) {
+#endif
 			error_set("Unable to intialize the SDL library, %s.\n", SDL_GetError());
 			goto err;
 		}
 
 		initialized_now = 1;
-
-		/* set the window information */
-#if SDL_MAJOR_VERSION == 1
-		SDL_WM_SetCaption(os_internal_sdl_title_get(), os_internal_sdl_title_get());
-		sdl_icon();
-#endif
 	}
 
-#if SDL_MAJOR_VERSION == 1
-	/* print info */
-	if (SDL_VideoDriverName(name, sizeof(name))) {
-		log_std(("video:sdl: SDL driver %s\n", name));
-	}
-
-	info = SDL_GetVideoInfo();
-
-	log_std(("video:sdl: video hw_available:%d\n", (unsigned)info->hw_available));
-	log_std(("video:sdl: video wm_available:%d\n", (unsigned)info->wm_available));
-	log_std(("video:sdl: video blit_hw:%d\n", (unsigned)info->blit_hw));
-	log_std(("video:sdl: video blit_hw_CC:%d\n", (unsigned)info->blit_hw_CC));
-	log_std(("video:sdl: video blit_hw_A:%d\n", (unsigned)info->blit_hw_A));
-	log_std(("video:sdl: video blit_sw:%d\n", (unsigned)info->blit_sw));
-	log_std(("video:sdl: video blit_sw_CC:%d\n", (unsigned)info->blit_sw_CC));
-	log_std(("video:sdl: video blit_sw_A:%d\n", (unsigned)info->blit_sw_A));
-	log_std(("video:sdl: video blit_fill:%d\n", (unsigned)info->blit_fill));
-	log_std(("video:sdl: video video_mem:%d kBytes\n", (unsigned)info->video_mem));
-	log_std(("video:sdl: video bit:%d byte:%d rgb:%d/%d:%d/%d:%d/%d\n",
-		(unsigned)info->vfmt->BitsPerPixel, (unsigned)info->vfmt->BytesPerPixel,
-		(unsigned)8 - info->vfmt->Rloss, (unsigned)info->vfmt->Rshift,
-		(unsigned)8 - info->vfmt->Gloss, (unsigned)info->vfmt->Gshift,
-		(unsigned)8 - info->vfmt->Bloss, (unsigned)info->vfmt->Bshift
-		));
-	log_std(("video:sdl: video current_w:%d\n", (unsigned)info->current_w));
-	log_std(("video:sdl: video current_h:%d\n", (unsigned)info->current_h));
-
-	if (info->wm_available) {
-		has_window_manager = 1;
-	} else {
-		/* in Mac OS X Quartz and SDL 1.2.5 the wm_available flag is not set */
-		log_std(("video:sdl: SDL_ListModes(0,0)\n"));
-		map = SDL_ListModes(0, 0);
-		if (map == 0) {
-			log_std(("video:sdl: no resolutions\n"));
-			has_window_manager = 0;
-		} else if (map == (SDL_Rect**)-1) {
-			/* all resolution available */
-			log_std(("video:sdl: all resolutions\n"));
-			has_window_manager = 1;
-		} else {
-			log_std(("video:sdl: some resolutions\n"));
-			has_window_manager = 0;
-		}
-	}
-
-	if (output == adv_output_auto) {
-		if (has_window_manager) {
-#ifdef USE_VIDEO_RESTORE
-			sdl_state.output = adv_output_window;
-#else
-			sdl_state.output = adv_output_overlay;
-#endif
-		} else {
-			sdl_state.output = adv_output_fullscreen;
-		}
-	} else {
-		sdl_state.output = output;
-	}
-
-	if (sdl_state.output == adv_output_window) {
-		/* reduce a little to allow space for decorations */
-		target_size_set(info->current_w - info->current_w / 8, info->current_h - info->current_h / 8);
-	} else {
-		target_size_set(info->current_w, info->current_h);
-	}
-
-	/* get the list of modes */
-	log_std(("video:sdl: SDL_ListModes(0, sdl_mode_flags())\n"));
-	map = SDL_ListModes(0, sdl_mode_flags());
-	if (map == 0) {
-		log_std(("video:sdl: no resolutions\n"));
-	} else if (map == (SDL_Rect**)-1) {
-		log_std(("video:sdl: all resolutions\n"));
-	} else {
-		for (j = 0; map[j]; ++j) {
-			log_std(("video:sdl: mode %dx%d\n", (unsigned)map[j]->w, (unsigned)map[j]->h));
-		}
-	}
-
-	if (sdl_state.output == adv_output_window && !has_window_manager) {
-		error_set("The 'window' output mode is not available without a Window Manager.\n");
-		goto err_quit;
-	}
-
-	if (sdl_state.output == adv_output_window) {
-		log_std(("video:sdl: use window output\n"));
-		sdl_state.flags |= VIDEO_DRIVER_FLAGS_OUTPUT_WINDOW;
-		sdl_state.flags |= VIDEO_DRIVER_FLAGS_MODE_PALETTE8 | VIDEO_DRIVER_FLAGS_MODE_BGR15 | VIDEO_DRIVER_FLAGS_MODE_BGR16 | VIDEO_DRIVER_FLAGS_MODE_BGR24 | VIDEO_DRIVER_FLAGS_MODE_BGR32;
-		switch (info->vfmt->BitsPerPixel) {
-		case 8: sdl_state.flags |= VIDEO_DRIVER_FLAGS_DEFAULT_PALETTE8; break;
-		case 15: sdl_state.flags |= VIDEO_DRIVER_FLAGS_DEFAULT_BGR15; break;
-		case 16: sdl_state.flags |= VIDEO_DRIVER_FLAGS_DEFAULT_BGR16; break;
-		case 24: sdl_state.flags |= VIDEO_DRIVER_FLAGS_DEFAULT_BGR24; break;
-		case 32: sdl_state.flags |= VIDEO_DRIVER_FLAGS_DEFAULT_BGR32; break;
-		}
-	} else if (sdl_state.output == adv_output_fullscreen) {
-		unsigned x;
-		unsigned y;
-
-		log_std(("video:sdl: use fullscreen output\n"));
-
-		sdl_state.flags |= VIDEO_DRIVER_FLAGS_OUTPUT_FULLSCREEN;
-
-		if (map == 0 || map == (SDL_Rect**)-1) {
-			error_set("No fullscreen mode available.\n");
-			goto err_quit;
-		}
-
-		x = map[0]->w;
-		y = map[0]->h;
-
-		if (SDL_VideoModeOK(x, y, 8, sdl_mode_flags()) == 8)
-			sdl_state.flags |= VIDEO_DRIVER_FLAGS_MODE_PALETTE8;
-		if (SDL_VideoModeOK(x, y, 15, sdl_mode_flags()) == 15)
-			sdl_state.flags |= VIDEO_DRIVER_FLAGS_MODE_BGR15;
-		if (SDL_VideoModeOK(x, y, 16, sdl_mode_flags()) == 16)
-			sdl_state.flags |= VIDEO_DRIVER_FLAGS_MODE_BGR16;
-		if (SDL_VideoModeOK(x, y, 24, sdl_mode_flags()) == 24)
-			sdl_state.flags |= VIDEO_DRIVER_FLAGS_MODE_BGR24;
-		if (SDL_VideoModeOK(x, y, 32, sdl_mode_flags()) == 32)
-			sdl_state.flags |= VIDEO_DRIVER_FLAGS_MODE_BGR32;
-
-		if ((sdl_state.flags & VIDEO_DRIVER_FLAGS_MODE_MASK) == 0) {
-			error_set("No fullscreen bit depth available.\n");
-			goto err_quit;
-		}
-	} else if (sdl_state.output == adv_output_overlay) {
-		unsigned mode_x;
-		unsigned mode_y;
-		adv_bool mode_flag;
-		unsigned size_x;
-		unsigned size_y;
-
-		log_std(("video:sdl: use overlay output\n"));
-
-		sdl_state.flags |= VIDEO_DRIVER_FLAGS_OUTPUT_OVERLAY;
-#ifndef USE_VIDEO_RESTORE
-		sdl_state.flags |= VIDEO_DRIVER_FLAGS_INTERNAL_STATIC;
-#endif
-		sdl_state.flags |= VIDEO_DRIVER_FLAGS_MODE_YUY2;
-
-		if (map == 0 || map == (SDL_Rect**)-1) {
-			error_set("No fullscreen video mode available.\n");
-			goto err_quit;
-		}
-
-		if (has_window_manager) {
-			sdl_state.overlay_bit = info->vfmt->BitsPerPixel;
-		} else {
-			sdl_state.overlay_bit = 16;
-		}
-
-		log_std(("video:sdl: overlay bitsperpixel %d\n", sdl_state.overlay_bit));
-
-		if (overlay_size) {
-			size_x = overlay_size;
-			size_y = overlay_size * 3 / 4;
-		} else {
-			/* Sanity check */
-			if (info->current_w > 320 && info->current_h > 200) {
-				size_x = info->current_w;
-				size_y = info->current_h;
-			} else {
-				size_x = 1280; /* Common resolution of LCD screen */
-				size_y = 1024;
-			}
-		}
-
-		/* select the mode */
-		mode_flag = 0;
-		mode_x = 0;
-		mode_y = 0;
-		for (j = 0; map[j]; ++j) {
-			if (SDL_VideoModeOK(map[j]->w, map[j]->h, sdl_state.overlay_bit, sdl_mode_flags()) != 0) {
-				if (!mode_flag || abssum(mode_x, mode_y, size_x, size_y) > abssum(map[j]->w, map[j]->h, size_x, size_y)) {
-					mode_flag = 1;
-					mode_x = map[j]->w;
-					mode_y = map[j]->h;
-				}
-			}
-		}
-
-		if (!mode_flag) {
-			error_set("No fullscreen video mode available.\n");
-			goto err_quit;
-		}
-
-		sdl_state.overlay_size_x = mode_x;
-		sdl_state.overlay_size_y = mode_y;
-
-		log_std(("video:sdl: overlay size %dx%d\n", sdl_state.overlay_size_x, sdl_state.overlay_size_y));
-	} else {
-		error_set("Invalid output mode.\n");
-		goto err_quit;
-	}
-#else
 	has_window_manager = target_wm();
 
 	/* print info */
@@ -527,69 +365,8 @@ static adv_error sdl_init(int device_id, adv_output output, unsigned overlay_siz
 
 	log_std(("video:sdl: You can select the video driver with SDL_VIDEODRIVER=\n"));
 
-	display_mac = SDL_GetNumVideoDisplays();
-	log_std(("video:sdl: SDL_GetNumVideoDisplays() -> %d\n", display_mac));
-	for (display = 0; display < display_mac; ++display) {
-		int mode;
-		int mode_mac;
-		SDL_DisplayMode dm;
-
-		if (SDL_GetDesktopDisplayMode(display, &dm) != 0) {
-			log_std(("video:sdl: Failed SDL_GetDesktopDisplayMode(%d, ...)\n", display));
-			continue;
-		}
-
-		log_std(("video:sdl: SDL_GetDesktopDisplayMode(%d) -> %dx%d %d Hz\n", display, dm.w, dm.h, dm.refresh_rate));
-
-		mode_mac = SDL_GetNumDisplayModes(display);
-		if (mode_mac <= 0) {
-			log_std(("video:sdl: Failed SDL_GetNumDisplayModes(%d)\n", display));
-			continue;
-		}
-
-		log_std(("video:sdl: SDL_GetNumDisplayModes(%d) -> %d\n", display, mode_mac));
-
-		for (mode = 0; mode < mode_mac; ++mode) {
-			if (SDL_GetDisplayMode(display, mode, &dm) != 0) {
-				log_std(("video:sdl: Failed SDL_GetDisplayMode(%d, %d, ...)\n", display, mode));
-				continue;
-			}
-
-			log_std(("video:sdl: Mode %d.%d : %dx%d %d Hz\n", display, mode, dm.w, dm.h, dm.refresh_rate));
-		}
-	}
-
-	driver_mac = SDL_GetNumRenderDrivers();
-	log_std(("video:sdl: SDL_GetNumRenderDrivers -> %d\n", driver_mac));
-	for (driver = 0; driver < driver_mac; ++driver) {
-		SDL_RendererInfo ri;
-		unsigned texture;
-
-		if (SDL_GetRenderDriverInfo(driver, &ri) != 0) {
-			log_std(("video:sdl: Failed SDL_GetRenderDriverInfo(%d, ...)\n", driver));
-			continue;
-		}
-
-		log_std(("video:sdl: Render name: %s\n", ri.name));
-		log_std(("video:sdl: flags:%s%s%s%s\n",
-			ri.flags & SDL_RENDERER_SOFTWARE ? " SDL_RENDERER_SOFTWARE" : "",
-			ri.flags & SDL_RENDERER_ACCELERATED ? " SDL_RENDERER_ACCELERATED" : "",
-			ri.flags & SDL_RENDERER_PRESENTVSYNC ? " SDL_RENDERER_PRESENTVSYNC" : "",
-			ri.flags & SDL_RENDERER_TARGETTEXTURE ? " SDL_RENDERER_TARGETTEXTURE" : ""
-			));
-		log_std(("video:sdl: max texture size: %ux%u\n", ri.max_texture_width, ri.max_texture_height));
-		log_std(("video:sdl: num formats: %u\n", ri.num_texture_formats));
-		for (texture = 0; texture < ri.num_texture_formats; ++texture)
-			log_std(("video:sdl: pixel format: %s, %u\n", SDL_GetPixelFormatName(ri.texture_formats[texture]), SDL_BYTESPERPIXEL(ri.texture_formats[texture])));
-	}
-
-	log_std(("video:sdl: You can select the render with SDL_RENDER_DRIVER=\n"));
-
-	if (SDL_GetDesktopDisplayMode(0, &info_dm) != 0) {
-		log_std(("ERROR: video:sdl: Failed SDL_GetDesktopDisplayMode(0, ...)\n"));
-		error_set("No current display mode.\n");
+	if (sdl_display_info(&info_dm) != 0)
 		goto err_quit;
-	}
 
 	if (output == adv_output_auto) {
 		if (has_window_manager) {
@@ -624,7 +401,7 @@ static adv_error sdl_init(int device_id, adv_output output, unsigned overlay_siz
 		sdl_state.flags |= VIDEO_DRIVER_FLAGS_MODE_BGR32 | VIDEO_DRIVER_FLAGS_DEFAULT_BGR32;
 		sdl_state.flags |= VIDEO_DRIVER_FLAGS_MODE_YUY2;
 	} else if (sdl_state.output == adv_output_fullscreen) {
-		error_set("The 'fullscreen' output mode is not available with SDL2. Use the better 'overlay' mode.\n");
+		error_set("The 'fullscreen' output mode is not available with SDL. Use the better 'overlay' mode.\n");
 		goto err_quit;
 	} else {
 		error_set("Invalid output mode.\n");
@@ -648,12 +425,13 @@ static adv_error sdl_init(int device_id, adv_output output, unsigned overlay_siz
 #endif
 
 	/* avoid hot keys */
+#if SDL_MAJOR_VERSION == 2
 	SDL_SetHintWithPriority(SDL_HINT_GRAB_KEYBOARD, "1", SDL_HINT_DEFAULT);
+#endif
 
 #ifdef USE_VIDEO_RESTORE /* only for AdvanceMENU */
 	/* avoid minimization of the menu when it starts a game */
 	SDL_SetHintWithPriority(SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS, "0", SDL_HINT_DEFAULT);
-#endif
 #endif
 
 	log_std(("video:sdl: current %ux%u\n", target_size_x(), target_size_y()));
@@ -689,72 +467,42 @@ static unsigned char* sdl_linear_write_line(unsigned y)
 {
 	assert(sdl_state.lock_active);
 
-#if SDL_MAJOR_VERSION == 1
-	if (sdl_state.overlay)
-		return (unsigned char*)sdl_state.overlay->pixels[0] + (unsigned)sdl_state.overlay->pitches[0] * y;
-	else
-		return (unsigned char*)sdl_state.surface->pixels + (unsigned)sdl_state.surface->pitch * y;
-#else
 	return (unsigned char*)sdl_state.overlay_ptr + (unsigned)sdl_state.overlay_pitch * y;
-#endif
 }
 
-#if SDL_MAJOR_VERSION == 1
-static adv_error sdl_overlay_set(const sdl_video_mode* mode)
+#if SDL_MAJOR_VERSION == 3
+static adv_error sdl_renderer_set(void)
 {
-	sdl_state.overlay = SDL_CreateYUVOverlay(mode->size_x * 2, mode->size_y, SDL_YUY2_OVERLAY, sdl_state.surface);
-	if (!sdl_state.overlay) {
-		log_std(("video:sdl: SDL_CreateYUVOverlay() failed, %s\n", SDL_GetError()));
-		error_set("Unable to create the SDL overlay.");
+	SDL_PropertiesID properties;
+	const SDL_PixelFormat* formats;
+	unsigned texture;
+
+	sdl_state.renderer = SDL_CreateRenderer(sdl_state.window, 0);
+	if (!sdl_state.renderer) {
+		log_std(("ERROR:video:sdl: Failed SDL_CreateRenderer(), %s\n", SDL_GetError()));
 		return -1;
 	}
 
-	/* In Windows DirectX 5 and SDL 1.2.5 the pitches value is set only after the first lock */
-	if (SDL_LockYUVOverlay(sdl_state.overlay) != 0) {
-		SDL_FreeYUVOverlay(sdl_state.overlay);
-		sdl_state.overlay = 0;
-		log_std(("ERROR:video:sdl: overlay invalid lock\n"));
-		error_set("Invalid (not lockable) SDL overlay.");
-		return -1;
+	/* some renderers cannot synchronize; keep rendering so vsync detection can reject them */
+	if (!SDL_SetRenderVSync(sdl_state.renderer, sdl_state.overlay_vsync))
+		log_std(("video:sdl: Failed SDL_SetRenderVSync(), %s\n", SDL_GetError()));
+
+	log_std(("video:sdl: Renderer name: %s\n", SDL_GetRendererName(sdl_state.renderer)));
+	properties = SDL_GetRendererProperties(sdl_state.renderer);
+	log_std(("video:sdl: max texture size: %" SDL_PRIs64 "\n", SDL_GetNumberProperty(properties, SDL_PROP_RENDERER_MAX_TEXTURE_SIZE_NUMBER, 0)));
+	formats = SDL_GetPointerProperty(properties, SDL_PROP_RENDERER_TEXTURE_FORMATS_POINTER, 0);
+	if (formats) {
+		for (texture = 0; formats[texture] != SDL_PIXELFORMAT_UNKNOWN; ++texture)
+			log_std(("video:sdl: pixel format: %s, %u\n", SDL_GetPixelFormatName(formats[texture]), SDL_BYTESPERPIXEL(formats[texture])));
 	}
-
-	SDL_UnlockYUVOverlay(sdl_state.overlay);
-
-	log_std(("video:sdl: overlay size:%dx%d planes:%d scanline:%d\n", (unsigned)sdl_state.overlay->w, (unsigned)sdl_state.overlay->h, (unsigned)sdl_state.overlay->planes, (unsigned)sdl_state.overlay->pitches[0]));
-	log_std(("video:sdl: overlay hw_overlay:%d\n", (unsigned)sdl_state.overlay->hw_overlay));
-
-	/* In Linux XFree+XV and SDL 1.2.5 if the overlay is too big incorrect values are returned */
-	if (sdl_state.overlay->w * 2 > sdl_state.overlay->pitches[0]) {
-		SDL_FreeYUVOverlay(sdl_state.overlay);
-		sdl_state.overlay = 0;
-		log_std(("ERROR:video:sdl: overlay invalid pitches\n"));
-		error_set("Invalid (erroneous pitch) SDL overlay.");
-		return -1;
-	}
-
 	return 0;
 }
 #else
-static adv_error sdl_overlay_set(void)
+static adv_error sdl_renderer_set(void)
 {
 	SDL_RendererInfo ri;
 	unsigned texture;
-	const char* renderer;
-	unsigned format;
-	unsigned width;
-	Uint32 query_format;
-	int query_width;
-	int query_height;
 	Uint32 flags;
-
-	if (sdl_state.texture) {
-		SDL_DestroyTexture(sdl_state.texture);
-		sdl_state.texture = 0;
-	}
-	if (sdl_state.renderer) {
-		SDL_DestroyRenderer(sdl_state.renderer);
-		sdl_state.renderer = 0;
-	}
 
 	flags = SDL_RENDERER_ACCELERATED;
 	if (sdl_state.overlay_vsync)
@@ -776,15 +524,49 @@ static adv_error sdl_overlay_set(void)
 		ri.flags & SDL_RENDERER_ACCELERATED ? " SDL_RENDERER_ACCELERATED" : "",
 		ri.flags & SDL_RENDERER_PRESENTVSYNC ? " SDL_RENDERER_PRESENTVSYNC" : "",
 		ri.flags & SDL_RENDERER_TARGETTEXTURE ? " SDL_RENDERER_TARGETTEXTURE" : ""
-		));
+	));
 	log_std(("video:sdl: max texture size: %ux%u\n", ri.max_texture_width, ri.max_texture_height));
 	log_std(("video:sdl: num formats: %u\n", ri.num_texture_formats));
 	for (texture = 0; texture < ri.num_texture_formats; ++texture)
 		log_std(("video:sdl: pixel format: %s, %u\n", SDL_GetPixelFormatName(ri.texture_formats[texture]), SDL_BYTESPERPIXEL(ri.texture_formats[texture])));
 
+	return 0;
+}
+#endif
+
+static void sdl_overlay_done(void)
+{
+	if (sdl_state.texture) {
+		SDL_DestroyTexture(sdl_state.texture);
+		sdl_state.texture = 0;
+	}
+	if (sdl_state.renderer) {
+		SDL_DestroyRenderer(sdl_state.renderer);
+		sdl_state.renderer = 0;
+	}
+}
+
+static adv_error sdl_overlay_set(void)
+{
+	unsigned format;
+	unsigned width;
+	Uint32 query_format;
+	int query_width;
+	int query_height;
+
+	sdl_overlay_done();
+
+	if (sdl_renderer_set() != 0)
+		goto err;
+
 	switch (sdl_state.index) {
 	case MODE_FLAGS_INDEX_BGR32:
-		format = SDL_PIXELFORMAT_ARGB8888;
+		/* BGR32 leaves the high byte unused, so the texture must not interpret it as alpha */
+#if SDL_MAJOR_VERSION == 3
+		format = SDL_PIXELFORMAT_XRGB8888;
+#else
+		format = SDL_PIXELFORMAT_RGB888;
+#endif
 		width = sdl_state.overlay_size_x;
 		break;
 	case MODE_FLAGS_INDEX_YUY2:
@@ -797,23 +579,32 @@ static adv_error sdl_overlay_set(void)
 		break;
 	default:
 		log_std(("ERROR:video:sdl: Invalid index\n"));
-		return -1;
+		goto err;
 	}
 
 	sdl_state.texture = SDL_CreateTexture(sdl_state.renderer,
 			format,
 			SDL_TEXTUREACCESS_STREAMING,
 			width, sdl_state.overlay_size_y
-		);
+	);
 	if (sdl_state.texture == 0) {
 		log_std(("ERROR:video:sdl: Failed SDL_CreateTexture(), %s\n", SDL_GetError()));
-		return -1;
+		goto err;
 	}
 
+#if SDL_MAJOR_VERSION == 3
+	/* nearest filtering preserves the software scaler output */
+	SDL_SetTextureScaleMode(sdl_state.texture, SDL_SCALEMODE_NEAREST);
+	SDL_PropertiesID properties = SDL_GetTextureProperties(sdl_state.texture);
+	query_format = SDL_GetNumberProperty(properties, SDL_PROP_TEXTURE_FORMAT_NUMBER, 0);
+	query_width = SDL_GetNumberProperty(properties, SDL_PROP_TEXTURE_WIDTH_NUMBER, 0);
+	query_height = SDL_GetNumberProperty(properties, SDL_PROP_TEXTURE_HEIGHT_NUMBER, 0);
+#else
 	if (SDL_QueryTexture(sdl_state.texture, &query_format, 0, &query_width, &query_height) != 0) {
 		log_std(("ERROR:video:sdl: Failed SDL_QueryTexture, %s\n", SDL_GetError()));
-		return -1;
+		goto err;
 	}
+#endif
 
 	log_std(("video:sdl: using texture %dx%d %s %u\n", query_width, query_height, SDL_GetPixelFormatName(query_format), SDL_BYTESPERPIXEL(query_format)));
 
@@ -825,26 +616,16 @@ static adv_error sdl_overlay_set(void)
 	sdl_state.thread = pthread_self();
 #endif
 	return 0;
+
+err:
+	/* release partial resources here, including when recreation fails during rendering */
+	sdl_overlay_done();
+	return -1;
 }
-#endif
 
 void sdl_write_lock(void)
 {
 	assert(!sdl_state.lock_active);
-
-#if SDL_MAJOR_VERSION == 1
-	if (sdl_state.overlay) {
-		while (SDL_LockYUVOverlay(sdl_state.overlay) != 0) {
-			target_yield();
-		}
-	} else if (sdl_state.surface) {
-		if (SDL_MUSTLOCK(sdl_state.surface)) {
-			while (SDL_LockSurface(sdl_state.surface) != 0) {
-				target_yield();
-			}
-		}
-	}
-#endif
 
 	sdl_state.lock_active = 1;
 }
@@ -853,25 +634,13 @@ void sdl_write_unlock(unsigned x, unsigned y, unsigned size_x, unsigned size_y, 
 {
 	assert(sdl_state.lock_active);
 
-#if SDL_MAJOR_VERSION == 1
-	if (sdl_state.overlay) {
-		SDL_UnlockYUVOverlay(sdl_state.overlay);
-		SDL_DisplayYUVOverlay(sdl_state.overlay, &sdl_state.surface->clip_rect);
-	} else if (sdl_state.surface) {
-		if (SDL_MUSTLOCK(sdl_state.surface))
-			SDL_UnlockSurface(sdl_state.surface);
-		SDL_UpdateRect(sdl_state.surface, x, y, size_x, size_y);
-	}
-#endif
-
 	sdl_state.lock_active = 0;
 }
 
 adv_error sdl_mode_set(const sdl_video_mode* mode)
 {
-#if SDL_MAJOR_VERSION == 1
-	const SDL_VideoInfo* info;
-#endif
+	adv_bool initialized_now = 0;
+	adv_bool window_created = 0;
 
 	assert(sdl_is_active());
 	assert(!sdl_mode_is_active());
@@ -881,17 +650,16 @@ adv_error sdl_mode_set(const sdl_video_mode* mode)
 	/* reopen the screen if needed */
 	if (SDL_WasInit(SDL_INIT_VIDEO) == 0) {
 		log_std(("video:sdl: call SDL_InitSubSystem(SDL_INIT_VIDEO)\n"));
+#if SDL_MAJOR_VERSION == 3
+		if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) {
+#else
 		if (SDL_InitSubSystem(SDL_INIT_VIDEO) != 0) {
+#endif
 			log_std(("video:sdl: SDL_InitSubSystem(SDL_INIT_VIDEO) failed, %s\n", SDL_GetError()));
 			error_set("Unable to initialize the SDL video, %s", SDL_GetError());
-			return -1;
+			goto err;
 		}
-
-		/* set the window information */
-#if SDL_MAJOR_VERSION == 1
-		SDL_WM_SetCaption(os_internal_sdl_title_get(), os_internal_sdl_title_get());
-		sdl_icon();
-#endif
+		initialized_now = 1;
 	}
 
 #ifdef USE_KEYBOARD_SDL
@@ -900,93 +668,6 @@ adv_error sdl_mode_set(const sdl_video_mode* mode)
 	keyb_sdl_event_release_all();
 #endif
 
-#if SDL_MAJOR_VERSION == 1
-	info = SDL_GetVideoInfo();
-
-	log_std(("video:sdl: video hw_available:%d\n", (unsigned)info->hw_available));
-	log_std(("video:sdl: video wm_available:%d\n", (unsigned)info->wm_available));
-	log_std(("video:sdl: video blit_hw:%d\n", (unsigned)info->blit_hw));
-	log_std(("video:sdl: video blit_hw_CC:%d\n", (unsigned)info->blit_hw_CC));
-	log_std(("video:sdl: video blit_hw_A:%d\n", (unsigned)info->blit_hw_A));
-	log_std(("video:sdl: video blit_sw:%d\n", (unsigned)info->blit_sw));
-	log_std(("video:sdl: video blit_sw_CC:%d\n", (unsigned)info->blit_sw_CC));
-	log_std(("video:sdl: video blit_sw_A:%d\n", (unsigned)info->blit_sw_A));
-	log_std(("video:sdl: video blit_fill:%d\n", (unsigned)info->blit_fill));
-	log_std(("video:sdl: video video_mem:%d kBytes\n", (unsigned)info->video_mem));
-	log_std(("video:sdl: video bit:%d byte:%d %d/%d:%d/%d:%d/%d\n",
-		(unsigned)info->vfmt->BitsPerPixel, (unsigned)info->vfmt->BytesPerPixel,
-		(unsigned)8 - info->vfmt->Rloss, (unsigned)info->vfmt->Rshift,
-		(unsigned)8 - info->vfmt->Gloss, (unsigned)info->vfmt->Gshift,
-		(unsigned)8 - info->vfmt->Bloss, (unsigned)info->vfmt->Bshift
-		));
-
-	sdl_state.index = mode->index;
-
-	if (sdl_state.output == adv_output_overlay) {
-		if (sdl_state.index != MODE_FLAGS_INDEX_YUY2) {
-			log_std(("video:sdl: only YUY2 is supported\n"));
-			return -1;
-		}
-
-		sdl_state.surface = SDL_SetVideoMode(sdl_state.overlay_size_x, sdl_state.overlay_size_y, sdl_state.overlay_bit, sdl_mode_flags());
-		if (!sdl_state.surface) {
-			log_std(("video:sdl: SDL_SetVideoMode(%d, %d, %d, SDL_FULLSCREEN | SDL_HWSURFACE) failed, %s\n", sdl_state.overlay_size_x, sdl_state.overlay_size_y, sdl_state.overlay_bit, SDL_GetError()));
-			error_set("Unable to set the SDL video mode.");
-			return -1;
-		}
-
-		if (sdl_overlay_set(mode) != 0) {
-			sdl_state.surface = 0;
-			return -1;
-		}
-	} else {
-		if (sdl_state.index == MODE_FLAGS_INDEX_YUY2) {
-			log_std(("video:sdl: YUY2 is not supported\n"));
-			return -1;
-		}
-
-		sdl_state.surface = SDL_SetVideoMode(mode->size_x, mode->size_y, index_bits_per_pixel(mode->index), sdl_mode_flags());
-		if (!sdl_state.surface) {
-			log_std(("video:sdl: SDL_SetVideoMode(%d, %d, %d, SDL_FULLSCREEN | SDL_HWSURFACE) failed, %s\n", mode->size_x, mode->size_y, index_bits_per_pixel(mode->index), SDL_GetError()));
-			error_set("Unable to set the SDL video mode.");
-			return -1;
-		}
-
-		sdl_state.overlay = 0;
-	}
-
-	log_std(("video:sdl: surface %dx%d\n", (unsigned)sdl_state.surface->w, (unsigned)sdl_state.surface->h));
-	log_std(("video:sdl: surface bit:%d byte:%d %d/%d:%d/%d:%d/%d\n",
-		(unsigned)sdl_state.surface->format->BitsPerPixel, (unsigned)sdl_state.surface->format->BytesPerPixel,
-		(unsigned)8 - sdl_state.surface->format->Rloss, (unsigned)sdl_state.surface->format->Rshift,
-		(unsigned)8 - sdl_state.surface->format->Gloss, (unsigned)sdl_state.surface->format->Gshift,
-		(unsigned)8 - sdl_state.surface->format->Bloss, (unsigned)sdl_state.surface->format->Bshift
-		));
-	if ((sdl_state.surface->flags & SDL_SWSURFACE) != 0)
-		log_std(("video:sdl: surface flag SDL_SWSURFACE\n"));
-	if ((sdl_state.surface->flags & SDL_HWSURFACE) != 0)
-		log_std(("video:sdl: surface flag SDL_HWSURFACE\n"));
-	if ((sdl_state.surface->flags & SDL_ASYNCBLIT) != 0)
-		log_std(("video:sdl: surface flag SDL_ASYNCBLIT\n"));
-	if ((sdl_state.surface->flags & SDL_ANYFORMAT) != 0)
-		log_std(("video:sdl: surface flag SDL_ANYFORMAT\n"));
-	if ((sdl_state.surface->flags & SDL_HWPALETTE) != 0)
-		log_std(("video:sdl: surface flag SDL_HWPALETTE\n"));
-	if ((sdl_state.surface->flags & SDL_DOUBLEBUF) != 0)
-		log_std(("video:sdl: surface flag SDL_DOUBLEBUF\n"));
-	if ((sdl_state.surface->flags & SDL_FULLSCREEN) != 0)
-		log_std(("video:sdl: surface flag SDL_FULLSCREEN\n"));
-	if ((sdl_state.surface->flags & SDL_RESIZABLE) != 0)
-		log_std(("video:sdl: surface flag SDL_RESIZABLE\n"));
-	if ((sdl_state.surface->flags & SDL_HWACCEL) != 0)
-		log_std(("video:sdl: surface flag SDL_HWACCEL\n"));
-	if ((sdl_state.surface->flags & SDL_SRCCOLORKEY) != 0)
-		log_std(("video:sdl: surface flag SDL_SRCCOLORKEY\n"));
-	if ((sdl_state.surface->flags & SDL_SRCALPHA) != 0)
-		log_std(("video:sdl: surface flag SDL_SRCALPHA\n"));
-	if ((sdl_state.surface->flags & SDL_PREALLOC) != 0)
-		log_std(("video:sdl: surface flag SDL_PREALLOC\n"));
-#else
 	switch (mode->index) {
 	case MODE_FLAGS_INDEX_BGR32:
 	case MODE_FLAGS_INDEX_YUY2:
@@ -994,19 +675,18 @@ adv_error sdl_mode_set(const sdl_video_mode* mode)
 		break;
 	default:
 		error_set("Color mode not supported.");
-		return -1;
+		goto err_quit;
 	}
 
 	sdl_state.overlay_size_x = mode->size_x;
 	sdl_state.overlay_size_y = mode->size_y;
-	sdl_state.overlay_bit = 32;
 
 	sdl_state.overlay_pitch = ALIGN_UNSIGNED(sdl_state.overlay_size_x * 4, ALIGN);
 
 	sdl_state.overlay_alloc = malloc(sdl_state.overlay_size_y * sdl_state.overlay_pitch + ALIGN);
 	if (!sdl_state.overlay_alloc) {
 		error_set("Low memory.");
-		return -1;
+		goto err_quit;
 	}
 
 	sdl_state.overlay_ptr = ALIGN_PTR(sdl_state.overlay_alloc, ALIGN);
@@ -1028,58 +708,81 @@ adv_error sdl_mode_set(const sdl_video_mode* mode)
 		sdl_state.window_size_y = sdl_state.overlay_size_y;
 		sdl_state.window = SDL_CreateWindow(
 			os_internal_sdl_title_get(),
+#if SDL_MAJOR_VERSION == 3
+			sdl_state.overlay_size_x, sdl_state.overlay_size_y,
+			sdl_state.output == adv_output_overlay ? SDL_WINDOW_FULLSCREEN : 0
+#else
 			SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
 			sdl_state.overlay_size_x, sdl_state.overlay_size_y,
 			sdl_state.output == adv_output_overlay ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0
-			);
+#endif
+		);
+		window_created = sdl_state.window != 0;
 	}
 	if (sdl_state.window == 0) {
 		log_std(("ERROR:video:sdl: Failed SDL_CreateWindow(), %s\n", SDL_GetError()));
 		error_set("Unable to set the SDL video mode.");
-		return -1;
+		goto err_buffer;
 	}
 
 	sdl_icon(sdl_state.window);
 
 	/* grab mouse and keyboard, but not in window mode */
 	if (sdl_state.output != adv_output_window) {
+#if SDL_MAJOR_VERSION == 3
+		SDL_SetWindowMouseGrab(sdl_state.window, true);
+		SDL_SetWindowKeyboardGrab(sdl_state.window, true);
+		SDL_SetWindowRelativeMouseMode(sdl_state.window, true);
+#else
 		SDL_SetWindowGrab(sdl_state.window, SDL_TRUE);
 
 		/* set the mouse movements as relative */
 		SDL_SetRelativeMouseMode(SDL_TRUE);
+#endif
 	}
 
 	if (sdl_overlay_set() != 0) {
 		error_set("Unable to set the SDL video mode.");
-		return -1;
+		goto err_window;
 	}
-#endif
 
 	/* disable the mouse cursor on fullscreen mode */
-	switch (sdl_state.cursor) {
-	case adv_cursor_auto:
-		if (sdl_state.output != adv_output_window) {
-			SDL_ShowCursor(SDL_DISABLE);
-		} else {
-			SDL_ShowCursor(SDL_ENABLE);
-		}
-		break;
-	case adv_cursor_on:
-		SDL_ShowCursor(SDL_ENABLE);
-		break;
-	case adv_cursor_off:
-		SDL_ShowCursor(SDL_DISABLE);
-		break;
-	}
+	adv_bool show_cursor = sdl_state.cursor == adv_cursor_on
+		|| (sdl_state.cursor == adv_cursor_auto && sdl_state.output == adv_output_window);
+#if SDL_MAJOR_VERSION == 3
+	if (show_cursor)
+		SDL_ShowCursor();
+	else
+		SDL_HideCursor();
+#else
+	SDL_ShowCursor(show_cursor ? SDL_ENABLE : SDL_DISABLE);
 
 	/* enable window manager events */
 	SDL_EventState(SDL_SYSWMEVENT, SDL_ENABLE);
+#endif
 
 	/* write handler */
 	sdl_write_line = sdl_linear_write_line;
 
 	sdl_state.mode_active = 1;
 	return 0;
+
+err_window:
+	/* keep a cached window from the previous mode available for a retry */
+	if (window_created) {
+		SDL_DestroyWindow(sdl_state.window);
+		sdl_state.window = 0;
+	}
+err_buffer:
+	free(sdl_state.overlay_alloc);
+	sdl_state.overlay_alloc = 0;
+	sdl_state.overlay_ptr = 0;
+err_quit:
+	/* release only the video subsystem reference acquired by this attempt */
+	if (initialized_now)
+		SDL_QuitSubSystem(SDL_INIT_VIDEO);
+err:
+	return -1;
 }
 
 void sdl_mode_done(adv_bool restore)
@@ -1088,35 +791,10 @@ void sdl_mode_done(adv_bool restore)
 
 	log_std(("video:sdl: sdl_mode_done()\n"));
 
-#if SDL_MAJOR_VERSION == 1
-	if (sdl_state.overlay) {
-		SDL_FreeYUVOverlay(sdl_state.overlay);
-		sdl_state.overlay = 0;
-	}
-
-#ifdef USE_VIDEO_RESTORE
-	/* close the screen if we are fullscreen to allow started sub process to have exclusive access at the screen. */
-	if ((sdl_state.surface->flags & SDL_FULLSCREEN) != 0) {
-		if (SDL_WasInit(SDL_INIT_VIDEO) != 0) {
-			log_std(("video:sdl: call SDL_QuitSubSystem(SDL_INIT_VIDEO)\n"));
-			SDL_QuitSubSystem(SDL_INIT_VIDEO);
-		}
-	}
-#endif
-
-	sdl_state.surface = 0;
-#else
 	free(sdl_state.overlay_alloc);
 	sdl_state.overlay_alloc = 0;
 	sdl_state.overlay_ptr = 0;
-	if (sdl_state.texture) {
-		SDL_DestroyTexture(sdl_state.texture);
-		sdl_state.texture = 0;
-	}
-	if (sdl_state.renderer) {
-		SDL_DestroyRenderer(sdl_state.renderer);
-		sdl_state.renderer = 0;
-	}
+	sdl_overlay_done();
 
 	/* destroy the window only if "restore" is selected */
 	if (restore) {
@@ -1125,7 +803,6 @@ void sdl_mode_done(adv_bool restore)
 			sdl_state.window = 0;
 		}
 	}
-#endif
 
 	sdl_state.mode_active = 0;
 }
@@ -1136,56 +813,22 @@ adv_error sdl_mode_change(const sdl_video_mode* mode)
 
 	log_std(("video:sdl: sdlb_mode_change()\n"));
 
-#if SDL_MAJOR_VERSION == 1
-	if (sdl_state.output == adv_output_overlay) {
-		SDL_FreeYUVOverlay(sdl_state.overlay);
-
-		sdl_state.mode_active = 0;
-
-		if (sdl_overlay_set(mode) != 0) {
-			sdl_state.surface = 0;
-			return -1;
-		}
-
-		sdl_state.mode_active = 1;
-
-		return 0;
-	} else {
-		sdl_mode_done(0);
-		return sdl_mode_set(mode);
-	}
-#else
 	sdl_mode_done(0);
 	return sdl_mode_set(mode);
-#endif
 }
 
 unsigned sdl_virtual_x(void)
 {
 	assert(sdl_is_active() && sdl_mode_is_active());
 
-#if SDL_MAJOR_VERSION == 1
-	if (sdl_state.overlay)
-		return sdl_state.overlay->w / 2;
-	else
-		return sdl_state.surface->w;
-#else
 	return sdl_state.overlay_size_x;
-#endif
 }
 
 unsigned sdl_virtual_y(void)
 {
 	assert(sdl_is_active() && sdl_mode_is_active());
 
-#if SDL_MAJOR_VERSION == 1
-	if (sdl_state.overlay)
-		return sdl_state.overlay->h;
-	else
-		return sdl_state.surface->h;
-#else
 	return sdl_state.overlay_size_y;
-#endif
 }
 
 unsigned sdl_adjust_bytes_per_page(unsigned bytes_per_page)
@@ -1198,38 +841,14 @@ unsigned sdl_bytes_per_scanline(void)
 {
 	assert(sdl_is_active() && sdl_mode_is_active());
 
-#if SDL_MAJOR_VERSION == 1
-	if (sdl_state.overlay)
-		return sdl_state.overlay->pitches[0];
-	else
-		return sdl_state.surface->pitch;
-#else
 	return sdl_state.overlay_pitch;
-#endif
 }
 
 adv_color_def sdl_color_def(void)
 {
 	assert(sdl_is_active() && sdl_mode_is_active());
 
-#if SDL_MAJOR_VERSION == 1
-	switch (sdl_state.index) {
-	case MODE_FLAGS_INDEX_BGR15:
-	case MODE_FLAGS_INDEX_BGR16:
-	case MODE_FLAGS_INDEX_BGR24:
-	case MODE_FLAGS_INDEX_BGR32:
-		return color_def_make_rgb_from_sizelenpos(
-			sdl_state.surface->format->BytesPerPixel,
-			8 - sdl_state.surface->format->Rloss, sdl_state.surface->format->Rshift,
-			8 - sdl_state.surface->format->Gloss, sdl_state.surface->format->Gshift,
-			8 - sdl_state.surface->format->Bloss, sdl_state.surface->format->Bshift
-		);
-	default:
-		return color_def_make_from_index(sdl_state.index);
-	}
-#else
 	return color_def_make_from_index(sdl_state.index);
-#endif
 }
 
 void sdl_wait_vsync(void)
@@ -1244,42 +863,66 @@ adv_error sdl_scroll(unsigned offset, adv_bool waitvsync)
 	if (offset != 0)
 		return -1;
 
-#if SDL_MAJOR_VERSION != 1
 	/* normalize to 0 1 */
 	waitvsync = waitvsync != 0;
 
 /* SDL_RenderSetVSync is available only from 2.0.18 */
 #if SDL_VERSION_ATLEAST(2, 0, 18)
-	/* update the vsync configuration */
-	if (waitvsync != sdl_state.overlay_vsync) {
+	/* update vsync only in the owning thread; otherwise the renderer must be recreated */
+	if (
+		sdl_state.texture != 0
+		&& waitvsync != sdl_state.overlay_vsync
+#ifdef USE_SMP
+		&& sdl_state.thread == pthread_self()
+#endif
+	) {
 		log_std(("video:sdl: change renderer vsync. New vsync=%d\n", waitvsync));
+#if SDL_MAJOR_VERSION == 3
+		/* a new SDL3 renderer sets vsync with the same call, so recreating it cannot help; */
+		/* keep rendering and let the vsync measure reject an unsynchronized output */
+		if (!SDL_SetRenderVSync(sdl_state.renderer, waitvsync))
+			log_std(("video:sdl: Failed SDL_SetRenderVSync(), %s\n", SDL_GetError()));
 		sdl_state.overlay_vsync = waitvsync;
-		SDL_RenderSetVSync(sdl_state.renderer, waitvsync);
+#else
+		/* keep the previous state on failure, so the renderer is recreated with the vsync flag */
+		if (SDL_RenderSetVSync(sdl_state.renderer, waitvsync) == 0)
+			sdl_state.overlay_vsync = waitvsync;
+#endif
 	}
 #endif
 
-	/* reset the renderer if the thread or vsync change */
+	/* reset the renderer if the thread or vsync change, */
+	/* or retry if a previous recreation failed leaving no texture */
 	if (
-		waitvsync != sdl_state.overlay_vsync
+		sdl_state.texture == 0
+		|| waitvsync != sdl_state.overlay_vsync
 #ifdef USE_SMP
 		|| sdl_state.thread != pthread_self()
 #endif
 	) {
 		log_std(("video:sdl: recompute renderer for thread/vsync change\n"));
 		sdl_state.overlay_vsync = waitvsync;
-		sdl_overlay_set();
+		if (sdl_overlay_set() != 0)
+			return -1;
 	}
 
+#if SDL_MAJOR_VERSION == 3
+	if (!SDL_UpdateTexture(sdl_state.texture, 0, sdl_state.overlay_ptr, sdl_state.overlay_pitch)) {
+#else
 	if (SDL_UpdateTexture(sdl_state.texture, 0, sdl_state.overlay_ptr, sdl_state.overlay_pitch) != 0) {
+#endif
 		log_std(("ERROR:video:sdl: Failed SDL_UpdateTexture(), %s\n", SDL_GetError()));
 	}
 
+#if SDL_MAJOR_VERSION == 3
+	if (!SDL_RenderTexture(sdl_state.renderer, sdl_state.texture, 0, 0)) {
+#else
 	if (SDL_RenderCopy(sdl_state.renderer, sdl_state.texture, 0, 0) != 0) {
+#endif
 		log_std(("ERROR:video:sdl: Failed SDL_RenderCopy(), %s\n", SDL_GetError()));
 	}
 
 	SDL_RenderPresent(sdl_state.renderer);
-#endif
 
 	return 0;
 }
@@ -1296,26 +939,8 @@ adv_error sdl_scanline_set(unsigned byte_length)
 
 adv_error sdl_palette8_set(const adv_color_rgb* palette, unsigned start, unsigned count, adv_bool waitvsync)
 {
-#if SDL_MAJOR_VERSION == 1
-	SDL_Color sdl_pal[256];
-	unsigned i;
-
-	for (i = 0; i < count; ++i) {
-		sdl_pal[i].r = palette[i].red;
-		sdl_pal[i].g = palette[i].green;
-		sdl_pal[i].b = palette[i].blue;
-	}
-
-	if (SDL_SetPalette(sdl_state.surface, SDL_PHYSPAL, sdl_pal, start, count) != 1) {
-		log_std(("video:sdl: SDL_SetPalette(SDL_PHYSPAL) failed, %s\n", SDL_GetError()));
-		return -1;
-	}
-
-	return 0;
-#else
-	/* SDL2 doesn't support palette modes */
+	/* streaming textures do not support palette modes */
 	return -1;
-#endif
 }
 
 #define DRIVER(mode) ((sdl_video_mode*)(&mode->driver_mode))
@@ -1334,13 +959,11 @@ adv_error sdl_mode_import(adv_mode* mode, const sdl_video_mode* sdl_mode)
 
 	mode->driver = &video_sdl_driver;
 	mode->flags = (mode->flags & MODE_FLAGS_USER_MASK) | sdl_mode->index;
-#if SDL_MAJOR_VERSION != 1
 	/*
 	 * Always assume that vsync is supported.
 	 * If it's not the measure will be wrong and the vsync rejected at higher level.
 	 */
 	mode->flags |= MODE_FLAGS_RETRACE_SCROLL_SYNC;
-#endif
 	mode->size_x = sdl_mode->size_x;
 	mode->size_y = sdl_mode->size_y;
 	mode->vclock = 0;
@@ -1355,11 +978,6 @@ adv_error sdl_mode_import(adv_mode* mode, const sdl_video_mode* sdl_mode)
 
 adv_error sdl_mode_generate(sdl_video_mode* mode, const adv_crtc* crtc, unsigned flags)
 {
-	unsigned suggested_bits;
-	unsigned request_x;
-	unsigned request_y;
-	unsigned request_bits;
-
 	log_debug(("video:sdl: sdl_mode_generate(x:%d, y:%d)\n", crtc->hde, crtc->vde));
 
 	if (!crtc_is_fake(crtc)) {
@@ -1367,48 +985,6 @@ adv_error sdl_mode_generate(sdl_video_mode* mode, const adv_crtc* crtc, unsigned
 		return -1;
 	}
 
-#if SDL_MAJOR_VERSION == 1
-	switch (flags & MODE_FLAGS_INDEX_MASK) {
-	case MODE_FLAGS_INDEX_PALETTE8:
-	case MODE_FLAGS_INDEX_BGR15:
-	case MODE_FLAGS_INDEX_BGR16:
-	case MODE_FLAGS_INDEX_BGR24:
-	case MODE_FLAGS_INDEX_BGR32:
-		if (sdl_state.output == adv_output_overlay) {
-			error_nolog_set("Only yuy2 is supported in overlay mode.\n");
-			return -1;
-		}
-
-		request_x = crtc->hde;
-		request_y = crtc->vde;
-		request_bits = index_bits_per_pixel(flags & MODE_FLAGS_INDEX_MASK);
-
-		suggested_bits = SDL_VideoModeOK(request_x, request_y, request_bits, sdl_mode_flags());
-
-		if (!suggested_bits) {
-			error_nolog_set("No compatible SDL mode found.\n");
-			return -1;
-		}
-
-		if (suggested_bits != request_bits) {
-			/* if it's a window accepts any bit depths */
-			if (sdl_state.output != adv_output_window) {
-				error_nolog_set("No compatible SDL bit depth found.\n");
-				return -1;
-			}
-		}
-		break;
-	case MODE_FLAGS_INDEX_YUY2:
-		if (sdl_state.output != adv_output_overlay) {
-			error_nolog_set("yuy2 supported only in overlay mode.\n");
-			return -1;
-		}
-		break;
-	default:
-		error_nolog_set("Index mode not supported.\n");
-		return -1;
-	}
-#else
 	switch (flags & MODE_FLAGS_INDEX_MASK) {
 	case MODE_FLAGS_INDEX_BGR32:
 	case MODE_FLAGS_INDEX_YUY2:
@@ -1417,7 +993,6 @@ adv_error sdl_mode_generate(sdl_video_mode* mode, const adv_crtc* crtc, unsigned
 		error_nolog_set("Index mode not supported.\n");
 		return -1;
 	}
-#endif
 
 	mode->size_x = crtc->hde;
 	mode->size_y = crtc->vde;
@@ -1443,26 +1018,6 @@ int sdl_mode_compare(const sdl_video_mode* a, const sdl_video_mode* b)
 void sdl_crtc_container_insert_default(adv_crtc_container* cc)
 {
 	log_std(("video:sdl: sdl_crtc_container_insert_default()\n"));
-
-#if SDL_MAJOR_VERSION == 1
-	if (sdl_state.output == adv_output_fullscreen) {
-		SDL_Rect** map; /* it must not be released */
-		map = SDL_ListModes(0, sdl_mode_flags());
-		if (!map) {
-			/* no resolutions */
-		} else if (map == (SDL_Rect**)-1) {
-			/* all resolutions available */
-		} else {
-			unsigned i;
-			for (i = 0; map[i]; ++i) {
-				adv_crtc crtc;
-				crtc_fake_set(&crtc, map[i]->w, map[i]->h);
-				snprintf(crtc.name, CRTC_NAME_MAX, "sdl_%dx%d", map[i]->w, map[i]->h);
-				crtc_container_insert(cc, &crtc);
-			}
-		}
-	}
-#endif
 }
 
 void sdl_reg(adv_conf* context)
@@ -1555,10 +1110,6 @@ int os_internal_sdl_is_video_mode_active(void)
 
 void* os_internal_sdl_window_get(void)
 {
-#if SDL_MAJOR_VERSION == 1
-	return 0;
-#else
 	return sdl_state.window;
-#endif
 }
 

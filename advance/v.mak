@@ -191,9 +191,6 @@ VLIBS += $(SDLLIBS)
 VOBJS += \
 	$(VOBJ)/sdl/vsdl.o \
 	$(VOBJ)/sdl/isdl.o
-# Customize the SDL_main function
-VCFLAGS += -DNO_STDIO_REDIRECT
-VOBJS += $(VOBJ)/windows/sdlmain.o
 endif
 ifeq ($(CONF_LIB_SVGAWIN),yes)
 VOBJDIRS += \

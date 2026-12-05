@@ -47,7 +47,7 @@ extern "C" {
  */
 extern mouseb_driver mouseb_sdl_driver;
 
-void mouseb_sdl_event_move(int x, int y);
+void mouseb_sdl_event_move(double x, double y);
 void mouseb_sdl_event_press(unsigned code);
 void mouseb_sdl_event_release(unsigned code);
 

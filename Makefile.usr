@@ -299,8 +299,8 @@ CC = @gcc
 CXX = @g++
 LD = @gcc
 LDXX = @g++
-SDLCFLAGS = $(shell sdl-config --cflags)
-SDLLIBS = $(shell sdl-config --libs)
+SDLCFLAGS = $(shell pkg-config --cflags sdl3) -I$(shell pkg-config --variable=includedir sdl3)/SDL3
+SDLLIBS = $(shell pkg-config --libs sdl3)
 FREETYPECFLAGS = $(shell freetype-config --cflags)
 FREETYPELIBS = $(shell freetype-config --libs)
 NCURSESCFLAGS = $(shell ncurses6-config --cflags)
@@ -328,12 +328,9 @@ CXX = @$(CROSSDIR)/bin/$(CROSSTARGET)-g++
 LD = @$(CROSSDIR)/bin/$(CROSSTARGET)-gcc
 LDXX = @$(CROSSDIR)/bin/$(CROSSTARGET)-g++
 RC = @$(CROSSDIR)/bin/$(CROSSTARGET)-windres
-# SDL1
-#SDLCFLAGS = -I$(CROSSDIR)/$(CROSSTARGET)/include/SDL -I$(CROSSDIR)/$(CROSSTARGET)/include
-#SDLLIBS = -L$(CROSSDIR)/$(CROSSTARGET)/lib -lmingw32 -lSDL -lwinmm -mwindows -liconv -lm -luser32 -lgdi32 -lwinmm -ldxguid
-# SDL2
-SDLCFLAGS = -I$(CROSSDIR)/$(CROSSTARGET)/include/SDL2 -Dmain=SDL_main
-SDLLIBS = -L$(CROSSDIR)/$(CROSSTARGET)/lib -lmingw32 -lSDL2main -lSDL2 -mwindows -Wl,--dynamicbase -Wl,--nxcompat -lm -lsamplerate -ldinput8 -ldxguid -ldxerr8 -luser32 -lgdi32 -lwinmm -limm32 -lole32 -loleaut32 -lshell32 -lsetupapi -lversion -luuid 
+SDLCFLAGS = -I$(CROSSDIR)/$(CROSSTARGET)/include/SDL3
+# The static SDL3 library requires the Windows system libraries listed by pkg-config
+SDLLIBS = $(shell $(CROSSDIR)/bin/$(CROSSTARGET)-pkg-config --libs sdl3) -Wl,--dynamicbase -Wl,--nxcompat
 FREETYPECFLAGS = -I$(CROSSDIR)/$(CROSSTARGET)/include/freetype2
 FREETYPELIBS = -L$(CROSSDIR)/$(CROSSTARGET)/lib -lharfbuzz -lfreetype -lbz2 -lpng16 -lharfbuzz_too -lfreetype_too -lglib-2.0 -lintl -liconv -latomic -lm -lws2_32 -lwinmm -pthread -lpcre2-8 -lole32 -lshlwapi -luuid -lz -lbrotlidec -lbrotlicommon
 endif
@@ -369,8 +366,8 @@ LD = @gcc
 LDXX = @g++
 RC = @windres
 # The "" are required, otherwise the backslash are removed
-SDLCFLAGS = "-IC:\MINGW\INCLUDE" "-IC:\MINGW\INCLUDE\SDL"
-SDLLIBS = "-LC:\MINGW\LIB" -lmingw32 -lSDL -mwindows
+SDLCFLAGS = "-IC:\MINGW\INCLUDE" "-IC:\MINGW\INCLUDE\SDL3"
+SDLLIBS = "-LC:\MINGW\LIB" -lmingw32 -lSDL3 -mwindows
 FREETYPECFLAGS = "-IC:\MINGW\INCLUDE" "-IC:\MINGW\INCLUDE\FREETYPE2"
 FREETYPELIBS = -lfreetype -lz
 endif

@@ -46,8 +46,9 @@
 
 struct mouseb_sdl_context {
 	int button_map[SDL_MOUSE_BUTTON_MAX];
-	int x;
-	int y;
+	/* retain fractional SDL3 motion until it adds up to a whole pixel */
+	double x;
+	double y;
 };
 
 static struct mouseb_sdl_context sdl_state;
@@ -114,8 +115,8 @@ int mouseb_sdl_axe_get(unsigned mouse, unsigned axe)
 	log_debug(("mouseb:sdl: mouseb_sdl_pos_get()\n"));
 
 	switch (axe) {
-	case 0: r = sdl_state.x; sdl_state.x = 0; break;
-	case 1: r = sdl_state.y; sdl_state.y = 0; break;
+	case 0 : r = sdl_state.x; sdl_state.x -= r; break;
+	case 1 : r = sdl_state.y; sdl_state.y -= r; break;
 	default: r = 0;
 	}
 
@@ -150,7 +151,7 @@ void mouseb_sdl_reg(adv_conf* context)
 {
 }
 
-void mouseb_sdl_event_move(int x, int y)
+void mouseb_sdl_event_move(double x, double y)
 {
 	sdl_state.x += x;
 	sdl_state.y += y;

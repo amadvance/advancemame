@@ -42,10 +42,6 @@
 #include "error.h"
 #include "snstring.h"
 
-#ifdef USE_SDL
-#include "SDL.h"
-#endif
-
 #define CALIBRATION_NONE 0
 #define CALIBRATION_AUTO 1
 
@@ -183,8 +179,8 @@ static int joystickb_compare(const void* void_a, const void* void_b)
 
 adv_error joystickb_lgrawinput_init(int joystickb_id)
 {
-#if defined(USE_SDL) && SDL_MAJOR_VERSION != 1
-	error_set("Incompatible with SDL2.\n");
+#if defined(USE_SDL)
+	error_set("Incompatible with SDL.\n");
 	return -1;
 #else
 	unsigned i;

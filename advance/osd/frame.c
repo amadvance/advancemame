@@ -448,10 +448,6 @@ void advance_video_invalidate_screen(struct advance_video_context* context)
 	/* number of times to clear to use all the buffers */
 	count = update_page_max_get();
 
-	/* at least two cycles to workaround some SDL1 issues */
-	if (count < 2)
-		count = 2;
-
 	/* intentionally doesn't clear the entire video memory, */
 	/* it's more safe to clear only the used part, for example */
 	/* if case the memory size detection is wrong  */
