@@ -214,7 +214,6 @@ VIDEO_START( vdc8563 )
 	return (!vdc.ram);
 }
 
-#define CHAR_WIDTH (((vdc.reg[0x16]&0xf0)>>4)+1)
 #define CHAR_WIDTH_VISIBLE ((vdc.reg[0x16]&0xf)+1)
 
 #define BLOCK_COPY (vdc.reg[0x18]&0x80)
