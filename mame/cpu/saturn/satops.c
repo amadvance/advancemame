@@ -1031,7 +1031,7 @@ INLINE void saturn_sub2(int reg, int begin, int count, int right)
 	int i, t=0;
 	for (i=0; i<count; i++) {
 		t=S64_READ_NIBBLE(reg, (begin+i)&0xf );
-		t=S64_READ_NIBBLE(right, i)-t;
+		t=S64_READ_NIBBLE(right, (begin+i)&0xf)-t;
 		S64_WRITE_NIBBLE(reg, (begin+i)&0xf, t&0x0f);
 		saturn_ICount-=2;
 		if (t>=0) break;
