@@ -70,7 +70,7 @@ inline bool pgame_by_type_less(const game* A, const game* B)
 
 typedef std::set<std::string> category_container;
 
-struct pcategory_less : std::binary_function<const category*, const category*, bool> {
+struct pcategory_less {
 	bool operator()(const category* A, const category* B) const
 	{
 		return *A < *B;
