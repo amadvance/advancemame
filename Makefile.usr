@@ -29,7 +29,7 @@ prefix=/usr/local
 #   none for the Multiprocessor support (no Multiprocessor support)
 #
 # The windows host uses:
-#   SVGAWIN, SDL for the video
+#   SDL for the video
 #   SDL for the text
 #   SDL for the sound
 #   SDL for the keyboard
@@ -44,7 +44,6 @@ prefix=/usr/local
 # Uncomment and set to "no" to disable some libraries:
 #CONF_LIB_DIRECT=yes
 #CONF_LIB_SVGALIB=no
-#CONF_LIB_SVGAWIN=no
 #CONF_LIB_SDL=yes
 #CONF_LIB_FREETYPE=yes
 #CONF_LIB_FB=yes
@@ -152,10 +151,6 @@ endif
 
 ifndef CONF_LIB_FREETYPE
 CONF_LIB_FREETYPE=yes
-endif
-
-ifndef CONF_LIB_SVGAWIN
-CONF_LIB_SVGAWIN=no
 endif
 
 ifndef CONF_LIB_PTHREAD

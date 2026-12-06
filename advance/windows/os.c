@@ -663,7 +663,7 @@ void os_default_signal(int signum, void* info, void* context)
 {
 	log_std(("os: signal %d\n", signum));
 
-#if defined(USE_VIDEO_SDL) || defined(USE_VIDEO_SVGAWIN)
+#if defined(USE_VIDEO_SDL)
 	log_std(("os: adv_video_abort\n"));
 	{
 		extern void adv_video_abort(void);

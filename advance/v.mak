@@ -192,61 +192,6 @@ VOBJS += \
 	$(VOBJ)/sdl/vsdl.o \
 	$(VOBJ)/sdl/isdl.o
 endif
-ifeq ($(CONF_LIB_SVGAWIN),yes)
-VOBJDIRS += \
-	$(VOBJ)/svgalib \
-	$(VOBJ)/svgalib/ramdac \
-	$(VOBJ)/svgalib/clockchi \
-	$(VOBJ)/svgalib/drivers \
-	$(VOBJ)/svgalib/svgawin
-VCFLAGS += \
-	-DUSE_ADV_SVGALIB_WIN \
-	-I$(srcdir)/alien/svgalib \
-	-I$(srcdir)/alien/svgalib/clockchi \
-	-I$(srcdir)/alien/svgalib/ramdac \
-	-I$(srcdir)/alien/svgalib/drivers \
-	-I$(srcdir)/alien/svgalib/svgawin \
-	-DUSE_VIDEO_SVGAWIN
-VOBJS += \
-	$(VOBJ)/windows/vsvgawin.o \
-	$(VOBJ)/svgalib/svgalib.o \
-	$(VOBJ)/svgalib/svgawin/svgawin.o \
-	$(VOBJ)/svgalib/accel.o \
-	$(VOBJ)/svgalib/vgaio.o \
-	$(VOBJ)/svgalib/vgammvga.o \
-	$(VOBJ)/svgalib/vgaregs.o \
-	$(VOBJ)/svgalib/vgarelvg.o \
-	$(VOBJ)/svgalib/drivers/apm.o \
-	$(VOBJ)/svgalib/drivers/ark.o \
-	$(VOBJ)/svgalib/drivers/banshee.o \
-	$(VOBJ)/svgalib/drivers/et6000.o \
-	$(VOBJ)/svgalib/drivers/g400.o \
-	$(VOBJ)/svgalib/drivers/pm2.o \
-	$(VOBJ)/svgalib/drivers/laguna.o \
-	$(VOBJ)/svgalib/drivers/millenni.o \
-	$(VOBJ)/svgalib/drivers/mx.o \
-	$(VOBJ)/svgalib/drivers/nv3.o \
-	$(VOBJ)/svgalib/drivers/nv319.o \
-	$(VOBJ)/svgalib/drivers/r128.o \
-	$(VOBJ)/svgalib/drivers/rage.o \
-	$(VOBJ)/svgalib/drivers/s3.o \
-	$(VOBJ)/svgalib/drivers/savage.o \
-	$(VOBJ)/svgalib/drivers/savage18.o \
-	$(VOBJ)/svgalib/drivers/sis.o \
-	$(VOBJ)/svgalib/drivers/trident.o \
-	$(VOBJ)/svgalib/drivers/renditio.o \
-	$(VOBJ)/svgalib/drivers/unichrom.o \
-	$(VOBJ)/svgalib/ramdac/ibmrgb52.o \
-	$(VOBJ)/svgalib/ramdac/attdacs.o \
-	$(VOBJ)/svgalib/ramdac/icw.o \
-	$(VOBJ)/svgalib/ramdac/normal.o \
-	$(VOBJ)/svgalib/ramdac/ramdac.o \
-	$(VOBJ)/svgalib/ramdac/s3dacs.o \
-	$(VOBJ)/svgalib/ramdac/sierra.o \
-	$(VOBJ)/svgalib/ramdac/btdacs.o \
-	$(VOBJ)/svgalib/ramdac/ics_gend.o \
-	$(VOBJ)/svgalib/clockchi/icd2061a.o
-endif
 endif
 
 $(VOBJ)/%.o: $(srcdir)/advance/%.c

@@ -44,14 +44,6 @@ extern "C" {
 
 void target_usleep_granularity(unsigned us);
 
-/* Check if SVGAWIN is used in some way */
-#if defined(USE_VIDEO_SVGAWIN)
-#define USE_SVGAWIN
-void* os_internal_svgawin_get(void);
-int os_internal_svgawin_is_video_active(void);
-int os_internal_svgawin_is_video_mode_active(void);
-#endif
-
 /* Check if SDL is used in some way */
 #if defined(USE_VIDEO_SDL) || defined(USE_KEYBOARD_SDL) || defined(USE_MOUSE_SDL) || defined(USE_JOYSTICK_SDL) || defined(USE_SOUND_SDL) || defined(USE_INPUT_SDL)
 #define USE_SDL

@@ -39,7 +39,6 @@
  * The drivers are registered on the basis of the following defines:
  *  - USE_VIDEO_SVGALIB
  *  - USE_VIDEO_SVGALINE
- *  - USE_VIDEO_SVGAWIN
  *  - USE_VIDEO_FB
  *  - USE_VIDEO_VBELINE
  *  - USE_VIDEO_VGALINE
@@ -56,9 +55,6 @@ void video_reg_driver_all(adv_conf* context)
 #endif
 #ifdef USE_VIDEO_SVGALINE
 	video_reg_driver(context, &video_svgaline_driver);
-#endif
-#ifdef USE_VIDEO_SVGAWIN
-	video_reg_driver(context, &video_svgawin_driver);
 #endif
 #ifdef USE_VIDEO_FB
 	video_reg_driver(context, &video_fb_driver);
@@ -98,9 +94,6 @@ void video_report_driver_all(char* s, unsigned size)
 #endif
 #ifdef USE_VIDEO_SVGALINE
 	sncat(s, size, " svgaline");
-#endif
-#ifdef USE_VIDEO_SVGAWIN
-	sncat(s, size, " svgawin");
 #endif
 #ifdef USE_VIDEO_FB
 	sncat(s, size, " fb");

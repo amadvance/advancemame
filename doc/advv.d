@@ -3,7 +3,7 @@ Name{number}
 
 Synopsis
 	:advv [-advmamev] [-advmessv] [-advmenuv]
-	:	[-vbev] [-vgav] [-videowv] [-log] [-logsync]
+	:	[-vbev] [-vgav] [-log] [-logsync]
 	:	[-rc RCFILE]
 
 Description
@@ -12,7 +12,7 @@ Description
 	video modes interactively.
 
 	This utility works differently if one of the -advmamev,
-	-advmessv, -advmenuv, -vbev, -vgav or -videowv options
+	-advmessv, -advmenuv, -vbev or -vgav options
 	is specified. The main difference is the name of the
 	configuration file used to store the video modes.
 
@@ -36,9 +36,9 @@ Options
 		buffered. This option must be used to get a complete
 		log file in presence of a machine crash.
 
-	-advmamev, -advmessv, -advmenuv, -vbev, -vgav, -videowv
+	-advmamev, -advmessv, -advmenuv, -vbev, -vgav
 		Select the mode of operation for the programs `advmame`,
-		`advmess`, `advmenu`, `vbe`, `vga` and `videow`.
+		`advmess`, `advmenu`, `vbe` and `vga`.
 		The default is `advmame`.
 
 Use
@@ -125,8 +125,8 @@ Use
 
 Configuration
 	Depending on the command line options used one of the
-	`advmame.rc`, `advmess.rc`, `advmenu.rc`, `vbe.rc`,
-	`vga.rc` or `videow.rc` files is used to load and save the
+	`advmame.rc`, `advmess.rc`, `advmenu.rc`, `vbe.rc` or
+	`vga.rc` files is used to load and save the
 	video configuration.
 
 Copyright

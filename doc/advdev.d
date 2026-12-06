@@ -159,23 +159,6 @@ Video Drivers
 	This driver is completely independent of the VGA BIOS
 	of your board.
 
-    svgawin - Generate SVGA video (Windows) [OBSOLETE]
-	This driver works in Windows NT/2000/XP and is able to use video
-	modes obtained tweaking the hardware registers of the recognized
-	SVGA boards.
-
-	All clocks, all RGB bit depths are available.
-
-	To use these modes your video board must be supported
-	by a `svgawin` driver listed in the `cardwin.txt` file.
-
-	To use this driver you need to install the included SVGAWIN
-	driver. Please read the `svgawin.txt` file carefully.
-
-	This driver is experimental. At present it's only tested on
-	Windows 2000 with a GeForce 2 board. It may not work with
-	all the other boards.
-
   Available System Drivers
 	The following is the list of all the System video drivers supported.
 
@@ -536,7 +519,7 @@ Video Drivers Configuration
 		DOS - svgaline, vbeline, vgaline, vbe.
 		Linux - svgalib, fb, sdl, slang, curses.
 		Mac OS X - sdl.
-		Windows - svgawin, sdl.
+		Windows - sdl.
 
 	Options for Linux:
 		svgalib - SVGA generated graphics modes with the
@@ -561,14 +544,6 @@ Video Drivers Configuration
 		vbe - VBE graphics modes.
 
 	Options for Windows:
-		svgawin - SVGA generated graphics modes with the
-			SVGAWIN included library. To use this driver you
-			need to install the `svgawin.sys` driver with the
-			`svgawin.exe` command line utility.
-		svgawin/nv3_leg - SVGA legacy driver for nVidia boards.
-			If the new driver doesn't work try this one.
-		svgawin/savage_leg - SVGA legacy driver for S3 boards.
-			If the new driver doesn't work try this one.
 		sdl - SDL graphics and fake text modes.
 
 	Please note that to use the utilities `advv` and `advcfg` you
@@ -869,49 +844,6 @@ Video Drivers Configuration
 		yes - Divide the clock by 2.
 		no - Don't divide the clock (default).
  
-  svgawin Configuration Options
-	The following are the common video configuration options
-	available only for the `svgawin` Windows video driver.
-
-    device_svgawin_skipboard
-	Selects how many board skip in the video card detection. If you have
-	more than a video card on your system and the wrong one is
-	used you can force to skip an arbitrary number of video boards.
-
-	:device_svgawin_skipboard 0 | 1 | 2 | 3
-
-	Options:
-		0 - Don't skip any board (default).
-		1 - Skip 1 boards.
-		2 - Skip 2 boards.
-		3 - Skip 3 boards.
-
-	Examples:
-		:device_svgawin_skipboard 1
-
-    device_svgawin_stub
-	Selects how the driver uses the Windows graphics.
-
-	The use of this option is discouraged, it's present only for testing.
-
-	Options:
-		none - Don't use the Windows graphics support.
-		window - Create a stub window before setting the video mode.
-		fullscreen - Create a stub fullscreen window before setting
-			the video mode (default).
-
-    device_svgawin_divideclock
-	Divides the pixelclock using the VGA sequencer. It should help to support
-	lower pixel clocks on some boards.
-
-	The use of this option is discouraged, it's present only for testing.
-
-	:device_svgawin_divideclock yes | no
-
-	Options:
-		yes - Divide the clock by 2.
-		no - Don't divide the clock (default).
-
 Sound Drivers Configuration
     device_sound
 	Specify the sound-card.

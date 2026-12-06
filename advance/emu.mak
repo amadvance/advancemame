@@ -304,61 +304,6 @@ ADVANCEOBJS += \
 	$(OBJ)/advance/sdl/ksdl.o \
 	$(OBJ)/advance/sdl/msdl.o
 endif
-ifeq ($(CONF_LIB_SVGAWIN),yes)
-ADVANCEOBJDIRS += \
-	$(OBJ)/advance/svgalib \
-	$(OBJ)/advance/svgalib/ramdac \
-	$(OBJ)/advance/svgalib/clockchi \
-	$(OBJ)/advance/svgalib/drivers \
-	$(OBJ)/advance/svgalib/svgawin
-ADVANCECFLAGS += \
-	-DUSE_ADV_SVGALIB_WIN \
-	-I$(srcdir)/alien/svgalib \
-	-I$(srcdir)/alien/svgalib/clockchi \
-	-I$(srcdir)/alien/svgalib/ramdac \
-	-I$(srcdir)/alien/svgalib/drivers \
-	-I$(srcdir)/alien/svgalib/svgawin \
-	-DUSE_VIDEO_SVGAWIN
-ADVANCEOBJS += \
-	$(OBJ)/advance/windows/vsvgawin.o \
-	$(OBJ)/advance/svgalib/svgalib.o \
-	$(OBJ)/advance/svgalib/svgawin/svgawin.o \
-	$(OBJ)/advance/svgalib/accel.o \
-	$(OBJ)/advance/svgalib/vgaio.o \
-	$(OBJ)/advance/svgalib/vgammvga.o \
-	$(OBJ)/advance/svgalib/vgaregs.o \
-	$(OBJ)/advance/svgalib/vgarelvg.o \
-	$(OBJ)/advance/svgalib/drivers/apm.o \
-	$(OBJ)/advance/svgalib/drivers/ark.o \
-	$(OBJ)/advance/svgalib/drivers/banshee.o \
-	$(OBJ)/advance/svgalib/drivers/et6000.o \
-	$(OBJ)/advance/svgalib/drivers/g400.o \
-	$(OBJ)/advance/svgalib/drivers/pm2.o \
-	$(OBJ)/advance/svgalib/drivers/laguna.o \
-	$(OBJ)/advance/svgalib/drivers/millenni.o \
-	$(OBJ)/advance/svgalib/drivers/mx.o \
-	$(OBJ)/advance/svgalib/drivers/nv3.o \
-	$(OBJ)/advance/svgalib/drivers/nv319.o \
-	$(OBJ)/advance/svgalib/drivers/r128.o \
-	$(OBJ)/advance/svgalib/drivers/rage.o \
-	$(OBJ)/advance/svgalib/drivers/s3.o \
-	$(OBJ)/advance/svgalib/drivers/savage.o \
-	$(OBJ)/advance/svgalib/drivers/savage18.o \
-	$(OBJ)/advance/svgalib/drivers/sis.o \
-	$(OBJ)/advance/svgalib/drivers/trident.o \
-	$(OBJ)/advance/svgalib/drivers/renditio.o \
-	$(OBJ)/advance/svgalib/drivers/unichrom.o \
-	$(OBJ)/advance/svgalib/ramdac/ibmrgb52.o \
-	$(OBJ)/advance/svgalib/ramdac/attdacs.o \
-	$(OBJ)/advance/svgalib/ramdac/icw.o \
-	$(OBJ)/advance/svgalib/ramdac/normal.o \
-	$(OBJ)/advance/svgalib/ramdac/ramdac.o \
-	$(OBJ)/advance/svgalib/ramdac/s3dacs.o \
-	$(OBJ)/advance/svgalib/ramdac/sierra.o \
-	$(OBJ)/advance/svgalib/ramdac/btdacs.o \
-	$(OBJ)/advance/svgalib/ramdac/ics_gend.o \
-	$(OBJ)/advance/svgalib/clockchi/icd2061a.o
-endif
 ifeq ($(CONF_LIB_MCPN),yes)
 ADVANCECFLAGS += \
 	-DUSE_MOUSE_CPN
@@ -1083,9 +1028,7 @@ EMU_DOC_SRC = \
 	$(srcdir)/doc/advline.d \
 	$(srcdir)/doc/carddos.d \
 	$(srcdir)/doc/cardlinx.d \
-	$(srcdir)/doc/cardwin.d \
 	$(srcdir)/doc/install.d \
-	$(srcdir)/doc/svgawin.d \
 	$(srcdir)/doc/advdev.txt \
 	$(srcdir)/doc/advmame.txt \
 	$(srcdir)/doc/authors.txt \
@@ -1106,9 +1049,7 @@ EMU_DOC_SRC = \
 	$(srcdir)/doc/advline.txt \
 	$(srcdir)/doc/carddos.txt \
 	$(srcdir)/doc/cardlinx.txt \
-	$(srcdir)/doc/cardwin.txt \
 	$(srcdir)/doc/install.txt \
-	$(srcdir)/doc/svgawin.txt \
 	$(srcdir)/doc/advmenu.d \
 	$(srcdir)/doc/advdev.html \
 	$(srcdir)/doc/advmame.html \
@@ -1129,9 +1070,7 @@ EMU_DOC_SRC = \
 	$(srcdir)/doc/advline.html \
 	$(srcdir)/doc/carddos.html \
 	$(srcdir)/doc/cardlinx.html \
-	$(srcdir)/doc/cardwin.html \
 	$(srcdir)/doc/install.html \
-	$(srcdir)/doc/svgawin.html \
 	$(srcdir)/doc/advmenu.html \
 	$(srcdir)/doc/advdev.1 \
 	$(srcdir)/doc/advmame.1 \
@@ -1198,13 +1137,6 @@ EMU_DOC_BIN += \
 	$(DOCOBJ)/advj.html \
 	$(DOCOBJ)/advm.html
 endif
-ifeq ($(CONF_SYSTEM),windows)
-EMU_DOC_BIN += \
-	$(DOCOBJ)/svgawin.txt \
-	$(DOCOBJ)/cardwin.txt \
-	$(DOCOBJ)/svgawin.html \
-	$(DOCOBJ)/cardwin.html
-endif
 
 EMU_ROOT_BIN = \
 	$(OBJ)/advmame$(EXE) \
@@ -1257,8 +1189,6 @@ ifeq ($(CONF_LIB_DIRECT),yes)
 EMU_ROOT_BIN += \
 	$(VOBJ)/advv$(EXE) \
 	$(CFGOBJ)/advcfg$(EXE) \
-	$(srcdir)/alien/svgalib/svgawin/driver/svgawin.sys \
-	$(srcdir)/alien/svgalib/svgawin/install/svgawin.exe \
 	$(srcdir)/support/advmessv.bat \
 	$(srcdir)/support/advmessc.bat \
 	$(srcdir)/support/advmenuv.bat \
@@ -1315,14 +1245,6 @@ dist: $(DOCOBJ)/readme.txt $(DOCOBJ)/release.txt $(DOCOBJ)/history.txt $(DOCOBJ)
 	cp $(SVGALIBDRIVERS_SRC) $(EMU_DIST_DIR_SRC)/alien/svgalib/drivers
 	mkdir $(EMU_DIST_DIR_SRC)/alien/svgalib/svgados
 	cp $(SVGALIBSVGADOS_SRC) $(EMU_DIST_DIR_SRC)/alien/svgalib/svgados
-	mkdir $(EMU_DIST_DIR_SRC)/alien/svgalib/svgawin
-	cp $(SVGALIBSVGAWIN_SRC) $(EMU_DIST_DIR_SRC)/alien/svgalib/svgawin
-	mkdir $(EMU_DIST_DIR_SRC)/alien/svgalib/svgawin/sys
-	cp $(SVGALIBSVGAWINSYS_SRC) $(EMU_DIST_DIR_SRC)/alien/svgalib/svgawin/sys
-	mkdir $(EMU_DIST_DIR_SRC)/alien/svgalib/svgawin/install
-	cp $(SVGALIBSVGAWININSTALL_SRC) $(EMU_DIST_DIR_SRC)/alien/svgalib/svgawin/install
-	mkdir $(EMU_DIST_DIR_SRC)/alien/svgalib/svgawin/driver
-	cp $(SVGALIBSVGAWINDRIVER_SRC) $(EMU_DIST_DIR_SRC)/alien/svgalib/svgawin/driver
 	mkdir $(EMU_DIST_DIR_SRC)/alien/mpglib
 	cp $(MPGLIB_SRC) $(EMU_DIST_DIR_SRC)/alien/mpglib
 	mkdir $(EMU_DIST_DIR_SRC)/advance/v

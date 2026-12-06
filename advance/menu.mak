@@ -422,61 +422,6 @@ MENUOBJS += \
 	$(MENUOBJ)/sdl/msdl.o \
 	$(MENUOBJ)/sdl/jsdl.o
 endif
-ifeq ($(CONF_LIB_SVGAWIN),yes)
-MENUOBJDIRS += \
-	$(MENUOBJ)/svgalib \
-	$(MENUOBJ)/svgalib/ramdac \
-	$(MENUOBJ)/svgalib/clockchi \
-	$(MENUOBJ)/svgalib/drivers \
-	$(MENUOBJ)/svgalib/svgawin
-MENUCFLAGS += \
-	-DUSE_ADV_SVGALIB_WIN \
-	-I$(srcdir)/alien/svgalib \
-	-I$(srcdir)/alien/svgalib/clockchi \
-	-I$(srcdir)/alien/svgalib/ramdac \
-	-I$(srcdir)/alien/svgalib/drivers \
-	-I$(srcdir)/alien/svgalib/svgawin \
-	-DUSE_VIDEO_SVGAWIN
-MENUOBJS += \
-	$(MENUOBJ)/windows/vsvgawin.o \
-	$(MENUOBJ)/svgalib/svgalib.o \
-	$(MENUOBJ)/svgalib/svgawin/svgawin.o \
-	$(MENUOBJ)/svgalib/accel.o \
-	$(MENUOBJ)/svgalib/vgaio.o \
-	$(MENUOBJ)/svgalib/vgammvga.o \
-	$(MENUOBJ)/svgalib/vgaregs.o \
-	$(MENUOBJ)/svgalib/vgarelvg.o \
-	$(MENUOBJ)/svgalib/drivers/apm.o \
-	$(MENUOBJ)/svgalib/drivers/ark.o \
-	$(MENUOBJ)/svgalib/drivers/banshee.o \
-	$(MENUOBJ)/svgalib/drivers/et6000.o \
-	$(MENUOBJ)/svgalib/drivers/g400.o \
-	$(MENUOBJ)/svgalib/drivers/pm2.o \
-	$(MENUOBJ)/svgalib/drivers/laguna.o \
-	$(MENUOBJ)/svgalib/drivers/millenni.o \
-	$(MENUOBJ)/svgalib/drivers/mx.o \
-	$(MENUOBJ)/svgalib/drivers/nv3.o \
-	$(MENUOBJ)/svgalib/drivers/nv319.o \
-	$(MENUOBJ)/svgalib/drivers/r128.o \
-	$(MENUOBJ)/svgalib/drivers/rage.o \
-	$(MENUOBJ)/svgalib/drivers/s3.o \
-	$(MENUOBJ)/svgalib/drivers/savage.o \
-	$(MENUOBJ)/svgalib/drivers/savage18.o \
-	$(MENUOBJ)/svgalib/drivers/sis.o \
-	$(MENUOBJ)/svgalib/drivers/trident.o \
-	$(MENUOBJ)/svgalib/drivers/renditio.o \
-	$(MENUOBJ)/svgalib/drivers/unichrom.o \
-	$(MENUOBJ)/svgalib/ramdac/ibmrgb52.o \
-	$(MENUOBJ)/svgalib/ramdac/attdacs.o \
-	$(MENUOBJ)/svgalib/ramdac/icw.o \
-	$(MENUOBJ)/svgalib/ramdac/normal.o \
-	$(MENUOBJ)/svgalib/ramdac/ramdac.o \
-	$(MENUOBJ)/svgalib/ramdac/s3dacs.o \
-	$(MENUOBJ)/svgalib/ramdac/sierra.o \
-	$(MENUOBJ)/svgalib/ramdac/btdacs.o \
-	$(MENUOBJ)/svgalib/ramdac/ics_gend.o \
-	$(MENUOBJ)/svgalib/clockchi/icd2061a.o
-endif
 ifeq ($(CONF_LIB_FREETYPE),yes)
 MENUCFLAGS += \
 	$(FREETYPECFLAGS) \
@@ -658,13 +603,6 @@ MENU_DOC_BIN += \
 	$(DOCOBJ)/carddos.txt \
 	$(DOCOBJ)/carddos.html
 endif
-ifeq ($(CONF_SYSTEM),windows)
-MENU_DOC_BIN += \
-	$(DOCOBJ)/svgawin.txt \
-	$(DOCOBJ)/cardwin.txt \
-	$(DOCOBJ)/svgawin.html \
-	$(DOCOBJ)/cardwin.html
-endif
 
 MENU_ROOT_BIN = \
 	$(MENUOBJ)/advmenu$(EXE) \
@@ -685,8 +623,6 @@ MENU_ROOT_BIN += \
 endif
 ifeq ($(CONF_SYSTEM),windows)
 MENU_ROOT_BIN += \
-	$(srcdir)/alien/svgalib/svgawin/driver/svgawin.sys \
-	$(srcdir)/alien/svgalib/svgawin/install/svgawin.exe \
 	$(srcdir)/support/advmenuv.bat \
 	$(srcdir)/support/advmenuc.bat
 endif
@@ -732,14 +668,6 @@ distmenu:
 	cp $(SVGALIBDRIVERS_SRC) $(MENU_DIST_DIR_SRC)/alien/svgalib/drivers
 	mkdir $(MENU_DIST_DIR_SRC)/alien/svgalib/svgados
 	cp $(SVGALIBSVGADOS_SRC) $(MENU_DIST_DIR_SRC)/alien/svgalib/svgados
-	mkdir $(MENU_DIST_DIR_SRC)/alien/svgalib/svgawin
-	cp $(SVGALIBSVGAWIN_SRC) $(MENU_DIST_DIR_SRC)/alien/svgalib/svgawin
-	mkdir $(MENU_DIST_DIR_SRC)/alien/svgalib/svgawin/sys
-	cp $(SVGALIBSVGAWINSYS_SRC) $(MENU_DIST_DIR_SRC)/alien/svgalib/svgawin/sys
-	mkdir $(MENU_DIST_DIR_SRC)/alien/svgalib/svgawin/install
-	cp $(SVGALIBSVGAWININSTALL_SRC) $(MENU_DIST_DIR_SRC)/alien/svgalib/svgawin/install
-	mkdir $(MENU_DIST_DIR_SRC)/alien/svgalib/svgawin/driver
-	cp $(SVGALIBSVGAWINDRIVER_SRC) $(MENU_DIST_DIR_SRC)/alien/svgalib/svgawin/driver
 	mkdir $(MENU_DIST_DIR_SRC)/alien/mpglib
 	cp $(MPGLIB_SRC) $(MENU_DIST_DIR_SRC)/alien/mpglib
 	mkdir $(MENU_DIST_DIR_SRC)/advance/v

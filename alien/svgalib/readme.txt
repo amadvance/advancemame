@@ -1,4 +1,4 @@
-SVGALIB port to MSDOS and Windows.
+SVGALIB port to MSDOS.
 
 Copyright (C) 1999-2005 Andrea Mazzoleni
 
