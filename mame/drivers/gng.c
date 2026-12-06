@@ -2215,47 +2215,22 @@ static DRIVER_INIT( diamrun )
 
 
 
+/*
+    In MAME 0.287.
+*/
+
 GAME( 1985, gng,	  0,   gng, gng,	  0,	   ROT0, "Capcom", "Ghosts'n Goblins (World? set 1)", 0 )
 GAME( 1985, gnga,	  gng, gng, gng,	  0,	   ROT0, "Capcom", "Ghosts'n Goblins (World? set 2)", 0 )
 GAME( 1985, gngt,	  gng, gng, gng,	  0,	   ROT0, "Capcom (Taito America license)", "Ghosts'n Goblins (US)", 0 )
 GAME( 1985, makaimur, gng, gng, makaimur, 0,	   ROT0, "Capcom", "Makai-Mura (Japan)", 0 )
 GAME( 1985, makaimuc, gng, gng, makaimur, 0,	   ROT0, "Capcom", "Makai-Mura (Japan Revision C)", 0 )
 GAME( 1985, makaimug, gng, gng, makaimur, 0,	   ROT0, "Capcom", "Makai-Mura (Japan Revision G)", 0 )
+GAME( 1989, diamrun,  0,   gng, diamrun,  diamrun, ROT0, "KH Video", "Diamond Run", 0 )
+
 /*
- * Ghosts'n Goblins - Princess Prin Prin Edition (+ Enhanced Gameplay Edition)
- * Romhack by GoodLuckTrying (Wolfric) & Poody
- * https://romhackplaza.org/romhacks/ghostsn-goblins-princess-prin-prin-edition-enhanced-gameplay-edition-arcade-romhack
- *
- * Sprite and gameplay hack changing Arthur into Princess Prin Prin and vice versa.
- * Most enemies have been changed into monster girls.
- * Enhanced Edition introduces fluid crouching and smooth ladder climbing.
- */
-GAME( 2026, gngprincess, gng, gng, gng, 0, ROT0, "GoodLuckTrying", "Ghosts'n Goblins - Princess Prin Prin Edition (World? 1)", GAME_STANDALONE )
-GAME( 2026, gngprincessa, gngprincess, gng, gng, 0, ROT0, "GoodLuckTrying", "Ghosts'n Goblins - Princess Prin Prin Edition (World? 2)", 0 )
-GAME( 2026, gngprincessaenh, gngprincess, gng, gng, 0, ROT0, "GoodLuckTrying", "Ghosts'n Goblins - Princess Prin Prin Edition (Enhanced) (World? 2)", 0 )
-GAME( 2026, gngprincessb, gngprincess, gng, gng, 0, ROT0, "GoodLuckTrying", "Ghosts'n Goblins - Princess Prin Prin Edition (World? 3)", 0 )
-GAME( 2026, gngprincessbenh, gngprincess, gng, gng, 0, ROT0, "GoodLuckTrying", "Ghosts'n Goblins - Princess Prin Prin Edition (Enhanced) (World? 3)", 0 )
-GAME( 2026, gngprincessc, gngprincess, gng, gng, 0, ROT0, "GoodLuckTrying", "Ghosts'n Goblins - Princess Prin Prin Edition (World? 4)", 0 )
-GAME( 2026, gngprincesscenh, gngprincess, gng, gng, 0, ROT0, "GoodLuckTrying", "Ghosts'n Goblins - Princess Prin Prin Edition (Enhanced) (World? 4)", 0 )
-GAME( 2026, gngprincessenh, gngprincess, gng, gng, 0, ROT0, "GoodLuckTrying", "Ghosts'n Goblins - Princess Prin Prin Edition (Enhanced) (World? 1)", 0 )
-GAME( 2026, gngprincesst, gngprincess, gng, gng, 0, ROT0, "GoodLuckTrying", "Ghosts'n Goblins - Princess Prin Prin Edition (US)", 0 )
-GAME( 2026, gngprincesstenh, gngprincess, gng, gng, 0, ROT0, "GoodLuckTrying", "Ghosts'n Goblins - Princess Prin Prin Edition (Enhanced) (US)", 0 )
-GAME( 2026, makprincess, gng, gng, makaimur, 0, ROT0, "GoodLuckTrying", "Makaimura - Princess Prin Prin Edition", GAME_STANDALONE )
-GAME( 2026, makprincessb, makprincess, gng, makaimur, 0, ROT0, "GoodLuckTrying", "Makaimura - Princess Prin Prin Edition (Japan revision B)", 0 )
-GAME( 2026, makprincessbenh, makprincess, gng, makaimur, 0, ROT0, "GoodLuckTrying", "Makaimura - Princess Prin Prin Edition (Enhanced) (Japan revision B)", 0 )
-GAME( 2026, makprincessc, makprincess, gng, makaimur, 0, ROT0, "GoodLuckTrying", "Makaimura - Princess Prin Prin Edition (Japan revision C)", 0 )
-GAME( 2026, makprincesscenh, makprincess, gng, makaimur, 0, ROT0, "GoodLuckTrying", "Makaimura - Princess Prin Prin Edition (Enhanced) (Japan revision C)", 0 )
-GAME( 2026, makprincessenh, makprincess, gng, makaimur, 0, ROT0, "GoodLuckTrying", "Makaimura - Princess Prin Prin Edition (Enhanced)", 0 )
-GAME( 2026, makprincessg, makprincess, gng, makaimur, 0, ROT0, "GoodLuckTrying", "Makaimura - Princess Prin Prin Edition (Japan revision G)", 0 )
-GAME( 2026, makprincessgenh, makprincess, gng, makaimur, 0, ROT0, "GoodLuckTrying", "Makaimura - Princess Prin Prin Edition (Enhanced) (Japan revision G)", 0 )
-/*
- * Ghosts'n Goblins - Knight/Maiden Artoria Edition (+ Enhanced Gameplay Edition)
- * Romhack by GoodLuckTrying (Wolfric) & Poody
- * https://romhackplaza.org/romhacks/ghostsn-goblins-knightmaiden-artoria-edition-enhanced-gameplay-edition-arcade-romhack
- *
- * Sprite and gameplay hack changing Arthur into Artoria (Knight or Maiden).
- * Enhanced Edition introduces fluid crouching and smooth ladder climbing.
- */
+    In HBMAME 0.289.4, not in MAME 0.287.
+*/
+
 GAME( 2026, gngmaiden, gng, gng, gng, 0, ROT0, "GoodLuckTrying / Poody", "Ghosts'n Goblins - Maiden Artoria Edition (World? 1)", GAME_STANDALONE )
 GAME( 2026, gngknight, gng, gng, gng, 0, ROT0, "GoodLuckTrying / Poody", "Ghosts'n Goblins - Knight Artoria Edition (World? 1)", GAME_STANDALONE )
 GAME( 2026, gngmaidena, gngmaiden, gng, gng, 0, ROT0, "GoodLuckTrying / Poody", "Ghosts'n Goblins - Maiden Artoria Edition (World? 2)", 0 )
@@ -2292,5 +2267,27 @@ GAME( 2026, makmaidencenh, gngmaiden, gng, makaimur, 0, ROT0, "GoodLuckTrying / 
 GAME( 2026, makknightcenh, gngknight, gng, makaimur, 0, ROT0, "GoodLuckTrying / Poody", "Makaimura - Knight Artoria Edition (Enhanced) (Japan revision C)", 0 )
 GAME( 2026, makmaidengenh, gngmaiden, gng, makaimur, 0, ROT0, "GoodLuckTrying / Poody", "Makaimura - Maiden Artoria Edition (Enhanced) (Japan revision G)", 0 )
 GAME( 2026, makknightgenh, gngknight, gng, makaimur, 0, ROT0, "GoodLuckTrying / Poody", "Makaimura - Knight Artoria Edition (Enhanced) (Japan revision G)", 0 )
-GAME( 1989, diamrun,  0,   gng, diamrun,  diamrun, ROT0, "KH Video", "Diamond Run", 0 )
+
+/*
+    Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4.
+*/
+
+GAME( 2026, gngprincess, gng, gng, gng, 0, ROT0, "GoodLuckTrying", "Ghosts'n Goblins - Princess Prin Prin Edition (World? 1)", GAME_STANDALONE )
+GAME( 2026, gngprincessa, gngprincess, gng, gng, 0, ROT0, "GoodLuckTrying", "Ghosts'n Goblins - Princess Prin Prin Edition (World? 2)", 0 )
+GAME( 2026, gngprincessaenh, gngprincess, gng, gng, 0, ROT0, "GoodLuckTrying", "Ghosts'n Goblins - Princess Prin Prin Edition (Enhanced) (World? 2)", 0 )
+GAME( 2026, gngprincessb, gngprincess, gng, gng, 0, ROT0, "GoodLuckTrying", "Ghosts'n Goblins - Princess Prin Prin Edition (World? 3)", 0 )
+GAME( 2026, gngprincessbenh, gngprincess, gng, gng, 0, ROT0, "GoodLuckTrying", "Ghosts'n Goblins - Princess Prin Prin Edition (Enhanced) (World? 3)", 0 )
+GAME( 2026, gngprincessc, gngprincess, gng, gng, 0, ROT0, "GoodLuckTrying", "Ghosts'n Goblins - Princess Prin Prin Edition (World? 4)", 0 )
+GAME( 2026, gngprincesscenh, gngprincess, gng, gng, 0, ROT0, "GoodLuckTrying", "Ghosts'n Goblins - Princess Prin Prin Edition (Enhanced) (World? 4)", 0 )
+GAME( 2026, gngprincessenh, gngprincess, gng, gng, 0, ROT0, "GoodLuckTrying", "Ghosts'n Goblins - Princess Prin Prin Edition (Enhanced) (World? 1)", 0 )
+GAME( 2026, gngprincesst, gngprincess, gng, gng, 0, ROT0, "GoodLuckTrying", "Ghosts'n Goblins - Princess Prin Prin Edition (US)", 0 )
+GAME( 2026, gngprincesstenh, gngprincess, gng, gng, 0, ROT0, "GoodLuckTrying", "Ghosts'n Goblins - Princess Prin Prin Edition (Enhanced) (US)", 0 )
+GAME( 2026, makprincess, gng, gng, makaimur, 0, ROT0, "GoodLuckTrying", "Makaimura - Princess Prin Prin Edition", GAME_STANDALONE )
+GAME( 2026, makprincessb, makprincess, gng, makaimur, 0, ROT0, "GoodLuckTrying", "Makaimura - Princess Prin Prin Edition (Japan revision B)", 0 )
+GAME( 2026, makprincessbenh, makprincess, gng, makaimur, 0, ROT0, "GoodLuckTrying", "Makaimura - Princess Prin Prin Edition (Enhanced) (Japan revision B)", 0 )
+GAME( 2026, makprincessc, makprincess, gng, makaimur, 0, ROT0, "GoodLuckTrying", "Makaimura - Princess Prin Prin Edition (Japan revision C)", 0 )
+GAME( 2026, makprincesscenh, makprincess, gng, makaimur, 0, ROT0, "GoodLuckTrying", "Makaimura - Princess Prin Prin Edition (Enhanced) (Japan revision C)", 0 )
+GAME( 2026, makprincessenh, makprincess, gng, makaimur, 0, ROT0, "GoodLuckTrying", "Makaimura - Princess Prin Prin Edition (Enhanced)", 0 )
+GAME( 2026, makprincessg, makprincess, gng, makaimur, 0, ROT0, "GoodLuckTrying", "Makaimura - Princess Prin Prin Edition (Japan revision G)", 0 )
+GAME( 2026, makprincessgenh, makprincess, gng, makaimur, 0, ROT0, "GoodLuckTrying", "Makaimura - Princess Prin Prin Edition (Enhanced) (Japan revision G)", 0 )
 

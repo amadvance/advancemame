@@ -3100,14 +3100,16 @@ static DRIVER_INIT( cartfury )
  *
  *************************************/
 
+/*
+    In MAME 0.287.
+*/
+
 /* Vegas + Vegas SIO + Voodoo 2 */
 GAME( 1998, gauntleg, 0,        vegas,    gauntleg, gauntleg, ROT0, "Atari Games",  "Gauntlet Legends (version 1.6)", 0 )
-GAME( 1998, gauntl12, gauntleg, vegas,    gauntleg, gauntleg, ROT0, "Atari Games",  "Gauntlet Legends (version 1.2)", GAME_NO_SOUND )
 GAME( 1998, tenthdeg, 0,        tenthdeg, tenthdeg, tenthdeg, ROT0, "Atari Games",  "Tenth Degree", 0 )
 
 /* Durango + Vegas SIO + Voodoo 2 */
 GAME( 1999, gauntdl,  0,        vegas,    gauntdl,  gauntdl,  ROT0, "Midway Games", "Gauntlet Dark Legacy (version DL 2.52)", 0 )
-GAME( 1999, gauntd24, gauntdl,  vegas,    gauntdl,  gauntdl,  ROT0, "Midway Games", "Gauntlet Dark Legacy (version DL 2.4)", 0 )
 GAME( 1999, warfa,    0,        vegas250, warfa,    warfa,    ROT0, "Atari Games",  "War: Final Assault (GUTS 1.3 Apr 20 1999, GAME Apr 20 1999)", 0 )
 
 /* Durango + DSIO + Voodoo 2 */
@@ -3126,3 +3128,11 @@ GAME( 1998, sf2049te, sf2049,   denver,   sf2049te, sf2049te, ROT0, "Atari Games
 
 /* Durango + Vegas SIO + Voodoo 3 */
 GAME( 2000, cartfury, 0,        vegasv3,  cartfury, cartfury, ROT0, "Midway Games", "CART Fury Championship Racing (ver 1.00)", 0 )
+
+/*
+    In MAME 0.287, but with a different set: other dumps, other CHDs, or
+    the MAME ROMs combined differently. Same game and version as in MAME.
+*/
+
+GAME( 1998, gauntl12, gauntleg, vegas,    gauntleg, gauntleg, ROT0, "Atari Games",  "Gauntlet Legends (version 1.2)", GAME_NO_SOUND )
+GAME( 1999, gauntd24, gauntdl,  vegas,    gauntdl,  gauntdl,  ROT0, "Midway Games", "Gauntlet Dark Legacy (version DL 2.4)", 0 )

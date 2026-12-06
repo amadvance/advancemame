@@ -4562,6 +4562,10 @@ ROM_START( pltkidsa ) /* Pilot Kids, Model 2A, 317-5044-COM */
 	MODEL2A_VID_BOARD
 ROM_END
 
+/*
+    In MAME 0.287.
+*/
+
 GAME( 1994, vf2,  0,   model2a, vf2, vf2, ROT0, "Sega", "Virtua Fighter 2 (Version 2.1)", 0 )
 GAME( 1994, vf2b, vf2, model2a, vf2, vf2, ROT0, "Sega", "Virtua Fighter 2 (Revision B)", 0 )
 GAME( 1994, vf2a, vf2, model2a, vf2, vf2, ROT0, "Sega", "Virtua Fighter 2 (Revision A)", 0 )
@@ -7199,7 +7203,6 @@ GAME( 1997, zerogunj,  zerogun,  model2b,      zerogun,  zerogun,  ROT0, "Psikyo
 GAME( 1997, zerogunaj, zerogun,  model2a,      zerogun,  zeroguna, ROT0, "Psikyo", "Zero Gunner (Japan, Model 2A)", 0 )
 GAME( 1995, fvipers,   0,        model2b,      vf2,      model2b,  ROT0, "Sega",   "Fighting Vipers (Revision D)", 0 )
 GAME( 1995, fvipersb,  fvipers,  model2b,      vf2,      model2b,  ROT0, "Sega",   "Fighting Vipers (Revision B)", 0 )
-GAME( 1995, fvipersa,  fvipers,  model2b,      vf2,      model2b,  ROT0, "Sega",   "Fighting Vipers (Revision A)", 0 )
 GAME( 1995, von,       0,        model2b,      von,      von,       ROT0, "Sega",   "Cyber Troopers Virtual-On - Twin (Export)", 0 )
 GAME( 1995, vonu,      von,      model2b,      von,      von,       ROT0, "Sega",   "Cyber Troopers Virtual-On - Twin (USA, Revision B)", 0 )
 GAME( 1995, vonj,      von,      model2b,      von,      von,       ROT0, "Sega",   "Cyber Troopers Virtual-On - Twin (Japan, Revision B)", 0 )
@@ -7238,3 +7241,9 @@ GAME( 1997, topskatru,  topskatr, model2c_dsb2, topskatr, topskatr,  ROT0, "Sega
 GAME( 1997, topskatruo, topskatr, model2c_dsb2, topskatr, topskatr,  ROT0, "Sega",   "Top Skater (USA)", 0 )
 GAME( 1997, topskatrj,  topskatr, model2c_dsb2, topskatr, topskatr,  ROT0, "Sega",   "Top Skater (Japan)", 0 )
 GAME( 1998, dynamcopc,  dynamcop, model2c, vf2,      dynamcopc, ROT0, "Sega",   "Dynamite Cop (USA, Model 2C)", 0 )
+
+/*
+    Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4.
+*/
+
+GAME( 1995, fvipersa,  fvipers,  model2b,      vf2,      model2b,  ROT0, "Sega",   "Fighting Vipers (Revision A)", 0 )

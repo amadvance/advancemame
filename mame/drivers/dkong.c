@@ -3925,6 +3925,10 @@ static DRIVER_INIT( dkongx )
 	memory_set_bank(2, 0);
 }
 
+/*
+    In MAME 0.287.
+*/
+
 GAME( 1980, radarscp, 0,        radarscp, dkong,    radarscp, ROT90, "Nintendo", "Radar Scope", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE )
 
 GAME( 1981, dkong,    0,        dkong,    dkong,    0,        ROT90, "Nintendo of America", "Donkey Kong (US set 1)", GAME_SUPPORTS_SAVE )
@@ -3966,6 +3970,10 @@ GAME( 1985, spcfrcii, 0,	spclforc, spclforc, 0,        ROT90, "Senko Industries 
 
 GAME( 1984, drakton,  0,        drakton,  drakton,  drakton,  ROT90, "Epos Corporation", "Drakton (DK conversion)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE )
 GAME( 1985, strtheat, 0,        strtheat, strtheat, strtheat, ROT90, "Epos Corporation", "Street Heat (set 1, newer?)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE )
+
+/*
+    In HBMAME 0.289.4, not in MAME 0.287.
+*/
 
 GAME( 2024, dkong21,   dkong,    dkong,    dkong,    0,        ROT90, "Paul Goes", "Donkey Kong Pacman Crossover v1.00 (2024-01-17)", GAME_SUPPORTS_SAVE | GAME_STANDALONE )
 GAME( 2026, dkong25,   dkong,    dkong,    dkong,    0,        ROT90, "Paul Goes", "Donkey Kong (Bowser's Takeover v1.00)", GAME_SUPPORTS_SAVE | GAME_STANDALONE )

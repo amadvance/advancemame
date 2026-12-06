@@ -1458,6 +1458,10 @@ ROM_END
  *
  *************************************/
 
+/*
+    In MAME 0.287.
+*/
+
 GAME( 1992, mk,       0,       tunit_adpcm, mk,       mktunit,  ROT0, "Midway",   "Mortal Kombat (rev 5.0 T-Unit 03/19/93)", 0 )
 GAME( 1992, mkr4,     mk,      tunit_adpcm, mk,       mktunit,  ROT0, "Midway",   "Mortal Kombat (rev 4.0 T-Unit 02/11/93)", 0 )
 
@@ -1477,6 +1481,10 @@ GAME( 1994, nbajamte, 0,         tunit_adpcm, nbajamte, nbajamte, ROT0, "Midway"
 GAME( 1994, nbajamt1, nbajamte, tunit_adpcm, nbajamte, nbajamte, ROT0, "Midway",   "NBA Jam TE (rev 1.0 01/17/94)", 0 )
 GAME( 1994, nbajamt2, nbajamte, tunit_adpcm, nbajamte, nbajamte, ROT0, "Midway",   "NBA Jam TE (rev 2.0 01/28/94)", 0 )
 GAME( 1994, nbajamt3, nbajamte, tunit_adpcm, nbajamte, nbajamte, ROT0, "Midway",   "NBA Jam TE (rev 3.0 03/04/94)", 0 )
+
+/*
+    In HBMAME 0.289.4, not in MAME 0.287.
+*/
 
 GAME( 2020, mk07,      mk,       tunit_adpcm,  mk,       mktunit,  ROT0, "Zpaul2fresh8", "Mortal Kombat Plus (v5.0.0741)", 0 )
 GAME( 2017, mk2s03,    mk2,      tunit_dcs,    mk2,      mk2,      ROT0, "mortalkombatplus.com", "Mortal Kombat II (2.8.0 plus beta 1, 2017-09-24)", 0 )

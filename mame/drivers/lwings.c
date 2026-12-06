@@ -1657,10 +1657,13 @@ ROM_START( fball )
 	ROM_COPY( REGION_SOUND1, 0x40000, 0x00000, 0x40000 )
 ROM_END
 
+/*
+    In MAME 0.287.
+*/
+
 GAME( 1985, sectionz, 0,        lwings,   sectionz, 0, ROT0,  "Capcom", "Section Z (set 1)", 0 )
 GAME( 1985, sctionza, sectionz, lwings,   sectionz, 0, ROT0,  "Capcom", "Section Z (set 2)", 0 )
 GAME( 1986, lwings,   0,        lwings,   lwings,   0, ROT90, "Capcom", "Legendary Wings (US set 1)", 0 )
-GAME( 1986, lwings2,  lwings,   lwings,   lwings,   0, ROT90, "Capcom", "Legendary Wings (US set 2)", 0 )
 GAME( 1986, lwingsjp, lwings,   lwings,   lwings,   0, ROT90, "Capcom", "Ares no Tsubasa (Japan)", 0 )
 GAME( 1986, trojan,   0,        trojan,   trojanls, 0, ROT0,  "Capcom", "Trojan (US)", 0 )
 GAME( 1986, trojanr,  trojan,   trojan,   trojan,   0, ROT0,  "Capcom (Romstar license)", "Trojan (Romstar)", 0 )
@@ -1669,3 +1672,10 @@ GAME( 1987, avengers, 0,        avengers, avengers, 0, ROT90, "Capcom", "Avenger
 GAME( 1987, avenger2, avengers, avengers, avengers, 0, ROT90, "Capcom", "Avengers (US set 2)", 0 )
 GAME( 1987, buraiken, avengers, avengers, avengers, 0, ROT90, "Capcom", "Hissatsu Buraiken (Japan)", 0 )
 GAME( 1992, fball,    0,        fball,    fball,    0, ROT0,  "FM Work", "Fire Ball (FM Work)", 0 )
+
+/*
+    In MAME 0.287, but with a different set: other dumps, other CHDs, or
+    the MAME ROMs combined differently. Same game and version as in MAME.
+*/
+
+GAME( 1986, lwings2,  lwings,   lwings,   lwings,   0, ROT90, "Capcom", "Legendary Wings (US set 2)", 0 )

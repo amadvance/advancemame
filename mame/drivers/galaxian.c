@@ -6859,6 +6859,10 @@ ROM_START( sbhoei )
 	ROM_LOAD( "colrom.bin", 0x0000, 0x0020, CRC(6a0c7d87) SHA1(140335d85c67c75b65689d4e76d29863c209cf32) )
 ROM_END
 
+/*
+    In MAME 0.287.
+*/
+
 GAME( 1979, galaxian, 0,        galaxian, galaxian, 0,        ROT90,  "Namco", "Galaxian (Namco set 1)", GAME_SUPPORTS_SAVE )
 GAME( 1979, galaxiaj, galaxian, galaxian, superg,   0,        ROT90,  "Namco", "Galaxian (Namco set 2)", GAME_SUPPORTS_SAVE )
 GAME( 1979, galmidw,  galaxian, galaxian, galaxian, 0,        ROT90,  "[Namco] (Midway license)", "Galaxian (Midway)", GAME_SUPPORTS_SAVE )
@@ -6873,8 +6877,6 @@ GAME( 1979, swarm,    galaxian, galaxian, swarm,    0,        ROT90,  "hack", "S
 GAME( 1979, zerotime, galaxian, galaxian, zerotime, 0,        ROT90,  "Petaco S.A.", "Zero Time", GAME_SUPPORTS_SAVE )
 GAME( 1979, starfght, galaxian, galaxian, swarm,    0,        ROT90,  "Jeutel", "Star Fighter", GAME_SUPPORTS_SAVE )
 GAME( 19??, tst_galx, galaxian, galaxian, galaxian, 0,        ROT90,  "Test ROM", "Galaxian Test ROM", GAME_SUPPORTS_SAVE )
-GAME( 2022, pandajump,  0,        galaxian, galaxian, 0,        ROT90,  "Ben Larson", "Panda Jump (set 1)", GAME_SUPPORTS_SAVE )
-GAME( 2022, pandajump2, pandajump,galaxian, galaxian, 0,        ROT90,  "Ben Larson", "Panda Jump (set 2)", GAME_SUPPORTS_SAVE )
 GAME( 1981, gmgalax,  0,        gmgalax,  gmgalax,  gmgalax,  ROT90,  "bootleg", "Ghostmuncher Galaxian (bootleg)", GAME_SUPPORTS_SAVE )
 GAME( 19??, pisces,   0,        pisces,   pisces,   pisces,	  ROT90,  "Subelectro", "Pisces", GAME_SUPPORTS_SAVE )
 GAME( 19??, piscesb,  pisces,   pisces,   piscesb,  pisces,   ROT90,  "bootleg", "Pisces (bootleg)", GAME_SUPPORTS_SAVE )
@@ -6957,3 +6959,10 @@ GAME( 19??, chewing,  luctoday, galaxian, luctoday, 0,        ROT90,  "unknown",
 GAME( 1982, monsterz, 0, monsterz, monsterz, monsterz, ORIENTATION_FLIP_X, "Nihon Game", "Monster Zero (set 1)", GAME_SUPPORTS_SAVE )
 GAME( 1982, namenayo, 0, namenayo, namenayo, namenayo, ROT0, "Cat's", "Namennayo (Japan)", GAME_SUPPORTS_SAVE )
 GAME( 1980, sbhoei, 0, sbhoei, sbhoei, sbhoei, ROT90, "Hoei", "Space Battle (Hoei, set 1)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE )
+
+/*
+    In HBMAME 0.289.4, not in MAME 0.287.
+*/
+
+GAME( 2022, pandajump,  0,        galaxian, galaxian, 0,        ROT90,  "Ben Larson", "Panda Jump (set 1)", GAME_SUPPORTS_SAVE )
+GAME( 2022, pandajump2, pandajump,galaxian, galaxian, 0,        ROT90,  "Ben Larson", "Panda Jump (set 2)", GAME_SUPPORTS_SAVE )

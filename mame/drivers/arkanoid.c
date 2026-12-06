@@ -871,6 +871,10 @@ static DRIVER_INIT( tetrsark )
 
 /* Game Drivers */
 
+/*
+    In MAME 0.287.
+*/
+
 GAME( 1986, arkanoid, 0,        arkanoid, arkanoid, 0,       ROT90, "Taito Corporation Japan", "Arkanoid (World, older)", GAME_SUPPORTS_SAVE )
 GAME( 1986, arkanoidu, arkanoid, arkanoid, arkanoid, 0,       ROT90, "Taito America Corporation (Romstar license)", "Arkanoid (US, newer)", GAME_SUPPORTS_SAVE )
 GAME( 1986, arkanoiduo, arkanoid, arkanoid, arkanoid, 0,       ROT90, "Taito America Corporation (Romstar license)", "Arkanoid (US, older)", GAME_SUPPORTS_SAVE )
@@ -886,5 +890,9 @@ GAME( 1987, arkatour, 0,        arkanoid, arkanoid, 0,       ROT90, "Taito Ameri
 GAME( 19??, tetrsark, 0,        bootleg,  tetrsark, tetrsark,ROT0,  "D.R. Korea", "Tetris (D.R. Korea, set 1, encrypted)", GAME_SUPPORTS_SAVE )
 GAME( 2023, cruisin5, 0,        cruisin5,  cruisin5, 0,       ROT90, "Abyss", "Cruisin 5: Cruise Back", GAME_SUPPORTS_SAVE )
 GAME( 1993, brixian,  0,        brixian,  brixian,  brixian, ROT0, "Cheil Computer System", "Brixian", GAME_SUPPORTS_SAVE )
+
+/*
+    In HBMAME 0.289.4, not in MAME 0.287.
+*/
 
 GAME( 2000, akgcdx, arkanoid, bootleg, akgcdx, akgcdx, ROT90, "hack", "Arkanoid Deluxe (Game Corporation)", 0 )

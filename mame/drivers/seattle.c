@@ -3074,6 +3074,10 @@ static DRIVER_INIT( hyprdriv )
  *
  *************************************/
 
+/*
+    In MAME 0.287.
+*/
+
 /* Atari */
 GAME( 1996, wg3dh,    0,        phoenixsa,  wg3dh,    wg3dh,    ROT0, "Atari Games",  "Wayne Gretzky's 3D Hockey", 0 )
 GAME( 1996, mace,     0,        seattle150, mace,     mace,     ROT0, "Atari Games",  "Mace: The Dark Age (boot ROM 1.0ce, HDD 1.0b)", 0 )
@@ -3081,9 +3085,7 @@ GAME( 1997, macea,    mace,     seattle150, mace,     mace,     ROT0, "Atari Gam
 GAME( 1996, sfrush,   0,        flagstaff,  sfrush,   sfrush,   ROT0, "Atari Games",  "San Francisco Rush", 0 )
 GAME( 1997, sfrushrk, 0,        flagstaff,  sfrushrk, sfrushrk, ROT0, "Atari Games",  "San Francisco Rush: The Rock (boot rom L 1.0, GUTS Oct 6 1997 / MAIN Oct 16 1997)", 0 )
 GAME( 1998, calspeed, 0,        seattle150, calspeed, calspeed, ROT0, "Atari Games",  "California Speed (Version 2.1a, 4/17/98)", 0 )
-GAME( 1998, calspeda, calspeed, seattle150, calspeed, calspeed, ROT0, "Atari Games",  "California Speed (Version 1.0r7a 3/4/98)", 0 )
 GAME( 1998, vaportrx, 0,        vaportrx,   vaportrx, vaportrx, ROT0, "Atari Games",  "Vapor TRX", 0 )
-GAME( 1998, vaportrp, vaportrx, vaportrx,   vaportrx, vaportrx, ROT0, "Atari Games",  "Vapor TRX (prototype)", 0 )
 
 /* Midway */
 GAME( 1997, biofreak, 0,        biofreak,   biofreak, biofreak, ROT0, "Midway Games", "BioFreaks (prototype)", 0 )
@@ -3093,3 +3095,11 @@ GAME( 1998, blitz99,  0,        seattle150, blitz99,  blitz99,  ROT0, "Midway Ga
 GAME( 1999, blitz2k,  0,        seattle150, blitz99,  blitz2k,  ROT0, "Midway Games", "NFL Blitz 2000 Gold Edition (ver 1.2, Sep 22 1999)", 0 )
 GAME( 1998, carnevil, 0,        carnevil,   carnevil, carnevil, ROT0, "Midway Games", "CarnEvil", 0 )
 GAME( 1998, hyprdriv, 0,        seattle200, hyprdriv, hyprdriv, ROT0, "Midway Games", "Hyperdrive", 0 )
+
+/*
+    In MAME 0.287, but with a different set: other dumps, other CHDs, or
+    the MAME ROMs combined differently. Same game and version as in MAME.
+*/
+
+GAME( 1998, calspeda, calspeed, seattle150, calspeed, calspeed, ROT0, "Atari Games",  "California Speed (Version 1.0r7a 3/4/98)", 0 )
+GAME( 1998, vaportrp, vaportrx, vaportrx,   vaportrx, vaportrx, ROT0, "Atari Games",  "Vapor TRX (prototype)", 0 )
