@@ -1,5 +1,5 @@
 // license:BSD-3-Clause
-// copyright-holders:zanac
+// copyright-holders:zanac, Andrea Mazzoleni
 /***************************************************************************
 
     sh2jit.c
@@ -43,6 +43,14 @@
     sh2_jit_ram_written), and a state load.
 
 ***************************************************************************/
+
+/*
+    Differences from MAME:
+
+    Not in MAME, which translates the SH-2 code with its UML recompiler
+    (src/devices/cpu/sh). This recompiler is built on sljit and keeps the
+    cycle timing of the interpreter.
+*/
 
 /* the sljit build shared by the recompilers decides where this one runs */
 #include "sljit_mame.h"

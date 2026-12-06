@@ -1,5 +1,5 @@
 // license:BSD-3-Clause
-// copyright-holders:Aaron Giles
+// copyright-holders:Aaron Giles, Andrea Mazzoleni
 
 /*************************************************************************
 
@@ -175,6 +175,17 @@ bits(7:4) and bit(24)), X, and Y:
     new mode is taken at the buffer swap, so every displayed frame is
     rendered with a single mode. The mode is sampled in the triangles when
     they are queued, so the switch doesn't wait for the rendering.
+    The table of the specialized rasterizers is the MAME one before the 2021
+    rewrite, merged with the AdvanceMAME entries and with the ones profiled
+    on nbashowt, cartfury, sf2049, sfrush and hangplt.
+    The rasterizers clip the scanlines before the pixel loop, skip the
+    blending of the opaque pixels and the texture combination of the
+    identity equations, reuse the perspective lookup across the scanlines
+    where its input is constant, and filter the textures and interpolate the
+    colors with SSE2 and NEON (voodsimd.h).
+    The pipelined LFB writes store the depth as written, without the W/Z
+    conversion and the depth bias, else the Golden Tee Fore! golfer fails
+    the depth test and disappears.
 */
 
 #ifndef EXPAND_RASTERIZERS

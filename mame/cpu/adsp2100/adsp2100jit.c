@@ -1,5 +1,5 @@
 // license:BSD-3-Clause
-// copyright-holders:Aaron Giles
+// copyright-holders:Aaron Giles, Andrea Mazzoleni
 /***************************************************************************
 
     adsp2100jit.c
@@ -31,6 +31,12 @@
     same functions with fast = 0.
 
 ***************************************************************************/
+
+/*
+    Differences from MAME:
+
+    Not in MAME, which runs the ADSP-2100 family only with the interpreter.
+*/
 
 #if ADSP2100_JIT_SUPPORTED
 

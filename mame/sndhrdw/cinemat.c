@@ -1,5 +1,5 @@
 // license:BSD-3-Clause
-// copyright-holders:Aaron Giles
+// copyright-holders:Aaron Giles, Andrea Mazzoleni
 /***************************************************************************
 
     Cinematronics vector hardware
@@ -15,6 +15,16 @@
     Bugs: Sometimes the death explosion (small explosion) does not trigger.
 
 ***************************************************************************/
+
+/*
+    Differences from MAME:
+
+    Speed Freak and Boxing Bugs are synthesized here: MAME emulates their
+    sound boards with netlists (nl_speedfrk.cpp, nl_boxingb.cpp). Speed
+    Freak approximates the counter and noise outputs, without the analog
+    mixing. Boxing Bugs follows the digital wiring of the netlist, with
+    approximations of its analog voices.
+*/
 
 #include "driver.h"
 #include "cpu/ccpu/ccpu.h"

@@ -1,5 +1,5 @@
 // license:BSD-3-Clause
-// copyright-holders:David Haywood, Paul Priest, Luca Elia, Andrea Bogazzi
+// copyright-holders:David Haywood, Paul Priest, Luca Elia, Andrea Bogazzi, Andrea Mazzoleni
 /* Jaleco MegaSystem 32
 
  Ported from current MAME (ms32.cpp: David Haywood, Paul Priest, Andrea Bogazzi).
@@ -468,8 +468,26 @@ Notes from Charles MacDonald
 
 /********** BITS & PIECES **********/
 
-/* Backported hardware and video implementation.
-   Keep the existing ROM sets and YMF271 sound core. */
+/*
+    Differences from MAME:
+
+    The YMF271 is the 0.106 sound core, and the screen timing is fixed at
+    384 x 263 with 320 x 224 visible: the CRTC setups that differ are only
+    logged.
+
+    The CPUs are held until the first VBLANK, as MAME starts the machine at
+    the start of VBLANK, so the sound CPU runs in the same phase of the main
+    CPU frame. The interrupt line changes are queued only when the line
+    really changes, and the V70 ack of its last pending level drops the line
+    at once, as the core applies the line changes at the next timeslice.
+
+    The F1 Super Battle math coprocessors (jalfpu) run a routine to its halt
+    as soon as the host starts it, and raise the end of routine interrupt
+    after the time it takes.
+
+    The idle loops that poll RAM for the next interrupt are run at once by
+    the V60 core (v60_set_idle_loops), with the same counters and cycles.
+*/
 
 #include "driver.h"
 #include "state.h"

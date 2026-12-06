@@ -1,5 +1,5 @@
 // license:BSD-3-Clause
-// copyright-holders:Aaron Giles
+// copyright-holders:Aaron Giles, Andrea Mazzoleni
 /***************************************************************************
 
     mips3jit.h
@@ -8,6 +8,12 @@
     and built once for all the recompilers.
 
 ***************************************************************************/
+
+/*
+    Differences from MAME:
+
+    Not in MAME, which doesn't use sljit.
+*/
 
 #ifndef MIPS3JIT_H
 #define MIPS3JIT_H

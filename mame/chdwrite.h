@@ -1,5 +1,5 @@
 // license:BSD-3-Clause
-// copyright-holders:Aaron Giles
+// copyright-holders:Aaron Giles, Andrea Mazzoleni
 /***************************************************************************
 
     chdwrite.h
@@ -7,6 +7,12 @@
     Uncompressed CHD v5 differencing and writable image support
 
 ***************************************************************************/
+
+/*
+    Differences from MAME:
+
+    See chdwrite.c.
+*/
 
 #ifndef __CHDWRITE_H__
 #define __CHDWRITE_H__

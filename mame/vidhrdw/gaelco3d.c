@@ -1,5 +1,5 @@
 // license:BSD-3-Clause
-// copyright-holders:Aaron Giles
+// copyright-holders:Aaron Giles, Andrea Mazzoleni
 /*************************************************************************
 
     Driver for Gaelco 3D games
@@ -7,6 +7,23 @@
     driver by Aaron Giles
 
 **************************************************************************/
+
+/*
+    Differences from MAME:
+
+    The polygons are queued with the polylgcy.c manager, as in MAME, and
+    their scanlines are rendered with OpenMP in the OSD async thread
+    (POLYFLAG_ASYNC) while the emulation continues. The rendering is waited
+    for at the same points of MAME: at VBLANK, before the polygons of the
+    next frame (gaelco3d_render), at the palette writes, as the queued
+    scanlines read the palette, and at the video update, before copying the
+    frame.
+
+    With the fast rendering (misc_render fast, or auto when the emulation
+    doesn't run at full speed) the textures are point sampled instead of
+    bilinear filtered. The mode changes only at VBLANK, after the rendering
+    of the frame has finished.
+*/
 
 #include "driver.h"
 #include "gaelco3d.h"

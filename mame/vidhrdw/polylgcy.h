@@ -1,5 +1,5 @@
 // license:BSD-3-Clause
-// copyright-holders:Ville Linde, Aaron Giles
+// copyright-holders:Ville Linde, Aaron Giles, Andrea Mazzoleni
 /***************************************************************************
 
     polylgcy.h

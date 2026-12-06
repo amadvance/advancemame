@@ -1,5 +1,5 @@
 // license:BSD-3-Clause
-// copyright-holders:Aaron Giles
+// copyright-holders:Aaron Giles, Andrea Mazzoleni
 /***************************************************************************
 
     chdwrite.c
@@ -7,6 +7,16 @@
     Uncompressed CHD v5 differencing and writable image support
 
 ***************************************************************************/
+
+/*
+    Differences from MAME:
+
+    Not in MAME, which writes the CHD files with its C++ chd_file class
+    (src/lib/util/chd.cpp). This is a C writer on top of libchdr, which
+    only reads them: it creates and opens uncompressed CHD v5 images and
+    the differencing files of a parent CHD, as MAME does for the writable
+    disks, and copies or updates their metadata.
+*/
 
 #include "chdwrite.h"
 
