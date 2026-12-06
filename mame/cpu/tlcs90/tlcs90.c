@@ -2456,7 +2456,7 @@ void t90_timer_callback(int i)
 
 void t90_timer4_callback(int unused)
 {
-//  logerror("CPU Timer 4 fired! value = %d\n", (unsigned)T90.timer_value[4]);
+//  logerror("CPU Timer 4 fired! value = %d\n", (unsigned)T90.timer4_value);
 
 	T90.timer4_value++;
 
@@ -2477,7 +2477,7 @@ void t90_timer4_callback(int unused)
 
 	// Overflow
 
-	if ( T90.timer_value == 0 )
+	if ( T90.timer4_value == 0 )
 	{
 //      logerror("CPU Timer 4 overflow\n");
 	}
