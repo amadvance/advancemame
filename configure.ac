@@ -912,39 +912,6 @@ AC_SUBST([CONF_LIB_SDL],[$ac_lib_sdl_flag])
 AC_SUBST([SDLCFLAGS],[$SDL_CFLAGS])
 AC_SUBST([SDLLIBS],[$SDL_LIBS])
 
-dnl Checks for svgawin
-AC_ARG_ENABLE(
-	[svgawin],
-	AS_HELP_STRING([--enable-svgawin],[enable the use of the SVGAWIN library. (default no)]),
-	[ac_lib_svgawin=$enableval],
-	[ac_lib_svgawin=no]
-)
-if test $ac_lib_svgawin = auto; then
-	if test $ac_system = windows; then
-		if test $ac_lib_sdl_flag = yes; then
-			ac_lib_svgawin=yes
-		else
-			ac_lib_svgawin=no
-		fi
-	else
-		ac_lib_svgawin=no
-	fi
-fi
-if test $ac_lib_svgawin = yes; then
-	if test ! $ac_system = windows; then
-		AC_MSG_ERROR([the SVGAWIN library is not supported in this host])
-	fi
-	if test $ac_lib_sdl_flag = no; then
-		AC_MSG_ERROR([the SVGAWIN library requires the SDL library])
-	fi
-fi
-if test $ac_lib_svgawin = yes; then
-	ac_lib_video="$ac_lib_video svgawin"
-	ac_lib_direct_flag=yes
-	ac_lib_video_flag=yes
-fi
-AC_SUBST([CONF_LIB_SVGAWIN],[$ac_lib_svgawin])
-
 dnl Checks for mrawinput
 AC_ARG_ENABLE(
 	[mrawinput],

@@ -243,7 +243,7 @@ adv_error svgaline_mode_set(const svgaline_video_mode* mode)
 	unsigned clock;
 	unsigned bits;
 
-	log_std(("video:svgaline: svgawin_mode_set()\n"));
+	log_std(("video:svgaline: svgaline_mode_set()\n"));
 
 	assert(svgaline_is_active() && !svgaline_mode_is_active());
 

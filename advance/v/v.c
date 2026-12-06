@@ -31,7 +31,7 @@
 
 /* The current operating mode */
 enum advance_t {
-	advance_mame, advance_mess, advance_pac, advance_menu, advance_vbe, advance_vga, advance_videow
+	advance_mame, advance_mess, advance_pac, advance_menu, advance_vbe, advance_vga
 } the_advance;
 
 /* The configuration */
@@ -597,24 +597,6 @@ static int test_svgaline(int x, int y, svgaline_video_mode* mode)
 }
 #endif
 
-#ifdef USE_VIDEO_SVGAWIN
-static int test_svgawin(int x, int y, svgawin_video_mode* mode)
-{
-	char buffer[256];
-
-	draw_test_default();
-
-	snprintf(buffer, sizeof(buffer), "svgawin %s %dx%dx%d [%dx%d]", index_name(video_index()), video_size_x(), video_size_y(), video_bits_per_pixel(), video_virtual_x(), video_virtual_y());
-	draw_string(x, y, buffer, DRAW_COLOR_WHITE);
-	++y;
-
-	++y;
-
-	y = test_crtc(x, y, &mode->crtc, 1, 1, 1);
-	y = test_default_command(x, y);
-	return y;
-}
-#endif
 
 
 #ifdef USE_VIDEO_SVGALIB
@@ -745,10 +727,6 @@ static int test_draw(int x, int y, adv_mode* mode)
 #ifdef USE_VIDEO_SVGALINE
 	else if (video_current_driver() == &video_svgaline_driver)
 		y = test_svgaline(x, y, (svgaline_video_mode*)mode->driver_mode);
-#endif
-#ifdef USE_VIDEO_SVGAWIN
-	else if (video_current_driver() == &video_svgawin_driver)
-		y = test_svgawin(x, y, (svgawin_video_mode*)mode->driver_mode);
 #endif
 #ifdef USE_VIDEO_VBE
 	else if (video_current_driver() == &video_vbe_driver)
@@ -1732,9 +1710,6 @@ void troubleshotting(void)
 {
 	target_err("\n\r");
 	target_err("Ensure to use the 'device_video_output auto' option.\n\r");
-#ifdef USE_VIDEO_SVGAWIN
-	target_err("Ensure to have installed the svgawin.sys driver with the svgawin.exe utility.\n\r");
-#endif
 #if defined(USE_VIDEO_FB) || defined(USE_VIDEO_SVGALIB)
 	{
 		char* term;
@@ -1819,10 +1794,6 @@ int os_main(int argc, char* argv[])
 		} else if (target_option_compare(argv[j], "vbev")) {
 			the_advance = advance_vbe;
 #endif
-#ifdef __WIN32__
-		} else if (target_option_compare(argv[j], "videowv")) {
-			the_advance = advance_videow;
-#endif
 		} else {
 			target_err("Unknown option %s\n", argv[j]);
 			goto err;
@@ -1860,7 +1831,6 @@ int os_main(int argc, char* argv[])
 		case advance_mame: opt_rc = file_config_file_home("advmame.rc"); break;
 		case advance_mess: opt_rc = file_config_file_home("advmess.rc"); break;
 		case advance_pac: opt_rc = file_config_file_home("advpac.rc"); break;
-		case advance_videow: opt_rc = file_config_file_home("videow.rc"); break;
 		default: opt_rc = "advv.rc"; break;
 		}
 	}

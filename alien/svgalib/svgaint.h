@@ -17,31 +17,7 @@
 #define MAP_FIXED 0x2
 #define MAP_FAILED ((void*)(-1))
 
-#if defined(USE_ADV_SVGALIB_WINK)
-
-#define ADV_SVGALIB_CALL __stdcall
-#define ADV_SVGALIB_CALL_VARARGS __cdecl
-#define PROT_READ 0
-#define PROT_WRITE 0
-#define sigemptyset(a) do { (void)(a); } while (0)
-#define sigaddset(a,b)
-#define sigprocmask(a,b,c)
-
-#elif defined(USE_ADV_SVGALIB_WIN)
-
-#define ADV_SVGALIB_CALL
-#define ADV_SVGALIB_CALL_VARARGS
-#ifdef TEXT
-#undef TEXT
-#define TEXT 0
-#endif
-#define PROT_READ 0
-#define PROT_WRITE 0
-#define sigemptyset(a) do { (void)(a); } while (0)
-#define sigaddset(a,b)
-#define sigprocmask(a,b,c)
-
-#elif defined(USE_ADV_SVGALIB_DOS)
+#if defined(USE_ADV_SVGALIB_DOS)
 
 #define ADV_SVGALIB_CALL
 #define ADV_SVGALIB_CALL_VARARGS

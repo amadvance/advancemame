@@ -250,36 +250,6 @@ SVGALIBRAMDAC_SRC = \
 SVGALIBSVGADOS_SRC = \
 	$(wildcard $(srcdir)/alien/svgalib/svgados/*.c)
 
-SVGALIBSVGAWIN_SRC = \
-	$(wildcard $(srcdir)/alien/svgalib/svgawin/*.c) \
-	$(wildcard $(srcdir)/alien/svgalib/svgawin/*.h)
-
-SVGALIBSVGAWINSYS_SRC = \
-	$(wildcard $(srcdir)/alien/svgalib/svgawin/sys/*.h)
-
-SVGALIBSVGAWININSTALL_SRC = \
-	$(wildcard $(srcdir)/alien/svgalib/svgawin/install/makefile) \
-	$(wildcard $(srcdir)/alien/svgalib/svgawin/install/*.c) \
-	$(wildcard $(srcdir)/alien/svgalib/svgawin/install/*.h)
-
-SVGALIBSVGAWINDRIVER_SRC = \
-	$(wildcard $(srcdir)/alien/svgalib/svgawin/driver/makefile) \
-	$(wildcard $(srcdir)/alien/svgalib/svgawin/driver/sources) \
-	$(wildcard $(srcdir)/alien/svgalib/svgawin/driver/*.rc) \
-	$(wildcard $(srcdir)/alien/svgalib/svgawin/driver/*.c) \
-	$(wildcard $(srcdir)/alien/svgalib/svgawin/driver/*.h)
-
-SVGALIBSVGAVDD_SRC = \
-	$(wildcard $(srcdir)/alien/svgalib/svgavdd/*.c)
-
-SVGALIBSVGAVDDVDD_SRC = \
-	$(wildcard $(srcdir)/alien/svgalib/svgavdd/vdd/makefile) \
-	$(wildcard $(srcdir)/alien/svgalib/svgavdd/vdd/sources) \
-	$(wildcard $(srcdir)/alien/svgalib/svgavdd/vdd/*.rc) \
-	$(wildcard $(srcdir)/alien/svgalib/svgavdd/vdd/*.def) \
-	$(wildcard $(srcdir)/alien/svgalib/svgavdd/vdd/*.c) \
-	$(wildcard $(srcdir)/alien/svgalib/svgavdd/vdd/*.h)
-
 V_SRC = \
 	$(wildcard $(srcdir)/advance/v/*.c) \
 	$(wildcard $(srcdir)/advance/v/*.h)
@@ -602,7 +572,6 @@ wholelinux:
 wholecab:
 	$(MAKE) $(MANUAL) distcab
 	$(MAKE) $(MANUAL) $(ARCH_X86) CONF_HOST=dos distcabbin
-	$(MAKE) $(MANUAL) $(ARCH_X86) CONF_HOST=windows distcabbin
 
 ############################################################################
 # deb

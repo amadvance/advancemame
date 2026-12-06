@@ -1500,9 +1500,6 @@ void troubleshotting(void)
 {
 	target_err("\n\r");
 	target_err("Ensure to use the 'device_video_output auto' option.\n\r");
-#ifdef USE_VIDEO_SVGAWIN
-	target_err("Ensure to have installed the svgawin.sys driver with the svgawin.exe utility.\n\r");
-#endif
 #if defined(USE_VIDEO_FB) || defined(USE_VIDEO_SVGALIB)
 	{
 		char* term;

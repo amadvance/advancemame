@@ -54,14 +54,6 @@ distlib:
 	cp $(SVGALIBDRIVERS_SRC) $(LIB_DIST_DIR_SRC)/alien/svgalib/drivers
 	mkdir $(LIB_DIST_DIR_SRC)/alien/svgalib/svgados
 	cp $(SVGALIBSVGADOS_SRC) $(LIB_DIST_DIR_SRC)/alien/svgalib/svgados
-	mkdir $(LIB_DIST_DIR_SRC)/alien/svgalib/svgawin
-	cp $(SVGALIBSVGAWIN_SRC) $(LIB_DIST_DIR_SRC)/alien/svgalib/svgawin
-	mkdir $(LIB_DIST_DIR_SRC)/alien/svgalib/svgawin/sys
-	cp $(SVGALIBSVGAWINSYS_SRC) $(LIB_DIST_DIR_SRC)/alien/svgalib/svgawin/sys
-	mkdir $(LIB_DIST_DIR_SRC)/alien/svgalib/svgawin/install
-	cp $(SVGALIBSVGAWININSTALL_SRC) $(LIB_DIST_DIR_SRC)/alien/svgalib/svgawin/install
-	mkdir $(LIB_DIST_DIR_SRC)/alien/svgalib/svgawin/driver
-	cp $(SVGALIBSVGAWINDRIVER_SRC) $(LIB_DIST_DIR_SRC)/alien/svgalib/svgawin/driver
 	mkdir $(LIB_DIST_DIR_SRC)/advance/k
 	cp $(K_SRC) $(LIB_DIST_DIR_SRC)/advance/k
 	mkdir $(LIB_DIST_DIR_SRC)/advance/j

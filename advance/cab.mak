@@ -24,11 +24,6 @@ VBE32_SRC = \
 	$(wildcard $(srcdir)/advance/vbe32/*.c) \
 	$(wildcard $(srcdir)/advance/vbe32/*.h)
 
-VBEW_SRC = \
-	$(srcdir)/advance/vbew/makefile \
-	$(wildcard $(srcdir)/advance/vbew/*.c) \
-	$(wildcard $(srcdir)/advance/vbew/*.h)
-
 VGA_SRC = \
 	$(srcdir)/advance/vga/makefile \
 	$(wildcard $(srcdir)/advance/vga/*.asm) \
@@ -50,11 +45,6 @@ VIDEO_SRC = \
 	$(wildcard $(srcdir)/advance/video/*.c) \
 	$(wildcard $(srcdir)/advance/video/*.h)
 
-VIDEOWIN_SRC = \
-	$(srcdir)/advance/videow/makefile \
-	$(wildcard $(srcdir)/advance/videow/*.c) \
-	$(wildcard $(srcdir)/advance/videow/*.h)
-
 CAB_ROOT_SRC = \
 	$(srcdir)/COPYING \
 	$(CONF_SRC)
@@ -72,10 +62,7 @@ CAB_DOC_SRC = \
 	$(srcdir)/doc/video.d \
 	$(srcdir)/doc/off.d \
 	$(srcdir)/doc/portio.d \
-	$(srcdir)/doc/videow.d \
-	$(srcdir)/doc/svgawin.d \
 	$(srcdir)/doc/carddos.d \
-	$(srcdir)/doc/cardwin.d \
 	$(srcdir)/doc/histcab.d \
 	$(srcdir)/doc/readcab.d \
 	$(srcdir)/doc/relecab.d
@@ -108,23 +95,13 @@ CAB_DOC_BIN += \
 	$(DOCOBJ)/portio.html \
 	$(DOCOBJ)/carddos.html
 endif
-ifeq ($(CONF_SYSTEM),windows)
-CAB_DOC_BIN += \
-	$(DOCOBJ)/videow.txt \
-	$(DOCOBJ)/svgawin.txt \
-	$(DOCOBJ)/cardwin.txt \
-	$(DOCOBJ)/videow.html \
-	$(DOCOBJ)/svgawin.html \
-	$(DOCOBJ)/cardwin.html
-endif
 
 CAB_SUPPORT_SRC = \
 	$(RCSRC) \
 	$(srcdir)/support/video.pcx \
 	$(srcdir)/support/videobis.pcx \
 	$(srcdir)/support/vbev.bat \
-	$(srcdir)/support/vgav.bat \
-	$(srcdir)/support/videowv.bat
+	$(srcdir)/support/vgav.bat
 
 CAB_CONTRIB_SRC = \
 	$(wildcard contrib/cab/*)
@@ -145,15 +122,6 @@ CAB_ROOT_BIN += \
 	$(VOBJ)/advv$(EXE) \
 	$(srcdir)/support/video.pcx \
 	$(srcdir)/support/videobis.pcx
-endif
-ifeq ($(CONF_SYSTEM),windows)
-CAB_ROOT_BIN += \
-	$(srcdir)/support/sdl.dll \
-	$(srcdir)/support/videowv.bat \
-	$(VOBJ)/advv$(EXE) \
-	$(srcdir)/advance/videow/videow.exe \
-	$(srcdir)/alien/svgalib/svgawin/driver/svgawin.sys \
-	$(srcdir)/alien/svgalib/svgawin/install/svgawin.exe
 endif
 
 CAB_DIST_FILE_SRC = advancecab-$(CABVERSION)
@@ -178,8 +146,6 @@ distcab: $(RCSRC)
 	cp $(VBE_SRC) $(CAB_DIST_DIR_SRC)/advance/vbe
 	mkdir $(CAB_DIST_DIR_SRC)/advance/vbe32
 	cp $(VBE32_SRC) $(CAB_DIST_DIR_SRC)/advance/vbe32
-	mkdir $(CAB_DIST_DIR_SRC)/advance/vbew
-	cp $(VBEW_SRC) $(CAB_DIST_DIR_SRC)/advance/vbew
 	mkdir $(CAB_DIST_DIR_SRC)/advance/vga
 	cp $(VGA_SRC) $(CAB_DIST_DIR_SRC)/advance/vga
 	mkdir $(CAB_DIST_DIR_SRC)/advance/video
@@ -188,8 +154,6 @@ distcab: $(RCSRC)
 	cp $(OFF_SRC) $(CAB_DIST_DIR_SRC)/advance/off
 	mkdir $(CAB_DIST_DIR_SRC)/advance/portio
 	cp $(PORTIO_SRC) $(CAB_DIST_DIR_SRC)/advance/portio
-	mkdir $(CAB_DIST_DIR_SRC)/advance/videow
-	cp $(VIDEOWIN_SRC) $(CAB_DIST_DIR_SRC)/advance/videow
 	mkdir $(CAB_DIST_DIR_SRC)/advance/d2
 	cp $(D2_SRC) $(CAB_DIST_DIR_SRC)/advance/d2
 	mkdir $(CAB_DIST_DIR_SRC)/advance/dos
@@ -205,18 +169,6 @@ distcab: $(RCSRC)
 	cp $(SVGALIBDRIVERS_SRC) $(CAB_DIST_DIR_SRC)/alien/svgalib/drivers
 	mkdir $(CAB_DIST_DIR_SRC)/alien/svgalib/svgados
 	cp $(SVGALIBSVGADOS_SRC) $(CAB_DIST_DIR_SRC)/alien/svgalib/svgados
-	mkdir $(CAB_DIST_DIR_SRC)/alien/svgalib/svgawin
-	cp $(SVGALIBSVGAWIN_SRC) $(CAB_DIST_DIR_SRC)/alien/svgalib/svgawin
-	mkdir $(CAB_DIST_DIR_SRC)/alien/svgalib/svgawin/sys
-	cp $(SVGALIBSVGAWINSYS_SRC) $(CAB_DIST_DIR_SRC)/alien/svgalib/svgawin/sys
-	mkdir $(CAB_DIST_DIR_SRC)/alien/svgalib/svgawin/install
-	cp $(SVGALIBSVGAWININSTALL_SRC) $(CAB_DIST_DIR_SRC)/alien/svgalib/svgawin/install
-	mkdir $(CAB_DIST_DIR_SRC)/alien/svgalib/svgawin/driver
-	cp $(SVGALIBSVGAWINDRIVER_SRC) $(CAB_DIST_DIR_SRC)/alien/svgalib/svgawin/driver
-	mkdir $(CAB_DIST_DIR_SRC)/alien/svgalib/svgavdd
-	cp $(SVGALIBSVGAVDD_SRC) $(CAB_DIST_DIR_SRC)/alien/svgalib/svgavdd
-	mkdir $(CAB_DIST_DIR_SRC)/alien/svgalib/svgavdd/vdd
-	cp $(SVGALIBSVGAVDDVDD_SRC) $(CAB_DIST_DIR_SRC)/alien/svgalib/svgavdd/vdd
 	mkdir $(CAB_DIST_DIR_SRC)/contrib
 	mkdir $(CAB_DIST_DIR_SRC)/contrib/cab
 	cp -R $(CAB_CONTRIB_SRC) $(CAB_DIST_DIR_SRC)/contrib/cab
