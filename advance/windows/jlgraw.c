@@ -58,7 +58,7 @@ static struct lgrawinput_option_struct raw_option;
 
 struct joystick_button_context {
 	unsigned code;
-	int* pvalue;
+	unsigned* pvalue;
 	char name[RAW_MOUSE_NAME_MAX];
 };
 
