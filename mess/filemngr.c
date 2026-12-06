@@ -669,7 +669,7 @@ int filemanager(int selected)
 			name = image_filename(img);
 
 			memset(&menu_items[total], 0, sizeof(menu_items[total]));
-			menu_items[total].text = (names[total]) ? names[total] : "---";
+			menu_items[total].text = names[total];
 			menu_items[total].subtext = (name) ? name : "---";
 
 			devices[total] = dev;
