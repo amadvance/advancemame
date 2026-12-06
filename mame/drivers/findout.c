@@ -522,11 +522,14 @@ gt103a - When ERROR appears, press F2, then F3 to reset, then F2 again and the g
 
 */
 
+/*
+    In MAME 0.287.
+*/
+
 GAME( 1986, gt507uk,  0,      findout, gt507uk,  0, ROT0, "Grayhound Electronics", "Trivia (UK Version 5.07)",               GAME_IMPERFECT_SOUND )
 
 GAME( 1984, gtsers8,  0,       findout, findout, 0, ROT0, "Greyhound Electronics", "Trivia (Questions Series 8)",                 GAME_IMPERFECT_SOUND )
 GAME( 1984, gt103a1,  gtsers8, findout, findout, 0, ROT0, "Greyhound Electronics", "Trivia (Version 1.03a) (alt 1)",         GAME_IMPERFECT_SOUND )
-GAME( 1984, gt103a2,  gtsers8, findout, findout, 0, ROT0, "Greyhound Electronics", "Trivia (Version 1.03a) (alt 2)",         GAME_IMPERFECT_SOUND )
 GAME( 1984, gt103a3,  gtsers8, findout, findout, 0, ROT0, "Greyhound Electronics", "Trivia (Version 1.03a) (alt 3)",         GAME_IMPERFECT_SOUND )
 GAME( 1984, gt103aa,  gtsers8, findout, findout, 0, ROT0, "Greyhound Electronics", "Trivia (Version 1.03a Alt questions 1)", GAME_IMPERFECT_SOUND )
 GAME( 1984, gt103ab,  gtsers8, findout, findout, 0, ROT0, "Greyhound Electronics", "Trivia (Version 1.03a Alt questions 2)", GAME_IMPERFECT_SOUND )
@@ -537,4 +540,11 @@ GAME( 1986, quiz,     0,      findout, quiz,    0, ROT0, "Italian bootleg",     
 GAME( 1987, findout,  0,      findout, findout, 0, ROT0, "Elettronolo",           "Find Out (Version 4.04)",                GAME_IMPERFECT_SOUND )
 
 GAME( 1991, quiz211,  0,      findout, quiz,    0, ROT0, "Elettronolo",           "Quiz (Revision 2.1)",                    GAME_IMPERFECT_SOUND )
+
+/*
+    In MAME 0.287, but with a different set: other dumps, other CHDs, or
+    the MAME ROMs combined differently. Same game and version as in MAME.
+*/
+
+GAME( 1984, gt103a2,  gtsers8, findout, findout, 0, ROT0, "Greyhound Electronics", "Trivia (Version 1.03a) (alt 2)",         GAME_IMPERFECT_SOUND )
 

@@ -1131,6 +1131,10 @@ ROM_START( msmatsuri )
 	ROM_LOAD16_WORD_SWAP("u24", 0x400000, 0x400000, CRC(f228b801) SHA1(b9dd2a7462ccad4b20b8cd7eaefcdfd881dd413f) )
 ROM_END
 
+/*
+    In MAME 0.287.
+*/
+
 GAME( 2004, mushisam,   0,        cv1k,   cv1k, mushisam, ROT270, "Cave (AMI license)",   "Mushihime-Sama (2004/10/12.MASTER VER.)",                                       0 )
 GAME( 2004, mushisama,  mushisam, cv1k,   cv1k, ibara,    ROT270, "Cave (AMI license)",   "Mushihime-Sama (2004/10/12 MASTER VER.)",                                       0 )
 GAME( 2004, mushisamb,  mushisam, cv1k,   cv1k, mushisam, ROT270, "Cave (AMI license)",   "Mushihime-Sama (2004/10/12 MASTER VER)",                                        0 )
@@ -1160,8 +1164,12 @@ GAME( 2008, ddpdfk,     0,        cv1k_d, cv1k, ddpdfk,   ROT270, "Cave (AMI lic
 GAME( 2008, ddpdfk10,   ddpdfk,   cv1k_d, cv1k, ddpdfk,   ROT270, "Cave (AMI license)",   "DoDonPachi Dai-Fukkatsu Ver 1.0 (2008/05/16 MASTER VER)",                       0 )
 GAME( 2010, dfkbl,      0,        cv1k_d, cv1k, ddpdfk,   ROT270, "Cave",                 "DoDonPachi Dai-Fukkatsu Black Label (2010/1/18 BLACK LABEL)",                   0 )
 GAME( 2007, mmmbanc,    0,        cv1k,   cv1k, pinkswts, ROT0,   "Cave (AMI license)",   "Medal Mahjong Moukari Bancho (2007/06/05 MASTER VER.)",                         GAME_NOT_WORKING )
+
+/*
+    In HBMAME 0.289.4, not in MAME 0.287.
+*/
+
 GAME( 2010, akatana,    0,        cv1k_d, cv1k, ddpdfk,   ROT0,   "Cave",                 "Akai Katana (2010/ 8/13 MASTER VER.)",                                          0 )
-GAME( 2010, akatanaultd, akatana, cv1k_d, cv1k, ddpdfk,   ROT0,   "Cave",                 "Akai Katana Unlimited",                                                         0 ) /* https://github.com/IAmTheChuckster/Akai_Katana_Unlimited */
 GAME( 2007, deathsml01,  deathsml, cv1k,   cv1k, deathsml, ROT0, "Cave (AMI license)", "Death Smiles (Hidden elements full open + character enhancement)", 0 )
 GAME( 2012, ddpsdoj,    0,        cv1k_d, cv1k, ddpdfk,   ROT270, "Cave",                 "DoDonPachi SaiDaiOuJou (2012/ 4/20)",                                           0 )
 GAME( 2012, ddpsdojo,    ddpsdoj,  cv1k_d, cv1k, ddpdfk,   ROT270, "Cave", "DoDonPachi SaiDaiOuJou (dirty dump)", 0 )
@@ -1174,3 +1182,9 @@ GAME( 2022, futari15bc,  futari15, cv1k,   cv1k, pinkswts, ROT270, "ArcCabView",
 GAME( 2022, futariblc,   futaribl, cv1k,   cv1k, pinkswts, ROT270, "ArcCabView", "Mushihime-Sama Futari Black Label - Another Ver (2009-11-27 INTERNATIONAL BL - ORIG COLOR)", 0 )
 GAME( 2022, futaribljc,  futaribl, cv1k,   cv1k, pinkswts, ROT270, "ArcCabView", "Mushihime-Sama Futari Black Label (2007-12-11 BLACK LABEL VER - ORIG COLOR)", 0 )
 GAME( 2011, msmatsuri,   0,        cv1k,   cv1k, mushisam, ROT270, "Cave (AMI license)",   "Mushihime-Sama Matsuri (Japan, 2011-05-23 CAVEMATSURI VER1.5)", 0 )
+
+/*
+    Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4.
+*/
+
+GAME( 2010, akatanaultd, akatana, cv1k_d, cv1k, ddpdfk,   ROT0,   "Cave",                 "Akai Katana Unlimited",                                                         0 ) /* https://github.com/IAmTheChuckster/Akai_Katana_Unlimited */

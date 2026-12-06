@@ -2689,6 +2689,10 @@ static DRIVER_INIT( wwally )
  *
  *************************************/
 
+/*
+    In MAME 0.287.
+*/
+
 GAME( 1990, astorm,   0,        system18,      astorm2p, generic_5874, ROT0,   "Sega",    "Alien Storm (World, 2 Players) (FD1094 317-0154)", 0 )
 GAME( 1990, astorm3,  astorm,   system18,      astorm,   generic_5874, ROT0,   "Sega",    "Alien Storm (World, 3 Players) (FD1094 317-0148)", 0 )
 GAME( 1990, astormu,  astorm,   system18,      astorm,   generic_5874, ROT0,   "Sega",    "Alien Storm (US, 3 Players) (FD1094 317-0147)", 0 )
@@ -2721,4 +2725,9 @@ GAME( 1992, wwallyja3p, wwallyj,  system18,      wwally3p, wwally,       ROT0,  
 
 /* Unreleased Prototypes */
 GAME( 1991, hamaway,  0,        hamaway,       hamaway,  hamaway,      ROT90,  "Sega / Santos", "Hammer Away (Japan, prototype)", 0 )
+
+/*
+    In HBMAME 0.289.4, not in MAME 0.287.
+*/
+
 GAME( 2021, aquario,  0,        system18,      aquario,  aquario,      ROT0,   "Sega / Westone", "Clockwork Aquario (prototype)", 0 )

@@ -3367,6 +3367,10 @@ DRIVER_INIT( jojo )
 	precopy_to_flash();
 }
 
+/*
+    In MAME 0.287.
+*/
+
 GAME( 1996, redearth,  0,         cps3, cps3, warzard, ROT0, "Capcom", "Red Earth (Europe 961121)", 0 )
 GAME( 1996, warzard,   redearth,  cps3, cps3, warzard, ROT0, "Capcom", "Warzard (Japan 961121)", 0 )
 
@@ -3383,8 +3387,13 @@ GAME( 1998, jojojr1,   jojo,      cps3, cps3, jojo,    ROT0, "Capcom", "JoJo no 
 GAME( 1999, sfiii3,    0,         cps3, cps3, sfiii3,  ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Europe 990608)", 0 )
 GAME( 1999, sfiii3ur1, sfiii3,    cps3, cps3, sfiii3,  ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (USA 990512)", 0 )
 GAME( 1999, sfiii3u,   sfiii3,    cps3, cps3, sfiii3,  ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (USA 990608)", 0 )
-GAME( 2013, sfiii4n,   sfiii3,    cps3, cps3, sfiii4n, ROT0, "hack",   "Street Fighter III 3rd Strike: Fight for the Future (4rd Arrange Edition 2013)", 0 )
 
 GAME( 1999, jojoba,    0,         cps3, cps3, jojoba,  ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 991015, NO CD)", 0 )
 GAME( 1999, jojobanr2, jojoba,    cps3, cps3, jojoba,  ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 990913, NO CD)", 0 )
 GAME( 1999, jojobajr2, jojoba,    cps3, cps3, jojoba,  ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 990913)", 0 )
+
+/*
+    In HBMAME 0.289.4, not in MAME 0.287.
+*/
+
+GAME( 2013, sfiii4n,   sfiii3,    cps3, cps3, sfiii4n, ROT0, "hack",   "Street Fighter III 3rd Strike: Fight for the Future (4rd Arrange Edition 2013)", 0 )

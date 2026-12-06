@@ -2990,6 +2990,10 @@ static DRIVER_INIT( evilston )
 }
 
 
+/*
+    In MAME 0.287.
+*/
+
 GAME( 1988, raimais,  0,        raimais,  raimais,  0,        ROT0,   "Taito Corporation Japan", "Raimais (World)", 0 )
 GAME( 1988, raimaisj, raimais,  raimais,  raimaisj, 0,        ROT0,   "Taito Corporation", "Raimais (Japan)", 0 )
 GAME( 1988, fhawk,    0,        fhawk,    fhawk,    0,        ROT270, "Taito Corporation Japan", "Fighting Hawk (World)", 0 )
@@ -3016,6 +3020,10 @@ GAME( 1992, plgirls,  0,        cachat,   plgirls,  0,        ROT270, "Hot-B.", 
 GAME( 1993, plgirls2, 0,        cachat,   plgirls2, 0,        ROT270, "Hot-B.", "Play Girls 2", 0 )
 
 GAME( 1990, evilston, 0,        evilston, evilston, evilston, ROT270, "Spacy Industrial, Ltd.", "Evil Stone", 0 )
+
+/*
+    In HBMAME 0.289.4, not in MAME 0.287.
+*/
 
 GAME( 2015, sokoban,     0,        plotting,  plotting,  0,        ROT0,   "cmonkey", "Sokoban LE", 0 )
 GAME( 2015, speccies,    0,        plotting,  plotting,  0,        ROT0,   "Sokurah", "Speccies 2", 0 )

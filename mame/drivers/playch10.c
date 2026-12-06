@@ -1719,6 +1719,10 @@ ROM_END
 
 /* A dummy driver, so that the bios can be debugged, and to serve as */
 /* parent for the other drivers, so that we do not have to include */
+/*
+    In MAME 0.287.
+*/
+
 /* them in every zip file */
 GAMEB( 1986, playch10, 0, playch10, playch10, playch10, 0, ROT0, "Nintendo of America", "PlayChoice-10 BIOS", NOT_A_DRIVER )
 
@@ -1803,6 +1807,10 @@ GAMEB( 1990, pc_sjetm, playch10, playch10, playch10, playch10, pciboard, ROT0, "
 
 /* K-Board Games */
 GAMEB( 1991, pc_moglf, playch10, playch10, playch10, playch10, pckboard, ROT0, "Nintendo",									"Mario's Open Golf (PlayChoice-10)", 0 )
+
+/*
+    In HBMAME 0.289.4, not in MAME 0.287.
+*/
 
 GAMEB( 2002, pc_galag, playch10, playch10, playch10, playch10, pc_hrz, ROT0, "NES->PC-10", "Galaga (PlayChoice-10)", 0 )
 GAMEB( 2002, pc_mman5, playch10, playch10, playch10, playch10, pcgboard, ROT0, "NES->PC-10", "Megaman 5 (PlayChoice-10)", 0 )

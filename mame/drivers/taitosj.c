@@ -2929,6 +2929,10 @@ void taitosj_register_main_savestate(void)
 	state_save_register_global(dac_vol);
 }
 
+/*
+    In MAME 0.287.
+*/
+
 GAME( 1981, spaceskr, 0,        nomcu,    spaceskr,   0,       ROT180, "Taito Corporation", "Space Seeker", GAME_SUPPORTS_SAVE )
 GAME( 1981, spacecr,  0,        nomcu,    spacecr,    spacecr, ROT90,  "Taito Corporation", "Space Cruiser", GAME_SUPPORTS_SAVE )
 GAME( 1982, junglek,  0,        nomcu,    junglek,    0,       ROT0,   "Taito Corporation", "Jungle King (Japan)", GAME_SUPPORTS_SAVE )
@@ -2941,7 +2945,6 @@ GAME( 1982, piratpet, junglek,  nomcu,    piratpet,   0,       ROT0,   "Taito Am
 GAME( 1982, jungleby, junglek,  nomcu,    junglek,    0,       ROT0,   "bootleg", "Jungle Boy (bootleg)", GAME_SUPPORTS_SAVE )
 GAME( 1982, alpine,   0,        nomcu,    alpine,     alpine,  ROT270, "Taito Corporation", "Alpine Ski (set 1)", GAME_SUPPORTS_SAVE )
 GAME( 1982, alpinea,  alpine,   nomcu,    alpinea,    alpinea, ROT270, "Taito Corporation", "Alpine Ski (set 2)", GAME_SUPPORTS_SAVE )
-GAME( 1982, adcanoe,  0,        nomcu,    adcanoe,    0,       ROT90,  "Taito", "Adventure Canoe", GAME_SUPPORTS_SAVE )
 GAME( 1982, timetunl, 0,        nomcu,    timetunl,   0,       ROT0,   "Taito Corporation", "Time Tunnel", GAME_SUPPORTS_SAVE )
 GAME( 1982, wwestern, 0,        nomcu,    wwestern,   0,       ROT270, "Taito Corporation", "Wild Western (set 1)", GAME_SUPPORTS_SAVE )
 GAME( 1982, wwestern1,wwestern, nomcu,    wwestern,   0,       ROT270, "Taito Corporation", "Wild Western (set 2)", GAME_SUPPORTS_SAVE )
@@ -2957,3 +2960,9 @@ GAME( 1983, bioatack, 0,        nomcu,    bioatack,   0,       ROT270, "Taito Co
 GAME( 1984, sfposeid, 0,        mcu,      sfposeid,   0,       ROT0,   "Taito Corporation", "Sea Fighter Poseidon", GAME_SUPPORTS_SAVE )
 GAME( 1983, hwrace,   0,        nomcu,    hwrace,     0,       ROT270, "Taito Corporation", "High Way Race", GAME_SUPPORTS_SAVE )
 GAME( 1984, kikstart, 0,        kikstart, kikstart,   kikstart,ROT0,   "Taito Corporation", "Kick Start: Wheelie King", GAME_SUPPORTS_SAVE )
+
+/*
+    Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4.
+*/
+
+GAME( 1982, adcanoe,  0,        nomcu,    adcanoe,    0,       ROT90,  "Taito", "Adventure Canoe", GAME_SUPPORTS_SAVE )

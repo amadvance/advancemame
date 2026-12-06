@@ -5798,6 +5798,10 @@ ROM_END
 
 /*  ( YEAR  NAME      PARENT    MACHINE   INPUT     INIT      MONITOR COMPANY    FULLNAME     FLAGS ) */
 
+/*
+    In MAME 0.287.
+*/
+
 GAME( 1991, tekipaki, 0,        tekipaki, tekipaki, T2_Z180,  ROT0,   "Toaplan", "Teki Paki", 0 )
 GAME( 1991, ghox,     0,        ghox,     ghox,     T2_Z180,  ROT270, "Toaplan", "Ghox", 0 )
 GAME( 1991, ghoxj,    ghox,     ghox,     ghox,     T2_Z180,  ROT270, "Toaplan", "Ghox (Joystick version)", 0 )
@@ -5839,6 +5843,10 @@ GAME( 1998, batridta, batrider, batrider, batridrj, battleg,  ROT270, "Raizing /
 GAME( 1999, bbakraid, 0,        bbakraid, bbakraid, bbakradu, ROT270, "Eighting", "Battle Bakraid - Unlimited Version (USA) (Tue Jun 8 1999)", 0 )
 GAME( 1999, bkraiduj, bbakraid, bbakraid, bbakraid, bbakradu, ROT270, "Eighting", "Battle Bakraid - Unlimited Version (Japan) (Tue Jun 8 1999)", 0 )
 GAME( 1999, bkraidj,  bbakraid, bbakraid, bbakraid, bbakraid, ROT270, "Eighting", "Battle Bakraid (Japan) (Wed Apr 7 1999)", 0 )
+
+/*
+    In HBMAME 0.289.4, not in MAME 0.287.
+*/
 
 GAME( 2008, bgaregga01,  bgaregga,  battleg,  battlega, battleg,  ROT270, "Zack", "Battle Garegga (Zakk version, set 1)", 0 )
 GAME( 1994, kgpe,        kingdmgp,  shippumd, kingdmgp, T2_Z80,   ROT270, "Neil Corlett", "Kingdom Grand Prix", 0 )

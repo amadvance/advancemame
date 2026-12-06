@@ -1210,13 +1210,16 @@ ROM_END
  *
  *************************************/
 
+/*
+    In MAME 0.287.
+*/
+
 GAME( 1994, mk3,     0,         wunit, mk3,     mk3,     ROT0, "Midway", "Mortal Kombat 3 (rev 2.1)", 0 )
 GAME( 1994, mk3r20,  mk3,       wunit, mk3,     mk3r20,  ROT0, "Midway", "Mortal Kombat 3 (rev 2.0)", 0 )
 GAME( 1994, mk3r10,  mk3,       wunit, mk3,     mk3r10,  ROT0, "Midway", "Mortal Kombat 3 (rev 1.0)", 0 )
 GAME( 1994, umk3,    0,         wunit, mk3,     umk3,    ROT0, "Midway", "Ultimate Mortal Kombat 3 (rev 1.2)", 0 )
 GAME( 1994, umk3r11, umk3,      wunit, mk3,     umk3r11, ROT0, "Midway", "Ultimate Mortal Kombat 3 (rev 1.1)", 0 )
 GAME( 1994, umk3r10, umk3,      wunit, mk3,     umk3r11, ROT0, "Midway", "Ultimate Mortal Kombat 3 (rev 1.0)", 0 )
-GAME( 2022, umk3plus20220307, umk3, wunit, mk3, umk3, ROT0, "Mortalkombatplus", "Ultimate Mortal Kombat 3 (Plus Beta 2, 2022-03-07)", GAME_SUPPORTS_SAVE | GAME_STANDALONE )
 
 GAME( 1995, wwfmania,0,         wunit, wwfmania,wwfmania,ROT0, "Midway", "WWF: Wrestlemania (rev 1.30 08/10/95)", 0 )
 GAME( 1995, openice, 0,         wunit, openice, openice, ROT0, "Midway", "2 On 2 Open Ice Challenge (rev 1.21)", 0 )
@@ -1225,3 +1228,9 @@ GAME( 1996, nbamht,  nbahangt,  wunit, nbahangt,nbahangt,ROT0, "Midway", "NBA Ma
 GAME( 1996, nbamht1, nbahangt,  wunit, nbahangt,nbahangt,ROT0, "Midway", "NBA Maximum Hangtime (rev 1.0 11/08/96)", 0 )
 GAME( 1997, rmpgwt,  0,         wunit, rmpgwt,  rmpgwt,  ROT0, "Midway", "Rampage: World Tour (rev 1.3)", 0 )
 GAME( 1997, rmpgwt11,rmpgwt,    wunit, rmpgwt,  rmpgwt,  ROT0, "Midway", "Rampage: World Tour (rev 1.1)", 0 )
+
+/*
+    In HBMAME 0.289.4, not in MAME 0.287.
+*/
+
+GAME( 2022, umk3plus20220307, umk3, wunit, mk3, umk3, ROT0, "Mortalkombatplus", "Ultimate Mortal Kombat 3 (Plus Beta 2, 2022-03-07)", GAME_SUPPORTS_SAVE | GAME_STANDALONE )

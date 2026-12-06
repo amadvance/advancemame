@@ -7118,6 +7118,10 @@ ROM_END
 
 
 BIOSB( 1997, pgm, 0, pgm, pgm, pgm,      0,          ROT0,   "IGS", "PGM (Polygame Master) System BIOS", 0 )
+/*
+    In MAME 0.287.
+*/
+
 GAMEB( 1997, orlegend, pgm, pgm, pgm, pgm, orlegend, ROT0, "IGS", "Oriental Legend / Xiyou Shi E Zhuan (ver. 126)", GAME_IMPERFECT_SOUND )
 GAMEB( 1997, orlegende, orlegend, pgm, pgm, pgm, orlegend, ROT0, "IGS", "Oriental Legend / Xiyou Shi E Zhuan (ver. 112)", GAME_IMPERFECT_SOUND )
 GAMEB( 1997, orlegendc, orlegend, pgm, pgm, pgm, orlegend, ROT0, "IGS", "Oriental Legend / Xiyou Shi E Zhuan (ver. 112, Chinese Board)", GAME_IMPERFECT_SOUND )
@@ -7174,6 +7178,11 @@ GAME( 2002, ddpdojblkb, ddp3, pgm_cave, ddp3, ddp3blk, ROT270, "Cave (AMI licens
 GAME( 2002, ket, 0, pgm_cave, ddp3, ket, ROT270, "Cave (AMI license)", "Ketsui: Kizuna Jigoku Tachi (2003/01/01. Master Ver.)", GAME_IMPERFECT_SOUND )
 GAME( 2002, keta, ket, pgm_cave, ddp3, ket, ROT270, "Cave (AMI license)", "Ketsui: Kizuna Jigoku Tachi (2003/01/01 Master Ver.)", GAME_IMPERFECT_SOUND )
 GAME( 2002, ketb, ket, pgm_cave, ddp3, ket, ROT270, "Cave (AMI license)", "Ketsui: Kizuna Jigoku Tachi (2003/01/01 Master Ver)", GAME_IMPERFECT_SOUND )
-GAME( 2007, ketikd, ket, pgm_cave, ddp3, ket, ROT270, "Cave (AMI license)", "Ketsui: Kizuna Jigoku Tachi (IKD 2007 Special - 2007 Cave Matsuri Version)", GAME_IMPERFECT_SOUND )
 GAME( 2014, ketarr, ket, pgm_cave, ddp3, ket, ROT270, "trap15", "Ketsui: Kizuna Jigoku Tachi (2014/07/16 ARRANGE 1.7 VER)", GAME_IMPERFECT_SOUND | GAME_STANDALONE )
 GAME( 2003, espgal, 0, pgm_cave, espgal, espgal, ROT270, "Cave (AMI license)", "Espgaluda (2003/10/15 Master Ver)", GAME_IMPERFECT_SOUND )
+
+/*
+    Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4.
+*/
+
+GAME( 2007, ketikd, ket, pgm_cave, ddp3, ket, ROT270, "Cave (AMI license)", "Ketsui: Kizuna Jigoku Tachi (IKD 2007 Special - 2007 Cave Matsuri Version)", GAME_IMPERFECT_SOUND )

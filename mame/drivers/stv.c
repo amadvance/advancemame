@@ -4268,28 +4268,17 @@ This is the known list of undumped ST-V games:
 Others may exist as well...
 */
 
+/*
+    In MAME 0.287.
+*/
+
 GAMEB( 1996, stvbios,   0,       stvbios, stv, stv,  stv,       ROT0,   "Sega",                      "ST-V BIOS", NOT_A_DRIVER )
 GAMEB( 1998, astrass,   stvbios, stvbios, stv, stv6b, astrass,   ROT0,   "Sunsoft",    				  "Astra SuperStars (J 980514 V1.002)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAMEB( 1995, bakubaku,  stvbios, stvbios, stv, stv,  stv,       ROT0,   "Sega",     				  "Baku Baku Animal (J 950407 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
 GAMEB( 1996, batmanfr,  stvbios, stvbios, batmanfr, batmanfr,  batmanfr,  ROT0,   "Acclaim",    				  "Batman Forever (JUE 960507 V1.000)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAMEB( 1996, colmns97,  stvbios, stvbios, stv, stv,  colmns97,  ROT0,   "Sega", 	 				  "Columns '97 (JET 961209 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING ) // graphics issues
 GAMEB( 1997, cotton2,   stvbios, stvbios, stv, stv,  cotton2,   ROT0,   "Success",  				  "Cotton 2 (JUET 970902 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
-/* Cotton 2 English Translation (bootleg clone set by Zanac):
-   Patch project & build tools: https://github.com/zanac/Cotton2
-   Differences from original arcade release (Success, 1997):
-   - The Japanese arcade game has no English text in story sequences: dialogue,
-     hints on the continue screen, prologue and character profiles are Japanese graphics.
-   - Graphics and translated script were adapted from the Sega Saturn fan translation.
-   - Attract mode: prologue scroll and character profiles in English.
-   - Continue screen hints across all 7 stages in English.
-   - Story dialogue scenes VS0 through VS6 in English.
-   - Ending VS7 and staff roll in English (includes Saturn translation credits and
-     "Ported by Zanac with help from Katrin & Danthrax").
-   - Timing: Saturn sound-blip playback differences and ending loop tweak (75->80)
-     omitted to maintain native ST-V arcade code parity. */
-GAMEB( 1997, cotton2e,  cotton2, stvbios, stv, stv,  cotton2,   ROT0,   "bootleg",  				  "Cotton 2 (English translation)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
 GAMEB( 1998, cottonbm,  stvbios, stvbios, stv, stv,  cottonbm,  ROT0,   "Success",  				  "Cotton Boomerang (JUET 980709 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
-GAMEB( 1998, cottonbme, cottonbm, stvbios, stv, stv,  cottonbm,  ROT0,   "bootleg",                   "Cotton Boomerang (English translation)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
 GAMEB( 1995, critcrsh,  stvbios, stvbios, critcrsh, critcrsh, ic13, ROT0, "Sega", 	     			  "Critter Crusher (EA 951204 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
 GAMEB( 1999, danchih,   stvbios, stvbios, stv, stvmp,danchih,   ROT0,   "Altron (Tecmo license)", 	  "Danchi de Hanafuda (J 990607 V1.400)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
 GAMEB( 1996, diehard,   stvbios, stvbios, stv, stv,  diehard,   ROT0,   "Sega", 	 				  "Die Hard Arcade (UET 960515 V1.000)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND  )
@@ -4312,25 +4301,6 @@ GAMEB( 1998, othellos,  stvbios, stvbios, stv, stv,  othellos,  ROT0,   "Success
 GAMEB( 1995, pblbeach,  stvbios, stvbios, stv, stv,  pblbeach,  ROT0,   "T&E Soft",   				  "Pebble Beach - The Great Shot (JUE 950913 V0.990)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
 GAMEB( 1996, prikura,   stvbios, stvbios, stv, stv,  prikura,   ROT0,   "Atlus",    				  "Princess Clara Daisakusen (J 960910 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
 GAMEB( 1996, puyosun,   stvbios, stvbios, stv, stv,  puyosun,   ROT0,   "Compile",  				  "Puyo Puyo Sun (J 961115 V0.001)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
-/* Puyo Puyo Sun English Translation (bootleg clone set by Zanac):
-   Patch project & build tools: https://github.com/zanac/sega_st-v_puyosune
-   Differences from original arcade release (Compile, 1996):
-   - Adapts the English translation, font, dialogue and graphics produced by the
-     Puyo Nexus community (https://www.puyonexus.net) for the Windows PC port,
-     and translates ST-V arcade exclusive content:
-   - Win quotes: all 69 character win quotes translated to English.
-   - Story mode: all 24 story cutscenes (155 script dialogue pages) translated.
-   - Secret final stage against Carbuncle (Schezo course, no continue) & ending in English.
-   - Menus & selection: game select, character select (18 names), and practice balloon.
-   - Map screens: course plaque, opponent names, difficulty headers.
-   - In-game graphics: chain tags, YEAH!/OH NO!, All Clear!, Offset, and curry labels.
-   - Side status banners: WINS, JOIN OK, COME ON, RIVAL, NO ENTRY.
-   - Ranking screen: difficulty descriptions and CHAIN tags.
-   - Attract mode: interactive rules demonstration and "Act Against AIDS" screen.
-   - Results & entry: post-match results (VS name, MAX CHAIN, Total) and name entry.
-   - Course endings: horizontal English text replacing vertical Japanese kana for all
-     three main character story paths (Arle, Draco, and Schezo). */
-GAMEB( 1996, puyosune,  puyosun, stvbios, stv, stv,  puyosune,  ROT0,   "bootleg",  				  "Puyo Puyo Sun (English translation)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
 GAMEB( 1998, rsgun,     stvbios, stvbios, stv, stv,  rsgun,     ROT0,   "Treasure",   				  "Radiant Silvergun (JUET 980523 V1.000)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAMEB( 1998, sasissu,   stvbios, stvbios, stv, stv,  sasissu,   ROT0,   "Sega", 	     			  "Taisen Tanto-R Sashissu!! (J 980216 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
 GAMEB( 1997, seabass,   stvbios, stvbios, stv, stv,  seabass,   ROT0,   "A wave inc. (Able license)","Sea Bass Fishing (JUET 971110 V0.001)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
@@ -4354,3 +4324,11 @@ GAMEB( 1996, decathlt,  stvbios, stvbios, stv, stv,  ic13,  	 ROT0,   "Sega", 	 
 GAMEB( 1998, twcup98,   stvbios, stvbios, stv, stv,  twcup98,   ROT0,   "Tecmo",      				  "Tecmo World Cup '98 (JUET 980410 V1.000)", GAME_UNEMULATED_PROTECTION | GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS|GAME_NOT_WORKING ) // player movement
 GAMEB( 1995, sfish2,    0,       stvbios, stv, stv,  sfish2,    ROT0,   "Sega",	     			  "Sport Fishing 2 (UET 951106 V1.10e)", GAME_NO_SOUND | GAME_NOT_WORKING )
 GAMEB( 1995, sfish2j,   sfish2,  stvbios, stv, stv,  sfish2j,   ROT0,   "Sega",	     			  "Sport Fishing 2 (J 951201 V1.100)", GAME_NO_SOUND | GAME_NOT_WORKING )
+
+/*
+    Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4.
+*/
+
+GAMEB( 1997, cotton2e,  cotton2, stvbios, stv, stv,  cotton2,   ROT0,   "bootleg",  				  "Cotton 2 (English translation)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
+GAMEB( 1998, cottonbme, cottonbm, stvbios, stv, stv,  cottonbm,  ROT0,   "bootleg",                   "Cotton Boomerang (English translation)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
+GAMEB( 1996, puyosune,  puyosun, stvbios, stv, stv,  puyosune,  ROT0,   "bootleg",  				  "Puyo Puyo Sun (English translation)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )

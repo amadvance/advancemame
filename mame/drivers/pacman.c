@@ -5883,6 +5883,10 @@ ROM_END
 /*          rom       parent    machine   inp       init */
 
 
+/*
+    In MAME 0.287.
+*/
+
 GAME( 1980, puckman,  0,        pacman,   pacman,   0,        ROT90,  "Namco", "PuckMan (Japan set 1, Probably Bootleg)", GAME_SUPPORTS_SAVE )
 GAME( 1980, puckmanf, puckman,  pacman,   pacman,   0,        ROT90,  "Namco", "PuckMan (Japan set 1 with speedup hack)", GAME_SUPPORTS_SAVE )
 GAME( 1980, puckmanh, puckman,  pacman,   pacman,   0,        ROT90,  "hack", "Puckman (Falcom?)", GAME_SUPPORTS_SAVE )
@@ -5960,6 +5964,10 @@ GAME( 1985, porky,    0,        porky,    porky,    porky,    ROT90,  "Shinkai I
 GAME( 1986, rocktrv2, 0,        rocktrv2, rocktrv2, rocktrv2, ROT90,  "Triumph Software Inc.", "MTV Rock-N-Roll Trivia (Part 2)", GAME_SUPPORTS_SAVE )
 GAME( 1986, bigbucks, 0,        bigbucks, bigbucks, 0,        ROT90,  "Dynasoft Inc.", "Big Bucks", GAME_SUPPORTS_SAVE )
 GAME( 1983, numcrash,0,        numcrash, numcrash, 0,        ROT90,  "Hanshin Goraku / Peni", "Number Crash", 0 )
+
+/*
+    In HBMAME 0.289.4, not in MAME 0.287.
+*/
 
 GAME( 2012, pactetris, puckman,  pacman,   pacman0,  0,        ROT90,  "Ben Leperchey", "Tetris on Pacman hardware (incomplete)", GAME_SUPPORTS_SAVE | GAME_STANDALONE )
 GAME( 2023, pollen,    puckman,  pacman,   pacman0,  0,        ROT90,  "Arlasoft", "Pollen Angel", GAME_SUPPORTS_SAVE | GAME_STANDALONE )

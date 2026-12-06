@@ -1571,6 +1571,10 @@ static DRIVER_INIT( tokio )
 
 
 
+/*
+    In MAME 0.287.
+*/
+
 GAME( 1986, tokio,    0,        tokio,    tokio,    tokio,    ROT90, "Taito Corporation", "Tokio / Scramble Formation", 0 )
 GAME( 1986, tokiou,   tokio,    tokio,    tokio,    tokio,    ROT90, "Taito America Corporation (Romstar license)", "Tokio / Scramble Formation (US)", 0 )
 GAME( 1986, tokiob,   tokio,    tokiob,   tokiob,   tokio,    ROT90, "bootleg", "Tokio / Scramble Formation (bootleg)", 0 )
@@ -1584,7 +1588,11 @@ GAME( 1986, boblbobl, bublbobl, boblbobl, boblbobl, bublbobl, ROT0,  "bootleg", 
 GAME( 1986, sboblbob, bublbobl, boblbobl, sboblbob, bublbobl, ROT0,  "bootleg", "Super Bobble Bobble", 0 )
 
 /* hacks */
-GAME( 2012, bublboblu,bublbobl, bublbobl, bublbobl, bublbobl, ROT0,  "bootleg", "Bubble Bobble (Ultra Version)(USA)", 0 )
 GAME( 2013, bublcave, bublbobl, bublbobl, bublbobl, bublbobl, ROT0,  "bootleg", "Bubble Bobble : Lost Cave V1.2", 0 )
 
+/*
+    In HBMAME 0.289.4, not in MAME 0.287.
+*/
+
+GAME( 2012, bublboblu,bublbobl, bublbobl, bublbobl, bublbobl, ROT0,  "bootleg", "Bubble Bobble (Ultra Version)(USA)", 0 )
 GAME( 2011, bublboblu2, bublbobl, bublbobl, bublbobl, bublbobl, ROT0, "Penta Penguin", "Bubble Bobble (Ultra)", 0 )

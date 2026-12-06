@@ -8869,6 +8869,10 @@ BIOSB( 1990, neogeo, 0, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Neo-Geo", 
 
 /*     YEAR  NAME      PARENT    BIOS    MACHINE INPUT    INIT      MONITOR  */
 
+/*
+    In MAME 0.287.
+*/
+
 /* SNK */
 GAMEB( 1990, nam1975, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "SNK", "NAM-1975 (NGM-001 ~ NGH-001)", 0 )
 GAMEB( 1990, bstars, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "SNK", "Baseball Stars Professional (NGM-002)", 0 )
@@ -8988,7 +8992,6 @@ GAMEB( 2003, mslug5, neogeo,   neogeo, neogeo, neogeo,  mslug5,   ROT0, "SNK Pla
 /* clone of mslug5 even if it runs on a different hardware (JAMMA PCB), because it is the same game */
 GAME ( 2003, ms5pcb,   mslug5,          neogeo, neogeo,  ms5pcb,   ROT0, "SNK Playmore", "Metal Slug 5 (JAMMA PCB)", 0 )
 GAMEB( 2003, ms5plus, mslug5,   neogeo, neogeo, neogeo,  ms5plus,  ROT0, "bootleg", "Metal Slug 5 Plus (bootleg)",0 )
-GAMEB( 2003, ms5sp,   mslug5,   neogeo, neogeo, neogeo,  ms5plus,  ROT0, "hack", "Metal Slug 5 Plus (Super enhanced version)", 0 )
 GAME ( 2003, svcpcb,   0,                neogeo, svcpcb,  svcpcb,   ROT0, "Playmore / Capcom", "SNK vs. Capcom - SVC Chaos (JAMMA PCB, NEO-MVH MVO PCB)", 0 ) // not a clone of neogeo because it's NOT a neogeo cart.
 GAME ( 2003, svcpcba,  svcpcb,           neogeo, svcpcb,  svcpcb,   ROT0, "Playmore / Capcom", "SNK vs. Capcom - SVC Chaos (JAMMA PCB, NEO-MVH MVOB PCB)" , 0 ) /* Encrypted Code */
 GAMEB( 2003, svc, neogeo,   neogeo, neogeo, neogeo,  svchaosa, ROT0, "Playmore / Capcom", "SNK vs. Capcom - SVC Chaos (NGM-2690 ~ NGH-2690)", 0 )
@@ -9157,7 +9160,6 @@ GAMEB( 2001, vliner54, vliner,   neogeo, neogeo, vliner,  vliner,   ROT0, "Dyna 
 
 /* Bootleg NeoCD to MVS conversion */
 GAMEB( 1996, crswd2bl, csw2,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "bootleg (Razoola)", "Crossed Swords 2 (bootleg of CD version)", 0 )
-GAMEB( 2026, csw2,     neogeo, neogeo, neogeo, neogeo,  neogeo,   ROT0, "pierpa86", "Crossed Swords 2 (full CD music)", 0 )
 
 /* Kyle Hodgetts */
 GAMEB( 2000, diggerma, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "Kyle Hodgetts", "Digger Man (prototype)", 0 )
@@ -9165,28 +9167,19 @@ GAMEB( 2000, diggerma, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "Kyle 
 /* NG:DEV.TEAM */
 GAMEB( 2005, lasthope, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "NG:DEV.TEAM", "Last Hope (bootleg AES to MVS conversion, no coin support)", 0 )
 
-/* Neobitz */
+/*
+    In HBMAME 0.289.4, not in MAME 0.287.
+*/
+
+GAMEB( 2003, ms5sp,   mslug5,   neogeo, neogeo, neogeo,  ms5plus,  ROT0, "hack", "Metal Slug 5 Plus (Super enhanced version)", 0 )
+GAMEB( 2026, csw2,     neogeo, neogeo, neogeo, neogeo,  neogeo,   ROT0, "pierpa86", "Crossed Swords 2 (full CD music)", 0 )
 GAMEB( 2014, knightsc, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "Neobitz", "Knight's Chance", 0 )
-
-/* Bitmap Bureau */
 GAMEB( 2019, xeno,     neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "Bitmap Bureau", "Xeno Crisis (Neo Geo MVS)", 0 )
-
-/* M.Priewe */
 GAMEB( 2021, hypernoi, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "M.Priewe", "Hypernoid (2021-11-28)", 0 )
-
-/* NEO.BYTE.FORCE */
 GAMEB( 2023, cyborg,   neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "Neo Byte Force", "Cyborg Force", 0 )
-
-/* NEO.BYTE.FORCE */
 GAMEB( 2024, cbarrel,  neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "Neo Byte Force Ltd", "Captain Barrel", 0 )  
-
-/* Pixelheart / ChipsOnSteroids */
 GAMEB( 2024, gladmort, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "Pixelheart / ChipsOnSteroids", "Gladmort", 0 ) 
-
-/* La Casa De Ruivo / Neo Byte Force */
 GAMEB( 2025, doubled1, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "La Casa De Ruivo / Neo Byte Force", "Double Dragon One (Beta)", 0 ) 
-
-
 GAMEB( 2022, 19yy,       neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "Ichikyu Wai Wai/EKORZ/Elrayzeur", "19YY", 0 )
 GAMEB( 2025, bpanicdx,   neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "Blastar", "Block Panic DX (2025-01-01)", 0 )
 GAMEB( 1990, columnsn,   neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "Jeff Kurtz", "Columns (NeoGeo)(Homebrew)", 0 )
@@ -9205,7 +9198,6 @@ GAMEB( 2020, nsmb,       neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "O
 GAMEB( 2012, timesup,    neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "NGF Dev. Inc", "Time's Up!", 0 )
 GAMEB( 2018, cnbe2018,   neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "Blastar", "Codename: Blut Engel (2018-09-05)", 0 )
 GAMEB( 2019, caravan,    neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT270, "Fullset", "Project Neon Caravan Edition (Prealpha 0.4.19)", 0 )
-
 GAMEB( 2025, wrldracr,   neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "Blastar", "World Racer (2025-11-14)", 0 )
 GAMEB( 2023, yoyoshkn,   neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "Dr Ludos", "Yo-Yo Shuriken", 0 )
 GAMEB( 2021, abyssal,    neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "Kako Eimon", "Abyssal Infants", 0 )
@@ -9216,13 +9208,17 @@ GAMEB( 2026, arena2,     neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "D
 GAMEB( 2026, 7wonders,   neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "Eagle Software", "Seven Wonders Puzzles v1.0.2", 0 )
 GAMEB( 2026, maiya,      neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "Eagle Software", "Maiya: Super Nature Girl v4.1.0", 0 )
 GAMEB( 2026, maiyaluna,  neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "Eagle Software", "Maiya & Luna v2.0.2", 0 )
-GAMEB( 2026, centuryxi,  neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "Eagle Software", "Century XI: The Road to 2030 v4.0.0", 0 )
 GAMEB( 2026, nosignal,   neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "Eagle Software", "No Signal Z Alpha v3.0.1", 0 )
-GAMEB( 2026, warriorm,   neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "NK Home Entertainment", "Warrior Man v6", 0 )
 GAMEB( 2026, shadowlf,   neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "Eagle Software", "Shadow League Fighting v3.3.2", 0 )
+GAMEB( 2022, mslug5ast,  neogeo,   neogeo,   neogeo,  neogeo, mslug5ast, ROT0, "CB, Willnie", "Metal Slug Asteroids", 0 )
+
+/*
+    Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4.
+*/
+
+GAMEB( 2026, centuryxi,  neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "Eagle Software", "Century XI: The Road to 2030 v4.0.0", 0 )
+GAMEB( 2026, warriorm,   neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "NK Home Entertainment", "Warrior Man v6", 0 )
 GAMEB( 2026, seraph,     neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "Nasprich", "Seraph Zero", 0 )
 GAMEB( 2026, veilriot,   neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "The SEGA Shop", "Veil Riot", 0 )
 GAMEB( 2026, 1stdef,     neogeo,   neogeo,   neogeo,  neogeo, neogeo,   ROT0, "theSEGAshop", "1st Defence: The Final Upgrade", 0 )
-GAMEB( 2022, mslug5ast,  neogeo,   neogeo,   neogeo,  neogeo, mslug5ast, ROT0, "CB, Willnie", "Metal Slug Asteroids", 0 )
-
 GAMEB( 2026, fixfelng, fixfelc2, neogeo, neogeo_full, neogeo, neogeo, ROT270, "Zanac", "Fix-It Felix Jr. (Neo Geo)", 0 )

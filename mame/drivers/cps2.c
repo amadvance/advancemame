@@ -11091,6 +11091,10 @@ ROM_END
 
 /* Updated with MAME 0.277 */
 
+/*
+    In MAME 0.287.
+*/
+
 GAME( 1993, ssf2,     0,       cps2, ssf2,    cps2, ROT0,   "Capcom", "Super Street Fighter II: The New Challengers (World 931005)", 0 )
 GAME( 1993, ssf2r1,   ssf2,    cps2, ssf2,    cps2, ROT0,   "Capcom", "Super Street Fighter II: The New Challengers (World 930911)", 0 )
 GAME( 1993, ssf2u,    ssf2,    cps2, ssf2,    cps2, ROT0,   "Capcom", "Super Street Fighter II: The New Challengers (USA 930911)", 0 )
@@ -11256,12 +11260,6 @@ GAME( 1996, spf2tu,   spf2t,   cps2, 19xx,    cps2, ROT0,   "Capcom", "Super Puz
 GAME( 1996, spf2xj,   spf2t,   cps2, 19xx,    cps2, ROT0,   "Capcom", "Super Puzzle Fighter II X (Japan 960531)", 0 )
 GAME( 1996, spf2ta,   spf2t,   cps2, 19xx,    cps2, ROT0,   "Capcom", "Super Puzzle Fighter II Turbo (Asia 960529)", 0 )
 GAME( 1996, spf2th,   spf2t,   cps2, 19xx,    cps2, ROT0,   "Capcom", "Super Puzzle Fighter II Turbo (Hispanic 960531)", 0 )
-/*
- * Super Puzzle Fighter 2 X' (X Prime) - fan rebalance hack by Kaito Sinclaire, based on the Euro set (spf2t).
- * Recreates the X' balance changes from Super Puzzle Fighter II HD Remix.
- * https://github.com/KScl/puzzle-fighter-x-prime - ROM names follow the Fightcade set.
- */
-GAME( 2021, spf2xpri, spf2t,   cps2, 19xx,    cps2, ROT0,   "hack",   "Super Puzzle Fighter 2 X'", 0 )
 GAME( 1996, megaman2, 0,       cps2, sgemf,   cps2, ROT0,   "Capcom", "Mega Man 2: The Power Fighters (USA 960708)", 0 )
 GAME( 1996, megaman2a,megaman2,cps2, sgemf,   cps2, ROT0,   "Capcom", "Mega Man 2: The Power Fighters (Asia 960708)", 0 )
 GAME( 1996, rockman2j,megaman2,cps2, sgemf,   cps2, ROT0,   "Capcom", "Rockman 2: The Power Fighters (Japan 960708)", 0 )
@@ -11316,7 +11314,6 @@ GAME( 1997, sgemfh,   sgemf,   cps2, sgemf,   cps2, ROT0,   "Capcom", "Super Gem
 GAME( 1997, vhunt2,   0,       cps2, ssf2,    cps2, ROT0,   "Capcom", "Vampire Hunter 2: Darkstalkers Revenge (Japan 970929)", 0 )
 GAME( 1997, vhunt2r1, vhunt2,  cps2, ssf2,    cps2, ROT0,   "Capcom", "Vampire Hunter 2: Darkstalkers Revenge (Japan 970913)", 0 )
 GAME( 1997, vsav2,    0,       cps2, ssf2,    cps2, ROT0,   "Capcom", "Vampire Savior 2: The Lord of Vampire (Japan 970913)", 0 )
-GAME( 2026, vsav2e,   vsav2,   vsav2e, ssf2,  cps2, ROT0,   "bootleg", "Darkstalkers 3 (Vampire Savior 2 full roster English bootleg)", 0 )
 GAME( 1998, mvsc,     0,       cps2, ssf2,    cps2, ROT0,   "Capcom", "Marvel Vs. Capcom: Clash of Super Heroes (Europe 980123)", 0 )
 GAME( 1998, mvscr1,   mvsc,    cps2, ssf2,    cps2, ROT0,   "Capcom", "Marvel Vs. Capcom: Clash of Super Heroes (Europe 980112)", 0 )
 GAME( 1998, mvscu,    mvsc,    cps2, ssf2,    cps2, ROT0,   "Capcom", "Marvel Vs. Capcom: Clash of Super Heroes (USA 980123)", 0 )
@@ -11340,7 +11337,6 @@ GAME( 1998, sfz3jr1,  sfa3,    cps2, ssf2,    cps2, ROT0,   "Capcom", "Street Fi
 GAME( 1998, sfz3jr2,  sfa3,    cps2, ssf2,    cps2, ROT0,   "Capcom", "Street Fighter Zero 3 (Japan 980629)", 0 )
 GAME( 1998, sfz3a,    sfa3,    cps2, ssf2,    cps2, ROT0,   "Capcom", "Street Fighter Zero 3 (Asia 980904)", 0 )
 GAME( 1998, sfz3ar1,  sfa3,    cps2, ssf2,    cps2, ROT0,   "Capcom", "Street Fighter Zero 3 (Asia 980701)", 0 )
-GAME( 2026, sfz3mix, sfa3, cps2turbo, cps2, cps2turbo, ROT0, "hack", "Street Fighter Zero 3 Mix v0.32 (CPS2Turbo)", 0 )
 GAME( 1999, jyangoku, 0,       cps2, ssf2,    cps2, ROT0,   "Capcom", "Jyangokushi: Haoh no Saihai (Japan 990527)", 0 )
 GAME( 2004, hsf2,     0,       cps2, ssf2,    cps2, ROT0,   "Capcom", "Hyper Street Fighter II: The Anniversary Edition (USA 040202)", 0 )
 GAME( 2004, hsf2a,    hsf2,    cps2, ssf2,    cps2, ROT0,   "Capcom", "Hyper Street Fighter II: The Anniversary Edition (Asia 040202)", 0 )
@@ -11388,4 +11384,16 @@ GAME( 2001, progear,  0,       cps2, sgemf,   cps2, ROT0,   "Cave (Capcom licens
 GAME( 2001, progearj, progear, cps2, sgemf,   cps2, ROT0,   "Cave (Capcom license)", "Progear no Arashi (Japan 010117)", 0 )
 GAME( 2001, progeara, progear, cps2, sgemf,   cps2, ROT0,   "Cave (Capcom license)", "Progear (Asia 010117)", 0 )
 
+/*
+    In HBMAME 0.289.4, not in MAME 0.287.
+*/
+
+GAME( 2026, sfz3mix, sfa3, cps2turbo, cps2, cps2turbo, ROT0, "hack", "Street Fighter Zero 3 Mix v0.32 (CPS2Turbo)", 0 )
+
+/*
+    Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4.
+*/
+
+GAME( 2021, spf2xpri, spf2t,   cps2, 19xx,    cps2, ROT0,   "hack",   "Super Puzzle Fighter 2 X'", 0 )
+GAME( 2026, vsav2e,   vsav2,   vsav2e, ssf2,  cps2, ROT0,   "bootleg", "Darkstalkers 3 (Vampire Savior 2 full roster English bootleg)", 0 )
 GAME( 2026, fixfelc2, 0, cps2, 19xx, cps2, ROT270, "Zanac", "Fix-It Felix Jr. (CPS-2)", 0 )
