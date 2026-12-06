@@ -569,6 +569,9 @@ wholelinux:
 	$(MAKE) $(MANUAL) $(ARCH_X86) CONF_HOST=linux CONF_DEFS="$(DEFS_LINUX)" distbin
 	$(MAKE) $(MANUAL) $(ARCH_X86) CONF_HOST=linux CONF_DEFS="$(DEFS_LINUX)" distmenubin
 
+wholewin:
+	$(MAKE) $(MANUAL) $(ARCH_X86) CONF_HOST=windows
+
 wholecab:
 	$(MAKE) $(MANUAL) distcab
 	$(MAKE) $(MANUAL) $(ARCH_X86) CONF_HOST=dos distcabbin
