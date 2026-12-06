@@ -410,6 +410,7 @@ static WRITE8_HANDLER(scrivi)
 		//rotation related? zoom?
 //      increment or decrement.. incyx?
 		rotation_y = data;
+		return;
 	}
 
 	if(offset == 4)
@@ -454,11 +455,6 @@ static WRITE8_HANDLER(scrivi)
 		}
 		return;
 
-	}
-
-	if(data != newdata[offset] && offset !=1) {
-		newdata[offset] = data;
-		printf("off = %X data = %X\n",offset,data);
 	}
 }
 
