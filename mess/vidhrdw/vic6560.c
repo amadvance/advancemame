@@ -178,6 +178,8 @@ VIDEO_START( vic6560 )
 
 WRITE8_HANDLER ( vic6560_port_w )
 {
+	offset &= 0xf;
+
 	DBG_LOG (1, "vic6560_port_w", (errorlog, "%.4x:%.2x\n", offset, data));
 	switch (offset)
 	{
@@ -246,6 +248,8 @@ WRITE8_HANDLER ( vic6560_port_w )
 {
 	static double lightpenreadtime = 0.0;
 	int val;
+
+	offset &= 0xf;
 
 	switch (offset)
 	{
