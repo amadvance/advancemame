@@ -1162,7 +1162,6 @@ static int		SelectSearch(int selection);
 static char *	CreateStringCopy(char * buf);
 
 static void		ResizeCheatList(UINT32 newLength);
-static void		ResizeCheatListNoDispose(UINT32 newLength);
 static void		AddCheatBefore(UINT32 idx);
 static void		DeleteCheatAt(UINT32 idx);
 static void		DisposeCheat(CheatEntry * entry);
@@ -1176,7 +1175,6 @@ static void		DisposeAction(CheatAction * action);
 
 static void		InitWatch(WatchInfo * info, UINT32 idx);
 static void		ResizeWatchList(UINT32 newLength);
-static void		ResizeWatchListNoDispose(UINT32 newLength);
 static void		AddWatchBefore(UINT32 idx);
 static void		DeleteWatchAt(UINT32 idx);
 static void		DisposeWatch(WatchInfo * watch);
@@ -7319,35 +7317,19 @@ static void ResizeCheatList(UINT32 newLength)
 	}
 }
 
-static void ResizeCheatListNoDispose(UINT32 newLength)
+static void * ShrinkList(void * list, size_t size)
 {
-	if(newLength != cheatListLength)
+	void * resized;
+
+	if(!size)
 	{
-		cheatList = realloc(cheatList, newLength * sizeof(CheatEntry));
-		if(!cheatList && (newLength != 0))
-		{
-			logerror("ResizeCheatListNoDispose: out of memory resizing cheat list\n");
-			ui_popup_time(2, "out of memory while loading cheat database");
-
-			cheatListLength = 0;
-
-			return;
-		}
-
-		if(newLength > cheatListLength)
-		{
-			int	i;
-
-			memset(&cheatList[cheatListLength], 0, (newLength - cheatListLength) * sizeof(CheatEntry));
-
-			for(i = cheatListLength; i < newLength; i++)
-			{
-				cheatList[i].flags |= kCheatFlag_Dirty;
-			}
-		}
-
-		cheatListLength = newLength;
+		free(list);
+		return NULL;
 	}
+
+	/* A failed shrink leaves the original allocation valid. */
+	resized = realloc(list, size);
+	return resized ? resized : list;
 }
 
 static void AddCheatBefore(UINT32 idx)
@@ -7378,7 +7360,8 @@ static void DeleteCheatAt(UINT32 idx)
 		memmove(&cheatList[idx], &cheatList[idx + 1], sizeof(CheatEntry) * (cheatListLength - 1 - idx));
 	}
 
-	ResizeCheatListNoDispose(cheatListLength - 1);
+	--cheatListLength;
+	cheatList = ShrinkList(cheatList, cheatListLength * sizeof(*cheatList));
 }
 
 static void DisposeCheat(CheatEntry * entry)
@@ -7551,37 +7534,6 @@ static void ResizeWatchList(UINT32 newLength)
 	}
 }
 
-static void ResizeWatchListNoDispose(UINT32 newLength)
-{
-	if(newLength != watchListLength)
-	{
-		watchList = realloc(watchList, newLength * sizeof(WatchInfo));
-		if(!watchList && (newLength != 0))
-		{
-			logerror("ResizeWatchList: out of memory resizing watch list\n");
-			ui_popup_time(2, "out of memory while adding watch");
-
-			watchListLength = 0;
-
-			return;
-		}
-
-		if(newLength > watchListLength)
-		{
-			int	i;
-
-			memset(&watchList[watchListLength], 0, (newLength - watchListLength) * sizeof(WatchInfo));
-
-			for(i = watchListLength; i < newLength; i++)
-			{
-				InitWatch(&watchList[i], i);
-			}
-		}
-
-		watchListLength = newLength;
-	}
-}
-
 static void AddWatchBefore(UINT32 idx)
 {
 	ResizeWatchList(watchListLength + 1);
@@ -7609,7 +7561,8 @@ static void DeleteWatchAt(UINT32 idx)
 		memmove(&watchList[idx], &watchList[idx + 1], sizeof(WatchInfo) * (watchListLength - 1 - idx));
 	}
 
-	ResizeWatchListNoDispose(watchListLength - 1);
+	--watchListLength;
+	watchList = ShrinkList(watchList, watchListLength * sizeof(*watchList));
 }
 
 static void DisposeWatch(WatchInfo * watch)
