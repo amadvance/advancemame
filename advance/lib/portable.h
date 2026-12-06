@@ -90,6 +90,11 @@
 #define restrict __restrict
 #endif
 
+/* older C++ library headers require this to expose the printf format macros */
+#if defined(__cplusplus) && !defined(__STDC_FORMAT_MACROS)
+#define __STDC_FORMAT_MACROS
+#endif
+
 /* Include some standard headers */
 #include <stdio.h>
 #include <stdlib.h> /* On many systems (e.g., Darwin), `stdio.h' is a prerequisite. */
@@ -102,6 +107,7 @@
 #include <signal.h>
 #include <math.h>
 #include <limits.h>
+#include <inttypes.h>
 
 #if HAVE_UNISTD_H
 #include <unistd.h>

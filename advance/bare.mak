@@ -7,7 +7,8 @@ $(BAREOBJ)/bare/bare.o: Makefile
 BARECFLAGS += \
 	-DADV_VERSION=\"$(VERSION)\" \
 	-I$(srcdir)/advance/lib \
-	-I$(srcdir)/advance/bare
+	-I$(srcdir)/advance/bare \
+	-I$(srcdir)/alien/xml
 
 BAREOBJDIRS += \
 	$(BAREOBJ)/bare \

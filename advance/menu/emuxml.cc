@@ -23,10 +23,9 @@
 #include "emulator.h"
 #include "game.h"
 
-#include <expat.h>
-
 #include "advance.h"
 
+#include <xml.h>
 #include <string>
 #include <iostream>
 
@@ -88,11 +87,11 @@ struct state_t {
 
 static void process_error(struct state_t* state, const char* tag, const char* msg)
 {
-	int line = XML_GetCurrentLineNumber(state->parser);
+	uint64_t line = xml_get_current_line_number(state->parser);
 	if (tag)
-		target_err("Error reading at line %d for element/attribute `%s' for %s.\n", line, tag, msg);
+		target_err("Error reading at line %" PRIu64 " for element/attribute `%s' for %s.\n", line, tag, msg);
 	else
-		target_err("Error reading at line %d for %s.\n", line, msg);
+		target_err("Error reading at line %" PRIu64 " for %s.\n", line, msg);
 	state->error = 1;
 }
 

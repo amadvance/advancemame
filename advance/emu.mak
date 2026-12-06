@@ -526,6 +526,8 @@ ADVANCEBUILDLIBS += \
 ############################################################################
 # expat
 
+EMUCFLAGS += -I$(srcdir)/alien/xml
+
 $(OBJ)/advance/libexpat.a: $(OBJ)/alien/expat/xmlparse.o $(OBJ)/alien/expat/xmlrole.o $(OBJ)/alien/expat/xmltok.o
 	$(ECHO) $@
 	$(AR) crs $@ $^
@@ -1271,6 +1273,8 @@ dist: $(DOCOBJ)/readme.txt $(DOCOBJ)/release.txt $(DOCOBJ)/history.txt $(DOCOBJ)
 	cp $(ZLIB_SRC) $(EMU_DIST_DIR_SRC)/alien/zlib
 	mkdir $(EMU_DIST_DIR_SRC)/alien/expat
 	cp $(EXPAT_SRC) $(EMU_DIST_DIR_SRC)/alien/expat
+	mkdir $(EMU_DIST_DIR_SRC)/alien/xml
+	cp $(srcdir)/alien/xml/xml.h $(EMU_DIST_DIR_SRC)/alien/xml
 	mkdir $(EMU_DIST_DIR_SRC)/alien/nanojpeg
 	cp $(NANOJPEG_SRC) $(EMU_DIST_DIR_SRC)/alien/nanojpeg
 	mkdir $(EMU_DIST_DIR_SRC)/alien/sljit

@@ -12,7 +12,8 @@
 #include "fileio.h"
 #include "xmlfile.h"
 #include <ctype.h>
-#include <expat.h>
+#include <limits.h>
+#include <xml.h>
 
 #define TEMP_BUFFER_SIZE		4096
 
@@ -304,6 +305,17 @@ xml_data_node *xml_file_create(void)
  *
  *************************************/
 
+static void set_parse_error(xml_parse_error *error, XML_Parser parser)
+{
+	uint64_t line = xml_get_current_line_number(parser);
+	uint64_t column = xml_get_current_column_number(parser);
+
+	error->error_message = XML_ErrorString(XML_GetErrorCode(parser));
+	/* Keep the public int fields from wrapping on large inputs. */
+	error->error_line = line > INT_MAX ? INT_MAX : (int)line;
+	error->error_column = column > INT_MAX ? INT_MAX : (int)column;
+}
+
 static int setup_parser(xml_parse_info *parse_info, xml_parse_options *opts)
 {
 	/* setup parse_info structure */
@@ -374,11 +386,7 @@ xml_data_node *xml_file_read(mame_file *file, xml_parse_options *opts)
 		if (XML_Parse(parse_info.parser, tempbuf, bytes, done) == XML_STATUS_ERROR)
 		{
 			if (opts && opts->error)
-		{
-				opts->error->error_message = XML_ErrorString(XML_GetErrorCode(parse_info.parser));
-				opts->error->error_line = XML_GetCurrentLineNumber(parse_info.parser);
-				opts->error->error_column = XML_GetCurrentColumnNumber(parse_info.parser);
-			}
+				set_parse_error(opts->error, parse_info.parser);
 
 			xml_file_free(parse_info.rootnode);
 			XML_ParserFree(parse_info.parser);
@@ -415,11 +423,7 @@ xml_data_node *xml_string_read(const char *string, xml_parse_options *opts)
 	if (XML_Parse(parse_info.parser, string, length, TRUE) == XML_STATUS_ERROR)
 	{
 		if (opts && opts->error)
-		{
-			opts->error->error_message = XML_ErrorString(XML_GetErrorCode(parse_info.parser));
-			opts->error->error_line = XML_GetCurrentLineNumber(parse_info.parser);
-			opts->error->error_column = XML_GetCurrentColumnNumber(parse_info.parser);
-	}
+			set_parse_error(opts->error, parse_info.parser);
 
 		xml_file_free(parse_info.rootnode);
 		XML_ParserFree(parse_info.parser);

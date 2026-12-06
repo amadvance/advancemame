@@ -36,9 +36,6 @@
 
 #include "advance.h"
 
-#include <math.h>
-#include <limits.h>
-
 #ifdef USE_SMP
 #include <pthread.h>
 #endif

@@ -9,7 +9,8 @@ MENUCFLAGS += -DADV_VERSION=\"$(VERSION)\" -DADV_MENU
 MENUCFLAGS += \
 	-I$(srcdir)/advance/lib \
 	-I$(srcdir)/advance/blit \
-	-I$(srcdir)/alien/mpglib
+	-I$(srcdir)/alien/mpglib \
+	-I$(srcdir)/alien/xml
 MENUOBJDIRS += \
 	$(MENUOBJ)/menu \
 	$(MENUOBJ)/lib \
@@ -678,6 +679,8 @@ distmenu:
 	cp $(D2_SRC) $(MENU_DIST_DIR_SRC)/advance/d2
 	mkdir $(MENU_DIST_DIR_SRC)/alien/expat
 	cp $(EXPAT_SRC) $(MENU_DIST_DIR_SRC)/alien/expat
+	mkdir $(MENU_DIST_DIR_SRC)/alien/xml
+	cp $(srcdir)/alien/xml/xml.h $(MENU_DIST_DIR_SRC)/alien/xml
 	mkdir $(MENU_DIST_DIR_SRC)/alien/zlib
 	cp $(ZLIB_SRC) $(MENU_DIST_DIR_SRC)/alien/zlib
 	mkdir $(MENU_DIST_DIR_SRC)/contrib
