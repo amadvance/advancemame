@@ -309,14 +309,14 @@ public:
 
 typedef std::list<game> game_container;
 
-struct game_by_name_less : std::binary_function<game, game, bool> {
+struct game_by_name_less {
 	bool operator()(const game& A, const game& B) const
 	{
 		return A.name_get().compare(B.name_get()) < 0;
 	}
 };
 
-struct game_by_play_less : std::binary_function<game, game, bool> {
+struct game_by_play_less {
 	bool operator()(const game& A, const game& B) const
 	{
 		return A.play_get() > B.play_get();
