@@ -17,20 +17,18 @@
 #include "avgdvg.h"
 #include "vector.h"
 
+UINT8* tempest_colorram;
+UINT8* mhavoc_colorram;
+UINT16* quantum_colorram;
 
-UINT8 *tempest_colorram;
-UINT8 *mhavoc_colorram;
-UINT16 *quantum_colorram;
-
-UINT16 *quantum_vectorram;
+UINT16* quantum_vectorram;
 
 /* From vector.c */
 extern int vector_updates;
 
-
 #define MASTER_CLOCK (12096000)
-#define VGSLICE      (10000)
-#define MAXVECT      (10000)
+#define VGSLICE (10000)
+#define MAXVECT (10000)
 
 #define VGVECTOR 0
 #define VGCLIP 1
@@ -42,11 +40,9 @@ extern int vector_updates;
 
 #define ST3 (vg->state_latch & 8)
 
-#define TWOSC(num,bits) ((INT32)((UINT32)(num) << (32 - (bits))) >> (32 - (bits)))
+#define TWOSC(num, bits) ((INT32)((UINT32)(num) << (32 - (bits))) >> (32 - (bits)))
 
-
-typedef struct _vgvector
-{
+typedef struct _vgvector {
 	int x; int y;
 	rgb_t color;
 	int intensity;
@@ -54,8 +50,7 @@ typedef struct _vgvector
 	int status;
 } vgvector;
 
-typedef struct _vgdata
-{
+typedef struct _vgdata {
 	UINT16 pc;
 	UINT8 sp;
 	UINT16 dvx;
@@ -90,30 +85,27 @@ typedef struct _vgdata
 	INT32 clipx_max;
 	INT32 clipy_max;
 
-	UINT8 *state_prom;
+	UINT8* state_prom;
 } vgdata;
 
-typedef struct _vgconf
-{
-	int (*handler[8])(vgdata *);
-	UINT8 (*state_addr)(vgdata *);
-	void (*update_databus)(vgdata *);
-	void (*vggo)(vgdata *);
-	void (*vgrst)(vgdata *);
+typedef struct _vgconf {
+	int (*handler[8])(vgdata*);
+	UINT8 (*state_addr)(vgdata*);
+	void (*update_databus)(vgdata*);
+	void (*vggo)(vgdata*);
+	void (*vgrst)(vgdata*);
 } vgconf;
-
 
 static int xmin, xmax, ymin, ymax;
 static int xcenter, ycenter;
-static mame_timer *vg_run_timer, *vg_halt_timer;
+static mame_timer* vg_run_timer, * vg_halt_timer;
 
 static int flip_x, flip_y;
 
-static vgdata vgd, *vg;
-static vgconf *vgc;
+static vgdata vgd, * vg;
+static vgconf* vgc;
 static int nvect;
 static vgvector vectbuf[MAXVECT];
-
 
 void avg_set_flip_x(int flip)
 {
@@ -125,7 +117,7 @@ void avg_set_flip_y(int flip)
 	flip_y = flip;
 }
 
-static void avg_apply_flipping(int *x, int *y)
+static void avg_apply_flipping(int* x, int* y)
 {
 	if (flip_x)
 		*x += (xcenter - *x) * 2;
@@ -133,13 +125,11 @@ static void avg_apply_flipping(int *x, int *y)
 		*y += (ycenter - *y) * 2;
 }
 
-
-static void vg_flush (void)
+static void vg_flush(void)
 {
 	int i;
 
-	for (i = 0; i < nvect; i++)
-	{
+	for (i = 0; i < nvect; i++) {
 		if (vectbuf[i].status == VGVECTOR)
 			vector_add_point(vectbuf[i].x, vectbuf[i].y, vectbuf[i].color, vectbuf[i].intensity);
 
@@ -147,13 +137,12 @@ static void vg_flush (void)
 			vector_add_clip(vectbuf[i].x, vectbuf[i].y, vectbuf[i].arg1, vectbuf[i].arg2);
 	}
 
-	nvect=0;
+	nvect = 0;
 }
 
 static void vg_add_point_buf(int x, int y, rgb_t color, int intensity)
 {
-	if (nvect < MAXVECT)
-	{
+	if (nvect < MAXVECT) {
 		vectbuf[nvect].status = VGVECTOR;
 		vectbuf[nvect].x = x;
 		vectbuf[nvect].y = y;
@@ -163,10 +152,9 @@ static void vg_add_point_buf(int x, int y, rgb_t color, int intensity)
 	}
 }
 
-static void vg_add_clip (int xmin, int ymin, int xmax, int ymax)
+static void vg_add_clip(int xmin, int ymin, int xmax, int ymax)
 {
-	if (nvect < MAXVECT)
-	{
+	if (nvect < MAXVECT) {
 		vectbuf[nvect].status = VGCLIP;
 		vectbuf[nvect].x = xmin;
 		vectbuf[nvect].y = ymin;
@@ -176,18 +164,17 @@ static void vg_add_clip (int xmin, int ymin, int xmax, int ymax)
 	}
 }
 
-
-static void dvg_data(vgdata *vg)
+static void dvg_data(vgdata* vg)
 {
 	/* DVG uses low bit of state for address */
 	vg->data = vectorram[(vg->pc << 1) | (vg->state_latch & 1)];
 }
 
-static UINT8 dvg_state_addr(vgdata *vg)
+static UINT8 dvg_state_addr(vgdata* vg)
 {
 	UINT8 addr;
 
-	addr =((((vg->state_latch >> 4) ^ 1) & 1) << 7) | (vg->state_latch & 0xf);
+	addr = ((((vg->state_latch >> 4) ^ 1) & 1) << 7) | (vg->state_latch & 0xf);
 
 	if (OP3)
 		addr |= ((vg->op & 7) << 4);
@@ -195,25 +182,21 @@ static UINT8 dvg_state_addr(vgdata *vg)
 	return addr;
 }
 
-static int dvg_dmapush(vgdata *vg)
+static int dvg_dmapush(vgdata* vg)
 {
-	if (OP0 == 0)
-	{
+	if (OP0 == 0) {
 		vg->sp = (vg->sp + 1) & 0xf;
 		vg->stack[vg->sp & 3] = vg->pc;
 	}
 	return 0;
 }
 
-static int dvg_dmald(vgdata *vg)
+static int dvg_dmald(vgdata* vg)
 {
-	if (OP0)
-	{
+	if (OP0) {
 		vg->pc = vg->stack[vg->sp & 3];
 		vg->sp = (vg->sp - 1) & 0xf;
-	}
-	else
-	{
+	} else {
 		vg->pc = vg->dvy;
 	}
 
@@ -222,8 +205,7 @@ static int dvg_dmald(vgdata *vg)
 
 static void dvg_draw_to(int x, int y, int intensity)
 {
-	if (((x | y) & 0x400) == 0)
-	{
+	if (((x | y) & 0x400) == 0) {
 		x = xcenter - (0x200 - x) * 65536;
 		y = ycenter + (0x200 - y) * 65536;
 		avg_apply_flipping(&x, &y);
@@ -231,23 +213,20 @@ static void dvg_draw_to(int x, int y, int intensity)
 	}
 }
 
-static int dvg_gostrobe(vgdata *vg)
+static int dvg_gostrobe(vgdata* vg)
 {
 	int scale, fin, dx, dy, c, mx, my, countx, county, bit, cycles;
 
-	if (vg->op == 0xf)
-	{
+	if (vg->op == 0xf) {
 
 		scale = (vg->scale +
-				 (((vg->dvy & 0x800) >> 11)
-				  | (((vg->dvx & 0x800) ^ 0x800) >> 10)
-				  | ((vg->dvx & 0x800)  >> 9))) & 0xf;
+			(((vg->dvy & 0x800) >> 11)
+			| (((vg->dvx & 0x800) ^ 0x800) >> 10)
+			| ((vg->dvx & 0x800) >> 9))) & 0xf;
 
 		vg->dvy &= 0xf00;
 		vg->dvx &= 0xf00;
-	}
-	else
-	{
+	} else {
 		scale = (vg->scale + vg->op) & 0xf;
 	}
 
@@ -256,19 +235,17 @@ static int dvg_gostrobe(vgdata *vg)
 	else
 		fin = 0x1000 - ((2 << scale) ^ 0xfff);
 
-
 	/* Count up or down */
-	dx = (vg->dvx & 0x400)? -1: +1;
-	dy = (vg->dvy & 0x400)? -1: +1;
+	dx = (vg->dvx & 0x400) ? -1 : +1;
+	dy = (vg->dvy & 0x400) ? -1 : +1;
 
 	/* Scale factor for rate multipliers */
 	mx = (vg->dvx << 2) & 0xfff;
 	my = (vg->dvy << 2) & 0xfff;
 
 	cycles = 8 * fin;
-	c=0;
-	while (fin--)
-	{
+	c = 0;
+	while (fin--) {
 
 		/*
 		 * The 7497 Bit Rate Multiplier is a 6 bit counter with
@@ -286,10 +263,8 @@ static int dvg_gostrobe(vgdata *vg)
 		countx = 0;
 		county = 0;
 
-		for (bit = 0; bit < 12; bit++)
-		{
-			if ((c & ((1 << (bit+1)) - 1)) == (1 << bit))
-			{
+		for (bit = 0; bit < 12; bit++) {
+			if ((c & ((1 << (bit + 1)) - 1)) == (1 << bit)) {
 				if (mx & (1 << (11 - bit)))
 					countx = 1;
 
@@ -308,12 +283,10 @@ static int dvg_gostrobe(vgdata *vg)
 		 * from high to low, we start a new vector.
 		 */
 
-		if (countx)
-		{
+		if (countx) {
 			/* Is y valid and x entering or leaving the valid range? */
 			if (((vg->ypos & 0x400) == 0)
-				&& ((vg->xpos ^ (vg->xpos + dx)) & 0x400))
-			{
+				&& ((vg->xpos ^ (vg->xpos + dx)) & 0x400)) {
 				if ((vg->xpos + dx) & 0x400)
 					/* We are leaving the valid range */
 					dvg_draw_to(vg->xpos, vg->ypos, vg->intensity);
@@ -324,13 +297,10 @@ static int dvg_gostrobe(vgdata *vg)
 			vg->xpos = (vg->xpos + dx) & 0xfff;
 		}
 
-		if (county)
-		{
+		if (county) {
 			if (((vg->xpos & 0x400) == 0)
-				&& ((vg->ypos ^ (vg->ypos + dy)) & 0x400))
-			{
-				if ((vg->xpos & 0x400) == 0)
-				{
+				&& ((vg->ypos ^ (vg->ypos + dy)) & 0x400)) {
+				if ((vg->xpos & 0x400) == 0) {
 					if ((vg->ypos + dy) & 0x400)
 						dvg_draw_to(vg->xpos, vg->ypos, vg->intensity);
 					else
@@ -347,12 +317,11 @@ static int dvg_gostrobe(vgdata *vg)
 	return cycles;
 }
 
-static int dvg_haltstrobe(vgdata *vg)
+static int dvg_haltstrobe(vgdata* vg)
 {
 	vg->halt = OP0;
 
-	if (OP0 == 0)
-	{
+	if (OP0 == 0) {
 		vg->xpos = vg->dvx & 0xfff;
 		vg->ypos = vg->dvy & 0xfff;
 		dvg_draw_to(vg->xpos, vg->ypos, 0);
@@ -360,14 +329,14 @@ static int dvg_haltstrobe(vgdata *vg)
 	return 0;
 }
 
-static int dvg_latch3(vgdata *vg)
+static int dvg_latch3(vgdata* vg)
 {
-	vg->dvx = (vg->dvx & 0xff) |  ((vg->data & 0xf) << 8);
+	vg->dvx = (vg->dvx & 0xff) | ((vg->data & 0xf) << 8);
 	vg->intensity = vg->data >> 4;
 	return 0;
 }
 
-static int dvg_latch2(vgdata *vg)
+static int dvg_latch2(vgdata* vg)
 {
 	vg->dvx &= 0xf00;
 	if (vg->op != 0xf)
@@ -380,14 +349,13 @@ static int dvg_latch2(vgdata *vg)
 	return 0;
 }
 
-static int dvg_latch1(vgdata *vg)
+static int dvg_latch1(vgdata* vg)
 {
 	vg->dvy = (vg->dvy & 0xff)
 		| ((vg->data & 0xf) << 8);
 	vg->op = vg->data >> 4;
 
-	if (vg->op == 0xf)
-	{
+	if (vg->op == 0xf) {
 		vg->dvx &= 0xf00;
 		vg->dvy &= 0xf00;
 	}
@@ -395,7 +363,7 @@ static int dvg_latch1(vgdata *vg)
 	return 0;
 }
 
-static int dvg_latch0(vgdata *vg)
+static int dvg_latch0(vgdata* vg)
 {
 	vg->dvy &= 0xf00;
 	if (vg->op == 0xf)
@@ -407,7 +375,6 @@ static int dvg_latch0(vgdata *vg)
 	return 0;
 }
 
-
 /**
  * AVG handler functions
  *
@@ -416,50 +383,47 @@ static int dvg_latch0(vgdata *vg)
  * differences among the AVGs, mostly related to color and vector
  * clipping.
  */
-static void avg_data(vgdata *vg)
+static void avg_data(vgdata* vg)
 {
 	vg->data = vectorram[vg->pc ^ 1];
 }
 
-static void starwars_data(vgdata *vg)
+static void starwars_data(vgdata* vg)
 {
 	vg->data = vectorram[vg->pc];
 }
 
-static void tomcat_data(vgdata *vg)
+static void tomcat_data(vgdata* vg)
 {
 	/* Vector bytes retain 68010 bus order in host-native 16-bit RAM. */
 	vg->data = vectorram[BYTE_XOR_BE(vg->pc)];
 }
 
-static void quantum_data(vgdata *vg)
+static void quantum_data(vgdata* vg)
 {
 	vg->data = quantum_vectorram[vg->pc >> 1];
 }
 
-static void mhavoc_data(vgdata *vg)
+static void mhavoc_data(vgdata* vg)
 {
-	UINT8 *bank;
+	UINT8* bank;
 
-	if (vg->pc & 0x2000)
-	{
+	if (vg->pc & 0x2000) {
 		bank = &memory_region(REGION_CPU1)[0x18000];
 		vg->data = bank[(vg->map << 13) | ((vg->pc ^ 1) & 0x1fff)];
-	}
-	else
-	{
+	} else {
 		vg->data = vectorram[vg->pc ^ 1];
 	}
 }
 
-static UINT8 avg_state_addr(vgdata *vg)
+static UINT8 avg_state_addr(vgdata* vg)
 {
 	return (((vg->state_latch >> 4) ^ 1) << 7)
 		| (vg->op << 4)
 		| (vg->state_latch & 0xf);
 }
 
-static int avg_latch0(vgdata *vg)
+static int avg_latch0(vgdata* vg)
 {
 	vg->dvy = (vg->dvy & 0x1f00) | vg->data;
 	vg->pc++;
@@ -467,7 +431,7 @@ static int avg_latch0(vgdata *vg)
 	return 0;
 }
 
-static int quantum_st2st3(vgdata *vg)
+static int quantum_st2st3(vgdata* vg)
 {
 	/*
 	 * Quantum doesn't decode latch0 or latch2 but ST2 and ST3 are fed
@@ -477,21 +441,21 @@ static int quantum_st2st3(vgdata *vg)
 	return 0;
 }
 
-static int avg_latch1(vgdata *vg)
+static int avg_latch1(vgdata* vg)
 {
-	vg->dvy12 = (vg->data >> 4) &1;
+	vg->dvy12 = (vg->data >> 4) & 1;
 	vg->op = vg->data >> 5;
 
 	vg->int_latch = 0;
 	vg->dvy = (vg->dvy12 << 12)
-		| ((vg->data & 0xf) << 8 );
+		| ((vg->data & 0xf) << 8);
 	vg->dvx = 0;
 	vg->pc++;
 
 	return 0;
 }
 
-static int quantum_latch1(vgdata *vg)
+static int quantum_latch1(vgdata* vg)
 {
 	vg->dvy = vg->data & 0x1fff;
 	vg->dvy12 = (vg->data >> 12) & 1;
@@ -504,7 +468,7 @@ static int quantum_latch1(vgdata *vg)
 	return 0;
 }
 
-static int bzone_latch1(vgdata *vg)
+static int bzone_latch1(vgdata* vg)
 {
 	/*
 	 * Battle Zone has clipping hardware. We need to remember the
@@ -512,20 +476,17 @@ static int bzone_latch1(vgdata *vg)
 	 * turened off.
 	 */
 
-	if (vg->hst == 0)
-	{
+	if (vg->hst == 0) {
 		vg->clipx_max = vg->xpos;
 		vg->clipy_min = vg->ypos;
 	}
 
-	if (vg->lst == 0)
-	{
+	if (vg->lst == 0) {
 		vg->clipx_min = vg->xpos;
 		vg->clipy_max = vg->ypos;
 	}
 
-	if (vg->lst==0 || vg->hst==0)
-	{
+	if (vg->lst == 0 || vg->hst == 0) {
 		vg_add_clip(vg->clipx_min, vg->clipy_min, vg->clipx_max, vg->clipy_max);
 	}
 	vg->lst = vg->hst = 1;
@@ -533,12 +494,11 @@ static int bzone_latch1(vgdata *vg)
 	return avg_latch1(vg);
 }
 
-static int mhavoc_latch1(vgdata *vg)
+static int mhavoc_latch1(vgdata* vg)
 {
 	/* Major Havoc just has ymin clipping */
 
-	if (vg->lst == 0)
-	{
+	if (vg->lst == 0) {
 		vg_add_clip(0, vg->ypos, xmax << 16, ymax << 16);
 	}
 	vg->lst = 1;
@@ -546,7 +506,7 @@ static int mhavoc_latch1(vgdata *vg)
 	return avg_latch1(vg);
 }
 
-static int avg_latch2(vgdata *vg)
+static int avg_latch2(vgdata* vg)
 {
 	vg->dvx = (vg->dvx & 0x1f00) | vg->data;
 	vg->pc++;
@@ -554,18 +514,18 @@ static int avg_latch2(vgdata *vg)
 	return 0;
 }
 
-static int avg_latch3(vgdata *vg)
+static int avg_latch3(vgdata* vg)
 {
 	vg->int_latch = vg->data >> 4;
 	vg->dvx = ((vg->int_latch & 1) << 12)
-		| ((vg->data & 0xf) << 8 )
+		| ((vg->data & 0xf) << 8)
 		| (vg->dvx & 0xff);
 	vg->pc++;
 
 	return 0;
 }
 
-static int quantum_latch3(vgdata *vg)
+static int quantum_latch3(vgdata* vg)
 {
 	vg->int_latch = vg->data >> 12;
 	vg->dvx = vg->data & 0xfff;
@@ -574,17 +534,13 @@ static int quantum_latch3(vgdata *vg)
 	return 0;
 }
 
-
-static int avg_strobe0(vgdata *vg)
+static int avg_strobe0(vgdata* vg)
 {
 	int i;
 
-	if (OP0)
-	{
+	if (OP0) {
 		vg->stack[vg->sp & 3] = vg->pc;
-	}
-	else
-	{
+	} else {
 		/*
 		 * Normalization is done to get roughly constant deflection
 		 * speeds. See Jed's essay why this is important. In addition
@@ -599,9 +555,8 @@ static int avg_strobe0(vgdata *vg)
 		 */
 		i = 0;
 		while ((((vg->dvy ^ (vg->dvy << 1)) & 0x1000) == 0)
-			   && (((vg->dvx ^ (vg->dvx << 1)) & 0x1000) == 0)
-			   && (i++ < 16))
-		{
+			&& (((vg->dvx ^ (vg->dvx << 1)) & 0x1000) == 0)
+			&& (i++ < 16)) {
 			vg->dvy = (vg->dvy & 0x1000) | ((vg->dvy << 1) & 0x1fff);
 			vg->dvx = (vg->dvx & 0x1000) | ((vg->dvx << 1) & 0x1fff);
 			vg->timer >>= 1;
@@ -615,36 +570,31 @@ static int avg_strobe0(vgdata *vg)
 	return 0;
 }
 
-static int quantum_strobe0(vgdata *vg)
+static int quantum_strobe0(vgdata* vg)
 {
 	int i;
 
-	if (OP0)
-	{
+	if (OP0) {
 		vg->stack[vg->sp & 3] = vg->pc;
-	}
-	else
-	{
+	} else {
 		/* Quantum normalizes to 12 bit */
 		i = 0;
 		while ((((vg->dvy ^ (vg->dvy << 1)) & 0x800) == 0)
-			   && (((vg->dvx ^ (vg->dvx << 1)) & 0x800) == 0)
-			   && (i++ < 16))
-		{
+			&& (((vg->dvx ^ (vg->dvx << 1)) & 0x800) == 0)
+			&& (i++ < 16)) {
 			vg->dvy = (vg->dvy << 1) & 0xfff;
 			vg->dvx = (vg->dvx << 1) & 0xfff;
 			vg->timer >>= 1;
-			vg->timer |= 0x2000 ;
+			vg->timer |= 0x2000;
 		}
 	}
 
 	return 0;
 }
 
-static int avg_common_strobe1(vgdata *vg)
+static int avg_common_strobe1(vgdata* vg)
 {
-	if (OP2)
-	{
+	if (OP2) {
 		if (OP1)
 			vg->sp = (vg->sp - 1) & 0xf;
 		else
@@ -653,14 +603,12 @@ static int avg_common_strobe1(vgdata *vg)
 	return 0;
 }
 
-static int avg_strobe1(vgdata *vg)
+static int avg_strobe1(vgdata* vg)
 {
 	int i;
 
-	if (OP2 == 0)
-	{
-		for (i = vg->bin_scale; i > 0; i--)
-		{
+	if (OP2 == 0) {
+		for (i = vg->bin_scale; i > 0; i--) {
 			vg->timer >>= 1;
 			vg->timer |= 0x4000 | (OP1 << 6);
 		}
@@ -671,14 +619,12 @@ static int avg_strobe1(vgdata *vg)
 	return avg_common_strobe1(vg);
 }
 
-static int quantum_strobe1(vgdata *vg)
+static int quantum_strobe1(vgdata* vg)
 {
 	int i;
 
-	if (OP2 == 0)
-	{
-		for (i = vg->bin_scale; i > 0; i--)
-		{
+	if (OP2 == 0) {
+		for (i = vg->bin_scale; i > 0; i--) {
 			vg->timer >>= 1;
 			vg->timer |= 0x2000;
 		}
@@ -687,16 +633,13 @@ static int quantum_strobe1(vgdata *vg)
 	return avg_common_strobe1(vg);
 }
 
-static int avg_common_strobe2(vgdata *vg)
+static int avg_common_strobe2(vgdata* vg)
 {
-	if (OP2)
-	{
-		if (OP0)
-		{
+	if (OP2) {
+		if (OP0) {
 			vg->pc = vg->dvy << 1;
 
-			if (vg->dvy == 0)
-			{
+			if (vg->dvy == 0) {
 				/*
 				 * Tempest and Quantum keep the AVG in an endless
 				 * loop. I.e. at one point the AVG jumps to address 0
@@ -719,16 +662,11 @@ static int avg_common_strobe2(vgdata *vg)
 				vector_updates++;
 				vg_flush();
 			}
-		}
-		else
-		{
+		} else {
 			vg->pc = vg->stack[vg->sp & 3];
 		}
-	}
-	else
-	{
-		if (vg->dvy12)
-		{
+	} else {
+		if (vg->dvy12) {
 			vg->scale = vg->dvy & 0xff;
 			vg->bin_scale = (vg->dvy >> 8) & 7;
 		}
@@ -737,33 +675,27 @@ static int avg_common_strobe2(vgdata *vg)
 	return 0;
 }
 
-static int avg_strobe2(vgdata *vg)
+static int avg_strobe2(vgdata* vg)
 {
-	if ((OP2 == 0) && (vg->dvy12 == 0))
-	{
+	if ((OP2 == 0) && (vg->dvy12 == 0)) {
 		vg->color = vg->dvy & 0x7;
 		vg->intensity = (vg->dvy >> 4) & 0xf;
 	}
 
-	return  avg_common_strobe2(vg);
+	return avg_common_strobe2(vg);
 }
 
-static int mhavoc_strobe2(vgdata *vg)
+static int mhavoc_strobe2(vgdata* vg)
 {
-	if (OP2 == 0)
-	{
-		if (vg->dvy12)
-		{
+	if (OP2 == 0) {
+		if (vg->dvy12) {
 			if (vg->dvy & 0x800)
 				vg->lst = 0;
-		}
-		else
-		{
+		} else {
 			vg->color = vg->dvy & 0xf;
 
 			vg->intensity = (vg->dvy >> 4) & 0xf;
-			if (vg->map != ((vg->dvy >> 8) & 0x3))
-			{
+			if (vg->map != ((vg->dvy >> 8) & 0x3)) {
 				vg->map = (vg->dvy >> 8) & 0x3;
 				/* CPU ROM checks use the same page selected by the AVG. */
 				memory_set_bankptr(3, &memory_region(REGION_CPU1)[0x18000 + (vg->map << 13)]);
@@ -773,52 +705,47 @@ static int mhavoc_strobe2(vgdata *vg)
 		}
 	}
 
-	return  avg_common_strobe2(vg);
+	return avg_common_strobe2(vg);
 }
 
-static int tempest_strobe2(vgdata *vg)
+static int tempest_strobe2(vgdata* vg)
 {
-	if ((OP2 == 0) && (vg->dvy12 == 0))
-	{
+	if ((OP2 == 0) && (vg->dvy12 == 0)) {
 		if (vg->dvy & 0x800)
 			vg->color = vg->dvy & 0xf;
 		else
 			vg->intensity = (vg->dvy >> 4) & 0xf;
 	}
 
-	return  avg_common_strobe2(vg);
+	return avg_common_strobe2(vg);
 }
 
-static int quantum_strobe2(vgdata *vg)
+static int quantum_strobe2(vgdata* vg)
 {
-	if ((OP2 == 0) && (vg->dvy12 == 0) && (vg->dvy & 0x800))
-	{
+	if ((OP2 == 0) && (vg->dvy12 == 0) && (vg->dvy & 0x800)) {
 		vg->color = vg->dvy & 0xf;
 		vg->intensity = (vg->dvy >> 4) & 0xf;
 	}
 
-	return  avg_common_strobe2(vg);
+	return avg_common_strobe2(vg);
 }
 
-static int starwars_strobe2(vgdata *vg)
+static int starwars_strobe2(vgdata* vg)
 {
-	if ((OP2 == 0) && (vg->dvy12 == 0))
-	{
+	if ((OP2 == 0) && (vg->dvy12 == 0)) {
 		vg->intensity = vg->dvy & 0xff;
 		vg->color = (vg->dvy >> 8) & 0xf;
 	}
 
-	return  avg_common_strobe2(vg);
+	return avg_common_strobe2(vg);
 }
 
-static int bzone_strobe2(vgdata *vg)
+static int bzone_strobe2(vgdata* vg)
 {
-	if ((OP2 == 0) && (vg->dvy12 == 0))
-	{
+	if ((OP2 == 0) && (vg->dvy12 == 0)) {
 		vg->intensity = (vg->dvy >> 4) & 0xf;
 
-		if (!(vg->dvy & 0x400))
-		{
+		if (!(vg->dvy & 0x400)) {
 			vg->lst = vg->dvy & 0x200;
 			vg->hst = vg->lst ^ 0x200;
 			/*
@@ -833,29 +760,24 @@ static int bzone_strobe2(vgdata *vg)
 	return avg_common_strobe2(vg);
 }
 
-static int avg_common_strobe3(vgdata *vg)
+static int avg_common_strobe3(vgdata* vg)
 {
-	int cycles=0;
+	int cycles = 0;
 
 	vg->halt = OP0;
 
-	if ((vg->op & 5) == 0)
-	{
-		if (OP1)
-		{
+	if ((vg->op & 5) == 0) {
+		if (OP1) {
 			cycles = 0x100 - (vg->timer & 0xff);
-		}
-		else
-		{
+		} else {
 			cycles = 0x8000 - vg->timer;
 		}
 		vg->timer = 0;
 
-		vg->xpos += (TWOSC(vg->dvx>>3, 10) * cycles * (vg->scale ^ 0xff)) >> 4;
-		vg->ypos -= (TWOSC(vg->dvy>>3, 10) * cycles * (vg->scale ^ 0xff)) >> 4;
+		vg->xpos += (TWOSC(vg->dvx >> 3, 10) * cycles * (vg->scale ^ 0xff)) >> 4;
+		vg->ypos -= (TWOSC(vg->dvy >> 3, 10) * cycles * (vg->scale ^ 0xff)) >> 4;
 	}
-	if (OP2)
-	{
+	if (OP2) {
 		cycles = 0x8000 - vg->timer;
 		vg->timer = 0;
 		vg->xpos = xcenter;
@@ -866,46 +788,43 @@ static int avg_common_strobe3(vgdata *vg)
 	return cycles;
 }
 
-static int avg_strobe3(vgdata *vg)
+static int avg_strobe3(vgdata* vg)
 {
 	int cycles;
 
 	cycles = avg_common_strobe3(vg);
 
-	if ((vg->op & 5) == 0)
-	{
+	if ((vg->op & 5) == 0) {
 		vg_add_point_buf(vg->xpos, vg->ypos, VECTOR_COLOR111(vg->color),
-						 (((vg->int_latch >> 1) == 1)? vg->intensity: vg->int_latch & 0xe) << 4);
+			(((vg->int_latch >> 1) == 1) ? vg->intensity : vg->int_latch & 0xe) << 4);
 	}
 
 	return cycles;
 }
 
-static int bzone_strobe3(vgdata *vg)
+static int bzone_strobe3(vgdata* vg)
 {
 	/* Battle Zone is B/W */
 	int cycles;
 
 	cycles = avg_common_strobe3(vg);
 
-	if ((vg->op & 5) == 0)
-	{
+	if ((vg->op & 5) == 0) {
 		vg_add_point_buf(vg->xpos, vg->ypos, VECTOR_COLOR111(7),
-						 (((vg->int_latch >> 1) == 1)? vg->intensity: vg->int_latch & 0xe) << 4);
+			(((vg->int_latch >> 1) == 1) ? vg->intensity : vg->int_latch & 0xe) << 4);
 	}
 
 	return cycles;
 }
 
-static int tempest_strobe3(vgdata *vg)
+static int tempest_strobe3(vgdata* vg)
 {
 	int cycles, r, g, b, bit0, bit1, bit2, bit3, x, y;
 	UINT8 data;
 
 	cycles = avg_common_strobe3(vg);
 
-	if ((vg->op & 5) == 0)
-	{
+	if ((vg->op & 5) == 0) {
 		data = tempest_colorram[vg->color];
 		bit3 = (~data >> 3) & 1;
 		bit2 = (~data >> 2) & 1;
@@ -922,14 +841,14 @@ static int tempest_strobe3(vgdata *vg)
 		avg_apply_flipping(&x, &y);
 
 		vg_add_point_buf(y - ycenter + xcenter,
-						 x - xcenter + ycenter, MAKE_RGB(r, g, b),
-						 (((vg->int_latch >> 1) == 1)? vg->intensity: vg->int_latch & 0xe) << 4);
+			x - xcenter + ycenter, MAKE_RGB(r, g, b),
+			(((vg->int_latch >> 1) == 1) ? vg->intensity : vg->int_latch & 0xe) << 4);
 	}
 
 	return cycles;
 }
 
-static int mhavoc_strobe3(vgdata *vg)
+static int mhavoc_strobe3(vgdata* vg)
 {
 	int cycles, r, g, b, bit0, bit1, bit2, bit3;
 
@@ -937,8 +856,7 @@ static int mhavoc_strobe3(vgdata *vg)
 
 	cycles = avg_common_strobe3(vg);
 
-	if ((vg->op & 5) == 0)
-	{
+	if ((vg->op & 5) == 0) {
 		if (vg->enspkl)
 			data = mhavoc_colorram[16 + (mame_rand() & 0xf)];
 		else
@@ -953,37 +871,35 @@ static int mhavoc_strobe3(vgdata *vg)
 		b = bit0 * 0xcb;
 
 		vg_add_point_buf(vg->xpos, vg->ypos, MAKE_RGB(r, g, b),
-						 (((vg->int_latch >> 1) == 1)? vg->intensity: vg->int_latch & 0xe) << 4);
+			(((vg->int_latch >> 1) == 1) ? vg->intensity : vg->int_latch & 0xe) << 4);
 	}
 
 	return cycles;
 }
 
-static int starwars_strobe3(vgdata *vg)
+static int starwars_strobe3(vgdata* vg)
 {
 	int cycles;
 
 	cycles = avg_common_strobe3(vg);
 
-	if ((vg->op & 5) == 0)
-	{
+	if ((vg->op & 5) == 0) {
 		vg_add_point_buf(vg->xpos, vg->ypos, VECTOR_COLOR111(vg->color),
-						 ((vg->int_latch >> 1) * vg->intensity) >> 3);
+			((vg->int_latch >> 1) * vg->intensity) >> 3);
 	}
 
 	return cycles;
 }
 
-static int quantum_strobe3(vgdata *vg)
+static int quantum_strobe3(vgdata* vg)
 {
-	int cycles=0, r, g, b, bit0, bit1, bit2, bit3, x, y;
+	int cycles = 0, r, g, b, bit0, bit1, bit2, bit3, x, y;
 
 	UINT16 data;
 
 	vg->halt = OP0;
 
-	if ((vg->op & 5) == 0)
-	{
+	if ((vg->op & 5) == 0) {
 		data = quantum_colorram[vg->color];
 		bit3 = (~data >> 3) & 1;
 		bit2 = (~data >> 2) & 1;
@@ -997,8 +913,8 @@ static int quantum_strobe3(vgdata *vg)
 		cycles = 0x4000 - vg->timer;
 		vg->timer = 0;
 
-		vg->xpos += (TWOSC((vg->dvx & 0xfff)>>2, 10) * cycles * (vg->scale ^ 0xff)) >> 4;
-		vg->ypos -= (TWOSC((vg->dvy & 0xfff)>>2, 10) * cycles * (vg->scale ^ 0xff)) >> 4;
+		vg->xpos += (TWOSC((vg->dvx & 0xfff) >> 2, 10) * cycles * (vg->scale ^ 0xff)) >> 4;
+		vg->ypos -= (TWOSC((vg->dvy & 0xfff) >> 2, 10) * cycles * (vg->scale ^ 0xff)) >> 4;
 
 		x = vg->xpos;
 		y = vg->ypos;
@@ -1006,11 +922,10 @@ static int quantum_strobe3(vgdata *vg)
 		avg_apply_flipping(&x, &y);
 
 		vg_add_point_buf(y - ycenter + xcenter,
-						 x - xcenter + ycenter, MAKE_RGB(r, g, b),
-						 ((vg->int_latch == 2)? vg->intensity: vg->int_latch) << 4);
+			x - xcenter + ycenter, MAKE_RGB(r, g, b),
+			((vg->int_latch == 2) ? vg->intensity : vg->int_latch) << 4);
 	}
-	if (OP2)
-	{
+	if (OP2) {
 		cycles = 0x4000 - vg->timer;
 		vg->timer = 0;
 		vg->xpos = xcenter;
@@ -1021,19 +936,19 @@ static int quantum_strobe3(vgdata *vg)
 	return cycles;
 }
 
-static void avg_vggo(vgdata *vg)
+static void avg_vggo(vgdata* vg)
 {
 	vg->pc = 0;
 	vg->sp = 0;
 }
 
-static void dvg_vggo(vgdata *vg)
+static void dvg_vggo(vgdata* vg)
 {
 	vg->dvy = 0;
 	vg->op = 0;
 }
 
-static void avg_vgrst(vgdata *vg)
+static void avg_vgrst(vgdata* vg)
 {
 	vg->state_latch = 0;
 	vg->bin_scale = 0;
@@ -1041,7 +956,7 @@ static void avg_vgrst(vgdata *vg)
 	vg->color = 0;
 }
 
-static void dvg_vgrst(vgdata *vg)
+static void dvg_vgrst(vgdata* vg)
 {
 	vg->state_latch = 0;
 	vg->dvy = 0;
@@ -1053,7 +968,6 @@ static void vg_set_halt(int dummy)
 	vg->halt = dummy;
 	vg->sync_halt = dummy;
 }
-
 
 /**
  * State Machine
@@ -1069,14 +983,12 @@ static void run_state_machine(int dummy)
 {
 	int cycles = 0;
 
-	while (cycles < VGSLICE)
-	{
+	while (cycles < VGSLICE) {
 		/* Get next state */
 		vg->state_latch = (vg->state_latch & 0x10)
 			| (vg->state_prom[vgc->state_addr(vg)] & 0xf);
 
-		if (ST3)
-		{
+		if (ST3) {
 			/* Read vector RAM/ROM */
 			vgc->update_databus(vg);
 
@@ -1095,16 +1007,14 @@ static void run_state_machine(int dummy)
 	timer_adjust(vg_run_timer, TIME_IN_HZ(MASTER_CLOCK) * cycles, 0, 0);
 }
 
-
 int avgdvg_done(void)
 {
 	return vg->sync_halt;
 }
 
-WRITE8_HANDLER( avgdvg_go_w )
+WRITE8_HANDLER(avgdvg_go_w)
 {
-	if (vg->sync_halt && (nvect > 10))
-	{
+	if (vg->sync_halt && (nvect > 10)) {
 		/*
 		 * This is a good time to start a new frame. Major Havoc
 		 * sometimes sets VGGO after a very short vector list. That's
@@ -1120,31 +1030,29 @@ WRITE8_HANDLER( avgdvg_go_w )
 	timer_adjust(vg_run_timer, TIME_NOW, 0, 0);
 }
 
-WRITE16_HANDLER( avgdvg_go_word_w )
+WRITE16_HANDLER(avgdvg_go_word_w)
 {
 	avgdvg_go_w(offset, data);
 }
 
-
 /**
  * Reset
  */
-WRITE8_HANDLER( avgdvg_reset_w )
+WRITE8_HANDLER(avgdvg_reset_w)
 {
 	vgc->vgrst(vg);
 	vg_set_halt(1);
 }
 
-WRITE16_HANDLER( avgdvg_reset_word_w )
+WRITE16_HANDLER(avgdvg_reset_word_w)
 {
-	avgdvg_reset_w (0,0);
+	avgdvg_reset_w(0, 0);
 }
 
-MACHINE_RESET( avgdvg )
+MACHINE_RESET(avgdvg)
 {
-	avgdvg_reset_w (0,0);
+	avgdvg_reset_w(0, 0);
 }
-
 
 static int avgdvg_init(void)
 {
@@ -1166,7 +1074,6 @@ static int avgdvg_init(void)
 
 	return video_start_vector();
 }
-
 
 static vgconf dvg_default =
 {
@@ -1294,8 +1201,7 @@ static vgconf avg_quantum =
 	avg_vgrst
 };
 
-
-VIDEO_START( dvg )
+VIDEO_START(dvg)
 {
 	vgc = &dvg_default;
 	memset(&vgd, 0, sizeof(vgd));
@@ -1304,7 +1210,7 @@ VIDEO_START( dvg )
 	return avgdvg_init();
 }
 
-VIDEO_START( avg )
+VIDEO_START(avg)
 {
 	vgc = &avg_default;
 	memset(&vgd, 0, sizeof(vgd));
@@ -1313,7 +1219,7 @@ VIDEO_START( avg )
 	return avgdvg_init();
 }
 
-VIDEO_START( avg_starwars )
+VIDEO_START(avg_starwars)
 {
 	vgc = &avg_starwars;
 	memset(&vgd, 0, sizeof(vgd));
@@ -1322,7 +1228,7 @@ VIDEO_START( avg_starwars )
 	return avgdvg_init();
 }
 
-VIDEO_START( avg_tomcat )
+VIDEO_START(avg_tomcat)
 {
 	static vgconf tomcat_config;
 	tomcat_config = avg_starwars;
@@ -1334,7 +1240,7 @@ VIDEO_START( avg_tomcat )
 	return avgdvg_init();
 }
 
-VIDEO_START( avg_tempest )
+VIDEO_START(avg_tempest)
 {
 	vgc = &avg_tempest;
 	memset(&vgd, 0, sizeof(vgd));
@@ -1343,7 +1249,7 @@ VIDEO_START( avg_tempest )
 	return avgdvg_init();
 }
 
-VIDEO_START( avg_mhavoc )
+VIDEO_START(avg_mhavoc)
 {
 	vgc = &avg_mhavoc;
 	memset(&vgd, 0, sizeof(vgd));
@@ -1353,7 +1259,7 @@ VIDEO_START( avg_mhavoc )
 	return avgdvg_init();
 }
 
-VIDEO_START( avg_bzone )
+VIDEO_START(avg_bzone)
 {
 	vgc = &avg_bzone;
 	memset(&vgd, 0, sizeof(vgd));
@@ -1362,7 +1268,7 @@ VIDEO_START( avg_bzone )
 	return avgdvg_init();
 }
 
-VIDEO_START( avg_quantum )
+VIDEO_START(avg_quantum)
 {
 	vgc = &avg_quantum;
 	memset(&vgd, 0, sizeof(vgd));
@@ -1371,16 +1277,16 @@ VIDEO_START( avg_quantum )
 	return avgdvg_init();
 }
 
-
 /**
  * Compatibility entry points for the AdvanceMAME machine configurations.
  */
-VIDEO_START( avg_redbaron )
+VIDEO_START(avg_redbaron)
 {
 	return video_start_avg();
 }
 
-VIDEO_START( avg_alphaone )
+VIDEO_START(avg_alphaone)
 {
 	return video_start_avg_mhavoc();
 }
+

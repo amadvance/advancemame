@@ -10,14 +10,11 @@
 #include "image.h"
 #include "png.h"
 
+static char* override_artfile;
 
-static char *override_artfile;
-
-
-
-void artwork_use_device_art(mess_image *img, const char *defaultartfile)
+void artwork_use_device_art(mess_image* img, const char* defaultartfile)
 {
-	const char *strs[3];
+	const char* strs[3];
 	int len, pos, i;
 
 	/*
@@ -37,8 +34,7 @@ void artwork_use_device_art(mess_image *img, const char *defaultartfile)
 
 	/* concatenate the strings; first calculate length of the string */
 	len = 1;
-	for (i = 0; i < sizeof(strs) / sizeof(strs[0]); i++)
-	{
+	for (i = 0; i < sizeof(strs) / sizeof(strs[0]); i++) {
 		if (strs[i])
 			len += strlen(strs[i]) + 1;
 	}
@@ -50,56 +46,44 @@ void artwork_use_device_art(mess_image *img, const char *defaultartfile)
 
 	/* now actually concatenate the strings */
 	pos = 0;
-	for (i = 0; i < sizeof(strs) / sizeof(strs[0]); i++)
-	{
-		if (strs[i])
-		{
+	for (i = 0; i < sizeof(strs) / sizeof(strs[0]); i++) {
+		if (strs[i]) {
 			strcpy(&override_artfile[pos], strs[i]);
 			pos += strlen(strs[i]) + 1;
 		}
 	}
 
 	/* small transformations */
-	for (i = 0; i < len; i++)
-	{
+	for (i = 0; i < len; i++) {
 		if (override_artfile[i] == ':')
 			override_artfile[i] = '-';
 	}
 }
 
-
-
-static int mess_activate_artwork(osd_create_params *params)
+static int mess_activate_artwork(osd_create_params* params)
 {
-	if ((params->width < options.min_width) && (params->height < options.min_height))
-	{
+	if ((params->width < options.min_width) && (params->height < options.min_height)) {
 		options.artwork_res = 2;
 		return TRUE;
 	}
 	return FALSE;
 }
 
-
-
-static mame_file *mess_load_artwork_file(const game_driver **driver)
+static mame_file* mess_load_artwork_file(const game_driver** driver)
 {
 	char filename[2048];
-	mame_file *artfile = NULL;
-	const char *s;
+	mame_file* artfile = NULL;
+	const char* s;
 
-	while (*driver)
-	{
-		if ((*driver)->name)
-		{
+	while (*driver) {
+		if ((*driver)->name) {
 			s = override_artfile ? override_artfile : "";
-			do
-			{
+			do{
 				sprintf(filename, "%s.art", *s ? s : (*driver)->name);
 				if (*s)
 					s += strlen(s) + 1;
 				artfile = mame_fopen((*driver)->name, filename, FILETYPE_ARTWORK, 0);
-			}
-			while(!artfile && *s);
+			}while (!artfile && *s);
 			if (artfile)
 				break;
 		}
@@ -108,44 +92,39 @@ static mame_file *mess_load_artwork_file(const game_driver **driver)
 	return artfile;
 }
 
-
-
 artwork_callbacks mess_artwork_callbacks =
 {
 	mess_activate_artwork,
 	mess_load_artwork_file
 };
 
-int artwork_get_inputscreen_customizations(png_info *png, int cust_type,
-	const char *section,
-	struct inputform_customization *customizations,
+int artwork_get_inputscreen_customizations(png_info* png, int cust_type,
+	const char* section,
+	struct inputform_customization* customizations,
 	int customizations_length)
 {
-	mame_file *file;
+	mame_file* file;
 	char buffer[1000];
 	char current_section[64];
 	char ipt_name[64];
-	char *p;
+	char* p;
 	int x1, y1, x2, y2;
-	const char *png_filename;
-	const char *ini_filename;
+	const char* png_filename;
+	const char* ini_filename;
 	int enabled = TRUE;
 	int item_count = 0;
 
-	static const char *cust_files[] =
+	static const char* cust_files[] =
 	{
-		"ctrlr.png",		"ctrlr.ini",
-		"keyboard.png",		"keyboard.ini"
-		"misc.png",			"misc.ini"
+		"ctrlr.png", "ctrlr.ini",
+		"keyboard.png", "keyboard.ini"
+		"misc.png", "misc.ini"
 	};
 
-	if ((cust_type >= 0) && (cust_type < ((sizeof(cust_files) / sizeof(cust_files[0])) / 2)))
-	{
+	if ((cust_type >= 0) && (cust_type < ((sizeof(cust_files) / sizeof(cust_files[0])) / 2))) {
 		png_filename = cust_files[cust_type * 2 + 0];
 		ini_filename = cust_files[cust_type * 2 + 1];
-	}
-	else
-	{
+	} else {
 		png_filename = NULL;
 		ini_filename = NULL;
 	}
@@ -154,22 +133,18 @@ int artwork_get_inputscreen_customizations(png_info *png, int cust_type,
 	customizations_length--;
 
 	/* open the INI file, if available */
-	if (ini_filename)
-	{
+	if (ini_filename) {
 		file = mame_fopen(Machine->gamedrv->name, ini_filename, FILETYPE_ARTWORK, 0);
-		if (file)
-		{
+		if (file) {
 			/* loop until we run out of lines */
-			while (customizations_length && mame_fgets(buffer, sizeof(buffer), file))
-			{
+			while (customizations_length && mame_fgets(buffer, sizeof(buffer), file)) {
 				/* strip off any comments */
 				p = strstr(buffer, "//");
 				if (p)
 					*p = 0;
 
 				/* section header? */
-				if (buffer[0] == '[')
-				{
+				if (buffer[0] == '[') {
 					strncpyz(current_section, &buffer[1],
 						sizeof(current_section) / sizeof(current_section[0]));
 					p = strchr(current_section, ']');
@@ -198,14 +173,13 @@ int artwork_get_inputscreen_customizations(png_info *png, int cust_type,
 
 	/* open the PNG, if available */
 	memset(png, 0, sizeof(*png));
-	if (png_filename && item_count > 0)
-	{
+	if (png_filename && item_count > 0) {
 		file = mame_fopen(Machine->gamedrv->name, png_filename, FILETYPE_ARTWORK, 0);
-		if (file)
-		{
+		if (file) {
 			png_read_file(file, png);
 			mame_fclose(file);
 		}
 	}
 	return item_count;
 }
+

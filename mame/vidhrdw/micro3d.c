@@ -14,21 +14,17 @@
 #include "cpu/am29000/am29000.h"
 #include "includes/micro3d.h"
 
-
 UINT16 dpytap, dudate, dumask;
 
+#define VTX_SEX(x) ((x) | ((x) & (1 << 29) ? 0xc0000000 : 0))
 
-#define VTX_SEX(x)              ((x) | ((x) & (1 << 29) ? 0xc0000000 : 0))
-
-enum
-{
+enum {
 	STATE_DRAW_CMD,
 	STATE_DRAW_CMD_DATA,
 	STATE_DRAW_VTX_DATA
 };
 
-enum
-{
+enum {
 	CLIP_Z_MIN,
 	CLIP_Z_MAX,
 	CLIP_X_MIN,
@@ -37,11 +33,9 @@ enum
 	CLIP_Y_MAX
 };
 
-typedef struct
-{
+typedef struct {
 	INT32 x, y, z;
 } micro3d_vtx;
-
 
 static UINT16 creg;
 static UINT16 xfer3dk;
@@ -63,41 +57,38 @@ static INT32 x_mid;
 static INT32 y_mid;
 static UINT32 dpram_bank;
 static UINT32 draw_dpram[1024];
-static UINT16 *frame_buffers[2];
-static UINT16 *tmp_buffer;
+static UINT16* frame_buffers[2];
+static UINT16* tmp_buffer;
 static UINT8 drawing_buffer;
 static UINT8 display_buffer;
 
-
-void changecolor_BBBBBRRRRRGGGGGG(pen_t color,int data)
+void changecolor_BBBBBRRRRRGGGGGG(pen_t color, int data)
 {
-	int r,g,b;
+	int r, g, b;
 
-	r = (data >>  6) & 0x1f;
-	g = (data >>  1) & 0x1f;
-	b = (data >>  11) & 0x1f;
+	r = (data >> 6) & 0x1f;
+	g = (data >> 1) & 0x1f;
+	b = (data >> 11) & 0x1f;
 
 	r = (r << 3) | (r >> 2);
 	g = (g << 3) | (g >> 2);
 	b = (b << 3) | (b >> 2);
 
-	palette_set_color(color,r,g,b);
+	palette_set_color(color, r, g, b);
 }
 
-WRITE16_HANDLER( paletteram16_BBBBBRRRRRGGGGGG_word_w )
+WRITE16_HANDLER(paletteram16_BBBBBRRRRRGGGGGG_word_w)
 {
 	COMBINE_DATA(&paletteram16[offset]);
-	changecolor_BBBBBRRRRRGGGGGG(offset,paletteram16[offset]);
+	changecolor_BBBBBRRRRRGGGGGG(offset, paletteram16[offset]);
 }
-
 
 VIDEO_START(micro3d)
 {
 	int i;
 
 	/* two 1024x512 3D frame buffers and the one the 3D is drawn into */
-	for (i = 0; i < 2; i++)
-	{
+	for (i = 0; i < 2; i++) {
 		frame_buffers[i] = auto_malloc(1024 * 512 * sizeof(UINT16));
 		memset(frame_buffers[i], 0, 1024 * 512 * sizeof(UINT16));
 	}
@@ -118,16 +109,14 @@ void micro3d_video_reset(void)
 	display_buffer = 1;
 }
 
-
-VIDEO_UPDATE( micro3d )
+VIDEO_UPDATE(micro3d)
 {
-	int x,y;
+	int x, y;
 	UINT32 dpyctl, tap;
 	int sd_11_7 = (creg & 0x1f) << 7;
 
 	/* If the display is blanked, fill with black */
-	if (tms34010_io_display_blanked(1))
-	{
+	if (tms34010_io_display_blanked(1)) {
 		fillbitmap(bitmap, Machine->pens[0], cliprect);
 		return;
 	}
@@ -143,17 +132,15 @@ VIDEO_UPDATE( micro3d )
 	 * 7-bits per pixel for the TI 2D, it would seem.
 	 * Bit 7 selects 2D or 3D.
 	 */
-	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-	{
+	for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
 		UINT16 scanline[576];
-		UINT16 *frame_src = frame_buffers[display_buffer] + (y << 10);
+		UINT16* frame_src = frame_buffers[display_buffer] + (y << 10);
 		/* DPYADR counts down by DUDATE every line, the address is its complement */
 		UINT32 addr = (dpyadr + y * dudate) & 0xfffc;
-		UINT16 *src = &micro3d_sprite_vram[((addr >> 4) << 8) & 0x7fe00];
+		UINT16* src = &micro3d_sprite_vram[((addr >> 4) << 8) & 0x7fe00];
 		int coladdr = ((addr & 0x007c) << 4) | tap;
 
-		for (x = 0; x < 576; x+=2)
-		{
+		for (x = 0; x < 576; x += 2) {
 			UINT16 adata = src[coladdr++ & 0x1ff];
 
 			/*
@@ -166,9 +153,9 @@ VIDEO_UPDATE( micro3d )
 				scanline[x] = frame_src[x] & 0xfff;
 
 			if (adata & 0x8000)
-				scanline[x+1] = sd_11_7 | ((adata & 0x7f00) >> 8);
+				scanline[x + 1] = sd_11_7 | ((adata & 0x7f00) >> 8);
 			else
-				scanline[x+1] = frame_src[x+1] & 0xfff;
+				scanline[x + 1] = frame_src[x + 1] & 0xfff;
 		}
 
 		/* Draw the scanline */
@@ -176,7 +163,7 @@ VIDEO_UPDATE( micro3d )
 	}
 }
 
-WRITE16_HANDLER( micro3d_creg_w )
+WRITE16_HANDLER(micro3d_creg_w)
 {
 	if (~data & 0x80)
 		cpunum_set_input_line(1, 0, CLEAR_LINE);
@@ -184,22 +171,20 @@ WRITE16_HANDLER( micro3d_creg_w )
 	creg = data;
 }
 
-WRITE16_HANDLER( micro3d_xfer3dk_w )
+WRITE16_HANDLER(micro3d_xfer3dk_w)
 {
 	xfer3dk = data;
 }
 
-
-static int inside(micro3d_vtx *v, int plane)
+static int inside(micro3d_vtx* v, int plane)
 {
-	switch (plane)
-	{
-		case CLIP_Z_MIN: return v->z >= z_min;
-		case CLIP_Z_MAX: return v->z <= z_max;
-		case CLIP_X_MIN: return v->x >= x_min;
-		case CLIP_X_MAX: return v->x <= x_max;
-		case CLIP_Y_MIN: return v->y >= y_min;
-		case CLIP_Y_MAX: return v->y <= y_max;
+	switch (plane) {
+	case CLIP_Z_MIN : return v->z >= z_min;
+	case CLIP_Z_MAX : return v->z <= z_max;
+	case CLIP_X_MIN : return v->x >= x_min;
+	case CLIP_X_MAX : return v->x <= x_max;
+	case CLIP_Y_MIN : return v->y >= y_min;
+	case CLIP_Y_MAX : return v->y <= y_max;
 	}
 
 	return 0;
@@ -208,7 +193,7 @@ static int inside(micro3d_vtx *v, int plane)
 /**
  * Calculate where two points intersect
  */
-static micro3d_vtx intersect(micro3d_vtx *v1, micro3d_vtx *v2, int plane)
+static micro3d_vtx intersect(micro3d_vtx* v1, micro3d_vtx* v2, int plane)
 {
 	micro3d_vtx vo = { 0, 0, 0 };
 	float m = 0.0;
@@ -216,84 +201,77 @@ static micro3d_vtx intersect(micro3d_vtx *v1, micro3d_vtx *v2, int plane)
 	if (v1->x != v2->x)
 		m = (float)(v1->y - v2->y) / (float)(v1->x - v2->x);
 
-	switch (plane)
+	switch (plane) {
+	case CLIP_Z_MIN :
 	{
-		case CLIP_Z_MIN:
-		{
-			float mxz, myz;
+		float mxz, myz;
 
-			if (v1->z != v2->z)
-			{
-				mxz = (float)(v1->x - v2->x) / (float)(v1->z - v2->z);
-				myz = (float)(v1->y - v2->y) / (float)(v1->z - v2->z);
-			}
-			else
-			{
-				mxz = 0.0;
-				myz = 0.0;
-			}
+		if (v1->z != v2->z) {
+			mxz = (float)(v1->x - v2->x) / (float)(v1->z - v2->z);
+			myz = (float)(v1->y - v2->y) / (float)(v1->z - v2->z);
+		} else {
+			mxz = 0.0;
+			myz = 0.0;
+		}
 
-			vo.x = v2->x + (z_min - v2->z) * mxz;
-			vo.y = v2->y + (z_min - v2->z) * myz;
-			vo.z = z_min;
-			break;
-		}
-		case CLIP_Z_MAX:
-		{
-			float mxz, myz;
+		vo.x = v2->x + (z_min - v2->z) * mxz;
+		vo.y = v2->y + (z_min - v2->z) * myz;
+		vo.z = z_min;
+		break;
+	}
+	case CLIP_Z_MAX :
+	{
+		float mxz, myz;
 
-			if (v1->z != v2->z)
-			{
-				mxz = (float)(v1->x - v2->x) / (float)(v1->z - v2->z);
-				myz = (float)(v1->y - v2->y) / (float)(v1->z - v2->z);
-			}
-			else
-			{
-				mxz = 0.0;
-				myz = 0.0;
-			}
+		if (v1->z != v2->z) {
+			mxz = (float)(v1->x - v2->x) / (float)(v1->z - v2->z);
+			myz = (float)(v1->y - v2->y) / (float)(v1->z - v2->z);
+		} else {
+			mxz = 0.0;
+			myz = 0.0;
+		}
 
-			vo.x = v2->x + (z_max - v2->z) * mxz;
-			vo.y = v2->y + (z_max - v2->z) * myz;
-			vo.z = z_max;
-			break;
-		}
-		case CLIP_X_MIN:
-		{
-			vo.x = x_min;
-			vo.y = v2->y + (x_min - v2->x) * m;
-			vo.z = 0;
-			break;
-		}
-		case CLIP_X_MAX:
-		{
-			vo.x = x_max;
-			vo.y = v2->y + (x_max - v2->x) * m;
-			vo.z = 0;
-			break;
-		}
-		case CLIP_Y_MIN:
-		{
-			if (v1->x != v2->x)
-				vo.x = v2->x + (y_min - v2->y) / m;
-			else
-				vo.x = v2->x;
+		vo.x = v2->x + (z_max - v2->z) * mxz;
+		vo.y = v2->y + (z_max - v2->z) * myz;
+		vo.z = z_max;
+		break;
+	}
+	case CLIP_X_MIN :
+	{
+		vo.x = x_min;
+		vo.y = v2->y + (x_min - v2->x) * m;
+		vo.z = 0;
+		break;
+	}
+	case CLIP_X_MAX :
+	{
+		vo.x = x_max;
+		vo.y = v2->y + (x_max - v2->x) * m;
+		vo.z = 0;
+		break;
+	}
+	case CLIP_Y_MIN :
+	{
+		if (v1->x != v2->x)
+			vo.x = v2->x + (y_min - v2->y) / m;
+		else
+			vo.x = v2->x;
 
-			vo.y = y_min;
-			vo.z = 0;
-			break;
-		}
-		case CLIP_Y_MAX:
-		{
-			if (v1->x != v2->x)
-				vo.x = v2->x + (y_max - v2->y) / m;
-			else
-				vo.x = v2->x;
+		vo.y = y_min;
+		vo.z = 0;
+		break;
+	}
+	case CLIP_Y_MAX :
+	{
+		if (v1->x != v2->x)
+			vo.x = v2->x + (y_max - v2->y) / m;
+		else
+			vo.x = v2->x;
 
-			vo.y = y_max;
-			vo.z = 0;
-			break;
-		}
+		vo.y = y_max;
+		vo.z = 0;
+		break;
+	}
 	}
 	return vo;
 }
@@ -302,21 +280,16 @@ INLINE void write_span(UINT32 y, UINT32 x)
 {
 	int addr = y << 1;
 
-	if (draw_dpram[addr] == 0x3ff000)
-	{
+	if (draw_dpram[addr] == 0x3ff000) {
 		draw_dpram[addr] = (x << 12) | x;
-	}
-	else
-	{
+	} else {
 		/* Check start */
-		if (x < (draw_dpram[addr] & 0x3ff))
-		{
+		if (x < (draw_dpram[addr] & 0x3ff)) {
 			draw_dpram[addr] &= ~0x3ff;
 			draw_dpram[addr] |= x;
 		}
 		/* Check end */
-		if (x > (draw_dpram[addr] >> 12))
-		{
+		if (x > (draw_dpram[addr] >> 12)) {
 			draw_dpram[addr] &= ~0x3ff000;
 			draw_dpram[addr] |= (x << 12);
 		}
@@ -335,8 +308,7 @@ static void draw_line(UINT32 x1, UINT32 y1, UINT32 x2, UINT32 y2)
 	UINT32 dx;
 	UINT32 dy;
 
-	if (x2 < x1)
-	{
+	if (x2 < x1) {
 		UINT32 tmp;
 
 		tmp = x1; x1 = x2; x2 = tmp;
@@ -360,26 +332,20 @@ static void draw_line(UINT32 x1, UINT32 y1, UINT32 x2, UINT32 y2)
 	else
 		y_inc = -1;
 
-	if (dx > dy)
-	{
-		if (y2 != y1)
-		{
+	if (dx > dy) {
+		if (y2 != y1) {
 			tmp2 = dy << 1;
 			acc = tmp2 - dx;
 			dy = (dy - dx) << 1;
 
-			do
-			{
-				if (~acc & 0x80000000)
-				{
+			do{
+				if (~acc & 0x80000000) {
 					write_span(y1, x1);
 					y1 += y_inc;
 					x1++;
 					acc += dy;
 					write_span(y1, x1);
-				}
-				else
-				{
+				} else {
 					acc += tmp2;
 					x1++;
 				}
@@ -389,26 +355,19 @@ static void draw_line(UINT32 x1, UINT32 y1, UINT32 x2, UINT32 y2)
 		if (x2 != x1)
 			write_span(y1, x2);
 
-	}
-	else
-	{
+	} else {
 		tmp2 = dx << 1;
 		acc = tmp2 - dy;
 		dy = (dx - dy) << 1;
 
-		if (y1 != y2)
-		{
-			do
-			{
-				if (acc & 0x80000000)
-				{
+		if (y1 != y2) {
+			do{
+				if (acc & 0x80000000) {
 					acc += tmp2;
 					write_span(y1, x1);
 					y1 += y_inc;
 					write_span(y1, x1);
-				}
-				else
-				{
+				} else {
 					write_span(y1, x1);
 					x1++;
 					y1 += y_inc;
@@ -429,15 +388,12 @@ static void rasterise_spans(UINT32 min_y, UINT32 max_y, UINT32 attr)
 	int y;
 	int color = attr & 0xfff;
 
-	if ((attr >> 24) == 0x85)
-	{
-		for (y = min_y; y <= max_y; ++y)
-		{
+	if ((attr >> 24) == 0x85) {
+		for (y = min_y; y <= max_y; ++y) {
 			int addr = y << 1;
-			UINT16 *dest = &tmp_buffer[y * 1024];
+			UINT16* dest = &tmp_buffer[y * 1024];
 
-			if (draw_dpram[addr] != 0x3ff000)
-			{
+			if (draw_dpram[addr] != 0x3ff000) {
 				int x;
 				int start = draw_dpram[addr] & 0x3ff;
 				int end = (draw_dpram[addr] >> 12) & 0x3ff;
@@ -446,41 +402,36 @@ static void rasterise_spans(UINT32 min_y, UINT32 max_y, UINT32 attr)
 					dest[x] = color;
 			}
 		}
-	}
-	else
-	{
+	} else {
 		/*
 		 * I don't know the LFSR arrangement inside the DRAW2 ASIC
 		 * but here are some possible tap arrangements
 		 */
 		static const UINT8 taps[8][4] =
 		{
-			{9, 8, 7, 2},
-			{9, 8, 6, 5},
-			{9, 8, 5, 4},
-			{9, 8, 5, 1},
-			{9, 8, 4, 2},
-			{9, 7, 6, 4},
-			{9, 7, 5, 2},
-			{9, 6, 5, 3},
+			{ 9, 8, 7, 2 },
+			{ 9, 8, 6, 5 },
+			{ 9, 8, 5, 4 },
+			{ 9, 8, 5, 1 },
+			{ 9, 8, 4, 2 },
+			{ 9, 7, 6, 4 },
+			{ 9, 7, 5, 2 },
+			{ 9, 6, 5, 3 },
 		};
 
 		int noise_val = (attr >> 12) & 0x3ff;
 		int noise_taps = 0;
 
-		for (y = min_y; y <= max_y; ++y)
-		{
+		for (y = min_y; y <= max_y; ++y) {
 			int addr = y << 1;
-			UINT16 *dest = &tmp_buffer[y * 1024];
+			UINT16* dest = &tmp_buffer[y * 1024];
 
-			if (draw_dpram[addr] != 0x3ff000)
-			{
+			if (draw_dpram[addr] != 0x3ff000) {
 				int x;
 				int start = draw_dpram[addr] & 0x3ff;
 				int end = (draw_dpram[addr] >> 12) & 0x3ff;
 
-				for (x = start; x <= end; ++x)
-				{
+				for (x = start; x <= end; ++x) {
 					int fb;
 
 					if (noise_val & 0x1)
@@ -494,7 +445,7 @@ static void rasterise_spans(UINT32 min_y, UINT32 max_y, UINT32 attr)
 	}
 }
 
-static int clip_triangle(micro3d_vtx *v, micro3d_vtx *vout, int num_vertices, int plane)
+static int clip_triangle(micro3d_vtx* v, micro3d_vtx* vout, int num_vertices, int plane)
 {
 	micro3d_vtx clip_out[10];
 	int i;
@@ -502,25 +453,21 @@ static int clip_triangle(micro3d_vtx *v, micro3d_vtx *vout, int num_vertices, in
 	int prev_i = num_vertices - 1;
 	int clip_verts = 0;
 
-	for (i = 0; i < num_vertices; ++i)
-	{
+	for (i = 0; i < num_vertices; ++i) {
 		int v1_in = inside(&v[i], plane);
 		int v2_in = inside(&v[prev_i], plane);
 
 		/* Edge is inside */
-		if (v1_in && v2_in)
-		{
+		if (v1_in && v2_in) {
 			clip_out[clip_verts++] = v[i];
 		}
 		/* Edge is leaving */
-		else if (v1_in && !v2_in)
-		{
+		else if (v1_in && !v2_in) {
 			clip_out[clip_verts++] = intersect(&v[i], &v[prev_i], plane);
 			clip_out[clip_verts++] = v[i];
 		}
 		/* Edge is entering */
-		else if (!v1_in && v2_in)
-		{
+		else if (!v1_in && v2_in) {
 			clip_out[clip_verts++] = intersect(&v[i], &v[prev_i], plane);
 		}
 
@@ -540,8 +487,7 @@ static void draw_triangles(UINT32 attr)
 	int i;
 
 	/* This satisifes the burst write test */
-	if (vertices == 0)
-	{
+	if (vertices == 0) {
 		int y;
 		int val = ((x_mid + 16) << 12) | x_mid;
 
@@ -552,8 +498,7 @@ static void draw_triangles(UINT32 attr)
 	}
 
 	/* Draw triangles as fans */
-	for (i = 2; i < vertices; ++i)
-	{
+	for (i = 2; i < vertices; ++i) {
 		int k;
 		int clip_vertices = 3;
 
@@ -581,8 +526,7 @@ static void draw_triangles(UINT32 attr)
 		clip_vertices = clip_triangle(vclip_list, vclip_list, clip_vertices, CLIP_Z_MAX);
 
 		/* Perform perspective divide */
-		for (k = 0; k < clip_vertices; ++k)
-		{
+		for (k = 0; k < clip_vertices; ++k) {
 			vclip_list[k].x = vclip_list[k].x * z_min / vclip_list[k].z;
 			vclip_list[k].y = vclip_list[k].y * z_min / vclip_list[k].z;
 			vclip_list[k].z = 0;
@@ -595,8 +539,7 @@ static void draw_triangles(UINT32 attr)
 		clip_vertices = clip_triangle(vclip_list, vclip_list, clip_vertices, CLIP_Y_MIN);
 
 		/* Rasterise */
-		if (clip_vertices >= 3)
-		{
+		if (clip_vertices >= 3) {
 			micro3d_vtx a = vclip_list[0];
 			micro3d_vtx b = vclip_list[1];
 
@@ -622,8 +565,7 @@ static void draw_triangles(UINT32 attr)
 			/* Draw the first line of the triangle/fan */
 			draw_line(a.x, a.y, b.x, b.y);
 
-			for (k = 2; k < clip_vertices; ++k)
-			{
+			for (k = 2; k < clip_vertices; ++k) {
 				micro3d_vtx c = vclip_list[k];
 
 				c.x += x_mid;
@@ -644,7 +586,6 @@ static void draw_triangles(UINT32 attr)
 	if (triangles)
 		rasterise_spans(min_y, max_y, attr);
 }
-
 
 /**
  * MPGDRAW commands
@@ -668,114 +609,108 @@ static void draw_triangles(UINT32 attr)
  *
  * bc000000-1fc DPRAM address for read access
  */
-WRITE32_HANDLER( micro3d_fifo_w )
+WRITE32_HANDLER(micro3d_fifo_w)
 {
 	UINT32 opcode = data >> 24;
 
-	switch (draw_state)
+	switch (draw_state) {
+	case STATE_DRAW_CMD :
 	{
-		case STATE_DRAW_CMD:
+		draw_cmd = data;
+
+		switch (opcode) {
+		case 0xb4 :
 		{
-			draw_cmd = data;
+			x_mid = data & 0x3ff;
+			y_mid = (data >> 10) & 0x3ff;
+			break;
+		}
+		case 0xc8 :
+		{
+			dpram_bank ^= 1;
+			break;
+		}
+		case 0xbc :
+		{
+			UINT32 dpram_r_addr = (((data & 0x01ff) << 1) | dpram_bank);
+			pipe_data = draw_dpram[dpram_r_addr];
+			cpunum_set_input_line(3, AM29000_INTR1, ASSERT_LINE);
+			break;
+		}
+		case 0x80 :
+		{
+			int addr;
 
-			switch (opcode)
-			{
-				case 0xb4:
-				{
-					x_mid = data & 0x3ff;
-					y_mid = (data >> 10) & 0x3ff;
-					break;
-				}
-				case 0xc8:
-				{
-					dpram_bank ^= 1;
-					break;
-				}
-				case 0xbc:
-				{
-					UINT32 dpram_r_addr = (((data & 0x01ff) << 1) | dpram_bank);
-					pipe_data = draw_dpram[dpram_r_addr];
-					cpunum_set_input_line(3, AM29000_INTR1, ASSERT_LINE);
-					break;
-				}
-				case 0x80:
-				{
-					int addr;
+			fifo_idx = 0;
+			draw_state = STATE_DRAW_VTX_DATA;
 
-					fifo_idx = 0;
-					draw_state = STATE_DRAW_VTX_DATA;
-
-					/*
+			/*
 					 * Invalidate the draw RAM
 					 * TODO: Not sure this is the right place for it -
 					 * causes monitor mode draw tests to fail
 					 */
-					for (addr = 0; addr < 512; ++addr)
-						draw_dpram[addr << 1] = 0x3ff000;
+			for (addr = 0; addr < 512; ++addr)
+				draw_dpram[addr << 1] = 0x3ff000;
 
-					break;
-				}
-				case 0xf8:
-				{
-					/* 3D pipeline health LEDs toggle */
-					break;
-				}
-				case 0xd8:
-				{
-					/* TODO: We shouldn't need this extra buffer - is there some sort of sync missing? */
-					memcpy(frame_buffers[drawing_buffer], tmp_buffer, 512*1024*2);
-					drawing_buffer ^= 1;
-					cpunum_set_input_line(1, 0, ASSERT_LINE);
-					break;
-				}
-				default:
-					draw_state = STATE_DRAW_CMD_DATA;
-			}
 			break;
 		}
-		case STATE_DRAW_CMD_DATA:
+		case 0xf8 :
 		{
-			switch (draw_cmd >> 24)
-			{
-				case 0x90: z_min = VTX_SEX(data); break;
-				case 0x94: z_max = VTX_SEX(data); break;
-				case 0x98: y_max = VTX_SEX(data); break;
-				case 0x9c: x_min = VTX_SEX(data); break;
-				case 0xa0: x_max = VTX_SEX(data); break;
-				case 0xa4: y_min = VTX_SEX(data); break;
-				case 0xb8:
-				{
-					draw_dpram[((draw_cmd & 0x1ff) << 1) | dpram_bank] = data & 0x00ffffff;
-					break;
-				}
-				default:
-					ui_popup("Unknown 3D command: %x %x\n", draw_cmd, data);
-			}
+			/* 3D pipeline health LEDs toggle */
+			break;
+		}
+		case 0xd8 :
+		{
+			/* TODO: We shouldn't need this extra buffer - is there some sort of sync missing? */
+			memcpy(frame_buffers[drawing_buffer], tmp_buffer, 512 * 1024 * 2);
+			drawing_buffer ^= 1;
+			cpunum_set_input_line(1, 0, ASSERT_LINE);
+			break;
+		}
+		default :
+			draw_state = STATE_DRAW_CMD_DATA;
+		}
+		break;
+	}
+	case STATE_DRAW_CMD_DATA :
+	{
+		switch (draw_cmd >> 24) {
+		case 0x90 : z_min = VTX_SEX(data); break;
+		case 0x94 : z_max = VTX_SEX(data); break;
+		case 0x98 : y_max = VTX_SEX(data); break;
+		case 0x9c : x_min = VTX_SEX(data); break;
+		case 0xa0 : x_max = VTX_SEX(data); break;
+		case 0xa4 : y_min = VTX_SEX(data); break;
+		case 0xb8 :
+		{
+			draw_dpram[((draw_cmd & 0x1ff) << 1) | dpram_bank] = data & 0x00ffffff;
+			break;
+		}
+		default :
+			ui_popup("Unknown 3D command: %x %x\n", draw_cmd, data);
+		}
+		draw_state = STATE_DRAW_CMD;
+		break;
+	}
+	case STATE_DRAW_VTX_DATA :
+	{
+		if ((opcode == 0x85) || (opcode == 0x8a)) {
+			draw_triangles(data);
 			draw_state = STATE_DRAW_CMD;
-			break;
+		} else {
+			vtx_fifo[fifo_idx++] = VTX_SEX(data);
 		}
-		case STATE_DRAW_VTX_DATA:
-		{
-			if ((opcode == 0x85) || (opcode == 0x8a))
-			{
-				draw_triangles(data);
-				draw_state = STATE_DRAW_CMD;
-			}
-			else
-			{
-				vtx_fifo[fifo_idx++] = VTX_SEX(data);
-			}
-			break;
-		}
+		break;
+	}
 	}
 }
 
-WRITE32_HANDLER( micro3d_alt_fifo_w )
+WRITE32_HANDLER(micro3d_alt_fifo_w)
 {
 	vtx_fifo[fifo_idx++] = VTX_SEX(data);
 }
 
-READ32_HANDLER( micro3d_pipe_r )
+READ32_HANDLER(micro3d_pipe_r)
 {
 	cpunum_set_input_line(3, AM29000_INTR1, CLEAR_LINE);
 	return pipe_data;
@@ -785,3 +720,4 @@ void micro3d_vblank_buffers(void)
 {
 	display_buffer = drawing_buffer ^ 1;
 }
+

@@ -16,7 +16,7 @@
  * takes care of this. Be aware though that it can be
  * called at any time!
  */
-typedef void (__cdecl *callback)(int number,
+typedef void (__cdecl* callback)(int number,
 	signed int dx,
 	signed int dy,
 	unsigned int buttons,
@@ -82,7 +82,7 @@ void __cdecl lUnSuspendMouse(int number);
  * @param number - The number of the mouse to reclaim
  * @return ­ the DevicePath
  */
-const char *__cdecl lGetDevicePath(int number);
+const char* __cdecl lGetDevicePath(int number);
 
 #endif // ifndef _lapi_h
 

@@ -14,7 +14,6 @@ static void v_irq4_w(int level);
 static void v_irq3_w(int level);
 static void update_irq(void);
 
-
 /*
  * Timestamp of last INTL4 change. The vector CPU runs for
  * the delta between this and now.
@@ -53,7 +52,6 @@ static struct TTL74148_interface irq_encoder =
 	update_irq
 };
 
-
 /**
  * IRQ handling. The priority encoder
  * has to be emulated. Otherwise
@@ -91,8 +89,7 @@ static void v_irq3_w(int level)
 	update_irq_encoder(INPUT_LINE_IRQ3, level);
 }
 
-
-READ16_HANDLER( vertigo_io_convert )
+READ16_HANDLER(vertigo_io_convert)
 {
 	if (offset > 2)
 		adc_result = 0;
@@ -103,27 +100,26 @@ READ16_HANDLER( vertigo_io_convert )
 	return 0;
 }
 
-READ16_HANDLER( vertigo_io_adc )
+READ16_HANDLER(vertigo_io_adc)
 {
 	update_irq_encoder(INPUT_LINE_IRQ2, CLEAR_LINE);
 	return adc_result;
 }
 
-READ16_HANDLER( vertigo_coin_r )
+READ16_HANDLER(vertigo_coin_r)
 {
 	update_irq_encoder(INPUT_LINE_IRQ6, CLEAR_LINE);
-	return (readinputportbytag("COIN"));
+	return readinputportbytag("COIN");
 }
 
-INTERRUPT_GEN( vertigo_interrupt )
+INTERRUPT_GEN(vertigo_interrupt)
 {
 	/* Coin inputs cause IRQ6 */
 	if ((readinputportbytag("COIN") & 0x7) < 0x7)
 		update_irq_encoder(INPUT_LINE_IRQ6, ASSERT_LINE);
 }
 
-
-WRITE16_HANDLER( vertigo_wsot_w )
+WRITE16_HANDLER(vertigo_wsot_w)
 {
 	/* Reset sound cpu */
 	if ((data & 2) == 0)
@@ -147,13 +143,13 @@ static void sound_command_w(int data)
 	cpu_boost_interleave(0, TIME_IN_USEC(100));
 }
 
-WRITE16_HANDLER( vertigo_audio_w )
+WRITE16_HANDLER(vertigo_audio_w)
 {
 	if (ACCESSING_LSB)
 		timer_set(TIME_NOW, data & 0xff, sound_command_w);
 }
 
-READ16_HANDLER( vertigo_sio_r )
+READ16_HANDLER(vertigo_sio_r)
 {
 	if (exidy440_sound_command_ack)
 		return 0xfc;
@@ -161,7 +157,7 @@ READ16_HANDLER( vertigo_sio_r )
 		return 0xfd;
 }
 
-MACHINE_RESET( vertigo )
+MACHINE_RESET(vertigo)
 {
 	int i;
 
@@ -183,8 +179,7 @@ MACHINE_RESET( vertigo )
 	state_save_register_global(irq4_time);
 }
 
-
-WRITE16_HANDLER( vertigo_motor_w )
+WRITE16_HANDLER(vertigo_motor_w)
 {
 	/* Motor controller interface. Not emulated. */
 }

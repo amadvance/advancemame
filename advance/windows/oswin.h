@@ -35,9 +35,11 @@
 #ifndef __OSWIN_H
 #define __OSWIN_H
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /***************************************************************************/
 /* Internal */
@@ -170,7 +172,7 @@ typedef struct tagRAWINPUTDEVICE {
 	DWORD dwFlags;
 	HWND hwndTarget;
 } RAWINPUTDEVICE, *PRAWINPUTDEVICE, *LPRAWINPUTDEVICE;
-typedef const RAWINPUTDEVICE *PCRAWINPUTDEVICE;
+typedef const RAWINPUTDEVICE* PCRAWINPUTDEVICE;
 typedef struct tagRAWINPUTDEVICELIST {
 	HANDLE hDevice;
 	DWORD dwType;
@@ -217,9 +219,11 @@ typedef struct _HIDD_ATTRIBUTES {
 
 int GetRawInputDeviceHIDInfo(const char* name, unsigned* vid, unsigned* pid, unsigned* rev);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

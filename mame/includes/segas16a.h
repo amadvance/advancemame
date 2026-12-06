@@ -6,7 +6,8 @@
 
 #include "vidhrdw/segaic16.h"
 
-VIDEO_START( system16a );
-VIDEO_UPDATE( system16a );
+VIDEO_START(system16a);
+VIDEO_UPDATE(system16a);
 
-extern MACHINE_RESET( sys16_onetime );
+extern MACHINE_RESET(sys16_onetime);
+

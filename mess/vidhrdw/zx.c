@@ -21,8 +21,8 @@
 #include "includes/zx.h"
 #include "sound/dac.h"
 
-mame_timer *ula_nmi = NULL;
-mame_timer *ula_irq = NULL;
+mame_timer* ula_nmi = NULL;
+mame_timer* ula_irq = NULL;
 int ula_nmi_active, ula_irq_active;
 int ula_frame_vsync = 0;
 int ula_scancode_count = 0;
@@ -41,28 +41,23 @@ int old_c = 0;
  */
 void zx_ula_bkgnd(int color)
 {
-	if (ula_frame_vsync == 0 && color != old_c)
-	{
+	if (ula_frame_vsync == 0 && color != old_c) {
 		int y, new_x, new_y;
 		rectangle r;
-		extern mame_bitmap *scrbitmap[8];
-		mame_bitmap *bitmap = scrbitmap[0];
+		extern mame_bitmap* scrbitmap[8];
+		mame_bitmap* bitmap = scrbitmap[0];
 
 		new_y = cpu_getscanline();
 		new_x = cpu_gethorzbeampos();
 		y = old_y;
-		for (;;)
-		{
-			if (y == new_y)
-			{
+		for (;;) {
+			if (y == new_y) {
 				r.min_x = old_x;
 				r.max_x = new_x;
 				r.min_y = r.max_y = y;
 				fillbitmap(bitmap, Machine->pens[color], &r);
 				break;
-			}
-			else
-			{
+			} else {
 				r.min_x = old_x;
 				r.max_x = Machine->visible_area.max_x;
 				r.min_y = r.max_y = y;
@@ -97,11 +92,11 @@ static void zx_ula_nmi(int param)
 	 * scanlines at the top and bottom of the display.
 	 */
 	rectangle r = Machine->visible_area;
-	extern mame_bitmap *scrbitmap[8];
+	extern mame_bitmap* scrbitmap[8];
 
 	r.min_y = r.max_y = cpu_getscanline();
 	fillbitmap(scrbitmap[0], Machine->pens[1], &r);
-	logerror("ULA %3d[%d] NMI, R:$%02X, $%04x\n", cpu_getscanline(), ula_scancode_count, (unsigned) cpunum_get_reg(0, Z80_R), (unsigned) cpunum_get_reg(0, Z80_PC));
+	logerror("ULA %3d[%d] NMI, R:$%02X, $%04x\n", cpu_getscanline(), ula_scancode_count, (unsigned)cpunum_get_reg(0, Z80_R), (unsigned)cpunum_get_reg(0, Z80_PC));
 	cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 	if (++ula_scanline_count == Machine->drv->screen_height)
 		ula_scanline_count = 0;
@@ -114,9 +109,8 @@ static void zx_ula_irq(int param)
 	 * bit 6 goes low. In MESS this IRQ timed from the first read
 	 * from the copy of the DFILE in the upper 32K in zx_ula_r().
 	 */
-	if (ula_irq_active)
-	{
-		logerror("ULA %3d[%d] IRQ, R:$%02X, $%04x\n", cpu_getscanline(), ula_scancode_count, (unsigned) cpunum_get_reg(0, Z80_R), (unsigned) cpunum_get_reg(0, Z80_PC));
+	if (ula_irq_active) {
+		logerror("ULA %3d[%d] IRQ, R:$%02X, $%04x\n", cpu_getscanline(), ula_scancode_count, (unsigned)cpunum_get_reg(0, Z80_R), (unsigned)cpunum_get_reg(0, Z80_PC));
 
 		ula_irq_active = 0;
 		if (++ula_scancode_count == 8)
@@ -129,14 +123,13 @@ static void zx_ula_irq(int param)
 
 int zx_ula_r(int offs, int region)
 {
-	extern mame_bitmap *scrbitmap[8];
-	mame_bitmap *bitmap = scrbitmap[0];
+	extern mame_bitmap* scrbitmap[8];
+	mame_bitmap* bitmap = scrbitmap[0];
 	int x, y, chr, data, ireg, rreg, cycles, offs0 = offs, halted = 0;
-	UINT8 *chrgen, *rom = memory_region(REGION_CPU1);
-	UINT16 *scanline;
+	UINT8* chrgen, * rom = memory_region(REGION_CPU1);
+	UINT16* scanline;
 
-	if (!ula_irq_active)
-	{
+	if (!ula_irq_active) {
 		ula_frame_vsync = 3;
 
 		chrgen = memory_region(region);
@@ -147,19 +140,15 @@ int zx_ula_r(int offs, int region)
 		cycles = 4 * (64 - (rreg & 63));
 		timer_set(TIME_IN_CYCLES(cycles, 0), 0, zx_ula_irq);
 		ula_irq_active = 1;
-		scanline = (UINT16 *) bitmap->line[y];
+		scanline = (UINT16*)bitmap->line[y];
 
-		for (x = 0; x < 256; x += 8)
-		{
+		for (x = 0; x < 256; x += 8) {
 			chr = rom[offs & 0x7fff];
-			if (chr & 0x40)
-			{
+			if (chr & 0x40) {
 				halted = 1;
 				rom[offs] = chr;
 				data = 0x00;
-			}
-			else
-			{
+			} else {
 				data = chrgen[ireg | ((chr & 0x3f) << 3) | ula_scancode_count];
 				rom[offs] = 0x00;
 				if (chr & 0x80)
@@ -181,16 +170,17 @@ int zx_ula_r(int offs, int region)
 	return rom[offs0];
 }
 
-VIDEO_START( zx )
+VIDEO_START(zx)
 {
 	ula_nmi = timer_alloc(zx_ula_nmi);
 	ula_irq_active = 0;
 	return video_start_generic_bitmapped();
 }
 
-VIDEO_UPDATE( zx )
+VIDEO_UPDATE(zx)
 {
 	/* decrement video synchronization counter */
 	if (ula_frame_vsync)
 		--ula_frame_vsync;
 }
+

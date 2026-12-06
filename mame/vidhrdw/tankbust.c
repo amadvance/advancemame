@@ -8,9 +8,9 @@
 
 /* variables */
 
-static tilemap *bg_tilemap;
-static tilemap *txt_tilemap;
-UINT8 * txt_ram;
+static tilemap* bg_tilemap;
+static tilemap* txt_tilemap;
+UINT8* txt_ram;
 
 /**
  * Background tilemap :
@@ -30,44 +30,40 @@ static void get_bg_tile_info(int tile_index)
 	int code = videoram[tile_index];
 	int attr = colorram[tile_index];
 
-	int color = ((attr>>4) & 0x07);
+	int color = ((attr >> 4) & 0x07);
 
-	code |= (attr&0x07) * 256;
-
-
+	code |= (attr & 0x07) * 256;
 
 	/* priority bg/sprites (1 = this bg tile on top of sprites) */
 	tile_info.priority = (attr & 0x08) >> 3;
 
-	SET_TILE_INFO(	1,
-			code,
-			(color&4) | ((color&2)>>1) | ((color&1)<<1),
-			0);
+	SET_TILE_INFO(1,
+		code,
+		(color & 4) | ((color & 2) >> 1) | ((color & 1) << 1),
+		0);
 }
 
 static void get_txt_tile_info(int tile_index)
 {
 	int code = txt_ram[tile_index];
-	int color = ((code>>6) & 0x03);
+	int color = ((code >> 6) & 0x03);
 
-	SET_TILE_INFO(	2,
-			code & 0x3f,
-			((color&2)>>1) | ((color&1)<<1),
-			0);
+	SET_TILE_INFO(2,
+		code & 0x3f,
+		((color & 2) >> 1) | ((color & 1) << 1),
+		0);
 }
-
 
 /**
  * Start the video hardware emulation.
  */
-VIDEO_START( tankbust )
+VIDEO_START(tankbust)
 {
 	/* not scrollable */
 	txt_tilemap = tilemap_create(get_txt_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
 
 	/* scrollable */
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 64, 32);
-
 
 	if (!bg_tilemap || !txt_tilemap)
 		return 1;
@@ -77,75 +73,68 @@ VIDEO_START( tankbust )
 	return 0;
 }
 
-
-WRITE8_HANDLER( tankbust_background_videoram_w )
+WRITE8_HANDLER(tankbust_background_videoram_w)
 {
-	if( videoram[offset]!=data )
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
-READ8_HANDLER( tankbust_background_videoram_r )
+READ8_HANDLER(tankbust_background_videoram_r)
 {
 	return videoram[offset];
 }
 
-WRITE8_HANDLER( tankbust_background_colorram_w )
+WRITE8_HANDLER(tankbust_background_colorram_w)
 {
-	if( colorram[offset]!=data )
-	{
+	if (colorram[offset] != data) {
 		colorram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
-READ8_HANDLER( tankbust_background_colorram_r )
+READ8_HANDLER(tankbust_background_colorram_r)
 {
 	return colorram[offset];
 }
 
-WRITE8_HANDLER( tankbust_txtram_w )
+WRITE8_HANDLER(tankbust_txtram_w)
 {
-	if( txt_ram[offset]!=data )
-	{
+	if (txt_ram[offset] != data) {
 		txt_ram[offset] = data;
 		tilemap_mark_tile_dirty(txt_tilemap, offset);
 	}
 }
-READ8_HANDLER( tankbust_txtram_r )
+READ8_HANDLER(tankbust_txtram_r)
 {
 	return txt_ram[offset];
 }
 
-
 static UINT8 xscroll[2];
 
-WRITE8_HANDLER( tankbust_xscroll_w )
+WRITE8_HANDLER(tankbust_xscroll_w)
 {
-	if( xscroll[offset] != data )
-	{
+	if (xscroll[offset] != data) {
 		int x;
 
 		xscroll[offset] = data;
 
-		x = xscroll[0] + 256 * (xscroll[1]&1);
-		if (x>=0x100) x-=0x200;
-		tilemap_set_scrollx(bg_tilemap, 0, x );
+		x = xscroll[0] + 256 * (xscroll[1] & 1);
+		if (x >= 0x100) x -= 0x200;
+		tilemap_set_scrollx(bg_tilemap, 0, x);
 	}
 }
 
 static UINT8 yscroll[2];
 
-WRITE8_HANDLER( tankbust_yscroll_w )
+WRITE8_HANDLER(tankbust_yscroll_w)
 {
-	if( yscroll[offset] != data )
-	{
+	if (yscroll[offset] != data) {
 		int y;
 
 		yscroll[offset] = data;
 		y = yscroll[0];
-		if (y>=0x80) y-=0x100;
-		tilemap_set_scrolly(bg_tilemap, 0, y );
+		if (y >= 0x80) y -= 0x100;
+		tilemap_set_scrolly(bg_tilemap, 0, y);
 	}
 }
 
@@ -164,20 +153,19 @@ WRITE8_HANDLER( tankbust_yscroll_w )
  *
  *     offset  3   xxxxxxxx    x position (8 LSB bits)
  */
-static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect)
+static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int offs;
 
-	for (offs = 0; offs < spriteram_size; offs += 4)
-	{
-		int code,color,sx,sy,flipx,flipy;
+	for (offs = 0; offs < spriteram_size; offs += 4) {
+		int code, color, sx, sy, flipx, flipy;
 
-		code  = spriteram[offs+0] & 0x3f;
-		flipy = spriteram[offs+0] & 0x40;
-		flipx = spriteram[offs+0] & 0x80;
+		code = spriteram[offs + 0] & 0x3f;
+		flipy = spriteram[offs + 0] & 0x40;
+		flipx = spriteram[offs + 0] & 0x80;
 
-		sy = (240- spriteram[offs+1]) - 14;
-		sx = (spriteram[offs+2] & 0x01) * 256 + spriteram[offs+3] - 7;
+		sy = (240 - spriteram[offs + 1]) - 14;
+		sx = (spriteram[offs + 2] & 0x01) * 256 + spriteram[offs + 3] - 7;
 
 		color = 0;
 
@@ -191,25 +179,24 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect)
 		 * 0x80 - not used
 		 */
 
-		if ((spriteram[offs+1]!=4))	/* otherwise - ghost sprites */
-		{
+		if ((spriteram[offs + 1] != 4)) { /* otherwise - ghost sprites */
 
-			drawgfx(bitmap,Machine->gfx[0],
+			drawgfx(bitmap, Machine->gfx[0],
 				code, color,
-				flipx,flipy,
-				sx,sy,
-				cliprect,TRANSPARENCY_PEN,0);
+				flipx, flipy,
+				sx, sy,
+				cliprect, TRANSPARENCY_PEN, 0);
 		}
 	}
 }
 
-
-VIDEO_UPDATE( tankbust )
+VIDEO_UPDATE(tankbust)
 {
 
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 	draw_sprites(bitmap, cliprect);
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 1, 0);
 
-	tilemap_draw(bitmap, cliprect, txt_tilemap, 0,0);
+	tilemap_draw(bitmap, cliprect, txt_tilemap, 0, 0);
 }
+

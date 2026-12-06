@@ -503,16 +503,16 @@ int draw_text_read(int x, int y, char* s, int dx, unsigned color)
 		userkey = inputb_get();
 
 		switch (userkey) {
-		case INPUTB_BACKSPACE:
-		case INPUTB_DEL:
+		case INPUTB_BACKSPACE :
+		case INPUTB_DEL :
 			if (len) {
 				s[len - 1] = 0;
 			}
 			break;
-		case INPUTB_ENTER:
-		case INPUTB_ESC:
+		case INPUTB_ENTER :
+		case INPUTB_ESC :
 			return userkey;
-		default:
+		default :
 			if (len < maxlen) {
 				if (userkey >= 32 && userkey <= 126) {
 					s[len] = userkey;
@@ -653,14 +653,14 @@ void draw_graphics_calib(int s_x, int s_y, int s_dx, int s_dy)
 		/* draw ramp */
 		for (i = 0; i < dx; ++i) {
 			switch (i * 8 / dx) {
-			case 0: video_pixel_make(&c, 255, 255, 255); break;
-			case 1: video_pixel_make(&c, 255, 255, 0); break;
-			case 2: video_pixel_make(&c, 0, 255, 255); break;
-			case 3: video_pixel_make(&c, 0, 255, 0); break;
-			case 4: video_pixel_make(&c, 255, 0, 255); break;
-			case 5: video_pixel_make(&c, 255, 0, 0); break;
-			case 6: video_pixel_make(&c, 0, 0, 255); break;
-			case 7: video_pixel_make(&c, 0, 0, 0); break;
+			case 0 : video_pixel_make(&c, 255, 255, 255); break;
+			case 1 : video_pixel_make(&c, 255, 255, 0); break;
+			case 2 : video_pixel_make(&c, 0, 255, 255); break;
+			case 3 : video_pixel_make(&c, 0, 255, 0); break;
+			case 4 : video_pixel_make(&c, 255, 0, 255); break;
+			case 5 : video_pixel_make(&c, 255, 0, 0); break;
+			case 6 : video_pixel_make(&c, 0, 0, 255); break;
+			case 7 : video_pixel_make(&c, 0, 0, 0); break;
 			}
 			for (j = 0; j < dyB; ++j)
 				video_put_pixel(s_x + x + i, s_y + y + j, c);
@@ -723,17 +723,16 @@ void draw_graphics_calib(int s_x, int s_y, int s_dx, int s_dy)
 
 		for (i = 0; i < dx; ++i) {
 			switch (i * 5 / dx) {
-			case 0: video_pixel_make(&c, 0, 0, 0); break;
-			case 1: video_pixel_make(&c, 64, 64, 64); break;
-			case 2: video_pixel_make(&c, 128, 128, 128); break;
-			case 3: video_pixel_make(&c, 196, 196, 196); break;
-			case 4: video_pixel_make(&c, 255, 255, 255); break;
+			case 0 : video_pixel_make(&c, 0, 0, 0); break;
+			case 1 : video_pixel_make(&c, 64, 64, 64); break;
+			case 2 : video_pixel_make(&c, 128, 128, 128); break;
+			case 3 : video_pixel_make(&c, 196, 196, 196); break;
+			case 4 : video_pixel_make(&c, 255, 255, 255); break;
 			}
 			for (j = 0; j < dyM; ++j)
 				video_put_pixel(s_x + x + i, s_y + y + j, c);
 		}
 		y += dyM;
-
 
 		video_pixel_make(&c, 255, 255, 255);
 		draw_graphics_ellipse(s_dx / 2, s_dy / 2, s_dx * 3 / 9, s_dy * 4 / 9, c);
@@ -924,16 +923,16 @@ int draw_text_menu(int x, int y, int dx, int dy, void* data, int mac, entry_prin
 		key = inputb_get();
 
 		switch (key) {
-		case INPUTB_SPACE:
+		case INPUTB_SPACE :
 			done = 1;
 			break;
-		case INPUTB_ENTER:
+		case INPUTB_ENTER :
 			done = 1;
 			break;
-		case INPUTB_ESC:
+		case INPUTB_ESC :
 			done = 1;
 			break;
-		case INPUTB_DOWN:
+		case INPUTB_DOWN :
 			if (base + pos + 1 < mac) {
 				if (pos + 1 < dy)
 					++pos;
@@ -942,7 +941,7 @@ int draw_text_menu(int x, int y, int dx, int dy, void* data, int mac, entry_prin
 			}
 			dir = 1;
 			break;
-		case INPUTB_PGDN:
+		case INPUTB_PGDN :
 			for (i = 0; i < dy; ++i)
 				if (base + pos + 1 < mac) {
 					if (pos + 1 < dy)
@@ -952,7 +951,7 @@ int draw_text_menu(int x, int y, int dx, int dy, void* data, int mac, entry_prin
 				}
 			dir = 1;
 			break;
-		case INPUTB_UP:
+		case INPUTB_UP :
 			if (base + pos > 0) {
 				if (pos > 0)
 					--pos;
@@ -961,7 +960,7 @@ int draw_text_menu(int x, int y, int dx, int dy, void* data, int mac, entry_prin
 			}
 			dir = 0;
 			break;
-		case INPUTB_PGUP:
+		case INPUTB_PGUP :
 			for (i = 0; i < dy; ++i)
 				if (base + pos > 0) {
 					if (pos > 0)

@@ -4,7 +4,7 @@
 #include "eventlst.h"
 
 /* current item */
-static EVENT_LIST_ITEM *pCurrentItem;
+static EVENT_LIST_ITEM* pCurrentItem;
 /* number of items in buffer */
 static int NumEvents = 0;
 
@@ -12,12 +12,12 @@ static int NumEvents = 0;
 static int TotalEvents = 0;
 
 /* the buffer */
-static char *pEventListBuffer = NULL;
+static char* pEventListBuffer = NULL;
 
 /* Cycle count at last frame draw - used for timing offset calculations */
 static int LastFrameStartTime = 0;
 
-static int CyclesPerFrame=0;
+static int CyclesPerFrame = 0;
 
 /* initialise */
 
@@ -29,7 +29,7 @@ static int CyclesPerFrame=0;
  */
 void EventList_Initialise(int NumEntries)
 {
-	pEventListBuffer = auto_malloc(sizeof(EVENT_LIST_ITEM)*NumEntries);
+	pEventListBuffer = auto_malloc(sizeof(EVENT_LIST_ITEM) * NumEntries);
 	TotalEvents = NumEntries;
 	CyclesPerFrame = 0;
 	EventList_Reset();
@@ -38,68 +38,65 @@ void EventList_Initialise(int NumEntries)
 /**
  * Reset the change list
  */
-void    EventList_Reset(void)
+void EventList_Reset(void)
 {
 	NumEvents = 0;
-	pCurrentItem = (EVENT_LIST_ITEM *)pEventListBuffer;
+	pCurrentItem = (EVENT_LIST_ITEM*)pEventListBuffer;
 }
-
 
 /**
  * Add an event to the buffer
  */
-void	EventList_AddItem(int ID, int Data, int Time)
+void EventList_AddItem(int ID, int Data, int Time)
 {
-        if (NumEvents < TotalEvents)
-        {
-                /* setup item only if there is space in the buffer */
-                pCurrentItem->Event_ID = ID;
-                pCurrentItem->Event_Data = Data;
-                pCurrentItem->Event_Time = Time;
+	if (NumEvents < TotalEvents) {
+		/* setup item only if there is space in the buffer */
+		pCurrentItem->Event_ID = ID;
+		pCurrentItem->Event_Data = Data;
+		pCurrentItem->Event_Time = Time;
 
-                pCurrentItem++;
-                NumEvents++;
-        }
+		pCurrentItem++;
+		NumEvents++;
+	}
 }
 
 /**
  * Set the start time for use with EventList_AddItemOffset usually this will
  * be cpu_getcurrentcycles() at the time that the screen is being refreshed
  */
-void    EventList_SetOffsetStartTime(int StartTime)
+void EventList_SetOffsetStartTime(int StartTime)
 {
-        LastFrameStartTime = StartTime;
+	LastFrameStartTime = StartTime;
 }
 
 /**
  * Add an event to the buffer with a time index offset from a specified time
  */
-void    EventList_AddItemOffset(int ID, int Data, int Time)
+void EventList_AddItemOffset(int ID, int Data, int Time)
 {
 
-        if (!CyclesPerFrame)
-                CyclesPerFrame = (int)(Machine->drv->cpu[0].cpu_clock / Machine->drv->frames_per_second);
+	if (!CyclesPerFrame)
+		CyclesPerFrame = (int)(Machine->drv->cpu[0].cpu_clock / Machine->drv->frames_per_second);
 
-        if (NumEvents < TotalEvents)
-        {
-                /* setup item only if there is space in the buffer */
-                pCurrentItem->Event_ID = ID;
-                pCurrentItem->Event_Data = Data;
+	if (NumEvents < TotalEvents) {
+		/* setup item only if there is space in the buffer */
+		pCurrentItem->Event_ID = ID;
+		pCurrentItem->Event_Data = Data;
 
-                Time -= LastFrameStartTime;
-                if ((Time < 0) || ((Time == 0) && NumEvents))
-                        Time+= CyclesPerFrame;
-                pCurrentItem->Event_Time = Time;
+		Time -= LastFrameStartTime;
+		if ((Time < 0) || ((Time == 0) && NumEvents))
+			Time += CyclesPerFrame;
+		pCurrentItem->Event_Time = Time;
 
-                pCurrentItem++;
-                NumEvents++;
-        }
+		pCurrentItem++;
+		NumEvents++;
+	}
 }
 
 /**
  * Get number of events
  */
-int     EventList_NumEvents(void)
+int EventList_NumEvents(void)
 {
 	return NumEvents;
 }
@@ -107,7 +104,8 @@ int     EventList_NumEvents(void)
 /**
  * Get first item in buffer
  */
-EVENT_LIST_ITEM *EventList_GetFirstItem(void)
+EVENT_LIST_ITEM* EventList_GetFirstItem(void)
 {
-	return (EVENT_LIST_ITEM *)pEventListBuffer;
+	return (EVENT_LIST_ITEM*)pEventListBuffer;
 }
+

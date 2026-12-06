@@ -45,7 +45,6 @@
 #include "sound/dac.h"
 #include "m72.h"
 
-
 /*
  * The sound CPU runs in interrup mode 0. IRQ is shared by two sources: the
  * YM2151 (bit 4 of the vector), and the main CPU (bit 5).
@@ -55,9 +54,7 @@
  * that by handling all vector changes in a single timer callback.
  */
 
-
-enum
-{
+enum {
 	VECTOR_INIT,
 	YM2151_ASSERT,
 	YM2151_CLEAR,
@@ -70,40 +67,39 @@ static UINT32 sample_addr;
 
 static void setvector_callback(int param)
 {
-	switch(param)
-	{
-		case VECTOR_INIT:
-			irqvector = 0xff;
-			break;
+	switch (param) {
+	case VECTOR_INIT :
+		irqvector = 0xff;
+		break;
 
-		case YM2151_ASSERT:
-			irqvector &= 0xef;
-			break;
+	case YM2151_ASSERT :
+		irqvector &= 0xef;
+		break;
 
-		case YM2151_CLEAR:
-			irqvector |= 0x10;
-			break;
+	case YM2151_CLEAR :
+		irqvector |= 0x10;
+		break;
 
-		case Z80_ASSERT:
-			irqvector &= 0xdf;
-			break;
+	case Z80_ASSERT :
+		irqvector &= 0xdf;
+		break;
 
-		case Z80_CLEAR:
-			irqvector |= 0x20;
-			break;
+	case Z80_CLEAR :
+		irqvector |= 0x20;
+		break;
 	}
 
 	if (irqvector == 0)
 		logerror("You didn't call m72_init_sound()\n");
 
-	cpunum_set_input_line_vector(1,0,irqvector);
-	if (irqvector == 0xff)	/* no IRQs pending */
-		cpunum_set_input_line(1,0,CLEAR_LINE);
-	else	/* IRQ pending */
-		cpunum_set_input_line(1,0,ASSERT_LINE);
+	cpunum_set_input_line_vector(1, 0, irqvector);
+	if (irqvector == 0xff) /* no IRQs pending */
+		cpunum_set_input_line(1, 0, CLEAR_LINE);
+	else /* IRQ pending */
+		cpunum_set_input_line(1, 0, ASSERT_LINE);
 }
 
-MACHINE_RESET( m72_sound )
+MACHINE_RESET(m72_sound)
 {
 	setvector_callback(VECTOR_INIT);
 
@@ -114,33 +110,30 @@ MACHINE_RESET( m72_sound )
 void m72_ym2151_irq_handler(int irq)
 {
 	if (irq)
-		timer_set(TIME_NOW,YM2151_ASSERT,setvector_callback);
+		timer_set(TIME_NOW, YM2151_ASSERT, setvector_callback);
 	else
-		timer_set(TIME_NOW,YM2151_CLEAR,setvector_callback);
+		timer_set(TIME_NOW, YM2151_CLEAR, setvector_callback);
 }
 
-WRITE8_HANDLER( m72_sound_command_w )
+WRITE8_HANDLER(m72_sound_command_w)
 {
-	if (offset == 0)
-	{
-		soundlatch_w(offset,data);
-		timer_set(TIME_NOW,Z80_ASSERT,setvector_callback);
+	if (offset == 0) {
+		soundlatch_w(offset, data);
+		timer_set(TIME_NOW, Z80_ASSERT, setvector_callback);
 	}
 }
 
-WRITE8_HANDLER( m72_sound_irq_ack_w )
+WRITE8_HANDLER(m72_sound_irq_ack_w)
 {
-	timer_set(TIME_NOW,Z80_CLEAR,setvector_callback);
+	timer_set(TIME_NOW, Z80_CLEAR, setvector_callback);
 }
-
-
 
 void m72_set_sample_start(int start)
 {
 	sample_addr = start;
 }
 
-WRITE8_HANDLER( vigilant_sample_addr_w )
+WRITE8_HANDLER(vigilant_sample_addr_w)
 {
 	if (offset == 1)
 		sample_addr = (sample_addr & 0x00ff) | ((data << 8) & 0xff00);
@@ -148,7 +141,7 @@ WRITE8_HANDLER( vigilant_sample_addr_w )
 		sample_addr = (sample_addr & 0xff00) | ((data << 0) & 0x00ff);
 }
 
-WRITE8_HANDLER( shisen_sample_addr_w )
+WRITE8_HANDLER(shisen_sample_addr_w)
 {
 	sample_addr >>= 2;
 
@@ -160,7 +153,7 @@ WRITE8_HANDLER( shisen_sample_addr_w )
 	sample_addr <<= 2;
 }
 
-WRITE8_HANDLER( rtype2_sample_addr_w )
+WRITE8_HANDLER(rtype2_sample_addr_w)
 {
 	sample_addr >>= 5;
 
@@ -172,7 +165,7 @@ WRITE8_HANDLER( rtype2_sample_addr_w )
 	sample_addr <<= 5;
 }
 
-WRITE8_HANDLER( poundfor_sample_addr_w )
+WRITE8_HANDLER(poundfor_sample_addr_w)
 {
 	/*
 	 * poundfor writes both sample start and sample END - a first for Irem...
@@ -190,13 +183,14 @@ WRITE8_HANDLER( poundfor_sample_addr_w )
 	sample_addr <<= 4;
 }
 
-READ8_HANDLER( m72_sample_r )
+READ8_HANDLER(m72_sample_r)
 {
 	return memory_region(REGION_SOUND1)[sample_addr];
 }
 
-WRITE8_HANDLER( m72_sample_w )
+WRITE8_HANDLER(m72_sample_w)
 {
-	DAC_signed_data_w(0,data);
+	DAC_signed_data_w(0, data);
 	sample_addr = (sample_addr + 1) & (memory_region_length(REGION_SOUND1) - 1);
 }
+

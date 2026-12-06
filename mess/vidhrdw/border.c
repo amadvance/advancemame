@@ -21,7 +21,7 @@ void set_last_border_color(int NewColor)
 	CurrBorderColor = NewColor & 0x07;
 }
 
-void draw_border(mame_bitmap *bitmap,
+void draw_border(mame_bitmap* bitmap,
 	int full_refresh,
 	int TopBorderLines,
 	int ScreenLines,
@@ -36,7 +36,7 @@ void draw_border(mame_bitmap *bitmap,
 	int VRetraceTime,
 	int EventID)
 {
-	EVENT_LIST_ITEM *pItem;
+	EVENT_LIST_ITEM* pItem;
 	int TotalScreenHeight = TopBorderLines + ScreenLines + BottomBorderLines;
 	int TotalScreenWidth = LeftBorderPixels + ScreenPixels + RightBorderPixels;
 	int DisplayCyclesPerLine = LeftBorderCycles + ScreenCycles + RightBorderCycles;
@@ -65,12 +65,9 @@ void draw_border(mame_bitmap *bitmap,
 	if (CurrItem < NumItems && NextItem >= NumItems)
 		CurrBorderColor = pItem[CurrItem].Event_Data & 0x07;
 
-	if ((NextItem >= NumItems) && (CurrBorderColor == LastDisplayedBorderColor) && !full_refresh)
-	{
+	if ((NextItem >= NumItems) && (CurrBorderColor == LastDisplayedBorderColor) && !full_refresh) {
 		/* Border color is unchanged and full refresh not requested */
-	}
-	else if (NextItem >= NumItems)
-	{
+	} else if (NextItem >= NumItems) {
 		/* Single border color across entire frame */
 		/* Top border */
 		r.min_x = 0;
@@ -101,14 +98,11 @@ void draw_border(mame_bitmap *bitmap,
 		fillbitmap(bitmap, Machine->pens[CurrBorderColor], &r);
 
 		LastDisplayedBorderColor = CurrBorderColor;
-	}
-	else
-	{
+	} else {
 		/* Multiple border colors in this frame */
 
 		/* Process events occurring before first displayed scanline */
-		while ((CurrItem < NumItems) && (pItem[CurrItem].Event_Time <= VRetraceTime))
-		{
+		while ((CurrItem < NumItems) && (pItem[CurrItem].Event_Time <= VRetraceTime)) {
 			CurrBorderColor = pItem[CurrItem].Event_Data & 0x07;
 			do {
 				CurrItem++;
@@ -118,18 +112,14 @@ void draw_border(mame_bitmap *bitmap,
 		CyclesSoFar = VRetraceTime;
 
 		/* Draw top border lines */
-		for (ScrY = 0; ScrY < TopBorderLines; ScrY++)
-		{
+		for (ScrY = 0; ScrY < TopBorderLines; ScrY++) {
 			r.min_y = r.max_y = ScrY;
-			if ((CurrItem >= NumItems) || (pItem[CurrItem].Event_Time >= (CyclesSoFar + DisplayCyclesPerLine)))
-			{
+			if ((CurrItem >= NumItems) || (pItem[CurrItem].Event_Time >= (CyclesSoFar + DisplayCyclesPerLine))) {
 				/* Uniform color on this line */
 				r.min_x = 0;
 				r.max_x = TotalScreenWidth - 1;
 				fillbitmap(bitmap, Machine->pens[CurrBorderColor], &r);
-			}
-			else
-			{
+			} else {
 				/* Multiple colors on this scanline */
 				int ScrX = (int)((pItem[CurrItem].Event_Time - CyclesSoFar) * TotalScreenWidth / DisplayCyclesPerLine);
 				if (ScrX > TotalScreenWidth)
@@ -145,8 +135,7 @@ void draw_border(mame_bitmap *bitmap,
 					CurrItem++;
 				} while ((CurrItem < NumItems) && (pItem[CurrItem].Event_ID != EventID));
 
-				while ((CurrItem < NumItems) && (pItem[CurrItem].Event_Time < (CyclesSoFar + DisplayCyclesPerLine)))
-				{
+				while ((CurrItem < NumItems) && (pItem[CurrItem].Event_Time < (CyclesSoFar + DisplayCyclesPerLine))) {
 					int NextScrX = (int)((pItem[CurrItem].Event_Time - CyclesSoFar) * TotalScreenWidth / DisplayCyclesPerLine);
 					if (NextScrX > TotalScreenWidth)
 						NextScrX = TotalScreenWidth;
@@ -171,8 +160,7 @@ void draw_border(mame_bitmap *bitmap,
 
 			/* Process color changes during horizontal retrace */
 			CyclesSoFar += CyclesPerLine;
-			while ((CurrItem < NumItems) && (pItem[CurrItem].Event_Time <= CyclesSoFar))
-			{
+			while ((CurrItem < NumItems) && (pItem[CurrItem].Event_Time <= CyclesSoFar)) {
 				CurrBorderColor = pItem[CurrItem].Event_Data & 0x07;
 				do {
 					CurrItem++;
@@ -181,22 +169,18 @@ void draw_border(mame_bitmap *bitmap,
 		}
 
 		/* Draw left and right border adjacent to display lines */
-		for (ScrY = TopBorderLines; ScrY < (TopBorderLines + ScreenLines); ScrY++)
-		{
+		for (ScrY = TopBorderLines; ScrY < (TopBorderLines + ScreenLines); ScrY++) {
 			int LineCyclesLeft = LeftBorderCycles > 0 ? LeftBorderCycles : 1;
 			int LineCyclesRight = RightBorderCycles > 0 ? RightBorderCycles : 1;
 
 			r.min_y = r.max_y = ScrY;
 
 			/* Draw left border */
-			if ((CurrItem >= NumItems) || (pItem[CurrItem].Event_Time >= (CyclesSoFar + LeftBorderCycles)))
-			{
+			if ((CurrItem >= NumItems) || (pItem[CurrItem].Event_Time >= (CyclesSoFar + LeftBorderCycles))) {
 				r.min_x = 0;
 				r.max_x = LeftBorderPixels - 1;
 				fillbitmap(bitmap, Machine->pens[CurrBorderColor], &r);
-			}
-			else
-			{
+			} else {
 				int ScrX = (int)((pItem[CurrItem].Event_Time - CyclesSoFar) * LeftBorderPixels / LineCyclesLeft);
 				if (ScrX > LeftBorderPixels)
 					ScrX = LeftBorderPixels;
@@ -211,8 +195,7 @@ void draw_border(mame_bitmap *bitmap,
 					CurrItem++;
 				} while ((CurrItem < NumItems) && (pItem[CurrItem].Event_ID != EventID));
 
-				while ((CurrItem < NumItems) && (pItem[CurrItem].Event_Time < (CyclesSoFar + LeftBorderCycles)))
-				{
+				while ((CurrItem < NumItems) && (pItem[CurrItem].Event_Time < (CyclesSoFar + LeftBorderCycles))) {
 					int NextScrX = (int)((pItem[CurrItem].Event_Time - CyclesSoFar) * LeftBorderPixels / LineCyclesLeft);
 					if (NextScrX > LeftBorderPixels)
 						NextScrX = LeftBorderPixels;
@@ -236,8 +219,7 @@ void draw_border(mame_bitmap *bitmap,
 			}
 
 			/* Process color changes during screen draw area */
-			while ((CurrItem < NumItems) && (pItem[CurrItem].Event_Time <= (CyclesSoFar + LeftBorderCycles + ScreenCycles)))
-			{
+			while ((CurrItem < NumItems) && (pItem[CurrItem].Event_Time <= (CyclesSoFar + LeftBorderCycles + ScreenCycles))) {
 				CurrBorderColor = pItem[CurrItem].Event_Data & 0x07;
 				do {
 					CurrItem++;
@@ -245,14 +227,11 @@ void draw_border(mame_bitmap *bitmap,
 			}
 
 			/* Draw right border */
-			if ((CurrItem >= NumItems) || (pItem[CurrItem].Event_Time >= (CyclesSoFar + DisplayCyclesPerLine)))
-			{
+			if ((CurrItem >= NumItems) || (pItem[CurrItem].Event_Time >= (CyclesSoFar + DisplayCyclesPerLine))) {
 				r.min_x = LeftBorderPixels + ScreenPixels;
 				r.max_x = TotalScreenWidth - 1;
 				fillbitmap(bitmap, Machine->pens[CurrBorderColor], &r);
-			}
-			else
-			{
+			} else {
 				int RightStartCycle = CyclesSoFar + LeftBorderCycles + ScreenCycles;
 				int ScrX = LeftBorderPixels + ScreenPixels + (int)((pItem[CurrItem].Event_Time - RightStartCycle) * RightBorderPixels / LineCyclesRight);
 				if (ScrX < LeftBorderPixels + ScreenPixels)
@@ -270,8 +249,7 @@ void draw_border(mame_bitmap *bitmap,
 					CurrItem++;
 				} while ((CurrItem < NumItems) && (pItem[CurrItem].Event_ID != EventID));
 
-				while ((CurrItem < NumItems) && (pItem[CurrItem].Event_Time < (CyclesSoFar + DisplayCyclesPerLine)))
-				{
+				while ((CurrItem < NumItems) && (pItem[CurrItem].Event_Time < (CyclesSoFar + DisplayCyclesPerLine))) {
 					int NextScrX = LeftBorderPixels + ScreenPixels + (int)((pItem[CurrItem].Event_Time - RightStartCycle) * RightBorderPixels / LineCyclesRight);
 					if (NextScrX > TotalScreenWidth)
 						NextScrX = TotalScreenWidth;
@@ -296,8 +274,7 @@ void draw_border(mame_bitmap *bitmap,
 
 			/* Process color changes during horizontal retrace */
 			CyclesSoFar += CyclesPerLine;
-			while ((CurrItem < NumItems) && (pItem[CurrItem].Event_Time <= CyclesSoFar))
-			{
+			while ((CurrItem < NumItems) && (pItem[CurrItem].Event_Time <= CyclesSoFar)) {
 				CurrBorderColor = pItem[CurrItem].Event_Data & 0x07;
 				do {
 					CurrItem++;
@@ -306,18 +283,14 @@ void draw_border(mame_bitmap *bitmap,
 		}
 
 		/* Draw bottom border lines */
-		for (ScrY = TopBorderLines + ScreenLines; ScrY < TotalScreenHeight; ScrY++)
-		{
+		for (ScrY = TopBorderLines + ScreenLines; ScrY < TotalScreenHeight; ScrY++) {
 			r.min_y = r.max_y = ScrY;
-			if ((CurrItem >= NumItems) || (pItem[CurrItem].Event_Time >= (CyclesSoFar + DisplayCyclesPerLine)))
-			{
+			if ((CurrItem >= NumItems) || (pItem[CurrItem].Event_Time >= (CyclesSoFar + DisplayCyclesPerLine))) {
 				/* Uniform color on this line */
 				r.min_x = 0;
 				r.max_x = TotalScreenWidth - 1;
 				fillbitmap(bitmap, Machine->pens[CurrBorderColor], &r);
-			}
-			else
-			{
+			} else {
 				/* Multiple colors on this scanline */
 				int ScrX = (int)((pItem[CurrItem].Event_Time - CyclesSoFar) * TotalScreenWidth / DisplayCyclesPerLine);
 				if (ScrX > TotalScreenWidth)
@@ -333,8 +306,7 @@ void draw_border(mame_bitmap *bitmap,
 					CurrItem++;
 				} while ((CurrItem < NumItems) && (pItem[CurrItem].Event_ID != EventID));
 
-				while ((CurrItem < NumItems) && (pItem[CurrItem].Event_Time < (CyclesSoFar + DisplayCyclesPerLine)))
-				{
+				while ((CurrItem < NumItems) && (pItem[CurrItem].Event_Time < (CyclesSoFar + DisplayCyclesPerLine))) {
 					int NextScrX = (int)((pItem[CurrItem].Event_Time - CyclesSoFar) * TotalScreenWidth / DisplayCyclesPerLine);
 					if (NextScrX > TotalScreenWidth)
 						NextScrX = TotalScreenWidth;
@@ -359,8 +331,7 @@ void draw_border(mame_bitmap *bitmap,
 
 			/* Process color changes during horizontal retrace */
 			CyclesSoFar += CyclesPerLine;
-			while ((CurrItem < NumItems) && (pItem[CurrItem].Event_Time <= CyclesSoFar))
-			{
+			while ((CurrItem < NumItems) && (pItem[CurrItem].Event_Time <= CyclesSoFar)) {
 				CurrBorderColor = pItem[CurrItem].Event_Data & 0x07;
 				do {
 					CurrItem++;
@@ -369,8 +340,7 @@ void draw_border(mame_bitmap *bitmap,
 		}
 
 		/* Process any remaining events after the last scanline */
-		while (CurrItem < NumItems)
-		{
+		while (CurrItem < NumItems) {
 			if (pItem[CurrItem].Event_ID == EventID)
 				CurrBorderColor = pItem[CurrItem].Event_Data & 0x07;
 			CurrItem++;
@@ -383,3 +353,4 @@ void draw_border(mame_bitmap *bitmap,
 	EventList_Reset();
 	EventList_SetOffsetStartTime(TIME_TO_CYCLES(0, cpu_getscanline() * cpu_getscanlineperiod()));
 }
+

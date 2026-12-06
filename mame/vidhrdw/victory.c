@@ -6,17 +6,16 @@
 
 #include "driver.h"
 
-
 /* globally-accessible storage */
-UINT8 *victory_charram;
+UINT8* victory_charram;
 
 /* local allocated storage */
-static UINT8 *bgbitmap;
-static UINT8 *fgbitmap;
-static UINT8 *bgdirty;
-static UINT8 *chardirty;
-static UINT8 *scandirty;
-static UINT8 *rram, *gram, *bram;
+static UINT8* bgbitmap;
+static UINT8* fgbitmap;
+static UINT8* bgdirty;
+static UINT8* chardirty;
+static UINT8* scandirty;
+static UINT8* rram, * gram, * bram;
 
 /* interrupt, collision, and control states */
 static UINT8 vblank_irq;
@@ -27,30 +26,26 @@ static UINT8 update_complete;
 static UINT8 video_control;
 
 /* microcode state */
-static struct
-{
-	UINT16	i;
-	UINT16	pc;
-	UINT8	r,g,b;
-	UINT8	x,xp,y,yp;
-	UINT8	cmd,cmdlo;
-	void *	timer;
-	UINT8	timer_active;
-	double	endtime;
+static struct {
+	UINT16 i;
+	UINT16 pc;
+	UINT8 r, g, b;
+	UINT8 x, xp, y, yp;
+	UINT8 cmd, cmdlo;
+	void* timer;
+	UINT8 timer_active;
+	double endtime;
 } micro;
-
 
 /* number of ticks per clock of the microcode state machine */
 /* from what I can tell, this should be divided by 32, not 8 */
 /* but the interrupt test does some precise timing, and fails */
 /* if it's not 8 */
-#define MICRO_STATE_CLOCK_PERIOD	TIME_IN_HZ(11827000/8)
-
+#define MICRO_STATE_CLOCK_PERIOD TIME_IN_HZ(11827000 / 8)
 
 /* debugging constants */
-#define LOG_MICROCODE		0
-#define LOG_COLLISION		0
-
+#define LOG_MICROCODE 0
+#define LOG_COLLISION 0
 
 /* function prototypes */
 static int command2(void);
@@ -60,12 +55,10 @@ static int command5(void);
 static int command6(void);
 static int command7(void);
 
-
-
 /**
  * Initialize the video system
  */
-VIDEO_START( victory )
+VIDEO_START(victory)
 {
 	/* allocate bitmapram */
 	rram = auto_malloc(0x4000);
@@ -99,8 +92,6 @@ VIDEO_START( victory )
 	return 0;
 }
 
-
-
 void victory_update_irq(void)
 {
 	if (vblank_irq || fgcoll || (bgcoll && (video_control & 0x20)))
@@ -109,208 +100,184 @@ void victory_update_irq(void)
 		cpunum_set_input_line(0, 0, CLEAR_LINE);
 }
 
-
-INTERRUPT_GEN( victory_vblank_interrupt )
+INTERRUPT_GEN(victory_vblank_interrupt)
 {
 	vblank_irq = 1;
 	victory_update_irq();
 	logerror("------------- VBLANK ----------------\n");
 }
 
-
-
-WRITE8_HANDLER( victory_videoram_w )
+WRITE8_HANDLER(victory_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		bgdirty[offset] = 1;
 	}
 }
 
-
-
-WRITE8_HANDLER( victory_charram_w )
+WRITE8_HANDLER(victory_charram_w)
 {
-	if (victory_charram[offset] != data)
-	{
+	if (victory_charram[offset] != data) {
 		victory_charram[offset] = data;
 		chardirty[(offset / 8) % 256] = 1;
 	}
 }
 
-
-
-WRITE8_HANDLER( victory_paletteram_w )
+WRITE8_HANDLER(victory_paletteram_w)
 {
 	int red = ((offset & 0x80) >> 5) | ((data & 0xc0) >> 6);
 	int blue = (data & 0x38) >> 3;
 	int green = data & 0x07;
 
 	/* shift up to 8 bits */
-	red   = (red << 5)   | (red << 2)   | (red >> 1);
+	red = (red << 5) | (red << 2) | (red >> 1);
 	green = (green << 5) | (green << 2) | (green >> 1);
-	blue  = (blue << 5)  | (blue << 2)  | (blue >> 1);
+	blue = (blue << 5) | (blue << 2) | (blue >> 1);
 
 	/* set the color */
 	palette_set_color(offset & 0x3f, red, green, blue);
 }
 
-
-
-READ8_HANDLER( victory_video_control_r )
+READ8_HANDLER(victory_video_control_r)
 {
 	int result = 0;
 
-	switch (offset)
-	{
-		case 0:		/* 5XFIQ */
-			result = fgcollx;
-			if (LOG_COLLISION) logerror("%04X:5XFIQ read = %02X\n", activecpu_get_previouspc(), result);
-			return result;
+	switch (offset) {
+	case 0 : /* 5XFIQ */
+		result = fgcollx;
+		if (LOG_COLLISION) logerror("%04X:5XFIQ read = %02X\n", activecpu_get_previouspc(), result);
+		return result;
 
-		case 1:		/* 5CLFIQ */
-			result = fgcolly;
-			if (fgcoll)
-			{
-				fgcoll = 0;
-				victory_update_irq();
-			}
-			if (LOG_COLLISION) logerror("%04X:5CLFIQ read = %02X\n", activecpu_get_previouspc(), result);
-			return result;
+	case 1 : /* 5CLFIQ */
+		result = fgcolly;
+		if (fgcoll) {
+			fgcoll = 0;
+			victory_update_irq();
+		}
+		if (LOG_COLLISION) logerror("%04X:5CLFIQ read = %02X\n", activecpu_get_previouspc(), result);
+		return result;
 
-		case 2:		/* 5BACKX */
-			result = bgcollx & 0xfc;
-			if (LOG_COLLISION) logerror("%04X:5BACKX read = %02X\n", activecpu_get_previouspc(), result);
-			return result;
+	case 2 : /* 5BACKX */
+		result = bgcollx & 0xfc;
+		if (LOG_COLLISION) logerror("%04X:5BACKX read = %02X\n", activecpu_get_previouspc(), result);
+		return result;
 
-		case 3:		/* 5BACKY */
-			result = bgcolly;
-			if (bgcoll)
-			{
-				bgcoll = 0;
-				victory_update_irq();
-			}
-			if (LOG_COLLISION) logerror("%04X:5BACKY read = %02X\n", activecpu_get_previouspc(), result);
-			return result;
+	case 3 : /* 5BACKY */
+		result = bgcolly;
+		if (bgcoll) {
+			bgcoll = 0;
+			victory_update_irq();
+		}
+		if (LOG_COLLISION) logerror("%04X:5BACKY read = %02X\n", activecpu_get_previouspc(), result);
+		return result;
 
-		case 4:		/* 5STAT */
-			/*
+	case 4 : /* 5STAT */
+		/*
 			 * D7 = BUSY (9A1) -- microcode
 			 * D6 = 5FCIRQ (3B1)
 			 * D5 = 5VIRQ
 			 * D4 = 5BCIRQ (3B1)
 			 * D3 = SL256
 			 */
-			if (micro.timer_active && timer_timeelapsed(micro.timer) < micro.endtime)
-				result |= 0x80;
-			result |= (~fgcoll & 1) << 6;
-			result |= (~vblank_irq & 1) << 5;
-			result |= (~bgcoll & 1) << 4;
-			result |= (cpu_getscanline() & 0x100) >> 5;
-			if (LOG_COLLISION) logerror("%04X:5STAT read = %02X\n", activecpu_get_previouspc(), result);
-			return result;
+		if (micro.timer_active && timer_timeelapsed(micro.timer) < micro.endtime)
+			result |= 0x80;
+		result |= (~fgcoll & 1) << 6;
+		result |= (~vblank_irq & 1) << 5;
+		result |= (~bgcoll & 1) << 4;
+		result |= (cpu_getscanline() & 0x100) >> 5;
+		if (LOG_COLLISION) logerror("%04X:5STAT read = %02X\n", activecpu_get_previouspc(), result);
+		return result;
 
-		default:
-			logerror("%04X:victory_video_control_r(%02X)\n", activecpu_get_previouspc(), offset);
-			break;
+	default :
+		logerror("%04X:victory_video_control_r(%02X)\n", activecpu_get_previouspc(), offset);
+		break;
 	}
 	return 0;
 }
 
-
-
-WRITE8_HANDLER( victory_video_control_w )
+WRITE8_HANDLER(victory_video_control_w)
 {
-	switch (offset)
-	{
-		case 0:		/* LOAD IL */
-			if (LOG_MICROCODE) logerror("%04X:IL=%02X\n", activecpu_get_previouspc(), data);
-			micro.i = (micro.i & 0xff00) | (data & 0x00ff);
-			break;
+	switch (offset) {
+	case 0 : /* LOAD IL */
+		if (LOG_MICROCODE) logerror("%04X:IL=%02X\n", activecpu_get_previouspc(), data);
+		micro.i = (micro.i & 0xff00) | (data & 0x00ff);
+		break;
 
-		case 1:		/* LOAD IH */
-			if (LOG_MICROCODE) logerror("%04X:IH=%02X\n", activecpu_get_previouspc(), data);
-			micro.i = (micro.i & 0x00ff) | ((data << 8) & 0xff00);
-			if (micro.cmdlo == 5)
-			{
-				if (LOG_MICROCODE) logerror("  Command 5 triggered by write to IH\n");
-				command5();
-			}
-			break;
+	case 1 : /* LOAD IH */
+		if (LOG_MICROCODE) logerror("%04X:IH=%02X\n", activecpu_get_previouspc(), data);
+		micro.i = (micro.i & 0x00ff) | ((data << 8) & 0xff00);
+		if (micro.cmdlo == 5) {
+			if (LOG_MICROCODE) logerror("  Command 5 triggered by write to IH\n");
+			command5();
+		}
+		break;
 
-		case 2:		/* LOAD CMD */
-			if (LOG_MICROCODE) logerror("%04X:CMD=%02X\n", activecpu_get_previouspc(), data);
-			micro.cmd = data;
-			micro.cmdlo = data & 7;
-			if (micro.cmdlo == 0)
-				logerror("  Command 0 triggered\n");
-			else if (micro.cmdlo == 1)
-				logerror("  Command 1 triggered\n");
-			else if (micro.cmdlo == 6)
-			{
-				if (LOG_MICROCODE) logerror("  Command 6 triggered\n");
-				command6();
-			}
-			break;
+	case 2 : /* LOAD CMD */
+		if (LOG_MICROCODE) logerror("%04X:CMD=%02X\n", activecpu_get_previouspc(), data);
+		micro.cmd = data;
+		micro.cmdlo = data & 7;
+		if (micro.cmdlo == 0)
+			logerror("  Command 0 triggered\n");
+		else if (micro.cmdlo == 1)
+			logerror("  Command 1 triggered\n");
+		else if (micro.cmdlo == 6) {
+			if (LOG_MICROCODE) logerror("  Command 6 triggered\n");
+			command6();
+		}
+		break;
 
-		case 3:		/* LOAD G */
-			if (LOG_MICROCODE) logerror("%04X:G=%02X\n", activecpu_get_previouspc(), data);
-			micro.g = data;
-			break;
+	case 3 : /* LOAD G */
+		if (LOG_MICROCODE) logerror("%04X:G=%02X\n", activecpu_get_previouspc(), data);
+		micro.g = data;
+		break;
 
-		case 4:		/* LOAD X */
-			if (LOG_MICROCODE) logerror("%04X:X=%02X\n", activecpu_get_previouspc(), data);
-			micro.xp = data;
-			if (micro.cmdlo == 3)
-			{
-				if (LOG_MICROCODE) logerror(" Command 3 triggered by write to X\n");
-				command3();
-			}
-			break;
+	case 4 : /* LOAD X */
+		if (LOG_MICROCODE) logerror("%04X:X=%02X\n", activecpu_get_previouspc(), data);
+		micro.xp = data;
+		if (micro.cmdlo == 3) {
+			if (LOG_MICROCODE) logerror(" Command 3 triggered by write to X\n");
+			command3();
+		}
+		break;
 
-		case 5:		/* LOAD Y */
-			if (LOG_MICROCODE) logerror("%04X:Y=%02X\n", activecpu_get_previouspc(), data);
-			micro.yp = data;
-			if (micro.cmdlo == 4)
-			{
-				if (LOG_MICROCODE) logerror("  Command 4 triggered by write to Y\n");
-				command4();
-			}
-			break;
+	case 5 : /* LOAD Y */
+		if (LOG_MICROCODE) logerror("%04X:Y=%02X\n", activecpu_get_previouspc(), data);
+		micro.yp = data;
+		if (micro.cmdlo == 4) {
+			if (LOG_MICROCODE) logerror("  Command 4 triggered by write to Y\n");
+			command4();
+		}
+		break;
 
-		case 6:		/* LOAD R */
-			if (LOG_MICROCODE) logerror("%04X:R=%02X\n", activecpu_get_previouspc(), data);
-			micro.r = data;
-			break;
+	case 6 : /* LOAD R */
+		if (LOG_MICROCODE) logerror("%04X:R=%02X\n", activecpu_get_previouspc(), data);
+		micro.r = data;
+		break;
 
-		case 7:		/* LOAD B */
-			if (LOG_MICROCODE) logerror("%04X:B=%02X\n", activecpu_get_previouspc(), data);
-			micro.b = data;
-			if (micro.cmdlo == 2)
-			{
-				if (LOG_MICROCODE) logerror("  Command 2 triggered by write to B\n");
-				command2();
-			}
-			else if (micro.cmdlo == 7)
-			{
-				if (LOG_MICROCODE) logerror("  Command 7 triggered by write to B\n");
-				command7();
-			}
-			break;
+	case 7 : /* LOAD B */
+		if (LOG_MICROCODE) logerror("%04X:B=%02X\n", activecpu_get_previouspc(), data);
+		micro.b = data;
+		if (micro.cmdlo == 2) {
+			if (LOG_MICROCODE) logerror("  Command 2 triggered by write to B\n");
+			command2();
+		} else if (micro.cmdlo == 7) {
+			if (LOG_MICROCODE) logerror("  Command 7 triggered by write to B\n");
+			command7();
+		}
+		break;
 
-		case 8:		/* SCROLLX */
-			if (LOG_MICROCODE) logerror("%04X:SCROLLX write = %02X\n", activecpu_get_previouspc(), data);
-			scrollx = data;
-			break;
+	case 8 : /* SCROLLX */
+		if (LOG_MICROCODE) logerror("%04X:SCROLLX write = %02X\n", activecpu_get_previouspc(), data);
+		scrollx = data;
+		break;
 
-		case 9:		/* SCROLLY */
-			if (LOG_MICROCODE) logerror("%04X:SCROLLY write = %02X\n", activecpu_get_previouspc(), data);
-			scrolly = data;
-			break;
+	case 9 : /* SCROLLY */
+		if (LOG_MICROCODE) logerror("%04X:SCROLLY write = %02X\n", activecpu_get_previouspc(), data);
+		scrolly = data;
+		break;
 
-		case 10:	/* CONTROL */
-			/*
+	case 10 : /* CONTROL */
+		/*
 			 * D7 = HLMBK
 			 * D6 = VLMBK
 			 * D5 = BIRQEA
@@ -319,22 +286,21 @@ WRITE8_HANDLER( victory_video_control_w )
 			 * D2 = BIR12
 			 * D1 = SELOVER
 			 */
-			if (LOG_MICROCODE) logerror("%04X:CONTROL write = %02X\n", activecpu_get_previouspc(), data);
-			video_control = data;
-			break;
+		if (LOG_MICROCODE) logerror("%04X:CONTROL write = %02X\n", activecpu_get_previouspc(), data);
+		video_control = data;
+		break;
 
-		case 11:	/* CLRVIRQ */
-			if (LOG_MICROCODE) logerror("%04X:CLRVIRQ write = %02X\n", activecpu_get_previouspc(), data);
-			vblank_irq = 0;
-			victory_update_irq();
-			break;
+	case 11 : /* CLRVIRQ */
+		if (LOG_MICROCODE) logerror("%04X:CLRVIRQ write = %02X\n", activecpu_get_previouspc(), data);
+		vblank_irq = 0;
+		victory_update_irq();
+		break;
 
-		default:
-			if (LOG_MICROCODE) logerror("%04X:victory_video_control_w(%02X) = %02X\n", activecpu_get_previouspc(), offset, data);
-			break;
+	default :
+		if (LOG_MICROCODE) logerror("%04X:victory_video_control_w(%02X) = %02X\n", activecpu_get_previouspc(), offset, data);
+		break;
 	}
 }
-
 
 /*
  *     Victory Microcode
@@ -517,25 +483,19 @@ WRITE8_HANDLER( victory_video_control_w )
  *         ASEL3 -> ((L & 0xff) << 5) | ((E & 0xff) >> 3)  [video refresh]
  */
 
-
 INLINE void count_states(int states)
 {
-	if (!micro.timer)
-	{
+	if (!micro.timer) {
 		timer_adjust(micro.timer, TIME_NEVER, 0, 0);
 		micro.timer_active = 1;
 		micro.endtime = (double)states * MICRO_STATE_CLOCK_PERIOD;
-	}
-	else if (timer_timeelapsed(micro.timer) > micro.endtime)
-	{
+	} else if (timer_timeelapsed(micro.timer) > micro.endtime) {
 		timer_adjust(micro.timer, TIME_NEVER, 0, 0);
 		micro.timer_active = 1;
 		micro.endtime = (double)states * MICRO_STATE_CLOCK_PERIOD;
-	}
-	else
+	} else
 		micro.endtime += (double)states * MICRO_STATE_CLOCK_PERIOD;
 }
-
 
 /**
  * Microcode command 2:
@@ -565,7 +525,6 @@ static int command2(void)
 	count_states(3);
 	return 0;
 }
-
 
 /**
  * Microcode command 3:
@@ -600,60 +559,49 @@ static int command3(void)
 	int nshift = 8 - shift;
 	int x, y, sy;
 
-	for (x = 0; x < xcount; x++, micro.xp += 8)
-	{
+	for (x = 0; x < xcount; x++, micro.xp += 8) {
 		sy = micro.yp;
 
-		for (y = 0; y < ycount; y++)
-		{
+		for (y = 0; y < ycount; y++) {
 			int srcoffs = micro.i++ & 0x3fff;
 			int dstoffs = (sy++ & 0xff) * 32 + micro.xp / 8;
 			UINT8 src;
 
 			/* non-collision-detect case */
-			if (!(micro.cmd & 0x08) || fgcoll)
-			{
-				if (micro.cmd & 0x10)
-				{
+			if (!(micro.cmd & 0x08) || fgcoll) {
+				if (micro.cmd & 0x10) {
 					src = gram[srcoffs];
 					gram[dstoffs + 0] ^= src >> shift;
 					gram[dstoffs + 1] ^= src << nshift;
 				}
-				if (micro.cmd & 0x20)
-				{
+				if (micro.cmd & 0x20) {
 					src = bram[srcoffs];
 					bram[dstoffs + 0] ^= src >> shift;
 					bram[dstoffs + 1] ^= src << nshift;
 				}
-				if (micro.cmd & 0x40)
-				{
+				if (micro.cmd & 0x40) {
 					src = rram[srcoffs];
 					rram[dstoffs + 0] ^= src >> shift;
 					rram[dstoffs + 1] ^= src << nshift;
 				}
 			}
-
 			/* collision-detect case */
-			else
-			{
-				if (micro.cmd & 0x10)
-				{
+			else {
+				if (micro.cmd & 0x10) {
 					src = gram[srcoffs];
 					if ((gram[dstoffs + 0] & (src >> shift)) | (gram[dstoffs + 1] & (src << nshift)))
 						fgcoll = 1, fgcollx = micro.xp, fgcolly = sy - 1;
 					gram[dstoffs + 0] ^= src >> shift;
 					gram[dstoffs + 1] ^= src << nshift;
 				}
-				if (micro.cmd & 0x20)
-				{
+				if (micro.cmd & 0x20) {
 					src = bram[srcoffs];
 					if ((bram[dstoffs + 0] & (src >> shift)) | (bram[dstoffs + 1] & (src << nshift)))
 						fgcoll = 1, fgcollx = micro.xp, fgcolly = sy - 1;
 					bram[dstoffs + 0] ^= src >> shift;
 					bram[dstoffs + 1] ^= src << nshift;
 				}
-				if (micro.cmd & 0x40)
-				{
+				if (micro.cmd & 0x40) {
 					src = rram[srcoffs];
 					if ((rram[dstoffs + 0] & (src >> shift)) | (rram[dstoffs + 1] & (src << nshift)))
 						fgcoll = 1, fgcollx = micro.xp, fgcolly = sy - 1;
@@ -674,7 +622,6 @@ static int command3(void)
 
 	return micro.cmd & 0x80;
 }
-
 
 /**
  * Microcode command 4:
@@ -706,8 +653,7 @@ static int command4(void)
 	count_states(4);
 
 	micro.pc = micro.yp << 1;
-	do
-	{
+	do{
 		micro.cmd = gram[0x2000 + micro.pc];
 		micro.cmdlo = micro.cmd & 7;
 		micro.i = (bram[0x2000 + micro.pc] << 8) | rram[0x2000 + micro.pc];
@@ -717,16 +663,15 @@ static int command4(void)
 		if (LOG_MICROCODE) logerror("PC=%03X  CMD=%02X I=%04X R=%02X X=%02X Y=%02X\n", micro.pc, micro.cmd, micro.i, micro.r, micro.xp, micro.yp);
 		micro.pc = (micro.pc + 2) & 0x1ff;
 
-		switch (micro.cmdlo)
-		{
-			case 0:												break;
-			case 1:												break;
-			case 2:	keep_going = command2();					break;
-			case 3:	keep_going = command3();					break;
-			case 4:	micro.pc = micro.yp << 1; keep_going = 1;	break;
-			case 5:	keep_going = command5();					break;
-			case 6:	keep_going = command6();					break;
-			case 7:	keep_going = command7();					break;
+		switch (micro.cmdlo) {
+		case 0 :                                                                                         break;
+		case 1 :                                                                                         break;
+		case 2 : keep_going = command2(); break;
+		case 3 : keep_going = command3(); break;
+		case 4 : micro.pc = micro.yp << 1; keep_going = 1; break;
+		case 5 : keep_going = command5(); break;
+		case 6 : keep_going = command6(); break;
+		case 7 : keep_going = command7(); break;
 		}
 	} while (keep_going);
 
@@ -734,7 +679,6 @@ static int command4(void)
 
 	return micro.cmd & 0x80;
 }
-
 
 /**
  * Microcode command 5:
@@ -773,14 +717,14 @@ static int command5(void)
  */
 	static const INT8 inctable[8][4] =
 	{
-		{  1, 0, 1,-1 },
-		{  0,-1, 1,-1 },
-		{  0,-1,-1,-1 },
-		{ -1, 0,-1,-1 },
-		{ -1, 0,-1, 1 },
-		{  0, 1,-1, 1 },
-		{  0, 1, 1, 1 },
-		{  1, 0, 1, 1 }
+		{ 1, 0, 1, -1 },
+		{ 0, -1, 1, -1 },
+		{ 0, -1, -1, -1 },
+		{ -1, 0, -1, -1 },
+		{ -1, 0, -1, 1 },
+		{ 0, 1, -1, 1 },
+		{ 0, 1, 1, 1 },
+		{ 1, 0, 1, 1 }
 	};
 
 	int xinc = inctable[(micro.cmd >> 4) & 7][0];
@@ -794,10 +738,8 @@ static int command5(void)
 	int c;
 
 	/* non-collision-detect case */
-	if (!(micro.cmd & 0x08) || fgcoll)
-	{
-		for (c = micro.i & 0xff; c < 0x100; c++)
-		{
+	if (!(micro.cmd & 0x08) || fgcoll) {
+		for (c = micro.i & 0xff; c < 0x100; c++) {
 			int addr = y * 32 + x / 8;
 			int shift = x & 7;
 			int nshift = 8 - shift;
@@ -811,25 +753,19 @@ static int command5(void)
 			scandirty[y] = 1;
 
 			acc += i;
-			if (acc & 0x100)
-			{
+			if (acc & 0x100) {
 				x += xincc;
 				y += yincc;
-			}
-			else
-			{
+			} else {
 				x += xinc;
 				y += yinc;
 			}
 			acc &= 0xff;
 		}
 	}
-
 	/* collision-detect case */
-	else
-	{
-		for (c = micro.i & 0xff; c < 0x100; c++)
-		{
+	else {
+		for (c = micro.i & 0xff; c < 0x100; c++) {
 			int addr = y * 32 + x / 8;
 			int shift = x & 7;
 			int nshift = 8 - shift;
@@ -848,13 +784,10 @@ static int command5(void)
 			scandirty[y] = 1;
 
 			acc += i;
-			if (acc & 0x100)
-			{
+			if (acc & 0x100) {
 				x += xincc;
 				y += yincc;
-			}
-			else
-			{
+			} else {
 				x += xinc;
 				y += yinc;
 			}
@@ -869,7 +802,6 @@ static int command5(void)
 
 	return micro.cmd & 0x80;
 }
-
 
 /**
  * Microcode command 6:
@@ -897,8 +829,7 @@ static int command6(void)
 	int i;
 
 	micro.pc = micro.yp << 1;
-	for (i = (micro.r & 31) << 1; i < 64; i++)
-	{
+	for (i = (micro.r & 31) << 1; i < 64; i++) {
 		int saddr = micro.i++ & 0x3fff;
 		int daddr = 0x2000 + micro.pc++;
 		micro.pc &= 0x1ff;
@@ -917,7 +848,6 @@ static int command6(void)
 
 	return micro.cmd & 0x80;
 }
-
 
 /**
  * Microcode command 7:
@@ -943,44 +873,35 @@ static int command7(void)
 	int nshift = 8 - shift;
 
 	/* non-collision-detect case */
-	if (!(micro.cmd & 0x08) || fgcoll)
-	{
-		if (micro.cmd & 0x10)
-		{
+	if (!(micro.cmd & 0x08) || fgcoll) {
+		if (micro.cmd & 0x10) {
 			gram[addr + 0] ^= micro.g >> shift;
 			gram[addr + 1] ^= micro.g << nshift;
 		}
-		if (micro.cmd & 0x20)
-		{
+		if (micro.cmd & 0x20) {
 			bram[addr + 0] ^= micro.b >> shift;
 			bram[addr + 1] ^= micro.b << nshift;
 		}
-		if (micro.cmd & 0x40)
-		{
+		if (micro.cmd & 0x40) {
 			rram[addr + 0] ^= micro.r >> shift;
 			rram[addr + 1] ^= micro.r << nshift;
 		}
 	}
-
 	/* collision-detect case */
-	else
-	{
-		if (micro.cmd & 0x10)
-		{
+	else {
+		if (micro.cmd & 0x10) {
 			if ((gram[addr + 0] & (micro.g >> shift)) | (gram[addr + 1] & (micro.g << nshift)))
 				fgcoll = 1, fgcollx = micro.xp + 8, fgcolly = micro.yp;
 			gram[addr + 0] ^= micro.g >> shift;
 			gram[addr + 1] ^= micro.g << nshift;
 		}
-		if (micro.cmd & 0x20)
-		{
+		if (micro.cmd & 0x20) {
 			if ((bram[addr + 0] & (micro.b >> shift)) | (bram[addr + 1] & (micro.b << nshift)))
 				fgcoll = 1, fgcollx = micro.xp + 8, fgcolly = micro.yp;
 			bram[addr + 0] ^= micro.b >> shift;
 			bram[addr + 1] ^= micro.b << nshift;
 		}
-		if (micro.cmd & 0x40)
-		{
+		if (micro.cmd & 0x40) {
 			if ((rram[addr + 0] & (micro.r >> shift)) | (rram[addr + 1] & (micro.r << nshift)))
 				fgcoll = 1, fgcollx = micro.xp + 8, fgcolly = micro.yp;
 			rram[addr + 0] ^= micro.r >> shift;
@@ -995,35 +916,31 @@ static int command7(void)
 	return micro.cmd & 0x80;
 }
 
-
 static void update_background(void)
 {
 	int x, y, row, offs;
 
 	/* update the background and any dirty characters in it */
 	for (y = offs = 0; y < 32; y++)
-		for (x = 0; x < 32; x++, offs++)
-		{
+		for (x = 0; x < 32; x++, offs++) {
 			int code = videoram[offs];
 
 			/* see if the videoram or character RAM has changed, redraw it */
-			if (bgdirty[offs] || chardirty[code])
-			{
-				for (row = 0; row < 8; row++)
-				{
+			if (bgdirty[offs] || chardirty[code]) {
+				for (row = 0; row < 8; row++) {
 					UINT8 pix2 = victory_charram[0x0000 + 8 * code + row];
 					UINT8 pix1 = victory_charram[0x0800 + 8 * code + row];
 					UINT8 pix0 = victory_charram[0x1000 + 8 * code + row];
-					UINT8 *dst = &bgbitmap[(y * 8 + row) * 256 + x * 8];
+					UINT8* dst = &bgbitmap[(y * 8 + row) * 256 + x * 8];
 
 					*dst++ = ((pix2 & 0x80) >> 5) | ((pix1 & 0x80) >> 6) | ((pix0 & 0x80) >> 7);
 					*dst++ = ((pix2 & 0x40) >> 4) | ((pix1 & 0x40) >> 5) | ((pix0 & 0x40) >> 6);
 					*dst++ = ((pix2 & 0x20) >> 3) | ((pix1 & 0x20) >> 4) | ((pix0 & 0x20) >> 5);
 					*dst++ = ((pix2 & 0x10) >> 2) | ((pix1 & 0x10) >> 3) | ((pix0 & 0x10) >> 4);
 					*dst++ = ((pix2 & 0x08) >> 1) | ((pix1 & 0x08) >> 2) | ((pix0 & 0x08) >> 3);
-					*dst++ = ((pix2 & 0x04)     ) | ((pix1 & 0x04) >> 1) | ((pix0 & 0x04) >> 2);
-					*dst++ = ((pix2 & 0x02) << 1) | ((pix1 & 0x02)     ) | ((pix0 & 0x02) >> 1);
-					*dst++ = ((pix2 & 0x01) << 2) | ((pix1 & 0x01) << 1) | ((pix0 & 0x01)     );
+					*dst++ = ((pix2 & 0x04)) | ((pix1 & 0x04) >> 1) | ((pix0 & 0x04) >> 2);
+					*dst++ = ((pix2 & 0x02) << 1) | ((pix1 & 0x02)) | ((pix0 & 0x02) >> 1);
+					*dst++ = ((pix2 & 0x01) << 2) | ((pix1 & 0x01) << 1) | ((pix0 & 0x01));
 				}
 				bgdirty[offs] = 0;
 			}
@@ -1033,20 +950,17 @@ static void update_background(void)
 	memset(chardirty, 0, 256);
 }
 
-
 static void update_foreground(void)
 {
 	int x, y;
 
 	/* update the foreground's dirty scanlines */
 	for (y = 0; y < 256; y++)
-		if (scandirty[y])
-		{
-			UINT8 *dst = &fgbitmap[y * 256];
+		if (scandirty[y]) {
+			UINT8* dst = &fgbitmap[y * 256];
 
 			/* assemble the RGB bits for each 8-pixel chunk */
-			for (x = 0; x < 256; x += 8)
-			{
+			for (x = 0; x < 256; x += 8) {
 				UINT8 g = gram[y * 32 + x / 8];
 				UINT8 b = bram[y * 32 + x / 8];
 				UINT8 r = rram[y * 32 + x / 8];
@@ -1056,14 +970,13 @@ static void update_foreground(void)
 				*dst++ = ((r & 0x20) >> 3) | ((b & 0x20) >> 4) | ((g & 0x20) >> 5);
 				*dst++ = ((r & 0x10) >> 2) | ((b & 0x10) >> 3) | ((g & 0x10) >> 4);
 				*dst++ = ((r & 0x08) >> 1) | ((b & 0x08) >> 2) | ((g & 0x08) >> 3);
-				*dst++ = ((r & 0x04)     ) | ((b & 0x04) >> 1) | ((g & 0x04) >> 2);
-				*dst++ = ((r & 0x02) << 1) | ((b & 0x02)     ) | ((g & 0x02) >> 1);
-				*dst++ = ((r & 0x01) << 2) | ((b & 0x01) << 1) | ((g & 0x01)     );
+				*dst++ = ((r & 0x04)) | ((b & 0x04) >> 1) | ((g & 0x04) >> 2);
+				*dst++ = ((r & 0x02) << 1) | ((b & 0x02)) | ((g & 0x02) >> 1);
+				*dst++ = ((r & 0x01) << 2) | ((b & 0x01) << 1) | ((g & 0x01));
 			}
 			scandirty[y] = 0;
 		}
 }
-
 
 /**
  * Determine the time when the beam
@@ -1078,7 +991,6 @@ static double pixel_time(int x, int y)
 	return cpu_getscanlinetime(y) + (cpu_getscanlineperiod() * (double)x * (1.0 / 256.0));
 }
 
-
 static void bgcoll_irq_callback(int param)
 {
 	bgcollx = param & 0xff;
@@ -1087,17 +999,14 @@ static void bgcoll_irq_callback(int param)
 	victory_update_irq();
 }
 
-
-
-VIDEO_EOF( victory )
+VIDEO_EOF(victory)
 {
 	int bgcollmask = (video_control & 4) ? 4 : 7;
 	int count = 0;
 	int x, y;
 
 	/* if we already did it, skip it */
-	if (update_complete)
-	{
+	if (update_complete) {
 		update_complete = 0;
 		return;
 	}
@@ -1108,15 +1017,13 @@ VIDEO_EOF( victory )
 	update_background();
 
 	/* blend the bitmaps and do collision detection */
-	for (y = 0; y < 256; y++)
-	{
+	for (y = 0; y < 256; y++) {
 		int sy = (scrolly + y) & 255;
-		UINT8 *fg = &fgbitmap[y * 256];
-		UINT8 *bg = &bgbitmap[sy * 256];
+		UINT8* fg = &fgbitmap[y * 256];
+		UINT8* bg = &bgbitmap[sy * 256];
 
 		/* do the blending */
-		for (x = 0; x < 256; x++)
-		{
+		for (x = 0; x < 256; x++) {
 			int fpix = *fg++;
 			int bpix = bg[(x + scrollx) & 255];
 			if (fpix && (bpix & bgcollmask) && count++ < 128)
@@ -1125,9 +1032,7 @@ VIDEO_EOF( victory )
 	}
 }
 
-
-
-VIDEO_UPDATE( victory )
+VIDEO_UPDATE(victory)
 {
 	int bgcollmask = (video_control & 4) ? 4 : 7;
 	int count = 0;
@@ -1138,16 +1043,14 @@ VIDEO_UPDATE( victory )
 	update_background();
 
 	/* blend the bitmaps and do collision detection */
-	for (y = 0; y < 256; y++)
-	{
+	for (y = 0; y < 256; y++) {
 		int sy = (scrolly + y) & 255;
-		UINT8 *fg = &fgbitmap[y * 256];
-		UINT8 *bg = &bgbitmap[sy * 256];
+		UINT8* fg = &fgbitmap[y * 256];
+		UINT8* bg = &bgbitmap[sy * 256];
 		UINT8 scanline[256];
 
 		/* do the blending */
-		for (x = 0; x < 256; x++)
-		{
+		for (x = 0; x < 256; x++) {
 			int fpix = *fg++;
 			int bpix = bg[(x + scrollx) & 255];
 			scanline[x] = bpix | (fpix << 3);
@@ -1162,3 +1065,4 @@ VIDEO_UPDATE( victory )
 	/* indicate that we already did collision detection */
 	update_complete = 1;
 }
+

@@ -19,4 +19,5 @@ extern const unsigned char firebarr_decryption_table[];
 
 extern const unsigned char test_decryption_table[];
 
-extern void irem_cpu_decrypt(int cpu,const unsigned char *decryption_table);
+extern void irem_cpu_decrypt(int cpu, const unsigned char* decryption_table);
+

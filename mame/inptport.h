@@ -14,37 +14,29 @@
 #include "unicode.h"
 #endif
 
+#define MAX_INPUT_PORTS 30
+#define MAX_PLAYERS 8
+#define MAX_BITS_PER_PORT 32
 
-
-#define MAX_INPUT_PORTS		30
-#define MAX_PLAYERS			8
-#define MAX_BITS_PER_PORT	32
-
-#define IP_ACTIVE_HIGH		0x00000000
-#define IP_ACTIVE_LOW		0xffffffff
-
+#define IP_ACTIVE_HIGH 0x00000000
+#define IP_ACTIVE_LOW 0xffffffff
 
 /* sequence types for input_port_seq() call */
-enum
-{
+enum {
 	SEQ_TYPE_STANDARD = 0,
 	SEQ_TYPE_INCREMENT = 1,
 	SEQ_TYPE_DECREMENT = 2
 };
 
-
 /* conditions for DIP switches */
-enum
-{
+enum {
 	PORTCOND_ALWAYS = 0,
 	PORTCOND_EQUALS,
 	PORTCOND_NOTEQUALS
 };
 
-
 /* groups for input ports */
-enum
-{
+enum {
 	IPG_UI = 0,
 	IPG_PLAYER1,
 	IPG_PLAYER2,
@@ -59,10 +51,8 @@ enum
 	IPG_INVALID
 };
 
-
 /* various input port types */
-enum
-{
+enum {
 	/* pseudo-port types */
 	IPT_INVALID = 0,
 	IPT_UNUSED,
@@ -72,10 +62,10 @@ enum
 	IPT_DIPSWITCH_NAME,
 	IPT_DIPSWITCH_SETTING,
 	IPT_VBLANK,
-	IPT_CONFIG_NAME,			/* MESS only */
-	IPT_CONFIG_SETTING,			/* MESS only */
-	IPT_CATEGORY_NAME,			/* MESS only */
-	IPT_CATEGORY_SETTING,		/* MESS only */
+	IPT_CONFIG_NAME, /* MESS only */
+	IPT_CONFIG_SETTING, /* MESS only */
+	IPT_CATEGORY_NAME, /* MESS only */
+	IPT_CATEGORY_SETTING, /* MESS only */
 
 	/* start buttons */
 	IPT_START1,
@@ -110,9 +100,9 @@ enum
 	IPT_INTERLOCK,
 	IPT_VOLUME_UP,
 	IPT_VOLUME_DOWN,
-	IPT_START,					/* MESS only */
-	IPT_SELECT,					/* MESS only */
-	IPT_KEYBOARD,				/* MESS only */
+	IPT_START, /* MESS only */
+	IPT_SELECT, /* MESS only */
+	IPT_KEYBOARD, /* MESS only */
 
 #define __ipt_digital_joystick_start IPT_JOYSTICK_UP
 	/* use IPT_JOYSTICK for panels where the player has one single joystick */
@@ -177,22 +167,22 @@ enum
 
 	/* analog inputs */
 #define __ipt_analog_start IPT_PADDLE
-	IPT_PADDLE,			/* absolute */
-	IPT_PADDLE_V,		/* absolute */
-	IPT_AD_STICK_X,		/* absolute */
-	IPT_AD_STICK_Y,		/* absolute */
-	IPT_AD_STICK_Z,		/* absolute */
-	IPT_LIGHTGUN_X,		/* absolute */
-	IPT_LIGHTGUN_Y,		/* absolute */
-	IPT_PEDAL,			/* absolute */
-	IPT_PEDAL2,			/* absolute */
-	IPT_PEDAL3,			/* absolute */
-	IPT_DIAL,			/* relative */
-	IPT_DIAL_V,			/* relative */
-	IPT_TRACKBALL_X,	/* relative */
-	IPT_TRACKBALL_Y,	/* relative */
-	IPT_MOUSE_X,		/* relative */
-	IPT_MOUSE_Y,		/* relative */
+	IPT_PADDLE, /* absolute */
+	IPT_PADDLE_V, /* absolute */
+	IPT_AD_STICK_X, /* absolute */
+	IPT_AD_STICK_Y, /* absolute */
+	IPT_AD_STICK_Z, /* absolute */
+	IPT_LIGHTGUN_X, /* absolute */
+	IPT_LIGHTGUN_Y, /* absolute */
+	IPT_PEDAL, /* absolute */
+	IPT_PEDAL2, /* absolute */
+	IPT_PEDAL3, /* absolute */
+	IPT_DIAL, /* relative */
+	IPT_DIAL_V, /* relative */
+	IPT_TRACKBALL_X, /* relative */
+	IPT_TRACKBALL_Y, /* relative */
+	IPT_MOUSE_X, /* relative */
+	IPT_MOUSE_Y, /* relative */
 #define __ipt_analog_end IPT_MOUSE_Y
 
 	/* analog adjuster support */
@@ -265,10 +255,8 @@ enum
 	__ipt_max
 };
 
-
 /* default strings used in port definitions */
-enum
-{
+enum {
 	STR_Off = 0,
 	STR_On,
 	STR_No,
@@ -380,299 +368,279 @@ enum
 	STR_TOTAL
 };
 
-
-
 /* this is an opaque type */
 typedef struct _input_port_init_params input_port_init_params;
 
-
-struct _input_port_default_entry
-{
-	UINT32		type;			/* type of port; see enum above */
-	UINT8		group;			/* which group the port belongs to */
-	UINT8		player;			/* player number (0 is player 1) */
-	const char *token;			/* token used to store settings */
-	const char *name;			/* user-friendly name */
-	input_seq	defaultseq;		/* default input sequence */
-	input_seq	defaultincseq;	/* default input sequence to increment (analog ports only) */
-	input_seq	defaultdecseq;	/* default input sequence to decrement (analog ports only) */
+struct _input_port_default_entry {
+	UINT32 type; /* type of port; see enum above */
+	UINT8 group; /* which group the port belongs to */
+	UINT8 player; /* player number (0 is player 1) */
+	const char* token; /* token used to store settings */
+	const char* name; /* user-friendly name */
+	input_seq defaultseq; /* default input sequence */
+	input_seq defaultincseq; /* default input sequence to increment (analog ports only) */
+	input_seq defaultdecseq; /* default input sequence to decrement (analog ports only) */
 };
 
-
-struct _input_port_entry
-{
-	UINT32		mask;			/* bits affected */
-	UINT32		default_value;	/* default value for the bits affected */
-								/* you can also use one of the IP_ACTIVE defines above */
-	UINT32		type;			/* see enum above */
-	UINT8		unused;			/* The bit is not used by this game, but is used */
-								/* by other games running on the same hardware. */
-								/* This is different from IPT_UNUSED, which marks */
-								/* bits not connected to anything. */
-	UINT8		cocktail;		/* the bit is used in cocktail mode only */
-	UINT8		player;			/* the player associated with this port; note that */
-								/* player 1 is '0' */
-	UINT8		toggle;			/* When this is set, the key acts as a toggle - press */
-								/* it once and it goes on, press it again and it goes off. */
-								/* useful e.g. for some Test Mode dip switches. */
-	UINT8		impulse;		/* When this is set, when the key corresponding to */
-								/* the input bit is pressed it will be reported as */
-								/* pressed for a certain number of video frames and */
-								/* then released, regardless of the real status of */
-								/* the key. This is useful e.g. for some coin inputs. */
-								/* The number of frames the signal should stay active */
-								/* is specified in the "arg" field. */
-	UINT8		four_way;		/* Joystick modes of operation. 8WAY is the default, */
-								/* it prevents left/right or up/down to be pressed at */
-								/* the same time. 4WAY prevents diagonal directions. */
-								/* 2WAY should be used for joysticks wich move only */
-								/* on one axis (e.g. Battle Zone) */
-	UINT16		category;		/* (MESS-specific) category */
-	const char *name;			/* user-friendly name to display */
-	input_seq	seq;			/* input sequence affecting the input bits */
-	UINT32		(*custom)(void *);/* custom callback routine */
-	void *		custom_param;	/* parameter for callback routine */
+struct _input_port_entry {
+	UINT32 mask; /* bits affected */
+	UINT32 default_value; /* default value for the bits affected */
+	/* you can also use one of the IP_ACTIVE defines above */
+	UINT32 type; /* see enum above */
+	UINT8 unused; /* The bit is not used by this game, but is used */
+	/* by other games running on the same hardware. */
+	/* This is different from IPT_UNUSED, which marks */
+	/* bits not connected to anything. */
+	UINT8 cocktail; /* the bit is used in cocktail mode only */
+	UINT8 player; /* the player associated with this port; note that */
+	/* player 1 is '0' */
+	UINT8 toggle; /* When this is set, the key acts as a toggle - press */
+	/* it once and it goes on, press it again and it goes off. */
+	/* useful e.g. for some Test Mode dip switches. */
+	UINT8 impulse; /* When this is set, when the key corresponding to */
+	/* the input bit is pressed it will be reported as */
+	/* pressed for a certain number of video frames and */
+	/* then released, regardless of the real status of */
+	/* the key. This is useful e.g. for some coin inputs. */
+	/* The number of frames the signal should stay active */
+	/* is specified in the "arg" field. */
+	UINT8 four_way; /* Joystick modes of operation. 8WAY is the default, */
+	/* it prevents left/right or up/down to be pressed at */
+	/* the same time. 4WAY prevents diagonal directions. */
+	/* 2WAY should be used for joysticks wich move only */
+	/* on one axis (e.g. Battle Zone) */
+	UINT16 category; /* (MESS-specific) category */
+	const char* name; /* user-friendly name to display */
+	input_seq seq; /* input sequence affecting the input bits */
+	UINT32 (*custom)(void*); /* custom callback routine */
+	void* custom_param; /* parameter for callback routine */
 
 	/* valid if type is between __ipt_analog_start and __ipt_analog_end */
-	struct
-	{
-		INT32	min;			/* minimum value for absolute axes */
-		INT32	max;			/* maximum value for absolute axes */
-		INT32	sensitivity;	/* sensitivity (100=normal) */
-		INT32	delta;			/* delta to apply each frame a digital inc/dec key is pressed */
-		INT32	centerdelta;	/* delta to apply each frame no digital inputs are pressed */
-		UINT8	reverse;		/* reverse the sense of the analog axis */
-		UINT8	reset;			/* always preload in->default for relative axes, returning only deltas */
-		input_seq incseq;		/* increment sequence */
-		input_seq decseq;		/* decrement sequence */
+	struct {
+		INT32 min; /* minimum value for absolute axes */
+		INT32 max; /* maximum value for absolute axes */
+		INT32 sensitivity; /* sensitivity (100=normal) */
+		INT32 delta; /* delta to apply each frame a digital inc/dec key is pressed */
+		INT32 centerdelta; /* delta to apply each frame no digital inputs are pressed */
+		UINT8 reverse; /* reverse the sense of the analog axis */
+		UINT8 reset; /* always preload in->default for relative axes, returning only deltas */
+		input_seq incseq; /* increment sequence */
+		input_seq decseq; /* decrement sequence */
 	} analog;
 
 	/* valid if type is IPT_PORT */
-	struct
-	{
-		const char *tag;		/* used to tag PORT_START declarations */
+	struct {
+		const char* tag; /* used to tag PORT_START declarations */
 	} start;
 
 	/* valid for most types */
-	struct
-	{
-		const char *tag;		/* port tag to use for condition */
-		UINT8	portnum;		/* port number for condition */
-		UINT8	condition;		/* condition to use */
-		UINT32	mask;			/* mask to apply to the port */
-		UINT32	value;			/* value to compare against */
+	struct {
+		const char* tag; /* port tag to use for condition */
+		UINT8 portnum; /* port number for condition */
+		UINT8 condition; /* condition to use */
+		UINT32 mask; /* mask to apply to the port */
+		UINT32 value; /* value to compare against */
 	} condition;
 
 	/* valid for IPT_DIPNAME */
-	struct
-	{
-		const char *swname;		/* name of the physical DIP switch */
-		UINT8	swnum;			/* physical switch number */
+	struct {
+		const char* swname; /* name of the physical DIP switch */
+		UINT8 swnum; /* physical switch number */
 	} diploc[8];
 
 	/* valid if type is IPT_KEYBOARD */
 #ifdef MESS
-	struct
-	{
-		unicode_char_t chars[3];/* (MESS-specific) unicode key data */
+	struct {
+		unicode_char_t chars[3]; /* (MESS-specific) unicode key data */
 	} keyboard;
 #endif
 };
 
-
-
-#define IP_NAME_DEFAULT 	NULL
+#define IP_NAME_DEFAULT NULL
 
 /* start of table */
-#define INPUT_PORTS_START(name)										\
- 	void construct_ipt_##name(input_port_init_params *param)		\
-	{																\
- 		const char *modify_tag = NULL;								\
- 		input_port_entry *port;										\
-		int seq_index[3];											\
-		int key;													\
-		(void) port; (void) seq_index; (void) key; (void)modify_tag;\
+#define INPUT_PORTS_START(name) \
+	void construct_ipt_ ## name(input_port_init_params * param) \
+	{ \
+		const char* modify_tag = NULL; \
+		input_port_entry* port; \
+		int seq_index[3]; \
+		int key; \
+		(void)port; (void)seq_index; (void)key; (void)modify_tag; \
 
 /* end of table */
-#define INPUT_PORTS_END												\
-	}																\
+#define INPUT_PORTS_END \
+	} \
 
 /* aliasing */
-#define INPUT_PORTS_ALIAS(name, base)								\
- 	void construct_ipt_##name(input_port_init_params *param)		\
-	{																\
- 		construct_ipt_##base(param);								\
-	}																\
+#define INPUT_PORTS_ALIAS(name, base) \
+	void construct_ipt_ ## name(input_port_init_params * param) \
+	{ \
+		construct_ipt_ ## base(param); \
+	} \
 
-#define INPUT_PORTS_EXTERN(name)									\
-	extern void construct_ipt_##name(input_port_init_params *param)	\
+#define INPUT_PORTS_EXTERN(name) \
+	extern void construct_ipt_ ## name(input_port_init_params * param) \
 
 /* including */
-#define PORT_INCLUDE(name)											\
- 	construct_ipt_##name(param);									\
+#define PORT_INCLUDE(name) \
+	construct_ipt_ ## name(param); \
 
 /* start of a new input port */
-#define PORT_START_TAG(tag_)										\
-	modify_tag = NULL;												\
-	port = input_port_initialize(param, IPT_PORT, NULL, 0);			\
-	port->start.tag = (tag_);										\
+#define PORT_START_TAG(tag_) \
+	modify_tag = NULL; \
+	port = input_port_initialize(param, IPT_PORT, NULL, 0); \
+	port->start.tag = (tag_); \
 
 /* start of a new input port */
-#define PORT_START													\
-	PORT_START_TAG(NULL)											\
+#define PORT_START \
+	PORT_START_TAG(NULL) \
 
 /* modify an existing port */
-#define PORT_MODIFY(tag_)											\
-	modify_tag = (tag_);											\
+#define PORT_MODIFY(tag_) \
+	modify_tag = (tag_); \
 
 /* input bit definition */
-#define PORT_BIT(mask_,default_,type_) 								\
-	port = input_port_initialize(param, (type_), modify_tag, (mask_));\
-	port->mask = (mask_);											\
-	port->default_value = (default_);								\
-	seq_index[0] = seq_index[1] = seq_index[2] = key = 0;			\
+#define PORT_BIT(mask_, default_, type_) \
+	port = input_port_initialize(param, (type_), modify_tag, (mask_)); \
+	port->mask = (mask_); \
+	port->default_value = (default_); \
+	seq_index[0] = seq_index[1] = seq_index[2] = key = 0; \
 
 /* new technique to append a code */
-#define PORT_CODE_SEQ(code_,seq_,si_)								\
-	if ((code_) < __code_max)										\
-	{																\
-		if (seq_index[si_] > 0)										\
-			port->seq_.code[seq_index[si_]++] = CODE_OR;			\
-		port->seq_.code[seq_index[si_]++] = (code_);				\
-	}																\
+#define PORT_CODE_SEQ(code_, seq_, si_) \
+	if ((code_) < __code_max) \
+	{ \
+		if (seq_index[si_] > 0) \
+		port->seq_.code[seq_index[si_]++] = CODE_OR; \
+		port->seq_.code[seq_index[si_]++] = (code_); \
+	} \
 
-#define PORT_CODE(code) PORT_CODE_SEQ(code,seq,0)
-#define PORT_CODE_DEC(code)	PORT_CODE_SEQ(code,analog.decseq,1)
-#define PORT_CODE_INC(code)	PORT_CODE_SEQ(code,analog.incseq,2)
+#define PORT_CODE(code) PORT_CODE_SEQ(code, seq, 0)
+#define PORT_CODE_DEC(code) PORT_CODE_SEQ(code, analog.decseq, 1)
+#define PORT_CODE_INC(code) PORT_CODE_SEQ(code, analog.incseq, 2)
 
-#define PORT_2WAY													\
-	port->four_way = FALSE;											\
+#define PORT_2WAY \
+	port->four_way = FALSE; \
 
-#define PORT_4WAY													\
-	port->four_way = TRUE;											\
+#define PORT_4WAY \
+	port->four_way = TRUE; \
 
-#define PORT_8WAY													\
-	port->four_way = FALSE;											\
+#define PORT_8WAY \
+	port->four_way = FALSE; \
 
-#define PORT_PLAYER(player_)										\
-	port->player = (player_) - 1;									\
+#define PORT_PLAYER(player_) \
+	port->player = (player_) - 1; \
 
-#define PORT_COCKTAIL												\
-	port->cocktail = TRUE;											\
-	port->player = TRUE;											\
+#define PORT_COCKTAIL \
+	port->cocktail = TRUE; \
+	port->player = TRUE; \
 
-#define PORT_TOGGLE													\
-	port->toggle = TRUE;											\
+#define PORT_TOGGLE \
+	port->toggle = TRUE; \
 
-#define PORT_NAME(name_)											\
-	port->name = (name_);											\
+#define PORT_NAME(name_) \
+	port->name = (name_); \
 
-#define PORT_IMPULSE(duration_)										\
-	port->impulse = (duration_);									\
+#define PORT_IMPULSE(duration_) \
+	port->impulse = (duration_); \
 
-#define PORT_REVERSE												\
-	port->analog.reverse = TRUE;									\
+#define PORT_REVERSE \
+	port->analog.reverse = TRUE; \
 
-#define PORT_RESET													\
-	port->analog.reset = TRUE;										\
+#define PORT_RESET \
+	port->analog.reset = TRUE; \
 
-#define PORT_MINMAX(min_,max_)										\
-	port->analog.min = (min_);										\
-	port->analog.max = (max_);										\
+#define PORT_MINMAX(min_, max_) \
+	port->analog.min = (min_); \
+	port->analog.max = (max_); \
 
-#define PORT_SENSITIVITY(sensitivity_)								\
-	port->analog.sensitivity = (sensitivity_);						\
+#define PORT_SENSITIVITY(sensitivity_) \
+	port->analog.sensitivity = (sensitivity_); \
 
-#define PORT_KEYDELTA(delta_)										\
-	port->analog.delta = port->analog.centerdelta = (delta_);		\
+#define PORT_KEYDELTA(delta_) \
+	port->analog.delta = port->analog.centerdelta = (delta_); \
 
 /* note that PORT_CENTERDELTA must appear after PORT_KEYDELTA */
-#define PORT_CENTERDELTA(delta_)									\
-	port->analog.centerdelta = (delta_);							\
+#define PORT_CENTERDELTA(delta_) \
+	port->analog.centerdelta = (delta_); \
 
-#define PORT_UNUSED													\
-	port->unused = TRUE;											\
+#define PORT_UNUSED \
+	port->unused = TRUE; \
 
-#define PORT_CUSTOM(callback_, param_)								\
-	port->custom = callback_;										\
-	port->custom_param = (void *)(param_);							\
+#define PORT_CUSTOM(callback_, param_) \
+	port->custom = callback_; \
+	port->custom_param = (void*)(param_); \
 
 
 /* dip switch definition */
-#define PORT_DIPNAME(mask,default,name)								\
-	PORT_BIT(mask, default, IPT_DIPSWITCH_NAME) PORT_NAME(name)		\
+#define PORT_DIPNAME(mask, default, name) \
+	PORT_BIT(mask, default, IPT_DIPSWITCH_NAME) PORT_NAME(name) \
 
-#define PORT_DIPSETTING(default,name)								\
-	PORT_BIT(0, default, IPT_DIPSWITCH_SETTING) PORT_NAME(name)		\
+#define PORT_DIPSETTING(default, name) \
+	PORT_BIT(0, default, IPT_DIPSWITCH_SETTING) PORT_NAME(name) \
 
 /* physical location, of the form: name:sw,[name:]sw,... */
-#define PORT_DIPLOCATION(location_)									\
-	input_port_parse_diplocation(port, location_);					\
+#define PORT_DIPLOCATION(location_) \
+	input_port_parse_diplocation(port, location_); \
 
 /* conditionals for dip switch settings */
-#define PORT_CONDITION(tag_,mask_,condition_,value_)				\
-	port->condition.tag = (tag_);									\
-	port->condition.mask = (mask_);									\
-	port->condition.condition = (condition_);						\
-	port->condition.value = (value_);								\
+#define PORT_CONDITION(tag_, mask_, condition_, value_) \
+	port->condition.tag = (tag_); \
+	port->condition.mask = (mask_); \
+	port->condition.condition = (condition_); \
+	port->condition.value = (value_); \
 
 /* analog adjuster definition */
-#define PORT_ADJUSTER(default,name)									\
+#define PORT_ADJUSTER(default, name) \
 	PORT_BIT(0x00ff, (default & 0xff) | (default << 8), IPT_ADJUSTER) PORT_NAME(name)
 
+#define PORT_SERVICE(mask, default) \
+	PORT_BIT(mask, mask & default, IPT_DIPSWITCH_NAME) PORT_NAME(DEF_STR(Service_Mode)) PORT_CODE(KEYCODE_F2) PORT_TOGGLE \
+	PORT_DIPSETTING(mask & default, DEF_STR(Off)) \
+	PORT_DIPSETTING(mask & ~default, DEF_STR(On))
 
+#define PORT_SERVICE_NO_TOGGLE(mask, default) \
+	PORT_BIT(mask, mask & default, IPT_SERVICE) PORT_NAME(DEF_STR(Service_Mode))
 
-#define PORT_SERVICE(mask,default)	\
-	PORT_BIT(    mask, mask & default, IPT_DIPSWITCH_NAME ) PORT_NAME( DEF_STR( Service_Mode )) PORT_CODE(KEYCODE_F2) PORT_TOGGLE	\
-	PORT_DIPSETTING(    mask & default, DEF_STR( Off ) )	\
-	PORT_DIPSETTING(    mask &~default, DEF_STR( On ) )
+extern const char* input_port_default_strings[];
 
-#define PORT_SERVICE_NO_TOGGLE(mask,default)	\
-	PORT_BIT(    mask, mask & default, IPT_SERVICE ) PORT_NAME( DEF_STR( Service_Mode ))
+#define DEF_STR(str_num) (input_port_default_strings[STR_ ## str_num])
 
+int input_port_init(void (*construct_ipt)(input_port_init_params*));
 
+input_port_entry* input_port_initialize(input_port_init_params* params, UINT32 type, const char* tag, UINT32 mask);
+input_port_entry* input_port_allocate(void (*construct_ipt)(input_port_init_params*), input_port_entry* memory);
+void input_port_parse_diplocation(input_port_entry* in, const char* location);
 
-extern const char *input_port_default_strings[];
+input_port_default_entry* get_input_port_list(void);
+const input_port_default_entry* get_input_port_list_defaults(void);
 
-#define DEF_STR(str_num) (input_port_default_strings[STR_##str_num])
-
-
-
-int input_port_init(void (*construct_ipt)(input_port_init_params *));
-
-input_port_entry *input_port_initialize(input_port_init_params *params, UINT32 type, const char *tag, UINT32 mask);
-input_port_entry *input_port_allocate(void (*construct_ipt)(input_port_init_params *), input_port_entry *memory);
-void input_port_parse_diplocation(input_port_entry *in, const char *location);
-
-input_port_default_entry *get_input_port_list(void);
-const input_port_default_entry *get_input_port_list_defaults(void);
-
-int input_port_active(const input_port_entry *in);
+int input_port_active(const input_port_entry* in);
 int port_type_is_analog(int type);
 int port_type_in_use(int type);
 int port_type_to_group(int type, int player);
-int port_tag_to_index(const char *tag);
-read8_handler port_tag_to_handler8(const char *tag);
-read16_handler port_tag_to_handler16(const char *tag);
-read32_handler port_tag_to_handler32(const char *tag);
-const char *input_port_name(const input_port_entry *in);
-input_seq *input_port_seq(input_port_entry *in, int seqtype);
-input_seq *input_port_default_seq(int type, int player, int seqtype);
-int input_port_condition(const input_port_entry *in);
+int port_tag_to_index(const char* tag);
+read8_handler port_tag_to_handler8(const char* tag);
+read16_handler port_tag_to_handler16(const char* tag);
+read32_handler port_tag_to_handler32(const char* tag);
+const char* input_port_name(const input_port_entry* in);
+input_seq* input_port_seq(input_port_entry* in, int seqtype);
+input_seq* input_port_default_seq(int type, int player, int seqtype);
+int input_port_condition(const input_port_entry* in);
 
 /* AdvanceMAME: State of an analog control */
 typedef struct _input_port_analog_state input_port_analog_state;
-struct _input_port_analog_state
-{
-	const input_port_entry *port; /* input port */
+struct _input_port_analog_state {
+	const input_port_entry* port; /* input port */
 	INT32 value; /* absolute: position from ANALOG_VALUE_MIN to ANALOG_VALUE_MAX, relative: position in the wrap range from 0 to 65535 */
 	INT32 delta; /* change in the last update, 512 units for each relative step */
 };
-int input_port_analog_state_get(input_port_analog_state *map, int max);
-void input_port_set_changed_callback(int port, UINT32 mask, void (*callback)(void *, UINT32, UINT32), void *param);
+int input_port_analog_state_get(input_port_analog_state* map, int max);
+void input_port_set_changed_callback(int port, UINT32 mask, void (*callback)(void*, UINT32, UINT32), void* param);
 
-const char *port_type_to_token(int type, int player);
-int token_to_port_type(const char *string, int *player);
+const char* port_type_to_token(int type, int player);
+int token_to_port_type(const char* string, int* player);
 
 extern int input_playback_finished;
 
@@ -681,13 +649,14 @@ int input_ui_pressed(int code);
 int input_ui_pressed_repeat(int code, int speed);
 
 void input_port_update_defaults(void);
-void input_port_vblank_start(void);	/* called by cpuintrf.c - not for external use */
-void input_port_vblank_end(void);	/* called by cpuintrf.c - not for external use */
+void input_port_vblank_start(void); /* called by cpuintrf.c - not for external use */
+void input_port_vblank_end(void); /* called by cpuintrf.c - not for external use */
 
 void input_port_set_digital_value(int port, UINT32 value, UINT32 mask);
 
 UINT32 readinputport(int port);
-UINT32 readinputportbytag(const char *tag);
-UINT32 readinputportbytag_safe(const char *tag, UINT32 defvalue);
+UINT32 readinputportbytag(const char* tag);
+UINT32 readinputportbytag_safe(const char* tag, UINT32 defvalue);
 
-#endif	/* __INPTPORT_H__ */
+#endif  /* __INPTPORT_H__ */
+

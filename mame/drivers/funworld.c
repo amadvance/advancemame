@@ -274,24 +274,22 @@
 #include "machine/6821pia.h"
 #include "vidhrdw/res_net.h"
 
-static tilemap *bg_tilemap;
+static tilemap* bg_tilemap;
 
 /**
  * Vidhrdw
  */
-WRITE8_HANDLER( funworld_videoram_w )
+WRITE8_HANDLER(funworld_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( funworld_colorram_w )
+WRITE8_HANDLER(funworld_colorram_w)
 {
-	if (colorram[offset] != data)
-	{
+	if (colorram[offset] != data) {
 		colorram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
@@ -320,9 +318,9 @@ static void jollypkr_get_bg_tile_info(int tile_index)
 VIDEO_START(funworld)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_OPAQUE, 4, 8, 96, 29);
+			TILEMAP_OPAQUE, 4, 8, 96, 29);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	return 0;
@@ -331,9 +329,9 @@ VIDEO_START(funworld)
 VIDEO_START(jollypkr)
 {
 	bg_tilemap = tilemap_create(jollypkr_get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_OPAQUE, 4, 8, 96, 29);
+			TILEMAP_OPAQUE, 4, 8, 96, 29);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	return 0;
@@ -342,9 +340,9 @@ VIDEO_START(jollypkr)
 VIDEO_START(magiccrd)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_OPAQUE, 4, 8, 112, 34);
+			TILEMAP_OPAQUE, 4, 8, 112, 34);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	return 0;
@@ -368,7 +366,7 @@ WRITE8_HANDLER(funworld_lamp_b_w)
 
 /* Memory Maps */
 
-static ADDRESS_MAP_START( funworld_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(funworld_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x07ff) AM_RAM AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size)
 	AM_RANGE(0x0800, 0x0803) AM_READWRITE(pia_0_r, pia_0_w)
 	AM_RANGE(0x0a00, 0x0a03) AM_READWRITE(pia_1_r, pia_1_w)
@@ -377,13 +375,13 @@ static ADDRESS_MAP_START( funworld_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0e00, 0x0e00) AM_WRITE(crtc6845_address_w)
 	AM_RANGE(0x0e01, 0x0e01) AM_READWRITE(crtc6845_register_r, crtc6845_register_w)
 	AM_RANGE(0x2000, 0x2fff) AM_RAM AM_WRITE(funworld_videoram_w) AM_BASE(&videoram)
-	AM_RANGE(0x3000, 0x3fff) AM_RAM	AM_WRITE(funworld_colorram_w) AM_BASE(&colorram)
+	AM_RANGE(0x3000, 0x3fff) AM_RAM AM_WRITE(funworld_colorram_w) AM_BASE(&colorram)
 	AM_RANGE(0x4000, 0x4000) AM_READNOP
 	AM_RANGE(0x8000, 0xbfff) AM_ROM
 	AM_RANGE(0xc000, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( bonuscrd_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(bonuscrd_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x07ff) AM_RAM AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size)
 	AM_RANGE(0x0800, 0x0803) AM_READWRITE(pia_0_r, pia_0_w)
 	AM_RANGE(0x0a00, 0x0a03) AM_READWRITE(pia_1_r, pia_1_w)
@@ -392,13 +390,13 @@ static ADDRESS_MAP_START( bonuscrd_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0e00, 0x0e00) AM_WRITE(crtc6845_address_w)
 	AM_RANGE(0x0e01, 0x0e01) AM_READWRITE(crtc6845_register_r, crtc6845_register_w)
 	AM_RANGE(0x2000, 0x2fff) AM_RAM AM_WRITE(funworld_videoram_w) AM_BASE(&videoram)
-	AM_RANGE(0x3000, 0x3fff) AM_RAM	AM_WRITE(funworld_colorram_w) AM_BASE(&colorram)
+	AM_RANGE(0x3000, 0x3fff) AM_RAM AM_WRITE(funworld_colorram_w) AM_BASE(&colorram)
 	AM_RANGE(0x4000, 0x7fff) AM_ROM
 	AM_RANGE(0x8000, 0xbfff) AM_ROM
 	AM_RANGE(0xc000, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( jollypkr_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(jollypkr_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x07ff) AM_RAM AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size)
 	AM_RANGE(0x0800, 0x0803) AM_READWRITE(pia_0_r, pia_0_w)
 	AM_RANGE(0x0a00, 0x0a03) AM_READWRITE(pia_1_r, pia_1_w)
@@ -408,11 +406,11 @@ static ADDRESS_MAP_START( jollypkr_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0e01, 0x0e01) AM_READWRITE(crtc6845_register_r, crtc6845_register_w)
 	AM_RANGE(0x2000, 0x2000) AM_READNOP
 	AM_RANGE(0x6000, 0x6fff) AM_RAM AM_WRITE(funworld_videoram_w) AM_BASE(&videoram)
-	AM_RANGE(0x7000, 0x7fff) AM_RAM	AM_WRITE(funworld_colorram_w) AM_BASE(&colorram)
+	AM_RANGE(0x7000, 0x7fff) AM_RAM AM_WRITE(funworld_colorram_w) AM_BASE(&colorram)
 	AM_RANGE(0x8000, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( magiccrd_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(magiccrd_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x07ff) AM_RAM AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size)
 	AM_RANGE(0x0800, 0x0803) AM_READWRITE(pia_0_r, pia_0_w)
 	AM_RANGE(0x0a00, 0x0a03) AM_READWRITE(pia_1_r, pia_1_w)
@@ -421,11 +419,11 @@ static ADDRESS_MAP_START( magiccrd_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0e00, 0x0e00) AM_WRITE(crtc6845_address_w)
 	AM_RANGE(0x0e01, 0x0e01) AM_READWRITE(crtc6845_register_r, crtc6845_register_w)
 	AM_RANGE(0x4000, 0x4fff) AM_RAM AM_WRITE(funworld_videoram_w) AM_BASE(&videoram)
-	AM_RANGE(0x5000, 0x5fff) AM_RAM	AM_WRITE(funworld_colorram_w) AM_BASE(&colorram)
+	AM_RANGE(0x5000, 0x5fff) AM_RAM AM_WRITE(funworld_colorram_w) AM_BASE(&colorram)
 	AM_RANGE(0x6000, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( cuoreuno_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(cuoreuno_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x07ff) AM_RAM AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size)
 	AM_RANGE(0x0800, 0x0803) AM_READWRITE(pia_0_r, pia_0_w)
 	AM_RANGE(0x0a00, 0x0a03) AM_READWRITE(pia_1_r, pia_1_w)
@@ -434,126 +432,126 @@ static ADDRESS_MAP_START( cuoreuno_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0e00, 0x0e00) AM_WRITE(crtc6845_address_w)
 	AM_RANGE(0x0e01, 0x0e01) AM_READWRITE(crtc6845_register_r, crtc6845_register_w)
 	AM_RANGE(0x6000, 0x6fff) AM_RAM AM_WRITE(funworld_videoram_w) AM_BASE(&videoram)
-	AM_RANGE(0x7000, 0x7fff) AM_RAM	AM_WRITE(funworld_colorram_w) AM_BASE(&colorram)
+	AM_RANGE(0x7000, 0x7fff) AM_RAM AM_WRITE(funworld_colorram_w) AM_BASE(&colorram)
 	AM_RANGE(0x8000, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
 /* Input Ports */
 
-INPUT_PORTS_START( funworld )
+INPUT_PORTS_START(funworld)
 	PORT_START_TAG("IN0")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_NAME("Hold 1")
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON6 ) PORT_NAME("Clear / Take")
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_START1 )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_NAME("Hold 5 / Stake")
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_SERVICE1 )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_SERVICE2 )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_NAME("Hold 4 / High")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("Hold 1")
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON6) PORT_NAME("Clear / Take")
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON5) PORT_NAME("Hold 5 / Stake")
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_SERVICE1)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_SERVICE2)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_NAME("Hold 4 / High")
 
 	PORT_START_TAG("IN1")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_NAME("Hold 2 / Low")
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_NAME("Hold 3")
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON7 ) PORT_CODE(KEYCODE_ENTER) PORT_NAME("Payout")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_NAME("Hold 2 / Low")
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_NAME("Hold 3")
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_COIN1)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_BUTTON7) PORT_CODE(KEYCODE_ENTER) PORT_NAME("Payout")
 
 	PORT_START_TAG("IN2")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN2 )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_COIN2)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
 
 	PORT_START_TAG("DSW")
-	PORT_DIPNAME( 0x01, 0x01, "State" )
-	PORT_DIPSETTING(    0x00, "Keyboard Test" )
-	PORT_DIPSETTING(    0x01, "Play" )
-	PORT_DIPNAME( 0x02, 0x00, "Remote" )
-	PORT_DIPSETTING(    0x00, "10 Points/Pulse" )
-	PORT_DIPSETTING(    0x02, "100 Points/Pulse" )
-	PORT_DIPNAME( 0x04, 0x00, DEF_STR( Coin_A ) )
-	PORT_DIPSETTING(    0x00, "5 Points/Coin" )
-	PORT_DIPSETTING(    0x04, "10 Points/Coin" )
-	PORT_DIPNAME( 0x08, 0x00, DEF_STR( Coin_B ) )
-	PORT_DIPSETTING(    0x00, "5 Points/Coin" )
-	PORT_DIPSETTING(    0x08, "10 Points/Coin" )
-	PORT_DIPNAME( 0x10, 0x00, "Insert" )
-	PORT_DIPSETTING(    0x00, "Dattl Insert" )
-	PORT_DIPSETTING(    0x10, "TAB Insert" )
-	PORT_DIPNAME( 0x20, 0x00, "Joker" )
-	PORT_DIPSETTING(    0x00, "With Joker" )    /* enables Five of a kind in jolly card/poker games. */
-	PORT_DIPSETTING(    0x20, "Without Joker" )
-	PORT_DIPNAME( 0x40, 0x00, "Hold" )
-	PORT_DIPSETTING(    0x00, "Auto Hold" )
-	PORT_DIPSETTING(    0x40, "No Auto Hold" )
-	PORT_DIPNAME( 0x80, 0x00, "Payout" )
-	PORT_DIPSETTING(    0x00, "Hopper" )
-	PORT_DIPSETTING(    0x80, "Manual Payout SW" )
+	PORT_DIPNAME(0x01, 0x01, "State")
+	PORT_DIPSETTING(0x00, "Keyboard Test")
+	PORT_DIPSETTING(0x01, "Play")
+	PORT_DIPNAME(0x02, 0x00, "Remote")
+	PORT_DIPSETTING(0x00, "10 Points/Pulse")
+	PORT_DIPSETTING(0x02, "100 Points/Pulse")
+	PORT_DIPNAME(0x04, 0x00, DEF_STR(Coin_A))
+	PORT_DIPSETTING(0x00, "5 Points/Coin")
+	PORT_DIPSETTING(0x04, "10 Points/Coin")
+	PORT_DIPNAME(0x08, 0x00, DEF_STR(Coin_B))
+	PORT_DIPSETTING(0x00, "5 Points/Coin")
+	PORT_DIPSETTING(0x08, "10 Points/Coin")
+	PORT_DIPNAME(0x10, 0x00, "Insert")
+	PORT_DIPSETTING(0x00, "Dattl Insert")
+	PORT_DIPSETTING(0x10, "TAB Insert")
+	PORT_DIPNAME(0x20, 0x00, "Joker")
+	PORT_DIPSETTING(0x00, "With Joker") /* enables Five of a kind in jolly card/poker games. */
+	PORT_DIPSETTING(0x20, "Without Joker")
+	PORT_DIPNAME(0x40, 0x00, "Hold")
+	PORT_DIPSETTING(0x00, "Auto Hold")
+	PORT_DIPSETTING(0x40, "No Auto Hold")
+	PORT_DIPNAME(0x80, 0x00, "Payout")
+	PORT_DIPSETTING(0x00, "Hopper")
+	PORT_DIPSETTING(0x80, "Manual Payout SW")
 INPUT_PORTS_END
 
-INPUT_PORTS_START( magiccrd )
+INPUT_PORTS_START(magiccrd)
 	PORT_START_TAG("IN0")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_NAME("Hold 1")
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON6 ) PORT_NAME("Clear / Take")
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_START1 )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_NAME("Hold 5 / Stake")
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_SERVICE1 )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_SERVICE2 )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_NAME("Hold 4 / High")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("Hold 1")
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON6) PORT_NAME("Clear / Take")
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON5) PORT_NAME("Hold 5 / Stake")
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_SERVICE1)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_SERVICE2)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_NAME("Hold 4 / High")
 
 	PORT_START_TAG("IN1")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_NAME("Hold 2 / Low")
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_NAME("Hold 3")
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON7 ) PORT_CODE(KEYCODE_ENTER) PORT_NAME("Payout")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_NAME("Hold 2 / Low")
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_NAME("Hold 3")
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_COIN1)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_BUTTON7) PORT_CODE(KEYCODE_ENTER) PORT_NAME("Payout")
 
 	PORT_START_TAG("IN2")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN2 )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_COIN2)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
 
 	PORT_START_TAG("DSW")
-	PORT_DIPNAME( 0x01, 0x01, "State" )
-	PORT_DIPSETTING(    0x00, "Keyboard Test" )
-	PORT_DIPSETTING(    0x01, "Play" )
-	PORT_DIPNAME( 0x02, 0x00, "Remote" )
-	PORT_DIPSETTING(    0x00, "10 Points/Pulse" )
-	PORT_DIPSETTING(    0x02, "100 Points/Pulse" )
-	PORT_DIPNAME( 0x04, 0x00, DEF_STR( Coin_A ) )
-	PORT_DIPSETTING(    0x00, "5 Points/Coin" )
-	PORT_DIPSETTING(    0x04, "10 Points/Coin" )
-	PORT_DIPNAME( 0x08, 0x00, DEF_STR( Coin_B ) )
-	PORT_DIPSETTING(    0x00, "5 Points/Coin" )
-	PORT_DIPSETTING(    0x08, "10 Points/Coin" )
-	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unknown ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x10, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20, 0x00, "Joker" )
-	PORT_DIPSETTING(    0x00, "With Joker" )
-	PORT_DIPSETTING(    0x20, "Without Joker" )
-	PORT_DIPNAME( 0x40, 0x00, "Hold" )
-	PORT_DIPSETTING(    0x00, "Auto Hold" )
-	PORT_DIPSETTING(    0x40, "No Auto Hold" )
-	PORT_DIPNAME( 0x80, 0x00, "Payout" )
-	PORT_DIPSETTING(    0x00, "Hopper" )
-	PORT_DIPSETTING(    0x80, "Manual Payout SW" )
+	PORT_DIPNAME(0x01, 0x01, "State")
+	PORT_DIPSETTING(0x00, "Keyboard Test")
+	PORT_DIPSETTING(0x01, "Play")
+	PORT_DIPNAME(0x02, 0x00, "Remote")
+	PORT_DIPSETTING(0x00, "10 Points/Pulse")
+	PORT_DIPSETTING(0x02, "100 Points/Pulse")
+	PORT_DIPNAME(0x04, 0x00, DEF_STR(Coin_A))
+	PORT_DIPSETTING(0x00, "5 Points/Coin")
+	PORT_DIPSETTING(0x04, "10 Points/Coin")
+	PORT_DIPNAME(0x08, 0x00, DEF_STR(Coin_B))
+	PORT_DIPSETTING(0x00, "5 Points/Coin")
+	PORT_DIPSETTING(0x08, "10 Points/Coin")
+	PORT_DIPNAME(0x10, 0x00, DEF_STR(Unknown))
+	PORT_DIPSETTING(0x00, DEF_STR(Off))
+	PORT_DIPSETTING(0x10, DEF_STR(On))
+	PORT_DIPNAME(0x20, 0x00, "Joker")
+	PORT_DIPSETTING(0x00, "With Joker")
+	PORT_DIPSETTING(0x20, "Without Joker")
+	PORT_DIPNAME(0x40, 0x00, "Hold")
+	PORT_DIPSETTING(0x00, "Auto Hold")
+	PORT_DIPSETTING(0x40, "No Auto Hold")
+	PORT_DIPNAME(0x80, 0x00, "Payout")
+	PORT_DIPSETTING(0x00, "Hopper")
+	PORT_DIPSETTING(0x80, "Manual Payout SW")
 INPUT_PORTS_END
 
 /* Graphics Layouts */
@@ -564,33 +562,33 @@ static const gfx_layout charlayout =
 	8,
 	0x1000,
 	4,
-	{ 0, 4, 0x8000*8, 0x8000*8+4 },
+	{ 0, 4, 0x8000 * 8, 0x8000 * 8 + 4 },
 	{ 3, 2, 1, 0 },
-	{ 0*8, 1*8, 2*8, 3*8, 4*8, 5*8, 6*8, 7*8 },
-	8*4*2
+	{ 0 * 8, 1 * 8, 2 * 8, 3 * 8, 4 * 8, 5 * 8, 6 * 8, 7 * 8 },
+	8 * 4 * 2
 };
 
 static const gfx_layout magiccrd_charlayout =
 {
-    4,
+	4,
 	8,
 	0x2000,
 	2,
 	{ 0, 4 },
 	{ 3, 2, 1, 0 },
-	{ 0*8, 1*8, 2*8, 3*8, 4*8, 5*8, 6*8, 7*8 },
-	8*4*2
+	{ 0 * 8, 1 * 8, 2 * 8, 3 * 8, 4 * 8, 5 * 8, 6 * 8, 7 * 8 },
+	8 * 4 * 2
 };
 
 static const gfx_layout magicrd2_charlayout =
 {
-	4,8,
-	RGN_FRAC(1,2),
+	4, 8,
+	RGN_FRAC(1, 2),
 	4,
-	{ RGN_FRAC(0,2), RGN_FRAC(0,2) + 4, RGN_FRAC(1,2), RGN_FRAC(1,2) + 4 },
+	{ RGN_FRAC(0, 2), RGN_FRAC(0, 2) + 4, RGN_FRAC(1, 2), RGN_FRAC(1, 2) + 4 },
 	{ 3, 2, 1, 0 },
-	{ 0*8, 1*8, 2*8, 3*8, 4*8, 5*8, 6*8, 7*8 },
-	8*4*2
+	{ 0 * 8, 1 * 8, 2 * 8, 3 * 8, 4 * 8, 5 * 8, 6 * 8, 7 * 8 },
+	8 * 4 * 2
 };
 
 /* Graphics Decode Information */
@@ -618,7 +616,7 @@ static const gfx_decode magiccrd_gfxdecodeinfo[] =
 /**
  * The colors are stored in the bipolar color PROM in the format GGBBBRRR
  */
-static PALETTE_INIT( magicrd2 )
+static PALETTE_INIT(magicrd2)
 {
 	static const int resistances_rb[3] = { 1000, 470, 220 };
 	static const int resistances_g[2] = { 470, 220 };
@@ -626,12 +624,11 @@ static PALETTE_INIT( magicrd2 )
 	int i;
 
 	compute_resistor_weights(0, 255, -1.0,
-			3, resistances_rb, weights_r, 100, 0,
-			3, resistances_rb, weights_b, 100, 0,
-			2, resistances_g, weights_g, 100, 0);
+		3, resistances_rb, weights_r, 100, 0,
+		3, resistances_rb, weights_b, 100, 0,
+		2, resistances_g, weights_g, 100, 0);
 
-	for (i = 0; i < 0x100; i++)
-	{
+	for (i = 0; i < 0x100; i++) {
 		int bit0, bit1, bit2;
 		int r, g, b;
 
@@ -673,13 +670,13 @@ static const pia6821_interface pia1_intf =
 
 static struct AY8910interface ay8910_intf =
 {
-	0,	/* portA in */
-	0,	/* portB in */
-	funworld_lamp_a_w,	/* portA out */
-	funworld_lamp_b_w	/* portB out */
+	0, /* portA in */
+	0, /* portB in */
+	funworld_lamp_a_w, /* portA out */
+	funworld_lamp_b_w /* portB out */
 };
 
-static NVRAM_HANDLER( magiccrd )
+static NVRAM_HANDLER(magiccrd)
 {
 	if (read_or_write || file)
 		nvram_handler_generic_0fill(file, read_or_write);
@@ -690,9 +687,9 @@ static NVRAM_HANDLER( magiccrd )
 
 /* Machine Drivers */
 
-static MACHINE_DRIVER_START( funworld )
+static MACHINE_DRIVER_START(funworld)
 	/* basic machine hardware */
-	MDRV_CPU_ADD_TAG("main", M65SC02, 3000000)	/* ??? */
+	MDRV_CPU_ADD_TAG("main", M65SC02, 3000000) /* ??? */
 	MDRV_CPU_PROGRAM_MAP(funworld_map, 0)
 	MDRV_CPU_VBLANK_INT(nmi_line_pulse, 1)
 
@@ -703,8 +700,8 @@ static MACHINE_DRIVER_START( funworld )
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	MDRV_SCREEN_SIZE(96*4, 30*8) /* 124x30 */
-	MDRV_VISIBLE_AREA(0*4, 96*4-1, 0*8, 29*8-1) /* 96x29 */
+	MDRV_SCREEN_SIZE(96 * 4, 30 * 8) /* 124x30 */
+	MDRV_VISIBLE_AREA(0 * 4, 96 * 4 - 1, 0 * 8, 29 * 8 - 1) /* 96x29 */
 
 	MDRV_GFXDECODE(gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(16)
@@ -716,19 +713,19 @@ static MACHINE_DRIVER_START( funworld )
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
-	MDRV_SOUND_ADD(AY8910, 4000000)	/* ??? */
+	MDRV_SOUND_ADD(AY8910, 4000000) /* ??? */
 	MDRV_SOUND_CONFIG(ay8910_intf)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
 MACHINE_DRIVER_END
 
-static MACHINE_DRIVER_START( bonuscrd )
+static MACHINE_DRIVER_START(bonuscrd)
 	MDRV_IMPORT_FROM(funworld)
 
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(bonuscrd_map, 0)
 MACHINE_DRIVER_END
 
-static MACHINE_DRIVER_START( jollypkr )
+static MACHINE_DRIVER_START(jollypkr)
 	MDRV_IMPORT_FROM(funworld)
 
 	MDRV_CPU_MODIFY("main")
@@ -738,7 +735,7 @@ static MACHINE_DRIVER_START( jollypkr )
 	MDRV_VIDEO_START(jollypkr)
 MACHINE_DRIVER_END
 
-static MACHINE_DRIVER_START( magiccrd )
+static MACHINE_DRIVER_START(magiccrd)
 	MDRV_IMPORT_FROM(funworld)
 
 	MDRV_NVRAM_HANDLER(magiccrd)
@@ -746,8 +743,8 @@ static MACHINE_DRIVER_START( magiccrd )
 	MDRV_CPU_REPLACE("main", M65C02, 3000000) /* ??? */
 	MDRV_CPU_PROGRAM_MAP(magiccrd_map, 0)
 
-	MDRV_SCREEN_SIZE(112*4, 34*8) /* 123x36 */
-	MDRV_VISIBLE_AREA(0*4, 112*4-1, 0*8, 34*8-1) /* 112x34 */
+	MDRV_SCREEN_SIZE(112 * 4, 34 * 8) /* 123x36 */
+	MDRV_VISIBLE_AREA(0 * 4, 112 * 4 - 1, 0 * 8, 34 * 8 - 1) /* 112x34 */
 
 	MDRV_GFXDECODE(magicrd2_gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(0x100)
@@ -756,7 +753,7 @@ static MACHINE_DRIVER_START( magiccrd )
 	MDRV_VIDEO_START(magiccrd)
 MACHINE_DRIVER_END
 
-static MACHINE_DRIVER_START( cuoreuno )
+static MACHINE_DRIVER_START(cuoreuno)
 	MDRV_IMPORT_FROM(funworld)
 
 	MDRV_CPU_REPLACE("main", M65C02, 2000000) /* original cpu = R65C02P2 (2mhz) */
@@ -770,137 +767,137 @@ MACHINE_DRIVER_END
 
 /* ROMs */
 
-ROM_START( jollycrd )
-	ROM_REGION( 0x10000, REGION_CPU1, 0 )
-	ROM_LOAD( "jolycard.run", 0x8000, 0x8000, CRC(f531dd10) SHA1(969191fbfeff4349afef619d9241ef5186e6d57f) )
+ROM_START(jollycrd)
+	ROM_REGION(0x10000, REGION_CPU1, 0)
+	ROM_LOAD("jolycard.run", 0x8000, 0x8000, CRC(f531dd10) SHA1(969191fbfeff4349afef619d9241ef5186e6d57f))
 
-	ROM_REGION( 0x10000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "jolycard.ch1", 0x0000, 0x8000, CRC(0f24f39d) SHA1(ac1f6a8a4a2a37cbc0d45c15187b33c25371bffb) )
-	ROM_LOAD( "jolycard.ch2", 0x8000, 0x8000, CRC(c512b103) SHA1(1f4e78e97855afaf0332fb75e1b5571aafd01c29) )
+	ROM_REGION(0x10000, REGION_GFX1, ROMREGION_DISPOSE)
+	ROM_LOAD("jolycard.ch1", 0x0000, 0x8000, CRC(0f24f39d) SHA1(ac1f6a8a4a2a37cbc0d45c15187b33c25371bffb))
+	ROM_LOAD("jolycard.ch2", 0x8000, 0x8000, CRC(c512b103) SHA1(1f4e78e97855afaf0332fb75e1b5571aafd01c29))
 ROM_END
 
-ROM_START( jolycdcr )
-	ROM_REGION( 0x10000, REGION_CPU1, 0 )
-	ROM_LOAD( "jollypkr.003", 0x8000, 0x8000, CRC(ea7340b4) SHA1(7dd468f28a488a4781521809d06db1d7917048ad) )
+ROM_START(jolycdcr)
+	ROM_REGION(0x10000, REGION_CPU1, 0)
+	ROM_LOAD("jollypkr.003", 0x8000, 0x8000, CRC(ea7340b4) SHA1(7dd468f28a488a4781521809d06db1d7917048ad))
 
-	ROM_REGION( 0x10000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "jolycard.ch1", 0x0000, 0x8000, CRC(0f24f39d) SHA1(ac1f6a8a4a2a37cbc0d45c15187b33c25371bffb) )
-	ROM_LOAD( "jolycard.ch2", 0x8000, 0x8000, CRC(c512b103) SHA1(1f4e78e97855afaf0332fb75e1b5571aafd01c29) )
+	ROM_REGION(0x10000, REGION_GFX1, ROMREGION_DISPOSE)
+	ROM_LOAD("jolycard.ch1", 0x0000, 0x8000, CRC(0f24f39d) SHA1(ac1f6a8a4a2a37cbc0d45c15187b33c25371bffb))
+	ROM_LOAD("jolycard.ch2", 0x8000, 0x8000, CRC(c512b103) SHA1(1f4e78e97855afaf0332fb75e1b5571aafd01c29))
 ROM_END
 
-ROM_START( jolycdit )
-	ROM_REGION( 0x10000, REGION_CPU1, 0 )
-	ROM_LOAD( "jn.bin", 0x8000, 0x8000, CRC(6ae00ed0) SHA1(5921c2882aeb5eadd0e04a477fa505ad35e9d98c) )
+ROM_START(jolycdit)
+	ROM_REGION(0x10000, REGION_CPU1, 0)
+	ROM_LOAD("jn.bin", 0x8000, 0x8000, CRC(6ae00ed0) SHA1(5921c2882aeb5eadd0e04a477fa505ad35e9d98c))
 
-	ROM_REGION( 0x10000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "1.bin", 0x0000, 0x8000, CRC(43bcb2df) SHA1(5022bc3a0b852a7cd433e25c3c90a720e6328261) )
-	ROM_LOAD( "2.bin", 0x8000, 0x8000, CRC(46805150) SHA1(63687ac44f6ace6d8924b2629536bcc7d3979ed2) )
+	ROM_REGION(0x10000, REGION_GFX1, ROMREGION_DISPOSE)
+	ROM_LOAD("1.bin", 0x0000, 0x8000, CRC(43bcb2df) SHA1(5022bc3a0b852a7cd433e25c3c90a720e6328261))
+	ROM_LOAD("2.bin", 0x8000, 0x8000, CRC(46805150) SHA1(63687ac44f6ace6d8924b2629536bcc7d3979ed2))
 ROM_END
 
-ROM_START( jolycdat )
-	ROM_REGION( 0x10000, REGION_CPU1, 0 )
-	ROM_LOAD( "bonucard.cpu", 0x4000, 0x4000, CRC(da342100) SHA1(451fa6074aad19e9efd148c3d18115a20a3d344a) )
-	ROM_CONTINUE(			  0xc000, 0x4000 )
-	ROM_RELOAD( 			  0x8000, 0x4000 )
+ROM_START(jolycdat)
+	ROM_REGION(0x10000, REGION_CPU1, 0)
+	ROM_LOAD("bonucard.cpu", 0x4000, 0x4000, CRC(da342100) SHA1(451fa6074aad19e9efd148c3d18115a20a3d344a))
+	ROM_CONTINUE(0xc000, 0x4000)
+	ROM_RELOAD(0x8000, 0x4000)
 
-	ROM_REGION( 0x10000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "jolycard.ch1", 0x0000, 0x8000, CRC(0f24f39d) SHA1(ac1f6a8a4a2a37cbc0d45c15187b33c25371bffb) )
-	ROM_LOAD( "jolycard.ch2", 0x8000, 0x8000, CRC(c512b103) SHA1(1f4e78e97855afaf0332fb75e1b5571aafd01c29) )
+	ROM_REGION(0x10000, REGION_GFX1, ROMREGION_DISPOSE)
+	ROM_LOAD("jolycard.ch1", 0x0000, 0x8000, CRC(0f24f39d) SHA1(ac1f6a8a4a2a37cbc0d45c15187b33c25371bffb))
+	ROM_LOAD("jolycard.ch2", 0x8000, 0x8000, CRC(c512b103) SHA1(1f4e78e97855afaf0332fb75e1b5571aafd01c29))
 ROM_END
 
-ROM_START( jolycdab )
-	ROM_REGION( 0x10000, REGION_CPU1, 0 )
-	ROM_LOAD( "ig1poker.run", 0x8000, 0x8000, CRC(c96e6542) SHA1(ed6c0cf9fe8597dba9149b2225320d8d9c39219a) )
-	ROM_RELOAD(				  0x4000, 0x4000 )
+ROM_START(jolycdab)
+	ROM_REGION(0x10000, REGION_CPU1, 0)
+	ROM_LOAD("ig1poker.run", 0x8000, 0x8000, CRC(c96e6542) SHA1(ed6c0cf9fe8597dba9149b2225320d8d9c39219a))
+	ROM_RELOAD(0x4000, 0x4000)
 
-	ROM_REGION( 0x10000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "jn1poker.ch1", 0x0000, 0x8000, CRC(d0a87f58) SHA1(6b7925557c4e40a1ebe52ecd14391cdd5e00b59a) )
-	ROM_LOAD( "jn1poker.ch2", 0x8000, 0x8000, CRC(8d78e43d) SHA1(15c60f8e0cd88518b0dc72b92aff6d8d4b2149cf) )
+	ROM_REGION(0x10000, REGION_GFX1, ROMREGION_DISPOSE)
+	ROM_LOAD("jn1poker.ch1", 0x0000, 0x8000, CRC(d0a87f58) SHA1(6b7925557c4e40a1ebe52ecd14391cdd5e00b59a))
+	ROM_LOAD("jn1poker.ch2", 0x8000, 0x8000, CRC(8d78e43d) SHA1(15c60f8e0cd88518b0dc72b92aff6d8d4b2149cf))
 ROM_END
 
-ROM_START( bigdeal )
-	ROM_REGION( 0x10000, REGION_CPU1, 0 )
-	ROM_LOAD( "poker4.001", 0x8000, 0x8000, CRC(bb0198c1) SHA1(6e7d42beb5723a4368ae3788f83b448f86e5653d) )
+ROM_START(bigdeal)
+	ROM_REGION(0x10000, REGION_CPU1, 0)
+	ROM_LOAD("poker4.001", 0x8000, 0x8000, CRC(bb0198c1) SHA1(6e7d42beb5723a4368ae3788f83b448f86e5653d))
 
-	ROM_REGION( 0x10000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "poker4.002", 0x0000, 0x8000, CRC(5f4e12d8) SHA1(014b2364879faaf4922cdb82ee07692389f20c2d) )
-	ROM_LOAD( "poker4.003", 0x8000, 0x8000, CRC(8c33a15f) SHA1(a1c8451c99a23eeffaedb21d1a1b69f54629f8ab) )
+	ROM_REGION(0x10000, REGION_GFX1, ROMREGION_DISPOSE)
+	ROM_LOAD("poker4.002", 0x0000, 0x8000, CRC(5f4e12d8) SHA1(014b2364879faaf4922cdb82ee07692389f20c2d))
+	ROM_LOAD("poker4.003", 0x8000, 0x8000, CRC(8c33a15f) SHA1(a1c8451c99a23eeffaedb21d1a1b69f54629f8ab))
 ROM_END
 
-ROM_START( bigdealb )
-	ROM_REGION( 0x10000, REGION_CPU1, 0 )
-	ROM_LOAD( "poker8.003", 0x8000, 0x8000, CRC(09c93745) SHA1(a64e96ef3489bc37c2c642f49e62cfef371de6f1) )
+ROM_START(bigdealb)
+	ROM_REGION(0x10000, REGION_CPU1, 0)
+	ROM_LOAD("poker8.003", 0x8000, 0x8000, CRC(09c93745) SHA1(a64e96ef3489bc37c2c642f49e62cfef371de6f1))
 
-	ROM_REGION( 0x10000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "poker4.002", 0x0000, 0x8000, CRC(5f4e12d8) SHA1(014b2364879faaf4922cdb82ee07692389f20c2d) )
-	ROM_LOAD( "poker4.003", 0x8000, 0x8000, CRC(8c33a15f) SHA1(a1c8451c99a23eeffaedb21d1a1b69f54629f8ab) )
+	ROM_REGION(0x10000, REGION_GFX1, ROMREGION_DISPOSE)
+	ROM_LOAD("poker4.002", 0x0000, 0x8000, CRC(5f4e12d8) SHA1(014b2364879faaf4922cdb82ee07692389f20c2d))
+	ROM_LOAD("poker4.003", 0x8000, 0x8000, CRC(8c33a15f) SHA1(a1c8451c99a23eeffaedb21d1a1b69f54629f8ab))
 ROM_END
 
-ROM_START( cuoreuno )
-	ROM_REGION( 0x10000, REGION_CPU1, 0 )
-	ROM_LOAD( "cuore1a.u2", 0x8000, 0x8000, CRC(6e112184) SHA1(283ac534fc1cb33d11bbdf3447630333f2fc957f) )
+ROM_START(cuoreuno)
+	ROM_REGION(0x10000, REGION_CPU1, 0)
+	ROM_LOAD("cuore1a.u2", 0x8000, 0x8000, CRC(6e112184) SHA1(283ac534fc1cb33d11bbdf3447630333f2fc957f))
 
-	ROM_REGION( 0x10000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "cuore1b.u21", 0x0000, 0x8000, CRC(14eca2b8) SHA1(35cba415800c6cd3e6ed9946057f33510ad2bfc9) )
-	ROM_LOAD( "cuore1c.u22", 0x8000, 0x8000, CRC(253fac84) SHA1(1ad104ab8e8d73df6397a840a4b26565b245d7a3) )
+	ROM_REGION(0x10000, REGION_GFX1, ROMREGION_DISPOSE)
+	ROM_LOAD("cuore1b.u21", 0x0000, 0x8000, CRC(14eca2b8) SHA1(35cba415800c6cd3e6ed9946057f33510ad2bfc9))
+	ROM_LOAD("cuore1c.u22", 0x8000, 0x8000, CRC(253fac84) SHA1(1ad104ab8e8d73df6397a840a4b26565b245d7a3))
 ROM_END
 
-ROM_START( elephfam )
-	ROM_REGION( 0x18000, REGION_CPU1, 0 )
-	ROM_LOAD( "eleph_a.u2", 0x8000, 0x10000, CRC(8392b842) SHA1(74c850c734ca8174167b2f826b9b1ac902669392) )
+ROM_START(elephfam)
+	ROM_REGION(0x18000, REGION_CPU1, 0)
+	ROM_LOAD("eleph_a.u2", 0x8000, 0x10000, CRC(8392b842) SHA1(74c850c734ca8174167b2f826b9b1ac902669392))
 
-	ROM_REGION( 0x20000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "eleph_c.u22", 0x0000, 0x10000, CRC(4b909bf3) SHA1(a822b12126bc58af6d3f999ab2117370015a039b) )
-	ROM_LOAD( "eleph_b.u21", 0x10000, 0x10000, CRC(e3612670) SHA1(beb65f7d2bd6d7bc68cfd876af51910cf6417bd0) )
+	ROM_REGION(0x20000, REGION_GFX1, ROMREGION_DISPOSE)
+	ROM_LOAD("eleph_c.u22", 0x0000, 0x10000, CRC(4b909bf3) SHA1(a822b12126bc58af6d3f999ab2117370015a039b))
+	ROM_LOAD("eleph_b.u21", 0x10000, 0x10000, CRC(e3612670) SHA1(beb65f7d2bd6d7bc68cfd876af51910cf6417bd0))
 ROM_END
 
-ROM_START( royalcrd )
-	ROM_REGION( 0x10000, REGION_CPU1, 0 )
-	ROM_LOAD( "r2.bin", 0x8000, 0x8000, CRC(25dfe0dc) SHA1(1a857a910d0c34b6b5bfc2b6ea2e08ed8ed0cae0) )
+ROM_START(royalcrd)
+	ROM_REGION(0x10000, REGION_CPU1, 0)
+	ROM_LOAD("r2.bin", 0x8000, 0x8000, CRC(25dfe0dc) SHA1(1a857a910d0c34b6b5bfc2b6ea2e08ed8ed0cae0))
 
-	ROM_REGION( 0x10000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "1.bin", 0x0000, 0x8000, CRC(41f7a0b3) SHA1(9aff2b8832d2a4f868daa9849a0bfe5e44f88fc0) )
-	ROM_LOAD( "2.bin", 0x8000, 0x8000, CRC(85e77661) SHA1(7d7a765c1bfcfeb9eb91d2519b22d734f20eab24) )
+	ROM_REGION(0x10000, REGION_GFX1, ROMREGION_DISPOSE)
+	ROM_LOAD("1.bin", 0x0000, 0x8000, CRC(41f7a0b3) SHA1(9aff2b8832d2a4f868daa9849a0bfe5e44f88fc0))
+	ROM_LOAD("2.bin", 0x8000, 0x8000, CRC(85e77661) SHA1(7d7a765c1bfcfeb9eb91d2519b22d734f20eab24))
 
-	ROM_REGION( 0x0200, REGION_PROMS, 0 )
-	ROM_LOAD( "n82s147.bin",    0x0000, 0x0200, CRC(8bc86f48) SHA1(4c677ab9314a1f571e35104b22659e6811aeb194) )
+	ROM_REGION(0x0200, REGION_PROMS, 0)
+	ROM_LOAD("n82s147.bin", 0x0000, 0x0200, CRC(8bc86f48) SHA1(4c677ab9314a1f571e35104b22659e6811aeb194))
 ROM_END
 
-ROM_START( royalcdb )
-	ROM_REGION( 0x18000, REGION_CPU1, 0 )
-	ROM_LOAD( "rc.bin", 0x8000, 0x10000, CRC(8a9a6dd6) SHA1(04c3f9f17d5404ac1414c51ef8f930df54530e72) )
+ROM_START(royalcdb)
+	ROM_REGION(0x18000, REGION_CPU1, 0)
+	ROM_LOAD("rc.bin", 0x8000, 0x10000, CRC(8a9a6dd6) SHA1(04c3f9f17d5404ac1414c51ef8f930df54530e72))
 
-	ROM_REGION( 0x20000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "1a.bin", 0x0000, 0x10000, CRC(8a66f22c) SHA1(67d6e8f8f5a0fd979dc498ba2cc67cf707ccdf95) )
-	ROM_LOAD( "2a.bin", 0x10000, 0x10000, CRC(3af71cf8) SHA1(3a0ce0d0abebf386573c5936545dada1d3558e55) )
+	ROM_REGION(0x20000, REGION_GFX1, ROMREGION_DISPOSE)
+	ROM_LOAD("1a.bin", 0x0000, 0x10000, CRC(8a66f22c) SHA1(67d6e8f8f5a0fd979dc498ba2cc67cf707ccdf95))
+	ROM_LOAD("2a.bin", 0x10000, 0x10000, CRC(3af71cf8) SHA1(3a0ce0d0abebf386573c5936545dada1d3558e55))
 
-	ROM_REGION( 0x0200, REGION_PROMS, 0 )
-	ROM_LOAD( "n82s147.bin",    0x0000, 0x0200, CRC(8bc86f48) SHA1(4c677ab9314a1f571e35104b22659e6811aeb194) )
+	ROM_REGION(0x0200, REGION_PROMS, 0)
+	ROM_LOAD("n82s147.bin", 0x0000, 0x0200, CRC(8bc86f48) SHA1(4c677ab9314a1f571e35104b22659e6811aeb194))
 ROM_END
 
-ROM_START( magicrd2 )
-	ROM_REGION( 0x18000, REGION_CPU1, 0 )
-    ROM_LOAD( "magicard.004", 0x0000, 0x8000,  CRC(f6e948b8) SHA1(7d5983015a508ab135ccbf69b7f3c526c229e3ef) ) /* only last 16kbyte visible? */
-	ROM_LOAD( "magicard.01",  0x8000, 0x10000, CRC(c94767d4) SHA1(171ac946bdf2575f9e4a31e534a8e641597af519) ) /* 1ST AND 2ND HALF IDENTICAL */
+ROM_START(magicrd2)
+	ROM_REGION(0x18000, REGION_CPU1, 0)
+	ROM_LOAD("magicard.004", 0x0000, 0x8000, CRC(f6e948b8) SHA1(7d5983015a508ab135ccbf69b7f3c526c229e3ef)) /* only last 16kbyte visible? */
+	ROM_LOAD("magicard.01", 0x8000, 0x10000, CRC(c94767d4) SHA1(171ac946bdf2575f9e4a31e534a8e641597af519)) /* 1ST AND 2ND HALF IDENTICAL */
 
-	ROM_REGION( 0x10000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "mc2gr2.bin",   0x0000, 0x8000, CRC(733da697) SHA1(45122c64d5a371ec91cecc67b7faf179078e714d) )
-	ROM_LOAD( "mc2gr1.bin",   0x8000, 0x8000, CRC(2406b8d2) SHA1(e9d7a25562fd5adee351d7ef6ba02fff6aab021a) )
+	ROM_REGION(0x10000, REGION_GFX1, ROMREGION_DISPOSE)
+	ROM_LOAD("mc2gr2.bin", 0x0000, 0x8000, CRC(733da697) SHA1(45122c64d5a371ec91cecc67b7faf179078e714d))
+	ROM_LOAD("mc2gr1.bin", 0x8000, 0x8000, CRC(2406b8d2) SHA1(e9d7a25562fd5adee351d7ef6ba02fff6aab021a))
 
-	ROM_REGION( 0x0800, REGION_USER1, 0 ) /* default NVRAM */
-	ROM_LOAD( "magicrd2_nvram.bin", 0x0000, 0x0800, CRC(343b3162) SHA1(1524959dbbc0c6d7c5c3a4a6b20976382cfbe88f) )
+	ROM_REGION(0x0800, REGION_USER1, 0) /* default NVRAM */
+	ROM_LOAD("magicrd2_nvram.bin", 0x0000, 0x0800, CRC(343b3162) SHA1(1524959dbbc0c6d7c5c3a4a6b20976382cfbe88f))
 
-	ROM_REGION( 0x0200, REGION_PROMS, 0 )
-	ROM_LOAD( "mc2-82s147.bin", 0x0000, 0x0200, CRC(aa91cc35) SHA1(79f9a755441500e618c4183f524f969fffd44100) )
+	ROM_REGION(0x0200, REGION_PROMS, 0)
+	ROM_LOAD("mc2-82s147.bin", 0x0000, 0x0200, CRC(aa91cc35) SHA1(79f9a755441500e618c4183f524f969fffd44100))
 
-	ROM_REGION( 0x0200, REGION_USER2, 0 )
-	ROM_LOAD( "gal16v8uni.bin", 0x0000, 0x0117, CRC(b81d7e0a) SHA1(7fef0b2bcea931a830d38ae0f1102434cf281d2d) )  /* Universal GAL */
+	ROM_REGION(0x0200, REGION_USER2, 0)
+	ROM_LOAD("gal16v8uni.bin", 0x0000, 0x0117, CRC(b81d7e0a) SHA1(7fef0b2bcea931a830d38ae0f1102434cf281d2d)) /* Universal GAL */
 ROM_END
 
 /**
  * Driver Initialization
  */
-static DRIVER_INIT( funworld )
+static DRIVER_INIT(funworld)
 {
 	pia_config(0, PIA_STANDARD_ORDERING, &pia0_intf);
 	pia_config(1, PIA_STANDARD_ORDERING, &pia1_intf);
@@ -909,15 +906,16 @@ static DRIVER_INIT( funworld )
 /* Game Drivers */
 
 /* YEAR  NAME      PARENT    MACHINE   INPUT     INIT            COMPANY        FULLNAME */
-GAME( 1985, jollycrd, 0,        funworld, funworld, funworld, ROT0, "TAB-Austria", "Jolly Card (Austria)", GAME_WRONG_COLORS )
-GAME( 1993, jolycdcr, jollycrd, jollypkr, funworld, funworld, ROT0, "Soft Design", "Jolly Card (Croatia)", GAME_WRONG_COLORS )
-GAME( 199?, jolycdit, jollycrd, funworld, funworld, funworld, ROT0, "bootleg?",    "Jolly Card (Italia, bad dump?)", GAME_WRONG_COLORS | GAME_NOT_WORKING )
-GAME( 1986, jolycdat, jollycrd, bonuscrd, funworld, funworld, ROT0, "Fun World",   "Jolly Card (Austria, Fun World)", GAME_WRONG_COLORS )
-GAME( 1990, jolycdab, jollycrd, funworld, funworld, funworld, ROT0, "Inter Games", "Jolly Card (Austria, Fun World, bootleg)", GAME_WRONG_COLORS | GAME_NOT_WORKING )
-GAME( 1986, bigdeal,  0,        bonuscrd, funworld, funworld, ROT0, "Fun World",   "Big Deal (Hungary, set 1)", GAME_WRONG_COLORS )
-GAME( 1986, bigdealb, bigdeal,  bonuscrd, funworld, funworld, ROT0, "Fun World",   "Big Deal (Hungary, set 2)", GAME_WRONG_COLORS )
-GAME( 1997, cuoreuno, 0,        cuoreuno, funworld, funworld, ROT0, "bootleg?",    "Cuore Uno (Italia)", GAME_WRONG_COLORS | GAME_NOT_WORKING )
-GAME( 1997, elephfam, 0,        cuoreuno, funworld, funworld, ROT0, "bootleg?",    "Elephant Family (Italia)", GAME_WRONG_COLORS | GAME_NOT_WORKING )
-GAME( 1991, royalcrd, 0,        funworld, funworld, funworld, ROT0, "TAB-Austria", "Royal Card (Austria, set 1)", GAME_WRONG_COLORS | GAME_NOT_WORKING )
-GAME( 1991, royalcdb, royalcrd, funworld, funworld, funworld, ROT0, "TAB-Austria", "Royal Card (Austria, set 2)", GAME_WRONG_COLORS | GAME_NOT_WORKING )
-GAME( 1996, magicrd2, 0,        magiccrd, magiccrd, funworld, ROT0, "Impera",      "Magic Card II (Bulgarian)", 0 )
+GAME(1985, jollycrd, 0, funworld, funworld, funworld, ROT0, "TAB-Austria", "Jolly Card (Austria)", GAME_WRONG_COLORS)
+GAME(1993, jolycdcr, jollycrd, jollypkr, funworld, funworld, ROT0, "Soft Design", "Jolly Card (Croatia)", GAME_WRONG_COLORS)
+GAME(199 ? , jolycdit, jollycrd, funworld, funworld, funworld, ROT0, "bootleg?", "Jolly Card (Italia, bad dump?)", GAME_WRONG_COLORS | GAME_NOT_WORKING)
+GAME(1986, jolycdat, jollycrd, bonuscrd, funworld, funworld, ROT0, "Fun World", "Jolly Card (Austria, Fun World)", GAME_WRONG_COLORS)
+GAME(1990, jolycdab, jollycrd, funworld, funworld, funworld, ROT0, "Inter Games", "Jolly Card (Austria, Fun World, bootleg)", GAME_WRONG_COLORS | GAME_NOT_WORKING)
+GAME(1986, bigdeal, 0, bonuscrd, funworld, funworld, ROT0, "Fun World", "Big Deal (Hungary, set 1)", GAME_WRONG_COLORS)
+GAME(1986, bigdealb, bigdeal, bonuscrd, funworld, funworld, ROT0, "Fun World", "Big Deal (Hungary, set 2)", GAME_WRONG_COLORS)
+GAME(1997, cuoreuno, 0, cuoreuno, funworld, funworld, ROT0, "bootleg?", "Cuore Uno (Italia)", GAME_WRONG_COLORS | GAME_NOT_WORKING)
+GAME(1997, elephfam, 0, cuoreuno, funworld, funworld, ROT0, "bootleg?", "Elephant Family (Italia)", GAME_WRONG_COLORS | GAME_NOT_WORKING)
+GAME(1991, royalcrd, 0, funworld, funworld, funworld, ROT0, "TAB-Austria", "Royal Card (Austria, set 1)", GAME_WRONG_COLORS | GAME_NOT_WORKING)
+GAME(1991, royalcdb, royalcrd, funworld, funworld, funworld, ROT0, "TAB-Austria", "Royal Card (Austria, set 2)", GAME_WRONG_COLORS | GAME_NOT_WORKING)
+GAME(1996, magicrd2, 0, magiccrd, magiccrd, funworld, ROT0, "Impera", "Magic Card II (Bulgarian)", 0)
+

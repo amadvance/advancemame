@@ -26,16 +26,15 @@
 
 #include "driver.h"
 
-
-UINT8 *pacland_videoram,*pacland_videoram2,*pacland_spriteram;
+UINT8* pacland_videoram, * pacland_videoram2, * pacland_spriteram;
 
 static int palette_bank;
-static const UINT8 *pacland_color_prom;
+static const UINT8* pacland_color_prom;
 
-static tilemap *bg_tilemap, *fg_tilemap;
-static mame_bitmap *sprite_bitmap,*fg_bitmap;
+static tilemap* bg_tilemap, * fg_tilemap;
+static mame_bitmap* sprite_bitmap, * fg_bitmap;
 
-static int scroll0,scroll1;
+static int scroll0, scroll1;
 
 /**
  * Convert the color PROMs.
@@ -64,12 +63,11 @@ static int scroll0,scroll1;
 static void switch_palette(void)
 {
 	int i;
-	const UINT8 *color_prom = pacland_color_prom + 256 * palette_bank;
+	const UINT8* color_prom = pacland_color_prom + 256 * palette_bank;
 
-	for (i = 0;i < 256;i++)
-	{
-		int bit0,bit1,bit2,bit3;
-		int r,g,b;
+	for (i = 0; i < 256; i++) {
+		int bit0, bit1, bit2, bit3;
+		int r, g, b;
 
 		bit0 = (color_prom[0] >> 0) & 0x01;
 		bit1 = (color_prom[0] >> 1) & 0x01;
@@ -89,41 +87,37 @@ static void switch_palette(void)
 
 		color_prom++;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 	}
 }
 
-PALETTE_INIT( pacland )
+PALETTE_INIT(pacland)
 {
 	int i;
-	#define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
+#define COLOR(gfxn, offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
 
-
-	pacland_color_prom = color_prom;	/* we'll need this later */
+	pacland_color_prom = color_prom; /* we'll need this later */
 	/* skip the palette data, it will be initialized later */
 	color_prom += 2 * 0x400;
 	/* color_prom now points to the beginning of the lookup table */
 
 	/* Foreground */
-	for (i = 0;i < 0x400;i++)
-		COLOR(0,i) = *(color_prom++);
+	for (i = 0; i < 0x400; i++)
+		COLOR(0, i) = *(color_prom++);
 
 	/* Background */
-	for (i = 0;i < 0x400;i++)
-		COLOR(1,i) = *(color_prom++);
+	for (i = 0; i < 0x400; i++)
+		COLOR(1, i) = *(color_prom++);
 
 	/* Sprites */
-	for (i = 0;i < 0x400;i++)
-	{
-		COLOR(2,i) = *(color_prom++);
-		COLOR(2,i + 0x400) = (COLOR(2,i) < 0x80) ? 0x7f : 0xff;	/* for high priority mask (round 19) */
+	for (i = 0; i < 0x400; i++) {
+		COLOR(2, i) = *(color_prom++);
+		COLOR(2, i + 0x400) = (COLOR(2, i) < 0x80) ? 0x7f : 0xff; /* for high priority mask (round 19) */
 	}
 
 	palette_bank = 0;
 	switch_palette();
 }
-
-
 
 static void get_bg_tile_info(int tile_index)
 {
@@ -149,18 +143,16 @@ static void get_fg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, flags);
 }
 
-
-
 /**
  * Start the video hardware emulation.
  */
-VIDEO_START( pacland )
+VIDEO_START(pacland)
 {
-	fg_bitmap = auto_bitmap_alloc(Machine->drv->screen_width,Machine->drv->screen_height);
-	sprite_bitmap = auto_bitmap_alloc(Machine->drv->screen_width,Machine->drv->screen_height);
+	fg_bitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
+	sprite_bitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
 
-	bg_tilemap = tilemap_create(get_bg_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,           8,8,64,32);
-	fg_tilemap = tilemap_create(get_fg_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT_COLOR,8,8,64,32);
+	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 64, 32);
+	fg_tilemap = tilemap_create(get_fg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT_COLOR, 8, 8, 64, 32);
 
 	if (!fg_bitmap || !sprite_bitmap || !bg_tilemap || !fg_tilemap)
 		return 1;
@@ -175,107 +167,94 @@ VIDEO_START( pacland )
 	return 0;
 }
 
-
-
-WRITE8_HANDLER( pacland_videoram_w )
+WRITE8_HANDLER(pacland_videoram_w)
 {
-	if (pacland_videoram[offset] != data)
-	{
+	if (pacland_videoram[offset] != data) {
 		pacland_videoram[offset] = data;
 		tilemap_mark_tile_dirty(fg_tilemap, offset / 2);
 	}
 }
 
-WRITE8_HANDLER( pacland_videoram2_w )
+WRITE8_HANDLER(pacland_videoram2_w)
 {
-	if (pacland_videoram2[offset] != data)
-	{
+	if (pacland_videoram2[offset] != data) {
 		pacland_videoram2[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset / 2);
 	}
 }
 
-WRITE8_HANDLER( pacland_scroll0_w )
+WRITE8_HANDLER(pacland_scroll0_w)
 {
 	scroll0 = data + 256 * offset;
 }
 
-WRITE8_HANDLER( pacland_scroll1_w )
+WRITE8_HANDLER(pacland_scroll1_w)
 {
 	scroll1 = data + 256 * offset;
 }
 
-WRITE8_HANDLER( pacland_bankswitch_w )
+WRITE8_HANDLER(pacland_bankswitch_w)
 {
 	int bankaddress;
-	UINT8 *RAM = memory_region(REGION_CPU1);
+	UINT8* RAM = memory_region(REGION_CPU1);
 
 	bankaddress = 0x10000 + ((data & 0x07) << 13);
-	memory_set_bankptr(1,&RAM[bankaddress]);
+	memory_set_bankptr(1, &RAM[bankaddress]);
 
-
-	if (palette_bank != ((data & 0x18) >> 3))
-	{
+	if (palette_bank != ((data & 0x18) >> 3)) {
 		palette_bank = (data & 0x18) >> 3;
 		switch_palette();
 	}
 }
 
-
-
 /**
  * The sprite generator IC is the same as Mappy
  */
-static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int draw_mask )
+static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect, int draw_mask)
 {
 	int offs;
 
-	for (offs = 0;offs < 0x80;offs += 2)
-	{
+	for (offs = 0; offs < 0x80; offs += 2) {
 		static int gfx_offs[2][2] =
 		{
 			{ 0, 1 },
 			{ 2, 3 }
 		};
 		int sprite = spriteram[offs] + ((spriteram_3[offs] & 0x80) << 1);
-		int color = (spriteram[offs+1] & 0x3f) + draw_mask * 64;
-		int sx = (spriteram_2[offs+1]) + 0x100*(spriteram_3[offs+1] & 1) - 47;
+		int color = (spriteram[offs + 1] & 0x3f) + draw_mask * 64;
+		int sx = (spriteram_2[offs + 1]) + 0x100 * (spriteram_3[offs + 1] & 1) - 47;
 		int sy = 256 - spriteram_2[offs] + 9;
 		int flipx = (spriteram_3[offs] & 0x01);
 		int flipy = (spriteram_3[offs] & 0x02) >> 1;
 		int sizex = (spriteram_3[offs] & 0x04) >> 2;
 		int sizey = (spriteram_3[offs] & 0x08) >> 3;
-		int x,y;
+		int x, y;
 
 		sprite &= ~sizex;
 		sprite &= ~(sizey << 1);
 
-		if (flip_screen)
-		{
+		if (flip_screen) {
 			flipx ^= 1;
 			flipy ^= 1;
 		}
 
 		sy -= 16 * sizey;
-		sy = (sy & 0xff) - 32;	/* fix wraparound */
+		sy = (sy & 0xff) - 32; /* fix wraparound */
 
-		for (y = 0;y <= sizey;y++)
-		{
-			for (x = 0;x <= sizex;x++)
-			{
-				drawgfx(bitmap,Machine->gfx[2],
+		for (y = 0; y <= sizey; y++) {
+			for (x = 0; x <= sizex; x++) {
+				drawgfx(bitmap, Machine->gfx[2],
 					sprite + gfx_offs[y ^ (sizey * flipy)][x ^ (sizex * flipx)],
 					color,
-					flipx,flipy,
-					sx + 16*x,sy + 16*y,
-					cliprect,TRANSPARENCY_COLOR,0xff);
+					flipx, flipy,
+					sx + 16 * x, sy + 16 * y,
+					cliprect, TRANSPARENCY_COLOR, 0xff);
 			}
 		}
 	}
 }
 
-
-static void draw_fg( mame_bitmap *bitmap, const rectangle *cliprect, int priority )
+static void draw_fg(mame_bitmap* bitmap, const rectangle* cliprect, int priority)
 {
 	/* clear temp bitmap using color 0x7f */
 	fillbitmap(fg_bitmap, 0x7f, cliprect);
@@ -290,15 +269,14 @@ static void draw_fg( mame_bitmap *bitmap, const rectangle *cliprect, int priorit
 	copybitmap(bitmap, fg_bitmap, 0, 0, 0, 0, cliprect, TRANSPARENCY_COLOR, 0x7f);
 }
 
-
-VIDEO_UPDATE( pacland )
+VIDEO_UPDATE(pacland)
 {
-	int x,y,pen;
+	int x, y, pen;
 	int row;
 
 	for (row = 5; row < 29; row++)
-		tilemap_set_scrollx(fg_tilemap, row, flip_screen ? scroll0-7 : scroll0);
-	tilemap_set_scrollx(bg_tilemap, 0, flip_screen ? scroll1-4 : scroll1-3);
+		tilemap_set_scrollx(fg_tilemap, row, flip_screen ? scroll0 - 7 : scroll0);
+	tilemap_set_scrollx(bg_tilemap, 0, flip_screen ? scroll1 - 4 : scroll1 - 3);
 
 	/* draw background */
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
@@ -316,13 +294,12 @@ VIDEO_UPDATE( pacland )
 	draw_fg(bitmap, cliprect, 1);
 
 	/* sprite colors >=0xf0 still have priority over that */
-	for (y = 0;y < sprite_bitmap->height;y++)
-	{
-		for (x = 0;x < sprite_bitmap->width;x++)
-		{
-			pen = read_pixel(sprite_bitmap,x,y);
+	for (y = 0; y < sprite_bitmap->height; y++) {
+		for (x = 0; x < sprite_bitmap->width; x++) {
+			pen = read_pixel(sprite_bitmap, x, y);
 			if (pen >= 0xf0)
-				plot_pixel(bitmap,x,y,pen);
+				plot_pixel(bitmap, x, y, pen);
 		}
 	}
 }
+

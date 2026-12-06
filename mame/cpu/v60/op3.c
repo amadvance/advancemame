@@ -3,15 +3,15 @@
 static UINT32 opINCB(void) /* TRUSTED */
 {
 	UINT8 appb;
-	modAdd=PC+1;
-	modDim=0;
+	modAdd = PC + 1;
+	modDim = 0;
 
-	amLength1=ReadAMAddress();
+	amLength1 = ReadAMAddress();
 
 	if (amFlag)
-		appb=(UINT8)v60.reg[amOut];
+		appb = (UINT8)v60.reg[amOut];
 	else
-		appb=MemRead8(amOut);
+		appb = MemRead8(amOut);
 
 	ADDB(appb, 1);
 
@@ -20,21 +20,21 @@ static UINT32 opINCB(void) /* TRUSTED */
 	else
 		MemWrite8(amOut, appb);
 
-	return amLength1+1;
+	return amLength1 + 1;
 }
 
 static UINT32 opINCH(void) /* TRUSTED */
 {
 	UINT16 apph;
-	modAdd=PC+1;
-	modDim=1;
+	modAdd = PC + 1;
+	modDim = 1;
 
-	amLength1=ReadAMAddress();
+	amLength1 = ReadAMAddress();
 
 	if (amFlag)
-		apph=(UINT16)v60.reg[amOut];
+		apph = (UINT16)v60.reg[amOut];
 	else
-		apph=MemRead16(amOut);
+		apph = MemRead16(amOut);
 
 	ADDW(apph, 1);
 
@@ -43,44 +43,44 @@ static UINT32 opINCH(void) /* TRUSTED */
 	else
 		MemWrite16(amOut, apph);
 
-	return amLength1+1;
+	return amLength1 + 1;
 }
 
 static UINT32 opINCW(void) /* TRUSTED */
 {
 	UINT32 appw;
-	modAdd=PC+1;
-	modDim=2;
+	modAdd = PC + 1;
+	modDim = 2;
 
-	amLength1=ReadAMAddress();
+	amLength1 = ReadAMAddress();
 
 	if (amFlag)
-		appw=v60.reg[amOut];
+		appw = v60.reg[amOut];
 	else
-		appw=MemRead32(amOut);
+		appw = MemRead32(amOut);
 
 	ADDL(appw, 1);
 
 	if (amFlag)
-		v60.reg[amOut]=appw;
+		v60.reg[amOut] = appw;
 	else
-		MemWrite32(amOut,appw);
+		MemWrite32(amOut, appw);
 
-	return amLength1+1;
+	return amLength1 + 1;
 }
 
 static UINT32 opDECB(void) /* TRUSTED */
 {
 	UINT8 appb;
-	modAdd=PC+1;
-	modDim=0;
+	modAdd = PC + 1;
+	modDim = 0;
 
-	amLength1=ReadAMAddress();
+	amLength1 = ReadAMAddress();
 
 	if (amFlag)
-		appb=(UINT8)v60.reg[amOut];
+		appb = (UINT8)v60.reg[amOut];
 	else
-		appb=MemRead8(amOut);
+		appb = MemRead8(amOut);
 
 	SUBB(appb, 1);
 
@@ -89,21 +89,21 @@ static UINT32 opDECB(void) /* TRUSTED */
 	else
 		MemWrite8(amOut, appb);
 
-	return amLength1+1;
+	return amLength1 + 1;
 }
 
 static UINT32 opDECH(void) /* TRUSTED */
 {
 	UINT16 apph;
-	modAdd=PC+1;
-	modDim=1;
+	modAdd = PC + 1;
+	modDim = 1;
 
-	amLength1=ReadAMAddress();
+	amLength1 = ReadAMAddress();
 
 	if (amFlag)
-		apph=(UINT16)v60.reg[amOut];
+		apph = (UINT16)v60.reg[amOut];
 	else
-		apph=MemRead16(amOut);
+		apph = MemRead16(amOut);
 
 	SUBW(apph, 1);
 
@@ -112,45 +112,45 @@ static UINT32 opDECH(void) /* TRUSTED */
 	else
 		MemWrite16(amOut, apph);
 
-	return amLength1+1;
+	return amLength1 + 1;
 }
 
 static UINT32 opDECW(void) /* TRUSTED */
 {
 	UINT32 appw;
-	modAdd=PC+1;
-	modDim=2;
+	modAdd = PC + 1;
+	modDim = 2;
 
-	amLength1=ReadAMAddress();
+	amLength1 = ReadAMAddress();
 
 	if (amFlag)
-		appw=v60.reg[amOut];
+		appw = v60.reg[amOut];
 	else
-		appw=MemRead32(amOut);
+		appw = MemRead32(amOut);
 
 	SUBL(appw, 1);
 
 	if (amFlag)
-		v60.reg[amOut]=appw;
+		v60.reg[amOut] = appw;
 	else
-		MemWrite32(amOut,appw);
+		MemWrite32(amOut, appw);
 
-	return amLength1+1;
+	return amLength1 + 1;
 }
 
 static UINT32 opJMP(void) /* TRUSTED */
 {
-	modAdd=PC+1;
-	modDim=0;
+	modAdd = PC + 1;
+	modDim = 0;
 
 	/* Read the address of the operand */
 	ReadAMAddress();
 
 	/* It cannot be a register!! */
-	assert(amFlag==0);
+	assert(amFlag == 0);
 
 	/* Jump there */
-	PC=amOut;
+	PC = amOut;
 	ChangePC(PC);
 
 	return 0;
@@ -158,33 +158,33 @@ static UINT32 opJMP(void) /* TRUSTED */
 
 static UINT32 opJSR(void) /* TRUSTED */
 {
-	modAdd=PC + 1;
-	modDim=0;
+	modAdd = PC + 1;
+	modDim = 0;
 
 	/* Read the address of the operand */
-	amLength1=ReadAMAddress();
+	amLength1 = ReadAMAddress();
 
 	/* It cannot be a register!! */
-	assert(amFlag==0);
+	assert(amFlag == 0);
 
 	/* Save NextPC into the stack */
 	SP -= 4;
 	MemWrite32(SP, PC + amLength1 + 1);
 
 	/* Jump there */
-	PC=amOut;
+	PC = amOut;
 	ChangePC(PC);
 
 	return 0;
 }
 
-static UINT32 opPREPARE(void)	/* somewhat TRUSTED */
+static UINT32 opPREPARE(void) /* somewhat TRUSTED */
 {
-	modAdd=PC+1;
-	modDim=2;
+	modAdd = PC + 1;
+	modDim = 2;
 
 	/* Read the operand */
-	amLength1=ReadAM();
+	amLength1 = ReadAM();
 
 	/* step 1: save frame pointer on the stack */
 	SP -= 4;
@@ -201,20 +201,20 @@ static UINT32 opPREPARE(void)	/* somewhat TRUSTED */
 
 static UINT32 opRET(void) /* TRUSTED */
 {
-	modAdd=PC + 1;
-	modDim=2;
+	modAdd = PC + 1;
+	modDim = 2;
 
 	/* Read the operand */
 	ReadAM();
 
 	/* Read return address from stack */
-	PC=MemRead32(SP);
-	SP+=4;
+	PC = MemRead32(SP);
+	SP += 4;
 	ChangePC(PC);
 
 	/* Restore AP from stack */
-	AP=MemRead32(SP);
-	SP+=4;
+	AP = MemRead32(SP);
+	SP += 4;
 
 	/* Skip stack frame */
 	SP += amOut;
@@ -226,62 +226,61 @@ static UINT32 opTRAP(void)
 {
 	UINT32 oldPSW;
 
-	modAdd=PC + 1;
-	modDim=0;
+	modAdd = PC + 1;
+	modDim = 0;
 
 	/* Read the operand */
-	amLength1=ReadAM();
+	amLength1 = ReadAM();
 
 	/* Normalize the flags */
 	NORMALIZEFLAGS();
 
-	switch ((amOut >> 4) & 0xF)
-	{
-	case 0:
-		if (!_OV) return amLength1+1;
+	switch ((amOut >> 4) & 0xF) {
+	case 0 :
+		if (!_OV) return amLength1 + 1;
 		else break;
-	case 1:
-		if (_OV) return amLength1+1;
+	case 1 :
+		if (_OV) return amLength1 + 1;
 		else break;
-	case 2:
-		if (!_CY) return amLength1+1;
+	case 2 :
+		if (!_CY) return amLength1 + 1;
 		else break;
-	case 3:
-		if (_CY) return amLength1+1;
+	case 3 :
+		if (_CY) return amLength1 + 1;
 		else break;
-	case 4:
-		if (!_Z) return amLength1+1;
+	case 4 :
+		if (!_Z) return amLength1 + 1;
 		else break;
-	case 5:
-		if (_Z) return amLength1+1;
+	case 5 :
+		if (_Z) return amLength1 + 1;
 		else break;
-	case 6:
-		if (!(_CY | _Z)) return amLength1+1;
+	case 6 :
+		if (!(_CY | _Z)) return amLength1 + 1;
 		else break;
-	case 7:
-		if ((_CY | _Z)) return amLength1+1;
+	case 7 :
+		if ((_CY | _Z)) return amLength1 + 1;
 		else break;
-	case 8:
-		if (!_S) return amLength1+1;
+	case 8 :
+		if (!_S) return amLength1 + 1;
 		else break;
-	case 9:
-		if (_S) return amLength1+1;
+	case 9 :
+		if (_S) return amLength1 + 1;
 		else break;
-	case 10:
+	case 10 :
 		break;
-	case 11:
-		return amLength1+1;
-	case 12:
-		if (!(_S^_OV)) return amLength1+1;
+	case 11 :
+		return amLength1 + 1;
+	case 12 :
+		if (!(_S ^ _OV)) return amLength1 + 1;
 		else break;
-	case 13:
-		if ((_S^_OV)) return amLength1+1;
+	case 13 :
+		if ((_S ^ _OV)) return amLength1 + 1;
 		else break;
-	case 14:
-		if (!((_S^_OV)|_Z)) return amLength1+1;
+	case 14 :
+		if (!((_S ^ _OV) | _Z)) return amLength1 + 1;
 		else break;
-	case 15:
-		if (((_S^_OV)|_Z)) return amLength1+1;
+	case 15 :
+		if (((_S ^ _OV) | _Z)) return amLength1 + 1;
 		else break;
 	}
 
@@ -289,7 +288,7 @@ static UINT32 opTRAP(void)
 
 	/* Issue the software trap with interrupts */
 	SP -= 4;
-	MemWrite32(SP, EXCEPTION_CODE_AND_SIZE(0x3000 + 0x100 * (amOut&0xF), 4));
+	MemWrite32(SP, EXCEPTION_CODE_AND_SIZE(0x3000 + 0x100 * (amOut & 0xF), 4));
 
 	SP -= 4;
 	MemWrite32(SP, oldPSW);
@@ -297,7 +296,7 @@ static UINT32 opTRAP(void)
 	SP -= 4;
 	MemWrite32(SP, PC + amLength1 + 1);
 
-	PC = GETINTVECT(48 + (amOut&0xF));
+	PC = GETINTVECT(48 + (amOut & 0xF));
 	ChangePC(PC);
 
 	return 0;
@@ -306,8 +305,8 @@ static UINT32 opTRAP(void)
 static UINT32 opRETIU(void) /* TRUSTED */
 {
 	UINT32 newPSW;
-	modAdd=PC + 1;
-	modDim=1;
+	modAdd = PC + 1;
+	modDim = 1;
 
 	/* Read the operand */
 	ReadAM();
@@ -332,8 +331,8 @@ static UINT32 opRETIS(void)
 {
 	UINT32 newPSW;
 
-	modAdd=PC + 1;
-	modDim=1;
+	modAdd = PC + 1;
+	modDim = 1;
 
 	/* Read the operand */
 	ReadAM();
@@ -359,8 +358,8 @@ static UINT32 opSTTASK(void)
 	int i;
 	UINT32 adr;
 
-	modAdd=PC + 1;
-	modDim=2;
+	modAdd = PC + 1;
+	modDim = 2;
 
 	amLength1 = ReadAM();
 
@@ -371,26 +370,26 @@ static UINT32 opSTTASK(void)
 
 	MemWrite32(adr, TKCW);
 	adr += 4;
-	if(SYCW & 0x100) {
+	if (SYCW & 0x100) {
 		MemWrite32(adr, L0SP);
 		adr += 4;
 	}
-	if(SYCW & 0x200) {
+	if (SYCW & 0x200) {
 		MemWrite32(adr, L1SP);
 		adr += 4;
 	}
-	if(SYCW & 0x400) {
+	if (SYCW & 0x400) {
 		MemWrite32(adr, L2SP);
 		adr += 4;
 	}
-	if(SYCW & 0x800) {
+	if (SYCW & 0x800) {
 		MemWrite32(adr, L3SP);
 		adr += 4;
 	}
 
 	/* 31 registers supported, _not_ 32 */
-	for(i=0; i<31; i++)
-		if(amOut & (1<<i)) {
+	for (i = 0; i < 31; i++)
+		if (amOut & (1 << i)) {
 			MemWrite32(adr, v60.reg[i]);
 			adr += 4;
 		}
@@ -402,12 +401,12 @@ static UINT32 opSTTASK(void)
 
 static UINT32 opGETPSW(void)
 {
-	modAdd=PC + 1;
-	modDim=2;
-	modWriteValW=v60ReadPSW();
+	modAdd = PC + 1;
+	modDim = 2;
+	modWriteValW = v60ReadPSW();
 
 	/* Write PSW to the operand */
-	amLength1=WriteAM();
+	amLength1 = WriteAM();
 
 	return amLength1 + 1;
 }
@@ -415,37 +414,37 @@ static UINT32 opGETPSW(void)
 static UINT32 opTASI(void)
 {
 	UINT8 appb;
-	modAdd=PC + 1;
-	modDim=0;
+	modAdd = PC + 1;
+	modDim = 0;
 
 	/* Load the address of the operand */
-	amLength1=ReadAMAddress();
+	amLength1 = ReadAMAddress();
 
 	/* Load UINT8 from the address */
 	if (amFlag)
-		appb=(UINT8)v60.reg[amOut&0x1F];
+		appb = (UINT8)v60.reg[amOut & 0x1F];
 	else
-		appb=MemRead8(amOut);
+		appb = MemRead8(amOut);
 
 	/* Set the flags for SUB appb,FF */
 	SUBB(appb, 0xff);
 
 	/* Write FF in the operand */
 	if (amFlag)
-		SETREG8(v60.reg[amOut&0x1F], 0xFF);
+		SETREG8(v60.reg[amOut & 0x1F], 0xFF);
 	else
-		MemWrite8(amOut,0xFF);
+		MemWrite8(amOut, 0xFF);
 
 	return amLength1 + 1;
 }
 
 static UINT32 opCLRTLB(void)
 {
-	modAdd=PC+1;
-	modDim=2;
+	modAdd = PC + 1;
+	modDim = 2;
 
 	/* Read the operand */
-	amLength1=ReadAM();
+	amLength1 = ReadAM();
 
 	/* @@@ TLB not yet emulated */
 
@@ -456,21 +455,19 @@ static UINT32 opPOPM(void)
 {
 	int i;
 
-	modAdd=PC+1;
-	modDim=2;
+	modAdd = PC + 1;
+	modDim = 2;
 
 	/* Read the bit register list */
-	amLength1=ReadAM();
+	amLength1 = ReadAM();
 
-	for (i=0;i<31;i++)
-		if (amOut & (1<<i))
-		{
+	for (i = 0; i < 31; i++)
+		if (amOut & (1 << i)) {
 			v60.reg[i] = MemRead32(SP);
 			SP += 4;
 		}
 
-	if (amOut & (1<<31))
-	{
+	if (amOut & (1 << 31)) {
 		v60WritePSW((v60ReadPSW() & 0xffff0000) | MemRead16(SP));
 		SP += 4;
 	}
@@ -482,36 +479,33 @@ static UINT32 opPUSHM(void)
 {
 	int i;
 
-	modAdd=PC+1;
-	modDim=2;
+	modAdd = PC + 1;
+	modDim = 2;
 
 	/* Read the bit register list */
-	amLength1=ReadAM();
+	amLength1 = ReadAM();
 
-	if (amOut & (1<<31))
-	{
+	if (amOut & (1 << 31)) {
 		SP -= 4;
-		MemWrite32(SP,v60ReadPSW());
+		MemWrite32(SP, v60ReadPSW());
 	}
 
-	for (i=0;i<31;i++)
-		if (amOut & (1<<(30-i)))
-		{
+	for (i = 0; i < 31; i++)
+		if (amOut & (1 << (30 - i))) {
 			SP -= 4;
-			MemWrite32(SP,v60.reg[(30-i)]);
+			MemWrite32(SP, v60.reg[(30 - i)]);
 		}
-
 
 	return amLength1 + 1;
 }
 
 static UINT32 opTESTB(void) /* TRUSTED */
 {
-	modAdd=PC+1;
-	modDim=0;
+	modAdd = PC + 1;
+	modDim = 0;
 
 	/* Read the operand */
-	amLength1=ReadAM();
+	amLength1 = ReadAM();
 
 	_Z = (amOut == 0);
 	_S = ((amOut & 0x80) != 0);
@@ -523,11 +517,11 @@ static UINT32 opTESTB(void) /* TRUSTED */
 
 static UINT32 opTESTH(void) /* TRUSTED */
 {
-	modAdd=PC+1;
-	modDim=1;
+	modAdd = PC + 1;
+	modDim = 1;
 
 	/* Read the operand */
-	amLength1=ReadAM();
+	amLength1 = ReadAM();
 
 	_Z = (amOut == 0);
 	_S = ((amOut & 0x8000) != 0);
@@ -539,11 +533,11 @@ static UINT32 opTESTH(void) /* TRUSTED */
 
 static UINT32 opTESTW(void) /* TRUSTED */
 {
-	modAdd=PC+1;
-	modDim=2;
+	modAdd = PC + 1;
+	modDim = 2;
 
 	/* Read the operand */
-	amLength1=ReadAM();
+	amLength1 = ReadAM();
 
 	_Z = (amOut == 0);
 	_S = ((amOut & 0x80000000) != 0);
@@ -555,93 +549,93 @@ static UINT32 opTESTW(void) /* TRUSTED */
 
 static UINT32 opPUSH(void)
 {
-	modAdd=PC+1;
-	modDim=2;
+	modAdd = PC + 1;
+	modDim = 2;
 
-	amLength1=ReadAM();
+	amLength1 = ReadAM();
 
-	SP-=4;
-	MemWrite32(SP,amOut);
+	SP -= 4;
+	MemWrite32(SP, amOut);
 
 	return amLength1 + 1;
 }
 
 static UINT32 opPOP(void)
 {
-	modAdd=PC+1;
-	modDim=2;
-	modWriteValW=MemRead32(SP);
-	SP+=4;
-	amLength1=WriteAM();
+	modAdd = PC + 1;
+	modDim = 2;
+	modWriteValW = MemRead32(SP);
+	SP += 4;
+	amLength1 = WriteAM();
 
 	return amLength1 + 1;
 }
 
+static UINT32 opINCB_0(void) { modM = 0; return opINCB(); }
+static UINT32 opINCB_1(void) { modM = 1; return opINCB(); }
+static UINT32 opINCH_0(void) { modM = 0; return opINCH(); }
+static UINT32 opINCH_1(void) { modM = 1; return opINCH(); }
+static UINT32 opINCW_0(void) { modM = 0; return opINCW(); }
+static UINT32 opINCW_1(void) { modM = 1; return opINCW(); }
 
-static UINT32 opINCB_0(void) { modM=0; return opINCB(); }
-static UINT32 opINCB_1(void) { modM=1; return opINCB(); }
-static UINT32 opINCH_0(void) { modM=0; return opINCH(); }
-static UINT32 opINCH_1(void) { modM=1; return opINCH(); }
-static UINT32 opINCW_0(void) { modM=0; return opINCW(); }
-static UINT32 opINCW_1(void) { modM=1; return opINCW(); }
+static UINT32 opDECB_0(void) { modM = 0; return opDECB(); }
+static UINT32 opDECB_1(void) { modM = 1; return opDECB(); }
+static UINT32 opDECH_0(void) { modM = 0; return opDECH(); }
+static UINT32 opDECH_1(void) { modM = 1; return opDECH(); }
+static UINT32 opDECW_0(void) { modM = 0; return opDECW(); }
+static UINT32 opDECW_1(void) { modM = 1; return opDECW(); }
 
-static UINT32 opDECB_0(void) { modM=0; return opDECB(); }
-static UINT32 opDECB_1(void) { modM=1; return opDECB(); }
-static UINT32 opDECH_0(void) { modM=0; return opDECH(); }
-static UINT32 opDECH_1(void) { modM=1; return opDECH(); }
-static UINT32 opDECW_0(void) { modM=0; return opDECW(); }
-static UINT32 opDECW_1(void) { modM=1; return opDECW(); }
+static UINT32 opJMP_0(void) { modM = 0; return opJMP(); }
+static UINT32 opJMP_1(void) { modM = 1; return opJMP(); }
 
-static UINT32 opJMP_0(void) { modM=0; return opJMP(); }
-static UINT32 opJMP_1(void) { modM=1; return opJMP(); }
+static UINT32 opJSR_0(void) { modM = 0; return opJSR(); }
+static UINT32 opJSR_1(void) { modM = 1; return opJSR(); }
 
-static UINT32 opJSR_0(void) { modM=0; return opJSR(); }
-static UINT32 opJSR_1(void) { modM=1; return opJSR(); }
+static UINT32 opPREPARE_0(void) { modM = 0; return opPREPARE(); }
+static UINT32 opPREPARE_1(void) { modM = 1; return opPREPARE(); }
 
-static UINT32 opPREPARE_0(void) { modM=0; return opPREPARE(); }
-static UINT32 opPREPARE_1(void) { modM=1; return opPREPARE(); }
+static UINT32 opRET_0(void) { modM = 0; return opRET(); }
+static UINT32 opRET_1(void) { modM = 1; return opRET(); }
 
-static UINT32 opRET_0(void) { modM=0; return opRET(); }
-static UINT32 opRET_1(void) { modM=1; return opRET(); }
+static UINT32 opTRAP_0(void) { modM = 0; return opTRAP(); }
+static UINT32 opTRAP_1(void) { modM = 1; return opTRAP(); }
 
-static UINT32 opTRAP_0(void) { modM=0; return opTRAP(); }
-static UINT32 opTRAP_1(void) { modM=1; return opTRAP(); }
+static UINT32 opRETIU_0(void) { modM = 0; return opRETIU(); }
+static UINT32 opRETIU_1(void) { modM = 1; return opRETIU(); }
 
-static UINT32 opRETIU_0(void) { modM=0; return opRETIU(); }
-static UINT32 opRETIU_1(void) { modM=1; return opRETIU(); }
+static UINT32 opRETIS_0(void) { modM = 0; return opRETIS(); }
+static UINT32 opRETIS_1(void) { modM = 1; return opRETIS(); }
 
-static UINT32 opRETIS_0(void) { modM=0; return opRETIS(); }
-static UINT32 opRETIS_1(void) { modM=1; return opRETIS(); }
+static UINT32 opGETPSW_0(void) { modM = 0; return opGETPSW(); }
+static UINT32 opGETPSW_1(void) { modM = 1; return opGETPSW(); }
 
-static UINT32 opGETPSW_0(void) { modM=0; return opGETPSW(); }
-static UINT32 opGETPSW_1(void) { modM=1; return opGETPSW(); }
+static UINT32 opTASI_0(void) { modM = 0; return opTASI(); }
+static UINT32 opTASI_1(void) { modM = 1; return opTASI(); }
 
-static UINT32 opTASI_0(void) { modM=0; return opTASI(); }
-static UINT32 opTASI_1(void) { modM=1; return opTASI(); }
+static UINT32 opCLRTLB_0(void) { modM = 0; return opCLRTLB(); }
+static UINT32 opCLRTLB_1(void) { modM = 1; return opCLRTLB(); }
 
-static UINT32 opCLRTLB_0(void) { modM=0; return opCLRTLB(); }
-static UINT32 opCLRTLB_1(void) { modM=1; return opCLRTLB(); }
+static UINT32 opPOPM_0(void) { modM = 0; return opPOPM(); }
+static UINT32 opPOPM_1(void) { modM = 1; return opPOPM(); }
 
-static UINT32 opPOPM_0(void) { modM=0; return opPOPM(); }
-static UINT32 opPOPM_1(void) { modM=1; return opPOPM(); }
+static UINT32 opPUSHM_0(void) { modM = 0; return opPUSHM(); }
+static UINT32 opPUSHM_1(void) { modM = 1; return opPUSHM(); }
 
-static UINT32 opPUSHM_0(void) { modM=0; return opPUSHM(); }
-static UINT32 opPUSHM_1(void) { modM=1; return opPUSHM(); }
+static UINT32 opTESTB_0(void) { modM = 0; return opTESTB(); }
+static UINT32 opTESTB_1(void) { modM = 1; return opTESTB(); }
 
-static UINT32 opTESTB_0(void) { modM=0; return opTESTB(); }
-static UINT32 opTESTB_1(void) { modM=1; return opTESTB(); }
+static UINT32 opTESTH_0(void) { modM = 0; return opTESTH(); }
+static UINT32 opTESTH_1(void) { modM = 1; return opTESTH(); }
 
-static UINT32 opTESTH_0(void) { modM=0; return opTESTH(); }
-static UINT32 opTESTH_1(void) { modM=1; return opTESTH(); }
+static UINT32 opTESTW_0(void) { modM = 0; return opTESTW(); }
+static UINT32 opTESTW_1(void) { modM = 1; return opTESTW(); }
 
-static UINT32 opTESTW_0(void) { modM=0; return opTESTW(); }
-static UINT32 opTESTW_1(void) { modM=1; return opTESTW(); }
+static UINT32 opPUSH_0(void) { modM = 0; return opPUSH(); }
+static UINT32 opPUSH_1(void) { modM = 1; return opPUSH(); }
 
-static UINT32 opPUSH_0(void) { modM=0; return opPUSH(); }
-static UINT32 opPUSH_1(void) { modM=1; return opPUSH(); }
+static UINT32 opPOP_0(void) { modM = 0; return opPOP(); }
+static UINT32 opPOP_1(void) { modM = 1; return opPOP(); }
 
-static UINT32 opPOP_0(void) { modM=0; return opPOP(); }
-static UINT32 opPOP_1(void) { modM=1; return opPOP(); }
+static UINT32 opSTTASK_0(void) { modM = 0; return opSTTASK(); }
+static UINT32 opSTTASK_1(void) { modM = 1; return opSTTASK(); }
 
-static UINT32 opSTTASK_0(void) { modM=0; return opSTTASK(); }
-static UINT32 opSTTASK_1(void) { modM=1; return opSTTASK(); }

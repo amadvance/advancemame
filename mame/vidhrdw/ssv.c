@@ -137,105 +137,107 @@
 
 int shadow_pen_mask, shadow_pen_shift;
 
-void ssv_drawgfx(	mame_bitmap *bitmap, const gfx_element *gfx,
-					unsigned int code,unsigned int color,int flipx,int flipy,int x0,int y0,
-					const rectangle *cliprect, int shadow	)
+void ssv_drawgfx(mame_bitmap* bitmap, const gfx_element* gfx,
+	unsigned int code, unsigned int color, int flipx, int flipy, int x0, int y0,
+	const rectangle* cliprect, int shadow)
 {
-	UINT8 *source, *addr, pen;
-	UINT16 *dest;
+	UINT8* source, * addr, pen;
+	UINT16* dest;
 	int sx, x1, dx;
 	int sy, y1, dy;
 
-	addr	=	(code  % gfx->total_elements) * gfx->char_modulo + gfx->gfxdata;
-	color	=	gfx->color_granularity * (color % gfx->total_colors);
+	addr = (code % gfx->total_elements) * gfx->char_modulo + gfx->gfxdata;
+	color = gfx->color_granularity * (color % gfx->total_colors);
 
-	if ( flipx )	{	x1 = x0-1;				x0 += gfx->width-1;		dx = -1;	}
-	else			{	x1 = x0 + gfx->width;							dx =  1;	}
-
-	if ( flipy )	{	y1 = y0-1;				y0 += gfx->height-1;	dy = -1;	}
-	else			{	y1 = y0 + gfx->height;							dy =  1;	}
-
-#define SSV_DRAWGFX(SETPIXELCOLOR)												\
-	for ( sy = y0; sy != y1; sy += dy )											\
-	{																			\
-		if ( sy >= cliprect->min_y && sy <= cliprect->max_y )					\
-		{																		\
-			source	=	addr;													\
-			dest	=	(UINT16 *)bitmap->line[sy];								\
-																				\
-			for ( sx = x0; sx != x1; sx += dx )									\
-			{																	\
-				pen = *source++;												\
-																				\
-				if ( pen && sx >= cliprect->min_x && sx <= cliprect->max_x )	\
-					SETPIXELCOLOR												\
-			}																	\
-		}																		\
-																				\
-		addr	+=	gfx->line_modulo;											\
+	if (flipx) {
+		x1 = x0 - 1; x0 += gfx->width - 1; dx = -1;
+	} else {
+		x1 = x0 + gfx->width; dx = 1;
 	}
 
-	if (shadow)
-	{
-		SSV_DRAWGFX( { dest[sx] = ((dest[sx] & shadow_pen_mask) | (pen << shadow_pen_shift)) & 0x7fff; } )
+	if (flipy) {
+		y1 = y0 - 1; y0 += gfx->height - 1; dy = -1;
+	} else {
+		y1 = y0 + gfx->height; dy = 1;
 	}
-	else
-	{
-		SSV_DRAWGFX( { dest[sx] = (color + pen) & 0x7fff; } )
+
+#define SSV_DRAWGFX(SETPIXELCOLOR) \
+	for ( sy = y0; sy != y1; sy += dy ) \
+	{ \
+		if (sy >= cliprect->min_y && sy <= cliprect->max_y) \
+		{ \
+			source = addr; \
+			dest = (UINT16*)bitmap->line[sy]; \
+ \
+			for ( sx = x0; sx != x1; sx += dx ) \
+			{ \
+				pen = *source++; \
+ \
+				if (pen && sx >= cliprect->min_x && sx <= cliprect->max_x) \
+				SETPIXELCOLOR \
+			} \
+		} \
+ \
+		addr += gfx->line_modulo; \
+	}
+
+	if (shadow) {
+		SSV_DRAWGFX({ dest[sx] = ((dest[sx] & shadow_pen_mask) | (pen << shadow_pen_shift)) & 0x7fff; })
+	} else {
+		SSV_DRAWGFX({ dest[sx] = (color + pen) & 0x7fff; })
 	}
 }
 
-
-VIDEO_START( ssv )
+VIDEO_START(ssv)
 {
 	Machine->gfx[0]->color_granularity = 64; /* 256 colour sprites with palette selectable on 64 colour boundaries */
 
 	return 0;
 }
 
-VIDEO_START( eaglshot )
+VIDEO_START(eaglshot)
 {
-	if ( video_start_ssv() )
+	if (video_start_ssv())
 		return 1;
 
-	eaglshot_gfxram		=	(UINT16*)auto_malloc(16 * 0x40000);
-	eaglshot_dirty_tile	=	(char*)auto_malloc(16 * 0x40000 / (16*8));
+	eaglshot_gfxram = (UINT16*)auto_malloc(16 * 0x40000);
+	eaglshot_dirty_tile = (char*)auto_malloc(16 * 0x40000 / (16 * 8));
 
-	if ( !eaglshot_gfxram || !eaglshot_dirty_tile )
+	if (!eaglshot_gfxram || !eaglshot_dirty_tile)
 		return 1;
 
 	return 0;
 }
 
-static tilemap *gdfs_tmap;
+static tilemap* gdfs_tmap;
 
 static void get_tile_info_0(int tile_index)
 {
 	UINT16 tile = gdfs_tmapram[tile_index];
-	SET_TILE_INFO(3, tile, 0, TILE_FLIPXY( tile >> 14 ));
+	SET_TILE_INFO(3, tile, 0, TILE_FLIPXY(tile >> 14));
 }
 
-WRITE16_HANDLER( gdfs_tmapram_w )
+WRITE16_HANDLER(gdfs_tmapram_w)
 {
-	UINT16 old_data	=	gdfs_tmapram[offset];
-	UINT16 new_data	=	COMBINE_DATA(&gdfs_tmapram[offset]);
-	if (old_data != new_data)	tilemap_mark_tile_dirty(gdfs_tmap, offset);
+	UINT16 old_data = gdfs_tmapram[offset];
+	UINT16 new_data = COMBINE_DATA(&gdfs_tmapram[offset]);
+	if (old_data != new_data) tilemap_mark_tile_dirty(gdfs_tmap, offset);
 }
 
-VIDEO_START( gdfs )
+VIDEO_START(gdfs)
 {
-	if ( video_start_ssv() )
+	if (video_start_ssv())
 		return 1;
 
 	Machine->gfx[2]->color_granularity = 64; /* 256 colour sprites with palette selectable on 64 colour boundaries */
 
-	eaglshot_gfxram		=	(UINT16*)auto_malloc(4 * 0x100000);
-	eaglshot_dirty_tile	=	(char*)auto_malloc(4 * 0x100000 / (16*8));
+	eaglshot_gfxram = (UINT16*)auto_malloc(4 * 0x100000);
+	eaglshot_dirty_tile = (char*)auto_malloc(4 * 0x100000 / (16 * 8));
 
-	gdfs_tmap			=	tilemap_create(	get_tile_info_0, tilemap_scan_rows,
-											TILEMAP_TRANSPARENT, 16,16, 0x100,0x100	);
+	gdfs_tmap = tilemap_create(get_tile_info_0, tilemap_scan_rows,
+			TILEMAP_TRANSPARENT, 16, 16, 0x100, 0x100);
 
-	if ( !eaglshot_gfxram || !eaglshot_dirty_tile || !gdfs_tmap)
+	if (!eaglshot_gfxram || !eaglshot_dirty_tile || !gdfs_tmap)
 		return 1;
 
 	tilemap_set_transparent_pen(gdfs_tmap, 0);
@@ -244,20 +246,20 @@ VIDEO_START( gdfs )
 }
 
 /* Scroll values + CRT controller registers */
-UINT16 *ssv_scroll;
+UINT16* ssv_scroll;
 
 int ssv_raster_enabled;
 static rectangle ssv_clip;
 
-int ssv_special;	/* kludge for hypreac2 */
+int ssv_special; /* kludge for hypreac2 */
 
 int ssv_tile_code[16];
 
 int ssv_sprites_offsx, ssv_sprites_offsy;
 int ssv_tilemap_offsx, ssv_tilemap_offsy;
 
-UINT16 *eaglshot_gfxram, *gdfs_tmapram, *gdfs_tmapscroll;
-char eaglshot_dirty, *eaglshot_dirty_tile;
+UINT16* eaglshot_gfxram, * gdfs_tmapram, * gdfs_tmapscroll;
+char eaglshot_dirty, * eaglshot_dirty_tile;
 
 /**
  * CRT controller, registers that are read
@@ -344,7 +346,7 @@ char eaglshot_dirty, *eaglshot_dirty_tile;
  *             0301 0000 0500 0000 - 0015 5140 0000 0000
  *             03e9      5558  (flip)
  */
-READ16_HANDLER( ssv_vblank_r )
+READ16_HANDLER(ssv_vblank_r)
 {
 	int result = cpu_getvblank() ? 0x3000 : 0;
 	if (ssv_raster_enabled && cpu_gethorzbeampos() >= Machine->visible_area.max_x + 1)
@@ -352,7 +354,7 @@ READ16_HANDLER( ssv_vblank_r )
 	return result;
 }
 
-WRITE16_HANDLER( ssv_scroll_w )
+WRITE16_HANDLER(ssv_scroll_w)
 {
 	/* finish the previous scanlines before changing registers used by raster effects */
 	if (ssv_raster_enabled && ((ssv_scroll[offset] & mem_mask) | (data & ~mem_mask)) != ssv_scroll[offset])
@@ -363,7 +365,7 @@ WRITE16_HANDLER( ssv_scroll_w )
 
 }
 
-WRITE16_HANDLER( paletteram16_xrgb_swap_word_w )
+WRITE16_HANDLER(paletteram16_xrgb_swap_word_w)
 {
 	int r, g, b;
 	UINT16 data0, data1;
@@ -379,7 +381,7 @@ WRITE16_HANDLER( paletteram16_xrgb_swap_word_w )
 	g = data1 >> 8;
 	b = data1 & 0xff;
 
-	palette_set_color(offset>>1, r, g, b);
+	palette_set_color(offset >> 1, r, g, b);
 
 	if (!(Machine->drv->video_attributes & VIDEO_NEEDS_6BITS_PER_GUN))
 		ui_popup("driver should use VIDEO_NEEDS_6BITS_PER_GUN flag");
@@ -559,11 +561,11 @@ WRITE16_HANDLER( paletteram16_xrgb_swap_word_w )
 /**
  * Draw a tilemap sprite
  */
-static void pastelis_draw_row(mame_bitmap *bitmap, int in_sy, int scroll)
+static void pastelis_draw_row(mame_bitmap* bitmap, int in_sy, int scroll)
 {
 	int line, sx, x, realy, code, attr, flipx, flipy, gfx, size, page;
 	int mode, scrollx, scrolly, tileline;
-	UINT16 *tile;
+	UINT16* tile;
 	rectangle clip = ssv_clip;
 
 	scroll &= 7;
@@ -575,27 +577,25 @@ static void pastelis_draw_row(mame_bitmap *bitmap, int in_sy, int scroll)
 	size = 1 << (8 + ((mode & 0xe000) >> 13));
 	gfx = (mode & 0x0100) ? 0 : 1;
 
-	for (line = clip.min_y; line <= clip.max_y; ++line)
-	{
+	for (line = clip.min_y; line <= clip.max_y; ++line) {
 		rectangle row = clip;
 		row.min_y = row.max_y = line;
 		scrollx = ssv_scroll[scroll * 4];
 		scrolly = ssv_scroll[scroll * 4 + 1];
 		page = (scrollx & 0x7fff) / size;
 		/* the raster interrupt changes the vertical origin independently for each player */
-		realy = scrolly + line + (ssv_scroll[0x70/2] & 0x1ff) - (ssv_scroll[0x70/2] & 0x200) + ssv_scroll[0x6a/2] + 2;
+		realy = scrolly + line + (ssv_scroll[0x70 / 2] & 0x1ff) - (ssv_scroll[0x70 / 2] & 0x200) + ssv_scroll[0x6a / 2] + 2;
 		if (mode & 0x1000)
 			scrollx += spriteram16[((mode & 0xff) * 0x200 + (realy & 0x1ff)) & 0x1ffff];
 		x = scrollx;
-		for (sx = -(scrollx & 0xf); sx <= clip.max_x; sx += 16, x += 16)
-		{
+		for (sx = -(scrollx & 0xf); sx <= clip.max_x; sx += 16, x += 16) {
 			tile = &spriteram16[page * size * 4 + ((x & ((size - 1) & ~0xf)) << 2) + ((realy & 0x1f0) >> 3)];
 			attr = tile[1];
 			code = tile[0] + ssv_tile_code[(attr & 0x3c00) >> 10];
 			flipx = (attr & 0x8000) != 0;
 			flipy = (attr & 0x4000) != 0;
-			if ((ssv_scroll[0x74/2] & 0x3000) == 0x1000) flipx = !flipx;
-			if ((ssv_scroll[0x74/2] & 0x6000) == 0x4000) flipy = !flipy;
+			if ((ssv_scroll[0x74 / 2] & 0x3000) == 0x1000) flipx = !flipx;
+			if ((ssv_scroll[0x74 / 2] & 0x6000) == 0x4000) flipy = !flipy;
 			if (flipy ? !(realy & 8) : (realy & 8)) ++code;
 			tileline = realy & 7;
 			ssv_drawgfx(bitmap, Machine->gfx[gfx], code, attr, flipx, flipy,
@@ -604,24 +604,23 @@ static void pastelis_draw_row(mame_bitmap *bitmap, int in_sy, int scroll)
 	}
 }
 
-static void ssv_draw_row(mame_bitmap *bitmap, int sx, int sy, int scroll)
+static void ssv_draw_row(mame_bitmap* bitmap, int sx, int sy, int scroll)
 {
 	rectangle clip;
 	int attr, code, color, mode, size, page, shadow;
 	int x, x1, sx1, flipx, xnum, xstart, xend, xinc;
 	int y, y1, sy1, flipy, ynum, ystart, yend, yinc;
-	UINT16 *s3;
+	UINT16* s3;
 
-	if (ssv_raster_enabled)
-	{
+	if (ssv_raster_enabled) {
 		pastelis_draw_row(bitmap, sy, scroll);
 		return;
 	}
 
-	xnum	=		0x20;		/* width in tiles (screen-wide) */
-	ynum	=		0x8;		/* height in tiles (always 64 pixels?) */
+	xnum = 0x20; /* width in tiles (screen-wide) */
+	ynum = 0x8; /* height in tiles (always 64 pixels?) */
 
-	scroll	&=		0x7;		/* scroll register index */
+	scroll &= 0x7; /* scroll register index */
 
 	/* Sign extend the position */
 	sx = 0;
@@ -632,109 +631,109 @@ static void ssv_draw_row(mame_bitmap *bitmap, int sx, int sy, int scroll)
 	clip.min_x = sx;
 	clip.max_x = sx + xnum * 0x10 - 1;
 	clip.min_y = sy;
-	clip.max_y = sy + ynum * 0x8  - 1;
+	clip.max_y = sy + ynum * 0x8 - 1;
 
 	/* .. and clip it against the visible screen */
 
-	if (clip.min_x > ssv_clip.max_x)	return;
-	if (clip.min_y > ssv_clip.max_y)	return;
+	if (clip.min_x > ssv_clip.max_x) return;
+	if (clip.min_y > ssv_clip.max_y) return;
 
-	if (clip.max_x < ssv_clip.min_x)	return;
-	if (clip.max_y < ssv_clip.min_y)	return;
+	if (clip.max_x < ssv_clip.min_x) return;
+	if (clip.max_y < ssv_clip.min_y) return;
 
-	if (clip.min_x < ssv_clip.min_x)	clip.min_x = ssv_clip.min_x;
-	if (clip.max_x > ssv_clip.max_x)	clip.max_x = ssv_clip.max_x;
+	if (clip.min_x < ssv_clip.min_x) clip.min_x = ssv_clip.min_x;
+	if (clip.max_x > ssv_clip.max_x) clip.max_x = ssv_clip.max_x;
 
-	if (clip.min_y < ssv_clip.min_y)	clip.min_y = ssv_clip.min_y;
-	if (clip.max_y > ssv_clip.max_y)	clip.max_y = ssv_clip.max_y;
+	if (clip.min_y < ssv_clip.min_y) clip.min_y = ssv_clip.min_y;
+	if (clip.max_y > ssv_clip.max_y) clip.max_y = ssv_clip.max_y;
 
 	/* Get the scroll data */
 
-	x		=	ssv_scroll[ scroll * 4 + 0 ];	/* x scroll */
-	y		=	ssv_scroll[ scroll * 4 + 1 ];	/* y scroll */
+	x = ssv_scroll[ scroll * 4 + 0 ]; /* x scroll */
+	y = ssv_scroll[ scroll * 4 + 1 ]; /* y scroll */
 /* ssv_scroll[ scroll * 4 + 2 ];   // ? 0, 05ff, 057f */
-	mode	=	ssv_scroll[ scroll * 4 + 3 ];	/* shadow, depth etc. */
+	mode = ssv_scroll[ scroll * 4 + 3 ]; /* shadow, depth etc. */
 
 	/* How is the background layer disabled ? */
-	if ((mode & 0xe000) == 0)	return;
+	if ((mode & 0xe000) == 0) return;
 
-	shadow	=	(mode & 0x0800);
+	shadow = (mode & 0x0800);
 
 	/*
 	 * Decide the actual size of the tilemap. $200 and $400 pixels
 	 * are the only values actually used AFAIK
 	 */
-	size	=	1 << (8 + ((mode & 0xe000) >> 13));
-	page	=	(x & 0x7fff) / size;
+	size = 1 << (8 + ((mode & 0xe000) >> 13));
+	page = (x & 0x7fff) / size;
 
 	/*
 	 * Given a fixed scroll value, the portion of tilemap displayed changes
 	 * with the sprite postion
 	 */
-	x	+=	sx;
-	y	+=	sy;
+	x += sx;
+	y += sy;
 
 	/* Tweak the scroll values (game specific) */
-	x	+=	ssv_tilemap_offsx;
-	y	+=	ssv_tilemap_offsy;
+	x += ssv_tilemap_offsx;
+	y += ssv_tilemap_offsy;
 
 	/* Draw the rows */
 
-	x1	=	x;
-	y1	=	y;
-	sx1	=	sx - (x & 0xf);
-	sy1	=	sy - (y & 0xf);
+	x1 = x;
+	y1 = y;
+	sx1 = sx - (x & 0xf);
+	sy1 = sy - (y & 0xf);
 
-	for (sx=sx1,x=x1; sx <= clip.max_x; sx+=0x10,x+=0x10)
-	{
-		for (sy=sy1,y=y1; sy <= clip.max_y; sy+=0x10,y+=0x10)
-		{
+	for (sx = sx1, x = x1; sx <= clip.max_x; sx += 0x10, x += 0x10) {
+		for (sy = sy1, y = y1; sy <= clip.max_y; sy += 0x10, y += 0x10) {
 			int tx, ty, gfx;
 
-			s3	=	&spriteram16[	page * (size * ((0x1000/0x200)/2))	+
-									((x & ((size -1) & ~0xf)) << 2)	+
-									((y & ((0x200-1) & ~0xf)) >> 3)		];
+			s3 = &spriteram16[   page * (size * ((0x1000 / 0x200) / 2)) +
+					((x & ((size - 1) & ~0xf)) << 2) +
+					((y & ((0x200 - 1) & ~0xf)) >> 3)         ];
 
-			code	=	s3[0];	/* code high bits */
-			attr	=	s3[1];	/* code low  bits + color */
+			code = s3[0]; /* code high bits */
+			attr = s3[1]; /* code low  bits + color */
 
 			/* Code's high bits are scrambled */
-			code	+=	ssv_tile_code[(attr & 0x3c00)>>10];
-			flipy	=	(attr & 0x4000);
-			flipx	=	(attr & 0x8000);
-			
-			if ((ssv_scroll[0x74/2] & 0x1000) && ((ssv_scroll[0x74/2] & 0x2000) == 0))
-			{
+			code += ssv_tile_code[(attr & 0x3c00) >> 10];
+			flipy = (attr & 0x4000);
+			flipx = (attr & 0x8000);
+
+			if ((ssv_scroll[0x74 / 2] & 0x1000) && ((ssv_scroll[0x74 / 2] & 0x2000) == 0)) {
 				if (flipx == 0) flipx = 1; else flipx = 0;
 			}
-			if ((ssv_scroll[0x74/2] & 0x4000) && ((ssv_scroll[0x74/2] & 0x2000) == 0))
-			{
+			if ((ssv_scroll[0x74 / 2] & 0x4000) && ((ssv_scroll[0x74 / 2] & 0x2000) == 0)) {
 				if (flipy == 0) flipy = 1; else flipy = 0;
 			}
 
-			color	=	attr;
+			color = attr;
 
 			/* Select 256 or 64 color tiles */
-			gfx	=	((mode & 0x0100) ? 0 : 1);
+			gfx = ((mode & 0x0100) ? 0 : 1);
 
 			/* Force 16x16 tiles ? */
-			if (flipx)	{ xstart = 1-1;  xend = -1; xinc = -1; }
-			else		{ xstart = 0;    xend = 1;  xinc = +1; }
+			if (flipx) {
+				xstart = 1 - 1; xend = -1; xinc = -1;
+			} else {
+				xstart = 0; xend = 1; xinc = +1;
+			}
 
-			if (flipy)	{ ystart = 2-1;  yend = -1; yinc = -1; }
-			else		{ ystart = 0;    yend = 2;  yinc = +1; }
+			if (flipy) {
+				ystart = 2 - 1; yend = -1; yinc = -1;
+			} else {
+				ystart = 0; yend = 2; yinc = +1;
+			}
 
 			/* Draw a tile (16x16) */
-			for (tx = xstart; tx != xend; tx += xinc)
-			{
-				for (ty = ystart; ty != yend; ty += yinc)
-				{
-					ssv_drawgfx( bitmap,	Machine->gfx[gfx],
-											code++,
-											color,
-											flipx, flipy,
-											sx + tx * 16, sy + ty * 8,
-											&clip, shadow	);
+			for (tx = xstart; tx != xend; tx += xinc) {
+				for (ty = ystart; ty != yend; ty += yinc) {
+					ssv_drawgfx(bitmap, Machine->gfx[gfx],
+						code++,
+						color,
+						flipx, flipy,
+						sx + tx * 16, sy + ty * 8,
+						&clip, shadow);
 				} /* ty */
 			} /* tx */
 
@@ -746,18 +745,18 @@ static void ssv_draw_row(mame_bitmap *bitmap, int sx, int sy, int scroll)
 /**
  * Draw the "background layer" using multiple tilemap sprites
  */
-static void ssv_draw_row2(mame_bitmap *bitmap, int sx, int sy, int scroll)
+static void ssv_draw_row2(mame_bitmap* bitmap, int sx, int sy, int scroll)
 {
 	rectangle clip;
 	int attr, code, color, mode, size, page, shadow;
 	int x, x1, sx1, flipx, xnum, xstart, xend, xinc;
 	int y, y1, sy1, flipy, ynum, ystart, yend, yinc;
-	UINT16 *s3;
+	UINT16* s3;
 
-	xnum	=		0x20;		/* width in tiles (screen-wide) */
-	ynum	=		0x8;		/* height in tiles (always 64 pixels?) */
+	xnum = 0x20; /* width in tiles (screen-wide) */
+	ynum = 0x8; /* height in tiles (always 64 pixels?) */
 
-	scroll	&=		0x7;		/* scroll register index */
+	scroll &= 0x7; /* scroll register index */
 
 	/* Sign extend the position */
 	sx = 0;
@@ -768,110 +767,110 @@ static void ssv_draw_row2(mame_bitmap *bitmap, int sx, int sy, int scroll)
 	clip.min_x = sx;
 	clip.max_x = sx + xnum * 0x10 - 1;
 	clip.min_y = sy;
-	clip.max_y = sy + ynum * 0x8  - 1;
+	clip.max_y = sy + ynum * 0x8 - 1;
 
 	/* .. and clip it against the visible screen */
 
-	if (clip.min_x > ssv_clip.max_x)	return;
-	if (clip.min_y > ssv_clip.max_y)	return;
+	if (clip.min_x > ssv_clip.max_x) return;
+	if (clip.min_y > ssv_clip.max_y) return;
 
-	if (clip.max_x < ssv_clip.min_x)	return;
-	if (clip.max_y < ssv_clip.min_y)	return;
+	if (clip.max_x < ssv_clip.min_x) return;
+	if (clip.max_y < ssv_clip.min_y) return;
 
-	if (clip.min_x < ssv_clip.min_x)	clip.min_x = ssv_clip.min_x;
-	if (clip.max_x > ssv_clip.max_x)	clip.max_x = ssv_clip.max_x;
+	if (clip.min_x < ssv_clip.min_x) clip.min_x = ssv_clip.min_x;
+	if (clip.max_x > ssv_clip.max_x) clip.max_x = ssv_clip.max_x;
 
-	if (clip.min_y < ssv_clip.min_y)	clip.min_y = ssv_clip.min_y;
-	if (clip.max_y > ssv_clip.max_y)	clip.max_y = ssv_clip.max_y;
+	if (clip.min_y < ssv_clip.min_y) clip.min_y = ssv_clip.min_y;
+	if (clip.max_y > ssv_clip.max_y) clip.max_y = ssv_clip.max_y;
 
 	/* Get the scroll data */
 
-	x		=	ssv_scroll[ scroll * 4 + 0 ];	/* x scroll */
-	y		=	ssv_scroll[ scroll * 4 + 1 ];	/* y scroll */
+	x = ssv_scroll[ scroll * 4 + 0 ]; /* x scroll */
+	y = ssv_scroll[ scroll * 4 + 1 ]; /* y scroll */
 /* ssv_scroll[ scroll * 4 + 2 ];	// ? 0, 05ff, 057f */
-	mode	=	ssv_scroll[ scroll * 4 + 3 ];	/* shadow, depth etc. */
+	mode = ssv_scroll[ scroll * 4 + 3 ]; /* shadow, depth etc. */
 
 	/* How is the background layer disabled ? */
-	if ((mode & 0xe000) == 0)	return;
+	if ((mode & 0xe000) == 0) return;
 
-	shadow	=	(mode & 0x0800);
+	shadow = (mode & 0x0800);
 
 	/*
 	 * Decide the actual size of the tilemap. $200 and $400 pixels
 	 * are the only values actually used AFAIK
 	 */
-	size	=	1 << (8 + ((mode & 0xe000) >> 13));
-	page	=	(x & 0x7fff) / size;
+	size = 1 << (8 + ((mode & 0xe000) >> 13));
+	page = (x & 0x7fff) / size;
 
 	/*
 	 * Given a fixed scroll value, the portion of tilemap displayed changes
 	 * with the sprite postion
 	 */
-	x	+=	sx;
-	y	+=	sy;
+	x += sx;
+	y += sy;
 
 	/* Tweak the scroll values (game specific) */
-	x	+=	ssv_tilemap_offsx;
-	y	+=	ssv_tilemap_offsy;
+	x += ssv_tilemap_offsx;
+	y += ssv_tilemap_offsy;
 
 	/* Draw the rows */
 
-	x1	=	x;
-	y1	=	y;
-	sx1	=	sx - (x & 0xf);
-	sy1	=	sy - (y & 0xf);
+	x1 = x;
+	y1 = y;
+	sx1 = sx - (x & 0xf);
+	sy1 = sy - (y & 0xf);
 
-	for (sx=sx1,x=x1; sx <= clip.max_x; sx+=0x10,x+=0x10)
-	{
-		for (sy=sy1,y=y1; sy <= clip.max_y; sy+=0x10,y+=0x10)
-		{
+	for (sx = sx1, x = x1; sx <= clip.max_x; sx += 0x10, x += 0x10) {
+		for (sy = sy1, y = y1; sy <= clip.max_y; sy += 0x10, y += 0x10) {
 			int tx, ty, gfx, transparency;
 
-			s3	=	&spriteram16[	page * (size * ((0x1000/0x200)/2))	+
-									((x & ((size -1) & ~0xf)) << 2)	+
-									((y & ((0x200-1) & ~0xf)) >> 3)		];
+			s3 = &spriteram16[   page * (size * ((0x1000 / 0x200) / 2)) +
+					((x & ((size - 1) & ~0xf)) << 2) +
+					((y & ((0x200 - 1) & ~0xf)) >> 3)         ];
 
-			code	=	s3[0];	/* code high bits */
-			attr	=	s3[1];	/* code low  bits + color */
+			code = s3[0]; /* code high bits */
+			attr = s3[1]; /* code low  bits + color */
 
 			/* Code's high bits are scrambled */
-			code	+=	ssv_tile_code[(attr & 0x3c00)>>10];
-			flipy	=	(attr & 0x4000);
-			flipx	=	(attr & 0x8000);
-			if ((ssv_scroll[0x74/2] & 0x1000) && ((ssv_scroll[0x74/2] & 0x2000) == 0))
-			{
+			code += ssv_tile_code[(attr & 0x3c00) >> 10];
+			flipy = (attr & 0x4000);
+			flipx = (attr & 0x8000);
+			if ((ssv_scroll[0x74 / 2] & 0x1000) && ((ssv_scroll[0x74 / 2] & 0x2000) == 0)) {
 				if (flipx == 0) flipx = 1; else flipx = 0;
 			}
-			if ((ssv_scroll[0x74/2] & 0x4000) && ((ssv_scroll[0x74/2] & 0x2000) == 0))
-			{
+			if ((ssv_scroll[0x74 / 2] & 0x4000) && ((ssv_scroll[0x74 / 2] & 0x2000) == 0)) {
 				if (flipy == 0) flipy = 1; else flipy = 0;
 			}
-			color	=	attr;
+			color = attr;
 
 			/* Select 256 or 64 color tiles */
-			gfx	=	((mode & 0x0100) ? 0 : 1);
+			gfx = ((mode & 0x0100) ? 0 : 1);
 
 			/* Force 16x16 tiles ? */
-			if (flipx)	{ xstart = 1-1;  xend = -1; xinc = -1; }
-			else		{ xstart = 0;    xend = 1;  xinc = +1; }
+			if (flipx) {
+				xstart = 1 - 1; xend = -1; xinc = -1;
+			} else {
+				xstart = 0; xend = 1; xinc = +1;
+			}
 
-			if (flipy)	{ ystart = 2-1;  yend = -1; yinc = -1; }
-			else		{ ystart = 0;    yend = 2;  yinc = +1; }
+			if (flipy) {
+				ystart = 2 - 1; yend = -1; yinc = -1;
+			} else {
+				ystart = 0; yend = 2; yinc = +1;
+			}
 
 			transparency = shadow ? TRANSPARENCY_ALPHA : TRANSPARENCY_PEN;
 
 			/* Draw a tile (16x16) */
-			for (tx = xstart; tx != xend; tx += xinc)
-			{
-				for (ty = ystart; ty != yend; ty += yinc)
-				{
-					drawgfx( bitmap,	Machine->gfx[gfx],
-										code++,
-										color,
-										flipx, flipy,
-										sx + tx * 16, sy + ty * 8,
-										&clip,
-										transparency ,0 );
+			for (tx = xstart; tx != xend; tx += xinc) {
+				for (ty = ystart; ty != yend; ty += yinc) {
+					drawgfx(bitmap, Machine->gfx[gfx],
+						code++,
+						color,
+						flipx, flipy,
+						sx + tx * 16, sy + ty * 8,
+						&clip,
+						transparency, 0);
 				} /* ty */
 			} /* tx */
 
@@ -879,13 +878,13 @@ static void ssv_draw_row2(mame_bitmap *bitmap, int sx, int sy, int scroll)
 	} /* sx */
 
 }
-static void ssv_draw_layer2(mame_bitmap *bitmap,int  nr)
+static void ssv_draw_layer2(mame_bitmap* bitmap, int nr)
 {
 	int sy;
 	for ( sy = 0; sy <= ssv_clip.max_y; sy += 0x40 )
 		ssv_draw_row2(bitmap, 0, sy, nr);
 }
-static void ssv_draw_layer(mame_bitmap *bitmap,int  nr)
+static void ssv_draw_layer(mame_bitmap* bitmap, int nr)
 {
 	int sy;
 	for ( sy = 0; sy <= ssv_clip.max_y; sy += 0x40 )
@@ -895,32 +894,31 @@ static void ssv_draw_layer(mame_bitmap *bitmap,int  nr)
 /**
  * Draw sprites in the sprites list
  */
-static void ssv_draw_sprites2(mame_bitmap *bitmap)
+static void ssv_draw_sprites2(mame_bitmap* bitmap)
 {
 	/* Sprites list */
 
-	UINT16 *s1	=	spriteram16;
-	UINT16 *end1	=	spriteram16 + 0x02000/2;
-	UINT16 *end2	=	spriteram16 + 0x40000/2;
-	UINT16 *s2;
+	UINT16* s1 = spriteram16;
+	UINT16* end1 = spriteram16 + 0x02000 / 2;
+	UINT16* end2 = spriteram16 + 0x40000 / 2;
+	UINT16* s2;
 
-	for ( ; s1 < end1; s1+=4 )
-	{
+	for ( ; s1 < end1; s1 += 4 ) {
 		int attr, code, color, num, sprite;
 		int sx, x, xoffs, flipx, xnum, xstart, xend, xinc, sprites_offsx;
 		int sy, y, yoffs, flipy, ynum, ystart, yend, yinc, sprites_offsy, tilemaps_offsy;
-		int mode,global_depth,global_xnum,global_ynum;
+		int mode, global_depth, global_xnum, global_ynum;
 
-		mode	=		s1[ 0 ];
-		sprite	=		s1[ 1 ];
-		xoffs	=		s1[ 2 ];
-		yoffs	=		s1[ 3 ];
+		mode = s1[ 0 ];
+		sprite = s1[ 1 ];
+		xoffs = s1[ 2 ];
+		yoffs = s1[ 3 ];
 
 		/* Last sprite */
 		if (sprite & 0x8000) break;
 
 		/* Single-sprite address */
-		s2		=		&spriteram16[ (sprite & 0x7fff) * 4 ];
+		s2 = &spriteram16[ (sprite & 0x7fff) * 4 ];
 		tilemaps_offsy = ((s2[3] & 0x1ff) - (s2[3] & 0x200));
 
 		/*
@@ -928,67 +926,59 @@ static void ssv_draw_sprites2(mame_bitmap *bitmap)
 		 * by one of the 8 x & y offsets in the 1c0040-1c005f area
 		 */
 
-		xoffs	+=		ssv_scroll[((mode & 0x00e0) >> 4) + 0x40/2];
-		yoffs	+=		ssv_scroll[((mode & 0x00e0) >> 4) + 0x42/2];
+		xoffs += ssv_scroll[((mode & 0x00e0) >> 4) + 0x40 / 2];
+		yoffs += ssv_scroll[((mode & 0x00e0) >> 4) + 0x42 / 2];
 
 		/* Number of single-sprites (1-32) */
-		num				=	(mode & 0x001f) + 1;
-		global_ynum		=	(mode & 0x0300) << 2;
-		global_xnum		=	(mode & 0x0c00);
-		global_depth	=	(mode & 0xf000);
+		num = (mode & 0x001f) + 1;
+		global_ynum = (mode & 0x0300) << 2;
+		global_xnum = (mode & 0x0c00);
+		global_depth = (mode & 0xf000);
 
-		for( ; num > 0; num--,s2+=4 )
-		{
+		for ( ; num > 0; num--, s2 += 4 ) {
 			int depth, local_depth, local_xnum, local_ynum;
 
-			if (s2 >= end2)	break;
+			if (s2 >= end2) break;
 
-			sx		=		s2[ 2 ];
-			sy		=		s2[ 3 ];
+			sx = s2[ 2 ];
+			sy = s2[ 3 ];
 
-			local_depth		=	sx & 0xf000;
-			local_xnum		=	sx & 0x0c00;
-			local_ynum		=	sy & 0x0c00;
+			local_depth = sx & 0xf000;
+			local_xnum = sx & 0x0c00;
+			local_ynum = sy & 0x0c00;
 
 			depth = global_depth ? global_depth : local_depth;
 			xnum = local_xnum;
 			ynum = local_ynum;
 
-			if (global_depth && global_depth != local_depth)
-			{
-				if (global_xnum || global_ynum)
-				{
+			if (global_depth && global_depth != local_depth) {
+				if (global_xnum || global_ynum) {
 					xnum = global_xnum;
 					ynum = global_ynum;
-				}
-				else
+				} else
 					depth = local_depth;
 			}
 
-			if ( s2[0] <= 7 && s2[1] == 0 && xnum == 0 && ynum == 0x0c00)
-			{
+			if (s2[0] <= 7 && s2[1] == 0 && xnum == 0 && ynum == 0x0c00) {
 				/* Tilemap Sprite */
 				int scroll;
 
-				scroll	=	s2[ 0 ];	/* scroll index */
+				scroll = s2[ 0 ]; /* scroll index */
 
-				if (ssv_scroll[0x76/2] & 0x1000)
-					sy -= 0x20;						/* eaglshot */
-				else
-				{
-					if (ssv_scroll[0x7a/2] & 0x0800)
-					{
-						if (ssv_scroll[0x7a/2] & 0x1000)	/* drifto94, dynagear, keithlcy, mslider, stmblade, gdfs, ultrax, twineag2 */
+				if (ssv_scroll[0x76 / 2] & 0x1000)
+					sy -= 0x20; /* eaglshot */
+				else {
+					if (ssv_scroll[0x7a / 2] & 0x0800) {
+						if (ssv_scroll[0x7a / 2] & 0x1000) /* drifto94, dynagear, keithlcy, mslider, stmblade, gdfs, ultrax, twineag2 */
 							sy -= tilemaps_offsy;
-						else						/* srmp4 */
+						else /* srmp4 */
 							sy += tilemaps_offsy;
 					}
 				}
 
 				if ((mode & 0x001f) != 0)
-					ssv_draw_row2(bitmap,sx, sy, scroll);
+					ssv_draw_row2(bitmap, sx, sy, scroll);
 			}
-
 /*
  * "normal" sprite
  * hot spots:
@@ -998,219 +988,199 @@ static void ssv_draw_sprites2(mame_bitmap *bitmap)
  * ultrax (begin of lev1): 100010: 6b60 4280 0016 00a0
  *                         121400: 51a0 0042 6800 0c00 needs to be a normal sprite
  */
-			else
-			{
+			else {
 				int shadow, gfx, transparency;
-				if (s2 >= end2)	break;
+				if (s2 >= end2) break;
 
-				code	=	s2[0];	/* code high bits */
-				attr	=	s2[1];	/* code low  bits + color */
+				code = s2[0]; /* code high bits */
+				attr = s2[1]; /* code low  bits + color */
 
 				/* Code's high bits are scrambled */
-				code	+=	ssv_tile_code[(attr & 0x3c00)>>10];
-				flipy	=	(attr & 0x4000);
-				flipx	=	(attr & 0x8000);
-								
-				color	=	attr;
+				code += ssv_tile_code[(attr & 0x3c00) >> 10];
+				flipy = (attr & 0x4000);
+				flipx = (attr & 0x8000);
+
+				color = attr;
 
 				/* Select 256 or 64 color tiles */
-				gfx		=	(depth & 0x1000) ? 0 : 1;
-				shadow	=	(depth & 0x8000);
+				gfx = (depth & 0x1000) ? 0 : 1;
+				shadow = (depth & 0x8000);
 
 				/* Single-sprite tile size */
-				xnum = 1 << (xnum >> 10);	/* 1, 2, 4 or 8 tiles */
-				ynum = 1 << (ynum >> 10);	/* 1, 2, 4 tiles (8 means tilemap sprite?) */
+				xnum = 1 << (xnum >> 10); /* 1, 2, 4 or 8 tiles */
+				ynum = 1 << (ynum >> 10); /* 1, 2, 4 tiles (8 means tilemap sprite?) */
 
-				if (flipx)	{ xstart = xnum-1;  xend = -1;    xinc = -1; }
-				else		{ xstart = 0;       xend = xnum;  xinc = +1; }
-
-				if (flipy)	{ ystart = ynum-1;  yend = -1;    yinc = -1; }
-				else		{ ystart = 0;       yend = ynum;  yinc = +1; }
-
-				/* Apply global offsets */
-				sx	+=	xoffs;
-				sy	+=	yoffs;
-
-				/* Sign extend the position */
-				sx	=	(sx & 0x1ff) - (sx & 0x200);
-				sy	=	(sy & 0x1ff) - (sy & 0x200);
-
-               sprites_offsx =  ((ssv_scroll[0x74/2] & 0x7f) - (ssv_scroll[0x74/2] & 0x80));
-
-				sprites_offsy = -((ssv_scroll[0x70/2] & 0x1ff) - (ssv_scroll[0x70/2] & 0x200) + ssv_scroll[0x6a/2] + 1);
-
-				if (ssv_scroll[0x74/2] & 0x4000) /* flipscreen y */
-				{
-					sy = -sy;
-					if (ssv_scroll[0x74/2] & 0x8000)
-						sy += 0x00;
-					else
-						sy -= 0x10;			/* vasara (hack) */
+				if (flipx) {
+					xstart = xnum - 1; xend = -1; xinc = -1;
+				} else {
+					xstart = 0; xend = xnum; xinc = +1;
 				}
 
-				if (ssv_scroll[0x74/2] & 0x1000) /* flipscreen x */
-				{
+				if (flipy) {
+					ystart = ynum - 1; yend = -1; yinc = -1;
+				} else {
+					ystart = 0; yend = ynum; yinc = +1;
+				}
+
+				/* Apply global offsets */
+				sx += xoffs;
+				sy += yoffs;
+
+				/* Sign extend the position */
+				sx = (sx & 0x1ff) - (sx & 0x200);
+				sy = (sy & 0x1ff) - (sy & 0x200);
+
+				sprites_offsx = ((ssv_scroll[0x74 / 2] & 0x7f) - (ssv_scroll[0x74 / 2] & 0x80));
+
+				sprites_offsy = -((ssv_scroll[0x70 / 2] & 0x1ff) - (ssv_scroll[0x70 / 2] & 0x200) + ssv_scroll[0x6a / 2] + 1);
+
+				if (ssv_scroll[0x74 / 2] & 0x4000) { /* flipscreen y */
+					sy = -sy;
+					if (ssv_scroll[0x74 / 2] & 0x8000)
+						sy += 0x00;
+					else
+						sy -= 0x10; /* vasara (hack) */
+				}
+
+				if (ssv_scroll[0x74 / 2] & 0x1000) { /* flipscreen x */
 					sx = -sx + 0x100;
 				}
 
 				/* sprites can be relative to a side, the other side or the center */
 
-				if (ssv_scroll[0x7a/2] == 0x7140)
-				{
+				if (ssv_scroll[0x7a / 2] == 0x7140) {
 					/* srmp7 */
-					sx	=	sprites_offsx + sx;
-					sy	=	sprites_offsy - sy;
-				}
-				else if (ssv_scroll[0x7a/2] & 0x0800)
-				{
+					sx = sprites_offsx + sx;
+					sy = sprites_offsy - sy;
+				} else if (ssv_scroll[0x7a / 2] & 0x0800) {
 					/* dynagear, drifto94, eaglshot, keithlcy, mslider, srmp4, stmblade, twineag2, ultrax */
-					sx	=	sprites_offsx + sx - (xnum * 8)    ;
-					sy	=	sprites_offsy - sy - (ynum * 8) / 2;
-				}
-				else
-				{
+					sx = sprites_offsx + sx - (xnum * 8);
+					sy = sprites_offsy - sy - (ynum * 8) / 2;
+				} else {
 					/* hypreact, hypreac2, janjans1, meosism, ryorioh, survarts, sxyreact, sxyreac2, vasara, vasara2 */
-					sx	=	sprites_offsx + sx;
-					sy	=	sprites_offsy - sy - (ynum * 8);
+					sx = sprites_offsx + sx;
+					sy = sprites_offsy - sy - (ynum * 8);
 				}
-
-
 
 				/* Sprite code masking */
-				if (xnum == 2 && ynum == 4) /* needed by hypreact */
-				{
+				if (xnum == 2 && ynum == 4) { /* needed by hypreact */
 					code &= ~7;
 				}
-
-				
 
 				/* Draw the tiles */
 
 				transparency = shadow ? TRANSPARENCY_ALPHA : TRANSPARENCY_PEN;
 
-				for (x = xstart; x != xend; x += xinc)
-				{
-					for (y = ystart; y != yend; y += yinc)
-					{
-						drawgfx( bitmap,	Machine->gfx[gfx],
-											code++,
-											color,
-											flipx, flipy,
-											sx + x * 16, sy + y * 8,
-											&ssv_clip,
-											transparency, 0 );
+				for (x = xstart; x != xend; x += xinc) {
+					for (y = ystart; y != yend; y += yinc) {
+						drawgfx(bitmap, Machine->gfx[gfx],
+							code++,
+							color,
+							flipx, flipy,
+							sx + x * 16, sy + y * 8,
+							&ssv_clip,
+							transparency, 0);
 					}
 				}
 
-				#ifdef MAME_DEBUG
-				if (code_pressed(KEYCODE_Z))	/* Display some info on each sprite */
-				{	char buf[10];
-					sprintf(buf, "%02X",/*(s2[2] & ~0x3ff)>>8*/mode>>8);
+#ifdef MAME_DEBUG
+				if (code_pressed(KEYCODE_Z)) { /* Display some info on each sprite */
+					char buf[10];
+					sprintf(buf, "%02X", /*(s2[2] & ~0x3ff)>>8*/ mode >> 8);
 					ui_draw_text(buf, sx, sy);
 				}
-				#endif
+#endif
 
-			}		/* sprite type */
+			} /* sprite type */
 
-		}	/* single-sprites */
+		} /* single-sprites */
 
-	}	/* sprites list */
+	} /* sprites list */
 }
-static void ssv_draw_sprites(mame_bitmap *bitmap)
+static void ssv_draw_sprites(mame_bitmap* bitmap)
 {
 	/* Sprites list */
 
-	UINT16 *s1	=	spriteram16;
-	UINT16 *end1	=	spriteram16 + 0x02000/2;
-	UINT16 *end2	=	spriteram16 + 0x40000/2;
-	UINT16 *s2;
+	UINT16* s1 = spriteram16;
+	UINT16* end1 = spriteram16 + 0x02000 / 2;
+	UINT16* end2 = spriteram16 + 0x40000 / 2;
+	UINT16* s2;
 
-	for ( ; s1 < end1; s1+=4 )
-	{
+	for ( ; s1 < end1; s1 += 4 ) {
 		int attr, code, color, num, sprite;
 		int sx, x, xoffs, flipx, xnum, xstart, xend, xinc, sprites_offsx;
 		int sy, y, yoffs, flipy, ynum, ystart, yend, yinc, sprites_offsy, tilemaps_offsy;
-		int mode,global_depth,global_xnum,global_ynum;
+		int mode, global_depth, global_xnum, global_ynum;
 
-		mode	=		s1[ 0 ];
-		sprite	=		s1[ 1 ];
-		xoffs	=		s1[ 2 ];
-		yoffs	=		s1[ 3 ];
+		mode = s1[ 0 ];
+		sprite = s1[ 1 ];
+		xoffs = s1[ 2 ];
+		yoffs = s1[ 3 ];
 
 		/* Last sprite */
 		if (sprite & 0x8000) break;
 
 		/* Single-sprite address */
-		s2		=		&spriteram16[ (sprite & 0x7fff) * 4 ];
+		s2 = &spriteram16[ (sprite & 0x7fff) * 4 ];
 		tilemaps_offsy = ((s2[3] & 0x1ff) - (s2[3] & 0x200));
-
 
 		/*
 		 * Every single sprite is offset by x & yoffs, and additionally
 		 * by one of the 8 x & y offsets in the 1c0040-1c005f area
 		 */
 
-		xoffs	+=		ssv_scroll[((mode & 0x00e0) >> 4) + 0x40/2];
-		yoffs	+=		ssv_scroll[((mode & 0x00e0) >> 4) + 0x42/2];
+		xoffs += ssv_scroll[((mode & 0x00e0) >> 4) + 0x40 / 2];
+		yoffs += ssv_scroll[((mode & 0x00e0) >> 4) + 0x42 / 2];
 
 		/* Number of single-sprites (1-32) */
-		num				=	(mode & 0x001f) + 1;
-		global_ynum		=	(mode & 0x0300) << 2;
-		global_xnum		=	(mode & 0x0c00);
-		global_depth	=	(mode & 0xf000);
+		num = (mode & 0x001f) + 1;
+		global_ynum = (mode & 0x0300) << 2;
+		global_xnum = (mode & 0x0c00);
+		global_depth = (mode & 0xf000);
 
-		for( ; num > 0; num--,s2+=4 )
-		{
+		for ( ; num > 0; num--, s2 += 4 ) {
 			int depth, local_depth, local_xnum, local_ynum;
 
-			if (s2 >= end2)	break;
+			if (s2 >= end2) break;
 
-			sx		=		s2[ 2 ];
-			sy		=		s2[ 3 ];
+			sx = s2[ 2 ];
+			sy = s2[ 3 ];
 
-			local_depth		=	sx & 0xf000;
-			local_xnum		=	sx & 0x0c00;
-			local_ynum		=	sy & 0x0c00;
+			local_depth = sx & 0xf000;
+			local_xnum = sx & 0x0c00;
+			local_ynum = sy & 0x0c00;
 
-			if (ssv_scroll[0x76/2] & 0x4000)
-			{
-				xnum	=	local_xnum;
-				ynum	=	local_ynum;
-				depth	=	local_depth;
-			}
-			else
-			{
-				xnum	=	global_xnum;
-				ynum	=	global_ynum;
-				depth	=	global_depth;
+			if (ssv_scroll[0x76 / 2] & 0x4000) {
+				xnum = local_xnum;
+				ynum = local_ynum;
+				depth = local_depth;
+			} else {
+				xnum = global_xnum;
+				ynum = global_ynum;
+				depth = global_depth;
 			}
 
-			if ( s2[0] <= 7 && s2[1] == 0 && xnum == 0 && ynum == 0x0c00)
-			{
+			if (s2[0] <= 7 && s2[1] == 0 && xnum == 0 && ynum == 0x0c00) {
 				/* Tilemap Sprite */
 				int scroll;
 
-				scroll	=	s2[ 0 ];	/* scroll index */
+				scroll = s2[ 0 ]; /* scroll index */
 
-				if (ssv_scroll[0x76/2] & 0x1000)
-					sy -= 0x20;						/* eaglshot */
-				else
-				{
-					if (ssv_scroll[0x7a/2] & 0x0800)
-					{
-						if (ssv_scroll[0x7a/2] & 0x1000)	/* drifto94, dynagear, keithlcy, mslider, stmblade, gdfs, ultrax, twineag2 */
+				if (ssv_scroll[0x76 / 2] & 0x1000)
+					sy -= 0x20; /* eaglshot */
+				else {
+					if (ssv_scroll[0x7a / 2] & 0x0800) {
+						if (ssv_scroll[0x7a / 2] & 0x1000) /* drifto94, dynagear, keithlcy, mslider, stmblade, gdfs, ultrax, twineag2 */
 							sy -= tilemaps_offsy;
-						else						/* srmp4 */
+						else /* srmp4 */
 							sy += tilemaps_offsy;
 					}
 				}
 
 				/* layer zero is already drawn before the sprite list */
 				if ((mode & 0x001f) != 0 && (!ssv_raster_enabled || scroll != 0))
-					ssv_draw_row(bitmap,sx, sy, scroll);
-			}
-			else
-			{
+					ssv_draw_row(bitmap, sx, sy, scroll);
+			} else {
 
 /*
  * "normal" sprite
@@ -1223,144 +1193,132 @@ static void ssv_draw_sprites(mame_bitmap *bitmap)
  */
 
 				int shadow, gfx;
-				if (s2 >= end2)	break;
+				if (s2 >= end2) break;
 
-				code	=	s2[0];	/* code high bits */
-				attr	=	s2[1];	/* code low  bits + color */
+				code = s2[0]; /* code high bits */
+				attr = s2[1]; /* code low  bits + color */
 
 				/* Code's high bits are scrambled */
-				code	+=	ssv_tile_code[(attr & 0x3c00)>>10];
-				flipy	=	(attr & 0x4000);
-				flipx	=	(attr & 0x8000);
-				
-				if ((ssv_scroll[0x74/2] & 0x1000) && ((ssv_scroll[0x74/2] & 0x2000) == 0))
-				{
+				code += ssv_tile_code[(attr & 0x3c00) >> 10];
+				flipy = (attr & 0x4000);
+				flipx = (attr & 0x8000);
+
+				if ((ssv_scroll[0x74 / 2] & 0x1000) && ((ssv_scroll[0x74 / 2] & 0x2000) == 0)) {
 					if (flipx == 0) flipx = 1; else flipx = 0;
 				}
-				if ((ssv_scroll[0x74/2] & 0x4000) && ((ssv_scroll[0x74/2] & 0x2000) == 0))
-				{
+				if ((ssv_scroll[0x74 / 2] & 0x4000) && ((ssv_scroll[0x74 / 2] & 0x2000) == 0)) {
 					if (flipy == 0) flipy = 1; else flipy = 0;
 				}
 
-				color	=	attr;
+				color = attr;
 
 				/* Select 256 or 64 color tiles */
-				gfx		=	(depth & 0x1000) ? 0 : 1;
-				shadow	=	(depth & 0x8000);
+				gfx = (depth & 0x1000) ? 0 : 1;
+				shadow = (depth & 0x8000);
 
 				/* Single-sprite tile size */
-				xnum = 1 << (xnum >> 10);	/* 1, 2, 4 or 8 tiles */
-				ynum = 1 << (ynum >> 10);	/* 1, 2, 4 tiles (8 means tilemap sprite?) */
+				xnum = 1 << (xnum >> 10); /* 1, 2, 4 or 8 tiles */
+				ynum = 1 << (ynum >> 10); /* 1, 2, 4 tiles (8 means tilemap sprite?) */
 
-				if (flipx)	{ xstart = xnum-1;  xend = -1;    xinc = -1; }
-				else		{ xstart = 0;       xend = xnum;  xinc = +1; }
-
-				if (flipy)	{ ystart = ynum-1;  yend = -1;    yinc = -1; }
-				else		{ ystart = 0;       yend = ynum;  yinc = +1; }
-
-				/* Apply global offsets */
-				sx	+=	xoffs;
-				sy	+=	yoffs;
-
-				/* Sign extend the position */
-				sx	=	(sx & 0x1ff) - (sx & 0x200);
-				sy	=	(sy & 0x1ff) - (sy & 0x200);
-
-				sprites_offsx =  ((ssv_scroll[0x74/2] & 0x7f) - (ssv_scroll[0x74/2] & 0x80));
-
-				sprites_offsy = -((ssv_scroll[0x70/2] & 0x1ff) - (ssv_scroll[0x70/2] & 0x200) + ssv_scroll[0x6a/2] + 1);
-
-				if (ssv_scroll[0x74/2] & 0x4000) /* flipscreen y */
-				{
-					sy = -sy;
-					if (ssv_scroll[0x74/2] & 0x8000)
-						sy += 0x00;
-					else
-						sy -= 0x10;			/* vasara (hack) */
+				if (flipx) {
+					xstart = xnum - 1; xend = -1; xinc = -1;
+				} else {
+					xstart = 0; xend = xnum; xinc = +1;
 				}
 
-				if (ssv_scroll[0x74/2] & 0x1000) /* flipscreen x */
-				{
+				if (flipy) {
+					ystart = ynum - 1; yend = -1; yinc = -1;
+				} else {
+					ystart = 0; yend = ynum; yinc = +1;
+				}
+
+				/* Apply global offsets */
+				sx += xoffs;
+				sy += yoffs;
+
+				/* Sign extend the position */
+				sx = (sx & 0x1ff) - (sx & 0x200);
+				sy = (sy & 0x1ff) - (sy & 0x200);
+
+				sprites_offsx = ((ssv_scroll[0x74 / 2] & 0x7f) - (ssv_scroll[0x74 / 2] & 0x80));
+
+				sprites_offsy = -((ssv_scroll[0x70 / 2] & 0x1ff) - (ssv_scroll[0x70 / 2] & 0x200) + ssv_scroll[0x6a / 2] + 1);
+
+				if (ssv_scroll[0x74 / 2] & 0x4000) { /* flipscreen y */
+					sy = -sy;
+					if (ssv_scroll[0x74 / 2] & 0x8000)
+						sy += 0x00;
+					else
+						sy -= 0x10; /* vasara (hack) */
+				}
+
+				if (ssv_scroll[0x74 / 2] & 0x1000) { /* flipscreen x */
 					sx = -sx + 0x100;
 				}
 
 				/* sprites can be relative to a side, the other side or the center */
 
-				if (ssv_scroll[0x7a/2] == 0x7140)
-				{
+				if (ssv_scroll[0x7a / 2] == 0x7140) {
 					/* srmp7 */
-					sx	=	sprites_offsx + sx;
-					sy	=	sprites_offsy - sy;
-				}
-				else if (ssv_scroll[0x7a/2] & 0x0800)
-				{
+					sx = sprites_offsx + sx;
+					sy = sprites_offsy - sy;
+				} else if (ssv_scroll[0x7a / 2] & 0x0800) {
 					/* dynagear, drifto94, eaglshot, keithlcy, mslider, srmp4, stmblade, twineag2, ultrax */
-					sx	=	sprites_offsx + sx - (xnum * 8)    ;
-					sy	=	sprites_offsy - sy - (ynum * 8) / 2;
-				}
-				else
-				{
+					sx = sprites_offsx + sx - (xnum * 8);
+					sy = sprites_offsy - sy - (ynum * 8) / 2;
+				} else {
 					/* hypreact, hypreac2, janjans1, meosism, ryorioh, survarts, sxyreact, sxyreac2, vasara, vasara2 */
-					sx	=	sprites_offsx + sx;
-					sy	=	sprites_offsy - sy - (ynum * 8);
+					sx = sprites_offsx + sx;
+					sy = sprites_offsy - sy - (ynum * 8);
 				}
-
-
 
 				/* Sprite code masking */
-				if (xnum == 2 && ynum == 4) /* needed by hypreact */
-				{
+				if (xnum == 2 && ynum == 4) { /* needed by hypreact */
 					code &= ~7;
 				}
 
 				/* Draw the tiles */
 
-				for (x = xstart; x != xend; x += xinc)
-				{
-					for (y = ystart; y != yend; y += yinc)
-					{
-						ssv_drawgfx( bitmap,	Machine->gfx[gfx],
-												code++,
-												color,
-												flipx, flipy,
-												sx + x * 16, sy + y * 8,
-												&ssv_clip, shadow	);
+				for (x = xstart; x != xend; x += xinc) {
+					for (y = ystart; y != yend; y += yinc) {
+						ssv_drawgfx(bitmap, Machine->gfx[gfx],
+							code++,
+							color,
+							flipx, flipy,
+							sx + x * 16, sy + y * 8,
+							&ssv_clip, shadow);
 					}
 				}
 
-				#ifdef MAME_DEBUG
-				if (code_pressed(KEYCODE_Z))	/* Display some info on each sprite */
-				{	char buf[10];
-					sprintf(buf, "%02X",/*(s2[2] & ~0x3ff)>>8*/mode>>8);
+#ifdef MAME_DEBUG
+				if (code_pressed(KEYCODE_Z)) { /* Display some info on each sprite */
+					char buf[10];
+					sprintf(buf, "%02X", /*(s2[2] & ~0x3ff)>>8*/ mode >> 8);
 					ui_draw_text(buf, sx, sy);
 				}
-				#endif
+#endif
 
-			}		/* sprite type */
+			} /* sprite type */
 
-		}	/* single-sprites */
+		} /* single-sprites */
 
-	}	/* sprites list */
+	} /* sprites list */
 }
 
-
-VIDEO_UPDATE( eaglshot )
+VIDEO_UPDATE(eaglshot)
 {
 	int tile;
 
 	/* Decode tiles from ram */
-	if (eaglshot_dirty)
-	{
+	if (eaglshot_dirty) {
 		eaglshot_dirty = 0;
 
-		for (tile = 0; tile < (16 * 0x40000 / (16*8)); tile++)
-		{
-			if (eaglshot_dirty_tile[tile])
-			{
+		for (tile = 0; tile < (16 * 0x40000 / (16 * 8)); tile++) {
+			if (eaglshot_dirty_tile[tile]) {
 				eaglshot_dirty_tile[tile] = 0;
 
-				decodechar(Machine->gfx[0], tile, (UINT8 *)eaglshot_gfxram, Machine->drv->gfxdecodeinfo[0].gfxlayout);
-				decodechar(Machine->gfx[1], tile, (UINT8 *)eaglshot_gfxram, Machine->drv->gfxdecodeinfo[1].gfxlayout);
+				decodechar(Machine->gfx[0], tile, (UINT8*)eaglshot_gfxram, Machine->drv->gfxdecodeinfo[0].gfxlayout);
+				decodechar(Machine->gfx[1], tile, (UINT8*)eaglshot_gfxram, Machine->drv->gfxdecodeinfo[1].gfxlayout);
 			}
 		}
 	}
@@ -1420,48 +1378,46 @@ VIDEO_UPDATE( eaglshot )
  *
  *     E.h                             Unused
  */
-static void gdfs_draw_zooming_sprites(mame_bitmap *bitmap, int priority)
+static void gdfs_draw_zooming_sprites(mame_bitmap* bitmap, int priority)
 {
 	/* Sprites list */
 
-	UINT16 *s1	=	spriteram16_2;
-	UINT16 *end1	=	spriteram16_2 + 0x02000/2;
-	UINT16 *s2;
+	UINT16* s1 = spriteram16_2;
+	UINT16* end1 = spriteram16_2 + 0x02000 / 2;
+	UINT16* s2;
 
 	priority <<= 4;
 
-	for ( ; s1 < end1; s1+=8/2 )
-	{
+	for ( ; s1 < end1; s1 += 8 / 2 ) {
 		int attr, code, color, num, sprite, zoom, size;
 		int sx, x, xoffs, flipx, xnum, xstart, xend, xinc, xdim, xscale;
 		int sy, y, yoffs, flipy, ynum, ystart, yend, yinc, ydim, yscale;
 
-		xoffs	=		s1[ 0 ];
-		yoffs	=		s1[ 1 ];
-		sprite	=		s1[ 2 ];
-		num		=		s1[ 3 ] % 0x101;
+		xoffs = s1[ 0 ];
+		yoffs = s1[ 1 ];
+		sprite = s1[ 2 ];
+		num = s1[ 3 ] % 0x101;
 
 		/* Last sprite */
 		if (sprite & 0x8000) break;
 
 		/* Single-sprite address */
-		s2		=		&spriteram16_2[ (sprite & 0x7fff) * 16/2 ];
+		s2 = &spriteram16_2[ (sprite & 0x7fff) * 16 / 2 ];
 
-		for( ; num > 0; num--,s2+=16/2 )
-		{
-			code	=	s2[ 0 ];
-			attr	=	s2[ 1 ];
-			sx		=	s2[ 2 ];
-			sy		=	s2[ 3 ];
-			zoom	=	s2[ 4 ];
-			size	=	s2[ 5 ];
+		for ( ; num > 0; num--, s2 += 16 / 2 ) {
+			code = s2[ 0 ];
+			attr = s2[ 1 ];
+			sx = s2[ 2 ];
+			sy = s2[ 3 ];
+			zoom = s2[ 4 ];
+			size = s2[ 5 ];
 
 			if (priority != (size & 0xf0))
 				break;
 
-			flipx	=	(attr & 0x8000);
-			flipy	=	(attr & 0x4000);
-			color	=	(attr & 0x0400) ? attr : attr * 4;
+			flipx = (attr & 0x8000);
+			flipy = (attr & 0x4000);
+			color = (attr & 0x0400) ? attr : attr * 4;
 
 			/* Single-sprite tile size */
 			xnum = 1 << ((size >> 0) & 3);
@@ -1469,87 +1425,87 @@ static void gdfs_draw_zooming_sprites(mame_bitmap *bitmap, int priority)
 
 			xnum = (xnum + 1) / 2;
 
-			if (flipx)	{ xstart = xnum-1;  xend = -1;    xinc = -1; }
-			else		{ xstart = 0;       xend = xnum;  xinc = +1; }
+			if (flipx) {
+				xstart = xnum - 1; xend = -1; xinc = -1;
+			} else {
+				xstart = 0; xend = xnum; xinc = +1;
+			}
 
-			if (flipy)	{ ystart = ynum-1;  yend = -1;    yinc = -1; }
-			else		{ ystart = 0;       yend = ynum;  yinc = +1; }
+			if (flipy) {
+				ystart = ynum - 1; yend = -1; yinc = -1;
+			} else {
+				ystart = 0; yend = ynum; yinc = +1;
+			}
 
 			/* Apply global offsets */
-			sx	+=	xoffs;
-			sy	+=	yoffs;
+			sx += xoffs;
+			sy += yoffs;
 
 			/* Sign extend the position */
-			sx	=	(sx & 0x1ff) - (sx & 0x200);
-			sy	=	(sy & 0x1ff) - (sy & 0x200);
+			sx = (sx & 0x1ff) - (sx & 0x200);
+			sy = (sy & 0x1ff) - (sy & 0x200);
 
-			sy	=	-sy;
+			sy = -sy;
 
 			/* Use fixed point values (16.16), for accuracy */
 			sx <<= 16;
 			sy <<= 16;
 
-			xdim	=	( ( ((zoom >> 0) & 0xff) + 1) << 16 ) / xnum;
-			ydim	=	( ( ((zoom >> 8) & 0xff) + 1) << 16 ) / ynum;
+			xdim = ((((zoom >> 0) & 0xff) + 1) << 16) / xnum;
+			ydim = ((((zoom >> 8) & 0xff) + 1) << 16) / ynum;
 
-			xscale	=	xdim / 16;
-			yscale	=	ydim / 8;
+			xscale = xdim / 16;
+			yscale = ydim / 8;
 
 			/*
 			 * Let's approximate to the nearest greater integer value
 			 * to avoid holes in between tiles
 			 */
-			if (xscale & 0xffff)	xscale += (1<<16) / 16;
-			if (yscale & 0xffff)	yscale += (1<<16) / 8;
+			if (xscale & 0xffff) xscale += (1 << 16) / 16;
+			if (yscale & 0xffff) yscale += (1 << 16) / 8;
 
 			/* Draw the tiles */
 
-			for (x = xstart; x != xend; x += xinc)
-			{
-				for (y = ystart; y != yend; y += yinc)
-				{
-					drawgfxzoom(	bitmap,	Machine->gfx[2],
-									code++,
-									color,
-									flipx, flipy,
-									(sx + x * xdim) / 0x10000, (sy + y * ydim) / 0x10000,
-									&Machine->visible_area, TRANSPARENCY_PEN, 0,
-									xscale, yscale
+			for (x = xstart; x != xend; x += xinc) {
+				for (y = ystart; y != yend; y += yinc) {
+					drawgfxzoom(bitmap, Machine->gfx[2],
+						code++,
+						color,
+						flipx, flipy,
+						(sx + x * xdim) / 0x10000, (sy + y * ydim) / 0x10000,
+						&Machine->visible_area, TRANSPARENCY_PEN, 0,
+						xscale, yscale
 					);
 				}
 			}
 
-			#ifdef MAME_DEBUG
-			if (code_pressed(KEYCODE_Z))	/* Display some info on each sprite */
-			{
+#ifdef MAME_DEBUG
+			if (code_pressed(KEYCODE_Z)) { /* Display some info on each sprite */
 				char buf[10];
-				sprintf(buf, "%X",size);
+				sprintf(buf, "%X", size);
 				ui_draw_text(buf, sx / 0x10000, sy / 0x10000);
 			}
-			#endif
-		}	/* single-sprites */
+#endif
+		} /* single-sprites */
 
-	}	/* sprites list */
+	} /* sprites list */
 }
 
-VIDEO_UPDATE( gdfs )
+VIDEO_UPDATE(gdfs)
 {
 	int tile, pri;
 
 	video_update_ssv(screen, bitmap, cliprect);
 
 	/* Decode zooming sprites tiles from ram */
-	if (eaglshot_dirty)
-	{
+	if (eaglshot_dirty) {
 		eaglshot_dirty = 0;
 
-		for (tile = 0; tile < (4 * 0x100000 / (16*8)); tile++)
-		{
-			if (eaglshot_dirty_tile[tile])
-			{
+		for (tile = 0; tile < (4 * 0x100000 / (16 * 8)); tile++) {
+			if (eaglshot_dirty_tile[tile]) {
 				eaglshot_dirty_tile[tile] = 0;
 
-				decodechar(Machine->gfx[2], tile, (UINT8 *)eaglshot_gfxram, Machine->drv->gfxdecodeinfo[2].gfxlayout);
+				decodechar(Machine->gfx[2], tile, (UINT8*)eaglshot_gfxram, Machine->drv->gfxdecodeinfo[2].gfxlayout);
 			}
 		}
 	}
@@ -1557,9 +1513,9 @@ VIDEO_UPDATE( gdfs )
 	for (pri = 0; pri <= 0xf; pri++)
 		gdfs_draw_zooming_sprites(bitmap, pri);
 
-	tilemap_set_scrollx(gdfs_tmap,0,gdfs_tmapscroll[0x0c/2]);
-	tilemap_set_scrolly(gdfs_tmap,0,gdfs_tmapscroll[0x10/2]);
-	tilemap_draw(bitmap,cliprect, gdfs_tmap, 0, 0);
+	tilemap_set_scrollx(gdfs_tmap, 0, gdfs_tmapscroll[0x0c / 2]);
+	tilemap_set_scrolly(gdfs_tmap, 0, gdfs_tmapscroll[0x10 / 2]);
+	tilemap_draw(bitmap, cliprect, gdfs_tmap, 0, 0);
 
 }
 
@@ -1570,40 +1526,35 @@ void ssv_enable_video(int enable)
 	enable_video = enable;
 }
 
-VIDEO_UPDATE( ssv )
+VIDEO_UPDATE(ssv)
 {
 	ssv_clip = *cliprect;
-	if (ssv_special !=3)
-	{
-	if (ssv_scroll[0x76/2] & 0x0080)
-	{
-		/* 4 bit shadows (mslider, stmblade) */
-		shadow_pen_shift = 15-4;
-	}
-	else
-	{
-		/* 2 bit shadows */
-		shadow_pen_shift = 15-2;
-	}
+	if (ssv_special != 3) {
+		if (ssv_scroll[0x76 / 2] & 0x0080) {
+			/* 4 bit shadows (mslider, stmblade) */
+			shadow_pen_shift = 15 - 4;
+		} else {
+			/* 2 bit shadows */
+			shadow_pen_shift = 15 - 2;
+		}
 	}
 
 	shadow_pen_mask = (1 << shadow_pen_shift) - 1;
-	
+
 	/* The background color is the first one in the palette */
-	fillbitmap(bitmap,Machine->pens[0],cliprect);
+	fillbitmap(bitmap, Machine->pens[0], cliprect);
 
-	if (!enable_video)	return;
+	if (!enable_video) return;
 
-	if (ssv_special !=3)
-	{
-		ssv_draw_layer(bitmap,0);	/* "background layer" */
-		ssv_draw_sprites(bitmap);	/* sprites list */
+	if (ssv_special != 3) {
+		ssv_draw_layer(bitmap, 0); /* "background layer" */
+		ssv_draw_sprites(bitmap); /* sprites list */
 	} /* dynagears is weird, whats really going on? */
-	else
-	{
-		ssv_draw_layer2(bitmap,0);
-		ssv_draw_layer2(bitmap,1);
+	else {
+		ssv_draw_layer2(bitmap, 0);
+		ssv_draw_layer2(bitmap, 1);
 		ssv_draw_sprites2(bitmap);
-		ssv_draw_layer2(bitmap,3);
+		ssv_draw_layer2(bitmap, 3);
 	}
 }
+

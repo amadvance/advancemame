@@ -35,9 +35,11 @@
 #ifndef __JOYALL_H
 #define __JOYALL_H
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 #include "conf.h"
 #include "joydrv.h"
@@ -75,9 +77,11 @@ void joystickb_report_driver_all(char* s, unsigned size);
 
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

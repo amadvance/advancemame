@@ -37,9 +37,11 @@
 
 #include "videodrv.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 typedef struct sdl_video_mode_struct {
 	unsigned size_x; /**< Size x. */
@@ -53,9 +55,11 @@ typedef struct sdl_video_mode_struct {
  */
 extern adv_video_driver video_sdl_driver;
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

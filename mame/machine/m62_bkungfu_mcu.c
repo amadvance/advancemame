@@ -195,8 +195,8 @@ static int m_running;
 static UINT8 m_leveldraw_row;
 static UINT8 m_leveldraw_column;
 static UINT8 m_leveldraw_number;
-static mame_timer *m_leveldraw_timer;
-static UINT8 *m_data_rom;
+static mame_timer* m_leveldraw_timer;
+static UINT8* m_data_rom;
 
 static void clear();
 static UINT8 read_data(UINT16 address);
@@ -246,13 +246,11 @@ static void vram_page_w(offs_t offset, UINT8 data)
 	int xpart = offset & 0x7f;
 	int ypart = offset & ~0x7f;
 
-	for (int page = 0; page < 0x200; page += 0x80)
-	{
+	for (int page = 0; page < 0x200; page += 0x80) {
 		int realoffset = (ypart << 2) | xpart | page;
 		bkungfu_tileram_w(realoffset, data);
 	}
 }
-
 
 static UINT8 decrypt_data(UINT16 address)
 {
@@ -282,8 +280,7 @@ static void write_floor_dot(int which, int lit)
 static void write_lifebar(int xbase, int ybase, UINT8 energy, int boss)
 {
 	int const full_segments = (energy & 0x78) >> 3;
-	for (int segment = 0; segment < 8; segment++)
-	{
+	for (int segment = 0; segment < 8; segment++) {
 		UINT8 const part = (segment < full_segments) ? 8 : (segment == full_segments) ? (energy & 7) : 0;
 		UINT8 const tile = part ? (UINT8)((boss ? 0xcc : 0xc4) + 8 - part) : 0xc2;
 		vram_page_w(((ybase * 0x40 + xbase + segment) << 1) & 0x0fff, tile);
@@ -295,30 +292,29 @@ static void update_slot(UINT8 slot)
 	if (!m_initialized)
 		return;
 
-	switch (slot)
-	{
-	case 0x10:
+	switch (slot) {
+	case 0x10 :
 		for (int i = 0; i < 6; i++) write_number(0x14 + i, 0, (m_p1score >> ((5 - i) * 4)) & 0x0f);
 		break;
-	case 0x14:
+	case 0x14 :
 		for (int i = 0; i < 6; i++) write_number(0x29 + i, 0, (m_p2score >> ((5 - i) * 4)) & 0x0f);
 		break;
-	case 0x18:
+	case 0x18 :
 		for (int i = 0; i < 6; i++) write_number(0x1f + i, 0, (m_topscore >> ((5 - i) * 4)) & 0x0f);
 		break;
-	case 0x1c:
+	case 0x1c :
 		for (int i = 0; i < 4; i++) write_number(0x25 + i, 5, (m_timer >> ((3 - i) * 4)) & 0x0f);
 		break;
-	case 0x20:
+	case 0x20 :
 		for (int i = 0; i < 8; i++) write_floor_dot(i, i <= ((int)(m_floorcount) - (m_floorcount_state == 0x02)));
 		break;
-	case 0x24:
+	case 0x24 :
 		write_number(0x2d, 5, m_lives);
 		break;
-	case 0x28:
+	case 0x28 :
 		if (m_player_energy <= 0x40) write_lifebar(0x17, 2, m_player_energy, 0);
 		break;
-	case 0x2c:
+	case 0x2c :
 		if (m_boss_energy <= 0x40) write_lifebar(0x17, 4, m_boss_energy, 1);
 		break;
 	}
@@ -333,7 +329,7 @@ static void mailbox_out(UINT16 offset, UINT8 data)
 {
 	offset &= m_mailbox_mask;
 	m_mailbox[offset] = data;
-	
+
 }
 
 static void draw_text(UINT16 table_offset, int use_mailbox)
@@ -342,22 +338,19 @@ static void draw_text(UINT16 table_offset, int use_mailbox)
 		return;
 
 	UINT16 data_address;
-	const UINT8 *data;
+	const UINT8* data;
 	UINT32 data_mask;
 	UINT8 position_low;
 	UINT8 position_high;
 	UINT8 attribute;
-	if (use_mailbox)
-	{
+	if (use_mailbox) {
 		data_address = 0x100;
 		data = m_mailbox;
 		data_mask = m_mailbox_mask;
 		position_low = 3;
 		position_high = 4;
 		attribute = 5;
-	}
-	else
-	{
+	} else {
 		data_address = read_data(table_offset) | ((UINT16)(read_data(table_offset + 1)) << 8);
 		data = m_data_rom;
 		data_mask = m_data_rom_mask;
@@ -368,30 +361,24 @@ static void draw_text(UINT16 table_offset, int use_mailbox)
 
 	/* Allow at most one full pass through the source, including command operands. */
 	INT32 remaining = data_mask + 1;
-	while (remaining > 0)
-	{
+	while (remaining > 0) {
 		UINT8 const value = data[data_address++ & data_mask];
 		remaining--;
 		if (value == 0)
 			return;
 
-		if (value == 0x01)
-		{
+		if (value == 0x01) {
 			if (remaining < 1)
 				break;
 			remaining--;
 			mailbox_out(attribute, data[data_address++ & data_mask]);
-		}
-		else if (value == 0x02)
-		{
+		} else if (value == 0x02) {
 			if (remaining < 2)
 				break;
 			remaining -= 2;
 			mailbox_out(position_low, data[data_address++ & data_mask]);
 			mailbox_out(position_high, data[data_address++ & data_mask]);
-		}
-		else
-		{
+		} else {
 			UINT16 position = ((UINT16)(m_mailbox[position_high]) << 8) | m_mailbox[position_low];
 			vram_page_w(position & 0x0fff, value);
 			vram_page_w((position + 1) & 0x0fff, m_mailbox[attribute]);
@@ -421,8 +408,7 @@ static void clear_tilemap()
 	if (!m_running)
 		return;
 
-	for (UINT16 position = 0; position < 0x1000; position += 2)
-	{
+	for (UINT16 position = 0; position < 0x1000; position += 2) {
 		vram_page_w(position, m_mailbox[2]);
 		vram_page_w(position + 1, m_mailbox[1]);
 	}
@@ -434,34 +420,33 @@ static void execute_slot(UINT8 slot)
 	UINT8 const p1 = m_mailbox[slot + 1];
 	UINT8 const p2 = m_mailbox[slot + 2];
 	UINT8 const p3 = m_mailbox[slot + 3];
-	switch (slot)
-	{
-	case 0x10:
+	switch (slot) {
+	case 0x10 :
 		m_p1score = ((UINT32)(p1) << 16) | ((UINT32)(p2) << 8) | p3;
 		break;
-	case 0x14:
+	case 0x14 :
 		m_p2score = ((UINT32)(p1) << 16) | ((UINT32)(p2) << 8) | p3;
 		break;
-	case 0x18:
+	case 0x18 :
 		m_topscore = ((UINT32)(p1) << 16) | ((UINT32)(p2) << 8) | p3;
 		break;
-	case 0x1c:
+	case 0x1c :
 		m_timer = ((UINT16)(p1) << 8) | p2;
 		break;
-	case 0x20:
+	case 0x20 :
 		m_floorcount = p1;
 		m_floorcount_state = trigger;
 		break;
-	case 0x24:
+	case 0x24 :
 		m_lives = p1;
 		break;
-	case 0x28:
+	case 0x28 :
 		m_player_energy = p1;
 		break;
-	case 0x2c:
+	case 0x2c :
 		m_boss_energy = p1;
 		break;
-	default:
+	default :
 		return;
 	}
 	m_valid |= (UINT8)(1U << ((slot - 0x10) >> 2));
@@ -528,12 +513,10 @@ static void draw_object(UINT8 id)
 	UINT8 attrs[512], tiles[512];
 	int count = 0;
 	UINT8 attr = 0;
-	while (dataptr < 0x8000 && count < 512)
-	{
+	while (dataptr < 0x8000 && count < 512) {
 		UINT16 const address = dataptr;
 		UINT8 const value = decrypt_data(dataptr++);
-		if (value == 0x5f)
-		{
+		if (value == 0x5f) {
 			if (dataptr >= 0x8000)
 				break;
 			attr = decode_payload(dataptr++);
@@ -546,8 +529,7 @@ static void draw_object(UINT8 id)
 		count++;
 	}
 
-	for (int cell = 0; cell < count; cell++)
-	{
+	for (int cell = 0; cell < count; cell++) {
 		int const column = cell % width;
 		int const row = cell / width;
 		UINT16 const destination = (pos + row * 0x80 + column * 2) & 0xfff;
@@ -559,8 +541,7 @@ static void draw_object(UINT8 id)
 static void draw_level_column_row(int column, int row, UINT8 tile, UINT8 attr)
 {
 	int const offset = ((row + 6) * 256 + column * 4) * 2;
-	for (int x = 0; x < 4; x++)
-	{
+	for (int x = 0; x < 4; x++) {
 		bkungfu_tileram_w(offset + x * 2, tile);
 		bkungfu_tileram_w(offset + x * 2 + 1, attr);
 	}
@@ -586,21 +567,18 @@ static void draw_level_strip(int column, int row)
 	UINT8 tiles[4][64];
 	UINT8 attrs[4][64];
 	int count = -1;
-	for (int stream = 0; stream < 4; stream++)
-	{
+	for (int stream = 0; stream < 4; stream++) {
 		UINT16 dataptr = decode_payload_word(record + stream * 2);
 		if (dataptr < 0x2349 || dataptr >= 0x8000)
 			return;
 
 		UINT8 attr = 0;
 		int streamcount = 0;
-		while (dataptr < 0x8000 && streamcount < 64)
-		{
+		while (dataptr < 0x8000 && streamcount < 64) {
 			UINT8 const value = decode_payload(dataptr++);
 			if (value == 0x00)
 				break;
-			if (value == 0x01)
-			{
+			if (value == 0x01) {
 				if (dataptr >= 0x8000)
 					return;
 				attr = decode_payload(dataptr++);
@@ -625,8 +603,7 @@ static void draw_level_strip(int column, int row)
 	int const band = source_row / halfheight;
 	int const bandrow = source_row % halfheight;
 	int const offset = ((row + 6) * 256 + column * 4) * 2;
-	for (int x = 0; x < 4; x++)
-	{
+	for (int x = 0; x < 4; x++) {
 		int const stream = band * 2 + x / 2;
 		int const index = bandrow * 2 + x % 2;
 		bkungfu_tileram_w(offset + x * 2, tiles[stream][index]);
@@ -637,8 +614,7 @@ static void draw_level_strip(int column, int row)
 static void leveldraw_next(int param)
 {
 	draw_level_strip(m_leveldraw_column, m_leveldraw_row);
-	if (++m_leveldraw_row == 26)
-	{
+	if (++m_leveldraw_row == 26) {
 		m_leveldraw_row = 0;
 		m_leveldraw_column++;
 	}
@@ -650,20 +626,19 @@ static void leveldraw_next(int param)
 
 static void command_w(UINT8 command)
 {
-	switch (command)
-	{
-	case 0x01:
+	switch (command) {
+	case 0x01 :
 		m_leveldraw_number = m_mailbox[1];
 		complete(0);
 		break;
 
-	case 0x02:
+	case 0x02 :
 		m_leveldraw_row = 0;
 		m_leveldraw_column = 0;
 		timer_adjust(m_leveldraw_timer, TIME_IN_USEC(175), 0, 0);
 		break;
 
-	case 0x05:
+	case 0x05 :
 		/*
 		 * Observed after command 0x0f for later-stage animation objects.
 		 * Its additional effect, if any, is not known yet.
@@ -671,38 +646,34 @@ static void command_w(UINT8 command)
 		complete(0);
 		break;
 
-	case 0x08:
+	case 0x08 :
 		clear_tilemap();
 		clear();
 		complete(0);
 		break;
 
-	case 0x0a:
+	case 0x0a :
 	{
 		UINT16 stream = m_data_rom[0x140] | ((UINT16)(m_data_rom[0x141]) << 8);
 		UINT16 position = 0;
 		UINT8 attribute = 0;
 		INT32 remaining = m_data_rom_mask + 1;
 		int terminated = 0;
-		while (remaining > 0)
-		{
+		while (remaining > 0) {
 			UINT8 const value = read_data(stream++);
 			remaining--;
-			if (value == 0x00)
-			{
+			if (value == 0x00) {
 				terminated = 1;
 				break;
 			}
-			if (value == 0x01)
-			{
+			if (value == 0x01) {
 				if (remaining < 1)
 					break;
 				remaining--;
 				attribute = read_data(stream++);
 				continue;
 			}
-			if (value == 0x02)
-			{
+			if (value == 0x02) {
 				if (remaining < 2)
 					break;
 				remaining -= 2;
@@ -715,16 +686,14 @@ static void command_w(UINT8 command)
 			vram_page_w((position + 1) & 0x0fff, attribute);
 			position = (position & ~0x007f) | ((position + 2) & 0x007f);
 		}
-		if (!terminated)
-		{
+		if (!terminated) {
 			logerror("%s: Invalid initialization stream (missing terminator or truncated command)\n", "bkungfu");
 			complete(0);
 			break;
 		}
 
 		m_initialized = 1;
-		for (UINT8 slot = 0x10; slot <= 0x2c; slot += 4)
-		{
+		for (UINT8 slot = 0x10; slot <= 0x2c; slot += 4) {
 			if (m_valid & (1U << ((slot - 0x10) >> 2)))
 				update_slot(slot);
 		}
@@ -732,28 +701,28 @@ static void command_w(UINT8 command)
 		break;
 	}
 
-	case 0x0c:
+	case 0x0c :
 		draw_text(0, 1);
 		complete(0);
 		break;
 
-	case 0x0d:
-	case 0x14:
+	case 0x0d :
+	case 0x14 :
 		draw_text((UINT16)(m_mailbox[1]) << 1, 0);
 		complete(0);
 		break;
 
-	case 0x0f:
+	case 0x0f :
 		draw_object(m_mailbox[1]);
 		complete(0);
 		break;
 
-	case 0x10:
+	case 0x10 :
 		draw_credits_continue();
 		complete(0);
 		break;
 
-	case 0xfe:
+	case 0xfe :
 		m_running = 1;
 		for (UINT8 slot = 0x10; slot <= 0x2c; slot += 4)
 			complete(slot);
@@ -766,7 +735,7 @@ static void command_w(UINT8 command)
 	}
 }
 
-MACHINE_RESET( bkungfu )
+MACHINE_RESET(bkungfu)
 {
 	memset(m_mailbox, 0, sizeof(m_mailbox));
 	m_data_rom = memory_region(REGION_USER1);
@@ -781,12 +750,13 @@ MACHINE_RESET( bkungfu )
 	timer_adjust(m_leveldraw_timer, TIME_NEVER, 0, 0);
 }
 
-READ8_HANDLER( bkungfu_mailbox_r )
-{ 
-	return mailbox_r(offset); 
+READ8_HANDLER(bkungfu_mailbox_r)
+{
+	return mailbox_r(offset);
 }
 
-WRITE8_HANDLER( bkungfu_mailbox_w ) 
-{ 
+WRITE8_HANDLER(bkungfu_mailbox_w)
+{
 	mailbox_from_main_w(offset, data);
 }
+

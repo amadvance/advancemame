@@ -41,9 +41,11 @@
 #include "device.h"
 #include "conf.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /***************************************************************************/
 /* Codes */
@@ -150,9 +152,11 @@ unsigned inputb_get(void);
  */
 const char* inputb_name(void);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

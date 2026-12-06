@@ -8,41 +8,38 @@
 #include "artwork.h"
 #include "sspeedr.h"
 
-extern WRITE8_HANDLER( sspeedr_driver_horz_w );
-extern WRITE8_HANDLER( sspeedr_driver_horz_2_w );
-extern WRITE8_HANDLER( sspeedr_driver_vert_w );
-extern WRITE8_HANDLER( sspeedr_driver_pic_w );
+extern WRITE8_HANDLER(sspeedr_driver_horz_w);
+extern WRITE8_HANDLER(sspeedr_driver_horz_2_w);
+extern WRITE8_HANDLER(sspeedr_driver_vert_w);
+extern WRITE8_HANDLER(sspeedr_driver_pic_w);
 
-extern WRITE8_HANDLER( sspeedr_drones_horz_w );
-extern WRITE8_HANDLER( sspeedr_drones_horz_2_w );
-extern WRITE8_HANDLER( sspeedr_drones_vert_w );
-extern WRITE8_HANDLER( sspeedr_drones_mask_w );
+extern WRITE8_HANDLER(sspeedr_drones_horz_w);
+extern WRITE8_HANDLER(sspeedr_drones_horz_2_w);
+extern WRITE8_HANDLER(sspeedr_drones_vert_w);
+extern WRITE8_HANDLER(sspeedr_drones_mask_w);
 
-extern WRITE8_HANDLER( sspeedr_track_horz_w );
-extern WRITE8_HANDLER( sspeedr_track_horz_2_w );
-extern WRITE8_HANDLER( sspeedr_track_vert_w );
-extern WRITE8_HANDLER( sspeedr_track_ice_w );
+extern WRITE8_HANDLER(sspeedr_track_horz_w);
+extern WRITE8_HANDLER(sspeedr_track_horz_2_w);
+extern WRITE8_HANDLER(sspeedr_track_vert_w);
+extern WRITE8_HANDLER(sspeedr_track_ice_w);
 
-extern VIDEO_START( sspeedr );
-extern VIDEO_UPDATE( sspeedr );
-extern VIDEO_EOF( sspeedr );
+extern VIDEO_START(sspeedr);
+extern VIDEO_UPDATE(sspeedr);
+extern VIDEO_EOF(sspeedr);
 
 static UINT8 led_TIME[2];
 static UINT8 led_SCORE[24];
 
-
-static PALETTE_INIT( sspeedr )
+static PALETTE_INIT(sspeedr)
 {
 	int i;
 
-	for (i = 0; i < 16; i++)
-	{
+	for (i = 0; i < 16; i++) {
 		int r = (i & 1) ? 0xb0 : 0x20;
 		int g = (i & 2) ? 0xb0 : 0x20;
 		int b = (i & 4) ? 0xb0 : 0x20;
 
-		if (i & 8)
-		{
+		if (i & 8) {
 			r += 0x4f;
 			g += 0x4f;
 			b += 0x4f;
@@ -52,30 +49,26 @@ static PALETTE_INIT( sspeedr )
 	}
 }
 
-
-static READ8_HANDLER( sspeedr_steering_r )
+static READ8_HANDLER(sspeedr_steering_r)
 {
 	UINT8 val = readinputport(0);
 
 	return 0x3f ^ (val >> 2) ^ (val >> 3);
 }
 
-
-static READ8_HANDLER( sspeedr_pedal_r )
+static READ8_HANDLER(sspeedr_pedal_r)
 {
 	/* The pedal covers encoder positions 2 through 31 in reflected Gray code. */
 	UINT8 val = 2 + readinputport(1) * 29 / 31;
 	return (0x3f ^ val ^ (val >> 1)) & 0x1f;
 }
 
-
-static WRITE8_HANDLER( sspeedr_int_ack_w )
+static WRITE8_HANDLER(sspeedr_int_ack_w)
 {
 	cpunum_set_input_line(0, 0, CLEAR_LINE);
 }
 
-
-static WRITE8_HANDLER( sspeedr_lamp_w )
+static WRITE8_HANDLER(sspeedr_lamp_w)
 {
 	artwork_show("lampGO",
 		data & 1);
@@ -85,8 +78,7 @@ static WRITE8_HANDLER( sspeedr_lamp_w )
 	coin_counter_w(0, data & 8);
 }
 
-
-static WRITE8_HANDLER( sspeedr_time_w )
+static WRITE8_HANDLER(sspeedr_time_w)
 {
 	UINT8 prev = led_TIME[offset];
 
@@ -104,8 +96,7 @@ static WRITE8_HANDLER( sspeedr_time_w )
 	led_TIME[offset] = data;
 }
 
-
-static WRITE8_HANDLER( sspeedr_score_w )
+static WRITE8_HANDLER(sspeedr_score_w)
 {
 	UINT8 prev = led_SCORE[offset];
 
@@ -123,31 +114,27 @@ static WRITE8_HANDLER( sspeedr_score_w )
 	led_SCORE[offset] = data;
 }
 
-
-static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(readmem, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x0fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x2000, 0x21ff) AM_READ(MRA8_RAM)
 ADDRESS_MAP_END
 
-
-static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(writemem, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x0fff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0x2000, 0x21ff) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0x7f00, 0x7f17) AM_WRITE(sspeedr_score_w)
 ADDRESS_MAP_END
 
-
-static ADDRESS_MAP_START( readport, ADDRESS_SPACE_IO, 8 )
-	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
+static ADDRESS_MAP_START(readport, ADDRESS_SPACE_IO, 8)
+	ADDRESS_MAP_FLAGS(AMEF_ABITS(8))
 	AM_RANGE(0x00, 0x00) AM_READ(sspeedr_steering_r)
 	AM_RANGE(0x01, 0x01) AM_READ(sspeedr_pedal_r)
 	AM_RANGE(0x03, 0x03) AM_READ(input_port_2_r)
 	AM_RANGE(0x04, 0x04) AM_READ(input_port_3_r)
 ADDRESS_MAP_END
 
-
-static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
-	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
+static ADDRESS_MAP_START(writeport, ADDRESS_SPACE_IO, 8)
+	ADDRESS_MAP_FLAGS(AMEF_ABITS(8))
 	AM_RANGE(0x00, 0x01) AM_WRITE(sspeedr_sound_w)
 	AM_RANGE(0x02, 0x02) AM_WRITE(sspeedr_lamp_w)
 	AM_RANGE(0x04, 0x05) AM_WRITE(sspeedr_time_w)
@@ -167,42 +154,40 @@ static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x1f, 0x1f) AM_WRITE(sspeedr_int_ack_w)
 ADDRESS_MAP_END
 
-
-INPUT_PORTS_START( sspeedr )
+INPUT_PORTS_START(sspeedr)
 
 	PORT_START_TAG("IN0")
-	PORT_BIT( 0xff, 0x00, IPT_DIAL ) PORT_MINMAX(0x00,0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(10)
+	PORT_BIT(0xff, 0x00, IPT_DIAL) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(10)
 
 	PORT_START_TAG("IN1")
-	PORT_BIT( 0x1f, 0x00, IPT_PEDAL ) PORT_MINMAX(0x00,0x1f) PORT_SENSITIVITY(25) PORT_KEYDELTA(20)
+	PORT_BIT(0x1f, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0x1f) PORT_SENSITIVITY(25) PORT_KEYDELTA(20)
 
 	PORT_START_TAG("DSW")
-	PORT_DIPNAME( 0x03, 0x00, DEF_STR( Coinage ) )
-	PORT_DIPSETTING(    0x01, DEF_STR( 2C_1C ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-	PORT_DIPSETTING(    0x03, DEF_STR( 2C_3C ) )
-	PORT_DIPSETTING(    0x02, DEF_STR( 1C_2C ) )
-	PORT_DIPNAME( 0x0C, 0x08, "Play Time" )
-	PORT_DIPSETTING(    0x00, "60 seconds")
-	PORT_DIPSETTING(    0x04, "70 seconds")
-	PORT_DIPSETTING(    0x08, "80 seconds")
-	PORT_DIPSETTING(    0x0C, "90 seconds")
-	PORT_DIPNAME( 0x10, 0x00, "Extended Play" )
-	PORT_DIPSETTING(    0x00, "20 seconds" )
-	PORT_DIPSETTING(    0x10, "30 seconds" )
-	PORT_DIPNAME( 0xE0, 0x20, DEF_STR( Service_Mode ) )
-	PORT_DIPSETTING(    0x20, "Play Mode" )
-	PORT_DIPSETTING(    0xA0, "RAM/ROM Test" )
-	PORT_DIPSETTING(    0xE0, "Accelerator Adjustment" )
+	PORT_DIPNAME(0x03, 0x00, DEF_STR(Coinage))
+	PORT_DIPSETTING(0x01, DEF_STR(2C_1C))
+	PORT_DIPSETTING(0x00, DEF_STR(1C_1C))
+	PORT_DIPSETTING(0x03, DEF_STR(2C_3C))
+	PORT_DIPSETTING(0x02, DEF_STR(1C_2C))
+	PORT_DIPNAME(0x0C, 0x08, "Play Time")
+	PORT_DIPSETTING(0x00, "60 seconds")
+	PORT_DIPSETTING(0x04, "70 seconds")
+	PORT_DIPSETTING(0x08, "80 seconds")
+	PORT_DIPSETTING(0x0C, "90 seconds")
+	PORT_DIPNAME(0x10, 0x00, "Extended Play")
+	PORT_DIPSETTING(0x00, "20 seconds")
+	PORT_DIPSETTING(0x10, "30 seconds")
+	PORT_DIPNAME(0xE0, 0x20, DEF_STR(Service_Mode))
+	PORT_DIPSETTING(0x20, "Play Mode")
+	PORT_DIPSETTING(0xA0, "RAM/ROM Test")
+	PORT_DIPSETTING(0xE0, "Accelerator Adjustment")
 
 	PORT_START_TAG("IN3")
-	PORT_BIT ( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT ( 0x02, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT ( 0x04, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_TOGGLE /* gear shift lever */
-	PORT_BIT ( 0x08, IP_ACTIVE_LOW, IPT_COIN1 )
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_TOGGLE /* gear shift lever */
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_COIN1)
 
 INPUT_PORTS_END
-
 
 static const gfx_layout car_layout =
 {
@@ -223,7 +208,6 @@ static const gfx_layout car_layout =
 	0x400
 };
 
-
 static const gfx_decode gfxdecodeinfo[] =
 {
 	{ REGION_GFX1, 0, &car_layout, 0, 1 },
@@ -231,8 +215,7 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
-
-static MACHINE_DRIVER_START( sspeedr )
+static MACHINE_DRIVER_START(sspeedr)
 
 	/* basic machine hardware */
 	MDRV_CPU_ADD(Z80, 19968000 / 8)
@@ -262,21 +245,20 @@ static MACHINE_DRIVER_START( sspeedr )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
+ROM_START(sspeedr)
+	ROM_REGION(0x10000, REGION_CPU1, 0)
+	ROM_LOAD("ssr0000.pgm", 0x0000, 0x0800, CRC(bfc7069a) SHA1(2f7aa3d3c7cfd804ba4b625c6a8338534a204855))
+	ROM_LOAD("ssr0800.pgm", 0x0800, 0x0800, CRC(ec46b59a) SHA1(d5727efecb32ad3d034b885e4a57d7373368ca9e))
 
-ROM_START( sspeedr )
-	ROM_REGION( 0x10000, REGION_CPU1, 0 )
-	ROM_LOAD( "ssr0000.pgm", 0x0000, 0x0800, CRC(bfc7069a) SHA1(2f7aa3d3c7cfd804ba4b625c6a8338534a204855) )
-	ROM_LOAD( "ssr0800.pgm", 0x0800, 0x0800, CRC(ec46b59a) SHA1(d5727efecb32ad3d034b885e4a57d7373368ca9e) )
+	ROM_REGION(0x0800, REGION_GFX1, ROMREGION_DISPOSE) /* driver */
+	ROM_LOAD("ssrm762a.f3", 0x0000, 0x0800, CRC(de4653a9) SHA1(a6bbffb7eb60581eee43c74d20ca00b50c9a6e07))
 
-	ROM_REGION( 0x0800, REGION_GFX1, ROMREGION_DISPOSE ) /* driver */
-	ROM_LOAD( "ssrm762a.f3", 0x0000, 0x0800, CRC(de4653a9) SHA1(a6bbffb7eb60581eee43c74d20ca00b50c9a6e07) )
+	ROM_REGION(0x0800, REGION_GFX2, ROMREGION_DISPOSE) /* drone */
+	ROM_LOAD("ssrm762b.j3", 0x0000, 0x0800, CRC(ef6a1cd6) SHA1(77c31f14783e5ba90849bdc930b099c8360aeba7))
 
-	ROM_REGION( 0x0800, REGION_GFX2, ROMREGION_DISPOSE ) /* drone */
-	ROM_LOAD( "ssrm762b.j3", 0x0000, 0x0800, CRC(ef6a1cd6) SHA1(77c31f14783e5ba90849bdc930b099c8360aeba7) )
-
-	ROM_REGION( 0x0800, REGION_GFX3, 0 ) /* track */
-	ROM_LOAD( "ssrm762c.l3", 0x0000, 0x0800, CRC(ebaad3ee) SHA1(54ac994b505d20c75cf07a4f68da12360ee00153) )
+	ROM_REGION(0x0800, REGION_GFX3, 0) /* track */
+	ROM_LOAD("ssrm762c.l3", 0x0000, 0x0800, CRC(ebaad3ee) SHA1(54ac994b505d20c75cf07a4f68da12360ee00153))
 ROM_END
 
+GAME(1979, sspeedr, 0, sspeedr, sspeedr, 0, ROT270, "Taito (Midway license)", "Super Speed Race", GAME_IMPERFECT_SOUND)
 
-GAME( 1979, sspeedr, 0, sspeedr, sspeedr, 0, ROT270, "Taito (Midway license)", "Super Speed Race", GAME_IMPERFECT_SOUND )

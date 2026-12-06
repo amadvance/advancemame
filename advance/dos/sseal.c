@@ -364,7 +364,7 @@ void soundb_seal_play(const adv_sample* sample_map, unsigned sample_count)
 	log_debug(("sound:seal: delay from last update %g, samples %g\n",
 		(current - seal_state.last) / (double)TARGET_CLOCKS_PER_SEC,
 		(current - seal_state.last) / (double)TARGET_CLOCKS_PER_SEC * seal_state.rate
-		));
+	));
 
 	seal_state.last = current;
 

@@ -6,7 +6,8 @@
 
 #include "vidhrdw/segaic16.h"
 
-VIDEO_START( system16b );
-VIDEO_START( lockonph );
-VIDEO_START( timscanr );
-VIDEO_UPDATE( system16b );
+VIDEO_START(system16b);
+VIDEO_START(lockonph);
+VIDEO_START(timscanr);
+VIDEO_UPDATE(system16b);
+

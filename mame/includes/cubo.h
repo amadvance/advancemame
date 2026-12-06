@@ -12,3 +12,4 @@ READ32_HANDLER(amiga_akiko32_r);
 WRITE32_HANDLER(amiga_akiko32_w);
 NVRAM_HANDLER(cd32);
 #endif
+

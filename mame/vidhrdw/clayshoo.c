@@ -9,29 +9,26 @@
 #include "driver.h"
 #include "includes/clayshoo.h"
 
-
-PALETTE_INIT( clayshoo )
+PALETTE_INIT(clayshoo)
 {
-	palette_set_color(0,0x00,0x00,0x00); /* black */
-	palette_set_color(1,0xff,0xff,0xff);  /* white */
+	palette_set_color(0, 0x00, 0x00, 0x00); /* black */
+	palette_set_color(1, 0xff, 0xff, 0xff); /* white */
 }
 
-
-WRITE8_HANDLER( clayshoo_videoram_w )
+WRITE8_HANDLER(clayshoo_videoram_w)
 {
-	UINT8 x,y;
+	UINT8 x, y;
 	int i;
-
 
 	videoram[offset] = data;
 	x = ((offset & 0x1f) << 3);
 	y = 191 - (offset >> 5);
 
-	for (i = 0; i < 8; i++)
-	{
+	for (i = 0; i < 8; i++) {
 		plot_pixel(tmpbitmap, x, y, (data & 0x80) ? Machine->pens[1] : Machine->pens[0]);
 
 		x++;
 		data <<= 1;
 	}
 }
+

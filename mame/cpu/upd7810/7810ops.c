@@ -49,7 +49,6 @@ static void SLRC_C(void)
 	SKIP_CY;
 }
 
-
 /**
  * 48 05: 0100 1000 0000 0101
  */
@@ -211,7 +210,7 @@ static void SLL_C(void)
 static void JEA(void)
 {
 	PC = EA;
-	change_pc( PCD );
+	change_pc(PCD);
 }
 
 /**
@@ -220,12 +219,12 @@ static void JEA(void)
 static void CALB(void)
 {
 	SP--;
-	WM( SPD, PCH );
+	WM(SPD, PCH);
 	SP--;
-	WM( SPD, PCL );
+	WM(SPD, PCL);
 
 	PC = BC;
-	change_pc( PCD );
+	change_pc(PCD);
 }
 
 /**
@@ -273,7 +272,7 @@ static void MUL_C(void)
  */
 static void RLR_A(void)
 {
-	UINT8 carry=(PSW&CY)<<7;
+	UINT8 carry = (PSW & CY) << 7;
 	PSW = (PSW & ~CY) | (A & CY);
 	A = (A >> 1) | carry;
 }
@@ -283,7 +282,7 @@ static void RLR_A(void)
  */
 static void RLR_B(void)
 {
-	UINT8 carry=(PSW&CY)<<7;
+	UINT8 carry = (PSW & CY) << 7;
 	PSW = (PSW & ~CY) | (B & CY);
 	B = (B >> 1) | carry;
 }
@@ -293,7 +292,7 @@ static void RLR_B(void)
  */
 static void RLR_C(void)
 {
-	UINT8 carry=(PSW&CY)<<7;
+	UINT8 carry = (PSW & CY) << 7;
 	PSW = (PSW & ~CY) | (C & CY);
 	C = (C >> 1) | carry;
 }
@@ -303,7 +302,7 @@ static void RLR_C(void)
  */
 static void RLL_A(void)
 {
-	UINT8 carry=PSW&CY;
+	UINT8 carry = PSW & CY;
 	PSW = (PSW & ~CY) | ((A >> 7) & CY);
 	A = (A << 1) | carry;
 }
@@ -313,7 +312,7 @@ static void RLL_A(void)
  */
 static void RLL_B(void)
 {
-	UINT8 carry=PSW&CY;
+	UINT8 carry = PSW & CY;
 	PSW = (PSW & ~CY) | ((B >> 7) & CY);
 	B = (B << 1) | carry;
 }
@@ -323,7 +322,7 @@ static void RLL_B(void)
  */
 static void RLL_C(void)
 {
-	UINT8 carry=PSW&CY;
+	UINT8 carry = PSW & CY;
 	PSW = (PSW & ~CY) | ((C >> 7) & CY);
 	C = (C << 1) | carry;
 }
@@ -333,10 +332,10 @@ static void RLL_C(void)
  */
 static void RLD(void)
 {
-	UINT8 m = RM( HL ), tmp;
+	UINT8 m = RM(HL), tmp;
 	tmp = (m << 4) | (A & 0x0f);
 	A = (A & 0xf0) | (m >> 4);
-	WM( HL, tmp );
+	WM(HL, tmp);
 }
 
 /**
@@ -344,10 +343,10 @@ static void RLD(void)
  */
 static void RRD(void)
 {
-	UINT8 m = RM( HL ), tmp;
+	UINT8 m = RM(HL), tmp;
 	tmp = (A << 4) | (m >> 4);
 	A = (A & 0xf0) | (m & 0x0f);
-	WM( HL, tmp );
+	WM(HL, tmp);
 }
 
 /**
@@ -366,7 +365,7 @@ static void HALT(void)
 	int cycles = (upd7810_icount / 4) * 4;
 	upd7810_icount -= cycles;
 	upd7810_timers(cycles);
-	PC -= 1;		/* continue executing HALT */
+	PC -= 1; /* continue executing HALT */
 }
 
 /**
@@ -374,15 +373,13 @@ static void HALT(void)
  */
 static void DIV_A(void)
 {
-	if (A)
-	{
+	if (A) {
 		UINT8 remainder;
 		remainder = EA % A;
 		EA /= A;
 		A = remainder;
-	}
-	else
-		EA = 0xffff;	/* guess */
+	} else
+		EA = 0xffff; /* guess */
 }
 
 /**
@@ -390,15 +387,13 @@ static void DIV_A(void)
  */
 static void DIV_B(void)
 {
-	if (B)
-	{
+	if (B) {
 		UINT8 remainder;
 		remainder = EA % B;
 		EA /= B;
 		B = remainder;
-	}
-	else
-		EA = 0xffff;	/* guess */
+	} else
+		EA = 0xffff; /* guess */
 }
 
 /**
@@ -406,15 +401,13 @@ static void DIV_B(void)
  */
 static void DIV_C(void)
 {
-	if (C)
-	{
+	if (C) {
 		UINT8 remainder;
 		remainder = EA % C;
 		EA /= C;
 		C = remainder;
-	}
-	else
-		EA = 0xffff;	/* guess */
+	} else
+		EA = 0xffff; /* guess */
 }
 
 /**
@@ -782,8 +775,8 @@ static void SKNIT_SB(void)
  */
 static void LDEAX_D(void)
 {
-	EAL = RM( DE );
-	EAH = RM( DE + 1 );
+	EAL = RM(DE);
+	EAH = RM(DE + 1);
 }
 
 /**
@@ -791,8 +784,8 @@ static void LDEAX_D(void)
  */
 static void LDEAX_H(void)
 {
-	EAL = RM( HL );
-	EAH = RM( HL + 1 );
+	EAL = RM(HL);
+	EAH = RM(HL + 1);
 }
 
 /**
@@ -800,8 +793,8 @@ static void LDEAX_H(void)
  */
 static void LDEAX_Dp(void)
 {
-	EAL = RM( DE );
-	EAH = RM( DE + 1 );
+	EAL = RM(DE);
+	EAH = RM(DE + 1);
 	DE += 2;
 }
 
@@ -810,8 +803,8 @@ static void LDEAX_Dp(void)
  */
 static void LDEAX_Hp(void)
 {
-	EAL = RM( HL );
-	EAH = RM( HL + 1 );
+	EAL = RM(HL);
+	EAH = RM(HL + 1);
 	HL += 2;
 }
 
@@ -821,10 +814,10 @@ static void LDEAX_Hp(void)
 static void LDEAX_D_xx(void)
 {
 	UINT16 ea;
-	RDOPARG( ea );
+	RDOPARG(ea);
 	ea += DE;
-	EAL = RM( ea );
-	EAH = RM( ea + 1 );
+	EAL = RM(ea);
+	EAH = RM(ea + 1);
 }
 
 /**
@@ -833,8 +826,8 @@ static void LDEAX_D_xx(void)
 static void LDEAX_H_A(void)
 {
 	UINT16 ea = HL + A;
-	EAL = RM( ea );
-	EAH = RM( ea + 1 );
+	EAL = RM(ea);
+	EAH = RM(ea + 1);
 }
 
 /**
@@ -843,8 +836,8 @@ static void LDEAX_H_A(void)
 static void LDEAX_H_B(void)
 {
 	UINT16 ea = HL + B;
-	EAL = RM( ea );
-	EAH = RM( ea + 1 );
+	EAL = RM(ea);
+	EAH = RM(ea + 1);
 }
 
 /**
@@ -853,8 +846,8 @@ static void LDEAX_H_B(void)
 static void LDEAX_H_EA(void)
 {
 	UINT16 ea = HL + EA;
-	EAL = RM( ea );
-	EAH = RM( ea + 1 );
+	EAL = RM(ea);
+	EAH = RM(ea + 1);
 }
 
 /**
@@ -863,10 +856,10 @@ static void LDEAX_H_EA(void)
 static void LDEAX_H_xx(void)
 {
 	UINT16 ea;
-	RDOPARG( ea );
+	RDOPARG(ea);
 	ea += HL;
-	EAL = RM( ea );
-	EAH = RM( ea + 1 );
+	EAL = RM(ea);
+	EAH = RM(ea + 1);
 }
 
 /**
@@ -874,8 +867,8 @@ static void LDEAX_H_xx(void)
  */
 static void STEAX_D(void)
 {
-	WM( DE, EAL );
-	WM( DE + 1, EAH );
+	WM(DE, EAL);
+	WM(DE + 1, EAH);
 }
 
 /**
@@ -883,8 +876,8 @@ static void STEAX_D(void)
  */
 static void STEAX_H(void)
 {
-	WM( HL, EAL );
-	WM( HL + 1, EAH );
+	WM(HL, EAL);
+	WM(HL + 1, EAH);
 }
 
 /**
@@ -892,8 +885,8 @@ static void STEAX_H(void)
  */
 static void STEAX_Dp(void)
 {
-	WM( DE, EAL );
-	WM( DE + 1, EAH );
+	WM(DE, EAL);
+	WM(DE + 1, EAH);
 	DE += 2;
 }
 
@@ -902,8 +895,8 @@ static void STEAX_Dp(void)
  */
 static void STEAX_Hp(void)
 {
-	WM( HL, EAL );
-	WM( HL + 1, EAH );
+	WM(HL, EAL);
+	WM(HL + 1, EAH);
 	HL += 2;
 }
 
@@ -913,10 +906,10 @@ static void STEAX_Hp(void)
 static void STEAX_D_xx(void)
 {
 	UINT16 ea;
-	RDOPARG( ea );
+	RDOPARG(ea);
 	ea += DE;
-	WM( ea, EAL );
-	WM( ea + 1, EAH );
+	WM(ea, EAL);
+	WM(ea + 1, EAH);
 }
 
 /**
@@ -925,8 +918,8 @@ static void STEAX_D_xx(void)
 static void STEAX_H_A(void)
 {
 	UINT16 ea = HL + A;
-	WM( ea, EAL );
-	WM( ea + 1, EAH );
+	WM(ea, EAL);
+	WM(ea + 1, EAH);
 }
 
 /**
@@ -935,8 +928,8 @@ static void STEAX_H_A(void)
 static void STEAX_H_B(void)
 {
 	UINT16 ea = HL + B;
-	WM( ea, EAL );
-	WM( ea + 1, EAH );
+	WM(ea, EAL);
+	WM(ea + 1, EAH);
 }
 
 /**
@@ -945,8 +938,8 @@ static void STEAX_H_B(void)
 static void STEAX_H_EA(void)
 {
 	UINT16 ea = HL + EA;
-	WM( ea, EAL );
-	WM( ea + 1, EAH );
+	WM(ea, EAL);
+	WM(ea + 1, EAH);
 }
 
 /**
@@ -955,10 +948,10 @@ static void STEAX_H_EA(void)
 static void STEAX_H_xx(void)
 {
 	UINT16 ea;
-	RDOPARG( ea );
+	RDOPARG(ea);
 	ea += HL;
-	WM( ea, EAL );
-	WM( ea + 1, EAH );
+	WM(ea, EAL);
+	WM(ea + 1, EAH);
 }
 
 /**
@@ -985,8 +978,8 @@ static void DSLL_EA(void)
 static void TABLE(void)
 {
 	UINT16 ea = PC + A + 1;
-	C = RM( ea );
-	B = RM( ea + 1 );
+	C = RM(ea);
+	B = RM(ea + 1);
 }
 
 /**
@@ -994,7 +987,7 @@ static void TABLE(void)
  */
 static void DRLR_EA(void)
 {
-	UINT8 carry=PSW&CY;
+	UINT8 carry = PSW & CY;
 	PSW = (PSW & ~CY) | (EA & CY);
 	EA = (EA >> 1) | (carry << 15);
 }
@@ -1004,7 +997,7 @@ static void DRLR_EA(void)
  */
 static void DRLL_EA(void)
 {
-	UINT8 carry=PSW&CY;
+	UINT8 carry = PSW & CY;
 	PSW = (PSW & ~CY) | ((EA >> 15) & CY);
 	EA = (EA << 1) | carry;
 }
@@ -1058,7 +1051,7 @@ static void DMOV_ETM1_EA(void)
  */
 static void MOV_A_PA(void)
 {
-	A = RP( UPD7810_PORTA );
+	A = RP(UPD7810_PORTA);
 }
 
 /**
@@ -1066,7 +1059,7 @@ static void MOV_A_PA(void)
  */
 static void MOV_A_PB(void)
 {
-	A = RP( UPD7810_PORTB );
+	A = RP(UPD7810_PORTB);
 }
 
 /**
@@ -1074,7 +1067,7 @@ static void MOV_A_PB(void)
  */
 static void MOV_A_PC(void)
 {
-	A = RP( UPD7810_PORTC );
+	A = RP(UPD7810_PORTC);
 }
 
 /**
@@ -1082,7 +1075,7 @@ static void MOV_A_PC(void)
  */
 static void MOV_A_PD(void)
 {
-	A = RP( UPD7810_PORTD );
+	A = RP(UPD7810_PORTD);
 }
 
 /**
@@ -1090,7 +1083,7 @@ static void MOV_A_PD(void)
  */
 static void MOV_A_PF(void)
 {
-	A = RP( UPD7810_PORTF );
+	A = RP(UPD7810_PORTF);
 }
 
 /**
@@ -1148,7 +1141,7 @@ static void MOV_A_TMM(void)
  */
 static void MOV_A_PT(void)
 {
-	A = RP( UPD7807_PORTT );
+	A = RP(UPD7807_PORTT);
 }
 
 /**
@@ -1197,7 +1190,7 @@ static void MOV_A_CR3(void)
  */
 static void MOV_PA_A(void)
 {
-	WP( UPD7810_PORTA, A );
+	WP(UPD7810_PORTA, A);
 }
 
 /**
@@ -1205,7 +1198,7 @@ static void MOV_PA_A(void)
  */
 static void MOV_PB_A(void)
 {
-	WP( UPD7810_PORTB, A );
+	WP(UPD7810_PORTB, A);
 }
 
 /**
@@ -1213,7 +1206,7 @@ static void MOV_PB_A(void)
  */
 static void MOV_PC_A(void)
 {
-	WP( UPD7810_PORTC, A );
+	WP(UPD7810_PORTC, A);
 }
 
 /**
@@ -1221,7 +1214,7 @@ static void MOV_PC_A(void)
  */
 static void MOV_PD_A(void)
 {
-	WP( UPD7810_PORTD, A );
+	WP(UPD7810_PORTD, A);
 }
 
 /**
@@ -1229,7 +1222,7 @@ static void MOV_PD_A(void)
  */
 static void MOV_PF_A(void)
 {
-	WP( UPD7810_PORTF, A );
+	WP(UPD7810_PORTF, A);
 }
 
 /**
@@ -1601,7 +1594,7 @@ static void ORA_L_A(void)
 static void ADDNC_V_A(void)
 {
 	UINT8 tmp = V + A;
-	ZHC_ADD( tmp, V, 0 );
+	ZHC_ADD(tmp, V, 0);
 	V = tmp;
 	SKIP_NC;
 }
@@ -1612,7 +1605,7 @@ static void ADDNC_V_A(void)
 static void ADDNC_A_A(void)
 {
 	UINT8 tmp = A + A;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -1623,7 +1616,7 @@ static void ADDNC_A_A(void)
 static void ADDNC_B_A(void)
 {
 	UINT8 tmp = B + A;
-	ZHC_ADD( tmp, B, 0 );
+	ZHC_ADD(tmp, B, 0);
 	B = tmp;
 	SKIP_NC;
 }
@@ -1634,7 +1627,7 @@ static void ADDNC_B_A(void)
 static void ADDNC_C_A(void)
 {
 	UINT8 tmp = C + A;
-	ZHC_ADD( tmp, C, 0 );
+	ZHC_ADD(tmp, C, 0);
 	C = tmp;
 	SKIP_NC;
 }
@@ -1645,7 +1638,7 @@ static void ADDNC_C_A(void)
 static void ADDNC_D_A(void)
 {
 	UINT8 tmp = D + A;
-	ZHC_ADD( tmp, D, 0 );
+	ZHC_ADD(tmp, D, 0);
 	D = tmp;
 	SKIP_NC;
 }
@@ -1656,7 +1649,7 @@ static void ADDNC_D_A(void)
 static void ADDNC_E_A(void)
 {
 	UINT8 tmp = E + A;
-	ZHC_ADD( tmp, E, 0 );
+	ZHC_ADD(tmp, E, 0);
 	E = tmp;
 	SKIP_NC;
 }
@@ -1667,7 +1660,7 @@ static void ADDNC_E_A(void)
 static void ADDNC_H_A(void)
 {
 	UINT8 tmp = H + A;
-	ZHC_ADD( tmp, H, 0 );
+	ZHC_ADD(tmp, H, 0);
 	H = tmp;
 	SKIP_NC;
 }
@@ -1678,7 +1671,7 @@ static void ADDNC_H_A(void)
 static void ADDNC_L_A(void)
 {
 	UINT8 tmp = L + A;
-	ZHC_ADD( tmp, L, 0 );
+	ZHC_ADD(tmp, L, 0);
 	L = tmp;
 	SKIP_NC;
 }
@@ -1689,7 +1682,7 @@ static void ADDNC_L_A(void)
 static void GTA_V_A(void)
 {
 	UINT16 tmp = V - A - 1;
-	ZHC_SUB( tmp, V, 0 );
+	ZHC_SUB(tmp, V, 0);
 	SKIP_NC;
 }
 
@@ -1699,7 +1692,7 @@ static void GTA_V_A(void)
 static void GTA_A_A(void)
 {
 	UINT16 tmp = A - A - 1;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NC;
 }
 
@@ -1709,7 +1702,7 @@ static void GTA_A_A(void)
 static void GTA_B_A(void)
 {
 	UINT16 tmp = B - A - 1;
-	ZHC_SUB( tmp, B, 0 );
+	ZHC_SUB(tmp, B, 0);
 	SKIP_NC;
 }
 
@@ -1719,7 +1712,7 @@ static void GTA_B_A(void)
 static void GTA_C_A(void)
 {
 	UINT16 tmp = C - A - 1;
-	ZHC_SUB( tmp, C, 0 );
+	ZHC_SUB(tmp, C, 0);
 	SKIP_NC;
 }
 
@@ -1729,7 +1722,7 @@ static void GTA_C_A(void)
 static void GTA_D_A(void)
 {
 	UINT16 tmp = D - A - 1;
-	ZHC_SUB( tmp, D, 0 );
+	ZHC_SUB(tmp, D, 0);
 	SKIP_NC;
 }
 
@@ -1739,7 +1732,7 @@ static void GTA_D_A(void)
 static void GTA_E_A(void)
 {
 	UINT16 tmp = E - A - 1;
-	ZHC_SUB( tmp, E, 0 );
+	ZHC_SUB(tmp, E, 0);
 	SKIP_NC;
 }
 
@@ -1749,7 +1742,7 @@ static void GTA_E_A(void)
 static void GTA_H_A(void)
 {
 	UINT16 tmp = H - A - 1;
-	ZHC_SUB( tmp, H, 0 );
+	ZHC_SUB(tmp, H, 0);
 	SKIP_NC;
 }
 
@@ -1759,7 +1752,7 @@ static void GTA_H_A(void)
 static void GTA_L_A(void)
 {
 	UINT16 tmp = L - A - 1;
-	ZHC_SUB( tmp, L, 0 );
+	ZHC_SUB(tmp, L, 0);
 	SKIP_NC;
 }
 
@@ -1769,7 +1762,7 @@ static void GTA_L_A(void)
 static void SUBNB_V_A(void)
 {
 	UINT8 tmp = V - A;
-	ZHC_SUB( tmp, V, 0 );
+	ZHC_SUB(tmp, V, 0);
 	V = tmp;
 	SKIP_NC;
 }
@@ -1780,7 +1773,7 @@ static void SUBNB_V_A(void)
 static void SUBNB_A_A(void)
 {
 	UINT8 tmp = A - A;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -1791,7 +1784,7 @@ static void SUBNB_A_A(void)
 static void SUBNB_B_A(void)
 {
 	UINT8 tmp = B - A;
-	ZHC_SUB( tmp, B, 0 );
+	ZHC_SUB(tmp, B, 0);
 	B = tmp;
 	SKIP_NC;
 }
@@ -1802,7 +1795,7 @@ static void SUBNB_B_A(void)
 static void SUBNB_C_A(void)
 {
 	UINT8 tmp = C - A;
-	ZHC_SUB( tmp, C, 0 );
+	ZHC_SUB(tmp, C, 0);
 	C = tmp;
 	SKIP_NC;
 }
@@ -1813,7 +1806,7 @@ static void SUBNB_C_A(void)
 static void SUBNB_D_A(void)
 {
 	UINT8 tmp = D - A;
-	ZHC_SUB( tmp, D, 0 );
+	ZHC_SUB(tmp, D, 0);
 	D = tmp;
 	SKIP_NC;
 }
@@ -1824,7 +1817,7 @@ static void SUBNB_D_A(void)
 static void SUBNB_E_A(void)
 {
 	UINT8 tmp = E - A;
-	ZHC_SUB( tmp, E, 0 );
+	ZHC_SUB(tmp, E, 0);
 	E = tmp;
 	SKIP_NC;
 }
@@ -1835,7 +1828,7 @@ static void SUBNB_E_A(void)
 static void SUBNB_H_A(void)
 {
 	UINT8 tmp = H - A;
-	ZHC_SUB( tmp, H, 0 );
+	ZHC_SUB(tmp, H, 0);
 	H = tmp;
 	SKIP_NC;
 }
@@ -1846,7 +1839,7 @@ static void SUBNB_H_A(void)
 static void SUBNB_L_A(void)
 {
 	UINT8 tmp = L - A;
-	ZHC_SUB( tmp, L, 0 );
+	ZHC_SUB(tmp, L, 0);
 	L = tmp;
 	SKIP_NC;
 }
@@ -1857,7 +1850,7 @@ static void SUBNB_L_A(void)
 static void LTA_V_A(void)
 {
 	UINT8 tmp = V - A;
-	ZHC_SUB( tmp, V, 0 );
+	ZHC_SUB(tmp, V, 0);
 	SKIP_CY;
 }
 
@@ -1867,7 +1860,7 @@ static void LTA_V_A(void)
 static void LTA_A_A(void)
 {
 	UINT8 tmp = A - A;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_CY;
 }
 
@@ -1877,7 +1870,7 @@ static void LTA_A_A(void)
 static void LTA_B_A(void)
 {
 	UINT8 tmp = B - A;
-	ZHC_SUB( tmp, B, 0 );
+	ZHC_SUB(tmp, B, 0);
 	SKIP_CY;
 }
 
@@ -1887,7 +1880,7 @@ static void LTA_B_A(void)
 static void LTA_C_A(void)
 {
 	UINT8 tmp = C - A;
-	ZHC_SUB( tmp, C, 0 );
+	ZHC_SUB(tmp, C, 0);
 	SKIP_CY;
 }
 
@@ -1897,7 +1890,7 @@ static void LTA_C_A(void)
 static void LTA_D_A(void)
 {
 	UINT8 tmp = D - A;
-	ZHC_SUB( tmp, D, 0 );
+	ZHC_SUB(tmp, D, 0);
 	SKIP_CY;
 }
 
@@ -1907,7 +1900,7 @@ static void LTA_D_A(void)
 static void LTA_E_A(void)
 {
 	UINT8 tmp = E - A;
-	ZHC_SUB( tmp, E, 0 );
+	ZHC_SUB(tmp, E, 0);
 	SKIP_CY;
 }
 
@@ -1917,7 +1910,7 @@ static void LTA_E_A(void)
 static void LTA_H_A(void)
 {
 	UINT8 tmp = H - A;
-	ZHC_SUB( tmp, H, 0 );
+	ZHC_SUB(tmp, H, 0);
 	SKIP_CY;
 }
 
@@ -1927,7 +1920,7 @@ static void LTA_H_A(void)
 static void LTA_L_A(void)
 {
 	UINT8 tmp = L - A;
-	ZHC_SUB( tmp, L, 0 );
+	ZHC_SUB(tmp, L, 0);
 	SKIP_CY;
 }
 
@@ -1937,7 +1930,7 @@ static void LTA_L_A(void)
 static void ADD_V_A(void)
 {
 	UINT8 tmp = V + A;
-	ZHC_ADD( tmp, V, 0 );
+	ZHC_ADD(tmp, V, 0);
 	V = tmp;
 }
 
@@ -1947,7 +1940,7 @@ static void ADD_V_A(void)
 static void ADD_A_A(void)
 {
 	UINT8 tmp = A + A;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 }
 
@@ -1957,7 +1950,7 @@ static void ADD_A_A(void)
 static void ADD_B_A(void)
 {
 	UINT8 tmp = B + A;
-	ZHC_ADD( tmp, B, 0 );
+	ZHC_ADD(tmp, B, 0);
 	B = tmp;
 }
 
@@ -1967,7 +1960,7 @@ static void ADD_B_A(void)
 static void ADD_C_A(void)
 {
 	UINT8 tmp = C + A;
-	ZHC_ADD( tmp, C, 0 );
+	ZHC_ADD(tmp, C, 0);
 	C = tmp;
 }
 
@@ -1977,7 +1970,7 @@ static void ADD_C_A(void)
 static void ADD_D_A(void)
 {
 	UINT8 tmp = D + A;
-	ZHC_ADD( tmp, D, 0 );
+	ZHC_ADD(tmp, D, 0);
 	D = tmp;
 }
 
@@ -1987,7 +1980,7 @@ static void ADD_D_A(void)
 static void ADD_E_A(void)
 {
 	UINT8 tmp = E + A;
-	ZHC_ADD( tmp, E, 0 );
+	ZHC_ADD(tmp, E, 0);
 	E = tmp;
 }
 
@@ -1997,7 +1990,7 @@ static void ADD_E_A(void)
 static void ADD_H_A(void)
 {
 	UINT8 tmp = H + A;
-	ZHC_ADD( tmp, H, 0 );
+	ZHC_ADD(tmp, H, 0);
 	H = tmp;
 }
 
@@ -2007,7 +2000,7 @@ static void ADD_H_A(void)
 static void ADD_L_A(void)
 {
 	UINT8 tmp = L + A;
-	ZHC_ADD( tmp, L, 0 );
+	ZHC_ADD(tmp, L, 0);
 	L = tmp;
 }
 
@@ -2017,7 +2010,7 @@ static void ADD_L_A(void)
 static void ADC_V_A(void)
 {
 	UINT8 tmp = V + A + (PSW & CY);
-	ZHC_ADD( tmp, V, (PSW & CY) );
+	ZHC_ADD(tmp, V, (PSW & CY));
 	V = tmp;
 }
 
@@ -2027,7 +2020,7 @@ static void ADC_V_A(void)
 static void ADC_A_A(void)
 {
 	UINT8 tmp = A + A + (PSW & CY);
-	ZHC_ADD( tmp, A, (PSW & CY) );
+	ZHC_ADD(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -2037,7 +2030,7 @@ static void ADC_A_A(void)
 static void ADC_B_A(void)
 {
 	UINT8 tmp = B + A + (PSW & CY);
-	ZHC_ADD( tmp, B, (PSW & CY) );
+	ZHC_ADD(tmp, B, (PSW & CY));
 	B = tmp;
 }
 
@@ -2047,7 +2040,7 @@ static void ADC_B_A(void)
 static void ADC_C_A(void)
 {
 	UINT8 tmp = C + A + (PSW & CY);
-	ZHC_ADD( tmp, C, (PSW & CY) );
+	ZHC_ADD(tmp, C, (PSW & CY));
 	C = tmp;
 }
 
@@ -2057,7 +2050,7 @@ static void ADC_C_A(void)
 static void ADC_D_A(void)
 {
 	UINT8 tmp = D + A + (PSW & CY);
-	ZHC_ADD( tmp, D, (PSW & CY) );
+	ZHC_ADD(tmp, D, (PSW & CY));
 	D = tmp;
 }
 
@@ -2067,7 +2060,7 @@ static void ADC_D_A(void)
 static void ADC_E_A(void)
 {
 	UINT8 tmp = E + A + (PSW & CY);
-	ZHC_ADD( tmp, E, (PSW & CY) );
+	ZHC_ADD(tmp, E, (PSW & CY));
 	E = tmp;
 }
 
@@ -2077,7 +2070,7 @@ static void ADC_E_A(void)
 static void ADC_H_A(void)
 {
 	UINT8 tmp = H + A + (PSW & CY);
-	ZHC_ADD( tmp, H, (PSW & CY) );
+	ZHC_ADD(tmp, H, (PSW & CY));
 	H = tmp;
 }
 
@@ -2087,7 +2080,7 @@ static void ADC_H_A(void)
 static void ADC_L_A(void)
 {
 	UINT8 tmp = L + A + (PSW & CY);
-	ZHC_ADD( tmp, L, (PSW & CY) );
+	ZHC_ADD(tmp, L, (PSW & CY));
 	L = tmp;
 }
 
@@ -2097,7 +2090,7 @@ static void ADC_L_A(void)
 static void SUB_V_A(void)
 {
 	UINT8 tmp = V - A;
-	ZHC_SUB( tmp, V, 0 );
+	ZHC_SUB(tmp, V, 0);
 	V = tmp;
 }
 
@@ -2107,7 +2100,7 @@ static void SUB_V_A(void)
 static void SUB_A_A(void)
 {
 	UINT8 tmp = A - A;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 }
 
@@ -2117,7 +2110,7 @@ static void SUB_A_A(void)
 static void SUB_B_A(void)
 {
 	UINT8 tmp = B - A;
-	ZHC_SUB( tmp, B, 0 );
+	ZHC_SUB(tmp, B, 0);
 	B = tmp;
 }
 
@@ -2127,7 +2120,7 @@ static void SUB_B_A(void)
 static void SUB_C_A(void)
 {
 	UINT8 tmp = C - A;
-	ZHC_SUB( tmp, C, 0 );
+	ZHC_SUB(tmp, C, 0);
 	C = tmp;
 }
 
@@ -2137,7 +2130,7 @@ static void SUB_C_A(void)
 static void SUB_D_A(void)
 {
 	UINT8 tmp = D - A;
-	ZHC_SUB( tmp, D, 0 );
+	ZHC_SUB(tmp, D, 0);
 	D = tmp;
 }
 
@@ -2147,7 +2140,7 @@ static void SUB_D_A(void)
 static void SUB_E_A(void)
 {
 	UINT8 tmp = E - A;
-	ZHC_SUB( tmp, E, 0 );
+	ZHC_SUB(tmp, E, 0);
 	E = tmp;
 }
 
@@ -2157,7 +2150,7 @@ static void SUB_E_A(void)
 static void SUB_H_A(void)
 {
 	UINT8 tmp = H - A;
-	ZHC_SUB( tmp, H, 0 );
+	ZHC_SUB(tmp, H, 0);
 	H = tmp;
 }
 
@@ -2167,7 +2160,7 @@ static void SUB_H_A(void)
 static void SUB_L_A(void)
 {
 	UINT8 tmp = L - A;
-	ZHC_SUB( tmp, L, 0 );
+	ZHC_SUB(tmp, L, 0);
 	L = tmp;
 }
 
@@ -2177,7 +2170,7 @@ static void SUB_L_A(void)
 static void NEA_V_A(void)
 {
 	UINT8 tmp = V - A;
-	ZHC_SUB( tmp, V, 0 );
+	ZHC_SUB(tmp, V, 0);
 	SKIP_NZ;
 }
 
@@ -2187,7 +2180,7 @@ static void NEA_V_A(void)
 static void NEA_A_A(void)
 {
 	UINT8 tmp = A - A;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NZ;
 }
 
@@ -2197,7 +2190,7 @@ static void NEA_A_A(void)
 static void NEA_B_A(void)
 {
 	UINT8 tmp = B - A;
-	ZHC_SUB( tmp, B, 0 );
+	ZHC_SUB(tmp, B, 0);
 	SKIP_NZ;
 }
 
@@ -2207,7 +2200,7 @@ static void NEA_B_A(void)
 static void NEA_C_A(void)
 {
 	UINT8 tmp = C - A;
-	ZHC_SUB( tmp, C, 0 );
+	ZHC_SUB(tmp, C, 0);
 	SKIP_NZ;
 }
 
@@ -2217,7 +2210,7 @@ static void NEA_C_A(void)
 static void NEA_D_A(void)
 {
 	UINT8 tmp = D - A;
-	ZHC_SUB( tmp, D, 0 );
+	ZHC_SUB(tmp, D, 0);
 	SKIP_NZ;
 }
 
@@ -2227,7 +2220,7 @@ static void NEA_D_A(void)
 static void NEA_E_A(void)
 {
 	UINT8 tmp = E - A;
-	ZHC_SUB( tmp, E, 0 );
+	ZHC_SUB(tmp, E, 0);
 	SKIP_NZ;
 }
 
@@ -2237,7 +2230,7 @@ static void NEA_E_A(void)
 static void NEA_H_A(void)
 {
 	UINT8 tmp = H - A;
-	ZHC_SUB( tmp, H, 0 );
+	ZHC_SUB(tmp, H, 0);
 	SKIP_NZ;
 }
 
@@ -2247,7 +2240,7 @@ static void NEA_H_A(void)
 static void NEA_L_A(void)
 {
 	UINT8 tmp = L - A;
-	ZHC_SUB( tmp, L, 0 );
+	ZHC_SUB(tmp, L, 0);
 	SKIP_NZ;
 }
 
@@ -2257,7 +2250,7 @@ static void NEA_L_A(void)
 static void SBB_V_A(void)
 {
 	UINT8 tmp = V - A - (PSW & CY);
-	ZHC_SUB( tmp, V, (PSW & CY) );
+	ZHC_SUB(tmp, V, (PSW & CY));
 	V = tmp;
 }
 
@@ -2267,7 +2260,7 @@ static void SBB_V_A(void)
 static void SBB_A_A(void)
 {
 	UINT8 tmp = A - A - (PSW & CY);
-	ZHC_SUB( tmp, A, (PSW & CY) );
+	ZHC_SUB(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -2277,7 +2270,7 @@ static void SBB_A_A(void)
 static void SBB_B_A(void)
 {
 	UINT8 tmp = B - A - (PSW & CY);
-	ZHC_SUB( tmp, B, (PSW & CY) );
+	ZHC_SUB(tmp, B, (PSW & CY));
 	B = tmp;
 }
 
@@ -2287,7 +2280,7 @@ static void SBB_B_A(void)
 static void SBB_C_A(void)
 {
 	UINT8 tmp = C - A - (PSW & CY);
-	ZHC_SUB( tmp, C, (PSW & CY) );
+	ZHC_SUB(tmp, C, (PSW & CY));
 	C = tmp;
 }
 
@@ -2297,7 +2290,7 @@ static void SBB_C_A(void)
 static void SBB_D_A(void)
 {
 	UINT8 tmp = D - A - (PSW & CY);
-	ZHC_SUB( tmp, D, (PSW & CY) );
+	ZHC_SUB(tmp, D, (PSW & CY));
 	D = tmp;
 }
 
@@ -2307,7 +2300,7 @@ static void SBB_D_A(void)
 static void SBB_E_A(void)
 {
 	UINT8 tmp = E - A - (PSW & CY);
-	ZHC_SUB( tmp, E, (PSW & CY) );
+	ZHC_SUB(tmp, E, (PSW & CY));
 	E = tmp;
 }
 
@@ -2317,7 +2310,7 @@ static void SBB_E_A(void)
 static void SBB_H_A(void)
 {
 	UINT8 tmp = H - A - (PSW & CY);
-	ZHC_SUB( tmp, H, (PSW & CY) );
+	ZHC_SUB(tmp, H, (PSW & CY));
 	H = tmp;
 }
 
@@ -2327,7 +2320,7 @@ static void SBB_H_A(void)
 static void SBB_L_A(void)
 {
 	UINT8 tmp = L - A - (PSW & CY);
-	ZHC_SUB( tmp, L, (PSW & CY) );
+	ZHC_SUB(tmp, L, (PSW & CY));
 	L = tmp;
 }
 
@@ -2337,7 +2330,7 @@ static void SBB_L_A(void)
 static void EQA_V_A(void)
 {
 	UINT8 tmp = V - A;
-	ZHC_SUB( tmp, V, 0 );
+	ZHC_SUB(tmp, V, 0);
 	SKIP_Z;
 }
 
@@ -2347,7 +2340,7 @@ static void EQA_V_A(void)
 static void EQA_A_A(void)
 {
 	UINT8 tmp = A - A;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_Z;
 }
 
@@ -2357,7 +2350,7 @@ static void EQA_A_A(void)
 static void EQA_B_A(void)
 {
 	UINT8 tmp = B - A;
-	ZHC_SUB( tmp, B, 0 );
+	ZHC_SUB(tmp, B, 0);
 	SKIP_Z;
 }
 
@@ -2367,7 +2360,7 @@ static void EQA_B_A(void)
 static void EQA_C_A(void)
 {
 	UINT8 tmp = C - A;
-	ZHC_SUB( tmp, C, 0 );
+	ZHC_SUB(tmp, C, 0);
 	SKIP_Z;
 }
 
@@ -2377,7 +2370,7 @@ static void EQA_C_A(void)
 static void EQA_D_A(void)
 {
 	UINT8 tmp = D - A;
-	ZHC_SUB( tmp, D, 0 );
+	ZHC_SUB(tmp, D, 0);
 	SKIP_Z;
 }
 
@@ -2387,7 +2380,7 @@ static void EQA_D_A(void)
 static void EQA_E_A(void)
 {
 	UINT8 tmp = E - A;
-	ZHC_SUB( tmp, E, 0 );
+	ZHC_SUB(tmp, E, 0);
 	SKIP_Z;
 }
 
@@ -2397,7 +2390,7 @@ static void EQA_E_A(void)
 static void EQA_H_A(void)
 {
 	UINT8 tmp = H - A;
-	ZHC_SUB( tmp, H, 0 );
+	ZHC_SUB(tmp, H, 0);
 	SKIP_Z;
 }
 
@@ -2407,7 +2400,7 @@ static void EQA_H_A(void)
 static void EQA_L_A(void)
 {
 	UINT8 tmp = L - A;
-	ZHC_SUB( tmp, L, 0 );
+	ZHC_SUB(tmp, L, 0);
 	SKIP_Z;
 }
 
@@ -2615,7 +2608,7 @@ static void ORA_A_L(void)
 static void ADDNC_A_V(void)
 {
 	UINT8 tmp = A + V;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -2629,7 +2622,7 @@ static void ADDNC_A_V(void)
 static void ADDNC_A_B(void)
 {
 	UINT8 tmp = A + B;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -2640,7 +2633,7 @@ static void ADDNC_A_B(void)
 static void ADDNC_A_C(void)
 {
 	UINT8 tmp = A + C;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -2651,7 +2644,7 @@ static void ADDNC_A_C(void)
 static void ADDNC_A_D(void)
 {
 	UINT8 tmp = A + D;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -2662,7 +2655,7 @@ static void ADDNC_A_D(void)
 static void ADDNC_A_E(void)
 {
 	UINT8 tmp = A + E;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -2673,7 +2666,7 @@ static void ADDNC_A_E(void)
 static void ADDNC_A_H(void)
 {
 	UINT8 tmp = A + H;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -2684,7 +2677,7 @@ static void ADDNC_A_H(void)
 static void ADDNC_A_L(void)
 {
 	UINT8 tmp = A + L;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -2695,7 +2688,7 @@ static void ADDNC_A_L(void)
 static void GTA_A_V(void)
 {
 	UINT16 tmp = A - V - 1;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NC;
 }
 
@@ -2708,7 +2701,7 @@ static void GTA_A_V(void)
 static void GTA_A_B(void)
 {
 	UINT16 tmp = A - B - 1;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NC;
 }
 
@@ -2718,7 +2711,7 @@ static void GTA_A_B(void)
 static void GTA_A_C(void)
 {
 	UINT16 tmp = A - C - 1;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NC;
 }
 
@@ -2728,7 +2721,7 @@ static void GTA_A_C(void)
 static void GTA_A_D(void)
 {
 	UINT16 tmp = A - D - 1;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NC;
 }
 
@@ -2738,7 +2731,7 @@ static void GTA_A_D(void)
 static void GTA_A_E(void)
 {
 	UINT16 tmp = A - E - 1;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NC;
 }
 
@@ -2748,7 +2741,7 @@ static void GTA_A_E(void)
 static void GTA_A_H(void)
 {
 	UINT16 tmp = A - H - 1;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NC;
 }
 
@@ -2758,7 +2751,7 @@ static void GTA_A_H(void)
 static void GTA_A_L(void)
 {
 	UINT16 tmp = A - L - 1;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NC;
 }
 
@@ -2768,7 +2761,7 @@ static void GTA_A_L(void)
 static void SUBNB_A_V(void)
 {
 	UINT8 tmp = A - V;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -2782,7 +2775,7 @@ static void SUBNB_A_V(void)
 static void SUBNB_A_B(void)
 {
 	UINT8 tmp = A - B;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -2793,7 +2786,7 @@ static void SUBNB_A_B(void)
 static void SUBNB_A_C(void)
 {
 	UINT8 tmp = A - C;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -2804,7 +2797,7 @@ static void SUBNB_A_C(void)
 static void SUBNB_A_D(void)
 {
 	UINT8 tmp = A - D;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -2815,7 +2808,7 @@ static void SUBNB_A_D(void)
 static void SUBNB_A_E(void)
 {
 	UINT8 tmp = A - E;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -2826,7 +2819,7 @@ static void SUBNB_A_E(void)
 static void SUBNB_A_H(void)
 {
 	UINT8 tmp = A - H;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -2837,7 +2830,7 @@ static void SUBNB_A_H(void)
 static void SUBNB_A_L(void)
 {
 	UINT8 tmp = A - L;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -2848,7 +2841,7 @@ static void SUBNB_A_L(void)
 static void LTA_A_V(void)
 {
 	UINT8 tmp = A - V;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_CY;
 }
 
@@ -2861,7 +2854,7 @@ static void LTA_A_V(void)
 static void LTA_A_B(void)
 {
 	UINT8 tmp = A - B;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_CY;
 }
 
@@ -2871,7 +2864,7 @@ static void LTA_A_B(void)
 static void LTA_A_C(void)
 {
 	UINT8 tmp = A - C;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_CY;
 }
 
@@ -2881,7 +2874,7 @@ static void LTA_A_C(void)
 static void LTA_A_D(void)
 {
 	UINT8 tmp = A - D;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_CY;
 }
 
@@ -2891,7 +2884,7 @@ static void LTA_A_D(void)
 static void LTA_A_E(void)
 {
 	UINT8 tmp = A - E;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_CY;
 }
 
@@ -2901,7 +2894,7 @@ static void LTA_A_E(void)
 static void LTA_A_H(void)
 {
 	UINT8 tmp = A - H;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_CY;
 }
 
@@ -2911,7 +2904,7 @@ static void LTA_A_H(void)
 static void LTA_A_L(void)
 {
 	UINT8 tmp = A - L;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_CY;
 }
 
@@ -2921,7 +2914,7 @@ static void LTA_A_L(void)
 static void ADD_A_V(void)
 {
 	UINT8 tmp = A + V;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 }
 
@@ -2934,7 +2927,7 @@ static void ADD_A_V(void)
 static void ADD_A_B(void)
 {
 	UINT8 tmp = A + B;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 }
 
@@ -2944,7 +2937,7 @@ static void ADD_A_B(void)
 static void ADD_A_C(void)
 {
 	UINT8 tmp = A + C;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 }
 
@@ -2954,7 +2947,7 @@ static void ADD_A_C(void)
 static void ADD_A_D(void)
 {
 	UINT8 tmp = A + D;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 }
 
@@ -2964,7 +2957,7 @@ static void ADD_A_D(void)
 static void ADD_A_E(void)
 {
 	UINT8 tmp = A + E;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 }
 
@@ -2974,7 +2967,7 @@ static void ADD_A_E(void)
 static void ADD_A_H(void)
 {
 	UINT8 tmp = A + H;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 }
 
@@ -2984,7 +2977,7 @@ static void ADD_A_H(void)
 static void ADD_A_L(void)
 {
 	UINT8 tmp = A + L;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 }
 
@@ -3082,7 +3075,7 @@ static void ONA_A_L(void)
 static void ADC_A_V(void)
 {
 	UINT8 tmp = A + V + (PSW & CY);
-	ZHC_ADD( tmp, A, (PSW & CY) );
+	ZHC_ADD(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -3095,7 +3088,7 @@ static void ADC_A_V(void)
 static void ADC_A_B(void)
 {
 	UINT8 tmp = A + B + (PSW & CY);
-	ZHC_ADD( tmp, A, (PSW & CY) );
+	ZHC_ADD(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -3105,7 +3098,7 @@ static void ADC_A_B(void)
 static void ADC_A_C(void)
 {
 	UINT8 tmp = A + C + (PSW & CY);
-	ZHC_ADD( tmp, A, (PSW & CY) );
+	ZHC_ADD(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -3115,7 +3108,7 @@ static void ADC_A_C(void)
 static void ADC_A_D(void)
 {
 	UINT8 tmp = A + D + (PSW & CY);
-	ZHC_ADD( tmp, A, (PSW & CY) );
+	ZHC_ADD(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -3125,7 +3118,7 @@ static void ADC_A_D(void)
 static void ADC_A_E(void)
 {
 	UINT8 tmp = A + E + (PSW & CY);
-	ZHC_ADD( tmp, A, (PSW & CY) );
+	ZHC_ADD(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -3135,7 +3128,7 @@ static void ADC_A_E(void)
 static void ADC_A_H(void)
 {
 	UINT8 tmp = A + H + (PSW & CY);
-	ZHC_ADD( tmp, A, (PSW & CY) );
+	ZHC_ADD(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -3145,7 +3138,7 @@ static void ADC_A_H(void)
 static void ADC_A_L(void)
 {
 	UINT8 tmp = A + L + (PSW & CY);
-	ZHC_ADD( tmp, A, (PSW & CY) );
+	ZHC_ADD(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -3154,7 +3147,7 @@ static void ADC_A_L(void)
  */
 static void OFFA_A_V(void)
 {
-	if ( A & V )
+	if (A & V)
 		PSW &= ~Z;
 	else
 		PSW = PSW | Z | SK;
@@ -3165,7 +3158,7 @@ static void OFFA_A_V(void)
  */
 static void OFFA_A_A(void)
 {
-	if ( A & A )
+	if (A & A)
 		PSW &= ~Z;
 	else
 		PSW = PSW | Z | SK;
@@ -3176,7 +3169,7 @@ static void OFFA_A_A(void)
  */
 static void OFFA_A_B(void)
 {
-	if ( A & B )
+	if (A & B)
 		PSW &= ~Z;
 	else
 		PSW = PSW | Z | SK;
@@ -3187,7 +3180,7 @@ static void OFFA_A_B(void)
  */
 static void OFFA_A_C(void)
 {
-	if ( A & C )
+	if (A & C)
 		PSW &= ~Z;
 	else
 		PSW = PSW | Z | SK;
@@ -3198,7 +3191,7 @@ static void OFFA_A_C(void)
  */
 static void OFFA_A_D(void)
 {
-	if ( A & D )
+	if (A & D)
 		PSW &= ~Z;
 	else
 		PSW = PSW | Z | SK;
@@ -3209,7 +3202,7 @@ static void OFFA_A_D(void)
  */
 static void OFFA_A_E(void)
 {
-	if ( A & E )
+	if (A & E)
 		PSW &= ~Z;
 	else
 		PSW = PSW | Z | SK;
@@ -3220,7 +3213,7 @@ static void OFFA_A_E(void)
  */
 static void OFFA_A_H(void)
 {
-	if ( A & H )
+	if (A & H)
 		PSW &= ~Z;
 	else
 		PSW = PSW | Z | SK;
@@ -3231,7 +3224,7 @@ static void OFFA_A_H(void)
  */
 static void OFFA_A_L(void)
 {
-	if ( A & L )
+	if (A & L)
 		PSW &= ~Z;
 	else
 		PSW = PSW | Z | SK;
@@ -3243,7 +3236,7 @@ static void OFFA_A_L(void)
 static void SUB_A_V(void)
 {
 	UINT8 tmp = A - V;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 }
 
@@ -3256,7 +3249,7 @@ static void SUB_A_V(void)
 static void SUB_A_B(void)
 {
 	UINT8 tmp = A - B;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 }
 
@@ -3266,7 +3259,7 @@ static void SUB_A_B(void)
 static void SUB_A_C(void)
 {
 	UINT8 tmp = A - C;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 }
 
@@ -3276,7 +3269,7 @@ static void SUB_A_C(void)
 static void SUB_A_D(void)
 {
 	UINT8 tmp = A - D;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 }
 
@@ -3286,7 +3279,7 @@ static void SUB_A_D(void)
 static void SUB_A_E(void)
 {
 	UINT8 tmp = A - E;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 }
 
@@ -3296,7 +3289,7 @@ static void SUB_A_E(void)
 static void SUB_A_H(void)
 {
 	UINT8 tmp = A - H;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 }
 
@@ -3306,7 +3299,7 @@ static void SUB_A_H(void)
 static void SUB_A_L(void)
 {
 	UINT8 tmp = A - L;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 }
 
@@ -3316,7 +3309,7 @@ static void SUB_A_L(void)
 static void NEA_A_V(void)
 {
 	UINT8 tmp = A - V;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NZ;
 }
 
@@ -3329,7 +3322,7 @@ static void NEA_A_V(void)
 static void NEA_A_B(void)
 {
 	UINT8 tmp = A - B;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NZ;
 }
 
@@ -3339,7 +3332,7 @@ static void NEA_A_B(void)
 static void NEA_A_C(void)
 {
 	UINT8 tmp = A - C;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NZ;
 }
 
@@ -3349,7 +3342,7 @@ static void NEA_A_C(void)
 static void NEA_A_D(void)
 {
 	UINT8 tmp = A - D;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NZ;
 }
 
@@ -3359,7 +3352,7 @@ static void NEA_A_D(void)
 static void NEA_A_E(void)
 {
 	UINT8 tmp = A - E;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NZ;
 }
 
@@ -3369,7 +3362,7 @@ static void NEA_A_E(void)
 static void NEA_A_H(void)
 {
 	UINT8 tmp = A - H;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NZ;
 }
 
@@ -3379,7 +3372,7 @@ static void NEA_A_H(void)
 static void NEA_A_L(void)
 {
 	UINT8 tmp = A - L;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NZ;
 }
 
@@ -3389,7 +3382,7 @@ static void NEA_A_L(void)
 static void SBB_A_V(void)
 {
 	UINT8 tmp = A - V - (PSW & CY);
-	ZHC_SUB( tmp, A, (PSW & CY) );
+	ZHC_SUB(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -3402,7 +3395,7 @@ static void SBB_A_V(void)
 static void SBB_A_B(void)
 {
 	UINT8 tmp = A - B - (PSW & CY);
-	ZHC_SUB( tmp, A, (PSW & CY) );
+	ZHC_SUB(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -3412,7 +3405,7 @@ static void SBB_A_B(void)
 static void SBB_A_C(void)
 {
 	UINT8 tmp = A - C - (PSW & CY);
-	ZHC_SUB( tmp, A, (PSW & CY) );
+	ZHC_SUB(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -3422,7 +3415,7 @@ static void SBB_A_C(void)
 static void SBB_A_D(void)
 {
 	UINT8 tmp = A - D - (PSW & CY);
-	ZHC_SUB( tmp, A, (PSW & CY) );
+	ZHC_SUB(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -3432,7 +3425,7 @@ static void SBB_A_D(void)
 static void SBB_A_E(void)
 {
 	UINT8 tmp = A - E - (PSW & CY);
-	ZHC_SUB( tmp, A, (PSW & CY) );
+	ZHC_SUB(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -3442,7 +3435,7 @@ static void SBB_A_E(void)
 static void SBB_A_H(void)
 {
 	UINT8 tmp = A - H - (PSW & CY);
-	ZHC_SUB( tmp, A, (PSW & CY) );
+	ZHC_SUB(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -3452,7 +3445,7 @@ static void SBB_A_H(void)
 static void SBB_A_L(void)
 {
 	UINT8 tmp = A - L - (PSW & CY);
-	ZHC_SUB( tmp, A, (PSW & CY) );
+	ZHC_SUB(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -3462,7 +3455,7 @@ static void SBB_A_L(void)
 static void EQA_A_V(void)
 {
 	UINT8 tmp = A - V;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_Z;
 }
 
@@ -3475,7 +3468,7 @@ static void EQA_A_V(void)
 static void EQA_A_B(void)
 {
 	UINT8 tmp = A - B;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_Z;
 }
 
@@ -3485,7 +3478,7 @@ static void EQA_A_B(void)
 static void EQA_A_C(void)
 {
 	UINT8 tmp = A - C;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_Z;
 }
 
@@ -3495,7 +3488,7 @@ static void EQA_A_C(void)
 static void EQA_A_D(void)
 {
 	UINT8 tmp = A - D;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_Z;
 }
 
@@ -3505,7 +3498,7 @@ static void EQA_A_D(void)
 static void EQA_A_E(void)
 {
 	UINT8 tmp = A - E;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_Z;
 }
 
@@ -3515,7 +3508,7 @@ static void EQA_A_E(void)
 static void EQA_A_H(void)
 {
 	UINT8 tmp = A - H;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_Z;
 }
 
@@ -3525,7 +3518,7 @@ static void EQA_A_H(void)
 static void EQA_A_L(void)
 {
 	UINT8 tmp = A - L;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_Z;
 }
 
@@ -3536,8 +3529,8 @@ static void EQA_A_L(void)
 static void MVI_PA_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
-	WP( UPD7810_PORTA, imm );
+	RDOPARG(imm);
+	WP(UPD7810_PORTA, imm);
 }
 
 /**
@@ -3546,8 +3539,8 @@ static void MVI_PA_xx(void)
 static void MVI_PB_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
-	WP( UPD7810_PORTB, imm );
+	RDOPARG(imm);
+	WP(UPD7810_PORTB, imm);
 }
 
 /**
@@ -3556,8 +3549,8 @@ static void MVI_PB_xx(void)
 static void MVI_PC_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
-	WP( UPD7810_PORTC, imm );
+	RDOPARG(imm);
+	WP(UPD7810_PORTC, imm);
 }
 
 /**
@@ -3566,8 +3559,8 @@ static void MVI_PC_xx(void)
 static void MVI_PD_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
-	WP( UPD7810_PORTD, imm );
+	RDOPARG(imm);
+	WP(UPD7810_PORTD, imm);
 }
 
 /**
@@ -3576,8 +3569,8 @@ static void MVI_PD_xx(void)
 static void MVI_PF_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
-	WP( UPD7810_PORTF, imm );
+	RDOPARG(imm);
+	WP(UPD7810_PORTF, imm);
 }
 
 /**
@@ -3585,7 +3578,7 @@ static void MVI_PF_xx(void)
  */
 static void MVI_MKH_xx(void)
 {
-	RDOPARG( MKH );
+	RDOPARG(MKH);
 }
 
 /**
@@ -3593,7 +3586,7 @@ static void MVI_MKH_xx(void)
  */
 static void MVI_MKL_xx(void)
 {
-	RDOPARG( MKL );
+	RDOPARG(MKL);
 }
 
 /**
@@ -3601,10 +3594,10 @@ static void MVI_MKL_xx(void)
  */
 static void ANI_PA_xx(void)
 {
-	UINT8 pa = RP( UPD7810_PORTA), imm;
-	RDOPARG( imm );
+	UINT8 pa = RP(UPD7810_PORTA), imm;
+	RDOPARG(imm);
 	pa &= imm;
-	WP( UPD7810_PORTA, pa );
+	WP(UPD7810_PORTA, pa);
 	SET_Z(pa);
 }
 
@@ -3613,10 +3606,10 @@ static void ANI_PA_xx(void)
  */
 static void ANI_PB_xx(void)
 {
-	UINT8 pb = RP( UPD7810_PORTB), imm;
-	RDOPARG( imm );
+	UINT8 pb = RP(UPD7810_PORTB), imm;
+	RDOPARG(imm);
 	pb &= imm;
-	WP( UPD7810_PORTB, pb );
+	WP(UPD7810_PORTB, pb);
 	SET_Z(pb);
 }
 
@@ -3625,10 +3618,10 @@ static void ANI_PB_xx(void)
  */
 static void ANI_PC_xx(void)
 {
-	UINT8 pc = RP( UPD7810_PORTC), imm;
-	RDOPARG( imm );
+	UINT8 pc = RP(UPD7810_PORTC), imm;
+	RDOPARG(imm);
 	pc &= imm;
-	WP( UPD7810_PORTC, pc );
+	WP(UPD7810_PORTC, pc);
 	SET_Z(pc);
 }
 
@@ -3637,10 +3630,10 @@ static void ANI_PC_xx(void)
  */
 static void ANI_PD_xx(void)
 {
-	UINT8 pd = RP( UPD7810_PORTD ), imm;
-	RDOPARG( imm );
+	UINT8 pd = RP(UPD7810_PORTD), imm;
+	RDOPARG(imm);
 	pd &= imm;
-	WP( UPD7810_PORTD, pd );
+	WP(UPD7810_PORTD, pd);
 	SET_Z(pd);
 }
 
@@ -3649,10 +3642,10 @@ static void ANI_PD_xx(void)
  */
 static void ANI_PF_xx(void)
 {
-	UINT8 pf = RP( UPD7810_PORTF ), imm;
-	RDOPARG( imm );
+	UINT8 pf = RP(UPD7810_PORTF), imm;
+	RDOPARG(imm);
 	pf &= imm;
-	WP( UPD7810_PORTF, pf );
+	WP(UPD7810_PORTF, pf);
 	SET_Z(pf);
 }
 
@@ -3662,7 +3655,7 @@ static void ANI_PF_xx(void)
 static void ANI_MKH_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	MKH &= imm;
 	SET_Z(MKH);
 }
@@ -3673,7 +3666,7 @@ static void ANI_MKH_xx(void)
 static void ANI_MKL_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	MKL &= imm;
 	SET_Z(MKL);
 }
@@ -3683,10 +3676,10 @@ static void ANI_MKL_xx(void)
  */
 static void XRI_PA_xx(void)
 {
-	UINT8 pa = RP( UPD7810_PORTA ), imm;
-	RDOPARG( imm );
+	UINT8 pa = RP(UPD7810_PORTA), imm;
+	RDOPARG(imm);
 	pa ^= imm;
-	WP( UPD7810_PORTA, pa );
+	WP(UPD7810_PORTA, pa);
 	SET_Z(pa);
 }
 
@@ -3695,10 +3688,10 @@ static void XRI_PA_xx(void)
  */
 static void XRI_PB_xx(void)
 {
-	UINT8 pb = RP( UPD7810_PORTB ), imm;
-	RDOPARG( imm );
+	UINT8 pb = RP(UPD7810_PORTB), imm;
+	RDOPARG(imm);
 	pb ^= imm;
-	WP( UPD7810_PORTB, pb );
+	WP(UPD7810_PORTB, pb);
 	SET_Z(pb);
 }
 
@@ -3707,10 +3700,10 @@ static void XRI_PB_xx(void)
  */
 static void XRI_PC_xx(void)
 {
-	UINT8 pc = RP( UPD7810_PORTC ), imm;
-	RDOPARG( imm );
+	UINT8 pc = RP(UPD7810_PORTC), imm;
+	RDOPARG(imm);
 	pc ^= imm;
-	WP( UPD7810_PORTC, pc );
+	WP(UPD7810_PORTC, pc);
 	SET_Z(pc);
 }
 
@@ -3719,10 +3712,10 @@ static void XRI_PC_xx(void)
  */
 static void XRI_PD_xx(void)
 {
-	UINT8 pd = RP( UPD7810_PORTD ), imm;
-	RDOPARG( imm );
+	UINT8 pd = RP(UPD7810_PORTD), imm;
+	RDOPARG(imm);
 	pd ^= imm;
-	WP( UPD7810_PORTD, pd );
+	WP(UPD7810_PORTD, pd);
 	SET_Z(pd);
 }
 
@@ -3731,10 +3724,10 @@ static void XRI_PD_xx(void)
  */
 static void XRI_PF_xx(void)
 {
-	UINT8 pf = RP( UPD7810_PORTF ), imm;
-	RDOPARG( imm );
+	UINT8 pf = RP(UPD7810_PORTF), imm;
+	RDOPARG(imm);
 	pf ^= imm;
-	WP( UPD7810_PORTF, pf );
+	WP(UPD7810_PORTF, pf);
 	SET_Z(pf);
 }
 
@@ -3744,7 +3737,7 @@ static void XRI_PF_xx(void)
 static void XRI_MKH_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	MKH ^= imm;
 	SET_Z(MKH);
 }
@@ -3755,7 +3748,7 @@ static void XRI_MKH_xx(void)
 static void XRI_MKL_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	MKL ^= imm;
 	SET_Z(MKL);
 }
@@ -3765,10 +3758,10 @@ static void XRI_MKL_xx(void)
  */
 static void ORI_PA_xx(void)
 {
-	UINT8 pa = RP( UPD7810_PORTA ), imm;
-	RDOPARG( imm );
+	UINT8 pa = RP(UPD7810_PORTA), imm;
+	RDOPARG(imm);
 	pa |= imm;
-	WP( UPD7810_PORTA, pa );
+	WP(UPD7810_PORTA, pa);
 	SET_Z(pa);
 }
 
@@ -3777,10 +3770,10 @@ static void ORI_PA_xx(void)
  */
 static void ORI_PB_xx(void)
 {
-	UINT8 pb = RP( UPD7810_PORTB ), imm;
-	RDOPARG( imm );
+	UINT8 pb = RP(UPD7810_PORTB), imm;
+	RDOPARG(imm);
 	pb |= imm;
-	WP( UPD7810_PORTB, pb );
+	WP(UPD7810_PORTB, pb);
 	SET_Z(pb);
 }
 
@@ -3789,10 +3782,10 @@ static void ORI_PB_xx(void)
  */
 static void ORI_PC_xx(void)
 {
-	UINT8 pc = RP( UPD7810_PORTC ), imm;
-	RDOPARG( imm );
+	UINT8 pc = RP(UPD7810_PORTC), imm;
+	RDOPARG(imm);
 	pc |= imm;
-	WP( UPD7810_PORTC, pc );
+	WP(UPD7810_PORTC, pc);
 	SET_Z(pc);
 }
 
@@ -3801,10 +3794,10 @@ static void ORI_PC_xx(void)
  */
 static void ORI_PD_xx(void)
 {
-	UINT8 pd = RP( UPD7810_PORTD ), imm;
-	RDOPARG( imm );
+	UINT8 pd = RP(UPD7810_PORTD), imm;
+	RDOPARG(imm);
 	pd |= imm;
-	WP( UPD7810_PORTD, pd );
+	WP(UPD7810_PORTD, pd);
 	SET_Z(pd);
 }
 
@@ -3813,10 +3806,10 @@ static void ORI_PD_xx(void)
  */
 static void ORI_PF_xx(void)
 {
-	UINT8 pf = RP( UPD7810_PORTF ), imm;
-	RDOPARG( imm );
+	UINT8 pf = RP(UPD7810_PORTF), imm;
+	RDOPARG(imm);
 	pf |= imm;
-	WP( UPD7810_PORTF, pf );
+	WP(UPD7810_PORTF, pf);
 	SET_Z(pf);
 }
 
@@ -3826,7 +3819,7 @@ static void ORI_PF_xx(void)
 static void ORI_MKH_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	MKH |= imm;
 	SET_Z(MKH);
 }
@@ -3837,7 +3830,7 @@ static void ORI_MKH_xx(void)
 static void ORI_MKL_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	MKL |= imm;
 	SET_Z(MKL);
 }
@@ -3847,14 +3840,14 @@ static void ORI_MKL_xx(void)
  */
 static void ADINC_PA_xx(void)
 {
-	UINT8 pa = RP( UPD7810_PORTA );
+	UINT8 pa = RP(UPD7810_PORTA);
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pa + imm;
 
-	ZHC_ADD( tmp, pa, 0 );
-	WP( UPD7810_PORTA , tmp );
+	ZHC_ADD(tmp, pa, 0);
+	WP(UPD7810_PORTA, tmp);
 	SKIP_NC;
 }
 
@@ -3863,14 +3856,14 @@ static void ADINC_PA_xx(void)
  */
 static void ADINC_PB_xx(void)
 {
-	UINT8 pb = RP( UPD7810_PORTB );
+	UINT8 pb = RP(UPD7810_PORTB);
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pb + imm;
 
-	ZHC_ADD( tmp, pb, 0 );
-	WP( UPD7810_PORTB, tmp );
+	ZHC_ADD(tmp, pb, 0);
+	WP(UPD7810_PORTB, tmp);
 	SKIP_NC;
 }
 
@@ -3879,14 +3872,14 @@ static void ADINC_PB_xx(void)
  */
 static void ADINC_PC_xx(void)
 {
-	UINT8 pc = RP( UPD7810_PORTC );
+	UINT8 pc = RP(UPD7810_PORTC);
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pc + imm;
 
-	ZHC_ADD( tmp, pc, 0 );
-	WP( UPD7810_PORTC, tmp );
+	ZHC_ADD(tmp, pc, 0);
+	WP(UPD7810_PORTC, tmp);
 	SKIP_NC;
 }
 
@@ -3895,14 +3888,14 @@ static void ADINC_PC_xx(void)
  */
 static void ADINC_PD_xx(void)
 {
-	UINT8 pd = RP( UPD7810_PORTD );
+	UINT8 pd = RP(UPD7810_PORTD);
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pd + imm;
 
-	ZHC_ADD( tmp, pd, 0 );
-	WP( UPD7810_PORTD, tmp );
+	ZHC_ADD(tmp, pd, 0);
+	WP(UPD7810_PORTD, tmp);
 	SKIP_NC;
 }
 
@@ -3911,14 +3904,14 @@ static void ADINC_PD_xx(void)
  */
 static void ADINC_PF_xx(void)
 {
-	UINT8 pf = RP( UPD7810_PORTF );
+	UINT8 pf = RP(UPD7810_PORTF);
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pf + imm;
 
-	ZHC_ADD( tmp, pf, 0 );
-	WP( UPD7810_PORTF, tmp );
+	ZHC_ADD(tmp, pf, 0);
+	WP(UPD7810_PORTF, tmp);
 	SKIP_NC;
 }
 
@@ -3929,10 +3922,10 @@ static void ADINC_MKH_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = MKH + imm;
 
-	ZHC_ADD( tmp, MKH, 0 );
+	ZHC_ADD(tmp, MKH, 0);
 	MKH = tmp;
 	SKIP_NC;
 }
@@ -3944,10 +3937,10 @@ static void ADINC_MKL_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = MKL + imm;
 
-	ZHC_ADD( tmp, MKL, 0 );
+	ZHC_ADD(tmp, MKL, 0);
 	MKL = tmp;
 	SKIP_NC;
 }
@@ -3957,12 +3950,12 @@ static void ADINC_MKL_xx(void)
  */
 static void GTI_PA_xx(void)
 {
-	UINT8 pa = RP( UPD7810_PORTA ), imm;
+	UINT8 pa = RP(UPD7810_PORTA), imm;
 	UINT16 tmp;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pa - imm - 1;
-	ZHC_SUB( tmp, pa, 0 );
+	ZHC_SUB(tmp, pa, 0);
 
 	SKIP_NC;
 }
@@ -3972,12 +3965,12 @@ static void GTI_PA_xx(void)
  */
 static void GTI_PB_xx(void)
 {
-	UINT8 pb = RP( UPD7810_PORTB ), imm;
+	UINT8 pb = RP(UPD7810_PORTB), imm;
 	UINT16 tmp;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pb - imm - 1;
-	ZHC_SUB( tmp, pb, 0 );
+	ZHC_SUB(tmp, pb, 0);
 
 	SKIP_NC;
 }
@@ -3987,12 +3980,12 @@ static void GTI_PB_xx(void)
  */
 static void GTI_PC_xx(void)
 {
-	UINT8 pc = RP( UPD7810_PORTC ), imm;
+	UINT8 pc = RP(UPD7810_PORTC), imm;
 	UINT16 tmp;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pc - imm - 1;
-	ZHC_SUB( tmp, pc, 0 );
+	ZHC_SUB(tmp, pc, 0);
 
 	SKIP_NC;
 }
@@ -4002,12 +3995,12 @@ static void GTI_PC_xx(void)
  */
 static void GTI_PD_xx(void)
 {
-	UINT8 pd = RP( UPD7810_PORTD ), imm;
+	UINT8 pd = RP(UPD7810_PORTD), imm;
 	UINT16 tmp;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pd - imm - 1;
-	ZHC_SUB( tmp, pd, 0 );
+	ZHC_SUB(tmp, pd, 0);
 
 	SKIP_NC;
 }
@@ -4017,12 +4010,12 @@ static void GTI_PD_xx(void)
  */
 static void GTI_PF_xx(void)
 {
-	UINT8 pf = RP( UPD7810_PORTF ), imm;
+	UINT8 pf = RP(UPD7810_PORTF), imm;
 	UINT16 tmp;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pf - imm - 1;
-	ZHC_SUB( tmp, pf, 0 );
+	ZHC_SUB(tmp, pf, 0);
 
 	SKIP_NC;
 }
@@ -4035,9 +4028,9 @@ static void GTI_MKH_xx(void)
 	UINT8 imm;
 	UINT16 tmp;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = MKH - imm - 1;
-	ZHC_SUB( tmp, MKH, 0 );
+	ZHC_SUB(tmp, MKH, 0);
 
 	SKIP_NC;
 }
@@ -4050,9 +4043,9 @@ static void GTI_MKL_xx(void)
 	UINT8 imm;
 	UINT16 tmp;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = MKL - imm - 1;
-	ZHC_SUB( tmp, MKL, 0 );
+	ZHC_SUB(tmp, MKL, 0);
 
 	SKIP_NC;
 }
@@ -4062,13 +4055,13 @@ static void GTI_MKL_xx(void)
  */
 static void SUINB_PA_xx(void)
 {
-	UINT8 pa = RP( UPD7810_PORTA ), tmp, imm;
+	UINT8 pa = RP(UPD7810_PORTA), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pa - imm;
-	ZHC_SUB( tmp, pa, 0 );
+	ZHC_SUB(tmp, pa, 0);
 	pa = tmp;
-	WP( UPD7810_PORTA, pa );
+	WP(UPD7810_PORTA, pa);
 	SKIP_NC;
 }
 
@@ -4077,13 +4070,13 @@ static void SUINB_PA_xx(void)
  */
 static void SUINB_PB_xx(void)
 {
-	UINT8 pb = RP( UPD7810_PORTB ), tmp, imm;
+	UINT8 pb = RP(UPD7810_PORTB), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pb - imm;
-	ZHC_SUB( tmp, pb, 0 );
+	ZHC_SUB(tmp, pb, 0);
 	pb = tmp;
-	WP( UPD7810_PORTB, pb );
+	WP(UPD7810_PORTB, pb);
 	SKIP_NC;
 }
 
@@ -4092,13 +4085,13 @@ static void SUINB_PB_xx(void)
  */
 static void SUINB_PC_xx(void)
 {
-	UINT8 pc = RP( UPD7810_PORTC ), tmp, imm;
+	UINT8 pc = RP(UPD7810_PORTC), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pc - imm;
-	ZHC_SUB( tmp, pc, 0 );
+	ZHC_SUB(tmp, pc, 0);
 	pc = tmp;
-	WP( UPD7810_PORTC, pc );
+	WP(UPD7810_PORTC, pc);
 	SKIP_NC;
 }
 
@@ -4107,13 +4100,13 @@ static void SUINB_PC_xx(void)
  */
 static void SUINB_PD_xx(void)
 {
-	UINT8 pd = RP( UPD7810_PORTD ), tmp, imm;
+	UINT8 pd = RP(UPD7810_PORTD), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pd - imm;
-	ZHC_SUB( tmp, pd, 0 );
+	ZHC_SUB(tmp, pd, 0);
 	pd = tmp;
-	WP( UPD7810_PORTD, pd );
+	WP(UPD7810_PORTD, pd);
 	SKIP_NC;
 }
 
@@ -4122,13 +4115,13 @@ static void SUINB_PD_xx(void)
  */
 static void SUINB_PF_xx(void)
 {
-	UINT8 pf = RP( UPD7810_PORTF ), tmp, imm;
+	UINT8 pf = RP(UPD7810_PORTF), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pf - imm;
-	ZHC_SUB( tmp, pf, 0 );
+	ZHC_SUB(tmp, pf, 0);
 	pf = tmp;
-	WP( UPD7810_PORTF, pf );
+	WP(UPD7810_PORTF, pf);
 	SKIP_NC;
 }
 
@@ -4139,9 +4132,9 @@ static void SUINB_MKH_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = MKH - imm;
-	ZHC_SUB( tmp, MKH, 0 );
+	ZHC_SUB(tmp, MKH, 0);
 	MKH = tmp;
 	SKIP_NC;
 }
@@ -4153,9 +4146,9 @@ static void SUINB_MKL_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = MKL - imm;
-	ZHC_SUB( tmp, MKL, 0 );
+	ZHC_SUB(tmp, MKL, 0);
 	MKL = tmp;
 	SKIP_NC;
 }
@@ -4165,10 +4158,10 @@ static void SUINB_MKL_xx(void)
  */
 static void LTI_PA_xx(void)
 {
-	UINT8 pa = RP( UPD7810_PORTA ), tmp, imm;
-	RDOPARG( imm );
+	UINT8 pa = RP(UPD7810_PORTA), tmp, imm;
+	RDOPARG(imm);
 	tmp = pa - imm;
-	ZHC_SUB( tmp, pa, 0 );
+	ZHC_SUB(tmp, pa, 0);
 	SKIP_CY;
 }
 
@@ -4177,10 +4170,10 @@ static void LTI_PA_xx(void)
  */
 static void LTI_PB_xx(void)
 {
-	UINT8 pb = RP( UPD7810_PORTB ), tmp, imm;
-	RDOPARG( imm );
+	UINT8 pb = RP(UPD7810_PORTB), tmp, imm;
+	RDOPARG(imm);
 	tmp = pb - imm;
-	ZHC_SUB( tmp, pb, 0 );
+	ZHC_SUB(tmp, pb, 0);
 	SKIP_CY;
 }
 
@@ -4189,10 +4182,10 @@ static void LTI_PB_xx(void)
  */
 static void LTI_PC_xx(void)
 {
-	UINT8 pc = RP( UPD7810_PORTC ), tmp, imm;
-	RDOPARG( imm );
+	UINT8 pc = RP(UPD7810_PORTC), tmp, imm;
+	RDOPARG(imm);
 	tmp = pc - imm;
-	ZHC_SUB( tmp, pc, 0 );
+	ZHC_SUB(tmp, pc, 0);
 	SKIP_CY;
 }
 
@@ -4201,10 +4194,10 @@ static void LTI_PC_xx(void)
  */
 static void LTI_PD_xx(void)
 {
-	UINT8 pd = RP( UPD7810_PORTD ), tmp, imm;
-	RDOPARG( imm );
+	UINT8 pd = RP(UPD7810_PORTD), tmp, imm;
+	RDOPARG(imm);
 	tmp = pd - imm;
-	ZHC_SUB( tmp, pd, 0 );
+	ZHC_SUB(tmp, pd, 0);
 	SKIP_CY;
 }
 
@@ -4213,10 +4206,10 @@ static void LTI_PD_xx(void)
  */
 static void LTI_PF_xx(void)
 {
-	UINT8 pf = RP( UPD7810_PORTF ), tmp, imm;
-	RDOPARG( imm );
+	UINT8 pf = RP(UPD7810_PORTF), tmp, imm;
+	RDOPARG(imm);
 	tmp = pf - imm;
-	ZHC_SUB( tmp, pf, 0 );
+	ZHC_SUB(tmp, pf, 0);
 	SKIP_CY;
 }
 
@@ -4227,9 +4220,9 @@ static void LTI_MKH_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = MKH - imm;
-	ZHC_SUB( tmp, MKH, 0 );
+	ZHC_SUB(tmp, MKH, 0);
 	SKIP_CY;
 }
 
@@ -4240,9 +4233,9 @@ static void LTI_MKL_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = MKL - imm;
-	ZHC_SUB( tmp, MKL, 0 );
+	ZHC_SUB(tmp, MKL, 0);
 	SKIP_CY;
 }
 
@@ -4251,13 +4244,13 @@ static void LTI_MKL_xx(void)
  */
 static void ADI_PA_xx(void)
 {
-	UINT8 pa = RP( UPD7810_PORTA ), tmp, imm;
+	UINT8 pa = RP(UPD7810_PORTA), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pa + imm;
-	ZHC_ADD( tmp, pa, 0 );
+	ZHC_ADD(tmp, pa, 0);
 	pa = tmp;
-	WP( UPD7810_PORTA, pa );
+	WP(UPD7810_PORTA, pa);
 }
 
 /**
@@ -4265,13 +4258,13 @@ static void ADI_PA_xx(void)
  */
 static void ADI_PB_xx(void)
 {
-	UINT8 pb = RP( UPD7810_PORTB ), tmp, imm;
+	UINT8 pb = RP(UPD7810_PORTB), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pb + imm;
-	ZHC_ADD( tmp, pb, 0 );
+	ZHC_ADD(tmp, pb, 0);
 	pb = tmp;
-	WP( UPD7810_PORTB, pb );
+	WP(UPD7810_PORTB, pb);
 }
 
 /**
@@ -4279,13 +4272,13 @@ static void ADI_PB_xx(void)
  */
 static void ADI_PC_xx(void)
 {
-	UINT8 pc = RP( UPD7810_PORTC ), tmp, imm;
+	UINT8 pc = RP(UPD7810_PORTC), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pc + imm;
-	ZHC_ADD( tmp, pc, 0 );
+	ZHC_ADD(tmp, pc, 0);
 	pc = tmp;
-	WP( UPD7810_PORTC, pc );
+	WP(UPD7810_PORTC, pc);
 }
 
 /**
@@ -4293,13 +4286,13 @@ static void ADI_PC_xx(void)
  */
 static void ADI_PD_xx(void)
 {
-	UINT8 pd = RP( UPD7810_PORTD ), tmp, imm;
+	UINT8 pd = RP(UPD7810_PORTD), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pd + imm;
-	ZHC_ADD( tmp, pd, 0 );
+	ZHC_ADD(tmp, pd, 0);
 	pd = tmp;
-	WP( UPD7810_PORTD, pd );
+	WP(UPD7810_PORTD, pd);
 }
 
 /**
@@ -4307,13 +4300,13 @@ static void ADI_PD_xx(void)
  */
 static void ADI_PF_xx(void)
 {
-	UINT8 pf = RP( UPD7810_PORTF ), tmp, imm;
+	UINT8 pf = RP(UPD7810_PORTF), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pf + imm;
-	ZHC_ADD( tmp, pf, 0 );
+	ZHC_ADD(tmp, pf, 0);
 	pf = tmp;
-	WP( UPD7810_PORTF, pf );
+	WP(UPD7810_PORTF, pf);
 }
 
 /**
@@ -4323,9 +4316,9 @@ static void ADI_MKH_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = MKH + imm;
-	ZHC_ADD( tmp, MKH, 0 );
+	ZHC_ADD(tmp, MKH, 0);
 	MKH = tmp;
 }
 
@@ -4336,9 +4329,9 @@ static void ADI_MKL_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = MKL + imm;
-	ZHC_ADD( tmp, MKL, 0 );
+	ZHC_ADD(tmp, MKL, 0);
 	MKL = tmp;
 }
 
@@ -4347,9 +4340,9 @@ static void ADI_MKL_xx(void)
  */
 static void ONI_PA_xx(void)
 {
-	UINT8 pa = RP( UPD7810_PORTA ), imm;
+	UINT8 pa = RP(UPD7810_PORTA), imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (pa & imm)
 		PSW |= SK;
 }
@@ -4359,9 +4352,9 @@ static void ONI_PA_xx(void)
  */
 static void ONI_PB_xx(void)
 {
-	UINT8 pb = RP( UPD7810_PORTB ), imm;
+	UINT8 pb = RP(UPD7810_PORTB), imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (pb & imm)
 		PSW |= SK;
 }
@@ -4371,9 +4364,9 @@ static void ONI_PB_xx(void)
  */
 static void ONI_PC_xx(void)
 {
-	UINT8 pc = RP( UPD7810_PORTC ), imm;
+	UINT8 pc = RP(UPD7810_PORTC), imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (pc & imm)
 		PSW |= SK;
 }
@@ -4383,9 +4376,9 @@ static void ONI_PC_xx(void)
  */
 static void ONI_PD_xx(void)
 {
-	UINT8 pd = RP( UPD7810_PORTD ), imm;
+	UINT8 pd = RP(UPD7810_PORTD), imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (pd & imm)
 		PSW |= SK;
 }
@@ -4395,9 +4388,9 @@ static void ONI_PD_xx(void)
  */
 static void ONI_PF_xx(void)
 {
-	UINT8 pf = RP( UPD7810_PORTF ), imm;
+	UINT8 pf = RP(UPD7810_PORTF), imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (pf & imm)
 		PSW |= SK;
 }
@@ -4409,7 +4402,7 @@ static void ONI_MKH_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (MKH & imm)
 		PSW |= SK;
 }
@@ -4421,7 +4414,7 @@ static void ONI_MKL_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (MKL & imm)
 		PSW |= SK;
 }
@@ -4431,13 +4424,13 @@ static void ONI_MKL_xx(void)
  */
 static void ACI_PA_xx(void)
 {
-	UINT8 pa = RP( UPD7810_PORTA ), tmp, imm;
+	UINT8 pa = RP(UPD7810_PORTA), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pa + imm + (PSW & CY);
-	ZHC_ADD( tmp, pa, (PSW & CY) );
+	ZHC_ADD(tmp, pa, (PSW & CY));
 	pa = tmp;
-	WP( UPD7810_PORTA, pa );
+	WP(UPD7810_PORTA, pa);
 }
 
 /**
@@ -4445,13 +4438,13 @@ static void ACI_PA_xx(void)
  */
 static void ACI_PB_xx(void)
 {
-	UINT8 pb = RP( UPD7810_PORTB ), tmp, imm;
+	UINT8 pb = RP(UPD7810_PORTB), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pb + imm + (PSW & CY);
-	ZHC_ADD( tmp, pb, (PSW & CY) );
+	ZHC_ADD(tmp, pb, (PSW & CY));
 	pb = tmp;
-	WP( UPD7810_PORTB, pb );
+	WP(UPD7810_PORTB, pb);
 }
 
 /**
@@ -4459,13 +4452,13 @@ static void ACI_PB_xx(void)
  */
 static void ACI_PC_xx(void)
 {
-	UINT8 pc = RP( UPD7810_PORTC ), tmp, imm;
+	UINT8 pc = RP(UPD7810_PORTC), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pc + imm + (PSW & CY);
-	ZHC_ADD( tmp, pc, (PSW & CY) );
+	ZHC_ADD(tmp, pc, (PSW & CY));
 	pc = tmp;
-	WP( UPD7810_PORTC, pc );
+	WP(UPD7810_PORTC, pc);
 }
 
 /**
@@ -4473,13 +4466,13 @@ static void ACI_PC_xx(void)
  */
 static void ACI_PD_xx(void)
 {
-	UINT8 pd = RP( UPD7810_PORTD ), tmp, imm;
+	UINT8 pd = RP(UPD7810_PORTD), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pd + imm + (PSW & CY);
-	ZHC_ADD( tmp, pd, (PSW & CY) );
+	ZHC_ADD(tmp, pd, (PSW & CY));
 	pd = tmp;
-	WP( UPD7810_PORTD, pd );
+	WP(UPD7810_PORTD, pd);
 }
 
 /**
@@ -4487,13 +4480,13 @@ static void ACI_PD_xx(void)
  */
 static void ACI_PF_xx(void)
 {
-	UINT8 pf = RP( UPD7810_PORTF ), tmp, imm;
+	UINT8 pf = RP(UPD7810_PORTF), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pf + imm + (PSW & CY);
-	ZHC_ADD( tmp, pf, (PSW & CY) );
+	ZHC_ADD(tmp, pf, (PSW & CY));
 	pf = tmp;
-	WP( UPD7810_PORTF, pf );
+	WP(UPD7810_PORTF, pf);
 }
 
 /**
@@ -4503,9 +4496,9 @@ static void ACI_MKH_xx(void)
 {
 	UINT8 imm, tmp;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = MKH + imm + (PSW & CY);
-	ZHC_ADD( tmp, MKH, (PSW & CY) );
+	ZHC_ADD(tmp, MKH, (PSW & CY));
 	MKH = tmp;
 }
 
@@ -4516,9 +4509,9 @@ static void ACI_MKL_xx(void)
 {
 	UINT8 imm, tmp;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = MKL + imm + (PSW & CY);
-	ZHC_ADD( tmp, MKL, (PSW & CY) );
+	ZHC_ADD(tmp, MKL, (PSW & CY));
 	MKL = tmp;
 }
 
@@ -4527,9 +4520,9 @@ static void ACI_MKL_xx(void)
  */
 static void OFFI_PA_xx(void)
 {
-	UINT8 pa = RP( UPD7810_PORTA ), imm;
+	UINT8 pa = RP(UPD7810_PORTA), imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (0 == (pa & imm))
 		PSW |= SK;
 }
@@ -4539,9 +4532,9 @@ static void OFFI_PA_xx(void)
  */
 static void OFFI_PB_xx(void)
 {
-	UINT8 pb = RP( UPD7810_PORTB ), imm;
+	UINT8 pb = RP(UPD7810_PORTB), imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (0 == (pb & imm))
 		PSW |= SK;
 }
@@ -4551,9 +4544,9 @@ static void OFFI_PB_xx(void)
  */
 static void OFFI_PC_xx(void)
 {
-	UINT8 pc = RP( UPD7810_PORTC ), imm;
+	UINT8 pc = RP(UPD7810_PORTC), imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (0 == (pc & imm))
 		PSW |= SK;
 }
@@ -4563,9 +4556,9 @@ static void OFFI_PC_xx(void)
  */
 static void OFFI_PD_xx(void)
 {
-	UINT8 pd = RP( UPD7810_PORTD ), imm;
+	UINT8 pd = RP(UPD7810_PORTD), imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (0 == (pd & imm))
 		PSW |= SK;
 }
@@ -4575,9 +4568,9 @@ static void OFFI_PD_xx(void)
  */
 static void OFFI_PF_xx(void)
 {
-	UINT8 pf = RP( UPD7810_PORTF ), imm;
+	UINT8 pf = RP(UPD7810_PORTF), imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (0 == (pf & imm))
 		PSW |= SK;
 }
@@ -4589,7 +4582,7 @@ static void OFFI_MKH_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (0 == (MKH & imm))
 		PSW |= SK;
 }
@@ -4601,7 +4594,7 @@ static void OFFI_MKL_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (0 == (MKL & imm))
 		PSW |= SK;
 }
@@ -4611,13 +4604,13 @@ static void OFFI_MKL_xx(void)
  */
 static void SUI_PA_xx(void)
 {
-	UINT8 pa = RP( UPD7810_PORTA ), tmp, imm;
+	UINT8 pa = RP(UPD7810_PORTA), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pa - imm;
-	ZHC_SUB( tmp, pa, 0 );
+	ZHC_SUB(tmp, pa, 0);
 	pa = tmp;
-	WP( UPD7810_PORTA, pa );
+	WP(UPD7810_PORTA, pa);
 }
 
 /**
@@ -4625,13 +4618,13 @@ static void SUI_PA_xx(void)
  */
 static void SUI_PB_xx(void)
 {
-	UINT8 pb = RP( UPD7810_PORTB ), tmp, imm;
+	UINT8 pb = RP(UPD7810_PORTB), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pb - imm;
-	ZHC_SUB( tmp, pb, 0 );
+	ZHC_SUB(tmp, pb, 0);
 	pb = tmp;
-	WP( UPD7810_PORTB, pb );
+	WP(UPD7810_PORTB, pb);
 }
 
 /**
@@ -4639,13 +4632,13 @@ static void SUI_PB_xx(void)
  */
 static void SUI_PC_xx(void)
 {
-	UINT8 pc = RP( UPD7810_PORTC ), tmp, imm;
+	UINT8 pc = RP(UPD7810_PORTC), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pc - imm;
-	ZHC_SUB( tmp, pc, 0 );
+	ZHC_SUB(tmp, pc, 0);
 	pc = tmp;
-	WP( UPD7810_PORTC, pc );
+	WP(UPD7810_PORTC, pc);
 }
 
 /**
@@ -4653,13 +4646,13 @@ static void SUI_PC_xx(void)
  */
 static void SUI_PD_xx(void)
 {
-	UINT8 pd = RP( UPD7810_PORTD ), tmp, imm;
+	UINT8 pd = RP(UPD7810_PORTD), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pd - imm;
-	ZHC_SUB( tmp, pd, 0 );
+	ZHC_SUB(tmp, pd, 0);
 	pd = tmp;
-	WP( UPD7810_PORTD, pd );
+	WP(UPD7810_PORTD, pd);
 }
 
 /**
@@ -4667,13 +4660,13 @@ static void SUI_PD_xx(void)
  */
 static void SUI_PF_xx(void)
 {
-	UINT8 pf = RP( UPD7810_PORTF ), tmp, imm;
+	UINT8 pf = RP(UPD7810_PORTF), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pf - imm;
-	ZHC_SUB( tmp, pf, 0 );
+	ZHC_SUB(tmp, pf, 0);
 	pf = tmp;
-	WP( UPD7810_PORTF, pf );
+	WP(UPD7810_PORTF, pf);
 }
 
 /**
@@ -4683,9 +4676,9 @@ static void SUI_MKH_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = MKH - imm;
-	ZHC_SUB( tmp, MKH, 0 );
+	ZHC_SUB(tmp, MKH, 0);
 	MKH = tmp;
 }
 
@@ -4696,9 +4689,9 @@ static void SUI_MKL_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = MKL - imm;
-	ZHC_SUB( tmp, MKL, 0 );
+	ZHC_SUB(tmp, MKL, 0);
 	MKL = tmp;
 }
 
@@ -4707,11 +4700,11 @@ static void SUI_MKL_xx(void)
  */
 static void NEI_PA_xx(void)
 {
-	UINT8 pa = RP( UPD7810_PORTA ), tmp, imm;
+	UINT8 pa = RP(UPD7810_PORTA), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pa - imm;
-	ZHC_SUB( tmp, pa, 0 );
+	ZHC_SUB(tmp, pa, 0);
 	SKIP_NZ;
 }
 
@@ -4720,11 +4713,11 @@ static void NEI_PA_xx(void)
  */
 static void NEI_PB_xx(void)
 {
-	UINT8 pb = RP( UPD7810_PORTB ), tmp, imm;
+	UINT8 pb = RP(UPD7810_PORTB), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pb - imm;
-	ZHC_SUB( tmp, pb, 0 );
+	ZHC_SUB(tmp, pb, 0);
 	SKIP_NZ;
 }
 
@@ -4733,11 +4726,11 @@ static void NEI_PB_xx(void)
  */
 static void NEI_PC_xx(void)
 {
-	UINT8 pc = RP( UPD7810_PORTC ), tmp, imm;
+	UINT8 pc = RP(UPD7810_PORTC), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pc - imm;
-	ZHC_SUB( tmp, pc, 0 );
+	ZHC_SUB(tmp, pc, 0);
 	SKIP_NZ;
 }
 
@@ -4746,11 +4739,11 @@ static void NEI_PC_xx(void)
  */
 static void NEI_PD_xx(void)
 {
-	UINT8 pd = RP( UPD7810_PORTD ), tmp, imm;
+	UINT8 pd = RP(UPD7810_PORTD), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pd - imm;
-	ZHC_SUB( tmp, pd, 0 );
+	ZHC_SUB(tmp, pd, 0);
 	SKIP_NZ;
 }
 
@@ -4759,11 +4752,11 @@ static void NEI_PD_xx(void)
  */
 static void NEI_PF_xx(void)
 {
-	UINT8 pf = RP( UPD7810_PORTF ), tmp, imm;
+	UINT8 pf = RP(UPD7810_PORTF), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pf - imm;
-	ZHC_SUB( tmp, pf, 0 );
+	ZHC_SUB(tmp, pf, 0);
 	SKIP_NZ;
 }
 
@@ -4774,9 +4767,9 @@ static void NEI_MKH_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = MKH - imm;
-	ZHC_SUB( tmp, MKH, 0 );
+	ZHC_SUB(tmp, MKH, 0);
 	SKIP_NZ;
 }
 
@@ -4787,9 +4780,9 @@ static void NEI_MKL_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = MKL - imm;
-	ZHC_SUB( tmp, MKL, 0 );
+	ZHC_SUB(tmp, MKL, 0);
 	SKIP_NZ;
 }
 
@@ -4798,13 +4791,13 @@ static void NEI_MKL_xx(void)
  */
 static void SBI_PA_xx(void)
 {
-	UINT8 pa = RP( UPD7810_PORTA ), tmp, imm;
+	UINT8 pa = RP(UPD7810_PORTA), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pa - imm - (PSW & CY);
-	ZHC_SUB( tmp, pa, (PSW & CY) );
+	ZHC_SUB(tmp, pa, (PSW & CY));
 	pa = tmp;
-	WP( UPD7810_PORTA, pa );
+	WP(UPD7810_PORTA, pa);
 }
 
 /**
@@ -4812,13 +4805,13 @@ static void SBI_PA_xx(void)
  */
 static void SBI_PB_xx(void)
 {
-	UINT8 pb = RP( UPD7810_PORTB ), tmp, imm;
+	UINT8 pb = RP(UPD7810_PORTB), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pb - imm - (PSW & CY);
-	ZHC_SUB( tmp, pb, (PSW & CY) );
+	ZHC_SUB(tmp, pb, (PSW & CY));
 	pb = tmp;
-	WP( UPD7810_PORTB, pb );
+	WP(UPD7810_PORTB, pb);
 }
 
 /**
@@ -4826,13 +4819,13 @@ static void SBI_PB_xx(void)
  */
 static void SBI_PC_xx(void)
 {
-	UINT8 pc = RP( UPD7810_PORTC ), tmp, imm;
+	UINT8 pc = RP(UPD7810_PORTC), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pc - imm - (PSW & CY);
-	ZHC_SUB( tmp, pc, (PSW & CY) );
+	ZHC_SUB(tmp, pc, (PSW & CY));
 	pc = tmp;
-	WP( UPD7810_PORTC, pc );
+	WP(UPD7810_PORTC, pc);
 }
 
 /**
@@ -4840,13 +4833,13 @@ static void SBI_PC_xx(void)
  */
 static void SBI_PD_xx(void)
 {
-	UINT8 pd = RP( UPD7810_PORTD ), tmp, imm;
+	UINT8 pd = RP(UPD7810_PORTD), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pd - imm - (PSW & CY);
-	ZHC_SUB( tmp, pd, (PSW & CY) );
+	ZHC_SUB(tmp, pd, (PSW & CY));
 	pd = tmp;
-	WP( UPD7810_PORTD, pd );
+	WP(UPD7810_PORTD, pd);
 }
 
 /**
@@ -4854,13 +4847,13 @@ static void SBI_PD_xx(void)
  */
 static void SBI_PF_xx(void)
 {
-	UINT8 pf = RP( UPD7810_PORTF ), tmp, imm;
+	UINT8 pf = RP(UPD7810_PORTF), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pf - imm - (PSW & CY);
-	ZHC_SUB( tmp, pf, (PSW & CY) );
+	ZHC_SUB(tmp, pf, (PSW & CY));
 	pf = tmp;
-	WP( UPD7810_PORTF, pf );
+	WP(UPD7810_PORTF, pf);
 }
 
 /**
@@ -4870,9 +4863,9 @@ static void SBI_MKH_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = MKH - imm - (PSW & CY);
-	ZHC_SUB( tmp, MKH, (PSW & CY) );
+	ZHC_SUB(tmp, MKH, (PSW & CY));
 	MKH = tmp;
 }
 
@@ -4883,9 +4876,9 @@ static void SBI_MKL_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = MKL - imm - (PSW & CY);
-	ZHC_SUB( tmp, MKL, (PSW & CY) );
+	ZHC_SUB(tmp, MKL, (PSW & CY));
 	MKL = tmp;
 }
 
@@ -4894,11 +4887,11 @@ static void SBI_MKL_xx(void)
  */
 static void EQI_PA_xx(void)
 {
-	UINT8 pa = RP( UPD7810_PORTA ), tmp, imm;
+	UINT8 pa = RP(UPD7810_PORTA), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pa - imm;
-	ZHC_SUB( tmp, pa, 0 );
+	ZHC_SUB(tmp, pa, 0);
 	SKIP_Z;
 }
 
@@ -4907,11 +4900,11 @@ static void EQI_PA_xx(void)
  */
 static void EQI_PB_xx(void)
 {
-	UINT8 pb = RP( UPD7810_PORTB ), tmp, imm;
+	UINT8 pb = RP(UPD7810_PORTB), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pb - imm;
-	ZHC_SUB( tmp, pb, 0 );
+	ZHC_SUB(tmp, pb, 0);
 	SKIP_Z;
 }
 
@@ -4920,11 +4913,11 @@ static void EQI_PB_xx(void)
  */
 static void EQI_PC_xx(void)
 {
-	UINT8 pc = RP( UPD7810_PORTC ), tmp, imm;
+	UINT8 pc = RP(UPD7810_PORTC), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pc - imm;
-	ZHC_SUB( tmp, pc, 0 );
+	ZHC_SUB(tmp, pc, 0);
 	SKIP_Z;
 }
 
@@ -4933,11 +4926,11 @@ static void EQI_PC_xx(void)
  */
 static void EQI_PD_xx(void)
 {
-	UINT8 pd = RP( UPD7810_PORTD ), tmp, imm;
+	UINT8 pd = RP(UPD7810_PORTD), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pd - imm;
-	ZHC_SUB( tmp, pd, 0 );
+	ZHC_SUB(tmp, pd, 0);
 	SKIP_Z;
 }
 
@@ -4946,11 +4939,11 @@ static void EQI_PD_xx(void)
  */
 static void EQI_PF_xx(void)
 {
-	UINT8 pf = RP( UPD7810_PORTF ), tmp, imm;
+	UINT8 pf = RP(UPD7810_PORTF), tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = pf - imm;
-	ZHC_SUB( tmp, pf, 0 );
+	ZHC_SUB(tmp, pf, 0);
 	SKIP_Z;
 }
 
@@ -4961,9 +4954,9 @@ static void EQI_MKH_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = MKH - imm;
-	ZHC_SUB( tmp, MKH, 0 );
+	ZHC_SUB(tmp, MKH, 0);
 	SKIP_Z;
 }
 
@@ -4974,9 +4967,9 @@ static void EQI_MKL_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = MKL - imm;
-	ZHC_SUB( tmp, MKL, 0 );
+	ZHC_SUB(tmp, MKL, 0);
 	SKIP_Z;
 }
 
@@ -4985,7 +4978,7 @@ static void EQI_MKL_xx(void)
  */
 static void MVI_ANM_xx(void)
 {
-	RDOPARG( ANM );
+	RDOPARG(ANM);
 }
 
 /**
@@ -4993,7 +4986,7 @@ static void MVI_ANM_xx(void)
  */
 static void MVI_SMH_xx(void)
 {
-	RDOPARG( SMH );
+	RDOPARG(SMH);
 }
 
 /**
@@ -5001,7 +4994,7 @@ static void MVI_SMH_xx(void)
  */
 static void MVI_EOM_xx(void)
 {
-	RDOPARG( EOM );
+	RDOPARG(EOM);
 	upd7810_write_EOM();
 }
 
@@ -5010,7 +5003,7 @@ static void MVI_EOM_xx(void)
  */
 static void MVI_TMM_xx(void)
 {
-	RDOPARG( TMM );
+	RDOPARG(TMM);
 }
 
 /**
@@ -5020,7 +5013,7 @@ static void ANI_ANM_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	ANM &= imm;
 	SET_Z(ANM);
 }
@@ -5032,7 +5025,7 @@ static void ANI_SMH_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	SMH &= imm;
 	SET_Z(SMH);
 }
@@ -5046,7 +5039,7 @@ static void ANI_EOM_xx(void)
 	UINT8 eom = EOM & 0x22;
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	/* only bits #1 and #5 can be read */
 	EOM = eom & imm;
 	SET_Z(EOM);
@@ -5060,7 +5053,7 @@ static void ANI_TMM_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	TMM &= imm;
 	SET_Z(TMM);
 }
@@ -5072,7 +5065,7 @@ static void XRI_ANM_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	ANM ^= imm;
 	SET_Z(ANM);
 }
@@ -5084,7 +5077,7 @@ static void XRI_SMH_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	SMH ^= imm;
 	SET_Z(SMH);
 }
@@ -5098,7 +5091,7 @@ static void XRI_EOM_xx(void)
 	UINT8 eom = EOM & 0x22;
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	/* only bits #1 and #5 can be read */
 	EOM = eom ^ imm;
 	SET_Z(EOM);
@@ -5112,7 +5105,7 @@ static void XRI_TMM_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	TMM ^= imm;
 	SET_Z(TMM);
 }
@@ -5124,7 +5117,7 @@ static void ORI_ANM_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	ANM |= imm;
 	SET_Z(ANM);
 }
@@ -5136,7 +5129,7 @@ static void ORI_SMH_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	SMH |= imm;
 	SET_Z(SMH);
 }
@@ -5150,7 +5143,7 @@ static void ORI_EOM_xx(void)
 	UINT8 eom = EOM & 0x22;
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	/* only bits #1 and #5 can be read */
 	EOM = eom | imm;
 	SET_Z(EOM);
@@ -5164,7 +5157,7 @@ static void ORI_TMM_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	TMM |= imm;
 	SET_Z(TMM);
 }
@@ -5176,10 +5169,10 @@ static void ADINC_ANM_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = ANM + imm;
 
-	ZHC_ADD( tmp, ANM, 0 );
+	ZHC_ADD(tmp, ANM, 0);
 	ANM = tmp;
 	SKIP_NC;
 }
@@ -5191,10 +5184,10 @@ static void ADINC_SMH_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = SMH + imm;
 
-	ZHC_ADD( tmp, SMH, 0 );
+	ZHC_ADD(tmp, SMH, 0);
 	SMH = tmp;
 	SKIP_NC;
 }
@@ -5208,11 +5201,11 @@ static void ADINC_EOM_xx(void)
 	UINT8 eom = EOM & 0x22;
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	/* only bits #1 and #5 can be read */
 	tmp = eom + imm;
 
-	ZHC_ADD( tmp, eom, 0 );
+	ZHC_ADD(tmp, eom, 0);
 	EOM = tmp;
 	SKIP_NC;
 	upd7810_write_EOM();
@@ -5225,10 +5218,10 @@ static void ADINC_TMM_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = TMM + imm;
 
-	ZHC_ADD( tmp, TMM, 0 );
+	ZHC_ADD(tmp, TMM, 0);
 	TMM = tmp;
 	SKIP_NC;
 }
@@ -5241,9 +5234,9 @@ static void GTI_ANM_xx(void)
 	UINT8 imm;
 	UINT16 tmp;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = ANM - imm - 1;
-	ZHC_SUB( tmp, ANM, 0 );
+	ZHC_SUB(tmp, ANM, 0);
 
 	SKIP_NC;
 }
@@ -5256,9 +5249,9 @@ static void GTI_SMH_xx(void)
 	UINT8 imm;
 	UINT16 tmp;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = SMH - imm - 1;
-	ZHC_SUB( tmp, SMH, 0 );
+	ZHC_SUB(tmp, SMH, 0);
 
 	SKIP_NC;
 }
@@ -5273,9 +5266,9 @@ static void GTI_EOM_xx(void)
 	UINT8 imm;
 	UINT16 tmp;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = eom - imm - 1;
-	ZHC_SUB( tmp, eom, 0 );
+	ZHC_SUB(tmp, eom, 0);
 
 	SKIP_NC;
 }
@@ -5288,9 +5281,9 @@ static void GTI_TMM_xx(void)
 	UINT8 imm;
 	UINT16 tmp;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = TMM - imm - 1;
-	ZHC_SUB( tmp, TMM, 0 );
+	ZHC_SUB(tmp, TMM, 0);
 
 	SKIP_NC;
 }
@@ -5302,9 +5295,9 @@ static void SUINB_ANM_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = ANM - imm;
-	ZHC_SUB( tmp, ANM, 0 );
+	ZHC_SUB(tmp, ANM, 0);
 	ANM = tmp;
 	SKIP_NC;
 }
@@ -5316,9 +5309,9 @@ static void SUINB_SMH_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = SMH - imm;
-	ZHC_SUB( tmp, SMH, 0 );
+	ZHC_SUB(tmp, SMH, 0);
 	SMH = tmp;
 	SKIP_NC;
 }
@@ -5332,9 +5325,9 @@ static void SUINB_EOM_xx(void)
 	UINT8 eom = EOM & 0x22;
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = eom - imm;
-	ZHC_SUB( tmp, eom, 0 );
+	ZHC_SUB(tmp, eom, 0);
 	EOM = tmp;
 	SKIP_NC;
 	upd7810_write_EOM();
@@ -5347,9 +5340,9 @@ static void SUINB_TMM_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = TMM - imm;
-	ZHC_SUB( tmp, TMM, 0 );
+	ZHC_SUB(tmp, TMM, 0);
 	TMM = tmp;
 	SKIP_NC;
 }
@@ -5361,9 +5354,9 @@ static void LTI_ANM_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = ANM - imm;
-	ZHC_SUB( tmp, ANM, 0 );
+	ZHC_SUB(tmp, ANM, 0);
 	SKIP_CY;
 }
 
@@ -5374,9 +5367,9 @@ static void LTI_SMH_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = SMH - imm;
-	ZHC_SUB( tmp, SMH, 0 );
+	ZHC_SUB(tmp, SMH, 0);
 	SKIP_CY;
 }
 
@@ -5389,9 +5382,9 @@ static void LTI_EOM_xx(void)
 	UINT8 eom = EOM & 0x22;
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = eom - imm;
-	ZHC_SUB( tmp, eom, 0 );
+	ZHC_SUB(tmp, eom, 0);
 	SKIP_CY;
 }
 
@@ -5402,9 +5395,9 @@ static void LTI_TMM_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = TMM - imm;
-	ZHC_SUB( tmp, TMM, 0 );
+	ZHC_SUB(tmp, TMM, 0);
 	SKIP_CY;
 }
 
@@ -5415,10 +5408,10 @@ static void ADI_ANM_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = ANM + imm;
 
-	ZHC_ADD( tmp, ANM, 0 );
+	ZHC_ADD(tmp, ANM, 0);
 	ANM = tmp;
 }
 
@@ -5429,10 +5422,10 @@ static void ADI_SMH_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = SMH + imm;
 
-	ZHC_ADD( tmp, SMH, 0 );
+	ZHC_ADD(tmp, SMH, 0);
 	SMH = tmp;
 }
 
@@ -5445,10 +5438,10 @@ static void ADI_EOM_xx(void)
 	UINT8 eom = EOM & 0x22;
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = eom + imm;
 
-	ZHC_ADD( tmp, eom, 0 );
+	ZHC_ADD(tmp, eom, 0);
 	EOM = tmp;
 	upd7810_write_EOM();
 }
@@ -5460,10 +5453,10 @@ static void ADI_TMM_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = TMM + imm;
 
-	ZHC_ADD( tmp, TMM, 0 );
+	ZHC_ADD(tmp, TMM, 0);
 	TMM = tmp;
 }
 
@@ -5474,7 +5467,7 @@ static void ONI_ANM_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (ANM & imm)
 		PSW |= SK;
 }
@@ -5486,7 +5479,7 @@ static void ONI_SMH_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (SMH & imm)
 		PSW |= SK;
 }
@@ -5500,7 +5493,7 @@ static void ONI_EOM_xx(void)
 	UINT8 eom = EOM & 0x22;
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (eom & imm)
 		PSW |= SK;
 }
@@ -5512,7 +5505,7 @@ static void ONI_TMM_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (TMM & imm)
 		PSW |= SK;
 }
@@ -5524,10 +5517,10 @@ static void ACI_ANM_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = ANM + imm + (PSW & CY);
 
-	ZHC_ADD( tmp, ANM, (PSW & CY) );
+	ZHC_ADD(tmp, ANM, (PSW & CY));
 	ANM = tmp;
 }
 
@@ -5538,10 +5531,10 @@ static void ACI_SMH_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = SMH + imm + (PSW & CY);
 
-	ZHC_ADD( tmp, SMH, (PSW & CY) );
+	ZHC_ADD(tmp, SMH, (PSW & CY));
 	SMH = tmp;
 }
 
@@ -5554,10 +5547,10 @@ static void ACI_EOM_xx(void)
 	UINT8 eom = EOM & 0x22;
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = eom + imm + (PSW & CY);
 
-	ZHC_ADD( tmp, eom, (PSW & CY) );
+	ZHC_ADD(tmp, eom, (PSW & CY));
 	EOM = tmp;
 	upd7810_write_EOM();
 }
@@ -5569,10 +5562,10 @@ static void ACI_TMM_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = TMM + imm + (PSW & CY);
 
-	ZHC_ADD( tmp, TMM, (PSW & CY) );
+	ZHC_ADD(tmp, TMM, (PSW & CY));
 	TMM = tmp;
 }
 
@@ -5583,7 +5576,7 @@ static void OFFI_ANM_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (0 == (ANM & imm))
 		PSW |= SK;
 }
@@ -5595,7 +5588,7 @@ static void OFFI_SMH_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (0 == (SMH & imm))
 		PSW |= SK;
 }
@@ -5609,7 +5602,7 @@ static void OFFI_EOM_xx(void)
 	UINT8 eom = EOM & 0x22;
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (0 == (eom & imm))
 		PSW |= SK;
 }
@@ -5621,7 +5614,7 @@ static void OFFI_TMM_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (0 == (TMM & imm))
 		PSW |= SK;
 }
@@ -5633,9 +5626,9 @@ static void SUI_ANM_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = ANM - imm;
-	ZHC_SUB( tmp, ANM, 0 );
+	ZHC_SUB(tmp, ANM, 0);
 	ANM = tmp;
 }
 
@@ -5646,9 +5639,9 @@ static void SUI_SMH_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = SMH - imm;
-	ZHC_SUB( tmp, SMH, 0 );
+	ZHC_SUB(tmp, SMH, 0);
 	SMH = tmp;
 }
 
@@ -5661,9 +5654,9 @@ static void SUI_EOM_xx(void)
 	UINT8 eom = EOM & 0x22;
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = eom - imm;
-	ZHC_SUB( tmp, eom, 0 );
+	ZHC_SUB(tmp, eom, 0);
 	EOM = tmp;
 	upd7810_write_EOM();
 }
@@ -5675,9 +5668,9 @@ static void SUI_TMM_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = TMM - imm;
-	ZHC_SUB( tmp, TMM, 0 );
+	ZHC_SUB(tmp, TMM, 0);
 	TMM = tmp;
 }
 
@@ -5688,9 +5681,9 @@ static void NEI_ANM_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = ANM - imm;
-	ZHC_SUB( tmp, ANM, 0 );
+	ZHC_SUB(tmp, ANM, 0);
 	SKIP_NZ;
 }
 
@@ -5701,9 +5694,9 @@ static void NEI_SMH_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = SMH - imm;
-	ZHC_SUB( tmp, SMH, 0 );
+	ZHC_SUB(tmp, SMH, 0);
 	SKIP_NZ;
 }
 
@@ -5716,9 +5709,9 @@ static void NEI_EOM_xx(void)
 	UINT8 eom = EOM & 0x22;
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = eom - imm;
-	ZHC_SUB( tmp, eom, 0 );
+	ZHC_SUB(tmp, eom, 0);
 	SKIP_NZ;
 }
 
@@ -5729,9 +5722,9 @@ static void NEI_TMM_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = TMM - imm;
-	ZHC_SUB( tmp, TMM, 0 );
+	ZHC_SUB(tmp, TMM, 0);
 	SKIP_NZ;
 }
 
@@ -5742,9 +5735,9 @@ static void SBI_ANM_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = ANM - imm - (PSW & CY);
-	ZHC_SUB( tmp, ANM, (PSW & CY) );
+	ZHC_SUB(tmp, ANM, (PSW & CY));
 	ANM = tmp;
 }
 
@@ -5755,9 +5748,9 @@ static void SBI_SMH_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = SMH - imm - (PSW & CY);
-	ZHC_SUB( tmp, SMH, (PSW & CY) );
+	ZHC_SUB(tmp, SMH, (PSW & CY));
 	SMH = tmp;
 }
 
@@ -5770,9 +5763,9 @@ static void SBI_EOM_xx(void)
 	UINT8 eom = EOM & 0x22;
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = eom - imm - (PSW & CY);
-	ZHC_SUB( tmp, eom, (PSW & CY) );
+	ZHC_SUB(tmp, eom, (PSW & CY));
 	EOM = tmp;
 	upd7810_write_EOM();
 }
@@ -5784,9 +5777,9 @@ static void SBI_TMM_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = TMM - imm - (PSW & CY);
-	ZHC_SUB( tmp, TMM, (PSW & CY) );
+	ZHC_SUB(tmp, TMM, (PSW & CY));
 	TMM = tmp;
 }
 
@@ -5797,9 +5790,9 @@ static void EQI_ANM_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = ANM - imm;
-	ZHC_SUB( tmp, ANM, 0 );
+	ZHC_SUB(tmp, ANM, 0);
 	SKIP_Z;
 }
 
@@ -5810,9 +5803,9 @@ static void EQI_SMH_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = SMH - imm;
-	ZHC_SUB( tmp, SMH, 0 );
+	ZHC_SUB(tmp, SMH, 0);
 	SKIP_Z;
 }
 
@@ -5825,9 +5818,9 @@ static void EQI_EOM_xx(void)
 	UINT8 eom = EOM & 0x22;
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = eom - imm;
-	ZHC_SUB( tmp, eom, 0 );
+	ZHC_SUB(tmp, eom, 0);
 	SKIP_Z;
 }
 
@@ -5838,9 +5831,9 @@ static void EQI_TMM_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = TMM - imm;
-	ZHC_SUB( tmp, TMM, 0 );
+	ZHC_SUB(tmp, TMM, 0);
 	SKIP_Z;
 }
 
@@ -5853,10 +5846,10 @@ static void SSPD_w(void)
 	PAIR ea;
 	ea.d = 0;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( ea.b.h );
-	WM( ea.d, SPL );
-	WM( ea.d + 1, SPH );
+	RDOPARG(ea.b.l);
+	RDOPARG(ea.b.h);
+	WM(ea.d, SPL);
+	WM(ea.d + 1, SPH);
 }
 
 /**
@@ -5867,10 +5860,10 @@ static void LSPD_w(void)
 	PAIR ea;
 	ea.d = 0;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( ea.b.h );
-	SPL = RM( ea.d );
-	SPH = RM( ea.d + 1 );
+	RDOPARG(ea.b.l);
+	RDOPARG(ea.b.h);
+	SPL = RM(ea.d);
+	SPH = RM(ea.d + 1);
 }
 
 /**
@@ -5881,10 +5874,10 @@ static void SBCD_w(void)
 	PAIR ea;
 	ea.d = 0;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( ea.b.h );
-	WM( ea.d, C );
-	WM( ea.d + 1, B );
+	RDOPARG(ea.b.l);
+	RDOPARG(ea.b.h);
+	WM(ea.d, C);
+	WM(ea.d + 1, B);
 }
 
 /**
@@ -5895,10 +5888,10 @@ static void LBCD_w(void)
 	PAIR ea;
 	ea.d = 0;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( ea.b.h );
-	C = RM( ea.d );
-	B = RM( ea.d + 1 );
+	RDOPARG(ea.b.l);
+	RDOPARG(ea.b.h);
+	C = RM(ea.d);
+	B = RM(ea.d + 1);
 }
 
 /**
@@ -5909,10 +5902,10 @@ static void SDED_w(void)
 	PAIR ea;
 	ea.d = 0;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( ea.b.h );
-	WM( ea.d, E );
-	WM( ea.d + 1, D );
+	RDOPARG(ea.b.l);
+	RDOPARG(ea.b.h);
+	WM(ea.d, E);
+	WM(ea.d + 1, D);
 }
 
 /**
@@ -5923,10 +5916,10 @@ static void LDED_w(void)
 	PAIR ea;
 	ea.d = 0;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( ea.b.h );
-	E = RM( ea.d );
-	D = RM( ea.d + 1 );
+	RDOPARG(ea.b.l);
+	RDOPARG(ea.b.h);
+	E = RM(ea.d);
+	D = RM(ea.d + 1);
 }
 
 /**
@@ -5937,10 +5930,10 @@ static void SHLD_w(void)
 	PAIR ea;
 	ea.d = 0;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( ea.b.h );
-	WM( ea.d, L );
-	WM( ea.d + 1, H );
+	RDOPARG(ea.b.l);
+	RDOPARG(ea.b.h);
+	WM(ea.d, L);
+	WM(ea.d + 1, H);
 }
 
 /**
@@ -5951,10 +5944,10 @@ static void LHLD_w(void)
 	PAIR ea;
 	ea.d = 0;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( ea.b.h );
-	L = RM( ea.d );
-	H = RM( ea.d + 1 );
+	RDOPARG(ea.b.l);
+	RDOPARG(ea.b.h);
+	L = RM(ea.d);
+	H = RM(ea.d + 1);
 }
 
 /**
@@ -5964,7 +5957,7 @@ static void EADD_EA_A(void)
 {
 	UINT16 tmp;
 	tmp = EA + A;
-	ZHC_ADD( tmp, EA, 0 );
+	ZHC_ADD(tmp, EA, 0);
 	EA = tmp;
 }
 
@@ -5975,7 +5968,7 @@ static void EADD_EA_B(void)
 {
 	UINT16 tmp;
 	tmp = EA + B;
-	ZHC_ADD( tmp, EA, 0 );
+	ZHC_ADD(tmp, EA, 0);
 	EA = tmp;
 }
 
@@ -5986,7 +5979,7 @@ static void EADD_EA_C(void)
 {
 	UINT16 tmp;
 	tmp = EA + C;
-	ZHC_ADD( tmp, EA, 0 );
+	ZHC_ADD(tmp, EA, 0);
 	EA = tmp;
 }
 
@@ -5997,7 +5990,7 @@ static void ESUB_EA_A(void)
 {
 	UINT16 tmp;
 	tmp = EA - A;
-	ZHC_SUB( tmp, EA, 0 );
+	ZHC_SUB(tmp, EA, 0);
 	EA = tmp;
 }
 
@@ -6008,7 +6001,7 @@ static void ESUB_EA_B(void)
 {
 	UINT16 tmp;
 	tmp = EA - B;
-	ZHC_SUB( tmp, EA, 0 );
+	ZHC_SUB(tmp, EA, 0);
 	EA = tmp;
 }
 
@@ -6019,7 +6012,7 @@ static void ESUB_EA_C(void)
 {
 	UINT16 tmp;
 	tmp = EA - C;
-	ZHC_SUB( tmp, EA, 0 );
+	ZHC_SUB(tmp, EA, 0);
 	EA = tmp;
 }
 
@@ -6031,9 +6024,9 @@ static void MOV_V_w(void)
 	PAIR ea;
 	ea.d = 0;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( ea.b.h );
-	V = RM( ea.d );
+	RDOPARG(ea.b.l);
+	RDOPARG(ea.b.h);
+	V = RM(ea.d);
 }
 
 /**
@@ -6044,9 +6037,9 @@ static void MOV_A_w(void)
 	PAIR ea;
 	ea.d = 0;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( ea.b.h );
-	A = RM( ea.d );
+	RDOPARG(ea.b.l);
+	RDOPARG(ea.b.h);
+	A = RM(ea.d);
 }
 
 /**
@@ -6057,9 +6050,9 @@ static void MOV_B_w(void)
 	PAIR ea;
 	ea.d = 0;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( ea.b.h );
-	B = RM( ea.d );
+	RDOPARG(ea.b.l);
+	RDOPARG(ea.b.h);
+	B = RM(ea.d);
 }
 
 /**
@@ -6070,9 +6063,9 @@ static void MOV_C_w(void)
 	PAIR ea;
 	ea.d = 0;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( ea.b.h );
-	C = RM( ea.d );
+	RDOPARG(ea.b.l);
+	RDOPARG(ea.b.h);
+	C = RM(ea.d);
 }
 
 /**
@@ -6083,9 +6076,9 @@ static void MOV_D_w(void)
 	PAIR ea;
 	ea.d = 0;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( ea.b.h );
-	D = RM( ea.d );
+	RDOPARG(ea.b.l);
+	RDOPARG(ea.b.h);
+	D = RM(ea.d);
 }
 
 /**
@@ -6096,9 +6089,9 @@ static void MOV_E_w(void)
 	PAIR ea;
 	ea.d = 0;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( ea.b.h );
-	E = RM( ea.d );
+	RDOPARG(ea.b.l);
+	RDOPARG(ea.b.h);
+	E = RM(ea.d);
 }
 
 /**
@@ -6109,9 +6102,9 @@ static void MOV_H_w(void)
 	PAIR ea;
 	ea.d = 0;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( ea.b.h );
-	H = RM( ea.d );
+	RDOPARG(ea.b.l);
+	RDOPARG(ea.b.h);
+	H = RM(ea.d);
 }
 
 /**
@@ -6122,9 +6115,9 @@ static void MOV_L_w(void)
 	PAIR ea;
 	ea.d = 0;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( ea.b.h );
-	L = RM( ea.d );
+	RDOPARG(ea.b.l);
+	RDOPARG(ea.b.h);
+	L = RM(ea.d);
 }
 
 /**
@@ -6135,9 +6128,9 @@ static void MOV_w_V(void)
 	PAIR ea;
 	ea.d = 0;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( ea.b.h );
-	WM( ea.d, V );
+	RDOPARG(ea.b.l);
+	RDOPARG(ea.b.h);
+	WM(ea.d, V);
 }
 
 /**
@@ -6148,9 +6141,9 @@ static void MOV_w_A(void)
 	PAIR ea;
 	ea.d = 0;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( ea.b.h );
-	WM( ea.d, A );
+	RDOPARG(ea.b.l);
+	RDOPARG(ea.b.h);
+	WM(ea.d, A);
 }
 
 /**
@@ -6161,9 +6154,9 @@ static void MOV_w_B(void)
 	PAIR ea;
 	ea.d = 0;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( ea.b.h );
-	WM( ea.d, B );
+	RDOPARG(ea.b.l);
+	RDOPARG(ea.b.h);
+	WM(ea.d, B);
 }
 
 /**
@@ -6174,9 +6167,9 @@ static void MOV_w_C(void)
 	PAIR ea;
 	ea.d = 0;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( ea.b.h );
-	WM( ea.d, C );
+	RDOPARG(ea.b.l);
+	RDOPARG(ea.b.h);
+	WM(ea.d, C);
 }
 
 /**
@@ -6187,9 +6180,9 @@ static void MOV_w_D(void)
 	PAIR ea;
 	ea.d = 0;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( ea.b.h );
-	WM( ea.d, D );
+	RDOPARG(ea.b.l);
+	RDOPARG(ea.b.h);
+	WM(ea.d, D);
 }
 
 /**
@@ -6200,9 +6193,9 @@ static void MOV_w_E(void)
 	PAIR ea;
 	ea.d = 0;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( ea.b.h );
-	WM( ea.d, E );
+	RDOPARG(ea.b.l);
+	RDOPARG(ea.b.h);
+	WM(ea.d, E);
 }
 
 /**
@@ -6213,9 +6206,9 @@ static void MOV_w_H(void)
 	PAIR ea;
 	ea.d = 0;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( ea.b.h );
-	WM( ea.d, H );
+	RDOPARG(ea.b.l);
+	RDOPARG(ea.b.h);
+	WM(ea.d, H);
 }
 
 /**
@@ -6226,9 +6219,9 @@ static void MOV_w_L(void)
 	PAIR ea;
 	ea.d = 0;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( ea.b.h );
-	WM( ea.d, L );
+	RDOPARG(ea.b.l);
+	RDOPARG(ea.b.h);
+	WM(ea.d, L);
 }
 
 /**
@@ -6236,7 +6229,7 @@ static void MOV_w_L(void)
  */
 static void ANAX_B(void)
 {
-	A &= RM( BC );
+	A &= RM(BC);
 	SET_Z(A);
 }
 
@@ -6245,7 +6238,7 @@ static void ANAX_B(void)
  */
 static void ANAX_D(void)
 {
-	A &= RM( DE );
+	A &= RM(DE);
 	SET_Z(A);
 }
 
@@ -6254,7 +6247,7 @@ static void ANAX_D(void)
  */
 static void ANAX_H(void)
 {
-	A &= RM( HL );
+	A &= RM(HL);
 	SET_Z(A);
 }
 
@@ -6263,7 +6256,7 @@ static void ANAX_H(void)
  */
 static void ANAX_Dp(void)
 {
-	A &= RM( DE );
+	A &= RM(DE);
 	DE++;
 	SET_Z(A);
 }
@@ -6273,7 +6266,7 @@ static void ANAX_Dp(void)
  */
 static void ANAX_Hp(void)
 {
-	A &= RM( HL );
+	A &= RM(HL);
 	HL++;
 	SET_Z(A);
 }
@@ -6283,7 +6276,7 @@ static void ANAX_Hp(void)
  */
 static void ANAX_Dm(void)
 {
-	A &= RM( DE );
+	A &= RM(DE);
 	DE--;
 	SET_Z(A);
 }
@@ -6293,7 +6286,7 @@ static void ANAX_Dm(void)
  */
 static void ANAX_Hm(void)
 {
-	A &= RM( HL );
+	A &= RM(HL);
 	HL--;
 	SET_Z(A);
 }
@@ -6303,7 +6296,7 @@ static void ANAX_Hm(void)
  */
 static void XRAX_B(void)
 {
-	A ^= RM( BC );
+	A ^= RM(BC);
 	SET_Z(A);
 }
 
@@ -6312,7 +6305,7 @@ static void XRAX_B(void)
  */
 static void XRAX_D(void)
 {
-	A ^= RM( DE );
+	A ^= RM(DE);
 	SET_Z(A);
 }
 
@@ -6321,7 +6314,7 @@ static void XRAX_D(void)
  */
 static void XRAX_H(void)
 {
-	A ^= RM( HL );
+	A ^= RM(HL);
 	SET_Z(A);
 }
 
@@ -6330,7 +6323,7 @@ static void XRAX_H(void)
  */
 static void XRAX_Dp(void)
 {
-	A ^= RM( DE );
+	A ^= RM(DE);
 	DE++;
 	SET_Z(A);
 }
@@ -6340,7 +6333,7 @@ static void XRAX_Dp(void)
  */
 static void XRAX_Hp(void)
 {
-	A ^= RM( HL );
+	A ^= RM(HL);
 	HL++;
 	SET_Z(A);
 }
@@ -6350,7 +6343,7 @@ static void XRAX_Hp(void)
  */
 static void XRAX_Dm(void)
 {
-	A ^= RM( DE );
+	A ^= RM(DE);
 	DE--;
 	SET_Z(A);
 }
@@ -6360,7 +6353,7 @@ static void XRAX_Dm(void)
  */
 static void XRAX_Hm(void)
 {
-	A ^= RM( HL );
+	A ^= RM(HL);
 	HL--;
 	SET_Z(A);
 }
@@ -6370,7 +6363,7 @@ static void XRAX_Hm(void)
  */
 static void ORAX_B(void)
 {
-	A |= RM( BC );
+	A |= RM(BC);
 	SET_Z(A);
 }
 
@@ -6379,7 +6372,7 @@ static void ORAX_B(void)
  */
 static void ORAX_D(void)
 {
-	A |= RM( DE );
+	A |= RM(DE);
 	SET_Z(A);
 }
 
@@ -6388,7 +6381,7 @@ static void ORAX_D(void)
  */
 static void ORAX_H(void)
 {
-	A |= RM( HL );
+	A |= RM(HL);
 	SET_Z(A);
 }
 
@@ -6397,7 +6390,7 @@ static void ORAX_H(void)
  */
 static void ORAX_Dp(void)
 {
-	A |= RM( DE );
+	A |= RM(DE);
 	DE++;
 	SET_Z(A);
 }
@@ -6407,7 +6400,7 @@ static void ORAX_Dp(void)
  */
 static void ORAX_Hp(void)
 {
-	A |= RM( HL );
+	A |= RM(HL);
 	HL++;
 	SET_Z(A);
 }
@@ -6417,7 +6410,7 @@ static void ORAX_Hp(void)
  */
 static void ORAX_Dm(void)
 {
-	A |= RM( DE );
+	A |= RM(DE);
 	DE--;
 	SET_Z(A);
 }
@@ -6427,7 +6420,7 @@ static void ORAX_Dm(void)
  */
 static void ORAX_Hm(void)
 {
-	A |= RM( HL );
+	A |= RM(HL);
 	HL--;
 	SET_Z(A);
 }
@@ -6437,8 +6430,8 @@ static void ORAX_Hm(void)
  */
 static void ADDNCX_B(void)
 {
-	UINT8 tmp = A + RM( BC );
-	ZHC_ADD( tmp, A, 0 );
+	UINT8 tmp = A + RM(BC);
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -6448,8 +6441,8 @@ static void ADDNCX_B(void)
  */
 static void ADDNCX_D(void)
 {
-	UINT8 tmp = A + RM( DE );
-	ZHC_ADD( tmp, A, 0 );
+	UINT8 tmp = A + RM(DE);
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -6459,8 +6452,8 @@ static void ADDNCX_D(void)
  */
 static void ADDNCX_H(void)
 {
-	UINT8 tmp = A + RM( HL );
-	ZHC_ADD( tmp, A, 0 );
+	UINT8 tmp = A + RM(HL);
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -6470,9 +6463,9 @@ static void ADDNCX_H(void)
  */
 static void ADDNCX_Dp(void)
 {
-	UINT8 tmp = A + RM( DE );
+	UINT8 tmp = A + RM(DE);
 	DE++;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -6482,9 +6475,9 @@ static void ADDNCX_Dp(void)
  */
 static void ADDNCX_Hp(void)
 {
-	UINT8 tmp = A + RM( HL );
+	UINT8 tmp = A + RM(HL);
 	HL++;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -6494,9 +6487,9 @@ static void ADDNCX_Hp(void)
  */
 static void ADDNCX_Dm(void)
 {
-	UINT8 tmp = A + RM( DE );
+	UINT8 tmp = A + RM(DE);
 	DE--;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -6506,9 +6499,9 @@ static void ADDNCX_Dm(void)
  */
 static void ADDNCX_Hm(void)
 {
-	UINT8 tmp = A + RM( HL );
+	UINT8 tmp = A + RM(HL);
 	HL--;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -6518,8 +6511,8 @@ static void ADDNCX_Hm(void)
  */
 static void GTAX_B(void)
 {
-	UINT16 tmp = A - RM( BC ) - 1;
-	ZHC_SUB( tmp, A, 0 );
+	UINT16 tmp = A - RM(BC) - 1;
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NC;
 }
 
@@ -6528,8 +6521,8 @@ static void GTAX_B(void)
  */
 static void GTAX_D(void)
 {
-	UINT16 tmp = A - RM( DE ) - 1;
-	ZHC_SUB( tmp, A, 0 );
+	UINT16 tmp = A - RM(DE) - 1;
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NC;
 }
 
@@ -6538,8 +6531,8 @@ static void GTAX_D(void)
  */
 static void GTAX_H(void)
 {
-	UINT16 tmp = A - RM( HL ) - 1;
-	ZHC_SUB( tmp, A, 0 );
+	UINT16 tmp = A - RM(HL) - 1;
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NC;
 }
 
@@ -6548,9 +6541,9 @@ static void GTAX_H(void)
  */
 static void GTAX_Dp(void)
 {
-	UINT16 tmp = A - RM( DE ) - 1;
+	UINT16 tmp = A - RM(DE) - 1;
 	DE++;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NC;
 }
 
@@ -6559,9 +6552,9 @@ static void GTAX_Dp(void)
  */
 static void GTAX_Hp(void)
 {
-	UINT16 tmp = A - RM( HL ) - 1;
+	UINT16 tmp = A - RM(HL) - 1;
 	HL++;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NC;
 }
 
@@ -6570,9 +6563,9 @@ static void GTAX_Hp(void)
  */
 static void GTAX_Dm(void)
 {
-	UINT16 tmp = A - RM( DE ) - 1;
+	UINT16 tmp = A - RM(DE) - 1;
 	DE--;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NC;
 }
 
@@ -6581,9 +6574,9 @@ static void GTAX_Dm(void)
  */
 static void GTAX_Hm(void)
 {
-	UINT16 tmp = A - RM( HL ) - 1;
+	UINT16 tmp = A - RM(HL) - 1;
 	HL--;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NC;
 }
 
@@ -6592,8 +6585,8 @@ static void GTAX_Hm(void)
  */
 static void SUBNBX_B(void)
 {
-	UINT8 tmp = A - RM( BC );
-	ZHC_SUB( tmp, A, 0 );
+	UINT8 tmp = A - RM(BC);
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -6603,8 +6596,8 @@ static void SUBNBX_B(void)
  */
 static void SUBNBX_D(void)
 {
-	UINT8 tmp = A - RM( DE );
-	ZHC_SUB( tmp, A, 0 );
+	UINT8 tmp = A - RM(DE);
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -6614,8 +6607,8 @@ static void SUBNBX_D(void)
  */
 static void SUBNBX_H(void)
 {
-	UINT8 tmp = A - RM( HL );
-	ZHC_SUB( tmp, A, 0 );
+	UINT8 tmp = A - RM(HL);
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -6625,9 +6618,9 @@ static void SUBNBX_H(void)
  */
 static void SUBNBX_Dp(void)
 {
-	UINT8 tmp = A - RM( DE );
+	UINT8 tmp = A - RM(DE);
 	DE++;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -6637,9 +6630,9 @@ static void SUBNBX_Dp(void)
  */
 static void SUBNBX_Hp(void)
 {
-	UINT8 tmp = A - RM( HL );
+	UINT8 tmp = A - RM(HL);
 	HL++;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -6649,9 +6642,9 @@ static void SUBNBX_Hp(void)
  */
 static void SUBNBX_Dm(void)
 {
-	UINT8 tmp = A - RM( DE );
+	UINT8 tmp = A - RM(DE);
 	DE--;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -6661,9 +6654,9 @@ static void SUBNBX_Dm(void)
  */
 static void SUBNBX_Hm(void)
 {
-	UINT8 tmp = A - RM( HL );
+	UINT8 tmp = A - RM(HL);
 	HL--;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -6673,8 +6666,8 @@ static void SUBNBX_Hm(void)
  */
 static void LTAX_B(void)
 {
-	UINT8 tmp = A - RM( BC );
-	ZHC_SUB( tmp, A, 0 );
+	UINT8 tmp = A - RM(BC);
+	ZHC_SUB(tmp, A, 0);
 	SKIP_CY;
 }
 
@@ -6683,8 +6676,8 @@ static void LTAX_B(void)
  */
 static void LTAX_D(void)
 {
-	UINT8 tmp = A - RM( DE );
-	ZHC_SUB( tmp, A, 0 );
+	UINT8 tmp = A - RM(DE);
+	ZHC_SUB(tmp, A, 0);
 	SKIP_CY;
 }
 
@@ -6693,8 +6686,8 @@ static void LTAX_D(void)
  */
 static void LTAX_H(void)
 {
-	UINT8 tmp = A - RM( HL );
-	ZHC_SUB( tmp, A, 0 );
+	UINT8 tmp = A - RM(HL);
+	ZHC_SUB(tmp, A, 0);
 	SKIP_CY;
 }
 
@@ -6703,9 +6696,9 @@ static void LTAX_H(void)
  */
 static void LTAX_Dp(void)
 {
-	UINT8 tmp = A - RM( DE );
+	UINT8 tmp = A - RM(DE);
 	DE++;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_CY;
 }
 
@@ -6714,9 +6707,9 @@ static void LTAX_Dp(void)
  */
 static void LTAX_Hp(void)
 {
-	UINT8 tmp = A - RM( HL );
+	UINT8 tmp = A - RM(HL);
 	HL++;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_CY;
 }
 
@@ -6725,9 +6718,9 @@ static void LTAX_Hp(void)
  */
 static void LTAX_Dm(void)
 {
-	UINT8 tmp = A - RM( DE );
+	UINT8 tmp = A - RM(DE);
 	DE--;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_CY;
 }
 
@@ -6736,9 +6729,9 @@ static void LTAX_Dm(void)
  */
 static void LTAX_Hm(void)
 {
-	UINT8 tmp = A - RM( HL );
+	UINT8 tmp = A - RM(HL);
 	HL--;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_CY;
 }
 
@@ -6747,8 +6740,8 @@ static void LTAX_Hm(void)
  */
 static void ADDX_B(void)
 {
-	UINT8 tmp = A + RM( BC );
-	ZHC_ADD( tmp, A, 0 );
+	UINT8 tmp = A + RM(BC);
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 }
 
@@ -6757,8 +6750,8 @@ static void ADDX_B(void)
  */
 static void ADDX_D(void)
 {
-	UINT8 tmp = A + RM( DE );
-	ZHC_ADD( tmp, A, 0 );
+	UINT8 tmp = A + RM(DE);
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 }
 
@@ -6767,8 +6760,8 @@ static void ADDX_D(void)
  */
 static void ADDX_H(void)
 {
-	UINT8 tmp = A + RM( HL );
-	ZHC_ADD( tmp, A, 0 );
+	UINT8 tmp = A + RM(HL);
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 }
 
@@ -6777,9 +6770,9 @@ static void ADDX_H(void)
  */
 static void ADDX_Dp(void)
 {
-	UINT8 tmp = A + RM( DE );
+	UINT8 tmp = A + RM(DE);
 	DE++;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 }
 
@@ -6788,9 +6781,9 @@ static void ADDX_Dp(void)
  */
 static void ADDX_Hp(void)
 {
-	UINT8 tmp = A + RM( HL );
+	UINT8 tmp = A + RM(HL);
 	HL++;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 }
 
@@ -6799,9 +6792,9 @@ static void ADDX_Hp(void)
  */
 static void ADDX_Dm(void)
 {
-	UINT8 tmp = A + RM( DE );
+	UINT8 tmp = A + RM(DE);
 	DE--;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 }
 
@@ -6810,9 +6803,9 @@ static void ADDX_Dm(void)
  */
 static void ADDX_Hm(void)
 {
-	UINT8 tmp = A + RM( HL );
+	UINT8 tmp = A + RM(HL);
 	HL--;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 }
 
@@ -6821,7 +6814,7 @@ static void ADDX_Hm(void)
  */
 static void ONAX_B(void)
 {
-	if (A & RM( BC ))
+	if (A & RM(BC))
 		PSW = (PSW & ~Z) | SK;
 	else
 		PSW |= Z;
@@ -6832,7 +6825,7 @@ static void ONAX_B(void)
  */
 static void ONAX_D(void)
 {
-	if (A & RM( DE ))
+	if (A & RM(DE))
 		PSW = (PSW & ~Z) | SK;
 	else
 		PSW |= Z;
@@ -6843,7 +6836,7 @@ static void ONAX_D(void)
  */
 static void ONAX_H(void)
 {
-	if (A & RM( HL ))
+	if (A & RM(HL))
 		PSW = (PSW & ~Z) | SK;
 	else
 		PSW |= Z;
@@ -6854,7 +6847,7 @@ static void ONAX_H(void)
  */
 static void ONAX_Dp(void)
 {
-	if (A & RM( DE ))
+	if (A & RM(DE))
 		PSW = (PSW & ~Z) | SK;
 	else
 		PSW |= Z;
@@ -6866,7 +6859,7 @@ static void ONAX_Dp(void)
  */
 static void ONAX_Hp(void)
 {
-	if (A & RM( HL ))
+	if (A & RM(HL))
 		PSW = (PSW & ~Z) | SK;
 	else
 		PSW |= Z;
@@ -6878,7 +6871,7 @@ static void ONAX_Hp(void)
  */
 static void ONAX_Dm(void)
 {
-	if (A & RM( DE ))
+	if (A & RM(DE))
 		PSW = (PSW & ~Z) | SK;
 	else
 		PSW |= Z;
@@ -6890,7 +6883,7 @@ static void ONAX_Dm(void)
  */
 static void ONAX_Hm(void)
 {
-	if (A & RM( HL ))
+	if (A & RM(HL))
 		PSW = (PSW & ~Z) | SK;
 	else
 		PSW |= Z;
@@ -6902,8 +6895,8 @@ static void ONAX_Hm(void)
  */
 static void ADCX_B(void)
 {
-	UINT8 tmp = A + RM( BC ) + (PSW & CY);
-	ZHC_ADD( tmp, A, 0 );
+	UINT8 tmp = A + RM(BC) + (PSW & CY);
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 }
 
@@ -6912,8 +6905,8 @@ static void ADCX_B(void)
  */
 static void ADCX_D(void)
 {
-	UINT8 tmp = A + RM( DE ) + (PSW & CY);
-	ZHC_ADD( tmp, A, 0 );
+	UINT8 tmp = A + RM(DE) + (PSW & CY);
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 }
 
@@ -6922,8 +6915,8 @@ static void ADCX_D(void)
  */
 static void ADCX_H(void)
 {
-	UINT8 tmp = A + RM( HL ) + (PSW & CY);
-	ZHC_ADD( tmp, A, 0 );
+	UINT8 tmp = A + RM(HL) + (PSW & CY);
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 }
 
@@ -6932,9 +6925,9 @@ static void ADCX_H(void)
  */
 static void ADCX_Dp(void)
 {
-	UINT8 tmp = A + RM( DE ) + (PSW & CY);
+	UINT8 tmp = A + RM(DE) + (PSW & CY);
 	DE++;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 }
 
@@ -6943,9 +6936,9 @@ static void ADCX_Dp(void)
  */
 static void ADCX_Hp(void)
 {
-	UINT8 tmp = A + RM( HL ) + (PSW & CY);
+	UINT8 tmp = A + RM(HL) + (PSW & CY);
 	HL++;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 }
 
@@ -6954,9 +6947,9 @@ static void ADCX_Hp(void)
  */
 static void ADCX_Dm(void)
 {
-	UINT8 tmp = A + RM( DE ) + (PSW & CY);
+	UINT8 tmp = A + RM(DE) + (PSW & CY);
 	DE--;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 }
 
@@ -6965,9 +6958,9 @@ static void ADCX_Dm(void)
  */
 static void ADCX_Hm(void)
 {
-	UINT8 tmp = A + RM( HL ) + (PSW & CY);
+	UINT8 tmp = A + RM(HL) + (PSW & CY);
 	HL--;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 }
 
@@ -6976,7 +6969,7 @@ static void ADCX_Hm(void)
  */
 static void OFFAX_B(void)
 {
-	if ( A & RM( BC ) )
+	if (A & RM(BC))
 		PSW &= ~Z;
 	else
 		PSW = PSW | Z | SK;
@@ -6987,7 +6980,7 @@ static void OFFAX_B(void)
  */
 static void OFFAX_D(void)
 {
-	if ( A & RM( DE ) )
+	if (A & RM(DE))
 		PSW &= ~Z;
 	else
 		PSW = PSW | Z | SK;
@@ -6998,7 +6991,7 @@ static void OFFAX_D(void)
  */
 static void OFFAX_H(void)
 {
-	if ( A & RM( HL ) )
+	if (A & RM(HL))
 		PSW &= ~Z;
 	else
 		PSW = PSW | Z | SK;
@@ -7009,7 +7002,7 @@ static void OFFAX_H(void)
  */
 static void OFFAX_Dp(void)
 {
-	if ( A & RM( DE ) )
+	if (A & RM(DE))
 		PSW &= ~Z;
 	else
 		PSW = PSW | Z | SK;
@@ -7021,7 +7014,7 @@ static void OFFAX_Dp(void)
  */
 static void OFFAX_Hp(void)
 {
-	if ( A & RM( HL ) )
+	if (A & RM(HL))
 		PSW &= ~Z;
 	else
 		PSW = PSW | Z | SK;
@@ -7033,7 +7026,7 @@ static void OFFAX_Hp(void)
  */
 static void OFFAX_Dm(void)
 {
-	if ( A & RM( DE ) )
+	if (A & RM(DE))
 		PSW &= ~Z;
 	else
 		PSW = PSW | Z | SK;
@@ -7045,7 +7038,7 @@ static void OFFAX_Dm(void)
  */
 static void OFFAX_Hm(void)
 {
-	if ( A & RM( HL ) )
+	if (A & RM(HL))
 		PSW &= ~Z;
 	else
 		PSW = PSW | Z | SK;
@@ -7057,8 +7050,8 @@ static void OFFAX_Hm(void)
  */
 static void SUBX_B(void)
 {
-	UINT8 tmp = A - RM( BC );
-	ZHC_SUB( tmp, A, 0 );
+	UINT8 tmp = A - RM(BC);
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 }
 
@@ -7067,8 +7060,8 @@ static void SUBX_B(void)
  */
 static void SUBX_D(void)
 {
-	UINT8 tmp = A - RM( DE );
-	ZHC_SUB( tmp, A, 0 );
+	UINT8 tmp = A - RM(DE);
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 }
 
@@ -7077,8 +7070,8 @@ static void SUBX_D(void)
  */
 static void SUBX_H(void)
 {
-	UINT8 tmp = A - RM( HL );
-	ZHC_SUB( tmp, A, 0 );
+	UINT8 tmp = A - RM(HL);
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 }
 
@@ -7087,8 +7080,8 @@ static void SUBX_H(void)
  */
 static void SUBX_Dp(void)
 {
-	UINT8 tmp = A - RM( DE );
-	ZHC_SUB( tmp, A, 0 );
+	UINT8 tmp = A - RM(DE);
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 	DE++;
 }
@@ -7098,8 +7091,8 @@ static void SUBX_Dp(void)
  */
 static void SUBX_Hp(void)
 {
-	UINT8 tmp = A - RM( HL );
-	ZHC_SUB( tmp, A, 0 );
+	UINT8 tmp = A - RM(HL);
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 	HL++;
 }
@@ -7109,8 +7102,8 @@ static void SUBX_Hp(void)
  */
 static void SUBX_Dm(void)
 {
-	UINT8 tmp = A - RM( DE );
-	ZHC_SUB( tmp, A, 0 );
+	UINT8 tmp = A - RM(DE);
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 	DE--;
 }
@@ -7120,8 +7113,8 @@ static void SUBX_Dm(void)
  */
 static void SUBX_Hm(void)
 {
-	UINT8 tmp = A - RM( HL );
-	ZHC_SUB( tmp, A, 0 );
+	UINT8 tmp = A - RM(HL);
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 	HL--;
 }
@@ -7131,8 +7124,8 @@ static void SUBX_Hm(void)
  */
 static void NEAX_B(void)
 {
-	UINT8 tmp = A - RM( BC );
-	ZHC_SUB( tmp, A, 0 );
+	UINT8 tmp = A - RM(BC);
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NZ;
 }
 
@@ -7141,8 +7134,8 @@ static void NEAX_B(void)
  */
 static void NEAX_D(void)
 {
-	UINT8 tmp = A - RM( DE );
-	ZHC_SUB( tmp, A, 0 );
+	UINT8 tmp = A - RM(DE);
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NZ;
 }
 
@@ -7151,8 +7144,8 @@ static void NEAX_D(void)
  */
 static void NEAX_H(void)
 {
-	UINT8 tmp = A - RM( HL );
-	ZHC_SUB( tmp, A, 0 );
+	UINT8 tmp = A - RM(HL);
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NZ;
 }
 
@@ -7161,9 +7154,9 @@ static void NEAX_H(void)
  */
 static void NEAX_Dp(void)
 {
-	UINT8 tmp = A - RM( DE );
+	UINT8 tmp = A - RM(DE);
 	DE++;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NZ;
 }
 
@@ -7172,9 +7165,9 @@ static void NEAX_Dp(void)
  */
 static void NEAX_Hp(void)
 {
-	UINT8 tmp = A - RM( HL );
+	UINT8 tmp = A - RM(HL);
 	HL++;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NZ;
 }
 
@@ -7183,9 +7176,9 @@ static void NEAX_Hp(void)
  */
 static void NEAX_Dm(void)
 {
-	UINT8 tmp = A - RM( DE );
+	UINT8 tmp = A - RM(DE);
 	DE--;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NZ;
 }
 
@@ -7194,9 +7187,9 @@ static void NEAX_Dm(void)
  */
 static void NEAX_Hm(void)
 {
-	UINT8 tmp = A - RM( HL );
+	UINT8 tmp = A - RM(HL);
 	HL--;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NZ;
 }
 
@@ -7205,8 +7198,8 @@ static void NEAX_Hm(void)
  */
 static void SBBX_B(void)
 {
-	UINT8 tmp = A - RM( BC ) - (PSW & CY);
-	ZHC_SUB( tmp, A, (PSW & CY) );
+	UINT8 tmp = A - RM(BC) - (PSW & CY);
+	ZHC_SUB(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -7215,8 +7208,8 @@ static void SBBX_B(void)
  */
 static void SBBX_D(void)
 {
-	UINT8 tmp = A - RM( DE ) - (PSW & CY);
-	ZHC_SUB( tmp, A, (PSW & CY) );
+	UINT8 tmp = A - RM(DE) - (PSW & CY);
+	ZHC_SUB(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -7225,8 +7218,8 @@ static void SBBX_D(void)
  */
 static void SBBX_H(void)
 {
-	UINT8 tmp = A - RM( HL ) - (PSW & CY);
-	ZHC_SUB( tmp, A, (PSW & CY) );
+	UINT8 tmp = A - RM(HL) - (PSW & CY);
+	ZHC_SUB(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -7235,9 +7228,9 @@ static void SBBX_H(void)
  */
 static void SBBX_Dp(void)
 {
-	UINT8 tmp = A - RM( DE ) - (PSW & CY);
+	UINT8 tmp = A - RM(DE) - (PSW & CY);
 	DE++;
-	ZHC_SUB( tmp, A, (PSW & CY) );
+	ZHC_SUB(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -7246,9 +7239,9 @@ static void SBBX_Dp(void)
  */
 static void SBBX_Hp(void)
 {
-	UINT8 tmp = A - RM( HL ) - (PSW & CY);
+	UINT8 tmp = A - RM(HL) - (PSW & CY);
 	HL++;
-	ZHC_SUB( tmp, A, (PSW & CY) );
+	ZHC_SUB(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -7257,9 +7250,9 @@ static void SBBX_Hp(void)
  */
 static void SBBX_Dm(void)
 {
-	UINT8 tmp = A - RM( DE ) - (PSW & CY);
+	UINT8 tmp = A - RM(DE) - (PSW & CY);
 	DE--;
-	ZHC_SUB( tmp, A, (PSW & CY) );
+	ZHC_SUB(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -7268,9 +7261,9 @@ static void SBBX_Dm(void)
  */
 static void SBBX_Hm(void)
 {
-	UINT8 tmp = A - RM( HL ) - (PSW & CY);
+	UINT8 tmp = A - RM(HL) - (PSW & CY);
 	HL--;
-	ZHC_SUB( tmp, A, (PSW & CY) );
+	ZHC_SUB(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -7279,8 +7272,8 @@ static void SBBX_Hm(void)
  */
 static void EQAX_B(void)
 {
-	UINT8 tmp = A - RM( BC );
-	ZHC_SUB( tmp, A, 0 );
+	UINT8 tmp = A - RM(BC);
+	ZHC_SUB(tmp, A, 0);
 	SKIP_Z;
 }
 
@@ -7289,8 +7282,8 @@ static void EQAX_B(void)
  */
 static void EQAX_D(void)
 {
-	UINT8 tmp = A - RM( DE );
-	ZHC_SUB( tmp, A, 0 );
+	UINT8 tmp = A - RM(DE);
+	ZHC_SUB(tmp, A, 0);
 	SKIP_Z;
 }
 
@@ -7299,8 +7292,8 @@ static void EQAX_D(void)
  */
 static void EQAX_H(void)
 {
-	UINT8 tmp = A - RM( HL );
-	ZHC_SUB( tmp, A, 0 );
+	UINT8 tmp = A - RM(HL);
+	ZHC_SUB(tmp, A, 0);
 	SKIP_Z;
 }
 
@@ -7309,9 +7302,9 @@ static void EQAX_H(void)
  */
 static void EQAX_Dp(void)
 {
-	UINT8 tmp = A - RM( DE );
+	UINT8 tmp = A - RM(DE);
 	DE++;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_Z;
 }
 
@@ -7320,9 +7313,9 @@ static void EQAX_Dp(void)
  */
 static void EQAX_Hp(void)
 {
-	UINT8 tmp = A - RM( HL );
+	UINT8 tmp = A - RM(HL);
 	HL++;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_Z;
 }
 
@@ -7331,9 +7324,9 @@ static void EQAX_Hp(void)
  */
 static void EQAX_Dm(void)
 {
-	UINT8 tmp = A - RM( DE );
+	UINT8 tmp = A - RM(DE);
 	DE--;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_Z;
 }
 
@@ -7342,9 +7335,9 @@ static void EQAX_Dm(void)
  */
 static void EQAX_Hm(void)
 {
-	UINT8 tmp = A - RM( HL );
+	UINT8 tmp = A - RM(HL);
 	HL--;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_Z;
 }
 
@@ -7355,7 +7348,7 @@ static void EQAX_Hm(void)
 static void ANI_V_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	V &= imm;
 	SET_Z(V);
 }
@@ -7366,7 +7359,7 @@ static void ANI_V_xx(void)
 static void ANI_A_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	A &= imm;
 	SET_Z(A);
 }
@@ -7377,7 +7370,7 @@ static void ANI_A_xx(void)
 static void ANI_B_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	B &= imm;
 	SET_Z(B);
 }
@@ -7388,7 +7381,7 @@ static void ANI_B_xx(void)
 static void ANI_C_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	C &= imm;
 	SET_Z(C);
 }
@@ -7399,7 +7392,7 @@ static void ANI_C_xx(void)
 static void ANI_D_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	D &= imm;
 	SET_Z(D);
 }
@@ -7410,7 +7403,7 @@ static void ANI_D_xx(void)
 static void ANI_E_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	E &= imm;
 	SET_Z(E);
 }
@@ -7421,7 +7414,7 @@ static void ANI_E_xx(void)
 static void ANI_H_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	H &= imm;
 	SET_Z(H);
 }
@@ -7432,7 +7425,7 @@ static void ANI_H_xx(void)
 static void ANI_L_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	L &= imm;
 	SET_Z(L);
 }
@@ -7443,7 +7436,7 @@ static void ANI_L_xx(void)
 static void XRI_V_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	V ^= imm;
 	SET_Z(V);
 }
@@ -7454,7 +7447,7 @@ static void XRI_V_xx(void)
 static void XRI_A_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	A ^= imm;
 	SET_Z(A);
 }
@@ -7465,7 +7458,7 @@ static void XRI_A_xx(void)
 static void XRI_B_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	B ^= imm;
 	SET_Z(B);
 }
@@ -7476,7 +7469,7 @@ static void XRI_B_xx(void)
 static void XRI_C_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	C ^= imm;
 	SET_Z(C);
 }
@@ -7487,7 +7480,7 @@ static void XRI_C_xx(void)
 static void XRI_D_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	D ^= imm;
 	SET_Z(D);
 }
@@ -7498,7 +7491,7 @@ static void XRI_D_xx(void)
 static void XRI_E_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	E ^= imm;
 	SET_Z(E);
 }
@@ -7509,7 +7502,7 @@ static void XRI_E_xx(void)
 static void XRI_H_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	H ^= imm;
 	SET_Z(H);
 }
@@ -7520,7 +7513,7 @@ static void XRI_H_xx(void)
 static void XRI_L_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	L ^= imm;
 	SET_Z(L);
 }
@@ -7531,7 +7524,7 @@ static void XRI_L_xx(void)
 static void ORI_V_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	V |= imm;
 	SET_Z(V);
 }
@@ -7542,7 +7535,7 @@ static void ORI_V_xx(void)
 static void ORI_A_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	A |= imm;
 	SET_Z(A);
 }
@@ -7553,7 +7546,7 @@ static void ORI_A_xx(void)
 static void ORI_B_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	B |= imm;
 	SET_Z(B);
 }
@@ -7564,7 +7557,7 @@ static void ORI_B_xx(void)
 static void ORI_C_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	C |= imm;
 	SET_Z(C);
 }
@@ -7575,7 +7568,7 @@ static void ORI_C_xx(void)
 static void ORI_D_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	D |= imm;
 	SET_Z(D);
 }
@@ -7586,7 +7579,7 @@ static void ORI_D_xx(void)
 static void ORI_E_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	E |= imm;
 	SET_Z(E);
 }
@@ -7597,7 +7590,7 @@ static void ORI_E_xx(void)
 static void ORI_H_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	H |= imm;
 	SET_Z(H);
 }
@@ -7608,7 +7601,7 @@ static void ORI_H_xx(void)
 static void ORI_L_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
+	RDOPARG(imm);
 	L |= imm;
 	SET_Z(L);
 }
@@ -7620,10 +7613,10 @@ static void ADINC_V_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = V + imm;
 
-	ZHC_ADD( tmp, V, 0 );
+	ZHC_ADD(tmp, V, 0);
 	V = tmp;
 	SKIP_NC;
 }
@@ -7635,10 +7628,10 @@ static void ADINC_A_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = A + imm;
 
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -7650,10 +7643,10 @@ static void ADINC_B_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = B + imm;
 
-	ZHC_ADD( tmp, B, 0 );
+	ZHC_ADD(tmp, B, 0);
 	B = tmp;
 	SKIP_NC;
 }
@@ -7665,10 +7658,10 @@ static void ADINC_C_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = C + imm;
 
-	ZHC_ADD( tmp, C, 0 );
+	ZHC_ADD(tmp, C, 0);
 	C = tmp;
 	SKIP_NC;
 }
@@ -7680,10 +7673,10 @@ static void ADINC_D_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = D + imm;
 
-	ZHC_ADD( tmp, D, 0 );
+	ZHC_ADD(tmp, D, 0);
 	D = tmp;
 	SKIP_NC;
 }
@@ -7695,10 +7688,10 @@ static void ADINC_E_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = E + imm;
 
-	ZHC_ADD( tmp, E, 0 );
+	ZHC_ADD(tmp, E, 0);
 	E = tmp;
 	SKIP_NC;
 }
@@ -7710,10 +7703,10 @@ static void ADINC_H_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = H + imm;
 
-	ZHC_ADD( tmp, H, 0 );
+	ZHC_ADD(tmp, H, 0);
 	H = tmp;
 	SKIP_NC;
 }
@@ -7725,10 +7718,10 @@ static void ADINC_L_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = L + imm;
 
-	ZHC_ADD( tmp, L, 0 );
+	ZHC_ADD(tmp, L, 0);
 	L = tmp;
 	SKIP_NC;
 }
@@ -7741,9 +7734,9 @@ static void GTI_V_xx(void)
 	UINT8 imm;
 	UINT16 tmp;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = V - imm - 1;
-	ZHC_SUB( tmp, V, 0 );
+	ZHC_SUB(tmp, V, 0);
 
 	SKIP_NC;
 }
@@ -7756,9 +7749,9 @@ static void GTI_A_xx(void)
 	UINT8 imm;
 	UINT16 tmp;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = A - imm - 1;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 
 	SKIP_NC;
 }
@@ -7771,9 +7764,9 @@ static void GTI_B_xx(void)
 	UINT8 imm;
 	UINT16 tmp;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = B - imm - 1;
-	ZHC_SUB( tmp, B, 0 );
+	ZHC_SUB(tmp, B, 0);
 
 	SKIP_NC;
 }
@@ -7786,9 +7779,9 @@ static void GTI_C_xx(void)
 	UINT8 imm;
 	UINT16 tmp;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = C - imm - 1;
-	ZHC_SUB( tmp, C, 0 );
+	ZHC_SUB(tmp, C, 0);
 
 	SKIP_NC;
 }
@@ -7801,9 +7794,9 @@ static void GTI_D_xx(void)
 	UINT8 imm;
 	UINT16 tmp;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = D - imm - 1;
-	ZHC_SUB( tmp, D, 0 );
+	ZHC_SUB(tmp, D, 0);
 
 	SKIP_NC;
 }
@@ -7816,9 +7809,9 @@ static void GTI_E_xx(void)
 	UINT8 imm;
 	UINT16 tmp;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = E - imm - 1;
-	ZHC_SUB( tmp, E, 0 );
+	ZHC_SUB(tmp, E, 0);
 
 	SKIP_NC;
 }
@@ -7831,9 +7824,9 @@ static void GTI_H_xx(void)
 	UINT8 imm;
 	UINT16 tmp;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = H - imm - 1;
-	ZHC_SUB( tmp, H, 0 );
+	ZHC_SUB(tmp, H, 0);
 
 	SKIP_NC;
 }
@@ -7846,9 +7839,9 @@ static void GTI_L_xx(void)
 	UINT8 imm;
 	UINT16 tmp;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = L - imm - 1;
-	ZHC_SUB( tmp, L, 0 );
+	ZHC_SUB(tmp, L, 0);
 
 	SKIP_NC;
 }
@@ -7860,9 +7853,9 @@ static void SUINB_V_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = V - imm;
-	ZHC_SUB( tmp, V, 0 );
+	ZHC_SUB(tmp, V, 0);
 	V = tmp;
 	SKIP_NC;
 }
@@ -7874,9 +7867,9 @@ static void SUINB_A_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = A - imm;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -7888,9 +7881,9 @@ static void SUINB_B_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = B - imm;
-	ZHC_SUB( tmp, B, 0 );
+	ZHC_SUB(tmp, B, 0);
 	B = tmp;
 	SKIP_NC;
 }
@@ -7902,9 +7895,9 @@ static void SUINB_C_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = C - imm;
-	ZHC_SUB( tmp, C, 0 );
+	ZHC_SUB(tmp, C, 0);
 	C = tmp;
 	SKIP_NC;
 }
@@ -7916,9 +7909,9 @@ static void SUINB_D_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = D - imm;
-	ZHC_SUB( tmp, D, 0 );
+	ZHC_SUB(tmp, D, 0);
 	D = tmp;
 	SKIP_NC;
 }
@@ -7930,9 +7923,9 @@ static void SUINB_E_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = E - imm;
-	ZHC_SUB( tmp, E, 0 );
+	ZHC_SUB(tmp, E, 0);
 	E = tmp;
 	SKIP_NC;
 }
@@ -7944,9 +7937,9 @@ static void SUINB_H_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = H - imm;
-	ZHC_SUB( tmp, H, 0 );
+	ZHC_SUB(tmp, H, 0);
 	H = tmp;
 	SKIP_NC;
 }
@@ -7958,9 +7951,9 @@ static void SUINB_L_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = L - imm;
-	ZHC_SUB( tmp, L, 0 );
+	ZHC_SUB(tmp, L, 0);
 	L = tmp;
 	SKIP_NC;
 }
@@ -7972,9 +7965,9 @@ static void LTI_V_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = V - imm;
-	ZHC_SUB( tmp, V, 0 );
+	ZHC_SUB(tmp, V, 0);
 	SKIP_CY;
 }
 
@@ -7985,9 +7978,9 @@ static void LTI_A_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = A - imm;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_CY;
 }
 
@@ -7998,9 +7991,9 @@ static void LTI_B_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = B - imm;
-	ZHC_SUB( tmp, B, 0 );
+	ZHC_SUB(tmp, B, 0);
 	SKIP_CY;
 }
 
@@ -8011,9 +8004,9 @@ static void LTI_C_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = C - imm;
-	ZHC_SUB( tmp, C, 0 );
+	ZHC_SUB(tmp, C, 0);
 	SKIP_CY;
 }
 
@@ -8024,9 +8017,9 @@ static void LTI_D_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = D - imm;
-	ZHC_SUB( tmp, D, 0 );
+	ZHC_SUB(tmp, D, 0);
 	SKIP_CY;
 }
 
@@ -8037,9 +8030,9 @@ static void LTI_E_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = E - imm;
-	ZHC_SUB( tmp, E, 0 );
+	ZHC_SUB(tmp, E, 0);
 	SKIP_CY;
 }
 
@@ -8050,9 +8043,9 @@ static void LTI_H_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = H - imm;
-	ZHC_SUB( tmp, H, 0 );
+	ZHC_SUB(tmp, H, 0);
 	SKIP_CY;
 }
 
@@ -8063,9 +8056,9 @@ static void LTI_L_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = L - imm;
-	ZHC_SUB( tmp, L, 0 );
+	ZHC_SUB(tmp, L, 0);
 	SKIP_CY;
 }
 
@@ -8076,10 +8069,10 @@ static void ADI_V_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = V + imm;
 
-	ZHC_ADD( tmp, V, 0 );
+	ZHC_ADD(tmp, V, 0);
 	V = tmp;
 }
 
@@ -8090,10 +8083,10 @@ static void ADI_A_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = A + imm;
 
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 }
 
@@ -8104,10 +8097,10 @@ static void ADI_B_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = B + imm;
 
-	ZHC_ADD( tmp, B, 0 );
+	ZHC_ADD(tmp, B, 0);
 	B = tmp;
 }
 
@@ -8118,10 +8111,10 @@ static void ADI_C_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = C + imm;
 
-	ZHC_ADD( tmp, C, 0 );
+	ZHC_ADD(tmp, C, 0);
 	C = tmp;
 }
 
@@ -8132,10 +8125,10 @@ static void ADI_D_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = D + imm;
 
-	ZHC_ADD( tmp, D, 0 );
+	ZHC_ADD(tmp, D, 0);
 	D = tmp;
 }
 
@@ -8146,10 +8139,10 @@ static void ADI_E_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = E + imm;
 
-	ZHC_ADD( tmp, E, 0 );
+	ZHC_ADD(tmp, E, 0);
 	E = tmp;
 }
 
@@ -8160,10 +8153,10 @@ static void ADI_H_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = H + imm;
 
-	ZHC_ADD( tmp, H, 0 );
+	ZHC_ADD(tmp, H, 0);
 	H = tmp;
 }
 
@@ -8174,10 +8167,10 @@ static void ADI_L_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = L + imm;
 
-	ZHC_ADD( tmp, L, 0 );
+	ZHC_ADD(tmp, L, 0);
 	L = tmp;
 }
 
@@ -8188,7 +8181,7 @@ static void ONI_V_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (V & imm)
 		PSW |= SK;
 }
@@ -8200,7 +8193,7 @@ static void ONI_A_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (A & imm)
 		PSW |= SK;
 }
@@ -8212,7 +8205,7 @@ static void ONI_B_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (B & imm)
 		PSW |= SK;
 }
@@ -8224,7 +8217,7 @@ static void ONI_C_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (C & imm)
 		PSW |= SK;
 }
@@ -8236,7 +8229,7 @@ static void ONI_D_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (D & imm)
 		PSW |= SK;
 }
@@ -8248,7 +8241,7 @@ static void ONI_E_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (E & imm)
 		PSW |= SK;
 }
@@ -8260,7 +8253,7 @@ static void ONI_H_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (H & imm)
 		PSW |= SK;
 }
@@ -8272,7 +8265,7 @@ static void ONI_L_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (L & imm)
 		PSW |= SK;
 }
@@ -8284,9 +8277,9 @@ static void ACI_V_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = V + imm + (PSW & CY);
-	ZHC_SUB( tmp, V, (PSW & CY) );
+	ZHC_SUB(tmp, V, (PSW & CY));
 	V = tmp;
 }
 
@@ -8297,9 +8290,9 @@ static void ACI_A_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = A + imm + (PSW & CY);
-	ZHC_SUB( tmp, A, (PSW & CY) );
+	ZHC_SUB(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -8310,9 +8303,9 @@ static void ACI_B_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = B + imm + (PSW & CY);
-	ZHC_SUB( tmp, B, (PSW & CY) );
+	ZHC_SUB(tmp, B, (PSW & CY));
 	B = tmp;
 }
 
@@ -8323,9 +8316,9 @@ static void ACI_C_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = C + imm + (PSW & CY);
-	ZHC_SUB( tmp, C, (PSW & CY) );
+	ZHC_SUB(tmp, C, (PSW & CY));
 	C = tmp;
 }
 
@@ -8336,9 +8329,9 @@ static void ACI_D_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = D + imm + (PSW & CY);
-	ZHC_SUB( tmp, D, (PSW & CY) );
+	ZHC_SUB(tmp, D, (PSW & CY));
 	D = tmp;
 }
 
@@ -8349,9 +8342,9 @@ static void ACI_E_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = E + imm + (PSW & CY);
-	ZHC_SUB( tmp, E, (PSW & CY) );
+	ZHC_SUB(tmp, E, (PSW & CY));
 	E = tmp;
 }
 
@@ -8362,9 +8355,9 @@ static void ACI_H_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = H + imm + (PSW & CY);
-	ZHC_SUB( tmp, H, (PSW & CY) );
+	ZHC_SUB(tmp, H, (PSW & CY));
 	H = tmp;
 }
 
@@ -8375,9 +8368,9 @@ static void ACI_L_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = L + imm + (PSW & CY);
-	ZHC_SUB( tmp, L, (PSW & CY) );
+	ZHC_SUB(tmp, L, (PSW & CY));
 	L = tmp;
 }
 
@@ -8388,7 +8381,7 @@ static void OFFI_V_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (0 == (V & imm))
 		PSW |= SK;
 }
@@ -8400,7 +8393,7 @@ static void OFFI_A_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (0 == (A & imm))
 		PSW |= SK;
 }
@@ -8412,7 +8405,7 @@ static void OFFI_B_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (0 == (B & imm))
 		PSW |= SK;
 }
@@ -8424,7 +8417,7 @@ static void OFFI_C_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (0 == (C & imm))
 		PSW |= SK;
 }
@@ -8436,7 +8429,7 @@ static void OFFI_D_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (0 == (D & imm))
 		PSW |= SK;
 }
@@ -8448,7 +8441,7 @@ static void OFFI_E_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (0 == (E & imm))
 		PSW |= SK;
 }
@@ -8460,7 +8453,7 @@ static void OFFI_H_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (0 == (H & imm))
 		PSW |= SK;
 }
@@ -8472,7 +8465,7 @@ static void OFFI_L_xx(void)
 {
 	UINT8 imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	if (0 == (L & imm))
 		PSW |= SK;
 }
@@ -8484,9 +8477,9 @@ static void SUI_V_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = V - imm;
-	ZHC_SUB( tmp, V, 0 );
+	ZHC_SUB(tmp, V, 0);
 	V = tmp;
 }
 
@@ -8497,9 +8490,9 @@ static void SUI_A_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = A - imm;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 }
 
@@ -8510,9 +8503,9 @@ static void SUI_B_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = B - imm;
-	ZHC_SUB( tmp, B, 0 );
+	ZHC_SUB(tmp, B, 0);
 	B = tmp;
 }
 
@@ -8523,9 +8516,9 @@ static void SUI_C_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = C - imm;
-	ZHC_SUB( tmp, C, 0 );
+	ZHC_SUB(tmp, C, 0);
 	C = tmp;
 }
 
@@ -8536,9 +8529,9 @@ static void SUI_D_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = D - imm;
-	ZHC_SUB( tmp, D, 0 );
+	ZHC_SUB(tmp, D, 0);
 	D = tmp;
 }
 
@@ -8549,9 +8542,9 @@ static void SUI_E_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = E - imm;
-	ZHC_SUB( tmp, E, 0 );
+	ZHC_SUB(tmp, E, 0);
 	E = tmp;
 }
 
@@ -8562,9 +8555,9 @@ static void SUI_H_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = H - imm;
-	ZHC_SUB( tmp, H, 0 );
+	ZHC_SUB(tmp, H, 0);
 	H = tmp;
 }
 
@@ -8575,9 +8568,9 @@ static void SUI_L_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = L - imm;
-	ZHC_SUB( tmp, L, 0 );
+	ZHC_SUB(tmp, L, 0);
 	L = tmp;
 }
 
@@ -8588,9 +8581,9 @@ static void NEI_V_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = V - imm;
-	ZHC_SUB( tmp, V, 0 );
+	ZHC_SUB(tmp, V, 0);
 	SKIP_NZ;
 }
 
@@ -8601,9 +8594,9 @@ static void NEI_A_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = A - imm;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NZ;
 }
 
@@ -8614,9 +8607,9 @@ static void NEI_B_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = B - imm;
-	ZHC_SUB( tmp, B, 0 );
+	ZHC_SUB(tmp, B, 0);
 	SKIP_NZ;
 }
 
@@ -8627,9 +8620,9 @@ static void NEI_C_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = C - imm;
-	ZHC_SUB( tmp, C, 0 );
+	ZHC_SUB(tmp, C, 0);
 	SKIP_NZ;
 }
 
@@ -8640,9 +8633,9 @@ static void NEI_D_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = D - imm;
-	ZHC_SUB( tmp, D, 0 );
+	ZHC_SUB(tmp, D, 0);
 	SKIP_NZ;
 }
 
@@ -8653,9 +8646,9 @@ static void NEI_E_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = E - imm;
-	ZHC_SUB( tmp, E, 0 );
+	ZHC_SUB(tmp, E, 0);
 	SKIP_NZ;
 }
 
@@ -8666,9 +8659,9 @@ static void NEI_H_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = H - imm;
-	ZHC_SUB( tmp, H, 0 );
+	ZHC_SUB(tmp, H, 0);
 	SKIP_NZ;
 }
 
@@ -8679,9 +8672,9 @@ static void NEI_L_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = L - imm;
-	ZHC_SUB( tmp, L, 0 );
+	ZHC_SUB(tmp, L, 0);
 	SKIP_NZ;
 }
 
@@ -8692,9 +8685,9 @@ static void SBI_V_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = V - imm - (PSW & CY);
-	ZHC_SUB( tmp, V, (PSW & CY) );
+	ZHC_SUB(tmp, V, (PSW & CY));
 	V = tmp;
 }
 
@@ -8705,9 +8698,9 @@ static void SBI_A_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = A - imm - (PSW & CY);
-	ZHC_SUB( tmp, A, (PSW & CY) );
+	ZHC_SUB(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -8718,9 +8711,9 @@ static void SBI_B_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = B - imm - (PSW & CY);
-	ZHC_SUB( tmp, B, (PSW & CY) );
+	ZHC_SUB(tmp, B, (PSW & CY));
 	B = tmp;
 }
 
@@ -8731,9 +8724,9 @@ static void SBI_C_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = C - imm - (PSW & CY);
-	ZHC_SUB( tmp, C, (PSW & CY) );
+	ZHC_SUB(tmp, C, (PSW & CY));
 	C = tmp;
 }
 
@@ -8744,9 +8737,9 @@ static void SBI_D_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = D - imm - (PSW & CY);
-	ZHC_SUB( tmp, D, (PSW & CY) );
+	ZHC_SUB(tmp, D, (PSW & CY));
 	D = tmp;
 }
 
@@ -8757,9 +8750,9 @@ static void SBI_E_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = E - imm - (PSW & CY);
-	ZHC_SUB( tmp, E, (PSW & CY) );
+	ZHC_SUB(tmp, E, (PSW & CY));
 	E = tmp;
 }
 
@@ -8770,9 +8763,9 @@ static void SBI_H_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = H - imm - (PSW & CY);
-	ZHC_SUB( tmp, H, (PSW & CY) );
+	ZHC_SUB(tmp, H, (PSW & CY));
 	H = tmp;
 }
 
@@ -8783,9 +8776,9 @@ static void SBI_L_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = L - imm - (PSW & CY);
-	ZHC_SUB( tmp, L, (PSW & CY) );
+	ZHC_SUB(tmp, L, (PSW & CY));
 	L = tmp;
 }
 
@@ -8796,9 +8789,9 @@ static void EQI_V_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = V - imm;
-	ZHC_SUB( tmp, V, 0 );
+	ZHC_SUB(tmp, V, 0);
 	SKIP_Z;
 }
 
@@ -8809,9 +8802,9 @@ static void EQI_A_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = A - imm;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	SKIP_Z;
 }
 
@@ -8822,9 +8815,9 @@ static void EQI_B_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = B - imm;
-	ZHC_SUB( tmp, B, 0 );
+	ZHC_SUB(tmp, B, 0);
 	SKIP_Z;
 }
 
@@ -8835,9 +8828,9 @@ static void EQI_C_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = C - imm;
-	ZHC_SUB( tmp, C, 0 );
+	ZHC_SUB(tmp, C, 0);
 	SKIP_Z;
 }
 
@@ -8848,9 +8841,9 @@ static void EQI_D_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = D - imm;
-	ZHC_SUB( tmp, D, 0 );
+	ZHC_SUB(tmp, D, 0);
 	SKIP_Z;
 }
 
@@ -8861,9 +8854,9 @@ static void EQI_E_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = E - imm;
-	ZHC_SUB( tmp, E, 0 );
+	ZHC_SUB(tmp, E, 0);
 	SKIP_Z;
 }
 
@@ -8874,9 +8867,9 @@ static void EQI_H_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = H - imm;
-	ZHC_SUB( tmp, H, 0 );
+	ZHC_SUB(tmp, H, 0);
 	SKIP_Z;
 }
 
@@ -8887,9 +8880,9 @@ static void EQI_L_xx(void)
 {
 	UINT8 tmp, imm;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	tmp = L - imm;
-	ZHC_SUB( tmp, L, 0 );
+	ZHC_SUB(tmp, L, 0);
 	SKIP_Z;
 }
 
@@ -8899,9 +8892,9 @@ static void EQI_L_xx(void)
 static void ANAW_wa(void)
 {
 	PAIR ea = upd7810.va;
-	RDOPARG( ea.b.l );
+	RDOPARG(ea.b.l);
 
-	A &= RM( ea.d );
+	A &= RM(ea.d);
 	SET_Z(A);
 }
 
@@ -8938,9 +8931,9 @@ static void DAN_EA_HL(void)
 static void XRAW_wa(void)
 {
 	PAIR ea = upd7810.va;
-	RDOPARG( ea.b.l );
+	RDOPARG(ea.b.l);
 
-	A ^= RM( ea.d );
+	A ^= RM(ea.d);
 	SET_Z(A);
 }
 
@@ -8977,9 +8970,9 @@ static void DXR_EA_HL(void)
 static void ORAW_wa(void)
 {
 	PAIR ea = upd7810.va;
-	RDOPARG( ea.b.l );
+	RDOPARG(ea.b.l);
 
-	A |= RM( ea.d );
+	A |= RM(ea.d);
 	SET_Z(A);
 }
 
@@ -9018,10 +9011,10 @@ static void ADDNCW_wa(void)
 	PAIR ea = upd7810.va;
 	UINT8 tmp;
 
-	RDOPARG( ea.b.l );
+	RDOPARG(ea.b.l);
 
-	tmp = A + RM( ea.d );
-	ZHC_ADD( tmp, A, 0 );
+	tmp = A + RM(ea.d);
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -9033,7 +9026,7 @@ static void DADDNC_EA_BC(void)
 {
 	UINT16 tmp = EA + BC;
 
-	ZHC_ADD( tmp, EA, 0 );
+	ZHC_ADD(tmp, EA, 0);
 	EA = tmp;
 	SKIP_NC;
 }
@@ -9045,7 +9038,7 @@ static void DADDNC_EA_DE(void)
 {
 	UINT16 tmp = EA + DE;
 
-	ZHC_ADD( tmp, EA, 0 );
+	ZHC_ADD(tmp, EA, 0);
 	EA = tmp;
 	SKIP_NC;
 }
@@ -9057,7 +9050,7 @@ static void DADDNC_EA_HL(void)
 {
 	UINT16 tmp = EA + HL;
 
-	ZHC_ADD( tmp, EA, 0 );
+	ZHC_ADD(tmp, EA, 0);
 	EA = tmp;
 	SKIP_NC;
 }
@@ -9070,9 +9063,9 @@ static void GTAW_wa(void)
 	PAIR ea = upd7810.va;
 	UINT16 tmp;
 
-	RDOPARG( ea.b.l );
-	tmp = A - RM( ea.d ) - 1;
-	ZHC_SUB( tmp, A, 0 );
+	RDOPARG(ea.b.l);
+	tmp = A - RM(ea.d) - 1;
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NC;
 }
 
@@ -9082,7 +9075,7 @@ static void GTAW_wa(void)
 static void DGT_EA_BC(void)
 {
 	UINT32 tmp = EA - BC - 1;
-	ZHC_SUB( tmp, EA, 0 );
+	ZHC_SUB(tmp, EA, 0);
 	SKIP_NC;
 }
 
@@ -9092,7 +9085,7 @@ static void DGT_EA_BC(void)
 static void DGT_EA_DE(void)
 {
 	UINT32 tmp = EA - DE - 1;
-	ZHC_SUB( tmp, EA, 0 );
+	ZHC_SUB(tmp, EA, 0);
 	SKIP_NC;
 }
 
@@ -9102,7 +9095,7 @@ static void DGT_EA_DE(void)
 static void DGT_EA_HL(void)
 {
 	UINT32 tmp = EA - HL - 1;
-	ZHC_SUB( tmp, EA, 0 );
+	ZHC_SUB(tmp, EA, 0);
 	SKIP_NC;
 }
 
@@ -9114,9 +9107,9 @@ static void SUBNBW_wa(void)
 	PAIR ea = upd7810.va;
 	UINT8 tmp;
 
-	RDOPARG( ea.b.l );
-	tmp = A - RM( ea.d );
-	ZHC_SUB( tmp, A, 0 );
+	RDOPARG(ea.b.l);
+	tmp = A - RM(ea.d);
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 	SKIP_NC;
 }
@@ -9127,7 +9120,7 @@ static void SUBNBW_wa(void)
 static void DSUBNB_EA_BC(void)
 {
 	UINT16 tmp = EA - BC;
-	ZHC_SUB( tmp, EA, 0 );
+	ZHC_SUB(tmp, EA, 0);
 	EA = tmp;
 	SKIP_NC;
 }
@@ -9138,7 +9131,7 @@ static void DSUBNB_EA_BC(void)
 static void DSUBNB_EA_DE(void)
 {
 	UINT16 tmp = EA - DE;
-	ZHC_SUB( tmp, EA, 0 );
+	ZHC_SUB(tmp, EA, 0);
 	EA = tmp;
 	SKIP_NC;
 }
@@ -9151,7 +9144,7 @@ static void DSUBNB_EA_HL(void)
 	UINT16 tmp;
 
 	tmp = EA - HL;
-	ZHC_SUB( tmp, EA, 0 );
+	ZHC_SUB(tmp, EA, 0);
 	EA = tmp;
 	SKIP_NC;
 }
@@ -9164,9 +9157,9 @@ static void LTAW_wa(void)
 	PAIR ea = upd7810.va;
 	UINT8 tmp;
 
-	RDOPARG( ea.b.l );
-	tmp = A - RM( ea.d );
-	ZHC_SUB( tmp, A, 0 );
+	RDOPARG(ea.b.l);
+	tmp = A - RM(ea.d);
+	ZHC_SUB(tmp, A, 0);
 	SKIP_CY;
 }
 
@@ -9176,7 +9169,7 @@ static void LTAW_wa(void)
 static void DLT_EA_BC(void)
 {
 	UINT16 tmp = EA - BC;
-	ZHC_SUB( tmp, EA, 0 );
+	ZHC_SUB(tmp, EA, 0);
 	SKIP_CY;
 }
 
@@ -9186,7 +9179,7 @@ static void DLT_EA_BC(void)
 static void DLT_EA_DE(void)
 {
 	UINT16 tmp = EA - DE;
-	ZHC_SUB( tmp, EA, 0 );
+	ZHC_SUB(tmp, EA, 0);
 	SKIP_CY;
 }
 
@@ -9196,7 +9189,7 @@ static void DLT_EA_DE(void)
 static void DLT_EA_HL(void)
 {
 	UINT16 tmp = EA - HL;
-	ZHC_SUB( tmp, EA, 0 );
+	ZHC_SUB(tmp, EA, 0);
 	SKIP_CY;
 }
 
@@ -9207,9 +9200,9 @@ static void ADDW_wa(void)
 {
 	PAIR ea = upd7810.va;
 	UINT8 tmp;
-	RDOPARG( ea.b.l );
-	tmp = A + RM( ea.d );
-	ZHC_ADD( tmp, A, 0 );
+	RDOPARG(ea.b.l);
+	tmp = A + RM(ea.d);
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 }
 
@@ -9219,7 +9212,7 @@ static void ADDW_wa(void)
 static void DADD_EA_BC(void)
 {
 	UINT16 tmp = EA + BC;
-	ZHC_ADD( tmp, EA, 0 );
+	ZHC_ADD(tmp, EA, 0);
 	EA = tmp;
 }
 
@@ -9229,7 +9222,7 @@ static void DADD_EA_BC(void)
 static void DADD_EA_DE(void)
 {
 	UINT16 tmp = EA + DE;
-	ZHC_ADD( tmp, EA, 0 );
+	ZHC_ADD(tmp, EA, 0);
 	EA = tmp;
 }
 
@@ -9239,7 +9232,7 @@ static void DADD_EA_DE(void)
 static void DADD_EA_HL(void)
 {
 	UINT16 tmp = EA + HL;
-	ZHC_ADD( tmp, EA, 0 );
+	ZHC_ADD(tmp, EA, 0);
 	EA = tmp;
 }
 
@@ -9249,9 +9242,9 @@ static void DADD_EA_HL(void)
 static void ONAW_wa(void)
 {
 	PAIR ea = upd7810.va;
-	RDOPARG( ea.b.l );
+	RDOPARG(ea.b.l);
 
-	if (A & RM( ea.d ))
+	if (A & RM(ea.d))
 		PSW = (PSW & ~Z) | SK;
 	else
 		PSW |= Z;
@@ -9298,9 +9291,9 @@ static void ADCW_wa(void)
 	PAIR ea = upd7810.va;
 	UINT8 tmp;
 
-	RDOPARG( ea.b.l );
-	tmp = A + RM( ea.d ) + (PSW & CY);
-	ZHC_ADD( tmp, A, (PSW & CY) );
+	RDOPARG(ea.b.l);
+	tmp = A + RM(ea.d) + (PSW & CY);
+	ZHC_ADD(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -9310,7 +9303,7 @@ static void ADCW_wa(void)
 static void DADC_EA_BC(void)
 {
 	UINT16 tmp = EA + BC + (PSW & CY);
-	ZHC_ADD( tmp, EA, (PSW & CY) );
+	ZHC_ADD(tmp, EA, (PSW & CY));
 	EA = tmp;
 }
 
@@ -9320,7 +9313,7 @@ static void DADC_EA_BC(void)
 static void DADC_EA_DE(void)
 {
 	UINT16 tmp = EA + DE + (PSW & CY);
-	ZHC_ADD( tmp, EA, (PSW & CY) );
+	ZHC_ADD(tmp, EA, (PSW & CY));
 	EA = tmp;
 }
 
@@ -9330,7 +9323,7 @@ static void DADC_EA_DE(void)
 static void DADC_EA_HL(void)
 {
 	UINT16 tmp = EA + HL + (PSW & CY);
-	ZHC_ADD( tmp, EA, (PSW & CY) );
+	ZHC_ADD(tmp, EA, (PSW & CY));
 	EA = tmp;
 }
 
@@ -9340,9 +9333,9 @@ static void DADC_EA_HL(void)
 static void OFFAW_wa(void)
 {
 	PAIR ea = upd7810.va;
-	RDOPARG( ea.b.l );
+	RDOPARG(ea.b.l);
 
-	if ( A & RM( ea.d ) )
+	if (A & RM(ea.d))
 		PSW &= ~Z;
 	else
 		PSW = PSW | Z | SK;
@@ -9353,7 +9346,7 @@ static void OFFAW_wa(void)
  */
 static void DOFF_EA_BC(void)
 {
-	if ( EA & BC )
+	if (EA & BC)
 		PSW &= ~Z;
 	else
 		PSW = PSW | Z | SK;
@@ -9364,7 +9357,7 @@ static void DOFF_EA_BC(void)
  */
 static void DOFF_EA_DE(void)
 {
-	if ( EA & DE )
+	if (EA & DE)
 		PSW &= ~Z;
 	else
 		PSW = PSW | Z | SK;
@@ -9375,7 +9368,7 @@ static void DOFF_EA_DE(void)
  */
 static void DOFF_EA_HL(void)
 {
-	if ( EA & HL )
+	if (EA & HL)
 		PSW &= ~Z;
 	else
 		PSW = PSW | Z | SK;
@@ -9389,9 +9382,9 @@ static void SUBW_wa(void)
 	PAIR ea = upd7810.va;
 	UINT8 tmp;
 
-	RDOPARG( ea.b.l );
-	tmp = A - RM( ea.d );
-	ZHC_SUB( tmp, A, 0 );
+	RDOPARG(ea.b.l);
+	tmp = A - RM(ea.d);
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 }
 
@@ -9401,7 +9394,7 @@ static void SUBW_wa(void)
 static void DSUB_EA_BC(void)
 {
 	UINT16 tmp = EA - BC;
-	ZHC_SUB( tmp, EA, 0 );
+	ZHC_SUB(tmp, EA, 0);
 	EA = tmp;
 }
 
@@ -9411,7 +9404,7 @@ static void DSUB_EA_BC(void)
 static void DSUB_EA_DE(void)
 {
 	UINT16 tmp = EA - DE;
-	ZHC_SUB( tmp, EA, 0 );
+	ZHC_SUB(tmp, EA, 0);
 	EA = tmp;
 }
 
@@ -9421,7 +9414,7 @@ static void DSUB_EA_DE(void)
 static void DSUB_EA_HL(void)
 {
 	UINT16 tmp = EA - HL;
-	ZHC_SUB( tmp, EA, 0 );
+	ZHC_SUB(tmp, EA, 0);
 	EA = tmp;
 }
 
@@ -9433,9 +9426,9 @@ static void NEAW_wa(void)
 	PAIR ea = upd7810.va;
 	UINT8 tmp;
 
-	RDOPARG( ea.b.l );
-	tmp = A - RM( ea.d );
-	ZHC_SUB( tmp, A, 0 );
+	RDOPARG(ea.b.l);
+	tmp = A - RM(ea.d);
+	ZHC_SUB(tmp, A, 0);
 	SKIP_NZ;
 }
 
@@ -9447,7 +9440,7 @@ static void DNE_EA_BC(void)
 	UINT16 tmp;
 
 	tmp = EA - BC;
-	ZHC_SUB( tmp, EA, 0 );
+	ZHC_SUB(tmp, EA, 0);
 	SKIP_NZ;
 }
 
@@ -9459,7 +9452,7 @@ static void DNE_EA_DE(void)
 	UINT16 tmp;
 
 	tmp = EA - DE;
-	ZHC_SUB( tmp, EA, 0 );
+	ZHC_SUB(tmp, EA, 0);
 	SKIP_NZ;
 }
 
@@ -9471,7 +9464,7 @@ static void DNE_EA_HL(void)
 	UINT16 tmp;
 
 	tmp = EA - HL;
-	ZHC_SUB( tmp, EA, 0 );
+	ZHC_SUB(tmp, EA, 0);
 	SKIP_NZ;
 }
 
@@ -9483,9 +9476,9 @@ static void SBBW_wa(void)
 	PAIR ea = upd7810.va;
 	UINT8 tmp;
 
-	RDOPARG( ea.b.l );
-	tmp = A - RM( ea.d ) - (PSW & CY);
-	ZHC_SUB( tmp, A, (PSW & CY) );
+	RDOPARG(ea.b.l);
+	tmp = A - RM(ea.d) - (PSW & CY);
+	ZHC_SUB(tmp, A, (PSW & CY));
 	A = tmp;
 }
 
@@ -9495,7 +9488,7 @@ static void SBBW_wa(void)
 static void DSBB_EA_BC(void)
 {
 	UINT16 tmp = EA - BC - (PSW & CY);
-	ZHC_SUB( tmp, EA, (PSW & CY) );
+	ZHC_SUB(tmp, EA, (PSW & CY));
 	EA = tmp;
 }
 
@@ -9505,7 +9498,7 @@ static void DSBB_EA_BC(void)
 static void DSBB_EA_DE(void)
 {
 	UINT16 tmp = EA - DE - (PSW & CY);
-	ZHC_SUB( tmp, EA, (PSW & CY) );
+	ZHC_SUB(tmp, EA, (PSW & CY));
 	EA = tmp;
 }
 
@@ -9515,7 +9508,7 @@ static void DSBB_EA_DE(void)
 static void DSBB_EA_HL(void)
 {
 	UINT16 tmp = EA - HL - (PSW & CY);
-	ZHC_SUB( tmp, EA, (PSW & CY) );
+	ZHC_SUB(tmp, EA, (PSW & CY));
 	EA = tmp;
 }
 
@@ -9527,9 +9520,9 @@ static void EQAW_wa(void)
 	PAIR ea = upd7810.va;
 	UINT8 tmp;
 
-	RDOPARG( ea.b.l );
-	tmp = A - RM( ea.d );
-	ZHC_SUB( tmp, A, 0 );
+	RDOPARG(ea.b.l);
+	tmp = A - RM(ea.d);
+	ZHC_SUB(tmp, A, 0);
 	SKIP_Z;
 }
 
@@ -9541,7 +9534,7 @@ static void DEQ_EA_BC(void)
 	UINT16 tmp;
 
 	tmp = EA - BC;
-	ZHC_SUB( tmp, EA, 0 );
+	ZHC_SUB(tmp, EA, 0);
 	SKIP_Z;
 }
 
@@ -9553,7 +9546,7 @@ static void DEQ_EA_DE(void)
 	UINT16 tmp;
 
 	tmp = EA - DE;
-	ZHC_SUB( tmp, EA, 0 );
+	ZHC_SUB(tmp, EA, 0);
 	SKIP_Z;
 }
 
@@ -9565,7 +9558,7 @@ static void DEQ_EA_HL(void)
 	UINT16 tmp;
 
 	tmp = EA - HL;
-	ZHC_SUB( tmp, EA, 0 );
+	ZHC_SUB(tmp, EA, 0);
 	SKIP_Z;
 }
 
@@ -9583,9 +9576,9 @@ static void LDAW_wa(void)
 {
 	PAIR ea = upd7810.va;
 
-	RDOPARG( ea.b.l );
+	RDOPARG(ea.b.l);
 
-	A = RM( ea.d );
+	A = RM(ea.d);
 }
 
 /**
@@ -9609,8 +9602,8 @@ static void DCX_SP(void)
  */
 static void LXI_S_w(void)
 {
-	RDOPARG( SPL );
-	RDOPARG( SPH );
+	RDOPARG(SPL);
+	RDOPARG(SPH);
 }
 
 /**
@@ -9621,11 +9614,11 @@ static void ANIW_wa_xx(void)
 	PAIR ea = upd7810.va;
 	UINT8 m, imm;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( imm );
-	m = RM( ea.d );
+	RDOPARG(ea.b.l);
+	RDOPARG(imm);
+	m = RM(ea.d);
 	m &= imm;
-	WM( ea.d, m );
+	WM(ea.d, m);
 	SET_Z(m);
 }
 
@@ -9751,8 +9744,8 @@ static void DCX_BC(void)
  */
 static void LXI_B_w(void)
 {
-	RDOPARG( C );
-	RDOPARG( B );
+	RDOPARG(C);
+	RDOPARG(B);
 }
 
 /**
@@ -9763,11 +9756,11 @@ static void ORIW_wa_xx(void)
 	PAIR ea = upd7810.va;
 	UINT8 m, imm;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( imm );
-	m = RM( ea.d );
+	RDOPARG(ea.b.l);
+	RDOPARG(imm);
+	m = RM(ea.d);
 	m |= imm;
-	WM( ea.d, m );
+	WM(ea.d, m);
 	SET_Z(m);
 }
 
@@ -9849,11 +9842,11 @@ static void INRW_wa(void)
 	PAIR ea = upd7810.va;
 	UINT8 tmp, m;
 
-	RDOPARG( ea.b.l );
-	m = RM( ea.d );
+	RDOPARG(ea.b.l);
+	m = RM(ea.d);
 	tmp = m + 1;
-	ZHC_ADD( tmp, m, 0 );
-	WM( ea.d, tmp );
+	ZHC_ADD(tmp, m, 0);
+	WM(ea.d, tmp);
 	SKIP_CY;
 }
 
@@ -9863,7 +9856,7 @@ static void INRW_wa(void)
 static void JB(void)
 {
 	PC = BC;
-	change_pc( PCD );
+	change_pc(PCD);
 }
 
 /**
@@ -9887,8 +9880,8 @@ static void DCX_DE(void)
  */
 static void LXI_D_w(void)
 {
-	RDOPARG( E );
-	RDOPARG( D );
+	RDOPARG(E);
+	RDOPARG(D);
 }
 
 /**
@@ -9900,11 +9893,11 @@ static void GTIW_wa_xx(void)
 	UINT8 m, imm;
 	UINT16 tmp;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( imm );
-	m = RM( ea.d );
+	RDOPARG(ea.b.l);
+	RDOPARG(imm);
+	m = RM(ea.d);
 	tmp = m - imm - 1;
-	ZHC_SUB( tmp, m, 0 );
+	ZHC_SUB(tmp, m, 0);
 	SKIP_NC;
 }
 
@@ -9919,7 +9912,7 @@ static void GTIW_wa_xx(void)
  */
 static void LDAX_B(void)
 {
-	A = RM( BC );
+	A = RM(BC);
 }
 
 /**
@@ -9927,7 +9920,7 @@ static void LDAX_B(void)
  */
 static void LDAX_D(void)
 {
-	A = RM( DE );
+	A = RM(DE);
 }
 
 /**
@@ -9935,7 +9928,7 @@ static void LDAX_D(void)
  */
 static void LDAX_H(void)
 {
-	A = RM( HL );
+	A = RM(HL);
 }
 
 /**
@@ -9943,7 +9936,7 @@ static void LDAX_H(void)
  */
 static void LDAX_Dp(void)
 {
-	A = RM( DE );
+	A = RM(DE);
 	DE++;
 }
 
@@ -9952,7 +9945,7 @@ static void LDAX_Dp(void)
  */
 static void LDAX_Hp(void)
 {
-	A = RM( HL );
+	A = RM(HL);
 	HL++;
 }
 
@@ -9961,7 +9954,7 @@ static void LDAX_Hp(void)
  */
 static void LDAX_Dm(void)
 {
-	A = RM( DE );
+	A = RM(DE);
 	DE--;
 }
 
@@ -9970,7 +9963,7 @@ static void LDAX_Dm(void)
  */
 static void LDAX_Hm(void)
 {
-	A = RM( HL );
+	A = RM(HL);
 	HL--;
 }
 
@@ -9982,11 +9975,11 @@ static void DCRW_wa(void)
 	PAIR ea = upd7810.va;
 	UINT8 tmp, m;
 
-	RDOPARG( ea.b.l );
-	m = RM( ea.d );
+	RDOPARG(ea.b.l);
+	m = RM(ea.d);
 	tmp = m - 1;
-	ZHC_SUB( tmp, m, 0 );
-	WM( ea.d, tmp );
+	ZHC_SUB(tmp, m, 0);
+	WM(ea.d, tmp);
 	SKIP_CY;
 }
 
@@ -9995,14 +9988,13 @@ static void DCRW_wa(void)
  */
 static void BLOCK(void)
 {
-	WM( DE, RM( HL ) );
+	WM(DE, RM(HL));
 	DE++;
 	HL++;
 	C--;
 	if (C == 0xff)
 		PSW |= CY;
-	else
-	{
+	else {
 		PSW &= ~CY;
 		PC--;
 	}
@@ -10030,11 +10022,11 @@ static void DCX_HL(void)
 static void LXI_H_w(void)
 {
 	if (PSW & L0) { /* overlay active? */
-		PC+=2;
+		PC += 2;
 		return;
 	}
-	RDOPARG( L );
-	RDOPARG( H );
+	RDOPARG(L);
+	RDOPARG(H);
 	PSW |= L0;
 }
 
@@ -10046,11 +10038,11 @@ static void LTIW_wa_xx(void)
 	PAIR ea = upd7810.va;
 	UINT8 tmp, m, imm;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( imm );
-	m = RM( ea.d );
+	RDOPARG(ea.b.l);
+	RDOPARG(imm);
+	m = RM(ea.d);
 	tmp = m - imm;
-	ZHC_SUB( tmp, m, 0 );
+	ZHC_SUB(tmp, m, 0);
 	SKIP_CY;
 }
 
@@ -10065,7 +10057,7 @@ static void LTIW_wa_xx(void)
  */
 static void STAX_B(void)
 {
-	WM( BC, A );
+	WM(BC, A);
 }
 
 /**
@@ -10073,7 +10065,7 @@ static void STAX_B(void)
  */
 static void STAX_D(void)
 {
-	WM( DE, A );
+	WM(DE, A);
 }
 
 /**
@@ -10081,7 +10073,7 @@ static void STAX_D(void)
  */
 static void STAX_H(void)
 {
-	WM( HL, A );
+	WM(HL, A);
 }
 
 /**
@@ -10089,7 +10081,7 @@ static void STAX_H(void)
  */
 static void STAX_Dp(void)
 {
-	WM( DE, A );
+	WM(DE, A);
 	DE++;
 }
 
@@ -10098,7 +10090,7 @@ static void STAX_Dp(void)
  */
 static void STAX_Hp(void)
 {
-	WM( HL, A );
+	WM(HL, A);
 	HL++;
 }
 
@@ -10107,7 +10099,7 @@ static void STAX_Hp(void)
  */
 static void STAX_Dm(void)
 {
-	WM( DE, A );
+	WM(DE, A);
 	DE--;
 }
 
@@ -10116,7 +10108,7 @@ static void STAX_Dm(void)
  */
 static void STAX_Hm(void)
 {
-	WM( HL, A );
+	WM(HL, A);
 	HL--;
 }
 
@@ -10128,16 +10120,16 @@ static void CALL_w(void)
 	PAIR w;
 	w.d = 0;
 
-	RDOPARG( w.b.l );
-	RDOPARG( w.b.h );
+	RDOPARG(w.b.l);
+	RDOPARG(w.b.h);
 
 	SP--;
-	WM( SPD, PCH );
+	WM(SPD, PCH);
 	SP--;
-	WM( SPD, PCL );
+	WM(SPD, PCL);
 
 	PC = w.w.l;
-	change_pc( PCD );
+	change_pc(PCD);
 }
 
 /**
@@ -10146,7 +10138,7 @@ static void CALL_w(void)
 static void INR_A(void)
 {
 	UINT8 tmp = A + 1;
-	ZHC_ADD( tmp, A, 0 );
+	ZHC_ADD(tmp, A, 0);
 	A = tmp;
 	SKIP_CY;
 }
@@ -10157,7 +10149,7 @@ static void INR_A(void)
 static void INR_B(void)
 {
 	UINT8 tmp = B + 1;
-	ZHC_ADD( tmp, B, 0 );
+	ZHC_ADD(tmp, B, 0);
 	B = tmp;
 	SKIP_CY;
 }
@@ -10168,7 +10160,7 @@ static void INR_B(void)
 static void INR_C(void)
 {
 	UINT8 tmp = C + 1;
-	ZHC_ADD( tmp, C, 0 );
+	ZHC_ADD(tmp, C, 0);
 	C = tmp;
 	SKIP_CY;
 }
@@ -10178,8 +10170,8 @@ static void INR_C(void)
  */
 static void LXI_EA_s(void)
 {
-	RDOPARG( EAL );
-	RDOPARG( EAH );
+	RDOPARG(EAL);
+	RDOPARG(EAH);
 }
 
 /**
@@ -10190,10 +10182,10 @@ static void ONIW_wa_xx(void)
 	PAIR ea = upd7810.va;
 	UINT8 imm;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( imm );
+	RDOPARG(ea.b.l);
+	RDOPARG(imm);
 
-	if (RM( ea.d ) & imm)
+	if (RM(ea.d) & imm)
 		PSW |= SK;
 }
 
@@ -10220,8 +10212,8 @@ static void PRE_48(void)
 static void MVIX_BC_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
-	WM( BC, imm );
+	RDOPARG(imm);
+	WM(BC, imm);
 }
 
 /**
@@ -10230,8 +10222,8 @@ static void MVIX_BC_xx(void)
 static void MVIX_DE_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
-	WM( DE, imm );
+	RDOPARG(imm);
+	WM(DE, imm);
 }
 
 /**
@@ -10240,8 +10232,8 @@ static void MVIX_DE_xx(void)
 static void MVIX_HL_xx(void)
 {
 	UINT8 imm;
-	RDOPARG( imm );
-	WM( HL, imm );
+	RDOPARG(imm);
+	WM(HL, imm);
 }
 
 /**
@@ -10272,12 +10264,12 @@ static void PRE_4D(void)
 static void JRE(void)
 {
 	UINT8 offs;
-	RDOPARG( offs );
+	RDOPARG(offs);
 	if (OP & 0x01)
 		PC -= 256 - offs;
 	else
 		PC += offs;
-	change_pc( PCD );
+	change_pc(PCD);
 }
 
 /**
@@ -10295,7 +10287,7 @@ static void EXH(void)
 static void DCR_A(void)
 {
 	UINT8 tmp = A - 1;
-	ZHC_SUB( tmp, A, 0 );
+	ZHC_SUB(tmp, A, 0);
 	A = tmp;
 	SKIP_CY;
 }
@@ -10306,7 +10298,7 @@ static void DCR_A(void)
 static void DCR_B(void)
 {
 	UINT8 tmp = B - 1;
-	ZHC_SUB( tmp, B, 0 );
+	ZHC_SUB(tmp, B, 0);
 	B = tmp;
 	SKIP_CY;
 }
@@ -10317,7 +10309,7 @@ static void DCR_B(void)
 static void DCR_C(void)
 {
 	UINT8 tmp = C - 1;
-	ZHC_SUB( tmp, C, 0 );
+	ZHC_SUB(tmp, C, 0);
 	C = tmp;
 	SKIP_CY;
 }
@@ -10330,11 +10322,11 @@ static void JMP_w(void)
 	PAIR w;
 	w.d = 0;
 
-	RDOPARG( w.b.l );
-	RDOPARG( w.b.h );
+	RDOPARG(w.b.l);
+	RDOPARG(w.b.h);
 
 	PCD = w.d;
-	change_pc( PCD );
+	change_pc(PCD);
 }
 
 /**
@@ -10345,10 +10337,10 @@ static void OFFIW_wa_xx(void)
 	PAIR ea = upd7810.va;
 	UINT8 imm;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( imm );
+	RDOPARG(ea.b.l);
+	RDOPARG(imm);
 
-	if (0 == (RM( ea.d ) & imm))
+	if (0 == (RM(ea.d) & imm))
 		PSW |= SK;
 }
 
@@ -10365,9 +10357,9 @@ static void BIT_0_wa(void)
 {
 	PAIR ea = upd7810.va;
 
-	RDOPARG( ea.b.l );
+	RDOPARG(ea.b.l);
 
-	if (RM( ea.d ) & 0x01)
+	if (RM(ea.d) & 0x01)
 		PSW |= SK;
 }
 
@@ -10378,9 +10370,9 @@ static void BIT_1_wa(void)
 {
 	PAIR ea = upd7810.va;
 
-	RDOPARG( ea.b.l );
+	RDOPARG(ea.b.l);
 
-	if (RM( ea.d ) & 0x02)
+	if (RM(ea.d) & 0x02)
 		PSW |= SK;
 }
 
@@ -10391,9 +10383,9 @@ static void BIT_2_wa(void)
 {
 	PAIR ea = upd7810.va;
 
-	RDOPARG( ea.b.l );
+	RDOPARG(ea.b.l);
 
-	if (RM( ea.d ) & 0x04)
+	if (RM(ea.d) & 0x04)
 		PSW |= SK;
 }
 
@@ -10404,9 +10396,9 @@ static void BIT_3_wa(void)
 {
 	PAIR ea = upd7810.va;
 
-	RDOPARG( ea.b.l );
+	RDOPARG(ea.b.l);
 
-	if (RM( ea.d ) & 0x08)
+	if (RM(ea.d) & 0x08)
 		PSW |= SK;
 }
 
@@ -10417,9 +10409,9 @@ static void BIT_4_wa(void)
 {
 	PAIR ea = upd7810.va;
 
-	RDOPARG( ea.b.l );
+	RDOPARG(ea.b.l);
 
-	if (RM( ea.d ) & 0x10)
+	if (RM(ea.d) & 0x10)
 		PSW |= SK;
 }
 
@@ -10430,9 +10422,9 @@ static void BIT_5_wa(void)
 {
 	PAIR ea = upd7810.va;
 
-	RDOPARG( ea.b.l );
+	RDOPARG(ea.b.l);
 
-	if (RM( ea.d ) & 0x20)
+	if (RM(ea.d) & 0x20)
 		PSW |= SK;
 }
 
@@ -10443,9 +10435,9 @@ static void BIT_6_wa(void)
 {
 	PAIR ea = upd7810.va;
 
-	RDOPARG( ea.b.l );
+	RDOPARG(ea.b.l);
 
-	if (RM( ea.d ) & 0x40)
+	if (RM(ea.d) & 0x40)
 		PSW |= SK;
 }
 
@@ -10456,9 +10448,9 @@ static void BIT_7_wa(void)
 {
 	PAIR ea = upd7810.va;
 
-	RDOPARG( ea.b.l );
+	RDOPARG(ea.b.l);
 
-	if (RM( ea.d ) & 0x80)
+	if (RM(ea.d) & 0x80)
 		PSW |= SK;
 }
 
@@ -10470,47 +10462,46 @@ static void SKN_bit(void)
 	UINT8 imm;
 	int val;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 
-	switch( imm & 0x1f )
-	{
-		case 0x10:	/* PA */
-			val = RP( UPD7810_PORTA );
-			break;
-		case 0x11:	/* PB */
-			val = RP( UPD7810_PORTB );
-			break;
-		case 0x12:	/* PC */
-			val = RP( UPD7810_PORTC );
-			break;
-		case 0x13:	/* PD */
-			val = RP( UPD7810_PORTD );
-			break;
-		case 0x15:	/* PF */
-			val = RP( UPD7810_PORTF );
-			break;
-		case 0x16:	/* MKH */
-			val = MKH;
-			break;
-		case 0x17:	/* MKL */
-			val = MKL;
-			break;
-		case 0x19:	/* SMH */
-			val = SMH;
-			break;
-		case 0x1b:	/* EOM */
-			val = EOM;
-			break;
-		case 0x1d:	/* TMM */
-			val = TMM;
-			break;
-		case 0x1e:	/* PT */
-			val = RP( UPD7807_PORTT );
-			break;
-		default:
-			logerror("uPD7810 #%d: illegal opcode %02x %02x at PC:%04x\n", cpu_getactivecpu(), OP, imm, PC);
-			val = 0;
-			break;
+	switch (imm & 0x1f) {
+	case 0x10 : /* PA */
+		val = RP(UPD7810_PORTA);
+		break;
+	case 0x11 : /* PB */
+		val = RP(UPD7810_PORTB);
+		break;
+	case 0x12 : /* PC */
+		val = RP(UPD7810_PORTC);
+		break;
+	case 0x13 : /* PD */
+		val = RP(UPD7810_PORTD);
+		break;
+	case 0x15 : /* PF */
+		val = RP(UPD7810_PORTF);
+		break;
+	case 0x16 : /* MKH */
+		val = MKH;
+		break;
+	case 0x17 : /* MKL */
+		val = MKL;
+		break;
+	case 0x19 : /* SMH */
+		val = SMH;
+		break;
+	case 0x1b : /* EOM */
+		val = EOM;
+		break;
+	case 0x1d : /* TMM */
+		val = TMM;
+		break;
+	case 0x1e : /* PT */
+		val = RP(UPD7807_PORTT);
+		break;
+	default :
+		logerror("uPD7810 #%d: illegal opcode %02x %02x at PC:%04x\n", cpu_getactivecpu(), OP, imm, PC);
+		val = 0;
+		break;
 	}
 
 	if (~val & (1 << (imm >> 5)))
@@ -10525,48 +10516,47 @@ static void SETB(void)
 	UINT8 imm;
 	int bit;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	bit = imm >> 5;
 
-	switch( imm & 0x1f )
-	{
-		case 0x10:	/* PA */
-			WP( UPD7810_PORTA, RP( UPD7810_PORTA ) | (1 << bit));
-			break;
-		case 0x11:	/* PB */
-			WP( UPD7810_PORTB, RP( UPD7810_PORTB ) | (1 << bit));
-			break;
-		case 0x12:	/* PC */
-			WP( UPD7810_PORTC, RP( UPD7810_PORTC ) | (1 << bit));
-			break;
-		case 0x13:	/* PD */
-			WP( UPD7810_PORTD, RP( UPD7810_PORTD ) | (1 << bit));
-			break;
-		case 0x15:	/* PF */
-			WP( UPD7810_PORTF, RP( UPD7810_PORTF ) | (1 << bit));
-			break;
-		case 0x16:	/* MKH */
-			MKH |= (1 << bit);
-			break;
-		case 0x17:	/* MKL */
-			MKL |= (1 << bit);
-			break;
-		case 0x19:	/* SMH */
-			SMH |= (1 << bit);
-			break;
-		case 0x1b:	/* EOM */
-			EOM |= (1 << bit);
-			break;
-		case 0x1d:	/* TMM */
-			TMM |= (1 << bit);
-			break;
-/*
- * PT is input only
- * break;
- */
-		default:
-			logerror("uPD7810 #%d: illegal opcode %02x %02x at PC:%04x\n", cpu_getactivecpu(), OP, imm, PC);
-			break;
+	switch (imm & 0x1f) {
+	case 0x10 : /* PA */
+		WP(UPD7810_PORTA, RP(UPD7810_PORTA) | (1 << bit));
+		break;
+	case 0x11 : /* PB */
+		WP(UPD7810_PORTB, RP(UPD7810_PORTB) | (1 << bit));
+		break;
+	case 0x12 : /* PC */
+		WP(UPD7810_PORTC, RP(UPD7810_PORTC) | (1 << bit));
+		break;
+	case 0x13 : /* PD */
+		WP(UPD7810_PORTD, RP(UPD7810_PORTD) | (1 << bit));
+		break;
+	case 0x15 : /* PF */
+		WP(UPD7810_PORTF, RP(UPD7810_PORTF) | (1 << bit));
+		break;
+	case 0x16 : /* MKH */
+		MKH |= (1 << bit);
+		break;
+	case 0x17 : /* MKL */
+		MKL |= (1 << bit);
+		break;
+	case 0x19 : /* SMH */
+		SMH |= (1 << bit);
+		break;
+	case 0x1b : /* EOM */
+		EOM |= (1 << bit);
+		break;
+	case 0x1d : /* TMM */
+		TMM |= (1 << bit);
+		break;
+	/*
+	 * PT is input only
+	 * break;
+	 */
+	default :
+		logerror("uPD7810 #%d: illegal opcode %02x %02x at PC:%04x\n", cpu_getactivecpu(), OP, imm, PC);
+		break;
 	}
 }
 
@@ -10578,48 +10568,47 @@ static void CLR(void)
 	UINT8 imm;
 	int bit;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 	bit = imm >> 5;
 
-	switch( imm & 0x1f )
-	{
-		case 0x10:	/* PA */
-			WP( UPD7810_PORTA, RP( UPD7810_PORTA ) & ~(1 << bit));
-			break;
-		case 0x11:	/* PB */
-			WP( UPD7810_PORTB, RP( UPD7810_PORTB ) & ~(1 << bit));
-			break;
-		case 0x12:	/* PC */
-			WP( UPD7810_PORTC, RP( UPD7810_PORTC ) & ~(1 << bit));
-			break;
-		case 0x13:	/* PD */
-			WP( UPD7810_PORTD, RP( UPD7810_PORTD ) & ~(1 << bit));
-			break;
-		case 0x15:	/* PF */
-			WP( UPD7810_PORTF, RP( UPD7810_PORTF ) & ~(1 << bit));
-			break;
-		case 0x16:	/* MKH */
-			MKH &= ~(1 << bit);
-			break;
-		case 0x17:	/* MKL */
-			MKL &= ~(1 << bit);
-			break;
-		case 0x19:	/* SMH */
-			SMH &= ~(1 << bit);
-			break;
-		case 0x1b:	/* EOM */
-			EOM &= ~(1 << bit);
-			break;
-		case 0x1d:	/* TMM */
-			TMM &= ~(1 << bit);
-			break;
-/*
- * PT is input only
- * break;
- */
-		default:
-			logerror("uPD7810 #%d: illegal opcode %02x %02x at PC:%04x\n", cpu_getactivecpu(), OP, imm, PC);
-			break;
+	switch (imm & 0x1f) {
+	case 0x10 : /* PA */
+		WP(UPD7810_PORTA, RP(UPD7810_PORTA) & ~(1 << bit));
+		break;
+	case 0x11 : /* PB */
+		WP(UPD7810_PORTB, RP(UPD7810_PORTB) & ~(1 << bit));
+		break;
+	case 0x12 : /* PC */
+		WP(UPD7810_PORTC, RP(UPD7810_PORTC) & ~(1 << bit));
+		break;
+	case 0x13 : /* PD */
+		WP(UPD7810_PORTD, RP(UPD7810_PORTD) & ~(1 << bit));
+		break;
+	case 0x15 : /* PF */
+		WP(UPD7810_PORTF, RP(UPD7810_PORTF) & ~(1 << bit));
+		break;
+	case 0x16 : /* MKH */
+		MKH &= ~(1 << bit);
+		break;
+	case 0x17 : /* MKL */
+		MKL &= ~(1 << bit);
+		break;
+	case 0x19 : /* SMH */
+		SMH &= ~(1 << bit);
+		break;
+	case 0x1b : /* EOM */
+		EOM &= ~(1 << bit);
+		break;
+	case 0x1d : /* TMM */
+		TMM &= ~(1 << bit);
+		break;
+	/*
+	 * PT is input only
+	 * break;
+	 */
+	default :
+		logerror("uPD7810 #%d: illegal opcode %02x %02x at PC:%04x\n", cpu_getactivecpu(), OP, imm, PC);
+		break;
 	}
 }
 
@@ -10631,47 +10620,46 @@ static void SK_bit(void)
 	UINT8 imm;
 	int val;
 
-	RDOPARG( imm );
+	RDOPARG(imm);
 
-	switch( imm & 0x1f )
-	{
-		case 0x10:	/* PA */
-			val = RP( UPD7810_PORTA );
-			break;
-		case 0x11:	/* PB */
-			val = RP( UPD7810_PORTB );
-			break;
-		case 0x12:	/* PC */
-			val = RP( UPD7810_PORTC );
-			break;
-		case 0x13:	/* PD */
-			val = RP( UPD7810_PORTD );
-			break;
-		case 0x15:	/* PF */
-			val = RP( UPD7810_PORTF );
-			break;
-		case 0x16:	/* MKH */
-			val = MKH;
-			break;
-		case 0x17:	/* MKL */
-			val = MKL;
-			break;
-		case 0x19:	/* SMH */
-			val = SMH;
-			break;
-		case 0x1b:	/* EOM */
-			val = EOM;
-			break;
-		case 0x1d:	/* TMM */
-			val = TMM;
-			break;
-		case 0x1e:	/* PT */
-			val = RP( UPD7807_PORTT );
-			break;
-		default:
-			logerror("uPD7810 #%d: illegal opcode %02x %02x at PC:%04x\n", cpu_getactivecpu(), OP, imm, PC);
-			val = 0;
-			break;
+	switch (imm & 0x1f) {
+	case 0x10 : /* PA */
+		val = RP(UPD7810_PORTA);
+		break;
+	case 0x11 : /* PB */
+		val = RP(UPD7810_PORTB);
+		break;
+	case 0x12 : /* PC */
+		val = RP(UPD7810_PORTC);
+		break;
+	case 0x13 : /* PD */
+		val = RP(UPD7810_PORTD);
+		break;
+	case 0x15 : /* PF */
+		val = RP(UPD7810_PORTF);
+		break;
+	case 0x16 : /* MKH */
+		val = MKH;
+		break;
+	case 0x17 : /* MKL */
+		val = MKL;
+		break;
+	case 0x19 : /* SMH */
+		val = SMH;
+		break;
+	case 0x1b : /* EOM */
+		val = EOM;
+		break;
+	case 0x1d : /* TMM */
+		val = TMM;
+		break;
+	case 0x1e : /* PT */
+		val = RP(UPD7807_PORTT);
+		break;
+	default :
+		logerror("uPD7810 #%d: illegal opcode %02x %02x at PC:%04x\n", cpu_getactivecpu(), OP, imm, PC);
+		val = 0;
+		break;
 	}
 
 	if (val & (1 << (imm >> 5)))
@@ -10695,31 +10683,24 @@ static void PRE_60(void)
 static void DAA(void)
 {
 	UINT8 l = A & 0x0f, h = A >> 4, tmp, adj = 0x00;
-	if (0 == (PSW & HC))
-	{
-		if (l < 10)
-		{
-		    if (!(h < 10 && 0 == (PSW & CY)))
-			adj = 0x60;
-		}
-		else
-		{
+	if (0 == (PSW & HC)) {
+		if (l < 10) {
+			if (!(h < 10 && 0 == (PSW & CY)))
+				adj = 0x60;
+		} else {
 			if (h < 9 && 0 == (PSW & CY))
 				adj = 0x06;
 			else
 				adj = 0x66;
 		}
-	}
-	else
-	if (l < 3)
-	{
+	} else if (l < 3) {
 		if (h < 10 && 0 == (PSW & CY))
 			adj = 0x06;
 		else
 			adj = 0x66;
 	}
 	tmp = A + adj;
-	ZHC_ADD( tmp, A, PSW & CY );
+	ZHC_ADD(tmp, A, PSW & CY);
 	A = tmp;
 }
 
@@ -10728,13 +10709,13 @@ static void DAA(void)
  */
 static void RETI(void)
 {
-	PCL = RM( SPD );
+	PCL = RM(SPD);
 	SP++;
-	PCH = RM( SPD );
+	PCH = RM(SPD);
 	SP++;
-	PSW = RM( SPD );
+	PSW = RM(SPD);
 	SP++;
-	change_pc( PCD );
+	change_pc(PCD);
 }
 
 /**
@@ -10744,9 +10725,9 @@ static void STAW_wa(void)
 {
 	PAIR ea = upd7810.va;
 
-	RDOPARG( ea.b.l );
+	RDOPARG(ea.b.l);
 
-	WM( ea.d, A );
+	WM(ea.d, A);
 }
 
 /**
@@ -10768,11 +10749,11 @@ static void NEIW_wa_xx(void)
 	PAIR ea = upd7810.va;
 	UINT8 tmp, m, imm;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( imm );
-	m = RM( ea.d );
+	RDOPARG(ea.b.l);
+	RDOPARG(imm);
+	m = RM(ea.d);
 	tmp = m - imm;
-	ZHC_SUB( tmp, m, 0 );
+	ZHC_SUB(tmp, m, 0);
 	SKIP_NZ;
 }
 
@@ -10787,7 +10768,7 @@ static void NEIW_wa_xx(void)
  */
 static void MVI_V_xx(void)
 {
-	RDOPARG( V );
+	RDOPARG(V);
 }
 
 /**
@@ -10795,11 +10776,11 @@ static void MVI_V_xx(void)
  */
 static void MVI_A_xx(void)
 {
-	if (PSW & L1) {	/* overlay active? */
+	if (PSW & L1) { /* overlay active? */
 		PC++;
-		return; 	/* NOP */
+		return; /* NOP */
 	}
-	RDOPARG( A );
+	RDOPARG(A);
 	PSW |= L1;
 }
 
@@ -10808,7 +10789,7 @@ static void MVI_A_xx(void)
  */
 static void MVI_B_xx(void)
 {
-	RDOPARG( B );
+	RDOPARG(B);
 }
 
 /**
@@ -10816,7 +10797,7 @@ static void MVI_B_xx(void)
  */
 static void MVI_C_xx(void)
 {
-	RDOPARG( C );
+	RDOPARG(C);
 }
 
 /**
@@ -10824,7 +10805,7 @@ static void MVI_C_xx(void)
  */
 static void MVI_D_xx(void)
 {
-	RDOPARG( D );
+	RDOPARG(D);
 }
 
 /**
@@ -10832,7 +10813,7 @@ static void MVI_D_xx(void)
  */
 static void MVI_E_xx(void)
 {
-	RDOPARG( E );
+	RDOPARG(E);
 }
 
 /**
@@ -10840,7 +10821,7 @@ static void MVI_E_xx(void)
  */
 static void MVI_H_xx(void)
 {
-	RDOPARG( H );
+	RDOPARG(H);
 }
 
 /**
@@ -10848,11 +10829,11 @@ static void MVI_H_xx(void)
  */
 static void MVI_L_xx(void)
 {
-	if (PSW & L0) {	/* overlay active? */
+	if (PSW & L0) { /* overlay active? */
 		PC++;
-		return; 	/* NOP */
+		return; /* NOP */
 	}
-	RDOPARG( L );
+	RDOPARG(L);
 	PSW |= L0;
 }
 
@@ -10875,10 +10856,10 @@ static void MVIW_wa_xx(void)
 	PAIR ea = upd7810.va;
 	UINT8 imm;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( imm );
+	RDOPARG(ea.b.l);
+	RDOPARG(imm);
 
-	WM( ea.d, imm );
+	WM(ea.d, imm);
 }
 
 /**
@@ -10887,14 +10868,14 @@ static void MVIW_wa_xx(void)
 static void SOFTI(void)
 {
 	SP--;
-	WM( SPD, PSW );
+	WM(SPD, PSW);
 	SP--;
-	WM( SPD, PCH );
+	WM(SPD, PCH);
 	SP--;
-	WM( SPD, PCL );
+	WM(SPD, PCL);
 
 	PC = 0x0060;
-	change_pc( PCD );
+	change_pc(PCD);
 }
 
 /**
@@ -10916,11 +10897,11 @@ static void EQIW_wa_xx(void)
 	PAIR ea = upd7810.va;
 	UINT8 tmp, m, imm;
 
-	RDOPARG( ea.b.l );
-	RDOPARG( imm );
-	m = RM( ea.d );
+	RDOPARG(ea.b.l);
+	RDOPARG(imm);
+	m = RM(ea.d);
 	tmp = m - imm;
-	ZHC_SUB( tmp, m, 0 );
+	ZHC_SUB(tmp, m, 0);
 	SKIP_Z;
 }
 
@@ -10938,16 +10919,16 @@ static void CALF(void)
 	PAIR w;
 	w.d = 0;
 
-	RDOPARG( w.b.l );
+	RDOPARG(w.b.l);
 	w.b.h = 0x08 + (OP & 0x07);
 
 	SP--;
-	WM( SPD, PCH );
+	WM(SPD, PCH);
 	SP--;
-	WM( SPD, PCL );
+	WM(SPD, PCL);
 
 	PCD = w.d;
-	change_pc( PCD );
+	change_pc(PCD);
 }
 
 /**
@@ -10959,24 +10940,24 @@ static void CALT(void)
 	w.d = 0;
 
 	switch (upd7810.config.type) {
-	case TYPE_7810_GAMEMASTER:
-	    logerror ("!!!!!!!%.4x calt %.2x game master table position not known\n",PPC, OP);
-	    break;
-	default:
-	w.w.l = 0x80 + 2 * (OP & 0x1f);
+	case TYPE_7810_GAMEMASTER :
+		logerror("!!!!!!!%.4x calt %.2x game master table position not known\n", PPC, OP);
+		break;
+	default :
+		w.w.l = 0x80 + 2 * (OP & 0x1f);
 	}
 
-	if (upd7810.config.type!=TYPE_7810_GAMEMASTER) {
-	SP--;
-	WM( SPD, PCH );
-	SP--;
-	WM( SPD, PCL );
+	if (upd7810.config.type != TYPE_7810_GAMEMASTER) {
+		SP--;
+		WM(SPD, PCH);
+		SP--;
+		WM(SPD, PCL);
 
-	    PCL=RM(w.w.l);
-	    PCH=RM(w.w.l+1);
+		PCL = RM(w.w.l);
+		PCH = RM(w.w.l + 1);
 
-	change_pc( PCD );
-	    logerror ("!!!!!!!%.4x calt %.2x %.4x; game master table position not known\n",PPC, OP, PCD);
+		change_pc(PCD);
+		logerror("!!!!!!!%.4x calt %.2x %.4x; game master table position not known\n", PPC, OP, PCD);
 	}
 }
 
@@ -10985,9 +10966,9 @@ static void CALT(void)
  */
 static void POP_VA(void)
 {
-	A = RM( SPD );
+	A = RM(SPD);
 	SP++;
-	V = RM( SPD );
+	V = RM(SPD);
 	SP++;
 }
 
@@ -10996,9 +10977,9 @@ static void POP_VA(void)
  */
 static void POP_BC(void)
 {
-	C = RM( SPD );
+	C = RM(SPD);
 	SP++;
-	B = RM( SPD );
+	B = RM(SPD);
 	SP++;
 }
 
@@ -11007,9 +10988,9 @@ static void POP_BC(void)
  */
 static void POP_DE(void)
 {
-	E = RM( SPD );
+	E = RM(SPD);
 	SP++;
-	D = RM( SPD );
+	D = RM(SPD);
 	SP++;
 }
 
@@ -11018,9 +10999,9 @@ static void POP_DE(void)
  */
 static void POP_HL(void)
 {
-	L = RM( SPD );
+	L = RM(SPD);
 	SP++;
-	H = RM( SPD );
+	H = RM(SPD);
 	SP++;
 }
 
@@ -11029,9 +11010,9 @@ static void POP_HL(void)
  */
 static void POP_EA(void)
 {
-	EAL = RM( SPD );
+	EAL = RM(SPD);
 	SP++;
-	EAH = RM( SPD );
+	EAH = RM(SPD);
 	SP++;
 }
 
@@ -11089,9 +11070,9 @@ static void EI(void)
 static void LDAX_D_xx(void)
 {
 	UINT16 ea;
-	RDOPARG( ea );
+	RDOPARG(ea);
 	ea += DE;
-	A = RM( ea );
+	A = RM(ea);
 }
 
 /**
@@ -11101,7 +11082,7 @@ static void LDAX_H_A(void)
 {
 	UINT16 ea;
 	ea = HL + A;
-	A = RM( ea );
+	A = RM(ea);
 }
 
 /**
@@ -11111,7 +11092,7 @@ static void LDAX_H_B(void)
 {
 	UINT16 ea;
 	ea = HL + B;
-	A = RM( ea );
+	A = RM(ea);
 }
 
 /**
@@ -11121,7 +11102,7 @@ static void LDAX_H_EA(void)
 {
 	UINT16 ea;
 	ea = HL + EA;
-	A = RM( ea );
+	A = RM(ea);
 }
 
 /**
@@ -11130,9 +11111,9 @@ static void LDAX_H_EA(void)
 static void LDAX_H_xx(void)
 {
 	UINT16 ea;
-	RDOPARG( ea );
+	RDOPARG(ea);
 	ea += HL;
-	A = RM( ea );
+	A = RM(ea);
 }
 
 /**
@@ -11141,9 +11122,9 @@ static void LDAX_H_xx(void)
 static void PUSH_VA(void)
 {
 	SP--;
-	WM( SPD, V );
+	WM(SPD, V);
 	SP--;
-	WM( SPD, A );
+	WM(SPD, A);
 }
 
 /**
@@ -11152,9 +11133,9 @@ static void PUSH_VA(void)
 static void PUSH_BC(void)
 {
 	SP--;
-	WM( SPD, B );
+	WM(SPD, B);
 	SP--;
-	WM( SPD, C );
+	WM(SPD, C);
 }
 
 /**
@@ -11163,9 +11144,9 @@ static void PUSH_BC(void)
 static void PUSH_DE(void)
 {
 	SP--;
-	WM( SPD, D );
+	WM(SPD, D);
 	SP--;
-	WM( SPD, E );
+	WM(SPD, E);
 }
 
 /**
@@ -11174,9 +11155,9 @@ static void PUSH_DE(void)
 static void PUSH_HL(void)
 {
 	SP--;
-	WM( SPD, H );
+	WM(SPD, H);
 	SP--;
-	WM( SPD, L );
+	WM(SPD, L);
 }
 
 /**
@@ -11185,9 +11166,9 @@ static void PUSH_HL(void)
 static void PUSH_EA(void)
 {
 	SP--;
-	WM( SPD, EAH );
+	WM(SPD, EAH);
 	SP--;
-	WM( SPD, EAL );
+	WM(SPD, EAL);
 }
 
 /**
@@ -11219,11 +11200,11 @@ static void DMOV_HL_EA(void)
  */
 static void RET(void)
 {
-	PCL = RM( SPD );
+	PCL = RM(SPD);
 	SP++;
-	PCH = RM( SPD );
+	PCH = RM(SPD);
 	SP++;
-	change_pc( PCD );
+	change_pc(PCD);
 }
 
 /**
@@ -11231,12 +11212,12 @@ static void RET(void)
  */
 static void RETS(void)
 {
-	PCL = RM( SPD );
+	PCL = RM(SPD);
 	SP++;
-	PCH = RM( SPD );
+	PCH = RM(SPD);
 	SP++;
-	PSW|=SK;	/* skip one instruction */
-	change_pc( PCD );
+	PSW |= SK; /* skip one instruction */
+	change_pc(PCD);
 }
 
 /**
@@ -11255,7 +11236,7 @@ static void STAX_D_xx(void)
 	UINT16 ea;
 	RDOPARG(ea);
 	ea += DE;
-	WM( ea, A );
+	WM(ea, A);
 }
 
 /**
@@ -11265,7 +11246,7 @@ static void STAX_H_A(void)
 {
 	UINT16 ea = A;
 	ea += HL;
-	WM( ea, A );
+	WM(ea, A);
 }
 
 /**
@@ -11275,7 +11256,7 @@ static void STAX_H_B(void)
 {
 	UINT16 ea = B;
 	ea += HL;
-	WM( ea, A );
+	WM(ea, A);
 }
 
 /**
@@ -11285,7 +11266,7 @@ static void STAX_H_EA(void)
 {
 	UINT16 ea = EA;
 	ea += HL;
-	WM( ea, A );
+	WM(ea, A);
 }
 
 /**
@@ -11294,9 +11275,9 @@ static void STAX_H_EA(void)
 static void STAX_H_xx(void)
 {
 	UINT16 ea;
-	RDOPARG( ea );
+	RDOPARG(ea);
 	ea += HL;
-	WM( ea, A );
+	WM(ea, A);
 }
 
 /**

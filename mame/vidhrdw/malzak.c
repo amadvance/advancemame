@@ -11,47 +11,44 @@
  *     (TODO: probably best to switch this to tilemaps one day, figure out banking)
  */
 
-
 #include "driver.h"
 #include "vidhrdw/s2636.h"
 
 static INT8 frame_count;
 
-#define SAA5050_DBLHI	0x0001
-#define SAA5050_SEPGR	0x0002
-#define SAA5050_FLASH	0x0004
-#define SAA5050_BOX		0x0008
-#define SAA5050_GRAPH	0x0010
-#define SAA5050_CONCEAL	0x0020
-#define SAA5050_HOLDGR	0x0040
+#define SAA5050_DBLHI 0x0001
+#define SAA5050_SEPGR 0x0002
+#define SAA5050_FLASH 0x0004
+#define SAA5050_BOX 0x0008
+#define SAA5050_GRAPH 0x0010
+#define SAA5050_CONCEAL 0x0020
+#define SAA5050_HOLDGR 0x0040
 
-#define SAA5050_BLACK   0
-#define SAA5050_WHITE   7
+#define SAA5050_BLACK 0
+#define SAA5050_WHITE 7
 
-struct	{
-	UINT16	saa5050_flags;
-	UINT8	saa5050_forecol;
-	UINT8	saa5050_backcol;
-	UINT8	saa5050_prvcol;
-	UINT8	saa5050_prvchr;
+struct  {
+	UINT16 saa5050_flags;
+	UINT8 saa5050_forecol;
+	UINT8 saa5050_backcol;
+	UINT8 saa5050_prvcol;
+	UINT8 saa5050_prvchr;
 } saa5050_state;
 
-
-unsigned char* saa5050_vidram;  /* Video RAM for SAA 5050 */
+unsigned char* saa5050_vidram; /* Video RAM for SAA 5050 */
 
 static mame_bitmap* collision_bitmap;
 
 int malzak_x;
 int malzak_y;
 
-static struct playfield
-{
+static struct playfield {
 	int code;
 } field[256];
 
-VIDEO_START( malzak )
+VIDEO_START(malzak)
 {
-	if ((collision_bitmap = auto_bitmap_alloc_depth(Machine->drv->screen_width,Machine->drv->screen_height,8)) == 0)
+	if ((collision_bitmap = auto_bitmap_alloc_depth(Machine->drv->screen_width, Machine->drv->screen_height, 8)) == 0)
 		return 1;
 
 	saa5050_vidram = auto_malloc(0x800);
@@ -61,17 +58,16 @@ VIDEO_START( malzak )
 	return 0;
 }
 
-VIDEO_UPDATE( malzak )
+VIDEO_UPDATE(malzak)
 {
 	int code, colour;
 	int sx, sy;
-	int x,y;
+	int x, y;
 
-	fillbitmap(bitmap,0,0);
+	fillbitmap(bitmap, 0, 0);
 
 	/* SAA 5050 - Teletext character generator */
-	for (sy = 24; sy >= 0; sy--)
-	{
+	for (sy = 24; sy >= 0; sy--) {
 		/* Set start of line state */
 		saa5050_state.saa5050_flags = 0;
 		saa5050_state.saa5050_prvchr = 32;
@@ -79,70 +75,68 @@ VIDEO_UPDATE( malzak )
 		saa5050_state.saa5050_prvcol = SAA5050_WHITE;
 		saa5050_state.saa5050_backcol = SAA5050_BLACK;
 
-		for (sx = 0; sx < 42; sx++)
-		{
+		for (sx = 0; sx < 42; sx++) {
 			int blank = 0;
 			code = saa5050_vidram[sy * 64 + sx];
-			if (code < 32)
-			{
+			if (code < 32) {
 				switch (code) {
-				case 0x00:
-					blank = 1;  /* code 0x00 should not display anything */
-					break;      /* unless HOLDGR is set */
-				case 0x01: case 0x02: case 0x03: case 0x04:
-				case 0x05: case 0x06: case 0x07:
+				case 0x00 :
+					blank = 1; /* code 0x00 should not display anything */
+					break; /* unless HOLDGR is set */
+				case 0x01 : case 0x02 : case 0x03 : case 0x04 :
+				case 0x05 : case 0x06 : case 0x07 :
 					saa5050_state.saa5050_prvcol = saa5050_state.saa5050_forecol = code;
 					saa5050_state.saa5050_flags &= ~(SAA5050_GRAPH | SAA5050_CONCEAL);
 					break;
-				case 0x11: case 0x12: case 0x13: case 0x14:
-				case 0x15: case 0x16: case 0x17:
+				case 0x11 : case 0x12 : case 0x13 : case 0x14 :
+				case 0x15 : case 0x16 : case 0x17 :
 					saa5050_state.saa5050_prvcol = (saa5050_state.saa5050_forecol =
 						(code & 0x07));
 					saa5050_state.saa5050_flags &= ~SAA5050_CONCEAL;
 					saa5050_state.saa5050_flags |= SAA5050_GRAPH;
 					break;
-				case 0x08:
+				case 0x08 :
 					saa5050_state.saa5050_flags |= SAA5050_FLASH;
 					break;
-				case 0x09:
+				case 0x09 :
 					saa5050_state.saa5050_flags &= ~SAA5050_FLASH;
 					break;
-				case 0x0a:
+				case 0x0a :
 					saa5050_state.saa5050_flags |= SAA5050_BOX;
 					break;
-				case 0x0b:
+				case 0x0b :
 					saa5050_state.saa5050_flags &= ~SAA5050_BOX;
 					break;
-				case 0x0c:
+				case 0x0c :
 					saa5050_state.saa5050_flags &= ~SAA5050_DBLHI;
 					break;
-				case 0x0d:
+				case 0x0d :
 					saa5050_state.saa5050_flags |= SAA5050_DBLHI;
 					break;
-				case 0x18:
+				case 0x18 :
 					saa5050_state.saa5050_flags |= SAA5050_CONCEAL;
 					break;
-				case 0x19:
+				case 0x19 :
 					saa5050_state.saa5050_flags |= SAA5050_SEPGR;
 					break;
-				case 0x1a:
+				case 0x1a :
 					saa5050_state.saa5050_flags &= ~SAA5050_SEPGR;
 					break;
-				case 0x1c:
+				case 0x1c :
 					saa5050_state.saa5050_backcol = SAA5050_BLACK;
 					break;
-				case 0x1d:
-                  saa5050_state.saa5050_backcol = saa5050_state.saa5050_prvcol;
+				case 0x1d :
+					saa5050_state.saa5050_backcol = saa5050_state.saa5050_prvcol;
 					break;
-				case 0x1e:
+				case 0x1e :
 					saa5050_state.saa5050_flags |= SAA5050_HOLDGR;
 					break;
-				case 0x1f:
+				case 0x1f :
 					saa5050_state.saa5050_flags &= ~SAA5050_HOLDGR;
 					break;
 				}
 				if (saa5050_state.saa5050_flags & SAA5050_HOLDGR)
-	  				code = saa5050_state.saa5050_prvchr;
+					code = saa5050_state.saa5050_prvchr;
 				else
 					code = 32;
 			}
@@ -156,72 +150,65 @@ VIDEO_UPDATE( malzak )
 				code = 32;
 			else if ((saa5050_state.saa5050_flags & SAA5050_FLASH) && (frame_count > 38))
 				code = 32;
-			else
-			{
+			else {
 				saa5050_state.saa5050_prvchr = code;
-				if ((saa5050_state.saa5050_flags & SAA5050_GRAPH) && (code & 0x20))
-				{
+				if ((saa5050_state.saa5050_flags & SAA5050_GRAPH) && (code & 0x20)) {
 					code += (code & 0x40) ? 64 : 96;
 					if (saa5050_state.saa5050_flags & SAA5050_SEPGR)
 						code += 64;
 				}
 			}
 
-			if((blank == 0) || (saa5050_state.saa5050_flags & SAA5050_HOLDGR))
-			{
-				if (saa5050_state.saa5050_flags & SAA5050_DBLHI)
-				{
-					drawgfx (bitmap, Machine->gfx[4], code, colour, 0, 0,
+			if ((blank == 0) || (saa5050_state.saa5050_flags & SAA5050_HOLDGR)) {
+				if (saa5050_state.saa5050_flags & SAA5050_DBLHI) {
+					drawgfx(bitmap, Machine->gfx[4], code, colour, 0, 0,
 						sx * 6, sy * 10, &Machine->visible_area, TRANSPARENCY_NONE, 0);
-					drawgfx (bitmap, Machine->gfx[5], code, colour, 0, 0,
+					drawgfx(bitmap, Machine->gfx[5], code, colour, 0, 0,
 						sx * 6, (sy + 1) * 10, &Machine->visible_area, TRANSPARENCY_NONE, 0);
-				}
-				else
-				{
-					drawgfx (bitmap, Machine->gfx[3], code, colour, 0, 0,
+				} else {
+					drawgfx(bitmap, Machine->gfx[3], code, colour, 0, 0,
 						sx * 6, sy * 10, &Machine->visible_area, TRANSPARENCY_NONE, 0);
 				}
 			}
 		}
-		if (saa5050_state.saa5050_flags & SAA5050_DBLHI)
-		{
+		if (saa5050_state.saa5050_flags & SAA5050_DBLHI) {
 			sy--;
 			saa5050_state.saa5050_flags &= ~SAA5050_DBLHI;
 		}
 	}
 
 	frame_count++;
-	if(frame_count > 50)
+	if (frame_count > 50)
 		frame_count = 0;
 
 	/* playfield - not sure exactly how this works... */
-	for(x = 0;x < 16;x++)
-		for(y = 0; y < 16;y++)
-		{
-			sx = ((x*16-48) - malzak_x);
-			sy = ((y*16) - malzak_y);
+	for (x = 0; x < 16; x++)
+		for (y = 0; y < 16; y++) {
+			sx = ((x * 16 - 48) - malzak_x);
+			sy = ((y * 16) - malzak_y);
 
-			if(sx < -271)
-				sx+=512;
-			if(sx < -15)
-				sx+=256;
+			if (sx < -271)
+				sx += 512;
+			if (sx < -15)
+				sx += 256;
 
-			drawgfx(bitmap,Machine->gfx[0],field[x*16 + y].code,7,0,0,
-			sx, sy, &Machine->visible_area, TRANSPARENCY_COLOR, 0);
+			drawgfx(bitmap, Machine->gfx[0], field[x * 16 + y].code, 7, 0, 0,
+				sx, sy, &Machine->visible_area, TRANSPARENCY_COLOR, 0);
 		}
 
 	/* S2636 - Sprites / Collision detection (x2) */
 
 	s2636_x_offset = -16;
 
-	Update_Bitmap(bitmap,s2636_1_ram,s2636_1_dirty,1,collision_bitmap);
-	Update_Bitmap(bitmap,s2636_2_ram,s2636_2_dirty,2,collision_bitmap);
+	Update_Bitmap(bitmap, s2636_1_ram, s2636_1_dirty, 1, collision_bitmap);
+	Update_Bitmap(bitmap, s2636_2_ram, s2636_2_dirty, 2, collision_bitmap);
 }
 
-WRITE8_HANDLER( playfield_w )
+WRITE8_HANDLER(playfield_w)
 {
 	int tile = ((malzak_x / 16) * 16) + (offset / 16);
 
 	field[tile].code = (data & 0x1f);
-	logerror("GFX: 0x16%02x write 0x%02x\n",offset,data);
+	logerror("GFX: 0x16%02x write 0x%02x\n", offset, data);
 }
+

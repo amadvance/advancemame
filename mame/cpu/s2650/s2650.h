@@ -18,15 +18,16 @@ enum {
 #define S2650_DATA_PORT 0x101
 
 /* extended i/o ports  M/~IO=0 D/~C=x E/~NE=1 */
-#define S2650_EXT_PORT	0xff
+#define S2650_EXT_PORT 0xff
 
 /* Fake Sense Line */
 #define S2650_SENSE_PORT 0x102
 
-extern void s2650_get_info(UINT32 state, union cpuinfo *info);
+extern void s2650_get_info(UINT32 state, union cpuinfo* info);
 
 #ifdef  MAME_DEBUG
-extern int Dasm2650(char *buff, int PC);
+extern int Dasm2650(char* buff, int PC);
 #endif
 
 #endif
+

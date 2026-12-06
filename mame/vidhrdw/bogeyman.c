@@ -2,19 +2,18 @@
 // copyright-holders:Bryan McPhail
 #include "driver.h"
 
-UINT8 *bogeyman_videoram2, *bogeyman_colorram2;
+UINT8* bogeyman_videoram2, * bogeyman_colorram2;
 
-static tilemap *bg_tilemap, *fg_tilemap;
+static tilemap* bg_tilemap, * fg_tilemap;
 
-PALETTE_INIT( bogeyman )
+PALETTE_INIT(bogeyman)
 {
 	int i;
 
 	/* first 16 colors are RAM */
 
-	for (i = 0;i < 256;i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
+	for (i = 0; i < 256; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
 		bit0 = (color_prom[0] >> 0) & 0x01;
@@ -34,48 +33,44 @@ PALETTE_INIT( bogeyman )
 		bit2 = (color_prom[256] >> 3) & 0x01;
 		b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-		palette_set_color(i+16,r,g,b);
+		palette_set_color(i + 16, r, g, b);
 		color_prom++;
 	}
 }
 
-WRITE8_HANDLER( bogeyman_videoram_w )
+WRITE8_HANDLER(bogeyman_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( bogeyman_colorram_w )
+WRITE8_HANDLER(bogeyman_colorram_w)
 {
-	if (colorram[offset] != data)
-	{
+	if (colorram[offset] != data) {
 		colorram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( bogeyman_videoram2_w )
+WRITE8_HANDLER(bogeyman_videoram2_w)
 {
-	if (bogeyman_videoram2[offset] != data)
-	{
+	if (bogeyman_videoram2[offset] != data) {
 		bogeyman_videoram2[offset] = data;
 		tilemap_mark_tile_dirty(fg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( bogeyman_colorram2_w )
+WRITE8_HANDLER(bogeyman_colorram2_w)
 {
-	if (bogeyman_colorram2[offset] != data)
-	{
+	if (bogeyman_colorram2[offset] != data) {
 		bogeyman_colorram2[offset] = data;
 		tilemap_mark_tile_dirty(fg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( bogeyman_paletteram_w )
+WRITE8_HANDLER(bogeyman_paletteram_w)
 {
 	/* RGB output is inverted */
 	paletteram_BBGGGRRR_w(offset, ~data);
@@ -101,18 +96,18 @@ static void get_fg_tile_info(int tile_index)
 	SET_TILE_INFO(gfxbank, code, 0, 0);
 }
 
-VIDEO_START( bogeyman )
+VIDEO_START(bogeyman)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_OPAQUE, 16, 16, 16, 16);
+			TILEMAP_OPAQUE, 16, 16, 16, 16);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	fg_tilemap = tilemap_create(get_fg_tile_info, tilemap_scan_rows,
-		TILEMAP_TRANSPARENT, 8, 8, 32, 32);
+			TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 
-	if ( !fg_tilemap )
+	if (!fg_tilemap)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
@@ -120,16 +115,14 @@ VIDEO_START( bogeyman )
 	return 0;
 }
 
-static void bogeyman_draw_sprites( mame_bitmap *bitmap )
+static void bogeyman_draw_sprites(mame_bitmap* bitmap)
 {
 	int offs;
 
-	for (offs = 0; offs < spriteram_size; offs += 4)
-	{
+	for (offs = 0; offs < spriteram_size; offs += 4) {
 		int attr = spriteram[offs];
 
-		if (attr & 0x01)
-		{
+		if (attr & 0x01) {
 			int code = spriteram[offs + 1] + ((attr & 0x40) << 2);
 			int color = (attr & 0x08) >> 3;
 			int flipx = !(attr & 0x04);
@@ -140,8 +133,7 @@ static void bogeyman_draw_sprites( mame_bitmap *bitmap )
 
 			if (multi) sy -= 16;
 
-			if (flip_screen)
-			{
+			if (flip_screen) {
 				sx = 240 - sx;
 				sy = 240 - sy;
 				flipx = !flipx;
@@ -155,9 +147,8 @@ static void bogeyman_draw_sprites( mame_bitmap *bitmap )
 				&Machine->visible_area,
 				TRANSPARENCY_PEN, 0);
 
-			if (multi)
-			{
-				drawgfx(bitmap,Machine->gfx[2],
+			if (multi) {
+				drawgfx(bitmap, Machine->gfx[2],
 					code + 1, color,
 					flipx, flipy,
 					sx, sy + (flip_screen ? -16 : 16),
@@ -168,9 +159,10 @@ static void bogeyman_draw_sprites( mame_bitmap *bitmap )
 	}
 }
 
-VIDEO_UPDATE( bogeyman )
+VIDEO_UPDATE(bogeyman)
 {
 	tilemap_draw(bitmap, &Machine->visible_area, bg_tilemap, 0, 0);
 	bogeyman_draw_sprites(bitmap);
 	tilemap_draw(bitmap, &Machine->visible_area, fg_tilemap, 0, 0);
 }
+

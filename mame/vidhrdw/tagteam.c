@@ -8,16 +8,14 @@
 
 static int palettebank;
 
-static tilemap *bg_tilemap;
+static tilemap* bg_tilemap;
 
-PALETTE_INIT( tagteam )
+PALETTE_INIT(tagteam)
 {
 	int i;
 
-	for (i = 0;i < Machine->drv->total_colors;i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
-
+	for (i = 0; i < Machine->drv->total_colors; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
 		bit0 = (*color_prom >> 0) & 0x01;
@@ -35,32 +33,30 @@ PALETTE_INIT( tagteam )
 		bit2 = (*color_prom >> 7) & 0x01;
 		b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 		color_prom++;
 	}
 }
 
-WRITE8_HANDLER( tagteam_videoram_w )
+WRITE8_HANDLER(tagteam_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( tagteam_colorram_w )
+WRITE8_HANDLER(tagteam_colorram_w)
 {
-	if (colorram[offset] != data)
-	{
+	if (colorram[offset] != data) {
 		colorram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-READ8_HANDLER( tagteam_mirrorvideoram_r )
+READ8_HANDLER(tagteam_mirrorvideoram_r)
 {
-	int x,y;
+	int x, y;
 
 	/* swap x and y coordinates */
 	x = offset / 32;
@@ -70,9 +66,9 @@ READ8_HANDLER( tagteam_mirrorvideoram_r )
 	return videoram_r(offset);
 }
 
-READ8_HANDLER( tagteam_mirrorcolorram_r )
+READ8_HANDLER(tagteam_mirrorcolorram_r)
 {
-	int x,y;
+	int x, y;
 
 	/* swap x and y coordinates */
 	x = offset / 32;
@@ -82,42 +78,41 @@ READ8_HANDLER( tagteam_mirrorcolorram_r )
 	return colorram_r(offset);
 }
 
-WRITE8_HANDLER( tagteam_mirrorvideoram_w )
+WRITE8_HANDLER(tagteam_mirrorvideoram_w)
 {
-	int x,y;
+	int x, y;
 
 	/* swap x and y coordinates */
 	x = offset / 32;
 	y = offset % 32;
 	offset = 32 * y + x;
 
-	tagteam_videoram_w(offset,data);
+	tagteam_videoram_w(offset, data);
 }
 
-WRITE8_HANDLER( tagteam_mirrorcolorram_w )
+WRITE8_HANDLER(tagteam_mirrorcolorram_w)
 {
-	int x,y;
+	int x, y;
 
 	/* swap x and y coordinates */
 	x = offset / 32;
 	y = offset % 32;
 	offset = 32 * y + x;
 
-	tagteam_colorram_w(offset,data);
+	tagteam_colorram_w(offset, data);
 }
 
-WRITE8_HANDLER( tagteam_control_w )
+WRITE8_HANDLER(tagteam_control_w)
 {
-logerror("%04x: control = %02x\n",activecpu_get_pc(),data);
+	logerror("%04x: control = %02x\n", activecpu_get_pc(), data);
 
 	/* bit 7 is the palette bank */
 	palettebank = (data & 0x80) >> 7;
 }
 
-WRITE8_HANDLER( tagteam_flipscreen_w )
+WRITE8_HANDLER(tagteam_flipscreen_w)
 {
-	if (flip_screen != (data &0x01))
-	{
+	if (flip_screen != (data & 0x01)) {
 		flip_screen_set(data & 0x01);
 		tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
 	}
@@ -131,23 +126,22 @@ static void get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
-VIDEO_START( tagteam )
+VIDEO_START(tagteam)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows_flip_x,
-		TILEMAP_OPAQUE, 8, 8, 32, 32);
+			TILEMAP_OPAQUE, 8, 8, 32, 32);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	return 0;
 }
 
-static void tagteam_draw_sprites( mame_bitmap *bitmap )
+static void tagteam_draw_sprites(mame_bitmap* bitmap)
 {
 	int offs;
 
-	for (offs = 0; offs < 0x20; offs += 4)
-	{
+	for (offs = 0; offs < 0x20; offs += 4) {
 		int spritebank = (videoram[offs] & 0x30) << 4;
 		int code = videoram[offs + 1] + 256 * spritebank;
 		int color = 1 + 2 * palettebank; /* GUESS */
@@ -158,8 +152,7 @@ static void tagteam_draw_sprites( mame_bitmap *bitmap )
 
 		if (!(videoram[offs] & 0x01)) continue;
 
-		if (flip_screen)
-		{
+		if (flip_screen) {
 			sx = 240 - sx;
 			sy = 240 - sy;
 			flipx = !flipx;
@@ -188,8 +181,9 @@ static void tagteam_draw_sprites( mame_bitmap *bitmap )
 	}
 }
 
-VIDEO_UPDATE( tagteam )
+VIDEO_UPDATE(tagteam)
 {
 	tilemap_draw(bitmap, &Machine->visible_area, bg_tilemap, 0, 0);
 	tagteam_draw_sprites(bitmap);
 }
+

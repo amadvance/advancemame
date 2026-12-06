@@ -7,21 +7,22 @@
 #ifndef _INTELFLASH_H_
 #define _INTELFLASH_H_
 
-#define FLASH_CHIPS_MAX	( 56 )
+#define FLASH_CHIPS_MAX (56)
 
-#define FLASH_INTEL_28F016S5 ( 0 )
-#define FLASH_SHARP_LH28F400 ( 1 )
-#define FLASH_FUJITSU_29F016A ( 2 )
-#define FLASH_INTEL_E28F008SA ( 3 )
-#define FLASH_INTEL_TE28F160 ( 4 )
+#define FLASH_INTEL_28F016S5 (0)
+#define FLASH_SHARP_LH28F400 (1)
+#define FLASH_FUJITSU_29F016A (2)
+#define FLASH_INTEL_E28F008SA (3)
+#define FLASH_INTEL_TE28F160 (4)
 
-#define FLASH_INTEL_28F640J5 ( 5 )
+#define FLASH_INTEL_28F640J5 (5)
 
-extern void intelflash_reset( int chip );
-extern void intelflash_init( int chip, int type, void *data );
-extern UINT32 intelflash_read( int chip, UINT32 address );
-extern void intelflash_write( int chip, UINT32 address, UINT32 value );
-extern void nvram_handler_intelflash( int chip, mame_file *file, int read_or_write );
+extern void intelflash_reset(int chip);
+extern void intelflash_init(int chip, int type, void* data);
+extern UINT32 intelflash_read(int chip, UINT32 address);
+extern void intelflash_write(int chip, UINT32 address, UINT32 value);
+extern void nvram_handler_intelflash(int chip, mame_file* file, int read_or_write);
 extern void* intelflash_getmemptr(int chip);
 
 #endif
+

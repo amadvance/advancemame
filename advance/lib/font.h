@@ -35,9 +35,11 @@
 #ifndef __FONT_H
 #define __FONT_H
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 #include "bitmap.h"
 #include "fz.h"
@@ -88,9 +90,11 @@ void adv_font_put_string_trasp(adv_font* font, adv_bitmap* dst, int x, int y, co
 
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 };
 #endif
+/* *INDENT-ON* */
 
 #endif
 

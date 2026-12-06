@@ -14,20 +14,19 @@
 
 /* Variables only used here: */
 
-static tilemap *bg_tilemap;
+static tilemap* bg_tilemap;
 
-
-WRITE8_HANDLER( amspdwy_paletteram_w )
+WRITE8_HANDLER(amspdwy_paletteram_w)
 {
 	data ^= 0xff;
-	paletteram_BBGGGRRR_w(offset,data);
+	paletteram_BBGGGRRR_w(offset, data);
 }
 
-WRITE8_HANDLER( amspdwy_flipscreen_w )
+WRITE8_HANDLER(amspdwy_flipscreen_w)
 {
 	static int flip = 0;
 	flip ^= 1;
-	flip_screen_set( flip );
+	flip_screen_set(flip);
 }
 
 /**
@@ -40,55 +39,49 @@ WRITE8_HANDLER( amspdwy_flipscreen_w )
  *             ---43---    Code High Bits
  *             -----210    Color
  */
-static void get_tile_info( int tile_index )
+static void get_tile_info(int tile_index)
 {
-	UINT8 code	=	videoram[ tile_index ];
-	UINT8 color	=	colorram[ tile_index ];
+	UINT8 code = videoram[ tile_index ];
+	UINT8 color = colorram[ tile_index ];
 	SET_TILE_INFO(
-			0,
-			code + ((color & 0x18)<<5),
-			color & 0x07,
-			0);
+		0,
+		code + ((color & 0x18) << 5),
+		color & 0x07,
+		0);
 }
 
-WRITE8_HANDLER( amspdwy_videoram_w )
+WRITE8_HANDLER(amspdwy_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( amspdwy_colorram_w )
+WRITE8_HANDLER(amspdwy_colorram_w)
 {
-	if (colorram[offset] != data)
-	{
+	if (colorram[offset] != data) {
 		colorram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-
 /**
  * Logical (col,row) -> memory offset
  */
-UINT32 tilemap_scan_cols_back( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows )
+UINT32 tilemap_scan_cols_back(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
-	return col*num_rows + (num_rows - row - 1);
+	return col * num_rows + (num_rows - row - 1);
 }
 
-
-VIDEO_START( amspdwy )
+VIDEO_START(amspdwy)
 {
-	bg_tilemap	=	tilemap_create(	get_tile_info,	tilemap_scan_cols_back,
-								TILEMAP_OPAQUE,	8,8,	0x20, 0x20 );
+	bg_tilemap = tilemap_create(get_tile_info, tilemap_scan_cols_back,
+			TILEMAP_OPAQUE, 8, 8, 0x20, 0x20);
 
-	if (bg_tilemap)	return 0;
-	else			return 1;
+	if (bg_tilemap) return 0;
+	else return 1;
 }
-
-
 
 /**
  *                                 Sprites Drawing
@@ -105,42 +98,38 @@ VIDEO_START( amspdwy )
  *             ----3---    Code High Bit?
  *             -----210    Color
  */
-static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
+static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int i;
-	int max_x = Machine->drv->screen_width  - 1;
+	int max_x = Machine->drv->screen_width - 1;
 	int max_y = Machine->drv->screen_height - 1;
 
-	for (i = 0; i < spriteram_size ; i += 4)
-	{
-		int y		=	spriteram[i+0];
-		int x		=	spriteram[i+1];
-		int code	=	spriteram[i+2];
-		int attr	=	spriteram[i+3];
-		int flipx	=	attr & 0x80;
-		int flipy	=	attr & 0x40;
+	for (i = 0; i < spriteram_size ; i += 4) {
+		int y = spriteram[i + 0];
+		int x = spriteram[i + 1];
+		int code = spriteram[i + 2];
+		int attr = spriteram[i + 3];
+		int flipx = attr & 0x80;
+		int flipy = attr & 0x40;
 
-		if (flip_screen)
-		{
-			x = max_x - x - 8;	y = max_y - y - 8;
-			flipx = !flipx;	flipy = !flipy;
+		if (flip_screen) {
+			x = max_x - x - 8; y = max_y - y - 8;
+			flipx = !flipx; flipy = !flipy;
 		}
 
-		drawgfx(bitmap,Machine->gfx[0],
+		drawgfx(bitmap, Machine->gfx[0],
 /* code + ((attr & 0x18)<<5), */
-				code + ((attr & 0x08)<<5),
-				attr,
-				flipx, flipy,
-				x,y,
-				cliprect,TRANSPARENCY_PEN,0 );
+			code + ((attr & 0x08) << 5),
+			attr,
+			flipx, flipy,
+			x, y,
+			cliprect, TRANSPARENCY_PEN, 0);
 	}
 }
 
-
-
-
-VIDEO_UPDATE( amspdwy )
+VIDEO_UPDATE(amspdwy)
 {
-	tilemap_draw(bitmap,cliprect,bg_tilemap,0,0);
-	draw_sprites(bitmap,cliprect);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
+	draw_sprites(bitmap, cliprect);
 }
+

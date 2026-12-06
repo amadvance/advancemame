@@ -6,19 +6,18 @@
 
 #include "driver.h"
 
-static tilemap *bg_tilemap;
+static tilemap* bg_tilemap;
 
 /**
  * Convert the color PROMs. (from vidhrdw/penco.c)
  */
-PALETTE_INIT( mrjong )
+PALETTE_INIT(mrjong)
 {
 	int i;
-	#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
-	#define COLOR(gfxn, offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + (offs)])
+#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
+#define COLOR(gfxn, offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + (offs)])
 
-	for (i = 0; i < Machine->drv->total_colors; i++)
-	{
+	for (i = 0; i < Machine->drv->total_colors; i++) {
 		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
@@ -37,7 +36,7 @@ PALETTE_INIT( mrjong )
 		bit2 = (*color_prom >> 7) & 0x01;
 		b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 		color_prom++;
 	}
 
@@ -50,32 +49,28 @@ PALETTE_INIT( mrjong )
 		COLOR(0, i) = *(color_prom++) & 0x0f;
 }
 
-
 /**
  * Display control parameter.
  */
-WRITE8_HANDLER( mrjong_videoram_w )
+WRITE8_HANDLER(mrjong_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( mrjong_colorram_w )
+WRITE8_HANDLER(mrjong_colorram_w)
 {
-	if (colorram[offset] != data)
-	{
+	if (colorram[offset] != data) {
 		colorram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( mrjong_flipscreen_w )
+WRITE8_HANDLER(mrjong_flipscreen_w)
 {
-	if (flip_screen != (data & 0x01))
-	{
+	if (flip_screen != (data & 0x01)) {
 		flip_screen_set(data & 0x01);
 		tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
 	}
@@ -90,23 +85,22 @@ static void get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, flags);
 }
 
-VIDEO_START( mrjong )
+VIDEO_START(mrjong)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows_flip_xy,
-		TILEMAP_OPAQUE, 8, 8, 32, 32);
+			TILEMAP_OPAQUE, 8, 8, 32, 32);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	return 0;
 }
 
-static void mrjong_draw_sprites( mame_bitmap *bitmap )
+static void mrjong_draw_sprites(mame_bitmap* bitmap)
 {
 	int offs;
 
-	for (offs = (spriteram_size - 4); offs >= 0; offs -= 4)
-	{
+	for (offs = (spriteram_size - 4); offs >= 0; offs -= 4) {
 		int sprt;
 		int color;
 		int sx, sy;
@@ -119,8 +113,7 @@ static void mrjong_draw_sprites( mame_bitmap *bitmap )
 
 		sx = 224 - spriteram[offs + 2];
 		sy = spriteram[offs + 0];
-		if (flip_screen)
-		{
+		if (flip_screen) {
 			sx = 208 - sx;
 			sy = 240 - sy;
 			flipx = !flipx;
@@ -128,16 +121,17 @@ static void mrjong_draw_sprites( mame_bitmap *bitmap )
 		}
 
 		drawgfx(bitmap, Machine->gfx[1],
-				sprt,
-				color,
-				flipx, flipy,
-				sx, sy,
-				&Machine->visible_area, TRANSPARENCY_PEN, 0);
+			sprt,
+			color,
+			flipx, flipy,
+			sx, sy,
+			&Machine->visible_area, TRANSPARENCY_PEN, 0);
 	}
 }
 
-VIDEO_UPDATE( mrjong )
+VIDEO_UPDATE(mrjong)
 {
 	tilemap_draw(bitmap, &Machine->visible_area, bg_tilemap, 0, 0);
 	mrjong_draw_sprites(bitmap);
 }
+

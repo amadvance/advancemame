@@ -17,7 +17,7 @@
 #include "driver.h"
 #include "includes/pacman.h"
 
-static tilemap *bg_tilemap;
+static tilemap* bg_tilemap;
 static UINT8 charbank;
 static UINT8 spritebank;
 static UINT8 palettebank;
@@ -27,16 +27,14 @@ static UINT8 bgpriority;
 
 static int xoffsethack;
 static int birdiy_sprites;
-UINT8 *s2650games_spriteram;
-UINT8 *s2650games_tileram;
+UINT8* s2650games_spriteram;
+UINT8* s2650games_tileram;
 
 static rectangle spritevisiblearea =
 {
-	2*8, 34*8-1,
-	0*8, 28*8-1
+	2 * 8, 34 * 8 - 1,
+	0 * 8, 28 * 8 - 1
 };
-
-
 
 /**
  * Convert the color PROMs into a more useable format.
@@ -72,12 +70,11 @@ static rectangle spritevisiblearea =
  *    -- 470 ohm resistor  -- RED
  * bit 0 -- 1  kohm resistor  -- RED
  */
-PALETTE_INIT( pacman )
+PALETTE_INIT(pacman)
 {
 	int i;
-	for (i = 0;i < 32;i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
+	for (i = 0; i < 32; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
 		bit0 = (color_prom[i] >> 0) & 0x01;
@@ -94,7 +91,7 @@ PALETTE_INIT( pacman )
 		bit1 = (color_prom[i] >> 6) & 0x01;
 		bit2 = (color_prom[i] >> 7) & 0x01;
 		b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 	}
 
 	/* color_prom now points to the beginning of the lookup table */
@@ -102,24 +99,20 @@ PALETTE_INIT( pacman )
 
 	/* character lookup table */
 	/* sprites use the same color lookup table as characters */
-	for (i = 0;i < 64*4;i++)
-	{
+	for (i = 0; i < 64 * 4; i++) {
 		/* first palette bank */
 		colortable[i] = color_prom[i] & 0x0f;
 
 		/* second palette bank */
-		if( colortable[i] != 0 )
-		{
-			colortable[i + 64*4] = colortable[i] + 0x10;
-		}
-		else
-		{
-			colortable[i + 64*4] = 0;
+		if (colortable[i] != 0) {
+			colortable[i + 64 * 4] = colortable[i] + 0x10;
+		} else {
+			colortable[i + 64 * 4] = 0;
 		}
 	}
 }
 
-static UINT32 pacman_scan_rows( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows )
+static UINT32 pacman_scan_rows(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	int offs;
 
@@ -136,9 +129,9 @@ static UINT32 pacman_scan_rows( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 
 static void pacman_get_tile_info(int tile_index)
 {
 	int code = videoram[tile_index] | (charbank << 8);
-	int attr = (colorram[tile_index] & 0x1f) | (colortablebank << 5) | (palettebank << 6 );
+	int attr = (colorram[tile_index] & 0x1f) | (colortablebank << 5) | (palettebank << 6);
 
-	SET_TILE_INFO(0,code,attr,0);
+	SET_TILE_INFO(0, code, attr, 0);
 }
 
 /**
@@ -154,8 +147,7 @@ static void init_save_state(void)
 	state_save_register_global(bgpriority);
 }
 
-
-VIDEO_START( pacman )
+VIDEO_START(pacman)
 {
 	init_save_state();
 
@@ -171,15 +163,15 @@ VIDEO_START( pacman )
 	birdiy_sprites = 0;
 	xoffsethack = 1;
 
-	bg_tilemap = tilemap_create( pacman_get_tile_info, pacman_scan_rows, TILEMAP_OPAQUE, 8, 8, 36, 28 );
+	bg_tilemap = tilemap_create(pacman_get_tile_info, pacman_scan_rows, TILEMAP_OPAQUE, 8, 8, 36, 28);
 
-	if( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	return 0;
 }
 
-VIDEO_START( birdiy )
+VIDEO_START(birdiy)
 {
 	int result = video_start_pacman();
 	birdiy_sprites = 1;
@@ -187,144 +179,137 @@ VIDEO_START( birdiy )
 	return result;
 }
 
-WRITE8_HANDLER( pacman_videoram_w )
+WRITE8_HANDLER(pacman_videoram_w)
 {
 	videoram[offset] = data;
-	tilemap_mark_tile_dirty( bg_tilemap, offset );
+	tilemap_mark_tile_dirty(bg_tilemap, offset);
 }
 
-WRITE8_HANDLER( mspactwin_videoram_w )
+WRITE8_HANDLER(mspactwin_videoram_w)
 {
 	videoram[offset] = data;
-	tilemap_mark_tile_dirty( bg_tilemap, offset );
+	tilemap_mark_tile_dirty(bg_tilemap, offset);
 	force_partial_update(cpu_getscanline() + 8);
 }
 
-WRITE8_HANDLER( pacman_colorram_w )
+WRITE8_HANDLER(pacman_colorram_w)
 {
 	colorram[offset] = data;
-	tilemap_mark_tile_dirty( bg_tilemap, offset );
+	tilemap_mark_tile_dirty(bg_tilemap, offset);
 }
 
-WRITE8_HANDLER( pacman_flipscreen_w )
+WRITE8_HANDLER(pacman_flipscreen_w)
 {
 	flipscreen = data & 1;
-	tilemap_set_flip( bg_tilemap, flipscreen * ( TILEMAP_FLIPX + TILEMAP_FLIPY ) );
+	tilemap_set_flip(bg_tilemap, flipscreen * (TILEMAP_FLIPX + TILEMAP_FLIPY));
 }
-
 
 /**
  * Draw the game screen in the given mame_bitmap.
  * Do NOT call osd_update_display() from this function, it will be called by
  * the main emulation engine.
  */
-static void pacman_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
+static void pacman_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	if( spriteram_size )
-	{
+	if (spriteram_size) {
 		int offs;
 
 		rectangle spriteclip = *cliprect;
 
 		/* Draw the sprites. Note that it is important to draw them exactly in this */
 		/* order, to have the correct priorities. */
-		for (offs = spriteram_size - 2;offs > 2*2;offs -= 2)
-		{
-			int sx,sy;
+		for (offs = spriteram_size - 2; offs > 2 * 2; offs -= 2) {
+			int sx, sy;
 
 			sx = birdiy_sprites ? spriteram_2[offs + 1] : 272 - spriteram_2[offs + 1];
 			sy = birdiy_sprites ? 240 - spriteram_2[offs] : spriteram_2[offs] - 31;
 
-			drawgfx(bitmap,Machine->gfx[1],
-					( spriteram[offs] >> 2 ) | (spritebank << 6),
-					( spriteram[offs + 1] & 0x1f ) | (colortablebank << 5) | (palettebank << 6 ),
-					(spriteram[offs] & 1) ^ birdiy_sprites,(spriteram[offs] & 2) ^ (birdiy_sprites << 1),
-					sx,sy,
-					&spriteclip,TRANSPARENCY_COLOR,0);
+			drawgfx(bitmap, Machine->gfx[1],
+				(spriteram[offs] >> 2) | (spritebank << 6),
+				(spriteram[offs + 1] & 0x1f) | (colortablebank << 5) | (palettebank << 6),
+				(spriteram[offs] & 1) ^ birdiy_sprites, (spriteram[offs] & 2) ^ (birdiy_sprites << 1),
+				sx, sy,
+				&spriteclip, TRANSPARENCY_COLOR, 0);
 
 			/* also plot the sprite with wraparound (tunnel in Crush Roller) */
-			drawgfx(bitmap,Machine->gfx[1],
-					( spriteram[offs] >> 2 ) | (spritebank << 6),
-					( spriteram[offs + 1] & 0x1f ) | (colortablebank << 5) | (palettebank << 6 ),
-					(spriteram[offs] & 1) ^ birdiy_sprites,(spriteram[offs] & 2) ^ (birdiy_sprites << 1),
-					sx - 256,sy,
-					&spriteclip,TRANSPARENCY_COLOR,0);
+			drawgfx(bitmap, Machine->gfx[1],
+				(spriteram[offs] >> 2) | (spritebank << 6),
+				(spriteram[offs + 1] & 0x1f) | (colortablebank << 5) | (palettebank << 6),
+				(spriteram[offs] & 1) ^ birdiy_sprites, (spriteram[offs] & 2) ^ (birdiy_sprites << 1),
+				sx - 256, sy,
+				&spriteclip, TRANSPARENCY_COLOR, 0);
 		}
 		/* In the Pac Man based games (NOT Pengo) the first two sprites must be offset */
 		/* one pixel to the left to get a more correct placement */
-		for (offs = 2*2;offs >= 0;offs -= 2)
-		{
-			int sx,sy;
+		for (offs = 2 * 2; offs >= 0; offs -= 2) {
+			int sx, sy;
 
 			sx = birdiy_sprites ? spriteram_2[offs + 1] : 272 - spriteram_2[offs + 1];
 			sy = birdiy_sprites ? 240 - spriteram_2[offs] : spriteram_2[offs] - 31;
 
-			drawgfx(bitmap,Machine->gfx[1],
-					( spriteram[offs] >> 2 ) | (spritebank << 6),
-					( spriteram[offs + 1] & 0x1f ) | (colortablebank << 5) | (palettebank << 6 ),
-					(spriteram[offs] & 1) ^ birdiy_sprites,(spriteram[offs] & 2) ^ (birdiy_sprites << 1),
-					sx,sy + xoffsethack,
-					&spriteclip,TRANSPARENCY_COLOR,0);
+			drawgfx(bitmap, Machine->gfx[1],
+				(spriteram[offs] >> 2) | (spritebank << 6),
+				(spriteram[offs + 1] & 0x1f) | (colortablebank << 5) | (palettebank << 6),
+				(spriteram[offs] & 1) ^ birdiy_sprites, (spriteram[offs] & 2) ^ (birdiy_sprites << 1),
+				sx, sy + xoffsethack,
+				&spriteclip, TRANSPARENCY_COLOR, 0);
 
 			/* also plot the sprite with wraparound (tunnel in Crush Roller) */
-			drawgfx(bitmap,Machine->gfx[1],
-					( spriteram[offs] >> 2 ) | (spritebank << 6),
-					( spriteram[offs + 1] & 0x1f ) | (colortablebank << 5) | (palettebank << 6 ),
-					birdiy_sprites ? ((spriteram[offs] & 1) ^ 1) : (spriteram[offs] & 2),
-					birdiy_sprites ? ((spriteram[offs] & 2) ^ 2) : (spriteram[offs] & 1),
-					sx - 256,sy + xoffsethack,
-					&spriteclip,TRANSPARENCY_COLOR,0);
+			drawgfx(bitmap, Machine->gfx[1],
+				(spriteram[offs] >> 2) | (spritebank << 6),
+				(spriteram[offs + 1] & 0x1f) | (colortablebank << 5) | (palettebank << 6),
+				birdiy_sprites ? ((spriteram[offs] & 1) ^ 1) : (spriteram[offs] & 2),
+				birdiy_sprites ? ((spriteram[offs] & 2) ^ 2) : (spriteram[offs] & 1),
+				sx - 256, sy + xoffsethack,
+				&spriteclip, TRANSPARENCY_COLOR, 0);
 		}
 	}
 }
 
-VIDEO_UPDATE( pacman )
+VIDEO_UPDATE(pacman)
 {
 	rectangle spriteclip = spritevisiblearea;
 
 	if (bgpriority != 0)
-		fillbitmap(bitmap,Machine->pens[0],&Machine->visible_area);
+		fillbitmap(bitmap, Machine->pens[0], &Machine->visible_area);
 	else
-		tilemap_draw(bitmap,cliprect,bg_tilemap,TILEMAP_IGNORE_TRANSPARENCY,0);
+		tilemap_draw(bitmap, cliprect, bg_tilemap, TILEMAP_IGNORE_TRANSPARENCY, 0);
 
 	sect_rect(&spriteclip, cliprect);
 	pacman_draw_sprites(bitmap, &spriteclip);
 
 	if (bgpriority != 0)
-		tilemap_draw(bitmap,cliprect,bg_tilemap,0,0);
+		tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 }
 
-
-VIDEO_UPDATE( alibaba )
+VIDEO_UPDATE(alibaba)
 {
 	rectangle spriteclip = *cliprect;
 
-	tilemap_draw(bitmap,cliprect,bg_tilemap,TILEMAP_IGNORE_TRANSPARENCY,0);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, TILEMAP_IGNORE_TRANSPARENCY, 0);
 
 	if (flipscreen)
-		spriteclip.min_x = 6*8;
+		spriteclip.min_x = 6 * 8;
 	else
-		spriteclip.max_x = 30*8-1;
+		spriteclip.max_x = 30 * 8 - 1;
 	sect_rect(&spriteclip, cliprect);
 	pacman_draw_sprites(bitmap, &spriteclip);
 
-	if (alibaba_mystery_control & 2)
-	{
+	if (alibaba_mystery_control & 2) {
 		int x = flipscreen ? 144 : 120;
 		int y = 96 + (alibaba_mystery_clock & 0x10);
 
 		if (alibaba_mystery_clock <= 16)
 			drawgfx(bitmap, Machine->gfx[2], 0x1f, 1, 0, 0, x, flipscreen ? 96 : 112,
-					cliprect, TRANSPARENCY_PEN, 0);
+				cliprect, TRANSPARENCY_PEN, 0);
 
 		drawgfx(bitmap, Machine->gfx[2], alibaba_mystery_clock ^ 0x1f, 1,
-				flipscreen, flipscreen, x, flipscreen ? 208-y : y,
-				cliprect, TRANSPARENCY_PEN, 0);
+			flipscreen, flipscreen, x, flipscreen ? 208 - y : y,
+			cliprect, TRANSPARENCY_PEN, 0);
 	}
 }
 
-
-VIDEO_START( pengo )
+VIDEO_START(pengo)
 {
 	init_save_state();
 
@@ -338,49 +323,44 @@ VIDEO_START( pengo )
 	birdiy_sprites = 0;
 	xoffsethack = 0;
 
-	bg_tilemap = tilemap_create( pacman_get_tile_info, pacman_scan_rows, TILEMAP_OPAQUE, 8, 8, 36, 28 );
+	bg_tilemap = tilemap_create(pacman_get_tile_info, pacman_scan_rows, TILEMAP_OPAQUE, 8, 8, 36, 28);
 
-	if( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
-    return 0;
+	return 0;
 }
 
-WRITE8_HANDLER( pengo_palettebank_w )
+WRITE8_HANDLER(pengo_palettebank_w)
 {
-	if (palettebank != data)
-	{
+	if (palettebank != data) {
 		palettebank = data;
-		tilemap_mark_all_tiles_dirty( bg_tilemap );
+		tilemap_mark_all_tiles_dirty(bg_tilemap);
 	}
 }
 
-WRITE8_HANDLER( pengo_colortablebank_w )
+WRITE8_HANDLER(pengo_colortablebank_w)
 {
-	if (colortablebank != data)
-	{
+	if (colortablebank != data) {
 		colortablebank = data;
-		tilemap_mark_all_tiles_dirty( bg_tilemap );
+		tilemap_mark_all_tiles_dirty(bg_tilemap);
 	}
 }
 
-WRITE8_HANDLER( pengo_gfxbank_w )
+WRITE8_HANDLER(pengo_gfxbank_w)
 {
-	if (charbank != (data & 1))
-	{
+	if (charbank != (data & 1)) {
 		spritebank = data & 1;
 		charbank = data & 1;
-		tilemap_mark_all_tiles_dirty( bg_tilemap );
+		tilemap_mark_all_tiles_dirty(bg_tilemap);
 	}
 }
 
-
-WRITE8_HANDLER( vanvan_bgcolor_w )
+WRITE8_HANDLER(vanvan_bgcolor_w)
 {
 	int c = 0xaa * (data & 1);
-	palette_set_color(0,c,c,c);
+	palette_set_color(0, c, c, c);
 }
-
 
 static void s2650_get_tile_info(int tile_index)
 {
@@ -391,10 +371,10 @@ static void s2650_get_tile_info(int tile_index)
 	code = videoram[tile_index] + (colbank << 8);
 	attr = colorram[tile_index & 0x1f];
 
-	SET_TILE_INFO(0,code,attr & 0x1f,0);
+	SET_TILE_INFO(0, code, attr & 0x1f, 0);
 }
 
-VIDEO_START( s2650games )
+VIDEO_START(s2650games)
 {
 	init_save_state();
 
@@ -408,9 +388,9 @@ VIDEO_START( s2650games )
 	birdiy_sprites = 0;
 	xoffsethack = 1;
 
-	bg_tilemap = tilemap_create( s2650_get_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,8,8,32,32 );
+	bg_tilemap = tilemap_create(s2650_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
 
-	if( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	tilemap_set_scroll_cols(bg_tilemap, 32);
@@ -418,55 +398,51 @@ VIDEO_START( s2650games )
 	return 0;
 }
 
-VIDEO_UPDATE( s2650games )
+VIDEO_UPDATE(s2650games)
 {
 	int offs;
 
-	tilemap_draw(bitmap,cliprect,bg_tilemap,0,0);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 
-	for (offs = spriteram_size - 2;offs > 2*2;offs -= 2)
-	{
-		int sx,sy;
-
+	for (offs = spriteram_size - 2; offs > 2 * 2; offs -= 2) {
+		int sx, sy;
 
 		sx = 255 - spriteram_2[offs + 1];
 		sy = spriteram_2[offs] - 15;
 
 		/* TODO: ?? */
-		drawgfx(bitmap,Machine->gfx[1],
-				(spriteram[offs] >> 2) | ((s2650games_spriteram[offs] & 3) << 6),
-				spriteram[offs + 1] & 0x1f,
-				spriteram[offs] & 1,spriteram[offs] & 2,
-				sx,sy,
-				cliprect,TRANSPARENCY_COLOR,0);
+		drawgfx(bitmap, Machine->gfx[1],
+			(spriteram[offs] >> 2) | ((s2650games_spriteram[offs] & 3) << 6),
+			spriteram[offs + 1] & 0x1f,
+			spriteram[offs] & 1, spriteram[offs] & 2,
+			sx, sy,
+			cliprect, TRANSPARENCY_COLOR, 0);
 	}
 	/* In the Pac Man based games (NOT Pengo) the first two sprites must be offset */
 	/* one pixel to the left to get a more correct placement */
-	for (offs = 2*2;offs >= 0;offs -= 2)
-	{
-		int sx,sy;
-
+	for (offs = 2 * 2; offs >= 0; offs -= 2) {
+		int sx, sy;
 
 		sx = 255 - spriteram_2[offs + 1];
 		sy = spriteram_2[offs] - 15;
 
 		/* TODO: ?? */
-		drawgfx(bitmap,Machine->gfx[1],
-				(spriteram[offs] >> 2) | ((s2650games_spriteram[offs] & 3)<<6),
-				spriteram[offs + 1] & 0x1f,
-				spriteram[offs] & 1,spriteram[offs] & 2,
-				sx,sy + xoffsethack,
-				cliprect,TRANSPARENCY_COLOR,0);
+		drawgfx(bitmap, Machine->gfx[1],
+			(spriteram[offs] >> 2) | ((s2650games_spriteram[offs] & 3) << 6),
+			spriteram[offs + 1] & 0x1f,
+			spriteram[offs] & 1, spriteram[offs] & 2,
+			sx, sy + xoffsethack,
+			cliprect, TRANSPARENCY_COLOR, 0);
 	}
 }
 
-WRITE8_HANDLER( s2650games_videoram_w )
+WRITE8_HANDLER(s2650games_videoram_w)
 {
 	videoram[offset] = data;
-	tilemap_mark_tile_dirty(bg_tilemap,offset);
+	tilemap_mark_tile_dirty(bg_tilemap, offset);
 }
 
-WRITE8_HANDLER( s2650games_colorram_w )
+WRITE8_HANDLER(s2650games_colorram_w)
 {
 	int i;
 	colorram[offset & 0x1f] = data;
@@ -474,17 +450,16 @@ WRITE8_HANDLER( s2650games_colorram_w )
 		tilemap_mark_tile_dirty(bg_tilemap, i);
 }
 
-WRITE8_HANDLER( s2650games_scroll_w )
+WRITE8_HANDLER(s2650games_scroll_w)
 {
 	tilemap_set_scrolly(bg_tilemap, offset, data);
 }
 
-WRITE8_HANDLER( s2650games_tilesbank_w )
+WRITE8_HANDLER(s2650games_tilesbank_w)
 {
 	s2650games_tileram[offset] = data;
 	tilemap_mark_all_tiles_dirty(bg_tilemap);
 }
-
 
 /**
  *    0 -   31 = column 2 - 33 attr (used for all 54 rows)
@@ -498,7 +473,7 @@ WRITE8_HANDLER( s2650games_tilesbank_w )
  * 1986 - 2013 = column 0 attr (28 rows)
  * 2018 - 2045 = column 1 attr (28 rows)
  */
-static UINT32 jrpacman_scan_rows( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows )
+static UINT32 jrpacman_scan_rows(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	int offs;
 
@@ -507,7 +482,7 @@ static UINT32 jrpacman_scan_rows( UINT32 col, UINT32 row, UINT32 num_cols, UINT3
 	if ((col & 0x20) && (row & 0x20))
 		offs = 0;
 	else if (col & 0x20)
-		offs = row + (((col&0x3) | 0x38)<< 5);
+		offs = row + (((col & 0x3) | 0x38) << 5);
 	else
 		offs = col + (row << 5);
 	return offs;
@@ -516,48 +491,39 @@ static UINT32 jrpacman_scan_rows( UINT32 col, UINT32 row, UINT32 num_cols, UINT3
 static void jrpacman_get_tile_info(int tile_index)
 {
 	int color_index, code, attr;
-	if( tile_index < 1792 )
-	{
+	if (tile_index < 1792) {
 		color_index = tile_index & 0x1f;
-	}
-	else
-	{
+	} else {
 		color_index = tile_index + 0x80;
 	}
 
 	code = videoram[tile_index] | (charbank << 8);
-	attr = (videoram[color_index] & 0x1f) | (colortablebank << 5) | (palettebank << 6 );
+	attr = (videoram[color_index] & 0x1f) | (colortablebank << 5) | (palettebank << 6);
 
-	SET_TILE_INFO(0,code,attr,0);
+	SET_TILE_INFO(0, code, attr, 0);
 }
 
-static void jrpacman_mark_tile_dirty( int offset )
+static void jrpacman_mark_tile_dirty(int offset)
 {
-	if( offset < 0x20 )
-	{
+	if (offset < 0x20) {
 		/* line color - mark whole line as dirty */
 		int i;
-		for( i = 2 * 0x20; i < 56 * 0x20; i += 0x20 )
-		{
-			tilemap_mark_tile_dirty( bg_tilemap, offset + i );
+		for ( i = 2 * 0x20; i < 56 * 0x20; i += 0x20 ) {
+			tilemap_mark_tile_dirty(bg_tilemap, offset + i);
 		}
-	}
-	else if (offset < 1792)
-	{
+	} else if (offset < 1792) {
 		/* tiles for playfield */
-		tilemap_mark_tile_dirty( bg_tilemap, offset );
-	}
-	else
-	{
+		tilemap_mark_tile_dirty(bg_tilemap, offset);
+	} else {
 		/* tiles & colors for top and bottom two rows */
-		tilemap_mark_tile_dirty( bg_tilemap, offset & ~0x80 );
+		tilemap_mark_tile_dirty(bg_tilemap, offset & ~0x80);
 	}
 }
 
 /**
  * Start the video hardware emulation.
  */
-VIDEO_START( jrpacman )
+VIDEO_START(jrpacman)
 {
 	init_save_state();
 
@@ -571,49 +537,47 @@ VIDEO_START( jrpacman )
 	birdiy_sprites = 0;
 	xoffsethack = 1;
 
-	bg_tilemap = tilemap_create( jrpacman_get_tile_info,jrpacman_scan_rows,TILEMAP_TRANSPARENT,8,8,36,54 );
+	bg_tilemap = tilemap_create(jrpacman_get_tile_info, jrpacman_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 36, 54);
 
-	if( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
-	tilemap_set_transparent_pen( bg_tilemap, 0 );
-	tilemap_set_scroll_cols( bg_tilemap, 36 );
+	tilemap_set_transparent_pen(bg_tilemap, 0);
+	tilemap_set_scroll_cols(bg_tilemap, 36);
 	return 0;
 }
 
-WRITE8_HANDLER( jrpacman_videoram_w )
+WRITE8_HANDLER(jrpacman_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		jrpacman_mark_tile_dirty(offset);
 	}
 }
 
-WRITE8_HANDLER( jrpacman_charbank_w )
+WRITE8_HANDLER(jrpacman_charbank_w)
 {
-	if (charbank != (data & 1))
-	{
+	if (charbank != (data & 1)) {
 		charbank = data & 1;
 		tilemap_mark_all_tiles_dirty(bg_tilemap);
 	}
 }
 
-WRITE8_HANDLER( jrpacman_spritebank_w )
+WRITE8_HANDLER(jrpacman_spritebank_w)
 {
 	spritebank = (data & 1);
 }
 
-WRITE8_HANDLER( jrpacman_scroll_w )
+WRITE8_HANDLER(jrpacman_scroll_w)
 {
 	int i;
-	for( i = 2; i < 34; i++ )
-	{
-		tilemap_set_scrolly( bg_tilemap, i, data );
+	for ( i = 2; i < 34; i++ ) {
+		tilemap_set_scrolly(bg_tilemap, i, data);
 	}
 }
 
-WRITE8_HANDLER( jrpacman_bgpriority_w )
+WRITE8_HANDLER(jrpacman_bgpriority_w)
 {
 	bgpriority = (data & 1);
 }
+

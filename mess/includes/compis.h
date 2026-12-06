@@ -45,3 +45,4 @@ READ8_HANDLER(compis_rtc_r);
 WRITE8_HANDLER(compis_rtc_w);
 
 #endif
+

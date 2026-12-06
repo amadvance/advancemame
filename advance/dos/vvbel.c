@@ -31,6 +31,7 @@
 #include "portable.h"
 
 #include "vvbel.h"
+#include "extra.h"
 #include "scrvbe.h"
 #include "video.h"
 #include "log.h"
@@ -133,7 +134,7 @@ vbeline_chipset cards[] =
 	{ "neomagic", (VIDEO_DRIVER_FLAGS_PROGRAMMABLE_ALL & ~VIDEO_DRIVER_FLAGS_PROGRAMMABLE_INTERLACE) | VIDEO_DRIVER_FLAGS_MODE_12BYTES, neomagic_detect, neomagic_set, neomagic_reset }, /* NeoMagic driver */
 	{ "s3", VIDEO_DRIVER_FLAGS_PROGRAMMABLE_ALL | VIDEO_DRIVER_FLAGS_MODE_12BYTES, s3_detect, s3_set, s3_reset }, /* S3 driver */
 	{ "trident", VIDEO_DRIVER_FLAGS_PROGRAMMABLE_ALL | VIDEO_DRIVER_FLAGS_MODE_12BYTES, trident_detect, trident_set, trident_reset }, /* Trident driver */
-	{ "ati", VIDEO_DRIVER_FLAGS_PROGRAMMABLE_ALL | VIDEO_DRIVER_FLAGS_MODE_12BYTES, ati_detect, ati_set, ati_reset },  /* ATI driver */
+	{ "ati", VIDEO_DRIVER_FLAGS_PROGRAMMABLE_ALL | VIDEO_DRIVER_FLAGS_MODE_12BYTES, ati_detect, ati_set, ati_reset }, /* ATI driver */
 	{ "cirrus", VIDEO_DRIVER_FLAGS_PROGRAMMABLE_ALL | VIDEO_DRIVER_FLAGS_MODE_12BYTES, cirrus_detect, cirrus_set, cirrus_reset }, /* Cirrus driver */
 	{ "vbe3", VIDEO_DRIVER_FLAGS_PROGRAMMABLE_ALL | VIDEO_DRIVER_FLAGS_MODE_12BYTES | VBELINE_FLAGS_REQUIRES_VBE3_SET, vbe3_detect, vbe3_set, vbe3_reset }, /* VBE3 driver */
 	{ 0, 0, 0, 0, 0 }
@@ -241,11 +242,11 @@ static void vbeline_probe(void)
 			&& (info.MemoryModel == vbeMemRGB || info.MemoryModel == vbeMemPK)) {
 
 			switch (info.BitsPerPixel) {
-			case 8: has8bit = 1; break;
-			case 15: has15bit = 1; break;
-			case 16: has16bit = 1; break;
-			case 24: has24bit = 1; break;
-			case 32: has32bit = 1; break;
+			case 8 : has8bit = 1; break;
+			case 15 : has15bit = 1; break;
+			case 16 : has16bit = 1; break;
+			case 24 : has24bit = 1; break;
+			case 32 : has32bit = 1; break;
 			}
 		}
 
@@ -727,23 +728,23 @@ adv_error vbeline_mode_import(adv_mode* mode, const vbeline_video_mode* vbeline_
 	if ((info.ModeAttributes & vbeMdTripleBuffer) != 0)
 		mode->flags |= MODE_FLAGS_RETRACE_SCROLL_ASYNC;
 	switch (info.MemoryModel) {
-	case vbeMemTXT:
+	case vbeMemTXT :
 		mode->flags |= MODE_FLAGS_INDEX_TEXT;
 		break;
-	case vbeMemPK:
+	case vbeMemPK :
 		mode->flags |= MODE_FLAGS_INDEX_PALETTE8;
 		break;
-	case vbeMemRGB:
+	case vbeMemRGB :
 		switch (info.BitsPerPixel) {
-		case 15: mode->flags |= MODE_FLAGS_INDEX_BGR15; break;
-		case 16: mode->flags |= MODE_FLAGS_INDEX_BGR16; break;
-		case 24: mode->flags |= MODE_FLAGS_INDEX_BGR24; break;
-		case 32: mode->flags |= MODE_FLAGS_INDEX_BGR32; break;
-		default:
+		case 15 : mode->flags |= MODE_FLAGS_INDEX_BGR15; break;
+		case 16 : mode->flags |= MODE_FLAGS_INDEX_BGR16; break;
+		case 24 : mode->flags |= MODE_FLAGS_INDEX_BGR24; break;
+		case 32 : mode->flags |= MODE_FLAGS_INDEX_BGR32; break;
+		default :
 			return -1;
 		}
 		break;
-	default:
+	default :
 		return -1;
 	}
 
@@ -856,13 +857,13 @@ static adv_error vbeline_search_target_mode(unsigned req_x, unsigned req_y, unsi
 	}
 
 	switch (vbeline_option.choice) {
-	case VBELINE_OPTION_CHOICE_SMALLER:
+	case VBELINE_OPTION_CHOICE_SMALLER :
 		if (smaller_best_set)
 			return smaller_best_mode;
 		if (bigger_best_set)
 			return bigger_best_mode;
 		return -1;
-	case VBELINE_OPTION_CHOICE_SMALLER_UPTO640:
+	case VBELINE_OPTION_CHOICE_SMALLER_UPTO640 :
 		if (smaller_best_set && smaller_best_size_x <= 640)
 			return smaller_best_mode;
 		if (bigger_best_set && bigger_best_size_x <= 640)
@@ -870,13 +871,13 @@ static adv_error vbeline_search_target_mode(unsigned req_x, unsigned req_y, unsi
 		if (size640_best_set)
 			return size640_best_mode;
 		return -1;
-	case VBELINE_OPTION_CHOICE_BIGGER:
+	case VBELINE_OPTION_CHOICE_BIGGER :
 		if (bigger_best_set)
 			return bigger_best_mode;
 		if (smaller_best_set)
 			return smaller_best_mode;
 		return -1;
-	case VBELINE_OPTION_CHOICE_BIGGER_UPTO640:
+	case VBELINE_OPTION_CHOICE_BIGGER_UPTO640 :
 		if (bigger_best_set && bigger_best_size_x <= 640)
 			return bigger_best_mode;
 		if (smaller_best_set && smaller_best_size_x <= 640)
@@ -884,23 +885,23 @@ static adv_error vbeline_search_target_mode(unsigned req_x, unsigned req_y, unsi
 		if (size640_best_set)
 			return size640_best_mode;
 		return -1;
-	case VBELINE_OPTION_CHOICE_800:
+	case VBELINE_OPTION_CHOICE_800 :
 		if (size800_best_set)
 			return size800_best_mode;
 		return -1;
-	case VBELINE_OPTION_CHOICE_640:
+	case VBELINE_OPTION_CHOICE_640 :
 		if (size640_best_set)
 			return size640_best_mode;
 		return -1;
-	case VBELINE_OPTION_CHOICE_512:
+	case VBELINE_OPTION_CHOICE_512 :
 		if (size512_best_set)
 			return size512_best_mode;
 		return -1;
-	case VBELINE_OPTION_CHOICE_400:
+	case VBELINE_OPTION_CHOICE_400 :
 		if (size400_best_set)
 			return size400_best_mode;
 		return -1;
-	case VBELINE_OPTION_CHOICE_320:
+	case VBELINE_OPTION_CHOICE_320 :
 		if (size320_best_set)
 			return size320_best_mode;
 		return -1;
@@ -926,27 +927,27 @@ adv_error vbeline_mode_generate(vbeline_video_mode* mode, const adv_crtc* crtc, 
 		return -1;
 
 	switch (flags & MODE_FLAGS_INDEX_MASK) {
-	case MODE_FLAGS_INDEX_PALETTE8:
+	case MODE_FLAGS_INDEX_PALETTE8 :
 		bits = 8;
 		model = vbeMemPK;
 		break;
-	case MODE_FLAGS_INDEX_BGR15:
+	case MODE_FLAGS_INDEX_BGR15 :
 		bits = 15;
 		model = vbeMemRGB;
 		break;
-	case MODE_FLAGS_INDEX_BGR16:
+	case MODE_FLAGS_INDEX_BGR16 :
 		bits = 16;
 		model = vbeMemRGB;
 		break;
-	case MODE_FLAGS_INDEX_BGR24:
+	case MODE_FLAGS_INDEX_BGR24 :
 		bits = 24;
 		model = vbeMemRGB;
 		break;
-	case MODE_FLAGS_INDEX_BGR32:
+	case MODE_FLAGS_INDEX_BGR32 :
 		bits = 32;
 		model = vbeMemRGB;
 		break;
-	default:
+	default :
 		error_nolog_set("Invalid index mode.\n");
 		assert(0);
 		return -1;
@@ -968,15 +969,9 @@ adv_error vbeline_mode_generate(vbeline_video_mode* mode, const adv_crtc* crtc, 
 	return 0;
 }
 
-#define COMPARE(a, b) \
-	if (a < b) \
-		return -1; \
-	if (a > b) \
-		return 1;
-
 int vbeline_mode_compare(const vbeline_video_mode* a, const vbeline_video_mode* b)
 {
-	COMPARE(a->mode, b->mode);
+	ADV_COMPARE_RETURN(a->mode, b->mode);
 	return crtc_compare(&a->crtc, &b->crtc);
 }
 

@@ -10,12 +10,11 @@
 #include "driver.h"
 #include "fromance.h"
 
-
 static UINT8 selected_videoram;
-static UINT8 *local_videoram[2];
+static UINT8* local_videoram[2];
 
 static UINT8 selected_paletteram;
-static UINT8 *local_paletteram;
+static UINT8* local_paletteram;
 
 static int scrollx[2], scrolly[2];
 static UINT8 gfxreg;
@@ -23,19 +22,17 @@ static UINT8 flipscreen;
 
 static UINT8 crtc_register;
 static UINT8 crtc_data[0x10];
-static void *crtc_timer;
+static void* crtc_timer;
 
-static tilemap *bg_tilemap, *fg_tilemap;
-
+static tilemap* bg_tilemap, * fg_tilemap;
 
 static void crtc_interrupt_gen(int param);
 
-
-INLINE void get_fromance_tile_info(int tile_index,int layer)
+INLINE void get_fromance_tile_info(int tile_index, int layer)
 {
 	int tile = ((local_videoram[layer][0x0000 + tile_index] & 0x80) << 9) |
-				(local_videoram[layer][0x1000 + tile_index] << 8) |
-				local_videoram[layer][0x2000 + tile_index];
+		(local_videoram[layer][0x1000 + tile_index] << 8) |
+		local_videoram[layer][0x2000 + tile_index];
 	int color = local_videoram[layer][tile_index] & 0x7f;
 
 	SET_TILE_INFO(layer, tile, color, 0);
@@ -44,10 +41,10 @@ INLINE void get_fromance_tile_info(int tile_index,int layer)
 static void get_fromance_bg_tile_info(int tile_index) { get_fromance_tile_info(tile_index, 0); }
 static void get_fromance_fg_tile_info(int tile_index) { get_fromance_tile_info(tile_index, 1); }
 
-INLINE void get_nekkyoku_tile_info(int tile_index,int layer)
+INLINE void get_nekkyoku_tile_info(int tile_index, int layer)
 {
 	int tile = (local_videoram[layer][0x0000 + tile_index] << 8) |
-				local_videoram[layer][0x1000 + tile_index];
+		local_videoram[layer][0x1000 + tile_index];
 	int color = local_videoram[layer][tile_index + 0x2000] & 0x3f;
 
 	SET_TILE_INFO(layer, tile, color, 0);
@@ -56,13 +53,11 @@ INLINE void get_nekkyoku_tile_info(int tile_index,int layer)
 static void get_nekkyoku_bg_tile_info(int tile_index) { get_nekkyoku_tile_info(tile_index, 0); }
 static void get_nekkyoku_fg_tile_info(int tile_index) { get_nekkyoku_tile_info(tile_index, 1); }
 
-
-
-VIDEO_START( fromance )
+VIDEO_START(fromance)
 {
 	/* allocate tilemaps */
-	bg_tilemap = tilemap_create(get_fromance_bg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE,      8,4, 64,64);
-	fg_tilemap = tilemap_create(get_fromance_fg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8,4, 64,64);
+	bg_tilemap = tilemap_create(get_fromance_bg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 4, 64, 64);
+	fg_tilemap = tilemap_create(get_fromance_fg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 4, 64, 64);
 
 	/* allocate local videoram */
 	local_videoram[0] = auto_malloc(0x1000 * 3);
@@ -76,18 +71,18 @@ VIDEO_START( fromance )
 		return 1;
 
 	/* configure tilemaps */
-	tilemap_set_transparent_pen(fg_tilemap,15);
+	tilemap_set_transparent_pen(fg_tilemap, 15);
 
 	/* reset the timer */
 	crtc_timer = timer_alloc(crtc_interrupt_gen);
 	return 0;
 }
 
-VIDEO_START( nekkyoku )
+VIDEO_START(nekkyoku)
 {
 	/* allocate tilemaps */
-	bg_tilemap = tilemap_create(get_nekkyoku_bg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE,      8,4, 64,64);
-	fg_tilemap = tilemap_create(get_nekkyoku_fg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8,4, 64,64);
+	bg_tilemap = tilemap_create(get_nekkyoku_bg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 4, 64, 64);
+	fg_tilemap = tilemap_create(get_nekkyoku_fg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 4, 64, 64);
 
 	/* allocate local videoram */
 	local_videoram[0] = auto_malloc(0x1000 * 3);
@@ -101,16 +96,14 @@ VIDEO_START( nekkyoku )
 		return 1;
 
 	/* configure tilemaps */
-	tilemap_set_transparent_pen(fg_tilemap,15);
+	tilemap_set_transparent_pen(fg_tilemap, 15);
 
 	/* reset the timer */
 	crtc_timer = timer_alloc(crtc_interrupt_gen);
 	return 0;
 }
 
-
-
-WRITE8_HANDLER( fromance_gfxreg_w )
+WRITE8_HANDLER(fromance_gfxreg_w)
 {
 	static int flipscreen_old = -1;
 
@@ -119,24 +112,20 @@ WRITE8_HANDLER( fromance_gfxreg_w )
 	selected_videoram = (~data >> 1) & 1;
 	selected_paletteram = (data >> 6) & 1;
 
-	if (flipscreen != flipscreen_old)
-	{
+	if (flipscreen != flipscreen_old) {
 		flipscreen_old = flipscreen;
 		tilemap_set_flip(ALL_TILEMAPS, flipscreen ? (TILEMAP_FLIPX | TILEMAP_FLIPY) : 0);
 	}
 }
 
-
-
-READ8_HANDLER( fromance_paletteram_r )
+READ8_HANDLER(fromance_paletteram_r)
 {
 	/* adjust for banking and read */
 	offset |= selected_paletteram << 11;
 	return local_paletteram[offset];
 }
 
-
-WRITE8_HANDLER( fromance_paletteram_w )
+WRITE8_HANDLER(fromance_paletteram_w)
 {
 	int palword;
 	int r, g, b;
@@ -148,8 +137,8 @@ WRITE8_HANDLER( fromance_paletteram_w )
 	/* compute R,G,B */
 	palword = (local_paletteram[offset | 1] << 8) | local_paletteram[offset & ~1];
 	r = (palword >> 10) & 0x1f;
-	g = (palword >>  5) & 0x1f;
-	b = (palword >>  0) & 0x1f;
+	g = (palword >> 5) & 0x1f;
+	b = (palword >> 0) & 0x1f;
 
 	/* up to 8 bits */
 	r = (r << 3) | (r >> 2);
@@ -158,63 +147,51 @@ WRITE8_HANDLER( fromance_paletteram_w )
 	palette_set_color(offset / 2, r, g, b);
 }
 
-
-
-READ8_HANDLER( fromance_videoram_r )
+READ8_HANDLER(fromance_videoram_r)
 {
 	return local_videoram[selected_videoram][offset];
 }
 
-
-WRITE8_HANDLER( fromance_videoram_w )
+WRITE8_HANDLER(fromance_videoram_w)
 {
 	local_videoram[selected_videoram][offset] = data;
 	tilemap_mark_tile_dirty(selected_videoram ? fg_tilemap : bg_tilemap, offset & 0x0fff);
 }
 
-
-
-WRITE8_HANDLER( fromance_scroll_w )
+WRITE8_HANDLER(fromance_scroll_w)
 {
-	if (flipscreen)
-	{
-		switch (offset)
-		{
-			case 0:
-				scrollx[1] = (data + (((gfxreg & 0x08) >> 3) * 0x100) - 0x159);
-				break;
-			case 1:
-				scrolly[1] = (data + (((gfxreg & 0x04) >> 2) * 0x100) - 0x10);
-				break;
-			case 2:
-				scrollx[0] = (data + (((gfxreg & 0x20) >> 5) * 0x100) - 0x159);
-				break;
-			case 3:
-				scrolly[0] = (data + (((gfxreg & 0x10) >> 4) * 0x100) - 0x10);
-				break;
+	if (flipscreen) {
+		switch (offset) {
+		case 0 :
+			scrollx[1] = (data + (((gfxreg & 0x08) >> 3) * 0x100) - 0x159);
+			break;
+		case 1 :
+			scrolly[1] = (data + (((gfxreg & 0x04) >> 2) * 0x100) - 0x10);
+			break;
+		case 2 :
+			scrollx[0] = (data + (((gfxreg & 0x20) >> 5) * 0x100) - 0x159);
+			break;
+		case 3 :
+			scrolly[0] = (data + (((gfxreg & 0x10) >> 4) * 0x100) - 0x10);
+			break;
 		}
-	}
-	else
-	{
-		switch (offset)
-		{
-			case 0:
-				scrollx[1] = (data + (((gfxreg & 0x08) >> 3) * 0x100) - 0x1f7);
-				break;
-			case 1:
-				scrolly[1] = (data + (((gfxreg & 0x04) >> 2) * 0x100) - 0xfa);
-				break;
-			case 2:
-				scrollx[0] = (data + (((gfxreg & 0x20) >> 5) * 0x100) - 0x1f7);
-				break;
-			case 3:
-				scrolly[0] = (data + (((gfxreg & 0x10) >> 4) * 0x100) - 0xfa);
-				break;
+	} else {
+		switch (offset) {
+		case 0 :
+			scrollx[1] = (data + (((gfxreg & 0x08) >> 3) * 0x100) - 0x1f7);
+			break;
+		case 1 :
+			scrolly[1] = (data + (((gfxreg & 0x04) >> 2) * 0x100) - 0xfa);
+			break;
+		case 2 :
+			scrollx[0] = (data + (((gfxreg & 0x20) >> 5) * 0x100) - 0x1f7);
+			break;
+		case 3 :
+			scrolly[0] = (data + (((gfxreg & 0x10) >> 4) * 0x100) - 0xfa);
+			break;
 		}
 	}
 }
-
-
 
 static void crtc_interrupt_gen(int param)
 {
@@ -223,46 +200,39 @@ static void crtc_interrupt_gen(int param)
 		timer_adjust(crtc_timer, TIME_IN_HZ(Machine->drv->frames_per_second * param), 0, TIME_IN_HZ(Machine->drv->frames_per_second * param));
 }
 
-
-WRITE8_HANDLER( fromance_crtc_data_w )
+WRITE8_HANDLER(fromance_crtc_data_w)
 {
 	crtc_data[crtc_register] = data;
 
-	switch (crtc_register)
-	{
-		/* only register we know about.... */
-		case 0x0b:
-			timer_adjust(crtc_timer, cpu_getscanlinetime(Machine->visible_area.max_y + 1), (data > 0x80) ? 2 : 1, 0);
-			break;
+	switch (crtc_register) {
+	/* only register we know about.... */
+	case 0x0b :
+		timer_adjust(crtc_timer, cpu_getscanlinetime(Machine->visible_area.max_y + 1), (data > 0x80) ? 2 : 1, 0);
+		break;
 
-		default:
-			logerror("CRTC register %02X = %02X\n", crtc_register, data & 0xff);
-			break;
+	default :
+		logerror("CRTC register %02X = %02X\n", crtc_register, data & 0xff);
+		break;
 	}
 }
 
-
-WRITE8_HANDLER( fromance_crtc_register_w )
+WRITE8_HANDLER(fromance_crtc_register_w)
 {
 	crtc_register = data;
 }
 
-
-
-static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int draw_priority)
+static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect, int draw_priority)
 {
-	static const UINT8 zoomtable[16] = { 0,7,14,20,25,30,34,38,42,46,49,52,54,57,59,61 };
+	static const UINT8 zoomtable[16] = { 0, 7, 14, 20, 25, 30, 34, 38, 42, 46, 49, 52, 54, 57, 59, 61 };
 	int offs;
 
 	/* draw the sprites */
-	for (offs = 0; offs < spriteram_size; offs += 8)
-	{
+	for (offs = 0; offs < spriteram_size; offs += 8) {
 		int data2 = spriteram[offs + 4] | (spriteram[offs + 5] << 8);
 		int priority = (data2 >> 4) & 1;
 
 		/* turns out the sprites are the same as in aerofgt.c */
-		if ((data2 & 0x80) && priority == draw_priority)
-		{
+		if ((data2 & 0x80) && priority == draw_priority) {
 			int data0 = spriteram[offs + 0] | (spriteram[offs + 1] << 8);
 			int data1 = spriteram[offs + 2] | (spriteram[offs + 3] << 8);
 			int data3 = spriteram[offs + 6] | (spriteram[offs + 7] << 8);
@@ -288,87 +258,78 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int dra
 			if (y > Machine->visible_area.max_y) y -= 0x200;
 
 			/* normal case */
-			if (!xflip && !yflip)
-			{
+			if (!xflip && !yflip) {
 				for (yt = 0; yt < ytiles; yt++)
 					for (xt = 0; xt < xtiles; xt++, code++)
 						if (!zoomed)
 							drawgfx(bitmap, Machine->gfx[2], code, color, 0, 0,
-									x + xt * 16, y + yt * 16, cliprect, TRANSPARENCY_PEN, 15);
+								x + xt * 16, y + yt * 16, cliprect, TRANSPARENCY_PEN, 15);
 						else
 							drawgfxzoom(bitmap, Machine->gfx[2], code, color, 0, 0,
-									x + xt * xzoom, y + yt * yzoom, cliprect, TRANSPARENCY_PEN, 15,
-									0x1000 * xzoom, 0x1000 * yzoom);
+								x + xt * xzoom, y + yt * yzoom, cliprect, TRANSPARENCY_PEN, 15,
+								0x1000 * xzoom, 0x1000 * yzoom);
 			}
-
 			/* xflipped case */
-			else if (xflip && !yflip)
-			{
+			else if (xflip && !yflip) {
 				for (yt = 0; yt < ytiles; yt++)
 					for (xt = 0; xt < xtiles; xt++, code++)
 						if (!zoomed)
 							drawgfx(bitmap, Machine->gfx[2], code, color, 1, 0,
-									x + (xtiles - 1 - xt) * 16, y + yt * 16, cliprect, TRANSPARENCY_PEN, 15);
+								x + (xtiles - 1 - xt) * 16, y + yt * 16, cliprect, TRANSPARENCY_PEN, 15);
 						else
 							drawgfxzoom(bitmap, Machine->gfx[2], code, color, 1, 0,
-									x + (xtiles - 1 - xt) * xzoom, y + yt * yzoom, cliprect, TRANSPARENCY_PEN, 15,
-									0x1000 * xzoom, 0x1000 * yzoom);
+								x + (xtiles - 1 - xt) * xzoom, y + yt * yzoom, cliprect, TRANSPARENCY_PEN, 15,
+								0x1000 * xzoom, 0x1000 * yzoom);
 			}
-
 			/* yflipped case */
-			else if (!xflip && yflip)
-			{
+			else if (!xflip && yflip) {
 				for (yt = 0; yt < ytiles; yt++)
 					for (xt = 0; xt < xtiles; xt++, code++)
 						if (!zoomed)
 							drawgfx(bitmap, Machine->gfx[2], code, color, 0, 1,
-									x + xt * 16, y + (ytiles - 1 - yt) * 16, cliprect, TRANSPARENCY_PEN, 15);
+								x + xt * 16, y + (ytiles - 1 - yt) * 16, cliprect, TRANSPARENCY_PEN, 15);
 						else
 							drawgfxzoom(bitmap, Machine->gfx[2], code, color, 0, 1,
-									x + xt * xzoom, y + (ytiles - 1 - yt) * yzoom, cliprect, TRANSPARENCY_PEN, 15,
-									0x1000 * xzoom, 0x1000 * yzoom);
+								x + xt * xzoom, y + (ytiles - 1 - yt) * yzoom, cliprect, TRANSPARENCY_PEN, 15,
+								0x1000 * xzoom, 0x1000 * yzoom);
 			}
-
 			/* x & yflipped case */
-			else
-			{
+			else {
 				for (yt = 0; yt < ytiles; yt++)
 					for (xt = 0; xt < xtiles; xt++, code++)
 						if (!zoomed)
 							drawgfx(bitmap, Machine->gfx[2], code, color, 1, 1,
-									x + (xtiles - 1 - xt) * 16, y + (ytiles - 1 - yt) * 16, cliprect, TRANSPARENCY_PEN, 15);
+								x + (xtiles - 1 - xt) * 16, y + (ytiles - 1 - yt) * 16, cliprect, TRANSPARENCY_PEN, 15);
 						else
 							drawgfxzoom(bitmap, Machine->gfx[2], code, color, 1, 1,
-									x + (xtiles - 1 - xt) * xzoom, y + (ytiles - 1 - yt) * yzoom, cliprect, TRANSPARENCY_PEN, 15,
-									0x1000 * xzoom, 0x1000 * yzoom);
+								x + (xtiles - 1 - xt) * xzoom, y + (ytiles - 1 - yt) * yzoom, cliprect, TRANSPARENCY_PEN, 15,
+								0x1000 * xzoom, 0x1000 * yzoom);
 			}
 		}
 	}
 }
 
-
-
-VIDEO_UPDATE( fromance )
+VIDEO_UPDATE(fromance)
 {
 	tilemap_set_scrollx(bg_tilemap, 0, scrollx[0]);
 	tilemap_set_scrolly(bg_tilemap, 0, scrolly[0]);
 	tilemap_set_scrollx(fg_tilemap, 0, scrollx[1]);
 	tilemap_set_scrolly(fg_tilemap, 0, scrolly[1]);
 
-	tilemap_draw(bitmap,cliprect, bg_tilemap, 0, 0);
-	tilemap_draw(bitmap,cliprect, fg_tilemap, 0, 0);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
+	tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
 }
 
-
-VIDEO_UPDATE( pipedrm )
+VIDEO_UPDATE(pipedrm)
 {
 	/* there seems to be no logical mapping for the X scroll register -- maybe it's gone */
 	tilemap_set_scrolly(bg_tilemap, 0, scrolly[1]);
 	tilemap_set_scrolly(fg_tilemap, 0, scrolly[0]);
 
-	tilemap_draw(bitmap,cliprect, bg_tilemap, 0, 0);
-	tilemap_draw(bitmap,cliprect, fg_tilemap, 0, 0);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
+	tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
 
-	draw_sprites(bitmap,cliprect, 0);
-	draw_sprites(bitmap,cliprect, 1);
+	draw_sprites(bitmap, cliprect, 0);
+	draw_sprites(bitmap, cliprect, 1);
 }
+

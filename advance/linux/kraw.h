@@ -38,9 +38,11 @@
 
 #include "keydrv.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /**
  * Keyboard driver "raw".
@@ -48,9 +50,11 @@ extern "C" {
  */
 extern keyb_driver keyb_raw_driver;
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

@@ -8,7 +8,7 @@
 
 static UINT8 gfx_bank, palette_bank;
 
-static tilemap *bg_tilemap;
+static tilemap* bg_tilemap;
 
 /**
  * Convert the color PROMs into a more useable format.
@@ -28,17 +28,14 @@ static tilemap *bg_tilemap;
  *       -- 220 ohm resistor -- inverter  -- BLUE
  * bit 0 -- 470 ohm resistor -- inverter  -- BLUE
  */
-PALETTE_INIT( mario )
+PALETTE_INIT(mario)
 {
 	int i;
-	#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
-	#define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
+#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
+#define COLOR(gfxn, offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
 
-
-	for (i = 0;i < Machine->drv->total_colors;i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
-
+	for (i = 0; i < Machine->drv->total_colors; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
 		bit0 = (*color_prom >> 5) & 1;
@@ -55,60 +52,55 @@ PALETTE_INIT( mario )
 		bit1 = (*color_prom >> 1) & 1;
 		b = 255 - (0x55 * bit0 + 0xaa * bit1);
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 		color_prom++;
 	}
 
 	/* characters use the same palette as sprites, however characters */
 	/* use only colors 64-127 and 192-255. */
-	for (i = 0;i < 8;i++)
-	{
-		COLOR(0,4*i) = 8*i + 64;
-		COLOR(0,4*i+1) = 8*i+1 + 64;
-		COLOR(0,4*i+2) = 8*i+2 + 64;
-		COLOR(0,4*i+3) = 8*i+3 + 64;
+	for (i = 0; i < 8; i++) {
+		COLOR(0, 4 * i) = 8 * i + 64;
+		COLOR(0, 4 * i + 1) = 8 * i + 1 + 64;
+		COLOR(0, 4 * i + 2) = 8 * i + 2 + 64;
+		COLOR(0, 4 * i + 3) = 8 * i + 3 + 64;
 	}
-	for (i = 0;i < 8;i++)
-	{
-		COLOR(0,4*i+8*4) = 8*i + 192;
-		COLOR(0,4*i+8*4+1) = 8*i+1 + 192;
-		COLOR(0,4*i+8*4+2) = 8*i+2 + 192;
-		COLOR(0,4*i+8*4+3) = 8*i+3 + 192;
+	for (i = 0; i < 8; i++) {
+		COLOR(0, 4 * i + 8 * 4) = 8 * i + 192;
+		COLOR(0, 4 * i + 8 * 4 + 1) = 8 * i + 1 + 192;
+		COLOR(0, 4 * i + 8 * 4 + 2) = 8 * i + 2 + 192;
+		COLOR(0, 4 * i + 8 * 4 + 3) = 8 * i + 3 + 192;
 	}
 
 	/* sprites */
-	for (i = 0;i < TOTAL_COLORS(1);i++)
-		COLOR(1,i) = i;
+	for (i = 0; i < TOTAL_COLORS(1); i++)
+		COLOR(1, i) = i;
 }
 
-WRITE8_HANDLER( mario_videoram_w )
+WRITE8_HANDLER(mario_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( mario_gfxbank_w )
+WRITE8_HANDLER(mario_gfxbank_w)
 {
-	if (gfx_bank != (data & 0x01))
-	{
+	if (gfx_bank != (data & 0x01)) {
 		gfx_bank = data & 0x01;
 		tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
 	}
 }
 
-WRITE8_HANDLER( mario_palettebank_w )
+WRITE8_HANDLER(mario_palettebank_w)
 {
-	if (palette_bank != (data & 0x01))
-	{
+	if (palette_bank != (data & 0x01)) {
 		palette_bank = data & 0x01;
 		tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
 	}
 }
 
-WRITE8_HANDLER( mario_scroll_w )
+WRITE8_HANDLER(mario_scroll_w)
 {
 	tilemap_set_scrolly(bg_tilemap, 0, data + 17);
 }
@@ -121,12 +113,12 @@ static void get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
-VIDEO_START( mario )
+VIDEO_START(mario)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_OPAQUE, 8, 8, 32, 32);
+			TILEMAP_OPAQUE, 8, 8, 32, 32);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	state_save_register_global(gfx_bank);
@@ -135,26 +127,25 @@ VIDEO_START( mario )
 	return 0;
 }
 
-static void mario_draw_sprites( mame_bitmap *bitmap )
+static void mario_draw_sprites(mame_bitmap* bitmap)
 {
 	int offs;
 
-	for (offs = 0;offs < spriteram_size;offs += 4)
-	{
-		if (spriteram[offs])
-		{
-			drawgfx(bitmap,Machine->gfx[1],
-					spriteram[offs + 2],
-					(spriteram[offs + 1] & 0x0f) + 16 * palette_bank,
-					spriteram[offs + 1] & 0x80,spriteram[offs + 1] & 0x40,
-					spriteram[offs + 3] - 8,240 - spriteram[offs] + 8,
-					&Machine->visible_area,TRANSPARENCY_PEN,0);
+	for (offs = 0; offs < spriteram_size; offs += 4) {
+		if (spriteram[offs]) {
+			drawgfx(bitmap, Machine->gfx[1],
+				spriteram[offs + 2],
+				(spriteram[offs + 1] & 0x0f) + 16 * palette_bank,
+				spriteram[offs + 1] & 0x80, spriteram[offs + 1] & 0x40,
+				spriteram[offs + 3] - 8, 240 - spriteram[offs] + 8,
+				&Machine->visible_area, TRANSPARENCY_PEN, 0);
 		}
 	}
 }
 
-VIDEO_UPDATE( mario )
+VIDEO_UPDATE(mario)
 {
 	tilemap_draw(bitmap, &Machine->visible_area, bg_tilemap, 0, 0);
 	mario_draw_sprites(bitmap);
 }
+

@@ -61,7 +61,7 @@ void sound_signal(void);
 
 #define DEFAULT_TEXT_MODE "default_text"
 
-extern adv_mode the_default_mode;  /* Default video mode */
+extern adv_mode the_default_mode; /* Default video mode */
 extern int the_default_mode_flag; /* Default video mode set */
 
 unsigned text_size_x(void);

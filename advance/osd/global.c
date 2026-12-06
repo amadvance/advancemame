@@ -347,26 +347,26 @@ static void config_customize_difficulty(struct advance_global_context* context, 
 
 	/* get the list of names */
 	switch (context->config.difficulty) {
-	case DIFFICULTY_NONE:
+	case DIFFICULTY_NONE :
 		/* nothing to do */
 		return;
-	case DIFFICULTY_EASIEST:
+	case DIFFICULTY_EASIEST :
 		names = NAME_EASIEST;
 		names_secondary = NAME_EASY;
 		break;
-	case DIFFICULTY_EASY:
+	case DIFFICULTY_EASY :
 		names = NAME_EASY;
 		names_secondary = 0;
 		break;
-	case DIFFICULTY_MEDIUM:
+	case DIFFICULTY_MEDIUM :
 		names = NAME_MEDIUM;
 		names_secondary = NAME_EASY;
 		break;
-	case DIFFICULTY_HARD:
+	case DIFFICULTY_HARD :
 		names = NAME_HARD;
 		names_secondary = 0;
 		break;
-	case DIFFICULTY_HARDEST:
+	case DIFFICULTY_HARDEST :
 		names = NAME_HARDEST;
 		names_secondary = NAME_HARD;
 		break;
@@ -402,19 +402,19 @@ static void config_customize_difficulty(struct advance_global_context* context, 
 	if (!level) {
 		unsigned n = end - begin;
 		switch (context->config.difficulty) {
-		case DIFFICULTY_EASIEST:
+		case DIFFICULTY_EASIEST :
 			level = begin;
 			break;
-		case DIFFICULTY_EASY:
+		case DIFFICULTY_EASY :
 			level = begin + n / 4;
 			break;
-		case DIFFICULTY_MEDIUM:
+		case DIFFICULTY_MEDIUM :
 			level = begin + n * 2 / 4;
 			break;
-		case DIFFICULTY_HARD:
+		case DIFFICULTY_HARD :
 			level = begin + n * 3 / 4;
 			break;
-		case DIFFICULTY_HARDEST:
+		case DIFFICULTY_HARDEST :
 			level = end - 1;
 			break;
 		}
@@ -487,7 +487,6 @@ static void config_customize_freeplay(struct advance_global_context* context, in
 		log_std(("emu:global: freeplay dip switch set\n"));
 	}
 }
-
 
 /**
  * User customization of the cocktail dipswitch.
@@ -1109,17 +1108,17 @@ static void config_save_switchport(input_port_entry* def, input_port_entry* curr
 	log_debug(("global: config_save_switchport()\n"));
 
 	switch (current->type) {
-	case IPT_DIPSWITCH_NAME:
+	case IPT_DIPSWITCH_NAME :
 		tag = "input_dipswitch";
 		type = IPT_DIPSWITCH_SETTING;
 		break;
 #ifdef MESS
-	case IPT_CONFIG_NAME:
+	case IPT_CONFIG_NAME :
 		tag = "input_configswitch";
 		type = IPT_CONFIG_SETTING;
 		break;
 #endif
-	default:
+	default :
 		log_std(("WARNING:global: unknown switchport %d\n", current->type));
 		return;
 	}
@@ -1202,7 +1201,7 @@ void osd_config_save_default(input_port_default_entry* backup, input_port_defaul
 
 		if (i->name != 0) {
 			switch (type) {
-			default:
+			default :
 				for (k = glue_port_seq_begin(type); k != glue_port_seq_end(type); ++k) {
 					config_save_seqport_default(j, i, glue_port_seqtype(type, k));
 				}
@@ -1229,11 +1228,11 @@ void osd_config_save(input_port_entry* backup, input_port_entry* list)
 
 		if (input_port_active(i)) {
 			switch (type) {
-			case IPT_DIPSWITCH_NAME:
-			case IPT_CONFIG_NAME:
+			case IPT_DIPSWITCH_NAME :
+			case IPT_CONFIG_NAME :
 				config_save_switchport(j, i);
 				break;
-			default:
+			default :
 				if (analog) {
 					config_save_analogport(j, i);
 				}

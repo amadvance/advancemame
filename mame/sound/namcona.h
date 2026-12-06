@@ -4,8 +4,9 @@
 #define _NAMCONA_
 
 struct NAMCONAinterface {
-    void *memory_base;
-    int metadata_offset;
+	void* memory_base;
+	int metadata_offset;
 };
 
 #endif
+

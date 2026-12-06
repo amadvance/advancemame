@@ -8,84 +8,73 @@
 #include "cpu/tms34010/tms34010.h"
 #include "lethalj.h"
 
-
-#define BLITTER_SOURCE_WIDTH		1024
-#define BLITTER_DEST_WIDTH			512
-#define BLITTER_DEST_HEIGHT			512
-
+#define BLITTER_SOURCE_WIDTH 1024
+#define BLITTER_DEST_WIDTH 512
+#define BLITTER_DEST_HEIGHT 512
 
 static UINT16 blitter_data[8];
 
-static UINT16 *screenram;
+static UINT16* screenram;
 static UINT8 vispage;
-static UINT16 *blitter_base;
+static UINT16* blitter_base;
 static int blitter_rows;
 
 static UINT16 gunx, guny;
 static UINT8 blank_palette;
 
-
-
 /**
  * Compute X/Y coordinates
  */
-INLINE void get_crosshair_xy(int player, int *x, int *y)
+INLINE void get_crosshair_xy(int player, int* x, int* y)
 {
 	*x = ((readinputport(2 + player * 2) & 0xff) * Machine->drv->screen_width) / 255;
 	*y = ((readinputport(3 + player * 2) & 0xff) * Machine->drv->screen_height) / 255;
 }
 
-
-
-READ16_HANDLER( lethalj_gun_r )
+READ16_HANDLER(lethalj_gun_r)
 {
 	UINT16 result = 0;
 	int beamx, beamy;
 
-	switch (offset)
-	{
-		case 4:
-		case 5:
-			/* latch the crosshair position */
-			get_crosshair_xy(offset - 4, &beamx, &beamy);
-			gunx = beamx;
-			guny = beamy;
-			blank_palette = 1;
-			break;
+	switch (offset) {
+	case 4 :
+	case 5 :
+		/* latch the crosshair position */
+		get_crosshair_xy(offset - 4, &beamx, &beamy);
+		gunx = beamx;
+		guny = beamy;
+		blank_palette = 1;
+		break;
 
-		case 6:
-			result = gunx/2;
-			break;
+	case 6 :
+		result = gunx / 2;
+		break;
 
-		case 7:
-			result = guny + 4;
-			break;
+	case 7 :
+		result = guny + 4;
+		break;
 	}
 	return result;
 }
 
-
-
 static int has_guns;
 
-VIDEO_START( lethalj )
+VIDEO_START(lethalj)
 {
-	const input_port_entry *port;
+	const input_port_entry* port;
 
 	/* allocate video RAM for screen */
 	screenram = auto_malloc(BLITTER_DEST_WIDTH * BLITTER_DEST_HEIGHT * sizeof(screenram[0]));
 
 	/* predetermine blitter info */
-	blitter_base = (UINT16 *)memory_region(REGION_GFX1);
-	blitter_rows = memory_region_length(REGION_GFX1) / (2*BLITTER_SOURCE_WIDTH);
+	blitter_base = (UINT16*)memory_region(REGION_GFX1);
+	blitter_rows = memory_region_length(REGION_GFX1) / (2 * BLITTER_SOURCE_WIDTH);
 	vispage = 0;
 
 	has_guns = 0;
-	if (Machine->input_ports)
-	{
+	if (Machine->input_ports) {
 		for (port = Machine->input_ports; port->type != IPT_END; port++)
-			if (port->type == IPT_LIGHTGUN_X)
-			{
+			if (port->type == IPT_LIGHTGUN_X) {
 				has_guns = 1;
 				break;
 			}
@@ -94,14 +83,10 @@ VIDEO_START( lethalj )
 	return 0;
 }
 
-
-
 static void gen_ext1_int(int param)
 {
 	cpunum_set_input_line(0, 0, ASSERT_LINE);
 }
-
-
 
 static void do_blit(void)
 {
@@ -114,20 +99,17 @@ static void do_blit(void)
 	int y;
 
 	/* loop over Y coordinates */
-	for (y = 0; y <= height; y++, srcy++, dsty++)
-	{
+	for (y = 0; y <= height; y++, srcy++, dsty++) {
 		/* clip in Y */
-		if (dsty >= 0 && dsty < BLITTER_DEST_HEIGHT/2)
-		{
-			UINT16 *source = blitter_base + (srcy % blitter_rows) * BLITTER_SOURCE_WIDTH;
-			UINT16 *dest = screenram + (dsty + (vispage ^ 1) * 256) * BLITTER_DEST_WIDTH;
+		if (dsty >= 0 && dsty < BLITTER_DEST_HEIGHT / 2) {
+			UINT16* source = blitter_base + (srcy % blitter_rows) * BLITTER_SOURCE_WIDTH;
+			UINT16* dest = screenram + (dsty + (vispage ^ 1) * 256) * BLITTER_DEST_WIDTH;
 			int sx = srcx;
 			int dx = dstx;
 			int x;
 
 			/* loop over X coordinates */
-			for (x = 0; x <= width; x++, sx++, dx++)
-			{
+			for (x = 0; x <= width; x++, sx++, dx++) {
 				dx &= 0x1ff;
 				int pix = source[sx & 0x3ff];
 				if (pix)
@@ -137,16 +119,13 @@ static void do_blit(void)
 	}
 }
 
-
-
-WRITE16_HANDLER( lethalj_blitter_w )
+WRITE16_HANDLER(lethalj_blitter_w)
 {
 	/* combine the data */
 	COMBINE_DATA(&blitter_data[offset]);
 
 	/* blit on a write to offset 7, and signal an IRQ */
-	if (offset == 7)
-	{
+	if (offset == 7) {
 		if (blitter_data[6] == 2 && blitter_data[7] == 2)
 			vispage ^= 1;
 		else
@@ -154,15 +133,12 @@ WRITE16_HANDLER( lethalj_blitter_w )
 
 		timer_set(TIME_IN_HZ(32000000) * (double)((blitter_data[5] + 1) * (blitter_data[7] + 1)), 0, gen_ext1_int);
 	}
-
 	/* clear the IRQ on offset 0 */
 	else if (offset == 0)
 		cpunum_set_input_line(0, 0, CLEAR_LINE);
 }
 
-
-
-VIDEO_UPDATE( lethalj )
+VIDEO_UPDATE(lethalj)
 {
 	int beamx, beamy;
 
@@ -171,20 +147,17 @@ VIDEO_UPDATE( lethalj )
 		fillbitmap(bitmap, 0x7fff, cliprect);
 
 	/* otherwise, blit from screenram */
-	else
-	{
+	else {
 		int x, y;
-		for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-		{
-			UINT16 *source = screenram + (y + vispage * 256) * BLITTER_DEST_WIDTH + cliprect->min_x;
-			UINT16 *dest = (UINT16 *)bitmap->base + y * bitmap->rowpixels + cliprect->min_x;
+		for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
+			UINT16* source = screenram + (y + vispage * 256) * BLITTER_DEST_WIDTH + cliprect->min_x;
+			UINT16* dest = (UINT16*)bitmap->base + y * bitmap->rowpixels + cliprect->min_x;
 			for (x = cliprect->min_x; x <= cliprect->max_x; x++)
 				*dest++ = *source++ & 0x7fff;
 		}
 	}
 
-	if (has_guns)
-	{
+	if (has_guns) {
 		/* draw player 1's crosshair */
 		get_crosshair_xy(0, &beamx, &beamy);
 		draw_crosshair(bitmap, beamx, beamy, cliprect, 0);
@@ -197,3 +170,4 @@ VIDEO_UPDATE( lethalj )
 	if (cliprect->max_y == Machine->visible_area.max_y)
 		blank_palette = 0;
 }
+

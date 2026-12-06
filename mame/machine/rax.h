@@ -16,13 +16,13 @@
 #include "sound/dmadac.h"
 
 static int rax_cpu;
-static UINT8 *rax_rom;
+static UINT8* rax_rom;
 static UINT32 rax_rom_mask;
-static UINT32 *rax_program;
+static UINT32* rax_program;
 static UINT16 rax_ram[5][0x2000], rax_regs[32], rax_latch;
 static int rax_bank, rax_rombank, rax_overlay, rax_pf;
 static int rax_ireg, rax_base, rax_size, rax_inc;
-static mame_timer *rax_dma_timer, *rax_audio_timer;
+static mame_timer* rax_dma_timer, * rax_audio_timer;
 
 static READ16_HANDLER(rax_ram_r)
 {
@@ -52,21 +52,18 @@ static WRITE16_HANDLER(rax_control_w)
 	COMBINE_DATA(&rax_regs[offset]);
 	if (offset == 1 || offset == 2 || offset == 4) rax_regs[offset] &= 0x3fff;
 	if (offset == 3) rax_regs[3] &= 0xff0f;
-	if (offset == 4)
-	{
+	if (offset == 4) {
 		UINT32 address = ((rax_regs[3] >> 8) << 14) | rax_regs[2];
 		int count = rax_regs[4], type = rax_regs[3] & 3;
 		int direction = rax_regs[3] & 4;
 		int i;
-		for (i = 0; i < count; i++)
-		{
+		for (i = 0; i < count; i++) {
 			UINT32 location = (rax_rombank * 0x400000 + address) & rax_rom_mask;
 			UINT32 value = rax_rom[location];
 			int width = type == 0 ? 3 : type == 1 ? 2 : 1;
 			int j;
 			for (j = 1; j < width; j++) value = (value << 8) | rax_rom[(location + j) & rax_rom_mask];
-			if (!direction)
-			{
+			if (!direction) {
 				if (type == 0) program_write_dword_32le((rax_regs[1] & 0x3fff) * 4, value);
 				else data_write_word_16le((rax_regs[1] & 0x3fff) * 2, type == 2 ? value << 8 : value);
 			}
@@ -75,8 +72,7 @@ static WRITE16_HANDLER(rax_control_w)
 		}
 		timer_adjust(rax_dma_timer, TIME_IN_HZ(16670000) * count, address, 0);
 	}
-	if ((offset == 19 && !(data & 2)) || (offset == 31 && !(data & 0x1000)))
-	{
+	if ((offset == 19 && !(data & 2)) || (offset == 31 && !(data & 0x1000))) {
 		timer_adjust(rax_audio_timer, TIME_NEVER, 0, 0);
 		dmadac_enable(0, 2, 0);
 	}
@@ -86,9 +82,18 @@ static READ16_HANDLER(rax_host_r)
 	cpunum_set_input_line(rax_cpu, ADSP2181_IRQL0, CLEAR_LINE);
 	return rax_latch;
 }
-static WRITE16_HANDLER(rax_host_w) { rax_pf = 0; }
-static WRITE16_HANDLER(rax_bank_w) { rax_bank = data & 3; }
-static WRITE16_HANDLER(rax_rombank_w) { rax_rombank = data & 3; }
+static WRITE16_HANDLER(rax_host_w)
+{
+	rax_pf = 0;
+}
+static WRITE16_HANDLER(rax_bank_w)
+{
+	rax_bank = data & 3;
+}
+static WRITE16_HANDLER(rax_rombank_w)
+{
+	rax_rombank = data & 3;
+}
 
 /**
  * A command from the host; the latch holds one word and NBA Jam Extreme writes each
@@ -131,8 +136,7 @@ static void rax_tx(int port, INT32 data)
 	frequency = 16670000.0 / ((rax_regs[21] + 1) * 16);
 	dmadac_set_frequency(0, 2, frequency);
 	dmadac_enable(0, 2, 1);
-	if (rax_inc > 0 && rax_size)
-	{
+	if (rax_inc > 0 && rax_size) {
 		period = rax_size / (frequency * 8 * rax_inc);
 		timer_adjust(rax_audio_timer, period, 0, period);
 	}
@@ -143,7 +147,7 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START(rax_data_map, ADDRESS_SPACE_DATA, 16)
 	AM_RANGE(0x0000, 0x1fff) AM_READWRITE(rax_ram_r, rax_ram_w)
 	AM_RANGE(0x2000, 0x3fdf) AM_RAM
-	AM_RANGE(0x3fe0, 0x3fff) AM_READWRITE(rax_control_r, rax_control_w)
+		AM_RANGE(0x3fe0, 0x3fff) AM_READWRITE(rax_control_r, rax_control_w)
 ADDRESS_MAP_END
 static ADDRESS_MAP_START(rax_io_map, ADDRESS_SPACE_IO, 16)
 	AM_RANGE(0x0000, 0x0000) AM_WRITE(rax_bank_w)
@@ -169,9 +173,9 @@ static void rax_reset(void)
 	rax_bank = rax_rombank = rax_overlay = 0;
 	rax_pf = 1;
 	for (i = 0; i < 32; i++)
-		rax_program[i] = (rax_rom[i*3] << 16) | (rax_rom[i*3+1] << 8) | rax_rom[i*3+2];
-	cpunum_set_info_fct(rax_cpu, CPUINFO_PTR_ADSP2100_TX_HANDLER, (genf *)rax_tx);
-	cpunum_set_info_fct(rax_cpu, CPUINFO_PTR_ADSP2100_DMOVLAY_HANDLER, (genf *)rax_dmovlay);
+		rax_program[i] = (rax_rom[i * 3] << 16) | (rax_rom[i * 3 + 1] << 8) | rax_rom[i * 3 + 2];
+	cpunum_set_info_fct(rax_cpu, CPUINFO_PTR_ADSP2100_TX_HANDLER, (genf*)rax_tx);
+	cpunum_set_info_fct(rax_cpu, CPUINFO_PTR_ADSP2100_DMOVLAY_HANDLER, (genf*)rax_dmovlay);
 	timer_adjust(rax_dma_timer, TIME_NEVER, 0, 0);
 	timer_adjust(rax_audio_timer, TIME_NEVER, 0, 0);
 }
@@ -185,3 +189,4 @@ static MACHINE_DRIVER_START(rax)
 	MDRV_SOUND_ADD(DMADAC, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 1.0)
 MACHINE_DRIVER_END
+

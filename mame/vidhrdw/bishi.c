@@ -13,7 +13,7 @@
 
 static int layer_colorbase[4], layerpri[4];
 
-static void bishi_tile_callback(int layer, int *code, int *color)
+static void bishi_tile_callback(int layer, int* code, int* color)
 {
 
 	*color = layer_colorbase[layer] + ((*color & 0xf0));
@@ -31,13 +31,13 @@ VIDEO_START(bishi)
 	K056832_set_LayerAssociation(0);
 
 	K056832_set_LayerOffset(0, -2, 0);
-	K056832_set_LayerOffset(1,  2, 0);
-	K056832_set_LayerOffset(2,  4, 0);
-	K056832_set_LayerOffset(3,  6, 0);
+	K056832_set_LayerOffset(1, 2, 0);
+	K056832_set_LayerOffset(2, 4, 0);
+	K056832_set_LayerOffset(3, 6, 0);
 
 	/* the 55555 is set to "0x10, 0x11, 0x12, 0x13", but these values are almost correct... */
 	layer_colorbase[0] = 0x00;
-	layer_colorbase[1] = 0x40;	/* this one is wrong */
+	layer_colorbase[1] = 0x40; /* this one is wrong */
 	layer_colorbase[2] = 0x80;
 	layer_colorbase[3] = 0xc0;
 	return 0;
@@ -46,9 +46,9 @@ VIDEO_START(bishi)
 /**
  * Useful function to sort the three tile layers by priority order
  */
-static void sortlayers(int *layer,int *pri)
+static void sortlayers(int* layer, int* pri)
 {
-#define SWAP(a,b) \
+#define SWAP(a, b) \
 	if (pri[a] < pri[b]) \
 	{ \
 		int t; \
@@ -56,12 +56,12 @@ static void sortlayers(int *layer,int *pri)
 		t = layer[a]; layer[a] = layer[b]; layer[b] = t; \
 	}
 
-	SWAP(0,1)
-	SWAP(0,2)
-	SWAP(0,3)
-	SWAP(1,2)
-	SWAP(1,3)
-	SWAP(2,3)
+	SWAP(0, 1)
+	SWAP(0, 2)
+	SWAP(0, 3)
+	SWAP(1, 2)
+	SWAP(1, 3)
+	SWAP(2, 3)
 }
 
 VIDEO_UPDATE(bishi)
@@ -73,21 +73,19 @@ VIDEO_UPDATE(bishi)
 	K054338_update_all_shadows();
 	K054338_fill_backcolor(bitmap, 0);
 
-	for (i = 0; i < 4; i++)
-	{
+	for (i = 0; i < 4; i++) {
 		layers[i] = i;
 		layerpri[i] = K055555_read_register(pris[i]);
 	}
 
 	sortlayers(layers, layerpri);
 
-	fillbitmap(priority_bitmap,0,cliprect);
+	fillbitmap(priority_bitmap, 0, cliprect);
 
-	for (i = 0; i < 4; i++)
-	{
-		if (K055555_read_register(K55_INPUT_ENABLES) & enables[layers[i]])
-		{
-			K056832_tilemap_draw(bitmap, cliprect, layers[i], 0, 1<<i);
+	for (i = 0; i < 4; i++) {
+		if (K055555_read_register(K55_INPUT_ENABLES) & enables[layers[i]]) {
+			K056832_tilemap_draw(bitmap, cliprect, layers[i], 0, 1 << i);
 		}
 	}
 }
+

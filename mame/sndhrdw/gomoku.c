@@ -10,48 +10,41 @@
 #include "streams.h"
 #include "sound/custom.h"
 
-
 /* 4 voices max */
 #define MAX_VOICES 4
-
 
 static const int samplerate = 48000;
 static const int defgain = 48;
 
-
 /* this structure defines the parameters for a channel */
-typedef struct
-{
+typedef struct {
 	int channel;
 	int frequency;
 	int counter;
 	int volume;
-	const unsigned char *wave;
+	const unsigned char* wave;
 	int oneshotplaying;
 } sound_channel;
 
-
 /* globals available to everyone */
-UINT8 *gomoku_soundregs1;
-UINT8 *gomoku_soundregs2;
+UINT8* gomoku_soundregs1;
+UINT8* gomoku_soundregs2;
 
 /* data about the sound system */
 static sound_channel channel_list[MAX_VOICES];
-static sound_channel *last_channel;
+static sound_channel* last_channel;
 
 /* global sound parameters */
-static const unsigned char *sound_rom;
+static const unsigned char* sound_rom;
 static int num_voices;
 static int sound_enable;
-static sound_stream *stream;
+static sound_stream* stream;
 
 /* mixer tables and internal buffers */
-static INT16 *mixer_table;
-static INT16 *mixer_lookup;
-static short *mixer_buffer;
-static short *mixer_buffer_2;
-
-
+static INT16* mixer_table;
+static INT16* mixer_lookup;
+static short* mixer_buffer;
+static short* mixer_buffer_2;
 
 /**
  * Build a table to divide by the number of voices; gain is specified as gain*16
@@ -70,8 +63,7 @@ static int make_mixer_table(int voices, int gain)
 	mixer_lookup = mixer_table + (128 * voices);
 
 	/* fill in the table - 16 bit case */
-	for (i = 0; i < count; i++)
-	{
+	for (i = 0; i < count; i++) {
 		int val = i * gain * 16 / voices;
 		if (val > 32767) val = 32767;
 		mixer_lookup[ i] = val;
@@ -81,21 +73,19 @@ static int make_mixer_table(int voices, int gain)
 	return 0;
 }
 
-
 /**
  * Generate sound to the mix buffer in mono
  */
-static void gomoku_update_mono(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int length)
+static void gomoku_update_mono(void* param, stream_sample_t** inputs, stream_sample_t** outputs, int length)
 {
-	stream_sample_t *buffer = outputs[0];
-	sound_channel *voice;
-	short *mix;
+	stream_sample_t* buffer = outputs[0];
+	sound_channel* voice;
+	short* mix;
 	int offs;
 	int i, ch;
 
 	/* if no sound, we're done */
-	if (sound_enable == 0)
-	{
+	if (sound_enable == 0) {
 		memset(buffer, 0, length * sizeof(*buffer));
 		return;
 	}
@@ -104,49 +94,41 @@ static void gomoku_update_mono(void *param, stream_sample_t **inputs, stream_sam
 	memset(mixer_buffer, 0, length * sizeof(short));
 
 	/* loop over each voice and add its contribution */
-	for (ch = 0, voice = channel_list; voice < last_channel; ch++, voice++)
-	{
+	for (ch = 0, voice = channel_list; voice < last_channel; ch++, voice++) {
 		int f = 16 * voice->frequency;
 		int v = voice->volume;
 
 		/* only update if we have non-zero volume and frequency */
-		if (v && f)
-		{
-			const unsigned char *w = voice->wave;
+		if (v && f) {
+			const unsigned char* w = voice->wave;
 			int c = voice->counter;
 
 			mix = mixer_buffer;
 
 			/* add our contribution */
-			for (i = 0; i < length; i++)
-			{
+			for (i = 0; i < length; i++) {
 				c += f;
 
-				if (ch < 3)
-				{
+				if (ch < 3) {
 					offs = (c >> 15) & 0x3f;
 
 					/* use full byte, first the high 4 bits, then the low 4 bits */
 					if (offs & 1)
-						*mix++ += ((w[offs>>1] & 0x0f) - 8) * v;
+						*mix++ += ((w[offs >> 1] & 0x0f) - 8) * v;
 					else
-						*mix++ += (((w[offs>>1]>>4) & 0x0f) - 8) * v;
-				}
-				else
-				{
+						*mix++ += (((w[offs >> 1] >> 4) & 0x0f) - 8) * v;
+				} else {
 					offs = (c >> 15);
-					if (w[offs>>1] == 0xff)
-					{
-							voice->oneshotplaying = 0;
+					if (w[offs >> 1] == 0xff) {
+						voice->oneshotplaying = 0;
 					}
 
-					if (voice->oneshotplaying)
-					{
+					if (voice->oneshotplaying) {
 						/* use full byte, first the high 4 bits, then the low 4 bits */
 						if (offs & 1)
-							*mix++ += ((w[offs>>1] & 0x0f) - 8) * v;
+							*mix++ += ((w[offs >> 1] & 0x0f) - 8) * v;
 						else
-							*mix++ += (((w[offs>>1]>>4) & 0x0f) - 8) * v;
+							*mix++ += (((w[offs >> 1] >> 4) & 0x0f) - 8) * v;
 					}
 				}
 
@@ -162,11 +144,9 @@ static void gomoku_update_mono(void *param, stream_sample_t **inputs, stream_sam
 		*buffer++ = mixer_lookup[*mix++];
 }
 
-
-
-void *gomoku_sh_start(int clock, const struct CustomSound_interface *config)
+void* gomoku_sh_start(int clock, const struct CustomSound_interface* config)
 {
-	sound_channel *voice;
+	sound_channel* voice;
 	int ch;
 
 	/* get stream channels */
@@ -191,8 +171,7 @@ void *gomoku_sh_start(int clock, const struct CustomSound_interface *config)
 	sound_enable = 1;
 
 	/* reset all the voices */
-	for (ch = 0, voice = channel_list; voice < last_channel; ch++, voice++)
-	{
+	for (ch = 0, voice = channel_list; voice < last_channel; ch++, voice++) {
 		voice->channel = ch;
 		voice->frequency = 0;
 		voice->counter = 0;
@@ -204,10 +183,9 @@ void *gomoku_sh_start(int clock, const struct CustomSound_interface *config)
 	return auto_malloc(1);
 }
 
-
-WRITE8_HANDLER( gomoku_sound1_w )
+WRITE8_HANDLER(gomoku_sound1_w)
 {
-	sound_channel *voice;
+	sound_channel* voice;
 	int base;
 	int ch;
 
@@ -218,8 +196,7 @@ WRITE8_HANDLER( gomoku_sound1_w )
 	gomoku_soundregs1[offset] = data;
 
 	/* recompute all the voice parameters */
-	for (ch = 0, base = 0, voice = channel_list; voice < channel_list + 3; ch++, voice++, base += 8)
-	{
+	for (ch = 0, base = 0, voice = channel_list; voice < channel_list + 3; ch++, voice++, base += 8) {
 		voice->channel = ch;
 		voice->frequency = gomoku_soundregs1[0x02 + base] & 0x0f;
 		voice->frequency = voice->frequency * 16 + ((gomoku_soundregs1[0x01 + base]) & 0x0f);
@@ -228,9 +205,9 @@ WRITE8_HANDLER( gomoku_sound1_w )
 	}
 }
 
-WRITE8_HANDLER( gomoku_sound2_w )
+WRITE8_HANDLER(gomoku_sound2_w)
 {
-	sound_channel *voice;
+	sound_channel* voice;
 	int base;
 	int ch;
 
@@ -241,23 +218,21 @@ WRITE8_HANDLER( gomoku_sound2_w )
 	gomoku_soundregs2[offset] = data;
 
 	/* recompute all the voice parameters */
-	for (ch = 0, base = 0, voice = channel_list; voice < channel_list + 3; ch++, voice++, base += 8)
-	{
+	for (ch = 0, base = 0, voice = channel_list; voice < channel_list + 3; ch++, voice++, base += 8) {
 		voice->channel = ch;
 		voice->volume = gomoku_soundregs2[0x06 + base] & 0x0f;
 		voice->oneshotplaying = 0;
 	}
 
-	if (offset == 0x1d)
-	{
+	if (offset == 0x1d) {
 		voice = &channel_list[3];
 		voice->channel = 3;
 
 		/* oneshot frequency is hand tune... */
 		if ((gomoku_soundregs2[0x1d] & 0x0f) < 0x0c)
-			voice->frequency = 3000 / 16;			/* ichi, ni, san, yon, go */
+			voice->frequency = 3000 / 16; /* ichi, ni, san, yon, go */
 		else
-			voice->frequency = 8000 / 16;			/* shoot */
+			voice->frequency = 8000 / 16; /* shoot */
 
 		voice->volume = 8;
 		voice->wave = &sound_rom[(0x100 * (gomoku_soundregs2[0x1d] & 0x0f))];
@@ -269,3 +244,4 @@ WRITE8_HANDLER( gomoku_sound2_w )
 			voice->oneshotplaying = 0;
 	}
 }
+

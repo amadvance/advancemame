@@ -86,8 +86,8 @@
 UINT32* stv_vdp2_regs;
 UINT32* stv_vdp2_vram;
 /* this won't be used in the end .. */
-UINT8*  stv_vdp2_vram_dirty_8x8x4;
-UINT8*  stv_vdp2_vram_dirty_8x8x8;
+UINT8* stv_vdp2_vram_dirty_8x8x4;
+UINT8* stv_vdp2_vram_dirty_8x8x8;
 
 static UINT8* stv_vdp2_gfx_decode;
 extern UINT8* stv_vdp1_gfx_decode;
@@ -95,14 +95,14 @@ extern UINT8* stv_vdp1_gfx_decode;
 static int stv_vdp2_render_rbg0;
 
 UINT32* stv_vdp2_cram;
-extern void video_update_vdp1(mame_bitmap *bitmap, const rectangle *cliprect);
-extern int stv_vdp1_start ( void );
+extern void video_update_vdp1(mame_bitmap* bitmap, const rectangle* cliprect);
+extern int stv_vdp1_start(void);
 static void stv_vdp2_dynamic_res_change(void);
 static void stv_vdp2_fade_effects(void);
 static void refresh_palette_data(void);
-static int stv_vdp2_window_process(int x,int y);
-static int stv_vdp2_apply_window_on_layer(rectangle *cliprect);
-static mame_bitmap *stv_vdp2_roz_bitmap[2];
+static int stv_vdp2_window_process(int x, int y);
+static int stv_vdp2_apply_window_on_layer(rectangle* cliprect);
+static mame_bitmap* stv_vdp2_roz_bitmap[2];
 
 #ifdef MAME_DEBUG
 #define LOG_VDP2 1
@@ -161,13 +161,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_TVMD 	((stv_vdp2_regs[0x000/4] >> 16)&0x0000ffff)
+#define STV_VDP2_TVMD ((stv_vdp2_regs[0x000 / 4] >> 16) & 0x0000ffff)
 
-	#define STV_VDP2_DISP   ((STV_VDP2_TVMD & 0x8000) >> 15)
-	#define STV_VDP2_BDCLMD	((STV_VDP2_TVMD & 0x0100) >> 8)
-	#define STV_VDP2_LSMD 	((STV_VDP2_TVMD & 0x00c0) >> 6)
-	#define STV_VDP2_VRES 	((STV_VDP2_TVMD & 0x0030) >> 4)
-	#define STV_VDP2_HRES 	((STV_VDP2_TVMD & 0x0007) >> 0)
+#define STV_VDP2_DISP ((STV_VDP2_TVMD & 0x8000) >> 15)
+#define STV_VDP2_BDCLMD ((STV_VDP2_TVMD & 0x0100) >> 8)
+#define STV_VDP2_LSMD ((STV_VDP2_TVMD & 0x00c0) >> 6)
+#define STV_VDP2_VRES ((STV_VDP2_TVMD & 0x0030) >> 4)
+#define STV_VDP2_HRES ((STV_VDP2_TVMD & 0x0007) >> 0)
 
 /*
  * 180002 - r/w - EXTEN - External Signal Enable Register
@@ -196,9 +196,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_VRSIZE ((stv_vdp2_regs[0x004/4] >> 0)&0x0000ffff)
+#define STV_VDP2_VRSIZE ((stv_vdp2_regs[0x004 / 4] >> 0) & 0x0000ffff)
 
-	#define STV_VDP2_VRAMSZ ((STV_VDP2_VRSIZE & 0x8000) >> 15)
+#define STV_VDP2_VRAMSZ ((STV_VDP2_VRSIZE & 0x8000) >> 15)
 
 /*
  * 180008 - r/o - HCNT - H-Counter
@@ -209,7 +209,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_HCNT ((stv_vdp2_regs[0x008/4] >> 16)&0x000003ff)
+#define STV_VDP2_HCNT ((stv_vdp2_regs[0x008 / 4] >> 16) & 0x000003ff)
 
 /*
  * 18000A - r/o - VCNT - V-Counter
@@ -220,7 +220,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_VCNT ((stv_vdp2_regs[0x008/4] >> 0)&0x000003ff)
+#define STV_VDP2_VCNT ((stv_vdp2_regs[0x008 / 4] >> 0) & 0x000003ff)
 
 /*
  * 18000C - RESERVED
@@ -240,15 +240,14 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_RAMCTL ((stv_vdp2_regs[0x00c/4] >> 0)&0x0000ffff)
+#define STV_VDP2_RAMCTL ((stv_vdp2_regs[0x00c / 4] >> 0) & 0x0000ffff)
 
-	#define STV_VDP2_CRKTE ((STV_VDP2_RAMCTL & 0x8000) >> 15)
-	#define STV_VDP2_CRMD  ((STV_VDP2_RAMCTL & 0x3000) >> 12)
-	#define STV_VDP2_RDBSB1	((STV_VDP2_RAMCTL & 0x00c0) >> 6)
-	#define STV_VDP2_RDBSB0 ((STV_VDP2_RAMCTL & 0x0030) >> 4)
-	#define STV_VDP2_RDBSA1	((STV_VDP2_RAMCTL & 0x000c) >> 2)
-	#define STV_VDP2_RDBSA0	((STV_VDP2_RAMCTL & 0x0003) >> 0)
-
+#define STV_VDP2_CRKTE ((STV_VDP2_RAMCTL & 0x8000) >> 15)
+#define STV_VDP2_CRMD ((STV_VDP2_RAMCTL & 0x3000) >> 12)
+#define STV_VDP2_RDBSB1 ((STV_VDP2_RAMCTL & 0x00c0) >> 6)
+#define STV_VDP2_RDBSB0 ((STV_VDP2_RAMCTL & 0x0030) >> 4)
+#define STV_VDP2_RDBSA1 ((STV_VDP2_RAMCTL & 0x000c) >> 2)
+#define STV_VDP2_RDBSA0 ((STV_VDP2_RAMCTL & 0x0003) >> 0)
 
 /*
  * 180010 - r/w - -CYCA0L - VRAM CYCLE PATTERN (BANK A0)
@@ -259,7 +258,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_CYCA0L	((stv_vdp2_regs[0x010/4] >> 16)&0x0000ffff)
+#define STV_VDP2_CYCA0L ((stv_vdp2_regs[0x010 / 4] >> 16) & 0x0000ffff)
 
 /*
  * 180012 - r/w - -CYCA0U - VRAM CYCLE PATTERN (BANK A0)
@@ -270,7 +269,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_CYCA0U	((stv_vdp2_regs[0x10/4] >> 0)&0x0000ffff)
+#define STV_VDP2_CYCA0U ((stv_vdp2_regs[0x10 / 4] >> 0) & 0x0000ffff)
 
 /*
  * 180014 - r/w - -CYCA1L - VRAM CYCLE PATTERN (BANK A1)
@@ -281,7 +280,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_CYCA1L	((stv_vdp2_regs[0x014/4] >> 16)&0x0000ffff)
+#define STV_VDP2_CYCA1L ((stv_vdp2_regs[0x014 / 4] >> 16) & 0x0000ffff)
 
 /*
  * 180016 - r/w - -CYCA1U - VRAM CYCLE PATTERN (BANK A1)
@@ -292,7 +291,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_CYCA1U	((stv_vdp2_regs[0x14/4] >> 0)&0x0000ffff)
+#define STV_VDP2_CYCA1U ((stv_vdp2_regs[0x14 / 4] >> 0) & 0x0000ffff)
 
 /*
  * 180018 - r/w - -CYCB0L - VRAM CYCLE PATTERN (BANK B0)
@@ -303,7 +302,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_CYCA2L	((stv_vdp2_regs[0x018/4] >> 16)&0x0000ffff)
+#define STV_VDP2_CYCA2L ((stv_vdp2_regs[0x018 / 4] >> 16) & 0x0000ffff)
 
 /*
  * 18001A - r/w - -CYCB0U - VRAM CYCLE PATTERN (BANK B0)
@@ -314,7 +313,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_CYCA2U	((stv_vdp2_regs[0x18/4] >> 0)&0x0000ffff)
+#define STV_VDP2_CYCA2U ((stv_vdp2_regs[0x18 / 4] >> 0) & 0x0000ffff)
 
 /*
  * 18001C - r/w - -CYCB1L - VRAM CYCLE PATTERN (BANK B1)
@@ -325,7 +324,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_CYCA3L	((stv_vdp2_regs[0x01c/4] >> 16)&0x0000ffff)
+#define STV_VDP2_CYCA3L ((stv_vdp2_regs[0x01c / 4] >> 16) & 0x0000ffff)
 
 /*
  * 18001E - r/w - -CYCB1U - VRAM CYCLE PATTERN (BANK B1)
@@ -336,7 +335,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_CYCA3U	((stv_vdp2_regs[0x1c/4] >> 0)&0x0000ffff)
+#define STV_VDP2_CYCA3U ((stv_vdp2_regs[0x1c / 4] >> 0) & 0x0000ffff)
 
 /*
  * 180020 - r/w - BGON - SCREEN DISPLAY ENABLE
@@ -350,24 +349,24 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_BGON ((stv_vdp2_regs[0x020/4] >> 16)&0x0000ffff)
+#define STV_VDP2_BGON ((stv_vdp2_regs[0x020 / 4] >> 16) & 0x0000ffff)
 
-	/* NxOn - Layer Enable Register */
-	#define STV_VDP2_xxON ((STV_VDP2_BGON & 0x001f) >> 0) /* to see if anything is enabled */
+/* NxOn - Layer Enable Register */
+#define STV_VDP2_xxON ((STV_VDP2_BGON & 0x001f) >> 0) /* to see if anything is enabled */
 
-	#define STV_VDP2_N0ON ((STV_VDP2_BGON & 0x0001) >> 0) /* N0On = NBG0 Enable */
-	#define STV_VDP2_N1ON ((STV_VDP2_BGON & 0x0002) >> 1) /* N1On = NBG1 Enable */
-	#define STV_VDP2_N2ON ((STV_VDP2_BGON & 0x0004) >> 2) /* N2On = NBG2 Enable */
-	#define STV_VDP2_N3ON ((STV_VDP2_BGON & 0x0008) >> 3) /* N3On = NBG3 Enable */
-	#define STV_VDP2_R0ON ((STV_VDP2_BGON & 0x0010) >> 4) /* R0On = RBG0 Enable */
-	#define STV_VDP2_R1ON ((STV_VDP2_BGON & 0x0020) >> 5) /* R1On = RBG1 Enable */
+#define STV_VDP2_N0ON ((STV_VDP2_BGON & 0x0001) >> 0) /* N0On = NBG0 Enable */
+#define STV_VDP2_N1ON ((STV_VDP2_BGON & 0x0002) >> 1) /* N1On = NBG1 Enable */
+#define STV_VDP2_N2ON ((STV_VDP2_BGON & 0x0004) >> 2) /* N2On = NBG2 Enable */
+#define STV_VDP2_N3ON ((STV_VDP2_BGON & 0x0008) >> 3) /* N3On = NBG3 Enable */
+#define STV_VDP2_R0ON ((STV_VDP2_BGON & 0x0010) >> 4) /* R0On = RBG0 Enable */
+#define STV_VDP2_R1ON ((STV_VDP2_BGON & 0x0020) >> 5) /* R1On = RBG1 Enable */
 
-	/* NxTPON - Transparency Pen Enable Registers */
-	#define STV_VDP2_N0TPON ((STV_VDP2_BGON & 0x0100) >> 8) /*  N0TPON = NBG0 Draw Transparent Pen (as solid) /or/ RBG1 Draw Transparent Pen */
-	#define STV_VDP2_N1TPON ((STV_VDP2_BGON & 0x0200) >> 9) /*  N1TPON = NBG1 Draw Transparent Pen (as solid) /or/ EXBG Draw Transparent Pen */
-	#define STV_VDP2_N2TPON ((STV_VDP2_BGON & 0x0400) >> 10)/*  N2TPON = NBG2 Draw Transparent Pen (as solid) */
-	#define STV_VDP2_N3TPON ((STV_VDP2_BGON & 0x0800) >> 11)/*  N3TPON = NBG3 Draw Transparent Pen (as solid) */
-	#define STV_VDP2_R0TPON ((STV_VDP2_BGON & 0x1000) >> 12)/*  R0TPON = RBG0 Draw Transparent Pen (as solid) */
+/* NxTPON - Transparency Pen Enable Registers */
+#define STV_VDP2_N0TPON ((STV_VDP2_BGON & 0x0100) >> 8) /*  N0TPON = NBG0 Draw Transparent Pen (as solid) /or/ RBG1 Draw Transparent Pen */
+#define STV_VDP2_N1TPON ((STV_VDP2_BGON & 0x0200) >> 9) /*  N1TPON = NBG1 Draw Transparent Pen (as solid) /or/ EXBG Draw Transparent Pen */
+#define STV_VDP2_N2TPON ((STV_VDP2_BGON & 0x0400) >> 10) /*  N2TPON = NBG2 Draw Transparent Pen (as solid) */
+#define STV_VDP2_N3TPON ((STV_VDP2_BGON & 0x0800) >> 11) /*  N3TPON = NBG3 Draw Transparent Pen (as solid) */
+#define STV_VDP2_R0TPON ((STV_VDP2_BGON & 0x1000) >> 12) /*  R0TPON = RBG0 Draw Transparent Pen (as solid) */
 
 /*
  * 180022 - MZCTL - Mosaic Control
@@ -378,13 +377,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *        \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_MZCTL ((stv_vdp2_regs[0x020/4] >> 0)&0x0000ffff)
+#define STV_VDP2_MZCTL ((stv_vdp2_regs[0x020 / 4] >> 0) & 0x0000ffff)
 
-	#define STV_VDP2_R0MZE ((STV_VDP2_MZCTL & 0x0010) >> 4)
-	#define STV_VDP2_N3MZE ((STV_VDP2_MZCTL & 0x0008) >> 3)
-	#define STV_VDP2_N2MZE ((STV_VDP2_MZCTL & 0x0004) >> 2)
-	#define STV_VDP2_N1MZE ((STV_VDP2_MZCTL & 0x0002) >> 1)
-	#define STV_VDP2_N0MZE ((STV_VDP2_MZCTL & 0x0001) >> 0)
+#define STV_VDP2_R0MZE ((STV_VDP2_MZCTL & 0x0010) >> 4)
+#define STV_VDP2_N3MZE ((STV_VDP2_MZCTL & 0x0008) >> 3)
+#define STV_VDP2_N2MZE ((STV_VDP2_MZCTL & 0x0004) >> 2)
+#define STV_VDP2_N1MZE ((STV_VDP2_MZCTL & 0x0002) >> 1)
+#define STV_VDP2_N0MZE ((STV_VDP2_MZCTL & 0x0001) >> 0)
 
 /*
  * 180024 - Special Function Code Select
@@ -399,7 +398,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *        \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_CHCTLA ((stv_vdp2_regs[0x028/4] >> 16)&0x0000ffff)
+#define STV_VDP2_CHCTLA ((stv_vdp2_regs[0x028 / 4] >> 16) & 0x0000ffff)
 
 /*
  * N0CHCNx  NBG0 (or RGB1) Colour Depth
@@ -412,7 +411,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  * 110 - invalid
  * 111 - invalid
  */
-	#define STV_VDP2_N0CHCN ((STV_VDP2_CHCTLA & 0x0070) >> 4)
+#define STV_VDP2_N0CHCN ((STV_VDP2_CHCTLA & 0x0070) >> 4)
 
 /*
  * N0BMSZx - NBG0 Bitmap Size *guessed*
@@ -421,21 +420,21 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  * 10 - 1024 x 256
  * 11 - 1024 x 512
  */
-	#define STV_VDP2_N0BMSZ ((STV_VDP2_CHCTLA & 0x000c) >> 2)
+#define STV_VDP2_N0BMSZ ((STV_VDP2_CHCTLA & 0x000c) >> 2)
 
 /*
  * N0BMEN - NBG0 Bitmap Enable
  * 0 - use cell mode
  * 1 - use bitmap mode
  */
-	#define STV_VDP2_N0BMEN ((STV_VDP2_CHCTLA & 0x0002) >> 1)
+#define STV_VDP2_N0BMEN ((STV_VDP2_CHCTLA & 0x0002) >> 1)
 
 /*
  * N0CHSZ - NBG0 Character (Tile) Size
  * 0 - 1 cell  x 1 cell  (8x8)
  * 1 - 2 cells x 2 cells (16x16)
  */
-	#define STV_VDP2_N0CHSZ ((STV_VDP2_CHCTLA & 0x0001) >> 0)
+#define STV_VDP2_N0CHSZ ((STV_VDP2_CHCTLA & 0x0001) >> 0)
 
 /*
  * N1CHCNx - NBG1 (or EXB1) Colour Depth
@@ -444,7 +443,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  * 10 - 2048 Colours
  * 11 - 32768 Colours (RGB5)
  */
-	#define STV_VDP2_N1CHCN ((STV_VDP2_CHCTLA & 0x3000) >> 12)
+#define STV_VDP2_N1CHCN ((STV_VDP2_CHCTLA & 0x3000) >> 12)
 
 /*
  * N1BMSZx - NBG1 Bitmap Size *guessed*
@@ -453,21 +452,21 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  * 10 - 1024 x 256
  * 11 - 1024 x 512
  */
-	#define STV_VDP2_N1BMSZ ((STV_VDP2_CHCTLA & 0x0c00) >> 10)
+#define STV_VDP2_N1BMSZ ((STV_VDP2_CHCTLA & 0x0c00) >> 10)
 
 /*
  * N1BMEN - NBG1 Bitmap Enable
  * 0 - use cell mode
  * 1 - use bitmap mode
  */
-	#define STV_VDP2_N1BMEN ((STV_VDP2_CHCTLA & 0x0200) >> 9)
+#define STV_VDP2_N1BMEN ((STV_VDP2_CHCTLA & 0x0200) >> 9)
 
 /*
  * N1CHSZ - NBG1 Character (Tile) Size
  * 0 - 1 cell  x 1 cell  (8x8)
  * 1 - 2 cells x 2 cells (16x16)
  */
-	#define STV_VDP2_N1CHSZ ((STV_VDP2_CHCTLA & 0x0100) >> 8)
+#define STV_VDP2_N1CHSZ ((STV_VDP2_CHCTLA & 0x0100) >> 8)
 
 /*
  * 18002A - CHCTLB - Character Control (NBG2, NBG1, RBG0)
@@ -478,8 +477,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *        \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_CHCTLB ((stv_vdp2_regs[0x028/4] >> 0)&0x0000ffff)
-
+#define STV_VDP2_CHCTLB ((stv_vdp2_regs[0x028 / 4] >> 0) & 0x0000ffff)
 
 /*
  * R0CHCNx  RBG0  Colour Depth
@@ -492,34 +490,33 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  * 110 - invalid
  * 111 - invalid
  */
-	#define STV_VDP2_R0CHCN ((STV_VDP2_CHCTLB & 0x7000) >> 12)
+#define STV_VDP2_R0CHCN ((STV_VDP2_CHCTLB & 0x7000) >> 12)
 
 /*
  * R0BMSZx - RBG0 Bitmap Size *guessed*
  * 00 - 512 x 256
  * 01 - 512 x 512
  */
-	#define STV_VDP2_R0BMSZ ((STV_VDP2_CHCTLB & 0x0400) >> 10)
+#define STV_VDP2_R0BMSZ ((STV_VDP2_CHCTLB & 0x0400) >> 10)
 
 /*
  * R0BMEN - RBG0 Bitmap Enable
  * 0 - use cell mode
  * 1 - use bitmap mode
  */
-	#define STV_VDP2_R0BMEN ((STV_VDP2_CHCTLB & 0x0200) >> 9)
+#define STV_VDP2_R0BMEN ((STV_VDP2_CHCTLB & 0x0200) >> 9)
 
 /*
  * R0CHSZ - NBG0 Character (Tile) Size
  * 0 - 1 cell  x 1 cell  (8x8)
  * 1 - 2 cells x 2 cells (16x16)
  */
-	#define STV_VDP2_R0CHSZ ((STV_VDP2_CHCTLB & 0x0100) >> 8)
+#define STV_VDP2_R0CHSZ ((STV_VDP2_CHCTLB & 0x0100) >> 8)
 
-	#define STV_VDP2_N3CHCN ((STV_VDP2_CHCTLB & 0x0020) >> 5)
-	#define STV_VDP2_N3CHSZ ((STV_VDP2_CHCTLB & 0x0010) >> 4)
-	#define STV_VDP2_N2CHCN ((STV_VDP2_CHCTLB & 0x0002) >> 1)
-	#define STV_VDP2_N2CHSZ ((STV_VDP2_CHCTLB & 0x0001) >> 0)
-
+#define STV_VDP2_N3CHCN ((STV_VDP2_CHCTLB & 0x0020) >> 5)
+#define STV_VDP2_N3CHSZ ((STV_VDP2_CHCTLB & 0x0010) >> 4)
+#define STV_VDP2_N2CHCN ((STV_VDP2_CHCTLB & 0x0002) >> 1)
+#define STV_VDP2_N2CHSZ ((STV_VDP2_CHCTLB & 0x0001) >> 0)
 
 /*
  * 18002C - BMPNA - Bitmap Palette Number (NBG0, NBG1)
@@ -530,10 +527,10 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *        \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_BMPNA ((stv_vdp2_regs[0x02c/4] >> 16)&0x0000ffff)
+#define STV_VDP2_BMPNA ((stv_vdp2_regs[0x02c / 4] >> 16) & 0x0000ffff)
 
-	#define STV_VDP2_N1BMP ((STV_VDP2_BMPNA & 0x0700) >> 8)
-	#define STV_VDP2_N0BMP ((STV_VDP2_BMPNA & 0x0007) >> 0)
+#define STV_VDP2_N1BMP ((STV_VDP2_BMPNA & 0x0700) >> 8)
+#define STV_VDP2_N0BMP ((STV_VDP2_BMPNA & 0x0007) >> 0)
 
 /*
  * 18002E - Bitmap Palette Number (RBG0)
@@ -544,9 +541,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_BMPNB ((stv_vdp2_regs[0x02c/4] >> 16)&0x0000ffff)
+#define STV_VDP2_BMPNB ((stv_vdp2_regs[0x02c / 4] >> 16) & 0x0000ffff)
 
-	#define STV_VDP2_R0BMP ((STV_VDP2_BMPNB & 0x0007) >> 0)
+#define STV_VDP2_R0BMP ((STV_VDP2_BMPNB & 0x0007) >> 0)
 
 /*
  * 180030 - PNCN0 - Pattern Name Control (NBG0)
@@ -557,33 +554,33 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_PNCN0 ((stv_vdp2_regs[0x030/4] >> 16)&0x0000ffff)
+#define STV_VDP2_PNCN0 ((stv_vdp2_regs[0x030 / 4] >> 16) & 0x0000ffff)
 
 /*
  * Pattern Data Size
  * 0 = 2 bytes
  * 1 = 1 byte
  */
-	#define STV_VDP2_N0PNB  ((STV_VDP2_PNCN0 & 0x8000) >> 15)
+#define STV_VDP2_N0PNB ((STV_VDP2_PNCN0 & 0x8000) >> 15)
 
 /*
  * Character Number Supplement (in 1 byte mode)
  * 0 = Character Number = 10bits + 2bits for flip
  * 1 = Character Number = 12 bits, no flip
  */
-	#define STV_VDP2_N0CNSM ((STV_VDP2_PNCN0 & 0x4000) >> 14)
+#define STV_VDP2_N0CNSM ((STV_VDP2_PNCN0 & 0x4000) >> 14)
 
 /* NBG0 Special Priority Register (in 1 byte mode) */
-	#define STV_VDP2_N0SPR ((STV_VDP2_PNCN0 & 0x0200) >> 9)
+#define STV_VDP2_N0SPR ((STV_VDP2_PNCN0 & 0x0200) >> 9)
 
 /* NBG0 Special Colour Control Register (in 1 byte mode) */
-	#define STV_VDP2_N0SCC ((STV_VDP2_PNCN0 & 0x0100) >> 8)
+#define STV_VDP2_N0SCC ((STV_VDP2_PNCN0 & 0x0100) >> 8)
 
 /* Supplementary Palette Bits (in 1 byte mode) */
-	#define STV_VDP2_N0SPLT ((STV_VDP2_PNCN0 & 0x00e0) >> 5)
+#define STV_VDP2_N0SPLT ((STV_VDP2_PNCN0 & 0x00e0) >> 5)
 
 /* Supplementary Character Bits (in 1 byte mode) */
-	#define STV_VDP2_N0SPCN ((STV_VDP2_PNCN0 & 0x001f) >> 0)
+#define STV_VDP2_N0SPCN ((STV_VDP2_PNCN0 & 0x001f) >> 0)
 
 /*
  * 180032 - Pattern Name Control (NBG1)
@@ -594,34 +591,33 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_PNCN1 ((stv_vdp2_regs[0x030/4] >> 0)&0x0000ffff)
+#define STV_VDP2_PNCN1 ((stv_vdp2_regs[0x030 / 4] >> 0) & 0x0000ffff)
 
 /*
  * Pattern Data Size
  * 0 = 2 bytes
  * 1 = 1 byte
  */
-	#define STV_VDP2_N1PNB  ((STV_VDP2_PNCN1 & 0x8000) >> 15)
+#define STV_VDP2_N1PNB ((STV_VDP2_PNCN1 & 0x8000) >> 15)
 
 /*
  * Character Number Supplement (in 1 byte mode)
  * 0 = Character Number = 10bits + 2bits for flip
  * 1 = Character Number = 12 bits, no flip
  */
-	#define STV_VDP2_N1CNSM ((STV_VDP2_PNCN1 & 0x4000) >> 14)
+#define STV_VDP2_N1CNSM ((STV_VDP2_PNCN1 & 0x4000) >> 14)
 
 /* NBG0 Special Priority Register (in 1 byte mode) */
-	#define STV_VDP2_N1SPR ((STV_VDP2_PNCN1 & 0x0200) >> 9)
+#define STV_VDP2_N1SPR ((STV_VDP2_PNCN1 & 0x0200) >> 9)
 
 /* NBG0 Special Colour Control Register (in 1 byte mode) */
-	#define STV_VDP2_N1SCC ((STV_VDP2_PNCN1 & 0x0100) >> 8)
+#define STV_VDP2_N1SCC ((STV_VDP2_PNCN1 & 0x0100) >> 8)
 
 /* Supplementary Palette Bits (in 1 byte mode) */
-	#define STV_VDP2_N1SPLT ((STV_VDP2_PNCN1 & 0x00e0) >> 5)
+#define STV_VDP2_N1SPLT ((STV_VDP2_PNCN1 & 0x00e0) >> 5)
 
 /* Supplementary Character Bits (in 1 byte mode) */
-	#define STV_VDP2_N1SPCN ((STV_VDP2_PNCN1 & 0x001f) >> 0)
-
+#define STV_VDP2_N1SPCN ((STV_VDP2_PNCN1 & 0x001f) >> 0)
 
 /*
  * 180034 - Pattern Name Control (NBG2)
@@ -632,34 +628,33 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_PNCN2 ((stv_vdp2_regs[0x034/4] >> 16)&0x0000ffff)
+#define STV_VDP2_PNCN2 ((stv_vdp2_regs[0x034 / 4] >> 16) & 0x0000ffff)
 
 /*
  * Pattern Data Size
  * 0 = 2 bytes
  * 1 = 1 byte
  */
-	#define STV_VDP2_N2PNB  ((STV_VDP2_PNCN2 & 0x8000) >> 15)
+#define STV_VDP2_N2PNB ((STV_VDP2_PNCN2 & 0x8000) >> 15)
 
 /*
  * Character Number Supplement (in 1 byte mode)
  * 0 = Character Number = 10bits + 2bits for flip
  * 1 = Character Number = 12 bits, no flip
  */
-	#define STV_VDP2_N2CNSM ((STV_VDP2_PNCN2 & 0x4000) >> 14)
+#define STV_VDP2_N2CNSM ((STV_VDP2_PNCN2 & 0x4000) >> 14)
 
 /* NBG0 Special Priority Register (in 1 byte mode) */
-	#define STV_VDP2_N2SPR ((STV_VDP2_PNCN2 & 0x0200) >> 9)
+#define STV_VDP2_N2SPR ((STV_VDP2_PNCN2 & 0x0200) >> 9)
 
 /* NBG0 Special Colour Control Register (in 1 byte mode) */
-	#define STV_VDP2_N2SCC ((STV_VDP2_PNCN2 & 0x0100) >> 8)
+#define STV_VDP2_N2SCC ((STV_VDP2_PNCN2 & 0x0100) >> 8)
 
 /* Supplementary Palette Bits (in 1 byte mode) */
-	#define STV_VDP2_N2SPLT ((STV_VDP2_PNCN2 & 0x00e0) >> 5)
+#define STV_VDP2_N2SPLT ((STV_VDP2_PNCN2 & 0x00e0) >> 5)
 
 /* Supplementary Character Bits (in 1 byte mode) */
-	#define STV_VDP2_N2SPCN ((STV_VDP2_PNCN2 & 0x001f) >> 0)
-
+#define STV_VDP2_N2SPCN ((STV_VDP2_PNCN2 & 0x001f) >> 0)
 
 /*
  * 180036 - Pattern Name Control (NBG3)
@@ -670,34 +665,33 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_PNCN3 ((stv_vdp2_regs[0x034/4] >> 0)&0x0000ffff)
+#define STV_VDP2_PNCN3 ((stv_vdp2_regs[0x034 / 4] >> 0) & 0x0000ffff)
 
 /*
  * Pattern Data Size
  * 0 = 2 bytes
  * 1 = 1 byte
  */
-	#define STV_VDP2_N3PNB  ((STV_VDP2_PNCN3 & 0x8000) >> 15)
+#define STV_VDP2_N3PNB ((STV_VDP2_PNCN3 & 0x8000) >> 15)
 
 /*
  * Character Number Supplement (in 1 byte mode)
  * 0 = Character Number = 10bits + 2bits for flip
  * 1 = Character Number = 12 bits, no flip
  */
-	#define STV_VDP2_N3CNSM ((STV_VDP2_PNCN3 & 0x4000) >> 14)
+#define STV_VDP2_N3CNSM ((STV_VDP2_PNCN3 & 0x4000) >> 14)
 
 /* NBG0 Special Priority Register (in 1 byte mode) */
-	#define STV_VDP2_N3SPR ((STV_VDP2_PNCN3 & 0x0200) >> 9)
+#define STV_VDP2_N3SPR ((STV_VDP2_PNCN3 & 0x0200) >> 9)
 
 /* NBG0 Special Colour Control Register (in 1 byte mode) */
-	#define STV_VDP2_N3SCC ((STV_VDP2_PNCN3 & 0x0100) >> 8)
+#define STV_VDP2_N3SCC ((STV_VDP2_PNCN3 & 0x0100) >> 8)
 
 /* Supplementary Palette Bits (in 1 byte mode) */
-	#define STV_VDP2_N3SPLT ((STV_VDP2_PNCN3 & 0x00e0) >> 5)
+#define STV_VDP2_N3SPLT ((STV_VDP2_PNCN3 & 0x00e0) >> 5)
 
 /* Supplementary Character Bits (in 1 byte mode) */
-	#define STV_VDP2_N3SPCN ((STV_VDP2_PNCN3 & 0x001f) >> 0)
-
+#define STV_VDP2_N3SPCN ((STV_VDP2_PNCN3 & 0x001f) >> 0)
 
 /*
  * 180038 - Pattern Name Control (RBG0)
@@ -708,33 +702,33 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_PNCR ((stv_vdp2_regs[0x038/4] >> 16)&0x0000ffff)
+#define STV_VDP2_PNCR ((stv_vdp2_regs[0x038 / 4] >> 16) & 0x0000ffff)
 
 /*
  * Pattern Data Size
  * 0 = 2 bytes
  * 1 = 1 byte
  */
-	#define STV_VDP2_R0PNB  ((STV_VDP2_PNCR & 0x8000) >> 15)
+#define STV_VDP2_R0PNB ((STV_VDP2_PNCR & 0x8000) >> 15)
 
 /*
  * Character Number Supplement (in 1 byte mode)
  * 0 = Character Number = 10bits + 2bits for flip
  * 1 = Character Number = 12 bits, no flip
  */
-	#define STV_VDP2_R0CNSM ((STV_VDP2_PNCR & 0x4000) >> 14)
+#define STV_VDP2_R0CNSM ((STV_VDP2_PNCR & 0x4000) >> 14)
 
 /* NBG0 Special Priority Register (in 1 byte mode) */
-	#define STV_VDP2_R0SPR ((STV_VDP2_PNCR & 0x0200) >> 9)
+#define STV_VDP2_R0SPR ((STV_VDP2_PNCR & 0x0200) >> 9)
 
 /* NBG0 Special Colour Control Register (in 1 byte mode) */
-	#define STV_VDP2_R0SCC ((STV_VDP2_PNCR & 0x0100) >> 8)
+#define STV_VDP2_R0SCC ((STV_VDP2_PNCR & 0x0100) >> 8)
 
 /* Supplementary Palette Bits (in 1 byte mode) */
-	#define STV_VDP2_R0SPLT ((STV_VDP2_PNCR & 0x00e0) >> 5)
+#define STV_VDP2_R0SPLT ((STV_VDP2_PNCR & 0x00e0) >> 5)
 
 /* Supplementary Character Bits (in 1 byte mode) */
-	#define STV_VDP2_R0SPCN ((STV_VDP2_PNCR & 0x001f) >> 0)
+#define STV_VDP2_R0SPCN ((STV_VDP2_PNCR & 0x001f) >> 0)
 
 /*
  * 18003A - PLSZ - Plane Size (incomplete)
@@ -745,23 +739,23 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_PLSZ ((stv_vdp2_regs[0x038/4] >> 0)&0x0000ffff)
+#define STV_VDP2_PLSZ ((stv_vdp2_regs[0x038 / 4] >> 0) & 0x0000ffff)
 
-	/*
+/*
 	 * NBG0 Plane Size
 	 * 00 1H Page x 1V Page
 	 * 01 2H Pages x 1V Page
 	 * 10 invalid
 	 * 11 2H Pages x 2V Pages
 	 */
-	#define STV_VDP2_RBOVR	((STV_VDP2_PLSZ & 0xc000) >> 14)
-	#define STV_VDP2_RAOVR	((STV_VDP2_PLSZ & 0x0c00) >> 10)
-	#define STV_VDP2_N0PLSZ ((STV_VDP2_PLSZ & 0x0003) >> 0)
-	#define STV_VDP2_N1PLSZ ((STV_VDP2_PLSZ & 0x000c) >> 2)
-	#define STV_VDP2_N2PLSZ ((STV_VDP2_PLSZ & 0x0030) >> 4)
-	#define STV_VDP2_N3PLSZ ((STV_VDP2_PLSZ & 0x00c0) >> 6)
-	#define STV_VDP2_RAPLSZ ((STV_VDP2_PLSZ & 0x0300) >> 8)
-	#define STV_VDP2_RBPLSZ ((STV_VDP2_PLSZ & 0x3000) >> 12)
+#define STV_VDP2_RBOVR ((STV_VDP2_PLSZ & 0xc000) >> 14)
+#define STV_VDP2_RAOVR ((STV_VDP2_PLSZ & 0x0c00) >> 10)
+#define STV_VDP2_N0PLSZ ((STV_VDP2_PLSZ & 0x0003) >> 0)
+#define STV_VDP2_N1PLSZ ((STV_VDP2_PLSZ & 0x000c) >> 2)
+#define STV_VDP2_N2PLSZ ((STV_VDP2_PLSZ & 0x0030) >> 4)
+#define STV_VDP2_N3PLSZ ((STV_VDP2_PLSZ & 0x00c0) >> 6)
+#define STV_VDP2_RAPLSZ ((STV_VDP2_PLSZ & 0x0300) >> 8)
+#define STV_VDP2_RBPLSZ ((STV_VDP2_PLSZ & 0x3000) >> 12)
 
 /*
  * 18003C - MPOFN - Map Offset (NBG0, NBG1, NBG2, NBG3)
@@ -772,16 +766,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_MPOFN_ ((stv_vdp2_regs[0x03c/4] >> 16)&0x0000ffff)
+#define STV_VDP2_MPOFN_ ((stv_vdp2_regs[0x03c / 4] >> 16) & 0x0000ffff)
 
-	/* Higher 3 bits of the map offset for each layer */
-	#define STV_VDP2_N0MP_ ((STV_VDP2_MPOFN_ & 0x0007) >> 0)
-	#define STV_VDP2_N1MP_ ((STV_VDP2_MPOFN_ & 0x0070) >> 4)
-	#define STV_VDP2_N2MP_ ((STV_VDP2_MPOFN_ & 0x0700) >> 8)
-	#define STV_VDP2_N3MP_ ((STV_VDP2_MPOFN_ & 0x7000) >> 12)
-
-
-
+/* Higher 3 bits of the map offset for each layer */
+#define STV_VDP2_N0MP_ ((STV_VDP2_MPOFN_ & 0x0007) >> 0)
+#define STV_VDP2_N1MP_ ((STV_VDP2_MPOFN_ & 0x0070) >> 4)
+#define STV_VDP2_N2MP_ ((STV_VDP2_MPOFN_ & 0x0700) >> 8)
+#define STV_VDP2_N3MP_ ((STV_VDP2_MPOFN_ & 0x7000) >> 12)
 
 /*
  * 18003E - Map Offset (Rotation Parameter A,B)
@@ -792,10 +783,10 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_MPOFR_ ((stv_vdp2_regs[0x03c/4] >> 0)&0x0000ffff)
+#define STV_VDP2_MPOFR_ ((stv_vdp2_regs[0x03c / 4] >> 0) & 0x0000ffff)
 
-	#define STV_VDP2_RAMP_ ((STV_VDP2_MPOFR_ & 0x0007) >> 0)
-	#define STV_VDP2_RBMP_ ((STV_VDP2_MPOFR_ & 0x0070) >> 4)
+#define STV_VDP2_RAMP_ ((STV_VDP2_MPOFR_ & 0x0007) >> 0)
+#define STV_VDP2_RBMP_ ((STV_VDP2_MPOFR_ & 0x0070) >> 4)
 
 /*
  * 180040 - MPABN0 - Map (NBG0, Plane A,B)
@@ -806,14 +797,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_MPABN0 ((stv_vdp2_regs[0x040/4] >> 16)&0x0000ffff)
+#define STV_VDP2_MPABN0 ((stv_vdp2_regs[0x040 / 4] >> 16) & 0x0000ffff)
 
-	/* N0MPB5 = lower 6 bits of Map Address of Plane B of Tilemap NBG0 */
-	#define STV_VDP2_N0MPB ((STV_VDP2_MPABN0 & 0x3f00) >> 8)
+/* N0MPB5 = lower 6 bits of Map Address of Plane B of Tilemap NBG0 */
+#define STV_VDP2_N0MPB ((STV_VDP2_MPABN0 & 0x3f00) >> 8)
 
-	/* N0MPA5 = lower 6 bits of Map Address of Plane A of Tilemap NBG0 */
-	#define STV_VDP2_N0MPA ((STV_VDP2_MPABN0 & 0x003f) >> 0)
-
+/* N0MPA5 = lower 6 bits of Map Address of Plane A of Tilemap NBG0 */
+#define STV_VDP2_N0MPA ((STV_VDP2_MPABN0 & 0x003f) >> 0)
 
 /*
  * 180042 - MPCDN0 - (NBG0, Plane C,D)
@@ -824,14 +814,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_MPCDN0 ((stv_vdp2_regs[0x040/4] >> 0)&0x0000ffff)
+#define STV_VDP2_MPCDN0 ((stv_vdp2_regs[0x040 / 4] >> 0) & 0x0000ffff)
 
-	/* N0MPB5 = lower 6 bits of Map Address of Plane D of Tilemap NBG0 */
-	#define STV_VDP2_N0MPD ((STV_VDP2_MPCDN0 & 0x3f00) >> 8)
+/* N0MPB5 = lower 6 bits of Map Address of Plane D of Tilemap NBG0 */
+#define STV_VDP2_N0MPD ((STV_VDP2_MPCDN0 & 0x3f00) >> 8)
 
-	/* N0MPA5 = lower 6 bits of Map Address of Plane C of Tilemap NBG0 */
-	#define STV_VDP2_N0MPC ((STV_VDP2_MPCDN0 & 0x003f) >> 0)
-
+/* N0MPA5 = lower 6 bits of Map Address of Plane C of Tilemap NBG0 */
+#define STV_VDP2_N0MPC ((STV_VDP2_MPCDN0 & 0x003f) >> 0)
 
 /*
  * 180044 - Map (NBG1, Plane A,B)
@@ -842,13 +831,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_MPABN1 ((stv_vdp2_regs[0x044/4] >> 16)&0x0000ffff)
+#define STV_VDP2_MPABN1 ((stv_vdp2_regs[0x044 / 4] >> 16) & 0x0000ffff)
 
-	/* N0MPB5 = lower 6 bits of Map Address of Plane B of Tilemap NBG1 */
-	#define STV_VDP2_N1MPB ((STV_VDP2_MPABN1 & 0x3f00) >> 8)
+/* N0MPB5 = lower 6 bits of Map Address of Plane B of Tilemap NBG1 */
+#define STV_VDP2_N1MPB ((STV_VDP2_MPABN1 & 0x3f00) >> 8)
 
-	/* N0MPA5 = lower 6 bits of Map Address of Plane A of Tilemap NBG1 */
-	#define STV_VDP2_N1MPA ((STV_VDP2_MPABN1 & 0x003f) >> 0)
+/* N0MPA5 = lower 6 bits of Map Address of Plane A of Tilemap NBG1 */
+#define STV_VDP2_N1MPA ((STV_VDP2_MPABN1 & 0x003f) >> 0)
 
 /*
  * 180046 - Map (NBG1, Plane C,D)
@@ -859,14 +848,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_MPCDN1 ((stv_vdp2_regs[0x044/4] >> 0)&0x0000ffff)
+#define STV_VDP2_MPCDN1 ((stv_vdp2_regs[0x044 / 4] >> 0) & 0x0000ffff)
 
-	/* N0MPB5 = lower 6 bits of Map Address of Plane D of Tilemap NBG0 */
-	#define STV_VDP2_N1MPD ((STV_VDP2_MPCDN1 & 0x3f00) >> 8)
+/* N0MPB5 = lower 6 bits of Map Address of Plane D of Tilemap NBG0 */
+#define STV_VDP2_N1MPD ((STV_VDP2_MPCDN1 & 0x3f00) >> 8)
 
-	/* N0MPA5 = lower 6 bits of Map Address of Plane C of Tilemap NBG0 */
-	#define STV_VDP2_N1MPC ((STV_VDP2_MPCDN1 & 0x003f) >> 0)
-
+/* N0MPA5 = lower 6 bits of Map Address of Plane C of Tilemap NBG0 */
+#define STV_VDP2_N1MPC ((STV_VDP2_MPCDN1 & 0x003f) >> 0)
 
 /*
  * 180048 - Map (NBG2, Plane A,B)
@@ -877,13 +865,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_MPABN2 ((stv_vdp2_regs[0x048/4] >> 16)&0x0000ffff)
+#define STV_VDP2_MPABN2 ((stv_vdp2_regs[0x048 / 4] >> 16) & 0x0000ffff)
 
-	/* N0MPB5 = lower 6 bits of Map Address of Plane B of Tilemap NBG2 */
-	#define STV_VDP2_N2MPB ((STV_VDP2_MPABN2 & 0x3f00) >> 8)
+/* N0MPB5 = lower 6 bits of Map Address of Plane B of Tilemap NBG2 */
+#define STV_VDP2_N2MPB ((STV_VDP2_MPABN2 & 0x3f00) >> 8)
 
-	/* N0MPA5 = lower 6 bits of Map Address of Plane A of Tilemap NBG2 */
-	#define STV_VDP2_N2MPA ((STV_VDP2_MPABN2 & 0x003f) >> 0)
+/* N0MPA5 = lower 6 bits of Map Address of Plane A of Tilemap NBG2 */
+#define STV_VDP2_N2MPA ((STV_VDP2_MPABN2 & 0x003f) >> 0)
 
 /*
  * 18004a - Map (NBG2, Plane C,D)
@@ -894,13 +882,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_MPCDN2 ((stv_vdp2_regs[0x048/4] >> 0)&0x0000ffff)
+#define STV_VDP2_MPCDN2 ((stv_vdp2_regs[0x048 / 4] >> 0) & 0x0000ffff)
 
-	/* N0MPB5 = lower 6 bits of Map Address of Plane D of Tilemap NBG2 */
-	#define STV_VDP2_N2MPD ((STV_VDP2_MPCDN2 & 0x3f00) >> 8)
+/* N0MPB5 = lower 6 bits of Map Address of Plane D of Tilemap NBG2 */
+#define STV_VDP2_N2MPD ((STV_VDP2_MPCDN2 & 0x3f00) >> 8)
 
-	/* N0MPA5 = lower 6 bits of Map Address of Plane C of Tilemap NBG2 */
-	#define STV_VDP2_N2MPC ((STV_VDP2_MPCDN2 & 0x003f) >> 0)
+/* N0MPA5 = lower 6 bits of Map Address of Plane C of Tilemap NBG2 */
+#define STV_VDP2_N2MPC ((STV_VDP2_MPCDN2 & 0x003f) >> 0)
 
 /*
  * 18004c - Map (NBG3, Plane A,B)
@@ -911,14 +899,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_MPABN3 ((stv_vdp2_regs[0x04c/4] >> 16)&0x0000ffff)
+#define STV_VDP2_MPABN3 ((stv_vdp2_regs[0x04c / 4] >> 16) & 0x0000ffff)
 
-	/* N0MPB5 = lower 6 bits of Map Address of Plane B of Tilemap NBG1 */
-	#define STV_VDP2_N3MPB ((STV_VDP2_MPABN3 & 0x3f00) >> 8)
+/* N0MPB5 = lower 6 bits of Map Address of Plane B of Tilemap NBG1 */
+#define STV_VDP2_N3MPB ((STV_VDP2_MPABN3 & 0x3f00) >> 8)
 
-	/* N0MPA5 = lower 6 bits of Map Address of Plane A of Tilemap NBG1 */
-	#define STV_VDP2_N3MPA ((STV_VDP2_MPABN3 & 0x003f) >> 0)
-
+/* N0MPA5 = lower 6 bits of Map Address of Plane A of Tilemap NBG1 */
+#define STV_VDP2_N3MPA ((STV_VDP2_MPABN3 & 0x003f) >> 0)
 
 /*
  * 18004e - Map (NBG3, Plane C,D)
@@ -929,13 +916,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_MPCDN3 ((stv_vdp2_regs[0x04c/4] >> 0)&0x0000ffff)
+#define STV_VDP2_MPCDN3 ((stv_vdp2_regs[0x04c / 4] >> 0) & 0x0000ffff)
 
-	/* N0MPB5 = lower 6 bits of Map Address of Plane B of Tilemap NBG0 */
-	#define STV_VDP2_N3MPD ((STV_VDP2_MPCDN3 & 0x3f00) >> 8)
+/* N0MPB5 = lower 6 bits of Map Address of Plane B of Tilemap NBG0 */
+#define STV_VDP2_N3MPD ((STV_VDP2_MPCDN3 & 0x3f00) >> 8)
 
-	/* N0MPA5 = lower 6 bits of Map Address of Plane A of Tilemap NBG0 */
-	#define STV_VDP2_N3MPC ((STV_VDP2_MPCDN3 & 0x003f) >> 0)
+/* N0MPA5 = lower 6 bits of Map Address of Plane A of Tilemap NBG0 */
+#define STV_VDP2_N3MPC ((STV_VDP2_MPCDN3 & 0x003f) >> 0)
 
 /*
  * 180050 - Map (Rotation Parameter A, Plane A,B)
@@ -946,15 +933,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_MPABRA ((stv_vdp2_regs[0x050/4] >> 16)&0x0000ffff)
+#define STV_VDP2_MPABRA ((stv_vdp2_regs[0x050 / 4] >> 16) & 0x0000ffff)
 
-	/* R0MPB5 = lower 6 bits of Map Address of Plane B of Tilemap RBG0 */
-	#define STV_VDP2_RAMPB ((STV_VDP2_MPABRA & 0x3f00) >> 8)
+/* R0MPB5 = lower 6 bits of Map Address of Plane B of Tilemap RBG0 */
+#define STV_VDP2_RAMPB ((STV_VDP2_MPABRA & 0x3f00) >> 8)
 
-	/* R0MPA5 = lower 6 bits of Map Address of Plane A of Tilemap RBG0 */
-	#define STV_VDP2_RAMPA ((STV_VDP2_MPABRA & 0x003f) >> 0)
-
-
+/* R0MPA5 = lower 6 bits of Map Address of Plane A of Tilemap RBG0 */
+#define STV_VDP2_RAMPA ((STV_VDP2_MPABRA & 0x003f) >> 0)
 
 /*
  * 180052 - Map (Rotation Parameter A, Plane C,D)
@@ -964,13 +949,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
-	#define STV_VDP2_MPCDRA ((stv_vdp2_regs[0x050/4] >> 0)&0x0000ffff)
+#define STV_VDP2_MPCDRA ((stv_vdp2_regs[0x050 / 4] >> 0) & 0x0000ffff)
 
-	/* R0MPB5 = lower 6 bits of Map Address of Plane D of Tilemap RBG0 */
-	#define STV_VDP2_RAMPD ((STV_VDP2_MPCDRA & 0x3f00) >> 8)
+/* R0MPB5 = lower 6 bits of Map Address of Plane D of Tilemap RBG0 */
+#define STV_VDP2_RAMPD ((STV_VDP2_MPCDRA & 0x3f00) >> 8)
 
-	/* R0MPA5 = lower 6 bits of Map Address of Plane C of Tilemap RBG0 */
-	#define STV_VDP2_RAMPC ((STV_VDP2_MPCDRA & 0x003f) >> 0)
+/* R0MPA5 = lower 6 bits of Map Address of Plane C of Tilemap RBG0 */
+#define STV_VDP2_RAMPC ((STV_VDP2_MPCDRA & 0x003f) >> 0)
 
 /*
  * 180054 - Map (Rotation Parameter A, Plane E,F)
@@ -980,13 +965,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
-	#define STV_VDP2_MPEFRA ((stv_vdp2_regs[0x054/4] >> 16)&0x0000ffff)
+#define STV_VDP2_MPEFRA ((stv_vdp2_regs[0x054 / 4] >> 16) & 0x0000ffff)
 
-	/* R0MPB5 = lower 6 bits of Map Address of Plane F of Tilemap RBG0 */
-	#define STV_VDP2_RAMPF ((STV_VDP2_MPEFRA & 0x3f00) >> 8)
+/* R0MPB5 = lower 6 bits of Map Address of Plane F of Tilemap RBG0 */
+#define STV_VDP2_RAMPF ((STV_VDP2_MPEFRA & 0x3f00) >> 8)
 
-	/* R0MPA5 = lower 6 bits of Map Address of Plane E of Tilemap RBG0 */
-	#define STV_VDP2_RAMPE ((STV_VDP2_MPEFRA & 0x003f) >> 0)
+/* R0MPA5 = lower 6 bits of Map Address of Plane E of Tilemap RBG0 */
+#define STV_VDP2_RAMPE ((STV_VDP2_MPEFRA & 0x003f) >> 0)
 
 /*
  * 180056 - Map (Rotation Parameter A, Plane G,H)
@@ -996,13 +981,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
-	#define STV_VDP2_MPGHRA ((stv_vdp2_regs[0x054/4] >> 0)&0x0000ffff)
+#define STV_VDP2_MPGHRA ((stv_vdp2_regs[0x054 / 4] >> 0) & 0x0000ffff)
 
-	/* R0MPB5 = lower 6 bits of Map Address of Plane H of Tilemap RBG0 */
-	#define STV_VDP2_RAMPH ((STV_VDP2_MPGHRA & 0x3f00) >> 8)
+/* R0MPB5 = lower 6 bits of Map Address of Plane H of Tilemap RBG0 */
+#define STV_VDP2_RAMPH ((STV_VDP2_MPGHRA & 0x3f00) >> 8)
 
-	/* R0MPA5 = lower 6 bits of Map Address of Plane G of Tilemap RBG0 */
-	#define STV_VDP2_RAMPG ((STV_VDP2_MPGHRA & 0x003f) >> 0)
+/* R0MPA5 = lower 6 bits of Map Address of Plane G of Tilemap RBG0 */
+#define STV_VDP2_RAMPG ((STV_VDP2_MPGHRA & 0x003f) >> 0)
 
 /*
  * 180058 - Map (Rotation Parameter A, Plane I,J)
@@ -1012,13 +997,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
-	#define STV_VDP2_MPIJRA ((stv_vdp2_regs[0x058/4] >> 16)&0x0000ffff)
+#define STV_VDP2_MPIJRA ((stv_vdp2_regs[0x058 / 4] >> 16) & 0x0000ffff)
 
-	/* R0MPB5 = lower 6 bits of Map Address of Plane J of Tilemap RBG0 */
-	#define STV_VDP2_RAMPJ ((STV_VDP2_MPIJRA & 0x3f00) >> 8)
+/* R0MPB5 = lower 6 bits of Map Address of Plane J of Tilemap RBG0 */
+#define STV_VDP2_RAMPJ ((STV_VDP2_MPIJRA & 0x3f00) >> 8)
 
-	/* R0MPA5 = lower 6 bits of Map Address of Plane I of Tilemap RBG0 */
-	#define STV_VDP2_RAMPI ((STV_VDP2_MPIJRA & 0x003f) >> 0)
+/* R0MPA5 = lower 6 bits of Map Address of Plane I of Tilemap RBG0 */
+#define STV_VDP2_RAMPI ((STV_VDP2_MPIJRA & 0x003f) >> 0)
 
 /*
  * 18005a - Map (Rotation Parameter A, Plane K,L)
@@ -1028,13 +1013,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
-	#define STV_VDP2_MPKLRA ((stv_vdp2_regs[0x058/4] >> 0)&0x0000ffff)
+#define STV_VDP2_MPKLRA ((stv_vdp2_regs[0x058 / 4] >> 0) & 0x0000ffff)
 
-	/* R0MPB5 = lower 6 bits of Map Address of Plane L of Tilemap RBG0 */
-	#define STV_VDP2_RAMPL ((STV_VDP2_MPKLRA & 0x3f00) >> 8)
+/* R0MPB5 = lower 6 bits of Map Address of Plane L of Tilemap RBG0 */
+#define STV_VDP2_RAMPL ((STV_VDP2_MPKLRA & 0x3f00) >> 8)
 
-	/* R0MPA5 = lower 6 bits of Map Address of Plane K of Tilemap RBG0 */
-	#define STV_VDP2_RAMPK ((STV_VDP2_MPKLRA & 0x003f) >> 0)
+/* R0MPA5 = lower 6 bits of Map Address of Plane K of Tilemap RBG0 */
+#define STV_VDP2_RAMPK ((STV_VDP2_MPKLRA & 0x003f) >> 0)
 
 /*
  * 18005c - Map (Rotation Parameter A, Plane M,N)
@@ -1044,13 +1029,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
-	#define STV_VDP2_MPMNRA ((stv_vdp2_regs[0x05c/4] >> 16)&0x0000ffff)
+#define STV_VDP2_MPMNRA ((stv_vdp2_regs[0x05c / 4] >> 16) & 0x0000ffff)
 
-	/* R0MPB5 = lower 6 bits of Map Address of Plane N of Tilemap RBG0 */
-	#define STV_VDP2_RAMPN ((STV_VDP2_MPMNRA & 0x3f00) >> 8)
+/* R0MPB5 = lower 6 bits of Map Address of Plane N of Tilemap RBG0 */
+#define STV_VDP2_RAMPN ((STV_VDP2_MPMNRA & 0x3f00) >> 8)
 
-	/* R0MPA5 = lower 6 bits of Map Address of Plane M of Tilemap RBG0 */
-	#define STV_VDP2_RAMPM ((STV_VDP2_MPMNRA & 0x003f) >> 0)
+/* R0MPA5 = lower 6 bits of Map Address of Plane M of Tilemap RBG0 */
+#define STV_VDP2_RAMPM ((STV_VDP2_MPMNRA & 0x003f) >> 0)
 
 /*
  * 18005e - Map (Rotation Parameter A, Plane O,P)
@@ -1060,13 +1045,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
-	#define STV_VDP2_MPOPRA ((stv_vdp2_regs[0x05c/4] >> 0)&0x0000ffff)
+#define STV_VDP2_MPOPRA ((stv_vdp2_regs[0x05c / 4] >> 0) & 0x0000ffff)
 
-	/* R0MPB5 = lower 6 bits of Map Address of Plane P of Tilemap RBG0 */
-	#define STV_VDP2_RAMPP ((STV_VDP2_MPOPRA & 0x3f00) >> 8)
+/* R0MPB5 = lower 6 bits of Map Address of Plane P of Tilemap RBG0 */
+#define STV_VDP2_RAMPP ((STV_VDP2_MPOPRA & 0x3f00) >> 8)
 
-	/* R0MPA5 = lower 6 bits of Map Address of Plane O of Tilemap RBG0 */
-	#define STV_VDP2_RAMPO ((STV_VDP2_MPOPRA & 0x003f) >> 0)
+/* R0MPA5 = lower 6 bits of Map Address of Plane O of Tilemap RBG0 */
+#define STV_VDP2_RAMPO ((STV_VDP2_MPOPRA & 0x003f) >> 0)
 
 /*
  * 180060 - Map (Rotation Parameter B, Plane A,B)
@@ -1077,14 +1062,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_MPABRB ((stv_vdp2_regs[0x060/4] >> 16)&0x0000ffff)
+#define STV_VDP2_MPABRB ((stv_vdp2_regs[0x060 / 4] >> 16) & 0x0000ffff)
 
-	/* R0MPB5 = lower 6 bits of Map Address of Plane B of Tilemap RBG0 */
-	#define STV_VDP2_RBMPB ((STV_VDP2_MPABRB & 0x3f00) >> 8)
+/* R0MPB5 = lower 6 bits of Map Address of Plane B of Tilemap RBG0 */
+#define STV_VDP2_RBMPB ((STV_VDP2_MPABRB & 0x3f00) >> 8)
 
-	/* R0MPA5 = lower 6 bits of Map Address of Plane A of Tilemap RBG0 */
-	#define STV_VDP2_RBMPA ((STV_VDP2_MPABRB & 0x003f) >> 0)
-
+/* R0MPA5 = lower 6 bits of Map Address of Plane A of Tilemap RBG0 */
+#define STV_VDP2_RBMPA ((STV_VDP2_MPABRB & 0x003f) >> 0)
 
 /*
  * 180062 - Map (Rotation Parameter B, Plane C,D)
@@ -1095,13 +1079,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_MPCDRB ((stv_vdp2_regs[0x060/4] >> 0)&0x0000ffff)
+#define STV_VDP2_MPCDRB ((stv_vdp2_regs[0x060 / 4] >> 0) & 0x0000ffff)
 
-	/* R0MPD5 = lower 6 bits of Map Address of Plane D of Tilemap RBG0 */
-	#define STV_VDP2_RBMPD ((STV_VDP2_MPCDRB & 0x3f00) >> 8)
+/* R0MPD5 = lower 6 bits of Map Address of Plane D of Tilemap RBG0 */
+#define STV_VDP2_RBMPD ((STV_VDP2_MPCDRB & 0x3f00) >> 8)
 
-	/* R0MPc5 = lower 6 bits of Map Address of Plane C of Tilemap RBG0 */
-	#define STV_VDP2_RBMPC ((STV_VDP2_MPCDRB & 0x003f) >> 0)
+/* R0MPc5 = lower 6 bits of Map Address of Plane C of Tilemap RBG0 */
+#define STV_VDP2_RBMPC ((STV_VDP2_MPCDRB & 0x003f) >> 0)
 
 /*
  * 180064 - Map (Rotation Parameter B, Plane E,F)
@@ -1112,13 +1096,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_MPEFRB ((stv_vdp2_regs[0x064/4] >> 16)&0x0000ffff)
+#define STV_VDP2_MPEFRB ((stv_vdp2_regs[0x064 / 4] >> 16) & 0x0000ffff)
 
-	/* R0MPF5 = lower 6 bits of Map Address of Plane F of Tilemap RBG0 */
-	#define STV_VDP2_RBMPF ((STV_VDP2_MPEFRB & 0x3f00) >> 8)
+/* R0MPF5 = lower 6 bits of Map Address of Plane F of Tilemap RBG0 */
+#define STV_VDP2_RBMPF ((STV_VDP2_MPEFRB & 0x3f00) >> 8)
 
-	/* R0MPE5 = lower 6 bits of Map Address of Plane E of Tilemap RBG0 */
-	#define STV_VDP2_RBMPE ((STV_VDP2_MPEFRB & 0x003f) >> 0)
+/* R0MPE5 = lower 6 bits of Map Address of Plane E of Tilemap RBG0 */
+#define STV_VDP2_RBMPE ((STV_VDP2_MPEFRB & 0x003f) >> 0)
 
 /*
  * 180066 - Map (Rotation Parameter B, Plane G,H)
@@ -1129,13 +1113,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_MPGHRB ((stv_vdp2_regs[0x064/4] >> 0)&0x0000ffff)
+#define STV_VDP2_MPGHRB ((stv_vdp2_regs[0x064 / 4] >> 0) & 0x0000ffff)
 
-	/* R0MPH5 = lower 6 bits of Map Address of Plane H of Tilemap RBG0 */
-	#define STV_VDP2_RBMPH ((STV_VDP2_MPGHRB & 0x3f00) >> 8)
+/* R0MPH5 = lower 6 bits of Map Address of Plane H of Tilemap RBG0 */
+#define STV_VDP2_RBMPH ((STV_VDP2_MPGHRB & 0x3f00) >> 8)
 
-	/* R0MPG5 = lower 6 bits of Map Address of Plane G of Tilemap RBG0 */
-	#define STV_VDP2_RBMPG ((STV_VDP2_MPGHRB & 0x003f) >> 0)
+/* R0MPG5 = lower 6 bits of Map Address of Plane G of Tilemap RBG0 */
+#define STV_VDP2_RBMPG ((STV_VDP2_MPGHRB & 0x003f) >> 0)
 
 /*
  * 180068 - Map (Rotation Parameter B, Plane I,J)
@@ -1146,13 +1130,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_MPIJRB ((stv_vdp2_regs[0x068/4] >> 16)&0x0000ffff)
+#define STV_VDP2_MPIJRB ((stv_vdp2_regs[0x068 / 4] >> 16) & 0x0000ffff)
 
-	/* R0MPJ5 = lower 6 bits of Map Address of Plane J of Tilemap RBG0 */
-	#define STV_VDP2_RBMPJ ((STV_VDP2_MPIJRB & 0x3f00) >> 8)
+/* R0MPJ5 = lower 6 bits of Map Address of Plane J of Tilemap RBG0 */
+#define STV_VDP2_RBMPJ ((STV_VDP2_MPIJRB & 0x3f00) >> 8)
 
-	/* R0MPI5 = lower 6 bits of Map Address of Plane E of Tilemap RBG0 */
-	#define STV_VDP2_RBMPI ((STV_VDP2_MPIJRB & 0x003f) >> 0)
+/* R0MPI5 = lower 6 bits of Map Address of Plane E of Tilemap RBG0 */
+#define STV_VDP2_RBMPI ((STV_VDP2_MPIJRB & 0x003f) >> 0)
 
 /*
  * 18006a - Map (Rotation Parameter B, Plane K,L)
@@ -1163,13 +1147,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_MPKLRB ((stv_vdp2_regs[0x068/4] >> 0)&0x0000ffff)
+#define STV_VDP2_MPKLRB ((stv_vdp2_regs[0x068 / 4] >> 0) & 0x0000ffff)
 
-	/* R0MPL5 = lower 6 bits of Map Address of Plane L of Tilemap RBG0 */
-	#define STV_VDP2_RBMPL ((STV_VDP2_MPKLRB & 0x3f00) >> 8)
+/* R0MPL5 = lower 6 bits of Map Address of Plane L of Tilemap RBG0 */
+#define STV_VDP2_RBMPL ((STV_VDP2_MPKLRB & 0x3f00) >> 8)
 
-	/* R0MPK5 = lower 6 bits of Map Address of Plane K of Tilemap RBG0 */
-	#define STV_VDP2_RBMPK ((STV_VDP2_MPKLRB & 0x003f) >> 0)
+/* R0MPK5 = lower 6 bits of Map Address of Plane K of Tilemap RBG0 */
+#define STV_VDP2_RBMPK ((STV_VDP2_MPKLRB & 0x003f) >> 0)
 
 /*
  * 18006c - Map (Rotation Parameter B, Plane M,N)
@@ -1180,13 +1164,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_MPMNRB ((stv_vdp2_regs[0x06c/4] >> 16)&0x0000ffff)
+#define STV_VDP2_MPMNRB ((stv_vdp2_regs[0x06c / 4] >> 16) & 0x0000ffff)
 
-	/* R0MPN5 = lower 6 bits of Map Address of Plane N of Tilemap RBG0 */
-	#define STV_VDP2_RBMPN ((STV_VDP2_MPMNRB & 0x3f00) >> 8)
+/* R0MPN5 = lower 6 bits of Map Address of Plane N of Tilemap RBG0 */
+#define STV_VDP2_RBMPN ((STV_VDP2_MPMNRB & 0x3f00) >> 8)
 
-	/* R0MPM5 = lower 6 bits of Map Address of Plane M of Tilemap RBG0 */
-	#define STV_VDP2_RBMPM ((STV_VDP2_MPMNRB & 0x003f) >> 0)
+/* R0MPM5 = lower 6 bits of Map Address of Plane M of Tilemap RBG0 */
+#define STV_VDP2_RBMPM ((STV_VDP2_MPMNRB & 0x003f) >> 0)
 
 /*
  * 18006e - Map (Rotation Parameter B, Plane O,P)
@@ -1197,13 +1181,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_MPOPRB ((stv_vdp2_regs[0x06c/4] >> 0)&0x0000ffff)
+#define STV_VDP2_MPOPRB ((stv_vdp2_regs[0x06c / 4] >> 0) & 0x0000ffff)
 
-	/* R0MPP5 = lower 6 bits of Map Address of Plane P of Tilemap RBG0 */
-	#define STV_VDP2_RBMPP ((STV_VDP2_MPOPRB & 0x3f00) >> 8)
+/* R0MPP5 = lower 6 bits of Map Address of Plane P of Tilemap RBG0 */
+#define STV_VDP2_RBMPP ((STV_VDP2_MPOPRB & 0x3f00) >> 8)
 
-	/* R0MPO5 = lower 6 bits of Map Address of Plane O of Tilemap RBG0 */
-	#define STV_VDP2_RBMPO ((STV_VDP2_MPOPRB & 0x003f) >> 0)
+/* R0MPO5 = lower 6 bits of Map Address of Plane O of Tilemap RBG0 */
+#define STV_VDP2_RBMPO ((STV_VDP2_MPOPRB & 0x003f) >> 0)
 
 /*
  * 180070 - SCXIN0 - Screen Scroll (NBG0, Horizontal Integer Part)
@@ -1214,8 +1198,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_SCXIN0 ((stv_vdp2_regs[0x070/4] >> 16)&0x0000ffff)
-
+#define STV_VDP2_SCXIN0 ((stv_vdp2_regs[0x070 / 4] >> 16) & 0x0000ffff)
 
 /*
  * 180072 - Screen Scroll (NBG0, Horizontal Fractional Part)
@@ -1234,8 +1217,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
-	#define STV_VDP2_SCYIN0 ((stv_vdp2_regs[0x074/4] >> 16)&0x0000ffff)
-
+#define STV_VDP2_SCYIN0 ((stv_vdp2_regs[0x074 / 4] >> 16) & 0x0000ffff)
 
 /*
  * 180076 - Screen Scroll (NBG0, Vertical Fractional Part)
@@ -1255,10 +1237,10 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_ZMXIN0 ((stv_vdp2_regs[0x078/4] >> 16)&0x0000ffff)
-	#define STV_VDP2_ZMXN0	(stv_vdp2_regs[0x078/4] & 0x007ff00)
+#define STV_VDP2_ZMXIN0 ((stv_vdp2_regs[0x078 / 4] >> 16) & 0x0000ffff)
+#define STV_VDP2_ZMXN0 (stv_vdp2_regs[0x078 / 4] & 0x007ff00)
 
-	#define STV_VDP2_N0ZMXI ((STV_VDP2_ZMXIN0 & 0x0007) >> 0)
+#define STV_VDP2_N0ZMXI ((STV_VDP2_ZMXIN0 & 0x0007) >> 0)
 
 /*
  * 18007a - Coordinate Inc (NBG0, Horizontal Fractional Part)
@@ -1269,9 +1251,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_ZMXDN0 ((stv_vdp2_regs[0x078/4] >> 0)&0x0000ffff)
+#define STV_VDP2_ZMXDN0 ((stv_vdp2_regs[0x078 / 4] >> 0) & 0x0000ffff)
 
-	#define STV_VDP2_N0ZMXD ((STV_VDP2_ZMXDN0 >> 8)& 0xff)
+#define STV_VDP2_N0ZMXD ((STV_VDP2_ZMXDN0 >> 8) & 0xff)
 
 /*
  * 18007c - Coordinate Inc (NBG0, Vertical Integer Part)
@@ -1282,10 +1264,10 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_ZMYIN0 ((stv_vdp2_regs[0x07c/4] >> 16)&0x0000ffff)
-	#define STV_VDP2_ZMYN0	(stv_vdp2_regs[0x07c/4] & 0x007ff00)
+#define STV_VDP2_ZMYIN0 ((stv_vdp2_regs[0x07c / 4] >> 16) & 0x0000ffff)
+#define STV_VDP2_ZMYN0 (stv_vdp2_regs[0x07c / 4] & 0x007ff00)
 
-	#define STV_VDP2_N0ZMYI ((STV_VDP2_ZMYIN0 & 0x0007) >> 0)
+#define STV_VDP2_N0ZMYI ((STV_VDP2_ZMYIN0 & 0x0007) >> 0)
 
 /*
  * 18007e - Coordinate Inc (NBG0, Vertical Fractional Part)
@@ -1296,9 +1278,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_ZMYDN0 ((stv_vdp2_regs[0x07c/4] >> 0)&0x0000ffff)
+#define STV_VDP2_ZMYDN0 ((stv_vdp2_regs[0x07c / 4] >> 0) & 0x0000ffff)
 
-	#define STV_VDP2_N0ZMYD ((STV_VDP2_ZMYDN0 >> 8)& 0xff)
+#define STV_VDP2_N0ZMYD ((STV_VDP2_ZMYDN0 >> 8) & 0xff)
 
 /*
  * 180080 - SCXIN1 - Screen Scroll (NBG1, Horizontal Integer Part)
@@ -1309,7 +1291,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_SCXIN1 ((stv_vdp2_regs[0x080/4] >> 16)&0x0000ffff)
+#define STV_VDP2_SCXIN1 ((stv_vdp2_regs[0x080 / 4] >> 16) & 0x0000ffff)
 
 /*
  * 180082 - Screen Scroll (NBG1, Horizontal Fractional Part)
@@ -1329,7 +1311,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_SCYIN1 ((stv_vdp2_regs[0x084/4] >> 16)&0x0000ffff)
+#define STV_VDP2_SCYIN1 ((stv_vdp2_regs[0x084 / 4] >> 16) & 0x0000ffff)
 
 /*
  * 180086 - Screen Scroll (NBG1, Vertical Fractional Part)
@@ -1349,10 +1331,10 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_ZMXIN1 ((stv_vdp2_regs[0x088/4] >> 16)&0x0000ffff)
-	#define STV_VDP2_ZMXN1	(stv_vdp2_regs[0x088/4] & 0x007ff00)
+#define STV_VDP2_ZMXIN1 ((stv_vdp2_regs[0x088 / 4] >> 16) & 0x0000ffff)
+#define STV_VDP2_ZMXN1 (stv_vdp2_regs[0x088 / 4] & 0x007ff00)
 
-	#define STV_VDP2_N1ZMXI ((STV_VDP2_ZMXIN1 & 0x0007) >> 0)
+#define STV_VDP2_N1ZMXI ((STV_VDP2_ZMXIN1 & 0x0007) >> 0)
 
 /*
  * 18008a - Coordinate Inc (NBG1, Horizontal Fractional Part)
@@ -1363,9 +1345,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_ZMXDN1 ((stv_vdp2_regs[0x088/4] >> 0)&0x0000ffff)
+#define STV_VDP2_ZMXDN1 ((stv_vdp2_regs[0x088 / 4] >> 0) & 0x0000ffff)
 
-	#define STV_VDP2_N1ZMXD ((STV_VDP2_ZMXDN1 >> 8)& 0xff)
+#define STV_VDP2_N1ZMXD ((STV_VDP2_ZMXDN1 >> 8) & 0xff)
 
 /*
  * 18008c - Coordinate Inc (NBG1, Vertical Integer Part)
@@ -1376,10 +1358,10 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_ZMYIN1 ((stv_vdp2_regs[0x08c/4] >> 16)&0x0000ffff)
-	#define STV_VDP2_ZMYN1	(stv_vdp2_regs[0x08c/4] & 0x007ff00)
+#define STV_VDP2_ZMYIN1 ((stv_vdp2_regs[0x08c / 4] >> 16) & 0x0000ffff)
+#define STV_VDP2_ZMYN1 (stv_vdp2_regs[0x08c / 4] & 0x007ff00)
 
-	#define STV_VDP2_N1ZMYI ((STV_VDP2_ZMYIN1 & 0x0007) >> 0)
+#define STV_VDP2_N1ZMYI ((STV_VDP2_ZMYIN1 & 0x0007) >> 0)
 
 /*
  * 18008e - Coordinate Inc (NBG1, Vertical Fractional Part)
@@ -1390,9 +1372,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_ZMYDN1 ((stv_vdp2_regs[0x08c/4] >> 0)&0x0000ffff)
+#define STV_VDP2_ZMYDN1 ((stv_vdp2_regs[0x08c / 4] >> 0) & 0x0000ffff)
 
-	#define STV_VDP2_N1ZMYD ((STV_VDP2_ZMYDN1 >> 8)& 0xff)
+#define STV_VDP2_N1ZMYD ((STV_VDP2_ZMYDN1 >> 8) & 0xff)
 
 /*
  * 180090 - SCXN2 - Screen Scroll (NBG2, Horizontal)
@@ -1403,7 +1385,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_SCXN2 ((stv_vdp2_regs[0x090/4] >> 16)&0x0000ffff)
+#define STV_VDP2_SCXN2 ((stv_vdp2_regs[0x090 / 4] >> 16) & 0x0000ffff)
 
 /*
  * 180092 - SCYN2 - Screen Scroll (NBG2, Vertical)
@@ -1414,7 +1396,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_SCYN2 ((stv_vdp2_regs[0x090/4] >> 0)&0x0000ffff)
+#define STV_VDP2_SCYN2 ((stv_vdp2_regs[0x090 / 4] >> 0) & 0x0000ffff)
 
 /*
  * 180094 - SCXN3 - Screen Scroll (NBG3, Horizontal)
@@ -1425,7 +1407,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_SCXN3 ((stv_vdp2_regs[0x094/4] >> 16)&0x0000ffff)
+#define STV_VDP2_SCXN3 ((stv_vdp2_regs[0x094 / 4] >> 16) & 0x0000ffff)
 
 /*
  * 180096 - SCYN3 - Screen Scroll (NBG3, Vertical)
@@ -1436,7 +1418,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_SCYN3 ((stv_vdp2_regs[0x094/4] >> 0)&0x0000ffff)
+#define STV_VDP2_SCYN3 ((stv_vdp2_regs[0x094 / 4] >> 0) & 0x0000ffff)
 
 /*
  * 180098 - Reduction Enable
@@ -1456,18 +1438,18 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_SCRCTL ((stv_vdp2_regs[0x098/4] >> 0)&0x0000ffff)
+#define STV_VDP2_SCRCTL ((stv_vdp2_regs[0x098 / 4] >> 0) & 0x0000ffff)
 
-	#define STV_VDP2_N1LSS  ((STV_VDP2_SCRCTL & 0x3000) >> 12)
-	#define STV_VDP2_N1LZMX ((STV_VDP2_SCRCTL & 0x0800) >> 11)
-	#define STV_VDP2_N1LSCY ((STV_VDP2_SCRCTL & 0x0400) >> 10)
-	#define STV_VDP2_N1LSCX ((STV_VDP2_SCRCTL & 0x0200) >> 9)
-	#define STV_VDP2_N1VCSC ((STV_VDP2_SCRCTL & 0x0100) >> 8)
-	#define STV_VDP2_N0LSS  ((STV_VDP2_SCRCTL & 0x0030) >> 4)
-	#define STV_VDP2_N0LZMX ((STV_VDP2_SCRCTL & 0x0008) >> 3)
-	#define STV_VDP2_N0LSCY ((STV_VDP2_SCRCTL & 0x0004) >> 2)
-	#define STV_VDP2_N0LSCX ((STV_VDP2_SCRCTL & 0x0002) >> 1)
-	#define STV_VDP2_N0VCSC ((STV_VDP2_SCRCTL & 0x0001) >> 0)
+#define STV_VDP2_N1LSS ((STV_VDP2_SCRCTL & 0x3000) >> 12)
+#define STV_VDP2_N1LZMX ((STV_VDP2_SCRCTL & 0x0800) >> 11)
+#define STV_VDP2_N1LSCY ((STV_VDP2_SCRCTL & 0x0400) >> 10)
+#define STV_VDP2_N1LSCX ((STV_VDP2_SCRCTL & 0x0200) >> 9)
+#define STV_VDP2_N1VCSC ((STV_VDP2_SCRCTL & 0x0100) >> 8)
+#define STV_VDP2_N0LSS ((STV_VDP2_SCRCTL & 0x0030) >> 4)
+#define STV_VDP2_N0LZMX ((STV_VDP2_SCRCTL & 0x0008) >> 3)
+#define STV_VDP2_N0LSCY ((STV_VDP2_SCRCTL & 0x0004) >> 2)
+#define STV_VDP2_N0LSCX ((STV_VDP2_SCRCTL & 0x0002) >> 1)
+#define STV_VDP2_N0VCSC ((STV_VDP2_SCRCTL & 0x0001) >> 0)
 
 /*
  * 18009c - Vertical Cell Table Address (NBG0, NBG1)
@@ -1496,7 +1478,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_LSTA0U ((stv_vdp2_regs[0x0a0/4] >> 16)&0x00000007)
+#define STV_VDP2_LSTA0U ((stv_vdp2_regs[0x0a0 / 4] >> 16) & 0x00000007)
 
 /*
  * 1800a2 - LSTA0L - Line Scroll Table Address (NBG0)
@@ -1507,7 +1489,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_LSTA0L ((stv_vdp2_regs[0x0a0/4] >> 0)&0x0000fffe)
+#define STV_VDP2_LSTA0L ((stv_vdp2_regs[0x0a0 / 4] >> 0) & 0x0000fffe)
 
 /*
  * 1800a4 - LSTA1U - Line Scroll Table Address (NBG1)
@@ -1518,7 +1500,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_LSTA1U ((stv_vdp2_regs[0x0a4/4] >> 16)&0x00000007)
+#define STV_VDP2_LSTA1U ((stv_vdp2_regs[0x0a4 / 4] >> 16) & 0x00000007)
 
 /*
  * 1800a6 - LSTA1L - Line Scroll Table Address (NBG1)
@@ -1529,7 +1511,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_LSTA1L ((stv_vdp2_regs[0x0a4/4] >> 0)&0x0000fffe)
+#define STV_VDP2_LSTA1L ((stv_vdp2_regs[0x0a4 / 4] >> 0) & 0x0000fffe)
 
 /*
  * 1800a8 - LCTAU - Line Colour Screen Table Address
@@ -1540,8 +1522,8 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_LCTAU	((stv_vdp2_regs[0x0a8/4] >> 16) & 0xffff)
-	#define STV_VDP2_LCCLMD	((STV_VDP2_LCTAU & 0x8000) >> 15)
+#define STV_VDP2_LCTAU ((stv_vdp2_regs[0x0a8 / 4] >> 16) & 0xffff)
+#define STV_VDP2_LCCLMD ((STV_VDP2_LCTAU & 0x8000) >> 15)
 
 /*
  * 1800aa - LCTAL - Line Colour Screen Table Address
@@ -1551,9 +1533,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
-	#define STV_VDP2_LCTAL	((stv_vdp2_regs[0x0a8/4] >> 0) & 0xffff)
+#define STV_VDP2_LCTAL ((stv_vdp2_regs[0x0a8 / 4] >> 0) & 0xffff)
 
-	#define STV_VDP2_LCTA	(stv_vdp2_regs[0x0a8/4] & 0x0003ffff)
+#define STV_VDP2_LCTA (stv_vdp2_regs[0x0a8 / 4] & 0x0003ffff)
 
 /*
  * 1800ac - Back Screen Table Address
@@ -1573,12 +1555,12 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_BKTA_UL (stv_vdp2_regs[0x0ac/4])
+#define STV_VDP2_BKTA_UL (stv_vdp2_regs[0x0ac / 4])
 
-	#define STV_VDP2_BKCLMD ((STV_VDP2_BKTA_UL & 0x80000000) >> 31)
-	#define STV_VDP2_BKTA   ((STV_VDP2_BKTA_UL & 0x0003ffff) >> 0)
-	/* MSB of this register is used when the extra RAM cart is used,ignore it for now. */
-	/* #define STV_VDP2_BKTA   ((STV_VDP2_BKTA_UL & 0x0007ffff) >> 0) */
+#define STV_VDP2_BKCLMD ((STV_VDP2_BKTA_UL & 0x80000000) >> 31)
+#define STV_VDP2_BKTA ((STV_VDP2_BKTA_UL & 0x0003ffff) >> 0)
+/* MSB of this register is used when the extra RAM cart is used,ignore it for now. */
+/* #define STV_VDP2_BKTA   ((STV_VDP2_BKTA_UL & 0x0007ffff) >> 0) */
 
 /*
  * 1800b0 - RPMD - Rotation Parameter Mode
@@ -1589,7 +1571,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_RPMD	((stv_vdp2_regs[0x0b0/4] >> 16) & 0x00000003)
+#define STV_VDP2_RPMD ((stv_vdp2_regs[0x0b0 / 4] >> 16) & 0x00000003)
 
 /*
  * 1800b2 - RPRCTL - Rotation Parameter Read Control
@@ -1600,13 +1582,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_RPRCTL		((stv_vdp2_regs[0x0b0/4] >> 0)&0x0000ffff)
-	#define STV_VDP2_RBKASTRE	((STV_VDP2_RPRCTL & 0x0400) >> 10)
-	#define STV_VDP2_RBYSTRE	((STV_VDP2_RPRCTL & 0x0200) >> 9)
-	#define STV_VDP2_RBXSTRE	((STV_VDP2_RPRCTL & 0x0100) >> 8)
-	#define STV_VDP2_RAKASTRE	((STV_VDP2_RPRCTL & 0x0004) >> 2)
-	#define STV_VDP2_RAYSTRE	((STV_VDP2_RPRCTL & 0x0002) >> 1)
-	#define STV_VDP2_RAXSTRE	((STV_VDP2_RPRCTL & 0x0001) >> 0)
+#define STV_VDP2_RPRCTL ((stv_vdp2_regs[0x0b0 / 4] >> 0) & 0x0000ffff)
+#define STV_VDP2_RBKASTRE ((STV_VDP2_RPRCTL & 0x0400) >> 10)
+#define STV_VDP2_RBYSTRE ((STV_VDP2_RPRCTL & 0x0200) >> 9)
+#define STV_VDP2_RBXSTRE ((STV_VDP2_RPRCTL & 0x0100) >> 8)
+#define STV_VDP2_RAKASTRE ((STV_VDP2_RPRCTL & 0x0004) >> 2)
+#define STV_VDP2_RAYSTRE ((STV_VDP2_RPRCTL & 0x0002) >> 1)
+#define STV_VDP2_RAXSTRE ((STV_VDP2_RPRCTL & 0x0001) >> 0)
 
 /*
  * 1800b4 - KTCTL - Coefficient Table Control
@@ -1617,15 +1599,15 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define	STV_VDP2_KTCTL	((stv_vdp2_regs[0x0b4/4] >> 16) & 0x0000ffff)
-	#define STV_VDP2_RBKLCE	((STV_VDP2_KTCTL & 0x1000) >> 12)
-	#define STV_VDP2_RBKMD	((STV_VDP2_KTCTL & 0x0c00) >> 10)
-	#define STV_VDP2_RBKDBS	((STV_VDP2_KTCTL & 0x0200) >> 9)
-	#define STV_VDP2_RBKTE	((STV_VDP2_KTCTL & 0x0100) >> 8)
-	#define STV_VDP2_RAKLCE	((STV_VDP2_KTCTL & 0x0010) >> 4)
-	#define STV_VDP2_RAKMD	((STV_VDP2_KTCTL & 0x000c) >> 2)
-	#define STV_VDP2_RAKDBS	((STV_VDP2_KTCTL & 0x0002) >> 1)
-	#define STV_VDP2_RAKTE	((STV_VDP2_KTCTL & 0x0001) >> 0)
+#define STV_VDP2_KTCTL ((stv_vdp2_regs[0x0b4 / 4] >> 16) & 0x0000ffff)
+#define STV_VDP2_RBKLCE ((STV_VDP2_KTCTL & 0x1000) >> 12)
+#define STV_VDP2_RBKMD ((STV_VDP2_KTCTL & 0x0c00) >> 10)
+#define STV_VDP2_RBKDBS ((STV_VDP2_KTCTL & 0x0200) >> 9)
+#define STV_VDP2_RBKTE ((STV_VDP2_KTCTL & 0x0100) >> 8)
+#define STV_VDP2_RAKLCE ((STV_VDP2_KTCTL & 0x0010) >> 4)
+#define STV_VDP2_RAKMD ((STV_VDP2_KTCTL & 0x000c) >> 2)
+#define STV_VDP2_RAKDBS ((STV_VDP2_KTCTL & 0x0002) >> 1)
+#define STV_VDP2_RAKTE ((STV_VDP2_KTCTL & 0x0001) >> 0)
 
 /*
  * 1800b6 - KTAOF - Coefficient Table Address Offset (Rotation Parameter A,B)
@@ -1636,9 +1618,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_KTAOF	((stv_vdp2_regs[0x0b4/4] >> 0) & 0x0000ffff)
-	#define STV_VDP2_RBKTAOS ((STV_VDP2_KTAOF & 0x0700) >> 8)
-	#define STV_VDP2_RAKTAOS ((STV_VDP2_KTAOF & 0x0007) >> 0)
+#define STV_VDP2_KTAOF ((stv_vdp2_regs[0x0b4 / 4] >> 0) & 0x0000ffff)
+#define STV_VDP2_RBKTAOS ((STV_VDP2_KTAOF & 0x0700) >> 8)
+#define STV_VDP2_RAKTAOS ((STV_VDP2_KTAOF & 0x0007) >> 0)
 
 /*
  * 1800b8 - OVPNRA - Screen Over Pattern Name (Rotation Parameter A)
@@ -1649,7 +1631,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_OVPNRA	((stv_vdp2_regs[0x0b8/4] >> 16) & 0x0000ffff)
+#define STV_VDP2_OVPNRA ((stv_vdp2_regs[0x0b8 / 4] >> 16) & 0x0000ffff)
 
 /*
  * 1800ba - Screen Over Pattern Name (Rotation Parameter B)
@@ -1660,7 +1642,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_OVPNRB ((stv_vdp2_regs[0x0b8/4] >> 0) & 0x0000ffff)
+#define STV_VDP2_OVPNRB ((stv_vdp2_regs[0x0b8 / 4] >> 0) & 0x0000ffff)
 
 /*
  * 1800bc - RPTAU - Rotation Parameter Table Address (Rotation Parameter A,B)
@@ -1670,7 +1652,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       |    --    |    --    |    --    |    --    |    --    |  RPTA18  |  RPTA17  |  RPTA16  |
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
-	#define STV_VDP2_RPTAU	((stv_vdp2_regs[0x0bc/4] >> 16) & 0x00000007)
+#define STV_VDP2_RPTAU ((stv_vdp2_regs[0x0bc / 4] >> 16) & 0x00000007)
 
 /*
  * 1800be - RPTAL - Rotation Parameter Table Address (Rotation Parameter A,B)
@@ -1681,7 +1663,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_RPTAL	((stv_vdp2_regs[0x0bc/4] >> 0) & 0x0000fffe)
+#define STV_VDP2_RPTAL ((stv_vdp2_regs[0x0bc / 4] >> 0) & 0x0000fffe)
 
 /*
  * 1800c0 - Window Position (W0, Horizontal Start Point)
@@ -1692,9 +1674,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_WPSX0 ((stv_vdp2_regs[0x0c0/4] >> 16)&0x0000ffff)
+#define STV_VDP2_WPSX0 ((stv_vdp2_regs[0x0c0 / 4] >> 16) & 0x0000ffff)
 
-	#define STV_VDP2_W0SX ((STV_VDP2_WPSX0 & 0x03ff) >> 0)
+#define STV_VDP2_W0SX ((STV_VDP2_WPSX0 & 0x03ff) >> 0)
 
 /*
  * 1800c2 - Window Position (W0, Vertical Start Point)
@@ -1705,9 +1687,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_WPSY0 ((stv_vdp2_regs[0x0c0/4] >> 0)&0x0000ffff)
+#define STV_VDP2_WPSY0 ((stv_vdp2_regs[0x0c0 / 4] >> 0) & 0x0000ffff)
 
-	#define STV_VDP2_W0SY ((STV_VDP2_WPSY0 & 0x03ff) >> 0)
+#define STV_VDP2_W0SY ((STV_VDP2_WPSY0 & 0x03ff) >> 0)
 
 /*
  * 1800c4 - Window Position (W0, Horizontal End Point)
@@ -1718,9 +1700,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_WPEX0 ((stv_vdp2_regs[0x0c4/4] >> 16)&0x0000ffff)
+#define STV_VDP2_WPEX0 ((stv_vdp2_regs[0x0c4 / 4] >> 16) & 0x0000ffff)
 
-	#define STV_VDP2_W0EX ((STV_VDP2_WPEX0 & 0x03ff) >> 0)
+#define STV_VDP2_W0EX ((STV_VDP2_WPEX0 & 0x03ff) >> 0)
 
 /*
  * 1800c6 - Window Position (W0, Vertical End Point)
@@ -1731,9 +1713,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_WPEY0 ((stv_vdp2_regs[0x0c4/4] >> 0)&0x0000ffff)
+#define STV_VDP2_WPEY0 ((stv_vdp2_regs[0x0c4 / 4] >> 0) & 0x0000ffff)
 
-	#define STV_VDP2_W0EY ((STV_VDP2_WPEY0 & 0x03ff) >> 0)
+#define STV_VDP2_W0EY ((STV_VDP2_WPEY0 & 0x03ff) >> 0)
 
 /*
  * 1800c8 - Window Position (W1, Horizontal Start Point)
@@ -1744,9 +1726,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_WPSX1 ((stv_vdp2_regs[0x0c8/4] >> 16)&0x0000ffff)
+#define STV_VDP2_WPSX1 ((stv_vdp2_regs[0x0c8 / 4] >> 16) & 0x0000ffff)
 
-	#define STV_VDP2_W1SX ((STV_VDP2_WPSX1 & 0x03ff) >> 0)
+#define STV_VDP2_W1SX ((STV_VDP2_WPSX1 & 0x03ff) >> 0)
 
 /*
  * 1800ca - Window Position (W1, Vertical Start Point)
@@ -1757,9 +1739,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_WPSY1 ((stv_vdp2_regs[0x0c8/4] >> 0)&0x0000ffff)
+#define STV_VDP2_WPSY1 ((stv_vdp2_regs[0x0c8 / 4] >> 0) & 0x0000ffff)
 
-	#define STV_VDP2_W1SY ((STV_VDP2_WPSY1 & 0x03ff) >> 0)
+#define STV_VDP2_W1SY ((STV_VDP2_WPSY1 & 0x03ff) >> 0)
 
 /*
  * 1800cc - Window Position (W1, Horizontal End Point)
@@ -1770,9 +1752,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_WPEX1 ((stv_vdp2_regs[0x0cc/4] >> 16)&0x0000ffff)
+#define STV_VDP2_WPEX1 ((stv_vdp2_regs[0x0cc / 4] >> 16) & 0x0000ffff)
 
-	#define STV_VDP2_W1EX ((STV_VDP2_WPEX1 & 0x03ff) >> 0)
+#define STV_VDP2_W1EX ((STV_VDP2_WPEX1 & 0x03ff) >> 0)
 
 /*
  * 1800ce - Window Position (W1, Vertical End Point)
@@ -1783,9 +1765,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_WPEY1 ((stv_vdp2_regs[0x0cc/4] >> 0)&0x0000ffff)
+#define STV_VDP2_WPEY1 ((stv_vdp2_regs[0x0cc / 4] >> 0) & 0x0000ffff)
 
-	#define STV_VDP2_W1EY ((STV_VDP2_WPEY1 & 0x03ff) >> 0)
+#define STV_VDP2_W1EY ((STV_VDP2_WPEY1 & 0x03ff) >> 0)
 
 /*
  * 1800d0 - Window Control (NBG0, NBG1)
@@ -1796,21 +1778,21 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_WCTLA ((stv_vdp2_regs[0x0d0/4] >> 16)&0x0000ffff)
-	#define STV_VDP2_N1LOG ((STV_VDP2_WCTLA & 0x8000) >> 15)
-	#define STV_VDP2_N1SWE ((STV_VDP2_WCTLA & 0x2000) >> 13)
-	#define STV_VDP2_N1SWA ((STV_VDP2_WCTLA & 0x1000) >> 12)
-	#define STV_VDP2_N1W1E ((STV_VDP2_WCTLA & 0x0800) >> 11)
-	#define STV_VDP2_N1W1A ((STV_VDP2_WCTLA & 0x0400) >> 10)
-	#define STV_VDP2_N1W0E ((STV_VDP2_WCTLA & 0x0200) >> 9)
-	#define STV_VDP2_N1W0A ((STV_VDP2_WCTLA & 0x0100) >> 8)
-	#define STV_VDP2_N0LOG ((STV_VDP2_WCTLA & 0x0080) >> 7)
-	#define STV_VDP2_N0SWE ((STV_VDP2_WCTLA & 0x0020) >> 5)
-	#define STV_VDP2_N0SWA ((STV_VDP2_WCTLA & 0x0010) >> 4)
-	#define STV_VDP2_N0W1E ((STV_VDP2_WCTLA & 0x0008) >> 3)
-	#define STV_VDP2_N0W1A ((STV_VDP2_WCTLA & 0x0004) >> 2)
-	#define STV_VDP2_N0W0E ((STV_VDP2_WCTLA & 0x0002) >> 1)
-	#define STV_VDP2_N0W0A ((STV_VDP2_WCTLA & 0x0001) >> 0)
+#define STV_VDP2_WCTLA ((stv_vdp2_regs[0x0d0 / 4] >> 16) & 0x0000ffff)
+#define STV_VDP2_N1LOG ((STV_VDP2_WCTLA & 0x8000) >> 15)
+#define STV_VDP2_N1SWE ((STV_VDP2_WCTLA & 0x2000) >> 13)
+#define STV_VDP2_N1SWA ((STV_VDP2_WCTLA & 0x1000) >> 12)
+#define STV_VDP2_N1W1E ((STV_VDP2_WCTLA & 0x0800) >> 11)
+#define STV_VDP2_N1W1A ((STV_VDP2_WCTLA & 0x0400) >> 10)
+#define STV_VDP2_N1W0E ((STV_VDP2_WCTLA & 0x0200) >> 9)
+#define STV_VDP2_N1W0A ((STV_VDP2_WCTLA & 0x0100) >> 8)
+#define STV_VDP2_N0LOG ((STV_VDP2_WCTLA & 0x0080) >> 7)
+#define STV_VDP2_N0SWE ((STV_VDP2_WCTLA & 0x0020) >> 5)
+#define STV_VDP2_N0SWA ((STV_VDP2_WCTLA & 0x0010) >> 4)
+#define STV_VDP2_N0W1E ((STV_VDP2_WCTLA & 0x0008) >> 3)
+#define STV_VDP2_N0W1A ((STV_VDP2_WCTLA & 0x0004) >> 2)
+#define STV_VDP2_N0W0E ((STV_VDP2_WCTLA & 0x0002) >> 1)
+#define STV_VDP2_N0W0A ((STV_VDP2_WCTLA & 0x0001) >> 0)
 
 /*
  * 1800d2 - Window Control (NBG2, NBG3)
@@ -1821,21 +1803,21 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_WCTLB ((stv_vdp2_regs[0x0d0/4] >> 0)&0x0000ffff)
-	#define STV_VDP2_N3LOG ((STV_VDP2_WCTLB & 0x8000) >> 15)
-	#define STV_VDP2_N3SWE ((STV_VDP2_WCTLB & 0x2000) >> 13)
-	#define STV_VDP2_N3SWA ((STV_VDP2_WCTLB & 0x1000) >> 12)
-	#define STV_VDP2_N3W1E ((STV_VDP2_WCTLB & 0x0800) >> 11)
-	#define STV_VDP2_N3W1A ((STV_VDP2_WCTLB & 0x0400) >> 10)
-	#define STV_VDP2_N3W0E ((STV_VDP2_WCTLB & 0x0200) >> 9)
-	#define STV_VDP2_N3W0A ((STV_VDP2_WCTLB & 0x0100) >> 8)
-	#define STV_VDP2_N2LOG ((STV_VDP2_WCTLB & 0x0080) >> 7)
-	#define STV_VDP2_N2SWE ((STV_VDP2_WCTLB & 0x0020) >> 5)
-	#define STV_VDP2_N2SWA ((STV_VDP2_WCTLB & 0x0010) >> 4)
-	#define STV_VDP2_N2W1E ((STV_VDP2_WCTLB & 0x0008) >> 3)
-	#define STV_VDP2_N2W1A ((STV_VDP2_WCTLB & 0x0004) >> 2)
-	#define STV_VDP2_N2W0E ((STV_VDP2_WCTLB & 0x0002) >> 1)
-	#define STV_VDP2_N2W0A ((STV_VDP2_WCTLB & 0x0001) >> 0)
+#define STV_VDP2_WCTLB ((stv_vdp2_regs[0x0d0 / 4] >> 0) & 0x0000ffff)
+#define STV_VDP2_N3LOG ((STV_VDP2_WCTLB & 0x8000) >> 15)
+#define STV_VDP2_N3SWE ((STV_VDP2_WCTLB & 0x2000) >> 13)
+#define STV_VDP2_N3SWA ((STV_VDP2_WCTLB & 0x1000) >> 12)
+#define STV_VDP2_N3W1E ((STV_VDP2_WCTLB & 0x0800) >> 11)
+#define STV_VDP2_N3W1A ((STV_VDP2_WCTLB & 0x0400) >> 10)
+#define STV_VDP2_N3W0E ((STV_VDP2_WCTLB & 0x0200) >> 9)
+#define STV_VDP2_N3W0A ((STV_VDP2_WCTLB & 0x0100) >> 8)
+#define STV_VDP2_N2LOG ((STV_VDP2_WCTLB & 0x0080) >> 7)
+#define STV_VDP2_N2SWE ((STV_VDP2_WCTLB & 0x0020) >> 5)
+#define STV_VDP2_N2SWA ((STV_VDP2_WCTLB & 0x0010) >> 4)
+#define STV_VDP2_N2W1E ((STV_VDP2_WCTLB & 0x0008) >> 3)
+#define STV_VDP2_N2W1A ((STV_VDP2_WCTLB & 0x0004) >> 2)
+#define STV_VDP2_N2W0E ((STV_VDP2_WCTLB & 0x0002) >> 1)
+#define STV_VDP2_N2W0A ((STV_VDP2_WCTLB & 0x0001) >> 0)
 
 /*
  * 1800d4 - Window Control (RBG0, Sprite)
@@ -1846,21 +1828,21 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_WCTLC ((stv_vdp2_regs[0x0d4/4] >> 16)&0x0000ffff)
-	#define STV_VDP2_SPLOG ((STV_VDP2_WCTLC & 0x8000) >> 15)
-	#define STV_VDP2_SPSWE ((STV_VDP2_WCTLC & 0x2000) >> 13)
-	#define STV_VDP2_SPSWA ((STV_VDP2_WCTLC & 0x1000) >> 12)
-	#define STV_VDP2_SPW1E ((STV_VDP2_WCTLC & 0x0800) >> 11)
-	#define STV_VDP2_SPW1A ((STV_VDP2_WCTLC & 0x0400) >> 10)
-	#define STV_VDP2_SPW0E ((STV_VDP2_WCTLC & 0x0200) >> 9)
-	#define STV_VDP2_SPW0A ((STV_VDP2_WCTLC & 0x0100) >> 8)
-	#define STV_VDP2_R0LOG ((STV_VDP2_WCTLC & 0x0080) >> 7)
-	#define STV_VDP2_R0SWE ((STV_VDP2_WCTLC & 0x0020) >> 5)
-	#define STV_VDP2_R0SWA ((STV_VDP2_WCTLC & 0x0010) >> 4)
-	#define STV_VDP2_R0W1E ((STV_VDP2_WCTLC & 0x0008) >> 3)
-	#define STV_VDP2_R0W1A ((STV_VDP2_WCTLC & 0x0004) >> 2)
-	#define STV_VDP2_R0W0E ((STV_VDP2_WCTLC & 0x0002) >> 1)
-	#define STV_VDP2_R0W0A ((STV_VDP2_WCTLC & 0x0001) >> 0)
+#define STV_VDP2_WCTLC ((stv_vdp2_regs[0x0d4 / 4] >> 16) & 0x0000ffff)
+#define STV_VDP2_SPLOG ((STV_VDP2_WCTLC & 0x8000) >> 15)
+#define STV_VDP2_SPSWE ((STV_VDP2_WCTLC & 0x2000) >> 13)
+#define STV_VDP2_SPSWA ((STV_VDP2_WCTLC & 0x1000) >> 12)
+#define STV_VDP2_SPW1E ((STV_VDP2_WCTLC & 0x0800) >> 11)
+#define STV_VDP2_SPW1A ((STV_VDP2_WCTLC & 0x0400) >> 10)
+#define STV_VDP2_SPW0E ((STV_VDP2_WCTLC & 0x0200) >> 9)
+#define STV_VDP2_SPW0A ((STV_VDP2_WCTLC & 0x0100) >> 8)
+#define STV_VDP2_R0LOG ((STV_VDP2_WCTLC & 0x0080) >> 7)
+#define STV_VDP2_R0SWE ((STV_VDP2_WCTLC & 0x0020) >> 5)
+#define STV_VDP2_R0SWA ((STV_VDP2_WCTLC & 0x0010) >> 4)
+#define STV_VDP2_R0W1E ((STV_VDP2_WCTLC & 0x0008) >> 3)
+#define STV_VDP2_R0W1A ((STV_VDP2_WCTLC & 0x0004) >> 2)
+#define STV_VDP2_R0W0E ((STV_VDP2_WCTLC & 0x0002) >> 1)
+#define STV_VDP2_R0W0A ((STV_VDP2_WCTLC & 0x0001) >> 0)
 
 /*
  * 1800d6 - Window Control (Parameter Window, Colour Calc. Window)
@@ -1871,7 +1853,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_RP_WINDOW (stv_vdp2_regs[0x0d4 / 4] & 0xff)
+#define STV_VDP2_RP_WINDOW (stv_vdp2_regs[0x0d4 / 4] & 0xff)
 
 /*
  * 1800d8 - Line Window Table Address (W0)
@@ -1918,12 +1900,12 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_SPCTL		((stv_vdp2_regs[0xe0/4] >> 16)&0x0000ffff)
-	#define STV_VDP2_SPCCCS		((STV_VDP2_SPCTL & 0x3000) >> 12)
-	#define STV_VDP2_SPCCN		((STV_VDP2_SPCTL & 0x700) >> 8)
-	#define STV_VDP2_SPCLMD		((STV_VDP2_SPCTL & 0x20) >> 5)
-	#define STV_VDP2_SPWINEN	((STV_VDP2_SPCTL & 0x10) >> 4)
-	#define STV_VDP2_SPTYPE		(STV_VDP2_SPCTL & 0xf)
+#define STV_VDP2_SPCTL ((stv_vdp2_regs[0xe0 / 4] >> 16) & 0x0000ffff)
+#define STV_VDP2_SPCCCS ((STV_VDP2_SPCTL & 0x3000) >> 12)
+#define STV_VDP2_SPCCN ((STV_VDP2_SPCTL & 0x700) >> 8)
+#define STV_VDP2_SPCLMD ((STV_VDP2_SPCTL & 0x20) >> 5)
+#define STV_VDP2_SPWINEN ((STV_VDP2_SPCTL & 0x10) >> 4)
+#define STV_VDP2_SPTYPE (STV_VDP2_SPCTL & 0xf)
 
 /*
  * 1800e2 - Shadow Control
@@ -1934,7 +1916,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_SDCTL		((stv_vdp2_regs[0x0e0/4] >> 0) & 0x0000ffff)
+#define STV_VDP2_SDCTL ((stv_vdp2_regs[0x0e0 / 4] >> 0) & 0x0000ffff)
 
 /*
  * 1800e4 - CRAOFA - Colour Ram Address Offset (NBG0 - NBG3)
@@ -1945,14 +1927,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_CRAOFA ((stv_vdp2_regs[0x0e4/4] >> 16)&0x0000ffff)
+#define STV_VDP2_CRAOFA ((stv_vdp2_regs[0x0e4 / 4] >> 16) & 0x0000ffff)
 
-	/* NxCAOS = */
-	#define STV_VDP2_N0CAOS ((STV_VDP2_CRAOFA & 0x0007) >> 0)
-	#define STV_VDP2_N1CAOS ((STV_VDP2_CRAOFA & 0x0070) >> 4)
-	#define STV_VDP2_N2CAOS ((STV_VDP2_CRAOFA & 0x0700) >> 8)
-	#define STV_VDP2_N3CAOS ((STV_VDP2_CRAOFA & 0x7000) >> 12)
-
+/* NxCAOS = */
+#define STV_VDP2_N0CAOS ((STV_VDP2_CRAOFA & 0x0007) >> 0)
+#define STV_VDP2_N1CAOS ((STV_VDP2_CRAOFA & 0x0070) >> 4)
+#define STV_VDP2_N2CAOS ((STV_VDP2_CRAOFA & 0x0700) >> 8)
+#define STV_VDP2_N3CAOS ((STV_VDP2_CRAOFA & 0x7000) >> 12)
 
 /*
  * 1800e6 - Colour Ram Address Offset (RBG0, SPRITE)
@@ -1962,9 +1943,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
-	#define STV_VDP2_CRAOFB ((stv_vdp2_regs[0x0e4/4] >> 0)&0x0000ffff)
-	#define STV_VDP2_R0CAOS ((STV_VDP2_CRAOFB & 0x0007) >> 0)
-	#define STV_VDP2_SPCAOS ((STV_VDP2_CRAOFB & 0x0070) >> 4)
+#define STV_VDP2_CRAOFB ((stv_vdp2_regs[0x0e4 / 4] >> 0) & 0x0000ffff)
+#define STV_VDP2_R0CAOS ((STV_VDP2_CRAOFB & 0x0007) >> 0)
+#define STV_VDP2_SPCAOS ((STV_VDP2_CRAOFB & 0x0070) >> 4)
 
 /*
  * 1800e8 - LNCLEN - Line Colour Screen Enable
@@ -1975,13 +1956,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_LNCLEN	((stv_vdp2_regs[0x0e8/4] >> 16)&0x0000ffff)
-	#define STV_VDP2_SPLCEN	((STV_VDP2_LNCLEN) & 0x0020) >> 5)
-	#define STV_VDP2_R0LCEN	((STV_VDP2_LNCLEN) & 0x0010) >> 4)
-	#define STV_VDP2_N3LCEN	((STV_VDP2_LNCLEN) & 0x0008) >> 3)
-	#define STV_VDP2_N2LCEN	((STV_VDP2_LNCLEN) & 0x0004) >> 2)
-	#define STV_VDP2_N1LCEN	((STV_VDP2_LNCLEN) & 0x0002) >> 1)
-	#define STV_VDP2_N0LCEN	((STV_VDP2_LNCLEN) & 0x0001) >> 0)
+#define STV_VDP2_LNCLEN ((stv_vdp2_regs[0x0e8 / 4] >> 16) & 0x0000ffff)
+#define STV_VDP2_SPLCEN ((STV_VDP2_LNCLEN) & 0x0020) >> 5)
+#define STV_VDP2_R0LCEN ((STV_VDP2_LNCLEN) & 0x0010) >> 4)
+#define STV_VDP2_N3LCEN ((STV_VDP2_LNCLEN) & 0x0008) >> 3)
+#define STV_VDP2_N2LCEN ((STV_VDP2_LNCLEN) & 0x0004) >> 2)
+#define STV_VDP2_N1LCEN ((STV_VDP2_LNCLEN) & 0x0002) >> 1)
+#define STV_VDP2_N0LCEN ((STV_VDP2_LNCLEN) & 0x0001) >> 0)
 
 /*
  * 1800ea - Special Priority Mode
@@ -2001,14 +1982,13 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_CCCR		((stv_vdp2_regs[0xec/4]>>16)&0x0000ffff)
-	#define STV_VDP2_SPCCEN		((STV_VDP2_CCCR & 0x40) >> 6)
-	#define STV_VDP2_R0CCEN		((STV_VDP2_CCCR & 0x10) >> 3)
-	#define STV_VDP2_N3CCEN		((STV_VDP2_CCCR & 0x8) >> 3)
-	#define STV_VDP2_N2CCEN		((STV_VDP2_CCCR & 0x4) >> 2)
-	#define STV_VDP2_N1CCEN		((STV_VDP2_CCCR & 0x2) >> 1)
-	#define STV_VDP2_N0CCEN		((STV_VDP2_CCCR & 0x1) >> 0)
-
+#define STV_VDP2_CCCR ((stv_vdp2_regs[0xec / 4] >> 16) & 0x0000ffff)
+#define STV_VDP2_SPCCEN ((STV_VDP2_CCCR & 0x40) >> 6)
+#define STV_VDP2_R0CCEN ((STV_VDP2_CCCR & 0x10) >> 3)
+#define STV_VDP2_N3CCEN ((STV_VDP2_CCCR & 0x8) >> 3)
+#define STV_VDP2_N2CCEN ((STV_VDP2_CCCR & 0x4) >> 2)
+#define STV_VDP2_N1CCEN ((STV_VDP2_CCCR & 0x2) >> 1)
+#define STV_VDP2_N0CCEN ((STV_VDP2_CCCR & 0x1) >> 0)
 
 /*
  * 1800ee - Special Colour Calculation Mode
@@ -2028,9 +2008,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_PRISA		((stv_vdp2_regs[0xf0/4] >> 16) & 0x0000ffff)
-	#define STV_VDP2_S1PRIN		((STV_VDP2_PRISA & 0x0700) >> 8)
-	#define STV_VDP2_S0PRIN		((STV_VDP2_PRISA & 0x0007) >> 0)
+#define STV_VDP2_PRISA ((stv_vdp2_regs[0xf0 / 4] >> 16) & 0x0000ffff)
+#define STV_VDP2_S1PRIN ((STV_VDP2_PRISA & 0x0700) >> 8)
+#define STV_VDP2_S0PRIN ((STV_VDP2_PRISA & 0x0007) >> 0)
 
 /*
  * 1800f2 - Priority Number (Sprite 2,3)
@@ -2041,9 +2021,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_PRISB		((stv_vdp2_regs[0xf0/4] >> 0) & 0x0000ffff)
-	#define STV_VDP2_S3PRIN		((STV_VDP2_PRISB & 0x0700) >> 8)
-	#define STV_VDP2_S2PRIN		((STV_VDP2_PRISB & 0x0007) >> 0)
+#define STV_VDP2_PRISB ((stv_vdp2_regs[0xf0 / 4] >> 0) & 0x0000ffff)
+#define STV_VDP2_S3PRIN ((STV_VDP2_PRISB & 0x0700) >> 8)
+#define STV_VDP2_S2PRIN ((STV_VDP2_PRISB & 0x0007) >> 0)
 
 /*
  * 1800f4 - Priority Number (Sprite 4,5)
@@ -2054,9 +2034,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_PRISC		((stv_vdp2_regs[0xf4/4] >> 16) & 0x0000ffff)
-	#define STV_VDP2_S5PRIN		((STV_VDP2_PRISC & 0x0700) >> 8)
-	#define STV_VDP2_S4PRIN		((STV_VDP2_PRISC & 0x0007) >> 0)
+#define STV_VDP2_PRISC ((stv_vdp2_regs[0xf4 / 4] >> 16) & 0x0000ffff)
+#define STV_VDP2_S5PRIN ((STV_VDP2_PRISC & 0x0700) >> 8)
+#define STV_VDP2_S4PRIN ((STV_VDP2_PRISC & 0x0007) >> 0)
 
 /*
  * 1800f6 - Priority Number (Sprite 6,7)
@@ -2067,10 +2047,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_PRISD		((stv_vdp2_regs[0xf4/4] >> 0) & 0x0000ffff)
-	#define STV_VDP2_S7PRIN		((STV_VDP2_PRISD & 0x0700) >> 8)
-	#define STV_VDP2_S6PRIN		((STV_VDP2_PRISD & 0x0007) >> 0)
-
+#define STV_VDP2_PRISD ((stv_vdp2_regs[0xf4 / 4] >> 0) & 0x0000ffff)
+#define STV_VDP2_S7PRIN ((STV_VDP2_PRISD & 0x0700) >> 8)
+#define STV_VDP2_S6PRIN ((STV_VDP2_PRISD & 0x0007) >> 0)
 
 /*
  * 1800f8 - PRINA - Priority Number (NBG 0,1)
@@ -2081,10 +2060,10 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_PRINA ((stv_vdp2_regs[0x0f8/4] >> 16)&0x0000ffff)
+#define STV_VDP2_PRINA ((stv_vdp2_regs[0x0f8 / 4] >> 16) & 0x0000ffff)
 
-	#define STV_VDP2_N1PRIN ((STV_VDP2_PRINA & 0x0700) >> 8)
-	#define STV_VDP2_N0PRIN ((STV_VDP2_PRINA & 0x0007) >> 0)
+#define STV_VDP2_N1PRIN ((STV_VDP2_PRINA & 0x0700) >> 8)
+#define STV_VDP2_N0PRIN ((STV_VDP2_PRINA & 0x0007) >> 0)
 
 /*
  * 1800fa - PRINB - Priority Number (NBG 2,3)
@@ -2095,10 +2074,10 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_PRINB ((stv_vdp2_regs[0x0f8/4] >> 0)&0x0000ffff)
+#define STV_VDP2_PRINB ((stv_vdp2_regs[0x0f8 / 4] >> 0) & 0x0000ffff)
 
-	#define STV_VDP2_N3PRIN ((STV_VDP2_PRINB & 0x0700) >> 8)
-	#define STV_VDP2_N2PRIN ((STV_VDP2_PRINB & 0x0007) >> 0)
+#define STV_VDP2_N3PRIN ((STV_VDP2_PRINB & 0x0700) >> 8)
+#define STV_VDP2_N2PRIN ((STV_VDP2_PRINB & 0x0007) >> 0)
 
 /*
  * 1800fc - Priority Number (RBG0)
@@ -2108,9 +2087,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
-	#define STV_VDP2_PRIR ((stv_vdp2_regs[0x0fc/4] >> 16)&0x0000ffff)
+#define STV_VDP2_PRIR ((stv_vdp2_regs[0x0fc / 4] >> 16) & 0x0000ffff)
 
-	#define STV_VDP2_R0PRIN ((STV_VDP2_PRIR & 0x0007) >> 0)
+#define STV_VDP2_R0PRIN ((STV_VDP2_PRIR & 0x0007) >> 0)
 
 /*
  * 1800fe - Reserved
@@ -2130,9 +2109,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_CCRSA		((stv_vdp2_regs[0x100/4] >> 16) & 0x0000ffff)
-	#define STV_VDP2_S1CCRT		((STV_VDP2_CCRSA & 0x1f00) >> 8)
-	#define STV_VDP2_S0CCRT		((STV_VDP2_CCRSA & 0x001f) >> 0)
+#define STV_VDP2_CCRSA ((stv_vdp2_regs[0x100 / 4] >> 16) & 0x0000ffff)
+#define STV_VDP2_S1CCRT ((STV_VDP2_CCRSA & 0x1f00) >> 8)
+#define STV_VDP2_S0CCRT ((STV_VDP2_CCRSA & 0x001f) >> 0)
 
 /*
  * 180102 - Colour Calculation Ratio (Sprite 2,3)
@@ -2143,9 +2122,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_CCRSB		((stv_vdp2_regs[0x100/4] >> 0) & 0x0000ffff)
-	#define STV_VDP2_S3CCRT		((STV_VDP2_CCRSB & 0x1f00) >> 8)
-	#define STV_VDP2_S2CCRT		((STV_VDP2_CCRSB & 0x001f) >> 0)
+#define STV_VDP2_CCRSB ((stv_vdp2_regs[0x100 / 4] >> 0) & 0x0000ffff)
+#define STV_VDP2_S3CCRT ((STV_VDP2_CCRSB & 0x1f00) >> 8)
+#define STV_VDP2_S2CCRT ((STV_VDP2_CCRSB & 0x001f) >> 0)
 
 /*
  * 180104 - Colour Calculation Ratio (Sprite 4,5)
@@ -2156,9 +2135,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_CCRSC		((stv_vdp2_regs[0x104/4 ]>> 16) & 0x0000ffff)
-	#define STV_VDP2_S5CCRT		((STV_VDP2_CCRSC & 0x1f00) >> 8)
-	#define STV_VDP2_S4CCRT		((STV_VDP2_CCRSC & 0x001f) >> 0)
+#define STV_VDP2_CCRSC ((stv_vdp2_regs[0x104 / 4 ] >> 16) & 0x0000ffff)
+#define STV_VDP2_S5CCRT ((STV_VDP2_CCRSC & 0x1f00) >> 8)
+#define STV_VDP2_S4CCRT ((STV_VDP2_CCRSC & 0x001f) >> 0)
 
 /*
  * 180106 - Colour Calculation Ratio (Sprite 6,7)
@@ -2169,9 +2148,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_CCRSD		((stv_vdp2_regs[0x104/4 ]>> 0) & 0x0000ffff)
-	#define STV_VDP2_S7CCRT		((STV_VDP2_CCRSD & 0x1f00) >> 8)
-	#define STV_VDP2_S6CCRT		((STV_VDP2_CCRSD & 0x001f) >> 0)
+#define STV_VDP2_CCRSD ((stv_vdp2_regs[0x104 / 4 ] >> 0) & 0x0000ffff)
+#define STV_VDP2_S7CCRT ((STV_VDP2_CCRSD & 0x1f00) >> 8)
+#define STV_VDP2_S6CCRT ((STV_VDP2_CCRSD & 0x001f) >> 0)
 
 /*
  * 180108 - Colour Calculation Ratio (NBG 0,1)
@@ -2182,9 +2161,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_CCRNA	((stv_vdp2_regs[0x108/4] >> 16)&0x0000ffff)
-	#define STV_VDP2_N1CCRT	((STV_VDP2_CCRNA & 0x1f00) >> 8)
-	#define STV_VDP2_N0CCRT (STV_VDP2_CCRNA & 0x1f)
+#define STV_VDP2_CCRNA ((stv_vdp2_regs[0x108 / 4] >> 16) & 0x0000ffff)
+#define STV_VDP2_N1CCRT ((STV_VDP2_CCRNA & 0x1f00) >> 8)
+#define STV_VDP2_N0CCRT (STV_VDP2_CCRNA & 0x1f)
 
 /*
  * 18010a - Colour Calculation Ratio (NBG 2,3)
@@ -2195,9 +2174,9 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_CCRNB	((stv_vdp2_regs[0x108/4] >> 0)&0x0000ffff)
-	#define STV_VDP2_N3CCRT	((STV_VDP2_CCRNB & 0x1f00) >> 8)
-	#define STV_VDP2_N2CCRT (STV_VDP2_CCRNB & 0x1f)
+#define STV_VDP2_CCRNB ((stv_vdp2_regs[0x108 / 4] >> 0) & 0x0000ffff)
+#define STV_VDP2_N3CCRT ((STV_VDP2_CCRNB & 0x1f00) >> 8)
+#define STV_VDP2_N2CCRT (STV_VDP2_CCRNB & 0x1f)
 
 /*
  * 18010c - Colour Calculation Ratio (RBG 0)
@@ -2208,8 +2187,8 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_CCRR	((stv_vdp2_regs[0x10c/4] >> 16)&0x0000ffff)
-	#define STV_VDP2_R0CCRT (STV_VDP2_CCRR & 0x1f)
+#define STV_VDP2_CCRR ((stv_vdp2_regs[0x10c / 4] >> 16) & 0x0000ffff)
+#define STV_VDP2_R0CCRT (STV_VDP2_CCRR & 0x1f)
 
 /*
  * 18010e - Colour Calculation Ratio (Line Colour Screen, Back Colour Screen)
@@ -2229,14 +2208,14 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_CLOFEN ((stv_vdp2_regs[0x110/4] >> 16)&0x0000ffff)
-	#define STV_VDP2_N0COEN ((STV_VDP2_CLOFEN & 0x01) >> 0)
-	#define STV_VDP2_N1COEN ((STV_VDP2_CLOFEN & 0x02) >> 1)
-	#define STV_VDP2_N2COEN ((STV_VDP2_CLOFEN & 0x04) >> 2)
-	#define STV_VDP2_N3COEN ((STV_VDP2_CLOFEN & 0x08) >> 3)
-	#define STV_VDP2_R0COEN ((STV_VDP2_CLOFEN & 0x10) >> 4)
-	#define STV_VDP2_BKCOEN ((STV_VDP2_CLOFEN & 0x20) >> 5)
-	#define STV_VDP2_SPCOEN ((STV_VDP2_CLOFEN & 0x40) >> 6)
+#define STV_VDP2_CLOFEN ((stv_vdp2_regs[0x110 / 4] >> 16) & 0x0000ffff)
+#define STV_VDP2_N0COEN ((STV_VDP2_CLOFEN & 0x01) >> 0)
+#define STV_VDP2_N1COEN ((STV_VDP2_CLOFEN & 0x02) >> 1)
+#define STV_VDP2_N2COEN ((STV_VDP2_CLOFEN & 0x04) >> 2)
+#define STV_VDP2_N3COEN ((STV_VDP2_CLOFEN & 0x08) >> 3)
+#define STV_VDP2_R0COEN ((STV_VDP2_CLOFEN & 0x10) >> 4)
+#define STV_VDP2_BKCOEN ((STV_VDP2_CLOFEN & 0x20) >> 5)
+#define STV_VDP2_SPCOEN ((STV_VDP2_CLOFEN & 0x40) >> 6)
 
 /*
  * 180112 - Colour Offset Select
@@ -2247,14 +2226,14 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_CLOFSL ((stv_vdp2_regs[0x110/4] >> 0)&0x0000ffff)
-	#define STV_VDP2_N0COSL ((STV_VDP2_CLOFSL & 0x01) >> 0)
-	#define STV_VDP2_N1COSL ((STV_VDP2_CLOFSL & 0x02) >> 1)
-	#define STV_VDP2_N2COSL ((STV_VDP2_CLOFSL & 0x04) >> 2)
-	#define STV_VDP2_N3COSL ((STV_VDP2_CLOFSL & 0x08) >> 3)
-	#define STV_VDP2_R0COSL ((STV_VDP2_CLOFSL & 0x10) >> 4)
-	#define STV_VDP2_BKCOSL ((STV_VDP2_CLOFSL & 0x20) >> 5)
-	#define STV_VDP2_SPCOSL ((STV_VDP2_CLOFSL & 0x40) >> 6)
+#define STV_VDP2_CLOFSL ((stv_vdp2_regs[0x110 / 4] >> 0) & 0x0000ffff)
+#define STV_VDP2_N0COSL ((STV_VDP2_CLOFSL & 0x01) >> 0)
+#define STV_VDP2_N1COSL ((STV_VDP2_CLOFSL & 0x02) >> 1)
+#define STV_VDP2_N2COSL ((STV_VDP2_CLOFSL & 0x04) >> 2)
+#define STV_VDP2_N3COSL ((STV_VDP2_CLOFSL & 0x08) >> 3)
+#define STV_VDP2_R0COSL ((STV_VDP2_CLOFSL & 0x10) >> 4)
+#define STV_VDP2_BKCOSL ((STV_VDP2_CLOFSL & 0x20) >> 5)
+#define STV_VDP2_SPCOSL ((STV_VDP2_CLOFSL & 0x40) >> 6)
 
 /*
  * 180114 - Colour Offset A (Red)
@@ -2265,7 +2244,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_COAR ((stv_vdp2_regs[0x114/4] >> 16)&0x0000ffff)
+#define STV_VDP2_COAR ((stv_vdp2_regs[0x114 / 4] >> 16) & 0x0000ffff)
 
 /*
  * 180116 - Colour Offset A (Green)
@@ -2275,7 +2254,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
-	#define STV_VDP2_COAG ((stv_vdp2_regs[0x114/4] >> 0)&0x0000ffff)
+#define STV_VDP2_COAG ((stv_vdp2_regs[0x114 / 4] >> 0) & 0x0000ffff)
 
 /*
  * 180118 - Colour Offset A (Blue)
@@ -2286,7 +2265,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
 
-	#define STV_VDP2_COAB ((stv_vdp2_regs[0x118/4] >> 16)&0x0000ffff)
+#define STV_VDP2_COAB ((stv_vdp2_regs[0x118 / 4] >> 16) & 0x0000ffff)
 
 /*
  * 18011a - Colour Offset B (Red)
@@ -2296,7 +2275,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
-	#define STV_VDP2_COBR ((stv_vdp2_regs[0x118/4] >> 0)&0x0000ffff)
+#define STV_VDP2_COBR ((stv_vdp2_regs[0x118 / 4] >> 0) & 0x0000ffff)
 
 /*
  * 18011b - Colour Offset B (Green)
@@ -2306,7 +2285,7 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
-	#define STV_VDP2_COBG ((stv_vdp2_regs[0x11c/4] >> 16)&0x0000ffff)
+#define STV_VDP2_COBG ((stv_vdp2_regs[0x11c / 4] >> 16) & 0x0000ffff)
 
 /*
  * 18011c - Colour Offset B (Blue)
@@ -2316,15 +2295,14 @@ static mame_bitmap *stv_vdp2_roz_bitmap[2];
  *       |    --    |    --    |    --    |    --    |    --    |    --    |    --    |    --    |
  *       \----------|----------|----------|----------|----------|----------|----------|---------
  */
-	#define STV_VDP2_COBB ((stv_vdp2_regs[0x11c/4] >> 0)&0x0000ffff)
+#define STV_VDP2_COBB ((stv_vdp2_regs[0x11c / 4] >> 0) & 0x0000ffff)
 
 /* For Debug purposes only */
-static struct stv_vdp2_debugging
-{
-	UINT8 l_en;	 /*For Layer enable/disable*/
-	UINT8 win;	 /*Enters into Window effect debug menu*/
+static struct stv_vdp2_debugging {
+	UINT8 l_en; /*For Layer enable/disable*/
+	UINT8 win; /*Enters into Window effect debug menu*/
 	UINT32 error; /*bits for VDP2 error logging*/
-	UINT8 roz;   /*Debug roz on screen*/
+	UINT8 roz; /*Debug roz on screen*/
 } debug;
 
 /*
@@ -2335,190 +2313,181 @@ static struct stv_vdp2_debugging
  * ---- ---- ---- ---- ---- ---- ---- ---x Window on tilemap
  */
 #define VDP2_ERR(_bit_) (debug.error & _bit_)
-#define VDP2_CHK(_bit_) (debug.error^=_bit_)
+#define VDP2_CHK(_bit_) (debug.error ^= _bit_)
 
 /* Not sure if to use this for the rotating tilemaps as well or just use different draw functions, might add too much bloat */
-static struct stv_vdp2_tilemap_capabilities
-{
-	UINT8  enabled;
-	UINT8  transparency;
-	UINT8  colour_calculation_enabled;
-	UINT8  colour_depth;
-	UINT8  tile_size;
-	UINT8  bitmap_enable;
-	UINT8  bitmap_size;
-	UINT8  bitmap_palette_number;
-	UINT8  bitmap_map;
+static struct stv_vdp2_tilemap_capabilities {
+	UINT8 enabled;
+	UINT8 transparency;
+	UINT8 colour_calculation_enabled;
+	UINT8 colour_depth;
+	UINT8 tile_size;
+	UINT8 bitmap_enable;
+	UINT8 bitmap_size;
+	UINT8 bitmap_palette_number;
+	UINT8 bitmap_map;
 	UINT16 map_offset[16];
-	UINT8  map_count;
+	UINT8 map_count;
 
-	UINT8  pattern_data_size;
-	UINT8  character_number_supplement;
-	UINT8  special_priority_register;
-	UINT8  special_colour_control_register;
-	UINT8  supplementary_palette_bits;
-	UINT8  supplementary_character_bits;
+	UINT8 pattern_data_size;
+	UINT8 character_number_supplement;
+	UINT8 special_priority_register;
+	UINT8 special_colour_control_register;
+	UINT8 supplementary_palette_bits;
+	UINT8 supplementary_character_bits;
 
 	INT16 scrollx;
 	INT16 scrolly;
 	UINT32 incx, incy;
 
-	UINT8	linescroll_enable;
-	UINT8	linescroll_interval;
-	UINT32	linescroll_table_address;
-	UINT8	vertical_linescroll_enable;
+	UINT8 linescroll_enable;
+	UINT8 linescroll_interval;
+	UINT32 linescroll_table_address;
+	UINT8 vertical_linescroll_enable;
 
-	UINT8  plane_size;
-	UINT8  colour_ram_address_offset;
-	UINT8  fade_control;
-	UINT8  window_control;
+	UINT8 plane_size;
+	UINT8 colour_ram_address_offset;
+	UINT8 fade_control;
+	UINT8 window_control;
 
 	int layer_name; /* just to keep track */
 } stv2_current_tilemap;
 
-#define STV_VDP2_RBG_ROTATION_PARAMETER_A	1
-#define STV_VDP2_RBG_ROTATION_PARAMETER_B	2
+#define STV_VDP2_RBG_ROTATION_PARAMETER_A 1
+#define STV_VDP2_RBG_ROTATION_PARAMETER_B 2
 
-static struct rotation_table
-{
-	INT32	xst;
-	INT32	yst;
-	INT32	zst;
-	INT32	dxst;
-	INT32	dyst;
-	INT32	dx;
-	INT32	dy;
-	INT32	A;
-	INT32	B;
-	INT32	C;
-	INT32	D;
-	INT32	E;
-	INT32	F;
-	INT32	px;
-	INT32	py;
-	INT32	pz;
-	INT32	cx;
-	INT32	cy;
-	INT32	cz;
-	INT32	mx;
-	INT32	my;
-	INT32	kx;
-	INT32	ky;
-	UINT32	kast;
-	INT32	dkast;
-	INT32	dkax;
+static struct rotation_table {
+	INT32 xst;
+	INT32 yst;
+	INT32 zst;
+	INT32 dxst;
+	INT32 dyst;
+	INT32 dx;
+	INT32 dy;
+	INT32 A;
+	INT32 B;
+	INT32 C;
+	INT32 D;
+	INT32 E;
+	INT32 F;
+	INT32 px;
+	INT32 py;
+	INT32 pz;
+	INT32 cx;
+	INT32 cy;
+	INT32 cz;
+	INT32 mx;
+	INT32 my;
+	INT32 kx;
+	INT32 ky;
+	UINT32 kast;
+	INT32 dkast;
+	INT32 dkax;
 
 } stv_current_rotation_parameter_table;
 
-static struct _stv_vdp2_layer_data_placement
-{
-	UINT32	map_offset_min;
-	UINT32	map_offset_max;
-	UINT32  tile_offset_min;
-	UINT32	tile_offset_max;
+static struct _stv_vdp2_layer_data_placement {
+	UINT32 map_offset_min;
+	UINT32 map_offset_max;
+	UINT32 tile_offset_min;
+	UINT32 tile_offset_max;
 } stv_vdp2_layer_data_placement;
 
-static struct _stv_rbg_cache_data
-{
-	UINT8	watch_vdp2_vram_writes;
-	UINT8	is_cache_dirty;
+static struct _stv_rbg_cache_data {
+	UINT8 watch_vdp2_vram_writes;
+	UINT8 is_cache_dirty;
 
-	UINT32	map_offset_min[2];
-	UINT32	map_offset_max[2];
-	UINT32	tile_offset_min[2];
-	UINT32	tile_offset_max[2];
+	UINT32 map_offset_min[2];
+	UINT32 map_offset_max[2];
+	UINT32 tile_offset_min[2];
+	UINT32 tile_offset_max[2];
 
-	struct stv_vdp2_tilemap_capabilities	layer_data[2];
+	struct stv_vdp2_tilemap_capabilities layer_data[2];
 
 } stv_rbg_cache_data;
 
-INLINE INT32 mul_fixed32( INT32 a, INT32 b )
+INLINE INT32 mul_fixed32(INT32 a, INT32 b)
 {
 	INT64 result = (INT64)a * b;
 	return (INT32)((result >> 16) & 0xffffffff);
 }
 
-static void stv_vdp2_fill_rotation_parameter_table( UINT8 rot_parameter )
+static void stv_vdp2_fill_rotation_parameter_table(UINT8 rot_parameter)
 {
 	UINT32 address;
 
 	address = (((STV_VDP2_RPTAU << 16) | STV_VDP2_RPTAL) << 1);
-	if ( rot_parameter == 1 )
-	{
+	if (rot_parameter == 1) {
 		address &= ~0x00000080;
-	}
-	else if ( rot_parameter == 2 )
-	{
+	} else if (rot_parameter == 2) {
 		address |= 0x00000080;
 	}
 
-	stv_current_rotation_parameter_table.xst  = (stv_vdp2_vram[address/4] & 0x1fffffc0) | ((stv_vdp2_vram[address/4] & 0x10000000) ? 0xe0000000 : 0x00000000 );
-	stv_current_rotation_parameter_table.yst  = (stv_vdp2_vram[address/4 + 1] & 0x1fffffc0) | ((stv_vdp2_vram[address/4 + 1] & 0x10000000) ? 0xe0000000 : 0x00000000 );
-	stv_current_rotation_parameter_table.zst  = (stv_vdp2_vram[address/4 + 2] & 0x1fffffc0) | ((stv_vdp2_vram[address/4 + 2] & 0x10000000) ? 0xe0000000 : 0x00000000 );
-	stv_current_rotation_parameter_table.dxst = (stv_vdp2_vram[address/4 + 3] & 0x0007ffc0) | ((stv_vdp2_vram[address/4 + 3] & 0x00040000) ? 0xfff80000 : 0x00000000 );
-	stv_current_rotation_parameter_table.dyst = (stv_vdp2_vram[address/4 + 4] & 0x0007ffc0) | ((stv_vdp2_vram[address/4 + 4] & 0x00040000) ? 0xfff80000 : 0x00000000 );
-	stv_current_rotation_parameter_table.dx   = (stv_vdp2_vram[address/4 + 5] & 0x0007ffc0) | ((stv_vdp2_vram[address/4 + 5] & 0x00040000) ? 0xfff80000 : 0x00000000 );
-	stv_current_rotation_parameter_table.dy   = (stv_vdp2_vram[address/4 + 6] & 0x0007ffc0) | ((stv_vdp2_vram[address/4 + 6] & 0x00040000) ? 0xfff80000 : 0x00000000 );
-	stv_current_rotation_parameter_table.A	  = (stv_vdp2_vram[address/4 + 7] & 0x000fffc0) | ((stv_vdp2_vram[address/4 + 7] & 0x00080000) ? 0xfff00000 : 0x00000000 );
-	stv_current_rotation_parameter_table.B    = (stv_vdp2_vram[address/4 + 8] & 0x000fffc0) | ((stv_vdp2_vram[address/4 + 8] & 0x00080000) ? 0xfff00000 : 0x00000000 );
-	stv_current_rotation_parameter_table.C    = (stv_vdp2_vram[address/4 + 9] & 0x000fffc0) | ((stv_vdp2_vram[address/4 + 9] & 0x00080000) ? 0xfff00000 : 0x00000000 );
-	stv_current_rotation_parameter_table.D    = (stv_vdp2_vram[address/4 + 10] & 0x000fffc0) | ((stv_vdp2_vram[address/4 + 10] & 0x00080000) ? 0xfff00000 : 0x00000000 );
-	stv_current_rotation_parameter_table.E    = (stv_vdp2_vram[address/4 + 11] & 0x000fffc0) | ((stv_vdp2_vram[address/4 + 11] & 0x00080000) ? 0xfff00000 : 0x00000000 );
-	stv_current_rotation_parameter_table.F    = (stv_vdp2_vram[address/4 + 12] & 0x000fffc0) | ((stv_vdp2_vram[address/4 + 12] & 0x00080000) ? 0xfff00000 : 0x00000000 );
-	stv_current_rotation_parameter_table.px	  = (stv_vdp2_vram[address/4 + 13] & 0x3fff0000) | ((stv_vdp2_vram[address/4 + 13] & 0x30000000) ? 0xc0000000 : 0x00000000 );
-	stv_current_rotation_parameter_table.py	  = (stv_vdp2_vram[address/4 + 13] & 0x00003fff) << 16;
-	if ( stv_current_rotation_parameter_table.py & 0x20000000 ) stv_current_rotation_parameter_table.py |= 0xc0000000;
-	stv_current_rotation_parameter_table.pz   = (stv_vdp2_vram[address/4 + 14] & 0x3fff0000) | ((stv_vdp2_vram[address/4 + 14] & 0x20000000) ? 0xc0000000 : 0x00000000 );
-	stv_current_rotation_parameter_table.cx   = (stv_vdp2_vram[address/4 + 15] & 0x3fff0000) | ((stv_vdp2_vram[address/4 + 15] & 0x20000000) ? 0xc0000000 : 0x00000000 );
-	stv_current_rotation_parameter_table.cy   = (stv_vdp2_vram[address/4 + 15] & 0x00003fff) << 16;
-	if ( stv_current_rotation_parameter_table.cy & 0x20000000 ) stv_current_rotation_parameter_table.cy |= 0xc0000000;
-	stv_current_rotation_parameter_table.cz   = (stv_vdp2_vram[address/4 + 16] & 0x3fff0000) | ((stv_vdp2_vram[address/4 + 16] & 0x20000000) ? 0xc0000000 : 0x00000000 );
-	stv_current_rotation_parameter_table.mx   = (stv_vdp2_vram[address/4 + 17] & 0x3fffffc0) | ((stv_vdp2_vram[address/4 + 17] & 0x20000000) ? 0xc0000000 : 0x00000000 );
-	stv_current_rotation_parameter_table.my   = (stv_vdp2_vram[address/4 + 18] & 0x3fffffc0) | ((stv_vdp2_vram[address/4 + 18] & 0x20000000) ? 0xc0000000 : 0x00000000 );
-	stv_current_rotation_parameter_table.kx   = (stv_vdp2_vram[address/4 + 19] & 0x00ffffff) | ((stv_vdp2_vram[address/4 + 19] & 0x00800000) ? 0xff000000 : 0x00000000 );
-	stv_current_rotation_parameter_table.ky   = (stv_vdp2_vram[address/4 + 20] & 0x00ffffff) | ((stv_vdp2_vram[address/4 + 20] & 0x00800000) ? 0xff000000 : 0x00000000 );
-	stv_current_rotation_parameter_table.kast = (stv_vdp2_vram[address/4 + 21] & 0xffffffc0);
-	stv_current_rotation_parameter_table.dkast= (stv_vdp2_vram[address/4 + 22] & 0x03ffffc0) | ((stv_vdp2_vram[address/4 + 22] & 0x02000000) ? 0xfc000000 : 0x00000000 );
-	stv_current_rotation_parameter_table.dkax = (stv_vdp2_vram[address/4 + 23] & 0x03ffffc0) | ((stv_vdp2_vram[address/4 + 23] & 0x02000000) ? 0xfc000000 : 0x00000000 );
+	stv_current_rotation_parameter_table.xst = (stv_vdp2_vram[address / 4] & 0x1fffffc0) | ((stv_vdp2_vram[address / 4] & 0x10000000) ? 0xe0000000 : 0x00000000);
+	stv_current_rotation_parameter_table.yst = (stv_vdp2_vram[address / 4 + 1] & 0x1fffffc0) | ((stv_vdp2_vram[address / 4 + 1] & 0x10000000) ? 0xe0000000 : 0x00000000);
+	stv_current_rotation_parameter_table.zst = (stv_vdp2_vram[address / 4 + 2] & 0x1fffffc0) | ((stv_vdp2_vram[address / 4 + 2] & 0x10000000) ? 0xe0000000 : 0x00000000);
+	stv_current_rotation_parameter_table.dxst = (stv_vdp2_vram[address / 4 + 3] & 0x0007ffc0) | ((stv_vdp2_vram[address / 4 + 3] & 0x00040000) ? 0xfff80000 : 0x00000000);
+	stv_current_rotation_parameter_table.dyst = (stv_vdp2_vram[address / 4 + 4] & 0x0007ffc0) | ((stv_vdp2_vram[address / 4 + 4] & 0x00040000) ? 0xfff80000 : 0x00000000);
+	stv_current_rotation_parameter_table.dx = (stv_vdp2_vram[address / 4 + 5] & 0x0007ffc0) | ((stv_vdp2_vram[address / 4 + 5] & 0x00040000) ? 0xfff80000 : 0x00000000);
+	stv_current_rotation_parameter_table.dy = (stv_vdp2_vram[address / 4 + 6] & 0x0007ffc0) | ((stv_vdp2_vram[address / 4 + 6] & 0x00040000) ? 0xfff80000 : 0x00000000);
+	stv_current_rotation_parameter_table.A = (stv_vdp2_vram[address / 4 + 7] & 0x000fffc0) | ((stv_vdp2_vram[address / 4 + 7] & 0x00080000) ? 0xfff00000 : 0x00000000);
+	stv_current_rotation_parameter_table.B = (stv_vdp2_vram[address / 4 + 8] & 0x000fffc0) | ((stv_vdp2_vram[address / 4 + 8] & 0x00080000) ? 0xfff00000 : 0x00000000);
+	stv_current_rotation_parameter_table.C = (stv_vdp2_vram[address / 4 + 9] & 0x000fffc0) | ((stv_vdp2_vram[address / 4 + 9] & 0x00080000) ? 0xfff00000 : 0x00000000);
+	stv_current_rotation_parameter_table.D = (stv_vdp2_vram[address / 4 + 10] & 0x000fffc0) | ((stv_vdp2_vram[address / 4 + 10] & 0x00080000) ? 0xfff00000 : 0x00000000);
+	stv_current_rotation_parameter_table.E = (stv_vdp2_vram[address / 4 + 11] & 0x000fffc0) | ((stv_vdp2_vram[address / 4 + 11] & 0x00080000) ? 0xfff00000 : 0x00000000);
+	stv_current_rotation_parameter_table.F = (stv_vdp2_vram[address / 4 + 12] & 0x000fffc0) | ((stv_vdp2_vram[address / 4 + 12] & 0x00080000) ? 0xfff00000 : 0x00000000);
+	stv_current_rotation_parameter_table.px = (stv_vdp2_vram[address / 4 + 13] & 0x3fff0000) | ((stv_vdp2_vram[address / 4 + 13] & 0x30000000) ? 0xc0000000 : 0x00000000);
+	stv_current_rotation_parameter_table.py = (stv_vdp2_vram[address / 4 + 13] & 0x00003fff) << 16;
+	if (stv_current_rotation_parameter_table.py & 0x20000000) stv_current_rotation_parameter_table.py |= 0xc0000000;
+	stv_current_rotation_parameter_table.pz = (stv_vdp2_vram[address / 4 + 14] & 0x3fff0000) | ((stv_vdp2_vram[address / 4 + 14] & 0x20000000) ? 0xc0000000 : 0x00000000);
+	stv_current_rotation_parameter_table.cx = (stv_vdp2_vram[address / 4 + 15] & 0x3fff0000) | ((stv_vdp2_vram[address / 4 + 15] & 0x20000000) ? 0xc0000000 : 0x00000000);
+	stv_current_rotation_parameter_table.cy = (stv_vdp2_vram[address / 4 + 15] & 0x00003fff) << 16;
+	if (stv_current_rotation_parameter_table.cy & 0x20000000) stv_current_rotation_parameter_table.cy |= 0xc0000000;
+	stv_current_rotation_parameter_table.cz = (stv_vdp2_vram[address / 4 + 16] & 0x3fff0000) | ((stv_vdp2_vram[address / 4 + 16] & 0x20000000) ? 0xc0000000 : 0x00000000);
+	stv_current_rotation_parameter_table.mx = (stv_vdp2_vram[address / 4 + 17] & 0x3fffffc0) | ((stv_vdp2_vram[address / 4 + 17] & 0x20000000) ? 0xc0000000 : 0x00000000);
+	stv_current_rotation_parameter_table.my = (stv_vdp2_vram[address / 4 + 18] & 0x3fffffc0) | ((stv_vdp2_vram[address / 4 + 18] & 0x20000000) ? 0xc0000000 : 0x00000000);
+	stv_current_rotation_parameter_table.kx = (stv_vdp2_vram[address / 4 + 19] & 0x00ffffff) | ((stv_vdp2_vram[address / 4 + 19] & 0x00800000) ? 0xff000000 : 0x00000000);
+	stv_current_rotation_parameter_table.ky = (stv_vdp2_vram[address / 4 + 20] & 0x00ffffff) | ((stv_vdp2_vram[address / 4 + 20] & 0x00800000) ? 0xff000000 : 0x00000000);
+	stv_current_rotation_parameter_table.kast = (stv_vdp2_vram[address / 4 + 21] & 0xffffffc0);
+	stv_current_rotation_parameter_table.dkast = (stv_vdp2_vram[address / 4 + 22] & 0x03ffffc0) | ((stv_vdp2_vram[address / 4 + 22] & 0x02000000) ? 0xfc000000 : 0x00000000);
+	stv_current_rotation_parameter_table.dkax = (stv_vdp2_vram[address / 4 + 23] & 0x03ffffc0) | ((stv_vdp2_vram[address / 4 + 23] & 0x02000000) ? 0xfc000000 : 0x00000000);
 
-#define RP	stv_current_rotation_parameter_table
+#define RP stv_current_rotation_parameter_table
 
-	if(LOG_ROZ == 1) logerror( "Rotation parameter table (%d)\n", rot_parameter );
-	if(LOG_ROZ == 1) logerror( "xst = %x, yst = %x, zst = %x\n", RP.xst, RP.yst, RP.zst );
-	if(LOG_ROZ == 1) logerror( "dxst = %x, dyst = %x\n", RP.dxst, RP.dyst );
-	if(LOG_ROZ == 1) logerror( "dx = %x, dy = %x\n", RP.dx, RP.dy );
-	if(LOG_ROZ == 1) logerror( "A = %x, B = %x, C = %x, D = %x, E = %x, F = %x\n", RP.A, RP.B, RP.C, RP.D, RP.E, RP.F );
-	if(LOG_ROZ == 1) logerror( "px = %x, py = %x, pz = %x\n", RP.px, RP.py, RP.pz );
-	if(LOG_ROZ == 1) logerror( "cx = %x, cy = %x, cz = %x\n", RP.cx, RP.cy, RP.cz );
-	if(LOG_ROZ == 1) logerror( "mx = %x, my = %x\n", RP.mx, RP.my );
-	if(LOG_ROZ == 1) logerror( "kx = %x, ky = %x\n", RP.kx, RP.ky );
-	if(LOG_ROZ == 1) logerror( "kast = %x, dkast = %x, dkax = %x\n", RP.kast, RP.dkast, RP.dkax );
+	if (LOG_ROZ == 1) logerror("Rotation parameter table (%d)\n", rot_parameter);
+	if (LOG_ROZ == 1) logerror("xst = %x, yst = %x, zst = %x\n", RP.xst, RP.yst, RP.zst);
+	if (LOG_ROZ == 1) logerror("dxst = %x, dyst = %x\n", RP.dxst, RP.dyst);
+	if (LOG_ROZ == 1) logerror("dx = %x, dy = %x\n", RP.dx, RP.dy);
+	if (LOG_ROZ == 1) logerror("A = %x, B = %x, C = %x, D = %x, E = %x, F = %x\n", RP.A, RP.B, RP.C, RP.D, RP.E, RP.F);
+	if (LOG_ROZ == 1) logerror("px = %x, py = %x, pz = %x\n", RP.px, RP.py, RP.pz);
+	if (LOG_ROZ == 1) logerror("cx = %x, cy = %x, cz = %x\n", RP.cx, RP.cy, RP.cz);
+	if (LOG_ROZ == 1) logerror("mx = %x, my = %x\n", RP.mx, RP.my);
+	if (LOG_ROZ == 1) logerror("kx = %x, ky = %x\n", RP.kx, RP.ky);
+	if (LOG_ROZ == 1) logerror("kast = %x, dkast = %x, dkax = %x\n", RP.kast, RP.dkast, RP.dkax);
 
 	/* Attempt to show on screen the rotation table */
-	if(LOG_ROZ == 2)
-	{
-		if(code_pressed_memory(JOYCODE_1_UP))
+	if (LOG_ROZ == 2) {
+		if (code_pressed_memory(JOYCODE_1_UP))
 			debug.roz++;
 
-		if(code_pressed_memory(JOYCODE_1_DOWN))
+		if (code_pressed_memory(JOYCODE_1_DOWN))
 			debug.roz--;
 
-		if(debug.roz > 10)
+		if (debug.roz > 10)
 			debug.roz = 10;
 
-		switch(debug.roz)
-		{
-	    	case 0: ui_popup( "Rotation parameter Table (%d)", rot_parameter ); break;
-	        case 1: ui_popup( "xst = %x, yst = %x, zst = %x", RP.xst, RP.yst, RP.zst ); break;
-	        case 2: ui_popup( "dxst = %x, dyst = %x", RP.dxst, RP.dyst ); break;
-	        case 3: ui_popup( "dx = %x, dy = %x", RP.dx, RP.dy ); break;
-	        case 4: ui_popup( "A = %x, B = %x, C = %x, D = %x, E = %x, F = %x", RP.A, RP.B, RP.C, RP.D, RP.E, RP.F ); break;
-	        case 5: ui_popup( "px = %x, py = %x, pz = %x", RP.px, RP.py, RP.pz ); break;
-			case 6:	ui_popup( "cx = %x, cy = %x, cz = %x", RP.cx, RP.cy, RP.cz ); break;
-			case 7:	ui_popup( "mx = %x, my = %x", RP.mx, RP.my ); break;
-			case 8:	ui_popup( "kx = %x, ky = %x", RP.kx, RP.ky ); break;
-	 		case 9:	ui_popup( "kast = %x, dkast = %x, dkax = %x", RP.kast, RP.dkast, RP.dkax ); break;
-			case 10: break;
+		switch (debug.roz) {
+		case 0 : ui_popup("Rotation parameter Table (%d)", rot_parameter); break;
+		case 1 : ui_popup("xst = %x, yst = %x, zst = %x", RP.xst, RP.yst, RP.zst); break;
+		case 2 : ui_popup("dxst = %x, dyst = %x", RP.dxst, RP.dyst); break;
+		case 3 : ui_popup("dx = %x, dy = %x", RP.dx, RP.dy); break;
+		case 4 : ui_popup("A = %x, B = %x, C = %x, D = %x, E = %x, F = %x", RP.A, RP.B, RP.C, RP.D, RP.E, RP.F); break;
+		case 5 : ui_popup("px = %x, py = %x, pz = %x", RP.px, RP.py, RP.pz); break;
+		case 6 : ui_popup("cx = %x, cy = %x, cz = %x", RP.cx, RP.cy, RP.cz); break;
+		case 7 : ui_popup("mx = %x, my = %x", RP.mx, RP.my); break;
+		case 8 : ui_popup("kx = %x, ky = %x", RP.kx, RP.ky); break;
+		case 9 : ui_popup("kast = %x, dkast = %x, dkax = %x", RP.kast, RP.dkast, RP.dkax); break;
+		case 10 : break;
 		}
 	}
 }
@@ -2528,24 +2497,21 @@ static void stv_vdp2_fill_rotation_parameter_table( UINT8 rot_parameter )
  */
 static UINT8 stv_vdp2_is_rotation_applied(void)
 {
-#define _FIXED_1	(0x00010000)
-#define _FIXED_0	(0x00000000)
+#define _FIXED_1 (0x00010000)
+#define _FIXED_0 (0x00000000)
 
-	if ( RP.A == _FIXED_1 &&
-		 RP.B == _FIXED_0 &&
-		 RP.C == _FIXED_0 &&
-		 RP.D == _FIXED_0 &&
-		 RP.E == _FIXED_1 &&
-		 RP.F == _FIXED_0 &&
-		 RP.dxst == _FIXED_0 &&
-		 RP.dyst == _FIXED_1 &&
-		 RP.dx == _FIXED_1 &&
-		 RP.dy == _FIXED_0 )
-	{
+	if (RP.A == _FIXED_1 &&
+		RP.B == _FIXED_0 &&
+		RP.C == _FIXED_0 &&
+		RP.D == _FIXED_0 &&
+		RP.E == _FIXED_1 &&
+		RP.F == _FIXED_0 &&
+		RP.dxst == _FIXED_0 &&
+		RP.dyst == _FIXED_1 &&
+		RP.dx == _FIXED_1 &&
+		RP.dy == _FIXED_0) {
 		return 0;
-	}
-	else
-	{
+	} else {
 		return 1;
 	}
 }
@@ -2554,33 +2520,30 @@ static UINT8 stv_vdp2_are_map_registers_equal(void)
 {
 	int i;
 
-	for ( i = 1; i < stv2_current_tilemap.map_count; i++ )
-	{
-		if ( stv2_current_tilemap.map_offset[i] != stv2_current_tilemap.map_offset[0] )
-		{
+	for ( i = 1; i < stv2_current_tilemap.map_count; i++ ) {
+		if (stv2_current_tilemap.map_offset[i] != stv2_current_tilemap.map_offset[0]) {
 			return 0;
 		}
 	}
 	return 1;
 }
 
-
-#define STV_VDP2_CP_NBG0_PNMDR		0x0
-#define STV_VDP2_CP_NBG1_PNMDR		0x1
-#define STV_VDP2_CP_NBG2_PNMDR		0x2
-#define STV_VDP2_CP_NBG3_PNMDR		0x3
-#define STV_VDP2_CP_NBG0_CPDR		0x4
-#define STV_VDP2_CP_NBG1_CPDR		0x5
-#define STV_VDP2_CP_NBG2_CPDR		0x6
-#define STV_VDP2_CP_NBG3_CPDR		0x7
+#define STV_VDP2_CP_NBG0_PNMDR 0x0
+#define STV_VDP2_CP_NBG1_PNMDR 0x1
+#define STV_VDP2_CP_NBG2_PNMDR 0x2
+#define STV_VDP2_CP_NBG3_PNMDR 0x3
+#define STV_VDP2_CP_NBG0_CPDR 0x4
+#define STV_VDP2_CP_NBG1_CPDR 0x5
+#define STV_VDP2_CP_NBG2_CPDR 0x6
+#define STV_VDP2_CP_NBG3_CPDR 0x7
 
 static UINT8 stv_vdp2_check_vram_cycle_pattern_registers(
-								UINT8 access_command_pnmdr,
-								UINT8 access_command_cpdr,
-								UINT8 bitmap_enable )
+	UINT8 access_command_pnmdr,
+	UINT8 access_command_cpdr,
+	UINT8 bitmap_enable)
 {
 	int i;
-	UINT8  access_command_ok = 0;
+	UINT8 access_command_ok = 0;
 	UINT16 cp_regs[8];
 	cp_regs[0] = STV_VDP2_CYCA0L;
 	cp_regs[1] = STV_VDP2_CYCA0U;
@@ -2591,93 +2554,76 @@ static UINT8 stv_vdp2_check_vram_cycle_pattern_registers(
 	cp_regs[6] = STV_VDP2_CYCA3L;
 	cp_regs[7] = STV_VDP2_CYCA3U;
 
-	if ( bitmap_enable ) access_command_ok = 1;
+	if (bitmap_enable) access_command_ok = 1;
 
-	for ( i = 0; i < 8; i++ )
-	{
-		if ( ((cp_regs[i] >> 12) & 0xf) == access_command_pnmdr )
-		{
+	for ( i = 0; i < 8; i++ ) {
+		if (((cp_regs[i] >> 12) & 0xf) == access_command_pnmdr) {
 			access_command_ok |= 1;
 		}
-		if ( ((cp_regs[i] >> 12) & 0xf) == access_command_cpdr )
-		{
+		if (((cp_regs[i] >> 12) & 0xf) == access_command_cpdr) {
 			access_command_ok |= 2;
 		}
-		if ( ((cp_regs[i] >> 8) & 0xf) == access_command_pnmdr )
-		{
+		if (((cp_regs[i] >> 8) & 0xf) == access_command_pnmdr) {
 			access_command_ok |= 1;
 		}
-		if ( ((cp_regs[i] >> 8) & 0xf) == access_command_cpdr )
-		{
+		if (((cp_regs[i] >> 8) & 0xf) == access_command_cpdr) {
 			access_command_ok |= 2;
 		}
-		if ( ((cp_regs[i] >> 4) & 0xf) == access_command_pnmdr )
-		{
+		if (((cp_regs[i] >> 4) & 0xf) == access_command_pnmdr) {
 			access_command_ok |= 1;
 		}
-		if ( ((cp_regs[i] >> 4) & 0xf) == access_command_cpdr )
-		{
+		if (((cp_regs[i] >> 4) & 0xf) == access_command_cpdr) {
 			access_command_ok |= 2;
 		}
-		if ( ((cp_regs[i] >> 0) & 0xf) == access_command_pnmdr )
-		{
+		if (((cp_regs[i] >> 0) & 0xf) == access_command_pnmdr) {
 			access_command_ok |= 1;
 		}
-		if ( ((cp_regs[i] >> 0) & 0xf) == access_command_cpdr )
-		{
+		if (((cp_regs[i] >> 0) & 0xf) == access_command_cpdr) {
 			access_command_ok |= 2;
 		}
 	}
 	return access_command_ok == 3 ? 1 : 0;
 }
 
-static INT32 stv_vdp2_get_linescroll_value_for_line( int line )
+static INT32 stv_vdp2_get_linescroll_value_for_line(int line)
 {
 	INT32 val;
-	if ( stv2_current_tilemap.vertical_linescroll_enable )
-	{
-		val = stv_vdp2_vram[ stv2_current_tilemap.linescroll_table_address/4 + 2*line/stv2_current_tilemap.linescroll_interval ] & 0x07ffff00;
+	if (stv2_current_tilemap.vertical_linescroll_enable) {
+		val = stv_vdp2_vram[ stv2_current_tilemap.linescroll_table_address / 4 + 2 * line / stv2_current_tilemap.linescroll_interval ] & 0x07ffff00;
+	} else {
+		val = stv_vdp2_vram[ stv2_current_tilemap.linescroll_table_address / 4 + line / stv2_current_tilemap.linescroll_interval ] & 0x07ffff00;
 	}
-	else
-	{
-		val = stv_vdp2_vram[ stv2_current_tilemap.linescroll_table_address/4 + line/stv2_current_tilemap.linescroll_interval ] & 0x07ffff00;
-	}
-	if ( val & 0x04000000 ) val |= 0xf8000000;
+	if (val & 0x04000000) val |= 0xf8000000;
 	return val;
 }
 
-static int stv_vdp2_count_lines_with_equal_linescroll( int startline, int endline )
+static int stv_vdp2_count_lines_with_equal_linescroll(int startline, int endline)
 {
 	int count = 0;
-	INT32 linescroll = stv_vdp2_get_linescroll_value_for_line( startline );
-	while( (startline < endline) &&
-		   (stv_vdp2_get_linescroll_value_for_line( startline ) == linescroll) )
-	{
+	INT32 linescroll = stv_vdp2_get_linescroll_value_for_line(startline);
+	while ((startline < endline) &&
+		(stv_vdp2_get_linescroll_value_for_line(startline) == linescroll)) {
 		startline++;
 		count++;
 	}
 	return count;
 }
 
-static void stv_vdp2_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
-		unsigned int code,unsigned int color,int flipx,int flipy,int sx,int sy,
-		const rectangle *clip,int transparency,int transparent_color,int scalex, int scaley,
-		int sprite_screen_width, int sprite_screen_height)
+static void stv_vdp2_drawgfxzoom(mame_bitmap* dest_bmp, const gfx_element* gfx,
+	unsigned int code, unsigned int color, int flipx, int flipy, int sx, int sy,
+	const rectangle* clip, int transparency, int transparent_color, int scalex, int scaley,
+	int sprite_screen_width, int sprite_screen_height)
 {
 	rectangle myclip;
 
 	if (!scalex || !scaley) return;
 
-	if (gfx->pen_usage && (transparency == TRANSPARENCY_PEN || transparency == TRANSPARENCY_PENS))
-	{
+	if (gfx->pen_usage && (transparency == TRANSPARENCY_PEN || transparency == TRANSPARENCY_PENS)) {
 		int transmask = 0;
 
-		if (transparency == TRANSPARENCY_PEN)
-		{
+		if (transparency == TRANSPARENCY_PEN) {
 			transmask = 1 << (transparent_color & 0xff);
-		}
-		else	/* transparency == TRANSPARENCY_PENS */
-		{
+		} else { /* transparency == TRANSPARENCY_PENS */
 			transmask = transparent_color;
 		}
 
@@ -2696,123 +2642,98 @@ static void stv_vdp2_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 	 * 1<<17 : double to 200%
 	 */
 
-
 	/* KW 991012 -- Added code to force clip to bitmap boundary */
-	if(clip)
-	{
+	if (clip) {
 		myclip.min_x = clip->min_x;
 		myclip.max_x = clip->max_x;
 		myclip.min_y = clip->min_y;
 		myclip.max_y = clip->max_y;
 
 		if (myclip.min_x < 0) myclip.min_x = 0;
-		if (myclip.max_x >= dest_bmp->width) myclip.max_x = dest_bmp->width-1;
+		if (myclip.max_x >= dest_bmp->width) myclip.max_x = dest_bmp->width - 1;
 		if (myclip.min_y < 0) myclip.min_y = 0;
-		if (myclip.max_y >= dest_bmp->height) myclip.max_y = dest_bmp->height-1;
+		if (myclip.max_y >= dest_bmp->height) myclip.max_y = dest_bmp->height - 1;
 
-		clip=&myclip;
+		clip = &myclip;
 	}
 
-	if( gfx && gfx->colortable )
-	{
-		const pen_t *pal = &gfx->colortable[gfx->color_granularity * (color % gfx->total_colors)]; /* ASG 980209 */
-		UINT8 *source_base = gfx->gfxdata + (code % gfx->total_elements) * gfx->char_modulo;
+	if (gfx && gfx->colortable) {
+		const pen_t* pal = &gfx->colortable[gfx->color_granularity * (color % gfx->total_colors)]; /* ASG 980209 */
+		UINT8* source_base = gfx->gfxdata + (code % gfx->total_elements) * gfx->char_modulo;
 
-
-		if (sprite_screen_width && sprite_screen_height)
-		{
+		if (sprite_screen_width && sprite_screen_height) {
 			/* compute sprite increment per screen pixel */
 			int dx = stv2_current_tilemap.incx;
 			int dy = stv2_current_tilemap.incy;
 
-			int ex = sx+sprite_screen_width;
-			int ey = sy+sprite_screen_height;
+			int ex = sx + sprite_screen_width;
+			int ey = sy + sprite_screen_height;
 
 			int x_index_base;
 			int y_index;
 
-			if( flipx )
-			{
-				x_index_base = (sprite_screen_width-1)*dx;
+			if (flipx) {
+				x_index_base = (sprite_screen_width - 1) * dx;
 				dx = -dx;
-			}
-			else
-			{
+			} else {
 				x_index_base = 0;
 			}
 
-			if( flipy )
-			{
-				y_index = (sprite_screen_height-1)*dy;
+			if (flipy) {
+				y_index = (sprite_screen_height - 1) * dy;
 				dy = -dy;
-			}
-			else
-			{
+			} else {
 				y_index = 0;
 			}
 
-			if( clip )
-			{
-				if( sx < clip->min_x)
-				{ /* clip left */
-					int pixels = clip->min_x-sx;
+			if (clip) {
+				if (sx < clip->min_x) { /* clip left */
+					int pixels = clip->min_x - sx;
 					sx += pixels;
-					x_index_base += pixels*dx;
+					x_index_base += pixels * dx;
 				}
-				if( sy < clip->min_y )
-				{ /* clip top */
-					int pixels = clip->min_y-sy;
+				if (sy < clip->min_y) { /* clip top */
+					int pixels = clip->min_y - sy;
 					sy += pixels;
-					y_index += pixels*dy;
+					y_index += pixels * dy;
 				}
 				/* NS 980211 - fixed incorrect clipping */
-				if( ex > clip->max_x+1 )
-				{ /* clip right */
-					int pixels = ex-clip->max_x-1;
+				if (ex > clip->max_x + 1) { /* clip right */
+					int pixels = ex - clip->max_x - 1;
 					ex -= pixels;
 				}
-				if( ey > clip->max_y+1 )
-				{ /* clip bottom */
-					int pixels = ey-clip->max_y-1;
+				if (ey > clip->max_y + 1) { /* clip bottom */
+					int pixels = ey - clip->max_y - 1;
 					ey -= pixels;
 				}
 			}
 
-			if( ex>sx )
-			{ /* skip if inner loop doesn't draw anything */
+			if (ex > sx) { /* skip if inner loop doesn't draw anything */
 				int y;
 
 				/* case 0: TRANSPARENCY_NONE */
-				if (transparency == TRANSPARENCY_NONE)
-				{
-					if (gfx->flags & GFX_PACKED)
-					{
-						for( y=sy; y<ey; y++ )
-						{
-							UINT8 *source = source_base + (y_index>>16) * gfx->line_modulo;
-							UINT16 *dest = (UINT16 *)dest_bmp->line[y];
+				if (transparency == TRANSPARENCY_NONE) {
+					if (gfx->flags & GFX_PACKED) {
+						for ( y = sy; y < ey; y++ ) {
+							UINT8* source = source_base + (y_index >> 16) * gfx->line_modulo;
+							UINT16* dest = (UINT16*)dest_bmp->line[y];
 
 							int x, x_index = x_index_base;
-							for( x=sx; x<ex; x++ )
-							{
-								dest[x] = pal[(source[x_index>>17] >> ((x_index & 0x10000) >> 14)) & 0x0f];
+							for ( x = sx; x < ex; x++ ) {
+								dest[x] = pal[(source[x_index >> 17] >> ((x_index & 0x10000) >> 14)) & 0x0f];
 								x_index += dx;
 							}
 
 							y_index += dy;
 						}
-					}
-					else
-					{
-						for( y=sy; y<ey; y++ )
-						{
-							UINT8 *source = source_base + (y_index>>16) * gfx->line_modulo;
-							UINT16 *dest = (UINT16 *)dest_bmp->line[y];
+					} else {
+						for ( y = sy; y < ey; y++ ) {
+							UINT8* source = source_base + (y_index >> 16) * gfx->line_modulo;
+							UINT16* dest = (UINT16*)dest_bmp->line[y];
 
 							int x, x_index = x_index_base;
-							for( x=sx; x<ex; x++ )
-							{
-								dest[x] = pal[source[x_index>>16]];
+							for ( x = sx; x < ex; x++ ) {
+								dest[x] = pal[source[x_index >> 16]];
 								x_index += dx;
 							}
 
@@ -2822,38 +2743,30 @@ static void stv_vdp2_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 				}
 
 				/* case 1: TRANSPARENCY_PEN */
-				if (transparency == TRANSPARENCY_PEN)
-				{
-					if (gfx->flags & GFX_PACKED)
-					{
-						for( y=sy; y<ey; y++ )
-						{
-							UINT8 *source = source_base + (y_index>>16) * gfx->line_modulo;
-							UINT16 *dest = (UINT16 *)dest_bmp->line[y];
+				if (transparency == TRANSPARENCY_PEN) {
+					if (gfx->flags & GFX_PACKED) {
+						for ( y = sy; y < ey; y++ ) {
+							UINT8* source = source_base + (y_index >> 16) * gfx->line_modulo;
+							UINT16* dest = (UINT16*)dest_bmp->line[y];
 
 							int x, x_index = x_index_base;
-							for( x=sx; x<ex; x++ )
-							{
-								int c = (source[x_index>>17] >> ((x_index & 0x10000) >> 14)) & 0x0f;
-								if( c != transparent_color ) dest[x] = pal[c];
+							for ( x = sx; x < ex; x++ ) {
+								int c = (source[x_index >> 17] >> ((x_index & 0x10000) >> 14)) & 0x0f;
+								if (c != transparent_color) dest[x] = pal[c];
 								x_index += dx;
 							}
 
 							y_index += dy;
 						}
-					}
-					else
-					{
-						for( y=sy; y<ey; y++ )
-						{
-							UINT8 *source = source_base + (y_index>>16) * gfx->line_modulo;
-							UINT16 *dest = (UINT16 *)dest_bmp->line[y];
+					} else {
+						for ( y = sy; y < ey; y++ ) {
+							UINT8* source = source_base + (y_index >> 16) * gfx->line_modulo;
+							UINT16* dest = (UINT16*)dest_bmp->line[y];
 
 							int x, x_index = x_index_base;
-							for( x=sx; x<ex; x++ )
-							{
-								int c = source[x_index>>16];
-								if( c != transparent_color ) dest[x] = pal[c];
+							for ( x = sx; x < ex; x++ ) {
+								int c = source[x_index >> 16];
+								if (c != transparent_color) dest[x] = pal[c];
 								x_index += dx;
 							}
 
@@ -2863,18 +2776,15 @@ static void stv_vdp2_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 				}
 
 				/* case 6: TRANSPARENCY_ALPHA */
-				if (transparency == TRANSPARENCY_ALPHA)
-				{
-					for( y=sy; y<ey; y++ )
-					{
-						UINT8 *source = source_base + (y_index>>16) * gfx->line_modulo;
-						UINT16 *dest = (UINT16 *)dest_bmp->line[y];
+				if (transparency == TRANSPARENCY_ALPHA) {
+					for ( y = sy; y < ey; y++ ) {
+						UINT8* source = source_base + (y_index >> 16) * gfx->line_modulo;
+						UINT16* dest = (UINT16*)dest_bmp->line[y];
 
 						int x, x_index = x_index_base;
-						for( x=sx; x<ex; x++ )
-						{
-							int c = source[x_index>>16];
-							if( c != transparent_color ) dest[x] = alpha_blend16(dest[x], pal[c]);
+						for ( x = sx; x < ex; x++ ) {
+							int c = source[x_index >> 16];
+							if (c != transparent_color) dest[x] = alpha_blend16(dest[x], pal[c]);
 							x_index += dx;
 						}
 
@@ -2887,67 +2797,85 @@ static void stv_vdp2_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 
 }
 
-static void stv_vdp2_compute_color_offset_RGB555( int *r, int *g, int *b, int cor )
+static void stv_vdp2_compute_color_offset_RGB555(int* r, int* g, int* b, int cor)
 {
 	*r <<= 3;
 	*g <<= 3;
 	*b <<= 3;
-	if ( cor == 0 )
-	{
+	if (cor == 0) {
 		*r = (STV_VDP2_COAR & 0x100) ? (*r - (0x100 - (STV_VDP2_COAR & 0xff))) : ((STV_VDP2_COAR & 0xff) + *r);
 		*g = (STV_VDP2_COAG & 0x100) ? (*g - (0x100 - (STV_VDP2_COAG & 0xff))) : ((STV_VDP2_COAG & 0xff) + *g);
 		*b = (STV_VDP2_COAB & 0x100) ? (*b - (0x100 - (STV_VDP2_COAB & 0xff))) : ((STV_VDP2_COAB & 0xff) + *b);
-	}
-	else
-	{
+	} else {
 		*r = (STV_VDP2_COBR & 0x100) ? (*r - (0xff - (STV_VDP2_COBR & 0xff))) : ((STV_VDP2_COBR & 0xff) + *r);
 		*g = (STV_VDP2_COBG & 0x100) ? (*g - (0xff - (STV_VDP2_COBG & 0xff))) : ((STV_VDP2_COBG & 0xff) + *g);
 		*b = (STV_VDP2_COBB & 0x100) ? (*b - (0xff - (STV_VDP2_COBB & 0xff))) : ((STV_VDP2_COBB & 0xff) + *b);
 	}
-	if(*r < 0) 		{ *r = 0; }
-	if(*r > 0xff) 	{ *r = 0xff; }
-	if(*g < 0) 		{ *g = 0; }
-	if(*g > 0xff) 	{ *g = 0xff; }
-	if(*b < 0) 		{ *b = 0; }
-	if(*b > 0xff) 	{ *b = 0xff; }
+	if (*r < 0) {
+		*r = 0;
+	}
+	if (*r > 0xff) {
+		*r = 0xff;
+	}
+	if (*g < 0) {
+		*g = 0;
+	}
+	if (*g > 0xff) {
+		*g = 0xff;
+	}
+	if (*b < 0) {
+		*b = 0;
+	}
+	if (*b > 0xff) {
+		*b = 0xff;
+	}
 	*r >>= 3;
 	*g >>= 3;
 	*b >>= 3;
 
 }
 
-static void stv_vdp2_compute_color_offset_RGB555_UINT16(UINT16 *rgb, int cor)
+static void stv_vdp2_compute_color_offset_RGB555_UINT16(UINT16* rgb, int cor)
 {
-	int _r = (*rgb & 0x7c00) >> (10-3);
-	int _g = (*rgb & 0x03e0) >> (5-3);
+	int _r = (*rgb & 0x7c00) >> (10 - 3);
+	int _g = (*rgb & 0x03e0) >> (5 - 3);
 	int _b = (*rgb & 0x001f) << 3;
-	if ( cor == 0 )
-	{
+	if (cor == 0) {
 		_r = (STV_VDP2_COAR & 0x100) ? (_r - (0x100 - (STV_VDP2_COAR & 0xff))) : ((STV_VDP2_COAR & 0xff) + _r);
 		_g = (STV_VDP2_COAG & 0x100) ? (_g - (0x100 - (STV_VDP2_COAG & 0xff))) : ((STV_VDP2_COAG & 0xff) + _g);
 		_b = (STV_VDP2_COAB & 0x100) ? (_b - (0x100 - (STV_VDP2_COAB & 0xff))) : ((STV_VDP2_COAB & 0xff) + _b);
-	}
-	else
-	{
+	} else {
 		_r = (STV_VDP2_COBR & 0x100) ? (_r - (0xff - (STV_VDP2_COBR & 0xff))) : ((STV_VDP2_COBR & 0xff) + _r);
 		_g = (STV_VDP2_COBG & 0x100) ? (_g - (0xff - (STV_VDP2_COBG & 0xff))) : ((STV_VDP2_COBG & 0xff) + _g);
 		_b = (STV_VDP2_COBB & 0x100) ? (_b - (0xff - (STV_VDP2_COBB & 0xff))) : ((STV_VDP2_COBB & 0xff) + _b);
 	}
-	if(_r < 0) 		{ _r = 0; }
-	if(_r > 0xff) 	{ _r = 0xff; }
-	if(_g < 0) 		{ _g = 0; }
-	if(_g > 0xff) 	{ _g = 0xff; }
-	if(_b < 0) 		{ _b = 0; }
-	if(_b > 0xff) 	{ _b = 0xff; }
+	if (_r < 0) {
+		_r = 0;
+	}
+	if (_r > 0xff) {
+		_r = 0xff;
+	}
+	if (_g < 0) {
+		_g = 0;
+	}
+	if (_g > 0xff) {
+		_g = 0xff;
+	}
+	if (_b < 0) {
+		_b = 0;
+	}
+	if (_b > 0xff) {
+		_b = 0xff;
+	}
 	_r >>= 3;
 	_g >>= 3;
 	_b >>= 3;
 
-	*rgb = (_r << 10) |  (_g << 5) | _b;
+	*rgb = (_r << 10) | (_g << 5) | _b;
 }
 
-static void stv_vdp2_drawgfx_rgb555( mame_bitmap *dest_bmp, unsigned int code, int flipx, int flipy,
-									 int sx, int sy, const rectangle *clip, int transparency)
+static void stv_vdp2_drawgfx_rgb555(mame_bitmap* dest_bmp, unsigned int code, int flipx, int flipy,
+	int sx, int sy, const rectangle* clip, int transparency)
 {
 	rectangle myclip;
 	UINT8* gfxdata;
@@ -2958,104 +2886,88 @@ static void stv_vdp2_drawgfx_rgb555( mame_bitmap *dest_bmp, unsigned int code, i
 	sprite_screen_width = sprite_screen_height = 8;
 
 	/* KW 991012 -- Added code to force clip to bitmap boundary */
-	if(clip)
-	{
+	if (clip) {
 		myclip.min_x = clip->min_x;
 		myclip.max_x = clip->max_x;
 		myclip.min_y = clip->min_y;
 		myclip.max_y = clip->max_y;
 
 		if (myclip.min_x < 0) myclip.min_x = 0;
-		if (myclip.max_x >= dest_bmp->width) myclip.max_x = dest_bmp->width-1;
+		if (myclip.max_x >= dest_bmp->width) myclip.max_x = dest_bmp->width - 1;
 		if (myclip.min_y < 0) myclip.min_y = 0;
-		if (myclip.max_y >= dest_bmp->height) myclip.max_y = dest_bmp->height-1;
+		if (myclip.max_y >= dest_bmp->height) myclip.max_y = dest_bmp->height - 1;
 
-		clip=&myclip;
+		clip = &myclip;
 	}
 	{
 		int dx = stv2_current_tilemap.incx;
 		int dy = stv2_current_tilemap.incy;
 
-		int ex = sx+sprite_screen_width;
-		int ey = sy+sprite_screen_height;
+		int ex = sx + sprite_screen_width;
+		int ey = sy + sprite_screen_height;
 
 		int x_index_base;
 		int y_index;
 
-		if( flipx )
-		{
-			x_index_base = (sprite_screen_width-1)*dx;
+		if (flipx) {
+			x_index_base = (sprite_screen_width - 1) * dx;
 			dx = -dx;
-		}
-		else
-		{
+		} else {
 			x_index_base = 0;
 		}
 
-		if( flipy )
-		{
-			y_index = (sprite_screen_height-1)*dy;
+		if (flipy) {
+			y_index = (sprite_screen_height - 1) * dy;
 			dy = -dy;
-		}
-		else
-		{
+		} else {
 			y_index = 0;
 		}
 
-		if( clip )
-		{
-			if( sx < clip->min_x)
-			{ /* clip left */
-				int pixels = clip->min_x-sx;
+		if (clip) {
+			if (sx < clip->min_x) { /* clip left */
+				int pixels = clip->min_x - sx;
 				sx += pixels;
-				x_index_base += pixels*dx;
+				x_index_base += pixels * dx;
 			}
-			if( sy < clip->min_y )
-			{ /* clip top */
-				int pixels = clip->min_y-sy;
+			if (sy < clip->min_y) { /* clip top */
+				int pixels = clip->min_y - sy;
 				sy += pixels;
-				y_index += pixels*dy;
+				y_index += pixels * dy;
 			}
 			/* NS 980211 - fixed incorrect clipping */
-			if( ex > clip->max_x+1 )
-			{ /* clip right */
-				int pixels = ex-clip->max_x-1;
+			if (ex > clip->max_x + 1) { /* clip right */
+				int pixels = ex - clip->max_x - 1;
 				ex -= pixels;
 			}
-			if( ey > clip->max_y+1 )
-			{ /* clip bottom */
-				int pixels = ey-clip->max_y-1;
+			if (ey > clip->max_y + 1) { /* clip bottom */
+				int pixels = ey - clip->max_y - 1;
 				ey -= pixels;
 			}
 		}
 
-		if( ex>sx )
-		{ /* skip if inner loop doesn't draw anything */
+		if (ex > sx) { /* skip if inner loop doesn't draw anything */
 			int y;
 
-			for( y=sy; y<ey; y++ )
-			{
-				UINT8 *source = gfxdata + (y_index>>16)*16;
-				UINT16 *dest = (UINT16 *)dest_bmp->line[y];
+			for ( y = sy; y < ey; y++ ) {
+				UINT8* source = gfxdata + (y_index >> 16) * 16;
+				UINT16* dest = (UINT16*)dest_bmp->line[y];
 				UINT16 data;
 
 				int x, x_index = x_index_base;
-				for( x=sx; x<ex; x++ )
-				{
-					int r,g,b;
+				for ( x = sx; x < ex; x++ ) {
+					int r, g, b;
 
-					data = (source[(x_index>>16)*2] << 8) | source[(x_index>>16)*2+1];
-					t_pen = (data & 0x8000) || ( transparency == TRANSPARENCY_NONE );
-					if (t_pen)
-					{
+					data = (source[(x_index >> 16) * 2] << 8) | source[(x_index >> 16) * 2 + 1];
+					t_pen = (data & 0x8000) || (transparency == TRANSPARENCY_NONE);
+					if (t_pen) {
 						b = (data & 0x7c00) >> 10;
 						g = (data & 0x03e0) >> 5;
 						r = (data & 0x001f);
-						if(stv2_current_tilemap.fade_control & 1)
-							stv_vdp2_compute_color_offset_RGB555(&r,&g,&b,stv2_current_tilemap.fade_control & 2);
+						if (stv2_current_tilemap.fade_control & 1)
+							stv_vdp2_compute_color_offset_RGB555(&r, &g, &b, stv2_current_tilemap.fade_control & 2);
 
-						if ( transparency == TRANSPARENCY_ALPHA )
-							dest[x] = alpha_blend16( dest[x], b | g << 5 | r << 10 );
+						if (transparency == TRANSPARENCY_ALPHA)
+							dest[x] = alpha_blend16(dest[x], b | g << 5 | r << 10);
 						else
 							dest[x] = b | g << 5 | r << 10;
 					}
@@ -3071,12 +2983,12 @@ static void stv_vdp2_drawgfx_rgb555( mame_bitmap *dest_bmp, unsigned int code, i
 
 }
 
-static void stv_vdp2_get_window_line(int window, int y, UINT16 *start, UINT16 *end);
+static void stv_vdp2_get_window_line(int window, int y, UINT16* start, UINT16* end);
 
-static void stv_vdp2_draw_4bpp_bitmap(mame_bitmap *bitmap, const rectangle *cliprect,
-		int width, int height)
+static void stv_vdp2_draw_4bpp_bitmap(mame_bitmap* bitmap, const rectangle* cliprect,
+	int width, int height)
 {
-	const UINT8 *vram = stv_vdp2_gfx_decode;
+	const UINT8* vram = stv_vdp2_gfx_decode;
 	const UINT32 vram_mask = STV_VDP2_VRAMSZ ? 0xfffff : 0x7ffff;
 	const UINT32 base = stv2_current_tilemap.bitmap_map * 0x20000;
 	const int control = stv2_current_tilemap.window_control;
@@ -3086,15 +2998,14 @@ static void stv_vdp2_draw_4bpp_bitmap(mame_bitmap *bitmap, const rectangle *clip
 	const int xmask = stv2_current_tilemap.linescroll_enable ? 1023 : width - 1;
 	const int ymask = stv2_current_tilemap.vertical_linescroll_enable ? 511 : height - 1;
 	int palette = ((stv2_current_tilemap.bitmap_palette_number +
-			stv2_current_tilemap.colour_ram_address_offset) & 7) * 0x100;
+		stv2_current_tilemap.colour_ram_address_offset) & 7) * 0x100;
 	int y;
 
 	if (stv2_current_tilemap.fade_control & 1)
 		palette += (stv2_current_tilemap.fade_control & 2) ? 4096 : 2048;
 
-	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-	{
-		UINT16 *dest = (UINT16 *)bitmap->line[y];
+	for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
+		UINT16* dest = (UINT16*)bitmap->line[y];
 		UINT16 start[2] = { 0, 0 }, end[2] = { 0, 0 };
 		const UINT32 row = base + ((y + stv2_current_tilemap.scrolly) & ymask) * (width / 2);
 		int x;
@@ -3104,18 +3015,16 @@ static void stv_vdp2_draw_4bpp_bitmap(mame_bitmap *bitmap, const rectangle *clip
 		if (control & 4)
 			stv_vdp2_get_window_line(1, y, &start[1], &end[1]);
 
-		for (x = cliprect->min_x; x <= cliprect->max_x; x++)
-		{
+		for (x = cliprect->min_x; x <= cliprect->max_x; x++) {
 			int source_x, pen;
 			UINT16 color;
 
-			if (windows)
-			{
+			if (windows) {
 				int w0 = ((x >= start[0] && x <= end[0]) == !!(control & 0x10));
 				int w1 = ((x >= start[1] && x <= end[1]) == !!(control & 0x20));
 
 				int visible = windows == 6 ? (control & 1 ? w0 || w1 : w0 && w1) :
-						(windows == 2 ? w0 : w1);
+					(windows == 2 ? w0 : w1);
 
 				if (!visible)
 					continue;
@@ -3134,17 +3043,17 @@ static void stv_vdp2_draw_4bpp_bitmap(mame_bitmap *bitmap, const rectangle *clip
 	}
 }
 
-static void stv_vdp2_draw_basic_bitmap(mame_bitmap *bitmap, const rectangle *cliprect)
+static void stv_vdp2_draw_basic_bitmap(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 
 	int xsize = 0, xsizemask = 0;
 	int ysize = 0, ysizemask = 0;
 	int xlinesize = 0, xpixelsize = 0;
-	int xcnt,ycnt;
+	int xcnt, ycnt;
 	UINT8* gfxdata = stv_vdp2_gfx_decode;
-	static UINT16 *destline;
+	static UINT16* destline;
 	UINT16 pal_color_offset = 0;
-	UINT8* gfxdatalow, *gfxdatahigh;
+	UINT8* gfxdatalow, * gfxdatahigh;
 
 	/* Window effect 1=no draw */
 	int tw;
@@ -3154,260 +3063,225 @@ static void stv_vdp2_draw_basic_bitmap(mame_bitmap *bitmap, const rectangle *cli
 	if (!stv2_current_tilemap.enabled) return;
 
 	/* size for n0 / n1 */
-	switch (stv2_current_tilemap.bitmap_size)
-	{
-		case 0: xsize=512; ysize=256; break;
-		case 1: xsize=512; ysize=512; break;
-		case 2: xsize=1024; ysize=256; break;
-		case 3: xsize=1024; ysize=512; break;
+	switch (stv2_current_tilemap.bitmap_size) {
+	case 0 : xsize = 512; ysize = 256; break;
+	case 1 : xsize = 512; ysize = 512; break;
+	case 2 : xsize = 1024; ysize = 256; break;
+	case 3 : xsize = 1024; ysize = 512; break;
 	}
 	xsizemask = xsize - 1;
 	ysizemask = ysize - 1;
 
-	if (stv2_current_tilemap.colour_depth == 0)
-	{
+	if (stv2_current_tilemap.colour_depth == 0) {
 		stv_vdp2_draw_4bpp_bitmap(bitmap, cliprect, xsize, ysize);
 		return;
 	}
 
-	switch( stv2_current_tilemap.colour_depth )
-	{
-		case 1: xlinesize = xsize; xpixelsize = 1; break;
-		case 2: case 3: xlinesize = xsize * 2; xpixelsize = 2; break;
-		case 4: xlinesize = xsize * 4; xpixelsize = 4; break;
+	switch (stv2_current_tilemap.colour_depth) {
+	case 1 : xlinesize = xsize; xpixelsize = 1; break;
+	case 2 : case 3 : xlinesize = xsize * 2; xpixelsize = 2; break;
+	case 4 : xlinesize = xsize * 4; xpixelsize = 4; break;
 	}
 
-	if(stv2_current_tilemap.colour_depth == 2 || stv2_current_tilemap.colour_depth == 3)
-		stv2_current_tilemap.scrollx*=2;
-	if(stv2_current_tilemap.colour_depth == 4)
-		stv2_current_tilemap.scrollx*=4;
+	if (stv2_current_tilemap.colour_depth == 2 || stv2_current_tilemap.colour_depth == 3)
+		stv2_current_tilemap.scrollx *= 2;
+	if (stv2_current_tilemap.colour_depth == 4)
+		stv2_current_tilemap.scrollx *= 4;
 
 	gfxdatalow = gfxdata + stv2_current_tilemap.bitmap_map * 0x20000;
-	gfxdata+=(
-	(stv2_current_tilemap.scrollx & (xlinesize-1)) +
-	((stv2_current_tilemap.scrolly & (ysize-1)) * (xlinesize)) +
-	(stv2_current_tilemap.bitmap_map * 0x20000)
+	gfxdata += (
+		(stv2_current_tilemap.scrollx & (xlinesize - 1)) +
+		((stv2_current_tilemap.scrolly & (ysize - 1)) * (xlinesize)) +
+		(stv2_current_tilemap.bitmap_map * 0x20000)
 	);
-	gfxdatahigh = gfxdatalow + xlinesize*ysize;
-
+	gfxdatahigh = gfxdatalow + xlinesize * ysize;
 
 	/* Enable fading bit */
-	if(stv2_current_tilemap.fade_control & 1)
-	{
+	if (stv2_current_tilemap.fade_control & 1) {
 		/* Select fading bit */
-		pal_color_offset += ((stv2_current_tilemap.fade_control & 2) ? (2*2048) : (2048));
+		pal_color_offset += ((stv2_current_tilemap.fade_control & 2) ? (2 * 2048) : (2048));
 	}
 
-	stv2_current_tilemap.bitmap_palette_number+=stv2_current_tilemap.colour_ram_address_offset;
-	stv2_current_tilemap.bitmap_palette_number&=7; /* safety check */
+	stv2_current_tilemap.bitmap_palette_number += stv2_current_tilemap.colour_ram_address_offset;
+	stv2_current_tilemap.bitmap_palette_number &= 7; /* safety check */
 
-	switch(stv2_current_tilemap.colour_depth)
-	{
-		/* Palette Format */
-		case 1:
-			if ( stv2_current_tilemap.incx == 0x10000 && stv2_current_tilemap.incy == 0x10000 )
-			{
-				int gfx_wraparound = -1;
+	switch (stv2_current_tilemap.colour_depth) {
+	/* Palette Format */
+	case 1 :
+		if (stv2_current_tilemap.incx == 0x10000 && stv2_current_tilemap.incy == 0x10000) {
+			int gfx_wraparound = -1;
 
-				gfxdata += xlinesize*cliprect->min_y;
+			gfxdata += xlinesize * cliprect->min_y;
 
-				for (ycnt = cliprect->min_y; ycnt <= cliprect->max_y; ycnt++)
-				{
-					for (xcnt = cliprect->min_x; xcnt <= cliprect->max_x; xcnt++)
-					{
-						int xs = xcnt & xsizemask;
+			for (ycnt = cliprect->min_y; ycnt <= cliprect->max_y; ycnt++) {
+				for (xcnt = cliprect->min_x; xcnt <= cliprect->max_x; xcnt++) {
+					int xs = xcnt & xsizemask;
 
-						tw = stv_vdp2_window_process(xcnt,ycnt);
-						if(tw == 0)
-						{
-							t_pen = ((gfxdata[xs] & 0xff) != 0) ? (1) : (0);
-							if(stv2_current_tilemap.transparency == TRANSPARENCY_NONE) t_pen = 1;
-							if(t_pen) plot_pixel(bitmap,xcnt,ycnt,Machine->pens[(gfxdata[xs] & 0xff) | (stv2_current_tilemap.bitmap_palette_number * 0x100) | pal_color_offset]);
-						}
-						if ( (gfxdata + xs) >= gfxdatahigh )
-						{
-							gfx_wraparound = (ycnt << 16) | xcnt;
-							gfxdata = gfxdatalow - xs;
-						}
+					tw = stv_vdp2_window_process(xcnt, ycnt);
+					if (tw == 0) {
+						t_pen = ((gfxdata[xs] & 0xff) != 0) ? (1) : (0);
+						if (stv2_current_tilemap.transparency == TRANSPARENCY_NONE) t_pen = 1;
+						if (t_pen) plot_pixel(bitmap, xcnt, ycnt, Machine->pens[(gfxdata[xs] & 0xff) | (stv2_current_tilemap.bitmap_palette_number * 0x100) | pal_color_offset]);
 					}
-					if ( (gfxdata + xlinesize) < gfxdatahigh )
-					{
-						gfxdata += xlinesize;
-					}
-					else
-					{
-						gfxdata = gfxdatalow + ((gfxdata + xlinesize) - gfxdatahigh);
+					if ((gfxdata + xs) >= gfxdatahigh) {
+						gfx_wraparound = (ycnt << 16) | xcnt;
+						gfxdata = gfxdatalow - xs;
 					}
 				}
-
-			}
-			else
-			{
-				int xx, xs, yy=0;
-				for (ycnt = cliprect->min_y; ycnt <= cliprect->max_y; yy+=stv2_current_tilemap.incy, ycnt++ )
-				{
-					gfxdata += xlinesize*(yy>>16);
-					yy &= 0xffff;
-
-					destline = (UINT16*)(bitmap->line[ycnt]);
-					xx = 0;
-					for (xcnt = cliprect->min_x; xcnt <= cliprect->max_x; xx+=stv2_current_tilemap.incx, xcnt++)
-					{
-						xs = xx >> 16;
-						tw = stv_vdp2_window_process(xcnt,ycnt);
-						if(tw == 0)
-						{
-							t_pen = ((gfxdata[xs] & 0xff) != 0) ? 1 : 0;
-							if(stv2_current_tilemap.transparency == TRANSPARENCY_NONE) t_pen = 1;
-							if(t_pen) plot_pixel(bitmap,xcnt,ycnt,Machine->pens[(gfxdata[xs] & 0xff) | (stv2_current_tilemap.bitmap_palette_number * 0x100) | pal_color_offset]);
-						}
-
-						if ( (gfxdata + xs) >= gfxdatahigh ) gfxdata = gfxdatalow;
-
-					}
+				if ((gfxdata + xlinesize) < gfxdatahigh) {
+					gfxdata += xlinesize;
+				} else {
+					gfxdata = gfxdatalow + ((gfxdata + xlinesize) - gfxdatahigh);
 				}
 			}
-			break;
-		case 2:
-			for (ycnt = 0; ycnt <ysize;ycnt++)
-			{
-				for (xcnt = 0; xcnt <xsize;xcnt++)
-				{
-					tw = stv_vdp2_window_process(xcnt,ycnt);
-					if(tw == 0)
-					{
-						t_pen = ((((gfxdata[0] & 0x07) * 0x100) | (gfxdata[1] & 0xff)) != 0) ? (1) : (0);
-						if(stv2_current_tilemap.transparency == TRANSPARENCY_NONE) t_pen = 1;
-						if(t_pen) plot_pixel(bitmap,xcnt,ycnt,Machine->pens[((gfxdata[0] & 0x07) * 0x100) | (gfxdata[1] & 0xff) | pal_color_offset]);
+
+		} else {
+			int xx, xs, yy = 0;
+			for (ycnt = cliprect->min_y; ycnt <= cliprect->max_y; yy += stv2_current_tilemap.incy, ycnt++ ) {
+				gfxdata += xlinesize * (yy >> 16);
+				yy &= 0xffff;
+
+				destline = (UINT16*)(bitmap->line[ycnt]);
+				xx = 0;
+				for (xcnt = cliprect->min_x; xcnt <= cliprect->max_x; xx += stv2_current_tilemap.incx, xcnt++) {
+					xs = xx >> 16;
+					tw = stv_vdp2_window_process(xcnt, ycnt);
+					if (tw == 0) {
+						t_pen = ((gfxdata[xs] & 0xff) != 0) ? 1 : 0;
+						if (stv2_current_tilemap.transparency == TRANSPARENCY_NONE) t_pen = 1;
+						if (t_pen) plot_pixel(bitmap, xcnt, ycnt, Machine->pens[(gfxdata[xs] & 0xff) | (stv2_current_tilemap.bitmap_palette_number * 0x100) | pal_color_offset]);
 					}
 
-					gfxdata+=2;
-					if ( gfxdata >= gfxdatahigh ) gfxdata = gfxdatalow;
+					if ((gfxdata + xs) >= gfxdatahigh) gfxdata = gfxdatalow;
+
 				}
 			}
-			break;
-		/* RGB format */
-		/*
+		}
+		break;
+	case 2 :
+		for (ycnt = 0; ycnt < ysize; ycnt++) {
+			for (xcnt = 0; xcnt < xsize; xcnt++) {
+				tw = stv_vdp2_window_process(xcnt, ycnt);
+				if (tw == 0) {
+					t_pen = ((((gfxdata[0] & 0x07) * 0x100) | (gfxdata[1] & 0xff)) != 0) ? (1) : (0);
+					if (stv2_current_tilemap.transparency == TRANSPARENCY_NONE) t_pen = 1;
+					if (t_pen) plot_pixel(bitmap, xcnt, ycnt, Machine->pens[((gfxdata[0] & 0x07) * 0x100) | (gfxdata[1] & 0xff) | pal_color_offset]);
+				}
+
+				gfxdata += 2;
+				if (gfxdata >= gfxdatahigh) gfxdata = gfxdatalow;
+			}
+		}
+		break;
+	/* RGB format */
+	/*
 		 * M                     L
 		 * S                     S
 		 * B                     B
 		 * --------BBBBBGGGGGRRRRR
 		 */
-		case 3:
-			if ( stv2_current_tilemap.incx == 0x10000 && stv2_current_tilemap.incy == 0x10000 )
-			{
-				/* adjust for cliprect */
-				gfxdata += xlinesize*cliprect->min_y;
+	case 3 :
+		if (stv2_current_tilemap.incx == 0x10000 && stv2_current_tilemap.incy == 0x10000) {
+			/* adjust for cliprect */
+			gfxdata += xlinesize * cliprect->min_y;
 
-				for (ycnt = cliprect->min_y; ycnt <= cliprect->max_y; ycnt++)
-				{
-					destline = (UINT16 *)(bitmap->line[ycnt]);
+			for (ycnt = cliprect->min_y; ycnt <= cliprect->max_y; ycnt++) {
+				destline = (UINT16*)(bitmap->line[ycnt]);
 
-					for (xcnt = cliprect->min_x; xcnt <= cliprect->max_x; xcnt++)
-					{
-						int r,g,b;
-						int xs = xcnt & xsizemask;
+				for (xcnt = cliprect->min_x; xcnt <= cliprect->max_x; xcnt++) {
+					int r, g, b;
+					int xs = xcnt & xsizemask;
 
-						t_pen = ((gfxdata[2*xs] & 0x80) >> 7) || (stv2_current_tilemap.transparency == TRANSPARENCY_NONE);
-						if (!t_pen) continue;
-						b = ((gfxdata[2*xs] & 0x7c) >> 2);
-						g = ((gfxdata[2*xs] & 0x03) << 3) | ((gfxdata[2*xs+1] & 0xe0) >> 5);
-						r = ((gfxdata[2*xs+1] & 0x1f));
-						if(stv2_current_tilemap.fade_control & 1)
-							stv_vdp2_compute_color_offset_RGB555(&r,&g,&b,stv2_current_tilemap.fade_control & 2);
-						tw = stv_vdp2_window_process(xcnt,ycnt);
-						if(tw == 0)
-						{
-							if ( stv2_current_tilemap.colour_calculation_enabled == 0 )
-								destline[xcnt] = b | g << 5 | r << 10;
+					t_pen = ((gfxdata[2 * xs] & 0x80) >> 7) || (stv2_current_tilemap.transparency == TRANSPARENCY_NONE);
+					if (!t_pen) continue;
+					b = ((gfxdata[2 * xs] & 0x7c) >> 2);
+					g = ((gfxdata[2 * xs] & 0x03) << 3) | ((gfxdata[2 * xs + 1] & 0xe0) >> 5);
+					r = ((gfxdata[2 * xs + 1] & 0x1f));
+					if (stv2_current_tilemap.fade_control & 1)
+						stv_vdp2_compute_color_offset_RGB555(&r, &g, &b, stv2_current_tilemap.fade_control & 2);
+					tw = stv_vdp2_window_process(xcnt, ycnt);
+					if (tw == 0) {
+						if (stv2_current_tilemap.colour_calculation_enabled == 0)
+							destline[xcnt] = b | g << 5 | r << 10;
+						else
+							destline[xcnt] = alpha_blend16(destline[xcnt], b | g << 5 | r << 10);
+					}
+
+					if ((gfxdata + 2 * xs) >= gfxdatahigh) gfxdata = gfxdatalow;
+				}
+
+				gfxdata += xlinesize;
+			}
+
+		} else {
+			int xx, xs, yy = 0;
+			for (ycnt = cliprect->min_y; ycnt <= cliprect->max_y; yy += stv2_current_tilemap.incy, ycnt++ ) {
+				gfxdata += xlinesize * (yy >> 16);
+				yy &= 0xffff;
+
+				destline = (UINT16*)(bitmap->line[ycnt]);
+				xx = 0;
+				for (xcnt = cliprect->min_x; xcnt <= cliprect->max_x; xx += stv2_current_tilemap.incx, xcnt++) {
+					int r, g, b;
+
+					xs = xx >> 16;
+					t_pen = ((gfxdata[2 * xs] & 0x80) >> 7);
+					if (stv2_current_tilemap.transparency == TRANSPARENCY_NONE) t_pen = 1;
+					b = ((gfxdata[2 * xs] & 0x7c) >> 2);
+					g = ((gfxdata[2 * xs] & 0x03) << 3) | ((gfxdata[2 * xs + 1] & 0xe0) >> 5);
+					r = ((gfxdata[2 * xs + 1] & 0x1f));
+					if (stv2_current_tilemap.fade_control & 1)
+						stv_vdp2_compute_color_offset_RGB555(&r, &g, &b, stv2_current_tilemap.fade_control & 2);
+					tw = stv_vdp2_window_process(xcnt, ycnt);
+					if (tw == 0) {
+						if (t_pen) {
+							if (stv2_current_tilemap.colour_calculation_enabled == 1)
+								destline[xcnt] = alpha_blend16(destline[xcnt], b | g << 5 | r << 10);
 							else
-								destline[xcnt] = alpha_blend16( destline[xcnt], b | g << 5 | r << 10 );
+								destline[xcnt] = b | g << 5 | r << 10;
 						}
-
-						if ( (gfxdata + 2*xs) >= gfxdatahigh ) gfxdata = gfxdatalow;
 					}
 
-					gfxdata += xlinesize;
-				}
-
-			}
-			else
-			{
-				int xx, xs, yy=0;
-				for (ycnt = cliprect->min_y; ycnt <= cliprect->max_y; yy+=stv2_current_tilemap.incy, ycnt++ )
-				{
-					gfxdata += xlinesize*(yy>>16);
-					yy &= 0xffff;
-
-					destline = (UINT16*)(bitmap->line[ycnt]);
-					xx = 0;
-					for (xcnt = cliprect->min_x; xcnt <= cliprect->max_x; xx+=stv2_current_tilemap.incx, xcnt++)
-					{
-						int r,g,b;
-
-						xs = xx >> 16;
-						t_pen = ((gfxdata[2*xs] & 0x80) >> 7);
-						if(stv2_current_tilemap.transparency == TRANSPARENCY_NONE) t_pen = 1;
-						b = ((gfxdata[2*xs] & 0x7c) >> 2);
-						g = ((gfxdata[2*xs] & 0x03) << 3) | ((gfxdata[2*xs+1] & 0xe0) >> 5);
-						r = ((gfxdata[2*xs+1] & 0x1f));
-						if(stv2_current_tilemap.fade_control & 1)
-							stv_vdp2_compute_color_offset_RGB555(&r,&g,&b,stv2_current_tilemap.fade_control & 2);
-						tw = stv_vdp2_window_process(xcnt,ycnt);
-						if(tw == 0)
-						{
-							if(t_pen)
-							{
-								if ( stv2_current_tilemap.colour_calculation_enabled == 1 )
-									destline[xcnt] = alpha_blend16( destline[xcnt], b | g << 5 | r << 10 );
-								else
-									destline[xcnt] = b | g << 5 | r << 10;
-							}
-						}
-
-						if ( (gfxdata + 2*xs) >= gfxdatahigh ) gfxdata = gfxdatalow;
-					}
+					if ((gfxdata + 2 * xs) >= gfxdatahigh) gfxdata = gfxdatalow;
 				}
 			}
-			break;
-		/*
+		}
+		break;
+	/*
 		 * M                              L
 		 * S                              S
 		 * B                              B
 		 * --------BBBBBBBBGGGGGGGGRRRRRRRR
 		 */
-		case 4:
-			for (ycnt = 0; ycnt <ysize;ycnt++)
-			{
-				destline = (UINT16 *)(bitmap->line[ycnt]);
+	case 4 :
+		for (ycnt = 0; ycnt < ysize; ycnt++) {
+			destline = (UINT16*)(bitmap->line[ycnt]);
 
-				for (xcnt = 0; xcnt <xsize;xcnt++)
-				{
-					int r,g,b;
+			for (xcnt = 0; xcnt < xsize; xcnt++) {
+				int r, g, b;
 
-					t_pen = ((gfxdata[0] & 0x80) >> 7);
-					if(stv2_current_tilemap.transparency == TRANSPARENCY_NONE) t_pen = 1;
+				t_pen = ((gfxdata[0] & 0x80) >> 7);
+				if (stv2_current_tilemap.transparency == TRANSPARENCY_NONE) t_pen = 1;
 
-					/* TODO: 8bpp */
-					b = (gfxdata[1] & 0xf8) >> 3;
-					g = (gfxdata[2] & 0xf8) >> 3;
-					r = (gfxdata[3] & 0xf8) >> 3;
+				/* TODO: 8bpp */
+				b = (gfxdata[1] & 0xf8) >> 3;
+				g = (gfxdata[2] & 0xf8) >> 3;
+				r = (gfxdata[3] & 0xf8) >> 3;
 
-					tw = stv_vdp2_window_process(xcnt,ycnt);
-					if(tw == 0)
-					{
-						if(t_pen)
-							destline[xcnt] = b | g << 5 | r << 10;
-					}
-					gfxdata+=4;
-					/* This is not used for this type,see shanhigw Sunsoft logo */
+				tw = stv_vdp2_window_process(xcnt, ycnt);
+				if (tw == 0) {
+					if (t_pen)
+						destline[xcnt] = b | g << 5 | r << 10;
 				}
+				gfxdata += 4;
+				/* This is not used for this type,see shanhigw Sunsoft logo */
 			}
-			break;
+		}
+		break;
 	}
 }
 
-  /*
+/*
    * | Plane Size | Pattern Name Data Size | Character Size | Map Bits / Address |
    * ----------------------------------------------------------------------------|
    * |            |                        | 1 H x 1 V      | bits 6-0 * 0x02000 |
@@ -3433,7 +3307,6 @@ static void stv_vdp2_draw_basic_bitmap(mame_bitmap *bitmap, const rectangle *cli
    * |            |                        | 2 H x 2 V      | bits 7-2 * 0x04000 |
    * --the-highest-bit-is-ignored-if-vram-is-only-4mbits------------------------
    */
-
 
 /**
  * 4.2 Sega's Cell / Character Pattern / Page / Plane / Map system, aka a rather annoying thing that makes optimizations hard
@@ -3469,102 +3342,69 @@ static void stv_vdp2_draw_basic_bitmap(mame_bitmap *bitmap, const rectangle *cli
  * map is always enabled?
  *   map is a 2x2 arrangement of planes, all 4 of the planes can be the same.
  */
-static void stv_vdp2_get_map_page( int x, int y, int *_map, int *_page )
+static void stv_vdp2_get_map_page(int x, int y, int* _map, int* _page)
 {
 	int page = 0;
 	int map = 0;
 
-	if ( stv2_current_tilemap.map_count == 4 )
-	{
-		if ( stv2_current_tilemap.tile_size == 0 )
-		{
-			if ( stv2_current_tilemap.plane_size & 1 )
-			{
+	if (stv2_current_tilemap.map_count == 4) {
+		if (stv2_current_tilemap.tile_size == 0) {
+			if (stv2_current_tilemap.plane_size & 1) {
 				page = ((x >> 6) & 1);
 				map = (x >> 7) & 1;
-			}
-			else
-			{
+			} else {
 				map = (x >> 6) & 1;
 			}
 
-			if ( stv2_current_tilemap.plane_size & 2 )
-			{
-				page |= ((y >> (6-1)) & 2);
-				map |= ((y >> (7-1)) & 2);
+			if (stv2_current_tilemap.plane_size & 2) {
+				page |= ((y >> (6 - 1)) & 2);
+				map |= ((y >> (7 - 1)) & 2);
+			} else {
+				map |= ((y >> (6 - 1)) & 2);
 			}
-			else
-			{
-				map |= ((y >> (6-1)) & 2);
-			}
-		}
-		else
-		{
-			if ( stv2_current_tilemap.plane_size & 1 )
-			{
+		} else {
+			if (stv2_current_tilemap.plane_size & 1) {
 				page = ((x >> 5) & 1);
 				map = (x >> 6) & 1;
-			}
-			else
-			{
+			} else {
 				map = (x >> 5) & 1;
 			}
 
-			if ( stv2_current_tilemap.plane_size & 2 )
-			{
+			if (stv2_current_tilemap.plane_size & 2) {
 				page |= ((y >> (5 - 1)) & 2);
-				map |= ((y >> (6-1)) & 2);
-			}
-			else
-			{
-				map |= ((y >> (5-1)) & 2);
+				map |= ((y >> (6 - 1)) & 2);
+			} else {
+				map |= ((y >> (5 - 1)) & 2);
 			}
 		}
-	}
-	else /* 16 */
-	{
-		if ( stv2_current_tilemap.tile_size == 0 )
-		{
-			if ( stv2_current_tilemap.plane_size & 1 )
-			{
+	} else { /* 16 */
+		if (stv2_current_tilemap.tile_size == 0) {
+			if (stv2_current_tilemap.plane_size & 1) {
 				page = ((x >> 6) & 1);
 				map = (x >> 7) & 3;
-			}
-			else
-			{
+			} else {
 				map = (x >> 6) & 3;
 			}
 
-			if ( stv2_current_tilemap.plane_size & 2 )
-			{
-				page |= ((y >> (6-1)) & 2);
-				map |= ((y >> (7-2)) & 12);
+			if (stv2_current_tilemap.plane_size & 2) {
+				page |= ((y >> (6 - 1)) & 2);
+				map |= ((y >> (7 - 2)) & 12);
+			} else {
+				map |= ((y >> (6 - 2)) & 12);
 			}
-			else
-			{
-				map |= ((y >> (6-2)) & 12);
-			}
-		}
-		else
-		{
-			if ( stv2_current_tilemap.plane_size & 1 )
-			{
+		} else {
+			if (stv2_current_tilemap.plane_size & 1) {
 				page = ((x >> 5) & 1);
 				map = (x >> 6) & 3;
-			}
-			else
-			{
+			} else {
 				map = (x >> 5) & 3;
 			}
 
-			if ( stv2_current_tilemap.plane_size & 2 )
-			{
+			if (stv2_current_tilemap.plane_size & 2) {
 				page |= ((y >> (5 - 1)) & 2);
-				map |= ((y >> (6-2)) & 12);
-			}
-			else
-			{
-				map |= ((y >> (5-2)) & 12);
+				map |= ((y >> (6 - 2)) & 12);
+			} else {
+				map |= ((y >> (5 - 2)) & 12);
 			}
 		}
 	}
@@ -3572,7 +3412,7 @@ static void stv_vdp2_get_map_page( int x, int y, int *_map, int *_page )
 	*_map = map;
 }
 
-static void stv_vdp2_draw_basic_tilemap(mame_bitmap *bitmap, const rectangle *cliprect)
+static void stv_vdp2_draw_basic_tilemap(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	/* hopefully this is easier to follow than it is efficient .. */
 
@@ -3597,7 +3437,7 @@ static void stv_vdp2_draw_basic_tilemap(mame_bitmap *bitmap, const rectangle *cl
 	int i, x, y;
 	int base[16];
 
-	int scalex,scaley;
+	int scalex, scaley;
 	int tilesizex, tilesizey;
 	int drawypos, drawxpos;
 
@@ -3606,10 +3446,9 @@ static void stv_vdp2_draw_basic_tilemap(mame_bitmap *bitmap, const rectangle *cl
 
 	int tilecodemin = 0x10000000, tilecodemax = 0;
 
-	if ( stv2_current_tilemap.incx == 0 || stv2_current_tilemap.incy == 0 ) return;
+	if (stv2_current_tilemap.incx == 0 || stv2_current_tilemap.incy == 0) return;
 
-	if ( stv2_current_tilemap.colour_calculation_enabled == 1 )
-	{
+	if (stv2_current_tilemap.colour_calculation_enabled == 1) {
 		stv2_current_tilemap.transparency = TRANSPARENCY_ALPHA;
 	}
 
@@ -3620,23 +3459,22 @@ static void stv_vdp2_draw_basic_tilemap(mame_bitmap *bitmap, const rectangle *cl
 	drawypos = drawxpos = 0;
 
 	linescroll_per_tile = stv2_current_tilemap.linescroll_enable &&
-						  stv2_current_tilemap.linescroll_interval == 8 &&
-						  stv2_current_tilemap.tile_size == 0;
+		stv2_current_tilemap.linescroll_interval == 8 &&
+		stv2_current_tilemap.tile_size == 0;
 
 	linescroll_enabled = !linescroll_per_tile &&
-						 stv2_current_tilemap.linescroll_enable &&
-						 !stv2_current_tilemap.vertical_linescroll_enable;
+		stv2_current_tilemap.linescroll_enable &&
+		!stv2_current_tilemap.vertical_linescroll_enable;
 
-	if ( linescroll_enabled )
-	{
+	if (linescroll_enabled) {
 		linescroll_cliprect.min_x = cliprect->min_x;
 		linescroll_cliprect.max_x = cliprect->max_x;
 	}
 
 	/* Calculate the Number of tiles for x / y directions of each page (actually these will be the same */
 	/* (2-stv2_current_tilemap.tile_size) << 5) */
-	pgtiles_x = ((2-stv2_current_tilemap.tile_size) << 5); /* 64 (8x8 mode) or 32 (16x16 mode) */
-	pgtiles_y = ((2-stv2_current_tilemap.tile_size) << 5); /* 64 (8x8 mode) or 32 (16x16 mode) */
+	pgtiles_x = ((2 - stv2_current_tilemap.tile_size) << 5); /* 64 (8x8 mode) or 32 (16x16 mode) */
+	pgtiles_y = ((2 - stv2_current_tilemap.tile_size) << 5); /* 64 (8x8 mode) or 32 (16x16 mode) */
 
 	/* Calculate the Page Size in BYTES */
 	/*
@@ -3646,55 +3484,53 @@ static void stv_vdp2_draw_basic_tilemap(mame_bitmap *bitmap, const rectangle *cl
 	 * 32 * 32 * (2 * 2) = 0x1000 bytes
 	 */
 
-	pgsize_bytes = (pgtiles_x * pgtiles_y) * ((2-stv2_current_tilemap.pattern_data_size)*2);
+	pgsize_bytes = (pgtiles_x * pgtiles_y) * ((2 - stv2_current_tilemap.pattern_data_size) * 2);
 
-   /*
-    * | Plane Size | Pattern Name Data Size | Character Size | Map Bits / Address |
-    * ----------------------------------------------------------------------------|
-    * |            |                        | 1 H x 1 V      | bits 6-0 * 0x02000 |
-    * |            | 1 word                 |-------------------------------------|
-    * |            |                        | 2 H x 2 V      | bits 8-0 * 0x00800 |
-    * | 1 H x 1 V  ---------------------------------------------------------------|
-    * |            |                        | 1 H x 1 V      | bits 5-0 * 0x04000 |
-    * |            | 2 words                |-------------------------------------|
-    * |            |                        | 2 H x 2 V      | bits 7-0 * 0x01000 |
-    */
-
+	/*
+	 * | Plane Size | Pattern Name Data Size | Character Size | Map Bits / Address |
+	 * ----------------------------------------------------------------------------|
+	 * |            |                        | 1 H x 1 V      | bits 6-0 * 0x02000 |
+	 * |            | 1 word                 |-------------------------------------|
+	 * |            |                        | 2 H x 2 V      | bits 8-0 * 0x00800 |
+	 * | 1 H x 1 V  ---------------------------------------------------------------|
+	 * |            |                        | 1 H x 1 V      | bits 5-0 * 0x04000 |
+	 * |            | 2 words                |-------------------------------------|
+	 * |            |                        | 2 H x 2 V      | bits 7-0 * 0x01000 |
+	 */
 
 	/* Page Dimensions are always 0x200 pixes (512x512) */
 	pgpixels_x = 0x200;
 	pgpixels_y = 0x200;
 
 	/* Work out the Plane Size in tiles and Plane Dimensions (pixels) */
-	switch (stv2_current_tilemap.plane_size & 3)
-	{
-		case 0: /* 1 page * 1 page */
-			pltiles_x  = pgtiles_x;
-			plpixels_x = pgpixels_x;
-			pltiles_y  = pgtiles_y;
-			plpixels_y = pgpixels_y;
-			break;
+	switch (stv2_current_tilemap.plane_size & 3) {
+	case 0 : /* 1 page * 1 page */
+		pltiles_x = pgtiles_x;
+		plpixels_x = pgpixels_x;
+		pltiles_y = pgtiles_y;
+		plpixels_y = pgpixels_y;
+		break;
 
-		case 1: /* 2 pages * 1 page */
-			pltiles_x  = pgtiles_x * 2;
-			plpixels_x = pgpixels_x * 2;
-			pltiles_y  = pgtiles_y;
-			plpixels_y = pgpixels_y;
-			break;
+	case 1 : /* 2 pages * 1 page */
+		pltiles_x = pgtiles_x * 2;
+		plpixels_x = pgpixels_x * 2;
+		pltiles_y = pgtiles_y;
+		plpixels_y = pgpixels_y;
+		break;
 
-		case 3: /* 2 pages * 2 pages */
-			pltiles_x  = pgtiles_x * 2;
-			plpixels_x = pgpixels_x * 2;
-			pltiles_y  = pgtiles_y * 2;
-			plpixels_y = pgpixels_y * 2;
-			break;
+	case 3 : /* 2 pages * 2 pages */
+		pltiles_x = pgtiles_x * 2;
+		plpixels_x = pgpixels_x * 2;
+		pltiles_y = pgtiles_y * 2;
+		plpixels_y = pgpixels_y * 2;
+		break;
 
-		default:
-			/* illegal */
-			pltiles_x  = pgtiles_x;
-			plpixels_x = pgpixels_x;
-			pltiles_y  = pgtiles_y * 2;
-			plpixels_y = pgpixels_y * 2;
+	default :
+		/* illegal */
+		pltiles_x = pgtiles_x;
+		plpixels_x = pgpixels_x;
+		pltiles_y = pgtiles_y * 2;
+		plpixels_y = pgpixels_y * 2;
 		break;
 	}
 
@@ -3717,40 +3553,36 @@ static void stv_vdp2_draw_basic_tilemap(mame_bitmap *bitmap, const rectangle *cl
 	 * (32 * 2) * (32 * 1) * (2 * 2) = 0x04000 bytes
 	 */
 
-	plsize_bytes = (pltiles_x * pltiles_y) * ((2-stv2_current_tilemap.pattern_data_size)*2);
+	plsize_bytes = (pltiles_x * pltiles_y) * ((2 - stv2_current_tilemap.pattern_data_size) * 2);
 
-   /*
-    * | Plane Size | Pattern Name Data Size | Character Size | Map Bits / Address |
-    * | 1 H x 1 V   see above, nothing has changed                                |
-    * |            |                        | 1 H x 1 V      | bits 6-1 * 0x04000 |
-    * |            | 1 word                 |-------------------------------------|
-    * |            |                        | 2 H x 2 V      | bits 8-1 * 0x01000 |
-    * | 2 H x 1 V  ---------------------------------------------------------------|
-    * |            |                        | 1 H x 1 V      | bits 5-1 * 0x08000 |
-    * |            | 2 words                |-------------------------------------|
-    * |            |                        | 2 H x 2 V      | bits 7-1 * 0x02000 |
-    * |            |                        | 1 H x 1 V      | bits 6-2 * 0x08000 |
-    * |            | 1 word                 |-------------------------------------|
-    * |            |                        | 2 H x 2 V      | bits 8-2 * 0x02000 |
-    * | 2 H x 2 V  ---------------------------------------------------------------|
-    * |            |                        | 1 H x 1 V      | bits 5-2 * 0x10000 |
-    * |            | 2 words                |-------------------------------------|
-    * |            |                        | 2 H x 2 V      | bits 7-2 * 0x04000 |
-    * --the-highest-bit-is-ignored-if-vram-is-only-4mbits------------------------
-    */
-
+	/*
+	 * | Plane Size | Pattern Name Data Size | Character Size | Map Bits / Address |
+	 * | 1 H x 1 V   see above, nothing has changed                                |
+	 * |            |                        | 1 H x 1 V      | bits 6-1 * 0x04000 |
+	 * |            | 1 word                 |-------------------------------------|
+	 * |            |                        | 2 H x 2 V      | bits 8-1 * 0x01000 |
+	 * | 2 H x 1 V  ---------------------------------------------------------------|
+	 * |            |                        | 1 H x 1 V      | bits 5-1 * 0x08000 |
+	 * |            | 2 words                |-------------------------------------|
+	 * |            |                        | 2 H x 2 V      | bits 7-1 * 0x02000 |
+	 * |            |                        | 1 H x 1 V      | bits 6-2 * 0x08000 |
+	 * |            | 1 word                 |-------------------------------------|
+	 * |            |                        | 2 H x 2 V      | bits 8-2 * 0x02000 |
+	 * | 2 H x 2 V  ---------------------------------------------------------------|
+	 * |            |                        | 1 H x 1 V      | bits 5-2 * 0x10000 |
+	 * |            | 2 words                |-------------------------------------|
+	 * |            |                        | 2 H x 2 V      | bits 7-2 * 0x04000 |
+	 * --the-highest-bit-is-ignored-if-vram-is-only-4mbits------------------------
+	 */
 
 	/* Work out the Map Sizes in tiles, Map Dimensions */
 	/* maps are always enabled? */
-	if ( stv2_current_tilemap.map_count == 4 )
-	{
+	if (stv2_current_tilemap.map_count == 4) {
 		mptiles_x = pltiles_x * 2;
 		mptiles_y = pltiles_y * 2;
 		mppixels_x = plpixels_x * 2;
 		mppixels_y = plpixels_y * 2;
-	}
-	else
-	{
+	} else {
 		mptiles_x = pltiles_x * 4;
 		mptiles_y = pltiles_y * 4;
 		mppixels_x = plpixels_x * 4;
@@ -3758,28 +3590,26 @@ static void stv_vdp2_draw_basic_tilemap(mame_bitmap *bitmap, const rectangle *cl
 	}
 
 	/* Map Size in BYTES */
-	mpsize_bytes = (mptiles_x * mptiles_y) * ((2-stv2_current_tilemap.pattern_data_size)*2);
+	mpsize_bytes = (mptiles_x * mptiles_y) * ((2 - stv2_current_tilemap.pattern_data_size) * 2);
 
-
-   /*
-    * |            |                        | 1 H x 1 V      | bits 6-1 (upper mask 0x07f) (0x1ff >> 2) * 0x04000 |
-    * |            | 1 word                 |---------------------------------------------------------------------|
-    * |            |                        | 2 H x 2 V      | bits 8-1 (upper mask 0x1ff) (0x1ff >> 0) * 0x01000 |
-    * | 2 H x 1 V  -----------------------------------------------------------------------------------------------|
-    * |            |                        | 1 H x 1 V      | bits 5-1 (upper mask 0x03f) (0x1ff >> 3) * 0x08000 |
-    * |            | 2 words                |---------------------------------------------------------------------|
-    * |            |                        | 2 H x 2 V      | bits 7-1 (upper mask 0x0ff) (0x1ff >> 1) * 0x02000 |
-    *  lower mask = ~stv2_current_tilemap.plane_size
-    */
+	/*
+	 * |            |                        | 1 H x 1 V      | bits 6-1 (upper mask 0x07f) (0x1ff >> 2) * 0x04000 |
+	 * |            | 1 word                 |---------------------------------------------------------------------|
+	 * |            |                        | 2 H x 2 V      | bits 8-1 (upper mask 0x1ff) (0x1ff >> 0) * 0x01000 |
+	 * | 2 H x 1 V  -----------------------------------------------------------------------------------------------|
+	 * |            |                        | 1 H x 1 V      | bits 5-1 (upper mask 0x03f) (0x1ff >> 3) * 0x08000 |
+	 * |            | 2 words                |---------------------------------------------------------------------|
+	 * |            |                        | 2 H x 2 V      | bits 7-1 (upper mask 0x0ff) (0x1ff >> 1) * 0x02000 |
+	 *  lower mask = ~stv2_current_tilemap.plane_size
+	 */
 
 	/* Precalculate bases from MAP registers */
-	for (i = 0; i < stv2_current_tilemap.map_count; i++)
-	{
-		static const int shifttable[4] = {0,1,2,2};
+	for (i = 0; i < stv2_current_tilemap.map_count; i++) {
+		static const int shifttable[4] = { 0, 1, 2, 2 };
 
 		int uppermask, uppermaskshift;
 
-		uppermaskshift = (1-stv2_current_tilemap.pattern_data_size) | ((1-stv2_current_tilemap.tile_size)<<1);
+		uppermaskshift = (1 - stv2_current_tilemap.pattern_data_size) | ((1 - stv2_current_tilemap.tile_size) << 1);
 		uppermask = 0x1ff >> uppermaskshift;
 
 		base[i] = ((stv2_current_tilemap.map_offset[i] & uppermask) >> shifttable[stv2_current_tilemap.plane_size]) * plsize_bytes;
@@ -3790,173 +3620,177 @@ static void stv_vdp2_draw_basic_tilemap(mame_bitmap *bitmap, const rectangle *cl
 	}
 
 	/* other bits */
-	stv2_current_tilemap.scrollx &= mppixels_x-1;
-	stv2_current_tilemap.scrolly &= mppixels_y-1;
+	stv2_current_tilemap.scrollx &= mppixels_x - 1;
+	stv2_current_tilemap.scrolly &= mppixels_y - 1;
 
-	pgsize_dwords = pgsize_bytes /4;
-	plsize_dwords = plsize_bytes /4;
-	mpsize_dwords = mpsize_bytes /4;
-
+	pgsize_dwords = pgsize_bytes / 4;
+	plsize_dwords = plsize_bytes / 4;
+	mpsize_dwords = mpsize_bytes / 4;
 
 	if (!stv2_current_tilemap.enabled) return; /* stop right now if its disabled ... */
 
 	/* most things we need (or don't need) to work out are now worked out */
 
-	for (y = 0; y<mptiles_y; y++) {
+	for (y = 0; y < mptiles_y; y++) {
 		int ypageoffs;
 		int page, map, newbase, offs, data;
 		int tilecode, flipyx, pal, gfx = 0;
 
-		map = 0 ; page = 0 ;
-		if ( y == 0 )
-		{
-			int drawyposinc = tilesizey*(stv2_current_tilemap.tile_size ? 2 : 1);
-			drawypos = -(stv2_current_tilemap.scrolly*scaley);
-			while( (drawypos + drawyposinc) < 0 )
-			{
+		map = 0; page = 0;
+		if (y == 0) {
+			int drawyposinc = tilesizey * (stv2_current_tilemap.tile_size ? 2 : 1);
+			drawypos = -(stv2_current_tilemap.scrolly * scaley);
+			while ((drawypos + drawyposinc) < 0) {
 				drawypos += drawyposinc;
 				y++;
 			}
 			mptiles_y += y;
-		}
-		else
-		{
-			drawypos += tilesizey*(stv2_current_tilemap.tile_size ? 2 : 1);
+		} else {
+			drawypos += tilesizey * (stv2_current_tilemap.tile_size ? 2 : 1);
 		}
 		if ((drawypos >> 16) > cliprect->max_y) continue;
 
-		ypageoffs = y & (pgtiles_y-1);
+		ypageoffs = y & (pgtiles_y - 1);
 
-		if ( linescroll_per_tile )
-		{
+		if (linescroll_per_tile) {
 			stv2_current_tilemap.scrollx = stv_vdp2_get_linescroll_value_for_line(y * (stv2_current_tilemap.tile_size ? 16 : 8)) >> 16;
 		}
 
-		for (x = 0; x<mptiles_x; x++) {
+		for (x = 0; x < mptiles_x; x++) {
 			int xpageoffs;
 
-			if ( !linescroll_enabled )
-			{
-				if ( x == 0 )
-				{
-					int drawxposinc = tilesizex*(stv2_current_tilemap.tile_size ? 2 : 1);
-					drawxpos = -(stv2_current_tilemap.scrollx*scalex);
-					while( (drawxpos + drawxposinc) < 0 )
-					{
+			if (!linescroll_enabled) {
+				if (x == 0) {
+					int drawxposinc = tilesizex * (stv2_current_tilemap.tile_size ? 2 : 1);
+					drawxpos = -(stv2_current_tilemap.scrollx * scalex);
+					while ((drawxpos + drawxposinc) < 0) {
 						drawxpos += drawxposinc;
 						x++;
 					}
 					mptiles_x += x;
+				} else {
+					drawxpos += tilesizex * (stv2_current_tilemap.tile_size ? 2 : 1);
 				}
-				else
-				{
-					drawxpos+=tilesizex*(stv2_current_tilemap.tile_size ? 2 : 1);
-				}
-				if ( (drawxpos >> 16) > cliprect->max_x ) break;
+				if ((drawxpos >> 16) > cliprect->max_x) break;
 			}
 
-			xpageoffs = x & (pgtiles_x-1);
+			xpageoffs = x & (pgtiles_x - 1);
 
-			stv_vdp2_get_map_page(x,y,&map,&page);
+			stv_vdp2_get_map_page(x, y, &map, &page);
 
 			newbase = base[map] + page * pgsize_dwords;
 			offs = (ypageoffs * pgtiles_x) + xpageoffs;
 
 /* GET THE TILE INFO ... */
 			/* 1 word per tile mode with supplement bits */
-			if (stv2_current_tilemap.pattern_data_size ==1)
-			{
+			if (stv2_current_tilemap.pattern_data_size == 1) {
 
-				data = stv_vdp2_vram[newbase + offs/2];
-				data = (offs&1) ? (data & 0x0000ffff) : ((data & 0xffff0000) >> 16);
+				data = stv_vdp2_vram[newbase + offs / 2];
+				data = (offs & 1) ? (data & 0x0000ffff) : ((data & 0xffff0000) >> 16);
 
 				/* Supplement Mode 12 bits, no flip */
-				if (stv2_current_tilemap.character_number_supplement == 1)
-				{
-/* no flip */		flipyx   = 0;
-/* 8x8 */			if (stv2_current_tilemap.tile_size==0) tilecode = (data & 0x0fff) + ( (stv2_current_tilemap.supplementary_character_bits&0x1c) << 10);
-/* 16x16 */ 		else tilecode = ((data & 0x0fff) << 2) + (stv2_current_tilemap.supplementary_character_bits&0x03) + ((stv2_current_tilemap.supplementary_character_bits&0x10) << 10);
+				if (stv2_current_tilemap.character_number_supplement == 1) {
+/* no flip */           flipyx = 0;
+/* 8x8 */                       if (stv2_current_tilemap.tile_size == 0) tilecode = (data & 0x0fff) + ((stv2_current_tilemap.supplementary_character_bits & 0x1c) << 10);
+/* 16x16 */             else tilecode = ((data & 0x0fff) << 2) + (stv2_current_tilemap.supplementary_character_bits & 0x03) + ((stv2_current_tilemap.supplementary_character_bits & 0x10) << 10);
 				}
 				/* Supplement Mode 10 bits, with flip */
-				else
-				{
-/* flip bits */ 	flipyx   = (data & 0x0c00) >> 10;
-/* 8x8 */			if (stv2_current_tilemap.tile_size==0) tilecode = (data & 0x03ff) +  ( (stv2_current_tilemap.supplementary_character_bits) << 10);
-/* 16x16 */			else tilecode = ((data & 0x03ff) <<2) +  (stv2_current_tilemap.supplementary_character_bits&0x03) + ((stv2_current_tilemap.supplementary_character_bits&0x1c) << 10);
+				else {
+/* flip bits */         flipyx = (data & 0x0c00) >> 10;
+/* 8x8 */                       if (stv2_current_tilemap.tile_size == 0) tilecode = (data & 0x03ff) + ((stv2_current_tilemap.supplementary_character_bits) << 10);
+/* 16x16 */                     else tilecode = ((data & 0x03ff) << 2) + (stv2_current_tilemap.supplementary_character_bits & 0x03) + ((stv2_current_tilemap.supplementary_character_bits & 0x1c) << 10);
 				}
 
-/*>16cols*/		if (stv2_current_tilemap.colour_depth != 0) pal = ((data & 0x7000)>>8);
-/*16 cols*/		else pal = ((data & 0xf000)>>12) +( (stv2_current_tilemap.supplementary_palette_bits) << 4);
+/*>16cols*/             if (stv2_current_tilemap.colour_depth != 0) pal = ((data & 0x7000) >> 8);
+/*16 cols*/             else pal = ((data & 0xf000) >> 12) + ((stv2_current_tilemap.supplementary_palette_bits) << 4);
 
 			}
 			/* 2 words per tile, no supplement bits */
-			else
-			{
+			else {
 
 				data = stv_vdp2_vram[newbase + offs];
 				tilecode = (data & 0x00007fff);
-				pal   = (data &    0x007f0000)>>16;
-				flipyx   = (data & 0xc0000000)>>30;
+				pal = (data & 0x007f0000) >> 16;
+				flipyx = (data & 0xc0000000) >> 30;
 			}
 /* WE'VE GOT THE TILE INFO ... */
 
 /* DECODE ANY TILES WE NEED TO DECODE */
 
-			pal += stv2_current_tilemap.colour_ram_address_offset<< 4; /* bios uses this .. */
+			pal += stv2_current_tilemap.colour_ram_address_offset << 4; /* bios uses this .. */
 
 			/* Enable fading bit */
-			if(stv2_current_tilemap.fade_control & 1)
-			{
+			if (stv2_current_tilemap.fade_control & 1) {
 				/* Select fading bit */
 				pal += ((stv2_current_tilemap.fade_control & 2) ? (0x100) : (0x80));
 			}
 
-			if (stv2_current_tilemap.colour_depth == 1)
-			{
+			if (stv2_current_tilemap.colour_depth == 1) {
 				UINT8 gfx_mem_offset = (tilecode & 0x1) ? 0x20 : 0x0;
 
 				tilecode = tilecode >> 1;
 				gfx = 2;
-				pal = pal >>4;
+				pal = pal >> 4;
 
 				/* do a bit of tile decoding */
-				tilecode &=0x3fff;
-				if (stv2_current_tilemap.tile_size==1)
-				{ /* we're treating 16x16 tiles as 4 8x8's atm */
-					if (stv_vdp2_vram_dirty_8x8x8[tilecode] == 1) { stv_vdp2_vram_dirty_8x8x8[tilecode] = 0; decodechar(Machine->gfx[2], tilecode,  stv_vdp2_gfx_decode + gfx_mem_offset, Machine->drv->gfxdecodeinfo[2].gfxlayout); };
-					if (stv_vdp2_vram_dirty_8x8x8[tilecode+1] == 1) { stv_vdp2_vram_dirty_8x8x8[tilecode+1] = 0; decodechar(Machine->gfx[2], tilecode+1,  stv_vdp2_gfx_decode + gfx_mem_offset, Machine->drv->gfxdecodeinfo[2].gfxlayout); };
-					if (stv_vdp2_vram_dirty_8x8x8[tilecode+2] == 1) { stv_vdp2_vram_dirty_8x8x8[tilecode+2] = 0; decodechar(Machine->gfx[2], tilecode+2,  stv_vdp2_gfx_decode + gfx_mem_offset, Machine->drv->gfxdecodeinfo[2].gfxlayout); };
-					if (stv_vdp2_vram_dirty_8x8x8[tilecode+3] == 1) { stv_vdp2_vram_dirty_8x8x8[tilecode+3] = 0; decodechar(Machine->gfx[2], tilecode+3,  stv_vdp2_gfx_decode + gfx_mem_offset, Machine->drv->gfxdecodeinfo[2].gfxlayout); };
-				}
-				else
-				{
-					if (stv_vdp2_vram_dirty_8x8x8[tilecode] == 1) { stv_vdp2_vram_dirty_8x8x8[tilecode] = 0; decodechar(Machine->gfx[2], tilecode,  stv_vdp2_gfx_decode + gfx_mem_offset, Machine->drv->gfxdecodeinfo[2].gfxlayout); };
+				tilecode &= 0x3fff;
+				if (stv2_current_tilemap.tile_size == 1) { /* we're treating 16x16 tiles as 4 8x8's atm */
+					if (stv_vdp2_vram_dirty_8x8x8[tilecode] == 1) {
+						stv_vdp2_vram_dirty_8x8x8[tilecode] = 0; decodechar(Machine->gfx[2], tilecode, stv_vdp2_gfx_decode + gfx_mem_offset, Machine->drv->gfxdecodeinfo[2].gfxlayout);
+					}
+					;
+					if (stv_vdp2_vram_dirty_8x8x8[tilecode + 1] == 1) {
+						stv_vdp2_vram_dirty_8x8x8[tilecode + 1] = 0; decodechar(Machine->gfx[2], tilecode + 1, stv_vdp2_gfx_decode + gfx_mem_offset, Machine->drv->gfxdecodeinfo[2].gfxlayout);
+					}
+					;
+					if (stv_vdp2_vram_dirty_8x8x8[tilecode + 2] == 1) {
+						stv_vdp2_vram_dirty_8x8x8[tilecode + 2] = 0; decodechar(Machine->gfx[2], tilecode + 2, stv_vdp2_gfx_decode + gfx_mem_offset, Machine->drv->gfxdecodeinfo[2].gfxlayout);
+					}
+					;
+					if (stv_vdp2_vram_dirty_8x8x8[tilecode + 3] == 1) {
+						stv_vdp2_vram_dirty_8x8x8[tilecode + 3] = 0; decodechar(Machine->gfx[2], tilecode + 3, stv_vdp2_gfx_decode + gfx_mem_offset, Machine->drv->gfxdecodeinfo[2].gfxlayout);
+					}
+					;
+				} else {
+					if (stv_vdp2_vram_dirty_8x8x8[tilecode] == 1) {
+						stv_vdp2_vram_dirty_8x8x8[tilecode] = 0; decodechar(Machine->gfx[2], tilecode, stv_vdp2_gfx_decode + gfx_mem_offset, Machine->drv->gfxdecodeinfo[2].gfxlayout);
+					}
+					;
 				}
 
-			}
-			else if (stv2_current_tilemap.colour_depth == 0)
-			{
+			} else if (stv2_current_tilemap.colour_depth == 0) {
 				gfx = 0;
 
 				/* do a bit of tile decoding */
-				tilecode &=0x7fff;
-				if (stv2_current_tilemap.tile_size==1)
-				{ /* we're treating 16x16 tiles as 4 8x8's atm */
-					if (stv_vdp2_vram_dirty_8x8x4[tilecode] == 1) { stv_vdp2_vram_dirty_8x8x4[tilecode] = 0; decodechar(Machine->gfx[0], tilecode,  stv_vdp2_gfx_decode, Machine->drv->gfxdecodeinfo[0].gfxlayout); };
-					if (stv_vdp2_vram_dirty_8x8x4[tilecode+1] == 1) { stv_vdp2_vram_dirty_8x8x4[tilecode+1] = 0; decodechar(Machine->gfx[0], tilecode+1,  stv_vdp2_gfx_decode, Machine->drv->gfxdecodeinfo[0].gfxlayout); };
-					if (stv_vdp2_vram_dirty_8x8x4[tilecode+2] == 1) { stv_vdp2_vram_dirty_8x8x4[tilecode+2] = 0; decodechar(Machine->gfx[0], tilecode+2,  stv_vdp2_gfx_decode, Machine->drv->gfxdecodeinfo[0].gfxlayout); };
-					if (stv_vdp2_vram_dirty_8x8x4[tilecode+3] == 1) { stv_vdp2_vram_dirty_8x8x4[tilecode+3] = 0; decodechar(Machine->gfx[0], tilecode+3,  stv_vdp2_gfx_decode, Machine->drv->gfxdecodeinfo[0].gfxlayout); };
-				}
-				else
-				{
-					if (stv_vdp2_vram_dirty_8x8x4[tilecode] == 1) { stv_vdp2_vram_dirty_8x8x4[tilecode] = 0; decodechar(Machine->gfx[0], tilecode,  stv_vdp2_gfx_decode, Machine->drv->gfxdecodeinfo[0].gfxlayout); };
+				tilecode &= 0x7fff;
+				if (stv2_current_tilemap.tile_size == 1) { /* we're treating 16x16 tiles as 4 8x8's atm */
+					if (stv_vdp2_vram_dirty_8x8x4[tilecode] == 1) {
+						stv_vdp2_vram_dirty_8x8x4[tilecode] = 0; decodechar(Machine->gfx[0], tilecode, stv_vdp2_gfx_decode, Machine->drv->gfxdecodeinfo[0].gfxlayout);
+					}
+					;
+					if (stv_vdp2_vram_dirty_8x8x4[tilecode + 1] == 1) {
+						stv_vdp2_vram_dirty_8x8x4[tilecode + 1] = 0; decodechar(Machine->gfx[0], tilecode + 1, stv_vdp2_gfx_decode, Machine->drv->gfxdecodeinfo[0].gfxlayout);
+					}
+					;
+					if (stv_vdp2_vram_dirty_8x8x4[tilecode + 2] == 1) {
+						stv_vdp2_vram_dirty_8x8x4[tilecode + 2] = 0; decodechar(Machine->gfx[0], tilecode + 2, stv_vdp2_gfx_decode, Machine->drv->gfxdecodeinfo[0].gfxlayout);
+					}
+					;
+					if (stv_vdp2_vram_dirty_8x8x4[tilecode + 3] == 1) {
+						stv_vdp2_vram_dirty_8x8x4[tilecode + 3] = 0; decodechar(Machine->gfx[0], tilecode + 3, stv_vdp2_gfx_decode, Machine->drv->gfxdecodeinfo[0].gfxlayout);
+					}
+					;
+				} else {
+					if (stv_vdp2_vram_dirty_8x8x4[tilecode] == 1) {
+						stv_vdp2_vram_dirty_8x8x4[tilecode] = 0; decodechar(Machine->gfx[0], tilecode, stv_vdp2_gfx_decode, Machine->drv->gfxdecodeinfo[0].gfxlayout);
+					}
+					;
 				}
 			}
 /* TILES ARE NOW DECODED */
 
 /* DRAW! */
-			if(linescroll_enabled)
-			{
+			if (linescroll_enabled) {
 				int start_line = y * (stv2_current_tilemap.tile_size ? 16 : 8);
 				int end_line = start_line + (stv2_current_tilemap.tile_size ? 16 : 8);
 				int num_lines = 0;
@@ -3966,116 +3800,92 @@ static void stv_vdp2_draw_basic_tilemap(mame_bitmap *bitmap, const rectangle *cl
 				olddrawxpos = drawxpos;
 				olddrawypos = drawypos;
 				drawypos >>= 16;
-				for( ; start_line < end_line; start_line += num_lines )
-				{
-					num_lines = stv_vdp2_count_lines_with_equal_linescroll( start_line, end_line );
+				for ( ; start_line < end_line; start_line += num_lines ) {
+					num_lines = stv_vdp2_count_lines_with_equal_linescroll(start_line, end_line);
 					linescroll_cliprect.min_y = -stv2_current_tilemap.scrolly + start_line;
 					linescroll_cliprect.max_y = linescroll_cliprect.min_y + num_lines;
 					scrollx = stv_vdp2_get_linescroll_value_for_line(start_line) >> 16;
-					drawxpos = -(scrollx*scalex) + x*tilesizex*(stv2_current_tilemap.tile_size ? 2 : 1);
+					drawxpos = -(scrollx * scalex) + x * tilesizex * (stv2_current_tilemap.tile_size ? 2 : 1);
 					drawxpos >>= 16;
 
-					if ( stv2_current_tilemap.colour_depth < 3 )
-					{
-						if ( stv2_current_tilemap.tile_size == 0 )
-						{
-							drawgfx(bitmap,Machine->gfx[gfx],tilecode,pal,flipyx&1,flipyx&2, drawxpos, drawypos,&linescroll_cliprect,stv2_current_tilemap.transparency,0);
+					if (stv2_current_tilemap.colour_depth < 3) {
+						if (stv2_current_tilemap.tile_size == 0) {
+							drawgfx(bitmap, Machine->gfx[gfx], tilecode, pal, flipyx & 1, flipyx & 2, drawxpos, drawypos, &linescroll_cliprect, stv2_current_tilemap.transparency, 0);
 
 							if (scrollx > 0) /* wraparound x */
-								drawgfx(bitmap,Machine->gfx[gfx],tilecode,pal,flipyx&1,flipyx&2, drawxpos+mppixels_x, drawypos,&linescroll_cliprect,stv2_current_tilemap.transparency,0);
+								drawgfx(bitmap, Machine->gfx[gfx], tilecode, pal, flipyx & 1, flipyx & 2, drawxpos + mppixels_x, drawypos, &linescroll_cliprect, stv2_current_tilemap.transparency, 0);
 							if (scrollx < 0) /* wraparound x */
-								drawgfx(bitmap,Machine->gfx[gfx],tilecode,pal,!(flipyx&1),flipyx&2, -2*scrollx-drawxpos-(stv2_current_tilemap.tile_size ? 16 : 8), drawypos,&linescroll_cliprect,stv2_current_tilemap.transparency,0);
-						}
-						else
-						{
+								drawgfx(bitmap, Machine->gfx[gfx], tilecode, pal, !(flipyx & 1), flipyx & 2, -2 * scrollx - drawxpos - (stv2_current_tilemap.tile_size ? 16 : 8), drawypos, &linescroll_cliprect, stv2_current_tilemap.transparency, 0);
+						} else {
 							/* normal */
-							drawgfx(bitmap,Machine->gfx[gfx],tilecode+0+(flipyx&1)+(flipyx&2),pal,flipyx&1,flipyx&2,drawxpos, drawypos,&linescroll_cliprect,stv2_current_tilemap.transparency,0);
-							drawgfx(bitmap,Machine->gfx[gfx],tilecode+1-(flipyx&1)+(flipyx&2),pal,flipyx&1,flipyx&2,drawxpos+8,drawypos,&linescroll_cliprect,stv2_current_tilemap.transparency,0);
-							drawgfx(bitmap,Machine->gfx[gfx],tilecode+2+(flipyx&1)-(flipyx&2),pal,flipyx&1,flipyx&2,drawxpos,drawypos+8,&linescroll_cliprect,stv2_current_tilemap.transparency,0);
-							drawgfx(bitmap,Machine->gfx[gfx],tilecode+3-(flipyx&1)-(flipyx&2),pal,flipyx&1,flipyx&2,drawxpos+8,drawypos+8,&linescroll_cliprect,stv2_current_tilemap.transparency,0);
+							drawgfx(bitmap, Machine->gfx[gfx], tilecode + 0 + (flipyx & 1) + (flipyx & 2), pal, flipyx & 1, flipyx & 2, drawxpos, drawypos, &linescroll_cliprect, stv2_current_tilemap.transparency, 0);
+							drawgfx(bitmap, Machine->gfx[gfx], tilecode + 1 - (flipyx & 1) + (flipyx & 2), pal, flipyx & 1, flipyx & 2, drawxpos + 8, drawypos, &linescroll_cliprect, stv2_current_tilemap.transparency, 0);
+							drawgfx(bitmap, Machine->gfx[gfx], tilecode + 2 + (flipyx & 1) - (flipyx & 2), pal, flipyx & 1, flipyx & 2, drawxpos, drawypos + 8, &linescroll_cliprect, stv2_current_tilemap.transparency, 0);
+							drawgfx(bitmap, Machine->gfx[gfx], tilecode + 3 - (flipyx & 1) - (flipyx & 2), pal, flipyx & 1, flipyx & 2, drawxpos + 8, drawypos + 8, &linescroll_cliprect, stv2_current_tilemap.transparency, 0);
 
 							/* this isn't very efficient .. we could probably improve it */
-							if (stv2_current_tilemap.scrollx) /* wraparound x */
-							{
-								drawgfx(bitmap,Machine->gfx[gfx],tilecode+0+(flipyx&1)+(flipyx&2),pal,flipyx&1,flipyx&2,drawxpos+mppixels_x, drawypos,&linescroll_cliprect,stv2_current_tilemap.transparency,0);
-								drawgfx(bitmap,Machine->gfx[gfx],tilecode+1-(flipyx&1)+(flipyx&2),pal,flipyx&1,flipyx&2,drawxpos+8+mppixels_x,drawypos,&linescroll_cliprect,stv2_current_tilemap.transparency,0);
-								drawgfx(bitmap,Machine->gfx[gfx],tilecode+2+(flipyx&1)-(flipyx&2),pal,flipyx&1,flipyx&2,drawxpos+mppixels_x,drawypos+8,&linescroll_cliprect,stv2_current_tilemap.transparency,0);
-								drawgfx(bitmap,Machine->gfx[gfx],tilecode+3-(flipyx&1)-(flipyx&2),pal,flipyx&1,flipyx&2,drawxpos+8+mppixels_x,drawypos+8,&linescroll_cliprect,stv2_current_tilemap.transparency,0);
+							if (stv2_current_tilemap.scrollx) { /* wraparound x */
+								drawgfx(bitmap, Machine->gfx[gfx], tilecode + 0 + (flipyx & 1) + (flipyx & 2), pal, flipyx & 1, flipyx & 2, drawxpos + mppixels_x, drawypos, &linescroll_cliprect, stv2_current_tilemap.transparency, 0);
+								drawgfx(bitmap, Machine->gfx[gfx], tilecode + 1 - (flipyx & 1) + (flipyx & 2), pal, flipyx & 1, flipyx & 2, drawxpos + 8 + mppixels_x, drawypos, &linescroll_cliprect, stv2_current_tilemap.transparency, 0);
+								drawgfx(bitmap, Machine->gfx[gfx], tilecode + 2 + (flipyx & 1) - (flipyx & 2), pal, flipyx & 1, flipyx & 2, drawxpos + mppixels_x, drawypos + 8, &linescroll_cliprect, stv2_current_tilemap.transparency, 0);
+								drawgfx(bitmap, Machine->gfx[gfx], tilecode + 3 - (flipyx & 1) - (flipyx & 2), pal, flipyx & 1, flipyx & 2, drawxpos + 8 + mppixels_x, drawypos + 8, &linescroll_cliprect, stv2_current_tilemap.transparency, 0);
 							}
 
 						}
-					}
-					else
-					{
-						stv_vdp2_drawgfx_rgb555(bitmap,tilecode,flipyx&1,flipyx&2, drawxpos, drawypos,&linescroll_cliprect,stv2_current_tilemap.transparency);
+					} else {
+						stv_vdp2_drawgfx_rgb555(bitmap, tilecode, flipyx & 1, flipyx & 2, drawxpos, drawypos, &linescroll_cliprect, stv2_current_tilemap.transparency);
 
 						/* this isn't very efficient .. we could probably improve it */
 						if (scrollx > 0) /* wraparound x */
-							stv_vdp2_drawgfx_rgb555(bitmap,tilecode,flipyx&1,flipyx&2, drawxpos+mppixels_x, drawypos,&linescroll_cliprect,stv2_current_tilemap.transparency);
+							stv_vdp2_drawgfx_rgb555(bitmap, tilecode, flipyx & 1, flipyx & 2, drawxpos + mppixels_x, drawypos, &linescroll_cliprect, stv2_current_tilemap.transparency);
 						if (scrollx < 0) /* wraparound x */
-							stv_vdp2_drawgfx_rgb555(bitmap,tilecode,!(flipyx&1),flipyx&2, -2*scrollx-drawxpos-(stv2_current_tilemap.tile_size ? 16 : 8), drawypos,&linescroll_cliprect,stv2_current_tilemap.transparency);
+							stv_vdp2_drawgfx_rgb555(bitmap, tilecode, !(flipyx & 1), flipyx & 2, -2 * scrollx - drawxpos - (stv2_current_tilemap.tile_size ? 16 : 8), drawypos, &linescroll_cliprect, stv2_current_tilemap.transparency);
 
 					}
 				}
 				drawxpos = olddrawxpos;
 				drawypos = olddrawypos;
 
-			}
-			else if(stv2_current_tilemap.incx != 0x10000 || stv2_current_tilemap.incy != 0x10000)
-			{
-#define SCR_TILESIZE_X			(((drawxpos + tilesizex) >> 16) - (drawxpos >> 16))
-#define SCR_TILESIZE_X1(startx)	(((drawxpos + (startx) + tilesizex) >> 16) - ((drawxpos + (startx))>>16))
-#define SCR_TILESIZE_Y			(((drawypos + tilesizey) >> 16) - (drawypos >> 16))
-#define SCR_TILESIZE_Y1(starty)	(((drawypos + (starty) + tilesizey) >> 16) - ((drawypos + (starty))>>16))
-				if (stv2_current_tilemap.tile_size==1)
-				{
+			} else if (stv2_current_tilemap.incx != 0x10000 || stv2_current_tilemap.incy != 0x10000) {
+#define SCR_TILESIZE_X (((drawxpos + tilesizex) >> 16) - (drawxpos >> 16))
+#define SCR_TILESIZE_X1(startx) (((drawxpos + (startx) + tilesizex) >> 16) - ((drawxpos + (startx)) >> 16))
+#define SCR_TILESIZE_Y (((drawypos + tilesizey) >> 16) - (drawypos >> 16))
+#define SCR_TILESIZE_Y1(starty) (((drawypos + (starty) + tilesizey) >> 16) - ((drawypos + (starty)) >> 16))
+				if (stv2_current_tilemap.tile_size == 1) {
 					/* normal */
-					stv_vdp2_drawgfxzoom(bitmap,Machine->gfx[gfx],tilecode+0+(flipyx&1)+(flipyx&2),pal,flipyx&1,flipyx&2,drawxpos >> 16, drawypos >> 16,cliprect,stv2_current_tilemap.transparency,0,scalex,scaley,SCR_TILESIZE_X, SCR_TILESIZE_Y);
-					stv_vdp2_drawgfxzoom(bitmap,Machine->gfx[gfx],tilecode+1-(flipyx&1)+(flipyx&2),pal,flipyx&1,flipyx&2,(drawxpos+tilesizex) >> 16,drawypos >> 16,cliprect,stv2_current_tilemap.transparency,0,scalex,scaley,SCR_TILESIZE_X1(tilesizex), SCR_TILESIZE_Y);
-					stv_vdp2_drawgfxzoom(bitmap,Machine->gfx[gfx],tilecode+2+(flipyx&1)-(flipyx&2),pal,flipyx&1,flipyx&2,drawxpos >> 16,(drawypos+tilesizey) >> 16,cliprect,stv2_current_tilemap.transparency,0,scalex,scaley,SCR_TILESIZE_X, SCR_TILESIZE_Y1(tilesizey));
-					stv_vdp2_drawgfxzoom(bitmap,Machine->gfx[gfx],tilecode+3-(flipyx&1)-(flipyx&2),pal,flipyx&1,flipyx&2,(drawxpos+tilesizex)>> 16,(drawypos+tilesizey) >> 16,cliprect,stv2_current_tilemap.transparency,0,scalex,scaley,SCR_TILESIZE_X1(tilesizex), SCR_TILESIZE_Y1(tilesizey));
+					stv_vdp2_drawgfxzoom(bitmap, Machine->gfx[gfx], tilecode + 0 + (flipyx & 1) + (flipyx & 2), pal, flipyx & 1, flipyx & 2, drawxpos >> 16, drawypos >> 16, cliprect, stv2_current_tilemap.transparency, 0, scalex, scaley, SCR_TILESIZE_X, SCR_TILESIZE_Y);
+					stv_vdp2_drawgfxzoom(bitmap, Machine->gfx[gfx], tilecode + 1 - (flipyx & 1) + (flipyx & 2), pal, flipyx & 1, flipyx & 2, (drawxpos + tilesizex) >> 16, drawypos >> 16, cliprect, stv2_current_tilemap.transparency, 0, scalex, scaley, SCR_TILESIZE_X1(tilesizex), SCR_TILESIZE_Y);
+					stv_vdp2_drawgfxzoom(bitmap, Machine->gfx[gfx], tilecode + 2 + (flipyx & 1) - (flipyx & 2), pal, flipyx & 1, flipyx & 2, drawxpos >> 16, (drawypos + tilesizey) >> 16, cliprect, stv2_current_tilemap.transparency, 0, scalex, scaley, SCR_TILESIZE_X, SCR_TILESIZE_Y1(tilesizey));
+					stv_vdp2_drawgfxzoom(bitmap, Machine->gfx[gfx], tilecode + 3 - (flipyx & 1) - (flipyx & 2), pal, flipyx & 1, flipyx & 2, (drawxpos + tilesizex) >> 16, (drawypos + tilesizey) >> 16, cliprect, stv2_current_tilemap.transparency, 0, scalex, scaley, SCR_TILESIZE_X1(tilesizex), SCR_TILESIZE_Y1(tilesizey));
 
+				} else {
+					stv_vdp2_drawgfxzoom(bitmap, Machine->gfx[gfx], tilecode, pal, flipyx & 1, flipyx & 2, drawxpos >> 16, drawypos >> 16, cliprect, stv2_current_tilemap.transparency, 0, scalex, scaley, SCR_TILESIZE_X, SCR_TILESIZE_Y);
 				}
-				else
-				{
-					stv_vdp2_drawgfxzoom(bitmap,Machine->gfx[gfx],tilecode,pal,flipyx&1,flipyx&2, drawxpos >> 16, drawypos >> 16,cliprect,stv2_current_tilemap.transparency,0,scalex,scaley,SCR_TILESIZE_X,SCR_TILESIZE_Y);
-				}
-			}
-			else
-			{
+			} else {
 				int olddrawxpos, olddrawypos;
 				olddrawxpos = drawxpos; drawxpos >>= 16;
 				olddrawypos = drawypos; drawypos >>= 16;
-				if (stv2_current_tilemap.tile_size==1)
-				{
-					if ( stv2_current_tilemap.colour_depth == 3 )
-					{
+				if (stv2_current_tilemap.tile_size == 1) {
+					if (stv2_current_tilemap.colour_depth == 3) {
 						/* normal */
-						stv_vdp2_drawgfx_rgb555(bitmap,tilecode+(0+(flipyx&1)+(flipyx&2))*4,flipyx&1,flipyx&2,drawxpos, drawypos,cliprect,stv2_current_tilemap.transparency);
-						stv_vdp2_drawgfx_rgb555(bitmap,tilecode+(1-(flipyx&1)+(flipyx&2))*4,flipyx&1,flipyx&2,drawxpos+8,drawypos,cliprect,stv2_current_tilemap.transparency);
-						stv_vdp2_drawgfx_rgb555(bitmap,tilecode+(2+(flipyx&1)-(flipyx&2))*4,flipyx&1,flipyx&2,drawxpos,drawypos+8,cliprect,stv2_current_tilemap.transparency);
-						stv_vdp2_drawgfx_rgb555(bitmap,tilecode+(3-(flipyx&1)-(flipyx&2))*4,flipyx&1,flipyx&2,drawxpos+8,drawypos+8,cliprect,stv2_current_tilemap.transparency);
+						stv_vdp2_drawgfx_rgb555(bitmap, tilecode + (0 + (flipyx & 1) + (flipyx & 2)) * 4, flipyx & 1, flipyx & 2, drawxpos, drawypos, cliprect, stv2_current_tilemap.transparency);
+						stv_vdp2_drawgfx_rgb555(bitmap, tilecode + (1 - (flipyx & 1) + (flipyx & 2)) * 4, flipyx & 1, flipyx & 2, drawxpos + 8, drawypos, cliprect, stv2_current_tilemap.transparency);
+						stv_vdp2_drawgfx_rgb555(bitmap, tilecode + (2 + (flipyx & 1) - (flipyx & 2)) * 4, flipyx & 1, flipyx & 2, drawxpos, drawypos + 8, cliprect, stv2_current_tilemap.transparency);
+						stv_vdp2_drawgfx_rgb555(bitmap, tilecode + (3 - (flipyx & 1) - (flipyx & 2)) * 4, flipyx & 1, flipyx & 2, drawxpos + 8, drawypos + 8, cliprect, stv2_current_tilemap.transparency);
+
+					} else {
+						/* normal */
+						drawgfx(bitmap, Machine->gfx[gfx], tilecode + 0 + (flipyx & 1) + (flipyx & 2), pal, flipyx & 1, flipyx & 2, drawxpos, drawypos, cliprect, stv2_current_tilemap.transparency, 0);
+						drawgfx(bitmap, Machine->gfx[gfx], tilecode + 1 - (flipyx & 1) + (flipyx & 2), pal, flipyx & 1, flipyx & 2, drawxpos + 8, drawypos, cliprect, stv2_current_tilemap.transparency, 0);
+						drawgfx(bitmap, Machine->gfx[gfx], tilecode + 2 + (flipyx & 1) - (flipyx & 2), pal, flipyx & 1, flipyx & 2, drawxpos, drawypos + 8, cliprect, stv2_current_tilemap.transparency, 0);
+						drawgfx(bitmap, Machine->gfx[gfx], tilecode + 3 - (flipyx & 1) - (flipyx & 2), pal, flipyx & 1, flipyx & 2, drawxpos + 8, drawypos + 8, cliprect, stv2_current_tilemap.transparency, 0);
 
 					}
-					else
-					{
-						/* normal */
-						drawgfx(bitmap,Machine->gfx[gfx],tilecode+0+(flipyx&1)+(flipyx&2),pal,flipyx&1,flipyx&2,drawxpos, drawypos,cliprect,stv2_current_tilemap.transparency,0);
-						drawgfx(bitmap,Machine->gfx[gfx],tilecode+1-(flipyx&1)+(flipyx&2),pal,flipyx&1,flipyx&2,drawxpos+8,drawypos,cliprect,stv2_current_tilemap.transparency,0);
-						drawgfx(bitmap,Machine->gfx[gfx],tilecode+2+(flipyx&1)-(flipyx&2),pal,flipyx&1,flipyx&2,drawxpos,drawypos+8,cliprect,stv2_current_tilemap.transparency,0);
-						drawgfx(bitmap,Machine->gfx[gfx],tilecode+3-(flipyx&1)-(flipyx&2),pal,flipyx&1,flipyx&2,drawxpos+8,drawypos+8,cliprect,stv2_current_tilemap.transparency,0);
-
-					}
-				}
-				else
-				{
-					if ( stv2_current_tilemap.colour_depth == 3 )
-					{
-						stv_vdp2_drawgfx_rgb555(bitmap,tilecode,flipyx&1,flipyx&2,drawxpos,drawypos,cliprect,stv2_current_tilemap.transparency);
-					}
-					else
-					{
-						drawgfx(bitmap,Machine->gfx[gfx],tilecode,pal,flipyx&1,flipyx&2, drawxpos, drawypos,cliprect,stv2_current_tilemap.transparency,0);
+				} else {
+					if (stv2_current_tilemap.colour_depth == 3) {
+						stv_vdp2_drawgfx_rgb555(bitmap, tilecode, flipyx & 1, flipyx & 2, drawxpos, drawypos, cliprect, stv2_current_tilemap.transparency);
+					} else {
+						drawgfx(bitmap, Machine->gfx[gfx], tilecode, pal, flipyx & 1, flipyx & 2, drawxpos, drawypos, cliprect, stv2_current_tilemap.transparency, 0);
 					}
 				}
 				drawxpos = olddrawxpos;
@@ -4085,39 +3895,34 @@ static void stv_vdp2_draw_basic_tilemap(mame_bitmap *bitmap, const rectangle *cl
 
 		}
 	}
-	if ( stv2_current_tilemap.layer_name & 0x80 )
-	{
-		static const int shifttable[4] = {0,1,2,2};
+	if (stv2_current_tilemap.layer_name & 0x80) {
+		static const int shifttable[4] = { 0, 1, 2, 2 };
 		int uppermask, uppermaskshift;
 		int mapsize;
-		uppermaskshift = (1-stv2_current_tilemap.pattern_data_size) | ((1-stv2_current_tilemap.tile_size)<<1);
+		uppermaskshift = (1 - stv2_current_tilemap.pattern_data_size) | ((1 - stv2_current_tilemap.tile_size) << 1);
 		uppermask = 0x1ff >> uppermaskshift;
 
-		if ( LOG_VDP2 )
-		{
-			logerror( "Layer RBG%d, size %d x %d\n", stv2_current_tilemap.layer_name & 0x7f, cliprect->max_x + 1, cliprect->max_y + 1 );
-			logerror( "Tiles: min %08X, max %08X\n", tilecodemin, tilecodemax );
-			logerror( "MAP size in dwords %08X\n", mpsize_dwords );
-			for (i = 0; i < stv2_current_tilemap.map_count; i++)
-			{
-				logerror( "Map register %d: base %08X\n", stv2_current_tilemap.map_offset[i], base[i] );
+		if (LOG_VDP2) {
+			logerror("Layer RBG%d, size %d x %d\n", stv2_current_tilemap.layer_name & 0x7f, cliprect->max_x + 1, cliprect->max_y + 1);
+			logerror("Tiles: min %08X, max %08X\n", tilecodemin, tilecodemax);
+			logerror("MAP size in dwords %08X\n", mpsize_dwords);
+			for (i = 0; i < stv2_current_tilemap.map_count; i++) {
+				logerror("Map register %d: base %08X\n", stv2_current_tilemap.map_offset[i], base[i]);
 			}
 		}
 
 		/* store map information */
 		stv_vdp2_layer_data_placement.map_offset_min = 0x7fffffff;
 		stv_vdp2_layer_data_placement.map_offset_max = 0x00000000;
-		for (i = 0; i < stv2_current_tilemap.map_count; i++)
-		{
-			if ( base[i] < stv_vdp2_layer_data_placement.map_offset_min )
+		for (i = 0; i < stv2_current_tilemap.map_count; i++) {
+			if (base[i] < stv_vdp2_layer_data_placement.map_offset_min)
 				stv_vdp2_layer_data_placement.map_offset_min = base[i];
-			if ( base[i] > stv_vdp2_layer_data_placement.map_offset_max )
+			if (base[i] > stv_vdp2_layer_data_placement.map_offset_max)
 				stv_vdp2_layer_data_placement.map_offset_max = base[i];
 		}
 
-
 		mapsize = ((1 & uppermask) >> shifttable[stv2_current_tilemap.plane_size]) * plsize_bytes -
-				  ((0 & uppermask) >> shifttable[stv2_current_tilemap.plane_size]) * plsize_bytes;
+			((0 & uppermask) >> shifttable[stv2_current_tilemap.plane_size]) * plsize_bytes;
 		mapsize /= 4;
 
 		stv_vdp2_layer_data_placement.map_offset_max += mapsize;
@@ -4128,8 +3933,7 @@ static void stv_vdp2_draw_basic_tilemap(mame_bitmap *bitmap, const rectangle *cl
 
 }
 
-
-static void stv_vdp2_check_tilemap(mame_bitmap *bitmap, const rectangle *cliprect)
+static void stv_vdp2_check_tilemap(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	/*
 	 * the idea is here we check the tilemap capabilities / whats enabled and call an appropriate tilemap drawing routine, or
@@ -4147,34 +3951,29 @@ static void stv_vdp2_check_tilemap(mame_bitmap *bitmap, const rectangle *cliprec
 	if (!stv2_current_tilemap.bitmap_enable || stv2_current_tilemap.colour_depth != 0)
 		window_applied = stv_vdp2_apply_window_on_layer(&mycliprect);
 
-	if (stv2_current_tilemap.bitmap_enable) /* this layer is a bitmap */
-	{
-		if ( window_applied )
+	if (stv2_current_tilemap.bitmap_enable) { /* this layer is a bitmap */
+		if (window_applied)
 			stv2_current_tilemap.window_control = 0;
 		stv_vdp2_draw_basic_bitmap(bitmap, &mycliprect);
-	}
-	else
-	{
+	} else {
 		stv_vdp2_draw_basic_tilemap(bitmap, &mycliprect);
 
-		if((stv2_current_tilemap.window_control & 6) != 0 && VDP2_ERR(1))
-		{
+		if ((stv2_current_tilemap.window_control & 6) != 0 && VDP2_ERR(1)) {
 			VDP2_CHK(1);
-			printf("Window control enabled on a tilemap plane = %02x\n",stv2_current_tilemap.window_control);
+			printf("Window control enabled on a tilemap plane = %02x\n", stv2_current_tilemap.window_control);
 		}
 	}
 
-	if((STV_VDP2_MZCTL & 0x1f) != 0 && VDP2_ERR(2))
-	{
+	if ((STV_VDP2_MZCTL & 0x1f) != 0 && VDP2_ERR(2)) {
 		VDP2_CHK(2);
-		printf("Mosaic control enabled = %04x\n",STV_VDP2_MZCTL);
+		printf("Mosaic control enabled = %04x\n", STV_VDP2_MZCTL);
 	}
 }
 
-static void stv_vdp2_get_window0_coordinates(UINT16 *s_x, UINT16 *e_x, UINT16 *s_y, UINT16 *e_y);
-static void stv_vdp2_get_window1_coordinates(UINT16 *s_x, UINT16 *e_x, UINT16 *s_y, UINT16 *e_y);
+static void stv_vdp2_get_window0_coordinates(UINT16* s_x, UINT16* e_x, UINT16* s_y, UINT16* e_y);
+static void stv_vdp2_get_window1_coordinates(UINT16* s_x, UINT16* e_x, UINT16* s_y, UINT16* e_y);
 
-static void stv_vdp2_get_window_line(int window, int y, UINT16 *start, UINT16 *end)
+static void stv_vdp2_get_window_line(int window, int y, UINT16* start, UINT16* end)
 {
 	UINT16 top, bottom;
 	UINT32 table = stv_vdp2_regs[0x0d8 / 4 + window];
@@ -4184,13 +3983,10 @@ static void stv_vdp2_get_window_line(int window, int y, UINT16 *start, UINT16 *e
 	else
 		stv_vdp2_get_window1_coordinates(start, end, &top, &bottom);
 
-	if (y < top || y > bottom)
-	{
+	if (y < top || y > bottom) {
 		*start = 1;
 		*end = 0;
-	}
-	else if (table & 0x80000000)
-	{
+	} else if (table & 0x80000000) {
 		UINT32 word_mask = STV_VDP2_VRAMSZ ? 0x3ffff : 0x1ffff;
 		UINT32 line = y >> (STV_VDP2_LSMD == 3);
 		UINT32 data = stv_vdp2_vram[((table >> 1) + line) & word_mask];
@@ -4200,7 +3996,7 @@ static void stv_vdp2_get_window_line(int window, int y, UINT16 *start, UINT16 *e
 }
 
 INLINE int stv_vdp2_rotation_window_select(int control, int x,
-		const UINT16 *start, const UINT16 *end)
+	const UINT16* start, const UINT16* end)
 {
 	int a = !(control & 0x02) || ((x >= start[0] && x <= end[0]) == (control & 1));
 	int b = !(control & 0x08) || ((x >= start[1] && x <= end[1]) == ((control >> 2) & 1));
@@ -4208,52 +4004,47 @@ INLINE int stv_vdp2_rotation_window_select(int control, int x,
 	return (control & 0x80) ? (a || b) : (a && b);
 }
 
-static void stv_vdp2_copy_roz_bitmap(mame_bitmap *bitmap,
-									 mame_bitmap *roz_bitmap,
-									 const rectangle *cliprect,
-									 int iRP,
-									 int planesizex,
-									 int planesizey,
-									 int planerenderedsizex,
-									 int planerenderedsizey)
+static void stv_vdp2_copy_roz_bitmap(mame_bitmap* bitmap,
+	mame_bitmap* roz_bitmap,
+	const rectangle* cliprect,
+	int iRP,
+	int planesizex,
+	int planesizey,
+	int planerenderedsizex,
+	int planerenderedsizey)
 {
 	INT32 xsp, ysp, xp, yp, dx, dy, x, y, xs, ys, dxs, dys;
 	INT32 vcnt, hcnt;
 	INT32 kx, ky;
-	INT8  use_coeff_table, coeff_table_mode, coeff_table_size, coeff_table_shift;
-	INT8  screen_over_process;
+	INT8 use_coeff_table, coeff_table_mode, coeff_table_size, coeff_table_shift;
+	INT8 screen_over_process;
 	UINT8 vcnt_shift, hcnt_shift;
 	UINT8 coeff_msb;
-	UINT32 *coeff_table_base, coeff_table_offset;
+	UINT32* coeff_table_base, coeff_table_offset;
 	INT32 coeff_table_val;
 	UINT32 address;
-	UINT16 *line;
+	UINT16* line;
 	UINT16 pix;
 	UINT32 coeff_line_color_screen_data;
 	INT32 clipxmask = 0, clipymask = 0;
 	int rotation_window = STV_VDP2_RPMD == 3 ? STV_VDP2_RP_WINDOW : 0;
 
-
-	if((STV_VDP2_LSMD & 3) == 3)
-	{
+	if ((STV_VDP2_LSMD & 3) == 3) {
 		vcnt_shift = 1;
-	}
-	else
-	{
+	} else {
 		vcnt_shift = 0;
 	}
 
-	switch( STV_VDP2_HRES & 7 )
-	{
-		case 2: /*640*/
-		case 3: /*704*/
-		case 6:
-		case 7:
-			hcnt_shift = 1;
-			break;
-		default:
-			hcnt_shift = 0;
-			break;
+	switch (STV_VDP2_HRES & 7) {
+	case 2 : /*640*/
+	case 3 : /*704*/
+	case 6 :
+	case 7 :
+		hcnt_shift = 1;
+		break;
+	default :
+		hcnt_shift = 0;
+		break;
 	}
 
 	planesizex--;
@@ -4269,87 +4060,73 @@ static void stv_vdp2_copy_roz_bitmap(mame_bitmap *bitmap,
 	coeff_table_val = 0;
 	coeff_table_base = NULL;
 
-	if ( LOG_ROZ == 1 ) logerror( "Rendering RBG with parameter %s\n", iRP == 1 ? "A" : "B" );
-	if ( LOG_ROZ == 1 ) logerror( "RPMD (parameter mode) = %x\n", STV_VDP2_RPMD );
-	if ( LOG_ROZ == 1 ) logerror( "RPRCTL (parameter read control) = %04x\n", STV_VDP2_RPRCTL );
-	if ( LOG_ROZ == 1 ) logerror( "KTCTL (coefficient table control) = %04x\n", STV_VDP2_KTCTL );
-	if ( LOG_ROZ == 1 ) logerror( "KTAOF (coefficient table address offset) = %04x\n", STV_VDP2_KTAOF );
-	if ( LOG_ROZ == 1 ) logerror( "RAOVR (screen-over process) = %x\n", STV_VDP2_RAOVR );
-	if ( iRP == 1 )
-	{
+	if (LOG_ROZ == 1) logerror("Rendering RBG with parameter %s\n", iRP == 1 ? "A" : "B");
+	if (LOG_ROZ == 1) logerror("RPMD (parameter mode) = %x\n", STV_VDP2_RPMD);
+	if (LOG_ROZ == 1) logerror("RPRCTL (parameter read control) = %04x\n", STV_VDP2_RPRCTL);
+	if (LOG_ROZ == 1) logerror("KTCTL (coefficient table control) = %04x\n", STV_VDP2_KTCTL);
+	if (LOG_ROZ == 1) logerror("KTAOF (coefficient table address offset) = %04x\n", STV_VDP2_KTAOF);
+	if (LOG_ROZ == 1) logerror("RAOVR (screen-over process) = %x\n", STV_VDP2_RAOVR);
+	if (iRP == 1) {
 		use_coeff_table = STV_VDP2_RAKTE;
-		if ( use_coeff_table == 1 )
-		{
+		if (use_coeff_table == 1) {
 			coeff_table_mode = STV_VDP2_RAKMD;
 			coeff_table_size = STV_VDP2_RAKDBS;
 			coeff_table_offset = STV_VDP2_RAKTAOS;
 		}
 		screen_over_process = STV_VDP2_RAOVR;
-	}
-	else
-	{
+	} else {
 		use_coeff_table = STV_VDP2_RBKTE;
-		if ( use_coeff_table == 1 )
-		{
+		if (use_coeff_table == 1) {
 			coeff_table_mode = STV_VDP2_RBKMD;
 			coeff_table_size = STV_VDP2_RBKDBS;
 			coeff_table_offset = STV_VDP2_RBKTAOS;
 		}
 		screen_over_process = STV_VDP2_RBOVR;
 	}
-	if ( use_coeff_table )
-	{
-		if ( STV_VDP2_CRKTE == 0 )
-		{
+	if (use_coeff_table) {
+		if (STV_VDP2_CRKTE == 0) {
 			coeff_table_base = stv_vdp2_vram;
-		}
-		else
-		{
+		} else {
 			coeff_table_base = stv_vdp2_cram;
 		}
-		if ( coeff_table_size == 0 )
-		{
+		if (coeff_table_size == 0) {
 			coeff_table_offset = (coeff_table_offset & 0x0003) * 0x40000;
 			coeff_table_shift = 2;
-		}
-		else
-		{
+		} else {
 			coeff_table_offset = (coeff_table_offset & 0x0007) * 0x20000;
 			coeff_table_shift = 1;
 		}
 	}
 
 	/* clipping */
-	switch( screen_over_process )
-	{
-		case 0:
-			/* repeated */
-			clipxmask = clipymask = 0;
-			break;
-		case 1:
-			/* screen over pattern, not supported */
-			clipxmask = clipymask = 0;
-			break;
-		case 2:
-			/* outside display area, scroll screen is transparent */
-			clipxmask = ~planesizex;
-			clipymask = ~planesizey;
-			break;
-		case 3:
-			/* display area is 512x512, outside is transparent */
-			clipxmask = ~511;
-			clipymask = ~511;
-			break;
+	switch (screen_over_process) {
+	case 0 :
+		/* repeated */
+		clipxmask = clipymask = 0;
+		break;
+	case 1 :
+		/* screen over pattern, not supported */
+		clipxmask = clipymask = 0;
+		break;
+	case 2 :
+		/* outside display area, scroll screen is transparent */
+		clipxmask = ~planesizex;
+		clipymask = ~planesizey;
+		break;
+	case 3 :
+		/* display area is 512x512, outside is transparent */
+		clipxmask = ~511;
+		clipymask = ~511;
+		break;
 	}
 
-	dx = mul_fixed32( RP.A, RP.dx ) + mul_fixed32( RP.B, RP.dy );
-	dy = mul_fixed32( RP.D, RP.dx ) + mul_fixed32( RP.E, RP.dy );
+	dx = mul_fixed32(RP.A, RP.dx) + mul_fixed32(RP.B, RP.dy);
+	dy = mul_fixed32(RP.D, RP.dx) + mul_fixed32(RP.E, RP.dy);
 
-	xp = mul_fixed32( RP.A, RP.px - RP.cx ) + mul_fixed32( RP.B, RP.py - RP.cy ) + mul_fixed32( RP.C, RP.pz - RP.cz ) + RP.cx + RP.mx;
-	yp = mul_fixed32( RP.D, RP.px - RP.cx ) + mul_fixed32( RP.E, RP.py - RP.cy ) + mul_fixed32( RP.F, RP.pz - RP.cz ) + RP.cy + RP.my;
+	xp = mul_fixed32(RP.A, RP.px - RP.cx) + mul_fixed32(RP.B, RP.py - RP.cy) + mul_fixed32(RP.C, RP.pz - RP.cz) + RP.cx + RP.mx;
+	yp = mul_fixed32(RP.D, RP.px - RP.cx) + mul_fixed32(RP.E, RP.py - RP.cy) + mul_fixed32(RP.F, RP.pz - RP.cz) + RP.cy + RP.my;
 
-	for (vcnt = cliprect->min_y; vcnt <= cliprect->max_y; vcnt++ )
-	{
+	for (vcnt = cliprect->min_y; vcnt <= cliprect->max_y; vcnt++ ) {
 		UINT16 window_start[2], window_end[2];
 
 		/* The parameter window splits the screen between two independently transformed maps. */
@@ -4366,205 +4143,178 @@ static void stv_vdp2_copy_roz_bitmap(mame_bitmap *bitmap,
 		 *       RP.E * ( ( RP.yst + RP.dyst * (vcnt << 16) ) - RP.py ) +
 		 *       RP.F * ( RP.zst - RP.pz );
 		 */
-		xsp = mul_fixed32( RP.A, RP.xst + mul_fixed32( RP.dxst, vcnt << (16 - vcnt_shift)) - RP.px ) +
-			  mul_fixed32( RP.B, RP.yst + mul_fixed32( RP.dyst, vcnt << (16 - vcnt_shift)) - RP.py ) +
-			  mul_fixed32( RP.C, RP.zst - RP.pz );
-		ysp = mul_fixed32( RP.D, RP.xst + mul_fixed32( RP.dxst, vcnt << (16 - vcnt_shift)) - RP.px ) +
-			  mul_fixed32( RP.E, RP.yst + mul_fixed32( RP.dyst, vcnt << (16 - vcnt_shift)) - RP.py ) +
-			  mul_fixed32( RP.F, RP.zst - RP.pz );
+		xsp = mul_fixed32(RP.A, RP.xst + mul_fixed32(RP.dxst, vcnt << (16 - vcnt_shift)) - RP.px) +
+			mul_fixed32(RP.B, RP.yst + mul_fixed32(RP.dyst, vcnt << (16 - vcnt_shift)) - RP.py) +
+			mul_fixed32(RP.C, RP.zst - RP.pz);
+		ysp = mul_fixed32(RP.D, RP.xst + mul_fixed32(RP.dxst, vcnt << (16 - vcnt_shift)) - RP.px) +
+			mul_fixed32(RP.E, RP.yst + mul_fixed32(RP.dyst, vcnt << (16 - vcnt_shift)) - RP.py) +
+			mul_fixed32(RP.F, RP.zst - RP.pz);
 
 		line = (UINT16*)bitmap->line[vcnt];
 
-		if ( !use_coeff_table || RP.dkast == 0 )
-		{
-			if ( use_coeff_table )
-			{
-				switch( coeff_table_size )
-				{
-					case 0:
-						address = coeff_table_offset + ((RP.kast + RP.dkast*(vcnt>>vcnt_shift)) >> 16) * 4;
-						coeff_table_val = coeff_table_base[ address / 4 ];
-						coeff_line_color_screen_data = (coeff_table_val & 0x7f000000) >> 24;
-						coeff_msb = (coeff_table_val & 0x80000000) > 0;
-						if ( coeff_table_val & 0x00800000 )
-						{
-							coeff_table_val |= 0xff000000;
-						}
-						else
-						{
-							coeff_table_val &= 0x007fffff;
-						}
-						break;
-					case 1:
-						address = coeff_table_offset + ((RP.kast + RP.dkast*(vcnt>>vcnt_shift)) >> 16) * 2;
-						coeff_table_val = coeff_table_base[ address / 4 ];
-						if ( (address & 2) == 0 )
-						{
-							coeff_table_val >>= 16;
-						}
-						coeff_table_val &= 0xffff;
-						coeff_line_color_screen_data = 0;
-						coeff_msb = (coeff_table_val & 0x8000) > 0;
-						if ( coeff_table_val & 0x4000 )
-						{
-							coeff_table_val |= 0xffff8000;
-						}
-						else
-						{
-							coeff_table_val &= 0x3fff;
-						}
-						coeff_table_val <<= 6; /* to form 16.16 fixed point val */
-						break;
-					default:
-						coeff_msb = 1;
-						break;
+		if (!use_coeff_table || RP.dkast == 0) {
+			if (use_coeff_table) {
+				switch (coeff_table_size) {
+				case 0 :
+					address = coeff_table_offset + ((RP.kast + RP.dkast * (vcnt >> vcnt_shift)) >> 16) * 4;
+					coeff_table_val = coeff_table_base[ address / 4 ];
+					coeff_line_color_screen_data = (coeff_table_val & 0x7f000000) >> 24;
+					coeff_msb = (coeff_table_val & 0x80000000) > 0;
+					if (coeff_table_val & 0x00800000) {
+						coeff_table_val |= 0xff000000;
+					} else {
+						coeff_table_val &= 0x007fffff;
+					}
+					break;
+				case 1 :
+					address = coeff_table_offset + ((RP.kast + RP.dkast * (vcnt >> vcnt_shift)) >> 16) * 2;
+					coeff_table_val = coeff_table_base[ address / 4 ];
+					if ((address & 2) == 0) {
+						coeff_table_val >>= 16;
+					}
+					coeff_table_val &= 0xffff;
+					coeff_line_color_screen_data = 0;
+					coeff_msb = (coeff_table_val & 0x8000) > 0;
+					if (coeff_table_val & 0x4000) {
+						coeff_table_val |= 0xffff8000;
+					} else {
+						coeff_table_val &= 0x3fff;
+					}
+					coeff_table_val <<= 6; /* to form 16.16 fixed point val */
+					break;
+				default :
+					coeff_msb = 1;
+					break;
 				}
-				if ( coeff_msb ) continue;
+				if (coeff_msb) continue;
 
-				switch( coeff_table_mode )
-				{
-					case 0:
-						kx = ky = coeff_table_val;
-						break;
-					case 1:
-						kx = coeff_table_val;
-						break;
-					case 2:
-						ky = coeff_table_val;
-						break;
-					case 3:
-						xp = coeff_table_val;
-						break;
+				switch (coeff_table_mode) {
+				case 0 :
+					kx = ky = coeff_table_val;
+					break;
+				case 1 :
+					kx = coeff_table_val;
+					break;
+				case 2 :
+					ky = coeff_table_val;
+					break;
+				case 3 :
+					xp = coeff_table_val;
+					break;
 				}
 			}
 
-			xs = mul_fixed32( kx, xsp ) + xp;
-			ys = mul_fixed32( ky, ysp ) + yp;
-			dxs = mul_fixed32( kx, mul_fixed32( dx, 1 << (16-hcnt_shift)));
-			dys = mul_fixed32( ky, mul_fixed32( dy, 1 << (16-hcnt_shift)));
+			xs = mul_fixed32(kx, xsp) + xp;
+			ys = mul_fixed32(ky, ysp) + yp;
+			dxs = mul_fixed32(kx, mul_fixed32(dx, 1 << (16 - hcnt_shift)));
+			dys = mul_fixed32(ky, mul_fixed32(dy, 1 << (16 - hcnt_shift)));
 
-			for (hcnt = cliprect->min_x; hcnt <= cliprect->max_x; xs+=dxs, ys+=dys, hcnt++ )
-			{
+			for (hcnt = cliprect->min_x; hcnt <= cliprect->max_x; xs += dxs, ys += dys, hcnt++ ) {
 				x = xs >> 16;
 				y = ys >> 16;
 
-				if ( x & clipxmask || y & clipymask ) continue;
+				if (x & clipxmask || y & clipymask) continue;
 				if ((rotation_window & 0x0a) &&
 					stv_vdp2_rotation_window_select(rotation_window, hcnt, window_start, window_end) != (iRP == 1))
 					continue;
 
 				pix = ((UINT16*)roz_bitmap->line[y & planerenderedsizey])[x & planerenderedsizex];
-				if(stv2_current_tilemap.fade_control & 1)
-					stv_vdp2_compute_color_offset_RGB555_UINT16(&pix,stv2_current_tilemap.fade_control & 2);
-				switch( stv2_current_tilemap.transparency )
-				{
-					case TRANSPARENCY_PEN:
-						if ( pix != 0x0000 ) line[hcnt] = pix;
-						break;
-					case TRANSPARENCY_NONE:
-						line[hcnt] = pix;
-						break;
-					case TRANSPARENCY_ALPHA:
-						if ( pix != 0x000 ) line[hcnt] = alpha_blend16( line[hcnt], pix );
-						break;
+				if (stv2_current_tilemap.fade_control & 1)
+					stv_vdp2_compute_color_offset_RGB555_UINT16(&pix, stv2_current_tilemap.fade_control & 2);
+				switch (stv2_current_tilemap.transparency) {
+				case TRANSPARENCY_PEN :
+					if (pix != 0x0000) line[hcnt] = pix;
+					break;
+				case TRANSPARENCY_NONE :
+					line[hcnt] = pix;
+					break;
+				case TRANSPARENCY_ALPHA :
+					if (pix != 0x000) line[hcnt] = alpha_blend16(line[hcnt], pix);
+					break;
 				}
 
 			}
-		}
-		else
-		{
-			for (hcnt = cliprect->min_x; hcnt <= cliprect->max_x; hcnt++ )
-			{
-				switch( coeff_table_size )
-				{
-					case 0:
-						address = coeff_table_offset + ((RP.kast + RP.dkast*(vcnt>>vcnt_shift) + RP.dkax*hcnt) >> 16) * 4;
-						coeff_table_val = coeff_table_base[ address / 4 ];
-						coeff_line_color_screen_data = (coeff_table_val & 0x7f000000) >> 24;
-						coeff_msb = (coeff_table_val & 0x80000000) > 0;
-						if ( coeff_table_val & 0x00800000 )
-						{
-							coeff_table_val |= 0xff000000;
-						}
-						else
-						{
-							coeff_table_val &= 0x007fffff;
-						}
-						break;
-					case 1:
-						address = coeff_table_offset + ((RP.kast + RP.dkast*(vcnt>>vcnt_shift) + RP.dkax*hcnt) >> 16) * 2;
-						coeff_table_val = coeff_table_base[ address / 4 ];
-						if ( (address & 2) == 0 )
-						{
-							coeff_table_val >>= 16;
-						}
-						coeff_table_val &= 0xffff;
-						coeff_line_color_screen_data = 0;
-						coeff_msb = (coeff_table_val & 0x8000) > 0;
-						if ( coeff_table_val & 0x4000 )
-						{
-							coeff_table_val |= 0xffff8000;
-						}
-						else
-						{
-							coeff_table_val &= 0x3fff;
-						}
-						coeff_table_val <<= 6; /* to form 16.16 fixed point val */
-						break;
-					default:
-						coeff_msb = 1;
-						break;
+		} else {
+			for (hcnt = cliprect->min_x; hcnt <= cliprect->max_x; hcnt++ ) {
+				switch (coeff_table_size) {
+				case 0 :
+					address = coeff_table_offset + ((RP.kast + RP.dkast * (vcnt >> vcnt_shift) + RP.dkax * hcnt) >> 16) * 4;
+					coeff_table_val = coeff_table_base[ address / 4 ];
+					coeff_line_color_screen_data = (coeff_table_val & 0x7f000000) >> 24;
+					coeff_msb = (coeff_table_val & 0x80000000) > 0;
+					if (coeff_table_val & 0x00800000) {
+						coeff_table_val |= 0xff000000;
+					} else {
+						coeff_table_val &= 0x007fffff;
+					}
+					break;
+				case 1 :
+					address = coeff_table_offset + ((RP.kast + RP.dkast * (vcnt >> vcnt_shift) + RP.dkax * hcnt) >> 16) * 2;
+					coeff_table_val = coeff_table_base[ address / 4 ];
+					if ((address & 2) == 0) {
+						coeff_table_val >>= 16;
+					}
+					coeff_table_val &= 0xffff;
+					coeff_line_color_screen_data = 0;
+					coeff_msb = (coeff_table_val & 0x8000) > 0;
+					if (coeff_table_val & 0x4000) {
+						coeff_table_val |= 0xffff8000;
+					} else {
+						coeff_table_val &= 0x3fff;
+					}
+					coeff_table_val <<= 6; /* to form 16.16 fixed point val */
+					break;
+				default :
+					coeff_msb = 1;
+					break;
 				}
-				if ( coeff_msb ) continue;
-				switch( coeff_table_mode )
-				{
-					case 0:
-						kx = ky = coeff_table_val;
-						break;
-					case 1:
-						kx = coeff_table_val;
-						break;
-					case 2:
-						ky = coeff_table_val;
-						break;
-					case 3:
-						xp = coeff_table_val;
-						break;
+				if (coeff_msb) continue;
+				switch (coeff_table_mode) {
+				case 0 :
+					kx = ky = coeff_table_val;
+					break;
+				case 1 :
+					kx = coeff_table_val;
+					break;
+				case 2 :
+					ky = coeff_table_val;
+					break;
+				case 3 :
+					xp = coeff_table_val;
+					break;
 				}
 
-				x = mul_fixed32( kx, xsp + mul_fixed32( dx, (hcnt>>hcnt_shift) << 16 ) ) + xp;
-				y = mul_fixed32( ky, ysp + mul_fixed32( dy, (hcnt>>hcnt_shift) << 16 ) ) + yp;
+				x = mul_fixed32(kx, xsp + mul_fixed32(dx, (hcnt >> hcnt_shift) << 16)) + xp;
+				y = mul_fixed32(ky, ysp + mul_fixed32(dy, (hcnt >> hcnt_shift) << 16)) + yp;
 
 				x >>= 16;
 				y >>= 16;
 
-				if ( x & clipxmask || y & clipymask ) continue;
+				if (x & clipxmask || y & clipymask) continue;
 				if ((rotation_window & 0x0a) &&
 					stv_vdp2_rotation_window_select(rotation_window, hcnt, window_start, window_end) != (iRP == 1))
 					continue;
 
-
 				pix = ((UINT16*)roz_bitmap->line[y & planerenderedsizey])[x & planerenderedsizex];
-				if(stv2_current_tilemap.fade_control & 1)
-					stv_vdp2_compute_color_offset_RGB555_UINT16(&pix,stv2_current_tilemap.fade_control & 2);
-				switch( stv2_current_tilemap.transparency )
-				{
-					case TRANSPARENCY_PEN:
-						if ( pix != 0x0000 ) line[hcnt] = pix;
-						break;
-					case TRANSPARENCY_NONE:
-						line[hcnt] = pix;
-						break;
-					case TRANSPARENCY_ALPHA:
-						if ( pix != 0x000 ) line[hcnt] = alpha_blend16( line[hcnt], pix );
-						break;
+				if (stv2_current_tilemap.fade_control & 1)
+					stv_vdp2_compute_color_offset_RGB555_UINT16(&pix, stv2_current_tilemap.fade_control & 2);
+				switch (stv2_current_tilemap.transparency) {
+				case TRANSPARENCY_PEN :
+					if (pix != 0x0000) line[hcnt] = pix;
+					break;
+				case TRANSPARENCY_NONE :
+					line[hcnt] = pix;
+					break;
+				case TRANSPARENCY_ALPHA :
+					if (pix != 0x000) line[hcnt] = alpha_blend16(line[hcnt], pix);
+					break;
 				}
 			}
 		}
 	}
 }
 
-static void stv_vdp2_draw_NBG0(mame_bitmap *bitmap, const rectangle *cliprect)
+static void stv_vdp2_draw_NBG0(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	/*
 	 * Colours           : 16, 256, 2048, 32768, 16770000
@@ -4582,21 +4332,15 @@ static void stv_vdp2_draw_NBG0(mame_bitmap *bitmap, const rectangle *cliprect)
 	 */
 	stv2_current_tilemap.enabled = STV_VDP2_N0ON;
 
-	if ( STV_VDP2_N0CCEN )
-	{
+	if (STV_VDP2_N0CCEN) {
 		stv2_current_tilemap.colour_calculation_enabled = 1;
-		alpha_set_level( ((UINT16)(0x1f-STV_VDP2_N0CCRT)*0xff)/0x1f);
-	}
-	else
-	{
+		alpha_set_level(((UINT16)(0x1f - STV_VDP2_N0CCRT) * 0xff) / 0x1f);
+	} else {
 		stv2_current_tilemap.colour_calculation_enabled = 0;
 	}
-	if ( STV_VDP2_N0TPON == 0 )
-	{
+	if (STV_VDP2_N0TPON == 0) {
 		stv2_current_tilemap.transparency = TRANSPARENCY_PEN;
-	}
-	else
-	{
+	} else {
 		stv2_current_tilemap.transparency = TRANSPARENCY_NONE;
 	}
 	stv2_current_tilemap.colour_depth = STV_VDP2_N0CHCN;
@@ -4632,24 +4376,23 @@ static void stv_vdp2_draw_NBG0(mame_bitmap *bitmap, const rectangle *cliprect)
 	stv2_current_tilemap.colour_ram_address_offset = STV_VDP2_N0CAOS;
 	stv2_current_tilemap.fade_control = (STV_VDP2_N0COEN * 1) | (STV_VDP2_N0COSL * 2);
 	stv2_current_tilemap.window_control = (STV_VDP2_N0LOG * 0x01) |
-										  (STV_VDP2_N0W0E * 0x02) |
-										  (STV_VDP2_N0W1E * 0x04) |
-										  (STV_VDP2_N0SWE * 0x08) |
-										  (STV_VDP2_N0W0A * 0x10) |
-										  (STV_VDP2_N0W1A * 0x20) |
-										  (STV_VDP2_N0SWA * 0x40);
+		(STV_VDP2_N0W0E * 0x02) |
+		(STV_VDP2_N0W1E * 0x04) |
+		(STV_VDP2_N0SWE * 0x08) |
+		(STV_VDP2_N0W0A * 0x10) |
+		(STV_VDP2_N0W1A * 0x20) |
+		(STV_VDP2_N0SWA * 0x40);
 
-	stv2_current_tilemap.layer_name=0;
+	stv2_current_tilemap.layer_name = 0;
 
-	if ( stv2_current_tilemap.enabled )
-	{
-		stv2_current_tilemap.enabled = stv_vdp2_check_vram_cycle_pattern_registers( STV_VDP2_CP_NBG0_PNMDR, STV_VDP2_CP_NBG0_CPDR, stv2_current_tilemap.bitmap_enable );
+	if (stv2_current_tilemap.enabled) {
+		stv2_current_tilemap.enabled = stv_vdp2_check_vram_cycle_pattern_registers(STV_VDP2_CP_NBG0_PNMDR, STV_VDP2_CP_NBG0_CPDR, stv2_current_tilemap.bitmap_enable);
 	}
 
 	stv_vdp2_check_tilemap(bitmap, cliprect);
 }
 
-static void stv_vdp2_draw_NBG1(mame_bitmap *bitmap, const rectangle *cliprect)
+static void stv_vdp2_draw_NBG1(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	/*
 	 * Colours           : 16, 256, 2048, 32768
@@ -4667,21 +4410,15 @@ static void stv_vdp2_draw_NBG1(mame_bitmap *bitmap, const rectangle *cliprect)
 	 */
 	stv2_current_tilemap.enabled = STV_VDP2_N1ON;
 
-	if ( STV_VDP2_N1CCEN )
-	{
+	if (STV_VDP2_N1CCEN) {
 		stv2_current_tilemap.colour_calculation_enabled = 1;
-		alpha_set_level( ((UINT16)(0x1f-STV_VDP2_N1CCRT)*0xff)/0x1f);
-	}
-	else
-	{
+		alpha_set_level(((UINT16)(0x1f - STV_VDP2_N1CCRT) * 0xff) / 0x1f);
+	} else {
 		stv2_current_tilemap.colour_calculation_enabled = 0;
 	}
-	if ( STV_VDP2_N1TPON == 0 )
-	{
+	if (STV_VDP2_N1TPON == 0) {
 		stv2_current_tilemap.transparency = TRANSPARENCY_PEN;
-	}
-	else
-	{
+	} else {
 		stv2_current_tilemap.transparency = TRANSPARENCY_NONE;
 	}
 	stv2_current_tilemap.colour_depth = STV_VDP2_N1CHCN;
@@ -4717,24 +4454,23 @@ static void stv_vdp2_draw_NBG1(mame_bitmap *bitmap, const rectangle *cliprect)
 	stv2_current_tilemap.colour_ram_address_offset = STV_VDP2_N1CAOS;
 	stv2_current_tilemap.fade_control = (STV_VDP2_N1COEN * 1) | (STV_VDP2_N1COSL * 2);
 	stv2_current_tilemap.window_control = (STV_VDP2_N1LOG * 0x01) |
-										  (STV_VDP2_N1W0E * 0x02) |
-										  (STV_VDP2_N1W1E * 0x04) |
-										  (STV_VDP2_N1SWE * 0x08) |
-										  (STV_VDP2_N1W0A * 0x10) |
-										  (STV_VDP2_N1W1A * 0x20) |
-										  (STV_VDP2_N1SWA * 0x40);
+		(STV_VDP2_N1W0E * 0x02) |
+		(STV_VDP2_N1W1E * 0x04) |
+		(STV_VDP2_N1SWE * 0x08) |
+		(STV_VDP2_N1W0A * 0x10) |
+		(STV_VDP2_N1W1A * 0x20) |
+		(STV_VDP2_N1SWA * 0x40);
 
-	stv2_current_tilemap.layer_name=1;
+	stv2_current_tilemap.layer_name = 1;
 
-	if ( stv2_current_tilemap.enabled )
-	{
-		stv2_current_tilemap.enabled = stv_vdp2_check_vram_cycle_pattern_registers( STV_VDP2_CP_NBG1_PNMDR, STV_VDP2_CP_NBG1_CPDR, stv2_current_tilemap.bitmap_enable );
+	if (stv2_current_tilemap.enabled) {
+		stv2_current_tilemap.enabled = stv_vdp2_check_vram_cycle_pattern_registers(STV_VDP2_CP_NBG1_PNMDR, STV_VDP2_CP_NBG1_CPDR, stv2_current_tilemap.bitmap_enable);
 	}
 
 	stv_vdp2_check_tilemap(bitmap, cliprect);
 }
 
-static void stv_vdp2_draw_NBG2(mame_bitmap *bitmap, const rectangle *cliprect)
+static void stv_vdp2_draw_NBG2(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	/*
 	 * NBG2 is the first of the 2 more basic tilemaps, it has exactly the same capabilities as NBG3
@@ -4759,21 +4495,15 @@ static void stv_vdp2_draw_NBG2(mame_bitmap *bitmap, const rectangle *cliprect)
 	if (STV_VDP2_N0CHCN == 0x03) stv2_current_tilemap.enabled = 0;
 	if (STV_VDP2_N0CHCN == 0x04) stv2_current_tilemap.enabled = 0;
 
-	if ( STV_VDP2_N2CCEN )
-	{
+	if (STV_VDP2_N2CCEN) {
 		stv2_current_tilemap.colour_calculation_enabled = 1;
-		alpha_set_level( ((UINT16)(0x1f-STV_VDP2_N2CCRT)*0xff)/0x1f);
-	}
-	else
-	{
+		alpha_set_level(((UINT16)(0x1f - STV_VDP2_N2CCRT) * 0xff) / 0x1f);
+	} else {
 		stv2_current_tilemap.colour_calculation_enabled = 0;
 	}
-	if ( STV_VDP2_N2TPON == 0 )
-	{
+	if (STV_VDP2_N2TPON == 0) {
 		stv2_current_tilemap.transparency = TRANSPARENCY_PEN;
-	}
-	else
-	{
+	} else {
 		stv2_current_tilemap.transparency = TRANSPARENCY_NONE;
 	}
 	stv2_current_tilemap.colour_depth = STV_VDP2_N2CHCN;
@@ -4810,26 +4540,25 @@ static void stv_vdp2_draw_NBG2(mame_bitmap *bitmap, const rectangle *cliprect)
 	stv2_current_tilemap.colour_ram_address_offset = STV_VDP2_N2CAOS;
 	stv2_current_tilemap.fade_control = (STV_VDP2_N2COEN * 1) | (STV_VDP2_N2COSL * 2);
 	stv2_current_tilemap.window_control = (STV_VDP2_N2LOG * 0x01) |
-										  (STV_VDP2_N2W0E * 0x02) |
-										  (STV_VDP2_N2W1E * 0x04) |
-										  (STV_VDP2_N2SWE * 0x08) |
-										  (STV_VDP2_N2W0A * 0x10) |
-										  (STV_VDP2_N2W1A * 0x20) |
-										  (STV_VDP2_N2SWA * 0x40);
+		(STV_VDP2_N2W0E * 0x02) |
+		(STV_VDP2_N2W1E * 0x04) |
+		(STV_VDP2_N2SWE * 0x08) |
+		(STV_VDP2_N2W0A * 0x10) |
+		(STV_VDP2_N2W1A * 0x20) |
+		(STV_VDP2_N2SWA * 0x40);
 
-	stv2_current_tilemap.layer_name=2;
+	stv2_current_tilemap.layer_name = 2;
 
 	stv2_current_tilemap.plane_size = STV_VDP2_N2PLSZ;
 
-	if ( stv2_current_tilemap.enabled )
-	{
-		stv2_current_tilemap.enabled = stv_vdp2_check_vram_cycle_pattern_registers( STV_VDP2_CP_NBG2_PNMDR, STV_VDP2_CP_NBG2_CPDR, stv2_current_tilemap.bitmap_enable );
+	if (stv2_current_tilemap.enabled) {
+		stv2_current_tilemap.enabled = stv_vdp2_check_vram_cycle_pattern_registers(STV_VDP2_CP_NBG2_PNMDR, STV_VDP2_CP_NBG2_CPDR, stv2_current_tilemap.bitmap_enable);
 	}
 
 	stv_vdp2_check_tilemap(bitmap, cliprect);
 }
 
-static void stv_vdp2_draw_NBG3(mame_bitmap *bitmap, const rectangle *cliprect)
+static void stv_vdp2_draw_NBG3(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	/*
 	 * NBG3 is the second of the 2 more basic tilemaps, it has exactly the same capabilities as NBG2
@@ -4854,21 +4583,15 @@ static void stv_vdp2_draw_NBG3(mame_bitmap *bitmap, const rectangle *cliprect)
 	if (STV_VDP2_N1CHCN == 0x03) stv2_current_tilemap.enabled = 0;
 	if (STV_VDP2_N1CHCN == 0x04) stv2_current_tilemap.enabled = 0;
 
-	if ( STV_VDP2_N3CCEN )
-	{
+	if (STV_VDP2_N3CCEN) {
 		stv2_current_tilemap.colour_calculation_enabled = 1;
-		alpha_set_level( ((UINT16)(0x1f-STV_VDP2_N3CCRT)*0xff)/0x1f);
-	}
-	else
-	{
+		alpha_set_level(((UINT16)(0x1f - STV_VDP2_N3CCRT) * 0xff) / 0x1f);
+	} else {
 		stv2_current_tilemap.colour_calculation_enabled = 0;
 	}
-	if ( STV_VDP2_N3TPON == 0 )
-	{
+	if (STV_VDP2_N3TPON == 0) {
 		stv2_current_tilemap.transparency = TRANSPARENCY_PEN;
-	}
-	else
-	{
+	} else {
 		stv2_current_tilemap.transparency = TRANSPARENCY_NONE;
 	}
 	stv2_current_tilemap.colour_depth = STV_VDP2_N3CHCN;
@@ -4905,27 +4628,25 @@ static void stv_vdp2_draw_NBG3(mame_bitmap *bitmap, const rectangle *cliprect)
 	stv2_current_tilemap.colour_ram_address_offset = STV_VDP2_N3CAOS;
 	stv2_current_tilemap.fade_control = (STV_VDP2_N3COEN * 1) | (STV_VDP2_N3COSL * 2);
 	stv2_current_tilemap.window_control = (STV_VDP2_N3LOG * 0x01) |
-										  (STV_VDP2_N3W0E * 0x02) |
-										  (STV_VDP2_N3W1E * 0x04) |
-										  (STV_VDP2_N3SWE * 0x08) |
-										  (STV_VDP2_N3W0A * 0x10) |
-										  (STV_VDP2_N3W1A * 0x20) |
-										  (STV_VDP2_N3SWA * 0x40);
+		(STV_VDP2_N3W0E * 0x02) |
+		(STV_VDP2_N3W1E * 0x04) |
+		(STV_VDP2_N3SWE * 0x08) |
+		(STV_VDP2_N3W0A * 0x10) |
+		(STV_VDP2_N3W1A * 0x20) |
+		(STV_VDP2_N3SWA * 0x40);
 
-	stv2_current_tilemap.layer_name=3;
+	stv2_current_tilemap.layer_name = 3;
 
 	stv2_current_tilemap.plane_size = STV_VDP2_N3PLSZ;
 
-	if ( stv2_current_tilemap.enabled )
-	{
-		stv2_current_tilemap.enabled = stv_vdp2_check_vram_cycle_pattern_registers( STV_VDP2_CP_NBG3_PNMDR, STV_VDP2_CP_NBG3_CPDR, stv2_current_tilemap.bitmap_enable );
+	if (stv2_current_tilemap.enabled) {
+		stv2_current_tilemap.enabled = stv_vdp2_check_vram_cycle_pattern_registers(STV_VDP2_CP_NBG3_PNMDR, STV_VDP2_CP_NBG3_CPDR, stv2_current_tilemap.bitmap_enable);
 	}
 
 	stv_vdp2_check_tilemap(bitmap, cliprect);
 }
 
-
-static void stv_vdp2_draw_rotation_screen(mame_bitmap *bitmap, const rectangle *cliprect, int iRP)
+static void stv_vdp2_draw_rotation_screen(mame_bitmap* bitmap, const rectangle* cliprect, int iRP)
 {
 	rectangle roz_clip_rect, mycliprect;
 	int planesizex = 0, planesizey = 0, planerenderedsizex, planerenderedsizey;
@@ -4933,8 +4654,7 @@ static void stv_vdp2_draw_rotation_screen(mame_bitmap *bitmap, const rectangle *
 	UINT8 window_control;
 	UINT8 fade_control;
 
-	if ( iRP == 1)
-	{
+	if (iRP == 1) {
 		stv2_current_tilemap.bitmap_map = STV_VDP2_RAMP_;
 		stv2_current_tilemap.map_offset[0] = STV_VDP2_RAMPA | (STV_VDP2_RAMP_ << 6);
 		stv2_current_tilemap.map_offset[1] = STV_VDP2_RAMPB | (STV_VDP2_RAMP_ << 6);
@@ -4953,9 +4673,7 @@ static void stv_vdp2_draw_rotation_screen(mame_bitmap *bitmap, const rectangle *
 		stv2_current_tilemap.map_offset[14] = STV_VDP2_RAMPO | (STV_VDP2_RAMP_ << 6);
 		stv2_current_tilemap.map_offset[15] = STV_VDP2_RAMPP | (STV_VDP2_RAMP_ << 6);
 		stv2_current_tilemap.map_count = 16;
-	}
-	else
-	{
+	} else {
 		stv2_current_tilemap.bitmap_map = STV_VDP2_RBMP_;
 		stv2_current_tilemap.map_offset[0] = STV_VDP2_RBMPA | (STV_VDP2_RBMP_ << 6);
 		stv2_current_tilemap.map_offset[1] = STV_VDP2_RBMPB | (STV_VDP2_RBMP_ << 6);
@@ -4978,86 +4696,67 @@ static void stv_vdp2_draw_rotation_screen(mame_bitmap *bitmap, const rectangle *
 
 	stv_vdp2_fill_rotation_parameter_table(iRP);
 
-	if ( iRP == 1 )
-	{
+	if (iRP == 1) {
 		stv2_current_tilemap.plane_size = STV_VDP2_RAPLSZ;
-	}
-	else
-	{
+	} else {
 		stv2_current_tilemap.plane_size = STV_VDP2_RBPLSZ;
 	}
 
-	if (stv2_current_tilemap.bitmap_enable)
-	{
-		switch (stv2_current_tilemap.bitmap_size)
-		{
-			case 0: planesizex=512; planesizey=256; break;
-			case 1: planesizex=512; planesizey=512; break;
-			case 2: planesizex=1024; planesizey=256; break;
-			case 3: planesizex=1024; planesizey=512; break;
+	if (stv2_current_tilemap.bitmap_enable) {
+		switch (stv2_current_tilemap.bitmap_size) {
+		case 0 : planesizex = 512; planesizey = 256; break;
+		case 1 : planesizex = 512; planesizey = 512; break;
+		case 2 : planesizex = 1024; planesizey = 256; break;
+		case 3 : planesizex = 1024; planesizey = 512; break;
 		}
-	}
-	else
-	{
-		switch( stv2_current_tilemap.plane_size )
-		{
-		case 0:
+	} else {
+		switch (stv2_current_tilemap.plane_size) {
+		case 0 :
 			planesizex = planesizey = 2048;
 			break;
-		case 1:
+		case 1 :
 			planesizex = 4096;
 			planesizey = 2048;
 			break;
-		case 2:
+		case 2 :
 			planesizex = 0;
 			planesizey = 0;
 			break;
-		case 3:
+		case 3 :
 			planesizex = planesizey = 4096;
 			break;
 		}
 	}
 
-
 	/* Even an identity transform needs the parameter window at screen coordinates. */
 	if (!(STV_VDP2_RPMD == 3 && (STV_VDP2_RP_WINDOW & 0x0a)) &&
-		stv_vdp2_is_rotation_applied() == 0)
-	{
+		stv_vdp2_is_rotation_applied() == 0) {
 		stv2_current_tilemap.scrollx = stv_current_rotation_parameter_table.mx >> 16;
 		stv2_current_tilemap.scrolly = stv_current_rotation_parameter_table.my >> 16;
 
-		stv_vdp2_check_tilemap(bitmap,cliprect);
-	}
-	else
-	{
-		if ( stv_vdp2_roz_bitmap[iRP-1] == NULL )
-		{
-			stv_vdp2_roz_bitmap[iRP-1] = auto_bitmap_alloc( 4096, 4096 );
+		stv_vdp2_check_tilemap(bitmap, cliprect);
+	} else {
+		if (stv_vdp2_roz_bitmap[iRP - 1] == NULL) {
+			stv_vdp2_roz_bitmap[iRP - 1] = auto_bitmap_alloc(4096, 4096);
 		}
 
 		roz_clip_rect.min_x = roz_clip_rect.min_y = 0;
-		if ( (iRP == 1 && STV_VDP2_RAOVR == 3) ||
-			 (iRP == 2 && STV_VDP2_RBOVR == 3) )
-		{
+		if ((iRP == 1 && STV_VDP2_RAOVR == 3) ||
+			(iRP == 2 && STV_VDP2_RBOVR == 3)) {
 			roz_clip_rect.max_x = roz_clip_rect.max_y = 511;
 			planerenderedsizex = planerenderedsizey = 512;
-		}
-		else if (stv_vdp2_are_map_registers_equal() &&
-				 !stv2_current_tilemap.bitmap_enable)
-		{
+		} else if (stv_vdp2_are_map_registers_equal() &&
+			!stv2_current_tilemap.bitmap_enable) {
 			roz_clip_rect.max_x = (planesizex / 4) - 1;
 			roz_clip_rect.max_y = (planesizey / 4) - 1;
 			planerenderedsizex = planesizex / 4;
 			planerenderedsizey = planesizey / 4;
-		}
-		else
-		{
+		} else {
 			roz_clip_rect.max_x = planesizex - 1;
 			roz_clip_rect.max_y = planesizey - 1;
 			planerenderedsizex = planesizex;
 			planerenderedsizey = planesizey;
 		}
-
 
 		colour_calculation_enabled = stv2_current_tilemap.colour_calculation_enabled;
 		stv2_current_tilemap.colour_calculation_enabled = 0;
@@ -5066,28 +4765,26 @@ static void stv_vdp2_draw_rotation_screen(mame_bitmap *bitmap, const rectangle *
 		fade_control = stv2_current_tilemap.fade_control;
 		stv2_current_tilemap.fade_control = 0;
 		profiler_mark(PROFILER_USER1);
-		if ( LOG_VDP2 ) logerror( "Checking for cached RBG bitmap, cache_dirty = %d, memcmp() = %d\n", stv_rbg_cache_data.is_cache_dirty, memcmp(&stv_rbg_cache_data.layer_data[iRP-1],&stv2_current_tilemap,sizeof(stv2_current_tilemap)));
-		if ( (stv_rbg_cache_data.is_cache_dirty & iRP) ||
-			memcmp(&stv_rbg_cache_data.layer_data[iRP-1],&stv2_current_tilemap,sizeof(stv2_current_tilemap)) != 0 )
-		{
-			fillbitmap( stv_vdp2_roz_bitmap[iRP-1], get_black_pen(), &roz_clip_rect );
-			stv_vdp2_check_tilemap(stv_vdp2_roz_bitmap[iRP-1], &roz_clip_rect);
+		if (LOG_VDP2) logerror("Checking for cached RBG bitmap, cache_dirty = %d, memcmp() = %d\n", stv_rbg_cache_data.is_cache_dirty, memcmp(&stv_rbg_cache_data.layer_data[iRP - 1], &stv2_current_tilemap, sizeof(stv2_current_tilemap)));
+		if ((stv_rbg_cache_data.is_cache_dirty & iRP) ||
+			memcmp(&stv_rbg_cache_data.layer_data[iRP - 1], &stv2_current_tilemap, sizeof(stv2_current_tilemap)) != 0) {
+			fillbitmap(stv_vdp2_roz_bitmap[iRP - 1], get_black_pen(), &roz_clip_rect);
+			stv_vdp2_check_tilemap(stv_vdp2_roz_bitmap[iRP - 1], &roz_clip_rect);
 			/* prepare cache data */
 			stv_rbg_cache_data.watch_vdp2_vram_writes |= iRP;
 			stv_rbg_cache_data.is_cache_dirty &= ~iRP;
-			memcpy(&stv_rbg_cache_data.layer_data[iRP-1], &stv2_current_tilemap, sizeof(stv2_current_tilemap));
-			stv_rbg_cache_data.map_offset_min[iRP-1] = stv_vdp2_layer_data_placement.map_offset_min;
-			stv_rbg_cache_data.map_offset_max[iRP-1] = stv_vdp2_layer_data_placement.map_offset_max;
-			stv_rbg_cache_data.tile_offset_min[iRP-1] = stv_vdp2_layer_data_placement.tile_offset_min;
-			stv_rbg_cache_data.tile_offset_max[iRP-1] = stv_vdp2_layer_data_placement.tile_offset_max;
-			if ( LOG_VDP2 ) logerror( "Cache watch: map = %06X - %06X, tile = %06X - %06X\n", stv_rbg_cache_data.map_offset_min[iRP-1],
-				stv_rbg_cache_data.map_offset_max[iRP-1], stv_rbg_cache_data.tile_offset_min[iRP-1], stv_rbg_cache_data.tile_offset_max[iRP-1] );
+			memcpy(&stv_rbg_cache_data.layer_data[iRP - 1], &stv2_current_tilemap, sizeof(stv2_current_tilemap));
+			stv_rbg_cache_data.map_offset_min[iRP - 1] = stv_vdp2_layer_data_placement.map_offset_min;
+			stv_rbg_cache_data.map_offset_max[iRP - 1] = stv_vdp2_layer_data_placement.map_offset_max;
+			stv_rbg_cache_data.tile_offset_min[iRP - 1] = stv_vdp2_layer_data_placement.tile_offset_min;
+			stv_rbg_cache_data.tile_offset_max[iRP - 1] = stv_vdp2_layer_data_placement.tile_offset_max;
+			if (LOG_VDP2) logerror("Cache watch: map = %06X - %06X, tile = %06X - %06X\n", stv_rbg_cache_data.map_offset_min[iRP - 1],
+					stv_rbg_cache_data.map_offset_max[iRP - 1], stv_rbg_cache_data.tile_offset_min[iRP - 1], stv_rbg_cache_data.tile_offset_max[iRP - 1]);
 		}
 
 		profiler_mark(PROFILER_END);
 
-		if ( colour_calculation_enabled )
-		{
+		if (colour_calculation_enabled) {
 			stv2_current_tilemap.transparency = TRANSPARENCY_ALPHA;
 		}
 
@@ -5096,8 +4793,7 @@ static void stv_vdp2_draw_rotation_screen(mame_bitmap *bitmap, const rectangle *
 		mycliprect.min_y = cliprect->min_y;
 		mycliprect.max_y = cliprect->max_y;
 
-		if ( window_control )
-		{
+		if (window_control) {
 			stv2_current_tilemap.window_control = window_control;
 			stv_vdp2_apply_window_on_layer(&mycliprect);
 		}
@@ -5105,13 +4801,13 @@ static void stv_vdp2_draw_rotation_screen(mame_bitmap *bitmap, const rectangle *
 		stv2_current_tilemap.fade_control = fade_control;
 
 		profiler_mark(PROFILER_USER2);
-		stv_vdp2_copy_roz_bitmap(bitmap, stv_vdp2_roz_bitmap[iRP-1], &mycliprect, iRP, planesizex, planesizey, planerenderedsizex, planerenderedsizey );
+		stv_vdp2_copy_roz_bitmap(bitmap, stv_vdp2_roz_bitmap[iRP - 1], &mycliprect, iRP, planesizex, planesizey, planerenderedsizex, planerenderedsizey);
 		profiler_mark(PROFILER_END);
 	}
 
 }
 
-static void stv_vdp2_draw_RBG0(mame_bitmap *bitmap, const rectangle *cliprect)
+static void stv_vdp2_draw_RBG0(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	/*
 	 * Colours           : 16, 256, 2048, 32768, 16770000
@@ -5130,21 +4826,15 @@ static void stv_vdp2_draw_RBG0(mame_bitmap *bitmap, const rectangle *cliprect)
 
 	stv2_current_tilemap.enabled = STV_VDP2_R0ON;
 
-	if ( STV_VDP2_R0CCEN )
-	{
+	if (STV_VDP2_R0CCEN) {
 		stv2_current_tilemap.colour_calculation_enabled = 1;
-		alpha_set_level( ((UINT16)(0x1f-STV_VDP2_R0CCRT)*0xff)/0x1f);
-	}
-	else
-	{
+		alpha_set_level(((UINT16)(0x1f - STV_VDP2_R0CCRT) * 0xff) / 0x1f);
+	} else {
 		stv2_current_tilemap.colour_calculation_enabled = 0;
 	}
-	if ( STV_VDP2_R0TPON == 0 )
-	{
+	if (STV_VDP2_R0TPON == 0) {
 		stv2_current_tilemap.transparency = TRANSPARENCY_PEN;
-	}
-	else
-	{
+	} else {
 		stv2_current_tilemap.transparency = TRANSPARENCY_NONE;
 	}
 	stv2_current_tilemap.colour_depth = STV_VDP2_R0CHCN;
@@ -5163,12 +4853,12 @@ static void stv_vdp2_draw_RBG0(mame_bitmap *bitmap, const rectangle *cliprect)
 	stv2_current_tilemap.colour_ram_address_offset = STV_VDP2_R0CAOS;
 	stv2_current_tilemap.fade_control = (STV_VDP2_R0COEN * 1) | (STV_VDP2_R0COSL * 2);
 	stv2_current_tilemap.window_control = (STV_VDP2_R0LOG * 0x01) |
-										  (STV_VDP2_R0W0E * 0x02) |
-										  (STV_VDP2_R0W1E * 0x04) |
-										  (STV_VDP2_R0SWE * 0x08) |
-										  (STV_VDP2_R0W0A * 0x10) |
-										  (STV_VDP2_R0W1A * 0x20) |
-										  (STV_VDP2_R0SWA * 0x40);
+		(STV_VDP2_R0W0E * 0x02) |
+		(STV_VDP2_R0W1E * 0x04) |
+		(STV_VDP2_R0SWE * 0x08) |
+		(STV_VDP2_R0W0A * 0x10) |
+		(STV_VDP2_R0W1A * 0x20) |
+		(STV_VDP2_R0SWA * 0x40);
 
 	stv2_current_tilemap.scrollx = 0;
 	stv2_current_tilemap.scrolly = 0;
@@ -5181,70 +4871,64 @@ static void stv_vdp2_draw_RBG0(mame_bitmap *bitmap, const rectangle *cliprect)
 	stv2_current_tilemap.vertical_linescroll_enable = 0;
 
 	/* Use 0x80 as a normal/rotate switch */
-	stv2_current_tilemap.layer_name=0x80;
+	stv2_current_tilemap.layer_name = 0x80;
 
-	if ( !stv_vdp2_render_rbg0 ) return;
-	if ( !stv2_current_tilemap.enabled ) return;
+	if (!stv_vdp2_render_rbg0) return;
+	if (!stv2_current_tilemap.enabled) return;
 
-	switch(STV_VDP2_RPMD)
-	{
-		case 0: /* Rotation Parameter A */
-			stv_vdp2_draw_rotation_screen(bitmap, cliprect, 1 );
-			break;
-		case 1: /* Rotation Parameter B */
+	switch (STV_VDP2_RPMD) {
+	case 0 : /* Rotation Parameter A */
+		stv_vdp2_draw_rotation_screen(bitmap, cliprect, 1);
+		break;
+	case 1 : /* Rotation Parameter B */
 		/* case 2: */
-			stv_vdp2_draw_rotation_screen(bitmap, cliprect, 2 );
-			break;
-		case 2: /* Rotation Parameter A & B CKTE */
-			stv_vdp2_draw_rotation_screen(bitmap, cliprect, 2 );
-			stv_vdp2_draw_rotation_screen(bitmap, cliprect, 1 );
-			break;
-		case 3: /* Rotation Parameter A & B Window */
-			if (STV_VDP2_RP_WINDOW & 0x0a)
-			{
-				/* Each pass must start with the original layer blending and scroll state. */
-				const struct stv_vdp2_tilemap_capabilities layer = stv2_current_tilemap;
-				stv_vdp2_draw_rotation_screen(bitmap, cliprect, 2);
-				stv2_current_tilemap = layer;
-			}
-			stv_vdp2_draw_rotation_screen(bitmap, cliprect, 1);
-			break;
+		stv_vdp2_draw_rotation_screen(bitmap, cliprect, 2);
+		break;
+	case 2 : /* Rotation Parameter A & B CKTE */
+		stv_vdp2_draw_rotation_screen(bitmap, cliprect, 2);
+		stv_vdp2_draw_rotation_screen(bitmap, cliprect, 1);
+		break;
+	case 3 : /* Rotation Parameter A & B Window */
+		if (STV_VDP2_RP_WINDOW & 0x0a) {
+			/* Each pass must start with the original layer blending and scroll state. */
+			const struct stv_vdp2_tilemap_capabilities layer = stv2_current_tilemap;
+			stv_vdp2_draw_rotation_screen(bitmap, cliprect, 2);
+			stv2_current_tilemap = layer;
+		}
+		stv_vdp2_draw_rotation_screen(bitmap, cliprect, 1);
+		break;
 	}
 
 }
 
-static void stv_vdp2_draw_back(mame_bitmap *bitmap, const rectangle *cliprect)
+static void stv_vdp2_draw_back(mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	int xcnt,ycnt;
+	int xcnt, ycnt;
 	UINT8* gfxdata = stv_vdp2_gfx_decode;
-	static UINT16 *destline;
-	int r,b,g;
+	static UINT16* destline;
+	int r, b, g;
 	UINT16 data;
 
-	if(!(STV_VDP2_BDCLMD & 1))
+	if (!(STV_VDP2_BDCLMD & 1))
 		fillbitmap(bitmap, get_black_pen(), cliprect);
-	else
-	{
-		#ifdef MAME_DEBUG
-		#endif
-		gfxdata+=((STV_VDP2_BKTA)<<1);
+	else {
+#ifdef MAME_DEBUG
+#endif
+		gfxdata += ((STV_VDP2_BKTA) << 1);
 
 		b = ((gfxdata[0] & 0x7c) >> 2);
 		g = ((gfxdata[0] & 0x03) << 3) | ((gfxdata[1] & 0xe0) >> 5);
 		r = ((gfxdata[1] & 0x1f));
 		data = b | g << 5 | r << 10;
 
-		for (ycnt = cliprect->min_y; ycnt <= cliprect->max_y;ycnt++)
-		{
-			destline = (UINT16 *)(bitmap->line[ycnt]);
+		for (ycnt = cliprect->min_y; ycnt <= cliprect->max_y; ycnt++) {
+			destline = (UINT16*)(bitmap->line[ycnt]);
 
-			for (xcnt = cliprect->min_x; xcnt <=cliprect->max_x;xcnt++)
-			{
+			for (xcnt = cliprect->min_x; xcnt <= cliprect->max_x; xcnt++) {
 				destline[xcnt] = data;
 			}
-			if(STV_VDP2_BKCLMD)
-			{
-				gfxdata+=2;
+			if (STV_VDP2_BKCLMD) {
+				gfxdata += 2;
 				b = ((gfxdata[0] & 0x7c) >> 2);
 				g = ((gfxdata[0] & 0x03) << 3) | ((gfxdata[1] & 0xe0) >> 5);
 				r = ((gfxdata[1] & 0x1f));
@@ -5254,45 +4938,39 @@ static void stv_vdp2_draw_back(mame_bitmap *bitmap, const rectangle *cliprect)
 	}
 }
 
-
-WRITE32_HANDLER ( stv_vdp2_vram_w )
+WRITE32_HANDLER(stv_vdp2_vram_w)
 {
-	UINT8 *stv_vdp2_vram_decode = stv_vdp2_gfx_decode;
+	UINT8* stv_vdp2_vram_decode = stv_vdp2_gfx_decode;
 
 	COMBINE_DATA(&stv_vdp2_vram[offset]);
 
 	data = stv_vdp2_vram[offset];
 	/* put in gfx region for easy decoding */
-	stv_vdp2_vram_decode[offset*4+0] = (data & 0xff000000) >> 24;
-	stv_vdp2_vram_decode[offset*4+1] = (data & 0x00ff0000) >> 16;
-	stv_vdp2_vram_decode[offset*4+2] = (data & 0x0000ff00) >> 8;
-	stv_vdp2_vram_decode[offset*4+3] = (data & 0x000000ff) >> 0;
+	stv_vdp2_vram_decode[offset * 4 + 0] = (data & 0xff000000) >> 24;
+	stv_vdp2_vram_decode[offset * 4 + 1] = (data & 0x00ff0000) >> 16;
+	stv_vdp2_vram_decode[offset * 4 + 2] = (data & 0x0000ff00) >> 8;
+	stv_vdp2_vram_decode[offset * 4 + 3] = (data & 0x000000ff) >> 0;
 
-	stv_vdp2_vram_dirty_8x8x4[offset/8] = 1;
-	stv_vdp2_vram_dirty_8x8x8[offset/16] = 1;
+	stv_vdp2_vram_dirty_8x8x4[offset / 8] = 1;
+	stv_vdp2_vram_dirty_8x8x8[offset / 16] = 1;
 
-	if ( stv_rbg_cache_data.watch_vdp2_vram_writes )
-	{
-		if ( stv_rbg_cache_data.watch_vdp2_vram_writes & STV_VDP2_RBG_ROTATION_PARAMETER_A )
-		{
-			if ( (offset >= stv_rbg_cache_data.map_offset_min[0] &&
-				 offset < stv_rbg_cache_data.map_offset_max[0]) ||
-				 (offset >= stv_rbg_cache_data.tile_offset_min[0] &&
-				 offset < stv_rbg_cache_data.tile_offset_max[0]) )
-			{
-				if ( LOG_VDP2 ) logerror( "RBG Cache: dirtying for RP = 1, write at offset = %06X\n", offset );
+	if (stv_rbg_cache_data.watch_vdp2_vram_writes) {
+		if (stv_rbg_cache_data.watch_vdp2_vram_writes & STV_VDP2_RBG_ROTATION_PARAMETER_A) {
+			if ((offset >= stv_rbg_cache_data.map_offset_min[0] &&
+				offset < stv_rbg_cache_data.map_offset_max[0]) ||
+				(offset >= stv_rbg_cache_data.tile_offset_min[0] &&
+				offset < stv_rbg_cache_data.tile_offset_max[0])) {
+				if (LOG_VDP2) logerror("RBG Cache: dirtying for RP = 1, write at offset = %06X\n", offset);
 				stv_rbg_cache_data.is_cache_dirty |= STV_VDP2_RBG_ROTATION_PARAMETER_A;
 				stv_rbg_cache_data.watch_vdp2_vram_writes &= ~STV_VDP2_RBG_ROTATION_PARAMETER_A;
 			}
 		}
-		if ( stv_rbg_cache_data.watch_vdp2_vram_writes & STV_VDP2_RBG_ROTATION_PARAMETER_B )
-		{
-			if ( (offset >= stv_rbg_cache_data.map_offset_min[1] &&
-				 offset < stv_rbg_cache_data.map_offset_max[1]) ||
-				 (offset >= stv_rbg_cache_data.tile_offset_min[1] &&
-				 offset < stv_rbg_cache_data.tile_offset_max[1]) )
-			{
-				if ( LOG_VDP2 ) logerror( "RBG Cache: dirtying for RP = 2, write at offset = %06X\n", offset );
+		if (stv_rbg_cache_data.watch_vdp2_vram_writes & STV_VDP2_RBG_ROTATION_PARAMETER_B) {
+			if ((offset >= stv_rbg_cache_data.map_offset_min[1] &&
+				offset < stv_rbg_cache_data.map_offset_max[1]) ||
+				(offset >= stv_rbg_cache_data.tile_offset_min[1] &&
+				offset < stv_rbg_cache_data.tile_offset_max[1])) {
+				if (LOG_VDP2) logerror("RBG Cache: dirtying for RP = 2, write at offset = %06X\n", offset);
 				stv_rbg_cache_data.is_cache_dirty |= STV_VDP2_RBG_ROTATION_PARAMETER_B;
 				stv_rbg_cache_data.watch_vdp2_vram_writes &= ~STV_VDP2_RBG_ROTATION_PARAMETER_B;
 			}
@@ -5302,184 +4980,178 @@ WRITE32_HANDLER ( stv_vdp2_vram_w )
 
 }
 
-READ32_HANDLER ( stv_vdp2_vram_r )
+READ32_HANDLER(stv_vdp2_vram_r)
 {
 	return stv_vdp2_vram[offset];
 }
 
-WRITE32_HANDLER ( stv_vdp2_cram_w )
+WRITE32_HANDLER(stv_vdp2_cram_w)
 {
-	int r,g,b;
+	int r, g, b;
 	COMBINE_DATA(&stv_vdp2_cram[offset]);
 
-
-	switch( STV_VDP2_CRMD )
+	switch (STV_VDP2_CRMD) {
+	/* Mode 2/3 */
+	case 2 :
+	case 3 :
 	{
-		/* Mode 2/3 */
-		case 2:
-		case 3:
-		{
-			b = ((stv_vdp2_cram[offset] & 0x00ff0000) >> 16);
-			g = ((stv_vdp2_cram[offset] & 0x0000ff00) >> 8);
-			r = ((stv_vdp2_cram[offset] & 0x000000ff) >> 0);
-			palette_set_color(offset,r,g,b);
-		}
-		break;
-		/* Mode 0 */
-		case 0:
-		{
-			offset &= 0x3ff;
+		b = ((stv_vdp2_cram[offset] & 0x00ff0000) >> 16);
+		g = ((stv_vdp2_cram[offset] & 0x0000ff00) >> 8);
+		r = ((stv_vdp2_cram[offset] & 0x000000ff) >> 0);
+		palette_set_color(offset, r, g, b);
+	}
+	break;
+	/* Mode 0 */
+	case 0 :
+	{
+		offset &= 0x3ff;
 
-			b = ((stv_vdp2_cram[offset] & 0x00007c00) >> 10);
-			g = ((stv_vdp2_cram[offset] & 0x000003e0) >> 5);
-			r = ((stv_vdp2_cram[offset] & 0x0000001f) >> 0);
-			b*=0x8;
-			g*=0x8;
-			r*=0x8;
-			palette_set_color((offset*2)+1,r,g,b);
-			b = ((stv_vdp2_cram[offset] & 0x7c000000) >> 26);
-			g = ((stv_vdp2_cram[offset] & 0x03e00000) >> 21);
-			r = ((stv_vdp2_cram[offset] & 0x001f0000) >> 16);
-			b*=0x8;
-			g*=0x8;
-			r*=0x8;
-			palette_set_color(offset*2,r,g,b);
-		}
-		break;
-		/* Mode 1 */
-		case 1:
-		{
-			offset &= 0x7ff;
+		b = ((stv_vdp2_cram[offset] & 0x00007c00) >> 10);
+		g = ((stv_vdp2_cram[offset] & 0x000003e0) >> 5);
+		r = ((stv_vdp2_cram[offset] & 0x0000001f) >> 0);
+		b *= 0x8;
+		g *= 0x8;
+		r *= 0x8;
+		palette_set_color((offset * 2) + 1, r, g, b);
+		b = ((stv_vdp2_cram[offset] & 0x7c000000) >> 26);
+		g = ((stv_vdp2_cram[offset] & 0x03e00000) >> 21);
+		r = ((stv_vdp2_cram[offset] & 0x001f0000) >> 16);
+		b *= 0x8;
+		g *= 0x8;
+		r *= 0x8;
+		palette_set_color(offset * 2, r, g, b);
+	}
+	break;
+	/* Mode 1 */
+	case 1 :
+	{
+		offset &= 0x7ff;
 
-			b = ((stv_vdp2_cram[offset] & 0x00007c00) >> 10);
-			g = ((stv_vdp2_cram[offset] & 0x000003e0) >> 5);
-			r = ((stv_vdp2_cram[offset] & 0x0000001f) >> 0);
-			b*=0x8;
-			g*=0x8;
-			r*=0x8;
-			palette_set_color((offset*2)+1,r,g,b);
-			b = ((stv_vdp2_cram[offset] & 0x7c000000) >> 26);
-			g = ((stv_vdp2_cram[offset] & 0x03e00000) >> 21);
-			r = ((stv_vdp2_cram[offset] & 0x001f0000) >> 16);
-			b*=0x8;
-			g*=0x8;
-			r*=0x8;
-			palette_set_color(offset*2,r,g,b);
-		}
-		break;
+		b = ((stv_vdp2_cram[offset] & 0x00007c00) >> 10);
+		g = ((stv_vdp2_cram[offset] & 0x000003e0) >> 5);
+		r = ((stv_vdp2_cram[offset] & 0x0000001f) >> 0);
+		b *= 0x8;
+		g *= 0x8;
+		r *= 0x8;
+		palette_set_color((offset * 2) + 1, r, g, b);
+		b = ((stv_vdp2_cram[offset] & 0x7c000000) >> 26);
+		g = ((stv_vdp2_cram[offset] & 0x03e00000) >> 21);
+		r = ((stv_vdp2_cram[offset] & 0x001f0000) >> 16);
+		b *= 0x8;
+		g *= 0x8;
+		r *= 0x8;
+		palette_set_color(offset * 2, r, g, b);
+	}
+	break;
 	}
 }
 
 static void refresh_palette_data()
 {
-	int r,g,b;
+	int r, g, b;
 	int c_i;
 
-	for(c_i=0;c_i<0x800;c_i++)
-	{
-		switch( STV_VDP2_CRMD )
+	for (c_i = 0; c_i < 0x800; c_i++) {
+		switch (STV_VDP2_CRMD) {
+		/* Mode 2/3 */
+		case 2 :
+		case 3 :
 		{
-			/* Mode 2/3 */
-			case 2:
-			case 3:
-			{
-				b = ((stv_vdp2_cram[c_i] & 0x00ff0000) >> 16);
-				g = ((stv_vdp2_cram[c_i] & 0x0000ff00) >> 8);
-				r = ((stv_vdp2_cram[c_i] & 0x000000ff) >> 0);
-				palette_set_color(c_i,r,g,b);
-			}
-			break;
-			/* Mode 0 */
-			case 0:
-			{
+			b = ((stv_vdp2_cram[c_i] & 0x00ff0000) >> 16);
+			g = ((stv_vdp2_cram[c_i] & 0x0000ff00) >> 8);
+			r = ((stv_vdp2_cram[c_i] & 0x000000ff) >> 0);
+			palette_set_color(c_i, r, g, b);
+		}
+		break;
+		/* Mode 0 */
+		case 0 :
+		{
 
-				b = ((stv_vdp2_cram[c_i] & 0x00007c00) >> 10);
-				g = ((stv_vdp2_cram[c_i] & 0x000003e0) >> 5);
-				r = ((stv_vdp2_cram[c_i] & 0x0000001f) >> 0);
-				b*=0x8;
-				g*=0x8;
-				r*=0x8;
-				palette_set_color((c_i*2)+1,r,g,b);
-				b = ((stv_vdp2_cram[c_i] & 0x7c000000) >> 26);
-				g = ((stv_vdp2_cram[c_i] & 0x03e00000) >> 21);
-				r = ((stv_vdp2_cram[c_i] & 0x001f0000) >> 16);
-				b*=0x8;
-				g*=0x8;
-				r*=0x8;
-				palette_set_color(c_i*2,r,g,b);
-			}
-			break;
-			/* Mode 1 */
-			case 1:
-			{
+			b = ((stv_vdp2_cram[c_i] & 0x00007c00) >> 10);
+			g = ((stv_vdp2_cram[c_i] & 0x000003e0) >> 5);
+			r = ((stv_vdp2_cram[c_i] & 0x0000001f) >> 0);
+			b *= 0x8;
+			g *= 0x8;
+			r *= 0x8;
+			palette_set_color((c_i * 2) + 1, r, g, b);
+			b = ((stv_vdp2_cram[c_i] & 0x7c000000) >> 26);
+			g = ((stv_vdp2_cram[c_i] & 0x03e00000) >> 21);
+			r = ((stv_vdp2_cram[c_i] & 0x001f0000) >> 16);
+			b *= 0x8;
+			g *= 0x8;
+			r *= 0x8;
+			palette_set_color(c_i * 2, r, g, b);
+		}
+		break;
+		/* Mode 1 */
+		case 1 :
+		{
 
-				b = ((stv_vdp2_cram[c_i] & 0x00007c00) >> 10);
-				g = ((stv_vdp2_cram[c_i] & 0x000003e0) >> 5);
-				r = ((stv_vdp2_cram[c_i] & 0x0000001f) >> 0);
-				b*=0x8;
-				g*=0x8;
-				r*=0x8;
-				palette_set_color((c_i*2)+1,r,g,b);
-				b = ((stv_vdp2_cram[c_i] & 0x7c000000) >> 26);
-				g = ((stv_vdp2_cram[c_i] & 0x03e00000) >> 21);
-				r = ((stv_vdp2_cram[c_i] & 0x001f0000) >> 16);
-				b*=0x8;
-				g*=0x8;
-				r*=0x8;
-				palette_set_color(c_i*2,r,g,b);
-			}
-			break;
+			b = ((stv_vdp2_cram[c_i] & 0x00007c00) >> 10);
+			g = ((stv_vdp2_cram[c_i] & 0x000003e0) >> 5);
+			r = ((stv_vdp2_cram[c_i] & 0x0000001f) >> 0);
+			b *= 0x8;
+			g *= 0x8;
+			r *= 0x8;
+			palette_set_color((c_i * 2) + 1, r, g, b);
+			b = ((stv_vdp2_cram[c_i] & 0x7c000000) >> 26);
+			g = ((stv_vdp2_cram[c_i] & 0x03e00000) >> 21);
+			r = ((stv_vdp2_cram[c_i] & 0x001f0000) >> 16);
+			b *= 0x8;
+			g *= 0x8;
+			r *= 0x8;
+			palette_set_color(c_i * 2, r, g, b);
+		}
+		break;
 		}
 	}
 }
 
-READ32_HANDLER ( stv_vdp2_cram_r )
+READ32_HANDLER(stv_vdp2_cram_r)
 {
 	return stv_vdp2_cram[offset];
 }
 
-WRITE32_HANDLER ( stv_vdp2_regs_w )
+WRITE32_HANDLER(stv_vdp2_regs_w)
 {
 	static UINT8 old_crmd;
 	COMBINE_DATA(&stv_vdp2_regs[offset]);
 
-	if(old_crmd != STV_VDP2_CRMD)
-	{
+	if (old_crmd != STV_VDP2_CRMD) {
 		old_crmd = STV_VDP2_CRMD;
 		refresh_palette_data();
 	}
 }
 
-extern int stv_vblank,stv_hblank;
-READ32_HANDLER ( stv_vdp2_regs_r )
+extern int stv_vblank, stv_hblank;
+READ32_HANDLER(stv_vdp2_regs_r)
 {
 
-	switch(offset)
-	{
-		case 0x4/4:
+	switch (offset) {
+	case 0x4 / 4 :
 		/* Screen Status Register */
-								   /* VBLANK              HBLANK            ODD         PAL */
-			stv_vdp2_regs[offset] = (stv_vblank<<19) | (stv_hblank<<18) | (1 << 17) | (0 << 16);
+		/* VBLANK              HBLANK            ODD         PAL */
+		stv_vdp2_regs[offset] = (stv_vblank << 19) | (stv_hblank << 18) | (1 << 17) | (0 << 16);
 		break;
-		case 0x8/4:
+	case 0x8 / 4 :
 		/* H/V Counter Register */
-								     /* H-Counter                               V-Counter */
-			stv_vdp2_regs[offset] = (((Machine->visible_area.max_x - 1)<<16)&0x3ff0000)|(((Machine->visible_area.max_y - 1)<<0)& ((STV_VDP2_LSMD == 3) ? 0x7ff : 0x3ff));
-			if(LOG_VDP2) logerror("CPU #%d PC(%08x) = VDP2: H/V counter read : %08x\n",cpu_getactivecpu(),activecpu_get_pc(),stv_vdp2_regs[offset]);
-			stv_vdp2_regs[offset] = 0;
+		/* H-Counter                               V-Counter */
+		stv_vdp2_regs[offset] = (((Machine->visible_area.max_x - 1) << 16) & 0x3ff0000) | (((Machine->visible_area.max_y - 1) << 0) & ((STV_VDP2_LSMD == 3) ? 0x7ff : 0x3ff));
+		if (LOG_VDP2) logerror("CPU #%d PC(%08x) = VDP2: H/V counter read : %08x\n", cpu_getactivecpu(), activecpu_get_pc(), stv_vdp2_regs[offset]);
+		stv_vdp2_regs[offset] = 0;
 		break;
 	}
 	return stv_vdp2_regs[offset];
 }
 
-int stv_vdp2_start ( void )
+int stv_vdp2_start(void)
 {
-	stv_vdp2_regs = auto_malloc ( 0x040000 );
-	stv_vdp2_vram = auto_malloc ( 0x100000 ); /* actually we only need half of it since we don't emulate extra 4mbit ram cart. */
-	stv_vdp2_cram = auto_malloc ( 0x080000 );
-	stv_vdp2_gfx_decode = auto_malloc ( 0x100000 );
-	stv_vdp2_vram_dirty_8x8x4 = auto_malloc ( 0x100000 );
-	stv_vdp2_vram_dirty_8x8x8 = auto_malloc ( 0x100000 );
+	stv_vdp2_regs = auto_malloc(0x040000);
+	stv_vdp2_vram = auto_malloc(0x100000); /* actually we only need half of it since we don't emulate extra 4mbit ram cart. */
+	stv_vdp2_cram = auto_malloc(0x080000);
+	stv_vdp2_gfx_decode = auto_malloc(0x100000);
+	stv_vdp2_vram_dirty_8x8x4 = auto_malloc(0x100000);
+	stv_vdp2_vram_dirty_8x8x8 = auto_malloc(0x100000);
 
 	memset(stv_vdp2_regs, 0, 0x040000);
 	memset(stv_vdp2_vram, 0, 0x100000);
@@ -5487,9 +5159,9 @@ int stv_vdp2_start ( void )
 
 	stv_vdp2_render_rbg0 = 1;
 
-	memset( &stv_rbg_cache_data, 0, sizeof(stv_rbg_cache_data));
+	memset(&stv_rbg_cache_data, 0, sizeof(stv_rbg_cache_data));
 	stv_rbg_cache_data.is_cache_dirty = 3;
-	memset( &stv_vdp2_layer_data_placement, 0, sizeof(stv_vdp2_layer_data_placement));
+	memset(&stv_vdp2_layer_data_placement, 0, sizeof(stv_vdp2_layer_data_placement));
 
 	return 0;
 }
@@ -5497,9 +5169,9 @@ int stv_vdp2_start ( void )
 /**
  * Maybe we should move this to vidhrdw/stv.c
  */
-VIDEO_START( stv_vdp2 )
+VIDEO_START(stv_vdp2)
 {
-	stv_vdp2_roz_bitmap[0] =  stv_vdp2_roz_bitmap[1] = NULL;
+	stv_vdp2_roz_bitmap[0] = stv_vdp2_roz_bitmap[1] = NULL;
 	stv_vdp2_start();
 	stv_vdp1_start();
 	debug.l_en = 0xff;
@@ -5511,87 +5183,110 @@ VIDEO_START( stv_vdp2 )
 
 static void stv_vdp2_dynamic_res_change()
 {
-	static UINT16 horz,vert;
+	static UINT16 horz, vert;
 
-	switch( STV_VDP2_VRES & 3 )
-	{
-		case 0: vert = 224; break;
-		case 1: vert = 240; break;
-		case 2: vert = 256; break;
-		case 3:
-			if(LOG_VDP2) logerror("WARNING: V Res setting (3) not allowed!\n");
-			vert = 256;
-			break;
+	switch (STV_VDP2_VRES & 3) {
+	case 0 : vert = 224; break;
+	case 1 : vert = 240; break;
+	case 2 : vert = 256; break;
+	case 3 :
+		if (LOG_VDP2) logerror("WARNING: V Res setting (3) not allowed!\n");
+		vert = 256;
+		break;
 	}
 
 	/* Double-density interlace mode,doubles the vertical res */
-	if((STV_VDP2_LSMD & 3) == 3) { vert*=2;  }
+	if ((STV_VDP2_LSMD & 3) == 3) {
+		vert *= 2;
+	}
 
-	switch( STV_VDP2_HRES & 7 )
-	{
-		case 0: horz = 320; break;
-		case 1: horz = 352; break;
-		case 2: horz = 640; break;
-		case 3: horz = 704; break;
-		/*
+	switch (STV_VDP2_HRES & 7) {
+	case 0 : horz = 320; break;
+	case 1 : horz = 352; break;
+	case 2 : horz = 640; break;
+	case 3 : horz = 704; break;
+	/*
 		 * Exclusive modes,they sets the Vertical Resolution without considering the
 		 *   VRES register.
 		 */
-		case 4: horz = 320; vert = 480; break;
-		case 5: horz = 352; vert = 480; break;
-		case 6: horz = 640; vert = 480; break;
-		case 7: horz = 704; vert = 480; break;
+	case 4 : horz = 320; vert = 480; break;
+	case 5 : horz = 352; vert = 480; break;
+	case 6 : horz = 640; vert = 480; break;
+	case 7 : horz = 704; vert = 480; break;
 	}
 
-	set_visible_area(0*8, horz-1,0*8, vert-1);
+	set_visible_area(0 * 8, horz - 1, 0 * 8, vert - 1);
 }
 
 /* This is for calculating the rgb brightness */
 /**
  * TODO: Optimize this...
  */
-static void	stv_vdp2_fade_effects()
+static void stv_vdp2_fade_effects()
 {
 	/*
 	 * Note:We have to use temporary storages because palette_get_color must use
 	 * variables setted with unsigned int8
 	 */
-	INT16 t_r,t_g,t_b;
-	UINT8 r,g,b;
+	INT16 t_r, t_g, t_b;
+	UINT8 r, g, b;
 	int i;
-	for(i=0;i<2048;i++)
-	{
+	for (i = 0; i < 2048; i++) {
 		/* Fade A */
 		palette_get_color(i, &r, &g, &b);
 		t_r = (STV_VDP2_COAR & 0x100) ? (r - (0x100 - (STV_VDP2_COAR & 0xff))) : ((STV_VDP2_COAR & 0xff) + r);
 		t_g = (STV_VDP2_COAG & 0x100) ? (g - (0x100 - (STV_VDP2_COAG & 0xff))) : ((STV_VDP2_COAG & 0xff) + g);
 		t_b = (STV_VDP2_COAB & 0x100) ? (b - (0x100 - (STV_VDP2_COAB & 0xff))) : ((STV_VDP2_COAB & 0xff) + b);
-		if(t_r < 0) 	{ t_r = 0; }
-		if(t_r > 0xff) 	{ t_r = 0xff; }
-		if(t_g < 0) 	{ t_g = 0; }
-		if(t_g > 0xff) 	{ t_g = 0xff; }
-		if(t_b < 0) 	{ t_b = 0; }
-		if(t_b > 0xff) 	{ t_b = 0xff; }
+		if (t_r < 0) {
+			t_r = 0;
+		}
+		if (t_r > 0xff) {
+			t_r = 0xff;
+		}
+		if (t_g < 0) {
+			t_g = 0;
+		}
+		if (t_g > 0xff) {
+			t_g = 0xff;
+		}
+		if (t_b < 0) {
+			t_b = 0;
+		}
+		if (t_b > 0xff) {
+			t_b = 0xff;
+		}
 		r = t_r;
 		g = t_g;
 		b = t_b;
-		palette_set_color(i+(2048*1),r,g,b);
+		palette_set_color(i + (2048 * 1), r, g, b);
 
 		/* Fade B */
 		palette_get_color(i, &r, &g, &b);
 		t_r = (STV_VDP2_COBR & 0x100) ? (r - (0xff - (STV_VDP2_COBR & 0xff))) : ((STV_VDP2_COBR & 0xff) + r);
 		t_g = (STV_VDP2_COBG & 0x100) ? (g - (0xff - (STV_VDP2_COBG & 0xff))) : ((STV_VDP2_COBG & 0xff) + g);
 		t_b = (STV_VDP2_COBB & 0x100) ? (b - (0xff - (STV_VDP2_COBB & 0xff))) : ((STV_VDP2_COBB & 0xff) + b);
-		if(t_r < 0) 	{ t_r = 0; }
-		if(t_r > 0xff) 	{ t_r = 0xff; }
-		if(t_g < 0) 	{ t_g = 0; }
-		if(t_g > 0xff) 	{ t_g = 0xff; }
-		if(t_b < 0) 	{ t_b = 0; }
-		if(t_b > 0xff) 	{ t_b = 0xff; }
+		if (t_r < 0) {
+			t_r = 0;
+		}
+		if (t_r > 0xff) {
+			t_r = 0xff;
+		}
+		if (t_g < 0) {
+			t_g = 0;
+		}
+		if (t_g > 0xff) {
+			t_g = 0xff;
+		}
+		if (t_b < 0) {
+			t_b = 0;
+		}
+		if (t_b > 0xff) {
+			t_b = 0xff;
+		}
 		r = t_r;
 		g = t_g;
 		b = t_b;
-		palette_set_color(i+(2048*2),r,g,b);
+		palette_set_color(i + (2048 * 2), r, g, b);
 	}
 }
 
@@ -5626,125 +5321,116 @@ static void	stv_vdp2_fade_effects()
  *     ---- ---x Window Logic
  *                   (0 = OR,1 = AND)
  */
-static void stv_vdp2_get_window0_coordinates(UINT16 *s_x, UINT16 *e_x, UINT16 *s_y, UINT16 *e_y)
+static void stv_vdp2_get_window0_coordinates(UINT16* s_x, UINT16* e_x, UINT16* s_y, UINT16* e_y)
 {
 	/* W0 */
- 	switch(STV_VDP2_LSMD & 3)
-	{
-		case 0:
-		case 1:
-		case 2:
-			*s_y = ((STV_VDP2_W0SY & 0x3ff) >> 0);
-			*e_y = ((STV_VDP2_W0EY & 0x3ff) >> 0);
-			break;
-		case 3:
-			*s_y = ((STV_VDP2_W0SY & 0x7ff) >> 0);
-			*e_y = ((STV_VDP2_W0EY & 0x7ff) >> 0);
-			break;
+	switch (STV_VDP2_LSMD & 3) {
+	case 0 :
+	case 1 :
+	case 2 :
+		*s_y = ((STV_VDP2_W0SY & 0x3ff) >> 0);
+		*e_y = ((STV_VDP2_W0EY & 0x3ff) >> 0);
+		break;
+	case 3 :
+		*s_y = ((STV_VDP2_W0SY & 0x7ff) >> 0);
+		*e_y = ((STV_VDP2_W0EY & 0x7ff) >> 0);
+		break;
 	}
-	switch(STV_VDP2_HRES & 6)
-	{
-		/* Normal */
-		case 0:
-			*s_x = ((STV_VDP2_W0SX & 0x3fe) >> 1);
-			*e_x = ((STV_VDP2_W0EX & 0x3fe) >> 1);
-			break;
-		/* Hi-Res */
-		case 2:
-			*s_x = ((STV_VDP2_W0SX & 0x3ff) >> 0);
-			*e_x = ((STV_VDP2_W0EX & 0x3ff) >> 0);
-			break;
-		/* Exclusive Normal */
-		case 4:
-			*s_x = ((STV_VDP2_W0SX & 0x1ff) >> 0);
-			*e_x = ((STV_VDP2_W0EX & 0x1ff) >> 0);
-			*s_y = ((STV_VDP2_W0SY & 0x3ff) >> 0);
-			*e_y = ((STV_VDP2_W0EY & 0x3ff) >> 0);
-			break;
-		/* Exclusive Hi-Res */
-		case 6:
-			*s_x = ((STV_VDP2_W0SX & 0x1ff) << 1);
-			*e_x = ((STV_VDP2_W0EX & 0x1ff) << 1);
-			*s_y = ((STV_VDP2_W0SY & 0x3ff) >> 0);
-			*e_y = ((STV_VDP2_W0EY & 0x3ff) >> 0);
-			break;
+	switch (STV_VDP2_HRES & 6) {
+	/* Normal */
+	case 0 :
+		*s_x = ((STV_VDP2_W0SX & 0x3fe) >> 1);
+		*e_x = ((STV_VDP2_W0EX & 0x3fe) >> 1);
+		break;
+	/* Hi-Res */
+	case 2 :
+		*s_x = ((STV_VDP2_W0SX & 0x3ff) >> 0);
+		*e_x = ((STV_VDP2_W0EX & 0x3ff) >> 0);
+		break;
+	/* Exclusive Normal */
+	case 4 :
+		*s_x = ((STV_VDP2_W0SX & 0x1ff) >> 0);
+		*e_x = ((STV_VDP2_W0EX & 0x1ff) >> 0);
+		*s_y = ((STV_VDP2_W0SY & 0x3ff) >> 0);
+		*e_y = ((STV_VDP2_W0EY & 0x3ff) >> 0);
+		break;
+	/* Exclusive Hi-Res */
+	case 6 :
+		*s_x = ((STV_VDP2_W0SX & 0x1ff) << 1);
+		*e_x = ((STV_VDP2_W0EX & 0x1ff) << 1);
+		*s_y = ((STV_VDP2_W0SY & 0x3ff) >> 0);
+		*e_y = ((STV_VDP2_W0EY & 0x3ff) >> 0);
+		break;
 	}
 }
 
-static void stv_vdp2_get_window1_coordinates(UINT16 *s_x, UINT16 *e_x, UINT16 *s_y, UINT16 *e_y)
+static void stv_vdp2_get_window1_coordinates(UINT16* s_x, UINT16* e_x, UINT16* s_y, UINT16* e_y)
 {
 	/* W1 */
-	switch(STV_VDP2_LSMD & 3)
-	{
-		case 0:
-		case 1:
-		case 2:
-			*s_y = ((STV_VDP2_W1SY & 0x3ff) >> 0);
-			*e_y = ((STV_VDP2_W1EY & 0x3ff) >> 0);
-			break;
-		case 3:
-			*s_y = ((STV_VDP2_W1SY & 0x3ff) >> 0);
-			*e_y = ((STV_VDP2_W1EY & 0x3ff) >> 0);
-			break;
+	switch (STV_VDP2_LSMD & 3) {
+	case 0 :
+	case 1 :
+	case 2 :
+		*s_y = ((STV_VDP2_W1SY & 0x3ff) >> 0);
+		*e_y = ((STV_VDP2_W1EY & 0x3ff) >> 0);
+		break;
+	case 3 :
+		*s_y = ((STV_VDP2_W1SY & 0x3ff) >> 0);
+		*e_y = ((STV_VDP2_W1EY & 0x3ff) >> 0);
+		break;
 	}
-	switch(STV_VDP2_HRES & 6)
-	{
-		/* Normal */
-		case 0:
-			*s_x = ((STV_VDP2_W1SX & 0x3fe) >> 1);
-			*e_x = ((STV_VDP2_W1EX & 0x3fe) >> 1);
-			break;
-		/* Hi-Res */
-		case 2:
-			*s_x = ((STV_VDP2_W1SX & 0x3ff) >> 0);
-			*e_x = ((STV_VDP2_W1EX & 0x3ff) >> 0);
-			break;
-		/* Exclusive Normal */
-		case 4:
-			*s_x = ((STV_VDP2_W1SX & 0x1ff) >> 0);
-			*e_x = ((STV_VDP2_W1EX & 0x1ff) >> 0);
-			*s_y = ((STV_VDP2_W1SY & 0x3ff) >> 0);
-			*e_y = ((STV_VDP2_W1EY & 0x3ff) >> 0);
-			break;
-		/* Exclusive Hi-Res */
-		case 6:
-			*s_x = ((STV_VDP2_W1SX & 0x1ff) << 1);
-			*e_x = ((STV_VDP2_W1EX & 0x1ff) << 1);
-			*s_y = ((STV_VDP2_W1SY & 0x3ff) >> 0);
-			*e_y = ((STV_VDP2_W1EY & 0x3ff) >> 0);
-			break;
+	switch (STV_VDP2_HRES & 6) {
+	/* Normal */
+	case 0 :
+		*s_x = ((STV_VDP2_W1SX & 0x3fe) >> 1);
+		*e_x = ((STV_VDP2_W1EX & 0x3fe) >> 1);
+		break;
+	/* Hi-Res */
+	case 2 :
+		*s_x = ((STV_VDP2_W1SX & 0x3ff) >> 0);
+		*e_x = ((STV_VDP2_W1EX & 0x3ff) >> 0);
+		break;
+	/* Exclusive Normal */
+	case 4 :
+		*s_x = ((STV_VDP2_W1SX & 0x1ff) >> 0);
+		*e_x = ((STV_VDP2_W1EX & 0x1ff) >> 0);
+		*s_y = ((STV_VDP2_W1SY & 0x3ff) >> 0);
+		*e_y = ((STV_VDP2_W1EY & 0x3ff) >> 0);
+		break;
+	/* Exclusive Hi-Res */
+	case 6 :
+		*s_x = ((STV_VDP2_W1SX & 0x1ff) << 1);
+		*e_x = ((STV_VDP2_W1EX & 0x1ff) << 1);
+		*s_y = ((STV_VDP2_W1SY & 0x3ff) >> 0);
+		*e_y = ((STV_VDP2_W1EY & 0x3ff) >> 0);
+		break;
 	}
 
 }
 
-static int stv_vdp2_window_process(int x,int y)
+static int stv_vdp2_window_process(int x, int y)
 {
-	static UINT16 s_x,e_x,s_y,e_y;
+	static UINT16 s_x, e_x, s_y, e_y;
 
 	if ((stv2_current_tilemap.window_control & 6) == 0)
 		return 0;
 
 	stv_vdp2_get_window0_coordinates(&s_x, &e_x, &s_y, &e_y);
 
-	if(stv2_current_tilemap.window_control & 2)
-	{
+	if (stv2_current_tilemap.window_control & 2) {
 		/* Outside Area */
-		if(stv2_current_tilemap.window_control & 0x10)
-		{
-			if(y < s_y || y > e_y)
+		if (stv2_current_tilemap.window_control & 0x10) {
+			if (y < s_y || y > e_y)
 				return 1;
-			else
-			{
-				if(x < s_x || x > e_x)
+			else {
+				if (x < s_x || x > e_x)
 					return 1;
 			}
 		}
 		/* Inside Area */
-		else
-		{
-			if(y > s_y && y < e_y)
-			{
-				if(x > s_x && x < e_x)
+		else {
+			if (y > s_y && y < e_y) {
+				if (x > s_x && x < e_x)
 					return 1;
 			}
 		}
@@ -5752,25 +5438,20 @@ static int stv_vdp2_window_process(int x,int y)
 
 	stv_vdp2_get_window1_coordinates(&s_x, &e_x, &s_y, &e_y);
 
-	if(stv2_current_tilemap.window_control & 4)
-	{
+	if (stv2_current_tilemap.window_control & 4) {
 		/* Outside Area */
-		if(stv2_current_tilemap.window_control & 0x20)
-		{
-			if(y < s_y || y > e_y)
+		if (stv2_current_tilemap.window_control & 0x20) {
+			if (y < s_y || y > e_y)
 				return 1;
-			else
-			{
-				if(x < s_x || x > e_x)
+			else {
+				if (x < s_x || x > e_x)
 					return 1;
 			}
 		}
 		/* Inside Area */
-		else
-		{
-			if(y > s_y && y < e_y)
-			{
-				if(x > s_x && x < e_x)
+		else {
+			if (y > s_y && y < e_y) {
+				if (x > s_x && x < e_x)
 					return 1;
 			}
 		}
@@ -5778,12 +5459,11 @@ static int stv_vdp2_window_process(int x,int y)
 	return 0;
 }
 
-static int stv_vdp2_apply_window_on_layer(rectangle *cliprect)
+static int stv_vdp2_apply_window_on_layer(rectangle* cliprect)
 {
-	UINT16 s_x,e_x,s_y,e_y;
+	UINT16 s_x, e_x, s_y, e_y;
 
-	if ( stv2_current_tilemap.window_control == 0x12 )
-	{
+	if (stv2_current_tilemap.window_control == 0x12) {
 		/* w0, transparent outside supported */
 		stv_vdp2_get_window0_coordinates(&s_x, &e_x, &s_y, &e_y);
 
@@ -5793,9 +5473,7 @@ static int stv_vdp2_apply_window_on_layer(rectangle *cliprect)
 		cliprect->max_y = e_y;
 
 		return 1;
-	}
-	else if ( stv2_current_tilemap.window_control == 0x24 )
-	{
+	} else if (stv2_current_tilemap.window_control == 0x24) {
 		/* w1, transparent outside supported */
 		stv_vdp2_get_window1_coordinates(&s_x, &e_x, &s_y, &e_y);
 
@@ -5805,55 +5483,52 @@ static int stv_vdp2_apply_window_on_layer(rectangle *cliprect)
 		cliprect->max_y = e_y;
 
 		return 1;
-	}
-	else
-	{
+	} else {
 		return 0;
 	}
 }
 
 /* VDP1 Framebuffer handling */
-extern UINT16	**stv_framebuffer_display_lines;
-extern int		 stv_framebuffer_width;
-extern int		 stv_framebuffer_height;
-extern int		 stv_framebuffer_double_interlace;
-extern int       stv_framebuffer_mode;
-extern UINT32 *stv_vdp1_regs;
+extern UINT16** stv_framebuffer_display_lines;
+extern int stv_framebuffer_width;
+extern int stv_framebuffer_height;
+extern int stv_framebuffer_double_interlace;
+extern int stv_framebuffer_mode;
+extern UINT32* stv_vdp1_regs;
 
-static int		stv_sprite_priorities_used[8];
-static int		stv_sprite_priorities_usage_valid;
-static UINT8	stv_sprite_priorities_in_fb_line[512][8];
+static int stv_sprite_priorities_used[8];
+static int stv_sprite_priorities_usage_valid;
+static UINT8 stv_sprite_priorities_in_fb_line[512][8];
 
-
-void stv_vdp2_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect, UINT8 pri)
+void stv_vdp2_drawsprites(mame_bitmap* bitmap, const rectangle* cliprect, UINT8 pri)
 {
-	int x,y,r,g,b;
+	int x, y, r, g, b;
 	int i;
 	UINT16 pix;
-	UINT16 *framebuffer_line;
-	UINT16 *bitmap_line, *bitmap_line2 = NULL;
-	UINT8  interlace_framebuffer;
-	UINT8  double_x;
+	UINT16* framebuffer_line;
+	UINT16* bitmap_line, * bitmap_line2 = NULL;
+	UINT8 interlace_framebuffer;
+	UINT8 double_x;
 	static const UINT16 sprite_colormask_table[] = { 0x07ff, 0x07ff, 0x07ff, 0x07ff, 0x03ff, 0x07ff, 0x03ff, 0x01ff,
-										0x007f, 0x003f, 0x003f, 0x003f, 0x0ff, 0x0ff, 0x0ff, 0x0ff };
+							 0x007f, 0x003f, 0x003f, 0x003f, 0x0ff, 0x0ff, 0x0ff, 0x0ff };
 	static const UINT16 priority_shift_table[] = { 14, 13, 14, 13, 13, 12, 12, 12, 7, 7, 6, 0, 7, 7, 6, 0 };
-	static const UINT16 priority_mask_table[]  = {  3,  7,  1,  3,  3,  7,  7,  7, 1, 1, 3, 0, 1, 1, 3, 0 };
-	static const UINT16 ccrr_shift_table[] =	 { 11, 11, 11, 11, 10, 11, 10,  9, 0, 6, 0, 6, 0, 6, 0, 6 };
-	static const UINT16 ccrr_mask_table[] =	     {  7,  3,  7,  3,  7,  1,  3,  7, 0, 1, 0, 3, 0, 1, 0, 3 };
+	static const UINT16 priority_mask_table[] = { 3, 7, 1, 3, 3, 7, 7, 7, 1, 1, 3, 0, 1, 1, 3, 0 };
+	static const UINT16 ccrr_shift_table[] = { 11, 11, 11, 11, 10, 11, 10, 9, 0, 6, 0, 6, 0, 6, 0, 6 };
+	static const UINT16 ccrr_mask_table[] = { 7, 3, 7, 3, 7, 1, 3, 7, 0, 1, 0, 3, 0, 1, 0, 3 };
 	UINT16 alpha_enabled;
 
 	int sprite_type;
 	int sprite_colormask;
 	int color_offset_pal;
 	UINT16 sprite_priority_shift, sprite_priority_mask, sprite_ccrr_shift, sprite_ccrr_mask;
-	UINT8	priority;
-	UINT8	ccr = 0;
+	UINT8 priority;
+	UINT8 ccr = 0;
 	UINT8 sprite_priorities[8];
 	UINT8 sprite_ccr[8];
-	int		sprite_color_mode = STV_VDP2_SPCLMD;
+	int sprite_color_mode = STV_VDP2_SPCLMD;
 	rectangle mycliprect;
 
-	if ( (stv_sprite_priorities_usage_valid == 1) && (stv_sprite_priorities_used[pri] == 0) )
+	if ((stv_sprite_priorities_usage_valid == 1) && (stv_sprite_priorities_used[pri] == 0))
 		return;
 
 	sprite_priorities[0] = STV_VDP2_S0PRIN;
@@ -5881,38 +5556,34 @@ void stv_vdp2_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect, UINT8 
 	sprite_ccrr_shift = ccrr_shift_table[sprite_type];
 	sprite_ccrr_mask = ccrr_mask_table[sprite_type];
 
-	for ( i = 0; i < (sprite_priority_mask+1); i++ ) if ( sprite_priorities[i] == pri ) break;
-	if ( i == (sprite_priority_mask+1) ) return;
+	for ( i = 0; i < (sprite_priority_mask + 1); i++ ) if (sprite_priorities[i] == pri) break;
+	if (i == (sprite_priority_mask + 1)) return;
 
 	/* color offset (RGB brightness) */
 	color_offset_pal = 0;
-	if ( STV_VDP2_SPCOEN )
-	{
-		if ( STV_VDP2_SPCOSL == 0 )
-		{ color_offset_pal = 2048; }
-		else
-		{ color_offset_pal = 2048*2; }
+	if (STV_VDP2_SPCOEN) {
+		if (STV_VDP2_SPCOSL == 0) {
+			color_offset_pal = 2048;
+		} else {
+			color_offset_pal = 2048 * 2;
+		}
 	}
 
 	/* color calculation (alpha blending) */
-	if ( STV_VDP2_SPCCEN )
-	{
+	if (STV_VDP2_SPCCEN) {
 		alpha_enabled = 0;
-		switch( STV_VDP2_SPCCCS )
-		{
-			case 0x0: if ( pri <= STV_VDP2_SPCCN ) alpha_enabled = 1; break;
-			case 0x1: if ( pri == STV_VDP2_SPCCN ) alpha_enabled = 1; break;
-			case 0x2: if ( pri >= STV_VDP2_SPCCN ) alpha_enabled = 1; break;
-			case 0x3: /* MSBON */ break;
+		switch (STV_VDP2_SPCCCS) {
+		case 0x0 : if (pri <= STV_VDP2_SPCCN) alpha_enabled = 1; break;
+		case 0x1 : if (pri == STV_VDP2_SPCCN) alpha_enabled = 1; break;
+		case 0x2 : if (pri >= STV_VDP2_SPCCN) alpha_enabled = 1; break;
+		case 0x3 : /* MSBON */ break;
 		}
-	}
-	else
-	{
+	} else {
 		alpha_enabled = 0;
 	}
 
 	/* framebuffer interlace */
-	if ( (STV_VDP2_LSMD == 2 || STV_VDP2_LSMD == 3) && stv_framebuffer_double_interlace == 0 )
+	if ((STV_VDP2_LSMD == 2 || STV_VDP2_LSMD == 3) && stv_framebuffer_double_interlace == 0)
 		interlace_framebuffer = 1;
 	else
 		interlace_framebuffer = 0;
@@ -5928,73 +5599,61 @@ void stv_vdp2_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect, UINT8 
 
 	/* window control */
 	stv2_current_tilemap.window_control = (STV_VDP2_SPLOG * 0x01) |
-										  (STV_VDP2_SPW0E * 0x02) |
-										  (STV_VDP2_SPW1E * 0x04) |
-										  (STV_VDP2_SPSWE * 0x08) |
-										  (STV_VDP2_SPW0A * 0x10) |
-										  (STV_VDP2_SPW1A * 0x20) |
-										  (STV_VDP2_SPSWA * 0x40);
+		(STV_VDP2_SPW0E * 0x02) |
+		(STV_VDP2_SPW1E * 0x04) |
+		(STV_VDP2_SPSWE * 0x08) |
+		(STV_VDP2_SPW0A * 0x10) |
+		(STV_VDP2_SPW1A * 0x20) |
+		(STV_VDP2_SPSWA * 0x40);
 	mycliprect.min_x = cliprect->min_x;
 	mycliprect.max_x = cliprect->max_x;
 	mycliprect.min_y = cliprect->min_y;
 	mycliprect.max_y = cliprect->max_y;
 	stv_vdp2_apply_window_on_layer(&mycliprect);
 
-	if (interlace_framebuffer == 0 && double_x == 0 )
-	{
-		if ( alpha_enabled == 0 )
-		{
-			for ( y = mycliprect.min_y; y <= mycliprect.max_y; y++ )
-			{
-				if ( stv_sprite_priorities_usage_valid )
+	if (interlace_framebuffer == 0 && double_x == 0) {
+		if (alpha_enabled == 0) {
+			for ( y = mycliprect.min_y; y <= mycliprect.max_y; y++ ) {
+				if (stv_sprite_priorities_usage_valid)
 					if (stv_sprite_priorities_in_fb_line[y][pri] == 0)
 						continue;
 
 				framebuffer_line = stv_framebuffer_display_lines[y];
 				bitmap_line = (UINT16*)bitmap->line[y];
 
-				for ( x = mycliprect.min_x; x <= mycliprect.max_x; x++ )
-				{
+				for ( x = mycliprect.min_x; x <= mycliprect.max_x; x++ ) {
 					pix = framebuffer_line[x];
-					if ( (pix & 0x8000) && sprite_color_mode)
-					{
-						if ( sprite_priorities[0] != pri )
-						{
+					if ((pix & 0x8000) && sprite_color_mode) {
+						if (sprite_priorities[0] != pri) {
 							stv_sprite_priorities_used[sprite_priorities[0]] = 1;
 							stv_sprite_priorities_in_fb_line[y][sprite_priorities[0]] = 1;
 							continue;
-						};
+						}
+						;
 						b = (pix & 0x7c00) >> 10;
 						g = (pix & 0x03e0) >> 5;
 						r = (pix & 0x1f);
-						if ( color_offset_pal )
-						{
-							stv_vdp2_compute_color_offset_RGB555( &r, &g, &b, STV_VDP2_SPCOSL );
+						if (color_offset_pal) {
+							stv_vdp2_compute_color_offset_RGB555(&r, &g, &b, STV_VDP2_SPCOSL);
 						}
 						bitmap_line[x] = b | g << 5 | r << 10;
-					}
-					else
-					{
+					} else {
 						priority = sprite_priorities[(pix >> sprite_priority_shift) & sprite_priority_mask];
-						if ( priority != pri )
-						{
+						if (priority != pri) {
 							stv_sprite_priorities_used[priority] = 1;
 							stv_sprite_priorities_in_fb_line[y][priority] = 1;
 							continue;
-						};
+						}
+						;
 
 						pix &= sprite_colormask;
-						if ( pix == (sprite_colormask - 1) )
-						{
+						if (pix == (sprite_colormask - 1)) {
 							/* shadow - in reality, we should check from what layer pixel beneath comes... */
-							if ( STV_VDP2_SDCTL & 0x3f )
-							{
+							if (STV_VDP2_SDCTL & 0x3f) {
 								bitmap_line[x] = (bitmap_line[x] & ~0x421) >> 1;
 							}
 							/* note that when shadows are disabled, "shadow" palette entries are not drawn */
-						}
-						else if ( pix )
-						{
+						} else if (pix) {
 							pix += (STV_VDP2_SPCAOS << 8);
 							pix &= 0x7ff;
 							pix += color_offset_pal;
@@ -6003,68 +5662,57 @@ void stv_vdp2_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect, UINT8 
 					}
 				}
 			}
-		}
-		else /* alpha_enabled == 1 */
-		{
-			for ( y = mycliprect.min_y; y <= mycliprect.max_y; y++ )
-			{
-				if ( stv_sprite_priorities_usage_valid )
+		} else { /* alpha_enabled == 1 */
+			for ( y = mycliprect.min_y; y <= mycliprect.max_y; y++ ) {
+				if (stv_sprite_priorities_usage_valid)
 					if (stv_sprite_priorities_in_fb_line[y][pri] == 0)
 						continue;
 
 				framebuffer_line = stv_framebuffer_display_lines[y];
 				bitmap_line = (UINT16*)bitmap->line[y];
 
-				for ( x = mycliprect.min_x; x <= mycliprect.max_x; x++ )
-				{
+				for ( x = mycliprect.min_x; x <= mycliprect.max_x; x++ ) {
 					pix = framebuffer_line[x];
-					if ( (pix & 0x8000) && sprite_color_mode)
-					{
-						if ( sprite_priorities[0] != pri )
-						{
+					if ((pix & 0x8000) && sprite_color_mode) {
+						if (sprite_priorities[0] != pri) {
 							stv_sprite_priorities_used[sprite_priorities[0]] = 1;
 							stv_sprite_priorities_in_fb_line[y][sprite_priorities[0]] = 1;
 							continue;
-						};
+						}
+						;
 
 						b = (pix & 0x7c00) >> 10;
 						g = (pix & 0x03e0) >> 5;
 						r = (pix & 0x1f);
-						if ( color_offset_pal )
-						{
-							stv_vdp2_compute_color_offset_RGB555( &r, &g, &b, STV_VDP2_SPCOSL );
+						if (color_offset_pal) {
+							stv_vdp2_compute_color_offset_RGB555(&r, &g, &b, STV_VDP2_SPCOSL);
 						}
 						ccr = sprite_ccr[0];
-						bitmap_line[x] = alpha_blend_r16( bitmap_line[x], b | g << 5 | r << 10, ((UINT16)(0x1f-ccr)*0xff)/0x1f);
-					}
-					else
-					{
+						bitmap_line[x] = alpha_blend_r16(bitmap_line[x], b | g << 5 | r << 10, ((UINT16)(0x1f - ccr) * 0xff) / 0x1f);
+					} else {
 						priority = sprite_priorities[(pix >> sprite_priority_shift) & sprite_priority_mask];
-						if ( priority != pri )
-						{
+						if (priority != pri) {
 							stv_sprite_priorities_used[priority] = 1;
 							stv_sprite_priorities_in_fb_line[y][priority] = 1;
 							continue;
-						};
+						}
+						;
 
 						ccr = sprite_ccr[ (pix >> sprite_ccrr_shift) & sprite_ccrr_mask ];
 
 						pix &= sprite_colormask;
-						if ( pix == (sprite_colormask - 1) )
-						{
+						if (pix == (sprite_colormask - 1)) {
 							/* shadow - in reality, we should check from what layer pixel beneath comes... */
-							if ( STV_VDP2_SDCTL & 0x3f )
-							{
+							if (STV_VDP2_SDCTL & 0x3f) {
 								bitmap_line[x] = (bitmap_line[x] & ~0x421) >> 1;
 							}
 							/* note that when shadows are disabled, "shadow" palette entries are not drawn */
-						} else if ( pix )
-						{
+						} else if (pix) {
 							pix += (STV_VDP2_SPCAOS << 8);
 							pix &= 0x7ff;
 							pix += color_offset_pal;
-							if ( ccr > 0 )
-								bitmap_line[x] = alpha_blend_r16( bitmap_line[x], Machine->pens[pix], ((UINT16)(0x1f-ccr)*0xff)/0x1f );
+							if (ccr > 0)
+								bitmap_line[x] = alpha_blend_r16(bitmap_line[x], Machine->pens[pix], ((UINT16)(0x1f - ccr) * 0xff) / 0x1f);
 							else
 								bitmap_line[x] = Machine->pens[pix];
 						}
@@ -6072,132 +5720,100 @@ void stv_vdp2_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect, UINT8 
 				}
 			}
 		}
-	}
-	else
-	{
-		for ( y = mycliprect.min_y; y <= mycliprect.max_y; y++ )
-		{
-			if ( stv_sprite_priorities_usage_valid )
+	} else {
+		for ( y = mycliprect.min_y; y <= mycliprect.max_y; y++ ) {
+			if (stv_sprite_priorities_usage_valid)
 				if (stv_sprite_priorities_in_fb_line[y][pri] == 0)
 					continue;
 
 			framebuffer_line = stv_framebuffer_display_lines[y];
-			if ( interlace_framebuffer == 0 )
-			{
+			if (interlace_framebuffer == 0) {
 				bitmap_line = (UINT16*)bitmap->line[y];
-			}
-			else
-			{
-				bitmap_line = (UINT16*)bitmap->line[2*y];
-				bitmap_line2 = (UINT16*)bitmap->line[2*y + 1];
+			} else {
+				bitmap_line = (UINT16*)bitmap->line[2 * y];
+				bitmap_line2 = (UINT16*)bitmap->line[2 * y + 1];
 			}
 
-			for ( x = mycliprect.min_x; double_x ? x <= ((mycliprect.max_x)/2) : (x <= mycliprect.max_x); x++ )
-			{
+			for ( x = mycliprect.min_x; double_x ? x <= ((mycliprect.max_x) / 2) : (x <= mycliprect.max_x); x++ ) {
 				pix = framebuffer_line[x];
-				if ( (pix & 0x8000) && sprite_color_mode)
-				{
-					if ( sprite_priorities[0] != pri )
-					{
+				if ((pix & 0x8000) && sprite_color_mode) {
+					if (sprite_priorities[0] != pri) {
 						stv_sprite_priorities_used[sprite_priorities[0]] = 1;
 						stv_sprite_priorities_in_fb_line[y][sprite_priorities[0]] = 1;
 						continue;
-					};
+					}
+					;
 					b = (pix & 0x7c00) >> 10;
 					g = (pix & 0x03e0) >> 5;
 					r = (pix & 0x1f);
-					if ( color_offset_pal )
-					{
-						stv_vdp2_compute_color_offset_RGB555( &r, &g, &b, STV_VDP2_SPCOSL );
+					if (color_offset_pal) {
+						stv_vdp2_compute_color_offset_RGB555(&r, &g, &b, STV_VDP2_SPCOSL);
 					}
-					if ( alpha_enabled == 0 )
-					{
-						if(double_x)
-						{
-							bitmap_line[x*2] = b | g << 5 | r << 10;
-							if ( interlace_framebuffer == 1 ) bitmap_line2[x*2] = b | g << 5 | r << 10;
-							bitmap_line[x*2+1] = b | g << 5 | r << 10;
-							if ( interlace_framebuffer == 1 ) bitmap_line2[x*2+1] = b | g << 5 | r << 10;
-						}
-						else
-						{
+					if (alpha_enabled == 0) {
+						if (double_x) {
+							bitmap_line[x * 2] = b | g << 5 | r << 10;
+							if (interlace_framebuffer == 1) bitmap_line2[x * 2] = b | g << 5 | r << 10;
+							bitmap_line[x * 2 + 1] = b | g << 5 | r << 10;
+							if (interlace_framebuffer == 1) bitmap_line2[x * 2 + 1] = b | g << 5 | r << 10;
+						} else {
 							bitmap_line[x] = b | g << 5 | r << 10;
-							if ( interlace_framebuffer == 1 ) bitmap_line2[x] = b | g << 5 | r << 10;
+							if (interlace_framebuffer == 1) bitmap_line2[x] = b | g << 5 | r << 10;
 						}
-					}
-					else
-					{
+					} else {
 						ccr = sprite_ccr[0];
 
-						if(double_x)
-						{
-							bitmap_line[x*2] = alpha_blend_r16( bitmap_line[x*2], b | g << 5 | r << 10, ((UINT16)(0x1f-ccr)*0xff)/0x1f );
-							if ( interlace_framebuffer == 1 ) bitmap_line2[x*2] = alpha_blend_r16( bitmap_line2[x*2], b | g << 5 | r << 10, ((UINT16)(0x1f-ccr)*0xff)/0x1f );
-							bitmap_line[x*2+1] = alpha_blend_r16( bitmap_line[x*2+1], b | g << 5 | r << 10, ((UINT16)(0x1f-ccr)*0xff)/0x1f );
-							if ( interlace_framebuffer == 1 ) bitmap_line2[x*2+1] = alpha_blend_r16( bitmap_line2[x*2+1], b | g << 5 | r << 10, ((UINT16)(0x1f-ccr)*0xff)/0x1f);
-						}
-						else
-						{
-							bitmap_line[x] = alpha_blend_r16( bitmap_line[x], b | g << 5 | r << 10, ((UINT16)(0x1f-ccr)*0xff)/0x1f);
-							if ( interlace_framebuffer == 1 ) bitmap_line2[x] = alpha_blend_r16( bitmap_line2[x], b | g << 5 | r << 10, ((UINT16)(0x1f-ccr)*0xff)/0x1f);
+						if (double_x) {
+							bitmap_line[x * 2] = alpha_blend_r16(bitmap_line[x * 2], b | g << 5 | r << 10, ((UINT16)(0x1f - ccr) * 0xff) / 0x1f);
+							if (interlace_framebuffer == 1) bitmap_line2[x * 2] = alpha_blend_r16(bitmap_line2[x * 2], b | g << 5 | r << 10, ((UINT16)(0x1f - ccr) * 0xff) / 0x1f);
+							bitmap_line[x * 2 + 1] = alpha_blend_r16(bitmap_line[x * 2 + 1], b | g << 5 | r << 10, ((UINT16)(0x1f - ccr) * 0xff) / 0x1f);
+							if (interlace_framebuffer == 1) bitmap_line2[x * 2 + 1] = alpha_blend_r16(bitmap_line2[x * 2 + 1], b | g << 5 | r << 10, ((UINT16)(0x1f - ccr) * 0xff) / 0x1f);
+						} else {
+							bitmap_line[x] = alpha_blend_r16(bitmap_line[x], b | g << 5 | r << 10, ((UINT16)(0x1f - ccr) * 0xff) / 0x1f);
+							if (interlace_framebuffer == 1) bitmap_line2[x] = alpha_blend_r16(bitmap_line2[x], b | g << 5 | r << 10, ((UINT16)(0x1f - ccr) * 0xff) / 0x1f);
 						}
 					}
-				}
-				else
-				{
+				} else {
 					priority = sprite_priorities[(pix >> sprite_priority_shift) & sprite_priority_mask];
-					if ( priority != pri )
-					{
+					if (priority != pri) {
 						stv_sprite_priorities_used[priority] = 1;
 						stv_sprite_priorities_in_fb_line[y][priority] = 1;
 						continue;
-					};
+					}
+					;
 
-					if ( alpha_enabled )
+					if (alpha_enabled)
 						ccr = sprite_ccr[ (pix >> sprite_ccrr_shift) & sprite_ccrr_mask ];
 
 					pix &= sprite_colormask;
-					if ( pix == (sprite_colormask - 1) )
-					{
+					if (pix == (sprite_colormask - 1)) {
 						/* shadow - in reality, we should check from what layer pixel beneath comes... */
-						if ( STV_VDP2_SDCTL & 0x3f )
-						{
+						if (STV_VDP2_SDCTL & 0x3f) {
 							bitmap_line[x] = (bitmap_line[x] & ~0x421) >> 1;
 						}
 						/* note that when shadows are disabled, "shadow" palette entries are not drawn */
-					} else if ( pix )
-					{
+					} else if (pix) {
 						pix += (STV_VDP2_SPCAOS << 8);
 						pix &= 0x7ff;
 						pix += color_offset_pal;
-						if ( alpha_enabled == 0 )
-						{
-							if(double_x)
-							{
-								bitmap_line[x*2] = Machine->pens[ pix ];
-								if ( interlace_framebuffer == 1 ) bitmap_line2[x*2] = Machine->pens[ pix ];
-								bitmap_line[x*2+1] = Machine->pens[ pix ];
-								if ( interlace_framebuffer == 1 ) bitmap_line2[x*2+1] = Machine->pens[ pix ];
-							}
-							else
-							{
+						if (alpha_enabled == 0) {
+							if (double_x) {
+								bitmap_line[x * 2] = Machine->pens[ pix ];
+								if (interlace_framebuffer == 1) bitmap_line2[x * 2] = Machine->pens[ pix ];
+								bitmap_line[x * 2 + 1] = Machine->pens[ pix ];
+								if (interlace_framebuffer == 1) bitmap_line2[x * 2 + 1] = Machine->pens[ pix ];
+							} else {
 								bitmap_line[x] = Machine->pens[ pix ];
-								if ( interlace_framebuffer == 1 ) bitmap_line2[x] = Machine->pens[ pix ];
+								if (interlace_framebuffer == 1) bitmap_line2[x] = Machine->pens[ pix ];
 							}
-						}
-						else
-						{
-							if(double_x)
-							{
-								bitmap_line[x*2] = alpha_blend_r16( bitmap_line[x*2], Machine->pens[pix], ((UINT16)(0x1f-ccr)*0xff)/0x1f );
-								if ( interlace_framebuffer == 1 ) bitmap_line2[x*2] = alpha_blend_r16( bitmap_line2[x], Machine->pens[pix], ((UINT16)(0x1f-ccr)*0xff)/0x1f );
-								bitmap_line[x*2+1] = alpha_blend_r16( bitmap_line[x*2+1], Machine->pens[pix], ((UINT16)(0x1f-ccr)*0xff)/0x1f );
-								if ( interlace_framebuffer == 1 ) bitmap_line2[x*2+1] = alpha_blend_r16( bitmap_line2[x], Machine->pens[pix], ((UINT16)(0x1f-ccr)*0xff)/0x1f );
-							}
-							else
-							{
-								bitmap_line[x] = alpha_blend_r16( bitmap_line[x], Machine->pens[pix], ((UINT16)(0x1f-ccr)*0xff)/0x1f );
-								if ( interlace_framebuffer == 1 ) bitmap_line2[x] = alpha_blend_r16( bitmap_line2[x], Machine->pens[pix], ((UINT16)(0x1f-ccr)*0xff)/0x1f );
+						} else {
+							if (double_x) {
+								bitmap_line[x * 2] = alpha_blend_r16(bitmap_line[x * 2], Machine->pens[pix], ((UINT16)(0x1f - ccr) * 0xff) / 0x1f);
+								if (interlace_framebuffer == 1) bitmap_line2[x * 2] = alpha_blend_r16(bitmap_line2[x], Machine->pens[pix], ((UINT16)(0x1f - ccr) * 0xff) / 0x1f);
+								bitmap_line[x * 2 + 1] = alpha_blend_r16(bitmap_line[x * 2 + 1], Machine->pens[pix], ((UINT16)(0x1f - ccr) * 0xff) / 0x1f);
+								if (interlace_framebuffer == 1) bitmap_line2[x * 2 + 1] = alpha_blend_r16(bitmap_line2[x], Machine->pens[pix], ((UINT16)(0x1f - ccr) * 0xff) / 0x1f);
+							} else {
+								bitmap_line[x] = alpha_blend_r16(bitmap_line[x], Machine->pens[pix], ((UINT16)(0x1f - ccr) * 0xff) / 0x1f);
+								if (interlace_framebuffer == 1) bitmap_line2[x] = alpha_blend_r16(bitmap_line2[x], Machine->pens[pix], ((UINT16)(0x1f - ccr) * 0xff) / 0x1f);
 							}
 						}
 					}
@@ -6209,154 +5825,141 @@ void stv_vdp2_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect, UINT8 
 	stv_sprite_priorities_usage_valid = 1;
 }
 
-extern UINT32 *stv_vdp1_vram;
+extern UINT32* stv_vdp1_vram;
 
-VIDEO_UPDATE( stv_vdp2 )
+VIDEO_UPDATE(stv_vdp2)
 {
 	static UINT8 pri;
 
 	stv_vdp2_dynamic_res_change();
 
-	video_update_vdp1(bitmap,cliprect);
+	video_update_vdp1(bitmap, cliprect);
 
 	stv_vdp2_fade_effects();
 
-	stv_vdp2_draw_back(bitmap,cliprect);
+	stv_vdp2_draw_back(bitmap, cliprect);
 
-	#ifdef MAME_DEBUG
-	if(code_pressed_memory(KEYCODE_T))
-	{
-		debug.l_en^=1;
-		ui_popup("NBG3 %sabled",debug.l_en & 1 ? "en" : "dis");
+#ifdef MAME_DEBUG
+	if (code_pressed_memory(KEYCODE_T)) {
+		debug.l_en ^= 1;
+		ui_popup("NBG3 %sabled", debug.l_en & 1 ? "en" : "dis");
 	}
-	if(code_pressed_memory(KEYCODE_Y))
-	{
-		debug.l_en^=2;
-		ui_popup("NBG2 %sabled",debug.l_en & 2 ? "en" : "dis");
+	if (code_pressed_memory(KEYCODE_Y)) {
+		debug.l_en ^= 2;
+		ui_popup("NBG2 %sabled", debug.l_en & 2 ? "en" : "dis");
 	}
-	if(code_pressed_memory(KEYCODE_U))
-	{
-		debug.l_en^=4;
-		ui_popup("NBG1 %sabled",debug.l_en & 4 ? "en" : "dis");
+	if (code_pressed_memory(KEYCODE_U)) {
+		debug.l_en ^= 4;
+		ui_popup("NBG1 %sabled", debug.l_en & 4 ? "en" : "dis");
 	}
-	if(code_pressed_memory(KEYCODE_I))
-	{
-		debug.l_en^=8;
-		ui_popup("NBG0 %sabled",debug.l_en & 8 ? "en" : "dis");
+	if (code_pressed_memory(KEYCODE_I)) {
+		debug.l_en ^= 8;
+		ui_popup("NBG0 %sabled", debug.l_en & 8 ? "en" : "dis");
 	}
-	if(code_pressed_memory(KEYCODE_K))
-	{
-		debug.l_en^=0x10;
-		ui_popup("RBG0 %sabled",debug.l_en & 0x10 ? "en" : "dis");
+	if (code_pressed_memory(KEYCODE_K)) {
+		debug.l_en ^= 0x10;
+		ui_popup("RBG0 %sabled", debug.l_en & 0x10 ? "en" : "dis");
 	}
-	if(code_pressed_memory(KEYCODE_O))
-	{
-		debug.l_en^=0x20;
-		ui_popup("SPRITE %sabled",debug.l_en & 0x20 ? "en" : "dis");
+	if (code_pressed_memory(KEYCODE_O)) {
+		debug.l_en ^= 0x20;
+		ui_popup("SPRITE %sabled", debug.l_en & 0x20 ? "en" : "dis");
 	}
-	#endif
+#endif
 
-	if(STV_VDP2_DISP != 0)
-	{
+	if (STV_VDP2_DISP != 0) {
 		stv_sprite_priorities_usage_valid = 0;
 		memset(stv_sprite_priorities_used, 0, sizeof(stv_sprite_priorities_used));
 		memset(stv_sprite_priorities_in_fb_line, 0, sizeof(stv_sprite_priorities_in_fb_line));
 
 		/* If a plane has a priority value of zero it isn't shown at all. */
-		for(pri=1;pri<8;pri++)
-		{
-			if (debug.l_en & 1)    {if(pri==STV_VDP2_N3PRIN) stv_vdp2_draw_NBG3(bitmap,cliprect);}
-			if (debug.l_en & 2)    {if(pri==STV_VDP2_N2PRIN) stv_vdp2_draw_NBG2(bitmap,cliprect);}
-			if (debug.l_en & 4)    {if(pri==STV_VDP2_N1PRIN) stv_vdp2_draw_NBG1(bitmap,cliprect);}
-			if (debug.l_en & 8)    {if(pri==STV_VDP2_N0PRIN) stv_vdp2_draw_NBG0(bitmap,cliprect);}
-			if (debug.l_en & 0x10) {if(pri==STV_VDP2_R0PRIN) stv_vdp2_draw_RBG0(bitmap,cliprect);}
-			if (debug.l_en & 0x20) {stv_vdp2_drawsprites(bitmap,cliprect,pri);}
+		for (pri = 1; pri < 8; pri++) {
+			if (debug.l_en & 1) {
+				if (pri == STV_VDP2_N3PRIN) stv_vdp2_draw_NBG3(bitmap, cliprect);
+			}
+			if (debug.l_en & 2) {
+				if (pri == STV_VDP2_N2PRIN) stv_vdp2_draw_NBG2(bitmap, cliprect);
+			}
+			if (debug.l_en & 4) {
+				if (pri == STV_VDP2_N1PRIN) stv_vdp2_draw_NBG1(bitmap, cliprect);
+			}
+			if (debug.l_en & 8) {
+				if (pri == STV_VDP2_N0PRIN) stv_vdp2_draw_NBG0(bitmap, cliprect);
+			}
+			if (debug.l_en & 0x10) {
+				if (pri == STV_VDP2_R0PRIN) stv_vdp2_draw_RBG0(bitmap, cliprect);
+			}
+			if (debug.l_en & 0x20) {
+				stv_vdp2_drawsprites(bitmap, cliprect, pri);
+			}
 		}
 	}
 
 #ifdef MAME_DEBUG
-	if(STV_VDP2_VRAMSZ && VDP2_ERR(0x80000000))
-	{
+	if (STV_VDP2_VRAMSZ && VDP2_ERR(0x80000000)) {
 		VDP2_CHK(0x80000000);
 		printf("Warning: VRAM Size = 8 MBit!\n");
 	}
-	if(STV_VDP2_CRKTE && VDP2_ERR(0x40000000))
-	{
+	if (STV_VDP2_CRKTE && VDP2_ERR(0x40000000)) {
 		VDP2_CHK(0x40000000);
 		printf("Warning: Color RAM Coefficient Table Ctrl used\n");
 	}
 
-	if ( code_pressed_memory(KEYCODE_W) )
-	{
+	if (code_pressed_memory(KEYCODE_W)) {
 		int tilecode;
 
-		for (tilecode = 0;tilecode<0x8000;tilecode++)
-		{
-			decodechar(Machine->gfx[0], tilecode,  stv_vdp2_gfx_decode, Machine->drv->gfxdecodeinfo[0].gfxlayout);
+		for (tilecode = 0; tilecode < 0x8000; tilecode++) {
+			decodechar(Machine->gfx[0], tilecode, stv_vdp2_gfx_decode, Machine->drv->gfxdecodeinfo[0].gfxlayout);
 		}
 
-		for (tilecode = 0;tilecode<0x2000;tilecode++)
-		{
-			decodechar(Machine->gfx[1], tilecode,  stv_vdp2_gfx_decode, Machine->drv->gfxdecodeinfo[1].gfxlayout);
+		for (tilecode = 0; tilecode < 0x2000; tilecode++) {
+			decodechar(Machine->gfx[1], tilecode, stv_vdp2_gfx_decode, Machine->drv->gfxdecodeinfo[1].gfxlayout);
 		}
 
-		for (tilecode = 0;tilecode<0x4000;tilecode++)
-		{
-			decodechar(Machine->gfx[2], tilecode,  stv_vdp2_gfx_decode, Machine->drv->gfxdecodeinfo[2].gfxlayout);
+		for (tilecode = 0; tilecode < 0x4000; tilecode++) {
+			decodechar(Machine->gfx[2], tilecode, stv_vdp2_gfx_decode, Machine->drv->gfxdecodeinfo[2].gfxlayout);
 		}
 
-		for (tilecode = 0;tilecode<0x1000;tilecode++)
-		{
+		for (tilecode = 0; tilecode < 0x1000; tilecode++) {
 			decodechar(Machine->gfx[3], tilecode, stv_vdp2_gfx_decode, Machine->drv->gfxdecodeinfo[3].gfxlayout);
 		}
 
 		/* vdp 1 ... doesn't have to be tile based */
 
-		for (tilecode = 0;tilecode<0x8000;tilecode++)
-		{
-			decodechar(Machine->gfx[4], tilecode,  stv_vdp1_gfx_decode, Machine->drv->gfxdecodeinfo[4].gfxlayout);
+		for (tilecode = 0; tilecode < 0x8000; tilecode++) {
+			decodechar(Machine->gfx[4], tilecode, stv_vdp1_gfx_decode, Machine->drv->gfxdecodeinfo[4].gfxlayout);
 		}
-		for (tilecode = 0;tilecode<0x2000;tilecode++)
-		{
-			decodechar(Machine->gfx[5], tilecode,  stv_vdp1_gfx_decode, Machine->drv->gfxdecodeinfo[5].gfxlayout);
+		for (tilecode = 0; tilecode < 0x2000; tilecode++) {
+			decodechar(Machine->gfx[5], tilecode, stv_vdp1_gfx_decode, Machine->drv->gfxdecodeinfo[5].gfxlayout);
 		}
-		for (tilecode = 0;tilecode<0x4000;tilecode++)
-		{
-			decodechar(Machine->gfx[6], tilecode,  stv_vdp1_gfx_decode, Machine->drv->gfxdecodeinfo[6].gfxlayout);
+		for (tilecode = 0; tilecode < 0x4000; tilecode++) {
+			decodechar(Machine->gfx[6], tilecode, stv_vdp1_gfx_decode, Machine->drv->gfxdecodeinfo[6].gfxlayout);
 		}
-		for (tilecode = 0;tilecode<0x1000;tilecode++)
-		{
-			decodechar(Machine->gfx[7], tilecode,  stv_vdp1_gfx_decode, Machine->drv->gfxdecodeinfo[7].gfxlayout);
+		for (tilecode = 0; tilecode < 0x1000; tilecode++) {
+			decodechar(Machine->gfx[7], tilecode, stv_vdp1_gfx_decode, Machine->drv->gfxdecodeinfo[7].gfxlayout);
 		}
 	}
 
-	if ( code_pressed_memory(KEYCODE_N) )
-	{
-		FILE *fp;
+	if (code_pressed_memory(KEYCODE_N)) {
+		FILE* fp;
 
-		fp=fopen("mamevdp1", "w+b");
-		if (fp)
-		{
+		fp = fopen("mamevdp1", "w+b");
+		if (fp) {
 			fwrite(stv_vdp1_vram, 0x80000, 1, fp);
 			fclose(fp);
 		}
 	}
 
-	if ( code_pressed_memory(KEYCODE_M) )
-	{
-		FILE *fp;
+	if (code_pressed_memory(KEYCODE_M)) {
+		FILE* fp;
 
-		fp=fopen("vdp1_vram.bin", "r+b");
-		if (fp)
-		{
+		fp = fopen("vdp1_vram.bin", "r+b");
+		if (fp) {
 			fread(stv_vdp1_vram, 0x80000, 1, fp);
 			fclose(fp);
 		}
 	}
 
 #endif
-
-
 
 }
 

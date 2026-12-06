@@ -12,29 +12,26 @@
 
 #include "memory.h"
 
-typedef enum
-{
+typedef enum {
 	CIA6526,
 	CIA8520
 } cia_type_t;
 
 typedef struct _cia6526_interface cia6526_interface;
-struct _cia6526_interface
-{
+struct _cia6526_interface {
 	cia_type_t type;
 	void (*irq_func)(int state);
 	double clock;
 	double tod_clock;
 
-	struct
-	{
-		UINT8	(*read)(void);
-		void	(*write)(UINT8);
+	struct {
+		UINT8 (*read)(void);
+		void (*write)(UINT8);
 	} port[2];
 };
 
 /* configuration and reset */
-void cia_config(int which, const cia6526_interface *intf);
+void cia_config(int which, const cia6526_interface* intf);
 void cia_reset(void);
 
 /* reading and writing */
@@ -49,10 +46,11 @@ UINT8 cia_get_output_b(int which);
 int cia_get_irq(int which);
 
 /* standard handlers */
-READ8_HANDLER( cia_0_r );
-READ8_HANDLER( cia_1_r );
+READ8_HANDLER(cia_0_r);
+READ8_HANDLER(cia_1_r);
 
-WRITE8_HANDLER( cia_0_w );
-WRITE8_HANDLER( cia_1_w );
+WRITE8_HANDLER(cia_0_w);
+WRITE8_HANDLER(cia_1_w);
 
 #endif /* _6526CIA_H_ */
+

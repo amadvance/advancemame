@@ -57,3 +57,4 @@ WRITE8_HANDLER(mw_spacwalk_audio_1_w);
 WRITE8_HANDLER(mw_spacwalk_audio_2_w);
 void mw_audio_latches_reset(void);
 void maze_write_discrete(UINT8 state);
+

@@ -30,32 +30,31 @@
 
 #undef VERBOSE
 
-typedef struct
-{
-	INT16 wave;		/* wavetable number */
-	INT16 FN;		/* f-number */
-	INT8 OCT;		/* octave */
-	INT8 PRVB;		/* pseudo-reverb */
-	INT8 LD;		/* level direct */
-	INT8 TL;		/* total level */
-	INT8 pan;		/* panpot */
-	INT8 lfo;		/* LFO */
-	INT8 vib;		/* vibrato */
-	INT8 AM;		/* AM level */
+typedef struct {
+	INT16 wave; /* wavetable number */
+	INT16 FN; /* f-number */
+	INT8 OCT; /* octave */
+	INT8 PRVB; /* pseudo-reverb */
+	INT8 LD; /* level direct */
+	INT8 TL; /* total level */
+	INT8 pan; /* panpot */
+	INT8 lfo; /* LFO */
+	INT8 vib; /* vibrato */
+	INT8 AM; /* AM level */
 
 	INT8 AR;
 	INT8 D1R;
 	INT8 DL;
 	INT8 D2R;
-	INT8 RC;   		/* rate correction */
+	INT8 RC; /* rate correction */
 	INT8 RR;
 
-	UINT32 step;	/* fixed-point frequency step */
-	UINT32 stepptr;	/* fixed-point pointer into the sample */
+	UINT32 step; /* fixed-point frequency step */
+	UINT32 stepptr; /* fixed-point pointer into the sample */
 
-	INT8 active;		/* slot playing */
-	INT8 KEY_ON;		/* key on bit of the last write to register 0x68+ */
-	INT8 bits;		/* width of the samples */
+	INT8 active; /* slot playing */
+	INT8 KEY_ON; /* key on bit of the last write to register 0x68+ */
+	INT8 bits; /* width of the samples */
 	UINT32 startaddr;
 	UINT32 loopaddr;
 	UINT32 endaddr;
@@ -66,8 +65,7 @@ typedef struct
 	UINT32 env_vol_lim;
 } YMF278BSlot;
 
-typedef struct
-{
+typedef struct {
 	YMF278BSlot slots[24];
 	INT8 lsitest0;
 	INT8 lsitest1;
@@ -79,44 +77,41 @@ typedef struct
 	INT32 pcm_l, pcm_r;
 
 	UINT8 timer_a_count, timer_b_count, enable, current_irq;
-	void *timer_a, *timer_b;
+	void* timer_a, * timer_b;
 	int irq_line;
 
 	UINT8 port_A, port_B, port_C;
 	void (*irq_callback)(int);
 
-	const UINT8 *rom;
+	const UINT8* rom;
 	float clock_ratio;
 
-	INT32 volume[256*4];			/* precalculated attenuation values with some marging for enveloppe and pan levels */
-	int pan_left[16], pan_right[16];	/* pan volume offsets */
+	INT32 volume[256 * 4]; /* precalculated attenuation values with some marging for enveloppe and pan levels */
+	int pan_left[16], pan_right[16]; /* pan volume offsets */
 	INT32 mix_level[8];
 
-	sound_stream * stream;
+	sound_stream* stream;
 	int index;
 } YMF278BChip;
 
-
-static int ymf278b_compute_rate(YMF278BSlot *slot, int val)
+static int ymf278b_compute_rate(YMF278BSlot* slot, int val)
 {
 	int res, oct;
 
-	if(val == 0)
+	if (val == 0)
 		return 0;
-	if(val == 15)
+	if (val == 15)
 		return 63;
-	if(slot->RC != 15)
-	{
+	if (slot->RC != 15) {
 		oct = slot->OCT;
 		if (oct & 8) oct |= -8;
 
-		res = (oct+slot->RC)*2 + (slot->FN & 0x200 ? 1 : 0) + val*4;
-	}
-	else
+		res = (oct + slot->RC) * 2 + (slot->FN & 0x200 ? 1 : 0) + val * 4;
+	} else
 		res = val * 4;
-	if(res < 0)
+	if (res < 0)
 		res = 0;
-	else if(res > 63)
+	else if (res > 63)
 		res = 63;
 	return res;
 }
@@ -129,8 +124,7 @@ static UINT32 ymf278_compute_decay_rate(int num)
 		samples = 0;
 	else if (num >= 60)
 		samples = 15 << 4;
-	else
-	{
+	else {
 		samples = (15 << (21 - num / 4)) / (4 + num % 4);
 		if (num % 4 && num / 4 <= 11)
 			samples += 2;
@@ -141,86 +135,79 @@ static UINT32 ymf278_compute_decay_rate(int num)
 	return ((UINT64)samples * Machine->sample_rate) / 44100;
 }
 
-static void ymf278b_envelope_next(YMF278BSlot *slot, float clock_ratio)
+static void ymf278b_envelope_next(YMF278BSlot* slot, float clock_ratio)
 {
-	if(slot->env_step == 0)
-	{
+	if (slot->env_step == 0) {
 		/* Attack */
 		slot->env_vol = (256U << 23) - 1;
-		slot->env_vol_lim = 256U<<23;
+		slot->env_vol_lim = 256U << 23;
 #ifdef VERBOSE
 		logerror("YMF278B: Skipping attack (rate = %d)\n", slot->AR);
 #endif
 		slot->env_step++;
 	}
-	if(slot->env_step == 1)
-	{
+	if (slot->env_step == 1) {
 		/* Decay 1 */
 		slot->env_vol = 0;
 		slot->env_step++;
-		if(slot->DL)
-		{
+		if (slot->DL) {
 			int rate = ymf278b_compute_rate(slot, slot->D1R);
 #ifdef VERBOSE
-			logerror("YMF278B: Decay step 1, dl=%d, val = %d rate = %d, delay = %g\n", slot->DL, slot->D1R, rate, ymf278_compute_decay_rate(rate)*1000.0*clock_ratio/Machine->sample_rate);
+			logerror("YMF278B: Decay step 1, dl=%d, val = %d rate = %d, delay = %g\n", slot->DL, slot->D1R, rate, ymf278_compute_decay_rate(rate) * 1000.0 * clock_ratio / Machine->sample_rate);
 #endif
-			if(rate<4)
+			if (rate < 4)
 				slot->env_vol_step = 0;
 			else
-				slot->env_vol_step = ((slot->DL*8)<<23) / (ymf278_compute_decay_rate(rate) * clock_ratio);
-			slot->env_vol_lim = (slot->DL*8)<<23;
+				slot->env_vol_step = ((slot->DL * 8) << 23) / (ymf278_compute_decay_rate(rate) * clock_ratio);
+			slot->env_vol_lim = (slot->DL * 8) << 23;
 			return;
 		}
 	}
-	if(slot->env_step == 2)
-	{
+	if (slot->env_step == 2) {
 		/* Decay 2 */
 		int rate = ymf278b_compute_rate(slot, slot->D2R);
 #ifdef VERBOSE
-		logerror("YMF278B: Decay step 2, val = %d, rate = %d, delay = %g, current vol = %d\n", slot->D2R, rate, ymf278_compute_decay_rate(rate)*1000.0*clock_ratio/Machine->sample_rate, slot->env_vol >> 23);
+		logerror("YMF278B: Decay step 2, val = %d, rate = %d, delay = %g, current vol = %d\n", slot->D2R, rate, ymf278_compute_decay_rate(rate) * 1000.0 * clock_ratio / Machine->sample_rate, slot->env_vol >> 23);
 #endif
-		if(rate<4)
+		if (rate < 4)
 			slot->env_vol_step = 0;
 		else
-			slot->env_vol_step = ((256U-slot->DL*8)<<23) / (ymf278_compute_decay_rate(rate) * clock_ratio);
-		slot->env_vol_lim = 256U<<23;
+			slot->env_vol_step = ((256U - slot->DL * 8) << 23) / (ymf278_compute_decay_rate(rate) * clock_ratio);
+		slot->env_vol_lim = 256U << 23;
 		slot->env_step++;
 		return;
 	}
-	if(slot->env_step == 3)
-	{
+	if (slot->env_step == 3) {
 		/* Decay 2 reached -96dB */
 #ifdef VERBOSE
 		logerror("YMF278B: Voice cleared because of decay 2\n");
 #endif
-		slot->env_vol = 256U<<23;
+		slot->env_vol = 256U << 23;
 		slot->env_vol_step = 0;
 		slot->env_vol_lim = 0;
 		slot->active = 0;
 		return;
 	}
-	if(slot->env_step == 4)
-	{
+	if (slot->env_step == 4) {
 		/* Release */
 		int rate = ymf278b_compute_rate(slot, slot->RR);
 #ifdef VERBOSE
-		logerror("YMF278B: Release, val = %d, rate = %d, delay = %g\n", slot->RR, rate, ymf278_compute_decay_rate(rate)*1000.0*clock_ratio/Machine->sample_rate);
+		logerror("YMF278B: Release, val = %d, rate = %d, delay = %g\n", slot->RR, rate, ymf278_compute_decay_rate(rate) * 1000.0 * clock_ratio / Machine->sample_rate);
 #endif
-		if(rate<4)
+		if (rate < 4)
 			slot->env_vol_step = 0;
 		else
-			slot->env_vol_step = ((256U<<23)-slot->env_vol) / (ymf278_compute_decay_rate(rate) * clock_ratio);
-		slot->env_vol_lim = 256U<<23;
+			slot->env_vol_step = ((256U << 23) - slot->env_vol) / (ymf278_compute_decay_rate(rate) * clock_ratio);
+		slot->env_vol_lim = 256U << 23;
 		slot->env_step++;
 		return;
 	}
-	if(slot->env_step == 5)
-	{
+	if (slot->env_step == 5) {
 		/* Release reached -96dB */
 #ifdef VERBOSE
 		logerror("YMF278B: Release ends\n");
 #endif
-		slot->env_vol = 256U<<23;
+		slot->env_vol = 256U << 23;
 		slot->env_vol_step = 0;
 		slot->env_vol_lim = 0;
 		slot->active = 0;
@@ -228,62 +215,56 @@ static void ymf278b_envelope_next(YMF278BSlot *slot, float clock_ratio)
 	}
 }
 
-static void ymf278b_pcm_update(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int length)
+static void ymf278b_pcm_update(void* param, stream_sample_t** inputs, stream_sample_t** outputs, int length)
 {
-	YMF278BChip *chip = param;
+	YMF278BChip* chip = param;
 	int i, j;
-	YMF278BSlot *slot = NULL;
+	YMF278BSlot* slot = NULL;
 	INT16 sample = 0;
-	const UINT8 *rombase;
-	INT32 mix[44100*2];
-	INT32 *mixp;
+	const UINT8* rombase;
+	INT32 mix[44100 * 2];
+	INT32* mixp;
 	INT32 vl, vr;
 
-	memset(mix, 0, sizeof(mix[0])*length*2);
+	memset(mix, 0, sizeof(mix[0]) * length * 2);
 
 	rombase = chip->rom;
 
-	for (i = 0; i < 24; i++)
-	{
+	for (i = 0; i < 24; i++) {
 		slot = &chip->slots[i];
 
-		if (slot->active)
-		{
+		if (slot->active) {
 			mixp = mix;
 
-			for (j = 0; j < length; j++)
-			{
-				switch (slot->bits)
-				{
-					case 8: 	/* 8 bit */
-						sample = rombase[slot->startaddr + (slot->stepptr>>16)]<<8;
-						break;
+			for (j = 0; j < length; j++) {
+				switch (slot->bits) {
+				case 8 : /* 8 bit */
+					sample = rombase[slot->startaddr + (slot->stepptr >> 16)] << 8;
+					break;
 
-					case 12:  	/* 12 bit */
-						if (slot->stepptr & 1)
-							sample = rombase[slot->startaddr + (slot->stepptr>>17)*3 + 2]<<8 | ((rombase[slot->startaddr + (slot->stepptr>>17)*3 + 1] << 4) & 0xf0);
-						else
-							sample = rombase[slot->startaddr + (slot->stepptr>>17)*3]<<8 | (rombase[slot->startaddr + (slot->stepptr>>17)*3 + 1] & 0xf0);
-						break;
+				case 12 : /* 12 bit */
+					if (slot->stepptr & 1)
+						sample = rombase[slot->startaddr + (slot->stepptr >> 17) * 3 + 2] << 8 | ((rombase[slot->startaddr + (slot->stepptr >> 17) * 3 + 1] << 4) & 0xf0);
+					else
+						sample = rombase[slot->startaddr + (slot->stepptr >> 17) * 3] << 8 | (rombase[slot->startaddr + (slot->stepptr >> 17) * 3 + 1] & 0xf0);
+					break;
 
-					case 16:  	/* 16 bit */
-						sample = rombase[slot->startaddr + ((slot->stepptr>>16)*2)]<<8;
-						sample |= rombase[slot->startaddr + ((slot->stepptr>>16)*2) + 1];
-						break;
+				case 16 : /* 16 bit */
+					sample = rombase[slot->startaddr + ((slot->stepptr >> 16) * 2)] << 8;
+					sample |= rombase[slot->startaddr + ((slot->stepptr >> 16) * 2) + 1];
+					break;
 				}
 
-				*mixp++ += (sample * chip->volume[slot->TL+chip->pan_left [slot->pan]+(slot->env_vol>>23)])>>17;
-				*mixp++ += (sample * chip->volume[slot->TL+chip->pan_right[slot->pan]+(slot->env_vol>>23)])>>17;
+				*mixp++ += (sample * chip->volume[slot->TL + chip->pan_left [slot->pan] + (slot->env_vol >> 23)]) >> 17;
+				*mixp++ += (sample * chip->volume[slot->TL + chip->pan_right[slot->pan] + (slot->env_vol >> 23)]) >> 17;
 
 				/* update frequency */
 				slot->stepptr += slot->step;
-				if(slot->stepptr >= slot->endaddr)
-				{
+				if (slot->stepptr >= slot->endaddr) {
 					slot->stepptr = slot->stepptr - slot->endaddr + slot->loopaddr;
 					/* If the step is bigger than the loop, finish the sample forcibly */
-					if(slot->stepptr >= slot->endaddr)
-					{
-						slot->env_vol = 256U<<23;
+					if (slot->stepptr >= slot->endaddr) {
+						slot->env_vol = 256U << 23;
 						slot->env_vol_step = 0;
 						slot->env_vol_lim = 0;
 						slot->active = 0;
@@ -294,8 +275,8 @@ static void ymf278b_pcm_update(void *param, stream_sample_t **inputs, stream_sam
 
 				/* update envelope */
 				slot->env_vol += slot->env_vol_step;
-				if(((INT32)(slot->env_vol - slot->env_vol_lim)) >= 0)
-			 		ymf278b_envelope_next(slot, chip->clock_ratio);
+				if (((INT32)(slot->env_vol - slot->env_vol_lim)) >= 0)
+					ymf278b_envelope_next(slot, chip->clock_ratio);
 			}
 		}
 	}
@@ -303,292 +284,273 @@ static void ymf278b_pcm_update(void *param, stream_sample_t **inputs, stream_sam
 	mixp = mix;
 	vl = chip->mix_level[chip->pcm_l];
 	vr = chip->mix_level[chip->pcm_r];
-	for (i = 0; i < length; i++)
-	{
+	for (i = 0; i < length; i++) {
 		outputs[0][i] = (*mixp++ * vl) >> 16;
 		outputs[1][i] = (*mixp++ * vr) >> 16;
 	}
 }
 
-static void ymf278b_irq_check(YMF278BChip *chip)
+static void ymf278b_irq_check(YMF278BChip* chip)
 {
 	int prev_line = chip->irq_line;
 	chip->irq_line = chip->current_irq ? ASSERT_LINE : CLEAR_LINE;
-	if(chip->irq_line != prev_line && chip->irq_callback)
+	if (chip->irq_line != prev_line && chip->irq_callback)
 		chip->irq_callback(chip->irq_line);
 }
 
-static void ymf278b_timer_a_tick(void *param)
+static void ymf278b_timer_a_tick(void* param)
 {
-	YMF278BChip *chip = param;
-	if(!(chip->enable & 0x40))
-	{
+	YMF278BChip* chip = param;
+	if (!(chip->enable & 0x40)) {
 		chip->current_irq |= 0x40;
 		ymf278b_irq_check(chip);
 	}
 }
 
-static void ymf278b_timer_b_tick(void *param)
+static void ymf278b_timer_b_tick(void* param)
 {
-	YMF278BChip *chip = param;
-	if(!(chip->enable & 0x20))
-	{
+	YMF278BChip* chip = param;
+	if (!(chip->enable & 0x20)) {
 		chip->current_irq |= 0x20;
 		ymf278b_irq_check(chip);
 	}
 }
 
-static void ymf278b_timer_a_reset(YMF278BChip *chip)
+static void ymf278b_timer_a_reset(YMF278BChip* chip)
 {
-	if(chip->enable & 1)
-	{
-		double period = (256-chip->timer_a_count) * 80.8 * chip->clock_ratio;
+	if (chip->enable & 1) {
+		double period = (256 - chip->timer_a_count) * 80.8 * chip->clock_ratio;
 		timer_adjust_ptr(chip->timer_a, TIME_IN_USEC(period), TIME_IN_USEC(period));
-	}
-	else
+	} else
 		timer_adjust_ptr(chip->timer_a, TIME_NEVER, 0);
 }
 
-static void ymf278b_timer_b_reset(YMF278BChip *chip)
+static void ymf278b_timer_b_reset(YMF278BChip* chip)
 {
-	if(chip->enable & 2)
-	{
-		double period = (256-chip->timer_b_count) * 323.1 * chip->clock_ratio;
+	if (chip->enable & 2) {
+		double period = (256 - chip->timer_b_count) * 323.1 * chip->clock_ratio;
 		timer_adjust_ptr(chip->timer_b, TIME_IN_USEC(period), TIME_IN_USEC(period));
-	}
-	else
+	} else
 		timer_adjust_ptr(chip->timer_b, TIME_NEVER, 0);
 }
 
-static void ymf278b_A_w(YMF278BChip *chip, UINT8 reg, UINT8 data)
+static void ymf278b_A_w(YMF278BChip* chip, UINT8 reg, UINT8 data)
 {
-	switch(reg)
-	{
-		case 0x02:
-			chip->timer_a_count = data;
-			ymf278b_timer_a_reset(chip);
-			break;
-		case 0x03:
-			chip->timer_b_count = data;
-			ymf278b_timer_b_reset(chip);
-			break;
-		case 0x04:
-			if(data & 0x80)
-				chip->current_irq = 0;
-			else
-			{
-				UINT8 old_enable = chip->enable;
-				chip->enable = data;
-				chip->current_irq &= ~data;
-				if((old_enable ^ data) & 1)
-					ymf278b_timer_a_reset(chip);
-				if((old_enable ^ data) & 2)
-					ymf278b_timer_b_reset(chip);
-			}
-			ymf278b_irq_check(chip);
-			break;
-		default:
-			logerror("YMF278B:  Port A write %02x, %02x\n", reg, data);
+	switch (reg) {
+	case 0x02 :
+		chip->timer_a_count = data;
+		ymf278b_timer_a_reset(chip);
+		break;
+	case 0x03 :
+		chip->timer_b_count = data;
+		ymf278b_timer_b_reset(chip);
+		break;
+	case 0x04 :
+		if (data & 0x80)
+			chip->current_irq = 0;
+		else {
+			UINT8 old_enable = chip->enable;
+			chip->enable = data;
+			chip->current_irq &= ~data;
+			if ((old_enable ^ data) & 1)
+				ymf278b_timer_a_reset(chip);
+			if ((old_enable ^ data) & 2)
+				ymf278b_timer_b_reset(chip);
+		}
+		ymf278b_irq_check(chip);
+		break;
+	default :
+		logerror("YMF278B:  Port A write %02x, %02x\n", reg, data);
 	}
 }
 
-static void ymf278b_B_w(YMF278BChip *chip, UINT8 reg, UINT8 data)
+static void ymf278b_B_w(YMF278BChip* chip, UINT8 reg, UINT8 data)
 {
 	logerror("YMF278B:  Port B write %02x, %02x\n", reg, data);
 }
 
-static void ymf278b_C_w(YMF278BChip *chip, UINT8 reg, UINT8 data)
+static void ymf278b_C_w(YMF278BChip* chip, UINT8 reg, UINT8 data)
 {
 	/* Handle slot registers specifically */
-	if (reg >= 0x08 && reg <= 0xf7)
-	{
-		YMF278BSlot *slot = NULL;
+	if (reg >= 0x08 && reg <= 0xf7) {
+		YMF278BSlot* slot = NULL;
 		int snum;
-		snum = (reg-8) % 24;
+		snum = (reg - 8) % 24;
 		slot = &chip->slots[snum];
-		switch((reg-8) / 24)
+		switch ((reg - 8) / 24) {
+		case 0 :
 		{
-			case 0:
-			{
-				const UINT8 *p;
+			const UINT8* p;
 
-				slot->wave &= 0x100;
-				slot->wave |= data;
+			slot->wave &= 0x100;
+			slot->wave |= data;
 
-				if(slot->wave < 384 || !chip->wavetblhdr)
-					p = chip->rom + (slot->wave * 12);
-				else
-					p = chip->rom + chip->wavetblhdr*0x80000 + ((slot->wave - 384) * 12);
+			if (slot->wave < 384 || !chip->wavetblhdr)
+				p = chip->rom + (slot->wave * 12);
+			else
+				p = chip->rom + chip->wavetblhdr * 0x80000 + ((slot->wave - 384) * 12);
 
-				switch (p[0]&0xc0)
-				{
-					case 0:
-						slot->bits = 8;
-						break;
-					case 0x40:
-						slot->bits = 12;
-						break;
-					case 0x80:
-						slot->bits = 16;
-						break;
-				}
-
-				slot->lfo = (p[7] >> 2) & 7;
-				slot->vib = p[7] & 7;
-				slot->AR = p[8] >> 4;
-				slot->D1R = p[8] & 0xf;
-				slot->DL = p[9] >> 4;
-				slot->D2R = p[9] & 0xf;
-				slot->RC = p[10] >> 4;
-				slot->RR = p[10] & 0xf;
-				slot->AM = p[11] & 7;
-
-				slot->startaddr = (p[2] | (p[1]<<8) | ((p[0]&0x3f)<<16));
-				slot->loopaddr = (p[4]<<16) | (p[3]<<24);
-				slot->endaddr = (p[6]<<16) | (p[5]<<24);
-				slot->endaddr -= 0x00010000U;
-				slot->endaddr ^= 0xffff0000U;
+			switch (p[0] & 0xc0) {
+			case 0 :
+				slot->bits = 8;
+				break;
+			case 0x40 :
+				slot->bits = 12;
+				break;
+			case 0x80 :
+				slot->bits = 16;
 				break;
 			}
-			case 1:
-				slot->wave &= 0xff;
-				slot->wave |= ((data&0x1)<<8);
-				slot->FN &= 0x380;
-				slot->FN |= (data>>1);
-				break;
-			case 2:
-				slot->FN &= 0x07f;
-				slot->FN |= ((data&0x07)<<7);
-				slot->PRVB = ((data&0x4)>>3);
-				slot->OCT = ((data&0xf0)>>4);
-				break;
-			case 3:
-				slot->TL = (data>>1);
-				slot->LD = data&0x1;
-				break;
-			case 4:
-				slot->pan = data&0xf;
-				if (data & 0x80)
-				{
-					unsigned int step;
-					int oct;
 
-					/*
+			slot->lfo = (p[7] >> 2) & 7;
+			slot->vib = p[7] & 7;
+			slot->AR = p[8] >> 4;
+			slot->D1R = p[8] & 0xf;
+			slot->DL = p[9] >> 4;
+			slot->D2R = p[9] & 0xf;
+			slot->RC = p[10] >> 4;
+			slot->RR = p[10] & 0xf;
+			slot->AM = p[11] & 7;
+
+			slot->startaddr = (p[2] | (p[1] << 8) | ((p[0] & 0x3f) << 16));
+			slot->loopaddr = (p[4] << 16) | (p[3] << 24);
+			slot->endaddr = (p[6] << 16) | (p[5] << 24);
+			slot->endaddr -= 0x00010000U;
+			slot->endaddr ^= 0xffff0000U;
+			break;
+		}
+		case 1 :
+			slot->wave &= 0xff;
+			slot->wave |= ((data & 0x1) << 8);
+			slot->FN &= 0x380;
+			slot->FN |= (data >> 1);
+			break;
+		case 2 :
+			slot->FN &= 0x07f;
+			slot->FN |= ((data & 0x07) << 7);
+			slot->PRVB = ((data & 0x4) >> 3);
+			slot->OCT = ((data & 0xf0) >> 4);
+			break;
+		case 3 :
+			slot->TL = (data >> 1);
+			slot->LD = data & 0x1;
+			break;
+		case 4 :
+			slot->pan = data & 0xf;
+			if (data & 0x80) {
+				unsigned int step;
+				int oct;
+
+				/*
 					 * a key on with the key already on doesn't retrigger the
 					 * sample (as in current MAME): Asura Buster writes the key
 					 * on again about once a second while a sound plays
 					 */
-					if (slot->KEY_ON)
-						break;
-					slot->KEY_ON = 1;
+				if (slot->KEY_ON)
+					break;
+				slot->KEY_ON = 1;
 
-					slot->active = 1;
+				slot->active = 1;
 
-					oct = slot->OCT;
-					if(oct & 8)
-						oct |= -8;
+				oct = slot->OCT;
+				if (oct & 8)
+					oct |= -8;
 
-					slot->env_step = 0;
-					slot->env_vol = 256U<<23;
-					slot->env_vol_step = 0;
-					slot->env_vol_lim = 256U<<23;
-					slot->stepptr = 0;
-					slot->step = 0;
+				slot->env_step = 0;
+				slot->env_vol = 256U << 23;
+				slot->env_vol_step = 0;
+				slot->env_vol_lim = 256U << 23;
+				slot->stepptr = 0;
+				slot->step = 0;
 
-					step = (slot->FN | 1024) << (oct + 7);
-					slot->step = (UINT32) ((((INT64)step)*(44100/4)) / Machine->sample_rate * chip->clock_ratio);
+				step = (slot->FN | 1024) << (oct + 7);
+				slot->step = (UINT32)((((INT64)step) * (44100 / 4)) / Machine->sample_rate * chip->clock_ratio);
 
+				ymf278b_envelope_next(slot, chip->clock_ratio);
+
+#ifdef VERBOSE
+				logerror("YMF278B: slot %2d wave %3d lfo=%d vib=%d ar=%d d1r=%d dl=%d d2r=%d rc=%d rr=%d am=%d\n", snum, slot->wave,
+					slot->lfo, slot->vib, slot->AR, slot->D1R, slot->DL, slot->D2R, slot->RC, slot->RR, slot->AM);
+				logerror("                  b=%d, start=%x, loop=%x, end=%x, oct=%d, fn=%d, step=%x\n", slot->bits, slot->startaddr, slot->loopaddr >> 16, slot->endaddr >> 16, oct, slot->FN, slot->step);
+#endif
+			} else {
+#ifdef VERBOSE
+				logerror("YMF278B: slot %2d off\n", snum);
+#endif
+				slot->KEY_ON = 0;
+				if (slot->active) {
+					slot->env_step = 4;
 					ymf278b_envelope_next(slot, chip->clock_ratio);
-
-#ifdef VERBOSE
-					logerror("YMF278B: slot %2d wave %3d lfo=%d vib=%d ar=%d d1r=%d dl=%d d2r=%d rc=%d rr=%d am=%d\n", snum, slot->wave,
-							 slot->lfo, slot->vib, slot->AR, slot->D1R, slot->DL, slot->D2R, slot->RC, slot->RR, slot->AM);
-					logerror("                  b=%d, start=%x, loop=%x, end=%x, oct=%d, fn=%d, step=%x\n", slot->bits, slot->startaddr, slot->loopaddr>>16, slot->endaddr>>16, oct, slot->FN, slot->step);
-#endif
 				}
-				else
-				{
-#ifdef VERBOSE
-					logerror("YMF278B: slot %2d off\n", snum);
-#endif
-					slot->KEY_ON = 0;
-					if(slot->active)
-					{
-						slot->env_step = 4;
-						ymf278b_envelope_next(slot, chip->clock_ratio);
-					}
-				}
-				break;
-			case 5:
-				slot->vib = data&0x7;
-				slot->lfo = (data>>3)&0x7;
-		       	break;
-			case 6:
-				slot->AR = data>>4;
-				slot->D1R = data&0xf;
-				break;
-			case 7:
-				slot->DL = data>>4;
-				slot->D2R = data&0xf;
-				break;
-			case 8:
-				slot->RC = data>>4;
-				slot->RR = data&0xf;
-				break;
-			case 9:
-				slot->AM = data & 0x7;
-				break;
+			}
+			break;
+		case 5 :
+			slot->vib = data & 0x7;
+			slot->lfo = (data >> 3) & 0x7;
+			break;
+		case 6 :
+			slot->AR = data >> 4;
+			slot->D1R = data & 0xf;
+			break;
+		case 7 :
+			slot->DL = data >> 4;
+			slot->D2R = data & 0xf;
+			break;
+		case 8 :
+			slot->RC = data >> 4;
+			slot->RR = data & 0xf;
+			break;
+		case 9 :
+			slot->AM = data & 0x7;
+			break;
 		}
-	}
-	else
-	{
+	} else {
 		/* All non-slot registers */
-		switch (reg)
-		{
-			case 0x00:    	/* TEST */
-			case 0x01:
-				break;
+		switch (reg) {
+		case 0x00 : /* TEST */
+		case 0x01 :
+			break;
 
-			case 0x02:
-				chip->wavetblhdr = (data>>2)&0x7;
-				chip->memmode = data&1;
-				break;
+		case 0x02 :
+			chip->wavetblhdr = (data >> 2) & 0x7;
+			chip->memmode = data & 1;
+			break;
 
-			case 0x03:
-				chip->memadr &= 0xffff;
-				chip->memadr |= (data<<16);
-				break;
+		case 0x03 :
+			chip->memadr &= 0xffff;
+			chip->memadr |= (data << 16);
+			break;
 
-			case 0x04:
-				chip->memadr &= 0xff00ff;
-				chip->memadr |= (data<<8);
-				break;
+		case 0x04 :
+			chip->memadr &= 0xff00ff;
+			chip->memadr |= (data << 8);
+			break;
 
-			case 0x05:
-				chip->memadr &= 0xffff00;
-				chip->memadr |= data;
-				break;
+		case 0x05 :
+			chip->memadr &= 0xffff00;
+			chip->memadr |= data;
+			break;
 
-			case 0x06:  /* memory data (ignored, we don't support RAM) */
-			case 0x07:	/* unused */
-				break;
+		case 0x06 : /* memory data (ignored, we don't support RAM) */
+		case 0x07 : /* unused */
+			break;
 
-			case 0xf8:
-				chip->fm_l = data & 0x7;
-				chip->fm_r = (data>>3)&0x7;
-				break;
+		case 0xf8 :
+			chip->fm_l = data & 0x7;
+			chip->fm_r = (data >> 3) & 0x7;
+			break;
 
-			case 0xf9:
-				chip->pcm_l = data & 0x7;
-				chip->pcm_r = (data>>3)&0x7;
-				break;
+		case 0xf9 :
+			chip->pcm_l = data & 0x7;
+			chip->pcm_r = (data >> 3) & 0x7;
+			break;
 		}
 	}
 }
 
 static UINT8 ymf278b_status_port_r(int num)
 {
-	YMF278BChip *chip = sndti_token(SOUND_YMF278B, num);
+	YMF278BChip* chip = sndti_token(SOUND_YMF278B, num);
 	return chip->current_irq | (chip->irq_line == ASSERT_LINE ? 0x80 : 0x00);
 }
 
@@ -602,41 +564,41 @@ static UINT8 ymf278b_data_port_r(int num)
 
 static void ymf278b_control_port_A_w(int num, UINT8 data)
 {
-	YMF278BChip *chip = sndti_token(SOUND_YMF278B, num);
+	YMF278BChip* chip = sndti_token(SOUND_YMF278B, num);
 	chip->port_A = data;
 }
 
 static void ymf278b_data_port_A_w(int num, UINT8 data)
 {
-	YMF278BChip *chip = sndti_token(SOUND_YMF278B, num);
+	YMF278BChip* chip = sndti_token(SOUND_YMF278B, num);
 	ymf278b_A_w(chip, chip->port_A, data);
 }
 
 static void ymf278b_control_port_B_w(int num, UINT8 data)
 {
-	YMF278BChip *chip = sndti_token(SOUND_YMF278B, num);
+	YMF278BChip* chip = sndti_token(SOUND_YMF278B, num);
 	chip->port_B = data;
 }
 
 static void ymf278b_data_port_B_w(int num, UINT8 data)
 {
-	YMF278BChip *chip = sndti_token(SOUND_YMF278B, num);
+	YMF278BChip* chip = sndti_token(SOUND_YMF278B, num);
 	ymf278b_B_w(chip, chip->port_B, data);
 }
 
 static void ymf278b_control_port_C_w(int num, UINT8 data)
 {
-	YMF278BChip *chip = sndti_token(SOUND_YMF278B, num);
+	YMF278BChip* chip = sndti_token(SOUND_YMF278B, num);
 	chip->port_C = data;
 }
 
 static void ymf278b_data_port_C_w(int num, UINT8 data)
 {
-	YMF278BChip *chip = sndti_token(SOUND_YMF278B, num);
+	YMF278BChip* chip = sndti_token(SOUND_YMF278B, num);
 	ymf278b_C_w(chip, chip->port_C, data);
 }
 
-static void ymf278b_init(YMF278BChip *chip, UINT8 *rom, void (*cb)(int), int clock)
+static void ymf278b_init(YMF278BChip* chip, UINT8* rom, void (*cb)(int), int clock)
 {
 	chip->rom = rom;
 	chip->irq_callback = cb;
@@ -646,11 +608,11 @@ static void ymf278b_init(YMF278BChip *chip, UINT8 *rom, void (*cb)(int), int clo
 	chip->clock_ratio = (float)clock / (float)YMF278B_STD_CLOCK;
 }
 
-static void *ymf278b_start(int sndindex, int clock, const void *config)
+static void* ymf278b_start(int sndindex, int clock, const void* config)
 {
-	const struct YMF278B_interface *intf;
+	const struct YMF278B_interface* intf;
 	int i;
-	YMF278BChip *chip;
+	YMF278BChip* chip;
 
 	chip = auto_malloc(sizeof(*chip));
 	memset(chip, 0, sizeof(*chip));
@@ -662,21 +624,20 @@ static void *ymf278b_start(int sndindex, int clock, const void *config)
 	chip->stream = stream_create(0, 2, Machine->sample_rate, chip, ymf278b_pcm_update);
 
 	/* Volume table, 1 = -0.375dB, 8 = -3dB, 256 = -96dB */
-	for(i = 0; i < 256; i++)
-		chip->volume[i] = 65536*pow(2.0, (-0.375/6)*i);
-	for(i = 256; i < 256*4; i++)
+	for (i = 0; i < 256; i++)
+		chip->volume[i] = 65536 * pow(2.0, (-0.375 / 6) * i);
+	for (i = 256; i < 256 * 4; i++)
 		chip->volume[i] = 0;
 
 	/* Pan values, units are -3dB, i.e. 8. */
-	for(i = 0; i < 16; i++)
-	{
-		chip->pan_left[i] = i < 7 ? i*8 : i < 9 ? 256 : 0;
-		chip->pan_right[i] = i < 8 ? 0 : i < 10 ? 256 : (16-i)*8;
+	for (i = 0; i < 16; i++) {
+		chip->pan_left[i] = i < 7 ? i * 8 : i < 9 ? 256 : 0;
+		chip->pan_right[i] = i < 8 ? 0 : i < 10 ? 256 : (16 - i) * 8;
 	}
 
 	/* Mixing levels, units are -3dB, and add some marging to avoid clipping */
-	for(i=0; i<7; i++)
-		chip->mix_level[i] = chip->volume[8*i+8];
+	for (i = 0; i < 7; i++)
+		chip->mix_level[i] = chip->volume[8 * i + 8];
 	chip->mix_level[7] = 0;
 
 	/* state save (90ff2b28) */
@@ -699,118 +660,110 @@ static void *ymf278b_start(int sndindex, int clock, const void *config)
 	return chip;
 }
 
-
-READ8_HANDLER( YMF278B_status_port_0_r )
+READ8_HANDLER(YMF278B_status_port_0_r)
 {
 	return ymf278b_status_port_r(0);
 }
 
-READ8_HANDLER( YMF278B_data_port_0_r )
+READ8_HANDLER(YMF278B_data_port_0_r)
 {
 	return ymf278b_data_port_r(0);
 }
 
-WRITE8_HANDLER( YMF278B_control_port_0_A_w )
+WRITE8_HANDLER(YMF278B_control_port_0_A_w)
 {
 	ymf278b_control_port_A_w(0, data);
 }
 
-WRITE8_HANDLER( YMF278B_data_port_0_A_w )
+WRITE8_HANDLER(YMF278B_data_port_0_A_w)
 {
 	ymf278b_data_port_A_w(0, data);
 }
 
-WRITE8_HANDLER( YMF278B_control_port_0_B_w )
+WRITE8_HANDLER(YMF278B_control_port_0_B_w)
 {
 	ymf278b_control_port_B_w(0, data);
 }
 
-WRITE8_HANDLER( YMF278B_data_port_0_B_w )
+WRITE8_HANDLER(YMF278B_data_port_0_B_w)
 {
 	ymf278b_data_port_B_w(0, data);
 }
 
-WRITE8_HANDLER( YMF278B_control_port_0_C_w )
+WRITE8_HANDLER(YMF278B_control_port_0_C_w)
 {
 	ymf278b_control_port_C_w(0, data);
 }
 
-WRITE8_HANDLER( YMF278B_data_port_0_C_w )
+WRITE8_HANDLER(YMF278B_data_port_0_C_w)
 {
 	ymf278b_data_port_C_w(0, data);
 }
 
-
-READ8_HANDLER( YMF278B_status_port_1_r )
+READ8_HANDLER(YMF278B_status_port_1_r)
 {
 	return ymf278b_status_port_r(1);
 }
 
-READ8_HANDLER( YMF278B_data_port_1_r )
+READ8_HANDLER(YMF278B_data_port_1_r)
 {
 	return ymf278b_data_port_r(1);
 }
 
-WRITE8_HANDLER( YMF278B_control_port_1_A_w )
+WRITE8_HANDLER(YMF278B_control_port_1_A_w)
 {
 	ymf278b_control_port_A_w(1, data);
 }
 
-WRITE8_HANDLER( YMF278B_data_port_1_A_w )
+WRITE8_HANDLER(YMF278B_data_port_1_A_w)
 {
 	ymf278b_data_port_A_w(1, data);
 }
 
-WRITE8_HANDLER( YMF278B_control_port_1_B_w )
+WRITE8_HANDLER(YMF278B_control_port_1_B_w)
 {
 	ymf278b_control_port_B_w(1, data);
 }
 
-WRITE8_HANDLER( YMF278B_data_port_1_B_w )
+WRITE8_HANDLER(YMF278B_data_port_1_B_w)
 {
 	ymf278b_data_port_B_w(1, data);
 }
 
-WRITE8_HANDLER( YMF278B_control_port_1_C_w )
+WRITE8_HANDLER(YMF278B_control_port_1_C_w)
 {
 	ymf278b_control_port_C_w(1, data);
 }
 
-WRITE8_HANDLER( YMF278B_data_port_1_C_w )
+WRITE8_HANDLER(YMF278B_data_port_1_C_w)
 {
 	ymf278b_data_port_C_w(1, data);
 }
 
-
-
-
-static void ymf278b_set_info(void *token, UINT32 state, sndinfo *info)
+static void ymf278b_set_info(void* token, UINT32 state, sndinfo* info)
 {
-	switch (state)
-	{
-		/* no parameters to set */
+	switch (state) {
+	/* no parameters to set */
 	}
 }
 
-
-void ymf278b_get_info(void *token, UINT32 state, sndinfo *info)
+void ymf278b_get_info(void* token, UINT32 state, sndinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case SNDINFO_PTR_SET_INFO:						info->set_info = ymf278b_set_info;		break;
-		case SNDINFO_PTR_START:							info->start = ymf278b_start;			break;
-		case SNDINFO_PTR_STOP:							/* Nothing */							break;
-		case SNDINFO_PTR_RESET:							/* Nothing */							break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case SNDINFO_PTR_SET_INFO :                                              info->set_info = ymf278b_set_info; break;
+	case SNDINFO_PTR_START :                                                 info->start = ymf278b_start; break;
+	case SNDINFO_PTR_STOP : /* Nothing */ break;
+	case SNDINFO_PTR_RESET : /* Nothing */ break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case SNDINFO_STR_NAME:							info->s = "YMF278B";					break;
-		case SNDINFO_STR_CORE_FAMILY:					info->s = "Yamaha FM";					break;
-		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;
-		case SNDINFO_STR_CORE_FILE:						info->s = __FILE__;						break;
-		case SNDINFO_STR_CORE_CREDITS:					info->s = "Copyright (c) 2004, The MAME Team"; break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case SNDINFO_STR_NAME :                                                  info->s = "YMF278B"; break;
+	case SNDINFO_STR_CORE_FAMILY :                                   info->s = "Yamaha FM"; break;
+	case SNDINFO_STR_CORE_VERSION :                                  info->s = "1.0"; break;
+	case SNDINFO_STR_CORE_FILE :                                             info->s = __FILE__; break;
+	case SNDINFO_STR_CORE_CREDITS :                                  info->s = "Copyright (c) 2004, The MAME Team"; break;
 	}
 }
 

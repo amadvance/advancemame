@@ -115,14 +115,14 @@ static int info_getc(void)
 {
 	int c = info_ptr_get(info_ptr_arg);
 	switch (c) {
-	case EOF:
+	case EOF :
 		break;
-	case '\n':
+	case '\n' :
 		info_col = 0;
 		++info_row;
 		++info_pos;
 		break;
-	default:
+	default :
 		++info_col;
 		++info_pos;
 		break;
@@ -164,18 +164,18 @@ static enum info_t get_string(void)
 		if (c == '\\') {
 			c = info_getc();
 			switch (c) {
-			case 'a': info_buf_add('\a'); break;
-			case 'b': info_buf_add('\b'); break;
-			case 'f': info_buf_add('\f'); break;
-			case 'n': info_buf_add('\n'); break;
-			case 'r': info_buf_add('\r'); break;
-			case 't': info_buf_add('\t'); break;
-			case 'v': info_buf_add('\v'); break;
-			case '\\': info_buf_add('\\'); break;
-			case '?': info_buf_add('\?'); break;
-			case '\'': info_buf_add('\''); break;
-			case '\"': info_buf_add('\"'); break;
-			case 'x': {
+			case 'a' : info_buf_add('\a'); break;
+			case 'b' : info_buf_add('\b'); break;
+			case 'f' : info_buf_add('\f'); break;
+			case 'n' : info_buf_add('\n'); break;
+			case 'r' : info_buf_add('\r'); break;
+			case 't' : info_buf_add('\t'); break;
+			case 'v' : info_buf_add('\v'); break;
+			case '\\' : info_buf_add('\\'); break;
+			case '?' : info_buf_add('\?'); break;
+			case '\'' : info_buf_add('\''); break;
+			case '\"' : info_buf_add('\"'); break;
+			case 'x' : {
 				int d0, d1;
 				unsigned char cc;
 				d0 = info_getc();
@@ -188,7 +188,7 @@ static enum info_t get_string(void)
 				info_buf_add(cc);
 			}
 			break;
-			default:
+			default :
 				return info_error;
 			}
 		} else {
@@ -213,15 +213,15 @@ enum info_t info_token_get(void)
 	}
 	/* get token */
 	switch (c) {
-	case EOF:
+	case EOF :
 		return info_eof;
-	case '(':
+	case '(' :
 		return info_open;
-	case ')':
+	case ')' :
 		return info_close;
-	case '\"':
+	case '\"' :
 		return get_string();
-	default:
+	default :
 		return get_symbol(c);
 	}
 }
@@ -238,7 +238,7 @@ enum info_t info_skip_value(void)
 	/* read value token */
 	enum info_t t = info_token_get();
 	switch (t) {
-	case info_open:
+	case info_open :
 		t = info_token_get();
 		if (t == info_error)
 			return info_error;
@@ -257,10 +257,10 @@ enum info_t info_skip_value(void)
 				return info_error;
 		}
 		break;
-	case info_symbol:
-	case info_string:
+	case info_symbol :
+	case info_string :
 		break;
-	default:
+	default :
 		return info_error;
 	}
 	return t;

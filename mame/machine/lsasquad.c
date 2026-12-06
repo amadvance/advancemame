@@ -3,81 +3,76 @@
 #include "driver.h"
 #include "cpu/z80/z80.h"
 
-
 /* coin inputs are inverted in storming */
 int lsasquad_invertcoin;
 
-
-static int sound_nmi_enable,pending_nmi,sound_pending,sound_cmd,sound_result;
+static int sound_nmi_enable, pending_nmi, sound_pending, sound_cmd, sound_result;
 
 static void nmi_callback(int param)
 {
-	if (sound_nmi_enable) cpunum_set_input_line(1,INPUT_LINE_NMI,PULSE_LINE);
+	if (sound_nmi_enable) cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
 	else pending_nmi = 1;
 }
 
-WRITE8_HANDLER( lsasquad_sh_nmi_disable_w )
+WRITE8_HANDLER(lsasquad_sh_nmi_disable_w)
 {
 	sound_nmi_enable = 0;
 }
 
-WRITE8_HANDLER( lsasquad_sh_nmi_enable_w )
+WRITE8_HANDLER(lsasquad_sh_nmi_enable_w)
 {
 	sound_nmi_enable = 1;
-	if (pending_nmi)
-	{
-		cpunum_set_input_line(1,INPUT_LINE_NMI,PULSE_LINE);
+	if (pending_nmi) {
+		cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
 		pending_nmi = 0;
 	}
 }
 
-WRITE8_HANDLER( lsasquad_sound_command_w )
+WRITE8_HANDLER(lsasquad_sound_command_w)
 {
 	sound_pending |= 0x01;
 	sound_cmd = data;
-	timer_set(TIME_NOW,data,nmi_callback);
+	timer_set(TIME_NOW, data, nmi_callback);
 }
 
-READ8_HANDLER( lsasquad_sh_sound_command_r )
+READ8_HANDLER(lsasquad_sh_sound_command_r)
 {
 	sound_pending &= ~0x01;
 	return sound_cmd;
 }
 
-WRITE8_HANDLER( lsasquad_sh_result_w )
+WRITE8_HANDLER(lsasquad_sh_result_w)
 {
 	sound_pending |= 0x02;
 	sound_result = data;
 }
 
-READ8_HANDLER( lsasquad_sound_result_r )
+READ8_HANDLER(lsasquad_sound_result_r)
 {
 	sound_pending &= ~0x02;
 	return sound_result;
 }
 
-READ8_HANDLER( lsasquad_sound_status_r )
+READ8_HANDLER(lsasquad_sound_status_r)
 {
 	/* bit 0: message pending for sound cpu */
 	/* bit 1: message pending for main cpu */
 	return sound_pending;
 }
 
-
-READ8_HANDLER( daikaiju_sh_sound_command_r )
+READ8_HANDLER(daikaiju_sh_sound_command_r)
 {
 	sound_pending &= ~0x01;
 	sound_pending |= 0x02;
 	return sound_cmd;
 }
 
-READ8_HANDLER( daikaiju_sound_status_r )
+READ8_HANDLER(daikaiju_sound_status_r)
 {
 	/* bit 0: message pending for sound cpu */
 	/* bit 1: message pending for main cpu */
-	return sound_pending^3;
+	return sound_pending ^ 3;
 }
-
 
 /*
  * LSA Squad 68705 protection interface
@@ -85,27 +80,25 @@ READ8_HANDLER( daikaiju_sound_status_r )
  * The following is ENTIRELY GUESSWORK!!!
  */
 
-static unsigned char from_main,from_mcu;
-static int mcu_sent = 0,main_sent = 0;
+static unsigned char from_main, from_mcu;
+static int mcu_sent = 0, main_sent = 0;
 
-static unsigned char portA_in,portA_out,ddrA;
+static unsigned char portA_in, portA_out, ddrA;
 
-READ8_HANDLER( lsasquad_68705_portA_r )
+READ8_HANDLER(lsasquad_68705_portA_r)
 {
 	return (portA_out & ddrA) | (portA_in & ~ddrA);
 }
 
-WRITE8_HANDLER( lsasquad_68705_portA_w )
+WRITE8_HANDLER(lsasquad_68705_portA_w)
 {
 	portA_out = data;
 }
 
-WRITE8_HANDLER( lsasquad_68705_ddrA_w )
+WRITE8_HANDLER(lsasquad_68705_ddrA_w)
 {
 	ddrA = data;
 }
-
-
 
 /*
  * Port B connections:
@@ -116,24 +109,22 @@ WRITE8_HANDLER( lsasquad_68705_ddrA_w )
  * 2   W  when 0->1, copies port A to the latch for the main CPU
  */
 
-static unsigned char portB_in,portB_out,ddrB;
+static unsigned char portB_in, portB_out, ddrB;
 
-READ8_HANDLER( lsasquad_68705_portB_r )
+READ8_HANDLER(lsasquad_68705_portB_r)
 {
 	return (portB_out & ddrB) | (portB_in & ~ddrB);
 }
 
-WRITE8_HANDLER( lsasquad_68705_portB_w )
+WRITE8_HANDLER(lsasquad_68705_portB_w)
 {
 
-	if ((ddrB & 0x02) && (~data & 0x02) && (portB_out & 0x02))
-	{
+	if ((ddrB & 0x02) && (~data & 0x02) && (portB_out & 0x02)) {
 		portA_in = from_main;
-		if (main_sent) cpunum_set_input_line(2,0,CLEAR_LINE);
+		if (main_sent) cpunum_set_input_line(2, 0, CLEAR_LINE);
 		main_sent = 0;
 	}
-	if ((ddrB & 0x04) && (data & 0x04) && (~portB_out & 0x04))
-	{
+	if ((ddrB & 0x04) && (data & 0x04) && (~portB_out & 0x04)) {
 		from_mcu = portA_out;
 		mcu_sent = 1;
 	}
@@ -141,25 +132,25 @@ WRITE8_HANDLER( lsasquad_68705_portB_w )
 	portB_out = data;
 }
 
-WRITE8_HANDLER( lsasquad_68705_ddrB_w )
+WRITE8_HANDLER(lsasquad_68705_ddrB_w)
 {
 	ddrB = data;
 }
 
-WRITE8_HANDLER( lsasquad_mcu_w )
+WRITE8_HANDLER(lsasquad_mcu_w)
 {
 	from_main = data;
 	main_sent = 1;
-	cpunum_set_input_line(2,0,ASSERT_LINE);
+	cpunum_set_input_line(2, 0, ASSERT_LINE);
 }
 
-READ8_HANDLER( lsasquad_mcu_r )
+READ8_HANDLER(lsasquad_mcu_r)
 {
 	mcu_sent = 0;
 	return from_mcu;
 }
 
-READ8_HANDLER( lsasquad_mcu_status_r )
+READ8_HANDLER(lsasquad_mcu_status_r)
 {
 	int res = input_port_3_r(0);
 
@@ -171,7 +162,7 @@ READ8_HANDLER( lsasquad_mcu_status_r )
 	return res ^ lsasquad_invertcoin;
 }
 
-READ8_HANDLER( daikaiju_mcu_status_r )
+READ8_HANDLER(daikaiju_mcu_status_r)
 {
 	int res = input_port_3_r(0);
 
@@ -182,8 +173,9 @@ READ8_HANDLER( daikaiju_mcu_status_r )
 		res |= 0x01;
 	if (!mcu_sent)
 		res |= 0x02;
-	
-	res |=((sound_pending & 0x02)^2)<<3; /* inverted flag */
+
+	res |= ((sound_pending & 0x02) ^ 2) << 3; /* inverted flag */
 	sound_pending &= ~0x02;
 	return res;
 }
+

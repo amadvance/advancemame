@@ -191,25 +191,22 @@
 #include "vooddefs.h"
 #include <math.h>
 
+#define DEBUG_DEPTH (0)
+#define DEBUG_LOD (0)
 
-#define DEBUG_DEPTH			(0)
-#define DEBUG_LOD			(0)
-
-#define LOG_VBLANK_SWAP		(0)
-#define LOG_FIFO			(0)
-#define LOG_FIFO_VERBOSE	(0)
-#define LOG_REGISTERS		(0)
-#define LOG_LFB				(0)
-#define LOG_TEXTURE_RAM		(0)
-#define LOG_RASTERIZERS		(0)
-#define LOG_CMDFIFO			(0)
-#define LOG_CMDFIFO_VERBOSE	(0)
+#define LOG_VBLANK_SWAP (0)
+#define LOG_FIFO (0)
+#define LOG_FIFO_VERBOSE (0)
+#define LOG_REGISTERS (0)
+#define LOG_LFB (0)
+#define LOG_TEXTURE_RAM (0)
+#define LOG_RASTERIZERS (0)
+#define LOG_CMDFIFO (0)
+#define LOG_CMDFIFO_VERBOSE (0)
 
 #define MODIFY_PIXEL(VV)
 
-
-
-static voodoo_state *voodoo[MAX_VOODOO];
+static voodoo_state* voodoo[MAX_VOODOO];
 
 /* the driver composes the screen, so the video dimensions don't change the visible area */
 static int voodoo_fixed_screen[MAX_VOODOO];
@@ -217,59 +214,53 @@ static int voodoo_fixed_screen[MAX_VOODOO];
 /* fast reciprocal+log2 lookup */
 UINT32 reciplog[(2 << RECIPLOG_LOOKUP_BITS) + 2];
 
+static void init_fbi(voodoo_state* v, fbi_state* f, void* memory, int fbmem);
+static void init_tmu_shared(tmu_shared_state* s);
+static void init_tmu(voodoo_state* v, tmu_state* t, int type, voodoo_reg* reg, void* memory, int tmem);
+static void soft_reset(voodoo_state* v);
+static void check_stalled_cpu(voodoo_state* v, mame_time current_time);
+static void flush_fifos(voodoo_state* v, mame_time current_time);
+static void stall_cpu_callback(void* param);
+static void stall_cpu(voodoo_state* v, int state, mame_time current_time);
+static void vblank_callback(void* param);
+static INT32 register_w(voodoo_state* v, offs_t offset, UINT32 data);
+static INT32 lfb_w(voodoo_state* v, offs_t offset, UINT32 data, UINT32 mem_mask, int forcefront);
+static INT32 texture_w(voodoo_state* v, offs_t offset, UINT32 data);
+static void voodoo_w(voodoo_state* v, offs_t offset, UINT32 data, UINT32 mem_mask);
+static UINT32 voodoo_r(voodoo_state* v, offs_t offset);
+static void banshee_w(voodoo_state* v, offs_t offset, UINT32 data, UINT32 mem_mask);
+static UINT32 banshee_r(voodoo_state* v, offs_t offset, UINT32 mem_mask);
+static void banshee_fb_w(voodoo_state* v, offs_t offset, UINT32 data, UINT32 mem_mask);
+static UINT32 banshee_fb_r(voodoo_state* v, offs_t offset, UINT32 mem_mask);
+static void banshee_io_w(voodoo_state* v, offs_t offset, UINT32 data, UINT32 mem_mask);
+static UINT32 banshee_io_r(voodoo_state* v, offs_t offset, UINT32 mem_mask);
+static UINT32 banshee_rom_r(voodoo_state* v, offs_t offset, UINT32 mem_mask);
+static INT32 fastfill(voodoo_state* v);
+static INT32 swapbuffer(voodoo_state* v, UINT32 data);
+static INT32 begin_triangle(voodoo_state* v);
+static INT32 draw_triangle(voodoo_state* v);
+static INT32 triangle(voodoo_state* v);
+static INT32 setup_and_draw_triangle(voodoo_state* v);
+static raster_info* add_rasterizer(voodoo_state* v, const raster_info* cinfo);
+static raster_info* find_rasterizer(voodoo_state* v, int texcount);
+static void dump_rasterizer_stats(voodoo_state* v);
 
-
-static void init_fbi(voodoo_state *v, fbi_state *f, void *memory, int fbmem);
-static void init_tmu_shared(tmu_shared_state *s);
-static void init_tmu(voodoo_state *v, tmu_state *t, int type, voodoo_reg *reg, void *memory, int tmem);
-static void soft_reset(voodoo_state *v);
-static void check_stalled_cpu(voodoo_state *v, mame_time current_time);
-static void flush_fifos(voodoo_state *v, mame_time current_time);
-static void stall_cpu_callback(void *param);
-static void stall_cpu(voodoo_state *v, int state, mame_time current_time);
-static void vblank_callback(void *param);
-static INT32 register_w(voodoo_state *v, offs_t offset, UINT32 data);
-static INT32 lfb_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask, int forcefront);
-static INT32 texture_w(voodoo_state *v, offs_t offset, UINT32 data);
-static void voodoo_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask);
-static UINT32 voodoo_r(voodoo_state *v, offs_t offset);
-static void banshee_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask);
-static UINT32 banshee_r(voodoo_state *v, offs_t offset, UINT32 mem_mask);
-static void banshee_fb_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask);
-static UINT32 banshee_fb_r(voodoo_state *v, offs_t offset, UINT32 mem_mask);
-static void banshee_io_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask);
-static UINT32 banshee_io_r(voodoo_state *v, offs_t offset, UINT32 mem_mask);
-static UINT32 banshee_rom_r(voodoo_state *v, offs_t offset, UINT32 mem_mask);
-static INT32 fastfill(voodoo_state *v);
-static INT32 swapbuffer(voodoo_state *v, UINT32 data);
-static INT32 begin_triangle(voodoo_state *v);
-static INT32 draw_triangle(voodoo_state *v);
-static INT32 triangle(voodoo_state *v);
-static INT32 setup_and_draw_triangle(voodoo_state *v);
-static raster_info *add_rasterizer(voodoo_state *v, const raster_info *cinfo);
-static raster_info *find_rasterizer(voodoo_state *v, int texcount);
-static void dump_rasterizer_stats(voodoo_state *v);
-
-static void raster_generic_0tmu(void *destbase, INT32 y, const poly_extent *extent, const void *extradata, int threadid);
-static void raster_generic_1tmu(void *destbase, INT32 y, const poly_extent *extent, const void *extradata, int threadid);
-static void raster_generic_2tmu(void *destbase, INT32 y, const poly_extent *extent, const void *extradata, int threadid);
-static void raster_fastfill(void *destbase, INT32 y, const poly_extent *extent, const void *extradata, int threadid);
-static void voodoo_wait(voodoo_state *v);
-static void lookup_restore(voodoo_state *v);
-
-
+static void raster_generic_0tmu(void* destbase, INT32 y, const poly_extent* extent, const void* extradata, int threadid);
+static void raster_generic_1tmu(void* destbase, INT32 y, const poly_extent* extent, const void* extradata, int threadid);
+static void raster_generic_2tmu(void* destbase, INT32 y, const poly_extent* extent, const void* extradata, int threadid);
+static void raster_fastfill(void* destbase, INT32 y, const poly_extent* extent, const void* extradata, int threadid);
+static void voodoo_wait(voodoo_state* v);
+static void lookup_restore(voodoo_state* v);
 
 #define RASTERIZER_ENTRY(fbzcp, alpha, fog, fbz, tex0, tex1) \
-	RASTERIZER(fbzcp##_##alpha##_##fog##_##fbz##_##tex0##_##tex1, (((tex1) != TEXMODE_NONE) ? 2 : ((tex0) != TEXMODE_NONE) ? 1 : 0), fbzcp, fbz, alpha, fog, tex0, tex1)
+	RASTERIZER(fbzcp ## _ ## alpha ## _ ## fog ## _ ## fbz ## _ ## tex0 ## _ ## tex1, (((tex1) != TEXMODE_NONE) ? 2 : ((tex0) != TEXMODE_NONE) ? 1 : 0), fbzcp, fbz, alpha, fog, tex0, tex1)
 
 #include "voodoo.c"
 
 #undef RASTERIZER_ENTRY
 
-
-
 #define RASTERIZER_ENTRY(fbzcp, alpha, fog, fbz, tex0, tex1) \
-	{ NULL, raster_##fbzcp##_##alpha##_##fog##_##fbz##_##tex0##_##tex1, FALSE, 0, 0, fbzcp, alpha, fog, fbz, tex0, tex1 },
+	{ NULL, raster_ ## fbzcp ## _ ## alpha ## _ ## fog ## _ ## fbz ## _ ## tex0 ## _ ## tex1, FALSE, 0, 0, fbzcp, alpha, fog, fbz, tex0, tex1 },
 
 static const raster_info predef_raster_table[] =
 {
@@ -279,12 +270,10 @@ static const raster_info predef_raster_table[] =
 
 #undef RASTERIZER_ENTRY
 
-
-
 int voodoo_start(int which, int type, int fbmem_in_mb, int tmem0_in_mb, int tmem1_in_mb)
 {
-	void *fbmem, *tmumem[2];
-	voodoo_state *v;
+	void* fbmem, * tmumem[2];
+	voodoo_state* v;
 	int val;
 
 	/* allocate memory */
@@ -297,51 +286,49 @@ int voodoo_start(int which, int type, int fbmem_in_mb, int tmem0_in_mb, int tmem
 
 	/* create a table of precomputed 1/n and log2(n) values */
 	/* n ranges from 1.0000 to 2.0000 */
-	for (val = 0; val <= (1 << RECIPLOG_LOOKUP_BITS); val++)
-	{
+	for (val = 0; val <= (1 << RECIPLOG_LOOKUP_BITS); val++) {
 		UINT32 value = (1 << RECIPLOG_LOOKUP_BITS) + val;
-		reciplog[val*2 + 0] = (1 << (RECIPLOG_LOOKUP_PREC + RECIPLOG_LOOKUP_BITS)) / value;
-		reciplog[val*2 + 1] = (UINT32)(LOGB2((double)value / (double)(1 << RECIPLOG_LOOKUP_BITS)) * (double)(1 << RECIPLOG_LOOKUP_PREC));
+		reciplog[val * 2 + 0] = (1 << (RECIPLOG_LOOKUP_PREC + RECIPLOG_LOOKUP_BITS)) / value;
+		reciplog[val * 2 + 1] = (UINT32)(LOGB2((double)value / (double)(1 << RECIPLOG_LOOKUP_BITS)) * (double)(1 << RECIPLOG_LOOKUP_PREC));
 	}
 
 	/* configure type-specific values */
-	switch (type)
-	{
-		case VOODOO_1:
-			v->freq = 50000000;
-			v->regaccess = voodoo_register_access;
-			v->regnames = voodoo_reg_name;
-			v->alt_regmap = 0;
-			v->fbi.lfb_stride = 10;
-			break;
+	switch (type) {
+	case VOODOO_1 :
+		v->freq = 50000000;
+		v->regaccess = voodoo_register_access;
+		v->regnames = voodoo_reg_name;
+		v->alt_regmap = 0;
+		v->fbi.lfb_stride = 10;
+		break;
 
-		case VOODOO_2:
-			v->freq = 90000000;
-			v->regaccess = voodoo2_register_access;
-			v->regnames = voodoo_reg_name;
-			v->alt_regmap = 0;
-			v->fbi.lfb_stride = 10;
-			break;
+	case VOODOO_2 :
+		v->freq = 90000000;
+		v->regaccess = voodoo2_register_access;
+		v->regnames = voodoo_reg_name;
+		v->alt_regmap = 0;
+		v->fbi.lfb_stride = 10;
+		break;
 
-		case VOODOO_BANSHEE:
-			v->freq = 90000000;
-			v->regaccess = banshee_register_access;
-			v->regnames = banshee_reg_name;
-			v->alt_regmap = 1;
-			v->fbi.lfb_stride = 11;
-			break;
+	case VOODOO_BANSHEE :
+		v->freq = 90000000;
+		v->regaccess = banshee_register_access;
+		v->regnames = banshee_reg_name;
+		v->alt_regmap = 1;
+		v->fbi.lfb_stride = 11;
+		break;
 
-		case VOODOO_3:
-			v->freq = 132000000;
-			v->regaccess = banshee_register_access;
-			v->regnames = banshee_reg_name;
-			v->alt_regmap = 1;
-			v->fbi.lfb_stride = 11;
-			break;
+	case VOODOO_3 :
+		v->freq = 132000000;
+		v->regaccess = banshee_register_access;
+		v->regnames = banshee_reg_name;
+		v->alt_regmap = 1;
+		v->fbi.lfb_stride = 11;
+		break;
 
-		default:
-			fatalerror("Unsupported voodoo card in voodoo_start!");
-			break;
+	default :
+		fatalerror("Unsupported voodoo card in voodoo_start!");
+		break;
 	}
 
 	/* set the type, and initialize the chip mask */
@@ -358,30 +345,27 @@ int voodoo_start(int which, int type, int fbmem_in_mb, int tmem0_in_mb, int tmem
 
 	/* build the rasterizer table */
 #ifndef VOODOO_DRC
-{
-	const raster_info *info;
-	for (info = predef_raster_table; info->callback; info++)
-		add_rasterizer(v, info);
-}
+	{
+		const raster_info* info;
+		for (info = predef_raster_table; info->callback; info++)
+			add_rasterizer(v, info);
+	}
 #endif
 
 	/* set up the PCI FIFO */
 	v->pci.fifo.base = v->pci.fifo_mem;
-	v->pci.fifo.size = 64*2;
+	v->pci.fifo.size = 64 * 2;
 	v->pci.fifo.in = v->pci.fifo.out = 0;
 	v->pci.stall_state = NOT_STALLED;
 	v->pci.continue_timer = timer_alloc_ptr(stall_cpu_callback, v);
 
 	/* allocate memory */
-	if (type <= VOODOO_2)
-	{
+	if (type <= VOODOO_2) {
 		/* separate FB/TMU memory */
 		fbmem = auto_malloc(fbmem_in_mb << 20);
 		tmumem[0] = auto_malloc(tmem0_in_mb << 20);
 		tmumem[1] = tmem1_in_mb ? auto_malloc(tmem1_in_mb << 20) : NULL;
-	}
-	else
-	{
+	} else {
 		/* shared memory */
 		tmumem[0] = tmumem[1] = fbmem = auto_malloc(fbmem_in_mb << 20);
 	}
@@ -395,8 +379,7 @@ int voodoo_start(int which, int type, int fbmem_in_mb, int tmem0_in_mb, int tmem
 	/* set up the TMUs */
 	init_tmu(v, &v->tmu[0], type, &v->reg[0x100], tmumem[0], tmem0_in_mb << 20);
 	v->chipmask |= 0x02;
-	if (tmem1_in_mb)
-	{
+	if (tmem1_in_mb) {
 		init_tmu(v, &v->tmu[1], type, &v->reg[0x200], tmumem[1], tmem1_in_mb << 20);
 		v->chipmask |= 0x04;
 	}
@@ -428,11 +411,9 @@ int voodoo_start(int which, int type, int fbmem_in_mb, int tmem0_in_mb, int tmem
 	return 0;
 }
 
-
-
-void voodoo_update(int which, mame_bitmap *bitmap, const rectangle *cliprect)
+void voodoo_update(int which, mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	voodoo_state *v = voodoo[which];
+	voodoo_state* v = voodoo[which];
 	int drawbuf;
 	int statskey;
 	int x, y;
@@ -449,27 +430,23 @@ void voodoo_update(int which, mame_bitmap *bitmap, const rectangle *cliprect)
 	drawbuf = v->fbi.frontbuf;
 
 	/* if we are blank, just fill with black */
-	if (v->type <= VOODOO_2 && FBIINIT1_SOFTWARE_BLANK(v->reg[fbiInit1].u))
-	{
+	if (v->type <= VOODOO_2 && FBIINIT1_SOFTWARE_BLANK(v->reg[fbiInit1].u)) {
 		fillbitmap(bitmap, 0, cliprect);
 		return;
 	}
 
 	/* if the CLUT is dirty, recompute the pens array */
-	if (v->fbi.clut_dirty)
-	{
+	if (v->fbi.clut_dirty) {
 		UINT8 rtable[32], gtable[64], btable[32];
 
 		/* Voodoo/Voodoo-2 have an internal 33-entry CLUT */
-		if (v->type <= VOODOO_2)
-		{
+		if (v->type <= VOODOO_2) {
 			/* kludge: some of the Midway games write 0 to the last entry when they obviously mean FF */
 			if ((v->fbi.clut[32] & 0xffffff) == 0 && (v->fbi.clut[31] & 0xffffff) != 0)
 				v->fbi.clut[32] = 0x20ffffff;
 
 			/* compute the R/G/B pens first */
-			for (x = 0; x < 32; x++)
-			{
+			for (x = 0; x < 32; x++) {
 				/* treat X as a 5-bit value, scale up to 8 bits, and linear interpolate for red/blue */
 				y = (x << 3) | (x >> 2);
 				rtable[x] = (RGB_RED(v->fbi.clut[y >> 3]) * (8 - (y & 7)) + RGB_RED(v->fbi.clut[(y >> 3) + 1]) * (y & 7)) >> 3;
@@ -478,24 +455,21 @@ void voodoo_update(int which, mame_bitmap *bitmap, const rectangle *cliprect)
 				/* treat X as a 6-bit value with LSB=0, scale up to 8 bits, and linear interpolate */
 				y = (x * 2) + 0;
 				y = (y << 2) | (y >> 4);
-				gtable[x*2+0] = (RGB_GREEN(v->fbi.clut[y >> 3]) * (8 - (y & 7)) + RGB_GREEN(v->fbi.clut[(y >> 3) + 1]) * (y & 7)) >> 3;
+				gtable[x * 2 + 0] = (RGB_GREEN(v->fbi.clut[y >> 3]) * (8 - (y & 7)) + RGB_GREEN(v->fbi.clut[(y >> 3) + 1]) * (y & 7)) >> 3;
 
 				/* treat X as a 6-bit value with LSB=1, scale up to 8 bits, and linear interpolate */
 				y = (x * 2) + 1;
 				y = (y << 2) | (y >> 4);
-				gtable[x*2+1] = (RGB_GREEN(v->fbi.clut[y >> 3]) * (8 - (y & 7)) + RGB_GREEN(v->fbi.clut[(y >> 3) + 1]) * (y & 7)) >> 3;
+				gtable[x * 2 + 1] = (RGB_GREEN(v->fbi.clut[y >> 3]) * (8 - (y & 7)) + RGB_GREEN(v->fbi.clut[(y >> 3) + 1]) * (y & 7)) >> 3;
 			}
 		}
-
 		/* Banshee and later have a 512-entry CLUT that can be bypassed */
-		else
-		{
+		else {
 			int which = (v->banshee.io[io_vidProcCfg] >> 13) & 1;
 			int bypass = (v->banshee.io[io_vidProcCfg] >> 11) & 1;
 
 			/* compute R/G/B pens first */
-			for (x = 0; x < 32; x++)
-			{
+			for (x = 0; x < 32; x++) {
 				/* treat X as a 5-bit value, scale up to 8 bits */
 				y = (x << 3) | (x >> 2);
 				rtable[x] = bypass ? y : RGB_RED(v->fbi.clut[which * 256 + y]);
@@ -504,18 +478,17 @@ void voodoo_update(int which, mame_bitmap *bitmap, const rectangle *cliprect)
 				/* treat X as a 6-bit value with LSB=0, scale up to 8 bits */
 				y = (x * 2) + 0;
 				y = (y << 2) | (y >> 4);
-				gtable[x*2+0] = bypass ? y : RGB_GREEN(v->fbi.clut[which * 256 + y]);
+				gtable[x * 2 + 0] = bypass ? y : RGB_GREEN(v->fbi.clut[which * 256 + y]);
 
 				/* treat X as a 6-bit value with LSB=1, scale up to 8 bits, and linear interpolate */
 				y = (x * 2) + 1;
 				y = (y << 2) | (y >> 4);
-				gtable[x*2+1] = bypass ? y : RGB_GREEN(v->fbi.clut[which * 256 + y]);
+				gtable[x * 2 + 1] = bypass ? y : RGB_GREEN(v->fbi.clut[which * 256 + y]);
 			}
 		}
 
 		/* now compute the actual pens array */
-		for (x = 0; x < 65536; x++)
-		{
+		for (x = 0; x < 65536; x++) {
 			int r = rtable[(x >> 11) & 0x1f];
 			int g = gtable[(x >> 5) & 0x3f];
 			int b = btable[x & 0x1f];
@@ -531,10 +504,9 @@ void voodoo_update(int which, mame_bitmap *bitmap, const rectangle *cliprect)
 		drawbuf = v->fbi.backbuf;
 
 	/* copy from the current front buffer */
-	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-	{
-		UINT16 *src = v->fbi.rgb[drawbuf] + y * v->fbi.rowpixels;
-		UINT32 *dst = (UINT32 *)bitmap->line[y];
+	for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
+		UINT16* src = v->fbi.rgb[drawbuf] + y * v->fbi.rowpixels;
+		UINT32* dst = (UINT32*)bitmap->line[y];
 		for (x = cliprect->min_x; x <= cliprect->max_x; x++)
 			dst[x] = v->fbi.pen[src[x]];
 	}
@@ -551,37 +523,30 @@ void voodoo_update(int which, mame_bitmap *bitmap, const rectangle *cliprect)
 
 	/* update render override */
 	v->stats.render_override = code_pressed(KEYCODE_ENTER);
-	if (DEBUG_DEPTH && v->stats.render_override)
-	{
-		for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-		{
-			UINT16 *src = v->fbi.aux + y * v->fbi.rowpixels;
-			UINT32 *dst = (UINT32 *)bitmap->line[y];
+	if (DEBUG_DEPTH && v->stats.render_override) {
+		for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
+			UINT16* src = v->fbi.aux + y * v->fbi.rowpixels;
+			UINT32* dst = (UINT32*)bitmap->line[y];
 			for (x = cliprect->min_x; x <= cliprect->max_x; x++)
 				dst[x] = ((src[x] << 8) & 0xff0000) | ((src[x] >> 0) & 0xff00) | ((src[x] >> 8) & 0xff);
 		}
 	}
 }
 
-
-
 void voodoo_reset(int which)
 {
 	soft_reset(voodoo[which]);
 }
-
 
 int voodoo_get_type(int which)
 {
 	return voodoo[which]->type;
 }
 
-
 int voodoo_is_stalled(int which)
 {
-	return (voodoo[which]->pci.stall_state != NOT_STALLED);
+	return voodoo[which]->pci.stall_state != NOT_STALLED;
 }
-
 
 void voodoo_set_init_enable(int which, UINT32 newval)
 {
@@ -590,140 +555,112 @@ void voodoo_set_init_enable(int which, UINT32 newval)
 		logerror("VOODOO.%d.REG:initEnable write = %08X\n", which, newval);
 }
 
-
 void voodoo_set_vblank_callback(int which, void (*vblank)(int))
 {
 	voodoo[which]->fbi.vblank_client = vblank;
 }
-
 
 void voodoo_set_stall_callback(int which, void (*stall)(int))
 {
 	voodoo[which]->pci.stall_callback = stall;
 }
 
-
 void voodoo_set_fixed_screen(int which, int fixed)
 {
 	voodoo_fixed_screen[which] = fixed;
 }
 
-
-
-WRITE32_HANDLER( voodoo_0_w )
+WRITE32_HANDLER(voodoo_0_w)
 {
 	voodoo_w(voodoo[0], offset, data, mem_mask);
 }
 
-
-WRITE32_HANDLER( voodoo_1_w )
+WRITE32_HANDLER(voodoo_1_w)
 {
 	voodoo_w(voodoo[1], offset, data, mem_mask);
 }
 
-
-
-READ32_HANDLER( voodoo_0_r )
+READ32_HANDLER(voodoo_0_r)
 {
 	return voodoo_r(voodoo[0], offset);
 }
 
-
-READ32_HANDLER( voodoo_1_r )
+READ32_HANDLER(voodoo_1_r)
 {
 	return voodoo_r(voodoo[1], offset);
 }
 
-
-
-WRITE32_HANDLER( banshee_0_w )
+WRITE32_HANDLER(banshee_0_w)
 {
 	banshee_w(voodoo[0], offset, data, mem_mask);
 }
 
-
-WRITE32_HANDLER( banshee_fb_0_w )
+WRITE32_HANDLER(banshee_fb_0_w)
 {
 	banshee_fb_w(voodoo[0], offset, data, mem_mask);
 }
 
-
-WRITE32_HANDLER( banshee_io_0_w )
+WRITE32_HANDLER(banshee_io_0_w)
 {
 	banshee_io_w(voodoo[0], offset, data, mem_mask);
 }
 
-
-WRITE32_HANDLER( banshee_1_w )
+WRITE32_HANDLER(banshee_1_w)
 {
 	banshee_w(voodoo[1], offset, data, mem_mask);
 }
 
-
-WRITE32_HANDLER( banshee_fb_1_w )
+WRITE32_HANDLER(banshee_fb_1_w)
 {
 	banshee_fb_w(voodoo[1], offset, data, mem_mask);
 }
 
-
-WRITE32_HANDLER( banshee_io_1_w )
+WRITE32_HANDLER(banshee_io_1_w)
 {
 	banshee_io_w(voodoo[1], offset, data, mem_mask);
 }
 
-
-
-
-READ32_HANDLER( banshee_0_r )
+READ32_HANDLER(banshee_0_r)
 {
 	return banshee_r(voodoo[0], offset, mem_mask);
 }
 
-
-READ32_HANDLER( banshee_fb_0_r )
+READ32_HANDLER(banshee_fb_0_r)
 {
 	return banshee_fb_r(voodoo[0], offset, mem_mask);
 }
 
-
-READ32_HANDLER( banshee_io_0_r )
+READ32_HANDLER(banshee_io_0_r)
 {
 	return banshee_io_r(voodoo[0], offset, mem_mask);
 }
 
-
-READ32_HANDLER( banshee_rom_0_r )
+READ32_HANDLER(banshee_rom_0_r)
 {
 	return banshee_rom_r(voodoo[0], offset, mem_mask);
 }
 
-
-READ32_HANDLER( banshee_1_r )
+READ32_HANDLER(banshee_1_r)
 {
 	return banshee_r(voodoo[1], offset, mem_mask);
 }
 
-
-READ32_HANDLER( banshee_fb_1_r )
+READ32_HANDLER(banshee_fb_1_r)
 {
 	return banshee_fb_r(voodoo[1], offset, mem_mask);
 }
 
-
-READ32_HANDLER( banshee_io_1_r )
+READ32_HANDLER(banshee_io_1_r)
 {
 	return banshee_io_r(voodoo[1], offset, mem_mask);
 }
 
-
-READ32_HANDLER( banshee_rom_1_r )
+READ32_HANDLER(banshee_rom_1_r)
 {
 	return banshee_rom_r(voodoo[1], offset, mem_mask);
 }
 
-
-
-static void init_fbi(voodoo_state *v, fbi_state *f, void *memory, int fbmem)
+static void init_fbi(voodoo_state* v, fbi_state* f, void* memory, int fbmem)
 {
 	int pen;
 
@@ -740,8 +677,7 @@ static void init_fbi(voodoo_state *v, fbi_state *f, void *memory, int fbmem)
 	f->height = 384;
 
 	/* init the pens */
-	for (pen = 0; pen < 65536; pen++)
-	{
+	for (pen = 0; pen < 65536; pen++) {
 		int r = (pen >> 11) & 0x1f;
 		int g = (pen >> 5) & 0x3f;
 		int b = pen & 0x1f;
@@ -763,14 +699,12 @@ static void init_fbi(voodoo_state *v, fbi_state *f, void *memory, int fbmem)
 	f->fogdelta_mask = (v->type < VOODOO_2) ? 0xff : 0xfc;
 }
 
-
-static void init_tmu_shared(tmu_shared_state *s)
+static void init_tmu_shared(tmu_shared_state* s)
 {
 	int val;
 
 	/* build static 8-bit texel tables */
-	for (val = 0; val < 256; val++)
-	{
+	for (val = 0; val < 256; val++) {
 		int r, g, b, a;
 
 		/* 8-bit RGB (3-3-2) */
@@ -790,8 +724,7 @@ static void init_tmu_shared(tmu_shared_state *s)
 	}
 
 	/* build static 16-bit texel tables */
-	for (val = 0; val < 65536; val++)
-	{
+	for (val = 0; val < 65536; val++) {
 		int r, g, b, a;
 
 		/* table 10 = 16-bit RGB (5-6-5) */
@@ -808,8 +741,7 @@ static void init_tmu_shared(tmu_shared_state *s)
 	}
 }
 
-
-static void init_tmu(voodoo_state *v, tmu_state *t, int type, voodoo_reg *reg, void *memory, int tmem)
+static void init_tmu(voodoo_state* v, tmu_state* t, int type, voodoo_reg* reg, void* memory, int tmem)
 {
 	/* allocate texture RAM */
 	t->ram = memory;
@@ -829,8 +761,8 @@ static void init_tmu(voodoo_state *v, tmu_state *t, int type, voodoo_reg *reg, v
 
 	/* mark the NCC tables dirty and configure their registers */
 	t->ncc[0].dirty = t->ncc[1].dirty = TRUE;
-	t->ncc[0].reg = &t->reg[nccTable+0];
-	t->ncc[1].reg = &t->reg[nccTable+12];
+	t->ncc[0].reg = &t->reg[nccTable + 0];
+	t->ncc[1].reg = &t->reg[nccTable + 12];
 
 	/* create pointers to all the tables */
 	t->texel[0] = v->tmushare.rgb332;
@@ -857,19 +789,14 @@ static void init_tmu(voodoo_state *v, tmu_state *t, int type, voodoo_reg *reg, v
 		t->ncc[0].palettea = t->palettea;
 
 	/* set up texture address calculations */
-	if (type <= VOODOO_2)
-	{
+	if (type <= VOODOO_2) {
 		t->texaddr_mask = 0x0fffff;
 		t->texaddr_shift = 3;
-	}
-	else
-	{
+	} else {
 		t->texaddr_mask = 0xfffff0;
 		t->texaddr_shift = 0;
 	}
 }
-
-
 
 /**
  * Render all the queued triangles and fast fills, and add the per-thread
@@ -877,7 +804,7 @@ static void init_tmu(voodoo_state *v, tmu_state *t, int type, voodoo_reg *reg, v
  * the rendered pixels or the statistics, and before any change of data that
  * the queued triangles reference instead of copying (see poly_extra_data).
  */
-static void voodoo_wait(voodoo_state *v)
+static void voodoo_wait(voodoo_state* v)
 {
 	int i;
 
@@ -890,9 +817,8 @@ static void voodoo_wait(voodoo_state *v)
 
 	/* the lookup tables and the texture memory are no longer referenced */
 	for (i = 0; i < MAX_TMU; ++i)
-		if (v->chipmask & (2 << i))
-		{
-			tmu_state *t = &v->tmu[i];
+		if (v->chipmask & (2 << i)) {
+			tmu_state* t = &v->tmu[i];
 			t->ncc[0].shared = t->ncc[1].shared = FALSE;
 			t->palette_shared = t->palettea_shared = FALSE;
 			t->texpending = 0;
@@ -901,11 +827,10 @@ static void voodoo_wait(voodoo_state *v)
 		lookup_restore(v);
 }
 
-
 /**
  * Sample the registers read by the pixel pipeline
  */
-INLINE void setup_extra_regs(voodoo_state *v, poly_extra_data *extra)
+INLINE void setup_extra_regs(voodoo_state* v, poly_extra_data* extra)
 {
 	extra->state = v;
 	extra->fbzcp = v->reg[fbzColorPath].u;
@@ -926,11 +851,10 @@ INLINE void setup_extra_regs(voodoo_state *v, poly_extra_data *extra)
 	extra->yorigin = v->fbi.yorigin;
 }
 
-
 /**
  * Sample the parameters read by the texture pipeline
  */
-INLINE void setup_extra_tmu(tmu_raster *r, const tmu_state *t)
+INLINE void setup_extra_tmu(tmu_raster* r, const tmu_state* t)
 {
 	r->ram = t->ram;
 	r->mask = t->mask;
@@ -960,14 +884,13 @@ INLINE void setup_extra_tmu(tmu_raster *r, const tmu_state *t)
 	r->dwdy = t->dwdy;
 }
 
-
 /**
  * Record what the triangle just queued reads from the TMU: the lookup
  * table, that is moved before changing it, and the texture memory
  * regions, that are waited before writing them. Both are released by
  * voodoo_wait().
  */
-INLINE void capture_tmu(tmu_state *t)
+INLINE void capture_tmu(tmu_state* t)
 {
 	UINT32 first, count;
 	UINT64 bits;
@@ -986,25 +909,22 @@ INLINE void capture_tmu(tmu_state *t)
 	count = ((t->texfoot_start + t->texfoot_len - 1) >> t->region_shift) - first + 1;
 	if (count >= 64)
 		bits = ~(UINT64)0;
-	else
-	{
+	else {
 		bits = ((UINT64)1 << count) - 1;
 		bits = (bits << first) | (bits >> ((64 - first) & 63));
 	}
 	t->texpending |= bits;
 }
 
-
-INLINE int texture_pending(const tmu_state *t, UINT32 addr)
+INLINE int texture_pending(const tmu_state* t, UINT32 addr)
 {
 	return (t->texpending >> ((addr & t->mask) >> t->region_shift)) & 1;
 }
 
-
 /**
  * Point the lookups of the TMU to the current tables
  */
-static void update_tmu_lookup(tmu_state *t)
+static void update_tmu_lookup(tmu_state* t)
 {
 	t->texel[1] = t->texel[9] = t->ncc[TEXMODE_NCC_TABLE_SELECT(t->reg[textureMode].u)].texel;
 	t->texel[5] = t->texel[14] = t->palette;
@@ -1016,18 +936,16 @@ static void update_tmu_lookup(tmu_state *t)
 	t->lookup = t->texel[TEXMODE_FORMAT(t->reg[textureMode].u)];
 }
 
-
 /**
  * Move a lookup table referenced by the queued triangles to a new storage
  * before changing it, so the queued triangles keep reading the previous
  * content. When the pool is exhausted, wait for the queue instead.
  */
-static void unshare_lookup(voodoo_state *v, rgb_t **table, UINT8 *shared, int copy)
+static void unshare_lookup(voodoo_state* v, rgb_t** table, UINT8* shared, int copy)
 {
-	rgb_t *fresh;
+	rgb_t* fresh;
 
-	if (v->lookup_pool_next == LOOKUP_POOL_SIZE)
-	{
+	if (v->lookup_pool_next == LOOKUP_POOL_SIZE) {
 		/* the wait also returns the tables to their own storage */
 		voodoo_wait(v);
 		return;
@@ -1040,32 +958,27 @@ static void unshare_lookup(voodoo_state *v, rgb_t **table, UINT8 *shared, int co
 	*shared = FALSE;
 }
 
-
 /**
  * Return the lookup tables to their own storage, with the queue empty
  */
-static void lookup_restore(voodoo_state *v)
+static void lookup_restore(voodoo_state* v)
 {
 	int i, n;
 
 	for (i = 0; i < MAX_TMU; ++i)
-		if (v->chipmask & (2 << i))
-		{
-			tmu_state *t = &v->tmu[i];
+		if (v->chipmask & (2 << i)) {
+			tmu_state* t = &v->tmu[i];
 
 			for (n = 0; n < 2; ++n)
-				if (t->ncc[n].texel != t->ncc[n].texel_own)
-				{
+				if (t->ncc[n].texel != t->ncc[n].texel_own) {
 					memcpy(t->ncc[n].texel_own, t->ncc[n].texel, sizeof(t->ncc[n].texel_own));
 					t->ncc[n].texel = t->ncc[n].texel_own;
 				}
-			if (t->palette != t->palette_own)
-			{
+			if (t->palette != t->palette_own) {
 				memcpy(t->palette_own, t->palette, sizeof(t->palette_own));
 				t->palette = t->palette_own;
 			}
-			if (t->palettea != t->palettea_own)
-			{
+			if (t->palettea != t->palettea_own) {
 				memcpy(t->palettea_own, t->palettea, sizeof(t->palettea_own));
 				t->palettea = t->palettea_own;
 			}
@@ -1075,11 +988,10 @@ static void lookup_restore(voodoo_state *v)
 	v->lookup_pool_next = 0;
 }
 
-
 /**
  * The palette entries are written in place by ncc_table_write()
  */
-static void unshare_palette(voodoo_state *v, tmu_state *t, offs_t regnum, UINT32 data)
+static void unshare_palette(voodoo_state* v, tmu_state* t, offs_t regnum, UINT32 data)
 {
 	if (regnum < 4 || !(data & 0x80000000) || !t->ncc[0].palette)
 		return;
@@ -1091,9 +1003,7 @@ static void unshare_palette(voodoo_state *v, tmu_state *t, offs_t regnum, UINT32
 	update_tmu_lookup(t);
 }
 
-
-
-static void swap_buffers(voodoo_state *v)
+static void swap_buffers(voodoo_state* v)
 {
 	int count;
 
@@ -1109,26 +1019,19 @@ static void swap_buffers(voodoo_state *v)
 	v->reg[fbiSwapHistory].u = (v->reg[fbiSwapHistory].u << 4) | count;
 
 	/* rotate the buffers */
-	if (v->type <= VOODOO_2)
-	{
-		if (v->type < VOODOO_2 || !v->fbi.vblank_dont_swap)
-		{
-			if (v->fbi.rgb[2] == NULL)
-			{
+	if (v->type <= VOODOO_2) {
+		if (v->type < VOODOO_2 || !v->fbi.vblank_dont_swap) {
+			if (v->fbi.rgb[2] == NULL) {
 				v->fbi.frontbuf = 1 - v->fbi.frontbuf;
 				v->fbi.backbuf = 1 - v->fbi.frontbuf;
-			}
-			else
-			{
+			} else {
 				v->fbi.frontbuf = (v->fbi.frontbuf + 1) % 3;
 				v->fbi.backbuf = (v->fbi.frontbuf + 1) % 3;
 			}
 		}
-	}
-	else
-	{
-		v->fbi.rgb[0] = (UINT16 *)((UINT8 *)v->fbi.ram + (v->reg[leftOverlayBuf].u & v->fbi.mask & ~0x0f));
-		v->fbi.rgbmax[0] = (UINT16 *)((UINT8 *)v->fbi.ram + v->fbi.mask + 1) - v->fbi.rgb[0];
+	} else {
+		v->fbi.rgb[0] = (UINT16*)((UINT8*)v->fbi.ram + (v->reg[leftOverlayBuf].u & v->fbi.mask & ~0x0f));
+		v->fbi.rgbmax[0] = (UINT16*)((UINT8*)v->fbi.ram + v->fbi.mask + 1) - v->fbi.rgb[0];
 	}
 
 	/* decrement the pending count and reset our state */
@@ -1153,8 +1056,7 @@ static void swap_buffers(voodoo_state *v)
 	v->front_drawn = FALSE;
 
 	/* reset the last_op_time to now and start processing the next command */
-	if (v->pci.op_pending)
-	{
+	if (v->pci.op_pending) {
 		v->pci.op_end_time = mame_timer_get_time();
 		flush_fifos(v, v->pci.op_end_time);
 	}
@@ -1169,11 +1071,10 @@ static void swap_buffers(voodoo_state *v)
 		dump_rasterizer_stats(v);
 
 	/* update the statistics (debug) */
-	if (v->stats.display)
-	{
+	if (v->stats.display) {
 		int screen_area = (Machine->visible_area.max_x - Machine->visible_area.min_x + 1) * (Machine->visible_area.max_y - Machine->visible_area.min_y + 1);
 		int pixelcount = v->stats.total_pixels_out;
-		char *statsptr = v->stats.buffer;
+		char* statsptr = v->stats.buffer;
 		int i;
 
 		statsptr += sprintf(statsptr, "Swap:%6d\n", v->stats.swaps);
@@ -1218,10 +1119,9 @@ static void swap_buffers(voodoo_state *v)
 	memset(v->stats.texture_mode, 0, sizeof(v->stats.texture_mode));
 }
 
-
-static void vblank_off_callback(void *param)
+static void vblank_off_callback(void* param)
 {
-	voodoo_state *v = param;
+	voodoo_state* v = param;
 
 	if (LOG_VBLANK_SWAP) logerror("--- vblank end\n");
 
@@ -1234,16 +1134,14 @@ static void vblank_off_callback(void *param)
 	timer_adjust_ptr(v->fbi.vblank_timer, cpu_getscanlinetime(Machine->visible_area.max_y + 1), TIME_NEVER);
 }
 
-
-static void vblank_callback(void *param)
+static void vblank_callback(void* param)
 {
-	voodoo_state *v = param;
+	voodoo_state* v = param;
 
 	if (LOG_VBLANK_SWAP) logerror("--- vblank start\n");
 
 	/* flush the pipes */
-	if (v->pci.op_pending)
-	{
+	if (v->pci.op_pending) {
 		if (LOG_VBLANK_SWAP) logerror("---- vblank flush begin\n");
 		flush_fifos(v, mame_timer_get_time());
 		if (LOG_VBLANK_SWAP) logerror("---- vblank flush end\n");
@@ -1271,9 +1169,7 @@ static void vblank_callback(void *param)
 		(*v->fbi.vblank_client)(TRUE);
 }
 
-
-
-static void reset_counters(voodoo_state *v)
+static void reset_counters(voodoo_state* v)
 {
 	v->reg[fbiPixelsIn].u = 0;
 	v->reg[fbiChromaFail].u = 0;
@@ -1282,8 +1178,7 @@ static void reset_counters(voodoo_state *v)
 	v->reg[fbiPixelsOut].u = 0;
 }
 
-
-static void soft_reset(voodoo_state *v)
+static void soft_reset(voodoo_state* v)
 {
 	reset_counters(v);
 	v->reg[fbiTrianglesOut].u = 0;
@@ -1291,9 +1186,7 @@ static void soft_reset(voodoo_state *v)
 	fifo_reset(&v->pci.fifo);
 }
 
-
-
-static void recompute_video_memory(voodoo_state *v)
+static void recompute_video_memory(voodoo_state* v)
 {
 	UINT32 buffer_pages = FBIINIT2_VIDEO_BUFFER_OFFSET(v->reg[fbiInit2].u);
 	UINT32 fifo_start_page = FBIINIT4_MEMORY_FIFO_START_ROW(v->reg[fbiInit4].u);
@@ -1313,62 +1206,56 @@ static void recompute_video_memory(voodoo_state *v)
 	v->fbi.tile_width = (v->type == VOODOO_1) ? 64 : 32;
 	v->fbi.tile_height = (v->type == VOODOO_1) ? 16 : 32;
 	v->fbi.x_tiles = FBIINIT1_X_VIDEO_TILES(v->reg[fbiInit1].u);
-	if (v->type == VOODOO_2)
-	{
+	if (v->type == VOODOO_2) {
 		v->fbi.x_tiles = (v->fbi.x_tiles << 1) |
-						(FBIINIT1_X_VIDEO_TILES_BIT5(v->reg[fbiInit1].u) << 5) |
-						(FBIINIT6_X_VIDEO_TILES_BIT0(v->reg[fbiInit6].u));
+			(FBIINIT1_X_VIDEO_TILES_BIT5(v->reg[fbiInit1].u) << 5) |
+			(FBIINIT6_X_VIDEO_TILES_BIT0(v->reg[fbiInit6].u));
 	}
 	v->fbi.rowpixels = v->fbi.tile_width * v->fbi.x_tiles;
-
 
 	/* first RGB buffer always starts at 0 */
 	v->fbi.rgb[0] = v->fbi.ram;
 
 	/* second RGB buffer starts immediately afterwards */
-	v->fbi.rgb[1] = (UINT16 *)((UINT8 *)v->fbi.ram + buffer_pages * 0x1000);
+	v->fbi.rgb[1] = (UINT16*)((UINT8*)v->fbi.ram + buffer_pages * 0x1000);
 
 	/* remaining buffers are based on the config */
-	switch (memory_config)
-	{
-		case 3:	/* reserved */
-			logerror("VOODOO.%d.ERROR:Unexpected memory configuration in recompute_video_memory!\n", v->index);
+	switch (memory_config) {
+	case 3 : /* reserved */
+		logerror("VOODOO.%d.ERROR:Unexpected memory configuration in recompute_video_memory!\n", v->index);
 
-		case 0:	/* 2 color buffers, 1 aux buffer */
-			v->fbi.rgb[2] = NULL;
-			v->fbi.aux = (UINT16 *)((UINT8 *)v->fbi.ram + 2 * buffer_pages * 0x1000);
-			break;
+	case 0 : /* 2 color buffers, 1 aux buffer */
+		v->fbi.rgb[2] = NULL;
+		v->fbi.aux = (UINT16*)((UINT8*)v->fbi.ram + 2 * buffer_pages * 0x1000);
+		break;
 
-		case 1:	/* 3 color buffers, 0 aux buffers */
-			v->fbi.rgb[2] = (UINT16 *)((UINT8 *)v->fbi.ram + 2 * buffer_pages * 0x1000);
-			v->fbi.aux = NULL;
-			break;
+	case 1 : /* 3 color buffers, 0 aux buffers */
+		v->fbi.rgb[2] = (UINT16*)((UINT8*)v->fbi.ram + 2 * buffer_pages * 0x1000);
+		v->fbi.aux = NULL;
+		break;
 
-		case 2:	/* 3 color buffers, 1 aux buffers */
-			v->fbi.rgb[2] = (UINT16 *)((UINT8 *)v->fbi.ram + 2 * buffer_pages * 0x1000);
-			v->fbi.aux = (UINT16 *)((UINT8 *)v->fbi.ram + 3 * buffer_pages * 0x1000);
-			break;
+	case 2 : /* 3 color buffers, 1 aux buffers */
+		v->fbi.rgb[2] = (UINT16*)((UINT8*)v->fbi.ram + 2 * buffer_pages * 0x1000);
+		v->fbi.aux = (UINT16*)((UINT8*)v->fbi.ram + 3 * buffer_pages * 0x1000);
+		break;
 	}
 
 	/* clamp the RGB buffers to video memory */
-	for (buf = 0; buf < 3; buf++)
-	{
+	for (buf = 0; buf < 3; buf++) {
 		v->fbi.rgbmax[buf] = 0;
-		if (v->fbi.rgb[buf])
-		{
-			if ((UINT8 *)v->fbi.rgb[buf] > (UINT8 *)v->fbi.ram + v->fbi.mask)
-				v->fbi.rgb[buf] = (UINT16 *)((UINT8 *)v->fbi.ram + v->fbi.mask);
-			v->fbi.rgbmax[buf] = (UINT16 *)((UINT8 *)v->fbi.ram + v->fbi.mask + 1) - v->fbi.rgb[buf];
+		if (v->fbi.rgb[buf]) {
+			if ((UINT8*)v->fbi.rgb[buf] > (UINT8*)v->fbi.ram + v->fbi.mask)
+				v->fbi.rgb[buf] = (UINT16*)((UINT8*)v->fbi.ram + v->fbi.mask);
+			v->fbi.rgbmax[buf] = (UINT16*)((UINT8*)v->fbi.ram + v->fbi.mask + 1) - v->fbi.rgb[buf];
 		}
 	}
 
 	/* clamp the aux buffer to video memory */
 	v->fbi.auxmax = 0;
-	if (v->fbi.aux)
-	{
-		if ((UINT8 *)v->fbi.aux > (UINT8 *)v->fbi.ram + v->fbi.mask)
-			v->fbi.aux = (UINT16 *)((UINT8 *)v->fbi.ram + v->fbi.mask);
-		v->fbi.auxmax = (UINT16 *)((UINT8 *)v->fbi.ram + v->fbi.mask + 1) - v->fbi.aux;
+	if (v->fbi.aux) {
+		if ((UINT8*)v->fbi.aux > (UINT8*)v->fbi.ram + v->fbi.mask)
+			v->fbi.aux = (UINT16*)((UINT8*)v->fbi.ram + v->fbi.mask);
+		v->fbi.auxmax = (UINT16*)((UINT8*)v->fbi.ram + v->fbi.mask + 1) - v->fbi.aux;
 	}
 
 /*
@@ -1384,17 +1271,14 @@ static void recompute_video_memory(voodoo_state *v)
 		fifo_last_page = v->fbi.mask / 0x1000;
 
 	/* is it valid and enabled? */
-	if (fifo_start_page <= fifo_last_page && FBIINIT0_ENABLE_MEMORY_FIFO(v->reg[fbiInit0].u))
-	{
-		v->fbi.fifo.base = (UINT32 *)((UINT8 *)v->fbi.ram + fifo_start_page * 0x1000);
+	if (fifo_start_page <= fifo_last_page && FBIINIT0_ENABLE_MEMORY_FIFO(v->reg[fbiInit0].u)) {
+		v->fbi.fifo.base = (UINT32*)((UINT8*)v->fbi.ram + fifo_start_page * 0x1000);
 		v->fbi.fifo.size = (fifo_last_page + 1 - fifo_start_page) * 0x1000 / 4;
-		if (v->fbi.fifo.size > 65536*2)
-			v->fbi.fifo.size = 65536*2;
+		if (v->fbi.fifo.size > 65536 * 2)
+			v->fbi.fifo.size = 65536 * 2;
 	}
-
 	/* if not, disable the FIFO */
-	else
-	{
+	else {
 		v->fbi.fifo.base = NULL;
 		v->fbi.fifo.size = 0;
 	}
@@ -1403,8 +1287,7 @@ static void recompute_video_memory(voodoo_state *v)
 	fifo_reset(&v->fbi.fifo);
 
 	/* reset our front/back buffers if they are out of range */
-	if (!v->fbi.rgb[2])
-	{
+	if (!v->fbi.rgb[2]) {
 		if (v->fbi.frontbuf == 2)
 			v->fbi.frontbuf = 0;
 		if (v->fbi.backbuf == 2)
@@ -1412,25 +1295,21 @@ static void recompute_video_memory(voodoo_state *v)
 	}
 }
 
-
-
-static void ncc_table_write(ncc_table *n, offs_t regnum, UINT32 data)
+static void ncc_table_write(ncc_table* n, offs_t regnum, UINT32 data)
 {
 	/* I/Q entries reference the plaette if the high bit is set */
-	if (regnum >= 4 && (data & 0x80000000) && n->palette)
-	{
+	if (regnum >= 4 && (data & 0x80000000) && n->palette) {
 		int index = ((data >> 23) & 0xfe) | (regnum & 1);
 
 		/* set the ARGB for this palette index */
 		n->palette[index] = 0xff000000 | data;
 
 		/* if we have an ARGB palette as well, compute its value */
-		if (n->palettea)
-		{
+		if (n->palettea) {
 			int a = ((data >> 16) & 0xfc) | ((data >> 22) & 0x03);
 			int r = ((data >> 10) & 0xfc) | ((data >> 16) & 0x03);
-			int g = ((data >>  4) & 0xfc) | ((data >> 10) & 0x03);
-			int b = ((data <<  2) & 0xfc) | ((data >>  4) & 0x03);
+			int g = ((data >> 4) & 0xfc) | ((data >> 10) & 0x03);
+			int b = ((data << 2) & 0xfc) | ((data >> 4) & 0x03);
 			n->palettea[index] = MAKE_ARGB(a, r, g, b);
 		}
 
@@ -1444,29 +1323,24 @@ static void ncc_table_write(ncc_table *n, offs_t regnum, UINT32 data)
 	n->reg[regnum].u = data;
 
 	/* first four entries are packed Y values */
-	if (regnum < 4)
-	{
+	if (regnum < 4) {
 		regnum *= 4;
-		n->y[regnum+0] = (data >>  0) & 0xff;
-		n->y[regnum+1] = (data >>  8) & 0xff;
-		n->y[regnum+2] = (data >> 16) & 0xff;
-		n->y[regnum+3] = (data >> 24) & 0xff;
+		n->y[regnum + 0] = (data >> 0) & 0xff;
+		n->y[regnum + 1] = (data >> 8) & 0xff;
+		n->y[regnum + 2] = (data >> 16) & 0xff;
+		n->y[regnum + 3] = (data >> 24) & 0xff;
 	}
-
 	/* the second four entries are the I RGB values */
-	else if (regnum < 8)
-	{
+	else if (regnum < 8) {
 		regnum &= 3;
-		n->ir[regnum] = (INT32)(data <<  5) >> 23;
+		n->ir[regnum] = (INT32)(data << 5) >> 23;
 		n->ig[regnum] = (INT32)(data << 14) >> 23;
 		n->ib[regnum] = (INT32)(data << 23) >> 23;
 	}
-
 	/* the final four entries are the Q RGB values */
-	else
-	{
+	else {
 		regnum &= 3;
-		n->qr[regnum] = (INT32)(data <<  5) >> 23;
+		n->qr[regnum] = (INT32)(data << 5) >> 23;
 		n->qg[regnum] = (INT32)(data << 14) >> 23;
 		n->qb[regnum] = (INT32)(data << 23) >> 23;
 	}
@@ -1475,14 +1349,12 @@ static void ncc_table_write(ncc_table *n, offs_t regnum, UINT32 data)
 	n->dirty = TRUE;
 }
 
-
-static void ncc_table_update(ncc_table *n)
+static void ncc_table_update(ncc_table* n)
 {
 	int r, g, b, i;
 
 	/* generte all 256 possibilities */
-	for (i = 0; i < 256; i++)
-	{
+	for (i = 0; i < 256; i++) {
 		int vi = (i >> 2) & 0x03;
 		int vq = (i >> 0) & 0x03;
 
@@ -1507,43 +1379,36 @@ static void ncc_table_update(ncc_table *n)
 	n->dirty = FALSE;
 }
 
-
-
-static void dacdata_w(dac_state *d, UINT8 regnum, UINT8 data)
+static void dacdata_w(dac_state* d, UINT8 regnum, UINT8 data)
 {
 	d->reg[regnum] = data;
 }
 
-
-static void dacdata_r(dac_state *d, UINT8 regnum)
+static void dacdata_r(dac_state* d, UINT8 regnum)
 {
 	UINT8 result = 0xff;
 
 	/* switch off the DAC register requested */
-	switch (regnum)
-	{
-		case 5:
-			/* this is just to make startup happy */
-			switch (d->reg[7])
-			{
-				case 0x01:	result = 0x55; break;
-				case 0x07:	result = 0x71; break;
-				case 0x0b:	result = 0x79; break;
-			}
-			break;
+	switch (regnum) {
+	case 5 :
+		/* this is just to make startup happy */
+		switch (d->reg[7]) {
+		case 0x01 :      result = 0x55; break;
+		case 0x07 :      result = 0x71; break;
+		case 0x0b :      result = 0x79; break;
+		}
+		break;
 
-		default:
-			result = d->reg[regnum];
-			break;
+	default :
+		result = d->reg[regnum];
+		break;
 	}
 
 	/* remember the read result; it is fetched elsewhere */
 	d->read_result = result;
 }
 
-
-
-static void recompute_texture_params(tmu_state *t)
+static void recompute_texture_params(tmu_state* t)
 {
 	int bppscale;
 	UINT32 base, start;
@@ -1556,8 +1421,7 @@ static void recompute_texture_params(tmu_state *t)
 
 	/* determine which LODs are present */
 	t->lodmask = 0x1ff;
-	if (TEXLOD_LOD_TSPLIT(t->reg[tLOD].u))
-	{
+	if (TEXLOD_LOD_TSPLIT(t->reg[tLOD].u)) {
 		if (!TEXLOD_LOD_ODD(t->reg[tLOD].u))
 			t->lodmask = 0x155;
 		else
@@ -1597,10 +1461,8 @@ static void recompute_texture_params(tmu_state *t)
 	}
 
 	/* remaining LODs make sense */
-	for (lod = 4; lod <= 8; lod++)
-	{
-		if (t->lodmask & (1 << (lod - 1)))
-		{
+	for (lod = 4; lod <= 8; lod++) {
+		if (t->lodmask & (1 << (lod - 1))) {
 			UINT32 size = ((t->wmask >> (lod - 1)) + 1) * ((t->hmask >> (lod - 1)) + 1);
 			if (size < 4) size = 4;
 			base += size << bppscale;
@@ -1631,8 +1493,7 @@ static void recompute_texture_params(tmu_state *t)
 		fatalerror("Separate RGBA filters!");
 }
 
-
-INLINE void prepare_tmu(voodoo_state *v, tmu_state *t)
+INLINE void prepare_tmu(voodoo_state* v, tmu_state* t)
 {
 	INT64 texdx, texdy;
 
@@ -1641,11 +1502,9 @@ INLINE void prepare_tmu(voodoo_state *v, tmu_state *t)
 		recompute_texture_params(t);
 
 	/* ensure that the NCC tables are up to date */
-	if ((TEXMODE_FORMAT(t->reg[textureMode].u) & 7) == 1)
-	{
-		ncc_table *n = &t->ncc[TEXMODE_NCC_TABLE_SELECT(t->reg[textureMode].u)];
-		if (n->dirty)
-		{
+	if ((TEXMODE_FORMAT(t->reg[textureMode].u) & 7) == 1) {
+		ncc_table* n = &t->ncc[TEXMODE_NCC_TABLE_SELECT(t->reg[textureMode].u)];
+		if (n->dirty) {
 			/* the queued triangles keep the previous lookup */
 			if (n->shared)
 				unshare_lookup(v, &n->texel, &n->shared, FALSE);
@@ -1673,19 +1532,16 @@ INLINE void prepare_tmu(voodoo_state *v, tmu_state *t)
 	t->lodbase = (-t->lodbase + (12 << 8)) / 2;
 }
 
-
-
-static int cmdfifo_compute_expected_depth(voodoo_state *v, cmdfifo_info *f)
+static int cmdfifo_compute_expected_depth(voodoo_state* v, cmdfifo_info* f)
 {
-	UINT32 *fifobase = v->fbi.ram;
+	UINT32* fifobase = v->fbi.ram;
 	UINT32 readptr = f->rdptr;
 	UINT32 command = fifobase[readptr / 4];
 	int i, count = 0;
 
 	/* low 3 bits specify the packet type */
-	switch (command & 7)
-	{
-		/*
+	switch (command & 7) {
+	/*
 		 * Packet type 0: 1 or 2 words
 		 *
 		 *   Word  Bits
@@ -1696,12 +1552,12 @@ static int cmdfifo_compute_expected_depth(voodoo_state *v, cmdfifo_info *f)
 		 *     1  31:11 = reserved (JMP AGP only)
 		 *     1  10:0  = Address [35:25]
 		 */
-		case 0:
-			if (((command >> 3) & 7) == 4)
-				return 2;
-			return 1;
+	case 0 :
+		if (((command >> 3) & 7) == 4)
+			return 2;
+		return 1;
 
-		/*
+	/*
 		 * Packet type 1: 1 + N words
 		 *
 		 *   Word  Bits
@@ -1711,10 +1567,10 @@ static int cmdfifo_compute_expected_depth(voodoo_state *v, cmdfifo_info *f)
 		 *     0   2:0  = Packet type (1)
 		 *     1  31:0  = Data word
 		 */
-		case 1:
-			return 1 + (command >> 16);
+	case 1 :
+		return 1 + (command >> 16);
 
-		/*
+	/*
 		 * Packet type 2: 1 + N words
 		 *
 		 *   Word  Bits
@@ -1722,12 +1578,12 @@ static int cmdfifo_compute_expected_depth(voodoo_state *v, cmdfifo_info *f)
 		 *     0   2:0  = Packet type (2)
 		 *     1  31:0  = Data word
 		 */
-		case 2:
-			for (i = 3; i <= 31; i++)
-				if (command & (1 << i)) count++;
-			return 1 + count;
+	case 2 :
+		for (i = 3; i <= 31; i++)
+			if (command & (1 << i)) count++;
+		return 1 + count;
 
-		/*
+	/*
 		 * Packet type 3: 1 + N words
 		 *
 		 *   Word  Bits
@@ -1750,27 +1606,24 @@ static int cmdfifo_compute_expected_depth(voodoo_state *v, cmdfifo_info *f)
 		 *     0   2:0  = Packet type (3)
 		 *     1  31:0  = Data word
 		 */
-		case 3:
-			count = 2;		/* X/Y */
-			if (command & (1 << 28))
-			{
-				if (command & (3 << 10)) count++;		/* ARGB */
-			}
-			else
-			{
-				if (command & (1 << 10)) count += 3;	/* RGB */
-				if (command & (1 << 11)) count++;		/* A */
-			}
-			if (command & (1 << 12)) count++;			/* Z */
-			if (command & (1 << 13)) count++;			/* Wb */
-			if (command & (1 << 14)) count++;			/* W0 */
-			if (command & (1 << 15)) count += 2;		/* S0/T0 */
-			if (command & (1 << 16)) count++;			/* W1 */
-			if (command & (1 << 17)) count += 2;		/* S1/T1 */
-			count *= (command >> 6) & 15;				/* numverts */
-			return 1 + count + (command >> 29);
+	case 3 :
+		count = 2; /* X/Y */
+		if (command & (1 << 28)) {
+			if (command & (3 << 10)) count++; /* ARGB */
+		} else {
+			if (command & (1 << 10)) count += 3; /* RGB */
+			if (command & (1 << 11)) count++; /* A */
+		}
+		if (command & (1 << 12)) count++; /* Z */
+		if (command & (1 << 13)) count++; /* Wb */
+		if (command & (1 << 14)) count++; /* W0 */
+		if (command & (1 << 15)) count += 2; /* S0/T0 */
+		if (command & (1 << 16)) count++; /* W1 */
+		if (command & (1 << 17)) count += 2; /* S1/T1 */
+		count *= (command >> 6) & 15; /* numverts */
+		return 1 + count + (command >> 29);
 
-		/*
+	/*
 		 * Packet type 4: 1 + N words
 		 *
 		 *   Word  Bits
@@ -1780,12 +1633,12 @@ static int cmdfifo_compute_expected_depth(voodoo_state *v, cmdfifo_info *f)
 		 *     0   2:0  = Packet type (4)
 		 *     1  31:0  = Data word
 		 */
-		case 4:
-			for (i = 15; i <= 28; i++)
-				if (command & (1 << i)) count++;
-			return 1 + count + (command >> 29);
+	case 4 :
+		for (i = 15; i <= 28; i++)
+			if (command & (1 << i)) count++;
+		return 1 + count + (command >> 29);
 
-		/*
+	/*
 		 * Packet type 5: 2 + N words
 		 *
 		 *   Word  Bits
@@ -1798,32 +1651,29 @@ static int cmdfifo_compute_expected_depth(voodoo_state *v, cmdfifo_info *f)
 		 *     1  29:0  = Base address [24:0]
 		 *     2  31:0  = Data word
 		 */
-		case 5:
-			return 2 + ((command >> 3) & 0x7ffff);
+	case 5 :
+		return 2 + ((command >> 3) & 0x7ffff);
 
-		default:
-			printf("UNKNOWN PACKET TYPE %d\n", command & 7);
-			return 1;
+	default :
+		printf("UNKNOWN PACKET TYPE %d\n", command & 7);
+		return 1;
 	}
 	return 1;
 }
 
-
-
-static UINT32 cmdfifo_execute(voodoo_state *v, cmdfifo_info *f)
+static UINT32 cmdfifo_execute(voodoo_state* v, cmdfifo_info* f)
 {
-	UINT32 *fifobase = v->fbi.ram;
+	UINT32* fifobase = v->fbi.ram;
 	UINT32 readptr = f->rdptr;
-	UINT32 *src = &fifobase[readptr / 4];
+	UINT32* src = &fifobase[readptr / 4];
 	UINT32 command = *src++;
 	int count, inc, code, i;
 	setup_vertex svert;
 	offs_t target;
 	int cycles = 0;
 
-	switch (command & 7)
-	{
-		/*
+	switch (command & 7) {
+	/*
 		 * Packet type 0: 1 or 2 words
 		 *
 		 *   Word  Bits
@@ -1834,48 +1684,47 @@ static UINT32 cmdfifo_execute(voodoo_state *v, cmdfifo_info *f)
 		 *     1  31:11 = reserved (JMP AGP only)
 		 *     1  10:0  = Address [35:25]
 		 */
-		case 0:
+	case 0 :
 
-			/* extract parameters */
-			target = (command >> 4) & 0x1fffffc;
+		/* extract parameters */
+		target = (command >> 4) & 0x1fffffc;
 
-			/* switch off of the specific command */
-			switch ((command >> 3) & 7)
-			{
-				case 0:		/* NOP */
-					if (LOG_CMDFIFO) logerror("  NOP\n");
-					break;
-
-				case 1:		/* JSR */
-					if (LOG_CMDFIFO) logerror("  JSR $%06X\n", target);
-					printf("JSR in CMDFIFO!\n");
-					src = &fifobase[target / 4];
-					break;
-
-				case 2:		/* RET */
-					if (LOG_CMDFIFO) logerror("  RET $%06X\n", target);
-					fatalerror("RET in CMDFIFO!");
-					break;
-
-				case 3:		/* JMP LOCAL FRAME BUFFER */
-					if (LOG_CMDFIFO) logerror("  JMP LOCAL FRAMEBUF $%06X\n", target);
-					src = &fifobase[target / 4];
-					break;
-
-				case 4:		/* JMP AGP */
-					if (LOG_CMDFIFO) logerror("  JMP AGP $%06X\n", target);
-					fatalerror("JMP AGP in CMDFIFO!");
-					src = &fifobase[target / 4];
-					break;
-
-				default:
-					printf("INVALID JUMP COMMAND!\n");
-					fatalerror("  INVALID JUMP COMMAND");
-					break;
-			}
+		/* switch off of the specific command */
+		switch ((command >> 3) & 7) {
+		case 0 : /* NOP */
+			if (LOG_CMDFIFO) logerror("  NOP\n");
 			break;
 
-		/*
+		case 1 : /* JSR */
+			if (LOG_CMDFIFO) logerror("  JSR $%06X\n", target);
+			printf("JSR in CMDFIFO!\n");
+			src = &fifobase[target / 4];
+			break;
+
+		case 2 : /* RET */
+			if (LOG_CMDFIFO) logerror("  RET $%06X\n", target);
+			fatalerror("RET in CMDFIFO!");
+			break;
+
+		case 3 : /* JMP LOCAL FRAME BUFFER */
+			if (LOG_CMDFIFO) logerror("  JMP LOCAL FRAMEBUF $%06X\n", target);
+			src = &fifobase[target / 4];
+			break;
+
+		case 4 : /* JMP AGP */
+			if (LOG_CMDFIFO) logerror("  JMP AGP $%06X\n", target);
+			fatalerror("JMP AGP in CMDFIFO!");
+			src = &fifobase[target / 4];
+			break;
+
+		default :
+			printf("INVALID JUMP COMMAND!\n");
+			fatalerror("  INVALID JUMP COMMAND");
+			break;
+		}
+		break;
+
+	/*
 		 * Packet type 1: 1 + N words
 		 *
 		 *   Word  Bits
@@ -1885,21 +1734,21 @@ static UINT32 cmdfifo_execute(voodoo_state *v, cmdfifo_info *f)
 		 *     0   2:0  = Packet type (1)
 		 *     1  31:0  = Data word
 		 */
-		case 1:
+	case 1 :
 
-			/* extract parameters */
-			count = command >> 16;
-			inc = (command >> 15) & 1;
-			target = (command >> 3) & 0xfff;
+		/* extract parameters */
+		count = command >> 16;
+		inc = (command >> 15) & 1;
+		target = (command >> 3) & 0xfff;
 
-			if (LOG_CMDFIFO) logerror("  PACKET TYPE 1: count=%d inc=%d reg=%04X\n", count, inc, target);
+		if (LOG_CMDFIFO) logerror("  PACKET TYPE 1: count=%d inc=%d reg=%04X\n", count, inc, target);
 
-			/* loop over all registers and write them one at a time */
-			for (i = 0; i < count; i++, target += inc)
-				cycles += register_w(v, target, *src++);
-			break;
+		/* loop over all registers and write them one at a time */
+		for (i = 0; i < count; i++, target += inc)
+			cycles += register_w(v, target, *src++);
+		break;
 
-		/*
+	/*
 		 * Packet type 2: 1 + N words
 		 *
 		 *   Word  Bits
@@ -1907,16 +1756,16 @@ static UINT32 cmdfifo_execute(voodoo_state *v, cmdfifo_info *f)
 		 *     0   2:0  = Packet type (2)
 		 *     1  31:0  = Data word
 		 */
-		case 2:
-			if (LOG_CMDFIFO) logerror("  PACKET TYPE 2: mask=%X\n", (command >> 3) & 0x1ffffff);
+	case 2 :
+		if (LOG_CMDFIFO) logerror("  PACKET TYPE 2: mask=%X\n", (command >> 3) & 0x1ffffff);
 
-			/* loop over all registers and write them one at a time */
-			for (i = 3; i <= 31; i++)
-				if (command & (1 << i))
-					cycles += register_w(v, bltSrcBaseAddr + (i - 3), *src++);
-			break;
+		/* loop over all registers and write them one at a time */
+		for (i = 3; i <= 31; i++)
+			if (command & (1 << i))
+				cycles += register_w(v, bltSrcBaseAddr + (i - 3), *src++);
+		break;
 
-		/*
+	/*
 		 * Packet type 3: 1 + N words
 		 *
 		 *   Word  Bits
@@ -1939,108 +1788,96 @@ static UINT32 cmdfifo_execute(voodoo_state *v, cmdfifo_info *f)
 		 *     0   2:0  = Packet type (3)
 		 *     1  31:0  = Data word
 		 */
-		case 3:
+	case 3 :
 
-			/* extract parameters */
-			count = (command >> 6) & 15;
-			code = (command >> 3) & 7;
+		/* extract parameters */
+		count = (command >> 6) & 15;
+		code = (command >> 3) & 7;
 
-			if (LOG_CMDFIFO) logerror("  PACKET TYPE 3: count=%d code=%d mask=%03X smode=%02X pc=%d\n", count, code, (command >> 10) & 0xfff, (command >> 22) & 0x3f, (command >> 28) & 1);
+		if (LOG_CMDFIFO) logerror("  PACKET TYPE 3: count=%d code=%d mask=%03X smode=%02X pc=%d\n", count, code, (command >> 10) & 0xfff, (command >> 22) & 0x3f, (command >> 28) & 1);
 
-			/* copy relevant bits into the setup mode register */
-			v->reg[sSetupMode].u = ((command >> 10) & 0xff) | ((command >> 6) & 0xf0000);
+		/* copy relevant bits into the setup mode register */
+		v->reg[sSetupMode].u = ((command >> 10) & 0xff) | ((command >> 6) & 0xf0000);
 
-			/* loop over triangles */
-			for (i = 0; i < count; i++)
-			{
-				/* always extract X/Y */
-				svert.x = *(float *)src++;
-				svert.y = *(float *)src++;
+		/* loop over triangles */
+		for (i = 0; i < count; i++) {
+			/* always extract X/Y */
+			svert.x = *(float*)src++;
+			svert.y = *(float*)src++;
 
-				/* load ARGB values if packed */
-				if (command & (1 << 28))
-				{
-					if (command & (3 << 10))
-					{
-						UINT32 argb = *src++;
-						if (command & (1 << 10))
-						{
-							svert.r = RGB_RED(argb);
-							svert.g = RGB_GREEN(argb);
-							svert.b = RGB_BLUE(argb);
-						}
-						if (command & (1 << 11))
-							svert.a = RGB_ALPHA(argb);
-					}
-				}
-
-				/* load ARGB values if not packed */
-				else
-				{
-					if (command & (1 << 10))
-					{
-						svert.r = *(float *)src++;
-						svert.g = *(float *)src++;
-						svert.b = *(float *)src++;
+			/* load ARGB values if packed */
+			if (command & (1 << 28)) {
+				if (command & (3 << 10)) {
+					UINT32 argb = *src++;
+					if (command & (1 << 10)) {
+						svert.r = RGB_RED(argb);
+						svert.g = RGB_GREEN(argb);
+						svert.b = RGB_BLUE(argb);
 					}
 					if (command & (1 << 11))
-						svert.a = *(float *)src++;
-				}
-
-				/* load Z and Wb values */
-				if (command & (1 << 12))
-					svert.z = *(float *)src++;
-				if (command & (1 << 13))
-					svert.wb = *(float *)src++;
-
-				/* load W0, S0, T0 values */
-				if (command & (1 << 14))
-					svert.w0 = *(float *)src++;
-				if (command & (1 << 15))
-				{
-					svert.s0 = *(float *)src++;
-					svert.t0 = *(float *)src++;
-				}
-
-				/* load W1, S1, T1 values */
-				if (command & (1 << 16))
-					svert.w1 = *(float *)src++;
-				if (command & (1 << 17))
-				{
-					svert.s1 = *(float *)src++;
-					svert.t1 = *(float *)src++;
-				}
-
-				/* if we're starting a new strip, or if this is the first of a set of verts */
-				/* for a series of individual triangles, initialize all the verts */
-				if ((code == 1 && i == 0) || (code == 0 && i % 3 == 0))
-				{
-					v->fbi.sverts = 1;
-					v->fbi.svert[0] = v->fbi.svert[1] = v->fbi.svert[2] = svert;
-				}
-
-				/* otherwise, add this to the list */
-				else
-				{
-					/* for strip mode, shuffle vertex 1 down to 0 */
-					if (!(command & (1 << 22)))
-						v->fbi.svert[0] = v->fbi.svert[1];
-
-					/* copy 2 down to 1 and add our new one regardless */
-					v->fbi.svert[1] = v->fbi.svert[2];
-					v->fbi.svert[2] = svert;
-
-					/* if we have enough, draw */
-					if (++v->fbi.sverts >= 3)
-						cycles += setup_and_draw_triangle(v);
+						svert.a = RGB_ALPHA(argb);
 				}
 			}
+			/* load ARGB values if not packed */
+			else {
+				if (command & (1 << 10)) {
+					svert.r = *(float*)src++;
+					svert.g = *(float*)src++;
+					svert.b = *(float*)src++;
+				}
+				if (command & (1 << 11))
+					svert.a = *(float*)src++;
+			}
 
-			/* account for the extra dummy words */
-			src += command >> 29;
-			break;
+			/* load Z and Wb values */
+			if (command & (1 << 12))
+				svert.z = *(float*)src++;
+			if (command & (1 << 13))
+				svert.wb = *(float*)src++;
 
-		/*
+			/* load W0, S0, T0 values */
+			if (command & (1 << 14))
+				svert.w0 = *(float*)src++;
+			if (command & (1 << 15)) {
+				svert.s0 = *(float*)src++;
+				svert.t0 = *(float*)src++;
+			}
+
+			/* load W1, S1, T1 values */
+			if (command & (1 << 16))
+				svert.w1 = *(float*)src++;
+			if (command & (1 << 17)) {
+				svert.s1 = *(float*)src++;
+				svert.t1 = *(float*)src++;
+			}
+
+			/* if we're starting a new strip, or if this is the first of a set of verts */
+			/* for a series of individual triangles, initialize all the verts */
+			if ((code == 1 && i == 0) || (code == 0 && i % 3 == 0)) {
+				v->fbi.sverts = 1;
+				v->fbi.svert[0] = v->fbi.svert[1] = v->fbi.svert[2] = svert;
+			}
+			/* otherwise, add this to the list */
+			else {
+				/* for strip mode, shuffle vertex 1 down to 0 */
+				if (!(command & (1 << 22)))
+					v->fbi.svert[0] = v->fbi.svert[1];
+
+				/* copy 2 down to 1 and add our new one regardless */
+				v->fbi.svert[1] = v->fbi.svert[2];
+				v->fbi.svert[2] = svert;
+
+				/* if we have enough, draw */
+				if (++v->fbi.sverts >= 3)
+					cycles += setup_and_draw_triangle(v);
+			}
+		}
+
+		/* account for the extra dummy words */
+		src += command >> 29;
+		break;
+
+	/*
 		 * Packet type 4: 1 + N words
 		 *
 		 *   Word  Bits
@@ -2050,23 +1887,23 @@ static UINT32 cmdfifo_execute(voodoo_state *v, cmdfifo_info *f)
 		 *     0   2:0  = Packet type (4)
 		 *     1  31:0  = Data word
 		 */
-		case 4:
+	case 4 :
 
-			/* extract parameters */
-			target = (command >> 3) & 0xfff;
+		/* extract parameters */
+		target = (command >> 3) & 0xfff;
 
-			if (LOG_CMDFIFO) logerror("  PACKET TYPE 4: mask=%X reg=%04X pad=%d\n", (command >> 15) & 0x3fff, target, command >> 29);
+		if (LOG_CMDFIFO) logerror("  PACKET TYPE 4: mask=%X reg=%04X pad=%d\n", (command >> 15) & 0x3fff, target, command >> 29);
 
-			/* loop over all registers and write them one at a time */
-			for (i = 15; i <= 28; i++)
-				if (command & (1 << i))
-					cycles += register_w(v, target + (i - 15), *src++);
+		/* loop over all registers and write them one at a time */
+		for (i = 15; i <= 28; i++)
+			if (command & (1 << i))
+				cycles += register_w(v, target + (i - 15), *src++);
 
-			/* account for the extra dummy words */
-			src += command >> 29;
-			break;
+		/* account for the extra dummy words */
+		src += command >> 29;
+		break;
 
-		/*
+	/*
 		 * Packet type 5: 2 + N words
 		 *
 		 *   Word  Bits
@@ -2079,52 +1916,50 @@ static UINT32 cmdfifo_execute(voodoo_state *v, cmdfifo_info *f)
 		 *     1  29:0  = Base address [24:0]
 		 *     2  31:0  = Data word
 		 */
-		case 5:
+	case 5 :
 
-			/* extract parameters */
-			count = (command >> 3) & 0x7ffff;
-			target = *src++ / 4;
+		/* extract parameters */
+		count = (command >> 3) & 0x7ffff;
+		target = *src++ / 4;
 
-			/* handle LFB writes */
-			switch (command >> 30)
-			{
-				case 0:		/* Linear FB */
-					if (LOG_CMDFIFO) logerror("  PACKET TYPE 5: FB count=%d dest=%08X bd2=%X bdN=%X\n", count, target, (command >> 26) & 15, (command >> 22) & 15);
-					for (i = 0; i < count; i++)
-					{
-						UINT32 data = *src++;
-						if (target * 4 <= v->fbi.mask)
-							((UINT32 *)v->fbi.ram)[target] = data;
-						target++;
-					}
-					break;
-
-				case 1:		/* Planar YUV */
-					src += count;
-					target += count;
-					break;
-
-				case 2:		/* 3D LFB */
-					if (LOG_CMDFIFO) logerror("  PACKET TYPE 5: LFB count=%d dest=%08X bd2=%X bdN=%X\n", count, target, (command >> 26) & 15, (command >> 22) & 15);
-
-					/* loop over words */
-					for (i = 0; i < count; i++)
-						cycles += lfb_w(v, target++, *src++, 0, FALSE);
-					break;
-
-				case 3:		/* Texture Port */
-					if (LOG_CMDFIFO) logerror("  PACKET TYPE 5: textureRAM count=%d dest=%08X bd2=%X bdN=%X\n", count, target, (command >> 26) & 15, (command >> 22) & 15);
-
-					/* loop over words */
-					for (i = 0; i < count; i++)
-						cycles += texture_w(v, target++, *src++);
-					break;
+		/* handle LFB writes */
+		switch (command >> 30) {
+		case 0 : /* Linear FB */
+			if (LOG_CMDFIFO) logerror("  PACKET TYPE 5: FB count=%d dest=%08X bd2=%X bdN=%X\n", count, target, (command >> 26) & 15, (command >> 22) & 15);
+			for (i = 0; i < count; i++) {
+				UINT32 data = *src++;
+				if (target * 4 <= v->fbi.mask)
+					((UINT32*)v->fbi.ram)[target] = data;
+				target++;
 			}
 			break;
 
-		default:
-			fprintf(stderr, "PACKET TYPE %d\n", command & 7);
+		case 1 : /* Planar YUV */
+			src += count;
+			target += count;
 			break;
+
+		case 2 : /* 3D LFB */
+			if (LOG_CMDFIFO) logerror("  PACKET TYPE 5: LFB count=%d dest=%08X bd2=%X bdN=%X\n", count, target, (command >> 26) & 15, (command >> 22) & 15);
+
+			/* loop over words */
+			for (i = 0; i < count; i++)
+				cycles += lfb_w(v, target++, *src++, 0, FALSE);
+			break;
+
+		case 3 : /* Texture Port */
+			if (LOG_CMDFIFO) logerror("  PACKET TYPE 5: textureRAM count=%d dest=%08X bd2=%X bdN=%X\n", count, target, (command >> 26) & 15, (command >> 22) & 15);
+
+			/* loop over words */
+			for (i = 0; i < count; i++)
+				cycles += texture_w(v, target++, *src++);
+			break;
+		}
+		break;
+
+	default :
+		fprintf(stderr, "PACKET TYPE %d\n", command & 7);
+		break;
 	}
 
 	/* by default just update the read pointer past all the data we consumed */
@@ -2132,12 +1967,10 @@ static UINT32 cmdfifo_execute(voodoo_state *v, cmdfifo_info *f)
 	return cycles;
 }
 
-
-
 /**
  * Handle execution if we're ready
  */
-static INT32 cmdfifo_execute_if_ready(voodoo_state *v, cmdfifo_info *f)
+static INT32 cmdfifo_execute_if_ready(voodoo_state* v, cmdfifo_info* f)
 {
 	int needed_depth;
 	int cycles;
@@ -2157,15 +1990,13 @@ static INT32 cmdfifo_execute_if_ready(voodoo_state *v, cmdfifo_info *f)
 	return cycles;
 }
 
-
-
 /**
  * Handle writes to the CMD FIFO
  */
-static void cmdfifo_w(voodoo_state *v, cmdfifo_info *f, offs_t offset, UINT32 data)
+static void cmdfifo_w(voodoo_state* v, cmdfifo_info* f, offs_t offset, UINT32 data)
 {
 	UINT32 addr = f->base + offset * 4;
-	UINT32 *fifobase = v->fbi.ram;
+	UINT32* fifobase = v->fbi.ram;
 
 	if (LOG_CMDFIFO_VERBOSE) logerror("CMDFIFO_w(%04X) = %08X\n", offset, data);
 
@@ -2174,75 +2005,61 @@ static void cmdfifo_w(voodoo_state *v, cmdfifo_info *f, offs_t offset, UINT32 da
 		fifobase[addr / 4] = data;
 
 	/* count holes? */
-	if (f->count_holes)
-	{
+	if (f->count_holes) {
 		/* in-order, no holes */
-		if (f->holes == 0 && addr == f->amin + 4)
-		{
+		if (f->holes == 0 && addr == f->amin + 4) {
 			f->amin = f->amax = addr;
 			f->depth++;
 		}
-
 		/* out-of-order, below the minimum */
-		else if (addr < f->amin)
-		{
+		else if (addr < f->amin) {
 			if (f->holes != 0)
 				logerror("Unexpected CMDFIFO: AMin=%08X AMax=%08X Holes=%d WroteTo:%08X\n",
-						f->amin, f->amax, f->holes, addr);
+					f->amin, f->amax, f->holes, addr);
 			f->holes += (addr - f->base) / 4;
 			f->amin = f->base;
 			f->amax = addr;
 			f->depth++;
 		}
-
 		/* out-of-order, but within the min-max range */
-		else if (addr < f->amax)
-		{
+		else if (addr < f->amax) {
 			f->holes--;
-			if (f->holes == 0)
-			{
+			if (f->holes == 0) {
 				f->depth += (f->amax - f->amin) / 4;
 				f->amin = f->amax;
 			}
 		}
-
 		/* out-of-order, bumping max */
-		else
-		{
+		else {
 			f->holes += (addr - f->amax) / 4 - 1;
 			f->amax = addr;
 		}
 	}
 
 	/* execute if we can */
-	if (!v->pci.op_pending)
-	{
+	if (!v->pci.op_pending) {
 		INT32 cycles = cmdfifo_execute_if_ready(v, f);
-		if (cycles > 0)
-		{
+		if (cycles > 0) {
 			v->pci.op_pending = TRUE;
 			v->pci.op_end_time = add_subseconds_to_mame_time(mame_timer_get_time(), (subseconds_t)cycles * v->subseconds_per_cycle);
 
 			if (LOG_FIFO_VERBOSE) logerror("VOODOO.%d.FIFO:direct write start at %d.%08X%08X end at %d.%08X%08X\n", v->index,
-				mame_timer_get_time().seconds, (UINT32)(mame_timer_get_time().subseconds >> 32), (UINT32)mame_timer_get_time().subseconds,
-				v->pci.op_end_time.seconds, (UINT32)(v->pci.op_end_time.subseconds >> 32), (UINT32)v->pci.op_end_time.subseconds);
+					mame_timer_get_time().seconds, (UINT32)(mame_timer_get_time().subseconds >> 32), (UINT32)mame_timer_get_time().subseconds,
+					v->pci.op_end_time.seconds, (UINT32)(v->pci.op_end_time.subseconds >> 32), (UINT32)v->pci.op_end_time.subseconds);
 		}
 	}
 }
-
-
 
 /**
  * Stall the activecpu until we are
  * ready
  */
-static void stall_cpu_callback(void *param)
+static void stall_cpu_callback(void* param)
 {
 	check_stalled_cpu(param, mame_timer_get_time());
 }
 
-
-static void check_stalled_cpu(voodoo_state *v, mame_time current_time)
+static void check_stalled_cpu(voodoo_state* v, mame_time current_time)
 {
 	int resume = FALSE;
 
@@ -2251,33 +2068,25 @@ static void check_stalled_cpu(voodoo_state *v, mame_time current_time)
 		flush_fifos(v, current_time);
 
 	/* if we're just stalled until the LWM is passed, see if we're ok now */
-	if (v->pci.stall_state == STALLED_UNTIL_FIFO_LWM)
-	{
+	if (v->pci.stall_state == STALLED_UNTIL_FIFO_LWM) {
 		/* if there's room in the memory FIFO now, we can proceed */
-		if (FBIINIT0_ENABLE_MEMORY_FIFO(v->reg[fbiInit0].u))
-		{
+		if (FBIINIT0_ENABLE_MEMORY_FIFO(v->reg[fbiInit0].u)) {
 			if (fifo_items(&v->fbi.fifo) < 2 * 32 * FBIINIT0_MEMORY_FIFO_HWM(v->reg[fbiInit0].u))
 				resume = TRUE;
-		}
-		else if (fifo_space(&v->pci.fifo) > 2 * FBIINIT0_PCI_FIFO_LWM(v->reg[fbiInit0].u))
+		} else if (fifo_space(&v->pci.fifo) > 2 * FBIINIT0_PCI_FIFO_LWM(v->reg[fbiInit0].u))
 			resume = TRUE;
 	}
-
 	/* if we're stalled until the FIFOs are empty, check now */
-	else if (v->pci.stall_state == STALLED_UNTIL_FIFO_EMPTY)
-	{
-		if (FBIINIT0_ENABLE_MEMORY_FIFO(v->reg[fbiInit0].u))
-		{
+	else if (v->pci.stall_state == STALLED_UNTIL_FIFO_EMPTY) {
+		if (FBIINIT0_ENABLE_MEMORY_FIFO(v->reg[fbiInit0].u)) {
 			if (fifo_empty(&v->fbi.fifo) && fifo_empty(&v->pci.fifo))
 				resume = TRUE;
-		}
-		else if (fifo_empty(&v->pci.fifo))
+		} else if (fifo_empty(&v->pci.fifo))
 			resume = TRUE;
 	}
 
 	/* resume if necessary */
-	if (resume || !v->pci.op_pending)
-	{
+	if (resume || !v->pci.op_pending) {
 		if (LOG_FIFO) logerror("VOODOO.%d.FIFO:Stall condition cleared; resuming\n", v->index);
 		v->pci.stall_state = NOT_STALLED;
 
@@ -2287,16 +2096,13 @@ static void check_stalled_cpu(voodoo_state *v, mame_time current_time)
 		else
 			cpu_trigger(v->trigger);
 	}
-
 	/* if not, set a timer for the next one */
-	else
-	{
+	else {
 		mame_timer_adjust_ptr(v->pci.continue_timer, sub_mame_times(v->pci.op_end_time, current_time), time_never);
 	}
 }
 
-
-static void stall_cpu(voodoo_state *v, int state, mame_time current_time)
+static void stall_cpu(voodoo_state* v, int state, mame_time current_time)
 {
 	/* sanity check */
 	if (!v->pci.op_pending) fatalerror("FIFOs not empty, no op pending!");
@@ -2315,9 +2121,7 @@ static void stall_cpu(voodoo_state *v, int state, mame_time current_time)
 	mame_timer_adjust_ptr(v->pci.continue_timer, sub_mame_times(v->pci.op_end_time, current_time), time_never);
 }
 
-
-
-static INT32 register_w(voodoo_state *v, offs_t offset, UINT32 data)
+static INT32 register_w(voodoo_state* v, offs_t offset, UINT32 data)
 {
 	UINT32 origdata = data;
 	INT32 cycles = 0;
@@ -2341,640 +2145,611 @@ static INT32 register_w(voodoo_state *v, offs_t offset, UINT32 data)
 		regnum = offset & 0xff;
 
 	/* first make sure this register is readable */
-	if (!(v->regaccess[regnum] & REGISTER_WRITE))
-	{
+	if (!(v->regaccess[regnum] & REGISTER_WRITE)) {
 		logerror("VOODOO.%d.ERROR:Invalid attempt to write %s\n", v->index, v->regnames[regnum]);
 		return 0;
 	}
 
 	/* switch off the register */
-	switch (regnum)
-	{
-		/* Vertex data is 12.4 formatted fixed point */
-		case fvertexAx:
-			data = float_to_int32(data, 4);
-		case vertexAx:
-			if (chips & 1) v->fbi.ax = (INT16)data;
-			break;
+	switch (regnum) {
+	/* Vertex data is 12.4 formatted fixed point */
+	case fvertexAx :
+		data = float_to_int32(data, 4);
+	case vertexAx :
+		if (chips & 1) v->fbi.ax = (INT16)data;
+		break;
 
-		case fvertexAy:
-			data = float_to_int32(data, 4);
-		case vertexAy:
-			if (chips & 1) v->fbi.ay = (INT16)data;
-			break;
+	case fvertexAy :
+		data = float_to_int32(data, 4);
+	case vertexAy :
+		if (chips & 1) v->fbi.ay = (INT16)data;
+		break;
 
-		case fvertexBx:
-			data = float_to_int32(data, 4);
-		case vertexBx:
-			if (chips & 1) v->fbi.bx = (INT16)data;
-			break;
+	case fvertexBx :
+		data = float_to_int32(data, 4);
+	case vertexBx :
+		if (chips & 1) v->fbi.bx = (INT16)data;
+		break;
 
-		case fvertexBy:
-			data = float_to_int32(data, 4);
-		case vertexBy:
-			if (chips & 1) v->fbi.by = (INT16)data;
-			break;
+	case fvertexBy :
+		data = float_to_int32(data, 4);
+	case vertexBy :
+		if (chips & 1) v->fbi.by = (INT16)data;
+		break;
 
-		case fvertexCx:
-			data = float_to_int32(data, 4);
-		case vertexCx:
-			if (chips & 1) v->fbi.cx = (INT16)data;
-			break;
+	case fvertexCx :
+		data = float_to_int32(data, 4);
+	case vertexCx :
+		if (chips & 1) v->fbi.cx = (INT16)data;
+		break;
 
-		case fvertexCy:
-			data = float_to_int32(data, 4);
-		case vertexCy:
-			if (chips & 1) v->fbi.cy = (INT16)data;
-			break;
+	case fvertexCy :
+		data = float_to_int32(data, 4);
+	case vertexCy :
+		if (chips & 1) v->fbi.cy = (INT16)data;
+		break;
 
-		/* RGB data is 12.12 formatted fixed point */
-		case fstartR:
-			data = float_to_int32(data, 12);
-		case startR:
-			if (chips & 1) v->fbi.startr = (INT32)(data << 8) >> 8;
-			break;
+	/* RGB data is 12.12 formatted fixed point */
+	case fstartR :
+		data = float_to_int32(data, 12);
+	case startR :
+		if (chips & 1) v->fbi.startr = (INT32)(data << 8) >> 8;
+		break;
 
-		case fstartG:
-			data = float_to_int32(data, 12);
-		case startG:
-			if (chips & 1) v->fbi.startg = (INT32)(data << 8) >> 8;
-			break;
+	case fstartG :
+		data = float_to_int32(data, 12);
+	case startG :
+		if (chips & 1) v->fbi.startg = (INT32)(data << 8) >> 8;
+		break;
 
-		case fstartB:
-			data = float_to_int32(data, 12);
-		case startB:
-			if (chips & 1) v->fbi.startb = (INT32)(data << 8) >> 8;
-			break;
+	case fstartB :
+		data = float_to_int32(data, 12);
+	case startB :
+		if (chips & 1) v->fbi.startb = (INT32)(data << 8) >> 8;
+		break;
 
-		case fstartA:
-			data = float_to_int32(data, 12);
-		case startA:
-			if (chips & 1) v->fbi.starta = (INT32)(data << 8) >> 8;
-			break;
+	case fstartA :
+		data = float_to_int32(data, 12);
+	case startA :
+		if (chips & 1) v->fbi.starta = (INT32)(data << 8) >> 8;
+		break;
 
-		case fdRdX:
-			data = float_to_int32(data, 12);
-		case dRdX:
-			if (chips & 1) v->fbi.drdx = (INT32)(data << 8) >> 8;
-			break;
+	case fdRdX :
+		data = float_to_int32(data, 12);
+	case dRdX :
+		if (chips & 1) v->fbi.drdx = (INT32)(data << 8) >> 8;
+		break;
 
-		case fdGdX:
-			data = float_to_int32(data, 12);
-		case dGdX:
-			if (chips & 1) v->fbi.dgdx = (INT32)(data << 8) >> 8;
-			break;
+	case fdGdX :
+		data = float_to_int32(data, 12);
+	case dGdX :
+		if (chips & 1) v->fbi.dgdx = (INT32)(data << 8) >> 8;
+		break;
 
-		case fdBdX:
-			data = float_to_int32(data, 12);
-		case dBdX:
-			if (chips & 1) v->fbi.dbdx = (INT32)(data << 8) >> 8;
-			break;
+	case fdBdX :
+		data = float_to_int32(data, 12);
+	case dBdX :
+		if (chips & 1) v->fbi.dbdx = (INT32)(data << 8) >> 8;
+		break;
 
-		case fdAdX:
-			data = float_to_int32(data, 12);
-		case dAdX:
-			if (chips & 1) v->fbi.dadx = (INT32)(data << 8) >> 8;
-			break;
+	case fdAdX :
+		data = float_to_int32(data, 12);
+	case dAdX :
+		if (chips & 1) v->fbi.dadx = (INT32)(data << 8) >> 8;
+		break;
 
-		case fdRdY:
-			data = float_to_int32(data, 12);
-		case dRdY:
-			if (chips & 1) v->fbi.drdy = (INT32)(data << 8) >> 8;
-			break;
+	case fdRdY :
+		data = float_to_int32(data, 12);
+	case dRdY :
+		if (chips & 1) v->fbi.drdy = (INT32)(data << 8) >> 8;
+		break;
 
-		case fdGdY:
-			data = float_to_int32(data, 12);
-		case dGdY:
-			if (chips & 1) v->fbi.dgdy = (INT32)(data << 8) >> 8;
-			break;
+	case fdGdY :
+		data = float_to_int32(data, 12);
+	case dGdY :
+		if (chips & 1) v->fbi.dgdy = (INT32)(data << 8) >> 8;
+		break;
 
-		case fdBdY:
-			data = float_to_int32(data, 12);
-		case dBdY:
-			if (chips & 1) v->fbi.dbdy = (INT32)(data << 8) >> 8;
-			break;
+	case fdBdY :
+		data = float_to_int32(data, 12);
+	case dBdY :
+		if (chips & 1) v->fbi.dbdy = (INT32)(data << 8) >> 8;
+		break;
 
-		case fdAdY:
-			data = float_to_int32(data, 12);
-		case dAdY:
-			if (chips & 1) v->fbi.dady = (INT32)(data << 8) >> 8;
-			break;
+	case fdAdY :
+		data = float_to_int32(data, 12);
+	case dAdY :
+		if (chips & 1) v->fbi.dady = (INT32)(data << 8) >> 8;
+		break;
 
-		/* Z data is 20.12 formatted fixed point */
-		case fstartZ:
-			data = float_to_int32(data, 12);
-		case startZ:
-			if (chips & 1) v->fbi.startz = (INT32)data;
-			break;
+	/* Z data is 20.12 formatted fixed point */
+	case fstartZ :
+		data = float_to_int32(data, 12);
+	case startZ :
+		if (chips & 1) v->fbi.startz = (INT32)data;
+		break;
 
-		case fdZdX:
-			data = float_to_int32(data, 12);
-		case dZdX:
-			if (chips & 1) v->fbi.dzdx = (INT32)data;
-			break;
+	case fdZdX :
+		data = float_to_int32(data, 12);
+	case dZdX :
+		if (chips & 1) v->fbi.dzdx = (INT32)data;
+		break;
 
-		case fdZdY:
-			data = float_to_int32(data, 12);
-		case dZdY:
-			if (chips & 1) v->fbi.dzdy = (INT32)data;
-			break;
+	case fdZdY :
+		data = float_to_int32(data, 12);
+	case dZdY :
+		if (chips & 1) v->fbi.dzdy = (INT32)data;
+		break;
 
-		/* S,T data is 14.18 formatted fixed point, converted to 16.32 internally */
-		case fstartS:
-			data64 = float_to_int64(data, 32);
-			if (chips & 2) v->tmu[0].starts = data64;
-			if (chips & 4) v->tmu[1].starts = data64;
-			break;
-		case startS:
-			if (chips & 2) v->tmu[0].starts = (INT64)(INT32)data << 14;
-			if (chips & 4) v->tmu[1].starts = (INT64)(INT32)data << 14;
-			break;
+	/* S,T data is 14.18 formatted fixed point, converted to 16.32 internally */
+	case fstartS :
+		data64 = float_to_int64(data, 32);
+		if (chips & 2) v->tmu[0].starts = data64;
+		if (chips & 4) v->tmu[1].starts = data64;
+		break;
+	case startS :
+		if (chips & 2) v->tmu[0].starts = (INT64)(INT32)data << 14;
+		if (chips & 4) v->tmu[1].starts = (INT64)(INT32)data << 14;
+		break;
 
-		case fstartT:
-			data64 = float_to_int64(data, 32);
-			if (chips & 2) v->tmu[0].startt = data64;
-			if (chips & 4) v->tmu[1].startt = data64;
-			break;
-		case startT:
-			if (chips & 2) v->tmu[0].startt = (INT64)(INT32)data << 14;
-			if (chips & 4) v->tmu[1].startt = (INT64)(INT32)data << 14;
-			break;
+	case fstartT :
+		data64 = float_to_int64(data, 32);
+		if (chips & 2) v->tmu[0].startt = data64;
+		if (chips & 4) v->tmu[1].startt = data64;
+		break;
+	case startT :
+		if (chips & 2) v->tmu[0].startt = (INT64)(INT32)data << 14;
+		if (chips & 4) v->tmu[1].startt = (INT64)(INT32)data << 14;
+		break;
 
-		case fdSdX:
-			data64 = float_to_int64(data, 32);
-			if (chips & 2) v->tmu[0].dsdx = data64;
-			if (chips & 4) v->tmu[1].dsdx = data64;
-			break;
-		case dSdX:
-			if (chips & 2) v->tmu[0].dsdx = (INT64)(INT32)data << 14;
-			if (chips & 4) v->tmu[1].dsdx = (INT64)(INT32)data << 14;
-			break;
+	case fdSdX :
+		data64 = float_to_int64(data, 32);
+		if (chips & 2) v->tmu[0].dsdx = data64;
+		if (chips & 4) v->tmu[1].dsdx = data64;
+		break;
+	case dSdX :
+		if (chips & 2) v->tmu[0].dsdx = (INT64)(INT32)data << 14;
+		if (chips & 4) v->tmu[1].dsdx = (INT64)(INT32)data << 14;
+		break;
 
-		case fdTdX:
-			data64 = float_to_int64(data, 32);
-			if (chips & 2) v->tmu[0].dtdx = data64;
-			if (chips & 4) v->tmu[1].dtdx = data64;
-			break;
-		case dTdX:
-			if (chips & 2) v->tmu[0].dtdx = (INT64)(INT32)data << 14;
-			if (chips & 4) v->tmu[1].dtdx = (INT64)(INT32)data << 14;
-			break;
+	case fdTdX :
+		data64 = float_to_int64(data, 32);
+		if (chips & 2) v->tmu[0].dtdx = data64;
+		if (chips & 4) v->tmu[1].dtdx = data64;
+		break;
+	case dTdX :
+		if (chips & 2) v->tmu[0].dtdx = (INT64)(INT32)data << 14;
+		if (chips & 4) v->tmu[1].dtdx = (INT64)(INT32)data << 14;
+		break;
 
-		case fdSdY:
-			data64 = float_to_int64(data, 32);
-			if (chips & 2) v->tmu[0].dsdy = data64;
-			if (chips & 4) v->tmu[1].dsdy = data64;
-			break;
-		case dSdY:
-			if (chips & 2) v->tmu[0].dsdy = (INT64)(INT32)data << 14;
-			if (chips & 4) v->tmu[1].dsdy = (INT64)(INT32)data << 14;
-			break;
+	case fdSdY :
+		data64 = float_to_int64(data, 32);
+		if (chips & 2) v->tmu[0].dsdy = data64;
+		if (chips & 4) v->tmu[1].dsdy = data64;
+		break;
+	case dSdY :
+		if (chips & 2) v->tmu[0].dsdy = (INT64)(INT32)data << 14;
+		if (chips & 4) v->tmu[1].dsdy = (INT64)(INT32)data << 14;
+		break;
 
-		case fdTdY:
-			data64 = float_to_int64(data, 32);
-			if (chips & 2) v->tmu[0].dtdy = data64;
-			if (chips & 4) v->tmu[1].dtdy = data64;
-			break;
-		case dTdY:
-			if (chips & 2) v->tmu[0].dtdy = (INT64)(INT32)data << 14;
-			if (chips & 4) v->tmu[1].dtdy = (INT64)(INT32)data << 14;
-			break;
+	case fdTdY :
+		data64 = float_to_int64(data, 32);
+		if (chips & 2) v->tmu[0].dtdy = data64;
+		if (chips & 4) v->tmu[1].dtdy = data64;
+		break;
+	case dTdY :
+		if (chips & 2) v->tmu[0].dtdy = (INT64)(INT32)data << 14;
+		if (chips & 4) v->tmu[1].dtdy = (INT64)(INT32)data << 14;
+		break;
 
-		/* W data is 2.30 formatted fixed point, converted to 16.32 internally */
-		case fstartW:
-			data64 = float_to_int64(data, 32);
-			if (chips & 1) v->fbi.startw = data64;
-			if (chips & 2) v->tmu[0].startw = data64;
-			if (chips & 4) v->tmu[1].startw = data64;
-			break;
-		case startW:
-			if (chips & 1) v->fbi.startw = (INT64)(INT32)data << 2;
-			if (chips & 2) v->tmu[0].startw = (INT64)(INT32)data << 2;
-			if (chips & 4) v->tmu[1].startw = (INT64)(INT32)data << 2;
-			break;
+	/* W data is 2.30 formatted fixed point, converted to 16.32 internally */
+	case fstartW :
+		data64 = float_to_int64(data, 32);
+		if (chips & 1) v->fbi.startw = data64;
+		if (chips & 2) v->tmu[0].startw = data64;
+		if (chips & 4) v->tmu[1].startw = data64;
+		break;
+	case startW :
+		if (chips & 1) v->fbi.startw = (INT64)(INT32)data << 2;
+		if (chips & 2) v->tmu[0].startw = (INT64)(INT32)data << 2;
+		if (chips & 4) v->tmu[1].startw = (INT64)(INT32)data << 2;
+		break;
 
-		case fdWdX:
-			data64 = float_to_int64(data, 32);
-			if (chips & 1) v->fbi.dwdx = data64;
-			if (chips & 2) v->tmu[0].dwdx = data64;
-			if (chips & 4) v->tmu[1].dwdx = data64;
-			break;
-		case dWdX:
-			if (chips & 1) v->fbi.dwdx = (INT64)(INT32)data << 2;
-			if (chips & 2) v->tmu[0].dwdx = (INT64)(INT32)data << 2;
-			if (chips & 4) v->tmu[1].dwdx = (INT64)(INT32)data << 2;
-			break;
+	case fdWdX :
+		data64 = float_to_int64(data, 32);
+		if (chips & 1) v->fbi.dwdx = data64;
+		if (chips & 2) v->tmu[0].dwdx = data64;
+		if (chips & 4) v->tmu[1].dwdx = data64;
+		break;
+	case dWdX :
+		if (chips & 1) v->fbi.dwdx = (INT64)(INT32)data << 2;
+		if (chips & 2) v->tmu[0].dwdx = (INT64)(INT32)data << 2;
+		if (chips & 4) v->tmu[1].dwdx = (INT64)(INT32)data << 2;
+		break;
 
-		case fdWdY:
-			data64 = float_to_int64(data, 32);
-			if (chips & 1) v->fbi.dwdy = data64;
-			if (chips & 2) v->tmu[0].dwdy = data64;
-			if (chips & 4) v->tmu[1].dwdy = data64;
-			break;
-		case dWdY:
-			if (chips & 1) v->fbi.dwdy = (INT64)(INT32)data << 2;
-			if (chips & 2) v->tmu[0].dwdy = (INT64)(INT32)data << 2;
-			if (chips & 4) v->tmu[1].dwdy = (INT64)(INT32)data << 2;
-			break;
+	case fdWdY :
+		data64 = float_to_int64(data, 32);
+		if (chips & 1) v->fbi.dwdy = data64;
+		if (chips & 2) v->tmu[0].dwdy = data64;
+		if (chips & 4) v->tmu[1].dwdy = data64;
+		break;
+	case dWdY :
+		if (chips & 1) v->fbi.dwdy = (INT64)(INT32)data << 2;
+		if (chips & 2) v->tmu[0].dwdy = (INT64)(INT32)data << 2;
+		if (chips & 4) v->tmu[1].dwdy = (INT64)(INT32)data << 2;
+		break;
 
-		/* setup bits */
-		case sARGB:
-			if (chips & 1)
-			{
-				v->reg[sAlpha].f = RGB_ALPHA(data);
-				v->reg[sRed].f = RGB_RED(data);
-				v->reg[sGreen].f = RGB_GREEN(data);
-				v->reg[sBlue].f = RGB_BLUE(data);
-			}
-			break;
+	/* setup bits */
+	case sARGB :
+		if (chips & 1) {
+			v->reg[sAlpha].f = RGB_ALPHA(data);
+			v->reg[sRed].f = RGB_RED(data);
+			v->reg[sGreen].f = RGB_GREEN(data);
+			v->reg[sBlue].f = RGB_BLUE(data);
+		}
+		break;
 
-		/* mask off invalid bits for different cards */
-		case fbzColorPath:
-			if (v->type < VOODOO_2)
-				data &= 0x0fffffff;
-			if (chips & 1) v->reg[fbzColorPath].u = data;
-			break;
+	/* mask off invalid bits for different cards */
+	case fbzColorPath :
+		if (v->type < VOODOO_2)
+			data &= 0x0fffffff;
+		if (chips & 1) v->reg[fbzColorPath].u = data;
+		break;
 
-		case fbzMode:
-			if (v->type < VOODOO_2)
-				data &= 0x001fffff;
-			if (chips & 1) v->reg[fbzMode].u = data;
-			break;
+	case fbzMode :
+		if (v->type < VOODOO_2)
+			data &= 0x001fffff;
+		if (chips & 1) v->reg[fbzMode].u = data;
+		break;
 
-		case fogMode:
-			if (v->type < VOODOO_2)
-				data &= 0x0000003f;
-			if (chips & 1) v->reg[fogMode].u = data;
-			break;
+	case fogMode :
+		if (v->type < VOODOO_2)
+			data &= 0x0000003f;
+		if (chips & 1) v->reg[fogMode].u = data;
+		break;
 
-		/* triangle drawing */
-		case triangleCMD:
-			v->fbi.cheating_allowed = (v->fbi.ax != 0 || v->fbi.ay != 0 || v->fbi.bx > 50 || v->fbi.by != 0 || v->fbi.cx != 0 || v->fbi.cy > 50);
-			v->fbi.sign = data;
-			cycles = triangle(v);
-			break;
+	/* triangle drawing */
+	case triangleCMD :
+		v->fbi.cheating_allowed = (v->fbi.ax != 0 || v->fbi.ay != 0 || v->fbi.bx > 50 || v->fbi.by != 0 || v->fbi.cx != 0 || v->fbi.cy > 50);
+		v->fbi.sign = data;
+		cycles = triangle(v);
+		break;
 
-		case ftriangleCMD:
-			v->fbi.cheating_allowed = TRUE;
-			v->fbi.sign = data;
-			cycles = triangle(v);
-			break;
+	case ftriangleCMD :
+		v->fbi.cheating_allowed = TRUE;
+		v->fbi.sign = data;
+		cycles = triangle(v);
+		break;
 
-		case sBeginTriCMD:
-			cycles = begin_triangle(v);
-			break;
+	case sBeginTriCMD :
+		cycles = begin_triangle(v);
+		break;
 
-		case sDrawTriCMD:
-			cycles = draw_triangle(v);
-			break;
+	case sDrawTriCMD :
+		cycles = draw_triangle(v);
+		break;
 
-		/* other commands */
-		case nopCMD:
-			if (data & 1)
-				reset_counters(v);
-			if (data & 2)
-				v->reg[fbiTrianglesOut].u = 0;
-			break;
+	/* other commands */
+	case nopCMD :
+		if (data & 1)
+			reset_counters(v);
+		if (data & 2)
+			v->reg[fbiTrianglesOut].u = 0;
+		break;
 
-		case fastfillCMD:
-			cycles = fastfill(v);
-			break;
+	case fastfillCMD :
+		cycles = fastfill(v);
+		break;
 
-		case swapbufferCMD:
-			cycles = swapbuffer(v, data);
-			break;
+	case swapbufferCMD :
+		cycles = swapbuffer(v, data);
+		break;
 
-		case userIntrCMD:
-			fatalerror("userIntrCMD");
-			break;
+	case userIntrCMD :
+		fatalerror("userIntrCMD");
+		break;
 
-		/* gamma table access -- Voodoo/Voodoo2 only */
-		case clutData:
-			if (v->type <= VOODOO_2 && (chips & 1))
-			{
-				if (!FBIINIT1_VIDEO_TIMING_RESET(v->reg[fbiInit1].u))
-				{
-					int index = data >> 24;
-					if (index <= 32)
-					{
-						v->fbi.clut[index] = data;
-						v->fbi.clut_dirty = TRUE;
-					}
+	/* gamma table access -- Voodoo/Voodoo2 only */
+	case clutData :
+		if (v->type <= VOODOO_2 && (chips & 1)) {
+			if (!FBIINIT1_VIDEO_TIMING_RESET(v->reg[fbiInit1].u)) {
+				int index = data >> 24;
+				if (index <= 32) {
+					v->fbi.clut[index] = data;
+					v->fbi.clut_dirty = TRUE;
 				}
+			} else
+				logerror("clutData ignored because video timing reset = 1\n");
+		}
+		break;
+
+	/* external DAC access -- Voodoo/Voodoo2 only */
+	case dacData :
+		if (v->type <= VOODOO_2 && (chips & 1)) {
+			if (!(data & 0x800))
+				dacdata_w(&v->dac, (data >> 8) & 7, data & 0xff);
+			else
+				dacdata_r(&v->dac, (data >> 8) & 7);
+		}
+		break;
+
+	/* video dimensions -- Voodoo/Voodoo2 only */
+	case videoDimensions :
+		if (v->type <= VOODOO_2 && (chips & 1)) {
+			if (data & 0x3ff)
+				v->fbi.width = data & 0x3ff;
+			if (data & 0x3ff0000)
+				v->fbi.height = (data >> 16) & 0x3ff;
+			if (!voodoo_fixed_screen[v->index])
+				set_visible_area(0, v->fbi.width - 1, 0, v->fbi.height - 1);
+			timer_adjust_ptr(v->fbi.vblank_timer, cpu_getscanlinetime(v->fbi.height), TIME_NEVER);
+			recompute_video_memory(v);
+		}
+		break;
+
+	/* vertical sync rate -- Voodoo/Voodoo2 only */
+	case hSync :
+	case vSync :
+		if (v->type <= VOODOO_2 && (chips & 1)) {
+			v->reg[regnum].u = data;
+			if (v->reg[hSync].u != 0 && v->reg[vSync].u != 0) {
+				float vtotal = (v->reg[vSync].u >> 16) + (v->reg[vSync].u & 0xffff);
+				float stdfps = 15750 / vtotal, stddiff = fabs(stdfps - Machine->drv->frames_per_second);
+				float medfps = 25000 / vtotal, meddiff = fabs(medfps - Machine->drv->frames_per_second);
+				float vgafps = 31500 / vtotal, vgadiff = fabs(vgafps - Machine->drv->frames_per_second);
+
+				if (stddiff < meddiff && stddiff < vgadiff)
+					set_refresh_rate(stdfps);
+				else if (meddiff < vgadiff)
+					set_refresh_rate(medfps);
 				else
-					logerror("clutData ignored because video timing reset = 1\n");
+					set_refresh_rate(vgafps);
 			}
+		}
+		break;
+
+	/* fbiInit0 can only be written if initEnable says we can -- Voodoo/Voodoo2 only */
+	case fbiInit0 :
+		if (v->type <= VOODOO_2 && (chips & 1) && INITEN_ENABLE_HW_INIT(v->pci.init_enable)) {
+			v->reg[fbiInit0].u = data;
+			if (FBIINIT0_GRAPHICS_RESET(data))
+				soft_reset(v);
+			if (FBIINIT0_FIFO_RESET(data))
+				fifo_reset(&v->pci.fifo);
+			recompute_video_memory(v);
+		}
+		break;
+
+	/* fbiInit5-7 are Voodoo 2-only; ignore them on anything else */
+	case fbiInit5 :
+	case fbiInit6 :
+		if (v->type < VOODOO_2)
 			break;
+	/* else fall through... */
 
-		/* external DAC access -- Voodoo/Voodoo2 only */
-		case dacData:
-			if (v->type <= VOODOO_2 && (chips & 1))
-			{
-				if (!(data & 0x800))
-					dacdata_w(&v->dac, (data >> 8) & 7, data & 0xff);
-				else
-					dacdata_r(&v->dac, (data >> 8) & 7);
-			}
-			break;
+	/* fbiInitX can only be written if initEnable says we can -- Voodoo/Voodoo2 only */
+	/* most of these affect memory layout, so always recompute that when done */
+	case fbiInit1 :
+	case fbiInit2 :
+	case fbiInit4 :
+		if (v->type <= VOODOO_2 && (chips & 1) && INITEN_ENABLE_HW_INIT(v->pci.init_enable)) {
+			v->reg[regnum].u = data;
+			recompute_video_memory(v);
+		}
+		break;
 
-		/* video dimensions -- Voodoo/Voodoo2 only */
-		case videoDimensions:
-			if (v->type <= VOODOO_2 && (chips & 1))
-			{
-				if (data & 0x3ff)
-					v->fbi.width = data & 0x3ff;
-				if (data & 0x3ff0000)
-					v->fbi.height = (data >> 16) & 0x3ff;
-				if (!voodoo_fixed_screen[v->index])
-					set_visible_area(0, v->fbi.width - 1, 0, v->fbi.height - 1);
-				timer_adjust_ptr(v->fbi.vblank_timer, cpu_getscanlinetime(v->fbi.height), TIME_NEVER);
-				recompute_video_memory(v);
-			}
-			break;
+	case fbiInit3 :
+		if (v->type <= VOODOO_2 && (chips & 1) && INITEN_ENABLE_HW_INIT(v->pci.init_enable)) {
+			v->reg[regnum].u = data;
+			v->alt_regmap = FBIINIT3_TRI_REGISTER_REMAP(data);
+			v->fbi.yorigin = FBIINIT3_YORIGIN_SUBTRACT(v->reg[fbiInit3].u);
+			recompute_video_memory(v);
+		}
+		break;
 
-		/* vertical sync rate -- Voodoo/Voodoo2 only */
-		case hSync:
-		case vSync:
-			if (v->type <= VOODOO_2 && (chips & 1))
-			{
-				v->reg[regnum].u = data;
-				if (v->reg[hSync].u != 0 && v->reg[vSync].u != 0)
-				{
-					float vtotal = (v->reg[vSync].u >> 16) + (v->reg[vSync].u & 0xffff);
-					float stdfps = 15750 / vtotal, stddiff = fabs(stdfps - Machine->drv->frames_per_second);
-					float medfps = 25000 / vtotal, meddiff = fabs(medfps - Machine->drv->frames_per_second);
-					float vgafps = 31500 / vtotal, vgadiff = fabs(vgafps - Machine->drv->frames_per_second);
-
-					if (stddiff < meddiff && stddiff < vgadiff)
-						set_refresh_rate(stdfps);
-					else if (meddiff < vgadiff)
-						set_refresh_rate(medfps);
-					else
-						set_refresh_rate(vgafps);
-				}
-			}
-			break;
-
-		/* fbiInit0 can only be written if initEnable says we can -- Voodoo/Voodoo2 only */
-		case fbiInit0:
-			if (v->type <= VOODOO_2 && (chips & 1) && INITEN_ENABLE_HW_INIT(v->pci.init_enable))
-			{
-				v->reg[fbiInit0].u = data;
-				if (FBIINIT0_GRAPHICS_RESET(data))
-					soft_reset(v);
-				if (FBIINIT0_FIFO_RESET(data))
-					fifo_reset(&v->pci.fifo);
-				recompute_video_memory(v);
-			}
-			break;
-
-		/* fbiInit5-7 are Voodoo 2-only; ignore them on anything else */
-		case fbiInit5:
-		case fbiInit6:
-			if (v->type < VOODOO_2)
-				break;
-			/* else fall through... */
-
-		/* fbiInitX can only be written if initEnable says we can -- Voodoo/Voodoo2 only */
-		/* most of these affect memory layout, so always recompute that when done */
-		case fbiInit1:
-		case fbiInit2:
-		case fbiInit4:
-			if (v->type <= VOODOO_2 && (chips & 1) && INITEN_ENABLE_HW_INIT(v->pci.init_enable))
-			{
-				v->reg[regnum].u = data;
-				recompute_video_memory(v);
-			}
-			break;
-
-		case fbiInit3:
-			if (v->type <= VOODOO_2 && (chips & 1) && INITEN_ENABLE_HW_INIT(v->pci.init_enable))
-			{
-				v->reg[regnum].u = data;
-				v->alt_regmap = FBIINIT3_TRI_REGISTER_REMAP(data);
-				v->fbi.yorigin = FBIINIT3_YORIGIN_SUBTRACT(v->reg[fbiInit3].u);
-				recompute_video_memory(v);
-			}
-			break;
-
-		case fbiInit7:
+	case fbiInit7 :
 /* case swapPending: -- Banshee */
-			if (v->type == VOODOO_2 && (chips & 1) && INITEN_ENABLE_HW_INIT(v->pci.init_enable))
-			{
-				v->reg[regnum].u = data;
-				v->fbi.cmdfifo[0].enable = FBIINIT7_CMDFIFO_ENABLE(data);
-				v->fbi.cmdfifo[0].count_holes = !FBIINIT7_DISABLE_CMDFIFO_HOLES(data);
-			}
-			else if (v->type >= VOODOO_BANSHEE)
-				v->fbi.swaps_pending++;
-			break;
+		if (v->type == VOODOO_2 && (chips & 1) && INITEN_ENABLE_HW_INIT(v->pci.init_enable)) {
+			v->reg[regnum].u = data;
+			v->fbi.cmdfifo[0].enable = FBIINIT7_CMDFIFO_ENABLE(data);
+			v->fbi.cmdfifo[0].count_holes = !FBIINIT7_DISABLE_CMDFIFO_HOLES(data);
+		} else if (v->type >= VOODOO_BANSHEE)
+			v->fbi.swaps_pending++;
+		break;
 
-		/* cmdFifo -- Voodoo2 only */
-		case cmdFifoBaseAddr:
-			if (v->type == VOODOO_2 && (chips & 1))
-			{
-				v->reg[regnum].u = data;
-				v->fbi.cmdfifo[0].base = (data & 0x3ff) << 12;
-				v->fbi.cmdfifo[0].end = (((data >> 16) & 0x3ff) + 1) << 12;
-			}
-			break;
+	/* cmdFifo -- Voodoo2 only */
+	case cmdFifoBaseAddr :
+		if (v->type == VOODOO_2 && (chips & 1)) {
+			v->reg[regnum].u = data;
+			v->fbi.cmdfifo[0].base = (data & 0x3ff) << 12;
+			v->fbi.cmdfifo[0].end = (((data >> 16) & 0x3ff) + 1) << 12;
+		}
+		break;
 
-		case cmdFifoBump:
-			if (v->type == VOODOO_2 && (chips & 1))
-				fatalerror("cmdFifoBump");
-			break;
+	case cmdFifoBump :
+		if (v->type == VOODOO_2 && (chips & 1))
+			fatalerror("cmdFifoBump");
+		break;
 
-		case cmdFifoRdPtr:
-			if (v->type == VOODOO_2 && (chips & 1))
-				v->fbi.cmdfifo[0].rdptr = data;
-			break;
+	case cmdFifoRdPtr :
+		if (v->type == VOODOO_2 && (chips & 1))
+			v->fbi.cmdfifo[0].rdptr = data;
+		break;
 
-		case cmdFifoAMin:
+	case cmdFifoAMin :
 /* case colBufferAddr: -- Banshee */
-			if (v->type == VOODOO_2 && (chips & 1))
-				v->fbi.cmdfifo[0].amin = data;
-			else if (v->type >= VOODOO_BANSHEE && (chips & 1))
-			{
-				v->fbi.rgb[1] = (UINT16 *)((UINT8 *)v->fbi.ram + (data & v->fbi.mask & ~0x0f));
-				v->fbi.rgbmax[1] = (UINT16 *)((UINT8 *)v->fbi.ram + v->fbi.mask + 1) - v->fbi.rgb[1];
-			}
-			break;
+		if (v->type == VOODOO_2 && (chips & 1))
+			v->fbi.cmdfifo[0].amin = data;
+		else if (v->type >= VOODOO_BANSHEE && (chips & 1)) {
+			v->fbi.rgb[1] = (UINT16*)((UINT8*)v->fbi.ram + (data & v->fbi.mask & ~0x0f));
+			v->fbi.rgbmax[1] = (UINT16*)((UINT8*)v->fbi.ram + v->fbi.mask + 1) - v->fbi.rgb[1];
+		}
+		break;
 
-		case cmdFifoAMax:
+	case cmdFifoAMax :
 /* case colBufferStride: -- Banshee */
-			if (v->type == VOODOO_2 && (chips & 1))
-				v->fbi.cmdfifo[0].amax = data;
-			else if (v->type >= VOODOO_BANSHEE && (chips & 1))
-			{
-				if (data & 0x8000)
-					v->fbi.rowpixels = (data & 0x7f) << 6;
-				else
-					v->fbi.rowpixels = (data & 0x3fff) >> 1;
-			}
-			break;
+		if (v->type == VOODOO_2 && (chips & 1))
+			v->fbi.cmdfifo[0].amax = data;
+		else if (v->type >= VOODOO_BANSHEE && (chips & 1)) {
+			if (data & 0x8000)
+				v->fbi.rowpixels = (data & 0x7f) << 6;
+			else
+				v->fbi.rowpixels = (data & 0x3fff) >> 1;
+		}
+		break;
 
-		case cmdFifoDepth:
+	case cmdFifoDepth :
 /* case auxBufferAddr: -- Banshee */
-			if (v->type == VOODOO_2 && (chips & 1))
-				v->fbi.cmdfifo[0].depth = data;
-			else if (v->type >= VOODOO_BANSHEE && (chips & 1))
-			{
-				v->fbi.aux = (UINT16 *)((UINT8 *)v->fbi.ram + (data & v->fbi.mask & ~0x0f));
-				v->fbi.auxmax = (UINT16 *)((UINT8 *)v->fbi.ram + v->fbi.mask + 1) - v->fbi.aux;
-			}
-			break;
+		if (v->type == VOODOO_2 && (chips & 1))
+			v->fbi.cmdfifo[0].depth = data;
+		else if (v->type >= VOODOO_BANSHEE && (chips & 1)) {
+			v->fbi.aux = (UINT16*)((UINT8*)v->fbi.ram + (data & v->fbi.mask & ~0x0f));
+			v->fbi.auxmax = (UINT16*)((UINT8*)v->fbi.ram + v->fbi.mask + 1) - v->fbi.aux;
+		}
+		break;
 
-		case cmdFifoHoles:
+	case cmdFifoHoles :
 /* case auxBufferStride: -- Banshee */
-			if (v->type == VOODOO_2 && (chips & 1))
-				v->fbi.cmdfifo[0].holes = data;
-			else if (v->type >= VOODOO_BANSHEE && (chips & 1))
-			{
-				int rowpixels;
+		if (v->type == VOODOO_2 && (chips & 1))
+			v->fbi.cmdfifo[0].holes = data;
+		else if (v->type >= VOODOO_BANSHEE && (chips & 1)) {
+			int rowpixels;
 
-				if (data & 0x8000)
-					rowpixels = (data & 0x7f) << 6;
-				else
-					rowpixels = (data & 0x3fff) >> 1;
-				if (v->fbi.rowpixels != rowpixels)
-					fatalerror("aux buffer stride differs from color buffer stride");
-			}
-			break;
+			if (data & 0x8000)
+				rowpixels = (data & 0x7f) << 6;
+			else
+				rowpixels = (data & 0x3fff) >> 1;
+			if (v->fbi.rowpixels != rowpixels)
+				fatalerror("aux buffer stride differs from color buffer stride");
+		}
+		break;
 
-		/* nccTable entries are processed and expanded immediately */
-		case nccTable+0:
-		case nccTable+1:
-		case nccTable+2:
-		case nccTable+3:
-		case nccTable+4:
-		case nccTable+5:
-		case nccTable+6:
-		case nccTable+7:
-		case nccTable+8:
-		case nccTable+9:
-		case nccTable+10:
-		case nccTable+11:
-			/* the NCC lookup is recomputed by prepare_tmu(), the palette is written here */
-			if (chips & 2)
-			{
-				unshare_palette(v, &v->tmu[0], regnum - nccTable, data);
-				ncc_table_write(&v->tmu[0].ncc[0], regnum - nccTable, data);
-			}
-			if (chips & 4)
-			{
-				unshare_palette(v, &v->tmu[1], regnum - nccTable, data);
-				ncc_table_write(&v->tmu[1].ncc[0], regnum - nccTable, data);
-			}
-			break;
+	/* nccTable entries are processed and expanded immediately */
+	case nccTable + 0 :
+	case nccTable + 1 :
+	case nccTable + 2 :
+	case nccTable + 3 :
+	case nccTable + 4 :
+	case nccTable + 5 :
+	case nccTable + 6 :
+	case nccTable + 7 :
+	case nccTable + 8 :
+	case nccTable + 9 :
+	case nccTable + 10 :
+	case nccTable + 11 :
+		/* the NCC lookup is recomputed by prepare_tmu(), the palette is written here */
+		if (chips & 2) {
+			unshare_palette(v, &v->tmu[0], regnum - nccTable, data);
+			ncc_table_write(&v->tmu[0].ncc[0], regnum - nccTable, data);
+		}
+		if (chips & 4) {
+			unshare_palette(v, &v->tmu[1], regnum - nccTable, data);
+			ncc_table_write(&v->tmu[1].ncc[0], regnum - nccTable, data);
+		}
+		break;
 
-		case nccTable+12:
-		case nccTable+13:
-		case nccTable+14:
-		case nccTable+15:
-		case nccTable+16:
-		case nccTable+17:
-		case nccTable+18:
-		case nccTable+19:
-		case nccTable+20:
-		case nccTable+21:
-		case nccTable+22:
-		case nccTable+23:
-			/* the NCC lookup is recomputed by prepare_tmu() */
-			if (chips & 2) ncc_table_write(&v->tmu[0].ncc[1], regnum - (nccTable+12), data);
-			if (chips & 4) ncc_table_write(&v->tmu[1].ncc[1], regnum - (nccTable+12), data);
-			break;
+	case nccTable + 12 :
+	case nccTable + 13 :
+	case nccTable + 14 :
+	case nccTable + 15 :
+	case nccTable + 16 :
+	case nccTable + 17 :
+	case nccTable + 18 :
+	case nccTable + 19 :
+	case nccTable + 20 :
+	case nccTable + 21 :
+	case nccTable + 22 :
+	case nccTable + 23 :
+		/* the NCC lookup is recomputed by prepare_tmu() */
+		if (chips & 2) ncc_table_write(&v->tmu[0].ncc[1], regnum - (nccTable + 12), data);
+		if (chips & 4) ncc_table_write(&v->tmu[1].ncc[1], regnum - (nccTable + 12), data);
+		break;
 
-		/* fogTable entries are processed and expanded immediately */
-		case fogTable+0:
-		case fogTable+1:
-		case fogTable+2:
-		case fogTable+3:
-		case fogTable+4:
-		case fogTable+5:
-		case fogTable+6:
-		case fogTable+7:
-		case fogTable+8:
-		case fogTable+9:
-		case fogTable+10:
-		case fogTable+11:
-		case fogTable+12:
-		case fogTable+13:
-		case fogTable+14:
-		case fogTable+15:
-		case fogTable+16:
-		case fogTable+17:
-		case fogTable+18:
-		case fogTable+19:
-		case fogTable+20:
-		case fogTable+21:
-		case fogTable+22:
-		case fogTable+23:
-		case fogTable+24:
-		case fogTable+25:
-		case fogTable+26:
-		case fogTable+27:
-		case fogTable+28:
-		case fogTable+29:
-		case fogTable+30:
-		case fogTable+31:
-			if (chips & 1)
-			{
-				int base = 2 * (regnum - fogTable);
+	/* fogTable entries are processed and expanded immediately */
+	case fogTable + 0 :
+	case fogTable + 1 :
+	case fogTable + 2 :
+	case fogTable + 3 :
+	case fogTable + 4 :
+	case fogTable + 5 :
+	case fogTable + 6 :
+	case fogTable + 7 :
+	case fogTable + 8 :
+	case fogTable + 9 :
+	case fogTable + 10 :
+	case fogTable + 11 :
+	case fogTable + 12 :
+	case fogTable + 13 :
+	case fogTable + 14 :
+	case fogTable + 15 :
+	case fogTable + 16 :
+	case fogTable + 17 :
+	case fogTable + 18 :
+	case fogTable + 19 :
+	case fogTable + 20 :
+	case fogTable + 21 :
+	case fogTable + 22 :
+	case fogTable + 23 :
+	case fogTable + 24 :
+	case fogTable + 25 :
+	case fogTable + 26 :
+	case fogTable + 27 :
+	case fogTable + 28 :
+	case fogTable + 29 :
+	case fogTable + 30 :
+	case fogTable + 31 :
+		if (chips & 1) {
+			int base = 2 * (regnum - fogTable);
 
-				/* the queued triangles reference the fog table */
-				voodoo_wait(v);
-				v->fbi.fogdelta[base + 0] = (data >> 0) & 0xff;
-				v->fbi.fogblend[base + 0] = (data >> 8) & 0xff;
-				v->fbi.fogdelta[base + 1] = (data >> 16) & 0xff;
-				v->fbi.fogblend[base + 1] = (data >> 24) & 0xff;
-			}
-			break;
+			/* the queued triangles reference the fog table */
+			voodoo_wait(v);
+			v->fbi.fogdelta[base + 0] = (data >> 0) & 0xff;
+			v->fbi.fogblend[base + 0] = (data >> 8) & 0xff;
+			v->fbi.fogdelta[base + 1] = (data >> 16) & 0xff;
+			v->fbi.fogblend[base + 1] = (data >> 24) & 0xff;
+		}
+		break;
 
-		/* texture modifications cause us to recompute everything */
-		case textureMode:
-		case tLOD:
-		case tDetail:
-		case texBaseAddr:
-		case texBaseAddr_1:
-		case texBaseAddr_2:
-		case texBaseAddr_3_8:
-			if (chips & 2)
-			{
-				v->tmu[0].reg[regnum].u = data;
-				v->tmu[0].regdirty = TRUE;
-			}
-			if (chips & 4)
-			{
-				v->tmu[1].reg[regnum].u = data;
-				v->tmu[1].regdirty = TRUE;
-			}
-			break;
+	/* texture modifications cause us to recompute everything */
+	case textureMode :
+	case tLOD :
+	case tDetail :
+	case texBaseAddr :
+	case texBaseAddr_1 :
+	case texBaseAddr_2 :
+	case texBaseAddr_3_8 :
+		if (chips & 2) {
+			v->tmu[0].reg[regnum].u = data;
+			v->tmu[0].regdirty = TRUE;
+		}
+		if (chips & 4) {
+			v->tmu[1].reg[regnum].u = data;
+			v->tmu[1].regdirty = TRUE;
+		}
+		break;
 
-		/* by default, just feed the data to the chips */
-		default:
-			if (chips & 1) v->reg[0x000 + regnum].u = data;
-			if (chips & 2) v->reg[0x100 + regnum].u = data;
-			if (chips & 4) v->reg[0x200 + regnum].u = data;
-			if (chips & 8) v->reg[0x300 + regnum].u = data;
-			break;
+	/* by default, just feed the data to the chips */
+	default :
+		if (chips & 1) v->reg[0x000 + regnum].u = data;
+		if (chips & 2) v->reg[0x100 + regnum].u = data;
+		if (chips & 4) v->reg[0x200 + regnum].u = data;
+		if (chips & 8) v->reg[0x300 + regnum].u = data;
+		break;
 	}
 
-	if (LOG_REGISTERS)
-	{
+	if (LOG_REGISTERS) {
 		if (regnum < fvertexAx || regnum > fdWdY)
-			logerror("VOODOO.%d.REG:%s(%d) write = %08X\n", v->index, (regnum < 0x384/4) ? v->regnames[regnum] : "oob", chips, origdata);
+			logerror("VOODOO.%d.REG:%s(%d) write = %08X\n", v->index, (regnum < 0x384 / 4) ? v->regnames[regnum] : "oob", chips, origdata);
 		else
-			logerror("VOODOO.%d.REG:%s(%d) write = %f\n", v->index, (regnum < 0x384/4) ? v->regnames[regnum] : "oob", chips, u2f(origdata));
+			logerror("VOODOO.%d.REG:%s(%d) write = %f\n", v->index, (regnum < 0x384 / 4) ? v->regnames[regnum] : "oob", chips, u2f(origdata));
 	}
 
 	return cycles;
 }
 
-
-
-static INT32 lfb_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask, int forcefront)
+static INT32 lfb_w(voodoo_state* v, offs_t offset, UINT32 data, UINT32 mem_mask, int forcefront)
 {
-	UINT16 *dest, *depth;
+	UINT16* dest, * depth;
 	UINT32 destmax, depthmax;
 	int sr[2], sg[2], sb[2], sa[2], sw[2];
 	int x, y, scry, mask;
@@ -2987,15 +2762,13 @@ static INT32 lfb_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask,
 	v->stats.lfb_writes++;
 
 	/* byte swizzling */
-	if (LFBMODE_BYTE_SWIZZLE_WRITES(v->reg[lfbMode].u))
-	{
+	if (LFBMODE_BYTE_SWIZZLE_WRITES(v->reg[lfbMode].u)) {
 		data = FLIPENDIAN_INT32(data);
 		mem_mask = FLIPENDIAN_INT32(mem_mask);
 	}
 
 	/* word swapping */
-	if (LFBMODE_WORD_SWAP_WRITES(v->reg[lfbMode].u))
-	{
+	if (LFBMODE_WORD_SWAP_WRITES(v->reg[lfbMode].u)) {
 		data = (data << 16) | (data >> 16);
 		mem_mask = (mem_mask << 16) | (mem_mask >> 16);
 	}
@@ -3005,174 +2778,173 @@ static INT32 lfb_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask,
 	sa[0] = sa[1] = v->reg[zaColor].u >> 24;
 
 	/* first extract A,R,G,B from the data */
-	switch (LFBMODE_WRITE_FORMAT(v->reg[lfbMode].u) + 16 * LFBMODE_RGBA_LANES(v->reg[lfbMode].u))
-	{
-		case 16*0 + 0:		/* ARGB, 16-bit RGB 5-6-5 */
-		case 16*2 + 0:		/* RGBA, 16-bit RGB 5-6-5 */
-			EXTRACT_565_TO_888(data, sr[0], sg[0], sb[0]);
-			EXTRACT_565_TO_888(data >> 16, sr[1], sg[1], sb[1]);
-			mask = LFB_RGB_PRESENT | (LFB_RGB_PRESENT << 4);
-			offset <<= 1;
-			break;
-		case 16*1 + 0:		/* ABGR, 16-bit RGB 5-6-5 */
-		case 16*3 + 0:		/* BGRA, 16-bit RGB 5-6-5 */
-			EXTRACT_565_TO_888(data, sb[0], sg[0], sr[0]);
-			EXTRACT_565_TO_888(data >> 16, sb[1], sg[1], sr[1]);
-			mask = LFB_RGB_PRESENT | (LFB_RGB_PRESENT << 4);
-			offset <<= 1;
-			break;
+	switch (LFBMODE_WRITE_FORMAT(v->reg[lfbMode].u) + 16 * LFBMODE_RGBA_LANES(v->reg[lfbMode].u)) {
+	case 16 * 0 + 0 : /* ARGB, 16-bit RGB 5-6-5 */
+	case 16 * 2 + 0 : /* RGBA, 16-bit RGB 5-6-5 */
+		EXTRACT_565_TO_888(data, sr[0], sg[0], sb[0]);
+		EXTRACT_565_TO_888(data >> 16, sr[1], sg[1], sb[1]);
+		mask = LFB_RGB_PRESENT | (LFB_RGB_PRESENT << 4);
+		offset <<= 1;
+		break;
+	case 16 * 1 + 0 : /* ABGR, 16-bit RGB 5-6-5 */
+	case 16 * 3 + 0 : /* BGRA, 16-bit RGB 5-6-5 */
+		EXTRACT_565_TO_888(data, sb[0], sg[0], sr[0]);
+		EXTRACT_565_TO_888(data >> 16, sb[1], sg[1], sr[1]);
+		mask = LFB_RGB_PRESENT | (LFB_RGB_PRESENT << 4);
+		offset <<= 1;
+		break;
 
-		case 16*0 + 1:		/* ARGB, 16-bit RGB x-5-5-5 */
-			EXTRACT_x555_TO_888(data, sr[0], sg[0], sb[0]);
-			EXTRACT_x555_TO_888(data >> 16, sr[1], sg[1], sb[1]);
-			mask = LFB_RGB_PRESENT | (LFB_RGB_PRESENT << 4);
-			offset <<= 1;
-			break;
-		case 16*1 + 1:		/* ABGR, 16-bit RGB x-5-5-5 */
-			EXTRACT_x555_TO_888(data, sb[0], sg[0], sr[0]);
-			EXTRACT_x555_TO_888(data >> 16, sb[1], sg[1], sr[1]);
-			mask = LFB_RGB_PRESENT | (LFB_RGB_PRESENT << 4);
-			offset <<= 1;
-			break;
-		case 16*2 + 1:		/* RGBA, 16-bit RGB x-5-5-5 */
-			EXTRACT_555x_TO_888(data, sr[0], sg[0], sb[0]);
-			EXTRACT_555x_TO_888(data >> 16, sr[1], sg[1], sb[1]);
-			mask = LFB_RGB_PRESENT | (LFB_RGB_PRESENT << 4);
-			offset <<= 1;
-			break;
-		case 16*3 + 1:		/* BGRA, 16-bit RGB x-5-5-5 */
-			EXTRACT_555x_TO_888(data, sb[0], sg[0], sr[0]);
-			EXTRACT_555x_TO_888(data >> 16, sb[1], sg[1], sr[1]);
-			mask = LFB_RGB_PRESENT | (LFB_RGB_PRESENT << 4);
-			offset <<= 1;
-			break;
+	case 16 * 0 + 1 : /* ARGB, 16-bit RGB x-5-5-5 */
+		EXTRACT_x555_TO_888(data, sr[0], sg[0], sb[0]);
+		EXTRACT_x555_TO_888(data >> 16, sr[1], sg[1], sb[1]);
+		mask = LFB_RGB_PRESENT | (LFB_RGB_PRESENT << 4);
+		offset <<= 1;
+		break;
+	case 16 * 1 + 1 : /* ABGR, 16-bit RGB x-5-5-5 */
+		EXTRACT_x555_TO_888(data, sb[0], sg[0], sr[0]);
+		EXTRACT_x555_TO_888(data >> 16, sb[1], sg[1], sr[1]);
+		mask = LFB_RGB_PRESENT | (LFB_RGB_PRESENT << 4);
+		offset <<= 1;
+		break;
+	case 16 * 2 + 1 : /* RGBA, 16-bit RGB x-5-5-5 */
+		EXTRACT_555x_TO_888(data, sr[0], sg[0], sb[0]);
+		EXTRACT_555x_TO_888(data >> 16, sr[1], sg[1], sb[1]);
+		mask = LFB_RGB_PRESENT | (LFB_RGB_PRESENT << 4);
+		offset <<= 1;
+		break;
+	case 16 * 3 + 1 : /* BGRA, 16-bit RGB x-5-5-5 */
+		EXTRACT_555x_TO_888(data, sb[0], sg[0], sr[0]);
+		EXTRACT_555x_TO_888(data >> 16, sb[1], sg[1], sr[1]);
+		mask = LFB_RGB_PRESENT | (LFB_RGB_PRESENT << 4);
+		offset <<= 1;
+		break;
 
-		case 16*0 + 2:		/* ARGB, 16-bit ARGB 1-5-5-5 */
-			EXTRACT_1555_TO_8888(data, sa[0], sr[0], sg[0], sb[0]);
-			EXTRACT_1555_TO_8888(data >> 16, sa[1], sr[1], sg[1], sb[1]);
-			mask = LFB_RGB_PRESENT | LFB_ALPHA_PRESENT | ((LFB_RGB_PRESENT | LFB_ALPHA_PRESENT) << 4);
-			offset <<= 1;
-			break;
-		case 16*1 + 2:		/* ABGR, 16-bit ARGB 1-5-5-5 */
-			EXTRACT_1555_TO_8888(data, sa[0], sb[0], sg[0], sr[0]);
-			EXTRACT_1555_TO_8888(data >> 16, sa[1], sb[1], sg[1], sr[1]);
-			mask = LFB_RGB_PRESENT | LFB_ALPHA_PRESENT | ((LFB_RGB_PRESENT | LFB_ALPHA_PRESENT) << 4);
-			offset <<= 1;
-			break;
-		case 16*2 + 2:		/* RGBA, 16-bit ARGB 1-5-5-5 */
-			EXTRACT_5551_TO_8888(data, sr[0], sg[0], sb[0], sa[0]);
-			EXTRACT_5551_TO_8888(data >> 16, sr[1], sg[1], sb[1], sa[1]);
-			mask = LFB_RGB_PRESENT | LFB_ALPHA_PRESENT | ((LFB_RGB_PRESENT | LFB_ALPHA_PRESENT) << 4);
-			offset <<= 1;
-			break;
-		case 16*3 + 2:		/* BGRA, 16-bit ARGB 1-5-5-5 */
-			EXTRACT_5551_TO_8888(data, sb[0], sg[0], sr[0], sa[0]);
-			EXTRACT_5551_TO_8888(data >> 16, sb[1], sg[1], sr[1], sa[1]);
-			mask = LFB_RGB_PRESENT | LFB_ALPHA_PRESENT | ((LFB_RGB_PRESENT | LFB_ALPHA_PRESENT) << 4);
-			offset <<= 1;
-			break;
+	case 16 * 0 + 2 : /* ARGB, 16-bit ARGB 1-5-5-5 */
+		EXTRACT_1555_TO_8888(data, sa[0], sr[0], sg[0], sb[0]);
+		EXTRACT_1555_TO_8888(data >> 16, sa[1], sr[1], sg[1], sb[1]);
+		mask = LFB_RGB_PRESENT | LFB_ALPHA_PRESENT | ((LFB_RGB_PRESENT | LFB_ALPHA_PRESENT) << 4);
+		offset <<= 1;
+		break;
+	case 16 * 1 + 2 : /* ABGR, 16-bit ARGB 1-5-5-5 */
+		EXTRACT_1555_TO_8888(data, sa[0], sb[0], sg[0], sr[0]);
+		EXTRACT_1555_TO_8888(data >> 16, sa[1], sb[1], sg[1], sr[1]);
+		mask = LFB_RGB_PRESENT | LFB_ALPHA_PRESENT | ((LFB_RGB_PRESENT | LFB_ALPHA_PRESENT) << 4);
+		offset <<= 1;
+		break;
+	case 16 * 2 + 2 : /* RGBA, 16-bit ARGB 1-5-5-5 */
+		EXTRACT_5551_TO_8888(data, sr[0], sg[0], sb[0], sa[0]);
+		EXTRACT_5551_TO_8888(data >> 16, sr[1], sg[1], sb[1], sa[1]);
+		mask = LFB_RGB_PRESENT | LFB_ALPHA_PRESENT | ((LFB_RGB_PRESENT | LFB_ALPHA_PRESENT) << 4);
+		offset <<= 1;
+		break;
+	case 16 * 3 + 2 : /* BGRA, 16-bit ARGB 1-5-5-5 */
+		EXTRACT_5551_TO_8888(data, sb[0], sg[0], sr[0], sa[0]);
+		EXTRACT_5551_TO_8888(data >> 16, sb[1], sg[1], sr[1], sa[1]);
+		mask = LFB_RGB_PRESENT | LFB_ALPHA_PRESENT | ((LFB_RGB_PRESENT | LFB_ALPHA_PRESENT) << 4);
+		offset <<= 1;
+		break;
 
-		case 16*0 + 4:		/* ARGB, 32-bit RGB x-8-8-8 */
-			EXTRACT_x888_TO_888(data, sr[0], sg[0], sb[0]);
-			mask = LFB_RGB_PRESENT;
-			break;
-		case 16*1 + 4:		/* ABGR, 32-bit RGB x-8-8-8 */
-			EXTRACT_x888_TO_888(data, sb[0], sg[0], sr[0]);
-			mask = LFB_RGB_PRESENT;
-			break;
-		case 16*2 + 4:		/* RGBA, 32-bit RGB x-8-8-8 */
-			EXTRACT_888x_TO_888(data, sr[0], sg[0], sb[0]);
-			mask = LFB_RGB_PRESENT;
-			break;
-		case 16*3 + 4:		/* BGRA, 32-bit RGB x-8-8-8 */
-			EXTRACT_888x_TO_888(data, sb[0], sg[0], sr[0]);
-			mask = LFB_RGB_PRESENT;
-			break;
+	case 16 * 0 + 4 : /* ARGB, 32-bit RGB x-8-8-8 */
+		EXTRACT_x888_TO_888(data, sr[0], sg[0], sb[0]);
+		mask = LFB_RGB_PRESENT;
+		break;
+	case 16 * 1 + 4 : /* ABGR, 32-bit RGB x-8-8-8 */
+		EXTRACT_x888_TO_888(data, sb[0], sg[0], sr[0]);
+		mask = LFB_RGB_PRESENT;
+		break;
+	case 16 * 2 + 4 : /* RGBA, 32-bit RGB x-8-8-8 */
+		EXTRACT_888x_TO_888(data, sr[0], sg[0], sb[0]);
+		mask = LFB_RGB_PRESENT;
+		break;
+	case 16 * 3 + 4 : /* BGRA, 32-bit RGB x-8-8-8 */
+		EXTRACT_888x_TO_888(data, sb[0], sg[0], sr[0]);
+		mask = LFB_RGB_PRESENT;
+		break;
 
-		case 16*0 + 5:		/* ARGB, 32-bit ARGB 8-8-8-8 */
-			EXTRACT_8888_TO_8888(data, sa[0], sr[0], sg[0], sb[0]);
-			mask = LFB_RGB_PRESENT | LFB_ALPHA_PRESENT;
-			break;
-		case 16*1 + 5:		/* ABGR, 32-bit ARGB 8-8-8-8 */
-			EXTRACT_8888_TO_8888(data, sa[0], sb[0], sg[0], sr[0]);
-			mask = LFB_RGB_PRESENT | LFB_ALPHA_PRESENT;
-			break;
-		case 16*2 + 5:		/* RGBA, 32-bit ARGB 8-8-8-8 */
-			EXTRACT_8888_TO_8888(data, sr[0], sg[0], sb[0], sa[0]);
-			mask = LFB_RGB_PRESENT | LFB_ALPHA_PRESENT;
-			break;
-		case 16*3 + 5:		/* BGRA, 32-bit ARGB 8-8-8-8 */
-			EXTRACT_8888_TO_8888(data, sb[0], sg[0], sr[0], sa[0]);
-			mask = LFB_RGB_PRESENT | LFB_ALPHA_PRESENT;
-			break;
+	case 16 * 0 + 5 : /* ARGB, 32-bit ARGB 8-8-8-8 */
+		EXTRACT_8888_TO_8888(data, sa[0], sr[0], sg[0], sb[0]);
+		mask = LFB_RGB_PRESENT | LFB_ALPHA_PRESENT;
+		break;
+	case 16 * 1 + 5 : /* ABGR, 32-bit ARGB 8-8-8-8 */
+		EXTRACT_8888_TO_8888(data, sa[0], sb[0], sg[0], sr[0]);
+		mask = LFB_RGB_PRESENT | LFB_ALPHA_PRESENT;
+		break;
+	case 16 * 2 + 5 : /* RGBA, 32-bit ARGB 8-8-8-8 */
+		EXTRACT_8888_TO_8888(data, sr[0], sg[0], sb[0], sa[0]);
+		mask = LFB_RGB_PRESENT | LFB_ALPHA_PRESENT;
+		break;
+	case 16 * 3 + 5 : /* BGRA, 32-bit ARGB 8-8-8-8 */
+		EXTRACT_8888_TO_8888(data, sb[0], sg[0], sr[0], sa[0]);
+		mask = LFB_RGB_PRESENT | LFB_ALPHA_PRESENT;
+		break;
 
-		case 16*0 + 12:		/* ARGB, 32-bit depth+RGB 5-6-5 */
-		case 16*2 + 12:		/* RGBA, 32-bit depth+RGB 5-6-5 */
-			sw[0] = data >> 16;
-			EXTRACT_565_TO_888(data, sr[0], sg[0], sb[0]);
-			mask = LFB_RGB_PRESENT | LFB_DEPTH_PRESENT_MSW;
-			break;
-		case 16*1 + 12:		/* ABGR, 32-bit depth+RGB 5-6-5 */
-		case 16*3 + 12:		/* BGRA, 32-bit depth+RGB 5-6-5 */
-			sw[0] = data >> 16;
-			EXTRACT_565_TO_888(data, sb[0], sg[0], sr[0]);
-			mask = LFB_RGB_PRESENT | LFB_DEPTH_PRESENT_MSW;
-			break;
+	case 16 * 0 + 12 : /* ARGB, 32-bit depth+RGB 5-6-5 */
+	case 16 * 2 + 12 : /* RGBA, 32-bit depth+RGB 5-6-5 */
+		sw[0] = data >> 16;
+		EXTRACT_565_TO_888(data, sr[0], sg[0], sb[0]);
+		mask = LFB_RGB_PRESENT | LFB_DEPTH_PRESENT_MSW;
+		break;
+	case 16 * 1 + 12 : /* ABGR, 32-bit depth+RGB 5-6-5 */
+	case 16 * 3 + 12 : /* BGRA, 32-bit depth+RGB 5-6-5 */
+		sw[0] = data >> 16;
+		EXTRACT_565_TO_888(data, sb[0], sg[0], sr[0]);
+		mask = LFB_RGB_PRESENT | LFB_DEPTH_PRESENT_MSW;
+		break;
 
-		case 16*0 + 13:		/* ARGB, 32-bit depth+RGB x-5-5-5 */
-			sw[0] = data >> 16;
-			EXTRACT_x555_TO_888(data, sr[0], sg[0], sb[0]);
-			mask = LFB_RGB_PRESENT | LFB_DEPTH_PRESENT_MSW;
-			break;
-		case 16*1 + 13:		/* ABGR, 32-bit depth+RGB x-5-5-5 */
-			sw[0] = data >> 16;
-			EXTRACT_x555_TO_888(data, sb[0], sg[0], sr[0]);
-			mask = LFB_RGB_PRESENT | LFB_DEPTH_PRESENT_MSW;
-			break;
-		case 16*2 + 13:		/* RGBA, 32-bit depth+RGB x-5-5-5 */
-			sw[0] = data >> 16;
-			EXTRACT_555x_TO_888(data, sr[0], sg[0], sb[0]);
-			mask = LFB_RGB_PRESENT | LFB_DEPTH_PRESENT_MSW;
-			break;
-		case 16*3 + 13:		/* BGRA, 32-bit depth+RGB x-5-5-5 */
-			sw[0] = data >> 16;
-			EXTRACT_555x_TO_888(data, sb[0], sg[0], sr[0]);
-			mask = LFB_RGB_PRESENT | LFB_DEPTH_PRESENT_MSW;
-			break;
+	case 16 * 0 + 13 : /* ARGB, 32-bit depth+RGB x-5-5-5 */
+		sw[0] = data >> 16;
+		EXTRACT_x555_TO_888(data, sr[0], sg[0], sb[0]);
+		mask = LFB_RGB_PRESENT | LFB_DEPTH_PRESENT_MSW;
+		break;
+	case 16 * 1 + 13 : /* ABGR, 32-bit depth+RGB x-5-5-5 */
+		sw[0] = data >> 16;
+		EXTRACT_x555_TO_888(data, sb[0], sg[0], sr[0]);
+		mask = LFB_RGB_PRESENT | LFB_DEPTH_PRESENT_MSW;
+		break;
+	case 16 * 2 + 13 : /* RGBA, 32-bit depth+RGB x-5-5-5 */
+		sw[0] = data >> 16;
+		EXTRACT_555x_TO_888(data, sr[0], sg[0], sb[0]);
+		mask = LFB_RGB_PRESENT | LFB_DEPTH_PRESENT_MSW;
+		break;
+	case 16 * 3 + 13 : /* BGRA, 32-bit depth+RGB x-5-5-5 */
+		sw[0] = data >> 16;
+		EXTRACT_555x_TO_888(data, sb[0], sg[0], sr[0]);
+		mask = LFB_RGB_PRESENT | LFB_DEPTH_PRESENT_MSW;
+		break;
 
-		case 16*0 + 14:		/* ARGB, 32-bit depth+ARGB 1-5-5-5 */
-			sw[0] = data >> 16;
-			EXTRACT_1555_TO_8888(data, sa[0], sr[0], sg[0], sb[0]);
-			mask = LFB_RGB_PRESENT | LFB_ALPHA_PRESENT | LFB_DEPTH_PRESENT_MSW;
-			break;
-		case 16*1 + 14:		/* ABGR, 32-bit depth+ARGB 1-5-5-5 */
-			sw[0] = data >> 16;
-			EXTRACT_1555_TO_8888(data, sa[0], sb[0], sg[0], sr[0]);
-			mask = LFB_RGB_PRESENT | LFB_ALPHA_PRESENT | LFB_DEPTH_PRESENT_MSW;
-			break;
-		case 16*2 + 14:		/* RGBA, 32-bit depth+ARGB 1-5-5-5 */
-			sw[0] = data >> 16;
-			EXTRACT_5551_TO_8888(data, sr[0], sg[0], sb[0], sa[0]);
-			mask = LFB_RGB_PRESENT | LFB_ALPHA_PRESENT | LFB_DEPTH_PRESENT_MSW;
-			break;
-		case 16*3 + 14:		/* BGRA, 32-bit depth+ARGB 1-5-5-5 */
-			sw[0] = data >> 16;
-			EXTRACT_5551_TO_8888(data, sb[0], sg[0], sr[0], sa[0]);
-			mask = LFB_RGB_PRESENT | LFB_ALPHA_PRESENT | LFB_DEPTH_PRESENT_MSW;
-			break;
+	case 16 * 0 + 14 : /* ARGB, 32-bit depth+ARGB 1-5-5-5 */
+		sw[0] = data >> 16;
+		EXTRACT_1555_TO_8888(data, sa[0], sr[0], sg[0], sb[0]);
+		mask = LFB_RGB_PRESENT | LFB_ALPHA_PRESENT | LFB_DEPTH_PRESENT_MSW;
+		break;
+	case 16 * 1 + 14 : /* ABGR, 32-bit depth+ARGB 1-5-5-5 */
+		sw[0] = data >> 16;
+		EXTRACT_1555_TO_8888(data, sa[0], sb[0], sg[0], sr[0]);
+		mask = LFB_RGB_PRESENT | LFB_ALPHA_PRESENT | LFB_DEPTH_PRESENT_MSW;
+		break;
+	case 16 * 2 + 14 : /* RGBA, 32-bit depth+ARGB 1-5-5-5 */
+		sw[0] = data >> 16;
+		EXTRACT_5551_TO_8888(data, sr[0], sg[0], sb[0], sa[0]);
+		mask = LFB_RGB_PRESENT | LFB_ALPHA_PRESENT | LFB_DEPTH_PRESENT_MSW;
+		break;
+	case 16 * 3 + 14 : /* BGRA, 32-bit depth+ARGB 1-5-5-5 */
+		sw[0] = data >> 16;
+		EXTRACT_5551_TO_8888(data, sb[0], sg[0], sr[0], sa[0]);
+		mask = LFB_RGB_PRESENT | LFB_ALPHA_PRESENT | LFB_DEPTH_PRESENT_MSW;
+		break;
 
-		case 16*0 + 15:		/* ARGB, 16-bit depth */
-		case 16*1 + 15:		/* ARGB, 16-bit depth */
-		case 16*2 + 15:		/* ARGB, 16-bit depth */
-		case 16*3 + 15:		/* ARGB, 16-bit depth */
-			sw[0] = data & 0xffff;
-			sw[1] = data >> 16;
-			mask = LFB_DEPTH_PRESENT | (LFB_DEPTH_PRESENT << 4);
-			offset <<= 1;
-			break;
+	case 16 * 0 + 15 : /* ARGB, 16-bit depth */
+	case 16 * 1 + 15 : /* ARGB, 16-bit depth */
+	case 16 * 2 + 15 : /* ARGB, 16-bit depth */
+	case 16 * 3 + 15 : /* ARGB, 16-bit depth */
+		sw[0] = data & 0xffff;
+		sw[1] = data >> 16;
+		mask = LFB_DEPTH_PRESENT | (LFB_DEPTH_PRESENT << 4);
+		offset <<= 1;
+		break;
 
-		default:			/* reserved */
-			return 0;
+	default : /* reserved */
+		return 0;
 	}
 
 	/* compute X,Y */
@@ -3187,27 +2959,25 @@ static INT32 lfb_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask,
 
 	/* select the target buffer */
 	destbuf = (v->type >= VOODOO_BANSHEE) ? (!forcefront) : LFBMODE_WRITE_BUFFER_SELECT(v->reg[lfbMode].u);
-	switch (destbuf)
-	{
-		case 0:			/* front buffer */
-			dest = v->fbi.rgb[v->fbi.frontbuf];
-			destmax = v->fbi.rgbmax[v->fbi.frontbuf];
-			break;
+	switch (destbuf) {
+	case 0 : /* front buffer */
+		dest = v->fbi.rgb[v->fbi.frontbuf];
+		destmax = v->fbi.rgbmax[v->fbi.frontbuf];
+		break;
 
-		case 1:			/* back buffer */
-			dest = v->fbi.rgb[v->fbi.backbuf];
-			destmax = v->fbi.rgbmax[v->fbi.backbuf];
-			break;
+	case 1 : /* back buffer */
+		dest = v->fbi.rgb[v->fbi.backbuf];
+		destmax = v->fbi.rgbmax[v->fbi.backbuf];
+		break;
 
-		default:		/* reserved */
-			return 0;
+	default : /* reserved */
+		return 0;
 	}
 	depth = v->fbi.aux;
 	depthmax = v->fbi.auxmax;
 
 	/* simple case: no pipeline */
-	if (!LFBMODE_ENABLE_PIXEL_PIPELINE(v->reg[lfbMode].u))
-	{
+	if (!LFBMODE_ENABLE_PIXEL_PIPELINE(v->reg[lfbMode].u)) {
 		UINT32 bufoffs;
 
 		if (LOG_LFB) logerror("VOODOO.%d.LFB:write raw mode %X (%d,%d) = %08X & %08X\n", v->index, LFBMODE_WRITE_FORMAT(v->reg[lfbMode].u), x, y, data, mem_mask);
@@ -3221,22 +2991,18 @@ static INT32 lfb_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask,
 		bufoffs = scry * v->fbi.rowpixels + x;
 
 		/* loop over up to two pixels */
-		for (pixel = 0; mask; pixel++)
-		{
+		for (pixel = 0; mask; pixel++) {
 			/* make sure we care about this pixel */
-			if (mask & 0x0f)
-			{
+			if (mask & 0x0f) {
 				/* write to the RGB buffer */
-				if ((mask & LFB_RGB_PRESENT) && bufoffs < destmax)
-				{
+				if ((mask & LFB_RGB_PRESENT) && bufoffs < destmax) {
 					/* apply dithering and write to the screen */
 					APPLY_DITHER(v->reg[fbzMode].u, x, y, sr[pixel], sg[pixel], sb[pixel]);
 					dest[bufoffs] = ((sr[pixel] & 0xf8) << 8) | ((sg[pixel] & 0xfc) << 3) | ((sb[pixel] & 0xf8) >> 3);
 				}
 
 				/* make sure we have an aux buffer to write to */
-				if (depth && bufoffs < depthmax)
-				{
+				if (depth && bufoffs < depthmax) {
 					/* write to the alpha buffer */
 					if ((mask & LFB_ALPHA_PRESENT) && FBZMODE_ENABLE_ALPHA_PLANES(v->reg[fbzMode].u))
 						depth[bufoffs] = sa[pixel];
@@ -3256,10 +3022,8 @@ static INT32 lfb_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask,
 			mask >>= 4;
 		}
 	}
-
 	/* tricky case: run the full pixel pipeline on the pixel */
-	else
-	{
+	else {
 		poly_extra_data extra;
 		UINT32 pixels = 0;
 
@@ -3278,11 +3042,9 @@ static INT32 lfb_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask,
 			depth += scry * v->fbi.rowpixels;
 
 		/* loop over up to two pixels */
-		for (pixel = 0; mask; pixel++)
-		{
+		for (pixel = 0; mask; pixel++) {
 			/* make sure we care about this pixel */
-			if (mask & 0x0f)
-			{
+			if (mask & 0x0f) {
 				/* the written depth is the most significant fractional part of W, */
 				/* or zaColor if selected */
 				INT64 iterw = LFBMODE_WRITE_W_SELECT(v->reg[lfbMode].u) ? (UINT32)(extra.zacolor << 16) : (UINT32)sw[pixel] << 16;
@@ -3323,12 +3085,10 @@ static INT32 lfb_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask,
 	return 0;
 }
 
-
-
-static INT32 texture_w(voodoo_state *v, offs_t offset, UINT32 data)
+static INT32 texture_w(voodoo_state* v, offs_t offset, UINT32 data)
 {
 	int tmunum = (offset >> 19) & 0x03;
-	tmu_state *t;
+	tmu_state* t;
 
 	/* statistics */
 	v->stats.tex_writes++;
@@ -3352,20 +3112,18 @@ static INT32 texture_w(voodoo_state *v, offs_t offset, UINT32 data)
 		data = (data >> 16) | (data << 16);
 
 	/* 8-bit texture case */
-	if (TEXMODE_FORMAT(t->reg[textureMode].u) < 8)
-	{
+	if (TEXMODE_FORMAT(t->reg[textureMode].u) < 8) {
 		int lod, tt, ts;
 		UINT32 tbaseaddr;
-		UINT8 *dest;
+		UINT8* dest;
 
 		/* extract info */
-		if (v->type <= VOODOO_2)
-		{
+		if (v->type <= VOODOO_2) {
 			lod = (offset >> 15) & 0x0f;
 			tt = (offset >> 7) & 0xff;
 
 			/* old code has a bit about how this is broken in gauntleg unless we always look at TMU0 */
-			if (TEXMODE_SEQ_8_DOWNLD(v->tmu[0].reg/*t->reg*/[textureMode].u))
+			if (TEXMODE_SEQ_8_DOWNLD(v->tmu[0].reg /*t->reg*/[textureMode].u))
 				ts = (offset << 2) & 0xfc;
 			else
 				ts = (offset << 1) & 0xfc;
@@ -3379,12 +3137,10 @@ static INT32 texture_w(voodoo_state *v, offs_t offset, UINT32 data)
 			tbaseaddr += tt * ((t->wmask >> lod) + 1) + ts;
 
 			if (LOG_TEXTURE_RAM) logerror("Texture 8-bit w: lod=%d s=%d t=%d data=%08X\n", lod, ts, tt, data);
-		}
-		else
-		{
-			tbaseaddr = t->lodoffset[0] + offset*4;
+		} else {
+			tbaseaddr = t->lodoffset[0] + offset * 4;
 
-			if (LOG_TEXTURE_RAM) logerror("Texture 16-bit w: offset=%X data=%08X\n", offset*4, data);
+			if (LOG_TEXTURE_RAM) logerror("Texture 16-bit w: offset=%X data=%08X\n", offset * 4, data);
 		}
 
 		/* write the four bytes in little-endian order */
@@ -3397,17 +3153,14 @@ static INT32 texture_w(voodoo_state *v, offs_t offset, UINT32 data)
 		dest[BYTE4_XOR_LE(tbaseaddr + 2)] = (data >> 16) & 0xff;
 		dest[BYTE4_XOR_LE(tbaseaddr + 3)] = (data >> 24) & 0xff;
 	}
-
 	/* 16-bit texture case */
-	else
-	{
+	else {
 		int lod, tt, ts;
 		UINT32 tbaseaddr;
-		UINT16 *dest;
+		UINT16* dest;
 
 		/* extract info */
-		if (v->type <= VOODOO_2)
-		{
+		if (v->type <= VOODOO_2) {
 			tmunum = (offset >> 19) & 0x03;
 			lod = (offset >> 15) & 0x0f;
 			tt = (offset >> 7) & 0xff;
@@ -3422,16 +3175,14 @@ static INT32 texture_w(voodoo_state *v, offs_t offset, UINT32 data)
 			tbaseaddr += 2 * (tt * ((t->wmask >> lod) + 1) + ts);
 
 			if (LOG_TEXTURE_RAM) logerror("Texture 16-bit w: lod=%d s=%d t=%d data=%08X\n", lod, ts, tt, data);
-		}
-		else
-		{
-			tbaseaddr = t->lodoffset[0] + offset*4;
+		} else {
+			tbaseaddr = t->lodoffset[0] + offset * 4;
 
-			if (LOG_TEXTURE_RAM) logerror("Texture 16-bit w: offset=%X data=%08X\n", offset*4, data);
+			if (LOG_TEXTURE_RAM) logerror("Texture 16-bit w: offset=%X data=%08X\n", offset * 4, data);
 		}
 
 		/* write the two words in little-endian order */
-		dest = (UINT16 *)t->ram;
+		dest = (UINT16*)t->ram;
 		tbaseaddr &= t->mask;
 		if (texture_pending(t, tbaseaddr))
 			voodoo_wait(v);
@@ -3443,9 +3194,7 @@ static INT32 texture_w(voodoo_state *v, offs_t offset, UINT32 data)
 	return 0;
 }
 
-
-
-static void flush_fifos(voodoo_state *v, mame_time current_time)
+static void flush_fifos(voodoo_state* v, mame_time current_time)
 {
 	static UINT8 in_flush;
 
@@ -3457,58 +3206,48 @@ static void flush_fifos(voodoo_state *v, mame_time current_time)
 	if (!v->pci.op_pending) fatalerror("flush_fifos called with no pending operation");
 
 	if (LOG_FIFO_VERBOSE) logerror("VOODOO.%d.FIFO:flush_fifos start -- pending=%d.%08X%08X cur=%d.%08X%08X\n", v->index,
-		v->pci.op_end_time.seconds, (UINT32)(v->pci.op_end_time.subseconds >> 32), (UINT32)v->pci.op_end_time.subseconds,
-		current_time.seconds, (UINT32)(current_time.subseconds >> 32), (UINT32)current_time.subseconds);
+			v->pci.op_end_time.seconds, (UINT32)(v->pci.op_end_time.subseconds >> 32), (UINT32)v->pci.op_end_time.subseconds,
+			current_time.seconds, (UINT32)(current_time.subseconds >> 32), (UINT32)current_time.subseconds);
 
 	/* loop while we still have cycles to burn */
-	while (compare_mame_times(v->pci.op_end_time, current_time) <= 0)
-	{
+	while (compare_mame_times(v->pci.op_end_time, current_time) <= 0) {
 		INT32 extra_cycles = 0;
 		INT32 cycles;
 
 		/* loop over 0-cycle stuff; this constitutes the bulk of our writes */
-		do
-		{
-			fifo_state *fifo;
+		do{
+			fifo_state* fifo;
 			UINT32 address;
 			UINT32 data;
 
 			/* we might be in CMDFIFO mode */
-			if (v->fbi.cmdfifo[0].enable)
-			{
+			if (v->fbi.cmdfifo[0].enable) {
 				/* if we don't have anything to execute, we're done for now */
 				cycles = cmdfifo_execute_if_ready(v, &v->fbi.cmdfifo[0]);
-				if (cycles == -1)
-				{
+				if (cycles == -1) {
 					v->pci.op_pending = FALSE;
 					in_flush = FALSE;
 					if (LOG_FIFO_VERBOSE) logerror("VOODOO.%d.FIFO:flush_fifos end -- CMDFIFO empty\n", v->index);
 					return;
 				}
-			}
-			else if (v->fbi.cmdfifo[1].enable)
-			{
+			} else if (v->fbi.cmdfifo[1].enable) {
 				/* if we don't have anything to execute, we're done for now */
 				cycles = cmdfifo_execute_if_ready(v, &v->fbi.cmdfifo[1]);
-				if (cycles == -1)
-				{
+				if (cycles == -1) {
 					v->pci.op_pending = FALSE;
 					in_flush = FALSE;
 					if (LOG_FIFO_VERBOSE) logerror("VOODOO.%d.FIFO:flush_fifos end -- CMDFIFO empty\n", v->index);
 					return;
 				}
 			}
-
 			/* else we are in standard PCI/memory FIFO mode */
-			else
-			{
+			else {
 				/* choose which FIFO to read from */
 				if (!fifo_empty(&v->fbi.fifo))
 					fifo = &v->fbi.fifo;
 				else if (!fifo_empty(&v->pci.fifo))
 					fifo = &v->pci.fifo;
-				else
-				{
+				else {
 					v->pci.op_pending = FALSE;
 					in_flush = FALSE;
 					if (LOG_FIFO_VERBOSE) logerror("VOODOO.%d.FIFO:flush_fifos end -- FIFOs empty\n", v->index);
@@ -3520,12 +3259,11 @@ static void flush_fifos(voodoo_state *v, mame_time current_time)
 				data = fifo_remove(fifo);
 
 				/* target the appropriate location */
-				if ((address & (0xc00000/4)) == 0)
+				if ((address & (0xc00000 / 4)) == 0)
 					cycles = register_w(v, address, data);
-				else if (address & (0x800000/4))
+				else if (address & (0x800000 / 4))
 					cycles = texture_w(v, address, data);
-				else
-				{
+				else {
 					UINT32 mem_mask = 0;
 
 					/* compute mem_mask */
@@ -3540,13 +3278,11 @@ static void flush_fifos(voodoo_state *v, mame_time current_time)
 			}
 
 			/* accumulate smaller operations */
-			if (cycles < ACCUMULATE_THRESHOLD)
-			{
+			if (cycles < ACCUMULATE_THRESHOLD) {
 				extra_cycles += cycles;
 				cycles = 0;
 			}
-		}
-		while (cycles == 0);
+		}while (cycles == 0);
 
 		/* account for extra cycles */
 		cycles += extra_cycles;
@@ -3555,23 +3291,21 @@ static void flush_fifos(voodoo_state *v, mame_time current_time)
 		v->pci.op_end_time = add_subseconds_to_mame_time(v->pci.op_end_time, (subseconds_t)cycles * v->subseconds_per_cycle);
 
 		if (LOG_FIFO_VERBOSE) logerror("VOODOO.%d.FIFO:update -- pending=%d.%08X%08X cur=%d.%08X%08X\n", v->index,
-			v->pci.op_end_time.seconds, (UINT32)(v->pci.op_end_time.subseconds >> 32), (UINT32)v->pci.op_end_time.subseconds,
-			current_time.seconds, (UINT32)(current_time.subseconds >> 32), (UINT32)current_time.subseconds);
+				v->pci.op_end_time.seconds, (UINT32)(v->pci.op_end_time.subseconds >> 32), (UINT32)v->pci.op_end_time.subseconds,
+				current_time.seconds, (UINT32)(current_time.subseconds >> 32), (UINT32)current_time.subseconds);
 	}
 
 	if (LOG_FIFO_VERBOSE) logerror("VOODOO.%d.FIFO:flush_fifos end -- pending command complete at %d.%08X%08X\n", v->index,
-		v->pci.op_end_time.seconds, (UINT32)(v->pci.op_end_time.subseconds >> 32), (UINT32)v->pci.op_end_time.subseconds);
+			v->pci.op_end_time.seconds, (UINT32)(v->pci.op_end_time.subseconds >> 32), (UINT32)v->pci.op_end_time.subseconds);
 
 	in_flush = FALSE;
 }
-
-
 
 /**
  * Handle a write to the Voodoo
  * memory space
  */
-static void voodoo_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask)
+static void voodoo_w(voodoo_state* v, offs_t offset, UINT32 data, UINT32 mem_mask)
 {
 	int stall = FALSE;
 
@@ -3586,21 +3320,17 @@ static void voodoo_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mas
 		flush_fifos(v, mame_timer_get_time());
 
 	/* special handling for registers */
-	if ((offset & 0xc00000/4) == 0)
-	{
+	if ((offset & 0xc00000 / 4) == 0) {
 		UINT8 access;
 
 		/* some special stuff for Voodoo 2 */
-		if (v->type >= VOODOO_2)
-		{
+		if (v->type >= VOODOO_2) {
 			/* we might be in CMDFIFO mode */
-			if (FBIINIT7_CMDFIFO_ENABLE(v->reg[fbiInit7].u))
-			{
+			if (FBIINIT7_CMDFIFO_ENABLE(v->reg[fbiInit7].u)) {
 				/* if bit 21 is set, we're writing to the FIFO */
-				if (offset & 0x200000/4)
-				{
+				if (offset & 0x200000 / 4) {
 					/* check for byte swizzling (bit 18) */
-					if (offset & 0x40000/4)
+					if (offset & 0x40000 / 4)
 						data = FLIPENDIAN_INT32(data);
 					cmdfifo_w(v, &v->fbi.cmdfifo[0], offset & 0xffff, data);
 					profiler_mark(PROFILER_END);
@@ -3609,8 +3339,7 @@ static void voodoo_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mas
 
 				/* we're a register access; but only certain ones are allowed */
 				access = v->regaccess[offset & 0xff];
-				if (!(access & REGISTER_WRITETHRU))
-				{
+				if (!(access & REGISTER_WRITETHRU)) {
 					/* track swap buffers regardless */
 					if ((offset & 0xff) == swapbufferCMD)
 						v->fbi.swaps_pending++;
@@ -3621,9 +3350,8 @@ static void voodoo_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mas
 					return;
 				}
 			}
-
 			/* if not, we might be byte swizzled (bit 20) */
-			else if (offset & 0x100000/4)
+			else if (offset & 0x100000 / 4)
 				data = FLIPENDIAN_INT32(data);
 		}
 
@@ -3632,8 +3360,7 @@ static void voodoo_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mas
 		access = v->regaccess[offset & 0xff];
 
 		/* ignore if writes aren't allowed */
-		if (!(access & REGISTER_WRITE))
-		{
+		if (!(access & REGISTER_WRITE)) {
 			profiler_mark(PROFILER_END);
 			return;
 		}
@@ -3648,35 +3375,32 @@ static void voodoo_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mas
 	}
 
 	/* if we don't have anything pending, or if FIFOs are disabled, just execute */
-	if (!v->pci.op_pending || !INITEN_ENABLE_PCI_FIFO(v->pci.init_enable))
-	{
+	if (!v->pci.op_pending || !INITEN_ENABLE_PCI_FIFO(v->pci.init_enable)) {
 		int cycles;
 
 		/* target the appropriate location */
-		if ((offset & (0xc00000/4)) == 0)
+		if ((offset & (0xc00000 / 4)) == 0)
 			cycles = register_w(v, offset, data);
-		else if (offset & (0x800000/4))
+		else if (offset & (0x800000 / 4))
 			cycles = texture_w(v, offset, data);
 		else
 			cycles = lfb_w(v, offset, data, mem_mask, FALSE);
 
 		/* if we ended up with cycles, mark the operation pending */
-		if (cycles)
-		{
+		if (cycles) {
 			v->pci.op_pending = TRUE;
 			v->pci.op_end_time = add_subseconds_to_mame_time(mame_timer_get_time(), (subseconds_t)cycles * v->subseconds_per_cycle);
 
 			if (LOG_FIFO_VERBOSE) logerror("VOODOO.%d.FIFO:direct write start at %d.%08X%08X end at %d.%08X%08X\n", v->index,
-				mame_timer_get_time().seconds, (UINT32)(mame_timer_get_time().subseconds >> 32), (UINT32)mame_timer_get_time().subseconds,
-				v->pci.op_end_time.seconds, (UINT32)(v->pci.op_end_time.subseconds >> 32), (UINT32)v->pci.op_end_time.subseconds);
+					mame_timer_get_time().seconds, (UINT32)(mame_timer_get_time().subseconds >> 32), (UINT32)mame_timer_get_time().subseconds,
+					v->pci.op_end_time.seconds, (UINT32)(v->pci.op_end_time.subseconds >> 32), (UINT32)v->pci.op_end_time.subseconds);
 		}
 		profiler_mark(PROFILER_END);
 		return;
 	}
 
 	/* modify the offset based on the mem_mask */
-	if (mem_mask)
-	{
+	if (mem_mask) {
 		if (mem_mask & 0xffff0000)
 			offset |= 0x80000000;
 		if (mem_mask & 0x0000ffff)
@@ -3685,18 +3409,15 @@ static void voodoo_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mas
 
 	/* if there's room in the PCI FIFO, add there */
 	if (LOG_FIFO_VERBOSE) logerror("VOODOO.%d.FIFO:voodoo_w adding to PCI FIFO @ %08X=%08X\n", v->index, offset, data);
-	if (!fifo_full(&v->pci.fifo))
-	{
+	if (!fifo_full(&v->pci.fifo)) {
 		fifo_add(&v->pci.fifo, offset);
 		fifo_add(&v->pci.fifo, data);
-	}
-	else
+	} else
 		fatalerror("PCI FIFO full");
 
 	/* handle flushing to the memory FIFO */
 	if (FBIINIT0_ENABLE_MEMORY_FIFO(v->reg[fbiInit0].u) &&
-		fifo_space(&v->pci.fifo) <= 2 * FBIINIT4_MEMORY_FIFO_LWM(v->reg[fbiInit4].u))
-	{
+		fifo_space(&v->pci.fifo) <= 2 * FBIINIT4_MEMORY_FIFO_LWM(v->reg[fbiInit4].u)) {
 		UINT8 valid[4];
 
 		/* determine which types of data can go to the memory FIFO */
@@ -3706,16 +3427,14 @@ static void voodoo_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mas
 
 		/* flush everything we can */
 		if (LOG_FIFO_VERBOSE) logerror("VOODOO.%d.FIFO:voodoo_w moving PCI FIFO to memory FIFO\n", v->index);
-		while (!fifo_empty(&v->pci.fifo) && valid[(fifo_peek(&v->pci.fifo) >> 22) & 3])
-		{
+		while (!fifo_empty(&v->pci.fifo) && valid[(fifo_peek(&v->pci.fifo) >> 22) & 3]) {
 			fifo_add(&v->fbi.fifo, fifo_remove(&v->pci.fifo));
 			fifo_add(&v->fbi.fifo, fifo_remove(&v->pci.fifo));
 		}
 
 		/* if we're above the HWM as a result, stall */
 		if (FBIINIT0_STALL_PCIE_FOR_HWM(v->reg[fbiInit0].u) &&
-			fifo_items(&v->fbi.fifo) >= 2 * 32 * FBIINIT0_MEMORY_FIFO_HWM(v->reg[fbiInit0].u))
-		{
+			fifo_items(&v->fbi.fifo) >= 2 * 32 * FBIINIT0_MEMORY_FIFO_HWM(v->reg[fbiInit0].u)) {
 			if (LOG_FIFO) logerror("VOODOO.%d.FIFO:voodoo_w hit memory FIFO HWM -- stalling\n", v->index);
 			stall_cpu(v, STALLED_UNTIL_FIFO_LWM, mame_timer_get_time());
 		}
@@ -3723,15 +3442,13 @@ static void voodoo_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mas
 
 	/* if we're at the LWM for the PCI FIFO, stall */
 	if (FBIINIT0_STALL_PCIE_FOR_HWM(v->reg[fbiInit0].u) &&
-		fifo_space(&v->pci.fifo) <= 2 * FBIINIT0_PCI_FIFO_LWM(v->reg[fbiInit0].u))
-	{
+		fifo_space(&v->pci.fifo) <= 2 * FBIINIT0_PCI_FIFO_LWM(v->reg[fbiInit0].u)) {
 		if (LOG_FIFO) logerror("VOODOO.%d.FIFO:voodoo_w hit PCI FIFO free LWM -- stalling\n", v->index);
 		stall_cpu(v, STALLED_UNTIL_FIFO_LWM, mame_timer_get_time());
 	}
 
 	/* if we weren't ready, and this is a non-FIFO access, stall until the FIFOs are clear */
-	if (stall)
-	{
+	if (stall) {
 		if (LOG_FIFO_VERBOSE) logerror("VOODOO.%d.FIFO:voodoo_w wrote non-FIFO register -- stalling until clear\n", v->index);
 		stall_cpu(v, STALLED_UNTIL_FIFO_EMPTY, mame_timer_get_time());
 	}
@@ -3739,12 +3456,10 @@ static void voodoo_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mas
 	profiler_mark(PROFILER_END);
 }
 
-
-
 /**
  * Handle a register read
  */
-static UINT32 register_r(voodoo_state *v, offs_t offset)
+static UINT32 register_r(voodoo_state* v, offs_t offset)
 {
 	int regnum = offset & 0xff;
 	UINT32 result;
@@ -3753,8 +3468,7 @@ static UINT32 register_r(voodoo_state *v, offs_t offset)
 	v->stats.reg_reads++;
 
 	/* first make sure this register is readable */
-	if (!(v->regaccess[regnum] & REGISTER_READ))
-	{
+	if (!(v->regaccess[regnum] & REGISTER_READ)) {
 		logerror("VOODOO.%d.ERROR:Invalid attempt to read %s\n", v->index, v->regnames[regnum]);
 		return 0xffffffff;
 	}
@@ -3763,149 +3477,141 @@ static UINT32 register_r(voodoo_state *v, offs_t offset)
 	result = v->reg[regnum].u;
 
 	/* some registers are dynamic; compute them */
-	switch (regnum)
-	{
-		case status:
+	switch (regnum) {
+	case status :
 
-			/* start with a blank slate */
-			result = 0;
+		/* start with a blank slate */
+		result = 0;
 
-			/* bits 5:0 are the PCI FIFO free space */
-			if (fifo_empty(&v->pci.fifo))
-				result |= 0x3f << 0;
-			else
-			{
-				int temp = fifo_space(&v->pci.fifo)/2;
-				if (temp > 0x3f)
-					temp = 0x3f;
-				result |= temp << 0;
+		/* bits 5:0 are the PCI FIFO free space */
+		if (fifo_empty(&v->pci.fifo))
+			result |= 0x3f << 0;
+		else {
+			int temp = fifo_space(&v->pci.fifo) / 2;
+			if (temp > 0x3f)
+				temp = 0x3f;
+			result |= temp << 0;
+		}
+
+		/* bit 6 is the vertical retrace */
+		result |= v->fbi.vblank << 6;
+
+		/* bit 7 is FBI graphics engine busy */
+		if (v->pci.op_pending)
+			result |= 1 << 7;
+
+		/* bit 8 is TREX busy */
+		if (v->pci.op_pending)
+			result |= 1 << 8;
+
+		/* bit 9 is overall busy */
+		if (v->pci.op_pending)
+			result |= 1 << 9;
+
+		/* Banshee is different starting here */
+		if (v->type < VOODOO_BANSHEE) {
+			/* bits 11:10 specifies which buffer is visible */
+			result |= v->fbi.frontbuf << 10;
+
+			/* bits 27:12 indicate memory FIFO freespace */
+			if (!FBIINIT0_ENABLE_MEMORY_FIFO(v->reg[fbiInit0].u) || fifo_empty(&v->fbi.fifo))
+				result |= 0xffff << 12;
+			else {
+				int temp = fifo_space(&v->fbi.fifo) / 2;
+				if (temp > 0xffff)
+					temp = 0xffff;
+				result |= temp << 12;
 			}
+		} else {
+			/* bit 10 is 2D busy */
 
-			/* bit 6 is the vertical retrace */
-			result |= v->fbi.vblank << 6;
+			/* bit 11 is cmd FIFO 0 busy */
+			if (v->fbi.cmdfifo[0].enable && v->fbi.cmdfifo[0].depth > 0)
+				result |= 1 << 11;
 
-			/* bit 7 is FBI graphics engine busy */
-			if (v->pci.op_pending)
-				result |= 1 << 7;
+			/* bit 12 is cmd FIFO 1 busy */
+			if (v->fbi.cmdfifo[1].enable && v->fbi.cmdfifo[1].depth > 0)
+				result |= 1 << 12;
+		}
 
-			/* bit 8 is TREX busy */
-			if (v->pci.op_pending)
-				result |= 1 << 8;
+		/* bits 30:28 are the number of pending swaps */
+		if (v->fbi.swaps_pending > 7)
+			result |= 7 << 28;
+		else
+			result |= v->fbi.swaps_pending << 28;
 
-			/* bit 9 is overall busy */
-			if (v->pci.op_pending)
-				result |= 1 << 9;
+		/* bit 31 is not used */
 
-			/* Banshee is different starting here */
-			if (v->type < VOODOO_BANSHEE)
-			{
-				/* bits 11:10 specifies which buffer is visible */
-				result |= v->fbi.frontbuf << 10;
+		/* eat some cycles since people like polling here */
+		activecpu_eat_cycles(1000);
+		break;
 
-				/* bits 27:12 indicate memory FIFO freespace */
-				if (!FBIINIT0_ENABLE_MEMORY_FIFO(v->reg[fbiInit0].u) || fifo_empty(&v->fbi.fifo))
-					result |= 0xffff << 12;
-				else
-				{
-					int temp = fifo_space(&v->fbi.fifo)/2;
-					if (temp > 0xffff)
-						temp = 0xffff;
-					result |= temp << 12;
-				}
-			}
-			else
-			{
-				/* bit 10 is 2D busy */
+	/* bit 2 of the initEnable register maps this to dacRead */
+	case fbiInit2 :
+		if (INITEN_REMAP_INIT_TO_DAC(v->pci.init_enable))
+			result = v->dac.read_result;
+		break;
 
-				/* bit 11 is cmd FIFO 0 busy */
-				if (v->fbi.cmdfifo[0].enable && v->fbi.cmdfifo[0].depth > 0)
-					result |= 1 << 11;
+	/* return the current scanline for now */
+	case vRetrace :
+		result = cpu_getscanline();
+		break;
 
-				/* bit 12 is cmd FIFO 1 busy */
-				if (v->fbi.cmdfifo[1].enable && v->fbi.cmdfifo[1].depth > 0)
-					result |= 1 << 12;
-			}
+	/* reserved area in the TMU read by the Vegas startup sequence */
+	case hvRetrace :
+		result = 0x200 << 16; /* should be between 0x7b and 0x267 */
+		result |= 0x80; /* should be between 0x17 and 0x103 */
+		break;
 
-			/* bits 30:28 are the number of pending swaps */
-			if (v->fbi.swaps_pending > 7)
-				result |= 7 << 28;
-			else
-				result |= v->fbi.swaps_pending << 28;
+	/* cmdFifo -- Voodoo2 only */
+	case cmdFifoRdPtr :
+		result = v->fbi.cmdfifo[0].rdptr;
 
-			/* bit 31 is not used */
+		/* eat some cycles since people like polling here */
+		activecpu_eat_cycles(1000);
+		break;
 
-			/* eat some cycles since people like polling here */
-			activecpu_eat_cycles(1000);
-			break;
+	case cmdFifoAMin :
+		result = v->fbi.cmdfifo[0].amin;
+		break;
 
-		/* bit 2 of the initEnable register maps this to dacRead */
-		case fbiInit2:
-			if (INITEN_REMAP_INIT_TO_DAC(v->pci.init_enable))
-				result = v->dac.read_result;
-			break;
+	case cmdFifoAMax :
+		result = v->fbi.cmdfifo[0].amax;
+		break;
 
-		/* return the current scanline for now */
-		case vRetrace:
-			result = cpu_getscanline();
-			break;
+	case cmdFifoDepth :
+		result = v->fbi.cmdfifo[0].depth;
+		break;
 
-		/* reserved area in the TMU read by the Vegas startup sequence */
-		case hvRetrace:
-			result = 0x200 << 16;	/* should be between 0x7b and 0x267 */
-			result |= 0x80;			/* should be between 0x17 and 0x103 */
-			break;
+	case cmdFifoHoles :
+		result = v->fbi.cmdfifo[0].holes;
+		break;
 
-		/* cmdFifo -- Voodoo2 only */
-		case cmdFifoRdPtr:
-			result = v->fbi.cmdfifo[0].rdptr;
-
-			/* eat some cycles since people like polling here */
-			activecpu_eat_cycles(1000);
-			break;
-
-		case cmdFifoAMin:
-			result = v->fbi.cmdfifo[0].amin;
-			break;
-
-		case cmdFifoAMax:
-			result = v->fbi.cmdfifo[0].amax;
-			break;
-
-		case cmdFifoDepth:
-			result = v->fbi.cmdfifo[0].depth;
-			break;
-
-		case cmdFifoHoles:
-			result = v->fbi.cmdfifo[0].holes;
-			break;
-
-		/* all counters are 24-bit only */
-		case fbiPixelsIn:
-		case fbiChromaFail:
-		case fbiZfuncFail:
-		case fbiAfuncFail:
-		case fbiPixelsOut:
-			/* the counters are updated when the triangles are queued, see triangle() */
-			result = v->reg[regnum].u;
-			/* fall through */
-		case fbiTrianglesOut:
-			result &= 0xffffff;
-			break;
+	/* all counters are 24-bit only */
+	case fbiPixelsIn :
+	case fbiChromaFail :
+	case fbiZfuncFail :
+	case fbiAfuncFail :
+	case fbiPixelsOut :
+		/* the counters are updated when the triangles are queued, see triangle() */
+		result = v->reg[regnum].u;
+	/* fall through */
+	case fbiTrianglesOut :
+		result &= 0xffffff;
+		break;
 	}
 
-	if (LOG_REGISTERS)
-	{
+	if (LOG_REGISTERS) {
 		int logit = TRUE;
 
 		/* don't log multiple identical status reads from the same address */
-        if (regnum == status)
-        {
-            offs_t pc = activecpu_get_pc();
-            if (pc == v->last_status_pc && result == v->last_status_value)
-                logit = FALSE;
-            v->last_status_pc = pc;
-            v->last_status_value = result;
-        }
+		if (regnum == status) {
+			offs_t pc = activecpu_get_pc();
+			if (pc == v->last_status_pc && result == v->last_status_value)
+				logit = FALSE;
+			v->last_status_pc = pc;
+			v->last_status_value = result;
+		}
 		if (regnum == cmdFifoRdPtr)
 			logit = FALSE;
 
@@ -3916,14 +3622,12 @@ static UINT32 register_r(voodoo_state *v, offs_t offset)
 	return result;
 }
 
-
-
 /**
  * Handle an LFB read
  */
-static UINT32 lfb_r(voodoo_state *v, offs_t offset, int forcefront)
+static UINT32 lfb_r(voodoo_state* v, offs_t offset, int forcefront)
 {
-	UINT16 *buffer;
+	UINT16* buffer;
 	UINT32 bufmax;
 	UINT32 bufoffs;
 	UINT32 data;
@@ -3941,27 +3645,26 @@ static UINT32 lfb_r(voodoo_state *v, offs_t offset, int forcefront)
 
 	/* select the target buffer */
 	destbuf = (v->type >= VOODOO_BANSHEE) ? (!forcefront) : LFBMODE_READ_BUFFER_SELECT(v->reg[lfbMode].u);
-	switch (destbuf)
-	{
-		case 0:			/* front buffer */
-			buffer = v->fbi.rgb[v->fbi.frontbuf];
-			bufmax = v->fbi.rgbmax[v->fbi.frontbuf];
-			break;
+	switch (destbuf) {
+	case 0 : /* front buffer */
+		buffer = v->fbi.rgb[v->fbi.frontbuf];
+		bufmax = v->fbi.rgbmax[v->fbi.frontbuf];
+		break;
 
-		case 1:			/* back buffer */
-			buffer = v->fbi.rgb[v->fbi.backbuf];
-			bufmax = v->fbi.rgbmax[v->fbi.backbuf];
-			break;
+	case 1 : /* back buffer */
+		buffer = v->fbi.rgb[v->fbi.backbuf];
+		bufmax = v->fbi.rgbmax[v->fbi.backbuf];
+		break;
 
-		case 2:			/* aux buffer */
-			buffer = v->fbi.aux;
-			bufmax = v->fbi.auxmax;
-			if (!buffer)
-				return 0xffffffff;
-			break;
-
-		default:		/* reserved */
+	case 2 : /* aux buffer */
+		buffer = v->fbi.aux;
+		bufmax = v->fbi.auxmax;
+		if (!buffer)
 			return 0xffffffff;
+		break;
+
+	default : /* reserved */
+		return 0xffffffff;
 	}
 
 	/* determine the screen Y */
@@ -3989,85 +3692,80 @@ static UINT32 lfb_r(voodoo_state *v, offs_t offset, int forcefront)
 	return data;
 }
 
-
-
 /**
  * Handle a read from the Voodoo
  * memory space
  */
-static UINT32 voodoo_r(voodoo_state *v, offs_t offset)
+static UINT32 voodoo_r(voodoo_state* v, offs_t offset)
 {
 	/* if we have something pending, flush the FIFOs up to the current time */
 	if (v->pci.op_pending)
 		flush_fifos(v, mame_timer_get_time());
 
 	/* target the appropriate location */
-	if (!(offset & (0xc00000/4)))
+	if (!(offset & (0xc00000 / 4)))
 		return register_r(v, offset);
-	else if (!(offset & (0x800000/4)))
+	else if (!(offset & (0x800000 / 4)))
 		return lfb_r(v, offset, FALSE);
 
 	return 0xffffffff;
 }
 
-
-
 /**
  * Handle a read from the Banshee
  * I/O space
  */
-static UINT32 banshee_agp_r(voodoo_state *v, offs_t offset, UINT32 mem_mask)
+static UINT32 banshee_agp_r(voodoo_state* v, offs_t offset, UINT32 mem_mask)
 {
 	UINT32 result;
 
-	offset &= 0x1ff/4;
+	offset &= 0x1ff / 4;
 
 	/* switch off the offset */
-	switch (offset)
-	{
-		case cmdRdPtrL0:
-			result = v->fbi.cmdfifo[0].rdptr;
-			break;
+	switch (offset) {
+	case cmdRdPtrL0 :
+		result = v->fbi.cmdfifo[0].rdptr;
+		break;
 
-		case cmdAMin0:
-			result = v->fbi.cmdfifo[0].amin;
-			break;
+	case cmdAMin0 :
+		result = v->fbi.cmdfifo[0].amin;
+		break;
 
-		case cmdAMax0:
-			result = v->fbi.cmdfifo[0].amax;
-			break;
+	case cmdAMax0 :
+		result = v->fbi.cmdfifo[0].amax;
+		break;
 
-		case cmdFifoDepth0:
-			result = v->fbi.cmdfifo[0].depth;
-			break;
+	case cmdFifoDepth0 :
+		result = v->fbi.cmdfifo[0].depth;
+		break;
 
-		case cmdHoleCnt0:
-			result = v->fbi.cmdfifo[0].holes;
-			break;
+	case cmdHoleCnt0 :
+		result = v->fbi.cmdfifo[0].holes;
+		break;
 
-		case cmdRdPtrL1:
-			result = v->fbi.cmdfifo[1].rdptr;
-			break;
+	case cmdRdPtrL1 :
+		result = v->fbi.cmdfifo[1].rdptr;
+		break;
 
-		case cmdAMin1:
-			result = v->fbi.cmdfifo[1].amin;
-			break;
+	case cmdAMin1 :
+		result = v->fbi.cmdfifo[1].amin;
+		break;
 
-		case cmdAMax1:
-			result = v->fbi.cmdfifo[1].amax;
-			break;
+	case cmdAMax1 :
+		result = v->fbi.cmdfifo[1].amax;
+		break;
 
-		case cmdFifoDepth1:
-			result = v->fbi.cmdfifo[1].depth;
-			break;
+	case cmdFifoDepth1 :
+		result = v->fbi.cmdfifo[1].depth;
+		break;
 
-		case cmdHoleCnt1:
-			result = v->fbi.cmdfifo[1].holes;
-			break;
+	case cmdHoleCnt1 :
+		result = v->fbi.cmdfifo[1].holes;
+		break;
 
-		default:
-			result = v->banshee.agp[offset];
-			break;
+	default :
+		result = v->banshee.agp[offset];
+		break;
 	}
 
 	if (LOG_REGISTERS)
@@ -4075,8 +3773,7 @@ static UINT32 banshee_agp_r(voodoo_state *v, offs_t offset, UINT32 mem_mask)
 	return result;
 }
 
-
-static UINT32 banshee_r(voodoo_state *v, offs_t offset, UINT32 mem_mask)
+static UINT32 banshee_r(voodoo_state* v, offs_t offset, UINT32 mem_mask)
 {
 	UINT32 result = 0xffffffff;
 
@@ -4084,32 +3781,30 @@ static UINT32 banshee_r(voodoo_state *v, offs_t offset, UINT32 mem_mask)
 	if (v->pci.op_pending)
 		flush_fifos(v, mame_timer_get_time());
 
-	if (offset < 0x80000/4)
+	if (offset < 0x80000 / 4)
 		result = banshee_io_r(v, offset, mem_mask);
-	else if (offset < 0x100000/4)
+	else if (offset < 0x100000 / 4)
 		result = banshee_agp_r(v, offset, mem_mask);
-	else if (offset < 0x200000/4)
-		logerror("%08X:banshee_r(2D:%X)\n", activecpu_get_pc(), (offset*4) & 0xfffff);
-	else if (offset < 0x600000/4)
-		result = register_r(v, offset & 0x1fffff/4);
-	else if (offset < 0x800000/4)
-		logerror("%08X:banshee_r(TEX:%X)\n", activecpu_get_pc(), (offset*4) & 0x1fffff);
-	else if (offset < 0xc00000/4)
-		logerror("%08X:banshee_r(RES:%X)\n", activecpu_get_pc(), (offset*4) & 0x3fffff);
-	else if (offset < 0x1000000/4)
-		logerror("%08X:banshee_r(YUV:%X)\n", activecpu_get_pc(), (offset*4) & 0x3fffff);
-	else if (offset < 0x2000000/4)
-	{
+	else if (offset < 0x200000 / 4)
+		logerror("%08X:banshee_r(2D:%X)\n", activecpu_get_pc(), (offset * 4) & 0xfffff);
+	else if (offset < 0x600000 / 4)
+		result = register_r(v, offset & 0x1fffff / 4);
+	else if (offset < 0x800000 / 4)
+		logerror("%08X:banshee_r(TEX:%X)\n", activecpu_get_pc(), (offset * 4) & 0x1fffff);
+	else if (offset < 0xc00000 / 4)
+		logerror("%08X:banshee_r(RES:%X)\n", activecpu_get_pc(), (offset * 4) & 0x3fffff);
+	else if (offset < 0x1000000 / 4)
+		logerror("%08X:banshee_r(YUV:%X)\n", activecpu_get_pc(), (offset * 4) & 0x3fffff);
+	else if (offset < 0x2000000 / 4) {
 		UINT8 temp = v->fbi.lfb_stride;
 		v->fbi.lfb_stride = 11;
-		result = lfb_r(v, offset & 0xffffff/4, FALSE);
+		result = lfb_r(v, offset & 0xffffff / 4, FALSE);
 		v->fbi.lfb_stride = temp;
 	}
 	return result;
 }
 
-
-static UINT32 banshee_fb_r(voodoo_state *v, offs_t offset, UINT32 mem_mask)
+static UINT32 banshee_fb_r(voodoo_state* v, offs_t offset, UINT32 mem_mask)
 {
 	UINT32 result = 0xffffffff;
 
@@ -4117,92 +3812,88 @@ static UINT32 banshee_fb_r(voodoo_state *v, offs_t offset, UINT32 mem_mask)
 	if (v->pci.op_pending)
 		flush_fifos(v, mame_timer_get_time());
 
-	if (offset < v->fbi.lfb_base)
-	{
+	if (offset < v->fbi.lfb_base) {
 		/* read the frame buffer memory with all the queued rendering */
 		voodoo_wait(v);
-		logerror("%08X:banshee_fb_r(%X)\n", activecpu_get_pc(), offset*4);
-		if (offset*4 <= v->fbi.mask)
-			result = ((UINT32 *)v->fbi.ram)[offset];
-	}
-	else
+		logerror("%08X:banshee_fb_r(%X)\n", activecpu_get_pc(), offset * 4);
+		if (offset * 4 <= v->fbi.mask)
+			result = ((UINT32*)v->fbi.ram)[offset];
+	} else
 		result = lfb_r(v, offset - v->fbi.lfb_base, FALSE);
 	return result;
 }
 
-
-static UINT8 banshee_vga_r(voodoo_state *v, offs_t offset)
+static UINT8 banshee_vga_r(voodoo_state* v, offs_t offset)
 {
 	UINT8 result = 0xff;
 
 	offset &= 0x1f;
 
 	/* switch off the offset */
-	switch (offset + 0x3c0)
-	{
-		/* attribute access */
-		case 0x3c0:
-			if (v->banshee.vga[0x3c1 & 0x1f] < ARRAY_LENGTH(v->banshee.att))
-				result = v->banshee.att[v->banshee.vga[0x3c1 & 0x1f]];
-			if (LOG_REGISTERS)
-				logerror("%08X:banshee_att_r(%X)\n", activecpu_get_pc(), v->banshee.vga[0x3c1 & 0x1f]);
-			break;
+	switch (offset + 0x3c0) {
+	/* attribute access */
+	case 0x3c0 :
+		if (v->banshee.vga[0x3c1 & 0x1f] < ARRAY_LENGTH(v->banshee.att))
+			result = v->banshee.att[v->banshee.vga[0x3c1 & 0x1f]];
+		if (LOG_REGISTERS)
+			logerror("%08X:banshee_att_r(%X)\n", activecpu_get_pc(), v->banshee.vga[0x3c1 & 0x1f]);
+		break;
 
-		/* Input status 0 */
-		case 0x3c2:
-			/*
+	/* Input status 0 */
+	case 0x3c2 :
+		/*
 			 * bit 7 = Interrupt Status. When its value is ?1?, denotes that an interrupt is pending.
 			 * bit 6:5 = Feature Connector. These 2 bits are readable bits from the feature connector.
 			 * bit 4 = Sense. This bit reflects the state of the DAC monitor sense logic.
 			 * bit 3:0 = Reserved. Read back as 0.
 			 */
-			result = 0x00;
-			if (LOG_REGISTERS)
-				logerror("%08X:banshee_vga_r(%X)\n", activecpu_get_pc(), 0x300+offset);
-			break;
+		result = 0x00;
+		if (LOG_REGISTERS)
+			logerror("%08X:banshee_vga_r(%X)\n", activecpu_get_pc(), 0x300 + offset);
+		break;
 
-		/* Sequencer access */
-		case 0x3c5:
-			if (v->banshee.vga[0x3c4 & 0x1f] < ARRAY_LENGTH(v->banshee.seq))
-				result = v->banshee.seq[v->banshee.vga[0x3c4 & 0x1f]];
-			if (LOG_REGISTERS)
-				logerror("%08X:banshee_seq_r(%X)\n", activecpu_get_pc(), v->banshee.vga[0x3c4 & 0x1f]);
-			break;
+	/* Sequencer access */
+	case 0x3c5 :
+		if (v->banshee.vga[0x3c4 & 0x1f] < ARRAY_LENGTH(v->banshee.seq))
+			result = v->banshee.seq[v->banshee.vga[0x3c4 & 0x1f]];
+		if (LOG_REGISTERS)
+			logerror("%08X:banshee_seq_r(%X)\n", activecpu_get_pc(), v->banshee.vga[0x3c4 & 0x1f]);
+		break;
 
-		/* Feature control */
-		case 0x3ca:
-			result = v->banshee.vga[0x3da & 0x1f];
-			v->banshee.attff = 0;
-			if (LOG_REGISTERS)
-				logerror("%08X:banshee_vga_r(%X)\n", activecpu_get_pc(), 0x300+offset);
-			break;
+	/* Feature control */
+	case 0x3ca :
+		result = v->banshee.vga[0x3da & 0x1f];
+		v->banshee.attff = 0;
+		if (LOG_REGISTERS)
+			logerror("%08X:banshee_vga_r(%X)\n", activecpu_get_pc(), 0x300 + offset);
+		break;
 
-		/* Miscellaneous output */
-		case 0x3cc:
-			result = v->banshee.vga[0x3c2 & 0x1f];
-			if (LOG_REGISTERS)
-				logerror("%08X:banshee_vga_r(%X)\n", activecpu_get_pc(), 0x300+offset);
-			break;
+	/* Miscellaneous output */
+	case 0x3cc :
+		result = v->banshee.vga[0x3c2 & 0x1f];
+		if (LOG_REGISTERS)
+			logerror("%08X:banshee_vga_r(%X)\n", activecpu_get_pc(), 0x300 + offset);
+		break;
 
-		/* Graphics controller access */
-		case 0x3cf:
-			if (v->banshee.vga[0x3ce & 0x1f] < ARRAY_LENGTH(v->banshee.gc))
-				result = v->banshee.gc[v->banshee.vga[0x3ce & 0x1f]];
-			if (LOG_REGISTERS)
-				logerror("%08X:banshee_gc_r(%X)\n", activecpu_get_pc(), v->banshee.vga[0x3ce & 0x1f]);
-			break;
+	/* Graphics controller access */
+	case 0x3cf :
+		if (v->banshee.vga[0x3ce & 0x1f] < ARRAY_LENGTH(v->banshee.gc))
+			result = v->banshee.gc[v->banshee.vga[0x3ce & 0x1f]];
+		if (LOG_REGISTERS)
+			logerror("%08X:banshee_gc_r(%X)\n", activecpu_get_pc(), v->banshee.vga[0x3ce & 0x1f]);
+		break;
 
-		/* CRTC access */
-		case 0x3d5:
-			if (v->banshee.vga[0x3d4 & 0x1f] < ARRAY_LENGTH(v->banshee.crtc))
-				result = v->banshee.crtc[v->banshee.vga[0x3d4 & 0x1f]];
-			if (LOG_REGISTERS)
-				logerror("%08X:banshee_crtc_r(%X)\n", activecpu_get_pc(), v->banshee.vga[0x3d4 & 0x1f]);
-			break;
+	/* CRTC access */
+	case 0x3d5 :
+		if (v->banshee.vga[0x3d4 & 0x1f] < ARRAY_LENGTH(v->banshee.crtc))
+			result = v->banshee.crtc[v->banshee.vga[0x3d4 & 0x1f]];
+		if (LOG_REGISTERS)
+			logerror("%08X:banshee_crtc_r(%X)\n", activecpu_get_pc(), v->banshee.vga[0x3d4 & 0x1f]);
+		break;
 
-		/* Input status 1 */
-		case 0x3da:
-			/*
+	/* Input status 1 */
+	case 0x3da :
+		/*
 			 * bit 7:6 = Reserved. These bits read back 0.
 			 * bit 5:4 = Display Status. These 2 bits reflect 2 of the 8 pixel data outputs from the Attribute
 			 *             controller, as determined by the Attribute controller index 0x12 bits 4 and 5.
@@ -4211,369 +3902,347 @@ static UINT8 banshee_vga_r(voodoo_state *v, offs_t offset)
 			 * bit 0 = Display Disable. When this bit is 1, either horizontal or vertical display end has occurred,
 			 *             otherwise video data is being displayed.
 			 */
-			result = 0x04;
-			if (LOG_REGISTERS)
-				logerror("%08X:banshee_vga_r(%X)\n", activecpu_get_pc(), 0x300+offset);
-			break;
+		result = 0x04;
+		if (LOG_REGISTERS)
+			logerror("%08X:banshee_vga_r(%X)\n", activecpu_get_pc(), 0x300 + offset);
+		break;
 
-		default:
-			result = v->banshee.vga[offset];
-			if (LOG_REGISTERS)
-				logerror("%08X:banshee_vga_r(%X)\n", activecpu_get_pc(), 0x300+offset);
-			break;
+	default :
+		result = v->banshee.vga[offset];
+		if (LOG_REGISTERS)
+			logerror("%08X:banshee_vga_r(%X)\n", activecpu_get_pc(), 0x300 + offset);
+		break;
 	}
 	return result;
 }
 
-
-static UINT32 banshee_io_r(voodoo_state *v, offs_t offset, UINT32 mem_mask)
+static UINT32 banshee_io_r(voodoo_state* v, offs_t offset, UINT32 mem_mask)
 {
 	UINT32 result;
 
-	offset &= 0xff/4;
+	offset &= 0xff / 4;
 
 	/* switch off the offset */
-	switch (offset)
-	{
-		case io_status:
-			result = register_r(v, 0);
-			break;
+	switch (offset) {
+	case io_status :
+		result = register_r(v, 0);
+		break;
 
-		case io_dacData:
-			result = v->fbi.clut[v->banshee.io[io_dacAddr] & 0x1ff] = v->banshee.io[offset];
-			if (LOG_REGISTERS)
-				logerror("%08X:banshee_dac_r(%X)\n", activecpu_get_pc(), v->banshee.io[io_dacAddr] & 0x1ff);
-			break;
+	case io_dacData :
+		result = v->fbi.clut[v->banshee.io[io_dacAddr] & 0x1ff] = v->banshee.io[offset];
+		if (LOG_REGISTERS)
+			logerror("%08X:banshee_dac_r(%X)\n", activecpu_get_pc(), v->banshee.io[io_dacAddr] & 0x1ff);
+		break;
 
-		case io_vgab0:	case io_vgab4:	case io_vgab8:	case io_vgabc:
-		case io_vgac0:	case io_vgac4:	case io_vgac8:	case io_vgacc:
-		case io_vgad0:	case io_vgad4:	case io_vgad8:	case io_vgadc:
-			result = 0;
-			if (!(mem_mask & 0x000000ff))
-				result |= banshee_vga_r(v, offset*4+0) << 0;
-			if (!(mem_mask & 0x0000ff00))
-				result |= banshee_vga_r(v, offset*4+1) << 8;
-			if (!(mem_mask & 0x00ff0000))
-				result |= banshee_vga_r(v, offset*4+2) << 16;
-			if (!(mem_mask & 0xff000000))
-				result |= banshee_vga_r(v, offset*4+3) << 24;
-			break;
+	case io_vgab0 :  case io_vgab4 :  case io_vgab8 :  case io_vgabc :
+	case io_vgac0 :  case io_vgac4 :  case io_vgac8 :  case io_vgacc :
+	case io_vgad0 :  case io_vgad4 :  case io_vgad8 :  case io_vgadc :
+		result = 0;
+		if (!(mem_mask & 0x000000ff))
+			result |= banshee_vga_r(v, offset * 4 + 0) << 0;
+		if (!(mem_mask & 0x0000ff00))
+			result |= banshee_vga_r(v, offset * 4 + 1) << 8;
+		if (!(mem_mask & 0x00ff0000))
+			result |= banshee_vga_r(v, offset * 4 + 2) << 16;
+		if (!(mem_mask & 0xff000000))
+			result |= banshee_vga_r(v, offset * 4 + 3) << 24;
+		break;
 
-		default:
-			result = v->banshee.io[offset];
-			if (LOG_REGISTERS)
-				logerror("%08X:banshee_io_r(%s)\n", activecpu_get_pc(), banshee_io_reg_name[offset]);
-			break;
+	default :
+		result = v->banshee.io[offset];
+		if (LOG_REGISTERS)
+			logerror("%08X:banshee_io_r(%s)\n", activecpu_get_pc(), banshee_io_reg_name[offset]);
+		break;
 	}
 
 	return result;
 }
 
-
-static UINT32 banshee_rom_r(voodoo_state *v, offs_t offset, UINT32 mem_mask)
+static UINT32 banshee_rom_r(voodoo_state* v, offs_t offset, UINT32 mem_mask)
 {
-	logerror("%08X:banshee_rom_r(%X)\n", activecpu_get_pc(), offset*4);
+	logerror("%08X:banshee_rom_r(%X)\n", activecpu_get_pc(), offset * 4);
 	return 0xffffffff;
 }
 
-
-
-static void banshee_agp_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask)
+static void banshee_agp_w(voodoo_state* v, offs_t offset, UINT32 data, UINT32 mem_mask)
 {
-	offset &= 0x1ff/4;
+	offset &= 0x1ff / 4;
 
 	/* switch off the offset */
-	switch (offset)
-	{
-		case cmdBaseAddr0:
-			COMBINE_DATA(&v->banshee.agp[offset]);
-			v->fbi.cmdfifo[0].base = (data & 0xffffff) << 12;
-			v->fbi.cmdfifo[0].end = v->fbi.cmdfifo[0].base + (((v->banshee.agp[cmdBaseSize0] & 0xff) + 1) << 12);
-			break;
+	switch (offset) {
+	case cmdBaseAddr0 :
+		COMBINE_DATA(&v->banshee.agp[offset]);
+		v->fbi.cmdfifo[0].base = (data & 0xffffff) << 12;
+		v->fbi.cmdfifo[0].end = v->fbi.cmdfifo[0].base + (((v->banshee.agp[cmdBaseSize0] & 0xff) + 1) << 12);
+		break;
 
-		case cmdBaseSize0:
-			COMBINE_DATA(&v->banshee.agp[offset]);
-			v->fbi.cmdfifo[0].end = v->fbi.cmdfifo[0].base + (((v->banshee.agp[cmdBaseSize0] & 0xff) + 1) << 12);
-			v->fbi.cmdfifo[0].enable = (data >> 8) & 1;
-			v->fbi.cmdfifo[0].count_holes = (~data >> 10) & 1;
-			break;
+	case cmdBaseSize0 :
+		COMBINE_DATA(&v->banshee.agp[offset]);
+		v->fbi.cmdfifo[0].end = v->fbi.cmdfifo[0].base + (((v->banshee.agp[cmdBaseSize0] & 0xff) + 1) << 12);
+		v->fbi.cmdfifo[0].enable = (data >> 8) & 1;
+		v->fbi.cmdfifo[0].count_holes = (~data >> 10) & 1;
+		break;
 
-		case cmdBump0:
-			fatalerror("cmdBump0");
-			break;
+	case cmdBump0 :
+		fatalerror("cmdBump0");
+		break;
 
-		case cmdRdPtrL0:
-			v->fbi.cmdfifo[0].rdptr = data;
-			break;
+	case cmdRdPtrL0 :
+		v->fbi.cmdfifo[0].rdptr = data;
+		break;
 
-		case cmdAMin0:
-			v->fbi.cmdfifo[0].amin = data;
-			break;
+	case cmdAMin0 :
+		v->fbi.cmdfifo[0].amin = data;
+		break;
 
-		case cmdAMax0:
-			v->fbi.cmdfifo[0].amax = data;
-			break;
+	case cmdAMax0 :
+		v->fbi.cmdfifo[0].amax = data;
+		break;
 
-		case cmdFifoDepth0:
-			v->fbi.cmdfifo[0].depth = data;
-			break;
+	case cmdFifoDepth0 :
+		v->fbi.cmdfifo[0].depth = data;
+		break;
 
-		case cmdHoleCnt0:
-			v->fbi.cmdfifo[0].holes = data;
-			break;
+	case cmdHoleCnt0 :
+		v->fbi.cmdfifo[0].holes = data;
+		break;
 
-		case cmdBaseAddr1:
-			COMBINE_DATA(&v->banshee.agp[offset]);
-			v->fbi.cmdfifo[1].base = (data & 0xffffff) << 12;
-			v->fbi.cmdfifo[1].end = v->fbi.cmdfifo[1].base + (((v->banshee.agp[cmdBaseSize1] & 0xff) + 1) << 12);
-			break;
+	case cmdBaseAddr1 :
+		COMBINE_DATA(&v->banshee.agp[offset]);
+		v->fbi.cmdfifo[1].base = (data & 0xffffff) << 12;
+		v->fbi.cmdfifo[1].end = v->fbi.cmdfifo[1].base + (((v->banshee.agp[cmdBaseSize1] & 0xff) + 1) << 12);
+		break;
 
-		case cmdBaseSize1:
-			COMBINE_DATA(&v->banshee.agp[offset]);
-			v->fbi.cmdfifo[1].end = v->fbi.cmdfifo[1].base + (((v->banshee.agp[cmdBaseSize1] & 0xff) + 1) << 12);
-			v->fbi.cmdfifo[1].enable = (data >> 8) & 1;
-			v->fbi.cmdfifo[1].count_holes = (~data >> 10) & 1;
-			break;
+	case cmdBaseSize1 :
+		COMBINE_DATA(&v->banshee.agp[offset]);
+		v->fbi.cmdfifo[1].end = v->fbi.cmdfifo[1].base + (((v->banshee.agp[cmdBaseSize1] & 0xff) + 1) << 12);
+		v->fbi.cmdfifo[1].enable = (data >> 8) & 1;
+		v->fbi.cmdfifo[1].count_holes = (~data >> 10) & 1;
+		break;
 
-		case cmdBump1:
-			fatalerror("cmdBump1");
-			break;
+	case cmdBump1 :
+		fatalerror("cmdBump1");
+		break;
 
-		case cmdRdPtrL1:
-			v->fbi.cmdfifo[1].rdptr = data;
-			break;
+	case cmdRdPtrL1 :
+		v->fbi.cmdfifo[1].rdptr = data;
+		break;
 
-		case cmdAMin1:
-			v->fbi.cmdfifo[1].amin = data;
-			break;
+	case cmdAMin1 :
+		v->fbi.cmdfifo[1].amin = data;
+		break;
 
-		case cmdAMax1:
-			v->fbi.cmdfifo[1].amax = data;
-			break;
+	case cmdAMax1 :
+		v->fbi.cmdfifo[1].amax = data;
+		break;
 
-		case cmdFifoDepth1:
-			v->fbi.cmdfifo[1].depth = data;
-			break;
+	case cmdFifoDepth1 :
+		v->fbi.cmdfifo[1].depth = data;
+		break;
 
-		case cmdHoleCnt1:
-			v->fbi.cmdfifo[1].holes = data;
-			break;
+	case cmdHoleCnt1 :
+		v->fbi.cmdfifo[1].holes = data;
+		break;
 
-		default:
-			COMBINE_DATA(&v->banshee.agp[offset]);
-			break;
+	default :
+		COMBINE_DATA(&v->banshee.agp[offset]);
+		break;
 	}
 
 	if (LOG_REGISTERS)
 		logerror("%08X:banshee_w(AGP:%s) = %08X & %08X\n", activecpu_get_pc(), banshee_agp_reg_name[offset], data, ~mem_mask);
 }
 
-
-static void banshee_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask)
+static void banshee_w(voodoo_state* v, offs_t offset, UINT32 data, UINT32 mem_mask)
 {
 	/* if we have something pending, flush the FIFOs up to the current time */
 	if (v->pci.op_pending)
 		flush_fifos(v, mame_timer_get_time());
 
-	if (offset < 0x80000/4)
+	if (offset < 0x80000 / 4)
 		banshee_io_w(v, offset, data, mem_mask);
-	else if (offset < 0x100000/4)
+	else if (offset < 0x100000 / 4)
 		banshee_agp_w(v, offset, data, mem_mask);
-	else if (offset < 0x200000/4)
-		logerror("%08X:banshee_w(2D:%X) = %08X & %08X\n", activecpu_get_pc(), (offset*4) & 0xfffff, data, ~mem_mask);
-	else if (offset < 0x600000/4)
-		register_w(v, offset & 0x1fffff/4, data);
-	else if (offset < 0x800000/4)
-		logerror("%08X:banshee_w(TEX:%X) = %08X & %08X\n", activecpu_get_pc(), (offset*4) & 0x1fffff, data, ~mem_mask);
-	else if (offset < 0xc00000/4)
-		logerror("%08X:banshee_w(RES:%X) = %08X & %08X\n", activecpu_get_pc(), (offset*4) & 0x3fffff, data, ~mem_mask);
-	else if (offset < 0x1000000/4)
-		logerror("%08X:banshee_w(YUV:%X) = %08X & %08X\n", activecpu_get_pc(), (offset*4) & 0x3fffff, data, ~mem_mask);
-	else if (offset < 0x2000000/4)
-	{
+	else if (offset < 0x200000 / 4)
+		logerror("%08X:banshee_w(2D:%X) = %08X & %08X\n", activecpu_get_pc(), (offset * 4) & 0xfffff, data, ~mem_mask);
+	else if (offset < 0x600000 / 4)
+		register_w(v, offset & 0x1fffff / 4, data);
+	else if (offset < 0x800000 / 4)
+		logerror("%08X:banshee_w(TEX:%X) = %08X & %08X\n", activecpu_get_pc(), (offset * 4) & 0x1fffff, data, ~mem_mask);
+	else if (offset < 0xc00000 / 4)
+		logerror("%08X:banshee_w(RES:%X) = %08X & %08X\n", activecpu_get_pc(), (offset * 4) & 0x3fffff, data, ~mem_mask);
+	else if (offset < 0x1000000 / 4)
+		logerror("%08X:banshee_w(YUV:%X) = %08X & %08X\n", activecpu_get_pc(), (offset * 4) & 0x3fffff, data, ~mem_mask);
+	else if (offset < 0x2000000 / 4) {
 		UINT8 temp = v->fbi.lfb_stride;
 		v->fbi.lfb_stride = 11;
-		lfb_w(v, offset & 0xffffff/4, data, mem_mask, FALSE);
+		lfb_w(v, offset & 0xffffff / 4, data, mem_mask, FALSE);
 		v->fbi.lfb_stride = temp;
 	}
 }
 
-
-static void banshee_fb_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask)
+static void banshee_fb_w(voodoo_state* v, offs_t offset, UINT32 data, UINT32 mem_mask)
 {
-	UINT32 addr = offset*4;
+	UINT32 addr = offset * 4;
 
 	/* if we have something pending, flush the FIFOs up to the current time */
 	if (v->pci.op_pending)
 		flush_fifos(v, mame_timer_get_time());
 
-	if (offset < v->fbi.lfb_base)
-	{
+	if (offset < v->fbi.lfb_base) {
 		if (v->fbi.cmdfifo[0].enable && addr >= v->fbi.cmdfifo[0].base && addr < v->fbi.cmdfifo[0].end)
 			cmdfifo_w(v, &v->fbi.cmdfifo[0], (addr - v->fbi.cmdfifo[0].base) / 4, data);
 		else if (v->fbi.cmdfifo[1].enable && addr >= v->fbi.cmdfifo[1].base && addr < v->fbi.cmdfifo[1].end)
 			cmdfifo_w(v, &v->fbi.cmdfifo[1], (addr - v->fbi.cmdfifo[1].base) / 4, data);
-		else
-		{
+		else {
 			/* the direct writes are ordered with the queued rendering */
 			voodoo_wait(v);
-			if (offset*4 <= v->fbi.mask)
-				COMBINE_DATA(&((UINT32 *)v->fbi.ram)[offset]);
-			logerror("%08X:banshee_fb_w(%X) = %08X & %08X\n", activecpu_get_pc(), offset*4, data, ~mem_mask);
+			if (offset * 4 <= v->fbi.mask)
+				COMBINE_DATA(&((UINT32*)v->fbi.ram)[offset]);
+			logerror("%08X:banshee_fb_w(%X) = %08X & %08X\n", activecpu_get_pc(), offset * 4, data, ~mem_mask);
 		}
-	}
-	else
+	} else
 		lfb_w(v, offset - v->fbi.lfb_base, data, mem_mask, FALSE);
 }
 
-
-static void banshee_vga_w(voodoo_state *v, offs_t offset, UINT8 data)
+static void banshee_vga_w(voodoo_state* v, offs_t offset, UINT8 data)
 {
 	offset &= 0x1f;
 
 	/* switch off the offset */
-	switch (offset + 0x3c0)
-	{
-		/* attribute access */
-		case 0x3c0:
-		case 0x3c1:
-			if (v->banshee.attff == 0)
-			{
-				v->banshee.vga[0x3c1 & 0x1f] = data;
-				if (LOG_REGISTERS)
-					logerror("%08X:banshee_vga_w(%X) = %02X\n", activecpu_get_pc(), 0x3c0+offset, data);
-			}
-			else
-			{
-				if (v->banshee.vga[0x3c1 & 0x1f] < ARRAY_LENGTH(v->banshee.att))
-					v->banshee.att[v->banshee.vga[0x3c1 & 0x1f]] = data;
-				if (LOG_REGISTERS)
-					logerror("%08X:banshee_att_w(%X) = %02X\n", activecpu_get_pc(), v->banshee.vga[0x3c1 & 0x1f], data);
-			}
-			v->banshee.attff ^= 1;
-			break;
-
-		/* Sequencer access */
-		case 0x3c5:
-			if (v->banshee.vga[0x3c4 & 0x1f] < ARRAY_LENGTH(v->banshee.seq))
-				v->banshee.seq[v->banshee.vga[0x3c4 & 0x1f]] = data;
+	switch (offset + 0x3c0) {
+	/* attribute access */
+	case 0x3c0 :
+	case 0x3c1 :
+		if (v->banshee.attff == 0) {
+			v->banshee.vga[0x3c1 & 0x1f] = data;
 			if (LOG_REGISTERS)
-				logerror("%08X:banshee_seq_w(%X) = %02X\n", activecpu_get_pc(), v->banshee.vga[0x3c4 & 0x1f], data);
-			break;
-
-		/* Graphics controller access */
-		case 0x3cf:
-			if (v->banshee.vga[0x3ce & 0x1f] < ARRAY_LENGTH(v->banshee.gc))
-				v->banshee.gc[v->banshee.vga[0x3ce & 0x1f]] = data;
+				logerror("%08X:banshee_vga_w(%X) = %02X\n", activecpu_get_pc(), 0x3c0 + offset, data);
+		} else {
+			if (v->banshee.vga[0x3c1 & 0x1f] < ARRAY_LENGTH(v->banshee.att))
+				v->banshee.att[v->banshee.vga[0x3c1 & 0x1f]] = data;
 			if (LOG_REGISTERS)
-				logerror("%08X:banshee_gc_w(%X) = %02X\n", activecpu_get_pc(), v->banshee.vga[0x3ce & 0x1f], data);
-			break;
+				logerror("%08X:banshee_att_w(%X) = %02X\n", activecpu_get_pc(), v->banshee.vga[0x3c1 & 0x1f], data);
+		}
+		v->banshee.attff ^= 1;
+		break;
 
-		/* CRTC access */
-		case 0x3d5:
-			if (v->banshee.vga[0x3d4 & 0x1f] < ARRAY_LENGTH(v->banshee.crtc))
-				v->banshee.crtc[v->banshee.vga[0x3d4 & 0x1f]] = data;
-			if (LOG_REGISTERS)
-				logerror("%08X:banshee_crtc_w(%X) = %02X\n", activecpu_get_pc(), v->banshee.vga[0x3d4 & 0x1f], data);
-			break;
+	/* Sequencer access */
+	case 0x3c5 :
+		if (v->banshee.vga[0x3c4 & 0x1f] < ARRAY_LENGTH(v->banshee.seq))
+			v->banshee.seq[v->banshee.vga[0x3c4 & 0x1f]] = data;
+		if (LOG_REGISTERS)
+			logerror("%08X:banshee_seq_w(%X) = %02X\n", activecpu_get_pc(), v->banshee.vga[0x3c4 & 0x1f], data);
+		break;
 
-		default:
-			v->banshee.vga[offset] = data;
-			if (LOG_REGISTERS)
-				logerror("%08X:banshee_vga_w(%X) = %02X\n", activecpu_get_pc(), 0x3c0+offset, data);
-			break;
+	/* Graphics controller access */
+	case 0x3cf :
+		if (v->banshee.vga[0x3ce & 0x1f] < ARRAY_LENGTH(v->banshee.gc))
+			v->banshee.gc[v->banshee.vga[0x3ce & 0x1f]] = data;
+		if (LOG_REGISTERS)
+			logerror("%08X:banshee_gc_w(%X) = %02X\n", activecpu_get_pc(), v->banshee.vga[0x3ce & 0x1f], data);
+		break;
+
+	/* CRTC access */
+	case 0x3d5 :
+		if (v->banshee.vga[0x3d4 & 0x1f] < ARRAY_LENGTH(v->banshee.crtc))
+			v->banshee.crtc[v->banshee.vga[0x3d4 & 0x1f]] = data;
+		if (LOG_REGISTERS)
+			logerror("%08X:banshee_crtc_w(%X) = %02X\n", activecpu_get_pc(), v->banshee.vga[0x3d4 & 0x1f], data);
+		break;
+
+	default :
+		v->banshee.vga[offset] = data;
+		if (LOG_REGISTERS)
+			logerror("%08X:banshee_vga_w(%X) = %02X\n", activecpu_get_pc(), 0x3c0 + offset, data);
+		break;
 	}
 }
 
-
-static void banshee_io_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask)
+static void banshee_io_w(voodoo_state* v, offs_t offset, UINT32 data, UINT32 mem_mask)
 {
 	UINT32 old;
 
-	offset &= 0xff/4;
+	offset &= 0xff / 4;
 	old = v->banshee.io[offset];
 
 	/* switch off the offset */
-	switch (offset)
-	{
-		case io_vidProcCfg:
-			COMBINE_DATA(&v->banshee.io[offset]);
-			if ((v->banshee.io[offset] ^ old) & 0x2800)
-				v->fbi.clut_dirty = TRUE;
-			if (LOG_REGISTERS)
-				logerror("%08X:banshee_io_w(%s) = %08X & %08X\n", activecpu_get_pc(), banshee_io_reg_name[offset], data, ~mem_mask);
-			break;
+	switch (offset) {
+	case io_vidProcCfg :
+		COMBINE_DATA(&v->banshee.io[offset]);
+		if ((v->banshee.io[offset] ^ old) & 0x2800)
+			v->fbi.clut_dirty = TRUE;
+		if (LOG_REGISTERS)
+			logerror("%08X:banshee_io_w(%s) = %08X & %08X\n", activecpu_get_pc(), banshee_io_reg_name[offset], data, ~mem_mask);
+		break;
 
-		case io_dacData:
-			COMBINE_DATA(&v->banshee.io[offset]);
-			if (v->banshee.io[offset] != v->fbi.clut[v->banshee.io[io_dacAddr] & 0x1ff])
-			{
-				v->fbi.clut[v->banshee.io[io_dacAddr] & 0x1ff] = v->banshee.io[offset];
-				v->fbi.clut_dirty = TRUE;
-			}
-			if (LOG_REGISTERS)
-				logerror("%08X:banshee_dac_w(%X) = %08X & %08X\n", activecpu_get_pc(), v->banshee.io[io_dacAddr] & 0x1ff, data, ~mem_mask);
-			break;
+	case io_dacData :
+		COMBINE_DATA(&v->banshee.io[offset]);
+		if (v->banshee.io[offset] != v->fbi.clut[v->banshee.io[io_dacAddr] & 0x1ff]) {
+			v->fbi.clut[v->banshee.io[io_dacAddr] & 0x1ff] = v->banshee.io[offset];
+			v->fbi.clut_dirty = TRUE;
+		}
+		if (LOG_REGISTERS)
+			logerror("%08X:banshee_dac_w(%X) = %08X & %08X\n", activecpu_get_pc(), v->banshee.io[io_dacAddr] & 0x1ff, data, ~mem_mask);
+		break;
 
-		case io_miscInit0:
-			COMBINE_DATA(&v->banshee.io[offset]);
-			v->fbi.yorigin = (data >> 18) & 0xfff;
-			if (LOG_REGISTERS)
-				logerror("%08X:banshee_io_w(%s) = %08X & %08X\n", activecpu_get_pc(), banshee_io_reg_name[offset], data, ~mem_mask);
-			break;
+	case io_miscInit0 :
+		COMBINE_DATA(&v->banshee.io[offset]);
+		v->fbi.yorigin = (data >> 18) & 0xfff;
+		if (LOG_REGISTERS)
+			logerror("%08X:banshee_io_w(%s) = %08X & %08X\n", activecpu_get_pc(), banshee_io_reg_name[offset], data, ~mem_mask);
+		break;
 
-		case io_vidScreenSize:
-			/* warning: this is a hack for now! We should really compute the screen size */
-			/* from the CRTC registers */
-			COMBINE_DATA(&v->banshee.io[offset]);
-			if (data & 0xfff)
-				v->fbi.width = data & 0xfff;
-			if (data & 0xfff000)
-				v->fbi.height = (data >> 12) & 0xfff;
-			set_visible_area(0, v->fbi.width - 1, 0, v->fbi.height - 1);
-			timer_adjust_ptr(v->fbi.vblank_timer, cpu_getscanlinetime(v->fbi.height), TIME_NEVER);
-			if (LOG_REGISTERS)
-				logerror("%08X:banshee_io_w(%s) = %08X & %08X\n", activecpu_get_pc(), banshee_io_reg_name[offset], data, ~mem_mask);
-			break;
+	case io_vidScreenSize :
+		/* warning: this is a hack for now! We should really compute the screen size */
+		/* from the CRTC registers */
+		COMBINE_DATA(&v->banshee.io[offset]);
+		if (data & 0xfff)
+			v->fbi.width = data & 0xfff;
+		if (data & 0xfff000)
+			v->fbi.height = (data >> 12) & 0xfff;
+		set_visible_area(0, v->fbi.width - 1, 0, v->fbi.height - 1);
+		timer_adjust_ptr(v->fbi.vblank_timer, cpu_getscanlinetime(v->fbi.height), TIME_NEVER);
+		if (LOG_REGISTERS)
+			logerror("%08X:banshee_io_w(%s) = %08X & %08X\n", activecpu_get_pc(), banshee_io_reg_name[offset], data, ~mem_mask);
+		break;
 
-		case io_lfbMemoryConfig:
-			v->fbi.lfb_base = (data & 0x1fff) << 10;
-			v->fbi.lfb_stride = ((data >> 13) & 7) + 9;
-			if (LOG_REGISTERS)
-				logerror("%08X:banshee_io_w(%s) = %08X & %08X\n", activecpu_get_pc(), banshee_io_reg_name[offset], data, ~mem_mask);
-			break;
+	case io_lfbMemoryConfig :
+		v->fbi.lfb_base = (data & 0x1fff) << 10;
+		v->fbi.lfb_stride = ((data >> 13) & 7) + 9;
+		if (LOG_REGISTERS)
+			logerror("%08X:banshee_io_w(%s) = %08X & %08X\n", activecpu_get_pc(), banshee_io_reg_name[offset], data, ~mem_mask);
+		break;
 
-		case io_vgab0:	case io_vgab4:	case io_vgab8:	case io_vgabc:
-		case io_vgac0:	case io_vgac4:	case io_vgac8:	case io_vgacc:
-		case io_vgad0:	case io_vgad4:	case io_vgad8:	case io_vgadc:
-			if (!(mem_mask & 0x000000ff))
-				banshee_vga_w(v, offset*4+0, data >> 0);
-			if (!(mem_mask & 0x0000ff00))
-				banshee_vga_w(v, offset*4+1, data >> 8);
-			if (!(mem_mask & 0x00ff0000))
-				banshee_vga_w(v, offset*4+2, data >> 16);
-			if (!(mem_mask & 0xff000000))
-				banshee_vga_w(v, offset*4+3, data >> 24);
-			break;
+	case io_vgab0 :  case io_vgab4 :  case io_vgab8 :  case io_vgabc :
+	case io_vgac0 :  case io_vgac4 :  case io_vgac8 :  case io_vgacc :
+	case io_vgad0 :  case io_vgad4 :  case io_vgad8 :  case io_vgadc :
+		if (!(mem_mask & 0x000000ff))
+			banshee_vga_w(v, offset * 4 + 0, data >> 0);
+		if (!(mem_mask & 0x0000ff00))
+			banshee_vga_w(v, offset * 4 + 1, data >> 8);
+		if (!(mem_mask & 0x00ff0000))
+			banshee_vga_w(v, offset * 4 + 2, data >> 16);
+		if (!(mem_mask & 0xff000000))
+			banshee_vga_w(v, offset * 4 + 3, data >> 24);
+		break;
 
-		default:
-			COMBINE_DATA(&v->banshee.io[offset]);
-			if (LOG_REGISTERS)
-				logerror("%08X:banshee_io_w(%s) = %08X & %08X\n", activecpu_get_pc(), banshee_io_reg_name[offset], data, ~mem_mask);
-			break;
+	default :
+		COMBINE_DATA(&v->banshee.io[offset]);
+		if (LOG_REGISTERS)
+			logerror("%08X:banshee_io_w(%s) = %08X & %08X\n", activecpu_get_pc(), banshee_io_reg_name[offset], data, ~mem_mask);
+		break;
 	}
 }
 
-
-
-static INT32 fastfill(voodoo_state *v)
+static INT32 fastfill(voodoo_state* v)
 {
 	int sx = (v->reg[clipLeftRight].u >> 16) & 0x3ff;
 	int ex = (v->reg[clipLeftRight].u >> 0) & 0x3ff;
 	int sy = (v->reg[clipLowYHighY].u >> 16) & 0x3ff;
 	int ey = (v->reg[clipLowYHighY].u >> 0) & 0x3ff;
-	UINT16 *drawbuf = NULL;
-	poly_extra_data *extra;
+	UINT16* drawbuf = NULL;
+	poly_extra_data* extra;
 	int x, y;
 
 	/* if we're not clearing either, take no time */
@@ -4582,22 +4251,20 @@ static INT32 fastfill(voodoo_state *v)
 		return 0;
 
 	/* determine the draw buffer */
-	if (FBZMODE_RGB_BUFFER_MASK(v->reg[fbzMode].u))
-	{
+	if (FBZMODE_RGB_BUFFER_MASK(v->reg[fbzMode].u)) {
 		int destbuf = (v->type >= VOODOO_BANSHEE) ? 1 : FBZMODE_DRAW_BUFFER(v->reg[fbzMode].u);
-		switch (destbuf)
-		{
-			case 0:		/* front buffer */
-				drawbuf = v->fbi.rgb[v->fbi.frontbuf];
-				v->front_drawn = TRUE;
-				break;
+		switch (destbuf) {
+		case 0 : /* front buffer */
+			drawbuf = v->fbi.rgb[v->fbi.frontbuf];
+			v->front_drawn = TRUE;
+			break;
 
-			case 1:		/* back buffer */
-				drawbuf = v->fbi.rgb[v->fbi.backbuf];
-				break;
+		case 1 : /* back buffer */
+			drawbuf = v->fbi.rgb[v->fbi.backbuf];
+			break;
 
-			default:	/* reserved */
-				return 0;
+		default : /* reserved */
+			return 0;
 		}
 	}
 
@@ -4605,17 +4272,15 @@ static INT32 fastfill(voodoo_state *v)
 	setup_extra_regs(v, extra);
 
 	/* determine the dither pattern */
-	if (drawbuf)
-	{
+	if (drawbuf) {
 		for (y = 0; y < 4; y++)
-			for (x = 0; x < 4; x++)
-			{
+			for (x = 0; x < 4; x++) {
 				int r = RGB_RED(v->reg[color1].u);
 				int g = RGB_GREEN(v->reg[color1].u);
 				int b = RGB_BLUE(v->reg[color1].u);
 
 				APPLY_DITHER(v->reg[fbzMode].u, x, y, r, g, b);
-				extra->dither[y*4 + x] = ((r & 0xf8) << 8) | ((g & 0xfc) << 3) | ((b & 0xf8) >> 3);
+				extra->dither[y * 4 + x] = ((r & 0xf8) << 8) | ((g & 0xfc) << 3) | ((b & 0xf8) >> 3);
 			}
 
 		/* track pixel writes to the frame buffer regardless of mask */
@@ -4623,10 +4288,8 @@ static INT32 fastfill(voodoo_state *v)
 	}
 
 	/* queue the fill as scanlines; an empty rectangle fills nothing */
-	if (sx < ex && sy < ey)
-	{
-		for (y = sy; y < ey; y++)
-		{
+	if (sx < ex && sy < ey) {
+		for (y = sy; y < ey; y++) {
 			v->extents[y - sy].startx = sx;
 			v->extents[y - sy].stopx = ex;
 		}
@@ -4638,8 +4301,7 @@ static INT32 fastfill(voodoo_state *v)
 	return ((ey - sy) * (ex - sx)) / 2;
 }
 
-
-static INT32 swapbuffer(voodoo_state *v, UINT32 data)
+static INT32 swapbuffer(voodoo_state* v, UINT32 data)
 {
 	/* set the don't swap value for Voodoo 2 */
 	v->fbi.vblank_swap_pending = TRUE;
@@ -4647,8 +4309,7 @@ static INT32 swapbuffer(voodoo_state *v, UINT32 data)
 	v->fbi.vblank_dont_swap = (data >> 9) & 1;
 
 	/* if we're not syncing to the retrace, process the command immediately */
-	if (!(data & 1))
-	{
+	if (!(data & 1)) {
 		swap_buffers(v);
 		return 0;
 	}
@@ -4658,13 +4319,12 @@ static INT32 swapbuffer(voodoo_state *v, UINT32 data)
 	return (v->fbi.vblank_swap + 1) * v->freq / 30;
 }
 
-
 /**
  * Compute the scanline extents of the current triangle in v->extents with
  * the integer edge walking of the original rasterizers, so the covered
  * pixels don't change. Returns the number of pixels.
  */
-static INT32 compute_triangle_extents(voodoo_state *v, INT32 *pstarty, INT32 *pnumscan)
+static INT32 compute_triangle_extents(voodoo_state* v, INT32* pstarty, INT32* pnumscan)
 {
 	INT32 dxdy_minmid, dxdy_minmax, dxdy_midmax;
 	INT32 minx, miny, midx, midy, maxx, maxy;
@@ -4672,46 +4332,33 @@ static INT32 compute_triangle_extents(voodoo_state *v, INT32 *pstarty, INT32 *pn
 	INT32 pixels = 0;
 
 	/* sort the vertices */
-	if (v->fbi.ay <= v->fbi.by)
-	{
-		if (v->fbi.by <= v->fbi.cy)
-		{
-			minx = v->fbi.ax;	miny = v->fbi.ay;
-			midx = v->fbi.bx;	midy = v->fbi.by;
-			maxx = v->fbi.cx;	maxy = v->fbi.cy;
+	if (v->fbi.ay <= v->fbi.by) {
+		if (v->fbi.by <= v->fbi.cy) {
+			minx = v->fbi.ax; miny = v->fbi.ay;
+			midx = v->fbi.bx; midy = v->fbi.by;
+			maxx = v->fbi.cx; maxy = v->fbi.cy;
+		} else if (v->fbi.ay <= v->fbi.cy) {
+			minx = v->fbi.ax; miny = v->fbi.ay;
+			midx = v->fbi.cx; midy = v->fbi.cy;
+			maxx = v->fbi.bx; maxy = v->fbi.by;
+		} else {
+			minx = v->fbi.cx; miny = v->fbi.cy;
+			midx = v->fbi.ax; midy = v->fbi.ay;
+			maxx = v->fbi.bx; maxy = v->fbi.by;
 		}
-		else if (v->fbi.ay <= v->fbi.cy)
-		{
-			minx = v->fbi.ax;	miny = v->fbi.ay;
-			midx = v->fbi.cx;	midy = v->fbi.cy;
-			maxx = v->fbi.bx;	maxy = v->fbi.by;
-		}
-		else
-		{
-			minx = v->fbi.cx;	miny = v->fbi.cy;
-			midx = v->fbi.ax;	midy = v->fbi.ay;
-			maxx = v->fbi.bx;	maxy = v->fbi.by;
-		}
-	}
-	else
-	{
-		if (v->fbi.ay <= v->fbi.cy)
-		{
-			minx = v->fbi.bx;	miny = v->fbi.by;
-			midx = v->fbi.ax;	midy = v->fbi.ay;
-			maxx = v->fbi.cx;	maxy = v->fbi.cy;
-		}
-		else if (v->fbi.by <= v->fbi.cy)
-		{
-			minx = v->fbi.bx;	miny = v->fbi.by;
-			midx = v->fbi.cx;	midy = v->fbi.cy;
-			maxx = v->fbi.ax;	maxy = v->fbi.ay;
-		}
-		else
-		{
-			minx = v->fbi.cx;	miny = v->fbi.cy;
-			midx = v->fbi.bx;	midy = v->fbi.by;
-			maxx = v->fbi.ax;	maxy = v->fbi.ay;
+	} else {
+		if (v->fbi.ay <= v->fbi.cy) {
+			minx = v->fbi.bx; miny = v->fbi.by;
+			midx = v->fbi.ax; midy = v->fbi.ay;
+			maxx = v->fbi.cx; maxy = v->fbi.cy;
+		} else if (v->fbi.by <= v->fbi.cy) {
+			minx = v->fbi.bx; miny = v->fbi.by;
+			midx = v->fbi.cx; midy = v->fbi.cy;
+			maxx = v->fbi.ax; maxy = v->fbi.ay;
+		} else {
+			minx = v->fbi.cx; miny = v->fbi.cy;
+			midx = v->fbi.bx; midy = v->fbi.by;
+			maxx = v->fbi.ax; maxy = v->fbi.ay;
 		}
 	}
 
@@ -4725,9 +4372,8 @@ static INT32 compute_triangle_extents(voodoo_state *v, INT32 *pstarty, INT32 *pn
 	stopy = (maxy + 7) >> 4;
 
 	/* loop in Y */
-	for (y = starty; y < stopy; y++)
-	{
-		poly_extent *extent = &v->extents[y - starty];
+	for (y = starty; y < stopy; y++) {
+		poly_extent* extent = &v->extents[y - starty];
 		INT32 fully = (y << 4) + 8;
 		INT32 startx, stopx;
 
@@ -4743,8 +4389,7 @@ static INT32 compute_triangle_extents(voodoo_state *v, INT32 *pstarty, INT32 *pn
 		stopx = (stopx + 7) >> 4;
 
 		/* force start < stop */
-		if (startx > stopx)
-		{
+		if (startx > stopx) {
 			INT32 temp = startx;
 			startx = stopx;
 			stopx = temp;
@@ -4760,14 +4405,13 @@ static INT32 compute_triangle_extents(voodoo_state *v, INT32 *pstarty, INT32 *pn
 	return pixels;
 }
 
-
-static INT32 triangle(voodoo_state *v)
+static INT32 triangle(voodoo_state* v)
 {
 	poly_extra_data serial_extra;
-	poly_extra_data *extra;
-	raster_info *info;
+	poly_extra_data* extra;
+	raster_info* info;
 	int texcount = 0;
-	UINT16 *drawbuf;
+	UINT16* drawbuf;
 	int destbuf;
 	INT32 starty, numscan, pixels;
 	int serial;
@@ -4775,8 +4419,7 @@ static INT32 triangle(voodoo_state *v)
 	profiler_mark(PROFILER_USER2);
 
 	/* perform subpixel adjustments */
-	if (FBZCP_CCA_SUBPIXEL_ADJUST(v->reg[fbzColorPath].u))
-	{
+	if (FBZCP_CCA_SUBPIXEL_ADJUST(v->reg[fbzColorPath].u)) {
 		INT32 dx = 8 - (v->fbi.ax & 15);
 		INT32 dy = 8 - (v->fbi.ay & 15);
 
@@ -4791,8 +4434,7 @@ static INT32 triangle(voodoo_state *v)
 		v->tmu[0].starts += (dy * v->tmu[0].dsdy + dx * v->tmu[0].dsdx) >> 4;
 		v->tmu[0].startt += (dy * v->tmu[0].dtdy + dx * v->tmu[0].dtdx) >> 4;
 
-		if (v->chipmask & 0x04)
-		{
+		if (v->chipmask & 0x04) {
 			v->tmu[1].startw += (dy * v->tmu[1].dwdy + dx * v->tmu[1].dwdx) >> 4;
 			v->tmu[1].starts += (dy * v->tmu[1].dsdy + dx * v->tmu[1].dsdx) >> 4;
 			v->tmu[1].startt += (dy * v->tmu[1].dtdy + dx * v->tmu[1].dtdx) >> 4;
@@ -4801,32 +4443,29 @@ static INT32 triangle(voodoo_state *v)
 
 	/* determine the draw buffer */
 	destbuf = (v->type >= VOODOO_BANSHEE) ? 1 : FBZMODE_DRAW_BUFFER(v->reg[fbzMode].u);
-	switch (destbuf)
-	{
-		case 0:		/* front buffer */
-			drawbuf = v->fbi.rgb[v->fbi.frontbuf];
-			v->front_drawn = TRUE;
-			break;
+	switch (destbuf) {
+	case 0 : /* front buffer */
+		drawbuf = v->fbi.rgb[v->fbi.frontbuf];
+		v->front_drawn = TRUE;
+		break;
 
-		case 1:		/* back buffer */
-			drawbuf = v->fbi.rgb[v->fbi.backbuf];
-			break;
+	case 1 : /* back buffer */
+		drawbuf = v->fbi.rgb[v->fbi.backbuf];
+		break;
 
-		default:	/* reserved */
-			return TRIANGLE_SETUP_CLOCKS;
+	default : /* reserved */
+		return TRIANGLE_SETUP_CLOCKS;
 	}
 
 	/* set up the textures */
 	texcount = 0;
-	if (!FBIINIT3_DISABLE_TMUS(v->reg[fbiInit3].u) && FBZCP_TEXTURE_ENABLE(v->reg[fbzColorPath].u))
-	{
+	if (!FBIINIT3_DISABLE_TMUS(v->reg[fbiInit3].u) && FBZCP_TEXTURE_ENABLE(v->reg[fbzColorPath].u)) {
 		texcount = 1;
 		prepare_tmu(v, &v->tmu[0]);
 		v->stats.texture_mode[TEXMODE_FORMAT(v->tmu[0].reg[textureMode].u)]++;
 
 		/* see if we need to deal with a second TMU */
-		if (v->chipmask & 0x04)
-		{
+		if (v->chipmask & 0x04) {
 			texcount = 2;
 			prepare_tmu(v, &v->tmu[1]);
 			v->stats.texture_mode[TEXMODE_FORMAT(v->tmu[1].reg[textureMode].u)]++;
@@ -4842,12 +4481,10 @@ static INT32 triangle(voodoo_state *v)
 	 * after the queued ones, with the register rotated in place.
 	 */
 	serial = FBZMODE_ENABLE_STIPPLE(v->reg[fbzMode].u) && FBZMODE_STIPPLE_PATTERN(v->reg[fbzMode].u) == 0;
-	if (serial)
-	{
+	if (serial) {
 		voodoo_wait(v);
 		extra = &serial_extra;
-	}
-	else
+	} else
 		extra = poly_get_extra_data(v->poly);
 
 	/* sample all the parameters, the registers can change before the rendering */
@@ -4878,13 +4515,11 @@ static INT32 triangle(voodoo_state *v)
 	 * normalized texture modes, with TEXMODE_NONE for the TMUs that don't
 	 * run; the normalization keeps the behavior of the texture pipeline.
 	 */
-	if (info->eff_tex_mode_0 != TEXMODE_NONE)
-	{
+	if (info->eff_tex_mode_0 != TEXMODE_NONE) {
 		setup_extra_tmu(&extra->tmu[0], &v->tmu[0]);
 		capture_tmu(&v->tmu[0]);
 	}
-	if (info->eff_tex_mode_1 != TEXMODE_NONE)
-	{
+	if (info->eff_tex_mode_1 != TEXMODE_NONE) {
 		setup_extra_tmu(&extra->tmu[1], &v->tmu[1]);
 		capture_tmu(&v->tmu[1]);
 	}
@@ -4904,17 +4539,14 @@ static INT32 triangle(voodoo_state *v)
 	v->stats.total_pixels_in += pixels;
 	v->stats.total_pixels_out += pixels;
 
-	if (serial)
-	{
+	if (serial) {
 		INT32 i;
 
 		/* the queue is empty, render the scanlines here in order */
 		for (i = 0; i < numscan; ++i)
 			(*info->callback)(drawbuf, starty + i, &v->extents[i], extra, 0);
 		v->pending = TRUE;
-	}
-	else if (numscan > 0)
-	{
+	} else if (numscan > 0) {
 		poly_render_triangle_custom(v->poly, drawbuf, NULL, info->callback, starty, numscan, v->extents);
 		v->pending = TRUE;
 	}
@@ -4936,10 +4568,9 @@ static INT32 triangle(voodoo_state *v)
 	return TRIANGLE_SETUP_CLOCKS + pixels;
 }
 
-
-static INT32 begin_triangle(voodoo_state *v)
+static INT32 begin_triangle(voodoo_state* v)
 {
-	setup_vertex *sv = &v->fbi.svert[2];
+	setup_vertex* sv = &v->fbi.svert[2];
 
 	/* extract all the data from registers */
 	sv->x = v->reg[sVx].f;
@@ -4963,10 +4594,9 @@ static INT32 begin_triangle(voodoo_state *v)
 	return 0;
 }
 
-
-static INT32 draw_triangle(voodoo_state *v)
+static INT32 draw_triangle(voodoo_state* v)
 {
-	setup_vertex *sv = &v->fbi.svert[2];
+	setup_vertex* sv = &v->fbi.svert[2];
 	int cycles = 0;
 
 	/* for strip mode, shuffle vertex 1 down to 0 */
@@ -4998,9 +4628,7 @@ static INT32 draw_triangle(voodoo_state *v)
 	return cycles;
 }
 
-
-
-static INT32 setup_and_draw_triangle(voodoo_state *v)
+static INT32 setup_and_draw_triangle(voodoo_state* v)
 {
 	float dx1, dy1, dx2, dy2;
 	float divisor, tdiv;
@@ -5015,11 +4643,10 @@ static INT32 setup_and_draw_triangle(voodoo_state *v)
 
 	/* compute the divisor */
 	divisor = 1.0f / ((v->fbi.svert[0].x - v->fbi.svert[1].x) * (v->fbi.svert[0].y - v->fbi.svert[2].y) -
-					  (v->fbi.svert[0].x - v->fbi.svert[2].x) * (v->fbi.svert[0].y - v->fbi.svert[1].y));
+		(v->fbi.svert[0].x - v->fbi.svert[2].x) * (v->fbi.svert[0].y - v->fbi.svert[1].y));
 
 	/* backface culling */
-	if (v->reg[sSetupMode].u & 0x20000)
-	{
+	if (v->reg[sSetupMode].u & 0x20000) {
 		int culling_sign = (v->reg[sSetupMode].u >> 18) & 1;
 		int divisor_sign = (divisor < 0);
 
@@ -5040,8 +4667,7 @@ static INT32 setup_and_draw_triangle(voodoo_state *v)
 
 	/* set up R,G,B */
 	tdiv = divisor * 4096.0f;
-	if (v->reg[sSetupMode].u & (1 << 0))
-	{
+	if (v->reg[sSetupMode].u & (1 << 0)) {
 		v->fbi.startr = (INT32)(v->fbi.svert[0].r * 4096.0f);
 		v->fbi.drdx = (INT32)(((v->fbi.svert[0].r - v->fbi.svert[1].r) * dx1 - (v->fbi.svert[0].r - v->fbi.svert[2].r) * dx2) * tdiv);
 		v->fbi.drdy = (INT32)(((v->fbi.svert[0].r - v->fbi.svert[2].r) * dy1 - (v->fbi.svert[0].r - v->fbi.svert[1].r) * dy2) * tdiv);
@@ -5054,16 +4680,14 @@ static INT32 setup_and_draw_triangle(voodoo_state *v)
 	}
 
 	/* set up alpha */
-	if (v->reg[sSetupMode].u & (1 << 1))
-	{
+	if (v->reg[sSetupMode].u & (1 << 1)) {
 		v->fbi.starta = (INT32)(v->fbi.svert[0].a * 4096.0);
 		v->fbi.dadx = (INT32)(((v->fbi.svert[0].a - v->fbi.svert[1].a) * dx1 - (v->fbi.svert[0].a - v->fbi.svert[2].a) * dx2) * tdiv);
 		v->fbi.dady = (INT32)(((v->fbi.svert[0].a - v->fbi.svert[2].a) * dy1 - (v->fbi.svert[0].a - v->fbi.svert[1].a) * dy2) * tdiv);
 	}
 
 	/* set up Z */
-	if (v->reg[sSetupMode].u & (1 << 2))
-	{
+	if (v->reg[sSetupMode].u & (1 << 2)) {
 		v->fbi.startz = (INT32)(v->fbi.svert[0].z * 4096.0);
 		v->fbi.dzdx = (INT32)(((v->fbi.svert[0].z - v->fbi.svert[1].z) * dx1 - (v->fbi.svert[0].z - v->fbi.svert[2].z) * dx2) * tdiv);
 		v->fbi.dzdy = (INT32)(((v->fbi.svert[0].z - v->fbi.svert[2].z) * dy1 - (v->fbi.svert[0].z - v->fbi.svert[1].z) * dy2) * tdiv);
@@ -5071,24 +4695,21 @@ static INT32 setup_and_draw_triangle(voodoo_state *v)
 
 	/* set up Wb */
 	tdiv = divisor * 65536.0f * 65536.0f;
-	if (v->reg[sSetupMode].u & (1 << 3))
-	{
+	if (v->reg[sSetupMode].u & (1 << 3)) {
 		v->fbi.startw = v->tmu[0].startw = v->tmu[1].startw = (INT64)(v->fbi.svert[0].wb * 65536.0f * 65536.0f);
 		v->fbi.dwdx = v->tmu[0].dwdx = v->tmu[1].dwdx = ((v->fbi.svert[0].wb - v->fbi.svert[1].wb) * dx1 - (v->fbi.svert[0].wb - v->fbi.svert[2].wb) * dx2) * tdiv;
 		v->fbi.dwdy = v->tmu[0].dwdy = v->tmu[1].dwdy = ((v->fbi.svert[0].wb - v->fbi.svert[2].wb) * dy1 - (v->fbi.svert[0].wb - v->fbi.svert[1].wb) * dy2) * tdiv;
 	}
 
 	/* set up W0 */
-	if (v->reg[sSetupMode].u & (1 << 4))
-	{
+	if (v->reg[sSetupMode].u & (1 << 4)) {
 		v->tmu[0].startw = v->tmu[1].startw = (INT64)(v->fbi.svert[0].w0 * 65536.0f * 65536.0f);
 		v->tmu[0].dwdx = v->tmu[1].dwdx = ((v->fbi.svert[0].w0 - v->fbi.svert[1].w0) * dx1 - (v->fbi.svert[0].w0 - v->fbi.svert[2].w0) * dx2) * tdiv;
 		v->tmu[0].dwdy = v->tmu[1].dwdy = ((v->fbi.svert[0].w0 - v->fbi.svert[2].w0) * dy1 - (v->fbi.svert[0].w0 - v->fbi.svert[1].w0) * dy2) * tdiv;
 	}
 
 	/* set up S0,T0 */
-	if (v->reg[sSetupMode].u & (1 << 5))
-	{
+	if (v->reg[sSetupMode].u & (1 << 5)) {
 		v->tmu[0].starts = v->tmu[1].starts = (INT64)(v->fbi.svert[0].s0 * 65536.0f * 65536.0f);
 		v->tmu[0].dsdx = v->tmu[1].dsdx = ((v->fbi.svert[0].s0 - v->fbi.svert[1].s0) * dx1 - (v->fbi.svert[0].s0 - v->fbi.svert[2].s0) * dx2) * tdiv;
 		v->tmu[0].dsdy = v->tmu[1].dsdy = ((v->fbi.svert[0].s0 - v->fbi.svert[2].s0) * dy1 - (v->fbi.svert[0].s0 - v->fbi.svert[1].s0) * dy2) * tdiv;
@@ -5098,16 +4719,14 @@ static INT32 setup_and_draw_triangle(voodoo_state *v)
 	}
 
 	/* set up W1 */
-	if (v->reg[sSetupMode].u & (1 << 6))
-	{
+	if (v->reg[sSetupMode].u & (1 << 6)) {
 		v->tmu[1].startw = (INT64)(v->fbi.svert[0].w1 * 65536.0f * 65536.0f);
 		v->tmu[1].dwdx = ((v->fbi.svert[0].w1 - v->fbi.svert[1].w1) * dx1 - (v->fbi.svert[0].w1 - v->fbi.svert[2].w1) * dx2) * tdiv;
 		v->tmu[1].dwdy = ((v->fbi.svert[0].w1 - v->fbi.svert[2].w1) * dy1 - (v->fbi.svert[0].w1 - v->fbi.svert[1].w1) * dy2) * tdiv;
 	}
 
 	/* set up S1,T1 */
-	if (v->reg[sSetupMode].u & (1 << 7))
-	{
+	if (v->reg[sSetupMode].u & (1 << 7)) {
 		v->tmu[1].starts = (INT64)(v->fbi.svert[0].s1 * 65536.0f * 65536.0f);
 		v->tmu[1].dsdx = ((v->fbi.svert[0].s1 - v->fbi.svert[1].s1) * dx1 - (v->fbi.svert[0].s1 - v->fbi.svert[2].s1) * dx2) * tdiv;
 		v->tmu[1].dsdy = ((v->fbi.svert[0].s1 - v->fbi.svert[2].s1) * dy1 - (v->fbi.svert[0].s1 - v->fbi.svert[1].s1) * dy2) * tdiv;
@@ -5121,11 +4740,9 @@ static INT32 setup_and_draw_triangle(voodoo_state *v)
 	return triangle(v);
 }
 
-
-
-static raster_info *add_rasterizer(voodoo_state *v, const raster_info *cinfo)
+static raster_info* add_rasterizer(voodoo_state* v, const raster_info* cinfo)
 {
-	raster_info *info = &v->rasterizer[v->next_rasterizer++];
+	raster_info* info = &v->rasterizer[v->next_rasterizer++];
 	int hash = compute_raster_hash(cinfo);
 
 	assert_always(v->next_rasterizer <= MAX_RASTERIZERS, "Out of space for new rasterizers!");
@@ -5143,17 +4760,16 @@ static raster_info *add_rasterizer(voodoo_state *v, const raster_info *cinfo)
 
 	if (LOG_RASTERIZERS)
 		printf("Adding rasterizer @ %p : %08X %08X %08X %08X %08X %08X (hash=%d)\n",
-				(void *)info->callback,
-				info->eff_color_path, info->eff_alpha_mode, info->eff_fog_mode, info->eff_fbz_mode,
-				info->eff_tex_mode_0, info->eff_tex_mode_1, hash);
+			(void*)info->callback,
+			info->eff_color_path, info->eff_alpha_mode, info->eff_fog_mode, info->eff_fbz_mode,
+			info->eff_tex_mode_0, info->eff_tex_mode_1, hash);
 
 	return info;
 }
 
-
-static raster_info *find_rasterizer(voodoo_state *v, int texcount)
+static raster_info* find_rasterizer(voodoo_state* v, int texcount)
 {
-	raster_info *info, *prev = NULL;
+	raster_info* info, * prev = NULL;
 	raster_info curinfo;
 	int hash;
 
@@ -5181,11 +4797,9 @@ static raster_info *find_rasterizer(voodoo_state *v, int texcount)
 			info->eff_fog_mode == curinfo.eff_fog_mode &&
 			info->eff_fbz_mode == curinfo.eff_fbz_mode &&
 			info->eff_tex_mode_0 == curinfo.eff_tex_mode_0 &&
-			info->eff_tex_mode_1 == curinfo.eff_tex_mode_1)
-		{
+			info->eff_tex_mode_1 == curinfo.eff_tex_mode_1) {
 			/* got it, move us to the head of the list */
-			if (prev)
-			{
+			if (prev) {
 				prev->next = info->next;
 				info->next = v->raster_hash[hash];
 				v->raster_hash[hash] = info;
@@ -5209,17 +4823,15 @@ static raster_info *find_rasterizer(voodoo_state *v, int texcount)
 	return add_rasterizer(v, &curinfo);
 }
 
-
-static void dump_rasterizer_stats(voodoo_state *v)
+static void dump_rasterizer_stats(voodoo_state* v)
 {
-	raster_info *cur, *best;
+	raster_info* cur, * best;
 	int hash;
 
 	printf("----\n");
 
 	/* loop until we've displayed everything */
-	while (1)
-	{
+	while (1) {
 		best = NULL;
 
 		/* find the highest entry */
@@ -5249,22 +4861,18 @@ static void dump_rasterizer_stats(voodoo_state *v)
 	}
 }
 
-
-
 RASTERIZER(generic_0tmu, 0, extra->fbzcp, extra->fbzmode, extra->alphamode,
-			extra->fogmode, 0, 0)
+	extra->fogmode, 0, 0)
 
 RASTERIZER(generic_1tmu, 1, extra->fbzcp, extra->fbzmode, extra->alphamode,
-			extra->fogmode, extra->tmu[0].texmode, 0)
+	extra->fogmode, extra->tmu[0].texmode, 0)
 
 RASTERIZER(generic_2tmu, 2, extra->fbzcp, extra->fbzmode, extra->alphamode,
-			extra->fogmode, extra->tmu[0].texmode, extra->tmu[1].texmode)
+	extra->fogmode, extra->tmu[0].texmode, extra->tmu[1].texmode)
 
-
-
-static void raster_fastfill(void *destbase, INT32 y, const poly_extent *extent, const void *extradata, int threadid)
+static void raster_fastfill(void* destbase, INT32 y, const poly_extent* extent, const void* extradata, int threadid)
 {
-	const poly_extra_data *extra = (const poly_extra_data *)extradata;
+	const poly_extra_data* extra = (const poly_extra_data*)extradata;
 	INT32 startx = extent->startx;
 	INT32 stopx = extent->stopx;
 	INT32 scry, x;
@@ -5275,27 +4883,23 @@ static void raster_fastfill(void *destbase, INT32 y, const poly_extent *extent, 
 		scry = (extra->yorigin - y) & 0x3ff;
 
 	/* fill the RGB buffer; destbase is NULL if not cleared */
-	if (destbase)
-	{
-		const UINT16 *ditherow = &extra->dither[(y & 3) * 4];
-		UINT16 *dest = (UINT16 *)destbase + scry * extra->rowpixels;
+	if (destbase) {
+		const UINT16* ditherow = &extra->dither[(y & 3) * 4];
+		UINT16* dest = (UINT16*)destbase + scry * extra->rowpixels;
 
 		for (x = startx; x < stopx; x++)
 			dest[x] = ditherow[x & 3];
 	}
 
 	/* fill the depth buffer */
-	if (FBZMODE_AUX_BUFFER_MASK(extra->fbzmode) && extra->aux)
-	{
+	if (FBZMODE_AUX_BUFFER_MASK(extra->fbzmode) && extra->aux) {
 		UINT16 color = extra->zacolor;
-		UINT16 *dest = extra->aux + scry * extra->rowpixels;
+		UINT16* dest = extra->aux + scry * extra->rowpixels;
 
 		for (x = startx; x < stopx; x++)
 			dest[x] = color;
 	}
 }
-
-
 
 #else
 
@@ -5314,459 +4918,460 @@ static void raster_fastfill(void *destbase, INT32 y, const poly_extent *extent, 
  */
 
 /* blitz ------> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
-RASTERIZER_ENTRY( 0x00000035, 0x00000000, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002C35, 0x00515110, 0x00000000, 0x000B07F9, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00582C35, 0x00515110, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00582C35, 0x00515110, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01420039, 0x00000000, 0x00000000, 0x000B073B, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01420039, 0x00000000, 0x00000000, 0x000B07F9, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002C35, 0x00515119, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002C35, 0x00515119, 0x00000000, 0x000B0799, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002C35, 0x00515119, 0x00000000, 0x000B07F9, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01422439, 0x00000000, 0x00000000, 0x000B073B, 0x082410C9, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000035, 0x00000000, 0x00000000, 0x000B07F9, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002C35, 0x00515110, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01420039, 0x00000000, 0x00000000, 0x000B07F9, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00006136, 0x00515119, 0x00000000, 0x000B07F9, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00582435, 0x00515110, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002C35, 0x00515119, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00582C35, 0x00515110, 0x00000000, 0x000B0739, 0x08241AC9, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00582C35, 0x00515010, 0x00000000, 0x000B0739, 0x082410CF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01422C39, 0x00045110, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
+RASTERIZER_ENTRY(0x00000035, 0x00000000, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002C35, 0x00515110, 0x00000000, 0x000B07F9, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00582C35, 0x00515110, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00582C35, 0x00515110, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01420039, 0x00000000, 0x00000000, 0x000B073B, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01420039, 0x00000000, 0x00000000, 0x000B07F9, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002C35, 0x00515119, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002C35, 0x00515119, 0x00000000, 0x000B0799, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002C35, 0x00515119, 0x00000000, 0x000B07F9, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01422439, 0x00000000, 0x00000000, 0x000B073B, 0x082410C9, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000035, 0x00000000, 0x00000000, 0x000B07F9, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002C35, 0x00515110, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01420039, 0x00000000, 0x00000000, 0x000B07F9, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00006136, 0x00515119, 0x00000000, 0x000B07F9, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00582435, 0x00515110, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002C35, 0x00515119, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00582C35, 0x00515110, 0x00000000, 0x000B0739, 0x08241AC9, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00582C35, 0x00515010, 0x00000000, 0x000B0739, 0x082410CF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01422C39, 0x00045110, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF)
 
 /* blitz99 ----> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
-RASTERIZER_ENTRY( 0x00000035, 0x00000009, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000035, 0x00000009, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01422C39, 0x00045110, 0x00000000, 0x000B073B, 0x082410C9, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00582C35, 0x00515110, 0x00000000, 0x000B073B, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002C35, 0x00000009, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00008035, 0x00000009, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01420039, 0x00000000, 0x00000000, 0x000B073B, 0x082410C9, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002C35, 0x00515110, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF )
+RASTERIZER_ENTRY(0x00000035, 0x00000009, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000035, 0x00000009, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01422C39, 0x00045110, 0x00000000, 0x000B073B, 0x082410C9, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00582C35, 0x00515110, 0x00000000, 0x000B073B, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002C35, 0x00000009, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00008035, 0x00000009, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01420039, 0x00000000, 0x00000000, 0x000B073B, 0x082410C9, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002C35, 0x00515110, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF)
 
 /* blitz2k ----> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
-RASTERIZER_ENTRY( 0x01420039, 0x00000000, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00582C35, 0x00514110, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01420039, 0x00000000, 0x00000000, 0x000B073B, 0x082410CF, 0xFFFFFFFF )
+RASTERIZER_ENTRY(0x01420039, 0x00000000, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00582C35, 0x00514110, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01420039, 0x00000000, 0x00000000, 0x000B073B, 0x082410CF, 0xFFFFFFFF)
 
 /* carnevil ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
-RASTERIZER_ENTRY( 0x00002435, 0x00045119, 0x00000000, 0x00030279, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002425, 0x00045119, 0x00000000, 0x00030679, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00486116, 0x00045119, 0x00000000, 0x00030279, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000000, 0x00030679, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00480015, 0x00045119, 0x00000000, 0x000306F9, 0x08241AC9, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002435, 0x00045119, 0x00000000, 0x000302F9, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482415, 0x00045119, 0x00000000, 0x000306F9, 0x082418C9, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482415, 0x00045119, 0x00000000, 0x000306F9, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000000, 0x000306F9, 0x08241AC9, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482415, 0x00045119, 0x00000000, 0x00030679, 0x082418C9, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482415, 0x00045119, 0x00000000, 0x00030279, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002435, 0x00045119, 0x00000000, 0x000B0779, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002435, 0x00045119, 0x00000000, 0x00030679, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002435, 0x00045119, 0x00000000, 0x000306F9, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01422409, 0x00045119, 0x00000000, 0x00030679, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482415, 0x00045119, 0x00000000, 0x00030279, 0x082418C9, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482415, 0x00045119, 0x00000000, 0x00030679, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00480015, 0x00045119, 0x00000000, 0x000306F9, 0x08241A0F, 0xFFFFFFFF )
+RASTERIZER_ENTRY(0x00002435, 0x00045119, 0x00000000, 0x00030279, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002425, 0x00045119, 0x00000000, 0x00030679, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00486116, 0x00045119, 0x00000000, 0x00030279, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000035, 0x00045119, 0x00000000, 0x00030679, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00480015, 0x00045119, 0x00000000, 0x000306F9, 0x08241AC9, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002435, 0x00045119, 0x00000000, 0x000302F9, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482415, 0x00045119, 0x00000000, 0x000306F9, 0x082418C9, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482415, 0x00045119, 0x00000000, 0x000306F9, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000035, 0x00045119, 0x00000000, 0x000306F9, 0x08241AC9, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482415, 0x00045119, 0x00000000, 0x00030679, 0x082418C9, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482415, 0x00045119, 0x00000000, 0x00030279, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002435, 0x00045119, 0x00000000, 0x000B0779, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002435, 0x00045119, 0x00000000, 0x00030679, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002435, 0x00045119, 0x00000000, 0x000306F9, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01422409, 0x00045119, 0x00000000, 0x00030679, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482415, 0x00045119, 0x00000000, 0x00030279, 0x082418C9, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482415, 0x00045119, 0x00000000, 0x00030679, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00480015, 0x00045119, 0x00000000, 0x000306F9, 0x08241A0F, 0xFFFFFFFF)
 
 /* calspeed ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
-RASTERIZER_ENTRY( 0x00002815, 0x00045119, 0x00000001, 0x000B07F9, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01022819, 0x00000009, 0x00000001, 0x000B0739, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002815, 0x00045119, 0x00000001, 0x000B0739, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01022819, 0x00000009, 0x00000001, 0x000B073B, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01022C19, 0x00000009, 0x00000001, 0x000B0739, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002815, 0x00045119, 0x00000001, 0x000A0723, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00602819, 0x00045119, 0x00000001, 0x000B07F9, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01022819, 0x00000009, 0x00000001, 0x000B07F9, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002815, 0x00045119, 0x00000001, 0x000B07F9, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002815, 0x00045119, 0x00000001, 0x000B0739, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002C15, 0x00045119, 0x00000001, 0x000B0739, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002815, 0x00045119, 0x00000001, 0x000A0321, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01022819, 0x00000009, 0x00000001, 0x000B07FB, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00480015, 0x00045119, 0x00000001, 0x000B0339, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01022819, 0x00000009, 0x00000001, 0x000B07F9, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002815, 0x00045119, 0x00000001, 0x000B0339, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01022819, 0x00000009, 0x00000001, 0x000B07F9, 0x082410CF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00480015, 0x00045119, 0x00000001, 0x000B0339, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01022C19, 0x00000009, 0x00000001, 0x000B073B, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002815, 0x00045119, 0x00000001, 0x000B07F9, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002C15, 0x00045119, 0x00000001, 0x000B07F9, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01022C19, 0x00000009, 0x00000001, 0x000B07F9, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x0102001A, 0x00045119, 0x00000001, 0x000A0321, 0xFFFFFFFF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002C15, 0x00045119, 0x00000001, 0x000A0321, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002C15, 0x00045119, 0x00000001, 0x000B0739, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482C35, 0x00045119, 0x00000001, 0x000A0321, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002C15, 0x00045119, 0x00000001, 0x000B0339, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00602C19, 0x00045119, 0x00000001, 0x000B07F9, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002C15, 0x00045119, 0x00000001, 0x000B07FB, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482C35, 0x00045119, 0x00000001, 0x000A0321, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00480015, 0x00045119, 0x00000001, 0x000B0339, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01022C19, 0x00000009, 0x00000001, 0x000B07FB, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002C15, 0x00045119, 0x00000001, 0x000A0321, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002815, 0x00045119, 0x00000001, 0x000A07E3, 0x082410CF, 0xFFFFFFFF )
+RASTERIZER_ENTRY(0x00002815, 0x00045119, 0x00000001, 0x000B07F9, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01022819, 0x00000009, 0x00000001, 0x000B0739, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002815, 0x00045119, 0x00000001, 0x000B0739, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01022819, 0x00000009, 0x00000001, 0x000B073B, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01022C19, 0x00000009, 0x00000001, 0x000B0739, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002815, 0x00045119, 0x00000001, 0x000A0723, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00602819, 0x00045119, 0x00000001, 0x000B07F9, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01022819, 0x00000009, 0x00000001, 0x000B07F9, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002815, 0x00045119, 0x00000001, 0x000B07F9, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002815, 0x00045119, 0x00000001, 0x000B0739, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002C15, 0x00045119, 0x00000001, 0x000B0739, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002815, 0x00045119, 0x00000001, 0x000A0321, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01022819, 0x00000009, 0x00000001, 0x000B07FB, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00480015, 0x00045119, 0x00000001, 0x000B0339, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01022819, 0x00000009, 0x00000001, 0x000B07F9, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002815, 0x00045119, 0x00000001, 0x000B0339, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01022819, 0x00000009, 0x00000001, 0x000B07F9, 0x082410CF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00480015, 0x00045119, 0x00000001, 0x000B0339, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01022C19, 0x00000009, 0x00000001, 0x000B073B, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002815, 0x00045119, 0x00000001, 0x000B07F9, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002C15, 0x00045119, 0x00000001, 0x000B07F9, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01022C19, 0x00000009, 0x00000001, 0x000B07F9, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x0102001A, 0x00045119, 0x00000001, 0x000A0321, 0xFFFFFFFF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002C15, 0x00045119, 0x00000001, 0x000A0321, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002C15, 0x00045119, 0x00000001, 0x000B0739, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482C35, 0x00045119, 0x00000001, 0x000A0321, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002C15, 0x00045119, 0x00000001, 0x000B0339, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00602C19, 0x00045119, 0x00000001, 0x000B07F9, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002C15, 0x00045119, 0x00000001, 0x000B07FB, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482C35, 0x00045119, 0x00000001, 0x000A0321, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00480015, 0x00045119, 0x00000001, 0x000B0339, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01022C19, 0x00000009, 0x00000001, 0x000B07FB, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002C15, 0x00045119, 0x00000001, 0x000A0321, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002815, 0x00045119, 0x00000001, 0x000A07E3, 0x082410CF, 0xFFFFFFFF)
 
 /* hyprdriv ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
-RASTERIZER_ENTRY( 0x01420039, 0x00000000, 0x00000001, 0x000B0739, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01420039, 0x00000000, 0x00000001, 0x000B07F9, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01420039, 0x00000000, 0x00000001, 0x000B07F9, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00580035, 0x00045119, 0x00000001, 0x00030279, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00582C35, 0x00515110, 0x00000001, 0x000B0739, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00580035, 0x00000000, 0x00000001, 0x000B073B, 0x08241A1F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00582C35, 0x00045110, 0x00000001, 0x000B073B, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01420039, 0x00000000, 0x00000001, 0x000B0739, 0x0824101F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01420039, 0x00000000, 0x00000001, 0x000B0739, 0x08241A1F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01422429, 0x00000000, 0x00000001, 0x000B0739, 0x08241A1F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01422429, 0x00000000, 0x00000001, 0x000B0739, 0x0824101F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01422429, 0x00000000, 0x00000001, 0x000B073B, 0x08241A1F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01420039, 0x00000000, 0x00000001, 0x000B073B, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00580035, 0x00045110, 0x00000001, 0x000B03F9, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01422429, 0x00000000, 0x00000001, 0x000B073B, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01422C19, 0x00000000, 0x00000001, 0x000B073B, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01422C19, 0x00000000, 0x00000001, 0x000B0739, 0x0824101F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00582435, 0x00515110, 0x00000001, 0x000B0739, 0x08241AC9, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00580035, 0x00000000, 0x00000001, 0x000B073B, 0x0824101F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00580035, 0x00000000, 0x00000001, 0x000B0739, 0x0824101F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01422C19, 0x00000000, 0x00000000, 0x000B073B, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x0142612A, 0x00000000, 0x00000000, 0x000B0739, 0xFFFFFFFF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00582435, 0x00515110, 0x00000000, 0x000B0739, 0x08241AC9, 0xFFFFFFFF )
+RASTERIZER_ENTRY(0x01420039, 0x00000000, 0x00000001, 0x000B0739, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01420039, 0x00000000, 0x00000001, 0x000B07F9, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01420039, 0x00000000, 0x00000001, 0x000B07F9, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00580035, 0x00045119, 0x00000001, 0x00030279, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00582C35, 0x00515110, 0x00000001, 0x000B0739, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00580035, 0x00000000, 0x00000001, 0x000B073B, 0x08241A1F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00582C35, 0x00045110, 0x00000001, 0x000B073B, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01420039, 0x00000000, 0x00000001, 0x000B0739, 0x0824101F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01420039, 0x00000000, 0x00000001, 0x000B0739, 0x08241A1F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01422429, 0x00000000, 0x00000001, 0x000B0739, 0x08241A1F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01422429, 0x00000000, 0x00000001, 0x000B0739, 0x0824101F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01422429, 0x00000000, 0x00000001, 0x000B073B, 0x08241A1F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01420039, 0x00000000, 0x00000001, 0x000B073B, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00580035, 0x00045110, 0x00000001, 0x000B03F9, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01422429, 0x00000000, 0x00000001, 0x000B073B, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01422C19, 0x00000000, 0x00000001, 0x000B073B, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01422C19, 0x00000000, 0x00000001, 0x000B0739, 0x0824101F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00582435, 0x00515110, 0x00000001, 0x000B0739, 0x08241AC9, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00580035, 0x00000000, 0x00000001, 0x000B073B, 0x0824101F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00580035, 0x00000000, 0x00000001, 0x000B0739, 0x0824101F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01422C19, 0x00000000, 0x00000000, 0x000B073B, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x0142612A, 0x00000000, 0x00000000, 0x000B0739, 0xFFFFFFFF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00582435, 0x00515110, 0x00000000, 0x000B0739, 0x08241AC9, 0xFFFFFFFF)
 
 /* mace -------> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000000, 0x000B0779, 0x08241ADF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000000, 0x000B0779, 0x082418DF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x082418CF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00480035, 0x00045119, 0x00000000, 0x000B0779, 0x082418DF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x082410CF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00602401, 0x00045119, 0x00000000, 0x000B0779, 0x082418DF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0x082410CF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x0824108F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000000, 0x000B0379, 0x082418DF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00480035, 0x00045119, 0x00000000, 0x000B0379, 0x082418DF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B0379, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B0739, 0x082418CF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045117, 0x00000000, 0x000B0339, 0x082418CF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000001, 0x000B0379, 0x0824188F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x0824188F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0x0824180F, 0xFFFFFFFF )
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000035, 0x00045119, 0x00000000, 0x000B0779, 0x08241ADF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000035, 0x00045119, 0x00000000, 0x000B0779, 0x082418DF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x082418CF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00480035, 0x00045119, 0x00000000, 0x000B0779, 0x082418DF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x082410CF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00602401, 0x00045119, 0x00000000, 0x000B0779, 0x082418DF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0x082410CF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x0824108F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000035, 0x00045119, 0x00000000, 0x000B0379, 0x082418DF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00480035, 0x00045119, 0x00000000, 0x000B0379, 0x082418DF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x00000000, 0x000B0379, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x00000000, 0x000B0739, 0x082418CF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00045117, 0x00000000, 0x000B0339, 0x082418CF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000001, 0x000B0379, 0x0824188F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x0824188F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0x0824180F, 0xFFFFFFFF)
 
 /* sfrush -----> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x0824101F )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0x0824101F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x082410DF )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0xFFFFFFFF, 0x0824101F )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x0824101F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x0824181F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0xFFFFFFFF, 0x082410DF )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x0824181F )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0x0824181F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000001, 0x000B0779, 0x082410DF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0xFFFFFFFF, 0x0824181F )
-RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000000, 0x000B0779, 0x082410DF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B0379, 0x0824101F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00480035, 0x00045119, 0x00000000, 0x000B077B, 0xFFFFFFFF, 0x082410DB )
-RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000001, 0x000B0779, 0x082418DF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00480035, 0x00045119, 0x00000001, 0x000B0779, 0x082418DF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000001, 0x000B077B, 0x082410DB, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00480035, 0x00045119, 0x00000001, 0x000B077B, 0xFFFFFFFF, 0x082410DB )
-RASTERIZER_ENTRY( 0x00480035, 0x00045119, 0x00000001, 0x000B0779, 0x082410DF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0x082418DF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000001, 0x000B0779, 0x08241ADF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x082418DF )
-RASTERIZER_ENTRY( 0x00480035, 0x00045119, 0x00000001, 0x000B077B, 0x082410DB, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x082418DF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x082708DF, 0x0824101F )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x082700DF, 0x0824101F )
-RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000000, 0x000B077B, 0x082410DB, 0xFFFFFFFF )
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x0824101F)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0x0824101F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x082410DF)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0xFFFFFFFF, 0x0824101F)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x0824101F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x0824181F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0xFFFFFFFF, 0x082410DF)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x0824181F)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0x0824181F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000035, 0x00045119, 0x00000001, 0x000B0779, 0x082410DF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0xFFFFFFFF, 0x0824181F)
+RASTERIZER_ENTRY(0x00000035, 0x00045119, 0x00000000, 0x000B0779, 0x082410DF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x00000000, 0x000B0379, 0x0824101F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00480035, 0x00045119, 0x00000000, 0x000B077B, 0xFFFFFFFF, 0x082410DB)
+RASTERIZER_ENTRY(0x00000035, 0x00045119, 0x00000001, 0x000B0779, 0x082418DF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00480035, 0x00045119, 0x00000001, 0x000B0779, 0x082418DF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000035, 0x00045119, 0x00000001, 0x000B077B, 0x082410DB, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00480035, 0x00045119, 0x00000001, 0x000B077B, 0xFFFFFFFF, 0x082410DB)
+RASTERIZER_ENTRY(0x00480035, 0x00045119, 0x00000001, 0x000B0779, 0x082410DF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0x082418DF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000035, 0x00045119, 0x00000001, 0x000B0779, 0x08241ADF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x082418DF)
+RASTERIZER_ENTRY(0x00480035, 0x00045119, 0x00000001, 0x000B077B, 0x082410DB, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x082418DF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x082708DF, 0x0824101F)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x082700DF, 0x0824101F)
+RASTERIZER_ENTRY(0x00000035, 0x00045119, 0x00000000, 0x000B077B, 0x082410DB, 0xFFFFFFFF)
 
 /* sfrushrk ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0x082708DF, 0x0824101F )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000001, 0x000B0379, 0x0824101F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0x082700DF, 0x0824101F )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0xFFFFFFFF, 0x082418DF )
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0x082708DF, 0x0824101F)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x00000001, 0x000B0379, 0x0824101F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0x082700DF, 0x0824101F)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0xFFFFFFFF, 0x082418DF)
 
 /* vaportrx ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
-RASTERIZER_ENTRY( 0x00482405, 0x00000000, 0x00000000, 0x000B0739, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435, 0x00000000, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B07F9, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482405, 0x00045119, 0x00000000, 0x000B0339, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482405, 0x00000009, 0x00000000, 0x000B0739, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x0142613A, 0x00045119, 0x00000000, 0x000B07F9, 0xFFFFFFFF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B0339, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435, 0x00000000, 0x00000000, 0x000B0739, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482405, 0x00045119, 0x00000000, 0x000B0339, 0x0824184F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B0339, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B07F9, 0x082410C9, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B0339, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B0739, 0x082410CF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482405, 0x00045119, 0x00000000, 0x000B0339, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B0339, 0x082410CF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435, 0x00000009, 0x00000000, 0x000B0739, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B0339, 0x08241A8F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B0339, 0x0824184F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x0142613A, 0x00045119, 0x00000000, 0x000B0739, 0xFFFFFFFF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045110, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
+RASTERIZER_ENTRY(0x00482405, 0x00000000, 0x00000000, 0x000B0739, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00000000, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x00000000, 0x000B07F9, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482405, 0x00045119, 0x00000000, 0x000B0339, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482405, 0x00000009, 0x00000000, 0x000B0739, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x0142613A, 0x00045119, 0x00000000, 0x000B07F9, 0xFFFFFFFF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x00000000, 0x000B0339, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00000000, 0x00000000, 0x000B0739, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482405, 0x00045119, 0x00000000, 0x000B0339, 0x0824184F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x00000000, 0x000B0339, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x00000000, 0x000B07F9, 0x082410C9, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x00000000, 0x000B0339, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x00000000, 0x000B0739, 0x082410CF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482405, 0x00045119, 0x00000000, 0x000B0339, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x00000000, 0x000B0339, 0x082410CF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00000009, 0x00000000, 0x000B0739, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x00000000, 0x000B0339, 0x08241A8F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x00000000, 0x000B0339, 0x0824184F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x0142613A, 0x00045119, 0x00000000, 0x000B0739, 0xFFFFFFFF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00045110, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF)
 
 /* wg3dh ------> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
-RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000000, 0x000B0779, 0x0824181F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000000, 0x000B0779, 0x0824189F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000000, 0x000B0779, 0x0824109F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000000, 0x000B0779, 0x0824101F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000000, 0x000B0779, 0x08241AD9, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002435, 0x00045119, 0x00000000, 0x000B0779, 0x082418DF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00480035, 0x00045119, 0x00000000, 0x000B0779, 0x0824109F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000000, 0x000B0379, 0x0824181F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000000, 0x000B0779, 0x0824105F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002435, 0x00045119, 0x00000000, 0x000B0779, 0x082410DF, 0xFFFFFFFF )
+RASTERIZER_ENTRY(0x00000035, 0x00045119, 0x00000000, 0x000B0779, 0x0824181F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000035, 0x00045119, 0x00000000, 0x000B0779, 0x0824189F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000035, 0x00045119, 0x00000000, 0x000B0779, 0x0824109F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000035, 0x00045119, 0x00000000, 0x000B0779, 0x0824101F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000035, 0x00045119, 0x00000000, 0x000B0779, 0x08241AD9, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002435, 0x00045119, 0x00000000, 0x000B0779, 0x082418DF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00480035, 0x00045119, 0x00000000, 0x000B0779, 0x0824109F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000035, 0x00045119, 0x00000000, 0x000B0379, 0x0824181F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000035, 0x00045119, 0x00000000, 0x000B0779, 0x0824105F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002435, 0x00045119, 0x00000000, 0x000B0779, 0x082410DF, 0xFFFFFFFF)
 
 /* gauntleg ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
-RASTERIZER_ENTRY( 0x00602C19, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x0824100F )
-RASTERIZER_ENTRY( 0x00600039, 0x00045119, 0x00000000, 0x000B0779, 0x0C22400F, 0x08241ACF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B0779, 0x08241A4F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B0779, 0x0824104F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00600039, 0x00045119, 0x00000000, 0x000B0779, 0x0C2240CF, 0x08241ACF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x08241A4F )
-RASTERIZER_ENTRY( 0x00602C19, 0x00045119, 0x00000000, 0x000B0779, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00602C19, 0x00045119, 0x00000000, 0x000B0779, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x0824104F )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x08241ACF )
-RASTERIZER_ENTRY( 0x00602C19, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x0824180F )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x08241ACF )
-RASTERIZER_ENTRY( 0x00602C19, 0x00045119, 0x00000000, 0x000B0379, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x08241A0F )
-RASTERIZER_ENTRY( 0x00602C19, 0x00045119, 0x00000000, 0x000B0379, 0xFFFFFFFF, 0x0824180F )
+RASTERIZER_ENTRY(0x00602C19, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x0824100F)
+RASTERIZER_ENTRY(0x00600039, 0x00045119, 0x00000000, 0x000B0779, 0x0C22400F, 0x08241ACF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x00000000, 0x000B0779, 0x08241A4F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x00000000, 0x000B0779, 0x0824104F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00600039, 0x00045119, 0x00000000, 0x000B0779, 0x0C2240CF, 0x08241ACF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x08241A4F)
+RASTERIZER_ENTRY(0x00602C19, 0x00045119, 0x00000000, 0x000B0779, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00602C19, 0x00045119, 0x00000000, 0x000B0779, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x0824104F)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x08241ACF)
+RASTERIZER_ENTRY(0x00602C19, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x0824180F)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x08241ACF)
+RASTERIZER_ENTRY(0x00602C19, 0x00045119, 0x00000000, 0x000B0379, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x08241A0F)
+RASTERIZER_ENTRY(0x00602C19, 0x00045119, 0x00000000, 0x000B0379, 0xFFFFFFFF, 0x0824180F)
 
 /* gauntdl ----> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x000000C1, 0x000B0779, 0xFFFFFFFF, 0x08241ACF )
-RASTERIZER_ENTRY( 0x0060743A, 0x00045119, 0x000000C1, 0x000B0779, 0x0C22400F, 0x08241ACF )
-RASTERIZER_ENTRY( 0x0060743A, 0x00045110, 0x000000C1, 0x000B0779, 0x0C22400F, 0x08241ACF )
-RASTERIZER_ENTRY( 0x0060743A, 0x00045119, 0x000000C1, 0x000B0779, 0x0C22480F, 0x08241ACF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x000000C1, 0x000B0779, 0xFFFFFFFF, 0x082418CF )
-RASTERIZER_ENTRY( 0x00602439, 0x00045119, 0x000000C1, 0x000B0379, 0xFFFFFFFF, 0x0824180F )
-RASTERIZER_ENTRY( 0x00602439, 0x00045119, 0x000000C1, 0x000B0779, 0xFFFFFFFF, 0x08241A0F )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x000000C1, 0x000B0779, 0x082410CF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00602439, 0x00045110, 0x000000C1, 0x000B0379, 0xFFFFFFFF, 0x0824180F )
-RASTERIZER_ENTRY( 0x0060743A, 0x00045119, 0x000000C1, 0x000B0779, 0x0C22488F, 0x08241ACF )
-RASTERIZER_ENTRY( 0x0060743A, 0x00045119, 0x000000C1, 0x000B0379, 0x0C22480F, 0x08241ACF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x000000C1, 0x000B0779, 0xFFFFFFFF, 0x082410CF )
-RASTERIZER_ENTRY( 0x0060743A, 0x00045110, 0x000000C1, 0x000B0379, 0x0C22480F, 0x08241ACF )
-RASTERIZER_ENTRY( 0x00602439, 0x00044110, 0x00000000, 0x000B0379, 0xFFFFFFFF, 0x0824100F )
-RASTERIZER_ENTRY( 0x00602439, 0x00045119, 0x000000C1, 0x000B0779, 0xFFFFFFFF, 0x0824180F )
-RASTERIZER_ENTRY( 0x0060743A, 0x00045110, 0x000000C1, 0x000B0779, 0x0C22480F, 0x08241ACF )
-RASTERIZER_ENTRY( 0x00602439, 0x00045119, 0x000000C1, 0x000B0779, 0xFFFFFFFF, 0x0824100F )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x000000C1, 0x000B0779, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x0060743A, 0x00045110, 0x000000C1, 0x000B0779, 0x0C22408F, 0x08241ACF )
-RASTERIZER_ENTRY( 0x00602439, 0x00044119, 0x00000000, 0x000B0379, 0xFFFFFFFF, 0x0824188F )
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x000000C1, 0x000B0779, 0xFFFFFFFF, 0x08241ACF)
+RASTERIZER_ENTRY(0x0060743A, 0x00045119, 0x000000C1, 0x000B0779, 0x0C22400F, 0x08241ACF)
+RASTERIZER_ENTRY(0x0060743A, 0x00045110, 0x000000C1, 0x000B0779, 0x0C22400F, 0x08241ACF)
+RASTERIZER_ENTRY(0x0060743A, 0x00045119, 0x000000C1, 0x000B0779, 0x0C22480F, 0x08241ACF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x000000C1, 0x000B0779, 0xFFFFFFFF, 0x082418CF)
+RASTERIZER_ENTRY(0x00602439, 0x00045119, 0x000000C1, 0x000B0379, 0xFFFFFFFF, 0x0824180F)
+RASTERIZER_ENTRY(0x00602439, 0x00045119, 0x000000C1, 0x000B0779, 0xFFFFFFFF, 0x08241A0F)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x000000C1, 0x000B0779, 0x082410CF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00602439, 0x00045110, 0x000000C1, 0x000B0379, 0xFFFFFFFF, 0x0824180F)
+RASTERIZER_ENTRY(0x0060743A, 0x00045119, 0x000000C1, 0x000B0779, 0x0C22488F, 0x08241ACF)
+RASTERIZER_ENTRY(0x0060743A, 0x00045119, 0x000000C1, 0x000B0379, 0x0C22480F, 0x08241ACF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x000000C1, 0x000B0779, 0xFFFFFFFF, 0x082410CF)
+RASTERIZER_ENTRY(0x0060743A, 0x00045110, 0x000000C1, 0x000B0379, 0x0C22480F, 0x08241ACF)
+RASTERIZER_ENTRY(0x00602439, 0x00044110, 0x00000000, 0x000B0379, 0xFFFFFFFF, 0x0824100F)
+RASTERIZER_ENTRY(0x00602439, 0x00045119, 0x000000C1, 0x000B0779, 0xFFFFFFFF, 0x0824180F)
+RASTERIZER_ENTRY(0x0060743A, 0x00045110, 0x000000C1, 0x000B0779, 0x0C22480F, 0x08241ACF)
+RASTERIZER_ENTRY(0x00602439, 0x00045119, 0x000000C1, 0x000B0779, 0xFFFFFFFF, 0x0824100F)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x000000C1, 0x000B0779, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x0060743A, 0x00045110, 0x000000C1, 0x000B0779, 0x0C22408F, 0x08241ACF)
+RASTERIZER_ENTRY(0x00602439, 0x00044119, 0x00000000, 0x000B0379, 0xFFFFFFFF, 0x0824188F)
 
 /* gradius4 ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
-RASTERIZER_ENTRY( 0x00000005, 0x00005119, 0x00000000, 0x00030BFB, 0x08241AC7, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x0000303A, 0x00004119, 0x00000000, 0x00030BFB, 0x082410C7, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000005, 0x00005119, 0x00000000, 0x00030F7B, 0x08241A87, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x02422E12, 0x00005119, 0x00000000, 0x00030F7B, 0xFFFFFFFF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00582435, 0x00005119, 0x00000000, 0x00030F7B, 0x08241AC7, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000005, 0x00005119, 0x00000000, 0x00030F7B, 0x08241AC7, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000015, 0x00005119, 0x00000000, 0x00030F7B, 0x08241AC7, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000005, 0x00005119, 0x00000000, 0x00030FFB, 0x08241AC7, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00580021, 0x00005119, 0x00000000, 0x00030FFB, 0x08241AC7, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000005, 0x00005119, 0x00000000, 0x00030B7B, 0x08241A07, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x02420002, 0x00000009, 0x00000000, 0x00030F7B, 0xFFFFFFFF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01424A11, 0x00000009, 0x00000000, 0x00030F7B, 0x08241AC7, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000005, 0x00005119, 0x00000000, 0x00030BFB, 0x08241A47, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000005, 0x00005119, 0x00000000, 0x00030BFB, 0x08241A07, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000035, 0x00005119, 0x00000000, 0x00030F7B, 0x08241AC7, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000015, 0x00005119, 0x00000000, 0x00030F7B, 0x08241A87, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000005, 0x00001419, 0x00000000, 0x00030B7B, 0x08241A07, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000005, 0x00005119, 0x00000000, 0x00030B7B, 0x08241AC7, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01420021, 0x00000119, 0x00000000, 0x00030F7B, 0x08241AC7, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01420021, 0x00005119, 0x00000000, 0x00030F7B, 0x08241AC7, 0xFFFFFFFF )
+RASTERIZER_ENTRY(0x00000005, 0x00005119, 0x00000000, 0x00030BFB, 0x08241AC7, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x0000303A, 0x00004119, 0x00000000, 0x00030BFB, 0x082410C7, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000005, 0x00005119, 0x00000000, 0x00030F7B, 0x08241A87, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x02422E12, 0x00005119, 0x00000000, 0x00030F7B, 0xFFFFFFFF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00582435, 0x00005119, 0x00000000, 0x00030F7B, 0x08241AC7, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000005, 0x00005119, 0x00000000, 0x00030F7B, 0x08241AC7, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000015, 0x00005119, 0x00000000, 0x00030F7B, 0x08241AC7, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000005, 0x00005119, 0x00000000, 0x00030FFB, 0x08241AC7, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00580021, 0x00005119, 0x00000000, 0x00030FFB, 0x08241AC7, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000005, 0x00005119, 0x00000000, 0x00030B7B, 0x08241A07, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x02420002, 0x00000009, 0x00000000, 0x00030F7B, 0xFFFFFFFF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01424A11, 0x00000009, 0x00000000, 0x00030F7B, 0x08241AC7, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000005, 0x00005119, 0x00000000, 0x00030BFB, 0x08241A47, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000005, 0x00005119, 0x00000000, 0x00030BFB, 0x08241A07, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000035, 0x00005119, 0x00000000, 0x00030F7B, 0x08241AC7, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000015, 0x00005119, 0x00000000, 0x00030F7B, 0x08241A87, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000005, 0x00001419, 0x00000000, 0x00030B7B, 0x08241A07, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000005, 0x00005119, 0x00000000, 0x00030B7B, 0x08241AC7, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01420021, 0x00000119, 0x00000000, 0x00030F7B, 0x08241AC7, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01420021, 0x00005119, 0x00000000, 0x00030F7B, 0x08241AC7, 0xFFFFFFFF)
 
 /* gtfore06 ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
-RASTERIZER_ENTRY( 0x00482405, 0x00045119, 0x000000C1, 0x00010F79, 0x08241ACD, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002425, 0x00045119, 0x000000C1, 0x00010F79, 0x0C224A0D, 0x08241ACD )
-RASTERIZER_ENTRY( 0x00482405, 0x00045119, 0x000000C1, 0x00010F79, 0xFFFFFFFF, 0x08241ACD )
-RASTERIZER_ENTRY( 0x00002425, 0x00045110, 0x000000C1, 0x00010FF9, 0xFFFFFFFF, 0x08241ACD )
-RASTERIZER_ENTRY( 0x00002429, 0x00000000, 0x000000C1, 0x00010FF9, 0xFFFFFFFF, 0x08241A0F )
-RASTERIZER_ENTRY( 0x00002425, 0x00045119, 0x000000C1, 0x00010FF9, 0xFFFFFFFF, 0x08241ACD )
-RASTERIZER_ENTRY( 0x00002425, 0x00045119, 0x000000C1, 0x00010F79, 0x0C224A0D, 0x08241A0D )
-RASTERIZER_ENTRY( 0x00002425, 0x00045119, 0x00000000, 0x00010F79, 0x0C224A0D, 0x08241A0D )
-RASTERIZER_ENTRY( 0x00482405, 0x00045119, 0x000000C1, 0x00010FF9, 0x08241ACD, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482405, 0x00045119, 0x00000000, 0x00010FF9, 0x08241ACD, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002429, 0x00000000, 0x00000000, 0x00010FF9, 0xFFFFFFFF, 0x08241A0F )
-RASTERIZER_ENTRY( 0x00482405, 0x00045119, 0x00000000, 0x00010FF9, 0xFFFFFFFF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482405, 0x00045119, 0x000000C1, 0x00010FF9, 0xFFFFFFFF, 0x08241ACD )
+RASTERIZER_ENTRY(0x00482405, 0x00045119, 0x000000C1, 0x00010F79, 0x08241ACD, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002425, 0x00045119, 0x000000C1, 0x00010F79, 0x0C224A0D, 0x08241ACD)
+RASTERIZER_ENTRY(0x00482405, 0x00045119, 0x000000C1, 0x00010F79, 0xFFFFFFFF, 0x08241ACD)
+RASTERIZER_ENTRY(0x00002425, 0x00045110, 0x000000C1, 0x00010FF9, 0xFFFFFFFF, 0x08241ACD)
+RASTERIZER_ENTRY(0x00002429, 0x00000000, 0x000000C1, 0x00010FF9, 0xFFFFFFFF, 0x08241A0F)
+RASTERIZER_ENTRY(0x00002425, 0x00045119, 0x000000C1, 0x00010FF9, 0xFFFFFFFF, 0x08241ACD)
+RASTERIZER_ENTRY(0x00002425, 0x00045119, 0x000000C1, 0x00010F79, 0x0C224A0D, 0x08241A0D)
+RASTERIZER_ENTRY(0x00002425, 0x00045119, 0x00000000, 0x00010F79, 0x0C224A0D, 0x08241A0D)
+RASTERIZER_ENTRY(0x00482405, 0x00045119, 0x000000C1, 0x00010FF9, 0x08241ACD, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482405, 0x00045119, 0x00000000, 0x00010FF9, 0x08241ACD, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002429, 0x00000000, 0x00000000, 0x00010FF9, 0xFFFFFFFF, 0x08241A0F)
+RASTERIZER_ENTRY(0x00482405, 0x00045119, 0x00000000, 0x00010FF9, 0xFFFFFFFF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482405, 0x00045119, 0x000000C1, 0x00010FF9, 0xFFFFFFFF, 0x08241ACD)
 
 /* virtpool ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
-RASTERIZER_ENTRY( 0x00002421, 0x00000000, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002421, 0x00000000, 0x00000000, 0x000B07F9, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482405, 0x00045110, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482405, 0x00045110, 0x00000000, 0x000B0739, 0x08241A09, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002421, 0x00000000, 0x00000000, 0x000B073B, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482405, 0x00045110, 0x00000000, 0x000B073B, 0x08241A0F, 0xFFFFFFFF )
+RASTERIZER_ENTRY(0x00002421, 0x00000000, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002421, 0x00000000, 0x00000000, 0x000B07F9, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482405, 0x00045110, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482405, 0x00045110, 0x00000000, 0x000B0739, 0x08241A09, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002421, 0x00000000, 0x00000000, 0x000B073B, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482405, 0x00045110, 0x00000000, 0x000B073B, 0x08241A0F, 0xFFFFFFFF)
 
 /* roadburn ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
-RASTERIZER_ENTRY( 0x00602409, 0x00045119, 0x00000000, 0x000B0779, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00602409, 0x00045119, 0x00000000, 0x000B0779, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x082418CF )
-RASTERIZER_ENTRY( 0x00602409, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x0824100F )
-RASTERIZER_ENTRY( 0x00602409, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x0824180F )
-RASTERIZER_ENTRY( 0x00602409, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x082418CF )
-RASTERIZER_ENTRY( 0x00602409, 0x00045119, 0x00000000, 0x000B0779, 0x082418CF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00602409, 0x00045119, 0x00000000, 0x000B0779, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B0779, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B0779, 0x082410CF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B0779, 0x082418CF, 0xFFFFFFFF )
+RASTERIZER_ENTRY(0x00602409, 0x00045119, 0x00000000, 0x000B0779, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00602409, 0x00045119, 0x00000000, 0x000B0779, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x082418CF)
+RASTERIZER_ENTRY(0x00602409, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x0824100F)
+RASTERIZER_ENTRY(0x00602409, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x0824180F)
+RASTERIZER_ENTRY(0x00602409, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x082418CF)
+RASTERIZER_ENTRY(0x00602409, 0x00045119, 0x00000000, 0x000B0779, 0x082418CF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00602409, 0x00045119, 0x00000000, 0x000B0779, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x00000000, 0x000B0779, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x00000000, 0x000B0779, 0x082410CF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x00000000, 0x000B0779, 0x082418CF, 0xFFFFFFFF)
 
 /* cartfury ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
-RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x000000C1, 0x00030F39, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00420039, 0x00000000, 0x000000C1, 0x00030F39, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x0142A409, 0x00000000, 0x000000C1, 0x00030F3B, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000000, 0x00030F39, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00422439, 0x00000000, 0x000000C1, 0x00030F3B, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00582435, 0x00045110, 0x00000000, 0x00030BF9, 0x082410C9, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x0142A409, 0x00000000, 0x00000000, 0x00030B39, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00580035, 0x00045119, 0x000000C1, 0x00030B39, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x0142A409, 0x00000000, 0x00000000, 0x00030F3B, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00420039, 0x00000000, 0x00000000, 0x00030FF9, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00420039, 0x00000000, 0x00000000, 0x00030F3B, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00420039, 0x00000000, 0x000000C1, 0x00030F39, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000035, 0x00045110, 0x000000C1, 0x00030BF9, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00420039, 0x00000000, 0x00000000, 0x00030F3B, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00420039, 0x00000000, 0x00000000, 0x00030F39, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x0142A409, 0x00000000, 0x000000C1, 0x00030F3B, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x0042613A, 0x00000000, 0x000000C1, 0x00030FF9, 0xFFFFFFFF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00420039, 0x00000000, 0x000000C1, 0x00030FF9, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00420039, 0x00000000, 0x000000C1, 0x00030BF9, 0xFFFFFFFF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00582435, 0x00045110, 0x000000C1, 0x00030BF9, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x0142613A, 0x00045110, 0x000000C1, 0x00030BF9, 0xFFFFFFFF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00580035, 0x00045110, 0x000000C1, 0x00030B39, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x0142613A, 0x00045110, 0x00000000, 0x00030BF9, 0xFFFFFFFF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00582435, 0x00045110, 0x00000000, 0x00030BF9, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x0142A409, 0x00000000, 0x00000000, 0x00030F3B, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00582435, 0x00045110, 0x000000C1, 0x00030BF9, 0x082410C9, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00580035, 0x00045110, 0x000000C1, 0x00030BF9, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00420039, 0x00000000, 0x000000C1, 0x00030F3B, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x0042613A, 0x00000000, 0x00000000, 0x00030FF9, 0xFFFFFFFF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00420039, 0x00000000, 0x000000C1, 0x00030FF9, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00420039, 0x00000000, 0x00000000, 0x00030F39, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00580035, 0x00045119, 0x000000C1, 0x00030B39, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00582435, 0x00045110, 0x000000C1, 0x00030BF9, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01420019, 0x00045110, 0x00000000, 0x00030B39, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00582435, 0x00045110, 0x000000C1, 0x00030F39, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000035, 0x00045110, 0x000000C1, 0x00030BF9, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x0142A409, 0x00000000, 0x00000000, 0x00030F39, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00580035, 0x00045110, 0x00000000, 0x00030B39, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00422439, 0x00000000, 0x000000C1, 0x00030F3B, 0x08241ACF, 0xFFFFFFFF )
+RASTERIZER_ENTRY(0x00000035, 0x00045119, 0x000000C1, 0x00030F39, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00420039, 0x00000000, 0x000000C1, 0x00030F39, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x0142A409, 0x00000000, 0x000000C1, 0x00030F3B, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000035, 0x00045119, 0x00000000, 0x00030F39, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00422439, 0x00000000, 0x000000C1, 0x00030F3B, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00582435, 0x00045110, 0x00000000, 0x00030BF9, 0x082410C9, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x0142A409, 0x00000000, 0x00000000, 0x00030B39, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00580035, 0x00045119, 0x000000C1, 0x00030B39, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x0142A409, 0x00000000, 0x00000000, 0x00030F3B, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00420039, 0x00000000, 0x00000000, 0x00030FF9, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00420039, 0x00000000, 0x00000000, 0x00030F3B, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00420039, 0x00000000, 0x000000C1, 0x00030F39, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000035, 0x00045110, 0x000000C1, 0x00030BF9, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00420039, 0x00000000, 0x00000000, 0x00030F3B, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00420039, 0x00000000, 0x00000000, 0x00030F39, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x0142A409, 0x00000000, 0x000000C1, 0x00030F3B, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x0042613A, 0x00000000, 0x000000C1, 0x00030FF9, 0xFFFFFFFF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00420039, 0x00000000, 0x000000C1, 0x00030FF9, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00420039, 0x00000000, 0x000000C1, 0x00030BF9, 0xFFFFFFFF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00582435, 0x00045110, 0x000000C1, 0x00030BF9, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x0142613A, 0x00045110, 0x000000C1, 0x00030BF9, 0xFFFFFFFF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00580035, 0x00045110, 0x000000C1, 0x00030B39, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x0142613A, 0x00045110, 0x00000000, 0x00030BF9, 0xFFFFFFFF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00582435, 0x00045110, 0x00000000, 0x00030BF9, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x0142A409, 0x00000000, 0x00000000, 0x00030F3B, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00582435, 0x00045110, 0x000000C1, 0x00030BF9, 0x082410C9, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00580035, 0x00045110, 0x000000C1, 0x00030BF9, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00420039, 0x00000000, 0x000000C1, 0x00030F3B, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x0042613A, 0x00000000, 0x00000000, 0x00030FF9, 0xFFFFFFFF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00420039, 0x00000000, 0x000000C1, 0x00030FF9, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00420039, 0x00000000, 0x00000000, 0x00030F39, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00580035, 0x00045119, 0x000000C1, 0x00030B39, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00582435, 0x00045110, 0x000000C1, 0x00030BF9, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01420019, 0x00045110, 0x00000000, 0x00030B39, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00582435, 0x00045110, 0x000000C1, 0x00030F39, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000035, 0x00045110, 0x000000C1, 0x00030BF9, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x0142A409, 0x00000000, 0x00000000, 0x00030F39, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00580035, 0x00045110, 0x00000000, 0x00030B39, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00422439, 0x00000000, 0x000000C1, 0x00030F3B, 0x08241ACF, 0xFFFFFFFF)
 
 /* warfa ------> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
-RASTERIZER_ENTRY( 0x00602439, 0x00045119, 0x000000C1, 0x000B0779, 0x0C22400F, 0x08241ACF )
-RASTERIZER_ENTRY( 0x00602419, 0x00045119, 0x000000C1, 0x000B0779, 0x0C22400F, 0x08241A0F )
-RASTERIZER_ENTRY( 0x00602C19, 0x00045119, 0x000000C1, 0x000B0779, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00602C19, 0x00045119, 0x000000C1, 0x000B0779, 0xFFFFFFFF, 0x0824180F )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B0779, 0x104008CF, 0x082418CF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x000000C1, 0x000B0779, 0x10400ACF, 0x082418CF )
-RASTERIZER_ENTRY( 0x00602439, 0x00045119, 0x000000C1, 0x000B0779, 0x0C22480F, 0x08241ACF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x000000C1, 0x000B0779, 0x104000CF, 0x082418CF )
-RASTERIZER_ENTRY( 0x00602C19, 0x00045119, 0x000000C1, 0x000B0779, 0xFFFFFFFF, 0x0824100F )
-RASTERIZER_ENTRY( 0x00602439, 0x00044119, 0x000000C1, 0x000B0779, 0x0582480F, 0x0824180F )
-RASTERIZER_ENTRY( 0x00602C09, 0x00045119, 0x000000C1, 0x000B0779, 0x0482400F, 0x08241ACF )
+RASTERIZER_ENTRY(0x00602439, 0x00045119, 0x000000C1, 0x000B0779, 0x0C22400F, 0x08241ACF)
+RASTERIZER_ENTRY(0x00602419, 0x00045119, 0x000000C1, 0x000B0779, 0x0C22400F, 0x08241A0F)
+RASTERIZER_ENTRY(0x00602C19, 0x00045119, 0x000000C1, 0x000B0779, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00602C19, 0x00045119, 0x000000C1, 0x000B0779, 0xFFFFFFFF, 0x0824180F)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x00000000, 0x000B0779, 0x104008CF, 0x082418CF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x000000C1, 0x000B0779, 0x10400ACF, 0x082418CF)
+RASTERIZER_ENTRY(0x00602439, 0x00045119, 0x000000C1, 0x000B0779, 0x0C22480F, 0x08241ACF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x000000C1, 0x000B0779, 0x104000CF, 0x082418CF)
+RASTERIZER_ENTRY(0x00602C19, 0x00045119, 0x000000C1, 0x000B0779, 0xFFFFFFFF, 0x0824100F)
+RASTERIZER_ENTRY(0x00602439, 0x00044119, 0x000000C1, 0x000B0779, 0x0582480F, 0x0824180F)
+RASTERIZER_ENTRY(0x00602C09, 0x00045119, 0x000000C1, 0x000B0779, 0x0482400F, 0x08241ACF)
 
 /* sf2049se ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
-RASTERIZER_ENTRY( 0x00602409, 0x00045119, 0x000000C1, 0x000B0779, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482405, 0x00045119, 0x000000C1, 0x000B0379, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00602409, 0x00045119, 0x000000C1, 0x000B0779, 0xFFFFFFFF, 0x0824100F )
-RASTERIZER_ENTRY( 0x00482405, 0x00045119, 0x000000C1, 0x000B0379, 0x082410CF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00602409, 0x00045119, 0x000000C1, 0x000B0779, 0x0A452A0F, 0x0E47200F )
-RASTERIZER_ENTRY( 0x00602409, 0x00045119, 0x000000C1, 0x000B0779, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045117, 0x000000C1, 0x000B0339, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00602409, 0x00045119, 0x000000C1, 0x000B0779, 0x082418CF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00602401, 0x00045119, 0x000000C1, 0x00030279, 0x082418CF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x000000C1, 0x000B0339, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00602409, 0x00045119, 0x000000C1, 0x000B0779, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482405, 0x00045119, 0x000000C1, 0x000B0379, 0x082418CF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482405, 0x00045119, 0x000000C1, 0x000B0379, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00602409, 0x00045119, 0x000000C1, 0x000B0779, 0x0824188F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482405, 0x00045119, 0x00000000, 0x000B0379, 0x0824180F, 0xFFFFFFFF )
+RASTERIZER_ENTRY(0x00602409, 0x00045119, 0x000000C1, 0x000B0779, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482405, 0x00045119, 0x000000C1, 0x000B0379, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00602409, 0x00045119, 0x000000C1, 0x000B0779, 0xFFFFFFFF, 0x0824100F)
+RASTERIZER_ENTRY(0x00482405, 0x00045119, 0x000000C1, 0x000B0379, 0x082410CF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00602409, 0x00045119, 0x000000C1, 0x000B0779, 0x0A452A0F, 0x0E47200F)
+RASTERIZER_ENTRY(0x00602409, 0x00045119, 0x000000C1, 0x000B0779, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00045117, 0x000000C1, 0x000B0339, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00602409, 0x00045119, 0x000000C1, 0x000B0779, 0x082418CF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00602401, 0x00045119, 0x000000C1, 0x00030279, 0x082418CF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x000000C1, 0x000B0339, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00602409, 0x00045119, 0x000000C1, 0x000B0779, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482405, 0x00045119, 0x000000C1, 0x000B0379, 0x082418CF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482405, 0x00045119, 0x000000C1, 0x000B0379, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00602409, 0x00045119, 0x000000C1, 0x000B0779, 0x0824188F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482405, 0x00045119, 0x00000000, 0x000B0379, 0x0824180F, 0xFFFFFFFF)
 
 /* sf2049 playback: common modes previously handled by generic rasterizers. */
-RASTERIZER_ENTRY( 0x00482405,  0x00045119, 0x000000C1, 0x000B03F9, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482405,  0x00045119, 0x000000C1, 0x000B03F9, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482405,  0x00045119, 0x000000C1, 0x000B03F9, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00602401,  0x00045119, 0x000000C1, 0x000B0379, 0x082418CF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00602401,  0x00045119, 0x000000C1, 0x000B0379, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00602401,  0x00045119, 0x000000C1, 0x000B0379, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00602401,  0x00045119, 0x000000C1, 0x000B0379, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482405,  0x00045119, 0x00000000, 0x000B0379, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482405,  0x00045119, 0x000000C1, 0x000B03F9, 0x082418CF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00602409,  0x00045119, 0x000000C1, 0x000B0779, 0xFFFFFFFF, 0x0824180F )
-RASTERIZER_ENTRY( 0x00000030,  0x00045119, 0x000000C1, 0x000B0379, 0xFFFFFFFF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00602401,  0x00045119, 0x000000C1, 0x000B0379, 0x082410CF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00000030,  0x00045119, 0x000000C1, 0x000B03F9, 0xFFFFFFFF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482435,  0x00045119, 0x000000C1, 0x000B0779, 0x082418CF, 0xFFFFFFFF )
+RASTERIZER_ENTRY(0x00482405, 0x00045119, 0x000000C1, 0x000B03F9, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482405, 0x00045119, 0x000000C1, 0x000B03F9, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482405, 0x00045119, 0x000000C1, 0x000B03F9, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00602401, 0x00045119, 0x000000C1, 0x000B0379, 0x082418CF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00602401, 0x00045119, 0x000000C1, 0x000B0379, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00602401, 0x00045119, 0x000000C1, 0x000B0379, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00602401, 0x00045119, 0x000000C1, 0x000B0379, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482405, 0x00045119, 0x00000000, 0x000B0379, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482405, 0x00045119, 0x000000C1, 0x000B03F9, 0x082418CF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00602409, 0x00045119, 0x000000C1, 0x000B0779, 0xFFFFFFFF, 0x0824180F)
+RASTERIZER_ENTRY(0x00000030, 0x00045119, 0x000000C1, 0x000B0379, 0xFFFFFFFF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00602401, 0x00045119, 0x000000C1, 0x000B0379, 0x082410CF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00000030, 0x00045119, 0x000000C1, 0x000B03F9, 0xFFFFFFFF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482435, 0x00045119, 0x000000C1, 0x000B0779, 0x082418CF, 0xFFFFFFFF)
 
 /* nbapbp -----> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
-RASTERIZER_ENTRY( 0x00424219, 0x00000000, 0x00000001, 0x00030B7B, 0x08241AC7, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002809, 0x00004110, 0x00000001, 0x00030FFB, 0x08241AC7, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00424219, 0x00000000, 0x00000001, 0x00030F7B, 0x08241AC7, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x0200421A, 0x00001510, 0x00000001, 0x00030F7B, 0xFFFFFFFF, 0xFFFFFFFF )
+RASTERIZER_ENTRY(0x00424219, 0x00000000, 0x00000001, 0x00030B7B, 0x08241AC7, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002809, 0x00004110, 0x00000001, 0x00030FFB, 0x08241AC7, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00424219, 0x00000000, 0x00000001, 0x00030F7B, 0x08241AC7, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x0200421A, 0x00001510, 0x00000001, 0x00030F7B, 0xFFFFFFFF, 0xFFFFFFFF)
 
 /* hangplt ----> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
-RASTERIZER_ENTRY( 0x02426E11, 0x00000000, 0x00000001, 0x00030F7B, 0xFFFFFFFF, 0x08241087 )
-RASTERIZER_ENTRY( 0x02426E11, 0x00000000, 0x00000001, 0x00030F7B, 0xFFFFFFFF, 0x08241007 )
-RASTERIZER_ENTRY( 0x02426E11, 0x00000000, 0x00000001, 0x00030F7B, 0xFFFFFFFF, 0x082410C7 )
-RASTERIZER_ENTRY( 0x02426E11, 0x00000000, 0x00000001, 0x00030F7B, 0xFFFFFFFF, 0x08241047 )
-RASTERIZER_ENTRY( 0x02000019, 0x00001510, 0x00000001, 0x00030F7B, 0x082410C1, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x02426E11, 0x00000000, 0x00000001, 0x00030F7B, 0x082410C7, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x02426E11, 0x00000000, 0x00000021, 0x00030F7B, 0x08241007, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x02422C12, 0x00000000, 0x00000000, 0x00030F7B, 0xFFFFFFFF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x02426E11, 0x00000000, 0x00000021, 0x00030F7B, 0xFFFFFFFF, 0x082410C7 )
-RASTERIZER_ENTRY( 0x02426E11, 0x00000000, 0x00000001, 0x00030F7B, 0x08241087, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x02426E11, 0x00000000, 0x00000000, 0x00030F7B, 0x08241007, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x02426E11, 0x00000000, 0x00000000, 0x00030F7B, 0x082410C7, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x02424211, 0x00000000, 0x00000001, 0x00030F7B, 0xFFFFFFFF, 0x082410C7 )
-RASTERIZER_ENTRY( 0x02424211, 0x00000000, 0x00000001, 0x00030F7B, 0x082410C7, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x02426E11, 0x00000000, 0x00000001, 0x00030F7B, 0x08241007, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x02422C12, 0x00000000, 0x00000001, 0x00030F7B, 0xFFFFFFFF, 0xFFFFFFFF )
+RASTERIZER_ENTRY(0x02426E11, 0x00000000, 0x00000001, 0x00030F7B, 0xFFFFFFFF, 0x08241087)
+RASTERIZER_ENTRY(0x02426E11, 0x00000000, 0x00000001, 0x00030F7B, 0xFFFFFFFF, 0x08241007)
+RASTERIZER_ENTRY(0x02426E11, 0x00000000, 0x00000001, 0x00030F7B, 0xFFFFFFFF, 0x082410C7)
+RASTERIZER_ENTRY(0x02426E11, 0x00000000, 0x00000001, 0x00030F7B, 0xFFFFFFFF, 0x08241047)
+RASTERIZER_ENTRY(0x02000019, 0x00001510, 0x00000001, 0x00030F7B, 0x082410C1, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x02426E11, 0x00000000, 0x00000001, 0x00030F7B, 0x082410C7, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x02426E11, 0x00000000, 0x00000021, 0x00030F7B, 0x08241007, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x02422C12, 0x00000000, 0x00000000, 0x00030F7B, 0xFFFFFFFF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x02426E11, 0x00000000, 0x00000021, 0x00030F7B, 0xFFFFFFFF, 0x082410C7)
+RASTERIZER_ENTRY(0x02426E11, 0x00000000, 0x00000001, 0x00030F7B, 0x08241087, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x02426E11, 0x00000000, 0x00000000, 0x00030F7B, 0x08241007, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x02426E11, 0x00000000, 0x00000000, 0x00030F7B, 0x082410C7, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x02424211, 0x00000000, 0x00000001, 0x00030F7B, 0xFFFFFFFF, 0x082410C7)
+RASTERIZER_ENTRY(0x02424211, 0x00000000, 0x00000001, 0x00030F7B, 0x082410C7, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x02426E11, 0x00000000, 0x00000001, 0x00030F7B, 0x08241007, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x02422C12, 0x00000000, 0x00000001, 0x00030F7B, 0xFFFFFFFF, 0xFFFFFFFF)
 
 /* nbashowt ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
-RASTERIZER_ENTRY( 0x00002435, 0x00045119, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00582C35, 0x00045110, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002C35, 0x00045119, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002C35, 0x00045119, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002C35, 0x00044110, 0x00000000, 0x000A0321, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01422439, 0x00044119, 0x00000000, 0x000A0321, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002C35, 0x00045110, 0x00000000, 0x000A0321, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002C35, 0x00045119, 0x00000000, 0x000B0799, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00582435, 0x00045110, 0x00000000, 0x000B0739, 0x08241AC9, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00582435, 0x00045110, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01424039, 0x00045110, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00004035, 0x00045119, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01424039, 0x00045110, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00586535, 0x0004411D, 0x00000000, 0x000B0779, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01422C39, 0x00045110, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00002C35, 0x00044119, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
+RASTERIZER_ENTRY(0x00002435, 0x00045119, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00582C35, 0x00045110, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002C35, 0x00045119, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002C35, 0x00045119, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002C35, 0x00044110, 0x00000000, 0x000A0321, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01422439, 0x00044119, 0x00000000, 0x000A0321, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002C35, 0x00045110, 0x00000000, 0x000A0321, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002C35, 0x00045119, 0x00000000, 0x000B0799, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00582435, 0x00045110, 0x00000000, 0x000B0739, 0x08241AC9, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00582435, 0x00045110, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01424039, 0x00045110, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00004035, 0x00045119, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01424039, 0x00045110, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00586535, 0x0004411D, 0x00000000, 0x000B0779, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01422C39, 0x00045110, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00002C35, 0x00044119, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF)
 
 /* sf2049 -----> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
-RASTERIZER_ENTRY( 0x00482405, 0x00045119, 0x00000000, 0x000B0779, 0x082418CF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00602401, 0x00045119, 0x000000C1, 0x00030279, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00602409, 0x00045119, 0x000000C1, 0x000B0779, 0x0A452A0F, 0x0E472ACF )
-RASTERIZER_ENTRY( 0x00602409, 0x00045119, 0x000000C1, 0x000B0779, 0x082410CF, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00602401, 0x00045119, 0x000000C1, 0x00030279, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00602409, 0x00045119, 0x000000C1, 0x000B0379, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00482405, 0x00045119, 0x000000C1, 0x000B0379, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00602409, 0x00045119, 0x000000C1, 0x000B0779, 0x0A452A0F, 0x0E4720CF )
+RASTERIZER_ENTRY(0x00482405, 0x00045119, 0x00000000, 0x000B0779, 0x082418CF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00602401, 0x00045119, 0x000000C1, 0x00030279, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00602409, 0x00045119, 0x000000C1, 0x000B0779, 0x0A452A0F, 0x0E472ACF)
+RASTERIZER_ENTRY(0x00602409, 0x00045119, 0x000000C1, 0x000B0779, 0x082410CF, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00602401, 0x00045119, 0x000000C1, 0x00030279, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00602409, 0x00045119, 0x000000C1, 0x000B0379, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00482405, 0x00045119, 0x000000C1, 0x000B0379, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00602409, 0x00045119, 0x000000C1, 0x000B0779, 0x0A452A0F, 0x0E4720CF)
 
 /* tenthdeg ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
-RASTERIZER_ENTRY( 0x00006C15, 0x00045419, 0x00000000, 0x000B0739, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00006C15, 0x00045419, 0x00000000, 0x000B07F9, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00006C05, 0x00045419, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x01044035, 0x00045419, 0x00000000, 0x000B07F9, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00006C05, 0x00045419, 0x00000000, 0x000B07F9, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00006C15, 0x00045419, 0x00000000, 0x000B0739, 0x0824180F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00006C05, 0x00045419, 0x00000000, 0x000B0739, 0xFFFFFFFF, 0x04041000 )
-RASTERIZER_ENTRY( 0x00006C05, 0x00045419, 0x00000000, 0x000B0739, 0x0824100F, 0xFFFFFFFF )
-RASTERIZER_ENTRY( 0x00006136, 0x00005119, 0x00000000, 0x000B07F9, 0x0824180F, 0xFFFFFFFF )
+RASTERIZER_ENTRY(0x00006C15, 0x00045419, 0x00000000, 0x000B0739, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00006C15, 0x00045419, 0x00000000, 0x000B07F9, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00006C05, 0x00045419, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x01044035, 0x00045419, 0x00000000, 0x000B07F9, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00006C05, 0x00045419, 0x00000000, 0x000B07F9, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00006C15, 0x00045419, 0x00000000, 0x000B0739, 0x0824180F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00006C05, 0x00045419, 0x00000000, 0x000B0739, 0xFFFFFFFF, 0x04041000)
+RASTERIZER_ENTRY(0x00006C05, 0x00045419, 0x00000000, 0x000B0739, 0x0824100F, 0xFFFFFFFF)
+RASTERIZER_ENTRY(0x00006136, 0x00005119, 0x00000000, 0x000B07F9, 0x0824180F, 0xFFFFFFFF)
 
 #endif
+

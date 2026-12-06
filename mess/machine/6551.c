@@ -6,8 +6,7 @@
 static void acia_6551_receive_char(unsigned char ch);
 static void acia_6551_refresh_ints(void);
 
-struct acia6551
-{
+struct acia6551 {
 	unsigned char transmit_data_register;
 	unsigned char receive_data_register;
 	unsigned char status_register;
@@ -15,22 +14,21 @@ struct acia6551
 	unsigned char control_register;
 
 	/* internal baud rate timer */
-	void	*timer;
+	void* timer;
 	/* callback for internal baud rate timer */
 	void (*acia_updated_callback)(int id, unsigned long State);
 
-	void	(*irq_callback)(int);
+	void (*irq_callback)(int);
 
 	struct data_form data_form;
 
 	/* receive register */
-	struct serial_receive_register	receive_reg;
+	struct serial_receive_register receive_reg;
 	/* transmit register */
 	struct serial_transmit_register transmit_reg;
 
 	struct serial_connection connection;
 };
-
 
 static struct acia6551 acia;
 
@@ -50,36 +48,31 @@ static void acia_6551_in_callback(int id, unsigned long state)
 	acia.connection.input_state = state;
 }
 
-
-static void	acia_6551_timer_callback(int id)
+static void acia_6551_timer_callback(int id)
 {
 	/* get bit received from other side and update receive register */
 	receive_register_update_bit(&acia.receive_reg, get_in_data_bit(acia.connection.input_state));
-	
-	if (acia.receive_reg.flags & RECEIVE_REGISTER_FULL)
-	{
+
+	if (acia.receive_reg.flags & RECEIVE_REGISTER_FULL) {
 		receive_register_extract(&acia.receive_reg, &acia.data_form);
 		acia_6551_receive_char(acia.receive_reg.byte_received);
 	}
 
 	/* transmit register full? */
-	if ((acia.status_register & (1<<4))==0)
-	{
+	if ((acia.status_register & (1 << 4)) == 0) {
 		/* if transmit reg is empty */
-		if (acia.transmit_reg.flags & TRANSMIT_REGISTER_EMPTY)
-		{
+		if (acia.transmit_reg.flags & TRANSMIT_REGISTER_EMPTY) {
 			/* set it up */
 			transmit_register_setup(&acia.transmit_reg, &acia.data_form, acia.transmit_data_register);
 			/* acia transmit reg now empty */
-			acia.status_register |=(1<<4);
+			acia.status_register |= (1 << 4);
 			/* and refresh ints */
 			acia_6551_refresh_ints();
 		}
 	}
-	
+
 	/* if transmit is not empty... transmit data */
-	if ((acia.transmit_reg.flags & TRANSMIT_REGISTER_EMPTY)==0)
-	{
+	if ((acia.transmit_reg.flags & TRANSMIT_REGISTER_EMPTY) == 0) {
 		transmit_register_send_bit(&acia.transmit_reg, &acia.connection);
 	}
 }
@@ -90,7 +83,7 @@ void acia_6551_init(void)
 
 	memset(&acia, 0, sizeof(struct acia6551));
 	/* transmit data reg is empty */
-	acia.status_register |= (1<<4);
+	acia.status_register |= (1 << 4);
 	acia.timer = timer_alloc(acia_6551_timer_callback);
 
 	serial_connection_init(&acia.connection);
@@ -118,66 +111,60 @@ static void acia_6551_refresh_ints(void)
 
 	/* receive interrupts */
 
-	/* receive data register full? */ 
-	if (acia.status_register & (1<<3))
-	{
+	/* receive data register full? */
+	if (acia.status_register & (1 << 3)) {
 		/* receiver interrupt enable? */
-		if ((acia.command_register & (1<<1))==0)
-		{
+		if ((acia.command_register & (1 << 1)) == 0) {
 			/* trigger a interrupt */
 			interrupt_state = 1;
 		}
 	}
 
 	/* set state of irq bit in status register */
-	acia.status_register &= ~(1<<7);
+	acia.status_register &= ~(1 << 7);
 
-	if (interrupt_state)
-	{
-		acia.status_register |=(1<<7);
+	if (interrupt_state) {
+		acia.status_register |= (1 << 7);
 	}
 
 	if (acia.irq_callback)
-        acia.irq_callback(interrupt_state);
+		acia.irq_callback(interrupt_state);
 }
-
 
 static void acia_6551_receive_char(unsigned char ch)
 {
 	/* receive register full? */
-	if (acia.status_register & (1<<3))
-	{
+	if (acia.status_register & (1 << 3)) {
 		/* set overrun error */
-		acia.status_register |= (1<<2);
+		acia.status_register |= (1 << 2);
 		return;
 	}
 
 	/* set new byte */
 	acia.receive_data_register = ch;
 	/* receive register is full */
-	acia.status_register |= (1<<3);
+	acia.status_register |= (1 << 3);
 	/* update ints */
 	acia_6551_refresh_ints();
 }
 
- READ8_HANDLER(acia_6551_r)
+READ8_HANDLER(acia_6551_r)
 {
 	unsigned char data;
 
 	data = 0x0ff;
-	switch (offset & 0x03)
+	switch (offset & 0x03) {
+	case 0 :
 	{
-		case 0:
-		{
-			/* clear parity error, framing error and overrun error */
-			/* when read of data reigster is done */
-			acia.status_register &=~((1<<0) | (1<<1) | (1<<2));
-			/* clear receive data register full flag */
-			acia.status_register &=~(1<<3);
-			/* return data */
-			data = acia.receive_data_register;
-		}
-		break;
+		/* clear parity error, framing error and overrun error */
+		/* when read of data reigster is done */
+		acia.status_register &= ~((1 << 0) | (1 << 1) | (1 << 2));
+		/* clear receive data register full flag */
+		acia.status_register &= ~(1 << 3);
+		/* return data */
+		data = acia.receive_data_register;
+	}
+	break;
 
 	/*
 	 * Status                    cleared by
@@ -190,73 +177,67 @@ static void acia_6551_receive_char(unsigned char ch)
 	 * b6  DSR (0: DSR low, 1: DCD high) Not resettable, reflects DSR state
 	 * b7  IRQ (0: no int., 1: interrupt)  Read Status Register
 	 */
-		case 1:
-        {
-            data = acia.status_register;
-			/* clear interrupt */
-			acia.status_register &= ~(1<<7);
-		}
-        break;
+	case 1 :
+	{
+		data = acia.status_register;
+		/* clear interrupt */
+		acia.status_register &= ~(1 << 7);
+	}
+	break;
 
-        case 2:
-			data = acia.command_register;
-			break;
+	case 2 :
+		data = acia.command_register;
+		break;
 
-		case 3:
-			data = acia.control_register;
-			break;
+	case 3 :
+		data = acia.control_register;
+		break;
 
-		default:
-			break;
+	default :
+		break;
 	}
 
-	logerror("6551 R %04x %02x\n",offset & 0x03,data);
+	logerror("6551 R %04x %02x\n", offset & 0x03, data);
 
 	return data;
 }
 
 static void acia_6551_update_data_form(void)
 {
-	acia.data_form.word_length = 8-((acia.control_register>>5) & 0x03);
-	acia.data_form.stop_bit_count = (acia.control_register>>7)+1;
+	acia.data_form.word_length = 8 - ((acia.control_register >> 5) & 0x03);
+	acia.data_form.stop_bit_count = (acia.control_register >> 7) + 1;
 
-	if (acia.command_register & (1<<5))
-	{
+	if (acia.command_register & (1 << 5)) {
 		acia.data_form.parity = SERIAL_PARITY_ODD;
-	}
-	else
-	{
+	} else {
 		acia.data_form.parity = SERIAL_PARITY_NONE;
 	}
 
 	receive_register_setup(&acia.receive_reg, &acia.data_form);
 }
 
-
 WRITE8_HANDLER(acia_6551_w)
 {
-	logerror("6551 W %04x %02x\n",offset & 0x03, data);
+	logerror("6551 W %04x %02x\n", offset & 0x03, data);
 
-	switch (offset & 0x03)
+	switch (offset & 0x03) {
+	case 0 :
 	{
-		case 0:
-		{
-			/* clear transmit data register empty */
-			acia.status_register &= ~(1<<4);
-			/* store byte */
-			acia.transmit_data_register = data;
+		/* clear transmit data register empty */
+		acia.status_register &= ~(1 << 4);
+		/* store byte */
+		acia.transmit_data_register = data;
 
-		}
-		break;
+	}
+	break;
 
-		case 1:
-		{
-			/* telstrat writes 0x07f! */		
-		}
-		break;
+	case 1 :
+	{
+		/* telstrat writes 0x07f! */
+	}
+	break;
 
-
-		/*
+	/*
 		 * Command Register:
 		 *
 		 * b0  Data Terminal Ready
@@ -284,42 +265,40 @@ WRITE8_HANDLER(acia_6551_w)
 		 *     11 : space parity bit transmitted, parity check disabled
 		 */
 
-		case 2:
+	case 2 :
+	{
+		acia.command_register = data;
+
+		/* update state of dtr */
+		acia.connection.State &= ~SERIAL_STATE_DTR;
+		if (acia.command_register & (1 << 0)) {
+			acia.connection.State |= SERIAL_STATE_DTR;
+		}
+
+		/* update state of rts */
+		switch ((acia.command_register >> 2) & 0x03) {
+		case 0 :
 		{
-			acia.command_register = data;
-
-			/* update state of dtr */
-			acia.connection.State &=~SERIAL_STATE_DTR;
-			if (acia.command_register & (1<<0))
-			{
-				acia.connection.State |=SERIAL_STATE_DTR;
-			}
-
-			/* update state of rts */
-			switch ((acia.command_register>>2) & 0x03)
-			{
-				case 0:
-				{
-					acia.connection.State &=~SERIAL_STATE_RTS;
-				}
-				break;
-				
-				case 1:
-				case 2:
-				case 3:
-				{
-					acia.connection.State |=SERIAL_STATE_RTS;
-				}
-				break;
-			}
-
-			serial_connection_out(&acia.connection);
-
-			acia_6551_update_data_form();
+			acia.connection.State &= ~SERIAL_STATE_RTS;
 		}
 		break;
 
-		/*
+		case 1 :
+		case 2 :
+		case 3 :
+		{
+			acia.connection.State |= SERIAL_STATE_RTS;
+		}
+		break;
+		}
+
+		serial_connection_out(&acia.connection);
+
+		acia_6551_update_data_form();
+	}
+	break;
+
+	/*
 		 * Control register:
 		 *
 		 * b3-b0   baud rate generator:
@@ -353,142 +332,137 @@ WRITE8_HANDLER(acia_6551_w)
 		 *         (1 stop bit if parity and word length = 8)
 		 *         (1 1/2 stop bits if word length = 5 and no parity)
 		 */
-		case 3:
-		{
-			unsigned char previous_control_register;
+	case 3 :
+	{
+		unsigned char previous_control_register;
 
-            previous_control_register = acia.control_register;
-	
-            if (((previous_control_register^data) & 0x07)!=0)
-			{
-				int rate;
+		previous_control_register = acia.control_register;
 
-                rate = data & 0x07;
+		if (((previous_control_register ^ data) & 0x07) != 0) {
+			int rate;
 
-				/* baud rate changed? */
-				timer_reset(acia.timer, TIME_NEVER);
+			rate = data & 0x07;
 
-				if (rate==0)
+			/* baud rate changed? */
+			timer_reset(acia.timer, TIME_NEVER);
+
+			if (rate == 0) {
+				/* 16x external clock */
+				logerror("6551: external clock not supported!\n");
+			} else {
+				int baud_rate;
+
+				switch (rate) {
+
+				default :
+				case 1 :
 				{
-					/* 16x external clock */
-					logerror("6551: external clock not supported!\n");
+					baud_rate = 50;
 				}
-				else
+				break;
+
+				case 2 :
 				{
-					int baud_rate;
-
-					switch (rate)
-					{
-						
-						default:
-						case 1:
-						{
-							baud_rate = 50;
-						}
-						break;
-						
-						case 2:
-						{
-							baud_rate = 75;
-						}
-						break;
-
-						case 3:
-						{
-							baud_rate = 110;
-						}
-						break;
-
-						case 4:
-						{
-							baud_rate = 135;
-						}
-						break;
-						
-						case 5:
-						{
-							baud_rate = 150;
-						}
-						break;						
-						
-						case 6:
-						{
-							baud_rate = 300;
-						}
-						break;
-
-						case 7:
-						{
-							baud_rate = 600;
-						}
-						break;	
-						
-						case 8:
-						{
-							baud_rate = 1200;
-						}
-						break;						
-						
-						case 9:
-						{
-							baud_rate = 1800;
-						}
-						break;						
-						
-						case 10:
-						{
-							baud_rate = 2400;
-						}
-						break;
-
-						case 11:
-						{
-							baud_rate = 3600;
-						}
-						break;
-						
-						case 12:
-						{
-							baud_rate = 4800;
-						}
-						break;
-			
-						case 13:
-						{
-							baud_rate = 7200;
-						}
-						break;
-			
-						case 14:
-						{
-							baud_rate = 9600;
-						}
-						break;
-			
-						case 15:
-						{
-							baud_rate = 19200;
-						}
-						break;
-					}
-
-					timer_adjust(acia.timer, 0, 0, TIME_IN_HZ(baud_rate));
+					baud_rate = 75;
 				}
+				break;
+
+				case 3 :
+				{
+					baud_rate = 110;
+				}
+				break;
+
+				case 4 :
+				{
+					baud_rate = 135;
+				}
+				break;
+
+				case 5 :
+				{
+					baud_rate = 150;
+				}
+				break;
+
+				case 6 :
+				{
+					baud_rate = 300;
+				}
+				break;
+
+				case 7 :
+				{
+					baud_rate = 600;
+				}
+				break;
+
+				case 8 :
+				{
+					baud_rate = 1200;
+				}
+				break;
+
+				case 9 :
+				{
+					baud_rate = 1800;
+				}
+				break;
+
+				case 10 :
+				{
+					baud_rate = 2400;
+				}
+				break;
+
+				case 11 :
+				{
+					baud_rate = 3600;
+				}
+				break;
+
+				case 12 :
+				{
+					baud_rate = 4800;
+				}
+				break;
+
+				case 13 :
+				{
+					baud_rate = 7200;
+				}
+				break;
+
+				case 14 :
+				{
+					baud_rate = 9600;
+				}
+				break;
+
+				case 15 :
+				{
+					baud_rate = 19200;
+				}
+				break;
+				}
+
+				timer_adjust(acia.timer, 0, 0, TIME_IN_HZ(baud_rate));
 			}
-
-			acia.control_register = data;
-			acia_6551_update_data_form();
 		}
-		break;
 
-		default:
-			break;
+		acia.control_register = data;
+		acia_6551_update_data_form();
+	}
+	break;
+
+	default :
+		break;
 	}
 
 }
 
-
-void acia_6551_connect_to_serial_device(mess_image *image)
+void acia_6551_connect_to_serial_device(mess_image* image)
 {
 	serial_device_connect(image, &acia.connection);
 }
+

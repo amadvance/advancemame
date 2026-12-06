@@ -35,34 +35,31 @@
  *
  * 7*6*8 = 336 gives a 9.286kHz sample rate and matches the samples from the Sega boards.
  */
-#define CLOCK_DIVIDER (7*6*8)
+#define CLOCK_DIVIDER (7 * 6 * 8)
 
-struct sp0250
-{
+struct sp0250 {
 	INT16 amp;
 	UINT8 pitch;
 	UINT8 repeat;
 	int pcount, rcount;
 	int playing;
 	UINT32 RNG;
-	sound_stream * stream;
+	sound_stream* stream;
 	int voiced;
 	UINT8 fifo[15];
 	int fifo_pos;
 
 	void (*drq)(int state);
 
-	struct
-	{
+	struct {
 		INT16 F, B;
 		INT16 z1, z2;
 	} filter[6];
 };
 
-
 static UINT16 sp0250_ga(UINT8 v)
 {
-	return (v & 0x1f) << (v>>5);
+	return (v & 0x1f) << (v >> 5);
 }
 
 static INT16 sp0250_gc(UINT8 v)
@@ -70,7 +67,7 @@ static INT16 sp0250_gc(UINT8 v)
 	/* Internal ROM to the chip, cf. manual */
 	static const UINT16 coefs[128] =
 	{
-		  0,   9,  17,  25,  33,  41,  49,  57,  65,  73,  81,  89,  97, 105, 113, 121,
+		0, 9, 17, 25, 33, 41, 49, 57, 65, 73, 81, 89, 97, 105, 113, 121,
 		129, 137, 145, 153, 161, 169, 177, 185, 193, 201, 203, 217, 225, 233, 241, 249,
 		257, 265, 273, 281, 289, 297, 301, 305, 309, 313, 317, 321, 325, 329, 333, 337,
 		341, 345, 349, 353, 357, 361, 365, 369, 373, 377, 381, 385, 389, 393, 397, 401,
@@ -86,21 +83,20 @@ static INT16 sp0250_gc(UINT8 v)
 	return res;
 }
 
-static void sp0250_load_values(struct sp0250 *sp)
+static void sp0250_load_values(struct sp0250* sp)
 {
 	int f;
 
-
 	sp->filter[0].B = sp0250_gc(sp->fifo[ 0]);
 	sp->filter[0].F = sp0250_gc(sp->fifo[ 1]);
-	sp->amp         = sp0250_ga(sp->fifo[ 2]);
+	sp->amp = sp0250_ga(sp->fifo[ 2]);
 	sp->filter[1].B = sp0250_gc(sp->fifo[ 3]);
 	sp->filter[1].F = sp0250_gc(sp->fifo[ 4]);
-	sp->pitch       =           sp->fifo[ 5];
+	sp->pitch = sp->fifo[ 5];
 	sp->filter[2].B = sp0250_gc(sp->fifo[ 6]);
 	sp->filter[2].F = sp0250_gc(sp->fifo[ 7]);
-	sp->repeat      =           sp->fifo[ 8] & 0x3f;
-	sp->voiced      =           sp->fifo[ 8] & 0x40;
+	sp->repeat = sp->fifo[ 8] & 0x3f;
+	sp->voiced = sp->fifo[ 8] & 0x40;
 	sp->filter[3].B = sp0250_gc(sp->fifo[ 9]);
 	sp->filter[3].F = sp0250_gc(sp->fifo[10]);
 	sp->filter[4].B = sp0250_gc(sp->fifo[11]);
@@ -119,47 +115,39 @@ static void sp0250_load_values(struct sp0250 *sp)
 	sp->playing = 1;
 }
 
-static void sp0250_timer_tick(void *param)
+static void sp0250_timer_tick(void* param)
 {
-	struct sp0250 *sp = param;
+	struct sp0250* sp = param;
 	stream_update(sp->stream, 0);
 }
 
-static void sp0250_update(void *param, stream_sample_t **inputs, stream_sample_t **buffer, int length)
+static void sp0250_update(void* param, stream_sample_t** inputs, stream_sample_t** buffer, int length)
 {
-	struct sp0250 *sp = param;
-	stream_sample_t *output = buffer[0];
+	struct sp0250* sp = param;
+	stream_sample_t* output = buffer[0];
 	int i;
-	for (i = 0; i < length; i++)
-	{
-		if (sp->playing)
-		{
+	for (i = 0; i < length; i++) {
+		if (sp->playing) {
 			INT16 z0;
 			int f;
 
-			if (sp->voiced)
-			{
-				if(!sp->pcount)
+			if (sp->voiced) {
+				if (!sp->pcount)
 					z0 = sp->amp;
 				else
 					z0 = 0;
-			}
-			else
-			{
+			} else {
 				/* Borrowing the ay noise generation LFSR */
-				if(sp->RNG & 1)
-				{
+				if (sp->RNG & 1) {
 					z0 = sp->amp;
 					sp->RNG ^= 0x24000;
-				}
-				else
+				} else
 					z0 = -sp->amp;
 
 				sp->RNG >>= 1;
 			}
 
-			for (f = 0; f < 6; f++)
-			{
+			for (f = 0; f < 6; f++) {
 				z0 += ((sp->filter[f].z1 * sp->filter[f].F) >> 8)
 					+ ((sp->filter[f].z2 * sp->filter[f].B) >> 9);
 				sp->filter[f].z2 = sp->filter[f].z1;
@@ -172,30 +160,26 @@ static void sp0250_update(void *param, stream_sample_t **inputs, stream_sample_t
 			output[i] = z0 << 3;
 
 			sp->pcount++;
-			if (sp->pcount >= sp->pitch)
-			{
+			if (sp->pcount >= sp->pitch) {
 				sp->pcount = 0;
 				sp->rcount++;
 				if (sp->rcount >= sp->repeat)
 					sp->playing = 0;
 			}
-		}
-		else
+		} else
 			output[i] = 0;
 
-		if (!sp->playing)
-		{
-			if(sp->fifo_pos == 15)
+		if (!sp->playing) {
+			if (sp->fifo_pos == 15)
 				sp0250_load_values(sp);
 		}
 	}
 }
 
-
-static void *sp0250_start(int sndindex, int clock, const void *config)
+static void* sp0250_start(int sndindex, int clock, const void* config)
 {
-	const struct sp0250_interface *intf = config;
-	struct sp0250 *sp;
+	const struct sp0250_interface* intf = config;
+	struct sp0250* sp;
 
 	sp = auto_malloc(sizeof(*sp));
 	memset(sp, 0, sizeof(*sp));
@@ -209,54 +193,47 @@ static void *sp0250_start(int sndindex, int clock, const void *config)
 	return sp;
 }
 
-
-WRITE8_HANDLER( sp0250_reset_w )
+WRITE8_HANDLER(sp0250_reset_w)
 {
-	struct sp0250 *sp = sndti_token(SOUND_SP0250, 0);
+	struct sp0250* sp = sndti_token(SOUND_SP0250, 0);
 	stream_update(sp->stream, 0);
 	sp0250_load_values(sp);
 }
 
-WRITE8_HANDLER( sp0250_w )
+WRITE8_HANDLER(sp0250_w)
 {
-	struct sp0250 *sp = sndti_token(SOUND_SP0250, 0);
-	if (sp->fifo_pos != 15)
-	{
+	struct sp0250* sp = sndti_token(SOUND_SP0250, 0);
+	if (sp->fifo_pos != 15) {
 		sp->fifo[sp->fifo_pos++] = data;
 		if (sp->fifo_pos == 15)
 			sp->drq(CLEAR_LINE);
 	}
 }
 
-
-
-static void sp0250_set_info(void *token, UINT32 state, sndinfo *info)
+static void sp0250_set_info(void* token, UINT32 state, sndinfo* info)
 {
-	switch (state)
-	{
-		/* no parameters to set */
+	switch (state) {
+	/* no parameters to set */
 	}
 }
 
-
-void sp0250_get_info(void *token, UINT32 state, sndinfo *info)
+void sp0250_get_info(void* token, UINT32 state, sndinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case SNDINFO_PTR_SET_INFO:						info->set_info = sp0250_set_info;		break;
-		case SNDINFO_PTR_START:							info->start = sp0250_start;				break;
-		case SNDINFO_PTR_STOP:							/* Nothing */							break;
-		case SNDINFO_PTR_RESET:							/* Nothing */							break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case SNDINFO_PTR_SET_INFO :                                              info->set_info = sp0250_set_info; break;
+	case SNDINFO_PTR_START :                                                 info->start = sp0250_start; break;
+	case SNDINFO_PTR_STOP : /* Nothing */ break;
+	case SNDINFO_PTR_RESET : /* Nothing */ break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case SNDINFO_STR_NAME:							info->s = "SP0250";						break;
-		case SNDINFO_STR_CORE_FAMILY:					info->s = "GI speech";					break;
-		case SNDINFO_STR_CORE_VERSION:					info->s = "1.1";						break;
-		case SNDINFO_STR_CORE_FILE:						info->s = __FILE__;						break;
-		case SNDINFO_STR_CORE_CREDITS:					info->s = "Copyright (c) 2004, 2005 The MAME Team"; break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case SNDINFO_STR_NAME :                                                  info->s = "SP0250"; break;
+	case SNDINFO_STR_CORE_FAMILY :                                   info->s = "GI speech"; break;
+	case SNDINFO_STR_CORE_VERSION :                                  info->s = "1.1"; break;
+	case SNDINFO_STR_CORE_FILE :                                             info->s = __FILE__; break;
+	case SNDINFO_STR_CORE_CREDITS :                                  info->s = "Copyright (c) 2004, 2005 The MAME Team"; break;
 	}
 }
 

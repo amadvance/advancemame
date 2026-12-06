@@ -19,3 +19,4 @@ void adc1038_di_write(int state);
 void adc1038_clk_write(int state);
 
 #endif
+

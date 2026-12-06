@@ -44,89 +44,80 @@
 
 const UINT8 masterVolumeLevels[16] =
 {
-    0,  17,  34,  51,  68,  85, 102, 119,
-  136, 153, 170, 187, 204, 221, 238, 255
+	0, 17, 34, 51, 68, 85, 102, 119,
+	136, 153, 170, 187, 204, 221, 238, 255
 };
 
-static UINT16 masterAmplModTable[16*256];
+static UINT16 masterAmplModTable[16 * 256];
 
 static float attackTimes[16] =
 {
-  /* milliseconds */
+	/* milliseconds */
 #if defined(SID_REFTIMES)
-  2,8,16,24,38,56,68,80,
-  100,250,500,800,1000,3000,5000,8000
+	2, 8, 16, 24, 38, 56, 68, 80,
+	100, 250, 500, 800, 1000, 3000, 5000, 8000
 #else
-  2.2528606, 8.0099577, 15.7696042, 23.7795619, 37.2963655, 55.0684591,
-  66.8330845, 78.3473987,
-  98.1219818, 244.554021, 489.108042, 782.472742, 977.715461, 2933.64701,
-  4889.07793, 7822.72493
+	2.2528606, 8.0099577, 15.7696042, 23.7795619, 37.2963655, 55.0684591,
+	66.8330845, 78.3473987,
+	98.1219818, 244.554021, 489.108042, 782.472742, 977.715461, 2933.64701,
+	4889.07793, 7822.72493
 #endif
 };
 
 static float decayReleaseTimes[16] =
 {
-  /* milliseconds */
+	/* milliseconds */
 #if defined(SID_REFTIMES)
-  8,24,48,72,114,168,204,240,
-  300,750,1500,2400,3000,9000,15000,24000
+	8, 24, 48, 72, 114, 168, 204, 240,
+	300, 750, 1500, 2400, 3000, 9000, 15000, 24000
 #else
-  8.91777693, 24.594051, 48.4185907, 73.0116639, 114.512475, 169.078356,
-  205.199432, 240.551975,
-  301.266125, 750.858245, 1501.71551, 2402.43682, 3001.89298, 9007.21405,
-  15010.998, 24018.2111
+	8.91777693, 24.594051, 48.4185907, 73.0116639, 114.512475, 169.078356,
+	205.199432, 240.551975,
+	301.266125, 750.858245, 1501.71551, 2402.43682, 3001.89298, 9007.21405,
+	15010.998, 24018.2111
 #endif
 };
 
 #ifdef SID_FPUENVE
-  static float attackRates[16];
-  static float decayReleaseRates[16];
+static float attackRates[16];
+static float decayReleaseRates[16];
 #elif defined(DIRECT_FIXPOINT)
-  static UINT32 attackRates[16];
-  static UINT32 decayReleaseRates[16];
+static UINT32 attackRates[16];
+static UINT32 decayReleaseRates[16];
 #else
-  static UINT32 attackRates[16];
-  static UINT32 attackRatesP[16];
-  static UINT32 decayReleaseRates[16];
-  static UINT32 decayReleaseRatesP[16];
+static UINT32 attackRates[16];
+static UINT32 attackRatesP[16];
+static UINT32 decayReleaseRates[16];
+static UINT32 decayReleaseRatesP[16];
 #endif
 
 const UINT32 attackTabLen = 255;
 static UINT32 releaseTabLen;
 static UINT32 releasePos[256];
 
-
-void enveEmuInit( UINT32 updateFreq, bool measuredValues )
+void enveEmuInit(UINT32 updateFreq, bool measuredValues)
 {
 	UINT32 i, j, k;
 
 	releaseTabLen = sizeof(releaseTab);
-	for ( i = 0; i < 256; i++ )
-	{
+	for ( i = 0; i < 256; i++ ) {
 		j = 0;
-		while (( j < releaseTabLen ) && (releaseTab[j] > i) )
-		{
+		while ((j < releaseTabLen) && (releaseTab[j] > i)) {
 			j++;
 		}
-		if ( j < releaseTabLen )
-		{
+		if (j < releaseTabLen) {
 			releasePos[i] = j;
-		}
-		else
-		{
-			releasePos[i] = releaseTabLen -1;
+		} else {
+			releasePos[i] = releaseTabLen - 1;
 		}
 	}
 
 	k = 0;
-	for ( i = 0; i < 16; i++ )
-	{
-		for ( j = 0; j < 256; j++ )
-		{
+	for ( i = 0; i < 16; i++ ) {
+		for ( j = 0; j < 256; j++ ) {
 			UINT16 tmpVol = j;
-			if (measuredValues)
-			{
-				tmpVol = (UINT16) ((293.0*(1-exp(j/-130.0)))+4.0);
+			if (measuredValues) {
+				tmpVol = (UINT16)((293.0 * (1 - exp(j / -130.0))) + 4.0);
 				if (j == 0)
 					tmpVol = 0;
 				if (tmpVol > 255)
@@ -137,43 +128,42 @@ void enveEmuInit( UINT32 updateFreq, bool measuredValues )
 		}
 	}
 
-	for ( i = 0; i < 16; i++ )
-	{
+	for ( i = 0; i < 16; i++ ) {
 #ifdef SID_FPUENVE
-		double scaledenvelen = floor(( attackTimes[i] * updateFreq ) / 1000UL );
+		double scaledenvelen = floor((attackTimes[i] * updateFreq) / 1000UL);
 		if (scaledenvelen == 0)
 			scaledenvelen = 1;
 		attackRates[i] = attackTabLen / scaledenvelen;
 
-		scaledenvelen = floor(( decayReleaseTimes[i] * updateFreq ) / 1000UL );
+		scaledenvelen = floor((decayReleaseTimes[i] * updateFreq) / 1000UL);
 		if (scaledenvelen == 0)
 			scaledenvelen = 1;
 		decayReleaseRates[i] = releaseTabLen / scaledenvelen;
 #elif defined(DIRECT_FIXPOINT)
-		UINT32 scaledenvelen = (UINT32)floor(( attackTimes[i] * updateFreq ) / 1000UL );
+		UINT32 scaledenvelen = (UINT32)floor((attackTimes[i] * updateFreq) / 1000UL);
 		if (scaledenvelen == 0)
 			scaledenvelen = 1;
 		attackRates[i] = (attackTabLen << 16) / scaledenvelen;
 
-		scaledenvelen = (UINT32)floor(( decayReleaseTimes[i] * updateFreq ) / 1000UL );
+		scaledenvelen = (UINT32)floor((decayReleaseTimes[i] * updateFreq) / 1000UL);
 		if (scaledenvelen == 0)
 			scaledenvelen = 1;
 		decayReleaseRates[i] = (releaseTabLen << 16) / scaledenvelen;
 #else
-		UINT32 scaledenvelen = (UINT32)(/*floor*/(( attackTimes[i] * updateFreq ) / 1000UL ));
+		UINT32 scaledenvelen = (UINT32)(/*floor*/ ((attackTimes[i] * updateFreq) / 1000UL));
 
 		if (scaledenvelen == 0)
 			scaledenvelen = 1;
 		attackRates[i] = attackTabLen / scaledenvelen;
-		attackRatesP[i] = (( attackTabLen % scaledenvelen ) * 65536UL ) / scaledenvelen;
+		attackRatesP[i] = ((attackTabLen % scaledenvelen) * 65536UL) / scaledenvelen;
 
-		scaledenvelen = (UINT32)(/*floor*/(( decayReleaseTimes[i] * updateFreq ) / 1000UL ));
+		scaledenvelen = (UINT32)(/*floor*/ ((decayReleaseTimes[i] * updateFreq) / 1000UL));
 		if (scaledenvelen == 0)
 			scaledenvelen = 1;
 		decayReleaseRates[i] = releaseTabLen / scaledenvelen;
-		decayReleaseRatesP[i] = (( releaseTabLen % scaledenvelen ) * 65536UL ) / scaledenvelen;
+		decayReleaseRatesP[i] = ((releaseTabLen % scaledenvelen) * 65536UL) / scaledenvelen;
 #endif
-  }
+	}
 }
 
 /**
@@ -217,7 +207,6 @@ INLINE UINT16 enveEmuStartShortAttack(sidOperator*);
 INLINE UINT16 enveEmuAlterShortAttack(sidOperator*);
 INLINE UINT16 enveEmuShortAttack(sidOperator*);
 
-
 ptr2sidUwordFunc enveModeTable[] =
 {
 	/* 0 */
@@ -228,11 +217,11 @@ ptr2sidUwordFunc enveModeTable[] =
 	&enveEmuStartShortAttack,
 	&enveEmuMute, &enveEmuMute, &enveEmuMute,
 	&enveEmuMute, &enveEmuMute, &enveEmuMute, &enveEmuMute,
-    /* 32 */
+	/* 32 */
 	&enveEmuStartAttack, &enveEmuStartRelease,
 	&enveEmuAlterAttack, &enveEmuAlterDecay, &enveEmuAlterSustain, &enveEmuAlterRelease,
 	&enveEmuAlterSustainDecay, &enveEmuMute,
-    /* 48 */
+	/* 48 */
 	&enveEmuStartShortAttack,
 	&enveEmuMute, &enveEmuMute, &enveEmuMute,
 	&enveEmuMute, &enveEmuMute, &enveEmuMute, &enveEmuMute
@@ -252,7 +241,7 @@ INLINE void enveEmuEnveAdvance(sidOperator* pVoice)
 	pVoice->enveStep.l += pVoice->enveStepAdd.l;
 #else
 	pVoice->enveStepPnt += pVoice->enveStepAddPnt;
-	pVoice->enveStep += pVoice->enveStepAdd + ( pVoice->enveStepPnt > 65535 );
+	pVoice->enveStep += pVoice->enveStepAdd + (pVoice->enveStepPnt > 65535);
 	pVoice->enveStepPnt &= 0xFFFF;
 #endif
 }
@@ -279,16 +268,14 @@ INLINE UINT16 enveEmuRelease(sidOperator* pVoice)
 	pVoice->enveStep = (UINT16)pVoice->fenveStep;
 #endif
 #if defined(DIRECT_FIXPOINT) && !defined(SID_FPUENVE)
-	if ( pVoice->enveStep.w[HI] >= releaseTabLen )
+	if (pVoice->enveStep.w[HI] >= releaseTabLen)
 #else
-	if ( pVoice->enveStep >= releaseTabLen )
+	if (pVoice->enveStep >= releaseTabLen)
 #endif
 	{
-		pVoice->enveVol = releaseTab[releaseTabLen -1];
+		pVoice->enveVol = releaseTab[releaseTabLen - 1];
 		return masterAmplModTable[ pVoice->sid->masterVolumeAmplIndex + pVoice->enveVol ];
-	}
-	else
-	{
+	} else {
 #if defined(DIRECT_FIXPOINT) && !defined(SID_FPUENVE)
 		pVoice->enveVol = releaseTab[pVoice->enveStep.w[HI]];
 #else
@@ -335,7 +322,7 @@ INLINE UINT16 enveEmuStartRelease(sidOperator* pVoice)
 
 INLINE UINT16 enveEmuSustain(sidOperator* pVoice)
 {
-	return masterAmplModTable[pVoice->sid->masterVolumeAmplIndex+pVoice->enveVol];
+	return masterAmplModTable[pVoice->sid->masterVolumeAmplIndex + pVoice->enveVol];
 }
 
 INLINE UINT16 enveEmuSustainDecay(sidOperator* pVoice)
@@ -344,29 +331,24 @@ INLINE UINT16 enveEmuSustainDecay(sidOperator* pVoice)
 	pVoice->enveStep = (UINT16)pVoice->fenveStep;
 #endif
 #if defined(DIRECT_FIXPOINT) && !defined(SID_FPUENVE)
-	if ( pVoice->enveStep.w[HI] >= releaseTabLen )
+	if (pVoice->enveStep.w[HI] >= releaseTabLen)
 #else
-	if ( pVoice->enveStep >= releaseTabLen )
+	if (pVoice->enveStep >= releaseTabLen)
 #endif
 	{
-		pVoice->enveVol = releaseTab[releaseTabLen-1];
+		pVoice->enveVol = releaseTab[releaseTabLen - 1];
 		return enveEmuAlterSustain(pVoice);
-	}
-	else
-	{
+	} else {
 #if defined(DIRECT_FIXPOINT) && !defined(SID_FPUENVE)
 		pVoice->enveVol = releaseTab[pVoice->enveStep.w[HI]];
 #else
 		pVoice->enveVol = releaseTab[pVoice->enveStep];
 #endif
 		/* Will be controlled from sidEmuSet2(). */
-		if ( pVoice->enveVol <= pVoice->enveSusVol )
-		{
+		if (pVoice->enveVol <= pVoice->enveSusVol) {
 			pVoice->enveVol = pVoice->enveSusVol;
 			return enveEmuAlterSustain(pVoice);
-		}
-		else
-		{
+		} else {
 			enveEmuEnveAdvance(pVoice);
 			return masterAmplModTable[ pVoice->sid->masterVolumeAmplIndex + pVoice->enveVol ];
 		}
@@ -378,7 +360,7 @@ INLINE UINT16 enveEmuSustainDecay(sidOperator* pVoice)
  */
 INLINE UINT16 enveEmuAlterSustainDecay(sidOperator* pVoice)
 {
-	UINT8 decay = pVoice->SIDAD & 0x0F ;
+	UINT8 decay = pVoice->SIDAD & 0x0F;
 #ifdef SID_FPUENVE
 	pVoice->fenveStepAdd = decayReleaseRates[decay];
 #elif defined(DIRECT_FIXPOINT)
@@ -396,14 +378,11 @@ INLINE UINT16 enveEmuAlterSustainDecay(sidOperator* pVoice)
  */
 INLINE UINT16 enveEmuAlterSustain(sidOperator* pVoice)
 {
-	if ( pVoice->enveVol > pVoice->enveSusVol )
-	{
+	if (pVoice->enveVol > pVoice->enveSusVol) {
 		pVoice->ADSRctrl = ENVE_SUSTAINDECAY;
 		pVoice->ADSRproc = &enveEmuSustainDecay;
 		return enveEmuAlterSustainDecay(pVoice);
-	}
-	else
-	{
+	} else {
 		pVoice->ADSRctrl = ENVE_SUSTAIN;
 		pVoice->ADSRproc = &enveEmuSustain;
 		return enveEmuSustain(pVoice);
@@ -420,29 +399,24 @@ INLINE UINT16 enveEmuDecay(sidOperator* pVoice)
 	pVoice->enveStep = (UINT16)pVoice->fenveStep;
 #endif
 #if defined(DIRECT_FIXPOINT) && !defined(SID_FPUENVE)
-	if ( pVoice->enveStep.w[HI] >= releaseTabLen )
+	if (pVoice->enveStep.w[HI] >= releaseTabLen)
 #else
-	if ( pVoice->enveStep >= releaseTabLen )
+	if (pVoice->enveStep >= releaseTabLen)
 #endif
 	{
 		pVoice->enveVol = pVoice->enveSusVol;
-		return enveEmuAlterSustain(pVoice);  /* start sustain */
-	}
-	else
-	{
+		return enveEmuAlterSustain(pVoice); /* start sustain */
+	} else {
 #if defined(DIRECT_FIXPOINT) && !defined(SID_FPUENVE)
 		pVoice->enveVol = releaseTab[pVoice->enveStep.w[HI]];
 #else
 		pVoice->enveVol = releaseTab[pVoice->enveStep];
 #endif
 		/* Will be controlled from sidEmuSet2(). */
-		if ( pVoice->enveVol <= pVoice->enveSusVol )
-		{
+		if (pVoice->enveVol <= pVoice->enveSusVol) {
 			pVoice->enveVol = pVoice->enveSusVol;
-			return enveEmuAlterSustain(pVoice);  /* start sustain */
-		}
-		else
-		{
+			return enveEmuAlterSustain(pVoice); /* start sustain */
+		} else {
 			enveEmuEnveAdvance(pVoice);
 			return masterAmplModTable[ pVoice->sid->masterVolumeAmplIndex + pVoice->enveVol ];
 		}
@@ -451,7 +425,7 @@ INLINE UINT16 enveEmuDecay(sidOperator* pVoice)
 
 INLINE UINT16 enveEmuAlterDecay(sidOperator* pVoice)
 {
-	UINT8 decay = pVoice->SIDAD & 0x0F ;
+	UINT8 decay = pVoice->SIDAD & 0x0F;
 #ifdef SID_FPUENVE
 	pVoice->fenveStepAdd = decayReleaseRates[decay];
 #elif defined(DIRECT_FIXPOINT)
@@ -487,13 +461,12 @@ INLINE UINT16 enveEmuAttack(sidOperator* pVoice)
 	pVoice->enveStep = (UINT16)pVoice->fenveStep;
 #endif
 #if defined(DIRECT_FIXPOINT) && !defined(SID_FPUENVE)
-	if ( pVoice->enveStep.w[HI] > attackTabLen )
+	if (pVoice->enveStep.w[HI] > attackTabLen)
 #else
-	if ( pVoice->enveStep >= attackTabLen )
+	if (pVoice->enveStep >= attackTabLen)
 #endif
 		return enveEmuStartDecay(pVoice);
-	else
-	{
+	else {
 #if defined(DIRECT_FIXPOINT) && !defined(SID_FPUENVE)
 		pVoice->enveVol = pVoice->enveStep.w[HI];
 #else
@@ -551,14 +524,13 @@ INLINE UINT16 enveEmuShortAttack(sidOperator* pVoice)
 		(pVoice->enveShortAttackCount == 0))
 #endif
 		return enveEmuStartDecay(pVoice);
-	else
-	{
+	else {
 #if defined(DIRECT_FIXPOINT) && !defined(SID_FPUENVE)
 		pVoice->enveVol = pVoice->enveStep.w[HI];
 #else
 		pVoice->enveVol = pVoice->enveStep;
 #endif
-	    pVoice->enveShortAttackCount--;
+		pVoice->enveShortAttackCount--;
 		enveEmuEnveAdvance(pVoice);
 		return masterAmplModTable[ pVoice->sid->masterVolumeAmplIndex + pVoice->enveVol ];
 	}
@@ -591,6 +563,7 @@ INLINE UINT16 enveEmuStartShortAttack(sidOperator* pVoice)
 	pVoice->enveStep = pVoice->enveVol;
 	pVoice->enveStepPnt = 0;
 #endif
-	pVoice->enveShortAttackCount = 65535;  /* unused */
+	pVoice->enveShortAttackCount = 65535; /* unused */
 	return enveEmuAlterShortAttack(pVoice);
 }
+

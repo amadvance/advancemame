@@ -12,20 +12,20 @@
 #include "includes/dai.h"
 #include "streams.h"
 
-static void *dai_sh_start(int clock, const struct CustomSound_interface *config);
-static void dai_sh_update(void *param,stream_sample_t **inputs, stream_sample_t **_buffer,int length);
+static void* dai_sh_start(int clock, const struct CustomSound_interface* config);
+static void dai_sh_update(void* param, stream_sample_t** inputs, stream_sample_t** _buffer, int length);
 
-static sound_stream *mixer_channel;
+static sound_stream* mixer_channel;
 
-static UINT16 dai_osc_volume_table[] = {   0,  500, 1000, 1500,
-					2000, 2500, 3000, 3500,
-					4000, 4500, 5000, 5500,
-					6000, 6500, 7000, 7500};
+static UINT16 dai_osc_volume_table[] = { 0, 500, 1000, 1500,
+					 2000, 2500, 3000, 3500,
+					 4000, 4500, 5000, 5500,
+					 6000, 6500, 7000, 7500 };
 
-static UINT16 dai_noise_volume_table[] = {   0,    0,    0,    0,
-					     0,    0,    0,    0,
-				           500, 1000, 1500, 2000,
-					  2500, 3000, 3500, 4000};
+static UINT16 dai_noise_volume_table[] = { 0, 0, 0, 0,
+					   0, 0, 0, 0,
+					   500, 1000, 1500, 2000,
+					   2500, 3000, 3500, 4000 };
 
 struct CustomSound_interface dai_sound_interface =
 {
@@ -34,16 +34,16 @@ struct CustomSound_interface dai_sound_interface =
 	NULL
 };
 
-static void *dai_sh_start(int clock, const struct CustomSound_interface *config)
+static void* dai_sh_start(int clock, const struct CustomSound_interface* config)
 {
 	mixer_channel = stream_create(0, 2, Machine->sample_rate, 0, dai_sh_update);
 
-	logerror ("sample rate: %d\n", Machine->sample_rate);
+	logerror("sample rate: %d\n", Machine->sample_rate);
 
-	return (void *) ~0;
+	return (void*)~0;
 }
 
-static void dai_sh_update(void *param,stream_sample_t **inputs, stream_sample_t **buffer,int length)
+static void dai_sh_update(void* param, stream_sample_t** inputs, stream_sample_t** buffer, int length)
 {
 	INT16 channel_0_signal;
 	INT16 channel_1_signal;
@@ -57,20 +57,18 @@ static void dai_sh_update(void *param,stream_sample_t **inputs, stream_sample_t 
 
 	int rate = Machine->sample_rate / 2;
 
-	stream_sample_t *sample_left = buffer[0];
-	stream_sample_t *sample_right = buffer[1];
+	stream_sample_t* sample_left = buffer[0];
+	stream_sample_t* sample_right = buffer[1];
 
 	channel_0_baseclock = pit8253_get_frequency(0, 0);
 	channel_1_baseclock = pit8253_get_frequency(0, 1);
 	channel_2_baseclock = pit8253_get_frequency(0, 2);
 
-	channel_0_signal = pit8253_get_output (0,0) ? dai_osc_volume_table[dai_osc_volume[0]] : -dai_osc_volume_table[dai_osc_volume[0]];
-	channel_1_signal = pit8253_get_output (0,1) ? dai_osc_volume_table[dai_osc_volume[1]] : -dai_osc_volume_table[dai_osc_volume[1]];
-	channel_2_signal = pit8253_get_output (0,2) ? dai_osc_volume_table[dai_osc_volume[2]] : -dai_osc_volume_table[dai_osc_volume[2]];
+	channel_0_signal = pit8253_get_output(0, 0) ? dai_osc_volume_table[dai_osc_volume[0]] : -dai_osc_volume_table[dai_osc_volume[0]];
+	channel_1_signal = pit8253_get_output(0, 1) ? dai_osc_volume_table[dai_osc_volume[1]] : -dai_osc_volume_table[dai_osc_volume[1]];
+	channel_2_signal = pit8253_get_output(0, 2) ? dai_osc_volume_table[dai_osc_volume[2]] : -dai_osc_volume_table[dai_osc_volume[2]];
 
-
-	while (length--)
-	{
+	while (length--) {
 		*sample_left = 0;
 		*sample_right = 0;
 
@@ -78,19 +76,16 @@ static void dai_sh_update(void *param,stream_sample_t **inputs, stream_sample_t 
 
 		*sample_left += channel_0_signal;
 		channel_0_incr -= channel_0_baseclock;
-		while( channel_0_incr < 0 )
-		{
+		while (channel_0_incr < 0) {
 			channel_0_incr += rate;
 			channel_0_signal = -channel_0_signal;
 		}
-
 
 		/* music channel 1 */
 
 		*sample_left += channel_1_signal;
 		channel_1_incr -= channel_1_baseclock;
-		while( channel_1_incr < 0 )
-		{
+		while (channel_1_incr < 0) {
 			channel_1_incr += rate;
 			channel_1_signal = -channel_1_signal;
 		}
@@ -99,15 +94,14 @@ static void dai_sh_update(void *param,stream_sample_t **inputs, stream_sample_t 
 
 		*sample_left += channel_2_signal;
 		channel_2_incr -= channel_2_baseclock;
-		while( channel_2_incr < 0 )
-		{
+		while (channel_2_incr < 0) {
 			channel_2_incr += rate;
 			channel_2_signal = -channel_2_signal;
 		}
 
 		/* noise channel */
 
-		*sample_left += mame_rand()&0x01 ? dai_noise_volume_table[dai_noise_volume] : -dai_noise_volume_table[dai_noise_volume];
+		*sample_left += mame_rand() & 0x01 ? dai_noise_volume_table[dai_noise_volume] : -dai_noise_volume_table[dai_noise_volume];
 
 		sample_left++;
 		sample_right++;
@@ -116,5 +110,6 @@ static void dai_sh_update(void *param,stream_sample_t **inputs, stream_sample_t 
 
 void dai_sh_change_clock(double clock)
 {
-	stream_update(mixer_channel,0);
+	stream_update(mixer_channel, 0);
 }
+

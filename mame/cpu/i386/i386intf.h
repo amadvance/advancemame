@@ -11,3 +11,4 @@ void pentium_get_info(UINT32, union cpuinfo*);
 void mediagx_get_info(UINT32, union cpuinfo*);
 
 #endif /* __I386INTF_H */
+

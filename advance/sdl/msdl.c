@@ -117,7 +117,7 @@ int mouseb_sdl_axe_get(unsigned mouse, unsigned axe)
 	switch (axe) {
 	case 0 : r = sdl_state.x; sdl_state.x -= r; break;
 	case 1 : r = sdl_state.y; sdl_state.y -= r; break;
-	default: r = 0;
+	default : r = 0;
 	}
 
 	return r;

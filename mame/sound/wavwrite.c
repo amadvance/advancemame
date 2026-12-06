@@ -3,9 +3,8 @@
 #include "mamecore.h"
 #include "sound/wavwrite.h"
 
-struct _wav_file
-{
-	FILE *file;
+struct _wav_file {
+	FILE* file;
 	UINT32 total_offs;
 	UINT32 data_offs;
 };
@@ -14,25 +13,24 @@ struct _wav_file
 #define intel_long(x) (x)
 #define intel_short(x) (x)
 #else
-#define intel_long(x) (((x << 24) | (((UINT32) x) >> 24) | (( x & 0x0000ff00) << 8) | (( x & 0x00ff0000) >> 8)))
+#define intel_long(x) (((x << 24) | (((UINT32)x) >> 24) | ((x & 0x0000ff00) << 8) | ((x & 0x00ff0000) >> 8)))
 #define intel_short(x) (((x) << 8) | ((x) >> 8))
 #endif
 
-wav_file *wav_open(const char *filename, int sample_rate, int channels)
+wav_file* wav_open(const char* filename, int sample_rate, int channels)
 {
-	wav_file *wav;
+	wav_file* wav;
 	UINT32 bps, temp32;
 	UINT16 align, temp16;
 
 	/* allocate memory for the wav struct */
-	wav = (wav_file *) malloc(sizeof(struct _wav_file));
+	wav = (wav_file*)malloc(sizeof(struct _wav_file));
 	if (!wav)
 		return NULL;
 
 	/* create the file */
 	wav->file = fopen(filename, "wb");
-	if (!wav->file)
-	{
+	if (!wav->file) {
 		free(wav);
 		return NULL;
 	}
@@ -92,8 +90,7 @@ wav_file *wav_open(const char *filename, int sample_rate, int channels)
 	return wav;
 }
 
-
-void wav_close(wav_file *wav)
+void wav_close(wav_file* wav)
 {
 	UINT32 total = ftell(wav->file);
 	UINT32 temp32;
@@ -113,18 +110,16 @@ void wav_close(wav_file *wav)
 	fclose(wav->file);
 }
 
-
-void wav_add_data_16(wav_file *wav, INT16 *data, int samples)
+void wav_add_data_16(wav_file* wav, INT16* data, int samples)
 {
 	/* just write and flush the data */
 	fwrite(data, 2, samples, wav->file);
 	fflush(wav->file);
 }
 
-
-void wav_add_data_32(wav_file *wav, INT32 *data, int samples, int shift)
+void wav_add_data_32(wav_file* wav, INT32* data, int samples, int shift)
 {
-	INT16 *temp;
+	INT16* temp;
 	int i;
 
 	/* allocate temp memory */
@@ -133,8 +128,7 @@ void wav_add_data_32(wav_file *wav, INT32 *data, int samples, int shift)
 		return;
 
 	/* clamp */
-	for (i = 0; i < samples; i++)
-	{
+	for (i = 0; i < samples; i++) {
 		int val = data[i] >> shift;
 		temp[i] = (val < -32768) ? -32768 : (val > 32767) ? 32767 : val;
 	}
@@ -147,10 +141,9 @@ void wav_add_data_32(wav_file *wav, INT32 *data, int samples, int shift)
 	free(temp);
 }
 
-
-void wav_add_data_16lr(wav_file *wav, INT16 *left, INT16 *right, int samples)
+void wav_add_data_16lr(wav_file* wav, INT16* left, INT16* right, int samples)
 {
-	INT16 *temp;
+	INT16* temp;
 	int i;
 
 	/* allocate temp memory */
@@ -170,10 +163,9 @@ void wav_add_data_16lr(wav_file *wav, INT16 *left, INT16 *right, int samples)
 	free(temp);
 }
 
-
-void wav_add_data_32lr(wav_file *wav, INT32 *left, INT32 *right, int samples, int shift)
+void wav_add_data_32lr(wav_file* wav, INT32* left, INT32* right, int samples, int shift)
 {
-	INT16 *temp;
+	INT16* temp;
 	int i;
 
 	/* allocate temp memory */
@@ -182,8 +174,7 @@ void wav_add_data_32lr(wav_file *wav, INT32 *left, INT32 *right, int samples, in
 		return;
 
 	/* interleave */
-	for (i = 0; i < samples * 2; i++)
-	{
+	for (i = 0; i < samples * 2; i++) {
 		int val = (i & 1) ? right[i / 2] : left[i / 2];
 		val >>= shift;
 		temp[i] = (val < -32768) ? -32768 : (val > 32767) ? 32767 : val;
@@ -196,3 +187,4 @@ void wav_add_data_32lr(wav_file *wav, INT32 *left, INT32 *right, int samples, in
 	/* free memory */
 	free(temp);
 }
+

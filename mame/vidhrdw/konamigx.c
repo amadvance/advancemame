@@ -13,10 +13,10 @@ static INT32 gx_tilebanks[8], gx_oldbanks[8];
 static int gx_invertlayersBC;
 int gx_rushingheroes_hack;
 static int gx_tilemode, gx_rozenable, psac_colorbase, last_psac_colorbase;
-static tilemap *gx_psac_tilemap, *gx_psac_tilemap2;
-extern UINT32 *gx_psacram, *gx_subpaletteram32;
+static tilemap* gx_psac_tilemap, * gx_psac_tilemap2;
+extern UINT32* gx_psacram, * gx_subpaletteram32;
 
-static void (*game_tile_callback)(int, int *, int *);
+static void (*game_tile_callback)(int, int*, int*);
 
 /**
  * Run and Gun 2 / Rushing Heroes
@@ -40,14 +40,14 @@ static void get_gx_psac_tile_info(int tile_index)
 static void get_gx_psac3_tile_info(int tile_index)
 {
 	int tileno, colour, flip;
-	unsigned char *tmap = memory_region(REGION_GFX4);
+	unsigned char* tmap = memory_region(REGION_GFX4);
 
-	tileno = tmap[tile_index*2] | ((tmap[(tile_index*2)+1] & 0x0f)<<8);
+	tileno = tmap[tile_index * 2] | ((tmap[(tile_index * 2) + 1] & 0x0f) << 8);
 	colour = (psac_colorbase << 8);
 
 	flip = 0;
-	if (tmap[(tile_index*2)+1] & 0x20) flip |= TILE_FLIPX;
-	if (tmap[(tile_index*2)+1] & 0x10) flip |= TILE_FLIPY;
+	if (tmap[(tile_index * 2) + 1] & 0x20) flip |= TILE_FLIPX;
+	if (tmap[(tile_index * 2) + 1] & 0x10) flip |= TILE_FLIPY;
 
 	SET_TILE_INFO(0, tileno, colour, flip);
 }
@@ -59,14 +59,14 @@ static void get_gx_psac3_tile_info(int tile_index)
  */
 static void get_gx_psac1a_tile_info(int tile_index)
 {
-	int tileno, colour, flipx,flipy;
+	int tileno, colour, flipx, flipy;
 	int flip;
-	flip=0;
+	flip = 0;
 	colour = 0;
 
-	tileno = (gx_psacram[tile_index*2] & 0x00003fff)>>0;
-	flipx  = (gx_psacram[tile_index*2+1] & 0x00800000)>>23;
-	flipy  = (gx_psacram[tile_index*2+1] & 0x00400000)>>22;
+	tileno = (gx_psacram[tile_index * 2] & 0x00003fff) >> 0;
+	flipx = (gx_psacram[tile_index * 2 + 1] & 0x00800000) >> 23;
+	flipy = (gx_psacram[tile_index * 2 + 1] & 0x00400000) >> 22;
 
 	if (flipx) flip |= TILE_FLIPX;
 	if (flipy) flip |= TILE_FLIPY;
@@ -76,14 +76,14 @@ static void get_gx_psac1a_tile_info(int tile_index)
 
 static void get_gx_psac1b_tile_info(int tile_index)
 {
-	int tileno, colour, flipx,flipy;
+	int tileno, colour, flipx, flipy;
 	int flip;
-	flip=0;
+	flip = 0;
 
 	colour = 0;
-	tileno = (gx_psacram[tile_index*2+1] & 0x00003fff)>>0;
-	flipx  = (gx_psacram[tile_index*2+1] & 0x00200000)>>21;
-	flipy  = (gx_psacram[tile_index*2+1] & 0x00100000)>>20;
+	tileno = (gx_psacram[tile_index * 2 + 1] & 0x00003fff) >> 0;
+	flipx = (gx_psacram[tile_index * 2 + 1] & 0x00200000) >> 21;
+	flipy = (gx_psacram[tile_index * 2 + 1] & 0x00100000) >> 20;
 
 	if (flipx) flip |= TILE_FLIPX;
 	if (flipy) flip |= TILE_FLIPY;
@@ -91,15 +91,15 @@ static void get_gx_psac1b_tile_info(int tile_index)
 	SET_TILE_INFO(0, tileno, colour, flip);
 }
 
-static void konamigx_type2_tile_callback(int layer, int *code, int *color)
+static void konamigx_type2_tile_callback(int layer, int* code, int* color)
 {
 	int d = *code;
 
-	*code = (gx_tilebanks[(d & 0xe000)>>13]<<13) + (d & 0x1fff);
+	*code = (gx_tilebanks[(d & 0xe000) >> 13] << 13) + (d & 0x1fff);
 	K055555GX_decode_vmixcolor(layer, color);
 }
 
-static void konamigx_alpha_tile_callback(int layer, int *code, int *color)
+static void konamigx_alpha_tile_callback(int layer, int* code, int* color)
 {
 	int mixcode;
 	int d = *code;
@@ -107,15 +107,14 @@ static void konamigx_alpha_tile_callback(int layer, int *code, int *color)
 	mixcode = K055555GX_decode_vmixcolor(layer, color);
 
 	if (mixcode < 0)
-		*code = (gx_tilebanks[(d & 0xe000)>>13]<<13) + (d & 0x1fff);
-	else
-	{
+		*code = (gx_tilebanks[(d & 0xe000) >> 13] << 13) + (d & 0x1fff);
+	else {
 		/* save mixcode and mark tile alpha (unimplemented) */
 		*code = 0;
 
-		#if VERBOSE
-			ui_popup("skipped alpha tile(layer=%d mix=%d)", layer, mixcode);
-		#endif
+#if VERBOSE
+		ui_popup("skipped alpha tile(layer=%d mix=%d)", layer, mixcode);
+#endif
 	}
 }
 
@@ -156,8 +155,7 @@ static int _gxcommoninitnosprites(void)
 
 	if (konamigx_mixer_init(0)) return 1;
 
-	for (i = 0; i < 8; i++)
-	{
+	for (i = 0; i < 8; i++) {
 		gx_tilebanks[i] = gx_oldbanks[i] = 0;
 	}
 
@@ -174,9 +172,9 @@ static int _gxcommoninitnosprites(void)
 	 * figured out.
 	 */
 	K056832_set_LayerOffset(0, -2, 0);
-	K056832_set_LayerOffset(1,  0, 0);
-	K056832_set_LayerOffset(2,  2, 0);
-	K056832_set_LayerOffset(3,  3, 0);
+	K056832_set_LayerOffset(1, 0, 0);
+	K056832_set_LayerOffset(2, 2, 0);
+	K056832_set_LayerOffset(3, 3, 0);
 
 	return 0;
 }
@@ -184,8 +182,7 @@ static int _gxcommoninitnosprites(void)
 static int _gxcommoninit(void)
 {
 	/* (+ve values move objects to the right and -ve values move objects to the left) */
-	if (K055673_vh_start(REGION_GFX2, K055673_LAYOUT_GX, -26, -23, konamigx_type2_sprite_callback))
-	{
+	if (K055673_vh_start(REGION_GFX2, K055673_LAYOUT_GX, -26, -23, konamigx_type2_sprite_callback)) {
 		return 1;
 	}
 
@@ -194,16 +191,14 @@ static int _gxcommoninit(void)
 	return _gxcommoninitnosprites();
 }
 
-
 VIDEO_START(konamigx_5bpp)
 {
-	if (!strcmp(Machine->gamedrv->name,"sexyparo"))
+	if (!strcmp(Machine->gamedrv->name, "sexyparo"))
 		game_tile_callback = konamigx_alpha_tile_callback;
 	else
 		game_tile_callback = konamigx_type2_tile_callback;
 
-	if (K056832_vh_start(REGION_GFX1, K056832_BPP_5, 0, NULL, game_tile_callback, 0))
-	{
+	if (K056832_vh_start(REGION_GFX1, K056832_BPP_5, 0, NULL, game_tile_callback, 0)) {
 		return 1;
 	}
 
@@ -214,30 +209,17 @@ VIDEO_START(konamigx_5bpp)
 	 * i see no better way of doing this for now...
 	 */
 
-	if (!strcmp(Machine->gamedrv->name,"tbyahhoo"))
-	{
+	if (!strcmp(Machine->gamedrv->name, "tbyahhoo")) {
 		K056832_set_UpdateMode(1);
 		gx_tilemode = 1;
-	} else
-
-	if (!strcmp(Machine->gamedrv->name,"puzldama") || !strcmp(Machine->gamedrv->name,"crzcross"))
-	{
+	} else if (!strcmp(Machine->gamedrv->name, "puzldama") || !strcmp(Machine->gamedrv->name, "crzcross")) {
 		K053247GP_set_SpriteOffset(-46, -23);
 		konamigx_mixer_primode(5);
-	} else
-
-	if (!strcmp(Machine->gamedrv->name,"daiskiss"))
-	{
+	} else if (!strcmp(Machine->gamedrv->name, "daiskiss")) {
 		konamigx_mixer_primode(4);
-	} else
-
-	if (!strcmp(Machine->gamedrv->name,"gokuparo") || !strcmp(Machine->gamedrv->name,"fantjour"))
- 	{
+	} else if (!strcmp(Machine->gamedrv->name, "gokuparo") || !strcmp(Machine->gamedrv->name, "fantjour")) {
 		K053247GP_set_SpriteOffset(-46, -23);
-	} else
-
-	if (!strcmp(Machine->gamedrv->name,"sexyparo"))
-	{
+	} else if (!strcmp(Machine->gamedrv->name, "sexyparo")) {
 		K053247GP_set_SpriteOffset(-42, -23);
 	}
 
@@ -246,13 +228,11 @@ VIDEO_START(konamigx_5bpp)
 
 VIDEO_START(winspike)
 {
-	if (K056832_vh_start(REGION_GFX1, K056832_BPP_8, 0, NULL, konamigx_alpha_tile_callback, 0))
-	{
+	if (K056832_vh_start(REGION_GFX1, K056832_BPP_8, 0, NULL, konamigx_alpha_tile_callback, 0)) {
 		return 1;
 	}
 
-	if (K055673_vh_start(REGION_GFX2, K055673_LAYOUT_LE2, -53, -23, konamigx_type2_sprite_callback))
-	{
+	if (K055673_vh_start(REGION_GFX2, K055673_LAYOUT_LE2, -53, -23, konamigx_type2_sprite_callback)) {
 		return 1;
 	}
 
@@ -263,35 +243,31 @@ VIDEO_START(winspike)
 
 VIDEO_START(dragoonj)
 {
-	if (K056832_vh_start(REGION_GFX1, K056832_BPP_5, 1, NULL, konamigx_type2_tile_callback, 0))
-	{
+	if (K056832_vh_start(REGION_GFX1, K056832_BPP_5, 1, NULL, konamigx_type2_tile_callback, 0)) {
 		return 1;
 	}
 
-	if (K055673_vh_start(REGION_GFX2, K055673_LAYOUT_RNG, -53, -23, konamigx_dragoonj_sprite_callback))
-	{
+	if (K055673_vh_start(REGION_GFX2, K055673_LAYOUT_RNG, -53, -23, konamigx_dragoonj_sprite_callback)) {
 		return 1;
 	}
 
 	if (_gxcommoninitnosprites()) return 1;
 
-	K056832_set_LayerOffset(0, -2+1, 0);
-	K056832_set_LayerOffset(1,  0+1, 0);
-	K056832_set_LayerOffset(2,  2+1, 0);
-	K056832_set_LayerOffset(3,  3+1, 0);
+	K056832_set_LayerOffset(0, -2 + 1, 0);
+	K056832_set_LayerOffset(1, 0 + 1, 0);
+	K056832_set_LayerOffset(2, 2 + 1, 0);
+	K056832_set_LayerOffset(3, 3 + 1, 0);
 
 	return 0;
 }
 
 VIDEO_START(le2)
 {
-	if (K056832_vh_start(REGION_GFX1, K056832_BPP_8, 1, NULL, konamigx_type2_tile_callback, 0))
-	{
+	if (K056832_vh_start(REGION_GFX1, K056832_BPP_8, 1, NULL, konamigx_type2_tile_callback, 0)) {
 		return 1;
 	}
 
-	if (K055673_vh_start(REGION_GFX2, K055673_LAYOUT_LE2, -46, -23, konamigx_le2_sprite_callback))
-	{
+	if (K055673_vh_start(REGION_GFX2, K055673_LAYOUT_LE2, -46, -23, konamigx_le2_sprite_callback)) {
 		return 1;
 	}
 
@@ -305,15 +281,13 @@ VIDEO_START(le2)
 
 VIDEO_START(konamigx_6bpp)
 {
-	if (K056832_vh_start(REGION_GFX1, K056832_BPP_6, 0, NULL, konamigx_type2_tile_callback, 0))
-	{
+	if (K056832_vh_start(REGION_GFX1, K056832_BPP_6, 0, NULL, konamigx_type2_tile_callback, 0)) {
 		return 1;
 	}
 
 	if (_gxcommoninit()) return 1;
 
-	if (!strcmp(Machine->gamedrv->name,"tokkae") || !strcmp(Machine->gamedrv->name,"tkmmpzdm"))
-	{
+	if (!strcmp(Machine->gamedrv->name, "tokkae") || !strcmp(Machine->gamedrv->name, "tkmmpzdm")) {
 		K053247GP_set_SpriteOffset(-46, -23);
 		konamigx_mixer_primode(5);
 	}
@@ -323,8 +297,7 @@ VIDEO_START(konamigx_6bpp)
 
 VIDEO_START(konamigx_type3)
 {
-	if (K056832_vh_start(REGION_GFX1, K056832_BPP_6, 0, NULL, konamigx_type2_tile_callback, 0))
-	{
+	if (K056832_vh_start(REGION_GFX1, K056832_BPP_6, 0, NULL, konamigx_type2_tile_callback, 0)) {
 		return 1;
 	}
 
@@ -341,8 +314,7 @@ VIDEO_START(konamigx_type3)
 
 VIDEO_START(konamigx_type4)
 {
-	if (K056832_vh_start(REGION_GFX1, K056832_BPP_8, 0, NULL, konamigx_type2_tile_callback, 0))
-	{
+	if (K056832_vh_start(REGION_GFX1, K056832_BPP_8, 0, NULL, konamigx_type2_tile_callback, 0)) {
 		return 1;
 	}
 
@@ -350,23 +322,19 @@ VIDEO_START(konamigx_type4)
 
 	gx_rushingheroes_hack = sd2 || !strcmp(Machine->gamedrv->name, "rushhero");
 
-	if (sd2)
-	{
+	if (sd2) {
 		if (K055673_vh_start(REGION_GFX2, K055673_LAYOUT_GX6, -81, -23, konamigx_type2_sprite_callback)) return 1;
 		if (_gxcommoninitnosprites()) return 1;
 		K056832_set_LayerOffset(0, -29, -1);
 		K056832_set_LayerOffset(1, -27, -1);
 		K056832_set_LayerOffset(2, -26, -1);
 		K056832_set_LayerOffset(3, -24, -1);
-	}
-	else if (!strcmp(Machine->gamedrv->name, "rushhero"))
-	{
+	} else if (!strcmp(Machine->gamedrv->name, "rushhero")) {
 		int i;
 		if (K055673_vh_start(REGION_GFX2, K055673_LAYOUT_GX6, -78, -24, konamigx_type2_sprite_callback)) return 1;
 		if (_gxcommoninitnosprites()) return 1;
 		for (i = 0; i < 4; i++) K056832_set_LayerOffset(i, -22, 0);
-	}
-	else if (_gxcommoninit()) return 1;
+	} else if (_gxcommoninit()) return 1;
 
 	gx_psac_tilemap = tilemap_create(get_gx_psac_tile_info, tilemap_scan_cols, TILEMAP_TRANSPARENT, 16, 16, 128, 128);
 	gx_rozenable = 1;
@@ -382,22 +350,17 @@ VIDEO_START(konamigx_type4)
 
 VIDEO_START(konamigx_6bpp_2)
 {
-	if (K056832_vh_start(REGION_GFX1, K056832_BPP_6, 1, NULL, konamigx_type2_tile_callback, 0))
-	{
+	if (K056832_vh_start(REGION_GFX1, K056832_BPP_6, 1, NULL, konamigx_type2_tile_callback, 0)) {
 		return 1;
 	}
 
-	if (!strcmp(Machine->gamedrv->name,"salmndr2"))
-	{
-		if (K055673_vh_start(REGION_GFX2, K055673_LAYOUT_GX6, -48, -23, konamigx_salmndr2_sprite_callback))
-		{
+	if (!strcmp(Machine->gamedrv->name, "salmndr2")) {
+		if (K055673_vh_start(REGION_GFX2, K055673_LAYOUT_GX6, -48, -23, konamigx_salmndr2_sprite_callback)) {
 			return 1;
 		}
 
 		if (_gxcommoninitnosprites()) return 1;
-	}
-	else
-	{
+	} else {
 		if (_gxcommoninit()) return 1;
 	}
 
@@ -406,22 +369,20 @@ VIDEO_START(konamigx_6bpp_2)
 
 VIDEO_START(opengolf)
 {
-	if (K056832_vh_start(REGION_GFX1, K056832_BPP_5, 0, NULL, konamigx_type2_tile_callback, 0))
-	{
+	if (K056832_vh_start(REGION_GFX1, K056832_BPP_5, 0, NULL, konamigx_type2_tile_callback, 0)) {
 		return 1;
 	}
 
-	if (K055673_vh_start(REGION_GFX2, K055673_LAYOUT_GX6, -53, -23, konamigx_type2_sprite_callback))
-	{
+	if (K055673_vh_start(REGION_GFX2, K055673_LAYOUT_GX6, -53, -23, konamigx_type2_sprite_callback)) {
 		return 1;
 	}
 
 	if (_gxcommoninitnosprites()) return 1;
 
-	K056832_set_LayerOffset(0, -2+1, 0);
-	K056832_set_LayerOffset(1,  0+1, 0);
-	K056832_set_LayerOffset(2,  2+1, 0);
-	K056832_set_LayerOffset(3,  3+1, 0);
+	K056832_set_LayerOffset(0, -2 + 1, 0);
+	K056832_set_LayerOffset(1, 0 + 1, 0);
+	K056832_set_LayerOffset(2, 2 + 1, 0);
+	K056832_set_LayerOffset(3, 3 + 1, 0);
 
 	gx_psac_tilemap = tilemap_create(get_gx_psac1a_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 128, 128);
 	gx_psac_tilemap2 = tilemap_create(get_gx_psac1b_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 128, 128);
@@ -435,22 +396,20 @@ VIDEO_START(opengolf)
 
 VIDEO_START(racinfrc)
 {
-	if (K056832_vh_start(REGION_GFX1, K056832_BPP_6, 0, NULL, konamigx_type2_tile_callback, 0))
-	{
+	if (K056832_vh_start(REGION_GFX1, K056832_BPP_6, 0, NULL, konamigx_type2_tile_callback, 0)) {
 		return 1;
 	}
 
-	if (K055673_vh_start(REGION_GFX2, K055673_LAYOUT_GX, -53, -23, konamigx_type2_sprite_callback))
-	{
+	if (K055673_vh_start(REGION_GFX2, K055673_LAYOUT_GX, -53, -23, konamigx_type2_sprite_callback)) {
 		return 1;
 	}
 
 	if (_gxcommoninitnosprites()) return 1;
 
-	K056832_set_LayerOffset(0, -2+1, 0);
-	K056832_set_LayerOffset(1,  0+1, 0);
-	K056832_set_LayerOffset(2,  2+1, 0);
-	K056832_set_LayerOffset(3,  3+1, 0);
+	K056832_set_LayerOffset(0, -2 + 1, 0);
+	K056832_set_LayerOffset(1, 0 + 1, 0);
+	K056832_set_LayerOffset(2, 2 + 1, 0);
+	K056832_set_LayerOffset(3, 3 + 1, 0);
 
 	gx_psac_tilemap = tilemap_create(get_gx_psac1a_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 128, 128);
 	gx_psac_tilemap2 = tilemap_create(get_gx_psac1b_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 128, 128);
@@ -467,21 +426,19 @@ VIDEO_UPDATE(konamigx)
 	int i, newbank, newbase, dirty, unchained;
 
 	/* if any banks are different from last render, we need to flush the planes */
-	for (dirty = 0, i = 0; i < 8; i++)
-	{
+	for (dirty = 0, i = 0; i < 8; i++) {
 		newbank = gx_tilebanks[i];
-		if (gx_oldbanks[i] != newbank) { gx_oldbanks[i] = newbank; dirty = 1; }
+		if (gx_oldbanks[i] != newbank) {
+			gx_oldbanks[i] = newbank; dirty = 1;
+		}
 	}
 
-	if (gx_tilemode == 0)
-	{
+	if (gx_tilemode == 0) {
 		/* driver approximates tile update in mode 0 for speed */
 		unchained = K056832_get_LayerAssociation();
-		for (i=0; i<4; i++)
-		{
-			newbase = K055555_get_palette_index(i)<<6;
-			if (layer_colorbase[i] != newbase)
-			{
+		for (i = 0; i < 4; i++) {
+			newbase = K055555_get_palette_index(i) << 6;
+			if (layer_colorbase[i] != newbase) {
 				layer_colorbase[i] = newbase;
 
 				if (unchained)
@@ -490,23 +447,18 @@ VIDEO_UPDATE(konamigx)
 					dirty = 1;
 			}
 		}
-	}
-	else
-	{
+	} else {
 		/* K056832 does all the tracking in mode 1 for accuracy (Twinbee needs this) */
 	}
 
 	/* sub2 is PSAC colorbase on GX */
-	if (gx_rozenable)
-	{
+	if (gx_rozenable) {
 		last_psac_colorbase = psac_colorbase;
 		psac_colorbase = K055555_get_palette_index(6);
 
-		if (psac_colorbase != last_psac_colorbase)
-		{
+		if (psac_colorbase != last_psac_colorbase) {
 			tilemap_mark_all_tiles_dirty(gx_psac_tilemap);
-			if (gx_rozenable == 3)
-			{
+			if (gx_rozenable == 3) {
 				tilemap_mark_all_tiles_dirty(gx_psac_tilemap2);
 			}
 		}
@@ -521,86 +473,84 @@ VIDEO_UPDATE(konamigx)
 	else
 		konamigx_mixer(bitmap, cliprect, 0, 0, 0, 0, 0);
 
-	if( gx_invertlayersBC )
-	{
-		draw_crosshair( bitmap, readinputport( 9)*287/0xff+24, readinputport(10)*223/0xff+16, cliprect, 0 );
-		draw_crosshair( bitmap, readinputport(11)*287/0xff+24, readinputport(12)*223/0xff+16, cliprect, 1 );
+	if (gx_invertlayersBC) {
+		draw_crosshair(bitmap, readinputport(9) * 287 / 0xff + 24, readinputport(10) * 223 / 0xff + 16, cliprect, 0);
+		draw_crosshair(bitmap, readinputport(11) * 287 / 0xff + 24, readinputport(12) * 223 / 0xff + 16, cliprect, 1);
 	}
 }
 
-
-WRITE32_HANDLER( konamigx_palette_w )
+WRITE32_HANDLER(konamigx_palette_w)
 {
-	int r,g,b;
+	int r, g, b;
 
 	COMBINE_DATA(&paletteram32[offset]);
 
- 	r = (paletteram32[offset] >>16) & 0xff;
+	r = (paletteram32[offset] >> 16) & 0xff;
 	g = (paletteram32[offset] >> 8) & 0xff;
 	b = (paletteram32[offset] >> 0) & 0xff;
 
-	palette_set_color(offset,r,g,b);
+	palette_set_color(offset, r, g, b);
 }
 
-WRITE32_HANDLER( konamigx_palette2_w )
+WRITE32_HANDLER(konamigx_palette2_w)
 {
-	int r,g,b;
+	int r, g, b;
 
 	COMBINE_DATA(&gx_subpaletteram32[offset]);
 
-	offset += (0x8000/4);
+	offset += (0x8000 / 4);
 
 	COMBINE_DATA(&paletteram32[offset]);
 
- 	r = (paletteram32[offset] >>16) & 0xff;
+	r = (paletteram32[offset] >> 16) & 0xff;
 	g = (paletteram32[offset] >> 8) & 0xff;
 	b = (paletteram32[offset] >> 0) & 0xff;
 
-	palette_set_color(offset,r,g,b);
+	palette_set_color(offset, r, g, b);
 }
 
 /**
  * Main monitor for type 3
  */
-WRITE32_HANDLER( konamigx_555_palette_w )
+WRITE32_HANDLER(konamigx_555_palette_w)
 {
 	COMBINE_DATA(&paletteram32[offset]);
 
-	paletteram16 = (UINT16 *)paletteram32;
+	paletteram16 = (UINT16*)paletteram32;
 	if (ACCESSING_MSW32)
-		paletteram16_xRRRRRGGGGGBBBBB_word_w(offset*2, data >> 16, mem_mask >> 16);
+		paletteram16_xRRRRRGGGGGBBBBB_word_w(offset * 2, data >> 16, mem_mask >> 16);
 	if (ACCESSING_LSW32)
-		paletteram16_xRRRRRGGGGGBBBBB_word_w(offset*2+1, data, mem_mask);
+		paletteram16_xRRRRRGGGGGBBBBB_word_w(offset * 2 + 1, data, mem_mask);
 }
 
 /**
  * Sub monitor for type 3
  */
-WRITE32_HANDLER( konamigx_555_palette2_w )
+WRITE32_HANDLER(konamigx_555_palette2_w)
 {
 	COMBINE_DATA(&gx_subpaletteram32[offset]);
 
-	offset += (0x4000/4);
+	offset += (0x4000 / 4);
 
 	COMBINE_DATA(&paletteram32[offset]);
 
-	paletteram16 = (UINT16 *)paletteram32;
+	paletteram16 = (UINT16*)paletteram32;
 	if (ACCESSING_MSW32)
-		paletteram16_xRRRRRGGGGGBBBBB_word_w(offset*2, data >> 16, mem_mask >> 16);
+		paletteram16_xRRRRRGGGGGBBBBB_word_w(offset * 2, data >> 16, mem_mask >> 16);
 	if (ACCESSING_LSW32)
-		paletteram16_xRRRRRGGGGGBBBBB_word_w(offset*2+1, data, mem_mask);
+		paletteram16_xRRRRRGGGGGBBBBB_word_w(offset * 2 + 1, data, mem_mask);
 }
 
-WRITE32_HANDLER( konamigx_tilebank_w )
+WRITE32_HANDLER(konamigx_tilebank_w)
 {
 	if (!(mem_mask & 0xff000000))
-		gx_tilebanks[offset*4] = (data>>24)&0xff;
+		gx_tilebanks[offset * 4] = (data >> 24) & 0xff;
 	if (!(mem_mask & 0xff0000))
-		gx_tilebanks[offset*4+1] = (data>>16)&0xff;
+		gx_tilebanks[offset * 4 + 1] = (data >> 16) & 0xff;
 	if (!(mem_mask & 0xff00))
-		gx_tilebanks[offset*4+2] = (data>>8)&0xff;
+		gx_tilebanks[offset * 4 + 2] = (data >> 8) & 0xff;
 	if (!(mem_mask & 0xff))
-		gx_tilebanks[offset*4+3] = data&0xff;
+		gx_tilebanks[offset * 4 + 3] = data & 0xff;
 }
 
 /**
@@ -609,18 +559,18 @@ WRITE32_HANDLER( konamigx_tilebank_w )
 WRITE32_HANDLER(konamigx_t1_psacmap_w)
 {
 	COMBINE_DATA(&gx_psacram[offset]);
-	tilemap_mark_tile_dirty(gx_psac_tilemap, offset/2);
-	tilemap_mark_tile_dirty(gx_psac_tilemap2, offset/2);
+	tilemap_mark_tile_dirty(gx_psac_tilemap, offset / 2);
+	tilemap_mark_tile_dirty(gx_psac_tilemap2, offset / 2);
 }
 
 /**
  * Type 4 RAM-based PSAC tilemap
  */
-WRITE32_HANDLER( konamigx_t4_psacmap_w )
+WRITE32_HANDLER(konamigx_t4_psacmap_w)
 {
 	COMBINE_DATA(&gx_psacram[offset]);
 
-	tilemap_mark_tile_dirty(gx_psac_tilemap, offset*2);
-	tilemap_mark_tile_dirty(gx_psac_tilemap, offset*2+1);
+	tilemap_mark_tile_dirty(gx_psac_tilemap, offset * 2);
+	tilemap_mark_tile_dirty(gx_psac_tilemap, offset * 2 + 1);
 }
 

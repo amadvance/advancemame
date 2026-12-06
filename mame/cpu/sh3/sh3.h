@@ -17,20 +17,18 @@
 #include "osd_cpu.h"
 
 /* the external interrupt lines IRL0-IRL3 (current MAME: SH4_IRL0-SH4_IRL3) */
-#define SH3_IRL0		0
-#define SH3_IRL1		1
-#define SH3_IRL2		2
-#define SH3_IRL3		3
+#define SH3_IRL0 0
+#define SH3_IRL1 1
+#define SH3_IRL2 2
+#define SH3_IRL3 3
 
 /* the I/O ports, for the port callbacks */
-enum
-{
+enum {
 	SH3_PORT_A = 0, SH3_PORT_B, SH3_PORT_C, SH3_PORT_D, SH3_PORT_E, SH3_PORT_F,
 	SH3_PORT_G, SH3_PORT_H, SH3_PORT_J, SH3_PORT_K, SH3_PORT_L, SH3_PORT_COUNT
 };
 
-enum
-{
+enum {
 	SH3_PC=1, SH3_SR, SH3_PR, SH3_GBR, SH3_VBR, SH3_MACH, SH3_MACL,
 	SH3_R0, SH3_R1, SH3_R2, SH3_R3, SH3_R4, SH3_R5, SH3_R6, SH3_R7,
 	SH3_R8, SH3_R9, SH3_R10, SH3_R11, SH3_R12, SH3_R13, SH3_R14, SH3_R15,
@@ -40,8 +38,7 @@ enum
 typedef UINT8 data8_t;
 typedef UINT32 data32_t;
 
-struct sh3_config
-{
+struct sh3_config {
 	/*
 	 * the SH7709S cache and bus timing of current MAME (sh7709s.cpp, made
 	 * for the CV1000): data accesses and cache misses cost cycles
@@ -62,8 +59,8 @@ extern int sh3_ICount;
  * without the memory handlers; physical addresses (29 bits). Set from
  * DRIVER_INIT, emptied at the CPU init
  */
-#define SH3_FASTRAM_MAX		4
-void sh3_set_fastram(UINT32 start, UINT32 end, int readonly, UINT32 *base);
+#define SH3_FASTRAM_MAX 4
+void sh3_set_fastram(UINT32 start, UINT32 end, int readonly, UINT32* base);
 
 /*
  * the cache and bus timing of an access done by a memory handler (current
@@ -79,15 +76,16 @@ void sh3_set_jit(int enable);
 UINT32 sh3_total_cycles_lo(void);
 
 void sh3_init(void);
-void sh3_reset(void *param);
+void sh3_reset(void* param);
 void sh3_exit(void);
-void sh3_get_context(void *dst);
-void sh3_set_context(void *src);
+void sh3_get_context(void* dst);
+void sh3_set_context(void* src);
 void sh3_set_irq_line(int irqline, int state);
 void sh3_set_irq_callback(int (*callback)(int irqline));
-offs_t sh3_dasm(char *buffer, offs_t pc);
+offs_t sh3_dasm(char* buffer, offs_t pc);
 
-void sh3be_get_info(UINT32 state, union cpuinfo *info);
+void sh3be_get_info(UINT32 state, union cpuinfo* info);
 void cv1k_sh3_install(void);
 
 #endif
+

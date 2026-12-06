@@ -28,14 +28,14 @@
  * Also make sure to correspond the memory regions to those used in the
  * processor, as each is shared.
  */
-struct NESinterface
-{
-   int region;  /* DMC regions */
+struct NESinterface {
+	int region; /* DMC regions */
 };
 
-READ8_HANDLER( NESPSG_0_r );
-READ8_HANDLER( NESPSG_1_r );
-WRITE8_HANDLER( NESPSG_0_w );
-WRITE8_HANDLER( NESPSG_1_w );
+READ8_HANDLER(NESPSG_0_r);
+READ8_HANDLER(NESPSG_1_r);
+WRITE8_HANDLER(NESPSG_0_w);
+WRITE8_HANDLER(NESPSG_1_w);
 
 #endif
+

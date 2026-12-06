@@ -9,14 +9,11 @@
 #include "formats/adam_dsk.h"
 #include "formats/basicdsk.h"
 
-
 static FLOPPY_IDENTIFY(adam_dsk_identify)
 {
-	*vote = (floppy_image_size(floppy) == (40*8*512)) ? 100 : 0;
+	*vote = (floppy_image_size(floppy) == (40 * 8 * 512)) ? 100 : 0;
 	return FLOPPY_ERROR_SUCCESS;
 }
-
-
 
 static FLOPPY_CONSTRUCT(adam_dsk_construct)
 {
@@ -30,9 +27,7 @@ static FLOPPY_CONSTRUCT(adam_dsk_construct)
 	return basicdsk_construct(floppy, &geometry);
 }
 
-
-
-FLOPPY_OPTIONS_START( adam )
-	FLOPPY_OPTION( adam_dsk, "dsk\0",		"Adam floppy disk image",	adam_dsk_identify, adam_dsk_construct, NULL)
+FLOPPY_OPTIONS_START(adam)
+FLOPPY_OPTION(adam_dsk, "dsk\0", "Adam floppy disk image", adam_dsk_identify, adam_dsk_construct, NULL)
 FLOPPY_OPTIONS_END
 

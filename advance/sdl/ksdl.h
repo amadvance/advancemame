@@ -37,9 +37,11 @@
 
 #include "keydrv.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /**
  * Keyboard driver "sdl".
@@ -51,9 +53,11 @@ void keyb_sdl_event_press(unsigned code);
 void keyb_sdl_event_release(unsigned code);
 void keyb_sdl_event_release_all(void);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

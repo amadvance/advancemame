@@ -29,8 +29,7 @@ static UINT8* LFSR;
 
 static mame_bitmap* helper;
 
-
-WRITE8_HANDLER( wolfpack_ship_size_w )
+WRITE8_HANDLER(wolfpack_ship_size_w)
 {
 	UINT8 color;
 
@@ -54,54 +53,52 @@ WRITE8_HANDLER( wolfpack_ship_size_w )
 	wolfpack_ship_size = data >> 2;
 }
 
-
-WRITE8_HANDLER( wolfpack_video_invert_w )
+WRITE8_HANDLER(wolfpack_video_invert_w)
 {
 	wolfpack_video_invert = data & 1;
 }
-WRITE8_HANDLER( wolfpack_ship_reflect_w )
+WRITE8_HANDLER(wolfpack_ship_reflect_w)
 {
 	wolfpack_ship_reflect = data & 1;
 }
-WRITE8_HANDLER( wolfpack_pt_pos_select_w )
+WRITE8_HANDLER(wolfpack_pt_pos_select_w)
 {
 	wolfpack_pt_pos_select = data & 1;
 }
-WRITE8_HANDLER( wolfpack_pt_horz_w )
+WRITE8_HANDLER(wolfpack_pt_horz_w)
 {
 	wolfpack_pt_horz = data;
 }
-WRITE8_HANDLER( wolfpack_pt_pic_w )
+WRITE8_HANDLER(wolfpack_pt_pic_w)
 {
 	wolfpack_pt_pic = data & 0x3f;
 }
-WRITE8_HANDLER( wolfpack_ship_h_w )
+WRITE8_HANDLER(wolfpack_ship_h_w)
 {
 	wolfpack_ship_h = data;
 }
-WRITE8_HANDLER( wolfpack_torpedo_pic_w )
+WRITE8_HANDLER(wolfpack_torpedo_pic_w)
 {
 	wolfpack_torpedo_pic = data;
 }
-WRITE8_HANDLER( wolfpack_ship_h_precess_w )
+WRITE8_HANDLER(wolfpack_ship_h_precess_w)
 {
 	wolfpack_ship_h_precess = data & 0x3f;
 }
-WRITE8_HANDLER( wolfpack_ship_pic_w )
+WRITE8_HANDLER(wolfpack_ship_pic_w)
 {
 	wolfpack_ship_pic = data & 0x0f;
 }
-WRITE8_HANDLER( wolfpack_torpedo_h_w )
+WRITE8_HANDLER(wolfpack_torpedo_h_w)
 {
 	wolfpack_torpedo_h = data;
 }
-WRITE8_HANDLER( wolfpack_torpedo_v_w )
+WRITE8_HANDLER(wolfpack_torpedo_v_w)
 {
 	wolfpack_torpedo_v = data;
 }
 
-
-VIDEO_START( wolfpack )
+VIDEO_START(wolfpack)
 {
 	UINT16 val = 0;
 
@@ -109,13 +106,11 @@ VIDEO_START( wolfpack )
 
 	LFSR = auto_malloc(0x8000);
 
-	if ((helper = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == NULL)
-	{
+	if ((helper = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == NULL) {
 		return 1;
 	}
 
-	for (i = 0; i < 0x8000; i++)
-	{
+	for (i = 0; i < 0x8000; i++) {
 		int bit =
 			(val >> 0x0) ^
 			(val >> 0xE) ^ 1;
@@ -129,7 +124,6 @@ VIDEO_START( wolfpack )
 
 	return 0;
 }
-
 
 static void draw_ship(mame_bitmap* bitmap, const rectangle* cliprect)
 {
@@ -166,7 +160,6 @@ static void draw_ship(mame_bitmap* bitmap, const rectangle* cliprect)
 		2 * scaler[wolfpack_ship_size], scaler[wolfpack_ship_size]);
 }
 
-
 static void draw_torpedo(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int count = 0;
@@ -183,40 +176,33 @@ static void draw_torpedo(mame_bitmap* bitmap, const rectangle* cliprect)
 		cliprect,
 		TRANSPARENCY_PEN, 0);
 
-	for (y = 16; y < 224 - wolfpack_torpedo_v; y++)
-	{
+	for (y = 16; y < 224 - wolfpack_torpedo_v; y++) {
 		int x1;
 		int x2;
 
-		if (y % 16 == 1)
-		{
+		if (y % 16 == 1) {
 			count = (count - 1) & 7;
 		}
 
 		x1 = 248 - wolfpack_torpedo_h - count;
 		x2 = 248 - wolfpack_torpedo_h + count;
 
-		for (x = 2 * x1; x < 2 * x2; x++)
-		{
-			if (LFSR[(current_index + 0x300 * y + x) % 0x8000])
-			{
+		for (x = 2 * x1; x < 2 * x2; x++) {
+			if (LFSR[(current_index + 0x300 * y + x) % 0x8000]) {
 				plot_pixel(bitmap, x, y, 1);
 			}
 		}
 	}
 }
 
-
 static void draw_pt(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	rectangle rect = *cliprect;
 
-	if (!(wolfpack_pt_pic & 0x20))
-	{
+	if (!(wolfpack_pt_pic & 0x20)) {
 		rect.min_x = 256;
 	}
-	if (!(wolfpack_pt_pic & 0x10))
-	{
+	if (!(wolfpack_pt_pic & 0x10)) {
 		rect.max_x = 255;
 	}
 
@@ -239,7 +225,6 @@ static void draw_pt(mame_bitmap* bitmap, const rectangle* cliprect)
 		TRANSPARENCY_PEN, 0);
 }
 
-
 static void draw_water(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	rectangle rect = *cliprect;
@@ -247,34 +232,28 @@ static void draw_water(mame_bitmap* bitmap, const rectangle* cliprect)
 	int x;
 	int y;
 
-	if (rect.max_y > 127)
-	{
+	if (rect.max_y > 127) {
 		rect.max_y = 127;
 	}
 
-	for (y = rect.min_y; y <= rect.max_y; y++)
-	{
+	for (y = rect.min_y; y <= rect.max_y; y++) {
 		UINT16* p = bitmap->line[y];
 
-		for (x = rect.min_x; x <= rect.max_x; x++)
-		{
+		for (x = rect.min_x; x <= rect.max_x; x++) {
 			p[x] |= 4;
 		}
 	}
 }
 
-
-VIDEO_UPDATE( wolfpack )
+VIDEO_UPDATE(wolfpack)
 {
 	int i;
 	int j;
 
 	fillbitmap(bitmap, wolfpack_video_invert, cliprect);
 
-	for (i = 0; i < 8; i++)
-	{
-		for (j = 0; j < 32; j++)
-		{
+	for (i = 0; i < 8; i++) {
+		for (j = 0; j < 32; j++) {
 			int code = wolfpack_alpha_num_ram[32 * i + j];
 
 			drawgfx(bitmap, Machine->gfx[0],
@@ -294,8 +273,7 @@ VIDEO_UPDATE( wolfpack )
 	draw_water(bitmap, cliprect);
 }
 
-
-VIDEO_EOF( wolfpack )
+VIDEO_EOF(wolfpack)
 {
 	rectangle rect;
 
@@ -311,20 +289,17 @@ VIDEO_EOF( wolfpack )
 
 	draw_ship(helper, &rect);
 
-	for (y = 128; y < 224 - wolfpack_torpedo_v; y++)
-	{
+	for (y = 128; y < 224 - wolfpack_torpedo_v; y++) {
 		int x1 = 248 - wolfpack_torpedo_h - 1;
 		int x2 = 248 - wolfpack_torpedo_h + 1;
 
-		for (x = 2 * x1; x < 2 * x2; x++)
-		{
+		for (x = 2 * x1; x < 2 * x2; x++) {
 			if (x < 0 || x >= helper->width)
 				continue;
 			if (y < 0 || y >= helper->height)
 				continue;
 
-			if (read_pixel(helper, x, y))
-			{
+			if (read_pixel(helper, x, y)) {
 				wolfpack_collision = 1;
 			}
 		}
@@ -332,3 +307,4 @@ VIDEO_EOF( wolfpack )
 
 	current_index += 0x300 * 262;
 }
+

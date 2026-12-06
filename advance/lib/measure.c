@@ -132,7 +132,6 @@ double adv_measure_mean(double low, double high, double* map, unsigned count)
 	return total / total_count / TARGET_CLOCKS_PER_SEC;
 }
 
-
 #define MEASURE_COUNT 23
 
 /**

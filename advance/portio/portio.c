@@ -11,7 +11,7 @@
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details. 
+ * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
@@ -45,12 +45,12 @@ int main(unsigned argl, const char far* args)
 		return EXIT_FAILURE;
 	}
 
-	if (strcmp(tok, "lpt1")==0 || strcmp(tok, "LPT1")==0) {
-		addr = *(uint16 far *)MK_FP(0x0, 0x408);
-	} else if (strcmp(tok, "lpt2")==0 || strcmp(tok, "LPT2")==0) {
-		addr = *(uint16 far *)MK_FP(0x0, 0x408 + 2);
-	} else if (strcmp(tok, "lpt3")==0 || strcmp(tok, "LPT3")==0) {
-		addr = *(uint16 far *)MK_FP(0x0, 0x408 + 4);
+	if (strcmp(tok, "lpt1") == 0 || strcmp(tok, "LPT1") == 0) {
+		addr = *(uint16 far*)MK_FP(0x0, 0x408);
+	} else if (strcmp(tok, "lpt2") == 0 || strcmp(tok, "LPT2") == 0) {
+		addr = *(uint16 far*)MK_FP(0x0, 0x408 + 2);
+	} else if (strcmp(tok, "lpt3") == 0 || strcmp(tok, "LPT3") == 0) {
+		addr = *(uint16 far*)MK_FP(0x0, 0x408 + 4);
 	} else {
 		addr = (unsigned)strtou(tok, 16);
 	}
@@ -81,3 +81,4 @@ int main(unsigned argl, const char far* args)
 
 	return EXIT_SUCCESS;
 }
+

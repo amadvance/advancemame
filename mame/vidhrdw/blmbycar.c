@@ -29,24 +29,21 @@
 
 /* Variables needed by driver: */
 
-UINT16 *blmbycar_vram_0, *blmbycar_scroll_0;
-UINT16 *blmbycar_vram_1, *blmbycar_scroll_1;
-
+UINT16* blmbycar_vram_0, * blmbycar_scroll_0;
+UINT16* blmbycar_vram_1, * blmbycar_scroll_1;
 
 /**
  * xxxxBBBBGGGGRRRR
  */
-WRITE16_HANDLER( blmbycar_palette_w )
+WRITE16_HANDLER(blmbycar_palette_w)
 {
-	int r,g,b;
+	int r, g, b;
 	data = COMBINE_DATA(&paletteram16[offset]);
 	g = (data >> 0) & 0xF;
 	r = (data >> 4) & 0xF;
 	b = (data >> 8) & 0xF;
-	palette_set_color( offset, r * 0x11, g * 0x11, b * 0x11 );
+	palette_set_color(offset, r * 0x11, g * 0x11, b * 0x11);
 }
-
-
 
 /*
  *                             Tilemaps
@@ -61,76 +58,71 @@ WRITE16_HANDLER( blmbycar_palette_w )
  *             ---- ---- ---4 3210     Color
  */
 
-static tilemap *tilemap_0, *tilemap_1;
+static tilemap* tilemap_0, * tilemap_1;
 
-#define DIM_NX		(0x40)
-#define DIM_NY		(0x20)
+#define DIM_NX (0x40)
+#define DIM_NY (0x20)
 
-static void get_tile_info_0( int tile_index )
+static void get_tile_info_0(int tile_index)
 {
 	UINT16 code = blmbycar_vram_0[ tile_index * 2 + 0 ];
 	UINT16 attr = blmbycar_vram_0[ tile_index * 2 + 1 ];
 	SET_TILE_INFO(
-			0,
-			code,
-			attr & 0x1f,
-			TILE_FLIPYX((attr >> 6) & 3));
+		0,
+		code,
+		attr & 0x1f,
+		TILE_FLIPYX((attr >> 6) & 3));
 
 	tile_info.priority = (attr >> 5) & 1;
 }
 
-static void get_tile_info_1( int tile_index )
+static void get_tile_info_1(int tile_index)
 {
 	UINT16 code = blmbycar_vram_1[ tile_index * 2 + 0 ];
 	UINT16 attr = blmbycar_vram_1[ tile_index * 2 + 1 ];
 	SET_TILE_INFO(
-			0,
-			code,
-			attr & 0x1f,
-			TILE_FLIPYX((attr >> 6) & 3));
+		0,
+		code,
+		attr & 0x1f,
+		TILE_FLIPYX((attr >> 6) & 3));
 
 	tile_info.priority = (attr >> 5) & 1;
 }
 
-
-WRITE16_HANDLER( blmbycar_vram_0_w )
+WRITE16_HANDLER(blmbycar_vram_0_w)
 {
 	UINT16 oldword = blmbycar_vram_0[offset];
 	UINT16 newword = COMBINE_DATA(&blmbycar_vram_0[offset]);
-	if (oldword != newword)	tilemap_mark_tile_dirty(tilemap_0, offset/2);
+	if (oldword != newword) tilemap_mark_tile_dirty(tilemap_0, offset / 2);
 }
 
-WRITE16_HANDLER( blmbycar_vram_1_w )
+WRITE16_HANDLER(blmbycar_vram_1_w)
 {
 	UINT16 oldword = blmbycar_vram_1[offset];
 	UINT16 newword = COMBINE_DATA(&blmbycar_vram_1[offset]);
-	if (oldword != newword)	tilemap_mark_tile_dirty(tilemap_1, offset/2);
+	if (oldword != newword) tilemap_mark_tile_dirty(tilemap_1, offset / 2);
 }
 
-
-VIDEO_START( blmbycar )
+VIDEO_START(blmbycar)
 {
-	tilemap_0 = tilemap_create(	get_tile_info_0, tilemap_scan_rows,
-								TILEMAP_OPAQUE, 16,16, DIM_NX, DIM_NY );
+	tilemap_0 = tilemap_create(get_tile_info_0, tilemap_scan_rows,
+			TILEMAP_OPAQUE, 16, 16, DIM_NX, DIM_NY);
 
-	tilemap_1 = tilemap_create(	get_tile_info_1, tilemap_scan_rows,
-								TILEMAP_TRANSPARENT, 16,16, DIM_NX, DIM_NY );
+	tilemap_1 = tilemap_create(get_tile_info_1, tilemap_scan_rows,
+			TILEMAP_TRANSPARENT, 16, 16, DIM_NX, DIM_NY);
 
-	if (tilemap_0 && tilemap_1)
-	{
-		tilemap_set_scroll_rows(tilemap_0,1);
-		tilemap_set_scroll_cols(tilemap_0,1);
-		tilemap_set_transparent_pen(tilemap_0,0);
+	if (tilemap_0 && tilemap_1) {
+		tilemap_set_scroll_rows(tilemap_0, 1);
+		tilemap_set_scroll_cols(tilemap_0, 1);
+		tilemap_set_transparent_pen(tilemap_0, 0);
 
-		tilemap_set_scroll_rows(tilemap_1,1);
-		tilemap_set_scroll_cols(tilemap_1,1);
-		tilemap_set_transparent_pen(tilemap_1,0);
+		tilemap_set_scroll_rows(tilemap_1, 1);
+		tilemap_set_scroll_cols(tilemap_1, 1);
+		tilemap_set_transparent_pen(tilemap_1, 0);
 
 		return 0;
-	}
-	else return 1;
+	} else return 1;
 }
-
 
 /**
  *                             Sprites Drawing
@@ -153,72 +145,71 @@ VIDEO_START( blmbycar )
  *             --dc ba9- ---- ----
  *             ---- ---8 7654 3210     X (Signed)
  */
-static void blmbycar_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
+static void blmbycar_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	UINT16 *source, *finish;
+	UINT16* source, * finish;
 
-	source = spriteram16 + 0x6/2;				/* ! */
-	finish = spriteram16 + spriteram_size/2 - 8/2;
+	source = spriteram16 + 0x6 / 2; /* ! */
+	finish = spriteram16 + spriteram_size / 2 - 8 / 2;
 
 	/* Find "the end of sprites" marker */
 
-	for ( ; source < finish; source += 8/2 )
-		if (source[0] & 0x8000)	break;
+	for ( ; source < finish; source += 8 / 2 )
+		if (source[0] & 0x8000) break;
 
 	/* Draw sprites in reverse order for pdrawfgfx */
 
-	source -= 8/2;
+	source -= 8 / 2;
 	finish = spriteram16;
 
-	for ( ; source >= finish; source -= 8/2 )
-	{
-		int	y			=	source[0];
-		int	code		=	source[1];
-		int	attr		=	source[2];
-		int	x			=	source[3];
+	for ( ; source >= finish; source -= 8 / 2 ) {
+		int y = source[0];
+		int code = source[1];
+		int attr = source[2];
+		int x = source[3];
 
-		int	flipx		=	attr & 0x4000;
-		int	flipy		=	attr & 0x8000;
-		int	pri			=	(~attr >> 3) & 0x1;		/* Priority (1 = Low) */
-		int pri_mask	=	~((1 << (pri+1)) - 1);	/* Above the first "pri" levels */
+		int flipx = attr & 0x4000;
+		int flipy = attr & 0x8000;
+		int pri = (~attr >> 3) & 0x1; /* Priority (1 = Low) */
+		int pri_mask = ~((1 << (pri + 1)) - 1); /* Above the first "pri" levels */
 
-		if (x & 0x4000)	continue;	/* ? To get rid of the "shadow" blocks */
+		if (x & 0x4000) continue; /* ? To get rid of the "shadow" blocks */
 
-		x	=	(x & 0x1ff) - 0x10;
-		y	=	0xf0 - ((y & 0xff)  - (y & 0x100));
+		x = (x & 0x1ff) - 0x10;
+		y = 0xf0 - ((y & 0xff) - (y & 0x100));
 
-		pdrawgfx(	bitmap, Machine->gfx[0],
-					code,
-					0x20 + (attr & 0xf),
-					flipx, flipy,
-					x, y,
-					cliprect, TRANSPARENCY_PEN,0,
-					pri_mask	);
+		pdrawgfx(bitmap, Machine->gfx[0],
+			code,
+			0x20 + (attr & 0xf),
+			flipx, flipy,
+			x, y,
+			cliprect, TRANSPARENCY_PEN, 0,
+			pri_mask);
 	}
 }
 
-
-VIDEO_UPDATE( blmbycar )
+VIDEO_UPDATE(blmbycar)
 {
-	int i,layers_ctrl = -1;
+	int i, layers_ctrl = -1;
 
-	tilemap_set_scrolly( tilemap_0, 0, blmbycar_scroll_0[ 0 ]);
-	tilemap_set_scrollx( tilemap_0, 0, blmbycar_scroll_0[ 1 ]);
+	tilemap_set_scrolly(tilemap_0, 0, blmbycar_scroll_0[ 0 ]);
+	tilemap_set_scrollx(tilemap_0, 0, blmbycar_scroll_0[ 1 ]);
 
-	tilemap_set_scrolly( tilemap_1, 0, blmbycar_scroll_1[ 0 ]+1);
-	tilemap_set_scrollx( tilemap_1, 0, blmbycar_scroll_1[ 1 ]+5);
+	tilemap_set_scrolly(tilemap_1, 0, blmbycar_scroll_1[ 0 ] + 1);
+	tilemap_set_scrollx(tilemap_1, 0, blmbycar_scroll_1[ 1 ] + 5);
 
-	fillbitmap(priority_bitmap,0,cliprect);
+	fillbitmap(priority_bitmap, 0, cliprect);
 
-	if (layers_ctrl&1)
+	if (layers_ctrl & 1)
 		for (i = 0; i <= 1; i++)
 			tilemap_draw(bitmap, cliprect, tilemap_0, i, i);
-	else	fillbitmap(bitmap,Machine->pens[0],cliprect);
+	else fillbitmap(bitmap, Machine->pens[0], cliprect);
 
-	if (layers_ctrl&2)
+	if (layers_ctrl & 2)
 		for (i = 0; i <= 1; i++)
 			tilemap_draw(bitmap, cliprect, tilemap_1, i, i);
 
-	if (layers_ctrl&8)
+	if (layers_ctrl & 8)
 		blmbycar_draw_sprites(bitmap, cliprect);
 }
+

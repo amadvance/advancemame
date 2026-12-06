@@ -7,62 +7,57 @@
 #include "driver.h"
 #include "artwork.h"
 
-
-
-UINT8 *geebee_videoram,*warpwarp_videoram;
+UINT8* geebee_videoram, * warpwarp_videoram;
 int geebee_handleoverlay;
 int geebee_bgw;
 int warpwarp_ball_on;
-int warpwarp_ball_h,warpwarp_ball_v;
+int warpwarp_ball_h, warpwarp_ball_v;
 int warpwarp_ball_sizex, warpwarp_ball_sizey;
 
-static tilemap *bg_tilemap;
-
+static tilemap* bg_tilemap;
 
 static unsigned char geebee_palette[] =
 {
-	0x00,0x00,0x00, /* black */
-	0xff,0xff,0xff, /* white */
-	0x7f,0x7f,0x7f  /* grey  */
+	0x00, 0x00, 0x00, /* black */
+	0xff, 0xff, 0xff, /* white */
+	0x7f, 0x7f, 0x7f /* grey  */
 };
 
 static unsigned short geebee_colortable[] =
 {
-	 0, 1,
-	 1, 0,
-	 0, 2,
-	 2, 0
+	0, 1,
+	1, 0,
+	0, 2,
+	2, 0
 };
 
 static unsigned short navarone_colortable[] =
 {
-	 0, 2,
-	 2, 0,
+	0, 2,
+	2, 0,
 };
 
-
 /**
  * Initialise the palette
  */
-PALETTE_INIT( geebee )
+PALETTE_INIT(geebee)
 {
 	int i;
-	for (i = 0; i < sizeof(geebee_palette)/3; i++)
-		palette_set_color(i,geebee_palette[i*3+0],geebee_palette[i*3+1],geebee_palette[i*3+2]);
-	memcpy(colortable, geebee_colortable, sizeof (geebee_colortable));
+	for (i = 0; i < sizeof(geebee_palette) / 3; i++)
+		palette_set_color(i, geebee_palette[i * 3 + 0], geebee_palette[i * 3 + 1], geebee_palette[i * 3 + 2]);
+	memcpy(colortable, geebee_colortable, sizeof(geebee_colortable));
 }
 
 /**
  * Initialise the palette
  */
-PALETTE_INIT( navarone )
+PALETTE_INIT(navarone)
 {
 	int i;
-	for (i = 0; i < sizeof(geebee_palette)/3; i++)
-		palette_set_color(i,geebee_palette[i*3+0],geebee_palette[i*3+1],geebee_palette[i*3+2]);
-	memcpy(colortable, navarone_colortable, sizeof (navarone_colortable));
+	for (i = 0; i < sizeof(geebee_palette) / 3; i++)
+		palette_set_color(i, geebee_palette[i * 3 + 0], geebee_palette[i * 3 + 1], geebee_palette[i * 3 + 2]);
+	memcpy(colortable, navarone_colortable, sizeof(navarone_colortable));
 }
-
 
 /**
  * Warp Warp doesn't use PROMs - the 8-bit code is directly converted into a
@@ -82,14 +77,12 @@ PALETTE_INIT( navarone )
  *
  * Moreover, the bullet is pure white, obtained with three 220 ohm resistors.
  */
-PALETTE_INIT( warpwarp )
+PALETTE_INIT(warpwarp)
 {
 	int i;
 
-	for (i = 0;i < Machine->drv->total_colors;i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
-
+	for (i = 0; i < Machine->drv->total_colors; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
 		bit0 = (i >> 0) & 0x01;
@@ -107,22 +100,19 @@ PALETTE_INIT( warpwarp )
 		bit2 = (i >> 7) & 0x01;
 		b = 0x1f * bit0 + 0x3c * bit1 + 0xa4 * bit2;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 	}
 
-	for (i = 0;i < Machine->drv->color_table_len;i += 2)
-	{
-		colortable[i] = 0;			/* black background */
-		colortable[i + 1] = i / 2;	/* colored foreground */
+	for (i = 0; i < Machine->drv->color_table_len; i += 2) {
+		colortable[i] = 0; /* black background */
+		colortable[i + 1] = i / 2; /* colored foreground */
 	}
 }
-
-
 
 /**
  * Convert from 32x32 to 34x28
  */
-static UINT32 tilemap_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
+static UINT32 tilemap_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	int offs;
 
@@ -141,10 +131,10 @@ static void geebee_get_tile_info(int tile_index)
 	int code = geebee_videoram[tile_index];
 	int color = (geebee_bgw & 1) | ((code & 0x80) >> 6);
 	SET_TILE_INFO(
-			0,
-			code,
-			color,
-			0);
+		0,
+		code,
+		color,
+		0);
 }
 
 static void navarone_get_tile_info(int tile_index)
@@ -152,29 +142,27 @@ static void navarone_get_tile_info(int tile_index)
 	int code = geebee_videoram[tile_index];
 	int color = geebee_bgw & 1;
 	SET_TILE_INFO(
-			0,
-			code,
-			color,
-			0);
+		0,
+		code,
+		color,
+		0);
 }
 
 static void warpwarp_get_tile_info(int tile_index)
 {
 	SET_TILE_INFO(
-			0,
-			warpwarp_videoram[tile_index],
-			warpwarp_videoram[tile_index + 0x400],
-			0);
+		0,
+		warpwarp_videoram[tile_index],
+		warpwarp_videoram[tile_index + 0x400],
+		0);
 }
-
-
 
 /**
  * Start the video hardware emulation.
  */
-VIDEO_START( geebee )
+VIDEO_START(geebee)
 {
-	bg_tilemap = tilemap_create(geebee_get_tile_info,tilemap_scan,TILEMAP_OPAQUE,8,8,34,28);
+	bg_tilemap = tilemap_create(geebee_get_tile_info, tilemap_scan, TILEMAP_OPAQUE, 8, 8, 34, 28);
 
 	if (!bg_tilemap)
 		return 1;
@@ -182,9 +170,9 @@ VIDEO_START( geebee )
 	return 0;
 }
 
-VIDEO_START( navarone )
+VIDEO_START(navarone)
 {
-	bg_tilemap = tilemap_create(navarone_get_tile_info,tilemap_scan,TILEMAP_OPAQUE,8,8,34,28);
+	bg_tilemap = tilemap_create(navarone_get_tile_info, tilemap_scan, TILEMAP_OPAQUE, 8, 8, 34, 28);
 
 	if (!bg_tilemap)
 		return 1;
@@ -192,9 +180,9 @@ VIDEO_START( navarone )
 	return 0;
 }
 
-VIDEO_START( warpwarp )
+VIDEO_START(warpwarp)
 {
-	bg_tilemap = tilemap_create(warpwarp_get_tile_info,tilemap_scan,TILEMAP_TRANSPARENT,8,8,34,28);
+	bg_tilemap = tilemap_create(warpwarp_get_tile_info, tilemap_scan, TILEMAP_TRANSPARENT, 8, 8, 34, 28);
 
 	if (!bg_tilemap)
 		return 1;
@@ -202,68 +190,58 @@ VIDEO_START( warpwarp )
 	return 0;
 }
 
-
-
-WRITE8_HANDLER( geebee_videoram_w )
+WRITE8_HANDLER(geebee_videoram_w)
 {
-	if (geebee_videoram[offset] != data)
-	{
+	if (geebee_videoram[offset] != data) {
 		geebee_videoram[offset] = data;
-		tilemap_mark_tile_dirty(bg_tilemap,offset & 0x3ff);
+		tilemap_mark_tile_dirty(bg_tilemap, offset & 0x3ff);
 	}
 }
 
-WRITE8_HANDLER( warpwarp_videoram_w )
+WRITE8_HANDLER(warpwarp_videoram_w)
 {
-	if (warpwarp_videoram[offset] != data)
-	{
+	if (warpwarp_videoram[offset] != data) {
 		warpwarp_videoram[offset] = data;
-		tilemap_mark_tile_dirty(bg_tilemap,offset & 0x3ff);
+		tilemap_mark_tile_dirty(bg_tilemap, offset & 0x3ff);
 	}
 }
 
-
-
-INLINE void geebee_plot(mame_bitmap *bitmap, const rectangle *cliprect, int x, int y, int pen)
+INLINE void geebee_plot(mame_bitmap* bitmap, const rectangle* cliprect, int x, int y, int pen)
 {
 	if (x >= cliprect->min_x && x <= cliprect->max_x && y >= cliprect->min_y && y <= cliprect->max_y)
-		plot_pixel(bitmap,x,y,pen);
+		plot_pixel(bitmap, x, y, pen);
 }
 
-static void draw_ball(mame_bitmap *bitmap, const rectangle *cliprect,int color)
+static void draw_ball(mame_bitmap* bitmap, const rectangle* cliprect, int color)
 {
-	if (warpwarp_ball_on)
-	{
-		int x = 256+8 - warpwarp_ball_h;
+	if (warpwarp_ball_on) {
+		int x = 256 + 8 - warpwarp_ball_h;
 		int y = 240 - warpwarp_ball_v;
-		int i,j;
+		int i, j;
 
-		for (i = warpwarp_ball_sizey;i > 0;i--)
-		{
-			for (j = warpwarp_ball_sizex;j > 0;j--)
-			{
-				geebee_plot(bitmap, cliprect, x-j, y-i, color);
+		for (i = warpwarp_ball_sizey; i > 0; i--) {
+			for (j = warpwarp_ball_sizex; j > 0; j--) {
+				geebee_plot(bitmap, cliprect, x - j, y - i, color);
 			}
 		}
 	}
 }
 
-VIDEO_UPDATE( geebee )
+VIDEO_UPDATE(geebee)
 {
 	/* use an overlay only in upright mode */
 	if (geebee_handleoverlay)
 		artwork_show(OVERLAY_TAG, (readinputport(2) & 0x01) == 0);
 
-	tilemap_draw(bitmap,cliprect,bg_tilemap,0,0);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 
-	draw_ball(bitmap,cliprect,1);
+	draw_ball(bitmap, cliprect, 1);
 }
 
-
-
-VIDEO_UPDATE( warpwarp )
+VIDEO_UPDATE(warpwarp)
 {
-	tilemap_draw(bitmap,cliprect,bg_tilemap,0,0);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 
-	draw_ball(bitmap,cliprect,0xf6);
+	draw_ball(bitmap, cliprect, 0xf6);
 }
+

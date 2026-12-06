@@ -37,9 +37,11 @@
 
 #include "videodrv.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 typedef struct vbeline_video_mode_struct {
 	unsigned mode; /**< VBE mode number (with | vbeLinearBuffer if used) */
@@ -82,9 +84,11 @@ void vbeline_reg(adv_conf* context);
  */
 extern adv_video_driver video_vbeline_driver;
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

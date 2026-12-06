@@ -10,32 +10,26 @@
 #include "leland.h"
 #include "sound/dac.h"
 
-
 /* constants */
-#define VRAM_SIZE	0x10000
-#define QRAM_SIZE	0x10000
+#define VRAM_SIZE 0x10000
+#define QRAM_SIZE 0x10000
 
-#define VIDEO_WIDTH  0x28
+#define VIDEO_WIDTH 0x28
 #define VIDEO_HEIGHT 0x1e
 
-
 /* debugging */
-#define LOG_COMM	0
+#define LOG_COMM 0
 
-
-
-struct vram_state_data
-{
-	UINT16	addr;
-	UINT8	latch[2];
+struct vram_state_data {
+	UINT16 addr;
+	UINT8 latch[2];
 };
 
-
 /* video RAM */
-UINT8 *ataxx_qram;
+UINT8* ataxx_qram;
 UINT8 leland_last_scanline_int;
-static mame_bitmap *fgbitmap;
-static UINT8 *leland_video_ram;
+static mame_bitmap* fgbitmap;
+static UINT8* leland_video_ram;
 
 /* video RAM bitmap drawing */
 static struct vram_state_data vram_state[2];
@@ -49,28 +43,25 @@ static UINT16 xscroll;
 static UINT16 yscroll;
 static UINT8 gfxbank;
 
-
-
 /**
  * Start video hardware
  */
-VIDEO_START( leland )
+VIDEO_START(leland)
 {
 	/* allocate memory */
-    leland_video_ram = auto_malloc(VRAM_SIZE);
-    fgbitmap = auto_bitmap_alloc(VIDEO_WIDTH * 8, VIDEO_HEIGHT * 8);
+	leland_video_ram = auto_malloc(VRAM_SIZE);
+	fgbitmap = auto_bitmap_alloc(VIDEO_WIDTH * 8, VIDEO_HEIGHT * 8);
 
 	/* error cases */
-    if (!fgbitmap)
+	if (!fgbitmap)
 		return 1;
 
 	/* reset videoram */
-    memset(leland_video_ram, 0, VRAM_SIZE);
+	memset(leland_video_ram, 0, VRAM_SIZE);
 	return 0;
 }
 
-
-VIDEO_START( ataxx )
+VIDEO_START(ataxx)
 {
 	/* first do the standard stuff */
 	if (video_start_leland())
@@ -84,60 +75,50 @@ VIDEO_START( ataxx )
 	return 0;
 }
 
-
-
-WRITE8_HANDLER( leland_gfx_port_w )
+WRITE8_HANDLER(leland_gfx_port_w)
 {
 	/* adjust the proper scroll value */
-    switch (offset)
-    {
-    	case -1:
-    		if (gfxbank != data)
-    		{
-				force_partial_update(leland_last_scanline_int);
-	    		gfxbank = data;
-			}
-    		break;
+	switch (offset) {
+	case -1 :
+		if (gfxbank != data) {
+			force_partial_update(leland_last_scanline_int);
+			gfxbank = data;
+		}
+		break;
 
-		case 0:
-			if ((xscroll & 0xff) != data)
-			{
-				force_partial_update(leland_last_scanline_int);
-				xscroll = (xscroll & 0xff00) | (data & 0x00ff);
-			}
-			break;
+	case 0 :
+		if ((xscroll & 0xff) != data) {
+			force_partial_update(leland_last_scanline_int);
+			xscroll = (xscroll & 0xff00) | (data & 0x00ff);
+		}
+		break;
 
-		case 1:
-			if ((xscroll >> 8) != data)
-			{
-				force_partial_update(leland_last_scanline_int);
-				xscroll = (xscroll & 0x00ff) | ((data << 8) & 0xff00);
-			}
-			break;
+	case 1 :
+		if ((xscroll >> 8) != data) {
+			force_partial_update(leland_last_scanline_int);
+			xscroll = (xscroll & 0x00ff) | ((data << 8) & 0xff00);
+		}
+		break;
 
-		case 2:
-			if ((yscroll & 0xff) != data)
-			{
-				force_partial_update(leland_last_scanline_int);
-				yscroll = (yscroll & 0xff00) | (data & 0x00ff);
-			}
-			break;
+	case 2 :
+		if ((yscroll & 0xff) != data) {
+			force_partial_update(leland_last_scanline_int);
+			yscroll = (yscroll & 0xff00) | (data & 0x00ff);
+		}
+		break;
 
-		case 3:
-			if ((yscroll >> 8) != data)
-			{
-				force_partial_update(leland_last_scanline_int);
-				yscroll = (yscroll & 0x00ff) | ((data << 8) & 0xff00);
-			}
-			break;
+	case 3 :
+		if ((yscroll >> 8) != data) {
+			force_partial_update(leland_last_scanline_int);
+			yscroll = (yscroll & 0x00ff) | ((data << 8) & 0xff00);
+		}
+		break;
 	}
 }
 
-
-
 static void leland_video_addr_w(int offset, int data, int num)
 {
-	struct vram_state_data *state = vram_state + num;
+	struct vram_state_data* state = vram_state + num;
 
 	if (!offset)
 		state->addr = (state->addr & 0xfe00) | ((data << 1) & 0x01fe);
@@ -147,8 +128,6 @@ static void leland_video_addr_w(int offset, int data, int num)
 	if (num == 0)
 		sync_next_write = (state->addr >= 0xf000);
 }
-
-
 
 static void update_for_scanline(int scanline)
 {
@@ -160,14 +139,12 @@ static void update_for_scanline(int scanline)
 
 	/* update all scanlines */
 	for (i = next_update_scanline; i < scanline; i++)
-		if (i < VIDEO_HEIGHT * 8)
-		{
+		if (i < VIDEO_HEIGHT * 8) {
 			UINT8 scandata[VIDEO_WIDTH * 8];
-			UINT8 *dst = scandata;
-			UINT8 *src = &leland_video_ram[i * 256];
+			UINT8* dst = scandata;
+			UINT8* src = &leland_video_ram[i * 256];
 
-			for (j = 0; j < VIDEO_WIDTH * 8 / 2; j++)
-			{
+			for (j = 0; j < VIDEO_WIDTH * 8 / 2; j++) {
 				UINT8 pix = *src++;
 				*dst++ = pix >> 4;
 				*dst++ = pix & 15;
@@ -178,8 +155,7 @@ static void update_for_scanline(int scanline)
 	/* also update the DACs */
 	if (scanline >= VIDEO_HEIGHT * 8)
 		scanline = 256;
-	for (i = next_update_scanline; i < scanline; i++)
-	{
+	for (i = next_update_scanline; i < scanline; i++) {
 		if (!(leland_dac_control & 0x01))
 			leland_dac_update(0, leland_video_ram[i * 256 + 160]);
 		if (!(leland_dac_control & 0x02))
@@ -190,59 +166,53 @@ static void update_for_scanline(int scanline)
 	next_update_scanline = scanline;
 }
 
-
-
 static int leland_vram_port_r(int offset, int num)
 {
-	struct vram_state_data *state = vram_state + num;
+	struct vram_state_data* state = vram_state + num;
 	int addr = state->addr;
 	int inc = (offset >> 2) & 2;
-    int ret;
+	int ret;
 
-    switch (offset & 7)
-    {
-        case 3:	/* read hi/lo (alternating) */
-        	ret = leland_video_ram[addr];
-        	addr += inc & (addr << 1);
-        	addr ^= 1;
-            break;
+	switch (offset & 7) {
+	case 3 : /* read hi/lo (alternating) */
+		ret = leland_video_ram[addr];
+		addr += inc & (addr << 1);
+		addr ^= 1;
+		break;
 
-        case 5:	/* read hi */
-		    ret = leland_video_ram[addr | 1];
-		    addr += inc;
-            break;
+	case 5 : /* read hi */
+		ret = leland_video_ram[addr | 1];
+		addr += inc;
+		break;
 
-        case 6:	/* read lo */
-		    ret = leland_video_ram[addr & ~1];
-		    addr += inc;
-            break;
+	case 6 : /* read lo */
+		ret = leland_video_ram[addr & ~1];
+		addr += inc;
+		break;
 
-        default:
-            logerror("CPU #%d %04x Warning: Unknown video port %02x read (address=%04x)\n",
-                        cpu_getactivecpu(),activecpu_get_pc(), offset, addr);
-            ret = 0;
-            break;
-    }
-    state->addr = addr;
+	default :
+		logerror("CPU #%d %04x Warning: Unknown video port %02x read (address=%04x)\n",
+			cpu_getactivecpu(), activecpu_get_pc(), offset, addr);
+		ret = 0;
+		break;
+	}
+	state->addr = addr;
 
 	if (LOG_COMM && addr >= 0xf000)
 		logerror("%04X:%s comm read %04X = %02X\n", activecpu_get_previouspc(), num ? "slave" : "master", addr, ret);
 
-    return ret;
+	return ret;
 }
-
-
 
 static void leland_vram_port_w(int offset, int data, int num)
 {
-	struct vram_state_data *state = vram_state + num;
+	struct vram_state_data* state = vram_state + num;
 	int addr = state->addr;
 	int inc = (offset >> 2) & 2;
 	int trans = (offset >> 4) & num;
 
 	/* if we're writing "behind the beam", make sure we've cached what was there */
-	if (addr < 0xf000)
-	{
+	if (addr < 0xf000) {
 		int cur_scanline = cpu_getscanline();
 		int mod_scanline = addr / 256;
 
@@ -254,70 +224,63 @@ static void leland_vram_port_w(int offset, int data, int num)
 		logerror("%04X:%s comm write %04X = %02X\n", activecpu_get_previouspc(), num ? "slave" : "master", addr, data);
 
 	/* based on the low 3 bits of the offset, update the destination */
-    switch (offset & 7)
-    {
-        case 1:	/* write hi = data, lo = latch */
-        	leland_video_ram[addr & ~1] = state->latch[0];
-        	leland_video_ram[addr |  1] = data;
-        	addr += inc;
-        	break;
+	switch (offset & 7) {
+	case 1 : /* write hi = data, lo = latch */
+		leland_video_ram[addr & ~1] = state->latch[0];
+		leland_video_ram[addr | 1] = data;
+		addr += inc;
+		break;
 
-        case 2:	/* write hi = latch, lo = data */
-        	leland_video_ram[addr & ~1] = data;
-        	leland_video_ram[addr |  1] = state->latch[1];
-        	addr += inc;
-        	break;
+	case 2 : /* write hi = latch, lo = data */
+		leland_video_ram[addr & ~1] = data;
+		leland_video_ram[addr | 1] = state->latch[1];
+		addr += inc;
+		break;
 
-        case 3:	/* write hi/lo = data (alternating) */
-        	if (trans)
-        	{
-        		if (!(data & 0xf0)) data |= leland_video_ram[addr] & 0xf0;
-        		if (!(data & 0x0f)) data |= leland_video_ram[addr] & 0x0f;
-        	}
-       		leland_video_ram[addr] = data;
-        	addr += inc & (addr << 1);
-        	addr ^= 1;
-            break;
+	case 3 : /* write hi/lo = data (alternating) */
+		if (trans) {
+			if (!(data & 0xf0)) data |= leland_video_ram[addr] & 0xf0;
+			if (!(data & 0x0f)) data |= leland_video_ram[addr] & 0x0f;
+		}
+		leland_video_ram[addr] = data;
+		addr += inc & (addr << 1);
+		addr ^= 1;
+		break;
 
-        case 5:	/* write hi = data */
-        	state->latch[1] = data;
-        	if (trans)
-        	{
-        		if (!(data & 0xf0)) data |= leland_video_ram[addr | 1] & 0xf0;
-        		if (!(data & 0x0f)) data |= leland_video_ram[addr | 1] & 0x0f;
-        	}
-		    leland_video_ram[addr | 1] = data;
-		    addr += inc;
-            break;
+	case 5 : /* write hi = data */
+		state->latch[1] = data;
+		if (trans) {
+			if (!(data & 0xf0)) data |= leland_video_ram[addr | 1] & 0xf0;
+			if (!(data & 0x0f)) data |= leland_video_ram[addr | 1] & 0x0f;
+		}
+		leland_video_ram[addr | 1] = data;
+		addr += inc;
+		break;
 
-        case 6:	/* write lo = data */
-        	state->latch[0] = data;
-        	if (trans)
-        	{
-        		if (!(data & 0xf0)) data |= leland_video_ram[addr & ~1] & 0xf0;
-        		if (!(data & 0x0f)) data |= leland_video_ram[addr & ~1] & 0x0f;
-        	}
-		    leland_video_ram[addr & ~1] = data;
-		    addr += inc;
-            break;
+	case 6 : /* write lo = data */
+		state->latch[0] = data;
+		if (trans) {
+			if (!(data & 0xf0)) data |= leland_video_ram[addr & ~1] & 0xf0;
+			if (!(data & 0x0f)) data |= leland_video_ram[addr & ~1] & 0x0f;
+		}
+		leland_video_ram[addr & ~1] = data;
+		addr += inc;
+		break;
 
-        default:
-            logerror("CPU #%d %04x Warning: Unknown video port write (address=%04x value=%02x)\n",
-                        cpu_getactivecpu(),activecpu_get_pc(), offset, addr);
-            break;
-    }
+	default :
+		logerror("CPU #%d %04x Warning: Unknown video port write (address=%04x value=%02x)\n",
+			cpu_getactivecpu(), activecpu_get_pc(), offset, addr);
+		break;
+	}
 
-    /* update the address and plane */
-    state->addr = addr;
+	/* update the address and plane */
+	state->addr = addr;
 }
 
-
-
-WRITE8_HANDLER( leland_master_video_addr_w )
+WRITE8_HANDLER(leland_master_video_addr_w)
 {
-    leland_video_addr_w(offset, data, 0);
+	leland_video_addr_w(offset, data, 0);
 }
-
 
 static void leland_delayed_mvram_w(int param)
 {
@@ -327,80 +290,62 @@ static void leland_delayed_mvram_w(int param)
 	leland_vram_port_w(offset, data, num);
 }
 
-
-WRITE8_HANDLER( leland_mvram_port_w )
+WRITE8_HANDLER(leland_mvram_port_w)
 {
-	if (sync_next_write)
-	{
+	if (sync_next_write) {
 		timer_set(TIME_NOW, 0x00000 | (offset << 8) | data, leland_delayed_mvram_w);
 		sync_next_write = 0;
-	}
-	else
-	    leland_vram_port_w(offset, data, 0);
-}
-
-
-READ8_HANDLER( leland_mvram_port_r )
-{
-    return leland_vram_port_r(offset, 0);
-}
-
-
-
-WRITE8_HANDLER( leland_slave_video_addr_w )
-{
-    leland_video_addr_w(offset, data, 1);
-}
-
-
-WRITE8_HANDLER( leland_svram_port_w )
-{
-    leland_vram_port_w(offset, data, 1);
-}
-
-
-READ8_HANDLER( leland_svram_port_r )
-{
-    return leland_vram_port_r(offset, 1);
-}
-
-
-
-WRITE8_HANDLER( ataxx_mvram_port_w )
-{
-	offset = ((offset >> 1) & 0x07) | ((offset << 3) & 0x08) | (offset & 0x10);
-	if (sync_next_write)
-	{
-		timer_set(TIME_NOW, 0x00000 | (offset << 8) | data, leland_delayed_mvram_w);
-		sync_next_write = 0;
-	}
-	else
+	} else
 		leland_vram_port_w(offset, data, 0);
 }
 
+READ8_HANDLER(leland_mvram_port_r)
+{
+	return leland_vram_port_r(offset, 0);
+}
 
-WRITE8_HANDLER( ataxx_svram_port_w )
+WRITE8_HANDLER(leland_slave_video_addr_w)
+{
+	leland_video_addr_w(offset, data, 1);
+}
+
+WRITE8_HANDLER(leland_svram_port_w)
+{
+	leland_vram_port_w(offset, data, 1);
+}
+
+READ8_HANDLER(leland_svram_port_r)
+{
+	return leland_vram_port_r(offset, 1);
+}
+
+WRITE8_HANDLER(ataxx_mvram_port_w)
+{
+	offset = ((offset >> 1) & 0x07) | ((offset << 3) & 0x08) | (offset & 0x10);
+	if (sync_next_write) {
+		timer_set(TIME_NOW, 0x00000 | (offset << 8) | data, leland_delayed_mvram_w);
+		sync_next_write = 0;
+	} else
+		leland_vram_port_w(offset, data, 0);
+}
+
+WRITE8_HANDLER(ataxx_svram_port_w)
 {
 	offset = ((offset >> 1) & 0x07) | ((offset << 3) & 0x08) | (offset & 0x10);
 	leland_vram_port_w(offset, data, 1);
 }
 
-
-
-READ8_HANDLER( ataxx_mvram_port_r )
+READ8_HANDLER(ataxx_mvram_port_r)
 {
 	offset = ((offset >> 1) & 0x07) | ((offset << 3) & 0x08) | (offset & 0x10);
-    return leland_vram_port_r(offset, 0);
+	return leland_vram_port_r(offset, 0);
 }
 
-
-READ8_HANDLER( ataxx_svram_port_r )
+READ8_HANDLER(ataxx_svram_port_r)
 {
 	offset = ((offset >> 1) & 0x07) | ((offset << 3) & 0x08) | (offset & 0x10);
-    return leland_vram_port_r(offset, 1);
+	return leland_vram_port_r(offset, 1);
 }
-
-
 
 static void scanline_reset(int param)
 {
@@ -411,8 +356,7 @@ static void scanline_reset(int param)
 	leland_dac_control = 3;
 }
 
-
-VIDEO_EOF( leland )
+VIDEO_EOF(leland)
 {
 	/* update anything remaining */
 	update_for_scanline(VIDEO_HEIGHT * 8);
@@ -421,12 +365,10 @@ VIDEO_EOF( leland )
 	timer_set(cpu_getscanlinetime(0), 0, scanline_reset);
 }
 
-
-
-VIDEO_UPDATE( leland )
+VIDEO_UPDATE(leland)
 {
-	const UINT8 *background_prom = memory_region(REGION_USER1);
-	const gfx_element *gfx = Machine->gfx[0];
+	const UINT8* background_prom = memory_region(REGION_USER1);
+	const gfx_element* gfx = Machine->gfx[0];
 	int char_bank = ((gfxbank >> 4) & 0x03) * 0x0400;
 	int prom_bank = ((gfxbank >> 3) & 0x01) * 0x2000;
 	int xcoarse = xscroll / 8;
@@ -439,26 +381,24 @@ VIDEO_UPDATE( leland )
 	update_for_scanline(cliprect->max_y);
 
 	/* draw what's visible to the main bitmap */
-	for (y = cliprect->min_y / 8; y < cliprect->max_y / 8 + 2; y++)
-	{
+	for (y = cliprect->min_y / 8; y < cliprect->max_y / 8 + 2; y++) {
 		int ysum = ycoarse + y;
-		for (x = 0; x < VIDEO_WIDTH + 1; x++)
-		{
+		for (x = 0; x < VIDEO_WIDTH + 1; x++) {
 			int xsum = xcoarse + x;
 			int offs = ((xsum << 0) & 0x000ff) |
-			           ((ysum << 8) & 0x01f00) |
-			           prom_bank |
-			           ((ysum << 9) & 0x1c000);
+				((ysum << 8) & 0x01f00) |
+				prom_bank |
+				((ysum << 9) & 0x1c000);
 			int code = background_prom[offs] |
-			           ((ysum << 2) & 0x300) |
-			           char_bank;
+				((ysum << 2) & 0x300) |
+				char_bank;
 			int color = (code >> 5) & 7;
 
 			/* draw to the bitmap */
 			drawgfx(bitmap, gfx,
-					code, 8 * color, 0, 0,
-					8 * x - xfine, 8 * y - yfine,
-					cliprect, TRANSPARENCY_NONE_RAW, 0);
+				code, 8 * color, 0, 0,
+				8 * x - xfine, 8 * y - yfine,
+				cliprect, TRANSPARENCY_NONE_RAW, 0);
 		}
 	}
 
@@ -466,11 +406,9 @@ VIDEO_UPDATE( leland )
 	copybitmap(bitmap, fgbitmap, 0, 0, 0, 0, cliprect, TRANSPARENCY_BLEND, 6);
 }
 
-
-
-VIDEO_UPDATE( ataxx )
+VIDEO_UPDATE(ataxx)
 {
-	const gfx_element *gfx = Machine->gfx[0];
+	const gfx_element* gfx = Machine->gfx[0];
 	int xcoarse = xscroll / 8;
 	int ycoarse = yscroll / 8;
 	int xfine = xscroll % 8;
@@ -481,23 +419,22 @@ VIDEO_UPDATE( ataxx )
 	update_for_scanline(cliprect->max_y);
 
 	/* draw what's visible to the main bitmap */
-	for (y = cliprect->min_y / 8; y < cliprect->max_y / 8 + 2; y++)
-	{
+	for (y = cliprect->min_y / 8; y < cliprect->max_y / 8 + 2; y++) {
 		int ysum = ycoarse + y;
-		for (x = 0; x < VIDEO_WIDTH + 1; x++)
-		{
+		for (x = 0; x < VIDEO_WIDTH + 1; x++) {
 			int xsum = xcoarse + x;
 			int offs = ((ysum & 0x40) << 9) + ((ysum & 0x3f) << 8) + (xsum & 0xff);
 			int code = ataxx_qram[offs] | ((ataxx_qram[offs + 0x4000] & 0x7f) << 8);
 
 			/* draw to the bitmap */
 			drawgfx(bitmap, gfx,
-					code, 0, 0, 0,
-					8 * x - xfine, 8 * y - yfine,
-					cliprect, TRANSPARENCY_NONE_RAW, 0);
+				code, 0, 0, 0,
+				8 * x - xfine, 8 * y - yfine,
+				cliprect, TRANSPARENCY_NONE_RAW, 0);
 		}
 	}
 
 	/* Merge the two bitmaps together */
 	copybitmap(bitmap, fgbitmap, 0, 0, 0, 0, cliprect, TRANSPARENCY_BLEND, 6);
 }
+

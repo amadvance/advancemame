@@ -14,8 +14,8 @@
 #define S12_CDXA_CPU 2
 
 /* CDXA board: the PSX uploads the SH program through the 16-bit RAM window. */
-static UINT32 *s12_cdxa_cram, *s12_cdxa_sram;
-static cdrom_file *s12_cdxa_disc;
+static UINT32* s12_cdxa_cram, * s12_cdxa_sram;
+static cdrom_file* s12_cdxa_disc;
 static UINT8 s12_cdxa_regs[8], s12_cdxa_packet[12], s12_cdxa_sector[2352];
 static UINT32 s12_cdxa_lba, s12_cdxa_blocks;
 static UINT8 s12_cdxa_read_flags;
@@ -50,17 +50,14 @@ static void s12_cdxa_read_sector(void)
 {
 	UINT32 sector = cdrom_phys_frame_to_chd(s12_cdxa_disc, s12_cdxa_lba++);
 	--s12_cdxa_blocks;
-	if(cdrom_read_data(s12_cdxa_disc, sector, 1, s12_cdxa_sector, CD_TRACK_MODE2_RAW))
-	{
+	if (cdrom_read_data(s12_cdxa_disc, sector, 1, s12_cdxa_sector, CD_TRACK_MODE2_RAW)) {
 		/* The drive includes the four trailing bytes of a raw Form 2 sector. */
 		int size = (s12_cdxa_sector[18] & 0x20) ? 2328 : S12_CDXA_SECTOR_SIZE;
 		int start = (s12_cdxa_read_flags & 0x40) ? 16 : 24;
-		if(start == 16) size += 8;
+		if (start == 16) size += 8;
 		memmove(s12_cdxa_sector, s12_cdxa_sector + start, size);
 		s12_cdxa_transfer(size);
-	}
-	else
-	{
+	} else {
 		s12_cdxa_blocks = 0;
 		s12_cdxa_transfer(0);
 		s12_cdxa_regs[1] = 0x50;
@@ -70,32 +67,31 @@ static void s12_cdxa_read_sector(void)
 
 static void s12_cdxa_exec_packet(void)
 {
-	const UINT8 *packet = s12_cdxa_packet;
+	const UINT8* packet = s12_cdxa_packet;
 	s12_cdxa_packet_pos = -1;
 	s12_cdxa_transfer(0);
-	switch(packet[0])
-	{
-	case 0x00: /* TEST UNIT READY */
-	case 0xbb: /* SET CD SPEED */
+	switch (packet[0]) {
+	case 0x00 : /* TEST UNIT READY */
+	case 0xbb : /* SET CD SPEED */
 		break;
-	case 0x2b: /* SEEK */
+	case 0x2b : /* SEEK */
 		s12_cdxa_regs[7] |= S12_CDXA_SEEK_COMPLETE;
 		break;
-	case 0x28: /* READ (10) */
-	case 0xbe: /* READ CD */
+	case 0x28 : /* READ (10) */
+	case 0xbe : /* READ CD */
 		s12_cdxa_lba = ((UINT32)packet[2] << 24) | (packet[3] << 16) | (packet[4] << 8) | packet[5];
 		s12_cdxa_read_flags = packet[0] == 0xbe ? packet[9] : 0x10;
 		s12_cdxa_blocks = packet[0] == 0xbe ?
 			(packet[6] << 16) | (packet[7] << 8) | packet[8] : (packet[7] << 8) | packet[8];
-		if(s12_cdxa_blocks && s12_cdxa_disc) s12_cdxa_read_sector();
+		if (s12_cdxa_blocks && s12_cdxa_disc) s12_cdxa_read_sector();
 		break;
-	case 0x03:
+	case 0x03 :
 		memset(s12_cdxa_sector, 0, 18);
 		s12_cdxa_sector[0] = 0x70;
 		s12_cdxa_sector[7] = 10;
 		s12_cdxa_transfer(MIN(packet[4], 18));
 		break;
-	default:
+	default :
 		s12_cdxa_regs[1] = 0x50;
 		s12_cdxa_regs[7] |= 1;
 		break;
@@ -105,14 +101,13 @@ static void s12_cdxa_exec_packet(void)
 static UINT16 s12_cdxa_ide_r(unsigned reg)
 {
 	UINT16 data;
-	if(reg) return s12_cdxa_regs[reg];
-	if(s12_cdxa_pos >= s12_cdxa_size) return 0xffff;
+	if (reg) return s12_cdxa_regs[reg];
+	if (s12_cdxa_pos >= s12_cdxa_size) return 0xffff;
 	data = s12_cdxa_sector[s12_cdxa_pos++];
-	if(s12_cdxa_pos < s12_cdxa_size)
+	if (s12_cdxa_pos < s12_cdxa_size)
 		data |= (UINT16)s12_cdxa_sector[s12_cdxa_pos++] << 8;
-	if(s12_cdxa_pos == s12_cdxa_size)
-	{
-		if(s12_cdxa_blocks) s12_cdxa_read_sector();
+	if (s12_cdxa_pos == s12_cdxa_size) {
+		if (s12_cdxa_blocks) s12_cdxa_read_sector();
 		else s12_cdxa_transfer(0);
 	}
 	return data;
@@ -123,45 +118,41 @@ static void s12_cdxa_ide_w(unsigned reg, UINT16 data)
 	static const char model[] = "TOSHIBA CD-ROM XM-6402B";
 	unsigned i;
 
-	if(reg == 0)
-	{
-		if(s12_cdxa_packet_pos >= 0)
-		{
+	if (reg == 0) {
+		if (s12_cdxa_packet_pos >= 0) {
 			s12_cdxa_packet[s12_cdxa_packet_pos++] = data;
 			s12_cdxa_packet[s12_cdxa_packet_pos++] = data >> 8;
-			if(s12_cdxa_packet_pos == sizeof(s12_cdxa_packet)) s12_cdxa_exec_packet();
+			if (s12_cdxa_packet_pos == sizeof(s12_cdxa_packet)) s12_cdxa_exec_packet();
 		}
 		return;
 	}
-	if(reg != 7)
-	{
+	if (reg != 7) {
 		s12_cdxa_regs[reg] = data;
 		return;
 	}
 
 	s12_cdxa_reset_drive();
-	switch(data & 0xff)
-	{
-	case 0xa0: /* PACKET */
+	switch (data & 0xff) {
+	case 0xa0 : /* PACKET */
 		s12_cdxa_packet_pos = 0;
 		s12_cdxa_regs[2] = 1;
 		s12_cdxa_regs[7] |= S12_CDXA_DRQ;
 		break;
-	case 0xa1: /* IDENTIFY PACKET DEVICE */
+	case 0xa1 : /* IDENTIFY PACKET DEVICE */
 		memset(s12_cdxa_sector, 0, 512);
 		s12_cdxa_sector[1] = 0x85;
 		memset(s12_cdxa_sector + 54, ' ', 40);
-		for(i = 0; i < sizeof(model) - 1; i++)
+		for (i = 0; i < sizeof(model) - 1; i++)
 			s12_cdxa_sector[54 + (i ^ 1)] = model[i];
 		s12_cdxa_transfer(512);
 		break;
-	case 0xe5: /* CHECK POWER MODE */
+	case 0xe5 : /* CHECK POWER MODE */
 		s12_cdxa_regs[2] = 0xff;
 		break;
-	case 0xe1: /* IDLE IMMEDIATE */
-	case 0xef: /* SET FEATURES */
+	case 0xe1 : /* IDLE IMMEDIATE */
+	case 0xef : /* SET FEATURES */
 		break;
-	default:
+	default :
 		s12_cdxa_regs[1] = 4;
 		s12_cdxa_regs[7] |= 1;
 		break;
@@ -179,30 +170,28 @@ static WRITE32_HANDLER(s12_cdxa_ram_w)
 {
 	data = (data >> 16) | (data << 16);
 	mem_mask = (mem_mask >> 16) | (mem_mask << 16);
-	if(!s12_cdxa_sram_enabled) COMBINE_DATA(&s12_cdxa_cram[offset]);
+	if (!s12_cdxa_sram_enabled) COMBINE_DATA(&s12_cdxa_cram[offset]);
 	COMBINE_DATA(&s12_cdxa_sram[offset]);
 }
 
 static WRITE32_HANDLER(s12_cdxa_control_w)
 {
-	switch(offset)
-	{
-	case 0:
-		if(ACCESSING_MSW32 && (data >> 16) == 1)
-		{
+	switch (offset) {
+	case 0 :
+		if (ACCESSING_MSW32 && (data >> 16) == 1) {
 			cpunum_set_input_line(S12_CDXA_CPU, INPUT_LINE_RESET, PULSE_LINE);
 			cpunum_resume(S12_CDXA_CPU, SUSPEND_REASON_HALT);
 		}
 		break;
-	case 4:
-		if(ACCESSING_LSW32) s12_cdxa_ide_sh2 = (data & 0xffff) != 0;
-		if(ACCESSING_MSW32) s12_cdxa_ide_psx = (data >> 16) != 0;
+	case 4 :
+		if (ACCESSING_LSW32) s12_cdxa_ide_sh2 = (data & 0xffff) != 0;
+		if (ACCESSING_MSW32) s12_cdxa_ide_psx = (data >> 16) != 0;
 		break;
-	case 6:
-		if(ACCESSING_MSW32) s12_cdxa_sram_enabled = (data >> 16) != 0;
+	case 6 :
+		if (ACCESSING_MSW32) s12_cdxa_sram_enabled = (data >> 16) != 0;
 		break;
-	case 7:
-		if(ACCESSING_MSW32) s12_cdxa_busy = 0;
+	case 7 :
+		if (ACCESSING_MSW32) s12_cdxa_busy = 0;
 		break;
 	}
 }
@@ -215,20 +204,18 @@ static READ32_HANDLER(s12_cdxa_serial_status_r)
 static READ32_HANDLER(s12_cdxa_psx_ide_r)
 {
 	UINT32 data = 0xffffffff;
-	if(s12_cdxa_ide_psx)
-	{
-		if(ACCESSING_LSW32) data = (data & 0xffff0000) | s12_cdxa_ide_r(offset * 2);
-		if(ACCESSING_MSW32) data = (data & 0xffff) | ((UINT32)s12_cdxa_ide_r(offset * 2 + 1) << 16);
+	if (s12_cdxa_ide_psx) {
+		if (ACCESSING_LSW32) data = (data & 0xffff0000) | s12_cdxa_ide_r(offset * 2);
+		if (ACCESSING_MSW32) data = (data & 0xffff) | ((UINT32)s12_cdxa_ide_r(offset * 2 + 1) << 16);
 	}
 	return data;
 }
 
 static WRITE32_HANDLER(s12_cdxa_psx_ide_w)
 {
-	if(s12_cdxa_ide_psx)
-	{
-		if(ACCESSING_LSW32) s12_cdxa_ide_w(offset * 2, data);
-		if(ACCESSING_MSW32) s12_cdxa_ide_w(offset * 2 + 1, data >> 16);
+	if (s12_cdxa_ide_psx) {
+		if (ACCESSING_LSW32) s12_cdxa_ide_w(offset * 2, data);
+		if (ACCESSING_MSW32) s12_cdxa_ide_w(offset * 2 + 1, data >> 16);
 	}
 }
 
@@ -239,7 +226,7 @@ static READ32_HANDLER(s12_cdxa_sh2_ide_r)
 
 static WRITE32_HANDLER(s12_cdxa_sh2_ide_w)
 {
-	if(s12_cdxa_ide_sh2 && ACCESSING_MSW32) s12_cdxa_ide_w(offset >> 12, data >> 16);
+	if (s12_cdxa_ide_sh2 && ACCESSING_MSW32) s12_cdxa_ide_w(offset >> 12, data >> 16);
 }
 
 static READ32_HANDLER(s12_cdxa_status_r)
@@ -261,21 +248,19 @@ static READ32_HANDLER(s12_cdxa_sci_status_r)
 /* Channel 0 feeds the two 16-bit DAC channels through the synchronous SCI. */
 #define S12_CDXA_AUDIO_RATE 37800
 #define S12_CDXA_SH_CLOCK 14745600
-static sound_stream *s12_cdxa_stream;
-static mame_timer *s12_cdxa_dma_timer, *s12_cdxa_mtu_timer;
+static sound_stream* s12_cdxa_stream;
+static mame_timer* s12_cdxa_dma_timer, * s12_cdxa_mtu_timer;
 static UINT32 s12_cdxa_dma[4], s12_cdxa_cd_dma[4];
 static UINT16 s12_cdxa_dmaor;
 static UINT32 s12_cdxa_ipr, s12_cdxa_mtu[0x20], s12_cdxa_mtu_start[3];
 
-static void s12_cdxa_audio_update(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int samples)
+static void s12_cdxa_audio_update(void* param, stream_sample_t** inputs, stream_sample_t** outputs, int samples)
 {
 	int i;
-	for(i = 0; i < samples; i++)
-	{
+	for (i = 0; i < samples; i++) {
 		UINT32 data = 0;
-		if((s12_cdxa_dmaor & 1) && (s12_cdxa_dma[3] & 3) == 1 && s12_cdxa_dma[2] >= 4 &&
-		   s12_cdxa_dma[1] == 0xffff81a3 && s12_cdxa_dma[0] < 0x40000)
-		{
+		if ((s12_cdxa_dmaor & 1) && (s12_cdxa_dma[3] & 3) == 1 && s12_cdxa_dma[2] >= 4 &&
+			s12_cdxa_dma[1] == 0xffff81a3 && s12_cdxa_dma[0] < 0x40000) {
 			data = s12_cdxa_cram[s12_cdxa_dma[0] / 4];
 			s12_cdxa_dma[0] += 4;
 			s12_cdxa_dma[2] -= 4;
@@ -285,7 +270,7 @@ static void s12_cdxa_audio_update(void *param, stream_sample_t **inputs, stream_
 	}
 }
 
-static void *s12_cdxa_audio_start(int clock, const struct CustomSound_interface *config)
+static void* s12_cdxa_audio_start(int clock, const struct CustomSound_interface* config)
 {
 	s12_cdxa_stream = stream_create(0, 2, clock, NULL, s12_cdxa_audio_update);
 	return s12_cdxa_stream;
@@ -302,14 +287,14 @@ static void s12_cdxa_dma_done(int param)
 	s12_cdxa_dma[0] += s12_cdxa_dma[2];
 	s12_cdxa_dma[2] = 0;
 	s12_cdxa_dma[3] |= 2;
-	if((s12_cdxa_dma[3] & 4) && (s12_cdxa_ipr >> 28))
+	if ((s12_cdxa_dma[3] & 4) && (s12_cdxa_ipr >> 28))
 		cpunum_set_input_line_and_vector(S12_CDXA_CPU, s12_cdxa_ipr >> 28, HOLD_LINE, 72);
 }
 
 static void s12_cdxa_schedule_dma(void)
 {
-	if((s12_cdxa_dmaor & 1) && (s12_cdxa_dma[3] & 3) == 1 &&
-	   s12_cdxa_dma[1] == 0xffff81a3 && s12_cdxa_dma[2])
+	if ((s12_cdxa_dmaor & 1) && (s12_cdxa_dma[3] & 3) == 1 &&
+		s12_cdxa_dma[1] == 0xffff81a3 && s12_cdxa_dma[2])
 		timer_adjust(s12_cdxa_dma_timer, TIME_IN_HZ(S12_CDXA_AUDIO_RATE) * (s12_cdxa_dma[2] / 4), 0, 0);
 	else
 		timer_adjust(s12_cdxa_dma_timer, TIME_NEVER, 0, 0);
@@ -325,7 +310,7 @@ static WRITE32_HANDLER(s12_cdxa_dma_w)
 {
 	stream_update(s12_cdxa_stream, 0);
 	COMBINE_DATA(&s12_cdxa_dma[offset]);
-	if(offset == 3) s12_cdxa_schedule_dma();
+	if (offset == 3) s12_cdxa_schedule_dma();
 }
 
 static READ32_HANDLER(s12_cdxa_cd_dma_r)
@@ -338,29 +323,27 @@ static WRITE32_HANDLER(s12_cdxa_cd_dma_w)
 	UINT32 count, dest;
 
 	COMBINE_DATA(&s12_cdxa_cd_dma[offset]);
-	if(offset != 3 || !(s12_cdxa_dmaor & 1) || (s12_cdxa_cd_dma[3] & 3) != 1)
+	if (offset != 3 || !(s12_cdxa_dmaor & 1) || (s12_cdxa_cd_dma[3] & 3) != 1)
 		return;
 
 	/* The drive supplies a burst of 16-bit words from a fixed data port. */
 	count = s12_cdxa_cd_dma[2] & 0xffff;
 	dest = s12_cdxa_cd_dma[1] & ~1;
-	if(!count) count = 0x10000;
-	while(count--)
-	{
+	if (!count) count = 0x10000;
+	while (count--) {
 		program_write_word_32be(dest, program_read_word_32be(s12_cdxa_cd_dma[0] & ~1));
 		dest += 2;
 	}
 	s12_cdxa_cd_dma[1] = dest;
 	s12_cdxa_cd_dma[2] = 0;
 	s12_cdxa_cd_dma[3] |= 2;
-	if((s12_cdxa_cd_dma[3] & 4) && ((s12_cdxa_ipr >> 24) & 15))
+	if ((s12_cdxa_cd_dma[3] & 4) && ((s12_cdxa_ipr >> 24) & 15))
 		cpunum_set_input_line_and_vector(S12_CDXA_CPU, (s12_cdxa_ipr >> 24) & 15, HOLD_LINE, 76);
 }
 
 static WRITE32_HANDLER(s12_cdxa_dmaor_w)
 {
-	if(ACCESSING_MSW32)
-	{
+	if (ACCESSING_MSW32) {
 		stream_update(s12_cdxa_stream, 0);
 		s12_cdxa_dmaor = data >> 16;
 		s12_cdxa_schedule_dma();
@@ -384,7 +367,7 @@ static void s12_cdxa_mtu_compare(int param)
 	s12_cdxa_mtu[0x11] |= 0x00010000;
 	s12_cdxa_mtu[0x11] &= 0xffff0000;
 	s12_cdxa_mtu_start[1] = cpunum_gettotalcycles(S12_CDXA_CPU);
-	if((s12_cdxa_mtu[0x11] & 0x01000000) && priority)
+	if ((s12_cdxa_mtu[0x11] & 0x01000000) && priority)
 		cpunum_set_input_line_and_vector(S12_CDXA_CPU, priority, HOLD_LINE, 96);
 }
 
@@ -394,10 +377,9 @@ static UINT16 s12_cdxa_mtu_counter(int channel, UINT32 cycles)
 	unsigned control = s12_cdxa_mtu[reg] >> 24;
 	UINT32 count = s12_cdxa_mtu[reg + 1] & 0xffff;
 
-	if((s12_cdxa_mtu[0] & (0x01000000 << channel)) && (control & 7) <= 3)
-	{
+	if ((s12_cdxa_mtu[0] & (0x01000000 << channel)) && (control & 7) <= 3) {
 		count += (cycles - s12_cdxa_mtu_start[channel]) >> (2 * (control & 3));
-		if((control & 0x60) == 0x20)
+		if ((control & 0x60) == 0x20)
 			count %= (s12_cdxa_mtu[reg + 2] >> 16) + 1;
 	}
 	return count;
@@ -405,7 +387,7 @@ static UINT16 s12_cdxa_mtu_counter(int channel, UINT32 cycles)
 
 static READ32_HANDLER(s12_cdxa_mtu_r)
 {
-	if(offset >= 9 && (offset & 7) == 1)
+	if (offset >= 9 && (offset & 7) == 1)
 		return (s12_cdxa_mtu[offset] & 0xffff0000) |
 			s12_cdxa_mtu_counter((offset - 9) / 8, cpunum_gettotalcycles(S12_CDXA_CPU));
 	return s12_cdxa_mtu[offset];
@@ -416,23 +398,18 @@ static WRITE32_HANDLER(s12_cdxa_mtu_w)
 	UINT32 cycles = cpunum_gettotalcycles(S12_CDXA_CPU);
 	UINT32 previous = s12_cdxa_mtu[offset];
 
-	if(offset == 0 && !(mem_mask & 0xff000000))
-	{
+	if (offset == 0 && !(mem_mask & 0xff000000)) {
 		int channel;
-		for(channel = 0; channel < 3; channel++)
-		{
+		for (channel = 0; channel < 3; channel++) {
 			UINT32 enable = 0x01000000 << channel;
-			if((previous ^ data) & enable)
-			{
+			if ((previous ^ data) & enable) {
 				int reg = 9 + channel * 8;
 				s12_cdxa_mtu[reg] = (s12_cdxa_mtu[reg] & 0xffff0000) |
 					s12_cdxa_mtu_counter(channel, cycles);
 				s12_cdxa_mtu_start[channel] = cycles;
 			}
 		}
-	}
-	else if(offset >= 9 && (offset & 7) == 1 && ACCESSING_LSW32)
-	{
+	} else if (offset >= 9 && (offset & 7) == 1 && ACCESSING_LSW32) {
 		int channel = (offset - 9) / 8;
 		s12_cdxa_mtu[offset] = (previous & 0xffff0000) | s12_cdxa_mtu_counter(channel, cycles);
 		s12_cdxa_mtu_start[channel] = cycles;
@@ -440,15 +417,12 @@ static WRITE32_HANDLER(s12_cdxa_mtu_w)
 	COMBINE_DATA(&s12_cdxa_mtu[offset]);
 
 	/* The DMA ISR starts MTU channel 1 to run the audio refill ISR after it returns. */
-	if(offset == 0 && ((previous ^ s12_cdxa_mtu[0]) & 0x02000000))
-	{
-		if(s12_cdxa_mtu[0] & 0x02000000)
-		{
+	if (offset == 0 && ((previous ^ s12_cdxa_mtu[0]) & 0x02000000)) {
+		if (s12_cdxa_mtu[0] & 0x02000000) {
 			int divider = 1 << ((s12_cdxa_mtu[0x10] >> 24 & 3) * 2);
 			int ticks = ((s12_cdxa_mtu[0x12] >> 16) - (s12_cdxa_mtu[0x11] & 0xffff)) & 0xffff;
 			timer_adjust(s12_cdxa_mtu_timer, (ticks + 1) * divider * TIME_IN_HZ(S12_CDXA_SH_CLOCK), 0, 0);
-		}
-		else
+		} else
 			timer_adjust(s12_cdxa_mtu_timer, TIME_NEVER, 0, 0);
 	}
 }
@@ -473,7 +447,7 @@ static struct sh2_config s12_cdxa_sh2_config = { SH2_CONFIG_PROGRAM_PERIPHERALS 
 
 static void s12_cdxa_exit(void)
 {
-	if(s12_cdxa_disc) cdrom_close(s12_cdxa_disc);
+	if (s12_cdxa_disc) cdrom_close(s12_cdxa_disc);
 	s12_cdxa_disc = NULL;
 }
 
@@ -528,12 +502,13 @@ void namcos12_cdxa_reset(void)
 	cpunum_suspend(S12_CDXA_CPU, SUSPEND_REASON_HALT, 1);
 }
 
-MACHINE_DRIVER_START( namcos12_cdxa )
-	MDRV_CPU_ADD_TAG( "cdxa", SH2, S12_CDXA_SH_CLOCK )
-	MDRV_CPU_CONFIG( s12_cdxa_sh2_config )
-	MDRV_CPU_PROGRAM_MAP( s12_cdxa_sh2_map, 0 )
-	MDRV_SOUND_ADD( CUSTOM, S12_CDXA_AUDIO_RATE )
-	MDRV_SOUND_CONFIG( s12_cdxa_audio_interface )
+MACHINE_DRIVER_START(namcos12_cdxa)
+	MDRV_CPU_ADD_TAG("cdxa", SH2, S12_CDXA_SH_CLOCK)
+	MDRV_CPU_CONFIG(s12_cdxa_sh2_config)
+	MDRV_CPU_PROGRAM_MAP(s12_cdxa_sh2_map, 0)
+	MDRV_SOUND_ADD(CUSTOM, S12_CDXA_AUDIO_RATE)
+	MDRV_SOUND_CONFIG(s12_cdxa_audio_interface)
 	MDRV_SOUND_ROUTE(0, "left", 0.30)
 	MDRV_SOUND_ROUTE(1, "right", 0.30)
 MACHINE_DRIVER_END
+

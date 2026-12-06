@@ -13,22 +13,22 @@
 #include "machine/eeprom.h"
 #include "sound/okim6295.h"
 
-static UINT16 *vram;
+static UINT16* vram;
 static int vbuffer = 0;
 
 /* It's configured for 512 bytes */
 static struct EEPROM_interface eeprom_interface_93C66 =
 {
-	9,				/* address bits 9 */
-	8,				/* data bits    8 */
-	"*110",			/* read         110 aaaaaaaaa */
-	"*101",			/* write        101 aaaaaaaaa dddddddd */
-	"*111",			/* erase        111 aaaaaaaaa */
-	"*10000xxxxxx",	/* lock         100 00xxxxxxx */
-	"*10011xxxxxx"	/* unlock       100 11xxxxxxx */
+	9, /* address bits 9 */
+	8, /* data bits    8 */
+	"*110", /* read         110 aaaaaaaaa */
+	"*101", /* write        101 aaaaaaaaa dddddddd */
+	"*111", /* erase        111 aaaaaaaaa */
+	"*10000xxxxxx", /* lock         100 00xxxxxxx */
+	"*10011xxxxxx" /* unlock       100 11xxxxxxx */
 };
 
-static WRITE16_HANDLER( eeprom_w )
+static WRITE16_HANDLER(eeprom_w)
 {
 	vbuffer = (data & 0x80) >> 7;
 	coin_counter_w(0, data & 1);
@@ -40,22 +40,22 @@ static WRITE16_HANDLER( eeprom_w )
 	/* data & 0x100 and data & 0x004 always set */
 }
 
-static READ16_HANDLER( eeprom_r )
+static READ16_HANDLER(eeprom_r)
 {
 	return (readinputport(0) & ~0x10) | (EEPROM_read_bit() << 4);
 }
 
-static WRITE16_HANDLER( vram_w )
+static WRITE16_HANDLER(vram_w)
 {
-	COMBINE_DATA(&vram[offset + (0x10000/2) * vbuffer]);
+	COMBINE_DATA(&vram[offset + (0x10000 / 2) * vbuffer]);
 }
 
-static READ16_HANDLER( vram_r )
+static READ16_HANDLER(vram_r)
 {
-	return vram[offset + (0x10000/2) * vbuffer];
+	return vram[offset + (0x10000 / 2) * vbuffer];
 }
 
-static ADDRESS_MAP_START( eolith16_map, ADDRESS_SPACE_PROGRAM, 16 )
+static ADDRESS_MAP_START(eolith16_map, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x00000000, 0x001fffff) AM_RAM
 	AM_RANGE(0x50000000, 0x5000ffff) AM_READWRITE(vram_r, vram_w)
 	AM_RANGE(0x90000000, 0x9000002f) AM_WRITENOP /* ? */
@@ -69,80 +69,76 @@ static ADDRESS_MAP_START( eolith16_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xfff80000, 0xffffffff) AM_ROM AM_REGION(REGION_USER1, 0)
 ADDRESS_MAP_END
 
-INPUT_PORTS_START( eolith16 )
+INPUT_PORTS_START(eolith16)
 	PORT_START
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_SPECIAL ) /* eeprom bit */
-	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_VBLANK )
-	PORT_BIT( 0xff6f, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_SPECIAL) /* eeprom bit */
+	PORT_BIT(0x0080, IP_ACTIVE_LOW, IPT_VBLANK)
+	PORT_BIT(0xff6f, IP_ACTIVE_LOW, IPT_UNUSED)
 
 	PORT_START
-	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_START1 )
-	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_SERVICE1 )
-	PORT_SERVICE_NO_TOGGLE( 0x0040, IP_ACTIVE_LOW )
-	PORT_BIT( 0xff80, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_COIN1)
+	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0x0008, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_SERVICE1)
+	PORT_SERVICE_NO_TOGGLE(0x0040, IP_ACTIVE_LOW)
+	PORT_BIT(0xff80, IP_ACTIVE_LOW, IPT_UNUSED)
 
 	PORT_START
-	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP    ) PORT_PLAYER(1)
-	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN  ) PORT_PLAYER(1)
-	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT  ) PORT_PLAYER(1)
-	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
-	PORT_BIT( 0xffe0, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_PLAYER(1)
+	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_PLAYER(1)
+	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_PLAYER(1)
+	PORT_BIT(0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_PLAYER(1)
+	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1)
+	PORT_BIT(0xffe0, IP_ACTIVE_LOW, IPT_UNUSED)
 INPUT_PORTS_END
 
-VIDEO_START( eolith16 )
+VIDEO_START(eolith16)
 {
-	vram = auto_malloc(0x10000*2);
+	vram = auto_malloc(0x10000 * 2);
 
 	return 0;
 }
 
-VIDEO_UPDATE( eolith16 )
+VIDEO_UPDATE(eolith16)
 {
-	int x,y,count;
+	int x, y, count;
 	int color;
 
 	count = 0;
-	for (y=0;y < 204;y++)
-	{
-		for (x=0;x < 320/2;x++)
-		{
-			color = vram[count + (0x10000/2) * (vbuffer ^ 1)] & 0xff;
-			plot_pixel(bitmap, x*2 + 0, y, Machine->pens[color]);
+	for (y = 0; y < 204; y++) {
+		for (x = 0; x < 320 / 2; x++) {
+			color = vram[count + (0x10000 / 2) * (vbuffer ^ 1)] & 0xff;
+			plot_pixel(bitmap, x * 2 + 0, y, Machine->pens[color]);
 
-			color = (vram[count + (0x10000/2) * (vbuffer ^ 1)] & 0xff00) >> 8;
-			plot_pixel(bitmap, x*2 + 1, y, Machine->pens[color]);
+			color = (vram[count + (0x10000 / 2) * (vbuffer ^ 1)] & 0xff00) >> 8;
+			plot_pixel(bitmap, x * 2 + 1, y, Machine->pens[color]);
 
 			count++;
 		}
 	}
 }
 
-void nvram_handler_eolith16_eeprom(mame_file *file,int read_or_write)
+void nvram_handler_eolith16_eeprom(mame_file* file, int read_or_write)
 {
 	if (read_or_write)
 		EEPROM_save(file);
-	else
-	{
+	else {
 		EEPROM_init(&eeprom_interface_93C66);
-		if (file)	EEPROM_load(file);
+		if (file) EEPROM_load(file);
 	}
 }
 
 /**
  * Setup a custom palette because pixels use 8 bits per color
  */
-PALETTE_INIT( eolith16 )
+PALETTE_INIT(eolith16)
 {
 	int c;
 
-	for (c = 0; c < 256; c++)
-	{
-		int bit0,bit1,bit2,r,g,b;
+	for (c = 0; c < 256; c++) {
+		int bit0, bit1, bit2, r, g, b;
 		bit0 = (c >> 0) & 0x01;
 		bit1 = (c >> 1) & 0x01;
 		bit2 = (c >> 2) & 0x01;
@@ -155,13 +151,13 @@ PALETTE_INIT( eolith16 )
 		bit1 = (c >> 7) & 0x01;
 		b = 0x55 * bit0 + 0xaa * bit1;
 
-		palette_set_color(c,r,g,b);
+		palette_set_color(c, r, g, b);
 	}
 }
 
-static MACHINE_DRIVER_START( eolith16 )
-	MDRV_CPU_ADD(E116T, 60000000)		 /* 60 MHz */
-	MDRV_CPU_PROGRAM_MAP(eolith16_map,0)
+static MACHINE_DRIVER_START(eolith16)
+	MDRV_CPU_ADD(E116T, 60000000) /* 60 MHz */
+	MDRV_CPU_PROGRAM_MAP(eolith16_map, 0)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
@@ -232,15 +228,16 @@ MACHINE_DRIVER_END
  *                KD.U31 - ST M27C160 EPROM, Graphics Data (DIP42)
  */
 
-ROM_START( klondkp )
-	ROM_REGION16_BE( 0x80000, REGION_USER1, 0 ) /* E1-16T program code */
-	ROM_LOAD( "kd.u5",  0x000000, 0x080000, CRC(591f0c73) SHA1(a9f338204c77a724fa6a6e08d78ca89bd5191aba) )
+ROM_START(klondkp)
+	ROM_REGION16_BE(0x80000, REGION_USER1, 0) /* E1-16T program code */
+	ROM_LOAD("kd.u5", 0x000000, 0x080000, CRC(591f0c73) SHA1(a9f338204c77a724fa6a6e08d78ca89bd5191aba))
 
-	ROM_REGION16_BE( 0x200000, REGION_USER2, 0 ) /* gfx data */
-	ROM_LOAD16_WORD_SWAP( "kd.u31", 0x000000, 0x200000, CRC(e5dd12b5) SHA1(0a0cd75cbcdccce3575e5a58ba09c88452e1a5ee) )
+	ROM_REGION16_BE(0x200000, REGION_USER2, 0) /* gfx data */
+	ROM_LOAD16_WORD_SWAP("kd.u31", 0x000000, 0x200000, CRC(e5dd12b5) SHA1(0a0cd75cbcdccce3575e5a58ba09c88452e1a5ee))
 
-	ROM_REGION( 0x80000, REGION_SOUND1, 0 ) /* oki samples */
-	ROM_LOAD( "kd.u28", 0x000000, 0x080000, CRC(c12112a1) SHA1(729bbaca6db933a730099a4a560a10ed99cae1c3) )
+	ROM_REGION(0x80000, REGION_SOUND1, 0) /* oki samples */
+	ROM_LOAD("kd.u28", 0x000000, 0x080000, CRC(c12112a1) SHA1(729bbaca6db933a730099a4a560a10ed99cae1c3))
 ROM_END
 
-GAME( 1999, klondkp, 0, eolith16, eolith16, 0, ROT0, "Eolith", "KlonDike+", 0 )
+GAME(1999, klondkp, 0, eolith16, eolith16, 0, ROT0, "Eolith", "KlonDike+", 0)
+

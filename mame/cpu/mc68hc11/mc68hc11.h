@@ -6,10 +6,10 @@
 #include "cpuintrf.h"
 
 #ifdef MAME_DEBUG
-extern int mc68hc11_dasm_one(char *buffer, offs_t pc);
+extern int mc68hc11_dasm_one(char* buffer, offs_t pc);
 #endif
 
-void mc68hc11_get_info(UINT32 state, union cpuinfo *info);
+void mc68hc11_get_info(UINT32 state, union cpuinfo* info);
 
 #define MC68HC11_IO_PORTA 0
 #define MC68HC11_IO_PORTB 1
@@ -31,3 +31,4 @@ void mc68hc11_get_info(UINT32 state, union cpuinfo *info);
 #define MC68HC11_IO_AD7 23
 
 #endif
+

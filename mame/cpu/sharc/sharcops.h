@@ -1,6 +1,6 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde
-static void (* sharc_op[512])(void) =
+static void (*sharc_op[512])(void) =
 {
 	/* 0x000 - 0x00f */
 	sharcop_nop,
@@ -547,3 +547,4 @@ static void (* sharc_op[512])(void) =
 	sharcop_jump_rel_dreg_dm,
 	sharcop_jump_rel_dreg_dm
 };
+

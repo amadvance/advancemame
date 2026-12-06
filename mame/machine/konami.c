@@ -7,10 +7,9 @@
 
 #include "driver.h"
 
+UINT8* konami1_decrypted;
 
-UINT8 *konami1_decrypted;
-
-UINT8 konami1_decodebyte( UINT8 opcode, unsigned short address )
+UINT8 konami1_decodebyte(UINT8 opcode, unsigned short address)
 {
 /*
  * >
@@ -29,7 +28,6 @@ UINT8 konami1_decodebyte( UINT8 opcode, unsigned short address )
  */
 	UINT8 xormask;
 
-
 	xormask = 0;
 	if (address & 0x02) xormask |= 0x80;
 	else xormask |= 0x20;
@@ -39,20 +37,17 @@ UINT8 konami1_decodebyte( UINT8 opcode, unsigned short address )
 	return opcode ^ xormask;
 }
 
-
-
 static void decode(int cpu)
 {
-	UINT8 *rom = memory_region(REGION_CPU1+cpu);
-	int size = memory_region_length(REGION_CPU1+cpu);
+	UINT8* rom = memory_region(REGION_CPU1 + cpu);
+	int size = memory_region_length(REGION_CPU1 + cpu);
 	int A;
 
 	konami1_decrypted = auto_malloc(size);
 	memory_set_decrypted_region(cpu, 0x0000, 0xffff, konami1_decrypted);
 
-	for (A = 0;A < size;A++)
-	{
-		konami1_decrypted[A] = konami1_decodebyte(rom[A],A);
+	for (A = 0; A < size; A++) {
+		konami1_decrypted[A] = konami1_decodebyte(rom[A], A);
 	}
 }
 
@@ -65,3 +60,4 @@ void konami1_decode_cpu2(void)
 {
 	decode(1);
 }
+

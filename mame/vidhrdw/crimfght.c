@@ -3,28 +3,26 @@
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
 
+static int layer_colorbase[3], sprite_colorbase;
 
-static int layer_colorbase[3],sprite_colorbase;
-
-static void tile_callback(int layer,int bank,int *code,int *color)
+static void tile_callback(int layer, int bank, int* code, int* color)
 {
 	tile_info.flags = (*color & 0x20) ? TILE_FLIPX : 0;
 	*code |= ((*color & 0x1f) << 8) | (bank << 13);
 	*color = layer_colorbase[layer] + ((*color & 0xc0) >> 6);
 }
 
-static void sprite_callback(int *code,int *color,int *priority,int *shadow)
+static void sprite_callback(int* code, int* color, int* priority, int* shadow)
 {
 	/* Weird priority scheme. Why use three bits when two would suffice? */
 	/* The PROM allows for mixed priorities, where sprites would have */
 	/* priority over text but not on one or both of the other two planes. */
 	/* Luckily, this isn't used by the game. */
-	switch (*color & 0x70)
-	{
-		case 0x10: *priority = 0; break;
-		case 0x00: *priority = 1; break;
-		case 0x40: *priority = 2; break;
-		case 0x20: *priority = 3; break;
+	switch (*color & 0x70) {
+	case 0x10 : *priority = 0; break;
+	case 0x00 : *priority = 1; break;
+	case 0x40 : *priority = 2; break;
+	case 0x20 : *priority = 3; break;
 		/* 0x60 == 0x20 */
 		/* 0x50 priority over F and A, but not over B */
 		/* 0x30 priority over F, but not over A and B */
@@ -35,11 +33,10 @@ static void sprite_callback(int *code,int *color,int *priority,int *shadow)
 	*color = sprite_colorbase + (*color & 0x0f);
 }
 
-
 /**
  * Start the video hardware emulation.
  */
-VIDEO_START( crimfght )
+VIDEO_START(crimfght)
 {
 	paletteram = auto_malloc(0x400);
 
@@ -47,24 +44,23 @@ VIDEO_START( crimfght )
 	layer_colorbase[1] = 4;
 	layer_colorbase[2] = 8;
 	sprite_colorbase = 16;
-	if (K052109_vh_start(REGION_GFX1,NORMAL_PLANE_ORDER,tile_callback))
+	if (K052109_vh_start(REGION_GFX1, NORMAL_PLANE_ORDER, tile_callback))
 		return 1;
-	if (K051960_vh_start(REGION_GFX2,NORMAL_PLANE_ORDER,sprite_callback))
+	if (K051960_vh_start(REGION_GFX2, NORMAL_PLANE_ORDER, sprite_callback))
 		return 1;
 
 	return 0;
 }
 
-
-
-VIDEO_UPDATE( crimfght )
+VIDEO_UPDATE(crimfght)
 {
 	K052109_tilemap_update();
 
-	tilemap_draw(bitmap,cliprect,K052109_tilemap[1],TILEMAP_IGNORE_TRANSPARENCY,0);
-	K051960_sprites_draw(bitmap,cliprect,2,2);
-	tilemap_draw(bitmap,cliprect,K052109_tilemap[2],0,0);
-	K051960_sprites_draw(bitmap,cliprect,1,1);
-	tilemap_draw(bitmap,cliprect,K052109_tilemap[0],0,0);
-	K051960_sprites_draw(bitmap,cliprect,0,0);
+	tilemap_draw(bitmap, cliprect, K052109_tilemap[1], TILEMAP_IGNORE_TRANSPARENCY, 0);
+	K051960_sprites_draw(bitmap, cliprect, 2, 2);
+	tilemap_draw(bitmap, cliprect, K052109_tilemap[2], 0, 0);
+	K051960_sprites_draw(bitmap, cliprect, 1, 1);
+	tilemap_draw(bitmap, cliprect, K052109_tilemap[0], 0, 0);
+	K051960_sprites_draw(bitmap, cliprect, 0, 0);
 }
+

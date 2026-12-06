@@ -191,8 +191,8 @@ static UINT16 prot_hold, prot_hilo, prot_select, prot_cmd, prot_reg, prot_swap;
 static UINT32 prot_id;
 static unsigned prot_ptr, prot_region;
 static int prot_dma;
-static const UINT8 (*prot_source)[0xec];
-static UINT16 *prot_ram;
+static const UINT8(*prot_source)[0xec];
+static UINT16* prot_ram;
 static UINT32 prot_regs[0x300], prot_stack[0x100];
 static unsigned prot_stack_ptr;
 
@@ -212,8 +212,8 @@ void pgm_025_reset(void)
 
 static void pgm_022_dma(UINT16 src, UINT16 dst, UINT16 size, UINT16 mode)
 {
-	const UINT16 *rom = (UINT16 *)memory_region(REGION_USER1);
-	const UINT8 *table = memory_region(REGION_USER1);
+	const UINT16* rom = (UINT16*)memory_region(REGION_USER1);
+	const UINT8* table = memory_region(REGION_USER1);
 	const UINT16 letters[4] = { 0x49, 0x47, 0x53, 0x20 };
 	unsigned param = mode >> 8;
 	unsigned x;
@@ -221,28 +221,26 @@ static void pgm_022_dma(UINT16 src, UINT16 dst, UINT16 size, UINT16 mode)
 	mode &= 7;
 	if (mode == 7)
 		return;
-	for (x = 0; x < size; ++x)
-	{
+	for (x = 0; x < size; ++x) {
 		UINT16 data = rom[src + x];
 		unsigned off = (x * 2 + param) & 0xff;
 		UINT16 extra = table[off] | (table[off + 1] << 8);
 
-		switch (mode)
-		{
-		case 1: data -= extra; break;
-		case 2: data += extra; break;
-		case 3: data ^= extra; break;
-		case 4: data -= letters[x & 3] | (letters[(x >> 8) & 3] << 8); break;
-		case 5: data = (data << 8) | (data >> 8); break;
-		case 6: data = ((data & 0xf0f0) >> 4) | ((data & 0x0f0f) << 4); break;
+		switch (mode) {
+		case 1 : data -= extra; break;
+		case 2 : data += extra; break;
+		case 3 : data ^= extra; break;
+		case 4 : data -= letters[x & 3] | (letters[(x >> 8) & 3] << 8); break;
+		case 5 : data = (data << 8) | (data >> 8); break;
+		case 6 : data = ((data & 0xf0f0) >> 4) | ((data & 0x0f0f) << 4); break;
 		}
 		prot_ram[dst + x] = data;
 	}
 }
 
-void pgm_022_reset(UINT16 *ram)
+void pgm_022_reset(UINT16* ram)
 {
-	const UINT16 *rom = (UINT16 *)memory_region(REGION_USER1);
+	const UINT16* rom = (UINT16*)memory_region(REGION_USER1);
 	UINT16 mode = rom[0x106 / 2];
 	unsigned i;
 
@@ -292,16 +290,15 @@ static void pgm_022_write_reg(UINT16 reg, UINT32 value)
 static void pgm_022_command(void)
 {
 	UINT16 command = prot_ram[0x200 / 2];
-	switch (command)
-	{
-	case 0x12:
+	switch (command) {
+	case 0x12 :
 		pgm_022_push(((UINT32)prot_ram[0x288 / 2] << 16) | prot_ram[0x28a / 2]);
 		prot_ram[0x202 / 2] = 0x23;
 		break;
-	case 0x2d:
+	case 0x2d :
 		prot_ram[0x202 / 2] = 0x3c;
 		break;
-	case 0x45:
+	case 0x45 :
 	{
 		UINT32 value = pgm_022_pop();
 		prot_ram[0x28c / 2] = value >> 16;
@@ -309,38 +306,37 @@ static void pgm_022_command(void)
 		prot_ram[0x202 / 2] = 0x56;
 		break;
 	}
-	case 0x4f:
+	case 0x4f :
 		pgm_022_dma(prot_ram[0x290 / 2] >> 1, prot_ram[0x292 / 2], prot_ram[0x294 / 2], prot_ram[0x296 / 2]);
 		prot_ram[0x202 / 2] = 0x5e;
 		break;
-	case 0x5a:
+	case 0x5a :
 		prot_ram[0x202 / 2] = 0x4b;
 		break;
-	case 0x6d:
+	case 0x6d :
 	{
 		UINT32 p1 = ((UINT32)prot_ram[0x298 / 2] << 16) | prot_ram[0x29a / 2];
 		UINT32 p2 = ((UINT32)prot_ram[0x29c / 2] << 16) | prot_ram[0x29e / 2];
 		UINT16 src1 = p1 >> 16, src2 = p1, dst = p2 >> 16;
 		UINT32 value;
 
-		switch (p2 & 0xffff)
-		{
-		case 0:
+		switch (p2 & 0xffff) {
+		case 0 :
 			value = pgm_022_read_reg(src1) + pgm_022_read_reg(src2);
 			pgm_022_write_reg(dst, value);
 			break;
-		case 1:
+		case 1 :
 			value = pgm_022_read_reg(src1) - pgm_022_read_reg(src2);
 			pgm_022_write_reg(dst, value);
 			break;
-		case 6:
+		case 6 :
 			value = pgm_022_read_reg(src2) - pgm_022_read_reg(src1);
 			pgm_022_write_reg(dst, value);
 			break;
-		case 9:
+		case 9 :
 			pgm_022_write_reg(dst, p1);
 			break;
-		case 0xa:
+		case 0xa :
 			value = pgm_022_read_reg(src1);
 			prot_ram[0x29c / 2] = value >> 16;
 			prot_ram[0x29e / 2] = value;
@@ -354,13 +350,11 @@ static void pgm_022_command(void)
 
 WRITE16_HANDLER(pgm_025_w)
 {
-	if (!offset)
-	{
+	if (!offset) {
 		prot_cmd = data;
 		return;
 	}
-	if (prot_cmd >= 0x20 && prot_cmd <= 0x27)
-	{
+	if (prot_cmd >= 0x20 && prot_cmd <= 0x27) {
 		UINT16 old = prot_hold;
 		++prot_ptr;
 		prot_hold = (old << 1) | (old >> 15);
@@ -370,33 +364,31 @@ WRITE16_HANDLER(pgm_025_w)
 		prot_hold ^= BIT(~old, 13) << 4;
 		prot_hold ^= BIT(old, 3) << 11;
 		prot_hold ^= (prot_hilo & ~0x0408) << 1;
-	}
-	else if (prot_dma)
-	{
-		switch (prot_cmd)
-		{
-		case 0: prot_reg = data; break;
-		case 1: if (data == 2) pgm_022_command(); break;
-		case 2: if (data == 1) { pgm_022_command(); ++prot_reg; } break;
-		case 3: prot_swap = data; break;
+	} else if (prot_dma) {
+		switch (prot_cmd) {
+		case 0 : prot_reg = data; break;
+		case 1 : if (data == 2) pgm_022_command(); break;
+		case 2 : if (data == 1) {
+				pgm_022_command(); ++prot_reg;
+		}
+			break;
+		case 3 : prot_swap = data; break;
 		}
 	}
 }
 
 READ16_HANDLER(pgm_025_r)
 {
-	if (offset)
-	{
-		switch (prot_cmd)
-		{
-		case 0: return BITSWAP8((prot_swap + 1) & 0x7f, 0,1,2,3,4,5,6,7);
-		case 1: return prot_reg & 0x7f;
-		case 2: return 0x80;
-		case 5:
+	if (offset) {
+		switch (prot_cmd) {
+		case 0 : return BITSWAP8((prot_swap + 1) & 0x7f, 0, 1, 2, 3, 4, 5, 6, 7);
+		case 1 : return prot_reg & 0x7f;
+		case 2 : return 0x80;
+		case 5 :
 			if (prot_ptr >= 1 && prot_ptr <= 4)
 				return 0x3f00 | ((prot_id >> ((prot_ptr - 1) * 8)) & 0xff);
-			return 0x3f00 | BITSWAP8(prot_hold, 5,2,9,7,10,13,12,15);
-		case 0x40:
+			return 0x3f00 | BITSWAP8(prot_hold, 5, 2, 9, 7, 10, 13, 12, 15);
+		case 0x40 :
 		{
 			UINT8 source;
 			if (++prot_select > 0xeb)
@@ -412,3 +404,4 @@ READ16_HANDLER(pgm_025_r)
 	}
 	return 0;
 }
+

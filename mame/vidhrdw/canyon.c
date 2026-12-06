@@ -7,21 +7,18 @@
 #include "driver.h"
 #include "includes/canyon.h"
 
-static tilemap *bg_tilemap;
+static tilemap* bg_tilemap;
 
 UINT8* canyon_videoram;
 
-
-WRITE8_HANDLER( canyon_videoram_w )
+WRITE8_HANDLER(canyon_videoram_w)
 {
-	if (canyon_videoram[offset] != data)
-	{
+	if (canyon_videoram[offset] != data) {
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 
 	canyon_videoram[offset] = data;
 }
-
 
 static void get_bg_tile_info(int tile_index)
 {
@@ -30,22 +27,19 @@ static void get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code & 0x3f, code >> 7, 0);
 }
 
-
-VIDEO_START( canyon )
+VIDEO_START(canyon)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_OPAQUE, 8, 8, 32, 32);
+			TILEMAP_OPAQUE, 8, 8, 32, 32);
 
 	return (bg_tilemap == NULL) ? 1 : 0;
 }
 
-
-static void canyon_draw_sprites(mame_bitmap *bitmap, const rectangle* cliprect)
+static void canyon_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int i;
 
-	for (i = 0; i < 2; i++)
-	{
+	for (i = 0; i < 2; i++) {
 		int x = canyon_videoram[0x3d0 + 2 * i + 0x1];
 		int y = canyon_videoram[0x3d0 + 2 * i + 0x8];
 		int c = canyon_videoram[0x3d0 + 2 * i + 0x9];
@@ -61,13 +55,11 @@ static void canyon_draw_sprites(mame_bitmap *bitmap, const rectangle* cliprect)
 	}
 }
 
-
-static void canyon_draw_bombs(mame_bitmap *bitmap, const rectangle* cliprect)
+static void canyon_draw_bombs(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int i;
 
-	for (i = 0; i < 2; i++)
-	{
+	for (i = 0; i < 2; i++) {
 		int sx = 254 - canyon_videoram[0x3d0 + 2 * i + 0x5];
 		int sy = 246 - canyon_videoram[0x3d0 + 2 * i + 0xc];
 
@@ -87,8 +79,7 @@ static void canyon_draw_bombs(mame_bitmap *bitmap, const rectangle* cliprect)
 	}
 }
 
-
-VIDEO_UPDATE( canyon )
+VIDEO_UPDATE(canyon)
 {
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 
@@ -97,5 +88,6 @@ VIDEO_UPDATE( canyon )
 	canyon_draw_bombs(bitmap, cliprect);
 
 	/* watchdog is disabled during service mode */
-		watchdog_enable(!(readinputport(2) & 0x10));
+	watchdog_enable(!(readinputport(2) & 0x10));
 }
+

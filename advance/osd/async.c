@@ -294,3 +294,4 @@ adv_bool advance_async_is_used(void)
 	return 0;
 #endif
 }
+

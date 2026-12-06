@@ -19,41 +19,34 @@ static int eeprom_latch, eeprom_address, eeprom_reading, eeprom_pos;
 static int eeprom_length, eeprom_end, eeprom_enable, eeprom_clock;
 static int main_mode;
 static int sound_command, sound_pending, sound_read;
-static mame_bitmap *vdp_bitmap[2];
+static mame_bitmap* vdp_bitmap[2];
 static int old_backdrop[2];
 
 static void eeprom_clock_w(int state)
 {
-	if (eeprom_clock && !state)
-	{
-		if (eeprom_reading)
-		{
+	if (eeprom_clock && !state) {
+		if (eeprom_reading) {
 			eeprom_latch = (eeprom_data[eeprom_address] >> eeprom_pos) & 1;
-			if (++eeprom_pos == 16)
-			{
+			if (++eeprom_pos == 16) {
 				eeprom_reading = 0;
 				eeprom_length = 0;
 				eeprom_stream = 0;
 			}
-		}
-		else if (eeprom_end)
-		{
+		} else if (eeprom_end) {
 			UINT32 reversed = 0;
 			UINT32 stream = eeprom_stream;
 			int i;
 
 			/* The serial command and stored word travel in opposite bit orders. */
-			for (i = 0; i < eeprom_length; ++i)
-			{
+			for (i = 0; i < eeprom_length; ++i) {
 				reversed = (reversed << 1) | (stream & 1);
 				stream >>= 1;
 			}
-			switch (BITSWAP8(eeprom_stream, 7,6,5,4,3,0,1,2) & 3)
-			{
-			case 0:
+			switch (BITSWAP8(eeprom_stream, 7, 6, 5, 4, 3, 0, 1, 2) & 3) {
+			case 0 :
 				eeprom_data[(reversed >> 16) & 31] = reversed & 0xffff;
 				break;
-			case 2:
+			case 2 :
 				eeprom_address = reversed & 31;
 				eeprom_pos = 0;
 				eeprom_reading = 1;
@@ -61,9 +54,7 @@ static void eeprom_clock_w(int state)
 			}
 			eeprom_end = 0;
 			eeprom_length = 0;
-		}
-		else if (eeprom_enable)
-		{
+		} else if (eeprom_enable) {
 			eeprom_stream = (eeprom_stream << 1) | eeprom_latch;
 			++eeprom_length;
 		}
@@ -71,7 +62,7 @@ static void eeprom_clock_w(int state)
 	eeprom_clock = state;
 }
 
-static NVRAM_HANDLER( nightmare )
+static NVRAM_HANDLER(nightmare)
 {
 	if (read_or_write)
 		mame_fwrite(file, eeprom_data, sizeof(eeprom_data));
@@ -94,7 +85,7 @@ static UINT8 main_ef_r(void)
 	return ~(((eeprom_latch ^ 1) << 1) | ((inputs & 2) << 1) | ((inputs & 1) << 3)) & 0x0f;
 }
 
-static WRITE8_HANDLER( settings_w )
+static WRITE8_HANDLER(settings_w)
 {
 	eeprom_latch = (data >> 7) & 1;
 	if (eeprom_enable && !(data & 0x40))
@@ -110,7 +101,7 @@ static void latch_sound_command(int data)
 	sound_pending = 1;
 }
 
-static WRITE8_HANDLER( sound_command_w )
+static WRITE8_HANDLER(sound_command_w)
 {
 	/* Synchronize the two CPUs before changing the command and its handshake flag. */
 	timer_set(TIME_NOW, data, latch_sound_command);
@@ -138,13 +129,13 @@ static void speech_irq(int state)
 	cpunum_set_input_line(1, CDP1802_INPUT_LINE_INT, state ? ASSERT_LINE : CLEAR_LINE);
 }
 
-static READ8_HANDLER( sound_command_r )
+static READ8_HANDLER(sound_command_r)
 {
 	sound_pending = 0;
 	return sound_command;
 }
 
-static WRITE8_HANDLER( speech_w )
+static WRITE8_HANDLER(speech_w)
 {
 	tms5220_data_w(0, data);
 }
@@ -164,33 +155,33 @@ static const struct TMS5220interface speech_config =
 	speech_irq, 0, 0, 0
 };
 
-static READ8_HANDLER( vdp_r )
+static READ8_HANDLER(vdp_r)
 {
 	return TMS9928A_read_indexed(offset >> 1, offset & 1);
 }
 
-static WRITE8_HANDLER( vdp_w )
+static WRITE8_HANDLER(vdp_w)
 {
 	TMS9928A_write_indexed(offset >> 1, offset & 1, data);
 }
 
-static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(main_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x5fff) AM_ROM
 	AM_RANGE(0x8000, 0x83ff) AM_RAM
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( main_io, ADDRESS_SPACE_IO, 8 )
+static ADDRESS_MAP_START(main_io, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(1, 1) AM_READWRITE(input_port_0_r, sound_command_w)
 	AM_RANGE(2, 2) AM_READWRITE(input_port_1_r, settings_w)
 	AM_RANGE(4, 7) AM_READWRITE(vdp_r, vdp_w)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(sound_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x1fff) AM_MIRROR(0xc000) AM_ROM
 	AM_RANGE(0x2000, 0x201f) AM_MIRROR(0xdfe0) AM_RAM
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( sound_io, ADDRESS_SPACE_IO, 8 )
+static ADDRESS_MAP_START(sound_io, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(1, 1) AM_MIRROR(4) AM_WRITE(speech_w)
 	AM_RANGE(2, 2) AM_MIRROR(4) AM_READ(sound_command_r)
 ADDRESS_MAP_END
@@ -206,17 +197,16 @@ static const TMS9928a_interface vdp_config[2] =
 	{ TMS9929A, 0x4000, vdp_irq }
 };
 
-static INTERRUPT_GEN( video_interrupt )
+static INTERRUPT_GEN(video_interrupt)
 {
 	TMS9928A_interrupt_indexed(0);
 	TMS9928A_interrupt_indexed(1);
 }
 
-static VIDEO_START( nightmare )
+static VIDEO_START(nightmare)
 {
 	int i;
-	for (i = 0; i < 2; ++i)
-	{
+	for (i = 0; i < 2; ++i) {
 		if (TMS9928A_start_indexed(i, &vdp_config[i]))
 			return 1;
 		vdp_bitmap[i] = auto_bitmap_alloc(286, 294);
@@ -226,34 +216,31 @@ static VIDEO_START( nightmare )
 
 static const UINT8 vdp_colors[16][3] =
 {
-	{0,0,0}, {0,0,0}, {33,200,66}, {94,220,120},
-	{84,85,237}, {125,118,252}, {212,82,77}, {66,235,245},
-	{252,85,84}, {255,121,120}, {212,193,84}, {230,206,128},
-	{33,176,59}, {201,91,186}, {204,204,204}, {255,255,255}
+	{ 0, 0, 0 }, { 0, 0, 0 }, { 33, 200, 66 }, { 94, 220, 120 },
+	{ 84, 85, 237 }, { 125, 118, 252 }, { 212, 82, 77 }, { 66, 235, 245 },
+	{ 252, 85, 84 }, { 255, 121, 120 }, { 212, 193, 84 }, { 230, 206, 128 },
+	{ 33, 176, 59 }, { 201, 91, 186 }, { 204, 204, 204 }, { 255, 255, 255 }
 };
 
-static PALETTE_INIT( nightmare )
+static PALETTE_INIT(nightmare)
 {
 	int i;
 	for (i = 0; i < 16; ++i)
 		palette_set_color(i, vdp_colors[i][0], vdp_colors[i][1], vdp_colors[i][2]);
 }
 
-static VIDEO_UPDATE( nightmare )
+static VIDEO_UPDATE(nightmare)
 {
 	int backdrop[2], x, y, a, b, channel;
 	backdrop[0] = TMS9928A_update_indexed(0, vdp_bitmap[0], cliprect);
 	backdrop[1] = TMS9928A_update_indexed(1, vdp_bitmap[1], cliprect);
 
-	if (backdrop[0] != old_backdrop[0] || backdrop[1] != old_backdrop[1])
-	{
+	if (backdrop[0] != old_backdrop[0] || backdrop[1] != old_backdrop[1]) {
 		/* Mix the palette once per backdrop change instead of adding RGB per pixel. */
 		for (a = 0; a < 16; ++a)
-			for (b = 0; b < 16; ++b)
-			{
+			for (b = 0; b < 16; ++b) {
 				int rgb[3];
-				for (channel = 0; channel < 3; ++channel)
-				{
+				for (channel = 0; channel < 3; ++channel) {
 					int value = vdp_colors[a ? a : backdrop[0]][channel]
 						+ vdp_colors[b ? b : backdrop[1]][channel];
 					rgb[channel] = value > 255 ? 255 : value;
@@ -263,11 +250,10 @@ static VIDEO_UPDATE( nightmare )
 		old_backdrop[0] = backdrop[0];
 		old_backdrop[1] = backdrop[1];
 	}
-	for (y = cliprect->min_y; y <= cliprect->max_y; ++y)
-	{
-		UINT16 *p0 = vdp_bitmap[0]->line[y];
-		UINT16 *p1 = vdp_bitmap[1]->line[y];
-		UINT16 *dest = bitmap->line[y];
+	for (y = cliprect->min_y; y <= cliprect->max_y; ++y) {
+		UINT16* p0 = vdp_bitmap[0]->line[y];
+		UINT16* p1 = vdp_bitmap[1]->line[y];
+		UINT16* dest = bitmap->line[y];
 		for (x = cliprect->min_x; x <= cliprect->max_x; ++x)
 			dest[x] = Machine->pens[16 + p0[x] * 16 + p1[x]];
 	}
@@ -278,7 +264,7 @@ static void release_reset(int param)
 	main_mode = CDP1802_MODE_RUN;
 }
 
-static MACHINE_RESET( nightmare )
+static MACHINE_RESET(nightmare)
 {
 	main_mode = CDP1802_MODE_RESET;
 	timer_set(TIME_IN_MSEC(200), 0, release_reset);
@@ -290,33 +276,33 @@ static MACHINE_RESET( nightmare )
 	TMS9928A_reset_indexed(1);
 }
 
-INPUT_PORTS_START( nightmare )
+INPUT_PORTS_START(nightmare)
 	PORT_START
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_4WAY
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_4WAY
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_4WAY
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_4WAY
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_4WAY PORT_COCKTAIL
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_4WAY PORT_COCKTAIL
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_4WAY PORT_COCKTAIL
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_4WAY PORT_COCKTAIL
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_4WAY
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_4WAY
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_4WAY
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_4WAY
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_4WAY PORT_COCKTAIL
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_4WAY PORT_COCKTAIL
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_4WAY PORT_COCKTAIL
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_4WAY PORT_COCKTAIL
 
 	PORT_START
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_START1 )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_START2 )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_COIN2 )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON2 )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON1 )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_COCKTAIL
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_COCKTAIL
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_START2)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_COIN1)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_COIN2)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON2)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON1)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_COCKTAIL
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_COCKTAIL
 
 	PORT_START
-	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_SERVICE )
-	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_TILT )
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_SERVICE)
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_TILT)
 INPUT_PORTS_END
 
-static MACHINE_DRIVER_START( nightmare )
+static MACHINE_DRIVER_START(nightmare)
 	MDRV_CPU_ADD(CDP1802, 10816000 / 3)
 	MDRV_CPU_CONFIG(main_config)
 	MDRV_CPU_PROGRAM_MAP(main_map, 0)
@@ -348,17 +334,18 @@ static MACHINE_DRIVER_START( nightmare )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-ROM_START( nightmare )
-	ROM_REGION( 0x6000, REGION_CPU1, 0 )
-	ROM_LOAD( "nm1-ia1.ic11", 0x0000, 0x2000, CRC(5d648f62) SHA1(028a47d4b1b4910d0d4e00f81d4e94a5478834d3) )
-	ROM_LOAD( "nm1-ib1.ic12", 0x2000, 0x2000, CRC(c10695f7) SHA1(929467fe7529782e8181d3caae3a67bb0a8d8753) )
-	ROM_LOAD( "nm1-ic1.ic13", 0x4000, 0x2000, CRC(a3117246) SHA1(ca9601401f7ab34200c969e41ffae50bee0aca4d) )
+ROM_START(nightmare)
+	ROM_REGION(0x6000, REGION_CPU1, 0)
+	ROM_LOAD("nm1-ia1.ic11", 0x0000, 0x2000, CRC(5d648f62) SHA1(028a47d4b1b4910d0d4e00f81d4e94a5478834d3))
+	ROM_LOAD("nm1-ib1.ic12", 0x2000, 0x2000, CRC(c10695f7) SHA1(929467fe7529782e8181d3caae3a67bb0a8d8753))
+	ROM_LOAD("nm1-ic1.ic13", 0x4000, 0x2000, CRC(a3117246) SHA1(ca9601401f7ab34200c969e41ffae50bee0aca4d))
 
-	ROM_REGION( 0x2000, REGION_CPU2, 0 )
-	ROM_LOAD( "scl-1a1.ic5", 0x0000, 0x2000, CRC(4bba61af) SHA1(b324344081e3d4b5db43a8ff3122c28cf75aec84) )
+	ROM_REGION(0x2000, REGION_CPU2, 0)
+	ROM_LOAD("scl-1a1.ic5", 0x0000, 0x2000, CRC(4bba61af) SHA1(b324344081e3d4b5db43a8ff3122c28cf75aec84))
 
-	ROM_REGION( 0x40, REGION_USER1, 0 )
-	ROM_LOAD( "eeprom.ic7", 0x0000, 0x0040, CRC(7824e1f8) SHA1(2ccac62b4e8abcb2b3d66fa4025947fea184664e) )
+	ROM_REGION(0x40, REGION_USER1, 0)
+	ROM_LOAD("eeprom.ic7", 0x0000, 0x0040, CRC(7824e1f8) SHA1(2ccac62b4e8abcb2b3d66fa4025947fea184664e))
 ROM_END
 
-GAME( 1982, nightmare, 0, nightmare, nightmare, 0, ROT90, "E.F.O.", "Night Mare (Spain)", 0 )
+GAME(1982, nightmare, 0, nightmare, nightmare, 0, ROT90, "E.F.O.", "Night Mare (Spain)", 0)
+

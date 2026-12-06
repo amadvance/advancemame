@@ -4,5 +4,6 @@
  * Atari Shuuz hardware
  */
 
-VIDEO_START( shuuz );
-VIDEO_UPDATE( shuuz );
+VIDEO_START(shuuz);
+VIDEO_UPDATE(shuuz);
+

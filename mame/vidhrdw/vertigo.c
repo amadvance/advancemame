@@ -48,20 +48,19 @@
 #include "vidhrdw/vector.h"
 #include "vertigo.h"
 
-
 #define MC_LENGTH 512
 
-#define V_ADDPOINT(h,v,c,i) \
-	vector_add_point (((h) & 0x7ff) << 14, (0x6ff - ((v) & 0x7ff)) << 14, VECTOR_COLOR444(c), (i))
+#define V_ADDPOINT(h, v, c, i) \
+	vector_add_point(((h) & 0x7ff) << 14, (0x6ff - ((v) & 0x7ff)) << 14, VECTOR_COLOR444(c), (i))
 
-#define ADD(r,s,c)	(((r)  + (s) + (c)) & 0xffff)
-#define SUBR(r,s,c) ((~(r) + (s) + (c)) & 0xffff)
-#define SUBS(r,s,c) (((r) + ~(s) + (c)) & 0xffff)
-#define OR(r,s)		((r) | (s))
-#define AND(r,s)	((r) & (s))
-#define NOTRS(r,s)	(~(r) & (s))
-#define EXOR(r,s)	((r) ^ (s))
-#define EXNOR(r,s)	(~((r) ^ (s)))
+#define ADD(r, s, c) (((r) + (s) + (c)) & 0xffff)
+#define SUBR(r, s, c) ((~(r) + (s) + (c)) & 0xffff)
+#define SUBS(r, s, c) (((r) + ~(s) + (c)) & 0xffff)
+#define OR(r, s) ((r) | (s))
+#define AND(r, s) ((r) & (s))
+#define NOTRS(r, s) (~(r) & (s))
+#define EXOR(r, s) ((r) ^ (s))
+#define EXNOR(r, s) (~((r) ^ (s)))
 
 /* values for MC_DST */
 enum {
@@ -107,43 +106,38 @@ enum {
 	S_INTL4
 };
 
+UINT16* vertigo_vectorram;
 
-UINT16 *vertigo_vectorram;
-
-
-typedef struct _am2901
-{
-	UINT32 ram[16];	  /* internal ram */
-	UINT32 d;		  /* direct data D input */
-	UINT32 q;		  /* Q register */
-	UINT32 f;		  /* F ALU result */
-	UINT32 y;		  /* Y output */
+typedef struct _am2901 {
+	UINT32 ram[16]; /* internal ram */
+	UINT32 d; /* direct data D input */
+	UINT32 q; /* Q register */
+	UINT32 f; /* F ALU result */
+	UINT32 y; /* Y output */
 } am2901;
 
-typedef struct _vector_generator
-{
-	UINT32 sreg;	  /* shift register */
-	UINT32 l1;		  /* latch 1 adder operand only */
-	UINT32 l2;		  /* latch 2 adder operand only */
-	UINT32 c_v;		  /* vertical position counter */
-	UINT32 c_h;		  /* horizontal position counter */
-	UINT32 c_l;		  /* length counter */
-	UINT32 adder_s;	  /* slope generator result and B input */
-	UINT32 adder_a;	  /* slope generator A input */
-	UINT32 color;	  /* color */
+typedef struct _vector_generator {
+	UINT32 sreg; /* shift register */
+	UINT32 l1; /* latch 1 adder operand only */
+	UINT32 l2; /* latch 2 adder operand only */
+	UINT32 c_v; /* vertical position counter */
+	UINT32 c_h; /* horizontal position counter */
+	UINT32 c_l; /* length counter */
+	UINT32 adder_s; /* slope generator result and B input */
+	UINT32 adder_a; /* slope generator A input */
+	UINT32 color; /* color */
 	UINT32 intensity; /* intensity */
-	UINT32 brez;	  /* h/v-counters enable */
-	UINT32 vfin;	  /* drawing yes/no */
-	UINT32 hud1;	  /* h-counter up or down (stored in L1) */
-	UINT32 hud2;	  /* h-counter up or down (stored in L2) */
-	UINT32 vud1;	  /* v-counter up or down (stored in L1) */
-	UINT32 vud2;	  /* v-counter up or down (stored in L2) */
-	UINT32 hc1;		  /* use h- or v-counter in L1 mode */
-	UINT32 ven;       /* vector intensity enable */
+	UINT32 brez; /* h/v-counters enable */
+	UINT32 vfin; /* drawing yes/no */
+	UINT32 hud1; /* h-counter up or down (stored in L1) */
+	UINT32 hud2; /* h-counter up or down (stored in L2) */
+	UINT32 vud1; /* v-counter up or down (stored in L1) */
+	UINT32 vud2; /* v-counter up or down (stored in L2) */
+	UINT32 hc1; /* use h- or v-counter in L1 mode */
+	UINT32 ven; /* vector intensity enable */
 } vector_generator;
 
-typedef struct _microcode
-{
+typedef struct _microcode {
 	UINT32 x;
 	UINT32 a;
 	UINT32 b;
@@ -162,35 +156,31 @@ typedef struct _microcode
 	UINT32 ma;
 } microcode;
 
-typedef struct _vproc
-{
+typedef struct _vproc {
 	UINT16 sram[64]; /* external sram */
 	UINT16 ramlatch; /* latch between 2901 and sram */
-	UINT16 rom_adr;	 /* vector ROM/RAM address latch */
-	UINT32 pc;		 /* program counter */
-	UINT32 ret;		 /* return address */
+	UINT16 rom_adr; /* vector ROM/RAM address latch */
+	UINT32 pc; /* program counter */
+	UINT32 ret; /* return address */
 
 } vproc;
-
 
 static vproc vs;
 static am2901 bsp;
 static vector_generator vgen;
-static UINT16 *vertigo_vectorrom;
+static UINT16* vertigo_vectorrom;
 static microcode mc[MC_LENGTH];
-
 
 void vertigo_vproc_init(void)
 {
 	int i;
-	UINT64 *mcode;
+	UINT64* mcode;
 
-	vertigo_vectorrom = (UINT16 *)memory_region(REGION_USER1);
-	mcode = (UINT64 *)memory_region(REGION_PROMS);
+	vertigo_vectorrom = (UINT16*)memory_region(REGION_USER1);
+	mcode = (UINT64*)memory_region(REGION_PROMS);
 
 	/* Decode microcode */
-	for (i = 0; i < MC_LENGTH; i++)
-	{
+	for (i = 0; i < MC_LENGTH; i++) {
 		mc[i].x = (mcode[i] >> 44) & 0x3f;
 		mc[i].a = (mcode[i] >> 40) & 0xf;
 		mc[i].b = (mcode[i] >> 36) & 0xf;
@@ -200,7 +190,7 @@ void vertigo_vproc_init(void)
 		mc[i].mreq = (mcode[i] >> 25) & 0x1;
 		mc[i].rwrite = (mcode[i] >> 23) & 0x1;
 		mc[i].rsel = mc[i].rwrite & ((mcode[i] >> 24) & 0x1);
-		mc[i].of =  (mcode[i] >> 20) & 0x7;
+		mc[i].of = (mcode[i] >> 20) & 0x7;
 		mc[i].iif = (mcode[i] >> 18) & 0x3;
 		mc[i].oa = (mcode[i] >> 16) & 0x3;
 		mc[i].jpos = (mcode[i] >> 14) & 0x1;
@@ -245,126 +235,122 @@ void vertigo_vproc_init(void)
 	state_save_register_item("vector_proc", 0, vgen.ven);
 }
 
-
 /**
  * 4 x AM2901 bit slice processors
  * Q3 and IN3 are hardwired
  */
-static void am2901x4 (am2901 *bsp, microcode *mc)
+static void am2901x4(am2901* bsp, microcode* mc)
 {
-	switch (mc->inst)
-	{
-	case 000: bsp->f = ADD(bsp->ram[mc->a], bsp->q, mc->cn); break;
-	case 001: bsp->f = ADD(bsp->ram[mc->a], bsp->ram[mc->b], mc->cn); break;
-	case 002: bsp->f = ADD(0, bsp->q, mc->cn); break;
-	case 003: bsp->f = ADD(0, bsp->ram[mc->b], mc->cn); break;
-	case 004: bsp->f = ADD(0, bsp->ram[mc->a], mc->cn); break;
-	case 005: bsp->f = ADD(bsp->d, bsp->ram[mc->a], mc->cn); break;
-	case 006: bsp->f = ADD(bsp->d, bsp->q, mc->cn); break;
-	case 007: bsp->f = ADD(bsp->d, 0, mc->cn); break;
+	switch (mc->inst) {
+	case 000 : bsp->f = ADD(bsp->ram[mc->a], bsp->q, mc->cn); break;
+	case 001 : bsp->f = ADD(bsp->ram[mc->a], bsp->ram[mc->b], mc->cn); break;
+	case 002 : bsp->f = ADD(0, bsp->q, mc->cn); break;
+	case 003 : bsp->f = ADD(0, bsp->ram[mc->b], mc->cn); break;
+	case 004 : bsp->f = ADD(0, bsp->ram[mc->a], mc->cn); break;
+	case 005 : bsp->f = ADD(bsp->d, bsp->ram[mc->a], mc->cn); break;
+	case 006 : bsp->f = ADD(bsp->d, bsp->q, mc->cn); break;
+	case 007 : bsp->f = ADD(bsp->d, 0, mc->cn); break;
 
-	case 010: bsp->f = SUBR(bsp->ram[mc->a], bsp->q, mc->cn); break;
-	case 011: bsp->f = SUBR(bsp->ram[mc->a], bsp->ram[mc->b], mc->cn); break;
-	case 012: bsp->f = SUBR(0, bsp->q, mc->cn); break;
-	case 013: bsp->f = SUBR(0, bsp->ram[mc->b], mc->cn); break;
-	case 014: bsp->f = SUBR(0, bsp->ram[mc->a], mc->cn); break;
-	case 015: bsp->f = SUBR(bsp->d, bsp->ram[mc->a], mc->cn); break;
-	case 016: bsp->f = SUBR(bsp->d, bsp->q, mc->cn); break;
-	case 017: bsp->f = SUBR(bsp->d, 0, mc->cn); break;
+	case 010 : bsp->f = SUBR(bsp->ram[mc->a], bsp->q, mc->cn); break;
+	case 011 : bsp->f = SUBR(bsp->ram[mc->a], bsp->ram[mc->b], mc->cn); break;
+	case 012 : bsp->f = SUBR(0, bsp->q, mc->cn); break;
+	case 013 : bsp->f = SUBR(0, bsp->ram[mc->b], mc->cn); break;
+	case 014 : bsp->f = SUBR(0, bsp->ram[mc->a], mc->cn); break;
+	case 015 : bsp->f = SUBR(bsp->d, bsp->ram[mc->a], mc->cn); break;
+	case 016 : bsp->f = SUBR(bsp->d, bsp->q, mc->cn); break;
+	case 017 : bsp->f = SUBR(bsp->d, 0, mc->cn); break;
 
-	case 020: bsp->f = SUBS(bsp->ram[mc->a], bsp->q, mc->cn); break;
-	case 021: bsp->f = SUBS(bsp->ram[mc->a], bsp->ram[mc->b], mc->cn); break;
-	case 022: bsp->f = SUBS(0, bsp->q, mc->cn); break;
-	case 023: bsp->f = SUBS(0, bsp->ram[mc->b], mc->cn); break;
-	case 024: bsp->f = SUBS(0, bsp->ram[mc->a], mc->cn); break;
-	case 025: bsp->f = SUBS(bsp->d, bsp->ram[mc->a], mc->cn); break;
-	case 026: bsp->f = SUBS(bsp->d, bsp->q, mc->cn); break;
-	case 027: bsp->f = SUBS(bsp->d, 0, mc->cn); break;
+	case 020 : bsp->f = SUBS(bsp->ram[mc->a], bsp->q, mc->cn); break;
+	case 021 : bsp->f = SUBS(bsp->ram[mc->a], bsp->ram[mc->b], mc->cn); break;
+	case 022 : bsp->f = SUBS(0, bsp->q, mc->cn); break;
+	case 023 : bsp->f = SUBS(0, bsp->ram[mc->b], mc->cn); break;
+	case 024 : bsp->f = SUBS(0, bsp->ram[mc->a], mc->cn); break;
+	case 025 : bsp->f = SUBS(bsp->d, bsp->ram[mc->a], mc->cn); break;
+	case 026 : bsp->f = SUBS(bsp->d, bsp->q, mc->cn); break;
+	case 027 : bsp->f = SUBS(bsp->d, 0, mc->cn); break;
 
-	case 030: bsp->f = OR(bsp->ram[mc->a], bsp->q); break;
-	case 031: bsp->f = OR(bsp->ram[mc->a], bsp->ram[mc->b]); break;
-	case 032: bsp->f = OR(0, bsp->q); break;
-	case 033: bsp->f = OR(0, bsp->ram[mc->b]); break;
-	case 034: bsp->f = OR(0, bsp->ram[mc->a]); break;
-	case 035: bsp->f = OR(bsp->d, bsp->ram[mc->a]); break;
-	case 036: bsp->f = OR(bsp->d, bsp->q); break;
-	case 037: bsp->f = OR(bsp->d, 0); break;
+	case 030 : bsp->f = OR(bsp->ram[mc->a], bsp->q); break;
+	case 031 : bsp->f = OR(bsp->ram[mc->a], bsp->ram[mc->b]); break;
+	case 032 : bsp->f = OR(0, bsp->q); break;
+	case 033 : bsp->f = OR(0, bsp->ram[mc->b]); break;
+	case 034 : bsp->f = OR(0, bsp->ram[mc->a]); break;
+	case 035 : bsp->f = OR(bsp->d, bsp->ram[mc->a]); break;
+	case 036 : bsp->f = OR(bsp->d, bsp->q); break;
+	case 037 : bsp->f = OR(bsp->d, 0); break;
 
-	case 040: bsp->f = AND(bsp->ram[mc->a], bsp->q); break;
-	case 041: bsp->f = AND(bsp->ram[mc->a], bsp->ram[mc->b]); break;
-	case 042: bsp->f = AND(0, bsp->q); break;
-	case 043: bsp->f = AND(0, bsp->ram[mc->b]); break;
-	case 044: bsp->f = AND(0, bsp->ram[mc->a]); break;
-	case 045: bsp->f = AND(bsp->d, bsp->ram[mc->a]); break;
-	case 046: bsp->f = AND(bsp->d, bsp->q); break;
-	case 047: bsp->f = AND(bsp->d, 0); break;
+	case 040 : bsp->f = AND(bsp->ram[mc->a], bsp->q); break;
+	case 041 : bsp->f = AND(bsp->ram[mc->a], bsp->ram[mc->b]); break;
+	case 042 : bsp->f = AND(0, bsp->q); break;
+	case 043 : bsp->f = AND(0, bsp->ram[mc->b]); break;
+	case 044 : bsp->f = AND(0, bsp->ram[mc->a]); break;
+	case 045 : bsp->f = AND(bsp->d, bsp->ram[mc->a]); break;
+	case 046 : bsp->f = AND(bsp->d, bsp->q); break;
+	case 047 : bsp->f = AND(bsp->d, 0); break;
 
-	case 050: bsp->f = NOTRS(bsp->ram[mc->a], bsp->q); break;
-	case 051: bsp->f = NOTRS(bsp->ram[mc->a], bsp->ram[mc->b]); break;
-	case 052: bsp->f = NOTRS(0, bsp->q); break;
-	case 053: bsp->f = NOTRS(0, bsp->ram[mc->b]); break;
-	case 054: bsp->f = NOTRS(0, bsp->ram[mc->a]); break;
-	case 055: bsp->f = NOTRS(bsp->d, bsp->ram[mc->a]); break;
-	case 056: bsp->f = NOTRS(bsp->d, bsp->q); break;
-	case 057: bsp->f = NOTRS(bsp->d, 0); break;
+	case 050 : bsp->f = NOTRS(bsp->ram[mc->a], bsp->q); break;
+	case 051 : bsp->f = NOTRS(bsp->ram[mc->a], bsp->ram[mc->b]); break;
+	case 052 : bsp->f = NOTRS(0, bsp->q); break;
+	case 053 : bsp->f = NOTRS(0, bsp->ram[mc->b]); break;
+	case 054 : bsp->f = NOTRS(0, bsp->ram[mc->a]); break;
+	case 055 : bsp->f = NOTRS(bsp->d, bsp->ram[mc->a]); break;
+	case 056 : bsp->f = NOTRS(bsp->d, bsp->q); break;
+	case 057 : bsp->f = NOTRS(bsp->d, 0); break;
 
-	case 060: bsp->f = EXOR(bsp->ram[mc->a], bsp->q); break;
-	case 061: bsp->f = EXOR(bsp->ram[mc->a], bsp->ram[mc->b]); break;
-	case 062: bsp->f = EXOR(0, bsp->q); break;
-	case 063: bsp->f = EXOR(0, bsp->ram[mc->b]); break;
-	case 064: bsp->f = EXOR(0, bsp->ram[mc->a]); break;
-	case 065: bsp->f = EXOR(bsp->d, bsp->ram[mc->a]); break;
-	case 066: bsp->f = EXOR(bsp->d, bsp->q); break;
-	case 067: bsp->f = EXOR(bsp->d, 0); break;
+	case 060 : bsp->f = EXOR(bsp->ram[mc->a], bsp->q); break;
+	case 061 : bsp->f = EXOR(bsp->ram[mc->a], bsp->ram[mc->b]); break;
+	case 062 : bsp->f = EXOR(0, bsp->q); break;
+	case 063 : bsp->f = EXOR(0, bsp->ram[mc->b]); break;
+	case 064 : bsp->f = EXOR(0, bsp->ram[mc->a]); break;
+	case 065 : bsp->f = EXOR(bsp->d, bsp->ram[mc->a]); break;
+	case 066 : bsp->f = EXOR(bsp->d, bsp->q); break;
+	case 067 : bsp->f = EXOR(bsp->d, 0); break;
 
-	case 070: bsp->f = EXNOR(bsp->ram[mc->a], bsp->q); break;
-	case 071: bsp->f = EXNOR(bsp->ram[mc->a], bsp->ram[mc->b]); break;
-	case 072: bsp->f = EXNOR(0, bsp->q); break;
-	case 073: bsp->f = EXNOR(0, bsp->ram[mc->b]); break;
-	case 074: bsp->f = EXNOR(0, bsp->ram[mc->a]); break;
-	case 075: bsp->f = EXNOR(bsp->d, bsp->ram[mc->a]); break;
-	case 076: bsp->f = EXNOR(bsp->d, bsp->q); break;
-	case 077: bsp->f = EXNOR(bsp->d, 0); break;
+	case 070 : bsp->f = EXNOR(bsp->ram[mc->a], bsp->q); break;
+	case 071 : bsp->f = EXNOR(bsp->ram[mc->a], bsp->ram[mc->b]); break;
+	case 072 : bsp->f = EXNOR(0, bsp->q); break;
+	case 073 : bsp->f = EXNOR(0, bsp->ram[mc->b]); break;
+	case 074 : bsp->f = EXNOR(0, bsp->ram[mc->a]); break;
+	case 075 : bsp->f = EXNOR(bsp->d, bsp->ram[mc->a]); break;
+	case 076 : bsp->f = EXNOR(bsp->d, bsp->q); break;
+	case 077 : bsp->f = EXNOR(bsp->d, 0); break;
 	}
 
-	switch (mc->dest)
-	{
-	case QREG:
+	switch (mc->dest) {
+	case QREG :
 		bsp->q = bsp->f;
 		bsp->y = bsp->f;
 		break;
-	case NOP:
+	case NOP :
 		bsp->y = bsp->f;
 		break;
-	case RAMA:
+	case RAMA :
 		bsp->y = bsp->ram[mc->a];
 		bsp->ram[mc->b] = bsp->f;
 		break;
-	case RAMF:
+	case RAMF :
 		bsp->y = bsp->f;
 		bsp->ram[mc->b] = bsp->f;
 		break;
-	case RAMQD:
+	case RAMQD :
 		bsp->y = bsp->f;
-		bsp->q = (bsp->q >> 1) & 0x7fff;		  /* Q3 is low */
+		bsp->q = (bsp->q >> 1) & 0x7fff; /* Q3 is low */
 		bsp->ram[mc->b] = (bsp->f >> 1) | 0x8000; /* IN3 is high! */
 		break;
-	case RAMD:
+	case RAMD :
 		bsp->y = bsp->f;
 		bsp->ram[mc->b] = (bsp->f >> 1) | 0x8000; /* IN3 is high! */
 		break;
-	case RAMQU:
+	case RAMQU :
 		bsp->y = bsp->f;
 		bsp->ram[mc->b] = (bsp->f << 1) & 0xffff;
 		bsp->q = (bsp->q << 1) & 0xffff;
 		break;
-	case RAMU:
+	case RAMU :
 		bsp->y = bsp->f;
 		bsp->ram[mc->b] = (bsp->f << 1) & 0xffff;
 		break;
 	}
 }
-
 
 /**
  * Vector Generator
@@ -374,39 +360,33 @@ static void am2901x4 (am2901 *bsp, microcode *mc)
  * It is just a bunch of counters, latches
  * and DACs.
  */
-static void vertigo_vgen (vector_generator *vg)
+static void vertigo_vgen(vector_generator* vg)
 {
-	if (vg->c_l & 0x800)
-	{
+	if (vg->c_l & 0x800) {
 		vg->vfin = 1;
-		vg->c_l = (vg->c_l+1) & 0xfff;
+		vg->c_l = (vg->c_l + 1) & 0xfff;
 
-		if ((vg->c_l & 0x800) == 0)
-		{
+		if ((vg->c_l & 0x800) == 0) {
 			vg->brez = 0;
 			vg->vfin = 0;
 		}
 
-		if (vg->brez) /* H/V counter enabled */
-		{
+		if (vg->brez) { /* H/V counter enabled */
 			/*
 			 * Depending on MSB of adder only one or both
 			 * counters are de-/incremented. This is all
 			 * defined by the shift register which is
 			 * latched in bits 12-15 of L1/L2.
 			 */
-			if (vg->adder_s & 0x800)
-			{
+			if (vg->adder_s & 0x800) {
 				if (vg->hc1)
-					vg->c_h += vg->hud1? -1: 1;
+					vg->c_h += vg->hud1 ? -1 : 1;
 				else
-					vg->c_v += vg->vud1? -1: 1;
+					vg->c_v += vg->vud1 ? -1 : 1;
 				vg->adder_a = vg->l1;
-			}
-			else
-			{
-				vg->c_h += vg->hud2? -1: 1;
-				vg->c_v += vg->vud2? -1: 1;
+			} else {
+				vg->c_h += vg->hud2 ? -1 : 1;
+				vg->c_v += vg->vud2 ? -1 : 1;
 				vg->adder_a = vg->l2;
 			}
 
@@ -418,12 +398,11 @@ static void vertigo_vgen (vector_generator *vg)
 		vg->adder_s = (vg->adder_s + vg->adder_a) & 0xfff;
 	}
 
-	if (vg->brez ^ vg->ven)
-	{
+	if (vg->brez ^ vg->ven) {
 		if (vg->brez)
-		V_ADDPOINT (vg->c_h, vg->c_v, 0, 0);
+			V_ADDPOINT(vg->c_h, vg->c_v, 0, 0);
 		else
-			V_ADDPOINT (vg->c_h, vg->c_v, vg->color, vg->intensity);
+			V_ADDPOINT(vg->c_h, vg->c_v, vg->color, vg->intensity);
 		vg->ven = vg->brez;
 	}
 }
@@ -431,43 +410,32 @@ static void vertigo_vgen (vector_generator *vg)
 void vertigo_vproc(int cycles, int irq4)
 {
 	int jcond;
-	microcode *cmc;
+	microcode* cmc;
 
 	if (irq4) vector_clear_list();
 
 	profiler_mark(PROFILER_USER1);
 
-	while (cycles--)
-	{
+	while (cycles--) {
 		/* Microcode at current PC */
 		cmc = &mc[vs.pc];
 
 		/* Load data */
-		if (cmc->iif == S_RAMDE)
-		{
+		if (cmc->iif == S_RAMDE) {
 			bsp.d = vs.ramlatch;
-		}
-		else if (cmc->iif == S_ROMDE)
-		{
-			if (vs.rom_adr < 0x2000)
-			{
+		} else if (cmc->iif == S_ROMDE) {
+			if (vs.rom_adr < 0x2000) {
 				bsp.d = vertigo_vectorram[vs.rom_adr & 0xfff];
-			}
-			else
-			{
+			} else {
 				bsp.d = vertigo_vectorrom[vs.rom_adr & 0x7fff];
 			}
 		}
 
 		/* SRAM selected ? */
-		if (cmc->rsel == 0)
-		{
-			if (cmc->rwrite)
-			{
+		if (cmc->rsel == 0) {
+			if (cmc->rwrite) {
 				bsp.d = vs.sram[cmc->x];
-			}
-			else
-			{
+			} else {
 				/*
 				 * Data can be transferred between vector ROM/RAM
 				 * and SRAM without going through the 2901
@@ -476,46 +444,44 @@ void vertigo_vproc(int cycles, int irq4)
 			}
 		}
 
-		am2901x4 (&bsp, cmc);
+		am2901x4(&bsp, cmc);
 
 		/* Store data */
-		switch (cmc->oa)
-		{
-		case S_RAMD:
+		switch (cmc->oa) {
+		case S_RAMD :
 			vs.ramlatch = bsp.y;
-			if (cmc->iif==S_RAMDE && (cmc->rsel == 0) && (cmc->rwrite == 0))
+			if (cmc->iif == S_RAMDE && (cmc->rsel == 0) && (cmc->rwrite == 0))
 				vs.sram[cmc->x] = vs.ramlatch;
 			break;
-		case S_ROMA:
+		case S_ROMA :
 			vs.rom_adr = bsp.y;
 			break;
-		case S_SREG:
+		case S_SREG :
 			/* FPOS is shifted into sreg */
 			vgen.sreg = (vgen.sreg >> 1) | ((bsp.f >> 9) & 4);
 			break;
-		default:
+		default :
 			break;
 		}
 
 		/* Vector generator setup */
-		switch (cmc->of)
-		{
-		case 0:
+		switch (cmc->of) {
+		case 0 :
 			vgen.color = bsp.y & 0xfff;
 			break;
-		case 1:
+		case 1 :
 			vgen.intensity = bsp.y & 0xff;
 			break;
-		case 2:
+		case 2 :
 			vgen.l1 = bsp.y & 0xfff;
 			vgen.adder_s = 0;
 			vgen.adder_a = vgen.l2;
 			vgen.hud1 = vgen.sreg & 1;
 			vgen.vud1 = vgen.sreg & 2;
-			vgen.hc1  = vgen.sreg & 4;
+			vgen.hc1 = vgen.sreg & 4;
 			vgen.brez = 1;
 			break;
-		case 3:
+		case 3 :
 			vgen.l2 = bsp.y & 0xfff;
 			vgen.adder_s = (vgen.adder_s + vgen.adder_a) & 0xfff;
 			if (vgen.adder_s & 0x800)
@@ -525,13 +491,13 @@ void vertigo_vproc(int cycles, int irq4)
 			vgen.hud2 = vgen.sreg & 1;
 			vgen.vud2 = vgen.sreg & 2;
 			break;
-		case 4:
+		case 4 :
 			vgen.c_v = bsp.y & 0xfff;
 			break;
-		case 5:
+		case 5 :
 			vgen.c_h = bsp.y & 0xfff;
 			break;
-		case 6:
+		case 6 :
 			/*
 			 * Loading the c_l counter starts
 			 * the vector counters if MSB is set
@@ -540,30 +506,29 @@ void vertigo_vproc(int cycles, int irq4)
 			break;
 		}
 
-		vertigo_vgen (&vgen);
+		vertigo_vgen(&vgen);
 
 		/* Microcode program flow */
-		switch (cmc->jcon)
-		{
-		case S_MSB:
+		switch (cmc->jcon) {
+		case S_MSB :
 			/* ALU most significant bit */
 			jcond = (bsp.f >> 15) & 1;
 			break;
-		case S_FEQ0:
+		case S_FEQ0 :
 			/* ALU is 0 */
-			jcond = (bsp.f == 0)? 1 : 0;
+			jcond = (bsp.f == 0) ? 1 : 0;
 			break;
-		case S_Y10:
+		case S_Y10 :
 			jcond = (bsp.y >> 10) & 1;
 			break;
-		case S_VFIN:
+		case S_VFIN :
 			jcond = vgen.vfin;
 			break;
-		case S_FPOS:
+		case S_FPOS :
 			/* FPOS is bit 11 */
 			jcond = (bsp.f >> 11) & 1;
 			break;
-		case S_INTL4:
+		case S_INTL4 :
 			jcond = irq4;
 			/*
 			 * Detect idle loop. If the code takes a jump
@@ -572,34 +537,31 @@ void vertigo_vproc(int cycles, int irq4)
 			 * cut and run for just 100 cycles to make sure the
 			 * loop is actually entered.
 			 */
-			if ((cmc->jpos != irq4) && cycles > 100)
-			{
-				cycles=100;
+			if ((cmc->jpos != irq4) && cycles > 100) {
+				cycles = 100;
 			}
 			break;
-		default:
+		default :
 			jcond = 1;
 			break;
 		}
 
-		if (jcond ^ cmc->jpos)
-		{
+		if (jcond ^ cmc->jpos) {
 			/*
 			 * Except for JBK, address bit 8 isn't changed
 			 * in program flow.
 			 */
-			switch (cmc->jmp)
-			{
-			case S_JBK:
+			switch (cmc->jmp) {
+			case S_JBK :
 				/* JBK is the only jump where MA8 is used */
 				vs.pc = cmc->ma;
 				break;
-			case S_CALL:
+			case S_CALL :
 				/* call and store return address */
 				vs.ret = (vs.pc + 1) & 0xff;
 				vs.pc = (vs.pc & 0x100) | (cmc->ma & 0xff);
 				break;
-			case S_OPT:
+			case S_OPT :
 				/*
 				 * OPT is used for microcode jump tables. The first
 				 * four address bits are defined by bits 12-15
@@ -607,17 +569,16 @@ void vertigo_vproc(int cycles, int irq4)
 				 */
 				vs.pc = (vs.pc & 0x100) | (cmc->ma & 0xf0) | ((bsp.d >> 12) & 0xf);
 				break;
-			case S_RETURN:
+			case S_RETURN :
 				/* return from call */
 				vs.pc = (vs.pc & 0x100) | vs.ret;
 				break;
 			}
-		}
-		else
-		{
+		} else {
 			vs.pc = (vs.pc & 0x100) | ((vs.pc + 1) & 0xff);
 		}
 	}
 
 	profiler_mark(PROFILER_END);
 }
+

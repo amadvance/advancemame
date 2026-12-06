@@ -4,7 +4,8 @@
  * Atari Klax hardware
  */
 
-WRITE16_HANDLER( klax_latch_w );
+WRITE16_HANDLER(klax_latch_w);
 
-VIDEO_START( klax );
-VIDEO_UPDATE( klax );
+VIDEO_START(klax);
+VIDEO_UPDATE(klax);
+

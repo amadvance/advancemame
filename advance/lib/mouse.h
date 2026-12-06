@@ -30,9 +30,11 @@
 
 #include "extra.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /** \name Mouse buttons
  * Mouse button definitions.
@@ -72,9 +74,11 @@ const char* mouse_button_name(unsigned code);
 unsigned mouse_button_code(const char* name);
 adv_bool mouse_button_is_defined(unsigned code);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 };
 #endif
+/* *INDENT-ON* */
 
 #endif
 

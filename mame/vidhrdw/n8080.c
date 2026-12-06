@@ -22,7 +22,6 @@ static UINT8 helifire_LSFR[63];
 static unsigned helifire_mv;
 static unsigned helifire_sc; /* IC56 */
 
-
 /* following data is based on screen shots */
 
 static const UINT8 sheriff_color_PROM[] =
@@ -93,8 +92,7 @@ static const UINT8 sheriff_color_PROM[] =
 	0x8, 0x8, 0x8, 0x8, 0x8, 0x8, 0x8, 0x0, 0x0, 0x0, 0x8, 0x8, 0x8, 0x8, 0x8, 0x8,
 };
 
-
-WRITE8_HANDLER( n8080_video_control_w )
+WRITE8_HANDLER(n8080_video_control_w)
 {
 	sheriff_color_mode = (data >> 3) & 3;
 	sheriff_color_data = (data >> 0) & 7;
@@ -102,13 +100,11 @@ WRITE8_HANDLER( n8080_video_control_w )
 	flip_screen = data & 0x20;
 }
 
-
-PALETTE_INIT( n8080 )
+PALETTE_INIT(n8080)
 {
 	int i;
 
-	for (i = 0; i < 8; i++)
-	{
+	for (i = 0; i < 8; i++) {
 		palette_set_color(i,
 			(i & 1) ? 255 : 0,
 			(i & 2) ? 255 : 0,
@@ -116,25 +112,22 @@ PALETTE_INIT( n8080 )
 	}
 }
 
-
-PALETTE_INIT( helifire )
+PALETTE_INIT(helifire)
 {
 	int i;
 
 	palette_init_n8080(NULL, NULL);
 
-	for (i = 0; i < 0x100; i++)
-	{
+	for (i = 0; i < 0x100; i++) {
 		int level = 0xff * exp(-3 * i / 255.); /* capacitor discharge */
 
-		palette_set_color(0x000 + 8 + i, 0x00, 0x00, level);   /* shades of blue */
-		palette_set_color(0x100 + 8 + i, 0x00, 0xC0, level);   /* shades of blue w/ green star */
+		palette_set_color(0x000 + 8 + i, 0x00, 0x00, level); /* shades of blue */
+		palette_set_color(0x100 + 8 + i, 0x00, 0xC0, level); /* shades of blue w/ green star */
 
-		palette_set_color(0x200 + 8 + i, level, 0x00, 0x00);   /* shades of red */
-		palette_set_color(0x300 + 8 + i, level, 0xC0, 0x00);   /* shades of red w/ green star */
+		palette_set_color(0x200 + 8 + i, level, 0x00, 0x00); /* shades of red */
+		palette_set_color(0x300 + 8 + i, level, 0xC0, 0x00); /* shades of red w/ green star */
 	}
 }
-
 
 void spacefev_start_red_cannon(void)
 {
@@ -143,7 +136,6 @@ void spacefev_start_red_cannon(void)
 	timer_adjust(cannon_timer, TIME_IN_MSEC(0.55 * 68 * 10), 0, 0);
 }
 
-
 void spacefev_stop_red_cannon(int dummy)
 {
 	spacefev_red_cannon = 0;
@@ -151,35 +143,26 @@ void spacefev_stop_red_cannon(int dummy)
 	timer_adjust(cannon_timer, TIME_NEVER, 0, 0);
 }
 
-
 void helifire_next_line(void)
 {
 	helifire_mv++;
 
-	if (helifire_sc % 4 == 2)
-	{
+	if (helifire_sc % 4 == 2) {
 		helifire_mv %= 256;
-	}
-	else
-	{
-		if (flip_screen)
-		{
+	} else {
+		if (flip_screen) {
 			helifire_mv %= 255;
-		}
-		else
-		{
+		} else {
 			helifire_mv %= 257;
 		}
 	}
 
-	if (helifire_mv == 128)
-	{
+	if (helifire_mv == 128) {
 		helifire_sc++;
 	}
 }
 
-
-VIDEO_START( spacefev )
+VIDEO_START(spacefev)
 {
 	cannon_timer = timer_alloc(spacefev_stop_red_cannon);
 
@@ -191,8 +174,7 @@ VIDEO_START( spacefev )
 	return 0;
 }
 
-
-VIDEO_START( sheriff )
+VIDEO_START(sheriff)
 {
 	flip_screen = 0;
 
@@ -202,8 +184,7 @@ VIDEO_START( sheriff )
 	return 0;
 }
 
-
-VIDEO_START( helifire )
+VIDEO_START(helifire)
 {
 	UINT8 data = 0;
 
@@ -212,8 +193,7 @@ VIDEO_START( helifire )
 	helifire_mv = 0;
 	helifire_sc = 0;
 
-	for (i = 0; i < 63; i++)
-	{
+	for (i = 0; i < 63; i++) {
 		int bit =
 			(data >> 6) ^
 			(data >> 7) ^ 1;
@@ -230,8 +210,7 @@ VIDEO_START( helifire )
 	return 0;
 }
 
-
-VIDEO_UPDATE( spacefev )
+VIDEO_UPDATE(spacefev)
 {
 	UINT8 mask = flip_screen ? 0xff : 0x00;
 
@@ -240,31 +219,24 @@ VIDEO_UPDATE( spacefev )
 
 	const UINT8* pRAM = videoram;
 
-	for (y = 0; y < 256; y++)
-	{
+	for (y = 0; y < 256; y++) {
 		UINT16* pLine = bitmap->line[y ^ mask];
 
-		for (x = 0; x < 256; x += 8)
-		{
+		for (x = 0; x < 256; x += 8) {
 			int n;
 
 			UINT8 color = 0;
 
-			if (spacefev_red_screen)
-			{
+			if (spacefev_red_screen) {
 				color = 1;
-			}
-			else
-			{
+			} else {
 				UINT8 val = memory_region(REGION_PROMS)[x >> 3];
 
-				if ((x >> 3) == 0x06)
-				{
+				if ((x >> 3) == 0x06) {
 					color = spacefev_red_cannon ? 1 : 7;
 				}
 
-				if ((x >> 3) == 0x1b)
-				{
+				if ((x >> 3) == 0x1b) {
 					static const UINT8 ufo_color[] =
 					{
 						1, /* red     */
@@ -280,17 +252,14 @@ VIDEO_UPDATE( spacefev )
 					color = ufo_color[cycle % 6];
 				}
 
-				for (n = color + 1; n < 8; n++)
-				{
-					if (~val & (1 << n))
-					{
+				for (n = color + 1; n < 8; n++) {
+					if (~val & (1 << n)) {
 						color = n;
 					}
 				}
 			}
 
-			for (n = 0; n < 8; n++)
-			{
+			for (n = 0; n < 8; n++) {
 				pLine[(x + n) ^ mask] = (pRAM[x >> 3] & (1 << n)) ? color : 0;
 			}
 		}
@@ -299,8 +268,7 @@ VIDEO_UPDATE( spacefev )
 	}
 }
 
-
-VIDEO_UPDATE( sheriff )
+VIDEO_UPDATE(sheriff)
 {
 	UINT8 mask = flip_screen ? 0xff : 0x00;
 
@@ -309,33 +277,27 @@ VIDEO_UPDATE( sheriff )
 
 	const UINT8* pRAM = videoram;
 
-	for (y = 0; y < 256; y++)
-	{
+	for (y = 0; y < 256; y++) {
 		UINT16* pLine = bitmap->line[y ^ mask];
 
-		for (x = 0; x < 256; x += 8)
-		{
+		for (x = 0; x < 256; x += 8) {
 			int n;
 
 			UINT8 color = sheriff_color_PROM[32 * (y >> 3) + (x >> 3)];
 
-			if (sheriff_color_mode == 1 && !(color & 8))
-			{
+			if (sheriff_color_mode == 1 && !(color & 8)) {
 				color = sheriff_color_data ^ 7;
 			}
 
-			if (sheriff_color_mode == 2)
-			{
+			if (sheriff_color_mode == 2) {
 				color = sheriff_color_data ^ 7;
 			}
 
-			if (sheriff_color_mode == 3)
-			{
+			if (sheriff_color_mode == 3) {
 				color = 7;
 			}
 
-			for (n = 0; n < 8; n++)
-			{
+			for (n = 0; n < 8; n++) {
 				pLine[(x + n) ^ mask] = ((pRAM[x >> 3] >> n) & 1) ? (color & 7) : 0;
 			}
 		}
@@ -344,8 +306,7 @@ VIDEO_UPDATE( sheriff )
 	}
 }
 
-
-VIDEO_UPDATE( helifire )
+VIDEO_UPDATE(helifire)
 {
 	int SUN_BRIGHTNESS = readinputport(4);
 	int SEA_BRIGHTNESS = readinputport(5);
@@ -358,23 +319,20 @@ VIDEO_UPDATE( helifire )
 	int x;
 	int y;
 
-	for (y = 0; y < 256; y++)
-	{
+	for (y = 0; y < 256; y++) {
 		UINT16* pLine = bitmap->line[y];
 
 		int level = 120 + wave[helifire_mv & 7];
 
 		/* draw sky */
 
-		for (x = level; x < 256; x++)
-		{
+		for (x = level; x < 256; x++) {
 			pLine[x] = 0x200 + 8 + SUN_BRIGHTNESS + x - level;
 		}
 
 		/* draw stars */
 
-		if (helifire_mv % 8 == 4) /* upper half */
-		{
+		if (helifire_mv % 8 == 4) { /* upper half */
 			int step = (320 * (helifire_mv - 0)) % sizeof helifire_LSFR;
 
 			int data =
@@ -386,8 +344,7 @@ VIDEO_UPDATE( helifire )
 			pLine[0x80 + data] |= 0x100;
 		}
 
-		if (helifire_mv % 8 == 5) /* lower half */
-		{
+		if (helifire_mv % 8 == 5) { /* lower half */
 			int step = (320 * (helifire_mv - 1)) % sizeof helifire_LSFR;
 
 			int data =
@@ -401,32 +358,24 @@ VIDEO_UPDATE( helifire )
 
 		/* draw sea */
 
-		for (x = 0; x < level; x++)
-		{
+		for (x = 0; x < level; x++) {
 			pLine[x] = 8 + SEA_BRIGHTNESS + x;
 		}
 
 		/* draw foreground */
 
-		for (x = 0; x < 256; x += 8)
-		{
+		for (x = 0; x < 256; x += 8) {
 			int offset = 32 * y + (x >> 3);
 
 			int n;
 
-			for (n = 0; n < 8; n++)
-			{
-				if (flip_screen)
-				{
-					if ((videoram[offset ^ 0x1fff] << n) & 0x80)
-					{
+			for (n = 0; n < 8; n++) {
+				if (flip_screen) {
+					if ((videoram[offset ^ 0x1fff] << n) & 0x80) {
 						pLine[x + n] = colorram[offset ^ 0x1fff] & 7;
 					}
-				}
-				else
-				{
-					if ((videoram[offset] >> n) & 1)
-					{
+				} else {
+					if ((videoram[offset] >> n) & 1) {
 						pLine[x + n] = colorram[offset] & 7;
 					}
 				}
@@ -442,28 +391,23 @@ VIDEO_UPDATE( helifire )
 	helifire_sc = saved_sc;
 }
 
-
-VIDEO_EOF( helifire )
+VIDEO_EOF(helifire)
 {
 	int n = (cpu_getcurrentframe() >> 1) % sizeof helifire_LSFR;
 
 	int i;
 
-	for (i = 0; i < 8; i++)
-	{
+	for (i = 0; i < 8; i++) {
 		int R = (i & 1);
 		int G = (i & 2);
 		int B = (i & 4);
 
-		if (helifire_flash)
-		{
-			if (helifire_LSFR[n] & 0x20)
-			{
+		if (helifire_flash) {
+			if (helifire_LSFR[n] & 0x20) {
 				G |= B;
 			}
 
-			if (cpu_getcurrentframe() & 0x04)
-			{
+			if (cpu_getcurrentframe() & 0x04) {
 				R |= G;
 			}
 		}
@@ -474,8 +418,8 @@ VIDEO_EOF( helifire )
 			B ? 255 : 0);
 	}
 
-	for (i = 0; i < 256; i++)
-	{
+	for (i = 0; i < 256; i++) {
 		helifire_next_line();
 	}
 }
+

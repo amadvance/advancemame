@@ -178,9 +178,11 @@
 #define WSTOPSIG(r) 0
 #endif
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 #ifdef __MSDOS__
 int rpl_snprintf(char* str, size_t count, const char* fmt, ...);
@@ -257,9 +259,11 @@ int rpl_fseeko(FILE* f, off64_t offset, int origin);
 #define ftello ftell
 #endif
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

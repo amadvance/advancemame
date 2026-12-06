@@ -1,7 +1,6 @@
 // license:BSD-3-Clause
 // copyright-holders:Andreas Naive,David Haywood
 
-
 /*
  * IGS036 encryption emulation
  *
@@ -63,33 +62,31 @@
 
 #include "driver.h"
 #include "machine/igs036crypt.h"
-static UINT16 decrypt(UINT16 cipherword, int word_address, const UINT8 *key);
+static UINT16 decrypt(UINT16 cipherword, int word_address, const UINT8* key);
 static UINT16 deobfuscate(UINT16 cipherword, int word_address);
 static int rotation(int address);
-static int rot_enabled(int address, const int *group);
-static int rot_group(int address, const int *group);
+static int rot_enabled(int address, const int* group);
+static int rot_group(int address, const int* group);
 static UINT16 rol(UINT16 num, int shift);
 static const UINT32 triggers[16][2];
 static int (*rot_enabling[16][4])(int);
 static int (*rot_direction[4][8])(int);
-void igs036_decrypt_rom(UINT16 *rom, int size, int offset, const UINT8 *key)
+void igs036_decrypt_rom(UINT16* rom, int size, int offset, const UINT8* key)
 {
-	for (int i = 0; i < size / 2; i++)
-	{
+	for (int i = 0; i < size / 2; i++) {
 		rom[i] = decrypt(rom[i], i + offset, key);
 	}
 }
 
-static UINT16 decrypt(UINT16 cipherword, int word_address, const UINT8 *key)
+static UINT16 decrypt(UINT16 cipherword, int word_address, const UINT8* key)
 {
 	/* key-independent manipulation */
 	int aux = deobfuscate(cipherword, word_address);
 
 	/* key-dependent manipulation */
-	for (int i = 0; i < 16; ++i)
-	{
+	for (int i = 0; i < 16; ++i) {
 		if ((word_address & triggers[i][0]) == triggers[i][1])
-			aux ^= BIT(key[word_address&0xff], i & 7) << i;
+			aux ^= BIT(key[word_address & 0xff], i & 7) << i;
 		else
 			aux ^= BIT(0x1a3a, i) << i;
 	}
@@ -102,17 +99,17 @@ static UINT16 deobfuscate(UINT16 cipherword, int word_address)
 	/* key-independent manipulation */
 	const int shift = rotation(word_address);
 	int aux = rol(cipherword, shift);
-	aux = BITSWAP16(aux, 10,9,8,7,0,15,6,5,   14,13,4,3,12,11,2,1);
+	aux = BITSWAP16(aux, 10, 9, 8, 7, 0, 15, 6, 5, 14, 13, 4, 3, 12, 11, 2, 1);
 
 	return aux;
 }
 
 static int rotation(int address)
 {
-	const int group15[] = {15,11, 7, 5};  /* 15 is a guess */
-	const int group14[] = {14, 9, 3, 2};
-	const int group13[] = {13,10, 6, 1};
-	const int group12[] = {12, 8, 4, 0};
+	const int group15[] = { 15, 11, 7, 5 }; /* 15 is a guess */
+	const int group14[] = { 14, 9, 3, 2 };
+	const int group13[] = { 13, 10, 6, 1 };
+	const int group12[] = { 12, 8, 4, 0 };
 
 	/* rotation depending on all the address bits */
 	const int enabled0 = rot_enabled(address, group15);
@@ -128,7 +125,7 @@ static int rotation(int address)
 	rot += enabled3 * rot_group(address, group12) * 4;
 
 	/* block-independent rotation (just depending on the lowest 8 bits) */
-	int rot2  = 4 * BIT(address, 0);
+	int rot2 = 4 * BIT(address, 0);
 	rot2 += 1 * BIT(address, 4) * (BIT(address, 0) * 2 - 1);
 	rot2 += 4 * BIT(address, 3) * (BIT(address, 0) * 2 - 1);
 	rot2 *= (BIT(address, 7) | (BIT(address, 0) ^ BIT(address, 1) ^ 1)) * 2 - 1;
@@ -137,13 +134,11 @@ static int rotation(int address)
 	return (rot + rot2) & 0xf;
 }
 
-static int rot_enabled(int address, const int *group)
+static int rot_enabled(int address, const int* group)
 {
 	int enabled = 0;
-	for (int j = 0; j <4 ; ++j)
-	{
-		if (BIT(address, 8 + group[j]))
-		{
+	for (int j = 0; j < 4 ; ++j) {
+		if (BIT(address, 8 + group[j])) {
 			const int aux = address ^ (0x1b * BIT(address, 2));
 			enabled = rot_enabling[group[j]][aux & 3](aux);
 			break;
@@ -153,7 +148,7 @@ static int rot_enabled(int address, const int *group)
 	return enabled;
 }
 
-static int rot_group(int address, const int *group)
+static int rot_group(int address, const int* group)
 {
 	const int aux = rot_direction[group[0] & 3][address & 7](address);
 	return (aux * 2) - 1;
@@ -170,12 +165,11 @@ static UINT16 rol(UINT16 num, int shift)
 /* the triggers describe under what conditions are every one of the 16 XORs activated */
 
 static const UINT32 triggers[16][2] = {
-	{0x000101, 0x000001}, {0x000802, 0x000800}, {0x000204, 0x000004}, {0x000408, 0x000408},
-	{0x010010, 0x000010}, {0x020020, 0x000020}, {0x040040, 0x000040}, {0x080080, 0x080080},
-	{0x100100, 0x000100}, {0x200200, 0x200000}, {0x400400, 0x400000}, {0x800801, 0x000001},
-	{0x001004, 0x001000}, {0x002010, 0x002000}, {0x004040, 0x000040}, {0x008100, 0x008100}
+	{ 0x000101, 0x000001 }, { 0x000802, 0x000800 }, { 0x000204, 0x000004 }, { 0x000408, 0x000408 },
+	{ 0x010010, 0x000010 }, { 0x020020, 0x000020 }, { 0x040040, 0x000040 }, { 0x080080, 0x080080 },
+	{ 0x100100, 0x000100 }, { 0x200200, 0x200000 }, { 0x400400, 0x400000 }, { 0x800801, 0x000001 },
+	{ 0x001004, 0x001000 }, { 0x002010, 0x002000 }, { 0x004040, 0x000040 }, { 0x008100, 0x008100 }
 };
-
 
 /**
  * The rotation depending on the 16 highest address bits depends on a series
@@ -190,46 +184,45 @@ static const UINT32 triggers[16][2] = {
  *   is calculating them.
  */
 static int unknown(int address) { return 0; }
-static int cZero  (int address) { return 0; }
-static int cOne   (int address) { return 1; }
-static int bit_3  (int address) { return BIT(address, 3); }
-static int bit_4  (int address) { return BIT(address, 4); }
-static int bit_7  (int address) { return BIT(address, 7); }
-static int not_3  (int address) { return BIT(address, 3) ^ 1; }
-static int not_4  (int address) { return BIT(address, 4) ^ 1; }
-static int not_7  (int address) { return BIT(address, 7) ^ 1; }
-static int xor_37 (int address) { return BIT(address, 3) ^ BIT(address, 7); }
+static int cZero(int address) { return 0; }
+static int cOne(int address) { return 1; }
+static int bit_3(int address) { return BIT(address, 3); }
+static int bit_4(int address) { return BIT(address, 4); }
+static int bit_7(int address) { return BIT(address, 7); }
+static int not_3(int address) { return BIT(address, 3) ^ 1; }
+static int not_4(int address) { return BIT(address, 4) ^ 1; }
+static int not_7(int address) { return BIT(address, 7) ^ 1; }
+static int xor_37(int address) { return BIT(address, 3) ^ BIT(address, 7); }
 static int xnor_37(int address) { return BIT(address, 3) ^ BIT(address, 7) ^ 1; }
-static int xor_47 (int address) { return BIT(address, 4) ^ BIT(address, 7); }
+static int xor_47(int address) { return BIT(address, 4) ^ BIT(address, 7); }
 static int xnor_47(int address) { return BIT(address, 4) ^ BIT(address, 7) ^ 1; }
-static int nor_34 (int address) { return (BIT(address, 3) | BIT(address, 4)) ^ 1; }
+static int nor_34(int address) { return (BIT(address, 3) | BIT(address, 4)) ^ 1; }
 static int impl_43(int address) { return BIT(address, 3) || (BIT(address, 4) ^ 1); }
 
-
-static int (*rot_enabling[16][4])(int)  = {
-	{bit_3  , not_3  , bit_3  , not_3  },
-	{bit_3  , not_3  , bit_3  , not_3  },
-	{bit_4  , bit_4  , bit_4  , bit_4  },
-	{bit_4  , not_4  , bit_4  , not_4  },
-	{bit_3  , bit_3  , bit_3  , bit_3  },
-	{nor_34 , bit_7  , bit_7  , cZero  },
-	{cZero  , cOne   , cZero  , cOne   },
-	{impl_43, xor_37 , xnor_37, not_3  },
-	{bit_3  , bit_3  , not_3  , not_3  },
-	{bit_4  , bit_4  , not_4  , not_4  },
-	{cZero  , cZero  , cZero  , cZero  },
-	{nor_34 , bit_7  , not_7  , cOne   },
-	{bit_3  , not_3  , bit_3  , not_3  },
-	{cZero  , cOne   , cOne   , cZero  },
-	{bit_4  , not_4  , bit_4  , not_4  },
-	{unknown, unknown, unknown, unknown},
+static int (*rot_enabling[16][4])(int) = {
+	{ bit_3, not_3, bit_3, not_3 },
+	{ bit_3, not_3, bit_3, not_3 },
+	{ bit_4, bit_4, bit_4, bit_4 },
+	{ bit_4, not_4, bit_4, not_4 },
+	{ bit_3, bit_3, bit_3, bit_3 },
+	{ nor_34, bit_7, bit_7, cZero },
+	{ cZero, cOne, cZero, cOne },
+	{ impl_43, xor_37, xnor_37, not_3 },
+	{ bit_3, bit_3, not_3, not_3 },
+	{ bit_4, bit_4, not_4, not_4 },
+	{ cZero, cZero, cZero, cZero },
+	{ nor_34, bit_7, not_7, cOne },
+	{ bit_3, not_3, bit_3, not_3 },
+	{ cZero, cOne, cOne, cZero },
+	{ bit_4, not_4, bit_4, not_4 },
+	{ unknown, unknown, unknown, unknown },
 };
 
-static int (*rot_direction[4][8])(int)  = {
-	{bit_3  , xor_37 , xnor_37, not_3  , bit_3  , xor_37 , xnor_37, not_3  },
-	{cZero  , not_7  , not_7  , cZero  , cZero  , not_7  , not_7  , cZero  },
-	{bit_4  , xor_47 , xnor_47, not_4  , bit_4  , xor_47 , xnor_47, not_4  },
-	{bit_3  , not_7  , bit_7  , cZero  , cOne   , not_7  , bit_7  , cZero  },
+static int (*rot_direction[4][8])(int) = {
+	{ bit_3, xor_37, xnor_37, not_3, bit_3, xor_37, xnor_37, not_3 },
+	{ cZero, not_7, not_7, cZero, cZero, not_7, not_7, cZero },
+	{ bit_4, xor_47, xnor_47, not_4, bit_4, xor_47, xnor_47, not_4 },
+	{ bit_3, not_7, bit_7, cZero, cOne, not_7, bit_7, cZero },
 };
 
 /*

@@ -27,10 +27,9 @@
 
 /* Variables that driver has access to: */
 
-UINT16 *fuuki16_vram_0, *fuuki16_vram_1;
-UINT16 *fuuki16_vram_2, *fuuki16_vram_3;
-UINT16 *fuuki16_vregs,  *fuuki16_priority, *fuuki16_unknown;
-
+UINT16* fuuki16_vram_0, * fuuki16_vram_1;
+UINT16* fuuki16_vram_2, * fuuki16_vram_3;
+UINT16* fuuki16_vregs, * fuuki16_priority, * fuuki16_unknown;
 
 /*
  *                                 Tilemaps
@@ -45,34 +44,33 @@ UINT16 *fuuki16_vregs,  *fuuki16_priority, *fuuki16_unknown;
  *             ---- ---- --54 3210     Color
  */
 
-#define LAYER( _N_ ) \
-\
-static tilemap *tilemap_##_N_; \
-\
-static void get_tile_info_##_N_(int tile_index) \
-{ \
-	UINT16 code = fuuki16_vram_##_N_[ 2 * tile_index + 0 ]; \
-	UINT16 attr = fuuki16_vram_##_N_[ 2 * tile_index + 1 ]; \
-	SET_TILE_INFO(1 + _N_, code, attr & 0x3f,TILE_FLIPYX( (attr >> 6) & 3 )); \
-} \
-\
-WRITE16_HANDLER( fuuki16_vram_##_N_##_w ) \
-{ \
-	UINT16 old_data	=	fuuki16_vram_##_N_[offset]; \
-	UINT16 new_data	=	COMBINE_DATA(&fuuki16_vram_##_N_[offset]); \
-	if (old_data != new_data)	tilemap_mark_tile_dirty(tilemap_##_N_,offset/2); \
-}
+#define LAYER(_N_) \
+ \
+	static tilemap* tilemap_ ## _N_; \
+ \
+	static void get_tile_info_ ## _N_(int tile_index) \
+	{ \
+		UINT16 code = fuuki16_vram_ ## _N_[ 2 * tile_index + 0 ]; \
+		UINT16 attr = fuuki16_vram_ ## _N_[ 2 * tile_index + 1 ]; \
+		SET_TILE_INFO(1 + _N_, code, attr & 0x3f, TILE_FLIPYX((attr >> 6) & 3)); \
+	} \
+ \
+	WRITE16_HANDLER(fuuki16_vram_ ## _N_ ## _w) \
+	{ \
+		UINT16 old_data = fuuki16_vram_ ## _N_[offset]; \
+		UINT16 new_data = COMBINE_DATA(&fuuki16_vram_ ## _N_[offset]); \
+		if (old_data != new_data)       tilemap_mark_tile_dirty(tilemap_ ## _N_, offset / 2); \
+	}
 
-LAYER( 0 )
-LAYER( 1 )
-LAYER( 2 )
-LAYER( 3 )
-
+LAYER(0)
+LAYER(1)
+LAYER(2)
+LAYER(3)
 
 /**
  * Not used atm, seems to be fine without clearing pens?
  */
-PALETTE_INIT( fuuki16 )
+PALETTE_INIT(fuuki16)
 {
 	int pen;
 
@@ -81,36 +79,35 @@ PALETTE_INIT( fuuki16 )
 	 * be totally black
 	 */
 	for (pen = 0; pen < Machine->drv->total_colors; pen++)
-		palette_set_color(pen,0,0,0);
+		palette_set_color(pen, 0, 0, 0);
 }
 
-VIDEO_START( fuuki16 )
+VIDEO_START(fuuki16)
 {
-	tilemap_0 = tilemap_create(	get_tile_info_0, tilemap_scan_rows,
-								TILEMAP_TRANSPARENT, 16, 16, 64,32);
+	tilemap_0 = tilemap_create(get_tile_info_0, tilemap_scan_rows,
+			TILEMAP_TRANSPARENT, 16, 16, 64, 32);
 
-	tilemap_1 = tilemap_create(	get_tile_info_1, tilemap_scan_rows,
-								TILEMAP_TRANSPARENT, 16, 16, 64,32);
+	tilemap_1 = tilemap_create(get_tile_info_1, tilemap_scan_rows,
+			TILEMAP_TRANSPARENT, 16, 16, 64, 32);
 
-	tilemap_2 = tilemap_create(	get_tile_info_2, tilemap_scan_rows,
-								TILEMAP_TRANSPARENT,  8,  8, 64,32);
+	tilemap_2 = tilemap_create(get_tile_info_2, tilemap_scan_rows,
+			TILEMAP_TRANSPARENT, 8, 8, 64, 32);
 
-	tilemap_3 = tilemap_create(	get_tile_info_3, tilemap_scan_rows,
-								TILEMAP_TRANSPARENT,  8,  8, 64,32);
+	tilemap_3 = tilemap_create(get_tile_info_3, tilemap_scan_rows,
+			TILEMAP_TRANSPARENT, 8, 8, 64, 32);
 
-	if ( !tilemap_0 || !tilemap_1 || !tilemap_2 || !tilemap_3 )
+	if (!tilemap_0 || !tilemap_1 || !tilemap_2 || !tilemap_3)
 		return 1;
 
-	tilemap_set_transparent_pen(tilemap_0,0x0f);	/* 4 bits */
-	tilemap_set_transparent_pen(tilemap_1,0xff);	/* 8 bits */
-	tilemap_set_transparent_pen(tilemap_2,0x0f);	/* 4 bits */
-	tilemap_set_transparent_pen(tilemap_3,0x0f);	/* 4 bits */
+	tilemap_set_transparent_pen(tilemap_0, 0x0f); /* 4 bits */
+	tilemap_set_transparent_pen(tilemap_1, 0xff); /* 8 bits */
+	tilemap_set_transparent_pen(tilemap_2, 0x0f); /* 4 bits */
+	tilemap_set_transparent_pen(tilemap_3, 0x0f); /* 4 bits */
 
-	Machine->gfx[2]->color_granularity=16; /* 256 colour tiles with palette selectable on 16 colour boundaries */
+	Machine->gfx[2]->color_granularity = 16; /* 256 colour tiles with palette selectable on 16 colour boundaries */
 
 	return 0;
 }
-
 
 /**
  *                             Sprites Drawing
@@ -134,79 +131,82 @@ VIDEO_START( fuuki16 )
  *
  *     6.w                             Code
  */
-static void fuuki16_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
+static void fuuki16_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int offs;
 
-	int max_x		=	Machine->visible_area.max_x+1;
-	int max_y		=	Machine->visible_area.max_y+1;
+	int max_x = Machine->visible_area.max_x + 1;
+	int max_y = Machine->visible_area.max_y + 1;
 
 	/* Draw them backwards, for pdrawgfx */
-	for ( offs = (spriteram_size-8)/2; offs >=0; offs -= 8/2 )
-	{
+	for ( offs = (spriteram_size - 8) / 2; offs >= 0; offs -= 8 / 2 ) {
 		int x, y, xstart, ystart, xend, yend, xinc, yinc;
 		int xnum, ynum, xzoom, yzoom, flipx, flipy;
 		int pri_mask;
 
-		int sx			=		spriteram16[offs + 0];
-		int sy			=		spriteram16[offs + 1];
-		int attr		=		spriteram16[offs + 2];
-		int code		=		spriteram16[offs + 3];
+		int sx = spriteram16[offs + 0];
+		int sy = spriteram16[offs + 1];
+		int attr = spriteram16[offs + 2];
+		int code = spriteram16[offs + 3];
 
-		if (sx & 0x400)		continue;
+		if (sx & 0x400) continue;
 
-		flipx		=		sx & 0x0800;
-		flipy		=		sy & 0x0800;
+		flipx = sx & 0x0800;
+		flipy = sy & 0x0800;
 
-		xnum		=		((sx >> 12) & 0xf) + 1;
-		ynum		=		((sy >> 12) & 0xf) + 1;
+		xnum = ((sx >> 12) & 0xf) + 1;
+		ynum = ((sy >> 12) & 0xf) + 1;
 
-		xzoom		=		16*8 - (8 * ((attr >> 12) & 0xf))/2;
-		yzoom		=		16*8 - (8 * ((attr >>  8) & 0xf))/2;
+		xzoom = 16 * 8 - (8 * ((attr >> 12) & 0xf)) / 2;
+		yzoom = 16 * 8 - (8 * ((attr >> 8) & 0xf)) / 2;
 
-		switch( (attr >> 6) & 3 )
-		{
-			case 3:		pri_mask = 0xf0|0xcc|0xaa;	break;	/* behind all layers */
-			case 2:		pri_mask = 0xf0|0xcc;		break;	/* behind fg + middle layer */
-			case 1:		pri_mask = 0xf0;			break;	/* behind fg layer */
-			case 0:
-			default:	pri_mask = 0;						/* above all */
+		switch ((attr >> 6) & 3) {
+		case 3 :         pri_mask = 0xf0 | 0xcc | 0xaa; break; /* behind all layers */
+		case 2 :         pri_mask = 0xf0 | 0xcc; break; /* behind fg + middle layer */
+		case 1 :         pri_mask = 0xf0; break; /* behind fg layer */
+		case 0 :
+		default :        pri_mask = 0; /* above all */
 		}
 
 		sx = (sx & 0x1ff) - (sx & 0x200);
 		sy = (sy & 0x1ff) - (sy & 0x200);
 
-		if (flip_screen)
-		{	flipx = !flipx;		sx = max_x - sx - xnum * 16;
-			flipy = !flipy;		sy = max_y - sy - ynum * 16;	}
+		if (flip_screen) {
+			flipx = !flipx; sx = max_x - sx - xnum * 16;
+			flipy = !flipy; sy = max_y - sy - ynum * 16;
+		}
 
-		if (flipx)	{ xstart = xnum-1;  xend = -1;    xinc = -1; }
-		else		{ xstart = 0;       xend = xnum;  xinc = +1; }
+		if (flipx) {
+			xstart = xnum - 1; xend = -1; xinc = -1;
+		} else {
+			xstart = 0; xend = xnum; xinc = +1;
+		}
 
-		if (flipy)	{ ystart = ynum-1;  yend = -1;    yinc = -1; }
-		else		{ ystart = 0;       yend = ynum;  yinc = +1; }
+		if (flipy) {
+			ystart = ynum - 1; yend = -1; yinc = -1;
+		} else {
+			ystart = 0; yend = ynum; yinc = +1;
+		}
 
-		for (y = ystart; y != yend; y += yinc)
-		{
-			for (x = xstart; x != xend; x += xinc)
-			{
-				if (xzoom == (16*8) && yzoom == (16*8))
-					pdrawgfx(		bitmap,Machine->gfx[0],
-									code++,
-									attr & 0x3f,
-									flipx, flipy,
-									sx + x * 16, sy + y * 16,
-									cliprect,TRANSPARENCY_PEN,15,
-									pri_mask	);
+		for (y = ystart; y != yend; y += yinc) {
+			for (x = xstart; x != xend; x += xinc) {
+				if (xzoom == (16 * 8) && yzoom == (16 * 8))
+					pdrawgfx(bitmap, Machine->gfx[0],
+						code++,
+						attr & 0x3f,
+						flipx, flipy,
+						sx + x * 16, sy + y * 16,
+						cliprect, TRANSPARENCY_PEN, 15,
+						pri_mask);
 				else
-					pdrawgfxzoom(	bitmap,Machine->gfx[0],
-									code++,
-									attr & 0x3f,
-									flipx, flipy,
-									sx + (x * xzoom) / 8, sy + (y * yzoom) / 8,
-									cliprect,TRANSPARENCY_PEN,15,
-									(0x10000/0x10/8) * (xzoom + 8),(0x10000/0x10/8) * (yzoom + 8),	/* nearest greater integer value to avoid holes */
-									pri_mask	);
+					pdrawgfxzoom(bitmap, Machine->gfx[0],
+						code++,
+						attr & 0x3f,
+						flipx, flipy,
+						sx + (x * xzoom) / 8, sy + (y * yzoom) / 8,
+						cliprect, TRANSPARENCY_PEN, 15,
+						(0x10000 / 0x10 / 8) * (xzoom + 8), (0x10000 / 0x10 / 8) * (yzoom + 8), /* nearest greater integer value to avoid holes */
+						pri_mask);
 			}
 		}
 
@@ -214,7 +214,6 @@ static void fuuki16_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 #endif
 	}
 }
-
 
 /*
  *                             Screen Drawing
@@ -248,28 +247,27 @@ static void fuuki16_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 /**
  * Wrapper to handle bg and bg2 ttogether
  */
-static void fuuki16_draw_layer(mame_bitmap *bitmap, const rectangle *cliprect, int i, int flag, int pri)
+static void fuuki16_draw_layer(mame_bitmap* bitmap, const rectangle* cliprect, int i, int flag, int pri)
 {
-	int buffer = (fuuki16_vregs[0x1e/2] & 0x40);
+	int buffer = (fuuki16_vregs[0x1e / 2] & 0x40);
 
-	switch( i )
-	{
-		case 2:	if (buffer)	tilemap_draw(bitmap,cliprect,tilemap_3,flag,pri);
-				else		tilemap_draw(bitmap,cliprect,tilemap_2,flag,pri);
-				return;
-		case 1:	tilemap_draw(bitmap,cliprect,tilemap_1,flag,pri);
-				return;
-		case 0:	tilemap_draw(bitmap,cliprect,tilemap_0,flag,pri);
-				return;
+	switch (i) {
+	case 2 : if (buffer) tilemap_draw(bitmap, cliprect, tilemap_3, flag, pri);
+		else tilemap_draw(bitmap, cliprect, tilemap_2, flag, pri);
+		return;
+	case 1 : tilemap_draw(bitmap, cliprect, tilemap_1, flag, pri);
+		return;
+	case 0 : tilemap_draw(bitmap, cliprect, tilemap_0, flag, pri);
+		return;
 	}
 }
 
-VIDEO_UPDATE( fuuki16 )
+VIDEO_UPDATE(fuuki16)
 {
 	UINT16 layer0_scrollx, layer0_scrolly;
 	UINT16 layer1_scrollx, layer1_scrolly;
 	UINT16 layer2_scrollx, layer2_scrolly;
-	UINT16 scrollx_offs,   scrolly_offs;
+	UINT16 scrollx_offs, scrolly_offs;
 
 	/*
 	 * It's not independant bits causing layers to switch, that wouldn't make sense with 3 bits.
@@ -283,26 +281,27 @@ VIDEO_UPDATE( fuuki16 )
 		{ 1, 0, 2 },
 		{ 1, 2, 0 },
 		{ 2, 0, 1 },
-		{ 2, 1, 0 }};
+		{ 2, 1, 0 }
+	};
 
-	tm_front  = pri_table[ fuuki16_priority[0] & 0x0f ][0];
+	tm_front = pri_table[ fuuki16_priority[0] & 0x0f ][0];
 	tm_middle = pri_table[ fuuki16_priority[0] & 0x0f ][1];
-	tm_back   = pri_table[ fuuki16_priority[0] & 0x0f ][2];
+	tm_back = pri_table[ fuuki16_priority[0] & 0x0f ][2];
 
-	flip_screen_set(fuuki16_vregs[0x1e/2] & 1);
+	flip_screen_set(fuuki16_vregs[0x1e / 2] & 1);
 
 	/* Layers scrolling */
 
-	scrolly_offs = fuuki16_vregs[0xc/2] - (flip_screen ? 0x103 : 0x1f3);
-	scrollx_offs = fuuki16_vregs[0xe/2] - (flip_screen ? 0x2a7 : 0x3f6);
+	scrolly_offs = fuuki16_vregs[0xc / 2] - (flip_screen ? 0x103 : 0x1f3);
+	scrollx_offs = fuuki16_vregs[0xe / 2] - (flip_screen ? 0x2a7 : 0x3f6);
 
-	layer0_scrolly = fuuki16_vregs[0x0/2] + scrolly_offs;
-	layer0_scrollx = fuuki16_vregs[0x2/2] + scrollx_offs;
-	layer1_scrolly = fuuki16_vregs[0x4/2] + scrolly_offs;
-	layer1_scrollx = fuuki16_vregs[0x6/2] + scrollx_offs;
+	layer0_scrolly = fuuki16_vregs[0x0 / 2] + scrolly_offs;
+	layer0_scrollx = fuuki16_vregs[0x2 / 2] + scrollx_offs;
+	layer1_scrolly = fuuki16_vregs[0x4 / 2] + scrolly_offs;
+	layer1_scrollx = fuuki16_vregs[0x6 / 2] + scrollx_offs;
 
-	layer2_scrolly = fuuki16_vregs[0x8/2];
-	layer2_scrollx = fuuki16_vregs[0xa/2];
+	layer2_scrolly = fuuki16_vregs[0x8 / 2];
+	layer2_scrollx = fuuki16_vregs[0xa / 2];
 
 	tilemap_set_scrollx(tilemap_0, 0, layer0_scrollx);
 	tilemap_set_scrolly(tilemap_0, 0, layer0_scrolly);
@@ -321,14 +320,15 @@ VIDEO_UPDATE( fuuki16 )
 	 */
 
 	/* Actually, bg colour is simply the last pen i.e. 0x1fff -pjp */
-	fillbitmap(bitmap,(0x800*4)-1,cliprect);
-	fillbitmap(priority_bitmap,0,cliprect);
+	fillbitmap(bitmap, (0x800 * 4) - 1, cliprect);
+	fillbitmap(priority_bitmap, 0, cliprect);
 
-	fuuki16_draw_layer(bitmap,cliprect, tm_back,   0, 1);
-	fuuki16_draw_layer(bitmap,cliprect, tm_middle, 0, 2);
-	fuuki16_draw_layer(bitmap,cliprect, tm_front,  0, 4);
+	fuuki16_draw_layer(bitmap, cliprect, tm_back, 0, 1);
+	fuuki16_draw_layer(bitmap, cliprect, tm_middle, 0, 2);
+	fuuki16_draw_layer(bitmap, cliprect, tm_front, 0, 4);
 
 	/* don't do the rasters on the sprites . its very slow and the hw might not anyway. */
 	if (cliprect->max_y == Machine->visible_area.max_y)
-		fuuki16_draw_sprites(bitmap,&Machine->visible_area);
+		fuuki16_draw_sprites(bitmap, &Machine->visible_area);
 }
+

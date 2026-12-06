@@ -15,9 +15,7 @@
 #include "cpu/z80/z80daisy.h"
 #include "mcr.h"
 
-
 #define LOG(x) logerror x
-
 
 double mcr68_timing_factor;
 
@@ -27,20 +25,17 @@ UINT32 mcr_cpu_board;
 UINT32 mcr_sprite_board;
 UINT32 mcr_ssio_board;
 
-
-
 static UINT8 m6840_status;
 static UINT8 m6840_status_read_since_int;
 static UINT8 m6840_msb_buffer;
 static UINT8 m6840_lsb_buffer;
-static struct counter_state
-{
-	UINT8			control;
-	UINT16			latch;
-	UINT16			count;
-	mame_timer *	timer;
-	UINT8			timer_active;
-	double			period;
+static struct counter_state {
+	UINT8 control;
+	UINT16 latch;
+	UINT16 count;
+	mame_timer* timer;
+	UINT8 timer_active;
+	double period;
 } m6840_state[3];
 
 /* MCR/68k interrupt states */
@@ -54,81 +49,74 @@ static void (*v493_callback)(int param);
 static UINT8 zwackery_sound_data;
 
 static const double m6840_counter_periods[3] = { 1.0 / 30.0, 1000.0, 1.0 / (512.0 * 30.0) };
-static double m6840_internal_counter_period;	/* 68000 CLK / 10 */
+static double m6840_internal_counter_period; /* 68000 CLK / 10 */
 
-static mame_timer *ipu_watchdog_timer;
-
-
+static mame_timer* ipu_watchdog_timer;
 
 static void subtract_from_counter(int counter, int count);
 
 static void mcr68_493_callback(int param);
 static void zwackery_493_callback(int param);
 
-static WRITE8_HANDLER( zwackery_pia_2_w );
-static WRITE8_HANDLER( zwackery_pia_3_w );
-static WRITE8_HANDLER( zwackery_ca2_w );
+static WRITE8_HANDLER(zwackery_pia_2_w);
+static WRITE8_HANDLER(zwackery_pia_3_w);
+static WRITE8_HANDLER(zwackery_ca2_w);
 static void zwackery_pia_irq(int state);
 
 static void reload_count(int counter);
 static void counter_fired_callback(int counter);
 static void ipu_watchdog_reset(int param);
-static WRITE8_HANDLER( ipu_break_changed );
-
-
+static WRITE8_HANDLER(ipu_break_changed);
 
 gfx_layout mcr_bg_layout =
 {
-	16,16,
-	RGN_FRAC(1,2),
+	16, 16,
+	RGN_FRAC(1, 2),
 	4,
-	{ RGN_FRAC(1,2)+0, RGN_FRAC(1,2)+1, 0, 1 },
-	{  0,  0,  2,  2,  4,  4,  6,  6,
-	   8,  8, 10, 10, 12, 12, 14, 14 },
-	{ 0*8,  0*8,  2*8,  2*8,
-	  4*8,  4*8,  6*8,  6*8,
-	  8*8,  8*8, 10*8, 10*8,
-	 12*8, 12*8, 14*8, 14*8 },
-	16*8
+	{ RGN_FRAC(1, 2) + 0, RGN_FRAC(1, 2) + 1, 0, 1 },
+	{ 0, 0, 2, 2, 4, 4, 6, 6,
+	  8, 8, 10, 10, 12, 12, 14, 14 },
+	{ 0 * 8, 0 * 8, 2 * 8, 2 * 8,
+	  4 * 8, 4 * 8, 6 * 8, 6 * 8,
+	  8 * 8, 8 * 8, 10 * 8, 10 * 8,
+	  12 * 8, 12 * 8, 14 * 8, 14 * 8 },
+	16 * 8
 };
-
 
 gfx_layout mcr_sprite_layout =
 {
-	32,32,
-	RGN_FRAC(1,4),
+	32, 32,
+	RGN_FRAC(1, 4),
 	4,
 	{ 0, 1, 2, 3 },
 	{ 0, 4,
-	  RGN_FRAC(1,4)+0, RGN_FRAC(1,4)+4,
-	  RGN_FRAC(2,4)+0, RGN_FRAC(2,4)+4,
-	  RGN_FRAC(3,4)+0, RGN_FRAC(3,4)+4,
+	  RGN_FRAC(1, 4) + 0, RGN_FRAC(1, 4) + 4,
+	  RGN_FRAC(2, 4) + 0, RGN_FRAC(2, 4) + 4,
+	  RGN_FRAC(3, 4) + 0, RGN_FRAC(3, 4) + 4,
 	  8, 12,
-	  RGN_FRAC(1,4)+8, RGN_FRAC(1,4)+12,
-	  RGN_FRAC(2,4)+8, RGN_FRAC(2,4)+12,
-	  RGN_FRAC(3,4)+8, RGN_FRAC(3,4)+12,
+	  RGN_FRAC(1, 4) + 8, RGN_FRAC(1, 4) + 12,
+	  RGN_FRAC(2, 4) + 8, RGN_FRAC(2, 4) + 12,
+	  RGN_FRAC(3, 4) + 8, RGN_FRAC(3, 4) + 12,
 	  16, 20,
-	  RGN_FRAC(1,4)+16, RGN_FRAC(1,4)+20,
-	  RGN_FRAC(2,4)+16, RGN_FRAC(2,4)+20,
-	  RGN_FRAC(3,4)+16, RGN_FRAC(3,4)+20,
+	  RGN_FRAC(1, 4) + 16, RGN_FRAC(1, 4) + 20,
+	  RGN_FRAC(2, 4) + 16, RGN_FRAC(2, 4) + 20,
+	  RGN_FRAC(3, 4) + 16, RGN_FRAC(3, 4) + 20,
 	  24, 28,
-	  RGN_FRAC(1,4)+24, RGN_FRAC(1,4)+28,
-	  RGN_FRAC(2,4)+24, RGN_FRAC(2,4)+28,
-	  RGN_FRAC(3,4)+24, RGN_FRAC(3,4)+28 },
-	{ 32*0,  32*1,  32*2,  32*3,
-	  32*4,  32*5,  32*6,  32*7,
-	  32*8,  32*9,  32*10, 32*11,
-	  32*12, 32*13, 32*14, 32*15,
-	  32*16, 32*17, 32*18, 32*19,
-	  32*20, 32*21, 32*22, 32*23,
-	  32*24, 32*25, 32*26, 32*27,
-	  32*28, 32*29, 32*30, 32*31 },
-	32*32
+	  RGN_FRAC(1, 4) + 24, RGN_FRAC(1, 4) + 28,
+	  RGN_FRAC(2, 4) + 24, RGN_FRAC(2, 4) + 28,
+	  RGN_FRAC(3, 4) + 24, RGN_FRAC(3, 4) + 28 },
+	{ 32 * 0, 32 * 1, 32 * 2, 32 * 3,
+	  32 * 4, 32 * 5, 32 * 6, 32 * 7,
+	  32 * 8, 32 * 9, 32 * 10, 32 * 11,
+	  32 * 12, 32 * 13, 32 * 14, 32 * 15,
+	  32 * 16, 32 * 17, 32 * 18, 32 * 19,
+	  32 * 20, 32 * 21, 32 * 22, 32 * 23,
+	  32 * 24, 32 * 25, 32 * 26, 32 * 27,
+	  32 * 28, 32 * 29, 32 * 30, 32 * 31 },
+	32 * 32
 };
 
-
-
-READ8_HANDLER( zwackery_port_2_r );
+READ8_HANDLER(zwackery_port_2_r);
 
 static const pia6821_interface zwackery_pia_2_intf =
 {
@@ -151,26 +139,21 @@ static const pia6821_interface zwackery_pia_4_intf =
 	/*irqs   : A/B             */ 0, 0
 };
 
-
-
 static void ctc_interrupt(int state)
 {
 	cpunum_set_input_line(0, 0, state);
 }
-
 
 static void ipu_ctc_interrupt(int state)
 {
 	cpunum_set_input_line(3, 0, state);
 }
 
-
 struct z80_irq_daisy_chain mcr_daisy_chain[] =
 {
 	{ z80ctc_reset, z80ctc_irq_state, z80ctc_irq_ack, z80ctc_irq_reti, 0 }, /* CTC number 0 */
-	{ 0, 0, 0, 0, -1 }		/* end mark */
+	{ 0, 0, 0, 0, -1 } /* end mark */
 };
-
 
 struct z80_irq_daisy_chain mcr_ipu_daisy_chain[] =
 {
@@ -178,31 +161,28 @@ struct z80_irq_daisy_chain mcr_ipu_daisy_chain[] =
 	{ z80pio_reset, z80pio_irq_state, z80pio_irq_ack, z80pio_irq_reti, 1 }, /* PIO number 1 */
 	{ z80sio_reset, z80sio_irq_state, z80sio_irq_ack, z80sio_irq_reti, 0 }, /* SIO number 0 */
 	{ z80pio_reset, z80pio_irq_state, z80pio_irq_ack, z80pio_irq_reti, 0 }, /* PIO number 0 */
-	{ 0, 0, 0, 0, -1 }		/* end mark */
+	{ 0, 0, 0, 0, -1 } /* end mark */
 };
-
 
 static z80ctc_interface ctc_intf =
 {
-	0,              	/* clock (filled in from the CPU 0 clock) */
-	0,              	/* timer disables */
-	ctc_interrupt,  	/* interrupt handler */
-	z80ctc_0_trg1_w,	/* ZC/TO0 callback */
-	0,              	/* ZC/TO1 callback */
-	0               	/* ZC/TO2 callback */
+	0, /* clock (filled in from the CPU 0 clock) */
+	0, /* timer disables */
+	ctc_interrupt, /* interrupt handler */
+	z80ctc_0_trg1_w, /* ZC/TO0 callback */
+	0, /* ZC/TO1 callback */
+	0 /* ZC/TO2 callback */
 };
-
 
 static z80ctc_interface nflfoot_ctc_intf =
 {
-	0,                  /* clock (filled in from the CPU 3 clock) */
-	0,                  /* timer disables */
-	ipu_ctc_interrupt,  /* interrupt handler */
-	0,					/* ZC/TO0 callback */
-	0,              	/* ZC/TO1 callback */
-	0               	/* ZC/TO2 callback */
+	0, /* clock (filled in from the CPU 3 clock) */
+	0, /* timer disables */
+	ipu_ctc_interrupt, /* interrupt handler */
+	0, /* ZC/TO0 callback */
+	0, /* ZC/TO1 callback */
+	0 /* ZC/TO2 callback */
 };
-
 
 static z80pio_interface nflfoot_pio_intf =
 {
@@ -211,20 +191,17 @@ static z80pio_interface nflfoot_pio_intf =
 	0
 };
 
-
 static z80sio_interface nflfoot_sio_intf =
 {
-	0,                  /* clock (filled in from the CPU 3 clock) */
-	ipu_ctc_interrupt,	/* interrupt handler */
-	0,					/* DTR changed handler */
-	0,					/* RTS changed handler */
-	ipu_break_changed,	/* BREAK changed handler */
-	mcr_ipu_sio_transmit/* transmit handler */
+	0, /* clock (filled in from the CPU 3 clock) */
+	ipu_ctc_interrupt, /* interrupt handler */
+	0, /* DTR changed handler */
+	0, /* RTS changed handler */
+	ipu_break_changed, /* BREAK changed handler */
+	mcr_ipu_sio_transmit /* transmit handler */
 };
 
-
-
-MACHINE_START( mcr )
+MACHINE_START(mcr)
 {
 	/* initialize the CTC */
 	ctc_intf.baseclock = Machine->drv->cpu[0].cpu_clock;
@@ -234,8 +211,7 @@ MACHINE_START( mcr )
 	return 0;
 }
 
-
-MACHINE_START( nflfoot )
+MACHINE_START(nflfoot)
 {
 	/* initialize the CTC */
 	ctc_intf.baseclock = Machine->drv->cpu[0].cpu_clock;
@@ -255,8 +231,7 @@ MACHINE_START( nflfoot )
 	return 0;
 }
 
-
-MACHINE_RESET( mcr )
+MACHINE_RESET(mcr)
 {
 	/* reset cocktail flip */
 	mcr_cocktail_flip = 0;
@@ -265,15 +240,12 @@ MACHINE_RESET( mcr )
 	mcr_sound_reset();
 }
 
-
-
-MACHINE_START( mcr68 )
+MACHINE_START(mcr68)
 {
 	int i;
 
-	for (i = 0; i < 3; i++)
-	{
-		struct counter_state *m6840 = &m6840_state[i];
+	for (i = 0; i < 3; i++) {
+		struct counter_state* m6840 = &m6840_state[i];
 
 		m6840->timer = timer_alloc(counter_fired_callback);
 
@@ -296,7 +268,6 @@ MACHINE_START( mcr68 )
 	return 0;
 }
 
-
 static void mcr68_common_init(void)
 {
 	int i;
@@ -305,9 +276,8 @@ static void mcr68_common_init(void)
 	m6840_status = 0x00;
 	m6840_status_read_since_int = 0x00;
 	m6840_msb_buffer = m6840_lsb_buffer = 0;
-	for (i = 0; i < 3; i++)
-	{
-		struct counter_state *m6840 = &m6840_state[i];
+	for (i = 0; i < 3; i++) {
+		struct counter_state* m6840 = &m6840_state[i];
 
 		m6840->control = 0x00;
 		m6840->latch = 0xffff;
@@ -327,8 +297,7 @@ static void mcr68_common_init(void)
 	mcr_sound_reset();
 }
 
-
-MACHINE_RESET( mcr68 )
+MACHINE_RESET(mcr68)
 {
 	/* for the most part all MCR/68k games are the same */
 	mcr68_common_init();
@@ -339,8 +308,7 @@ MACHINE_RESET( mcr68 )
 	m6840_irq_vector = 2;
 }
 
-
-MACHINE_START( zwackery )
+MACHINE_START(zwackery)
 {
 	/* append our PIA state onto the existing one and reinit */
 	pia_config(2, PIA_STANDARD_ORDERING, &zwackery_pia_2_intf);
@@ -349,8 +317,7 @@ MACHINE_START( zwackery )
 	return machine_start_mcr68();
 }
 
-
-MACHINE_RESET( zwackery )
+MACHINE_RESET(zwackery)
 {
 	/* for the most part all MCR/68k games are the same */
 	mcr68_common_init();
@@ -364,9 +331,7 @@ MACHINE_RESET( zwackery )
 	m6840_irq_vector = 6;
 }
 
-
-
-INTERRUPT_GEN( mcr_interrupt )
+INTERRUPT_GEN(mcr_interrupt)
 {
 	/* CTC line 2 is connected to VBLANK, which is once every 1/2 frame */
 	/* for the 30Hz interlaced display */
@@ -375,27 +340,23 @@ INTERRUPT_GEN( mcr_interrupt )
 
 	/* CTC line 3 is connected to 493, which is signalled once every */
 	/* frame at 30Hz */
-	if (cpu_getiloops() == 0)
-	{
+	if (cpu_getiloops() == 0) {
 		z80ctc_0_trg3_w(0, 1);
 		z80ctc_0_trg3_w(0, 0);
 	}
 }
 
-
-INTERRUPT_GEN( mcr_ipu_interrupt )
+INTERRUPT_GEN(mcr_ipu_interrupt)
 {
 	/* CTC line 3 is connected to 493, which is signalled once every */
 	/* frame at 30Hz */
-	if (cpu_getiloops() == 0)
-	{
+	if (cpu_getiloops() == 0) {
 		z80ctc_1_trg3_w(0, 1);
 		z80ctc_1_trg3_w(0, 0);
 	}
 }
 
-
-INTERRUPT_GEN( mcr68_interrupt )
+INTERRUPT_GEN(mcr68_interrupt)
 {
 	/* update the 6840 VBLANK clock */
 	if (!m6840_state[0].timer_active)
@@ -408,8 +369,6 @@ INTERRUPT_GEN( mcr68_interrupt )
 	/* VBLANK and 493 using counter 2 */
 	timer_set(TIME_IN_HZ(30) - mcr68_timing_factor, 0, v493_callback);
 }
-
-
 
 static void update_mcr68_interrupts(void)
 {
@@ -428,13 +387,11 @@ static void update_mcr68_interrupts(void)
 		cpunum_set_input_line(0, 7, CLEAR_LINE);
 }
 
-
 static void mcr68_493_off_callback(int param)
 {
 	v493_irq_state = 0;
 	update_mcr68_interrupts();
 }
-
 
 static void mcr68_493_callback(int param)
 {
@@ -444,9 +401,7 @@ static void mcr68_493_callback(int param)
 	logerror("--- (INT1) ---\n");
 }
 
-
-
-WRITE8_HANDLER( mcr_control_port_w )
+WRITE8_HANDLER(mcr_control_port_w)
 {
 	/*
 	 * Bit layout is as follows:
@@ -466,8 +421,7 @@ WRITE8_HANDLER( mcr_control_port_w )
 	mcr_cocktail_flip = (data >> 6) & 1;
 }
 
-
-WRITE8_HANDLER( mcrmono_control_port_w )
+WRITE8_HANDLER(mcrmono_control_port_w)
 {
 	/*
 	 * Bit layout is as follows:
@@ -485,32 +439,28 @@ WRITE8_HANDLER( mcrmono_control_port_w )
 	mcr_cocktail_flip = (data >> 6) & 1;
 }
 
-
-WRITE8_HANDLER( mcr_scroll_value_w )
+WRITE8_HANDLER(mcr_scroll_value_w)
 {
-	switch (offset)
-	{
-		case 0:
-			/* low 8 bits of horizontal scroll */
-			spyhunt_scrollx = (spyhunt_scrollx & ~0xff) | data;
-			break;
+	switch (offset) {
+	case 0 :
+		/* low 8 bits of horizontal scroll */
+		spyhunt_scrollx = (spyhunt_scrollx & ~0xff) | data;
+		break;
 
-		case 1:
-			/* upper 3 bits of horizontal scroll and upper 1 bit of vertical scroll */
-			spyhunt_scrollx = (spyhunt_scrollx & 0xff) | ((data & 0x07) << 8);
-			spyhunt_scrolly = (spyhunt_scrolly & 0xff) | ((data & 0x80) << 1);
-			break;
+	case 1 :
+		/* upper 3 bits of horizontal scroll and upper 1 bit of vertical scroll */
+		spyhunt_scrollx = (spyhunt_scrollx & 0xff) | ((data & 0x07) << 8);
+		spyhunt_scrolly = (spyhunt_scrolly & 0xff) | ((data & 0x80) << 1);
+		break;
 
-		case 2:
-			/* low 8 bits of vertical scroll */
-			spyhunt_scrolly = (spyhunt_scrolly & ~0xff) | data;
-			break;
+	case 2 :
+		/* low 8 bits of vertical scroll */
+		spyhunt_scrolly = (spyhunt_scrolly & ~0xff) | data;
+		break;
 	}
 }
 
-
-
-WRITE8_HANDLER( zwackery_pia_2_w )
+WRITE8_HANDLER(zwackery_pia_2_w)
 {
 	/* bit 7 is the watchdog */
 	if (!(data & 0x80)) watchdog_reset_w(offset, data);
@@ -520,18 +470,15 @@ WRITE8_HANDLER( zwackery_pia_2_w )
 	/* bits 0, 1 and 2 control meters? */
 }
 
-
-WRITE8_HANDLER( zwackery_pia_3_w )
+WRITE8_HANDLER(zwackery_pia_3_w)
 {
 	zwackery_sound_data = (data >> 4) & 0x0f;
 }
 
-
-WRITE8_HANDLER( zwackery_ca2_w )
+WRITE8_HANDLER(zwackery_ca2_w)
 {
 	csdeluxe_data_w(offset, (data << 4) | zwackery_sound_data);
 }
-
 
 void zwackery_pia_irq(int state)
 {
@@ -539,20 +486,16 @@ void zwackery_pia_irq(int state)
 	update_mcr68_interrupts();
 }
 
-
 static void zwackery_493_off_callback(int param)
 {
 	pia_2_ca1_w(0, 0);
 }
-
 
 static void zwackery_493_callback(int param)
 {
 	pia_2_ca1_w(0, 1);
 	timer_set(cpu_getscanlineperiod(), 0, zwackery_493_off_callback);
 }
-
-
 
 INLINE void update_interrupts(void)
 {
@@ -566,12 +509,10 @@ INLINE void update_interrupts(void)
 	update_mcr68_interrupts();
 }
 
-
 static void subtract_from_counter(int counter, int count)
 {
 	/* dual-byte mode */
-	if (m6840_state[counter].control & 0x04)
-	{
+	if (m6840_state[counter].control & 0x04) {
 		int lsb = m6840_state[counter].count & 0xff;
 		int msb = m6840_state[counter].count >> 8;
 
@@ -579,15 +520,13 @@ static void subtract_from_counter(int counter, int count)
 		lsb -= count;
 
 		/* loop while we're less than zero */
-		while (lsb < 0)
-		{
+		while (lsb < 0) {
 			/* borrow from the MSB */
 			lsb += (m6840_state[counter].latch & 0xff) + 1;
 			msb--;
 
 			/* if MSB goes less than zero, we've expired */
-			if (msb < 0)
-			{
+			if (msb < 0) {
 				m6840_status |= 1 << counter;
 				m6840_status_read_since_int &= ~(1 << counter);
 				update_interrupts();
@@ -599,18 +538,15 @@ static void subtract_from_counter(int counter, int count)
 		/* store the result */
 		m6840_state[counter].count = (msb << 8) | lsb;
 	}
-
 	/* word mode */
-	else
-	{
+	else {
 		int word = m6840_state[counter].count;
 
 		/* count the clocks */
 		word -= count;
 
 		/* loop while we're less than zero */
-		while (word < 0)
-		{
+		while (word < 0) {
 			/* borrow from the MSB */
 			word += m6840_state[counter].latch + 1;
 
@@ -626,7 +562,6 @@ static void subtract_from_counter(int counter, int count)
 	}
 }
 
-
 static void counter_fired_callback(int counter)
 {
 	int count = counter >> 2;
@@ -639,7 +574,6 @@ static void counter_fired_callback(int counter)
 	subtract_from_counter(counter, count);
 }
 
-
 static void reload_count(int counter)
 {
 	double period;
@@ -649,8 +583,7 @@ static void reload_count(int counter)
 	m6840_state[counter].count = m6840_state[counter].latch;
 
 	/* counter 0 is self-updating if clocked externally */
-	if (counter == 0 && !(m6840_state[counter].control & 0x02))
-	{
+	if (counter == 0 && !(m6840_state[counter].control & 0x02)) {
 		timer_adjust(m6840_state[counter].timer, TIME_NEVER, 0, 0);
 		m6840_state[counter].timer_active = 0;
 		return;
@@ -670,11 +603,10 @@ static void reload_count(int counter)
 		count = count + 1;
 
 	/* set the timer */
-LOG(("reload_count(%d): period = %f  count = %d\n", counter, period, count));
+	LOG(("reload_count(%d): period = %f  count = %d\n", counter, period, count));
 	timer_adjust(m6840_state[counter].timer, period * (double)count, (count << 2) + counter, 0);
 	m6840_state[counter].timer_active = 1;
 }
-
 
 static UINT16 compute_counter(int counter)
 {
@@ -695,8 +627,7 @@ static UINT16 compute_counter(int counter)
 	remaining = (int)(timer_timeleft(m6840_state[counter].timer) / period);
 
 	/* adjust the count for dual byte mode */
-	if (m6840_state[counter].control & 0x04)
-	{
+	if (m6840_state[counter].control & 0x04) {
 		int divisor = (m6840_state[counter].count & 0xff) + 1;
 		int msb = remaining / divisor;
 		int lsb = remaining % divisor;
@@ -706,36 +637,28 @@ static UINT16 compute_counter(int counter)
 	return remaining;
 }
 
-
-
-static WRITE8_HANDLER( mcr68_6840_w_common )
+static WRITE8_HANDLER(mcr68_6840_w_common)
 {
 	int i;
 
 	/* offsets 0 and 1 are control registers */
-	if (offset < 2)
-	{
+	if (offset < 2) {
 		int counter = (offset == 1) ? 1 : (m6840_state[1].control & 0x01) ? 0 : 2;
 		UINT8 diffs = data ^ m6840_state[counter].control;
 
 		m6840_state[counter].control = data;
 
 		/* reset? */
-		if (counter == 0 && (diffs & 0x01))
-		{
+		if (counter == 0 && (diffs & 0x01)) {
 			/* holding reset down */
-			if (data & 0x01)
-			{
-				for (i = 0; i < 3; i++)
-				{
+			if (data & 0x01) {
+				for (i = 0; i < 3; i++) {
 					timer_adjust(m6840_state[i].timer, TIME_NEVER, 0, 0);
 					m6840_state[i].timer_active = 0;
 				}
 			}
-
 			/* releasing reset */
-			else
-			{
+			else {
 				for (i = 0; i < 3; i++)
 					reload_count(i);
 			}
@@ -750,17 +673,13 @@ static WRITE8_HANDLER( mcr68_6840_w_common )
 
 		LOG(("%06X:Counter %d control = %02X\n", activecpu_get_previouspc(), counter, data));
 	}
-
 	/* offsets 2, 4, and 6 are MSB buffer registers */
-	else if ((offset & 1) == 0)
-	{
+	else if ((offset & 1) == 0) {
 		LOG(("%06X:MSB = %02X\n", activecpu_get_previouspc(), data));
 		m6840_msb_buffer = data;
 	}
-
 	/* offsets 3, 5, and 7 are Write Timer Latch commands */
-	else
-	{
+	else {
 		int counter = (offset - 2) / 2;
 		m6840_state[counter].latch = (m6840_msb_buffer << 8) | (data & 0xff);
 
@@ -776,24 +695,20 @@ static WRITE8_HANDLER( mcr68_6840_w_common )
 	}
 }
 
-
-static READ16_HANDLER( mcr68_6840_r_common )
+static READ16_HANDLER(mcr68_6840_r_common)
 {
 	/* offset 0 is a no-op */
 	if (offset == 0)
 		return 0;
 
 	/* offset 1 is the status register */
-	else if (offset == 1)
-	{
+	else if (offset == 1) {
 		LOG(("%06X:Status read = %04X\n", activecpu_get_previouspc(), m6840_status));
 		m6840_status_read_since_int |= m6840_status & 0x07;
 		return m6840_status;
 	}
-
 	/* offsets 2, 4, and 6 are Read Timer Counter commands */
-	else if ((offset & 1) == 0)
-	{
+	else if ((offset & 1) == 0) {
 		int counter = (offset - 2) / 2;
 		int result = compute_counter(counter);
 
@@ -807,71 +722,59 @@ static READ16_HANDLER( mcr68_6840_r_common )
 		LOG(("%06X:Counter %d read = %04X\n", activecpu_get_previouspc(), counter, result));
 		return result >> 8;
 	}
-
 	/* offsets 3, 5, and 7 are LSB buffer registers */
 	else
 		return m6840_lsb_buffer;
 }
 
-
-WRITE16_HANDLER( mcr68_6840_upper_w )
+WRITE16_HANDLER(mcr68_6840_upper_w)
 {
 	if (ACCESSING_MSB)
 		mcr68_6840_w_common(offset, (data >> 8) & 0xff);
 }
 
-
-WRITE16_HANDLER( mcr68_6840_lower_w )
+WRITE16_HANDLER(mcr68_6840_lower_w)
 {
 	if (ACCESSING_LSB)
 		mcr68_6840_w_common(offset, data & 0xff);
 }
 
-
-READ16_HANDLER( mcr68_6840_upper_r )
+READ16_HANDLER(mcr68_6840_upper_r)
 {
-	return (mcr68_6840_r_common(offset,0) << 8) | 0x00ff;
+	return (mcr68_6840_r_common(offset, 0) << 8) | 0x00ff;
 }
 
-
-READ16_HANDLER( mcr68_6840_lower_r )
+READ16_HANDLER(mcr68_6840_lower_r)
 {
-	return mcr68_6840_r_common(offset,0) | 0xff00;
+	return mcr68_6840_r_common(offset, 0) | 0xff00;
 }
 
-
-
-static WRITE8_HANDLER( ipu_break_changed )
+static WRITE8_HANDLER(ipu_break_changed)
 {
 	/* channel B is connected to the CED player */
-	if (offset == 1)
-	{
+	if (offset == 1) {
 		logerror("DTR changed -> %d\n", data);
 		if (data == 1)
 			z80sio_receive_data(0, 1, 0);
 	}
 }
 
-
-READ8_HANDLER( mcr_ipu_pio_0_r )
+READ8_HANDLER(mcr_ipu_pio_0_r)
 {
 	return (offset & 2) ? z80pio_c_r(0, offset & 1) : z80pio_d_r(0, offset & 1);
 }
 
-
-READ8_HANDLER( mcr_ipu_pio_1_r )
+READ8_HANDLER(mcr_ipu_pio_1_r)
 {
 	return (offset & 2) ? z80pio_c_r(1, offset & 1) : z80pio_d_r(1, offset & 1);
 }
 
-
-READ8_HANDLER( mcr_ipu_sio_r )
+READ8_HANDLER(mcr_ipu_sio_r)
 {
 	return (offset & 2) ? z80sio_c_r(0, offset & 1) : z80sio_d_r(0, offset & 1);
 }
 
-
-WRITE8_HANDLER( mcr_ipu_pio_0_w )
+WRITE8_HANDLER(mcr_ipu_pio_0_w)
 {
 	if (offset & 2)
 		z80pio_c_w(0, offset & 1, data);
@@ -879,8 +782,7 @@ WRITE8_HANDLER( mcr_ipu_pio_0_w )
 		z80pio_d_w(0, offset & 1, data);
 }
 
-
-WRITE8_HANDLER( mcr_ipu_pio_1_w )
+WRITE8_HANDLER(mcr_ipu_pio_1_w)
 {
 	if (offset & 2)
 		z80pio_c_w(1, offset & 1, data);
@@ -888,8 +790,7 @@ WRITE8_HANDLER( mcr_ipu_pio_1_w )
 		z80pio_d_w(1, offset & 1, data);
 }
 
-
-WRITE8_HANDLER( mcr_ipu_sio_w )
+WRITE8_HANDLER(mcr_ipu_sio_w)
 {
 	if (offset & 2)
 		z80sio_c_w(0, offset & 1, data);
@@ -897,8 +798,7 @@ WRITE8_HANDLER( mcr_ipu_sio_w )
 		z80sio_d_w(0, offset & 1, data);
 }
 
-
-WRITE8_HANDLER( mcr_ipu_laserdisk_w )
+WRITE8_HANDLER(mcr_ipu_laserdisk_w)
 {
 	/* bit 3 enables (1) LD video regardless of PIX SW */
 	/* bit 2 enables (1) LD right channel audio */
@@ -907,7 +807,6 @@ WRITE8_HANDLER( mcr_ipu_laserdisk_w )
 	if (data != 0)
 		logerror("%04X:mcr_ipu_laserdisk_w(%d) = %02X\n", activecpu_get_pc(), offset, data);
 }
-
 
 static void ipu_watchdog_reset(int param)
 {
@@ -919,8 +818,7 @@ static void ipu_watchdog_reset(int param)
 	z80sio_reset(0);
 }
 
-
-READ8_HANDLER( mcr_ipu_watchdog_r )
+READ8_HANDLER(mcr_ipu_watchdog_r)
 {
 	/* watchdog counter is clocked by 7.3728MHz crystal / 16 */
 	/* watchdog is tripped when 14-bit counter overflows => / 32768 = 14.0625Hz */
@@ -928,8 +826,8 @@ READ8_HANDLER( mcr_ipu_watchdog_r )
 	return 0xff;
 }
 
-
-WRITE8_HANDLER( mcr_ipu_watchdog_w )
+WRITE8_HANDLER(mcr_ipu_watchdog_w)
 {
 	mcr_ipu_watchdog_r(0);
 }
+

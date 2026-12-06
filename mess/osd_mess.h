@@ -14,41 +14,39 @@ typedef struct _mess_image mess_image;
 /* selecting with it's own code. Return 0 if the MESS core should handle */
 /* file selection, -1 if the OS code does nothing or 1 if the OS code */
 /* changed a file. */
-int osd_select_file(mess_image *img, char *filename);
+int osd_select_file(mess_image* img, char* filename);
 
 /* returns 1 if input of type IPT_KEYBOARD should be supressed */
 int osd_keyboard_disabled(void);
 
-
-
 /* Returns non-zero if a path is absolute, or zero if relative */
-int osd_is_absolute_path(const char *path);
+int osd_is_absolute_path(const char* path);
 
 /* Returns the path separator */
-const char *osd_path_separator(void);
+const char* osd_path_separator(void);
 
 /* Returns non-zero if the char is a path separator */
 int osd_is_path_separator(char ch);
 
 /* Creates a directory; returns zero if successful, non-zero otherwise */
-int osd_create_directory(int pathtype, int pathindex, const char *dirname);
+int osd_create_directory(int pathtype, int pathindex, const char* dirname);
 
 int osd_num_devices(void);
-const char *osd_get_device_name(int i);
-void osd_change_device(const char *vol);
-void *osd_dir_open(const char *mdirname, const char *filemask);
-int osd_dir_get_entry(void *dir, char *name, int namelength, int *is_dir);
-void osd_dir_close(void *dir);
-void osd_change_directory(const char *path);
-const char *osd_get_cwd(void);
+const char* osd_get_device_name(int i);
+void osd_change_device(const char* vol);
+void* osd_dir_open(const char* mdirname, const char* filemask);
+int osd_dir_get_entry(void* dir, char* name, int namelength, int* is_dir);
+void osd_dir_close(void* dir);
+void osd_change_directory(const char* path);
+const char* osd_get_cwd(void);
 
 void osd_begin_final_unloading(void);
 
 /* used to notify osd code of the load status of an image */
-void osd_image_load_status_changed(mess_image *img, int is_final_unload);
+void osd_image_load_status_changed(mess_image* img, int is_final_unload);
 
-char *osd_dirname(const char *filename);
-char *osd_basename(char *filename);
+char* osd_dirname(const char* filename);
+char* osd_basename(char* filename);
 
 #endif /* OSD_MESS_H */
 

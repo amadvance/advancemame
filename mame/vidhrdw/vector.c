@@ -11,10 +11,10 @@
 #include "driver.h"
 #include "vector.h"
 
-UINT8 *vectorram;
+UINT8* vectorram;
 size_t vectorram_size;
 
-static int flicker;                              /* beam flicker value     */
+static int flicker; /* beam flicker value     */
 static float flicker_correction = 0.0f;
 
 static float beam_width;
@@ -22,10 +22,10 @@ static float gamma_correction = 1.2f;
 static float intensity_correction = 1.5f;
 static UINT8 gamma_table[256];
 int translucency;
-vector_pixel_t *vector_dirty_list;
-static int (*vector_aux_renderer)(point *start, int num_points);
+vector_pixel_t* vector_dirty_list;
+static int (*vector_aux_renderer)(point* start, int num_points);
 
-void vector_register_aux_renderer(int (*renderer)(point *start, int num_points))
+void vector_register_aux_renderer(int (*renderer)(point* start, int num_points))
 {
 	vector_aux_renderer = renderer;
 }
@@ -53,9 +53,8 @@ float vector_get_intensity(void)
 	return intensity_correction;
 }
 
-static point *vector_list;
+static point* vector_list;
 static int vector_index;
-
 
 void vector_set_flicker(float _flicker)
 {
@@ -81,7 +80,7 @@ float vector_get_beam(void)
 /**
  * Initializes vector game video emulation
  */
-VIDEO_START( vector )
+VIDEO_START(vector)
 {
 	beam_width = (float)options.beam / 65536.0f;
 	translucency = options.translucency;
@@ -90,7 +89,7 @@ VIDEO_START( vector )
 	if (Machine->color_depth != 15 && Machine->color_depth != 32)
 		return 1;
 	vector_dirty_list = auto_malloc(((Machine->absolute_visible_area.max_x + 1)
-		* (Machine->absolute_visible_area.max_y + 1) + 1) * sizeof(*vector_dirty_list));
+			* (Machine->absolute_visible_area.max_y + 1) + 1) * sizeof(*vector_dirty_list));
 	vector_dirty_list[0] = VECTOR_PIXEL_END;
 
 	/* Grab the settings for this session */
@@ -99,19 +98,18 @@ VIDEO_START( vector )
 	vector_index = 0;
 
 	/* allocate memory for tables */
-	vector_list = auto_malloc (MAX_POINTS * sizeof (vector_list[0]));
+	vector_list = auto_malloc(MAX_POINTS * sizeof(vector_list[0]));
 
 	return 0;
 }
-
 
 /**
  * Adds a line end point to the vertices list. The vector processor emulation
  * needs to call this.
  */
-void vector_add_point (int x, int y, rgb_t color, int intensity)
+void vector_add_point(int x, int y, rgb_t color, int intensity)
 {
-	point *newpoint;
+	point* newpoint;
 
 	intensity *= intensity_correction;
 	if (intensity < 0)
@@ -119,9 +117,8 @@ void vector_add_point (int x, int y, rgb_t color, int intensity)
 	if (intensity > 0xff)
 		intensity = 0xff;
 
-	if (flicker && (intensity > 0))
-	{
-		intensity += (intensity * (0x80-(int)(mame_rand()&0xff)) * flicker)>>16;
+	if (flicker && (intensity > 0)) {
+		intensity += (intensity * (0x80 - (int)(mame_rand() & 0xff)) * flicker) >> 16;
 		if (intensity < 0)
 			intensity = 0;
 		if (intensity > 0xff)
@@ -136,8 +133,7 @@ void vector_add_point (int x, int y, rgb_t color, int intensity)
 	newpoint->status = VDIRTY; /* mark identical lines as clean later */
 
 	vector_index++;
-	if (vector_index >= MAX_POINTS)
-	{
+	if (vector_index >= MAX_POINTS) {
 		vector_index--;
 		logerror("*** Warning! Vector list overflow!\n");
 	}
@@ -153,9 +149,9 @@ void vector_add_point_callback(int x, int y, rgb_t (*callback)(void), int intens
 	vector_list[index].callback = callback;
 }
 
-void vector_add_clip (int x1, int yy1, int x2, int y2)
+void vector_add_clip(int x1, int yy1, int x2, int y2)
 {
-	point *newpoint;
+	point* newpoint;
 
 	newpoint = &vector_list[vector_index];
 	newpoint->x = x1;
@@ -165,50 +161,43 @@ void vector_add_clip (int x1, int yy1, int x2, int y2)
 	newpoint->status = VCLIP;
 
 	vector_index++;
-	if (vector_index >= MAX_POINTS)
-	{
+	if (vector_index >= MAX_POINTS) {
 		vector_index--;
 		logerror("*** Warning! Vector list overflow!\n");
 	}
 }
 
-
 /**
  * The vector CPU creates a new display list. We save the old display list,
  * but only once per refresh.
  */
-void vector_clear_list (void)
+void vector_clear_list(void)
 {
 	vector_index = 0;
 }
 
-
-
 /**
  * Add a covered sample to a direct RGB bitmap, with additive beam blending.
  */
-static void vector_plot(mame_bitmap *bitmap, int x, int y, rgb_t color, double level)
+static void vector_plot(mame_bitmap* bitmap, int x, int y, rgb_t color, double level)
 {
 	int r = RGB_RED(color) * level;
 	int g = RGB_GREEN(color) * level;
 	int b = RGB_BLUE(color) * level;
 	UINT32 old;
 
-	if (bitmap->depth == 15)
-	{
-		old = ((UINT16 *)bitmap->line[y])[x];
+	if (bitmap->depth == 15) {
+		old = ((UINT16*)bitmap->line[y])[x];
 		r = MIN(31, (r >> 3) + ((old >> 10) & 31));
 		g = MIN(31, (g >> 3) + ((old >> 5) & 31));
 		b = MIN(31, (b >> 3) + (old & 31));
-		((UINT16 *)bitmap->line[y])[x] = (r << 10) | (g << 5) | b;
-	}
-	else
-	{
-		old = ((UINT32 *)bitmap->line[y])[x];
+		((UINT16*)bitmap->line[y])[x] = (r << 10) | (g << 5) | b;
+	} else {
+		old = ((UINT32*)bitmap->line[y])[x];
 		r = MIN(255, r + RGB_RED(old));
 		g = MIN(255, g + RGB_GREEN(old));
 		b = MIN(255, b + RGB_BLUE(old));
-		((UINT32 *)bitmap->line[y])[x] = MAKE_RGB(r, g, b);
+		((UINT32*)bitmap->line[y])[x] = MAKE_RGB(r, g, b);
 	}
 }
 
@@ -218,8 +207,8 @@ static void vector_plot(mame_bitmap *bitmap, int x, int y, rgb_t color, double l
  * Clipping limits the samples, not the endpoints: blanked moves still position
  * the beam correctly for the next segment.
  */
-static void vector_segment(mame_bitmap *bitmap, double x0, double y0,
-	double x1, double y1, const rectangle *clip, const point *p)
+static void vector_segment(mame_bitmap* bitmap, double x0, double y0,
+	double x1, double y1, const rectangle* clip, const point* p)
 {
 	double dx = x1 - x0, dy = y1 - y0;
 	double length2 = dx * dx + dy * dy;
@@ -236,14 +225,12 @@ static void vector_segment(mame_bitmap *bitmap, double x0, double y0,
 	int last = MIN(amax, ceil(MAX(a0, a1) + reach));
 	int a, b;
 
-	for (a = first; a <= last; a++)
-	{
+	for (a = first; a <= last; a++) {
 		double t = a1 != a0 ? (a - a0) / (a1 - a0) : 0;
 		double center = b0 + MAX(0.0, MIN(1.0, t)) * (b1 - b0);
 		int low = MAX(bmin, floor(center - reach * 1.5));
 		int high = MIN(bmax, ceil(center + reach * 1.5));
-		for (b = low; b <= high; b++)
-		{
+		for (b = low; b <= high; b++) {
 			double x = vertical ? b : a, y = vertical ? a : b;
 			double u = length2 ? ((x - x0) * dx + (y - y0) * dy) / length2 : 0;
 			double ex, ey, coverage;
@@ -263,7 +250,7 @@ static void vector_segment(mame_bitmap *bitmap, double x0, double y0,
 	}
 }
 
-VIDEO_UPDATE( vector )
+VIDEO_UPDATE(vector)
 {
 	double xscale = (double)bitmap->width / (Machine->visible_area.max_x - Machine->visible_area.min_x);
 	double yscale = (double)bitmap->height / (Machine->visible_area.max_y - Machine->visible_area.min_y);
@@ -273,27 +260,22 @@ VIDEO_UPDATE( vector )
 	rectangle clip = { 0, bitmap->width - 1, 0, bitmap->height - 1 };
 	int i, x, y, dirty = 0;
 
-	if (vector_aux_renderer && !vector_aux_renderer(vector_list, vector_index))
-	{
+	if (vector_aux_renderer && !vector_aux_renderer(vector_list, vector_index)) {
 		vector_dirty_list[0] = VECTOR_PIXEL_END;
 		return;
 	}
 
 	fillbitmap(bitmap, 0, NULL);
-	for (i = 0; i < vector_index; i++)
-	{
-		point *p = &vector_list[i];
+	for (i = 0; i < vector_index; i++) {
+		point* p = &vector_list[i];
 		double px = (p->x / 65536.0 - xoffs) * xscale;
 		double py = (p->y / 65536.0 - yoffs) * yscale;
-		if (p->status == VCLIP)
-		{
+		if (p->status == VCLIP) {
 			clip.min_x = MAX(0, ceil(px));
 			clip.min_y = MAX(0, ceil(py));
 			clip.max_x = MIN(bitmap->width - 1, floor((p->arg1 / 65536.0 - xoffs) * xscale));
 			clip.max_y = MIN(bitmap->height - 1, floor((p->arg2 / 65536.0 - yoffs) * yscale));
-		}
-		else
-		{
+		} else {
 			if (p->intensity)
 				vector_segment(bitmap, lastx, lasty, px, py, &clip, p);
 			lastx = px;
@@ -310,3 +292,4 @@ VIDEO_UPDATE( vector )
 			vector_dirty_list[dirty++] = VECTOR_PIXEL(x, y);
 	vector_dirty_list[dirty] = VECTOR_PIXEL_END;
 }
+

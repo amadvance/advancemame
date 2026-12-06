@@ -627,13 +627,13 @@ void osd_save_snapshot(void)
 adv_bool advance_record_sound_is_active(struct advance_record_context* context)
 {
 	return (context->state.sound.active_flag && !context->state.sound.stopped_flag)
-	       || (context->config.debug_sound && !context->state.debug_sound_failed && !context->state.debug_sound.stopped_flag);
+		|| (context->config.debug_sound && !context->state.debug_sound_failed && !context->state.debug_sound.stopped_flag);
 }
 
 adv_bool advance_record_video_is_active(struct advance_record_context* context)
 {
 	return context->state.video_active_flag
-	       && !context->state.video_stopped_flag;
+		&& !context->state.video_stopped_flag;
 }
 
 adv_bool advance_record_snapshot_is_active(struct advance_record_context* context)

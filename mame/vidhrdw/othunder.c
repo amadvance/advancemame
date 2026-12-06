@@ -5,24 +5,21 @@
 
 #define TC0100SCN_GFX_NUM 1
 
-UINT16 *othunder_ram;
+UINT16* othunder_ram;
 
-struct tempsprite
-{
+struct tempsprite {
 	int gfx;
-	int code,color;
-	int flipx,flipy;
-	int x,y;
-	int zoomx,zoomy;
+	int code, color;
+	int flipx, flipy;
+	int x, y;
+	int zoomx, zoomy;
 	int primask;
 };
-static struct tempsprite *spritelist;
+static struct tempsprite* spritelist;
 
 static int taito_hide_pixels;
 
-
-
-static VIDEO_START( othunder_core )
+static VIDEO_START(othunder_core)
 {
 	/*
 	 * Up to $800/8 big sprites, requires 0x100 * sizeof(*spritelist)
@@ -32,7 +29,7 @@ static VIDEO_START( othunder_core )
 
 	spritelist = auto_malloc(0x2000 * sizeof(*spritelist));
 
-	if (TC0100SCN_vh_start(1,TC0100SCN_GFX_NUM,taito_hide_pixels,0,0,0,0,0,0))
+	if (TC0100SCN_vh_start(1, TC0100SCN_GFX_NUM, taito_hide_pixels, 0, 0, 0, 0, 0, 0))
 		return 1;
 
 	if (has_TC0110PCR())
@@ -42,7 +39,7 @@ static VIDEO_START( othunder_core )
 	return 0;
 }
 
-VIDEO_START( othunder )
+VIDEO_START(othunder)
 {
 	/*
 	 * There is a problem here. 4 is correct for text layer/sprite
@@ -52,7 +49,6 @@ VIDEO_START( othunder )
 	taito_hide_pixels = 4;
 	return video_start_othunder_core();
 }
-
 
 /**
  *             SPRITE DRAW ROUTINE
@@ -98,40 +94,39 @@ VIDEO_START( othunder )
  *           6  |...xxxxx| Sprite Tile high (2 msbs unused - 3/4 of spritemap rom empty)
  *           7  |xxxxxxxx| Sprite Tile low
  */
-static void othunder_draw_sprites_16x8(mame_bitmap *bitmap,const rectangle *cliprect,const int *primasks,int y_offs)
+static void othunder_draw_sprites_16x8(mame_bitmap* bitmap, const rectangle* cliprect, const int* primasks, int y_offs)
 {
-	UINT16 *spritemap = (UINT16 *)memory_region(REGION_USER1);
+	UINT16* spritemap = (UINT16*)memory_region(REGION_USER1);
 	UINT16 tile_mask = (Machine->gfx[0]->total_elements) - 1;
 	int offs, data, tilenum, color, flipx, flipy;
 	int x, y, priority, curx, cury;
 	int sprites_flipscreen = 0;
 	int zoomx, zoomy, zx, zy;
-	int sprite_chunk,map_offset,code,j,k,px,py;
+	int sprite_chunk, map_offset, code, j, k, px, py;
 	int bad_chunks;
 
 	/*
 	 * pdrawgfx() needs us to draw sprites front to back, so we have to build a list
 	 * while processing sprite ram and then draw them all at the end
 	 */
-	struct tempsprite *sprite_ptr = spritelist;
+	struct tempsprite* sprite_ptr = spritelist;
 
-	for (offs = (spriteram_size/2)-4;offs >=0;offs -= 4)
-	{
-		data = spriteram16[offs+0];
+	for (offs = (spriteram_size / 2) - 4; offs >= 0; offs -= 4) {
+		data = spriteram16[offs + 0];
 		zoomy = (data & 0xfe00) >> 9;
 		y = data & 0x1ff;
 
-		data = spriteram16[offs+1];
+		data = spriteram16[offs + 1];
 		flipx = (data & 0x4000) >> 14;
 		priority = (data & 0x8000) >> 15;
 		x = data & 0x1ff;
 
-		data = spriteram16[offs+2];
+		data = spriteram16[offs + 2];
 		color = (data & 0xff00) >> 8;
 		zoomx = (data & 0x7f);
 
-		data = spriteram16[offs+3];
-		tilenum = data & 0x1fff;	/* $80000 spritemap rom maps up to $2000 64x64 sprites */
+		data = spriteram16[offs + 3];
+		tilenum = data & 0x1fff; /* $80000 spritemap rom maps up to $2000 64x64 sprites */
 		flipy = (data & 0x8000) >> 15;
 
 		if (!tilenum) continue;
@@ -144,37 +139,34 @@ static void othunder_draw_sprites_16x8(mame_bitmap *bitmap,const rectangle *clip
 		y += y_offs;
 
 		/* treat coords as signed */
-		if (x>0x140) x -= 0x200;
-		if (y>0x140) y -= 0x200;
+		if (x > 0x140) x -= 0x200;
+		if (y > 0x140) y -= 0x200;
 
 		bad_chunks = 0;
 
-		for (sprite_chunk=0;sprite_chunk<32;sprite_chunk++)
-		{
-			k = sprite_chunk % 4;   /* 4 chunks per row */
-			j = sprite_chunk / 4;   /* 8 rows */
+		for (sprite_chunk = 0; sprite_chunk < 32; sprite_chunk++) {
+			k = sprite_chunk % 4; /* 4 chunks per row */
+			j = sprite_chunk / 4; /* 8 rows */
 
 			px = k;
 			py = j;
-			if (flipx)  px = 3-k;	/* pick tiles back to front for x and y flips */
-			if (flipy)  py = 7-j;
+			if (flipx) px = 3 - k; /* pick tiles back to front for x and y flips */
+			if (flipy) py = 7 - j;
 
-			code = spritemap[map_offset + px + (py<<2)] &tile_mask;
+			code = spritemap[map_offset + px + (py << 2)] & tile_mask;
 
-			if (code==0xffff)
-			{
+			if (code == 0xffff) {
 				bad_chunks += 1;
 				continue;
 			}
 
-			curx = x + ((k*zoomx)/4);
-			cury = y + ((j*zoomy)/8);
+			curx = x + ((k * zoomx) / 4);
+			cury = y + ((j * zoomy) / 8);
 
-			zx= x + (((k+1)*zoomx)/4) - curx;
-			zy= y + (((j+1)*zoomy)/8) - cury;
+			zx = x + (((k + 1) * zoomx) / 4) - curx;
+			zy = y + (((j + 1) * zoomy) / 8) - cury;
 
-			if (sprites_flipscreen)
-			{
+			if (sprites_flipscreen) {
 				/*
 				 * -zx/y is there to fix zoomed sprite coords in screenflip.
 				 * drawgfxzoom does not know to draw from flip-side of sprites when
@@ -196,67 +188,62 @@ static void othunder_draw_sprites_16x8(mame_bitmap *bitmap,const rectangle *clip
 			sprite_ptr->zoomx = zx << 12;
 			sprite_ptr->zoomy = zy << 13;
 
-			if (primasks)
-			{
+			if (primasks) {
 				sprite_ptr->primask = primasks[priority];
 				sprite_ptr++;
-			}
-			else
-			{
-				drawgfxzoom(bitmap,Machine->gfx[0],
-						sprite_ptr->code,
-						sprite_ptr->color,
-						sprite_ptr->flipx,sprite_ptr->flipy,
-						sprite_ptr->x,sprite_ptr->y,
-						cliprect,TRANSPARENCY_PEN,0,
-						sprite_ptr->zoomx,sprite_ptr->zoomy);
+			} else {
+				drawgfxzoom(bitmap, Machine->gfx[0],
+					sprite_ptr->code,
+					sprite_ptr->color,
+					sprite_ptr->flipx, sprite_ptr->flipy,
+					sprite_ptr->x, sprite_ptr->y,
+					cliprect, TRANSPARENCY_PEN, 0,
+					sprite_ptr->zoomx, sprite_ptr->zoomy);
 			}
 		}
 
 		if (bad_chunks)
-logerror("Sprite number %04x had %02x invalid chunks\n",tilenum,bad_chunks);
+			logerror("Sprite number %04x had %02x invalid chunks\n", tilenum, bad_chunks);
 	}
 
 	/* this happens only if primsks != NULL */
-	while (sprite_ptr != spritelist)
-	{
+	while (sprite_ptr != spritelist) {
 		sprite_ptr--;
 
-		pdrawgfxzoom(bitmap,Machine->gfx[0],
-				sprite_ptr->code,
-				sprite_ptr->color,
-				sprite_ptr->flipx,sprite_ptr->flipy,
-				sprite_ptr->x,sprite_ptr->y,
-				cliprect,TRANSPARENCY_PEN,0,
-				sprite_ptr->zoomx,sprite_ptr->zoomy,
-				sprite_ptr->primask);
+		pdrawgfxzoom(bitmap, Machine->gfx[0],
+			sprite_ptr->code,
+			sprite_ptr->color,
+			sprite_ptr->flipx, sprite_ptr->flipy,
+			sprite_ptr->x, sprite_ptr->y,
+			cliprect, TRANSPARENCY_PEN, 0,
+			sprite_ptr->zoomx, sprite_ptr->zoomy,
+			sprite_ptr->primask);
 	}
 }
 
-
-VIDEO_UPDATE( othunder )
+VIDEO_UPDATE(othunder)
 {
 	int layer[3];
 
 	TC0100SCN_tilemap_update();
 
 	layer[0] = TC0100SCN_bottomlayer(0);
-	layer[1] = layer[0]^1;
+	layer[1] = layer[0] ^ 1;
 	layer[2] = 2;
 
-	fillbitmap(priority_bitmap,0,cliprect);
+	fillbitmap(priority_bitmap, 0, cliprect);
 
 	/* Ensure screen blanked even when bottom layer not drawn due to disable bit */
 	fillbitmap(bitmap, Machine->pens[0], cliprect);
 
-	TC0100SCN_tilemap_draw(bitmap,cliprect,0,layer[0],TILEMAP_IGNORE_TRANSPARENCY,1);
-	TC0100SCN_tilemap_draw(bitmap,cliprect,0,layer[1],0,2);
-	TC0100SCN_tilemap_draw(bitmap,cliprect,0,layer[2],0,4);
+	TC0100SCN_tilemap_draw(bitmap, cliprect, 0, layer[0], TILEMAP_IGNORE_TRANSPARENCY, 1);
+	TC0100SCN_tilemap_draw(bitmap, cliprect, 0, layer[1], 0, 2);
+	TC0100SCN_tilemap_draw(bitmap, cliprect, 0, layer[2], 0, 4);
 
 	/* Sprites can be under/over the layer below text layer */
 	{
-		static const int primasks[2] = {0xf0,0xfc};
-		othunder_draw_sprites_16x8(bitmap,cliprect,primasks,3);
+		static const int primasks[2] = { 0xf0, 0xfc };
+		othunder_draw_sprites_16x8(bitmap, cliprect, primasks, 3);
 	}
 
 	/* Draw artificial gun targets */
@@ -264,37 +251,31 @@ VIDEO_UPDATE( othunder )
 		int rawx, rawy, centrex, centrey, screenx, screeny;
 
 		/* calculate p1 screen co-ords by matching routine at $A932 */
-		rawx = othunder_ram[0x2848/2];
-		centrex = othunder_ram[0xa046/2];
-		if (rawx <= centrex)
-		{
+		rawx = othunder_ram[0x2848 / 2];
+		centrex = othunder_ram[0xa046 / 2];
+		if (rawx <= centrex) {
 			rawx = centrex - rawx;
-			screenx = rawx * othunder_ram[0xa04e/2] + (((rawx * othunder_ram[0xa050/2]) & 0xffff0000) >> 16);
+			screenx = rawx * othunder_ram[0xa04e / 2] + (((rawx * othunder_ram[0xa050 / 2]) & 0xffff0000) >> 16);
 			screenx = 0xa0 - screenx;
 			if (screenx < 0) screenx = 0;
-		}
-		else
-		{
-			if (rawx > othunder_ram[0xa028/2]) rawx = othunder_ram[0xa028/2];
+		} else {
+			if (rawx > othunder_ram[0xa028 / 2]) rawx = othunder_ram[0xa028 / 2];
 			rawx -= centrex;
-			screenx = rawx * othunder_ram[0xa056/2] + (((rawx * othunder_ram[0xa058/2]) & 0xffff0000) >> 16);
+			screenx = rawx * othunder_ram[0xa056 / 2] + (((rawx * othunder_ram[0xa058 / 2]) & 0xffff0000) >> 16);
 			screenx += 0xa0;
 			if (screenx > 0x140) screenx = 0x140;
 		}
-		rawy = othunder_ram[0x284a/2];
-		centrey = othunder_ram[0xa048/2];
-		if (rawy <= centrey)
-		{
+		rawy = othunder_ram[0x284a / 2];
+		centrey = othunder_ram[0xa048 / 2];
+		if (rawy <= centrey) {
 			rawy = centrey - rawy;
-			screeny = rawy * othunder_ram[0xa052/2] + (((rawy * othunder_ram[0xa054/2]) & 0xffff0000) >> 16);
+			screeny = rawy * othunder_ram[0xa052 / 2] + (((rawy * othunder_ram[0xa054 / 2]) & 0xffff0000) >> 16);
 			screeny = 0x78 - screeny;
 			if (screeny < 0) screeny = 0;
-		}
-		else
-		{
-			if (rawy > othunder_ram[0xa030/2]) rawy = othunder_ram[0xa030/2];
+		} else {
+			if (rawy > othunder_ram[0xa030 / 2]) rawy = othunder_ram[0xa030 / 2];
 			rawy -= centrey;
-			screeny = rawy * othunder_ram[0xa05a/2] + (((rawy * othunder_ram[0xa05c/2]) & 0xffff0000) >> 16);
+			screeny = rawy * othunder_ram[0xa05a / 2] + (((rawy * othunder_ram[0xa05c / 2]) & 0xffff0000) >> 16);
 			screeny += 0x78;
 			if (screeny > 0xf0) screeny = 0xf0;
 		}
@@ -306,40 +287,34 @@ VIDEO_UPDATE( othunder )
 		screeny += 2;
 
 		/* player 1 */
-		draw_crosshair(bitmap,screenx,screeny,cliprect,0);
+		draw_crosshair(bitmap, screenx, screeny, cliprect, 0);
 
 		/* calculate p2 screen co-ords by matching routine at $AA48 */
-		rawx = othunder_ram[0x284c/2];
-		centrex = othunder_ram[0xa04a/2];
-		if (rawx <= centrex)
-		{
+		rawx = othunder_ram[0x284c / 2];
+		centrex = othunder_ram[0xa04a / 2];
+		if (rawx <= centrex) {
 			rawx = centrex - rawx;
-			screenx = rawx * othunder_ram[0xa05e/2] + (((rawx * othunder_ram[0xa060/2]) & 0xffff0000) >> 16);
+			screenx = rawx * othunder_ram[0xa05e / 2] + (((rawx * othunder_ram[0xa060 / 2]) & 0xffff0000) >> 16);
 			screenx = 0xa0 - screenx;
 			if (screenx < 0) screenx = 0;
-		}
-		else
-		{
-			if (rawx > othunder_ram[0xa038/2]) rawx = othunder_ram[0xa038/2];
+		} else {
+			if (rawx > othunder_ram[0xa038 / 2]) rawx = othunder_ram[0xa038 / 2];
 			rawx -= centrex;
-			screenx = rawx * othunder_ram[0xa066/2] + (((rawx * othunder_ram[0xa068/2]) & 0xffff0000) >> 16);
+			screenx = rawx * othunder_ram[0xa066 / 2] + (((rawx * othunder_ram[0xa068 / 2]) & 0xffff0000) >> 16);
 			screenx += 0xa0;
 			if (screenx > 0x140) screenx = 0x140;
 		}
-		rawy = othunder_ram[0x284e/2];
-		centrey = othunder_ram[0xa04c/2];
-		if (rawy <= centrey)
-		{
+		rawy = othunder_ram[0x284e / 2];
+		centrey = othunder_ram[0xa04c / 2];
+		if (rawy <= centrey) {
 			rawy = centrey - rawy;
-			screeny = rawy * othunder_ram[0xa062/2] + (((rawy * othunder_ram[0xa064/2]) & 0xffff0000) >> 16);
+			screeny = rawy * othunder_ram[0xa062 / 2] + (((rawy * othunder_ram[0xa064 / 2]) & 0xffff0000) >> 16);
 			screeny = 0x78 - screeny;
 			if (screeny < 0) screeny = 0;
-		}
-		else
-		{
-			if (rawy > othunder_ram[0xa040/2]) rawy = othunder_ram[0xa040/2];
+		} else {
+			if (rawy > othunder_ram[0xa040 / 2]) rawy = othunder_ram[0xa040 / 2];
 			rawy -= centrey;
-			screeny = rawy * othunder_ram[0xa06a/2] + (((rawy * othunder_ram[0xa06c/2]) & 0xffff0000) >> 16);
+			screeny = rawy * othunder_ram[0xa06a / 2] + (((rawy * othunder_ram[0xa06c / 2]) & 0xffff0000) >> 16);
 			screeny += 0x78;
 			if (screeny > 0xf0) screeny = 0xf0;
 		}
@@ -351,7 +326,7 @@ VIDEO_UPDATE( othunder )
 		screeny += 2;
 
 		/* player 2 */
-		draw_crosshair(bitmap,screenx,screeny,cliprect,1);
+		draw_crosshair(bitmap, screenx, screeny, cliprect, 1);
 	}
 }
 

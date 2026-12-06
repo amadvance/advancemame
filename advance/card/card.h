@@ -77,8 +77,8 @@ typedef struct {
 	unsigned blue_pos;
 } card_mode;
 
-void card_crtc_all_set(card_crtc STACK_PTR *cp);
-void card_generic_all_set(card_crtc STACK_PTR *cp);
+void card_crtc_all_set(card_crtc STACK_PTR* cp);
+void card_generic_all_set(card_crtc STACK_PTR* cp);
 DWORD card_bitmov(DWORD dstdata, int dstbitpos, DWORD srcdata, int srcbitpos);
 
 void card_out(int edx, BYTE al);
@@ -121,10 +121,11 @@ int card_compatible_mode(const card_mode STACK_PTR* mode0, const card_mode STACK
 
 #else
 
-void card_log(const char *text, ...) __attribute__((format(printf, 1, 2)));
+void card_log(const char* text, ...) __attribute__((format(printf, 1, 2)));
 
 #define CARD_LOG(a) card_log a
 
 #endif
 
 #endif
+

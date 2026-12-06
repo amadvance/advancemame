@@ -16,21 +16,21 @@
 
 typedef double poly3d_t;
 
-#define SCREEN_W	640
-#define SCREEN_H	480
+#define SCREEN_W 640
+#define SCREEN_H 480
 
-static UINT32 *pens;					/* 0x8000 xRGB */
-static UINT8 *dirtypal;					/* 0x2000 */
-static UINT16 *mix_bitmap;				/* 640x480 text layer pens */
-static UINT8 *primap;					/* 640x480 */
-static UINT32 *frame;					/* 640x480 render target */
+static UINT32* pens; /* 0x8000 xRGB */
+static UINT8* dirtypal; /* 0x2000 */
+static UINT16* mix_bitmap; /* 640x480 text layer pens */
+static UINT8* primap; /* 640x480 */
+static UINT32* frame; /* 640x480 render target */
 
-static UINT16 *texture_tilemap;			/* 0x100000 */
-static UINT8 *texture_tileattr;			/* 0x100000 */
-static UINT32 *texture_tile32;			/* 0x100000: (tile << 12) | attr */
-static const UINT8 *texture_tiledata;
+static UINT16* texture_tilemap; /* 0x100000 */
+static UINT8* texture_tileattr; /* 0x100000 */
+static UINT32* texture_tile32; /* 0x100000: (tile << 12) | attr */
+static const UINT8* texture_tiledata;
 static UINT8 texture_ayx_to_pixel[16 * 16 * 16];
-static const UINT8 *sprite_data;
+static const UINT8* sprite_data;
 static int sprite_count;
 
 static int mixer_flags;
@@ -41,12 +41,12 @@ static int poly_fade_r, poly_fade_g, poly_fade_b;
 static int poly_alpha_color, poly_alpha_pen, poly_alpha_factor;
 static UINT32 fog_colormask;
 static int fog_r, fog_g, fog_b;
-static UINT8 *recalc_czram[4];
+static UINT8* recalc_czram[4];
 static int fog_r_per_cztype[4], fog_g_per_cztype[4], fog_b_per_cztype[4];
 static UINT16 czattr[8];
-static UINT16 *banked_czram[4];
+static UINT16* banked_czram[4];
 static UINT32 cz_was_written[4];
-static UINT16 *spotram;
+static UINT16* spotram;
 static UINT32 spotram_enable;
 static UINT32 spotram_address;
 static int chipselect;
@@ -54,13 +54,13 @@ static int spot_factor;
 static int text_palbase;
 static int bg_palbase;
 
-static UINT8 text_row_used[SCREEN_H];	/* rows with opaque text pixels */
-static UINT32 gamma_lut[3][256];		/* gamma of the frame: R << 16, G << 8, B */
+static UINT8 text_row_used[SCREEN_H]; /* rows with opaque text pixels */
+static UINT32 gamma_lut[3][256]; /* gamma of the frame: R << 16, G << 8, B */
 static UINT16 tilemapattr[8];
 static UINT16 rowscroll[480];
 static UINT16 lastrow;
 static UINT32 rs_frame;
-static mame_timer *posirq_timer;
+static mame_timer* posirq_timer;
 
 /* slave DSP simulation */
 static int absolute_priority;
@@ -84,32 +84,26 @@ static float camera_lx, camera_ly, camera_lz;
 static int camera_ambient;
 static int camera_power;
 
-
-#define RADIX_BITS		4
-#define RADIX_BUCKETS	(1 << RADIX_BITS)
-#define RADIX_MASK		(RADIX_BUCKETS - 1)
+#define RADIX_BITS 4
+#define RADIX_BUCKETS (1 << RADIX_BITS)
+#define RADIX_MASK (RADIX_BUCKETS - 1)
 
 enum { NODE_NONLEAF, NODE_QUAD, NODE_SPRITE };
 
-typedef struct
-{
+typedef struct {
 	float x, y, z;
-	int u, v;	/* 0..0xfff */
-	int bri;	/* 0..0xff */
+	int u, v; /* 0..0xfff */
+	int bri; /* 0..0xff */
 } polyvertex;
 
-struct scenenode
-{
+struct scenenode {
 	int type;
-	struct scenenode *next;
-	union
-	{
-		struct
-		{
-			struct scenenode *next[RADIX_BUCKETS];
+	struct scenenode* next;
+	union {
+		struct {
+			struct scenenode* next[RADIX_BUCKETS];
 		} nonleaf;
-		struct
-		{
+		struct {
 			int vx, vy;
 			int vu, vd, vl, vr;
 			int texturebank;
@@ -122,8 +116,7 @@ struct scenenode
 			int direct;
 			polyvertex v[4];
 		} quad;
-		struct
-		{
+		struct {
 			int tile, color;
 			int prioverchar;
 			int fade_enabled;
@@ -140,22 +133,21 @@ struct scenenode
 	} data;
 };
 
-#define NODE_CHUNK		4096
-#define MAX_NODE_CHUNKS	256
-static struct scenenode *node_chunks[MAX_NODE_CHUNKS];
+#define NODE_CHUNK 4096
+#define MAX_NODE_CHUNKS 256
+static struct scenenode* node_chunks[MAX_NODE_CHUNKS];
 static int node_chunk_count;
-static int node_used;		/* nodes taken, over all the chunks */
+static int node_used; /* nodes taken, over all the chunks */
 static struct scenenode scenenode_root;
 
-static struct scenenode *alloc_scenenode(void)
+static struct scenenode* alloc_scenenode(void)
 {
 	int chunk = node_used / NODE_CHUNK;
-	struct scenenode *node;
+	struct scenenode* node;
 
 	if (chunk >= MAX_NODE_CHUNKS)
 		return NULL;
-	if (chunk >= node_chunk_count)
-	{
+	if (chunk >= node_chunk_count) {
 		node_chunks[chunk] = malloc(NODE_CHUNK * sizeof(struct scenenode));
 		if (!node_chunks[chunk])
 			return NULL;
@@ -167,21 +159,19 @@ static struct scenenode *alloc_scenenode(void)
 	return node;
 }
 
-static struct scenenode *new_scenenode(UINT32 zsort, int type)
+static struct scenenode* new_scenenode(UINT32 zsort, int type)
 {
-	struct scenenode *node = &scenenode_root;
-	struct scenenode *prev = NULL;
-	struct scenenode *leaf;
+	struct scenenode* node = &scenenode_root;
+	struct scenenode* prev = NULL;
+	struct scenenode* leaf;
 	int hash = 0;
 	int i;
 
-	for (i = 0; i < 24; i += RADIX_BITS)
-	{
-		struct scenenode *next;
+	for (i = 0; i < 24; i += RADIX_BITS) {
+		struct scenenode* next;
 		hash = (zsort >> (24 - RADIX_BITS)) & RADIX_MASK;
 		next = node->data.nonleaf.next[hash];
-		if (!next)
-		{
+		if (!next) {
 			next = alloc_scenenode();
 			if (!next)
 				return NULL;
@@ -193,8 +183,7 @@ static struct scenenode *new_scenenode(UINT32 zsort, int type)
 		zsort <<= RADIX_BITS;
 	}
 
-	if (node->type == NODE_NONLEAF)
-	{
+	if (node->type == NODE_NONLEAF) {
 		/* first leaf on this branch */
 		node->type = type;
 		return node;
@@ -209,29 +198,24 @@ static struct scenenode *new_scenenode(UINT32 zsort, int type)
 	return leaf;
 }
 
-
-typedef struct
-{
+typedef struct {
 	poly3d_t x, y;
 	poly3d_t p[4];
 } vertex_t;
 
-typedef struct
-{
+typedef struct {
 	poly3d_t start, dpdx;
 } extent_param;
 
-typedef struct
-{
+typedef struct {
 	int startx, stopx;
 	extent_param param[4];
 } extent_t;
 
-typedef struct
-{
+typedef struct {
 	/* poly / sprites */
 	int fog_r, fog_g, fog_b;
-	const UINT32 *pens;
+	const UINT32* pens;
 	int bn;
 	int prioverchar;
 	int cmode;
@@ -246,29 +230,28 @@ typedef struct
 	int alpha_enabled;
 	int alpha;
 	/* sprites */
-	const UINT8 *source;
+	const UINT8* source;
 	int line_modulo;
 	int flipx;
 	int flipy;
 } object_data;
 
-typedef void (*scanline_func)(int scanline, const extent_t *extent, const object_data *extra);
+typedef void (*scanline_func)(int scanline, const extent_t* extent, const object_data* extra);
 
 /*
  * where a primitive may draw: its clip rectangle, and the band of the thread
  * drawing it (the scanlines y with (y / BAND_STRIP) % nbands == band)
  */
-typedef struct
-{
+typedef struct {
 	int minx, maxx, miny, maxy;
 	int band, nbands;
 } raster_clip;
 
-#define BAND_STRIP_SHIFT	4
-#define OWN_LINE(rc, y)	((rc)->nbands == 1 || (((y) >> BAND_STRIP_SHIFT) % (rc)->nbands) == (rc)->band)
+#define BAND_STRIP_SHIFT 4
+#define OWN_LINE(rc, y) ((rc)->nbands == 1 || (((y) >> BAND_STRIP_SHIFT) % (rc)->nbands) == (rc)->band)
 
 /* is row y in this band: strips of 16 scanlines, y / 16 modulo the bands */
-#define ROW_OWNED(y, band, nbands)	((nbands) == 1 || (((y) >> BAND_STRIP_SHIFT) % (nbands)) == (band))
+#define ROW_OWNED(y, band, nbands) ((nbands) == 1 || (((y) >> BAND_STRIP_SHIFT) % (nbands)) == (band))
 
 static INT32 round_coordinate(poly3d_t value)
 {
@@ -277,25 +260,28 @@ static INT32 round_coordinate(poly3d_t value)
 		return 2147483647;
 	ipart = floor(value);
 	if (ipart < -2147483648.0)
-		return (-2147483647 - 1);
+		return -2147483647 - 1;
 	fpart = value - ipart;
 	return (INT32)ipart + ((fpart > 0.5) ? 1 : 0);
 }
 
-static void render_triangle(const raster_clip *rc, scanline_func callback, const object_data *extra, int paramcount,
-	const vertex_t *v1, const vertex_t *v2, const vertex_t *v3)
+static void render_triangle(const raster_clip* rc, scanline_func callback, const object_data* extra, int paramcount,
+	const vertex_t* v1, const vertex_t* v2, const vertex_t* v3)
 {
-	const vertex_t *t;
+	const vertex_t* t;
 	INT32 v1y, v3y, v1yclip, v3yclip, curscan;
 	poly3d_t dxdy_v1v2, dxdy_v1v3, dxdy_v2v3;
 	poly3d_t param_start[4], param_dpdx[4], param_dpdy[4];
 	int paramnum;
 
-	if (v2->y < v1->y) { t = v1; v1 = v2; v2 = t; }
-	if (v3->y < v2->y)
-	{
+	if (v2->y < v1->y) {
+		t = v1; v1 = v2; v2 = t;
+	}
+	if (v3->y < v2->y) {
 		t = v2; v2 = v3; v3 = t;
-		if (v2->y < v1->y) { t = v1; v1 = v2; v2 = t; }
+		if (v2->y < v1->y) {
+			t = v1; v1 = v2; v2 = t;
+		}
 	}
 
 	v1y = round_coordinate(v1->y);
@@ -312,38 +298,32 @@ static void render_triangle(const raster_clip *rc, scanline_func callback, const
 	{
 		poly3d_t a00 = v2->y - v3->y;
 		poly3d_t a01 = v3->x - v2->x;
-		poly3d_t a02 = v2->x*v3->y - v3->x*v2->y;
+		poly3d_t a02 = v2->x * v3->y - v3->x * v2->y;
 		poly3d_t a10 = v3->y - v1->y;
 		poly3d_t a11 = v1->x - v3->x;
-		poly3d_t a12 = v3->x*v1->y - v1->x*v3->y;
+		poly3d_t a12 = v3->x * v1->y - v1->x * v3->y;
 		poly3d_t a20 = v1->y - v2->y;
 		poly3d_t a21 = v2->x - v1->x;
-		poly3d_t a22 = v1->x*v2->y - v2->x*v1->y;
+		poly3d_t a22 = v1->x * v2->y - v2->x * v1->y;
 		poly3d_t det = a02 + a12 + a22;
 
-		if (fabs(det) < 0.00001)
-		{
-			for (paramnum = 0; paramnum < paramcount; paramnum++)
-			{
+		if (fabs(det) < 0.00001) {
+			for (paramnum = 0; paramnum < paramcount; paramnum++) {
 				param_dpdx[paramnum] = 0.0;
 				param_dpdy[paramnum] = 0.0;
 				param_start[paramnum] = v1->p[paramnum];
 			}
-		}
-		else
-		{
+		} else {
 			poly3d_t idet = 1.0 / det;
-			for (paramnum = 0; paramnum < paramcount; paramnum++)
-			{
-				param_dpdx[paramnum]  = idet * (v1->p[paramnum]*a00 + v2->p[paramnum]*a10 + v3->p[paramnum]*a20);
-				param_dpdy[paramnum]  = idet * (v1->p[paramnum]*a01 + v2->p[paramnum]*a11 + v3->p[paramnum]*a21);
-				param_start[paramnum] = idet * (v1->p[paramnum]*a02 + v2->p[paramnum]*a12 + v3->p[paramnum]*a22);
+			for (paramnum = 0; paramnum < paramcount; paramnum++) {
+				param_dpdx[paramnum] = idet * (v1->p[paramnum] * a00 + v2->p[paramnum] * a10 + v3->p[paramnum] * a20);
+				param_dpdy[paramnum] = idet * (v1->p[paramnum] * a01 + v2->p[paramnum] * a11 + v3->p[paramnum] * a21);
+				param_start[paramnum] = idet * (v1->p[paramnum] * a02 + v2->p[paramnum] * a12 + v3->p[paramnum] * a22);
 			}
 		}
 	}
 
-	for (curscan = v1yclip; curscan < v3yclip; curscan++)
-	{
+	for (curscan = v1yclip; curscan < v3yclip; curscan++) {
 		extent_t extent;
 		poly3d_t fully = (poly3d_t)curscan + 0.5;
 		poly3d_t startx = v1->x + (fully - v1->y) * dxdy_v1v3;
@@ -360,7 +340,9 @@ static void render_triangle(const raster_clip *rc, scanline_func callback, const
 
 		istartx = round_coordinate(startx);
 		istopx = round_coordinate(stopx);
-		if (istartx > istopx) { INT32 tmp = istartx; istartx = istopx; istopx = tmp; }
+		if (istartx > istopx) {
+			INT32 tmp = istartx; istartx = istopx; istopx = tmp;
+		}
 		if (istartx < rc->minx) istartx = rc->minx;
 		if (istopx > rc->maxx + 1) istopx = rc->maxx + 1;
 		if (istartx >= istopx)
@@ -369,8 +351,7 @@ static void render_triangle(const raster_clip *rc, scanline_func callback, const
 		extent.startx = istartx;
 		extent.stopx = istopx;
 		fullstartx = (poly3d_t)istartx + 0.5;
-		for (paramnum = 0; paramnum < paramcount; paramnum++)
-		{
+		for (paramnum = 0; paramnum < paramcount; paramnum++) {
 			extent.param[paramnum].start = param_start[paramnum] + fullstartx * param_dpdx[paramnum] + fully * param_dpdy[paramnum];
 			extent.param[paramnum].dpdx = param_dpdx[paramnum];
 		}
@@ -378,25 +359,23 @@ static void render_triangle(const raster_clip *rc, scanline_func callback, const
 	}
 }
 
-typedef struct
-{
-	const vertex_t *v1, *v2;
+typedef struct {
+	const vertex_t* v1, * v2;
 	poly3d_t dxdy;
 	poly3d_t dpdy[4];
 } poly_edge;
 
-static void render_polygon(const raster_clip *rc, scanline_func callback, const object_data *extra, int paramcount, int numverts, const vertex_t *v)
+static void render_polygon(const raster_clip* rc, scanline_func callback, const object_data* extra, int paramcount, int numverts, const vertex_t* v)
 {
 	poly3d_t minx = v[0].x, maxx = v[0].x;
 	int minv = 0, maxv = 0;
 	int vertnum, curv, paramnum;
 	INT32 miny, maxy, minyclip, maxyclip, curscan;
 	poly_edge fedgelist[8], bedgelist[8];
-	poly_edge *edgeptr;
-	const poly_edge *ledge, *redge;
+	poly_edge* edgeptr;
+	const poly_edge* ledge, * redge;
 
-	for (vertnum = 1; vertnum < numverts; vertnum++)
-	{
+	for (vertnum = 1; vertnum < numverts; vertnum++) {
 		if (v[vertnum].y < v[minv].y)
 			minv = vertnum;
 		else if (v[vertnum].y > v[maxv].y)
@@ -414,8 +393,7 @@ static void render_polygon(const raster_clip *rc, scanline_func callback, const 
 
 	/* forward edges */
 	edgeptr = &fedgelist[0];
-	for (curv = minv; curv != maxv; curv = (curv == numverts - 1) ? 0 : (curv + 1))
-	{
+	for (curv = minv; curv != maxv; curv = (curv == numverts - 1) ? 0 : (curv + 1)) {
 		poly3d_t ooy;
 		edgeptr->v1 = &v[curv];
 		edgeptr->v2 = &v[(curv == numverts - 1) ? 0 : (curv + 1)];
@@ -430,8 +408,7 @@ static void render_polygon(const raster_clip *rc, scanline_func callback, const 
 
 	/* backward edges */
 	edgeptr = &bedgelist[0];
-	for (curv = minv; curv != maxv; curv = (curv == 0) ? (numverts - 1) : (curv - 1))
-	{
+	for (curv = minv; curv != maxv; curv = (curv == 0) ? (numverts - 1) : (curv - 1)) {
 		poly3d_t ooy;
 		edgeptr->v1 = &v[curv];
 		edgeptr->v2 = &v[(curv == 0) ? (numverts - 1) : (curv - 1)];
@@ -445,19 +422,15 @@ static void render_polygon(const raster_clip *rc, scanline_func callback, const 
 	}
 
 	if ((fedgelist[0].v1 == bedgelist[0].v1 && fedgelist[0].dxdy < bedgelist[0].dxdy) ||
-		(fedgelist[0].v1 != bedgelist[0].v1 && fedgelist[0].v1->x < bedgelist[0].v1->x))
-	{
+		(fedgelist[0].v1 != bedgelist[0].v1 && fedgelist[0].v1->x < bedgelist[0].v1->x)) {
 		ledge = fedgelist;
 		redge = bedgelist;
-	}
-	else
-	{
+	} else {
 		ledge = bedgelist;
 		redge = fedgelist;
 	}
 
-	for (curscan = minyclip; curscan < maxyclip; curscan++)
-	{
+	for (curscan = minyclip; curscan < maxyclip; curscan++) {
 		extent_t extent;
 		poly3d_t fully = (poly3d_t)curscan + 0.5;
 		poly3d_t startx, stopx;
@@ -474,17 +447,17 @@ static void render_polygon(const raster_clip *rc, scanline_func callback, const 
 
 		istartx = round_coordinate(startx);
 		istopx = round_coordinate(stopx);
-		if (istartx > istopx) { INT32 tmp = istartx; istartx = istopx; istopx = tmp; }
+		if (istartx > istopx) {
+			INT32 tmp = istartx; istartx = istopx; istopx = tmp;
+		}
 		if (istartx < rc->minx) istartx = rc->minx;
 		if (istopx > rc->maxx + 1) istopx = rc->maxx + 1;
 
-		if (paramcount > 0)
-		{
+		if (paramcount > 0) {
 			poly3d_t ldy = fully - ledge->v1->y;
 			poly3d_t rdy = fully - redge->v1->y;
 			poly3d_t oox = 1.0 / (stopx - startx);
-			for (paramnum = 0; paramnum < paramcount; paramnum++)
-			{
+			for (paramnum = 0; paramnum < paramcount; paramnum++) {
 				poly3d_t lparam = ledge->v1->p[paramnum] + ldy * ledge->dpdy[paramnum];
 				poly3d_t rparam = redge->v1->p[paramnum] + rdy * redge->dpdy[paramnum];
 				poly3d_t dpdx = (rparam - lparam) * oox;
@@ -501,19 +474,17 @@ static void render_polygon(const raster_clip *rc, scanline_func callback, const 
 	}
 }
 
-static int zclip_if_less(int numverts, const vertex_t *v, vertex_t *outv, int paramcount, poly3d_t clipval)
+static int zclip_if_less(int numverts, const vertex_t* v, vertex_t* outv, int paramcount, poly3d_t clipval)
 {
 	int prevclipped = (v[numverts - 1].p[0] < clipval);
-	vertex_t *nextout = outv;
+	vertex_t* nextout = outv;
 	int vertnum, paramnum;
 
-	for (vertnum = 0; vertnum < numverts; vertnum++)
-	{
+	for (vertnum = 0; vertnum < numverts; vertnum++) {
 		int thisclipped = (v[vertnum].p[0] < clipval);
-		if (thisclipped != prevclipped)
-		{
-			const vertex_t *v1 = &v[(vertnum == 0) ? (numverts - 1) : (vertnum - 1)];
-			const vertex_t *v2 = &v[vertnum];
+		if (thisclipped != prevclipped) {
+			const vertex_t* v1 = &v[(vertnum == 0) ? (numverts - 1) : (vertnum - 1)];
+			const vertex_t* v2 = &v[vertnum];
 			poly3d_t frac = (clipval - v1->p[0]) / (v2->p[0] - v1->p[0]);
 			nextout->x = v1->x + frac * (v2->x - v1->x);
 			nextout->y = v1->y + frac * (v2->y - v1->y);
@@ -528,10 +499,9 @@ static int zclip_if_less(int numverts, const vertex_t *v, vertex_t *outv, int pa
 	return nextout - outv;
 }
 
-
-#define RGB_R(c)	(((c) >> 16) & 0xff)
-#define RGB_G(c)	(((c) >> 8) & 0xff)
-#define RGB_B(c)	((c) & 0xff)
+#define RGB_R(c) (((c) >> 16) & 0xff)
+#define RGB_G(c) (((c) >> 8) & 0xff)
+#define RGB_B(c) ((c) & 0xff)
 
 INLINE int clamp255(int v)
 {
@@ -539,39 +509,35 @@ INLINE int clamp255(int v)
 }
 
 /* blend(other, factor): (c * factor + other * (256 - factor)) >> 8 */
-#define BLEND(cr,cg,cb, or_,og,ob, factor) \
+#define BLEND(cr, cg, cb, or_, og, ob, factor) \
 	do { int s1_ = (factor), s2_ = 256 - s1_; \
-		cr = ((cr * s1_) + ((or_) * s2_)) >> 8; \
-		cg = ((cg * s1_) + ((og) * s2_)) >> 8; \
-		cb = ((cb * s1_) + ((ob) * s2_)) >> 8; } while (0)
+	     cr = ((cr * s1_) + ((or_) * s2_)) >> 8; \
+	     cg = ((cg * s1_) + ((og) * s2_)) >> 8; \
+	     cb = ((cb * s1_) + ((ob) * s2_)) >> 8; } while (0)
 
-#define SCALE_IMM_CLAMP(cr,cg,cb, s) \
+#define SCALE_IMM_CLAMP(cr, cg, cb, s) \
 	do { int s_ = (s); \
-		cr = clamp255((cr * s_) >> 8); \
-		cg = clamp255((cg * s_) >> 8); \
-		cb = clamp255((cb * s_) >> 8); } while (0)
+	     cr = clamp255((cr * s_) >> 8); \
+	     cg = clamp255((cg * s_) >> 8); \
+	     cb = clamp255((cb * s_) >> 8); } while (0)
 
-#define SCALE_CLAMP(cr,cg,cb, sr,sg,sb) \
+#define SCALE_CLAMP(cr, cg, cb, sr, sg, sb) \
 	do { cr = clamp255((cr * (sr)) >> 8); \
-		cg = clamp255((cg * (sg)) >> 8); \
-		cb = clamp255((cb * (sb)) >> 8); } while (0)
+	     cg = clamp255((cg * (sg)) >> 8); \
+	     cb = clamp255((cb * (sb)) >> 8); } while (0)
 
-#define TO_RGB(cr,cg,cb)	((((cr) & 0xff) << 16) | (((cg) & 0xff) << 8) | ((cb) & 0xff))
+#define TO_RGB(cr, cg, cb) ((((cr) & 0xff) << 16) | (((cg) & 0xff) << 8) | ((cb) & 0xff))
 
-
-static void setup_cmode(const object_data *extra, const UINT32 **pens_out, int *penmask, int *penshift)
+static void setup_cmode(const object_data* extra, const UINT32** pens_out, int* penmask, int* penshift)
 {
-	const UINT32 *p = extra->pens;
+	const UINT32* p = extra->pens;
 	*penmask = 0xff;
 	*penshift = 0;
-	if (extra->cmode & 4)
-	{
+	if (extra->cmode & 4) {
 		p += 0xec + ((extra->cmode & 8) << 1);
 		*penmask = 0x03;
 		*penshift = 2 * (~extra->cmode & 3);
-	}
-	else if (extra->cmode & 2)
-	{
+	} else if (extra->cmode & 2) {
 		p += 0xe0 + ((extra->cmode & 8) << 1);
 		*penmask = 0x0f;
 		*penshift = 4 * (~extra->cmode & 1);
@@ -596,7 +562,7 @@ static void setup_cmode(const object_data *extra, const UINT32 **pens_out, int *
  * could alias the object data otherwise.
  */
 #define SPAN 8
-static const float span_inv[SPAN + 1] = { 0.0f, 1.0f, 1.0f/2, 1.0f/3, 1.0f/4, 1.0f/5, 1.0f/6, 1.0f/7, 1.0f/8 };
+static const float span_inv[SPAN + 1] = { 0.0f, 1.0f, 1.0f / 2, 1.0f / 3, 1.0f / 4, 1.0f / 5, 1.0f / 6, 1.0f / 7, 1.0f / 8 };
 
 /* start a span at x: tu/tv/ti and their steps over the next n pixels */
 #define SPAN_SETUP() \
@@ -615,7 +581,7 @@ static const float span_inv[SPAN + 1] = { 0.0f, 1.0f, 1.0f/2, 1.0f/3, 1.0f/4, 1.
 		u = u1; v = v1; i = i1; \
 	}
 
-static void renderscanline_poly(int scanline, const extent_t *extent, const object_data *extra)
+static void renderscanline_poly(int scanline, const extent_t* extent, const object_data* extra)
 {
 	poly3d_t z = extent->param[0].start;
 	poly3d_t u = extent->param[1].start;
@@ -631,37 +597,35 @@ static void renderscanline_poly(int scanline, const extent_t *extent, const obje
 	const int fg_r = extra->fog_r, fg_g = extra->fog_g, fg_b = extra->fog_b;
 	const int tex = extra->texture_enabled, shade_en = extra->shade_enabled;
 	const int prio = extra->prioverchar;
-	const UINT32 *tt = texture_tile32;
-	const UINT8 *tdata = texture_tiledata;
-	const UINT8 *ayx = texture_ayx_to_pixel;
+	const UINT32* tt = texture_tile32;
+	const UINT8* tdata = texture_tiledata;
+	const UINT8* ayx = texture_ayx_to_pixel;
 	int pen = 0, penmask, penshift, x, left = 0;
 	float tu = 0, tv = 0, ti = 0, dtu = 0, dtv = 0, dti = 0;
 	const int stopx = extent->stopx;
-	const UINT32 *ppens;
-	UINT32 *dest = frame + scanline * SCREEN_W;
-	UINT8 *pri = primap + scanline * SCREEN_W;
+	const UINT32* ppens;
+	UINT32* dest = frame + scanline * SCREEN_W;
+	UINT8* pri = primap + scanline * SCREEN_W;
 
 	setup_cmode(extra, &ppens, &penmask, &penshift);
 
-	for (x = extent->startx; x < stopx; x++)
-	{
+	for (x = extent->startx; x < stopx; x++) {
 		UINT32 c;
 		int r, g, b;
 
 		if (left == 0)
 			SPAN_SETUP()
 
-		if (tex)
-			TEXEL(tu, tv)
-		c = ppens[(pen >> penshift) & penmask];
+			if (tex)
+				TEXEL(tu, tv)
+				c = ppens[(pen >> penshift) & penmask];
 		r = RGB_R(c); g = RGB_G(c); b = RGB_B(c);
 
 		if (fog)
 			BLEND(r, g, b, fg_r, fg_g, fg_b, fogfactor);
 
 		/* shading after fog */
-		if (shade_en)
-		{
+		if (shade_en) {
 			int shade = (int)ti;
 			SCALE_IMM_CLAMP(r, g, b, shade << 2);
 		}
@@ -676,7 +640,7 @@ static void renderscanline_poly(int scanline, const extent_t *extent, const obje
 	}
 }
 
-static void renderscanline_poly_ss22(int scanline, const extent_t *extent, const object_data *extra)
+static void renderscanline_poly_ss22(int scanline, const extent_t* extent, const object_data* extra)
 {
 	poly3d_t z = extent->param[0].start;
 	poly3d_t u = extent->param[1].start;
@@ -701,34 +665,32 @@ static void renderscanline_poly_ss22(int scanline, const extent_t *extent, const
 	const int pc_r = extra->polycolor_r, pc_g = extra->polycolor_g, pc_b = extra->polycolor_b;
 	const int tex = extra->texture_enabled, shade_en = extra->shade_enabled;
 	const int prio = extra->prioverchar;
-	const UINT32 *tt = texture_tile32;
-	const UINT8 *tdata = texture_tiledata;
-	const UINT8 *ayx = texture_ayx_to_pixel;
+	const UINT32* tt = texture_tile32;
+	const UINT8* tdata = texture_tiledata;
+	const UINT8* ayx = texture_ayx_to_pixel;
 	int pen = 0, penmask, penshift, x, left = 0;
 	float tu = 0, tv = 0, ti = 0, dtu = 0, dtv = 0, dti = 0;
 	const int stopx = extent->stopx;
-	const UINT32 *ppens;
-	UINT32 *dest = frame + scanline * SCREEN_W;
-	UINT8 *pri = primap + scanline * SCREEN_W;
+	const UINT32* ppens;
+	UINT32* dest = frame + scanline * SCREEN_W;
+	UINT8* pri = primap + scanline * SCREEN_W;
 
 	setup_cmode(extra, &ppens, &penmask, &penshift);
 
-	for (x = extent->startx; x < stopx; x++)
-	{
+	for (x = extent->startx; x < stopx; x++) {
 		UINT32 c;
 		int r, g, b;
 
 		if (left == 0)
 			SPAN_SETUP()
 
-		if (tex)
-			TEXEL(tu, tv)
-		c = ppens[(pen >> penshift) & penmask];
+			if (tex)
+				TEXEL(tu, tv)
+				c = ppens[(pen >> penshift) & penmask];
 		r = RGB_R(c); g = RGB_G(c); b = RGB_B(c);
 
 		/* shading before fog */
-		if (shade_en)
-		{
+		if (shade_en) {
 			int shade = (int)ti;
 			SCALE_IMM_CLAMP(r, g, b, shade << 2);
 		}
@@ -742,8 +704,7 @@ static void renderscanline_poly_ss22(int scanline, const extent_t *extent, const
 		if (fade)
 			BLEND(r, g, b, fade_r, fade_g, fade_b, fadefactor);
 
-		if (alpha && (alpha_all || pen == alpha_pen))
-		{
+		if (alpha && (alpha_all || pen == alpha_pen)) {
 			UINT32 d = dest[x];
 			BLEND(r, g, b, (int)RGB_R(d), (int)RGB_G(d), (int)RGB_B(d), alphafactor);
 		}
@@ -776,16 +737,16 @@ static void renderscanline_poly_ss22(int scanline, const extent_t *extent, const
 	const int fogfactor = 0xff - extra->fogfactor; \
 	const int fg_r = extra->fog_r, fg_g = extra->fog_g, fg_b = extra->fog_b; \
 	const int prio = extra->prioverchar; \
-	const UINT32 *tt = texture_tile32; \
-	const UINT8 *tdata = texture_tiledata; \
-	const UINT8 *ayx = texture_ayx_to_pixel; \
+	const UINT32* tt = texture_tile32; \
+	const UINT8* tdata = texture_tiledata; \
+	const UINT8* ayx = texture_ayx_to_pixel; \
 	int pen, penmask, penshift, x, left = 0, lastkey = -1; \
-	const UINT8 *tile = tdata, *tileayx = ayx; \
+	const UINT8* tile = tdata, * tileayx = ayx; \
 	float tu = 0, tv = 0, ti = 0, dtu = 0, dtv = 0, dti = 0; \
 	const int stopx = extent->stopx; \
-	const UINT32 *ppens; \
-	UINT32 *dest = frame + scanline * SCREEN_W; \
-	UINT8 *pri = primap + scanline * SCREEN_W; \
+	const UINT32* ppens; \
+	UINT32* dest = frame + scanline * SCREEN_W; \
+	UINT8* pri = primap + scanline * SCREEN_W; \
  \
 	setup_cmode(extra, &ppens, &penmask, &penshift); \
  \
@@ -795,7 +756,7 @@ static void renderscanline_poly_ss22(int scanline, const extent_t *extent, const
 		int r, g, b, s; \
  \
 		if (left == 0) \
-			SPAN_SETUP() \
+		SPAN_SETUP() \
 		{ \
 			/* the tile only changes every few pixels */ \
 			int tx_ = (int)tu & 0xfff; \
@@ -814,7 +775,7 @@ static void renderscanline_poly_ss22(int scanline, const extent_t *extent, const
  \
 		r = RGB_R(c); g = RGB_G(c); b = RGB_B(c); \
 		if (FOG && !SHADE_FIRST) \
-			BLEND(r, g, b, fg_r, fg_g, fg_b, fogfactor); \
+		BLEND(r, g, b, fg_r, fg_g, fg_b, fogfactor); \
  \
 		/* shading: a negative factor gives 0, like the clamp */ \
 		s = (int)ti << 2; \
@@ -824,7 +785,7 @@ static void renderscanline_poly_ss22(int scanline, const extent_t *extent, const
 		b = (b * s) >> 8; if (b > 255) b = 255; \
  \
 		if (FOG && SHADE_FIRST) \
-			BLEND(r, g, b, fg_r, fg_g, fg_b, fogfactor); \
+		BLEND(r, g, b, fg_r, fg_g, fg_b, fogfactor); \
  \
 		dest[x] = (r << 16) | (g << 8) | b; \
 		pri[x] = (pri[x] & ~1) | prio; \
@@ -835,47 +796,45 @@ static void renderscanline_poly_ss22(int scanline, const extent_t *extent, const
 		left--; \
 	}
 
-static void renderscanline_poly_ss22_fast(int scanline, const extent_t *extent, const object_data *extra)
+static void renderscanline_poly_ss22_fast(int scanline, const extent_t* extent, const object_data* extra)
 {
 	SS22_FAST_BODY(0, 1)
 }
 
-static void renderscanline_poly_ss22_fast_fog(int scanline, const extent_t *extent, const object_data *extra)
+static void renderscanline_poly_ss22_fast_fog(int scanline, const extent_t* extent, const object_data* extra)
 {
 	SS22_FAST_BODY(1, 1)
 }
 
-static void renderscanline_poly_fast(int scanline, const extent_t *extent, const object_data *extra)
+static void renderscanline_poly_fast(int scanline, const extent_t* extent, const object_data* extra)
 {
 	SS22_FAST_BODY(0, 0)
 }
 
-static void renderscanline_poly_fast_fog(int scanline, const extent_t *extent, const object_data *extra)
+static void renderscanline_poly_fast_fog(int scanline, const extent_t* extent, const object_data* extra)
 {
 	SS22_FAST_BODY(1, 0)
 }
 
-static void renderscanline_sprite(int scanline, const extent_t *extent, const object_data *extra)
+static void renderscanline_sprite(int scanline, const extent_t* extent, const object_data* extra)
 {
 	int y_index = (int)(extent->param[1].start - extra->flipy);
 	float x_index = (float)(extent->param[0].start - extra->flipx);
 	float dx = (float)extent->param[0].dpdx;
-	const UINT32 *pal = extra->pens;
+	const UINT32* pal = extra->pens;
 	int prioverchar = extra->prioverchar;
 	int alphafactor = extra->alpha;
 	int alpha_pen = poly_alpha_pen;
 	int fogfactor = 0xff - extra->fogfactor;
 	int fadefactor = 0xff - extra->fadefactor;
-	const UINT8 *source = extra->source + y_index * extra->line_modulo;
-	UINT32 *dest = frame + scanline * SCREEN_W;
-	UINT8 *pri = primap + scanline * SCREEN_W;
+	const UINT8* source = extra->source + y_index * extra->line_modulo;
+	UINT32* dest = frame + scanline * SCREEN_W;
+	UINT8* pri = primap + scanline * SCREEN_W;
 	int x;
 
-	for (x = extent->startx; x < extent->stopx; x++)
-	{
+	for (x = extent->startx; x < extent->stopx; x++) {
 		int pen = source[(int)x_index];
-		if (pen != 0xff)
-		{
+		if (pen != 0xff) {
 			UINT32 c = pal[pen];
 			int r = RGB_R(c), g = RGB_G(c), b = RGB_B(c);
 
@@ -895,19 +854,18 @@ static void renderscanline_sprite(int scanline, const extent_t *extent, const ob
 	}
 }
 
-static void dispatch_scanline_poly(const raster_clip *rc, scanline_func callback, const object_data *extra, int clipverts, const vertex_t *clipv)
+static void dispatch_scanline_poly(const raster_clip* rc, scanline_func callback, const object_data* extra, int clipverts, const vertex_t* clipv)
 {
-	switch (clipverts)
-	{
-		case 3: render_triangle(rc, callback, extra, 4, &clipv[0], &clipv[1], &clipv[2]); break;
-		case 4: case 5: case 6: render_polygon(rc, callback, extra, 4, clipverts, clipv); break;
+	switch (clipverts) {
+	case 3 : render_triangle(rc, callback, extra, 4, &clipv[0], &clipv[1], &clipv[2]); break;
+	case 4 : case 5 : case 6 : render_polygon(rc, callback, extra, 4, clipverts, clipv); break;
 	}
 }
 
 /**
  * The clip rectangle of a primitive, on the screen; 0 if empty
  */
-static int make_clip(raster_clip *rc, const raster_clip *band, int minx, int maxx, int miny, int maxy)
+static int make_clip(raster_clip* rc, const raster_clip* band, int minx, int maxx, int miny, int maxy)
 {
 	rc->minx = (minx > 0) ? minx : 0;
 	rc->maxx = (maxx < SCREEN_W - 1) ? maxx : SCREEN_W - 1;
@@ -918,8 +876,7 @@ static int make_clip(raster_clip *rc, const raster_clip *band, int minx, int max
 	return rc->minx <= rc->maxx && rc->miny <= rc->maxy;
 }
 
-
-static void poly3d_drawquad(const raster_clip *band, struct scenenode *node)
+static void poly3d_drawquad(const raster_clip* band, struct scenenode* node)
 {
 	vertex_t v[4];
 	vertex_t clipv[6];
@@ -935,11 +892,9 @@ static void poly3d_drawquad(const raster_clip *band, struct scenenode *node)
 	if (!make_clip(&rc, band, cx + node->data.quad.vl, cx - node->data.quad.vr - 1, cy + node->data.quad.vu, cy - node->data.quad.vd - 1))
 		return;
 
-	if (!direct)
-	{
+	if (!direct) {
 		/* project and z-clip */
-		for (vertnum = 0; vertnum < 4; vertnum++)
-		{
+		for (vertnum = 0; vertnum < 4; vertnum++) {
 			v[vertnum].x = node->data.quad.v[vertnum].x;
 			v[vertnum].y = node->data.quad.v[vertnum].y;
 			v[vertnum].p[0] = node->data.quad.v[vertnum].z;
@@ -952,8 +907,7 @@ static void poly3d_drawquad(const raster_clip *band, struct scenenode *node)
 		if (clipverts < 3)
 			return;
 
-		for (vertnum = 0; vertnum < clipverts; vertnum++)
-		{
+		for (vertnum = 0; vertnum < clipverts; vertnum++) {
 			poly3d_t ooz = 1.0 / clipv[vertnum].p[0];
 			clipv[vertnum].x = cx + clipv[vertnum].x * ooz;
 			clipv[vertnum].y = cy - clipv[vertnum].y * ooz;
@@ -962,13 +916,10 @@ static void poly3d_drawquad(const raster_clip *band, struct scenenode *node)
 			clipv[vertnum].p[2] = (clipv[vertnum].p[2] + 0.5) * ooz;
 			clipv[vertnum].p[3] = (clipv[vertnum].p[3] + 0.5) * ooz;
 		}
-	}
-	else
-	{
+	} else {
 		/* direct: no clipping, z is 1/z */
 		clipverts = 4;
-		for (vertnum = 0; vertnum < 4; vertnum++)
-		{
+		for (vertnum = 0; vertnum < 4; vertnum++) {
 			poly3d_t ooz = node->data.quad.v[vertnum].z;
 			clipv[vertnum].x = cx + node->data.quad.v[vertnum].x;
 			clipv[vertnum].y = cy - node->data.quad.v[vertnum].y;
@@ -999,11 +950,9 @@ static void poly3d_drawquad(const raster_clip *band, struct scenenode *node)
 	extra.prioverchar = ((node->data.quad.cmode & 7) == 1) ? 1 : 0;
 	extra.prioverchar |= namcos22_is_ss22 ? 2 : 0;
 
-	if (namcos22_is_ss22)
-	{
+	if (namcos22_is_ss22) {
 		/* global fade */
-		if (mixer_flags & 1)
-		{
+		if (mixer_flags & 1) {
 			extra.fadefactor = screen_fade_factor;
 			extra.fade_r = screen_fade_r; extra.fade_g = screen_fade_g; extra.fade_b = screen_fade_b;
 		}
@@ -1017,13 +966,11 @@ static void poly3d_drawquad(const raster_clip *band, struct scenenode *node)
 		extra.alpha_enabled = (color & 0x7f) != poly_alpha_color;
 
 		/* poly fog */
-		if (~color & 0x80)
-		{
+		if (~color & 0x80) {
 			int bank = (czattr[6] >> (cz_type * 2)) & 3;
 			int bank_enabled = (czattr[4] >> (bank * 4)) & 4;
 
-			if (bank_enabled)
-			{
+			if (bank_enabled) {
 				INT16 delta = czattr[bank];
 				int fogfactor;
 
@@ -1037,12 +984,9 @@ static void poly3d_drawquad(const raster_clip *band, struct scenenode *node)
 				extra.fogfactor = (fogfactor < 0) ? 0 : (fogfactor > 0xff) ? 0xff : fogfactor;
 			}
 		}
-	}
-	else
-	{
+	} else {
 		/* poly fog */
-		if (~color & 0x80)
-		{
+		if (~color & 0x80) {
 			int cz_color = cz_type & ((fog_colormask >> (8 * (3 - cz_type))) & 0xff);
 			extra.fog_r = fog_r_per_cztype[cz_color];
 			extra.fog_g = fog_g_per_cztype[cz_color];
@@ -1052,18 +996,15 @@ static void poly3d_drawquad(const raster_clip *band, struct scenenode *node)
 	}
 
 	/* disable textures, shading (and maybe more) */
-	if (objflags)
-	{
+	if (objflags) {
 		extra.texture_enabled = 0;
 		extra.cmode = 0;
 
-		if (objflags & 6)
-		{
+		if (objflags & 6) {
 			/* absolute pen from cz_adjust, no shading */
 			extra.pens = &pens[cz_adj & 0x7fff];
 			extra.shade_enabled = 0;
-		}
-		else
+		} else
 			extra.pens += ((cz_adj >> 16) & 0x7f) & (color | 0x1f);
 	}
 
@@ -1071,27 +1012,24 @@ static void poly3d_drawquad(const raster_clip *band, struct scenenode *node)
 	if (cz_adj & 0x800000)
 		extra.fogfactor = 0;
 
-	if (namcos22_is_ss22)
-	{
+	if (namcos22_is_ss22) {
 		if (extra.texture_enabled && extra.shade_enabled && !extra.pfade_enabled && extra.fadefactor == 0 && extra.alpha == 0)
 			dispatch_scanline_poly(&rc, extra.fogfactor ? renderscanline_poly_ss22_fast_fog : renderscanline_poly_ss22_fast, &extra, clipverts, clipv);
 		else
 			dispatch_scanline_poly(&rc, renderscanline_poly_ss22, &extra, clipverts, clipv);
-	}
-	else if (extra.texture_enabled && extra.shade_enabled)
+	} else if (extra.texture_enabled && extra.shade_enabled)
 		dispatch_scanline_poly(&rc, extra.fogfactor ? renderscanline_poly_fast_fog : renderscanline_poly_fast, &extra, clipverts, clipv);
 	else
 		dispatch_scanline_poly(&rc, renderscanline_poly, &extra, clipverts, clipv);
 }
 
-static void poly3d_drawsprite(const raster_clip *rc, UINT32 code, UINT32 color, int flipx, int flipy, int sx, int sy,
+static void poly3d_drawsprite(const raster_clip* rc, UINT32 code, UINT32 color, int flipx, int flipy, int sx, int sy,
 	int scalex, int scaley, int cz_factor, int prioverchar, int fade_enabled, int alpha)
 {
 	int sprite_screen_height = (scaley * 32 + 0x8000) >> 16;
 	int sprite_screen_width = (scalex * 32 + 0x8000) >> 16;
 
-	if (sprite_screen_width && sprite_screen_height)
-	{
+	if (sprite_screen_width && sprite_screen_height) {
 		poly3d_t fsx = sx, fsy = sy;
 		poly3d_t fsw = sprite_screen_width, fsh = sprite_screen_height;
 		object_data extra;
@@ -1107,21 +1045,19 @@ static void poly3d_drawsprite(const raster_clip *rc, UINT32 code, UINT32 color, 
 		extra.pens = &pens[(color & 0x7f) << 8];
 		extra.source = sprite_data + (code % sprite_count) * 32 * 32;
 
-		vert[0].x = fsx;       vert[0].y = fsy;       vert[0].p[0] = 0;  vert[0].p[1] = 0;
-		vert[1].x = fsx + fsw; vert[1].y = fsy;       vert[1].p[0] = 32; vert[1].p[1] = 0;
+		vert[0].x = fsx; vert[0].y = fsy; vert[0].p[0] = 0; vert[0].p[1] = 0;
+		vert[1].x = fsx + fsw; vert[1].y = fsy; vert[1].p[0] = 32; vert[1].p[1] = 0;
 		vert[2].x = fsx + fsw; vert[2].y = fsy + fsh; vert[2].p[0] = 32; vert[2].p[1] = 32;
-		vert[3].x = fsx;       vert[3].y = fsy + fsh; vert[3].p[0] = 0;  vert[3].p[1] = 32;
+		vert[3].x = fsx; vert[3].y = fsy + fsh; vert[3].p[0] = 0; vert[3].p[1] = 32;
 
 		/* global fade */
-		if ((mixer_flags & 2) || fade_enabled)
-		{
+		if ((mixer_flags & 2) || fade_enabled) {
 			extra.fadefactor = screen_fade_factor;
 			extra.fade_r = screen_fade_r; extra.fade_g = screen_fade_g; extra.fade_b = screen_fade_b;
 		}
 
 		/* sprite fog */
-		if ((~color & 0x80) && cz_factor > 0)
-		{
+		if ((~color & 0x80) && cz_factor > 0) {
 			extra.fogfactor = cz_factor;
 			extra.fog_r = fog_r; extra.fog_g = fog_g; extra.fog_b = fog_b;
 		}
@@ -1134,7 +1070,7 @@ static void poly3d_drawsprite(const raster_clip *rc, UINT32 code, UINT32 color, 
 	}
 }
 
-static void render_sprite(const raster_clip *band, struct scenenode *node)
+static void render_sprite(const raster_clip* band, struct scenenode* node)
 {
 	int offset = 0, row, col;
 	raster_clip rc;
@@ -1142,10 +1078,8 @@ static void render_sprite(const raster_clip *band, struct scenenode *node)
 	if (!make_clip(&rc, band, node->data.sprite.cx_min, node->data.sprite.cx_max, node->data.sprite.cy_min, node->data.sprite.cy_max))
 		return;
 
-	for (row = 0; row < node->data.sprite.rows; row++)
-	{
-		for (col = 0; col < node->data.sprite.cols; col++)
-		{
+	for (row = 0; row < node->data.sprite.rows; row++) {
+		for (col = 0; col < node->data.sprite.cols; col++) {
 			int code = node->data.sprite.tile;
 			if (node->data.sprite.linktype == 0xff)
 				code += offset;
@@ -1171,25 +1105,21 @@ static void render_sprite(const raster_clip *band, struct scenenode *node)
 	}
 }
 
-static void render_scene_nodes(const raster_clip *band, const struct scenenode *node)
+static void render_scene_nodes(const raster_clip* band, const struct scenenode* node)
 {
 	if (!node)
 		return;
 
-	if (node->type == NODE_NONLEAF)
-	{
+	if (node->type == NODE_NONLEAF) {
 		int i;
 		for (i = RADIX_BUCKETS - 1; i >= 0; i--)
 			render_scene_nodes(band, node->data.nonleaf.next[i]);
-	}
-	else
-	{
-		while (node)
-		{
+	} else {
+		while (node) {
 			if (node->type == NODE_QUAD)
-				poly3d_drawquad(band, (struct scenenode *)node);
+				poly3d_drawquad(band, (struct scenenode*)node);
 			else if (node->type == NODE_SPRITE)
-				render_sprite(band, (struct scenenode *)node);
+				render_sprite(band, (struct scenenode*)node);
 			node = node->next;
 		}
 	}
@@ -1227,7 +1157,7 @@ static void render_frame(void (*job)(int band, int nbands))
 #ifdef _OPENMP
 	int bands = omp_get_max_threads();
 	if (bands > 4) bands = 4;
-	#pragma omp parallel num_threads(bands)
+#pragma omp parallel num_threads(bands)
 	{
 		job(omp_get_thread_num(), omp_get_num_threads());
 	}
@@ -1252,7 +1182,6 @@ int namcos22_video_threads_available(void)
 #endif
 }
 
-
 /**
  * Slave DSP simulation: the display list in polygon RAM
  */
@@ -1266,8 +1195,7 @@ static float dspfloat_to_nativefloat(UINT32 val)
 	INT16 mantissa = (INT16)val;
 	float result = (float)mantissa;
 	int exponent = (val >> 16) & 0x3f;
-	while (exponent < 0x2e)
-	{
+	while (exponent < 0x2e) {
 		result /= 2.0f;
 		exponent++;
 	}
@@ -1279,8 +1207,7 @@ static void matrix3d_multiply(float a[4][4], float b[4][4])
 	float result[4][4];
 	int row, col, i;
 	for (row = 0; row < 4; row++)
-		for (col = 0; col < 4; col++)
-		{
+		for (col = 0; col < 4; col++) {
 			float sum = 0.0f;
 			for (i = 0; i < 4; i++)
 				sum += a[row][i] * b[i][col];
@@ -1308,27 +1235,26 @@ static void matrix3d_apply_reflection(float m[4][4])
 	matrix3d_multiply(m, r);
 }
 
-static void transform_point(float *vx, float *vy, float *vz, float m[4][4])
+static void transform_point(float* vx, float* vy, float* vz, float m[4][4])
 {
 	float x = *vx, y = *vy, z = *vz;
-	*vx = m[0][0]*x + m[1][0]*y + m[2][0]*z + m[3][0];
-	*vy = m[0][1]*x + m[1][1]*y + m[2][1]*z + m[3][1];
-	*vz = m[0][2]*x + m[1][2]*y + m[2][2]*z + m[3][2];
+	*vx = m[0][0] * x + m[1][0] * y + m[2][0] * z + m[3][0];
+	*vy = m[0][1] * x + m[1][1] * y + m[2][1] * z + m[3][1];
+	*vz = m[0][2] * x + m[1][2] * y + m[2][2] * z + m[3][2];
 }
 
-static void transform_normal(float *nx, float *ny, float *nz, float m[4][4])
+static void transform_normal(float* nx, float* ny, float* nz, float m[4][4])
 {
 	float x = *nx, y = *ny, z = *nz;
-	*nx = m[0][0]*x + m[1][0]*y + m[2][0]*z;
-	*ny = m[0][1]*x + m[1][1]*y + m[2][1]*z;
-	*nz = m[0][2]*x + m[1][2]*y + m[2][2]*z;
+	*nx = m[0][0] * x + m[1][0] * y + m[2][0] * z;
+	*ny = m[0][1] * x + m[1][1] * y + m[2][1] * z;
+	*nz = m[0][2] * x + m[1][2] * y + m[2][2] * z;
 }
 
 static void register_normals(int addr, float m[4][4])
 {
 	int i;
-	for (i = 0; i < 4; i++)
-	{
+	for (i = 0; i < 4; i++) {
 		float nx = dspfixed_to_nativefloat(namcos22_point_read(addr + i * 3 + 0));
 		float ny = dspfixed_to_nativefloat(namcos22_point_read(addr + i * 3 + 1));
 		float nz = dspfixed_to_nativefloat(namcos22_point_read(addr + i * 3 + 2));
@@ -1338,7 +1264,7 @@ static void register_normals(int addr, float m[4][4])
 		transform_normal(&nx, &ny, &nz, m);
 		transform_normal(&cxl, &cyl, &czl, viewmatrix);
 
-		dotproduct = nx*cxl + ny*cyl + nz*czl;
+		dotproduct = nx * cxl + ny * cyl + nz * czl;
 		if (dotproduct < 0.0f)
 			dotproduct = 0.0f;
 
@@ -1347,10 +1273,10 @@ static void register_normals(int addr, float m[4][4])
 	}
 }
 
-void namcos22_draw_direct_poly(const UINT16 *src)
+void namcos22_draw_direct_poly(const UINT16* src)
 {
 	/* the master DSP can write directly to the render device (port 0xc) */
-	struct scenenode *node;
+	struct scenenode* node;
 	UINT32 zsort;
 	int i;
 
@@ -1362,13 +1288,10 @@ void namcos22_draw_direct_poly(const UINT16 *src)
 	if (!node)
 		return;
 
-	if (namcos22_is_ss22)
-	{
+	if (namcos22_is_ss22) {
 		node->data.quad.cmode = (src[2] & 0x00f0) >> 4;
 		node->data.quad.texturebank = (src[2] & 0x000f);
-	}
-	else
-	{
+	} else {
 		node->data.quad.cmode = (src[0 + 4] & 0xf000) >> 12;
 		node->data.quad.texturebank = (src[1 + 4] & 0xf000) >> 12;
 	}
@@ -1379,34 +1302,27 @@ void namcos22_draw_direct_poly(const UINT16 *src)
 	node->data.quad.objectflags = 0;
 	src += 4;
 
-	for (i = 0; i < 4; i++)
-	{
-		polyvertex *p = &node->data.quad.v[i];
+	for (i = 0; i < 4; i++) {
+		polyvertex* p = &node->data.quad.v[i];
 		int mantissa, exponent;
 
-		if (namcos22_is_ss22)
-		{
+		if (namcos22_is_ss22) {
 			p->u = src[0] >> 4;
 			p->v = src[1] >> 4;
-		}
-		else
-		{
+		} else {
 			p->u = src[0] & 0x0fff;
 			p->v = src[1] & 0x0fff;
 		}
 
 		mantissa = src[5];
 		exponent = src[4] & 0x3f;
-		if (mantissa)
-		{
+		if (mantissa) {
 			p->z = mantissa;
-			while (exponent < 0x2e)
-			{
+			while (exponent < 0x2e) {
 				p->z /= 2.00f;
 				exponent++;
 			}
-		}
-		else
+		} else
 			p->z = (float)0x10000;
 
 		p->x = (INT16)src[2];
@@ -1429,19 +1345,17 @@ static void blit_single_quad(UINT32 color, UINT32 addr, float m[4][4], int polys
 	polyvertex v[4];
 	float zmin = 0.0f, zmax = 0.0f;
 	int zsort = 0, abs_priority, cz_value, i;
-	struct scenenode *node;
+	struct scenenode* node;
 
-	for (i = 0; i < 4; i++)
-	{
-		polyvertex *pv = &v[i];
+	for (i = 0; i < 4; i++) {
+		polyvertex* pv = &v[i];
 		pv->x = namcos22_point_read(0x8 + i * 3 + addr);
 		pv->y = namcos22_point_read(0x9 + i * 3 + addr);
 		pv->z = namcos22_point_read(0xa + i * 3 + addr);
 		transform_point(&pv->x, &pv->y, &pv->z, m);
 	}
 
-	for (i = 0; i < 4; i++)
-	{
+	for (i = 0; i < 4; i++) {
 		if (i == 0 || v[i].z > zmax) zmax = v[i].z;
 		if (i == 0 || v[i].z < zmin) zmin = v[i].z;
 	}
@@ -1451,16 +1365,15 @@ static void blit_single_quad(UINT32 color, UINT32 addr, float m[4][4], int polys
 		return;
 
 	/* backface cull one-sided polygons */
-	if (flags & 0x20)
-	{
+	if (flags & 0x20) {
 		float c1 =
-			(v[2].x*((v[0].z*v[1].y)-(v[0].y*v[1].z)))+
-			(v[2].y*((v[0].x*v[1].z)-(v[0].z*v[1].x)))+
-			(v[2].z*((v[0].y*v[1].x)-(v[0].x*v[1].y)));
+			(v[2].x * ((v[0].z * v[1].y) - (v[0].y * v[1].z))) +
+			(v[2].y * ((v[0].x * v[1].z) - (v[0].z * v[1].x))) +
+			(v[2].z * ((v[0].y * v[1].x) - (v[0].x * v[1].y)));
 		float c2 =
-			(v[0].x*((v[2].z*v[3].y)-(v[2].y*v[3].z)))+
-			(v[0].y*((v[2].x*v[3].z)-(v[2].z*v[3].x)))+
-			(v[0].z*((v[2].y*v[3].x)-(v[2].x*v[3].y)));
+			(v[0].x * ((v[2].z * v[3].y) - (v[2].y * v[3].z))) +
+			(v[0].y * ((v[2].x * v[3].z) - (v[2].z * v[3].x))) +
+			(v[0].z * ((v[2].y * v[3].x) - (v[2].x * v[3].y)));
 
 		if ((cullflip && c1 <= 0.0f && c2 <= 0.0f) || (!cullflip && c1 >= 0.0f && c2 >= 0.0f))
 			return;
@@ -1468,11 +1381,10 @@ static void blit_single_quad(UINT32 color, UINT32 addr, float m[4][4], int polys
 
 	if (zmin < 0.0f) zmin = 0.0f;
 
-	switch (flags & 0x300)
-	{
-		case 0x000: zsort = (int)(zmin + 0.5f); break;
-		case 0x100: zsort = (int)(zmax + 0.5f); break;
-		default:    zsort = (int)((zmin + zmax) / 2.0f + 0.5f); break;
+	switch (flags & 0x300) {
+	case 0x000 : zsort = (int)(zmin + 0.5f); break;
+	case 0x100 : zsort = (int)(zmax + 0.5f); break;
+	default :    zsort = (int)((zmin + zmax) / 2.0f + 0.5f); break;
 	}
 
 	if (zsort > 0x1fffff) zsort = 0x1fffff;
@@ -1481,16 +1393,14 @@ static void blit_single_quad(UINT32 color, UINT32 addr, float m[4][4], int polys
 	/* relative: representative z + shift values */
 	if (polyshift & 0x200000)
 		zsort = polyshift & 0x1fffff;
-	else
-	{
+	else {
 		zsort += SIGNED18(polyshift);
 		abs_priority += (polyshift & 0x1c0000) >> 18;
 	}
 
 	if (objectshift & 0x200000)
 		zsort = objectshift & 0x1fffff;
-	else
-	{
+	else {
 		zsort += SIGNED18(objectshift);
 		abs_priority += (objectshift & 0x1c0000) >> 18;
 	}
@@ -1505,17 +1415,14 @@ static void blit_single_quad(UINT32 color, UINT32 addr, float m[4][4], int polys
 	cz_value = (int)(zmax + 0.5f);
 
 	/* u, v */
-	for (i = 0; i < 4; i++)
-	{
+	for (i = 0; i < 4; i++) {
 		v[i].u = namcos22_point_read(0 + i * 2 + addr);
 		v[i].v = namcos22_point_read(1 + i * 2 + addr);
 	}
 
 	/* bri */
-	if (lit_surface_count > 0)
-	{
-		if (lit_surface_gouraud)
-		{
+	if (lit_surface_count > 0) {
+		if (lit_surface_gouraud) {
 			int index = lit_surface_triangles ? (lit_surface_index >> 1) : lit_surface_index;
 			int normal_index[4];
 			normal_index[0] = 0;
@@ -1527,27 +1434,20 @@ static void blit_single_quad(UINT32 color, UINT32 addr, float m[4][4], int polys
 			for (i = 0; i < 4; i++)
 				v[i].bri = lit_surface_info[(index + normal_index[i]) & (MAX_LIT_SURFACES - 1)];
 
-			if (lit_surface_triangles)
-			{
+			if (lit_surface_triangles) {
 				if (lit_surface_index & 1)
 					v[0].bri = v[1].bri;
 				else
 					v[2].bri = v[3].bri;
 			}
-		}
-		else
-		{
+		} else {
 			for (i = 0; i < 4; i++)
 				v[i].bri = lit_surface_info[lit_surface_index & (MAX_LIT_SURFACES - 1)];
 		}
-	}
-	else if (packetformat & 0x40)
-	{
+	} else if (packetformat & 0x40) {
 		for (i = 0; i < 4; i++)
 			v[i].bri = (namcos22_point_read(i + addr) >> 16) & 0xff;
-	}
-	else
-	{
+	} else {
 		for (i = 0; i < 4; i++)
 			v[i].bri = (color >> 16) & 0xff;
 	}
@@ -1563,9 +1463,8 @@ static void blit_single_quad(UINT32 color, UINT32 addr, float m[4][4], int polys
 	node->data.quad.cz_adjust = cz_adjust;
 	node->data.quad.objectflags = objectflags;
 
-	for (i = 0; i < 4; i++)
-	{
-		polyvertex *p = &node->data.quad.v[i];
+	for (i = 0; i < 4; i++) {
+		polyvertex* p = &node->data.quad.v[i];
 		p->x = v[i].x * camera_zoom;
 		p->y = v[i].y * camera_zoom;
 		p->z = v[i].z;
@@ -1587,52 +1486,49 @@ static void blit_quads(int addr, int len, float m[4][4])
 {
 	int finish = addr + len;
 
-	while (addr < finish)
-	{
+	while (addr < finish) {
 		int packetlength = namcos22_point_read(addr++);
 		int packetformat = namcos22_point_read(addr + 0);
 		int flags, color, bias;
 
-		switch (packetlength)
-		{
-			case 0x17:
-				flags = namcos22_point_read(addr + 1);
-				color = namcos22_point_read(addr + 2);
-				bias = 0;
-				blit_single_quad(color, addr + 3, m, bias, flags, packetformat);
-				lit_surface_index++;
-				break;
+		switch (packetlength) {
+		case 0x17 :
+			flags = namcos22_point_read(addr + 1);
+			color = namcos22_point_read(addr + 2);
+			bias = 0;
+			blit_single_quad(color, addr + 3, m, bias, flags, packetformat);
+			lit_surface_index++;
+			break;
 
-			case 0x18:
-				flags = namcos22_point_read(addr + 1);
-				color = namcos22_point_read(addr + 2);
-				bias  = namcos22_point_read(addr + 3);
-				blit_single_quad(color, addr + 4, m, bias, flags, packetformat);
-				lit_surface_index++;
-				break;
+		case 0x18 :
+			flags = namcos22_point_read(addr + 1);
+			color = namcos22_point_read(addr + 2);
+			bias = namcos22_point_read(addr + 3);
+			blit_single_quad(color, addr + 4, m, bias, flags, packetformat);
+			lit_surface_index++;
+			break;
 
-			case 0x10:	/* vertex lighting */
-				lit_surface_count = 0;
-				lit_surface_index = 0;
-				lit_surface_gouraud = (namcos22_point_read(addr + 1) & 3) > 0;
-				lit_surface_width = ((namcos22_point_read(addr + 1) >> 16) & 0xf) + 1;
-				lit_surface_triangles = ((namcos22_point_read(addr + 1) >> 20) & 1) > 0;
-				lit_surface_intensity = ((namcos22_point_read(addr + 3) & 0xffff) * camera_power) >> 15;
-				register_normals(addr + 4, m);
-				break;
+		case 0x10 : /* vertex lighting */
+			lit_surface_count = 0;
+			lit_surface_index = 0;
+			lit_surface_gouraud = (namcos22_point_read(addr + 1) & 3) > 0;
+			lit_surface_width = ((namcos22_point_read(addr + 1) >> 16) & 0xf) + 1;
+			lit_surface_triangles = ((namcos22_point_read(addr + 1) >> 20) & 1) > 0;
+			lit_surface_intensity = ((namcos22_point_read(addr + 3) & 0xffff) * camera_power) >> 15;
+			register_normals(addr + 4, m);
+			break;
 
-			case 0x0d:	/* additional normals */
-				register_normals(addr + 1, m);
-				break;
+		case 0x0d : /* additional normals */
+			register_normals(addr + 1, m);
+			break;
 
-			default:
-				logerror("blit_quads unknown packet length: addr=0x%06x len=0x%x format=0x%x\n", addr - 1, packetlength, packetformat);
-				return;
+		default :
+			logerror("blit_quads unknown packet length: addr=0x%06x len=0x%x format=0x%x\n", addr - 1, packetlength, packetformat);
+			return;
 		}
 		addr += packetlength;
 
-		if ((packetformat & 0x800000) && addr != finish)
-		{
+		if ((packetformat & 0x800000) && addr != finish) {
 			logerror("blit_quads unexpected end: addr=0x%06x\n", addr);
 			return;
 		}
@@ -1646,21 +1542,18 @@ static void blit_polyobject(int code, float m[4][4])
 	lit_surface_count = 0;
 	lit_surface_index = 0;
 
-	for (;;)
-	{
+	for (;;) {
 		int object_addr = namcos22_point_read(list_addr++);
 		UINT32 chunklength;
 
-		if (object_addr < 0)
-		{
+		if (object_addr < 0) {
 			if (object_addr == -1)
-				break;	/* end of list */
+				break; /* end of list */
 			object_addr &= 0x00ffffff;
 		}
 
 		chunklength = namcos22_point_read(object_addr++);
-		if (chunklength > 0x100)
-		{
+		if (chunklength > 0x100) {
 			logerror("blit_polyobject bad chunk length: addr=0x%06x len=0x%x\n", object_addr - 1, chunklength);
 			break;
 		}
@@ -1672,7 +1565,7 @@ static void blit_polyobject(int code, float m[4][4])
 	objectflags &= ~2;
 }
 
-static void slavesim_handle_bb0003(const INT32 *src)
+static void slavesim_handle_bb0003(const INT32* src)
 {
 	camera_ambient = (src[0x1] >> 16) & 0xffff;
 	camera_power = src[0x1] & 0xffff;
@@ -1693,14 +1586,12 @@ static void slavesim_handle_bb0003(const INT32 *src)
 	reflection = (src[0x2] >> 16) & 0x30;
 	cullflip = (reflection == 0x10 || reflection == 0x20);
 
-	if (reflection & 0x10)
-	{
+	if (reflection & 0x10) {
 		int vl = camera_vl;
 		camera_vl = camera_vr;
 		camera_vr = vl;
 	}
-	if (reflection & 0x20)
-	{
+	if (reflection & 0x20) {
 		int vu = camera_vu;
 		camera_vu = camera_vd;
 		camera_vd = vu;
@@ -1724,11 +1615,10 @@ static void slavesim_handle_bb0003(const INT32 *src)
 	objectflags = 0;
 }
 
-static void slavesim_handle_200002(const INT32 *src, int code)
+static void slavesim_handle_200002(const INT32* src, int code)
 {
-	if (code == 0x5 || code >= 0x45)
-	{
-		float m[4][4];	/* row major */
+	if (code == 0x5 || code >= 0x45) {
+		float m[4][4]; /* row major */
 
 		matrix3d_identity(m);
 
@@ -1742,18 +1632,17 @@ static void slavesim_handle_200002(const INT32 *src, int code)
 		m[1][2] = dspfixed_to_nativefloat(src[0x8]);
 		m[2][2] = dspfixed_to_nativefloat(src[0x9]);
 
-		m[3][0] = SIGNED24(src[0xa]);	/* xpos */
-		m[3][1] = SIGNED24(src[0xb]);	/* ypos */
-		m[3][2] = SIGNED24(src[0xc]);	/* zpos */
+		m[3][0] = SIGNED24(src[0xa]); /* xpos */
+		m[3][1] = SIGNED24(src[0xb]); /* ypos */
+		m[3][2] = SIGNED24(src[0xc]); /* zpos */
 
 		matrix3d_multiply(m, viewmatrix);
 		blit_polyobject(code, m);
-	}
-	else if (code != 0 && code != 2)
+	} else if (code != 0 && code != 2)
 		logerror("slavesim_handle_200002:unknown code=0x%x\n", code);
 }
 
-static void slavesim_handle_300000(const INT32 *src)
+static void slavesim_handle_300000(const INT32* src)
 {
 	viewmatrix[0][0] = dspfixed_to_nativefloat(src[1]);
 	viewmatrix[1][0] = dspfixed_to_nativefloat(src[2]);
@@ -1768,7 +1657,7 @@ static void slavesim_handle_300000(const INT32 *src)
 	matrix3d_apply_reflection(viewmatrix);
 }
 
-static void slavesim_handle_233002(const INT32 *src)
+static void slavesim_handle_233002(const INT32* src)
 {
 	cz_adjust = src[1] & 0xffffff;
 	objectshift = src[2] & 0xffffff;
@@ -1777,16 +1666,15 @@ static void slavesim_handle_233002(const INT32 *src)
 
 static void simulate_slavedsp(void)
 {
-	const INT32 *base = (const INT32 *)namcos22_polygonram;
-	const INT32 *src = base + 0x300;
+	const INT32* base = (const INT32*)namcos22_polygonram;
+	const INT32* src = base + 0x300;
 
 	if (namcos22_is_ss22)
-		src += 4;	/* FFFE 0400 */
+		src += 4; /* FFFE 0400 */
 	else
 		src--;
 
-	for (;;)
-	{
+	for (;;) {
 		UINT16 code, len, next;
 		INT32 index;
 
@@ -1795,41 +1683,34 @@ static void simulate_slavedsp(void)
 		index = src - base;
 
 		/* alpinr2b titlescreen includes commands to modify pointram on the fly */
-		if (namcos22_gametype == NAMCOS22_ALPINE_RACER_2 && code == 0xfff8)
-		{
+		if (namcos22_gametype == NAMCOS22_ALPINE_RACER_2 && code == 0xfff8) {
 			namcos22_pdp_handle_commands(index - 2);
 			src += 0x56;
 			continue;
-		}
-		else if ((index + len) >= 0x7fff)
-		{
+		} else if ((index + len) >= 0x7fff) {
 			logerror("simulate_slavedsp buffer overflow: len=0x%x code=0x%x addr=0x%x\n", len, code, index);
 			return;
 		}
 
-		switch (len)
-		{
-			case 0x15: slavesim_handle_bb0003(src); break;		/* define viewport */
-			case 0x10: slavesim_handle_233002(src); break;		/* model rendering options */
-			case 0x0a: slavesim_handle_300000(src); break;		/* modify view transform */
-			case 0x0d: slavesim_handle_200002(src, code); break;	/* render primitive */
-			default:
-				logerror("simulate_slavedsp unknown 3d data: len=0x%x code=0x%x addr=0x%x\n", len, code, index);
-				return;
+		switch (len) {
+		case 0x15 : slavesim_handle_bb0003(src); break; /* define viewport */
+		case 0x10 : slavesim_handle_233002(src); break; /* model rendering options */
+		case 0x0a : slavesim_handle_300000(src); break; /* modify view transform */
+		case 0x0d : slavesim_handle_200002(src, code); break; /* render primitive */
+		default :
+			logerror("simulate_slavedsp unknown 3d data: len=0x%x code=0x%x addr=0x%x\n", len, code, index);
+			return;
 		}
 
 		src += len;
-		src++;	/* should be 0xffff (GOTO command) */
-		next = *src++ & 0x7fff;	/* link to next command */
-		if (next != (index + len + 1 + 1))
-		{
+		src++; /* should be 0xffff (GOTO command) */
+		next = *src++ & 0x7fff; /* link to next command */
+		if (next != (index + len + 1 + 1)) {
 			/* end of list, normally with a "goto self" */
 			if (next != (index + len))
 				logerror("simulate_slavedsp unexpected end: addr=0x%x, next=0x%x\n", index + len, next);
 			return;
-		}
-		else if (next == 0x7fff)
-		{
+		} else if (next == 0x7fff) {
 			logerror("simulate_slavedsp buffer overflow: next=0x7fff\n");
 			return;
 		}
@@ -1854,12 +1735,10 @@ static void render_frame_active(void)
 	namcos22_render_refresh = 0;
 }
 
-
-static void draw_sprite_group(const UINT32 *src, const UINT32 *attr, int num_sprites, int deltax, int deltay, int y_lowres)
+static void draw_sprite_group(const UINT32* src, const UINT32* attr, int num_sprites, int deltax, int deltay, int y_lowres)
 {
 	int i;
-	for (i = 0; i < num_sprites; i++)
-	{
+	for (i = 0; i < num_sprites; i++) {
 		int xpos = (src[0] >> 16) - deltax;
 		int ypos = (src[0] & 0xffff) - deltay;
 		int sizex = src[1] >> 16;
@@ -1889,33 +1768,28 @@ static void draw_sprite_group(const UINT32 *src, const UINT32 *attr, int num_spr
 		if (rows == 0) rows = 8;
 		if (cols == 0) cols = 8;
 
-		if (src[2] & 0x200)	/* right justify */
+		if (src[2] & 0x200) /* right justify */
 			xpos -= sizex * cols - 1;
-		if (src[2] & 0x100)	/* bottom justify */
+		if (src[2] & 0x100) /* bottom justify */
 			ypos -= sizey * rows - 1;
 
-		if (flipy)
-		{
+		if (flipy) {
 			ypos += sizey * rows - 1;
 			sizey = -sizey;
 		}
-		if (flipx)
-		{
+		if (flipx) {
 			xpos += sizex * cols - 1;
 			sizex = -sizex;
 		}
 
-		if (y_lowres)
-		{
+		if (y_lowres) {
 			sizey *= 2;
 			ypos *= 2;
 		}
 
-		if (sizex && sizey)
-		{
-			struct scenenode *node = new_scenenode(zcoord, NODE_SPRITE);
-			if (node)
-			{
+		if (sizex && sizey) {
+			struct scenenode* node = new_scenenode(zcoord, NODE_SPRITE);
+			if (node) {
 				node->data.sprite.tile = tile;
 				node->data.sprite.flipx = flipx;
 				node->data.sprite.flipy = flipy;
@@ -1945,8 +1819,8 @@ static void draw_sprite_group(const UINT32 *src, const UINT32 *attr, int num_spr
 
 static void draw_sprites(void)
 {
-	const UINT32 *spr = namcos22_spriteram;
-	const UINT32 *vc = namcos22_vics_control;
+	const UINT32* spr = namcos22_spriteram;
+	const UINT32* vc = namcos22_vics_control;
 	int sprites_on = (~spr[0] >> 16) & 1;
 	int y_lowres = (~spr[0] >> 18) & 1;
 	int deltax = (spr[1] & 0xffff) + (spr[2] & 0xffff) + 0x2d;
@@ -1972,8 +1846,7 @@ static void draw_sprites(void)
 		draw_sprite_group(&namcos22_vics_data[(vc[0x48 / 4] & 0xffff) / 4], &namcos22_vics_data[(vc[0x58 / 4] & 0xffff) / 4], num_sprites, deltax, deltay, y_lowres);
 
 	num_sprites = (vc[0x60 / 4] >> 4) & 0x1ff;
-	if (namcos22_gametype == NAMCOS22_AIR_COMBAT22)
-	{
+	if (namcos22_gametype == NAMCOS22_AIR_COMBAT22) {
 		sprites_on = (~namcos22_vics_data[(vc[0x48 / 4] & 0xffff) / 4] >> 16) & 1;
 		num_sprites = (namcos22_vics_data[(vc[0x48 / 4] & 0xffff) / 4 + 1] >> 16) + 1;
 	}
@@ -1982,28 +1855,26 @@ static void draw_sprites(void)
 		draw_sprite_group(&namcos22_vics_data[(vc[0x68 / 4] & 0xffff) / 4], &namcos22_vics_data[(vc[0x78 / 4] & 0xffff) / 4], num_sprites, deltax, deltay, y_lowres);
 }
 
-READ32_HANDLER( namcos22s_vics_control_r )
+READ32_HANDLER(namcos22s_vics_control_r)
 {
 	UINT32 ret = namcos22_vics_control[offset];
-	switch (offset * 4)
-	{
-		case 0x00:	/* status register? */
-			ret = 0;
-			break;
-		case 0x40: case 0x50: case 0x60: case 0x70:	/* high bit is busy/ready? */
-			ret &= 0x7fffffff;
-			break;
+	switch (offset * 4) {
+	case 0x00 : /* status register? */
+		ret = 0;
+		break;
+	case 0x40 : case 0x50 : case 0x60 : case 0x70 : /* high bit is busy/ready? */
+		ret &= 0x7fffffff;
+		break;
 	}
 	return ret;
 }
 
-WRITE32_HANDLER( namcos22s_vics_control_w )
+WRITE32_HANDLER(namcos22s_vics_control_w)
 {
 	COMBINE_DATA(&namcos22_vics_control[offset]);
 }
 
-
-WRITE32_HANDLER( namcos22_cgram_w )
+WRITE32_HANDLER(namcos22_cgram_w)
 {
 	COMBINE_DATA(&namcos22_cgram[offset]);
 }
@@ -2012,12 +1883,10 @@ static void posirq_update(void)
 {
 	int scanline = 2 * tilemapattr[4];
 
-	if (scanline < 525)
-	{
-		scanline = (scanline + 480) % 525;	/* 0 = vblank start */
+	if (scanline < 525) {
+		scanline = (scanline + 480) % 525; /* 0 = vblank start */
 		timer_adjust(posirq_timer, cpu_getscanlinetime(scanline), 0, 0);
-	}
-	else
+	} else
 		timer_adjust(posirq_timer, TIME_NEVER, 0, 0);
 }
 
@@ -2026,8 +1895,7 @@ static void posirq_callback(int param)
 	/* hblank irq line differs between s22/ss22 (see syscon) */
 	int line = namcos22_is_ss22 ? 1 : 0;
 
-	if (namcos22_irq_enabled & (1 << line))
-	{
+	if (namcos22_irq_enabled & (1 << line)) {
 		namcos22_irq_state |= (1 << line);
 		if (namcos22_syscontrol[line] & 7)
 			cpunum_set_input_line(0, namcos22_syscontrol[line] & 7, ASSERT_LINE);
@@ -2040,8 +1908,7 @@ static void update_text_rowscroll(void)
 	UINT32 fr = cpu_getcurrentframe();
 	int scroll_x, y, i;
 
-	if (fr != rs_frame)
-	{
+	if (fr != rs_frame) {
 		rs_frame = fr;
 		lastrow = 0;
 	}
@@ -2059,7 +1926,7 @@ static void tilemapattr_word_w(int offset, UINT16 data, UINT16 keep)
 {
 	/* 0: x offset, 1: y offset, 4: posirq scanline */
 	if (offset == 0)
-		update_text_rowscroll();	/* alpines changes x scroll mid-screen */
+		update_text_rowscroll(); /* alpines changes x scroll mid-screen */
 
 	tilemapattr[offset] = (tilemapattr[offset] & keep) | (data & ~keep);
 
@@ -2069,20 +1936,19 @@ static void tilemapattr_word_w(int offset, UINT16 data, UINT16 keep)
 
 static UINT16 tilemapattr_word_r(int offset)
 {
-	switch (offset)
-	{
-		case 5: return 0x8000;	/* dirtdash slows down if clear */
-		case 7: return 0;		/* timecris reads it when the gun triggers */
+	switch (offset) {
+	case 5 : return 0x8000; /* dirtdash slows down if clear */
+	case 7 : return 0; /* timecris reads it when the gun triggers */
 	}
 	return tilemapattr[offset];
 }
 
-READ32_HANDLER( namcos22_tilemapattr_r )
+READ32_HANDLER(namcos22_tilemapattr_r)
 {
 	return (tilemapattr_word_r(offset * 2) << 16) | tilemapattr_word_r(offset * 2 + 1);
 }
 
-WRITE32_HANDLER( namcos22_tilemapattr_w )
+WRITE32_HANDLER(namcos22_tilemapattr_w)
 {
 	if ((mem_mask & 0xffff0000) != 0xffff0000)
 		tilemapattr_word_w(offset * 2, data >> 16, mem_mask >> 16);
@@ -2112,23 +1978,21 @@ static void prepare_text_tilemap(void)
 static void draw_text_tilemap(int band, int nbands, int prio, int primask)
 {
 	const int scroll_y = text_scroll_y;
-	const UINT32 *textram = &namcos22_cgram[0x1e000 / 4];
+	const UINT32* textram = &namcos22_cgram[0x1e000 / 4];
 	int y;
 
-	for (y = 0; y < SCREEN_H; y++)
-	{
+	for (y = 0; y < SCREEN_H; y++) {
 		int ty = (y + scroll_y) & 0x3ff;
 		int sx = text_rowx[ty];
-		UINT16 *dst = mix_bitmap + y * SCREEN_W;
-		UINT8 *pri = primap + y * SCREEN_W;
+		UINT16* dst = mix_bitmap + y * SCREEN_W;
+		UINT8* pri = primap + y * SCREEN_W;
 		int x = 0;
 
 		if (!ROW_OWNED(y, band, nbands))
 			continue;
 		text_row_used[y] = 0;
 
-		while (x < SCREEN_W)
-		{
+		while (x < SCREEN_W) {
 			int tx = (x + sx) & 0x3ff;
 			int tile_index = (ty >> 4) * 64 + (tx >> 4);
 			UINT16 data = NTHWORD32(textram, tile_index);
@@ -2137,25 +2001,22 @@ static void draw_text_tilemap(int band, int nbands, int prio, int primask)
 			int flipx = (data >> 10) & 1;
 			int flipy = (data >> 11) & 1;
 			int row = flipy ? 15 - (ty & 15) : (ty & 15);
-			const UINT32 *rowdata = &namcos22_cgram[code * 32 + row * 2];
+			const UINT32* rowdata = &namcos22_cgram[code * 32 + row * 2];
 			int pal = text_palbase + color * 16;
 			int px = tx & 15;
 			int n = 16 - px;
 
 			if (n > SCREEN_W - x)
 				n = SCREEN_W - x;
-			if ((rowdata[0] & rowdata[1]) == 0xffffffff)
-			{
-				x += n;		/* all pens 0xf: transparent */
+			if ((rowdata[0] & rowdata[1]) == 0xffffffff) {
+				x += n; /* all pens 0xf: transparent */
 				continue;
 			}
 			text_row_used[y] = 1;
-			for (; n > 0; n--, px++, x++)
-			{
+			for (; n > 0; n--, px++, x++) {
 				int cx = flipx ? 15 - px : px;
 				int pix = (rowdata[cx >> 3] >> (28 - 4 * (cx & 7))) & 0xf;
-				if (pix != 0xf)
-				{
+				if (pix != 0xf) {
 					dst[x] = pal + pix;
 					pri[x] = (pri[x] & primask) | prio;
 				}
@@ -2164,12 +2025,10 @@ static void draw_text_tilemap(int band, int nbands, int prio, int primask)
 	}
 }
 
-
-READ32_HANDLER( namcos22s_spotram_r )
+READ32_HANDLER(namcos22s_spotram_r)
 {
 	/* 0x860004: read data */
-	if (offset == 1 && !(mem_mask & 0xffff0000))
-	{
+	if (offset == 1 && !(mem_mask & 0xffff0000)) {
 		UINT16 ret = spotram[(spotram_address >> 1) & 0x7ff];
 		spotram_address += 2;
 		return ret << 16;
@@ -2177,32 +2036,30 @@ READ32_HANDLER( namcos22s_spotram_r )
 	return 0;
 }
 
-WRITE32_HANDLER( namcos22s_spotram_w )
+WRITE32_HANDLER(namcos22s_spotram_w)
 {
 	int word;
-	for (word = 0; word < 2; word++)
-	{
+	for (word = 0; word < 2; word++) {
 		UINT16 keep = (word == 0) ? (mem_mask >> 16) : (mem_mask & 0xffff);
 		UINT16 d = (word == 0) ? (data >> 16) : (data & 0xffff);
 		if (keep == 0xffff)
 			continue;
-		switch (offset * 2 + word)
-		{
-			case 0:	/* set address */
-				spotram_address = (spotram_address & keep) | (d & ~keep);
-				break;
-			case 1:	/* write */
-				spotram[(spotram_address >> 1) & 0x7ff] = (spotram[(spotram_address >> 1) & 0x7ff] & keep) | (d & ~keep);
-				spotram_address += 2;
-				break;
-			case 3:	/* enable */
-				spotram_enable = (spotram_enable & keep) | (d & ~keep);
-				break;
+		switch (offset * 2 + word) {
+		case 0 : /* set address */
+			spotram_address = (spotram_address & keep) | (d & ~keep);
+			break;
+		case 1 : /* write */
+			spotram[(spotram_address >> 1) & 0x7ff] = (spotram[(spotram_address >> 1) & 0x7ff] & keep) | (d & ~keep);
+			spotram_address += 2;
+			break;
+		case 3 : /* enable */
+			spotram_enable = (spotram_enable & keep) | (d & ~keep);
+			break;
 		}
 	}
 }
 
-WRITE32_HANDLER( namcos22s_chipselect_w )
+WRITE32_HANDLER(namcos22s_chipselect_w)
 {
 	if (!(mem_mask & 0x00ff0000))
 		chipselect = data >> 16;
@@ -2210,7 +2067,7 @@ WRITE32_HANDLER( namcos22s_chipselect_w )
 		chipselect = data >> 24;
 }
 
-WRITE32_HANDLER( namcos22_paletteram_w )
+WRITE32_HANDLER(namcos22_paletteram_w)
 {
 	UINT32 prev = namcos22_paletteram[offset];
 	COMBINE_DATA(&namcos22_paletteram[offset]);
@@ -2221,12 +2078,9 @@ WRITE32_HANDLER( namcos22_paletteram_w )
 static void update_palette(void)
 {
 	int i, j;
-	for (i = 0; i < 0x8000 / 4; i++)
-	{
-		if (dirtypal[i])
-		{
-			for (j = 0; j < 4; j++)
-			{
+	for (i = 0; i < 0x8000 / 4; i++) {
+		if (dirtypal[i]) {
+			for (j = 0; j < 4; j++) {
 				int which = i * 4 + j;
 				int r = NTHBYTE32(namcos22_paletteram, which + 0x00000);
 				int g = NTHBYTE32(namcos22_paletteram, which + 0x08000);
@@ -2243,8 +2097,7 @@ static void czattr_word_w(int offset, UINT16 data, UINT16 keep)
 	UINT16 prev = czattr[offset];
 	czattr[offset] = (czattr[offset] & keep) | (data & ~keep);
 
-	if (offset == 4)
-	{
+	if (offset == 4) {
 		/* invalidate if the compare function changed */
 		UINT16 changed = prev ^ czattr[offset];
 		int bank;
@@ -2253,12 +2106,12 @@ static void czattr_word_w(int offset, UINT16 data, UINT16 keep)
 	}
 }
 
-READ32_HANDLER( namcos22s_czattr_r )
+READ32_HANDLER(namcos22s_czattr_r)
 {
 	return (czattr[offset * 2] << 16) | czattr[offset * 2 + 1];
 }
 
-WRITE32_HANDLER( namcos22s_czattr_w )
+WRITE32_HANDLER(namcos22s_czattr_w)
 {
 	if ((mem_mask & 0xffff0000) != 0xffff0000)
 		czattr_word_w(offset * 2, data >> 16, mem_mask >> 16);
@@ -2266,14 +2119,12 @@ WRITE32_HANDLER( namcos22s_czattr_w )
 		czattr_word_w(offset * 2 + 1, data & 0xffff, mem_mask & 0xffff);
 }
 
-WRITE32_HANDLER( namcos22s_czram_w )
+WRITE32_HANDLER(namcos22s_czram_w)
 {
 	int bank;
-	for (bank = 0; bank < 4; bank++)
-	{
+	for (bank = 0; bank < 4; bank++) {
 		/* write enable bit */
-		if (~czattr[4] >> (bank * 4) & 1)
-		{
+		if (~czattr[4] >> (bank * 4) & 1) {
 			UINT32 prev = (banked_czram[bank][offset * 2] << 16) | banked_czram[bank][offset * 2 + 1];
 			UINT32 temp = prev;
 			COMBINE_DATA(&temp);
@@ -2284,7 +2135,7 @@ WRITE32_HANDLER( namcos22s_czram_w )
 	}
 }
 
-READ32_HANDLER( namcos22s_czram_r )
+READ32_HANDLER(namcos22s_czram_r)
 {
 	int bank = czattr[5] & 3;
 	return (banked_czram[bank][offset * 2] << 16) | banked_czram[bank][offset * 2 + 1];
@@ -2293,11 +2144,9 @@ READ32_HANDLER( namcos22s_czram_r )
 static void recalc_czram_tables(void)
 {
 	int bank;
-	for (bank = 0; bank < 4; bank++)
-	{
+	for (bank = 0; bank < 4; bank++) {
 		/* the SS22 czram is a big compare table: make it a lookup table */
-		if (cz_was_written[bank])
-		{
+		if (cz_was_written[bank]) {
 			int reverse = (czattr[4] >> (bank * 4) & 2) ? 0xff : 0;
 			int small_val = 0x2000;
 			int small_offset = reverse;
@@ -2306,8 +2155,7 @@ static void recalc_czram_tables(void)
 			int prev = 0;
 			int i, j;
 
-			for (i = 0; i < 0x100; i++)
-			{
+			for (i = 0; i < 0x100; i++) {
 				int factor = i ^ reverse;
 				int val = banked_czram[bank][factor];
 				int start = prev;
@@ -2315,8 +2163,7 @@ static void recalc_czram_tables(void)
 				if (val > 0x2000) val = 0x2000;
 				end = val;
 
-				if (i > 0)
-				{
+				if (i > 0) {
 					/* discard if the compare function doesn't match */
 					if (start >= end)
 						continue;
@@ -2324,13 +2171,11 @@ static void recalc_czram_tables(void)
 						recalc_czram[bank][j] = factor;
 				}
 
-				if (val < small_val)
-				{
+				if (val < small_val) {
 					small_val = val;
 					small_offset = factor;
 				}
-				if (val > large_val)
-				{
+				if (val > large_val) {
 					large_val = val;
 					large_offset = factor;
 				}
@@ -2349,41 +2194,37 @@ static void recalc_czram_tables(void)
 
 static void update_mixer(void)
 {
-	const UINT32 *m = namcos22_mixer;
+	const UINT32* m = namcos22_mixer;
 
-	if (namcos22_is_ss22)
-	{
-		poly_fade_r        = NTHBYTE32(m, 0x00);
-		poly_fade_g        = NTHBYTE32(m, 0x01);
-		poly_fade_b        = NTHBYTE32(m, 0x02);
-		fog_r              = NTHBYTE32(m, 0x05);
-		fog_g              = NTHBYTE32(m, 0x06);
-		fog_b              = NTHBYTE32(m, 0x07);
-		spot_factor        = (NTHBYTE32(m, 0x0e) << 8) | NTHBYTE32(m, 0x0d);
-		poly_alpha_color   = NTHBYTE32(m, 0x0f);
-		poly_alpha_pen     = NTHBYTE32(m, 0x10);
-		poly_alpha_factor  = NTHBYTE32(m, 0x11);
-		screen_fade_r      = NTHBYTE32(m, 0x16);
-		screen_fade_g      = NTHBYTE32(m, 0x17);
-		screen_fade_b      = NTHBYTE32(m, 0x18);
+	if (namcos22_is_ss22) {
+		poly_fade_r = NTHBYTE32(m, 0x00);
+		poly_fade_g = NTHBYTE32(m, 0x01);
+		poly_fade_b = NTHBYTE32(m, 0x02);
+		fog_r = NTHBYTE32(m, 0x05);
+		fog_g = NTHBYTE32(m, 0x06);
+		fog_b = NTHBYTE32(m, 0x07);
+		spot_factor = (NTHBYTE32(m, 0x0e) << 8) | NTHBYTE32(m, 0x0d);
+		poly_alpha_color = NTHBYTE32(m, 0x0f);
+		poly_alpha_pen = NTHBYTE32(m, 0x10);
+		poly_alpha_factor = NTHBYTE32(m, 0x11);
+		screen_fade_r = NTHBYTE32(m, 0x16);
+		screen_fade_g = NTHBYTE32(m, 0x17);
+		screen_fade_b = NTHBYTE32(m, 0x18);
 		screen_fade_factor = NTHBYTE32(m, 0x19);
-		mixer_flags        = NTHBYTE32(m, 0x1a);
-		text_palbase       = (NTHBYTE32(m, 0x1b) << 8) & 0x7f00;
+		mixer_flags = NTHBYTE32(m, 0x1a);
+		text_palbase = (NTHBYTE32(m, 0x1b) << 8) & 0x7f00;
 
 		poly_fade_enabled = (m[0] & 0xffffff00) != 0xffffff00;
-	}
-	else
-	{
+	} else {
 		int i;
-		mixer_flags   = (NTHBYTE32(m, 0x00) << 8) | NTHBYTE32(m, 0x01);
-		bg_palbase    = (NTHBYTE32(m, 0x04) << 8) & 0x7f00;
-		text_palbase  = (NTHBYTE32(m, 0x07) << 8) & 0x7f00;
+		mixer_flags = (NTHBYTE32(m, 0x00) << 8) | NTHBYTE32(m, 0x01);
+		bg_palbase = (NTHBYTE32(m, 0x04) << 8) & 0x7f00;
+		text_palbase = (NTHBYTE32(m, 0x07) << 8) & 0x7f00;
 		screen_fade_r = (NTHBYTE32(m, 0x11) << 8) | NTHBYTE32(m, 0x12);
 		screen_fade_g = (NTHBYTE32(m, 0x13) << 8) | NTHBYTE32(m, 0x14);
 		screen_fade_b = (NTHBYTE32(m, 0x15) << 8) | NTHBYTE32(m, 0x16);
 		fog_colormask = m[0x84 / 4];
-		for (i = 0; i < 4; i++)
-		{
+		for (i = 0; i < 4; i++) {
 			fog_r_per_cztype[i] = NTHBYTE32(m, 0x0100 + i);
 			fog_g_per_cztype[i] = NTHBYTE32(m, 0x0180 + i);
 			fog_b_per_cztype[i] = NTHBYTE32(m, 0x0200 + i);
@@ -2395,8 +2236,8 @@ static void namcos22s_mix_text_layer(int band, int nbands, int prival)
 {
 	int alpha_check12 = NTHBYTE32(namcos22_mixer, 0x12);
 	int alpha_check13 = NTHBYTE32(namcos22_mixer, 0x13);
-	int alpha_mask    = NTHBYTE32(namcos22_mixer, 0x14) & 0xf;
-	int alpha_factor  = NTHBYTE32(namcos22_mixer, 0x15);
+	int alpha_mask = NTHBYTE32(namcos22_mixer, 0x14) & 0xf;
+	int alpha_factor = NTHBYTE32(namcos22_mixer, 0x15);
 	int spot_enabled = (spotram_enable & 1) && (chipselect & 0xc000);
 	int spot_fac = (spot_factor < 0x100) ? 0 : spot_factor & 0xff;
 	int spot_palbase = (text_palbase >> 8) & 3;
@@ -2404,23 +2245,20 @@ static void namcos22s_mix_text_layer(int band, int nbands, int prival)
 	int fade_factor = 0xff - screen_fade_factor;
 	int x, y;
 
-	for (y = 0; y < SCREEN_H; y++)
-	{
-		const UINT16 *src = mix_bitmap + y * SCREEN_W;
-		UINT32 *dest = frame + y * SCREEN_W;
-		const UINT8 *pri = primap + y * SCREEN_W;
+	for (y = 0; y < SCREEN_H; y++) {
+		const UINT16* src = mix_bitmap + y * SCREEN_W;
+		UINT32* dest = frame + y * SCREEN_W;
+		const UINT8* pri = primap + y * SCREEN_W;
 		if (!text_row_used[y] || !ROW_OWNED(y, band, nbands))
 			continue;
-		for (x = 0; x < SCREEN_W; x++)
-		{
+		for (x = 0; x < SCREEN_W; x++) {
 			int pen = 0, r, g, b;
 			UINT32 c;
 
 			if (pri[x] != prival)
 				continue;
 
-			if (spot_enabled)
-			{
+			if (spot_enabled) {
 				pen = spotram[((src[x] << 2) | spot_palbase) & 0x3ff] & 0xff;
 				if (pen < 0x80)
 					c = pens[pen | text_palbase];
@@ -2428,23 +2266,18 @@ static void namcos22s_mix_text_layer(int band, int nbands, int prival)
 					continue;
 				else
 					c = 0;
-			}
-			else
-			{
+			} else {
 				c = pens[src[x]];
 				pen = src[x] & 0xff;
 			}
 			r = RGB_R(c); g = RGB_G(c); b = RGB_B(c);
 
-			if (spot_enabled && pen >= 0x80)
-			{
+			if (spot_enabled && pen >= 0x80) {
 				/* spot pen becomes brightness factor */
 				int factor = (spot_fac * (pen & 0x7f)) >> 7;
 				r = RGB_R(dest[x]); g = RGB_G(dest[x]); b = RGB_B(dest[x]);
 				SCALE_IMM_CLAMP(r, g, b, 0x100 - factor);
-			}
-			else
-			{
+			} else {
 				if (fade_enabled)
 					BLEND(r, g, b, screen_fade_r, screen_fade_g, screen_fade_b, fade_factor);
 
@@ -2457,78 +2290,67 @@ static void namcos22s_mix_text_layer(int band, int nbands, int prival)
 	}
 }
 
-
 /**
  * System 22: text layer over the scene, shadow pens, global fade and the gamma PROMs
  */
-static void namcos22_mix_text_layer(int band, int nbands, mame_bitmap *bitmap, const rectangle *cliprect)
+static void namcos22_mix_text_layer(int band, int nbands, mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int fade_enabled = (screen_fade_r != 0x100 || screen_fade_g != 0x100 || screen_fade_b != 0x100);
 	UINT32 fade_r_add = (screen_fade_r > 0x100) ? (1 << 16) : 0;
 	UINT32 fade_g_add = (screen_fade_g > 0x100) ? (1 << 8) : 0;
 	UINT32 fade_b_add = (screen_fade_b > 0x100) ? 1 : 0;
 	int fade_white = fade_r_add || fade_g_add || fade_b_add;
-	int shadow_enabled = (mixer_flags >> 8) & 1;	/* ridgerac is the only game not using shadow */
+	int shadow_enabled = (mixer_flags >> 8) & 1; /* ridgerac is the only game not using shadow */
 	int mix_r[3], mix_g[3], mix_b[3];
-	UINT32 *rl = gamma_lut[0], *gl = gamma_lut[1], *bl = gamma_lut[2];
+	UINT32* rl = gamma_lut[0], * gl = gamma_lut[1], * bl = gamma_lut[2];
 	int i, x, y;
 
-	for (i = 0; i < 3; i++)
-	{
+	for (i = 0; i < 3; i++) {
 		mix_r[i] = NTHBYTE32(namcos22_mixer, 0x08 + i * 3);
 		mix_g[i] = NTHBYTE32(namcos22_mixer, 0x09 + i * 3);
 		mix_b[i] = NTHBYTE32(namcos22_mixer, 0x0a + i * 3);
 	}
 
-	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-	{
-		const UINT16 *src = mix_bitmap + y * SCREEN_W;
-		const UINT8 *pri = primap + y * SCREEN_W;
-		const UINT32 *fr = frame + y * SCREEN_W;
-		UINT32 *dest = (UINT32 *)bitmap->line[y];
+	for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
+		const UINT16* src = mix_bitmap + y * SCREEN_W;
+		const UINT8* pri = primap + y * SCREEN_W;
+		const UINT32* fr = frame + y * SCREEN_W;
+		UINT32* dest = (UINT32*)bitmap->line[y];
 
 		if (!ROW_OWNED(y, band, nbands))
 			continue;
 
-		if (!fade_enabled && !text_row_used[y])
-		{
+		if (!fade_enabled && !text_row_used[y]) {
 			/* no text on this row: gamma only */
-			const UINT32 *rp = rl, *gp = gl, *bp = bl;
-			const UINT32 *s_ = fr + cliprect->min_x;
-			UINT32 *d_ = dest + cliprect->min_x;
+			const UINT32* rp = rl, * gp = gl, * bp = bl;
+			const UINT32* s_ = fr + cliprect->min_x;
+			UINT32* d_ = dest + cliprect->min_x;
 			int n;
-			for (n = cliprect->max_x - cliprect->min_x + 1; n > 0; n--)
-			{
+			for (n = cliprect->max_x - cliprect->min_x + 1; n > 0; n--) {
 				UINT32 rgb = *s_++;
 				*d_++ = rp[(rgb >> 16) & 0xff] | gp[(rgb >> 8) & 0xff] | bp[rgb & 0xff];
 			}
 			continue;
 		}
 
-		for (x = cliprect->min_x; x <= cliprect->max_x; x++)
-		{
+		for (x = cliprect->min_x; x <= cliprect->max_x; x++) {
 			UINT32 pixel = fr[x];
 
 			/* skip if transparent or under poly */
-			if (pri[x] == 2)
-			{
+			if (pri[x] == 2) {
 				int pen = src[x] & 0xff;
-				if (shadow_enabled && pen >= 0xfc && pen <= 0xfe)
-				{
+				if (shadow_enabled && pen >= 0xfc && pen <= 0xfe) {
 					int r = RGB_R(pixel), g = RGB_G(pixel), b = RGB_B(pixel);
 					SCALE_CLAMP(r, g, b, mix_r[pen - 0xfc], mix_g[pen - 0xfc], mix_b[pen - 0xfc]);
 					pixel = TO_RGB(r, g, b);
-				}
-				else
+				} else
 					pixel = pens[src[x]];
 			}
 
 			/* global fade */
-			if (fade_enabled)
-			{
+			if (fade_enabled) {
 				int r, g, b;
-				if (fade_white)
-				{
+				if (fade_white) {
 					/* blacks must be able to scale up */
 					if (!(pixel & 0xff0000)) pixel += fade_r_add;
 					if (!(pixel & 0x00ff00)) pixel += fade_g_add;
@@ -2557,8 +2379,8 @@ static void namcos22_video_stop(void);
 static int namcos22_common_video_start(void)
 {
 	add_exit_callback(namcos22_video_stop);
-	const UINT8 *tmap = memory_region(REGION_GFX3);
-	const UINT8 *packed;
+	const UINT8* tmap = memory_region(REGION_GFX3);
+	const UINT8* packed;
 	int i, attr, y, x;
 
 	pens = auto_malloc(0x8000 * sizeof(UINT32));
@@ -2583,8 +2405,7 @@ static int namcos22_common_video_start(void)
 	for (i = 0; i < 0x100000; i++)
 		texture_tilemap[i] = tmap[i * 2] | (tmap[i * 2 + 1] << 8);
 	packed = tmap + 0x200000;
-	for (i = 0; i < 0x80000; i++)
-	{
+	for (i = 0; i < 0x80000; i++) {
 		texture_tileattr[i * 2] = packed[i] >> 4;
 		texture_tileattr[i * 2 + 1] = packed[i] & 0xf;
 	}
@@ -2592,29 +2413,28 @@ static int namcos22_common_video_start(void)
 
 	for (attr = 0; attr < 16; attr++)
 		for (y = 0; y < 16; y++)
-			for (x = 0; x < 16; x++)
-			{
+			for (x = 0; x < 16; x++) {
 				int ix = x, iy = y;
 				if (attr & 4) ix = 15 - ix;
 				if (attr & 2) iy = 15 - iy;
-				if (attr & 8) { int temp = ix; ix = iy; iy = temp; }
+				if (attr & 8) {
+					int temp = ix; ix = iy; iy = temp;
+				}
 				texture_ayx_to_pixel[(attr << 8) | (y << 4) | x] = (iy << 4) | ix;
 			}
 
 	/* System 22 specific */
-	switch (namcos22_gametype)
-	{
-		case NAMCOS22_RIDGE_RACER:
-		case NAMCOS22_RIDGE_RACER2:
-		case NAMCOS22_ACE_DRIVER:
-		case NAMCOS22_CYBER_COMMANDO:
-			for (i = 0; i < 0x100000; i++)
-			{
-				int tile = texture_tilemap[i];
-				if (~texture_tileattr[i] & 1)
-					texture_tilemap[i] = (tile & 0x3fff) | 0x8000;
-			}
-			break;
+	switch (namcos22_gametype) {
+	case NAMCOS22_RIDGE_RACER :
+	case NAMCOS22_RIDGE_RACER2 :
+	case NAMCOS22_ACE_DRIVER :
+	case NAMCOS22_CYBER_COMMANDO :
+		for (i = 0; i < 0x100000; i++) {
+			int tile = texture_tilemap[i];
+			if (~texture_tileattr[i] & 1)
+				texture_tilemap[i] = (tile & 0x3fff) | 0x8000;
+		}
+		break;
 	}
 
 	texture_tile32 = auto_malloc(0x100000 * sizeof(UINT32));
@@ -2652,7 +2472,7 @@ static int namcos22_common_video_start(void)
 	return 0;
 }
 
-VIDEO_START( namcos22s )
+VIDEO_START(namcos22s)
 {
 	int bank;
 
@@ -2667,8 +2487,7 @@ VIDEO_START( namcos22s )
 		return 1;
 	memset(spotram, 0, 0x800 * sizeof(UINT16));
 
-	for (bank = 0; bank < 4; bank++)
-	{
+	for (bank = 0; bank < 4; bank++) {
 		banked_czram[bank] = auto_malloc(0x100 * sizeof(UINT16));
 		recalc_czram[bank] = auto_malloc(0x2000);
 		if (!banked_czram[bank] || !recalc_czram[bank])
@@ -2693,10 +2512,9 @@ VIDEO_START( namcos22s )
  * thread, or several with the "Threaded Video" option) draws its rows from
  * the background to the screen bitmap
  */
-static struct
-{
-	mame_bitmap *bitmap;
-	const rectangle *cliprect;
+static struct {
+	mame_bitmap* bitmap;
+	const rectangle* cliprect;
 	UINT32 bg;
 	int layer;
 	int gamma_identity;
@@ -2707,16 +2525,14 @@ static void ss22_frame_rows(int band, int nbands)
 	int x, y;
 
 	for (y = 0; y < SCREEN_H; y++)
-		if (ROW_OWNED(y, band, nbands))
-		{
-			UINT32 *f = frame + y * SCREEN_W;
+		if (ROW_OWNED(y, band, nbands)) {
+			UINT32* f = frame + y * SCREEN_W;
 			for (x = 0; x < SCREEN_W; x++)
 				f[x] = fj.bg;
 			memset(primap + y * SCREEN_W, 0, SCREEN_W);
 		}
 
-	if (fj.layer & 4)
-	{
+	if (fj.layer & 4) {
 		draw_text_tilemap(band, nbands, 4, 4);
 		namcos22s_mix_text_layer(band, nbands, 4);
 	}
@@ -2726,14 +2542,13 @@ static void ss22_frame_rows(int band, int nbands)
 
 	/* gamma, to the screen */
 	{
-		const rectangle *cliprect = fj.cliprect;
+		const rectangle* cliprect = fj.cliprect;
 		const int minx = cliprect->min_x, w = cliprect->max_x - cliprect->min_x + 1;
-		const UINT32 *rp = gamma_lut[0], *gp = gamma_lut[1], *bp = gamma_lut[2];
+		const UINT32* rp = gamma_lut[0], * gp = gamma_lut[1], * bp = gamma_lut[2];
 
-		for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-		{
-			const UINT32 *src = frame + y * SCREEN_W + minx;
-			UINT32 *dst = (UINT32 *)fj.bitmap->line[y] + minx;
+		for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
+			const UINT32* src = frame + y * SCREEN_W + minx;
+			UINT32* dst = (UINT32*)fj.bitmap->line[y] + minx;
 			int n;
 
 			if (!ROW_OWNED(y, band, nbands))
@@ -2741,8 +2556,7 @@ static void ss22_frame_rows(int band, int nbands)
 			if (fj.gamma_identity)
 				memcpy(dst, src, w * sizeof(UINT32));
 			else
-				for (n = w; n > 0; n--)
-				{
+				for (n = w; n > 0; n--) {
 					UINT32 rgb = *src++;
 					*dst++ = rp[(rgb >> 16) & 0xff] | gp[(rgb >> 8) & 0xff] | bp[rgb & 0xff];
 				}
@@ -2755,9 +2569,8 @@ static void s22_frame_rows(int band, int nbands)
 	int x, y;
 
 	for (y = 0; y < SCREEN_H; y++)
-		if (ROW_OWNED(y, band, nbands))
-		{
-			UINT32 *f = frame + y * SCREEN_W;
+		if (ROW_OWNED(y, band, nbands)) {
+			UINT32* f = frame + y * SCREEN_W;
 			for (x = 0; x < SCREEN_W; x++)
 				f[x] = fj.bg;
 			memset(primap + y * SCREEN_W, 0, SCREEN_W);
@@ -2769,10 +2582,10 @@ static void s22_frame_rows(int band, int nbands)
 	namcos22_mix_text_layer(band, nbands, fj.bitmap, fj.cliprect);
 }
 
-VIDEO_UPDATE( namcos22s )
+VIDEO_UPDATE(namcos22s)
 {
 	int bg_r, bg_g, bg_b, x;
-	const UINT32 *m = namcos22_mixer;
+	const UINT32* m = namcos22_mixer;
 
 	render_frame_active();
 	update_mixer();
@@ -2789,8 +2602,7 @@ VIDEO_UPDATE( namcos22s )
 
 	/* gamma */
 	fj.gamma_identity = 1;
-	for (x = 0; x < 256; x++)
-	{
+	for (x = 0; x < 256; x++) {
 		gamma_lut[0][x] = NTHBYTE32(m, 0x100 + x) << 16;
 		gamma_lut[1][x] = NTHBYTE32(m, 0x200 + x) << 8;
 		gamma_lut[2][x] = NTHBYTE32(m, 0x300 + x);
@@ -2810,7 +2622,7 @@ VIDEO_UPDATE( namcos22s )
 	namcos22_draw_crosshairs(bitmap, cliprect);
 }
 
-VIDEO_START( namcos22 )
+VIDEO_START(namcos22)
 {
 	if (namcos22_common_video_start())
 		return 1;
@@ -2820,7 +2632,7 @@ VIDEO_START( namcos22 )
 	return 0;
 }
 
-VIDEO_UPDATE( namcos22 )
+VIDEO_UPDATE(namcos22)
 {
 	int i;
 
@@ -2829,8 +2641,7 @@ VIDEO_UPDATE( namcos22 )
 	update_palette();
 
 	fj.bg = pens[bg_palbase | 0xff];
-	for (i = 0; i < 256; i++)
-	{
+	for (i = 0; i < 256; i++) {
 		gamma_lut[0][i] = namcos22_gamma_proms[0x000 + i] << 16;
 		gamma_lut[1][i] = namcos22_gamma_proms[0x100 + i] << 8;
 		gamma_lut[2][i] = namcos22_gamma_proms[0x200 + i];
@@ -2847,8 +2658,7 @@ static void namcos22_video_stop(void)
 {
 	{
 		int i;
-		for (i = 0; i < node_chunk_count; i++)
-		{
+		for (i = 0; i < node_chunk_count; i++) {
 			free(node_chunks[i]);
 			node_chunks[i] = NULL;
 		}
@@ -2856,3 +2666,4 @@ static void namcos22_video_stop(void)
 		node_used = 0;
 	}
 }
+

@@ -4,9 +4,9 @@
  * Midway/Williams Audio Boards
  */
 
-MACHINE_DRIVER_EXTERN( williams_cvsd_sound );
-MACHINE_DRIVER_EXTERN( williams_adpcm_sound );
-MACHINE_DRIVER_EXTERN( williams_narc_sound );
+MACHINE_DRIVER_EXTERN(williams_cvsd_sound);
+MACHINE_DRIVER_EXTERN(williams_adpcm_sound);
+MACHINE_DRIVER_EXTERN(williams_narc_sound);
 
 void williams_cvsd_init(int pianum);
 void williams_cvsd_data_w(int data);

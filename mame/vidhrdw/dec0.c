@@ -91,76 +91,75 @@
 #include "driver.h"
 #include "includes/dec0.h"
 
-static tilemap *pf1_tilemap_0,*pf1_tilemap_1,*pf1_tilemap_2;
-static tilemap *pf2_tilemap_0,*pf2_tilemap_1,*pf2_tilemap_2;
-static tilemap *pf3_tilemap_0,*pf3_tilemap_1,*pf3_tilemap_2;
+static tilemap* pf1_tilemap_0, * pf1_tilemap_1, * pf1_tilemap_2;
+static tilemap* pf2_tilemap_0, * pf2_tilemap_1, * pf2_tilemap_2;
+static tilemap* pf3_tilemap_0, * pf3_tilemap_1, * pf3_tilemap_2;
 
-UINT16 *dec0_pf1_data,*dec0_pf2_data,*dec0_pf3_data;
-UINT16 *dec0_pf1_rowscroll,*dec0_pf2_rowscroll,*dec0_pf3_rowscroll;
-UINT16 *dec0_pf1_colscroll,*dec0_pf2_colscroll,*dec0_pf3_colscroll;
+UINT16* dec0_pf1_data, * dec0_pf2_data, * dec0_pf3_data;
+UINT16* dec0_pf1_rowscroll, * dec0_pf2_rowscroll, * dec0_pf3_rowscroll;
+UINT16* dec0_pf1_colscroll, * dec0_pf2_colscroll, * dec0_pf3_colscroll;
 static UINT16 dec0_pf1_control_0[4];
 static UINT16 dec0_pf1_control_1[4];
 static UINT16 dec0_pf2_control_0[4];
 static UINT16 dec0_pf2_control_1[4];
 static UINT16 dec0_pf3_control_0[4];
 static UINT16 dec0_pf3_control_1[4];
-static UINT16 *dec0_spriteram;
+static UINT16* dec0_spriteram;
 static UINT16 dec0_pri;
 static int bandit_video;
-static tilemap *bandit_pf2_column, *bandit_pf3_column;
+static tilemap* bandit_pf2_column, * bandit_pf3_column;
 
-WRITE16_HANDLER( dec0_update_sprites_w )
+WRITE16_HANDLER(dec0_update_sprites_w)
 {
-	memcpy(dec0_spriteram,spriteram16,0x800);
+	memcpy(dec0_spriteram, spriteram16, 0x800);
 }
 
 static void update_24bitcol(int offset)
 {
-	int r,g,b;
+	int r, g, b;
 
 	r = (paletteram16[offset] >> 0) & 0xff;
 	g = (paletteram16[offset] >> 8) & 0xff;
 	b = (paletteram16_2[offset] >> 0) & 0xff;
 
-	palette_set_color(offset,r,g,b);
+	palette_set_color(offset, r, g, b);
 }
 
-WRITE16_HANDLER( dec0_paletteram_rg_w )
+WRITE16_HANDLER(dec0_paletteram_rg_w)
 {
 	COMBINE_DATA(&paletteram16[offset]);
 	update_24bitcol(offset);
 }
 
-WRITE16_HANDLER( dec0_paletteram_b_w )
+WRITE16_HANDLER(dec0_paletteram_b_w)
 {
 	COMBINE_DATA(&paletteram16_2[offset]);
 	update_24bitcol(offset);
 }
 
-static void dec0_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect,int pri_mask,int pri_val)
+static void dec0_drawsprites(mame_bitmap* bitmap, const rectangle* cliprect, int pri_mask, int pri_val)
 {
 	int offs;
 
-	for (offs = 0;offs < 0x400;offs += 4)
-	{
-		int x,y,sprite,colour,multi,fx,fy,inc,flash,mult;
+	for (offs = 0; offs < 0x400; offs += 4) {
+		int x, y, sprite, colour, multi, fx, fy, inc, flash, mult;
 
 		y = dec0_spriteram[offs];
-		if ((y&0x8000) == 0) continue;
+		if ((y & 0x8000) == 0) continue;
 
-		x = dec0_spriteram[offs+2];
+		x = dec0_spriteram[offs + 2];
 		colour = x >> 12;
 		if ((colour & pri_mask) != pri_val) continue;
 
-		flash=x&0x800;
+		flash = x & 0x800;
 		if (flash && (cpu_getcurrentframe() & 1)) continue;
 
 		fx = y & 0x2000;
 		fy = y & 0x4000;
-		multi = (1 << ((y & 0x1800) >> 11)) - 1;	/* 1x, 2x, 4x, 8x height */
-											/* multi = 0   1   3   7 */
+		multi = (1 << ((y & 0x1800) >> 11)) - 1; /* 1x, 2x, 4x, 8x height */
+		/* multi = 0   1   3   7 */
 
-		sprite = dec0_spriteram[offs+1] & 0x0fff;
+		sprite = dec0_spriteram[offs + 1] & 0x0fff;
 
 		x = x & 0x01ff;
 		y = y & 0x01ff;
@@ -169,58 +168,55 @@ static void dec0_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect,int p
 		x = 240 - x;
 		y = 240 - y;
 
-		if (x>256) continue; /* Speedup */
+		if (x > 256) continue; /* Speedup */
 
 		sprite &= ~multi;
 		if (fy)
 			inc = -1;
-		else
-		{
+		else {
 			sprite += multi;
 			inc = 1;
 		}
 
 		if (flip_screen) {
-			y=240-y;
-			x=240-x;
-			if (fx) fx=0; else fx=1;
-			if (fy) fy=0; else fy=1;
-			mult=16;
-		}
-		else mult=-16;
+			y = 240 - y;
+			x = 240 - x;
+			if (fx) fx = 0; else fx = 1;
+			if (fy) fy = 0; else fy = 1;
+			mult = 16;
+		} else mult = -16;
 
-		while (multi >= 0)
-		{
-			drawgfx(bitmap,Machine->gfx[3],
-					sprite - multi * inc,
-					colour,
-					fx,fy,
-					x,y + mult * multi,
-					cliprect,TRANSPARENCY_PEN,0);
+		while (multi >= 0) {
+			drawgfx(bitmap, Machine->gfx[3],
+				sprite - multi * inc,
+				colour,
+				fx, fy,
+				x, y + mult * multi,
+				cliprect, TRANSPARENCY_PEN, 0);
 
 			multi--;
 		}
 	}
 }
 
-static void custom_tilemap_draw(mame_bitmap *bitmap,
-								const rectangle *cliprect,
-								tilemap *tilemap_ptr,
-								const UINT16 *rowscroll_ptr,
-								const UINT16 *colscroll_ptr,
-								const UINT16 *control0,
-								const UINT16 *control1,
-								int flags)
+static void custom_tilemap_draw(mame_bitmap* bitmap,
+	const rectangle* cliprect,
+	tilemap* tilemap_ptr,
+	const UINT16* rowscroll_ptr,
+	const UINT16* colscroll_ptr,
+	const UINT16* control0,
+	const UINT16* control1,
+	int flags)
 {
-	const mame_bitmap *src_bitmap = tilemap_get_pixmap(tilemap_ptr);
+	const mame_bitmap* src_bitmap = tilemap_get_pixmap(tilemap_ptr);
 	int x, y, p;
-	int column_offset=0, src_x=0, src_y=0;
-	unsigned int scrollx=bandit_video && !(control0[0] & 2) ? -control1[0] - 0x100 : control1[0];
-	unsigned int scrolly=control1[1];
+	int column_offset = 0, src_x = 0, src_y = 0;
+	unsigned int scrollx = bandit_video && !(control0[0] & 2) ? -control1[0] - 0x100 : control1[0];
+	unsigned int scrolly = control1[1];
 	int width_mask = src_bitmap->width - 1;
 	int height_mask = src_bitmap->height - 1;
-	int row_scroll_enabled = (rowscroll_ptr && (control0[0]&0x4));
-	int col_scroll_enabled = (colscroll_ptr && (control0[0]&0x8));
+	int row_scroll_enabled = (rowscroll_ptr && (control0[0] & 0x4));
+	int col_scroll_enabled = (colscroll_ptr && (control0[0] & 0x8));
 
 	if (!src_bitmap)
 		return;
@@ -249,32 +245,28 @@ static void custom_tilemap_draw(mame_bitmap *bitmap,
 	else
 		src_y = scrolly;
 
-	for (y=0; y<=cliprect->max_y; y++) {
+	for (y = 0; y <= cliprect->max_y; y++) {
 		if (row_scroll_enabled)
-			src_x=scrollx + rowscroll_ptr[(src_y >> (control1[3]&0xf))&(0x1ff>>(control1[3]&0xf))];
+			src_x = scrollx + rowscroll_ptr[(src_y >> (control1[3] & 0xf)) & (0x1ff >> (control1[3] & 0xf))];
 		else
-			src_x=scrollx;
+			src_x = scrollx;
 
 		if (flip_screen)
-			src_x=(src_bitmap->width - 256) - src_x;
+			src_x = (src_bitmap->width - 256) - src_x;
 
-		for (x=0; x<=cliprect->max_x; x++) {
+		for (x = 0; x <= cliprect->max_x; x++) {
 			if (col_scroll_enabled)
-				column_offset=colscroll_ptr[((src_x >> 3) >> (control1[2]&0xf))&(0x3f>>(control1[2]&0xf))];
+				column_offset = colscroll_ptr[((src_x >> 3) >> (control1[2] & 0xf)) & (0x3f >> (control1[2] & 0xf))];
 
-			p = (((UINT16*)src_bitmap->line[(src_y + column_offset)&height_mask])[src_x&width_mask]);
+			p = (((UINT16*)src_bitmap->line[(src_y + column_offset) & height_mask])[src_x & width_mask]);
 
 			src_x++;
-			if ((flags&TILEMAP_IGNORE_TRANSPARENCY) || (p&0xf))
-			{
-				if( flags & TILEMAP_FRONT )
-				{
+			if ((flags & TILEMAP_IGNORE_TRANSPARENCY) || (p & 0xf)) {
+				if (flags & TILEMAP_FRONT) {
 					/* Top 8 pens of top 8 palettes only */
-					if ((p&0x88)==0x88)
+					if ((p & 0x88) == 0x88)
 						plot_pixel(bitmap, x, y, Machine->pens[p]);
-				}
-				else
-				{
+				} else {
 					plot_pixel(bitmap, x, y, Machine->pens[p]);
 				}
 			}
@@ -283,86 +275,87 @@ static void custom_tilemap_draw(mame_bitmap *bitmap,
 	}
 }
 
-static void dec0_pf1_draw(mame_bitmap *bitmap,const rectangle *cliprect,int flags)
+static void dec0_pf1_draw(mame_bitmap* bitmap, const rectangle* cliprect, int flags)
 {
-	switch (dec0_pf1_control_0[3]&0x3) {
-		case 0:	/* 4x1 */
-			custom_tilemap_draw(bitmap,cliprect,pf1_tilemap_0,dec0_pf1_rowscroll,dec0_pf1_colscroll,dec0_pf1_control_0,dec0_pf1_control_1,flags);
-			break;
-		case 1:	/* 2x2 */
-		default:
-			custom_tilemap_draw(bitmap,cliprect,pf1_tilemap_1,dec0_pf1_rowscroll,dec0_pf1_colscroll,dec0_pf1_control_0,dec0_pf1_control_1,flags);
-			break;
-		case 2:	/* 1x4 */
-			custom_tilemap_draw(bitmap,cliprect,pf1_tilemap_2,dec0_pf1_rowscroll,dec0_pf1_colscroll,dec0_pf1_control_0,dec0_pf1_control_1,flags);
-			break;
-	};
+	switch (dec0_pf1_control_0[3] & 0x3) {
+	case 0 : /* 4x1 */
+		custom_tilemap_draw(bitmap, cliprect, pf1_tilemap_0, dec0_pf1_rowscroll, dec0_pf1_colscroll, dec0_pf1_control_0, dec0_pf1_control_1, flags);
+		break;
+	case 1 : /* 2x2 */
+	default :
+		custom_tilemap_draw(bitmap, cliprect, pf1_tilemap_1, dec0_pf1_rowscroll, dec0_pf1_colscroll, dec0_pf1_control_0, dec0_pf1_control_1, flags);
+		break;
+	case 2 : /* 1x4 */
+		custom_tilemap_draw(bitmap, cliprect, pf1_tilemap_2, dec0_pf1_rowscroll, dec0_pf1_colscroll, dec0_pf1_control_0, dec0_pf1_control_1, flags);
+		break;
+	}
+	;
 }
 
-static void dec0_pf2_draw(mame_bitmap *bitmap,const rectangle *cliprect,int flags)
+static void dec0_pf2_draw(mame_bitmap* bitmap, const rectangle* cliprect, int flags)
 {
-	switch (dec0_pf2_control_0[3]&0x3) {
-		case 0:
-			if (bandit_video && !(dec0_pf2_control_0[0] & 2)) {
-				custom_tilemap_draw(bitmap,cliprect,bandit_pf2_column,dec0_pf2_rowscroll,dec0_pf2_colscroll,dec0_pf2_control_0,dec0_pf2_control_1,flags);
-				break;
-			}	/* 4x1 */
-			custom_tilemap_draw(bitmap,cliprect,pf2_tilemap_0,dec0_pf2_rowscroll,dec0_pf2_colscroll,dec0_pf2_control_0,dec0_pf2_control_1,flags);
+	switch (dec0_pf2_control_0[3] & 0x3) {
+	case 0 :
+		if (bandit_video && !(dec0_pf2_control_0[0] & 2)) {
+			custom_tilemap_draw(bitmap, cliprect, bandit_pf2_column, dec0_pf2_rowscroll, dec0_pf2_colscroll, dec0_pf2_control_0, dec0_pf2_control_1, flags);
 			break;
-		case 1:	/* 2x2 */
-		default:
-			custom_tilemap_draw(bitmap,cliprect,pf2_tilemap_1,dec0_pf2_rowscroll,dec0_pf2_colscroll,dec0_pf2_control_0,dec0_pf2_control_1,flags);
-			break;
-		case 2:	/* 1x4 */
-			custom_tilemap_draw(bitmap,cliprect,pf2_tilemap_2,dec0_pf2_rowscroll,dec0_pf2_colscroll,dec0_pf2_control_0,dec0_pf2_control_1,flags);
-			break;
-	};
+		} /* 4x1 */
+		custom_tilemap_draw(bitmap, cliprect, pf2_tilemap_0, dec0_pf2_rowscroll, dec0_pf2_colscroll, dec0_pf2_control_0, dec0_pf2_control_1, flags);
+		break;
+	case 1 : /* 2x2 */
+	default :
+		custom_tilemap_draw(bitmap, cliprect, pf2_tilemap_1, dec0_pf2_rowscroll, dec0_pf2_colscroll, dec0_pf2_control_0, dec0_pf2_control_1, flags);
+		break;
+	case 2 : /* 1x4 */
+		custom_tilemap_draw(bitmap, cliprect, pf2_tilemap_2, dec0_pf2_rowscroll, dec0_pf2_colscroll, dec0_pf2_control_0, dec0_pf2_control_1, flags);
+		break;
+	}
+	;
 }
 
-static void dec0_pf3_draw(mame_bitmap *bitmap,const rectangle *cliprect,int flags)
+static void dec0_pf3_draw(mame_bitmap* bitmap, const rectangle* cliprect, int flags)
 {
-	switch (dec0_pf3_control_0[3]&0x3) {
-		case 0:
-			if (bandit_video && !(dec0_pf3_control_0[0] & 2)) {
-				custom_tilemap_draw(bitmap,cliprect,bandit_pf3_column,dec0_pf3_rowscroll,dec0_pf3_colscroll,dec0_pf3_control_0,dec0_pf3_control_1,flags);
-				break;
-			}	/* 4x1 */
-			custom_tilemap_draw(bitmap,cliprect,pf3_tilemap_0,dec0_pf3_rowscroll,dec0_pf3_colscroll,dec0_pf3_control_0,dec0_pf3_control_1,flags);
+	switch (dec0_pf3_control_0[3] & 0x3) {
+	case 0 :
+		if (bandit_video && !(dec0_pf3_control_0[0] & 2)) {
+			custom_tilemap_draw(bitmap, cliprect, bandit_pf3_column, dec0_pf3_rowscroll, dec0_pf3_colscroll, dec0_pf3_control_0, dec0_pf3_control_1, flags);
 			break;
-		case 1:	/* 2x2 */
-		default:
-			custom_tilemap_draw(bitmap,cliprect,pf3_tilemap_1,dec0_pf3_rowscroll,dec0_pf3_colscroll,dec0_pf3_control_0,dec0_pf3_control_1,flags);
-			break;
-		case 2:	/* 1x4 */
-			custom_tilemap_draw(bitmap,cliprect,pf3_tilemap_2,dec0_pf3_rowscroll,dec0_pf3_colscroll,dec0_pf3_control_0,dec0_pf3_control_1,flags);
-			break;
-	};
+		} /* 4x1 */
+		custom_tilemap_draw(bitmap, cliprect, pf3_tilemap_0, dec0_pf3_rowscroll, dec0_pf3_colscroll, dec0_pf3_control_0, dec0_pf3_control_1, flags);
+		break;
+	case 1 : /* 2x2 */
+	default :
+		custom_tilemap_draw(bitmap, cliprect, pf3_tilemap_1, dec0_pf3_rowscroll, dec0_pf3_colscroll, dec0_pf3_control_0, dec0_pf3_control_1, flags);
+		break;
+	case 2 : /* 1x4 */
+		custom_tilemap_draw(bitmap, cliprect, pf3_tilemap_2, dec0_pf3_rowscroll, dec0_pf3_colscroll, dec0_pf3_control_0, dec0_pf3_control_1, flags);
+		break;
+	}
+	;
 }
 
-VIDEO_UPDATE( hbarrel )
+VIDEO_UPDATE(hbarrel)
 {
-	flip_screen_set(dec0_pf1_control_0[0]&0x80);
+	flip_screen_set(dec0_pf1_control_0[0] & 0x80);
 
-	dec0_pf3_draw(bitmap,cliprect,TILEMAP_IGNORE_TRANSPARENCY);
-	dec0_drawsprites(bitmap,cliprect,0x08,0x08);
-	dec0_pf2_draw(bitmap,cliprect,0);
+	dec0_pf3_draw(bitmap, cliprect, TILEMAP_IGNORE_TRANSPARENCY);
+	dec0_drawsprites(bitmap, cliprect, 0x08, 0x08);
+	dec0_pf2_draw(bitmap, cliprect, 0);
 
 	/* HB always keeps pf2 on top of pf3, no need explicitly support priority register */
 
-	dec0_drawsprites(bitmap,cliprect,0x08,0x00);
-	dec0_pf1_draw(bitmap,cliprect,0);
+	dec0_drawsprites(bitmap, cliprect, 0x08, 0x00);
+	dec0_pf1_draw(bitmap, cliprect, 0);
 }
 
-static void bandit_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect)
+static void bandit_drawsprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	struct bandit_sprite
-	{
+	struct bandit_sprite {
 		int code, colour, x, y, fx, fy, height, step, increment;
 	} sprites[0x100];
 	int offs = 0, count = 0;
 
-	while (offs < 0x400)
-	{
+	while (offs < 0x400) {
 		UINT16 attr = dec0_spriteram[offs];
 		UINT16 xpos = dec0_spriteram[offs + 2];
 		int height = 1 << ((attr >> 11) & 3);
@@ -371,8 +364,7 @@ static void bandit_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect)
 		int x = xpos & 0x1ff, y = attr & 0x1ff;
 		int step, column;
 
-		if (!(attr & 0x8000))
-		{
+		if (!(attr & 0x8000)) {
 			offs += 4;
 			continue;
 		}
@@ -380,21 +372,18 @@ static void bandit_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect)
 		if (y >= 256) y -= 512;
 		x = 240 - x;
 		y = 240 - y;
-		if (flip_screen)
-		{
+		if (flip_screen) {
 			x = 240 - x;
 			y = 240 - y;
 			fx = !fx;
 			fy = !fy;
 			step = 16;
-		}
-		else step = -16;
+		} else step = -16;
 
-		for (column = 0; column < width && offs < 0x400; column++, offs += 4)
-		{
+		for (column = 0; column < width && offs < 0x400; column++, offs += 4) {
 			int code = (dec0_spriteram[offs + 1] & 0x1fff) & ~(height - 1);
 			int increment = (attr & 0x4000) ? -1 : 1;
-			struct bandit_sprite *sprite;
+			struct bandit_sprite* sprite;
 
 			if ((xpos & 0x0800) && !(cpu_getcurrentframe() & 1)) continue;
 			if (increment == 1) code += height - 1;
@@ -411,9 +400,8 @@ static void bandit_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect)
 		}
 	}
 
-	while (count--)
-	{
-		const struct bandit_sprite *sprite = &sprites[count];
+	while (count--) {
+		const struct bandit_sprite* sprite = &sprites[count];
 		int row;
 		for (row = 0; row < sprite->height; row++)
 			drawgfx(bitmap, Machine->gfx[3], sprite->code - row * sprite->increment,
@@ -422,18 +410,15 @@ static void bandit_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect)
 	}
 }
 
-VIDEO_UPDATE( bandit )
+VIDEO_UPDATE(bandit)
 {
 	flip_screen_set(dec0_pf1_control_0[0] & 0x80);
-	if (dec0_pri == 7)
-	{
+	if (dec0_pri == 7) {
 		dec0_pf2_draw(bitmap, cliprect, TILEMAP_IGNORE_TRANSPARENCY);
 		bandit_drawsprites(bitmap, cliprect);
 		dec0_pf3_draw(bitmap, cliprect, 0);
 		dec0_pf1_draw(bitmap, cliprect, 0);
-	}
-	else
-	{
+	} else {
 		dec0_pf3_draw(bitmap, cliprect, TILEMAP_IGNORE_TRANSPARENCY);
 		dec0_pf2_draw(bitmap, cliprect, 0);
 		if (dec0_pri == 0) bandit_drawsprites(bitmap, cliprect);
@@ -442,203 +427,189 @@ VIDEO_UPDATE( bandit )
 	}
 }
 
-VIDEO_UPDATE( baddudes )
+VIDEO_UPDATE(baddudes)
 {
-	flip_screen_set(dec0_pf1_control_0[0]&0x80);
+	flip_screen_set(dec0_pf1_control_0[0] & 0x80);
 
 	/* WARNING: inverted wrt Midnight Resistance */
-	if ((dec0_pri & 0x01) == 0)
-	{
-		dec0_pf2_draw(bitmap,cliprect,TILEMAP_IGNORE_TRANSPARENCY);
-		dec0_pf3_draw(bitmap,cliprect,0);
+	if ((dec0_pri & 0x01) == 0) {
+		dec0_pf2_draw(bitmap, cliprect, TILEMAP_IGNORE_TRANSPARENCY);
+		dec0_pf3_draw(bitmap, cliprect, 0);
 
 		if (dec0_pri & 2)
-			dec0_pf2_draw(bitmap,cliprect,TILEMAP_FRONT); /* Foreground pens only */
+			dec0_pf2_draw(bitmap, cliprect, TILEMAP_FRONT); /* Foreground pens only */
 
-		dec0_drawsprites(bitmap,cliprect,0x00,0x00);
+		dec0_drawsprites(bitmap, cliprect, 0x00, 0x00);
 
 		if (dec0_pri & 4)
-			dec0_pf3_draw(bitmap,cliprect,TILEMAP_FRONT); /* Foreground pens only */
-	}
-	else
-	{
-		dec0_pf3_draw(bitmap,cliprect,TILEMAP_IGNORE_TRANSPARENCY);
-		dec0_pf2_draw(bitmap,cliprect,0);
+			dec0_pf3_draw(bitmap, cliprect, TILEMAP_FRONT); /* Foreground pens only */
+	} else {
+		dec0_pf3_draw(bitmap, cliprect, TILEMAP_IGNORE_TRANSPARENCY);
+		dec0_pf2_draw(bitmap, cliprect, 0);
 
 		if (dec0_pri & 2)
-			dec0_pf3_draw(bitmap,cliprect,TILEMAP_FRONT); /* Foreground pens only */
+			dec0_pf3_draw(bitmap, cliprect, TILEMAP_FRONT); /* Foreground pens only */
 
-		dec0_drawsprites(bitmap,cliprect,0x00,0x00);
+		dec0_drawsprites(bitmap, cliprect, 0x00, 0x00);
 
 		if (dec0_pri & 4)
-			dec0_pf2_draw(bitmap,cliprect,TILEMAP_FRONT); /* Foreground pens only */
+			dec0_pf2_draw(bitmap, cliprect, TILEMAP_FRONT); /* Foreground pens only */
 	}
 
-	dec0_pf1_draw(bitmap,cliprect,0);
+	dec0_pf1_draw(bitmap, cliprect, 0);
 }
 
-VIDEO_UPDATE( robocop )
+VIDEO_UPDATE(robocop)
 {
 	int trans;
 
-	flip_screen_set(dec0_pf1_control_0[0]&0x80);
+	flip_screen_set(dec0_pf1_control_0[0] & 0x80);
 
 	if (dec0_pri & 0x04)
 		trans = 0x08;
 	else
 		trans = 0x00;
 
-	if (dec0_pri & 0x01)
-	{
+	if (dec0_pri & 0x01) {
 		/* WARNING: inverted wrt Midnight Resistance */
 		/* Robocop uses it only for the title screen, so this might be just */
 		/* completely wrong. The top 8 bits of the register might mean */
 		/* something (they are 0x80 in midres, 0x00 here) */
-		dec0_pf2_draw(bitmap,cliprect,TILEMAP_BACK|TILEMAP_IGNORE_TRANSPARENCY);
+		dec0_pf2_draw(bitmap, cliprect, TILEMAP_BACK | TILEMAP_IGNORE_TRANSPARENCY);
 
 		if (dec0_pri & 0x02)
-			dec0_drawsprites(bitmap,cliprect,0x08,trans);
+			dec0_drawsprites(bitmap, cliprect, 0x08, trans);
 
-		dec0_pf3_draw(bitmap,cliprect,0);
-	}
-	else
-	{
-		dec0_pf3_draw(bitmap,cliprect,TILEMAP_IGNORE_TRANSPARENCY);
+		dec0_pf3_draw(bitmap, cliprect, 0);
+	} else {
+		dec0_pf3_draw(bitmap, cliprect, TILEMAP_IGNORE_TRANSPARENCY);
 
 		if (dec0_pri & 0x02)
-			dec0_drawsprites(bitmap,cliprect,0x08,trans);
+			dec0_drawsprites(bitmap, cliprect, 0x08, trans);
 
-		dec0_pf2_draw(bitmap,cliprect,0);
+		dec0_pf2_draw(bitmap, cliprect, 0);
 	}
 
 	if (dec0_pri & 0x02)
-		dec0_drawsprites(bitmap,cliprect,0x08,trans ^ 0x08);
+		dec0_drawsprites(bitmap, cliprect, 0x08, trans ^ 0x08);
 	else
-		dec0_drawsprites(bitmap,cliprect,0x00,0x00);
+		dec0_drawsprites(bitmap, cliprect, 0x00, 0x00);
 
-	dec0_pf1_draw(bitmap,cliprect,0);
+	dec0_pf1_draw(bitmap, cliprect, 0);
 }
 
-VIDEO_UPDATE( birdtry )
+VIDEO_UPDATE(birdtry)
 {
-	flip_screen_set(dec0_pf1_control_0[0]&0x80);
+	flip_screen_set(dec0_pf1_control_0[0] & 0x80);
 
 	/*
 	 * This game doesn't have the extra playfield chip on the game board, but
 	 * the palette does show through.
 	 */
-	fillbitmap(bitmap,Machine->pens[768],cliprect);
-	dec0_pf2_draw(bitmap,cliprect,0);
-	dec0_drawsprites(bitmap,cliprect,0x00,0x00);
-	dec0_pf1_draw(bitmap,cliprect,0);
+	fillbitmap(bitmap, Machine->pens[768], cliprect);
+	dec0_pf2_draw(bitmap, cliprect, 0);
+	dec0_drawsprites(bitmap, cliprect, 0x00, 0x00);
+	dec0_pf1_draw(bitmap, cliprect, 0);
 }
 
-VIDEO_UPDATE( hippodrm )
+VIDEO_UPDATE(hippodrm)
 {
-	flip_screen_set(dec0_pf1_control_0[0]&0x80);
+	flip_screen_set(dec0_pf1_control_0[0] & 0x80);
 
-	if (dec0_pri & 0x01)
-	{
-		dec0_pf2_draw(bitmap,cliprect,TILEMAP_IGNORE_TRANSPARENCY);
-		dec0_pf3_draw(bitmap,cliprect,0);
-	}
-	else
-	{
-		dec0_pf3_draw(bitmap,cliprect,TILEMAP_IGNORE_TRANSPARENCY);
-		dec0_pf2_draw(bitmap,cliprect,0);
+	if (dec0_pri & 0x01) {
+		dec0_pf2_draw(bitmap, cliprect, TILEMAP_IGNORE_TRANSPARENCY);
+		dec0_pf3_draw(bitmap, cliprect, 0);
+	} else {
+		dec0_pf3_draw(bitmap, cliprect, TILEMAP_IGNORE_TRANSPARENCY);
+		dec0_pf2_draw(bitmap, cliprect, 0);
 	}
 
-	dec0_drawsprites(bitmap,cliprect,0x00,0x00);
-	dec0_pf1_draw(bitmap,cliprect,0);
+	dec0_drawsprites(bitmap, cliprect, 0x00, 0x00);
+	dec0_pf1_draw(bitmap, cliprect, 0);
 }
 
-VIDEO_UPDATE( slyspy )
+VIDEO_UPDATE(slyspy)
 {
-	flip_screen_set(dec0_pf1_control_0[0]&0x80);
+	flip_screen_set(dec0_pf1_control_0[0] & 0x80);
 
-	dec0_pf3_draw(bitmap,cliprect,TILEMAP_IGNORE_TRANSPARENCY);
-	dec0_pf2_draw(bitmap,cliprect,0);
+	dec0_pf3_draw(bitmap, cliprect, TILEMAP_IGNORE_TRANSPARENCY);
+	dec0_pf2_draw(bitmap, cliprect, 0);
 
-	dec0_drawsprites(bitmap,cliprect,0x00,0x00);
+	dec0_drawsprites(bitmap, cliprect, 0x00, 0x00);
 
 	/* Redraw top 8 pens of top 8 palettes over sprites */
-	if (dec0_pri&0x80)
-		dec0_pf2_draw(bitmap,cliprect,TILEMAP_FRONT);
+	if (dec0_pri & 0x80)
+		dec0_pf2_draw(bitmap, cliprect, TILEMAP_FRONT);
 
-	dec0_pf1_draw(bitmap,cliprect,0);
+	dec0_pf1_draw(bitmap, cliprect, 0);
 }
 
-VIDEO_UPDATE( midres )
+VIDEO_UPDATE(midres)
 {
 	int trans;
 
-	flip_screen_set(dec0_pf1_control_0[0]&0x80);
+	flip_screen_set(dec0_pf1_control_0[0] & 0x80);
 
 	if (dec0_pri & 0x04)
 		trans = 0x00;
 	else trans = 0x08;
 
-	if (dec0_pri & 0x01)
-	{
-		dec0_pf2_draw(bitmap,cliprect,TILEMAP_IGNORE_TRANSPARENCY);
+	if (dec0_pri & 0x01) {
+		dec0_pf2_draw(bitmap, cliprect, TILEMAP_IGNORE_TRANSPARENCY);
 
 		if (dec0_pri & 0x02)
-			dec0_drawsprites(bitmap,cliprect,0x08,trans);
+			dec0_drawsprites(bitmap, cliprect, 0x08, trans);
 
-		dec0_pf3_draw(bitmap,cliprect,0);
-	}
-	else
-	{
-		dec0_pf3_draw(bitmap,cliprect,TILEMAP_IGNORE_TRANSPARENCY);
+		dec0_pf3_draw(bitmap, cliprect, 0);
+	} else {
+		dec0_pf3_draw(bitmap, cliprect, TILEMAP_IGNORE_TRANSPARENCY);
 
 		if (dec0_pri & 0x02)
-			dec0_drawsprites(bitmap,cliprect,0x08,trans);
+			dec0_drawsprites(bitmap, cliprect, 0x08, trans);
 
-		dec0_pf2_draw(bitmap,cliprect,0);
+		dec0_pf2_draw(bitmap, cliprect, 0);
 	}
 
 	if (dec0_pri & 0x02)
-		dec0_drawsprites(bitmap,cliprect,0x08,trans ^ 0x08);
+		dec0_drawsprites(bitmap, cliprect, 0x08, trans ^ 0x08);
 	else
-		dec0_drawsprites(bitmap,cliprect,0x00,0x00);
+		dec0_drawsprites(bitmap, cliprect, 0x00, 0x00);
 
-	dec0_pf1_draw(bitmap,cliprect,0);
+	dec0_pf1_draw(bitmap, cliprect, 0);
 }
 
-WRITE16_HANDLER( dec0_pf1_control_0_w )
+WRITE16_HANDLER(dec0_pf1_control_0_w)
 {
 	UINT16 old = dec0_pf1_control_0[offset];
 	COMBINE_DATA(&dec0_pf1_control_0[offset]);
-	if (bandit_video && offset == 0 && ((old ^ dec0_pf1_control_0[0]) & 2))
-	{
+	if (bandit_video && offset == 0 && ((old ^ dec0_pf1_control_0[0]) & 2)) {
 		tilemap_mark_all_tiles_dirty(pf1_tilemap_0);
 		tilemap_mark_all_tiles_dirty(pf1_tilemap_1);
 		tilemap_mark_all_tiles_dirty(pf1_tilemap_2);
 	}
 }
 
-WRITE16_HANDLER( dec0_pf1_control_1_w )
+WRITE16_HANDLER(dec0_pf1_control_1_w)
 {
 	COMBINE_DATA(&dec0_pf1_control_1[offset]);
 }
 
-WRITE16_HANDLER( dec0_pf1_data_w )
+WRITE16_HANDLER(dec0_pf1_data_w)
 {
-	UINT16 oldword=dec0_pf1_data[offset];
+	UINT16 oldword = dec0_pf1_data[offset];
 	COMBINE_DATA(&dec0_pf1_data[offset]);
-	if (oldword!=dec0_pf1_data[offset]) {
-		tilemap_mark_tile_dirty(pf1_tilemap_0,offset);
-		tilemap_mark_tile_dirty(pf1_tilemap_1,offset);
-		tilemap_mark_tile_dirty(pf1_tilemap_2,offset);
+	if (oldword != dec0_pf1_data[offset]) {
+		tilemap_mark_tile_dirty(pf1_tilemap_0, offset);
+		tilemap_mark_tile_dirty(pf1_tilemap_1, offset);
+		tilemap_mark_tile_dirty(pf1_tilemap_2, offset);
 	}
 }
 
-WRITE16_HANDLER( dec0_pf2_control_0_w )
+WRITE16_HANDLER(dec0_pf2_control_0_w)
 {
 	UINT16 old = dec0_pf2_control_0[offset];
 	COMBINE_DATA(&dec0_pf2_control_0[offset]);
-	if (bandit_video && offset == 0 && ((old ^ dec0_pf2_control_0[0]) & 2))
-	{
+	if (bandit_video && offset == 0 && ((old ^ dec0_pf2_control_0[0]) & 2)) {
 		tilemap_mark_all_tiles_dirty(pf2_tilemap_0);
 		tilemap_mark_all_tiles_dirty(pf2_tilemap_1);
 		tilemap_mark_all_tiles_dirty(pf2_tilemap_2);
@@ -646,29 +617,28 @@ WRITE16_HANDLER( dec0_pf2_control_0_w )
 	}
 }
 
-WRITE16_HANDLER( dec0_pf2_control_1_w )
+WRITE16_HANDLER(dec0_pf2_control_1_w)
 {
 	COMBINE_DATA(&dec0_pf2_control_1[offset]);
 }
 
-WRITE16_HANDLER( dec0_pf2_data_w )
+WRITE16_HANDLER(dec0_pf2_data_w)
 {
-	UINT16 oldword=dec0_pf2_data[offset];
+	UINT16 oldword = dec0_pf2_data[offset];
 	COMBINE_DATA(&dec0_pf2_data[offset]);
-	if (oldword!=dec0_pf2_data[offset]) {
-		tilemap_mark_tile_dirty(pf2_tilemap_0,offset);
-		tilemap_mark_tile_dirty(pf2_tilemap_1,offset);
-		tilemap_mark_tile_dirty(pf2_tilemap_2,offset);
-		if (bandit_video) tilemap_mark_tile_dirty(bandit_pf2_column,offset);
+	if (oldword != dec0_pf2_data[offset]) {
+		tilemap_mark_tile_dirty(pf2_tilemap_0, offset);
+		tilemap_mark_tile_dirty(pf2_tilemap_1, offset);
+		tilemap_mark_tile_dirty(pf2_tilemap_2, offset);
+		if (bandit_video) tilemap_mark_tile_dirty(bandit_pf2_column, offset);
 	}
 }
 
-WRITE16_HANDLER( dec0_pf3_control_0_w )
+WRITE16_HANDLER(dec0_pf3_control_0_w)
 {
 	UINT16 old = dec0_pf3_control_0[offset];
 	COMBINE_DATA(&dec0_pf3_control_0[offset]);
-	if (bandit_video && offset == 0 && ((old ^ dec0_pf3_control_0[0]) & 2))
-	{
+	if (bandit_video && offset == 0 && ((old ^ dec0_pf3_control_0[0]) & 2)) {
 		tilemap_mark_all_tiles_dirty(pf3_tilemap_0);
 		tilemap_mark_all_tiles_dirty(pf3_tilemap_1);
 		tilemap_mark_all_tiles_dirty(pf3_tilemap_2);
@@ -676,160 +646,159 @@ WRITE16_HANDLER( dec0_pf3_control_0_w )
 	}
 }
 
-WRITE16_HANDLER( dec0_pf3_control_1_w )
+WRITE16_HANDLER(dec0_pf3_control_1_w)
 {
 	COMBINE_DATA(&dec0_pf3_control_1[offset]);
 }
 
-WRITE16_HANDLER( dec0_pf3_data_w )
+WRITE16_HANDLER(dec0_pf3_data_w)
 {
-	UINT16 oldword=dec0_pf3_data[offset];
+	UINT16 oldword = dec0_pf3_data[offset];
 	COMBINE_DATA(&dec0_pf3_data[offset]);
-	if (oldword!=dec0_pf3_data[offset]) {
-		tilemap_mark_tile_dirty(pf3_tilemap_0,offset);
-		tilemap_mark_tile_dirty(pf3_tilemap_1,offset);
-		tilemap_mark_tile_dirty(pf3_tilemap_2,offset);
-		if (bandit_video) tilemap_mark_tile_dirty(bandit_pf3_column,offset);
+	if (oldword != dec0_pf3_data[offset]) {
+		tilemap_mark_tile_dirty(pf3_tilemap_0, offset);
+		tilemap_mark_tile_dirty(pf3_tilemap_1, offset);
+		tilemap_mark_tile_dirty(pf3_tilemap_2, offset);
+		if (bandit_video) tilemap_mark_tile_dirty(bandit_pf3_column, offset);
 	}
 }
 
-WRITE16_HANDLER( dec0_priority_w )
+WRITE16_HANDLER(dec0_priority_w)
 {
-  	COMBINE_DATA(&dec0_pri);
+	COMBINE_DATA(&dec0_pri);
 }
 
-WRITE8_HANDLER( dec0_pf3_control_8bit_w )
+WRITE8_HANDLER(dec0_pf3_control_8bit_w)
 {
 	static int buffer[0x20];
 	UINT16 myword;
 
-	buffer[offset]=data;
+	buffer[offset] = data;
 
 	/* Rearrange little endian bytes from H6280 into big endian words for 68k */
-	offset&=0xffe;
-	myword=buffer[offset] + (buffer[offset+1]<<8);
+	offset &= 0xffe;
+	myword = buffer[offset] + (buffer[offset + 1] << 8);
 
-	if (offset<0x10) dec0_pf3_control_0_w(offset/2,myword,0);
-	else dec0_pf3_control_1_w((offset-0x10)/2,myword,0);
+	if (offset < 0x10) dec0_pf3_control_0_w(offset / 2, myword, 0);
+	else dec0_pf3_control_1_w((offset - 0x10) / 2, myword, 0);
 }
 
-WRITE8_HANDLER( dec0_pf3_data_8bit_w )
+WRITE8_HANDLER(dec0_pf3_data_8bit_w)
 {
-	if (offset&1) { /* MSB has changed */
-		UINT16 lsb=dec0_pf3_data[offset>>1];
-		UINT16 newword=(lsb&0xff) | (data<<8);
-		dec0_pf3_data[offset>>1]=newword;
+	if (offset & 1) { /* MSB has changed */
+		UINT16 lsb = dec0_pf3_data[offset >> 1];
+		UINT16 newword = (lsb & 0xff) | (data << 8);
+		dec0_pf3_data[offset >> 1] = newword;
+	} else { /* LSB has changed */
+		UINT16 msb = dec0_pf3_data[offset >> 1];
+		UINT16 newword = (msb & 0xff00) | data;
+		dec0_pf3_data[offset >> 1] = newword;
 	}
-	else { /* LSB has changed */
-		UINT16 msb=dec0_pf3_data[offset>>1];
-		UINT16 newword=(msb&0xff00) | data;
-		dec0_pf3_data[offset>>1]=newword;
-	}
-	tilemap_mark_tile_dirty(pf3_tilemap_0,offset>>1);
-	tilemap_mark_tile_dirty(pf3_tilemap_1,offset>>1);
-	tilemap_mark_tile_dirty(pf3_tilemap_2,offset>>1);
+	tilemap_mark_tile_dirty(pf3_tilemap_0, offset >> 1);
+	tilemap_mark_tile_dirty(pf3_tilemap_1, offset >> 1);
+	tilemap_mark_tile_dirty(pf3_tilemap_2, offset >> 1);
 }
 
-READ8_HANDLER( dec0_pf3_data_8bit_r )
+READ8_HANDLER(dec0_pf3_data_8bit_r)
 {
-	if (offset&1) /* MSB */
-		return dec0_pf3_data[offset>>1]>>8;
+	if (offset & 1) /* MSB */
+		return dec0_pf3_data[offset >> 1] >> 8;
 
-	return dec0_pf3_data[offset>>1]&0xff;
+	return dec0_pf3_data[offset >> 1] & 0xff;
 }
 
-static UINT32 bandit_column_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
+static UINT32 bandit_column_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	return (row & 0x0f) + ((num_cols - 1 - col) << 4);
 }
 
-static UINT32 tile_shape0_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
+static UINT32 tile_shape0_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	return (col & 0xf) + ((row & 0xf) << 4) + ((col & 0x30) << 4);
 }
 
-static UINT32 tile_shape1_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
+static UINT32 tile_shape1_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	return (col & 0xf) + ((row & 0xf) << 4) + ((row & 0x10) << 4) + ((col & 0x10) << 5);
 }
 
-static UINT32 tile_shape2_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
+static UINT32 tile_shape2_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	return (col & 0xf) + ((row & 0x3f) << 4);
 }
 
-static UINT32 tile_shape0_8x8_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
+static UINT32 tile_shape0_8x8_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	return (col & 0x1f) + ((row & 0x1f) << 5) + ((col & 0x60) << 5);
 }
 
-static UINT32 tile_shape1_8x8_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
+static UINT32 tile_shape1_8x8_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	return (col & 0x1f) + ((row & 0x1f) << 5) + ((row & 0x20) << 5) + ((col & 0x20) << 6);
 }
 
-static UINT32 tile_shape2_8x8_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
+static UINT32 tile_shape2_8x8_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	return (col & 0x1f) + ((row & 0x7f) << 5);
 }
 
 static void get_pf1_tile_info(int tile_index)
 {
-	int tile=dec0_pf1_data[tile_index];
-	SET_TILE_INFO(0,tile&0xfff,tile>>12,bandit_video && !(dec0_pf1_control_0[0] & 2) ? TILE_FLIPX : 0);
+	int tile = dec0_pf1_data[tile_index];
+	SET_TILE_INFO(0, tile & 0xfff, tile >> 12, bandit_video && !(dec0_pf1_control_0[0] & 2) ? TILE_FLIPX : 0);
 }
 
 static void get_pf2_tile_info(int tile_index)
 {
-	int tile=dec0_pf2_data[tile_index];
-	int pri=((tile>>12)>7);
-	SET_TILE_INFO(1,tile&0xfff,tile>>12,TILE_SPLIT(pri) | (bandit_video && !(dec0_pf2_control_0[0] & 2) ? TILE_FLIPX : 0));
+	int tile = dec0_pf2_data[tile_index];
+	int pri = ((tile >> 12) > 7);
+	SET_TILE_INFO(1, tile & 0xfff, tile >> 12, TILE_SPLIT(pri) | (bandit_video && !(dec0_pf2_control_0[0] & 2) ? TILE_FLIPX : 0));
 }
 
 static void get_pf3_tile_info(int tile_index)
 {
-	int tile=dec0_pf3_data[tile_index];
-	int pri=((tile>>12)>7);
-	SET_TILE_INFO(2,tile&0xfff,tile>>12,TILE_SPLIT(pri) | (bandit_video && !(dec0_pf3_control_0[0] & 2) ? TILE_FLIPX : 0));
+	int tile = dec0_pf3_data[tile_index];
+	int pri = ((tile >> 12) > 7);
+	SET_TILE_INFO(2, tile & 0xfff, tile >> 12, TILE_SPLIT(pri) | (bandit_video && !(dec0_pf3_control_0[0] & 2) ? TILE_FLIPX : 0));
 }
 
-VIDEO_START( dec0_nodma )
+VIDEO_START(dec0_nodma)
 {
 	bandit_video = 0;
-	pf1_tilemap_0 = tilemap_create(get_pf1_tile_info,tile_shape0_8x8_scan,TILEMAP_TRANSPARENT, 8, 8,128, 32);
-	pf1_tilemap_1 = tilemap_create(get_pf1_tile_info,tile_shape1_8x8_scan,TILEMAP_TRANSPARENT, 8, 8, 64, 64);
-	pf1_tilemap_2 = tilemap_create(get_pf1_tile_info,tile_shape2_8x8_scan,TILEMAP_TRANSPARENT, 8, 8, 32,128);
-	pf2_tilemap_0 = tilemap_create(get_pf2_tile_info,tile_shape0_scan,    TILEMAP_TRANSPARENT,16,16, 64, 16);
-	pf2_tilemap_1 = tilemap_create(get_pf2_tile_info,tile_shape1_scan,    TILEMAP_TRANSPARENT,16,16, 32, 32);
-	pf2_tilemap_2 = tilemap_create(get_pf2_tile_info,tile_shape2_scan,    TILEMAP_TRANSPARENT,16,16, 16, 64);
-	pf3_tilemap_0 = tilemap_create(get_pf3_tile_info,tile_shape0_scan,    TILEMAP_TRANSPARENT,16,16, 64, 16);
-	pf3_tilemap_1 = tilemap_create(get_pf3_tile_info,tile_shape1_scan,    TILEMAP_TRANSPARENT,16,16, 32, 32);
-	pf3_tilemap_2 = tilemap_create(get_pf3_tile_info,tile_shape2_scan,    TILEMAP_TRANSPARENT,16,16, 16, 64);
+	pf1_tilemap_0 = tilemap_create(get_pf1_tile_info, tile_shape0_8x8_scan, TILEMAP_TRANSPARENT, 8, 8, 128, 32);
+	pf1_tilemap_1 = tilemap_create(get_pf1_tile_info, tile_shape1_8x8_scan, TILEMAP_TRANSPARENT, 8, 8, 64, 64);
+	pf1_tilemap_2 = tilemap_create(get_pf1_tile_info, tile_shape2_8x8_scan, TILEMAP_TRANSPARENT, 8, 8, 32, 128);
+	pf2_tilemap_0 = tilemap_create(get_pf2_tile_info, tile_shape0_scan, TILEMAP_TRANSPARENT, 16, 16, 64, 16);
+	pf2_tilemap_1 = tilemap_create(get_pf2_tile_info, tile_shape1_scan, TILEMAP_TRANSPARENT, 16, 16, 32, 32);
+	pf2_tilemap_2 = tilemap_create(get_pf2_tile_info, tile_shape2_scan, TILEMAP_TRANSPARENT, 16, 16, 16, 64);
+	pf3_tilemap_0 = tilemap_create(get_pf3_tile_info, tile_shape0_scan, TILEMAP_TRANSPARENT, 16, 16, 64, 16);
+	pf3_tilemap_1 = tilemap_create(get_pf3_tile_info, tile_shape1_scan, TILEMAP_TRANSPARENT, 16, 16, 32, 32);
+	pf3_tilemap_2 = tilemap_create(get_pf3_tile_info, tile_shape2_scan, TILEMAP_TRANSPARENT, 16, 16, 16, 64);
 
 	if (!pf1_tilemap_0 || !pf1_tilemap_1 || !pf1_tilemap_2
 		|| !pf2_tilemap_0 || !pf2_tilemap_1 || !pf2_tilemap_2
 		|| !pf3_tilemap_0 || !pf3_tilemap_1 || !pf3_tilemap_2)
 		return 1;
 
-	dec0_spriteram=spriteram16;
+	dec0_spriteram = spriteram16;
 
 	return 0;
 }
 
-VIDEO_START( dec0 )
+VIDEO_START(dec0)
 {
 	video_start_dec0_nodma();
-	dec0_spriteram=auto_malloc(0x800);
+	dec0_spriteram = auto_malloc(0x800);
 
 	return 0;
 }
 
-VIDEO_START( bandit )
+VIDEO_START(bandit)
 {
 	if (video_start_dec0()) return 1;
 	bandit_video = 1;
-	bandit_pf2_column = tilemap_create(get_pf2_tile_info,bandit_column_scan,TILEMAP_TRANSPARENT,16,16,64,16);
-	bandit_pf3_column = tilemap_create(get_pf3_tile_info,bandit_column_scan,TILEMAP_TRANSPARENT,16,16,64,16);
+	bandit_pf2_column = tilemap_create(get_pf2_tile_info, bandit_column_scan, TILEMAP_TRANSPARENT, 16, 16, 64, 16);
+	bandit_pf3_column = tilemap_create(get_pf3_tile_info, bandit_column_scan, TILEMAP_TRANSPARENT, 16, 16, 64, 16);
 	return !bandit_pf2_column || !bandit_pf3_column;
 }
 

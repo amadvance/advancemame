@@ -6,13 +6,13 @@
 
 #include "driver.h"
 
-UINT8 *bankp_videoram2;
-UINT8 *bankp_colorram2;
+UINT8* bankp_videoram2;
+UINT8* bankp_colorram2;
 
 static int scroll_x;
 static int priority;
 
-static tilemap *bg_tilemap, *fg_tilemap;
+static tilemap* bg_tilemap, * fg_tilemap;
 
 /**
  * Convert the color PROMs into a more useable format.
@@ -34,17 +34,14 @@ static tilemap *bg_tilemap, *fg_tilemap;
  *       -- 470 ohm resistor  -- RED
  * bit 0 -- 1  kohm resistor  -- RED
  */
-PALETTE_INIT( bankp )
+PALETTE_INIT(bankp)
 {
 	int i;
-	#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
-	#define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
+#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
+#define COLOR(gfxn, offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
 
-
-	for (i = 0;i < Machine->drv->total_colors;i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
-
+	for (i = 0; i < Machine->drv->total_colors; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
 		bit0 = (*color_prom >> 0) & 0x01;
@@ -62,7 +59,7 @@ PALETTE_INIT( bankp )
 		bit2 = (*color_prom >> 7) & 0x01;
 		b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 
 		color_prom++;
 	}
@@ -70,60 +67,56 @@ PALETTE_INIT( bankp )
 	/* color_prom now points to the beginning of the lookup table */
 
 	/* charset #1 lookup table */
-	for (i = 0;i < TOTAL_COLORS(0);i++)
-		COLOR(0,i) = *(color_prom++) & 0x0f;
+	for (i = 0; i < TOTAL_COLORS(0); i++)
+		COLOR(0, i) = *(color_prom++) & 0x0f;
 
-	color_prom += 128;	/* skip the bottom half of the PROM - seems to be not used */
+	color_prom += 128; /* skip the bottom half of the PROM - seems to be not used */
 
 	/* charset #2 lookup table */
-	for (i = 0;i < TOTAL_COLORS(1);i++)
-		COLOR(1,i) = *(color_prom++) & 0x0f;
+	for (i = 0; i < TOTAL_COLORS(1); i++)
+		COLOR(1, i) = *(color_prom++) & 0x0f;
 
 	/* the bottom half of the PROM seems to be not used */
 }
 
-WRITE8_HANDLER( bankp_scroll_w )
+WRITE8_HANDLER(bankp_scroll_w)
 {
 	scroll_x = data;
 }
 
-WRITE8_HANDLER( bankp_videoram_w )
+WRITE8_HANDLER(bankp_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(fg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( bankp_colorram_w )
+WRITE8_HANDLER(bankp_colorram_w)
 {
-	if (colorram[offset] != data)
-	{
+	if (colorram[offset] != data) {
 		colorram[offset] = data;
 		tilemap_mark_tile_dirty(fg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( bankp_videoram2_w )
+WRITE8_HANDLER(bankp_videoram2_w)
 {
-	if (bankp_videoram2[offset] != data)
-	{
+	if (bankp_videoram2[offset] != data) {
 		bankp_videoram2[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( bankp_colorram2_w )
+WRITE8_HANDLER(bankp_colorram2_w)
 {
-	if (bankp_colorram2[offset] != data)
-	{
+	if (bankp_colorram2[offset] != data) {
 		bankp_colorram2[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( bankp_out_w )
+WRITE8_HANDLER(bankp_out_w)
 {
 	/* bits 0-1 are playfield priority */
 	/* TODO: understand how this works */
@@ -132,7 +125,7 @@ WRITE8_HANDLER( bankp_out_w )
 	/* bits 2-3 unknown (2 is used) */
 
 	/* bit 4 controls NMI */
-	interrupt_enable_w(0,(data & 0x10)>>4);
+	interrupt_enable_w(0, (data & 0x10) >> 4);
 
 	/* bit 5 controls screen flip */
 	flip_screen_set(data & 0x20);
@@ -158,18 +151,18 @@ static void get_fg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, flags);
 }
 
-VIDEO_START( bankp )
+VIDEO_START(bankp)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_TRANSPARENT_COLOR, 8, 8, 32, 32);
+			TILEMAP_TRANSPARENT_COLOR, 8, 8, 32, 32);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	fg_tilemap = tilemap_create(get_fg_tile_info, tilemap_scan_rows,
-		TILEMAP_TRANSPARENT_COLOR, 8, 8, 32, 32);
+			TILEMAP_TRANSPARENT_COLOR, 8, 8, 32, 32);
 
-	if ( !fg_tilemap )
+	if (!fg_tilemap)
 		return 1;
 
 	tilemap_set_transparent_pen(bg_tilemap, 0);
@@ -178,40 +171,37 @@ VIDEO_START( bankp )
 	return 0;
 }
 
-VIDEO_UPDATE( bankp )
+VIDEO_UPDATE(bankp)
 {
 	/*
 	 * The tilemap has to be shifted to the left in flip screen mode
 	 *  because the visible tilemap data is not centered in video memory
 	 */
 
-	if (flip_screen)
-	{
+	if (flip_screen) {
 		tilemap_set_scrollx(fg_tilemap, 0, -scroll_x - 16);
 		tilemap_set_scrollx(bg_tilemap, 0, -16);
-	}
-	else
-	{
+	} else {
 		tilemap_set_scrollx(fg_tilemap, 0, scroll_x);
 		tilemap_set_scrollx(bg_tilemap, 0, 0);
 	}
 
-	switch (priority)
-	{
-	case 0:
+	switch (priority) {
+	case 0 :
 		tilemap_draw(bitmap, cliprect, bg_tilemap, TILEMAP_IGNORE_TRANSPARENCY, 0);
 		tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
 		break;
-	case 1:
+	case 1 :
 		tilemap_draw(bitmap, cliprect, bg_tilemap, TILEMAP_IGNORE_TRANSPARENCY, 0);
 		tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
 		break;
-	case 2:
+	case 2 :
 		tilemap_draw(bitmap, cliprect, fg_tilemap, TILEMAP_IGNORE_TRANSPARENCY, 0);
 		tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 		break;
-	case 3:
+	case 3 :
 		tilemap_draw(bitmap, cliprect, fg_tilemap, TILEMAP_IGNORE_TRANSPARENCY, 0); /* just a guess */
 		break;
 	}
 }
+

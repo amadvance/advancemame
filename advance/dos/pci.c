@@ -48,7 +48,7 @@ int pci_detect(void)
 	return 0;
 }
 
-int pci_find_device(unsigned vendor, unsigned device, unsigned index, unsigned STACK_PTR * bus_device_func)
+int pci_find_device(unsigned vendor, unsigned device, unsigned index, unsigned STACK_PTR* bus_device_func)
 {
 	__dpmi_regs r;
 	r.d.eax = 0x0000b102;

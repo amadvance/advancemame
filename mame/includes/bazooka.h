@@ -13,13 +13,13 @@
 
 MACHINE_DRIVER_EXTERN(bazooka);
 
-ADDRESS_MAP_EXTERN( bazooka_readport );
+ADDRESS_MAP_EXTERN(bazooka_readport);
 
-DRIVER_INIT( bazooka );
-PALETTE_INIT( bazooka );
-VIDEO_START( bazooka );
-VIDEO_UPDATE( bazooka );
-INTERRUPT_GEN( bazooka_interrupt );
+DRIVER_INIT(bazooka);
+PALETTE_INIT(bazooka);
+VIDEO_START(bazooka);
+VIDEO_UPDATE(bazooka);
+INTERRUPT_GEN(bazooka_interrupt);
 
 extern int bazooka_effect_timer;
 
@@ -39,3 +39,4 @@ void bazooka_effects_sound(int type);
 void bazooka_noise_set_volume(int volume);
 
 #endif /* __BAZOOKA_H__ */
+

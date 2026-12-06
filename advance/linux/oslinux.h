@@ -35,9 +35,11 @@
 #ifndef __OSLINUX_H
 #define __OSLINUX_H
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /***************************************************************************/
 /* Internal */
@@ -98,9 +100,11 @@ void* os_internal_x_get(void);
 #define USE_EVENT
 #endif
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

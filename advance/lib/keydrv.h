@@ -39,9 +39,11 @@
 #include "conf.h"
 #include "key.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /***************************************************************************/
 /* Driver */
@@ -205,7 +207,6 @@ unsigned keyb_get(unsigned keyboard, unsigned code);
  */
 void keyb_all_get(unsigned keyboard, unsigned char* code_map);
 
-
 #define KEYB_LED_NUML 0x0001
 #define KEYB_LED_CAPSL 0x0002
 #define KEYB_LED_SCROLLL 0x0004
@@ -241,9 +242,11 @@ const char* keyb_name(void);
 
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

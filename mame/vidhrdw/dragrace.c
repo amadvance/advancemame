@@ -12,12 +12,10 @@ UINT8* dragrace_position_ram;
 
 static tilemap* bg_tilemap;
 
-
 static UINT32 get_memory_offset(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	return num_cols * row + col;
 }
-
 
 static void get_tile_info(int tile_index)
 {
@@ -28,23 +26,21 @@ static void get_tile_info(int tile_index)
 
 	num = code & 0x1f;
 
-	if ((code & 0xc0) == 0x40)
-	{
+	if ((code & 0xc0) == 0x40) {
 		num |= 0x20;
 	}
 
-	switch (code & 0xA0)
-	{
-	case 0x00:
+	switch (code & 0xA0) {
+	case 0x00 :
 		col = 0;
 		break;
-	case 0x20:
+	case 0x20 :
 		col = 1;
 		break;
-	case 0x80:
+	case 0x80 :
 		col = (code & 0x40) ? 1 : 0;
 		break;
-	case 0xA0:
+	case 0xA0 :
 		col = (code & 0x40) ? 3 : 2;
 		break;
 	}
@@ -52,8 +48,7 @@ static void get_tile_info(int tile_index)
 	SET_TILE_INFO(((code & 0xA0) == 0x80) ? 1 : 0, num, col, 0);
 }
 
-
-VIDEO_START( dragrace )
+VIDEO_START(dragrace)
 {
 	bg_tilemap = tilemap_create(
 		get_tile_info, get_memory_offset, TILEMAP_OPAQUE, 16, 16, 16, 16);
@@ -61,15 +56,13 @@ VIDEO_START( dragrace )
 	return (bg_tilemap == NULL) ? 1 : 0;
 }
 
-
-VIDEO_UPDATE( dragrace )
+VIDEO_UPDATE(dragrace)
 {
 	int y;
 
 	tilemap_mark_all_tiles_dirty(bg_tilemap);
 
-	for (y = 0; y < 256; y += 4)
-	{
+	for (y = 0; y < 256; y += 4) {
 		rectangle rect = *cliprect;
 
 		int xl = dragrace_position_ram[y + 0] & 15;
@@ -86,3 +79,4 @@ VIDEO_UPDATE( dragrace )
 		tilemap_draw(bitmap, &rect, bg_tilemap, 0, 0);
 	}
 }
+

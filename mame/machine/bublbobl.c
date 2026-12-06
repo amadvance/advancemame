@@ -8,18 +8,15 @@
 #include "driver.h"
 #include "cpu/z80/z80.h"
 
-
-
-UINT8 *bublbobl_mcu_sharedram;
+UINT8* bublbobl_mcu_sharedram;
 extern int bublbobl_video_enable;
 
-
-WRITE8_HANDLER( bublbobl_bankswitch_w )
+WRITE8_HANDLER(bublbobl_bankswitch_w)
 {
-	UINT8 *ROM = memory_region(REGION_CPU1);
+	UINT8* ROM = memory_region(REGION_CPU1);
 
 	/* bits 0-2 select ROM bank */
-	memory_set_bankptr(1,&ROM[0x10000 + 0x4000 * ((data ^ 4) & 7)]);
+	memory_set_bankptr(1, &ROM[0x10000 + 0x4000 * ((data ^ 4) & 7)]);
 
 	/* bit 3 n.c. */
 
@@ -27,7 +24,7 @@ WRITE8_HANDLER( bublbobl_bankswitch_w )
 	cpunum_set_input_line(1, INPUT_LINE_RESET, (data & 0x10) ? CLEAR_LINE : ASSERT_LINE);
 
 	/* bit 5 resets mcu */
-	if (Machine->drv->cpu[3].cpu_type)	/* only if we have a MCU */
+	if (Machine->drv->cpu[3].cpu_type) /* only if we have a MCU */
 		cpunum_set_input_line(3, INPUT_LINE_RESET, (data & 0x20) ? CLEAR_LINE : ASSERT_LINE);
 
 	/* bit 6 enables display */
@@ -37,17 +34,17 @@ WRITE8_HANDLER( bublbobl_bankswitch_w )
 	flip_screen_set(data & 0x80);
 }
 
-WRITE8_HANDLER( tokio_bankswitch_w )
+WRITE8_HANDLER(tokio_bankswitch_w)
 {
-	UINT8 *ROM = memory_region(REGION_CPU1);
+	UINT8* ROM = memory_region(REGION_CPU1);
 
 	/* bits 0-2 select ROM bank */
-	memory_set_bankptr(1,&ROM[0x10000 + 0x4000 * (data & 7)]);
+	memory_set_bankptr(1, &ROM[0x10000 + 0x4000 * (data & 7)]);
 
 	/* bits 3-7 unknown */
 }
 
-WRITE8_HANDLER( tokio_videoctrl_w )
+WRITE8_HANDLER(tokio_videoctrl_w)
 {
 	/* bit 7 flips screen */
 	flip_screen_set(data & 0x80);
@@ -55,96 +52,90 @@ WRITE8_HANDLER( tokio_videoctrl_w )
 	/* other bits unknown */
 }
 
-WRITE8_HANDLER( bublbobl_nmitrigger_w )
+WRITE8_HANDLER(bublbobl_nmitrigger_w)
 {
-	cpunum_set_input_line(1,INPUT_LINE_NMI,PULSE_LINE);
+	cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
 }
 
-
-static int sound_nmi_enable,pending_nmi;
+static int sound_nmi_enable, pending_nmi;
 
 static void nmi_callback(int param)
 {
-	if (sound_nmi_enable) cpunum_set_input_line(2,INPUT_LINE_NMI,PULSE_LINE);
+	if (sound_nmi_enable) cpunum_set_input_line(2, INPUT_LINE_NMI, PULSE_LINE);
 	else pending_nmi = 1;
 }
 
-WRITE8_HANDLER( bublbobl_sound_command_w )
+WRITE8_HANDLER(bublbobl_sound_command_w)
 {
-	soundlatch_w(offset,data);
-	timer_set(TIME_NOW,data,nmi_callback);
+	soundlatch_w(offset, data);
+	timer_set(TIME_NOW, data, nmi_callback);
 }
 
-WRITE8_HANDLER( bublbobl_sh_nmi_disable_w )
+WRITE8_HANDLER(bublbobl_sh_nmi_disable_w)
 {
 	sound_nmi_enable = 0;
 }
 
-WRITE8_HANDLER( bublbobl_sh_nmi_enable_w )
+WRITE8_HANDLER(bublbobl_sh_nmi_enable_w)
 {
 	sound_nmi_enable = 1;
-	if (pending_nmi)
-	{
-		cpunum_set_input_line(2,INPUT_LINE_NMI,PULSE_LINE);
+	if (pending_nmi) {
+		cpunum_set_input_line(2, INPUT_LINE_NMI, PULSE_LINE);
 		pending_nmi = 0;
 	}
 }
-
-
-
-
 
 static UINT8 ddr1, ddr2, ddr3, ddr4;
 static UINT8 port1_in, port2_in, port3_in, port4_in;
 static UINT8 port1_out, port2_out, port3_out, port4_out;
 
-READ8_HANDLER( bublbobl_mcu_ddr1_r )
+READ8_HANDLER(bublbobl_mcu_ddr1_r)
 {
 	return ddr1;
 }
 
-WRITE8_HANDLER( bublbobl_mcu_ddr1_w )
+WRITE8_HANDLER(bublbobl_mcu_ddr1_w)
 {
 	ddr1 = data;
 }
 
-READ8_HANDLER( bublbobl_mcu_ddr2_r )
+READ8_HANDLER(bublbobl_mcu_ddr2_r)
 {
 	return ddr2;
 }
 
-WRITE8_HANDLER( bublbobl_mcu_ddr2_w )
+WRITE8_HANDLER(bublbobl_mcu_ddr2_w)
 {
 	ddr2 = data;
 }
 
-READ8_HANDLER( bublbobl_mcu_ddr3_r )
+READ8_HANDLER(bublbobl_mcu_ddr3_r)
 {
 	return ddr3;
 }
 
-WRITE8_HANDLER( bublbobl_mcu_ddr3_w )
+WRITE8_HANDLER(bublbobl_mcu_ddr3_w)
 {
 	ddr3 = data;
 }
 
-READ8_HANDLER( bublbobl_mcu_ddr4_r )
+READ8_HANDLER(bublbobl_mcu_ddr4_r)
 {
 	return ddr4;
 }
 
-WRITE8_HANDLER( bublbobl_mcu_ddr4_w )
+WRITE8_HANDLER(bublbobl_mcu_ddr4_w)
 {
 	ddr4 = data;
 }
 
-READ8_HANDLER( bublbobl_mcu_port1_r )
+READ8_HANDLER(bublbobl_mcu_port1_r)
 {
 	port1_in = readinputport(0);
 	return (port1_out & ddr1) | (port1_in & ~ddr1);
 }
 
-WRITE8_HANDLER( bublbobl_mcu_port1_w )
+WRITE8_HANDLER(bublbobl_mcu_port1_w)
 {
 
 	/* bit 4: coin lockout */
@@ -156,10 +147,9 @@ WRITE8_HANDLER( bublbobl_mcu_port1_w )
 	 * bit 6: trigger IRQ on main CPU (jumper switchable to vblank)
 	 * trigger on high->low transition
 	 */
-	if ((port1_out & 0x40) && (~data & 0x40))
-	{
-		cpunum_set_input_line_vector(0,0,bublbobl_mcu_sharedram[0]);
-		cpunum_set_input_line(0,0,HOLD_LINE);
+	if ((port1_out & 0x40) && (~data & 0x40)) {
+		cpunum_set_input_line_vector(0, 0, bublbobl_mcu_sharedram[0]);
+		cpunum_set_input_line(0, 0, HOLD_LINE);
 	}
 
 	/* bit 7: select read or write shared RAM */
@@ -167,12 +157,12 @@ WRITE8_HANDLER( bublbobl_mcu_port1_w )
 	port1_out = data;
 }
 
-READ8_HANDLER( bublbobl_mcu_port2_r )
+READ8_HANDLER(bublbobl_mcu_port2_r)
 {
 	return (port2_out & ddr2) | (port2_in & ~ddr2);
 }
 
-WRITE8_HANDLER( bublbobl_mcu_port2_w )
+WRITE8_HANDLER(bublbobl_mcu_port2_w)
 {
 
 	/* bits 0-3: bits 8-11 of shared RAM address */
@@ -181,20 +171,16 @@ WRITE8_HANDLER( bublbobl_mcu_port2_w )
 	 * bit 4: clock (goes to PAL A78-04.12)
 	 * latch on low->high transition
 	 */
-	if ((~port2_out & 0x10) && (data & 0x10))
-	{
+	if ((~port2_out & 0x10) && (data & 0x10)) {
 		int address = port4_out | ((data & 0x0f) << 8);
 
-		if (port1_out & 0x80)
-		{
+		if (port1_out & 0x80) {
 			/* read */
 			if ((address & 0x0800) == 0x0000)
 				port3_in = readinputport((address & 3) + 1);
 			else if ((address & 0x0c00) == 0x0c00)
 				port3_in = bublbobl_mcu_sharedram[address & 0x03ff];
-		}
-		else
-		{
+		} else {
 			/* write */
 			if ((address & 0x0c00) == 0x0c00)
 				bublbobl_mcu_sharedram[address & 0x03ff] = port3_out;
@@ -204,23 +190,23 @@ WRITE8_HANDLER( bublbobl_mcu_port2_w )
 	port2_out = data;
 }
 
-READ8_HANDLER( bublbobl_mcu_port3_r )
+READ8_HANDLER(bublbobl_mcu_port3_r)
 {
 	return (port3_out & ddr3) | (port3_in & ~ddr3);
 }
 
-WRITE8_HANDLER( bublbobl_mcu_port3_w )
+WRITE8_HANDLER(bublbobl_mcu_port3_w)
 {
 
 	port3_out = data;
 }
 
-READ8_HANDLER( bublbobl_mcu_port4_r )
+READ8_HANDLER(bublbobl_mcu_port4_r)
 {
 	return (port4_out & ddr4) | (port4_in & ~ddr4);
 }
 
-WRITE8_HANDLER( bublbobl_mcu_port4_w )
+WRITE8_HANDLER(bublbobl_mcu_port4_w)
 {
 
 	/* bits 0-7 of shared RAM address */
@@ -235,10 +221,9 @@ WRITE8_HANDLER( bublbobl_mcu_port4_w )
  * in boblbobl, so they don't matter. All checks are patched out in sboblbob.
  */
 
-static int ic43_a,ic43_b;
+static int ic43_a, ic43_b;
 
-
-READ8_HANDLER( boblbobl_ic43_a_r )
+READ8_HANDLER(boblbobl_ic43_a_r)
 {
 	if (offset == 0)
 		return ic43_a << 4;
@@ -246,60 +231,57 @@ READ8_HANDLER( boblbobl_ic43_a_r )
 		return mame_rand() & 0xff;
 }
 
-WRITE8_HANDLER( boblbobl_ic43_a_w )
+WRITE8_HANDLER(boblbobl_ic43_a_w)
 {
 	int res = 0;
 
-	switch (offset)
-	{
-		case 0:
-			if (~ic43_a & 8) res ^= 1;
-			if (~ic43_a & 1) res ^= 2;
-			if (~ic43_a & 1) res ^= 4;
-			if (~ic43_a & 2) res ^= 4;
-			if (~ic43_a & 4) res ^= 8;
-			break;
-		case 1:
-			if (~ic43_a & 8) res ^= 1;
-			if (~ic43_a & 2) res ^= 1;
-			if (~ic43_a & 8) res ^= 2;
-			if (~ic43_a & 1) res ^= 4;
-			if (~ic43_a & 4) res ^= 8;
-			break;
-		case 2:
-			if (~ic43_a & 4) res ^= 1;
-			if (~ic43_a & 8) res ^= 2;
-			if (~ic43_a & 2) res ^= 4;
-			if (~ic43_a & 1) res ^= 8;
-			if (~ic43_a & 4) res ^= 8;
-			break;
-		case 3:
-			if (~ic43_a & 2) res ^= 1;
-			if (~ic43_a & 4) res ^= 2;
-			if (~ic43_a & 8) res ^= 2;
-			if (~ic43_a & 8) res ^= 4;
-			if (~ic43_a & 1) res ^= 8;
-			break;
+	switch (offset) {
+	case 0 :
+		if (~ic43_a & 8) res ^= 1;
+		if (~ic43_a & 1) res ^= 2;
+		if (~ic43_a & 1) res ^= 4;
+		if (~ic43_a & 2) res ^= 4;
+		if (~ic43_a & 4) res ^= 8;
+		break;
+	case 1 :
+		if (~ic43_a & 8) res ^= 1;
+		if (~ic43_a & 2) res ^= 1;
+		if (~ic43_a & 8) res ^= 2;
+		if (~ic43_a & 1) res ^= 4;
+		if (~ic43_a & 4) res ^= 8;
+		break;
+	case 2 :
+		if (~ic43_a & 4) res ^= 1;
+		if (~ic43_a & 8) res ^= 2;
+		if (~ic43_a & 2) res ^= 4;
+		if (~ic43_a & 1) res ^= 8;
+		if (~ic43_a & 4) res ^= 8;
+		break;
+	case 3 :
+		if (~ic43_a & 2) res ^= 1;
+		if (~ic43_a & 4) res ^= 2;
+		if (~ic43_a & 8) res ^= 2;
+		if (~ic43_a & 8) res ^= 4;
+		if (~ic43_a & 1) res ^= 8;
+		break;
 	}
 	ic43_a = res;
 }
 
-WRITE8_HANDLER( boblbobl_ic43_b_w )
+WRITE8_HANDLER(boblbobl_ic43_b_w)
 {
 	static int xor[4] = { 4, 1, 8, 2 };
 
 	ic43_b = (data >> 4) ^ xor[offset];
 }
 
-READ8_HANDLER( boblbobl_ic43_b_r )
+READ8_HANDLER(boblbobl_ic43_b_r)
 {
 	if (offset == 0)
 		return ic43_b << 4;
 	else
-		return 0xff;	/* not used? */
+		return 0xff; /* not used? */
 }
-
-
 
 /*
  * Bootleg Bubble Bobble 68705 protection interface

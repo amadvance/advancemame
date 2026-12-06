@@ -624,19 +624,19 @@ void target_out_va(const char* text, va_list arg)
 		vsnprintf(TARGET.buffer_out + len, BUFFER_SIZE - len, text, arg);
 }
 
-void target_err_va(const char *text, va_list arg)
+void target_err_va(const char* text, va_list arg)
 {
 	unsigned len = strlen(TARGET.buffer_err);
 	if (len < BUFFER_SIZE)
 		vsnprintf(TARGET.buffer_err + len, BUFFER_SIZE - len, text, arg);
 }
 
-void target_nfo_va(const char *text, va_list arg)
+void target_nfo_va(const char* text, va_list arg)
 {
 	/* nothing */
 }
 
-void target_out(const char *text, ...)
+void target_out(const char* text, ...)
 {
 	va_list arg;
 	va_start(arg, text);
@@ -644,7 +644,7 @@ void target_out(const char *text, ...)
 	va_end(arg);
 }
 
-void target_err(const char *text, ...)
+void target_err(const char* text, ...)
 {
 	va_list arg;
 	va_start(arg, text);
@@ -652,7 +652,7 @@ void target_err(const char *text, ...)
 	va_end(arg);
 }
 
-void target_nfo(const char *text, ...)
+void target_nfo(const char* text, ...)
 {
 	va_list arg;
 	va_start(arg, text);

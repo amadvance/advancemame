@@ -11,14 +11,12 @@
  * left unused.
  */
 
-
 #include "driver.h"
 #include "cpu/z80/z80.h"
 #include "machine/7474.h"
 #include "sound/ay8910.h"
 #include "sound/flt_rc.h"
 #include "includes/galaxian.h"
-
 
 /* The timer clock in Scramble which feeds the upper 4 bits of */
 /* AY-3-8910 port A is based on the same clock */
@@ -42,7 +40,7 @@ static int scramble_timer[10] =
 	0x00, 0x10, 0x20, 0x30, 0x40, 0x90, 0xa0, 0xb0, 0xa0, 0xd0
 };
 
-READ8_HANDLER( scramble_portB_r )
+READ8_HANDLER(scramble_portB_r)
 {
 	/* need to protect from totalcycles overflow */
 	static int last_totalcycles = 0;
@@ -53,14 +51,12 @@ READ8_HANDLER( scramble_portB_r )
 	int current_totalcycles;
 
 	current_totalcycles = activecpu_gettotalcycles();
-	clock = (clock + (current_totalcycles-last_totalcycles)) % 5120;
+	clock = (clock + (current_totalcycles - last_totalcycles)) % 5120;
 
 	last_totalcycles = current_totalcycles;
 
-	return scramble_timer[clock/512];
+	return scramble_timer[clock / 512];
 }
-
-
 
 /* The timer clock in Frogger which feeds the upper 4 bits of */
 /* AY-3-8910 port A is based on the same clock */
@@ -84,7 +80,7 @@ static int frogger_timer[10] =
 	0x00, 0x10, 0x08, 0x18, 0x40, 0x90, 0x88, 0x98, 0x88, 0xd0
 };
 
-READ8_HANDLER( frogger_portB_r )
+READ8_HANDLER(frogger_portB_r)
 {
 	/* need to protect from totalcycles overflow */
 	static int last_totalcycles = 0;
@@ -95,15 +91,14 @@ READ8_HANDLER( frogger_portB_r )
 	int current_totalcycles;
 
 	current_totalcycles = activecpu_gettotalcycles();
-	clock = (clock + (current_totalcycles-last_totalcycles)) % 5120;
+	clock = (clock + (current_totalcycles - last_totalcycles)) % 5120;
 
 	last_totalcycles = current_totalcycles;
 
-	return frogger_timer[clock/512];
+	return frogger_timer[clock / 512];
 }
 
-
-WRITE8_HANDLER( scramble_sh_irqtrigger_w )
+WRITE8_HANDLER(scramble_sh_irqtrigger_w)
 {
 	/* the complement of bit 3 is connected to the flip-flop's clock */
 	TTL7474_clock_w(2, ~data & 0x08);
@@ -113,27 +108,26 @@ WRITE8_HANDLER( scramble_sh_irqtrigger_w )
 	sound_global_enable(~data & 0x10);
 }
 
-WRITE8_HANDLER( sfx_sh_irqtrigger_w )
+WRITE8_HANDLER(sfx_sh_irqtrigger_w)
 {
 	/* bit 1 is connected to the flip-flop's clock */
 	TTL7474_clock_w(3, data & 0x01);
 	TTL7474_update(3);
 }
 
-WRITE8_HANDLER( mrkougar_sh_irqtrigger_w )
+WRITE8_HANDLER(mrkougar_sh_irqtrigger_w)
 {
 	/* the complement of bit 3 is connected to the flip-flop's clock */
 	TTL7474_clock_w(2, ~data & 0x08);
 	TTL7474_update(2);
 }
 
-WRITE8_HANDLER( froggrmc_sh_irqtrigger_w )
+WRITE8_HANDLER(froggrmc_sh_irqtrigger_w)
 {
 	/* the complement of bit 0 is connected to the flip-flop's clock */
 	TTL7474_clock_w(2, ~data & 0x01);
 	TTL7474_update(2);
 }
-
 
 static int scramble_sh_irq_callback(int irqline)
 {
@@ -167,7 +161,6 @@ static int sfx_sh_irq_callback(int irqline)
 	return 0xff;
 }
 
-
 static void scramble_sh_7474_callback(void)
 {
 	/* the Q bar is connected to the Z80's INT line.  But since INT is complemented, */
@@ -182,12 +175,12 @@ static void sfx_sh_7474_callback(void)
 	cpunum_set_input_line(2, 0, !TTL7474_output_comp_r(3) ? ASSERT_LINE : CLEAR_LINE);
 }
 
-WRITE8_HANDLER( hotshock_sh_irqtrigger_w )
+WRITE8_HANDLER(hotshock_sh_irqtrigger_w)
 {
 	cpunum_set_input_line(1, 0, ASSERT_LINE);
 }
 
-READ8_HANDLER( hotshock_soundlatch_r )
+READ8_HANDLER(hotshock_soundlatch_r)
 {
 	cpunum_set_input_line(1, 0, CLEAR_LINE);
 	return soundlatch_r(0);
@@ -197,33 +190,31 @@ static void filter_w(int chip, int channel, int data)
 {
 	int C;
 
-
 	C = 0;
 	if (data & 1)
-		C += 220000;	/* 220000pF = 0.220uF */
+		C += 220000; /* 220000pF = 0.220uF */
 	if (data & 2)
-		C +=  47000;	/*  47000pF = 0.047uF */
-	if (sndti_exists(SOUND_FILTER_RC, 3*chip + channel))
-		filter_rc_set_RC(3*chip + channel,1000,5100,0,C);
+		C += 47000; /*  47000pF = 0.047uF */
+	if (sndti_exists(SOUND_FILTER_RC, 3 * chip + channel))
+		filter_rc_set_RC(3 * chip + channel, 1000, 5100, 0, C);
 }
 
-WRITE8_HANDLER( scramble_filter_w )
+WRITE8_HANDLER(scramble_filter_w)
 {
-	filter_w(1, 0, (offset >>  0) & 3);
-	filter_w(1, 1, (offset >>  2) & 3);
-	filter_w(1, 2, (offset >>  4) & 3);
-	filter_w(0, 0, (offset >>  6) & 3);
-	filter_w(0, 1, (offset >>  8) & 3);
+	filter_w(1, 0, (offset >> 0) & 3);
+	filter_w(1, 1, (offset >> 2) & 3);
+	filter_w(1, 2, (offset >> 4) & 3);
+	filter_w(0, 0, (offset >> 6) & 3);
+	filter_w(0, 1, (offset >> 8) & 3);
 	filter_w(0, 2, (offset >> 10) & 3);
 }
 
-WRITE8_HANDLER( frogger_filter_w )
+WRITE8_HANDLER(frogger_filter_w)
 {
-	filter_w(0, 0, (offset >>  6) & 3);
-	filter_w(0, 1, (offset >>  8) & 3);
+	filter_w(0, 0, (offset >> 6) & 3);
+	filter_w(0, 1, (offset >> 8) & 3);
 	filter_w(0, 2, (offset >> 10) & 3);
 }
-
 
 static const struct TTL7474_interface scramble_sh_7474_intf =
 {
@@ -234,7 +225,6 @@ static const struct TTL7474_interface sfx_sh_7474_intf =
 {
 	sfx_sh_7474_callback
 };
-
 
 void scramble_sh_init(void)
 {
@@ -256,20 +246,20 @@ void sfx_sh_init(void)
 	TTL7474_d_w(3, 1);
 }
 
-
 static int latch;
 
-WRITE8_HANDLER( zigzag_8910_latch_w )
+WRITE8_HANDLER(zigzag_8910_latch_w)
 {
 	latch = offset;
 }
 
-WRITE8_HANDLER( zigzag_8910_data_trigger_w )
+WRITE8_HANDLER(zigzag_8910_data_trigger_w)
 {
-	AY8910_write_port_0_w(0,latch);
+	AY8910_write_port_0_w(0, latch);
 }
 
-WRITE8_HANDLER( zigzag_8910_control_trigger_w )
+WRITE8_HANDLER(zigzag_8910_control_trigger_w)
 {
-	AY8910_control_port_0_w(0,latch);
+	AY8910_control_port_0_w(0, latch);
 }
+

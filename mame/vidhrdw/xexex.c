@@ -12,7 +12,7 @@ void xexex_set_alpha(int on)
 	cur_alpha = on;
 }
 
-static void xexex_sprite_callback(int *code, int *color, int *priority_mask)
+static void xexex_sprite_callback(int* code, int* color, int* priority_mask)
 {
 	int pri, c = *color;
 
@@ -22,21 +22,18 @@ static void xexex_sprite_callback(int *code, int *color, int *priority_mask)
 	 */
 	pri = (c & 0x3e0) >> 4;
 
-	if (pri <= layerpri[3])                       *priority_mask = 0; else
-	if (pri >  layerpri[3] && pri <= layerpri[2]) *priority_mask = 0xff00; else
-	if (pri >  layerpri[2] && pri <= layerpri[1]) *priority_mask = 0xff00|0xf0f0; else
-	if (pri >  layerpri[1] && pri <= layerpri[0]) *priority_mask = 0xff00|0xf0f0|0xcccc; else
-	*priority_mask = 0xff00|0xf0f0|0xcccc|0xaaaa;
+	if (pri <= layerpri[3]) *priority_mask = 0; else if (pri > layerpri[3] && pri <= layerpri[2]) *priority_mask = 0xff00; else if (pri > layerpri[2] && pri <= layerpri[1]) *priority_mask = 0xff00 | 0xf0f0; else if (pri > layerpri[1] && pri <= layerpri[0]) *priority_mask = 0xff00 | 0xf0f0 | 0xcccc; else
+		*priority_mask = 0xff00 | 0xf0f0 | 0xcccc | 0xaaaa;
 
 	*color = sprite_colorbase | (c & 0x001f);
 }
 
-static void xexex_tile_callback(int layer, int *code, int *color)
+static void xexex_tile_callback(int layer, int* code, int* color)
 {
-	*color = layer_colorbase[layer] | (*color>>2 & 0x0f);
+	*color = layer_colorbase[layer] | (*color >> 2 & 0x0f);
 }
 
-VIDEO_START( xexex )
+VIDEO_START(xexex)
 {
 	int region = REGION_GFX3;
 
@@ -53,11 +50,11 @@ VIDEO_START( xexex )
 
 	/* Xexex has relative plane offsets of -2,2,4,6 vs. -2,0,2,3 in MW and GX. */
 	K056832_set_LayerOffset(0, -2, 16);
-	K056832_set_LayerOffset(1,  2, 16);
-	K056832_set_LayerOffset(2,  4, 16);
-	K056832_set_LayerOffset(3,  6, 16);
+	K056832_set_LayerOffset(1, 2, 16);
+	K056832_set_LayerOffset(2, 4, 16);
+	K056832_set_LayerOffset(3, 6, 16);
 
-	K053250_set_LayerOffset(0, -5,-16);
+	K053250_set_LayerOffset(0, -5, -16);
 
 	K054338_invert_alpha(0);
 
@@ -68,9 +65,9 @@ VIDEO_START( xexex )
 /**
  * Suboptimal, but for such a size who cares ?
  */
-static void sortlayers(int *layer, int *pri)
+static void sortlayers(int* layer, int* pri)
 {
-#define SWAP(a,b) \
+#define SWAP(a, b) \
 	if (pri[a] < pri[b]) \
 	{ \
 		int t; \
@@ -86,21 +83,19 @@ static void sortlayers(int *layer, int *pri)
 	SWAP(2, 3)
 }
 
-VIDEO_UPDATE( xexex )
+VIDEO_UPDATE(xexex)
 {
 	static const int K053251_CI[4] = { K053251_CI1, K053251_CI2, K053251_CI3, K053251_CI4 };
 	int layer[4];
 	int bg_colorbase, new_colorbase, plane, alpha;
 
-	sprite_colorbase   = K053251_get_palette_index(K053251_CI0);
-	bg_colorbase       = K053251_get_palette_index(K053251_CI1);
+	sprite_colorbase = K053251_get_palette_index(K053251_CI0);
+	bg_colorbase = K053251_get_palette_index(K053251_CI1);
 	layer_colorbase[0] = 0x70;
 
-	for (plane=1; plane<4; plane++)
-	{
+	for (plane = 1; plane < 4; plane++) {
 		new_colorbase = K053251_get_palette_index(K053251_CI[plane]);
-		if (layer_colorbase[plane] != new_colorbase)
-		{
+		if (layer_colorbase[plane] != new_colorbase) {
 			layer_colorbase[plane] = new_colorbase;
 			K056832_mark_plane_dirty(plane);
 		}
@@ -122,29 +117,24 @@ VIDEO_UPDATE( xexex )
 
 	fillbitmap(priority_bitmap, 0, cliprect);
 
-	for (plane=0; plane<4; plane++)
-	{
-		if (layer[plane] < 0)
-		{
-			K053250_draw(bitmap, cliprect, 0, bg_colorbase, 0, 1<<plane);
-		}
-		else if (!cur_alpha || layer[plane] != 1)
-		{
-			K056832_tilemap_draw(bitmap, cliprect, layer[plane], 0, 1<<plane);
+	for (plane = 0; plane < 4; plane++) {
+		if (layer[plane] < 0) {
+			K053250_draw(bitmap, cliprect, 0, bg_colorbase, 0, 1 << plane);
+		} else if (!cur_alpha || layer[plane] != 1) {
+			K056832_tilemap_draw(bitmap, cliprect, layer[plane], 0, 1 << plane);
 		}
 	}
 
 	K053247_sprites_draw(bitmap, cliprect);
 
-	if (cur_alpha)
-	{
+	if (cur_alpha) {
 		alpha = K054338_set_alpha_level(1);
 
-		if (alpha > 0)
-		{
+		if (alpha > 0) {
 			K056832_tilemap_draw(bitmap, cliprect, 1, (alpha >= 255) ? 0 : TILEMAP_ALPHA, 0);
 		}
 	}
 
 	K056832_tilemap_draw(bitmap, cliprect, 0, 0, 0);
 }
+

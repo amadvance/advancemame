@@ -40,9 +40,11 @@
 
 #include "conf.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /***************************************************************************/
 /* Init/Done */
@@ -103,9 +105,11 @@ void os_signal(int signum, void* info, void* context);
  */
 void os_default_signal(int signum, void* info, void* context);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

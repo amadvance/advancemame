@@ -86,10 +86,9 @@
 #include "image.h"
 #include "inputx.h"
 
-static int device_load_exidy_floppy(mess_image *image, mame_file *file)
+static int device_load_exidy_floppy(mess_image* image, mame_file* file)
 {
-	if (device_load_basicdsk_floppy(image, file)==INIT_PASS)
-	{
+	if (device_load_basicdsk_floppy(image, file) == INIT_PASS) {
 		/* not correct */
 		basicdsk_set_geometry(image, 80, 2, 9, 512, 1, 0, FALSE);
 		return INIT_PASS;
@@ -97,7 +96,6 @@ static int device_load_exidy_floppy(mess_image *image, mame_file *file)
 
 	return INIT_FAIL;
 }
-
 
 static unsigned char exidy_fe;
 
@@ -107,7 +105,7 @@ static unsigned long exidy_hd6402_state;
 static WRITE8_HANDLER(exidy_fe_port_w);
 
 /* timer for exidy serial chip transmit and receive */
-static void *serial_timer;
+static void* serial_timer;
 
 static void exidy_serial_timer_callback(int dummy)
 {
@@ -117,8 +115,7 @@ static void exidy_serial_timer_callback(int dummy)
 	 */
 
 	/* if rs232 is disabled, receive clock is linked to cassette hardware */
-	if (exidy_fe & 0x080)
-	{
+	if (exidy_fe & 0x080) {
 		/* trigger transmit clock on hd6402 */
 		hd6402_transmit_clock();
 		/* trigger receive clock on hd6402 */
@@ -126,10 +123,8 @@ static void exidy_serial_timer_callback(int dummy)
 	}
 }
 
-
-
 /* timer to read cassette waveforms */
-static void *cassette_timer;
+static void* cassette_timer;
 
 /* cassette data is converted into bits which are clocked into serial chip */
 static struct serial_connection cassette_serial_connection;
@@ -165,18 +160,16 @@ static void exidy_cassette_timer_callback(int dummy)
 {
 	cassette_clock_counter++;
 
-	if (cassette_clock_counter==(4800/1200))
-	{
+	if (cassette_clock_counter == (4800 / 1200)) {
 		/* reset counter */
 		cassette_clock_counter = 0;
 
 		/* toggle state of clock */
-		cassette_clock_state^=0x0ffffffff;
+		cassette_clock_state ^= 0x0ffffffff;
 
 		/* previously was 0, now gone 1 */
 		/* +ve edge detected */
-		if (cassette_clock_state)
-		{			
+		if (cassette_clock_state) {
 			int bit;
 
 			/* clock bits into cassette flip flops */
@@ -194,7 +187,7 @@ static void exidy_cassette_timer_callback(int dummy)
 
 			cassette_input_ff[1] = bit;
 
-			logerror("cassette bit: %0d\n",bit);
+			logerror("cassette bit: %0d\n", bit);
 
 			/* set out data bit */
 			set_out_data_bit(cassette_serial_connection.State, cassette_input_ff[0]);
@@ -209,10 +202,10 @@ static void exidy_cassette_timer_callback(int dummy)
 
 static void exidy_hd6402_callback(int mask, int data)
 {
-	exidy_hd6402_state &=~mask;
+	exidy_hd6402_state &= ~mask;
 	exidy_hd6402_state |= (data & mask);
 
-	logerror("hd6402 state: %04x %04x\n",mask,data);
+	logerror("hd6402 state: %04x %04x\n", mask, data);
 }
 
 static void exidy_reset_timer_callback(int dummy)
@@ -222,15 +215,13 @@ static void exidy_reset_timer_callback(int dummy)
 
 static void exidy_printer_handshake_in(int number, int data, int mask)
 {
-	if (mask & CENTRONICS_ACKNOWLEDGE)
-	{
-		if (data & CENTRONICS_ACKNOWLEDGE)
-		{
+	if (mask & CENTRONICS_ACKNOWLEDGE) {
+		if (data & CENTRONICS_ACKNOWLEDGE) {
 		}
 	}
 }
 
-static CENTRONICS_CONFIG exidy_cent_config[1]={
+static CENTRONICS_CONFIG exidy_cent_config[1] = {
 	{
 		PRINTER_CENTRONICS,
 		exidy_printer_handshake_in
@@ -242,7 +233,7 @@ static void cassette_serial_in(int id, unsigned long state)
 	cassette_serial_connection.input_state = state;
 }
 
-static MACHINE_RESET( exidy )
+static MACHINE_RESET(exidy)
 {
 	hd6402_init();
 	hd6402_set_callback(exidy_hd6402_callback);
@@ -250,19 +241,19 @@ static MACHINE_RESET( exidy )
 
 	centronics_config(0, exidy_cent_config);
 	/* assumption: select is tied low */
-	centronics_write_handshake(0, CENTRONICS_SELECT | CENTRONICS_NO_RESET, CENTRONICS_SELECT| CENTRONICS_NO_RESET);
+	centronics_write_handshake(0, CENTRONICS_SELECT | CENTRONICS_NO_RESET, CENTRONICS_SELECT | CENTRONICS_NO_RESET);
 
 	serial_timer = timer_alloc(exidy_serial_timer_callback);
 	cassette_timer = timer_alloc(exidy_cassette_timer_callback);
 
 	serial_connection_init(&cassette_serial_connection);
 	serial_connection_set_in_callback(&cassette_serial_connection, cassette_serial_in);
-	
-	exidy_fe_port_w(0,0);
+
+	exidy_fe_port_w(0, 0);
 
 	timer_set(TIME_NOW, 0, exidy_reset_timer_callback);
-	
-	wd179x_init(WD_TYPE_179X,NULL);
+
+	wd179x_init(WD_TYPE_179X, NULL);
 
 	floppy_drive_set_geometry(image_from_devtype_and_index(IO_FLOPPY, 0), FLOPPY_DRIVE_DS_80);
 
@@ -270,11 +261,10 @@ static MACHINE_RESET( exidy )
 	 * this is temporary. Normally when a Z80 is reset, it will
 	 * execute address 0. The exidy starts executing from 0x0e000
 	 */
-	
 
 }
 
-static MACHINE_RESET( exidyd )
+static MACHINE_RESET(exidyd)
 {
 	hd6402_init();
 	hd6402_set_callback(exidy_hd6402_callback);
@@ -282,150 +272,130 @@ static MACHINE_RESET( exidyd )
 
 	centronics_config(0, exidy_cent_config);
 	/* assumption: select is tied low */
-	centronics_write_handshake(0, CENTRONICS_SELECT | CENTRONICS_NO_RESET, CENTRONICS_SELECT| CENTRONICS_NO_RESET);
+	centronics_write_handshake(0, CENTRONICS_SELECT | CENTRONICS_NO_RESET, CENTRONICS_SELECT | CENTRONICS_NO_RESET);
 
 	serial_timer = timer_alloc(exidy_serial_timer_callback);
 	cassette_timer = timer_alloc(exidy_cassette_timer_callback);
 
 	serial_connection_init(&cassette_serial_connection);
 	serial_connection_set_in_callback(&cassette_serial_connection, cassette_serial_in);
-	
-	exidy_fe_port_w(0,0);
+
+	exidy_fe_port_w(0, 0);
 
 	timer_set(TIME_NOW, 0, exidy_reset_timer_callback);
-	
-	wd179x_init(WD_TYPE_179X,NULL);
+
+	wd179x_init(WD_TYPE_179X, NULL);
 
 	floppy_drive_set_geometry(image_from_devtype_and_index(IO_FLOPPY, 0), FLOPPY_DRIVE_DS_80);
 }
 
-static  READ8_HANDLER ( exidy_wd179x_r )
+static READ8_HANDLER(exidy_wd179x_r)
 {
-	switch (offset & 0x03)
-	{
-	case 0:
+	switch (offset & 0x03) {
+	case 0 :
 		return wd179x_status_r(offset);
-	case 1:
+	case 1 :
 		return wd179x_track_r(offset);
-	case 2:
+	case 2 :
 		return wd179x_sector_r(offset);
-	case 3:
+	case 3 :
 		return wd179x_data_r(offset);
-	default:
+	default :
 		break;
 	}
 
 	return 0x0ff;
 }
 
-static WRITE8_HANDLER ( exidy_wd179x_w )
+static WRITE8_HANDLER(exidy_wd179x_w)
 {
-	switch (offset & 0x03)
-	{
-	case 0:
+	switch (offset & 0x03) {
+	case 0 :
 		wd179x_command_w(offset, data);
 		return;
-	case 1:
+	case 1 :
 		wd179x_track_w(offset, data);
 		return;
-	case 2:
+	case 2 :
 		wd179x_sector_w(offset, data);
 		return;
-	case 3:
+	case 3 :
 		wd179x_data_w(offset, data);
 		return;
-	default:
+	default :
 		break;
 	}
 }
 
-
-ADDRESS_MAP_START( exidy_mem , ADDRESS_SPACE_PROGRAM, 8)
-	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
-	AM_RANGE(0x0000, 0x7fff) AM_RAM		/* ram 32k machine */
+ADDRESS_MAP_START(exidy_mem, ADDRESS_SPACE_PROGRAM, 8)
+	ADDRESS_MAP_FLAGS(AMEF_UNMAP(1))
+	AM_RANGE(0x0000, 0x7fff) AM_RAM /* ram 32k machine */
 	AM_RANGE(0xbc00, 0xbcff) AM_ROM
 	AM_RANGE(0xbe00, 0xbe03) AM_READWRITE(exidy_wd179x_r, exidy_wd179x_w)
 
-	AM_RANGE(0xc000, 0xefff) AM_ROM		/* rom pac */
-	AM_RANGE(0xf000, 0xf7ff) AM_RAM		/* screen ram */	
-	AM_RANGE(0xf800, 0xfbff) AM_ROM		/* char rom */
-	AM_RANGE(0xfc00, 0xffff) AM_RAM		/* programmable chars */
+	AM_RANGE(0xc000, 0xefff) AM_ROM /* rom pac */
+	AM_RANGE(0xf000, 0xf7ff) AM_RAM /* screen ram */
+	AM_RANGE(0xf800, 0xfbff) AM_ROM /* char rom */
+	AM_RANGE(0xfc00, 0xffff) AM_RAM /* programmable chars */
 ADDRESS_MAP_END
 
-ADDRESS_MAP_START( exidyd_mem , ADDRESS_SPACE_PROGRAM, 8)
-	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
-	AM_RANGE(0x0000, 0xbfff) AM_RAM		/* ram 48k diskless machine */
-	AM_RANGE(0xc000, 0xefff) AM_ROM		/* rom pac */
-	AM_RANGE(0xf000, 0xf7ff) AM_RAM		/* screen ram */	
-	AM_RANGE(0xf800, 0xfbff) AM_ROM		/* char rom */
-	AM_RANGE(0xfc00, 0xffff) AM_RAM		/* programmable chars */
+ADDRESS_MAP_START(exidyd_mem, ADDRESS_SPACE_PROGRAM, 8)
+	ADDRESS_MAP_FLAGS(AMEF_UNMAP(1))
+	AM_RANGE(0x0000, 0xbfff) AM_RAM /* ram 48k diskless machine */
+	AM_RANGE(0xc000, 0xefff) AM_ROM /* rom pac */
+	AM_RANGE(0xf000, 0xf7ff) AM_RAM /* screen ram */
+	AM_RANGE(0xf800, 0xfbff) AM_ROM /* char rom */
+	AM_RANGE(0xfc00, 0xffff) AM_RAM /* programmable chars */
 ADDRESS_MAP_END
 
 static WRITE8_HANDLER(exidy_fc_port_w)
 {
-	logerror("exidy fc w: %04x %02x\n",offset,data);
+	logerror("exidy fc w: %04x %02x\n", offset, data);
 
 	hd6402_set_input(HD6402_INPUT_TBRL, HD6402_INPUT_TBRL);
-	hd6402_data_w(offset,data);
+	hd6402_data_w(offset, data);
 }
-
 
 static WRITE8_HANDLER(exidy_fd_port_w)
 {
-	logerror("exidy fd w: %04x %02x\n",offset,data);
+	logerror("exidy fd w: %04x %02x\n", offset, data);
 
 	/* bit 0,1: char length select */
-	if (data & (1<<0))
-	{
+	if (data & (1 << 0)) {
 		hd6402_set_input(HD6402_INPUT_CLS1, HD6402_INPUT_CLS1);
-	}
-	else
-	{
+	} else {
 		hd6402_set_input(HD6402_INPUT_CLS1, 0);
 	}
 
-	if (data & (1<<1))
-	{
+	if (data & (1 << 1)) {
 		hd6402_set_input(HD6402_INPUT_CLS2, HD6402_INPUT_CLS2);
-	}
-	else
-	{
+	} else {
 		hd6402_set_input(HD6402_INPUT_CLS2, 0);
 	}
 
 	/* bit 2: stop bit count */
-	if (data & (1<<2))
-	{
+	if (data & (1 << 2)) {
 		hd6402_set_input(HD6402_INPUT_SBS, HD6402_INPUT_SBS);
-	}
-	else
-	{
+	} else {
 		hd6402_set_input(HD6402_INPUT_SBS, 0);
 	}
 
 	/* bit 3: parity type select */
-	if (data & (1<<3))
-	{
+	if (data & (1 << 3)) {
 		hd6402_set_input(HD6402_INPUT_EPE, HD6402_INPUT_EPE);
-	}
-	else
-	{
+	} else {
 		hd6402_set_input(HD6402_INPUT_EPE, 0);
 	}
 
 	/* bit 4: inhibit parity (no parity) */
-	if (data & (1<<4))
-	{
+	if (data & (1 << 4)) {
 		hd6402_set_input(HD6402_INPUT_PI, HD6402_INPUT_PI);
-	}
-	else
-	{
+	} else {
 		hd6402_set_input(HD6402_INPUT_PI, 0);
 	}
 }
 
-#define EXIDY_CASSETTE_MOTOR_MASK ((1<<4)|(1<<5))
-
+#define EXIDY_CASSETTE_MOTOR_MASK ((1 << 4) | (1 << 5))
 
 static WRITE8_HANDLER(exidy_fe_port_w)
 {
@@ -433,11 +403,10 @@ static WRITE8_HANDLER(exidy_fe_port_w)
 	/* bits 0..3 */
 	exidy_keyboard_line = data & 0x0f;
 
-	changed_bits = exidy_fe^data;
+	changed_bits = exidy_fe ^ data;
 	/* bits 4..5 */
 	/* either cassette motor state changed */
-	if ((changed_bits & EXIDY_CASSETTE_MOTOR_MASK)!=0)
-	{
+	if ((changed_bits & EXIDY_CASSETTE_MOTOR_MASK) != 0) {
 		/* cassette 1 motor */
 		cassette_change_state(image_from_devtype_and_index(IO_CASSETTE, 0),
 			(data & 0x10) ? CASSETTE_MOTOR_ENABLED : CASSETTE_MOTOR_DISABLED,
@@ -448,21 +417,17 @@ static WRITE8_HANDLER(exidy_fe_port_w)
 			(data & 0x20) ? CASSETTE_MOTOR_ENABLED : CASSETTE_MOTOR_DISABLED,
 			CASSETTE_MASK_MOTOR);
 
-		if ((data & EXIDY_CASSETTE_MOTOR_MASK)==0)
-		{
+		if ((data & EXIDY_CASSETTE_MOTOR_MASK) == 0) {
 			/* both are now off */
 
 			/* stop timer */
 			timer_adjust(cassette_timer, 0, 0, 0);
-		}
-		else
-		{
+		} else {
 			/*
 			 * if both motors were off previously, at least one motor
 			 * has been switched on
 			 */
-			if ((exidy_fe & EXIDY_CASSETTE_MOTOR_MASK)==0)
-			{
+			if ((exidy_fe & EXIDY_CASSETTE_MOTOR_MASK) == 0) {
 				cassette_clock_counter = 0;
 				cassette_clock_state = 0;
 				/* start timer */
@@ -472,8 +437,7 @@ static WRITE8_HANDLER(exidy_fe_port_w)
 		}
 	}
 	/* bit 7 */
-	if (data & 0x080)
-	{
+	if (data & 0x080) {
 		/* connect to serial device (not yet emulated) */
 		/*
 		 * Notes by Robert
@@ -489,20 +453,16 @@ static WRITE8_HANDLER(exidy_fe_port_w)
 		 * 4. The above problems make rs232 communication impractical unless you write
 		 * your own routines or create a corrected monitor rom.
 		 */
-	}
-	else
-	{
+	} else {
 		/* connect to tape */
 		hd6402_connect(&cassette_serial_connection);
 	}
 	/* bit 6 */
-	if ((changed_bits & (1<<6))!=0)
-	{
+	if ((changed_bits & (1 << 6)) != 0) {
 		int baud_rate;
 
 		baud_rate = 300;
-		if (data & (1<<6))
-		{
+		if (data & (1 << 6)) {
 			baud_rate = 1200;
 		}
 
@@ -514,93 +474,85 @@ static WRITE8_HANDLER(exidy_fe_port_w)
 
 static WRITE8_HANDLER(exidy_ff_port_w)
 {
-	logerror("exidy ff w: %04x %02x\n",offset,data);
+	logerror("exidy ff w: %04x %02x\n", offset, data);
 	/* reading the dipswitch */
-	switch ((readinputport(0)>>1) & 0x01)
+	switch ((readinputport(0) >> 1) & 0x01) {
+	case 0 : /* speaker */
 	{
-		case 0: /* speaker */
-		{
-			int level;
+		int level;
 
-			level = 0; /* speaker muted */
-			if (data)
-			{
-				level = 0x0ff; /* speaker on */
-			}
-
-			speaker_level_w(0, level);
+		level = 0; /* speaker muted */
+		if (data) {
+			level = 0x0ff; /* speaker on */
 		}
-		break;
 
-		case 1: /* printer */
-		{
-			/* bit 7 = strobe, bit 6..0 = data */
-			centronics_write_handshake(0, CENTRONICS_SELECT | CENTRONICS_NO_RESET, CENTRONICS_SELECT| CENTRONICS_NO_RESET);
-			centronics_write_handshake(0, (data>>7) & 0x01, CENTRONICS_STROBE);
-			centronics_write_data(0,data & 0x07f);
+		speaker_level_w(0, level);
+	}
+	break;
 
-		}
-		break;
+	case 1 : /* printer */
+	{
+		/* bit 7 = strobe, bit 6..0 = data */
+		centronics_write_handshake(0, CENTRONICS_SELECT | CENTRONICS_NO_RESET, CENTRONICS_SELECT | CENTRONICS_NO_RESET);
+		centronics_write_handshake(0, (data >> 7) & 0x01, CENTRONICS_STROBE);
+		centronics_write_data(0, data & 0x07f);
+
+	}
+	break;
 	}
 
 }
 
-static  READ8_HANDLER(exidy_fc_port_r)
+static READ8_HANDLER(exidy_fc_port_r)
 {
 	int data;
 
 	hd6402_set_input(HD6402_INPUT_DRR, HD6402_INPUT_DRR);
 	data = hd6402_data_r(offset);
 
-	logerror("exidy fc r: %04x %02x\n",offset,data);
+	logerror("exidy fc r: %04x %02x\n", offset, data);
 
 	return data;
 }
 
-static  READ8_HANDLER(exidy_fd_port_r)
+static READ8_HANDLER(exidy_fd_port_r)
 {
 	int data;
 	/* set unused bits high */
 	data = 0xe0;
 
 	/* bit 4: parity error */
-	if (exidy_hd6402_state & HD6402_OUTPUT_PE)
-	{
-		data |= (1<<4);
+	if (exidy_hd6402_state & HD6402_OUTPUT_PE) {
+		data |= (1 << 4);
 	}
 
 	/* bit 3: framing error */
-	if (exidy_hd6402_state & HD6402_OUTPUT_FE)
-	{
-		data |= (1<<3);
+	if (exidy_hd6402_state & HD6402_OUTPUT_FE) {
+		data |= (1 << 3);
 	}
 
 	/* bit 2: over-run error */
-	if (exidy_hd6402_state & HD6402_OUTPUT_OE)
-	{
-		data |= (1<<2);
+	if (exidy_hd6402_state & HD6402_OUTPUT_OE) {
+		data |= (1 << 2);
 	}
 
 	/* bit 1: data receive ready - data ready in receive reg */
-	if (exidy_hd6402_state & HD6402_OUTPUT_DR)
-	{
-		data |= (1<<1);
+	if (exidy_hd6402_state & HD6402_OUTPUT_DR) {
+		data |= (1 << 1);
 	}
 
 	/* bit 0: transmitter buffer receive empty */
 	/* if this BIT is forced high, then the cassette save routine does not hang */
-	if (exidy_hd6402_state & HD6402_OUTPUT_TBRE)
-	{
-		data |= (1<<0);
+	if (exidy_hd6402_state & HD6402_OUTPUT_TBRE) {
+		data |= (1 << 0);
 	}
 
-
-	logerror("exidy fd r: %04x %02x\n",offset,data);
+	logerror("exidy fd r: %04x %02x\n", offset, data);
 
 	return data;
 }
 
-static  READ8_HANDLER(exidy_fe_port_r)
+static READ8_HANDLER(exidy_fe_port_r)
 {
 	/*
 	 * bits 6..7
@@ -609,15 +561,15 @@ static  READ8_HANDLER(exidy_fe_port_r)
 	 * - tied high, allowing PARIN and PAROUT bios routines to run
 	 */
 
-	unsigned int data=0xc0;
+	unsigned int data = 0xc0;
 
 	/* bit 5 - vsync (inverted) */
-	data |= (((~readinputport(0)) & 0x01)<<5);
+	data |= (((~readinputport(0)) & 0x01) << 5);
 
 	/* bits 4..0 - keyboard data */
-	data |= (readinputport(exidy_keyboard_line+1) & 0x01f);
+	data |= (readinputport(exidy_keyboard_line + 1) & 0x01f);
 
-	logerror("exidy fe r: %04x %02x\n",offset,data);
+	logerror("exidy fe r: %04x %02x\n", offset, data);
 
 	return data;
 }
@@ -632,39 +584,38 @@ static READ8_HANDLER(exidy_ff_port_r)
 	 * This fixes those games that use a joystick.
 	 */
 
-	UINT8 data=0x7f;
-	
+	UINT8 data = 0x7f;
+
 	/*
 	 * bit 7 = printer busy
 	 * 0 = printer is not busy
 	 */
 
-	if (printer_status(image_from_devtype_and_index(IO_PRINTER, 0), 0)==0 )
+	if (printer_status(image_from_devtype_and_index(IO_PRINTER, 0), 0) == 0)
 		data |= 0x080;
 
-	logerror("exidy ff r: %04x %02x\n",offset,data);
+	logerror("exidy ff r: %04x %02x\n", offset, data);
 
 	return data;
 }
 
-
-ADDRESS_MAP_START( exidy_io , ADDRESS_SPACE_IO, 8)
-	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) ) 
-	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
-	AM_RANGE(0xfc, 0xfc) AM_READWRITE( exidy_fc_port_r, exidy_fc_port_w )
-	AM_RANGE(0xfd, 0xfd) AM_READWRITE( exidy_fd_port_r, exidy_fd_port_w )
-	AM_RANGE(0xfe, 0xfe) AM_READWRITE( exidy_fe_port_r, exidy_fe_port_w )
-	AM_RANGE(0xff, 0xff) AM_READWRITE( exidy_ff_port_r, exidy_ff_port_w )
+ADDRESS_MAP_START(exidy_io, ADDRESS_SPACE_IO, 8)
+	ADDRESS_MAP_FLAGS(AMEF_ABITS(8))
+	ADDRESS_MAP_FLAGS(AMEF_UNMAP(1))
+	AM_RANGE(0xfc, 0xfc) AM_READWRITE(exidy_fc_port_r, exidy_fc_port_w)
+	AM_RANGE(0xfd, 0xfd) AM_READWRITE(exidy_fd_port_r, exidy_fd_port_w)
+	AM_RANGE(0xfe, 0xfe) AM_READWRITE(exidy_fe_port_r, exidy_fe_port_w)
+	AM_RANGE(0xff, 0xff) AM_READWRITE(exidy_ff_port_r, exidy_ff_port_w)
 ADDRESS_MAP_END
 
 INPUT_PORTS_START(exidy)
 	PORT_START
 	/* vblank */
-	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_VBLANK)
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_VBLANK)
 	/* hardware connected to printer port */
-	PORT_DIPNAME( 0x02, 0x02, "Parallel port" )
-	PORT_DIPSETTING(    0x00, "Speaker" )
-	PORT_DIPSETTING(    0x02, "Printer" )
+	PORT_DIPNAME(0x02, 0x02, "Parallel port")
+	PORT_DIPSETTING(0x00, "Speaker")
+	PORT_DIPSETTING(0x02, "Printer")
 	/* line 0 */
 	PORT_START
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("Shift") PORT_CODE(KEYCODE_LSHIFT) PORT_CHAR(UCHAR_SHIFT_1)
@@ -753,7 +704,7 @@ INPUT_PORTS_START(exidy)
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("_ Rub") PORT_CODE(KEYCODE_BACKSPACE) PORT_CHAR('_') PORT_CHAR(8)
 	/* line 12 */
 	PORT_START
-	PORT_BIT (0x10, 0x10, IPT_UNUSED)
+	PORT_BIT(0x10, 0x10, IPT_UNUSED)
 	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("- (PAD)") PORT_CODE(KEYCODE_MINUS_PAD) PORT_CHAR(UCHAR_MAMEKEY(MINUS_PAD))
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("/ (PAD)") PORT_CODE(KEYCODE_SLASH_PAD)
 	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("* (PAD)") PORT_CODE(KEYCODE_ASTERISK)
@@ -776,32 +727,32 @@ INPUT_PORTS_START(exidy)
 	PORT_START
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("3 (PAD)") PORT_CODE(KEYCODE_3_PAD) PORT_CHAR(UCHAR_MAMEKEY(3_PAD))
 	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("= (PAD)") PORT_CODE(KEYCODE_NUMLOCK)
-	PORT_BIT (0x04, 0x04, IPT_UNUSED)
-	PORT_BIT (0x02, 0x02, IPT_UNUSED)
-	PORT_BIT (0x01, 0x01, IPT_UNUSED)
+	PORT_BIT(0x04, 0x04, IPT_UNUSED)
+	PORT_BIT(0x02, 0x02, IPT_UNUSED)
+	PORT_BIT(0x01, 0x01, IPT_UNUSED)
 INPUT_PORTS_END
 
-static MACHINE_DRIVER_START( exidy )
+static MACHINE_DRIVER_START(exidy)
 	/* basic machine hardware */
-	MDRV_CPU_ADD_TAG("main", Z80, 12638000/6)
+	MDRV_CPU_ADD_TAG("main", Z80, 12638000 / 6)
 	MDRV_CPU_PROGRAM_MAP(exidy_mem, 0)
 	MDRV_CPU_IO_MAP(exidy_io, 0)
 	MDRV_FRAMES_PER_SECOND(50)
 	MDRV_VBLANK_DURATION(200)
 	MDRV_INTERLEAVE(1)
 
-	MDRV_MACHINE_RESET( exidy )
+	MDRV_MACHINE_RESET(exidy)
 
-    /* video hardware */
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(EXIDY_SCREEN_WIDTH, EXIDY_SCREEN_HEIGHT)
-	MDRV_VISIBLE_AREA(0, EXIDY_SCREEN_WIDTH-1, 0, EXIDY_SCREEN_HEIGHT-1)
+	MDRV_VISIBLE_AREA(0, EXIDY_SCREEN_WIDTH - 1, 0, EXIDY_SCREEN_HEIGHT - 1)
 	MDRV_PALETTE_LENGTH(EXIDY_NUM_COLOURS)
 	MDRV_COLORTABLE_LENGTH(EXIDY_NUM_COLOURS)
-	MDRV_PALETTE_INIT( exidy )
+	MDRV_PALETTE_INIT(exidy)
 
-	MDRV_VIDEO_START( exidy )
-	MDRV_VIDEO_UPDATE( exidy )
+	MDRV_VIDEO_START(exidy)
+	MDRV_VIDEO_UPDATE(exidy)
 
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
@@ -809,23 +760,23 @@ static MACHINE_DRIVER_START( exidy )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
 
-static MACHINE_DRIVER_START( exidyd )
-	MDRV_IMPORT_FROM( exidy )
+static MACHINE_DRIVER_START(exidyd)
+	MDRV_IMPORT_FROM(exidy)
 
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(exidyd_mem, 0)
 
-	MDRV_MACHINE_RESET( exidyd )
+	MDRV_MACHINE_RESET(exidyd)
 MACHINE_DRIVER_END
 
 ROM_START(exidy)
 	/* these are common to all because they are inside the machine */
-	ROM_REGION(64*1024+32, REGION_CPU1,0)
+	ROM_REGION(64 * 1024 + 32, REGION_CPU1, 0)
 
-	ROM_LOAD_OPTIONAL("diskboot.dat",0x0bc00, 0x0100, BAD_DUMP CRC(d82a40d6) SHA1(cd1ef5fb0312cd1640e0853d2442d7d858bc3e3b))
+	ROM_LOAD_OPTIONAL("diskboot.dat", 0x0bc00, 0x0100, BAD_DUMP CRC(d82a40d6) SHA1(cd1ef5fb0312cd1640e0853d2442d7d858bc3e3b))
 
 	/* char rom */
-	ROM_LOAD("exchr-1.dat",0x0f800, 1024, CRC(4a7e1cdd) SHA1(2bf07a59c506b6e0c01ec721fb7b747b20f5dced))
+	ROM_LOAD("exchr-1.dat", 0x0f800, 1024, CRC(4a7e1cdd) SHA1(2bf07a59c506b6e0c01ec721fb7b747b20f5dced))
 
 	/* video prom */
 	ROM_LOAD("bruce.dat", 0x010000, 32, CRC(fae922cb) SHA1(470a86844cfeab0d9282242e03ff1d8a1b2238d1))
@@ -839,10 +790,10 @@ ROM_END
 
 ROM_START(exidyd)
 	/* these are common to all because they are inside the machine */
-	ROM_REGION(64*1024+32, REGION_CPU1,0)
+	ROM_REGION(64 * 1024 + 32, REGION_CPU1, 0)
 
 	/* char rom */
-	ROM_LOAD("exchr-1.dat",0x0f800, 1024, CRC(4a7e1cdd) SHA1(2bf07a59c506b6e0c01ec721fb7b747b20f5dced))
+	ROM_LOAD("exchr-1.dat", 0x0f800, 1024, CRC(4a7e1cdd) SHA1(2bf07a59c506b6e0c01ec721fb7b747b20f5dced))
 
 	/* video prom */
 	ROM_LOAD("bruce.dat", 0x010000, 32, CRC(fae922cb) SHA1(470a86844cfeab0d9282242e03ff1d8a1b2238d1))
@@ -855,58 +806,54 @@ ROM_START(exidyd)
 	ROM_CART_LOAD(0, "rom\0", 0xc000, 0x2000, ROM_NOMIRROR | ROM_OPTIONAL)
 ROM_END
 
-static void exidy_printer_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+static void exidy_printer_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
 	/* printer */
-	switch(state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case DEVINFO_INT_COUNT:							info->i = 1; break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case DEVINFO_INT_COUNT :                                                 info->i = 1; break;
 
-		default:										printer_device_getinfo(devclass, state, info); break;
+	default :                                                                                printer_device_getinfo(devclass, state, info); break;
 	}
 }
 
-static void exidy_floppy_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+static void exidy_floppy_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
 	/* floppy */
-	switch(state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case DEVINFO_INT_COUNT:							info->i = 4; break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case DEVINFO_INT_COUNT :                                                 info->i = 4; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case DEVINFO_PTR_LOAD:							info->load = device_load_exidy_floppy; break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case DEVINFO_PTR_LOAD :                                                  info->load = device_load_exidy_floppy; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "dsk"); break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case DEVINFO_STR_FILE_EXTENSIONS :                               strcpy(info->s = device_temp_str(), "dsk"); break;
 
-		default:										legacybasicdsk_device_getinfo(devclass, state, info); break;
+	default :                                                                                legacybasicdsk_device_getinfo(devclass, state, info); break;
 	}
 }
 
-static void exidy_cassette_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+static void exidy_cassette_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
 	/* cassette */
-	switch(state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case DEVINFO_INT_COUNT:							info->i = 2; break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case DEVINFO_INT_COUNT :                                                 info->i = 2; break;
 
-		default:										cassette_device_getinfo(devclass, state, info); break;
+	default :                                                                                cassette_device_getinfo(devclass, state, info); break;
 	}
 }
 
 SYSTEM_CONFIG_START(exidy)
-	CONFIG_DEVICE(exidy_printer_getinfo)
-	CONFIG_DEVICE(exidy_floppy_getinfo)
-	CONFIG_DEVICE(cartslot_device_getinfo)
-	CONFIG_DEVICE(exidy_cassette_getinfo)		/* use of cassette causes a hang */
-	CONFIG_DEVICE(z80bin_quickload_getinfo)
+CONFIG_DEVICE(exidy_printer_getinfo)
+CONFIG_DEVICE(exidy_floppy_getinfo)
+CONFIG_DEVICE(cartslot_device_getinfo)
+CONFIG_DEVICE(exidy_cassette_getinfo) /* use of cassette causes a hang */
+CONFIG_DEVICE(z80bin_quickload_getinfo)
 SYSTEM_CONFIG_END
 
-
 /* YEAR	NAME	PARENT	COMPAT	MACHINE	INPUT	INIT	CONFIG	COMPANY        FULLNAME */
-COMP(1979, exidy,	0,	0,	exidy,	exidy,	0,	exidy,	"Exidy Inc", "Sorcerer", GAME_NOT_WORKING )
-COMP(1979, exidyd,	exidy,	0,	exidyd,	exidy,	0,	exidy,	"Exidy Inc", "Sorcerer (diskless)", GAME_NOT_WORKING )
+COMP(1979, exidy, 0, 0, exidy, exidy, 0, exidy, "Exidy Inc", "Sorcerer", GAME_NOT_WORKING)
+COMP(1979, exidyd, exidy, 0, exidyd, exidy, 0, exidy, "Exidy Inc", "Sorcerer (diskless)", GAME_NOT_WORKING)
 

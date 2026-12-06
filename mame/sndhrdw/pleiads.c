@@ -12,20 +12,20 @@
 #include "sound/tms36xx.h"
 #include "includes/phoenix.h"
 
-#define VMIN	0
-#define VMAX	32767
+#define VMIN 0
+#define VMAX 32767
 
-static sound_stream * channel;
+static sound_stream* channel;
 
 static int sound_latch_a;
 static int sound_latch_b;
-static int sound_latch_c;	/* part of the videoreg_w latch */
+static int sound_latch_c; /* part of the videoreg_w latch */
 
-static UINT32 *poly18 = NULL;
+static UINT32* poly18 = NULL;
 static int polybit;
 
 /* fixed 8kHz clock */
-#define TONE1_CLOCK  8000
+#define TONE1_CLOCK 8000
 
 /*
  * some resistor and capacitor dependent values which
@@ -63,14 +63,11 @@ INLINE int tone1(int samplerate)
 {
 	static int counter, divisor, output;
 
-	if( (sound_latch_a & 15) != 15 )
-	{
+	if ((sound_latch_a & 15) != 15) {
 		counter -= TONE1_CLOCK;
-		while( counter <= 0 )
-		{
+		while (counter <= 0) {
 			counter += samplerate;
-			if( ++divisor == 16 )
-			{
+			if (++divisor == 16) {
 				divisor = sound_latch_a & 15;
 				output ^= 1;
 			}
@@ -89,30 +86,23 @@ INLINE int update_pb4(int samplerate)
 	static int counter, level;
 
 	/* bit 4 of latch B: charge 10uF (C28/C68) through 10k (R19/R25) */
-	if( sound_latch_b & 0x10 )
-	{
-		if( level < VMAX )
-		{
+	if (sound_latch_b & 0x10) {
+		if (level < VMAX) {
 			counter -= (int)((VMAX - level) / pb4_charge_time);
-			if( counter <= 0 )
-			{
+			if (counter <= 0) {
 				int n = (-counter / samplerate) + 1;
 				counter += n * samplerate;
-				if( (level += n) > VMAX )
+				if ((level += n) > VMAX)
 					level = VMAX;
 			}
 		}
-	}
-	else
-	{
-		if( level > VMIN )
-		{
+	} else {
+		if (level > VMIN) {
 			counter -= (int)((level - VMIN) / pb4_discharge_time);
-			if( counter <= 0 )
-			{
+			if (counter <= 0) {
 				int n = (-counter / samplerate) + 1;
 				counter += n * samplerate;
-				if( (level -= n) < VMIN)
+				if ((level -= n) < VMIN)
 					level = VMIN;
 			}
 		}
@@ -127,23 +117,20 @@ INLINE int tone23(int samplerate)
 	int sum = 0;
 
 	/* bit 5 = low: tone23 disabled */
-	if( (sound_latch_b & 0x20) == 0 )
+	if ((sound_latch_b & 0x20) == 0)
 		return sum;
 
-    /* modulate timers from the upper 556 with the voltage on Cxx on PB4. */
-	if( level < VMAX )
-	{
+	/* modulate timers from the upper 556 with the voltage on Cxx on PB4. */
+	if (level < VMAX) {
 		counter2 -= tone2_max_freq * level / 32768;
-		if( counter2 <= 0 )
-		{
+		if (counter2 <= 0) {
 			int n = (-counter2 / samplerate) + 1;
 			counter2 += n * samplerate;
 			output2 = (output2 + n) & 1;
 		}
 
-		counter3 -= tone3_max_freq*1/3 + tone3_max_freq*2/3 * level / 33768;
-		if( counter3 <= 0 )
-		{
+		counter3 -= tone3_max_freq * 1 / 3 + tone3_max_freq * 2 / 3 * level / 33768;
+		if (counter3 <= 0) {
 			int n = (-counter2 / samplerate) + 1;
 			counter3 += samplerate;
 			output3 = (output3 + n) & 1;
@@ -165,35 +152,28 @@ INLINE int tone23(int samplerate)
  */
 INLINE int update_c_pc4(int samplerate)
 {
-	#define PC4_MIN (int)(VMAX * 7 / 50)
+#define PC4_MIN (int)(VMAX * 7 / 50)
 
 	static int counter, level = PC4_MIN;
 
 	/* bit 4 of latch C: (part of videoreg_w) hi? */
-	if (sound_latch_c & 0x10)
-	{
-		if (level < VMAX)
-		{
+	if (sound_latch_c & 0x10) {
+		if (level < VMAX) {
 			counter -= (int)((VMAX - level) / pc4_charge_time);
-			if( counter <= 0 )
-			{
+			if (counter <= 0) {
 				int n = (-counter / samplerate) + 1;
 				counter += n * samplerate;
-				if( (level += n) > VMAX )
+				if ((level += n) > VMAX)
 					level = VMAX;
 			}
 		}
-	}
-	else
-	{
-		if (level > PC4_MIN)
-		{
+	} else {
+		if (level > PC4_MIN) {
 			counter -= (int)((level - PC4_MIN) / pc4_discharge_time);
-			if( counter <= 0 )
-			{
+			if (counter <= 0) {
 				int n = (-counter / samplerate) + 1;
 				counter += n * samplerate;
-				if( (level -= n) < PC4_MIN )
+				if ((level -= n) < PC4_MIN)
 					level = PC4_MIN;
 			}
 		}
@@ -206,30 +186,23 @@ INLINE int update_c_pc5(int samplerate)
 	static int counter, level;
 
 	/* bit 5 of latch C: charge or discharge C52 */
-	if (sound_latch_c & 0x20)
-	{
-		if (level < VMAX)
-		{
+	if (sound_latch_c & 0x20) {
+		if (level < VMAX) {
 			counter -= (int)((VMAX - level) / pc5_charge_time);
-			if( counter <= 0 )
-			{
+			if (counter <= 0) {
 				int n = (-counter / samplerate) + 1;
 				counter += n * samplerate;
-				if( (level += n) > VMAX )
+				if ((level += n) > VMAX)
 					level = VMAX;
 			}
 		}
-	}
-	else
-	{
-		if (level > VMIN)
-		{
+	} else {
+		if (level > VMIN) {
 			counter -= (int)((level - VMIN) / pc5_discharge_time);
-			if( counter <= 0 )
-			{
+			if (counter <= 0) {
 				int n = (-counter / samplerate) + 1;
 				counter += samplerate;
-				if( (level -= n) < VMIN )
+				if ((level -= n) < VMIN)
 					level = VMIN;
 			}
 		}
@@ -242,30 +215,23 @@ INLINE int update_c_pa5(int samplerate)
 	static int counter, level;
 
 	/* bit 5 of latch A: charge or discharge C63 */
-	if (sound_latch_a & 0x20)
-	{
-		if (level < VMAX)
-		{
+	if (sound_latch_a & 0x20) {
+		if (level < VMAX) {
 			counter -= (int)((VMAX - level) / pa5_charge_time);
-			if( counter <= 0 )
-			{
+			if (counter <= 0) {
 				int n = (-counter / samplerate) + 1;
 				counter += n * samplerate;
-				if( (level += n) > VMAX )
+				if ((level += n) > VMAX)
 					level = VMAX;
 			}
 		}
-	}
-	else
-	{
-		if (level > VMIN)
-		{
+	} else {
+		if (level > VMIN) {
 			counter -= (int)((level - VMIN) / pa5_discharge_time);
-			if( counter <= 0 )
-			{
+			if (counter <= 0) {
 				int n = (-counter / samplerate) + 1;
 				counter += samplerate;
-				if( (level -= n) < VMIN )
+				if ((level -= n) < VMIN)
 					level = VMIN;
 			}
 		}
@@ -292,8 +258,7 @@ INLINE int tone4(int samplerate)
 		level = level * polybit_resistor / (opamp_resistor + polybit_resistor);
 
 	counter -= tone4_max_freq * level / 32768;
-	if( counter <= 0 )
-	{
+	if (counter <= 0) {
 		int n = (-counter / samplerate) + 1;
 		counter += n * samplerate;
 		output = (output + n) & 1;
@@ -301,7 +266,7 @@ INLINE int tone4(int samplerate)
 
 	/* mix the two signals */
 	sum = vpc5 * pa5_resistor / (pa5_resistor + pc5_resistor) +
-		  vpa5 * pc5_resistor / (pa5_resistor + pc5_resistor);
+		vpa5 * pc5_resistor / (pa5_resistor + pc5_resistor);
 
 	return (output) ? sum : -sum;
 }
@@ -317,39 +282,31 @@ INLINE int update_c_pa6(int samplerate)
 	static int counter, level;
 
 	/* bit 6 of latch A: charge or discharge C63 */
-	if (sound_latch_a & 0x40)
-	{
-		if (level < VMAX)
-		{
+	if (sound_latch_a & 0x40) {
+		if (level < VMAX) {
 			counter -= (int)((VMAX - level) / pa6_charge_time);
-			if( counter <= 0 )
-			{
+			if (counter <= 0) {
 				int n = (-counter / samplerate) + 1;
 				counter += n * samplerate;
-				if( (level += n) > VMAX )
+				if ((level += n) > VMAX)
 					level = VMAX;
 			}
 		}
-	}
-	else
-	{
+	} else {
 		/* only discharge of poly bit is active */
-		if (polybit && level > VMIN)
-		{
+		if (polybit && level > VMIN) {
 			/* discharge 10uF through 10k -> 0.1s */
 			counter -= (int)((level - VMIN) / 0.1);
-			if( counter <= 0 )
-			{
+			if (counter <= 0) {
 				int n = (-counter / samplerate) + 1;
 				counter += n * samplerate;
-				if( (level -= n) < VMIN )
+				if ((level -= n) < VMIN)
 					level = VMIN;
 			}
 		}
 	}
 	return level;
 }
-
 
 INLINE int noise(int samplerate)
 {
@@ -361,17 +318,16 @@ INLINE int noise(int samplerate)
 	 * bit 4 of latch A: noise counter rate modulation?
 	 * CV2 input of lower 556 is connected via 2k resistor
 	 */
-	if ( sound_latch_a & 0x10 )
+	if (sound_latch_a & 0x10)
 		counter -= noise_freq * 2 / 3; /* ????? */
 	else
 		counter -= noise_freq * 1 / 3; /* ????? */
 
-	if( counter <= 0 )
-	{
+	if (counter <= 0) {
 		int n = (-counter / samplerate) + 1;
 		counter += n * samplerate;
 		polyoffs = (polyoffs + n) & 0x3ffff;
-		polybit = (poly18[polyoffs>>5] >> (polyoffs & 31)) & 1;
+		polybit = (poly18[polyoffs >> 5] >> (polyoffs & 31)) & 1;
 	}
 
 	/*
@@ -382,15 +338,12 @@ INLINE int noise(int samplerate)
 	 * Both outputs are then filtered, bit 7 even twice,
 	 * but it's beyond me what the filters there are doing...
 	 */
-	if (polybit)
-	{
+	if (polybit) {
 		sum += c_pa6_level;
 		/* bit 7 is connected directly */
 		if (sound_latch_a & 0x80)
 			sum += VMAX;
-	}
-	else
-	{
+	} else {
 		sum -= c_pa6_level;
 		/* bit 7 is connected directly */
 		if (sound_latch_a & 0x80)
@@ -400,30 +353,29 @@ INLINE int noise(int samplerate)
 	return sum / 2;
 }
 
-static void pleiads_sound_update(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int length)
+static void pleiads_sound_update(void* param, stream_sample_t** inputs, stream_sample_t** outputs, int length)
 {
 	int rate = Machine->sample_rate;
-	stream_sample_t *buffer = outputs[0];
+	stream_sample_t* buffer = outputs[0];
 
-	while( length-- > 0 )
-	{
-		int sum = tone1(rate)/2 + tone23(rate)/2 + tone4(rate) + noise(rate);
+	while (length-- > 0) {
+		int sum = tone1(rate) / 2 + tone23(rate) / 2 + tone4(rate) + noise(rate);
 		*buffer++ = sum < 32768 ? sum > -32768 ? sum : -32768 : 32767;
 	}
 }
 
-WRITE8_HANDLER( pleiads_sound_control_a_w )
+WRITE8_HANDLER(pleiads_sound_control_a_w)
 {
 	if (data == sound_latch_a)
 		return;
 
 	logerror("pleiads_sound_control_b_w $%02x\n", data);
 
-	stream_update(channel,0);
+	stream_update(channel, 0);
 	sound_latch_a = data;
 }
 
-WRITE8_HANDLER( pleiads_sound_control_b_w )
+WRITE8_HANDLER(pleiads_sound_control_b_w)
 {
 	/*
 	 * pitch selects one of 4 possible clock inputs
@@ -439,42 +391,40 @@ WRITE8_HANDLER( pleiads_sound_control_b_w )
 	logerror("pleiads_sound_control_b_w $%02x\n", data);
 
 	if (pitch == 3)
-		pitch = 2;	/* 2 and 3 are the same */
+		pitch = 2; /* 2 and 3 are the same */
 
 	tms36xx_note_w(0, pitch, note);
 
-	stream_update(channel,0);
+	stream_update(channel, 0);
 	sound_latch_b = data;
 }
 
 /**
  * Two bits (4 + 5) from the videoreg_w latch go here
  */
-WRITE8_HANDLER( pleiads_sound_control_c_w )
+WRITE8_HANDLER(pleiads_sound_control_c_w)
 {
 	if (data == sound_latch_c)
 		return;
 
 	logerror("pleiads_sound_control_c_w $%02x\n", data);
-	stream_update(channel,0);
+	stream_update(channel, 0);
 	sound_latch_c = data;
 }
 
-static void *common_sh_start(const struct CustomSound_interface *config, const char *name)
+static void* common_sh_start(const struct CustomSound_interface* config, const char* name)
 {
 	int i, j;
 	UINT32 shiftreg;
 
-	poly18 = (UINT32 *)auto_malloc((1ul << (18-5)) * sizeof(UINT32));
+	poly18 = (UINT32*)auto_malloc((1ul << (18 - 5)) * sizeof(UINT32));
 
 	shiftreg = 0;
-	for( i = 0; i < (1ul << (18-5)); i++ )
-	{
+	for ( i = 0; i < (1ul << (18 - 5)); i++ ) {
 		UINT32 bits = 0;
-		for( j = 0; j < 32; j++ )
-		{
+		for ( j = 0; j < 32; j++ ) {
 			bits = (bits >> 1) | (shiftreg << 31);
-			if( ((shiftreg >> 16) & 1) == ((shiftreg >> 17) & 1) )
+			if (((shiftreg >> 16) & 1) == ((shiftreg >> 17) & 1))
 				shiftreg = (shiftreg << 1) | 1;
 			else
 				shiftreg <<= 1;
@@ -488,7 +438,7 @@ static void *common_sh_start(const struct CustomSound_interface *config, const c
 	return auto_malloc(1);
 }
 
-void *pleiads_sh_start(int clock, const struct CustomSound_interface *config)
+void* pleiads_sh_start(int clock, const struct CustomSound_interface* config)
 {
 	/*
 	 * The real values are _unknown_!
@@ -507,7 +457,7 @@ void *pleiads_sh_start(int clock, const struct CustomSound_interface *config)
 	/* discharge 2.2uF?? through 10k?? -> 0.22s */
 	pa6_discharge_time = 0.022;
 
-    /* 10k and 10uF */
+	/* 10k and 10uF */
 	pb4_charge_time = 0.1;
 	pb4_discharge_time = 0.1;
 
@@ -553,12 +503,12 @@ void *pleiads_sh_start(int clock, const struct CustomSound_interface *config)
 	 * lower 556 lower half: Ra=100k??, Rb=1k??, C=0.01uF??
 	 * freq = 1.44 / ((100000+2*1000) * 0.01e-6) = approx. 1412 Hz
 	 */
-	noise_freq = 1412;	/* higher noise rate than popflame/naughtyb??? */
+	noise_freq = 1412; /* higher noise rate than popflame/naughtyb??? */
 
 	return common_sh_start(config, "Custom (Pleiads)");
 }
 
-void *naughtyb_sh_start(int clock, const struct CustomSound_interface *config)
+void* naughtyb_sh_start(int clock, const struct CustomSound_interface* config)
 {
 	/* charge 10u??? through 330K (R??) -> 3.3s */
 	pa5_charge_time = 3.3;
@@ -572,7 +522,7 @@ void *naughtyb_sh_start(int clock, const struct CustomSound_interface *config)
 	/* discharge 2.2uF through 10K -> 0.022s */
 	pa6_discharge_time = 0.022;
 
-    /* 10k and 10uF */
+	/* 10k and 10uF */
 	pb4_charge_time = 0.1;
 	pb4_discharge_time = 0.1;
 
@@ -623,7 +573,7 @@ void *naughtyb_sh_start(int clock, const struct CustomSound_interface *config)
 	return common_sh_start(config, "Custom (Naughty Boy)");
 }
 
-void *popflame_sh_start(int clock, const struct CustomSound_interface *config)
+void* popflame_sh_start(int clock, const struct CustomSound_interface* config)
 {
 	/* charge 10u (C63 in Pop Flamer) through 330K -> 3.3s */
 	pa5_charge_time = 3.3;
@@ -637,7 +587,7 @@ void *popflame_sh_start(int clock, const struct CustomSound_interface *config)
 	/* discharge 2.2uF through 10K -> 0.022s */
 	pa6_discharge_time = 0.022;
 
-    /* 2k and 10uF */
+	/* 2k and 10uF */
 	pb4_charge_time = 0.02;
 	pb4_discharge_time = 0.02;
 
@@ -687,3 +637,4 @@ void *popflame_sh_start(int clock, const struct CustomSound_interface *config)
 
 	return common_sh_start(config, "Custom (Pop Flamer)");
 }
+

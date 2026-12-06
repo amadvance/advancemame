@@ -8,8 +8,7 @@
 #include "machine/laserdsc.h"
 #include "machine/ldpr8210.h"
 
-static struct
-{
+static struct {
 	UINT8 frame[7], text[17], control, latchdisplay, portb, display, porta, vbi1, vbi2;
 } pia;
 static int simutrek_present;
@@ -20,7 +19,7 @@ static UINT16 accumulator;
 static UINT32 vbi_code, vbi_line16;
 static double last_bit, first_bit, last_command_time, slider_time;
 static double scan_speed, scan_fraction;
-static mame_timer *vsync_timer, *irq_timer;
+static mame_timer* vsync_timer, * irq_timer;
 
 static int focus_on(void) { return !(p1 & 8); }
 static int spindle_on(void) { return !(p1 & 0x10); }
@@ -30,8 +29,7 @@ static void update_slider(void)
 {
 	double now = timer_get_time();
 	scan_fraction += (now - slider_time) * scan_speed * (60000.0 / 1001);
-	if (scan_fraction >= 1 || scan_fraction <= -1)
-	{
+	if (scan_fraction >= 1 || scan_fraction <= -1) {
 		int delta = scan_fraction;
 		laserdisc_raw_advance(delta);
 		scan_fraction -= delta;
@@ -43,20 +41,17 @@ static void serial_w(UINT8 data)
 {
 	UINT8 prev = control;
 	control = data;
-	if (!prev && data)
-	{
+	if (!prev && data) {
 		double now = timer_get_time(), delta = now - last_bit;
 		last_bit = now;
-		if (now - first_bit > 11520.0 / 455000 || delta > 4096.0 / 455000)
-		{
+		if (now - first_bit > 11520.0 / 455000 || delta > 4096.0 / 455000) {
 			first_bit = now;
 			accumulator = 0x5555;
 		}
 		accumulator = (accumulator << 1) | (delta >= 600.0 / 455000);
-		if ((accumulator & 0x383) == 0x80)
-		{
+		if ((accumulator & 0x383) == 0x80) {
 			UINT8 value = (accumulator >> 2) & 0x1f;
-			pia.porta = BITSWAP8(value, 0,1,2,3,4,5,6,7);
+			pia.porta = BITSWAP8(value, 0, 1, 2, 3, 4, 5, 6, 7);
 			if (pia.porta == last_command && now < last_command_time + 46080.0 / 455000)
 				pia.porta = 0;
 			else last_command = pia.porta;
@@ -91,13 +86,12 @@ static void sim_port2_w(UINT8 data)
 	control_next = (~data >> 2) & 1;
 }
 
-READ8_HANDLER( pr8210_io_r )
+READ8_HANDLER(pr8210_io_r)
 {
-	switch (offset)
-	{
-	case I8039_t0: return !vsync;
-	case I8039_t1: return 1;
-	case I8039_bus:
+	switch (offset) {
+	case I8039_t0 : return !vsync;
+	case I8039_t1 : return 1;
+	case I8039_bus :
 		update_slider();
 		return (!laserdisc_raw_at_limit() ? 0x40 : 0) | (!focus_on() ? 0x10 : 0) | (!spindle_on() ? 0x0a : 0);
 	}
@@ -108,7 +102,7 @@ READ8_HANDLER( pr8210_io_r )
 	return 0xff;
 }
 
-WRITE8_HANDLER( pr8210_io_w )
+WRITE8_HANDLER(pr8210_io_w)
 {
 	if (offset == I8039_p1) pr_port1_w(data);
 	else if (offset == I8039_p2) pr_port2_w(data);
@@ -118,14 +112,19 @@ WRITE8_HANDLER( pr8210_io_w )
 	else if (offset == 0x80) pia.display = data & 1;
 }
 
-READ8_HANDLER( simutrek_io_r )
+READ8_HANDLER(simutrek_io_r)
 {
 	if (offset == I8039_p2) return (p1 & 0x20) ? 0 : 0x80;
 	if (offset == I8039_t0) return data_ready;
-	if (offset < 0x100) { data_ready = 0; return command; }
+	if (offset < 0x100) {
+		data_ready = 0; return command;
+	}
 	return 0xff;
 }
-WRITE8_HANDLER( simutrek_io_w ) { if (offset == I8039_p2) sim_port2_w(data); }
+WRITE8_HANDLER(simutrek_io_w)
+{
+	if (offset == I8039_p2) sim_port2_w(data);
+}
 
 static void vsync_off(int param) { vsync = 0; }
 static void irq_off(int param) { cpunum_set_input_line(5, 0, CLEAR_LINE); }
@@ -135,19 +134,16 @@ static void process_vbi(int param)
 {
 	UINT32 code = vbi_code, line16 = vbi_line16;
 	pia.vbi1 = pia.vbi2 = 0xff;
-	if (focus_on() && laser_on())
-	{
+	if (focus_on() && laser_on()) {
 		if (code == 0x88ffff) pia.vbi1 &= ~1;
 		if (code == 0x80eeee) pia.vbi1 &= ~2;
 		if (line16 == 0x82cfff) pia.vbi1 &= ~4;
-		if ((code & 0xf00000) == 0xf00000)
-		{
+		if ((code & 0xf00000) == 0xf00000) {
 			int i;
 			pia.vbi1 &= ~0x10;
-			for (i = 0; i < 5; ++i) pia.frame[2+i] = 0xf0 | ((code >> (16-i*4)) & (i ? 15 : 7));
+			for (i = 0; i < 5; ++i) pia.frame[2 + i] = 0xf0 | ((code >> (16 - i * 4)) & (i ? 15 : 7));
 		}
-		if ((code & 0xf00fff) == 0x800ddd)
-		{
+		if ((code & 0xf00fff) == 0x800ddd) {
 			pia.vbi2 &= ~1;
 			pia.frame[0] = 0xf0 | ((code >> 16) & 7);
 			pia.frame[1] = 0xf0 | ((code >> 12) & 15);
@@ -198,7 +194,9 @@ void pr8210_field(void)
 	int audio_mask = simutrek_present ? (external_audio ? 3 : 0) :
 		((p1 & 0x40) ? 0 : pia.portb & 3);
 	update_slider();
-	if (field == 1) { control_this = control_next; control_next = 0; }
+	if (field == 1) {
+		control_this = control_next; control_next = 0;
+	}
 	vsync = 1;
 	timer_adjust(vsync_timer, TIME_IN_USEC(4 * 63.555), 0, 0);
 	/* VBI must reach the firmware before it samples the picture-number registers. */
@@ -208,8 +206,7 @@ void pr8210_field(void)
 	vbi_code = laserdisc_raw_code(0);
 	vbi_line16 = laserdisc_raw_code(16);
 	timer_set(TIME_IN_USEC(19 * 63.555), 0, process_vbi);
-	if (simutrek_present && data_ready)
-	{
+	if (simutrek_present && data_ready) {
 		cpunum_set_input_line(5, 0, ASSERT_LINE);
 		timer_adjust(irq_timer, TIME_IN_USEC(63.555), 0, 0);
 	}
@@ -218,3 +215,4 @@ void pr8210_field(void)
 }
 
 void simutrek_field(void) { pr8210_field(); }
+

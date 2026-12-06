@@ -8,33 +8,32 @@
 
 UINT16 groundfx_rotate_ctrl[8];
 
-struct tempsprite
-{
+struct tempsprite {
 	int gfx;
-	int code,color;
-	int flipx,flipy;
-	int x,y;
-	int zoomx,zoomy;
+	int code, color;
+	int flipx, flipy;
+	int x, y;
+	int zoomx, zoomy;
 	int pri;
 };
-static struct tempsprite *spritelist;
+static struct tempsprite* spritelist;
 static rectangle hack_cliprect;
 
-VIDEO_START( groundfx )
+VIDEO_START(groundfx)
 {
 	spritelist = auto_malloc(0x4000 * sizeof(*spritelist));
 
-	if (TC0100SCN_vh_start(1,TC0100SCN_GFX_NUM,50,8,0,0,0,0,0))
+	if (TC0100SCN_vh_start(1, TC0100SCN_GFX_NUM, 50, 8, 0, 0, 0, 0, 0))
 		return 1;
 
-	if (TC0480SCP_vh_start(TC0480SCP_GFX_NUM,0,0x24,0,-1,0,0,0,0))
+	if (TC0480SCP_vh_start(TC0480SCP_GFX_NUM, 0, 0x24, 0, -1, 0, 0, 0, 0))
 		return 1;
 
 	/* Hack */
-	hack_cliprect.min_x=69;
-	hack_cliprect.max_x=250;
-	hack_cliprect.min_y=24 + 5;
-	hack_cliprect.max_y=24 + 44;
+	hack_cliprect.min_x = 69;
+	hack_cliprect.max_x = 250;
+	hack_cliprect.min_y = 24 + 5;
+	hack_cliprect.max_y = 24 + 44;
 
 	return 0;
 }
@@ -80,44 +79,43 @@ VIDEO_START( groundfx )
  *     [*  00=over BG0, 01=BG1, 10=BG2, 11=BG3 ]
  *     [or 00=over BG1, 01=BG2, 10=BG3, 11=BG3 ]
  */
-static void groundfx_draw_sprites_16x16(mame_bitmap *bitmap,const rectangle *cliprect,int do_hack,int x_offs,int y_offs)
+static void groundfx_draw_sprites_16x16(mame_bitmap* bitmap, const rectangle* cliprect, int do_hack, int x_offs, int y_offs)
 {
-	UINT16 *spritemap = (UINT16 *)memory_region(REGION_USER1);
+	UINT16* spritemap = (UINT16*)memory_region(REGION_USER1);
 	int offs, data, tilenum, color, flipx, flipy;
 	int x, y, priority, dblsize, curx, cury;
 	int sprites_flipscreen = 0;
 	int zoomx, zoomy, zx, zy;
-	int sprite_chunk,map_offset,code,j,k,px,py;
-	int dimension,total_chunks,bad_chunks;
-	static const int primasks[4] = {0xffff, 0xfffc, 0xfff0, 0xff00 };
+	int sprite_chunk, map_offset, code, j, k, px, py;
+	int dimension, total_chunks, bad_chunks;
+	static const int primasks[4] = { 0xffff, 0xfffc, 0xfff0, 0xff00 };
 
 	/*
 	 * pdrawgfx() needs us to draw sprites front to back, so we have to build a list
 	 * while processing sprite ram and then draw them all at the end
 	 */
-	struct tempsprite *sprite_ptr = spritelist;
+	struct tempsprite* sprite_ptr = spritelist;
 
-	for (offs = (spriteram_size/4-4);offs >= 0;offs -= 4)
-	{
-		data = spriteram32[offs+0];
-		flipx =    (data & 0x00800000) >> 23;
-		zoomx =    (data & 0x007f0000) >> 16;
-		tilenum =  (data & 0x00007fff);
+	for (offs = (spriteram_size / 4 - 4); offs >= 0; offs -= 4) {
+		data = spriteram32[offs + 0];
+		flipx = (data & 0x00800000) >> 23;
+		zoomx = (data & 0x007f0000) >> 16;
+		tilenum = (data & 0x00007fff);
 
-		data = spriteram32[offs+2];
+		data = spriteram32[offs + 2];
 		priority = (data & 0x000c0000) >> 18;
-		color =    (data & 0x0003fc00) >> 10;
-		x =        (data & 0x000003ff);
+		color = (data & 0x0003fc00) >> 10;
+		x = (data & 0x000003ff);
 
-		data = spriteram32[offs+3];
-		dblsize =  (data & 0x00040000) >> 18;
-		flipy =    (data & 0x00020000) >> 17;
-		zoomy =    (data & 0x0001fc00) >> 10;
-		y =        (data & 0x000003ff);
+		data = spriteram32[offs + 3];
+		dblsize = (data & 0x00040000) >> 18;
+		flipy = (data & 0x00020000) >> 17;
+		zoomy = (data & 0x0001fc00) >> 10;
+		y = (data & 0x000003ff);
 
-		color /= 2;		/* as sprites are 5bpp */
+		color /= 2; /* as sprites are 5bpp */
 		flipy = !flipy;
-		y = (-y &0x3ff);
+		y = (-y & 0x3ff);
 
 		if (!tilenum) continue;
 
@@ -128,44 +126,41 @@ static void groundfx_draw_sprites_16x16(mame_bitmap *bitmap,const rectangle *cli
 		y += y_offs;
 
 		/* treat coords as signed */
-		if (x>0x340) x -= 0x400;
-		if (y>0x340) y -= 0x400;
+		if (x > 0x340) x -= 0x400;
+		if (y > 0x340) y -= 0x400;
 
 		x -= x_offs;
 
 		bad_chunks = 0;
-		dimension = ((dblsize*2) + 2);	/* 2 or 4 */
-		total_chunks = ((dblsize*3) + 1) << 2;	/* 4 or 16 */
+		dimension = ((dblsize * 2) + 2); /* 2 or 4 */
+		total_chunks = ((dblsize * 3) + 1) << 2; /* 4 or 16 */
 		map_offset = tilenum << 2;
 
 		{
-			for (sprite_chunk=0;sprite_chunk<total_chunks;sprite_chunk++)
-			{
-				j = sprite_chunk / dimension;   /* rows */
-				k = sprite_chunk % dimension;   /* chunks per row */
+			for (sprite_chunk = 0; sprite_chunk < total_chunks; sprite_chunk++) {
+				j = sprite_chunk / dimension; /* rows */
+				k = sprite_chunk % dimension; /* chunks per row */
 
 				px = k;
 				py = j;
 				/* pick tiles back to front for x and y flips */
-				if (flipx)  px = dimension-1-k;
-				if (flipy)  py = dimension-1-j;
+				if (flipx) px = dimension - 1 - k;
+				if (flipy) py = dimension - 1 - j;
 
-				code = spritemap[map_offset + px + (py<<(dblsize+1))];
+				code = spritemap[map_offset + px + (py << (dblsize + 1))];
 
-				if (code==0xffff)
-				{
+				if (code == 0xffff) {
 					bad_chunks += 1;
 					continue;
 				}
 
-				curx = x + ((k*zoomx)/dimension);
-				cury = y + ((j*zoomy)/dimension);
+				curx = x + ((k * zoomx) / dimension);
+				cury = y + ((j * zoomy) / dimension);
 
-				zx= x + (((k+1)*zoomx)/dimension) - curx;
-				zy= y + (((j+1)*zoomy)/dimension) - cury;
+				zx = x + (((k + 1) * zoomx) / dimension) - curx;
+				zy = y + (((j + 1) * zoomy) / dimension) - cury;
 
-				if (sprites_flipscreen)
-				{
+				if (sprites_flipscreen) {
 					/*
 					 * -zx/y is there to fix zoomed sprite coords in screenflip.
 					 * drawgfxzoom does not know to draw from flip-side of sprites when
@@ -194,29 +189,28 @@ static void groundfx_draw_sprites_16x16(mame_bitmap *bitmap,const rectangle *cli
 	}
 
 	/* this happens only if primsks != NULL */
-	while (sprite_ptr != spritelist)
-	{
-		const rectangle *clipper;
+	while (sprite_ptr != spritelist) {
+		const rectangle* clipper;
 
 		sprite_ptr--;
 
-		if (do_hack && sprite_ptr->pri==1 && sprite_ptr->y<100)
-			clipper=&hack_cliprect;
+		if (do_hack && sprite_ptr->pri == 1 && sprite_ptr->y < 100)
+			clipper = &hack_cliprect;
 		else
-			clipper=cliprect;
+			clipper = cliprect;
 
-		pdrawgfxzoom(bitmap,Machine->gfx[sprite_ptr->gfx],
-				sprite_ptr->code,
-				sprite_ptr->color,
-				sprite_ptr->flipx,sprite_ptr->flipy,
-				sprite_ptr->x,sprite_ptr->y,
-				clipper,TRANSPARENCY_PEN,0,
-				sprite_ptr->zoomx,sprite_ptr->zoomy,
-				primasks[sprite_ptr->pri]);
+		pdrawgfxzoom(bitmap, Machine->gfx[sprite_ptr->gfx],
+			sprite_ptr->code,
+			sprite_ptr->color,
+			sprite_ptr->flipx, sprite_ptr->flipy,
+			sprite_ptr->x, sprite_ptr->y,
+			clipper, TRANSPARENCY_PEN, 0,
+			sprite_ptr->zoomx, sprite_ptr->zoomy,
+			primasks[sprite_ptr->pri]);
 	}
 }
 
-VIDEO_UPDATE( groundfx )
+VIDEO_UPDATE(groundfx)
 {
 	UINT8 layer[5];
 	UINT8 pivlayer[3];
@@ -227,21 +221,21 @@ VIDEO_UPDATE( groundfx )
 
 	priority = TC0480SCP_get_bg_priority();
 
-	layer[0] = (priority &0xf000) >> 12;	/* tells us which bg layer is bottom */
-	layer[1] = (priority &0x0f00) >>  8;
-	layer[2] = (priority &0x00f0) >>  4;
-	layer[3] = (priority &0x000f) >>  0;	/* tells us which is top */
-	layer[4] = 4;   /* text layer always over bg layers */
+	layer[0] = (priority & 0xf000) >> 12; /* tells us which bg layer is bottom */
+	layer[1] = (priority & 0x0f00) >> 8;
+	layer[2] = (priority & 0x00f0) >> 4;
+	layer[3] = (priority & 0x000f) >> 0; /* tells us which is top */
+	layer[4] = 4; /* text layer always over bg layers */
 
 	pivlayer[0] = TC0100SCN_bottomlayer(0);
-	pivlayer[1] = pivlayer[0]^1;
+	pivlayer[1] = pivlayer[0] ^ 1;
 	pivlayer[2] = 2;
 
-	fillbitmap(priority_bitmap,0,cliprect);
-	fillbitmap(bitmap,Machine->pens[0],cliprect);	/* wrong color? */
+	fillbitmap(priority_bitmap, 0, cliprect);
+	fillbitmap(bitmap, Machine->pens[0], cliprect); /* wrong color? */
 
-	TC0100SCN_tilemap_draw(bitmap,cliprect,0,pivlayer[0],TILEMAP_IGNORE_TRANSPARENCY,0);
-	TC0100SCN_tilemap_draw(bitmap,cliprect,0,pivlayer[1],0,0);
+	TC0100SCN_tilemap_draw(bitmap, cliprect, 0, pivlayer[0], TILEMAP_IGNORE_TRANSPARENCY, 0);
+	TC0100SCN_tilemap_draw(bitmap, cliprect, 0, pivlayer[1], 0, 0);
 
 	/*
 	 * BIG HACK!
@@ -259,21 +253,22 @@ VIDEO_UPDATE( groundfx )
 	 * doing a hacky cliprect around the rearview and drawing
 	 * it's contents the usual way.
 	 */
-	if (TC0100SCN_long_r(0x4090/4,0) || TC0480SCP_long_r(0x20/4,0)==0x240866) { /* Anything in text layer - really stupid hack */
-		TC0480SCP_tilemap_draw(bitmap,cliprect,layer[1],0,2);
-		TC0480SCP_tilemap_draw(bitmap,cliprect,layer[2],0,4);
-		TC0480SCP_tilemap_draw(bitmap,cliprect,layer[3],0,8);
-		if (TC0480SCP_long_r(0x20/4,0)!=0x240866) /* Stupid hack for start of race */
-			TC0480SCP_tilemap_draw(bitmap,&hack_cliprect,layer[0],0,0);
-		groundfx_draw_sprites_16x16(bitmap,cliprect,1,44,-574);
+	if (TC0100SCN_long_r(0x4090 / 4, 0) || TC0480SCP_long_r(0x20 / 4, 0) == 0x240866) { /* Anything in text layer - really stupid hack */
+		TC0480SCP_tilemap_draw(bitmap, cliprect, layer[1], 0, 2);
+		TC0480SCP_tilemap_draw(bitmap, cliprect, layer[2], 0, 4);
+		TC0480SCP_tilemap_draw(bitmap, cliprect, layer[3], 0, 8);
+		if (TC0480SCP_long_r(0x20 / 4, 0) != 0x240866) /* Stupid hack for start of race */
+			TC0480SCP_tilemap_draw(bitmap, &hack_cliprect, layer[0], 0, 0);
+		groundfx_draw_sprites_16x16(bitmap, cliprect, 1, 44, -574);
 	} else {
-		TC0480SCP_tilemap_draw(bitmap,cliprect,layer[0],0,1);
-		TC0480SCP_tilemap_draw(bitmap,cliprect,layer[1],0,2);
-		TC0480SCP_tilemap_draw(bitmap,cliprect,layer[2],0,4);
-		TC0480SCP_tilemap_draw(bitmap,cliprect,layer[3],0,8);
-		TC0100SCN_tilemap_draw(bitmap,cliprect,0,pivlayer[2],0,0);
-		groundfx_draw_sprites_16x16(bitmap,cliprect,0,44,-574);
+		TC0480SCP_tilemap_draw(bitmap, cliprect, layer[0], 0, 1);
+		TC0480SCP_tilemap_draw(bitmap, cliprect, layer[1], 0, 2);
+		TC0480SCP_tilemap_draw(bitmap, cliprect, layer[2], 0, 4);
+		TC0480SCP_tilemap_draw(bitmap, cliprect, layer[3], 0, 8);
+		TC0100SCN_tilemap_draw(bitmap, cliprect, 0, pivlayer[2], 0, 0);
+		groundfx_draw_sprites_16x16(bitmap, cliprect, 0, 44, -574);
 	}
 
-	TC0480SCP_tilemap_draw(bitmap,cliprect,layer[4],0,0);	/* TC0480SCP text layer */
+	TC0480SCP_tilemap_draw(bitmap, cliprect, layer[4], 0, 0); /* TC0480SCP text layer */
 }
+

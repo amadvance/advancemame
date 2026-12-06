@@ -1334,7 +1334,8 @@ static struct glue_port_name GLUE_KEYBOARD_STD[] = {
 	K("f21")
 	K("f22")
 	K("f23")
-	K("f24"){
+	K("f24")
+	{
 		0
 	}
 };
@@ -1472,7 +1473,8 @@ static struct glue_port_name GLUE_OTHER_STD[] = {
 	O2("v", "v", "v / shield")
 	O4("b", "b", "game?b", "skill?b", "b / silver wheat")
 	O2("n", "n", "n / staff")
-	O2("m", "m", "m / spell of understanding"){
+	O2("m", "m", "m / spell of understanding")
+	{
 		0
 	}
 };
@@ -1666,7 +1668,8 @@ static struct mame_port GLUE_PORT_STD[] = {
 	SU("event11", MAME_PORT_EVENT11)
 	SU("event12", MAME_PORT_EVENT12)
 	SU("event13", MAME_PORT_EVENT13)
-	SU("event14", MAME_PORT_EVENT14){
+	SU("event14", MAME_PORT_EVENT14)
+	{
 		0, 0, 0
 	}
 };
@@ -2145,7 +2148,7 @@ unsigned glue_port_convert(unsigned type, unsigned player, unsigned seqtype, con
 	if (port_type_is_pedal(type)) {
 		/* the "push" sequence of a pedal is the decrement one, see port_type_is_pedal() */
 		switch (seqtype) {
-		case SEQ_TYPE_STANDARD :  /* used for the mame_analog port */
+		case SEQ_TYPE_STANDARD : /* used for the mame_analog port */
 		case SEQ_TYPE_DECREMENT :
 			index = 0;
 			break;
@@ -2158,7 +2161,7 @@ unsigned glue_port_convert(unsigned type, unsigned player, unsigned seqtype, con
 		}
 	} else if (port_type_is_analog(type)) {
 		switch (seqtype) {
-		case SEQ_TYPE_STANDARD :  /* used for the mame_analog port */
+		case SEQ_TYPE_STANDARD : /* used for the mame_analog port */
 		case SEQ_TYPE_INCREMENT :
 			index = 0;
 			break;
@@ -2749,7 +2752,8 @@ static struct mame_analog ANALOG[] = {
 	A("trackballx", TRACKBALL_X)
 	A("trackbally", TRACKBALL_Y)
 	A("mousex", MOUSE_X)
-	A("mousey", MOUSE_Y){
+	A("mousey", MOUSE_Y)
+	{
 		0, 0
 	}
 };
@@ -2876,7 +2880,7 @@ void osd2_exit(void)
 static adv_bool visible_area_equal(const rectangle* a, const rectangle* b)
 {
 	return a->min_x == b->min_x && a->max_x == b->max_x
-	       && a->min_y == b->min_y && a->max_y == b->max_y;
+		&& a->min_y == b->min_y && a->max_y == b->max_y;
 }
 
 /**

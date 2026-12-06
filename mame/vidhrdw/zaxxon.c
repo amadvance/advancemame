@@ -15,20 +15,20 @@
 
 #include "driver.h"
 
-UINT8 *zaxxon_char_color_bank;
-UINT8 *zaxxon_background_position;
-UINT8 *zaxxon_background_color_bank;
-UINT8 *zaxxon_background_enable;
-static mame_bitmap *backgroundbitmap1,*backgroundbitmap2;
-static const UINT8 *color_codes;
+UINT8* zaxxon_char_color_bank;
+UINT8* zaxxon_background_position;
+UINT8* zaxxon_background_color_bank;
+UINT8* zaxxon_background_enable;
+static mame_bitmap* backgroundbitmap1, * backgroundbitmap2;
+static const UINT8* color_codes;
 
-int zaxxon_vid_type;	/* set by init_machine; 0 = zaxxon; 1 = congobongo */
+int zaxxon_vid_type; /* set by init_machine; 0 = zaxxon; 1 = congobongo */
 
-#define ZAXXON_VID	0
-#define CONGO_VID	1
-#define FUTSPY_VID	2
+#define ZAXXON_VID 0
+#define CONGO_VID 1
+#define FUTSPY_VID 2
 
-static tilemap *fg_tilemap;
+static tilemap* fg_tilemap;
 
 /**
  * Convert the color PROMs into a more useable format.
@@ -50,15 +50,14 @@ static tilemap *fg_tilemap;
  *       -- 470 ohm resistor  -- RED
  * bit 0 -- 1  kohm resistor  -- RED
  */
-PALETTE_INIT( zaxxon )
+PALETTE_INIT(zaxxon)
 {
 	int i;
-	#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
-	#define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
+#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
+#define COLOR(gfxn, offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
 
-	for (i = 0;i < Machine->drv->total_colors;i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
+	for (i = 0; i < Machine->drv->total_colors; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
 		bit0 = (*color_prom >> 0) & 0x01;
@@ -76,74 +75,69 @@ PALETTE_INIT( zaxxon )
 		bit2 = (*color_prom >> 7) & 0x01;
 		b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 		color_prom++;
 	}
 
 	/* color_prom now points to the beginning of the character color codes */
-	color_codes = color_prom;	/* we'll need it later */
+	color_codes = color_prom; /* we'll need it later */
 
 	/* all gfx elements use the same palette */
-	for (i = 0;i < TOTAL_COLORS(0);i++)
-		COLOR(0,i) = i;
+	for (i = 0; i < TOTAL_COLORS(0); i++)
+		COLOR(0, i) = i;
 }
 
-WRITE8_HANDLER( zaxxon_videoram_w )
+WRITE8_HANDLER(zaxxon_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(fg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( congo_colorram_w )
+WRITE8_HANDLER(congo_colorram_w)
 {
-	if (colorram[offset] != data)
-	{
+	if (colorram[offset] != data) {
 		colorram[offset] = data;
 		tilemap_mark_tile_dirty(fg_tilemap, offset);
 	}
 }
 
-
-static void create_background( mame_bitmap *dst_bm, mame_bitmap *src_bm, int col )
+static void create_background(mame_bitmap* dst_bm, mame_bitmap* src_bm, int col)
 {
 	int offs;
-	int sx,sy;
+	int sx, sy;
 
-	for (offs = 0;offs < 0x4000;offs++)
-	{
+	for (offs = 0; offs < 0x4000; offs++) {
 		sy = 8 * (offs / 32);
 		sx = 8 * (offs % 32);
 
 		/* leave screenful of black pixels at end */
 		sy += 256;
 
-		drawgfx(src_bm,Machine->gfx[1],
-				memory_region(REGION_GFX4)[offs] + 256 * (memory_region(REGION_GFX4)[0x4000 + offs] & 3),
-				col + (memory_region(REGION_GFX4)[0x4000 + offs] >> 4),
-				0,0,
-				sx,sy,
-				0,TRANSPARENCY_NONE,0);
+		drawgfx(src_bm, Machine->gfx[1],
+			memory_region(REGION_GFX4)[offs] + 256 * (memory_region(REGION_GFX4)[0x4000 + offs] & 3),
+			col + (memory_region(REGION_GFX4)[0x4000 + offs] >> 4),
+			0, 0,
+			sx, sy,
+			0, TRANSPARENCY_NONE, 0);
 	}
 }
 
 static int zaxxon_create_background(void)
 {
-	mame_bitmap *prebitmap;
+	mame_bitmap* prebitmap;
 	int width, height;
 
 	/* leave a screenful of black pixels at each end */
-	height = 256+4096+256, width = 256;
+	height = 256 + 4096 + 256, width = 256;
 
 	/* large bitmap for the precalculated background */
-	if ((backgroundbitmap1 = auto_bitmap_alloc(width,height)) == 0)
+	if ((backgroundbitmap1 = auto_bitmap_alloc(width, height)) == 0)
 		return 1;
 
-	if (zaxxon_vid_type == ZAXXON_VID || zaxxon_vid_type == FUTSPY_VID)
-	{
-		if ((backgroundbitmap2 = auto_bitmap_alloc(width,height)) == 0)
+	if (zaxxon_vid_type == ZAXXON_VID || zaxxon_vid_type == FUTSPY_VID) {
+		if ((backgroundbitmap2 = auto_bitmap_alloc(width, height)) == 0)
 			return 1;
 	}
 
@@ -152,8 +146,7 @@ static int zaxxon_create_background(void)
 	/* prepare the background */
 	create_background(backgroundbitmap1, prebitmap, 0);
 
-	if (zaxxon_vid_type == ZAXXON_VID || zaxxon_vid_type == FUTSPY_VID)
-	{
+	if (zaxxon_vid_type == ZAXXON_VID || zaxxon_vid_type == FUTSPY_VID) {
 		prebitmap = backgroundbitmap2;
 
 		/* prepare a second background with different colors, used in the death sequence */
@@ -174,15 +167,15 @@ static void zaxxon_get_fg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
-VIDEO_START( zaxxon )
+VIDEO_START(zaxxon)
 {
-	if ( zaxxon_create_background() )
+	if (zaxxon_create_background())
 		return 1;
 
 	fg_tilemap = tilemap_create(zaxxon_get_fg_tile_info, tilemap_scan_rows,
-		TILEMAP_TRANSPARENT, 8, 8, 32, 32);
+			TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 
-	if ( !fg_tilemap )
+	if (!fg_tilemap)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
@@ -190,34 +183,30 @@ VIDEO_START( zaxxon )
 	return 0;
 }
 
-static void zaxxon_draw_background( mame_bitmap *bitmap, const rectangle *cliprect )
+static void zaxxon_draw_background(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	/* copy the background */
 	/* TODO: there's a bug here which shows only in test mode. The background doesn't */
 	/* cover the whole screen, so the image is not fully overwritten and part of the */
 	/* character color test screen remains on screen when it is replaced by the background */
 	/* color test. */
-	if (*zaxxon_background_enable)
-	{
-		int i,skew,scroll;
+	if (*zaxxon_background_enable) {
+		int i, skew, scroll;
 		rectangle clip;
 
 		/* skew background up one pixel every 2 horizontal pixels */
-		if (!flip_screen_y)
-		{
+		if (!flip_screen_y) {
 			if (zaxxon_vid_type == CONGO_VID)
-				scroll = 2050 + 2*(zaxxon_background_position[0] + 256*zaxxon_background_position[1])
-						- backgroundbitmap1->height + 256;
+				scroll = 2050 + 2 * (zaxxon_background_position[0] + 256 * zaxxon_background_position[1])
+					- backgroundbitmap1->height + 256;
 			else
-				scroll = 2*(zaxxon_background_position[0] + 256*(zaxxon_background_position[1]&7))
-						- backgroundbitmap1->height + 256;
-		}
-		else
-		{
+				scroll = 2 * (zaxxon_background_position[0] + 256 * (zaxxon_background_position[1] & 7))
+					- backgroundbitmap1->height + 256;
+		} else {
 			if (zaxxon_vid_type == CONGO_VID)
-				scroll = -(2*(zaxxon_background_position[0] + 256*zaxxon_background_position[1])) - 2052;
+				scroll = -(2 * (zaxxon_background_position[0] + 256 * zaxxon_background_position[1])) - 2052;
 			else
-				scroll = -(2*(zaxxon_background_position[0] + 256*(zaxxon_background_position[1]&7))) - 2;
+				scroll = -(2 * (zaxxon_background_position[0] + 256 * (zaxxon_background_position[1] & 7))) - 2;
 		}
 
 		skew = 72 - (255 - Machine->visible_area.max_y);
@@ -225,34 +214,29 @@ static void zaxxon_draw_background( mame_bitmap *bitmap, const rectangle *clipre
 		clip.min_x = Machine->visible_area.min_x;
 		clip.max_x = Machine->visible_area.max_x;
 
-		for (i = Machine->visible_area.max_y;i >= Machine->visible_area.min_y;i-=2)
-		{
-			clip.min_y = i-1;
+		for (i = Machine->visible_area.max_y; i >= Machine->visible_area.min_y; i -= 2) {
+			clip.min_y = i - 1;
 			clip.max_y = i;
 
 			if ((zaxxon_vid_type == ZAXXON_VID || zaxxon_vid_type == FUTSPY_VID)
-				 && (*zaxxon_background_color_bank & 1))
-				copybitmap(bitmap,backgroundbitmap2,flip_screen,flip_screen,skew,scroll,&clip,TRANSPARENCY_NONE,0);
+				&& (*zaxxon_background_color_bank & 1))
+				copybitmap(bitmap, backgroundbitmap2, flip_screen, flip_screen, skew, scroll, &clip, TRANSPARENCY_NONE, 0);
 			else
-				copybitmap(bitmap,backgroundbitmap1,flip_screen,flip_screen,skew,scroll,&clip,TRANSPARENCY_NONE,0);
+				copybitmap(bitmap, backgroundbitmap1, flip_screen, flip_screen, skew, scroll, &clip, TRANSPARENCY_NONE, 0);
 
 			skew--;
 		}
-	}
-	else
-	{
+	} else {
 		fillbitmap(bitmap, get_black_pen(), cliprect);
 	}
 }
 
-static void zaxxon_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
+static void zaxxon_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int offs;
 
-	for (offs = spriteram_size - 4; offs >= 0; offs -= 4)
-	{
-		if (spriteram[offs] != 0xff)
-		{
+	for (offs = spriteram_size - 4; offs >= 0; offs -= 4) {
+		if (spriteram[offs] != 0xff) {
 			int code = spriteram[offs + 1] & 0x3f;
 			int color = spriteram[offs + 2] & 0x3f;
 			int flipx = spriteram[offs + 1] & 0x40;
@@ -260,8 +244,7 @@ static void zaxxon_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect 
 			int sx = ((spriteram[offs + 3] + 16) & 0xff) - 32;
 			int sy = 255 - spriteram[offs] - 16;
 
-			if (flip_screen)
-			{
+			if (flip_screen) {
 				flipx = !flipx;
 				flipy = !flipy;
 				sx = 223 - sx;
@@ -274,7 +257,7 @@ static void zaxxon_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect 
 	}
 }
 
-VIDEO_UPDATE( zaxxon )
+VIDEO_UPDATE(zaxxon)
 {
 	zaxxon_draw_background(bitmap, cliprect);
 	zaxxon_draw_sprites(bitmap, cliprect);
@@ -292,44 +275,43 @@ static void razmataz_get_fg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
-VIDEO_START( razmataz )
+VIDEO_START(razmataz)
 {
 	int offs;
 
 	/* large bitmap for the precalculated background */
-	if ((backgroundbitmap1 = auto_bitmap_alloc(256,4096)) == 0)
+	if ((backgroundbitmap1 = auto_bitmap_alloc(256, 4096)) == 0)
 		return 1;
 
-	if ((backgroundbitmap2 = auto_bitmap_alloc(256,4096)) == 0)
+	if ((backgroundbitmap2 = auto_bitmap_alloc(256, 4096)) == 0)
 		return 1;
 
 	/* prepare the background */
-	for (offs = 0;offs < 0x4000;offs++)
-	{
-		int sx,sy;
+	for (offs = 0; offs < 0x4000; offs++) {
+		int sx, sy;
 
 		sy = 8 * (offs / 32);
 		sx = 8 * (offs % 32);
 
-		drawgfx(backgroundbitmap1,Machine->gfx[1],
-				memory_region(REGION_GFX4)[offs] + 256 * (memory_region(REGION_GFX4)[0x4000 + offs] & 3),
-				memory_region(REGION_GFX4)[0x4000 + offs] >> 4,
-				0,0,
-				sx,sy,
-				0,TRANSPARENCY_NONE,0);
+		drawgfx(backgroundbitmap1, Machine->gfx[1],
+			memory_region(REGION_GFX4)[offs] + 256 * (memory_region(REGION_GFX4)[0x4000 + offs] & 3),
+			memory_region(REGION_GFX4)[0x4000 + offs] >> 4,
+			0, 0,
+			sx, sy,
+			0, TRANSPARENCY_NONE, 0);
 
-		drawgfx(backgroundbitmap2,Machine->gfx[1],
-				memory_region(REGION_GFX4)[offs] + 256 * (memory_region(REGION_GFX4)[0x4000 + offs] & 3),
-				16 + (memory_region(REGION_GFX4)[0x4000 + offs] >> 4),
-				0,0,
-				sx,sy,
-				0,TRANSPARENCY_NONE,0);
+		drawgfx(backgroundbitmap2, Machine->gfx[1],
+			memory_region(REGION_GFX4)[offs] + 256 * (memory_region(REGION_GFX4)[0x4000 + offs] & 3),
+			16 + (memory_region(REGION_GFX4)[0x4000 + offs] >> 4),
+			0, 0,
+			sx, sy,
+			0, TRANSPARENCY_NONE, 0);
 	}
 
 	fg_tilemap = tilemap_create(razmataz_get_fg_tile_info, tilemap_scan_rows,
-		TILEMAP_TRANSPARENT, 8, 8, 32, 32);
+			TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 
-	if ( !fg_tilemap )
+	if (!fg_tilemap)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
@@ -337,31 +319,28 @@ VIDEO_START( razmataz )
 	return 0;
 }
 
-static void razmataz_draw_background( mame_bitmap *bitmap, const rectangle *cliprect )
+static void razmataz_draw_background(mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	if (*zaxxon_background_enable)
-	{
+	if (*zaxxon_background_enable) {
 		int scroll = 2 * (zaxxon_background_position[0] + 256 * (zaxxon_background_position[1] & 0x07));
 
 		if (*zaxxon_background_color_bank & 0x01)
-			copyscrollbitmap(bitmap,backgroundbitmap2,0,0,1,&scroll,cliprect,TRANSPARENCY_NONE,0);
+			copyscrollbitmap(bitmap, backgroundbitmap2, 0, 0, 1, &scroll, cliprect, TRANSPARENCY_NONE, 0);
 		else
-			copyscrollbitmap(bitmap,backgroundbitmap1,0,0,1,&scroll,cliprect,TRANSPARENCY_NONE,0);
-	}
-	else
-	{
+			copyscrollbitmap(bitmap, backgroundbitmap1, 0, 0, 1, &scroll, cliprect, TRANSPARENCY_NONE, 0);
+	} else {
 		fillbitmap(bitmap, get_black_pen(), cliprect);
 	}
 }
 
-VIDEO_UPDATE( razmataz )
+VIDEO_UPDATE(razmataz)
 {
 	razmataz_draw_background(bitmap, cliprect);
 	zaxxon_draw_sprites(bitmap, cliprect);
 	tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
 }
 
-VIDEO_UPDATE( ixion )
+VIDEO_UPDATE(ixion)
 {
 	razmataz_draw_background(bitmap, cliprect);
 	tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
@@ -379,15 +358,15 @@ static void congo_get_fg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
-VIDEO_START( congo )
+VIDEO_START(congo)
 {
-	if ( zaxxon_create_background() )
+	if (zaxxon_create_background())
 		return 1;
 
 	fg_tilemap = tilemap_create(congo_get_fg_tile_info, tilemap_scan_rows,
-		TILEMAP_TRANSPARENT, 8, 8, 32, 32);
+			TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 
-	if ( !fg_tilemap )
+	if (!fg_tilemap)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
@@ -395,7 +374,7 @@ VIDEO_START( congo )
 	return 0;
 }
 
-static void congo_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
+static void congo_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int offs;
 	int i;
@@ -413,12 +392,10 @@ static void congo_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 	for (offs = 0x1e * 0x20; offs >= 0x00; offs -= 0x20)
 		sprpri[spriteram[offs + 1]] = offs;
 
-	for (i = 0x1e; i >= 0; i--)
-	{
+	for (i = 0x1e; i >= 0; i--) {
 		offs = sprpri[i];
 
-		if (spriteram[offs + 2] != 0xff)
-		{
+		if (spriteram[offs + 2] != 0xff) {
 			int code = spriteram[offs + 2 + 1] & 0x7f;
 			int color = spriteram[offs + 2 + 2];
 			int flipx = spriteram[offs + 2 + 2] & 0x80;
@@ -426,8 +403,7 @@ static void congo_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 			int sx = ((spriteram[offs + 2 + 3] + 16) & 0xff) - 31;
 			int sy = 255 - spriteram[offs + 2] - 15;
 
-			if (flip_screen)
-			{
+			if (flip_screen) {
 				flipx = !flipx;
 				flipy = !flipy;
 				sx = 223 - sx;
@@ -440,7 +416,7 @@ static void congo_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 	}
 }
 
-VIDEO_UPDATE( congo )
+VIDEO_UPDATE(congo)
 {
 	zaxxon_draw_background(bitmap, cliprect);
 	congo_draw_sprites(bitmap, cliprect);
@@ -450,14 +426,12 @@ VIDEO_UPDATE( congo )
 /**
  * Future Spy
  */
-static void futspy_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
+static void futspy_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int offs;
 
-	for (offs = spriteram_size - 4; offs >= 0; offs -= 4)
-	{
-		if (spriteram[offs] != 0xff)
-		{
+	for (offs = spriteram_size - 4; offs >= 0; offs -= 4) {
+		if (spriteram[offs] != 0xff) {
 			int code = spriteram[offs + 1] & 0x7f;
 			int color = spriteram[offs + 2] & 0x3f;
 			int flipx = spriteram[offs + 1] & 0x80;
@@ -465,8 +439,7 @@ static void futspy_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect 
 			int sx = ((spriteram[offs + 3] + 16) & 0xff) - 32;
 			int sy = 255 - spriteram[offs] - 16;
 
-			if (flip_screen)
-			{
+			if (flip_screen) {
 				flipx = !flipx;
 				flipy = !flipy;
 				sx = 223 - sx;
@@ -479,9 +452,10 @@ static void futspy_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect 
 	}
 }
 
-VIDEO_UPDATE( futspy )
+VIDEO_UPDATE(futspy)
 {
 	zaxxon_draw_background(bitmap, cliprect);
 	futspy_draw_sprites(bitmap, cliprect);
 	tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
 }
+

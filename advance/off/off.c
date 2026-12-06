@@ -11,7 +11,7 @@
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details. 
+ * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
@@ -33,7 +33,7 @@ int main(void)
 	regs.x.ax = 0x5300;
 	regs.x.bx = 0x0000;
 	int_32_call(0x15, &regs);
-	if ((regs.x.flags & fCF)!=0 || regs.x.bx != 0x504D) {
+	if ((regs.x.flags & fCF) != 0 || regs.x.bx != 0x504D) {
 		cputs("APM BIOS not found\r\n");
 		return EXIT_FAILURE;
 	}
@@ -71,3 +71,4 @@ int main(void)
 	cputs("APM off failed, still alive!\r\n");
 	return EXIT_FAILURE;
 }
+

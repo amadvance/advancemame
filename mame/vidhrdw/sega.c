@@ -10,15 +10,13 @@
 #include "includes/sega.h"
 #include <math.h>
 
-#define VECTOR_CLOCK		15468480			/* master clock */
-#define U34_CLOCK			(VECTOR_CLOCK/3)	/* clock for interrupt chain */
-#define VCL_CLOCK			(U34_CLOCK/2)		/* clock for vector generator */
-#define U51_CLOCK			(VCL_CLOCK/16)		/* clock for phase generator */
-#define IRQ_CLOCK			(U34_CLOCK/0x1f788)	/* 40Hz interrupt */
-
+#define VECTOR_CLOCK 15468480 /* master clock */
+#define U34_CLOCK (VECTOR_CLOCK / 3) /* clock for interrupt chain */
+#define VCL_CLOCK (U34_CLOCK / 2) /* clock for vector generator */
+#define U51_CLOCK (VCL_CLOCK / 16) /* clock for phase generator */
+#define IRQ_CLOCK (U34_CLOCK / 0x1f788) /* 40Hz interrupt */
 
 static int width, height, cent_x, cent_y, min_x, min_y, max_x, max_y;
-
 
 /**
  * Vector system is clocked by a 15-phase clock.
@@ -72,7 +70,7 @@ static int width, height, cent_x, cent_y, min_x, min_y, max_x, max_y;
  *     A1-A8 = sum of VEC angle and SYM angle (low 8 bits)
  *     A9 = sum of bit 8 of VEC angle and SYM angle, plus 1 for phase 13
  */
-INLINE int adjust_xy(int rawx, int rawy, int *outx, int *outy)
+INLINE int adjust_xy(int rawx, int rawy, int* outx, int* outy)
 {
 	int clipped = FALSE;
 
@@ -102,18 +100,16 @@ INLINE int adjust_xy(int rawx, int rawy, int *outx, int *outy)
 	return clipped;
 }
 
-
 void sega_generate_vector_list(void)
 {
-	UINT8 *sintable = memory_region(REGION_PROMS);
+	UINT8* sintable = memory_region(REGION_PROMS);
 	double total_time = TIME_IN_HZ(IRQ_CLOCK);
 	UINT16 symaddr = 0;
 
 	vector_clear_list();
 
 	/* Loop until we run out of time. */
-	while (total_time > 0)
-	{
+	while (total_time > 0) {
 		UINT16 curx, cury, xaccum, yaccum;
 		UINT16 vecaddr, symangle;
 		UINT8 scale, draw;
@@ -165,8 +161,7 @@ void sega_generate_vector_list(void)
 		total_time -= 10 * TIME_IN_HZ(U51_CLOCK);
 
 		/* Skip the rest if we're not drawing this symbol. */
-		if (draw & 1)
-		{
+		if (draw & 1) {
 			int adjx, adjy, clipped;
 
 			/* Add a starting point to the vector list. */
@@ -175,8 +170,7 @@ void sega_generate_vector_list(void)
 				vector_add_point(adjx, adjy, 0, 0);
 
 			/* Loop until we run out of time. */
-			while (total_time > 0)
-			{
+			while (total_time > 0) {
 				UINT16 vecangle, length, deltax, deltay;
 				UINT8 attrib, intensity;
 				UINT32 color;
@@ -238,8 +232,7 @@ void sega_generate_vector_list(void)
 				/* Loop over the length of the vector. */
 				clipped = adjust_xy(curx, cury, &adjx, &adjy);
 				xaccum = yaccum = 0;
-				while (length-- != 0 && total_time > 0)
-				{
+				while (length-- != 0 && total_time > 0) {
 					int newclip;
 
 					/* The adders at U44/U45 are used as X accumulators. The value */
@@ -276,8 +269,7 @@ void sega_generate_vector_list(void)
 					/* the beam is turned off, but the computations continue right */
 					/* on going. */
 					newclip = adjust_xy(curx, cury, &adjx, &adjy);
-					if (newclip != clipped)
-					{
+					if (newclip != clipped) {
 						/* if we're just becoming unclipped, add an empty point */
 						if (!newclip)
 							vector_add_point(adjx, adjy, 0, 0);
@@ -310,35 +302,33 @@ void sega_generate_vector_list(void)
 	}
 }
 
-
 /**
  * Start the video hardware emulation.
  */
-VIDEO_START( sega )
+VIDEO_START(sega)
 {
 	if (vectorram_size == 0)
 		return 1;
-	min_x =Machine->visible_area.min_x;
-	min_y =Machine->visible_area.min_y;
-	max_x =Machine->visible_area.max_x;
-	max_y =Machine->visible_area.max_y;
-	width =max_x-min_x;
-	height=max_y-min_y;
-	cent_x=(max_x+min_x)/2;
-	cent_y=(max_y+min_y)/2;
+	min_x = Machine->visible_area.min_x;
+	min_y = Machine->visible_area.min_y;
+	max_x = Machine->visible_area.max_x;
+	max_y = Machine->visible_area.max_y;
+	width = max_x - min_x;
+	height = max_y - min_y;
+	cent_x = (max_x + min_x) / 2;
+	cent_y = (max_y + min_y) / 2;
 
 	return video_start_vector();
 }
-
-
 
 /**
  * Draw the game screen in the given mame_bitmap.
  * Do NOT call osd_update_display() from this function, it will be called by
  * the main emulation engine.
  */
-VIDEO_UPDATE( sega )
+VIDEO_UPDATE(sega)
 {
 	sega_generate_vector_list();
-	video_update_vector(screen,bitmap,0);
+	video_update_vector(screen, bitmap, 0);
 }
+

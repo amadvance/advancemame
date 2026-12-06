@@ -82,7 +82,7 @@ extern int interp_red_shift, interp_green_shift, interp_blue_shift;
 	static inline interp_uint16 interp_16_ ## fmt ## _71(interp_uint16 p1, interp_uint16 p2) \
 	{ \
 		return (((((p1 & (mask1)) * 7 + (p2 & (mask1))) >> 3) & (mask1))) \
-		       | (((((p1 & (mask2)) * 7 + (p2 & (mask2))) >> 3) & (mask2))); \
+			| (((((p1 & (mask2)) * 7 + (p2 & (mask2))) >> 3) & (mask2))); \
 	}
 
 INTERP_16_SPECIALIZE(565, 0xF81F, 0x07E0, 0x7BEF)
@@ -114,7 +114,7 @@ static inline interp_uint32 interp_32_53(interp_uint32 p1, interp_uint32 p2)
 static inline interp_uint32 interp_32_71(interp_uint32 p1, interp_uint32 p2)
 {
 	return INTERP_32_UNMASK_1((INTERP_32_MASK_1(p1) * 7 + INTERP_32_MASK_1(p2)) / 8)
-	       | INTERP_32_UNMASK_2((INTERP_32_MASK_2(p1) * 7 + INTERP_32_MASK_2(p2)) / 8);
+		| INTERP_32_UNMASK_2((INTERP_32_MASK_2(p1) * 7 + INTERP_32_MASK_2(p2)) / 8);
 }
 
 static inline interp_uint32 interp_yuy2_11(interp_uint32 p1, interp_uint32 p2)
@@ -143,7 +143,7 @@ static inline interp_uint32 interp_yuy2_53(interp_uint32 p1, interp_uint32 p2)
 static inline interp_uint32 interp_yuy2_71(interp_uint32 p1, interp_uint32 p2)
 {
 	return INTERP_YUY2_UNMASK_1((INTERP_YUY2_MASK_1(p1) * 7 + INTERP_YUY2_MASK_1(p2)) / 8)
-	       | INTERP_YUY2_UNMASK_2((INTERP_YUY2_MASK_2(p1) * 7 + INTERP_YUY2_MASK_2(p2)) / 8);
+		| INTERP_YUY2_UNMASK_2((INTERP_YUY2_MASK_2(p1) * 7 + INTERP_YUY2_MASK_2(p2)) / 8);
 }
 
 /**

@@ -43,49 +43,41 @@
 #include "driver.h"
 #include "kaneko16.h"
 
-
 UINT16 kaneko16_disp_enable = 1; /* default enabled for games not using it */
 
-
-tilemap *kaneko16_tmap_0, *kaneko16_tmap_1;
-tilemap *kaneko16_tmap_2, *kaneko16_tmap_3;
-UINT16 *kaneko16_vram_0,    *kaneko16_vram_1,    *kaneko16_layers_0_regs;
-UINT16 *kaneko16_vscroll_0, *kaneko16_vscroll_1;
-UINT16 *kaneko16_vram_2,    *kaneko16_vram_3,    *kaneko16_layers_1_regs;
-UINT16 *kaneko16_vscroll_2, *kaneko16_vscroll_3;
+tilemap* kaneko16_tmap_0, * kaneko16_tmap_1;
+tilemap* kaneko16_tmap_2, * kaneko16_tmap_3;
+UINT16* kaneko16_vram_0, * kaneko16_vram_1, * kaneko16_layers_0_regs;
+UINT16* kaneko16_vscroll_0, * kaneko16_vscroll_1;
+UINT16* kaneko16_vram_2, * kaneko16_vram_3, * kaneko16_layers_1_regs;
+UINT16* kaneko16_vscroll_2, * kaneko16_vscroll_3;
 int kaneko16_sprite_fliptype = 0;
-
 
 int kaneko16_sprite_type;
 int kaneko16_keep_sprites = 0; /* default disabled for games not using it */
 UINT16 kaneko16_sprite_xoffs, kaneko16_sprite_flipx;
 UINT16 kaneko16_sprite_yoffs, kaneko16_sprite_flipy;
-UINT16 *kaneko16_sprites_regs;
+UINT16* kaneko16_sprites_regs;
 
+UINT16* kaneko16_bg15_select, * kaneko16_bg15_reg;
+static mame_bitmap* kaneko16_bg15_bitmap;
+static mame_bitmap* sprites_bitmap; /* bitmap used for to keep sprites on screen (mgcrystl 1st boss) */
 
-UINT16 *kaneko16_bg15_select, *kaneko16_bg15_reg;
-static mame_bitmap *kaneko16_bg15_bitmap;
-static mame_bitmap *sprites_bitmap; /* bitmap used for to keep sprites on screen (mgcrystl 1st boss) */
-
-struct tempsprite
-{
-	int code,color;
-	int x,y;
-	int xoffs,yoffs;
-	int flipx,flipy;
+struct tempsprite {
+	int code, color;
+	int x, y;
+	int xoffs, yoffs;
+	int flipx, flipy;
 	int priority;
 };
 
-static struct
-{
-	struct tempsprite *first_sprite;
-}	spritelist;
-
+static struct {
+	struct tempsprite* first_sprite;
+}       spritelist;
 
 kaneko16_priority_t kaneko16_priority;
 
-
-WRITE16_HANDLER( kaneko16_display_enable )
+WRITE16_HANDLER(kaneko16_display_enable)
 {
 	COMBINE_DATA(&kaneko16_disp_enable);
 }
@@ -108,193 +100,186 @@ WRITE16_HANDLER( kaneko16_display_enable )
  */
 
 #define KANEKO16_LAYER(_N_) \
-static void get_tile_info_##_N_(int tile_index) \
-{ \
-	UINT16 code_hi = kaneko16_vram_##_N_[ 2 * tile_index + 0]; \
-	UINT16 code_lo = kaneko16_vram_##_N_[ 2 * tile_index + 1]; \
-	SET_TILE_INFO(1 + _N_/2, code_lo, (code_hi >> 2) & 0x3f, TILE_FLIPXY( code_hi & 3 )); \
-	tile_info.priority	=	(code_hi >> 8) & 7; \
-} \
-\
-WRITE16_HANDLER( kaneko16_vram_##_N_##_w ) \
-{ \
-	UINT16 old_data	=	kaneko16_vram_##_N_[offset]; \
-	UINT16 new_data	=	COMBINE_DATA(&kaneko16_vram_##_N_[offset]); \
-	if (old_data != new_data)	tilemap_mark_tile_dirty(kaneko16_tmap_##_N_, offset/2); \
-}
-
+	static void get_tile_info_ ## _N_(int tile_index) \
+	{ \
+		UINT16 code_hi = kaneko16_vram_ ## _N_[ 2 * tile_index + 0]; \
+		UINT16 code_lo = kaneko16_vram_ ## _N_[ 2 * tile_index + 1]; \
+		SET_TILE_INFO(1 + _N_ / 2, code_lo, (code_hi >> 2) & 0x3f, TILE_FLIPXY(code_hi & 3)); \
+		tile_info.priority = (code_hi >> 8) & 7; \
+	} \
+ \
+	WRITE16_HANDLER(kaneko16_vram_ ## _N_ ## _w) \
+	{ \
+		UINT16 old_data = kaneko16_vram_ ## _N_[offset]; \
+		UINT16 new_data = COMBINE_DATA(&kaneko16_vram_ ## _N_[offset]); \
+		if (old_data != new_data)       tilemap_mark_tile_dirty(kaneko16_tmap_ ## _N_, offset / 2); \
+	}
 
 KANEKO16_LAYER(0)
 KANEKO16_LAYER(1)
 KANEKO16_LAYER(2)
 KANEKO16_LAYER(3)
 
-VIDEO_START( kaneko16_sprites )
+VIDEO_START(kaneko16_sprites)
 {
 	/* 0x400 sprites max */
-	spritelist.first_sprite = (struct tempsprite *)auto_malloc(0x400 * sizeof(spritelist.first_sprite[0]));
+	spritelist.first_sprite = (struct tempsprite*)auto_malloc(0x400 * sizeof(spritelist.first_sprite[0]));
 
 	return 0;
 }
 
-VIDEO_START( kaneko16_1xVIEW2 )
+VIDEO_START(kaneko16_1xVIEW2)
 {
-	if (	video_start_kaneko16_sprites()	)
+	if (video_start_kaneko16_sprites())
 		return 1;
 
-	kaneko16_tmap_0 = tilemap_create(	get_tile_info_0, tilemap_scan_rows,
-										TILEMAP_TRANSPARENT, 16,16, 0x20,0x20	);
-	kaneko16_tmap_1 = tilemap_create(	get_tile_info_1, tilemap_scan_rows,
-										TILEMAP_TRANSPARENT, 16,16, 0x20,0x20	);
+	kaneko16_tmap_0 = tilemap_create(get_tile_info_0, tilemap_scan_rows,
+			TILEMAP_TRANSPARENT, 16, 16, 0x20, 0x20);
+	kaneko16_tmap_1 = tilemap_create(get_tile_info_1, tilemap_scan_rows,
+			TILEMAP_TRANSPARENT, 16, 16, 0x20, 0x20);
 
 	kaneko16_tmap_2 = 0;
 
 	kaneko16_tmap_3 = 0;
 
-	if ((sprites_bitmap = auto_bitmap_alloc(Machine->drv->screen_width,Machine->drv->screen_height)) == 0)
+	if ((sprites_bitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0)
 		return 1;
 
-	if (	!kaneko16_tmap_0 || !kaneko16_tmap_1	)
+	if (!kaneko16_tmap_0 || !kaneko16_tmap_1)
 		return 1;
 
 	{
 		int dx, xdim = Machine->drv->screen_width;
 		int dy, ydim = Machine->drv->screen_height;
 
-		switch (xdim)
-		{
-			case 320:	dx = 0x33;	break;
-			case 256:	dx = 0x5b;	break;
-			default:	dx = 0;
+		switch (xdim) {
+		case 320 :       dx = 0x33; break;
+		case 256 :       dx = 0x5b; break;
+		default :        dx = 0;
 		}
-		switch (Machine->visible_area.max_y - Machine->visible_area.min_y + 1)
-		{
-			case 240- 8:	dy = +0x08;	break;	/* blazeon */
-			case 240-16:	dy = -0x08;	break;	/* berlwall, bakubrk */
-			default:		dy = 0;
+		switch (Machine->visible_area.max_y - Machine->visible_area.min_y + 1) {
+		case 240 - 8 :    dy = +0x08; break; /* blazeon */
+		case 240 - 16 :    dy = -0x08; break; /* berlwall, bakubrk */
+		default :                dy = 0;
 		}
 
-		tilemap_set_scrolldx( kaneko16_tmap_0, -dx,		xdim + dx -1        );
-		tilemap_set_scrolldx( kaneko16_tmap_1, -(dx+2),	xdim + (dx + 2) - 1 );
+		tilemap_set_scrolldx(kaneko16_tmap_0, -dx, xdim + dx - 1);
+		tilemap_set_scrolldx(kaneko16_tmap_1, -(dx + 2), xdim + (dx + 2) - 1);
 
-		tilemap_set_scrolldy( kaneko16_tmap_0, -dy,		ydim + dy -1 );
-		tilemap_set_scrolldy( kaneko16_tmap_1, -dy,		ydim + dy -1 );
+		tilemap_set_scrolldy(kaneko16_tmap_0, -dy, ydim + dy - 1);
+		tilemap_set_scrolldy(kaneko16_tmap_1, -dy, ydim + dy - 1);
 
 		tilemap_set_transparent_pen(kaneko16_tmap_0, 0);
 		tilemap_set_transparent_pen(kaneko16_tmap_1, 0);
 
-		tilemap_set_scroll_rows(kaneko16_tmap_0, 0x200);	/* Line Scroll */
+		tilemap_set_scroll_rows(kaneko16_tmap_0, 0x200); /* Line Scroll */
 		tilemap_set_scroll_rows(kaneko16_tmap_1, 0x200);
 
 		return 0;
 	}
 }
 
-VIDEO_START( kaneko16_2xVIEW2 )
+VIDEO_START(kaneko16_2xVIEW2)
 {
-	if (	video_start_kaneko16_1xVIEW2()	)
+	if (video_start_kaneko16_1xVIEW2())
 		return 1;
 
-	kaneko16_tmap_2 = tilemap_create(	get_tile_info_2, tilemap_scan_rows,
-										TILEMAP_TRANSPARENT, 16,16, 0x20,0x20	);
-	kaneko16_tmap_3 = tilemap_create(	get_tile_info_3, tilemap_scan_rows,
-										TILEMAP_TRANSPARENT, 16,16, 0x20,0x20	);
+	kaneko16_tmap_2 = tilemap_create(get_tile_info_2, tilemap_scan_rows,
+			TILEMAP_TRANSPARENT, 16, 16, 0x20, 0x20);
+	kaneko16_tmap_3 = tilemap_create(get_tile_info_3, tilemap_scan_rows,
+			TILEMAP_TRANSPARENT, 16, 16, 0x20, 0x20);
 
-	if (	!kaneko16_tmap_2 || !kaneko16_tmap_3	)
+	if (!kaneko16_tmap_2 || !kaneko16_tmap_3)
 		return 1;
 	{
 		int dx, xdim = Machine->drv->screen_width;
 		int dy, ydim = Machine->drv->screen_height;
 
-		switch (xdim)
-		{
-			case 320:	dx = 0x33;	break;
-			case 256:	dx = 0x5b;	break;
-			default:	dx = 0;
+		switch (xdim) {
+		case 320 :       dx = 0x33; break;
+		case 256 :       dx = 0x5b; break;
+		default :        dx = 0;
 		}
-		switch (Machine->visible_area.max_y - Machine->visible_area.min_y + 1)
-		{
-			case 240- 8:	dy = +0x08;	break;
-			case 240-16:	dy = -0x08;	break;
-			default:		dy = 0;
+		switch (Machine->visible_area.max_y - Machine->visible_area.min_y + 1) {
+		case 240 - 8 :    dy = +0x08; break;
+		case 240 - 16 :    dy = -0x08; break;
+		default :                dy = 0;
 		}
 
-		tilemap_set_scrolldx( kaneko16_tmap_2, -dx,		xdim + dx -1        );
-		tilemap_set_scrolldx( kaneko16_tmap_3, -(dx+2),	xdim + (dx + 2) - 1 );
+		tilemap_set_scrolldx(kaneko16_tmap_2, -dx, xdim + dx - 1);
+		tilemap_set_scrolldx(kaneko16_tmap_3, -(dx + 2), xdim + (dx + 2) - 1);
 
-		tilemap_set_scrolldy( kaneko16_tmap_2, -dy,		ydim + dy -1 );
-		tilemap_set_scrolldy( kaneko16_tmap_3, -dy,		ydim + dy -1 );
+		tilemap_set_scrolldy(kaneko16_tmap_2, -dy, ydim + dy - 1);
+		tilemap_set_scrolldy(kaneko16_tmap_3, -dy, ydim + dy - 1);
 
 		tilemap_set_transparent_pen(kaneko16_tmap_2, 0);
 		tilemap_set_transparent_pen(kaneko16_tmap_3, 0);
 
-		tilemap_set_scroll_rows(kaneko16_tmap_2, 0x200);	/* Line Scroll */
+		tilemap_set_scroll_rows(kaneko16_tmap_2, 0x200); /* Line Scroll */
 		tilemap_set_scroll_rows(kaneko16_tmap_3, 0x200);
 
 		return 0;
 	}
 }
 
-VIDEO_START( sandscrp_1xVIEW2 )
+VIDEO_START(sandscrp_1xVIEW2)
 {
-	if (	video_start_kaneko16_1xVIEW2()	)
+	if (video_start_kaneko16_1xVIEW2())
 		return 1;
 
-	tilemap_set_scrolldy( kaneko16_tmap_0, 0, 256 - 1 );
-	tilemap_set_scrolldy( kaneko16_tmap_1, 0, 256 - 1 );
+	tilemap_set_scrolldy(kaneko16_tmap_0, 0, 256 - 1);
+	tilemap_set_scrolldy(kaneko16_tmap_1, 0, 256 - 1);
 	return 0;
 }
 
 /**
  * Lazy way but will do for now
  */
-VIDEO_START( wingforce_1xVIEW2 )
+VIDEO_START(wingforce_1xVIEW2)
 {
-	if (	video_start_kaneko16_sprites()	)
+	if (video_start_kaneko16_sprites())
 		return 1;
 
-	kaneko16_tmap_0 = tilemap_create(	get_tile_info_0, tilemap_scan_rows,
-										TILEMAP_TRANSPARENT, 16,16, 0x20,0x20	);
-	kaneko16_tmap_1 = tilemap_create(	get_tile_info_1, tilemap_scan_rows,
-										TILEMAP_TRANSPARENT, 16,16, 0x20,0x20	);
+	kaneko16_tmap_0 = tilemap_create(get_tile_info_0, tilemap_scan_rows,
+			TILEMAP_TRANSPARENT, 16, 16, 0x20, 0x20);
+	kaneko16_tmap_1 = tilemap_create(get_tile_info_1, tilemap_scan_rows,
+			TILEMAP_TRANSPARENT, 16, 16, 0x20, 0x20);
 
 	kaneko16_tmap_2 = 0;
 
 	kaneko16_tmap_3 = 0;
 
-	if ((sprites_bitmap = auto_bitmap_alloc(Machine->drv->screen_width,Machine->drv->screen_height)) == 0)
+	if ((sprites_bitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0)
 		return 1;
 
-	if (	!kaneko16_tmap_0 || !kaneko16_tmap_1	)
+	if (!kaneko16_tmap_0 || !kaneko16_tmap_1)
 		return 1;
 
 	{
 		int dx, xdim = Machine->drv->screen_width;
 		int dy, ydim = Machine->drv->screen_height;
 
-		switch (xdim)
-		{
-			case 320:	dx = 0x33;	break;
-			case 256:	dx = 0x5b;	break;
-			default:	dx = 0;
+		switch (xdim) {
+		case 320 :       dx = 0x33; break;
+		case 256 :       dx = 0x5b; break;
+		default :        dx = 0;
 		}
-		switch (Machine->visible_area.max_y - Machine->visible_area.min_y + 1)
-		{
-			case 240- 8:	dy = +0x08;	    break;	/* blazeon */
-			case 240- 16:	dy = +0x08+1;	break;	/* wing force */
-			default:		dy = 0;
+		switch (Machine->visible_area.max_y - Machine->visible_area.min_y + 1) {
+		case 240 - 8 :    dy = +0x08; break; /* blazeon */
+		case 240 - 16 :   dy = +0x08 + 1; break; /* wing force */
+		default :                dy = 0;
 		}
 
-		tilemap_set_scrolldx( kaneko16_tmap_0, -dx,		xdim + dx -1        );
-		tilemap_set_scrolldx( kaneko16_tmap_1, -(dx+2),	xdim + (dx + 2) - 1 );
+		tilemap_set_scrolldx(kaneko16_tmap_0, -dx, xdim + dx - 1);
+		tilemap_set_scrolldx(kaneko16_tmap_1, -(dx + 2), xdim + (dx + 2) - 1);
 
-		tilemap_set_scrolldy( kaneko16_tmap_0, -dy,		ydim + dy -1 );
-		tilemap_set_scrolldy( kaneko16_tmap_1, -dy,		ydim + dy -1 );
+		tilemap_set_scrolldy(kaneko16_tmap_0, -dy, ydim + dy - 1);
+		tilemap_set_scrolldy(kaneko16_tmap_1, -dy, ydim + dy - 1);
 
 		tilemap_set_transparent_pen(kaneko16_tmap_0, 0);
 		tilemap_set_transparent_pen(kaneko16_tmap_1, 0);
 
-		tilemap_set_scroll_rows(kaneko16_tmap_0, 0x200);	/* Line Scroll */
+		tilemap_set_scroll_rows(kaneko16_tmap_0, 0x200); /* Line Scroll */
 		tilemap_set_scroll_rows(kaneko16_tmap_1, 0x200);
 
 		return 0;
@@ -304,33 +289,32 @@ VIDEO_START( wingforce_1xVIEW2 )
 /**
  * Berlwall has an additional hi-color background
  */
-PALETTE_INIT( berlwall )
+PALETTE_INIT(berlwall)
 {
 	int i;
 
 	/* first 2048 colors are dynamic */
 
 	/* initialize 555 RGB lookup */
-	for (i = 0; i < 32768; i++)
-	{
-		int r,g,b;
+	for (i = 0; i < 32768; i++) {
+		int r, g, b;
 
-		r = (i >>  5) & 0x1f;
+		r = (i >> 5) & 0x1f;
 		g = (i >> 10) & 0x1f;
-		b = (i >>  0) & 0x1f;
+		b = (i >> 0) & 0x1f;
 
 		r = (r << 3) | (r >> 2);
 		g = (g << 3) | (g >> 2);
 		b = (b << 3) | (b >> 2);
 
-		palette_set_color(2048 + i,r,g,b);
+		palette_set_color(2048 + i, r, g, b);
 	}
 }
 
-VIDEO_START( berlwall )
+VIDEO_START(berlwall)
 {
-	int sx, x,y;
-	unsigned char *RAM	=	memory_region(REGION_GFX3);
+	int sx, x, y;
+	unsigned char* RAM = memory_region(REGION_GFX3);
 
 	/* Render the hi-color static backgrounds held in the ROMs */
 
@@ -342,40 +326,38 @@ VIDEO_START( berlwall )
  * 8aba/2 = 455d = 10001 01010 11101 = $11 $0a $1d
  */
 
-	for (sx = 0 ; sx < 32 ; sx++)	/* horizontal screens */
-	 for (x = 0 ; x < 256 ; x++)	/* horizontal pixels */
-	  for (y = 0 ; y < 256 ; y++)	/* vertical pixels */
-	  {
-			int addr  = sx * (256 * 256) + x + y * 256;
-			int data = RAM[addr * 2 + 0] * 256 + RAM[addr * 2 + 1];
-			int r,g,b;
+	for (sx = 0 ; sx < 32 ; sx++) /* horizontal screens */
+		for (x = 0 ; x < 256 ; x++) /* horizontal pixels */
+			for (y = 0 ; y < 256 ; y++) { /* vertical pixels */
+				int addr = sx * (256 * 256) + x + y * 256;
+				int data = RAM[addr * 2 + 0] * 256 + RAM[addr * 2 + 1];
+				int r, g, b;
 
-			r = (data & 0x07c0) >>  6;
-			g = (data & 0xf800) >> 11;
-			b = (data & 0x003e) >>  1;
+				r = (data & 0x07c0) >> 6;
+				g = (data & 0xf800) >> 11;
+				b = (data & 0x003e) >> 1;
 
-			/* apply a simple decryption */
-			r ^= 0x09;
+				/* apply a simple decryption */
+				r ^= 0x09;
 
-			if (~g & 0x08) g ^= 0x10;
-			g = (g - 1) & 0x1f;		/* decrease with wraparound */
+				if (~g & 0x08) g ^= 0x10;
+				g = (g - 1) & 0x1f; /* decrease with wraparound */
 
-			b ^= 0x03;
-			if (~b & 0x08) b ^= 0x10;
-			b = (b + 2) & 0x1f;		/* increase with wraparound */
+				b ^= 0x03;
+				if (~b & 0x08) b ^= 0x10;
+				b = (b + 2) & 0x1f; /* increase with wraparound */
 
-			/* kludge to fix the rollercoaster picture */
-			if ((r & 0x10) && (b & 0x10))
-				g = (g - 1) & 0x1f;		/* decrease with wraparound */
+				/* kludge to fix the rollercoaster picture */
+				if ((r & 0x10) && (b & 0x10))
+					g = (g - 1) & 0x1f; /* decrease with wraparound */
 
-			plot_pixel( kaneko16_bg15_bitmap,
-						sx * 256 + x, y,
-						Machine->pens[2048 + ((g << 10) | (r << 5) | b)] );
-	  }
+				plot_pixel(kaneko16_bg15_bitmap,
+					sx * 256 + x, y,
+					Machine->pens[2048 + ((g << 10) | (r << 5) | b)]);
+			}
 
 	return video_start_kaneko16_1xVIEW2();
 }
-
 
 /*
  *                                 Sprites Drawing
@@ -443,178 +425,155 @@ VIDEO_START( berlwall )
  *                 --54 3210           Code (High Bits)
  */
 
-#define USE_LATCHED_XY		1
-#define USE_LATCHED_CODE	2
-#define USE_LATCHED_COLOR	4
+#define USE_LATCHED_XY 1
+#define USE_LATCHED_CODE 2
+#define USE_LATCHED_COLOR 4
 
-int kaneko16_parse_sprite_type012(int i, struct tempsprite *s)
+int kaneko16_parse_sprite_type012(int i, struct tempsprite* s)
 {
 	int attr, xoffs, offs;
 
-	if (kaneko16_sprite_type == 2)	offs = i * 16/2 + 0x8/2;
-	else							offs = i * 8/2;
+	if (kaneko16_sprite_type == 2) offs = i * 16 / 2 + 0x8 / 2;
+	else offs = i * 8 / 2;
 
-	if (offs >= (spriteram_size/2))	return -1;
+	if (offs >= (spriteram_size / 2)) return -1;
 
-	attr			=		spriteram16[offs + 0];
-	s->code			=		spriteram16[offs + 1];
-	s->x			=		spriteram16[offs + 2];
-	s->y			=		spriteram16[offs + 3];
+	attr = spriteram16[offs + 0];
+	s->code = spriteram16[offs + 1];
+	s->x = spriteram16[offs + 2];
+	s->y = spriteram16[offs + 3];
 
-	if (kaneko16_sprite_type == 1)
-	{
-	s->color		=		(attr & 0x003f);
-	s->priority		=		(attr & 0x00c0) >> 6;
-	s->flipy		=		(attr & 0x0100);
-	s->flipx		=		(attr & 0x0200);
-	s->code			+=		(s->y & 1) << 16;	/* bloodwar */
+	if (kaneko16_sprite_type == 1) {
+		s->color = (attr & 0x003f);
+		s->priority = (attr & 0x00c0) >> 6;
+		s->flipy = (attr & 0x0100);
+		s->flipx = (attr & 0x0200);
+		s->code += (s->y & 1) << 16; /* bloodwar */
+	} else {
+		s->flipy = (attr & 0x0001);
+		s->flipx = (attr & 0x0002);
+		s->color = (attr & 0x00fc) >> 2;
+		s->priority = (attr & 0x0300) >> 8;
 	}
-	else
-	{
-	s->flipy		=		(attr & 0x0001);
-	s->flipx		=		(attr & 0x0002);
-	s->color		=		(attr & 0x00fc) >> 2;
-	s->priority		=		(attr & 0x0300) >> 8;
+	xoffs = (attr & 0x1800) >> 11;
+	s->yoffs = kaneko16_sprites_regs[0x10 / 2 + xoffs * 2 + 1];
+	s->xoffs = kaneko16_sprites_regs[0x10 / 2 + xoffs * 2 + 0];
+
+	if (kaneko16_sprite_flipy) {
+		s->yoffs -= kaneko16_sprites_regs[0x2 / 2];
+		s->yoffs -= Machine->visible_area.min_y << 6;
+	} else {
+		s->yoffs -= kaneko16_sprites_regs[0x2 / 2];
+		s->yoffs += Machine->visible_area.min_y << 6;
 	}
-	xoffs			=		(attr & 0x1800) >> 11;
-	s->yoffs		=		kaneko16_sprites_regs[0x10/2 + xoffs*2 + 1];
-	s->xoffs		=		kaneko16_sprites_regs[0x10/2 + xoffs*2 + 0];
 
-if (kaneko16_sprite_flipy)
-{
-	s->yoffs		-=		kaneko16_sprites_regs[0x2/2];
-	s->yoffs		-=		Machine->visible_area.min_y<<6;
-}
-else
-{
-	s->yoffs		-=		kaneko16_sprites_regs[0x2/2];
-	s->yoffs		+=		Machine->visible_area.min_y<<6;
+	return ((attr & 0x2000) ? USE_LATCHED_XY : 0) |
+		((attr & 0x4000) ? USE_LATCHED_COLOR : 0) |
+		((attr & 0x8000) ? USE_LATCHED_CODE : 0);
 }
 
-	return 					( (attr & 0x2000) ? USE_LATCHED_XY    : 0 ) |
-							( (attr & 0x4000) ? USE_LATCHED_COLOR : 0 ) |
-							( (attr & 0x8000) ? USE_LATCHED_CODE  : 0 ) ;
-}
-
-
-int kaneko16_parse_sprite_type3(int i, struct tempsprite *s)
+int kaneko16_parse_sprite_type3(int i, struct tempsprite* s)
 {
 	int attr;
 
-	int offs = i * 16/2;
+	int offs = i * 16 / 2;
 
-	if (offs >= (spriteram_size/2))	return -1;
+	if (offs >= (spriteram_size / 2)) return -1;
 
-	attr			=		(spriteram16[offs + 0x6/2] & 0xff);
-	s->x			=		(spriteram16[offs + 0x8/2] & 0xff);
-	s->y			=		(spriteram16[offs + 0xa/2] & 0xff);
-	s->code			=		(spriteram16[offs + 0xc/2] & 0xff) +
-							(spriteram16[offs + 0xe/2] & 0xff) * 256;
+	attr = (spriteram16[offs + 0x6 / 2] & 0xff);
+	s->x = (spriteram16[offs + 0x8 / 2] & 0xff);
+	s->y = (spriteram16[offs + 0xa / 2] & 0xff);
+	s->code = (spriteram16[offs + 0xc / 2] & 0xff) +
+		(spriteram16[offs + 0xe / 2] & 0xff) * 256;
 
-	s->flipy		=		s->code & 0x4000;
-	s->flipx		=		s->code & 0x8000;
+	s->flipy = s->code & 0x4000;
+	s->flipx = s->code & 0x8000;
 
-	s->priority		=		3;	/* ? */
-	s->xoffs		=		0;	/* ? */
-	s->yoffs		=		0;	/* ? */
+	s->priority = 3; /* ? */
+	s->xoffs = 0; /* ? */
+	s->yoffs = 0; /* ? */
 
-	s->x			|=		(attr & 0x01) ? 0xff00 : 0;
-	s->y			|=		(attr & 0x02) ? 0xff00 : 0;
-	s->x			<<=		6;
-	s->y			<<=		6;
-	s->color		=		(attr & 0xf0) >> 4;
+	s->x |= (attr & 0x01) ? 0xff00 : 0;
+	s->y |= (attr & 0x02) ? 0xff00 : 0;
+	s->x <<= 6;
+	s->y <<= 6;
+	s->color = (attr & 0xf0) >> 4;
 
-	return					(attr & 0x04) ? USE_LATCHED_XY : 0;
+	return (attr & 0x04) ? USE_LATCHED_XY : 0;
 }
 
 /**
  * Custom function to draw a single sprite. needed to keep correct sprites - sprites and sprites - tilemaps priorities
  */
-static void kaneko16_draw_sprites_custom(mame_bitmap *dest_bmp,const gfx_element *gfx,
-		unsigned int code,unsigned int color,int flipx,int flipy,int sx,int sy,
-		const rectangle *clip,int priority)
+static void kaneko16_draw_sprites_custom(mame_bitmap* dest_bmp, const gfx_element* gfx,
+	unsigned int code, unsigned int color, int flipx, int flipy, int sx, int sy,
+	const rectangle* clip, int priority)
 {
-	const pen_t *pal = &gfx->colortable[gfx->color_granularity * (color % gfx->total_colors)]; /* ASG 980209 */
-	UINT8 *source_base = gfx->gfxdata + (code % gfx->total_elements) * gfx->char_modulo;
+	const pen_t* pal = &gfx->colortable[gfx->color_granularity * (color % gfx->total_colors)]; /* ASG 980209 */
+	UINT8* source_base = gfx->gfxdata + (code % gfx->total_elements) * gfx->char_modulo;
 
-	int sprite_screen_height = ((1<<16)*gfx->height+0x8000)>>16;
-	int sprite_screen_width = ((1<<16)*gfx->width+0x8000)>>16;
+	int sprite_screen_height = ((1 << 16) * gfx->height + 0x8000) >> 16;
+	int sprite_screen_width = ((1 << 16) * gfx->width + 0x8000) >> 16;
 
-	if (sprite_screen_width && sprite_screen_height)
-	{
+	if (sprite_screen_width && sprite_screen_height) {
 		/* compute sprite increment per screen pixel */
-		int dx = (gfx->width<<16)/sprite_screen_width;
-		int dy = (gfx->height<<16)/sprite_screen_height;
+		int dx = (gfx->width << 16) / sprite_screen_width;
+		int dy = (gfx->height << 16) / sprite_screen_height;
 
-		int ex = sx+sprite_screen_width;
-		int ey = sy+sprite_screen_height;
+		int ex = sx + sprite_screen_width;
+		int ey = sy + sprite_screen_height;
 
 		int x_index_base;
 		int y_index;
 
-		if( flipx )
-		{
-			x_index_base = (sprite_screen_width-1)*dx;
+		if (flipx) {
+			x_index_base = (sprite_screen_width - 1) * dx;
 			dx = -dx;
-		}
-		else
-		{
+		} else {
 			x_index_base = 0;
 		}
 
-		if( flipy )
-		{
-			y_index = (sprite_screen_height-1)*dy;
+		if (flipy) {
+			y_index = (sprite_screen_height - 1) * dy;
 			dy = -dy;
-		}
-		else
-		{
+		} else {
 			y_index = 0;
 		}
 
-		if( clip )
-		{
-			if( sx < clip->min_x)
-			{ /* clip left */
-				int pixels = clip->min_x-sx;
+		if (clip) {
+			if (sx < clip->min_x) { /* clip left */
+				int pixels = clip->min_x - sx;
 				sx += pixels;
-				x_index_base += pixels*dx;
+				x_index_base += pixels * dx;
 			}
-			if( sy < clip->min_y )
-			{ /* clip top */
-				int pixels = clip->min_y-sy;
+			if (sy < clip->min_y) { /* clip top */
+				int pixels = clip->min_y - sy;
 				sy += pixels;
-				y_index += pixels*dy;
+				y_index += pixels * dy;
 			}
 			/* NS 980211 - fixed incorrect clipping */
-			if( ex > clip->max_x+1 )
-			{ /* clip right */
-				int pixels = ex-clip->max_x-1;
+			if (ex > clip->max_x + 1) { /* clip right */
+				int pixels = ex - clip->max_x - 1;
 				ex -= pixels;
 			}
-			if( ey > clip->max_y+1 )
-			{ /* clip bottom */
-				int pixels = ey-clip->max_y-1;
+			if (ey > clip->max_y + 1) { /* clip bottom */
+				int pixels = ey - clip->max_y - 1;
 				ey -= pixels;
 			}
 		}
 
-		if( ex>sx )
-		{ /* skip if inner loop doesn't draw anything */
+		if (ex > sx) { /* skip if inner loop doesn't draw anything */
 			int y;
 
-			for( y=sy; y<ey; y++ )
-			{
-				UINT8 *source = source_base + (y_index>>16) * gfx->line_modulo;
-				UINT16 *dest = (UINT16 *)dest_bmp->line[y];
-				UINT8 *pri = priority_bitmap->line[y];
+			for ( y = sy; y < ey; y++ ) {
+				UINT8* source = source_base + (y_index >> 16) * gfx->line_modulo;
+				UINT16* dest = (UINT16*)dest_bmp->line[y];
+				UINT8* pri = priority_bitmap->line[y];
 
 				int x, x_index = x_index_base;
-				for( x=sx; x<ex; x++ )
-				{
-					int c = source[x_index>>16];
-					if( c != 0 )
-					{
+				for ( x = sx; x < ex; x++ ) {
+					int c = source[x_index >> 16];
+					if (c != 0) {
 						if (pri[x] < priority)
 							dest[x] = pal[c];
 						pri[x] = 0xff; /* mark it "already drawn" */
@@ -631,7 +590,7 @@ static void kaneko16_draw_sprites_custom(mame_bitmap *dest_bmp,const gfx_element
 /**
  * Build a list of sprites to display & draw them
  */
-void kaneko16_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int pri)
+void kaneko16_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect, int pri)
 {
 	/*
 	 * Sprites *must* be parsed from the first in RAM to the last,
@@ -644,142 +603,133 @@ void kaneko16_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int p
 	 * to first.
 	 */
 
-	int max	=	(Machine->drv->screen_width > 0x100) ? (0x200<<6) : (0x100<<6);
+	int max = (Machine->drv->screen_width > 0x100) ? (0x200 << 6) : (0x100 << 6);
 
 	int i = 0;
-	struct tempsprite *s = spritelist.first_sprite;
+	struct tempsprite* s = spritelist.first_sprite;
 
 	/* These values are latched from the last sprite. */
-	int x			=	0;
-	int y			=	0;
-	int code		=	0;
-	int color		=	0;
-	int priority	=	0;
-	int xoffs		=	0;
-	int yoffs		=	0;
-	int flipx		=	0;
-	int flipy		=	0;
+	int x = 0;
+	int y = 0;
+	int code = 0;
+	int color = 0;
+	int priority = 0;
+	int xoffs = 0;
+	int yoffs = 0;
+	int flipx = 0;
+	int flipy = 0;
 
-	while (1)
-	{
+	while (1) {
 		int flags;
 
-		switch( kaneko16_sprite_type )
-		{
-			case 0:
-			case 1:
-			case 2:		flags = kaneko16_parse_sprite_type012(i,s);	break;
-			case 3:		flags = kaneko16_parse_sprite_type3(i,s);	break;
-			default:	flags = -1;
+		switch (kaneko16_sprite_type) {
+		case 0 :
+		case 1 :
+		case 2 :         flags = kaneko16_parse_sprite_type012(i, s); break;
+		case 3 :         flags = kaneko16_parse_sprite_type3(i, s); break;
+		default :        flags = -1;
 		}
 
-		if (flags == -1)	/* End of Sprites */
+		if (flags == -1) /* End of Sprites */
 			break;
 
 		if (flags & USE_LATCHED_CODE)
-			s->code = ++code;	/* Use the latched code + 1 .. */
+			s->code = ++code; /* Use the latched code + 1 .. */
 		else
-			code = s->code;		/* .. or latch this value */
+			code = s->code; /* .. or latch this value */
 
-		if (flags & USE_LATCHED_COLOR)
-		{
-			s->color		=	color;
-			s->priority		=	priority;
-			s->xoffs		=	xoffs;
-			s->yoffs		=	yoffs;
+		if (flags & USE_LATCHED_COLOR) {
+			s->color = color;
+			s->priority = priority;
+			s->xoffs = xoffs;
+			s->yoffs = yoffs;
 
-			if (kaneko16_sprite_fliptype==0)
-			{
-				s->flipx		=	flipx;
-				s->flipy		=	flipy;
+			if (kaneko16_sprite_fliptype == 0) {
+				s->flipx = flipx;
+				s->flipy = flipy;
 			}
-		}
-		else
-		{
-			color		=	s->color;
-			priority	=	s->priority;
-			xoffs		=	s->xoffs;
-			yoffs		=	s->yoffs;
+		} else {
+			color = s->color;
+			priority = s->priority;
+			xoffs = s->xoffs;
+			yoffs = s->yoffs;
 
-			if (kaneko16_sprite_fliptype==0)
-			{
+			if (kaneko16_sprite_fliptype == 0) {
 				flipx = s->flipx;
 				flipy = s->flipy;
 			}
 		}
 
 		/* brap boys explicitly doesn't want the flip to be latched, maybe there is a different bit to enable that behavior? */
-		if (kaneko16_sprite_fliptype==1)
-		{
-			flipx		=	s->flipx;
-			flipy		=	s->flipy;
+		if (kaneko16_sprite_fliptype == 1) {
+			flipx = s->flipx;
+			flipy = s->flipy;
 		}
 
-		if (flags & USE_LATCHED_XY)
-		{
+		if (flags & USE_LATCHED_XY) {
 			s->x += x;
 			s->y += y;
 		}
 		/* Always latch the latest result */
-		x	=	s->x;
-		y	=	s->y;
+		x = s->x;
+		y = s->y;
 
 		/* We can now buffer this sprite */
 
-		s->x	=	s->xoffs + s->x;
-		s->y	=	s->yoffs + s->y;
+		s->x = s->xoffs + s->x;
+		s->y = s->yoffs + s->y;
 
-		s->x	+=	kaneko16_sprite_xoffs;
-		s->y	+=	kaneko16_sprite_yoffs;
+		s->x += kaneko16_sprite_xoffs;
+		s->y += kaneko16_sprite_yoffs;
 
-		if (kaneko16_sprite_flipx)	{ s->x = max - s->x - (16<<6);	s->flipx = !s->flipx;	}
-		if (kaneko16_sprite_flipy)	{ s->y = max - s->y - (16<<6);	s->flipy = !s->flipy;	}
+		if (kaneko16_sprite_flipx) {
+			s->x = max - s->x - (16 << 6); s->flipx = !s->flipx;
+		}
+		if (kaneko16_sprite_flipy) {
+			s->y = max - s->y - (16 << 6); s->flipy = !s->flipy;
+		}
 
-		s->x		=		( (s->x & 0x7fc0) - (s->x & 0x8000) ) / 0x40;
-		s->y		=		( (s->y & 0x7fc0) - (s->y & 0x8000) ) / 0x40;
+		s->x = ((s->x & 0x7fc0) - (s->x & 0x8000)) / 0x40;
+		s->y = ((s->y & 0x7fc0) - (s->y & 0x8000)) / 0x40;
 
 		i++;
 		s++;
 	}
-
 
 	/*
 	 * Let's finally draw the sprites we buffered, in reverse order
 	 * (for pdrawgfx)
 	 */
 
-	for (s--; s >= spritelist.first_sprite; s--)
-	{
+	for (s--; s >= spritelist.first_sprite; s--) {
 		int curr_pri = s->priority;
 
 		UINT32 primask = kaneko16_priority.sprite[curr_pri];
 
 		/* You can choose which sprite priorities get displayed (for debug) */
-		if ( curr_pri == pri )	continue;
+		if (curr_pri == pri) continue;
 
-		kaneko16_draw_sprites_custom(	bitmap,Machine->gfx[0],
-										s->code,
-										s->color,
-										s->flipx, s->flipy,
-										s->x, s->y,
-										cliprect,
-										primask );
+		kaneko16_draw_sprites_custom(bitmap, Machine->gfx[0],
+			s->code,
+			s->color,
+			s->flipx, s->flipy,
+			s->x, s->y,
+			cliprect,
+			primask);
 
 		/* wrap around x for sandscrp */
 		if (kaneko16_sprite_type == 3)
-			kaneko16_draw_sprites_custom(	bitmap,Machine->gfx[0],
-											s->code,
-											s->color,
-											s->flipx, s->flipy,
-											s->x + 512, s->y,
-											cliprect,
-											primask );
+			kaneko16_draw_sprites_custom(bitmap, Machine->gfx[0],
+				s->code,
+				s->color,
+				s->flipx, s->flipy,
+				s->x + 512, s->y,
+				cliprect,
+				primask);
 #ifdef MAME_DEBUG
 #endif
 	}
 }
-
-
 
 /*
  *                         Sprites Registers
@@ -843,35 +793,32 @@ void kaneko16_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int p
  * 900000: 4FCF 0000 0040 00C0-xxxx 0001 0001 0001     (Sprites  regs)
  * 900010: 0000 0400 A000 A400-1E00 2200 0000 0400     ; +1f<<6 on y
  */
-READ16_HANDLER( kaneko16_sprites_regs_r )
+READ16_HANDLER(kaneko16_sprites_regs_r)
 {
 	return kaneko16_sprites_regs[offset];
 }
 
-WRITE16_HANDLER( kaneko16_sprites_regs_w )
+WRITE16_HANDLER(kaneko16_sprites_regs_w)
 {
 	UINT16 new_data;
 
 	COMBINE_DATA(&kaneko16_sprites_regs[offset]);
-	new_data  = kaneko16_sprites_regs[offset];
+	new_data = kaneko16_sprites_regs[offset];
 
-	switch (offset)
-	{
-		case 0:
-			if (ACCESSING_LSB)
-			{
-				kaneko16_sprite_flipx = new_data & 2;
-				kaneko16_sprite_flipy = new_data & 1;
+	switch (offset) {
+	case 0 :
+		if (ACCESSING_LSB) {
+			kaneko16_sprite_flipx = new_data & 2;
+			kaneko16_sprite_flipy = new_data & 1;
 
-				if(kaneko16_sprite_type == 0 || kaneko16_sprite_type == 2)
-					kaneko16_keep_sprites = ~new_data & 4;
-			}
+			if (kaneko16_sprite_type == 0 || kaneko16_sprite_type == 2)
+				kaneko16_keep_sprites = ~new_data & 4;
+		}
 
-			break;
+		break;
 	}
 
 }
-
 
 /*
  *                             Layers Registers
@@ -921,27 +868,24 @@ WRITE16_HANDLER( kaneko16_sprites_regs_w )
  *
  *     $3780/$40 = $de /   $3bc0/$40 = $ef
  */
-WRITE16_HANDLER( kaneko16_layers_0_regs_w )
+WRITE16_HANDLER(kaneko16_layers_0_regs_w)
 {
 	COMBINE_DATA(&kaneko16_layers_0_regs[offset]);
 }
 
-WRITE16_HANDLER( kaneko16_layers_1_regs_w )
+WRITE16_HANDLER(kaneko16_layers_1_regs_w)
 {
 	COMBINE_DATA(&kaneko16_layers_1_regs[offset]);
 }
 
-
-
-
 /**
  * Select the high color background image (out of 32 in the ROMs)
  */
-READ16_HANDLER( kaneko16_bg15_select_r )
+READ16_HANDLER(kaneko16_bg15_select_r)
 {
 	return kaneko16_bg15_select[0];
 }
-WRITE16_HANDLER( kaneko16_bg15_select_w )
+WRITE16_HANDLER(kaneko16_bg15_select_w)
 {
 	COMBINE_DATA(&kaneko16_bg15_select[0]);
 }
@@ -949,166 +893,153 @@ WRITE16_HANDLER( kaneko16_bg15_select_w )
 /**
  * ?
  */
-READ16_HANDLER( kaneko16_bg15_reg_r )
+READ16_HANDLER(kaneko16_bg15_reg_r)
 {
 	return kaneko16_bg15_reg[0];
 }
-WRITE16_HANDLER( kaneko16_bg15_reg_w )
+WRITE16_HANDLER(kaneko16_bg15_reg_w)
 {
 	COMBINE_DATA(&kaneko16_bg15_reg[0]);
 }
 
-
-
-
-VIDEO_UPDATE( kaneko16 )
+VIDEO_UPDATE(kaneko16)
 {
 	int layers_flip_0, layers_flip_1 = 0;
 	int layers_ctrl = -1;
-	int i,flag;
+	int i, flag;
 
 	UINT16 layer0_scrollx, layer0_scrolly;
 	UINT16 layer1_scrollx, layer1_scrolly;
 
 	layers_flip_0 = kaneko16_layers_0_regs[ 4 ];
-	if (kaneko16_tmap_2)
-	{
-	layers_flip_1 = kaneko16_layers_1_regs[ 4 ];
+	if (kaneko16_tmap_2) {
+		layers_flip_1 = kaneko16_layers_1_regs[ 4 ];
 	}
 
 	/* Enable layers */
 	tilemap_set_enable(kaneko16_tmap_0, ~layers_flip_0 & 0x1000);
 	tilemap_set_enable(kaneko16_tmap_1, ~layers_flip_0 & 0x0010);
-	if (kaneko16_tmap_2)
-	{
-	tilemap_set_enable(kaneko16_tmap_2, ~layers_flip_1 & 0x1000);
-	tilemap_set_enable(kaneko16_tmap_3, ~layers_flip_1 & 0x0010);
+	if (kaneko16_tmap_2) {
+		tilemap_set_enable(kaneko16_tmap_2, ~layers_flip_1 & 0x1000);
+		tilemap_set_enable(kaneko16_tmap_3, ~layers_flip_1 & 0x0010);
 	}
 
 	/* Flip layers */
-	tilemap_set_flip(kaneko16_tmap_0,	((layers_flip_0 & 0x0100) ? TILEMAP_FLIPY : 0) |
-								 		((layers_flip_0 & 0x0200) ? TILEMAP_FLIPX : 0) );
-	tilemap_set_flip(kaneko16_tmap_1,	((layers_flip_0 & 0x0100) ? TILEMAP_FLIPY : 0) |
-								 		((layers_flip_0 & 0x0200) ? TILEMAP_FLIPX : 0) );
-	if (kaneko16_tmap_2)
-	{
-	tilemap_set_flip(kaneko16_tmap_2,	((layers_flip_1 & 0x0100) ? TILEMAP_FLIPY : 0) |
-								 		((layers_flip_1 & 0x0200) ? TILEMAP_FLIPX : 0) );
-	tilemap_set_flip(kaneko16_tmap_3,	((layers_flip_1 & 0x0100) ? TILEMAP_FLIPY : 0) |
-								 		((layers_flip_1 & 0x0200) ? TILEMAP_FLIPX : 0) );
+	tilemap_set_flip(kaneko16_tmap_0, ((layers_flip_0 & 0x0100) ? TILEMAP_FLIPY : 0) |
+		((layers_flip_0 & 0x0200) ? TILEMAP_FLIPX : 0));
+	tilemap_set_flip(kaneko16_tmap_1, ((layers_flip_0 & 0x0100) ? TILEMAP_FLIPY : 0) |
+		((layers_flip_0 & 0x0200) ? TILEMAP_FLIPX : 0));
+	if (kaneko16_tmap_2) {
+		tilemap_set_flip(kaneko16_tmap_2, ((layers_flip_1 & 0x0100) ? TILEMAP_FLIPY : 0) |
+			((layers_flip_1 & 0x0200) ? TILEMAP_FLIPX : 0));
+		tilemap_set_flip(kaneko16_tmap_3, ((layers_flip_1 & 0x0100) ? TILEMAP_FLIPY : 0) |
+			((layers_flip_1 & 0x0200) ? TILEMAP_FLIPX : 0));
 	}
 
 	/* Scroll layers */
-	layer0_scrollx		=	kaneko16_layers_0_regs[ 2 ];
-	layer0_scrolly		=	kaneko16_layers_0_regs[ 3 ] >> 6;
-	layer1_scrollx		=	kaneko16_layers_0_regs[ 0 ];
-	layer1_scrolly		=	kaneko16_layers_0_regs[ 1 ] >> 6;
+	layer0_scrollx = kaneko16_layers_0_regs[ 2 ];
+	layer0_scrolly = kaneko16_layers_0_regs[ 3 ] >> 6;
+	layer1_scrollx = kaneko16_layers_0_regs[ 0 ];
+	layer1_scrolly = kaneko16_layers_0_regs[ 1 ] >> 6;
 
-	tilemap_set_scrolly(kaneko16_tmap_0,0,layer0_scrolly);
-	tilemap_set_scrolly(kaneko16_tmap_1,0,layer1_scrolly);
+	tilemap_set_scrolly(kaneko16_tmap_0, 0, layer0_scrolly);
+	tilemap_set_scrolly(kaneko16_tmap_1, 0, layer1_scrolly);
 
-	for (i=0; i<0x200; i++)
-	{
+	for (i = 0; i < 0x200; i++) {
 		UINT16 scroll;
 		scroll = (layers_flip_0 & 0x0800) ? kaneko16_vscroll_0[i] : 0;
-		tilemap_set_scrollx(kaneko16_tmap_0,i,(layer0_scrollx + scroll) >> 6 );
+		tilemap_set_scrollx(kaneko16_tmap_0, i, (layer0_scrollx + scroll) >> 6);
 		scroll = (layers_flip_0 & 0x0008) ? kaneko16_vscroll_1[i] : 0;
-		tilemap_set_scrollx(kaneko16_tmap_1,i,(layer1_scrollx + scroll) >> 6 );
+		tilemap_set_scrollx(kaneko16_tmap_1, i, (layer1_scrollx + scroll) >> 6);
 	}
 
-	if (kaneko16_tmap_2)
-	{
-	layer0_scrollx		=	kaneko16_layers_1_regs[ 2 ];
-	layer0_scrolly		=	kaneko16_layers_1_regs[ 3 ] >> 6;
-	layer1_scrollx		=	kaneko16_layers_1_regs[ 0 ];
-	layer1_scrolly		=	kaneko16_layers_1_regs[ 1 ] >> 6;
+	if (kaneko16_tmap_2) {
+		layer0_scrollx = kaneko16_layers_1_regs[ 2 ];
+		layer0_scrolly = kaneko16_layers_1_regs[ 3 ] >> 6;
+		layer1_scrollx = kaneko16_layers_1_regs[ 0 ];
+		layer1_scrolly = kaneko16_layers_1_regs[ 1 ] >> 6;
 
-	tilemap_set_scrolly(kaneko16_tmap_2,0,layer0_scrolly);
-	tilemap_set_scrolly(kaneko16_tmap_3,0,layer1_scrolly);
+		tilemap_set_scrolly(kaneko16_tmap_2, 0, layer0_scrolly);
+		tilemap_set_scrolly(kaneko16_tmap_3, 0, layer1_scrolly);
 
-	for (i=0; i<0x200; i++)
-	{
-		UINT16 scroll;
-		scroll = (layers_flip_1 & 0x0800) ? kaneko16_vscroll_2[i] : 0;
-		tilemap_set_scrollx(kaneko16_tmap_2,i,(layer0_scrollx + scroll) >> 6 );
-		scroll = (layers_flip_1 & 0x0008) ? kaneko16_vscroll_3[i] : 0;
-		tilemap_set_scrollx(kaneko16_tmap_3,i,(layer1_scrollx + scroll) >> 6 );
-	}
+		for (i = 0; i < 0x200; i++) {
+			UINT16 scroll;
+			scroll = (layers_flip_1 & 0x0800) ? kaneko16_vscroll_2[i] : 0;
+			tilemap_set_scrollx(kaneko16_tmap_2, i, (layer0_scrollx + scroll) >> 6);
+			scroll = (layers_flip_1 & 0x0008) ? kaneko16_vscroll_3[i] : 0;
+			tilemap_set_scrollx(kaneko16_tmap_3, i, (layer1_scrollx + scroll) >> 6);
+		}
 	}
 
 #ifdef MAME_DEBUG
-if ( code_pressed(KEYCODE_Z) ||
-	 code_pressed(KEYCODE_X) || code_pressed(KEYCODE_C) ||
-     code_pressed(KEYCODE_V) || code_pressed(KEYCODE_B) )
-{	int msk = 0, val = 0;
+	if (code_pressed(KEYCODE_Z) ||
+		code_pressed(KEYCODE_X) || code_pressed(KEYCODE_C) ||
+		code_pressed(KEYCODE_V) || code_pressed(KEYCODE_B)) {
+		int msk = 0, val = 0;
 
-	if (code_pressed(KEYCODE_X))	val = 1;	/* priority 0 only */
-	if (code_pressed(KEYCODE_C))	val = 2;	/* ""       1 */
-	if (code_pressed(KEYCODE_V))	val = 4;	/* ""       2 */
-	if (code_pressed(KEYCODE_B))	val = 8;	/* ""       3 */
+		if (code_pressed(KEYCODE_X)) val = 1; /* priority 0 only */
+		if (code_pressed(KEYCODE_C)) val = 2; /* ""       1 */
+		if (code_pressed(KEYCODE_V)) val = 4; /* ""       2 */
+		if (code_pressed(KEYCODE_B)) val = 8; /* ""       3 */
 
-	if (code_pressed(KEYCODE_Z))	val = 1|2|4|8;	/* All of the above priorities */
+		if (code_pressed(KEYCODE_Z)) val = 1 | 2 | 4 | 8; /* All of the above priorities */
 
-	if (code_pressed(KEYCODE_Q))	msk |= val << 0;	/* for tmap 0 */
-	if (code_pressed(KEYCODE_W))	msk |= val << 4;	/* ""       1 */
-	if (code_pressed(KEYCODE_E))	msk |= val << 8;	/* ""       2 */
-	if (code_pressed(KEYCODE_R))	msk |= val << 12;	/* ""       3 */
-	if (code_pressed(KEYCODE_A))	msk |= val << 16;	/* for sprites */
-	if (msk != 0) layers_ctrl &= msk;
+		if (code_pressed(KEYCODE_Q)) msk |= val << 0; /* for tmap 0 */
+		if (code_pressed(KEYCODE_W)) msk |= val << 4; /* ""       1 */
+		if (code_pressed(KEYCODE_E)) msk |= val << 8; /* ""       2 */
+		if (code_pressed(KEYCODE_R)) msk |= val << 12; /* ""       3 */
+		if (code_pressed(KEYCODE_A)) msk |= val << 16; /* for sprites */
+		if (msk != 0) layers_ctrl &= msk;
 
-}
+	}
 #endif
 
 	flag = TILEMAP_IGNORE_TRANSPARENCY;
 
 	/* Draw the high colour bg layer first, if any */
 
-	if (kaneko16_bg15_bitmap)
-	{
-		int select	=	kaneko16_bg15_select[ 0 ];
-		int flip	=	select & 0x20;
+	if (kaneko16_bg15_bitmap) {
+		int select = kaneko16_bg15_select[ 0 ];
+		int flip = select & 0x20;
 		int sx, sy;
 
-		if (flip)	select ^= 0x1f;
+		if (flip) select ^= 0x1f;
 
-		sx		=	(select & 0x1f) * 256;
-		sy		=	0;
+		sx = (select & 0x1f) * 256;
+		sy = 0;
 
 		copybitmap(
 			bitmap, kaneko16_bg15_bitmap,
 			flip, flip,
 			-sx, -sy,
-			cliprect, TRANSPARENCY_NONE,0 );
+			cliprect, TRANSPARENCY_NONE, 0);
 
 		flag = 0;
 	}
 
-	if (flag!=0)
-	{
-		if(kaneko16_sprite_type == 1)
-			fillbitmap(bitmap,Machine->pens[0x7f00],cliprect);
+	if (flag != 0) {
+		if (kaneko16_sprite_type == 1)
+			fillbitmap(bitmap, Machine->pens[0x7f00], cliprect);
 		else
 			/*
 			 * Fill the bitmap with pen 0. This is wrong, but will work most of
 			 * the times. To do it right, each pixel should be drawn with pen 0
 			 * of the bottomost tile that covers it (which is pretty tricky to do)
 			 */
-			fillbitmap(bitmap,Machine->pens[0],cliprect);
+			fillbitmap(bitmap, Machine->pens[0], cliprect);
 	}
 
-	fillbitmap(priority_bitmap,0,cliprect);
+	fillbitmap(priority_bitmap, 0, cliprect);
 
 	if (!kaneko16_disp_enable) return;
 
-	for ( i = 0; i < 8; i++ )
-	{
-		tilemap_draw_primask(bitmap,cliprect, kaneko16_tmap_0, i, i, 0);
-		tilemap_draw_primask(bitmap,cliprect, kaneko16_tmap_1, i, i, 0);
+	for ( i = 0; i < 8; i++ ) {
+		tilemap_draw_primask(bitmap, cliprect, kaneko16_tmap_0, i, i, 0);
+		tilemap_draw_primask(bitmap, cliprect, kaneko16_tmap_1, i, i, 0);
 
-		if (kaneko16_tmap_2)
-		{
-		tilemap_draw_primask(bitmap,cliprect, kaneko16_tmap_2, i, kaneko16_priority.VIEW2_2_pri ? i : 0, 0);
-		tilemap_draw_primask(bitmap,cliprect, kaneko16_tmap_3, i, kaneko16_priority.VIEW2_2_pri ? i : 0, 0);
+		if (kaneko16_tmap_2) {
+			tilemap_draw_primask(bitmap, cliprect, kaneko16_tmap_2, i, kaneko16_priority.VIEW2_2_pri ? i : 0, 0);
+			tilemap_draw_primask(bitmap, cliprect, kaneko16_tmap_3, i, kaneko16_priority.VIEW2_2_pri ? i : 0, 0);
 		}
 	}
 
@@ -1117,23 +1048,19 @@ if ( code_pressed(KEYCODE_Z) ||
 	 * in between the layers)
 	 */
 
-	if (layers_ctrl & (0xf<<16))
-	{
-		if(kaneko16_keep_sprites)
-		{
+	if (layers_ctrl & (0xf << 16)) {
+		if (kaneko16_keep_sprites) {
 			/* keep sprites on screen */
-			kaneko16_draw_sprites(sprites_bitmap,cliprect, (layers_ctrl >> 16) & 0xf);
-			copybitmap(bitmap,sprites_bitmap,0,0,0,0,cliprect,TRANSPARENCY_PEN,0);
-		}
-		else
-		{
-			fillbitmap(sprites_bitmap,Machine->pens[0],cliprect);
-			kaneko16_draw_sprites(bitmap,cliprect, (layers_ctrl >> 16) & 0xf);
+			kaneko16_draw_sprites(sprites_bitmap, cliprect, (layers_ctrl >> 16) & 0xf);
+			copybitmap(bitmap, sprites_bitmap, 0, 0, 0, 0, cliprect, TRANSPARENCY_PEN, 0);
+		} else {
+			fillbitmap(sprites_bitmap, Machine->pens[0], cliprect);
+			kaneko16_draw_sprites(bitmap, cliprect, (layers_ctrl >> 16) & 0xf);
 		}
 	}
 }
 
-VIDEO_UPDATE( jchan_view2 )
+VIDEO_UPDATE(jchan_view2)
 {
 	int i, row;
 	int ctrl = kaneko16_layers_0_regs[4];
@@ -1149,8 +1076,7 @@ VIDEO_UPDATE( jchan_view2 )
 	tilemap_set_scrolldy(kaneko16_tmap_1, -11, 250);
 	tilemap_set_scrolly(kaneko16_tmap_0, 0, kaneko16_layers_0_regs[3] >> 6);
 	tilemap_set_scrolly(kaneko16_tmap_1, 0, kaneko16_layers_0_regs[1] >> 6);
-	for (row = 0; row < 0x200; row++)
-	{
+	for (row = 0; row < 0x200; row++) {
 		UINT16 x0 = kaneko16_layers_0_regs[2];
 		UINT16 x1 = kaneko16_layers_0_regs[0];
 		if (ctrl & 0x0800) x0 += kaneko16_vscroll_0[row];
@@ -1159,9 +1085,9 @@ VIDEO_UPDATE( jchan_view2 )
 		tilemap_set_scrollx(kaneko16_tmap_1, row, x1 >> 6);
 	}
 	fillbitmap(priority_bitmap, 0, cliprect);
-	for (i = 0; i < 8; i++)
-	{
+	for (i = 0; i < 8; i++) {
 		tilemap_draw_primask(bitmap, cliprect, kaneko16_tmap_0, i, i, 0);
 		tilemap_draw_primask(bitmap, cliprect, kaneko16_tmap_1, i, i, 0);
 	}
 }
+

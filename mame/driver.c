@@ -6,38 +6,29 @@
 
 #include "driver.h"
 
+#define CLONE_LRU_SIZE 10
 
-
-#define CLONE_LRU_SIZE			10
-
-
-
-static const game_driver *clone_lru[CLONE_LRU_SIZE];
-
-
-
+static const game_driver* clone_lru[CLONE_LRU_SIZE];
 
 /**
  * Construct a machine driver from the macroized state
  */
-void expand_machine_driver(void (*constructor)(machine_config *), machine_config *output)
+void expand_machine_driver(void (*constructor)(machine_config*), machine_config* output)
 {
 	/* keeping this function allows us to pre-init the driver before constructing it */
 	memset(output, 0, sizeof(*output));
 	(*constructor)(output);
 }
 
-
 /**
  * Add a CPU during machine driver expansion
  */
-cpu_config *driver_add_cpu(machine_config *machine, const char *tag, int type, int cpuclock)
+cpu_config* driver_add_cpu(machine_config* machine, const char* tag, int type, int cpuclock)
 {
 	int cpunum;
 
 	for (cpunum = 0; cpunum < MAX_CPU; cpunum++)
-		if (machine->cpu[cpunum].cpu_type == 0)
-		{
+		if (machine->cpu[cpunum].cpu_type == 0) {
 			machine->cpu[cpunum].tag = tag;
 			machine->cpu[cpunum].cpu_type = type;
 			machine->cpu[cpunum].cpu_clock = cpuclock;
@@ -48,11 +39,10 @@ cpu_config *driver_add_cpu(machine_config *machine, const char *tag, int type, i
 	return NULL;
 }
 
-
 /**
  * Find a tagged CPU during machine driver expansion
  */
-cpu_config *driver_find_cpu(machine_config *machine, const char *tag)
+cpu_config* driver_find_cpu(machine_config* machine, const char* tag)
 {
 	int cpunum;
 
@@ -64,17 +54,15 @@ cpu_config *driver_find_cpu(machine_config *machine, const char *tag)
 	return NULL;
 }
 
-
 /**
  * Remove a tagged CPU during machine driver expansion
  */
-void driver_remove_cpu(machine_config *machine, const char *tag)
+void driver_remove_cpu(machine_config* machine, const char* tag)
 {
 	int cpunum;
 
 	for (cpunum = 0; cpunum < MAX_CPU; cpunum++)
-		if (machine->cpu[cpunum].tag && strcmp(machine->cpu[cpunum].tag, tag) == 0)
-		{
+		if (machine->cpu[cpunum].tag && strcmp(machine->cpu[cpunum].tag, tag) == 0) {
 			memmove(&machine->cpu[cpunum], &machine->cpu[cpunum + 1], sizeof(machine->cpu[0]) * (MAX_CPU - cpunum - 1));
 			memset(&machine->cpu[MAX_CPU - 1], 0, sizeof(machine->cpu[0]));
 			return;
@@ -83,17 +71,15 @@ void driver_remove_cpu(machine_config *machine, const char *tag)
 	logerror("Can't find CPU '%s'!\n", tag);
 }
 
-
 /**
  * Add a speaker during machine driver expansion
  */
-speaker_config *driver_add_speaker(machine_config *machine, const char *tag, float x, float y, float z)
+speaker_config* driver_add_speaker(machine_config* machine, const char* tag, float x, float y, float z)
 {
 	int speakernum;
 
 	for (speakernum = 0; speakernum < MAX_SPEAKER; speakernum++)
-		if (machine->speaker[speakernum].tag == NULL)
-		{
+		if (machine->speaker[speakernum].tag == NULL) {
 			machine->speaker[speakernum].tag = tag;
 			machine->speaker[speakernum].x = x;
 			machine->speaker[speakernum].y = y;
@@ -105,11 +91,10 @@ speaker_config *driver_add_speaker(machine_config *machine, const char *tag, flo
 	return NULL;
 }
 
-
 /**
  * Find a tagged speaker system during machine driver expansion
  */
-speaker_config *driver_find_speaker(machine_config *machine, const char *tag)
+speaker_config* driver_find_speaker(machine_config* machine, const char* tag)
 {
 	int speakernum;
 
@@ -121,17 +106,15 @@ speaker_config *driver_find_speaker(machine_config *machine, const char *tag)
 	return NULL;
 }
 
-
 /**
  * Remove a tagged speaker system during machine driver expansion
  */
-void driver_remove_speaker(machine_config *machine, const char *tag)
+void driver_remove_speaker(machine_config* machine, const char* tag)
 {
 	int speakernum;
 
 	for (speakernum = 0; speakernum < MAX_SPEAKER; speakernum++)
-		if (machine->speaker[speakernum].tag && strcmp(machine->speaker[speakernum].tag, tag) == 0)
-		{
+		if (machine->speaker[speakernum].tag && strcmp(machine->speaker[speakernum].tag, tag) == 0) {
 			memmove(&machine->speaker[speakernum], &machine->speaker[speakernum + 1], sizeof(machine->speaker[0]) * (MAX_SPEAKER - speakernum - 1));
 			memset(&machine->speaker[MAX_SPEAKER - 1], 0, sizeof(machine->speaker[0]));
 			return;
@@ -140,17 +123,15 @@ void driver_remove_speaker(machine_config *machine, const char *tag)
 	logerror("Can't find speaker '%s'!\n", tag);
 }
 
-
 /**
  * Add a sound system during machine driver expansion
  */
-sound_config *driver_add_sound(machine_config *machine, const char *tag, int type, int clock)
+sound_config* driver_add_sound(machine_config* machine, const char* tag, int type, int clock)
 {
 	int soundnum;
 
 	for (soundnum = 0; soundnum < MAX_SOUND; soundnum++)
-		if (machine->sound[soundnum].sound_type == 0)
-		{
+		if (machine->sound[soundnum].sound_type == 0) {
 			machine->sound[soundnum].tag = tag;
 			machine->sound[soundnum].sound_type = type;
 			machine->sound[soundnum].clock = clock;
@@ -163,11 +144,10 @@ sound_config *driver_add_sound(machine_config *machine, const char *tag, int typ
 	return NULL;
 }
 
-
 /**
  * Find a tagged sound system during machine driver expansion
  */
-sound_config *driver_find_sound(machine_config *machine, const char *tag)
+sound_config* driver_find_sound(machine_config* machine, const char* tag)
 {
 	int soundnum;
 
@@ -179,17 +159,15 @@ sound_config *driver_find_sound(machine_config *machine, const char *tag)
 	return NULL;
 }
 
-
 /**
  * Remove a tagged sound system during machine driver expansion
  */
-void driver_remove_sound(machine_config *machine, const char *tag)
+void driver_remove_sound(machine_config* machine, const char* tag)
 {
 	int soundnum;
 
 	for (soundnum = 0; soundnum < MAX_SOUND; soundnum++)
-		if (machine->sound[soundnum].tag && strcmp(machine->sound[soundnum].tag, tag) == 0)
-		{
+		if (machine->sound[soundnum].tag && strcmp(machine->sound[soundnum].tag, tag) == 0) {
 			memmove(&machine->sound[soundnum], &machine->sound[soundnum + 1], sizeof(machine->sound[0]) * (MAX_SOUND - soundnum - 1));
 			memset(&machine->sound[MAX_SOUND - 1], 0, sizeof(machine->sound[0]));
 			return;
@@ -198,11 +176,10 @@ void driver_remove_sound(machine_config *machine, const char *tag)
 	logerror("Can't find sound '%s'!\n", tag);
 }
 
-
 /**
  * Return a pointer to the clone of a game driver.
  */
-const game_driver *driver_get_clone(const game_driver *driver)
+const game_driver* driver_get_clone(const game_driver* driver)
 {
 	int i;
 
@@ -212,12 +189,10 @@ const game_driver *driver_get_clone(const game_driver *driver)
 
 	/* scan the LRU list next */
 	for (i = 0; i < CLONE_LRU_SIZE; i++)
-		if (clone_lru[i] != NULL && !strcmp(clone_lru[i]->name, driver->parent))
-		{
+		if (clone_lru[i] != NULL && !strcmp(clone_lru[i]->name, driver->parent)) {
 			/* if not first, swap with the head */
-			if (i != 0)
-			{
-				const game_driver *temp = clone_lru[0];
+			if (i != 0) {
+				const game_driver* temp = clone_lru[0];
 				clone_lru[0] = clone_lru[i];
 				clone_lru[i] = temp;
 			}
@@ -226,9 +201,8 @@ const game_driver *driver_get_clone(const game_driver *driver)
 
 	/* scan for a match in the drivers -- slow! */
 	for (i = 0; drivers[i] != NULL; i++)
-		if (!strcmp(drivers[i]->name, driver->parent))
-		{
-			memmove((void *)&clone_lru[1], (void *)&clone_lru[0], sizeof(clone_lru[0]) * (CLONE_LRU_SIZE - 1));
+		if (!strcmp(drivers[i]->name, driver->parent)) {
+			memmove((void*)&clone_lru[1], (void*)&clone_lru[0], sizeof(clone_lru[0]) * (CLONE_LRU_SIZE - 1));
 			clone_lru[0] = drivers[i];
 			return clone_lru[0];
 		}
@@ -236,3 +210,4 @@ const game_driver *driver_get_clone(const game_driver *driver)
 	/* shouldn't happen */
 	return NULL;
 }
+

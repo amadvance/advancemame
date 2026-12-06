@@ -15,7 +15,7 @@ int mess_ui_active(void);
 void mess_ui_update(void);
 
 /* image info screen */
-int ui_sprintf_image_info(char *buf);
+int ui_sprintf_image_info(char* buf);
 UINT32 ui_menu_image_info(UINT32 state);
 
 /* file manager */
@@ -25,3 +25,4 @@ int filemanager(int selected);
 int tapecontrol(int selected);
 
 #endif /* MESINTRF_H */
+

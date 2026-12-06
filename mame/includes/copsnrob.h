@@ -4,13 +4,13 @@
  * Atari Cops'n Robbers hardware
  */
 
-READ8_HANDLER( copsnrob_gun_position_r );
+READ8_HANDLER(copsnrob_gun_position_r);
 
+extern unsigned char* copsnrob_bulletsram;
+extern unsigned char* copsnrob_carimage;
+extern unsigned char* copsnrob_cary;
+extern unsigned char* copsnrob_trucky;
+extern unsigned char* copsnrob_truckram;
 
-extern unsigned char *copsnrob_bulletsram;
-extern unsigned char *copsnrob_carimage;
-extern unsigned char *copsnrob_cary;
-extern unsigned char *copsnrob_trucky;
-extern unsigned char *copsnrob_truckram;
+VIDEO_UPDATE(copsnrob);
 
-VIDEO_UPDATE( copsnrob );

@@ -17,10 +17,10 @@
 
 static unsigned char pocketc_palette[] =
 {
-	99,107,99,
-	94,111,103,
-	255,255,255,
-	255,255,255,
+	99, 107, 99,
+	94, 111, 103,
+	255, 255, 255,
+	255, 255, 255,
 	60, 66, 60,
 	0, 0, 0
 };
@@ -36,32 +36,31 @@ unsigned short pocketc_colortable[8][2] = {
 	{ 1, 5 }
 };
 
-PALETTE_INIT( pocketc )
+PALETTE_INIT(pocketc)
 {
 	palette_set_colors(0, pocketc_palette, sizeof(pocketc_palette) / 3);
-	memcpy(colortable,pocketc_colortable,sizeof(pocketc_colortable));
+	memcpy(colortable, pocketc_colortable, sizeof(pocketc_colortable));
 }
 
-VIDEO_START( pocketc )
+VIDEO_START(pocketc)
 {
-    videoram_size = 6 * 2 + 24;
-    videoram = (UINT8*)auto_malloc (videoram_size);
-
+	videoram_size = 6 * 2 + 24;
+	videoram = (UINT8*)auto_malloc(videoram_size);
 
 	return video_start_generic();
 }
 
-void pocketc_draw_special(mame_bitmap *bitmap,
-						  int x, int y, const POCKETC_FIGURE fig, int color)
+void pocketc_draw_special(mame_bitmap* bitmap,
+	int x, int y, const POCKETC_FIGURE fig, int color)
 {
-	int i,j;
-	for (i=0;fig[i];i++,y++) {
-		for (j=0;fig[i][j]!=0;j++) {
-			switch(fig[i][j]) {
-			case '1':
-				plot_pixel(bitmap, x+j, y, color);
+	int i, j;
+	for (i = 0; fig[i]; i++, y++) {
+		for (j = 0; fig[i][j] != 0; j++) {
+			switch (fig[i][j]) {
+			case '1' :
+				plot_pixel(bitmap, x + j, y, color);
 				break;
-			case 'e': return;
+			case 'e' : return;
 			}
 		}
 	}

@@ -480,13 +480,13 @@ static adv_error cmd_model_custom(adv_monitor* monitor)
 	while (state >= 0 && state != 4) {
 		draw_text_left(9, 2, 64, buffer, COLOR_NORMAL);
 		switch (state) {
-		case 0:
+		case 0 :
 			if (draw_text_read(9, 2, buffer, 64, COLOR_REVERSE) != INPUTB_ENTER)
 				state = -1;
 			else
 				state = 3;
 			break;
-		case 3:
+		case 3 :
 			if (monitor_parse(monitor, buffer) == 0) {
 				state = 4;
 			} else {
@@ -558,80 +558,80 @@ static adv_error adjust(const char* msg, adv_crtc* crtc, unsigned index, const a
 
 		if (only_center) {
 			switch (userkey) {
-			case INPUTB_LEFT:
-			case INPUTB_RIGHT:
-			case 'i':
-			case 'I':
-			case INPUTB_ENTER:
-			case INPUTB_ESC:
+			case INPUTB_LEFT :
+			case INPUTB_RIGHT :
+			case 'i' :
+			case 'I' :
+			case INPUTB_ENTER :
+			case INPUTB_ESC :
 				break;
-			default:
+			default :
 				sound_warn();
 				userkey = 0;
 			}
 		}
 
 		switch (userkey) {
-		case INPUTB_ENTER:
-		case INPUTB_ESC:
+		case INPUTB_ENTER :
+		case INPUTB_ESC :
 			done = 1;
 			break;
-		case 'i':
+		case 'i' :
 			current.ht -= current.ht % CRTC_HSTEP;
 			current.ht -= CRTC_HSTEP;
 			current.pixelclock = hclock * current.ht;
 			modify = 1;
 			break;
-		case 'I':
+		case 'I' :
 			current.ht -= current.ht % CRTC_HSTEP;
 			current.ht += CRTC_HSTEP;
 			current.pixelclock = hclock * current.ht;
 			modify = 1;
 			break;
-		case 'K':
+		case 'K' :
 			current.vde -= 1;
 			modify = 1;
 			break;
-		case 'k':
+		case 'k' :
 			current.vde += 1;
 			modify = 1;
 			break;
-		case INPUTB_HOME:
+		case INPUTB_HOME :
 			current.hre -= CRTC_HSTEP;
 			modify = 1;
 			break;
-		case INPUTB_END:
+		case INPUTB_END :
 			current.hre += CRTC_HSTEP;
 			modify = 1;
 			break;
-		case INPUTB_PGUP:
+		case INPUTB_PGUP :
 			current.vre -= 1;
 			modify = 1;
 			break;
-		case INPUTB_PGDN:
+		case INPUTB_PGDN :
 			current.vre += 1;
 			modify = 1;
 			break;
-		case INPUTB_LEFT:
+		case INPUTB_LEFT :
 			current.hrs -= current.hrs % CRTC_HSTEP;
 			current.hrs += CRTC_HSTEP;
 			current.hre -= current.hre % CRTC_HSTEP;
 			current.hre += CRTC_HSTEP;
 			modify = 1;
 			break;
-		case INPUTB_RIGHT:
+		case INPUTB_RIGHT :
 			current.hrs -= current.hrs % CRTC_HSTEP;
 			current.hrs -= CRTC_HSTEP;
 			current.hre -= current.hre % CRTC_HSTEP;
 			current.hre -= CRTC_HSTEP;
 			modify = 1;
 			break;
-		case INPUTB_DOWN:
+		case INPUTB_DOWN :
 			current.vrs -= 1;
 			current.vre -= 1;
 			modify = 1;
 			break;
-		case INPUTB_UP:
+		case INPUTB_UP :
 			current.vrs += 1;
 			current.vre += 1;
 			modify = 1;
@@ -948,7 +948,7 @@ static void entry_interpolate(int x, int y, int dx, void* data, int n, adv_bool 
 	const char* range;
 
 	switch (p->type) {
-	case interpolate_mode:
+	case interpolate_mode :
 		hclock = p->crtc.pixelclock / p->crtc.ht;
 		vclock = hclock / p->crtc.vt;
 		if (p->selected && p->valid)
@@ -961,7 +961,7 @@ static void entry_interpolate(int x, int y, int dx, void* data, int n, adv_bool 
 			range = "";
 		snprintf(buffer, sizeof(buffer), "Mode %4dx%4d %.1f/%.1f %s%s", p->x, p->y, hclock / 1E3, vclock, pivot, range);
 		break;
-	case interpolate_done:
+	case interpolate_done :
 		sncpy(buffer, sizeof(buffer), "Done");
 		break;
 	}
@@ -1088,25 +1088,25 @@ static void entry_adjust(int x, int y, int dx, void* data, int n, adv_bool selec
 	struct adjust_data_struct* p = ((struct adjust_data_struct*)data) + n;
 
 	switch (p->type) {
-	case adjust_previous:
+	case adjust_previous :
 		snprintf(buffer, sizeof(buffer), "Previous centering settings");
 		break;
-	case adjust_default:
+	case adjust_default :
 		snprintf(buffer, sizeof(buffer), "Default centering - Assume standard monitor centering");
 		break;
-	case adjust_mid:
+	case adjust_mid :
 		snprintf(buffer, sizeof(buffer), "Manual Middle centering - Test with a middle frequency setting");
 		break;
-	case adjust_low:
+	case adjust_low :
 		snprintf(buffer, sizeof(buffer), "Manual Low centering - Test with a low frequency setting");
 		break;
-	case adjust_high:
+	case adjust_high :
 		snprintf(buffer, sizeof(buffer), "Manual High centering - Test with a high frequency setting");
 		break;
-	case adjust_lowhigh:
+	case adjust_lowhigh :
 		snprintf(buffer, sizeof(buffer), "Manual Low/High centering - Test with a low and high frequency setting");
 		break;
-	case adjust_lowmidhigh:
+	case adjust_lowmidhigh :
 		snprintf(buffer, sizeof(buffer), "Manual Low/Mid/High centering - Test with a low, middle and high frequency setting");
 		break;
 	}
@@ -1200,25 +1200,25 @@ static void entry_test(int x, int y, int dx, void* data, int n, adv_bool selecte
 	struct test_data_struct* p = ((struct test_data_struct*)data) + n;
 
 	switch (p->type) {
-	case test_mode:
+	case test_mode :
 		snprintf(buffer, sizeof(buffer), "Test mode %4dx%4d (singlescan)", p->x, p->y);
 		break;
-	case test_save:
+	case test_save :
 		snprintf(buffer, sizeof(buffer), "Save & Exit");
 		break;
-	case test_exit:
+	case test_exit :
 		snprintf(buffer, sizeof(buffer), "Exit without saving");
 		break;
-	case test_custom_single:
+	case test_custom_single :
 		snprintf(buffer, sizeof(buffer), "Test custom (singlescan) - Use only singlescan modes");
 		break;
-	case test_custom_double:
+	case test_custom_double :
 		snprintf(buffer, sizeof(buffer), "Test custom (doublescan) - Use only doublescan modes");
 		break;
-	case test_custom_interlace:
+	case test_custom_interlace :
 		snprintf(buffer, sizeof(buffer), "Test custom (interlace) - Use only interlace modes");
 		break;
-	case test_custom:
+	case test_custom :
 		snprintf(buffer, sizeof(buffer), "Test custom - Use the nearest available mode (like AdvanceMAME)");
 		break;
 	}
@@ -1291,25 +1291,25 @@ static adv_error cmd_test_custom(int* x, int* y, double* vclock)
 		draw_text_left(16, 3, 64, ybuffer, COLOR_NORMAL);
 		draw_text_left(16, 4, 64, vbuffer, COLOR_NORMAL);
 		switch (state) {
-		case 0:
+		case 0 :
 			if (draw_text_read(16, 2, xbuffer, 64, COLOR_REVERSE) != INPUTB_ENTER)
 				state = -1;
 			else
 				state = 1;
 			break;
-		case 1:
+		case 1 :
 			if (draw_text_read(16, 3, ybuffer, 64, COLOR_REVERSE) != INPUTB_ENTER)
 				state = 0;
 			else
 				state = 2;
 			break;
-		case 2:
+		case 2 :
 			if (draw_text_read(16, 4, vbuffer, 64, COLOR_REVERSE) != INPUTB_ENTER)
 				state = 1;
 			else
 				state = 3;
 			break;
-		case 3:
+		case 3 :
 			*x = atoi(xbuffer);
 			*y = atoi(ybuffer);
 			*vclock = atof(vbuffer);
@@ -1439,28 +1439,28 @@ void cmd_save(adv_conf* config, int type, const adv_generate_interpolate_set* in
 {
 	if (type == monitor_lcd) {
 		switch (the_advance) {
-		case advance_mame:
-		case advance_mess:
-		case advance_pac:
+		case advance_mame :
+		case advance_mess :
+		case advance_pac :
 			/* set the specific AdvanceMAME options to enable the generate mode. */
 			conf_string_set(config, "", "display_mode", "auto");
 			conf_string_set(config, "", "display_adjust", "none");
 			break;
-		case advance_menu:
+		case advance_menu :
 			break;
 		}
 		conf_remove(config, "", "device_video_format");
 		conf_remove(config, "", "device_video_clock");
 	} else {
 		switch (the_advance) {
-		case advance_mame:
-		case advance_mess:
-		case advance_pac:
+		case advance_mame :
+		case advance_mess :
+		case advance_pac :
 			/* set the specific AdvanceMAME options to enable the generate mode. */
 			conf_string_set(config, "", "display_mode", "auto");
 			conf_string_set(config, "", "display_adjust", "generate_yclock");
 			break;
-		case advance_menu:
+		case advance_menu :
 			break;
 		}
 		generate_interpolate_save(config, interpolate);
@@ -1471,7 +1471,7 @@ void cmd_save(adv_conf* config, int type, const adv_generate_interpolate_set* in
 /***************************************************************************/
 /* Main */
 
-void adv_svgalib_log_va(const char *text, va_list arg)
+void adv_svgalib_log_va(const char* text, va_list arg)
 {
 	log_va(text, arg);
 }
@@ -1594,12 +1594,12 @@ int os_main(int argc, char* argv[])
 		} else if (target_option_compare(argv[j], "bit") && j + 1 < argc) {
 			unsigned bits = atoi(argv[++j]);
 			switch (bits) {
-			case 8: index = MODE_FLAGS_INDEX_BGR8; break;
-			case 15: index = MODE_FLAGS_INDEX_BGR15; break;
-			case 16: index = MODE_FLAGS_INDEX_BGR16; break;
-			case 24: index = MODE_FLAGS_INDEX_BGR24; break;
-			case 32: index = MODE_FLAGS_INDEX_BGR32; break;
-			default:
+			case 8 : index = MODE_FLAGS_INDEX_BGR8; break;
+			case 15 : index = MODE_FLAGS_INDEX_BGR15; break;
+			case 16 : index = MODE_FLAGS_INDEX_BGR16; break;
+			case 24 : index = MODE_FLAGS_INDEX_BGR24; break;
+			case 32 : index = MODE_FLAGS_INDEX_BGR32; break;
+			default :
 				target_err("Invalid bit depth %d.\n", bits);
 				goto err_os;
 			}
@@ -1611,10 +1611,10 @@ int os_main(int argc, char* argv[])
 
 	if (!opt_rc) {
 		switch (the_advance) {
-		case advance_menu: opt_rc = file_config_file_home("advmenu.rc"); break;
-		case advance_mame: opt_rc = file_config_file_home("advmame.rc"); break;
-		case advance_mess: opt_rc = file_config_file_home("advmess.rc"); break;
-		case advance_pac: opt_rc = file_config_file_home("advpac.rc"); break;
+		case advance_menu : opt_rc = file_config_file_home("advmenu.rc"); break;
+		case advance_mame : opt_rc = file_config_file_home("advmame.rc"); break;
+		case advance_mess : opt_rc = file_config_file_home("advmess.rc"); break;
+		case advance_pac : opt_rc = file_config_file_home("advpac.rc"); break;
 		}
 	}
 
@@ -1695,12 +1695,12 @@ int os_main(int argc, char* argv[])
 	}
 
 	switch (index) {
-	case MODE_FLAGS_INDEX_BGR8: bit_flag = VIDEO_DRIVER_FLAGS_MODE_BGR8; break;
-	case MODE_FLAGS_INDEX_BGR15: bit_flag = VIDEO_DRIVER_FLAGS_MODE_BGR15; break;
-	case MODE_FLAGS_INDEX_BGR16: bit_flag = VIDEO_DRIVER_FLAGS_MODE_BGR16; break;
-	case MODE_FLAGS_INDEX_BGR24: bit_flag = VIDEO_DRIVER_FLAGS_MODE_BGR24; break;
-	case MODE_FLAGS_INDEX_BGR32: bit_flag = VIDEO_DRIVER_FLAGS_MODE_BGR32; break;
-	default:
+	case MODE_FLAGS_INDEX_BGR8 : bit_flag = VIDEO_DRIVER_FLAGS_MODE_BGR8; break;
+	case MODE_FLAGS_INDEX_BGR15 : bit_flag = VIDEO_DRIVER_FLAGS_MODE_BGR15; break;
+	case MODE_FLAGS_INDEX_BGR16 : bit_flag = VIDEO_DRIVER_FLAGS_MODE_BGR16; break;
+	case MODE_FLAGS_INDEX_BGR24 : bit_flag = VIDEO_DRIVER_FLAGS_MODE_BGR24; break;
+	case MODE_FLAGS_INDEX_BGR32 : bit_flag = VIDEO_DRIVER_FLAGS_MODE_BGR32; break;
+	default :
 		target_err("Invalid bit depth specification.\n\r");
 		goto err_blit;
 	}
@@ -1756,7 +1756,7 @@ int os_main(int argc, char* argv[])
 
 	while (state >= 0 && state != 8) {
 		switch (state) {
-		case 0:
+		case 0 :
 			res = cmd_monitor(config, &generate, &type, &interpolate, &edid_generate);
 			if (res == -1)
 				state = -1;
@@ -1767,7 +1767,7 @@ int os_main(int argc, char* argv[])
 			else
 				state = 2;
 			break;
-		case 1:
+		case 1 :
 			res = cmd_monitor_custom(&generate);
 			if (res == -1)
 				state = 0;
@@ -1776,7 +1776,7 @@ int os_main(int argc, char* argv[])
 			else
 				state = 2;
 			break;
-		case 2:
+		case 2 :
 			res = cmd_model(config, &monitor, &edid_monitor);
 			if (res == -1)
 				state = 0;
@@ -1785,14 +1785,14 @@ int os_main(int argc, char* argv[])
 			else
 				state = 4;
 			break;
-		case 3:
+		case 3 :
 			res = cmd_model_custom(&monitor);
 			if (res == -1)
 				state = 2;
 			else
 				state = 4;
 			break;
-		case 4:
+		case 4 :
 			res = cmd_adjust_msg(type, &adjust_type);
 			if (res < 0)
 				state = 2;
@@ -1817,7 +1817,7 @@ int os_main(int argc, char* argv[])
 					state = 5;
 			}
 			break;
-		case 5:
+		case 5 :
 			res = cmd_test(type, &interpolate, &monitor, index);
 			if (res == -1) {
 				if (type == monitor_lcd)
@@ -1827,7 +1827,7 @@ int os_main(int argc, char* argv[])
 			} else
 				state = 6;
 			break;
-		case 6:
+		case 6 :
 			cmd_save(config, type, &interpolate, &monitor);
 			state = 8;
 			break;

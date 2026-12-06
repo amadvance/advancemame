@@ -12,38 +12,33 @@
 #include "sound/sn76496.h"
 #include "qix.h"
 
-
 /* Globals */
-UINT8 *qix_68705_port_out;
-UINT8 *qix_68705_ddr;
-
+UINT8* qix_68705_port_out;
+UINT8* qix_68705_ddr;
 
 /* Local variables */
 static UINT8 qix_68705_port_in[3];
 static UINT8 qix_coinctrl;
 
+static READ8_HANDLER(qixmcu_coin_r);
+static WRITE8_HANDLER(qixmcu_coinctrl_w);
+static WRITE8_HANDLER(qixmcu_coin_w);
 
-static READ8_HANDLER( qixmcu_coin_r );
-static WRITE8_HANDLER( qixmcu_coinctrl_w );
-static WRITE8_HANDLER( qixmcu_coin_w );
+static WRITE8_HANDLER(sync_pia_4_porta_w);
 
-static WRITE8_HANDLER( sync_pia_4_porta_w );
+static WRITE8_HANDLER(pia_5_warning_w);
 
-static WRITE8_HANDLER( pia_5_warning_w );
-
-static WRITE8_HANDLER( qix_coinctl_w );
-static WRITE8_HANDLER( slither_coinctl_w );
+static WRITE8_HANDLER(qix_coinctl_w);
+static WRITE8_HANDLER(slither_coinctl_w);
 
 static void qix_pia_sint(int state);
 static void qix_pia_dint(int state);
 
-static WRITE8_HANDLER( slither_76489_0_w );
-static WRITE8_HANDLER( slither_76489_1_w );
+static WRITE8_HANDLER(slither_76489_0_w);
+static WRITE8_HANDLER(slither_76489_1_w);
 
-static READ8_HANDLER( slither_trak_lr_r );
-static READ8_HANDLER( slither_trak_ud_r );
-
-
+static READ8_HANDLER(slither_trak_lr_r);
+static READ8_HANDLER(slither_trak_ud_r);
 
 /*
  * Qix has 6 PIAs on board:
@@ -135,12 +130,10 @@ static const pia6821_interface qix_pia_5_intf =
 	/*irqs   : A/B             */ 0, 0
 };
 
-
-static WRITE8_HANDLER( pia_5_warning_w )
+static WRITE8_HANDLER(pia_5_warning_w)
 {
 	ui_popup("PIA 5 write!!");
 }
-
 
 /*
  * Games with an MCU need to handle coins differently, and provide
@@ -160,8 +153,6 @@ static const pia6821_interface qixmcu_pia_2_intf =
 	/*outputs: A/B,CA/B2       */ 0, qixmcu_coinctrl_w, 0, 0,
 	/*irqs   : A/B             */ 0, 0
 };
-
-
 
 /*
  * Slither uses 2 SN76489's for sound instead of the 6802+DAC; these
@@ -189,9 +180,7 @@ static const pia6821_interface slither_pia_3_intf =
 	/*irqs   : A/B             */ qix_pia_dint, qix_pia_dint
 };
 
-
-
-MACHINE_START( qix )
+MACHINE_START(qix)
 {
 	/* configure the PIAs */
 	pia_config(0, PIA_STANDARD_ORDERING, &qix_pia_0_intf);
@@ -203,7 +192,7 @@ MACHINE_START( qix )
 	return 0;
 }
 
-MACHINE_RESET( qix )
+MACHINE_RESET(qix)
 {
 	/* reset the PIAs */
 	pia_reset();
@@ -212,8 +201,7 @@ MACHINE_RESET( qix )
 	qix_coinctrl = 0x00;
 }
 
-
-MACHINE_START( qixmcu )
+MACHINE_START(qixmcu)
 {
 	/* configure the PIAs */
 	pia_config(0, PIA_STANDARD_ORDERING, &qixmcu_pia_0_intf);
@@ -229,7 +217,7 @@ MACHINE_START( qixmcu )
 	return 0;
 }
 
-MACHINE_RESET( qixmcu )
+MACHINE_RESET(qixmcu)
 {
 	/* reset the PIAs */
 	pia_reset();
@@ -238,8 +226,7 @@ MACHINE_RESET( qixmcu )
 	qix_coinctrl = 0x00;
 }
 
-
-MACHINE_START( slither )
+MACHINE_START(slither)
 {
 	/* configure the PIAs */
 	pia_config(0, PIA_STANDARD_ORDERING, &qix_pia_0_intf);
@@ -249,104 +236,84 @@ MACHINE_START( slither )
 	return 0;
 }
 
-MACHINE_RESET( slither )
+MACHINE_RESET(slither)
 {
 	/* reset the PIAs */
 	pia_reset();
 }
-
-
 
 static void vblank_stop(int param)
 {
 	pia_3_cb1_w(0, 0);
 }
 
-
-INTERRUPT_GEN( qix_vblank_start )
+INTERRUPT_GEN(qix_vblank_start)
 {
 	pia_3_cb1_w(0, 1);
 	timer_set(cpu_getscanlinetime(0), 0, vblank_stop);
 }
 
-
-
-WRITE8_HANDLER( zookeep_bankswitch_w )
+WRITE8_HANDLER(zookeep_bankswitch_w)
 {
 	memory_set_bank(1, (data >> 2) & 1);
 	/* not necessary, but technically correct */
 	qix_palettebank_w(offset, data);
 }
 
-
-
-WRITE8_HANDLER( qix_data_firq_w )
+WRITE8_HANDLER(qix_data_firq_w)
 {
 	cpunum_set_input_line(0, M6809_FIRQ_LINE, ASSERT_LINE);
 }
 
-
-WRITE8_HANDLER( qix_data_firq_ack_w )
+WRITE8_HANDLER(qix_data_firq_ack_w)
 {
 	cpunum_set_input_line(0, M6809_FIRQ_LINE, CLEAR_LINE);
 }
 
-
-READ8_HANDLER( qix_data_firq_r )
+READ8_HANDLER(qix_data_firq_r)
 {
 	cpunum_set_input_line(0, M6809_FIRQ_LINE, ASSERT_LINE);
 	return 0xff;
 }
 
-
-READ8_HANDLER( qix_data_firq_ack_r )
+READ8_HANDLER(qix_data_firq_ack_r)
 {
 	cpunum_set_input_line(0, M6809_FIRQ_LINE, CLEAR_LINE);
 	return 0xff;
 }
 
-
-
-WRITE8_HANDLER( qix_video_firq_w )
+WRITE8_HANDLER(qix_video_firq_w)
 {
 	cpunum_set_input_line(1, M6809_FIRQ_LINE, ASSERT_LINE);
 }
 
-
-WRITE8_HANDLER( qix_video_firq_ack_w )
+WRITE8_HANDLER(qix_video_firq_ack_w)
 {
 	cpunum_set_input_line(1, M6809_FIRQ_LINE, CLEAR_LINE);
 }
 
-
-READ8_HANDLER( qix_video_firq_r )
+READ8_HANDLER(qix_video_firq_r)
 {
 	cpunum_set_input_line(1, M6809_FIRQ_LINE, ASSERT_LINE);
 	return 0xff;
 }
 
-
-READ8_HANDLER( qix_video_firq_ack_r )
+READ8_HANDLER(qix_video_firq_ack_r)
 {
 	cpunum_set_input_line(1, M6809_FIRQ_LINE, CLEAR_LINE);
 	return 0xff;
 }
-
-
 
 static void sync_pia_4_porta_w_callback(int param)
 {
 	pia_4_porta_w(0, param);
 }
 
-
-static WRITE8_HANDLER( sync_pia_4_porta_w )
+static WRITE8_HANDLER(sync_pia_4_porta_w)
 {
 	/* we need to synchronize this so the sound CPU doesn't drop anything important */
 	timer_set(TIME_NOW, data, sync_pia_4_porta_w_callback);
 }
-
-
 
 static void qix_pia_dint(int state)
 {
@@ -356,7 +323,6 @@ static void qix_pia_dint(int state)
 	cpunum_set_input_line(0, M6809_IRQ_LINE, combined_state ? ASSERT_LINE : CLEAR_LINE);
 }
 
-
 static void qix_pia_sint(int state)
 {
 	int combined_state = pia_get_irq_a(4) | pia_get_irq_b(4);
@@ -365,16 +331,13 @@ static void qix_pia_sint(int state)
 	cpunum_set_input_line(2, M6802_IRQ_LINE, combined_state ? ASSERT_LINE : CLEAR_LINE);
 }
 
-
-
-READ8_HANDLER( qixmcu_coin_r )
+READ8_HANDLER(qixmcu_coin_r)
 {
 	logerror("6809:qixmcu_coin_r = %02X\n", qix_68705_port_out[0]);
 	return qix_68705_port_out[0];
 }
 
-
-static WRITE8_HANDLER( qixmcu_coin_w )
+static WRITE8_HANDLER(qixmcu_coin_w)
 {
 	logerror("6809:qixmcu_coin_w = %02X\n", data);
 	/* this is a callback called by pia_0_w(), so I don't need to synchronize */
@@ -382,17 +345,14 @@ static WRITE8_HANDLER( qixmcu_coin_w )
 	qix_68705_port_in[0] = data;
 }
 
-
-static WRITE8_HANDLER( qixmcu_coinctrl_w )
+static WRITE8_HANDLER(qixmcu_coinctrl_w)
 {
-	if (!(data & 0x04))
-	{
+	if (!(data & 0x04)) {
 		cpunum_set_input_line(3, M68705_IRQ_LINE, ASSERT_LINE);
 		/* temporarily boost the interleave to sync things up */
 		/* note: I'm using 50 because 30 is not enough for space dungeon at game over */
 		cpu_boost_interleave(0, TIME_IN_USEC(50));
-	}
-	else
+	} else
 		cpunum_set_input_line(3, M68705_IRQ_LINE, CLEAR_LINE);
 
 	/* this is a callback called by pia_0_w(), so I don't need to synchronize */
@@ -401,9 +361,7 @@ static WRITE8_HANDLER( qixmcu_coinctrl_w )
 	logerror("6809:qixmcu_coinctrl_w = %02X\n", data);
 }
 
-
-
-READ8_HANDLER( qix_68705_portA_r )
+READ8_HANDLER(qix_68705_portA_r)
 {
 	UINT8 ddr = qix_68705_ddr[0];
 	UINT8 out = qix_68705_port_out[0];
@@ -412,8 +370,7 @@ READ8_HANDLER( qix_68705_portA_r )
 	return (out & ddr) | (in & ~ddr);
 }
 
-
-READ8_HANDLER( qix_68705_portB_r )
+READ8_HANDLER(qix_68705_portB_r)
 {
 	UINT8 ddr = qix_68705_ddr[1];
 	UINT8 out = qix_68705_port_out[1];
@@ -421,8 +378,7 @@ READ8_HANDLER( qix_68705_portB_r )
 	return (out & ddr) | (in & ~ddr);
 }
 
-
-READ8_HANDLER( qix_68705_portC_r )
+READ8_HANDLER(qix_68705_portC_r)
 {
 	UINT8 ddr = qix_68705_ddr[2];
 	UINT8 out = qix_68705_port_out[2];
@@ -430,61 +386,49 @@ READ8_HANDLER( qix_68705_portC_r )
 	return (out & ddr) | (in & ~ddr);
 }
 
-
-
-WRITE8_HANDLER( qix_68705_portA_w )
+WRITE8_HANDLER(qix_68705_portA_w)
 {
 	logerror("68705:portA_w = %02X\n", data);
 	qix_68705_port_out[0] = data;
 }
 
-
-WRITE8_HANDLER( qix_68705_portB_w )
+WRITE8_HANDLER(qix_68705_portB_w)
 {
 	qix_68705_port_out[1] = data;
 	coin_lockout_w(0, (~data >> 6) & 1);
 	coin_counter_w(0, (data >> 7) & 1);
 }
 
-
-WRITE8_HANDLER( qix_68705_portC_w )
+WRITE8_HANDLER(qix_68705_portC_w)
 {
 	qix_68705_port_out[2] = data;
 }
-
-
 
 static void pia_0_w_callback(int param)
 {
 	pia_0_w(param >> 8, param & 0xff);
 }
 
-
-WRITE8_HANDLER( qix_pia_0_w )
+WRITE8_HANDLER(qix_pia_0_w)
 {
 	/* make all the CPUs synchronize, and only AFTER that write the command to the PIA */
 	/* otherwise the 68705 will miss commands */
 	timer_set(TIME_NOW, data | (offset << 8), pia_0_w_callback);
 }
 
-
-
-static WRITE8_HANDLER( qix_coinctl_w )
+static WRITE8_HANDLER(qix_coinctl_w)
 {
 	coin_lockout_w(0, (~data >> 2) & 1);
 	coin_counter_w(0, (data >> 1) & 1);
 }
 
-
-static WRITE8_HANDLER( slither_coinctl_w )
+static WRITE8_HANDLER(slither_coinctl_w)
 {
 	coin_lockout_w(0, (~data >> 6) & 1);
 	coin_counter_w(0, (data >> 5) & 1);
 }
 
-
-
-static WRITE8_HANDLER( slither_76489_0_w )
+static WRITE8_HANDLER(slither_76489_0_w)
 {
 	/* write to the sound chip */
 	SN76496_0_w(0, data);
@@ -494,8 +438,7 @@ static WRITE8_HANDLER( slither_76489_0_w )
 	pia_1_cb1_w(0, 1);
 }
 
-
-static WRITE8_HANDLER( slither_76489_1_w )
+static WRITE8_HANDLER(slither_76489_1_w)
 {
 	/* write to the sound chip */
 	SN76496_1_w(0, data);
@@ -505,15 +448,13 @@ static WRITE8_HANDLER( slither_76489_1_w )
 	pia_2_cb1_w(0, 1);
 }
 
-
-
-static READ8_HANDLER( slither_trak_lr_r )
+static READ8_HANDLER(slither_trak_lr_r)
 {
 	return readinputport(qix_cocktail_flip ? 6 : 4);
 }
 
-
-static READ8_HANDLER( slither_trak_ud_r )
+static READ8_HANDLER(slither_trak_ud_r)
 {
 	return readinputport(qix_cocktail_flip ? 5 : 3);
 }
+

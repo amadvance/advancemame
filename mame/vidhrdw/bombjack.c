@@ -8,39 +8,35 @@
 
 static UINT8 background_image;
 
-static tilemap *fg_tilemap, *bg_tilemap;
+static tilemap* fg_tilemap, * bg_tilemap;
 
-WRITE8_HANDLER( bombjack_videoram_w )
+WRITE8_HANDLER(bombjack_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(fg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( bombjack_colorram_w )
+WRITE8_HANDLER(bombjack_colorram_w)
 {
-	if (colorram[offset] != data)
-	{
+	if (colorram[offset] != data) {
 		colorram[offset] = data;
 		tilemap_mark_tile_dirty(fg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( bombjack_background_w )
+WRITE8_HANDLER(bombjack_background_w)
 {
-	if (background_image != data)
-	{
+	if (background_image != data) {
 		background_image = data;
 		tilemap_mark_all_tiles_dirty(bg_tilemap);
 	}
 }
 
-WRITE8_HANDLER( bombjack_flipscreen_w )
+WRITE8_HANDLER(bombjack_flipscreen_w)
 {
-	if (flip_screen != (data & 0x01))
-	{
+	if (flip_screen != (data & 0x01)) {
 		flip_screen_set(data & 0x01);
 		tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
 	}
@@ -48,7 +44,7 @@ WRITE8_HANDLER( bombjack_flipscreen_w )
 
 static void get_bg_tile_info(int tile_index)
 {
-	UINT8 *tilerom = memory_region(REGION_GFX4);
+	UINT8* tilerom = memory_region(REGION_GFX4);
 
 	int offs = (background_image & 0x07) * 0x200 + tile_index;
 	int code = (background_image & 0x10) ? tilerom[offs] : 0;
@@ -67,18 +63,18 @@ static void get_fg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
-VIDEO_START( bombjack )
+VIDEO_START(bombjack)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_OPAQUE, 16, 16, 16, 16);
+			TILEMAP_OPAQUE, 16, 16, 16, 16);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	fg_tilemap = tilemap_create(get_fg_tile_info, tilemap_scan_rows,
-		TILEMAP_TRANSPARENT, 8, 8, 32, 32);
+			TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 
-	if ( !fg_tilemap )
+	if (!fg_tilemap)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
@@ -88,12 +84,11 @@ VIDEO_START( bombjack )
 	return 0;
 }
 
-static void bombjack_draw_sprites( mame_bitmap *bitmap )
+static void bombjack_draw_sprites(mame_bitmap* bitmap)
 {
 	int offs;
 
-	for (offs = spriteram_size - 4; offs >= 0; offs -= 4)
-	{
+	for (offs = spriteram_size - 4; offs >= 0; offs -= 4) {
 
 /*
  * abbbbbbb cdefgggg hhhhhhhh iiiiiiii
@@ -108,25 +103,20 @@ static void bombjack_draw_sprites( mame_bitmap *bitmap )
  * hhhhhhhh x position
  * iiiiiiii y position
  */
-		int sx,sy,flipx,flipy;
+		int sx, sy, flipx, flipy;
 
-
-		sx = spriteram[offs+3];
+		sx = spriteram[offs + 3];
 		if (spriteram[offs] & 0x80)
-			sy = 225-spriteram[offs+2];
+			sy = 225 - spriteram[offs + 2];
 		else
-			sy = 241-spriteram[offs+2];
-		flipx = spriteram[offs+1] & 0x40;
-		flipy =	spriteram[offs+1] & 0x80;
-		if (flip_screen)
-		{
-			if (spriteram[offs+1] & 0x20)
-			{
+			sy = 241 - spriteram[offs + 2];
+		flipx = spriteram[offs + 1] & 0x40;
+		flipy = spriteram[offs + 1] & 0x80;
+		if (flip_screen) {
+			if (spriteram[offs + 1] & 0x20) {
 				sx = 224 - sx;
 				sy = 224 - sy;
-			}
-			else
-			{
+			} else {
 				sx = 240 - sx;
 				sy = 240 - sy;
 			}
@@ -134,18 +124,19 @@ static void bombjack_draw_sprites( mame_bitmap *bitmap )
 			flipy = !flipy;
 		}
 
-		drawgfx(bitmap,Machine->gfx[(spriteram[offs] & 0x80) ? 3 : 2],
-				spriteram[offs] & 0x7f,
-				spriteram[offs+1] & 0x0f,
-				flipx,flipy,
-				sx,sy,
-				&Machine->visible_area,TRANSPARENCY_PEN,0);
+		drawgfx(bitmap, Machine->gfx[(spriteram[offs] & 0x80) ? 3 : 2],
+			spriteram[offs] & 0x7f,
+			spriteram[offs + 1] & 0x0f,
+			flipx, flipy,
+			sx, sy,
+			&Machine->visible_area, TRANSPARENCY_PEN, 0);
 	}
 }
 
-VIDEO_UPDATE( bombjack )
+VIDEO_UPDATE(bombjack)
 {
 	tilemap_draw(bitmap, &Machine->visible_area, bg_tilemap, 0, 0);
 	tilemap_draw(bitmap, &Machine->visible_area, fg_tilemap, 0, 0);
 	bombjack_draw_sprites(bitmap);
 }
+

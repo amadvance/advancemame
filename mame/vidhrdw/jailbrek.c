@@ -2,21 +2,19 @@
 // copyright-holders:Ernesto Corvi
 #include "driver.h"
 
-UINT8 *jailbrek_scroll_x;
-UINT8 *jailbrek_scroll_dir;
+UINT8* jailbrek_scroll_x;
+UINT8* jailbrek_scroll_dir;
 
-static tilemap *bg_tilemap;
+static tilemap* bg_tilemap;
 
-PALETTE_INIT( jailbrek )
+PALETTE_INIT(jailbrek)
 {
-	#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
-	#define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
+#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
+#define COLOR(gfxn, offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
 	int i;
 
-	for ( i = 0; i < Machine->drv->total_colors; i++ )
-	{
-		int bit0,bit1,bit2,bit3,r,g,b;
-
+	for ( i = 0; i < Machine->drv->total_colors; i++ ) {
+		int bit0, bit1, bit2, bit3, r, g, b;
 
 		bit0 = (color_prom[0] >> 0) & 0x01;
 		bit1 = (color_prom[0] >> 1) & 0x01;
@@ -36,32 +34,30 @@ PALETTE_INIT( jailbrek )
 		bit3 = (color_prom[Machine->drv->total_colors] >> 3) & 0x01;
 		b = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 		color_prom++;
 	}
 
 	color_prom += Machine->drv->total_colors;
 
 	for ( i = 0; i < TOTAL_COLORS(0); i++ )
-		COLOR(0,i) = ( *color_prom++ ) + 0x10;
+		COLOR(0, i) = ( *color_prom++) + 0x10;
 
 	for ( i = 0; i < TOTAL_COLORS(1); i++ )
-		COLOR(1,i) = *color_prom++;
+		COLOR(1, i) = *color_prom++;
 }
 
-WRITE8_HANDLER( jailbrek_videoram_w )
+WRITE8_HANDLER(jailbrek_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( jailbrek_colorram_w )
+WRITE8_HANDLER(jailbrek_colorram_w)
 {
-	if (colorram[offset] != data)
-	{
+	if (colorram[offset] != data) {
 		colorram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
@@ -76,24 +72,23 @@ static void get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
-VIDEO_START( jailbrek )
+VIDEO_START(jailbrek)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_OPAQUE, 8, 8, 64, 32);
+			TILEMAP_OPAQUE, 8, 8, 64, 32);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	return 0;
 }
 
-static void jailbrek_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
+static void jailbrek_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int i;
 
-	for (i = 0; i < spriteram_size; i += 4)
-	{
-		int attr = spriteram[i + 1];	/* attributes = ?tyxcccc */
+	for (i = 0; i < spriteram_size; i += 4) {
+		int attr = spriteram[i + 1]; /* attributes = ?tyxcccc */
 		int code = spriteram[i] + ((attr & 0x40) << 2);
 		int color = attr & 0x0f;
 		int flipx = attr & 0x10;
@@ -101,8 +96,7 @@ static void jailbrek_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprec
 		int sx = spriteram[i + 2] - ((attr & 0x80) << 1);
 		int sy = spriteram[i + 3];
 
-		if (flip_screen)
-		{
+		if (flip_screen) {
 			sx = 240 - sx;
 			sy = 240 - sy;
 			flipx = !flipx;
@@ -114,7 +108,7 @@ static void jailbrek_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprec
 	}
 }
 
-VIDEO_UPDATE( jailbrek )
+VIDEO_UPDATE(jailbrek)
 {
 	int i;
 
@@ -122,25 +116,20 @@ VIDEO_UPDATE( jailbrek )
 	 * added support for vertical scrolling (credits).  23/1/2002  -BR
 	 * bit 2 appears to be horizontal/vertical scroll control
 	 */
-	if (jailbrek_scroll_dir[0] & 0x04)
-	{
+	if (jailbrek_scroll_dir[0] & 0x04) {
 		tilemap_set_scroll_cols(bg_tilemap, 32);
 		tilemap_set_scroll_rows(bg_tilemap, 1);
 		tilemap_set_scrollx(bg_tilemap, 0, 0);
 
-		for (i = 0; i < 32; i++)
-		{
+		for (i = 0; i < 32; i++) {
 			tilemap_set_scrolly(bg_tilemap, i, ((jailbrek_scroll_x[i + 32] << 8) + jailbrek_scroll_x[i]));
 		}
-	}
-	else
-	{
+	} else {
 		tilemap_set_scroll_rows(bg_tilemap, 32);
 		tilemap_set_scroll_cols(bg_tilemap, 1);
 		tilemap_set_scrolly(bg_tilemap, 0, 0);
 
-		for (i = 0; i < 32; i++)
-		{
+		for (i = 0; i < 32; i++) {
 			tilemap_set_scrollx(bg_tilemap, i, ((jailbrek_scroll_x[i + 32] << 8) + jailbrek_scroll_x[i]));
 		}
 	}
@@ -148,3 +137,4 @@ VIDEO_UPDATE( jailbrek )
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 	jailbrek_draw_sprites(bitmap, cliprect);
 }
+

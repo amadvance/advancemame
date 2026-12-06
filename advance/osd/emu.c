@@ -42,7 +42,7 @@ struct advance_context CONTEXT;
 /***************************************************************************/
 /* Log */
 
-void adv_svgalib_log_va(const char *text, va_list arg)
+void adv_svgalib_log_va(const char* text, va_list arg)
 {
 	log_va(text, arg);
 }

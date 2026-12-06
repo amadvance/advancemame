@@ -11,34 +11,26 @@
 #include "driver.h"
 #include "includes/gridlee.h"
 
-
 UINT8 gridlee_cocktail_flip;
 
-
-
-static UINT8 *local_videoram;
+static UINT8* local_videoram;
 
 static UINT8 palettebank_vis;
 
-
-
-PALETTE_INIT( gridlee )
+PALETTE_INIT(gridlee)
 {
 	int i;
 
-	for (i = 0; i < Machine->drv->total_colors; i++)
-	{
+	for (i = 0; i < Machine->drv->total_colors; i++) {
 		int r = color_prom[0x0000] | (color_prom[0x0000] << 4);
 		int g = color_prom[0x0800] | (color_prom[0x0800] << 4);
 		int b = color_prom[0x1000] | (color_prom[0x1000] << 4);
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 		color_prom++;
 	}
 }
 
-
-
-VIDEO_START( gridlee )
+VIDEO_START(gridlee)
 {
 	/* allocate a local copy of video RAM */
 	local_videoram = auto_malloc(256 * 256);
@@ -48,20 +40,15 @@ VIDEO_START( gridlee )
 	return 0;
 }
 
-
-
-WRITE8_HANDLER( gridlee_cocktail_flip_w )
+WRITE8_HANDLER(gridlee_cocktail_flip_w)
 {
-	if (gridlee_cocktail_flip != (data & 1))
-	{
+	if (gridlee_cocktail_flip != (data & 1)) {
 		force_partial_update(cpu_getscanline() - 1);
 		gridlee_cocktail_flip = data & 1;
 	}
 }
 
-
-
-WRITE8_HANDLER( gridlee_videoram_w )
+WRITE8_HANDLER(gridlee_videoram_w)
 {
 	videoram[offset] = data;
 
@@ -70,35 +57,28 @@ WRITE8_HANDLER( gridlee_videoram_w )
 	local_videoram[offset * 2 + 1] = data & 15;
 }
 
-
-
-WRITE8_HANDLER( gridlee_palette_select_w )
+WRITE8_HANDLER(gridlee_palette_select_w)
 {
 	/* update the scanline palette */
-	if (palettebank_vis != (data & 0x3f))
-	{
+	if (palettebank_vis != (data & 0x3f)) {
 		force_partial_update(cpu_getscanline() - 1);
 		palettebank_vis = data & 0x3f;
 	}
 }
 
-
-
-VIDEO_UPDATE( gridlee )
+VIDEO_UPDATE(gridlee)
 {
-	pen_t *pens = &Machine->pens[palettebank_vis * 32];
+	pen_t* pens = &Machine->pens[palettebank_vis * 32];
 	int x, y, i;
 
 	/* draw scanlines from the VRAM directly */
-	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-	{
+	for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
 		/* non-flipped: draw directly from the bitmap */
 		if (!gridlee_cocktail_flip)
 			draw_scanline8(bitmap, 0, y, 256, &local_videoram[y * 256], pens + 16, -1);
 
 		/* flipped: x-flip the scanline into a temp buffer and draw that */
-		else
-		{
+		else {
 			int srcy = 239 - y;
 			UINT8 temp[256];
 			int xx;
@@ -110,10 +90,9 @@ VIDEO_UPDATE( gridlee )
 	}
 
 	/* draw the sprite images */
-	for (i = 0; i < 32; i++)
-	{
-		UINT8 *sprite = spriteram + i * 4;
-		UINT8 *src;
+	for (i = 0; i < 32; i++) {
+		UINT8* sprite = spriteram + i * 4;
+		UINT8* src;
 		int image = sprite[0];
 		int ypos = sprite[2] + 17;
 		int xpos = sprite[3];
@@ -122,24 +101,20 @@ VIDEO_UPDATE( gridlee )
 		src = &memory_region(REGION_GFX1)[64 * image];
 
 		/* loop over y */
-		for (y = 0; y < 16; y++, ypos = (ypos + 1) & 255)
-		{
+		for (y = 0; y < 16; y++, ypos = (ypos + 1) & 255) {
 			int currxor = 0;
 
 			/* adjust for flip */
-			if (gridlee_cocktail_flip)
-			{
+			if (gridlee_cocktail_flip) {
 				ypos = 239 - ypos;
 				currxor = 0xff;
 			}
 
-			if (ypos >= 16 && ypos >= cliprect->min_y && ypos <= cliprect->max_y)
-			{
+			if (ypos >= 16 && ypos >= cliprect->min_y && ypos <= cliprect->max_y) {
 				int currx = xpos;
 
 				/* loop over x */
-				for (x = 0; x < 4; x++)
-				{
+				for (x = 0; x < 4; x++) {
 					int ipixel = *src++;
 					int left = ipixel >> 4;
 					int right = ipixel & 0x0f;
@@ -154,8 +129,7 @@ VIDEO_UPDATE( gridlee )
 						plot_pixel(bitmap, currx ^ currxor, ypos, pens[right]);
 					currx++;
 				}
-			}
-			else
+			} else
 				src += 4;
 
 			/* de-adjust for flip */
@@ -164,3 +138,4 @@ VIDEO_UPDATE( gridlee )
 		}
 	}
 }
+

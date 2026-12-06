@@ -79,40 +79,30 @@
 #include <stdarg.h>
 #include <setjmp.h>
 
-
-
-#define MAX_MEMORY_REGIONS		32
-
-
+#define MAX_MEMORY_REGIONS 32
 
 typedef struct _region_info region_info;
-struct _region_info
-{
-	UINT8 *			base;
-	size_t			length;
-	UINT32			type;
-	UINT32			flags;
+struct _region_info {
+	UINT8* base;
+	size_t length;
+	UINT32 type;
+	UINT32 flags;
 };
 
-
 typedef struct _callback_item callback_item;
-struct _callback_item
-{
-	callback_item *	next;
-	union
-	{
-		void		(*exit)(void);
-		void		(*reset)(void);
-		void		(*pause)(int);
-		void		(*log)(const char *);
+struct _callback_item {
+	callback_item* next;
+	union {
+		void (*exit)(void);
+		void (*reset)(void);
+		void (*pause)(int);
+		void (*log)(const char*);
 	} func;
 };
 
-
-
 /* the active machine */
 static running_machine active_machine;
-running_machine *Machine;
+running_machine* Machine;
 
 /* the active game driver */
 static machine_config internal_drv;
@@ -125,22 +115,22 @@ static int current_phase;
 static UINT8 mame_paused;
 static UINT8 hard_reset_pending;
 static UINT8 exit_pending;
-static char *saveload_pending_file;
-static mame_timer *soft_reset_timer;
+static char* saveload_pending_file;
+static mame_timer* soft_reset_timer;
 
 /* load/save statics */
 static void (*saveload_schedule_callback)(void);
 static mame_time saveload_schedule_time;
 
 /* error recovery and exiting */
-static callback_item *reset_callback_list;
-static callback_item *pause_callback_list;
-static callback_item *exit_callback_list;
+static callback_item* reset_callback_list;
+static callback_item* pause_callback_list;
+static callback_item* exit_callback_list;
 static jmp_buf fatal_error_jmpbuf;
 static int fatal_error_jmpbuf_valid;
 
 /* malloc tracking */
-static void **malloc_list = NULL;
+static void** malloc_list = NULL;
 static int malloc_list_index = 0;
 static int malloc_list_size = 0;
 
@@ -157,13 +147,13 @@ static UINT32 rand_seed;
 static seconds_t calendar_seconds;
 
 /* logerror calback info */
-static callback_item *logerror_callback_list;
+static callback_item* logerror_callback_list;
 
 /* a giant string buffer for temporary strings */
 char giant_string_buffer[65536];
 
 /* the "disclaimer" that should be printed when run with no parameters */
-const char *mame_disclaimer =
+const char* mame_disclaimer =
 	"MAME is an emulator: it reproduces, more or less faithfully, the behaviour of\n"
 	"several arcade machines. But hardware is useless without software, so an image\n"
 	"of the ROMs which run on that hardware is required. Such ROMs, like any other\n"
@@ -173,7 +163,7 @@ const char *mame_disclaimer =
 	"images is a violation of copyright law and should be promptly reported to the\n"
 	"authors so that appropriate legal action can be taken.\n";
 
-const char *memory_region_names[REGION_MAX] =
+const char* memory_region_names[REGION_MAX] =
 {
 	"REGION_INVALID",
 	"REGION_CPU1",
@@ -213,32 +203,28 @@ const char *memory_region_names[REGION_MAX] =
 	"REGION_PLDS"
 };
 
-
 static void create_machine(int game);
 static void destroy_machine(void);
 static void init_machine(void);
 static void soft_reset(int param);
-static void free_callback_list(callback_item **cb);
+static void free_callback_list(callback_item** cb);
 
 static void saveload_init(void);
 static void handle_save(void);
 static void handle_load(void);
 
-
-static void logfile_callback(const char *buffer);
-
+static void logfile_callback(const char* buffer);
 
 /**
  * Run the given game in a session
  */
 int run_game(int game)
 {
-	callback_item *cb;
+	callback_item* cb;
 	int error = 0;
 
 	/* Resources must be rejected before constructors or machine state are used. */
-	if (drivers[game]->flags & GAME_RESOURCE_FLAGS)
-	{
+	if (drivers[game]->flags & GAME_RESOURCE_FLAGS) {
 		fprintf(stderr, "%s is a non-runnable ROM resource.\n", drivers[game]->name);
 		return 1;
 	}
@@ -250,13 +236,11 @@ int run_game(int game)
 
 	/* loop across multiple hard resets */
 	exit_pending = FALSE;
-	while (error == 0 && !exit_pending)
-	{
+	while (error == 0 && !exit_pending) {
 		/* use setjmp/longjmp for deep error recovery */
 		fatal_error_jmpbuf_valid = TRUE;
 		error = setjmp(fatal_error_jmpbuf);
-		if (error == 0)
-		{
+		if (error == 0) {
 			int settingsloaded;
 
 			/* move to the init phase */
@@ -297,8 +281,7 @@ int run_game(int game)
 
 			/* run the CPUs until a reset or exit */
 			hard_reset_pending = FALSE;
-			while ((!hard_reset_pending && !exit_pending) || saveload_pending_file != NULL)
-			{
+			while ((!hard_reset_pending && !exit_pending) || saveload_pending_file != NULL) {
 				profiler_mark(PROFILER_EXTRA);
 
 				/* execute CPUs if not paused */
@@ -306,8 +289,7 @@ int run_game(int game)
 					cpuexec_timeslice();
 
 				/* otherwise, just pump video updates through */
-				else
-				{
+				else {
 					updatescreen();
 					reset_partial_updates();
 				}
@@ -349,7 +331,6 @@ int run_game(int game)
 	return error;
 }
 
-
 /**
  * Return the current program phase
  */
@@ -358,13 +339,12 @@ int mame_get_phase(void)
 	return current_phase;
 }
 
-
 /**
  * Request a callback on termination
  */
 void add_exit_callback(void (*callback)(void))
 {
-	callback_item *cb;
+	callback_item* cb;
 
 	assert_always(mame_get_phase() == MAME_PHASE_INIT, "Can only call add_exit_callback at init time!");
 
@@ -377,13 +357,12 @@ void add_exit_callback(void (*callback)(void))
 	exit_callback_list = cb;
 }
 
-
 /**
  * Request a callback on reset
  */
 void add_reset_callback(void (*callback)(void))
 {
-	callback_item *cb, **cur;
+	callback_item* cb, ** cur;
 
 	assert_always(mame_get_phase() == MAME_PHASE_INIT, "Can only call add_reset_callback at init time!");
 
@@ -397,13 +376,12 @@ void add_reset_callback(void (*callback)(void))
 	*cur = cb;
 }
 
-
 /**
  * Request a callback on pause
  */
 void add_pause_callback(void (*callback)(int))
 {
-	callback_item *cb, **cur;
+	callback_item* cb, ** cur;
 
 	assert_always(mame_get_phase() == MAME_PHASE_INIT, "Can only call add_pause_callback at init time!");
 
@@ -417,8 +395,6 @@ void add_pause_callback(void (*callback)(int))
 	*cur = cb;
 }
 
-
-
 /**
  * Schedule a clean exit
  */
@@ -431,7 +407,6 @@ void mame_schedule_exit(void)
 		mame_schedule_save(Machine->gamedrv->name);
 }
 
-
 /**
  * Schedule a hard- reset of the system
  */
@@ -439,7 +414,6 @@ void mame_schedule_hard_reset(void)
 {
 	hard_reset_pending = TRUE;
 }
-
 
 /**
  * Schedule a soft- reset of the system
@@ -452,11 +426,10 @@ void mame_schedule_soft_reset(void)
 	mame_pause(FALSE);
 }
 
-
 /**
  * Schedule a save to occur as soon as possible
  */
-void mame_schedule_save(const char *filename)
+void mame_schedule_save(const char* filename)
 {
 	/* free any existing request and allocate a copy of the requested name */
 	if (saveload_pending_file != NULL)
@@ -471,11 +444,10 @@ void mame_schedule_save(const char *filename)
 	mame_pause(FALSE);
 }
 
-
 /**
  * Schedule a load to occur as soon as possible
  */
-void mame_schedule_load(const char *filename)
+void mame_schedule_load(const char* filename)
 {
 	/* free any existing request and allocate a copy of the requested name */
 	if (saveload_pending_file != NULL)
@@ -490,7 +462,6 @@ void mame_schedule_load(const char *filename)
 	mame_pause(FALSE);
 }
 
-
 /**
  * Is a scheduled event pending?
  */
@@ -501,13 +472,12 @@ int mame_is_scheduled_event_pending(void)
 	return exit_pending || hard_reset_pending;
 }
 
-
 /**
  * Pause or resume the system
  */
 void mame_pause(int pause)
 {
-	callback_item *cb;
+	callback_item* cb;
 
 	/* ignore if nothing has changed */
 	if (mame_paused == pause)
@@ -519,7 +489,6 @@ void mame_pause(int pause)
 		(*cb->func.pause)(mame_paused);
 }
 
-
 /**
  * The system paused?
  */
@@ -527,8 +496,6 @@ int mame_is_paused(void)
 {
 	return mame_paused;
 }
-
-
 
 /**
  * Returns an index given either an index or a REGION_* identifier
@@ -549,31 +516,29 @@ int memory_region_to_index(int num)
 	return -1;
 }
 
-
 /**
  * Allocates memory for a region
  */
 int new_memory_region(int type, size_t length, UINT32 flags)
 {
-    int num;
+	int num;
 
-    assert(type >= MAX_MEMORY_REGIONS);
+	assert(type >= MAX_MEMORY_REGIONS);
 
-    /* find a free slot */
+	/* find a free slot */
 	for (num = 0; num < MAX_MEMORY_REGIONS; num++)
 		if (mem_region[num].base == NULL)
 			break;
 	if (num < 0)
 		return 1;
 
-    /* allocate the region */
+	/* allocate the region */
 	mem_region[num].length = length;
 	mem_region[num].type = type;
 	mem_region[num].flags = flags;
 	mem_region[num].base = malloc(length);
 	return (mem_region[num].base == NULL) ? 1 : 0;
 }
-
 
 /**
  * Releases memory for a region
@@ -590,17 +555,15 @@ void free_memory_region(int num)
 	memset(&mem_region[num], 0, sizeof(mem_region[num]));
 }
 
-
 /**
  * Returns pointer to a memory region
  */
-UINT8 *memory_region(int num)
+UINT8* memory_region(int num)
 {
 	/* convert to an index and return the result */
 	num = memory_region_to_index(num);
 	return (num >= 0) ? mem_region[num].base : NULL;
 }
-
 
 /**
  * Returns length of a memory region
@@ -612,7 +575,6 @@ size_t memory_region_length(int num)
 	return (num >= 0) ? mem_region[num].length : 0;
 }
 
-
 /**
  * Returns the type of a memory region
  */
@@ -622,7 +584,6 @@ UINT32 memory_region_type(int num)
 	num = memory_region_to_index(num);
 	return (num >= 0) ? mem_region[num].type : 0;
 }
-
 
 /**
  * Returns flags for a memory region
@@ -634,17 +595,14 @@ UINT32 memory_region_flags(int num)
 	return (num >= 0) ? mem_region[num].flags : 0;
 }
 
-
-
 /**
  * Add pointer to malloc list
  */
-INLINE void auto_malloc_add(void *result)
+INLINE void auto_malloc_add(void* result)
 {
 	/* make sure we have tracking space */
-	if (malloc_list_index == malloc_list_size)
-	{
-		void **list;
+	if (malloc_list_index == malloc_list_size) {
+		void** list;
 
 		/* if this is the first time, allocate 256 entries, otherwise double the slots */
 		if (malloc_list_size == 0)
@@ -661,7 +619,6 @@ INLINE void auto_malloc_add(void *result)
 	malloc_list[malloc_list_index++] = result;
 }
 
-
 /**
  * Release auto_malloc'd memory
  */
@@ -672,14 +629,12 @@ static void auto_malloc_free(void)
 		free(malloc_list[malloc_list_index]);
 
 	/* if we free everything, free the list */
-	if (malloc_list_index == 0)
-	{
+	if (malloc_list_index == 0) {
 		free(malloc_list);
 		malloc_list = NULL;
 		malloc_list_size = 0;
 	}
 }
-
 
 /**
  * Start tracking resources
@@ -692,7 +647,6 @@ void begin_resource_tracking(void)
 	/* increment the tag counter */
 	resource_tracking_tag++;
 }
-
 
 /**
  * Stop tracking resources
@@ -708,13 +662,12 @@ void end_resource_tracking(void)
 	resource_tracking_tag--;
 }
 
-
 /**
  * auto_malloc - allocate auto-freeing memory
  */
-void *_auto_malloc(size_t size, const char *file, int line)
+void* _auto_malloc(size_t size, const char* file, int line)
 {
-	void *result;
+	void* result;
 
 	/* fail horribly if it doesn't work */
 	result = _malloc_or_die(size, file, line);
@@ -724,21 +677,18 @@ void *_auto_malloc(size_t size, const char *file, int line)
 	return result;
 }
 
-
 /**
  * Allocate auto-freeing string
  */
-char *auto_strdup(const char *str)
+char* auto_strdup(const char* str)
 {
 	return strcpy(auto_malloc(strlen(str) + 1), str);
 }
 
-
-
 /**
  * Print a message and escape back to the OSD layer
  */
-void CLIB_DECL fatalerror(const char *text, ...)
+void CLIB_DECL fatalerror(const char* text, ...)
 {
 	va_list arg;
 
@@ -750,22 +700,20 @@ void CLIB_DECL fatalerror(const char *text, ...)
 	/* output and return */
 	printf("%s\n", giant_string_buffer);
 	if (fatal_error_jmpbuf_valid)
-  		longjmp(fatal_error_jmpbuf, 1);
+		longjmp(fatal_error_jmpbuf, 1);
 	else
 		exit(-1);
 }
 
-
 /**
  * Log to the debugger and any other OSD-defined output streams
  */
-void CLIB_DECL logerror(const char *text, ...)
+void CLIB_DECL logerror(const char* text, ...)
 {
-	callback_item *cb;
+	callback_item* cb;
 
 	/* process only if there is a target */
-	if (logerror_callback_list)
-	{
+	if (logerror_callback_list) {
 		va_list arg;
 
 		profiler_mark(PROFILER_LOGERROR);
@@ -796,13 +744,12 @@ void CLIB_DECL logerror(const char *text, ...)
 	}
 }
 
-
 /**
  * Adds a callback to be called on logerror()
  */
-void add_logerror_callback(void (*callback)(const char *))
+void add_logerror_callback(void (*callback)(const char*))
 {
-	callback_item *cb, **cur;
+	callback_item* cb, ** cur;
 
 	assert_always(mame_get_phase() == MAME_PHASE_INIT, "Can only call add_logerror_callback at init time!");
 
@@ -814,23 +761,21 @@ void add_logerror_callback(void (*callback)(const char *))
 	*cur = cb;
 }
 
-
 /**
  * Callback for logging to logfile
  */
-static void logfile_callback(const char *buffer)
+static void logfile_callback(const char* buffer)
 {
 	if (options.logfile)
 		mame_fputs(options.logfile, buffer);
 }
 
-
 /**
  * Allocate memory or die trying
  */
-void *_malloc_or_die(size_t size, const char *file, int line)
+void* _malloc_or_die(size_t size, const char* file, int line)
 {
-	void *result;
+	void* result;
 
 	/* fail on attempted allocations of 0 */
 	if (size == 0)
@@ -845,11 +790,10 @@ void *_malloc_or_die(size_t size, const char *file, int line)
 	fatalerror("Failed to allocate %d bytes (%s:%d)", (int)size, file, line);
 }
 
-
 /**
  * Return the index of the given CPU, or -1 if not found
  */
-int mame_find_cpu_index(const char *tag)
+int mame_find_cpu_index(const char* tag)
 {
 	int cpunum;
 
@@ -860,7 +804,6 @@ int mame_find_cpu_index(const char *tag)
 	return -1;
 }
 
-
 /**
  * Sample the existing emulated clock once per frame. This retains changes of
  * refresh rate and soft resets without accumulating a separate frame clock.
@@ -870,8 +813,7 @@ void mame_update_calendar(void)
 	calendar_seconds = mame_timer_get_time().seconds;
 }
 
-
-time_t mame_get_time(time_t *result)
+time_t mame_get_time(time_t* result)
 {
 	time_t value;
 	/*
@@ -887,8 +829,7 @@ time_t mame_get_time(time_t *result)
 	return value;
 }
 
-
-struct tm *mame_get_localtime(const time_t *value)
+struct tm* mame_get_localtime(const time_t* value)
 {
 	/*
 	 * A fixed epoch alone is insufficient: localtime also depends on the
@@ -897,8 +838,7 @@ struct tm *mame_get_localtime(const time_t *value)
 	return (options.record || options.playback) ? gmtime(value) : localtime(value);
 }
 
-
-time_t mame_get_mktime(struct tm *value)
+time_t mame_get_mktime(struct tm* value)
 {
 	INT64 days;
 	int year, month, era, year_of_era;
@@ -912,8 +852,7 @@ time_t mame_get_mktime(struct tm *value)
 	 */
 	year = value->tm_year + 1900 + value->tm_mon / 12;
 	month = value->tm_mon % 12;
-	if (month < 0)
-	{
+	if (month < 0) {
 		month += 12;
 		--year;
 	}
@@ -927,7 +866,6 @@ time_t mame_get_mktime(struct tm *value)
 	return result;
 }
 
-
 /**
  * Standardized random numbers
  */
@@ -940,8 +878,6 @@ UINT32 mame_rand(void)
 	 */
 	return (rand_seed >> 16) | (rand_seed << 16);
 }
-
-
 
 /**
  * Create the running machine object and initialize it based on options
@@ -984,7 +920,6 @@ static void create_machine(int game)
 	add_exit_callback(destroy_machine);
 }
 
-
 /**
  * "destroy" the Machine by NULLing it out
  */
@@ -992,7 +927,6 @@ static void destroy_machine(void)
 {
 	Machine = NULL;
 }
-
 
 /**
  * Initialize the emulated machine
@@ -1101,13 +1035,12 @@ static void init_machine(void)
 #endif
 }
 
-
 /**
  * Actually perform a soft-reset of the system
  */
 static void soft_reset(int param)
 {
-	callback_item *cb;
+	callback_item* cb;
 
 	logerror("Soft reset\n");
 
@@ -1150,21 +1083,17 @@ static void soft_reset(int param)
 	mame_timer_set_global_time(mame_timer_get_time());
 }
 
-
 /**
  * Free a list of callbacks
  */
-static void free_callback_list(callback_item **cb)
+static void free_callback_list(callback_item** cb)
 {
-	while (*cb)
-	{
-		callback_item *temp = *cb;
+	while (*cb) {
+		callback_item* temp = *cb;
 		*cb = (*cb)->next;
 		free(temp);
 	}
 }
-
-
 
 /**
  * Initialize the save/load logic
@@ -1172,45 +1101,37 @@ static void free_callback_list(callback_item **cb)
 static void saveload_init(void)
 {
 	/* if we're coming in with a savegame request, process it now */
-	if (options.savegame)
-	{
+	if (options.savegame) {
 		char name[20];
 
-		if (strlen(options.savegame) == 1)
-		{
+		if (strlen(options.savegame) == 1) {
 			sprintf(name, "%s-%c", Machine->gamedrv->name, options.savegame[0]);
 			mame_schedule_load(name);
-		}
-		else
+		} else
 			mame_schedule_load(options.savegame);
 	}
-
 	/* if we're in autosave mode, schedule a load */
 	else if (options.auto_save && (Machine->gamedrv->flags & GAME_SUPPORTS_SAVE))
 		mame_schedule_load(Machine->gamedrv->name);
 }
-
 
 /**
  * Attempt to perform a save
  */
 static void handle_save(void)
 {
-	mame_file *file;
+	mame_file* file;
 
 	/* if no name, bail */
-	if (saveload_pending_file == NULL)
-	{
+	if (saveload_pending_file == NULL) {
 		saveload_schedule_callback = NULL;
 		return;
 	}
 
 	/* if there are anonymous timers, we can't save just yet */
-	if (timer_count_anonymous() > 0)
-	{
+	if (timer_count_anonymous() > 0) {
 		/* if more than a second has passed, we're probably screwed */
-		if (sub_mame_times(mame_timer_get_time(), saveload_schedule_time).seconds > 0)
-		{
+		if (sub_mame_times(mame_timer_get_time(), saveload_schedule_time).seconds > 0) {
 			ui_popup("Unable to save due to pending anonymous timers. See error.log for details.");
 			goto cancel;
 		}
@@ -1219,13 +1140,11 @@ static void handle_save(void)
 
 	/* open the file */
 	file = mame_fopen(Machine->gamedrv->name, saveload_pending_file, FILETYPE_STATE, 1);
-	if (file)
-	{
+	if (file) {
 		int cpunum;
 
 		/* write the save state */
-		if (state_save_save_begin(file) != 0)
-		{
+		if (state_save_save_begin(file) != 0) {
 			ui_popup("Error: Unable to save state due to illegal registrations. See error.log for details.");
 			mame_fclose(file);
 			goto cancel;
@@ -1237,8 +1156,7 @@ static void handle_save(void)
 		state_save_pop_tag();
 
 		/* loop over CPUs */
-		for (cpunum = 0; cpunum < cpu_gettotalcpu(); cpunum++)
-		{
+		for (cpunum = 0; cpunum < cpu_gettotalcpu(); cpunum++) {
 			cpuintrf_push_context(cpunum);
 
 			/* make sure banking is set */
@@ -1261,8 +1179,7 @@ static void handle_save(void)
 			ui_popup("State successfully saved.\nWarning: Save states are not officially supported for this game.");
 		else
 			ui_popup("State successfully saved.");
-	}
-	else
+	} else
 		ui_popup("Error: Failed to save state");
 
 cancel:
@@ -1272,28 +1189,24 @@ cancel:
 	saveload_schedule_callback = NULL;
 }
 
-
 /**
  * Attempt to perform a load
  */
 static void handle_load(void)
 {
-	mame_file *file;
+	mame_file* file;
 
 	/* if no name, bail */
-	if (saveload_pending_file == NULL)
-	{
+	if (saveload_pending_file == NULL) {
 		saveload_schedule_callback = NULL;
 		return;
 	}
 
 	/* if there are anonymous timers, we can't load just yet because the timers might */
 	/* overwrite data we have loaded */
-	if (timer_count_anonymous() > 0)
-	{
+	if (timer_count_anonymous() > 0) {
 		/* if more than a second has passed, we're probably screwed */
-		if (sub_mame_times(mame_timer_get_time(), saveload_schedule_time).seconds > 0)
-		{
+		if (sub_mame_times(mame_timer_get_time(), saveload_schedule_time).seconds > 0) {
 			ui_popup("Unable to load due to pending anonymous timers. See error.log for details.");
 			goto cancel;
 		}
@@ -1302,11 +1215,9 @@ static void handle_load(void)
 
 	/* open the file */
 	file = mame_fopen(Machine->gamedrv->name, saveload_pending_file, FILETYPE_STATE, 0);
-	if (file)
-	{
+	if (file) {
 		/* start loading */
-		if (state_save_load_begin(file) == 0)
-		{
+		if (state_save_load_begin(file) == 0) {
 			int cpunum;
 
 			/* read tag 0 */
@@ -1315,8 +1226,7 @@ static void handle_load(void)
 			state_save_pop_tag();
 
 			/* loop over CPUs */
-			for (cpunum = 0; cpunum < cpu_gettotalcpu(); cpunum++)
-			{
+			for (cpunum = 0; cpunum < cpu_gettotalcpu(); cpunum++) {
 				cpuintrf_push_context(cpunum);
 
 				/* make sure banking is set */
@@ -1336,12 +1246,10 @@ static void handle_load(void)
 			/* finish and close */
 			state_save_load_finish();
 			ui_popup("State successfully loaded.");
-		}
-		else
+		} else
 			ui_popup("Error: Failed to load state");
 		mame_fclose(file);
-	}
-	else
+	} else
 		ui_popup("Error: Failed to load state");
 
 cancel:
@@ -1350,3 +1258,4 @@ cancel:
 	saveload_pending_file = NULL;
 	saveload_schedule_callback = NULL;
 }
+

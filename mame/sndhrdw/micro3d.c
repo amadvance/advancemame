@@ -18,40 +18,33 @@
 #include "sound/custom.h"
 #include "includes/micro3d.h"
 
+#define MM5837_CLOCK 100000
 
-#define MM5837_CLOCK		100000
-
-
-enum
-{
+enum {
 	VCF,
 	VCQ,
 	VCA,
 	PAN
 };
 
-typedef struct
-{
-	double a0, a1, a2;		/* Numerator coefficients */
-	double b0, b1, b2;		/* Denominator coefficients */
+typedef struct {
+	double a0, a1, a2; /* Numerator coefficients */
+	double b0, b1, b2; /* Denominator coefficients */
 } biquad;
 
-typedef struct
-{
+typedef struct {
 	float history[2 * 2];
 	float coef[4 * 2 + 1];
 	double fs;
 	biquad proto_coef[2];
 } lp_filter;
 
-typedef struct
-{
+typedef struct {
 	double capval;
 	double exponent;
 } m3d_filter_state;
 
-typedef struct
-{
+typedef struct {
 	UINT8 dac_data;
 	UINT8 dac[4];
 	float gain;
@@ -60,24 +53,22 @@ typedef struct
 	UINT8 noise_subcount;
 	m3d_filter_state noise_filters[4];
 	lp_filter filter;
-	sound_stream *stream;
+	sound_stream* stream;
 } micro3d_noise;
 
 static micro3d_noise noise[2];
 static int noise_count;
 
-
 /**
  * Borrowed from segasnd.c
  */
-static void filter_configure(m3d_filter_state *state, double r, double c)
+static void filter_configure(m3d_filter_state* state, double r, double c)
 {
 	state->capval = 0;
-	state->exponent = 1.0 - exp(-1.0 / (r * c * 2000000/8));
+	state->exponent = 1.0 - exp(-1.0 / (r * c * 2000000 / 8));
 }
 
-
-static void lp_filter_init(lp_filter *iir, double fsval)
+static void lp_filter_init(lp_filter* iir, double fsval)
 {
 	/* Section 1 */
 	iir->proto_coef[0].a0 = 1.0;
@@ -100,7 +91,7 @@ static void lp_filter_init(lp_filter *iir, double fsval)
 	memset(iir->history, 0, sizeof(iir->history));
 }
 
-static void prewarp(double *a0, double *a1, double *a2, double fc, double fs)
+static void prewarp(double* a0, double* a1, double* a2, double fc, double fs)
 {
 	double pi = 4.0 * atan(1.0);
 	double wp = 2.0 * fs * tan(pi * fc / fs);
@@ -110,11 +101,11 @@ static void prewarp(double *a0, double *a1, double *a2, double fc, double fs)
 }
 
 static void bilinear(double a0, double a1, double a2,
-				double b0, double b1, double b2,
-				double *k, double fs, float *coef)
+	double b0, double b1, double b2,
+	double* k, double fs, float* coef)
 {
 	double ad = 4. * a2 * fs * fs + 2. * a1 * fs + a0;
-	double bd = 4. * b2 * fs * fs + 2. * b1* fs + b0;
+	double bd = 4. * b2 * fs * fs + 2. * b1 * fs + b0;
 
 	*k *= ad / bd;
 
@@ -125,13 +116,12 @@ static void bilinear(double a0, double a1, double a2,
 	*coef = (4. * a2 * fs * fs - 2. * a1 * fs + a0) / ad;
 }
 
-static void lp_filter_recompute(lp_filter *iir, double k, double q, double fc)
+static void lp_filter_recompute(lp_filter* iir, double k, double q, double fc)
 {
-	float *c = &iir->coef[1];
+	float* c = &iir->coef[1];
 	int nInd;
 
-	for (nInd = 0; nInd < 2; nInd++)
-	{
+	for (nInd = 0; nInd < 2; nInd++) {
 		double a0 = iir->proto_coef[nInd].a0;
 		double a1 = iir->proto_coef[nInd].a1;
 		double a2 = iir->proto_coef[nInd].a2;
@@ -150,15 +140,12 @@ static void lp_filter_recompute(lp_filter *iir, double k, double q, double fc)
 	iir->coef[0] = k;
 }
 
-
 void micro3d_noise_sh_w(int which, UINT8 data)
 {
-	micro3d_noise *chip = &noise[which];
+	micro3d_noise* chip = &noise[which];
 
-	if (~data & 0x08)
-	{
-		if (chip->dac_data != chip->dac[data & 3])
-		{
+	if (~data & 0x08) {
+		if (chip->dac_data != chip->dac[data & 3]) {
 			double q, fc;
 
 			stream_update(chip->stream, 0);
@@ -170,8 +157,8 @@ void micro3d_noise_sh_w(int which, UINT8 data)
 			else
 				chip->gain = expf(-(float)(chip->dac[VCA]) / 25.0f) * 10.0f;
 
-			q = 0.75/255 * (255 - chip->dac[VCQ]) + 0.1;
-			fc = 4500.0/255 * (255 - chip->dac[VCF]) + 100;
+			q = 0.75 / 255 * (255 - chip->dac[VCQ]) + 0.1;
+			fc = 4500.0 / 255 * (255 - chip->dac[VCF]) + 100;
 
 			lp_filter_recompute(&chip->filter, chip->gain, q, fc);
 		}
@@ -184,18 +171,16 @@ void micro3d_noise_dac_w(UINT8 data)
 	noise[1].dac_data = data;
 }
 
-
-static void micro3d_noise_update(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int samples)
+static void micro3d_noise_update(void* param, stream_sample_t** inputs, stream_sample_t** outputs, int samples)
 {
-	micro3d_noise *chip = param;
-	lp_filter *iir = &chip->filter;
-	stream_sample_t *dest_l = outputs[0];
-	stream_sample_t *dest_r = outputs[1];
+	micro3d_noise* chip = param;
+	lp_filter* iir = &chip->filter;
+	stream_sample_t* dest_l = outputs[0];
+	stream_sample_t* dest_r = outputs[1];
 	float pan_l, pan_r;
 	int sampindex;
 
-	if (chip->gain == 0)
-	{
+	if (chip->gain == 0) {
 		memset(dest_l, 0, samples * sizeof(*dest_l));
 		memset(dest_r, 0, samples * sizeof(*dest_r));
 		return;
@@ -204,17 +189,15 @@ static void micro3d_noise_update(void *param, stream_sample_t **inputs, stream_s
 	pan_l = (float)(255 - chip->dac[PAN]) / 255.0f;
 	pan_r = (float)(chip->dac[PAN]) / 255.0f;
 
-	for (sampindex = 0; sampindex < samples; sampindex++)
-	{
+	for (sampindex = 0; sampindex < samples; sampindex++) {
 		int step;
 		float input, white, output;
-		float *coef_ptr, *hist1_ptr, *hist2_ptr;
+		float* coef_ptr, * hist1_ptr, * hist2_ptr;
 		int i;
 		int l, r;
 
 		/* Update the noise source */
-		for (step = 2000000 / (2000000/8); step >= chip->noise_subcount; step -= chip->noise_subcount)
-		{
+		for (step = 2000000 / (2000000 / 8); step >= chip->noise_subcount; step -= chip->noise_subcount) {
 			chip->noise_shift = (chip->noise_shift << 1) | (((chip->noise_shift >> 13) ^ (chip->noise_shift >> 16)) & 1);
 			chip->noise_value = (chip->noise_shift >> 16) & 1;
 			chip->noise_subcount = 2000000 / MM5837_CLOCK;
@@ -240,8 +223,7 @@ static void micro3d_noise_update(void *param, stream_sample_t **inputs, stream_s
 		/* 1st number of coefficients array is overall input scale factor, * or filter gain */
 		output = input * (*coef_ptr++);
 
-		for (i = 0 ; i < 2; i++)
-		{
+		for (i = 0 ; i < 2; i++) {
 			float history1 = *hist1_ptr;
 			float history2 = *hist2_ptr;
 			float new_hist;
@@ -268,10 +250,9 @@ static void micro3d_noise_update(void *param, stream_sample_t **inputs, stream_s
 	}
 }
 
-
-void *micro3d_noise_start(int clock, const struct CustomSound_interface *config)
+void* micro3d_noise_start(int clock, const struct CustomSound_interface* config)
 {
-	micro3d_noise *chip = &noise[noise_count++ & 1];
+	micro3d_noise* chip = &noise[noise_count++ & 1];
 
 	memset(chip, 0, sizeof(*chip));
 
@@ -296,9 +277,9 @@ void *micro3d_noise_start(int clock, const struct CustomSound_interface *config)
 	return chip;
 }
 
-void micro3d_noise_reset(void *token)
+void micro3d_noise_reset(void* token)
 {
-	micro3d_noise *chip = token;
+	micro3d_noise* chip = token;
 
 	chip->noise_shift = 0x15555;
 	chip->dac[0] = 255;
@@ -306,3 +287,4 @@ void micro3d_noise_reset(void *token)
 	chip->dac[2] = 255;
 	chip->dac[3] = 255;
 }
+

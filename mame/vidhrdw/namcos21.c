@@ -20,9 +20,9 @@
 #include "namcoic.h"
 #include "namcos21.h"
 
-#define FRAMEBUFFER_SIZE_IN_BYTES (sizeof(UINT16)*NAMCOS21_POLY_FRAME_WIDTH*NAMCOS21_POLY_FRAME_HEIGHT)
+#define FRAMEBUFFER_SIZE_IN_BYTES (sizeof(UINT16) * NAMCOS21_POLY_FRAME_WIDTH * NAMCOS21_POLY_FRAME_HEIGHT)
 
-static UINT8 *winrun_videoram, *winrun_maskram;
+static UINT8* winrun_videoram, * winrun_maskram;
 static UINT16 winrun_color, winrun_gpu_register[8];
 
 READ16_HANDLER(winrun_gpu_color_r)
@@ -32,7 +32,7 @@ READ16_HANDLER(winrun_gpu_color_r)
 
 WRITE16_HANDLER(winrun_gpu_color_w)
 {
-	COMBINE_DATA( &winrun_color );
+	COMBINE_DATA(&winrun_color);
 }
 
 READ16_HANDLER(winrun_gpu_register_r)
@@ -42,59 +42,56 @@ READ16_HANDLER(winrun_gpu_register_r)
 
 WRITE16_HANDLER(winrun_gpu_register_w)
 {
-	COMBINE_DATA( &winrun_gpu_register[offset] );
+	COMBINE_DATA(&winrun_gpu_register[offset]);
 }
 
-WRITE16_HANDLER( winrun_gpu_videoram_w)
+WRITE16_HANDLER(winrun_gpu_videoram_w)
 {
-	UINT8 *videoram = winrun_videoram;
-	int color = data>>8;
-	int mask  = data&0xff;
+	UINT8* videoram = winrun_videoram;
+	int color = data >> 8;
+	int mask = data & 0xff;
 	int i;
-	for( i=0; i<8; i++ )
-	{
-		if( mask&(0x01<<i) )
-		{
-			videoram[(offset+i)&0x7ffff] = color;
-			winrun_maskram[(offset+i)&0x7ffff] = mask;
+	for ( i = 0; i < 8; i++ ) {
+		if (mask & (0x01 << i)) {
+			videoram[(offset + i) & 0x7ffff] = color;
+			winrun_maskram[(offset + i) & 0x7ffff] = mask;
 		}
 	}
 }
 
-READ16_HANDLER( winrun_gpu_videoram_r )
+READ16_HANDLER(winrun_gpu_videoram_r)
 {
-	UINT8 *videoram = winrun_videoram;
-	return (videoram[offset]<<8) | winrun_maskram[offset];
+	UINT8* videoram = winrun_videoram;
+	return (videoram[offset] << 8) | winrun_maskram[offset];
 }
 
-
 /* work (hidden) framebuffer */
-static UINT16 *mpPolyFrameBufferPens;
-static INT16 *mpPolyFrameBufferZ;
+static UINT16* mpPolyFrameBufferPens;
+static INT16* mpPolyFrameBufferZ;
 
 /* visible framebuffer */
-static UINT16 *mpPolyFrameBufferPens2;
-static INT16 *mpPolyFrameBufferZ2;
+static UINT16* mpPolyFrameBufferPens2;
+static INT16* mpPolyFrameBufferZ2;
 
 static int
-AllocatePolyFrameBuffer( void )
+AllocatePolyFrameBuffer(void)
 {
-	mpPolyFrameBufferZ     = auto_malloc( FRAMEBUFFER_SIZE_IN_BYTES );
-	mpPolyFrameBufferPens  = auto_malloc( FRAMEBUFFER_SIZE_IN_BYTES );
-	mpPolyFrameBufferZ2    = auto_malloc( FRAMEBUFFER_SIZE_IN_BYTES );
-	mpPolyFrameBufferPens2 = auto_malloc( FRAMEBUFFER_SIZE_IN_BYTES );
+	mpPolyFrameBufferZ = auto_malloc(FRAMEBUFFER_SIZE_IN_BYTES);
+	mpPolyFrameBufferPens = auto_malloc(FRAMEBUFFER_SIZE_IN_BYTES);
+	mpPolyFrameBufferZ2 = auto_malloc(FRAMEBUFFER_SIZE_IN_BYTES);
+	mpPolyFrameBufferPens2 = auto_malloc(FRAMEBUFFER_SIZE_IN_BYTES);
 
-		namcos21_ClearPolyFrameBuffer();
-		namcos21_ClearPolyFrameBuffer();
-		return 0;
+	namcos21_ClearPolyFrameBuffer();
+	namcos21_ClearPolyFrameBuffer();
+	return 0;
 } /* AllocatePolyFrameBuffer */
 
 void
-namcos21_ClearPolyFrameBuffer( void )
+namcos21_ClearPolyFrameBuffer(void)
 {
 	int i;
-	INT16 *temp1;
-	UINT16 *temp2;
+	INT16* temp1;
+	UINT16* temp2;
 
 	/* swap work and visible framebuffers */
 	temp1 = mpPolyFrameBufferZ;
@@ -106,43 +103,37 @@ namcos21_ClearPolyFrameBuffer( void )
 	mpPolyFrameBufferPens2 = temp2;
 
 	/* wipe work zbuffer */
-	for( i=0; i<NAMCOS21_POLY_FRAME_WIDTH*NAMCOS21_POLY_FRAME_HEIGHT; i++ )
-	{
+	for ( i = 0; i < NAMCOS21_POLY_FRAME_WIDTH * NAMCOS21_POLY_FRAME_HEIGHT; i++ ) {
 		mpPolyFrameBufferZ[i] = 0x7fff;
 	}
 } /* namcos21_ClearPolyFrameBuffer */
 
 static void
-CopyVisiblePolyFrameBuffer( mame_bitmap *bitmap, const rectangle *clip )
+CopyVisiblePolyFrameBuffer(mame_bitmap* bitmap, const rectangle* clip)
 { /* blit the visible framebuffer */
 	int sy;
-	for( sy=clip->min_y; sy<=clip->max_y; sy++ )
-	{
-		UINT16 *dest = (UINT16 *)bitmap->line[sy];
-		const INT16 *pZ   = mpPolyFrameBufferZ2 + NAMCOS21_POLY_FRAME_WIDTH*sy;
-		const UINT16 *pPen = mpPolyFrameBufferPens2 + NAMCOS21_POLY_FRAME_WIDTH*sy;
+	for ( sy = clip->min_y; sy <= clip->max_y; sy++ ) {
+		UINT16* dest = (UINT16*)bitmap->line[sy];
+		const INT16* pZ = mpPolyFrameBufferZ2 + NAMCOS21_POLY_FRAME_WIDTH * sy;
+		const UINT16* pPen = mpPolyFrameBufferPens2 + NAMCOS21_POLY_FRAME_WIDTH * sy;
 		int sx;
-		for( sx=clip->min_x; sx<=clip->max_x; sx++ )
-		{
-			if( pZ[sx]!=0x7fff )
-			{ /* for now, assume pixels with max zcode are transparent */
+		for ( sx = clip->min_x; sx <= clip->max_x; sx++ ) {
+			if (pZ[sx] != 0x7fff) { /* for now, assume pixels with max zcode are transparent */
 				dest[sx] = pPen[sx];
 			}
 		}
 	}
 } /* CopyVisiblePolyFrameBuffer */
 
-static int objcode2tile( int code )
+static int objcode2tile(int code)
 { /* callback for sprite drawing code in namcoic.c */
 	return code;
 } /* objcode2tile */
 
-VIDEO_START( namcos21 )
+VIDEO_START(namcos21)
 {
-	if( AllocatePolyFrameBuffer()==0 )
-	{
-		if( namcos2_gametype == NAMCOS21_WINRUN91 )
-		{
+	if (AllocatePolyFrameBuffer() == 0) {
+		if (namcos2_gametype == NAMCOS21_WINRUN91) {
 			winrun_videoram = auto_malloc(0x80000);
 			winrun_maskram = auto_malloc(0x80000);
 			memset(winrun_maskram, 0, 0x80000);
@@ -152,20 +143,20 @@ VIDEO_START( namcos21 )
 			return 0;
 		}
 		namco_obj_init(
-			0,		/* gfx bank */
-			0xf,	/* reverse palette mapping */
-			objcode2tile );
+			0, /* gfx bank */
+			0xf, /* reverse palette mapping */
+			objcode2tile);
 		return 0;
 	}
 	return -1;
 } /* VIDEO_START( namcos21 ) */
 
 static void
-update_palette( void )
+update_palette(void)
 {
 	int i;
-	INT16 data1,data2;
-	int r,g,b;
+	INT16 data1, data2;
+	int r, g, b;
 
 	/*
 	 * Palette:
@@ -184,20 +175,19 @@ update_palette( void )
 	 *     Probably the selected palette is determined by most significant bits of z-code.
 	 *     This is not yet hooked up.
 	 */
-	for( i=0; i<NAMCOS21_NUM_COLORS; i++ )
-	{
-		data1 = paletteram16[0x00000/2+i];
-		data2 = paletteram16[0x10000/2+i];
+	for ( i = 0; i < NAMCOS21_NUM_COLORS; i++ ) {
+		data1 = paletteram16[0x00000 / 2 + i];
+		data2 = paletteram16[0x10000 / 2 + i];
 
-		r = data1>>8;
-		g = data1&0xff;
-		b = data2&0xff;
+		r = data1 >> 8;
+		g = data1 & 0xff;
+		b = data2 & 0xff;
 
-		palette_set_color( i, r,g,b );
+		palette_set_color(i, r, g, b);
 	}
 } /* update_palette */
 
-VIDEO_UPDATE( namcos21_default )
+VIDEO_UPDATE(namcos21_default)
 {
 	int pivot = 3;
 	int pri;
@@ -205,24 +195,22 @@ VIDEO_UPDATE( namcos21_default )
 	update_palette();
 
 	/* paint background */
-	fillbitmap( bitmap, get_black_pen(), cliprect );
+	fillbitmap(bitmap, get_black_pen(), cliprect);
 
 	/* draw low priority 2d sprites */
-	for( pri=0; pri<pivot; pri++ )
-	{
-		namco_obj_draw( bitmap, cliprect, pri );
+	for ( pri = 0; pri < pivot; pri++ ) {
+		namco_obj_draw(bitmap, cliprect, pri);
 	}
 
-	CopyVisiblePolyFrameBuffer( bitmap, cliprect );
+	CopyVisiblePolyFrameBuffer(bitmap, cliprect);
 
 	/* draw high priority 2d sprites */
-	for( pri=pivot; pri<8; pri++ )
-	{
-		namco_obj_draw( bitmap, cliprect, pri );
+	for ( pri = pivot; pri < 8; pri++ ) {
+		namco_obj_draw(bitmap, cliprect, pri);
 	}
 } /* VIDEO_UPDATE( namcos21_default ) */
 
-VIDEO_UPDATE( namcos21_winrun )
+VIDEO_UPDATE(namcos21_winrun)
 {
 	int sx, sy;
 	int yscroll = -cliprect->min_y + (INT16)winrun_gpu_register[1];
@@ -230,79 +218,64 @@ VIDEO_UPDATE( namcos21_winrun )
 	update_palette();
 	fillbitmap(bitmap, 0, cliprect);
 	CopyVisiblePolyFrameBuffer(bitmap, cliprect);
-	for (sy = cliprect->min_y; sy <= cliprect->max_y; sy++)
-	{
-		const UINT8 *source = winrun_videoram + (((yscroll + sy) & 0x3ff) * 512);
-		UINT16 *dest = bitmap->line[sy];
-		for (sx = cliprect->min_x; sx <= cliprect->max_x; sx++)
-		{
+	for (sy = cliprect->min_y; sy <= cliprect->max_y; sy++) {
+		const UINT8* source = winrun_videoram + (((yscroll + sy) & 0x3ff) * 512);
+		UINT16* dest = bitmap->line[sy];
+		for (sx = cliprect->min_x; sx <= cliprect->max_x; sx++) {
 			int pen = source[sx];
-			if (pen == 0)
-			{
+			if (pen == 0) {
 				dest[sx] = (dest[sx] & 0x1fff) + 0x4000;
-			}
-			else if (pen == 1)
-			{
+			} else if (pen == 1) {
 				dest[sx] = (dest[sx] & 0x1fff) + 0x6000;
-			}
-			else if (pen != 255)
-			{
+			} else if (pen != 255) {
 				dest[sx] = base | pen;
 			}
 		}
 	}
 }
 
-typedef struct
-{
-	double x,y;
+typedef struct {
+	double x, y;
 	double z;
 } vertex;
 
-typedef struct
-{
+typedef struct {
 	double x;
 	double z;
 } edge;
 
-#define SWAP(A,B) { const void *temp = A; A = B; B = temp; }
+#define SWAP(A, B) { const void* temp = A; A = B; B = temp; }
 
 static void
-renderscanline_flat( const edge *e1, const edge *e2, int sy, unsigned color )
+renderscanline_flat(const edge* e1, const edge* e2, int sy, unsigned color)
 {
-	if( e1->x > e2->x )
-	{
-		SWAP(e1,e2);
+	if (e1->x > e2->x) {
+		SWAP(e1, e2);
 	}
 
 	{
-		UINT16 *pDest = mpPolyFrameBufferPens + sy*NAMCOS21_POLY_FRAME_WIDTH;
-		INT16 *pZBuf = mpPolyFrameBufferZ     + sy*NAMCOS21_POLY_FRAME_WIDTH;
+		UINT16* pDest = mpPolyFrameBufferPens + sy * NAMCOS21_POLY_FRAME_WIDTH;
+		INT16* pZBuf = mpPolyFrameBufferZ + sy * NAMCOS21_POLY_FRAME_WIDTH;
 
 		int x0 = (int)e1->x;
 		int x1 = (int)e2->x;
-		int w = x1-x0;
-		if( w )
-		{
+		int w = x1 - x0;
+		if (w) {
 			double z = e1->z;
-			double dz = (e2->z - e1->z)/w;
+			double dz = (e2->z - e1->z) / w;
 			int x, crop;
-			crop = - x0;
-			if( crop>0 )
-			{
-				z += crop*dz;
+			crop = -x0;
+			if (crop > 0) {
+				z += crop * dz;
 				x0 = 0;
 			}
-			if( x1>NAMCOS21_POLY_FRAME_WIDTH-1 )
-			{
-				x1 = NAMCOS21_POLY_FRAME_WIDTH-1;
+			if (x1 > NAMCOS21_POLY_FRAME_WIDTH - 1) {
+				x1 = NAMCOS21_POLY_FRAME_WIDTH - 1;
 			}
 
-			for( x=x0; x<x1; x++ )
-			{
+			for ( x = x0; x < x1; x++ ) {
 				INT16 zz = (INT16)z;
-				if( zz<pZBuf[x] )
-				{
+				if (zz < pZBuf[x]) {
 					pDest[x] = namcos2_gametype == NAMCOS21_WINRUN91 ?
 						color + (((UINT16)z >> 10) * 0x100) : color;
 					pZBuf[x] = zz;
@@ -315,77 +288,66 @@ renderscanline_flat( const edge *e1, const edge *e2, int sy, unsigned color )
 
 static void
 rendertri(
-		const vertex *v0,
-		const vertex *v1,
-		const vertex *v2,
-		unsigned color )
+	const vertex* v0,
+	const vertex* v1,
+	const vertex* v2,
+	unsigned color)
 {
-	int dy,ystart,yend,crop;
+	int dy, ystart, yend, crop;
 
 	/* first, sort so that v0->y <= v1->y <= v2->y */
-	for(;;)
-	{
-		if( v0->y > v1->y )
-		{
-			SWAP(v0,v1);
-		}
-		else if( v1->y > v2->y )
-		{
-			SWAP(v1,v2);
-		}
-		else
-		{
+	for (;;) {
+		if (v0->y > v1->y) {
+			SWAP(v0, v1);
+		} else if (v1->y > v2->y) {
+			SWAP(v1, v2);
+		} else {
 			break;
 		}
 	}
 
 	ystart = v0->y;
-	yend   = v2->y;
-	dy = yend-ystart;
-	if( dy )
-	{
+	yend = v2->y;
+	dy = yend - ystart;
+	if (dy) {
 		int y;
 		edge e1; /* short edge (top and bottom) */
 		edge e2; /* long (common) edge */
 
-		double dx2dy = (v2->x - v0->x)/dy;
-		double dz2dy = (v2->z - v0->z)/dy;
+		double dx2dy = (v2->x - v0->x) / dy;
+		double dz2dy = (v2->z - v0->z) / dy;
 
 		double dx1dy;
 		double dz1dy;
 
 		e2.x = v0->x;
 		e2.z = v0->z;
-		crop = - ystart;
-		if( crop>0 )
-		{
-			e2.x += dx2dy*crop;
-			e2.z += dz2dy*crop;
+		crop = -ystart;
+		if (crop > 0) {
+			e2.x += dx2dy * crop;
+			e2.z += dz2dy * crop;
 		}
 
 		ystart = v0->y;
 		yend = v1->y;
-		dy = yend-ystart;
-		if( dy )
-		{
+		dy = yend - ystart;
+		if (dy) {
 			e1.x = v0->x;
 			e1.z = v0->z;
 
-			dx1dy = (v1->x - v0->x)/dy;
-			dz1dy = (v1->z - v0->z)/dy;
+			dx1dy = (v1->x - v0->x) / dy;
+			dz1dy = (v1->z - v0->z) / dy;
 
-			crop = - ystart;
-			if( crop>0 )
-			{
-				e1.x += dx1dy*crop;
-				e1.z += dz1dy*crop;
+			crop = -ystart;
+			if (crop > 0) {
+				e1.x += dx1dy * crop;
+				e1.z += dz1dy * crop;
 				ystart = 0;
 			}
-			if( yend>NAMCOS21_POLY_FRAME_HEIGHT-1 ) yend = NAMCOS21_POLY_FRAME_HEIGHT-1;
+			if (yend > NAMCOS21_POLY_FRAME_HEIGHT - 1) yend = NAMCOS21_POLY_FRAME_HEIGHT - 1;
 
-			for( y=ystart; y<yend; y++ )
-			{
-				renderscanline_flat( &e1, &e2, y, color );
+			for ( y = ystart; y < yend; y++ ) {
+				renderscanline_flat(&e1, &e2, y, color);
 
 				e2.x += dx2dy;
 				e2.z += dz2dy;
@@ -397,27 +359,24 @@ rendertri(
 
 		ystart = v1->y;
 		yend = v2->y;
-		dy = yend-ystart;
-		if( dy )
-		{
+		dy = yend - ystart;
+		if (dy) {
 			e1.x = v1->x;
 			e1.z = v1->z;
 
-			dx1dy = (v2->x - v1->x)/dy;
-			dz1dy = (v2->z - v1->z)/dy;
+			dx1dy = (v2->x - v1->x) / dy;
+			dz1dy = (v2->z - v1->z) / dy;
 
 			crop = 0 - ystart;
-			if( crop>0 )
-			{
-				e1.x += dx1dy*crop;
-				e1.z += dz1dy*crop;
+			if (crop > 0) {
+				e1.x += dx1dy * crop;
+				e1.z += dz1dy * crop;
 				ystart = 0;
 			}
-			if( yend>NAMCOS21_POLY_FRAME_HEIGHT-1 ) yend = NAMCOS21_POLY_FRAME_HEIGHT-1;
+			if (yend > NAMCOS21_POLY_FRAME_HEIGHT - 1) yend = NAMCOS21_POLY_FRAME_HEIGHT - 1;
 
-			for( y=ystart; y<yend; y++ )
-			{
-				renderscanline_flat( &e1, &e2, y, color );
+			for ( y = ystart; y < yend; y++ ) {
+				renderscanline_flat(&e1, &e2, y, color);
 
 				e2.x += dx2dy;
 				e2.z += dz2dy;
@@ -430,9 +389,9 @@ rendertri(
 } /* rendertri */
 
 void
-namcos21_DrawQuad( int sx[4], int sy[4], int zcode[4], int color )
+namcos21_DrawQuad(int sx[4], int sy[4], int zcode[4], int color)
 {
-	vertex a,b,c,d;
+	vertex a, b, c, d;
 
 	color &= 0x7fff;
 
@@ -446,21 +405,20 @@ namcos21_DrawQuad( int sx[4], int sy[4], int zcode[4], int color )
 	/* map color code to hardware pen */
 	if (namcos2_gametype == NAMCOS21_WINRUN91)
 		color = 0x4000 | (color & 0xff);
-	else switch( color>>8 )
-	{
-	case 0:
-		color = 0x4000 - 0x400 + (color&0xff) + 0x100;
-		break;
+	else switch (color >> 8) {
+		case 0 :
+			color = 0x4000 - 0x400 + (color & 0xff) + 0x100;
+			break;
 
-	case 2:
-		color = 0x4000 - 0x400 + (color&0xff) + 0x000;
-		break;
+		case 2 :
+			color = 0x4000 - 0x400 + (color & 0xff) + 0x000;
+			break;
 
-	default:
-		/* unused? */
-		printf ( "unk col=0x%04x\n", color );
-		break;
-	}
+		default :
+			/* unused? */
+			printf("unk col=0x%04x\n", color);
+			break;
+		}
 
 	a.x = sx[0];
 	a.y = sy[0];
@@ -478,6 +436,7 @@ namcos21_DrawQuad( int sx[4], int sy[4], int zcode[4], int color )
 	d.y = sy[3];
 	d.z = zcode[3];
 
-	rendertri( &a, &b, &c, color );
-	rendertri( &c, &d, &a, color );
+	rendertri(&a, &b, &c, color);
+	rendertri(&c, &d, &a, color);
 } /* namcos21_DrawQuad */
+

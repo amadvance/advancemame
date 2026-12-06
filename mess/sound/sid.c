@@ -29,10 +29,10 @@ float filterResTable[16];
 
 #define maxLogicalVoices 4
 
-static const int mix16monoMiddleIndex = 256*maxLogicalVoices/2;
-static UINT16 mix16mono[256*maxLogicalVoices];
+static const int mix16monoMiddleIndex = 256 * maxLogicalVoices / 2;
+static UINT16 mix16mono[256 * maxLogicalVoices];
 
-static UINT16 zero16bit=0;  /* either signed or unsigned */
+static UINT16 zero16bit = 0; /* either signed or unsigned */
 UINT32 splitBufferLen;
 
 void MixerInit(bool threeVoiceAmplify)
@@ -41,24 +41,21 @@ void MixerInit(bool threeVoiceAmplify)
 	UINT16 ui;
 	long ampDiv = maxLogicalVoices;
 
-	if (threeVoiceAmplify)
-	{
-		ampDiv = (maxLogicalVoices-1);
+	if (threeVoiceAmplify) {
+		ampDiv = (maxLogicalVoices - 1);
 	}
 
 	/* Mixing formulas are optimized by sample input value. */
 
-	si = (-128*maxLogicalVoices) * 256;
-	for (ui = 0; ui < sizeof(mix16mono)/sizeof(UINT16); ui++ )
-	{
-		mix16mono[ui] = (UINT16)(si/ampDiv) + zero16bit;
-		si+=256;
+	si = (-128 * maxLogicalVoices) * 256;
+	for (ui = 0; ui < sizeof(mix16mono) / sizeof(UINT16); ui++ ) {
+		mix16mono[ui] = (UINT16)(si / ampDiv) + zero16bit;
+		si += 256;
 	}
 
 }
 
-
-INLINE void syncEm(SID6581 *This)
+INLINE void syncEm(SID6581* This)
 {
 	bool sync1 = (This->optr1.modulator->cycleLenCount <= 0);
 	bool sync2 = (This->optr2.modulator->cycleLenCount <= 0);
@@ -68,8 +65,7 @@ INLINE void syncEm(SID6581 *This)
 	This->optr2.cycleLenCount--;
 	This->optr3.cycleLenCount--;
 
-	if (This->optr1.sync && sync1)
-	{
+	if (This->optr1.sync && sync1) {
 		This->optr1.cycleLenCount = 0;
 		This->optr1.outProc = &sidWaveCalcNormal;
 #if defined(DIRECT_FIXPOINT)
@@ -78,8 +74,7 @@ INLINE void syncEm(SID6581 *This)
 		This->optr1.waveStep = (This->optr1.waveStepPnt = 0);
 #endif
 	}
-	if (This->optr2.sync && sync2)
-	{
+	if (This->optr2.sync && sync2) {
 		This->optr2.cycleLenCount = 0;
 		This->optr2.outProc = &sidWaveCalcNormal;
 #if defined(DIRECT_FIXPOINT)
@@ -88,8 +83,7 @@ INLINE void syncEm(SID6581 *This)
 		This->optr2.waveStep = (This->optr2.waveStepPnt = 0);
 #endif
 	}
-	if (This->optr3.sync && sync3)
-	{
+	if (This->optr3.sync && sync3) {
 		This->optr3.cycleLenCount = 0;
 		This->optr3.outProc = &sidWaveCalcNormal;
 #if defined(DIRECT_FIXPOINT)
@@ -100,61 +94,56 @@ INLINE void syncEm(SID6581 *This)
 	}
 }
 
-
-void sidEmuFillBuffer(SID6581 *This, stream_sample_t *buffer, UINT32 bufferLen )
+void sidEmuFillBuffer(SID6581* This, stream_sample_t* buffer, UINT32 bufferLen)
 {
 /* void* fill16bitMono( SID6581 *This, void* buffer, UINT32 numberOfSamples ) */
 
-	for ( ; bufferLen > 0; bufferLen-- )
-	{
-		*buffer++ = (INT16) mix16mono[(unsigned)(mix16monoMiddleIndex
-								+(*This->optr1.outProc)(&This->optr1)
-								+(*This->optr2.outProc)(&This->optr2)
-								+(This->optr3.outProc(&This->optr3)&This->optr3_outputmask)
+	for ( ; bufferLen > 0; bufferLen-- ) {
+		*buffer++ = (INT16)mix16mono[(unsigned)(mix16monoMiddleIndex
+				+ (*This->optr1.outProc)(&This->optr1)
+				+ (*This->optr2.outProc)(&This->optr2)
+				+ (This->optr3.outProc(&This->optr3) & This->optr3_outputmask)
 /*
  * hack for digi sounds
  * does n't seam to come from a tone operator
  * ghostbusters and goldrunner everything except volume zeroed
  */
-					      +(This->masterVolume<<2)
+				+ (This->masterVolume << 2)
 /* +(*sampleEmuRout)() */
-		)];
+				)];
 		syncEm(This);
-    }
+	}
 }
 
 /* Init */
 
-
 /**
  * Reset.
  */
-bool sidEmuReset(SID6581 *This)
+bool sidEmuReset(SID6581* This)
 {
-	sidClearOperator( &This->optr1 );
-	enveEmuResetOperator( &This->optr1 );
-	sidClearOperator( &This->optr2 );
-	enveEmuResetOperator( &This->optr2 );
-	sidClearOperator( &This->optr3 );
-	enveEmuResetOperator( &This->optr3 );
-	This->optr3_outputmask = ~0;  /* on */
-
+	sidClearOperator(&This->optr1);
+	enveEmuResetOperator(&This->optr1);
+	sidClearOperator(&This->optr2);
+	enveEmuResetOperator(&This->optr2);
+	sidClearOperator(&This->optr3);
+	enveEmuResetOperator(&This->optr3);
+	This->optr3_outputmask = ~0; /* on */
 
 	This->filter.Type = (This->filter.CurType = 0);
 	This->filter.Value = 0;
 	This->filter.Dy = (This->filter.ResDy = 0);
 
-	sidEmuSet( &This->optr1 );
-	sidEmuSet( &This->optr2 );
-	sidEmuSet( &This->optr3 );
+	sidEmuSet(&This->optr1);
+	sidEmuSet(&This->optr2);
+	sidEmuSet(&This->optr3);
 
-	sidEmuSet2( &This->optr1 );
-	sidEmuSet2( &This->optr2 );
-	sidEmuSet2( &This->optr3 );
+	sidEmuSet2(&This->optr1);
+	sidEmuSet2(&This->optr2);
+	sidEmuSet2(&This->optr3);
 
 	return TRUE;
 }
-
 
 void filterTableInit(void)
 {
@@ -173,26 +162,24 @@ void filterTableInit(void)
 	float resDy;
 
 	uk = 0;
-	for ( rk = 0; rk < 0x800; rk++ )
-	{
-		filterTable[uk] = (((exp(rk/0x800*log(400.0))/60.0)+0.05)
-			*filterRefFreq) / options.samplerate;
-		if ( filterTable[uk] < yMin )
+	for ( rk = 0; rk < 0x800; rk++ ) {
+		filterTable[uk] = (((exp(rk / 0x800 * log(400.0)) / 60.0) + 0.05)
+			* filterRefFreq) / options.samplerate;
+		if (filterTable[uk] < yMin)
 			filterTable[uk] = yMin;
-		if ( filterTable[uk] > yMax )
+		if (filterTable[uk] > yMax)
 			filterTable[uk] = yMax;
 		uk++;
 	}
 
 	yMax = 0.22;
-	yMin = 0.05;  /* less for some R1/R4 chips */
-	yAdd = (yMax-yMin)/2048.0;
+	yMin = 0.05; /* less for some R1/R4 chips */
+	yAdd = (yMax - yMin) / 2048.0;
 	yTmp = yMin;
 	uk = 0;
 	/* Some C++ compilers still have non-local scope! */
-	for ( rk2 = 0; rk2 < 0x800; rk2++ )
-	{
-		bandPassParam[uk] = (yTmp*filterRefFreq) / options.samplerate;
+	for ( rk2 = 0; rk2 < 0x800; rk2++ ) {
+		bandPassParam[uk] = (yTmp * filterRefFreq) / options.samplerate;
 		yTmp += yAdd;
 		uk++;
 	}
@@ -200,20 +187,19 @@ void filterTableInit(void)
 	resDyMax = 1.0;
 	resDyMin = 2.0;
 	resDy = resDyMin;
-	for ( uk = 0; uk < 16; uk++ )
-	{
+	for ( uk = 0; uk < 16; uk++ ) {
 		filterResTable[uk] = resDy;
-		resDy -= (( resDyMin - resDyMax ) / 15 );
+		resDy -= ((resDyMin - resDyMax) / 15);
 	}
 	filterResTable[0] = resDyMin;
 	filterResTable[15] = resDyMax;
 }
 
-void sid6581_init (SID6581 *This)
+void sid6581_init(SID6581* This)
 {
-	This->optr1.sid=This;
-	This->optr2.sid=This;
-	This->optr3.sid=This;
+	This->optr1.sid = This;
+	This->optr2.sid = This;
+	This->optr3.sid = This;
 
 	This->optr1.modulator = &This->optr3;
 	This->optr3.carrier = &This->optr1;
@@ -227,10 +213,8 @@ void sid6581_init (SID6581 *This)
 	This->optr2.carrier = &This->optr3;
 	This->optr3.filtVoiceMask = 4;
 
-
-
 	This->PCMsid = (UINT32)(This->PCMfreq * (16777216.0 / This->clock));
-	This->PCMsidNoise = (UINT32)((This->clock*256.0)/This->PCMfreq);
+	This->PCMsidNoise = (UINT32)((This->clock * 256.0) / This->PCMfreq);
 
 	This->filter.Enabled = TRUE;
 
@@ -246,120 +230,116 @@ void sid6581_init (SID6581 *This)
 	sidEmuReset(This);
 }
 
-void sid6581_port_w (SID6581 *This, int offset, int data)
+void sid6581_port_w(SID6581* This, int offset, int data)
 {
-    DBG_LOG (1, "sid6581 write", ("offset %.2x value %.2x\n", offset, data));
-    offset &= 0x1f;
+	DBG_LOG(1, "sid6581 write", ("offset %.2x value %.2x\n", offset, data));
+	offset &= 0x1f;
 
-    switch (offset)
-    {
-    case 0x19: case 0x1a: case 0x1b: case 0x1c:
-    case 0x1d:
-    case 0x1e:
-    case 0x1f:
-	break;
-    case 0x15: case 0x16: case 0x17: 
-    case 0x18:
-	stream_update(This->mixer_channel,0);
-	This->reg[offset] = data;
-	This->masterVolume = ( This->reg[0x18] & 15 );
-	This->masterVolumeAmplIndex = This->masterVolume << 8;	    
+	switch (offset) {
+	case 0x19 : case 0x1a : case 0x1b : case 0x1c :
+	case 0x1d :
+	case 0x1e :
+	case 0x1f :
+		break;
+	case 0x15 : case 0x16 : case 0x17 :
+	case 0x18 :
+		stream_update(This->mixer_channel, 0);
+		This->reg[offset] = data;
+		This->masterVolume = (This->reg[0x18] & 15);
+		This->masterVolumeAmplIndex = This->masterVolume << 8;
 
-	if ((This->reg[0x18]&0x80) &&
-	    ((This->reg[0x17]&This->optr3.filtVoiceMask)==0))
-	    This->optr3_outputmask = 0;     /* off */
-	else
-	    This->optr3_outputmask = ~0;  /* on */
-	
-	This->filter.Type = This->reg[0x18] & 0x70;
-	if (This->filter.Type != This->filter.CurType)
-	{
-	    This->filter.CurType = This->filter.Type;
-	    This->optr1.filtLow = (This->optr1.filtRef = 0);
-	    This->optr2.filtLow = (This->optr2.filtRef = 0);
-	    This->optr3.filtLow = (This->optr3.filtRef = 0);
+		if ((This->reg[0x18] & 0x80) &&
+			((This->reg[0x17] & This->optr3.filtVoiceMask) == 0))
+			This->optr3_outputmask = 0; /* off */
+		else
+			This->optr3_outputmask = ~0; /* on */
+
+		This->filter.Type = This->reg[0x18] & 0x70;
+		if (This->filter.Type != This->filter.CurType) {
+			This->filter.CurType = This->filter.Type;
+			This->optr1.filtLow = (This->optr1.filtRef = 0);
+			This->optr2.filtLow = (This->optr2.filtRef = 0);
+			This->optr3.filtLow = (This->optr3.filtRef = 0);
+		}
+		if (This->filter.Enabled) {
+			This->filter.Value = 0x7ff & ((This->reg[0x15] & 7) | ((UINT16)This->reg[0x16] << 3));
+			if (This->filter.Type == 0x20)
+				This->filter.Dy = bandPassParam[This->filter.Value];
+			else
+				This->filter.Dy = lowPassParam[This->filter.Value];
+			This->filter.ResDy = filterResTable[This->reg[0x17] >> 4] - This->filter.Dy;
+			if (This->filter.ResDy < 1.0)
+				This->filter.ResDy = 1.0;
+		}
+
+		sidEmuSet(&This->optr1);
+		sidEmuSet(&This->optr3);
+		sidEmuSet(&This->optr2);
+
+		/* relies on sidEmuSet also for other channels! */
+		sidEmuSet2(&This->optr1);
+		sidEmuSet2(&This->optr2);
+		sidEmuSet2(&This->optr3);
+
+		break;
+	default :
+		stream_update(This->mixer_channel, 0);
+		This->reg[offset] = data;
+
+		if (offset < 7) {
+			This->optr1.reg[offset] = data;
+		} else if (offset < 14) {
+			This->optr2.reg[offset - 7] = data;
+		} else if (offset < 21) {
+			This->optr3.reg[offset - 14] = data;
+		}
+
+		sidEmuSet(&This->optr1);
+		sidEmuSet(&This->optr3);
+		sidEmuSet(&This->optr2);
+
+		/* relies on sidEmuSet also for other channels! */
+		sidEmuSet2(&This->optr1);
+		sidEmuSet2(&This->optr2);
+		sidEmuSet2(&This->optr3);
 	}
-	if ( This->filter.Enabled )
-	{
-	    This->filter.Value = 0x7ff & ( (This->reg[0x15]&7) | ( (UINT16)This->reg[0x16] << 3 ));
-	    if (This->filter.Type == 0x20)
-		This->filter.Dy = bandPassParam[This->filter.Value];
-	    else
-		This->filter.Dy = lowPassParam[This->filter.Value];
-	    This->filter.ResDy = filterResTable[This->reg[0x17] >> 4] - This->filter.Dy;
-	    if ( This->filter.ResDy < 1.0 )
-		This->filter.ResDy = 1.0;
-	}
-
-	sidEmuSet( &This->optr1 );
-	sidEmuSet( &This->optr3 );	
-	sidEmuSet( &This->optr2 );
-
-	/* relies on sidEmuSet also for other channels! */
-	sidEmuSet2( &This->optr1 );
-	sidEmuSet2( &This->optr2 );
-	sidEmuSet2( &This->optr3 );
-
-	break;
-    default:
-	stream_update(This->mixer_channel,0);
-	This->reg[offset] = data;
-	
-	if (offset<7) {
-	    This->optr1.reg[offset] = data;
-	} else if (offset<14) {
-	    This->optr2.reg[offset-7] = data;
-	} else if (offset<21) {
-	    This->optr3.reg[offset-14] = data;
-	}
-
-	sidEmuSet( &This->optr1 );
-	sidEmuSet( &This->optr3 );	
-	sidEmuSet( &This->optr2 );
-
-	/* relies on sidEmuSet also for other channels! */
-	sidEmuSet2( &This->optr1 );
-	sidEmuSet2( &This->optr2 );
-	sidEmuSet2( &This->optr3 );
-    }
 }
 
-int sid6581_port_r (SID6581 *This, int offset)
+int sid6581_port_r(SID6581* This, int offset)
 {
-    int data;
+	int data;
 /* SIDPLAY reads last written at a sid address value */
-    offset &= 0x1f;
-    switch (offset)
-    {
-    case 0x1d:
-    case 0x1e:
-    case 0x1f:
-	data=0xff;
-	break;
-    case 0x19:						   /* paddle 1 */
-	if (This->ad_read != NULL)
-	    data=This->ad_read (0);
-	else
-	    data=0;
-	break;
-    case 0x1a:						   /* paddle 2 */
-	if (This->ad_read != NULL)
-	    data=This->ad_read (1);
-	else
-	    data=0;
-	break;
-    case 0x1b:
-	stream_update(This->mixer_channel,0);
-	data = This->optr3.output;
-	break;
-    case 0x1c:
-	stream_update(This->mixer_channel,0);
-	data = This->optr3.enveVol;
-	break;
-    default:
-	data=This->reg[offset];
-    }
-    DBG_LOG (1, "sid6581 read", ("offset %.2x value %.2x\n", offset, data));
-    return data;
+	offset &= 0x1f;
+	switch (offset) {
+	case 0x1d :
+	case 0x1e :
+	case 0x1f :
+		data = 0xff;
+		break;
+	case 0x19 : /* paddle 1 */
+		if (This->ad_read != NULL)
+			data = This->ad_read(0);
+		else
+			data = 0;
+		break;
+	case 0x1a : /* paddle 2 */
+		if (This->ad_read != NULL)
+			data = This->ad_read(1);
+		else
+			data = 0;
+		break;
+	case 0x1b :
+		stream_update(This->mixer_channel, 0);
+		data = This->optr3.output;
+		break;
+	case 0x1c :
+		stream_update(This->mixer_channel, 0);
+		data = This->optr3.enveVol;
+		break;
+	default :
+		data = This->reg[offset];
+	}
+	DBG_LOG(1, "sid6581 read", ("offset %.2x value %.2x\n", offset, data));
+	return data;
 }
 

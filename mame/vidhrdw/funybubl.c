@@ -6,49 +6,43 @@
  * todo - convert to tilemap
  */
 
-
 #include "driver.h"
 
 UINT8* funybubl_banked_videoram;
-UINT8 *funybubl_paletteram;
+UINT8* funybubl_paletteram;
 
-
-WRITE8_HANDLER ( funybubl_paldatawrite )
+WRITE8_HANDLER(funybubl_paldatawrite)
 {
-	int colchanged ;
+	int colchanged;
 
 	UINT32 coldat;
-	int r,g,b;
+	int r, g, b;
 
 	funybubl_paletteram[offset] = data;
 
 	colchanged = offset >> 2;
 
-	coldat = funybubl_paletteram[colchanged*4] | (funybubl_paletteram[colchanged*4+1] << 8) | (funybubl_paletteram[colchanged*4+2] << 16) | (funybubl_paletteram[colchanged*4+3] << 24);
+	coldat = funybubl_paletteram[colchanged * 4] | (funybubl_paletteram[colchanged * 4 + 1] << 8) | (funybubl_paletteram[colchanged * 4 + 2] << 16) | (funybubl_paletteram[colchanged * 4 + 3] << 24);
 
 	g = coldat & 0x003f;
 	b = (coldat >> 6) & 0x3f;
 	r = (coldat >> 12) & 0x3f;
 
-	palette_set_color(colchanged,r<<2,g<<2,b<<2);
+	palette_set_color(colchanged, r << 2, g << 2, b << 2);
 }
-
 
 VIDEO_START(funybubl)
 {
 	return 0;
 }
 
-static void funybubl_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect )
+static void funybubl_drawsprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 
+	UINT8* source = &funybubl_banked_videoram[0x2000 - 0x20];
+	UINT8* finish = source - 0x1000;
 
-	UINT8 *source = &funybubl_banked_videoram[0x2000-0x20];
-	UINT8 *finish = source - 0x1000;
-
-
-	while( source>finish )
-	{
+	while (source > finish) {
 		int xpos, ypos, tile;
 
 		/*
@@ -59,41 +53,40 @@ static void funybubl_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect
 		 */
 		ypos = source[2];
 		xpos = source[3];
-		tile =  source[0] | ( (source[1] & 0x0f) <<8);
+		tile = source[0] | ((source[1] & 0x0f) << 8);
 		if (source[1] & 0x80) tile += 0x1000;
-		if (source[1] & 0x20) {	if (xpos < 0xe0) xpos += 0x100; }
+		if (source[1] & 0x20) {
+			if (xpos < 0xe0) xpos += 0x100;
+		}
 		/* bits 0x40 and 0x10 not used?... */
 
-		drawgfx(bitmap,Machine->gfx[1],tile,0,0,0,xpos,ypos,cliprect,TRANSPARENCY_PEN,255);
+		drawgfx(bitmap, Machine->gfx[1], tile, 0, 0, 0, xpos, ypos, cliprect, TRANSPARENCY_PEN, 255);
 
 		source -= 0x20;
 	}
 
 }
 
-
 VIDEO_UPDATE(funybubl)
 {
-	int x,y, offs;
+	int x, y, offs;
 
 	offs = 0;
 
 	fillbitmap(bitmap, get_black_pen(), cliprect);
 
-
 	/* tilemap .. convert it .. banking makes it slightly more annoying but still easy */
-	for (y = 0; y < 32; y++)
-	{
-		for (x = 0; x< 64; x++)
-		{
+	for (y = 0; y < 32; y++) {
+		for (x = 0; x < 64; x++) {
 			int data;
 
-			data = funybubl_banked_videoram[offs] | (funybubl_banked_videoram[offs+1] << 8);
-			drawgfx(bitmap,Machine->gfx[0],data&0x7fff,(data&0x8000)?2:1,0,0,x*8,y*8,cliprect,TRANSPARENCY_PEN,0);
-			offs+=2;
+			data = funybubl_banked_videoram[offs] | (funybubl_banked_videoram[offs + 1] << 8);
+			drawgfx(bitmap, Machine->gfx[0], data & 0x7fff, (data & 0x8000) ? 2 : 1, 0, 0, x * 8, y * 8, cliprect, TRANSPARENCY_PEN, 0);
+			offs += 2;
 		}
 	}
 
-	funybubl_drawsprites(bitmap,cliprect);
+	funybubl_drawsprites(bitmap, cliprect);
 
 }
+

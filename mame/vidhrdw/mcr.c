@@ -7,12 +7,10 @@
 #include "driver.h"
 #include "mcr.h"
 
-
 INT8 mcr12_sprite_xoffs;
 INT8 mcr12_sprite_xoffs_flip;
 
-static tilemap *bg_tilemap;
-
+static tilemap* bg_tilemap;
 
 /**
  * The 90009 board uses 1 byte per tile:
@@ -27,7 +25,6 @@ static void mcr_90009_get_tile_info(int tile_index)
 	/* sprite color base is constant 0x10 */
 	tile_info.priority = 1;
 }
-
 
 /**
  * The 90010 board uses 2 adjacent bytes per tile:
@@ -53,7 +50,6 @@ static void mcr_90010_get_tile_info(int tile_index)
 	tile_info.priority = (data >> 14) & 3;
 }
 
-
 /**
  * The 91490 board uses 2 adjacent bytes per tile:
  *
@@ -78,35 +74,30 @@ static void mcr_91490_get_tile_info(int tile_index)
 	tile_info.priority = (data >> 14) & 3;
 }
 
-
-
-VIDEO_START( mcr )
+VIDEO_START(mcr)
 {
 	/* the tilemap callback is based on the CPU board */
-	switch (mcr_cpu_board)
-	{
-		case 90009:
-			bg_tilemap = tilemap_create(mcr_90009_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 16,16, 32,30);
-			break;
+	switch (mcr_cpu_board) {
+	case 90009 :
+		bg_tilemap = tilemap_create(mcr_90009_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 16, 16, 32, 30);
+		break;
 
-		case 90010:
-			bg_tilemap = tilemap_create(mcr_90010_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 16,16, 32,30);
-			break;
+	case 90010 :
+		bg_tilemap = tilemap_create(mcr_90010_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 16, 16, 32, 30);
+		break;
 
-		case 91475:
-			bg_tilemap = tilemap_create(mcr_90010_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 16,16, 32,30);
-			break;
+	case 91475 :
+		bg_tilemap = tilemap_create(mcr_90010_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 16, 16, 32, 30);
+		break;
 
-		case 91490:
-			bg_tilemap = tilemap_create(mcr_91490_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 16,16, 32,30);
-			break;
+	case 91490 :
+		bg_tilemap = tilemap_create(mcr_91490_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 16, 16, 32, 30);
+		break;
 	}
 	if (!bg_tilemap)
 		return 1;
 	return 0;
 }
-
-
 
 static void mcr_set_color(int index, int data)
 {
@@ -123,7 +114,6 @@ static void mcr_set_color(int index, int data)
 	/* set the color */
 	palette_set_color(index, r, g, b);
 }
-
 
 static void journey_set_color(int index, int data)
 {
@@ -142,8 +132,7 @@ static void journey_set_color(int index, int data)
 
 	/* if this is an odd entry in the upper palette bank, the hardware */
 	/* hard-codes a low 1 bit -- this is used for better grayscales */
-	if ((index & 0x31) == 0x31)
-	{
+	if ((index & 0x31) == 0x31) {
 		r |= 0x11;
 		g |= 0x11;
 		b |= 0x11;
@@ -153,31 +142,26 @@ static void journey_set_color(int index, int data)
 	palette_set_color(index + 64, r, g, b);
 }
 
-
-WRITE8_HANDLER( mcr_91490_paletteram_w )
+WRITE8_HANDLER(mcr_91490_paletteram_w)
 {
 	paletteram[offset] = data;
 	offset &= 0x7f;
 	mcr_set_color((offset / 2) & 0x3f, data | ((offset & 1) << 8));
 }
 
-
-
-WRITE8_HANDLER( mcr_90009_videoram_w )
+WRITE8_HANDLER(mcr_90009_videoram_w)
 {
 	videoram[offset] = data;
 	tilemap_mark_tile_dirty(bg_tilemap, offset);
 }
 
-
-WRITE8_HANDLER( mcr_90010_videoram_w )
+WRITE8_HANDLER(mcr_90010_videoram_w)
 {
 	videoram[offset] = data;
 	tilemap_mark_tile_dirty(bg_tilemap, offset / 2);
 
 	/* palette RAM is mapped into the upper 0x80 bytes here */
-	if ((offset & 0x780) == 0x780)
-	{
+	if ((offset & 0x780) == 0x780) {
 		if (mcr_cpu_board != 91475)
 			mcr_set_color((offset / 2) & 0x3f, data | ((offset & 1) << 8));
 		else
@@ -185,15 +169,14 @@ WRITE8_HANDLER( mcr_90010_videoram_w )
 	}
 }
 
-
-READ8_HANDLER( twotiger_videoram_r )
+READ8_HANDLER(twotiger_videoram_r)
 {
 	/* Two Tigers swizzles the address bits on videoram */
 	int effoffs = ((offset << 1) & 0x7fe) | ((offset >> 10) & 1);
 	return videoram[effoffs];
 }
 
-WRITE8_HANDLER( twotiger_videoram_w )
+WRITE8_HANDLER(twotiger_videoram_w)
 {
 	/* Two Tigers swizzles the address bits on videoram */
 	int effoffs = ((offset << 1) & 0x7fe) | ((offset >> 10) & 1);
@@ -206,14 +189,11 @@ WRITE8_HANDLER( twotiger_videoram_w )
 		mcr_set_color(((offset & 0x400) >> 5) | ((offset >> 1) & 0x1f), data | ((offset & 1) << 8));
 }
 
-
-WRITE8_HANDLER( mcr_91490_videoram_w )
+WRITE8_HANDLER(mcr_91490_videoram_w)
 {
 	videoram[offset] = data;
 	tilemap_mark_tile_dirty(bg_tilemap, offset / 2);
 }
-
-
 
 /**
  * 91399 Video Gen sprite renderer
@@ -222,14 +202,13 @@ WRITE8_HANDLER( mcr_91490_videoram_w )
  *     90009 CPU -> fixed palette @ 1
  *     90010 CPU -> palette specified by tiles
  */
-static void render_sprites_91399(mame_bitmap *bitmap, const rectangle *cliprect)
+static void render_sprites_91399(mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	const gfx_element *gfx = Machine->gfx[1];
+	const gfx_element* gfx = Machine->gfx[1];
 	int offs;
 
 	/* render the sprites into the bitmap, ORing together */
-	for (offs = 0; offs < spriteram_size; offs += 4)
-	{
+	for (offs = 0; offs < spriteram_size; offs += 4) {
 		int code, x, y, sx, sy, hflip, vflip;
 
 		/* extract the bits of information */
@@ -240,14 +219,12 @@ static void render_sprites_91399(mame_bitmap *bitmap, const rectangle *cliprect)
 		sy = (240 - spriteram[offs]) * 2;
 
 		/* apply cocktail mode */
-		if (mcr_cocktail_flip)
-		{
+		if (mcr_cocktail_flip) {
 			hflip ^= 31;
 			vflip ^= 31;
 			sx = 466 - sx + mcr12_sprite_xoffs_flip;
 			sy = 450 - sy;
-		}
-		else
+		} else
 			sx += mcr12_sprite_xoffs;
 
 		/* clamp within 512 */
@@ -256,15 +233,13 @@ static void render_sprites_91399(mame_bitmap *bitmap, const rectangle *cliprect)
 
 		/* loop over lines in the sprite */
 		for (y = 0; y < 32; y++, sy = (sy + 1) & 0x1ff)
-			if (sy >= cliprect->min_y && sy <= cliprect->max_y)
-			{
-				UINT8 *src = gfx->gfxdata + gfx->char_modulo * code + gfx->line_modulo * (y ^ vflip);
-				UINT16 *dst = (UINT16 *)bitmap->line[sy];
-				UINT8 *pri = priority_bitmap->line[sy];
+			if (sy >= cliprect->min_y && sy <= cliprect->max_y) {
+				UINT8* src = gfx->gfxdata + gfx->char_modulo * code + gfx->line_modulo * (y ^ vflip);
+				UINT16* dst = (UINT16*)bitmap->line[sy];
+				UINT8* pri = priority_bitmap->line[sy];
 
 				/* loop over columns */
-				for (x = 0; x < 32; x++)
-				{
+				for (x = 0; x < 32; x++) {
 					int tx = (sx + x) & 0x1ff;
 					int pix = pri[tx] | src[x ^ hflip];
 
@@ -279,8 +254,6 @@ static void render_sprites_91399(mame_bitmap *bitmap, const rectangle *cliprect)
 	}
 }
 
-
-
 /**
  * 91464 Super Video Gen sprite renderer
  *
@@ -290,14 +263,13 @@ static void render_sprites_91399(mame_bitmap *bitmap, const rectangle *cliprect)
  *     91490 CPU -> palette specified by sprite board or by tiles (select via jumpers)
  *     91721 CPU -> palette specified by sprite board
  */
-static void render_sprites_91464(mame_bitmap *bitmap, const rectangle *cliprect, int primask, int sprmask, int colormask)
+static void render_sprites_91464(mame_bitmap* bitmap, const rectangle* cliprect, int primask, int sprmask, int colormask)
 {
-	const gfx_element *gfx = Machine->gfx[1];
+	const gfx_element* gfx = Machine->gfx[1];
 	int offs;
 
 	/* render the sprites into the bitmap, working from topmost to bottommost */
-	for (offs = spriteram_size - 4; offs >= 0; offs -= 4)
-	{
+	for (offs = spriteram_size - 4; offs >= 0; offs -= 4) {
 		int code, color, x, y, sx, sy, hflip, vflip;
 
 		/* extract the bits of information */
@@ -309,8 +281,7 @@ static void render_sprites_91464(mame_bitmap *bitmap, const rectangle *cliprect,
 		sy = (241 - spriteram[offs]) * 2;
 
 		/* apply cocktail mode */
-		if (mcr_cocktail_flip)
-		{
+		if (mcr_cocktail_flip) {
 			hflip ^= 31;
 			vflip ^= 31;
 			sx = 480 - sx;
@@ -323,25 +294,21 @@ static void render_sprites_91464(mame_bitmap *bitmap, const rectangle *cliprect,
 
 		/* loop over lines in the sprite */
 		for (y = 0; y < 32; y++, sy = (sy + 1) & 0x1ff)
-			if (sy >= cliprect->min_y && sy <= cliprect->max_y)
-			{
-				UINT8 *src = gfx->gfxdata + gfx->char_modulo * code + gfx->line_modulo * (y ^ vflip);
-				UINT16 *dst = (UINT16 *)bitmap->line[sy];
-				UINT8 *pri = priority_bitmap->line[sy];
+			if (sy >= cliprect->min_y && sy <= cliprect->max_y) {
+				UINT8* src = gfx->gfxdata + gfx->char_modulo * code + gfx->line_modulo * (y ^ vflip);
+				UINT16* dst = (UINT16*)bitmap->line[sy];
+				UINT8* pri = priority_bitmap->line[sy];
 
 				/* loop over columns */
-				for (x = 0; x < 32; x++)
-				{
+				for (x = 0; x < 32; x++) {
 					int tx = (sx + x) & 0x1ff;
 					int pix = pri[tx];
-					if (pix != 0xff)
-					{
+					if (pix != 0xff) {
 						/* compute the final value */
 						pix = (pix & primask) | color | src[x ^ hflip];
 
 						/* if non-zero, draw */
-						if (pix & 0x0f)
-						{
+						if (pix & 0x0f) {
 							/* mark this pixel so we don't draw there again */
 							pri[tx] = 0xff;
 
@@ -355,9 +322,7 @@ static void render_sprites_91464(mame_bitmap *bitmap, const rectangle *cliprect,
 	}
 }
 
-
-
-VIDEO_UPDATE( mcr )
+VIDEO_UPDATE(mcr)
 {
 	/* update the flip state */
 	tilemap_set_flip(bg_tilemap, mcr_cocktail_flip ? (TILEMAP_FLIPX | TILEMAP_FLIPY) : 0);
@@ -370,21 +335,21 @@ VIDEO_UPDATE( mcr )
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 3, 0x30);
 
 	/* update the sprites and render them */
-	switch (mcr_sprite_board)
-	{
-		case 91399:
-			render_sprites_91399(bitmap, cliprect);
-			break;
+	switch (mcr_sprite_board) {
+	case 91399 :
+		render_sprites_91399(bitmap, cliprect);
+		break;
 
-		case 91464:
-			if (mcr_cpu_board == 91442)
-				render_sprites_91464(bitmap, cliprect, 0x00, 0x30, 0x00);
-			else if (mcr_cpu_board == 91475)
-				render_sprites_91464(bitmap, cliprect, 0x00, 0x30, 0x40);
-			else if (mcr_cpu_board == 91490)
-				render_sprites_91464(bitmap, cliprect, 0x00, 0x30, 0x00);
-			else if (mcr_cpu_board == 91721)
-				render_sprites_91464(bitmap, cliprect, 0x00, 0x30, 0x00);
-			break;
+	case 91464 :
+		if (mcr_cpu_board == 91442)
+			render_sprites_91464(bitmap, cliprect, 0x00, 0x30, 0x00);
+		else if (mcr_cpu_board == 91475)
+			render_sprites_91464(bitmap, cliprect, 0x00, 0x30, 0x40);
+		else if (mcr_cpu_board == 91490)
+			render_sprites_91464(bitmap, cliprect, 0x00, 0x30, 0x00);
+		else if (mcr_cpu_board == 91721)
+			render_sprites_91464(bitmap, cliprect, 0x00, 0x30, 0x00);
+		break;
 	}
 }
+

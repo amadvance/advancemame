@@ -37,9 +37,11 @@
 
 #include "videodrv.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 typedef struct svgaline_video_mode_struct {
 	unsigned index; /**< Mode index. */
@@ -84,9 +86,11 @@ adv_error svgaline_load(adv_conf* context);
  */
 extern adv_video_driver video_svgaline_driver;
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

@@ -10,17 +10,16 @@
 
 enum { HMCS42_FAMILY, HMCS43_FAMILY, HMCS44_FAMILY, HMCS45_FAMILY, HMCS46_FAMILY, HMCS47_FAMILY };
 
-static struct
-{
+static struct {
 	UINT16 stack[4], op, prev_op, pc, prev_pc, d;
 	UINT8 i, pc_upper, a, b, x, spx, y, spy, s, c;
 	UINT8 prescaler, block_int, tc, cf, ie, iri, irt, iflag[2], tf, int_line[2], r[8];
 	int icount, eint_line, halt;
 } mcu;
 static UINT8 internal_ram[0x100], external_ram[0x400];
-static UINT8 *firmware;
+static UINT8* firmware;
 static int bus;
-static mame_timer *execution_timer;
+static mame_timer* execution_timer;
 
 /**
  * The upper RAM files mirror their sixteen physical nibbles.
@@ -51,8 +50,7 @@ static void update_external_ram(void)
 	 * WR is a level, not a strobe.  Address and data changes can each
 	 * complete a write while the controller owns the shared bus.
 	 */
-	if (bus && (mcu.d & 0x0c) == 0x0c)
-	{
+	if (bus && (mcu.d & 0x0c) == 0x0c) {
 		int address = ((mcu.d << 8) & 0x300) | (mcu.r[2] << 4) | mcu.r[3];
 		external_ram[address] = (mcu.r[0] << 4) | mcu.r[1];
 	}
@@ -62,8 +60,7 @@ static UINT8 read_r(UINT8 index)
 {
 	UINT8 input = 15;
 	index &= 7;
-	if (index < 2)
-	{
+	if (index < 2) {
 		int address = ((mcu.d << 8) & 0x300) | (mcu.r[2] << 4) | mcu.r[3];
 		input = bus && !(mcu.d & 4) ? external_ram[address] : 0;
 		if (!index) input >>= 4;
@@ -74,8 +71,7 @@ static UINT8 read_r(UINT8 index)
 static void write_r(UINT8 index, UINT8 data)
 {
 	index &= 7;
-	if (index < 6)
-	{
+	if (index < 6) {
 		mcu.r[index] = data & 15;
 		update_external_ram();
 	}
@@ -201,14 +197,14 @@ static void ram_w(UINT8 data)
 static void pop_stack(void)
 {
 	mcu.pc = mcu.stack[0] & 0x7ff;
-	for (int i = 0; i < 4-1; i++)
-		mcu.stack[i] = mcu.stack[i+1];
+	for (int i = 0; i < 4 - 1; i++)
+		mcu.stack[i] = mcu.stack[i + 1];
 }
 
 static void push_stack(void)
 {
-	for (int i = 4-1; i >= 1; i--)
-		mcu.stack[i] = mcu.stack[i-1];
+	for (int i = 4 - 1; i >= 1; i--)
+		mcu.stack[i] = mcu.stack[i - 1];
 	mcu.stack[0] = mcu.pc;
 }
 
@@ -321,14 +317,12 @@ static void op_syy(void)
 static void op_xsp(void)
 {
 
-	if (mcu.op & 1)
-	{
+	if (mcu.op & 1) {
 		UINT8 old_x = mcu.x;
 		mcu.x = mcu.spx;
 		mcu.spx = old_x;
 	}
-	if (mcu.op & 2)
-	{
+	if (mcu.op & 2) {
 		UINT8 old_y = mcu.y;
 		mcu.y = mcu.spy;
 		mcu.spy = old_y;
@@ -453,8 +447,7 @@ static void op_am(void)
 static void op_daa(void)
 {
 
-	if (mcu.c || mcu.a > 9)
-	{
+	if (mcu.c || mcu.a > 9) {
 		mcu.a = (mcu.a + 6) & 0xf;
 		mcu.c = 1;
 	}
@@ -463,8 +456,7 @@ static void op_daa(void)
 static void op_das(void)
 {
 
-	if (!mcu.c || mcu.a > 9)
-	{
+	if (!mcu.c || mcu.a > 9) {
 		mcu.a = (mcu.a + 10) & 0xf;
 		mcu.c = 0;
 	}
@@ -594,28 +586,24 @@ static void op_br(void)
 static void op_cal(void)
 {
 
-	if (mcu.s)
-	{
+	if (mcu.s) {
 		mcu.block_int = 1;
 		push_stack();
 		mcu.pc = mcu.op & 0x3f;
-	}
-	else
+	} else
 		mcu.s = 1;
 }
 
 static void op_lpu(void)
 {
 
-	if (mcu.s)
-	{
+	if (mcu.s) {
 		mcu.block_int = 1;
 		mcu.pc_upper = mcu.op & 0x1f;
 
 		if (HMCS44_FAMILY == HMCS46_FAMILY || HMCS44_FAMILY == HMCS47_FAMILY)
 			mcu.pc_upper |= ~mcu.r[7] << 5 & 0x20;
-	}
-	else
+	} else
 		mcu.op |= 0x400;
 }
 
@@ -811,16 +799,14 @@ static void op_p(void)
 	UINT16 address = mcu.a | mcu.b << 4 | mcu.c << 8 | (mcu.op & 7) << 9 | (mcu.pc & ~0x3f);
 	UINT16 data = rom_read(address & 0xfff);
 
-	if (data & 0x100)
-	{
+	if (data & 0x100) {
 
-		mcu.a = BITSWAP8(data,7,6,5,4,0,1,2,3) & 0xf;
+		mcu.a = BITSWAP8(data, 7, 6, 5, 4, 0, 1, 2, 3) & 0xf;
 		mcu.b = data >> 4 & 0xf;
 	}
-	if (data & 0x200)
-	{
+	if (data & 0x200) {
 
-		data = BITSWAP8(data,0,1,2,3,4,5,6,7);
+		data = BITSWAP8(data, 0, 1, 2, 3, 4, 5, 6, 7);
 		write_r(2, data & 0xf);
 		write_r(3, data >> 4 & 0xf);
 	}
@@ -830,8 +816,7 @@ static void clock_timer(void)
 
 	mcu.tc = (mcu.tc + 1) & 0xf;
 
-	if (mcu.tc == 0 && !mcu.tf)
-	{
+	if (mcu.tc == 0 && !mcu.tf) {
 		mcu.irt = 1;
 		mcu.tf = 1;
 	}
@@ -867,8 +852,6 @@ static void take_interrupt(void)
 	push_stack();
 	mcu.ie = 0;
 
-
-
 	mcu.pc = 0x3f | (mcu.iri ? 0x40 : 0);
 	if (mcu.iri)
 		mcu.iri = 0;
@@ -883,8 +866,7 @@ static void execute_set_input(int line, int state)
 {
 	state = state ? 1 : 0;
 
-	if (line == 2 && state != mcu.halt)
-	{
+	if (line == 2 && state != mcu.halt) {
 		mcu.halt = state;
 		return;
 	}
@@ -892,10 +874,8 @@ static void execute_set_input(int line, int state)
 	if (line != 0 && line != 1)
 		return;
 
-	if (state && !mcu.int_line[line])
-	{
-		if (!mcu.iflag[line])
-		{
+	if (state && !mcu.int_line[line]) {
+		if (!mcu.iflag[line]) {
 			mcu.eint_line = line;
 			mcu.iri = 1;
 			mcu.iflag[line] = 1;
@@ -910,15 +890,13 @@ static void execute_set_input(int line, int state)
 static void execute_run(void)
 {
 
-	if (mcu.halt)
-	{
+	if (mcu.halt) {
 
 		mcu.icount = 0;
 		return;
 	}
 
-	while (mcu.icount > 0)
-	{
+	while (mcu.icount > 0) {
 
 		if ((mcu.prev_op & 0x7e0) == 0x340)
 			mcu.pc = ((mcu.pc_upper << 6) | (mcu.pc & 0x3f)) & 0x7ff;
@@ -930,118 +908,114 @@ static void execute_run(void)
 			take_interrupt();
 		mcu.block_int = 0;
 
-
 		mcu.op = rom_read(mcu.pc) & 0x3ff;
-		mcu.i = BITSWAP8(mcu.op,7,6,5,4,0,1,2,3) & 0xf;
+		mcu.i = BITSWAP8(mcu.op, 7, 6, 5, 4, 0, 1, 2, 3) & 0xf;
 		increment_pc();
 		cycle();
 
-		switch (mcu.op & 0x3f0)
-		{
-			case 0x1c0: case 0x1d0: case 0x1e0: case 0x1f0: op_br(); break;
-			case 0x3c0: case 0x3d0: case 0x3e0: case 0x3f0: op_cal(); break;
-			case 0x340: case 0x350: op_lpu(); break;
+		switch (mcu.op & 0x3f0) {
+		case 0x1c0 : case 0x1d0 : case 0x1e0 : case 0x1f0 : op_br(); break;
+		case 0x3c0 : case 0x3d0 : case 0x3e0 : case 0x3f0 : op_cal(); break;
+		case 0x340 : case 0x350 : op_lpu(); break;
 
-			case 0x010: op_lmiiy(); break;
-			case 0x070: op_lai(); break;
-			case 0x080: op_ai(); break;
-			case 0x0f0: op_xamr(); break;
-			case 0x140: op_lxi(); break;
-			case 0x150: op_lyi(); break;
-			case 0x160: op_lbi(); break;
-			case 0x170: op_lti(); break;
-			case 0x210: op_mnei(); break;
-			case 0x270: op_alei(); break;
-			case 0x280: op_ynei(); break;
+		case 0x010 : op_lmiiy(); break;
+		case 0x070 : op_lai(); break;
+		case 0x080 : op_ai(); break;
+		case 0x0f0 : op_xamr(); break;
+		case 0x140 : op_lxi(); break;
+		case 0x150 : op_lyi(); break;
+		case 0x160 : op_lbi(); break;
+		case 0x170 : op_lti(); break;
+		case 0x210 : op_mnei(); break;
+		case 0x270 : op_alei(); break;
+		case 0x280 : op_ynei(); break;
 
-			default:
-				switch (mcu.op & 0x3fc)
-				{
-			case 0x0c0: case 0x0c4: op_lar(); break;
-			case 0x0e0: case 0x0e4: op_lbr(); break;
-			case 0x2c0: case 0x2c4: op_lra(); break;
-			case 0x2e0: case 0x2e4: op_lrb(); break;
-			case 0x360: case 0x364: op_tbr(); break;
-			case 0x368: case 0x36c: op_p(); break;
+		default :
+			switch (mcu.op & 0x3fc) {
+			case 0x0c0 : case 0x0c4 : op_lar(); break;
+			case 0x0e0 : case 0x0e4 : op_lbr(); break;
+			case 0x2c0 : case 0x2c4 : op_lra(); break;
+			case 0x2e0 : case 0x2e4 : op_lrb(); break;
+			case 0x360 : case 0x364 : op_tbr(); break;
+			case 0x368 : case 0x36c : op_p(); break;
 
-			case 0x000: op_xsp(); break;
-			case 0x004: op_sem(); break;
-			case 0x008: op_lam(); break;
-			case 0x020: op_lbm(); break;
-			case 0x0d0: op_sedd(); break;
-			case 0x200: op_tm(); break;
-			case 0x204: op_rem(); break;
-			case 0x208: op_xma(); break;
-			case 0x220: op_xmb(); break;
-			case 0x2d0: op_redd(); break;
+			case 0x000 : op_xsp(); break;
+			case 0x004 : op_sem(); break;
+			case 0x008 : op_lam(); break;
+			case 0x020 : op_lbm(); break;
+			case 0x0d0 : op_sedd(); break;
+			case 0x200 : op_tm(); break;
+			case 0x204 : op_rem(); break;
+			case 0x208 : op_xma(); break;
+			case 0x220 : op_xmb(); break;
+			case 0x2d0 : op_redd(); break;
 
-			default:
-				switch (mcu.op)
-				{
-			case 0x024: op_blem(); break;
-			case 0x030: op_amc(); break;
-			case 0x034: op_am(); break;
-			case 0x03c: op_lta(); break;
-			case 0x040: op_lxa(); break;
-			case 0x045: op_das(); break;
-			case 0x046: op_daa(); break;
-			case 0x04c: op_rec(); break;
-			case 0x04f: op_sec(); break;
-			case 0x050: op_lya(); break;
-			case 0x054: op_iy(); break;
-			case 0x058: op_ayy(); break;
-			case 0x060: op_lba(); break;
-			case 0x064: op_ib(); break;
-			case 0x090: op_sed(); break;
-			case 0x094: op_td(); break;
-			case 0x0a0: op_seif1(); break;
-			case 0x0a1: op_secf(); break;
-			case 0x0a2: op_seif0(); break;
-			case 0x0a4: op_seie(); break;
-			case 0x0a5: op_setf(); break;
+			default :
+				switch (mcu.op) {
+				case 0x024 : op_blem(); break;
+				case 0x030 : op_amc(); break;
+				case 0x034 : op_am(); break;
+				case 0x03c : op_lta(); break;
+				case 0x040 : op_lxa(); break;
+				case 0x045 : op_das(); break;
+				case 0x046 : op_daa(); break;
+				case 0x04c : op_rec(); break;
+				case 0x04f : op_sec(); break;
+				case 0x050 : op_lya(); break;
+				case 0x054 : op_iy(); break;
+				case 0x058 : op_ayy(); break;
+				case 0x060 : op_lba(); break;
+				case 0x064 : op_ib(); break;
+				case 0x090 : op_sed(); break;
+				case 0x094 : op_td(); break;
+				case 0x0a0 : op_seif1(); break;
+				case 0x0a1 : op_secf(); break;
+				case 0x0a2 : op_seif0(); break;
+				case 0x0a4 : op_seie(); break;
+				case 0x0a5 : op_setf(); break;
 
-			case 0x110: case 0x111: op_lmaiy(); break;
-			case 0x114: case 0x115: op_lmady(); break;
-			case 0x118: op_lay(); break;
-			case 0x120: op_or(); break;
-			case 0x124: op_anem(); break;
-			case 0x1a0: op_tif1(); break;
-			case 0x1a1: op_ti1(); break;
-			case 0x1a2: op_tif0(); break;
-			case 0x1a3: op_ti0(); break;
-			case 0x1a5: op_ttf(); break;
+				case 0x110 : case 0x111 : op_lmaiy(); break;
+				case 0x114 : case 0x115 : op_lmady(); break;
+				case 0x118 : op_lay(); break;
+				case 0x120 : op_or(); break;
+				case 0x124 : op_anem(); break;
+				case 0x1a0 : op_tif1(); break;
+				case 0x1a1 : op_ti1(); break;
+				case 0x1a2 : op_tif0(); break;
+				case 0x1a3 : op_ti0(); break;
+				case 0x1a5 : op_ttf(); break;
 
-			case 0x224: op_rotr(); break;
-			case 0x225: op_rotl(); break;
-			case 0x230: op_smc(); break;
-			case 0x234: op_alem(); break;
-			case 0x23c: op_lat(); break;
-			case 0x240: op_laspx(); break;
-			case 0x244: op_nega(); break;
-			case 0x24f: op_tc(); break;
-			case 0x250: op_laspy(); break;
-			case 0x254: op_dy(); break;
-			case 0x258: op_syy(); break;
-			case 0x260: op_lab(); break;
-			case 0x267: op_db(); break;
-			case 0x290: op_red(); break;
-			case 0x2a0: op_reif1(); break;
-			case 0x2a1: op_recf(); break;
-			case 0x2a2: op_reif0(); break;
-			case 0x2a4: op_reie(); break;
-			case 0x2a5: op_retf(); break;
+				case 0x224 : op_rotr(); break;
+				case 0x225 : op_rotl(); break;
+				case 0x230 : op_smc(); break;
+				case 0x234 : op_alem(); break;
+				case 0x23c : op_lat(); break;
+				case 0x240 : op_laspx(); break;
+				case 0x244 : op_nega(); break;
+				case 0x24f : op_tc(); break;
+				case 0x250 : op_laspy(); break;
+				case 0x254 : op_dy(); break;
+				case 0x258 : op_syy(); break;
+				case 0x260 : op_lab(); break;
+				case 0x267 : op_db(); break;
+				case 0x290 : op_red(); break;
+				case 0x2a0 : op_reif1(); break;
+				case 0x2a1 : op_recf(); break;
+				case 0x2a2 : op_reif0(); break;
+				case 0x2a4 : op_reie(); break;
+				case 0x2a5 : op_retf(); break;
 
-			case 0x320: op_comb(); break;
-			case 0x324: op_bnem(); break;
-			case 0x3a4: op_rtni(); break;
-			case 0x3a7: op_rtn(); break;
+				case 0x320 : op_comb(); break;
+				case 0x324 : op_bnem(); break;
+				case 0x3a4 : op_rtni(); break;
+				case 0x3a7 : op_rtn(); break;
 
-			default: op_illegal(); break;
+				default : op_illegal(); break;
 				}
 				break;
 
-				}
-				break;
+			}
+			break;
 
 		}
 	}
@@ -1084,5 +1058,12 @@ void alpha8303_reset(void)
 
 void alpha8303_start(int state) { execute_set_input(0, state); }
 void alpha8303_bus_dir(int state) { bus = state != 0; update_external_ram(); }
-READ16_HANDLER( alpha8303_ram_r ) { return 0xff00 | external_ram[offset & 0x3ff]; }
-WRITE16_HANDLER( alpha8303_ram_w ) { if (ACCESSING_LSB) external_ram[offset & 0x3ff] = data; }
+READ16_HANDLER(alpha8303_ram_r)
+{
+	return 0xff00 | external_ram[offset & 0x3ff];
+}
+WRITE16_HANDLER(alpha8303_ram_w)
+{
+	if (ACCESSING_LSB) external_ram[offset & 0x3ff] = data;
+}
+

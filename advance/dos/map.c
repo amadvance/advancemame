@@ -37,7 +37,7 @@
 /**
  * Maps a physical address range into linear memory.
  */
-int map_create_linear_mapping(unsigned long *linear, unsigned long physaddr, unsigned long size)
+int map_create_linear_mapping(unsigned long* linear, unsigned long physaddr, unsigned long size)
 {
 	if (physaddr >= 0x100000) {
 		__dpmi_meminfo meminfo;
@@ -81,7 +81,7 @@ void map_remove_linear_mapping(unsigned long physaddr, unsigned long size)
 /**
  * Allocates a selector to access a region of linear memory.
  */
-int map_create_selector(unsigned *segment, unsigned long linear, unsigned long size)
+int map_create_selector(unsigned* segment, unsigned long linear, unsigned long size)
 {
 	unsigned long ul;
 
@@ -118,7 +118,7 @@ int map_create_selector(unsigned *segment, unsigned long linear, unsigned long s
 /**
  * Frees a DPMI segment selector.
  */
-void map_remove_selector(unsigned *segment)
+void map_remove_selector(unsigned* segment)
 {
 	if (*segment) {
 		__dpmi_free_ldt_descriptor(*segment);

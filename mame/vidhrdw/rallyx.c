@@ -28,30 +28,25 @@
 
 #include "driver.h"
 
+UINT8* rallyx_videoram, * rallyx_radarattr;
 
-
-UINT8 *rallyx_videoram,*rallyx_radarattr;
-
-static UINT8 *rallyx_radarx,*rallyx_radary;
+static UINT8* rallyx_radarx, * rallyx_radary;
 static int video_type, spriteram_base;
 
-static tilemap *bg_tilemap,*fg_tilemap;
+static tilemap* bg_tilemap, * fg_tilemap;
 
 #define MAX_STARS 1000
 #define STARS_COLOR_BASE 32
 
 static int stars_enable;
 
-struct star
-{
-	int x,y,color;
+struct star {
+	int x, y, color;
 };
 static struct star stars[MAX_STARS];
 static int total_stars;
 
-
-enum
-{
+enum {
 	TYPE_RALLYX,
 	TYPE_JUNGLER,
 	TYPE_TACTCIAN,
@@ -59,33 +54,30 @@ enum
 	TYPE_COMMSEGA
 };
 
-
-DRIVER_INIT( rallyx )
+DRIVER_INIT(rallyx)
 {
 	video_type = TYPE_RALLYX;
 }
 
-DRIVER_INIT( jungler )
+DRIVER_INIT(jungler)
 {
 	video_type = TYPE_JUNGLER;
 }
 
-DRIVER_INIT( tactcian )
+DRIVER_INIT(tactcian)
 {
 	video_type = TYPE_TACTCIAN;
 }
 
-DRIVER_INIT( locomotn )
+DRIVER_INIT(locomotn)
 {
 	video_type = TYPE_LOCOMOTN;
 }
 
-DRIVER_INIT( commsega )
+DRIVER_INIT(commsega)
 {
 	video_type = TYPE_COMMSEGA;
 }
-
-
 
 /**
  * Convert the color PROMs.
@@ -105,17 +97,14 @@ DRIVER_INIT( commsega )
  * In Rally-X there is a 1 kohm pull-down on B only, in Locomotion the
  * 1 kohm pull-down is an all three RGB outputs.
  */
-PALETTE_INIT( rallyx )
+PALETTE_INIT(rallyx)
 {
 	int i;
-	#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
-	#define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
+#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
+#define COLOR(gfxn, offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
 
-
-	for (i = 0;i < 32;i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
-
+	for (i = 0; i < 32; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
 		bit0 = (*color_prom >> 0) & 0x01;
@@ -128,21 +117,18 @@ PALETTE_INIT( rallyx )
 		bit2 = (*color_prom >> 5) & 0x01;
 		g = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 		/* blue component */
-		if (video_type == TYPE_RALLYX)
-		{
+		if (video_type == TYPE_RALLYX) {
 			bit0 = 0;
 			bit1 = (*color_prom >> 6) & 0x01;
 			bit2 = (*color_prom >> 7) & 0x01;
 			b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
-		}
-		else
-		{
+		} else {
 			bit0 = (*color_prom >> 6) & 0x01;
 			bit1 = (*color_prom >> 7) & 0x01;
 			b = 0x50 * bit0 + 0xab * bit1;
 		}
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 
 		color_prom++;
 	}
@@ -151,21 +137,19 @@ PALETTE_INIT( rallyx )
 
 	/* character lookup table */
 	/* sprites use the same color lookup table as characters */
-	for (i = 0;i < TOTAL_COLORS(0);i++)
-		COLOR(0,i) = *(color_prom++) & 0x0f;
+	for (i = 0; i < TOTAL_COLORS(0); i++)
+		COLOR(0, i) = *(color_prom++) & 0x0f;
 
 	/* radar dots lookup table */
 	/* they use colors 16-19 */
-	for (i = 0;i < 4;i++)
-		COLOR(2,i) = 16 + i;
+	for (i = 0; i < 4; i++)
+		COLOR(2, i) = 16 + i;
 
 	/* Rally X doesn't have the optional starfield generator */
-	if (video_type != TYPE_RALLYX)
-	{
+	if (video_type != TYPE_RALLYX) {
 		/* now the stars */
-		for (i = 0;i < 64;i++)
-		{
-			int bits,r,g,b;
+		for (i = 0; i < 64; i++) {
+			int bits, r, g, b;
 			static const int map[4] = { 0x00, 0x47, 0x97, 0xde };
 
 			bits = (i >> 0) & 0x03;
@@ -175,85 +159,76 @@ PALETTE_INIT( rallyx )
 			bits = (i >> 4) & 0x03;
 			b = map[bits];
 
-			palette_set_color(i + 32,r,g,b);
+			palette_set_color(i + 32, r, g, b);
 		}
 	}
 }
 
-
-
 /**
  * The video RAM has space for 32x32 tiles and is only partially used for the radar
  */
-static UINT32 fg_tilemap_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
+static UINT32 fg_tilemap_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	return col + (row << 5);
 }
 
-
-static void rallyx_get_tile_info(int ram_offs,int tile_index)
+static void rallyx_get_tile_info(int ram_offs, int tile_index)
 {
 	UINT8 attr = rallyx_videoram[ram_offs + tile_index + 0x800];
 	tile_info.priority = (attr & 0x20) >> 5;
 	SET_TILE_INFO(
-			0,
-			rallyx_videoram[ram_offs + tile_index],
-			attr & 0x3f,
-			TILE_FLIPYX(attr >> 6) ^ TILE_FLIPX);
+		0,
+		rallyx_videoram[ram_offs + tile_index],
+		attr & 0x3f,
+		TILE_FLIPYX(attr >> 6) ^ TILE_FLIPX);
 }
 
 static void rallyx_bg_get_tile_info(int tile_index)
 {
-	rallyx_get_tile_info(0x400,tile_index);
+	rallyx_get_tile_info(0x400, tile_index);
 }
 
 static void rallyx_fg_get_tile_info(int tile_index)
 {
-	rallyx_get_tile_info(0x000,tile_index);
+	rallyx_get_tile_info(0x000, tile_index);
 }
 
-
-static void locomotn_get_tile_info(int ram_offs,int tile_index)
+static void locomotn_get_tile_info(int ram_offs, int tile_index)
 {
 	UINT8 attr = rallyx_videoram[ram_offs + tile_index + 0x800];
 	int code = rallyx_videoram[ram_offs + tile_index];
-	code = (code & 0x7f) + 2*(attr & 0x40) + 2*(code & 0x80);
+	code = (code & 0x7f) + 2 * (attr & 0x40) + 2 * (code & 0x80);
 	tile_info.priority = (attr & 0x20) >> 5;
 	SET_TILE_INFO(
-			0,
-			code,
-			attr & 0x3f,
-			(attr & 0x80) ? (TILE_FLIPX | TILE_FLIPY) : 0);
+		0,
+		code,
+		attr & 0x3f,
+		(attr & 0x80) ? (TILE_FLIPX | TILE_FLIPY) : 0);
 }
 
 static void locomotn_bg_get_tile_info(int tile_index)
 {
-	locomotn_get_tile_info(0x400,tile_index);
+	locomotn_get_tile_info(0x400, tile_index);
 }
 
 static void locomotn_fg_get_tile_info(int tile_index)
 {
-	locomotn_get_tile_info(0x000,tile_index);
+	locomotn_get_tile_info(0x000, tile_index);
 }
-
-
 
 /**
  * Start the video hardware emulation.
  */
-VIDEO_START( rallyx )
+VIDEO_START(rallyx)
 {
 	int i;
 
-	if (video_type == TYPE_RALLYX || video_type == TYPE_JUNGLER)
-	{
-		bg_tilemap = tilemap_create(rallyx_bg_get_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,8,8,32,32);
-		fg_tilemap = tilemap_create(rallyx_fg_get_tile_info,fg_tilemap_scan,  TILEMAP_OPAQUE,8,8, 8,32);
-	}
-	else
-	{
-		bg_tilemap = tilemap_create(locomotn_bg_get_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,8,8,32,32);
-		fg_tilemap = tilemap_create(locomotn_fg_get_tile_info,fg_tilemap_scan,  TILEMAP_OPAQUE,8,8, 8,32);
+	if (video_type == TYPE_RALLYX || video_type == TYPE_JUNGLER) {
+		bg_tilemap = tilemap_create(rallyx_bg_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
+		fg_tilemap = tilemap_create(rallyx_fg_get_tile_info, fg_tilemap_scan, TILEMAP_OPAQUE, 8, 8, 8, 32);
+	} else {
+		bg_tilemap = tilemap_create(locomotn_bg_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
+		fg_tilemap = tilemap_create(locomotn_fg_get_tile_info, fg_tilemap_scan, TILEMAP_OPAQUE, 8, 8, 8, 32);
 	}
 
 	if (!bg_tilemap || !fg_tilemap)
@@ -261,7 +236,7 @@ VIDEO_START( rallyx )
 
 	/* the scrolling tilemap is slightly misplaced in Rally X */
 	if (video_type == TYPE_RALLYX)
-		tilemap_set_scrolldx(bg_tilemap,3,3);
+		tilemap_set_scrolldx(bg_tilemap, 3, 3);
 
 	/* commsega has more sprites and bullets than the other games */
 	if (video_type == TYPE_COMMSEGA)
@@ -273,32 +248,27 @@ VIDEO_START( rallyx )
 	rallyx_radarx = rallyx_videoram + 0x20;
 	rallyx_radary = rallyx_radarx + 0x800;
 
-	for (i = 0;i < 16;i++)
-		palette_shadow_table[i] = i+16;
-	for (i = 16;i < 32;i++)
+	for (i = 0; i < 16; i++)
+		palette_shadow_table[i] = i + 16;
+	for (i = 16; i < 32; i++)
 		palette_shadow_table[i] = i;
-	for (i = 0;i < 3;i++)
+	for (i = 0; i < 3; i++)
 		gfx_drawmode_table[i] = DRAWMODE_SHADOW;
 	gfx_drawmode_table[3] = DRAWMODE_NONE;
 
-
 	/* Rally X doesn't have the optional starfield generator */
-	if (video_type != TYPE_RALLYX)
-	{
+	if (video_type != TYPE_RALLYX) {
 		int generator;
-		int x,y;
+		int x, y;
 
 		/* precalculate the star background */
 		/* this comes from the Galaxian hardware, Bosconian is probably different */
 		total_stars = 0;
 		generator = 0;
 
-		for (y = 0;y < 256;y++)
-		{
-			for (x = 0;x < 288;x++)
-			{
-				int bit1,bit2;
-
+		for (y = 0; y < 256; y++) {
+			for (x = 0; x < 288; x++) {
+				int bit1, bit2;
 
 				generator <<= 1;
 				bit1 = (~generator >> 17) & 1;
@@ -307,13 +277,11 @@ VIDEO_START( rallyx )
 				if (bit1 ^ bit2) generator |= 1;
 
 				if (((~generator >> 16) & 1) &&
-						(generator & 0xfe) == 0xfe)
-				{
+					(generator & 0xfe) == 0xfe) {
 					int color;
 
 					color = (~(generator >> 8)) & 0x3f;
-					if (color && total_stars < MAX_STARS)
-					{
+					if (color && total_stars < MAX_STARS) {
 						stars[total_stars].x = x;
 						stars[total_stars].y = y;
 						stars[total_stars].color = Machine->pens[color + STARS_COLOR_BASE];
@@ -328,43 +296,38 @@ VIDEO_START( rallyx )
 	return 0;
 }
 
-
-
-WRITE8_HANDLER( rallyx_videoram_w )
+WRITE8_HANDLER(rallyx_videoram_w)
 {
-	if (rallyx_videoram[offset] != data)
-	{
+	if (rallyx_videoram[offset] != data) {
 		rallyx_videoram[offset] = data;
 		if (offset & 0x400)
-			tilemap_mark_tile_dirty(bg_tilemap,offset & 0x3ff);
+			tilemap_mark_tile_dirty(bg_tilemap, offset & 0x3ff);
 		else
-			tilemap_mark_tile_dirty(fg_tilemap,offset & 0x3ff);
+			tilemap_mark_tile_dirty(fg_tilemap, offset & 0x3ff);
 	}
 }
 
-WRITE8_HANDLER( rallyx_scrollx_w )
+WRITE8_HANDLER(rallyx_scrollx_w)
 {
-	tilemap_set_scrollx(bg_tilemap,0,data);
+	tilemap_set_scrollx(bg_tilemap, 0, data);
 }
 
-WRITE8_HANDLER( rallyx_scrolly_w )
+WRITE8_HANDLER(rallyx_scrolly_w)
 {
-	tilemap_set_scrolly(bg_tilemap,0,data);
+	tilemap_set_scrolly(bg_tilemap, 0, data);
 }
 
-WRITE8_HANDLER( tactcian_starson_w )
+WRITE8_HANDLER(tactcian_starson_w)
 {
 	stars_enable = data & 1;
 }
-
-
 
 /**
  * Draw the game screen in the given mame_bitmap.
  * Do NOT call osd_update_display() from this function, it will be called by
  * the main emulation engine.
  */
-static void plot_star(mame_bitmap *bitmap, const rectangle *cliprect, int x, int y, int color)
+static void plot_star(mame_bitmap* bitmap, const rectangle* cliprect, int x, int y, int color)
 {
 	int bpen = Machine->pens[0];
 
@@ -374,12 +337,10 @@ static void plot_star(mame_bitmap *bitmap, const rectangle *cliprect, int x, int
 		x > cliprect->max_x)
 		return;
 
-	if (flip_screen_x)
-	{
+	if (flip_screen_x) {
 		x = 255 - x;
 	}
-	if (flip_screen_y)
-	{
+	if (flip_screen_y) {
 		y = 255 - y;
 	}
 
@@ -387,118 +348,108 @@ static void plot_star(mame_bitmap *bitmap, const rectangle *cliprect, int x, int
 		plot_pixel(bitmap, x, y, Machine->pens[STARS_COLOR_BASE + color]);
 }
 
-static void draw_stars( mame_bitmap *bitmap, const rectangle *cliprect )
+static void draw_stars(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int offs;
 
-	for (offs = 0;offs < total_stars;offs++)
-	{
-		int x,y;
-
+	for (offs = 0; offs < total_stars; offs++) {
+		int x, y;
 
 		x = stars[offs].x;
 		y = stars[offs].y;
 
-		if ((y & 0x01) ^ ((x >> 3) & 0x01))
-		{
+		if ((y & 0x01) ^ ((x >> 3) & 0x01)) {
 			plot_star(bitmap, cliprect, x, y, stars[offs].color);
 		}
 	}
 }
 
-
-static void rallyx_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int displacement )
+static void rallyx_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect, int displacement)
 {
 	int offs;
 
-	for (offs = 0x20-2;offs >= spriteram_base;offs -= 2)
-	{
+	for (offs = 0x20 - 2; offs >= spriteram_base; offs -= 2) {
 		int sx = spriteram[offs + 1] + ((spriteram_2[offs + 1] & 0x80) << 1) - displacement;
 		int sy = 241 - spriteram_2[offs] - displacement;
 		int flipx = spriteram[offs] & 1;
 		int flipy = spriteram[offs] & 2;
-		if (flip_screen) sx -= 2*displacement;
+		if (flip_screen) sx -= 2 * displacement;
 
-		pdrawgfx(bitmap,Machine->gfx[1],
-				(spriteram[offs] & 0xfc) >> 2,
-				spriteram_2[offs + 1] & 0x3f,
-				flipx,flipy,
-				sx,sy,
-				cliprect,TRANSPARENCY_COLOR,0,0x02);
+		pdrawgfx(bitmap, Machine->gfx[1],
+			(spriteram[offs] & 0xfc) >> 2,
+			spriteram_2[offs + 1] & 0x3f,
+			flipx, flipy,
+			sx, sy,
+			cliprect, TRANSPARENCY_COLOR, 0, 0x02);
 	}
 }
 
-static void locomotn_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int displacement )
+static void locomotn_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect, int displacement)
 {
 	int offs;
 
-	for (offs = 0x20-2;offs >= spriteram_base;offs -= 2)
-	{
+	for (offs = 0x20 - 2; offs >= spriteram_base; offs -= 2) {
 		int sx = spriteram[offs + 1] + ((spriteram_2[offs + 1] & 0x80) << 1);
 		int sy = 241 - spriteram_2[offs] - displacement;
 		int flip = spriteram[offs] & 2;
 
 		/* handle reduced visible area in some games */
-		if (flip_screen && Machine->drv->default_visible_area.max_x == 32*8-1) sx += 32;
+		if (flip_screen && Machine->drv->default_visible_area.max_x == 32 * 8 - 1) sx += 32;
 
-		pdrawgfx(bitmap,Machine->gfx[1],
-				((spriteram[offs] & 0x7c) >> 2) + 0x20*(spriteram[offs] & 0x01) + ((spriteram[offs] & 0x80) >> 1),
-				spriteram_2[offs + 1] & 0x3f,
-				flip,flip,
-				sx,sy,
-				cliprect,TRANSPARENCY_COLOR,0,0x02);
+		pdrawgfx(bitmap, Machine->gfx[1],
+			((spriteram[offs] & 0x7c) >> 2) + 0x20 * (spriteram[offs] & 0x01) + ((spriteram[offs] & 0x80) >> 1),
+			spriteram_2[offs + 1] & 0x3f,
+			flip, flip,
+			sx, sy,
+			cliprect, TRANSPARENCY_COLOR, 0, 0x02);
 	}
 }
 
-static void rallyx_draw_bullets( mame_bitmap *bitmap, const rectangle *cliprect, int transparency )
+static void rallyx_draw_bullets(mame_bitmap* bitmap, const rectangle* cliprect, int transparency)
 {
 	int offs;
 
-	for (offs = spriteram_base; offs < 0x20;offs++)
-	{
-		int x,y;
+	for (offs = spriteram_base; offs < 0x20; offs++) {
+		int x, y;
 
 		x = rallyx_radarx[offs] + ((~rallyx_radarattr[offs & 0x0f] & 0x01) << 8);
 		y = 253 - rallyx_radary[offs];
 		if (flip_screen) x -= 3;
 
-		drawgfx(bitmap,Machine->gfx[2],
-				((rallyx_radarattr[offs & 0x0f] & 0x0e) >> 1) ^ 0x07,
-				0,
-				0,0,
-				x,y,
-				cliprect,transparency,3);
+		drawgfx(bitmap, Machine->gfx[2],
+			((rallyx_radarattr[offs & 0x0f] & 0x0e) >> 1) ^ 0x07,
+			0,
+			0, 0,
+			x, y,
+			cliprect, transparency, 3);
 	}
 }
 
-static void jungler_draw_bullets( mame_bitmap *bitmap, const rectangle *cliprect, int transparency )
+static void jungler_draw_bullets(mame_bitmap* bitmap, const rectangle* cliprect, int transparency)
 {
 	int offs;
 
-	for (offs = spriteram_base; offs < 0x20;offs++)
-	{
-		int x,y;
+	for (offs = spriteram_base; offs < 0x20; offs++) {
+		int x, y;
 
 		x = rallyx_radarx[offs] + ((~rallyx_radarattr[offs & 0x0f] & 0x08) << 5);
 		y = 253 - rallyx_radary[offs];
 
-		drawgfx(bitmap,Machine->gfx[2],
-				(rallyx_radarattr[offs & 0x0f] & 0x07) ^ 0x07,
-				0,
-				0,0,
-				x,y,
-				cliprect,transparency,3);
+		drawgfx(bitmap, Machine->gfx[2],
+			(rallyx_radarattr[offs & 0x0f] & 0x07) ^ 0x07,
+			0,
+			0, 0,
+			x, y,
+			cliprect, transparency, 3);
 	}
 }
 
-static void locomotn_draw_bullets( mame_bitmap *bitmap, const rectangle *cliprect, int transparency )
+static void locomotn_draw_bullets(mame_bitmap* bitmap, const rectangle* cliprect, int transparency)
 {
 	int offs;
 
-	for (offs = spriteram_base; offs < 0x20;offs++)
-	{
-		int x,y;
-
+	for (offs = spriteram_base; offs < 0x20; offs++) {
+		int x, y;
 
 		/*
 		 * it looks like in commsega the addresses used are
@@ -512,19 +463,18 @@ static void locomotn_draw_bullets( mame_bitmap *bitmap, const rectangle *cliprec
 		y = 252 - rallyx_radary[offs];
 
 		/* handle reduced visible area in some games */
-		if (flip_screen && Machine->drv->default_visible_area.max_x == 32*8-1) x += 32;
+		if (flip_screen && Machine->drv->default_visible_area.max_x == 32 * 8 - 1) x += 32;
 
-		drawgfx(bitmap,Machine->gfx[2],
-				(rallyx_radarattr[offs & 0x0f] & 0x07) ^ 0x07,
-				0,
-				0,0,
-				x,y,
-				cliprect,transparency,3);
+		drawgfx(bitmap, Machine->gfx[2],
+			(rallyx_radarattr[offs & 0x0f] & 0x07) ^ 0x07,
+			0,
+			0, 0,
+			x, y,
+			cliprect, transparency, 3);
 	}
 }
 
-
-VIDEO_UPDATE( rallyx )
+VIDEO_UPDATE(rallyx)
 {
 	/*
 	 * the radar tilemap is just 8x32. We rely on the tilemap code to repeat it across
@@ -532,49 +482,46 @@ VIDEO_UPDATE( rallyx )
 	 */
 	rectangle fg_clip = *cliprect;
 	rectangle bg_clip = *cliprect;
-	if (flip_screen)
-	{
-		bg_clip.min_x = 8*8;
-		fg_clip.max_x = 8*8-1;
-	}
-	else
-	{
-		bg_clip.max_x = 28*8-1;
-		fg_clip.min_x = 28*8;
+	if (flip_screen) {
+		bg_clip.min_x = 8 * 8;
+		fg_clip.max_x = 8 * 8 - 1;
+	} else {
+		bg_clip.max_x = 28 * 8 - 1;
+		fg_clip.min_x = 28 * 8;
 	}
 
-	fillbitmap(priority_bitmap,0,cliprect);
+	fillbitmap(priority_bitmap, 0, cliprect);
 
-	tilemap_draw(bitmap,&bg_clip,bg_tilemap,0,0);
-	tilemap_draw(bitmap,&fg_clip,fg_tilemap,0,0);
+	tilemap_draw(bitmap, &bg_clip, bg_tilemap, 0, 0);
+	tilemap_draw(bitmap, &fg_clip, fg_tilemap, 0, 0);
 	/* tile priority doesn't seem to be supported in Jungler */
-	tilemap_draw(bitmap,&bg_clip,bg_tilemap,1,video_type == TYPE_JUNGLER ? 0 : 1);
-	tilemap_draw(bitmap,&fg_clip,fg_tilemap,1,video_type == TYPE_JUNGLER ? 0 : 1);
+	tilemap_draw(bitmap, &bg_clip, bg_tilemap, 1, video_type == TYPE_JUNGLER ? 0 : 1);
+	tilemap_draw(bitmap, &fg_clip, fg_tilemap, 1, video_type == TYPE_JUNGLER ? 0 : 1);
 
-	switch (video_type)
-	{
-		case TYPE_RALLYX:
-			rallyx_draw_bullets(bitmap,cliprect,TRANSPARENCY_PEN);
-			rallyx_draw_sprites(bitmap,cliprect,1);
-			rallyx_draw_bullets(bitmap,cliprect,TRANSPARENCY_PEN_TABLE);
-			break;
+	switch (video_type) {
+	case TYPE_RALLYX :
+		rallyx_draw_bullets(bitmap, cliprect, TRANSPARENCY_PEN);
+		rallyx_draw_sprites(bitmap, cliprect, 1);
+		rallyx_draw_bullets(bitmap, cliprect, TRANSPARENCY_PEN_TABLE);
+		break;
 
-		case TYPE_JUNGLER:
-			jungler_draw_bullets(bitmap,cliprect,TRANSPARENCY_PEN);
-			rallyx_draw_sprites(bitmap,cliprect,0);
-			jungler_draw_bullets(bitmap,cliprect,TRANSPARENCY_PEN_TABLE);
-			break;
+	case TYPE_JUNGLER :
+		jungler_draw_bullets(bitmap, cliprect, TRANSPARENCY_PEN);
+		rallyx_draw_sprites(bitmap, cliprect, 0);
+		jungler_draw_bullets(bitmap, cliprect, TRANSPARENCY_PEN_TABLE);
+		break;
 
-		case TYPE_TACTCIAN:
-		case TYPE_LOCOMOTN:
-		case TYPE_COMMSEGA:
-			locomotn_draw_bullets(bitmap,cliprect,TRANSPARENCY_PEN);
-			locomotn_draw_sprites(bitmap,cliprect,0);
-			locomotn_draw_bullets(bitmap,cliprect,TRANSPARENCY_PEN_TABLE);
-			break;
+	case TYPE_TACTCIAN :
+	case TYPE_LOCOMOTN :
+	case TYPE_COMMSEGA :
+		locomotn_draw_bullets(bitmap, cliprect, TRANSPARENCY_PEN);
+		locomotn_draw_sprites(bitmap, cliprect, 0);
+		locomotn_draw_bullets(bitmap, cliprect, TRANSPARENCY_PEN_TABLE);
+		break;
 	}
 
 	/* Rally X doesn't have the optional starfield generator */
 	if (video_type != TYPE_RALLYX)
-		if (stars_enable) draw_stars(bitmap,cliprect);
+		if (stars_enable) draw_stars(bitmap, cliprect);
 }
+

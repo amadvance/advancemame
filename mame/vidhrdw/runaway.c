@@ -6,17 +6,14 @@
 
 #include "driver.h"
 
-
-static tilemap *bg_tilemap;
+static tilemap* bg_tilemap;
 
 UINT8* runaway_video_ram;
 UINT8* runaway_sprite_ram;
 
 static int tile_bank = 0;
 
-
-
-WRITE8_HANDLER( runaway_paletteram_w )
+WRITE8_HANDLER(runaway_paletteram_w)
 {
 	int R =
 		0x21 * ((~data >> 2) & 1) +
@@ -36,30 +33,23 @@ WRITE8_HANDLER( runaway_paletteram_w )
 	palette_set_color(offset, R, G, B);
 }
 
-
-
-WRITE8_HANDLER( runaway_video_ram_w )
+WRITE8_HANDLER(runaway_video_ram_w)
 {
-	if (data != runaway_video_ram[offset])
-	{
+	if (data != runaway_video_ram[offset]) {
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 
 	runaway_video_ram[offset] = data;
 }
 
-
-
-WRITE8_HANDLER( runaway_tile_bank_w )
+WRITE8_HANDLER(runaway_tile_bank_w)
 {
-	if ((data & 1) != tile_bank)
-	{
+	if ((data & 1) != tile_bank) {
 		tilemap_mark_all_tiles_dirty(bg_tilemap);
 	}
 
 	tile_bank = data & 1;
 }
-
 
 static void runaway_get_tile_info(int tile_index)
 {
@@ -68,7 +58,6 @@ static void runaway_get_tile_info(int tile_index)
 	SET_TILE_INFO(0, ((code & 0x3f) << 1) | ((code & 0x40) >> 6) | (tile_bank << 7), 0, (code & 0x80) ? TILE_FLIPY : 0);
 }
 
-
 static void qwak_get_tile_info(int tile_index)
 {
 	UINT8 code = runaway_video_ram[tile_index];
@@ -76,33 +65,27 @@ static void qwak_get_tile_info(int tile_index)
 	SET_TILE_INFO(0, ((code & 0x7f) << 1) | ((code & 0x80) >> 7), 0, 0);
 }
 
-
-
-VIDEO_START( runaway )
+VIDEO_START(runaway)
 {
 	bg_tilemap = tilemap_create(runaway_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 30);
 
 	return bg_tilemap == NULL;
 }
 
-
-VIDEO_START( qwak )
+VIDEO_START(qwak)
 {
 	bg_tilemap = tilemap_create(qwak_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 30);
 
 	return bg_tilemap == NULL;
 }
 
-
-
-VIDEO_UPDATE( runaway )
+VIDEO_UPDATE(runaway)
 {
 	int i;
 
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 
-	for (i = 0; i < 16; i++)
-	{
+	for (i = 0; i < 16; i++) {
 		unsigned code = runaway_sprite_ram[i] & 0x3f;
 
 		int x = runaway_sprite_ram[i + 0x20];
@@ -129,15 +112,13 @@ VIDEO_UPDATE( runaway )
 	}
 }
 
-
-VIDEO_UPDATE( qwak )
+VIDEO_UPDATE(qwak)
 {
 	int i;
 
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 
-	for (i = 0; i < 16; i++)
-	{
+	for (i = 0; i < 16; i++) {
 		unsigned code = runaway_sprite_ram[i] & 0x7f;
 
 		int x = runaway_sprite_ram[i + 0x20];
@@ -163,3 +144,4 @@ VIDEO_UPDATE( qwak )
 			cliprect, TRANSPARENCY_PEN, 0);
 	}
 }
+

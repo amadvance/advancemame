@@ -10,14 +10,11 @@
  * mess_bbc@gjeffery.dircon.co.uk
  */
 
-
-struct saa505x_interface
-{
+struct saa505x_interface {
 	void (*out_Pixel_func)(int offset, int data);
 };
 
-void saa505x_config(const struct saa505x_interface *intf);
-
+void saa505x_config(const struct saa505x_interface* intf);
 
 void teletext_DEW(void);
 void teletext_LOSE_w(int offset, int data);

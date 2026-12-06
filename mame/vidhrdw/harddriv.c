@@ -9,34 +9,29 @@
 #include "cpu/tms34010/34010ops.h"
 #include "harddriv.h"
 
-
-
-#define DISPLAY_SPEEDUPS			0
+#define DISPLAY_SPEEDUPS 0
 
 #ifdef LSB_FIRST
-#define MASK(n)			(0x000000ffUL << ((n) * 8))
+#define MASK(n) (0x000000ffUL << ((n) * 8))
 #else
-#define MASK(n)			(0xff000000UL >> (((n) ^ 1) * 8))
+#define MASK(n) (0xff000000UL >> (((n) ^ 1) * 8))
 #endif
-
 
 /* externally accessible */
 UINT8 hdgsp_multisync;
-UINT8 *hdgsp_vram;
-UINT16 *hdgsp_control_lo;
-UINT16 *hdgsp_control_hi;
-UINT16 *hdgsp_paletteram_lo;
-UINT16 *hdgsp_paletteram_hi;
+UINT8* hdgsp_vram;
+UINT16* hdgsp_control_lo;
+UINT16* hdgsp_control_hi;
+UINT16* hdgsp_paletteram_lo;
+UINT16* hdgsp_paletteram_hi;
 size_t hdgsp_vram_size;
-
-
 
 static offs_t vram_mask;
 
 static UINT8 shiftreg_enable;
 
-static UINT32 *mask_table;
-static UINT8 *gsp_shiftreg_source;
+static UINT32* mask_table;
+static UINT8* gsp_shiftreg_source;
 
 static offs_t gfx_offset;
 static offs_t gfx_rowbytes;
@@ -46,11 +41,9 @@ static UINT8 gfx_palettebank;
 
 static int last_rendered_scanline;
 
-
-
-VIDEO_START( harddriv )
+VIDEO_START(harddriv)
 {
-	UINT32 *destmask, mask;
+	UINT32* destmask, mask;
 	int i;
 
 	shiftreg_enable = 0;
@@ -67,8 +60,7 @@ VIDEO_START( harddriv )
 	/* fill in the mask table */
 	destmask = mask_table;
 	for (i = 0; i < 65536; i++)
-		if (hdgsp_multisync)
-		{
+		if (hdgsp_multisync) {
 			mask = 0;
 			if (i & 0x0001) mask |= MASK(0);
 			if (i & 0x0004) mask |= MASK(1);
@@ -82,9 +74,7 @@ VIDEO_START( harddriv )
 			if (i & 0x1000) mask |= MASK(2);
 			if (i & 0x4000) mask |= MASK(3);
 			*destmask++ = mask;
-		}
-		else
-		{
+		} else {
 			mask = 0;
 			if (i & 0x0001) mask |= MASK(0);
 			if (i & 0x0002) mask |= MASK(1);
@@ -120,63 +110,50 @@ VIDEO_START( harddriv )
 	return 0;
 }
 
-
-
-void hdgsp_write_to_shiftreg(UINT32 address, UINT16 *shiftreg)
+void hdgsp_write_to_shiftreg(UINT32 address, UINT16* shiftreg)
 {
 	/* access to the 1bpp/2bpp area */
-	if (address >= 0x02000000 && address <= 0x020fffff)
-	{
+	if (address >= 0x02000000 && address <= 0x020fffff) {
 		address -= 0x02000000;
 		address >>= hdgsp_multisync;
 		address &= vram_mask;
-		address &= ~((512*8 >> hdgsp_multisync) - 1);
+		address &= ~((512 * 8 >> hdgsp_multisync) - 1);
 		gsp_shiftreg_source = &hdgsp_vram[address];
 	}
-
 	/* access to normal VRAM area */
-	else if (address >= 0xff800000 && address <= 0xffffffff)
-	{
+	else if (address >= 0xff800000 && address <= 0xffffffff) {
 		address -= 0xff800000;
 		address /= 8;
 		address &= vram_mask;
 		address &= ~511;
 		gsp_shiftreg_source = &hdgsp_vram[address];
-	}
-	else
+	} else
 		logerror("Unknown shiftreg write %08X\n", address);
 }
 
-
-void hdgsp_read_from_shiftreg(UINT32 address, UINT16 *shiftreg)
+void hdgsp_read_from_shiftreg(UINT32 address, UINT16* shiftreg)
 {
 	if (!shiftreg_enable)
 		return;
 
 	/* access to the 1bpp/2bpp area */
-	if (address >= 0x02000000 && address <= 0x020fffff)
-	{
+	if (address >= 0x02000000 && address <= 0x020fffff) {
 		address -= 0x02000000;
 		address >>= hdgsp_multisync;
 		address &= vram_mask;
-		address &= ~((512*8 >> hdgsp_multisync) - 1);
-		memmove(&hdgsp_vram[address], gsp_shiftreg_source, 512*8 >> hdgsp_multisync);
+		address &= ~((512 * 8 >> hdgsp_multisync) - 1);
+		memmove(&hdgsp_vram[address], gsp_shiftreg_source, 512 * 8 >> hdgsp_multisync);
 	}
-
 	/* access to normal VRAM area */
-	else if (address >= 0xff800000 && address <= 0xffffffff)
-	{
+	else if (address >= 0xff800000 && address <= 0xffffffff) {
 		address -= 0xff800000;
 		address /= 8;
 		address &= vram_mask;
 		address &= ~511;
 		memmove(&hdgsp_vram[address], gsp_shiftreg_source, 512);
-	}
-	else
+	} else
 		logerror("Unknown shiftreg read %08X\n", address);
 }
-
-
 
 void hdgsp_display_update(UINT32 offs, int rowbytes, int scanline)
 {
@@ -190,26 +167,20 @@ void hdgsp_display_update(UINT32 offs, int rowbytes, int scanline)
 	gfx_rowbytes = rowbytes >> hdgsp_multisync;
 }
 
-
-
 static void update_palette_bank(int newbank)
 {
-	if (gfx_palettebank != newbank)
-	{
+	if (gfx_palettebank != newbank) {
 		force_partial_update(cpu_getscanline());
 		gfx_palettebank = newbank;
 	}
 }
 
-
-
-READ16_HANDLER( hdgsp_control_lo_r )
+READ16_HANDLER(hdgsp_control_lo_r)
 {
 	return hdgsp_control_lo[offset];
 }
 
-
-WRITE16_HANDLER( hdgsp_control_lo_w )
+WRITE16_HANDLER(hdgsp_control_lo_w)
 {
 	int oldword = hdgsp_control_lo[offset];
 	int newword;
@@ -221,15 +192,12 @@ WRITE16_HANDLER( hdgsp_control_lo_w )
 		logerror("GSP:hdgsp_control_lo(%X)=%04X\n", offset, newword);
 }
 
-
-
-READ16_HANDLER( hdgsp_control_hi_r )
+READ16_HANDLER(hdgsp_control_hi_r)
 {
 	return hdgsp_control_hi[offset];
 }
 
-
-WRITE16_HANDLER( hdgsp_control_hi_w )
+WRITE16_HANDLER(hdgsp_control_hi_w)
 {
 	int val = (offset >> 3) & 1;
 
@@ -239,57 +207,52 @@ WRITE16_HANDLER( hdgsp_control_hi_w )
 	COMBINE_DATA(&hdgsp_control_hi[offset]);
 	newword = hdgsp_control_hi[offset];
 
-	switch (offset & 7)
-	{
-		case 0x00:
-			shiftreg_enable = val;
-			break;
+	switch (offset & 7) {
+	case 0x00 :
+		shiftreg_enable = val;
+		break;
 
-		case 0x01:
-			data = data & (15 >> hdgsp_multisync);
-			if (gfx_finescroll != data)
-			{
-				force_partial_update(cpu_getscanline() - 1);
-				gfx_finescroll = data;
-			}
-			break;
+	case 0x01 :
+		data = data & (15 >> hdgsp_multisync);
+		if (gfx_finescroll != data) {
+			force_partial_update(cpu_getscanline() - 1);
+			gfx_finescroll = data;
+		}
+		break;
 
-		case 0x02:
-			update_palette_bank((gfx_palettebank & ~1) | val);
-			break;
+	case 0x02 :
+		update_palette_bank((gfx_palettebank & ~1) | val);
+		break;
 
-		case 0x03:
-			update_palette_bank((gfx_palettebank & ~2) | (val << 1));
-			break;
+	case 0x03 :
+		update_palette_bank((gfx_palettebank & ~2) | (val << 1));
+		break;
 
-		case 0x04:
-			if (Machine->drv->total_colors >= 256 * 8)
-				update_palette_bank((gfx_palettebank & ~4) | (val << 2));
-			break;
+	case 0x04 :
+		if (Machine->drv->total_colors >= 256 * 8)
+			update_palette_bank((gfx_palettebank & ~4) | (val << 2));
+		break;
 
-		case 0x07:
-			/* LED */
-			break;
+	case 0x07 :
+		/* LED */
+		break;
 
-		default:
-			if (oldword != newword)
-				logerror("GSP:hdgsp_control_hi_w(%X)=%04X\n", offset, newword);
-			break;
+	default :
+		if (oldword != newword)
+			logerror("GSP:hdgsp_control_hi_w(%X)=%04X\n", offset, newword);
+		break;
 	}
 }
 
-
-
-READ16_HANDLER( hdgsp_vram_2bpp_r )
+READ16_HANDLER(hdgsp_vram_2bpp_r)
 {
 	return 0;
 }
 
-
-WRITE16_HANDLER( hdgsp_vram_1bpp_w )
+WRITE16_HANDLER(hdgsp_vram_1bpp_w)
 {
-	UINT32 *dest = (UINT32 *)&hdgsp_vram[offset * 16];
-	UINT32 *mask = &mask_table[data * 4];
+	UINT32* dest = (UINT32*)&hdgsp_vram[offset * 16];
+	UINT32* mask = &mask_table[data * 4];
 	UINT32 color = hdgsp_control_lo[0] & 0xff;
 	UINT32 curmask;
 
@@ -313,11 +276,10 @@ WRITE16_HANDLER( hdgsp_vram_1bpp_w )
 	dest++;
 }
 
-
-WRITE16_HANDLER( hdgsp_vram_2bpp_w )
+WRITE16_HANDLER(hdgsp_vram_2bpp_w)
 {
-	UINT32 *dest = (UINT32 *)&hdgsp_vram[offset * 8];
-	UINT32 *mask = &mask_table[data * 2];
+	UINT32* dest = (UINT32*)&hdgsp_vram[offset * 8];
+	UINT32* mask = &mask_table[data * 2];
 	UINT32 color = hdgsp_control_lo[0];
 	UINT32 curmask;
 
@@ -332,8 +294,6 @@ WRITE16_HANDLER( hdgsp_vram_2bpp_w )
 	dest++;
 }
 
-
-
 INLINE void gsp_palette_change(int offset)
 {
 	int red = (hdgsp_paletteram_lo[offset] >> 8) & 0xff;
@@ -342,8 +302,7 @@ INLINE void gsp_palette_change(int offset)
 	palette_set_color(offset, red, green, blue);
 }
 
-
-READ16_HANDLER( hdgsp_paletteram_lo_r )
+READ16_HANDLER(hdgsp_paletteram_lo_r)
 {
 	/* note that the palette is only accessed via the first 256 entries */
 	/* others are selected via the palette bank */
@@ -352,8 +311,7 @@ READ16_HANDLER( hdgsp_paletteram_lo_r )
 	return hdgsp_paletteram_lo[offset];
 }
 
-
-WRITE16_HANDLER( hdgsp_paletteram_lo_w )
+WRITE16_HANDLER(hdgsp_paletteram_lo_w)
 {
 	/* note that the palette is only accessed via the first 256 entries */
 	/* others are selected via the palette bank */
@@ -363,9 +321,7 @@ WRITE16_HANDLER( hdgsp_paletteram_lo_w )
 	gsp_palette_change(offset);
 }
 
-
-
-READ16_HANDLER( hdgsp_paletteram_hi_r )
+READ16_HANDLER(hdgsp_paletteram_hi_r)
 {
 	/* note that the palette is only accessed via the first 256 entries */
 	/* others are selected via the palette bank */
@@ -374,8 +330,7 @@ READ16_HANDLER( hdgsp_paletteram_hi_r )
 	return hdgsp_paletteram_hi[offset];
 }
 
-
-WRITE16_HANDLER( hdgsp_paletteram_hi_w )
+WRITE16_HANDLER(hdgsp_paletteram_hi_w)
 {
 	/* note that the palette is only accessed via the first 256 entries */
 	/* others are selected via the palette bank */
@@ -385,19 +340,15 @@ WRITE16_HANDLER( hdgsp_paletteram_hi_w )
 	gsp_palette_change(offset);
 }
 
-
-
-VIDEO_EOF( harddriv )
+VIDEO_EOF(harddriv)
 {
 	/* reset the display offset */
 	gfx_offsetscan = 0;
 }
 
-
-
-VIDEO_UPDATE( harddriv )
+VIDEO_UPDATE(harddriv)
 {
-	pen_t *pens = &Machine->pens[gfx_palettebank * 256];
+	pen_t* pens = &Machine->pens[gfx_palettebank * 256];
 	pen_t black = get_black_pen();
 	offs_t adjusted_offs;
 	int start, end, x, y;
@@ -406,8 +357,7 @@ VIDEO_UPDATE( harddriv )
 	last_rendered_scanline = cliprect->max_y;
 
 	/* check for disabled video */
-	if (tms34010_io_display_blanked(1))
-	{
+	if (tms34010_io_display_blanked(1)) {
 		fillbitmap(bitmap, black, cliprect);
 		return;
 	}
@@ -425,23 +375,20 @@ VIDEO_UPDATE( harddriv )
 	adjusted_offs = gfx_offset;
 
 	/* clip as necessary */
-	if (lzero < 0)
-	{
+	if (lzero < 0) {
 		draw += lzero;
 		adjusted_offs -= lzero;
 		lzero = 0;
 	}
-	if (rzero < 0)
-	{
+	if (rzero < 0) {
 		draw += rzero;
 		rzero = 0;
 	}
 
 	/* loop over scanlines */
-	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-	{
+	for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
 		UINT32 offset = adjusted_offs + gfx_rowbytes * (y - gfx_offsetscan);
-		UINT16 *dest = (UINT16 *)bitmap->base + y * bitmap->rowpixels + cliprect->min_x;
+		UINT16* dest = (UINT16*)bitmap->base + y * bitmap->rowpixels + cliprect->min_x;
 
 		/* render */
 		for (x = 0; x < lzero; x++)
@@ -454,21 +401,21 @@ VIDEO_UPDATE( harddriv )
 
 	/* update the speedup counts */
 #if DISPLAY_SPEEDUPS
-if (cliprect->min_y < 30)
-{
-	char temp[200];
-	sprintf(temp, "GSP:%d/%d/%d/%d",
+	if (cliprect->min_y < 30) {
+		char temp[200];
+		sprintf(temp, "GSP:%d/%d/%d/%d",
 			gsp_speedup_count[0], gsp_speedup_count[1],
 			gsp_speedup_count[2], gsp_speedup_count[3]);
-	ui_draw_text(temp, 0, 0);
-	sprintf(temp, "MSP:%d/%d/%d/%d",
+		ui_draw_text(temp, 0, 0);
+		sprintf(temp, "MSP:%d/%d/%d/%d",
 			msp_speedup_count[0], msp_speedup_count[1],
 			msp_speedup_count[2], msp_speedup_count[3]);
-	ui_draw_text(temp, 0, 10);
-	sprintf(temp, "ADSP:%d/%d/%d/%d",
+		ui_draw_text(temp, 0, 10);
+		sprintf(temp, "ADSP:%d/%d/%d/%d",
 			adsp_speedup_count[0], adsp_speedup_count[1],
 			adsp_speedup_count[2], adsp_speedup_count[3]);
-	ui_draw_text(temp, 0, 20);
-}
+		ui_draw_text(temp, 0, 20);
+	}
 #endif
 }
+

@@ -400,69 +400,65 @@
 #include "cheatms.h"
 #endif
 
-
-#define OSD_READKEY_KLUDGE	1
+#define OSD_READKEY_KLUDGE 1
 
 /*
  * easy bitfield extraction and setting
  * uses *_Shift, *_ShiftedMask, and *_Mask enums
  */
-#define EXTRACT_FIELD(data, name)				(((data) >> k##name##_Shift) & k##name##_ShiftedMask)
-#define SET_FIELD(data, name, in)				(data = (data & ~(k##name##_ShiftedMask << k##name##_Shift)) | (((in) & k##name##_ShiftedMask) << k##name##_Shift))
-#define TEST_FIELD(data, name)					((data) & k##name##_Mask)
-#define SET_MASK_FIELD(data, name)				((data) |= k##name##_Mask)
-#define CLEAR_MASK_FIELD(data, name)			((data) &= ~(k##name##_Mask))
-#define TOGGLE_MASK_FIELD(data, name)			((data) ^= k##name##_Mask)
+#define EXTRACT_FIELD(data, name) (((data) >> k ## name ## _Shift) & k ## name ## _ShiftedMask)
+#define SET_FIELD(data, name, in) (data = (data & ~(k ## name ## _ShiftedMask << k ## name ## _Shift)) | (((in) & k ## name ## _ShiftedMask) << k ## name ## _Shift))
+#define TEST_FIELD(data, name) ((data) & k ## name ## _Mask)
+#define SET_MASK_FIELD(data, name) ((data) |= k ## name ## _Mask)
+#define CLEAR_MASK_FIELD(data, name) ((data) &= ~(k ## name ## _Mask))
+#define TOGGLE_MASK_FIELD(data, name) ((data) ^= k ## name ## _Mask)
 
-#define DEFINE_BITFIELD_ENUM(name, end, start)	k##name##_Shift = (int)(end), 											\
-												k##name##_ShiftedMask = (int)(0xFFFFFFFF >> (32 - (start - end + 1))),	\
-												k##name##_Mask = (int)(k##name##_ShiftedMask << k##name##_Shift)
+#define DEFINE_BITFIELD_ENUM(name, end, start) k ## name ## _Shift = (int)(end), \
+	k ## name ## _ShiftedMask = (int)(0xFFFFFFFF >> (32 - (start - end + 1))), \
+	k ## name ## _Mask = (int)(k ## name ## _ShiftedMask << k ## name ## _Shift)
 
-#define CHEAT_FILENAME_MAX_LEN					255
+#define CHEAT_FILENAME_MAX_LEN 255
 
 #ifndef LSB_FIRST
 #define LSB_FIRST 0
 #endif
 
-#define kRegionListLength						(REGION_MAX - REGION_INVALID)
+#define kRegionListLength (REGION_MAX - REGION_INVALID)
 
-enum
-{
-	DEFINE_BITFIELD_ENUM(OneShot,					0,	0),
-	DEFINE_BITFIELD_ENUM(Type,						1,	2),
-	DEFINE_BITFIELD_ENUM(Operation,					3,	4),
-	DEFINE_BITFIELD_ENUM(TypeParameter,				5,	7),
-	DEFINE_BITFIELD_ENUM(UserSelectEnable,			8,	8),
-	DEFINE_BITFIELD_ENUM(UserSelectMinimumDisplay,	9,	9),
-	DEFINE_BITFIELD_ENUM(UserSelectMinimum,			10,	10),
-	DEFINE_BITFIELD_ENUM(UserSelectBCD,				11,	11),
-	DEFINE_BITFIELD_ENUM(Prefill,					12,	13),
-	DEFINE_BITFIELD_ENUM(RemoveFromList,			14, 14),
-	DEFINE_BITFIELD_ENUM(LinkEnable,				16,	16),
-	DEFINE_BITFIELD_ENUM(LinkCopyPreviousValue,		17,	17),
-	DEFINE_BITFIELD_ENUM(OperationParameter,		18,	18),
-	DEFINE_BITFIELD_ENUM(OperationExtend,			19,	19),
-	DEFINE_BITFIELD_ENUM(BytesUsed,					20,	21),
-	DEFINE_BITFIELD_ENUM(Endianness,				22,	22),
-	DEFINE_BITFIELD_ENUM(RestorePreviousValue,		23, 23),
-	DEFINE_BITFIELD_ENUM(LocationParameter,			24,	28),
-	DEFINE_BITFIELD_ENUM(LocationType,				29,	31),
+enum {
+	DEFINE_BITFIELD_ENUM(OneShot, 0, 0),
+	DEFINE_BITFIELD_ENUM(Type, 1, 2),
+	DEFINE_BITFIELD_ENUM(Operation, 3, 4),
+	DEFINE_BITFIELD_ENUM(TypeParameter, 5, 7),
+	DEFINE_BITFIELD_ENUM(UserSelectEnable, 8, 8),
+	DEFINE_BITFIELD_ENUM(UserSelectMinimumDisplay, 9, 9),
+	DEFINE_BITFIELD_ENUM(UserSelectMinimum, 10, 10),
+	DEFINE_BITFIELD_ENUM(UserSelectBCD, 11, 11),
+	DEFINE_BITFIELD_ENUM(Prefill, 12, 13),
+	DEFINE_BITFIELD_ENUM(RemoveFromList, 14, 14),
+	DEFINE_BITFIELD_ENUM(LinkEnable, 16, 16),
+	DEFINE_BITFIELD_ENUM(LinkCopyPreviousValue, 17, 17),
+	DEFINE_BITFIELD_ENUM(OperationParameter, 18, 18),
+	DEFINE_BITFIELD_ENUM(OperationExtend, 19, 19),
+	DEFINE_BITFIELD_ENUM(BytesUsed, 20, 21),
+	DEFINE_BITFIELD_ENUM(Endianness, 22, 22),
+	DEFINE_BITFIELD_ENUM(RestorePreviousValue, 23, 23),
+	DEFINE_BITFIELD_ENUM(LocationParameter, 24, 28),
+	DEFINE_BITFIELD_ENUM(LocationType, 29, 31),
 
-	DEFINE_BITFIELD_ENUM(Watch_AddValue,			0, 15),
-	DEFINE_BITFIELD_ENUM(Watch_Label,				16, 17),
-	DEFINE_BITFIELD_ENUM(Watch_DisplayType,			18, 19)
+	DEFINE_BITFIELD_ENUM(Watch_AddValue, 0, 15),
+	DEFINE_BITFIELD_ENUM(Watch_Label, 16, 17),
+	DEFINE_BITFIELD_ENUM(Watch_DisplayType, 18, 19)
 };
 
-enum
-{
+enum {
 	kType_NormalOrDelay = 0,
 	kType_WaitForModification,
 	kType_IgnoreIfDecrementing,
 	kType_Watch
 };
 
-enum
-{
+enum {
 	kOperation_WriteMask = 0,
 	kOperation_AddSubtract,
 	kOperation_ForceRange,
@@ -475,16 +471,14 @@ enum
 	kOperation_None = 7
 };
 
-enum
-{
+enum {
 	kPrefill_Disable = 0,
 	kPrefill_UseFF,
 	kPrefill_Use00,
 	kPrefill_Use01
 };
 
-enum
-{
+enum {
 	kLocation_Standard = 0,
 	kLocation_MemoryRegion,
 	kLocation_HandlerMemory,
@@ -492,8 +486,7 @@ enum
 	kLocation_IndirectIndexed
 };
 
-enum
-{
+enum {
 	kCustomLocation_Comment = 0,
 	kCustomLocation_EEPROM,
 	kCustomLocation_Select,
@@ -503,81 +496,78 @@ enum
 	kCustomLocation_RefreshRate
 };
 
-enum
-{
+enum {
 	/*
 	 * set for wait for modification or ignore if decrementing cheats when
 	 * the targeted value has changed
 	 * cleared after the operation is performed
 	 */
-	kActionFlag_WasModified =		1 << 0,
+	kActionFlag_WasModified =               1 << 0,
 
 	/* set for one shot cheats after the operation is performed */
-	kActionFlag_OperationDone =		1 << 1,
+	kActionFlag_OperationDone =             1 << 1,
 
 	/* set if the extendData field is being used by something other than a mask value */
-	kActionFlag_IgnoreMask =		1 << 2,
+	kActionFlag_IgnoreMask =                1 << 2,
 
 	/* set if the lastValue field contains valid data and can be restored if needed */
-	kActionFlag_LastValueGood =		1 << 3,
+	kActionFlag_LastValueGood =             1 << 3,
 
 	/* set after value changes from prefill value */
-	kActionFlag_PrefillDone =		1 << 4,
+	kActionFlag_PrefillDone =               1 << 4,
 
 	/* set after prefill value written */
-	kActionFlag_PrefillWritten =	1 << 5,
+	kActionFlag_PrefillWritten =    1 << 5,
 
-	kActionFlag_StateMask =			kActionFlag_OperationDone |
-									kActionFlag_LastValueGood |
-									kActionFlag_PrefillDone |
-									kActionFlag_PrefillWritten,
-	kActionFlag_InfoMask =			kActionFlag_WasModified |
-									kActionFlag_IgnoreMask,
-	kActionFlag_PersistentMask =	kActionFlag_LastValueGood
+	kActionFlag_StateMask =                 kActionFlag_OperationDone |
+		kActionFlag_LastValueGood |
+		kActionFlag_PrefillDone |
+		kActionFlag_PrefillWritten,
+	kActionFlag_InfoMask =                  kActionFlag_WasModified |
+		kActionFlag_IgnoreMask,
+	kActionFlag_PersistentMask =    kActionFlag_LastValueGood
 };
 
-enum
-{
+enum {
 	/* true when the cheat is active */
-	kCheatFlag_Active =					1 << 0,
+	kCheatFlag_Active =                                     1 << 0,
 
 	/* true if the cheat is entirely one shot */
-	kCheatFlag_OneShot =				1 << 1,
+	kCheatFlag_OneShot =                            1 << 1,
 
 	/* true if the cheat is entirely null (ex. a comment) */
-	kCheatFlag_Null =					1 << 2,
+	kCheatFlag_Null =                                       1 << 2,
 
 	/* true if the cheat contains a user-select element */
-	kCheatFlag_UserSelect =				1 << 3,
+	kCheatFlag_UserSelect =                         1 << 3,
 
 	/* true if the cheat is a select cheat */
-	kCheatFlag_Select =					1 << 4,
+	kCheatFlag_Select =                                     1 << 4,
 
 	/* true if the activation key is being pressed */
-	kCheatFlag_ActivationKeyPressed =	1 << 5,
+	kCheatFlag_ActivationKeyPressed =       1 << 5,
 
 	/* true if the cheat has been assigned an activation key */
-	kCheatFlag_HasActivationKey =		1 << 6,
+	kCheatFlag_HasActivationKey =           1 << 6,
 
 	/* true if the cheat has been edited or is a new cheat */
-	kCheatFlag_Dirty =					1 << 7,
+	kCheatFlag_Dirty =                                      1 << 7,
 
 	/* masks */
-	kCheatFlag_StateMask =			kCheatFlag_Active,
-	kCheatFlag_InfoMask =			kCheatFlag_OneShot |
-									kCheatFlag_Null |
-									kCheatFlag_UserSelect |
-									kCheatFlag_Select |
-									kCheatFlag_ActivationKeyPressed |
-									kCheatFlag_HasActivationKey,
-	kCheatFlag_PersistentMask =		kCheatFlag_Active |
-									kCheatFlag_HasActivationKey |
-									kCheatFlag_ActivationKeyPressed |
-									kCheatFlag_Dirty
+	kCheatFlag_StateMask =                  kCheatFlag_Active,
+	kCheatFlag_InfoMask =                   kCheatFlag_OneShot |
+		kCheatFlag_Null |
+		kCheatFlag_UserSelect |
+		kCheatFlag_Select |
+		kCheatFlag_ActivationKeyPressed |
+		kCheatFlag_HasActivationKey,
+	kCheatFlag_PersistentMask =             kCheatFlag_Active |
+		kCheatFlag_HasActivationKey |
+		kCheatFlag_ActivationKeyPressed |
+		kCheatFlag_Dirty
 };
 
-enum
-{
+enum {
 	kWatchLabel_None = 0,
 	kWatchLabel_Address,
 	kWatchLabel_String,
@@ -585,8 +575,7 @@ enum
 	kWatchLabel_MaxPlusOne
 };
 
-enum
-{
+enum {
 	kWatchDisplayType_Hex = 0,
 	kWatchDisplayType_Decimal,
 	kWatchDisplayType_Binary,
@@ -595,44 +584,39 @@ enum
 	kWatchDisplayType_MaxPlusOne
 };
 
-enum
-{
-	kVerticalKeyRepeatRate =		8,
-	kHorizontalFastKeyRepeatRate =	5,
-	kHorizontalSlowKeyRepeatRate =	8
+enum {
+	kVerticalKeyRepeatRate =                8,
+	kHorizontalFastKeyRepeatRate =  5,
+	kHorizontalSlowKeyRepeatRate =  8
 };
 
-enum
-{
+enum {
 	/* true if enabled for search */
-	kRegionFlag_Enabled =		1 << 0,
+	kRegionFlag_Enabled =           1 << 0,
 
 	/*
 	 * true if the memory region has no mapped memory
 	 * and uses a memory handler
 	 */
-	kRegionFlag_UsesHandler =	1 << 1
+	kRegionFlag_UsesHandler =       1 << 1
 };
 
-enum
-{
+enum {
 	kRegionType_CPU = 0,
 	kRegionType_Memory
 };
 
-enum
-{
-	kSearchSpeed_Fast = 0,		/* RAM + some banks */
-	kSearchSpeed_Medium,		/* RAM + BANKx */
-	kSearchSpeed_Slow,			/* all memory areas except ROM, NOP, and custom handlers */
-	kSearchSpeed_VerySlow,		/* all memory areas except ROM and NOP */
-	kSearchSpeed_AllMemory,		/* entire CPU address space */
+enum {
+	kSearchSpeed_Fast = 0, /* RAM + some banks */
+	kSearchSpeed_Medium, /* RAM + BANKx */
+	kSearchSpeed_Slow, /* all memory areas except ROM, NOP, and custom handlers */
+	kSearchSpeed_VerySlow, /* all memory areas except ROM and NOP */
+	kSearchSpeed_AllMemory, /* entire CPU address space */
 
 	kSearchSpeed_Max = kSearchSpeed_AllMemory
 };
 
-enum
-{
+enum {
 	kSearchOperand_Current = 0,
 	kSearchOperand_Previous,
 	kSearchOperand_First,
@@ -641,8 +625,7 @@ enum
 	kSearchOperand_Max = kSearchOperand_Value
 };
 
-enum
-{
+enum {
 	kSearchSize_8Bit = 0,
 	kSearchSize_16Bit,
 	kSearchSize_24Bit,
@@ -652,8 +635,7 @@ enum
 	kSearchSize_Max = kSearchSize_1Bit
 };
 
-enum
-{
+enum {
 	kSearchComparison_LessThan = 0,
 	kSearchComparison_GreaterThan,
 	kSearchComparison_EqualTo,
@@ -666,8 +648,7 @@ enum
 	kSearchComparison_Max = kSearchComparison_NearTo
 };
 
-enum
-{
+enum {
 	kEnergy_Equals = 0,
 	kEnergy_Less,
 	kEnergy_Greater,
@@ -678,221 +659,212 @@ enum
 	kEnergy_Max = kEnergy_NotEquals
 };
 
-struct CheatAction
-{
-	UINT32	type;
-	UINT32	address;
-	UINT32	data;
-	UINT32	extendData;
-	UINT32	originalDataField;
+struct CheatAction {
+	UINT32 type;
+	UINT32 address;
+	UINT32 data;
+	UINT32 extendData;
+	UINT32 originalDataField;
 
-	INT32	frameTimer;
-	UINT32	lastValue;
+	INT32 frameTimer;
+	UINT32 lastValue;
 
-	UINT32	flags;
+	UINT32 flags;
 
-	UINT8	** cachedPointer;
-	UINT32	cachedOffset;
+	UINT8** cachedPointer;
+	UINT32 cachedOffset;
 
-	char	* optionalName;
+	char* optionalName;
 };
 
-typedef struct CheatAction	CheatAction;
+typedef struct CheatAction CheatAction;
 
-struct CheatEntry
-{
-	char			* name;
-	char			* comment;
+struct CheatEntry {
+	char* name;
+	char* comment;
 
-	INT32			actionListLength;
-	CheatAction		* actionList;
+	INT32 actionListLength;
+	CheatAction* actionList;
 
-	int				activationKey;
+	int activationKey;
 
-	UINT32			flags;
-	int				selection;
+	UINT32 flags;
+	int selection;
 };
 
-typedef struct CheatEntry	CheatEntry;
+typedef struct CheatEntry CheatEntry;
 
-struct WatchInfo
-{
-	UINT32			address;
-	UINT8			cpu;
-	UINT8			numElements;
-	UINT8			elementBytes;
-	UINT8			labelType;
-	UINT8			displayType;
-	UINT8			skip;
-	UINT8			elementsPerLine;
-	INT8			addValue;
-	INT8			addressShift;
-	INT8			dataShift;
-	UINT32			xor;
+struct WatchInfo {
+	UINT32 address;
+	UINT8 cpu;
+	UINT8 numElements;
+	UINT8 elementBytes;
+	UINT8 labelType;
+	UINT8 displayType;
+	UINT8 skip;
+	UINT8 elementsPerLine;
+	INT8 addValue;
+	INT8 addressShift;
+	INT8 dataShift;
+	UINT32 xor;
 
-	UINT16			x, y;
+	UINT16 x, y;
 
-	CheatEntry *	linkedCheat;
+	CheatEntry* linkedCheat;
 
-	char			label[256];
+	char label[256];
 };
 
-typedef struct WatchInfo	WatchInfo;
+typedef struct WatchInfo WatchInfo;
 
-struct SearchRegion
-{
-	UINT32	address;
-	UINT32	length;
+struct SearchRegion {
+	UINT32 address;
+	UINT32 length;
 
-	UINT8	targetType;
-	UINT8	targetIdx;
+	UINT8 targetType;
+	UINT8 targetIdx;
 
-	UINT8	flags;
+	UINT8 flags;
 
-	UINT8	* cachedPointer;
+	UINT8* cachedPointer;
 	const address_map
-			* writeHandler;
+	* writeHandler;
 
-	UINT8	* first;
-	UINT8	* last;
+	UINT8* first;
+	UINT8* last;
 
-	UINT8	* status;
+	UINT8* status;
 
-	UINT8	* backupLast;
-	UINT8	* backupStatus;
+	UINT8* backupLast;
+	UINT8* backupStatus;
 
 	/* 12345678 - 12345678 BANK31 */
-	char	name[32];
+	char name[32];
 
-	UINT32	numResults;
-	UINT32	oldNumResults;
+	UINT32 numResults;
+	UINT32 oldNumResults;
 };
 
-typedef struct SearchRegion	SearchRegion;
+typedef struct SearchRegion SearchRegion;
 
-struct OldSearchOptions
-{
-	UINT8	energy;
-	UINT8	status;
-	UINT8	slow;
-	UINT32	value;
-	UINT32	delta;
+struct OldSearchOptions {
+	UINT8 energy;
+	UINT8 status;
+	UINT8 slow;
+	UINT32 value;
+	UINT32 delta;
 };
 
-typedef struct OldSearchOptions	OldSearchOptions;
+typedef struct OldSearchOptions OldSearchOptions;
 
-struct SearchInfo
-{
-	INT32				regionListLength;
-	SearchRegion		* regionList;
+struct SearchInfo {
+	INT32 regionListLength;
+	SearchRegion* regionList;
 
-	char				* name;
+	char* name;
 
-	INT8				bytes;	/* 0 = 1, 1 = 2, 2 = 3, 3 = 4, 4 = bit */
-	UINT8				swap;
-	UINT8				sign;
-	INT8				lhs;
-	INT8				rhs;
-	INT8				comparison;
+	INT8 bytes; /* 0 = 1, 1 = 2, 2 = 3, 3 = 4, 4 = bit */
+	UINT8 swap;
+	UINT8 sign;
+	INT8 lhs;
+	INT8 rhs;
+	INT8 comparison;
 
-	UINT8				targetType;	/* cpu/region */
-	UINT8				targetIdx;	/* cpu or region index */
+	UINT8 targetType; /* cpu/region */
+	UINT8 targetIdx; /* cpu or region index */
 
-	UINT32				value;
+	UINT32 value;
 
-	UINT8				searchSpeed;
+	UINT8 searchSpeed;
 
-	UINT32				numResults;
-	UINT32				oldNumResults;
+	UINT32 numResults;
+	UINT32 oldNumResults;
 
-	INT32				currentRegionIdx;
-	INT32				currentResultsPage;
+	INT32 currentRegionIdx;
+	INT32 currentResultsPage;
 
-	UINT8				backupValid;
+	UINT8 backupValid;
 
-	OldSearchOptions	oldOptions;
+	OldSearchOptions oldOptions;
 };
 
-typedef struct SearchInfo	SearchInfo;
+typedef struct SearchInfo SearchInfo;
 
-struct CPUInfo
-{
-	UINT8	type;
-	UINT8	dataBits;
-	UINT8	addressBits;
-	UINT8	addressCharsNeeded;
-	UINT32	addressMask;
-	UINT8	endianness;
-	UINT8	addressShift;
+struct CPUInfo {
+	UINT8 type;
+	UINT8 dataBits;
+	UINT8 addressBits;
+	UINT8 addressCharsNeeded;
+	UINT32 addressMask;
+	UINT8 endianness;
+	UINT8 addressShift;
 };
 
-typedef struct CPUInfo	CPUInfo;
+typedef struct CPUInfo CPUInfo;
 
-struct MenuStringList
-{
-	const char	** mainList;		/* editable menu item lists */
-	const char	** subList;
-	char		* flagList;
+struct MenuStringList {
+	const char** mainList; /* editable menu item lists */
+	const char** subList;
+	char* flagList;
 
-	char	** mainStrings;		/* lists of usable strings */
-	char	** subStrings;
+	char** mainStrings; /* lists of usable strings */
+	char** subStrings;
 
-	char	* buf;				/* string storage */
+	char* buf; /* string storage */
 
-	UINT32	length;				/* number of menu items supported */
-	UINT32	numStrings;			/* number of strings supported */
-	UINT32	mainStringLength;	/* max length of main string */
-	UINT32	subStringLength;	/* max length of sub string */
+	UINT32 length; /* number of menu items supported */
+	UINT32 numStrings; /* number of strings supported */
+	UINT32 mainStringLength; /* max length of main string */
+	UINT32 subStringLength; /* max length of sub string */
 };
 
-typedef struct MenuStringList	MenuStringList;
+typedef struct MenuStringList MenuStringList;
 
-struct MenuItemInfoStruct
-{
-	UINT32	subcheat;
-	UINT32	fieldType;
-	UINT32	extraData;
+struct MenuItemInfoStruct {
+	UINT32 subcheat;
+	UINT32 fieldType;
+	UINT32 extraData;
 };
 
-typedef struct MenuItemInfoStruct	MenuItemInfoStruct;
+typedef struct MenuItemInfoStruct MenuItemInfoStruct;
 
-int			he_did_cheat = 0;
-const char	* cheatfile = NULL;
+int he_did_cheat = 0;
+const char* cheatfile = NULL;
 
-static mame_timer			* periodic_timer;
+static mame_timer* periodic_timer;
 
-static CheatEntry			* cheatList = NULL;
-static INT32				cheatListLength = 0;
+static CheatEntry* cheatList = NULL;
+static INT32 cheatListLength = 0;
 
-static WatchInfo			* watchList = NULL;
-static INT32				watchListLength = 0;
+static WatchInfo* watchList = NULL;
+static INT32 watchListLength = 0;
 
-static SearchInfo			* searchList = NULL;
-static INT32				searchListLength = 0;
-static INT32				currentSearchIdx = 0;
+static SearchInfo* searchList = NULL;
+static INT32 searchListLength = 0;
+static INT32 currentSearchIdx = 0;
 
-static CPUInfo				cpuInfoList[MAX_CPU];
-static CPUInfo				regionInfoList[kRegionListLength];
+static CPUInfo cpuInfoList[MAX_CPU];
+static CPUInfo regionInfoList[kRegionListLength];
 
-static int					cheatEngineWasActive = 0;
-static int					foundCheatDatabase = 0;
-static int					cheatsDisabled = 0;
-static int					watchesDisabled = 0;
+static int cheatEngineWasActive = 0;
+static int foundCheatDatabase = 0;
+static int cheatsDisabled = 0;
+static int watchesDisabled = 0;
 
-static int					fullMenuPageHeight = 0;
+static int fullMenuPageHeight = 0;
 
-static char					mainDatabaseName[CHEAT_FILENAME_MAX_LEN + 1];
+static char mainDatabaseName[CHEAT_FILENAME_MAX_LEN + 1];
 
-static MenuStringList		menuStrings;
+static MenuStringList menuStrings;
 
-static MenuItemInfoStruct	* menuItemInfo;
-static INT32				menuItemInfoLength = 0;
+static MenuItemInfoStruct* menuItemInfo;
+static INT32 menuItemInfoLength = 0;
 
-static int					useClassicSearchBox = 1;
-static int					dontPrintNewLabels = 0;
-static int					autoSaveEnabled = 0;
+static int useClassicSearchBox = 1;
+static int dontPrintNewLabels = 0;
+static int autoSaveEnabled = 0;
 
-static const char *	kCheatNameTemplates[] =
+static const char* kCheatNameTemplates[] =
 {
 	"Infinite Lives",
 	"Infinite Lives PL1",
@@ -933,11 +905,11 @@ static const char *	kCheatNameTemplates[] =
 
 static CPUInfo rawCPUInfo =
 {
-	0,			/* type */
-	8,			/* dataBits */
-	8,			/* addressBits */
-	1,			/* addressCharsNeeded */
-	CPU_IS_BE	/* endianness */
+	0, /* type */
+	8, /* dataBits */
+	8, /* addressBits */
+	1, /* addressCharsNeeded */
+	CPU_IS_BE /* endianness */
 };
 
 static const int kSearchByteIncrementTable[] =
@@ -958,7 +930,7 @@ static const int kSearchByteStep[] =
 	1
 };
 
-static const char * kSearchByteNameTable[] =
+static const char* kSearchByteNameTable[] =
 {
 	"1",
 	"2",
@@ -967,7 +939,7 @@ static const char * kSearchByteNameTable[] =
 	"Bit"
 };
 
-static const int	kSearchByteDigitsTable[] =
+static const int kSearchByteDigitsTable[] =
 {
 	2,
 	4,
@@ -976,7 +948,7 @@ static const int	kSearchByteDigitsTable[] =
 	1
 };
 
-static const int	kSearchByteDecDigitsTable[] =
+static const int kSearchByteDecDigitsTable[] =
 {
 	3,
 	5,
@@ -994,7 +966,7 @@ static const UINT32 kSearchByteMaskTable[] =
 	0x00000001
 };
 
-static const UINT32	kSearchByteSignBitTable[] =
+static const UINT32 kSearchByteSignBitTable[] =
 {
 	0x00000080,
 	0x00008000,
@@ -1012,7 +984,7 @@ static const UINT32 kSearchByteUnsignedMaskTable[] =
 	0x00000001
 };
 
-static const UINT32	kCheatSizeMaskTable[] =
+static const UINT32 kCheatSizeMaskTable[] =
 {
 	0x000000FF,
 	0x0000FFFF,
@@ -1020,7 +992,7 @@ static const UINT32	kCheatSizeMaskTable[] =
 	0xFFFFFFFF
 };
 
-static const UINT32	kCheatSizeDigitsTable[] =
+static const UINT32 kCheatSizeDigitsTable[] =
 {
 	2,
 	4,
@@ -1028,7 +1000,7 @@ static const UINT32	kCheatSizeDigitsTable[] =
 	8
 };
 
-static const char * kOperandNameTable[] =
+static const char* kOperandNameTable[] =
 {
 	"Current Data",
 	"Previous Data",
@@ -1036,7 +1008,7 @@ static const char * kOperandNameTable[] =
 	"Value"
 };
 
-static const char * kComparisonNameTable[] =
+static const char* kComparisonNameTable[] =
 {
 	"Less",
 	"Greater",
@@ -1048,7 +1020,7 @@ static const char * kComparisonNameTable[] =
 	"Near To"
 };
 
-static const int	kByteConversionTable[] =
+static const int kByteConversionTable[] =
 {
 	kSearchSize_8Bit,
 	kSearchSize_16Bit,
@@ -1057,7 +1029,7 @@ static const int	kByteConversionTable[] =
 	kSearchSize_32Bit
 };
 
-static const int	kWatchSizeConversionTable[] =
+static const int kWatchSizeConversionTable[] =
 {
 	kSearchSize_8Bit,
 	kSearchSize_16Bit,
@@ -1066,7 +1038,7 @@ static const int	kWatchSizeConversionTable[] =
 	kSearchSize_8Bit
 };
 
-static const int	kSearchOperandNeedsInit[] =
+static const int kSearchOperandNeedsInit[] =
 {
 	0,
 	1,
@@ -1098,14 +1070,14 @@ static const UINT32 kPrefillValueTable[] =
 	0x01
 };
 
-static const char * kWatchLabelStringList[] =
+static const char* kWatchLabelStringList[] =
 {
 	"None",
 	"Address",
 	"String"
 };
 
-static const char * kWatchDisplayTypeStringList[] =
+static const char* kWatchDisplayTypeStringList[] =
 {
 	"Hex",
 	"Decimal",
@@ -1113,170 +1085,170 @@ static const char * kWatchDisplayTypeStringList[] =
 	"ASCII"
 };
 
-static void 	cheat_periodic(int param);
-static void 	cheat_exit(void);
+static void cheat_periodic(int param);
+static void cheat_exit(void);
 
-static int		ShiftKeyPressed(void);
-static int		ControlKeyPressed(void);
-static int		AltKeyPressed(void);
+static int ShiftKeyPressed(void);
+static int ControlKeyPressed(void);
+static int AltKeyPressed(void);
 
-static int		UIPressedRepeatThrottle(int code, int baseSpeed);
-static int		ReadHexInput(void);
+static int UIPressedRepeatThrottle(int code, int baseSpeed);
+static int ReadHexInput(void);
 
-static char *	DoDynamicEditTextField(char * buf);
-static void		DoStaticEditTextField(char * buf, int size);
-static UINT32	DoEditHexField(UINT32 data);
-static UINT32	DoEditHexFieldSigned(UINT32 data, UINT32 mask);
-static INT32	DoEditDecField(INT32 data, INT32 min, INT32 max);
+static char* DoDynamicEditTextField(char* buf);
+static void DoStaticEditTextField(char* buf, int size);
+static UINT32 DoEditHexField(UINT32 data);
+static UINT32 DoEditHexFieldSigned(UINT32 data, UINT32 mask);
+static INT32 DoEditDecField(INT32 data, INT32 min, INT32 max);
 
-static UINT32	DoShift(UINT32 input, INT8 shift);
-static UINT32	BCDToDecimal(UINT32 value);
-static UINT32	DecimalToBCD(UINT32 value);
+static UINT32 DoShift(UINT32 input, INT8 shift);
+static UINT32 BCDToDecimal(UINT32 value);
+static UINT32 DecimalToBCD(UINT32 value);
 
-static void		RebuildStringTables(void);
-static void		RequestStrings(UINT32 length, UINT32 numStrings, UINT32 mainStringLength, UINT32 subStringLength);
-static void		InitStringTable(void);
-static void		FreeStringTable(void);
+static void RebuildStringTables(void);
+static void RequestStrings(UINT32 length, UINT32 numStrings, UINT32 mainStringLength, UINT32 subStringLength);
+static void InitStringTable(void);
+static void FreeStringTable(void);
 
-static INT32	UserSelectValueMenu(int selection, CheatEntry * entry);
-static int		EnableDisableCheatMenu(int selection, int firstTime);
-static int		EditCheatMenu(CheatEntry * entry, int selection);
-static int		DoSearchMenuClassic(int selection, int startNew);
-static int		DoSearchMenu(int selection, int startNew);
-static int		AddEditCheatMenu(int selection);
-static int		ViewSearchResults(int selection, int firstTime);
-static int		ChooseWatch(int selection);
-static int		EditWatch(WatchInfo * entry, int selection);
-static INT32	DisplayHelp(int selection);
-static int		SelectOptions(int selection);
-static int		SelectSearchRegions(int selection, SearchInfo * search);
-static int		SelectSearch(int selection);
+static INT32 UserSelectValueMenu(int selection, CheatEntry* entry);
+static int EnableDisableCheatMenu(int selection, int firstTime);
+static int EditCheatMenu(CheatEntry* entry, int selection);
+static int DoSearchMenuClassic(int selection, int startNew);
+static int DoSearchMenu(int selection, int startNew);
+static int AddEditCheatMenu(int selection);
+static int ViewSearchResults(int selection, int firstTime);
+static int ChooseWatch(int selection);
+static int EditWatch(WatchInfo* entry, int selection);
+static INT32 DisplayHelp(int selection);
+static int SelectOptions(int selection);
+static int SelectSearchRegions(int selection, SearchInfo* search);
+static int SelectSearch(int selection);
 
-static char *	CreateStringCopy(char * buf);
+static char* CreateStringCopy(char* buf);
 
-static void		ResizeCheatList(UINT32 newLength);
-static void		AddCheatBefore(UINT32 idx);
-static void		DeleteCheatAt(UINT32 idx);
-static void		DisposeCheat(CheatEntry * entry);
-static CheatEntry *	GetNewCheat(void);
+static void ResizeCheatList(UINT32 newLength);
+static void AddCheatBefore(UINT32 idx);
+static void DeleteCheatAt(UINT32 idx);
+static void DisposeCheat(CheatEntry* entry);
+static CheatEntry* GetNewCheat(void);
 
-static void		ResizeCheatActionList(CheatEntry * entry, UINT32 newLength);
-static void		ResizeCheatActionListNoDispose(CheatEntry * entry, UINT32 newLength);
-static void		AddActionBefore(CheatEntry * entry, UINT32 idx);
-static void		DeleteActionAt(CheatEntry * entry, UINT32 idx);
-static void		DisposeAction(CheatAction * action);
+static void ResizeCheatActionList(CheatEntry* entry, UINT32 newLength);
+static void ResizeCheatActionListNoDispose(CheatEntry* entry, UINT32 newLength);
+static void AddActionBefore(CheatEntry* entry, UINT32 idx);
+static void DeleteActionAt(CheatEntry* entry, UINT32 idx);
+static void DisposeAction(CheatAction* action);
 
-static void		InitWatch(WatchInfo * info, UINT32 idx);
-static void		ResizeWatchList(UINT32 newLength);
-static void		AddWatchBefore(UINT32 idx);
-static void		DeleteWatchAt(UINT32 idx);
-static void		DisposeWatch(WatchInfo * watch);
-static WatchInfo *	GetUnusedWatch(void);
-static void		AddCheatFromWatch(WatchInfo * watch);
-static void		SetupCheatFromWatchAsWatch(CheatEntry * entry, WatchInfo * watch);
+static void InitWatch(WatchInfo* info, UINT32 idx);
+static void ResizeWatchList(UINT32 newLength);
+static void AddWatchBefore(UINT32 idx);
+static void DeleteWatchAt(UINT32 idx);
+static void DisposeWatch(WatchInfo* watch);
+static WatchInfo* GetUnusedWatch(void);
+static void AddCheatFromWatch(WatchInfo* watch);
+static void SetupCheatFromWatchAsWatch(CheatEntry* entry, WatchInfo* watch);
 
-static void		ResizeSearchList(UINT32 newLength);
-static void		ResizeSearchListNoDispose(INT32 newLength);
-static void		AddSearchBefore(UINT32 idx);
-static void		DeleteSearchAt(UINT32 idx);
-static void		InitSearch(SearchInfo * info);
-static void		DisposeSearchRegions(SearchInfo * info);
-static void		DisposeSearch(UINT32 idx);
-static SearchInfo *	GetCurrentSearch(void);
+static void ResizeSearchList(UINT32 newLength);
+static void ResizeSearchListNoDispose(INT32 newLength);
+static void AddSearchBefore(UINT32 idx);
+static void DeleteSearchAt(UINT32 idx);
+static void InitSearch(SearchInfo* info);
+static void DisposeSearchRegions(SearchInfo* info);
+static void DisposeSearch(UINT32 idx);
+static SearchInfo* GetCurrentSearch(void);
 
-static void		FillBufferFromRegion(SearchRegion * region, UINT8 * buf);
-static UINT32	ReadRegionData(SearchRegion * region, UINT32 offset, UINT8 size, UINT8 swap);
-static void		BackupSearch(SearchInfo * info);
-static void		RestoreSearchBackup(SearchInfo * info);
-static void		BackupRegion(SearchRegion * region);
-static void		RestoreRegionBackup(SearchRegion * region);
-static void		SetSearchRegionDefaultName(SearchRegion * region);
-static void		AllocateSearchRegions(SearchInfo * info);
-static void		BuildSearchRegions(SearchInfo * info);
+static void FillBufferFromRegion(SearchRegion* region, UINT8* buf);
+static UINT32 ReadRegionData(SearchRegion* region, UINT32 offset, UINT8 size, UINT8 swap);
+static void BackupSearch(SearchInfo* info);
+static void RestoreSearchBackup(SearchInfo* info);
+static void BackupRegion(SearchRegion* region);
+static void RestoreRegionBackup(SearchRegion* region);
+static void SetSearchRegionDefaultName(SearchRegion* region);
+static void AllocateSearchRegions(SearchInfo* info);
+static void BuildSearchRegions(SearchInfo* info);
 
-static int		ConvertOldCode(int code, int cpu, int * data, int * extendData);
-static int		MatchCommandCheatLine(char * buf);
-static void		HandleLocalCommandCheat(UINT32 type, UINT32 address, UINT32 data, UINT32 extendData, char * name, char * description);
+static int ConvertOldCode(int code, int cpu, int* data, int* extendData);
+static int MatchCommandCheatLine(char* buf);
+static void HandleLocalCommandCheat(UINT32 type, UINT32 address, UINT32 data, UINT32 extendData, char* name, char* description);
 
-static void		LoadCheatFile(char * fileName);
-static void		LoadCheatDatabase(void);
-static void		DisposeCheatDatabase(void);
+static void LoadCheatFile(char* fileName);
+static void LoadCheatDatabase(void);
+static void DisposeCheatDatabase(void);
 
-static void		SaveCheat(CheatEntry * entry);
-static void		DoAutoSaveCheats(void);
-static void		AddCheatFromResult(SearchInfo * search, SearchRegion * region, UINT32 address);
-static void		AddCheatFromFirstResult(SearchInfo * search);
-static void		AddWatchFromResult(SearchInfo * search, SearchRegion * region, UINT32 address);
+static void SaveCheat(CheatEntry* entry);
+static void DoAutoSaveCheats(void);
+static void AddCheatFromResult(SearchInfo* search, SearchRegion* region, UINT32 address);
+static void AddCheatFromFirstResult(SearchInfo* search);
+static void AddWatchFromResult(SearchInfo* search, SearchRegion* region, UINT32 address);
 
-static UINT32	SearchSignExtend(SearchInfo * search, UINT32 value);
-static UINT32	ReadSearchOperand(UINT8 type, SearchInfo * search, SearchRegion * region, UINT32 address);
-static UINT32	ReadSearchOperandBit(UINT8 type, SearchInfo * search, SearchRegion * region, UINT32 address);
-static UINT8	DoSearchComparison(SearchInfo * search, UINT32 lhs, UINT32 rhs);
-static UINT32	DoSearchComparisonBit(SearchInfo * search, UINT32 lhs, UINT32 rhs);
+static UINT32 SearchSignExtend(SearchInfo* search, UINT32 value);
+static UINT32 ReadSearchOperand(UINT8 type, SearchInfo* search, SearchRegion* region, UINT32 address);
+static UINT32 ReadSearchOperandBit(UINT8 type, SearchInfo* search, SearchRegion* region, UINT32 address);
+static UINT8 DoSearchComparison(SearchInfo* search, UINT32 lhs, UINT32 rhs);
+static UINT32 DoSearchComparisonBit(SearchInfo* search, UINT32 lhs, UINT32 rhs);
 
-#define IsRegionOffsetValid	IsRegionOffsetValidBit
+#define IsRegionOffsetValid IsRegionOffsetValidBit
 
-static UINT8	IsRegionOffsetValidBit(SearchInfo * search, SearchRegion * region, UINT32 offset);
-static void		InvalidateRegionOffset(SearchInfo * search, SearchRegion * region, UINT32 offset);
-static void		InvalidateRegionOffsetBit(SearchInfo * search, SearchRegion * region, UINT32 offset, UINT32 invalidate);
-static void		InvalidateEntireRegion(SearchInfo * search, SearchRegion * region);
+static UINT8 IsRegionOffsetValidBit(SearchInfo* search, SearchRegion* region, UINT32 offset);
+static void InvalidateRegionOffset(SearchInfo* search, SearchRegion* region, UINT32 offset);
+static void InvalidateRegionOffsetBit(SearchInfo* search, SearchRegion* region, UINT32 offset, UINT32 invalidate);
+static void InvalidateEntireRegion(SearchInfo* search, SearchRegion* region);
 
-static void		InitializeNewSearch(SearchInfo * search);
-static void		UpdateSearch(SearchInfo * search);
+static void InitializeNewSearch(SearchInfo* search);
+static void UpdateSearch(SearchInfo* search);
 
-static void		DoSearch(SearchInfo * search);
+static void DoSearch(SearchInfo* search);
 
-static UINT8 **	LookupHandlerMemory(UINT8 cpu, UINT32 address, UINT32 * outRelativeAddress);
+static UINT8** LookupHandlerMemory(UINT8 cpu, UINT32 address, UINT32* outRelativeAddress);
 
-static UINT32	DoCPURead(UINT8 cpu, UINT32 address, UINT8 bytes, UINT8 swap);
-static UINT32	DoMemoryRead(UINT8 * buf, UINT32 address, UINT8 bytes, UINT8 swap, CPUInfo * info);
-static void		DoCPUWrite(UINT32 data, UINT8 cpu, UINT32 address, UINT8 bytes, UINT8 swap);
-static void		DoMemoryWrite(UINT32 data, UINT8 * buf, UINT32 address, UINT8 bytes, UINT8 swap, CPUInfo * info);
+static UINT32 DoCPURead(UINT8 cpu, UINT32 address, UINT8 bytes, UINT8 swap);
+static UINT32 DoMemoryRead(UINT8* buf, UINT32 address, UINT8 bytes, UINT8 swap, CPUInfo* info);
+static void DoCPUWrite(UINT32 data, UINT8 cpu, UINT32 address, UINT8 bytes, UINT8 swap);
+static void DoMemoryWrite(UINT32 data, UINT8* buf, UINT32 address, UINT8 bytes, UINT8 swap, CPUInfo* info);
 
-static UINT8	CPUNeedsSwap(UINT8 cpu);
-static UINT8	RegionNeedsSwap(UINT8 region);
+static UINT8 CPUNeedsSwap(UINT8 cpu);
+static UINT8 RegionNeedsSwap(UINT8 region);
 
-static CPUInfo *	GetCPUInfo(UINT8 cpu);
-static CPUInfo *	GetRegionCPUInfo(UINT8 region);
+static CPUInfo* GetCPUInfo(UINT8 cpu);
+static CPUInfo* GetRegionCPUInfo(UINT8 region);
 
-static UINT32	SwapAddress(UINT32 address, UINT8 dataSize, CPUInfo * info);
+static UINT32 SwapAddress(UINT32 address, UINT8 dataSize, CPUInfo* info);
 
-static UINT32	ReadData(CheatAction * action);
-static void		WriteData(CheatAction * action, UINT32 data);
+static UINT32 ReadData(CheatAction* action);
+static void WriteData(CheatAction* action, UINT32 data);
 
-static void		WatchCheatEntry(CheatEntry * entry, UINT8 associate);
-static void		AddActionWatch(CheatAction * action, CheatEntry * entry);
-static void		RemoveAssociatedWatches(CheatEntry * entry);
+static void WatchCheatEntry(CheatEntry* entry, UINT8 associate);
+static void AddActionWatch(CheatAction* action, CheatEntry* entry);
+static void RemoveAssociatedWatches(CheatEntry* entry);
 
-static void		ResetAction(CheatAction * action);
-static void		ActivateCheat(CheatEntry * entry);
-static void		DeactivateCheat(CheatEntry * entry);
-static void		TempDeactivateCheat(CheatEntry * entry);
+static void ResetAction(CheatAction* action);
+static void ActivateCheat(CheatEntry* entry);
+static void DeactivateCheat(CheatEntry* entry);
+static void TempDeactivateCheat(CheatEntry* entry);
 
-static void		cheat_periodicOperation(CheatAction * action);
-static void		cheat_periodicAction(CheatAction * action);
-static void		cheat_periodicEntry(CheatEntry * entry);
+static void cheat_periodicOperation(CheatAction* action);
+static void cheat_periodicAction(CheatAction* action);
+static void cheat_periodicEntry(CheatEntry* entry);
 
-static void		UpdateAllCheatInfo(void);
-static void		UpdateCheatInfo(CheatEntry * entry, UINT8 isLoadTime);
+static void UpdateAllCheatInfo(void);
+static void UpdateCheatInfo(CheatEntry* entry, UINT8 isLoadTime);
 
-static int		IsAddressInRange(CheatAction * action, UINT32 length);
+static int IsAddressInRange(CheatAction* action, UINT32 length);
 
-static void		BuildCPUInfoList(void);
+static void BuildCPUInfoList(void);
 
 static int ShiftKeyPressed(void)
 {
-	return (code_pressed(KEYCODE_LSHIFT) || code_pressed(KEYCODE_RSHIFT));
+	return code_pressed(KEYCODE_LSHIFT) || code_pressed(KEYCODE_RSHIFT);
 }
 
 static int ControlKeyPressed(void)
 {
-	return (code_pressed(KEYCODE_LCONTROL) || code_pressed(KEYCODE_RCONTROL));
+	return code_pressed(KEYCODE_LCONTROL) || code_pressed(KEYCODE_RCONTROL);
 }
 
 static int AltKeyPressed(void)
 {
-	return (code_pressed(KEYCODE_LALT) || code_pressed(KEYCODE_RALT));
+	return code_pressed(KEYCODE_LALT) || code_pressed(KEYCODE_RALT);
 }
 
 #if 1
@@ -1289,192 +1261,110 @@ static int AltKeyPressed(void)
  */
 static int ReadKeyAsync(int flush)
 {
-	int	code;
+	int code;
 
-	if(flush)
-	{
-		while(code_read_async() != CODE_NONE) ;
+	if (flush) {
+		while (code_read_async() != CODE_NONE) ;
 
 		return 0;
 	}
 
-	while(1)
-	{
+	while (1) {
 		code = code_read_async();
 
-		if(code == CODE_NONE)
-		{
+		if (code == CODE_NONE) {
 			return 0;
-		}
-		else if((code >= KEYCODE_A) && (code <= KEYCODE_Z))
-		{
-			if(ShiftKeyPressed())
-			{
+		} else if ((code >= KEYCODE_A) && (code <= KEYCODE_Z)) {
+			if (ShiftKeyPressed()) {
 				return 'A' + (code - KEYCODE_A);
-			}
-			else
-			{
+			} else {
 				return 'a' + (code - KEYCODE_A);
 			}
-		}
-		else if((code >= KEYCODE_0) && (code <= KEYCODE_9))
-		{
-			if(ShiftKeyPressed())
-			{
+		} else if ((code >= KEYCODE_0) && (code <= KEYCODE_9)) {
+			if (ShiftKeyPressed()) {
 				return ")!@#$%^&*("[code - KEYCODE_0];
-			}
-			else
-			{
+			} else {
 				return '0' + (code - KEYCODE_0);
 			}
-		}
-		else if((code >= KEYCODE_0_PAD) && (code <= KEYCODE_0_PAD))
-		{
+		} else if ((code >= KEYCODE_0_PAD) && (code <= KEYCODE_0_PAD)) {
 			return '0' + (code - KEYCODE_0_PAD);
-		}
-		else if(code == KEYCODE_TILDE)
-		{
-			if(ShiftKeyPressed())
-			{
+		} else if (code == KEYCODE_TILDE) {
+			if (ShiftKeyPressed()) {
 				return '~';
-			}
-			else
-			{
+			} else {
 				return '`';
 			}
-		}
-		else if(code == KEYCODE_MINUS)
-		{
-			if(ShiftKeyPressed())
-			{
+		} else if (code == KEYCODE_MINUS) {
+			if (ShiftKeyPressed()) {
 				return '_';
-			}
-			else
-			{
+			} else {
 				return '-';
 			}
-		}
-		else if(code == KEYCODE_EQUALS)
-		{
-			if(ShiftKeyPressed())
-			{
+		} else if (code == KEYCODE_EQUALS) {
+			if (ShiftKeyPressed()) {
 				return '+';
-			}
-			else
-			{
+			} else {
 				return '=';
 			}
-		}
-		else if(code == KEYCODE_BACKSPACE)
-		{
+		} else if (code == KEYCODE_BACKSPACE) {
 			return 0x08;
-		}
-		else if(code == KEYCODE_OPENBRACE)
-		{
-			if(ShiftKeyPressed())
-			{
+		} else if (code == KEYCODE_OPENBRACE) {
+			if (ShiftKeyPressed()) {
 				return '{';
-			}
-			else
-			{
+			} else {
 				return '[';
 			}
-		}
-		else if(code == KEYCODE_CLOSEBRACE)
-		{
-			if(ShiftKeyPressed())
-			{
+		} else if (code == KEYCODE_CLOSEBRACE) {
+			if (ShiftKeyPressed()) {
 				return '}';
-			}
-			else
-			{
+			} else {
 				return ']';
 			}
-		}
-		else if(code == KEYCODE_COLON)
-		{
-			if(ShiftKeyPressed())
-			{
+		} else if (code == KEYCODE_COLON) {
+			if (ShiftKeyPressed()) {
 				return ':';
-			}
-			else
-			{
+			} else {
 				return ';';
 			}
-		}
-		else if(code == KEYCODE_QUOTE)
-		{
-			if(ShiftKeyPressed())
-			{
+		} else if (code == KEYCODE_QUOTE) {
+			if (ShiftKeyPressed()) {
 				return '\"';
-			}
-			else
-			{
+			} else {
 				return '\'';
 			}
-		}
-		else if(code == KEYCODE_BACKSLASH)
-		{
-			if(ShiftKeyPressed())
-			{
+		} else if (code == KEYCODE_BACKSLASH) {
+			if (ShiftKeyPressed()) {
 				return '|';
-			}
-			else
-			{
+			} else {
 				return '\\';
 			}
-		}
-		else if(code == KEYCODE_COMMA)
-		{
-			if(ShiftKeyPressed())
-			{
+		} else if (code == KEYCODE_COMMA) {
+			if (ShiftKeyPressed()) {
 				return '<';
-			}
-			else
-			{
+			} else {
 				return ',';
 			}
-		}
-		else if(code == KEYCODE_STOP)
-		{
-			if(ShiftKeyPressed())
-			{
+		} else if (code == KEYCODE_STOP) {
+			if (ShiftKeyPressed()) {
 				return '>';
-			}
-			else
-			{
+			} else {
 				return '.';
 			}
-		}
-		else if(code == KEYCODE_SLASH)
-		{
-			if(ShiftKeyPressed())
-			{
+		} else if (code == KEYCODE_SLASH) {
+			if (ShiftKeyPressed()) {
 				return '?';
-			}
-			else
-			{
+			} else {
 				return '/';
 			}
-		}
-		else if(code == KEYCODE_SLASH_PAD)
-		{
+		} else if (code == KEYCODE_SLASH_PAD) {
 			return '/';
-		}
-		else if(code == KEYCODE_ASTERISK)
-		{
+		} else if (code == KEYCODE_ASTERISK) {
 			return '*';
-		}
-		else if(code == KEYCODE_MINUS_PAD)
-		{
+		} else if (code == KEYCODE_MINUS_PAD) {
 			return '-';
-		}
-		else if(code == KEYCODE_PLUS_PAD)
-		{
+		} else if (code == KEYCODE_PLUS_PAD) {
 			return '+';
-		}
-		else if(code == KEYCODE_SPACE)
-		{
+		} else if (code == KEYCODE_SPACE) {
 			return ' ';
 		}
 	}
@@ -1486,21 +1376,18 @@ static int ReadKeyAsync(int flush)
 
 #endif
 
-
-static void old_style_menu(const char **items, const char **subitems, char *flag, int selected, int arrowize_subitem)
+static void old_style_menu(const char** items, const char** subitems, char* flag, int selected, int arrowize_subitem)
 {
 	static ui_menu_item item_list[1000];
 	int menu_items;
 
-	for (menu_items = 0; items[menu_items]; menu_items++)
-	{
+	for (menu_items = 0; items[menu_items]; menu_items++) {
 		item_list[menu_items].text = items[menu_items];
 		item_list[menu_items].subtext = subitems ? subitems[menu_items] : NULL;
 		item_list[menu_items].flags = 0;
 		if (flag && flag[menu_items])
 			item_list[menu_items].flags |= MENU_FLAG_INVERT;
-		if (menu_items == selected)
-		{
+		if (menu_items == selected) {
 			if (arrowize_subitem & 1)
 				item_list[menu_items].flags |= MENU_FLAG_LEFT_ARROW;
 			if (arrowize_subitem & 2)
@@ -1510,44 +1397,35 @@ static void old_style_menu(const char **items, const char **subitems, char *flag
 	ui_draw_menu(item_list, menu_items, selected);
 }
 
-
 static int UIPressedRepeatThrottle(int code, int baseSpeed)
 {
-	static int	lastCode = -1;
-	static int	lastSpeed = -1;
-	static int	incrementTimer = 0;
-	int			pressed = 0;
+	static int lastCode = -1;
+	static int lastSpeed = -1;
+	static int incrementTimer = 0;
+	int pressed = 0;
 
-	const int	kDelayRampTimer = 10;
+	const int kDelayRampTimer = 10;
 
-	if(input_port_type_pressed(code,0))
-	{
-		if(lastCode != code)
-		{
+	if (input_port_type_pressed(code, 0)) {
+		if (lastCode != code) {
 			lastCode = code;
 			lastSpeed = baseSpeed;
 			incrementTimer = kDelayRampTimer * lastSpeed;
-		}
-		else
-		{
+		} else {
 			incrementTimer--;
 
-			if(incrementTimer <= 0)
-			{
+			if (incrementTimer <= 0) {
 				incrementTimer = kDelayRampTimer * lastSpeed;
 
 				lastSpeed /= 2;
-				if(lastSpeed < 1)
+				if (lastSpeed < 1)
 					lastSpeed = 1;
 
 				pressed = 1;
 			}
 		}
-	}
-	else
-	{
-		if(lastCode == code)
-		{
+	} else {
+		if (lastCode == code) {
 			lastCode = -1;
 		}
 	}
@@ -1557,28 +1435,22 @@ static int UIPressedRepeatThrottle(int code, int baseSpeed)
 
 static int ReadHexInput(void)
 {
-	int	i;
+	int i;
 
-	for(i = 0; i < 10; i++)
-	{
-		if(code_pressed_memory(KEYCODE_0 + i))
-		{
+	for (i = 0; i < 10; i++) {
+		if (code_pressed_memory(KEYCODE_0 + i)) {
 			return i;
 		}
 	}
 
-	for(i = 0; i < 10; i++)
-	{
-		if(code_pressed_memory(KEYCODE_0_PAD + i))
-		{
+	for (i = 0; i < 10; i++) {
+		if (code_pressed_memory(KEYCODE_0_PAD + i)) {
 			return i;
 		}
 	}
 
-	for(i = 0; i < 6; i++)
-	{
-		if(code_pressed_memory(KEYCODE_A + i))
-		{
+	for (i = 0; i < 6; i++) {
+		if (code_pressed_memory(KEYCODE_A + i)) {
 			return i + 10;
 		}
 	}
@@ -1586,46 +1458,35 @@ static int ReadHexInput(void)
 	return -1;
 }
 
-static char * DoDynamicEditTextField(char * buf)
+static char* DoDynamicEditTextField(char* buf)
 {
-	char	code = osd_readkey_unicode(0) & 0xFF;
+	char code = osd_readkey_unicode(0) & 0xFF;
 
-	if(code == 0x08)
-	{
-		if(buf)
-		{
-			UINT32	length = strlen(buf);
+	if (code == 0x08) {
+		if (buf) {
+			UINT32 length = strlen(buf);
 
-			if(length > 0)
-			{
+			if (length > 0) {
 				buf[length - 1] = 0;
 
-				if(length > 1)
-				{
+				if (length > 1) {
 					buf = realloc(buf, length);
-				}
-				else
-				{
+				} else {
 					free(buf);
 
 					buf = NULL;
 				}
 			}
 		}
-	}
-	else if(isprint(code))
-	{
-		if(buf)
-		{
-			UINT32	length = strlen(buf);
+	} else if (isprint(code)) {
+		if (buf) {
+			UINT32 length = strlen(buf);
 
 			buf = realloc(buf, length + 2);
 
 			buf[length] = code;
 			buf[length + 1] = 0;
-		}
-		else
-		{
+		} else {
 			buf = malloc(2);
 
 			buf[0] = code;
@@ -1636,27 +1497,22 @@ static char * DoDynamicEditTextField(char * buf)
 	return buf;
 }
 
-static void DoStaticEditTextField(char * buf, int size)
+static void DoStaticEditTextField(char* buf, int size)
 {
-	char	code = osd_readkey_unicode(0) & 0xFF;
-	UINT32	length;
+	char code = osd_readkey_unicode(0) & 0xFF;
+	UINT32 length;
 
-	if(!buf)
+	if (!buf)
 		return;
 
 	length = strlen(buf);
 
-	if(code == 0x08)
-	{
-		if(length > 0)
-		{
+	if (code == 0x08) {
+		if (length > 0) {
 			buf[length - 1] = 0;
 		}
-	}
-	else if(isprint(code))
-	{
-		if(length + 1 < size)
-		{
+	} else if (isprint(code)) {
+		if (length + 1 < size) {
 			buf[length] = code;
 			buf[length + 1] = 0;
 		}
@@ -1665,12 +1521,11 @@ static void DoStaticEditTextField(char * buf, int size)
 
 static UINT32 DoEditHexField(UINT32 data)
 {
-	INT8	key;
+	INT8 key;
 
 	key = ReadHexInput();
 
-	if(key != -1)
-	{
+	if (key != -1) {
 		data <<= 4;
 		data |= key;
 	}
@@ -1680,27 +1535,24 @@ static UINT32 DoEditHexField(UINT32 data)
 
 static UINT32 DoEditHexFieldSigned(UINT32 data, UINT32 mask)
 {
-	INT8	key;
-	UINT32	isNegative = data & mask;
+	INT8 key;
+	UINT32 isNegative = data & mask;
 
-	if(isNegative)
+	if (isNegative)
 		data |= mask;
 
 	key = ReadHexInput();
 
-	if(key != -1)
-	{
-		if(isNegative)
+	if (key != -1) {
+		if (isNegative)
 			data = (~data) + 1;
 
 		data <<= 4;
 		data |= key;
 
-		if(isNegative)
+		if (isNegative)
 			data = (~data) + 1;
-	}
-	else if(code_pressed_memory(KEYCODE_MINUS))
-	{
+	} else if (code_pressed_memory(KEYCODE_MINUS)) {
 		data = (~data) + 1;
 	}
 
@@ -1709,25 +1561,20 @@ static UINT32 DoEditHexFieldSigned(UINT32 data, UINT32 mask)
 
 static INT32 DoEditDecField(INT32 data, INT32 min, INT32 max)
 {
-	char	code = osd_readkey_unicode(0) & 0xFF;
+	char code = osd_readkey_unicode(0) & 0xFF;
 
-	if((code >= '0') && (code <= '9'))
-	{
+	if ((code >= '0') && (code <= '9')) {
 		data *= 10;
 		data += (code - '0');
-	}
-	else if(code == '-')
-	{
+	} else if (code == '-') {
 		data = -data;
-	}
-	else if(code == 0x08)
-	{
+	} else if (code == 0x08) {
 		data /= 10;
 	}
 
-	if(data < min)
+	if (data < min)
 		data = min;
-	if(data > max)
+	if (data > max)
 		data = max;
 
 	return data;
@@ -1735,35 +1582,35 @@ static INT32 DoEditDecField(INT32 data, INT32 min, INT32 max)
 
 void cheat_init(void)
 {
-	int	screenWidth, screenHeight;
+	int screenWidth, screenHeight;
 
 	artwork_get_screensize(&screenWidth, &screenHeight);
 
-	he_did_cheat =			0;
+	he_did_cheat = 0;
 
-	cheatList =				NULL;
-	cheatListLength =		0;
+	cheatList = NULL;
+	cheatListLength = 0;
 
-	watchList =				NULL;
-	watchListLength =		0;
+	watchList = NULL;
+	watchListLength = 0;
 
-	searchList =			NULL;
-	searchListLength =		0;
+	searchList = NULL;
+	searchListLength = 0;
 
 #ifdef MESS
 	InitMessCheats();
 #endif
 
-	currentSearchIdx =		0;
-	foundCheatDatabase =	0;
-	cheatsDisabled =		0;
-	watchesDisabled =		0;
+	currentSearchIdx = 0;
+	foundCheatDatabase = 0;
+	cheatsDisabled = 0;
+	watchesDisabled = 0;
 
-	useClassicSearchBox =	1;
-	dontPrintNewLabels =	0;
-	autoSaveEnabled =		0;
+	useClassicSearchBox = 1;
+	dontPrintNewLabels = 0;
+	autoSaveEnabled = 0;
 
-	fullMenuPageHeight =	screenHeight / ui_get_line_height() - 1;
+	fullMenuPageHeight = screenHeight / ui_get_line_height() - 1;
 
 	BuildCPUInfoList();
 
@@ -1785,19 +1632,16 @@ void cheat_init(void)
 
 static void cheat_exit(void)
 {
-	int	i;
+	int i;
 
-	if(autoSaveEnabled)
-	{
+	if (autoSaveEnabled) {
 		DoAutoSaveCheats();
 	}
 
 	DisposeCheatDatabase();
 
-	if(watchList)
-	{
-		for(i = 0; i < watchListLength; i++)
-		{
+	if (watchList) {
+		for (i = 0; i < watchListLength; i++) {
 			DisposeWatch(&watchList[i]);
 		}
 
@@ -1806,10 +1650,8 @@ static void cheat_exit(void)
 		watchList = NULL;
 	}
 
-	if(searchList)
-	{
-		for(i = 0; i < searchListLength; i++)
-		{
+	if (searchList) {
+		for (i = 0; i < searchListLength; i++) {
 			DisposeSearch(i);
 		}
 
@@ -1827,25 +1669,24 @@ static void cheat_exit(void)
 	StopMessCheats();
 #endif
 
-	cheatListLength =		0;
-	watchListLength =		0;
-	searchListLength =		0;
-	currentSearchIdx =		0;
-	cheatEngineWasActive =	0;
-	foundCheatDatabase =	0;
-	cheatsDisabled =		0;
-	watchesDisabled =		0;
-	mainDatabaseName[0] =	0;
-	menuItemInfoLength =	0;
-	useClassicSearchBox =	1;
-	dontPrintNewLabels =	0;
-	autoSaveEnabled =		0;
+	cheatListLength = 0;
+	watchListLength = 0;
+	searchListLength = 0;
+	currentSearchIdx = 0;
+	cheatEngineWasActive = 0;
+	foundCheatDatabase = 0;
+	cheatsDisabled = 0;
+	watchesDisabled = 0;
+	mainDatabaseName[0] = 0;
+	menuItemInfoLength = 0;
+	useClassicSearchBox = 1;
+	dontPrintNewLabels = 0;
+	autoSaveEnabled = 0;
 }
 
 int cheat_menu(int selection)
 {
-	enum
-	{
+	enum {
 		kMenu_EnableDisable = 0,
 		kMenu_AddEdit,
 		kMenu_StartSearch,
@@ -1860,11 +1701,11 @@ int cheat_menu(int selection)
 		kMenu_Max
 	};
 
-	ui_menu_item	menu_item[kMenu_Max + 1];
-	INT32			sel;
-	UINT8			total;
-	static INT32	submenu_choice = 0;
-	static int		firstEntry = 0;
+	ui_menu_item menu_item[kMenu_Max + 1];
+	INT32 sel;
+	UINT8 total;
+	static INT32 submenu_choice = 0;
+	static int firstEntry = 0;
 
 	memset(menu_item, 0, sizeof(menu_item));
 
@@ -1873,57 +1714,55 @@ int cheat_menu(int selection)
 	total = 0;
 	sel = selection - 1;
 
-	if(submenu_choice)
-	{
-		switch(sel)
-		{
-			case kMenu_EnableDisable:
-				submenu_choice = EnableDisableCheatMenu(submenu_choice, firstEntry);
-				break;
+	if (submenu_choice) {
+		switch (sel) {
+		case kMenu_EnableDisable :
+			submenu_choice = EnableDisableCheatMenu(submenu_choice, firstEntry);
+			break;
 
-			case kMenu_AddEdit:
-				submenu_choice = AddEditCheatMenu(submenu_choice);
-				break;
+		case kMenu_AddEdit :
+			submenu_choice = AddEditCheatMenu(submenu_choice);
+			break;
 
-			case kMenu_StartSearch:
-				if(useClassicSearchBox)
-					submenu_choice = DoSearchMenuClassic( submenu_choice, 1);
-				else
-					submenu_choice = DoSearchMenu(submenu_choice, 1);
-				break;
+		case kMenu_StartSearch :
+			if (useClassicSearchBox)
+				submenu_choice = DoSearchMenuClassic(submenu_choice, 1);
+			else
+				submenu_choice = DoSearchMenu(submenu_choice, 1);
+			break;
 
-			case kMenu_ContinueSearch:
-				if(useClassicSearchBox)
-					submenu_choice = DoSearchMenuClassic(submenu_choice, 0);
-				else
-					submenu_choice = DoSearchMenu(submenu_choice, 0);
-				break;
+		case kMenu_ContinueSearch :
+			if (useClassicSearchBox)
+				submenu_choice = DoSearchMenuClassic(submenu_choice, 0);
+			else
+				submenu_choice = DoSearchMenu(submenu_choice, 0);
+			break;
 
-			case kMenu_ViewResults:
-				submenu_choice = ViewSearchResults(submenu_choice, firstEntry);
-				break;
+		case kMenu_ViewResults :
+			submenu_choice = ViewSearchResults(submenu_choice, firstEntry);
+			break;
 
-			case kMenu_ChooseWatch:
-				submenu_choice = ChooseWatch(submenu_choice);
-				break;
+		case kMenu_ChooseWatch :
+			submenu_choice = ChooseWatch(submenu_choice);
+			break;
 
-			case kMenu_DisplayHelp:
-				submenu_choice = DisplayHelp(submenu_choice);
-				break;
+		case kMenu_DisplayHelp :
+			submenu_choice = DisplayHelp(submenu_choice);
+			break;
 
-			case kMenu_Options:
-				submenu_choice = SelectOptions(submenu_choice);
-				break;
+		case kMenu_Options :
+			submenu_choice = SelectOptions(submenu_choice);
+			break;
 
-			case kMenu_Return:
-				submenu_choice = 0;
-				sel = -1;
-				break;
+		case kMenu_Return :
+			submenu_choice = 0;
+			sel = -1;
+			break;
 		}
 
 		firstEntry = 0;
 
-		if(submenu_choice == -1)
+		if (submenu_choice == -1)
 			submenu_choice = 0;
 
 		return sel + 1;
@@ -1942,63 +1781,55 @@ int cheat_menu(int selection)
 
 	ui_draw_menu(menu_item, total, sel);
 
-	if(UIPressedRepeatThrottle(IPT_UI_DOWN, kVerticalKeyRepeatRate))
-	{
-		if(sel < (total - 1))
+	if (UIPressedRepeatThrottle(IPT_UI_DOWN, kVerticalKeyRepeatRate)) {
+		if (sel < (total - 1))
 			sel++;
 		else
 			sel = 0;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_UP, kVerticalKeyRepeatRate))
-	{
-		if(sel > 0)
+	if (UIPressedRepeatThrottle(IPT_UI_UP, kVerticalKeyRepeatRate)) {
+		if (sel > 0)
 			sel--;
 		else
 			sel = total - 1;
 	}
 
-	if(input_ui_pressed(IPT_UI_SELECT))
-	{
-		switch(sel)
-		{
-			case kMenu_Return:
-				submenu_choice = 0;
-				sel = -1;
-				break;
-
-			case kMenu_RestoreSearch:
-			{
-				SearchInfo	* search = GetCurrentSearch();
-
-				if(search && search->backupValid)
-				{
-					RestoreSearchBackup(search);
-
-					ui_popup_time(1, "values restored");
-				}
-				else
-				{
-					ui_popup_time(1, "there are no old values");
-				}
-			}
+	if (input_ui_pressed(IPT_UI_SELECT)) {
+		switch (sel) {
+		case kMenu_Return :
+			submenu_choice = 0;
+			sel = -1;
 			break;
 
-			default:
-				firstEntry = 1;
-				submenu_choice = 1;
-				schedule_full_refresh();
-				break;
+		case kMenu_RestoreSearch :
+		{
+			SearchInfo* search = GetCurrentSearch();
+
+			if (search && search->backupValid) {
+				RestoreSearchBackup(search);
+
+				ui_popup_time(1, "values restored");
+			} else {
+				ui_popup_time(1, "there are no old values");
+			}
+		}
+		break;
+
+		default :
+			firstEntry = 1;
+			submenu_choice = 1;
+			schedule_full_refresh();
+			break;
 		}
 	}
 
-	if(input_ui_pressed(IPT_UI_CANCEL))
+	if (input_ui_pressed(IPT_UI_CANCEL))
 		sel = -1;
-	if(input_ui_pressed(IPT_UI_CONFIGURE))
+	if (input_ui_pressed(IPT_UI_CONFIGURE))
 		sel = -2;
 
-	if((sel == -1) || (sel == -2))
-	{
+	if ((sel == -1) || (sel == -2)) {
 		schedule_full_refresh();
 	}
 
@@ -2007,7 +1838,7 @@ int cheat_menu(int selection)
 
 static UINT32 DoShift(UINT32 input, INT8 shift)
 {
-	if(shift > 0)
+	if (shift > 0)
 		return input >> shift;
 	else
 		return input << -shift;
@@ -2015,12 +1846,11 @@ static UINT32 DoShift(UINT32 input, INT8 shift)
 
 static UINT32 BCDToDecimal(UINT32 value)
 {
-	UINT32	accumulator = 0;
-	UINT32	multiplier = 1;
-	int		i;
+	UINT32 accumulator = 0;
+	UINT32 multiplier = 1;
+	int i;
 
-	for(i = 0; i < 8; i++)
-	{
+	for (i = 0; i < 8; i++) {
 		accumulator += (value & 0xF) * multiplier;
 
 		multiplier *= 10;
@@ -2032,13 +1862,12 @@ static UINT32 BCDToDecimal(UINT32 value)
 
 static UINT32 DecimalToBCD(UINT32 value)
 {
-	UINT32	accumulator = 0;
-	UINT32	divisor = 10;
-	int		i;
+	UINT32 accumulator = 0;
+	UINT32 divisor = 10;
+	int i;
 
-	for(i = 0; i < 8; i++)
-	{
-		UINT32	temp;
+	for (i = 0; i < 8; i++) {
+		UINT32 temp;
 
 		temp = value % divisor;
 		value -= temp;
@@ -2054,48 +1883,46 @@ static UINT32 DecimalToBCD(UINT32 value)
 
 static void RebuildStringTables(void)
 {
-	UINT32	storageNeeded, i;
-	char	* traverse;
+	UINT32 storageNeeded, i;
+	char* traverse;
 
-	storageNeeded =				(menuStrings.mainStringLength + menuStrings.subStringLength) * menuStrings.numStrings;
+	storageNeeded = (menuStrings.mainStringLength + menuStrings.subStringLength) * menuStrings.numStrings;
 
-	menuStrings.mainList =		(const char **)	realloc((char *)	menuStrings.mainList,		sizeof(char *) * menuStrings.length);
-	menuStrings.subList =		(const char **)	realloc((char *)	menuStrings.subList,		sizeof(char *) * menuStrings.length);
-	menuStrings.flagList =						realloc(			menuStrings.flagList,		sizeof(char)   * menuStrings.length);
-	menuStrings.mainStrings =					realloc(			menuStrings.mainStrings,	sizeof(char *) * menuStrings.numStrings);
-	menuStrings.subStrings =					realloc(			menuStrings.subStrings,		sizeof(char *) * menuStrings.numStrings);
-	menuStrings.buf =							realloc(			menuStrings.buf,			sizeof(char)   * storageNeeded);
+	menuStrings.mainList = (const char**)realloc((char*)menuStrings.mainList, sizeof(char*) * menuStrings.length);
+	menuStrings.subList = (const char**)realloc((char*)menuStrings.subList, sizeof(char*) * menuStrings.length);
+	menuStrings.flagList = realloc(menuStrings.flagList, sizeof(char) * menuStrings.length);
+	menuStrings.mainStrings = realloc(menuStrings.mainStrings, sizeof(char*) * menuStrings.numStrings);
+	menuStrings.subStrings = realloc(menuStrings.subStrings, sizeof(char*) * menuStrings.numStrings);
+	menuStrings.buf = realloc(menuStrings.buf, sizeof(char) * storageNeeded);
 
-	if(	(!menuStrings.mainList && menuStrings.length) ||
+	if ((!menuStrings.mainList && menuStrings.length) ||
 		(!menuStrings.subList && menuStrings.length) ||
 		(!menuStrings.flagList && menuStrings.length) ||
 		(!menuStrings.mainStrings && menuStrings.numStrings) ||
 		(!menuStrings.subStrings && menuStrings.numStrings) ||
-		(!menuStrings.buf && storageNeeded))
-	{
-		fatalerror(	"cheat: memory allocation error\n"
-					"	length =			%.8X\n"
-					"	numStrings =		%.8X\n"
-					"	mainStringLength =	%.8X\n"
-					"	subStringLength =	%.8X\n"
-					"%p %p %p %p %p %p\n",
-					menuStrings.length,
-					menuStrings.numStrings,
-					menuStrings.mainStringLength,
-					menuStrings.subStringLength,
+		(!menuStrings.buf && storageNeeded)) {
+		fatalerror("cheat: memory allocation error\n"
+			"	length =			%.8X\n"
+			"	numStrings =		%.8X\n"
+			"	mainStringLength =	%.8X\n"
+			"	subStringLength =	%.8X\n"
+			"%p %p %p %p %p %p\n",
+			menuStrings.length,
+			menuStrings.numStrings,
+			menuStrings.mainStringLength,
+			menuStrings.subStringLength,
 
-					(void *)menuStrings.mainList,
-					(void *)menuStrings.subList,
-					(void *)menuStrings.flagList,
-					(void *)menuStrings.mainStrings,
-					(void *)menuStrings.subStrings,
-					(void *)menuStrings.buf);
+			(void*)menuStrings.mainList,
+			(void*)menuStrings.subList,
+			(void*)menuStrings.flagList,
+			(void*)menuStrings.mainStrings,
+			(void*)menuStrings.subStrings,
+			(void*)menuStrings.buf);
 	}
 
 	traverse = menuStrings.buf;
 
-	for(i = 0; i < menuStrings.numStrings; i++)
-	{
+	for (i = 0; i < menuStrings.numStrings; i++) {
 		menuStrings.mainStrings[i] = traverse;
 		traverse += menuStrings.mainStringLength;
 
@@ -2106,38 +1933,33 @@ static void RebuildStringTables(void)
 
 static void RequestStrings(UINT32 length, UINT32 numStrings, UINT32 mainStringLength, UINT32 subStringLength)
 {
-	UINT8	changed = 0;
+	UINT8 changed = 0;
 
-	if(menuStrings.length < length)
-	{
+	if (menuStrings.length < length) {
 		menuStrings.length = length;
 
 		changed = 1;
 	}
 
-	if(menuStrings.numStrings < numStrings)
-	{
+	if (menuStrings.numStrings < numStrings) {
 		menuStrings.numStrings = numStrings;
 
 		changed = 1;
 	}
 
-	if(menuStrings.mainStringLength < mainStringLength)
-	{
+	if (menuStrings.mainStringLength < mainStringLength) {
 		menuStrings.mainStringLength = mainStringLength;
 
 		changed = 1;
 	}
 
-	if(menuStrings.subStringLength < subStringLength)
-	{
+	if (menuStrings.subStringLength < subStringLength) {
 		menuStrings.subStringLength = subStringLength;
 
 		changed = 1;
 	}
 
-	if(changed)
-	{
+	if (changed) {
 		RebuildStringTables();
 	}
 }
@@ -2149,8 +1971,8 @@ static void InitStringTable(void)
 
 static void FreeStringTable(void)
 {
-	free((char *)menuStrings.mainList);
-	free((char *)menuStrings.subList);
+	free((char*)menuStrings.mainList);
+	free((char*)menuStrings.subList);
 	free(menuStrings.flagList);
 	free(menuStrings.mainStrings);
 	free(menuStrings.subStrings);
@@ -2159,40 +1981,38 @@ static void FreeStringTable(void)
 	memset(&menuStrings, 0, sizeof(MenuStringList));
 }
 
-static INT32 UserSelectValueMenu(int selection, CheatEntry * entry)
+static INT32 UserSelectValueMenu(int selection, CheatEntry* entry)
 {
-	char					buf[2048];
-	int						sel;
-	CheatAction				* action;
-	static INT32			value = -1;
-	static int				firstTime = 1;
-	int						delta = 0;
-	int						displayValue;
-	int						keyValue;
-	int						forceUpdate = 0;
+	char buf[2048];
+	int sel;
+	CheatAction* action;
+	static INT32 value = -1;
+	static int firstTime = 1;
+	int delta = 0;
+	int displayValue;
+	int keyValue;
+	int forceUpdate = 0;
 
-	sel =		selection - 1;
+	sel = selection - 1;
 
 	action = &entry->actionList[0];
 
 	/* if we're just entering, save the value */
-	if(firstTime)
-	{
-		UINT32	min = EXTRACT_FIELD(action->type, UserSelectMinimum);
-		UINT32	max = action->originalDataField + min;
+	if (firstTime) {
+		UINT32 min = EXTRACT_FIELD(action->type, UserSelectMinimum);
+		UINT32 max = action->originalDataField + min;
 
 		value = ReadData(action);
 
 		/* and check for valid BCD values */
-		if(TEST_FIELD(action->type, UserSelectBCD))
-		{
+		if (TEST_FIELD(action->type, UserSelectBCD)) {
 			value = BCDToDecimal(value);
 			value = DecimalToBCD(value);
 		}
 
-		if(value < min)
+		if (value < min)
 			value = max;
-		if(value > max)
+		if (value > max)
 			value = min;
 
 		action->data = value;
@@ -2202,30 +2022,24 @@ static INT32 UserSelectValueMenu(int selection, CheatEntry * entry)
 	displayValue = value;
 
 	/* if the minimum display value is one, add one to the display value */
-	if(TEST_FIELD(action->type, UserSelectMinimumDisplay))
-	{
+	if (TEST_FIELD(action->type, UserSelectMinimumDisplay)) {
 		/* bcd -> dec */
-		if(TEST_FIELD(action->type, UserSelectBCD))
-		{
+		if (TEST_FIELD(action->type, UserSelectBCD)) {
 			displayValue = BCDToDecimal(displayValue);
 		}
 
 		displayValue++;
 
 		/* dec -> bcd */
-		if(TEST_FIELD(action->type, UserSelectBCD))
-		{
+		if (TEST_FIELD(action->type, UserSelectBCD)) {
 			displayValue = DecimalToBCD(displayValue);
 		}
 	}
 
 	/* print it */
-	if(TEST_FIELD(action->type, UserSelectBCD))
-	{
+	if (TEST_FIELD(action->type, UserSelectBCD)) {
 		sprintf(buf, "\t%s\n\t%.2X\n", ui_getstring(UI_search_select_value), displayValue);
-	}
-	else
-	{
+	} else {
 		sprintf(buf, "\t%s\n\t%.2X (%d)\n", ui_getstring(UI_search_select_value), displayValue, displayValue);
 	}
 
@@ -2241,30 +2055,24 @@ static INT32 UserSelectValueMenu(int selection, CheatEntry * entry)
 	ui_draw_message_window(buf);
 
 	/* get user input */
-	if(UIPressedRepeatThrottle(IPT_UI_LEFT, kHorizontalFastKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_LEFT, kHorizontalFastKeyRepeatRate)) {
 		delta = -1;
 	}
-	if(UIPressedRepeatThrottle(IPT_UI_RIGHT, kHorizontalFastKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_RIGHT, kHorizontalFastKeyRepeatRate)) {
 		delta = 1;
 	}
 
 	/* done? */
-	if(input_ui_pressed(IPT_UI_SELECT))
-	{
+	if (input_ui_pressed(IPT_UI_SELECT)) {
 		/* redundant?? probably can be removed */
-		if(!firstTime)
-		{
-			int	i;
+		if (!firstTime) {
+			int i;
 
 			/* copy data field to all user select cheats */
-			for(i = 0; i < entry->actionListLength; i++)
-			{
-				CheatAction	* traverse = &entry->actionList[0];
+			for (i = 0; i < entry->actionListLength; i++) {
+				CheatAction* traverse = &entry->actionList[0];
 
-				if(TEST_FIELD(traverse->type, UserSelectEnable))
-				{
+				if (TEST_FIELD(traverse->type, UserSelectEnable)) {
 					traverse->data = value;
 				}
 			}
@@ -2278,14 +2086,12 @@ static INT32 UserSelectValueMenu(int selection, CheatEntry * entry)
 		sel = -1;
 	}
 
-	if(input_ui_pressed(IPT_UI_CANCEL))
-	{
+	if (input_ui_pressed(IPT_UI_CANCEL)) {
 		firstTime = 1;
 		sel = -1;
 	}
 
-	if(input_ui_pressed(IPT_UI_CONFIGURE))
-	{
+	if (input_ui_pressed(IPT_UI_CONFIGURE)) {
 		firstTime = 1;
 		sel = -2;
 	}
@@ -2294,20 +2100,15 @@ static INT32 UserSelectValueMenu(int selection, CheatEntry * entry)
 	keyValue = ReadHexInput();
 
 	/* if we got a key */
-	if(keyValue != -1)
-	{
+	if (keyValue != -1) {
 		/* add it */
-		if(TEST_FIELD(action->type, UserSelectBCD))
-		{
-			if(value < 10)
-			{
+		if (TEST_FIELD(action->type, UserSelectBCD)) {
+			if (value < 10) {
 				value *= 10;
 				value &= 0xFF;
 				value += keyValue;
 			}
-		}
-		else
-		{
+		} else {
 			value <<= 4;
 			value &= 0xF0;
 			value |= keyValue & 0x0F;
@@ -2321,50 +2122,46 @@ static INT32 UserSelectValueMenu(int selection, CheatEntry * entry)
 	 * wrap-around with BCD stuff
 	 * ### this is a really bad way to do this
 	 */
-	if(delta || forceUpdate)
-	{
-		INT32	min = EXTRACT_FIELD(action->type, UserSelectMinimum);
-		INT32	max = action->originalDataField + min;
+	if (delta || forceUpdate) {
+		INT32 min = EXTRACT_FIELD(action->type, UserSelectMinimum);
+		INT32 max = action->originalDataField + min;
 
-		if(TEST_FIELD(action->type, UserSelectBCD))
-		{
+		if (TEST_FIELD(action->type, UserSelectBCD)) {
 			value = BCDToDecimal(value);
 		}
 
 		value += delta;
 
-		if(TEST_FIELD(action->type, UserSelectBCD))
-		{
+		if (TEST_FIELD(action->type, UserSelectBCD)) {
 			value = DecimalToBCD(value);
 		}
 
-		if(value < min)
+		if (value < min)
 			value = max;
-		if(value > max)
+		if (value > max)
 			value = min;
 	}
 
-	if (sel == -1 || sel == -2)
-	{
+	if (sel == -1 || sel == -2) {
 		schedule_full_refresh();
 	}
 
 	return sel + 1;
 }
 
-static INT32 CommentMenu(int selection, CheatEntry * entry)
+static INT32 CommentMenu(int selection, CheatEntry* entry)
 {
-	char	buf[2048];
-	int		sel;
-	const char	* comment;
+	char buf[2048];
+	int sel;
+	const char* comment;
 
-	if(!entry)
+	if (!entry)
 		return 0;
 
 	sel = selection - 1;
 
 	/* create fake menu strings */
-	if(entry->comment && entry->comment[0])
+	if (entry->comment && entry->comment[0])
 		comment = entry->comment;
 	else
 		comment = "(none)";
@@ -2375,23 +2172,19 @@ static INT32 CommentMenu(int selection, CheatEntry * entry)
 	ui_draw_message_window(buf);
 
 	/* done? */
-	if(input_ui_pressed(IPT_UI_SELECT))
-	{
+	if (input_ui_pressed(IPT_UI_SELECT)) {
 		sel = -1;
 	}
 
-	if(input_ui_pressed(IPT_UI_CANCEL))
-	{
+	if (input_ui_pressed(IPT_UI_CANCEL)) {
 		sel = -1;
 	}
 
-	if(input_ui_pressed(IPT_UI_CONFIGURE))
-	{
+	if (input_ui_pressed(IPT_UI_CONFIGURE)) {
 		sel = -2;
 	}
 
-	if (sel == -1 || sel == -2)
-	{
+	if (sel == -1 || sel == -2) {
 		schedule_full_refresh();
 	}
 
@@ -2400,15 +2193,15 @@ static INT32 CommentMenu(int selection, CheatEntry * entry)
 
 static int EnableDisableCheatMenu(int selection, int firstTime)
 {
-	INT32			sel;
-	static INT32	submenu_choice = 0;
-	static INT32	submenu_id = 0;
-	const char		** menu_item;
-	const char		** menu_subitem;
-	char			* flagBuf;
-	INT32			i;
-	INT32			total = 0;
-	CheatEntry		* entry;
+	INT32 sel;
+	static INT32 submenu_choice = 0;
+	static INT32 submenu_id = 0;
+	const char** menu_item;
+	const char** menu_subitem;
+	char* flagBuf;
+	INT32 i;
+	INT32 total = 0;
+	CheatEntry* entry;
 
 	RequestStrings(cheatListLength + 5, 0, 0, 0);
 
@@ -2419,28 +2212,25 @@ static int EnableDisableCheatMenu(int selection, int firstTime)
 	sel = selection - 1;
 
 	/* If a submenu has been selected, go there */
-	if(submenu_choice)
-	{
-		switch(submenu_id)
-		{
-			case 1:
-				submenu_choice = CommentMenu(submenu_choice, &cheatList[sel]);
-				break;
+	if (submenu_choice) {
+		switch (submenu_id) {
+		case 1 :
+			submenu_choice = CommentMenu(submenu_choice, &cheatList[sel]);
+			break;
 
-			case 2:
-				submenu_choice = UserSelectValueMenu(submenu_choice, &cheatList[sel]);
-				break;
+		case 2 :
+			submenu_choice = UserSelectValueMenu(submenu_choice, &cheatList[sel]);
+			break;
 
-			case 3:
-				submenu_choice = EditCheatMenu(&cheatList[sel], submenu_choice);
-				break;
+		case 3 :
+			submenu_choice = EditCheatMenu(&cheatList[sel], submenu_choice);
+			break;
 
-			default:
-				submenu_choice = 0;
+		default :
+			submenu_choice = 0;
 		}
 
-		if(submenu_choice == -1)
-		{
+		if (submenu_choice == -1) {
 			submenu_choice = 0;
 			sel = -2;
 		}
@@ -2449,61 +2239,43 @@ static int EnableDisableCheatMenu(int selection, int firstTime)
 	}
 
 	/* No submenu active, do the watchpoint menu */
-	for(i = 0; i < cheatListLength; i++)
-	{
-		CheatEntry	* traverse = &cheatList[i];
+	for (i = 0; i < cheatListLength; i++) {
+		CheatEntry* traverse = &cheatList[i];
 
-		if(traverse->name)
-		{
+		if (traverse->name) {
 			menu_item[total] = traverse->name;
-		}
-		else
-		{
+		} else {
 			menu_item[total] = "null name";
 		}
 
 		menu_subitem[total] = NULL;
 
-		if(traverse->flags & kCheatFlag_Select)
-		{
-			if((traverse->flags & kCheatFlag_OneShot) && !traverse->selection)
-			{
+		if (traverse->flags & kCheatFlag_Select) {
+			if ((traverse->flags & kCheatFlag_OneShot) && !traverse->selection) {
 				traverse->selection = 1;
 			}
 
-			if(traverse->selection && (traverse->selection < traverse->actionListLength))
-			{
+			if (traverse->selection && (traverse->selection < traverse->actionListLength)) {
 				menu_subitem[total] = traverse->actionList[traverse->selection].optionalName;
-			}
-			else
-			{
+			} else {
 				menu_subitem[total] = ui_getstring(UI_off);
 			}
-		}
-		else
-		{
+		} else {
 			/* add submenu options for all cheats that are not comments */
-			if(!(traverse->flags & kCheatFlag_Null))
-			{
-				if(traverse->flags & kCheatFlag_OneShot)
-				{
+			if (!(traverse->flags & kCheatFlag_Null)) {
+				if (traverse->flags & kCheatFlag_OneShot) {
 					menu_subitem[total] = ui_getstring(UI_set);
-				}
-				else
-				{
-					if(traverse->flags & kCheatFlag_Active)
-					{
+				} else {
+					if (traverse->flags & kCheatFlag_Active) {
 						menu_subitem[total] = ui_getstring(UI_on);
-					}
-					else
-					{
+					} else {
 						menu_subitem[total] = ui_getstring(UI_off);
 					}
 				}
 			}
 		}
 
-		if(traverse->comment && traverse->comment[0])
+		if (traverse->comment && traverse->comment[0])
 			flagBuf[total] = 1;
 		else
 			flagBuf[total] = 0;
@@ -2511,17 +2283,13 @@ static int EnableDisableCheatMenu(int selection, int firstTime)
 		total++;
 	}
 
-	if(cheatListLength == 0)
-	{
-		if(foundCheatDatabase)
-		{
+	if (cheatListLength == 0) {
+		if (foundCheatDatabase) {
 			menu_item[total] = "there are no cheats for this game";
 			menu_subitem[total] = NULL;
 			flagBuf[total] = 0;
 			total++;
-		}
-		else
-		{
+		} else {
 			menu_item[total] = "cheat database not found";
 			menu_subitem[total] = NULL;
 			flagBuf[total] = 0;
@@ -2539,138 +2307,110 @@ static int EnableDisableCheatMenu(int selection, int firstTime)
 	flagBuf[total] = 0;
 	total++;
 
-	menu_item[total] = 0;	/* terminate array */
+	menu_item[total] = 0; /* terminate array */
 	menu_subitem[total] = 0;
 	flagBuf[total] = 0;
 
-	if(sel < 0)
+	if (sel < 0)
 		sel = 0;
-	if(sel > (total - 1))
+	if (sel > (total - 1))
 		sel = total - 1;
 
-	if(cheatListLength && firstTime)
-	{
-		while(	(sel < total - 1) &&
-				(cheatList[sel].flags & kCheatFlag_Null))
-				sel++;
+	if (cheatListLength && firstTime) {
+		while ((sel < total - 1) &&
+			(cheatList[sel].flags & kCheatFlag_Null))
+			sel++;
 	}
 
 	old_style_menu(menu_item, menu_subitem, flagBuf, sel, 0);
 
-	if(UIPressedRepeatThrottle(IPT_UI_DOWN, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_DOWN, kVerticalKeyRepeatRate)) {
 		sel++;
 
-		if(sel >= total)
+		if (sel >= total)
 			sel = 0;
 
-		if(cheatListLength)
-		{
-			for(i = 0;	(i < fullMenuPageHeight / 2) &&
-						(sel < total - 1) &&
-						(cheatList[sel].flags & kCheatFlag_Null); i++)
+		if (cheatListLength) {
+			for (i = 0; (i < fullMenuPageHeight / 2) &&
+				(sel < total - 1) &&
+				(cheatList[sel].flags & kCheatFlag_Null); i++)
 				sel++;
 		}
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_UP, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_UP, kVerticalKeyRepeatRate)) {
 		sel--;
 
-		if(sel < 0)
-		{
+		if (sel < 0) {
 			sel = total - 1;
-		}
-		else
-		{
-			if(cheatListLength)
-			{
-				for(i = 0;	(i < fullMenuPageHeight / 2) &&
-							(sel != total - 1) &&
-							(cheatList[sel].flags & kCheatFlag_Null); i++)
-				{
+		} else {
+			if (cheatListLength) {
+				for (i = 0; (i < fullMenuPageHeight / 2) &&
+					(sel != total - 1) &&
+					(cheatList[sel].flags & kCheatFlag_Null); i++) {
 					sel--;
 
-					if(sel < 0)
+					if (sel < 0)
 						sel = total - 1;
 				}
 			}
 		}
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_PAN_UP, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_PAN_UP, kVerticalKeyRepeatRate)) {
 		sel -= fullMenuPageHeight;
 
-		if(sel < 0)
-		{
+		if (sel < 0) {
 			sel = 0;
 		}
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_PAN_DOWN, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_PAN_DOWN, kVerticalKeyRepeatRate)) {
 		sel += fullMenuPageHeight;
 
-		if(sel >= total)
-		{
+		if (sel >= total) {
 			sel = total - 1;
 		}
 	}
 
-	if(	(sel >= 0) &&
+	if ((sel >= 0) &&
 		(sel < cheatListLength))
 		entry = &cheatList[sel];
 	else
 		entry = NULL;
 
-	if(UIPressedRepeatThrottle(IPT_UI_LEFT, kHorizontalSlowKeyRepeatRate))
-	{
-		if((sel < (total - 1)) && entry)
-		{
-			if(entry->flags & kCheatFlag_Select)
-			{
+	if (UIPressedRepeatThrottle(IPT_UI_LEFT, kHorizontalSlowKeyRepeatRate)) {
+		if ((sel < (total - 1)) && entry) {
+			if (entry->flags & kCheatFlag_Select) {
 				entry->selection--;
 
-				if(entry->flags & kCheatFlag_OneShot)
-				{
-					if(entry->selection <= 0)
+				if (entry->flags & kCheatFlag_OneShot) {
+					if (entry->selection <= 0)
 						entry->selection = entry->actionListLength - 1;
-				}
-				else
-				{
-					if(entry->selection < 0)
+				} else {
+					if (entry->selection < 0)
 						entry->selection = entry->actionListLength - 1;
 
-					if(entry->selection == 0)
-					{
+					if (entry->selection == 0) {
 						DeactivateCheat(entry);
-					}
-					else
-					{
+					} else {
 						ActivateCheat(entry);
 					}
 				}
-			}
-			else
-			{
-				if(	!(entry->flags & kCheatFlag_Null) &&
-					!(entry->flags & kCheatFlag_OneShot))
-				{
+			} else {
+				if (!(entry->flags & kCheatFlag_Null) &&
+					!(entry->flags & kCheatFlag_OneShot)) {
 					int active = entry->flags & kCheatFlag_Active;
 
 					active ^= 0x01;
 
 					/* get the user's selected value if needed */
-					if((entry->flags & kCheatFlag_UserSelect) && active)
-					{
+					if ((entry->flags & kCheatFlag_UserSelect) && active) {
 						submenu_id = 2;
 						submenu_choice = 1;
 						schedule_full_refresh();
-					}
-					else
-					{
-						if(active)
+					} else {
+						if (active)
 							ActivateCheat(entry);
 						else
 							DeactivateCheat(entry);
@@ -2680,57 +2420,41 @@ static int EnableDisableCheatMenu(int selection, int firstTime)
 		}
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_RIGHT, kHorizontalSlowKeyRepeatRate))
-	{
-		if((sel < (total - 1)) && entry)
-		{
-			if(entry->flags & kCheatFlag_Select)
-			{
+	if (UIPressedRepeatThrottle(IPT_UI_RIGHT, kHorizontalSlowKeyRepeatRate)) {
+		if ((sel < (total - 1)) && entry) {
+			if (entry->flags & kCheatFlag_Select) {
 				entry->selection++;
 
-				if(entry->flags & kCheatFlag_OneShot)
-				{
-					if(entry->selection >= entry->actionListLength)
-					{
+				if (entry->flags & kCheatFlag_OneShot) {
+					if (entry->selection >= entry->actionListLength) {
 						entry->selection = 1;
 
-						if(entry->selection >= entry->actionListLength)
+						if (entry->selection >= entry->actionListLength)
 							entry->selection = 0;
 					}
-				}
-				else
-				{
-					if(entry->selection >= entry->actionListLength)
-					{
+				} else {
+					if (entry->selection >= entry->actionListLength) {
 						entry->selection = 0;
 
 						DeactivateCheat(entry);
-					}
-					else
-					{
+					} else {
 						ActivateCheat(entry);
 					}
 				}
-			}
-			else
-			{
-				if(	!(entry->flags & kCheatFlag_Null) &&
-					!(entry->flags & kCheatFlag_OneShot))
-				{
+			} else {
+				if (!(entry->flags & kCheatFlag_Null) &&
+					!(entry->flags & kCheatFlag_OneShot)) {
 					int active = entry->flags & kCheatFlag_Active;
 
 					active ^= 0x01;
 
 					/* get the user's selected value if needed */
-					if((entry->flags & kCheatFlag_UserSelect) && active)
-					{
+					if ((entry->flags & kCheatFlag_UserSelect) && active) {
 						submenu_id = 2;
 						submenu_choice = 1;
 						schedule_full_refresh();
-					}
-					else
-					{
-						if(active)
+					} else {
+						if (active)
 							ActivateCheat(entry);
 						else
 							DeactivateCheat(entry);
@@ -2740,113 +2464,89 @@ static int EnableDisableCheatMenu(int selection, int firstTime)
 		}
 	}
 
-	if(input_ui_pressed(IPT_UI_SELECT))
-	{
-		if(sel == (total - 1))
-		{
+	if (input_ui_pressed(IPT_UI_SELECT)) {
+		if (sel == (total - 1)) {
 			/* return to prior menu */
 			submenu_choice = 0;
 			sel = -1;
-		}
-		else if((sel < (total - 1)) && entry)
-		{
-			if(ShiftKeyPressed())
-			{
-				if(cheatList[sel].comment && cheatList[sel].comment[0])
-				{
+		} else if ((sel < (total - 1)) && entry) {
+			if (ShiftKeyPressed()) {
+				if (cheatList[sel].comment && cheatList[sel].comment[0]) {
 					submenu_id = 1;
 					submenu_choice = 1;
 					schedule_full_refresh();
-				}
-				else
-				{
+				} else {
 					ActivateCheat(&cheatList[sel]);
 
-					if(cheatList[sel].flags & kCheatFlag_OneShot)
+					if (cheatList[sel].flags & kCheatFlag_OneShot)
 						ui_popup_time(1, "%s activated", cheatList[sel].name);
 				}
-			}
-			else
-			{
-				if(entry->flags & kCheatFlag_UserSelect)
-				{
+			} else {
+				if (entry->flags & kCheatFlag_UserSelect) {
 					submenu_id = 2;
 					submenu_choice = 1;
 					schedule_full_refresh();
-				}
-				else
-				{
+				} else {
 					ActivateCheat(&cheatList[sel]);
 
-					if(cheatList[sel].flags & kCheatFlag_OneShot)
+					if (cheatList[sel].flags & kCheatFlag_OneShot)
 						ui_popup_time(1, "%s activated", cheatList[sel].name);
 				}
 			}
 		}
 	}
 
-	if(input_ui_pressed(IPT_UI_WATCH_VALUE))
-	{
+	if (input_ui_pressed(IPT_UI_WATCH_VALUE)) {
 		WatchCheatEntry(entry, 0);
 	}
 
-	if(ShiftKeyPressed())
-	{
-		if(input_ui_pressed(IPT_UI_SAVE_CHEAT))
-		{
-			for(i = 0; i < cheatListLength; i++)
+	if (ShiftKeyPressed()) {
+		if (input_ui_pressed(IPT_UI_SAVE_CHEAT)) {
+			for (i = 0; i < cheatListLength; i++)
 				SaveCheat(&cheatList[i]);
 
 			ui_popup_time(1, "%d cheats saved", cheatListLength);
 		}
 
-		if(input_ui_pressed(IPT_UI_ADD_CHEAT))
-		{
+		if (input_ui_pressed(IPT_UI_ADD_CHEAT)) {
 			AddCheatBefore(sel);
 		}
 
-		if(input_ui_pressed(IPT_UI_DELETE_CHEAT))
-		{
+		if (input_ui_pressed(IPT_UI_DELETE_CHEAT)) {
 			DeleteCheatAt(sel);
 		}
 
-		if(input_ui_pressed(IPT_UI_EDIT_CHEAT))
-		{
-			if(entry)
-			{
+		if (input_ui_pressed(IPT_UI_EDIT_CHEAT)) {
+			if (entry) {
 				submenu_id = 3;
 				submenu_choice = 1;
 				schedule_full_refresh();
 			}
 		}
-	}
-	else
-	{
-		if(input_ui_pressed(IPT_UI_SAVE_CHEAT))
-		{
+	} else {
+		if (input_ui_pressed(IPT_UI_SAVE_CHEAT)) {
 			SaveCheat(entry);
 		}
 	}
 
 	/* Cancel pops us up a menu level */
-	if(input_ui_pressed(IPT_UI_CANCEL))
+	if (input_ui_pressed(IPT_UI_CANCEL))
 		sel = -1;
 
 	/* The UI key takes us all the way back out */
-	if(input_ui_pressed(IPT_UI_CONFIGURE))
+	if (input_ui_pressed(IPT_UI_CONFIGURE))
 		sel = -2;
 
-	if(sel == -1 || sel == -2)
-	{
+	if (sel == -1 || sel == -2) {
 		schedule_full_refresh();
 	}
 
 	return sel + 1;
 }
 
-static int EditCheatMenu(CheatEntry * entry, int selection)
+static int EditCheatMenu(CheatEntry* entry, int selection)
 {
-	static const char *	kTypeNames[] =
+	static const char* kTypeNames[] =
 	{
 		"Normal/Delay",
 		"Wait",
@@ -2856,15 +2556,15 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 		"Select"
 	};
 
-	static const char *	kNumbersTable[] =
+	static const char* kNumbersTable[] =
 	{
-		"0",	"1",	"2",	"3",	"4",	"5",	"6",	"7",
-		"8",	"9",	"10",	"11",	"12",	"13",	"14",	"15",
-		"16",	"17",	"18",	"19",	"20",	"21",	"22",	"23",
-		"24",	"25",	"26",	"27",	"28",	"29",	"30",	"31"
+		"0", "1", "2", "3", "4", "5", "6", "7",
+		"8", "9", "10", "11", "12", "13", "14", "15",
+		"16", "17", "18", "19", "20", "21", "22", "23",
+		"24", "25", "26", "27", "28", "29", "30", "31"
 	};
 
-	static const char *	kOperationNames[] =
+	static const char* kOperationNames[] =
 	{
 		"Write",
 		"Add/Subtract",
@@ -2876,19 +2576,19 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 		"Null"
 	};
 
-	static const char *	kAddSubtractNames[] =
+	static const char* kAddSubtractNames[] =
 	{
 		"Add",
 		"Subtract"
 	};
 
-	static const char *	kSetClearNames[] =
+	static const char* kSetClearNames[] =
 	{
 		"Set",
 		"Clear"
 	};
 
-	static const char *	kPrefillNames[] =
+	static const char* kPrefillNames[] =
 	{
 		"None",
 		"FF",
@@ -2896,22 +2596,22 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 		"01"
 	};
 
-	static const char *	kEndiannessNames[] =
+	static const char* kEndiannessNames[] =
 	{
 		"Normal",
 		"Swap"
 	};
 
-	static const char *	kRegionNames[] =
+	static const char* kRegionNames[] =
 	{
-		"CPU1",		"CPU2",		"CPU3",		"CPU4",		"CPU5",		"CPU6",		"CPU7",		"CPU8",
-		"GFX1",		"GFX2",		"GFX3",		"GFX4",		"GFX5",		"GFX6",		"GFX7",		"GFX8",
+		"CPU1", "CPU2", "CPU3", "CPU4", "CPU5", "CPU6", "CPU7", "CPU8",
+		"GFX1", "GFX2", "GFX3", "GFX4", "GFX5", "GFX6", "GFX7", "GFX8",
 		"PROMS",
-		"SOUND1",	"SOUND2",	"SOUND3",	"SOUND4",	"SOUND5",	"SOUND6",	"SOUND7",	"SOUND8",
-		"USER1",	"USER2",	"USER3",	"USER4",	"USER5",	"USER6",	"USER7",	"USER8"
+		"SOUND1", "SOUND2", "SOUND3", "SOUND4", "SOUND5", "SOUND6", "SOUND7", "SOUND8",
+		"USER1", "USER2", "USER3", "USER4", "USER5", "USER6", "USER7", "USER8"
 	};
 
-	static const char *	kLocationNames[] =
+	static const char* kLocationNames[] =
 	{
 		"Normal",
 		"Region",
@@ -2923,20 +2623,20 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 		"Unused (7)"
 	};
 
-	static const char *	kCustomLocationNames[] =
+	static const char* kCustomLocationNames[] =
 	{
 		"Comment",
 		"EEPROM",
 		"Select",
-		"Unused (3)",	"Unused (4)",	"Unused (5)",	"Unused (6)",	"Unused (7)",
-		"Unused (8)",	"Unused (9)",	"Unused (10)",	"Unused (11)",	"Unused (12)",
-		"Unused (13)",	"Unused (14)",	"Unused (15)",	"Unused (16)",	"Unused (17)",
-		"Unused (18)",	"Unused (19)",	"Unused (20)",	"Unused (21)",	"Unused (22)",
-		"Unused (23)",	"Unused (24)",	"Unused (25)",	"Unused (26)",	"Unused (27)",
-		"Unused (28)",	"Unused (29)",	"Unused (30)",	"Unused (31)"
+		"Unused (3)", "Unused (4)", "Unused (5)", "Unused (6)", "Unused (7)",
+		"Unused (8)", "Unused (9)", "Unused (10)", "Unused (11)", "Unused (12)",
+		"Unused (13)", "Unused (14)", "Unused (15)", "Unused (16)", "Unused (17)",
+		"Unused (18)", "Unused (19)", "Unused (20)", "Unused (21)", "Unused (22)",
+		"Unused (23)", "Unused (24)", "Unused (25)", "Unused (26)", "Unused (27)",
+		"Unused (28)", "Unused (29)", "Unused (30)", "Unused (31)"
 	};
 
-	static const char *	kSizeNames[] =
+	static const char* kSizeNames[] =
 	{
 		"8 Bit",
 		"16 Bit",
@@ -2944,111 +2644,110 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 		"32 Bit"
 	};
 
-	enum
-	{
-		kType_Name = 0,					/* text        name */
-										/* NOTE:   read from base cheat (for idx == 0) */
-		kType_ExtendName,				/* text        extraName */
-										/* NOTE:   read from subcheat for (idx > 0) && (cheat[0].type == Select) */
-		kType_Comment,					/* text        comment */
-										/* NOTE:   read from base cheat (for idx == 0) */
-		kType_ActivationKey,			/* key         activationKey */
-										/* NOTE:   read from base cheat (for idx == 0) */
-		kType_Type,						/* select      Type                Normal/Delay - Wait - Ignore Decrement - Watch - */
-										/*
+	enum {
+		kType_Name = 0, /* text        name */
+		/* NOTE:   read from base cheat (for idx == 0) */
+		kType_ExtendName, /* text        extraName */
+		/* NOTE:   read from subcheat for (idx > 0) && (cheat[0].type == Select) */
+		kType_Comment, /* text        comment */
+		/* NOTE:   read from base cheat (for idx == 0) */
+		kType_ActivationKey, /* key         activationKey */
+		/* NOTE:   read from base cheat (for idx == 0) */
+		kType_Type, /* select      Type                Normal/Delay - Wait - Ignore Decrement - Watch - */
+		/*
 										 *                                 Comment - Select
 										 * NOTE: also uses location type field for comment and select
 										 */
 		/* if((Type != Comment) && (Type != Select)) */
-			/* if(Type != Watch) */
-				kType_OneShot,			/* select      OneShot             Off - On */
-				kType_RestorePreviousValue,
-										/*
+		/* if(Type != Watch) */
+		kType_OneShot, /* select      OneShot             Off - On */
+		kType_RestorePreviousValue,
+		/*
 										 * select      RestorePreviousValue
 										 *                                 Off - On
 										 */
-			/* if((Type == Normal/Delay) || (Type == Wait)) */
-				kType_Delay,			/* value       TypeParameter       0 - 7 */
-			/* if(Type == Ignore Decrement) */
-				kType_IgnoreDecrementBy, /* value       TypeParameter       0 - 7 */
-			/* if(Type == Watch) */
-				kType_WatchSize,		/* value       Data                0x01 - 0xFF (stored as 0x00 - 0xFE) */
-										/* NOTE: value is packed in to 0x000000FF */
-				kType_WatchSkip,		/* value       Data                0x00 - 0xFF */
-										/* NOTE: value is packed in to 0x0000FF00 */
-				kType_WatchPerLine,		/* value       Data                0x00 - 0xFF */
-										/* NOTE: value is packed in to 0x00FF0000 */
-				kType_WatchAddValue,	/* value       Data                -0x80 - 0x7F */
-										/* NOTE: value is packed in to 0xFF000000 */
-				kType_WatchFormat,		/* select      TypeParameter       Hex - Decimal - Binary - ASCII */
-										/* NOTE: value is packed in to 0x03 */
-				kType_WatchLabel,		/* select      TypeParameter       Off - On */
-										/* NOTE: value is packed in to 0x04 */
-				/* and set operation to null */
-			/* else */
-				kType_Operation,		/* select      Operation           Write - Add/Subtract - Force Range - Set/Clear Bits - */
-										/* Null */
-			/* if((Operation == Write) && (LocationType != Relative Address)) */
-				kType_WriteMask,		/* value       extendData          0x00000000 - 0xFFFFFFFF */
-			/* if(Operation == Add/Subtract) */
-				kType_AddSubtract,		/* select      OperationParameter  Add - Subtract */
-				/* if(LocationType != Relative Address) */
-					/* if(OperationParameter == Add) */
-						kType_AddMaximum,
-										/* value       extendData          0x00000000 - 0xFFFFFFFF */
-					/* else */
-						kType_SubtractMinimum,
-										/* value       extendData          0x00000000 - 0xFFFFFFFF */
-			/* if((Operation == Force Range) && (LocationType != Relative Address)) */
-				kType_RangeMinimum,		/* value       extendData          0x00 - 0xFF */
-										/* NOTE: value is packed in to upper byte of extendData (as a word) */
-				kType_RangeMaximum,		/* value       extendData          0x00 - 0xFF */
-										/* NOTE: value is packed in to lower byte of extendData (as a word) */
-			/* if(Operation == Set/Clear) */
-				kType_SetClear,			/* select      OperationParameter  Set - Clear */
-			/* if((Operation != Null) || (Type == Watch)) */
-				/* if(Type != Watch) */
-					kType_Data,
-					kType_UserSelect,		/* select      UserSelectEnable    Off - On */
-					/* if(UserSelect == On) */
-						kType_UserSelectMinimumDisp,
-											/*
+		/* if((Type == Normal/Delay) || (Type == Wait)) */
+		kType_Delay, /* value       TypeParameter       0 - 7 */
+		/* if(Type == Ignore Decrement) */
+		kType_IgnoreDecrementBy, /* value       TypeParameter       0 - 7 */
+		/* if(Type == Watch) */
+		kType_WatchSize, /* value       Data                0x01 - 0xFF (stored as 0x00 - 0xFE) */
+		/* NOTE: value is packed in to 0x000000FF */
+		kType_WatchSkip, /* value       Data                0x00 - 0xFF */
+		/* NOTE: value is packed in to 0x0000FF00 */
+		kType_WatchPerLine, /* value       Data                0x00 - 0xFF */
+		/* NOTE: value is packed in to 0x00FF0000 */
+		kType_WatchAddValue, /* value       Data                -0x80 - 0x7F */
+		/* NOTE: value is packed in to 0xFF000000 */
+		kType_WatchFormat, /* select      TypeParameter       Hex - Decimal - Binary - ASCII */
+		/* NOTE: value is packed in to 0x03 */
+		kType_WatchLabel, /* select      TypeParameter       Off - On */
+		/* NOTE: value is packed in to 0x04 */
+		/* and set operation to null */
+		/* else */
+		kType_Operation, /* select      Operation           Write - Add/Subtract - Force Range - Set/Clear Bits - */
+		/* Null */
+		/* if((Operation == Write) && (LocationType != Relative Address)) */
+		kType_WriteMask, /* value       extendData          0x00000000 - 0xFFFFFFFF */
+		/* if(Operation == Add/Subtract) */
+		kType_AddSubtract, /* select      OperationParameter  Add - Subtract */
+		/* if(LocationType != Relative Address) */
+		/* if(OperationParameter == Add) */
+		kType_AddMaximum,
+		/* value       extendData          0x00000000 - 0xFFFFFFFF */
+		/* else */
+		kType_SubtractMinimum,
+		/* value       extendData          0x00000000 - 0xFFFFFFFF */
+		/* if((Operation == Force Range) && (LocationType != Relative Address)) */
+		kType_RangeMinimum, /* value       extendData          0x00 - 0xFF */
+		/* NOTE: value is packed in to upper byte of extendData (as a word) */
+		kType_RangeMaximum, /* value       extendData          0x00 - 0xFF */
+		/* NOTE: value is packed in to lower byte of extendData (as a word) */
+		/* if(Operation == Set/Clear) */
+		kType_SetClear, /* select      OperationParameter  Set - Clear */
+		/* if((Operation != Null) || (Type == Watch)) */
+		/* if(Type != Watch) */
+		kType_Data,
+		kType_UserSelect, /* select      UserSelectEnable    Off - On */
+		/* if(UserSelect == On) */
+		kType_UserSelectMinimumDisp,
+		/*
 											 * value       UserSelectMinimumDisplay
 											 *                                 0 - 1
 											 */
-						kType_UserSelectMinimum,
-											/* value       UserSelectMinimum   0 - 1 */
-						kType_UserSelectBCD, /* select      UserSelectBCD       Off - On */
-						kType_Prefill,		/* select      UserSelectPrefill   None - FF - 00 - 01 */
-					/* if(idx > 0) */
-						kType_CopyPrevious,	/* select      LinkCopyPreviousValue */
-										/* Off - On */
-				kType_ByteLength,		/* value       BytesUsed           1 - 4 */
-				/* if(bytesUsed > 0) */
-					kType_Endianness,	/* select      Endianness          Normal - Swap */
-				kType_LocationType,		/* select      LocationType        Normal - Region - Mapped Memory - EEPROM - */
-										/*
+		kType_UserSelectMinimum,
+		/* value       UserSelectMinimum   0 - 1 */
+		kType_UserSelectBCD, /* select      UserSelectBCD       Off - On */
+		kType_Prefill, /* select      UserSelectPrefill   None - FF - 00 - 01 */
+		/* if(idx > 0) */
+		kType_CopyPrevious, /* select      LinkCopyPreviousValue */
+		/* Off - On */
+		kType_ByteLength, /* value       BytesUsed           1 - 4 */
+		/* if(bytesUsed > 0) */
+		kType_Endianness, /* select      Endianness          Normal - Swap */
+		kType_LocationType, /* select      LocationType        Normal - Region - Mapped Memory - EEPROM - */
+		/*
 										 *                                 Relative Address
 										 * NOTE: also uses LocationParameter for EEPROM type
 										 */
-				/* if((LocationType == Normal) || (LocationType == HandlerMemory)) */
-					kType_CPU,			/* value       LocationParameter   0 - 31 */
-				/* if(LocationType == Region) */
-					kType_Region,		/* select      LocationParameter   CPU1 - CPU2 - CPU3 - CPU4 - CPU5 - CPU6 - CPU7 - */
-										/*
+		/* if((LocationType == Normal) || (LocationType == HandlerMemory)) */
+		kType_CPU, /* value       LocationParameter   0 - 31 */
+		/* if(LocationType == Region) */
+		kType_Region, /* select      LocationParameter   CPU1 - CPU2 - CPU3 - CPU4 - CPU5 - CPU6 - CPU7 - */
+		/*
 										 * CPU8 - GFX1 - GFX2 - GFX3 - GFX4 - GFX5 - GFX6 -
 										 * GFX7 - GFX8 - PROMS - SOUND1 - SOUND2 - SOUND3 -
 										 * SOUND4 - SOUND5 - SOUND6 - SOUND7 - SOUND8 -
 										 * USER1 - USER2 - USER3 - USER4 - USER5 - USER6 -
 										 * USER7
 										 */
-				/* if(LocationType == RelativeAddress) */
-					kType_PackedCPU,	/* value       LocationParameter   0 - 7 */
-										/* NOTE: packed in to upper three bits of LocationParameter */
-					kType_PackedSize,	/* value       LocationParameter   1 - 4 */
-										/* NOTE: packed in to lower two bits of LocationParameter */
-					kType_AddressIndex,	/* value       extendData          -0x80000000 - 0x7FFFFFFF */
-				kType_Address,
+		/* if(LocationType == RelativeAddress) */
+		kType_PackedCPU, /* value       LocationParameter   0 - 7 */
+		/* NOTE: packed in to upper three bits of LocationParameter */
+		kType_PackedSize, /* value       LocationParameter   1 - 4 */
+		/* NOTE: packed in to lower two bits of LocationParameter */
+		kType_AddressIndex, /* value       extendData          -0x80000000 - 0x7FFFFFFF */
+		kType_Address,
 
 		kType_Return,
 		kType_Divider,
@@ -3056,32 +2755,31 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 		kType_Max
 	};
 
-	INT32				sel;
-	const char			** menuItem;
-	const char			** menuSubItem;
-	char				* flagBuf;
-	char				** extendDataBuf;		/* FFFFFFFF (-80000000) */
-	char				** addressBuf;			/* FFFFFFFF */
-	char				** dataBuf;				/* 80000000 (-2147483648) */
-	char				** watchSizeBuf;		/* FF */
-	char				** watchSkipBuf;		/* FF */
-	char				** watchPerLineBuf;		/* FF */
-	char				** watchAddValueBuf;	/* FF */
-	INT32				i;
-	INT32				total = 0;
-	MenuItemInfoStruct	* info = NULL;
-	CheatAction			* action = NULL;
-	UINT8				isSelect = 0;
-	static UINT8		editActive = 0;
-	UINT32				increment = 1;
-	UINT8				dirty = 0;
-	static INT32		currentNameTemplate = 0;
+	INT32 sel;
+	const char** menuItem;
+	const char** menuSubItem;
+	char* flagBuf;
+	char** extendDataBuf; /* FFFFFFFF (-80000000) */
+	char** addressBuf; /* FFFFFFFF */
+	char** dataBuf; /* 80000000 (-2147483648) */
+	char** watchSizeBuf; /* FF */
+	char** watchSkipBuf; /* FF */
+	char** watchPerLineBuf; /* FF */
+	char** watchAddValueBuf; /* FF */
+	INT32 i;
+	INT32 total = 0;
+	MenuItemInfoStruct* info = NULL;
+	CheatAction* action = NULL;
+	UINT8 isSelect = 0;
+	static UINT8 editActive = 0;
+	UINT32 increment = 1;
+	UINT8 dirty = 0;
+	static INT32 currentNameTemplate = 0;
 
-	if(!entry)
+	if (!entry)
 		return 0;
 
-	if(menuItemInfoLength < (kType_Max * entry->actionListLength) + 2)
-	{
+	if (menuItemInfoLength < (kType_Max * entry->actionListLength) + 2) {
 		menuItemInfoLength = (kType_Max * entry->actionListLength) + 2;
 
 		menuItemInfo = realloc(menuItemInfo, menuItemInfoLength * sizeof(MenuItemInfoStruct));
@@ -3089,44 +2787,42 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 
 	RequestStrings((kType_Max * entry->actionListLength) + 2, 7 * entry->actionListLength, 24, 0);
 
-	menuItem =			menuStrings.mainList;
-	menuSubItem =		menuStrings.subList;
-	flagBuf =			menuStrings.flagList;
-	extendDataBuf =		&menuStrings.mainStrings[entry->actionListLength * 0];
-	addressBuf =		&menuStrings.mainStrings[entry->actionListLength * 1];
-	dataBuf =			&menuStrings.mainStrings[entry->actionListLength * 2];
-	watchSizeBuf =		&menuStrings.mainStrings[entry->actionListLength * 3];	/* these fields are wasteful */
-	watchSkipBuf =		&menuStrings.mainStrings[entry->actionListLength * 4];	/* but the alternative is even more ugly */
-	watchPerLineBuf =	&menuStrings.mainStrings[entry->actionListLength * 5];
-	watchAddValueBuf =	&menuStrings.mainStrings[entry->actionListLength * 6];
+	menuItem = menuStrings.mainList;
+	menuSubItem = menuStrings.subList;
+	flagBuf = menuStrings.flagList;
+	extendDataBuf = &menuStrings.mainStrings[entry->actionListLength * 0];
+	addressBuf = &menuStrings.mainStrings[entry->actionListLength * 1];
+	dataBuf = &menuStrings.mainStrings[entry->actionListLength * 2];
+	watchSizeBuf = &menuStrings.mainStrings[entry->actionListLength * 3]; /* these fields are wasteful */
+	watchSkipBuf = &menuStrings.mainStrings[entry->actionListLength * 4]; /* but the alternative is even more ugly */
+	watchPerLineBuf = &menuStrings.mainStrings[entry->actionListLength * 5];
+	watchAddValueBuf = &menuStrings.mainStrings[entry->actionListLength * 6];
 
 	sel = selection - 1;
 
 	memset(flagBuf, 0, (kType_Max * entry->actionListLength) + 2);
 
-	for(i = 0; i < entry->actionListLength; i++)
-	{
-		CheatAction	* traverse = &entry->actionList[i];
+	for (i = 0; i < entry->actionListLength; i++) {
+		CheatAction* traverse = &entry->actionList[i];
 
-		UINT32		type =					EXTRACT_FIELD(traverse->type, Type);
-		UINT32		typeParameter =			EXTRACT_FIELD(traverse->type, TypeParameter);
-		UINT32		operation =				EXTRACT_FIELD(traverse->type, Operation) |
-											EXTRACT_FIELD(traverse->type, OperationExtend) << 2;
-		UINT32		operationParameter =	EXTRACT_FIELD(traverse->type, OperationParameter);
-		UINT32		locationType =			EXTRACT_FIELD(traverse->type, LocationType);
-		UINT32		locationParameter =		EXTRACT_FIELD(traverse->type, LocationParameter);
+		UINT32 type = EXTRACT_FIELD(traverse->type, Type);
+		UINT32 typeParameter = EXTRACT_FIELD(traverse->type, TypeParameter);
+		UINT32 operation = EXTRACT_FIELD(traverse->type, Operation) |
+			EXTRACT_FIELD(traverse->type, OperationExtend) << 2;
+		UINT32 operationParameter = EXTRACT_FIELD(traverse->type, OperationParameter);
+		UINT32 locationType = EXTRACT_FIELD(traverse->type, LocationType);
+		UINT32 locationParameter = EXTRACT_FIELD(traverse->type, LocationParameter);
 
-		UINT8		wasCommentOrSelect =	0;
+		UINT8 wasCommentOrSelect = 0;
 
-		if(isSelect)
-		{
+		if (isSelect) {
 			/* do extend name field */
 
 			menuItemInfo[total].subcheat = i;
 			menuItemInfo[total].fieldType = kType_ExtendName;
 			menuItem[total] = "Name";
 
-			if(traverse->optionalName)
+			if (traverse->optionalName)
 				menuSubItem[total] = traverse->optionalName;
 			else
 				menuSubItem[total] = "(none)";
@@ -3134,8 +2830,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 			total++;
 		}
 
-		if(i == 0)
-		{
+		if (i == 0) {
 			{
 				/* do name field */
 
@@ -3143,7 +2838,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 				menuItemInfo[total].fieldType = kType_Name;
 				menuItem[total] = "Name";
 
-				if(entry->name)
+				if (entry->name)
 					menuSubItem[total] = entry->name;
 				else
 					menuSubItem[total] = "(none)";
@@ -3158,7 +2853,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 				menuItemInfo[total].fieldType = kType_Comment;
 				menuItem[total] = "Comment";
 
-				if(entry->comment)
+				if (entry->comment)
 					menuSubItem[total] = entry->comment;
 				else
 					menuSubItem[total] = "(none)";
@@ -3173,12 +2868,9 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 				menuItemInfo[total].fieldType = kType_ActivationKey;
 				menuItem[total] = "Activation Key";
 
-				if(	(entry->flags & kCheatFlag_HasActivationKey))
-				{
+				if ((entry->flags & kCheatFlag_HasActivationKey)) {
 					menuSubItem[total] = code_name(entry->activationKey);
-				}
-				else
-				{
+				} else {
 					menuSubItem[total] = "(none)";
 				}
 
@@ -3187,7 +2879,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 
 			/* check for select cheat */
 
-			if(	(locationType == kLocation_Custom) &&
+			if ((locationType == kLocation_Custom) &&
 				(locationParameter == kCustomLocation_Select))
 				isSelect = 1;
 		}
@@ -3199,37 +2891,27 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 			menuItemInfo[total].fieldType = kType_Type;
 			menuItem[total] = "Type";
 
-			if(locationType == kLocation_Custom)
-			{
-				if(locationParameter == kCustomLocation_Comment)
-				{
+			if (locationType == kLocation_Custom) {
+				if (locationParameter == kCustomLocation_Comment) {
 					wasCommentOrSelect = 1;
 
 					menuSubItem[total] = kTypeNames[4];
-				}
-				else if(locationParameter == kCustomLocation_Select)
-				{
+				} else if (locationParameter == kCustomLocation_Select) {
 					wasCommentOrSelect = 1;
 
 					menuSubItem[total] = kTypeNames[5];
-				}
-				else
-				{
+				} else {
 					menuSubItem[total] = kTypeNames[type & 3];
 				}
-			}
-			else
-			{
+			} else {
 				menuSubItem[total] = kTypeNames[type & 3];
 			}
 
 			total++;
 		}
 
-		if(!wasCommentOrSelect)
-		{
-			if(type != kType_Watch)
-			{
+		if (!wasCommentOrSelect) {
+			if (type != kType_Watch) {
 				{
 					/* do one shot field */
 
@@ -3253,8 +2935,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 				}
 			}
 
-			if((type == kType_NormalOrDelay) || (type == kType_WaitForModification))
-			{
+			if ((type == kType_NormalOrDelay) || (type == kType_WaitForModification)) {
 				/* do delay field */
 
 				menuItemInfo[total].subcheat = i;
@@ -3265,8 +2946,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 				total++;
 			}
 
-			if(type == kType_IgnoreIfDecrementing)
-			{
+			if (type == kType_IgnoreIfDecrementing) {
 				/* do ignore decrement by field */
 
 				menuItemInfo[total].subcheat = i;
@@ -3277,8 +2957,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 				total++;
 			}
 
-			if(type == kType_Watch)
-			{
+			if (type == kType_Watch) {
 				{
 					/* do watch size field */
 
@@ -3322,9 +3001,9 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 					/* do watch add value field */
 
 					{
-						INT8	temp = (traverse->data >> 24) & 0xFF;
+						INT8 temp = (traverse->data >> 24) & 0xFF;
 
-						if(temp < 0)
+						if (temp < 0)
 							sprintf(watchAddValueBuf[i], "-%.2X", -temp);
 						else
 							sprintf(watchAddValueBuf[i], "%.2X", temp);
@@ -3359,9 +3038,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 
 					total++;
 				}
-			}
-			else
-			{
+			} else {
 				/* do operation field */
 
 				menuItemInfo[total].subcheat = i;
@@ -3372,19 +3049,15 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 				total++;
 			}
 
-			if((operation == kOperation_WriteMask) && (locationType != kLocation_IndirectIndexed))
-			{
+			if ((operation == kOperation_WriteMask) && (locationType != kLocation_IndirectIndexed)) {
 				/* do mask field */
 
-				int	numChars;
+				int numChars;
 
-				if(traverse->flags & kActionFlag_IgnoreMask)
-				{
+				if (traverse->flags & kActionFlag_IgnoreMask) {
 					menuItemInfo[total].extraData = 0xFFFFFFFF;
 					numChars = 8;
-				}
-				else
-				{
+				} else {
 					menuItemInfo[total].extraData = kCheatSizeMaskTable[EXTRACT_FIELD(traverse->type, BytesUsed)];
 					numChars = kCheatSizeDigitsTable[EXTRACT_FIELD(traverse->type, BytesUsed)];
 				}
@@ -3399,8 +3072,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 				total++;
 			}
 
-			if(operation == kOperation_AddSubtract)
-			{
+			if (operation == kOperation_AddSubtract) {
 				{
 					/* do add/subtract field */
 
@@ -3412,10 +3084,8 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 					total++;
 				}
 
-				if(locationType != kLocation_IndirectIndexed)
-				{
-					if(operationParameter)
-					{
+				if (locationType != kLocation_IndirectIndexed) {
+					if (operationParameter) {
 						/* do subtract minimum field */
 
 						sprintf(extendDataBuf[i], "%.8X", traverse->extendData);
@@ -3426,9 +3096,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 						menuSubItem[total] = extendDataBuf[i];
 
 						total++;
-					}
-					else
-					{
+					} else {
 						/* do add maximum field */
 
 						sprintf(extendDataBuf[i], "%.8X", traverse->extendData);
@@ -3443,8 +3111,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 				}
 			}
 
-			if((operation == kOperation_ForceRange) && (locationType != kLocation_IndirectIndexed))
-			{
+			if ((operation == kOperation_ForceRange) && (locationType != kLocation_IndirectIndexed)) {
 				{
 					/* do range minimum field */
 
@@ -3472,8 +3139,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 				}
 			}
 
-			if(operation == kOperation_SetOrClearBits)
-			{
+			if (operation == kOperation_SetOrClearBits) {
 				/* do set/clear field */
 
 				menuItemInfo[total].subcheat = i;
@@ -3484,13 +3150,11 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 				total++;
 			}
 
-			if((operation != kOperation_None) || (type == kType_Watch))
-			{
-				UINT32	userSelect =		TEST_FIELD(traverse->type, UserSelectEnable);
-				UINT32	bytesUsed =			EXTRACT_FIELD(traverse->type, BytesUsed);
+			if ((operation != kOperation_None) || (type == kType_Watch)) {
+				UINT32 userSelect = TEST_FIELD(traverse->type, UserSelectEnable);
+				UINT32 bytesUsed = EXTRACT_FIELD(traverse->type, BytesUsed);
 
-				if(type != kType_Watch)
-				{
+				if (type != kType_Watch) {
 					{
 						/* do data field */
 
@@ -3516,8 +3180,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 						total++;
 					}
 
-					if(userSelect)
-					{
+					if (userSelect) {
 						{
 							/* do user select minimum displayed value field */
 
@@ -3563,8 +3226,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 						}
 					}
 
-					if(i > 0)
-					{
+					if (i > 0) {
 						/* do copy previous value field */
 
 						menuItemInfo[total].subcheat = i;
@@ -3587,8 +3249,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 					total++;
 				}
 
-				if(bytesUsed > 0)
-				{
+				if (bytesUsed > 0) {
 					/* do endianness field */
 
 					menuItemInfo[total].subcheat = i;
@@ -3606,7 +3267,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 					menuItemInfo[total].fieldType = kType_LocationType;
 					menuItem[total] = "Location";
 
-					if(locationType == kLocation_Custom)
+					if (locationType == kLocation_Custom)
 						menuSubItem[total] = kCustomLocationNames[locationParameter];
 					else
 						menuSubItem[total] = kLocationNames[locationType];
@@ -3614,8 +3275,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 					total++;
 				}
 
-				if((locationType == kLocation_Standard) || (locationType == kLocation_HandlerMemory))
-				{
+				if ((locationType == kLocation_Standard) || (locationType == kLocation_HandlerMemory)) {
 					/* do cpu field */
 
 					menuItemInfo[total].subcheat = i;
@@ -3626,8 +3286,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 					total++;
 				}
 
-				if(locationType == kLocation_MemoryRegion)
-				{
+				if (locationType == kLocation_MemoryRegion) {
 					/* do region field */
 
 					menuItemInfo[total].subcheat = i;
@@ -3638,8 +3297,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 					total++;
 				}
 
-				if(locationType == kLocation_IndirectIndexed)
-				{
+				if (locationType == kLocation_IndirectIndexed) {
 					{
 						/* do packed CPU field */
 
@@ -3666,16 +3324,13 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 						/* do address index field */
 
 						/* swap if negative */
-						if(traverse->extendData & 0x80000000)
-						{
-							int	temp = traverse->extendData;
+						if (traverse->extendData & 0x80000000) {
+							int temp = traverse->extendData;
 
 							temp = -temp;
 
 							sprintf(extendDataBuf[i], "-%.8X", temp);
-						}
-						else
-						{
+						} else {
 							sprintf(extendDataBuf[i], "%.8X", traverse->extendData);
 						}
 
@@ -3691,31 +3346,30 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 				{
 					/* do address field */
 
-					int	charsToPrint = 8;
+					int charsToPrint = 8;
 
-					switch(EXTRACT_FIELD(traverse->type, LocationType))
+					switch (EXTRACT_FIELD(traverse->type, LocationType)) {
+					case kLocation_Standard :
+					case kLocation_HandlerMemory :
 					{
-						case kLocation_Standard:
-						case kLocation_HandlerMemory:
-						{
-							CPUInfo	* cpuInfo = &cpuInfoList[EXTRACT_FIELD(traverse->type, LocationParameter)];
+						CPUInfo* cpuInfo = &cpuInfoList[EXTRACT_FIELD(traverse->type, LocationParameter)];
 
-							charsToPrint = cpuInfo->addressCharsNeeded;
-							menuItemInfo[total].extraData = cpuInfo->addressMask;
-						}
-						break;
+						charsToPrint = cpuInfo->addressCharsNeeded;
+						menuItemInfo[total].extraData = cpuInfo->addressMask;
+					}
+					break;
 
-						case kLocation_IndirectIndexed:
-						{
-							CPUInfo	* cpuInfo = &cpuInfoList[(EXTRACT_FIELD(traverse->type, LocationParameter) >> 2) & 7];
+					case kLocation_IndirectIndexed :
+					{
+						CPUInfo* cpuInfo = &cpuInfoList[(EXTRACT_FIELD(traverse->type, LocationParameter) >> 2) & 7];
 
-							charsToPrint = cpuInfo->addressCharsNeeded;
-							menuItemInfo[total].extraData = cpuInfo->addressMask;
-						}
-						break;
+						charsToPrint = cpuInfo->addressCharsNeeded;
+						menuItemInfo[total].extraData = cpuInfo->addressMask;
+					}
+					break;
 
-						default:
-							menuItemInfo[total].extraData = 0xFFFFFFFF;
+					default :
+						menuItemInfo[total].extraData = 0xFFFFFFFF;
 					}
 
 					sprintf(addressBuf[i], "%.*X", charsToPrint, traverse->address);
@@ -3730,8 +3384,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 			}
 		}
 
-		if(i < (entry->actionListLength - 1))
-		{
+		if (i < (entry->actionListLength - 1)) {
 			menuItemInfo[total].subcheat = i;
 			menuItemInfo[total].fieldType = kType_Divider;
 			menuItem[total] = "===";
@@ -3741,865 +3394,799 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 		}
 	}
 
-	menuItemInfo[total].subcheat =	0;
-	menuItemInfo[total].fieldType =	kType_Return;
-	menuItem[total] =				ui_getstring(UI_returntoprior);
-	menuSubItem[total] =			NULL;
+	menuItemInfo[total].subcheat = 0;
+	menuItemInfo[total].fieldType = kType_Return;
+	menuItem[total] = ui_getstring(UI_returntoprior);
+	menuSubItem[total] = NULL;
 	total++;
 
-	menuItemInfo[total].subcheat =	0;
-	menuItemInfo[total].fieldType =	kType_Return;
-	menuItem[total] =				NULL;
-	menuSubItem[total] =			NULL;
+	menuItemInfo[total].subcheat = 0;
+	menuItemInfo[total].fieldType = kType_Return;
+	menuItem[total] = NULL;
+	menuSubItem[total] = NULL;
 
-	if(sel < 0)
+	if (sel < 0)
 		sel = 0;
-	if(sel >= total)
+	if (sel >= total)
 		sel = total - 1;
 
 	info = &menuItemInfo[sel];
 	action = &entry->actionList[info->subcheat];
 
-	if(editActive)
+	if (editActive)
 		flagBuf[sel] = 1;
 
 	old_style_menu(menuItem, menuSubItem, flagBuf, sel, 0);
 
-	if(AltKeyPressed())
+	if (AltKeyPressed())
 		increment <<= 4;
-	if(ControlKeyPressed())
+	if (ControlKeyPressed())
 		increment <<= 8;
-	if(ShiftKeyPressed())
+	if (ShiftKeyPressed())
 		increment <<= 16;
 
-	if(UIPressedRepeatThrottle(IPT_UI_LEFT, kHorizontalSlowKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_LEFT, kHorizontalSlowKeyRepeatRate)) {
 		editActive = 0;
 		dirty = 1;
 
-		switch(info->fieldType)
-		{
-			case kType_Name:
-				currentNameTemplate--;
+		switch (info->fieldType) {
+		case kType_Name :
+			currentNameTemplate--;
 
-				if(currentNameTemplate < 0)
-				{
-					currentNameTemplate = 0;
+			if (currentNameTemplate < 0) {
+				currentNameTemplate = 0;
 
-					while(kCheatNameTemplates[currentNameTemplate + 1][0])
-					{
-						currentNameTemplate++;
-					}
+				while (kCheatNameTemplates[currentNameTemplate + 1][0]) {
+					currentNameTemplate++;
 				}
+			}
 
-				entry->name = realloc(entry->name, strlen(kCheatNameTemplates[currentNameTemplate]) + 1);
-				strcpy(entry->name, kCheatNameTemplates[currentNameTemplate]);
-				break;
+			entry->name = realloc(entry->name, strlen(kCheatNameTemplates[currentNameTemplate]) + 1);
+			strcpy(entry->name, kCheatNameTemplates[currentNameTemplate]);
+			break;
 
-			case kType_ActivationKey:
-				entry->activationKey--;
+		case kType_ActivationKey :
+			entry->activationKey--;
 
-				if(entry->activationKey < 0)
-					entry->activationKey = __code_max - 1;
-				if(entry->activationKey >= __code_max)
-					entry->activationKey = 0;
+			if (entry->activationKey < 0)
+				entry->activationKey = __code_max - 1;
+			if (entry->activationKey >= __code_max)
+				entry->activationKey = 0;
 
-				entry->flags |= kCheatFlag_HasActivationKey;
-				break;
+			entry->flags |= kCheatFlag_HasActivationKey;
+			break;
 
-			case kType_Type:
-			{
-				UINT8	handled = 0;
+		case kType_Type :
+		{
+			UINT8 handled = 0;
 
-				CLEAR_MASK_FIELD(action->type, OperationExtend);
+			CLEAR_MASK_FIELD(action->type, OperationExtend);
 
-				if(EXTRACT_FIELD(action->type, LocationType) == kLocation_Custom)
-				{
-					UINT32	locationParameter = EXTRACT_FIELD(action->type, LocationParameter);
+			if (EXTRACT_FIELD(action->type, LocationType) == kLocation_Custom) {
+				UINT32 locationParameter = EXTRACT_FIELD(action->type, LocationParameter);
 
-					if(locationParameter == kCustomLocation_Comment)
-					{
-						SET_FIELD(action->type, LocationParameter, 0);
-						SET_FIELD(action->type, LocationType, kLocation_Standard);
-						SET_FIELD(action->type, Type, kType_Watch);
+				if (locationParameter == kCustomLocation_Comment) {
+					SET_FIELD(action->type, LocationParameter, 0);
+					SET_FIELD(action->type, LocationType, kLocation_Standard);
+					SET_FIELD(action->type, Type, kType_Watch);
+					SET_FIELD(action->type, Operation, kOperation_None);
+					SET_MASK_FIELD(action->type, OperationExtend);
+
+					handled = 1;
+				} else if (locationParameter == kCustomLocation_Select) {
+					SET_FIELD(action->type, LocationParameter, kCustomLocation_Comment);
+					SET_FIELD(action->type, LocationType, kLocation_Custom);
+					SET_FIELD(action->type, Type, 0);
+
+					handled = 1;
+				}
+			}
+
+			if (!handled) {
+				UINT32 type = EXTRACT_FIELD(action->type, Type);
+
+				if (type == kType_NormalOrDelay) {
+					SET_FIELD(action->type, LocationParameter, kCustomLocation_Select);
+					SET_FIELD(action->type, LocationType, kLocation_Custom);
+					SET_FIELD(action->type, Type, 0);
+				} else {
+					SET_FIELD(action->type, Type, type - 1);
+				}
+			}
+		}
+		break;
+
+		case kType_OneShot :
+			TOGGLE_MASK_FIELD(action->type, OneShot);
+			break;
+
+		case kType_RestorePreviousValue :
+			TOGGLE_MASK_FIELD(action->type, RestorePreviousValue);
+			break;
+
+		case kType_Delay :
+		case kType_IgnoreDecrementBy :
+		{
+			UINT32 delay = (EXTRACT_FIELD(action->type, TypeParameter) - 1) & 7;
+
+			SET_FIELD(action->type, TypeParameter, delay);
+		}
+		break;
+
+		case kType_WatchSize :
+			action->originalDataField = (action->originalDataField & 0xFFFFFF00) | ((action->originalDataField - 0x00000001) & 0x000000FF);
+			action->data = action->originalDataField;
+			break;
+
+		case kType_WatchSkip :
+			action->originalDataField = (action->originalDataField & 0xFFFF00FF) | ((action->originalDataField - 0x00000100) & 0x0000FF00);
+			action->data = action->originalDataField;
+			break;
+
+		case kType_WatchPerLine :
+			action->originalDataField = (action->originalDataField & 0xFF00FFFF) | ((action->originalDataField - 0x00010000) & 0x00FF0000);
+			action->data = action->originalDataField;
+			break;
+
+		case kType_WatchAddValue :
+			action->originalDataField = (action->originalDataField & 0x00FFFFFF) | ((action->originalDataField - 0x01000000) & 0xFF000000);
+			action->data = action->originalDataField;
+			break;
+
+		case kType_WatchFormat :
+		{
+			UINT32 typeParameter = EXTRACT_FIELD(action->type, TypeParameter);
+
+			typeParameter = (typeParameter & 0xFFFFFFFC) | ((typeParameter - 0x00000001) & 0x0000003);
+			SET_FIELD(action->type, TypeParameter, typeParameter);
+		}
+		break;
+
+		case kType_WatchLabel :
+			SET_FIELD(action->type, TypeParameter, EXTRACT_FIELD(action->type, TypeParameter) ^ 0x00000004);
+			break;
+
+		case kType_Operation :
+		{
+			UINT32 operation = (EXTRACT_FIELD(action->type, Operation) - 1) & 7;
+
+			CLEAR_MASK_FIELD(action->type, OperationExtend);
+			SET_FIELD(action->type, Operation, operation);
+		}
+		break;
+
+		case kType_WriteMask :
+			action->extendData -= increment;
+			action->extendData &= info->extraData;
+			break;
+
+		case kType_RangeMinimum :
+			action->extendData = (action->extendData & 0xFFFF00FF) | ((action->extendData - 0x00000100) & 0x0000FF00);
+			break;
+
+		case kType_RangeMaximum :
+			action->extendData = (action->extendData & 0xFFFFFF00) | ((action->extendData - 0x00000001) & 0x000000FF);
+			break;
+
+		case kType_AddressIndex :
+		case kType_SubtractMinimum :
+		case kType_AddMaximum :
+			action->extendData -= increment;
+			break;
+
+		case kType_AddSubtract :
+		case kType_SetClear :
+			TOGGLE_MASK_FIELD(action->type, OperationParameter);
+			break;
+
+		case kType_Data :
+			action->originalDataField -= increment;
+			action->originalDataField &= info->extraData;
+			action->data = action->originalDataField;
+			break;
+
+		case kType_UserSelect :
+			TOGGLE_MASK_FIELD(action->type, UserSelectEnable);
+			break;
+
+		case kType_UserSelectMinimumDisp :
+			TOGGLE_MASK_FIELD(action->type, UserSelectMinimumDisplay);
+			break;
+
+		case kType_UserSelectMinimum :
+			TOGGLE_MASK_FIELD(action->type, UserSelectMinimum);
+			break;
+
+		case kType_UserSelectBCD :
+			TOGGLE_MASK_FIELD(action->type, UserSelectBCD);
+			break;
+
+		case kType_Prefill :
+			TOGGLE_MASK_FIELD(action->type, Prefill);
+			break;
+
+		case kType_CopyPrevious :
+			TOGGLE_MASK_FIELD(action->type, LinkCopyPreviousValue);
+			break;
+
+		case kType_ByteLength :
+		{
+			UINT32 length = (EXTRACT_FIELD(action->type, BytesUsed) - 1) & 3;
+
+			SET_FIELD(action->type, BytesUsed, length);
+		}
+		break;
+
+		case kType_Endianness :
+			TOGGLE_MASK_FIELD(action->type, Endianness);
+			break;
+
+		case kType_LocationType :
+		{
+			UINT32 locationType = EXTRACT_FIELD(action->type, LocationType);
+			UINT32 locationParameter = EXTRACT_FIELD(action->type, LocationParameter);
+
+			if (locationType == kLocation_Standard) {
+				SET_FIELD(action->type, LocationType, kLocation_IndirectIndexed);
+				SET_FIELD(action->type, LocationParameter, (locationParameter << 2) & 0x1C);
+			} else if (locationType == kLocation_Custom) {
+				SET_FIELD(action->type, LocationType, kLocation_HandlerMemory);
+				SET_FIELD(action->type, LocationParameter, 0);
+			} else if (locationType == kLocation_IndirectIndexed) {
+				SET_FIELD(action->type, LocationType, kLocation_Custom);
+				SET_FIELD(action->type, LocationParameter, kCustomLocation_EEPROM);
+			} else {
+				locationType--;
+
+				SET_FIELD(action->type, LocationType, locationType);
+			}
+		}
+		break;
+
+		case kType_CPU :
+		case kType_Region :
+		{
+			UINT32 locationParameter = EXTRACT_FIELD(action->type, LocationParameter);
+
+			locationParameter = (locationParameter - 1) & 31;
+
+			SET_FIELD(action->type, LocationParameter, locationParameter);
+		}
+		break;
+
+		case kType_PackedCPU :
+		{
+			UINT32 locationParameter = EXTRACT_FIELD(action->type, LocationParameter);
+
+			locationParameter = ((locationParameter - 0x04) & 0x1C) | (locationParameter & 0x03);
+
+			SET_FIELD(action->type, LocationParameter, locationParameter);
+		}
+		break;
+
+		case kType_PackedSize :
+		{
+			UINT32 locationParameter = EXTRACT_FIELD(action->type, LocationParameter);
+
+			locationParameter = ((locationParameter - 0x01) & 0x03) | (locationParameter & 0x1C);
+
+			SET_FIELD(action->type, LocationParameter, locationParameter);
+		}
+		break;
+
+		case kType_Address :
+			action->address -= increment;
+			action->address &= info->extraData;
+			break;
+
+		case kType_Return :
+		case kType_Divider :
+			break;
+		}
+	}
+
+	if (UIPressedRepeatThrottle(IPT_UI_RIGHT, kHorizontalSlowKeyRepeatRate)) {
+		editActive = 0;
+		dirty = 1;
+
+		switch (info->fieldType) {
+		case kType_Name :
+			currentNameTemplate++;
+
+			if ((currentNameTemplate < 0) || !kCheatNameTemplates[currentNameTemplate][0]) {
+				currentNameTemplate = 0;
+			}
+
+			entry->name = realloc(entry->name, strlen(kCheatNameTemplates[currentNameTemplate]) + 1);
+			strcpy(entry->name, kCheatNameTemplates[currentNameTemplate]);
+			break;
+
+		case kType_ActivationKey :
+			entry->activationKey++;
+
+			if (entry->activationKey < 0)
+				entry->activationKey = __code_max - 1;
+			if (entry->activationKey >= __code_max)
+				entry->activationKey = 0;
+
+			entry->flags |= kCheatFlag_HasActivationKey;
+			break;
+
+		case kType_Type :
+		{
+			UINT8 handled = 0;
+
+			CLEAR_MASK_FIELD(action->type, OperationExtend);
+
+			if (EXTRACT_FIELD(action->type, LocationType) == kLocation_Custom) {
+				UINT32 locationParameter = EXTRACT_FIELD(action->type, LocationParameter);
+
+				if (locationParameter == kCustomLocation_Comment) {
+					SET_FIELD(action->type, LocationParameter, kCustomLocation_Select);
+					SET_FIELD(action->type, LocationType, kLocation_Custom);
+					SET_FIELD(action->type, Type, 0);
+
+					handled = 1;
+				} else if (locationParameter == kCustomLocation_Select) {
+					SET_FIELD(action->type, LocationParameter, 0);
+					SET_FIELD(action->type, LocationType, kLocation_Standard);
+					SET_FIELD(action->type, Type, 0);
+
+					handled = 1;
+				}
+			}
+
+			if (!handled) {
+				UINT32 type = EXTRACT_FIELD(action->type, Type);
+
+				if (type == kType_Watch) {
+					SET_FIELD(action->type, LocationParameter, kCustomLocation_Comment);
+					SET_FIELD(action->type, LocationType, kLocation_Custom);
+					SET_FIELD(action->type, Type, 0);
+				} else {
+					SET_FIELD(action->type, Type, type + 1);
+
+					if ((type + 1) == kType_Watch) {
 						SET_FIELD(action->type, Operation, kOperation_None);
 						SET_MASK_FIELD(action->type, OperationExtend);
-
-						handled = 1;
-					}
-					else if(locationParameter == kCustomLocation_Select)
-					{
-						SET_FIELD(action->type, LocationParameter, kCustomLocation_Comment);
-						SET_FIELD(action->type, LocationType, kLocation_Custom);
-						SET_FIELD(action->type, Type, 0);
-
-						handled = 1;
-					}
-				}
-
-				if(!handled)
-				{
-					UINT32	type = EXTRACT_FIELD(action->type, Type);
-
-					if(type == kType_NormalOrDelay)
-					{
-						SET_FIELD(action->type, LocationParameter, kCustomLocation_Select);
-						SET_FIELD(action->type, LocationType, kLocation_Custom);
-						SET_FIELD(action->type, Type, 0);
-					}
-					else
-					{
-						SET_FIELD(action->type, Type, type - 1);
 					}
 				}
 			}
-			break;
-
-			case kType_OneShot:
-				TOGGLE_MASK_FIELD(action->type, OneShot);
-				break;
-
-			case kType_RestorePreviousValue:
-				TOGGLE_MASK_FIELD(action->type, RestorePreviousValue);
-				break;
-
-			case kType_Delay:
-			case kType_IgnoreDecrementBy:
-			{
-				UINT32	delay = (EXTRACT_FIELD(action->type, TypeParameter) - 1) & 7;
-
-				SET_FIELD(action->type, TypeParameter, delay);
-			}
-			break;
-
-			case kType_WatchSize:
-				action->originalDataField = (action->originalDataField & 0xFFFFFF00) | ((action->originalDataField - 0x00000001) & 0x000000FF);
-				action->data = action->originalDataField;
-				break;
-
-			case kType_WatchSkip:
-				action->originalDataField = (action->originalDataField & 0xFFFF00FF) | ((action->originalDataField - 0x00000100) & 0x0000FF00);
-				action->data = action->originalDataField;
-				break;
-
-			case kType_WatchPerLine:
-				action->originalDataField = (action->originalDataField & 0xFF00FFFF) | ((action->originalDataField - 0x00010000) & 0x00FF0000);
-				action->data = action->originalDataField;
-				break;
-
-			case kType_WatchAddValue:
-				action->originalDataField = (action->originalDataField & 0x00FFFFFF) | ((action->originalDataField - 0x01000000) & 0xFF000000);
-				action->data = action->originalDataField;
-				break;
-
-			case kType_WatchFormat:
-			{
-				UINT32	typeParameter = EXTRACT_FIELD(action->type, TypeParameter);
-
-				typeParameter = (typeParameter & 0xFFFFFFFC) | ((typeParameter - 0x00000001) & 0x0000003);
-				SET_FIELD(action->type, TypeParameter, typeParameter);
-			}
-			break;
-
-			case kType_WatchLabel:
-				SET_FIELD(action->type, TypeParameter, EXTRACT_FIELD(action->type, TypeParameter) ^ 0x00000004);
-				break;
-
-			case kType_Operation:
-			{
-				UINT32	operation = (EXTRACT_FIELD(action->type, Operation) - 1) & 7;
-
-				CLEAR_MASK_FIELD(action->type, OperationExtend);
-				SET_FIELD(action->type, Operation, operation);
-			}
-			break;
-
-			case kType_WriteMask:
-				action->extendData -= increment;
-				action->extendData &= info->extraData;
-				break;
-
-			case kType_RangeMinimum:
-				action->extendData = (action->extendData & 0xFFFF00FF) | ((action->extendData - 0x00000100) & 0x0000FF00);
-				break;
-
-			case kType_RangeMaximum:
-				action->extendData = (action->extendData & 0xFFFFFF00) | ((action->extendData - 0x00000001) & 0x000000FF);
-				break;
-
-			case kType_AddressIndex:
-			case kType_SubtractMinimum:
-			case kType_AddMaximum:
-				action->extendData -= increment;
-				break;
-
-			case kType_AddSubtract:
-			case kType_SetClear:
-				TOGGLE_MASK_FIELD(action->type, OperationParameter);
-				break;
-
-			case kType_Data:
-				action->originalDataField -= increment;
-				action->originalDataField &= info->extraData;
-				action->data = action->originalDataField;
-				break;
-
-			case kType_UserSelect:
-				TOGGLE_MASK_FIELD(action->type, UserSelectEnable);
-				break;
-
-			case kType_UserSelectMinimumDisp:
-				TOGGLE_MASK_FIELD(action->type, UserSelectMinimumDisplay);
-				break;
-
-			case kType_UserSelectMinimum:
-				TOGGLE_MASK_FIELD(action->type, UserSelectMinimum);
-				break;
-
-			case kType_UserSelectBCD:
-				TOGGLE_MASK_FIELD(action->type, UserSelectBCD);
-				break;
-
-			case kType_Prefill:
-				TOGGLE_MASK_FIELD(action->type, Prefill);
-				break;
-
-			case kType_CopyPrevious:
-				TOGGLE_MASK_FIELD(action->type, LinkCopyPreviousValue);
-				break;
-
-			case kType_ByteLength:
-			{
-				UINT32	length = (EXTRACT_FIELD(action->type, BytesUsed) - 1) & 3;
-
-				SET_FIELD(action->type, BytesUsed, length);
-			}
-			break;
-
-			case kType_Endianness:
-				TOGGLE_MASK_FIELD(action->type, Endianness);
-				break;
-
-			case kType_LocationType:
-			{
-				UINT32	locationType = EXTRACT_FIELD(action->type, LocationType);
-				UINT32	locationParameter = EXTRACT_FIELD(action->type, LocationParameter);
-
-				if(locationType == kLocation_Standard)
-				{
-					SET_FIELD(action->type, LocationType, kLocation_IndirectIndexed);
-					SET_FIELD(action->type, LocationParameter, (locationParameter << 2) & 0x1C);
-				}
-				else if(locationType == kLocation_Custom)
-				{
-					SET_FIELD(action->type, LocationType, kLocation_HandlerMemory);
-					SET_FIELD(action->type, LocationParameter, 0);
-				}
-				else if(locationType == kLocation_IndirectIndexed)
-				{
-					SET_FIELD(action->type, LocationType, kLocation_Custom);
-					SET_FIELD(action->type, LocationParameter, kCustomLocation_EEPROM);
-				}
-				else
-				{
-					locationType--;
-
-					SET_FIELD(action->type, LocationType, locationType);
-				}
-			}
-			break;
-
-			case kType_CPU:
-			case kType_Region:
-			{
-				UINT32	locationParameter = EXTRACT_FIELD(action->type, LocationParameter);
-
-				locationParameter = (locationParameter - 1) & 31;
-
-				SET_FIELD(action->type, LocationParameter, locationParameter);
-			}
-			break;
-
-			case kType_PackedCPU:
-			{
-				UINT32	locationParameter = EXTRACT_FIELD(action->type, LocationParameter);
-
-				locationParameter = ((locationParameter - 0x04) & 0x1C) | (locationParameter & 0x03);
-
-				SET_FIELD(action->type, LocationParameter, locationParameter);
-			}
-			break;
-
-			case kType_PackedSize:
-			{
-				UINT32	locationParameter = EXTRACT_FIELD(action->type, LocationParameter);
-
-				locationParameter = ((locationParameter - 0x01) & 0x03) | (locationParameter & 0x1C);
-
-				SET_FIELD(action->type, LocationParameter, locationParameter);
-			}
-			break;
-
-			case kType_Address:
-				action->address -= increment;
-				action->address &= info->extraData;
-				break;
-
-			case kType_Return:
-			case kType_Divider:
-				break;
 		}
-	}
+		break;
 
-	if(UIPressedRepeatThrottle(IPT_UI_RIGHT, kHorizontalSlowKeyRepeatRate))
-	{
-		editActive = 0;
-		dirty = 1;
+		case kType_OneShot :
+			TOGGLE_MASK_FIELD(action->type, OneShot);
+			break;
 
-		switch(info->fieldType)
+		case kType_RestorePreviousValue :
+			TOGGLE_MASK_FIELD(action->type, RestorePreviousValue);
+			break;
+
+		case kType_Delay :
+		case kType_IgnoreDecrementBy :
 		{
-			case kType_Name:
-				currentNameTemplate++;
+			UINT32 delay = (EXTRACT_FIELD(action->type, TypeParameter) + 1) & 7;
 
-				if((currentNameTemplate < 0) || !kCheatNameTemplates[currentNameTemplate][0])
-				{
-					currentNameTemplate = 0;
-				}
+			SET_FIELD(action->type, TypeParameter, delay);
+		}
+		break;
 
-				entry->name = realloc(entry->name, strlen(kCheatNameTemplates[currentNameTemplate]) + 1);
-				strcpy(entry->name, kCheatNameTemplates[currentNameTemplate]);
-				break;
-
-			case kType_ActivationKey:
-				entry->activationKey++;
-
-				if(entry->activationKey < 0)
-					entry->activationKey = __code_max - 1;
-				if(entry->activationKey >= __code_max)
-					entry->activationKey = 0;
-
-				entry->flags |= kCheatFlag_HasActivationKey;
-				break;
-
-			case kType_Type:
-			{
-				UINT8	handled = 0;
-
-				CLEAR_MASK_FIELD(action->type, OperationExtend);
-
-				if(EXTRACT_FIELD(action->type, LocationType) == kLocation_Custom)
-				{
-					UINT32	locationParameter = EXTRACT_FIELD(action->type, LocationParameter);
-
-					if(locationParameter == kCustomLocation_Comment)
-					{
-						SET_FIELD(action->type, LocationParameter, kCustomLocation_Select);
-						SET_FIELD(action->type, LocationType, kLocation_Custom);
-						SET_FIELD(action->type, Type, 0);
-
-						handled = 1;
-					}
-					else if(locationParameter == kCustomLocation_Select)
-					{
-						SET_FIELD(action->type, LocationParameter, 0);
-						SET_FIELD(action->type, LocationType, kLocation_Standard);
-						SET_FIELD(action->type, Type, 0);
-
-						handled = 1;
-					}
-				}
-
-				if(!handled)
-				{
-					UINT32	type = EXTRACT_FIELD(action->type, Type);
-
-					if(type == kType_Watch)
-					{
-						SET_FIELD(action->type, LocationParameter, kCustomLocation_Comment);
-						SET_FIELD(action->type, LocationType, kLocation_Custom);
-						SET_FIELD(action->type, Type, 0);
-					}
-					else
-					{
-						SET_FIELD(action->type, Type, type + 1);
-
-						if((type + 1) == kType_Watch)
-						{
-							SET_FIELD(action->type, Operation, kOperation_None);
-							SET_MASK_FIELD(action->type, OperationExtend);
-						}
-					}
-				}
-			}
+		case kType_WatchSize :
+			action->originalDataField = (action->originalDataField & 0xFFFFFF00) | ((action->originalDataField + 0x00000001) & 0x000000FF);
+			action->data = action->originalDataField;
 			break;
 
-			case kType_OneShot:
-				TOGGLE_MASK_FIELD(action->type, OneShot);
-				break;
-
-			case kType_RestorePreviousValue:
-				TOGGLE_MASK_FIELD(action->type, RestorePreviousValue);
-				break;
-
-			case kType_Delay:
-			case kType_IgnoreDecrementBy:
-			{
-				UINT32	delay = (EXTRACT_FIELD(action->type, TypeParameter) + 1) & 7;
-
-				SET_FIELD(action->type, TypeParameter, delay);
-			}
+		case kType_WatchSkip :
+			action->originalDataField = (action->originalDataField & 0xFFFF00FF) | ((action->originalDataField + 0x00000100) & 0x0000FF00);
+			action->data = action->originalDataField;
 			break;
 
-			case kType_WatchSize:
-				action->originalDataField = (action->originalDataField & 0xFFFFFF00) | ((action->originalDataField + 0x00000001) & 0x000000FF);
-				action->data = action->originalDataField;
-				break;
-
-			case kType_WatchSkip:
-				action->originalDataField = (action->originalDataField & 0xFFFF00FF) | ((action->originalDataField + 0x00000100) & 0x0000FF00);
-				action->data = action->originalDataField;
-				break;
-
-			case kType_WatchPerLine:
-				action->originalDataField = (action->originalDataField & 0xFF00FFFF) | ((action->originalDataField + 0x00010000) & 0x00FF0000);
-				action->data = action->originalDataField;
-				break;
-
-			case kType_WatchAddValue:
-				action->originalDataField = (action->originalDataField & 0x00FFFFFF) | ((action->originalDataField + 0x01000000) & 0xFF000000);
-				action->data = action->originalDataField;
-				break;
-
-			case kType_WatchFormat:
-			{
-				UINT32	typeParameter = EXTRACT_FIELD(action->type, TypeParameter);
-
-				typeParameter = (typeParameter & 0xFFFFFFFC) | ((typeParameter + 0x00000001) & 0x0000003);
-				SET_FIELD(action->type, TypeParameter, typeParameter);
-			}
+		case kType_WatchPerLine :
+			action->originalDataField = (action->originalDataField & 0xFF00FFFF) | ((action->originalDataField + 0x00010000) & 0x00FF0000);
+			action->data = action->originalDataField;
 			break;
 
-			case kType_WatchLabel:
-				SET_FIELD(action->type, TypeParameter, EXTRACT_FIELD(action->type, TypeParameter) ^ 0x00000004);
-				break;
-
-			case kType_Operation:
-			{
-				UINT32	operation = (EXTRACT_FIELD(action->type, Operation) + 1) & 7;
-
-				CLEAR_MASK_FIELD(action->type, OperationExtend);
-				SET_FIELD(action->type, Operation, operation);
-			}
+		case kType_WatchAddValue :
+			action->originalDataField = (action->originalDataField & 0x00FFFFFF) | ((action->originalDataField + 0x01000000) & 0xFF000000);
+			action->data = action->originalDataField;
 			break;
 
-			case kType_WriteMask:
-				action->extendData += increment;
-				action->extendData &= info->extraData;
-				break;
+		case kType_WatchFormat :
+		{
+			UINT32 typeParameter = EXTRACT_FIELD(action->type, TypeParameter);
 
-			case kType_RangeMinimum:
-				action->extendData = (action->extendData & 0xFFFF00FF) | ((action->extendData + 0x00000100) & 0x0000FF00);
-				break;
+			typeParameter = (typeParameter & 0xFFFFFFFC) | ((typeParameter + 0x00000001) & 0x0000003);
+			SET_FIELD(action->type, TypeParameter, typeParameter);
+		}
+		break;
 
-			case kType_RangeMaximum:
-				action->extendData = (action->extendData & 0xFFFFFF00) | ((action->extendData + 0x00000001) & 0x000000FF);
-				break;
-
-			case kType_AddressIndex:
-			case kType_SubtractMinimum:
-			case kType_AddMaximum:
-				action->extendData += increment;
-				break;
-
-			case kType_AddSubtract:
-			case kType_SetClear:
-				TOGGLE_MASK_FIELD(action->type, OperationParameter);
-				break;
-
-			case kType_Data:
-				action->originalDataField += increment;
-				action->originalDataField &= info->extraData;
-				action->data = action->originalDataField;
-				break;
-
-			case kType_UserSelect:
-				TOGGLE_MASK_FIELD(action->type, UserSelectEnable);
-				break;
-
-			case kType_UserSelectMinimumDisp:
-				TOGGLE_MASK_FIELD(action->type, UserSelectMinimumDisplay);
-				break;
-
-			case kType_UserSelectMinimum:
-				TOGGLE_MASK_FIELD(action->type, UserSelectMinimum);
-				break;
-
-			case kType_UserSelectBCD:
-				TOGGLE_MASK_FIELD(action->type, UserSelectBCD);
-				break;
-
-			case kType_Prefill:
-				TOGGLE_MASK_FIELD(action->type, Prefill);
-				break;
-
-			case kType_CopyPrevious:
-				TOGGLE_MASK_FIELD(action->type, LinkCopyPreviousValue);
-				break;
-
-			case kType_ByteLength:
-			{
-				UINT32	length = (EXTRACT_FIELD(action->type, BytesUsed) + 1) & 3;
-
-				SET_FIELD(action->type, BytesUsed, length);
-			}
+		case kType_WatchLabel :
+			SET_FIELD(action->type, TypeParameter, EXTRACT_FIELD(action->type, TypeParameter) ^ 0x00000004);
 			break;
 
-			case kType_Endianness:
-				TOGGLE_MASK_FIELD(action->type, Endianness);
-				break;
+		case kType_Operation :
+		{
+			UINT32 operation = (EXTRACT_FIELD(action->type, Operation) + 1) & 7;
 
-			case kType_LocationType:
-			{
-				UINT32	locationType = EXTRACT_FIELD(action->type, LocationType);
-				UINT32	locationParameter = EXTRACT_FIELD(action->type, LocationParameter);
+			CLEAR_MASK_FIELD(action->type, OperationExtend);
+			SET_FIELD(action->type, Operation, operation);
+		}
+		break;
 
-				if(locationType == kLocation_IndirectIndexed)
-				{
-					SET_FIELD(action->type, LocationType, kLocation_Standard);
-					SET_FIELD(action->type, LocationParameter, (locationParameter >> 2) & 7);
-				}
-				else if(locationType == kLocation_Custom)
-				{
-					SET_FIELD(action->type, LocationType, kLocation_IndirectIndexed);
-					SET_FIELD(action->type, LocationParameter, 0);
-				}
-				else if(locationType == kLocation_HandlerMemory)
-				{
-					SET_FIELD(action->type, LocationType, kLocation_Custom);
-					SET_FIELD(action->type, LocationParameter, kCustomLocation_EEPROM);
-				}
-				else
-				{
-					locationType++;
-
-					SET_FIELD(action->type, LocationType, locationType);
-				}
-			}
+		case kType_WriteMask :
+			action->extendData += increment;
+			action->extendData &= info->extraData;
 			break;
 
-			case kType_CPU:
-			case kType_Region:
-			{
-				UINT32	locationParameter = EXTRACT_FIELD(action->type, LocationParameter);
-
-				locationParameter = (locationParameter + 1) & 31;
-
-				SET_FIELD(action->type, LocationParameter, locationParameter);
-			}
+		case kType_RangeMinimum :
+			action->extendData = (action->extendData & 0xFFFF00FF) | ((action->extendData + 0x00000100) & 0x0000FF00);
 			break;
 
-			case kType_PackedCPU:
-			{
-				UINT32	locationParameter = EXTRACT_FIELD(action->type, LocationParameter);
-
-				locationParameter = ((locationParameter + 0x04) & 0x1C) | (locationParameter & 0x03);
-
-				SET_FIELD(action->type, LocationParameter, locationParameter);
-			}
+		case kType_RangeMaximum :
+			action->extendData = (action->extendData & 0xFFFFFF00) | ((action->extendData + 0x00000001) & 0x000000FF);
 			break;
 
-			case kType_PackedSize:
-			{
-				UINT32	locationParameter = EXTRACT_FIELD(action->type, LocationParameter);
-
-				locationParameter = ((locationParameter + 0x01) & 0x03) | (locationParameter & 0x1C);
-
-				SET_FIELD(action->type, LocationParameter, locationParameter);
-			}
+		case kType_AddressIndex :
+		case kType_SubtractMinimum :
+		case kType_AddMaximum :
+			action->extendData += increment;
 			break;
 
-			case kType_Address:
-				action->address += increment;
-				action->address &= info->extraData;
-				break;
+		case kType_AddSubtract :
+		case kType_SetClear :
+			TOGGLE_MASK_FIELD(action->type, OperationParameter);
+			break;
 
-			case kType_Return:
-			case kType_Divider:
-				break;
+		case kType_Data :
+			action->originalDataField += increment;
+			action->originalDataField &= info->extraData;
+			action->data = action->originalDataField;
+			break;
+
+		case kType_UserSelect :
+			TOGGLE_MASK_FIELD(action->type, UserSelectEnable);
+			break;
+
+		case kType_UserSelectMinimumDisp :
+			TOGGLE_MASK_FIELD(action->type, UserSelectMinimumDisplay);
+			break;
+
+		case kType_UserSelectMinimum :
+			TOGGLE_MASK_FIELD(action->type, UserSelectMinimum);
+			break;
+
+		case kType_UserSelectBCD :
+			TOGGLE_MASK_FIELD(action->type, UserSelectBCD);
+			break;
+
+		case kType_Prefill :
+			TOGGLE_MASK_FIELD(action->type, Prefill);
+			break;
+
+		case kType_CopyPrevious :
+			TOGGLE_MASK_FIELD(action->type, LinkCopyPreviousValue);
+			break;
+
+		case kType_ByteLength :
+		{
+			UINT32 length = (EXTRACT_FIELD(action->type, BytesUsed) + 1) & 3;
+
+			SET_FIELD(action->type, BytesUsed, length);
+		}
+		break;
+
+		case kType_Endianness :
+			TOGGLE_MASK_FIELD(action->type, Endianness);
+			break;
+
+		case kType_LocationType :
+		{
+			UINT32 locationType = EXTRACT_FIELD(action->type, LocationType);
+			UINT32 locationParameter = EXTRACT_FIELD(action->type, LocationParameter);
+
+			if (locationType == kLocation_IndirectIndexed) {
+				SET_FIELD(action->type, LocationType, kLocation_Standard);
+				SET_FIELD(action->type, LocationParameter, (locationParameter >> 2) & 7);
+			} else if (locationType == kLocation_Custom) {
+				SET_FIELD(action->type, LocationType, kLocation_IndirectIndexed);
+				SET_FIELD(action->type, LocationParameter, 0);
+			} else if (locationType == kLocation_HandlerMemory) {
+				SET_FIELD(action->type, LocationType, kLocation_Custom);
+				SET_FIELD(action->type, LocationParameter, kCustomLocation_EEPROM);
+			} else {
+				locationType++;
+
+				SET_FIELD(action->type, LocationType, locationType);
+			}
+		}
+		break;
+
+		case kType_CPU :
+		case kType_Region :
+		{
+			UINT32 locationParameter = EXTRACT_FIELD(action->type, LocationParameter);
+
+			locationParameter = (locationParameter + 1) & 31;
+
+			SET_FIELD(action->type, LocationParameter, locationParameter);
+		}
+		break;
+
+		case kType_PackedCPU :
+		{
+			UINT32 locationParameter = EXTRACT_FIELD(action->type, LocationParameter);
+
+			locationParameter = ((locationParameter + 0x04) & 0x1C) | (locationParameter & 0x03);
+
+			SET_FIELD(action->type, LocationParameter, locationParameter);
+		}
+		break;
+
+		case kType_PackedSize :
+		{
+			UINT32 locationParameter = EXTRACT_FIELD(action->type, LocationParameter);
+
+			locationParameter = ((locationParameter + 0x01) & 0x03) | (locationParameter & 0x1C);
+
+			SET_FIELD(action->type, LocationParameter, locationParameter);
+		}
+		break;
+
+		case kType_Address :
+			action->address += increment;
+			action->address &= info->extraData;
+			break;
+
+		case kType_Return :
+		case kType_Divider :
+			break;
 		}
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_DOWN, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_DOWN, kVerticalKeyRepeatRate)) {
 		sel++;
 
-		if(sel >= total)
+		if (sel >= total)
 			sel = 0;
 
 		editActive = 0;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_UP, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_UP, kVerticalKeyRepeatRate)) {
 		sel--;
 
-		if(sel < 0)
+		if (sel < 0)
 			sel = total - 1;
 
 		editActive = 0;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_PAN_UP, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_PAN_UP, kVerticalKeyRepeatRate)) {
 		sel -= fullMenuPageHeight;
 
-		if(sel < 0)
+		if (sel < 0)
 			sel = 0;
 
 		editActive = 0;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_PAN_DOWN, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_PAN_DOWN, kVerticalKeyRepeatRate)) {
 		sel += fullMenuPageHeight;
 
-		if(sel >= total)
+		if (sel >= total)
 			sel = total - 1;
 
 		editActive = 0;
 	}
 
-	if(input_ui_pressed(IPT_UI_SELECT))
-	{
-		if(editActive)
-		{
+	if (input_ui_pressed(IPT_UI_SELECT)) {
+		if (editActive) {
 			editActive = 0;
-		}
-		else
-		{
-			switch(info->fieldType)
-			{
-				case kType_Name:
-				case kType_ExtendName:
-				case kType_Comment:
-				case kType_ActivationKey:
-				case kType_WatchSize:
-				case kType_WatchSkip:
-				case kType_WatchPerLine:
-				case kType_WatchAddValue:
-				case kType_WriteMask:
-				case kType_AddMaximum:
-				case kType_SubtractMinimum:
-				case kType_RangeMinimum:
-				case kType_RangeMaximum:
-				case kType_Data:
-				case kType_Address:
-					osd_readkey_unicode(1);
-					dirty = 1;
-					editActive = 1;
-					break;
+		} else {
+			switch (info->fieldType) {
+			case kType_Name :
+			case kType_ExtendName :
+			case kType_Comment :
+			case kType_ActivationKey :
+			case kType_WatchSize :
+			case kType_WatchSkip :
+			case kType_WatchPerLine :
+			case kType_WatchAddValue :
+			case kType_WriteMask :
+			case kType_AddMaximum :
+			case kType_SubtractMinimum :
+			case kType_RangeMinimum :
+			case kType_RangeMaximum :
+			case kType_Data :
+			case kType_Address :
+				osd_readkey_unicode(1);
+				dirty = 1;
+				editActive = 1;
+				break;
 
-				case kType_Return:
-					sel = -1;
-					break;
+			case kType_Return :
+				sel = -1;
+				break;
 			}
 		}
 	}
 
-	if(editActive)
-	{
+	if (editActive) {
 		/* do edit text */
 
 		dirty = 1;
 
-		switch(info->fieldType)
+		switch (info->fieldType) {
+		case kType_Name :
+			entry->name = DoDynamicEditTextField(entry->name);
+			break;
+
+		case kType_ExtendName :
+			action->optionalName = DoDynamicEditTextField(action->optionalName);
+			break;
+
+		case kType_Comment :
+			entry->comment = DoDynamicEditTextField(entry->comment);
+			break;
+
+		case kType_ActivationKey :
 		{
-			case kType_Name:
-				entry->name = DoDynamicEditTextField(entry->name);
-				break;
+			if (input_ui_pressed(IPT_UI_CANCEL)) {
+				entry->activationKey = 0;
+				entry->flags &= ~kCheatFlag_HasActivationKey;
 
-			case kType_ExtendName:
-				action->optionalName = DoDynamicEditTextField(action->optionalName);
-				break;
+				editActive = 0;
+			} else {
+				int code = code_read_async();
 
-			case kType_Comment:
-				entry->comment = DoDynamicEditTextField(entry->comment);
-				break;
-
-			case kType_ActivationKey:
-			{
-				if(input_ui_pressed(IPT_UI_CANCEL))
-				{
+				if (code == KEYCODE_ESC) {
 					entry->activationKey = 0;
 					entry->flags &= ~kCheatFlag_HasActivationKey;
 
 					editActive = 0;
-				}
-				else
-				{
-					int	code = code_read_async();
+				} else if ((code != CODE_NONE) &&
+					!input_ui_pressed(IPT_UI_SELECT)) {
+					entry->activationKey = code;
+					entry->flags |= kCheatFlag_HasActivationKey;
 
-					if(code == KEYCODE_ESC)
-					{
-						entry->activationKey = 0;
-						entry->flags &= ~kCheatFlag_HasActivationKey;
-
-						editActive = 0;
-					}
-					else if(	(code != CODE_NONE) &&
-								!input_ui_pressed(IPT_UI_SELECT))
-					{
-						entry->activationKey = code;
-						entry->flags |= kCheatFlag_HasActivationKey;
-
-						editActive = 0;
-					}
+					editActive = 0;
 				}
 			}
+		}
+		break;
+
+		case kType_WatchSize :
+		{
+			UINT32 temp = (action->originalDataField >> 0) & 0xFF;
+
+			temp++;
+			temp = DoEditHexField(temp) & 0xFF;
+			temp--;
+
+			action->originalDataField = (action->originalDataField & 0xFFFFFF00) | ((temp << 0) & 0x000000FF);
+			action->data = action->originalDataField;
+		}
+		break;
+
+		case kType_WatchSkip :
+		{
+			UINT32 temp = (action->originalDataField >> 8) & 0xFF;
+
+			temp = DoEditHexField(temp) & 0xFF;
+
+			action->originalDataField = (action->originalDataField & 0xFFFF00FF) | ((temp << 8) & 0x0000FF00);
+			action->data = action->originalDataField;
+		}
+		break;
+
+		case kType_WatchPerLine :
+		{
+			UINT32 temp = (action->originalDataField >> 16) & 0xFF;
+
+			temp = DoEditHexField(temp) & 0xFF;
+
+			action->originalDataField = (action->originalDataField & 0xFF00FFFF) | ((temp << 16) & 0x00FF0000);
+			action->data = action->originalDataField;
+		}
+		break;
+
+		case kType_WatchAddValue :
+		{
+			UINT32 temp = (action->originalDataField >> 24) & 0xFF;
+
+			temp = DoEditHexFieldSigned(temp, 0xFFFFFF80) & 0xFF;
+
+			action->originalDataField = (action->originalDataField & 0x00FFFFFF) | ((temp << 24) & 0xFF000000);
+			action->data = action->originalDataField;
+		}
+		break;
+
+		case kType_WriteMask :
+			action->extendData = DoEditHexField(action->extendData);
+			action->extendData &= info->extraData;
 			break;
 
-			case kType_WatchSize:
-			{
-				UINT32	temp = (action->originalDataField >> 0) & 0xFF;
-
-				temp++;
-				temp = DoEditHexField(temp) & 0xFF;
-				temp--;
-
-				action->originalDataField = (action->originalDataField & 0xFFFFFF00) | ((temp << 0) & 0x000000FF);
-				action->data = action->originalDataField;
-			}
+		case kType_AddMaximum :
+		case kType_SubtractMinimum :
+			action->extendData = DoEditHexField(action->extendData);
 			break;
 
-			case kType_WatchSkip:
-			{
-				UINT32	temp = (action->originalDataField >> 8) & 0xFF;
+		case kType_RangeMinimum :
+		{
+			UINT32 temp;
 
-				temp = DoEditHexField(temp) & 0xFF;
+			temp = (action->extendData >> 8) & 0xFF;
 
-				action->originalDataField = (action->originalDataField & 0xFFFF00FF) | ((temp << 8) & 0x0000FF00);
-				action->data = action->originalDataField;
-			}
+			temp = DoEditHexField(temp) & 0xFF;
+
+			action->extendData = (action->extendData & 0x00FF) | ((temp << 8) & 0xFF00);
+		}
+		break;
+
+		case kType_RangeMaximum :
+		{
+			UINT32 temp;
+
+			temp = action->extendData & 0xFF;
+
+			temp = DoEditHexField(temp) & 0xFF;
+
+			action->extendData = (action->extendData & 0xFF00) | (temp & 0x00FF);
+		}
+		break;
+
+		case kType_Data :
+			action->originalDataField = DoEditHexField(action->originalDataField);
+			action->originalDataField &= info->extraData;
+			action->data = action->originalDataField;
 			break;
 
-			case kType_WatchPerLine:
-			{
-				UINT32	temp = (action->originalDataField >> 16) & 0xFF;
-
-				temp = DoEditHexField(temp) & 0xFF;
-
-				action->originalDataField = (action->originalDataField & 0xFF00FFFF) | ((temp << 16) & 0x00FF0000);
-				action->data = action->originalDataField;
-			}
+		case kType_Address :
+			action->address = DoEditHexField(action->address);
+			action->address &= info->extraData;
 			break;
-
-			case kType_WatchAddValue:
-			{
-				UINT32	temp = (action->originalDataField >> 24) & 0xFF;
-
-				temp = DoEditHexFieldSigned(temp, 0xFFFFFF80) & 0xFF;
-
-				action->originalDataField = (action->originalDataField & 0x00FFFFFF) | ((temp << 24) & 0xFF000000);
-				action->data = action->originalDataField;
-			}
-			break;
-
-			case kType_WriteMask:
-				action->extendData = DoEditHexField(action->extendData);
-				action->extendData &= info->extraData;
-				break;
-
-			case kType_AddMaximum:
-			case kType_SubtractMinimum:
-				action->extendData = DoEditHexField(action->extendData);
-				break;
-
-			case kType_RangeMinimum:
-			{
-				UINT32	temp;
-
-				temp = (action->extendData >> 8) & 0xFF;
-
-				temp = DoEditHexField(temp) & 0xFF;
-
-				action->extendData = (action->extendData & 0x00FF) | ((temp << 8) & 0xFF00);
-			}
-			break;
-
-			case kType_RangeMaximum:
-			{
-				UINT32	temp;
-
-				temp = action->extendData & 0xFF;
-
-				temp = DoEditHexField(temp) & 0xFF;
-
-				action->extendData = (action->extendData & 0xFF00) | (temp & 0x00FF);
-			}
-			break;
-
-			case kType_Data:
-				action->originalDataField = DoEditHexField(action->originalDataField);
-				action->originalDataField &= info->extraData;
-				action->data = action->originalDataField;
-				break;
-
-			case kType_Address:
-				action->address = DoEditHexField(action->address);
-				action->address &= info->extraData;
-				break;
 		}
 
-		if(input_ui_pressed(IPT_UI_CANCEL))
-		{
+		if (input_ui_pressed(IPT_UI_CANCEL)) {
 			editActive = 0;
 		}
-	}
-	else
-	{
-		if(input_ui_pressed(IPT_UI_SAVE_CHEAT))
-		{
+	} else {
+		if (input_ui_pressed(IPT_UI_SAVE_CHEAT)) {
 			SaveCheat(entry);
 		}
 
-		if(input_ui_pressed(IPT_UI_WATCH_VALUE))
-		{
+		if (input_ui_pressed(IPT_UI_WATCH_VALUE)) {
 			WatchCheatEntry(entry, 0);
 		}
 
-		if(input_ui_pressed(IPT_UI_ADD_CHEAT))
-		{
+		if (input_ui_pressed(IPT_UI_ADD_CHEAT)) {
 			AddActionBefore(entry, info->subcheat);
 		}
 
-		if(input_ui_pressed(IPT_UI_DELETE_CHEAT))
-		{
+		if (input_ui_pressed(IPT_UI_DELETE_CHEAT)) {
 			DeleteActionAt(entry, info->subcheat);
 		}
 	}
 
-	if(input_ui_pressed(IPT_UI_CANCEL))
-	{
+	if (input_ui_pressed(IPT_UI_CANCEL)) {
 		sel = -1;
 		editActive = 0;
 	}
 
-	if(input_ui_pressed(IPT_UI_CONFIGURE))
-	{
+	if (input_ui_pressed(IPT_UI_CONFIGURE)) {
 		sel = -2;
 		editActive = 0;
 	}
 
-	if(	(sel == -1) ||
-		(sel == -2))
-	{
+	if ((sel == -1) ||
+		(sel == -2)) {
 		editActive = 0;
 		dirty = 1;
 		schedule_full_refresh();
 	}
 
-	if(dirty)
-	{
+	if (dirty) {
 		UpdateCheatInfo(entry, 0);
 
 		entry->flags |= kCheatFlag_Dirty;
@@ -4610,7 +4197,7 @@ static int EditCheatMenu(CheatEntry * entry, int selection)
 
 static int DoSearchMenuClassic(int selection, int startNew)
 {
-	static const char * energyStrings[] =
+	static const char* energyStrings[] =
 	{
 		"Equal",
 		"Less",
@@ -4620,14 +4207,13 @@ static int DoSearchMenuClassic(int selection, int startNew)
 		"Not Equal"
 	};
 
-	static const char * bitStrings[] =
+	static const char* bitStrings[] =
 	{
 		"Equal",
 		"Not Equal"
 	};
 
-	enum
-	{
+	enum {
 		kMenu_CPU = 0,
 		kMenu_Value,
 		kMenu_Time,
@@ -4639,280 +4225,258 @@ static int DoSearchMenuClassic(int selection, int startNew)
 		kMenu_Max
 	};
 
-	INT32			sel = selection - 1;
-	const char		* menu_item[kMenu_Max + 2] = { 0 };
-	const char		* menu_subitem[kMenu_Max + 2] = { 0 };
-	char			valueBuffer[60];
-	char			valueSignedBuffer[60];
-	char			cpuBuffer[20];
-	INT32			total = kMenu_Max;
-	static int		lastPos = 0;
+	INT32 sel = selection - 1;
+	const char* menu_item[kMenu_Max + 2] = { 0 };
+	const char* menu_subitem[kMenu_Max + 2] = { 0 };
+	char valueBuffer[60];
+	char valueSignedBuffer[60];
+	char cpuBuffer[20];
+	INT32 total = kMenu_Max;
+	static int lastPos = 0;
 
-	SearchInfo		* search = GetCurrentSearch();
+	SearchInfo* search = GetCurrentSearch();
 
-	UINT32			increment = 1;
-	UINT8			doSearch = 0;
-	UINT8			willHaveResults = 0;
+	UINT32 increment = 1;
+	UINT8 doSearch = 0;
+	UINT8 willHaveResults = 0;
 
 	sel = lastPos;
 
 	sprintf(cpuBuffer, "%d", search->targetIdx);
-	menu_item[kMenu_CPU] =			ui_getstring(UI_cpu);
-	menu_subitem[kMenu_CPU] =		cpuBuffer;
+	menu_item[kMenu_CPU] = ui_getstring(UI_cpu);
+	menu_subitem[kMenu_CPU] = cpuBuffer;
 
-	if(search->sign && (search->oldOptions.value & kSearchByteSignBitTable[search->bytes]))
-	{
-		UINT32	tempValue;
+	if (search->sign && (search->oldOptions.value & kSearchByteSignBitTable[search->bytes])) {
+		UINT32 tempValue;
 
 		tempValue = ~search->oldOptions.value + 1;
 		tempValue &= kSearchByteUnsignedMaskTable[search->bytes];
 
 		sprintf(valueBuffer, "-%.*X (-%d)", kSearchByteDigitsTable[search->bytes], tempValue, tempValue);
-	}
-	else
-	{
+	} else {
 		sprintf(valueBuffer, "%.*X (%d)", kSearchByteDigitsTable[search->bytes], search->oldOptions.value & kSearchByteMaskTable[search->bytes], search->oldOptions.value & kSearchByteMaskTable[search->bytes]);
 	}
 
-	menu_item[kMenu_Value] =		ui_getstring(UI_search_lives);
-	menu_subitem[kMenu_Value] =		valueBuffer;
+	menu_item[kMenu_Value] = ui_getstring(UI_search_lives);
+	menu_subitem[kMenu_Value] = valueBuffer;
 
-	menu_item[kMenu_Time] =			ui_getstring(UI_search_timers);
-	menu_subitem[kMenu_Time] =		NULL;
+	menu_item[kMenu_Time] = ui_getstring(UI_search_timers);
+	menu_subitem[kMenu_Time] = NULL;
 
-	menu_item[kMenu_Energy] =		ui_getstring(UI_search_energy);
-	menu_subitem[kMenu_Energy] =	NULL;
+	menu_item[kMenu_Energy] = ui_getstring(UI_search_energy);
+	menu_subitem[kMenu_Energy] = NULL;
 
-	menu_item[kMenu_Bit] =			ui_getstring(UI_search_status);
-	menu_subitem[kMenu_Bit] =		NULL;
+	menu_item[kMenu_Bit] = ui_getstring(UI_search_status);
+	menu_subitem[kMenu_Bit] = NULL;
 
-	menu_item[kMenu_Slow] =			ui_getstring(UI_search_slow);
-	menu_subitem[kMenu_Slow] =		NULL;
+	menu_item[kMenu_Slow] = ui_getstring(UI_search_slow);
+	menu_subitem[kMenu_Slow] = NULL;
 
-	menu_item[kMenu_Return] =		ui_getstring(UI_returntoprior);
-	menu_subitem[kMenu_Return] =	NULL;
+	menu_item[kMenu_Return] = ui_getstring(UI_returntoprior);
+	menu_subitem[kMenu_Return] = NULL;
 
-	menu_item[kMenu_Max] =			NULL;
-	menu_subitem[kMenu_Max] =		NULL;
+	menu_item[kMenu_Max] = NULL;
+	menu_subitem[kMenu_Max] = NULL;
 
-	if(!startNew)
-	{
-		if(search->oldOptions.delta & kSearchByteSignBitTable[search->bytes])
-		{
-			UINT32	tempValue;
+	if (!startNew) {
+		if (search->oldOptions.delta & kSearchByteSignBitTable[search->bytes]) {
+			UINT32 tempValue;
 
 			tempValue = ~search->oldOptions.delta + 1;
 			tempValue &= kSearchByteUnsignedMaskTable[search->bytes];
 
 			sprintf(valueSignedBuffer, "-%.*X (-%d)", kSearchByteDigitsTable[search->bytes], tempValue, tempValue);
-		}
-		else
-		{
+		} else {
 			sprintf(valueSignedBuffer, "%.*X (%d)", kSearchByteDigitsTable[search->bytes], search->oldOptions.delta & kSearchByteMaskTable[search->bytes], search->oldOptions.delta & kSearchByteMaskTable[search->bytes]);
 		}
 
-		menu_subitem[kMenu_Time] =		valueSignedBuffer;
-		menu_subitem[kMenu_Energy] =	energyStrings[search->oldOptions.energy];
-		menu_subitem[kMenu_Bit] =		bitStrings[search->oldOptions.status];
-		menu_subitem[kMenu_Slow] =		bitStrings[search->oldOptions.slow];
+		menu_subitem[kMenu_Time] = valueSignedBuffer;
+		menu_subitem[kMenu_Energy] = energyStrings[search->oldOptions.energy];
+		menu_subitem[kMenu_Bit] = bitStrings[search->oldOptions.status];
+		menu_subitem[kMenu_Slow] = bitStrings[search->oldOptions.slow];
 	}
 
 	old_style_menu(menu_item, menu_subitem, 0, sel, 0);
 
-	if(AltKeyPressed())
+	if (AltKeyPressed())
 		increment <<= 4;
-	if(ControlKeyPressed())
+	if (ControlKeyPressed())
 		increment <<= 8;
-	if(ShiftKeyPressed())
+	if (ShiftKeyPressed())
 		increment <<= 16;
 
-	if(UIPressedRepeatThrottle(IPT_UI_DOWN, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_DOWN, kVerticalKeyRepeatRate)) {
 		sel++;
 
-		if(sel >= total)
+		if (sel >= total)
 			sel = 0;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_UP, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_UP, kVerticalKeyRepeatRate)) {
 		sel--;
 
-		if(sel < 0)
+		if (sel < 0)
 			sel = total - 1;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_PAN_UP, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_PAN_UP, kVerticalKeyRepeatRate)) {
 		sel -= fullMenuPageHeight;
 
-		if(sel < 0)
+		if (sel < 0)
 			sel = 0;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_PAN_DOWN, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_PAN_DOWN, kVerticalKeyRepeatRate)) {
 		sel += fullMenuPageHeight;
 
-		if(sel >= total)
+		if (sel >= total)
 			sel = total - 1;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_LEFT, kHorizontalFastKeyRepeatRate))
-	{
-		switch(sel)
-		{
-			case kMenu_CPU:
-				if(search->targetIdx > 0)
-				{
-					search->targetIdx--;
+	if (UIPressedRepeatThrottle(IPT_UI_LEFT, kHorizontalFastKeyRepeatRate)) {
+		switch (sel) {
+		case kMenu_CPU :
+			if (search->targetIdx > 0) {
+				search->targetIdx--;
 
-					BuildSearchRegions(search);
-					AllocateSearchRegions(search);
-				}
-				break;
+				BuildSearchRegions(search);
+				AllocateSearchRegions(search);
+			}
+			break;
 
-			case kMenu_Value:
-				search->oldOptions.value -= increment;
+		case kMenu_Value :
+			search->oldOptions.value -= increment;
 
-				search->oldOptions.value &= kSearchByteMaskTable[search->bytes];
-				break;
+			search->oldOptions.value &= kSearchByteMaskTable[search->bytes];
+			break;
 
-			case kMenu_Time:
-				search->oldOptions.delta -= increment;
+		case kMenu_Time :
+			search->oldOptions.delta -= increment;
 
-				search->oldOptions.delta &= kSearchByteMaskTable[search->bytes];
-				break;
+			search->oldOptions.delta &= kSearchByteMaskTable[search->bytes];
+			break;
 
-			case kMenu_Energy:
-				if(search->oldOptions.energy < kEnergy_Max)
-					search->oldOptions.energy++;
-				else
-					search->oldOptions.energy = kEnergy_Equals;
-				break;
+		case kMenu_Energy :
+			if (search->oldOptions.energy < kEnergy_Max)
+				search->oldOptions.energy++;
+			else
+				search->oldOptions.energy = kEnergy_Equals;
+			break;
 
-			case kMenu_Bit:
-				search->oldOptions.status ^= 1;
-				break;
+		case kMenu_Bit :
+			search->oldOptions.status ^= 1;
+			break;
 
-			case kMenu_Slow:
-				search->oldOptions.slow ^= 1;
-				break;
+		case kMenu_Slow :
+			search->oldOptions.slow ^= 1;
+			break;
 		}
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_RIGHT, kHorizontalFastKeyRepeatRate))
-	{
-		switch(sel)
-		{
-			case kMenu_CPU:
-				if(search->targetIdx < cpu_gettotalcpu() - 1)
-				{
-					search->targetIdx++;
+	if (UIPressedRepeatThrottle(IPT_UI_RIGHT, kHorizontalFastKeyRepeatRate)) {
+		switch (sel) {
+		case kMenu_CPU :
+			if (search->targetIdx < cpu_gettotalcpu() - 1) {
+				search->targetIdx++;
 
-					BuildSearchRegions(search);
-					AllocateSearchRegions(search);
-				}
-				break;
+				BuildSearchRegions(search);
+				AllocateSearchRegions(search);
+			}
+			break;
 
-			case kMenu_Value:
-				search->oldOptions.value += increment;
+		case kMenu_Value :
+			search->oldOptions.value += increment;
 
-				search->oldOptions.value &= kSearchByteMaskTable[search->bytes];
-				break;
+			search->oldOptions.value &= kSearchByteMaskTable[search->bytes];
+			break;
 
-			case kMenu_Time:
-				search->oldOptions.delta += increment;
+		case kMenu_Time :
+			search->oldOptions.delta += increment;
 
-				search->oldOptions.delta &= kSearchByteMaskTable[search->bytes];
-				break;
+			search->oldOptions.delta &= kSearchByteMaskTable[search->bytes];
+			break;
 
-			case kMenu_Energy:
-				if(search->oldOptions.energy > kEnergy_Equals)
-					search->oldOptions.energy--;
-				else
-					search->oldOptions.energy = kEnergy_Max;
-				break;
+		case kMenu_Energy :
+			if (search->oldOptions.energy > kEnergy_Equals)
+				search->oldOptions.energy--;
+			else
+				search->oldOptions.energy = kEnergy_Max;
+			break;
 
-			case kMenu_Bit:
-				search->oldOptions.status ^= 1;
-				break;
+		case kMenu_Bit :
+			search->oldOptions.status ^= 1;
+			break;
 
-			case kMenu_Slow:
-				search->oldOptions.slow ^= 1;
-				break;
+		case kMenu_Slow :
+			search->oldOptions.slow ^= 1;
+			break;
 		}
 	}
 
-	if(input_ui_pressed(IPT_UI_SELECT))
-	{
-		switch(sel)
-		{
-			case kMenu_Value:
-				search->bytes =			kSearchSize_8Bit;
-				search->lhs =			kSearchOperand_Current;
-				search->rhs =			kSearchOperand_Value;
-				search->comparison =	kSearchComparison_NearTo;
-				search->value =			search->oldOptions.value;
+	if (input_ui_pressed(IPT_UI_SELECT)) {
+		switch (sel) {
+		case kMenu_Value :
+			search->bytes = kSearchSize_8Bit;
+			search->lhs = kSearchOperand_Current;
+			search->rhs = kSearchOperand_Value;
+			search->comparison = kSearchComparison_NearTo;
+			search->value = search->oldOptions.value;
 
-				doSearch = 1;
-				willHaveResults = 1;
-				break;
+			doSearch = 1;
+			willHaveResults = 1;
+			break;
 
-			case kMenu_Time:
-				search->bytes =			kSearchSize_8Bit;
-				search->lhs =			kSearchOperand_Current;
-				search->rhs =			kSearchOperand_Previous;
-				search->comparison =	kSearchComparison_IncreasedBy;
-				search->value =			search->oldOptions.delta;
+		case kMenu_Time :
+			search->bytes = kSearchSize_8Bit;
+			search->lhs = kSearchOperand_Current;
+			search->rhs = kSearchOperand_Previous;
+			search->comparison = kSearchComparison_IncreasedBy;
+			search->value = search->oldOptions.delta;
 
-				doSearch = 1;
-				break;
+			doSearch = 1;
+			break;
 
-			case kMenu_Energy:
-				search->bytes =			kSearchSize_8Bit;
-				search->lhs =			kSearchOperand_Current;
-				search->rhs =			kSearchOperand_Previous;
-				search->comparison =	kOldEnergyComparisonTable[search->oldOptions.energy];
+		case kMenu_Energy :
+			search->bytes = kSearchSize_8Bit;
+			search->lhs = kSearchOperand_Current;
+			search->rhs = kSearchOperand_Previous;
+			search->comparison = kOldEnergyComparisonTable[search->oldOptions.energy];
 
-				doSearch = 1;
-				break;
+			doSearch = 1;
+			break;
 
-			case kMenu_Bit:
-				search->bytes =			kSearchSize_1Bit;
-				search->lhs =			kSearchOperand_Current;
-				search->rhs =			kSearchOperand_Previous;
-				search->comparison =	kOldStatusComparisonTable[search->oldOptions.status];
+		case kMenu_Bit :
+			search->bytes = kSearchSize_1Bit;
+			search->lhs = kSearchOperand_Current;
+			search->rhs = kSearchOperand_Previous;
+			search->comparison = kOldStatusComparisonTable[search->oldOptions.status];
 
-				doSearch = 1;
-				break;
+			doSearch = 1;
+			break;
 
-			case kMenu_Slow:
-				search->bytes =			kSearchSize_8Bit;
-				search->lhs =			kSearchOperand_Current;
-				search->rhs =			kSearchOperand_First;
-				search->comparison =	kOldStatusComparisonTable[search->oldOptions.slow];
+		case kMenu_Slow :
+			search->bytes = kSearchSize_8Bit;
+			search->lhs = kSearchOperand_Current;
+			search->rhs = kSearchOperand_First;
+			search->comparison = kOldStatusComparisonTable[search->oldOptions.slow];
 
-				doSearch = 1;
-				break;
+			doSearch = 1;
+			break;
 
-			case kMenu_Return:
-				sel = -1;
-				break;
+		case kMenu_Return :
+			sel = -1;
+			break;
 		}
 	}
 
-	if(doSearch)
-	{
-		if(startNew)
-		{
+	if (doSearch) {
+		if (startNew) {
 			InitializeNewSearch(search);
 		}
 
-		if(	(!kSearchOperandNeedsInit[search->lhs] && !kSearchOperandNeedsInit[search->rhs]) ||
+		if ((!kSearchOperandNeedsInit[search->lhs] && !kSearchOperandNeedsInit[search->rhs]) ||
 			willHaveResults ||
-			!startNew)
-		{
+			!startNew) {
 			BackupSearch(search);
 
 			DoSearch(search);
@@ -4920,38 +4484,34 @@ static int DoSearchMenuClassic(int selection, int startNew)
 
 		UpdateSearch(search);
 
-		if(willHaveResults || !startNew)
+		if (willHaveResults || !startNew)
 			ui_popup("%d results found", search->numResults);
 		else
 			ui_popup("saved all memory regions");
 
-		if(search->numResults == 1)
-		{
+		if (search->numResults == 1) {
 			AddCheatFromFirstResult(search);
 
 			ui_popup("1 result found, added to list");
 		}
 	}
 
-	if(input_ui_pressed(IPT_UI_CANCEL))
+	if (input_ui_pressed(IPT_UI_CANCEL))
 		sel = -1;
-	if(input_ui_pressed(IPT_UI_CONFIGURE))
+	if (input_ui_pressed(IPT_UI_CONFIGURE))
 		sel = -2;
 
-	if(sel == kMenu_Value)
-	{
+	if (sel == kMenu_Value) {
 		search->oldOptions.value = DoEditHexField(search->oldOptions.value);
 
 		search->oldOptions.value &= kSearchByteMaskTable[search->bytes];
-	}
-	else if(sel == kMenu_Time)
-	{
+	} else if (sel == kMenu_Time) {
 		search->oldOptions.delta = DoEditHexField(search->oldOptions.delta);
 
 		search->oldOptions.delta &= kSearchByteMaskTable[search->bytes];
 	}
 
-	if(	(sel == -1) ||
+	if ((sel == -1) ||
 		(sel == -2))
 		schedule_full_refresh();
 	else
@@ -4962,8 +4522,7 @@ static int DoSearchMenuClassic(int selection, int startNew)
 
 static int DoSearchMenu(int selection, int startNew)
 {
-	enum
-	{
+	enum {
 		kMenu_LHS,
 		kMenu_Comparison,
 		kMenu_RHS,
@@ -4986,38 +4545,34 @@ static int DoSearchMenu(int selection, int startNew)
 		kMenu_Max
 	};
 
-	INT32			sel = selection - 1;
-	static INT32	submenuChoice = 0;
-	const char		* menu_item[kMenu_Max + 2] =	{ 0 };
-	const char		* menu_subitem[kMenu_Max + 2] =	{ 0 };
-	char			flagBuf[kMenu_Max + 2] = { 0 };
-	char			valueBuffer[20];
-	char			cpuBuffer[20];
-	SearchInfo		* search = GetCurrentSearch();
-	INT32			total = 0;
-	UINT32			increment = 1;
-	static UINT8	editActive = 0;
-	static int		lastSel = 0;
+	INT32 sel = selection - 1;
+	static INT32 submenuChoice = 0;
+	const char* menu_item[kMenu_Max + 2] = { 0 };
+	const char* menu_subitem[kMenu_Max + 2] = { 0 };
+	char flagBuf[kMenu_Max + 2] = { 0 };
+	char valueBuffer[20];
+	char cpuBuffer[20];
+	SearchInfo* search = GetCurrentSearch();
+	INT32 total = 0;
+	UINT32 increment = 1;
+	static UINT8 editActive = 0;
+	static int lastSel = 0;
 
 	sel = lastSel;
 
-	if(	(search->sign || search->comparison == kSearchComparison_IncreasedBy) &&
-		(search->value & kSearchByteSignBitTable[search->bytes]))
-	{
-		UINT32	tempValue;
+	if ((search->sign || search->comparison == kSearchComparison_IncreasedBy) &&
+		(search->value & kSearchByteSignBitTable[search->bytes])) {
+		UINT32 tempValue;
 
 		tempValue = ~search->value + 1;
 		tempValue &= kSearchByteUnsignedMaskTable[search->bytes];
 
 		sprintf(valueBuffer, "-%.*X", kSearchByteDigitsTable[search->bytes], tempValue);
-	}
-	else
-	{
+	} else {
 		sprintf(valueBuffer, "%.*X", kSearchByteDigitsTable[search->bytes], search->value & kSearchByteMaskTable[search->bytes]);
 	}
 
-	if(dontPrintNewLabels)
-	{
+	if (dontPrintNewLabels) {
 		menu_item[total] = kOperandNameTable[search->lhs];
 		menu_subitem[total] = NULL;
 		total++;
@@ -5033,9 +4588,7 @@ static int DoSearchMenu(int selection, int startNew)
 		menu_item[total] = valueBuffer;
 		menu_subitem[total] = NULL;
 		total++;
-	}
-	else
-	{
+	} else {
 		menu_item[total] = "LHS";
 		menu_subitem[total] = kOperandNameTable[search->lhs];
 		total++;
@@ -5075,7 +4628,7 @@ static int DoSearchMenu(int selection, int startNew)
 	total++;
 
 	menu_item[total] = "Name";
-	if(search->name)
+	if (search->name)
 		menu_subitem[total] = search->name;
 	else
 		menu_subitem[total] = "(none)";
@@ -5100,253 +4653,232 @@ static int DoSearchMenu(int selection, int startNew)
 	menu_item[total] = NULL;
 	menu_subitem[total] = NULL;
 
-	if(sel < 0)
+	if (sel < 0)
 		sel = 0;
-	if(sel >= total)
+	if (sel >= total)
 		sel = total - 1;
 
-	if(editActive)
+	if (editActive)
 		flagBuf[sel] = 1;
 
 	old_style_menu(menu_item, menu_subitem, flagBuf, sel, 0);
 
-	if(AltKeyPressed())
+	if (AltKeyPressed())
 		increment <<= 4;
-	if(ControlKeyPressed())
+	if (ControlKeyPressed())
 		increment <<= 8;
-	if(ShiftKeyPressed())
+	if (ShiftKeyPressed())
 		increment <<= 16;
 
-	if(UIPressedRepeatThrottle(IPT_UI_DOWN, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_DOWN, kVerticalKeyRepeatRate)) {
 		sel++;
 
-		if(sel >= total)
+		if (sel >= total)
 			sel = 0;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_UP, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_UP, kVerticalKeyRepeatRate)) {
 		sel--;
 
-		if(sel < 0)
+		if (sel < 0)
 			sel = total - 1;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_PAN_UP, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_PAN_UP, kVerticalKeyRepeatRate)) {
 		sel -= fullMenuPageHeight;
 
-		if(sel < 0)
+		if (sel < 0)
 			sel = 0;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_PAN_DOWN, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_PAN_DOWN, kVerticalKeyRepeatRate)) {
 		sel += fullMenuPageHeight;
 
-		if(sel >= total)
+		if (sel >= total)
 			sel = total - 1;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_LEFT, kHorizontalFastKeyRepeatRate))
-	{
-		switch(sel)
-		{
-			case kMenu_Value:
-				search->value -= increment;
+	if (UIPressedRepeatThrottle(IPT_UI_LEFT, kHorizontalFastKeyRepeatRate)) {
+		switch (sel) {
+		case kMenu_Value :
+			search->value -= increment;
 
-				search->value &= kSearchByteMaskTable[search->bytes];
-				break;
+			search->value &= kSearchByteMaskTable[search->bytes];
+			break;
 
-			case kMenu_LHS:
-				search->lhs--;
+		case kMenu_LHS :
+			search->lhs--;
 
-				if(search->lhs < kSearchOperand_Current)
-					search->lhs = kSearchOperand_Max;
-				break;
+			if (search->lhs < kSearchOperand_Current)
+				search->lhs = kSearchOperand_Max;
+			break;
 
-			case kMenu_RHS:
-				search->rhs--;
+		case kMenu_RHS :
+			search->rhs--;
 
-				if(search->rhs < kSearchOperand_Current)
-					search->rhs = kSearchOperand_Max;
-				break;
+			if (search->rhs < kSearchOperand_Current)
+				search->rhs = kSearchOperand_Max;
+			break;
 
-			case kMenu_Comparison:
-				search->comparison--;
+		case kMenu_Comparison :
+			search->comparison--;
 
-				if(search->comparison < kSearchComparison_LessThan)
-					search->comparison = kSearchComparison_Max;
-				break;
+			if (search->comparison < kSearchComparison_LessThan)
+				search->comparison = kSearchComparison_Max;
+			break;
 
-			case kMenu_Size:
-				search->bytes--;
+		case kMenu_Size :
+			search->bytes--;
 
-				if(search->bytes < kSearchSize_8Bit)
-					search->bytes = kSearchSize_Max;
-				break;
+			if (search->bytes < kSearchSize_8Bit)
+				search->bytes = kSearchSize_Max;
+			break;
 
-			case kMenu_Swap:
-				search->swap ^= 1;
-				break;
+		case kMenu_Swap :
+			search->swap ^= 1;
+			break;
 
-			case kMenu_Sign:
-				search->sign ^= 1;
-				break;
+		case kMenu_Sign :
+			search->sign ^= 1;
+			break;
 
-			case kMenu_CPU:
-				if(search->targetIdx > 0)
-				{
-					search->targetIdx--;
+		case kMenu_CPU :
+			if (search->targetIdx > 0) {
+				search->targetIdx--;
 
-					BuildSearchRegions(search);
-					AllocateSearchRegions(search);
-				}
-				break;
+				BuildSearchRegions(search);
+				AllocateSearchRegions(search);
+			}
+			break;
 		}
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_RIGHT, kHorizontalFastKeyRepeatRate))
-	{
-		switch(sel)
-		{
-			case kMenu_Value:
-				search->value += increment;
+	if (UIPressedRepeatThrottle(IPT_UI_RIGHT, kHorizontalFastKeyRepeatRate)) {
+		switch (sel) {
+		case kMenu_Value :
+			search->value += increment;
 
-				search->value &= kSearchByteMaskTable[search->bytes];
-				break;
+			search->value &= kSearchByteMaskTable[search->bytes];
+			break;
 
-			case kMenu_Size:
-				search->bytes++;
+		case kMenu_Size :
+			search->bytes++;
 
-				if(search->bytes > kSearchSize_Max)
-					search->bytes = kSearchSize_8Bit;
-				break;
+			if (search->bytes > kSearchSize_Max)
+				search->bytes = kSearchSize_8Bit;
+			break;
 
-			case kMenu_LHS:
-				search->lhs++;
+		case kMenu_LHS :
+			search->lhs++;
 
-				if(search->lhs > kSearchOperand_Max)
-					search->lhs = kSearchOperand_Current;
-				break;
+			if (search->lhs > kSearchOperand_Max)
+				search->lhs = kSearchOperand_Current;
+			break;
 
-			case kMenu_RHS:
-				search->rhs++;
+		case kMenu_RHS :
+			search->rhs++;
 
-				if(search->rhs > kSearchOperand_Max)
-					search->rhs = kSearchOperand_Current;
-				break;
+			if (search->rhs > kSearchOperand_Max)
+				search->rhs = kSearchOperand_Current;
+			break;
 
-			case kMenu_Comparison:
-				search->comparison++;
+		case kMenu_Comparison :
+			search->comparison++;
 
-				if(search->comparison > kSearchComparison_Max)
-					search->comparison = kSearchComparison_LessThan;
-				break;
+			if (search->comparison > kSearchComparison_Max)
+				search->comparison = kSearchComparison_LessThan;
+			break;
 
-			case kMenu_Swap:
-				search->swap ^= 1;
-				break;
+		case kMenu_Swap :
+			search->swap ^= 1;
+			break;
 
-			case kMenu_Sign:
-				search->sign ^= 1;
-				break;
+		case kMenu_Sign :
+			search->sign ^= 1;
+			break;
 
-			case kMenu_CPU:
-				if(search->targetIdx < cpu_gettotalcpu() - 1)
-				{
-					search->targetIdx++;
+		case kMenu_CPU :
+			if (search->targetIdx < cpu_gettotalcpu() - 1) {
+				search->targetIdx++;
 
-					BuildSearchRegions(search);
-					AllocateSearchRegions(search);
-				}
-				break;
+				BuildSearchRegions(search);
+				AllocateSearchRegions(search);
+			}
+			break;
 		}
 	}
 
-	if(input_ui_pressed(IPT_UI_SELECT))
-	{
-		if(editActive)
-		{
+	if (input_ui_pressed(IPT_UI_SELECT)) {
+		if (editActive) {
 			editActive = 0;
-		}
-		else
-		{
-			switch(sel)
-			{
-				case kMenu_Value:
-				case kMenu_Name:
-					editActive = 1;
-					break;
+		} else {
+			switch (sel) {
+			case kMenu_Value :
+			case kMenu_Name :
+				editActive = 1;
+				break;
 
-				case kMenu_Return:
-					submenuChoice = 0;
-					sel = -1;
-					break;
+			case kMenu_Return :
+				submenuChoice = 0;
+				sel = -1;
+				break;
 
-				case kMenu_DoSearch:
-					if(startNew)
-					{
-						InitializeNewSearch(search);
-					}
+			case kMenu_DoSearch :
+				if (startNew) {
+					InitializeNewSearch(search);
+				}
 
-					if(	(!kSearchOperandNeedsInit[search->lhs] && !kSearchOperandNeedsInit[search->rhs]) ||
-						!startNew)
-					{
-						BackupSearch(search);
+				if ((!kSearchOperandNeedsInit[search->lhs] && !kSearchOperandNeedsInit[search->rhs]) ||
+					!startNew) {
+					BackupSearch(search);
 
-						DoSearch(search);
-					}
+					DoSearch(search);
+				}
 
-					UpdateSearch(search);
+				UpdateSearch(search);
 
-					ui_popup("%d results found", search->numResults);
+				ui_popup("%d results found", search->numResults);
 
-					if(search->numResults == 1)
-					{
-						AddCheatFromFirstResult(search);
+				if (search->numResults == 1) {
+					AddCheatFromFirstResult(search);
 
-						ui_popup("1 result found, added to list");
-					}
-					break;
+					ui_popup("1 result found, added to list");
+				}
+				break;
 
-				case kMenu_SaveMemory:
-					if(startNew)
-					{
-						InitializeNewSearch(search);
-					}
+			case kMenu_SaveMemory :
+				if (startNew) {
+					InitializeNewSearch(search);
+				}
 
-					UpdateSearch(search);
+				UpdateSearch(search);
 
-					ui_popup("saved all memory regions");
-					break;
+				ui_popup("saved all memory regions");
+				break;
 			}
 		}
 	}
 
-	if(editActive)
-	{
-		switch(sel)
-		{
-			case kMenu_Value:
-				search->value = DoEditHexField(search->value);
+	if (editActive) {
+		switch (sel) {
+		case kMenu_Value :
+			search->value = DoEditHexField(search->value);
 
-				search->value &= kSearchByteMaskTable[search->bytes];
-				break;
+			search->value &= kSearchByteMaskTable[search->bytes];
+			break;
 
-			case kMenu_Name:
-				search->name = DoDynamicEditTextField(search->name);
-				break;
+		case kMenu_Name :
+			search->name = DoDynamicEditTextField(search->name);
+			break;
 		}
 	}
 
-	if(input_ui_pressed(IPT_UI_CANCEL))
+	if (input_ui_pressed(IPT_UI_CANCEL))
 		sel = -1;
-	if(input_ui_pressed(IPT_UI_CONFIGURE))
+	if (input_ui_pressed(IPT_UI_CONFIGURE))
 		sel = -2;
 
-	if(	(sel == -1) ||
+	if ((sel == -1) ||
 		(sel == -2))
 		schedule_full_refresh();
 	else
@@ -5357,13 +4889,13 @@ static int DoSearchMenu(int selection, int startNew)
 
 static int AddEditCheatMenu(int selection)
 {
-	INT32			sel;
-	static INT32	submenuChoice = 0;
-	static INT32	submenuCheat = 0;
-	const char		** menu_item;
-	INT32			i;
-	INT32			total = 0;
-	CheatEntry		* entry;
+	INT32 sel;
+	static INT32 submenuChoice = 0;
+	static INT32 submenuCheat = 0;
+	const char** menu_item;
+	INT32 i;
+	INT32 total = 0;
+	CheatEntry* entry;
 
 	sel = selection - 1;
 
@@ -5371,12 +4903,10 @@ static int AddEditCheatMenu(int selection)
 
 	menu_item = menuStrings.mainList;
 
-	if(submenuChoice)
-	{
+	if (submenuChoice) {
 		submenuChoice = EditCheatMenu(&cheatList[submenuCheat], submenuChoice);
 
-		if(submenuChoice == -1)
-		{
+		if (submenuChoice == -1) {
 			submenuChoice = 0;
 			sel = -2;
 		}
@@ -5384,11 +4914,10 @@ static int AddEditCheatMenu(int selection)
 		return sel + 1;
 	}
 
-	for(i = 0; i < cheatListLength; i++)
-	{
-		CheatEntry	* traverse = &cheatList[i];
+	for (i = 0; i < cheatListLength; i++) {
+		CheatEntry* traverse = &cheatList[i];
 
-		if(traverse->name)
+		if (traverse->name)
 			menu_item[total] = traverse->name;
 		else
 			menu_item[total] = "(none)";
@@ -5401,109 +4930,92 @@ static int AddEditCheatMenu(int selection)
 
 	menu_item[total] = NULL;
 
-	if(sel < 0)
+	if (sel < 0)
 		sel = 0;
-	if(sel >= total)
+	if (sel >= total)
 		sel = total - 1;
 
 	old_style_menu(menu_item, NULL, NULL, sel, 0);
 
-	if(UIPressedRepeatThrottle(IPT_UI_DOWN, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_DOWN, kVerticalKeyRepeatRate)) {
 		sel++;
 
-		if(sel >= total)
+		if (sel >= total)
 			sel = 0;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_UP, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_UP, kVerticalKeyRepeatRate)) {
 		sel--;
 
-		if(sel < 0)
+		if (sel < 0)
 			sel = total - 1;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_PAN_UP, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_PAN_UP, kVerticalKeyRepeatRate)) {
 		sel -= fullMenuPageHeight;
 
-		if(sel < 0)
+		if (sel < 0)
 			sel = 0;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_PAN_DOWN, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_PAN_DOWN, kVerticalKeyRepeatRate)) {
 		sel += fullMenuPageHeight;
 
-		if(sel >= total)
+		if (sel >= total)
 			sel = total - 1;
 	}
 
-	if(sel < (total - 1))
+	if (sel < (total - 1))
 		entry = &cheatList[sel];
 	else
 		entry = NULL;
 
-	if(input_ui_pressed(IPT_UI_SAVE_CHEAT))
-	{
-		if(ShiftKeyPressed())
-		{
-			for(i = 0; i < cheatListLength; i++)
+	if (input_ui_pressed(IPT_UI_SAVE_CHEAT)) {
+		if (ShiftKeyPressed()) {
+			for (i = 0; i < cheatListLength; i++)
 				SaveCheat(&cheatList[i]);
 
 			ui_popup_time(1, "%d cheats saved", cheatListLength);
-		}
-		else
-		{
+		} else {
 			SaveCheat(entry);
 		}
 	}
 
-	if(input_ui_pressed(IPT_UI_ADD_CHEAT))
-	{
+	if (input_ui_pressed(IPT_UI_ADD_CHEAT)) {
 		AddCheatBefore(sel);
 	}
 
-	if(input_ui_pressed(IPT_UI_DELETE_CHEAT))
-	{
+	if (input_ui_pressed(IPT_UI_DELETE_CHEAT)) {
 		DeleteCheatAt(sel);
 	}
 
-	if(input_ui_pressed(IPT_UI_WATCH_VALUE))
-	{
+	if (input_ui_pressed(IPT_UI_WATCH_VALUE)) {
 		WatchCheatEntry(entry, 0);
 	}
 
-	if(input_ui_pressed(IPT_UI_EDIT_CHEAT))
-	{
-		if(sel < (total - 1))
-		{
+	if (input_ui_pressed(IPT_UI_EDIT_CHEAT)) {
+		if (sel < (total - 1)) {
 			submenuCheat = sel;
 			submenuChoice = 1;
 		}
 	}
 
-	if(input_ui_pressed(IPT_UI_SELECT))
-	{
-		if(sel == (total - 1))
-		{
+	if (input_ui_pressed(IPT_UI_SELECT)) {
+		if (sel == (total - 1)) {
 			submenuChoice = 0;
 			sel = -1;
-		}
-		else if(sel < (total - 1))
-		{
+		} else if (sel < (total - 1)) {
 			submenuCheat = sel;
 			submenuChoice = 1;
 		}
 	}
 
-	if(input_ui_pressed(IPT_UI_CANCEL))
+	if (input_ui_pressed(IPT_UI_CANCEL))
 		sel = -1;
-	if(input_ui_pressed(IPT_UI_CONFIGURE))
+	if (input_ui_pressed(IPT_UI_CONFIGURE))
 		sel = -2;
 
-	if(	(sel == -1) ||
+	if ((sel == -1) ||
 		(sel == -2))
 		schedule_full_refresh();
 
@@ -5512,33 +5024,32 @@ static int AddEditCheatMenu(int selection)
 
 static int ViewSearchResults(int selection, int firstTime)
 {
-	enum
-	{
+	enum {
 		kMenu_Header = 0,
 		kMenu_FirstResult,
 
 		kMaxResultsPerPage = 100
 	};
 
-	INT32			sel;
-	const char		** menu_item;
-	char			** buf;
-	char			* header;
-	INT32			total = 0;
-	SearchInfo		* search = GetCurrentSearch();
-	SearchRegion	* region;
-	INT32			numPages;
-	INT32			resultsPerPage;
-	INT32			i;
-	UINT32			traverse;
-	UINT8			hadResults = 0;
-	INT32			numToSkip;
-	UINT32			resultsFound = 0;
-	UINT32			selectedAddress = 0;
-	UINT32			selectedOffset = 0;
-	UINT8			selectedAddressGood = 0;
-	int				goToNextPage = 0;
-	int				goToPrevPage = 0;
+	INT32 sel;
+	const char** menu_item;
+	char** buf;
+	char* header;
+	INT32 total = 0;
+	SearchInfo* search = GetCurrentSearch();
+	SearchRegion* region;
+	INT32 numPages;
+	INT32 resultsPerPage;
+	INT32 i;
+	UINT32 traverse;
+	UINT8 hadResults = 0;
+	INT32 numToSkip;
+	UINT32 resultsFound = 0;
+	UINT32 selectedAddress = 0;
+	UINT32 selectedOffset = 0;
+	UINT8 selectedAddressGood = 0;
+	int goToNextPage = 0;
+	int goToPrevPage = 0;
 
 	RequestStrings(kMaxResultsPerPage + 3, kMaxResultsPerPage + 3, 80, 0);
 
@@ -5548,45 +5059,42 @@ static int ViewSearchResults(int selection, int firstTime)
 
 	sel = selection - 1;
 
-	if(firstTime)
-	{
+	if (firstTime) {
 		search->currentRegionIdx = 0;
 		search->currentResultsPage = 0;
 
-		for(traverse = 0; traverse < search->regionListLength; traverse++)
-		{
+		for (traverse = 0; traverse < search->regionListLength; traverse++) {
 			region = &search->regionList[traverse];
 
-			if(region->numResults)
-			{
+			if (region->numResults) {
 				search->currentRegionIdx = traverse;
 				break;
 			}
 		}
 	}
 
-	if(search->currentRegionIdx >= search->regionListLength)
+	if (search->currentRegionIdx >= search->regionListLength)
 		search->currentRegionIdx = search->regionListLength - 1;
-	if(search->currentRegionIdx < 0)
+	if (search->currentRegionIdx < 0)
 		search->currentRegionIdx = 0;
 
 	region = &search->regionList[search->currentRegionIdx];
 
 	resultsPerPage = fullMenuPageHeight - 3;
 
-	if(resultsPerPage <= 0)
+	if (resultsPerPage <= 0)
 		resultsPerPage = 1;
-	else if(resultsPerPage > kMaxResultsPerPage)
+	else if (resultsPerPage > kMaxResultsPerPage)
 		resultsPerPage = kMaxResultsPerPage;
 
-	if(region->flags & kRegionFlag_Enabled)
+	if (region->flags & kRegionFlag_Enabled)
 		numPages = (region->numResults / kSearchByteStep[search->bytes] + resultsPerPage - 1) / resultsPerPage;
 	else
 		numPages = 0;
 
-	if(search->currentResultsPage >= numPages)
+	if (search->currentResultsPage >= numPages)
 		search->currentResultsPage = numPages - 1;
-	if(search->currentResultsPage < 0)
+	if (search->currentResultsPage < 0)
 		search->currentResultsPage = 0;
 
 	numToSkip = resultsPerPage * search->currentResultsPage;
@@ -5598,45 +5106,35 @@ static int ViewSearchResults(int selection, int firstTime)
 
 	traverse = 0;
 
-	if(	(region->length < kSearchByteIncrementTable[search->bytes]) ||
-		!(region->flags & kRegionFlag_Enabled))
-	{
+	if ((region->length < kSearchByteIncrementTable[search->bytes]) ||
+		!(region->flags & kRegionFlag_Enabled)) {
 		/* no results... */
-	}
-	else
-	{
-		for(i = 0; (i < resultsPerPage) && (traverse < region->length) && (resultsFound < region->numResults);)
-		{
-			while(	!IsRegionOffsetValid(search, region, traverse) &&
-					(traverse < region->length))
-			{
+	} else {
+		for (i = 0; (i < resultsPerPage) && (traverse < region->length) && (resultsFound < region->numResults);) {
+			while (!IsRegionOffsetValid(search, region, traverse) &&
+				(traverse < region->length)) {
 				traverse += kSearchByteStep[search->bytes];
 			}
 
-			if(traverse < region->length)
-			{
-				if(numToSkip > 0)
-				{
+			if (traverse < region->length) {
+				if (numToSkip > 0) {
 					numToSkip--;
-				}
-				else
-				{
-					if(total == sel)
-					{
-						selectedAddress =		region->address + traverse;
-						selectedOffset =		traverse;
-						selectedAddressGood =	1;
+				} else {
+					if (total == sel) {
+						selectedAddress = region->address + traverse;
+						selectedOffset = traverse;
+						selectedAddressGood = 1;
 					}
 
-					sprintf(	buf[total],
-								"%.8X (%.*X %.*X %.*X)",
-								region->address + traverse,
-								kSearchByteDigitsTable[search->bytes],
-								ReadSearchOperand(kSearchOperand_First, search, region, region->address + traverse),
-								kSearchByteDigitsTable[search->bytes],
-								ReadSearchOperand(kSearchOperand_Previous, search, region, region->address + traverse),
-								kSearchByteDigitsTable[search->bytes],
-								ReadSearchOperand(kSearchOperand_Current, search, region, region->address + traverse));
+					sprintf(buf[total],
+						"%.8X (%.*X %.*X %.*X)",
+						region->address + traverse,
+						kSearchByteDigitsTable[search->bytes],
+						ReadSearchOperand(kSearchOperand_First, search, region, region->address + traverse),
+						kSearchByteDigitsTable[search->bytes],
+						ReadSearchOperand(kSearchOperand_Previous, search, region, region->address + traverse),
+						kSearchByteDigitsTable[search->bytes],
+						ReadSearchOperand(kSearchOperand_Current, search, region, region->address + traverse));
 
 					menu_item[total] = buf[total];
 					total++;
@@ -5651,9 +5149,8 @@ static int ViewSearchResults(int selection, int firstTime)
 		}
 	}
 
-	if(!hadResults)
-	{
-		if(search->numResults)
+	if (!hadResults) {
+		if (search->numResults)
 			menu_item[total] = "no results for this region";
 		else
 			menu_item[total] = "no results found";
@@ -5666,75 +5163,62 @@ static int ViewSearchResults(int selection, int firstTime)
 
 	menu_item[total] = NULL;
 
-	if(sel < 0)
+	if (sel < 0)
 		sel = 0;
-	if(sel > (total - 1))
+	if (sel > (total - 1))
 		sel = total - 1;
 
 	old_style_menu(menu_item, NULL, NULL, sel, 0);
 
-	if(code_pressed_memory(KEYCODE_END))
-	{
+	if (code_pressed_memory(KEYCODE_END)) {
 		search->currentResultsPage = numPages - 1;
 	}
 
-	if(code_pressed_memory(KEYCODE_HOME))
-	{
+	if (code_pressed_memory(KEYCODE_HOME)) {
 		search->currentResultsPage = 0;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_DOWN, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_DOWN, kVerticalKeyRepeatRate)) {
 		sel++;
 
-		if(sel >= total)
-		{
+		if (sel >= total) {
 			goToNextPage = 1;
 
 			sel = 0;
 		}
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_UP, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_UP, kVerticalKeyRepeatRate)) {
 		sel--;
 
-		if(sel < 0)
-		{
+		if (sel < 0) {
 			goToPrevPage = 1;
 
 			sel = total - 1;
 		}
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_PAN_UP, kHorizontalFastKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_PAN_UP, kHorizontalFastKeyRepeatRate)) {
 		goToPrevPage = 1;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_PAN_DOWN, kHorizontalFastKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_PAN_DOWN, kHorizontalFastKeyRepeatRate)) {
 		goToNextPage = 1;
 	}
 
-	if(goToNextPage)
-	{
+	if (goToNextPage) {
 		search->currentResultsPage++;
 
-		if(search->currentResultsPage >= numPages)
-		{
+		if (search->currentResultsPage >= numPages) {
 			search->currentResultsPage = 0;
 			search->currentRegionIdx++;
 
-			if(search->currentRegionIdx >= search->regionListLength)
-			{
+			if (search->currentRegionIdx >= search->regionListLength) {
 				search->currentRegionIdx = 0;
 			}
 
-			for(traverse = search->currentRegionIdx; traverse < search->regionListLength; traverse++)
-			{
-				if(search->regionList[traverse].numResults)
-				{
+			for (traverse = search->currentRegionIdx; traverse < search->regionListLength; traverse++) {
+				if (search->regionList[traverse].numResults) {
 					search->currentRegionIdx = traverse;
 					break;
 				}
@@ -5742,34 +5226,29 @@ static int ViewSearchResults(int selection, int firstTime)
 		}
 	}
 
-	if(goToPrevPage)
-	{
+	if (goToPrevPage) {
 		search->currentResultsPage--;
 
-		if(search->currentResultsPage < 0)
-		{
+		if (search->currentResultsPage < 0) {
 			search->currentResultsPage = 0;
 			search->currentRegionIdx--;
 
-			if(search->currentRegionIdx < 0)
-			{
+			if (search->currentRegionIdx < 0) {
 				search->currentRegionIdx = search->regionListLength - 1;
 			}
 
-			for(i = search->currentRegionIdx; i >= 0; i--)
-			{
-				if(search->regionList[i].numResults)
-				{
+			for (i = search->currentRegionIdx; i >= 0; i--) {
+				if (search->regionList[i].numResults) {
 					search->currentRegionIdx = i;
 					break;
 				}
 			}
 
 			{
-				SearchRegion	* newRegion = &search->regionList[search->currentRegionIdx];
-				UINT32			nextNumPages = (newRegion->numResults / kSearchByteStep[search->bytes] + resultsPerPage - 1) / resultsPerPage;
+				SearchRegion* newRegion = &search->regionList[search->currentRegionIdx];
+				UINT32 nextNumPages = (newRegion->numResults / kSearchByteStep[search->bytes] + resultsPerPage - 1) / resultsPerPage;
 
-				if(nextNumPages <= 0)
+				if (nextNumPages <= 0)
 					nextNumPages = 1;
 
 				search->currentResultsPage = nextNumPages - 1;
@@ -5777,52 +5256,42 @@ static int ViewSearchResults(int selection, int firstTime)
 		}
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_PAN_LEFT, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_PAN_LEFT, kVerticalKeyRepeatRate)) {
 		search->currentRegionIdx--;
 
-		if(search->currentRegionIdx < 0)
+		if (search->currentRegionIdx < 0)
 			search->currentRegionIdx = search->regionListLength - 1;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_PAN_RIGHT, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_PAN_RIGHT, kVerticalKeyRepeatRate)) {
 		search->currentRegionIdx++;
 
-		if(search->currentRegionIdx >= search->regionListLength)
+		if (search->currentRegionIdx >= search->regionListLength)
 			search->currentRegionIdx = 0;
 	}
 
-	if(selectedAddressGood)
-	{
-		if(input_ui_pressed(IPT_UI_SAVE_CHEAT))
-		{
+	if (selectedAddressGood) {
+		if (input_ui_pressed(IPT_UI_SAVE_CHEAT)) {
 		}
 
-		if(input_ui_pressed(IPT_UI_WATCH_VALUE))
-		{
+		if (input_ui_pressed(IPT_UI_WATCH_VALUE)) {
 			AddWatchFromResult(search, region, selectedAddress);
 		}
 
-		if(input_ui_pressed(IPT_UI_ADD_CHEAT))
-		{
+		if (input_ui_pressed(IPT_UI_ADD_CHEAT)) {
 			AddCheatFromResult(search, region, selectedAddress);
 		}
 
-		if(input_ui_pressed(IPT_UI_DELETE_CHEAT))
-		{
+		if (input_ui_pressed(IPT_UI_DELETE_CHEAT)) {
 			InvalidateRegionOffset(search, region, selectedOffset);
 			search->numResults--;
 			region->numResults--;
 		}
 	}
 
-	if(input_ui_pressed(IPT_UI_DELETE_CHEAT))
-	{
-		if(ShiftKeyPressed())
-		{
-			if(region && search)
-			{
+	if (input_ui_pressed(IPT_UI_DELETE_CHEAT)) {
+		if (ShiftKeyPressed()) {
+			if (region && search) {
 				InvalidateEntireRegion(search, region);
 
 				ui_popup_time(1, "region invalidated - %d results remain", search->numResults);
@@ -5830,20 +5299,18 @@ static int ViewSearchResults(int selection, int firstTime)
 		}
 	}
 
-	if(input_ui_pressed(IPT_UI_SELECT))
-	{
-		if(sel == total - 1)
-		{
+	if (input_ui_pressed(IPT_UI_SELECT)) {
+		if (sel == total - 1) {
 			sel = -1;
 		}
 	}
 
-	if(input_ui_pressed(IPT_UI_CANCEL))
+	if (input_ui_pressed(IPT_UI_CANCEL))
 		sel = -1;
-	if(input_ui_pressed(IPT_UI_CONFIGURE))
+	if (input_ui_pressed(IPT_UI_CONFIGURE))
 		sel = -2;
 
-	if(	(sel == -1) ||
+	if ((sel == -1) ||
 		(sel == -2))
 		schedule_full_refresh();
 
@@ -5852,14 +5319,14 @@ static int ViewSearchResults(int selection, int firstTime)
 
 static int ChooseWatch(int selection)
 {
-	INT32			sel;
-	static INT32	submenuChoice = 0;
-	static INT32	submenuWatch = 0;
-	WatchInfo		* watch;
-	const char		** menuItem;
-	char			** buf;
-	INT32			total = 0;
-	int				i;
+	INT32 sel;
+	static INT32 submenuChoice = 0;
+	static INT32 submenuWatch = 0;
+	WatchInfo* watch;
+	const char** menuItem;
+	char** buf;
+	INT32 total = 0;
+	int i;
 
 	RequestStrings(watchListLength + 2, watchListLength, 30, 0);
 
@@ -5868,12 +5335,10 @@ static int ChooseWatch(int selection)
 
 	sel = selection - 1;
 
-	if(submenuChoice)
-	{
+	if (submenuChoice) {
 		submenuChoice = EditWatch(&watchList[submenuWatch], submenuChoice);
 
-		if(submenuChoice == -1)
-		{
+		if (submenuChoice == -1) {
 			submenuChoice = 0;
 			sel = -2;
 		}
@@ -5881,9 +5346,8 @@ static int ChooseWatch(int selection)
 		return sel + 1;
 	}
 
-	for(i = 0; i < watchListLength; i++)
-	{
-		WatchInfo	* traverse = &watchList[i];
+	for (i = 0; i < watchListLength; i++) {
+		WatchInfo* traverse = &watchList[i];
 
 		sprintf(buf[i], "%d:%.*X (%d)", traverse->cpu, cpuInfoList[traverse->cpu].addressCharsNeeded, traverse->address, traverse->numElements);
 
@@ -5896,69 +5360,58 @@ static int ChooseWatch(int selection)
 
 	menuItem[total] = NULL;
 
-	if(sel < 0)
+	if (sel < 0)
 		sel = 0;
-	if(sel >= total)
+	if (sel >= total)
 		sel = total - 1;
 
-	if(sel < watchListLength)
+	if (sel < watchListLength)
 		watch = &watchList[sel];
 	else
 		watch = NULL;
 
 	old_style_menu(menuItem, NULL, NULL, sel, 0);
 
-	if(UIPressedRepeatThrottle(IPT_UI_DOWN, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_DOWN, kVerticalKeyRepeatRate)) {
 		sel++;
 
-		if(sel >= total)
+		if (sel >= total)
 			sel = 0;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_UP, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_UP, kVerticalKeyRepeatRate)) {
 		sel--;
 
-		if(sel < 0)
+		if (sel < 0)
 			sel = total - 1;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_PAN_UP, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_PAN_UP, kVerticalKeyRepeatRate)) {
 		sel -= fullMenuPageHeight;
 
-		if(sel < 0)
+		if (sel < 0)
 			sel = 0;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_PAN_DOWN, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_PAN_DOWN, kVerticalKeyRepeatRate)) {
 		sel += fullMenuPageHeight;
 
-		if(sel >= total)
+		if (sel >= total)
 			sel = total - 1;
 	}
 
-	if(ShiftKeyPressed())
-	{
-		if(input_ui_pressed(IPT_UI_ADD_CHEAT))
-		{
+	if (ShiftKeyPressed()) {
+		if (input_ui_pressed(IPT_UI_ADD_CHEAT)) {
 			AddWatchBefore(sel);
 		}
 
-		if(input_ui_pressed(IPT_UI_DELETE_CHEAT))
-		{
+		if (input_ui_pressed(IPT_UI_DELETE_CHEAT)) {
 			DeleteWatchAt(sel);
 		}
-	}
-	else
-	{
-		if(input_ui_pressed(IPT_UI_SAVE_CHEAT))
-		{
-			if(watch)
-			{
-				CheatEntry	entry;
+	} else {
+		if (input_ui_pressed(IPT_UI_SAVE_CHEAT)) {
+			if (watch) {
+				CheatEntry entry;
 
 				memset(&entry, 0, sizeof(CheatEntry));
 
@@ -5968,82 +5421,64 @@ static int ChooseWatch(int selection)
 			}
 		}
 
-		if(input_ui_pressed(IPT_UI_ADD_CHEAT))
-		{
-			if(watch)
-			{
-				if(ShiftKeyPressed())
-				{
-					CheatEntry	* entry = GetNewCheat();
+		if (input_ui_pressed(IPT_UI_ADD_CHEAT)) {
+			if (watch) {
+				if (ShiftKeyPressed()) {
+					CheatEntry* entry = GetNewCheat();
 
 					DisposeCheat(entry);
 					SetupCheatFromWatchAsWatch(entry, watch);
-				}
-				else
-				{
+				} else {
 					AddCheatFromWatch(watch);
 				}
 			}
 		}
 
-		if(input_ui_pressed(IPT_UI_DELETE_CHEAT))
-		{
-			if(ControlKeyPressed())
-			{
-				for(i = 0; i < watchListLength; i++)
-				{
+		if (input_ui_pressed(IPT_UI_DELETE_CHEAT)) {
+			if (ControlKeyPressed()) {
+				for (i = 0; i < watchListLength; i++) {
 					watchList[i].numElements = 0;
 				}
-			}
-			else
-			{
-				if(watch)
-				{
+			} else {
+				if (watch) {
 					watch->numElements = 0;
 				}
 			}
 		}
 	}
 
-	if(input_ui_pressed(IPT_UI_EDIT_CHEAT))
-	{
-		if(sel < (total - 1))
-		{
+	if (input_ui_pressed(IPT_UI_EDIT_CHEAT)) {
+		if (sel < (total - 1)) {
 			submenuWatch = sel;
 			submenuChoice = 1;
 		}
 	}
 
-	if(input_ui_pressed(IPT_UI_SELECT))
-	{
-		if(sel == (total - 1))
-		{
+	if (input_ui_pressed(IPT_UI_SELECT)) {
+		if (sel == (total - 1)) {
 			submenuChoice = 0;
 			sel = -1;
-		}
-		else if(sel < (total - 1))
-		{
+		} else if (sel < (total - 1)) {
 			submenuWatch = sel;
 			submenuChoice = 1;
 		}
 	}
 
-	if(input_ui_pressed(IPT_UI_CANCEL))
+	if (input_ui_pressed(IPT_UI_CANCEL))
 		sel = -1;
-	if(input_ui_pressed(IPT_UI_CONFIGURE))
+	if (input_ui_pressed(IPT_UI_CONFIGURE))
 		sel = -2;
 
-	if(	(sel == -1) ||
+	if ((sel == -1) ||
 		(sel == -2))
 		schedule_full_refresh();
 
 	return sel + 1;
 }
 
-static int EditWatch(WatchInfo * entry, int selection)
+static int EditWatch(WatchInfo* entry, int selection)
 {
-	enum
-	{
+	enum {
 		kMenu_Address = 0,
 		kMenu_CPU,
 		kMenu_NumElements,
@@ -6063,7 +5498,7 @@ static int EditWatch(WatchInfo * entry, int selection)
 		kMenu_Return
 	};
 
-	static const char * kWatchSizeStringList[] =
+	static const char* kWatchSizeStringList[] =
 	{
 		"8 Bit",
 		"16 Bit",
@@ -6071,16 +5506,16 @@ static int EditWatch(WatchInfo * entry, int selection)
 		"32 Bit"
 	};
 
-	INT32			sel;
-	const char		** menuItem;
-	const char		** menuSubItem;
-	char			** buf;
-	char			* flagBuf;
-	INT32			total = 0;
-	UINT32			increment = 1;
-	static UINT8	editActive = 0;
+	INT32 sel;
+	const char** menuItem;
+	const char** menuSubItem;
+	char** buf;
+	char* flagBuf;
+	INT32 total = 0;
+	UINT32 increment = 1;
+	static UINT8 editActive = 0;
 
-	if(!entry)
+	if (!entry)
 		return 0;
 
 	RequestStrings(kMenu_Return + 2, kMenu_Return, 0, 20);
@@ -6118,12 +5553,9 @@ static int EditWatch(WatchInfo * entry, int selection)
 	total++;
 
 	menuItem[total] = "Text Label";
-	if(entry->label[0])
-	{
+	if (entry->label[0]) {
 		menuSubItem[total] = entry->label;
-	}
-	else
-	{
+	} else {
 		menuSubItem[total] = "(none)";
 	}
 	total++;
@@ -6153,7 +5585,7 @@ static int EditWatch(WatchInfo * entry, int selection)
 	total++;
 
 	{
-		if(entry->addValue < 0)
+		if (entry->addValue < 0)
 			sprintf(buf[total], "-%.2X", -entry->addValue);
 		else
 			sprintf(buf[total], "%.2X", entry->addValue);
@@ -6185,352 +5617,332 @@ static int EditWatch(WatchInfo * entry, int selection)
 	menuItem[total] = NULL;
 	menuSubItem[total] = NULL;
 
-	if(sel < 0)
+	if (sel < 0)
 		sel = 0;
-	if(sel >= total)
+	if (sel >= total)
 		sel = total - 1;
 
-	if(editActive)
+	if (editActive)
 		flagBuf[sel] = 1;
 
 	old_style_menu(menuItem, menuSubItem, flagBuf, sel, 0);
 
-	if(AltKeyPressed())
+	if (AltKeyPressed())
 		increment <<= 4;
-	if(ControlKeyPressed())
+	if (ControlKeyPressed())
 		increment <<= 8;
-	if(ShiftKeyPressed())
+	if (ShiftKeyPressed())
 		increment <<= 16;
 
-	if(UIPressedRepeatThrottle(IPT_UI_LEFT, kHorizontalSlowKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_LEFT, kHorizontalSlowKeyRepeatRate)) {
 		editActive = 0;
 
-		switch(sel)
-		{
-			case kMenu_Address:
-				entry->address = DoShift(entry->address, entry->addressShift);
-				entry->address -= increment;
-				entry->address = DoShift(entry->address, -entry->addressShift);
-				entry->address &= cpuInfoList[entry->cpu].addressMask;
-				break;
+		switch (sel) {
+		case kMenu_Address :
+			entry->address = DoShift(entry->address, entry->addressShift);
+			entry->address -= increment;
+			entry->address = DoShift(entry->address, -entry->addressShift);
+			entry->address &= cpuInfoList[entry->cpu].addressMask;
+			break;
 
-			case kMenu_CPU:
-				entry->cpu--;
+		case kMenu_CPU :
+			entry->cpu--;
 
-				if(entry->cpu >= cpu_gettotalcpu())
-					entry->cpu = cpu_gettotalcpu() - 1;
+			if (entry->cpu >= cpu_gettotalcpu())
+				entry->cpu = cpu_gettotalcpu() - 1;
 
-				entry->address &= cpuInfoList[entry->cpu].addressMask;
-				break;
+			entry->address &= cpuInfoList[entry->cpu].addressMask;
+			break;
 
-			case kMenu_NumElements:
-				if(entry->numElements > 0)
-					entry->numElements--;
-				else
-					entry->numElements = 0;
-				break;
+		case kMenu_NumElements :
+			if (entry->numElements > 0)
+				entry->numElements--;
+			else
+				entry->numElements = 0;
+			break;
 
-			case kMenu_ElementSize:
-				if(entry->elementBytes > 0)
-					entry->elementBytes--;
-				else
-					entry->elementBytes = 0;
+		case kMenu_ElementSize :
+			if (entry->elementBytes > 0)
+				entry->elementBytes--;
+			else
+				entry->elementBytes = 0;
 
-				entry->xor &= kSearchByteMaskTable[kWatchSizeConversionTable[entry->elementBytes]];
-				break;
+			entry->xor &= kSearchByteMaskTable[kWatchSizeConversionTable[entry->elementBytes]];
+			break;
 
-			case kMenu_LabelType:
-				if(entry->labelType > 0)
-					entry->labelType--;
-				else
-					entry->labelType = 0;
-				break;
+		case kMenu_LabelType :
+			if (entry->labelType > 0)
+				entry->labelType--;
+			else
+				entry->labelType = 0;
+			break;
 
-			case kMenu_TextLabel:
-				break;
+		case kMenu_TextLabel :
+			break;
 
-			case kMenu_DisplayType:
-				if(entry->displayType > 0)
-					entry->displayType--;
-				else
-					entry->displayType = 0;
-				break;
+		case kMenu_DisplayType :
+			if (entry->displayType > 0)
+				entry->displayType--;
+			else
+				entry->displayType = 0;
+			break;
 
-			case kMenu_XPosition:
-				entry->x--;
-				break;
+		case kMenu_XPosition :
+			entry->x--;
+			break;
 
-			case kMenu_YPosition:
-				entry->y--;
-				break;
+		case kMenu_YPosition :
+			entry->y--;
+			break;
 
-			case kMenu_Skip:
-				if(entry->skip > 0)
-					entry->skip--;
-				break;
+		case kMenu_Skip :
+			if (entry->skip > 0)
+				entry->skip--;
+			break;
 
-			case kMenu_ElementsPerLine:
-				if(entry->elementsPerLine > 0)
-					entry->elementsPerLine--;
-				break;
+		case kMenu_ElementsPerLine :
+			if (entry->elementsPerLine > 0)
+				entry->elementsPerLine--;
+			break;
 
-			case kMenu_AddValue:
-				entry->addValue = (entry->addValue - 1) & 0xFF;
-				break;
+		case kMenu_AddValue :
+			entry->addValue = (entry->addValue - 1) & 0xFF;
+			break;
 
-			case kMenu_AddressShift:
-				if(entry->addressShift > -31)
-					entry->addressShift--;
-				else
-					entry->addressShift = 31;
-				break;
+		case kMenu_AddressShift :
+			if (entry->addressShift > -31)
+				entry->addressShift--;
+			else
+				entry->addressShift = 31;
+			break;
 
-			case kMenu_DataShift:
-				if(entry->dataShift > -31)
-					entry->dataShift--;
-				else
-					entry->dataShift = 31;
-				break;
+		case kMenu_DataShift :
+			if (entry->dataShift > -31)
+				entry->dataShift--;
+			else
+				entry->dataShift = 31;
+			break;
 
-			case kMenu_XOR:
-				entry->xor -= increment;
-				entry->xor &= kSearchByteMaskTable[kWatchSizeConversionTable[entry->elementBytes]];
-				break;
+		case kMenu_XOR :
+			entry->xor -= increment;
+			entry->xor &= kSearchByteMaskTable[kWatchSizeConversionTable[entry->elementBytes]];
+			break;
 		}
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_RIGHT, kHorizontalSlowKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_RIGHT, kHorizontalSlowKeyRepeatRate)) {
 		editActive = 0;
 
-		switch(sel)
-		{
-			case kMenu_Address:
-				entry->address = DoShift(entry->address, entry->addressShift);
-				entry->address += increment;
-				entry->address = DoShift(entry->address, -entry->addressShift);
-				entry->address &= cpuInfoList[entry->cpu].addressMask;
-				break;
+		switch (sel) {
+		case kMenu_Address :
+			entry->address = DoShift(entry->address, entry->addressShift);
+			entry->address += increment;
+			entry->address = DoShift(entry->address, -entry->addressShift);
+			entry->address &= cpuInfoList[entry->cpu].addressMask;
+			break;
 
-			case kMenu_CPU:
-				entry->cpu++;
+		case kMenu_CPU :
+			entry->cpu++;
 
-				if(entry->cpu >= cpu_gettotalcpu())
-					entry->cpu = 0;
+			if (entry->cpu >= cpu_gettotalcpu())
+				entry->cpu = 0;
 
-				entry->address &= cpuInfoList[entry->cpu].addressMask;
-				break;
+			entry->address &= cpuInfoList[entry->cpu].addressMask;
+			break;
 
-			case kMenu_NumElements:
-				entry->numElements++;
-				break;
+		case kMenu_NumElements :
+			entry->numElements++;
+			break;
 
-			case kMenu_ElementSize:
-				if(entry->elementBytes < kSearchSize_32Bit)
-					entry->elementBytes++;
-				else
-					entry->elementBytes = kSearchSize_32Bit;
+		case kMenu_ElementSize :
+			if (entry->elementBytes < kSearchSize_32Bit)
+				entry->elementBytes++;
+			else
+				entry->elementBytes = kSearchSize_32Bit;
 
-				entry->xor &= kSearchByteMaskTable[kWatchSizeConversionTable[entry->elementBytes]];
-				break;
+			entry->xor &= kSearchByteMaskTable[kWatchSizeConversionTable[entry->elementBytes]];
+			break;
 
-			case kMenu_LabelType:
-				if(entry->labelType < kWatchLabel_MaxPlusOne - 1)
-					entry->labelType++;
-				else
-					entry->labelType = kWatchLabel_MaxPlusOne - 1;
-				break;
+		case kMenu_LabelType :
+			if (entry->labelType < kWatchLabel_MaxPlusOne - 1)
+				entry->labelType++;
+			else
+				entry->labelType = kWatchLabel_MaxPlusOne - 1;
+			break;
 
-			case kMenu_TextLabel:
-				break;
+		case kMenu_TextLabel :
+			break;
 
-			case kMenu_DisplayType:
-				if(entry->displayType < kWatchDisplayType_MaxPlusOne - 1)
-					entry->displayType++;
-				else
-					entry->displayType = kWatchDisplayType_MaxPlusOne - 1;
-				break;
+		case kMenu_DisplayType :
+			if (entry->displayType < kWatchDisplayType_MaxPlusOne - 1)
+				entry->displayType++;
+			else
+				entry->displayType = kWatchDisplayType_MaxPlusOne - 1;
+			break;
 
-			case kMenu_XPosition:
-				entry->x += increment;
-				break;
+		case kMenu_XPosition :
+			entry->x += increment;
+			break;
 
-			case kMenu_YPosition:
-				entry->y += increment;
-				break;
+		case kMenu_YPosition :
+			entry->y += increment;
+			break;
 
-			case kMenu_Skip:
-				entry->skip++;
-				break;
+		case kMenu_Skip :
+			entry->skip++;
+			break;
 
-			case kMenu_ElementsPerLine:
-				entry->elementsPerLine++;
-				break;
+		case kMenu_ElementsPerLine :
+			entry->elementsPerLine++;
+			break;
 
-			case kMenu_AddValue:
-				entry->addValue = (entry->addValue + 1) & 0xFF;
-				break;
+		case kMenu_AddValue :
+			entry->addValue = (entry->addValue + 1) & 0xFF;
+			break;
 
-			case kMenu_AddressShift:
-				if(entry->addressShift < 31)
-					entry->addressShift++;
-				else
-					entry->addressShift = -31;
-				break;
+		case kMenu_AddressShift :
+			if (entry->addressShift < 31)
+				entry->addressShift++;
+			else
+				entry->addressShift = -31;
+			break;
 
-			case kMenu_DataShift:
-				if(entry->dataShift < 31)
-					entry->dataShift++;
-				else
-					entry->dataShift = -31;
-				break;
+		case kMenu_DataShift :
+			if (entry->dataShift < 31)
+				entry->dataShift++;
+			else
+				entry->dataShift = -31;
+			break;
 
-			case kMenu_XOR:
-				entry->xor += increment;
-				entry->xor &= kSearchByteMaskTable[kWatchSizeConversionTable[entry->elementBytes]];
-				break;
+		case kMenu_XOR :
+			entry->xor += increment;
+			entry->xor &= kSearchByteMaskTable[kWatchSizeConversionTable[entry->elementBytes]];
+			break;
 		}
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_DOWN, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_DOWN, kVerticalKeyRepeatRate)) {
 		sel++;
 
-		if(sel >= total)
+		if (sel >= total)
 			sel = 0;
 
 		editActive = 0;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_UP, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_UP, kVerticalKeyRepeatRate)) {
 		sel--;
 
-		if(sel < 0)
+		if (sel < 0)
 			sel = total - 1;
 
 		editActive = 0;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_PAN_UP, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_PAN_UP, kVerticalKeyRepeatRate)) {
 		sel -= fullMenuPageHeight;
 
-		if(sel < 0)
+		if (sel < 0)
 			sel = 0;
 
 		editActive = 0;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_PAN_DOWN, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_PAN_DOWN, kVerticalKeyRepeatRate)) {
 		sel += fullMenuPageHeight;
 
-		if(sel >= total)
+		if (sel >= total)
 			sel = total - 1;
 
 		editActive = 0;
 	}
 
-	if(input_ui_pressed(IPT_UI_SELECT))
-	{
-		if(editActive)
-		{
+	if (input_ui_pressed(IPT_UI_SELECT)) {
+		if (editActive) {
 			editActive = 0;
-		}
-		else
-		{
-			switch(sel)
-			{
-				case kMenu_Return:
-					sel = -1;
-					break;
+		} else {
+			switch (sel) {
+			case kMenu_Return :
+				sel = -1;
+				break;
 
-				case kMenu_Address:
-				case kMenu_CPU:
-				case kMenu_NumElements:
-				case kMenu_TextLabel:
-				case kMenu_XPosition:
-				case kMenu_YPosition:
-				case kMenu_AddValue:
-				case kMenu_AddressShift:
-				case kMenu_DataShift:
-				case kMenu_XOR:
-					osd_readkey_unicode(1);
-					editActive = 1;
+			case kMenu_Address :
+			case kMenu_CPU :
+			case kMenu_NumElements :
+			case kMenu_TextLabel :
+			case kMenu_XPosition :
+			case kMenu_YPosition :
+			case kMenu_AddValue :
+			case kMenu_AddressShift :
+			case kMenu_DataShift :
+			case kMenu_XOR :
+				osd_readkey_unicode(1);
+				editActive = 1;
 			}
 		}
 	}
 
-	if(editActive)
-	{
-		switch(sel)
-		{
-			case kMenu_Address:
-				entry->address = DoShift(entry->address, entry->addressShift);
-				entry->address = DoEditHexField(entry->address);
-				entry->address = DoShift(entry->address, -entry->addressShift);
-				entry->address &= cpuInfoList[entry->cpu].addressMask;
-				break;
+	if (editActive) {
+		switch (sel) {
+		case kMenu_Address :
+			entry->address = DoShift(entry->address, entry->addressShift);
+			entry->address = DoEditHexField(entry->address);
+			entry->address = DoShift(entry->address, -entry->addressShift);
+			entry->address &= cpuInfoList[entry->cpu].addressMask;
+			break;
 
-			case kMenu_CPU:
-				entry->cpu = DoEditDecField(entry->cpu, 0, cpu_gettotalcpu() - 1);
-				entry->address &= cpuInfoList[entry->cpu].addressMask;
-				break;
+		case kMenu_CPU :
+			entry->cpu = DoEditDecField(entry->cpu, 0, cpu_gettotalcpu() - 1);
+			entry->address &= cpuInfoList[entry->cpu].addressMask;
+			break;
 
-			case kMenu_NumElements:
-				entry->numElements = DoEditDecField(entry->numElements, 0, 99);
-				break;
+		case kMenu_NumElements :
+			entry->numElements = DoEditDecField(entry->numElements, 0, 99);
+			break;
 
-			case kMenu_TextLabel:
-				DoStaticEditTextField(entry->label, 255);
-				break;
+		case kMenu_TextLabel :
+			DoStaticEditTextField(entry->label, 255);
+			break;
 
-			case kMenu_XPosition:
-				entry->x = DoEditDecField(entry->x, -1000, 1000);
-				break;
+		case kMenu_XPosition :
+			entry->x = DoEditDecField(entry->x, -1000, 1000);
+			break;
 
-			case kMenu_YPosition:
-				entry->y = DoEditDecField(entry->y, -1000, 1000);
-				break;
+		case kMenu_YPosition :
+			entry->y = DoEditDecField(entry->y, -1000, 1000);
+			break;
 
-			case kMenu_AddValue:
-				entry->addValue = DoEditHexFieldSigned(entry->addValue, 0xFFFFFF80) & 0xFF;
-				break;
+		case kMenu_AddValue :
+			entry->addValue = DoEditHexFieldSigned(entry->addValue, 0xFFFFFF80) & 0xFF;
+			break;
 
-			case kMenu_AddressShift:
-				entry->addressShift = DoEditDecField(entry->addressShift, -31, 31);
-				break;
+		case kMenu_AddressShift :
+			entry->addressShift = DoEditDecField(entry->addressShift, -31, 31);
+			break;
 
-			case kMenu_DataShift:
-				entry->dataShift = DoEditDecField(entry->dataShift, -31, 31);
-				break;
+		case kMenu_DataShift :
+			entry->dataShift = DoEditDecField(entry->dataShift, -31, 31);
+			break;
 
-			case kMenu_XOR:
-				entry->xor = DoEditHexField(entry->xor);
-				entry->xor &= kSearchByteMaskTable[kWatchSizeConversionTable[entry->elementBytes]];
-				break;
+		case kMenu_XOR :
+			entry->xor = DoEditHexField(entry->xor);
+			entry->xor &= kSearchByteMaskTable[kWatchSizeConversionTable[entry->elementBytes]];
+			break;
 		}
 
-		if(input_ui_pressed(IPT_UI_CANCEL))
+		if (input_ui_pressed(IPT_UI_CANCEL))
 			editActive = 0;
-	}
-	else
-	{
-		if(input_ui_pressed(IPT_UI_ADD_CHEAT))
-		{
+	} else {
+		if (input_ui_pressed(IPT_UI_ADD_CHEAT)) {
 			AddCheatFromWatch(entry);
 		}
 
-		if(input_ui_pressed(IPT_UI_DELETE_CHEAT))
-		{
+		if (input_ui_pressed(IPT_UI_DELETE_CHEAT)) {
 			entry->numElements = 0;
 		}
 
-		if(input_ui_pressed(IPT_UI_SAVE_CHEAT))
-		{
-			CheatEntry	tempEntry;
+		if (input_ui_pressed(IPT_UI_SAVE_CHEAT)) {
+			CheatEntry tempEntry;
 
 			memset(&tempEntry, 0, sizeof(CheatEntry));
 
@@ -6540,21 +5952,21 @@ static int EditWatch(WatchInfo * entry, int selection)
 		}
 	}
 
-	if(input_ui_pressed(IPT_UI_CANCEL))
+	if (input_ui_pressed(IPT_UI_CANCEL))
 		sel = -1;
-	if(input_ui_pressed(IPT_UI_CONFIGURE))
+	if (input_ui_pressed(IPT_UI_CONFIGURE))
 		sel = -2;
 
-	if(	(sel == -1) ||
+	if ((sel == -1) ||
 		(sel == -2))
 		schedule_full_refresh();
 
 	return sel + 1;
 }
 
-static int SelectSearchRegions(int selection, SearchInfo * search)
+static int SelectSearchRegions(int selection, SearchInfo* search)
 {
-	static const char	* kSearchSpeedList[] =
+	static const char* kSearchSpeedList[] =
 	{
 		"Fast",
 		"Medium",
@@ -6563,26 +5975,25 @@ static int SelectSearchRegions(int selection, SearchInfo * search)
 		"All Memory"
 	};
 
-	INT32			sel;
-	const char		** menuItem;
-	const char		** menuSubItem;
-	INT32			i;
-	INT32			total = 0;
-	SearchRegion	* region;
+	INT32 sel;
+	const char** menuItem;
+	const char** menuSubItem;
+	INT32 i;
+	INT32 total = 0;
+	SearchRegion* region;
 
-	if(!search)
+	if (!search)
 		return 0;
 
 	sel = selection - 1;
 
 	RequestStrings(search->regionListLength + 3, 0, 0, 0);
 
-	menuItem =		menuStrings.mainList;
-	menuSubItem =	menuStrings.subList;
+	menuItem = menuStrings.mainList;
+	menuSubItem = menuStrings.subList;
 
-	for(i = 0; i < search->regionListLength; i++)
-	{
-		SearchRegion	* traverse = &search->regionList[i];
+	for (i = 0; i < search->regionListLength; i++) {
+		SearchRegion* traverse = &search->regionList[i];
 
 		menuItem[total] = traverse->name;
 		menuSubItem[total] = ui_getstring((traverse->flags & kRegionFlag_Enabled) ? UI_on : UI_off);
@@ -6600,62 +6011,55 @@ static int SelectSearchRegions(int selection, SearchInfo * search)
 	menuItem[total] = NULL;
 	menuSubItem[total] = NULL;
 
-	if(sel < 0)
+	if (sel < 0)
 		sel = 0;
-	if(sel > (total - 1))
+	if (sel > (total - 1))
 		sel = total - 1;
 
-	if(sel < search->regionListLength)
+	if (sel < search->regionListLength)
 		region = &search->regionList[sel];
 	else
 		region = NULL;
 
 	old_style_menu(menuItem, menuSubItem, NULL, sel, 0);
 
-	if(UIPressedRepeatThrottle(IPT_UI_DOWN, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_DOWN, kVerticalKeyRepeatRate)) {
 		sel++;
 
-		if(sel >= total)
+		if (sel >= total)
 			sel = 0;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_UP, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_UP, kVerticalKeyRepeatRate)) {
 		sel--;
 
-		if(sel < 0)
+		if (sel < 0)
 			sel = total - 1;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_PAN_UP, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_PAN_UP, kVerticalKeyRepeatRate)) {
 		sel -= fullMenuPageHeight;
 
-		if(sel < 0)
+		if (sel < 0)
 			sel = 0;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_PAN_DOWN, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_PAN_DOWN, kVerticalKeyRepeatRate)) {
 		sel += fullMenuPageHeight;
 
-		if(sel >= total)
+		if (sel >= total)
 			sel = total - 1;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_LEFT, kHorizontalSlowKeyRepeatRate))
-	{
-		if(sel < search->regionListLength)
-		{
+	if (UIPressedRepeatThrottle(IPT_UI_LEFT, kHorizontalSlowKeyRepeatRate)) {
+		if (sel < search->regionListLength) {
 			search->regionList[sel].flags ^= kRegionFlag_Enabled;
 
 			AllocateSearchRegions(search);
 		}
 
-		if(sel == search->regionListLength)	/* set search speed */
-		{
-			if(search->searchSpeed > kSearchSpeed_Fast)
+		if (sel == search->regionListLength) { /* set search speed */
+			if (search->searchSpeed > kSearchSpeed_Fast)
 				search->searchSpeed--;
 			else
 				search->searchSpeed = kSearchSpeed_Max;
@@ -6665,18 +6069,15 @@ static int SelectSearchRegions(int selection, SearchInfo * search)
 		}
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_RIGHT, kHorizontalSlowKeyRepeatRate))
-	{
-		if(sel < search->regionListLength)
-		{
+	if (UIPressedRepeatThrottle(IPT_UI_RIGHT, kHorizontalSlowKeyRepeatRate)) {
+		if (sel < search->regionListLength) {
 			search->regionList[sel].flags ^= kRegionFlag_Enabled;
 
 			AllocateSearchRegions(search);
 		}
 
-		if(sel == search->regionListLength)	/* set search speed */
-		{
-			if(search->searchSpeed < kSearchSpeed_Max)
+		if (sel == search->regionListLength) { /* set search speed */
+			if (search->searchSpeed < kSearchSpeed_Max)
 				search->searchSpeed++;
 			else
 				search->searchSpeed = kSearchSpeed_Fast;
@@ -6686,12 +6087,9 @@ static int SelectSearchRegions(int selection, SearchInfo * search)
 		}
 	}
 
-	if(input_ui_pressed(IPT_UI_DELETE_CHEAT))
-	{
-		if(ShiftKeyPressed())
-		{
-			if(region && search)
-			{
+	if (input_ui_pressed(IPT_UI_DELETE_CHEAT)) {
+		if (ShiftKeyPressed()) {
+			if (region && search) {
 				InvalidateEntireRegion(search, region);
 
 				ui_popup_time(1, "region invalidated - %d results remain", search->numResults);
@@ -6699,21 +6097,18 @@ static int SelectSearchRegions(int selection, SearchInfo * search)
 		}
 	}
 
-	if(input_ui_pressed(IPT_UI_SELECT))
-	{
-		if(sel >= total - 1)
-		{
+	if (input_ui_pressed(IPT_UI_SELECT)) {
+		if (sel >= total - 1) {
 			sel = -1;
 		}
 	}
 
-	if(input_ui_pressed(IPT_UI_CANCEL))
+	if (input_ui_pressed(IPT_UI_CANCEL))
 		sel = -1;
-	if(input_ui_pressed(IPT_UI_CONFIGURE))
+	if (input_ui_pressed(IPT_UI_CONFIGURE))
 		sel = -2;
 
-	if((sel == -1) || (sel == -2))
-	{
+	if ((sel == -1) || (sel == -2)) {
 		schedule_full_refresh();
 	}
 
@@ -6722,42 +6117,32 @@ static int SelectSearchRegions(int selection, SearchInfo * search)
 
 static int SelectSearch(int selection)
 {
-	INT32			sel;
-	const char		** menuItem;
-	char			** buf;
-	INT32			i;
-	INT32			total = 0;
+	INT32 sel;
+	const char** menuItem;
+	char** buf;
+	INT32 i;
+	INT32 total = 0;
 
 	sel = selection - 1;
 
 	RequestStrings(searchListLength + 2, searchListLength, 300, 0);
 
-	menuItem =	menuStrings.mainList;
-	buf =		menuStrings.mainStrings;
+	menuItem = menuStrings.mainList;
+	buf = menuStrings.mainStrings;
 
-	for(i = 0; i < searchListLength; i++)
-	{
-		SearchInfo	* info = &searchList[i];
+	for (i = 0; i < searchListLength; i++) {
+		SearchInfo* info = &searchList[i];
 
-		if(i == currentSearchIdx)
-		{
-			if(info->name)
-			{
+		if (i == currentSearchIdx) {
+			if (info->name) {
 				sprintf(buf[total], "[#%d: %s]", i, info->name);
-			}
-			else
-			{
+			} else {
 				sprintf(buf[total], "[#%d]", i);
 			}
-		}
-		else
-		{
-			if(info->name)
-			{
+		} else {
+			if (info->name) {
 				sprintf(buf[total], "#%d: %s", i, info->name);
-			}
-			else
-			{
+			} else {
 				sprintf(buf[total], "#%d", i);
 			}
 		}
@@ -6771,86 +6156,73 @@ static int SelectSearch(int selection)
 
 	menuItem[total] = NULL;
 
-	if(sel < 0)
+	if (sel < 0)
 		sel = 0;
-	if(sel > (total - 1))
+	if (sel > (total - 1))
 		sel = total - 1;
 
 	old_style_menu(menuItem, NULL, NULL, sel, 0);
 
-	if(UIPressedRepeatThrottle(IPT_UI_DOWN, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_DOWN, kVerticalKeyRepeatRate)) {
 		sel++;
 
-		if(sel >= total)
+		if (sel >= total)
 			sel = 0;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_UP, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_UP, kVerticalKeyRepeatRate)) {
 		sel--;
 
-		if(sel < 0)
+		if (sel < 0)
 			sel = total - 1;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_PAN_UP, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_PAN_UP, kVerticalKeyRepeatRate)) {
 		sel -= fullMenuPageHeight;
 
-		if(sel < 0)
+		if (sel < 0)
 			sel = 0;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_PAN_DOWN, kVerticalKeyRepeatRate))
-	{
+	if (UIPressedRepeatThrottle(IPT_UI_PAN_DOWN, kVerticalKeyRepeatRate)) {
 		sel += fullMenuPageHeight;
 
-		if(sel >= total)
+		if (sel >= total)
 			sel = total - 1;
 	}
 
-	if(input_ui_pressed(IPT_UI_ADD_CHEAT))
-	{
+	if (input_ui_pressed(IPT_UI_ADD_CHEAT)) {
 		AddSearchBefore(sel);
 
 		BuildSearchRegions(&searchList[sel]);
 		AllocateSearchRegions(&searchList[sel]);
 	}
 
-	if(input_ui_pressed(IPT_UI_DELETE_CHEAT))
-	{
-		if(searchListLength > 1)
-		{
+	if (input_ui_pressed(IPT_UI_DELETE_CHEAT)) {
+		if (searchListLength > 1) {
 			DeleteSearchAt(sel);
 		}
 	}
 
-	if(input_ui_pressed(IPT_UI_EDIT_CHEAT))
-	{
-		if(sel < total - 1)
+	if (input_ui_pressed(IPT_UI_EDIT_CHEAT)) {
+		if (sel < total - 1)
 			currentSearchIdx = sel;
 	}
 
-	if(input_ui_pressed(IPT_UI_SELECT))
-	{
-		if(sel >= total - 1)
-		{
+	if (input_ui_pressed(IPT_UI_SELECT)) {
+		if (sel >= total - 1) {
 			sel = -1;
-		}
-		else
-		{
+		} else {
 			currentSearchIdx = sel;
 		}
 	}
 
-	if(input_ui_pressed(IPT_UI_CANCEL))
+	if (input_ui_pressed(IPT_UI_CANCEL))
 		sel = -1;
-	if(input_ui_pressed(IPT_UI_CONFIGURE))
+	if (input_ui_pressed(IPT_UI_CONFIGURE))
 		sel = -2;
 
-	if((sel == -1) || (sel == -2))
-	{
+	if ((sel == -1) || (sel == -2)) {
 		schedule_full_refresh();
 	}
 
@@ -6859,37 +6231,33 @@ static int SelectSearch(int selection)
 
 static INT32 DisplayHelp(int selection)
 {
-	char	buf[2048];
-	int		sel;
+	char buf[2048];
+	int sel;
 
 	sel = selection - 1;
 
-	sprintf(buf,	"\tPlease Go To\n"
-					"\thttp://cheat.retrogames.com/faq.htm\n"
-					"\tFor Documentation\n"
-					"\t%s %s %s", ui_getstring(UI_lefthilight), ui_getstring(UI_OK), ui_getstring(UI_righthilight));
+	sprintf(buf, "\tPlease Go To\n"
+		"\thttp://cheat.retrogames.com/faq.htm\n"
+		"\tFor Documentation\n"
+		"\t%s %s %s", ui_getstring(UI_lefthilight), ui_getstring(UI_OK), ui_getstring(UI_righthilight));
 
 	/* print fake menu */
 	ui_draw_message_window(buf);
 
 	/* done? */
-	if(input_ui_pressed(IPT_UI_SELECT))
-	{
+	if (input_ui_pressed(IPT_UI_SELECT)) {
 		sel = -1;
 	}
 
-	if(input_ui_pressed(IPT_UI_CANCEL))
-	{
+	if (input_ui_pressed(IPT_UI_CANCEL)) {
 		sel = -1;
 	}
 
-	if(input_ui_pressed(IPT_UI_CONFIGURE))
-	{
+	if (input_ui_pressed(IPT_UI_CONFIGURE)) {
 		sel = -2;
 	}
 
-	if (sel == -1 || sel == -2)
-	{
+	if (sel == -1 || sel == -2) {
 		schedule_full_refresh();
 	}
 
@@ -6898,8 +6266,7 @@ static INT32 DisplayHelp(int selection)
 
 static int SelectOptions(int selection)
 {
-	enum
-	{
+	enum {
 		kMenu_SelectSearchRegions = 0,
 		kMenu_SelectSearch,
 		kMenu_ReloadCheatDatabase,
@@ -6911,154 +6278,143 @@ static int SelectOptions(int selection)
 		kMenu_Max
 	};
 
-	INT32			sel;
-	static INT32	submenuChoice = 0;
-	const char		* menuItem[kMenu_Max + 1];
-	const char		* menuSubItem[kMenu_Max + 1];
-	int				total = 0;
+	INT32 sel;
+	static INT32 submenuChoice = 0;
+	const char* menuItem[kMenu_Max + 1];
+	const char* menuSubItem[kMenu_Max + 1];
+	int total = 0;
 
 	sel = selection - 1;
 
-	if(submenuChoice)
-	{
-		switch(sel)
-		{
-			case kMenu_SelectSearchRegions:
-				submenuChoice = SelectSearchRegions(submenuChoice, GetCurrentSearch());
-				break;
+	if (submenuChoice) {
+		switch (sel) {
+		case kMenu_SelectSearchRegions :
+			submenuChoice = SelectSearchRegions(submenuChoice, GetCurrentSearch());
+			break;
 
-			case kMenu_SelectSearch:
-				submenuChoice = SelectSearch(submenuChoice);
-				break;
+		case kMenu_SelectSearch :
+			submenuChoice = SelectSearch(submenuChoice);
+			break;
 
-			default:
-				submenuChoice = 0;
-				sel = -1;
-				break;
+		default :
+			submenuChoice = 0;
+			sel = -1;
+			break;
 		}
 
-		if(submenuChoice == -1)
+		if (submenuChoice == -1)
 			submenuChoice = 0;
 
 		return sel + 1;
 	}
 
-	menuItem[total] =		ui_getstring(UI_search_select_memory_areas);
-	menuSubItem[total] =	NULL;
+	menuItem[total] = ui_getstring(UI_search_select_memory_areas);
+	menuSubItem[total] = NULL;
 	total++;
 
-	menuItem[total] =		"Select Search";
-	menuSubItem[total] =	NULL;
+	menuItem[total] = "Select Search";
+	menuSubItem[total] = NULL;
 	total++;
 
-	menuItem[total] =		ui_getstring(UI_reloaddatabase);
-	menuSubItem[total] =	NULL;
+	menuItem[total] = ui_getstring(UI_reloaddatabase);
+	menuSubItem[total] = NULL;
 	total++;
 
-	menuItem[total] =		"Search Dialog Style";
-	menuSubItem[total] =	useClassicSearchBox ? "Classic" : "Advanced";
+	menuItem[total] = "Search Dialog Style";
+	menuSubItem[total] = useClassicSearchBox ? "Classic" : "Advanced";
 	total++;
 
-	menuItem[total] =		"Show Search Labels";
-	menuSubItem[total] =	ui_getstring(dontPrintNewLabels ? UI_off : UI_on);
+	menuItem[total] = "Show Search Labels";
+	menuSubItem[total] = ui_getstring(dontPrintNewLabels ? UI_off : UI_on);
 	total++;
 
-	menuItem[total] =		"Auto Save Cheats";
-	menuSubItem[total] =	ui_getstring(autoSaveEnabled ? UI_on : UI_off);
+	menuItem[total] = "Auto Save Cheats";
+	menuSubItem[total] = ui_getstring(autoSaveEnabled ? UI_on : UI_off);
 	total++;
 
-	menuItem[total] =		ui_getstring(UI_returntoprior);
-	menuSubItem[total] =	NULL;
+	menuItem[total] = ui_getstring(UI_returntoprior);
+	menuSubItem[total] = NULL;
 	total++;
 
-	menuItem[total] =		NULL;
-	menuSubItem[total] =	NULL;
+	menuItem[total] = NULL;
+	menuSubItem[total] = NULL;
 
 	old_style_menu(menuItem, menuSubItem, NULL, sel, 0);
 
-	if(UIPressedRepeatThrottle(IPT_UI_RIGHT, kHorizontalSlowKeyRepeatRate))
-	{
-		switch(sel)
-		{
-			case kMenu_SearchDialogStyle:
-				useClassicSearchBox ^= 1;
-				break;
+	if (UIPressedRepeatThrottle(IPT_UI_RIGHT, kHorizontalSlowKeyRepeatRate)) {
+		switch (sel) {
+		case kMenu_SearchDialogStyle :
+			useClassicSearchBox ^= 1;
+			break;
 
-			case kMenu_ShowSearchLabels:
-				dontPrintNewLabels ^= 1;
-				break;
+		case kMenu_ShowSearchLabels :
+			dontPrintNewLabels ^= 1;
+			break;
 
-			case kMenu_AutoSaveCheats:
-				autoSaveEnabled ^= 1;
-				break;
+		case kMenu_AutoSaveCheats :
+			autoSaveEnabled ^= 1;
+			break;
 		}
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_LEFT, kHorizontalSlowKeyRepeatRate))
-	{
-		switch(sel)
-		{
-			case kMenu_SearchDialogStyle:
-				useClassicSearchBox ^= 1;
-				break;
+	if (UIPressedRepeatThrottle(IPT_UI_LEFT, kHorizontalSlowKeyRepeatRate)) {
+		switch (sel) {
+		case kMenu_SearchDialogStyle :
+			useClassicSearchBox ^= 1;
+			break;
 
-			case kMenu_ShowSearchLabels:
-				dontPrintNewLabels ^= 1;
-				break;
+		case kMenu_ShowSearchLabels :
+			dontPrintNewLabels ^= 1;
+			break;
 
-			case kMenu_AutoSaveCheats:
-				autoSaveEnabled ^= 1;
-				break;
+		case kMenu_AutoSaveCheats :
+			autoSaveEnabled ^= 1;
+			break;
 		}
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_DOWN, kVerticalKeyRepeatRate))
-	{
-		if(sel < (kMenu_Max - 1))
+	if (UIPressedRepeatThrottle(IPT_UI_DOWN, kVerticalKeyRepeatRate)) {
+		if (sel < (kMenu_Max - 1))
 			sel++;
 		else
 			sel = 0;
 	}
 
-	if(UIPressedRepeatThrottle(IPT_UI_UP, kVerticalKeyRepeatRate))
-	{
-		if(sel > 0)
+	if (UIPressedRepeatThrottle(IPT_UI_UP, kVerticalKeyRepeatRate)) {
+		if (sel > 0)
 			sel--;
 		else
 			sel = kMenu_Max - 1;
 	}
 
-	if(input_ui_pressed(IPT_UI_SELECT))
-	{
-		switch(sel)
-		{
-			case kMenu_Return:
-				submenuChoice = 0;
-				sel = -1;
-				break;
+	if (input_ui_pressed(IPT_UI_SELECT)) {
+		switch (sel) {
+		case kMenu_Return :
+			submenuChoice = 0;
+			sel = -1;
+			break;
 
-			case kMenu_ReloadCheatDatabase:
-				DisposeCheatDatabase();
-				LoadCheatDatabase();
+		case kMenu_ReloadCheatDatabase :
+			DisposeCheatDatabase();
+			LoadCheatDatabase();
 
-				ui_popup_time(1, "cheat database reloaded");
-				break;
+			ui_popup_time(1, "cheat database reloaded");
+			break;
 
-			case kMenu_SelectSearchRegions:
-			case kMenu_SelectSearch:
-				submenuChoice = 1;
-				schedule_full_refresh();
-				break;
+		case kMenu_SelectSearchRegions :
+		case kMenu_SelectSearch :
+			submenuChoice = 1;
+			schedule_full_refresh();
+			break;
 		}
 	}
 
-	if(input_ui_pressed(IPT_UI_CANCEL))
+	if (input_ui_pressed(IPT_UI_CANCEL))
 		sel = -1;
-	if(input_ui_pressed(IPT_UI_CONFIGURE))
+	if (input_ui_pressed(IPT_UI_CONFIGURE))
 		sel = -2;
 
-	if((sel == -1) || (sel == -2))
-	{
+	if ((sel == -1) || (sel == -2)) {
 		schedule_full_refresh();
 	}
 
@@ -7067,50 +6423,41 @@ static int SelectOptions(int selection)
 
 void cheat_periodic(int param)
 {
-	int	i;
+	int i;
 
-	if(input_ui_pressed(IPT_UI_TOGGLE_CHEAT))
-	{
-		if(ShiftKeyPressed())
-		{
+	if (input_ui_pressed(IPT_UI_TOGGLE_CHEAT)) {
+		if (ShiftKeyPressed()) {
 			watchesDisabled ^= 1;
 
-			ui_popup_time(1, "%s %s", ui_getstring(UI_watchpoints), watchesDisabled ? ui_getstring (UI_off) : ui_getstring (UI_on));
-		}
-		else
-		{
+			ui_popup_time(1, "%s %s", ui_getstring(UI_watchpoints), watchesDisabled ? ui_getstring(UI_off) : ui_getstring(UI_on));
+		} else {
 			cheatsDisabled ^= 1;
 
-			ui_popup_time(1, "%s %s", ui_getstring(UI_cheats), cheatsDisabled ? ui_getstring (UI_off) : ui_getstring (UI_on));
+			ui_popup_time(1, "%s %s", ui_getstring(UI_cheats), cheatsDisabled ? ui_getstring(UI_off) : ui_getstring(UI_on));
 
-			if(cheatsDisabled)
-			{
-				for(i = 0; i < cheatListLength; i++)
-				{
+			if (cheatsDisabled) {
+				for (i = 0; i < cheatListLength; i++) {
 					TempDeactivateCheat(&cheatList[i]);
 				}
 			}
 		}
 	}
 
-	if(cheatsDisabled)
+	if (cheatsDisabled)
 		return;
 
-	for(i = 0; i < cheatListLength; i++)
-	{
+	for (i = 0; i < cheatListLength; i++) {
 		cheat_periodicEntry(&cheatList[i]);
 	}
 }
 
-UINT32 PrintBinary(char * buf, UINT32 data, UINT32 mask)
+UINT32 PrintBinary(char* buf, UINT32 data, UINT32 mask)
 {
-	UINT32	traverse = 0x80000000;
-	UINT32	written = 0;
+	UINT32 traverse = 0x80000000;
+	UINT32 written = 0;
 
-	while(traverse)
-	{
-		if(mask & traverse)
-		{
+	while (traverse) {
+		if (mask & traverse) {
 			*buf++ = (data & traverse) ? '1' : '0';
 			written++;
 		}
@@ -7123,41 +6470,40 @@ UINT32 PrintBinary(char * buf, UINT32 data, UINT32 mask)
 	return written;
 }
 
-UINT32 PrintASCII(char * buf, UINT32 data, UINT8 size)
+UINT32 PrintASCII(char* buf, UINT32 data, UINT8 size)
 {
-	switch(size)
-	{
-		case kSearchSize_8Bit:
-		case kSearchSize_1Bit:
-		default:
-			buf[0] = (data >> 0) & 0xFF;
-			buf[1] = 0;
+	switch (size) {
+	case kSearchSize_8Bit :
+	case kSearchSize_1Bit :
+	default :
+		buf[0] = (data >> 0) & 0xFF;
+		buf[1] = 0;
 
-			return 1;
+		return 1;
 
-		case kSearchSize_16Bit:
-			buf[0] = (data >> 8) & 0xFF;
-			buf[1] = (data >> 0) & 0xFF;
-			buf[2] = 0;
+	case kSearchSize_16Bit :
+		buf[0] = (data >> 8) & 0xFF;
+		buf[1] = (data >> 0) & 0xFF;
+		buf[2] = 0;
 
-			return 2;
+		return 2;
 
-		case kSearchSize_24Bit:
-			buf[0] = (data >> 16)& 0xFF;
-			buf[1] = (data >> 8) & 0xFF;
-			buf[2] = (data >> 0) & 0xFF;
-			buf[3] = 0;
+	case kSearchSize_24Bit :
+		buf[0] = (data >> 16) & 0xFF;
+		buf[1] = (data >> 8) & 0xFF;
+		buf[2] = (data >> 0) & 0xFF;
+		buf[3] = 0;
 
-			return 3;
+		return 3;
 
-		case kSearchSize_32Bit:
-			buf[0] = (data >> 24) & 0xFF;
-			buf[1] = (data >> 16) & 0xFF;
-			buf[2] = (data >>  8) & 0xFF;
-			buf[3] = (data >>  0) & 0xFF;
-			buf[4] = 0;
+	case kSearchSize_32Bit :
+		buf[0] = (data >> 24) & 0xFF;
+		buf[1] = (data >> 16) & 0xFF;
+		buf[2] = (data >> 8) & 0xFF;
+		buf[3] = (data >> 0) & 0xFF;
+		buf[4] = 0;
 
-			return 4;
+		return 4;
 	}
 
 	buf[0] = 0;
@@ -7166,89 +6512,83 @@ UINT32 PrintASCII(char * buf, UINT32 data, UINT8 size)
 
 void cheat_display_watches(void)
 {
-	int		i;
+	int i;
 
-	if(watchesDisabled)
+	if (watchesDisabled)
 		return;
 
-	for(i = 0; i < watchListLength; i++)
-	{
-		int			j;
-		WatchInfo	* info = &watchList[i];
-		char		buf[1024];
-		UINT32		address = info->address;
-		int			xOffset = 0, yOffset = 0;
-		int			numChars;
-		int			lineElements = 0;
+	for (i = 0; i < watchListLength; i++) {
+		int j;
+		WatchInfo* info = &watchList[i];
+		char buf[1024];
+		UINT32 address = info->address;
+		int xOffset = 0, yOffset = 0;
+		int numChars;
+		int lineElements = 0;
 
-		if(info->numElements)
-		{
-			switch(info->labelType)
-			{
-				case kWatchLabel_Address:
-					numChars = sprintf(buf, "%.8X: ", info->address);
+		if (info->numElements) {
+			switch (info->labelType) {
+			case kWatchLabel_Address :
+				numChars = sprintf(buf, "%.8X: ", info->address);
 
-					ui_draw_text(buf, xOffset * ui_get_char_width('0') + info->x, yOffset * ui_get_line_height() + info->y);
-					xOffset += numChars;
-					break;
+				ui_draw_text(buf, xOffset * ui_get_char_width('0') + info->x, yOffset * ui_get_line_height() + info->y);
+				xOffset += numChars;
+				break;
 
-				case kWatchLabel_String:
-					numChars = sprintf(buf, "%s: ", info->label);
+			case kWatchLabel_String :
+				numChars = sprintf(buf, "%s: ", info->label);
 
-					ui_draw_text(buf, xOffset * ui_get_char_width('0') + info->x, yOffset * ui_get_line_height() + info->y);
-					xOffset += numChars;
-					break;
+				ui_draw_text(buf, xOffset * ui_get_char_width('0') + info->x, yOffset * ui_get_line_height() + info->y);
+				xOffset += numChars;
+				break;
 			}
 
-			for(j = 0; j < info->numElements; j++)
-			{
-				UINT32	data;
+			for (j = 0; j < info->numElements; j++) {
+				UINT32 data;
 
 				data = (DoCPURead(info->cpu, address, kSearchByteIncrementTable[info->elementBytes], CPUNeedsSwap(info->cpu)) + info->addValue) & kSearchByteMaskTable[info->elementBytes];
 				data = DoShift(data, info->dataShift);
 				data ^= info->xor;
 
-				if(	(lineElements >= info->elementsPerLine) &&
-					info->elementsPerLine)
-				{
+				if ((lineElements >= info->elementsPerLine) &&
+					info->elementsPerLine) {
 					lineElements = 0;
 
 					xOffset = 0;
 					yOffset++;
 				}
 
-				switch(info->displayType)
-				{
-					case kWatchDisplayType_Hex:
-						numChars = sprintf(buf, "%.*X", kSearchByteDigitsTable[info->elementBytes], data);
+				switch (info->displayType) {
+				case kWatchDisplayType_Hex :
+					numChars = sprintf(buf, "%.*X", kSearchByteDigitsTable[info->elementBytes], data);
 
-						ui_draw_text(buf, xOffset * ui_get_char_width('0') + info->x, yOffset * ui_get_line_height() + info->y);
-						xOffset += numChars;
-						xOffset++;
-						break;
+					ui_draw_text(buf, xOffset * ui_get_char_width('0') + info->x, yOffset * ui_get_line_height() + info->y);
+					xOffset += numChars;
+					xOffset++;
+					break;
 
-					case kWatchDisplayType_Decimal:
-						numChars = sprintf(buf, "%.*d", kSearchByteDecDigitsTable[info->elementBytes], data);
+				case kWatchDisplayType_Decimal :
+					numChars = sprintf(buf, "%.*d", kSearchByteDecDigitsTable[info->elementBytes], data);
 
-						ui_draw_text(buf, xOffset * ui_get_char_width('0') + info->x, yOffset * ui_get_line_height() + info->y);
-						xOffset += numChars;
-						xOffset++;
-						break;
+					ui_draw_text(buf, xOffset * ui_get_char_width('0') + info->x, yOffset * ui_get_line_height() + info->y);
+					xOffset += numChars;
+					xOffset++;
+					break;
 
-					case kWatchDisplayType_Binary:
-						numChars = PrintBinary(buf, data, kSearchByteMaskTable[info->elementBytes]);
+				case kWatchDisplayType_Binary :
+					numChars = PrintBinary(buf, data, kSearchByteMaskTable[info->elementBytes]);
 
-						ui_draw_text(buf, xOffset * ui_get_char_width('0') + info->x, yOffset * ui_get_line_height() + info->y);
-						xOffset += numChars;
-						xOffset++;
-						break;
+					ui_draw_text(buf, xOffset * ui_get_char_width('0') + info->x, yOffset * ui_get_line_height() + info->y);
+					xOffset += numChars;
+					xOffset++;
+					break;
 
-					case kWatchDisplayType_ASCII:
-						numChars = PrintASCII(buf, data, info->elementBytes);
+				case kWatchDisplayType_ASCII :
+					numChars = PrintASCII(buf, data, info->elementBytes);
 
-						ui_draw_text(buf, xOffset * ui_get_char_width('0') + info->x, yOffset * ui_get_line_height() + info->y);
-						xOffset += numChars;
-						break;
+					ui_draw_text(buf, xOffset * ui_get_char_width('0') + info->x, yOffset * ui_get_line_height() + info->y);
+					xOffset += numChars;
+					break;
 				}
 
 				address += kSearchByteIncrementTable[info->elementBytes] + info->skip;
@@ -7258,18 +6598,16 @@ void cheat_display_watches(void)
 	}
 }
 
-static char * CreateStringCopy(char * buf)
+static char* CreateStringCopy(char* buf)
 {
-	char	* temp = NULL;
+	char* temp = NULL;
 
-	if(buf)
-	{
-		UINT32	length = strlen(buf) + 1;
+	if (buf) {
+		UINT32 length = strlen(buf) + 1;
 
 		temp = malloc(length);
 
-		if(temp)
-		{
+		if (temp) {
 			memcpy(temp, buf, length);
 		}
 	}
@@ -7279,19 +6617,16 @@ static char * CreateStringCopy(char * buf)
 
 static void ResizeCheatList(UINT32 newLength)
 {
-	if(newLength != cheatListLength)
-	{
-		if(newLength < cheatListLength)
-		{
-			int	i;
+	if (newLength != cheatListLength) {
+		if (newLength < cheatListLength) {
+			int i;
 
-			for(i = newLength; i < cheatListLength; i++)
+			for (i = newLength; i < cheatListLength; i++)
 				DisposeCheat(&cheatList[i]);
 		}
 
 		cheatList = realloc(cheatList, newLength * sizeof(CheatEntry));
-		if(!cheatList && (newLength != 0))
-		{
+		if (!cheatList && (newLength != 0)) {
 			logerror("ResizeCheatList: out of memory resizing cheat list\n");
 			ui_popup_time(2, "out of memory while loading cheat database");
 
@@ -7300,14 +6635,12 @@ static void ResizeCheatList(UINT32 newLength)
 			return;
 		}
 
-		if(newLength > cheatListLength)
-		{
-			int	i;
+		if (newLength > cheatListLength) {
+			int i;
 
 			memset(&cheatList[cheatListLength], 0, (newLength - cheatListLength) * sizeof(CheatEntry));
 
-			for(i = cheatListLength; i < newLength; i++)
-			{
+			for (i = cheatListLength; i < newLength; i++) {
 				cheatList[i].flags |= kCheatFlag_Dirty;
 			}
 		}
@@ -7316,12 +6649,11 @@ static void ResizeCheatList(UINT32 newLength)
 	}
 }
 
-static void * ShrinkList(void * list, size_t size)
+static void* ShrinkList(void* list, size_t size)
 {
-	void * resized;
+	void* resized;
 
-	if(!size)
-	{
+	if (!size) {
 		free(list);
 		return NULL;
 	}
@@ -7335,10 +6667,10 @@ static void AddCheatBefore(UINT32 idx)
 {
 	ResizeCheatList(cheatListLength + 1);
 
-	if(idx < (cheatListLength - 1))
+	if (idx < (cheatListLength - 1))
 		memmove(&cheatList[idx + 1], &cheatList[idx], sizeof(CheatEntry) * (cheatListLength - 1 - idx));
 
-	if(idx >= cheatListLength)
+	if (idx >= cheatListLength)
 		idx = cheatListLength - 1;
 
 	memset(&cheatList[idx], 0, sizeof(CheatEntry));
@@ -7349,13 +6681,12 @@ static void AddCheatBefore(UINT32 idx)
 
 static void DeleteCheatAt(UINT32 idx)
 {
-	if(idx >= cheatListLength)
+	if (idx >= cheatListLength)
 		return;
 
 	DisposeCheat(&cheatList[idx]);
 
-	if(idx < (cheatListLength - 1))
-	{
+	if (idx < (cheatListLength - 1)) {
 		memmove(&cheatList[idx], &cheatList[idx + 1], sizeof(CheatEntry) * (cheatListLength - 1 - idx));
 	}
 
@@ -7363,18 +6694,16 @@ static void DeleteCheatAt(UINT32 idx)
 	cheatList = ShrinkList(cheatList, cheatListLength * sizeof(*cheatList));
 }
 
-static void DisposeCheat(CheatEntry * entry)
+static void DisposeCheat(CheatEntry* entry)
 {
-	if(entry)
-	{
-		int	i;
+	if (entry) {
+		int i;
 
 		free(entry->name);
 		free(entry->comment);
 
-		for(i = 0; i < entry->actionListLength; i++)
-		{
-			CheatAction	* action = &entry->actionList[i];
+		for (i = 0; i < entry->actionListLength; i++) {
+			CheatAction* action = &entry->actionList[i];
 
 			DisposeAction(action);
 		}
@@ -7385,28 +6714,25 @@ static void DisposeCheat(CheatEntry * entry)
 	}
 }
 
-static CheatEntry *	GetNewCheat(void)
+static CheatEntry* GetNewCheat(void)
 {
 	AddCheatBefore(cheatListLength);
 
 	return &cheatList[cheatListLength - 1];
 }
 
-static void ResizeCheatActionList(CheatEntry * entry, UINT32 newLength)
+static void ResizeCheatActionList(CheatEntry* entry, UINT32 newLength)
 {
-	if(newLength != entry->actionListLength)
-	{
-		if(newLength < entry->actionListLength)
-		{
-			int	i;
+	if (newLength != entry->actionListLength) {
+		if (newLength < entry->actionListLength) {
+			int i;
 
-			for(i = newLength; i < entry->actionListLength; i++)
+			for (i = newLength; i < entry->actionListLength; i++)
 				DisposeAction(&entry->actionList[i]);
 		}
 
 		entry->actionList = realloc(entry->actionList, newLength * sizeof(CheatAction));
-		if(!entry->actionList && (newLength != 0))
-		{
+		if (!entry->actionList && (newLength != 0)) {
 			logerror("ResizeCheatActionList: out of memory resizing cheat action list\n");
 			ui_popup_time(2, "out of memory while loading cheat database");
 
@@ -7415,8 +6741,7 @@ static void ResizeCheatActionList(CheatEntry * entry, UINT32 newLength)
 			return;
 		}
 
-		if(newLength > entry->actionListLength)
-		{
+		if (newLength > entry->actionListLength) {
 			memset(&entry->actionList[entry->actionListLength], 0, (newLength - entry->actionListLength) * sizeof(CheatAction));
 		}
 
@@ -7424,13 +6749,11 @@ static void ResizeCheatActionList(CheatEntry * entry, UINT32 newLength)
 	}
 }
 
-static void ResizeCheatActionListNoDispose(CheatEntry * entry, UINT32 newLength)
+static void ResizeCheatActionListNoDispose(CheatEntry* entry, UINT32 newLength)
 {
-	if(newLength != entry->actionListLength)
-	{
+	if (newLength != entry->actionListLength) {
 		entry->actionList = realloc(entry->actionList, newLength * sizeof(CheatAction));
-		if(!entry->actionList && (newLength != 0))
-		{
+		if (!entry->actionList && (newLength != 0)) {
 			logerror("ResizeCheatActionList: out of memory resizing cheat action list\n");
 			ui_popup_time(2, "out of memory while loading cheat database");
 
@@ -7439,8 +6762,7 @@ static void ResizeCheatActionListNoDispose(CheatEntry * entry, UINT32 newLength)
 			return;
 		}
 
-		if(newLength > entry->actionListLength)
-		{
+		if (newLength > entry->actionListLength) {
 			memset(&entry->actionList[entry->actionListLength], 0, (newLength - entry->actionListLength) * sizeof(CheatAction));
 		}
 
@@ -7448,47 +6770,45 @@ static void ResizeCheatActionListNoDispose(CheatEntry * entry, UINT32 newLength)
 	}
 }
 
-static void AddActionBefore(CheatEntry * entry, UINT32 idx)
+static void AddActionBefore(CheatEntry* entry, UINT32 idx)
 {
 	ResizeCheatActionList(entry, entry->actionListLength + 1);
 
-	if(idx < (entry->actionListLength - 1))
+	if (idx < (entry->actionListLength - 1))
 		memmove(&entry->actionList[idx + 1], &entry->actionList[idx], sizeof(CheatAction) * (entry->actionListLength - 1 - idx));
 
-	if(idx >= entry->actionListLength)
+	if (idx >= entry->actionListLength)
 		idx = entry->actionListLength - 1;
 
 	memset(&entry->actionList[idx], 0, sizeof(CheatAction));
 }
 
-static void DeleteActionAt(CheatEntry * entry, UINT32 idx)
+static void DeleteActionAt(CheatEntry* entry, UINT32 idx)
 {
-	if(idx >= entry->actionListLength)
+	if (idx >= entry->actionListLength)
 		return;
 
 	DisposeAction(&entry->actionList[idx]);
 
-	if(idx < (entry->actionListLength - 1))
-	{
+	if (idx < (entry->actionListLength - 1)) {
 		memmove(&entry->actionList[idx], &entry->actionList[idx + 1], sizeof(CheatAction) * (entry->actionListLength - 1 - idx));
 	}
 
 	ResizeCheatActionListNoDispose(entry, entry->actionListLength - 1);
 }
 
-static void DisposeAction(CheatAction * action)
+static void DisposeAction(CheatAction* action)
 {
-	if(action)
-	{
+	if (action) {
 		free(action->optionalName);
 
 		memset(action, 0, sizeof(CheatAction));
 	}
 }
 
-static void InitWatch(WatchInfo * info, UINT32 idx)
+static void InitWatch(WatchInfo* info, UINT32 idx)
 {
-	if(idx > 0)
+	if (idx > 0)
 		info->y = watchList[idx - 1].y + ui_get_line_height();
 	else
 		info->y = 0;
@@ -7496,19 +6816,16 @@ static void InitWatch(WatchInfo * info, UINT32 idx)
 
 static void ResizeWatchList(UINT32 newLength)
 {
-	if(newLength != watchListLength)
-	{
-		if(newLength < watchListLength)
-		{
-			int	i;
+	if (newLength != watchListLength) {
+		if (newLength < watchListLength) {
+			int i;
 
-			for(i = newLength; i < watchListLength; i++)
+			for (i = newLength; i < watchListLength; i++)
 				DisposeWatch(&watchList[i]);
 		}
 
 		watchList = realloc(watchList, newLength * sizeof(WatchInfo));
-		if(!watchList && (newLength != 0))
-		{
+		if (!watchList && (newLength != 0)) {
 			logerror("ResizeWatchList: out of memory resizing watch list\n");
 			ui_popup_time(2, "out of memory while adding watch");
 
@@ -7517,14 +6834,12 @@ static void ResizeWatchList(UINT32 newLength)
 			return;
 		}
 
-		if(newLength > watchListLength)
-		{
-			int	i;
+		if (newLength > watchListLength) {
+			int i;
 
 			memset(&watchList[watchListLength], 0, (newLength - watchListLength) * sizeof(WatchInfo));
 
-			for(i = watchListLength; i < newLength; i++)
-			{
+			for (i = watchListLength; i < newLength; i++) {
 				InitWatch(&watchList[i], i);
 			}
 		}
@@ -7537,10 +6852,10 @@ static void AddWatchBefore(UINT32 idx)
 {
 	ResizeWatchList(watchListLength + 1);
 
-	if(idx < (watchListLength - 1))
+	if (idx < (watchListLength - 1))
 		memmove(&watchList[idx + 1], &watchList[idx], sizeof(WatchInfo) * (watchListLength - 1 - idx));
 
-	if(idx >= watchListLength)
+	if (idx >= watchListLength)
 		idx = watchListLength - 1;
 
 	memset(&watchList[idx], 0, sizeof(WatchInfo));
@@ -7550,13 +6865,12 @@ static void AddWatchBefore(UINT32 idx)
 
 static void DeleteWatchAt(UINT32 idx)
 {
-	if(idx >= watchListLength)
+	if (idx >= watchListLength)
 		return;
 
 	DisposeWatch(&watchList[idx]);
 
-	if(idx < (watchListLength - 1))
-	{
+	if (idx < (watchListLength - 1)) {
 		memmove(&watchList[idx], &watchList[idx + 1], sizeof(WatchInfo) * (watchListLength - 1 - idx));
 	}
 
@@ -7564,34 +6878,30 @@ static void DeleteWatchAt(UINT32 idx)
 	watchList = ShrinkList(watchList, watchListLength * sizeof(*watchList));
 }
 
-static void DisposeWatch(WatchInfo * watch)
+static void DisposeWatch(WatchInfo* watch)
 {
-	if(watch)
-	{
+	if (watch) {
 		memset(watch, 0, sizeof(WatchInfo));
 	}
 }
 
-static WatchInfo * GetUnusedWatch(void)
+static WatchInfo* GetUnusedWatch(void)
 {
-	int			i;
-	WatchInfo	* info;
-	WatchInfo	* theWatch = NULL;
+	int i;
+	WatchInfo* info;
+	WatchInfo* theWatch = NULL;
 
-	for(i = 0; i < watchListLength; i++)
-	{
+	for (i = 0; i < watchListLength; i++) {
 		info = &watchList[i];
 
-		if(info->numElements == 0)
-		{
+		if (info->numElements == 0) {
 			theWatch = info;
 
 			break;
 		}
 	}
 
-	if(!theWatch)
-	{
+	if (!theWatch) {
 		AddWatchBefore(watchListLength);
 
 		theWatch = &watchList[watchListLength - 1];
@@ -7600,15 +6910,14 @@ static WatchInfo * GetUnusedWatch(void)
 	return theWatch;
 }
 
-static void AddCheatFromWatch(WatchInfo * watch)
+static void AddCheatFromWatch(WatchInfo* watch)
 {
-	if(watch)
-	{
-		CheatEntry	* entry = GetNewCheat();
-		CheatAction	* action = &entry->actionList[0];
-		char		tempString[1024];
-		int			tempStringLength;
-		UINT32		data = DoCPURead(watch->cpu, watch->address, kSearchByteIncrementTable[watch->elementBytes], 0);
+	if (watch) {
+		CheatEntry* entry = GetNewCheat();
+		CheatAction* action = &entry->actionList[0];
+		char tempString[1024];
+		int tempStringLength;
+		UINT32 data = DoCPURead(watch->cpu, watch->address, kSearchByteIncrementTable[watch->elementBytes], 0);
 
 		tempStringLength = sprintf(tempString, "%.8X (%d) = %.*X", watch->address, watch->cpu, kSearchByteDigitsTable[watch->elementBytes], data);
 
@@ -7626,13 +6935,12 @@ static void AddCheatFromWatch(WatchInfo * watch)
 	}
 }
 
-static void SetupCheatFromWatchAsWatch(CheatEntry * entry, WatchInfo * watch)
+static void SetupCheatFromWatchAsWatch(CheatEntry* entry, WatchInfo* watch)
 {
-	if(watch && entry && watch->numElements)
-	{
-		CheatAction	* action;
-		char		tempString[1024];
-		int			tempStringLength;
+	if (watch && entry && watch->numElements) {
+		CheatAction* action;
+		char tempString[1024];
+		int tempStringLength;
 
 		DisposeCheat(entry);
 		ResizeCheatActionList(entry, 1);
@@ -7651,10 +6959,10 @@ static void SetupCheatFromWatchAsWatch(CheatEntry * entry, WatchInfo * watch)
 		SET_FIELD(action->type, TypeParameter, watch->displayType | ((watch->labelType == kWatchLabel_String) ? 0x04 : 0));
 
 		action->address = watch->address;
-		action->data  =	((watch->numElements - 1) & 0xFF) |
-						((watch->skip & 0xFF) << 8) |
-						((watch->elementsPerLine & 0xFF) << 16) |
-						((watch->addValue & 0xFF) << 24);
+		action->data = ((watch->numElements - 1) & 0xFF) |
+			((watch->skip & 0xFF) << 8) |
+			((watch->elementsPerLine & 0xFF) << 16) |
+			((watch->addValue & 0xFF) << 24);
 		action->originalDataField = action->data;
 		action->extendData = 0xFFFFFFFF;
 
@@ -7668,19 +6976,16 @@ static void SetupCheatFromWatchAsWatch(CheatEntry * entry, WatchInfo * watch)
 
 static void ResizeSearchList(UINT32 newLength)
 {
-	if(newLength != searchListLength)
-	{
-		if(newLength < searchListLength)
-		{
-			int	i;
+	if (newLength != searchListLength) {
+		if (newLength < searchListLength) {
+			int i;
 
-			for(i = newLength; i < searchListLength; i++)
+			for (i = newLength; i < searchListLength; i++)
 				DisposeSearch(i);
 		}
 
 		searchList = realloc(searchList, newLength * sizeof(SearchInfo));
-		if(!searchList && (newLength != 0))
-		{
+		if (!searchList && (newLength != 0)) {
 			logerror("ResizeSearchList: out of memory resizing search list\n");
 			ui_popup_time(2, "out of memory while adding search");
 
@@ -7689,14 +6994,12 @@ static void ResizeSearchList(UINT32 newLength)
 			return;
 		}
 
-		if(newLength > searchListLength)
-		{
-			int	i;
+		if (newLength > searchListLength) {
+			int i;
 
 			memset(&searchList[searchListLength], 0, (newLength - searchListLength) * sizeof(SearchInfo));
 
-			for(i = searchListLength; i < newLength; i++)
-			{
+			for (i = searchListLength; i < newLength; i++) {
 				InitSearch(&searchList[i]);
 			}
 		}
@@ -7707,11 +7010,9 @@ static void ResizeSearchList(UINT32 newLength)
 
 static void ResizeSearchListNoDispose(INT32 newLength)
 {
-	if(newLength != searchListLength)
-	{
+	if (newLength != searchListLength) {
 		searchList = realloc(searchList, newLength * sizeof(SearchInfo));
-		if(!searchList && (newLength != 0))
-		{
+		if (!searchList && (newLength != 0)) {
 			logerror("ResizeSearchList: out of memory resizing search list\n");
 			ui_popup_time(2, "out of memory while adding search");
 
@@ -7720,8 +7021,7 @@ static void ResizeSearchListNoDispose(INT32 newLength)
 			return;
 		}
 
-		if(newLength > searchListLength)
-		{
+		if (newLength > searchListLength) {
 			memset(&searchList[searchListLength], 0, (newLength - searchListLength) * sizeof(SearchInfo));
 		}
 
@@ -7733,10 +7033,10 @@ static void AddSearchBefore(UINT32 idx)
 {
 	ResizeSearchListNoDispose(searchListLength + 1);
 
-	if(idx < (searchListLength - 1))
+	if (idx < (searchListLength - 1))
 		memmove(&searchList[idx + 1], &searchList[idx], sizeof(SearchInfo) * (searchListLength - 1 - idx));
 
-	if(idx >= searchListLength)
+	if (idx >= searchListLength)
 		idx = searchListLength - 1;
 
 	memset(&searchList[idx], 0, sizeof(SearchInfo));
@@ -7745,36 +7045,32 @@ static void AddSearchBefore(UINT32 idx)
 
 static void DeleteSearchAt(UINT32 idx)
 {
-	if(idx >= searchListLength)
+	if (idx >= searchListLength)
 		return;
 
 	DisposeSearch(idx);
 
-	if(idx < (searchListLength - 1))
-	{
+	if (idx < (searchListLength - 1)) {
 		memmove(&searchList[idx], &searchList[idx + 1], sizeof(SearchInfo) * (searchListLength - 1 - idx));
 	}
 
 	ResizeSearchListNoDispose(searchListLength - 1);
 }
 
-static void InitSearch(SearchInfo * info)
+static void InitSearch(SearchInfo* info)
 {
-	if(info)
-	{
+	if (info) {
 		info->searchSpeed = kSearchSpeed_Medium;
 	}
 }
 
-static void DisposeSearchRegions(SearchInfo * info)
+static void DisposeSearchRegions(SearchInfo* info)
 {
-	if(info->regionList)
-	{
-		int	i;
+	if (info->regionList) {
+		int i;
 
-		for(i = 0; i < info->regionListLength; i++)
-		{
-			SearchRegion	* region = &info->regionList[i];
+		for (i = 0; i < info->regionListLength; i++) {
+			SearchRegion* region = &info->regionList[i];
 
 			free(region->first);
 			free(region->last);
@@ -7793,9 +7089,9 @@ static void DisposeSearchRegions(SearchInfo * info)
 
 static void DisposeSearch(UINT32 idx)
 {
-	SearchInfo	* info;
+	SearchInfo* info;
 
-	if(idx >= searchListLength)
+	if (idx >= searchListLength)
 		return;
 
 	info = &searchList[idx];
@@ -7806,245 +7102,230 @@ static void DisposeSearch(UINT32 idx)
 	info->name = NULL;
 }
 
-static SearchInfo *	GetCurrentSearch(void)
+static SearchInfo* GetCurrentSearch(void)
 {
-	if(currentSearchIdx >= searchListLength)
+	if (currentSearchIdx >= searchListLength)
 		currentSearchIdx = searchListLength - 1;
-	if(currentSearchIdx < 0)
+	if (currentSearchIdx < 0)
 		currentSearchIdx = 0;
 
 	return &searchList[currentSearchIdx];
 }
 
-static void FillBufferFromRegion(SearchRegion * region, UINT8 * buf)
+static void FillBufferFromRegion(SearchRegion* region, UINT8* buf)
 {
-	UINT32	offset;
+	UINT32 offset;
 
 	/* optimize if needed */
 
-	for(offset = 0; offset < region->length; offset++)
-	{
+	for (offset = 0; offset < region->length; offset++) {
 		buf[offset] = ReadRegionData(region, offset, 1, 0);
 	}
 }
 
-static UINT32 ReadRegionData(SearchRegion * region, UINT32 offset, UINT8 size, UINT8 swap)
+static UINT32 ReadRegionData(SearchRegion* region, UINT32 offset, UINT8 size, UINT8 swap)
 {
-	UINT32	address = region->address + offset;
+	UINT32 address = region->address + offset;
 
-	switch(region->targetType)
-	{
-		case kRegionType_CPU:
-			return DoCPURead(region->targetIdx, address, size, CPUNeedsSwap(region->targetIdx) ^ swap);
+	switch (region->targetType) {
+	case kRegionType_CPU :
+		return DoCPURead(region->targetIdx, address, size, CPUNeedsSwap(region->targetIdx) ^ swap);
 
-		case kRegionType_Memory:
-			if(region->cachedPointer)
-				return DoMemoryRead(region->cachedPointer, address, size, swap, &rawCPUInfo);
-			else
-				return 0;
+	case kRegionType_Memory :
+		if (region->cachedPointer)
+			return DoMemoryRead(region->cachedPointer, address, size, swap, &rawCPUInfo);
+		else
+			return 0;
 	}
 
 	return 0;
 }
 
-static void BackupSearch(SearchInfo * info)
+static void BackupSearch(SearchInfo* info)
 {
-	int	i;
+	int i;
 
-	for(i = 0; i < info->regionListLength; i++)
+	for (i = 0; i < info->regionListLength; i++)
 		BackupRegion(&info->regionList[i]);
 
 	info->oldNumResults = info->numResults;
 	info->backupValid = 1;
 }
 
-static void RestoreSearchBackup(SearchInfo * info)
+static void RestoreSearchBackup(SearchInfo* info)
 {
-	int	i;
+	int i;
 
-	if(!info->backupValid)
+	if (!info->backupValid)
 		return;
 
-	for(i = 0; i < info->regionListLength; i++)
+	for (i = 0; i < info->regionListLength; i++)
 		RestoreRegionBackup(&info->regionList[i]);
 
 	info->numResults = info->oldNumResults;
 	info->backupValid = 0;
 }
 
-static void BackupRegion(SearchRegion * region)
+static void BackupRegion(SearchRegion* region)
 {
-	if(region->flags & kRegionFlag_Enabled)
-	{
-		memcpy(region->backupLast,		region->last,	region->length);
-		memcpy(region->backupStatus,	region->status,	region->length);
-		region->oldNumResults =			region->numResults;
+	if (region->flags & kRegionFlag_Enabled) {
+		memcpy(region->backupLast, region->last, region->length);
+		memcpy(region->backupStatus, region->status, region->length);
+		region->oldNumResults = region->numResults;
 	}
 }
 
-static void RestoreRegionBackup(SearchRegion * region)
+static void RestoreRegionBackup(SearchRegion* region)
 {
-	if(region->flags & kRegionFlag_Enabled)
-	{
-		memcpy(region->last,	region->backupLast,		region->length);
-		memcpy(region->status,	region->backupStatus,	region->length);
-		region->numResults =	region->oldNumResults;
+	if (region->flags & kRegionFlag_Enabled) {
+		memcpy(region->last, region->backupLast, region->length);
+		memcpy(region->status, region->backupStatus, region->length);
+		region->numResults = region->oldNumResults;
 	}
 }
 
-static UINT8 DefaultEnableRegion(SearchRegion * region, SearchInfo * info)
+static UINT8 DefaultEnableRegion(SearchRegion* region, SearchInfo* info)
 {
-	write8_handler		handler = region->writeHandler->write.handler8;
-	FPTR				handlerAddress = (FPTR)handler;
+	write8_handler handler = region->writeHandler->write.handler8;
+	FPTR handlerAddress = (FPTR)handler;
 
-	switch(info->searchSpeed)
-	{
-		case kSearchSpeed_Fast:
+	switch (info->searchSpeed) {
+	case kSearchSpeed_Fast :
 
 #if HAS_SH2
-			if(Machine->drv->cpu[0].cpu_type == CPU_SH2)
-			{
-				if(	(info->targetType == kRegionType_CPU) &&
-					(info->targetIdx == 0) &&
-					(region->address == 0x06000000))
-					return 1;
+		if (Machine->drv->cpu[0].cpu_type == CPU_SH2) {
+			if ((info->targetType == kRegionType_CPU) &&
+				(info->targetIdx == 0) &&
+				(region->address == 0x06000000))
+				return 1;
 
-				return 0;
-			}
+			return 0;
+		}
 #endif
 
-			if(	(handler == MWA8_RAM) &&
-				(!region->writeHandler->base))
-				return 1;
+		if ((handler == MWA8_RAM) &&
+			(!region->writeHandler->base))
+			return 1;
 
 #ifndef MESS
 
-			{
-				/* for neogeo, search bank one */
-				if(	(!strcmp(Machine->gamedrv->parent, "neogeo")) &&
-					(info->targetType == kRegionType_CPU) &&
-					(info->targetIdx == 0) &&
-					(handler == MWA8_BANK1))
-					return 1;
-			}
+		{
+			/* for neogeo, search bank one */
+			if ((!strcmp(Machine->gamedrv->parent, "neogeo")) &&
+				(info->targetType == kRegionType_CPU) &&
+				(info->targetIdx == 0) &&
+				(handler == MWA8_BANK1))
+				return 1;
+		}
 
 #endif
 
 #if HAS_TMS34010
 
-			/* for exterminator, search bank one */
-			if(	(Machine->drv->cpu[1].cpu_type == CPU_TMS34010) &&
-				(info->targetType == kRegionType_CPU) &&
-				(info->targetIdx == 1) &&
-				(handler == MWA8_BANK1))
-				return 1;
+		/* for exterminator, search bank one */
+		if ((Machine->drv->cpu[1].cpu_type == CPU_TMS34010) &&
+			(info->targetType == kRegionType_CPU) &&
+			(info->targetIdx == 1) &&
+			(handler == MWA8_BANK1))
+			return 1;
 
-			/* for smashtv, search bank two */
-			if(	(Machine->drv->cpu[0].cpu_type == CPU_TMS34010) &&
-				(info->targetType == kRegionType_CPU) &&
-				(info->targetIdx == 0) &&
-				(handler == MWA8_BANK2))
-				return 1;
+		/* for smashtv, search bank two */
+		if ((Machine->drv->cpu[0].cpu_type == CPU_TMS34010) &&
+			(info->targetType == kRegionType_CPU) &&
+			(info->targetIdx == 0) &&
+			(handler == MWA8_BANK2))
+			return 1;
 
 #endif
 
-			return 0;
+		return 0;
 
-		case kSearchSpeed_Medium:
-			if(	(handlerAddress >= ((FPTR)MWA8_BANK1)) &&
-				(handlerAddress <= ((FPTR)MWA8_BANK24)))
-				return 1;
-
-			if(handler == MWA8_RAM)
-				return 1;
-
-			return 0;
-
-		case kSearchSpeed_Slow:
-			if(	(handler == MWA8_NOP) ||
-				(handler == MWA8_ROM))
-				return 0;
-
-			if(	(handlerAddress > STATIC_COUNT) &&
-				(!region->writeHandler->base))
-				return 0;
-
+	case kSearchSpeed_Medium :
+		if ((handlerAddress >= ((FPTR)MWA8_BANK1)) &&
+			(handlerAddress <= ((FPTR)MWA8_BANK24)))
 			return 1;
 
-		case kSearchSpeed_VerySlow:
-			if(	(handler == MWA8_NOP) ||
-				(handler == MWA8_ROM))
-				return 0;
-
+		if (handler == MWA8_RAM)
 			return 1;
+
+		return 0;
+
+	case kSearchSpeed_Slow :
+		if ((handler == MWA8_NOP) ||
+			(handler == MWA8_ROM))
+			return 0;
+
+		if ((handlerAddress > STATIC_COUNT) &&
+			(!region->writeHandler->base))
+			return 0;
+
+		return 1;
+
+	case kSearchSpeed_VerySlow :
+		if ((handler == MWA8_NOP) ||
+			(handler == MWA8_ROM))
+			return 0;
+
+		return 1;
 	}
 
 	return 0;
 }
 
-static void SetSearchRegionDefaultName(SearchRegion * region)
+static void SetSearchRegionDefaultName(SearchRegion* region)
 {
-	switch(region->targetType)
+	switch (region->targetType) {
+	case kRegionType_CPU :
 	{
-		case kRegionType_CPU:
-		{
-			char	desc[16];
+		char desc[16];
 
-			if(region->writeHandler)
-			{
-				genf *				handler = region->writeHandler->write.handler;
-				FPTR				handlerAddress = (FPTR)handler;
+		if (region->writeHandler) {
+			genf* handler = region->writeHandler->write.handler;
+			FPTR handlerAddress = (FPTR)handler;
 
-				if(	(handlerAddress >= ((FPTR)MWA8_BANK1)) &&
-					(handlerAddress <= ((FPTR)MWA8_BANK24)))
-				{
-					sprintf(desc, "BANK%.2d", (int)(handlerAddress - ((FPTR)MWA8_BANK1)) + 1);
-				}
-				else
-				{
-					switch(handlerAddress)
-					{
-						case (FPTR)MWA8_NOP:		strcpy(desc, "NOP   ");	break;
-						case (FPTR)MWA8_RAM:		strcpy(desc, "RAM   ");	break;
-						case (FPTR)MWA8_ROM:		strcpy(desc, "ROM   ");	break;
-						default:					strcpy(desc, "CUSTOM");	break;
-					}
+			if ((handlerAddress >= ((FPTR)MWA8_BANK1)) &&
+				(handlerAddress <= ((FPTR)MWA8_BANK24))) {
+				sprintf(desc, "BANK%.2d", (int)(handlerAddress - ((FPTR)MWA8_BANK1)) + 1);
+			} else {
+				switch (handlerAddress) {
+				case (FPTR)MWA8_NOP :            strcpy(desc, "NOP   "); break;
+				case (FPTR)MWA8_RAM :            strcpy(desc, "RAM   "); break;
+				case (FPTR)MWA8_ROM :            strcpy(desc, "ROM   "); break;
+				default :                                        strcpy(desc, "CUSTOM"); break;
 				}
 			}
-			else
-			{
-				sprintf(desc, "CPU%.2d ", region->targetIdx);
-			}
-
-			sprintf(region->name,	"%.*X-%.*X %s",
-									cpuInfoList[region->targetIdx].addressCharsNeeded,
-									region->address,
-									cpuInfoList[region->targetIdx].addressCharsNeeded,
-									region->address + region->length - 1,
-									desc);
+		} else {
+			sprintf(desc, "CPU%.2d ", region->targetIdx);
 		}
+
+		sprintf(region->name, "%.*X-%.*X %s",
+			cpuInfoList[region->targetIdx].addressCharsNeeded,
+			region->address,
+			cpuInfoList[region->targetIdx].addressCharsNeeded,
+			region->address + region->length - 1,
+			desc);
+	}
+	break;
+
+	case kRegionType_Memory :
+		sprintf(region->name, "%.8X-%.8X MEMORY", region->address, region->address + region->length - 1);
 		break;
 
-		case kRegionType_Memory:
-			sprintf(region->name, "%.8X-%.8X MEMORY", region->address, region->address + region->length - 1);
-			break;
-
-		default:
-			sprintf(region->name, "UNKNOWN");
-			break;
+	default :
+		sprintf(region->name, "UNKNOWN");
+		break;
 	}
 }
 
-static void AllocateSearchRegions(SearchInfo * info)
+static void AllocateSearchRegions(SearchInfo* info)
 {
-	int	i;
+	int i;
 
 	info->backupValid = 0;
 	info->numResults = 0;
 
-	for(i = 0; i < info->regionListLength; i++)
-	{
-		SearchRegion	* region;
+	for (i = 0; i < info->regionListLength; i++) {
+		SearchRegion* region;
 
 		region = &info->regionList[i];
 
@@ -8056,251 +7337,234 @@ static void AllocateSearchRegions(SearchInfo * info)
 		free(region->backupLast);
 		free(region->backupStatus);
 
-		if(region->flags & kRegionFlag_Enabled)
-		{
-			region->first =			malloc(region->length);
-			region->last =			malloc(region->length);
-			region->status =		malloc(region->length);
-			region->backupLast =	malloc(region->length);
-			region->backupStatus =	malloc(region->length);
+		if (region->flags & kRegionFlag_Enabled) {
+			region->first = malloc(region->length);
+			region->last = malloc(region->length);
+			region->status = malloc(region->length);
+			region->backupLast = malloc(region->length);
+			region->backupStatus = malloc(region->length);
 
-			if(	!region->first ||
+			if (!region->first ||
 				!region->last ||
 				!region->status ||
 				!region->backupLast ||
-				!region->backupStatus)
-			{
+				!region->backupStatus) {
 				free(region->first);
 				free(region->last);
 				free(region->status);
 				free(region->backupLast);
 				free(region->backupStatus);
 
-				region->first =			NULL;
-				region->last =			NULL;
-				region->status =		NULL;
-				region->backupLast =	NULL;
-				region->backupStatus =	NULL;
+				region->first = NULL;
+				region->last = NULL;
+				region->status = NULL;
+				region->backupLast = NULL;
+				region->backupStatus = NULL;
 
 				region->flags &= ~kRegionFlag_Enabled;
 			}
-		}
-		else
-		{
-			region->first =			NULL;
-			region->last =			NULL;
-			region->status =		NULL;
-			region->backupLast =	NULL;
-			region->backupStatus =	NULL;
+		} else {
+			region->first = NULL;
+			region->last = NULL;
+			region->status = NULL;
+			region->backupLast = NULL;
+			region->backupStatus = NULL;
 		}
 	}
 }
 
-static void BuildSearchRegions(SearchInfo * info)
+static void BuildSearchRegions(SearchInfo* info)
 {
 	info->comparison = kSearchComparison_EqualTo;
 
 	DisposeSearchRegions(info);
 
-	switch(info->targetType)
+	switch (info->targetType) {
+	case kRegionType_CPU :
 	{
-		case kRegionType_CPU:
-		{
-			if(info->searchSpeed == kSearchSpeed_AllMemory)
-			{
-				UINT32			length = cpuInfoList[info->targetIdx].addressMask + 1;
-				SearchRegion	* region;
+		if (info->searchSpeed == kSearchSpeed_AllMemory) {
+			UINT32 length = cpuInfoList[info->targetIdx].addressMask + 1;
+			SearchRegion* region;
 
-				info->regionList = calloc(sizeof(SearchRegion), 1);
-				info->regionListLength = 1;
-				region = info->regionList;
+			info->regionList = calloc(sizeof(SearchRegion), 1);
+			info->regionListLength = 1;
+			region = info->regionList;
 
-				region->address = 0;
-				region->length = length;
+			region->address = 0;
+			region->length = length;
 
-				region->targetIdx = info->targetIdx;
-				region->targetType = info->targetType;
-				region->writeHandler = NULL;
+			region->targetIdx = info->targetIdx;
+			region->targetType = info->targetType;
+			region->writeHandler = NULL;
 
-				region->first = NULL;
-				region->last = NULL;
-				region->status = NULL;
+			region->first = NULL;
+			region->last = NULL;
+			region->status = NULL;
 
-				region->backupLast = NULL;
-				region->backupStatus = NULL;
+			region->backupLast = NULL;
+			region->backupStatus = NULL;
 
-				region->flags = kRegionFlag_Enabled;
+			region->flags = kRegionFlag_Enabled;
 
-				SetSearchRegionDefaultName(region);
+			SetSearchRegionDefaultName(region);
+		} else if (info->targetIdx < cpu_gettotalcpu()) {
+			const address_map* map = NULL;
+			SearchRegion* traverse;
+			int count = 0;
+
+			map = memory_get_map(info->targetIdx, ADDRESS_SPACE_PROGRAM);
+
+			while (!IS_AMENTRY_END(map)) {
+				if (!IS_AMENTRY_EXTENDED(map) && map->write.handler) {
+					count++;
+				}
+
+				map++;
 			}
-			else if(info->targetIdx < cpu_gettotalcpu())
-			{
-				const address_map			* map = NULL;
-				SearchRegion						* traverse;
-				int									count = 0;
 
-				map = memory_get_map(info->targetIdx, ADDRESS_SPACE_PROGRAM);
+			info->regionList = calloc(sizeof(SearchRegion), count);
+			info->regionListLength = count;
+			traverse = info->regionList;
 
-				while(!IS_AMENTRY_END(map))
-				{
-					if(!IS_AMENTRY_EXTENDED(map) && map->write.handler)
-					{
-						count++;
-					}
+			map = memory_get_map(info->targetIdx, ADDRESS_SPACE_PROGRAM);
 
-					map++;
+			while (!IS_AMENTRY_END(map)) {
+				if (!IS_AMENTRY_EXTENDED(map) && map->write.handler) {
+					UINT32 length = (map->end - map->start) + 1;
+
+					traverse->address = map->start;
+					traverse->length = length;
+
+					traverse->targetIdx = info->targetIdx;
+					traverse->targetType = info->targetType;
+					traverse->writeHandler = map;
+
+					traverse->first = NULL;
+					traverse->last = NULL;
+					traverse->status = NULL;
+
+					traverse->backupLast = NULL;
+					traverse->backupStatus = NULL;
+
+					traverse->flags = DefaultEnableRegion(traverse, info) ? kRegionFlag_Enabled : 0;
+
+					SetSearchRegionDefaultName(traverse);
+
+					traverse++;
 				}
 
-				info->regionList = calloc(sizeof(SearchRegion), count);
-				info->regionListLength = count;
-				traverse = info->regionList;
-
-				map = memory_get_map(info->targetIdx, ADDRESS_SPACE_PROGRAM);
-
-				while(!IS_AMENTRY_END(map))
-				{
-					if(!IS_AMENTRY_EXTENDED(map) && map->write.handler)
-					{
-						UINT32	length = (map->end - map->start) + 1;
-
-						traverse->address = map->start;
-						traverse->length = length;
-
-						traverse->targetIdx = info->targetIdx;
-						traverse->targetType = info->targetType;
-						traverse->writeHandler = map;
-
-						traverse->first = NULL;
-						traverse->last = NULL;
-						traverse->status = NULL;
-
-						traverse->backupLast = NULL;
-						traverse->backupStatus = NULL;
-
-						traverse->flags = DefaultEnableRegion(traverse, info) ? kRegionFlag_Enabled : 0;
-
-						SetSearchRegionDefaultName(traverse);
-
-						traverse++;
-					}
-
-					map++;
-				}
+				map++;
 			}
 		}
-		break;
+	}
+	break;
 
-		case kRegionType_Memory:
-			break;
+	case kRegionType_Memory :
+		break;
 	}
 }
 
-static int ConvertOldCode(int code, int cpu, int * data, int * extendData)
+static int ConvertOldCode(int code, int cpu, int* data, int* extendData)
 {
-	enum
-	{
-		kCustomField_None =					0,
-		kCustomField_DontApplyCPUField =	1 << 0,
-		kCustomField_SetBit =				1 << 1,
-		kCustomField_ClearBit =				1 << 2,
-		kCustomField_SubtractOne =			1 << 3,
+	enum {
+		kCustomField_None =                                     0,
+		kCustomField_DontApplyCPUField =        1 << 0,
+		kCustomField_SetBit =                           1 << 1,
+		kCustomField_ClearBit =                         1 << 2,
+		kCustomField_SubtractOne =                      1 << 3,
 
-		kCustomField_BitMask =				kCustomField_SetBit |
-											kCustomField_ClearBit,
-		kCustomField_End =					0xFF
+		kCustomField_BitMask =                          kCustomField_SetBit |
+			kCustomField_ClearBit,
+		kCustomField_End =                                      0xFF
 	};
 
-	struct ConversionTable
-	{
-		int		oldCode;
-		UINT32	newCode;
-		UINT8	customField;
+	struct ConversionTable {
+		int oldCode;
+		UINT32 newCode;
+		UINT8 customField;
 	};
 
 	static struct ConversionTable kConversionTable[] =
 	{
-		{	0,		0x00000000,	kCustomField_None },
-		{	1,		0x00000001,	kCustomField_None },
-		{	2,		0x00000020,	kCustomField_None },
-		{	3,		0x00000040,	kCustomField_None },
-		{	4,		0x000000A0,	kCustomField_None },
-		{	5,		0x00000022,	kCustomField_None },
-		{	6,		0x00000042,	kCustomField_None },
-		{	7,		0x000000A2,	kCustomField_None },
-		{	8,		0x00000024,	kCustomField_None },
-		{	9,		0x00000044,	kCustomField_None },
-		{	10,		0x00000064,	kCustomField_None },
-		{	11,		0x00000084,	kCustomField_None },
-		{	15,		0x00000023,	kCustomField_None },
-		{	16,		0x00000043,	kCustomField_None },
-		{	17,		0x000000A3,	kCustomField_None },
-		{	20,		0x00000000,	kCustomField_SetBit },
-		{	21,		0x00000001,	kCustomField_SetBit },
-		{	22,		0x00000020,	kCustomField_SetBit },
-		{	23,		0x00000040,	kCustomField_SetBit },
-		{	24,		0x000000A0,	kCustomField_SetBit },
-		{	40,		0x00000000,	kCustomField_ClearBit },
-		{	41,		0x00000001,	kCustomField_ClearBit },
-		{	42,		0x00000020,	kCustomField_ClearBit },
-		{	43,		0x00000040,	kCustomField_ClearBit },
-		{	44,		0x000000A0,	kCustomField_ClearBit },
-		{	60,		0x00000103,	kCustomField_None },
-		{	61,		0x00000303,	kCustomField_None },
-		{	62,		0x00000503,	kCustomField_SubtractOne },
-		{	63,		0x00000903,	kCustomField_None },
-		{	64,		0x00000B03,	kCustomField_None },
-		{	65,		0x00000D03,	kCustomField_SubtractOne },
-		{	70,		0x00000101,	kCustomField_None },
-		{	71,		0x00000301,	kCustomField_None },
-		{	72,		0x00000501,	kCustomField_SubtractOne },
-		{	73,		0x00000901,	kCustomField_None },
-		{	74,		0x00000B01,	kCustomField_None },
-		{	75,		0x00000D01,	kCustomField_SubtractOne },
-		{	80,		0x00000102,	kCustomField_None },
-		{	81,		0x00000302,	kCustomField_None },
-		{	82,		0x00000502,	kCustomField_SubtractOne },
-		{	83,		0x00000902,	kCustomField_None },
-		{	84,		0x00000B02,	kCustomField_None },
-		{	85,		0x00000D02,	kCustomField_SubtractOne },
-		{	90,		0x00000100,	kCustomField_None },
-		{	91,		0x00000300,	kCustomField_None },
-		{	92,		0x00000500,	kCustomField_SubtractOne },
-		{	93,		0x00000900,	kCustomField_None },
-		{	94,		0x00000B00,	kCustomField_None },
-		{	95,		0x00000D00,	kCustomField_SubtractOne },
-		{	100,	0x20800000,	kCustomField_None },
-		{	101,	0x20000001,	kCustomField_None },
-		{	102,	0x20800000,	kCustomField_None },
-		{	103,	0x20000001,	kCustomField_None },
-		{	110,	0x40800000,	kCustomField_None },
-		{	111,	0x40000001,	kCustomField_None },
-		{	112,	0x40800000,	kCustomField_None },
-		{	113,	0x40000001,	kCustomField_None },
-		{	120,	0x63000001,	kCustomField_None },
-		{	121,	0x63000001,	kCustomField_DontApplyCPUField | kCustomField_SetBit },
-		{	122,	0x63000001,	kCustomField_DontApplyCPUField | kCustomField_ClearBit },
-		{	998,	0x00000006,	kCustomField_None },
-		{	999,	0x60000000,	kCustomField_DontApplyCPUField },
-		{	-1,		0x00000000,	kCustomField_End }
+		{ 0, 0x00000000, kCustomField_None },
+		{ 1, 0x00000001, kCustomField_None },
+		{ 2, 0x00000020, kCustomField_None },
+		{ 3, 0x00000040, kCustomField_None },
+		{ 4, 0x000000A0, kCustomField_None },
+		{ 5, 0x00000022, kCustomField_None },
+		{ 6, 0x00000042, kCustomField_None },
+		{ 7, 0x000000A2, kCustomField_None },
+		{ 8, 0x00000024, kCustomField_None },
+		{ 9, 0x00000044, kCustomField_None },
+		{ 10, 0x00000064, kCustomField_None },
+		{ 11, 0x00000084, kCustomField_None },
+		{ 15, 0x00000023, kCustomField_None },
+		{ 16, 0x00000043, kCustomField_None },
+		{ 17, 0x000000A3, kCustomField_None },
+		{ 20, 0x00000000, kCustomField_SetBit },
+		{ 21, 0x00000001, kCustomField_SetBit },
+		{ 22, 0x00000020, kCustomField_SetBit },
+		{ 23, 0x00000040, kCustomField_SetBit },
+		{ 24, 0x000000A0, kCustomField_SetBit },
+		{ 40, 0x00000000, kCustomField_ClearBit },
+		{ 41, 0x00000001, kCustomField_ClearBit },
+		{ 42, 0x00000020, kCustomField_ClearBit },
+		{ 43, 0x00000040, kCustomField_ClearBit },
+		{ 44, 0x000000A0, kCustomField_ClearBit },
+		{ 60, 0x00000103, kCustomField_None },
+		{ 61, 0x00000303, kCustomField_None },
+		{ 62, 0x00000503, kCustomField_SubtractOne },
+		{ 63, 0x00000903, kCustomField_None },
+		{ 64, 0x00000B03, kCustomField_None },
+		{ 65, 0x00000D03, kCustomField_SubtractOne },
+		{ 70, 0x00000101, kCustomField_None },
+		{ 71, 0x00000301, kCustomField_None },
+		{ 72, 0x00000501, kCustomField_SubtractOne },
+		{ 73, 0x00000901, kCustomField_None },
+		{ 74, 0x00000B01, kCustomField_None },
+		{ 75, 0x00000D01, kCustomField_SubtractOne },
+		{ 80, 0x00000102, kCustomField_None },
+		{ 81, 0x00000302, kCustomField_None },
+		{ 82, 0x00000502, kCustomField_SubtractOne },
+		{ 83, 0x00000902, kCustomField_None },
+		{ 84, 0x00000B02, kCustomField_None },
+		{ 85, 0x00000D02, kCustomField_SubtractOne },
+		{ 90, 0x00000100, kCustomField_None },
+		{ 91, 0x00000300, kCustomField_None },
+		{ 92, 0x00000500, kCustomField_SubtractOne },
+		{ 93, 0x00000900, kCustomField_None },
+		{ 94, 0x00000B00, kCustomField_None },
+		{ 95, 0x00000D00, kCustomField_SubtractOne },
+		{ 100, 0x20800000, kCustomField_None },
+		{ 101, 0x20000001, kCustomField_None },
+		{ 102, 0x20800000, kCustomField_None },
+		{ 103, 0x20000001, kCustomField_None },
+		{ 110, 0x40800000, kCustomField_None },
+		{ 111, 0x40000001, kCustomField_None },
+		{ 112, 0x40800000, kCustomField_None },
+		{ 113, 0x40000001, kCustomField_None },
+		{ 120, 0x63000001, kCustomField_None },
+		{ 121, 0x63000001, kCustomField_DontApplyCPUField | kCustomField_SetBit },
+		{ 122, 0x63000001, kCustomField_DontApplyCPUField | kCustomField_ClearBit },
+		{ 998, 0x00000006, kCustomField_None },
+		{ 999, 0x60000000, kCustomField_DontApplyCPUField },
+		{ -1, 0x00000000, kCustomField_End }
 	};
 
-	struct ConversionTable	* traverse = kConversionTable;
-	UINT32					newCode;
-	UINT8					linkCheat = 0;
+	struct ConversionTable* traverse = kConversionTable;
+	UINT32 newCode;
+	UINT8 linkCheat = 0;
 
 	/* convert link cheats */
-	if((code >= 500) && (code <= 699))
-	{
+	if ((code >= 500) && (code <= 699)) {
 		linkCheat = 1;
 
 		code -= 500;
 	}
 
 	/* look up code */
-	while(traverse->oldCode >= 0)
-	{
-		if(code == traverse->oldCode)
-		{
+	while (traverse->oldCode >= 0) {
+		if (code == traverse->oldCode) {
 			goto foundCode;
 		}
 
@@ -8313,72 +7577,64 @@ static int ConvertOldCode(int code, int cpu, int * data, int * extendData)
 	*extendData = 0;
 	return 0;
 
-	foundCode:
+foundCode:
 
 	newCode = traverse->newCode;
 
 	/* add in the CPU field */
-	if(!(traverse->customField & kCustomField_DontApplyCPUField))
-	{
+	if (!(traverse->customField & kCustomField_DontApplyCPUField)) {
 		newCode = (newCode & ~0x1F000000) | ((cpu << 24) & 0x1F000000);
 	}
 
 	/* hack-ish, subtract one from data field for x5 user select */
-	if(traverse->customField & kCustomField_SubtractOne)
-		(*data)--;	/* yaay for C operator precedence */
+	if (traverse->customField & kCustomField_SubtractOne)
+		(*data)--; /* yaay for C operator precedence */
 
 	/* set up the extend data */
-	if(traverse->customField & kCustomField_BitMask)
-	{
+	if (traverse->customField & kCustomField_BitMask) {
 		*extendData = *data;
-	}
-	else
-	{
+	} else {
 		*extendData = 0xFFFFFFFF;
 	}
 
-	if(traverse->customField & kCustomField_ClearBit)
-	{
+	if (traverse->customField & kCustomField_ClearBit) {
 		*data = 0;
 	}
 
-	if(linkCheat)
-	{
+	if (linkCheat) {
 		SET_MASK_FIELD(newCode, LinkEnable);
 	}
 
 	return newCode;
 }
 
-static int MatchCommandCheatLine(char * buf)
+static int MatchCommandCheatLine(char* buf)
 {
-	int	argumentsMatched;
-	unsigned int	data;
+	int argumentsMatched;
+	unsigned int data;
 
 	argumentsMatched = sscanf(buf, ":_command:%X", &data);
 
-	if(argumentsMatched == 1)
-	{
-		switch(data & 0xFF)
-		{
-			case 0x00:	/* disable help boxes */
-				break;
+	if (argumentsMatched == 1) {
+		switch (data & 0xFF) {
+		case 0x00 : /* disable help boxes */
+			break;
 
-			case 0x01:	/* use old-style search */
-				useClassicSearchBox = 1;
-				break;
+		case 0x01 : /* use old-style search */
+			useClassicSearchBox = 1;
+			break;
 
-			case 0x02:	/* use new-style search */
-				useClassicSearchBox = 0;
-				break;
+		case 0x02 : /* use new-style search */
+			useClassicSearchBox = 0;
+			break;
 
-			case 0x03:	/* don't print labels in new-style search menu */
-				dontPrintNewLabels = 1;
-				break;
+		case 0x03 : /* don't print labels in new-style search menu */
+			dontPrintNewLabels = 1;
+			break;
 
-			case 0x04:	/* enable auto-save */
-				autoSaveEnabled = 1;
-				break;
+		case 0x04 : /* enable auto-save */
+			autoSaveEnabled = 1;
+			break;
 		}
 
 		return 1;
@@ -8387,74 +7643,69 @@ static int MatchCommandCheatLine(char * buf)
 	return 0;
 }
 
-static void HandleLocalCommandCheat(UINT32 type, UINT32 address, UINT32 data, UINT32 extendData, char * name, char * description)
+static void HandleLocalCommandCheat(UINT32 type, UINT32 address, UINT32 data, UINT32 extendData, char* name, char* description)
 {
-	switch(EXTRACT_FIELD(type, LocationType))
-	{
-		case kLocation_Custom:
-			switch(EXTRACT_FIELD(type, LocationParameter))
-			{
-				case kCustomLocation_AssignActivationKey:
-				{
-					if(address < cheatListLength)
-					{
-						CheatEntry	* entry = &cheatList[address];
+	switch (EXTRACT_FIELD(type, LocationType)) {
+	case kLocation_Custom :
+		switch (EXTRACT_FIELD(type, LocationParameter)) {
+		case kCustomLocation_AssignActivationKey :
+		{
+			if (address < cheatListLength) {
+				CheatEntry* entry = &cheatList[address];
 
-						entry->activationKey = data;
-						entry->flags |= kCheatFlag_HasActivationKey;
-					}
-				}
-				break;
-
-				case kCustomLocation_Enable:
-				{
-					if(address < cheatListLength)
-					{
-						CheatEntry	* entry = &cheatList[address];
-
-						ActivateCheat(entry);
-					}
-				}
-				break;
-
-				case kCustomLocation_Overclock:
-				{
-					if(address < cpu_gettotalcpu())
-					{
-						double	overclock = data;
-
-						overclock /= 65536.0;
-
-						cpunum_set_clockscale(address, overclock);
-					}
-				}
-				break;
-
-				case kCustomLocation_RefreshRate:
-				{
-					double	refresh = data;
-
-					refresh /= 65536.0;
-
-					set_refresh_rate(refresh);
-				}
-				break;
+				entry->activationKey = data;
+				entry->flags |= kCheatFlag_HasActivationKey;
 			}
-			break;
+		}
+		break;
+
+		case kCustomLocation_Enable :
+		{
+			if (address < cheatListLength) {
+				CheatEntry* entry = &cheatList[address];
+
+				ActivateCheat(entry);
+			}
+		}
+		break;
+
+		case kCustomLocation_Overclock :
+		{
+			if (address < cpu_gettotalcpu()) {
+				double overclock = data;
+
+				overclock /= 65536.0;
+
+				cpunum_set_clockscale(address, overclock);
+			}
+		}
+		break;
+
+		case kCustomLocation_RefreshRate :
+		{
+			double refresh = data;
+
+			refresh /= 65536.0;
+
+			set_refresh_rate(refresh);
+		}
+		break;
+		}
+		break;
 	}
 }
 
-static void LoadCheatFile(char * fileName)
+static void LoadCheatFile(char* fileName)
 {
-	mame_file	* theFile;
-	char		formatString[256];
-	char		oldFormatString[256];
-	char		buf[2048];
-	int			recordNames = 0;
+	mame_file* theFile;
+	char formatString[256];
+	char oldFormatString[256];
+	char buf[2048];
+	int recordNames = 0;
 
 	theFile = mame_fopen(NULL, fileName, FILETYPE_CHEAT, 0);
 
-	if(!theFile)
+	if (!theFile)
 		return;
 
 	foundCheatDatabase = 1;
@@ -8468,24 +7719,23 @@ static void LoadCheatFile(char * fileName)
 	sprintf(oldFormatString, "%s:%s", Machine->gamedrv->name, "%d:%x:%x:%d:%[^:\n\r]:%[^:\n\r]");
 #endif
 
-	while(mame_fgets(buf, 2048, theFile))
-	{
-		int			type;
-		int			address;
-		int			data;
-		int			extendData;
-		char		name[256];
-		char		description[256];
+	while (mame_fgets(buf, 2048, theFile)) {
+		int type;
+		int address;
+		int data;
+		int extendData;
+		char name[256];
+		char description[256];
 #ifdef MESS
-		int			crc;
+		int crc;
 #endif
 
-		int			argumentsMatched;
+		int argumentsMatched;
 
-		CheatEntry	* entry;
-		CheatAction	* action;
+		CheatEntry* entry;
+		CheatAction* action;
 
-		if(MatchCommandCheatLine(buf))
+		if (MatchCommandCheatLine(buf))
 			continue;
 
 		name[0] = 0;
@@ -8498,71 +7748,56 @@ static void LoadCheatFile(char * fileName)
 #endif
 
 #ifdef MESS
-		if(argumentsMatched < 5)
+		if (argumentsMatched < 5)
 #else
-		if(argumentsMatched < 4)
+		if (argumentsMatched < 4)
 #endif
 		{
-			int	oldCPU;
-			int	oldCode;
+			int oldCPU;
+			int oldCode;
 
 #ifdef MESS
 			argumentsMatched = sscanf(buf, oldFormatString, &crc, &oldCPU, &address, &data, &oldCode, name, description);
-			if(argumentsMatched < 5)
+			if (argumentsMatched < 5)
 #else
 			argumentsMatched = sscanf(buf, oldFormatString, &oldCPU, &address, &data, &oldCode, name, description);
-			if(argumentsMatched < 4)
+			if (argumentsMatched < 4)
 #endif
 			{
 				continue;
-			}
-			else
-			{
+			} else {
 #ifdef MESS
-				if(!MatchesCRCTable(crc))
+				if (!MatchesCRCTable(crc))
 					continue;
 #endif
 
 				/* convert the old code to the new format */
 				type = ConvertOldCode(oldCode, oldCPU, &data, &extendData);
 			}
-		}
-		else
-		{
+		} else {
 #ifdef MESS
-			if(!MatchesCRCTable(crc))
+			if (!MatchesCRCTable(crc))
 				continue;
 #endif
 		}
 
-
-		if(TEST_FIELD(type, RemoveFromList))
-		{
+		if (TEST_FIELD(type, RemoveFromList)) {
 
 			HandleLocalCommandCheat(type, address, data, extendData, name, description);
-		}
-		else
-		{
-			if(TEST_FIELD(type, LinkEnable))
-			{
-				if(cheatListLength == 0)
-				{
+		} else {
+			if (TEST_FIELD(type, LinkEnable)) {
+				if (cheatListLength == 0) {
 					logerror("LoadCheatFile: first cheat found was link cheat; bailing\n");
 
 					goto bail;
 				}
 
-
 				entry = &cheatList[cheatListLength - 1];
-			}
-			else
-			{
+			} else {
 				/* go to the next cheat */
 				ResizeCheatList(cheatListLength + 1);
 
-
-				if(cheatListLength == 0)
-				{
+				if (cheatListLength == 0) {
 					logerror("LoadCheatFile: cheat list resize failed; bailing\n");
 
 					goto bail;
@@ -8573,24 +7808,21 @@ static void LoadCheatFile(char * fileName)
 				entry->name = CreateStringCopy(name);
 
 				/* copy the description if we got it */
-				if(argumentsMatched == 6)
-				{
+				if (argumentsMatched == 6) {
 					entry->comment = CreateStringCopy(description);
 				}
 
 				recordNames = 0;
 
-				if(	(EXTRACT_FIELD(type, LocationType) == kLocation_Custom) &&
-					(EXTRACT_FIELD(type, LocationParameter) == kCustomLocation_Select))
-				{
+				if ((EXTRACT_FIELD(type, LocationType) == kLocation_Custom) &&
+					(EXTRACT_FIELD(type, LocationParameter) == kCustomLocation_Select)) {
 					recordNames = 1;
 				}
 			}
 
 			ResizeCheatActionList(&cheatList[cheatListLength - 1], entry->actionListLength + 1);
 
-			if(entry->actionListLength == 0)
-			{
+			if (entry->actionListLength == 0) {
 				logerror("LoadCheatFile: action list resize failed; bailing\n");
 
 				goto bail;
@@ -8604,28 +7836,27 @@ static void LoadCheatFile(char * fileName)
 			action->originalDataField = data;
 			action->extendData = extendData;
 
-			if(recordNames)
-			{
+			if (recordNames) {
 				action->optionalName = CreateStringCopy(name);
 			}
 		}
 	}
 
-	bail:
+bail:
 
 	mame_fclose(theFile);
 }
 
 static void LoadCheatDatabase(void)
 {
-	char	buf[4096];
-	const char	* inTraverse;
-	char	* outTraverse;
-	char	* mainTraverse;
-	int		first = 1;
-	char	data;
+	char buf[4096];
+	const char* inTraverse;
+	char* outTraverse;
+	char* mainTraverse;
+	int first = 1;
+	char data;
 
-	if(!cheatfile)
+	if (!cheatfile)
 		cheatfile = "cheat.dat";
 
 	inTraverse = cheatfile;
@@ -8634,48 +7865,40 @@ static void LoadCheatDatabase(void)
 
 	buf[0] = 0;
 
-	do
-	{
+	do{
 		data = *inTraverse;
 
-		if(	(data == ';') ||
-			(data == 0))
-		{
+		if ((data == ';') ||
+			(data == 0)) {
 			*outTraverse++ = 0;
-			if(first)
+			if (first)
 				*mainTraverse++ = 0;
 
-			if(buf[0])
-			{
+			if (buf[0]) {
 				LoadCheatFile(buf);
 
 				outTraverse = buf;
 				buf[0] = 0;
 				first = 0;
 			}
-		}
-		else
-		{
+		} else {
 			*outTraverse++ = data;
-			if(first)
+			if (first)
 				*mainTraverse++ = data;
 		}
 
 		inTraverse++;
-	}
-	while(data);
+	}while (data);
 
 	UpdateAllCheatInfo();
 }
 
 static void DisposeCheatDatabase(void)
 {
-	int	i;
+	int i;
 
-	if(cheatList)
-	{
-		for(i = 0; i < cheatListLength; i++)
-		{
+	if (cheatList) {
+		for (i = 0; i < cheatListLength; i++) {
 			DisposeCheat(&cheatList[i]);
 		}
 
@@ -8686,59 +7909,55 @@ static void DisposeCheatDatabase(void)
 	}
 }
 
-static void SaveCheat(CheatEntry * entry)
+static void SaveCheat(CheatEntry* entry)
 {
-	mame_file * theFile;
-	UINT32	i;
-	char	buf[4096];
+	mame_file* theFile;
+	UINT32 i;
+	char buf[4096];
 
-	if(!entry || !entry->actionList)
+	if (!entry || !entry->actionList)
 		return;
 
 	theFile = mame_fopen(NULL, mainDatabaseName, FILETYPE_CHEAT, 1);
 
-	if(!theFile)
+	if (!theFile)
 		return;
 
 	mame_fseek(theFile, 0, SEEK_END);
 
-	for(i = 0; i < entry->actionListLength; i++)
-	{
-		CheatAction	* action = &entry->actionList[i];
-		char		* name = entry->name;
-		UINT32		type = action->type;
-		char		* bufTraverse = buf;
-		int			addressLength = 8;
+	for (i = 0; i < entry->actionListLength; i++) {
+		CheatAction* action = &entry->actionList[i];
+		char* name = entry->name;
+		UINT32 type = action->type;
+		char* bufTraverse = buf;
+		int addressLength = 8;
 
-		if(i != 0)
-		{
+		if (i != 0) {
 			SET_MASK_FIELD(type, LinkEnable);
 
-			if(entry->flags & kCheatFlag_Select)
-			{
+			if (entry->flags & kCheatFlag_Select) {
 				name = action->optionalName;
 			}
 		}
 
-		switch(EXTRACT_FIELD(type, LocationType))
-		{
-			case kLocation_Standard:
-			case kLocation_HandlerMemory:
-				addressLength = cpuInfoList[EXTRACT_FIELD(type, LocationParameter)].addressCharsNeeded;
-				break;
-
-			case kLocation_IndirectIndexed:
-				addressLength = cpuInfoList[(EXTRACT_FIELD(type, LocationParameter) >> 2) & 0x7].addressCharsNeeded;
-				break;
-
-			case kLocation_MemoryRegion:
-			{
-				int	idx = EXTRACT_FIELD(type, LocationParameter) + REGION_CPU1 - REGION_INVALID;
-
-				if(idx < kRegionListLength)
-					addressLength = regionInfoList[idx].addressCharsNeeded;
-			}
+		switch (EXTRACT_FIELD(type, LocationType)) {
+		case kLocation_Standard :
+		case kLocation_HandlerMemory :
+			addressLength = cpuInfoList[EXTRACT_FIELD(type, LocationParameter)].addressCharsNeeded;
 			break;
+
+		case kLocation_IndirectIndexed :
+			addressLength = cpuInfoList[(EXTRACT_FIELD(type, LocationParameter) >> 2) & 0x7].addressCharsNeeded;
+			break;
+
+		case kLocation_MemoryRegion :
+		{
+			int idx = EXTRACT_FIELD(type, LocationParameter) + REGION_CPU1 - REGION_INVALID;
+
+			if (idx < kRegionListLength)
+				addressLength = regionInfoList[idx].addressCharsNeeded;
+		}
+		break;
 		}
 
 #ifdef MESS
@@ -8747,16 +7966,13 @@ static void SaveCheat(CheatEntry * entry)
 		bufTraverse += sprintf(bufTraverse, ":%s:%.8X:%.*X:%.8X:%.8X", Machine->gamedrv->name, type, addressLength, action->address, action->originalDataField, action->extendData);
 #endif
 
-		if(name)
-		{
+		if (name) {
 			bufTraverse += sprintf(bufTraverse, ":%s", name);
 
-			if((i == 0) && (entry->comment))
+			if ((i == 0) && (entry->comment))
 				bufTraverse += sprintf(bufTraverse, ":%s", entry->comment);
-		}
-		else
-		{
-			if((i == 0) && (entry->comment))
+		} else {
+			if ((i == 0) && (entry->comment))
 				bufTraverse += sprintf(bufTraverse, ":(none):%s", entry->comment);
 		}
 
@@ -8772,28 +7988,25 @@ static void SaveCheat(CheatEntry * entry)
 
 static void DoAutoSaveCheats(void)
 {
-	int	i;
+	int i;
 
-	for(i = 0; i < cheatListLength; i++)
-	{
-		CheatEntry	* entry = &cheatList[i];
+	for (i = 0; i < cheatListLength; i++) {
+		CheatEntry* entry = &cheatList[i];
 
-		if(entry->flags & kCheatFlag_Dirty)
-		{
+		if (entry->flags & kCheatFlag_Dirty) {
 			SaveCheat(entry);
 		}
 	}
 }
 
-static void AddCheatFromResult(SearchInfo * search, SearchRegion * region, UINT32 address)
+static void AddCheatFromResult(SearchInfo* search, SearchRegion* region, UINT32 address)
 {
-	if(region->targetType == kRegionType_CPU)
-	{
-		CheatEntry	* entry = GetNewCheat();
-		CheatAction	* action = &entry->actionList[0];
-		char		tempString[1024];
-		int			tempStringLength;
-		UINT32		data = ReadSearchOperand(kSearchOperand_First, search, region, address);
+	if (region->targetType == kRegionType_CPU) {
+		CheatEntry* entry = GetNewCheat();
+		CheatAction* action = &entry->actionList[0];
+		char tempString[1024];
+		int tempStringLength;
+		UINT32 data = ReadSearchOperand(kSearchOperand_First, search, region, address);
 
 		tempStringLength = sprintf(tempString, "%.8X (%d) = %.*X", address, region->targetIdx, kSearchByteDigitsTable[search->bytes], data);
 
@@ -8811,24 +8024,20 @@ static void AddCheatFromResult(SearchInfo * search, SearchRegion * region, UINT3
 	}
 }
 
-static void AddCheatFromFirstResult(SearchInfo * search)
+static void AddCheatFromFirstResult(SearchInfo* search)
 {
-	int	i;
+	int i;
 
-	for(i = 0; i < search->regionListLength; i++)
-	{
-		SearchRegion	* region = &search->regionList[i];
+	for (i = 0; i < search->regionListLength; i++) {
+		SearchRegion* region = &search->regionList[i];
 
-		if(region->numResults)
-		{
-			UINT32	traverse;
+		if (region->numResults) {
+			UINT32 traverse;
 
-			for(traverse = 0; traverse < region->length; traverse++)
-			{
-				UINT32	address = region->address + traverse;
+			for (traverse = 0; traverse < region->length; traverse++) {
+				UINT32 address = region->address + traverse;
 
-				if(IsRegionOffsetValid(search, region, traverse))
-				{
+				if (IsRegionOffsetValid(search, region, traverse)) {
 					AddCheatFromResult(search, region, address);
 
 					return;
@@ -8838,34 +8047,31 @@ static void AddCheatFromFirstResult(SearchInfo * search)
 	}
 }
 
-static void AddWatchFromResult(SearchInfo * search, SearchRegion * region, UINT32 address)
+static void AddWatchFromResult(SearchInfo* search, SearchRegion* region, UINT32 address)
 {
-	if(region->targetType == kRegionType_CPU)
-	{
-		WatchInfo	* info = GetUnusedWatch();
+	if (region->targetType == kRegionType_CPU) {
+		WatchInfo* info = GetUnusedWatch();
 
-		info->address =			address;
-		info->cpu =				region->targetIdx;
-		info->numElements =		1;
-		info->elementBytes =	kWatchSizeConversionTable[search->bytes];
-		info->labelType =		kWatchLabel_None;
-		info->displayType =		kWatchDisplayType_Hex;
-		info->skip =			0;
-		info->elementsPerLine =	0;
-		info->addValue =		0;
+		info->address = address;
+		info->cpu = region->targetIdx;
+		info->numElements = 1;
+		info->elementBytes = kWatchSizeConversionTable[search->bytes];
+		info->labelType = kWatchLabel_None;
+		info->displayType = kWatchDisplayType_Hex;
+		info->skip = 0;
+		info->elementsPerLine = 0;
+		info->addValue = 0;
 
-		info->linkedCheat =		NULL;
+		info->linkedCheat = NULL;
 
-		info->label[0] =		0;
+		info->label[0] = 0;
 	}
 }
 
-static UINT32 SearchSignExtend(SearchInfo * search, UINT32 value)
+static UINT32 SearchSignExtend(SearchInfo* search, UINT32 value)
 {
-	if(search->sign)
-	{
-		if(value & kSearchByteSignBitTable[search->bytes])
-		{
+	if (search->sign) {
+		if (value & kSearchByteSignBitTable[search->bytes]) {
 			value |= ~kSearchByteUnsignedMaskTable[search->bytes];
 		}
 	}
@@ -8873,27 +8079,26 @@ static UINT32 SearchSignExtend(SearchInfo * search, UINT32 value)
 	return value;
 }
 
-static UINT32 ReadSearchOperand(UINT8 type, SearchInfo * search, SearchRegion * region, UINT32 address)
+static UINT32 ReadSearchOperand(UINT8 type, SearchInfo* search, SearchRegion* region, UINT32 address)
 {
-	UINT32	value = 0;
+	UINT32 value = 0;
 
-	switch(type)
-	{
-		case kSearchOperand_Current:
-			value = ReadRegionData(region, address - region->address, kSearchByteIncrementTable[search->bytes], search->swap);
-			break;
+	switch (type) {
+	case kSearchOperand_Current :
+		value = ReadRegionData(region, address - region->address, kSearchByteIncrementTable[search->bytes], search->swap);
+		break;
 
-		case kSearchOperand_Previous:
-			value = DoMemoryRead(region->last, address - region->address, kSearchByteIncrementTable[search->bytes], search->swap, NULL);
-			break;
+	case kSearchOperand_Previous :
+		value = DoMemoryRead(region->last, address - region->address, kSearchByteIncrementTable[search->bytes], search->swap, NULL);
+		break;
 
-		case kSearchOperand_First:
-			value = DoMemoryRead(region->first, address - region->address, kSearchByteIncrementTable[search->bytes], search->swap, NULL);
-			break;
+	case kSearchOperand_First :
+		value = DoMemoryRead(region->first, address - region->address, kSearchByteIncrementTable[search->bytes], search->swap, NULL);
+		break;
 
-		case kSearchOperand_Value:
-			value = search->value;
-			break;
+	case kSearchOperand_Value :
+		value = search->value;
+		break;
 	}
 
 	value = SearchSignExtend(search, value);
@@ -8901,30 +8106,29 @@ static UINT32 ReadSearchOperand(UINT8 type, SearchInfo * search, SearchRegion * 
 	return value;
 }
 
-static UINT32 ReadSearchOperandBit(UINT8 type, SearchInfo * search, SearchRegion * region, UINT32 address)
+static UINT32 ReadSearchOperandBit(UINT8 type, SearchInfo* search, SearchRegion* region, UINT32 address)
 {
-	UINT32	value = 0;
+	UINT32 value = 0;
 
-	switch(type)
-	{
-		case kSearchOperand_Current:
-			value = ReadRegionData(region, address - region->address, kSearchByteIncrementTable[search->bytes], search->swap);
-			break;
+	switch (type) {
+	case kSearchOperand_Current :
+		value = ReadRegionData(region, address - region->address, kSearchByteIncrementTable[search->bytes], search->swap);
+		break;
 
-		case kSearchOperand_Previous:
-			value = DoMemoryRead(region->last, address - region->address, kSearchByteIncrementTable[search->bytes], search->swap, NULL);
-			break;
+	case kSearchOperand_Previous :
+		value = DoMemoryRead(region->last, address - region->address, kSearchByteIncrementTable[search->bytes], search->swap, NULL);
+		break;
 
-		case kSearchOperand_First:
-			value = DoMemoryRead(region->first, address - region->address, kSearchByteIncrementTable[search->bytes], search->swap, NULL);
-			break;
+	case kSearchOperand_First :
+		value = DoMemoryRead(region->first, address - region->address, kSearchByteIncrementTable[search->bytes], search->swap, NULL);
+		break;
 
-		case kSearchOperand_Value:
-			if(search->value)
-				value = 0xFFFFFFFF;
-			else
-				value = 0x00000000;
-			break;
+	case kSearchOperand_Value :
+		if (search->value)
+			value = 0xFFFFFFFF;
+		else
+			value = 0x00000000;
+		break;
 	}
 
 	value = SearchSignExtend(search, value);
@@ -8932,177 +8136,167 @@ static UINT32 ReadSearchOperandBit(UINT8 type, SearchInfo * search, SearchRegion
 	return value;
 }
 
-static UINT8 DoSearchComparison(SearchInfo * search, UINT32 lhs, UINT32 rhs)
+static UINT8 DoSearchComparison(SearchInfo* search, UINT32 lhs, UINT32 rhs)
 {
-	INT32	svalue;
+	INT32 svalue;
 
-	if(search->sign)
-	{
-		INT32	slhs, srhs;
+	if (search->sign) {
+		INT32 slhs, srhs;
 
 		slhs = lhs;
 		srhs = rhs;
 
-		switch(search->comparison)
-		{
-			case kSearchComparison_LessThan:
-				return slhs < srhs;
+		switch (search->comparison) {
+		case kSearchComparison_LessThan :
+			return slhs < srhs;
 
-			case kSearchComparison_GreaterThan:
-				return slhs > srhs;
+		case kSearchComparison_GreaterThan :
+			return slhs > srhs;
 
-			case kSearchComparison_EqualTo:
-				return slhs == srhs;
+		case kSearchComparison_EqualTo :
+			return slhs == srhs;
 
-			case kSearchComparison_LessThanOrEqualTo:
-				return slhs <= srhs;
+		case kSearchComparison_LessThanOrEqualTo :
+			return slhs <= srhs;
 
-			case kSearchComparison_GreaterThanOrEqualTo:
-				return slhs >= srhs;
+		case kSearchComparison_GreaterThanOrEqualTo :
+			return slhs >= srhs;
 
-			case kSearchComparison_NotEqual:
-				return slhs != srhs;
+		case kSearchComparison_NotEqual :
+			return slhs != srhs;
 
-			case kSearchComparison_IncreasedBy:
-				svalue = search->value;
-				if(search->value & kSearchByteSignBitTable[search->bytes])
-					svalue |= ~kSearchByteUnsignedMaskTable[search->bytes];
+		case kSearchComparison_IncreasedBy :
+			svalue = search->value;
+			if (search->value & kSearchByteSignBitTable[search->bytes])
+				svalue |= ~kSearchByteUnsignedMaskTable[search->bytes];
 
-				return slhs == (srhs + svalue);
+			return slhs == (srhs + svalue);
 
-			case kSearchComparison_NearTo:
-				return (slhs == srhs) || ((slhs + 1) == srhs);
+		case kSearchComparison_NearTo :
+			return (slhs == srhs) || ((slhs + 1) == srhs);
 		}
-	}
-	else
-	{
-		switch(search->comparison)
-		{
-			case kSearchComparison_LessThan:
-				return lhs < rhs;
+	} else {
+		switch (search->comparison) {
+		case kSearchComparison_LessThan :
+			return lhs < rhs;
 
-			case kSearchComparison_GreaterThan:
-				return lhs > rhs;
+		case kSearchComparison_GreaterThan :
+			return lhs > rhs;
 
-			case kSearchComparison_EqualTo:
-				return lhs == rhs;
+		case kSearchComparison_EqualTo :
+			return lhs == rhs;
 
-			case kSearchComparison_LessThanOrEqualTo:
-				return lhs <= rhs;
+		case kSearchComparison_LessThanOrEqualTo :
+			return lhs <= rhs;
 
-			case kSearchComparison_GreaterThanOrEqualTo:
-				return lhs >= rhs;
+		case kSearchComparison_GreaterThanOrEqualTo :
+			return lhs >= rhs;
 
-			case kSearchComparison_NotEqual:
-				return lhs != rhs;
+		case kSearchComparison_NotEqual :
+			return lhs != rhs;
 
-			case kSearchComparison_IncreasedBy:
-				svalue = search->value;
-				if(search->value & kSearchByteSignBitTable[search->bytes])
-					svalue |= ~kSearchByteUnsignedMaskTable[search->bytes];
+		case kSearchComparison_IncreasedBy :
+			svalue = search->value;
+			if (search->value & kSearchByteSignBitTable[search->bytes])
+				svalue |= ~kSearchByteUnsignedMaskTable[search->bytes];
 
-				return lhs == (rhs + svalue);
+			return lhs == (rhs + svalue);
 
-			case kSearchComparison_NearTo:
-				return (lhs == rhs) || ((lhs + 1) == rhs);
+		case kSearchComparison_NearTo :
+			return (lhs == rhs) || ((lhs + 1) == rhs);
 		}
 	}
 
 	return 0;
 }
 
-static UINT32 DoSearchComparisonBit(SearchInfo * search, UINT32 lhs, UINT32 rhs)
+static UINT32 DoSearchComparisonBit(SearchInfo* search, UINT32 lhs, UINT32 rhs)
 {
-	switch(search->comparison)
-	{
-		case kSearchComparison_LessThan:
-		case kSearchComparison_NotEqual:
-		case kSearchComparison_GreaterThan:
-		case kSearchComparison_LessThanOrEqualTo:
-		case kSearchComparison_GreaterThanOrEqualTo:
-		case kSearchComparison_IncreasedBy:
-			return lhs ^ rhs;
+	switch (search->comparison) {
+	case kSearchComparison_LessThan :
+	case kSearchComparison_NotEqual :
+	case kSearchComparison_GreaterThan :
+	case kSearchComparison_LessThanOrEqualTo :
+	case kSearchComparison_GreaterThanOrEqualTo :
+	case kSearchComparison_IncreasedBy :
+		return lhs ^ rhs;
 
-		case kSearchComparison_EqualTo:
-		case kSearchComparison_NearTo:
-			return ~(lhs ^ rhs);
+	case kSearchComparison_EqualTo :
+	case kSearchComparison_NearTo :
+		return ~(lhs ^ rhs);
 	}
 
 	return 0;
 }
 
-
-static UINT8 IsRegionOffsetValidBit(SearchInfo * search, SearchRegion * region, UINT32 offset)
+static UINT8 IsRegionOffsetValidBit(SearchInfo* search, SearchRegion* region, UINT32 offset)
 {
-	switch(kSearchByteStep[search->bytes])
-	{
-		case 1:
-			return *((UINT8  *)&region->status[offset]) != 0;
-			break;
+	switch (kSearchByteStep[search->bytes]) {
+	case 1 :
+		return *((UINT8*)&region->status[offset]) != 0;
+		break;
 
-		case 2:
-			return *((UINT16 *)&region->status[offset]) != 0;
-			break;
+	case 2 :
+		return *((UINT16*)&region->status[offset]) != 0;
+		break;
 
-		case 3:
-			return ((*((UINT16 *)&region->status[offset]) != 0) | (*((UINT8 *)&region->status[offset+2]) != 0));
-			break;
+	case 3 :
+		return (*((UINT16*)&region->status[offset]) != 0) | (*((UINT8*)&region->status[offset + 2]) != 0);
+		break;
 
-		case 4:
-			return *((UINT32 *)&region->status[offset]) != 0;
-			break;
+	case 4 :
+		return *((UINT32*)&region->status[offset]) != 0;
+		break;
 	}
 
 	return 0;
 }
 
-static void InvalidateRegionOffset(SearchInfo * search, SearchRegion * region, UINT32 offset)
+static void InvalidateRegionOffset(SearchInfo* search, SearchRegion* region, UINT32 offset)
 {
-	switch(kSearchByteStep[search->bytes])
-	{
-		case 1:
-			*((UINT8  *)&region->status[offset]) = 0;
-			break;
+	switch (kSearchByteStep[search->bytes]) {
+	case 1 :
+		*((UINT8*)&region->status[offset]) = 0;
+		break;
 
-		case 2:
-			*((UINT16 *)&region->status[offset]) = 0;
-			break;
+	case 2 :
+		*((UINT16*)&region->status[offset]) = 0;
+		break;
 
-		case 3:
-			*((UINT16 *)&region->status[offset]) = 0;
-			*((UINT8  *)&region->status[offset+2]) = 0;
-			break;
+	case 3 :
+		*((UINT16*)&region->status[offset]) = 0;
+		*((UINT8*)&region->status[offset + 2]) = 0;
+		break;
 
-		case 4:
-			*((UINT32 *)&region->status[offset]) = 0;
-			break;
+	case 4 :
+		*((UINT32*)&region->status[offset]) = 0;
+		break;
 	}
 }
 
-static void InvalidateRegionOffsetBit(SearchInfo * search, SearchRegion * region, UINT32 offset, UINT32 invalidate)
+static void InvalidateRegionOffsetBit(SearchInfo* search, SearchRegion* region, UINT32 offset, UINT32 invalidate)
 {
-	switch(kSearchByteStep[search->bytes])
-	{
-		case 1:
-			*((UINT8  *)&region->status[offset]) &= ~invalidate;
-			break;
+	switch (kSearchByteStep[search->bytes]) {
+	case 1 :
+		*((UINT8*)&region->status[offset]) &= ~invalidate;
+		break;
 
-		case 2:
-			*((UINT16 *)&region->status[offset]) &= ~invalidate;
-			break;
+	case 2 :
+		*((UINT16*)&region->status[offset]) &= ~invalidate;
+		break;
 
-		case 3:
-			*((UINT16 *)&region->status[offset]) &= ~invalidate;
-			*((UINT8  *)&region->status[offset+2]) &= ~invalidate;
-			break;
+	case 3 :
+		*((UINT16*)&region->status[offset]) &= ~invalidate;
+		*((UINT8*)&region->status[offset + 2]) &= ~invalidate;
+		break;
 
-		case 4:
-			*((UINT32 *)&region->status[offset]) &= ~invalidate;
-			break;
+	case 4 :
+		*((UINT32*)&region->status[offset]) &= ~invalidate;
+		break;
 	}
 }
 
-static void InvalidateEntireRegion(SearchInfo * search, SearchRegion * region)
+static void InvalidateEntireRegion(SearchInfo* search, SearchRegion* region)
 {
 	memset(region->status, 0, region->length);
 
@@ -9110,18 +8304,16 @@ static void InvalidateEntireRegion(SearchInfo * search, SearchRegion * region)
 	region->numResults = 0;
 }
 
-static void InitializeNewSearch(SearchInfo * search)
+static void InitializeNewSearch(SearchInfo* search)
 {
-	int	i;
+	int i;
 
 	search->numResults = 0;
 
-	for(i = 0; i < search->regionListLength; i++)
-	{
-		SearchRegion	* region = &search->regionList[i];
+	for (i = 0; i < search->regionListLength; i++) {
+		SearchRegion* region = &search->regionList[i];
 
-		if(region->flags & kRegionFlag_Enabled)
-		{
+		if (region->flags & kRegionFlag_Enabled) {
 			region->numResults = 0;
 
 			memset(region->status, 0xFF, region->length);
@@ -9133,53 +8325,46 @@ static void InitializeNewSearch(SearchInfo * search)
 	}
 }
 
-static void UpdateSearch(SearchInfo * search)
+static void UpdateSearch(SearchInfo* search)
 {
-	int	i;
+	int i;
 
-	for(i = 0; i < search->regionListLength; i++)
-	{
-		SearchRegion	* region = &search->regionList[i];
+	for (i = 0; i < search->regionListLength; i++) {
+		SearchRegion* region = &search->regionList[i];
 
-		if(region->flags & kRegionFlag_Enabled)
-		{
+		if (region->flags & kRegionFlag_Enabled) {
 			FillBufferFromRegion(region, region->last);
 		}
 	}
 }
 
-static void DoSearch(SearchInfo * search)
+static void DoSearch(SearchInfo* search)
 {
-	int	i, j;
+	int i, j;
 
 	search->numResults = 0;
 
-	if(search->bytes == kSearchSize_1Bit)
-	{
-		for(i = 0; i < search->regionListLength; i++)
-		{
-			SearchRegion	* region = &search->regionList[i];
-			UINT32			lastAddress = region->length - kSearchByteIncrementTable[search->bytes] + 1;
-			UINT32			increment = kSearchByteStep[search->bytes];
+	if (search->bytes == kSearchSize_1Bit) {
+		for (i = 0; i < search->regionListLength; i++) {
+			SearchRegion* region = &search->regionList[i];
+			UINT32 lastAddress = region->length - kSearchByteIncrementTable[search->bytes] + 1;
+			UINT32 increment = kSearchByteStep[search->bytes];
 
 			region->numResults = 0;
 
-			if(	(region->length < kSearchByteIncrementTable[search->bytes]) ||
-				!region->flags & kRegionFlag_Enabled)
-			{
+			if ((region->length < kSearchByteIncrementTable[search->bytes]) ||
+				!region->flags & kRegionFlag_Enabled) {
 				continue;
 			}
 
-			for(j = 0; j < lastAddress; j += increment)
-			{
-				UINT32	address;
-				UINT32	lhs, rhs;
+			for (j = 0; j < lastAddress; j += increment) {
+				UINT32 address;
+				UINT32 lhs, rhs;
 
 				address = region->address + j;
 
-				if(IsRegionOffsetValidBit(search, region, j))
-				{
-					UINT32	validBits;
+				if (IsRegionOffsetValidBit(search, region, j)) {
+					UINT32 validBits;
 
 					lhs = ReadSearchOperandBit(search->lhs, search, region, address);
 					rhs = ReadSearchOperandBit(search->rhs, search, region, address);
@@ -9188,49 +8373,39 @@ static void DoSearch(SearchInfo * search)
 
 					InvalidateRegionOffsetBit(search, region, j, ~validBits);
 
-					if(IsRegionOffsetValidBit(search, region, j))
-					{
+					if (IsRegionOffsetValidBit(search, region, j)) {
 						search->numResults++;
 						region->numResults++;
 					}
 				}
 			}
 		}
-	}
-	else
-	{
-		for(i = 0; i < search->regionListLength; i++)
-		{
-			SearchRegion	* region = &search->regionList[i];
-			UINT32			lastAddress = region->length - kSearchByteIncrementTable[search->bytes] + 1;
-			UINT32			increment = kSearchByteStep[search->bytes];
+	} else {
+		for (i = 0; i < search->regionListLength; i++) {
+			SearchRegion* region = &search->regionList[i];
+			UINT32 lastAddress = region->length - kSearchByteIncrementTable[search->bytes] + 1;
+			UINT32 increment = kSearchByteStep[search->bytes];
 
 			region->numResults = 0;
 
-			if(	(region->length < kSearchByteIncrementTable[search->bytes]) ||
-				!region->flags & kRegionFlag_Enabled)
-			{
+			if ((region->length < kSearchByteIncrementTable[search->bytes]) ||
+				!region->flags & kRegionFlag_Enabled) {
 				continue;
 			}
 
-			for(j = 0; j < lastAddress; j += increment)
-			{
-				UINT32	address;
-				UINT32	lhs, rhs;
+			for (j = 0; j < lastAddress; j += increment) {
+				UINT32 address;
+				UINT32 lhs, rhs;
 
 				address = region->address + j;
 
-				if(IsRegionOffsetValid(search, region, j))
-				{
+				if (IsRegionOffsetValid(search, region, j)) {
 					lhs = ReadSearchOperand(search->lhs, search, region, address);
 					rhs = ReadSearchOperand(search->rhs, search, region, address);
 
-					if(!DoSearchComparison(search, lhs, rhs))
-					{
+					if (!DoSearchComparison(search, lhs, rhs)) {
 						InvalidateRegionOffset(search, region, j);
-					}
-					else
-					{
+					} else {
 						search->numResults++;
 						region->numResults++;
 					}
@@ -9240,21 +8415,18 @@ static void DoSearch(SearchInfo * search)
 	}
 }
 
-static UINT8 ** LookupHandlerMemory(UINT8 cpu, UINT32 address, UINT32 * outRelativeAddress)
+static UINT8** LookupHandlerMemory(UINT8 cpu, UINT32 address, UINT32* outRelativeAddress)
 {
-	const address_map	* map = memory_get_map(cpu, ADDRESS_SPACE_PROGRAM);
+	const address_map* map = memory_get_map(cpu, ADDRESS_SPACE_PROGRAM);
 
-	while(!IS_AMENTRY_END(map))
-	{
-		if(!IS_AMENTRY_EXTENDED(map) && map->write.handler)
-		{
-			if(	(address >= map->start) &&
-				(address <= map->end))
-			{
-				if(outRelativeAddress)
+	while (!IS_AMENTRY_END(map)) {
+		if (!IS_AMENTRY_EXTENDED(map) && map->write.handler) {
+			if ((address >= map->start) &&
+				(address <= map->end)) {
+				if (outRelativeAddress)
 					*outRelativeAddress = address - map->start;
 
-				return (UINT8 **)map->base;
+				return (UINT8**)map->base;
 			}
 		}
 
@@ -9266,97 +8438,83 @@ static UINT8 ** LookupHandlerMemory(UINT8 cpu, UINT32 address, UINT32 * outRelat
 
 static UINT32 DoCPURead(UINT8 cpu, UINT32 address, UINT8 bytes, UINT8 swap)
 {
-	switch(bytes)
-	{
-		case 1:
-				return	(cpunum_read_byte(cpu, address + 0) <<  0);
+	switch (bytes) {
+	case 1 :
+		return cpunum_read_byte(cpu, address + 0) << 0;
 
-		case 2:
-			if(swap)
-			{
-				return	(cpunum_read_byte(cpu, address + 0) <<  0) |
-						(cpunum_read_byte(cpu, address + 1) <<  8);
-			}
-			else
-			{
-				return	(cpunum_read_byte(cpu, address + 0) <<  8) |
-						(cpunum_read_byte(cpu, address + 1) <<  0);
-			}
-			break;
+	case 2 :
+		if (swap) {
+			return (cpunum_read_byte(cpu, address + 0) << 0) |
+				(cpunum_read_byte(cpu, address + 1) << 8);
+		} else {
+			return (cpunum_read_byte(cpu, address + 0) << 8) |
+				(cpunum_read_byte(cpu, address + 1) << 0);
+		}
+		break;
 
-		case 3:
-			if(swap)
-			{
-				return	(cpunum_read_byte(cpu, address + 0) <<  0) |
-						(cpunum_read_byte(cpu, address + 1) <<  8) |
-						(cpunum_read_byte(cpu, address + 2) << 16);
-			}
-			else
-			{
-				return	(cpunum_read_byte(cpu, address + 0) << 16) |
-						(cpunum_read_byte(cpu, address + 1) <<  8) |
-						(cpunum_read_byte(cpu, address + 2) <<  0);
-			}
-			break;
+	case 3 :
+		if (swap) {
+			return (cpunum_read_byte(cpu, address + 0) << 0) |
+				(cpunum_read_byte(cpu, address + 1) << 8) |
+				(cpunum_read_byte(cpu, address + 2) << 16);
+		} else {
+			return (cpunum_read_byte(cpu, address + 0) << 16) |
+				(cpunum_read_byte(cpu, address + 1) << 8) |
+				(cpunum_read_byte(cpu, address + 2) << 0);
+		}
+		break;
 
-		case 4:
-			if(swap)
-			{
-				return	(cpunum_read_byte(cpu, address + 0) <<  0) |
-						(cpunum_read_byte(cpu, address + 1) <<  8) |
-						(cpunum_read_byte(cpu, address + 2) << 16) |
-						(cpunum_read_byte(cpu, address + 3) << 24);
-			}
-			else
-			{
-				return	(cpunum_read_byte(cpu, address + 0) << 24) |
-						(cpunum_read_byte(cpu, address + 1) << 16) |
-						(cpunum_read_byte(cpu, address + 2) <<  8) |
-						(cpunum_read_byte(cpu, address + 3) <<  0);
-			}
-			break;
+	case 4 :
+		if (swap) {
+			return (cpunum_read_byte(cpu, address + 0) << 0) |
+				(cpunum_read_byte(cpu, address + 1) << 8) |
+				(cpunum_read_byte(cpu, address + 2) << 16) |
+				(cpunum_read_byte(cpu, address + 3) << 24);
+		} else {
+			return (cpunum_read_byte(cpu, address + 0) << 24) |
+				(cpunum_read_byte(cpu, address + 1) << 16) |
+				(cpunum_read_byte(cpu, address + 2) << 8) |
+				(cpunum_read_byte(cpu, address + 3) << 0);
+		}
+		break;
 	}
 
 	return 0;
 }
 
-static UINT32 DoMemoryRead(UINT8 * buf, UINT32 address, UINT8 bytes, UINT8 swap, CPUInfo * info)
+static UINT32 DoMemoryRead(UINT8* buf, UINT32 address, UINT8 bytes, UINT8 swap, CPUInfo* info)
 {
-	UINT32	data = 0;
+	UINT32 data = 0;
 
-	if(!info)
-	{
-		switch(bytes)
-		{
-			case 1:
-				data = buf[address];
-				break;
+	if (!info) {
+		switch (bytes) {
+		case 1 :
+			data = buf[address];
+			break;
 
-			case 2:
-				data = *((UINT16 *)&buf[address]);
+		case 2 :
+			data = *((UINT16*)&buf[address]);
 
-				if(swap)
-				{
-					data =	((data >> 8) & 0x00FF) |
-							((data << 8) & 0xFF00);
-				}
-				break;
+			if (swap) {
+				data = ((data >> 8) & 0x00FF) |
+					((data << 8) & 0xFF00);
+			}
+			break;
 
-			case 4:
-				data = *((UINT32 *)&buf[address]);
+		case 4 :
+			data = *((UINT32*)&buf[address]);
 
-				if(swap)
-				{
-					data =	((data >> 24) & 0x000000FF) |
-							((data >>  8) & 0x0000FF00) |
-							((data <<  8) & 0x00FF0000) |
-							((data << 24) & 0xFF000000);
-				}
-				break;
+			if (swap) {
+				data = ((data >> 24) & 0x000000FF) |
+					((data >> 8) & 0x0000FF00) |
+					((data << 8) & 0x00FF0000) |
+					((data << 24) & 0xFF000000);
+			}
+			break;
 
-			default:
-				info = &rawCPUInfo;
-				goto generic;
+		default :
+			info = &rawCPUInfo;
+			goto generic;
 		}
 
 		return data;
@@ -9364,18 +8522,15 @@ static UINT32 DoMemoryRead(UINT8 * buf, UINT32 address, UINT8 bytes, UINT8 swap,
 
 generic:
 
-	if(swap)
-	{
-		UINT32	i;
+	if (swap) {
+		UINT32 i;
 
-		for(i = 0; i < bytes; i++)
+		for (i = 0; i < bytes; i++)
 			data |= buf[SwapAddress(address + i, bytes, info)] << (i * 8);
-	}
-	else
-	{
-		UINT32	i;
+	} else {
+		UINT32 i;
 
-		for(i = 0; i < bytes; i++)
+		for (i = 0; i < bytes; i++)
 			data |= buf[SwapAddress(address + i, bytes, info)] << ((bytes - i - 1) * 8);
 	}
 
@@ -9384,98 +8539,84 @@ generic:
 
 static void DoCPUWrite(UINT32 data, UINT8 cpu, UINT32 address, UINT8 bytes, UINT8 swap)
 {
-	switch(bytes)
-	{
-		case 1:
-				cpunum_write_byte(cpu, address + 0, data & 0xFF);
-			break;
+	switch (bytes) {
+	case 1 :
+		cpunum_write_byte(cpu, address + 0, data & 0xFF);
+		break;
 
-		case 2:
-			if(swap)
-			{
-				cpunum_write_byte(cpu, address + 0, (data >> 0) & 0xFF);
-				cpunum_write_byte(cpu, address + 1, (data >> 8) & 0xFF);
-			}
-			else
-			{
-				cpunum_write_byte(cpu, address + 0, (data >> 8) & 0xFF);
-				cpunum_write_byte(cpu, address + 1, (data >> 0) & 0xFF);
-			}
-			break;
+	case 2 :
+		if (swap) {
+			cpunum_write_byte(cpu, address + 0, (data >> 0) & 0xFF);
+			cpunum_write_byte(cpu, address + 1, (data >> 8) & 0xFF);
+		} else {
+			cpunum_write_byte(cpu, address + 0, (data >> 8) & 0xFF);
+			cpunum_write_byte(cpu, address + 1, (data >> 0) & 0xFF);
+		}
+		break;
 
-		case 3:
-			if(swap)
-			{
-				cpunum_write_byte(cpu, address + 0, (data >>  0) & 0xFF);
-				cpunum_write_byte(cpu, address + 1, (data >>  8) & 0xFF);
-				cpunum_write_byte(cpu, address + 2, (data >> 16) & 0xFF);
-			}
-			else
-			{
-				cpunum_write_byte(cpu, address + 0, (data >> 16) & 0xFF);
-				cpunum_write_byte(cpu, address + 1, (data >>  8) & 0xFF);
-				cpunum_write_byte(cpu, address + 2, (data >>  0) & 0xFF);
-			}
-			break;
+	case 3 :
+		if (swap) {
+			cpunum_write_byte(cpu, address + 0, (data >> 0) & 0xFF);
+			cpunum_write_byte(cpu, address + 1, (data >> 8) & 0xFF);
+			cpunum_write_byte(cpu, address + 2, (data >> 16) & 0xFF);
+		} else {
+			cpunum_write_byte(cpu, address + 0, (data >> 16) & 0xFF);
+			cpunum_write_byte(cpu, address + 1, (data >> 8) & 0xFF);
+			cpunum_write_byte(cpu, address + 2, (data >> 0) & 0xFF);
+		}
+		break;
 
-		case 4:
-			if(swap)
-			{
-				cpunum_write_byte(cpu, address + 0, (data >>  0) & 0xFF);
-				cpunum_write_byte(cpu, address + 1, (data >>  8) & 0xFF);
-				cpunum_write_byte(cpu, address + 2, (data >> 16) & 0xFF);
-				cpunum_write_byte(cpu, address + 3, (data >> 24) & 0xFF);
-			}
-			else
-			{
-				cpunum_write_byte(cpu, address + 0, (data >> 24) & 0xFF);
-				cpunum_write_byte(cpu, address + 1, (data >> 16) & 0xFF);
-				cpunum_write_byte(cpu, address + 2, (data >>  8) & 0xFF);
-				cpunum_write_byte(cpu, address + 3, (data >>  0) & 0xFF);
-			}
-			break;
+	case 4 :
+		if (swap) {
+			cpunum_write_byte(cpu, address + 0, (data >> 0) & 0xFF);
+			cpunum_write_byte(cpu, address + 1, (data >> 8) & 0xFF);
+			cpunum_write_byte(cpu, address + 2, (data >> 16) & 0xFF);
+			cpunum_write_byte(cpu, address + 3, (data >> 24) & 0xFF);
+		} else {
+			cpunum_write_byte(cpu, address + 0, (data >> 24) & 0xFF);
+			cpunum_write_byte(cpu, address + 1, (data >> 16) & 0xFF);
+			cpunum_write_byte(cpu, address + 2, (data >> 8) & 0xFF);
+			cpunum_write_byte(cpu, address + 3, (data >> 0) & 0xFF);
+		}
+		break;
 
-		default:
-			logerror("DoCPUWrite: bad size (%d)\n", bytes);
-			break;
+	default :
+		logerror("DoCPUWrite: bad size (%d)\n", bytes);
+		break;
 	}
 }
 
-static void DoMemoryWrite(UINT32 data, UINT8 * buf, UINT32 address, UINT8 bytes, UINT8 swap, CPUInfo * info)
+static void DoMemoryWrite(UINT32 data, UINT8* buf, UINT32 address, UINT8 bytes, UINT8 swap, CPUInfo* info)
 {
-	if(!info)
-	{
-		switch(bytes)
-		{
-			case 1:
-				buf[address] = data;
-				break;
+	if (!info) {
+		switch (bytes) {
+		case 1 :
+			buf[address] = data;
+			break;
 
-			case 2:
-				if(swap)
-				{
-					data =	((data >> 8) & 0x00FF) |
-							((data << 8) & 0xFF00);
-				}
+		case 2 :
+			if (swap) {
+				data = ((data >> 8) & 0x00FF) |
+					((data << 8) & 0xFF00);
+			}
 
-				*((UINT16 *)&buf[address]) = data;
-				break;
+			*((UINT16*)&buf[address]) = data;
+			break;
 
-			case 4:
-				if(swap)
-				{
-					data =	((data >> 24) & 0x000000FF) |
-							((data >>  8) & 0x0000FF00) |
-							((data <<  8) & 0x00FF0000) |
-							((data << 24) & 0xFF000000);
-				}
+		case 4 :
+			if (swap) {
+				data = ((data >> 24) & 0x000000FF) |
+					((data >> 8) & 0x0000FF00) |
+					((data << 8) & 0x00FF0000) |
+					((data << 24) & 0xFF000000);
+			}
 
-				*((UINT32 *)&buf[address]) = data;
-				break;
+			*((UINT32*)&buf[address]) = data;
+			break;
 
-			default:
-				info = &rawCPUInfo;
-				goto generic;
+		default :
+			info = &rawCPUInfo;
+			goto generic;
 		}
 
 		return;
@@ -9483,18 +8624,15 @@ static void DoMemoryWrite(UINT32 data, UINT8 * buf, UINT32 address, UINT8 bytes,
 
 generic:
 
-	if(swap)
-	{
-		UINT32	i;
+	if (swap) {
+		UINT32 i;
 
-		for(i = 0; i < bytes; i++)
+		for (i = 0; i < bytes; i++)
 			buf[SwapAddress(address + i, bytes, info)] = data >> (i * 8);
-	}
-	else
-	{
-		UINT32	i;
+	} else {
+		UINT32 i;
 
-		for(i = 0; i < bytes; i++)
+		for (i = 0; i < bytes; i++)
 			buf[SwapAddress(address + i, bytes, info)] = data >> ((bytes - i - 1) * 8);
 	}
 }
@@ -9506,292 +8644,274 @@ static UINT8 CPUNeedsSwap(UINT8 cpu)
 
 static UINT8 RegionNeedsSwap(UINT8 region)
 {
-	CPUInfo	* temp = GetRegionCPUInfo(region);
+	CPUInfo* temp = GetRegionCPUInfo(region);
 
-	if(temp)
+	if (temp)
 		return temp->endianness ^ 1;
 
 	return 0;
 }
 
-static CPUInfo * GetCPUInfo(UINT8 cpu)
+static CPUInfo* GetCPUInfo(UINT8 cpu)
 {
 	return &cpuInfoList[cpu];
 }
 
-static CPUInfo * GetRegionCPUInfo(UINT8 region)
+static CPUInfo* GetRegionCPUInfo(UINT8 region)
 {
-	if(	(region >= REGION_INVALID) &&
+	if ((region >= REGION_INVALID) &&
 		(region < REGION_MAX))
 		return &regionInfoList[region - REGION_INVALID];
 
 	return NULL;
 }
 
-static UINT32 SwapAddress(UINT32 address, UINT8 dataSize, CPUInfo * info)
+static UINT32 SwapAddress(UINT32 address, UINT8 dataSize, CPUInfo* info)
 {
-	switch(info->dataBits)
-	{
-		case 16:
-			if(info->endianness == CPU_IS_BE)
-				return BYTE_XOR_BE(address);
-			else
-				return BYTE_XOR_LE(address);
+	switch (info->dataBits) {
+	case 16 :
+		if (info->endianness == CPU_IS_BE)
+			return BYTE_XOR_BE(address);
+		else
+			return BYTE_XOR_LE(address);
 
-		case 32:
-			if(info->endianness == CPU_IS_BE)
-				return BYTE4_XOR_BE(address);
-			else
-				return BYTE4_XOR_LE(address);
+	case 32 :
+		if (info->endianness == CPU_IS_BE)
+			return BYTE4_XOR_BE(address);
+		else
+			return BYTE4_XOR_LE(address);
 	}
 
 	return address;
 }
 
-static UINT32 ReadData(CheatAction * action)
+static UINT32 ReadData(CheatAction* action)
 {
-	UINT8	parameter = EXTRACT_FIELD(action->type, LocationParameter);
-	UINT8	bytes = EXTRACT_FIELD(action->type, BytesUsed) + 1;
-	UINT8	swapBytes = EXTRACT_FIELD(action->type, Endianness);
+	UINT8 parameter = EXTRACT_FIELD(action->type, LocationParameter);
+	UINT8 bytes = EXTRACT_FIELD(action->type, BytesUsed) + 1;
+	UINT8 swapBytes = EXTRACT_FIELD(action->type, Endianness);
 
-	switch(EXTRACT_FIELD(action->type, LocationType))
+	switch (EXTRACT_FIELD(action->type, LocationType)) {
+	case kLocation_Standard :
 	{
-		case kLocation_Standard:
-		{
-			return DoCPURead(parameter, action->address, bytes, CPUNeedsSwap(parameter) ^ swapBytes);
-		}
-		break;
+		return DoCPURead(parameter, action->address, bytes, CPUNeedsSwap(parameter) ^ swapBytes);
+	}
+	break;
 
-		case kLocation_MemoryRegion:
-		{
-			int		region = REGION_CPU1 + parameter;
-			UINT8	* buf = memory_region(region);
+	case kLocation_MemoryRegion :
+	{
+		int region = REGION_CPU1 + parameter;
+		UINT8* buf = memory_region(region);
 
-			if(buf)
-			{
-				if(IsAddressInRange(action, memory_region_length(region)))
-				{
-					return DoMemoryRead(buf, action->address, bytes, RegionNeedsSwap(region) ^ swapBytes, GetRegionCPUInfo(region));
-				}
+		if (buf) {
+			if (IsAddressInRange(action, memory_region_length(region))) {
+				return DoMemoryRead(buf, action->address, bytes, RegionNeedsSwap(region) ^ swapBytes, GetRegionCPUInfo(region));
 			}
 		}
-		break;
+	}
+	break;
 
-		case kLocation_HandlerMemory:
-		{
-			UINT32	relativeAddress;
-			UINT8	** buf;
+	case kLocation_HandlerMemory :
+	{
+		UINT32 relativeAddress;
+		UINT8** buf;
 
-			if(!action->cachedPointer)
-			{
-				action->cachedPointer = LookupHandlerMemory(parameter, action->address, &action->cachedOffset);
-			}
-
-			buf = action->cachedPointer;
-			relativeAddress = action->cachedOffset;
-
-			if(buf && *buf)
-			{
-				return DoMemoryRead(*buf, relativeAddress, bytes, CPUNeedsSwap(parameter) ^ swapBytes, GetCPUInfo(parameter));
-			}
+		if (!action->cachedPointer) {
+			action->cachedPointer = LookupHandlerMemory(parameter, action->address, &action->cachedOffset);
 		}
-		break;
 
-		case kLocation_IndirectIndexed:
-		{
-			UINT32	address;
-			INT32	offset = action->extendData;
-			UINT8	cpu = (parameter >> 2) & 0x7;
-			UINT8	addressBytes = (parameter & 0x3) + 1;
-			CPUInfo	* info = GetCPUInfo(cpu);
+		buf = action->cachedPointer;
+		relativeAddress = action->cachedOffset;
 
-			address = DoCPURead(cpu, action->address, addressBytes, CPUNeedsSwap(parameter) ^ swapBytes);
-			if(info)
-				address = DoShift(address, info->addressShift);
-			address += offset;
-
-			return DoCPURead(cpu, address, bytes, CPUNeedsSwap(parameter) ^ swapBytes);
+		if (buf && *buf) {
+			return DoMemoryRead(*buf, relativeAddress, bytes, CPUNeedsSwap(parameter) ^ swapBytes, GetCPUInfo(parameter));
 		}
-		break;
+	}
+	break;
 
-		case kLocation_Custom:
-		{
-			switch(parameter)
-			{
-				case kCustomLocation_Comment:
-					break;
+	case kLocation_IndirectIndexed :
+	{
+		UINT32 address;
+		INT32 offset = action->extendData;
+		UINT8 cpu = (parameter >> 2) & 0x7;
+		UINT8 addressBytes = (parameter & 0x3) + 1;
+		CPUInfo* info = GetCPUInfo(cpu);
 
-				case kCustomLocation_EEPROM:
-				{
-					int		length;
-					UINT8	* buf;
+		address = DoCPURead(cpu, action->address, addressBytes, CPUNeedsSwap(parameter) ^ swapBytes);
+		if (info)
+			address = DoShift(address, info->addressShift);
+		address += offset;
 
-					buf = EEPROM_get_data_pointer(&length);
+		return DoCPURead(cpu, address, bytes, CPUNeedsSwap(parameter) ^ swapBytes);
+	}
+	break;
 
-					if(IsAddressInRange(action, length))
-						return DoMemoryRead(buf, action->address, bytes, swapBytes, &rawCPUInfo);
-				}
-				break;
-			}
-		}
-		break;
-
-		default:
+	case kLocation_Custom :
+	{
+		switch (parameter) {
+		case kCustomLocation_Comment :
 			break;
+
+		case kCustomLocation_EEPROM :
+		{
+			int length;
+			UINT8* buf;
+
+			buf = EEPROM_get_data_pointer(&length);
+
+			if (IsAddressInRange(action, length))
+				return DoMemoryRead(buf, action->address, bytes, swapBytes, &rawCPUInfo);
+		}
+		break;
+		}
+	}
+	break;
+
+	default :
+		break;
 	}
 
 	return 0;
 }
 
-static void WriteData(CheatAction * action, UINT32 data)
+static void WriteData(CheatAction* action, UINT32 data)
 {
-	UINT8	parameter = EXTRACT_FIELD(action->type, LocationParameter);
-	UINT8	bytes = EXTRACT_FIELD(action->type, BytesUsed) + 1;
-	UINT8	swapBytes = EXTRACT_FIELD(action->type, Endianness);
+	UINT8 parameter = EXTRACT_FIELD(action->type, LocationParameter);
+	UINT8 bytes = EXTRACT_FIELD(action->type, BytesUsed) + 1;
+	UINT8 swapBytes = EXTRACT_FIELD(action->type, Endianness);
 
-	switch(EXTRACT_FIELD(action->type, LocationType))
+	switch (EXTRACT_FIELD(action->type, LocationType)) {
+	case kLocation_Standard :
 	{
-		case kLocation_Standard:
-		{
-			DoCPUWrite(data, parameter, action->address, bytes, CPUNeedsSwap(parameter) ^ swapBytes);
-		}
-		break;
+		DoCPUWrite(data, parameter, action->address, bytes, CPUNeedsSwap(parameter) ^ swapBytes);
+	}
+	break;
 
-		case kLocation_MemoryRegion:
-		{
-			int		region = REGION_CPU1 + parameter;
-			UINT8	* buf = memory_region(region);
+	case kLocation_MemoryRegion :
+	{
+		int region = REGION_CPU1 + parameter;
+		UINT8* buf = memory_region(region);
 
-			if(buf)
-			{
-				if(IsAddressInRange(action, memory_region_length(region)))
-				{
-					DoMemoryWrite(data, buf, action->address, bytes, RegionNeedsSwap(region) ^ swapBytes, GetRegionCPUInfo(region));
-				}
+		if (buf) {
+			if (IsAddressInRange(action, memory_region_length(region))) {
+				DoMemoryWrite(data, buf, action->address, bytes, RegionNeedsSwap(region) ^ swapBytes, GetRegionCPUInfo(region));
 			}
 		}
-		break;
+	}
+	break;
 
-		case kLocation_HandlerMemory:
-		{
-			UINT32	relativeAddress;
-			UINT8	** buf;
+	case kLocation_HandlerMemory :
+	{
+		UINT32 relativeAddress;
+		UINT8** buf;
 
-			if(!action->cachedPointer)
-			{
-				action->cachedPointer = LookupHandlerMemory(parameter, action->address, &action->cachedOffset);
-			}
-
-			buf = action->cachedPointer;
-			relativeAddress = action->cachedOffset;
-
-			if(buf && *buf)
-			{
-				DoMemoryWrite(data, *buf, relativeAddress, bytes, CPUNeedsSwap(parameter) ^ swapBytes, GetCPUInfo(parameter));
-			}
+		if (!action->cachedPointer) {
+			action->cachedPointer = LookupHandlerMemory(parameter, action->address, &action->cachedOffset);
 		}
-		break;
 
-		case kLocation_IndirectIndexed:
-		{
-			UINT32	address;
-			INT32	offset = action->extendData;
-			UINT8	cpu = (parameter >> 2) & 0x7;
-			UINT8	addressBytes = (parameter & 0x3) + 1;
-			CPUInfo	* info = GetCPUInfo(cpu);
+		buf = action->cachedPointer;
+		relativeAddress = action->cachedOffset;
 
-			address = DoCPURead(cpu, action->address, addressBytes, CPUNeedsSwap(cpu) ^ swapBytes);
-			if(info)
-				address = DoShift(address, info->addressShift);
-			address += offset;
-
-			DoCPUWrite(data, cpu, address, bytes, CPUNeedsSwap(cpu) ^ swapBytes);
+		if (buf && *buf) {
+			DoMemoryWrite(data, *buf, relativeAddress, bytes, CPUNeedsSwap(parameter) ^ swapBytes, GetCPUInfo(parameter));
 		}
-		break;
+	}
+	break;
 
-		case kLocation_Custom:
-		{
-			switch(parameter)
-			{
-				case kCustomLocation_Comment:
-					break;
+	case kLocation_IndirectIndexed :
+	{
+		UINT32 address;
+		INT32 offset = action->extendData;
+		UINT8 cpu = (parameter >> 2) & 0x7;
+		UINT8 addressBytes = (parameter & 0x3) + 1;
+		CPUInfo* info = GetCPUInfo(cpu);
 
-				case kCustomLocation_EEPROM:
-				{
-					int		length;
-					UINT8	* buf;
+		address = DoCPURead(cpu, action->address, addressBytes, CPUNeedsSwap(cpu) ^ swapBytes);
+		if (info)
+			address = DoShift(address, info->addressShift);
+		address += offset;
 
-					buf = EEPROM_get_data_pointer(&length);
+		DoCPUWrite(data, cpu, address, bytes, CPUNeedsSwap(cpu) ^ swapBytes);
+	}
+	break;
 
-					if(IsAddressInRange(action, length))
-						DoMemoryWrite(data, buf, action->address, bytes, swapBytes, &rawCPUInfo);
-				}
-				break;
-			}
-		}
-		break;
-
-		default:
+	case kLocation_Custom :
+	{
+		switch (parameter) {
+		case kCustomLocation_Comment :
 			break;
+
+		case kCustomLocation_EEPROM :
+		{
+			int length;
+			UINT8* buf;
+
+			buf = EEPROM_get_data_pointer(&length);
+
+			if (IsAddressInRange(action, length))
+				DoMemoryWrite(data, buf, action->address, bytes, swapBytes, &rawCPUInfo);
+		}
+		break;
+		}
+	}
+	break;
+
+	default :
+		break;
 	}
 }
 
-static void WatchCheatEntry(CheatEntry * entry, UINT8 associate)
+static void WatchCheatEntry(CheatEntry* entry, UINT8 associate)
 {
-	UINT32		i;
-	CheatEntry	* associateEntry = NULL;
+	UINT32 i;
+	CheatEntry* associateEntry = NULL;
 
-	if(associate)
+	if (associate)
 		associateEntry = entry;
 
-	if(!entry)
+	if (!entry)
 		return;
 
-	for(i = 0; i < entry->actionListLength; i++)
-	{
+	for (i = 0; i < entry->actionListLength; i++) {
 		AddActionWatch(&entry->actionList[i], associateEntry);
 	}
 }
 
-static void AddActionWatch(CheatAction * action, CheatEntry * entry)
+static void AddActionWatch(CheatAction* action, CheatEntry* entry)
 {
-	if(EXTRACT_FIELD(action->type, LocationType) == kLocation_Standard)
-	{
-		WatchInfo	* info = GetUnusedWatch();
+	if (EXTRACT_FIELD(action->type, LocationType) == kLocation_Standard) {
+		WatchInfo* info = GetUnusedWatch();
 
-		info->address =			action->address;
-		info->cpu =				EXTRACT_FIELD(action->type, LocationParameter);
-		info->displayType =		kWatchDisplayType_Hex;
-		info->elementBytes =	kByteConversionTable[EXTRACT_FIELD(action->type, BytesUsed)];
-		info->label[0] =		0;
-		info->labelType =		kWatchLabel_None;
-		info->linkedCheat =		entry;
-		info->numElements =		1;
-		info->skip =			0;
-		info->linkedCheat =		entry;
+		info->address = action->address;
+		info->cpu = EXTRACT_FIELD(action->type, LocationParameter);
+		info->displayType = kWatchDisplayType_Hex;
+		info->elementBytes = kByteConversionTable[EXTRACT_FIELD(action->type, BytesUsed)];
+		info->label[0] = 0;
+		info->labelType = kWatchLabel_None;
+		info->linkedCheat = entry;
+		info->numElements = 1;
+		info->skip = 0;
+		info->linkedCheat = entry;
 
-		if(EXTRACT_FIELD(action->type, Type) == kType_Watch)
-		{
-			UINT32	typeParameter = EXTRACT_FIELD(action->type, TypeParameter);
+		if (EXTRACT_FIELD(action->type, Type) == kType_Watch) {
+			UINT32 typeParameter = EXTRACT_FIELD(action->type, TypeParameter);
 
 			info->numElements = (action->data & 0xFF) + 1;
 
 			info->skip = (action->data >> 8) & 0xFF;
 			info->elementsPerLine = (action->data >> 16) & 0xFF;
 			info->addValue = (action->data >> 24) & 0xFF;
-			if(info->addValue & 0x80)
+			if (info->addValue & 0x80)
 				info->addValue |= ~0xFF;
 
-			if(action->extendData != 0xFFFFFFFF)
-			{
+			if (action->extendData != 0xFFFFFFFF) {
 				info->x += (action->extendData >> 16) & 0xFFFF;
-				info->y += (action->extendData >>  0) & 0xFFFF;
+				info->y += (action->extendData >> 0) & 0xFFFF;
 			}
 
-			if(	(typeParameter & 0x04) &&
+			if ((typeParameter & 0x04) &&
 				(entry->comment) &&
-				(strlen(entry->comment) < 256))
-			{
+				(strlen(entry->comment) < 256)) {
 				info->labelType = kWatchLabel_String;
 				strcpy(info->label, entry->comment);
 			}
@@ -9801,20 +8921,19 @@ static void AddActionWatch(CheatAction * action, CheatEntry * entry)
 	}
 }
 
-static void RemoveAssociatedWatches(CheatEntry * entry)
+static void RemoveAssociatedWatches(CheatEntry* entry)
 {
-	int	i;
+	int i;
 
-	for(i = watchListLength - 1; i >= 0; i--)
-	{
-		WatchInfo	* info = &watchList[i];
+	for (i = watchListLength - 1; i >= 0; i--) {
+		WatchInfo* info = &watchList[i];
 
-		if(info->linkedCheat == entry)
+		if (info->linkedCheat == entry)
 			DeleteWatchAt(i);
 	}
 }
 
-static void ResetAction(CheatAction * action)
+static void ResetAction(CheatAction* action)
 {
 	action->frameTimer = 0;
 	action->lastValue = ReadData(action);
@@ -9822,17 +8941,16 @@ static void ResetAction(CheatAction * action)
 	action->flags |= kActionFlag_LastValueGood;
 }
 
-static void ActivateCheat(CheatEntry * entry)
+static void ActivateCheat(CheatEntry* entry)
 {
-	int	i;
+	int i;
 
-	for(i = 0; i < entry->actionListLength; i++)
-	{
-		CheatAction	* action = &entry->actionList[i];
+	for (i = 0; i < entry->actionListLength; i++) {
+		CheatAction* action = &entry->actionList[i];
 
 		ResetAction(action);
 
-		if(EXTRACT_FIELD(action->type, Type) == kType_Watch)
+		if (EXTRACT_FIELD(action->type, Type) == kType_Watch)
 			AddActionWatch(action, entry);
 	}
 
@@ -9841,17 +8959,15 @@ static void ActivateCheat(CheatEntry * entry)
 	he_did_cheat = 1;
 }
 
-static void DeactivateCheat(CheatEntry * entry)
+static void DeactivateCheat(CheatEntry* entry)
 {
-	int	i;
+	int i;
 
-	for(i = 0; i < entry->actionListLength; i++)
-	{
-		CheatAction	* action = &entry->actionList[i];
+	for (i = 0; i < entry->actionListLength; i++) {
+		CheatAction* action = &entry->actionList[i];
 
-		if(	EXTRACT_FIELD(action->type, RestorePreviousValue) &&
-			(action->flags & kActionFlag_LastValueGood))
-		{
+		if (EXTRACT_FIELD(action->type, RestorePreviousValue) &&
+			(action->flags & kActionFlag_LastValueGood)) {
 			WriteData(action, action->lastValue);
 
 			action->flags &= ~kActionFlag_LastValueGood;
@@ -9863,354 +8979,292 @@ static void DeactivateCheat(CheatEntry * entry)
 	entry->flags &= ~kCheatFlag_StateMask;
 }
 
-static void TempDeactivateCheat(CheatEntry * entry)
+static void TempDeactivateCheat(CheatEntry* entry)
 {
-	if(entry->flags & kCheatFlag_Active)
-	{
-		int	i;
+	if (entry->flags & kCheatFlag_Active) {
+		int i;
 
-		for(i = 0; i < entry->actionListLength; i++)
-		{
-			CheatAction	* action = &entry->actionList[i];
+		for (i = 0; i < entry->actionListLength; i++) {
+			CheatAction* action = &entry->actionList[i];
 
-			if(	EXTRACT_FIELD(action->type, RestorePreviousValue) &&
-				(action->flags & kActionFlag_LastValueGood))
-			{
+			if (EXTRACT_FIELD(action->type, RestorePreviousValue) &&
+				(action->flags & kActionFlag_LastValueGood)) {
 				WriteData(action, action->lastValue);
 			}
 		}
 	}
 }
 
-static void cheat_periodicOperation(CheatAction * action)
+static void cheat_periodicOperation(CheatAction* action)
 {
-	UINT8	operation =	EXTRACT_FIELD(action->type, Operation) |
-						(EXTRACT_FIELD(action->type, OperationExtend) << 2);
+	UINT8 operation = EXTRACT_FIELD(action->type, Operation) |
+		(EXTRACT_FIELD(action->type, OperationExtend) << 2);
 
-	switch(operation)
+	switch (operation) {
+	case kOperation_WriteMask :
 	{
-		case kOperation_WriteMask:
-		{
-			UINT32	temp;
+		UINT32 temp;
 
-			if(action->flags & kActionFlag_IgnoreMask)
-			{
-				WriteData(action, action->data);
-			}
-			else
-			{
-				temp = ReadData(action);
-
-				temp = (action->data & action->extendData) | (temp & ~action->extendData);
-
-				WriteData(action, temp);
-			}
-		}
-		break;
-
-		case kOperation_AddSubtract:
-		{
-			INT32	temp, bound;
-
-			if(action->flags & kActionFlag_IgnoreMask)
-				return;
-
+		if (action->flags & kActionFlag_IgnoreMask) {
+			WriteData(action, action->data);
+		} else {
 			temp = ReadData(action);
 
-			/* OperationParameter field stores add/subtract */
-			if(TEST_FIELD(action->type, OperationParameter))
-			{
-				/* subtract */
-
-				bound = action->extendData + action->data;
-
-				if(temp > bound)
-					temp -= action->data;
-			}
-			else
-			{
-				/* add */
-
-				bound = action->extendData - action->data;
-
-				if(temp < bound)
-					temp += action->data;
-			}
+			temp = (action->data & action->extendData) | (temp & ~action->extendData);
 
 			WriteData(action, temp);
 		}
-		break;
+	}
+	break;
 
-		case kOperation_ForceRange:
-		{
-			UINT32	temp;
+	case kOperation_AddSubtract :
+	{
+		INT32 temp, bound;
 
-			if(action->flags & kActionFlag_IgnoreMask)
-				return;
+		if (action->flags & kActionFlag_IgnoreMask)
+			return;
 
-			temp = ReadData(action);
+		temp = ReadData(action);
 
-			if(	(temp < ((action->extendData >> 8) & 0xFF)) ||
-				(temp > ((action->extendData >> 0) & 0xFF)))
-			{
-				temp = action->data;
+		/* OperationParameter field stores add/subtract */
+		if (TEST_FIELD(action->type, OperationParameter)) {
+			/* subtract */
 
-				WriteData(action, temp);
-			}
+			bound = action->extendData + action->data;
+
+			if (temp > bound)
+				temp -= action->data;
+		} else {
+			/* add */
+
+			bound = action->extendData - action->data;
+
+			if (temp < bound)
+				temp += action->data;
 		}
-		break;
 
-		case kOperation_SetOrClearBits:
-		{
-			UINT32	temp;
+		WriteData(action, temp);
+	}
+	break;
 
-			temp = ReadData(action);
+	case kOperation_ForceRange :
+	{
+		UINT32 temp;
 
-			if(TEST_FIELD(action->type, OperationParameter))
-			{
-				/* clear */
+		if (action->flags & kActionFlag_IgnoreMask)
+			return;
 
-				temp &= ~action->data;
-			}
-			else
-			{
-				/* set */
+		temp = ReadData(action);
 
-				temp |= action->data;
-			}
+		if ((temp < ((action->extendData >> 8) & 0xFF)) ||
+			(temp > ((action->extendData >> 0) & 0xFF))) {
+			temp = action->data;
 
 			WriteData(action, temp);
 		}
+	}
+	break;
+
+	case kOperation_SetOrClearBits :
+	{
+		UINT32 temp;
+
+		temp = ReadData(action);
+
+		if (TEST_FIELD(action->type, OperationParameter)) {
+			/* clear */
+
+			temp &= ~action->data;
+		} else {
+			/* set */
+
+			temp |= action->data;
+		}
+
+		WriteData(action, temp);
+	}
+	break;
+
+	case kOperation_None :
 		break;
 
-		case kOperation_None:
-			break;
-
-		default:
-			break;
+	default :
+		break;
 	}
 }
 
-static void cheat_periodicAction(CheatAction * action)
+static void cheat_periodicAction(CheatAction* action)
 {
-	UINT8	parameter = EXTRACT_FIELD(action->type, TypeParameter);
+	UINT8 parameter = EXTRACT_FIELD(action->type, TypeParameter);
 
-	if(action->flags & kActionFlag_OperationDone)
+	if (action->flags & kActionFlag_OperationDone)
 		return;
 
-	if(	TEST_FIELD(action->type, Prefill) &&
-		(!(action->flags & kActionFlag_PrefillDone)))
-	{
-		UINT32	prefillValue = kPrefillValueTable[EXTRACT_FIELD(action->type, Prefill)];
+	if (TEST_FIELD(action->type, Prefill) &&
+		(!(action->flags & kActionFlag_PrefillDone))) {
+		UINT32 prefillValue = kPrefillValueTable[EXTRACT_FIELD(action->type, Prefill)];
 
-		if(!(action->flags & kActionFlag_PrefillWritten))
-		{
+		if (!(action->flags & kActionFlag_PrefillWritten)) {
 			WriteData(action, prefillValue);
 
 			action->flags |= kActionFlag_PrefillWritten;
 
 			return;
-		}
-		else
-		{
-			if(ReadData(action) == prefillValue)
+		} else {
+			if (ReadData(action) == prefillValue)
 				return;
 
 			action->flags |= kActionFlag_PrefillDone;
 		}
 	}
 
-	switch(EXTRACT_FIELD(action->type, Type))
+	switch (EXTRACT_FIELD(action->type, Type)) {
+	case kType_NormalOrDelay :
 	{
-		case kType_NormalOrDelay:
-		{
-			if(action->frameTimer >= (parameter * Machine->refresh_rate))
-			{
-				action->frameTimer = 0;
+		if (action->frameTimer >= (parameter * Machine->refresh_rate)) {
+			action->frameTimer = 0;
 
+			cheat_periodicOperation(action);
+
+			if (TEST_FIELD(action->type, OneShot)) {
+				action->flags |= kActionFlag_OperationDone;
+			}
+		} else {
+			action->frameTimer++;
+		}
+	}
+	break;
+
+	case kType_WaitForModification :
+	{
+		if (action->flags & kActionFlag_WasModified) {
+			if (action->frameTimer <= 0) {
 				cheat_periodicOperation(action);
 
-				if(TEST_FIELD(action->type, OneShot))
-				{
+				action->flags &= ~kActionFlag_WasModified;
+
+				if (TEST_FIELD(action->type, OneShot)) {
 					action->flags |= kActionFlag_OperationDone;
 				}
+			} else {
+				action->frameTimer--;
 			}
-			else
-			{
-				action->frameTimer++;
-			}
-		}
-		break;
 
-		case kType_WaitForModification:
-		{
-			if(action->flags & kActionFlag_WasModified)
-			{
-				if(action->frameTimer <= 0)
-				{
-					cheat_periodicOperation(action);
+			action->lastValue = ReadData(action);
+		} else {
+			UINT8 currentValue = ReadData(action);
 
-					action->flags &= ~kActionFlag_WasModified;
+			if (currentValue != action->lastValue) {
+				action->frameTimer = parameter * Machine->refresh_rate;
 
-					if(TEST_FIELD(action->type, OneShot))
-					{
-						action->flags |= kActionFlag_OperationDone;
-					}
-				}
-				else
-				{
-					action->frameTimer--;
-				}
-
-				action->lastValue = ReadData(action);
-			}
-			else
-			{
-				UINT8	currentValue = ReadData(action);
-
-				if(currentValue != action->lastValue)
-				{
-					action->frameTimer = parameter * Machine->refresh_rate;
-
-					action->flags |= kActionFlag_WasModified;
-				}
-
-				action->lastValue = currentValue;
-			}
-		}
-		break;
-
-		case kType_IgnoreIfDecrementing:
-		{
-			UINT8	currentValue = ReadData(action);
-
-			if(currentValue != (action->lastValue - parameter))
-			{
-				cheat_periodicOperation(action);
-
-				if(TEST_FIELD(action->type, OneShot))
-				{
-					action->flags |= kActionFlag_OperationDone;
-				}
+				action->flags |= kActionFlag_WasModified;
 			}
 
 			action->lastValue = currentValue;
 		}
-		break;
+	}
+	break;
 
-		case kType_Watch:
-		default:
-			break;
+	case kType_IgnoreIfDecrementing :
+	{
+		UINT8 currentValue = ReadData(action);
+
+		if (currentValue != (action->lastValue - parameter)) {
+			cheat_periodicOperation(action);
+
+			if (TEST_FIELD(action->type, OneShot)) {
+				action->flags |= kActionFlag_OperationDone;
+			}
+		}
+
+		action->lastValue = currentValue;
+	}
+	break;
+
+	case kType_Watch :
+	default :
+		break;
 	}
 }
 
-static void cheat_periodicEntry(CheatEntry * entry)
+static void cheat_periodicEntry(CheatEntry* entry)
 {
-	int	i;
+	int i;
 
 	/* special handling for select cheats */
-	if(entry->flags & kCheatFlag_Select)
-	{
-		if(entry->flags & kCheatFlag_HasActivationKey)
-		{
-			if(code_pressed(entry->activationKey))
-			{
-				if(!(entry->flags & kCheatFlag_ActivationKeyPressed))
-				{
+	if (entry->flags & kCheatFlag_Select) {
+		if (entry->flags & kCheatFlag_HasActivationKey) {
+			if (code_pressed(entry->activationKey)) {
+				if (!(entry->flags & kCheatFlag_ActivationKeyPressed)) {
 					entry->selection++;
 
-					if(entry->flags & kCheatFlag_OneShot)
-					{
-						if(entry->selection >= entry->actionListLength)
-						{
+					if (entry->flags & kCheatFlag_OneShot) {
+						if (entry->selection >= entry->actionListLength) {
 							entry->selection = 1;
 
-							if(entry->selection >= entry->actionListLength)
+							if (entry->selection >= entry->actionListLength)
 								entry->selection = 0;
 						}
-					}
-					else
-					{
-						if(entry->selection >= entry->actionListLength)
-						{
+					} else {
+						if (entry->selection >= entry->actionListLength) {
 							entry->selection = 0;
 
 							DeactivateCheat(entry);
-						}
-						else
-						{
+						} else {
 							ActivateCheat(entry);
 						}
 					}
 
 					entry->flags |= kCheatFlag_ActivationKeyPressed;
 				}
-			}
-			else
-			{
+			} else {
 				entry->flags &= ~kCheatFlag_ActivationKeyPressed;
 			}
 		}
 
 		/* if a subcheat is selected and it's a legal index, handle it */
-		if(entry->selection && (entry->selection < entry->actionListLength))
-		{
+		if (entry->selection && (entry->selection < entry->actionListLength)) {
 			cheat_periodicAction(&entry->actionList[entry->selection]);
 		}
-	}
-	else
-	{
-		if(	(entry->flags & kCheatFlag_HasActivationKey) &&
-			!(entry->flags & kCheatFlag_UserSelect))
-		{
-			if(code_pressed(entry->activationKey))
-			{
-				if(!(entry->flags & kCheatFlag_ActivationKeyPressed))
-				{
-					if(entry->flags & kCheatFlag_OneShot)
-					{
+	} else {
+		if ((entry->flags & kCheatFlag_HasActivationKey) &&
+			!(entry->flags & kCheatFlag_UserSelect)) {
+			if (code_pressed(entry->activationKey)) {
+				if (!(entry->flags & kCheatFlag_ActivationKeyPressed)) {
+					if (entry->flags & kCheatFlag_OneShot) {
 						ActivateCheat(entry);
-					}
-					else
-					{
-						if(entry->flags & kCheatFlag_Active)
-						{
+					} else {
+						if (entry->flags & kCheatFlag_Active) {
 							DeactivateCheat(entry);
-						}
-						else
-						{
+						} else {
 							ActivateCheat(entry);
 						}
 					}
 
 					entry->flags |= kCheatFlag_ActivationKeyPressed;
 				}
-			}
-			else
-			{
+			} else {
 				entry->flags &= ~kCheatFlag_ActivationKeyPressed;
 			}
 		}
 
-		if(!(entry->flags & kCheatFlag_Active))
+		if (!(entry->flags & kCheatFlag_Active))
 			return;
 
 		/* update all actions */
-		for(i = 0; i < entry->actionListLength; i++)
-		{
+		for (i = 0; i < entry->actionListLength; i++) {
 			cheat_periodicAction(&entry->actionList[i]);
 		}
 
 		/* if all actions are done, deactivate the cheat */
 		{
-			UINT8	done = 1;
+			UINT8 done = 1;
 
-			for(i = 0; (i < entry->actionListLength) && done; i++)
-				if(!(entry->actionList[i].flags & kActionFlag_OperationDone))
+			for (i = 0; (i < entry->actionListLength) && done; i++)
+				if (!(entry->actionList[i].flags & kActionFlag_OperationDone))
 					done = 0;
 
-			if(done)
-			{
+			if (done) {
 				DeactivateCheat(entry);
 			}
 		}
@@ -10219,66 +9273,56 @@ static void cheat_periodicEntry(CheatEntry * entry)
 
 static void UpdateAllCheatInfo(void)
 {
-	int	i;
+	int i;
 
-	for(i = 0; i < cheatListLength; i++)
-	{
+	for (i = 0; i < cheatListLength; i++) {
 		UpdateCheatInfo(&cheatList[i], 1);
 	}
 }
 
-static void UpdateCheatInfo(CheatEntry * entry, UINT8 isLoadTime)
+static void UpdateCheatInfo(CheatEntry* entry, UINT8 isLoadTime)
 {
-	int		isOneShot =	1;
-	int		isNull =	1;
-	int		flags =		0;
-	int		i;
+	int isOneShot = 1;
+	int isNull = 1;
+	int flags = 0;
+	int i;
 
 	flags = entry->flags & kCheatFlag_PersistentMask;
 
-	if(	(EXTRACT_FIELD(entry->actionList[0].type, LocationType) == kLocation_Custom) &&
+	if ((EXTRACT_FIELD(entry->actionList[0].type, LocationType) == kLocation_Custom) &&
 		(EXTRACT_FIELD(entry->actionList[0].type, LocationParameter) == kCustomLocation_Select))
 		flags |= kCheatFlag_Select;
 
-	for(i = 0; i < entry->actionListLength; i++)
-	{
-		CheatAction	* action =		&entry->actionList[i];
-		int			isActionNull =	0;
-		UINT32		size;
-		UINT32		operation;
-		UINT32		actionFlags = action->flags & kActionFlag_PersistentMask;
+	for (i = 0; i < entry->actionListLength; i++) {
+		CheatAction* action = &entry->actionList[i];
+		int isActionNull = 0;
+		UINT32 size;
+		UINT32 operation;
+		UINT32 actionFlags = action->flags & kActionFlag_PersistentMask;
 
 		size = EXTRACT_FIELD(action->type, BytesUsed);
 		operation = EXTRACT_FIELD(action->type, Operation) | EXTRACT_FIELD(action->type, OperationExtend) << 2;
 
-		if(	(EXTRACT_FIELD(action->type, LocationType) == kLocation_Custom) &&
-			(EXTRACT_FIELD(action->type, LocationParameter) == kCustomLocation_Comment))
-		{
+		if ((EXTRACT_FIELD(action->type, LocationType) == kLocation_Custom) &&
+			(EXTRACT_FIELD(action->type, LocationParameter) == kCustomLocation_Comment)) {
 			isActionNull = 1;
-		}
-		else
-		{
+		} else {
 			isNull = 0;
 		}
 
-		if(!TEST_FIELD(action->type, OneShot))
+		if (!TEST_FIELD(action->type, OneShot))
 			isOneShot = 0;
 
-		if(TEST_FIELD(action->type, UserSelectEnable))
+		if (TEST_FIELD(action->type, UserSelectEnable))
 			flags |= kCheatFlag_UserSelect;
 
-		if(EXTRACT_FIELD(action->type, LocationType) == kLocation_IndirectIndexed)
-		{
+		if (EXTRACT_FIELD(action->type, LocationType) == kLocation_IndirectIndexed) {
 			actionFlags |= kActionFlag_IgnoreMask;
-		}
-		else
-		{
-			if(isLoadTime)
-			{
+		} else {
+			if (isLoadTime) {
 				/* check for mask == 0, fix */
-				if(	(operation == kOperation_WriteMask) &&
-					(action->extendData == 0))
-				{
+				if ((operation == kOperation_WriteMask) &&
+					(action->extendData == 0)) {
 					action->extendData = ~0;
 				}
 			}
@@ -10287,47 +9331,44 @@ static void UpdateCheatInfo(CheatEntry * entry, UINT8 isLoadTime)
 		action->flags = actionFlags;
 	}
 
-	if(isOneShot)
+	if (isOneShot)
 		flags |= kCheatFlag_OneShot;
-	if(isNull)
+	if (isNull)
 		flags |= kCheatFlag_Null;
 
 	entry->flags = (flags & kCheatFlag_InfoMask) | (entry->flags & ~kCheatFlag_InfoMask);
 
-	if(isLoadTime)
+	if (isLoadTime)
 		entry->flags &= ~kCheatFlag_Dirty;
 }
 
-static int IsAddressInRange(CheatAction * action, UINT32 length)
+static int IsAddressInRange(CheatAction* action, UINT32 length)
 {
-	UINT8	bytes = EXTRACT_FIELD(action->type, BytesUsed) + 1;
+	UINT8 bytes = EXTRACT_FIELD(action->type, BytesUsed) + 1;
 
-	return ((action->address + bytes) <= length);
+	return (action->address + bytes) <= length;
 }
 
 static void BuildCPUInfoList(void)
 {
-	int	i;
+	int i;
 
 	/* do regions */
 	{
-		const rom_entry *	traverse = rom_first_region(Machine->gamedrv);
+		const rom_entry* traverse = rom_first_region(Machine->gamedrv);
 
 		memset(regionInfoList, 0, sizeof(CPUInfo) * kRegionListLength);
 
-		while(traverse)
-		{
-			if(ROMENTRY_ISREGION(traverse))
-			{
-				UINT8	regionType = ROMREGION_GETTYPE(traverse);
+		while (traverse) {
+			if (ROMENTRY_ISREGION(traverse)) {
+				UINT8 regionType = ROMREGION_GETTYPE(traverse);
 
 				/* non-cpu region? */
-				if(	(regionType >= REGION_GFX1) &&
-					(regionType <= REGION_USER8))
-				{
-					CPUInfo	* info = &regionInfoList[regionType - REGION_INVALID];
-					UINT32	length = memory_region_length(regionType);
-					int		bitState = 0;
+				if ((regionType >= REGION_GFX1) &&
+					(regionType <= REGION_USER8)) {
+					CPUInfo* info = &regionInfoList[regionType - REGION_INVALID];
+					UINT32 length = memory_region_length(regionType);
+					int bitState = 0;
 
 					info->type = regionType;
 					info->dataBits = ROMREGION_GETWIDTH(traverse);
@@ -10336,18 +9377,13 @@ static void BuildCPUInfoList(void)
 					info->addressMask = length;
 
 					/* build address mask */
-					for(i = 0; i < 32; i++)
-					{
-						UINT32	mask = 1 << (31 - i);
+					for (i = 0; i < 32; i++) {
+						UINT32 mask = 1 << (31 - i);
 
-						if(bitState)
-						{
+						if (bitState) {
 							info->addressMask |= mask;
-						}
-						else
-						{
-							if(info->addressMask & mask)
-							{
+						} else {
+							if (info->addressMask & mask) {
 								info->addressBits = 32 - i;
 								bitState = 1;
 							}
@@ -10355,7 +9391,7 @@ static void BuildCPUInfoList(void)
 					}
 
 					info->addressCharsNeeded = info->addressBits >> 2;
-					if(info->addressBits & 3)
+					if (info->addressBits & 3)
 						info->addressCharsNeeded++;
 
 					info->endianness = ROMREGION_ISBIGENDIAN(traverse);
@@ -10370,12 +9406,11 @@ static void BuildCPUInfoList(void)
 	{
 		memset(cpuInfoList, 0, sizeof(CPUInfo) * MAX_CPU);
 
-		for(i = 0; i < cpu_gettotalcpu(); i++)
-		{
-			CPUInfo	* info = &cpuInfoList[i];
-			CPUInfo	* regionInfo = &regionInfoList[REGION_CPU1 + i - REGION_INVALID];
+		for (i = 0; i < cpu_gettotalcpu(); i++) {
+			CPUInfo* info = &cpuInfoList[i];
+			CPUInfo* regionInfo = &regionInfoList[REGION_CPU1 + i - REGION_INVALID];
 
-			int		type = Machine->drv->cpu[i].cpu_type;
+			int type = Machine->drv->cpu[i].cpu_type;
 
 			info->type = type;
 			info->dataBits = cputype_databus_width(type, ADDRESS_SPACE_PROGRAM);
@@ -10383,26 +9418,25 @@ static void BuildCPUInfoList(void)
 			info->addressMask = 0xFFFFFFFF >> (32 - cputype_addrbus_width(type, ADDRESS_SPACE_PROGRAM));
 
 			info->addressCharsNeeded = info->addressBits >> 2;
-			if(info->addressBits & 0x3)
+			if (info->addressBits & 0x3)
 				info->addressCharsNeeded++;
 
 			info->endianness = (cputype_endianness(type) == CPU_IS_BE);
 
-			switch(type)
-			{
+			switch (type) {
 #if HAS_TMS34010
-				case CPU_TMS34010:
-					info->addressShift = 3;
-					break;
+			case CPU_TMS34010 :
+				info->addressShift = 3;
+				break;
 #endif
 #if HAS_TMS34020
-				case CPU_TMS34020:
-					info->addressShift = 3;
-					break;
+			case CPU_TMS34020 :
+				info->addressShift = 3;
+				break;
 #endif
-				default:
-					info->addressShift = 0;
-					break;
+			default :
+				info->addressShift = 0;
+				break;
 			}
 
 			/* copy to region list */

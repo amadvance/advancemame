@@ -12,14 +12,13 @@
 
 static void drakton_decrypt_rom_8(void)
 {
-	unsigned char oldbyte,newbyte;
-	unsigned char *ROM;
+	unsigned char oldbyte, newbyte;
+	unsigned char* ROM;
 	int mem;
 
 	ROM = memory_region(REGION_CPU1);
 
-	for (mem=0;mem<0x4000;mem++)
-	{
+	for (mem = 0; mem < 0x4000; mem++) {
 		oldbyte = ROM[mem];
 
 		/*
@@ -29,7 +28,7 @@ static void drakton_decrypt_rom_8(void)
 		 */
 
 		newbyte = (oldbyte & 0x02) | (~oldbyte & ~0x02);
-		newbyte = BITSWAP8(newbyte,7,6,1,3,0,4,2,5);
+		newbyte = BITSWAP8(newbyte, 7, 6, 1, 3, 0, 4, 2, 5);
 
 		ROM[mem + 0x10000] = newbyte;
 	}
@@ -37,14 +36,13 @@ static void drakton_decrypt_rom_8(void)
 
 static void drakton_decrypt_rom_9(void)
 {
-	unsigned char oldbyte,newbyte;
-	unsigned char *ROM;
+	unsigned char oldbyte, newbyte;
+	unsigned char* ROM;
 	int mem;
 
 	ROM = memory_region(REGION_CPU1);
 
-	for (mem=0;mem<0x4000;mem++)
-	{
+	for (mem = 0; mem < 0x4000; mem++) {
 		oldbyte = ROM[mem];
 
 		/*
@@ -54,7 +52,7 @@ static void drakton_decrypt_rom_9(void)
 		 */
 
 		newbyte = (oldbyte & 0x40) | (~oldbyte & ~0x40);
-		newbyte = BITSWAP8(newbyte,7,1,4,3,0,6,2,5);
+		newbyte = BITSWAP8(newbyte, 7, 1, 4, 3, 0, 6, 2, 5);
 
 		ROM[mem + 0x14000] = newbyte;
 	}
@@ -62,14 +60,13 @@ static void drakton_decrypt_rom_9(void)
 
 static void drakton_decrypt_rom_A(void)
 {
-	unsigned char oldbyte,newbyte;
-	unsigned char *ROM;
+	unsigned char oldbyte, newbyte;
+	unsigned char* ROM;
 	int mem;
 
 	ROM = memory_region(REGION_CPU1);
 
-	for (mem=0;mem<0x4000;mem++)
-	{
+	for (mem = 0; mem < 0x4000; mem++) {
 		oldbyte = ROM[mem];
 
 		/*
@@ -79,7 +76,7 @@ static void drakton_decrypt_rom_A(void)
 		 */
 
 		newbyte = (oldbyte & 0x8a) | (~oldbyte & ~0x8a);
-		newbyte = BITSWAP8(newbyte,7,6,1,0,3,4,2,5);
+		newbyte = BITSWAP8(newbyte, 7, 6, 1, 0, 3, 4, 2, 5);
 
 		ROM[mem + 0x18000] = newbyte;
 	}
@@ -87,14 +84,13 @@ static void drakton_decrypt_rom_A(void)
 
 static void drakton_decrypt_rom_B(void)
 {
-	unsigned char oldbyte,newbyte;
-	unsigned char *ROM;
+	unsigned char oldbyte, newbyte;
+	unsigned char* ROM;
 	int mem;
 
 	ROM = memory_region(REGION_CPU1);
 
-	for (mem=0;mem<0x4000;mem++)
-	{
+	for (mem = 0; mem < 0x4000; mem++) {
 		oldbyte = ROM[mem];
 
 		/*
@@ -104,13 +100,13 @@ static void drakton_decrypt_rom_B(void)
 		 */
 
 		newbyte = (oldbyte & 0xc8) | (~oldbyte & ~0xc8);
-		newbyte = BITSWAP8(newbyte,7,1,4,0,3,6,2,5);
+		newbyte = BITSWAP8(newbyte, 7, 1, 4, 0, 3, 6, 2, 5);
 
 		ROM[mem + 0x1C000] = newbyte;
 	}
 }
 
-DRIVER_INIT( drakton )
+DRIVER_INIT(drakton)
 {
 	/*
 	 * While the PAL supports up to 16 decryption methods, only four
@@ -122,3 +118,4 @@ DRIVER_INIT( drakton )
 	drakton_decrypt_rom_A();
 	drakton_decrypt_rom_B();
 }
+

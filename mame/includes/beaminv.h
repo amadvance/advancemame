@@ -4,4 +4,5 @@
  * Tekunon Kougyou Beam Invader hardware
  */
 
-WRITE8_HANDLER( beaminv_videoram_w );
+WRITE8_HANDLER(beaminv_videoram_w);
+

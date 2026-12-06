@@ -10,8 +10,7 @@
 #ifndef NAMCOS22_H
 #define NAMCOS22_H
 
-enum
-{
+enum {
 	NAMCOS22_AIR_COMBAT22,
 	NAMCOS22_ALPINE_RACER,
 	NAMCOS22_CYBER_COMMANDO,
@@ -32,26 +31,26 @@ enum
 };
 
 /* big endian views of the 32-bit RAMs (stored as native UINT32) */
-#define NTHBYTE32(base, n)	(((base)[(n) >> 2] >> (8 * (~(n) & 3))) & 0xff)
-#define NTHWORD32(base, n)	(((base)[(n) >> 1] >> (16 * (~(n) & 1))) & 0xffff)
+#define NTHBYTE32(base, n) (((base)[(n) >> 2] >> (8 * (~(n) & 3))) & 0xff)
+#define NTHWORD32(base, n) (((base)[(n) >> 1] >> (16 * (~(n) & 1))) & 0xffff)
 
-#define SIGNED12(v)	((INT32)((UINT32)(v) << 20) >> 20)
-#define SIGNED18(v)	((INT32)((UINT32)(v) << 14) >> 14)
-#define SIGNED24(v)	((INT32)((UINT32)(v) << 8) >> 8)
+#define SIGNED12(v) ((INT32)((UINT32)(v) << 20) >> 20)
+#define SIGNED18(v) ((INT32)((UINT32)(v) << 14) >> 14)
+#define SIGNED24(v) ((INT32)((UINT32)(v) << 8) >> 8)
 
 /* drivers/namcos22.c */
 extern int namcos22_gametype;
 extern int namcos22_is_ss22;
-extern UINT32 *namcos22_polygonram;		/* 0x8000 dwords, 24 bits connected */
-extern UINT32 *namcos22_spriteram;
-extern UINT32 *namcos22_vics_data;
-extern UINT32 *namcos22_vics_control;
-extern UINT32 *namcos22_mixer;
-extern UINT32 *namcos22_paletteram;
-extern UINT32 *namcos22_cgram;			/* text layer tiles; the tilemap is at 0x1e000 */
-extern UINT32 *namcos22_czram;			/* System 22 */
-extern UINT16 *namcos22_shareram;
-extern UINT8 *namcos22_gamma_proms;		/* System 22 */
+extern UINT32* namcos22_polygonram; /* 0x8000 dwords, 24 bits connected */
+extern UINT32* namcos22_spriteram;
+extern UINT32* namcos22_vics_data;
+extern UINT32* namcos22_vics_control;
+extern UINT32* namcos22_mixer;
+extern UINT32* namcos22_paletteram;
+extern UINT32* namcos22_cgram; /* text layer tiles; the tilemap is at 0x1e000 */
+extern UINT32* namcos22_czram; /* System 22 */
+extern UINT16* namcos22_shareram;
+extern UINT8* namcos22_gamma_proms; /* System 22 */
 extern int namcos22_pdp_render_done;
 extern int namcos22_render_refresh;
 extern int namcos22_slave_simulation_active;
@@ -62,27 +61,28 @@ extern UINT8 namcos22_syscontrol[0x20];
 extern int namcos22_irq_enabled, namcos22_irq_state;
 
 /* vidhrdw/namcos22_vidhrdw.c */
-VIDEO_START( namcos22s );
-VIDEO_START( namcos22 );
-VIDEO_UPDATE( namcos22s );
-VIDEO_UPDATE( namcos22 );
-void namcos22_draw_crosshairs(mame_bitmap *bitmap, const rectangle *cliprect);
+VIDEO_START(namcos22s);
+VIDEO_START(namcos22);
+VIDEO_UPDATE(namcos22s);
+VIDEO_UPDATE(namcos22);
+void namcos22_draw_crosshairs(mame_bitmap* bitmap, const rectangle* cliprect);
 int namcos22_video_threads_available(void);
 void namcos22_video_reset(void);
-void namcos22_draw_direct_poly(const UINT16 *src);
+void namcos22_draw_direct_poly(const UINT16* src);
 
-WRITE32_HANDLER( namcos22_paletteram_w );
-WRITE32_HANDLER( namcos22_cgram_w );
-READ32_HANDLER( namcos22_tilemapattr_r );
-WRITE32_HANDLER( namcos22_tilemapattr_w );
-READ32_HANDLER( namcos22s_czattr_r );
-WRITE32_HANDLER( namcos22s_czattr_w );
-READ32_HANDLER( namcos22s_czram_r );
-WRITE32_HANDLER( namcos22s_czram_w );
-READ32_HANDLER( namcos22s_spotram_r );
-WRITE32_HANDLER( namcos22s_spotram_w );
-READ32_HANDLER( namcos22s_vics_control_r );
-WRITE32_HANDLER( namcos22s_vics_control_w );
-WRITE32_HANDLER( namcos22s_chipselect_w );
+WRITE32_HANDLER(namcos22_paletteram_w);
+WRITE32_HANDLER(namcos22_cgram_w);
+READ32_HANDLER(namcos22_tilemapattr_r);
+WRITE32_HANDLER(namcos22_tilemapattr_w);
+READ32_HANDLER(namcos22s_czattr_r);
+WRITE32_HANDLER(namcos22s_czattr_w);
+READ32_HANDLER(namcos22s_czram_r);
+WRITE32_HANDLER(namcos22s_czram_w);
+READ32_HANDLER(namcos22s_spotram_r);
+WRITE32_HANDLER(namcos22s_spotram_w);
+READ32_HANDLER(namcos22s_vics_control_r);
+WRITE32_HANDLER(namcos22s_vics_control_w);
+WRITE32_HANDLER(namcos22s_chipselect_w);
 
 #endif
+

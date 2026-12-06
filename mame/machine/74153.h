@@ -34,15 +34,12 @@
 #ifndef TTL74153_H
 #define TTL74153_H
 
-
 /* The interface structure */
-struct TTL74153_interface
-{
+struct TTL74153_interface {
 	void (*output_cb)(void);
 };
 
-
-void TTL74153_config(int which, const struct TTL74153_interface *intf);
+void TTL74153_config(int which, const struct TTL74153_interface* intf);
 
 /* must call TTL74153_update() after setting the inputs */
 void TTL74153_update(int which);
@@ -54,3 +51,4 @@ void TTL74153_enable_w(int which, int section, int data);
 int TTL74153_output_r(int which, int section);
 
 #endif
+

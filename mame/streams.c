@@ -8,7 +8,7 @@
 #include "streams.h"
 #include <math.h>
 
-#define VERBOSE			(0)
+#define VERBOSE (0)
 
 #if VERBOSE
 #define VPRINTF(x) printf x
@@ -16,83 +16,69 @@
 #define VPRINTF(x)
 #endif
 
+#define RESAMPLE_BUFFER_SAMPLES (128 * 1024)
+#define RESAMPLE_TOSS_SAMPLES_THRESH (RESAMPLE_BUFFER_SAMPLES / 2)
+#define RESAMPLE_KEEP_SAMPLES 256
 
-#define RESAMPLE_BUFFER_SAMPLES			(128*1024)
-#define RESAMPLE_TOSS_SAMPLES_THRESH	(RESAMPLE_BUFFER_SAMPLES/2)
-#define RESAMPLE_KEEP_SAMPLES			256
+#define OUTPUT_BUFFER_SAMPLES (128 * 1024)
+#define OUTPUT_TOSS_SAMPLES_THRESH (OUTPUT_BUFFER_SAMPLES / 2)
+#define OUTPUT_KEEP_SAMPLES 256
 
-#define OUTPUT_BUFFER_SAMPLES			(128*1024)
-#define OUTPUT_TOSS_SAMPLES_THRESH		(OUTPUT_BUFFER_SAMPLES/2)
-#define OUTPUT_KEEP_SAMPLES				256
+#define FRAC_BITS 14
+#define FRAC_ONE (1 << FRAC_BITS)
+#define FRAC_MASK (FRAC_ONE - 1)
 
-#define FRAC_BITS						14
-#define FRAC_ONE						(1 << FRAC_BITS)
-#define FRAC_MASK						(FRAC_ONE - 1)
-
-
-
-struct stream_input
-{
-	sound_stream *stream;						/* pointer to the input stream */
-	struct stream_output *source;				/* pointer to the sound_output for this source */
-	stream_sample_t *resample;					/* buffer for resampling to the stream's sample rate */
-	UINT32			source_frac;				/* fractional position within the source buffer */
-	UINT32			step_frac;					/* source stepping rate */
-	UINT32			resample_in_pos;			/* resample index where next sample will be written */
-	UINT32			resample_out_pos;			/* resample index where next sample will be read */
-	INT16			gain;						/* gain to apply to this input */
+struct stream_input {
+	sound_stream* stream; /* pointer to the input stream */
+	struct stream_output* source; /* pointer to the sound_output for this source */
+	stream_sample_t* resample; /* buffer for resampling to the stream's sample rate */
+	UINT32 source_frac; /* fractional position within the source buffer */
+	UINT32 step_frac; /* source stepping rate */
+	UINT32 resample_in_pos; /* resample index where next sample will be written */
+	UINT32 resample_out_pos; /* resample index where next sample will be read */
+	INT16 gain; /* gain to apply to this input */
 };
 
-
-struct stream_output
-{
-	stream_sample_t *buffer;					/* output buffer */
-	UINT32			cur_in_pos;					/* sample index where next sample will be written */
-	UINT32			cur_out_pos;				/* sample index where next sample will be read */
-	int				dependents;					/* number of dependents */
-	INT16			gain;						/* gain to apply to the output */
+struct stream_output {
+	stream_sample_t* buffer; /* output buffer */
+	UINT32 cur_in_pos; /* sample index where next sample will be written */
+	UINT32 cur_out_pos; /* sample index where next sample will be read */
+	int dependents; /* number of dependents */
+	INT16 gain; /* gain to apply to the output */
 };
 
-
-struct _sound_stream
-{
+struct _sound_stream {
 	/* linking information */
-	struct _sound_stream *next;					/* next stream in the chain */
-	void *			tag;						/* tag (used for identification) */
-	int				index;						/* index for save states */
+	struct _sound_stream* next; /* next stream in the chain */
+	void* tag; /* tag (used for identification) */
+	int index; /* index for save states */
 
 	/* general information */
-	INT32			sample_rate;				/* sample rate of this stream */
-	INT32			new_sample_rate;			/* newly-set sample rate for the stream */
-	UINT32			samples_per_frame_frac;		/* fractional samples per frame */
+	INT32 sample_rate; /* sample rate of this stream */
+	INT32 new_sample_rate; /* newly-set sample rate for the stream */
+	UINT32 samples_per_frame_frac; /* fractional samples per frame */
 
 	/* input information */
-	int				inputs;						/* number of inputs */
-	struct stream_input *input;					/* list of streams we directly depend upon */
-	stream_sample_t **input_array;				/* array of inputs for passing to the callback */
+	int inputs; /* number of inputs */
+	struct stream_input* input; /* list of streams we directly depend upon */
+	stream_sample_t** input_array; /* array of inputs for passing to the callback */
 
 	/* output information */
-	int				outputs;					/* number of outputs */
-	struct stream_output *output;				/* list of streams which directly depend upon us */
-	stream_sample_t **output_array;				/* array of outputs for passing to the callback */
+	int outputs; /* number of outputs */
+	struct stream_output* output; /* list of streams which directly depend upon us */
+	stream_sample_t** output_array; /* array of outputs for passing to the callback */
 
 	/* callback information */
-	void *			param;
-	stream_callback callback;					/* callback function */
+	void* param;
+	stream_callback callback; /* callback function */
 };
 
-
-
-static sound_stream *stream_head;
-static void *stream_current_tag;
+static sound_stream* stream_head;
+static void* stream_current_tag;
 static int stream_index;
 
-
-
-static void stream_generate_samples(sound_stream *stream, int samples);
-static void resample_input_stream(struct stream_input *input, int samples);
-
-
+static void stream_generate_samples(sound_stream* stream, int samples);
+static void resample_input_stream(struct stream_input* input, int samples);
 
 /**
  * Start up the streams engine
@@ -107,41 +93,34 @@ int streams_init(void)
 	return 0;
 }
 
-
-
 /**
  * Set the current stream tag
  */
-void streams_set_tag(void *streamtag)
+void streams_set_tag(void* streamtag)
 {
 	stream_current_tag = streamtag;
 }
-
-
 
 /**
  * Update all
  */
 void streams_frame_update(void)
 {
-	sound_stream *stream;
+	sound_stream* stream;
 
 	VPRINTF(("streams_frame_update\n"));
 
 	/* iterate over all the streams */
-	for (stream = stream_head; stream != NULL; stream = stream->next)
-	{
+	for (stream = stream_head; stream != NULL; stream = stream->next) {
 		int inputnum, outputnum;
 
 		/* iterate over all the inputs */
-		for (inputnum = 0; inputnum < stream->inputs; inputnum++)
-		{
-			struct stream_input *input = &stream->input[inputnum];
+		for (inputnum = 0; inputnum < stream->inputs; inputnum++) {
+			struct stream_input* input = &stream->input[inputnum];
 
 			/* if this input's resample buffer is over halfway full, throw away old samples */
 			VPRINTF(("  Stream %p, input %d: resample_out_pos = %d\n", stream, inputnum, input->resample_out_pos));
-			if (input->resample_out_pos >= RESAMPLE_TOSS_SAMPLES_THRESH)
-			{
+			if (input->resample_out_pos >= RESAMPLE_TOSS_SAMPLES_THRESH) {
 				int samples_to_remove = input->resample_out_pos - RESAMPLE_KEEP_SAMPLES;
 
 				VPRINTF(("  Tossing resample buffer samples (%p, input %d) - %d samples\n", stream, inputnum, samples_to_remove));
@@ -155,15 +134,13 @@ void streams_frame_update(void)
 		}
 
 		/* iterate over all the outputs */
-		for (outputnum = 0; outputnum < stream->outputs; outputnum++)
-		{
-			struct stream_output *output = &stream->output[outputnum];
+		for (outputnum = 0; outputnum < stream->outputs; outputnum++) {
+			struct stream_output* output = &stream->output[outputnum];
 			int samples_to_remove = 0;
 
 			/* if this output is over halfway full, throw away old samples */
 			VPRINTF(("  Stream %p, output %d: cur_in_pos = %d, cur_out_pos = %d\n", stream, outputnum, output->cur_in_pos, output->cur_out_pos));
-			if (output->cur_in_pos >= OUTPUT_TOSS_SAMPLES_THRESH)
-			{
+			if (output->cur_in_pos >= OUTPUT_TOSS_SAMPLES_THRESH) {
 				samples_to_remove = output->cur_in_pos - OUTPUT_KEEP_SAMPLES;
 
 				VPRINTF(("  Tossing output buffer samples (%p, output %d) - %d samples\n", stream, outputnum, samples_to_remove));
@@ -179,15 +156,13 @@ void streams_frame_update(void)
 			}
 
 			/* now scan for any dependent inputs and fix up their source pointer */
-			if (output->dependents > 0)
-			{
+			if (output->dependents > 0) {
 				UINT32 min_source_frac = output->cur_in_pos << FRAC_BITS;
-				sound_stream *str;
+				sound_stream* str;
 
 				for (str = stream_head; str != NULL; str = str->next)
 					for (inputnum = 0; inputnum < str->inputs; inputnum++)
-						if (str->input[inputnum].source == output)
-						{
+						if (str->input[inputnum].source == output) {
 							if (samples_to_remove)
 								VPRINTF(("  Adjusting source_frac of stream %p, input %d from %08x to %08x\n", str, inputnum, str->input[inputnum].source_frac, str->input[inputnum].source_frac - (samples_to_remove << FRAC_BITS)));
 
@@ -211,8 +186,7 @@ void streams_frame_update(void)
 		}
 
 		/* update the sample rate */
-		if (stream->new_sample_rate)
-		{
+		if (stream->new_sample_rate) {
 			stream->sample_rate = stream->new_sample_rate;
 			stream->samples_per_frame_frac = (UINT32)((double)stream->sample_rate * (double)(1 << FRAC_BITS) / Machine->drv->frames_per_second);
 			stream->new_sample_rate = 0;
@@ -220,22 +194,19 @@ void streams_frame_update(void)
 	}
 }
 
-
-
 /**
  * Create a new stream
  */
-static void stream_postload(void *param)
+static void stream_postload(void* param)
 {
-	sound_stream *stream = param;
+	sound_stream* stream = param;
 	stream->new_sample_rate = stream->sample_rate;
 }
 
-
-sound_stream *stream_create(int inputs, int outputs, int sample_rate, void *param, stream_callback callback)
+sound_stream* stream_create(int inputs, int outputs, int sample_rate, void* param, stream_callback callback)
 {
 	int inputnum, outputnum;
-	sound_stream *stream;
+	sound_stream* stream;
 	char statetag[30];
 
 	/* allocate memory */
@@ -245,8 +216,7 @@ sound_stream *stream_create(int inputs, int outputs, int sample_rate, void *para
 	VPRINTF(("stream_create(%d, %d, %d) => %p\n", inputs, outputs, sample_rate, stream));
 
 	/* allocate space for the inputs */
-	if (inputs > 0)
-	{
+	if (inputs > 0) {
 		stream->input = auto_malloc(inputs * sizeof(*stream->input));
 		memset(stream->input, 0, inputs * sizeof(*stream->input));
 		stream->input_array = auto_malloc(inputs * sizeof(*stream->input_array));
@@ -254,8 +224,7 @@ sound_stream *stream_create(int inputs, int outputs, int sample_rate, void *para
 	}
 
 	/* allocate space for the outputs */
-	if (outputs > 0)
-	{
+	if (outputs > 0) {
 		stream->output = auto_malloc(outputs * sizeof(*stream->output));
 		memset(stream->output, 0, outputs * sizeof(*stream->output));
 		stream->output_array = auto_malloc(outputs * sizeof(*stream->output_array));
@@ -263,14 +232,14 @@ sound_stream *stream_create(int inputs, int outputs, int sample_rate, void *para
 	}
 
 	/* fill in the data */
-	stream->tag         = stream_current_tag;
-	stream->index		= stream_index++;
+	stream->tag = stream_current_tag;
+	stream->index = stream_index++;
 	stream->sample_rate = sample_rate;
 	stream->samples_per_frame_frac = (UINT32)((double)sample_rate * (double)(1 << FRAC_BITS) / Machine->drv->frames_per_second);
-	stream->inputs      = inputs;
-	stream->outputs     = outputs;
-	stream->param       = param;
-	stream->callback    = callback;
+	stream->inputs = inputs;
+	stream->outputs = outputs;
+	stream->param = param;
+	stream->callback = callback;
 
 	/* create a unique tag for saving */
 	sprintf(statetag, "stream.%d", stream->index);
@@ -278,16 +247,14 @@ sound_stream *stream_create(int inputs, int outputs, int sample_rate, void *para
 	state_save_register_func_postload_ptr(stream_postload, stream);
 
 	/* allocate resample buffers */
-	for (inputnum = 0; inputnum < inputs; inputnum++)
-	{
+	for (inputnum = 0; inputnum < inputs; inputnum++) {
 		stream->input[inputnum].resample = auto_malloc(RESAMPLE_BUFFER_SAMPLES * sizeof(*stream->input[inputnum].resample));
 		stream->input[inputnum].gain = 0x100;
 		state_save_register_item(statetag, inputnum, stream->input[inputnum].gain);
 	}
 
 	/* allocate output buffers */
-	for (outputnum = 0; outputnum < outputs; outputnum++)
-	{
+	for (outputnum = 0; outputnum < outputs; outputnum++) {
 		/* AdvanceMAME: Some drivers write over the end of the buffer, like "starwars". Allocare 2* more to workaround the issue */
 		stream->output[outputnum].buffer = auto_malloc(2 * OUTPUT_BUFFER_SAMPLES * sizeof(*stream->output[outputnum].buffer));
 		stream->output[outputnum].gain = 0x100;
@@ -297,9 +264,8 @@ sound_stream *stream_create(int inputs, int outputs, int sample_rate, void *para
 	/* hook us in */
 	if (!stream_head)
 		stream_head = stream;
-	else
-	{
-		sound_stream *temp;
+	else {
+		sound_stream* temp;
 		for (temp = stream_head; temp->next; temp = temp->next) ;
 		temp->next = stream;
 	}
@@ -307,14 +273,12 @@ sound_stream *stream_create(int inputs, int outputs, int sample_rate, void *para
 	return stream;
 }
 
-
-
 /**
  * Configure a stream's input
  */
-void stream_set_input(sound_stream *stream, int index, sound_stream *input_stream, int output_index, float gain)
+void stream_set_input(sound_stream* stream, int index, sound_stream* input_stream, int output_index, float gain)
 {
-	struct stream_input *input;
+	struct stream_input* input;
 
 	VPRINTF(("stream_set_input(%p, %d, %p, %d, %f)\n", stream, index, input_stream, output_index, gain));
 
@@ -346,13 +310,11 @@ void stream_set_input(sound_stream *stream, int index, sound_stream *input_strea
 		input->source->dependents++;
 }
 
-
-
 /**
  * Update a stream to the current
  * time
  */
-void stream_update(sound_stream *stream, int min_interval)
+void stream_update(sound_stream* stream, int min_interval)
 {
 	/* get current position based on the current time */
 	UINT32 target_frac = (stream->output[0].cur_out_pos << FRAC_BITS) + sound_scalebufferpos(stream->samples_per_frame_frac);
@@ -365,15 +327,13 @@ void stream_update(sound_stream *stream, int min_interval)
 	stream_generate_samples(stream, target_sample - stream->output[0].cur_in_pos);
 }
 
-
-
 /**
  * Find a stream using a tag and
  * index
  */
-sound_stream *stream_find_by_tag(void *streamtag, int streamindex)
+sound_stream* stream_find_by_tag(void* streamtag, int streamindex)
 {
-	sound_stream *stream;
+	sound_stream* stream;
 
 	/* scan the list looking for the nth stream that matches the tag */
 	for (stream = stream_head; stream; stream = stream->next)
@@ -382,74 +342,62 @@ sound_stream *stream_find_by_tag(void *streamtag, int streamindex)
 	return NULL;
 }
 
-
-
 /**
  * Return the number of inputs for
  * a given stream
  */
-int stream_get_inputs(sound_stream *stream)
+int stream_get_inputs(sound_stream* stream)
 {
 	return stream->inputs;
 }
-
-
 
 /**
  * Return the number of outputs for
  * a given stream
  */
-int stream_get_outputs(sound_stream *stream)
+int stream_get_outputs(sound_stream* stream)
 {
 	return stream->outputs;
 }
-
-
 
 /**
  * Set the input gain on a given
  * stream
  */
-void stream_set_input_gain(sound_stream *stream, int input, float gain)
+void stream_set_input_gain(sound_stream* stream, int input, float gain)
 {
 	stream_update(stream, 0);
 	stream->input[input].gain = (int)(0x100 * gain);
 }
 
-
-
 /**
  * Set the output gain on a given
  * stream
  */
-void stream_set_output_gain(sound_stream *stream, int output, float gain)
+void stream_set_output_gain(sound_stream* stream, int output, float gain)
 {
 	stream_update(stream, 0);
 	stream->output[output].gain = (int)(0x100 * gain);
 }
 
-
-
 /**
  * Set the sample rate on a given
  * stream
  */
-void stream_set_sample_rate(sound_stream *stream, int sample_rate)
+void stream_set_sample_rate(sound_stream* stream, int sample_rate)
 {
 	/* we update this at the end of the current frame */
 	stream->new_sample_rate = sample_rate;
 }
-
-
 
 /**
  * Return a pointer to the output
  * buffer for a stream with the
  * requested number of samples
  */
-stream_sample_t *stream_consume_output(sound_stream *stream, int outputnum, int samples)
+stream_sample_t* stream_consume_output(sound_stream* stream, int outputnum, int samples)
 {
-	struct stream_output *output = &stream->output[outputnum];
+	struct stream_output* output = &stream->output[outputnum];
 	UINT32 target_sample = output->cur_out_pos + samples;
 
 	VPRINTF(("stream_consume_output(%p, %d, %d)\n", stream, outputnum, samples));
@@ -462,15 +410,13 @@ stream_sample_t *stream_consume_output(sound_stream *stream, int outputnum, int 
 	return output->buffer + output->cur_out_pos - samples;
 }
 
-
-
 /**
  * Generate the requested number of
  * samples for a stream, making sure
  * all inputs have the appropriate
  * number of samples generated
  */
-static void stream_generate_samples(sound_stream *stream, int samples)
+static void stream_generate_samples(sound_stream* stream, int samples)
 {
 	int inputnum, outputnum;
 
@@ -481,9 +427,8 @@ static void stream_generate_samples(sound_stream *stream, int samples)
 	VPRINTF(("stream_generate_samples(%p, %d)\n", stream, samples));
 
 	/* loop over all inputs and make sure we have enough data for them */
-	for (inputnum = 0; inputnum < stream->inputs; inputnum++)
-	{
-		struct stream_input *input = &stream->input[inputnum];
+	for (inputnum = 0; inputnum < stream->inputs; inputnum++) {
+		struct stream_input* input = &stream->input[inputnum];
 		UINT32 target_resample_out_pos;
 		INT32 resample_samples_needed;
 
@@ -495,8 +440,7 @@ static void stream_generate_samples(sound_stream *stream, int samples)
 		/* if we don't have enough samples in the resample buffer, we need some more */
 		resample_samples_needed = target_resample_out_pos - input->resample_in_pos;
 		VPRINTF(("    resample_samples_needed = %d\n", resample_samples_needed));
-		if (resample_samples_needed > 0)
-		{
+		if (resample_samples_needed > 0) {
 			INT32 source_samples_needed;
 			UINT32 target_source_frac;
 
@@ -527,9 +471,8 @@ static void stream_generate_samples(sound_stream *stream, int samples)
 	}
 
 	/* loop over all outputs and compute the output array */
-	for (outputnum = 0; outputnum < stream->outputs; outputnum++)
-	{
-		struct stream_output *output = &stream->output[outputnum];
+	for (outputnum = 0; outputnum < stream->outputs; outputnum++) {
+		struct stream_output* output = &stream->output[outputnum];
 		stream->output_array[outputnum] = output->buffer + output->cur_in_pos;
 		output->cur_in_pos += samples;
 	}
@@ -540,17 +483,15 @@ static void stream_generate_samples(sound_stream *stream, int samples)
 	VPRINTF(("  callback done\n"));
 }
 
-
-
 /**
  * Resample an input stream into the
  * correct sample rate with gain
  * adjustment
  */
-static void resample_input_stream(struct stream_input *input, int samples)
+static void resample_input_stream(struct stream_input* input, int samples)
 {
-	stream_sample_t *dest = input->resample + input->resample_in_pos;
-	stream_sample_t *source = input->source->buffer;
+	stream_sample_t* dest = input->resample + input->resample_in_pos;
+	stream_sample_t* source = input->source->buffer;
 	INT16 gain = (input->gain * input->source->gain) >> 8;
 	UINT32 pos = input->source_frac;
 	UINT32 step = input->step_frac;
@@ -559,39 +500,31 @@ static void resample_input_stream(struct stream_input *input, int samples)
 	VPRINTF(("    resample_input_stream -- step = %d\n", step));
 
 	/* perfectly matching */
-	if (step == FRAC_ONE)
-	{
-		while (samples--)
-		{
+	if (step == FRAC_ONE) {
+		while (samples--) {
 			/* compute the sample */
 			sample = source[pos >> FRAC_BITS];
 			*dest++ = (sample * gain) >> 8;
 			pos += FRAC_ONE;
 		}
 	}
-
 	/* input is undersampled: use linear interpolation */
-	else if (step < FRAC_ONE)
-	{
-		while (samples--)
-		{
+	else if (step < FRAC_ONE) {
+		while (samples--) {
 			/* compute the sample */
-			sample  = source[(pos >> FRAC_BITS) + 0] * (FRAC_ONE - (pos & FRAC_MASK));
+			sample = source[(pos >> FRAC_BITS) + 0] * (FRAC_ONE - (pos & FRAC_MASK));
 			sample += source[(pos >> FRAC_BITS) + 1] * (pos & FRAC_MASK);
 			sample >>= FRAC_BITS;
 			*dest++ = (sample * gain) >> 8;
 			pos += step;
 		}
 	}
-
 	/* input is oversampled: sum the energy */
-	else
-	{
+	else {
 		/* use 8 bits to allow some extra headroom */
 		int smallstep = step >> (FRAC_BITS - 8);
 
-		while (samples--)
-		{
+		while (samples--) {
 			int tpos = pos >> FRAC_BITS;
 			int remainder = smallstep;
 			int scale;
@@ -600,8 +533,7 @@ static void resample_input_stream(struct stream_input *input, int samples)
 			scale = (FRAC_ONE - (pos & FRAC_MASK)) >> (FRAC_BITS - 8);
 			sample = source[tpos++] * scale;
 			remainder -= scale;
-			while (remainder > 0x100)
-			{
+			while (remainder > 0x100) {
 				sample += source[tpos++] * 0x100;
 				remainder -= 0x100;
 			}
@@ -617,3 +549,4 @@ static void resample_input_stream(struct stream_input *input, int samples)
 	input->resample_in_pos = dest - input->resample;
 	input->source_frac = pos;
 }
+

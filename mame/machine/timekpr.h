@@ -6,34 +6,35 @@
  * Supports: MK48T08, M48T02 & M48T58
  */
 
-#if !defined( TIMEKPR_H )
-#define TIMEKPR_H ( 1 )
+#if !defined(TIMEKPR_H)
+#define TIMEKPR_H (1)
 
 #include "driver.h"
 
-extern void timekeeper_init( int chip, int type, UINT8 *data );
+extern void timekeeper_init(int chip, int type, UINT8* data);
 
-#define MAX_TIMEKEEPER_CHIPS ( 1 )
+#define MAX_TIMEKEEPER_CHIPS (1)
 
-#define TIMEKEEPER_M48T58 ( 1 )
-#define TIMEKEEPER_M48T02 ( 2 )
-#define TIMEKEEPER_MK48T08 ( 3 )
-#define TIMEKEEPER_M48T35 ( 4 )
+#define TIMEKEEPER_M48T58 (1)
+#define TIMEKEEPER_M48T02 (2)
+#define TIMEKEEPER_MK48T08 (3)
+#define TIMEKEEPER_M48T35 (4)
 
 /* nvram handlers */
 
-extern NVRAM_HANDLER( timekeeper_0 );
+extern NVRAM_HANDLER(timekeeper_0);
 
 /* 16bit memory handlers */
 
-extern READ16_HANDLER( timekeeper_0_msb16_r );
-extern WRITE16_HANDLER( timekeeper_0_msb16_w );
+extern READ16_HANDLER(timekeeper_0_msb16_r);
+extern WRITE16_HANDLER(timekeeper_0_msb16_w);
 
 /* 32bit memory handlers */
 
-extern READ32_HANDLER( timekeeper_0_32be_r );
-extern WRITE32_HANDLER( timekeeper_0_32be_w );
-extern READ32_HANDLER( timekeeper_0_32le_lsb16_r );
-extern WRITE32_HANDLER( timekeeper_0_32le_lsb16_w );
+extern READ32_HANDLER(timekeeper_0_32be_r);
+extern WRITE32_HANDLER(timekeeper_0_32be_w);
+extern READ32_HANDLER(timekeeper_0_32le_lsb16_r);
+extern WRITE32_HANDLER(timekeeper_0_32le_lsb16_w);
 
 #endif
+

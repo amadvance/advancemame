@@ -7,17 +7,13 @@
 #include "driver.h"
 #include "mcr.h"
 
-
 #define LOW_BYTE(x) ((x) & 0xff)
-
 
 UINT8 mcr68_sprite_clip;
 INT8 mcr68_sprite_xoffset;
 
-static tilemap *bg_tilemap;
-static tilemap *fg_tilemap;
-
-
+static tilemap* bg_tilemap;
+static tilemap* fg_tilemap;
 
 static void get_bg_tile_info(int tile_index)
 {
@@ -29,14 +25,12 @@ static void get_bg_tile_info(int tile_index)
 		tile_info.priority = (data >> 15) & 1;
 }
 
-
 static void zwackery_get_bg_tile_info(int tile_index)
 {
 	int data = videoram16[tile_index];
 	int color = (data >> 13) & 7;
 	SET_TILE_INFO(0, data & 0x3ff, color, TILE_FLIPYX((data >> 11) & 3));
 }
-
 
 static void zwackery_get_fg_tile_info(int tile_index)
 {
@@ -46,53 +40,47 @@ static void zwackery_get_fg_tile_info(int tile_index)
 	tile_info.priority = (color != 0);
 }
 
-
-
-VIDEO_START( mcr68 )
+VIDEO_START(mcr68)
 {
 	/* initialize the background tilemap */
-	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16,16, 32,32);
+	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 32, 32);
 	if (!bg_tilemap)
 		return 1;
 	tilemap_set_transparent_pen(bg_tilemap, 0);
 	return 0;
 }
 
-
-VIDEO_START( zwackery )
+VIDEO_START(zwackery)
 {
-	const UINT8 *colordatabase = (const UINT8 *)memory_region(REGION_GFX3);
-	gfx_element *gfx0 = Machine->gfx[0];
-	gfx_element *gfx2 = Machine->gfx[2];
+	const UINT8* colordatabase = (const UINT8*)memory_region(REGION_GFX3);
+	gfx_element* gfx0 = Machine->gfx[0];
+	gfx_element* gfx2 = Machine->gfx[2];
 	int code, y, x;
 
 	/* initialize the background tilemap */
-	bg_tilemap = tilemap_create(zwackery_get_bg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 16,16, 32,32);
+	bg_tilemap = tilemap_create(zwackery_get_bg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 16, 16, 32, 32);
 	if (!bg_tilemap)
 		return 1;
 
 	/* initialize the foreground tilemap */
-	fg_tilemap = tilemap_create(zwackery_get_fg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16,16, 32,32);
+	fg_tilemap = tilemap_create(zwackery_get_fg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 32, 32);
 	if (!fg_tilemap)
 		return 1;
 	tilemap_set_transparent_pen(fg_tilemap, 0);
 
 	/* "colorize" each code */
-	for (code = 0; code < gfx0->total_elements; code++)
-	{
-		const UINT8 *coldata = colordatabase + code * 32;
-		UINT8 *gfxdata0 = gfx0->gfxdata + code * gfx0->char_modulo;
-		UINT8 *gfxdata2 = gfx2->gfxdata + code * gfx2->char_modulo;
+	for (code = 0; code < gfx0->total_elements; code++) {
+		const UINT8* coldata = colordatabase + code * 32;
+		UINT8* gfxdata0 = gfx0->gfxdata + code * gfx0->char_modulo;
+		UINT8* gfxdata2 = gfx2->gfxdata + code * gfx2->char_modulo;
 
 		/* assume 16 rows */
-		for (y = 0; y < 16; y++)
-		{
-			UINT8 *gd0 = gfxdata0;
-			UINT8 *gd2 = gfxdata2;
+		for (y = 0; y < 16; y++) {
+			UINT8* gd0 = gfxdata0;
+			UINT8* gd2 = gfxdata2;
 
 			/* 16 columns */
-			for (x = 0; x < 16; x++, gd0++, gd2++)
-			{
+			for (x = 0; x < 16; x++, gd0++, gd2++) {
 				int coloffs = (y & 0x0c) | ((x >> 2) & 0x03);
 				int pen0 = coldata[coloffs * 2 + 0];
 				int pen1 = coldata[coloffs * 2 + 1];
@@ -116,9 +104,7 @@ VIDEO_START( zwackery )
 	return 0;
 }
 
-
-
-WRITE16_HANDLER( mcr68_paletteram_w )
+WRITE16_HANDLER(mcr68_paletteram_w)
 {
 	int newword, r, g, b;
 
@@ -137,8 +123,7 @@ WRITE16_HANDLER( mcr68_paletteram_w )
 	palette_set_color(offset, r, g, b);
 }
 
-
-WRITE16_HANDLER( zwackery_paletteram_w )
+WRITE16_HANDLER(zwackery_paletteram_w)
 {
 	int newword, r, g, b;
 
@@ -157,24 +142,20 @@ WRITE16_HANDLER( zwackery_paletteram_w )
 	palette_set_color(offset, r, g, b);
 }
 
-
-
-WRITE16_HANDLER( mcr68_videoram_w )
+WRITE16_HANDLER(mcr68_videoram_w)
 {
 	COMBINE_DATA(&videoram16[offset]);
 	tilemap_mark_tile_dirty(bg_tilemap, offset / 2);
 }
 
-
-WRITE16_HANDLER( zwackery_videoram_w )
+WRITE16_HANDLER(zwackery_videoram_w)
 {
 	COMBINE_DATA(&videoram16[offset]);
 	tilemap_mark_tile_dirty(bg_tilemap, offset);
 	tilemap_mark_tile_dirty(fg_tilemap, offset);
 }
 
-
-WRITE16_HANDLER( zwackery_spriteram_w )
+WRITE16_HANDLER(zwackery_spriteram_w)
 {
 	/* yech -- Zwackery relies on the upper 8 bits of a spriteram read being $ff! */
 	/* to make this happen we always write $ff in the upper 8 bits */
@@ -182,9 +163,7 @@ WRITE16_HANDLER( zwackery_spriteram_w )
 	spriteram16[offset] |= 0xff00;
 }
 
-
-
-static void mcr68_update_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int priority)
+static void mcr68_update_sprites(mame_bitmap* bitmap, const rectangle* cliprect, int priority)
 {
 	rectangle sprite_clip = Machine->visible_area;
 	int offs;
@@ -194,11 +173,10 @@ static void mcr68_update_sprites(mame_bitmap *bitmap, const rectangle *cliprect,
 	sprite_clip.max_x -= mcr68_sprite_clip;
 	sect_rect(&sprite_clip, cliprect);
 
-	fillbitmap(priority_bitmap,1,&sprite_clip);
+	fillbitmap(priority_bitmap, 1, &sprite_clip);
 
 	/* loop over sprite RAM */
-	for (offs = spriteram_size / 2 - 4;offs >= 0;offs -= 4)
-	{
+	for (offs = spriteram_size / 2 - 4; offs >= 0; offs -= 4) {
 		int code, color, flipx, flipy, x, y, flags;
 
 		flags = LOW_BYTE(spriteram16[offs + 1]);
@@ -229,24 +207,22 @@ static void mcr68_update_sprites(mame_bitmap *bitmap, const rectangle *cliprect,
 
 		/* first draw the sprite, visible */
 		pdrawgfx(bitmap, Machine->gfx[1], code, color, flipx, flipy, x, y,
-				&sprite_clip, TRANSPARENCY_PENS, 0x0101, 0x00);
+			&sprite_clip, TRANSPARENCY_PENS, 0x0101, 0x00);
 
 		/* then draw the mask, behind the background but obscuring following sprites */
 		pdrawgfx(bitmap, Machine->gfx[1], code, color, flipx, flipy, x, y,
-				&sprite_clip, TRANSPARENCY_PENS, 0xfeff, 0x02);
+			&sprite_clip, TRANSPARENCY_PENS, 0xfeff, 0x02);
 	}
 }
 
-
-static void zwackery_update_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int priority)
+static void zwackery_update_sprites(mame_bitmap* bitmap, const rectangle* cliprect, int priority)
 {
 	int offs;
 
-	fillbitmap(priority_bitmap,1,cliprect);
+	fillbitmap(priority_bitmap, 1, cliprect);
 
 	/* loop over sprite RAM */
-	for (offs = spriteram_size / 2 - 4;offs >= 0;offs -= 4)
-	{
+	for (offs = spriteram_size / 2 - 4; offs >= 0; offs -= 4) {
 		int code, color, flipx, flipy, x, y, flags;
 
 		/* get the code and skip if zero */
@@ -259,15 +235,12 @@ static void zwackery_update_sprites(mame_bitmap *bitmap, const rectangle *clipre
 		color = ((~flags >> 2) & 0x0f) | ((flags & 0x02) << 3);
 
 		/* for low priority, draw everything but color 7 */
-		if (!priority)
-		{
+		if (!priority) {
 			if (color == 7)
 				continue;
 		}
-
 		/* for high priority, only draw color 7 */
-		else
-		{
+		else {
 			if (color != 7)
 				continue;
 		}
@@ -287,17 +260,15 @@ static void zwackery_update_sprites(mame_bitmap *bitmap, const rectangle *clipre
 
 		/* first draw the sprite, visible */
 		pdrawgfx(bitmap, Machine->gfx[1], code, color, flipx, flipy, x, y,
-				cliprect, TRANSPARENCY_PENS, 0x0101, 0x00);
+			cliprect, TRANSPARENCY_PENS, 0x0101, 0x00);
 
 		/* then draw the mask, behind the background but obscuring following sprites */
 		pdrawgfx(bitmap, Machine->gfx[1], code, color, flipx, flipy, x, y,
-				cliprect, TRANSPARENCY_PENS, 0xfeff, 0x02);
+			cliprect, TRANSPARENCY_PENS, 0xfeff, 0x02);
 	}
 }
 
-
-
-VIDEO_UPDATE( mcr68 )
+VIDEO_UPDATE(mcr68)
 {
 	/* draw the background */
 	tilemap_draw(bitmap, cliprect, bg_tilemap, TILEMAP_IGNORE_TRANSPARENCY | 0, 0);
@@ -306,15 +277,14 @@ VIDEO_UPDATE( mcr68 )
 	/* draw the low-priority sprites */
 	mcr68_update_sprites(bitmap, cliprect, 0);
 
-    /* redraw tiles with priority over sprites */
+	/* redraw tiles with priority over sprites */
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 1, 0);
 
 	/* draw the high-priority sprites */
 	mcr68_update_sprites(bitmap, cliprect, 1);
 }
 
-
-VIDEO_UPDATE( zwackery )
+VIDEO_UPDATE(zwackery)
 {
 	/* draw the background */
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
@@ -322,9 +292,10 @@ VIDEO_UPDATE( zwackery )
 	/* draw the low-priority sprites */
 	zwackery_update_sprites(bitmap, cliprect, 0);
 
-    /* redraw tiles with priority over sprites */
+	/* redraw tiles with priority over sprites */
 	tilemap_draw(bitmap, cliprect, fg_tilemap, 1, 0);
 
 	/* draw the high-priority sprites */
 	zwackery_update_sprites(bitmap, cliprect, 1);
 }
+

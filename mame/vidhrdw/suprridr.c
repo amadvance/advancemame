@@ -7,16 +7,13 @@
 #include "driver.h"
 #include "suprridr.h"
 
+UINT8* suprridr_bgram;
+UINT8* suprridr_fgram;
 
-UINT8 *suprridr_bgram;
-UINT8 *suprridr_fgram;
-
-static tilemap *fg_tilemap;
-static tilemap *bg_tilemap;
-static tilemap *bg_tilemap_noscroll;
+static tilemap* fg_tilemap;
+static tilemap* bg_tilemap;
+static tilemap* bg_tilemap_noscroll;
 static UINT8 flipx, flipy;
-
-
 
 static void get_tile_info(int tile_index)
 {
@@ -24,20 +21,17 @@ static void get_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, 0, 0);
 }
 
-
 static void get_tile_info2(int tile_index)
 {
 	UINT8 code = suprridr_fgram[tile_index];
 	SET_TILE_INFO(1, code, 0, 0);
 }
 
-
-
-VIDEO_START( suprridr )
+VIDEO_START(suprridr)
 {
-	fg_tilemap          = tilemap_create(get_tile_info2, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8,8, 32,32);
-	bg_tilemap          = tilemap_create(get_tile_info,  tilemap_scan_rows, TILEMAP_OPAQUE,      8,8, 32,32);
-	bg_tilemap_noscroll = tilemap_create(get_tile_info,  tilemap_scan_rows, TILEMAP_OPAQUE,      8,8, 32,32);
+	fg_tilemap = tilemap_create(get_tile_info2, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
+	bg_tilemap = tilemap_create(get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
+	bg_tilemap_noscroll = tilemap_create(get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
 	if (!fg_tilemap || !bg_tilemap || !bg_tilemap_noscroll)
 		return 1;
 
@@ -45,15 +39,12 @@ VIDEO_START( suprridr )
 	return 0;
 }
 
-
-
-PALETTE_INIT( suprridr )
+PALETTE_INIT(suprridr)
 {
 	int i;
 
-	for (i = 0; i < 96; i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
+	for (i = 0; i < 96; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
 		bit0 = (*color_prom >> 0) & 0x01;
@@ -70,83 +61,72 @@ PALETTE_INIT( suprridr )
 		bit1 = (*color_prom >> 7) & 0x01;
 		b = 0x4f * bit0 + 0xa8 * bit1;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 		color_prom++;
 	}
 }
 
-
-
-WRITE8_HANDLER( suprridr_flipx_w )
+WRITE8_HANDLER(suprridr_flipx_w)
 {
 	flipx = data & 1;
 	tilemap_set_flip(ALL_TILEMAPS, (flipx ? TILEMAP_FLIPX : 0) | (flipy ? TILEMAP_FLIPY : 0));
 }
 
-
-WRITE8_HANDLER( suprridr_flipy_w )
+WRITE8_HANDLER(suprridr_flipy_w)
 {
 	flipy = data & 1;
 	tilemap_set_flip(ALL_TILEMAPS, (flipx ? TILEMAP_FLIPX : 0) | (flipy ? TILEMAP_FLIPY : 0));
 }
 
-
-WRITE8_HANDLER( suprridr_fgdisable_w )
+WRITE8_HANDLER(suprridr_fgdisable_w)
 {
 	tilemap_set_enable(fg_tilemap, ~data & 1);
 }
 
-
-WRITE8_HANDLER( suprridr_fgscrolly_w )
+WRITE8_HANDLER(suprridr_fgscrolly_w)
 {
 	tilemap_set_scrolly(fg_tilemap, 0, data);
 }
 
-
-WRITE8_HANDLER( suprridr_bgscrolly_w )
+WRITE8_HANDLER(suprridr_bgscrolly_w)
 {
 	tilemap_set_scrolly(bg_tilemap, 0, data);
 }
 
-
-
-WRITE8_HANDLER( suprridr_bgram_w )
+WRITE8_HANDLER(suprridr_bgram_w)
 {
 	suprridr_bgram[offset] = data;
 	tilemap_mark_tile_dirty(bg_tilemap, offset);
 	tilemap_mark_tile_dirty(bg_tilemap_noscroll, offset);
 }
 
-
-WRITE8_HANDLER( suprridr_fgram_w )
+WRITE8_HANDLER(suprridr_fgram_w)
 {
 	suprridr_fgram[offset] = data;
 	tilemap_mark_tile_dirty(fg_tilemap, offset);
 }
 
-
-
-VIDEO_UPDATE( suprridr )
+VIDEO_UPDATE(suprridr)
 {
 	rectangle subclip;
 	int i;
 
 	/* render left 4 columns with no scroll */
 	subclip = Machine->visible_area;
-	subclip.max_x = subclip.min_x + (flipx ? 1*8 : 4*8) - 1;
+	subclip.max_x = subclip.min_x + (flipx ? 1 * 8 : 4 * 8) - 1;
 	sect_rect(&subclip, cliprect);
 	tilemap_draw(bitmap, &subclip, bg_tilemap_noscroll, 0, 0);
 
 	/* render right 1 column with no scroll */
 	subclip = Machine->visible_area;
-	subclip.min_x = subclip.max_x - (flipx ? 4*8 : 1*8) + 1;
+	subclip.min_x = subclip.max_x - (flipx ? 4 * 8 : 1 * 8) + 1;
 	sect_rect(&subclip, cliprect);
 	tilemap_draw(bitmap, &subclip, bg_tilemap_noscroll, 0, 0);
 
 	/* render the middle columns normally */
 	subclip = Machine->visible_area;
-	subclip.min_x += flipx ? 1*8 : 4*8;
-	subclip.max_x -= flipx ? 4*8 : 1*8;
+	subclip.min_x += flipx ? 1 * 8 : 4 * 8;
+	subclip.max_x -= flipx ? 4 * 8 : 1 * 8;
 	sect_rect(&subclip, cliprect);
 	tilemap_draw(bitmap, &subclip, bg_tilemap, 0, 0);
 
@@ -154,25 +134,23 @@ VIDEO_UPDATE( suprridr )
 	tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
 
 	/* draw the sprites */
-	for (i = 0; i < 48; i++)
-	{
-		int code = (spriteram[i*4+1] & 0x3f) | ((spriteram[i*4+2] >> 1) & 0x40);
-		int color = spriteram[i*4+2] & 0x7f;
-		int fx = spriteram[i*4+1] & 0x40;
-		int fy = spriteram[i*4+1] & 0x80;
-		int x = spriteram[i*4+3];
-		int y = 240 - spriteram[i*4+0];
+	for (i = 0; i < 48; i++) {
+		int code = (spriteram[i * 4 + 1] & 0x3f) | ((spriteram[i * 4 + 2] >> 1) & 0x40);
+		int color = spriteram[i * 4 + 2] & 0x7f;
+		int fx = spriteram[i * 4 + 1] & 0x40;
+		int fy = spriteram[i * 4 + 1] & 0x80;
+		int x = spriteram[i * 4 + 3];
+		int y = 240 - spriteram[i * 4 + 0];
 
-		if (flipx)
-		{
+		if (flipx) {
 			fx = !fx;
 			x = 240 - x;
 		}
-		if (flipy)
-		{
+		if (flipy) {
 			fy = !fy;
 			y = 240 - y;
 		}
 		drawgfx(bitmap, Machine->gfx[2], code, color, fx, fy, x, y, cliprect, TRANSPARENCY_PEN, 0);
 	}
 }
+

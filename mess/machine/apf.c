@@ -14,13 +14,13 @@
 /**
  * 256 bytes per sector, single sided, single density, 40 track
  */
-DEVICE_LOAD( apfimag_floppy )
+DEVICE_LOAD(apfimag_floppy)
 {
-	if (device_load_basicdsk_floppy(image, file)==INIT_PASS)
-	{
+	if (device_load_basicdsk_floppy(image, file) == INIT_PASS) {
 		basicdsk_set_geometry(image, 40, 1, 8, 256, 1, 0, FALSE);
 		return INIT_PASS;
 	}
 
 	return INIT_FAIL;
 }
+

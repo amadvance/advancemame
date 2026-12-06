@@ -174,10 +174,10 @@
 #include "megasys1.h"
 
 /* Variables defined here, that have to be shared: */
-tilemap *megasys1_tmap[3];
+tilemap* megasys1_tmap[3];
 
-UINT16 *megasys1_scrollram[3];
-UINT16 *megasys1_objectram, *megasys1_vregs, *megasys1_ram;
+UINT16* megasys1_scrollram[3];
+UINT16* megasys1_objectram, * megasys1_vregs, * megasys1_ram;
 
 int megasys1_scrollx[3], megasys1_scrolly[3];
 int megasys1_active_layers;
@@ -188,44 +188,40 @@ static int megasys1_sprite_bank;
 static int megasys1_screen_flag, megasys1_sprite_flag;
 static int megasys1_8x8_scroll_factor[3], megasys1_16x16_scroll_factor[3];
 
-static tilemap *megasys1_tilemap[3][2][4];
+static tilemap* megasys1_tilemap[3][2][4];
 
 /* Variables defined in driver: */
 static int hardware_type_z;
-static UINT16 *megasys1_buffer_objectram,*megasys1_buffer2_objectram,*megasys1_buffer_spriteram16,*megasys1_buffer2_spriteram16;
+static UINT16* megasys1_buffer_objectram, * megasys1_buffer2_objectram, * megasys1_buffer_spriteram16, * megasys1_buffer2_spriteram16;
 
 static void create_tilemaps(void);
 
-
-
 #ifdef MAME_DEBUG
 
-#define SHOW_WRITE_ERROR(_format_,_offset_,_data_)\
-{ \
-	ui_popup(_format_,_offset_,_data_);\
-	logerror("CPU #0 PC %06X : Warning, ",activecpu_get_pc()); \
-	logerror(_format_,_offset_,_data_);\
-	logerror("\n");\
-}
+#define SHOW_WRITE_ERROR(_format_, _offset_, _data_) \
+	{ \
+		ui_popup(_format_, _offset_, _data_); \
+		logerror("CPU #0 PC %06X : Warning, ", activecpu_get_pc()); \
+		logerror(_format_, _offset_, _data_); \
+		logerror("\n"); \
+	}
 
 #else
 
-#define SHOW_WRITE_ERROR(_format_,_offset_,_data_)\
-{\
-	logerror("CPU #0 PC %06X : Warning, ",activecpu_get_pc()); \
-	logerror(_format_,_offset_,_data_); \
-	logerror("\n");\
-}
+#define SHOW_WRITE_ERROR(_format_, _offset_, _data_) \
+	{ \
+		logerror("CPU #0 PC %06X : Warning, ", activecpu_get_pc()); \
+		logerror(_format_, _offset_, _data_); \
+		logerror("\n"); \
+	}
 
 #endif
 
-
-
-VIDEO_START( megasys1 )
+VIDEO_START(megasys1)
 {
 	int i;
 
-	spriteram16 = &megasys1_ram[0x8000/2];
+	spriteram16 = &megasys1_ram[0x8000 / 2];
 	megasys1_buffer_objectram = auto_malloc(0x2000);
 	megasys1_buffer_spriteram16 = auto_malloc(0x2000);
 	megasys1_buffer2_objectram = auto_malloc(0x2000);
@@ -238,12 +234,11 @@ VIDEO_START( megasys1 )
 
 	megasys1_active_layers = megasys1_sprite_bank = megasys1_screen_flag = megasys1_sprite_flag = 0;
 
- 	for (i = 0; i < 3; i ++)
-	{
+	for (i = 0; i < 3; i++) {
 		megasys1_scroll_flag[i] = megasys1_scrollx[i] = megasys1_scrolly[i] = 0;
 	}
 
- 	megasys1_bits_per_color_code = 4;
+	megasys1_bits_per_color_code = 4;
 
 /*
  * The tile code of a specific layer is multiplied for a constant
@@ -262,13 +257,12 @@ VIDEO_START( megasys1 )
  * for each layer and hardwired to 1x or 4x for both tile sizes
  */
 
-	megasys1_8x8_scroll_factor[0] = 1;	megasys1_16x16_scroll_factor[0] = 4;
-	megasys1_8x8_scroll_factor[1] = 1;	megasys1_16x16_scroll_factor[1] = 4;
-	megasys1_8x8_scroll_factor[2] = 1;	megasys1_16x16_scroll_factor[2] = 4;
+	megasys1_8x8_scroll_factor[0] = 1; megasys1_16x16_scroll_factor[0] = 4;
+	megasys1_8x8_scroll_factor[1] = 1; megasys1_16x16_scroll_factor[1] = 4;
+	megasys1_8x8_scroll_factor[2] = 1; megasys1_16x16_scroll_factor[2] = 4;
 
-	if (strcmp(Machine->gamedrv->name, "soldamj") == 0)
-	{
-		megasys1_8x8_scroll_factor[1] = 4;	megasys1_16x16_scroll_factor[1] = 4;
+	if (strcmp(Machine->gamedrv->name, "soldamj") == 0) {
+		megasys1_8x8_scroll_factor[1] = 4; megasys1_16x16_scroll_factor[1] = 4;
 	}
 
 	hardware_type_z = 0;
@@ -276,7 +270,7 @@ VIDEO_START( megasys1 )
 		strcmp(Machine->gamedrv->name, "makaiden") == 0)
 		hardware_type_z = 1;
 
- 	return 0;
+	return 0;
 }
 
 /*
@@ -293,29 +287,30 @@ VIDEO_START( megasys1 )
 INLINE void scrollram_w(int which, offs_t offset, UINT16 data, UINT16 mem_mask)
 {
 	COMBINE_DATA(&megasys1_scrollram[which][offset]);
-	if (offset < 0x40000/2 && megasys1_tmap[which])
-	{
-		if (megasys1_scroll_flag[which] & 0x10)	/* tiles are 8x8 */
-		{
-			tilemap_mark_tile_dirty(megasys1_tmap[which], offset );
-		}
-		else
-		{
-			tilemap_mark_tile_dirty(megasys1_tmap[which], offset*4 + 0);
-			tilemap_mark_tile_dirty(megasys1_tmap[which], offset*4 + 1);
-			tilemap_mark_tile_dirty(megasys1_tmap[which], offset*4 + 2);
-			tilemap_mark_tile_dirty(megasys1_tmap[which], offset*4 + 3);
+	if (offset < 0x40000 / 2 && megasys1_tmap[which]) {
+		if (megasys1_scroll_flag[which] & 0x10) { /* tiles are 8x8 */
+			tilemap_mark_tile_dirty(megasys1_tmap[which], offset);
+		} else {
+			tilemap_mark_tile_dirty(megasys1_tmap[which], offset * 4 + 0);
+			tilemap_mark_tile_dirty(megasys1_tmap[which], offset * 4 + 1);
+			tilemap_mark_tile_dirty(megasys1_tmap[which], offset * 4 + 2);
+			tilemap_mark_tile_dirty(megasys1_tmap[which], offset * 4 + 3);
 		}
 	}
 }
 
-WRITE16_HANDLER( megasys1_scrollram_0_w ) { scrollram_w(0, offset, data, mem_mask); }
-WRITE16_HANDLER( megasys1_scrollram_1_w ) { scrollram_w(1, offset, data, mem_mask); }
-WRITE16_HANDLER( megasys1_scrollram_2_w ) { scrollram_w(2, offset, data, mem_mask); }
-
-
-
-
+WRITE16_HANDLER(megasys1_scrollram_0_w)
+{
+	scrollram_w(0, offset, data, mem_mask);
+}
+WRITE16_HANDLER(megasys1_scrollram_1_w)
+{
+	scrollram_w(1, offset, data, mem_mask);
+}
+WRITE16_HANDLER(megasys1_scrollram_2_w)
+{
+	scrollram_w(2, offset, data, mem_mask);
+}
 
 /**
  * Tilemap Size (PagesX x PagesY)
@@ -327,18 +322,18 @@ WRITE16_HANDLER( megasys1_scrollram_2_w ) { scrollram_w(2, offset, data, mem_mas
  *     2                4 x  8     4 x 2
  *     3                2 x 16     2 x 4
  */
-static UINT32 megasys1_scan_8x8(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
+static UINT32 megasys1_scan_8x8(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	return (col * TILES_PER_PAGE_Y) +
-		   (row / TILES_PER_PAGE_Y) * TILES_PER_PAGE * (num_cols / TILES_PER_PAGE_X) +
-		   (row % TILES_PER_PAGE_Y);
+		(row / TILES_PER_PAGE_Y) * TILES_PER_PAGE * (num_cols / TILES_PER_PAGE_X) +
+		(row % TILES_PER_PAGE_Y);
 }
 
-static UINT32 megasys1_scan_16x16(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
+static UINT32 megasys1_scan_16x16(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
-	return ( ((col / 2) * (TILES_PER_PAGE_Y / 2)) +
-			 ((row / 2) / (TILES_PER_PAGE_Y / 2)) * (TILES_PER_PAGE / 4) * (num_cols / TILES_PER_PAGE_X) +
-			 ((row / 2) % (TILES_PER_PAGE_Y / 2)) )*4 + (row&1) + (col&1)*2;
+	return (((col / 2) * (TILES_PER_PAGE_Y / 2)) +
+		((row / 2) / (TILES_PER_PAGE_Y / 2)) * (TILES_PER_PAGE / 4) * (num_cols / TILES_PER_PAGE_X) +
+		((row / 2) % (TILES_PER_PAGE_Y / 2))) * 4 + (row & 1) + (col & 1) * 2;
 }
 
 static void megasys1_get_scroll_tile_info_8x8(int tile_index)
@@ -351,7 +346,7 @@ static void megasys1_get_scroll_tile_info_8x8(int tile_index)
 static void megasys1_get_scroll_tile_info_16x16(int tile_index)
 {
 	int tmap = (int)(FPTR)tile_info.user_data;
-	UINT16 code = megasys1_scrollram[tmap][tile_index/4];
+	UINT16 code = megasys1_scrollram[tmap][tile_index / 4];
 	SET_TILE_INFO(tmap, (code & 0xfff) * megasys1_16x16_scroll_factor[tmap] + (tile_index & 3), code >> (16 - megasys1_bits_per_color_code), 0);
 }
 
@@ -359,174 +354,156 @@ static void create_tilemaps(void)
 {
 	int layer, i;
 
-	for (layer = 0; layer < 3; layer++)
-	{
+	for (layer = 0; layer < 3; layer++) {
 		/* 16x16 tilemaps */
 		megasys1_tilemap[layer][0][0] = tilemap_create(megasys1_get_scroll_tile_info_16x16, megasys1_scan_16x16,
-								TILEMAP_TRANSPARENT, 8,8, TILES_PER_PAGE_X * 16, TILES_PER_PAGE_Y * 2);
+				TILEMAP_TRANSPARENT, 8, 8, TILES_PER_PAGE_X * 16, TILES_PER_PAGE_Y * 2);
 		megasys1_tilemap[layer][0][1] = tilemap_create(megasys1_get_scroll_tile_info_16x16, megasys1_scan_16x16,
-								TILEMAP_TRANSPARENT, 8,8, TILES_PER_PAGE_X * 8, TILES_PER_PAGE_Y * 4);
+				TILEMAP_TRANSPARENT, 8, 8, TILES_PER_PAGE_X * 8, TILES_PER_PAGE_Y * 4);
 		megasys1_tilemap[layer][0][2] = tilemap_create(megasys1_get_scroll_tile_info_16x16, megasys1_scan_16x16,
-								TILEMAP_TRANSPARENT, 8,8, TILES_PER_PAGE_X * 4, TILES_PER_PAGE_Y * 8);
+				TILEMAP_TRANSPARENT, 8, 8, TILES_PER_PAGE_X * 4, TILES_PER_PAGE_Y * 8);
 		megasys1_tilemap[layer][0][3] = tilemap_create(megasys1_get_scroll_tile_info_16x16, megasys1_scan_16x16,
-								TILEMAP_TRANSPARENT, 8,8, TILES_PER_PAGE_X * 2, TILES_PER_PAGE_Y * 16);
+				TILEMAP_TRANSPARENT, 8, 8, TILES_PER_PAGE_X * 2, TILES_PER_PAGE_Y * 16);
 
 		/* 8x8 tilemaps */
 		megasys1_tilemap[layer][1][0] = tilemap_create(megasys1_get_scroll_tile_info_8x8, megasys1_scan_8x8,
-								TILEMAP_TRANSPARENT, 8,8, TILES_PER_PAGE_X * 8, TILES_PER_PAGE_Y * 1);
+				TILEMAP_TRANSPARENT, 8, 8, TILES_PER_PAGE_X * 8, TILES_PER_PAGE_Y * 1);
 		megasys1_tilemap[layer][1][1] = tilemap_create(megasys1_get_scroll_tile_info_8x8, megasys1_scan_8x8,
-								TILEMAP_TRANSPARENT, 8,8, TILES_PER_PAGE_X * 4, TILES_PER_PAGE_Y * 2);
+				TILEMAP_TRANSPARENT, 8, 8, TILES_PER_PAGE_X * 4, TILES_PER_PAGE_Y * 2);
 		megasys1_tilemap[layer][1][2] = tilemap_create(megasys1_get_scroll_tile_info_8x8, megasys1_scan_8x8,
-								TILEMAP_TRANSPARENT, 8,8, TILES_PER_PAGE_X * 4, TILES_PER_PAGE_Y * 2);
+				TILEMAP_TRANSPARENT, 8, 8, TILES_PER_PAGE_X * 4, TILES_PER_PAGE_Y * 2);
 		megasys1_tilemap[layer][1][3] = tilemap_create(megasys1_get_scroll_tile_info_8x8, megasys1_scan_8x8,
-								TILEMAP_TRANSPARENT, 8,8, TILES_PER_PAGE_X * 2, TILES_PER_PAGE_Y * 4);
+				TILEMAP_TRANSPARENT, 8, 8, TILES_PER_PAGE_X * 2, TILES_PER_PAGE_Y * 4);
 
 		/* set user data and transparency */
-		for (i = 0; i < 8; i++)
-		{
-			tilemap_set_user_data(megasys1_tilemap[layer][i/4][i%4], (void *)(FPTR)layer);
-			tilemap_set_transparent_pen(megasys1_tilemap[layer][i/4][i%4], 15);
+		for (i = 0; i < 8; i++) {
+			tilemap_set_user_data(megasys1_tilemap[layer][i / 4][i % 4], (void*)(FPTR)layer);
+			tilemap_set_transparent_pen(megasys1_tilemap[layer][i / 4][i % 4], 15);
 		}
 	}
 }
 
 void megasys1_set_vreg_flag(int which, int data)
 {
-	if (megasys1_scroll_flag[which] != data)
-	{
+	if (megasys1_scroll_flag[which] != data) {
 		megasys1_scroll_flag[which] = data;
 		megasys1_tmap[which] = megasys1_tilemap[which][(data >> 4) & 1][data & 3];
 		tilemap_mark_all_tiles_dirty(megasys1_tmap[which]);
 	}
 }
 
-
-
 /**
  * Used by MS1-A/Z, B
  */
-WRITE16_HANDLER( megasys1_vregs_A_w )
+WRITE16_HANDLER(megasys1_vregs_A_w)
 {
 	UINT16 new_data = COMBINE_DATA(&megasys1_vregs[offset]);
 
-	switch (offset)
-	{
-		case 0x000/2   :	megasys1_active_layers = new_data;	break;
+	switch (offset) {
+	case 0x000 / 2   :        megasys1_active_layers = new_data; break;
 
-		case 0x008/2+0 :	megasys1_scrollx[2] = new_data;	break;
-		case 0x008/2+1 :	megasys1_scrolly[2] = new_data;	break;
-		case 0x008/2+2 :	megasys1_set_vreg_flag(2, new_data);		break;
+	case 0x008 / 2 + 0 :        megasys1_scrollx[2] = new_data; break;
+	case 0x008 / 2 + 1 :        megasys1_scrolly[2] = new_data; break;
+	case 0x008 / 2 + 2 :        megasys1_set_vreg_flag(2, new_data); break;
 
-		case 0x200/2+0 :	megasys1_scrollx[0] = new_data;	break;
-		case 0x200/2+1 :	megasys1_scrolly[0] = new_data;	break;
-		case 0x200/2+2 :	megasys1_set_vreg_flag(0, new_data);		break;
+	case 0x200 / 2 + 0 :        megasys1_scrollx[0] = new_data; break;
+	case 0x200 / 2 + 1 :        megasys1_scrolly[0] = new_data; break;
+	case 0x200 / 2 + 2 :        megasys1_set_vreg_flag(0, new_data); break;
 
-		case 0x208/2+0 :	megasys1_scrollx[1] = new_data;	break;
-		case 0x208/2+1 :	megasys1_scrolly[1] = new_data;	break;
-		case 0x208/2+2 :	megasys1_set_vreg_flag(1, new_data);		break;
+	case 0x208 / 2 + 0 :        megasys1_scrollx[1] = new_data; break;
+	case 0x208 / 2 + 1 :        megasys1_scrolly[1] = new_data; break;
+	case 0x208 / 2 + 2 :        megasys1_set_vreg_flag(1, new_data); break;
 
-		case 0x100/2   :	megasys1_sprite_flag = new_data;		break;
+	case 0x100 / 2   :        megasys1_sprite_flag = new_data; break;
 
-		case 0x300/2   :	megasys1_screen_flag = new_data;
-							if (new_data & 0x10)
-								cpunum_set_input_line(1, INPUT_LINE_RESET, ASSERT_LINE);
-							else
-								cpunum_set_input_line(1, INPUT_LINE_RESET, CLEAR_LINE);
-							break;
+	case 0x300 / 2   :        megasys1_screen_flag = new_data;
+		if (new_data & 0x10)
+			cpunum_set_input_line(1, INPUT_LINE_RESET, ASSERT_LINE);
+		else
+			cpunum_set_input_line(1, INPUT_LINE_RESET, CLEAR_LINE);
+		break;
 
-		case 0x308/2   :	soundlatch_word_w(0,new_data,0);
-							cpunum_set_input_line(1,4,HOLD_LINE);
-							break;
+	case 0x308 / 2   :        soundlatch_word_w(0, new_data, 0);
+		cpunum_set_input_line(1, 4, HOLD_LINE);
+		break;
 
-		default		 :	SHOW_WRITE_ERROR("vreg %04X <- %04X",offset*2,data);
+	default          :      SHOW_WRITE_ERROR("vreg %04X <- %04X", offset * 2, data);
 	}
 
 }
-
-
-
 
 /**
  * Used by MS1-C only
  */
-READ16_HANDLER( megasys1_vregs_C_r )
+READ16_HANDLER(megasys1_vregs_C_r)
 {
-	switch (offset)
-	{
-		case 0x8000/2:	return soundlatch2_word_r(0,0);
-		default:		return megasys1_vregs[offset];
+	switch (offset) {
+	case 0x8000 / 2 :  return soundlatch2_word_r(0, 0);
+	default :                return megasys1_vregs[offset];
 	}
 }
 
-WRITE16_HANDLER( megasys1_vregs_C_w )
+WRITE16_HANDLER(megasys1_vregs_C_w)
 {
 	UINT16 new_data = COMBINE_DATA(&megasys1_vregs[offset]);
 
-	switch (offset)
-	{
-		case 0x2000/2+0 :	megasys1_scrollx[0] = new_data;	break;
-		case 0x2000/2+1 :	megasys1_scrolly[0] = new_data;	break;
-		case 0x2000/2+2 :	megasys1_set_vreg_flag(0, new_data);		break;
+	switch (offset) {
+	case 0x2000 / 2 + 0 :       megasys1_scrollx[0] = new_data; break;
+	case 0x2000 / 2 + 1 :       megasys1_scrolly[0] = new_data; break;
+	case 0x2000 / 2 + 2 :       megasys1_set_vreg_flag(0, new_data); break;
 
-		case 0x2008/2+0 :	megasys1_scrollx[1] = new_data;	break;
-		case 0x2008/2+1 :	megasys1_scrolly[1] = new_data;	break;
-		case 0x2008/2+2 :	megasys1_set_vreg_flag(1, new_data);		break;
+	case 0x2008 / 2 + 0 :       megasys1_scrollx[1] = new_data; break;
+	case 0x2008 / 2 + 1 :       megasys1_scrolly[1] = new_data; break;
+	case 0x2008 / 2 + 2 :       megasys1_set_vreg_flag(1, new_data); break;
 
-		case 0x2100/2+0 :	megasys1_scrollx[2] = new_data;	break;
-		case 0x2100/2+1 :	megasys1_scrolly[2] = new_data;	break;
-		case 0x2100/2+2 :	megasys1_set_vreg_flag(2, new_data);		break;
+	case 0x2100 / 2 + 0 :       megasys1_scrollx[2] = new_data; break;
+	case 0x2100 / 2 + 1 :       megasys1_scrolly[2] = new_data; break;
+	case 0x2100 / 2 + 2 :       megasys1_set_vreg_flag(2, new_data); break;
 
-		case 0x2108/2   :	megasys1_sprite_bank   = new_data;	break;
-		case 0x2200/2   :	megasys1_sprite_flag   = new_data;	break;
-		case 0x2208/2   :	megasys1_active_layers = new_data;	break;
+	case 0x2108 / 2   :       megasys1_sprite_bank = new_data; break;
+	case 0x2200 / 2   :       megasys1_sprite_flag = new_data; break;
+	case 0x2208 / 2   :       megasys1_active_layers = new_data; break;
 
-		case 0x2308/2   :	megasys1_screen_flag = new_data;
-							if (new_data & 0x10)
-								cpunum_set_input_line(1, INPUT_LINE_RESET, ASSERT_LINE);
-							else
-								cpunum_set_input_line(1, INPUT_LINE_RESET, CLEAR_LINE);
-							break;
+	case 0x2308 / 2   :       megasys1_screen_flag = new_data;
+		if (new_data & 0x10)
+			cpunum_set_input_line(1, INPUT_LINE_RESET, ASSERT_LINE);
+		else
+			cpunum_set_input_line(1, INPUT_LINE_RESET, CLEAR_LINE);
+		break;
 
-		case 0x8000/2   :	/* Cybattler reads sound latch on irq 2 */
-							soundlatch_word_w(0,new_data,0);
-							cpunum_set_input_line(1,2,HOLD_LINE);
-							break;
+	case 0x8000 / 2   : /* Cybattler reads sound latch on irq 2 */
+		soundlatch_word_w(0, new_data, 0);
+		cpunum_set_input_line(1, 2, HOLD_LINE);
+		break;
 
-		default:		SHOW_WRITE_ERROR("vreg %04X <- %04X",offset*2,data);
+	default :                SHOW_WRITE_ERROR("vreg %04X <- %04X", offset * 2, data);
 	}
 }
-
-
 
 /**
  * Used by MS1-D only
  */
-WRITE16_HANDLER( megasys1_vregs_D_w )
+WRITE16_HANDLER(megasys1_vregs_D_w)
 {
 	UINT16 new_data = COMBINE_DATA(&megasys1_vregs[offset]);
 
-	switch (offset)
-	{
-		case 0x2000/2+0 :	megasys1_scrollx[0] = new_data;	break;
-		case 0x2000/2+1 :	megasys1_scrolly[0] = new_data;	break;
-		case 0x2000/2+2 :	megasys1_set_vreg_flag(0, new_data);		break;
+	switch (offset) {
+	case 0x2000 / 2 + 0 :       megasys1_scrollx[0] = new_data; break;
+	case 0x2000 / 2 + 1 :       megasys1_scrolly[0] = new_data; break;
+	case 0x2000 / 2 + 2 :       megasys1_set_vreg_flag(0, new_data); break;
 
-		case 0x2008/2+0 :	megasys1_scrollx[1] = new_data;	break;
-		case 0x2008/2+1 :	megasys1_scrolly[1] = new_data;	break;
-		case 0x2008/2+2 :	megasys1_set_vreg_flag(1, new_data);		break;
+	case 0x2008 / 2 + 0 :       megasys1_scrollx[1] = new_data; break;
+	case 0x2008 / 2 + 1 :       megasys1_scrolly[1] = new_data; break;
+	case 0x2008 / 2 + 2 :       megasys1_set_vreg_flag(1, new_data); break;
 
+	case 0x2108 / 2   :       megasys1_sprite_bank = new_data; break;
+	case 0x2200 / 2   :       megasys1_sprite_flag = new_data; break;
+	case 0x2208 / 2   :       megasys1_active_layers = new_data; break;
+	case 0x2308 / 2   :       megasys1_screen_flag = new_data; break;
 
-		case 0x2108/2   :	megasys1_sprite_bank	=	new_data;		break;
-		case 0x2200/2   :	megasys1_sprite_flag	=	new_data;		break;
-		case 0x2208/2   :	megasys1_active_layers	=	new_data;		break;
-		case 0x2308/2   :	megasys1_screen_flag	=	new_data;		break;
-
-		default:		SHOW_WRITE_ERROR("vreg %04X <- %04X",offset*2,data);
+	default :                SHOW_WRITE_ERROR("vreg %04X <- %04X", offset * 2, data);
 	}
 }
-
-
-
 
 /**
  * Draw sprites in the given bitmap.
@@ -547,109 +524,98 @@ WRITE16_HANDLER( megasys1_vregs_D_w )
  *    0C      Y position
  *    0E      Code
  */
-static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
+static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	int color,code,sx,sy,flipx,flipy,attr,sprite,offs,color_mask;
+	int color, code, sx, sy, flipx, flipy, attr, sprite, offs, color_mask;
 
 /* objram: 0x100*4 entries      spritedata: 0x80 entries */
 
 	/* sprite order is from first in Sprite Data RAM (frontmost) to last */
 
-	if (hardware_type_z == 0)	/* standard sprite hardware */
-	{
+	if (hardware_type_z == 0) { /* standard sprite hardware */
 		color_mask = (megasys1_sprite_flag & 0x100) ? 0x07 : 0x0f;
 
-		for (offs = (0x800-8)/2;offs >= 0;offs -= 8/2)
-		{
-			for (sprite = 0; sprite < 4 ; sprite ++)
-			{
-	            UINT16 *objectdata = &megasys1_buffer2_objectram[offs + (0x800/2) * sprite];
-				UINT16 *spritedata = &megasys1_buffer2_spriteram16[ (objectdata[ 0 ] & 0x7f) * 0x10/2];
+		for (offs = (0x800 - 8) / 2; offs >= 0; offs -= 8 / 2) {
+			for (sprite = 0; sprite < 4 ; sprite++) {
+				UINT16* objectdata = &megasys1_buffer2_objectram[offs + (0x800 / 2) * sprite];
+				UINT16* spritedata = &megasys1_buffer2_spriteram16[ (objectdata[ 0 ] & 0x7f) * 0x10 / 2];
 
-				attr = spritedata[ 8/2 ];
-				if (((attr & 0xc0)>>6) != sprite)	continue;	/* flipping */
+				attr = spritedata[ 8 / 2 ];
+				if (((attr & 0xc0) >> 6) != sprite) continue; /* flipping */
 
 				/* apply the position displacements */
-				sx = ( spritedata[0x0A/2] + objectdata[0x02/2] ) % 512;
-				sy = ( spritedata[0x0C/2] + objectdata[0x04/2] ) % 512;
+				sx = (spritedata[0x0A / 2] + objectdata[0x02 / 2]) % 512;
+				sy = (spritedata[0x0C / 2] + objectdata[0x04 / 2]) % 512;
 
-				if (sx > 256-1) sx -= 512;
-				if (sy > 256-1) sy -= 512;
+				if (sx > 256 - 1) sx -= 512;
+				if (sy > 256 - 1) sy -= 512;
 
 				flipx = attr & 0x40;
 				flipy = attr & 0x80;
 
-				if (megasys1_screen_flag & 1)
-				{
-					flipx = !flipx;		flipy = !flipy;
-					sx = 240-sx;		sy = 240-sy;
+				if (megasys1_screen_flag & 1) {
+					flipx = !flipx; flipy = !flipy;
+					sx = 240 - sx; sy = 240 - sy;
 				}
 
 				/* sprite code is displaced as well */
-				code  = spritedata[0x0E/2] + objectdata[0x06/2];
+				code = spritedata[0x0E / 2] + objectdata[0x06 / 2];
 				color = (attr & color_mask);
 
-				pdrawgfx(bitmap,Machine->gfx[3],
-						(code & 0xfff ) + ((megasys1_sprite_bank & 1) << 12),
-						color,
-						flipx, flipy,
-						sx, sy,
-						cliprect,
-						TRANSPARENCY_PEN,15,
-						(attr & 0x08) ? 0x0c : 0x0a);
-			}	/* sprite */
-		}	/* offs */
-	}	/* non Z hw */
-	else
-	{
+				pdrawgfx(bitmap, Machine->gfx[3],
+					(code & 0xfff) + ((megasys1_sprite_bank & 1) << 12),
+					color,
+					flipx, flipy,
+					sx, sy,
+					cliprect,
+					TRANSPARENCY_PEN, 15,
+					(attr & 0x08) ? 0x0c : 0x0a);
+			} /* sprite */
+		} /* offs */
+	} /* non Z hw */
+	else {
 
 		/* MS1-Z just draws Sprite Data, and in reverse order */
 
-		for (sprite = 0x80-1;sprite >= 0;sprite--)
-		{
-			UINT16 *spritedata = &spriteram16[ sprite * 0x10/2];
+		for (sprite = 0x80 - 1; sprite >= 0; sprite--) {
+			UINT16* spritedata = &spriteram16[ sprite * 0x10 / 2];
 
-			attr = spritedata[ 8/2 ];
+			attr = spritedata[ 8 / 2 ];
 
-			sx = spritedata[0x0A/2] % 512;
-			sy = spritedata[0x0C/2] % 512;
+			sx = spritedata[0x0A / 2] % 512;
+			sy = spritedata[0x0C / 2] % 512;
 
-			if (sx > 256-1) sx -= 512;
-			if (sy > 256-1) sy -= 512;
+			if (sx > 256 - 1) sx -= 512;
+			if (sy > 256 - 1) sy -= 512;
 
-			code  = spritedata[0x0E/2];
+			code = spritedata[0x0E / 2];
 			color = (attr & 0x0F);
 
 			flipx = attr & 0x40;
 			flipy = attr & 0x80;
 
-			if (megasys1_screen_flag & 1)
-			{
-				flipx = !flipx;		flipy = !flipy;
-				sx = 240-sx;		sy = 240-sy;
+			if (megasys1_screen_flag & 1) {
+				flipx = !flipx; flipy = !flipy;
+				sx = 240 - sx; sy = 240 - sy;
 			}
 
-			pdrawgfx(bitmap,Machine->gfx[2],
-					code,
-					color,
-					flipx, flipy,
-					sx, sy,
-					cliprect,
-					TRANSPARENCY_PEN,15,
-					(attr & 0x08) ? 0x0c : 0x0a);
-		}	/* sprite */
-	}	/* Z hw */
+			pdrawgfx(bitmap, Machine->gfx[2],
+				code,
+				color,
+				flipx, flipy,
+				sx, sy,
+				cliprect,
+				TRANSPARENCY_PEN, 15,
+				(attr & 0x08) ? 0x0c : 0x0a);
+		} /* sprite */
+	} /* Z hw */
 
 }
 
-
-
-
 /* Convert the Priority Prom */
 
-struct priority
-{
-	const char *driver;
+struct priority {
+	const char* driver;
 	int priorities[16];
 };
 
@@ -675,15 +641,13 @@ int megasys1_layers_order[16];
 
 static const struct priority priorities[] =
 {
-	{	"64street",
-		{ 0x04132,0x03142,0x14032,0x04132,0xfffff,0x04132,0xfffff,0xfffff,
-		  0xfffff,0xfffff,0xfffff,0xfffff,0xfffff,0xfffff,0xfffff,0xfffff }
-	},
-	{	"chimerab",
-		{ 0x14032,0x04132,0x14032,0x04132,0xfffff,0xfffff,0xfffff,0xfffff,
-		  0xfffff,0xfffff,0x01324,0xfffff,0xfffff,0xfffff,0xfffff,0xfffff }
-	},
-	{	0	}	/* end of list: use the prom's data */
+	{ "64street",
+	  { 0x04132, 0x03142, 0x14032, 0x04132, 0xfffff, 0x04132, 0xfffff, 0xfffff,
+	    0xfffff, 0xfffff, 0xfffff, 0xfffff, 0xfffff, 0xfffff, 0xfffff, 0xfffff } },
+	{ "chimerab",
+	  { 0x14032, 0x04132, 0x14032, 0x04132, 0xfffff, 0xfffff, 0xfffff, 0xfffff,
+	    0xfffff, 0xfffff, 0x01324, 0xfffff, 0xfffff, 0xfffff, 0xfffff, 0xfffff } },
+	{ 0 } /* end of list: use the prom's data */
 };
 
 /**
@@ -729,44 +693,36 @@ static const struct priority priorities[] =
  * the bottom layer's opaque pens, but above its transparent
  * pens.
  */
-PALETTE_INIT( megasys1 )
+PALETTE_INIT(megasys1)
 {
 	int pri_code, offset, i, order;
 
-    /* convert PROM to something we can use */
-	
-	for (pri_code = 0; pri_code < 0x10 ; pri_code++)	/* 16 priority codes */
-	{
-		int layers_order[2];	/* 2 layers orders (split sprites on/off) */
+	/* convert PROM to something we can use */
 
-		for (offset = 0; offset < 2; offset ++)
-		{
-			int enable_mask = 0xf;	/* start with every layer enabled */
+	for (pri_code = 0; pri_code < 0x10 ; pri_code++) { /* 16 priority codes */
+		int layers_order[2]; /* 2 layers orders (split sprites on/off) */
+
+		for (offset = 0; offset < 2; offset++) {
+			int enable_mask = 0xf; /* start with every layer enabled */
 
 			layers_order[offset] = 0xfffff;
 
-			do
-			{
-				int top = color_prom[pri_code * 0x20 + offset + enable_mask * 2] & 3;	/* this must be the top layer */
+			do{
+				int top = color_prom[pri_code * 0x20 + offset + enable_mask * 2] & 3; /* this must be the top layer */
 				int top_mask = 1 << top;
 
-				int	result = 0;		/* result of the feasibility check for this layer */
+				int result = 0; /* result of the feasibility check for this layer */
 
-				for (i = 0; i < 0x10 ; i++)	/* every combination of opaque and transparent pens */
-				{
-					int opacity	=	i & enable_mask;	/* only consider active layers */
-					int layer	=	color_prom[pri_code * 0x20 + offset + opacity * 2];
+				for (i = 0; i < 0x10 ; i++) { /* every combination of opaque and transparent pens */
+					int opacity = i & enable_mask; /* only consider active layers */
+					int layer = color_prom[pri_code * 0x20 + offset + opacity * 2];
 
-					if (opacity)
-					{
-						if (opacity & top_mask)
-						{
-							if (layer != top )	result |= 1; 	/* error: opaque pens aren't always opaque! */
-						}
-						else
-						{
-							if (layer == top)	result |= 2;	/* transparent pen is opaque */
-							else				result |= 4;	/* transparent pen is transparent */
+					if (opacity) {
+						if (opacity & top_mask) {
+							if (layer != top) result |= 1; /* error: opaque pens aren't always opaque! */
+						} else {
+							if (layer == top) result |= 2; /* transparent pen is opaque */
+							else result |= 4; /* transparent pen is transparent */
 						}
 					}
 				}
@@ -776,124 +732,99 @@ PALETTE_INIT( megasys1 )
 				 * (the order is reversed in the hand-crafted data)
 				 */
 
-				layers_order[offset] = ( (layers_order[offset] << 4) | top ) & 0xfffff;
+				layers_order[offset] = ((layers_order[offset] << 4) | top) & 0xfffff;
 				enable_mask &= ~top_mask;
 
-				if (result & 1)
-				{
-					logerror("WARNING, pri $%X split %d - layer %d's opaque pens not totally opaque\n",pri_code,offset,top);
+				if (result & 1) {
+					logerror("WARNING, pri $%X split %d - layer %d's opaque pens not totally opaque\n", pri_code, offset, top);
 
 					layers_order[offset] = 0xfffff;
 					break;
 				}
 
-				if  ((result & 6) == 6)
-				{
-					logerror("WARNING, pri $%X split %d - layer %d's transparent pens aren't always transparent nor always opaque\n",pri_code,offset,top);
+				if ((result & 6) == 6) {
+					logerror("WARNING, pri $%X split %d - layer %d's transparent pens aren't always transparent nor always opaque\n", pri_code, offset, top);
 
 					layers_order[offset] = 0xfffff;
 					break;
 				}
 
-				if (result == 2)	enable_mask = 0; /* totally opaque top layer */
+				if (result == 2) enable_mask = 0; /* totally opaque top layer */
 
-			}	while (enable_mask);
+			}       while (enable_mask);
 
-        }	/* offset */
+		} /* offset */
 
 		/* merge the two layers orders */
 
 		order = 0xfffff;
 
-		for (i = 5; i > 0 ; )	/* 5 layers to write */
-		{
+		for (i = 5; i > 0 ; ) { /* 5 layers to write */
 			int layer;
 			int layer0 = layers_order[0] & 0x0f;
 			int layer1 = layers_order[1] & 0x0f;
 
-			if (layer0 != 3)	/* 0,1,2 or f */
-			{
-				if (layer1 == 3)
-				{
+			if (layer0 != 3) { /* 0,1,2 or f */
+				if (layer1 == 3) {
 					layer = 4;
-					layers_order[0] <<= 4;	/* layer1 won't change next loop */
-				}
-				else
-				{
+					layers_order[0] <<= 4; /* layer1 won't change next loop */
+				} else {
 					layer = layer0;
-					if (layer0 != layer1)
-					{
-						logerror("WARNING, pri $%X - 'sprite splitting' does not simply split sprites\n",pri_code);
+					if (layer0 != layer1) {
+						logerror("WARNING, pri $%X - 'sprite splitting' does not simply split sprites\n", pri_code);
 
 						order = 0xfffff;
 						break;
 					}
 
 				}
-			}
-			else
-			{
-				if (layer1 == 3)
-				{
-					layer = 0x43;			/* 4 must always be present */
+			} else {
+				if (layer1 == 3) {
+					layer = 0x43; /* 4 must always be present */
 					order <<= 4;
-					i --;					/* 2 layers written at once */
-				}
-				else
-				{
+					i--; /* 2 layers written at once */
+				} else {
 					layer = 3;
-					layers_order[1] <<= 4;	/* layer1 won't change next loop */
+					layers_order[1] <<= 4; /* layer1 won't change next loop */
 				}
 			}
 
 			/* reverse the order now */
-			order = (order << 4 ) | layer;
+			order = (order << 4) | layer;
 
-			i --;		/* layer written */
+			i--; /* layer written */
 
 			layers_order[0] >>= 4;
 			layers_order[1] >>= 4;
 
-		}	/* merging */
+		} /* merging */
 
-		megasys1_layers_order[pri_code] = order & 0xfffff;	/* at last! */
+		megasys1_layers_order[pri_code] = order & 0xfffff; /* at last! */
 
-	}	/* pri_code */
-
-
-
-
+	} /* pri_code */
 
 }
-
-
-
-
 
 /**
  * Draw the game screen in the given mame_bitmap.
  */
-VIDEO_UPDATE( megasys1 )
+VIDEO_UPDATE(megasys1)
 {
-	int i,flag,pri,primask;
+	int i, flag, pri, primask;
 	int active_layers;
 
-	if (hardware_type_z)
-	{
+	if (hardware_type_z) {
 		/* no layer 2 and fixed layers order? */
 		active_layers = 0x000b;
 		pri = 0x0314f;
-	}
-	else
-	{
+	} else {
 		int reallyactive = 0;
 
 		/* get layers order */
 		pri = megasys1_layers_order[(megasys1_active_layers & 0x0f0f) >> 8];
 
 #ifdef MAME_DEBUG
-		if (pri == 0xfffff)
-		{
+		if (pri == 0xfffff) {
 			ui_popup("Pri: %04X - Flag: %04X", megasys1_active_layers, megasys1_sprite_flag);
 		}
 #endif
@@ -901,80 +832,73 @@ VIDEO_UPDATE( megasys1 )
 		if (pri == 0xfffff) pri = 0x04132;
 
 		/* see what layers are really active (layers 4 & f will do no harm) */
-		for (i = 0;i < 5;i++)
-			reallyactive |= 1 << ((pri >> (4*i)) & 0x0f);
+		for (i = 0; i < 5; i++)
+			reallyactive |= 1 << ((pri >> (4 * i)) & 0x0f);
 
 		active_layers = megasys1_active_layers & reallyactive;
-		active_layers |= 1 << ((pri & 0xf0000) >> 16);	/* bottom layer can't be disabled */
+		active_layers |= 1 << ((pri & 0xf0000) >> 16); /* bottom layer can't be disabled */
 	}
 
-	tilemap_set_flip( ALL_TILEMAPS, (megasys1_screen_flag & 1) ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0 );
+	tilemap_set_flip(ALL_TILEMAPS, (megasys1_screen_flag & 1) ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
 
-	for (i = 0;i < 3;i++)
-	{
-		if (megasys1_tmap[i])
-		{
-			tilemap_set_enable(megasys1_tmap[i],active_layers & (1 << i));
+	for (i = 0; i < 3; i++) {
+		if (megasys1_tmap[i]) {
+			tilemap_set_enable(megasys1_tmap[i], active_layers & (1 << i));
 
-			tilemap_set_scrollx(megasys1_tmap[i],0,megasys1_scrollx[i]);
-			tilemap_set_scrolly(megasys1_tmap[i],0,megasys1_scrolly[i]);
+			tilemap_set_scrollx(megasys1_tmap[i], 0, megasys1_scrollx[i]);
+			tilemap_set_scrolly(megasys1_tmap[i], 0, megasys1_scrolly[i]);
 		}
 	}
 
-	fillbitmap(priority_bitmap,0,cliprect);
+	fillbitmap(priority_bitmap, 0, cliprect);
 
 	flag = TILEMAP_IGNORE_TRANSPARENCY;
 	primask = 0;
 
-	for (i = 0;i < 5;i++)
-	{
+	for (i = 0; i < 5; i++) {
 		int layer = (pri & 0xf0000) >> 16;
 		pri <<= 4;
 
-		switch (layer)
-		{
-			case 0:
-			case 1:
-			case 2:
-				if ( (megasys1_tmap[layer]) && (active_layers & (1 << layer) ) )
-				{
-					tilemap_draw(bitmap,cliprect,megasys1_tmap[layer],flag,primask);
-					flag = 0;
-				}
-				break;
-			case 3:
-			case 4:
-				if (flag != 0)
-				{
-					flag = 0;
-					fillbitmap(bitmap,Machine->pens[0],cliprect);
-				}
+		switch (layer) {
+		case 0 :
+		case 1 :
+		case 2 :
+			if ((megasys1_tmap[layer]) && (active_layers & (1 << layer))) {
+				tilemap_draw(bitmap, cliprect, megasys1_tmap[layer], flag, primask);
+				flag = 0;
+			}
+			break;
+		case 3 :
+		case 4 :
+			if (flag != 0) {
+				flag = 0;
+				fillbitmap(bitmap, Machine->pens[0], cliprect);
+			}
 
-				if (megasys1_sprite_flag & 0x100)	/* sprites are split */
-				{
-					/* following tilemaps will obscure this sprites layer */
-					primask |= 1 << (layer-3);
-				}
-				else
-					/* following tilemaps will obscure all sprites */
-					if (layer == 3)	primask |= 3;
+			if (megasys1_sprite_flag & 0x100) { /* sprites are split */
+				/* following tilemaps will obscure this sprites layer */
+				primask |= 1 << (layer - 3);
+			} else
+			/* following tilemaps will obscure all sprites */
+			if (layer == 3) primask |= 3;
 
-				break;
+			break;
 		}
 	}
 
 	if (active_layers & 0x08)
-		draw_sprites(bitmap,cliprect);
+		draw_sprites(bitmap, cliprect);
 }
 
-VIDEO_EOF( megasys1 )
+VIDEO_EOF(megasys1)
 {
 	/* Sprite are TWO frames ahead, like NMK16 HW. */
 /* megasys1_objectram */
-	memcpy(megasys1_buffer2_objectram,megasys1_buffer_objectram, 0x2000);
+	memcpy(megasys1_buffer2_objectram, megasys1_buffer_objectram, 0x2000);
 	memcpy(megasys1_buffer_objectram, megasys1_objectram, 0x2000);
 /* spriteram16 */
 	memcpy(megasys1_buffer2_spriteram16, megasys1_buffer_spriteram16, 0x2000);
 	memcpy(megasys1_buffer_spriteram16, spriteram16, 0x2000);
 
 }
+

@@ -26,25 +26,25 @@
 #ifndef INTELFSH16_H
 #define INTELFSH16_H
 
-#define INTELFSH16_CHIPS_MAX	( 8 )
+#define INTELFSH16_CHIPS_MAX (8)
 
-enum
-{
-	INTELFSH16_INTEL_E28F400B = 0,	/* 512KB, Intel 0x89 / 0x4471, bottom boot blocks */
-	INTELFSH16_INTEL_TE28F160		/* 2MB, Sharp 0xb0 / 0xd0, 64KB blocks */
+enum {
+	INTELFSH16_INTEL_E28F400B = 0, /* 512KB, Intel 0x89 / 0x4471, bottom boot blocks */
+	INTELFSH16_INTEL_TE28F160 /* 2MB, Sharp 0xb0 / 0xd0, 64KB blocks */
 };
 
 /* data: the contents (host order words), 0 to allocate them; they start erased */
-void intelfsh16_init( int chip, int type, UINT16 *data );
-UINT16 *intelfsh16_data( int chip );
-UINT32 intelfsh16_size( int chip );	/* in bytes */
+void intelfsh16_init(int chip, int type, UINT16* data);
+UINT16* intelfsh16_data(int chip);
+UINT32 intelfsh16_size(int chip); /* in bytes */
 
-UINT16 intelfsh16_read( int chip, UINT32 offset );	/* word offset */
-void intelfsh16_write( int chip, UINT32 offset, UINT16 data );
-void intelfsh16_reset( int chip );	/* the reset pin: back to read array mode */
+UINT16 intelfsh16_read(int chip, UINT32 offset); /* word offset */
+void intelfsh16_write(int chip, UINT32 offset, UINT16 data);
+void intelfsh16_reset(int chip); /* the reset pin: back to read array mode */
 
 /* the contents in the NVRAM file, as little endian words */
-void intelfsh16_nvram_load( int chip, mame_file *file );
-void intelfsh16_nvram_save( int chip, mame_file *file );
+void intelfsh16_nvram_load(int chip, mame_file* file);
+void intelfsh16_nvram_save(int chip, mame_file* file);
 
 #endif
+

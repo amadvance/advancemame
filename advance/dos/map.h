@@ -31,11 +31,11 @@
 #ifndef __MAP_H
 #define __MAP_H
 
-int map_create_linear_mapping(unsigned long *linear, unsigned long physaddr, unsigned long size);
+int map_create_linear_mapping(unsigned long* linear, unsigned long physaddr, unsigned long size);
 void map_remove_linear_mapping(unsigned long physaddr, unsigned long size);
 
-int map_create_selector(unsigned *segment, unsigned long linear, unsigned long size);
-void map_remove_selector(unsigned *segment);
+int map_create_selector(unsigned* segment, unsigned long linear, unsigned long size);
+void map_remove_selector(unsigned* segment);
 
 #endif
 

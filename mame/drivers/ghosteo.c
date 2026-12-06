@@ -9,20 +9,18 @@
 #include "machine/s3c2410.h"
 #include "includes/eolith.h"
 #include "sound/custom.h"
-static UINT32 *steppingstone, *system_memory;
+static UINT32* steppingstone, * system_memory;
 static int security_count = 0;
 static const UINT8 security_data[] = { 0x01, 0xc4, 0xff, 0x22, 0xff, 0xff, 0xff, 0xff };
 
 static UINT32 bballoon_port[20];
 
-enum nand_mode_t
-{
+enum nand_mode_t {
 	NAND_M_INIT,
 	NAND_M_READ,
 };
 
-struct nand_t
-{
+struct nand_t {
 	enum nand_mode_t mode;
 	int page_addr;
 	int byte_addr;
@@ -31,100 +29,90 @@ struct nand_t
 
 static struct nand_t nand;
 
-static UINT32 s3c2410_gpio_port_r( int device, int port)
+static UINT32 s3c2410_gpio_port_r(int device, int port)
 {
 	UINT32 data = bballoon_port[port];
-	switch (port)
+	switch (port) {
+	case S3C2410_GPIO_PORT_F :
 	{
-		case S3C2410_GPIO_PORT_F :
-		{
-			data = (data & ~0xFF) | security_data[security_count];
-		}
-		break;
-		case S3C2410_GPIO_PORT_G :
-		{
-			data = data ^ 0x20;
-			bballoon_port[port] = data;
-		}
-		break;
+		data = (data & ~0xFF) | security_data[security_count];
+	}
+	break;
+	case S3C2410_GPIO_PORT_G :
+	{
+		data = data ^ 0x20;
+		bballoon_port[port] = data;
+	}
+	break;
 	}
 	return data;
 }
 
-static void s3c2410_gpio_port_w( int device, int port, UINT32 data)
+static void s3c2410_gpio_port_w(int device, int port, UINT32 data)
 {
 	UINT32 old_value = bballoon_port[port];
 	bballoon_port[port] = data;
-	switch (port)
+	switch (port) {
+	case S3C2410_GPIO_PORT_F :
 	{
-		case S3C2410_GPIO_PORT_F :
-		{
-			switch (data)
-			{
-				case 0x04 : security_count = 0; break;
-				case 0x44 : security_count = 2; break;
-			}
+		switch (data) {
+		case 0x04 : security_count = 0; break;
+		case 0x44 : security_count = 2; break;
 		}
-		break;
-		case S3C2410_GPIO_PORT_G :
-		{
+	}
+	break;
+	case S3C2410_GPIO_PORT_G :
+	{
 
-			if (((data & 0x10) != 0) && ((old_value & 0x10) == 0))
-			{
-				security_count++;
-				if (security_count > 7) security_count = 0;
-			}
+		if (((data & 0x10) != 0) && ((old_value & 0x10) == 0)) {
+			security_count++;
+			if (security_count > 7) security_count = 0;
 		}
-		break;
+	}
+	break;
 	}
 }
 
 static void s3c2410_nand_command_w(int device, offs_t offset, UINT8 data)
 {
-	switch (data)
+	switch (data) {
+	case 0xFF :
 	{
-		case 0xFF :
-		{
-			nand.mode = NAND_M_INIT;
-			s3c2410_frnb_w( 1);
-		}
-		break;
-		case 0x00 :
-		{
-			nand.mode = NAND_M_READ;
-			nand.page_addr = 0;
-			nand.addr_load_ptr = 0;
-		}
-		break;
+		nand.mode = NAND_M_INIT;
+		s3c2410_frnb_w(1);
+	}
+	break;
+	case 0x00 :
+	{
+		nand.mode = NAND_M_READ;
+		nand.page_addr = 0;
+		nand.addr_load_ptr = 0;
+	}
+	break;
 	}
 }
 
 static void s3c2410_nand_address_w(int device, offs_t offset, UINT8 data)
 {
-	switch (nand.mode)
+	switch (nand.mode) {
+	case NAND_M_INIT :
 	{
-		case NAND_M_INIT :
-		{
+	}
+	break;
+	case NAND_M_READ :
+	{
+		if (nand.addr_load_ptr == 0) {
+			nand.byte_addr = data;
+		} else {
+			nand.page_addr = (nand.page_addr & ~(0xFF << ((nand.addr_load_ptr - 1) * 8))) | (data << ((nand.addr_load_ptr - 1) * 8));
 		}
-		break;
-		case NAND_M_READ :
-		{
-			if (nand.addr_load_ptr == 0)
-			{
-				nand.byte_addr = data;
-			}
-			else
-			{
-				nand.page_addr = (nand.page_addr & ~(0xFF << ((nand.addr_load_ptr - 1) * 8))) | (data << ((nand.addr_load_ptr - 1) * 8));
-			}
-			nand.addr_load_ptr++;
-			if ((nand.mode == NAND_M_READ) && (nand.addr_load_ptr == 4))
-			{
-				s3c2410_frnb_w( 0);
-				s3c2410_frnb_w( 1);
-			}
+		nand.addr_load_ptr++;
+		if ((nand.mode == NAND_M_READ) && (nand.addr_load_ptr == 4)) {
+			s3c2410_frnb_w(0);
+			s3c2410_frnb_w(1);
 		}
-		break;
+	}
+	break;
 	}
 }
 
@@ -132,41 +120,33 @@ static UINT8 s3c2410_nand_data_r(int device, offs_t offset)
 {
 
 	UINT8 data = 0;
-	switch (nand.mode)
+	switch (nand.mode) {
+	case NAND_M_INIT :
 	{
-		case NAND_M_INIT :
-		{
-		}
-		break;
-		case NAND_M_READ :
-		{
-			UINT8 *flash = (UINT8 *)memory_region(REGION_USER1);
-			if (nand.byte_addr < 0x200)
-			{
-				data = *(flash + nand.page_addr * 0x200 + nand.byte_addr);
-			}
-			else
-			{
-				if ((nand.byte_addr >= 0x200) && (nand.byte_addr < 0x204))
-				{
-					UINT8 mecc[4] = {0,0,0,0xff};
-					s3c2410_nand_calculate_mecc( flash + nand.page_addr * 0x200, 0x200, mecc);
-					data = mecc[nand.byte_addr-0x200];
-				}
-				else
-				{
-					data = 0xFF;
-				}
-			}
-			nand.byte_addr++;
-			if (nand.byte_addr == 0x210)
-			{
-				nand.byte_addr = 0;
-				nand.page_addr++;
-				if (nand.page_addr == 0x10000) nand.page_addr = 0;
+	}
+	break;
+	case NAND_M_READ :
+	{
+		UINT8* flash = (UINT8*)memory_region(REGION_USER1);
+		if (nand.byte_addr < 0x200) {
+			data = *(flash + nand.page_addr * 0x200 + nand.byte_addr);
+		} else {
+			if ((nand.byte_addr >= 0x200) && (nand.byte_addr < 0x204)) {
+				UINT8 mecc[4] = { 0, 0, 0, 0xff };
+				s3c2410_nand_calculate_mecc(flash + nand.page_addr * 0x200, 0x200, mecc);
+				data = mecc[nand.byte_addr - 0x200];
+			} else {
+				data = 0xFF;
 			}
 		}
-		break;
+		nand.byte_addr++;
+		if (nand.byte_addr == 0x210) {
+			nand.byte_addr = 0;
+			nand.page_addr++;
+			if (nand.page_addr == 0x10000) nand.page_addr = 0;
+		}
+	}
+	break;
 	}
 	return data;
 }
@@ -185,18 +165,13 @@ static int s3c2410_i2c_sda_r(int device) { return m_sdar; }
 void s3c2410_i2c_sda_w(int device, int state)
 {
 	state &= 1;
-	if( m_sdaw != state )
-	{
+	if (m_sdaw != state) {
 		m_sdaw = state;
 
-		if( m_scl )
-		{
-			if( m_sdaw )
-			{
+		if (m_scl) {
+			if (m_sdaw) {
 				m_state = STATE_IDLE;
-			}
-			else
-			{
+			} else {
 				m_state = STATE_DEVSEL;
 				m_bits = 0;
 			}
@@ -208,69 +183,51 @@ void s3c2410_i2c_sda_w(int device, int state)
 
 void s3c2410_i2c_scl_w(int device, int state)
 {
-	if( m_scl != state )
-	{
+	if (m_scl != state) {
 		m_scl = state;
 
-		switch( m_state )
-		{
-		case STATE_DEVSEL:
-		case STATE_BYTEADDR:
-		case STATE_DATAIN:
-			if( m_bits < 8 )
-			{
-				if( m_scl )
-				{
-					m_shift = ( ( m_shift << 1 ) | m_sdaw ) & 0xff;
+		switch (m_state) {
+		case STATE_DEVSEL :
+		case STATE_BYTEADDR :
+		case STATE_DATAIN :
+			if (m_bits < 8) {
+				if (m_scl) {
+					m_shift = ((m_shift << 1) | m_sdaw) & 0xff;
 					m_bits++;
 				}
-			}
-			else
-			{
-				if( m_scl )
-				{
-					switch( m_state )
-					{
-					case STATE_DEVSEL:
+			} else {
+				if (m_scl) {
+					switch (m_state) {
+					case STATE_DEVSEL :
 						m_devsel = m_shift;
 
-						if( !select_device() )
-						{
+						if (!select_device()) {
 							m_state = STATE_IDLE;
-						}
-						else if( ( m_devsel & DEVSEL_RW ) == 0 )
-						{
+						} else if ((m_devsel & DEVSEL_RW) == 0) {
 							m_state = STATE_BYTEADDR;
-						}
-						else
-						{
+						} else {
 							m_state = STATE_DATAOUT;
 						}
 						break;
 
-					case STATE_BYTEADDR:
+					case STATE_BYTEADDR :
 						m_byteaddr = m_shift;
 						m_page_offset = 0;
 
 						m_state = STATE_DATAIN;
 						break;
 
-					case STATE_DATAIN:
-                        eeprom[data_offset()] = m_shift;
-                        ++m_byteaddr;
+					case STATE_DATAIN :
+						eeprom[data_offset()] = m_shift;
+						++m_byteaddr;
 						break;
 					}
 
 					m_bits++;
-				}
-				else
-				{
-					if( m_bits == 8 )
-					{
+				} else {
+					if (m_bits == 8) {
 						m_sdar = 0;
-					}
-					else
-					{
+					} else {
 						m_bits = 0;
 						m_sdar = 1;
 					}
@@ -278,45 +235,33 @@ void s3c2410_i2c_scl_w(int device, int state)
 			}
 			break;
 
-		case STATE_DATAOUT:
-			if( m_bits < 8 )
-			{
-				if( m_scl )
-				{
-					if( m_bits == 0 )
-					{
+		case STATE_DATAOUT :
+			if (m_bits < 8) {
+				if (m_scl) {
+					if (m_bits == 0) {
 						int offset = data_offset();
 
 						m_shift = eeprom[offset];
 						m_byteaddr++;
 					}
 
-					m_sdar = ( m_shift >> 7 ) & 1;
+					m_sdar = (m_shift >> 7) & 1;
 
-					m_shift = ( m_shift << 1 ) & 0xff;
+					m_shift = (m_shift << 1) & 0xff;
 					m_bits++;
 				}
-			}
-			else
-			{
-				if( m_scl )
-				{
-					if( m_sdaw )
-					{
+			} else {
+				if (m_scl) {
+					if (m_sdaw) {
 						m_state = STATE_IDLE;
 						m_sdar = 0;
 					}
 
 					m_bits++;
-				}
-				else
-				{
-					if( m_bits == 8 )
-					{
+				} else {
+					if (m_bits == 8) {
 						m_sdar = 1;
-					}
-					else
-					{
+					} else {
 						m_bits = 0;
 					}
 				}
@@ -326,37 +271,38 @@ void s3c2410_i2c_scl_w(int device, int state)
 	}
 }
 
-static NVRAM_HANDLER( ghosteo )
+static NVRAM_HANDLER(ghosteo)
 {
 	if (read_or_write) mame_fwrite(file, eeprom, sizeof(eeprom));
 	else if (file) mame_fread(file, eeprom, sizeof(eeprom));
 	else memset(eeprom, 0xff, sizeof(eeprom));
 }
 static int qs_bank;
-static WRITE32_HANDLER( sound_w )
+static WRITE32_HANDLER(sound_w)
 {
-	if (!(mem_mask & 0xff))
-	{
+	if (!(mem_mask & 0xff)) {
 		soundlatch_w(0, data);
 		cpunum_set_input_line(1, I8051_INT1_LINE, ASSERT_LINE);
 		cpu_boost_interleave(0, TIME_IN_USEC(250));
 	}
 }
-static READ8_HANDLER( qs_rom_r )
+static READ8_HANDLER(qs_rom_r)
 {
 	return memory_region(REGION_CPU2)[qs_bank * 0x10000 + offset + 0x100];
 }
-static READ8_HANDLER( qs_command_r ) { return soundlatch_r(0); }
-static WRITE8_HANDLER( qs_p3_w )
+static READ8_HANDLER(qs_command_r)
+{
+	return soundlatch_r(0);
+}
+static WRITE8_HANDLER(qs_p3_w)
 {
 	qs_bank = data & 7;
 	if (!(data & 0x20)) cpunum_set_input_line(1, I8051_INT1_LINE, CLEAR_LINE);
 }
-static READ32_HANDLER( ghosteo_soc_r )
+static READ32_HANDLER(ghosteo_soc_r)
 {
 	UINT32 address = 0x48000000 + offset * 4;
-	if (address == 0x4d000010)
-	{
+	if (address == 0x4d000010) {
 		offs_t pc = activecpu_get_pc();
 		/* These waits poll the LCD phase; sleeping keeps the beam and timers moving. */
 		if (pc == 0x3001c0e4 || pc == 0x3001c0d8 || pc == 0x3002b580 || pc == 0x3002b550)
@@ -364,7 +310,7 @@ static READ32_HANDLER( ghosteo_soc_r )
 	}
 	return s3c2410_r(offset, mem_mask);
 }
-static ADDRESS_MAP_START( ghosteo_map, ADDRESS_SPACE_PROGRAM, 32 )
+static ADDRESS_MAP_START(ghosteo_map, ADDRESS_SPACE_PROGRAM, 32)
 	AM_RANGE(0x00000000, 0x00000fff) AM_RAM AM_BASE(&steppingstone) AM_MIRROR(0x40000000)
 	AM_RANGE(0x10000000, 0x10000003) AM_READ(input_port_0_dword_r)
 	AM_RANGE(0x10100000, 0x10100003) AM_READ(input_port_1_dword_r)
@@ -373,15 +319,15 @@ static ADDRESS_MAP_START( ghosteo_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x30000000, 0x31ffffff) AM_RAM AM_BASE(&system_memory) AM_MIRROR(0x02000000)
 	AM_RANGE(0x48000000, 0x5affffff) AM_READWRITE(ghosteo_soc_r, s3c2410_w)
 ADDRESS_MAP_END
-static ADDRESS_MAP_START( qs_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(qs_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x7fff) AM_ROM
 ADDRESS_MAP_END
-static ADDRESS_MAP_START( qs_data, ADDRESS_SPACE_DATA, 8 )
+static ADDRESS_MAP_START(qs_data, ADDRESS_SPACE_DATA, 8)
 	AM_RANGE(0x0000, 0x00ff) AM_RAM
 	AM_RANGE(0x0100, 0xffff) AM_READ(qs_rom_r)
 	AM_RANGE(0x0200, 0x0211) AM_WRITE(eolith_qs_wave_w)
 ADDRESS_MAP_END
-static ADDRESS_MAP_START( qs_ports, ADDRESS_SPACE_IO, 8 )
+static ADDRESS_MAP_START(qs_ports, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(1, 1) AM_READ(qs_command_r)
 	AM_RANGE(2, 2) AM_WRITE(eolith_qs_p2_w)
 	AM_RANGE(3, 3) AM_WRITE(qs_p3_w)
@@ -393,8 +339,11 @@ static const s3c2410_interface soc_interface =
 	{ 0 }, { 0 },
 	{ s3c2410_nand_command_w, s3c2410_nand_address_w, s3c2410_nand_data_r, s3c2410_nand_data_w }
 };
-static MACHINE_START( ghosteo ) { s3c2410_init(&soc_interface); return 0; }
-static MACHINE_RESET( ghosteo )
+static MACHINE_START(ghosteo)
+{
+	s3c2410_init(&soc_interface); return 0;
+}
+static MACHINE_RESET(ghosteo)
 {
 	s3c2410_reset();
 	eolith_qs_reset();
@@ -407,33 +356,33 @@ static MACHINE_RESET( ghosteo )
 	/* NAND boot hardware fills its 4 KiB SRAM before releasing the CPU. */
 	memcpy(steppingstone, memory_region(REGION_USER1), 0x1000);
 }
-INPUT_PORTS_START( bballoon )
+INPUT_PORTS_START(bballoon)
 	PORT_START
-	PORT_BIT( 0x00000001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
-	PORT_BIT( 0x00000002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
-	PORT_BIT( 0x00000004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
-	PORT_BIT( 0x00000008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
-	PORT_BIT( 0x00000010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
-	PORT_BIT( 0x00000020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
-	PORT_BIT( 0xffffffc0, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_BIT(0x00000001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_PLAYER(1)
+	PORT_BIT(0x00000002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_PLAYER(1)
+	PORT_BIT(0x00000004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_PLAYER(1)
+	PORT_BIT(0x00000008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_PLAYER(1)
+	PORT_BIT(0x00000010, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1)
+	PORT_BIT(0x00000020, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1)
+	PORT_BIT(0xffffffc0, IP_ACTIVE_LOW, IPT_UNUSED)
 	PORT_START
-	PORT_BIT( 0x00000001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
-	PORT_BIT( 0x00000002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
-	PORT_BIT( 0x00000004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
-	PORT_BIT( 0x00000008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(2)
-	PORT_BIT( 0x00000010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
-	PORT_BIT( 0x00000020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
-	PORT_BIT( 0xffffffc0, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_BIT(0x00000001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_PLAYER(2)
+	PORT_BIT(0x00000002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_PLAYER(2)
+	PORT_BIT(0x00000004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_PLAYER(2)
+	PORT_BIT(0x00000008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_PLAYER(2)
+	PORT_BIT(0x00000010, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(2)
+	PORT_BIT(0x00000020, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(2)
+	PORT_BIT(0xffffffc0, IP_ACTIVE_LOW, IPT_UNUSED)
 	PORT_START
-	PORT_BIT( 0x00000001, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x00000002, IP_ACTIVE_LOW, IPT_COIN2 )
-	PORT_BIT( 0x00000004, IP_ACTIVE_LOW, IPT_START1 )
-	PORT_BIT( 0x00000008, IP_ACTIVE_LOW, IPT_START2 )
-	PORT_SERVICE_NO_TOGGLE( 0x00000020, IP_ACTIVE_LOW )
-	PORT_BIT( 0x00000080, IP_ACTIVE_LOW, IPT_SERVICE1 )
-	PORT_BIT( 0xffffff50, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_BIT(0x00000001, IP_ACTIVE_LOW, IPT_COIN1)
+	PORT_BIT(0x00000002, IP_ACTIVE_LOW, IPT_COIN2)
+	PORT_BIT(0x00000004, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0x00000008, IP_ACTIVE_LOW, IPT_START2)
+	PORT_SERVICE_NO_TOGGLE(0x00000020, IP_ACTIVE_LOW)
+	PORT_BIT(0x00000080, IP_ACTIVE_LOW, IPT_SERVICE1)
+	PORT_BIT(0xffffff50, IP_ACTIVE_LOW, IPT_UNUSED)
 INPUT_PORTS_END
-static MACHINE_DRIVER_START( ghosteo )
+static MACHINE_DRIVER_START(ghosteo)
 	MDRV_CPU_ADD(ARM920T, 200000000)
 	MDRV_CPU_PROGRAM_MAP(ghosteo_map, 0)
 	MDRV_CPU_ADD(I8052, 24000000)
@@ -458,29 +407,30 @@ static MACHINE_DRIVER_START( ghosteo )
 	MDRV_SOUND_ROUTE(0, "left", 1.0)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
-ROM_START( bballoon )
-	ROM_REGION( 0x2000000, REGION_USER1, 0 )
-	ROM_LOAD( "flash.u1",     0x000000, 0x2000000, BAD_DUMP CRC(73285634) SHA1(4d0210c1bebdf3113a99978ffbcd77d6ee854168) )
+ROM_START(bballoon)
+	ROM_REGION(0x2000000, REGION_USER1, 0)
+	ROM_LOAD("flash.u1", 0x000000, 0x2000000, BAD_DUMP CRC(73285634) SHA1(4d0210c1bebdf3113a99978ffbcd77d6ee854168))
 
-	ROM_REGION( 0x080000, REGION_CPU2, 0 )
-	ROM_LOAD( "b2.u20", 0x000000, 0x080000, CRC(0a12334c) SHA1(535b5b34f28435517218100d70147d87809f485a) )
+	ROM_REGION(0x080000, REGION_CPU2, 0)
+	ROM_LOAD("b2.u20", 0x000000, 0x080000, CRC(0a12334c) SHA1(535b5b34f28435517218100d70147d87809f485a))
 
-	ROM_REGION( 0x1000000, REGION_SOUND2, 0 )
-	ROM_LOAD( "b1.u16",      0x000000, 0x100000, CRC(c42c1c85) SHA1(e1f49d556ffd6bc27142a7784c3bb8e37999857d) )
-	ROM_LOAD( "qs1001a.u17", 0x200000, 0x080000, CRC(d13c6407) SHA1(57b14f97c7d4f9b5d9745d3571a0b7115fbe3176) )
+	ROM_REGION(0x1000000, REGION_SOUND2, 0)
+	ROM_LOAD("b1.u16", 0x000000, 0x100000, CRC(c42c1c85) SHA1(e1f49d556ffd6bc27142a7784c3bb8e37999857d))
+	ROM_LOAD("qs1001a.u17", 0x200000, 0x080000, CRC(d13c6407) SHA1(57b14f97c7d4f9b5d9745d3571a0b7115fbe3176))
 ROM_END
 
-ROM_START( hapytour )
-	ROM_REGION( 0x2000000, REGION_USER1, 0 )
-	ROM_LOAD( "flash.u1", 0x000000, 0x2000000, BAD_DUMP CRC(49deb7f9) SHA1(708a27d7177cf6261a49ded975c2bbb6c2427742) )
+ROM_START(hapytour)
+	ROM_REGION(0x2000000, REGION_USER1, 0)
+	ROM_LOAD("flash.u1", 0x000000, 0x2000000, BAD_DUMP CRC(49deb7f9) SHA1(708a27d7177cf6261a49ded975c2bbb6c2427742))
 
-	ROM_REGION( 0x080000, REGION_CPU2, 0 )
-	ROM_LOAD( "ht.u20", 0x000000, 0x080000, CRC(c0581fce) SHA1(dafce679002534ffabed249a92e6b83301b8312b) )
+	ROM_REGION(0x080000, REGION_CPU2, 0)
+	ROM_LOAD("ht.u20", 0x000000, 0x080000, CRC(c0581fce) SHA1(dafce679002534ffabed249a92e6b83301b8312b))
 
-	ROM_REGION( 0x1000000, REGION_SOUND2, 0 )
-	ROM_LOAD( "ht.u16",      0x000000, 0x100000, CRC(6a590a3a) SHA1(c1140f70c919661162334db66c6aa0ad656bfc47) )
-	ROM_LOAD( "qs1001a.u17", 0x200000, 0x080000, CRC(d13c6407) SHA1(57b14f97c7d4f9b5d9745d3571a0b7115fbe3176) )
+	ROM_REGION(0x1000000, REGION_SOUND2, 0)
+	ROM_LOAD("ht.u16", 0x000000, 0x100000, CRC(6a590a3a) SHA1(c1140f70c919661162334db66c6aa0ad656bfc47))
+	ROM_LOAD("qs1001a.u17", 0x200000, 0x080000, CRC(d13c6407) SHA1(57b14f97c7d4f9b5d9745d3571a0b7115fbe3176))
 ROM_END
 
-GAME( 2003, bballoon, 0, ghosteo, bballoon, 0, ROT0, "Eolith", "BnB Arcade (V1.0005 World)", GAME_IMPERFECT_SOUND )
-GAME( 2005, hapytour, 0, ghosteo, bballoon, 0, ROT0, "GAV Company", "Happy Tour (V1.12)", GAME_IMPERFECT_SOUND )
+GAME(2003, bballoon, 0, ghosteo, bballoon, 0, ROT0, "Eolith", "BnB Arcade (V1.0005 World)", GAME_IMPERFECT_SOUND)
+GAME(2005, hapytour, 0, ghosteo, bballoon, 0, ROT0, "GAV Company", "Happy Tour (V1.12)", GAME_IMPERFECT_SOUND)
+

@@ -41,9 +41,11 @@
 #include "video.h"
 #include "crtc.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 typedef struct adv_generate_struct {
 	double hactive;
@@ -109,9 +111,11 @@ void generate_interpolate_save(adv_conf* context, const adv_generate_interpolate
 void generate_interpolate_clear(adv_conf* context);
 void generate_interpolate_register(adv_conf* context);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

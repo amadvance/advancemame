@@ -18,7 +18,7 @@ static void check_irqs(void)
 	UINT32 mask = enabled & pending & ~fast;
 	int i;
 	core_status = 0;
-	for (i=0; i<32; i++)
+	for (i = 0; i < 32; i++)
 		if ((mask & (1U << i)) && (int)(smr[i] & 7) > levels[level_index]) {
 			core_status |= 2; break;
 		}
@@ -51,16 +51,16 @@ void pgm2_aic_irq(int line, int state)
 }
 READ32_HANDLER(pgm2_aic_r)
 {
-	if (offset < 0x80/4) return smr[offset];
-	if (offset < 0x100/4) return svr[offset - 0x80/4];
-	switch (offset*4) {
-	case 0x100: {
+	if (offset < 0x80 / 4) return smr[offset];
+	if (offset < 0x100 / 4) return svr[offset - 0x80 / 4];
+	switch (offset * 4) {
+	case 0x100 : {
 		UINT32 mask = enabled & pending & ~fast;
 		int i, selected = -1, pri = levels[level_index];
 		vector = spurious;
-		for (i=31; i>=0; i--) if ((mask & (1U << i)) && (int)(smr[i] & 7) >= pri) {
-			selected = i; pri = smr[i] & 7;
-		}
+		for (i = 31; i >= 0; i--) if ((mask & (1U << i)) && (int)(smr[i] & 7) >= pri) {
+				selected = i; pri = smr[i] & 7;
+			}
 		if (selected > 0) {
 			status = selected; vector = svr[selected];
 			if (level_index < 8) levels[++level_index] = pri;
@@ -68,30 +68,35 @@ READ32_HANDLER(pgm2_aic_r)
 		}
 		core_status &= ~2; set_lines(); return vector;
 	}
-	case 0x104: return (enabled & pending & fast) ? svr[0] : spurious;
-	case 0x108: return status;
-	case 0x10c: return pending;
-	case 0x110: return enabled;
-	case 0x114: return core_status;
-	case 0x148: return fast;
+	case 0x104 : return (enabled & pending & fast) ? svr[0] : spurious;
+	case 0x108 : return status;
+	case 0x10c : return pending;
+	case 0x110 : return enabled;
+	case 0x114 : return core_status;
+	case 0x148 : return fast;
 	}
 	return 0;
 }
 WRITE32_HANDLER(pgm2_aic_w)
 {
 	UINT32 bits = data & ~mem_mask;
-	if (offset < 0x80/4) { COMBINE_DATA(&smr[offset]); return; }
-	if (offset < 0x100/4) { COMBINE_DATA(&svr[offset - 0x80/4]); return; }
-	switch (offset*4) {
-	case 0x120: enabled |= bits; break;
-	case 0x124: enabled &= ~bits; break;
-	case 0x128: pending &= ~bits; break;
-	case 0x12c: pending |= bits; break;
-	case 0x130: status = 0; if (level_index) --level_index; break;
-	case 0x134: COMBINE_DATA(&spurious); break;
-	case 0x138: COMBINE_DATA(&debug); break;
-	case 0x140: fast |= bits; break;
-	case 0x144: fast &= ~bits | 1; break;
+	if (offset < 0x80 / 4) {
+		COMBINE_DATA(&smr[offset]); return;
+	}
+	if (offset < 0x100 / 4) {
+		COMBINE_DATA(&svr[offset - 0x80 / 4]); return;
+	}
+	switch (offset * 4) {
+	case 0x120 : enabled |= bits; break;
+	case 0x124 : enabled &= ~bits; break;
+	case 0x128 : pending &= ~bits; break;
+	case 0x12c : pending |= bits; break;
+	case 0x130 : status = 0; if (level_index) --level_index; break;
+	case 0x134 : COMBINE_DATA(&spurious); break;
+	case 0x138 : COMBINE_DATA(&debug); break;
+	case 0x140 : fast |= bits; break;
+	case 0x144 : fast &= ~bits | 1; break;
 	}
 	check_irqs();
 }
+

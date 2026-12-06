@@ -11,7 +11,7 @@
 #include "cpu/konami/konami.h"
 #include "vidhrdw/konamiic.h"
 
-unsigned char *ajax_sharedram;
+unsigned char* ajax_sharedram;
 extern unsigned char ajax_priority;
 static int firq_enable;
 
@@ -31,24 +31,24 @@ static int firq_enable;
  *
  * (*) The Coin Counters are handled by the Konami Custom 051550
  */
-static WRITE8_HANDLER( ajax_bankswitch_w )
+static WRITE8_HANDLER(ajax_bankswitch_w)
 {
-	unsigned char *RAM = memory_region(REGION_CPU1);
+	unsigned char* RAM = memory_region(REGION_CPU1);
 	int bankaddress = 0;
 
 	/* rom select */
-	if (!(data & 0x80))	bankaddress += 0x8000;
+	if (!(data & 0x80)) bankaddress += 0x8000;
 
 	/* coin counters */
-	coin_counter_w(0,data & 0x20);
-	coin_counter_w(1,data & 0x40);
+	coin_counter_w(0, data & 0x20);
+	coin_counter_w(1, data & 0x40);
 
 	/* priority */
 	ajax_priority = data & 0x08;
 
 	/* bank # (ROMS N11 and N12) */
-	bankaddress += 0x10000 + (data & 0x07)*0x2000;
-	memory_set_bankptr(2,&RAM[bankaddress]);
+	bankaddress += 0x10000 + (data & 0x07) * 0x2000;
+	memory_set_bankptr(2, &RAM[bankaddress]);
 }
 
 /**
@@ -74,16 +74,16 @@ static WRITE8_HANDLER( ajax_bankswitch_w )
  *     LS74        H2          Dual +ve edge trigger D-type Flip-flop with SET and RESET
  *     LS393       C20         Dual -ve edge trigger 4-bit Binary Ripple Counter with Resets
  */
-static WRITE8_HANDLER( ajax_lamps_w )
+static WRITE8_HANDLER(ajax_lamps_w)
 {
-	set_led_status(1,data & 0x02);	/* super weapon lamp */
-	set_led_status(2,data & 0x04);	/* power up lamps */
-	set_led_status(5,data & 0x04);	/* power up lamps */
-	set_led_status(0,data & 0x20);	/* start lamp */
-	set_led_status(3,data & 0x40);	/* game over lamps */
-	set_led_status(6,data & 0x40);	/* game over lamps */
-	set_led_status(4,data & 0x80);	/* game over lamps */
-	set_led_status(7,data & 0x80);	/* game over lamps */
+	set_led_status(1, data & 0x02); /* super weapon lamp */
+	set_led_status(2, data & 0x04); /* power up lamps */
+	set_led_status(5, data & 0x04); /* power up lamps */
+	set_led_status(0, data & 0x20); /* start lamp */
+	set_led_status(3, data & 0x40); /* game over lamps */
+	set_led_status(6, data & 0x40); /* game over lamps */
+	set_led_status(4, data & 0x80); /* game over lamps */
+	set_led_status(7, data & 0x80); /* game over lamps */
 }
 
 /**
@@ -103,72 +103,72 @@ static WRITE8_HANDLER( ajax_lamps_w )
  * 0x0180  (r) MIO1            Enables 1P Inputs + DIPSW #1 & #2 reading
  * 0x01c0  (r) MIO2            Enables DIPSW #3 reading
  */
-READ8_HANDLER( ajax_ls138_f10_r )
+READ8_HANDLER(ajax_ls138_f10_r)
 {
 	int data = 0;
 
-	switch ((offset & 0x01c0) >> 6){
-		case 0x00:	/* ??? */
-			data = mame_rand();
-			break;
-		case 0x04:	/* 2P inputs */
-			data = readinputport(5);
-			break;
-		case 0x06:	/* 1P inputs + DIPSW #1 & #2 */
-			if (offset & 0x02)
-				data = readinputport(offset & 0x01);
-			else
-				data = readinputport(3 + (offset & 0x01));
-			break;
-		case 0x07:	/* DIPSW #3 */
-			data = readinputport(2);
-			break;
+	switch ((offset & 0x01c0) >> 6) {
+	case 0x00 : /* ??? */
+		data = mame_rand();
+		break;
+	case 0x04 : /* 2P inputs */
+		data = readinputport(5);
+		break;
+	case 0x06 : /* 1P inputs + DIPSW #1 & #2 */
+		if (offset & 0x02)
+			data = readinputport(offset & 0x01);
+		else
+			data = readinputport(3 + (offset & 0x01));
+		break;
+	case 0x07 : /* DIPSW #3 */
+		data = readinputport(2);
+		break;
 
-		default:
-			logerror("%04x: (ls138_f10) read from an unknown address %02x\n",activecpu_get_pc(), offset);
+	default :
+		logerror("%04x: (ls138_f10) read from an unknown address %02x\n", activecpu_get_pc(), offset);
 	}
 
 	return data;
 }
 
-WRITE8_HANDLER( ajax_ls138_f10_w )
+WRITE8_HANDLER(ajax_ls138_f10_w)
 {
-	switch ((offset & 0x01c0) >> 6){
-		case 0x00:	/* NSFIRQ + AFR */
-			if (offset)
-				watchdog_reset_w(0, data);
-			else{
-				if (firq_enable)	/* Cause interrupt on slave CPU */
-					cpunum_set_input_line(1, M6809_FIRQ_LINE, HOLD_LINE);
-			}
-			break;
-		case 0x01:	/* Cause interrupt on audio CPU */
-			cpunum_set_input_line(2, 0, HOLD_LINE);
-			break;
-		case 0x02:	/* Sound command number */
-			soundlatch_w(offset,data);
-			break;
-		case 0x03:	/* Bankswitch + coin counters + priority*/
-			ajax_bankswitch_w(0, data);
-			break;
-		case 0x05:	/* Lamps + Joystick vibration + Control panel quaking */
-			ajax_lamps_w(0, data);
-			break;
+	switch ((offset & 0x01c0) >> 6) {
+	case 0x00 : /* NSFIRQ + AFR */
+		if (offset)
+			watchdog_reset_w(0, data);
+		else {
+			if (firq_enable) /* Cause interrupt on slave CPU */
+				cpunum_set_input_line(1, M6809_FIRQ_LINE, HOLD_LINE);
+		}
+		break;
+	case 0x01 : /* Cause interrupt on audio CPU */
+		cpunum_set_input_line(2, 0, HOLD_LINE);
+		break;
+	case 0x02 : /* Sound command number */
+		soundlatch_w(offset, data);
+		break;
+	case 0x03 : /* Bankswitch + coin counters + priority*/
+		ajax_bankswitch_w(0, data);
+		break;
+	case 0x05 : /* Lamps + Joystick vibration + Control panel quaking */
+		ajax_lamps_w(0, data);
+		break;
 
-		default:
-			logerror("%04x: (ls138_f10) write %02x to an unknown address %02x\n",activecpu_get_pc(), data, offset);
+	default :
+		logerror("%04x: (ls138_f10) write %02x to an unknown address %02x\n", activecpu_get_pc(), data, offset);
 	}
 }
 
 /**
  * Shared RAM between the 052001 and the 6809 (6264SL at I8)
  */
-READ8_HANDLER( ajax_sharedram_r )
+READ8_HANDLER(ajax_sharedram_r)
 {
 	return ajax_sharedram[offset];
 }
 
-WRITE8_HANDLER( ajax_sharedram_w )
+WRITE8_HANDLER(ajax_sharedram_w)
 {
 	ajax_sharedram[offset] = data;
 }
@@ -188,9 +188,9 @@ WRITE8_HANDLER( ajax_sharedram_w )
  * 1   SRB1     |  ROM Bank Select
  * 0   SRB0    /
  */
-WRITE8_HANDLER( ajax_bankswitch_2_w )
+WRITE8_HANDLER(ajax_bankswitch_2_w)
 {
-	unsigned char *RAM = memory_region(REGION_CPU2);
+	unsigned char* RAM = memory_region(REGION_CPU2);
 	int bankaddress;
 
 	/* enable char ROM reading through the video RAM */
@@ -203,18 +203,18 @@ WRITE8_HANDLER( ajax_bankswitch_2_w )
 	firq_enable = data & 0x10;
 
 	/* bank # (ROMS G16 and I16) */
-	bankaddress = 0x10000 + (data & 0x0f)*0x2000;
-	memory_set_bankptr(1,&RAM[bankaddress]);
+	bankaddress = 0x10000 + (data & 0x0f) * 0x2000;
+	memory_set_bankptr(1, &RAM[bankaddress]);
 }
 
-
-MACHINE_RESET( ajax )
+MACHINE_RESET(ajax)
 {
 	firq_enable = 1;
 }
 
-INTERRUPT_GEN( ajax_interrupt )
+INTERRUPT_GEN(ajax_interrupt)
 {
 	if (K051960_is_IRQ_enabled())
 		cpunum_set_input_line(0, KONAMI_IRQ_LINE, HOLD_LINE);
 }
+

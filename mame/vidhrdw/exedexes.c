@@ -6,17 +6,17 @@
 
 #include "driver.h"
 
-UINT8 *exedexes_bg_scroll;
+UINT8* exedexes_bg_scroll;
 
-UINT8 *exedexes_nbg_yscroll;
-UINT8 *exedexes_nbg_xscroll;
+UINT8* exedexes_nbg_yscroll;
+UINT8* exedexes_nbg_xscroll;
 
-static int chon,objon,sc1on,sc2on;
+static int chon, objon, sc1on, sc2on;
 
 #define TileMap(offs) (memory_region(REGION_GFX5)[offs])
-#define BackTileMap(offs) (memory_region(REGION_GFX5)[offs+0x4000])
+#define BackTileMap(offs) (memory_region(REGION_GFX5)[offs + 0x4000])
 
-static tilemap *bg_tilemap, *fg_tilemap, *tx_tilemap;
+static tilemap* bg_tilemap, * fg_tilemap, * tx_tilemap;
 
 /**
  * Convert the color PROMs into a more useable format.
@@ -32,17 +32,14 @@ static tilemap *bg_tilemap, *fg_tilemap, *tx_tilemap;
  *       -- 1  kohm resistor  -- RED/GREEN/BLUE
  * bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
  */
-PALETTE_INIT( exedexes )
+PALETTE_INIT(exedexes)
 {
 	int i;
-	#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
-	#define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
+#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
+#define COLOR(gfxn, offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
 
-
-	for (i = 0;i < Machine->drv->total_colors;i++)
-	{
-		int bit0,bit1,bit2,bit3,r,g,b;
-
+	for (i = 0; i < Machine->drv->total_colors; i++) {
+		int bit0, bit1, bit2, bit3, r, g, b;
 
 		bit0 = (color_prom[0] >> 0) & 0x01;
 		bit1 = (color_prom[0] >> 1) & 0x01;
@@ -54,58 +51,55 @@ PALETTE_INIT( exedexes )
 		bit2 = (color_prom[Machine->drv->total_colors] >> 2) & 0x01;
 		bit3 = (color_prom[Machine->drv->total_colors] >> 3) & 0x01;
 		g = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
-		bit0 = (color_prom[2*Machine->drv->total_colors] >> 0) & 0x01;
-		bit1 = (color_prom[2*Machine->drv->total_colors] >> 1) & 0x01;
-		bit2 = (color_prom[2*Machine->drv->total_colors] >> 2) & 0x01;
-		bit3 = (color_prom[2*Machine->drv->total_colors] >> 3) & 0x01;
+		bit0 = (color_prom[2 * Machine->drv->total_colors] >> 0) & 0x01;
+		bit1 = (color_prom[2 * Machine->drv->total_colors] >> 1) & 0x01;
+		bit2 = (color_prom[2 * Machine->drv->total_colors] >> 2) & 0x01;
+		bit3 = (color_prom[2 * Machine->drv->total_colors] >> 3) & 0x01;
 		b = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 		color_prom++;
 	}
 
-	color_prom += 2*Machine->drv->total_colors;
+	color_prom += 2 * Machine->drv->total_colors;
 	/* color_prom now points to the beginning of the lookup table */
 
 	/* characters use colors 192-207 */
-	for (i = 0;i < TOTAL_COLORS(0);i++)
-		COLOR(0,i) = (*color_prom++) + 192;
+	for (i = 0; i < TOTAL_COLORS(0); i++)
+		COLOR(0, i) = (*color_prom++) + 192;
 
 	/* 32x32 tiles use colors 0-15 */
-	for (i = 0;i < TOTAL_COLORS(1);i++)
-		COLOR(1,i) = (*color_prom++);
+	for (i = 0; i < TOTAL_COLORS(1); i++)
+		COLOR(1, i) = (*color_prom++);
 
 	/* 16x16 tiles use colors 64-79 */
-	for (i = 0;i < TOTAL_COLORS(2);i++)
-		COLOR(2,i) = (*color_prom++) + 64;
+	for (i = 0; i < TOTAL_COLORS(2); i++)
+		COLOR(2, i) = (*color_prom++) + 64;
 
 	/* sprites use colors 128-191 in four banks */
-	for (i = 0;i < TOTAL_COLORS(3);i++)
-	{
-		COLOR(3,i) = color_prom[0] + 128 + 16 * color_prom[256];
+	for (i = 0; i < TOTAL_COLORS(3); i++) {
+		COLOR(3, i) = color_prom[0] + 128 + 16 * color_prom[256];
 		color_prom++;
 	}
 }
 
-WRITE8_HANDLER( exedexes_videoram_w )
+WRITE8_HANDLER(exedexes_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(tx_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( exedexes_colorram_w )
+WRITE8_HANDLER(exedexes_colorram_w)
 {
-	if (colorram[offset] != data)
-	{
+	if (colorram[offset] != data) {
 		colorram[offset] = data;
 		tilemap_mark_tile_dirty(tx_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( exedexes_c804_w )
+WRITE8_HANDLER(exedexes_c804_w)
 {
 	/* bits 0 and 1 are coin counters */
 	coin_counter_w(0, data & 0x01);
@@ -120,7 +114,7 @@ WRITE8_HANDLER( exedexes_c804_w )
 	/* other bits seem to be unused */
 }
 
-WRITE8_HANDLER( exedexes_gfxctrl_w )
+WRITE8_HANDLER(exedexes_gfxctrl_w)
 {
 	/* bit 4 is bg enable */
 	sc2on = data & 0x10;
@@ -134,10 +128,9 @@ WRITE8_HANDLER( exedexes_gfxctrl_w )
 	/* other bits seem to be unused */
 }
 
-
 static void get_bg_tile_info(int tile_index)
 {
-	UINT8 *tilerom = memory_region(REGION_GFX5);
+	UINT8* tilerom = memory_region(REGION_GFX5);
 
 	int attr = tilerom[tile_index];
 	int code = attr & 0x3f;
@@ -162,36 +155,36 @@ static void get_tx_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
-static UINT32 exedexes_bg_tilemap_scan( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows )
+static UINT32 exedexes_bg_tilemap_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	/* logical (col,row) -> memory offset */
 	return ((col * 32 & 0xe0) >> 5) + ((row * 32 & 0xe0) >> 2) + ((col * 32 & 0x3f00) >> 1) + 0x4000;
 }
 
-static UINT32 exedexes_fg_tilemap_scan( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows )
+static UINT32 exedexes_fg_tilemap_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	/* logical (col,row) -> memory offset */
 	return ((col * 16 & 0xf0) >> 4) + (row * 16 & 0xf0) + (col * 16 & 0x700) + ((row * 16 & 0x700) << 3);
 }
 
-VIDEO_START( exedexes )
+VIDEO_START(exedexes)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, exedexes_bg_tilemap_scan,
-		TILEMAP_OPAQUE, 32, 32, 64, 64);
+			TILEMAP_OPAQUE, 32, 32, 64, 64);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	fg_tilemap = tilemap_create(get_fg_tile_info, exedexes_fg_tilemap_scan,
-		TILEMAP_TRANSPARENT, 16, 16, 128, 128);
+			TILEMAP_TRANSPARENT, 16, 16, 128, 128);
 
-	if ( !fg_tilemap )
+	if (!fg_tilemap)
 		return 1;
 
 	tx_tilemap = tilemap_create(get_tx_tile_info, tilemap_scan_rows,
-		TILEMAP_TRANSPARENT_COLOR, 8, 8, 32, 32);
+			TILEMAP_TRANSPARENT_COLOR, 8, 8, 32, 32);
 
-	if ( !tx_tilemap )
+	if (!tx_tilemap)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
@@ -200,7 +193,7 @@ VIDEO_START( exedexes )
 	return 0;
 }
 
-static void exedexes_draw_sprites(mame_bitmap *bitmap, int priority)
+static void exedexes_draw_sprites(mame_bitmap* bitmap, int priority)
 {
 	int offs;
 
@@ -208,11 +201,9 @@ static void exedexes_draw_sprites(mame_bitmap *bitmap, int priority)
 
 	priority = priority ? 0x40 : 0x00;
 
-	for (offs = spriteram_size - 32;offs >= 0;offs -= 32)
-	{
-		if ((buffered_spriteram[offs + 1] & 0x40) == priority)
-		{
-			int code,color,flipx,flipy,sx,sy;
+	for (offs = spriteram_size - 32; offs >= 0; offs -= 32) {
+		if ((buffered_spriteram[offs + 1] & 0x40) == priority) {
+			int code, color, flipx, flipy, sx, sy;
 
 			code = buffered_spriteram[offs];
 			color = buffered_spriteram[offs + 1] & 0x0f;
@@ -221,32 +212,28 @@ static void exedexes_draw_sprites(mame_bitmap *bitmap, int priority)
 			sx = buffered_spriteram[offs + 3] - ((buffered_spriteram[offs + 1] & 0x80) << 1);
 			sy = buffered_spriteram[offs + 2];
 
-			drawgfx(bitmap,Machine->gfx[3],
-					code,
-					color,
-					flipx,flipy,
-					sx,sy,
-					&Machine->visible_area,TRANSPARENCY_PEN,0);
+			drawgfx(bitmap, Machine->gfx[3],
+				code,
+				color,
+				flipx, flipy,
+				sx, sy,
+				&Machine->visible_area, TRANSPARENCY_PEN, 0);
 		}
 	}
 }
 
-VIDEO_UPDATE( exedexes )
+VIDEO_UPDATE(exedexes)
 {
-	if (sc2on)
-	{
+	if (sc2on) {
 		tilemap_set_scrollx(bg_tilemap, 0, ((exedexes_bg_scroll[1]) << 8) + exedexes_bg_scroll[0]);
 		tilemap_draw(bitmap, &Machine->visible_area, bg_tilemap, 0, 0);
-	}
-	else
-	{
+	} else {
 		fillbitmap(bitmap, Machine->pens[0], &Machine->visible_area);
 	}
 
 	exedexes_draw_sprites(bitmap, 1);
 
-	if (sc1on)
-	{
+	if (sc1on) {
 		tilemap_set_scrollx(fg_tilemap, 0, ((exedexes_nbg_yscroll[1]) << 8) + exedexes_nbg_yscroll[0]);
 		tilemap_set_scrolly(fg_tilemap, 0, ((exedexes_nbg_xscroll[1]) << 8) + exedexes_nbg_xscroll[0]);
 		tilemap_draw(bitmap, &Machine->visible_area, fg_tilemap, 0, 0);
@@ -254,13 +241,13 @@ VIDEO_UPDATE( exedexes )
 
 	exedexes_draw_sprites(bitmap, 0);
 
-	if (chon)
-	{
+	if (chon) {
 		tilemap_draw(bitmap, &Machine->visible_area, tx_tilemap, 0, 0);
 	}
 }
 
-VIDEO_EOF( exedexes )
+VIDEO_EOF(exedexes)
 {
-	buffer_spriteram_w(0,0);
+	buffer_spriteram_w(0, 0);
 }
+

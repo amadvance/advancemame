@@ -13,8 +13,7 @@
 #include "timer.h"
 
 /* Enum listing all the sound chips */
-enum
-{
+enum {
 	SOUND_DUMMY,
 	SOUND_CUSTOM,
 	SOUND_SAMPLES,
@@ -111,127 +110,114 @@ enum
 	SOUND_COUNT
 };
 
-
 /* Sound information constants */
-enum
-{
+enum {
 	/* the following bits of info are returned as 64-bit signed integers */
 	SNDINFO_INT_FIRST = 0x00000,
 
-	SNDINFO_INT_CORE_SPECIFIC = 0x08000,				/* R/W: core-specific values start here */
+	SNDINFO_INT_CORE_SPECIFIC = 0x08000, /* R/W: core-specific values start here */
 
 	/* the following bits of info are returned as pointers to data or functions */
 	SNDINFO_PTR_FIRST = 0x10000,
 
-	SNDINFO_PTR_SET_INFO = SNDINFO_PTR_FIRST,			/* R/O: void (*set_info)(void *token, UINT32 state, sndinfo *info) */
-	SNDINFO_PTR_START,									/* R/O: void *(*start)(int index, int clock, const void *config) */
-	SNDINFO_PTR_STOP,									/* R/O: void (*stop)(void *token) */
-	SNDINFO_PTR_RESET,									/* R/O: void (*reset)(void *token) */
+	SNDINFO_PTR_SET_INFO = SNDINFO_PTR_FIRST, /* R/O: void (*set_info)(void *token, UINT32 state, sndinfo *info) */
+	SNDINFO_PTR_START, /* R/O: void *(*start)(int index, int clock, const void *config) */
+	SNDINFO_PTR_STOP, /* R/O: void (*stop)(void *token) */
+	SNDINFO_PTR_RESET, /* R/O: void (*reset)(void *token) */
 
-	SNDINFO_PTR_CORE_SPECIFIC = 0x18000,				/* R/W: core-specific values start here */
+	SNDINFO_PTR_CORE_SPECIFIC = 0x18000, /* R/W: core-specific values start here */
 
 	/* the following bits of info are returned as NULL-terminated strings */
 	SNDINFO_STR_FIRST = 0x20000,
 
-	SNDINFO_STR_NAME = SNDINFO_STR_FIRST,				/* R/O: name of the sound chip */
-	SNDINFO_STR_CORE_FAMILY,							/* R/O: family of the sound chip */
-	SNDINFO_STR_CORE_VERSION,							/* R/O: version of the sound core */
-	SNDINFO_STR_CORE_FILE,								/* R/O: file containing the sound core */
-	SNDINFO_STR_CORE_CREDITS,							/* R/O: credits for the sound core */
+	SNDINFO_STR_NAME = SNDINFO_STR_FIRST, /* R/O: name of the sound chip */
+	SNDINFO_STR_CORE_FAMILY, /* R/O: family of the sound chip */
+	SNDINFO_STR_CORE_VERSION, /* R/O: version of the sound core */
+	SNDINFO_STR_CORE_FILE, /* R/O: file containing the sound core */
+	SNDINFO_STR_CORE_CREDITS, /* R/O: credits for the sound core */
 
-	SNDINFO_STR_CORE_SPECIFIC = 0x28000					/* R/W: core-specific values start here */
+	SNDINFO_STR_CORE_SPECIFIC = 0x28000 /* R/W: core-specific values start here */
 };
-
-
 
 typedef union _sndinfo sndinfo;
-union _sndinfo
-{
-	INT64	i;											/* generic integers */
-	void *	p;											/* generic pointers */
-	genf *  f;											/* generic function pointers */
-	const char *s;										/* generic strings */
+union _sndinfo {
+	INT64 i; /* generic integers */
+	void* p; /* generic pointers */
+	genf* f; /* generic function pointers */
+	const char* s; /* generic strings */
 
-	void	(*set_info)(void *token, UINT32 state, sndinfo *info);
-	void *	(*start)(int index, int clock, const void *config);/* SNDINFO_PTR_START */
-	void	(*stop)(void *token);						/* SNDINFO_PTR_STOP */
-	void	(*reset)(void *token);						/* SNDINFO_PTR_RESET */
+	void (*set_info)(void* token, UINT32 state, sndinfo* info);
+	void*  (*start)(int index, int clock, const void* config); /* SNDINFO_PTR_START */
+	void (*stop)(void* token); /* SNDINFO_PTR_STOP */
+	void (*reset)(void* token); /* SNDINFO_PTR_RESET */
 };
-
-
 
 /* get info accessors */
 INT64 sndnum_get_info_int(int sndnum, UINT32 state);
-void *sndnum_get_info_ptr(int sndnum, UINT32 state);
-genf *sndnum_get_info_fct(int sndnum, UINT32 state);
-const char *sndnum_get_info_string(int sndnum, UINT32 state);
+void* sndnum_get_info_ptr(int sndnum, UINT32 state);
+genf* sndnum_get_info_fct(int sndnum, UINT32 state);
+const char* sndnum_get_info_string(int sndnum, UINT32 state);
 
 /* set info accessors */
 void sndnum_set_info_int(int sndnum, UINT32 state, INT64 data);
-void sndnum_set_info_ptr(int sndnum, UINT32 state, void *data);
-void sndnum_set_info_fct(int sndnum, UINT32 state, genf *data);
+void sndnum_set_info_ptr(int sndnum, UINT32 state, void* data);
+void sndnum_set_info_fct(int sndnum, UINT32 state, genf* data);
 
-#define sndnum_name(sndnum)						sndnum_get_info_string(sndnum, SNDINFO_STR_NAME)
-#define sndnum_core_family(sndnum)				sndnum_get_info_string(sndnum, SNDINFO_STR_CORE_FAMILY)
-#define sndnum_core_version(sndnum)				sndnum_get_info_string(sndnum, SNDINFO_STR_CORE_VERSION)
-#define sndnum_core_file(sndnum)				sndnum_get_info_string(sndnum, SNDINFO_STR_CORE_FILE)
-#define sndnum_core_credits(sndnum)				sndnum_get_info_string(sndnum, SNDINFO_STR_CORE_CREDITS)
+#define sndnum_name(sndnum) sndnum_get_info_string(sndnum, SNDINFO_STR_NAME)
+#define sndnum_core_family(sndnum) sndnum_get_info_string(sndnum, SNDINFO_STR_CORE_FAMILY)
+#define sndnum_core_version(sndnum) sndnum_get_info_string(sndnum, SNDINFO_STR_CORE_VERSION)
+#define sndnum_core_file(sndnum) sndnum_get_info_string(sndnum, SNDINFO_STR_CORE_FILE)
+#define sndnum_core_credits(sndnum) sndnum_get_info_string(sndnum, SNDINFO_STR_CORE_CREDITS)
 
 /* misc accessors */
 void sndnum_reset(int sndnum);
 int sndnum_clock(int sndnum);
-void *sndnum_token(int sndnum);
-
-
+void* sndnum_token(int sndnum);
 
 /* get info accessors */
 INT64 sndti_get_info_int(int sndtype, int sndindex, UINT32 state);
-void *sndti_get_info_ptr(int sndtype, int sndindex, UINT32 state);
-genf *sndti_get_info_fct(int sndtype, int sndindex, UINT32 state);
-const char *sndti_get_info_string(int sndtype, int sndindex, UINT32 state);
+void* sndti_get_info_ptr(int sndtype, int sndindex, UINT32 state);
+genf* sndti_get_info_fct(int sndtype, int sndindex, UINT32 state);
+const char* sndti_get_info_string(int sndtype, int sndindex, UINT32 state);
 
 /* set info accessors */
 void sndti_set_info_int(int sndtype, int sndindex, UINT32 state, INT64 data);
-void sndti_set_info_ptr(int sndtype, int sndindex, UINT32 state, void *data);
-void sndti_set_info_fct(int sndtype, int sndindex, UINT32 state, genf *data);
+void sndti_set_info_ptr(int sndtype, int sndindex, UINT32 state, void* data);
+void sndti_set_info_fct(int sndtype, int sndindex, UINT32 state, genf* data);
 
-#define sndti_name(sndtype, sndindex)			sndti_get_info_string(sndtype, sndindex, SNDINFO_STR_NAME)
-#define sndti_core_family(sndtype, sndindex)	sndti_get_info_string(sndtype, sndindex, SNDINFO_STR_CORE_FAMILY)
-#define sndti_core_version(sndtype, sndindex)	sndti_get_info_string(sndtype, sndindex, SNDINFO_STR_CORE_VERSION)
-#define sndti_core_file(sndtype, sndindex)		sndti_get_info_string(sndtype, sndindex, SNDINFO_STR_CORE_FILE)
-#define sndti_core_credits(sndtype, sndindex)	sndti_get_info_string(sndtype, sndindex, SNDINFO_STR_CORE_CREDITS)
+#define sndti_name(sndtype, sndindex) sndti_get_info_string(sndtype, sndindex, SNDINFO_STR_NAME)
+#define sndti_core_family(sndtype, sndindex) sndti_get_info_string(sndtype, sndindex, SNDINFO_STR_CORE_FAMILY)
+#define sndti_core_version(sndtype, sndindex) sndti_get_info_string(sndtype, sndindex, SNDINFO_STR_CORE_VERSION)
+#define sndti_core_file(sndtype, sndindex) sndti_get_info_string(sndtype, sndindex, SNDINFO_STR_CORE_FILE)
+#define sndti_core_credits(sndtype, sndindex) sndti_get_info_string(sndtype, sndindex, SNDINFO_STR_CORE_CREDITS)
 
 /* misc accessors */
 void sndti_reset(int type, int index);
 int sndti_clock(int sndtype, int sndindex);
-void *sndti_token(int sndtype, int sndindex);
-
-
+void* sndti_token(int sndtype, int sndindex);
 
 /* get info accessors */
 INT64 sndtype_get_info_int(int sndtype, UINT32 state);
-void *sndtype_get_info_ptr(int sndtype, UINT32 state);
-genf *sndtype_get_info_fct(int sndtype, UINT32 state);
-const char *sndtype_get_info_string(int sndtype, UINT32 state);
+void* sndtype_get_info_ptr(int sndtype, UINT32 state);
+genf* sndtype_get_info_fct(int sndtype, UINT32 state);
+const char* sndtype_get_info_string(int sndtype, UINT32 state);
 
-#define sndtype_name(sndtype)					sndtype_get_info_string(sndtype, SNDINFO_STR_NAME)
-#define sndtype_core_family(sndtype)			sndtype_get_info_string(sndtype, SNDINFO_STR_CORE_FAMILY)
-#define sndtype_core_version(sndtype)			sndtype_get_info_string(sndtype, SNDINFO_STR_CORE_VERSION)
-#define sndtype_core_file(sndtype)				sndtype_get_info_string(sndtype, SNDINFO_STR_CORE_FILE)
-#define sndtype_core_credits(sndtype)			sndtype_get_info_string(sndtype, SNDINFO_STR_CORE_CREDITS)
-
-
+#define sndtype_name(sndtype) sndtype_get_info_string(sndtype, SNDINFO_STR_NAME)
+#define sndtype_core_family(sndtype) sndtype_get_info_string(sndtype, SNDINFO_STR_CORE_FAMILY)
+#define sndtype_core_version(sndtype) sndtype_get_info_string(sndtype, SNDINFO_STR_CORE_VERSION)
+#define sndtype_core_file(sndtype) sndtype_get_info_string(sndtype, SNDINFO_STR_CORE_FILE)
+#define sndtype_core_credits(sndtype) sndtype_get_info_string(sndtype, SNDINFO_STR_CORE_CREDITS)
 
 /* Initialization/Tear down */
 void sndintrf_init(void);
-int sndintrf_init_sound(int sndnum, int sndtype, int clock, const void *config);
+int sndintrf_init_sound(int sndnum, int sndtype, int clock, const void* config);
 void sndintrf_exit_sound(int sndnum);
-void sndintrf_register_token(void *token);
+void sndintrf_register_token(void* token);
 
 /* Misc helpers */
 int sndti_exists(int type, int index);
 int sndti_to_sndnum(int type, int index);
-int sndnum_to_sndti(int sndnum, int *index);
+int sndnum_to_sndti(int sndnum, int* index);
 
+#endif  /* __SNDINTRF_H__ */
 
-#endif	/* __SNDINTRF_H__ */

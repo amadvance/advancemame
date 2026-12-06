@@ -10,69 +10,69 @@
 
 static struct poly_scanline_data scanlines;
 
-
-
 #define RECURSIVE_INCLUDE
 
-#define FUNC_NAME	setup_triangle_0
-#define NUM_PARAMS	0
+#define FUNC_NAME setup_triangle_0
+#define NUM_PARAMS 0
 #include "poly.c"
 #undef NUM_PARAMS
 #undef FUNC_NAME
 
-#define FUNC_NAME	setup_triangle_1
-#define NUM_PARAMS	1
+#define FUNC_NAME setup_triangle_1
+#define NUM_PARAMS 1
 #include "poly.c"
 #undef NUM_PARAMS
 #undef FUNC_NAME
 
-#define FUNC_NAME	setup_triangle_2
-#define NUM_PARAMS	2
+#define FUNC_NAME setup_triangle_2
+#define NUM_PARAMS 2
 #include "poly.c"
 #undef NUM_PARAMS
 #undef FUNC_NAME
 
-#define FUNC_NAME	setup_triangle_3
-#define NUM_PARAMS	3
+#define FUNC_NAME setup_triangle_3
+#define NUM_PARAMS 3
 #include "poly.c"
 #undef NUM_PARAMS
 #undef FUNC_NAME
 
-#define FUNC_NAME	setup_triangle_4
-#define NUM_PARAMS	4
+#define FUNC_NAME setup_triangle_4
+#define NUM_PARAMS 4
 #include "poly.c"
 #undef NUM_PARAMS
 #undef FUNC_NAME
 
-#define FUNC_NAME	setup_triangle_5
-#define NUM_PARAMS	5
+#define FUNC_NAME setup_triangle_5
+#define NUM_PARAMS 5
 #include "poly.c"
 #undef NUM_PARAMS
 #undef FUNC_NAME
 
-#define FUNC_NAME	setup_triangle_6
-#define NUM_PARAMS	6
+#define FUNC_NAME setup_triangle_6
+#define NUM_PARAMS 6
 #include "poly.c"
 #undef NUM_PARAMS
 #undef FUNC_NAME
-
 
 #else
 
-const struct poly_scanline_data *FUNC_NAME(const struct poly_vertex *v1, const struct poly_vertex *v2, const struct poly_vertex *v3, const rectangle *cliprect)
+const struct poly_scanline_data* FUNC_NAME(const struct poly_vertex* v1, const struct poly_vertex* v2, const struct poly_vertex* v3, const rectangle* cliprect)
 {
 	INT32 i, y, dy, ey, sx, sdx, ex, edx, temp, longest_scanline;
 	INT64 pstart[MAX_VERTEX_PARAMS], pdelta[MAX_VERTEX_PARAMS];
-	const struct poly_vertex *tv;
-	struct poly_scanline *scan;
+	const struct poly_vertex* tv;
+	struct poly_scanline* scan;
 	struct shiftclip;
 
 	/* first sort by Y */
-	if (v2->y < v1->y) { tv = v1; v1 = v2; v2 = tv; }
-	if (v3->y < v2->y)
-	{
+	if (v2->y < v1->y) {
+		tv = v1; v1 = v2; v2 = tv;
+	}
+	if (v3->y < v2->y) {
 		tv = v2; v2 = v3; v3 = tv;
-		if (v2->y < v1->y) { tv = v1; v1 = v2; v2 = tv; }
+		if (v2->y < v1->y) {
+			tv = v1; v1 = v2; v2 = tv;
+		}
 	}
 
 	/* see if we're on-screen */
@@ -113,40 +113,33 @@ const struct poly_scanline_data *FUNC_NAME(const struct poly_vertex *v1, const s
 
 	/* the per-pixel deltas for the parameters will be constant across the entire */
 	/* surface of the triangle, so compute those up front (16.16) */
-	if (NUM_PARAMS >= 0)
-	{
+	if (NUM_PARAMS >= 0) {
 		INT64 value = ((INT64)(v1->p[0] - v2->p[0]) << 32) + (INT64)temp * ((INT64)(v3->p[0] - v1->p[0]) << 16);
 		scanlines.dp[0] = value / longest_scanline;
 	}
-	if (NUM_PARAMS >= 1)
-	{
+	if (NUM_PARAMS >= 1) {
 		INT64 value = ((INT64)(v1->p[1] - v2->p[1]) << 32) + (INT64)temp * ((INT64)(v3->p[1] - v1->p[1]) << 16);
 		scanlines.dp[1] = value / longest_scanline;
 	}
-	if (NUM_PARAMS >= 2)
-	{
+	if (NUM_PARAMS >= 2) {
 		INT64 value = ((INT64)(v1->p[2] - v2->p[2]) << 32) + (INT64)temp * ((INT64)(v3->p[2] - v1->p[2]) << 16);
 		scanlines.dp[2] = value / longest_scanline;
 	}
-	if (NUM_PARAMS >= 3)
-	{
+	if (NUM_PARAMS >= 3) {
 		INT64 value = ((INT64)(v1->p[3] - v2->p[3]) << 32) + (INT64)temp * ((INT64)(v3->p[3] - v1->p[3]) << 16);
 		scanlines.dp[3] = value / longest_scanline;
 	}
-	if (NUM_PARAMS >= 4)
-	{
+	if (NUM_PARAMS >= 4) {
 		INT64 value = ((INT64)(v1->p[4] - v2->p[4]) << 32) + (INT64)temp * ((INT64)(v3->p[4] - v1->p[4]) << 16);
 		scanlines.dp[4] = value / longest_scanline;
 	}
-	if (NUM_PARAMS >= 5)
-	{
+	if (NUM_PARAMS >= 5) {
 		INT64 value = ((INT64)(v1->p[5] - v2->p[5]) << 32) + (INT64)temp * ((INT64)(v3->p[5] - v1->p[5]) << 16);
 		scanlines.dp[5] = value / longest_scanline;
 	}
 
 	/* if the longest scanline was negative, the middle vertex is to the right */
-	if (longest_scanline < 0)
-	{
+	if (longest_scanline < 0) {
 		/* the target vertex for the left side is v3 */
 		tv = v3;
 
@@ -157,8 +150,7 @@ const struct poly_scanline_data *FUNC_NAME(const struct poly_vertex *v1, const s
 		ex = v1->x;
 
 		/* if there's nothing to draw in part 1, move on to part 2 */
-		if (dy <= 0)
-		{
+		if (dy <= 0) {
 			/* the new height is the height of part 2 */
 			dy = v3->y - v2->y;
 
@@ -173,10 +165,8 @@ const struct poly_scanline_data *FUNC_NAME(const struct poly_vertex *v1, const s
 		edx = ((v2->x - ex) << 16) / dy;
 		ex = (ex << 16) | 0xffff;
 	}
-
 	/* if the longest scanline was positive, the middle vertex is to the left */
-	else
-	{
+	else {
 		/* start the right hand counter at v1's X */
 		ex = v1->x;
 
@@ -189,8 +179,7 @@ const struct poly_scanline_data *FUNC_NAME(const struct poly_vertex *v1, const s
 		dy = v2->y - v1->y;
 
 		/* if there's nothing to draw in part 1, move on to part 2 */
-		if (dy <= 0)
-		{
+		if (dy <= 0) {
 			/* the new height is the height of part 2 */
 			dy = v3->y - v2->y;
 
@@ -210,33 +199,27 @@ const struct poly_scanline_data *FUNC_NAME(const struct poly_vertex *v1, const s
 	sx = (sx << 16) | 0xffff;
 
 	/* set up the starting values and per-scanline deltas for the parameters */
-	if (NUM_PARAMS >= 0)
-	{
+	if (NUM_PARAMS >= 0) {
 		pstart[0] = ((INT64)v1->p[0] << 16) | 0x8000;
 		pdelta[0] = ((INT64)(tv->p[0] - v1->p[0]) << 16) / temp;
 	}
-	if (NUM_PARAMS >= 1)
-	{
+	if (NUM_PARAMS >= 1) {
 		pstart[1] = ((INT64)v1->p[1] << 16) | 0x8000;
 		pdelta[1] = ((INT64)(tv->p[1] - v1->p[1]) << 16) / temp;
 	}
-	if (NUM_PARAMS >= 2)
-	{
+	if (NUM_PARAMS >= 2) {
 		pstart[2] = ((INT64)v1->p[2] << 16) | 0x8000;
 		pdelta[2] = ((INT64)(tv->p[2] - v1->p[2]) << 16) / temp;
 	}
-	if (NUM_PARAMS >= 3)
-	{
+	if (NUM_PARAMS >= 3) {
 		pstart[3] = ((INT64)v1->p[3] << 16) | 0x8000;
 		pdelta[3] = ((INT64)(tv->p[3] - v1->p[3]) << 16) / temp;
 	}
-	if (NUM_PARAMS >= 4)
-	{
+	if (NUM_PARAMS >= 4) {
 		pstart[4] = ((INT64)v1->p[4] << 16) | 0x8000;
 		pdelta[4] = ((INT64)(tv->p[4] - v1->p[4]) << 16) / temp;
 	}
-	if (NUM_PARAMS >= 5)
-	{
+	if (NUM_PARAMS >= 5) {
 		pstart[5] = ((INT64)v1->p[5] << 16) | 0x8000;
 		pdelta[5] = ((INT64)(tv->p[5] - v1->p[5]) << 16) / temp;
 	}
@@ -247,11 +230,9 @@ const struct poly_scanline_data *FUNC_NAME(const struct poly_vertex *v1, const s
 	ey = (v3->y < cliprect->max_y) ? v3->y : cliprect->max_y;
 
 	/* loop until finished */
-	while (1)
-	{
+	while (1) {
 		/* handle top clipping */
-		if (y < cliprect->min_y)
-		{
+		if (y < cliprect->min_y) {
 			/* get the delta */
 			temp = cliprect->min_y - y;
 
@@ -273,8 +254,7 @@ const struct poly_scanline_data *FUNC_NAME(const struct poly_vertex *v1, const s
 		}
 
 		/* loop over scanlines */
-		for (i = 0; i < dy; i++)
-		{
+		for (i = 0; i < dy; i++) {
 			/* out at the bottom */
 			if (y > ey)
 				break;
@@ -285,10 +265,8 @@ const struct poly_scanline_data *FUNC_NAME(const struct poly_vertex *v1, const s
 
 			/* compute the parameters only for non-zero scanlines */
 			temp = (ex >> 16) - (sx >> 16);
-			if (temp > 0)
-			{
-				if (NUM_PARAMS >= 0)
-				{
+			if (temp > 0) {
+				if (NUM_PARAMS >= 0) {
 					/* in order to get accurate texturing, we need to account for the fractional */
 					/* pixel we just chopped off */
 					temp = ~sx & 0xffff;
@@ -324,50 +302,41 @@ const struct poly_scanline_data *FUNC_NAME(const struct poly_vertex *v1, const s
 			break;
 
 		/* if the longest scanline was negative, the middle vertex is to the right */
-		if (longest_scanline < 0)
-		{
+		if (longest_scanline < 0) {
 			/* compute the new right slope parameters */
 			ex = v2->x;
 			edx = ((v3->x - ex) << 16) / dy;
 			ex = (ex << 16) | 0xffff;
 		}
-
 		/* if the longest scanline was positive, the middle vertex is to the left */
-		else
-		{
+		else {
 			/* compute the new left slope parameters */
 			sx = v2->x;
 			sdx = ((v3->x - sx) << 16) / dy;
 			sx = (sx << 16) | 0xffff;
 
 			/* set up the starting values and per-scanline deltas for the parameters */
-			if (NUM_PARAMS >= 0)
-			{
+			if (NUM_PARAMS >= 0) {
 				pstart[0] = ((INT64)v2->p[0] << 16) | 0x8000;
 				pdelta[0] = ((INT64)(v3->p[0] - v2->p[0]) << 16) / dy;
 			}
-			if (NUM_PARAMS >= 1)
-			{
+			if (NUM_PARAMS >= 1) {
 				pstart[1] = ((INT64)v2->p[1] << 16) | 0x8000;
 				pdelta[1] = ((INT64)(v3->p[1] - v2->p[1]) << 16) / dy;
 			}
-			if (NUM_PARAMS >= 2)
-			{
+			if (NUM_PARAMS >= 2) {
 				pstart[2] = ((INT64)v2->p[2] << 16) | 0x8000;
 				pdelta[2] = ((INT64)(v3->p[2] - v2->p[2]) << 16) / dy;
 			}
-			if (NUM_PARAMS >= 3)
-			{
+			if (NUM_PARAMS >= 3) {
 				pstart[3] = ((INT64)v2->p[3] << 16) | 0x8000;
 				pdelta[3] = ((INT64)(v3->p[3] - v2->p[3]) << 16) / dy;
 			}
-			if (NUM_PARAMS >= 4)
-			{
+			if (NUM_PARAMS >= 4) {
 				pstart[4] = ((INT64)v2->p[4] << 16) | 0x8000;
 				pdelta[4] = ((INT64)(v3->p[4] - v2->p[4]) << 16) / dy;
 			}
-			if (NUM_PARAMS >= 5)
-			{
+			if (NUM_PARAMS >= 5) {
 				pstart[5] = ((INT64)v2->p[5] << 16) | 0x8000;
 				pdelta[5] = ((INT64)(v3->p[5] - v2->p[5]) << 16) / dy;
 			}
@@ -375,11 +344,9 @@ const struct poly_scanline_data *FUNC_NAME(const struct poly_vertex *v1, const s
 	}
 
 	/* apply clipping */
-	while (--scan >= &scanlines.scanline[0])
-	{
+	while (--scan >= &scanlines.scanline[0]) {
 		/* left clip */
-		if (scan->sx < cliprect->min_x)
-		{
+		if (scan->sx < cliprect->min_x) {
 			temp = cliprect->min_x - scan->sx;
 			scan->sx += temp;
 			if (NUM_PARAMS >= 0) scan->p[0] += scanlines.dp[0] * temp;
@@ -399,3 +366,4 @@ const struct poly_scanline_data *FUNC_NAME(const struct poly_vertex *v1, const s
 }
 
 #endif
+

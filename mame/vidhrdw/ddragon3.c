@@ -6,8 +6,8 @@
 
 #include "driver.h"
 
-UINT16 *ddragon3_bg_videoram16;
-UINT16 *ddragon3_fg_videoram16;
+UINT16* ddragon3_bg_videoram16;
+UINT16* ddragon3_fg_videoram16;
 UINT16 ddragon3_vreg;
 
 static UINT16 ddragon3_bg_scrollx;
@@ -16,62 +16,57 @@ static UINT16 ddragon3_fg_scrollx;
 static UINT16 ddragon3_fg_scrolly;
 static UINT16 ddragon3_bg_tilebase;
 
-static tilemap *bg_tilemap, *fg_tilemap;
+static tilemap* bg_tilemap, * fg_tilemap;
 
-
-WRITE16_HANDLER( ddragon3_scroll16_w )
+WRITE16_HANDLER(ddragon3_scroll16_w)
 {
-	switch (offset)
-	{
-		case 0: COMBINE_DATA(&ddragon3_fg_scrollx);	break;	/* Scroll X, BG1 */
-		case 1: COMBINE_DATA(&ddragon3_fg_scrolly);	break;	/* Scroll Y, BG1 */
-		case 2: COMBINE_DATA(&ddragon3_bg_scrollx);	break;	/* Scroll X, BG0 */
-		case 3: COMBINE_DATA(&ddragon3_bg_scrolly);	break;	/* Scroll Y, BG0 */
-		case 4:										break;	/* Unknown write */
-		case 5: flip_screen_set(data & 0x01);		break;	/* Flip Screen */
-		case 6:
-			COMBINE_DATA(&ddragon3_bg_tilebase);			/* BG Tile Base */
-			ddragon3_bg_tilebase &= 0x1ff;
-			tilemap_mark_all_tiles_dirty(bg_tilemap);
-			break;
+	switch (offset) {
+	case 0 : COMBINE_DATA(&ddragon3_fg_scrollx); break; /* Scroll X, BG1 */
+	case 1 : COMBINE_DATA(&ddragon3_fg_scrolly); break; /* Scroll Y, BG1 */
+	case 2 : COMBINE_DATA(&ddragon3_bg_scrollx); break; /* Scroll X, BG0 */
+	case 3 : COMBINE_DATA(&ddragon3_bg_scrolly); break; /* Scroll Y, BG0 */
+	case 4 :                                                                         break; /* Unknown write */
+	case 5 : flip_screen_set(data & 0x01); break; /* Flip Screen */
+	case 6 :
+		COMBINE_DATA(&ddragon3_bg_tilebase); /* BG Tile Base */
+		ddragon3_bg_tilebase &= 0x1ff;
+		tilemap_mark_all_tiles_dirty(bg_tilemap);
+		break;
 	}
 }
 
-READ16_HANDLER( ddragon3_scroll16_r )
+READ16_HANDLER(ddragon3_scroll16_r)
 {
-	switch (offset)
-	{
-		case 0: return ddragon3_fg_scrollx;
-		case 1: return ddragon3_fg_scrolly;
-		case 2: return ddragon3_bg_scrollx;
-		case 3: return ddragon3_bg_scrolly;
-		case 5: return flip_screen;
-		case 6: return ddragon3_bg_tilebase;
+	switch (offset) {
+	case 0 : return ddragon3_fg_scrollx;
+	case 1 : return ddragon3_fg_scrolly;
+	case 2 : return ddragon3_bg_scrollx;
+	case 3 : return ddragon3_bg_scrolly;
+	case 5 : return flip_screen;
+	case 6 : return ddragon3_bg_tilebase;
 	}
 
 	return 0;
 }
 
-WRITE16_HANDLER( ddragon3_bg_videoram16_w )
+WRITE16_HANDLER(ddragon3_bg_videoram16_w)
 {
 	UINT16 oldword = ddragon3_bg_videoram16[offset];
 
 	COMBINE_DATA(&ddragon3_bg_videoram16[offset]);
 
-	if (oldword != ddragon3_bg_videoram16[offset])
-	{
+	if (oldword != ddragon3_bg_videoram16[offset]) {
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE16_HANDLER( ddragon3_fg_videoram16_w )
+WRITE16_HANDLER(ddragon3_fg_videoram16_w)
 {
 	UINT16 oldword = ddragon3_fg_videoram16[offset];
 
 	COMBINE_DATA(&ddragon3_fg_videoram16[offset]);
 
-	if (oldword != ddragon3_fg_videoram16[offset])
-	{
+	if (oldword != ddragon3_fg_videoram16[offset]) {
 		tilemap_mark_tile_dirty(fg_tilemap, offset / 2);
 	}
 }
@@ -96,18 +91,18 @@ static void get_fg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, flags);
 }
 
-VIDEO_START( ddragon3 )
+VIDEO_START(ddragon3)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_TRANSPARENT, 16, 16, 32, 32);
+			TILEMAP_TRANSPARENT, 16, 16, 32, 32);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	fg_tilemap = tilemap_create(get_fg_tile_info, tilemap_scan_rows,
-		TILEMAP_TRANSPARENT, 16, 16, 32, 32);
+			TILEMAP_TRANSPARENT, 16, 16, 32, 32);
 
-	if ( !fg_tilemap )
+	if (!fg_tilemap)
 		return 1;
 
 	tilemap_set_transparent_pen(bg_tilemap, 0);
@@ -139,17 +134,15 @@ VIDEO_START( ddragon3 )
  * -----+------------------+
  *   6,7| unused
  */
-static void ddragon3_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
+static void ddragon3_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	UINT16 *source = spriteram16;
-	UINT16 *finish = source + 0x800;
+	UINT16* source = spriteram16;
+	UINT16* finish = source + 0x800;
 
-	while (source < finish)
-	{
+	while (source < finish) {
 		UINT16 attr = source[1];
 
-		if (attr & 0x01)	/* enable */
-		{
+		if (attr & 0x01) { /* enable */
 			int i;
 			int bank = source[3] & 0xff;
 			int code = (source[2] & 0xff) + (bank * 256);
@@ -164,16 +157,14 @@ static void ddragon3_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprec
 			if (attr & 0x02) sy = 239 + (0x100 - sy); else sy = 240 - sy;
 			if (sx > 0x17f) sx = 0 - (0x200 - sx);
 
-			if (flip_screen)
-			{
+			if (flip_screen) {
 				sx = 304 - sx;
 				sy = 224 - sy;
 				flipx = !flipx;
 				flipy = !flipy;
 			}
 
-			for (i = 0; i <= height; i++)
-			{
+			for (i = 0; i <= height; i++) {
 				drawgfx(bitmap, Machine->gfx[1], code + i, color, flipx, flipy,
 					sx, sy + (flip_screen ? (i * 16) : (-i * 16)), cliprect,
 					TRANSPARENCY_PEN, 0);
@@ -184,50 +175,43 @@ static void ddragon3_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprec
 	}
 }
 
-VIDEO_UPDATE( ddragon3 )
+VIDEO_UPDATE(ddragon3)
 {
 	tilemap_set_scrollx(bg_tilemap, 0, ddragon3_bg_scrollx);
 	tilemap_set_scrolly(bg_tilemap, 0, ddragon3_bg_scrolly);
 	tilemap_set_scrollx(fg_tilemap, 0, ddragon3_fg_scrollx);
 	tilemap_set_scrolly(fg_tilemap, 0, ddragon3_fg_scrolly);
 
-	if ((ddragon3_vreg & 0x60) == 0x40)
-	{
+	if ((ddragon3_vreg & 0x60) == 0x40) {
 		tilemap_draw(bitmap, cliprect, bg_tilemap, TILEMAP_IGNORE_TRANSPARENCY, 0);
 		tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
 		ddragon3_draw_sprites(bitmap, cliprect);
-	}
-	else if ((ddragon3_vreg & 0x60) == 0x60)
-	{
+	} else if ((ddragon3_vreg & 0x60) == 0x60) {
 		tilemap_draw(bitmap, cliprect, fg_tilemap, TILEMAP_IGNORE_TRANSPARENCY, 0);
 		tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 		ddragon3_draw_sprites(bitmap, cliprect);
-	}
-	else
-	{
+	} else {
 		tilemap_draw(bitmap, cliprect, bg_tilemap, TILEMAP_IGNORE_TRANSPARENCY, 0);
 		ddragon3_draw_sprites(bitmap, cliprect);
 		tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
 	}
 }
 
-VIDEO_UPDATE( ctribe )
+VIDEO_UPDATE(ctribe)
 {
-	tilemap_set_scrollx( bg_tilemap, 0, ddragon3_bg_scrollx );
-	tilemap_set_scrolly( bg_tilemap, 0, ddragon3_bg_scrolly );
-	tilemap_set_scrollx( fg_tilemap, 0, ddragon3_fg_scrollx );
-	tilemap_set_scrolly( fg_tilemap, 0, ddragon3_fg_scrolly );
+	tilemap_set_scrollx(bg_tilemap, 0, ddragon3_bg_scrollx);
+	tilemap_set_scrolly(bg_tilemap, 0, ddragon3_bg_scrolly);
+	tilemap_set_scrollx(fg_tilemap, 0, ddragon3_fg_scrollx);
+	tilemap_set_scrolly(fg_tilemap, 0, ddragon3_fg_scrolly);
 
-	if(ddragon3_vreg & 8)
-	{
+	if (ddragon3_vreg & 8) {
 		tilemap_draw(bitmap, cliprect, fg_tilemap, TILEMAP_IGNORE_TRANSPARENCY, 0);
 		ddragon3_draw_sprites(bitmap, cliprect);
 		tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
-	}
-	else
-	{
+	} else {
 		tilemap_draw(bitmap, cliprect, bg_tilemap, TILEMAP_IGNORE_TRANSPARENCY, 0);
 		tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
 		ddragon3_draw_sprites(bitmap, cliprect);
 	}
 }
+

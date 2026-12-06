@@ -75,13 +75,10 @@
  * PROM  : Type MB7051
  */
 
-
-
 #include <math.h>
 #include "driver.h"
 #include "cpu/z80/z80.h"
 #include "sound/ay8910.h"
-
 
 #include "vidhrdw/res_net.h"
 /**
@@ -96,22 +93,20 @@
  * bit 6 -- 470 ohm resistor --+--+--> BLUE                           |
  * bit 7 -- 220 ohm resistor --/  \---------------1000 ohm resistor---/
  */
-static PALETTE_INIT( shougi )
+static PALETTE_INIT(shougi)
 {
 	int i;
-	static const int resistances_b[2]  = { 470, 220 };
+	static const int resistances_b[2] = { 470, 220 };
 	static const int resistances_rg[3] = { 1000, 470, 220 };
 	double weights_r[3], weights_g[3], weights_b[2];
 
+	compute_resistor_weights(0, 255, -1.0,
+		3, resistances_rg, weights_r, 0, 1000 + 1000,
+		3, resistances_rg, weights_g, 0, 1000 + 1000,
+		2, resistances_b, weights_b, 0, 1000 + 1000);
 
-	compute_resistor_weights(0,	255,	-1.0,
-			3,	resistances_rg,	weights_r,	0,	1000+1000,
-			3,	resistances_rg,	weights_g,	0,	1000+1000,
-			2,	resistances_b,	weights_b,	0,	1000+1000);
-
-	for (i = 0;i < Machine->drv->total_colors;i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
+	for (i = 0; i < Machine->drv->total_colors; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
 		bit0 = (color_prom[i] >> 0) & 0x01;
@@ -130,68 +125,61 @@ static PALETTE_INIT( shougi )
 		bit1 = (color_prom[i] >> 7) & 0x01;
 		b = combine_2_weights(weights_b, bit0, bit1);
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 	}
 }
 
-
-
-
-VIDEO_UPDATE( shougi )
+VIDEO_UPDATE(shougi)
 {
-int offs;
+	int offs;
 
-	for (offs = 0;offs <0x4000; offs++)
-	{
+	for (offs = 0; offs < 0x4000; offs++) {
 		{
 			int sx, sy, x, data1, data2, color, data;
 
-			sx = offs >> 8;		/*00..0x3f (64*4=256)*/
-			sy = offs & 0xff;	/*00..0xff*/
+			sx = offs >> 8; /*00..0x3f (64*4=256)*/
+			sy = offs & 0xff; /*00..0xff*/
 
-			data1 = videoram[offs];				/* color */
-			data2 = videoram[0x4000 + offs];	/* pixel data */
+			data1 = videoram[offs]; /* color */
+			data2 = videoram[0x4000 + offs]; /* pixel data */
 
-			for (x=0; x<4; x++) /*4 pixels per byte (2 bitplanes in 2 nibbles: 1st=bits 7-4, 2nd=bits 3-0)*/
-			{
-				color= ((data1>>x) & 1) | (((data1>>(4+x)) & 1)<<1);
-				data = ((data2>>x) & 1) | (((data2>>(4+x)) & 1)<<1);
+			for (x = 0; x < 4; x++) { /*4 pixels per byte (2 bitplanes in 2 nibbles: 1st=bits 7-4, 2nd=bits 3-0)*/
+				color = ((data1 >> x) & 1) | (((data1 >> (4 + x)) & 1) << 1);
+				data = ((data2 >> x) & 1) | (((data2 >> (4 + x)) & 1) << 1);
 
-				plot_pixel(bitmap, 255-(sx*4 + x), 255-sy, color*4 + data);
+				plot_pixel(bitmap, 255 - (sx * 4 + x), 255 - sy, color * 4 + data);
 			}
 		}
 	}
 	/* copy the character mapped graphics */
 }
 
-
-static WRITE8_HANDLER ( cpu_shared_ctrl_sub_w )
+static WRITE8_HANDLER(cpu_shared_ctrl_sub_w)
 {
 }
 
-static WRITE8_HANDLER ( cpu_shared_ctrl_main_w )
+static WRITE8_HANDLER(cpu_shared_ctrl_main_w)
 {
 }
 
-static WRITE8_HANDLER( shougi_watchdog_reset_w )
+static WRITE8_HANDLER(shougi_watchdog_reset_w)
 {
-	watchdog_reset_w(0,data);
+	watchdog_reset_w(0, data);
 }
 
-static WRITE8_HANDLER( shougi_mcu_halt_off_w )
+static WRITE8_HANDLER(shougi_mcu_halt_off_w)
 {
 	cpunum_set_input_line(2, INPUT_LINE_HALT, CLEAR_LINE);
 }
 
-static WRITE8_HANDLER( shougi_mcu_halt_on_w )
+static WRITE8_HANDLER(shougi_mcu_halt_on_w)
 {
-	cpunum_set_input_line(2, INPUT_LINE_HALT,ASSERT_LINE);
+	cpunum_set_input_line(2, INPUT_LINE_HALT, ASSERT_LINE);
 }
-
 
 static int nmi_enabled = 0;
 
-static WRITE8_HANDLER( nmi_disable_and_clear_line_w )
+static WRITE8_HANDLER(nmi_disable_and_clear_line_w)
 {
 	nmi_enabled = 0; /* disable NMIs */
 
@@ -200,25 +188,23 @@ static WRITE8_HANDLER( nmi_disable_and_clear_line_w )
 	cpunum_set_input_line(1, INPUT_LINE_NMI, CLEAR_LINE);
 }
 
-static WRITE8_HANDLER( nmi_enable_w )
+static WRITE8_HANDLER(nmi_enable_w)
 {
 	nmi_enabled = 1; /* enable NMIs */
 }
 
-static INTERRUPT_GEN( shougi_vblank_nmi )
+static INTERRUPT_GEN(shougi_vblank_nmi)
 {
-	if ( nmi_enabled == 1 )
-	{
+	if (nmi_enabled == 1) {
 		/* NMI lines are tied together on both CPUs and connected to the LS74 /Q output */
 		cpunum_set_input_line(0, INPUT_LINE_NMI, ASSERT_LINE);
 		cpunum_set_input_line(1, INPUT_LINE_NMI, ASSERT_LINE);
 	}
 }
 
-
-static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(main_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x3fff) AM_ROM
-	AM_RANGE(0x4000, 0x43ff) AM_RAM		/* 2114 x 2 (0x400 x 4bit each) */
+	AM_RANGE(0x4000, 0x43ff) AM_RAM /* 2114 x 2 (0x400 x 4bit each) */
 
 	/* 4800-480f connected to the 74LS259, A3 is data line so 4800-4807 write 0, and 4808-480f write 1 */
 	AM_RANGE(0x4800, 0x4800) AM_WRITE(cpu_shared_ctrl_sub_w)  AM_READ(input_port_2_r)
@@ -241,82 +227,81 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x7000, 0x73ff) AM_RAM AM_SHARE(1) /* 2114 x 2 (0x400 x 4bit each) */
 	AM_RANGE(0x7800, 0x7bff) AM_RAM AM_SHARE(2) /* 2114 x 2 (0x400 x 4bit each) */
 
-	AM_RANGE(0x8000, 0xffff) AM_WRITE(videoram_w) AM_READ(MRA8_RAM) AM_BASE(&videoram) AM_SIZE(&videoram_size)	/* 4116 x 16 (32K) */
+	AM_RANGE(0x8000, 0xffff) AM_WRITE(videoram_w) AM_READ(MRA8_RAM) AM_BASE(&videoram) AM_SIZE(&videoram_size) /* 4116 x 16 (32K) */
 ADDRESS_MAP_END
 
 /* sub */
-static int r=0;
-static READ8_HANDLER ( dummy_r )
+static int r = 0;
+static READ8_HANDLER(dummy_r)
 {
 	r ^= 1;
-	if(r)
+	if (r)
 		return 0xff;
 	else
 		return 0;
 }
 
-static ADDRESS_MAP_START( readport_sub, ADDRESS_SPACE_IO, 8 )
-	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
+static ADDRESS_MAP_START(readport_sub, ADDRESS_SPACE_IO, 8)
+	ADDRESS_MAP_FLAGS(AMEF_ABITS(8))
 	AM_RANGE(0x00, 0x00) AM_READ(dummy_r)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( sub_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(sub_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x5fff) AM_ROM
 	AM_RANGE(0x6000, 0x63ff) AM_RAM AM_SHARE(2) /* 2114 x 2 (0x400 x 4bit each) */
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( mcu_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(mcu_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x03ff) AM_RAM AM_SHARE(1)
 ADDRESS_MAP_END
 
-INPUT_PORTS_START( shougi )
-	PORT_START	/* Player 1 controls */
-	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_START2 ) /* +- */
-	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_START1 ) /* +- */
-	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_BUTTON1 )
-	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_BUTTON2 )
-	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY
-	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY
-	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_8WAY
-	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP ) PORT_8WAY
+INPUT_PORTS_START(shougi)
+	PORT_START /* Player 1 controls */
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_START2) /* +- */
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_START1) /* +- */
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_BUTTON1)
+	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_BUTTON2)
+	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT) PORT_8WAY
+	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT) PORT_8WAY
+	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN) PORT_8WAY
+	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP) PORT_8WAY
 
-	PORT_START	/* Player 2 controls */
-	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_COCKTAIL
-	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_BUTTON4 ) PORT_COCKTAIL
-	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_COCKTAIL
-	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_COCKTAIL
-	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_COCKTAIL
-	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_COCKTAIL
-	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_COCKTAIL
-	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP  ) PORT_8WAY PORT_COCKTAIL
+	PORT_START /* Player 2 controls */
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_COCKTAIL
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_BUTTON4) PORT_COCKTAIL
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_COCKTAIL
+	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_COCKTAIL
+	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT) PORT_8WAY PORT_COCKTAIL
+	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT) PORT_8WAY PORT_COCKTAIL
+	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN) PORT_8WAY PORT_COCKTAIL
+	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP) PORT_8WAY PORT_COCKTAIL
 
-	PORT_START	/* Coin, Start */
-	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN1 ) /* + */
-	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_COIN2 ) /* ? */
-	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_BUTTON3 )
-	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_BUTTON4 )
-	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_COIN3 )
-	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_COIN4 )
-	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_START3 )
-	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_START4 )
+	PORT_START /* Coin, Start */
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_COIN1) /* + */
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_COIN2) /* ? */
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_BUTTON3)
+	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_BUTTON4)
+	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_COIN3)
+	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_COIN4)
+	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_START3)
+	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_START4)
 
 INPUT_PORTS_END
 
+static MACHINE_DRIVER_START(shougi)
 
-static MACHINE_DRIVER_START( shougi )
+	MDRV_CPU_ADD(Z80, 10000000 / 4)
+	MDRV_CPU_PROGRAM_MAP(main_map, 0)
+	MDRV_CPU_VBLANK_INT(shougi_vblank_nmi, 1)
 
-	MDRV_CPU_ADD(Z80,10000000/4)
-	MDRV_CPU_PROGRAM_MAP(main_map,0)
-	MDRV_CPU_VBLANK_INT(shougi_vblank_nmi,1)
-
-	MDRV_CPU_ADD(Z80,10000000/4)
-	MDRV_CPU_PROGRAM_MAP(sub_map,0)
-	MDRV_CPU_IO_MAP(readport_sub,0)
+	MDRV_CPU_ADD(Z80, 10000000 / 4)
+	MDRV_CPU_PROGRAM_MAP(sub_map, 0)
+	MDRV_CPU_IO_MAP(readport_sub, 0)
 	/* NMIs triggered in shougi_vblank_nmi() */
 
 	/* MCU */
-	MDRV_CPU_ADD(ALPHA8201, 10000000/4/8)
-	MDRV_CPU_PROGRAM_MAP(mcu_map,0)
+	MDRV_CPU_ADD(ALPHA8201, 10000000 / 4 / 8)
+	MDRV_CPU_PROGRAM_MAP(mcu_map, 0)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
@@ -335,49 +320,48 @@ static MACHINE_DRIVER_START( shougi )
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
-	MDRV_SOUND_ADD(AY8910, 10000000/8)
+	MDRV_SOUND_ADD(AY8910, 10000000 / 8)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.30)
 MACHINE_DRIVER_END
 
+ROM_START(shougi)
+	ROM_REGION(0x10000, REGION_CPU1, 0)
+	ROM_LOAD("1.3a", 0x0000, 0x1000, CRC(b601303f) SHA1(ed07fb09053e15be49f4cb66e8916d1bdff48336))
+	ROM_LOAD("3.3c", 0x1000, 0x1000, CRC(2b8c7314) SHA1(5d21e425889f8dc118fcd2ba8cfc6fb8f94ddc5f))
+	ROM_LOAD("2.3b", 0x2000, 0x1000, CRC(09cb831f) SHA1(5a83a22d9245f980fe6a495433e51437d1f95644))
+	ROM_LOAD("4.3d", 0x3000, 0x1000, CRC(ad1a642a) SHA1(d12b10f94a568d1126384e14af4b53c5e5b1a0d0))
 
-
-ROM_START( shougi )
-	ROM_REGION( 0x10000, REGION_CPU1, 0 )
-	ROM_LOAD( "1.3a",    0x0000, 0x1000, CRC(b601303f) SHA1(ed07fb09053e15be49f4cb66e8916d1bdff48336) )
-	ROM_LOAD( "3.3c",    0x1000, 0x1000, CRC(2b8c7314) SHA1(5d21e425889f8dc118fcd2ba8cfc6fb8f94ddc5f) )
-	ROM_LOAD( "2.3b",    0x2000, 0x1000, CRC(09cb831f) SHA1(5a83a22d9245f980fe6a495433e51437d1f95644) )
-	ROM_LOAD( "4.3d",    0x3000, 0x1000, CRC(ad1a642a) SHA1(d12b10f94a568d1126384e14af4b53c5e5b1a0d0) )
-
-	ROM_REGION( 0x10000, REGION_CPU2, 0 )
-	ROM_LOAD( "5.3e",    0x0000, 0x1000, CRC(ff1f07d0) SHA1(ae5bab09916b6d4ad8d3568ea39501850bdc6991) )
-	ROM_LOAD( "8.3j",    0x1000, 0x1000, CRC(6230c4c1) SHA1(0b2c81bb02c270ed3bb5b42c4bd4eb25023090cb) )
-	ROM_LOAD( "6.3f",    0x2000, 0x1000, CRC(d5a91b16) SHA1(1d21295667c3eb186f9e7f867763f2f2697fd350) )
-	ROM_LOAD( "9.3k",    0x3000, 0x1000, CRC(dbbfa66e) SHA1(fcf23fcc65e8253325937acaf7aad4253be5e6df) )
-	ROM_LOAD( "7.3h",    0x4000, 0x1000, CRC(7ea8ec4a) SHA1(d3b999a683f49c911871d0ae6bb2022e73e3cfb8) )
+	ROM_REGION(0x10000, REGION_CPU2, 0)
+	ROM_LOAD("5.3e", 0x0000, 0x1000, CRC(ff1f07d0) SHA1(ae5bab09916b6d4ad8d3568ea39501850bdc6991))
+	ROM_LOAD("8.3j", 0x1000, 0x1000, CRC(6230c4c1) SHA1(0b2c81bb02c270ed3bb5b42c4bd4eb25023090cb))
+	ROM_LOAD("6.3f", 0x2000, 0x1000, CRC(d5a91b16) SHA1(1d21295667c3eb186f9e7f867763f2f2697fd350))
+	ROM_LOAD("9.3k", 0x3000, 0x1000, CRC(dbbfa66e) SHA1(fcf23fcc65e8253325937acaf7aad4253be5e6df))
+	ROM_LOAD("7.3h", 0x4000, 0x1000, CRC(7ea8ec4a) SHA1(d3b999a683f49c911871d0ae6bb2022e73e3cfb8))
 	/* shougi has one socket empty */
 
-	ROM_REGION( 0x0020, REGION_PROMS, 0 )
-	ROM_LOAD( "pr.2l",   0x0000, 0x0020, CRC(cd3559ff) SHA1(a1291b06a8a337943660b2ef62c94c49d58a6fb5) )
+	ROM_REGION(0x0020, REGION_PROMS, 0)
+	ROM_LOAD("pr.2l", 0x0000, 0x0020, CRC(cd3559ff) SHA1(a1291b06a8a337943660b2ef62c94c49d58a6fb5))
 ROM_END
 
-ROM_START( shougi2 )
-	ROM_REGION( 0x10000, REGION_CPU1, 0 )
-	ROM_LOAD( "1-2.3a",    0x0000, 0x1000, CRC(16d75306) SHA1(2d090396abd1fe2b31cb8450cc5d2fbde75e0230) )
-	ROM_LOAD( "3-2.3c",    0x1000, 0x1000, CRC(35b6d98b) SHA1(fc125acd4d504d9c883e685b9c6e5a509dc75c69) )
-	ROM_LOAD( "2-2.3b",    0x2000, 0x1000, CRC(b38affed) SHA1(44529233358923f114285533270b2a3c078b70f4) )
-	ROM_LOAD( "4-2.3d",    0x3000, 0x1000, CRC(1abdb6bf) SHA1(9c7630c0e4bcaa4296a442b0e9828b96d91da77f) )
+ROM_START(shougi2)
+	ROM_REGION(0x10000, REGION_CPU1, 0)
+	ROM_LOAD("1-2.3a", 0x0000, 0x1000, CRC(16d75306) SHA1(2d090396abd1fe2b31cb8450cc5d2fbde75e0230))
+	ROM_LOAD("3-2.3c", 0x1000, 0x1000, CRC(35b6d98b) SHA1(fc125acd4d504d9c883e685b9c6e5a509dc75c69))
+	ROM_LOAD("2-2.3b", 0x2000, 0x1000, CRC(b38affed) SHA1(44529233358923f114285533270b2a3c078b70f4))
+	ROM_LOAD("4-2.3d", 0x3000, 0x1000, CRC(1abdb6bf) SHA1(9c7630c0e4bcaa4296a442b0e9828b96d91da77f))
 
-	ROM_REGION( 0x10000, REGION_CPU2, 0 )
-	ROM_LOAD( "5-2.3e",    0x0000, 0x1000, CRC(0ba89dd4) SHA1(d4d3b7bccccf3b7e07e2d9d776426a22b4ff422e) )
-	ROM_LOAD( "8-2.3j",    0x1000, 0x1000, CRC(0ae0c8c1) SHA1(91f6f88d38c96c793137e7aaa763cab1b769e098) )
-	ROM_LOAD( "6-2.3f",    0x2000, 0x1000, CRC(d98abcae) SHA1(f280b627f81f2c727268b9694d833e487ff6b08d) )
-	ROM_LOAD( "9-2.3k",    0x3000, 0x1000, CRC(4e0e6c90) SHA1(b8462eec0a13d8bdf7d314eb285b5bd27d40631c) )
-	ROM_LOAD( "7-2.3h",    0x4000, 0x1000, CRC(5f37ebc6) SHA1(2e5c4c2f455979e2ad2c66c5aa9f4d92194796af) )
-	ROM_LOAD( "10-2.3l",   0x5000, 0x1000, CRC(a26385fd) SHA1(2adb21bb4f67a378014bc1edda48daca349d17e1) )
+	ROM_REGION(0x10000, REGION_CPU2, 0)
+	ROM_LOAD("5-2.3e", 0x0000, 0x1000, CRC(0ba89dd4) SHA1(d4d3b7bccccf3b7e07e2d9d776426a22b4ff422e))
+	ROM_LOAD("8-2.3j", 0x1000, 0x1000, CRC(0ae0c8c1) SHA1(91f6f88d38c96c793137e7aaa763cab1b769e098))
+	ROM_LOAD("6-2.3f", 0x2000, 0x1000, CRC(d98abcae) SHA1(f280b627f81f2c727268b9694d833e487ff6b08d))
+	ROM_LOAD("9-2.3k", 0x3000, 0x1000, CRC(4e0e6c90) SHA1(b8462eec0a13d8bdf7d314eb285b5bd27d40631c))
+	ROM_LOAD("7-2.3h", 0x4000, 0x1000, CRC(5f37ebc6) SHA1(2e5c4c2f455979e2ad2c66c5aa9f4d92194796af))
+	ROM_LOAD("10-2.3l", 0x5000, 0x1000, CRC(a26385fd) SHA1(2adb21bb4f67a378014bc1edda48daca349d17e1))
 
-	ROM_REGION( 0x0020, REGION_PROMS, 0 )
-	ROM_LOAD( "pr.2l",   0x0000, 0x0020, CRC(cd3559ff) SHA1(a1291b06a8a337943660b2ef62c94c49d58a6fb5) )
+	ROM_REGION(0x0020, REGION_PROMS, 0)
+	ROM_LOAD("pr.2l", 0x0000, 0x0020, CRC(cd3559ff) SHA1(a1291b06a8a337943660b2ef62c94c49d58a6fb5))
 ROM_END
 
-GAME( 198?, shougi,  0,        shougi,  shougi,  0, ROT0, "Alpha Denshi", "Shougi", GAME_UNEMULATED_PROTECTION )
-GAME( 198?, shougi2, shougi,   shougi,  shougi,  0, ROT0, "Alpha Denshi", "Shougi 2", GAME_UNEMULATED_PROTECTION )
+GAME(198 ? , shougi, 0, shougi, shougi, 0, ROT0, "Alpha Denshi", "Shougi", GAME_UNEMULATED_PROTECTION)
+GAME(198 ? , shougi2, shougi, shougi, shougi, 0, ROT0, "Alpha Denshi", "Shougi 2", GAME_UNEMULATED_PROTECTION)
+

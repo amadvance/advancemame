@@ -7,14 +7,10 @@
 #include "driver.h"
 #include "includes/vicdual.h"
 
-
-
-unsigned char *vicdual_characterram;
+unsigned char* vicdual_characterram;
 static unsigned char dirtycharacter[256];
 
 static int palette_bank;
-
-
 
 /**
  * Convert the color PROMs into a more useable format.
@@ -33,24 +29,21 @@ static int palette_bank;
  *       -- 22 ohm resistor  -- GREEN /
  * bit 0 -- Unused
  */
-PALETTE_INIT( vicdual )
+PALETTE_INIT(vicdual)
 {
 	int i;
 	/* for b&w games we'll use the Head On PROM */
 	static unsigned char bw_color_prom[] =
 	{
 		/* for b/w games, let's use the Head On PROM */
-		0xE1,0xE1,0xE1,0xE1,0xE1,0xE1,0xE1,0xE1,0xE1,0xE1,0xE1,0xE1,0xE1,0xE1,0xE1,0xE1,
-		0xE1,0xE1,0xE1,0xE1,0xE1,0xE1,0xE1,0xE1,0xE1,0xE1,0xE1,0xE1,0xE1,0xE1,0xE1,0xE1,
+		0xE1, 0xE1, 0xE1, 0xE1, 0xE1, 0xE1, 0xE1, 0xE1, 0xE1, 0xE1, 0xE1, 0xE1, 0xE1, 0xE1, 0xE1, 0xE1,
+		0xE1, 0xE1, 0xE1, 0xE1, 0xE1, 0xE1, 0xE1, 0xE1, 0xE1, 0xE1, 0xE1, 0xE1, 0xE1, 0xE1, 0xE1, 0xE1,
 	};
-
 
 	if (color_prom == 0) color_prom = bw_color_prom;
 
-	for (i = 0;i < 32;i++)
-	{
-		int bit,r,g,b;
-
+	for (i = 0; i < 32; i++) {
+		int bit, r, g, b;
 
 		/* background red component */
 		bit = (color_prom[i] >> 3) & 0x01;
@@ -62,7 +55,7 @@ PALETTE_INIT( vicdual )
 		bit = (color_prom[i] >> 2) & 0x01;
 		b = 0xff * bit;
 
-		palette_set_color(2*i,r,g,b);
+		palette_set_color(2 * i, r, g, b);
 
 		/* foreground red component */
 		bit = (color_prom[i] >> 7) & 0x01;
@@ -74,7 +67,7 @@ PALETTE_INIT( vicdual )
 		bit = (color_prom[i] >> 6) & 0x01;
 		b = 0xff * bit;
 
-		palette_set_color(2*i+1,r,g,b);
+		palette_set_color(2 * i + 1, r, g, b);
 	}
 
 	palette_bank = 0;
@@ -87,114 +80,96 @@ PALETTE_INIT( vicdual )
 
 		/* and many others expect it to default to 1 */
 		if (strcmp(Machine->gamedrv->name, "invinco") == 0 ||
-				strcmp(Machine->gamedrv->name, "digger") == 0 ||
-				strcmp(Machine->gamedrv->name, "tranqgun") == 0)
+			strcmp(Machine->gamedrv->name, "digger") == 0 ||
+			strcmp(Machine->gamedrv->name, "tranqgun") == 0)
 			palette_bank = 1;
 	}
 }
 
-
-
-WRITE8_HANDLER( vicdual_characterram_w )
+WRITE8_HANDLER(vicdual_characterram_w)
 {
-	if (vicdual_characterram[offset] != data)
-	{
+	if (vicdual_characterram[offset] != data) {
 		dirtycharacter[(offset / 8) & 0xff] = 1;
 
 		vicdual_characterram[offset] = data;
 	}
 }
 
-READ8_HANDLER( vicdual_characterram_r )
+READ8_HANDLER(vicdual_characterram_r)
 {
 	return vicdual_characterram[offset];
 }
 
-WRITE8_HANDLER( vicdual_palette_bank_w )
+WRITE8_HANDLER(vicdual_palette_bank_w)
 {
-	if (palette_bank != (data & 3))
-	{
+	if (palette_bank != (data & 3)) {
 		palette_bank = data & 3;
-		memset(dirtybuffer,1,videoram_size);
+		memset(dirtybuffer, 1, videoram_size);
 	}
 }
-
-
 
 /**
  * Draw the game screen in the given mame_bitmap.
  * Do NOT call osd_update_display() from this function, it will be called by
  * the main emulation engine.
  */
-VIDEO_UPDATE( vicdual )
+VIDEO_UPDATE(vicdual)
 {
 	int offs;
 
-
-	if (get_vh_global_attribute_changed())
-	{
-		memset(dirtybuffer,1,videoram_size);
+	if (get_vh_global_attribute_changed()) {
+		memset(dirtybuffer, 1, videoram_size);
 	}
 
 	/* for every character in the Video RAM, check if it has been modified */
 	/* since last time and update it accordingly. */
-	for (offs = videoram_size - 1;offs >= 0;offs--)
-	{
+	for (offs = videoram_size - 1; offs >= 0; offs--) {
 		int charcode;
-
 
 		charcode = videoram[offs];
 
-		if (dirtybuffer[offs] || dirtycharacter[charcode])
-		{
-			int sx,sy;
-
+		if (dirtybuffer[offs] || dirtycharacter[charcode]) {
+			int sx, sy;
 
 			/* decode modified characters */
-			if (dirtycharacter[charcode] == 1)
-			{
-				decodechar(Machine->gfx[0],charcode,vicdual_characterram,Machine->drv->gfxdecodeinfo[0].gfxlayout);
+			if (dirtycharacter[charcode] == 1) {
+				decodechar(Machine->gfx[0], charcode, vicdual_characterram, Machine->drv->gfxdecodeinfo[0].gfxlayout);
 				dirtycharacter[charcode] = 2;
 			}
-
 
 			dirtybuffer[offs] = 0;
 
 			sx = offs % 32;
 			sy = offs / 32;
 
-			drawgfx(tmpbitmap,Machine->gfx[0],
-					charcode,
-					(charcode >> 5) + 8 * palette_bank,
-					0,0,
-					8*sx,8*sy,
-					&Machine->visible_area,TRANSPARENCY_NONE,0);
+			drawgfx(tmpbitmap, Machine->gfx[0],
+				charcode,
+				(charcode >> 5) + 8 * palette_bank,
+				0, 0,
+				8 * sx, 8 * sy,
+				&Machine->visible_area, TRANSPARENCY_NONE, 0);
 
 		}
 	}
-	copybitmap(bitmap,tmpbitmap,0,0,0,0,&Machine->visible_area,TRANSPARENCY_NONE,0);
+	copybitmap(bitmap, tmpbitmap, 0, 0, 0, 0, &Machine->visible_area, TRANSPARENCY_NONE, 0);
 
-
-	for (offs = 0;offs < 256;offs++)
-	{
+	for (offs = 0; offs < 256; offs++) {
 		if (dirtycharacter[offs] == 2) dirtycharacter[offs] = 0;
 	}
 }
 
 static UINT8 nsub_background_bank;
 
-PALETTE_INIT( nsub )
+PALETTE_INIT(nsub)
 {
 	int i;
 	palette_init_vicdual(colortable, color_prom);
 	nsub_background_bank = 0;
-	for (i = 0; i < 256; i++)
-	{
+	for (i = 0; i < 256; i++) {
 		int g = 0, b = 0;
 		if (i >= 24 && i < 105)
 			b = (i - 24) * 3;
-		else if (i >= 105 && i < 233)
-		{
+		else if (i >= 105 && i < 233) {
 			g = 0x80 + i - 105;
 			b = 255;
 		}
@@ -202,27 +177,24 @@ PALETTE_INIT( nsub )
 	}
 }
 
-WRITE8_HANDLER( nsub_palette_bank_w )
+WRITE8_HANDLER(nsub_palette_bank_w)
 {
 	nsub_background_bank = data & 0x0c;
 	vicdual_palette_bank_w(0, data);
 }
 
-VIDEO_UPDATE( nsub )
+VIDEO_UPDATE(nsub)
 {
 	int x, y;
-	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-	{
-		for (x = cliprect->min_x; x <= cliprect->max_x; x++)
-		{
+	for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
+		for (x = cliprect->min_x; x <= cliprect->max_x; x++) {
 			int code = videoram[(y / 8) * 32 + x / 8];
 			int pixels = vicdual_characterram[code * 8 + (y & 7)];
 			int color = (code >> 5) + 8 * palette_bank;
 			int pen;
 			if (pixels & (0x80 >> (x & 7)))
 				pen = color * 2 + 1;
-			else
-			{
+			else {
 				int index = (nsub_background_bank & 8) ? 255 - x : x;
 				pen = color * 2;
 				if ((nsub_background_bank & 4) && index >= 24 && index < 233)
@@ -232,3 +204,4 @@ VIDEO_UPDATE( nsub )
 		}
 	}
 }
+

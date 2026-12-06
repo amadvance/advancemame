@@ -6,15 +6,11 @@
 
 #include "driver.h"
 
+UINT8* vastar_bg1videoram, * vastar_bg2videoram, * vastar_fgvideoram;
+UINT8* vastar_bg1_scroll, * vastar_bg2_scroll;
+UINT8* vastar_sprite_priority;
 
-
-UINT8 *vastar_bg1videoram,*vastar_bg2videoram,*vastar_fgvideoram;
-UINT8 *vastar_bg1_scroll,*vastar_bg2_scroll;
-UINT8 *vastar_sprite_priority;
-
-static tilemap *fg_tilemap, *bg1_tilemap, *bg2_tilemap;
-
-
+static tilemap* fg_tilemap, * bg1_tilemap, * bg2_tilemap;
 
 static void get_fg_tile_info(int tile_index)
 {
@@ -24,10 +20,10 @@ static void get_fg_tile_info(int tile_index)
 	color = vastar_fgvideoram[tile_index];
 	fxy = (code & 0xc00) >> 10;
 	SET_TILE_INFO(
-			0,
-			code,
-			color & 0x3f,
-			TILE_FLIPXY(fxy));
+		0,
+		code,
+		color & 0x3f,
+		TILE_FLIPXY(fxy));
 }
 
 static void get_bg1_tile_info(int tile_index)
@@ -38,10 +34,10 @@ static void get_bg1_tile_info(int tile_index)
 	color = vastar_bg1videoram[tile_index + 0xc00];
 	fxy = (code & 0xc00) >> 10;
 	SET_TILE_INFO(
-			4,
-			code,
-			color & 0x3f,
-			TILE_FLIPXY(fxy));
+		4,
+		code,
+		color & 0x3f,
+		TILE_FLIPXY(fxy));
 }
 
 static void get_bg2_tile_info(int tile_index)
@@ -52,28 +48,27 @@ static void get_bg2_tile_info(int tile_index)
 	color = vastar_bg2videoram[tile_index + 0xc00];
 	fxy = (code & 0xc00) >> 10;
 	SET_TILE_INFO(
-			3,
-			code,
-			color & 0x3f,
-			TILE_FLIPXY(fxy));
+		3,
+		code,
+		color & 0x3f,
+		TILE_FLIPXY(fxy));
 }
-
 
 /**
  * Start the video hardware emulation.
  */
-VIDEO_START( vastar )
+VIDEO_START(vastar)
 {
-	fg_tilemap  = tilemap_create(get_fg_tile_info, tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,32,32);
-	bg1_tilemap = tilemap_create(get_bg1_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,32,32);
-	bg2_tilemap = tilemap_create(get_bg2_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,32,32);
+	fg_tilemap = tilemap_create(get_fg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
+	bg1_tilemap = tilemap_create(get_bg1_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
+	bg2_tilemap = tilemap_create(get_bg2_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 
 	if (!fg_tilemap || !bg1_tilemap || !bg2_tilemap)
 		return 1;
 
-	tilemap_set_transparent_pen(fg_tilemap,0);
-	tilemap_set_transparent_pen(bg1_tilemap,0);
-	tilemap_set_transparent_pen(bg2_tilemap,0);
+	tilemap_set_transparent_pen(fg_tilemap, 0);
+	tilemap_set_transparent_pen(bg1_tilemap, 0);
+	tilemap_set_transparent_pen(bg2_tilemap, 0);
 
 	tilemap_set_scroll_cols(bg1_tilemap, 32);
 	tilemap_set_scroll_cols(bg2_tilemap, 32);
@@ -81,48 +76,43 @@ VIDEO_START( vastar )
 	return 0;
 }
 
-
-WRITE8_HANDLER( vastar_fgvideoram_w )
+WRITE8_HANDLER(vastar_fgvideoram_w)
 {
 	vastar_fgvideoram[offset] = data;
-	tilemap_mark_tile_dirty(fg_tilemap,offset & 0x3ff);
+	tilemap_mark_tile_dirty(fg_tilemap, offset & 0x3ff);
 }
 
-WRITE8_HANDLER( vastar_bg1videoram_w )
+WRITE8_HANDLER(vastar_bg1videoram_w)
 {
 	vastar_bg1videoram[offset] = data;
-	tilemap_mark_tile_dirty(bg1_tilemap,offset & 0x3ff);
+	tilemap_mark_tile_dirty(bg1_tilemap, offset & 0x3ff);
 }
 
-WRITE8_HANDLER( vastar_bg2videoram_w )
+WRITE8_HANDLER(vastar_bg2videoram_w)
 {
 	vastar_bg2videoram[offset] = data;
-	tilemap_mark_tile_dirty(bg2_tilemap,offset & 0x3ff);
+	tilemap_mark_tile_dirty(bg2_tilemap, offset & 0x3ff);
 }
 
-
-READ8_HANDLER( vastar_bg1videoram_r )
+READ8_HANDLER(vastar_bg1videoram_r)
 {
 	return vastar_bg1videoram[offset];
 }
 
-READ8_HANDLER( vastar_bg2videoram_r )
+READ8_HANDLER(vastar_bg2videoram_r)
 {
 	return vastar_bg2videoram[offset];
 }
 
-
-static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
+static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int offs;
 
-	for (offs = spriteram_size-2; offs >=0; offs -= 2)
-	{
+	for (offs = spriteram_size - 2; offs >= 0; offs -= 2) {
 		int code, sx, sy, color, flipx, flipy;
 
-
 		code = ((spriteram_3[offs] & 0xfc) >> 2) + ((spriteram_2[offs] & 0x01) << 6)
-				+ ((offs & 0x20) << 2);
+			+ ((offs & 0x20) << 2);
 
 		sx = spriteram_3[offs + 1];
 		sy = spriteram[offs];
@@ -130,137 +120,128 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		flipx = spriteram_3[offs] & 0x02;
 		flipy = spriteram_3[offs] & 0x01;
 
-		if (flip_screen)
-		{
+		if (flip_screen) {
 			flipx = !flipx;
 			flipy = !flipy;
 		}
 
-		if (spriteram_2[offs] & 0x08)	/* double width */
-		{
+		if (spriteram_2[offs] & 0x08) { /* double width */
 			if (!flip_screen)
 				sy = 224 - sy;
 
-			drawgfx(bitmap,Machine->gfx[2],
-					code/2,
-					color,
-					flipx,flipy,
-					sx,sy,
-					cliprect,TRANSPARENCY_PEN,0);
+			drawgfx(bitmap, Machine->gfx[2],
+				code / 2,
+				color,
+				flipx, flipy,
+				sx, sy,
+				cliprect, TRANSPARENCY_PEN, 0);
 			/* redraw with wraparound */
-			drawgfx(bitmap,Machine->gfx[2],
-					code/2,
-					color,
-					flipx,flipy,
-					sx,sy+256,
-					cliprect,TRANSPARENCY_PEN,0);
-		}
-		else
-		{
+			drawgfx(bitmap, Machine->gfx[2],
+				code / 2,
+				color,
+				flipx, flipy,
+				sx, sy + 256,
+				cliprect, TRANSPARENCY_PEN, 0);
+		} else {
 			if (!flip_screen)
 				sy = 240 - sy;
 
-			drawgfx(bitmap,Machine->gfx[1],
-					code,
-					color,
-					flipx,flipy,
-					sx,sy,
-					cliprect,TRANSPARENCY_PEN,0);
+			drawgfx(bitmap, Machine->gfx[1],
+				code,
+				color,
+				flipx, flipy,
+				sx, sy,
+				cliprect, TRANSPARENCY_PEN, 0);
 		}
 	}
 }
 
-VIDEO_UPDATE( vastar )
+VIDEO_UPDATE(vastar)
 {
 	int i;
 
-
-	for (i = 0;i < 32;i++)
-	{
-		tilemap_set_scrolly(bg1_tilemap,i,vastar_bg1_scroll[i]);
-		tilemap_set_scrolly(bg2_tilemap,i,vastar_bg2_scroll[i]);
+	for (i = 0; i < 32; i++) {
+		tilemap_set_scrolly(bg1_tilemap, i, vastar_bg1_scroll[i]);
+		tilemap_set_scrolly(bg2_tilemap, i, vastar_bg2_scroll[i]);
 	}
 
-	switch (*vastar_sprite_priority)
-	{
-	case 0:
-		tilemap_draw(bitmap,cliprect, bg1_tilemap, TILEMAP_IGNORE_TRANSPARENCY,0);
-		draw_sprites(bitmap,cliprect);
-		tilemap_draw(bitmap,cliprect, bg2_tilemap, 0,0);
-		tilemap_draw(bitmap,cliprect, fg_tilemap, 0,0);
+	switch (*vastar_sprite_priority) {
+	case 0 :
+		tilemap_draw(bitmap, cliprect, bg1_tilemap, TILEMAP_IGNORE_TRANSPARENCY, 0);
+		draw_sprites(bitmap, cliprect);
+		tilemap_draw(bitmap, cliprect, bg2_tilemap, 0, 0);
+		tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
 		break;
 
-	case 1: /* ?? planet probe */
-		tilemap_draw(bitmap,cliprect, bg1_tilemap, TILEMAP_IGNORE_TRANSPARENCY,0);
-		tilemap_draw(bitmap,cliprect, bg2_tilemap, 0,0);
-		draw_sprites(bitmap,cliprect);
-		tilemap_draw(bitmap,cliprect, fg_tilemap, 0,0);
+	case 1 : /* ?? planet probe */
+		tilemap_draw(bitmap, cliprect, bg1_tilemap, TILEMAP_IGNORE_TRANSPARENCY, 0);
+		tilemap_draw(bitmap, cliprect, bg2_tilemap, 0, 0);
+		draw_sprites(bitmap, cliprect);
+		tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
 		break;
 
-	case 2:
-		tilemap_draw(bitmap,cliprect, bg1_tilemap, TILEMAP_IGNORE_TRANSPARENCY,0);
-		draw_sprites(bitmap,cliprect);
-		tilemap_draw(bitmap,cliprect, bg1_tilemap, 0,0);
-		tilemap_draw(bitmap,cliprect, bg2_tilemap, 0,0);
-		tilemap_draw(bitmap,cliprect, fg_tilemap, 0,0);
+	case 2 :
+		tilemap_draw(bitmap, cliprect, bg1_tilemap, TILEMAP_IGNORE_TRANSPARENCY, 0);
+		draw_sprites(bitmap, cliprect);
+		tilemap_draw(bitmap, cliprect, bg1_tilemap, 0, 0);
+		tilemap_draw(bitmap, cliprect, bg2_tilemap, 0, 0);
+		tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
 		break;
 
-	case 3:
-		tilemap_draw(bitmap,cliprect, bg1_tilemap, TILEMAP_IGNORE_TRANSPARENCY,0);
-		tilemap_draw(bitmap,cliprect, bg2_tilemap, 0,0);
-		tilemap_draw(bitmap,cliprect, fg_tilemap, 0,0);
-		draw_sprites(bitmap,cliprect);
+	case 3 :
+		tilemap_draw(bitmap, cliprect, bg1_tilemap, TILEMAP_IGNORE_TRANSPARENCY, 0);
+		tilemap_draw(bitmap, cliprect, bg2_tilemap, 0, 0);
+		tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
+		draw_sprites(bitmap, cliprect);
 		break;
 
-	default:
+	default :
 		logerror("Unimplemented priority %X\n", *vastar_sprite_priority);
 		break;
 	}
 }
-VIDEO_UPDATE( pprobe )
+VIDEO_UPDATE(pprobe)
 {
 	int i;
 
-
-	for (i = 0;i < 32;i++)
-	{
-		tilemap_set_scrolly(bg1_tilemap,i,vastar_bg1_scroll[i]);
-		tilemap_set_scrolly(bg2_tilemap,i,vastar_bg2_scroll[i]);
+	for (i = 0; i < 32; i++) {
+		tilemap_set_scrolly(bg1_tilemap, i, vastar_bg1_scroll[i]);
+		tilemap_set_scrolly(bg2_tilemap, i, vastar_bg2_scroll[i]);
 	}
 
-	switch (*vastar_sprite_priority)
-	{
-	case 0:
-		tilemap_draw(bitmap,cliprect, bg1_tilemap, TILEMAP_IGNORE_TRANSPARENCY,0);
-		tilemap_draw(bitmap,cliprect, bg2_tilemap, 0,0);
-		tilemap_draw(bitmap,cliprect, fg_tilemap, 0,0);
-		draw_sprites(bitmap,cliprect);
+	switch (*vastar_sprite_priority) {
+	case 0 :
+		tilemap_draw(bitmap, cliprect, bg1_tilemap, TILEMAP_IGNORE_TRANSPARENCY, 0);
+		tilemap_draw(bitmap, cliprect, bg2_tilemap, 0, 0);
+		tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
+		draw_sprites(bitmap, cliprect);
 		break;
 
-	case 1: /* ?? planet probe */
-		tilemap_draw(bitmap,cliprect, bg1_tilemap, TILEMAP_IGNORE_TRANSPARENCY,0);
-		tilemap_draw(bitmap,cliprect, bg2_tilemap, 0,0);
-		draw_sprites(bitmap,cliprect);
-		tilemap_draw(bitmap,cliprect, fg_tilemap, 0,0);
+	case 1 : /* ?? planet probe */
+		tilemap_draw(bitmap, cliprect, bg1_tilemap, TILEMAP_IGNORE_TRANSPARENCY, 0);
+		tilemap_draw(bitmap, cliprect, bg2_tilemap, 0, 0);
+		draw_sprites(bitmap, cliprect);
+		tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
 		break;
 
-	case 2:
-		tilemap_draw(bitmap,cliprect, bg1_tilemap, TILEMAP_IGNORE_TRANSPARENCY,0);
-		draw_sprites(bitmap,cliprect);
-		tilemap_draw(bitmap,cliprect, bg1_tilemap, 0,0);
-		tilemap_draw(bitmap,cliprect, bg2_tilemap, 0,0);
-		tilemap_draw(bitmap,cliprect, fg_tilemap, 0,0);
+	case 2 :
+		tilemap_draw(bitmap, cliprect, bg1_tilemap, TILEMAP_IGNORE_TRANSPARENCY, 0);
+		draw_sprites(bitmap, cliprect);
+		tilemap_draw(bitmap, cliprect, bg1_tilemap, 0, 0);
+		tilemap_draw(bitmap, cliprect, bg2_tilemap, 0, 0);
+		tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
 		break;
 
-	case 3:
-		tilemap_draw(bitmap,cliprect, bg1_tilemap, TILEMAP_IGNORE_TRANSPARENCY,0);
-		tilemap_draw(bitmap,cliprect, bg2_tilemap, 0,0);
-		tilemap_draw(bitmap,cliprect, fg_tilemap, 0,0);
-		draw_sprites(bitmap,cliprect);
+	case 3 :
+		tilemap_draw(bitmap, cliprect, bg1_tilemap, TILEMAP_IGNORE_TRANSPARENCY, 0);
+		tilemap_draw(bitmap, cliprect, bg2_tilemap, 0, 0);
+		tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
+		draw_sprites(bitmap, cliprect);
 		break;
 
-	default:
+	default :
 		logerror("Unimplemented priority %X\n", *vastar_sprite_priority);
 		break;
 	}
 }
+

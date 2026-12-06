@@ -7,11 +7,11 @@
 
 /* ACIA */
 
-static UINT8 *sb2m600_tape_image;
+static UINT8* sb2m600_tape_image;
 static int sb2m600_tape_size;
 static int sb2m600_tape_index;
 
-READ8_HANDLER( sb2m600_acia0_casin )
+READ8_HANDLER(sb2m600_acia0_casin)
 {
 	if (sb2m600_tape_image && (sb2m600_tape_index < sb2m600_tape_size))
 		return sb2m600_tape_image[sb2m600_tape_index++];
@@ -19,11 +19,11 @@ READ8_HANDLER( sb2m600_acia0_casin )
 	return 0;
 }
 
-READ8_HANDLER (sb2m600_acia0_statin )
+READ8_HANDLER(sb2m600_acia0_statin)
 {
 	if (sb2m600_tape_image && (sb2m600_tape_index < sb2m600_tape_size))
 		return ACIA_6850_RDRF;
-	
+
 	return 0;
 }
 
@@ -43,7 +43,7 @@ static struct acia6850_interface sb2m600_acia1 =
 	0
 };
 
-DRIVER_INIT( sb2m600 )
+DRIVER_INIT(sb2m600)
 {
 	acia6850_config(0, &sb2m600_acia0);
 	acia6850_config(1, &sb2m600_acia1); /* DISK CONTROLLER */
@@ -52,13 +52,12 @@ DRIVER_INIT( sb2m600 )
 /**
  * Cassette
  */
-DEVICE_LOAD( sb2m600_cassette )
+DEVICE_LOAD(sb2m600_cassette)
 {
-	sb2m600_tape_image = (UINT8 *)image_malloc(image, sb2m600_tape_size);
+	sb2m600_tape_image = (UINT8*)image_malloc(image, sb2m600_tape_size);
 	sb2m600_tape_size = mame_fsize(file);
 
-	if (!sb2m600_tape_image || (mame_fread(file, sb2m600_tape_image, sb2m600_tape_size) != sb2m600_tape_size))
-	{
+	if (!sb2m600_tape_image || (mame_fread(file, sb2m600_tape_image, sb2m600_tape_size) != sb2m600_tape_size)) {
 		return INIT_FAIL;
 	}
 
@@ -67,7 +66,7 @@ DEVICE_LOAD( sb2m600_cassette )
 	return INIT_PASS;
 }
 
-DEVICE_UNLOAD( sb2m600_cassette )
+DEVICE_UNLOAD(sb2m600_cassette)
 {
 	sb2m600_tape_image = NULL;
 	sb2m600_tape_size = 0;
@@ -78,7 +77,7 @@ DEVICE_UNLOAD( sb2m600_cassette )
 
 static UINT8 key_row_latch;
 
-READ8_HANDLER( osi_keyboard_r )
+READ8_HANDLER(osi_keyboard_r)
 {
 	UINT8 key_column_data = 0xff;
 
@@ -94,13 +93,13 @@ READ8_HANDLER( osi_keyboard_r )
 	return key_column_data;
 }
 
-WRITE8_HANDLER ( sb2m600b_keyboard_w )
+WRITE8_HANDLER(sb2m600b_keyboard_w)
 {
 	key_row_latch = data;
 	discrete_sound_w(NODE_01, (data >> 2) & 0x0f);
 }
 
-WRITE8_HANDLER ( uk101_keyboard_w )
+WRITE8_HANDLER(uk101_keyboard_w)
 {
 	key_row_latch = data;
 }
@@ -108,7 +107,7 @@ WRITE8_HANDLER ( uk101_keyboard_w )
 /**
  * Disk Drive
  */
-READ8_HANDLER( osi470_floppy_status_r )
+READ8_HANDLER(osi470_floppy_status_r)
 {
 	/*
 	 * C000 FLOPIN         FLOPPY DISK STATUS PORT
@@ -126,7 +125,7 @@ READ8_HANDLER( osi470_floppy_status_r )
 	return 0x00;
 }
 
-WRITE8_HANDLER( osi470_floppy_control_w )
+WRITE8_HANDLER(osi470_floppy_control_w)
 {
 	/*
 	 * C002 FLOPOT         FLOPPY DISK CONTROL PORT
@@ -150,3 +149,4 @@ WRITE8_HANDLER( osi470_floppy_control_w )
 	 * C011 ACIAIO         DISK CONTROLLER ACIA I/O PORT
 	 */
 }
+

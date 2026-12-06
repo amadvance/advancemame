@@ -9,12 +9,11 @@
 static UINT8 gfxbank, palettebank;
 extern UINT8 arkanoid_paddle_select;
 
-static tilemap *bg_tilemap;
+static tilemap* bg_tilemap;
 
-WRITE8_HANDLER( arkanoid_videoram_w )
+WRITE8_HANDLER(arkanoid_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset / 2);
 	}
@@ -22,7 +21,7 @@ WRITE8_HANDLER( arkanoid_videoram_w )
 
 extern void arkanoid_mcu_reset_w(int run);
 
-WRITE8_HANDLER( arkanoid_d008_w )
+WRITE8_HANDLER(arkanoid_d008_w)
 {
 	int bank;
 
@@ -38,7 +37,7 @@ WRITE8_HANDLER( arkanoid_d008_w )
 	}
 
 	/* bit 2 selects the input paddle */
-    arkanoid_paddle_select = data & 0x04;
+	arkanoid_paddle_select = data & 0x04;
 
 	/* bit 3 is coin lockout (but not the service coin) */
 	coin_lockout_w(0, !(data & 0x08));
@@ -76,27 +75,26 @@ static void get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
-VIDEO_START( arkanoid )
+VIDEO_START(arkanoid)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_OPAQUE, 8, 8, 32, 32);
+			TILEMAP_OPAQUE, 8, 8, 32, 32);
 
 	state_save_register_global(gfxbank);
 	state_save_register_global(palettebank);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	return 0;
 }
 
-static void arkanoid_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
+static void arkanoid_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int offs;
 
-	for (offs = 0;offs < spriteram_size;offs += 4)
-	{
-		int sx,sy,code;
+	for (offs = 0; offs < spriteram_size; offs += 4) {
+		int sx, sy, code;
 
 		sx = spriteram[offs];
 		sy = 248 - spriteram[offs + 1];
@@ -105,18 +103,18 @@ static void arkanoid_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprec
 
 		code = spriteram[offs + 3] + ((spriteram[offs + 2] & 0x03) << 8) + 1024 * gfxbank;
 
-		drawgfx(bitmap,Machine->gfx[0],
-				2 * code,
-				((spriteram[offs + 2] & 0xf8) >> 3) + 32 * palettebank,
-				flip_screen_x,flip_screen_y,
-				sx,sy + (flip_screen_y ? 8 : -8),
-				cliprect,TRANSPARENCY_PEN,0);
-		drawgfx(bitmap,Machine->gfx[0],
-				2 * code + 1,
-				((spriteram[offs + 2] & 0xf8) >> 3) + 32 * palettebank,
-				flip_screen_x,flip_screen_y,
-				sx,sy,
-				cliprect,TRANSPARENCY_PEN,0);
+		drawgfx(bitmap, Machine->gfx[0],
+			2 * code,
+			((spriteram[offs + 2] & 0xf8) >> 3) + 32 * palettebank,
+			flip_screen_x, flip_screen_y,
+			sx, sy + (flip_screen_y ? 8 : -8),
+			cliprect, TRANSPARENCY_PEN, 0);
+		drawgfx(bitmap, Machine->gfx[0],
+			2 * code + 1,
+			((spriteram[offs + 2] & 0xf8) >> 3) + 32 * palettebank,
+			flip_screen_x, flip_screen_y,
+			sx, sy,
+			cliprect, TRANSPARENCY_PEN, 0);
 	}
 }
 
@@ -125,13 +123,14 @@ static void arkanoid_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprec
  * Do NOT call osd_update_display() from this function, it will be called by
  * the main emulation engine.
  */
-VIDEO_UPDATE( arkanoid )
+VIDEO_UPDATE(arkanoid)
 {
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 	arkanoid_draw_sprites(bitmap, cliprect);
 }
 
-VIDEO_UPDATE( brixian )
+VIDEO_UPDATE(brixian)
 {
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 }
+

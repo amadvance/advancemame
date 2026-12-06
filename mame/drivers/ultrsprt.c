@@ -9,17 +9,23 @@
 #include "machine/eeprom.h"
 #include "sound/k054539.h"
 
-static UINT32 *vram[2];
+static UINT32* vram[2];
 static UINT8 vram_page, track_reset, host_to_sound[4], sound_to_host[2];
 static UINT8 sound_pending, sound_enabled;
 static int track_last[4], track_count[4];
-static mame_timer *pcm_timer;
+static mame_timer* pcm_timer;
 static UINT8 pcm_control, pcm_timer_state;
 
-static READ32_HANDLER( framebuffer_r ) { return vram[vram_page][offset]; }
-static WRITE32_HANDLER( framebuffer_w ) { COMBINE_DATA(&vram[vram_page][offset]); }
+static READ32_HANDLER(framebuffer_r)
+{
+	return vram[vram_page][offset];
+}
+static WRITE32_HANDLER(framebuffer_w)
+{
+	COMBINE_DATA(&vram[vram_page][offset]);
+}
 
-static VIDEO_START( ultrsprt )
+static VIDEO_START(ultrsprt)
 {
 	vram[0] = auto_malloc(0x80000);
 	vram[1] = auto_malloc(0x80000);
@@ -30,25 +36,23 @@ static VIDEO_START( ultrsprt )
 	return 0;
 }
 
-static VIDEO_UPDATE( ultrsprt )
+static VIDEO_UPDATE(ultrsprt)
 {
-	const UINT8 *pixels = (const UINT8 *)vram[vram_page ^ 1];
+	const UINT8* pixels = (const UINT8*)vram[vram_page ^ 1];
 	int x, y;
 	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-		for (x = cliprect->min_x; x <= cliprect->max_x; x++)
-		{
+		for (x = cliprect->min_x; x <= cliprect->max_x; x++) {
 			int p = y * 1024 + x;
 			UINT8 top = pixels[BYTE4_XOR_BE(p + 512)];
-			((UINT16 *)bitmap->line[y])[x] = Machine->pens[top ? 0x100 | top : pixels[BYTE4_XOR_BE(p)]];
+			((UINT16*)bitmap->line[y])[x] = Machine->pens[top ? 0x100 | top : pixels[BYTE4_XOR_BE(p)]];
 		}
 }
 
-static WRITE32_HANDLER( palette_w )
+static WRITE32_HANDLER(palette_w)
 {
 	int i;
 	COMBINE_DATA(&paletteram32[offset]);
-	for (i = 0; i < 2; i++)
-	{
+	for (i = 0; i < 2; i++) {
 		UINT16 color = paletteram32[offset] >> (16 - 16 * i);
 		palette_set_color(offset * 2 + i, pal5bit(color >> 10), pal5bit(color >> 5), pal5bit(color));
 	}
@@ -57,8 +61,7 @@ static WRITE32_HANDLER( palette_w )
 static void track_update(void)
 {
 	int i;
-	for (i = 0; i < 4; i++)
-	{
+	for (i = 0; i < 4; i++) {
 		int value = readinputport(i);
 		if (!track_reset) track_count[i] = (track_count[i] + value - track_last[i]) & 0xfff;
 		track_last[i] = value;
@@ -72,18 +75,23 @@ static UINT32 track_read(int player)
 	if (switches) switches |= 8;
 	return ((track_count[player * 2] | switches << 12) << 16) | track_count[player * 2 + 1] | switches << 12;
 }
-static READ32_HANDLER( track1_r ) { return track_read(0); }
-static READ32_HANDLER( track2_r ) { return track_read(1); }
+static READ32_HANDLER(track1_r)
+{
+	return track_read(0);
+}
+static READ32_HANDLER(track2_r)
+{
+	return track_read(1);
+}
 
-static READ32_HANDLER( system_r )
+static READ32_HANDLER(system_r)
 {
 	UINT32 data = (readinputport(5) & ~2) | EEPROM_read_bit() << 1;
 	return data << 24;
 }
-static WRITE32_HANDLER( system_w )
+static WRITE32_HANDLER(system_w)
 {
-	if (!(mem_mask & 0xff000000))
-	{
+	if (!(mem_mask & 0xff000000)) {
 		UINT8 control = data >> 24;
 		EEPROM_write_bit(control & 1);
 		EEPROM_set_clock_line(control & 2 ? CLEAR_LINE : ASSERT_LINE);
@@ -96,27 +104,29 @@ static WRITE32_HANDLER( system_w )
 		cpunum_set_input_line(1, INPUT_LINE_RESET, control & 0x80 ? CLEAR_LINE : ASSERT_LINE);
 	}
 }
-static WRITE32_HANDLER( int_ack_w ) { cpunum_set_input_line(0, INPUT_LINE_IRQ1, CLEAR_LINE); }
+static WRITE32_HANDLER(int_ack_w)
+{
+	cpunum_set_input_line(0, INPUT_LINE_IRQ1, CLEAR_LINE);
+}
 
 static UINT32 host_read(int reg) { return (reg & 7) < 2 ? sound_to_host[reg & 7] : 0; }
 static void host_write(int reg, UINT8 data)
 {
 	reg &= 7;
 	if (reg < 4) host_to_sound[reg] = data;
-	else if (reg == 7 && sound_enabled)
-	{
+	else if (reg == 7 && sound_enabled) {
 		sound_pending = 1;
 		cpunum_set_input_line(1, 6, ASSERT_LINE);
 	}
 }
-static READ32_HANDLER( sound_host_r )
+static READ32_HANDLER(sound_host_r)
 {
 	UINT32 result = 0;
 	int i;
 	for (i = 0; i < 4; i++) result |= host_read(offset * 4 + i) << (24 - 8 * i);
 	return result;
 }
-static WRITE32_HANDLER( sound_host_w )
+static WRITE32_HANDLER(sound_host_w)
 {
 	int i;
 	for (i = 0; i < 4; i++)
@@ -127,26 +137,25 @@ static void sound_write(int reg, UINT8 data)
 {
 	reg &= 7;
 	if (reg < 2) sound_to_host[reg] = data;
-	else if (reg == 4)
-	{
+	else if (reg == 4) {
 		sound_enabled = data & 1;
 		if (!sound_enabled) sound_pending = 0;
 		cpunum_set_input_line(1, 6, sound_pending && sound_enabled ? ASSERT_LINE : CLEAR_LINE);
 	}
 }
-static READ16_HANDLER( sound_comm_r )
+static READ16_HANDLER(sound_comm_r)
 {
 	UINT16 data = 0;
 	if (ACCESSING_MSB) data |= sound_read(offset * 2) << 8;
 	if (ACCESSING_LSB) data |= sound_read(offset * 2 + 1);
 	return data;
 }
-static WRITE16_HANDLER( sound_comm_w )
+static WRITE16_HANDLER(sound_comm_w)
 {
 	if (ACCESSING_MSB) sound_write(offset * 2, data >> 8);
 	if (ACCESSING_LSB) sound_write(offset * 2 + 1, data);
 }
-static READ16_HANDLER( pcm_r )
+static READ16_HANDLER(pcm_r)
 {
 	UINT16 data = 0;
 	if (ACCESSING_MSB) data |= K054539_0_r(offset * 2) << 8;
@@ -155,41 +164,36 @@ static READ16_HANDLER( pcm_r )
 }
 static void pcm_tick(int param)
 {
-	if (pcm_control & 0x20)
-	{
+	if (pcm_control & 0x20) {
 		pcm_timer_state ^= 1;
 		cpunum_set_input_line(1, 5, pcm_timer_state ? ASSERT_LINE : CLEAR_LINE);
 	}
 }
 static void pcm_write(int reg, UINT8 data)
 {
-	if (reg == 0x227)
-	{
+	if (reg == 0x227) {
 		/* IRQ5 follows both edges of the programmable PCM timer. */
 		double period = TIME_IN_HZ((38 + data) * 48000.0 / 14400.0 * 2);
 		timer_adjust(pcm_timer, period, 0, period);
 		pcm_timer_state = 0;
 		cpunum_set_input_line(1, 5, CLEAR_LINE);
-	}
-	else if (reg == 0x22f)
-	{
+	} else if (reg == 0x22f) {
 		pcm_control = data;
-		if (!(data & 0x20))
-		{
+		if (!(data & 0x20)) {
 			pcm_timer_state = 0;
 			cpunum_set_input_line(1, 5, CLEAR_LINE);
 		}
 	}
 	K054539_0_w(reg, data);
 }
-static WRITE16_HANDLER( pcm_w )
+static WRITE16_HANDLER(pcm_w)
 {
 	if (ACCESSING_MSB) pcm_write(offset * 2, data >> 8);
 	if (ACCESSING_LSB) pcm_write(offset * 2 + 1, data);
 }
 static struct K054539interface pcm_interface = { REGION_SOUND1 };
 
-static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 32 )
+static ADDRESS_MAP_START(main_map, ADDRESS_SPACE_PROGRAM, 32)
 	AM_RANGE(0x00000000, 0x0007ffff) AM_MIRROR(0x80000000) AM_READWRITE(framebuffer_r, framebuffer_w)
 	AM_RANGE(0x70000000, 0x70000003) AM_MIRROR(0x80000000) AM_READWRITE(system_r, system_w)
 	AM_RANGE(0x70000020, 0x70000023) AM_MIRROR(0x80000000) AM_READ(track1_r)
@@ -202,25 +206,24 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x7f800000, 0x7f9fffff) AM_MIRROR(0x80600000) AM_ROM AM_REGION(REGION_USER1, 0)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 16 )
+static ADDRESS_MAP_START(sound_map, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x01ffff) AM_ROM
 	AM_RANGE(0x100000, 0x101fff) AM_RAM
 	AM_RANGE(0x200000, 0x20000f) AM_READWRITE(sound_comm_r, sound_comm_w)
 	AM_RANGE(0x400000, 0x4002ff) AM_READWRITE(pcm_r, pcm_w)
 ADDRESS_MAP_END
 
-static NVRAM_HANDLER( ultrsprt )
+static NVRAM_HANDLER(ultrsprt)
 {
 	if (read_or_write) EEPROM_save(file);
-	else
-	{
+	else {
 		EEPROM_init(&eeprom_interface_93C46);
 		if (file) EEPROM_load(file);
 		else EEPROM_set_data(memory_region(REGION_USER2), 0x80);
 	}
 }
 
-static MACHINE_START( ultrsprt )
+static MACHINE_START(ultrsprt)
 {
 	pcm_timer = timer_alloc(pcm_tick);
 	state_save_register_global(vram_page);
@@ -236,7 +239,7 @@ static MACHINE_START( ultrsprt )
 	return 0;
 }
 
-static MACHINE_RESET( ultrsprt )
+static MACHINE_RESET(ultrsprt)
 {
 	cpunum_set_input_line(1, INPUT_LINE_RESET, ASSERT_LINE);
 	vram_page = sound_pending = sound_enabled = pcm_control = pcm_timer_state = 0;
@@ -249,37 +252,37 @@ static MACHINE_RESET( ultrsprt )
 	memset(track_last, 0, sizeof(track_last));
 	track_reset = 1;
 }
-static INTERRUPT_GEN( ultrsprt )
+static INTERRUPT_GEN(ultrsprt)
 {
 	track_update();
 	cpunum_set_input_line(0, INPUT_LINE_IRQ1, ASSERT_LINE);
 }
 
-static INPUT_PORTS_START( ultrsprt )
+static INPUT_PORTS_START(ultrsprt)
 	PORT_START
-	PORT_BIT( 0xfff, 0, IPT_TRACKBALL_X ) PORT_SENSITIVITY(200) PORT_KEYDELTA(30) PORT_REVERSE PORT_PLAYER(1)
+	PORT_BIT(0xfff, 0, IPT_TRACKBALL_X) PORT_SENSITIVITY(200) PORT_KEYDELTA(30) PORT_REVERSE PORT_PLAYER(1)
 	PORT_START
-	PORT_BIT( 0xfff, 0, IPT_TRACKBALL_Y ) PORT_SENSITIVITY(200) PORT_KEYDELTA(30) PORT_PLAYER(1)
+	PORT_BIT(0xfff, 0, IPT_TRACKBALL_Y) PORT_SENSITIVITY(200) PORT_KEYDELTA(30) PORT_PLAYER(1)
 	PORT_START
-	PORT_BIT( 0xfff, 0, IPT_TRACKBALL_X ) PORT_SENSITIVITY(200) PORT_KEYDELTA(30) PORT_REVERSE PORT_PLAYER(2)
+	PORT_BIT(0xfff, 0, IPT_TRACKBALL_X) PORT_SENSITIVITY(200) PORT_KEYDELTA(30) PORT_REVERSE PORT_PLAYER(2)
 	PORT_START
-	PORT_BIT( 0xfff, 0, IPT_TRACKBALL_Y ) PORT_SENSITIVITY(200) PORT_KEYDELTA(30) PORT_PLAYER(2)
+	PORT_BIT(0xfff, 0, IPT_TRACKBALL_Y) PORT_SENSITIVITY(200) PORT_KEYDELTA(30) PORT_PLAYER(2)
 	PORT_START
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_START1 )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_SERVICE1 )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_START2 )
-	PORT_BIT( 0x88, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_COIN1)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1)
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_SERVICE1)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(2)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_START2)
+	PORT_BIT(0x88, IP_ACTIVE_LOW, IPT_UNUSED)
 	PORT_START
-	PORT_BIT( 0x07, IP_ACTIVE_HIGH, IPT_SPECIAL )
-	PORT_SERVICE_NO_TOGGLE( 0x08, IP_ACTIVE_LOW )
+	PORT_BIT(0x07, IP_ACTIVE_HIGH, IPT_SPECIAL)
+	PORT_SERVICE_NO_TOGGLE(0x08, IP_ACTIVE_LOW)
 INPUT_PORTS_END
 
 static ppc_config ultrsprt_ppc_config = { PPC_MODEL_403GA };
 
-static MACHINE_DRIVER_START( ultrsprt )
+static MACHINE_DRIVER_START(ultrsprt)
 	MDRV_CPU_ADD(PPC403, 25000000)
 	MDRV_CPU_CONFIG(ultrsprt_ppc_config)
 	MDRV_CPU_PROGRAM_MAP(main_map, 0)
@@ -305,7 +308,7 @@ static MACHINE_DRIVER_START( ultrsprt )
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
 
-ROM_START( fiveside )
+ROM_START(fiveside)
 	ROM_REGION32_BE(0x200000, REGION_USER1, 0)
 	ROM_LOAD32_BYTE("479uaa01.bin", 0x000000, 0x80000, CRC(1bc4893d) SHA1(2c9df38ecb7efa7b686221ee98fa3aad9a63e152))
 	ROM_LOAD32_BYTE("479uaa02.bin", 0x000001, 0x80000, CRC(ae74a6d0) SHA1(6113c2eea1628b22737c7b87af0e673d94984e88))
@@ -319,8 +322,9 @@ ROM_START( fiveside )
 	ROM_LOAD("479_a06.bin", 0x000000, 0x80000, CRC(8d6ac8a2) SHA1(7c4b8bd47cddc766cbdb6a486acc9221be55b579))
 	ROM_LOAD("479_a07.bin", 0x080000, 0x80000, CRC(75835df8) SHA1(105b95c16f2ce6902c2e4c9c2fd9f2f7a848c546))
 
-	ROM_REGION( 0x80, REGION_USER2, 0 )
-	ROM_LOAD( "fiveside.nv", 0x0000, 0x0080, CRC(aad11072) SHA1(8f777ee47801faa7ce8420c3052034720225aae7) )
+	ROM_REGION(0x80, REGION_USER2, 0)
+	ROM_LOAD("fiveside.nv", 0x0000, 0x0080, CRC(aad11072) SHA1(8f777ee47801faa7ce8420c3052034720225aae7))
 ROM_END
 
-GAME( 1995, fiveside, 0, ultrsprt, ultrsprt, 0, ROT90, "Konami", "Five a Side Soccer (ver UAA)", 0 )
+GAME(1995, fiveside, 0, ultrsprt, ultrsprt, 0, ROT90, "Konami", "Five a Side Soccer (ver UAA)", 0)
+

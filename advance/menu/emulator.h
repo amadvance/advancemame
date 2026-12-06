@@ -496,6 +496,5 @@ inline bool pgame_by_timepersession_less(const game* A, const game* B)
 	return vA > vB;
 }
 
-
 #endif
 

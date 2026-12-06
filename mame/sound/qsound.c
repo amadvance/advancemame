@@ -41,7 +41,7 @@
  * DRIVER1 Based on the Amuse source
  * DRIVER2 Miguel Angel Horna (mahorna@teleline.es)
  */
-#define QSOUND_DRIVER1	  1
+#define QSOUND_DRIVER1 1
 /*
  * I don't know whether this system uses 8 bit or 16 bit samples.
  * If it uses 16 bit samples then the sample ROM loading macros need
@@ -50,8 +50,8 @@
 #define QSOUND_8BIT_SAMPLES 1
 
 /* Debug defines */
-#define LOG_WAVE	0
-#define LOG_QSOUND  0
+#define LOG_WAVE 0
+#define LOG_QSOUND 0
 
 /* Typedefs & defines */
 
@@ -67,76 +67,74 @@ typedef signed short QSOUND_SRC_SAMPLE;
 #define LENGTH_DIV 2
 #endif
 
-#define QSOUND_CLOCKDIV 166			 /* Clock divider */
+#define QSOUND_CLOCKDIV 166 /* Clock divider */
 #define QSOUND_CHANNELS 16
 typedef stream_sample_t QSOUND_SAMPLE;
 
-struct QSOUND_CHANNEL
-{
-	INT32 bank;	   /* bank (x16)    */
-	INT32 address;	/* start address */
-	INT32 pitch;	  /* pitch */
-	INT32 reg3;	   /* unknown (always 0x8000) */
-	INT32 loop;	   /* loop address */
-	INT32 end;		/* end address */
-	INT32 vol;		/* master volume */
-	INT32 pan;		/* Pan value */
-	INT32 reg9;	   /* unknown */
+struct QSOUND_CHANNEL {
+	INT32 bank; /* bank (x16)    */
+	INT32 address; /* start address */
+	INT32 pitch; /* pitch */
+	INT32 reg3; /* unknown (always 0x8000) */
+	INT32 loop; /* loop address */
+	INT32 end; /* end address */
+	INT32 vol; /* master volume */
+	INT32 pan; /* Pan value */
+	INT32 reg9; /* unknown */
 
 	/* Work variables */
-	INT32 key;		/* Key on / key off */
+	INT32 key; /* Key on / key off */
 
 #if QSOUND_DRIVER1
-	INT32 lvol;	   /* left volume */
-	INT32 rvol;	   /* right volume */
-	INT32 lastdt;	 /* last sample value */
-	INT32 offset;	 /* current offset counter */
+	INT32 lvol; /* left volume */
+	INT32 rvol; /* right volume */
+	INT32 lastdt; /* last sample value */
+	INT32 offset; /* current offset counter */
 #else
-	QSOUND_SRC_SAMPLE *buffer;
-	INT32 factor;		   /*step factor (fixed point 8-bit)*/
-	INT32 mixl,mixr;		/*mixing factor (fixed point)*/
-	INT32 cursor;		   /*current sample position (fixed point)*/
-	INT32 lpos;			 /*last cursor pos*/
-	INT32 lastsaml;		 /*last left sample (to avoid any calculation)*/
-	INT32 lastsamr;		 /*last right sample*/
+	QSOUND_SRC_SAMPLE* buffer;
+	INT32 factor; /*step factor (fixed point 8-bit)*/
+	INT32 mixl, mixr; /*mixing factor (fixed point)*/
+	INT32 cursor; /*current sample position (fixed point)*/
+	INT32 lpos; /*last cursor pos*/
+	INT32 lastsaml; /*last left sample (to avoid any calculation)*/
+	INT32 lastsamr; /*last right sample*/
 #endif
 };
 
-struct qsound_info
-{
+struct qsound_info {
 	/* Private variables */
-	const struct QSound_interface *intf;	/* Interface  */
-	sound_stream * stream;				/* Audio stream */
+	const struct QSound_interface* intf; /* Interface  */
+	sound_stream* stream; /* Audio stream */
 	struct QSOUND_CHANNEL channel[QSOUND_CHANNELS];
-	int data;				  /* register latch data */
+	int data; /* register latch data */
 	int bank_mask; /* CPS2Turbo has 16MB of samples instead of at most 8MB. */
-	QSOUND_SRC_SAMPLE *sample_rom;	/* Q sound sample ROM */
+	QSOUND_SRC_SAMPLE* sample_rom; /* Q sound sample ROM */
 
-	#if QSOUND_DRIVER1
-	int pan_table[33];		 /* Pan volume table */
-	float frq_ratio;		   /* Frequency ratio */
-	#endif
+#if QSOUND_DRIVER1
+	int pan_table[33]; /* Pan volume table */
+	float frq_ratio; /* Frequency ratio */
+#endif
 
-	#if LOG_WAVE
-	FILE *fpRawDataL;
-	FILE *fpRawDataR;
-	#endif
+#if LOG_WAVE
+	FILE* fpRawDataL;
+	FILE* fpRawDataR;
+#endif
 };
 
 /* Function prototypes */
-void qsound_update( void *param, stream_sample_t **inputs, stream_sample_t **outputs, int length );
-void qsound_set_command(struct qsound_info *chip, int data, int value);
+void qsound_update(void* param, stream_sample_t** inputs, stream_sample_t** outputs, int length);
+void qsound_set_command(struct qsound_info* chip, int data, int value);
 
 #if QSOUND_DRIVER2
-void setchannel(int channel,signed short *buffer,int length,int vol,int pan);
-void setchloop(int channel,int loops,int loope);
+void setchannel(int channel, signed short* buffer, int length, int vol, int pan);
+void setchloop(int channel, int loops, int loope);
 void stopchan(int channel);
-void calcula_mix(struct qsound_info *chip, int channel);
+void calcula_mix(struct qsound_info* chip, int channel);
 #endif
 
-static void *qsound_start(int sndindex, int clock, const void *config)
+static void* qsound_start(int sndindex, int clock, const void* config)
 {
-	struct qsound_info *chip;
+	struct qsound_info* chip;
 	int i;
 
 	chip = auto_malloc(sizeof(*chip));
@@ -144,232 +142,212 @@ static void *qsound_start(int sndindex, int clock, const void *config)
 
 	chip->intf = config;
 
-	chip->sample_rom = (QSOUND_SRC_SAMPLE *)memory_region(chip->intf->region);
+	chip->sample_rom = (QSOUND_SRC_SAMPLE*)memory_region(chip->intf->region);
 	chip->bank_mask = memory_region_length(chip->intf->region) > 0x800000 ? 0xff : 0x7f;
 
 	memset(chip->channel, 0, sizeof(chip->channel));
 
 #if QSOUND_DRIVER1
 	chip->frq_ratio = ((float)clock / (float)QSOUND_CLOCKDIV) /
-						(float) Machine->sample_rate;
+		(float)Machine->sample_rate;
 	chip->frq_ratio *= 16.0;
 
 	/* Create pan table */
-	for (i=0; i<33; i++)
-	{
-		chip->pan_table[i]=(int)((256/sqrt(32)) * sqrt(i));
+	for (i = 0; i < 33; i++) {
+		chip->pan_table[i] = (int)((256 / sqrt(32)) * sqrt(i));
 	}
 #else
-	i=0;
+	i = 0;
 #endif
 
 #if LOG_QSOUND
 	logerror("Pan table\n");
-	for (i=0; i<33; i++)
+	for (i = 0; i < 33; i++)
 		logerror("%02x ", chip->pan_table[i]);
 #endif
 	{
 		/* Allocate stream */
-#define CHANNELS ( 2 )
+#define CHANNELS (2)
 		chip->stream = stream_create(
 			0, CHANNELS,
 			Machine->sample_rate,
 			chip,
-			qsound_update );
+			qsound_update);
 	}
 
 #if LOG_WAVE
-	chip->fpRawDataR=fopen("qsoundr.raw", "w+b");
-	chip->fpRawDataL=fopen("qsoundl.raw", "w+b");
-	if (!chip->fpRawDataR || !chip->fpRawDataL)
-	{
+	chip->fpRawDataR = fopen("qsoundr.raw", "w+b");
+	chip->fpRawDataL = fopen("qsoundl.raw", "w+b");
+	if (!chip->fpRawDataR || !chip->fpRawDataL) {
 		return NULL;
 	}
 #endif
 
 #if QSOUND_DRIVER1
 	/* state save (DRIVER1) */
-	for (i=0; i<QSOUND_CHANNELS; i++)
-	{
-		state_save_register_item("QSound", sndindex*QSOUND_CHANNELS+i, chip->channel[i].bank);
-		state_save_register_item("QSound", sndindex*QSOUND_CHANNELS+i, chip->channel[i].address);
-		state_save_register_item("QSound", sndindex*QSOUND_CHANNELS+i, chip->channel[i].pitch);
-		state_save_register_item("QSound", sndindex*QSOUND_CHANNELS+i, chip->channel[i].loop);
-		state_save_register_item("QSound", sndindex*QSOUND_CHANNELS+i, chip->channel[i].end);
-		state_save_register_item("QSound", sndindex*QSOUND_CHANNELS+i, chip->channel[i].vol);
-		state_save_register_item("QSound", sndindex*QSOUND_CHANNELS+i, chip->channel[i].pan);
-		state_save_register_item("QSound", sndindex*QSOUND_CHANNELS+i, chip->channel[i].key);
-		state_save_register_item("QSound", sndindex*QSOUND_CHANNELS+i, chip->channel[i].lvol);
-		state_save_register_item("QSound", sndindex*QSOUND_CHANNELS+i, chip->channel[i].rvol);
-		state_save_register_item("QSound", sndindex*QSOUND_CHANNELS+i, chip->channel[i].lastdt);
-		state_save_register_item("QSound", sndindex*QSOUND_CHANNELS+i, chip->channel[i].offset);
+	for (i = 0; i < QSOUND_CHANNELS; i++) {
+		state_save_register_item("QSound", sndindex * QSOUND_CHANNELS + i, chip->channel[i].bank);
+		state_save_register_item("QSound", sndindex * QSOUND_CHANNELS + i, chip->channel[i].address);
+		state_save_register_item("QSound", sndindex * QSOUND_CHANNELS + i, chip->channel[i].pitch);
+		state_save_register_item("QSound", sndindex * QSOUND_CHANNELS + i, chip->channel[i].loop);
+		state_save_register_item("QSound", sndindex * QSOUND_CHANNELS + i, chip->channel[i].end);
+		state_save_register_item("QSound", sndindex * QSOUND_CHANNELS + i, chip->channel[i].vol);
+		state_save_register_item("QSound", sndindex * QSOUND_CHANNELS + i, chip->channel[i].pan);
+		state_save_register_item("QSound", sndindex * QSOUND_CHANNELS + i, chip->channel[i].key);
+		state_save_register_item("QSound", sndindex * QSOUND_CHANNELS + i, chip->channel[i].lvol);
+		state_save_register_item("QSound", sndindex * QSOUND_CHANNELS + i, chip->channel[i].rvol);
+		state_save_register_item("QSound", sndindex * QSOUND_CHANNELS + i, chip->channel[i].lastdt);
+		state_save_register_item("QSound", sndindex * QSOUND_CHANNELS + i, chip->channel[i].offset);
 	}
 #endif
 
 	return chip;
 }
 
-static void qsound_stop (void *_chip)
+static void qsound_stop(void* _chip)
 {
 #if LOG_WAVE
-	if (chip->fpRawDataR)
-	{
+	if (chip->fpRawDataR) {
 		fclose(chip->fpRawDataR);
 	}
-	if (chip->fpRawDataL)
-	{
+	if (chip->fpRawDataL) {
 		fclose(chip->fpRawDataL);
 	}
 #endif
 }
 
-WRITE8_HANDLER( qsound_data_h_w )
+WRITE8_HANDLER(qsound_data_h_w)
 {
-	struct qsound_info *chip = sndti_token(SOUND_QSOUND, 0);
-	chip->data=(chip->data&0xff)|(data<<8);
+	struct qsound_info* chip = sndti_token(SOUND_QSOUND, 0);
+	chip->data = (chip->data & 0xff) | (data << 8);
 }
 
-WRITE8_HANDLER( qsound_data_l_w )
+WRITE8_HANDLER(qsound_data_l_w)
 {
-	struct qsound_info *chip = sndti_token(SOUND_QSOUND, 0);
-	chip->data=(chip->data&0xff00)|data;
+	struct qsound_info* chip = sndti_token(SOUND_QSOUND, 0);
+	chip->data = (chip->data & 0xff00) | data;
 }
 
-WRITE8_HANDLER( qsound_cmd_w )
+WRITE8_HANDLER(qsound_cmd_w)
 {
-	struct qsound_info *chip = sndti_token(SOUND_QSOUND, 0);
+	struct qsound_info* chip = sndti_token(SOUND_QSOUND, 0);
 	qsound_set_command(chip, data, chip->data);
 }
 
-READ8_HANDLER( qsound_status_r )
+READ8_HANDLER(qsound_status_r)
 {
 	/* Port ready bit (0x80 if ready) */
 	return 0x80;
 }
 
-void qsound_set_command(struct qsound_info *chip, int data, int value)
+void qsound_set_command(struct qsound_info* chip, int data, int value)
 {
-	int ch=0,reg=0;
-	if (data < 0x80)
-	{
-		ch=data>>3;
-		reg=data & 0x07;
-	}
-	else
-	{
-		if (data < 0x90)
-		{
-			ch=data-0x80;
-			reg=8;
-		}
-		else
-		{
-			if (data >= 0xba && data < 0xca)
-			{
-				ch=data-0xba;
-				reg=9;
-			}
-			else
-			{
+	int ch = 0, reg = 0;
+	if (data < 0x80) {
+		ch = data >> 3;
+		reg = data & 0x07;
+	} else {
+		if (data < 0x90) {
+			ch = data - 0x80;
+			reg = 8;
+		} else {
+			if (data >= 0xba && data < 0xca) {
+				ch = data - 0xba;
+				reg = 9;
+			} else {
 				/* Unknown registers */
-				ch=99;
-				reg=99;
+				ch = 99;
+				reg = 99;
 			}
 		}
 	}
 
-	switch (reg)
+	switch (reg) {
+	case 0 : /* Bank */
+		ch = (ch + 1) & 0x0f; /* strange ... */
+		chip->channel[ch].bank = (value & chip->bank_mask) << 16;
+		chip->channel[ch].bank /= LENGTH_DIV;
+
+		break;
+	case 1 : /* start */
+		chip->channel[ch].address = value;
+		chip->channel[ch].address /= LENGTH_DIV;
+		break;
+	case 2 : /* pitch */
+#if QSOUND_DRIVER1
+		chip->channel[ch].pitch = (long)
+			((float)value * chip->frq_ratio);
+		chip->channel[ch].pitch /= LENGTH_DIV;
+#else
+		chip->channel[ch].factor = ((float)(value * (6 / LENGTH_DIV)) /
+			(float)Machine->sample_rate) * 256.0;
+
+#endif
+		if (!value) {
+			/* Key off */
+			chip->channel[ch].key = 0;
+		}
+		break;
+	case 3 : /* unknown */
+		chip->channel[ch].reg3 = value;
+#ifdef MAME_DEBUG
+		if (value != 0x8000)
+			ui_popup("Register3=%04x", value);
+#endif
+		break;
+	case 4 : /* loop offset */
+		chip->channel[ch].loop = value / LENGTH_DIV;
+		break;
+	case 5 : /* end */
+		chip->channel[ch].end = value / LENGTH_DIV;
+		break;
+	case 6 : /* master volume */
+		if (value == 0) {
+			/* Key off */
+			chip->channel[ch].key = 0;
+		} else if (chip->channel[ch].key == 0) {
+			/* Key on */
+			chip->channel[ch].key = 1;
+#if QSOUND_DRIVER1
+			chip->channel[ch].offset = 0;
+			chip->channel[ch].lastdt = 0;
+#else
+			chip->channel[ch].cursor = chip->channel[ch].address << 8;
+			chip->channel[ch].buffer = chip->sample_rom +
+				chip->channel[ch].bank;
+#endif
+		}
+		chip->channel[ch].vol = value;
+#if QSOUND_DRIVER2
+		calcula_mix(chip, ch);
+#endif
+		break;
+
+	case 7 : /* unused */
+#ifdef MAME_DEBUG
+		ui_popup("UNUSED QSOUND REG 7=%04x", value);
+#endif
+
+		break;
+	case 8 :
 	{
-		case 0: /* Bank */
-			ch=(ch+1)&0x0f;	/* strange ... */
-			chip->channel[ch].bank=(value&chip->bank_mask)<<16;
-			chip->channel[ch].bank /= LENGTH_DIV;
-
-			break;
-		case 1: /* start */
-			chip->channel[ch].address=value;
-			chip->channel[ch].address/=LENGTH_DIV;
-			break;
-		case 2: /* pitch */
 #if QSOUND_DRIVER1
-			chip->channel[ch].pitch=(long)
-					((float)value * chip->frq_ratio );
-			chip->channel[ch].pitch/=LENGTH_DIV;
-#else
-			chip->channel[ch].factor=((float) (value*(6/LENGTH_DIV)) /
-									  (float) Machine->sample_rate)*256.0;
-
+		int pandata = (value - 0x10) & 0x3f;
+		if (pandata > 32) {
+			pandata = 32;
+		}
+		chip->channel[ch].rvol = chip->pan_table[pandata];
+		chip->channel[ch].lvol = chip->pan_table[32 - pandata];
 #endif
-			if (!value)
-			{
-				/* Key off */
-				chip->channel[ch].key=0;
-			}
-			break;
-		case 3: /* unknown */
-			chip->channel[ch].reg3=value;
-#ifdef MAME_DEBUG
-			if (value != 0x8000)
-				ui_popup("Register3=%04x",value);
-#endif
-			break;
-		case 4: /* loop offset */
-			chip->channel[ch].loop=value/LENGTH_DIV;
-			break;
-		case 5: /* end */
-			chip->channel[ch].end=value/LENGTH_DIV;
-			break;
-		case 6: /* master volume */
-			if (value==0)
-			{
-				/* Key off */
-				chip->channel[ch].key=0;
-			}
-			else if (chip->channel[ch].key==0)
-			{
-				/* Key on */
-				chip->channel[ch].key=1;
-#if QSOUND_DRIVER1
-				chip->channel[ch].offset=0;
-				chip->channel[ch].lastdt=0;
-#else
-				chip->channel[ch].cursor=chip->channel[ch].address <<8 ;
-				chip->channel[ch].buffer=chip->sample_rom+
-										 chip->channel[ch].bank;
-#endif
-			}
-			chip->channel[ch].vol=value;
+		chip->channel[ch].pan = value;
 #if QSOUND_DRIVER2
-			calcula_mix(chip, ch);
+		calcula_mix(chip, ch);
 #endif
-			break;
-
-		case 7:  /* unused */
-#ifdef MAME_DEBUG
-				ui_popup("UNUSED QSOUND REG 7=%04x",value);
-#endif
-
-			break;
-		case 8:
-			{
-#if QSOUND_DRIVER1
-			   int pandata=(value-0x10)&0x3f;
-			   if (pandata > 32)
-			   {
-					pandata=32;
-			   }
-			   chip->channel[ch].rvol=chip->pan_table[pandata];
-			   chip->channel[ch].lvol=chip->pan_table[32-pandata];
-#endif
-			   chip->channel[ch].pan = value;
-#if QSOUND_DRIVER2
-			   calcula_mix(chip, ch);
-#endif
-			}
-			break;
-		 case 9:
-			chip->channel[ch].reg9=value;
-			break;
+	}
+	break;
+	case 9 :
+		chip->channel[ch].reg9 = value;
+		break;
 	}
 #if LOG_QSOUND
 	logerror("QSOUND WRITE %02x CH%02d-R%02d =%04x\n", data, ch, reg, value);
@@ -381,49 +359,43 @@ void qsound_set_command(struct qsound_info *chip, int data, int value)
 /**
  * Driver 1 - based on the Amuse source
  */
-void qsound_update( void *param, stream_sample_t **inputs, stream_sample_t **buffer, int length )
+void qsound_update(void* param, stream_sample_t** inputs, stream_sample_t** buffer, int length)
 {
-	struct qsound_info *chip = param;
-	int i,j;
+	struct qsound_info* chip = param;
+	int i, j;
 	int rvol, lvol, count;
-	struct QSOUND_CHANNEL *pC=&chip->channel[0];
-	QSOUND_SRC_SAMPLE * pST;
-	stream_sample_t  *datap[2];
+	struct QSOUND_CHANNEL* pC = &chip->channel[0];
+	QSOUND_SRC_SAMPLE* pST;
+	stream_sample_t* datap[2];
 
 	datap[0] = buffer[0];
 	datap[1] = buffer[1];
-	memset( datap[0], 0x00, length * sizeof(*datap[0]) );
-	memset( datap[1], 0x00, length * sizeof(*datap[1]) );
+	memset(datap[0], 0x00, length * sizeof(*datap[0]));
+	memset(datap[1], 0x00, length * sizeof(*datap[1]));
 
-	for (i=0; i<QSOUND_CHANNELS; i++)
-	{
-		if (pC->key)
-		{
-			QSOUND_SAMPLE *pOutL=datap[0];
-			QSOUND_SAMPLE *pOutR=datap[1];
-			pST=chip->sample_rom+pC->bank;
-			rvol=(pC->rvol*pC->vol)>>(8*LENGTH_DIV);
-			lvol=(pC->lvol*pC->vol)>>(8*LENGTH_DIV);
+	for (i = 0; i < QSOUND_CHANNELS; i++) {
+		if (pC->key) {
+			QSOUND_SAMPLE* pOutL = datap[0];
+			QSOUND_SAMPLE* pOutR = datap[1];
+			pST = chip->sample_rom + pC->bank;
+			rvol = (pC->rvol * pC->vol) >> (8 * LENGTH_DIV);
+			lvol = (pC->lvol * pC->vol) >> (8 * LENGTH_DIV);
 
-			for (j=length-1; j>=0; j--)
-			{
-				count=(pC->offset)>>16;
+			for (j = length - 1; j >= 0; j--) {
+				count = (pC->offset) >> 16;
 				pC->offset &= 0xffff;
-				if (count)
-				{
+				if (count) {
 					pC->address += count;
-					if (pC->address >= pC->end)
-					{
-						if (!pC->loop)
-						{
+					if (pC->address >= pC->end) {
+						if (!pC->loop) {
 							/* Reached the end of a non-looped sample */
-							pC->key=0;
+							pC->key = 0;
 							break;
 						}
 						/* Reached the end, restart the loop */
 						pC->address = (pC->end - pC->loop) & 0xffff;
 					}
-					pC->lastdt=pST[pC->address];
+					pC->lastdt = pST[pC->address];
 				}
 
 				(*pOutL) += ((pC->lastdt * lvol) >> 6);
@@ -437,8 +409,8 @@ void qsound_update( void *param, stream_sample_t **inputs, stream_sample_t **buf
 	}
 
 #if LOG_WAVE
-	fwrite(datap[0], length*sizeof(QSOUND_SAMPLE), 1, chip->fpRawDataL);
-	fwrite(datap[1], length*sizeof(QSOUND_SAMPLE), 1, chip->fpRawDataR);
+	fwrite(datap[0], length * sizeof(QSOUND_SAMPLE), 1, chip->fpRawDataL);
+	fwrite(datap[1], length * sizeof(QSOUND_SAMPLE), 1, chip->fpRawDataR);
 #endif
 }
 
@@ -448,96 +420,84 @@ void qsound_update( void *param, stream_sample_t **inputs, stream_sample_t **buf
  * QSound Sample Mixer (Slow)
  * Miguel Angel Horna mahorna@teleline.es
  */
-void calcula_mix(struct qsound_info *chip, int channel)
+void calcula_mix(struct qsound_info* chip, int channel)
 {
-	int factl,factr;
-	struct QSOUND_CHANNEL *pC=&chip->channel[channel];
-	int vol=pC->vol>>5;
-	int pan=((pC->pan&0xFF)-0x10)<<3;
-	pC->mixl=vol;
-	pC->mixr=vol;
-	factr=pan;
-	factl=255-factr;
-	pC->mixl=(pC->mixl * factl)>>8;
-	pC->mixr=(pC->mixr * factr)>>8;
+	int factl, factr;
+	struct QSOUND_CHANNEL* pC = &chip->channel[channel];
+	int vol = pC->vol >> 5;
+	int pan = ((pC->pan & 0xFF) - 0x10) << 3;
+	pC->mixl = vol;
+	pC->mixr = vol;
+	factr = pan;
+	factl = 255 - factr;
+	pC->mixl = (pC->mixl * factl) >> 8;
+	pC->mixr = (pC->mixr * factr) >> 8;
 #if QSOUND_8BIT_SAMPLES
-	pC->mixl<<=8;
-	pC->mixr<<=8;
+	pC->mixl <<= 8;
+	pC->mixr <<= 8;
 #endif
 }
 
-void qsound_update(void *param,void **buffer,int length)
+void qsound_update(void* param, void** buffer, int length)
 {
-	struct qsound_info *chip = param;
-	int i,j;
-	QSOUND_SAMPLE *bufL,*bufR, sample;
-	struct QSOUND_CHANNEL *pC=chip->channel;
+	struct qsound_info* chip = param;
+	int i, j;
+	QSOUND_SAMPLE* bufL, * bufR, sample;
+	struct QSOUND_CHANNEL* pC = chip->channel;
 
-	memset( buffer[0], 0x00, length * sizeof(QSOUND_SAMPLE) );
-	memset( buffer[1], 0x00, length * sizeof(QSOUND_SAMPLE) );
+	memset(buffer[0], 0x00, length * sizeof(QSOUND_SAMPLE));
+	memset(buffer[1], 0x00, length * sizeof(QSOUND_SAMPLE));
 
-	for(j=0;j<QSOUND_CHANNELS;++j)
-	{
-		  bufL=(QSOUND_SAMPLE *) buffer[0];
-		  bufR=(QSOUND_SAMPLE *) buffer[1];
-		  if(pC->key)
-		  {
-				for(i=0;i<length;++i)
-				{
-						   int pos=pC->cursor>>8;
-						   if(pos!=pC->lpos)	/*next sample*/
-						   {
-								sample=pC->buffer[pos];
-								pC->lastsaml=(sample*pC->mixl)>>8;
-								pC->lastsamr=(sample*pC->mixr)>>8;
-								pC->lpos=pos;
-						   }
-						   (*bufL++)+=pC->lastsaml;
-						   (*bufR++)+=pC->lastsamr;
-						   pC->cursor+=pC->factor;
-						   if(pC->loop && (pC->cursor>>8) > pC->end)
-						   {
-								 pC->cursor=(pC->end-pC->loop)<<8;
-						   }
-						   else if((pC->cursor>>8) > pC->end)
-								   pC->key=0;
-				 }
-		  }
-		  pC++;
-	 }
+	for (j = 0; j < QSOUND_CHANNELS; ++j) {
+		bufL = (QSOUND_SAMPLE*)buffer[0];
+		bufR = (QSOUND_SAMPLE*)buffer[1];
+		if (pC->key) {
+			for (i = 0; i < length; ++i) {
+				int pos = pC->cursor >> 8;
+				if (pos != pC->lpos) { /*next sample*/
+					sample = pC->buffer[pos];
+					pC->lastsaml = (sample * pC->mixl) >> 8;
+					pC->lastsamr = (sample * pC->mixr) >> 8;
+					pC->lpos = pos;
+				}
+				(*bufL++) += pC->lastsaml;
+				(*bufR++) += pC->lastsamr;
+				pC->cursor += pC->factor;
+				if (pC->loop && (pC->cursor >> 8) > pC->end) {
+					pC->cursor = (pC->end - pC->loop) << 8;
+				} else if ((pC->cursor >> 8) > pC->end)
+					pC->key = 0;
+			}
+		}
+		pC++;
+	}
 }
 #endif
 
-
-
-
-static void qsound_set_info(void *token, UINT32 state, sndinfo *info)
+static void qsound_set_info(void* token, UINT32 state, sndinfo* info)
 {
-	switch (state)
-	{
-		/* no parameters to set */
+	switch (state) {
+	/* no parameters to set */
 	}
 }
 
-
-void qsound_get_info(void *token, UINT32 state, sndinfo *info)
+void qsound_get_info(void* token, UINT32 state, sndinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case SNDINFO_PTR_SET_INFO:						info->set_info = qsound_set_info;		break;
-		case SNDINFO_PTR_START:							info->start = qsound_start;				break;
-		case SNDINFO_PTR_STOP:							/* Nothing */							break;
-		case SNDINFO_PTR_RESET:							/* Nothing */							break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case SNDINFO_PTR_SET_INFO :                                              info->set_info = qsound_set_info; break;
+	case SNDINFO_PTR_START :                                                 info->start = qsound_start; break;
+	case SNDINFO_PTR_STOP : /* Nothing */ break;
+	case SNDINFO_PTR_RESET : /* Nothing */ break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case SNDINFO_STR_NAME:							info->s = "Q-Sound";					break;
-		case SNDINFO_STR_CORE_FAMILY:					info->s = "Capcom custom";				break;
-		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;
-		case SNDINFO_STR_CORE_FILE:						info->s = __FILE__;						break;
-		case SNDINFO_STR_CORE_CREDITS:					info->s = "Copyright (c) 2004, The MAME Team"; break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case SNDINFO_STR_NAME :                                                  info->s = "Q-Sound"; break;
+	case SNDINFO_STR_CORE_FAMILY :                                   info->s = "Capcom custom"; break;
+	case SNDINFO_STR_CORE_VERSION :                                  info->s = "1.0"; break;
+	case SNDINFO_STR_CORE_FILE :                                             info->s = __FILE__; break;
+	case SNDINFO_STR_CORE_CREDITS :                                  info->s = "Copyright (c) 2004, The MAME Team"; break;
 	}
 }
 

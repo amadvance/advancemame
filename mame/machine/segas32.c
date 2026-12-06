@@ -7,26 +7,25 @@
 #include "driver.h"
 #include "segas32.h"
 
-
 #define xxxx 0x00
 
 const unsigned char ga2_v25_opcode_table[256] = {
-     xxxx,xxxx,0xEA,xxxx,xxxx,0x8B,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,
-     xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,0xFA,
-     xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,0x49,xxxx,xxxx,xxxx,
-     xxxx,xxxx,xxxx,xxxx,xxxx,0xE8,xxxx,xxxx,0x75,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,
-     xxxx,xxxx,xxxx,xxxx,0x8D,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,0xBF,xxxx,0x88,xxxx,
-     xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,
-     xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,
-     xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,0xBC,
-     xxxx,xxxx,xxxx,0x8A,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,0x83,xxxx,xxxx,xxxx,xxxx,xxxx,
-     xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,0xB8,0x26,xxxx,
-     xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,0xEB,
-     xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,0xB2,xxxx,xxxx,xxxx,xxxx,
-     xxxx,xxxx,xxxx,0xC3,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,
-     xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,0xB9,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,
-     xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,
-     xxxx,xxxx,0x8E,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,xxxx,0xBE,xxxx,xxxx,xxxx,xxxx
+	xxxx, xxxx, 0xEA, xxxx, xxxx, 0x8B, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx,
+	xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, 0xFA,
+	xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, 0x49, xxxx, xxxx, xxxx,
+	xxxx, xxxx, xxxx, xxxx, xxxx, 0xE8, xxxx, xxxx, 0x75, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx,
+	xxxx, xxxx, xxxx, xxxx, 0x8D, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, 0xBF, xxxx, 0x88, xxxx,
+	xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx,
+	xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx,
+	xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, 0xBC,
+	xxxx, xxxx, xxxx, 0x8A, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, 0x83, xxxx, xxxx, xxxx, xxxx, xxxx,
+	xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, 0xB8, 0x26, xxxx,
+	xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, 0xEB,
+	xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, 0xB2, xxxx, xxxx, xxxx, xxxx,
+	xxxx, xxxx, xxxx, 0xC3, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx,
+	xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, 0xB9, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx,
+	xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx,
+	xxxx, xxxx, 0x8E, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, xxxx, 0xBE, xxxx, xxxx, xxxx, xxxx
 };
 
 #undef xxxx
@@ -34,7 +33,7 @@ const unsigned char ga2_v25_opcode_table[256] = {
 void nec_v25_cpu_decrypt(void)
 {
 	int i;
-	unsigned char *rom = memory_region(REGION_CPU3);
+	unsigned char* rom = memory_region(REGION_CPU3);
 	UINT8* decrypted = auto_malloc(0x100000);
 	UINT8* temp = malloc(0x100000);
 
@@ -44,8 +43,7 @@ void nec_v25_cpu_decrypt(void)
 	/* make copy of ROM so original can be overwritten */
 	memcpy(temp, rom, 0x10000);
 
-	for(i = 0; i < 0x10000; i++)
-	{
+	for (i = 0; i < 0x10000; i++) {
 		int j = BITSWAP16(i, 14, 11, 15, 12, 13, 4, 3, 7, 5, 10, 2, 8, 9, 6, 1, 0);
 
 		/* normal ROM data with address swap undone */
@@ -55,8 +53,8 @@ void nec_v25_cpu_decrypt(void)
 		decrypted[i] = ga2_v25_opcode_table[ temp[j] ];
 	}
 
-	memcpy(rom+0xf0000, rom, 0x10000);
-	memcpy(decrypted+0xf0000, decrypted, 0x10000);
+	memcpy(rom + 0xf0000, rom, 0x10000);
+	memcpy(decrypted + 0xf0000, decrypted, 0x10000);
 
 	free(temp);
 }
@@ -66,28 +64,24 @@ void decrypt_ga2_protrom(void)
 	nec_v25_cpu_decrypt();
 }
 
-
-WRITE16_HANDLER( ga2_dpram_w )
+WRITE16_HANDLER(ga2_dpram_w)
 {
 	/* does it ever actually write.. */
 }
 
-READ16_HANDLER( ga2_dpram_r )
+READ16_HANDLER(ga2_dpram_r)
 {
-	return (ga2_dpram[offset])|(ga2_dpram[offset+1]<<8);
+	return (ga2_dpram[offset]) | (ga2_dpram[offset + 1] << 8);
 }
-
-
-
 
 /*
  * This code duplicates the actions of the protection device used in SegaSonic
  * arcade revision C, allowing the game to run correctly.
  */
-#define CLEARED_LEVELS			0xE5C4
-#define CURRENT_LEVEL			0xF06E
-#define CURRENT_LEVEL_STATUS		0xF0BC
-#define LEVEL_ORDER_ARRAY		0x263A
+#define CLEARED_LEVELS 0xE5C4
+#define CURRENT_LEVEL 0xF06E
+#define CURRENT_LEVEL_STATUS 0xF0BC
+#define LEVEL_ORDER_ARRAY 0x263A
 
 WRITE16_HANDLER(sonic_level_load_protection)
 {
@@ -96,23 +90,18 @@ WRITE16_HANDLER(sonic_level_load_protection)
 	system32_workram[CLEARED_LEVELS / 2] = (data & ~mem_mask) | (system32_workram[CLEARED_LEVELS / 2] & mem_mask);
 
 /* Refresh current level */
-		if (system32_workram[CLEARED_LEVELS / 2] == 0)
-		{
-			level = 0x0007;
-		}
-		else
-		{
-			level =  *((memory_region(REGION_CPU1) + LEVEL_ORDER_ARRAY) + (system32_workram[CLEARED_LEVELS / 2] * 2) - 1);
-			level |= *((memory_region(REGION_CPU1) + LEVEL_ORDER_ARRAY) + (system32_workram[CLEARED_LEVELS / 2] * 2) - 2) << 8;
-		}
-		system32_workram[CURRENT_LEVEL / 2] = level;
+	if (system32_workram[CLEARED_LEVELS / 2] == 0) {
+		level = 0x0007;
+	} else {
+		level = *((memory_region(REGION_CPU1) + LEVEL_ORDER_ARRAY) + (system32_workram[CLEARED_LEVELS / 2] * 2) - 1);
+		level |= *((memory_region(REGION_CPU1) + LEVEL_ORDER_ARRAY) + (system32_workram[CLEARED_LEVELS / 2] * 2) - 2) << 8;
+	}
+	system32_workram[CURRENT_LEVEL / 2] = level;
 
 /* Reset level status */
-		system32_workram[CURRENT_LEVEL_STATUS / 2] = 0x0000;
-		system32_workram[(CURRENT_LEVEL_STATUS + 2) / 2] = 0x0000;
+	system32_workram[CURRENT_LEVEL_STATUS / 2] = 0x0000;
+	system32_workram[(CURRENT_LEVEL_STATUS + 2) / 2] = 0x0000;
 }
-
-
 
 /**
  * The protection board on many system32 games has full dma/bus access
@@ -120,62 +109,59 @@ WRITE16_HANDLER(sonic_level_load_protection)
  */
 READ16_HANDLER(brival_protection_r)
 {
-	if (!mem_mask)	/* only trap on word-wide reads */
-	{
-		switch (offset)
-		{
-			case 0:
-			case 2:
-			case 3:
-				return 0;
-				break;
+	if (!mem_mask) { /* only trap on word-wide reads */
+		switch (offset) {
+		case 0 :
+		case 2 :
+		case 3 :
+			return 0;
+			break;
 		}
 	}
 
-	return system32_workram[0xba00/2 + offset];
+	return system32_workram[0xba00 / 2 + offset];
 }
 
 WRITE16_HANDLER(brival_protection_w)
 {
 	static const int protAddress[6][2] =
 	{
-		{ 0x109517, 0x00/2 },
-		{ 0x109597, 0x10/2 },
-		{ 0x109597, 0x20/2 },
-		{ 0x109597, 0x30/2 },
-		{ 0x109597, 0x40/2 },
-		{ 0x109617, 0x50/2 },
+		{ 0x109517, 0x00 / 2 },
+		{ 0x109597, 0x10 / 2 },
+		{ 0x109597, 0x20 / 2 },
+		{ 0x109597, 0x30 / 2 },
+		{ 0x109597, 0x40 / 2 },
+		{ 0x109617, 0x50 / 2 },
 	};
 	char ret[32];
 	int curProtType;
-	unsigned char *ROM = memory_region(REGION_CPU1);
+	unsigned char* ROM = memory_region(REGION_CPU1);
 
-	switch (offset)
-	{
-		case 0x800/2:
-			curProtType = 0;
-			break;
-		case 0x802/2:
-			curProtType = 1;
-			break;
-		case 0x804/2:
-			curProtType = 2;
-			break;
-		case 0x806/2:
-			curProtType = 3;
-			break;
-		case 0x808/2:
-			curProtType = 4;
-			break;
-		case 0x80a/2:
-			curProtType = 5;
-			break;
-		default:
-			if (offset >= 0xa00/2 && offset < 0xc00/2)
-				return;
-			logerror("brival_protection_w: UNKNOWN WRITE: offset %x value %x\n", offset, data);
+	switch (offset) {
+	case 0x800 / 2 :
+		curProtType = 0;
+		break;
+	case 0x802 / 2 :
+		curProtType = 1;
+		break;
+	case 0x804 / 2 :
+		curProtType = 2;
+		break;
+	case 0x806 / 2 :
+		curProtType = 3;
+		break;
+	case 0x808 / 2 :
+		curProtType = 4;
+		break;
+	case 0x80a / 2 :
+		curProtType = 5;
+		break;
+	default :
+		if (offset >= 0xa00 / 2 && offset < 0xc00 / 2)
 			return;
-			break;
+		logerror("brival_protection_w: UNKNOWN WRITE: offset %x value %x\n", offset, data);
+		return;
+		break;
 	}
 
 	memcpy(ret, &ROM[protAddress[curProtType][0]], 16);
@@ -184,51 +170,41 @@ WRITE16_HANDLER(brival_protection_w)
 	memcpy(&system32_protram[protAddress[curProtType][1]], ret, 16);
 }
 
-
 void darkedge_fd1149_vblank(void)
 {
 	program_write_word(0x20f072, 0);
 	program_write_word(0x20f082, 0);
 
-	if( program_read_byte(0x20a12c) != 0 )
-	{
-		program_write_byte(0x20a12c, program_read_byte(0x20a12c)-1 );
+	if (program_read_byte(0x20a12c) != 0) {
+		program_write_byte(0x20a12c, program_read_byte(0x20a12c) - 1);
 
-		if( program_read_byte(0x20a12c) == 0 )
+		if (program_read_byte(0x20a12c) == 0)
 			program_write_byte(0x20a12e, 1);
 	}
 }
 
-
-WRITE16_HANDLER( darkedge_protection_w )
+WRITE16_HANDLER(darkedge_protection_w)
 {
 	logerror("%06x:darkedge_prot_w(%06X) = %04X & %04X\n",
-		activecpu_get_pc(), 0xa00000 + 2*offset, data, mem_mask ^ 0xffff);
+		activecpu_get_pc(), 0xa00000 + 2 * offset, data, mem_mask ^ 0xffff);
 }
 
-
-READ16_HANDLER( darkedge_protection_r )
+READ16_HANDLER(darkedge_protection_r)
 {
 	logerror("%06x:darkedge_prot_r(%06X) & %04X\n",
-		activecpu_get_pc(), 0xa00000 + 2*offset, mem_mask ^ 0xffff);
+		activecpu_get_pc(), 0xa00000 + 2 * offset, mem_mask ^ 0xffff);
 	return 0xffff;
 }
 
-
-
-WRITE16_HANDLER( dbzvrvs_protection_w )
+WRITE16_HANDLER(dbzvrvs_protection_w)
 {
-	program_write_word( 0x2080c8, program_read_word( 0x200044 ) );
+	program_write_word(0x2080c8, program_read_word(0x200044));
 }
 
-
-READ16_HANDLER( dbzvrvs_protection_r )
+READ16_HANDLER(dbzvrvs_protection_r)
 {
 	return 0xffff;
 }
-
-
-
 
 /**
  * Protection ram is 8-bits wide and only occupies every other address
@@ -238,15 +214,12 @@ READ16_HANDLER(arabfgt_protection_r)
 	int PC = activecpu_get_pc();
 	int cmpVal;
 
-	if (PC == 0xfe0325 || PC == 0xfe01e5 || PC == 0xfe035e || PC == 0xfe03cc)
-	{
+	if (PC == 0xfe0325 || PC == 0xfe01e5 || PC == 0xfe035e || PC == 0xfe03cc) {
 		cmpVal = activecpu_get_reg(1);
 
 		/* R0 always contains the value the protection is supposed to return (!) */
 		return cmpVal;
-	}
-	else
-	{
+	} else {
 		ui_popup("UNKONWN ARF PROTECTION READ PC=%x\n", PC);
 	}
 
@@ -259,32 +232,31 @@ WRITE16_HANDLER(arabfgt_protection_w)
 
 READ16_HANDLER(arf_wakeup_protection_r)
 {
-	static const char *prot =
+	static const char* prot =
 		"wake up! ARF!                                   ";
 	return prot[offset];
 }
 
-WRITE16_HANDLER( jleague_protection_w )
-		{
-	COMBINE_DATA( &system32_workram[0xf700/2 + offset ] );
+WRITE16_HANDLER(jleague_protection_w)
+{
+	COMBINE_DATA(&system32_workram[0xf700 / 2 + offset ]);
 
-	switch( offset )
-	{
-		/*
+	switch (offset) {
+	/*
 		 * Map team browser selection to opponent browser selection
 		 * using same lookup table that V60 uses for sound sample mapping.
 		 */
-		case 0:
-			program_write_byte( 0x20f708, program_read_word( 0x7bbc0 + data*2 ) );
-			break;
+	case 0 :
+		program_write_byte(0x20f708, program_read_word(0x7bbc0 + data * 2));
+		break;
 
-		/* move on to team browser */
-		case 4/2:
-			program_write_byte( 0x200016, data & 0xff );
-			break;
+	/* move on to team browser */
+	case 4 / 2 :
+		program_write_byte(0x200016, data & 0xff);
+		break;
 
-		default:
-			break;
+	default :
+		break;
 	}
 }
 
@@ -303,38 +275,36 @@ WRITE16_HANDLER( jleague_protection_w )
  * 99.99% of the dsp code is unused because the V60 ROM is hardcoded as part of a twin set,
  * maybe the standalone board was for dev only? nop the 3 bytes at 0x06023A for standalone. (centred intro text)
  */
-static UINT16 arescue_dsp_io[6] = {0,0,0,0,0,0};
+static UINT16 arescue_dsp_io[6] = { 0, 0, 0, 0, 0, 0 };
 
-READ16_HANDLER( arescue_dsp_r )
+READ16_HANDLER(arescue_dsp_r)
 {
-	if( offset == 4/2 )
-	{
-		switch( arescue_dsp_io[0] )
-		{
-			case 0:
-			case 1:
-			case 2:
-				break;
+	if (offset == 4 / 2) {
+		switch (arescue_dsp_io[0]) {
+		case 0 :
+		case 1 :
+		case 2 :
+			break;
 
-			case 3:
-				arescue_dsp_io[0] = 0x8000;
-				arescue_dsp_io[2/2] = 0x0001;
-				break;
+		case 3 :
+			arescue_dsp_io[0] = 0x8000;
+			arescue_dsp_io[2 / 2] = 0x0001;
+			break;
 
-			case 6:
-				arescue_dsp_io[0] = 4 * arescue_dsp_io[2/2];
-				break;
+		case 6 :
+			arescue_dsp_io[0] = 4 * arescue_dsp_io[2 / 2];
+			break;
 
-			default:
-				logerror("Unhandled DSP cmd %04x (%04x).\n", arescue_dsp_io[0], arescue_dsp_io[1] );
-				break;
+		default :
+			logerror("Unhandled DSP cmd %04x (%04x).\n", arescue_dsp_io[0], arescue_dsp_io[1]);
+			break;
 		}
 	}
 
 	return arescue_dsp_io[offset];
 }
 
-WRITE16_HANDLER( arescue_dsp_w )
+WRITE16_HANDLER(arescue_dsp_w)
 {
 	COMBINE_DATA(&arescue_dsp_io[offset]);
 }

@@ -6,34 +6,31 @@
 
 #include "driver.h"
 
-
-unsigned char *thepit_attributesram;
+unsigned char* thepit_attributesram;
 
 static int graphics_bank = 0;
 
 static rectangle spritevisiblearea =
 {
-	2*8+1, 32*8-1,
-	2*8, 30*8-1
+	2 * 8 + 1, 32 * 8 - 1,
+	2 * 8, 30 * 8 - 1
 };
 static rectangle spritevisibleareaflipx =
 {
-	0*8, 30*8-2,
-	2*8, 30*8-1
+	0 * 8, 30 * 8 - 2,
+	2 * 8, 30 * 8 - 1
 };
-
 
 static rectangle desertdn_spritevisiblearea =
 {
-	0*8+1, 24*8-1,
-	2*8, 30*8-1
+	0 * 8 + 1, 24 * 8 - 1,
+	2 * 8, 30 * 8 - 1
 };
 static rectangle desertdn_spritevisibleareaflip =
 {
-	8*8, 32*8-2,
-	2*8, 30*8-1
+	8 * 8, 32 * 8 - 2,
+	2 * 8, 30 * 8 - 1
 };
-
 
 /**
  * Convert the color PROMs into a more useable format.
@@ -47,26 +44,21 @@ static rectangle desertdn_spritevisibleareaflip =
  *       -- 470 ohm resistor  -- RED
  * bit 0 -- 1  kohm resistor  -- RED
  */
-PALETTE_INIT( thepit )
+PALETTE_INIT(thepit)
 {
 	int i;
 
-
-
 	/* first of all, allocate primary colors for the background and foreground */
 	/* this is wrong, but I don't know where to pick the colors from */
-	for (i = 0;i < 8;i++)
-	{
+	for (i = 0; i < 8; i++) {
 		int r = 0xff * ((i >> 2) & 1);
 		int g = 0xff * ((i >> 1) & 1);
 		int b = 0xff * ((i >> 0) & 1);
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 	}
 
-	for (i = 0;i < Machine->drv->total_colors-8;i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
-
+	for (i = 0; i < Machine->drv->total_colors - 8; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		bit0 = (color_prom[i] >> 0) & 0x01;
 		bit1 = (color_prom[i] >> 1) & 0x01;
@@ -80,144 +72,117 @@ PALETTE_INIT( thepit )
 		bit1 = (color_prom[i] >> 6) & 0x01;
 		bit2 = (color_prom[i] >> 7) & 0x01;
 		b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
-		palette_set_color(i+8,r,g,b);
+		palette_set_color(i + 8, r, g, b);
 	}
 
-	for (i = 0;i < Machine->drv->color_table_len;i++)
-	{
+	for (i = 0; i < Machine->drv->color_table_len; i++) {
 		colortable[i] = i + 8;
 	}
 }
 
-
 /**
  * Super Mouse has 5 bits per gun for red and green and 4 bits for blue.
  */
-PALETTE_INIT( suprmous )
+PALETTE_INIT(suprmous)
 {
 	int i;
 
-
-
 	/* first of all, allocate primary colors for the background and foreground */
 	/* this is wrong, but I don't know where to pick the colors from */
-	for (i = 0;i < 8;i++)
-	{
+	for (i = 0; i < 8; i++) {
 		int r = 0xff * ((i >> 2) & 1);
 		int g = 0xff * ((i >> 1) & 1);
 		int b = 0xff * ((i >> 0) & 1);
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 	}
 
-	for (i = 0;i < Machine->drv->total_colors-8;i++)
-	{
-		int r,g,b;
+	for (i = 0; i < Machine->drv->total_colors - 8; i++) {
+		int r, g, b;
 
-		b = BITSWAP8(color_prom[i],0,1,2,3,4,5,6,7);
-		g = BITSWAP8(color_prom[i+0x20],0,1,2,3,4,5,6,7);
+		b = BITSWAP8(color_prom[i], 0, 1, 2, 3, 4, 5, 6, 7);
+		g = BITSWAP8(color_prom[i + 0x20], 0, 1, 2, 3, 4, 5, 6, 7);
 		r = ((b >> 5) & 7) << 2 | ((g >> 6) & 3);
 
 		r = ((r & 0x1f) << 3) | ((r & 0x1f) >> 2);
 		g = ((g & 0x1f) << 3) | ((g & 0x1f) >> 2);
 		b = (b & 0x0f) * 0x11;
-		palette_set_color(i+8,r,g,b);
+		palette_set_color(i + 8, r, g, b);
 	}
 
-	for (i = 0;i < Machine->drv->color_table_len;i++)
-	{
+	for (i = 0; i < Machine->drv->color_table_len; i++) {
 		colortable[i] = i + 8;
 	}
 }
 
-
-WRITE8_HANDLER( thepit_attributes_w )
+WRITE8_HANDLER(thepit_attributes_w)
 {
-	if ((offset & 1) && thepit_attributesram[offset] != data)
-	{
+	if ((offset & 1) && thepit_attributesram[offset] != data) {
 		int i;
 
-
-		for (i = offset / 2;i < videoram_size;i += 32)
+		for (i = offset / 2; i < videoram_size; i += 32)
 			dirtybuffer[i] = 1;
 	}
 
 	thepit_attributesram[offset] = data;
 }
 
-
-WRITE8_HANDLER( intrepid_graphics_bank_select_w )
+WRITE8_HANDLER(intrepid_graphics_bank_select_w)
 {
 	set_vh_global_attribute(&graphics_bank, (data & 1) << 1);
 }
 
-
-READ8_HANDLER( thepit_input_port_0_r )
+READ8_HANDLER(thepit_input_port_0_r)
 {
 	/*
 	 * Read either the real or the fake input ports depending on the
 	 * horizontal flip switch. (This is how the real PCB does it)
 	 */
-	if (flip_screen_x)
-	{
+	if (flip_screen_x) {
 		return input_port_3_r(offset);
-	}
-	else
-	{
+	} else {
 		return input_port_0_r(offset);
 	}
 }
 
-
-WRITE8_HANDLER( thepit_sound_enable_w )
+WRITE8_HANDLER(thepit_sound_enable_w)
 {
 	sound_global_enable(data);
 }
-
 
 /**
  * Draw the game screen in the given mame_bitmap.
  * Do NOT call osd_update_display() from this function, it will be called by
  * the main emulation engine.
  */
-static void drawtiles(mame_bitmap *bitmap,int priority)
+static void drawtiles(mame_bitmap* bitmap, int priority)
 {
-	int offs,spacechar=0;
+	int offs, spacechar = 0;
 
-
-	if (priority == 1)
-	{
+	if (priority == 1) {
 		/* find the space character */
 		while (Machine->gfx[0]->pen_usage[spacechar] & ~1) spacechar++;
 	}
 
-
 	/* for every character in the Video RAM, check if it has been modified */
 	/* since last time and update it accordingly. */
-	for (offs = videoram_size - 1;offs >= 0;offs--)
-	{
+	for (offs = videoram_size - 1; offs >= 0; offs--) {
 		int bgcolor;
-
 
 		bgcolor = (colorram[offs] & 0x70) >> 4;
 
 		if ((priority == 0 && dirtybuffer[offs]) ||
-				(priority == 1 && bgcolor != 0 && (colorram[offs] & 0x80) == 0))
-		{
-			int sx,sy,code,bank,color;
-
+			(priority == 1 && bgcolor != 0 && (colorram[offs] & 0x80) == 0)) {
+			int sx, sy, code, bank, color;
 
 			dirtybuffer[offs] = 0;
 
 			sx = (offs % 32);
-			sy = 8*(offs / 32);
+			sy = 8 * (offs / 32);
 
-			if (priority == 0)
-			{
+			if (priority == 0) {
 				code = videoram[offs];
 				bank = graphics_bank;
-			}
-			else
-			{
+			} else {
 				code = spacechar;
 				bank = 0;
 
@@ -231,136 +196,119 @@ static void drawtiles(mame_bitmap *bitmap,int priority)
 
 			/* set up the background color */
 			Machine->gfx[bank]->
-					colortable[color * Machine->gfx[bank]->color_granularity] =
-					Machine->pens[bgcolor];
+			colortable[color * Machine->gfx[bank]->color_granularity] =
+				Machine->pens[bgcolor];
 
-			drawgfx(priority == 0 ? tmpbitmap : bitmap,Machine->gfx[bank],
-					code,
-					color,
-					flip_screen_x,flip_screen_y,
-					8*sx,sy,
-					0,TRANSPARENCY_NONE,0);
+			drawgfx(priority == 0 ? tmpbitmap : bitmap, Machine->gfx[bank],
+				code,
+				color,
+				flip_screen_x, flip_screen_y,
+				8 * sx, sy,
+				0, TRANSPARENCY_NONE, 0);
 		}
 	}
 
-
 	/* copy the temporary bitmap to the screen */
-	if (priority == 0)
-	{
+	if (priority == 0) {
 		int i, scroll[32];
 
-		if (flip_screen_x)
-		{
-			for (i = 0;i < 32;i++)
-			{
-				scroll[31-i] = -thepit_attributesram[2 * i];
-				if (flip_screen_y) scroll[31-i] = -scroll[31-i];
+		if (flip_screen_x) {
+			for (i = 0; i < 32; i++) {
+				scroll[31 - i] = -thepit_attributesram[2 * i];
+				if (flip_screen_y) scroll[31 - i] = -scroll[31 - i];
 			}
-		}
-		else
-		{
-			for (i = 0;i < 32;i++)
-			{
+		} else {
+			for (i = 0; i < 32; i++) {
 				scroll[i] = -thepit_attributesram[2 * i];
 				if (flip_screen_y) scroll[i] = -scroll[i];
 			}
 		}
 
-		copyscrollbitmap(bitmap,tmpbitmap,0,0,32,scroll,&Machine->visible_area,TRANSPARENCY_NONE,0);
+		copyscrollbitmap(bitmap, tmpbitmap, 0, 0, 32, scroll, &Machine->visible_area, TRANSPARENCY_NONE, 0);
 	}
 }
 
-static void drawsprites(mame_bitmap *bitmap,int priority,const rectangle *clip)
+static void drawsprites(mame_bitmap* bitmap, int priority, const rectangle* clip)
 {
 	int offs;
 
-
 	/* draw low priority sprites */
-	for (offs = spriteram_size - 4;offs >= 0;offs -= 4)
-	{
-		if (((spriteram[offs + 2] & 0x08) >> 3) == priority)
-		{
-			int sx,sy,flipx,flipy;
-
+	for (offs = spriteram_size - 4; offs >= 0; offs -= 4) {
+		if (((spriteram[offs + 2] & 0x08) >> 3) == priority) {
+			int sx, sy, flipx, flipy;
 
 			if (spriteram[offs + 0] == 0 ||
-				spriteram[offs + 3] == 0)
-			{
+				spriteram[offs + 3] == 0) {
 				continue;
 			}
 
-			sx = (spriteram[offs+3] + 1) & 0xff;
+			sx = (spriteram[offs + 3] + 1) & 0xff;
 			sy = 240 - spriteram[offs];
 
 			flipx = spriteram[offs + 1] & 0x40;
 			flipy = spriteram[offs + 1] & 0x80;
 
-			if (flip_screen_x)
-			{
+			if (flip_screen_x) {
 				sx = 242 - sx;
 				flipx = !flipx;
 			}
 
-			if (flip_screen_y)
-			{
+			if (flip_screen_y) {
 				sy = 240 - sy;
 				flipy = !flipy;
 			}
 
 			/* Sprites 0-3 are drawn one pixel to the left */
-			if (offs <= 3*4) sy++;
+			if (offs <= 3 * 4) sy++;
 
-			drawgfx(bitmap,Machine->gfx[graphics_bank | 1],
-					spriteram[offs + 1] & 0x3f,
-					spriteram[offs + 2] & 0x07,
-					flipx,flipy,
-					sx,sy,
-					clip,TRANSPARENCY_PEN,0);
+			drawgfx(bitmap, Machine->gfx[graphics_bank | 1],
+				spriteram[offs + 1] & 0x3f,
+				spriteram[offs + 2] & 0x07,
+				flipx, flipy,
+				sx, sy,
+				clip, TRANSPARENCY_PEN, 0);
 		}
 	}
 }
 
-
-VIDEO_UPDATE( thepit )
+VIDEO_UPDATE(thepit)
 {
-	const rectangle *clip = flip_screen_x ? &spritevisibleareaflipx : &spritevisiblearea;
+	const rectangle* clip = flip_screen_x ? &spritevisibleareaflipx : &spritevisiblearea;
 
-	if (get_vh_global_attribute_changed())
-	{
+	if (get_vh_global_attribute_changed()) {
 		memset(dirtybuffer, 1, videoram_size);
 	}
 
-
 	/* low priority tiles */
-	drawtiles(bitmap,0);
+	drawtiles(bitmap, 0);
 
 	/* low priority sprites */
-	drawsprites(bitmap,0,clip);
+	drawsprites(bitmap, 0, clip);
 
 	/* high priority tiles */
-	drawtiles(bitmap,1);
+	drawtiles(bitmap, 1);
 
 	/* high priority sprites */
-	drawsprites(bitmap,1,clip);
+	drawsprites(bitmap, 1, clip);
 }
 
-
-VIDEO_UPDATE( desertdn )
+VIDEO_UPDATE(desertdn)
 {
-	const rectangle *clip = flip_screen_y ? &desertdn_spritevisibleareaflip : &desertdn_spritevisiblearea;
+	const rectangle* clip = flip_screen_y ? &desertdn_spritevisibleareaflip : &desertdn_spritevisiblearea;
 
 	/* tiles always use the first graphics bank, sprites always the second */
 	graphics_bank = 0;
-	drawtiles(bitmap,0);
+	drawtiles(bitmap, 0);
 
 	graphics_bank = 2;
-	drawsprites(bitmap,0,clip);
+	drawsprites(bitmap, 0, clip);
 
 	graphics_bank = 0;
-	drawtiles(bitmap,1);
+	drawtiles(bitmap, 1);
 
 	graphics_bank = 2;
-	drawsprites(bitmap,1,clip);
+	drawsprites(bitmap, 1, clip);
 
 	graphics_bank = 0;
 }
+

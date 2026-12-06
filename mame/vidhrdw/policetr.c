@@ -8,13 +8,11 @@
 #include "cpu/mips/r3000.h"
 #include "policetr.h"
 
-
 /* constants */
-#define SRCBITMAP_WIDTH		4096
+#define SRCBITMAP_WIDTH 4096
 
-#define DSTBITMAP_WIDTH		512
-#define DSTBITMAP_HEIGHT	256
-
+#define DSTBITMAP_WIDTH 512
+#define DSTBITMAP_HEIGHT 256
 
 /* local variables */
 static UINT32 palette_offset;
@@ -22,8 +20,8 @@ static UINT8 palette_index;
 static UINT8 palette_data[3];
 
 static rectangle render_clip;
-static UINT8 *srcbitmap;
-static UINT8 *dstbitmap;
+static UINT8* srcbitmap;
+static UINT8* dstbitmap;
 
 static UINT16 src_xoffs, src_yoffs;
 static UINT16 dst_xoffs, dst_yoffs;
@@ -31,9 +29,7 @@ static UINT8 video_latch;
 
 static UINT32 srcbitmap_height_mask;
 
-
-
-VIDEO_START( policetr )
+VIDEO_START(policetr)
 {
 	/* the source bitmap is in ROM */
 	srcbitmap = memory_region(REGION_GFX1);
@@ -47,17 +43,14 @@ VIDEO_START( policetr )
 	return 0;
 }
 
-
-
 static void render_display_list(offs_t offset)
 {
 	/* mask against the R3000 address space */
 	offset &= 0x1fffffff;
 
 	/* loop over all items */
-	while (offset != 0x1fffffff)
-	{
-		UINT32 *entry = &policetr_rambase[offset / 4];
+	while (offset != 0x1fffffff) {
+		UINT32* entry = &policetr_rambase[offset / 4];
 		UINT32 srcx = entry[0] & 0xfffffff;
 		UINT32 srcy = entry[1] & ((srcbitmap_height_mask << 16) | 0xffff);
 		UINT32 srcxstep = entry[2];
@@ -72,8 +65,7 @@ static void render_display_list(offs_t offset)
 		int x, y;
 
 		/* apply X clipping */
-		if (dstx < render_clip.min_x)
-		{
+		if (dstx < render_clip.min_x) {
 			srcx += srcxstep * (render_clip.min_x - dstx);
 			dstw -= render_clip.min_x - dstx;
 			dstx = render_clip.min_x;
@@ -82,8 +74,7 @@ static void render_display_list(offs_t offset)
 			dstw = render_clip.max_x - dstx + 1;
 
 		/* apply Y clipping */
-		if (dsty < render_clip.min_y)
-		{
+		if (dsty < render_clip.min_y) {
 			srcy += srcystep * (render_clip.min_y - dsty);
 			dsth -= render_clip.min_y - dsty;
 			dsty = render_clip.min_y;
@@ -92,32 +83,26 @@ static void render_display_list(offs_t offset)
 			dsth = render_clip.max_y - dsty + 1;
 
 		/* special case for fills */
-		if (srcxstep == 0 && srcystep == 0)
-		{
+		if (srcxstep == 0 && srcystep == 0) {
 			/* prefetch the pixel */
 			UINT8 pixel = srcbitmap[((srcy >> 16) * srcbitmap_height_mask) * SRCBITMAP_WIDTH + (srcx >> 16) % SRCBITMAP_WIDTH];
 			pixel = color | (pixel & mask);
 
 			/* loop over rows and columns */
-			for (y = 0; y < dsth; y++)
-			{
-				UINT8 *dst = &dstbitmap[(dsty + y) * DSTBITMAP_WIDTH + dstx];
+			for (y = 0; y < dsth; y++) {
+				UINT8* dst = &dstbitmap[(dsty + y) * DSTBITMAP_WIDTH + dstx];
 				memset(dst, pixel, dstw);
 			}
 		}
-
 		/* otherwise, standard render */
-		else
-		{
+		else {
 			/* loop over rows */
-			for (y = 0, cury = srcy; y < dsth; y++, cury += srcystep)
-			{
-				UINT8 *src = &srcbitmap[((cury >> 16) & srcbitmap_height_mask) * SRCBITMAP_WIDTH];
-				UINT8 *dst = &dstbitmap[(dsty + y) * DSTBITMAP_WIDTH + dstx];
+			for (y = 0, cury = srcy; y < dsth; y++, cury += srcystep) {
+				UINT8* src = &srcbitmap[((cury >> 16) & srcbitmap_height_mask) * SRCBITMAP_WIDTH];
+				UINT8* dst = &dstbitmap[(dsty + y) * DSTBITMAP_WIDTH + dstx];
 
 				/* loop over columns */
-				for (x = 0, curx = srcx; x < dstw; x++, curx += srcxstep)
-				{
+				for (x = 0, curx = srcx; x < dstw; x++, curx += srcxstep) {
 					UINT8 pixel = src[(curx >> 16) % SRCBITMAP_WIDTH];
 					if (pixel)
 						dst[x] = color | (pixel & mask);
@@ -130,160 +115,152 @@ static void render_display_list(offs_t offset)
 	}
 }
 
-
-
-WRITE32_HANDLER( policetr_video_w )
+WRITE32_HANDLER(policetr_video_w)
 {
 	/* we assume 4-byte accesses */
 	if (mem_mask)
 		logerror("%08X: policetr_video_w access with mask %08X\n", activecpu_get_previouspc(), ~mem_mask);
 
 	/* 4 offsets */
-	switch (offset)
+	switch (offset) {
+	/* offset 0 specifies the start address of a display list */
+	case 0 :
+		render_display_list(data);
+		break;
+
+	/* offset 1 specifies a latch value in the upper 8 bits */
+	case 1 :
+		video_latch = data >> 24;
+		break;
+
+	/* offset 2 has various meanings based on the latch */
+	case 2 :
 	{
-		/* offset 0 specifies the start address of a display list */
-		case 0:
-			render_display_list(data);
+		switch (video_latch) {
+		/* latch 0x04 specifies the source X offset for a source bitmap pixel read */
+		case 0x04 :
+			src_xoffs = data >> 16;
 			break;
 
-		/* offset 1 specifies a latch value in the upper 8 bits */
-		case 1:
-			video_latch = data >> 24;
+		/* latch 0x14 specifies the source Y offset for a source bitmap pixel read */
+		case 0x14 :
+			src_yoffs = data >> 16;
 			break;
 
-		/* offset 2 has various meanings based on the latch */
-		case 2:
-		{
-			switch (video_latch)
-			{
-				/* latch 0x04 specifies the source X offset for a source bitmap pixel read */
-				case 0x04:
-					src_xoffs = data >> 16;
-					break;
+		/* latch 0x20 specifies the top/left corners of the render cliprect */
+		case 0x20 :
+			render_clip.min_y = (data >> 12) & 0xfff;
+			render_clip.min_x = data & 0xfff;
+			break;
 
-				/* latch 0x14 specifies the source Y offset for a source bitmap pixel read */
-				case 0x14:
-					src_yoffs = data >> 16;
-					break;
+		/* latch 0x30 specifies the bottom/right corners of the render cliprect */
+		case 0x30 :
+			render_clip.max_y = (data >> 12) & 0xfff;
+			render_clip.max_x = data & 0xfff;
+			break;
 
-				/* latch 0x20 specifies the top/left corners of the render cliprect */
-				case 0x20:
-					render_clip.min_y = (data >> 12) & 0xfff;
-					render_clip.min_x = data & 0xfff;
-					break;
+		/* latch 0x50 allows a direct write to the destination bitmap */
+		case 0x50 :
+			if (ACCESSING_MSB32 && dst_xoffs < DSTBITMAP_WIDTH && dst_yoffs < DSTBITMAP_HEIGHT)
+				dstbitmap[dst_yoffs * DSTBITMAP_WIDTH + dst_xoffs] = data >> 24;
+			break;
 
-				/* latch 0x30 specifies the bottom/right corners of the render cliprect */
-				case 0x30:
-					render_clip.max_y = (data >> 12) & 0xfff;
-					render_clip.max_x = data & 0xfff;
-					break;
-
-				/* latch 0x50 allows a direct write to the destination bitmap */
-				case 0x50:
-					if (ACCESSING_MSB32 && dst_xoffs < DSTBITMAP_WIDTH && dst_yoffs < DSTBITMAP_HEIGHT)
-						dstbitmap[dst_yoffs * DSTBITMAP_WIDTH + dst_xoffs] = data >> 24;
-					break;
-
-				/* log anything else */
-				default:
-					logerror("%08X: policetr_video_w(2) = %08X & %08X with latch %02X\n", activecpu_get_previouspc(), data, ~mem_mask, video_latch);
-					break;
-			}
+		/* log anything else */
+		default :
+			logerror("%08X: policetr_video_w(2) = %08X & %08X with latch %02X\n", activecpu_get_previouspc(), data, ~mem_mask, video_latch);
 			break;
 		}
+		break;
+	}
 
-		/* offset 3 has various meanings based on the latch */
-		case 3:
-		{
-			switch (video_latch)
-			{
-				/* latch 0x00 is unknown; 0, 1, and 2 get written into the upper 12 bits before rendering */
-				case 0x00:
-					if (data != (0 << 20) && data != (1 << 20) && data != (2 << 20))
-						logerror("%08X: policetr_video_w(3) = %08X & %08X with latch %02X\n", activecpu_get_previouspc(), data, ~mem_mask, video_latch);
-					break;
+	/* offset 3 has various meanings based on the latch */
+	case 3 :
+	{
+		switch (video_latch) {
+		/* latch 0x00 is unknown; 0, 1, and 2 get written into the upper 12 bits before rendering */
+		case 0x00 :
+			if (data != (0 << 20) && data != (1 << 20) && data != (2 << 20))
+				logerror("%08X: policetr_video_w(3) = %08X & %08X with latch %02X\n", activecpu_get_previouspc(), data, ~mem_mask, video_latch);
+			break;
 
-				/* latch 0x10 specifies destination bitmap X and Y offsets */
-				case 0x10:
-					dst_yoffs = (data >> 12) & 0xfff;
-					dst_xoffs = data & 0xfff;
-					break;
+		/* latch 0x10 specifies destination bitmap X and Y offsets */
+		case 0x10 :
+			dst_yoffs = (data >> 12) & 0xfff;
+			dst_xoffs = data & 0xfff;
+			break;
 
-				/* latch 0x20 is unknown; either 0xef or 0x100 is written every IRQ4 */
-				case 0x20:
-					if (data != (0x100 << 12) && data != (0xef << 12))
-						logerror("%08X: policetr_video_w(3) = %08X & %08X with latch %02X\n", activecpu_get_previouspc(), data, ~mem_mask, video_latch);
-					break;
+		/* latch 0x20 is unknown; either 0xef or 0x100 is written every IRQ4 */
+		case 0x20 :
+			if (data != (0x100 << 12) && data != (0xef << 12))
+				logerror("%08X: policetr_video_w(3) = %08X & %08X with latch %02X\n", activecpu_get_previouspc(), data, ~mem_mask, video_latch);
+			break;
 
-				/* latch 0x40 is unknown; a 0 is written every IRQ4 */
-				case 0x40:
-					if (data != 0)
-						logerror("%08X: policetr_video_w(3) = %08X & %08X with latch %02X\n", activecpu_get_previouspc(), data, ~mem_mask, video_latch);
-					break;
+		/* latch 0x40 is unknown; a 0 is written every IRQ4 */
+		case 0x40 :
+			if (data != 0)
+				logerror("%08X: policetr_video_w(3) = %08X & %08X with latch %02X\n", activecpu_get_previouspc(), data, ~mem_mask, video_latch);
+			break;
 
-				/* latch 0x50 clears IRQ4 */
-				case 0x50:
-					cpunum_set_input_line(0, R3000_IRQ4, CLEAR_LINE);
-					break;
+		/* latch 0x50 clears IRQ4 */
+		case 0x50 :
+			cpunum_set_input_line(0, R3000_IRQ4, CLEAR_LINE);
+			break;
 
-				/* latch 0x60 clears IRQ5 */
-				case 0x60:
-					cpunum_set_input_line(0, R3000_IRQ5, CLEAR_LINE);
-					break;
+		/* latch 0x60 clears IRQ5 */
+		case 0x60 :
+			cpunum_set_input_line(0, R3000_IRQ5, CLEAR_LINE);
+			break;
 
-				/* log anything else */
-				default:
-					logerror("%08X: policetr_video_w(3) = %08X & %08X with latch %02X\n", activecpu_get_previouspc(), data, ~mem_mask, video_latch);
-					break;
-			}
+		/* log anything else */
+		default :
+			logerror("%08X: policetr_video_w(3) = %08X & %08X with latch %02X\n", activecpu_get_previouspc(), data, ~mem_mask, video_latch);
 			break;
 		}
+		break;
+	}
 	}
 }
 
-
-
-READ32_HANDLER( policetr_video_r )
+READ32_HANDLER(policetr_video_r)
 {
 	int inputval;
 
 	/* the value read is based on the latch */
-	switch (video_latch)
-	{
-		/* latch 0x00 is player 1's gun X coordinate */
-		case 0x00:
-			inputval = ((readinputport(3) & 0xff) * Machine->drv->screen_width) >> 8;
-			inputval += 0x50;
-			return (inputval << 20) | 0x20000000;
+	switch (video_latch) {
+	/* latch 0x00 is player 1's gun X coordinate */
+	case 0x00 :
+		inputval = ((readinputport(3) & 0xff) * Machine->drv->screen_width) >> 8;
+		inputval += 0x50;
+		return (inputval << 20) | 0x20000000;
 
-		/* latch 0x01 is player 1's gun Y coordinate */
-		case 0x01:
-			inputval = ((readinputport(4) & 0xff) * Machine->drv->screen_height) >> 8;
-			inputval += 0x17;
-			return (inputval << 20);
+	/* latch 0x01 is player 1's gun Y coordinate */
+	case 0x01 :
+		inputval = ((readinputport(4) & 0xff) * Machine->drv->screen_height) >> 8;
+		inputval += 0x17;
+		return inputval << 20;
 
-		/* latch 0x02 is player 2's gun X coordinate */
-		case 0x02:
-			inputval = ((readinputport(5) & 0xff) * Machine->drv->screen_width) >> 8;
-			inputval += 0x50;
-			return (inputval << 20) | 0x20000000;
+	/* latch 0x02 is player 2's gun X coordinate */
+	case 0x02 :
+		inputval = ((readinputport(5) & 0xff) * Machine->drv->screen_width) >> 8;
+		inputval += 0x50;
+		return (inputval << 20) | 0x20000000;
 
-		/* latch 0x03 is player 2's gun Y coordinate */
-		case 0x03:
-			inputval = ((readinputport(6) & 0xff) * Machine->drv->screen_height) >> 8;
-			inputval += 0x17;
-			return (inputval << 20);
+	/* latch 0x03 is player 2's gun Y coordinate */
+	case 0x03 :
+		inputval = ((readinputport(6) & 0xff) * Machine->drv->screen_height) >> 8;
+		inputval += 0x17;
+		return inputval << 20;
 
-		/* latch 0x04 is the pixel value in the ROM at the specified address */
-		case 0x04:
-			return srcbitmap[(src_yoffs & srcbitmap_height_mask) * SRCBITMAP_WIDTH + src_xoffs % SRCBITMAP_WIDTH] << 24;
+	/* latch 0x04 is the pixel value in the ROM at the specified address */
+	case 0x04 :
+		return srcbitmap[(src_yoffs & srcbitmap_height_mask) * SRCBITMAP_WIDTH + src_xoffs % SRCBITMAP_WIDTH] << 24;
 
-		/*
+	/*
 		 * latch 0x50 is read at IRQ 4; the top 2 bits are checked. If they're not 0,
 		 *  they skip the rest of the interrupt processing
 		 */
-		case 0x50:
-			return 0;
+	case 0x50 :
+		return 0;
 	}
 
 	/* log anything else */
@@ -291,35 +268,26 @@ READ32_HANDLER( policetr_video_r )
 	return 0;
 }
 
-
-
-
-WRITE32_HANDLER( policetr_palette_offset_w )
+WRITE32_HANDLER(policetr_palette_offset_w)
 {
-	if (!(mem_mask & 0x00ff0000))
-	{
+	if (!(mem_mask & 0x00ff0000)) {
 		palette_offset = (data >> 16) & 0xff;
 		palette_index = 0;
 	}
 }
 
-
-WRITE32_HANDLER( policetr_palette_data_w )
+WRITE32_HANDLER(policetr_palette_data_w)
 {
-	if (!(mem_mask & 0x00ff0000))
-	{
+	if (!(mem_mask & 0x00ff0000)) {
 		palette_data[palette_index] = (data >> 16) & 0xff;
-		if (++palette_index == 3)
-		{
+		if (++palette_index == 3) {
 			palette_set_color(palette_offset, palette_data[0], palette_data[1], palette_data[2]);
 			palette_index = 0;
 		}
 	}
 }
 
-
-
-VIDEO_UPDATE( policetr )
+VIDEO_UPDATE(policetr)
 {
 	int width = cliprect->max_x - cliprect->min_x + 1;
 	int beamx, beamy;
@@ -339,3 +307,4 @@ VIDEO_UPDATE( policetr )
 	beamy = ((readinputport(6) & 0xff) * Machine->drv->screen_height) >> 8;
 	draw_crosshair(bitmap, beamx, beamy, cliprect, 1);
 }
+

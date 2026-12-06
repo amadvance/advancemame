@@ -11,47 +11,43 @@
 /**
  * Case-insensitive string compare
  */
-int mame_stricmp(const char *s1, const char *s2)
+int mame_stricmp(const char* s1, const char* s2)
 {
-	for (;;)
- 	{
+	for (;;) {
 		int c1 = tolower(*s1++);
 		int c2 = tolower(*s2++);
 		if (c1 == 0 || c1 != c2)
 			return c1 - c2;
- 	}
+	}
 }
-
 
 /**
  * Case-insensitive string compare
  */
-int mame_strnicmp(const char *s1, const char *s2, size_t n)
+int mame_strnicmp(const char* s1, const char* s2, size_t n)
 {
 	size_t i;
-	for (i = 0; i < n; i++)
- 	{
+	for (i = 0; i < n; i++) {
 		int c1 = tolower(*s1++);
 		int c2 = tolower(*s2++);
 		if (c1 == 0 || c1 != c2)
 			return c1 - c2;
- 	}
+	}
 
 	return 0;
 }
 
-
 /**
  * String duplication via malloc
  */
-char *mame_strdup(const char *str)
+char* mame_strdup(const char* str)
 {
-	char *cpy = NULL;
-	if (str != NULL)
-	{
+	char* cpy = NULL;
+	if (str != NULL) {
 		cpy = malloc(strlen(str) + 1);
 		if (cpy != NULL)
 			strcpy(cpy, str);
 	}
 	return cpy;
 }
+

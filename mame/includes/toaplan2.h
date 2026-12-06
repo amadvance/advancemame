@@ -18,3 +18,4 @@ extern int thunder3;
 extern int thunder4;
 extern int thunder5;
 extern int thunder6;
+

@@ -140,15 +140,15 @@ int mouseb_svgalib_axe_get(unsigned mouse, unsigned axe)
 	log_debug(("mouseb:svgalib: mouseb_svgalib_pos_get()\n"));
 
 	switch (axe) {
-	case 0:
+	case 0 :
 		r = svgalib_state.x;
 		svgalib_state.x = 0;
 		break;
-	case 1:
+	case 1 :
 		r = svgalib_state.y;
 		svgalib_state.y = 0;
 		break;
-	default:
+	default :
 		r = 0;
 		break;
 	}

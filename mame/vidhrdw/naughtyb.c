@@ -8,12 +8,12 @@
 #include "res_net.h"
 #include "includes/phoenix.h"
 
-unsigned char *naughtyb_videoram2;
+unsigned char* naughtyb_videoram2;
 
 static int videoreg;
 
 /* use these to draw charset B */
-unsigned char *naughtyb_scrollreg;
+unsigned char* naughtyb_scrollreg;
 
 /* use this to select palette */
 static unsigned char palreg;
@@ -26,23 +26,21 @@ int naughtyb_cocktail;
 
 static rectangle scrollvisiblearea =
 {
-	2*8, 34*8-1,
-	0*8, 28*8-1
+	2 * 8, 34 * 8 - 1,
+	0 * 8, 28 * 8 - 1
 };
 
 static rectangle leftvisiblearea =
 {
-	0*8, 2*8-1,
-	0*8, 28*8-1
+	0 * 8, 2 * 8 - 1,
+	0 * 8, 28 * 8 - 1
 };
 
 static rectangle rightvisiblearea =
 {
-	34*8, 36*8-1,
-	0*8, 28*8-1
+	34 * 8, 36 * 8 - 1,
+	0 * 8, 28 * 8 - 1
 };
-
-
 
 /**
  * Convert the color PROMs into a more useable format.
@@ -63,27 +61,23 @@ static rectangle rightvisiblearea =
  *
  * plus 270 ohm pullup and pulldown resistors on all lines
  */
-PALETTE_INIT( naughtyb )
+PALETTE_INIT(naughtyb)
 {
 	int i;
-	#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
-	#define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
+#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
+#define COLOR(gfxn, offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
 
 	/* note: there is no resistor on second PROM so we define second resistance as 0 */
 	static const int resistances[2] = { 270, 0 };
 	double weights_r[2], weights_g[2], weights_b[2];
 
+	compute_resistor_weights(0, 255, -1.0,
+		2, resistances, weights_r, 270, 270,
+		2, resistances, weights_g, 270, 270,
+		2, resistances, weights_b, 270, 270);
 
-	compute_resistor_weights(0,	255,	-1.0,
-			2,	resistances,	weights_r,	270,	270,
-			2,	resistances,	weights_g,	270,	270,
-			2,	resistances,	weights_b,	270,	270);
-
-
-	for (i = 0;i < Machine->drv->total_colors;i++)
-	{
-		int bit0,bit1,r,g,b;
-
+	for (i = 0; i < Machine->drv->total_colors; i++) {
+		int bit0, bit1, r, g, b;
 
 		bit0 = (color_prom[0] >> 0) & 0x01;
 		bit1 = (color_prom[Machine->drv->total_colors] >> 0) & 0x01;
@@ -100,47 +94,39 @@ PALETTE_INIT( naughtyb )
 
 		b = combine_2_weights(weights_b, bit0, bit1);
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 		color_prom++;
 	}
 
 	/* first bank of characters use colors 0-31, 64-95, 128-159 and 192-223 */
-	for (i = 0;i < 8;i++)
-	{
+	for (i = 0; i < 8; i++) {
 		int j;
 
-
-		for (j = 0;j < 4;j++)
-		{
-			COLOR(0,4*i + j*4*8) = i + j*64;
-			COLOR(0,4*i + j*4*8 + 1) = 8 + i + j*64;
-			COLOR(0,4*i + j*4*8 + 2) = 2*8 + i + j*64;
-			COLOR(0,4*i + j*4*8 + 3) = 3*8 + i + j*64;
+		for (j = 0; j < 4; j++) {
+			COLOR(0, 4 * i + j * 4 * 8) = i + j * 64;
+			COLOR(0, 4 * i + j * 4 * 8 + 1) = 8 + i + j * 64;
+			COLOR(0, 4 * i + j * 4 * 8 + 2) = 2 * 8 + i + j * 64;
+			COLOR(0, 4 * i + j * 4 * 8 + 3) = 3 * 8 + i + j * 64;
 		}
 	}
 
 	/* second bank of characters use colors 32-63, 96-127, 160-191 and 224-255 */
-	for (i = 0;i < 8;i++)
-	{
+	for (i = 0; i < 8; i++) {
 		int j;
 
-
-		for (j = 0;j < 4;j++)
-		{
-			COLOR(1,4*i + j*4*8) = i + 32 + j*64;
-			COLOR(1,4*i + j*4*8 + 1) = 8 + i + 32 + j*64;
-			COLOR(1,4*i + j*4*8 + 2) = 2*8 + i + 32 + j*64;
-			COLOR(1,4*i + j*4*8 + 3) = 3*8 + i + 32 + j*64;
+		for (j = 0; j < 4; j++) {
+			COLOR(1, 4 * i + j * 4 * 8) = i + 32 + j * 64;
+			COLOR(1, 4 * i + j * 4 * 8 + 1) = 8 + i + 32 + j * 64;
+			COLOR(1, 4 * i + j * 4 * 8 + 2) = 2 * 8 + i + 32 + j * 64;
+			COLOR(1, 4 * i + j * 4 * 8 + 3) = 3 * 8 + i + 32 + j * 64;
 		}
 	}
 }
 
-
-
 /**
  * Start the video hardware emulation.
  */
-VIDEO_START( naughtyb )
+VIDEO_START(naughtyb)
 {
 	videoreg = palreg = bankreg = 0;
 
@@ -148,68 +134,58 @@ VIDEO_START( naughtyb )
 	dirtybuffer = auto_malloc(videoram_size);
 	memset(dirtybuffer, 1, videoram_size);
 
-	if ((tmpbitmap = auto_bitmap_alloc(68*8,28*8)) == 0)
+	if ((tmpbitmap = auto_bitmap_alloc(68 * 8, 28 * 8)) == 0)
 		return 1;
 
 	return 0;
 }
 
-
-
-
-WRITE8_HANDLER( naughtyb_videoram2_w )
+WRITE8_HANDLER(naughtyb_videoram2_w)
 {
-	if (naughtyb_videoram2[offset] != data)
-	{
+	if (naughtyb_videoram2[offset] != data) {
 		dirtybuffer[offset] = 1;
 
 		naughtyb_videoram2[offset] = data;
 	}
 }
 
-
-
-WRITE8_HANDLER( naughtyb_videoreg_w )
+WRITE8_HANDLER(naughtyb_videoreg_w)
 {
 	/* bits 4+5 control the sound circuit */
 
-	pleiads_sound_control_c_w(offset,data);
+	pleiads_sound_control_c_w(offset, data);
 
-    if ((videoreg & 0x0f) != (data & 0x0f))
-	{
+	if ((videoreg & 0x0f) != (data & 0x0f)) {
 		videoreg = data;
 
 		naughtyb_cocktail =
-			( ( input_port_2_r(0) & 0x80 ) &&	/* cabinet == cocktail */
-			  ( data & 0x01 ) );				/* handling player 2 */
-		palreg  = (data >> 1) & 0x03;			/* pallette sel is bit 1 & 2 */
-		bankreg = (data >> 2) & 0x01;			/* banksel is just bit 2 */
+			((input_port_2_r(0) & 0x80) && /* cabinet == cocktail */
+			(data & 0x01)); /* handling player 2 */
+		palreg = (data >> 1) & 0x03; /* pallette sel is bit 1 & 2 */
+		bankreg = (data >> 2) & 0x01; /* banksel is just bit 2 */
 
-		memset (dirtybuffer, 1, videoram_size);
+		memset(dirtybuffer, 1, videoram_size);
 	}
 }
 
-WRITE8_HANDLER( popflame_videoreg_w )
+WRITE8_HANDLER(popflame_videoreg_w)
 {
 	/* bits 4+5 control the sound circuit */
 
-	pleiads_sound_control_c_w(offset,data);
+	pleiads_sound_control_c_w(offset, data);
 
-    if ((videoreg & 0x0f) != (data & 0x0f))
-	{
+	if ((videoreg & 0x0f) != (data & 0x0f)) {
 		videoreg = data;
 
 		naughtyb_cocktail =
-			( ( input_port_2_r(0) & 0x80 ) &&	/* cabinet == cocktail */
-			  ( data & 0x01 ) );				/* handling player 2 */
-		palreg  = (data >> 1) & 0x03;			/* pallette sel is bit 1 & 2 */
-		bankreg = (data >> 3) & 0x01;			/* banksel is just bit 3 */
+			((input_port_2_r(0) & 0x80) && /* cabinet == cocktail */
+			(data & 0x01)); /* handling player 2 */
+		palreg = (data >> 1) & 0x03; /* pallette sel is bit 1 & 2 */
+		bankreg = (data >> 3) & 0x01; /* banksel is just bit 3 */
 
-		memset (dirtybuffer, 1, videoram_size);
+		memset(dirtybuffer, 1, videoram_size);
 	}
 }
-
-
 
 /**
  * Draw the game screen in the given mame_bitmap.
@@ -253,7 +229,7 @@ WRITE8_HANDLER( popflame_videoreg_w )
  *            |                               |  Nonscrolled display
  *          35| 76D 769 765       709 705 701 |
  */
-VIDEO_UPDATE( naughtyb )
+VIDEO_UPDATE(naughtyb)
 {
 	int offs;
 
@@ -262,54 +238,43 @@ VIDEO_UPDATE( naughtyb )
 	 * since last time and update it accordingly.
 	 */
 
-	for (offs = videoram_size - 1;offs >= 0;offs--)
-	{
-		if (dirtybuffer[offs])
-		{
-			int sx,sy;
+	for (offs = videoram_size - 1; offs >= 0; offs--) {
+		if (dirtybuffer[offs]) {
+			int sx, sy;
 
 			dirtybuffer[offs] = 0;
 
-			if ( naughtyb_cocktail )
-			{
-				if (offs < 0x700)
-				{
+			if (naughtyb_cocktail) {
+				if (offs < 0x700) {
 					sx = 63 - offs % 64;
 					sy = 27 - offs / 64;
-				}
-				else
-				{
-					sx = 64 + ( 3 - (offs - 0x700) % 4 );
+				} else {
+					sx = 64 + (3 - (offs - 0x700) % 4);
 					sy = 27 - (offs - 0x700) / 4;
 				}
-			}
-			else
-			{
-				if (offs < 0x700)
-				{
+			} else {
+				if (offs < 0x700) {
 					sx = offs % 64;
 					sy = offs / 64;
-				}
-				else
-				{
+				} else {
 					sx = 64 + (offs - 0x700) % 4;
 					sy = (offs - 0x700) / 4;
 				}
 			}
 
-			drawgfx(tmpbitmap,Machine->gfx[0],
-					naughtyb_videoram2[offs] + 256 * bankreg,
-					(naughtyb_videoram2[offs] >> 5) + 8 * palreg,
-					naughtyb_cocktail,naughtyb_cocktail,
-					8*sx,8*sy,
-					0,TRANSPARENCY_NONE,0);
+			drawgfx(tmpbitmap, Machine->gfx[0],
+				naughtyb_videoram2[offs] + 256 * bankreg,
+				(naughtyb_videoram2[offs] >> 5) + 8 * palreg,
+				naughtyb_cocktail, naughtyb_cocktail,
+				8 * sx, 8 * sy,
+				0, TRANSPARENCY_NONE, 0);
 
-			drawgfx(tmpbitmap,Machine->gfx[1],
-					videoram[offs] + 256*bankreg,
-					(videoram[offs] >> 5) + 8 * palreg,
-					naughtyb_cocktail,naughtyb_cocktail,
-					8*sx,8*sy,
-					0,TRANSPARENCY_PEN,0);
+			drawgfx(tmpbitmap, Machine->gfx[1],
+				videoram[offs] + 256 * bankreg,
+				(videoram[offs] >> 5) + 8 * palreg,
+				naughtyb_cocktail, naughtyb_cocktail,
+				8 * sx, 8 * sy,
+				0, TRANSPARENCY_PEN, 0);
 		}
 	}
 
@@ -317,10 +282,11 @@ VIDEO_UPDATE( naughtyb )
 	{
 		int scrollx;
 
-		copybitmap(bitmap,tmpbitmap,0,0,-66*8,0,&leftvisiblearea,TRANSPARENCY_NONE,0);
-		copybitmap(bitmap,tmpbitmap,0,0,-30*8,0,&rightvisiblearea,TRANSPARENCY_NONE,0);
+		copybitmap(bitmap, tmpbitmap, 0, 0, -66 * 8, 0, &leftvisiblearea, TRANSPARENCY_NONE, 0);
+		copybitmap(bitmap, tmpbitmap, 0, 0, -30 * 8, 0, &rightvisiblearea, TRANSPARENCY_NONE, 0);
 
-		scrollx = ( naughtyb_cocktail ) ? *naughtyb_scrollreg - 239 : -*naughtyb_scrollreg + 16;
-		copyscrollbitmap(bitmap,tmpbitmap,1,&scrollx,0,0,&scrollvisiblearea,TRANSPARENCY_NONE,0);
+		scrollx = (naughtyb_cocktail) ? *naughtyb_scrollreg - 239 : -*naughtyb_scrollreg + 16;
+		copyscrollbitmap(bitmap, tmpbitmap, 1, &scrollx, 0, 0, &scrollvisiblearea, TRANSPARENCY_NONE, 0);
 	}
 }
+

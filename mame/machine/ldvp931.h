@@ -11,7 +11,8 @@ UINT8 vp931_read(void);
 int vp931_ready(void);
 int vp931_pending(void);
 void vp931_audio(int mask);
-READ8_HANDLER( vp931_io_r );
-WRITE8_HANDLER( vp931_io_w );
+READ8_HANDLER(vp931_io_r);
+WRITE8_HANDLER(vp931_io_w);
 
 #endif
+

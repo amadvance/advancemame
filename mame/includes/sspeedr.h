@@ -5,7 +5,8 @@
 
 #include "sound/discrete.h"
 
-WRITE8_HANDLER( sspeedr_sound_w );
+WRITE8_HANDLER(sspeedr_sound_w);
 extern struct discrete_sound_block sspeedr_discrete[];
 
 #endif
+

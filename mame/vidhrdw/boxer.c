@@ -9,13 +9,11 @@
 UINT8* boxer_tile_ram;
 UINT8* boxer_sprite_ram;
 
-
 static void draw_boxer(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int n;
 
-	for (n = 0; n < 2; n++)
-	{
+	for (n = 0; n < 2; n++) {
 		const UINT8* p = memory_region(n == 0 ? REGION_USER1 : REGION_USER2);
 
 		int i;
@@ -27,10 +25,8 @@ static void draw_boxer(mame_bitmap* bitmap, const rectangle* cliprect)
 		int l = boxer_sprite_ram[4 + 2 * n] & 15;
 		int r = boxer_sprite_ram[5 + 2 * n] & 15;
 
-		for (i = 0; i < 8; i++)
-		{
-			for (j = 0; j < 4; j++)
-			{
+		for (i = 0; i < 8; i++) {
+			for (j = 0; j < 4; j++) {
 				UINT8 code;
 
 				code = p[32 * l + 4 * i + j];
@@ -59,18 +55,15 @@ static void draw_boxer(mame_bitmap* bitmap, const rectangle* cliprect)
 	}
 }
 
-
-VIDEO_UPDATE( boxer )
+VIDEO_UPDATE(boxer)
 {
 	int i;
 	int j;
 
 	fillbitmap(bitmap, 1, cliprect);
 
-	for (i = 0; i < 16; i++)
-	{
-		for (j = 0; j < 32; j++)
-		{
+	for (i = 0; i < 16; i++) {
+		for (j = 0; j < 32; j++) {
 			UINT8 code = boxer_tile_ram[32 * i + j];
 
 			drawgfx(bitmap, Machine->gfx[2],
@@ -86,3 +79,4 @@ VIDEO_UPDATE( boxer )
 
 	draw_boxer(bitmap, cliprect);
 }
+

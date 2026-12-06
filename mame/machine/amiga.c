@@ -13,129 +13,119 @@
 #include "cpu/m68000/m68000.h"
 #include "machine/6526cia.h"
 
-
-#define LOG_CUSTOM	0
-#define LOG_CIA		0
-#define BLITTER_NASTY_DELAY	16
-#define LOG_BLITS	0
-
-
+#define LOG_CUSTOM 0
+#define LOG_CIA 0
+#define BLITTER_NASTY_DELAY 16
+#define LOG_BLITS 0
 
 /* 715909 Hz for NTSC, 709379 for PAL */
-#define O2_TIMER_RATE		(TIME_IN_HZ(Machine->drv->cpu[0].cpu_clock / 10))
-
-
+#define O2_TIMER_RATE (TIME_IN_HZ(Machine->drv->cpu[0].cpu_clock / 10))
 
 typedef struct _autoconfig_device autoconfig_device;
-struct _autoconfig_device
-{
-	autoconfig_device *		next;
-	amiga_autoconfig_device	device;
-	offs_t					base;
+struct _autoconfig_device {
+	autoconfig_device* next;
+	amiga_autoconfig_device device;
+	offs_t base;
 };
 
-
-
-UINT16 *amiga_chip_ram;
-UINT32 *amiga_chip_ram32;
+UINT16* amiga_chip_ram;
+UINT32* amiga_chip_ram32;
 size_t amiga_chip_ram_size;
-UINT16 *amiga_custom_regs;
-UINT16 *amiga_expansion_ram;
-UINT16 *amiga_autoconfig_mem;
+UINT16* amiga_custom_regs;
+UINT16* amiga_expansion_ram;
+UINT16* amiga_autoconfig_mem;
 
-const amiga_machine_interface *amiga_intf;
+const amiga_machine_interface* amiga_intf;
 
-static autoconfig_device *autoconfig_list;
-static autoconfig_device *cur_autoconfig;
+static autoconfig_device* autoconfig_list;
+static autoconfig_device* cur_autoconfig;
 
-const char *amiga_custom_names[0x100] =
+const char* amiga_custom_names[0x100] =
 {
 	/* 0x000 */
-	"BLTDDAT", 		"DMACONR", 		"VPOSR", 		"VHPOSR",
-	"DSKDATR", 		"JOY0DAT", 		"JOY1DAT", 		"CLXDAT",
-	"ADKCONR", 		"POT0DAT", 		"POT1DAT", 		"POTGOR",
-	"SERDATR", 		"DSKBYTR", 		"INTENAR", 		"INTREQR",
+	"BLTDDAT", "DMACONR", "VPOSR", "VHPOSR",
+	"DSKDATR", "JOY0DAT", "JOY1DAT", "CLXDAT",
+	"ADKCONR", "POT0DAT", "POT1DAT", "POTGOR",
+	"SERDATR", "DSKBYTR", "INTENAR", "INTREQR",
 	/* 0x020 */
-	"DSKPTH", 		"DSKPTL", 		"DSKLEN", 		"DSKDAT",
-	"REFPTR", 		"VPOSW", 		"VHPOSW", 		"COPCON",
-	"SERDAT", 		"SERPER", 		"POTGO", 		"JOYTEST",
-	"STREQU", 		"STRVBL", 		"STRHOR", 		"STRLONG",
+	"DSKPTH", "DSKPTL", "DSKLEN", "DSKDAT",
+	"REFPTR", "VPOSW", "VHPOSW", "COPCON",
+	"SERDAT", "SERPER", "POTGO", "JOYTEST",
+	"STREQU", "STRVBL", "STRHOR", "STRLONG",
 	/* 0x040 */
-	"BLTCON0", 		"BLTCON1", 		"BLTAFWM", 		"BLTALWM",
-	"BLTCPTH", 		"BLTCPTL", 		"BLTBPTH", 		"BLTBPTL",
-	"BLTAPTH", 		"BLTAPTL", 		"BLTDPTH", 		"BLTDPTL",
-	"BLTSIZE", 		"UNK05A",		"UNK05C",		"UNK05E",
+	"BLTCON0", "BLTCON1", "BLTAFWM", "BLTALWM",
+	"BLTCPTH", "BLTCPTL", "BLTBPTH", "BLTBPTL",
+	"BLTAPTH", "BLTAPTL", "BLTDPTH", "BLTDPTL",
+	"BLTSIZE", "UNK05A", "UNK05C", "UNK05E",
 	/* 0x060 */
-	"BLTCMOD", 		"BLTBMOD", 		"BLTAMOD", 		"BLTDMOD",
-	"UNK068",		"UNK06A",		"UNK06C",		"UNK06E",
-	"BLTCDAT", 		"BLTBDAT", 		"BLTADAT", 		"UNK076",
-	"UNK078",		"UNK07A",		"UNK07C",		"DSRSYNC",
+	"BLTCMOD", "BLTBMOD", "BLTAMOD", "BLTDMOD",
+	"UNK068", "UNK06A", "UNK06C", "UNK06E",
+	"BLTCDAT", "BLTBDAT", "BLTADAT", "UNK076",
+	"UNK078", "UNK07A", "UNK07C", "DSRSYNC",
 	/* 0x080 */
-	"COP1LCH", 		"COP1LCL", 		"COP2LCH", 		"COP2LCL",
-	"COPJMP1", 		"COPJMP2", 		"COPINS", 		"DIWSTRT",
-	"DIWSTOP", 		"DDFSTRT", 		"DDFSTOP", 		"DMACON",
-	"CLXCON", 		"INTENA", 		"INTREQ", 		"ADKCON",
+	"COP1LCH", "COP1LCL", "COP2LCH", "COP2LCL",
+	"COPJMP1", "COPJMP2", "COPINS", "DIWSTRT",
+	"DIWSTOP", "DDFSTRT", "DDFSTOP", "DMACON",
+	"CLXCON", "INTENA", "INTREQ", "ADKCON",
 	/* 0x0A0 */
-	"AUD0LCH", 		"AUD0LCL", 		"AUD0LEN", 		"AUD0PER",
-	"AUD0VOL", 		"AUD0DAT", 		"UNK0AC",		"UNK0AE",
-	"AUD1LCH", 		"AUD1LCL", 		"AUD1LEN", 		"AUD1PER",
-	"AUD1VOL", 		"AUD1DAT", 		"UNK0BC",		"UNK0BE",
+	"AUD0LCH", "AUD0LCL", "AUD0LEN", "AUD0PER",
+	"AUD0VOL", "AUD0DAT", "UNK0AC", "UNK0AE",
+	"AUD1LCH", "AUD1LCL", "AUD1LEN", "AUD1PER",
+	"AUD1VOL", "AUD1DAT", "UNK0BC", "UNK0BE",
 	/* 0x0C0 */
-	"AUD2LCH", 		"AUD2LCL", 		"AUD2LEN", 		"AUD2PER",
-	"AUD2VOL", 		"AUD2DAT", 		"UNK0CC",		"UNK0CE",
-	"AUD3LCH", 		"AUD3LCL", 		"AUD3LEN", 		"AUD3PER",
-	"AUD3VOL", 		"AUD3DAT", 		"UNK0DC",		"UNK0DE",
+	"AUD2LCH", "AUD2LCL", "AUD2LEN", "AUD2PER",
+	"AUD2VOL", "AUD2DAT", "UNK0CC", "UNK0CE",
+	"AUD3LCH", "AUD3LCL", "AUD3LEN", "AUD3PER",
+	"AUD3VOL", "AUD3DAT", "UNK0DC", "UNK0DE",
 	/* 0x0E0 */
-	"BPL1PTH", 		"BPL1PTL", 		"BPL2PTH", 		"BPL2PTL",
-	"BPL3PTH", 		"BPL3PTL", 		"BPL4PTH", 		"BPL4PTL",
-	"BPL5PTH", 		"BPL5PTL", 		"BPL6PTH", 		"BPL6PTL",
-	"UNK0F8",		"UNK0FA",		"UNK0FC",		"UNK0FE",
+	"BPL1PTH", "BPL1PTL", "BPL2PTH", "BPL2PTL",
+	"BPL3PTH", "BPL3PTL", "BPL4PTH", "BPL4PTL",
+	"BPL5PTH", "BPL5PTL", "BPL6PTH", "BPL6PTL",
+	"UNK0F8", "UNK0FA", "UNK0FC", "UNK0FE",
 	/* 0x100 */
-	"BPLCON0", 		"BPLCON1", 		"BPLCON2", 		"UNK106",
-	"BPL1MOD", 		"BPL2MOD", 		"UNK10C",		"UNK10E",
-	"BPL1DAT", 		"BPL2DAT", 		"BPL3DAT", 		"BPL4DAT",
-	"BPL5DAT", 		"BPL6DAT", 		"UNK11C",		"UNK11E",
+	"BPLCON0", "BPLCON1", "BPLCON2", "UNK106",
+	"BPL1MOD", "BPL2MOD", "UNK10C", "UNK10E",
+	"BPL1DAT", "BPL2DAT", "BPL3DAT", "BPL4DAT",
+	"BPL5DAT", "BPL6DAT", "UNK11C", "UNK11E",
 	/* 0x120 */
-	"SPR0PTH", 		"SPR0PTL", 		"SPR1PTH", 		"SPR1PTL",
-	"SPR2PTH", 		"SPR2PTL", 		"SPR3PTH", 		"SPR3PTL",
-	"SPR4PTH", 		"SPR4PTL", 		"SPR5PTH", 		"SPR5PTL",
-	"SPR6PTH", 		"SPR6PTL", 		"SPR7PTH", 		"SPR7PTL",
+	"SPR0PTH", "SPR0PTL", "SPR1PTH", "SPR1PTL",
+	"SPR2PTH", "SPR2PTL", "SPR3PTH", "SPR3PTL",
+	"SPR4PTH", "SPR4PTL", "SPR5PTH", "SPR5PTL",
+	"SPR6PTH", "SPR6PTL", "SPR7PTH", "SPR7PTL",
 	/* 0x140 */
-	"SPR0POS", 		"SPR0CTL", 		"SPR0DATA", 	"SPR0DATB",
-	"SPR1POS", 		"SPR1CTL", 		"SPR1DATA", 	"SPR1DATB",
-	"SPR2POS", 		"SPR2CTL", 		"SPR2DATA", 	"SPR2DATB",
-	"SPR3POS", 		"SPR3CTL", 		"SPR3DATA", 	"SPR3DATB",
+	"SPR0POS", "SPR0CTL", "SPR0DATA", "SPR0DATB",
+	"SPR1POS", "SPR1CTL", "SPR1DATA", "SPR1DATB",
+	"SPR2POS", "SPR2CTL", "SPR2DATA", "SPR2DATB",
+	"SPR3POS", "SPR3CTL", "SPR3DATA", "SPR3DATB",
 	/* 0x160 */
-	"SPR4POS", 		"SPR4CTL", 		"SPR4DATA", 	"SPR4DATB",
-	"SPR5POS", 		"SPR5CTL", 		"SPR5DATA", 	"SPR5DATB",
-	"SPR6POS", 		"SPR6CTL", 		"SPR6DATA", 	"SPR6DATB",
-	"SPR7POS", 		"SPR7CTL", 		"SPR7DATA", 	"SPR7DATB",
+	"SPR4POS", "SPR4CTL", "SPR4DATA", "SPR4DATB",
+	"SPR5POS", "SPR5CTL", "SPR5DATA", "SPR5DATB",
+	"SPR6POS", "SPR6CTL", "SPR6DATA", "SPR6DATB",
+	"SPR7POS", "SPR7CTL", "SPR7DATA", "SPR7DATB",
 	/* 0x180 */
-	"COLOR00", 		"COLOR01", 		"COLOR02", 		"COLOR03",
-	"COLOR04", 		"COLOR05", 		"COLOR06", 		"COLOR07",
-	"COLOR08", 		"COLOR09", 		"COLOR10", 		"COLOR11",
-	"COLOR12", 		"COLOR13", 		"COLOR14", 		"COLOR15",
+	"COLOR00", "COLOR01", "COLOR02", "COLOR03",
+	"COLOR04", "COLOR05", "COLOR06", "COLOR07",
+	"COLOR08", "COLOR09", "COLOR10", "COLOR11",
+	"COLOR12", "COLOR13", "COLOR14", "COLOR15",
 	/* 0x1A0 */
-	"COLOR16", 		"COLOR17", 		"COLOR18", 		"COLOR19",
-	"COLOR20", 		"COLOR21", 		"COLOR22", 		"COLOR23",
-	"COLOR24", 		"COLOR25", 		"COLOR26", 		"COLOR27",
-	"COLOR28", 		"COLOR29", 		"COLOR30", 		"COLOR31",
+	"COLOR16", "COLOR17", "COLOR18", "COLOR19",
+	"COLOR20", "COLOR21", "COLOR22", "COLOR23",
+	"COLOR24", "COLOR25", "COLOR26", "COLOR27",
+	"COLOR28", "COLOR29", "COLOR30", "COLOR31",
 	/* 0x1C0 */
-	"UNK1C0",		"UNK1C2",		"UNK1C4",		"UNK1C6",
-	"UNK1C8",		"UNK1CA",		"UNK1CC",		"UNK1CE",
-	"UNK1D0",		"UNK1D2",		"UNK1D4",		"UNK1D6",
-	"UNK1D8",		"UNK1DA",		"UNK1DC",		"UNK1DE",
+	"UNK1C0", "UNK1C2", "UNK1C4", "UNK1C6",
+	"UNK1C8", "UNK1CA", "UNK1CC", "UNK1CE",
+	"UNK1D0", "UNK1D2", "UNK1D4", "UNK1D6",
+	"UNK1D8", "UNK1DA", "UNK1DC", "UNK1DE",
 	/* 0x1E0 */
-	"UNK1E0",		"UNK1E2",		"UNK1E4",		"UNK1E6",
-	"UNK1E8",		"UNK1EA",		"UNK1EC",		"UNK1EE",
-	"UNK1F0",		"UNK1F2",		"UNK1F4",		"UNK1F6",
-	"UNK1F8",		"UNK1FA",		"UNK1FC",		"UNK1FE"
+	"UNK1E0", "UNK1E2", "UNK1E4", "UNK1E6",
+	"UNK1E8", "UNK1EA", "UNK1EC", "UNK1EE",
+	"UNK1F0", "UNK1F2", "UNK1F4", "UNK1F6",
+	"UNK1F8", "UNK1FA", "UNK1FC", "UNK1FE"
 };
 
-
-
-static mame_timer *amiga_irq_timer;
-static mame_timer *amiga_blitter_timer;
+static mame_timer* amiga_irq_timer;
+static mame_timer* amiga_blitter_timer;
 static void amiga_irq_delayed(int param);
 static void blitter_proc(int param);
 static void custom_reset(void);
@@ -143,9 +133,7 @@ static void autoconfig_reset(void);
 static void amiga_cia_0_irq(int state);
 static void amiga_cia_1_irq(int state);
 
-
-
-void amiga_machine_config(const amiga_machine_interface *intf)
+void amiga_machine_config(const amiga_machine_interface* intf)
 {
 	cia6526_interface cia_intf[2];
 
@@ -176,22 +164,20 @@ void amiga_machine_config(const amiga_machine_interface *intf)
 	cia_config(1, &cia_intf[1]);
 }
 
-
 static void amiga_m68k_reset(void)
 {
 	logerror("Executed RESET at PC=%06x\n", activecpu_get_pc());
 
 	/* reset all the devices */
-	amiga_cia_w(0x1001/2, 1, 0);
+	amiga_cia_w(0x1001 / 2, 1, 0);
 	if (activecpu_get_pc() < 0x80000)
 		memory_set_opbase(0);
 }
 
-
-MACHINE_RESET( amiga )
+MACHINE_RESET(amiga)
 {
 	/* set m68k reset  function */
-	cpunum_set_info_fct(0, CPUINFO_PTR_M68K_RESET_CALLBACK, (genf *)amiga_m68k_reset);
+	cpunum_set_info_fct(0, CPUINFO_PTR_M68K_RESET_CALLBACK, (genf*)amiga_m68k_reset);
 
 	timer_adjust(amiga_irq_timer, TIME_NEVER, 0, 0);
 	timer_adjust(amiga_blitter_timer, TIME_NEVER, 0, 0);
@@ -201,22 +187,19 @@ MACHINE_RESET( amiga )
 	autoconfig_reset();
 
 	/* set the overlay bit */
-	amiga_cia_w(0x1001/2, 1, 0);
+	amiga_cia_w(0x1001 / 2, 1, 0);
 
 	/* call the system-specific callback */
 	if (amiga_intf->reset_callback)
 		(*amiga_intf->reset_callback)();
 }
 
-
-
-INTERRUPT_GEN( amiga_scanline_callback )
+INTERRUPT_GEN(amiga_scanline_callback)
 {
 	int scanline = (IS_AGA(amiga_intf) ? 311 : 261) - cpu_getiloops();
 
 	/* on the first scanline, we do some extra bookkeeping */
-	if (scanline == 0)
-	{
+	if (scanline == 0) {
 		/* signal VBLANK IRQ */
 		amiga_custom_w(REG_INTREQ, 0x8000 | INTENA_VERTB, 0);
 
@@ -241,16 +224,13 @@ INTERRUPT_GEN( amiga_scanline_callback )
 	amiga_audio_update();
 }
 
-
-
 static void update_irqs(void)
 {
 	int ints = CUSTOM_REG(REG_INTENA) & CUSTOM_REG(REG_INTREQ);
 	int irq = -1;
 
 	/* Master interrupt switch */
-	if (CUSTOM_REG(REG_INTENA) & 0x4000)
-	{
+	if (CUSTOM_REG(REG_INTENA) & 0x4000) {
 		/* Serial transmit buffer empty, disk block finished, software interrupts */
 		if (ints & 0x0007)
 			irq = 1;
@@ -283,15 +263,12 @@ static void update_irqs(void)
 		cpunum_set_input_line(0, 7, CLEAR_LINE);
 }
 
-
 static void amiga_irq_delayed(int param)
 {
 	update_irqs();
 }
 
-
-
-UINT32 amiga_joystick_convert(void *param)
+UINT32 amiga_joystick_convert(void* param)
 {
 	UINT8 bits = readinputportbytag(param);
 	int up = (bits >> 0) & 1;
@@ -304,8 +281,6 @@ UINT32 amiga_joystick_convert(void *param)
 
 	return down | (right << 1) | (up << 8) | (left << 9);
 }
-
-
 
 static unsigned int blit_ascending(void)
 {
@@ -324,42 +299,37 @@ static unsigned int blit_ascending(void)
 		width = 0x40;
 
 	/* iterate over the height */
-	for (y = 0; y < height; y++)
-	{
+	for (y = 0; y < height; y++) {
 		/* iterate over the width */
-		for (x = 0; x < width; x++)
-		{
+		for (x = 0; x < width; x++) {
 			UINT16 abc0, abc1, abc2, abc3;
 			unsigned int tempa, tempd = 0;
 			unsigned int b;
 
 			/* fetch data for A */
-			if (CUSTOM_REG(REG_BLTCON0) & 0x0800)
-			{
+			if (CUSTOM_REG(REG_BLTCON0) & 0x0800) {
 				CUSTOM_REG(REG_BLTADAT) = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_BLTAPTH));
 				CUSTOM_REG_LONG(REG_BLTAPTH) += 2;
 			}
 
 			/* fetch data for B */
-			if (CUSTOM_REG(REG_BLTCON0) & 0x0400)
-			{
+			if (CUSTOM_REG(REG_BLTCON0) & 0x0400) {
 				CUSTOM_REG(REG_BLTBDAT) = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_BLTBPTH));
 				CUSTOM_REG_LONG(REG_BLTBPTH) += 2;
 			}
 
 			/* fetch data for C */
-			if (CUSTOM_REG(REG_BLTCON0) & 0x0200)
-			{
+			if (CUSTOM_REG(REG_BLTCON0) & 0x0200) {
 				CUSTOM_REG(REG_BLTCDAT) = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_BLTCPTH));
 				CUSTOM_REG_LONG(REG_BLTCPTH) += 2;
 			}
 
 			/* apply start/end masks to the A data */
 			tempa = CUSTOM_REG(REG_BLTADAT);
-				if (x == 0)
-					tempa &= CUSTOM_REG(REG_BLTAFWM);
-				if (x == width - 1)
-					tempa &= CUSTOM_REG(REG_BLTALWM);
+			if (x == 0)
+				tempa &= CUSTOM_REG(REG_BLTAFWM);
+			if (x == width - 1)
+				tempa &= CUSTOM_REG(REG_BLTALWM);
 
 			/* update the B accumulator applying shifts */
 			acca = (acca << 16) | (tempa << (16 - shifta));
@@ -372,8 +342,7 @@ static unsigned int blit_ascending(void)
 			abc3 = ((acca >> 14) & 0x4444) | ((accb >> 15) & 0x2222) | ((CUSTOM_REG(REG_BLTCDAT) >> 0) & 0x1111);
 
 			/* now loop over bits and compute the destination value */
-			for (b = 0; b < 4; b++)
-			{
+			for (b = 0; b < 4; b++) {
 				unsigned int bit;
 
 				/* shift previous data up 4 bits */
@@ -404,8 +373,7 @@ static unsigned int blit_ascending(void)
 			blitsum |= tempd;
 
 			/* write to the destination */
-			if (CUSTOM_REG(REG_BLTCON0) & 0x0100)
-			{
+			if (CUSTOM_REG(REG_BLTCON0) & 0x0100) {
 				amiga_chip_ram_w(CUSTOM_REG_LONG(REG_BLTDPTH), tempd);
 				CUSTOM_REG_LONG(REG_BLTDPTH) += 2;
 			}
@@ -426,8 +394,6 @@ static unsigned int blit_ascending(void)
 	return blitsum;
 }
 
-
-
 static unsigned int blit_descending(void)
 {
 	unsigned int fill_exclusive = (CUSTOM_REG(REG_BLTCON1) >> 4);
@@ -447,44 +413,39 @@ static unsigned int blit_descending(void)
 		width = 0x40;
 
 	/* iterate over the height */
-	for (y = 0; y < height; y++)
-	{
+	for (y = 0; y < height; y++) {
 		unsigned int fill_state = (CUSTOM_REG(REG_BLTCON1) >> 2) & 1;
 
 		/* iterate over the width */
-		for (x = 0; x < width; x++)
-		{
+		for (x = 0; x < width; x++) {
 			UINT16 abc0, abc1, abc2, abc3;
 			unsigned int tempa, tempd = 0;
 			unsigned int b;
 
 			/* fetch data for A */
-			if (CUSTOM_REG(REG_BLTCON0) & 0x0800)
-			{
+			if (CUSTOM_REG(REG_BLTCON0) & 0x0800) {
 				CUSTOM_REG(REG_BLTADAT) = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_BLTAPTH));
 				CUSTOM_REG_LONG(REG_BLTAPTH) -= 2;
 			}
 
 			/* fetch data for B */
-			if (CUSTOM_REG(REG_BLTCON0) & 0x0400)
-			{
+			if (CUSTOM_REG(REG_BLTCON0) & 0x0400) {
 				CUSTOM_REG(REG_BLTBDAT) = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_BLTBPTH));
 				CUSTOM_REG_LONG(REG_BLTBPTH) -= 2;
 			}
 
 			/* fetch data for C */
-			if (CUSTOM_REG(REG_BLTCON0) & 0x0200)
-			{
+			if (CUSTOM_REG(REG_BLTCON0) & 0x0200) {
 				CUSTOM_REG(REG_BLTCDAT) = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_BLTCPTH));
 				CUSTOM_REG_LONG(REG_BLTCPTH) -= 2;
 			}
 
 			/* apply start/end masks to the A data */
 			tempa = CUSTOM_REG(REG_BLTADAT);
-				if (x == 0)
-					tempa &= CUSTOM_REG(REG_BLTAFWM);
-				if (x == width - 1)
-					tempa &= CUSTOM_REG(REG_BLTALWM);
+			if (x == 0)
+				tempa &= CUSTOM_REG(REG_BLTAFWM);
+			if (x == width - 1)
+				tempa &= CUSTOM_REG(REG_BLTALWM);
 
 			/* update the B accumulator applying shifts */
 			acca = (acca >> 16) | (tempa << shifta);
@@ -497,8 +458,7 @@ static unsigned int blit_descending(void)
 			abc3 = ((acca << 2) & 0x4444) | ((accb << 1) & 0x2222) | ((CUSTOM_REG(REG_BLTCDAT) >> 0) & 0x1111);
 
 			/* now loop over bits and compute the destination value */
-			for (b = 0; b < 4; b++)
-			{
+			for (b = 0; b < 4; b++) {
 				unsigned int prev_fill_state;
 				unsigned int bit;
 
@@ -546,8 +506,7 @@ static unsigned int blit_descending(void)
 			blitsum |= tempd;
 
 			/* write to the destination */
-			if (CUSTOM_REG(REG_BLTCON0) & 0x0100)
-			{
+			if (CUSTOM_REG(REG_BLTCON0) & 0x0100) {
 				amiga_chip_ram_w(CUSTOM_REG_LONG(REG_BLTDPTH), tempd);
 				CUSTOM_REG_LONG(REG_BLTDPTH) -= 2;
 			}
@@ -568,9 +527,6 @@ static unsigned int blit_descending(void)
 	return blitsum;
 }
 
-
-
-
 static unsigned int blit_line(void)
 {
 	unsigned int singlemode = (CUSTOM_REG(REG_BLTCON1) & 0x0002) ? 0x0000 : 0xffff;
@@ -582,7 +538,7 @@ static unsigned int blit_line(void)
 	if ((CUSTOM_REG(REG_BLTSIZE) & 0x003f) != 0x0002)
 		logerror("Blitter: BLTSIZE.w != 2 in line mode!\n");
 	if ((CUSTOM_REG(REG_BLTCON0) & 0x0b00) != 0x0b00)
-		logerror("Blitter: Channel selection incorrect in line mode!\n" );
+		logerror("Blitter: Channel selection incorrect in line mode!\n");
 
 	/* extract the length of the line */
 	height = (IS_AGA(amiga_intf) ? CUSTOM_REG(REG_BLTSIZV) : ((CUSTOM_REG(REG_BLTSIZE) >> 6) & 0x3ff));
@@ -590,8 +546,7 @@ static unsigned int blit_line(void)
 		height = 0x400;
 
 	/* iterate over the line height */
-	while (height--)
-	{
+	while (height--) {
 		UINT16 abc0, abc1, abc2, abc3;
 		unsigned int tempa, tempb, tempd = 0;
 		int b, dx, dy;
@@ -617,8 +572,7 @@ static unsigned int blit_line(void)
 		abc3 = ((tempa << 2) & 0x4444) | (tempb & 0x2222) | ((CUSTOM_REG(REG_BLTCDAT) >> 0) & 0x1111);
 
 		/* now loop over bits and compute the destination value */
-		for (b = 0; b < 4; b++)
-		{
+		for (b = 0; b < 4; b++) {
 			unsigned int bit;
 
 			/* shift previous data up 4 bits */
@@ -653,20 +607,16 @@ static unsigned int blit_line(void)
 			amiga_chip_ram_w(CUSTOM_REG_LONG(REG_BLTDPTH), tempd);
 
 		/* always increment along the major axis */
-		if (CUSTOM_REG(REG_BLTCON1) & 0x0010)
-		{
+		if (CUSTOM_REG(REG_BLTCON1) & 0x0010) {
 			dx = (CUSTOM_REG(REG_BLTCON1) & 0x0004) ? -1 : 1;
 			dy = 0;
-		}
-		else
-		{
+		} else {
 			dx = 0;
 			dy = (CUSTOM_REG(REG_BLTCON1) & 0x0004) ? -1 : 1;
 		}
 
 		/* is the sign bit clear? */
-		if (!(CUSTOM_REG(REG_BLTCON1) & 0x0040))
-		{
+		if (!(CUSTOM_REG(REG_BLTCON1) & 0x0040)) {
 			/* add 4 * (dy-dx) */
 			CUSTOM_REG_LONG(REG_BLTAPTH) += CUSTOM_REG_SIGNED(REG_BLTAMOD) & ~1;
 
@@ -676,29 +626,25 @@ static unsigned int blit_line(void)
 			else
 				dx = (CUSTOM_REG(REG_BLTCON1) & 0x0008) ? -1 : 1;
 		}
-
 		/* else add 4 * dy and don't increment along the minor axis */
 		else
 			CUSTOM_REG_LONG(REG_BLTAPTH) += CUSTOM_REG_SIGNED(REG_BLTBMOD) & ~1;
 
 		/* adjust X if necessary */
-		if (dx)
-		{
+		if (dx) {
 			/* adjust the A shift value */
 			UINT32 temp = CUSTOM_REG(REG_BLTCON0) + (INT32)(dx << 12);
 			CUSTOM_REG(REG_BLTCON0) = temp;
 
 			/* if we went from 0xf to 0x0 or vice-versa, adjust the actual pointers */
-			if (temp & 0x10000)
-			{
+			if (temp & 0x10000) {
 				CUSTOM_REG_LONG(REG_BLTCPTH) += 2 * dx;
 				CUSTOM_REG_LONG(REG_BLTDPTH) += 2 * dx;
 			}
 		}
 
 		/* adjust Y if necessary */
-		if (dy)
-		{
+		if (dy) {
 			/* BLTCMOD seems to be used for both C and D pointers */
 			CUSTOM_REG_LONG(REG_BLTCPTH) += dy * (INT16)(CUSTOM_REG_SIGNED(REG_BLTCMOD) & ~1);
 			CUSTOM_REG_LONG(REG_BLTDPTH) += dy * (INT16)(CUSTOM_REG_SIGNED(REG_BLTCMOD) & ~1);
@@ -717,16 +663,13 @@ static unsigned int blit_line(void)
 	return blitsum;
 }
 
-
-
 static void blitter_proc(int param)
 {
 	unsigned int blitsum = 0;
 
 	/* logging */
-	if (LOG_BLITS)
-	{
-		static const char *type[] = { "ASCENDING", "LINE", "DESCENDING", "LINE" };
+	if (LOG_BLITS) {
+		static const char* type[] = { "ASCENDING", "LINE", "DESCENDING", "LINE" };
 		logerror("BLIT %s: %dx%d  %04x %04x\n", type[CUSTOM_REG(REG_BLTCON1) & 0x0003], (IS_AGA(amiga_intf) ? CUSTOM_REG(REG_BLTSIZH) : (CUSTOM_REG(REG_BLTSIZE) & 0x3f)), (IS_AGA(amiga_intf) ? CUSTOM_REG(REG_BLTSIZV) : ((CUSTOM_REG(REG_BLTSIZE) >> 6) & 0x3ff)), CUSTOM_REG(REG_BLTCON0), CUSTOM_REG(REG_BLTCON1));
 		if (CUSTOM_REG(REG_BLTCON0) & 0x0800)
 			logerror("  A: addr=%06X mod=%3d shift=%2d maskl=%04x maskr=%04x\n", CUSTOM_REG_LONG(REG_BLTAPTH), CUSTOM_REG_SIGNED(REG_BLTAMOD), CUSTOM_REG(REG_BLTCON0) >> 12, CUSTOM_REG(REG_BLTAFWM), CUSTOM_REG(REG_BLTALWM));
@@ -742,20 +685,19 @@ static void blitter_proc(int param)
 	CUSTOM_REG(REG_DMACON) |= 0x2000;
 
 	/* switch off the type of blit */
-	switch (CUSTOM_REG(REG_BLTCON1) & 0x0003)
-	{
-		case 0:	/* ascending */
-			blitsum = blit_ascending();
-			break;
+	switch (CUSTOM_REG(REG_BLTCON1) & 0x0003) {
+	case 0 : /* ascending */
+		blitsum = blit_ascending();
+		break;
 
-		case 2:	/* descending */
-			blitsum = blit_descending();
-			break;
+	case 2 : /* descending */
+		blitsum = blit_descending();
+		break;
 
-		case 1:	/* line */
-		case 3:
-			blitsum = blit_line();
-			break;
+	case 1 : /* line */
+	case 3 :
+		blitsum = blit_line();
+		break;
 	}
 
 	/* clear the zero flag if we actually wrote data */
@@ -769,15 +711,12 @@ static void blitter_proc(int param)
 	amiga_custom_w(REG_INTREQ, 0x8000 | INTENA_BLIT, 0);
 }
 
-
-
 static void blitter_setup(void)
 {
 	int ticks, width, height, blittime;
 
 	/* is there another blitting in progress? */
-	if (CUSTOM_REG(REG_DMACON) & 0x4000)
-	{
+	if (CUSTOM_REG(REG_DMACON) & 0x4000) {
 		/* the blitter is emulated faster than a real one, but programs may still */
 		/* start a new blit while the previous one is pending: dropping the new one */
 		/* corrupts the graphics, so complete the pending one first */
@@ -790,8 +729,7 @@ static void blitter_setup(void)
 		ticks = 8;
 
 	/* standard mode is 4 ticks base */
-	else
-	{
+	else {
 		ticks = 4;
 
 		/* plus 2 ticks if channel B is involved */
@@ -813,8 +751,7 @@ static void blitter_setup(void)
 
 	/* if blitter-nasty is set, the blitter takes over the bus: make the blit semi-immediate */
 	blittime = ticks * width * height;
-	if (CUSTOM_REG(REG_DMACON) & 0x0400)
-	{
+	if (CUSTOM_REG(REG_DMACON) & 0x0400) {
 		/* simulate the 68k not running while the blit is going */
 		activecpu_adjust_icount(-(blittime / 2));
 		blittime = BLITTER_NASTY_DELAY;
@@ -824,26 +761,21 @@ static void blitter_setup(void)
 	timer_adjust(amiga_blitter_timer, (double)blittime * TIME_IN_HZ(Machine->drv->cpu[0].cpu_clock), 0, 0);
 
 	/* signal blitter busy */
- 	CUSTOM_REG(REG_DMACON) |= 0x4000;
+	CUSTOM_REG(REG_DMACON) |= 0x4000;
 }
 
-
-
-READ16_HANDLER( amiga_cia_r )
+READ16_HANDLER(amiga_cia_r)
 {
 	UINT8 data;
 	int shift, which;
 
 	/* offsets 0000-07ff reference CIA B, and are accessed via the MSB */
-	if ((offset & 0x0800) == 0)
-	{
+	if ((offset & 0x0800) == 0) {
 		which = 1;
 		shift = 8;
 	}
-
 	/* offsets 0800-0fff reference CIA A, and are accessed via the LSB */
-	else
-	{
+	else {
 		which = 0;
 		shift = 0;
 	}
@@ -858,9 +790,7 @@ READ16_HANDLER( amiga_cia_r )
 	return data << shift;
 }
 
-
-
-WRITE16_HANDLER( amiga_cia_w )
+WRITE16_HANDLER(amiga_cia_w)
 {
 	int which;
 
@@ -869,17 +799,14 @@ WRITE16_HANDLER( amiga_cia_w )
 #endif
 
 	/* offsets 0000-07ff reference CIA B, and are accessed via the MSB */
-	if ((offset & 0x0800) == 0)
-	{
+	if ((offset & 0x0800) == 0) {
 		if (!ACCESSING_MSB)
 			return;
 		which = 1;
 		data >>= 8;
 	}
-
 	/* offsets 0800-0fff reference CIA A, and are accessed via the LSB */
-	else
-	{
+	else {
 		if (!ACCESSING_LSB)
 			return;
 		which = 0;
@@ -887,23 +814,18 @@ WRITE16_HANDLER( amiga_cia_w )
 	}
 
 	/* handle the writes */
-	cia_write(which, offset >> 7, (UINT8) data);
+	cia_write(which, offset >> 7, (UINT8)data);
 }
-
-
 
 static void amiga_cia_0_irq(int state)
 {
 	amiga_custom_w(REG_INTREQ, (state ? 0x8000 : 0x0000) | INTENA_PORTS, 0);
 }
 
-
 static void amiga_cia_1_irq(int state)
 {
 	amiga_custom_w(REG_INTREQ, (state ? 0x8000 : 0x0000) | INTENA_EXTER, 0);
 }
-
-
 
 static void custom_reset(void)
 {
@@ -911,97 +833,93 @@ static void custom_reset(void)
 	CUSTOM_REG(REG_DDFSTOP) = 0xd8;
 
 	switch (amiga_intf->chip_ram_mask) {
-		case ANGUS_CHIP_RAM_MASK:
-		case FAT_ANGUS_CHIP_RAM_MASK:
-			CUSTOM_REG(REG_VPOSR) = 0x10 << 8;
-			break;
-		case ECS_CHIP_RAM_MASK:
-			CUSTOM_REG(REG_VPOSR) = 0x30 << 8;
-			break;
+	case ANGUS_CHIP_RAM_MASK :
+	case FAT_ANGUS_CHIP_RAM_MASK :
+		CUSTOM_REG(REG_VPOSR) = 0x10 << 8;
+		break;
+	case ECS_CHIP_RAM_MASK :
+		CUSTOM_REG(REG_VPOSR) = 0x30 << 8;
+		break;
 	}
 
-	if (IS_AGA(amiga_intf))
-	{
+	if (IS_AGA(amiga_intf)) {
 		CUSTOM_REG(REG_VPOSR) = 0x2300;
 		CUSTOM_REG(REG_DENISEID) = 0xf8;
 		CUSTOM_REG(REG_SERDATR) = 0x3000;
 	}
 }
 
-
-
-READ16_HANDLER( amiga_custom_r )
+READ16_HANDLER(amiga_custom_r)
 {
 	UINT16 temp;
 
-	switch (offset & 0xff)
-	{
-		case REG_SERDATR:
-			return IS_AGA(amiga_intf) ? CUSTOM_REG(REG_SERDATR) : 0;
+	switch (offset & 0xff) {
+	case REG_SERDATR :
+		return IS_AGA(amiga_intf) ? CUSTOM_REG(REG_SERDATR) : 0;
 
-		case REG_DENISEID:
-			return CUSTOM_REG(REG_DENISEID);
+	case REG_DENISEID :
+		return CUSTOM_REG(REG_DENISEID);
 
-		case REG_DMACONR:
-			return CUSTOM_REG(REG_DMACON);
+	case REG_DMACONR :
+		return CUSTOM_REG(REG_DMACON);
 
-		case REG_VPOSR:
-			CUSTOM_REG(REG_VPOSR) &= 0xff00;
-			CUSTOM_REG(REG_VPOSR) |= (IS_AGA(amiga_intf) ? amiga_aga_gethvpos() : amiga_gethvpos()) >> 16;
-			return CUSTOM_REG(REG_VPOSR);
+	case REG_VPOSR :
+		CUSTOM_REG(REG_VPOSR) &= 0xff00;
+		CUSTOM_REG(REG_VPOSR) |= (IS_AGA(amiga_intf) ? amiga_aga_gethvpos() : amiga_gethvpos()) >> 16;
+		return CUSTOM_REG(REG_VPOSR);
 
-		case REG_VHPOSR:
-			return (IS_AGA(amiga_intf) ? amiga_aga_gethvpos() : amiga_gethvpos()) & 0xffff;
+	case REG_VHPOSR :
+		return (IS_AGA(amiga_intf) ? amiga_aga_gethvpos() : amiga_gethvpos()) & 0xffff;
 
-		case REG_JOY0DAT:
-			if (amiga_intf->read_joy0dat)
-				return (*amiga_intf->read_joy0dat)();
-			return readinputportbytag_safe("JOY0DAT", 0xffff);
+	case REG_JOY0DAT :
+		if (amiga_intf->read_joy0dat)
+			return (*amiga_intf->read_joy0dat)();
+		return readinputportbytag_safe("JOY0DAT", 0xffff);
 
-		case REG_JOY1DAT:
-			if (amiga_intf->read_joy1dat)
-				return (*amiga_intf->read_joy1dat)();
-			return readinputportbytag_safe("JOY1DAT", 0xffff);
+	case REG_JOY1DAT :
+		if (amiga_intf->read_joy1dat)
+			return (*amiga_intf->read_joy1dat)();
+		return readinputportbytag_safe("JOY1DAT", 0xffff);
 
-		case REG_ADKCONR:
-			return CUSTOM_REG(REG_ADKCON);
+	case REG_ADKCONR :
+		return CUSTOM_REG(REG_ADKCON);
 
-		case REG_POTGOR:
-			return readinputportbytag_safe("POTGO", 0x5500);
+	case REG_POTGOR :
+		return readinputportbytag_safe("POTGO", 0x5500);
 
-		case REG_POT0DAT:
-			return readinputportbytag_safe("POT0DAT", 0x0000);
+	case REG_POT0DAT :
+		return readinputportbytag_safe("POT0DAT", 0x0000);
 
-		case REG_POT1DAT:
-			return readinputportbytag_safe("POT1DAT", 0x0000);
+	case REG_POT1DAT :
+		return readinputportbytag_safe("POT1DAT", 0x0000);
 
-		case REG_DSKBYTR:
-			return amiga_intf->read_dskbytr ? amiga_intf->read_dskbytr() : 0x00;
+	case REG_DSKBYTR :
+		return amiga_intf->read_dskbytr ? amiga_intf->read_dskbytr() : 0x00;
 
-		case REG_INTENAR:
-			return CUSTOM_REG(REG_INTENA);
+	case REG_INTENAR :
+		return CUSTOM_REG(REG_INTENA);
 
-		case REG_INTREQR:
-			return CUSTOM_REG(REG_INTREQ);
+	case REG_INTREQR :
+		return CUSTOM_REG(REG_INTREQ);
 
-		case REG_COPJMP1:
-			if (IS_AGA(amiga_intf))
-				aga_copper_setpc(CUSTOM_REG_LONG(REG_COP1LCH));
-			else
-				copper_setpc(CUSTOM_REG_LONG(REG_COP1LCH));
-			break;
+	case REG_COPJMP1 :
+		if (IS_AGA(amiga_intf))
+			aga_copper_setpc(CUSTOM_REG_LONG(REG_COP1LCH));
+		else
+			copper_setpc(CUSTOM_REG_LONG(REG_COP1LCH));
+		break;
 
-		case REG_COPJMP2:
-			if (IS_AGA(amiga_intf))
-				aga_copper_setpc(CUSTOM_REG_LONG(REG_COP2LCH));
-			else
-				copper_setpc(CUSTOM_REG_LONG(REG_COP2LCH));
-			break;
+	case REG_COPJMP2 :
+		if (IS_AGA(amiga_intf))
+			aga_copper_setpc(CUSTOM_REG_LONG(REG_COP2LCH));
+		else
+			copper_setpc(CUSTOM_REG_LONG(REG_COP2LCH));
+		break;
 
-		case REG_CLXDAT:
-			temp = CUSTOM_REG(REG_CLXDAT);
-			CUSTOM_REG(REG_CLXDAT) = 0;
-			return temp;
+	case REG_CLXDAT :
+		temp = CUSTOM_REG(REG_CLXDAT);
+		CUSTOM_REG(REG_CLXDAT) = 0;
+		return temp;
 	}
 
 #if LOG_CUSTOM
@@ -1011,15 +929,13 @@ READ16_HANDLER( amiga_custom_r )
 	return 0;
 }
 
-
-
 static void amiga_serial_sent(int param)
 {
 	CUSTOM_REG(REG_SERDATR) |= 0x3000;
 	amiga_custom_w(REG_INTREQ, 0x8000 | INTENA_TBE, 0);
 }
 
-WRITE16_HANDLER( amiga_custom_w )
+WRITE16_HANDLER(amiga_custom_w)
 {
 	offset &= 0xff;
 
@@ -1027,212 +943,205 @@ WRITE16_HANDLER( amiga_custom_w )
 	logerror("%06X:write to custom %s = %04X\n", safe_activecpu_get_pc(), amiga_custom_names[offset & 0xff], data);
 #endif
 
-	switch (offset)
-	{
-		case REG_BLTDDAT:	case REG_DMACONR:	case REG_VPOSR:		case REG_VHPOSR:
-		case REG_DSKDATR:	case REG_JOY0DAT:	case REG_JOY1DAT:	case REG_CLXDAT:
-		case REG_ADKCONR:	case REG_POT0DAT:	case REG_POT1DAT:	case REG_POTGOR:
-		case REG_SERDATR:	case REG_DSKBYTR:	case REG_INTENAR:	case REG_INTREQR:
-			/* read-only registers */
-			break;
+	switch (offset) {
+	case REG_BLTDDAT :       case REG_DMACONR :       case REG_VPOSR :         case REG_VHPOSR :
+	case REG_DSKDATR :       case REG_JOY0DAT :       case REG_JOY1DAT :       case REG_CLXDAT :
+	case REG_ADKCONR :       case REG_POT0DAT :       case REG_POT1DAT :       case REG_POTGOR :
+	case REG_SERDATR :       case REG_DSKBYTR :       case REG_INTENAR :       case REG_INTREQR :
+		/* read-only registers */
+		break;
 
-		case REG_SERDAT:
-			if (IS_AGA(amiga_intf))
-			{
-				/* software waits for the transmitter even without a serial peripheral */
-				int bits = (CUSTOM_REG(REG_SERPER) & 0x8000) ? 11 : 10;
-				CUSTOM_REG(REG_SERDATR) &= ~0x3000;
-				timer_set(TIME_IN_CYCLES(2 * bits * ((CUSTOM_REG(REG_SERPER) & 0x7fff) + 1), 0), 0, amiga_serial_sent);
-			}
-			break;
+	case REG_SERDAT :
+		if (IS_AGA(amiga_intf)) {
+			/* software waits for the transmitter even without a serial peripheral */
+			int bits = (CUSTOM_REG(REG_SERPER) & 0x8000) ? 11 : 10;
+			CUSTOM_REG(REG_SERDATR) &= ~0x3000;
+			timer_set(TIME_IN_CYCLES(2 * bits * ((CUSTOM_REG(REG_SERPER) & 0x7fff) + 1), 0), 0, amiga_serial_sent);
+		}
+		break;
 
-		case REG_POTGO:
-			if (amiga_intf->potgo_w) amiga_intf->potgo_w(data);
-			break;
+	case REG_POTGO :
+		if (amiga_intf->potgo_w) amiga_intf->potgo_w(data);
+		break;
 
-		case REG_DIWSTRT:
-		case REG_DIWSTOP:
-			if (IS_AGA(amiga_intf)) aga_diwhigh_written(0);
-			break;
-		case REG_DIWHIGH:
-			if (IS_AGA(amiga_intf)) aga_diwhigh_written(1);
-			break;
+	case REG_DIWSTRT :
+	case REG_DIWSTOP :
+		if (IS_AGA(amiga_intf)) aga_diwhigh_written(0);
+		break;
+	case REG_DIWHIGH :
+		if (IS_AGA(amiga_intf)) aga_diwhigh_written(1);
+		break;
 
-		case REG_DSKLEN:
-			if (amiga_intf->write_dsklen)
-				amiga_intf->write_dsklen(data);
-			break;
+	case REG_DSKLEN :
+		if (amiga_intf->write_dsklen)
+			amiga_intf->write_dsklen(data);
+		break;
 
-		case REG_BLTSIZV:
-			if (IS_AGA(amiga_intf)) data = (data & 0x7fff) ? (data & 0x7fff) : 0x8000;
-			break;
-		case REG_BLTSIZH:
-			if (IS_AGA(amiga_intf))
-			{
-				CUSTOM_REG(REG_BLTSIZH) = (data & 0x7ff) ? (data & 0x7ff) : 0x800;
-				blitter_setup();
-				return;
-			}
-			break;
-		case REG_BLTCON0L:
-			if (IS_AGA(amiga_intf)) CUSTOM_REG(REG_BLTCON0) = (CUSTOM_REG(REG_BLTCON0) & 0xff00) | (data & 0xff);
-			break;
-		case REG_BLTSIZE:
-			CUSTOM_REG(REG_BLTSIZV) = (data >> 6) ? (data >> 6) : 0x400;
-			CUSTOM_REG(REG_BLTSIZH) = (data & 0x3f) ? (data & 0x3f) : 0x40;
-			CUSTOM_REG(REG_BLTSIZE) = data;
+	case REG_BLTSIZV :
+		if (IS_AGA(amiga_intf)) data = (data & 0x7fff) ? (data & 0x7fff) : 0x8000;
+		break;
+	case REG_BLTSIZH :
+		if (IS_AGA(amiga_intf)) {
+			CUSTOM_REG(REG_BLTSIZH) = (data & 0x7ff) ? (data & 0x7ff) : 0x800;
 			blitter_setup();
-			break;
-
-		case REG_SPR0PTL:	case REG_SPR1PTL:	case REG_SPR2PTL:	case REG_SPR3PTL:
-		case REG_SPR4PTL:	case REG_SPR5PTL:	case REG_SPR6PTL:	case REG_SPR7PTL:
-			if (IS_AGA(amiga_intf))
-				amiga_aga_sprite_dma_reset((offset - REG_SPR0PTL) / 2);
-			else
-				amiga_sprite_dma_reset((offset - REG_SPR0PTL) / 2);
-			break;
-
-		case REG_SPR0CTL:	case REG_SPR1CTL:	case REG_SPR2CTL:	case REG_SPR3CTL:
-		case REG_SPR4CTL:	case REG_SPR5CTL:	case REG_SPR6CTL:	case REG_SPR7CTL:
-			/* disable comparitor on writes here */
-			if (IS_AGA(amiga_intf))
-				amiga_aga_sprite_enable_comparitor((offset - REG_SPR0CTL) / 4, FALSE);
-			else
-				amiga_sprite_enable_comparitor((offset - REG_SPR0CTL) / 4, FALSE);
-			break;
-
-		case REG_SPR0DATA:	case REG_SPR1DATA:	case REG_SPR2DATA:	case REG_SPR3DATA:
-		case REG_SPR4DATA:	case REG_SPR5DATA:	case REG_SPR6DATA:	case REG_SPR7DATA:
-			/* enable comparitor on writes here */
-			if (IS_AGA(amiga_intf))
-				amiga_aga_sprite_enable_comparitor((offset - REG_SPR0DATA) / 4, TRUE);
-			else
-				amiga_sprite_enable_comparitor((offset - REG_SPR0DATA) / 4, TRUE);
-			break;
-
-		case REG_COPJMP1:
-			if (IS_AGA(amiga_intf))
-				aga_copper_setpc(CUSTOM_REG_LONG(REG_COP1LCH));
-			else
-				copper_setpc(CUSTOM_REG_LONG(REG_COP1LCH));
-			break;
-
-		case REG_COPJMP2:
-			if (IS_AGA(amiga_intf))
-				aga_copper_setpc(CUSTOM_REG_LONG(REG_COP2LCH));
-			else
-				copper_setpc(CUSTOM_REG_LONG(REG_COP2LCH));
-			break;
-
-		case REG_DDFSTRT:
-			/* impose hardware limits ( HRM, page 75 ) */
-			data &= 0xfc;
-			if (data < 0x18)
-				data = 0x18;
-			break;
-
-		case REG_DDFSTOP:
-			/* impose hardware limits ( HRM, page 75 ) */
-			data &= 0xfc;
-			if (data > 0xd8)
-				data = 0xd8;
-			break;
-
-		case REG_DMACON:
-			amiga_audio_update();
-
-			/* bits BBUSY (14) and BZERO (13) are read-only */
-			data &= 0x9fff;
-			data = (data & 0x8000) ? (CUSTOM_REG(offset) | (data & 0x7fff)) : (CUSTOM_REG(offset) & ~(data & 0x7fff));
-
-			/* if blitter-nasty has been turned on and we have a blit pending, reschedule it */
-			if ((data & 0x0400) && (CUSTOM_REG(offset) & 0x4000))
-				timer_adjust(amiga_blitter_timer, (double)BLITTER_NASTY_DELAY * TIME_IN_HZ(Machine->drv->cpu[0].cpu_clock), 0, 0);
-			amiga_audio_dmacon_w(data);
-			break;
-
-		case REG_INTENA:
-		{
-			int set = data & 0x8000;
-			data = (data & 0x8000) ? (CUSTOM_REG(offset) | (data & 0x7fff)) : (CUSTOM_REG(offset) & ~(data & 0x7fff));
-			CUSTOM_REG(offset) = data;
-			/* Paula exposes pending requests before the CPU interrupt arrives. */
-			if (set)
-				timer_adjust(amiga_irq_timer, TIME_IN_CYCLES(24, 0), 0, 0);
-			else
-				update_irqs();
-			break;
+			return;
 		}
+		break;
+	case REG_BLTCON0L :
+		if (IS_AGA(amiga_intf)) CUSTOM_REG(REG_BLTCON0) = (CUSTOM_REG(REG_BLTCON0) & 0xff00) | (data & 0xff);
+		break;
+	case REG_BLTSIZE :
+		CUSTOM_REG(REG_BLTSIZV) = (data >> 6) ? (data >> 6) : 0x400;
+		CUSTOM_REG(REG_BLTSIZH) = (data & 0x3f) ? (data & 0x3f) : 0x40;
+		CUSTOM_REG(REG_BLTSIZE) = data;
+		blitter_setup();
+		break;
 
-		case REG_INTREQ:
-		{
-			int set = data & 0x8000;
-			data = (data & 0x8000) ? (CUSTOM_REG(offset) | (data & 0x7fff)) : (CUSTOM_REG(offset) & ~(data & 0x7fff));
-			CUSTOM_REG(offset) = data;
-			/* Paula exposes pending requests before the CPU interrupt arrives. */
-			if (set)
-				timer_adjust(amiga_irq_timer, TIME_IN_CYCLES(24, 0), 0, 0);
-			else
-				update_irqs();
-			break;
+	case REG_SPR0PTL :       case REG_SPR1PTL :       case REG_SPR2PTL :       case REG_SPR3PTL :
+	case REG_SPR4PTL :       case REG_SPR5PTL :       case REG_SPR6PTL :       case REG_SPR7PTL :
+		if (IS_AGA(amiga_intf))
+			amiga_aga_sprite_dma_reset((offset - REG_SPR0PTL) / 2);
+		else
+			amiga_sprite_dma_reset((offset - REG_SPR0PTL) / 2);
+		break;
+
+	case REG_SPR0CTL :       case REG_SPR1CTL :       case REG_SPR2CTL :       case REG_SPR3CTL :
+	case REG_SPR4CTL :       case REG_SPR5CTL :       case REG_SPR6CTL :       case REG_SPR7CTL :
+		/* disable comparitor on writes here */
+		if (IS_AGA(amiga_intf))
+			amiga_aga_sprite_enable_comparitor((offset - REG_SPR0CTL) / 4, FALSE);
+		else
+			amiga_sprite_enable_comparitor((offset - REG_SPR0CTL) / 4, FALSE);
+		break;
+
+	case REG_SPR0DATA :      case REG_SPR1DATA :      case REG_SPR2DATA :      case REG_SPR3DATA :
+	case REG_SPR4DATA :      case REG_SPR5DATA :      case REG_SPR6DATA :      case REG_SPR7DATA :
+		/* enable comparitor on writes here */
+		if (IS_AGA(amiga_intf))
+			amiga_aga_sprite_enable_comparitor((offset - REG_SPR0DATA) / 4, TRUE);
+		else
+			amiga_sprite_enable_comparitor((offset - REG_SPR0DATA) / 4, TRUE);
+		break;
+
+	case REG_COPJMP1 :
+		if (IS_AGA(amiga_intf))
+			aga_copper_setpc(CUSTOM_REG_LONG(REG_COP1LCH));
+		else
+			copper_setpc(CUSTOM_REG_LONG(REG_COP1LCH));
+		break;
+
+	case REG_COPJMP2 :
+		if (IS_AGA(amiga_intf))
+			aga_copper_setpc(CUSTOM_REG_LONG(REG_COP2LCH));
+		else
+			copper_setpc(CUSTOM_REG_LONG(REG_COP2LCH));
+		break;
+
+	case REG_DDFSTRT :
+		/* impose hardware limits ( HRM, page 75 ) */
+		data &= 0xfc;
+		if (data < 0x18)
+			data = 0x18;
+		break;
+
+	case REG_DDFSTOP :
+		/* impose hardware limits ( HRM, page 75 ) */
+		data &= 0xfc;
+		if (data > 0xd8)
+			data = 0xd8;
+		break;
+
+	case REG_DMACON :
+		amiga_audio_update();
+
+		/* bits BBUSY (14) and BZERO (13) are read-only */
+		data &= 0x9fff;
+		data = (data & 0x8000) ? (CUSTOM_REG(offset) | (data & 0x7fff)) : (CUSTOM_REG(offset) & ~(data & 0x7fff));
+
+		/* if blitter-nasty has been turned on and we have a blit pending, reschedule it */
+		if ((data & 0x0400) && (CUSTOM_REG(offset) & 0x4000))
+			timer_adjust(amiga_blitter_timer, (double)BLITTER_NASTY_DELAY * TIME_IN_HZ(Machine->drv->cpu[0].cpu_clock), 0, 0);
+		amiga_audio_dmacon_w(data);
+		break;
+
+	case REG_INTENA :
+	{
+		int set = data & 0x8000;
+		data = (data & 0x8000) ? (CUSTOM_REG(offset) | (data & 0x7fff)) : (CUSTOM_REG(offset) & ~(data & 0x7fff));
+		CUSTOM_REG(offset) = data;
+		/* Paula exposes pending requests before the CPU interrupt arrives. */
+		if (set)
+			timer_adjust(amiga_irq_timer, TIME_IN_CYCLES(24, 0), 0, 0);
+		else
+			update_irqs();
+		break;
+	}
+
+	case REG_INTREQ :
+	{
+		int set = data & 0x8000;
+		data = (data & 0x8000) ? (CUSTOM_REG(offset) | (data & 0x7fff)) : (CUSTOM_REG(offset) & ~(data & 0x7fff));
+		CUSTOM_REG(offset) = data;
+		/* Paula exposes pending requests before the CPU interrupt arrives. */
+		if (set)
+			timer_adjust(amiga_irq_timer, TIME_IN_CYCLES(24, 0), 0, 0);
+		else
+			update_irqs();
+		break;
+	}
+
+	case REG_ADKCON :
+		amiga_audio_update();
+		data = (data & 0x8000) ? (CUSTOM_REG(offset) | (data & 0x7fff)) : (CUSTOM_REG(offset) & ~(data & 0x7fff));
+		break;
+
+	case REG_AUD0LCL :       case REG_AUD0LCH :       case REG_AUD0LEN :       case REG_AUD0PER :       case REG_AUD0VOL :
+	case REG_AUD1LCL :       case REG_AUD1LCH :       case REG_AUD1LEN :       case REG_AUD1PER :       case REG_AUD1VOL :
+	case REG_AUD2LCL :       case REG_AUD2LCH :       case REG_AUD2LEN :       case REG_AUD2PER :       case REG_AUD2VOL :
+	case REG_AUD3LCL :       case REG_AUD3LCH :       case REG_AUD3LEN :       case REG_AUD3PER :       case REG_AUD3VOL :
+		amiga_audio_update();
+		break;
+
+	case REG_AUD0DAT :       case REG_AUD1DAT :       case REG_AUD2DAT :       case REG_AUD3DAT :
+		amiga_audio_data_w((offset - REG_AUD0DAT) / 8, data);
+		break;
+
+	case REG_BPLCON0 :
+		if (IS_AGA(amiga_intf)) break;
+		if ((data & (BPLCON0_BPU0 | BPLCON0_BPU1 | BPLCON0_BPU2)) == (BPLCON0_BPU0 | BPLCON0_BPU1 | BPLCON0_BPU2)) {
+			/* planes go from 0 to 6, inclusive */
+			logerror("This game is doing funky planes stuff. (planes > 6)\n");
+			data &= ~BPLCON0_BPU0;
 		}
+		break;
 
-		case REG_ADKCON:
-			amiga_audio_update();
-			data = (data & 0x8000) ? (CUSTOM_REG(offset) | (data & 0x7fff)) : (CUSTOM_REG(offset) & ~(data & 0x7fff));
-			break;
+	case REG_COLOR00 :       case REG_COLOR01 :       case REG_COLOR02 :       case REG_COLOR03 :
+	case REG_COLOR04 :       case REG_COLOR05 :       case REG_COLOR06 :       case REG_COLOR07 :
+	case REG_COLOR08 :       case REG_COLOR09 :       case REG_COLOR10 :       case REG_COLOR11 :
+	case REG_COLOR12 :       case REG_COLOR13 :       case REG_COLOR14 :       case REG_COLOR15 :
+	case REG_COLOR16 :       case REG_COLOR17 :       case REG_COLOR18 :       case REG_COLOR19 :
+	case REG_COLOR20 :       case REG_COLOR21 :       case REG_COLOR22 :       case REG_COLOR23 :
+	case REG_COLOR24 :       case REG_COLOR25 :       case REG_COLOR26 :       case REG_COLOR27 :
+	case REG_COLOR28 :       case REG_COLOR29 :       case REG_COLOR30 :       case REG_COLOR31 :
+		if (IS_AGA(amiga_intf))
+			aga_palette_write(offset - REG_COLOR00, data);
+		else {
+			data &= 0xfff;
+			CUSTOM_REG(offset + 32) = (data >> 1) & 0x777;
+		}
+		break;
 
-		case REG_AUD0LCL:	case REG_AUD0LCH:	case REG_AUD0LEN:	case REG_AUD0PER:	case REG_AUD0VOL:
-		case REG_AUD1LCL:	case REG_AUD1LCH:	case REG_AUD1LEN:	case REG_AUD1PER:	case REG_AUD1VOL:
-		case REG_AUD2LCL:	case REG_AUD2LCH:	case REG_AUD2LEN:	case REG_AUD2PER:	case REG_AUD2VOL:
-		case REG_AUD3LCL:	case REG_AUD3LCH:	case REG_AUD3LEN:	case REG_AUD3PER:	case REG_AUD3VOL:
-			amiga_audio_update();
-			break;
-
-		case REG_AUD0DAT:	case REG_AUD1DAT:	case REG_AUD2DAT:	case REG_AUD3DAT:
-			amiga_audio_data_w((offset - REG_AUD0DAT) / 8, data);
-			break;
-
-		case REG_BPLCON0:
-			if (IS_AGA(amiga_intf)) break;
-			if ((data & (BPLCON0_BPU0 | BPLCON0_BPU1 | BPLCON0_BPU2)) == (BPLCON0_BPU0 | BPLCON0_BPU1 | BPLCON0_BPU2))
-			{
-				/* planes go from 0 to 6, inclusive */
-				logerror( "This game is doing funky planes stuff. (planes > 6)\n" );
-				data &= ~BPLCON0_BPU0;
-			}
-			break;
-
-		case REG_COLOR00:	case REG_COLOR01:	case REG_COLOR02:	case REG_COLOR03:
-		case REG_COLOR04:	case REG_COLOR05:	case REG_COLOR06:	case REG_COLOR07:
-		case REG_COLOR08:	case REG_COLOR09:	case REG_COLOR10:	case REG_COLOR11:
-		case REG_COLOR12:	case REG_COLOR13:	case REG_COLOR14:	case REG_COLOR15:
-		case REG_COLOR16:	case REG_COLOR17:	case REG_COLOR18:	case REG_COLOR19:
-		case REG_COLOR20:	case REG_COLOR21:	case REG_COLOR22:	case REG_COLOR23:
-		case REG_COLOR24:	case REG_COLOR25:	case REG_COLOR26:	case REG_COLOR27:
-		case REG_COLOR28:	case REG_COLOR29:	case REG_COLOR30:	case REG_COLOR31:
-			if (IS_AGA(amiga_intf))
-				aga_palette_write(offset - REG_COLOR00, data);
-			else
-			{
-				data &= 0xfff;
-				CUSTOM_REG(offset + 32) = (data >> 1) & 0x777;
-			}
-			break;
-
-		default:
-			break;
+	default :
+		break;
 	}
 
 	if (IS_AGA(amiga_intf) || offset <= REG_COLOR31)
 		CUSTOM_REG(offset) = data;
 }
 
-
-
-void amiga_add_autoconfig(amiga_autoconfig_device *device)
+void amiga_add_autoconfig(amiga_autoconfig_device* device)
 {
-	autoconfig_device *dev, **d;
+	autoconfig_device* dev, ** d;
 
 	/* validate the data */
 	assert_always(mame_get_phase() == MAME_PHASE_INIT, "Can only call amiga_add_autoconfig at init time!");
@@ -1249,16 +1158,13 @@ void amiga_add_autoconfig(amiga_autoconfig_device *device)
 	dev->base = 0;
 }
 
-
-
 static void autoconfig_reset(void)
 {
-	autoconfig_device *dev;
+	autoconfig_device* dev;
 
 	/* uninstall any installed devices */
 	for (dev = autoconfig_list; dev; dev = dev->next)
-		if (dev->base && dev->device.uninstall)
-		{
+		if (dev->base && dev->device.uninstall) {
 			(*dev->device.uninstall)(dev->base);
 			dev->base = 0;
 		}
@@ -1267,24 +1173,20 @@ static void autoconfig_reset(void)
 	cur_autoconfig = autoconfig_list;
 }
 
-
-
-READ16_HANDLER( amiga_autoconfig_r )
+READ16_HANDLER(amiga_autoconfig_r)
 {
 	UINT8 byte;
 	int i;
 
 	/* if nothing present, just return */
-	if (!cur_autoconfig)
-	{
+	if (!cur_autoconfig) {
 		logerror("autoconfig_r(%02X) but no device selected\n", offset);
 		return 0xffff;
 	}
 
 	/* switch off of the base offset */
-	switch (offset/2)
-	{
-		/*
+	switch (offset / 2) {
+	/*
 		 * 00/02        1  1  x  x     x  0  0  0 = 8 Megabytes
 		 *                    ^  ^     ^  0  0  1 = 64 Kbytes
 		 *                    |  |     |  0  1  0 = 128 Kbytes
@@ -1297,96 +1199,96 @@ READ16_HANDLER( amiga_autoconfig_r )
 		 *                    |  `-------- 1 = ROM vector offset is valid
 		 *                    `----------- 1 = link into free memory list
 		 */
-		case 0x00/4:
-			byte = 0xc0;
-			if (cur_autoconfig->device.link_memory)
-				byte |= 0x20;
-			if (cur_autoconfig->device.rom_vector_valid)
-				byte |= 0x10;
-			if (cur_autoconfig->device.multi_device)
-				byte |= 0x08;
-			for (i = 0; i < 8; i++)
-				if (cur_autoconfig->device.size & (1 << i))
-					break;
-			byte |= (i + 1) & 7;
-			break;
+	case 0x00 / 4 :
+		byte = 0xc0;
+		if (cur_autoconfig->device.link_memory)
+			byte |= 0x20;
+		if (cur_autoconfig->device.rom_vector_valid)
+			byte |= 0x10;
+		if (cur_autoconfig->device.multi_device)
+			byte |= 0x08;
+		for (i = 0; i < 8; i++)
+			if (cur_autoconfig->device.size & (1 << i))
+				break;
+		byte |= (i + 1) & 7;
+		break;
 
-		/* 04/06          product number (all bits inverted) */
-		case 0x04/4:
-			byte = ~cur_autoconfig->device.product_number;
-			break;
+	/* 04/06          product number (all bits inverted) */
+	case 0x04 / 4 :
+		byte = ~cur_autoconfig->device.product_number;
+		break;
 
-		/*
+	/*
 		 * 08/0a        x  x  1  1     1  1  1  1
 		 *              ^  ^
 		 *              |  |
 		 *              |  `-- 1 = this board can be shut up
 		 *              `----- 0 = prefer 8 Meg address space
 		 */
-		case 0x08/4:
-			byte = 0x3f;
-			if (!cur_autoconfig->device.prefer_8meg)
-				byte |= 0x80;
-			if (cur_autoconfig->device.can_shutup)
-				byte |= 0x40;
-			break;
+	case 0x08 / 4 :
+		byte = 0x3f;
+		if (!cur_autoconfig->device.prefer_8meg)
+			byte |= 0x80;
+		if (cur_autoconfig->device.can_shutup)
+			byte |= 0x40;
+		break;
 
-		/*
+	/*
 		 * 10/12         manufacturers number (high byte, all inverted)
 		 * 14/16                  ''          (low byte, all inverted)
 		 */
-		case 0x10/4:
-			byte = ~cur_autoconfig->device.mfr_number >> 8;
-			break;
+	case 0x10 / 4 :
+		byte = ~cur_autoconfig->device.mfr_number >> 8;
+		break;
 
-		case 0x14/4:
-			byte = ~cur_autoconfig->device.mfr_number >> 0;
-			break;
+	case 0x14 / 4 :
+		byte = ~cur_autoconfig->device.mfr_number >> 0;
+		break;
 
-		/*
+	/*
 		 * 18/1a         optional serial number (all bits inverted) byte0
 		 * 1c/1e                              ''                    byte1
 		 * 20/22                              ''                    byte2
 		 * 24/26                              ''                    byte3
 		 */
-		case 0x18/4:
-			byte = ~cur_autoconfig->device.serial_number >> 24;
-			break;
+	case 0x18 / 4 :
+		byte = ~cur_autoconfig->device.serial_number >> 24;
+		break;
 
-		case 0x1c/4:
-			byte = ~cur_autoconfig->device.serial_number >> 16;
-			break;
+	case 0x1c / 4 :
+		byte = ~cur_autoconfig->device.serial_number >> 16;
+		break;
 
-		case 0x20/4:
-			byte = ~cur_autoconfig->device.serial_number >> 8;
-			break;
+	case 0x20 / 4 :
+		byte = ~cur_autoconfig->device.serial_number >> 8;
+		break;
 
-		case 0x24/4:
-			byte = ~cur_autoconfig->device.serial_number >> 0;
-			break;
+	case 0x24 / 4 :
+		byte = ~cur_autoconfig->device.serial_number >> 0;
+		break;
 
-		/*
+	/*
 		 * 28/2a         optional ROM vector offset (all bits inverted) high byte
 		 * 2c/2e                              ''                        low byte
 		 */
-		case 0x28/4:
-			byte = ~cur_autoconfig->device.rom_vector >> 8;
-			break;
+	case 0x28 / 4 :
+		byte = ~cur_autoconfig->device.rom_vector >> 8;
+		break;
 
-		case 0x2c/4:
-			byte = ~cur_autoconfig->device.rom_vector >> 0;
-			break;
+	case 0x2c / 4 :
+		byte = ~cur_autoconfig->device.rom_vector >> 0;
+		break;
 
-		/* 40/42   optional interrupt control and status register */
-		case 0x40/4:
-			byte = 0x00;
-			if (cur_autoconfig->device.int_control_r)
-				byte = (*cur_autoconfig->device.int_control_r)();
-			break;
+	/* 40/42   optional interrupt control and status register */
+	case 0x40 / 4 :
+		byte = 0x00;
+		if (cur_autoconfig->device.int_control_r)
+			byte = (*cur_autoconfig->device.int_control_r)();
+		break;
 
-		default:
-			byte = 0xff;
-			break;
+	default :
+		byte = 0xff;
+		break;
 	}
 
 	/* return the appropriate nibble */
@@ -1394,9 +1296,7 @@ READ16_HANDLER( amiga_autoconfig_r )
 	return (offset & 1) ? ((byte << 12) | 0xfff) : ((byte << 8) | 0xfff);
 }
 
-
-
-WRITE16_HANDLER( amiga_autoconfig_w )
+WRITE16_HANDLER(amiga_autoconfig_w)
 {
 	int move_to_next = FALSE;
 
@@ -1407,30 +1307,29 @@ WRITE16_HANDLER( amiga_autoconfig_w )
 		return;
 
 	/* switch off of the base offset */
-	switch (offset/2)
-	{
-		/* 48/4a        write-only register for base address (A23-A16) */
-		case 0x48/4:
-			if ((offset & 1) == 0)
-				cur_autoconfig->base = (cur_autoconfig->base & ~0xf00000) | ((data & 0xf000) << 8);
-			else
-				cur_autoconfig->base = (cur_autoconfig->base & ~0x0f0000) | ((data & 0xf000) << 4);
-			move_to_next = TRUE;
-			break;
+	switch (offset / 2) {
+	/* 48/4a        write-only register for base address (A23-A16) */
+	case 0x48 / 4 :
+		if ((offset & 1) == 0)
+			cur_autoconfig->base = (cur_autoconfig->base & ~0xf00000) | ((data & 0xf000) << 8);
+		else
+			cur_autoconfig->base = (cur_autoconfig->base & ~0x0f0000) | ((data & 0xf000) << 4);
+		move_to_next = TRUE;
+		break;
 
-		/* 4c/4e        optional write-only 'shutup' trigger */
-		case 0x4c/4:
-			cur_autoconfig->base = 0;
-			move_to_next = TRUE;
-			break;
+	/* 4c/4e        optional write-only 'shutup' trigger */
+	case 0x4c / 4 :
+		cur_autoconfig->base = 0;
+		move_to_next = TRUE;
+		break;
 	}
 
 	/* install and move to the next device if requested */
-	if (move_to_next && (offset & 1) == 0)
-	{
+	if (move_to_next && (offset & 1) == 0) {
 		logerror("Install to %06X\n", cur_autoconfig->base);
 		if (cur_autoconfig->base && cur_autoconfig->device.install)
 			(*cur_autoconfig->device.install)(cur_autoconfig->base);
 		cur_autoconfig = cur_autoconfig->next;
 	}
 }
+

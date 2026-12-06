@@ -41,13 +41,13 @@ struct SN76477interface {
 	double amplitude_res;
 	double feedback_res;
 	double vco_voltage;
-    double vco_cap;
-    double vco_res;
-    double pitch_voltage;
-    double slf_res;
-    double slf_cap;
-    double oneshot_cap;
-    double oneshot_res;
+	double vco_cap;
+	double vco_res;
+	double pitch_voltage;
+	double slf_res;
+	double slf_cap;
+	double oneshot_cap;
+	double oneshot_res;
 };
 
 /* Noise clock write, useful only if noise_res is zero */
@@ -92,3 +92,4 @@ void SN76477_set_pitch_voltage(int chip, double voltage);
 void SN76477_set_vco_voltage(int chip, double voltage);
 
 #endif
+

@@ -8,11 +8,7 @@
 #include "machine/atarigen.h"
 #include "toobin.h"
 
-
-
 static double brightness;
-
-
 
 static void get_alpha_tile_info(int tile_index)
 {
@@ -21,7 +17,6 @@ static void get_alpha_tile_info(int tile_index)
 	int color = (data >> 12) & 0x0f;
 	SET_TILE_INFO(2, code, color, (data >> 10) & 1);
 }
-
 
 static void get_playfield_tile_info(int tile_index)
 {
@@ -33,49 +28,47 @@ static void get_playfield_tile_info(int tile_index)
 	tile_info.priority = (data1 >> 4) & 3;
 }
 
-
-
-VIDEO_START( toobin )
+VIDEO_START(toobin)
 {
 	static const struct atarimo_desc modesc =
 	{
-		1,					/* index to which gfx system */
-		1,					/* number of motion object banks */
-		1,					/* are the entries linked? */
-		0,					/* are the entries split? */
-		0,					/* render in reverse order? */
-		1,					/* render in swapped X/Y order? */
-		0,					/* does the neighbor bit affect the next object? */
-		1024,				/* pixels per SLIP entry (0 for no-slip) */
-		0,					/* pixel offset for SLIPs */
-		0,					/* maximum number of links to visit/scanline (0=all) */
+		1, /* index to which gfx system */
+		1, /* number of motion object banks */
+		1, /* are the entries linked? */
+		0, /* are the entries split? */
+		0, /* render in reverse order? */
+		1, /* render in swapped X/Y order? */
+		0, /* does the neighbor bit affect the next object? */
+		1024, /* pixels per SLIP entry (0 for no-slip) */
+		0, /* pixel offset for SLIPs */
+		0, /* maximum number of links to visit/scanline (0=all) */
 
-		0x100,				/* base palette entry */
-		0x100,				/* maximum number of colors */
-		0,					/* transparent pen index */
+		0x100, /* base palette entry */
+		0x100, /* maximum number of colors */
+		0, /* transparent pen index */
 
-		{{ 0,0,0x00ff,0 }},	/* mask for the link */
-		{{ 0 }},			/* mask for the graphics bank */
-		{{ 0,0x3fff,0,0 }},	/* mask for the code index */
-		{{ 0 }},			/* mask for the upper code index */
-		{{ 0,0,0,0x000f }},	/* mask for the color */
-		{{ 0,0,0,0xffc0 }},	/* mask for the X position */
-		{{ 0x7fc0,0,0,0 }},	/* mask for the Y position */
-		{{ 0x0007,0,0,0 }},	/* mask for the width, in tiles*/
-		{{ 0x0038,0,0,0 }},	/* mask for the height, in tiles */
-		{{ 0,0x4000,0,0 }},	/* mask for the horizontal flip */
-		{{ 0,0x8000,0,0 }},	/* mask for the vertical flip */
-		{{ 0 }},			/* mask for the priority */
-		{{ 0 }},			/* mask for the neighbor */
-		{{ 0x8000,0,0,0 }},	/* mask for absolute coordinates */
+		{ { 0, 0, 0x00ff, 0 } }, /* mask for the link */
+		{ { 0 } }, /* mask for the graphics bank */
+		{ { 0, 0x3fff, 0, 0 } }, /* mask for the code index */
+		{ { 0 } }, /* mask for the upper code index */
+		{ { 0, 0, 0, 0x000f } }, /* mask for the color */
+		{ { 0, 0, 0, 0xffc0 } }, /* mask for the X position */
+		{ { 0x7fc0, 0, 0, 0 } }, /* mask for the Y position */
+		{ { 0x0007, 0, 0, 0 } }, /* mask for the width, in tiles*/
+		{ { 0x0038, 0, 0, 0 } }, /* mask for the height, in tiles */
+		{ { 0, 0x4000, 0, 0 } }, /* mask for the horizontal flip */
+		{ { 0, 0x8000, 0, 0 } }, /* mask for the vertical flip */
+		{ { 0 } }, /* mask for the priority */
+		{ { 0 } }, /* mask for the neighbor */
+		{ { 0x8000, 0, 0, 0 } }, /* mask for absolute coordinates */
 
-		{{ 0 }},			/* mask for the special value */
-		0,					/* resulting value to indicate "special" */
-		0					/* callback routine for special entries */
+		{ { 0 } }, /* mask for the special value */
+		0, /* resulting value to indicate "special" */
+		0 /* callback routine for special entries */
 	};
 
 	/* initialize the playfield */
-	atarigen_playfield_tilemap = tilemap_create(get_playfield_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8,8, 128,64);
+	atarigen_playfield_tilemap = tilemap_create(get_playfield_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 128, 64);
 	if (!atarigen_playfield_tilemap)
 		return 1;
 
@@ -84,7 +77,7 @@ VIDEO_START( toobin )
 		return 1;
 
 	/* initialize the alphanumerics */
-	atarigen_alpha_tilemap = tilemap_create(get_alpha_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8,8, 64,48);
+	atarigen_alpha_tilemap = tilemap_create(get_alpha_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 64, 48);
 	if (!atarigen_alpha_tilemap)
 		return 1;
 	tilemap_set_transparent_pen(atarigen_alpha_tilemap, 0);
@@ -92,9 +85,7 @@ VIDEO_START( toobin )
 	return 0;
 }
 
-
-
-WRITE16_HANDLER( toobin_paletteram_w )
+WRITE16_HANDLER(toobin_paletteram_w)
 {
 	int newword;
 
@@ -102,9 +93,9 @@ WRITE16_HANDLER( toobin_paletteram_w )
 	newword = paletteram16[offset];
 
 	{
-		int red =   (((newword >> 10) & 31) * 224) >> 5;
-		int green = (((newword >>  5) & 31) * 224) >> 5;
-		int blue =  (((newword      ) & 31) * 224) >> 5;
+		int red = (((newword >> 10) & 31) * 224) >> 5;
+		int green = (((newword >> 5) & 31) * 224) >> 5;
+		int blue = (((newword) & 31) * 224) >> 5;
 
 		if (red) red += 38;
 		if (green) green += 38;
@@ -118,13 +109,11 @@ WRITE16_HANDLER( toobin_paletteram_w )
 	}
 }
 
-
-WRITE16_HANDLER( toobin_intensity_w )
+WRITE16_HANDLER(toobin_intensity_w)
 {
 	int i;
 
-	if (ACCESSING_LSB)
-	{
+	if (ACCESSING_LSB) {
 		brightness = (double)(~data & 0x1f) / 31.0;
 
 		for (i = 0; i < 0x400; i++)
@@ -133,9 +122,7 @@ WRITE16_HANDLER( toobin_intensity_w )
 	}
 }
 
-
-
-WRITE16_HANDLER( toobin_xscroll_w )
+WRITE16_HANDLER(toobin_xscroll_w)
 {
 	UINT16 oldscroll = *atarigen_xscroll;
 	UINT16 newscroll = oldscroll;
@@ -153,8 +140,7 @@ WRITE16_HANDLER( toobin_xscroll_w )
 	*atarigen_xscroll = newscroll;
 }
 
-
-WRITE16_HANDLER( toobin_yscroll_w )
+WRITE16_HANDLER(toobin_yscroll_w)
 {
 	UINT16 oldscroll = *atarigen_yscroll;
 	UINT16 newscroll = oldscroll;
@@ -172,9 +158,7 @@ WRITE16_HANDLER( toobin_yscroll_w )
 	*atarigen_yscroll = newscroll;
 }
 
-
-
-WRITE16_HANDLER( toobin_slip_w )
+WRITE16_HANDLER(toobin_slip_w)
 {
 	int oldslip = atarimo_0_slipram[offset];
 	int newslip = oldslip;
@@ -188,12 +172,10 @@ WRITE16_HANDLER( toobin_slip_w )
 	atarimo_0_slipram_w(offset, data, mem_mask);
 }
 
-
-
-VIDEO_UPDATE( toobin )
+VIDEO_UPDATE(toobin)
 {
 	struct atarimo_rect_list rectlist;
-	mame_bitmap *mobitmap;
+	mame_bitmap* mobitmap;
 	int x, y, r;
 
 	/* draw the playfield */
@@ -206,14 +188,12 @@ VIDEO_UPDATE( toobin )
 	/* draw and merge the MO */
 	mobitmap = atarimo_render(0, cliprect, &rectlist);
 	for (r = 0; r < rectlist.numrects; r++, rectlist.rect++)
-		for (y = rectlist.rect->min_y; y <= rectlist.rect->max_y; y++)
-		{
-			UINT16 *mo = (UINT16 *)mobitmap->base + mobitmap->rowpixels * y;
-			UINT16 *pf = (UINT16 *)bitmap->base + bitmap->rowpixels * y;
-			UINT8 *pri = (UINT8 *)priority_bitmap->base + priority_bitmap->rowpixels * y;
+		for (y = rectlist.rect->min_y; y <= rectlist.rect->max_y; y++) {
+			UINT16* mo = (UINT16*)mobitmap->base + mobitmap->rowpixels * y;
+			UINT16* pf = (UINT16*)bitmap->base + bitmap->rowpixels * y;
+			UINT8* pri = (UINT8*)priority_bitmap->base + priority_bitmap->rowpixels * y;
 			for (x = rectlist.rect->min_x; x <= rectlist.rect->max_x; x++)
-				if (mo[x])
-				{
+				if (mo[x]) {
 					/*
 					 * not verified: logic is all controlled in a PAL
 					 *
@@ -233,3 +213,4 @@ VIDEO_UPDATE( toobin )
 	/* add the alpha on top */
 	tilemap_draw(bitmap, cliprect, atarigen_alpha_tilemap, 0, 0);
 }
+

@@ -45,158 +45,135 @@
 #include "sound/custom.h"
 #include "machine/ks0164.h"
 
-static UINT32 *vram;
+static UINT32* vram;
 static int vbuffer = 0;
-static mame_bitmap *bitmaps[2];
+static mame_bitmap* bitmaps[2];
 
 static int flash_roms;
 static UINT32 flash_cmd = 0;
 
-static READ32_HANDLER( flash_r )
+static READ32_HANDLER(flash_r)
 {
-	UINT32 *ROM = (UINT32 *)memory_region(REGION_USER1);
+	UINT32* ROM = (UINT32*)memory_region(REGION_USER1);
 
-	if(offset >= (0x2000000 - flash_roms * 0x400000) / 4)
-	{
-		if(flash_cmd == 0x90900000)
-		{
+	if (offset >= (0x2000000 - flash_roms * 0x400000) / 4) {
+		if (flash_cmd == 0x90900000) {
 			/* read maker ID and chip ID */
 			return 0x00890014;
-		}
-		else if(flash_cmd == 0x00700000)
-		{
+		} else if (flash_cmd == 0x00700000) {
 			/* read status */
-			return 0x80<<16;
-		}
-		else if(flash_cmd == 0x70700000)
-		{
+			return 0x80 << 16;
+		} else if (flash_cmd == 0x70700000) {
 			/* read status and ? */
-			return 0x82<<16;
-		}
-		else if(flash_cmd == 0xe8e80000)
-		{
+			return 0x82 << 16;
+		} else if (flash_cmd == 0xe8e80000) {
 			/* read status ? */
-			return 0x80<<16;
+			return 0x80 << 16;
 		}
 	}
 
 	return ROM[offset];
 }
 
-static WRITE32_HANDLER( flash_w )
+static WRITE32_HANDLER(flash_w)
 {
-	if(flash_cmd == 0x20200000)
-	{
+	if (flash_cmd == 0x20200000) {
 		/* erase game settings */
-		if(data == 0xd0d00000)
-		{
+		if (data == 0xd0d00000) {
 			/* point to game settings */
-			UINT8 *rom = (UINT8 *)memory_region(REGION_USER1) + 0x1c00000 + 0x380000;
+			UINT8* rom = (UINT8*)memory_region(REGION_USER1) + 0x1c00000 + 0x380000;
 			memset(rom, 0xff, 0x10000);
 
 			flash_cmd = 0;
 		}
-	}
-	else if(flash_cmd == 0x0f0f0000)
-	{
-		if(data == 0xd0d00000)
-		{
+	} else if (flash_cmd == 0x0f0f0000) {
+		if (data == 0xd0d00000) {
 			/* finished */
 			flash_cmd = 0;
-		}
-		else
-		{
-			UINT16 *rom = (UINT16 *)memory_region(REGION_USER1);
+		} else {
+			UINT16* rom = (UINT16*)memory_region(REGION_USER1);
 
 			/* write game settings */
 
-			if(ACCESSING_LSW32)
-				rom[BYTE_XOR_BE(offset*2 + 1)] = data & 0xffff;
+			if (ACCESSING_LSW32)
+				rom[BYTE_XOR_BE(offset * 2 + 1)] = data & 0xffff;
 			else
-				rom[BYTE_XOR_BE(offset*2 + 0)] = (data & 0xffff0000) >> 16;
+				rom[BYTE_XOR_BE(offset * 2 + 0)] = (data & 0xffff0000) >> 16;
 		}
-	}
-	else
-	{
+	} else {
 		flash_cmd = data;
 	}
 }
 
 static void plot_pixel_rgb(int x, int y, int color)
 {
-	if (Machine->color_depth == 32)
-	{
+	if (Machine->color_depth == 32) {
 		UINT32 b = (color & 0x001f) << 3;
 		UINT32 g = (color & 0x03e0) >> 2;
 		UINT32 r = (color & 0x7c00) >> 7;
-		((UINT32 *)bitmaps[vbuffer]->line[y])[x] = b | (g<<8) | (r<<16);
-	}
-	else
-	{
+		((UINT32*)bitmaps[vbuffer]->line[y])[x] = b | (g << 8) | (r << 16);
+	} else {
 		/* color is BGR; convert to RGB */
 		color = ((color & 0x1f) << 10) | (color & 0x3e0) | ((color & 0x7c00) >> 10);
-		((UINT16 *)bitmaps[vbuffer]->line[y])[x] = color;
+		((UINT16*)bitmaps[vbuffer]->line[y])[x] = color;
 	}
 }
 
-static WRITE32_HANDLER( vram_w )
+static WRITE32_HANDLER(vram_w)
 {
-	int x,y;
+	int x, y;
 
-	switch(mem_mask)
-	{
-		case 0:
-			vram_w(offset,data,0x0000ffff);
-			vram_w(offset,data,0xffff0000);
+	switch (mem_mask) {
+	case 0 :
+		vram_w(offset, data, 0x0000ffff);
+		vram_w(offset, data, 0xffff0000);
+		return;
+
+	case 0xffff :
+		if (data & 0x80000000)
 			return;
-
-		case 0xffff:
-			if(data & 0x80000000)
-				return;
 		break;
 
-		case 0xffff0000:
-			if(data & 0x8000)
-				return;
+	case 0xffff0000 :
+		if (data & 0x8000)
+			return;
 		break;
 	}
 
-	COMBINE_DATA(&vram[offset+(0x40000/4)*vbuffer]);
+	COMBINE_DATA(&vram[offset + (0x40000 / 4) * vbuffer]);
 
 	y = offset >> 8;
 	x = offset & 0xff;
 
-	if(x < 320/2 && y < 240)
-	{
-		plot_pixel_rgb(x*2,  y,(vram[offset+(0x40000/4)*vbuffer]>>16) & 0x7fff);
-		plot_pixel_rgb(x*2+1,y, vram[offset+(0x40000/4)*vbuffer] & 0x7fff);
+	if (x < 320 / 2 && y < 240) {
+		plot_pixel_rgb(x * 2, y, (vram[offset + (0x40000 / 4) * vbuffer] >> 16) & 0x7fff);
+		plot_pixel_rgb(x * 2 + 1, y, vram[offset + (0x40000 / 4) * vbuffer] & 0x7fff);
 	}
 }
 
-static READ32_HANDLER( vram_r )
+static READ32_HANDLER(vram_r)
 {
-	return vram[offset+(0x40000/4)*vbuffer];
+	return vram[offset + (0x40000 / 4) * vbuffer];
 }
 
-static WRITE32_HANDLER( vbuffer_w )
+static WRITE32_HANDLER(vbuffer_w)
 {
 	static int old_vbuf = 3;
 
-	if(old_vbuf == 3 && (data & 3) == 2)
-	{
+	if (old_vbuf == 3 && (data & 3) == 2) {
 		vbuffer ^= 1;
 	}
 
 	old_vbuf = data & 3;
 }
 
-static WRITE32_HANDLER( coin_w )
+static WRITE32_HANDLER(coin_w)
 {
 	coin_counter_w(0, data & 1);
 	coin_counter_w(1, data & 2);
 }
 
-static ADDRESS_MAP_START( cpu_map, ADDRESS_SPACE_PROGRAM, 32 )
+static ADDRESS_MAP_START(cpu_map, ADDRESS_SPACE_PROGRAM, 32)
 	AM_RANGE(0x00000000, 0x007fffff) AM_RAM
 	AM_RANGE(0x40000000, 0x4003ffff) AM_READWRITE(vram_r, vram_w)
 	AM_RANGE(0xe0000000, 0xe1ffffff) AM_READWRITE(flash_r, flash_w)
@@ -204,7 +181,7 @@ static ADDRESS_MAP_START( cpu_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0xffc00000, 0xffffffff) AM_ROM AM_REGION(REGION_USER1, 0x1c00000)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( io_map, ADDRESS_SPACE_IO, 32 )
+static ADDRESS_MAP_START(io_map, ADDRESS_SPACE_IO, 32)
 	AM_RANGE(0x0200, 0x0203) AM_READNOP /* used to sync with the protecion PIC? tested bits 0 and 1 */
 	AM_RANGE(0x0400, 0x0403) AM_READWRITE(input_port_0_dword_r, vbuffer_w)
 	AM_RANGE(0x0a10, 0x0a13) AM_READ(input_port_1_dword_r)
@@ -214,93 +191,88 @@ static ADDRESS_MAP_START( io_map, ADDRESS_SPACE_IO, 32 )
 	AM_RANGE(0x0c84, 0x0c87) AM_READWRITE(ks0164_status_r, ks0164_ctrl_w)
 ADDRESS_MAP_END
 
-
-void nvram_handler_flashroms(mame_file *file,int read_or_write)
+void nvram_handler_flashroms(mame_file* file, int read_or_write)
 {
-	if (read_or_write)
-	{
+	if (read_or_write) {
 		/* point to game settings */
-		UINT8 *rom = (UINT8 *)memory_region(REGION_USER1) + 0x1c00000 + 0x380000;
+		UINT8* rom = (UINT8*)memory_region(REGION_USER1) + 0x1c00000 + 0x380000;
 		UINT8 tmp[0x10000];
 		int i;
 
 		/* save the new settings */
-		for( i = 0; i < 0x10000; i++ )
+		for ( i = 0; i < 0x10000; i++ )
 			tmp[i] = rom[WORD_XOR_BE(i)];
 
-		mame_fwrite( file, tmp, 0x10000 );
-	}
-	else if (file)
-	{
+		mame_fwrite(file, tmp, 0x10000);
+	} else if (file) {
 		/* point to game settings */
-		UINT8 *rom = (UINT8 *)memory_region(REGION_USER1) + 0x1c00000 + 0x380000;
+		UINT8* rom = (UINT8*)memory_region(REGION_USER1) + 0x1c00000 + 0x380000;
 		UINT8 tmp[0x10000];
 		int i;
 
-		mame_fread( file, tmp, 0x10000 );
+		mame_fread(file, tmp, 0x10000);
 
 		/* overlap the default settings with the saved ones */
-		for( i = 0; i < 0x10000; i++ )
+		for ( i = 0; i < 0x10000; i++ )
 			rom[WORD_XOR_BE(i)] = tmp[i];
 	}
 }
 
-INPUT_PORTS_START( dgpix )
+INPUT_PORTS_START(dgpix)
 	PORT_START
-	PORT_BIT( 0x00000003, IP_ACTIVE_LOW, IPT_VBLANK ) /* value 2 is used by fmaniac3 */
-	PORT_BIT( 0xfffffffc, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_BIT(0x00000003, IP_ACTIVE_LOW, IPT_VBLANK) /* value 2 is used by fmaniac3 */
+	PORT_BIT(0xfffffffc, IP_ACTIVE_LOW, IPT_UNUSED)
 
 	PORT_START
-	PORT_BIT( 0x00000001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP	) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x00000002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN	) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x00000004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT	) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x00000008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT	) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x00000010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
-	PORT_BIT( 0x00000020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
-	PORT_BIT( 0x00000040, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x00000080, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x00000100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP	) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x00000200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN	) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x00000400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT	) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x00000800, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT	) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x00001000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
-	PORT_BIT( 0x00002000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
-	PORT_BIT( 0x00004000, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x00008000, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_SERVICE_NO_TOGGLE( 0x00010000, IP_ACTIVE_LOW )
-	PORT_BIT( 0x00010000, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x00020000, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x00040000, IP_ACTIVE_LOW, IPT_SERVICE1 )
-	PORT_BIT( 0x00080000, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x00100000, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x00200000, IP_ACTIVE_LOW, IPT_COIN2 )
-	PORT_BIT( 0x00400000, IP_ACTIVE_LOW, IPT_START1 )
-	PORT_BIT( 0x00800000, IP_ACTIVE_LOW, IPT_START2 )
-	PORT_BIT( 0xff000000, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_BIT(0x00000001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_8WAY PORT_PLAYER(1)
+	PORT_BIT(0x00000002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_8WAY PORT_PLAYER(1)
+	PORT_BIT(0x00000004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_8WAY PORT_PLAYER(1)
+	PORT_BIT(0x00000008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_8WAY PORT_PLAYER(1)
+	PORT_BIT(0x00000010, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1)
+	PORT_BIT(0x00000020, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1)
+	PORT_BIT(0x00000040, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x00000080, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x00000100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT(0x00000200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT(0x00000400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT(0x00000800, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT(0x00001000, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(2)
+	PORT_BIT(0x00002000, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(2)
+	PORT_BIT(0x00004000, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x00008000, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_SERVICE_NO_TOGGLE(0x00010000, IP_ACTIVE_LOW)
+	PORT_BIT(0x00010000, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x00020000, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x00040000, IP_ACTIVE_LOW, IPT_SERVICE1)
+	PORT_BIT(0x00080000, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x00100000, IP_ACTIVE_LOW, IPT_COIN1)
+	PORT_BIT(0x00200000, IP_ACTIVE_LOW, IPT_COIN2)
+	PORT_BIT(0x00400000, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0x00800000, IP_ACTIVE_LOW, IPT_START2)
+	PORT_BIT(0xff000000, IP_ACTIVE_LOW, IPT_UNUSED)
 INPUT_PORTS_END
 
-VIDEO_START( dgpix )
+VIDEO_START(dgpix)
 {
-	vram = auto_malloc(0x40000*2);
-	bitmaps[0] = auto_bitmap_alloc(Machine->drv->screen_width,Machine->drv->screen_height);
-	bitmaps[1] = auto_bitmap_alloc(Machine->drv->screen_width,Machine->drv->screen_height);
+	vram = auto_malloc(0x40000 * 2);
+	bitmaps[0] = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
+	bitmaps[1] = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
 
-	if(!bitmaps[0] || !bitmaps[1])
+	if (!bitmaps[0] || !bitmaps[1])
 		return 1;
 
 	return 0;
 }
 
-VIDEO_UPDATE( dgpix )
+VIDEO_UPDATE(dgpix)
 {
-	copybitmap(bitmap,bitmaps[vbuffer ^ 1],0,0,0,0,cliprect,TRANSPARENCY_NONE,0);
+	copybitmap(bitmap, bitmaps[vbuffer ^ 1], 0, 0, 0, 0, cliprect, TRANSPARENCY_NONE, 0);
 }
 
-static MACHINE_DRIVER_START( dgpix )
+static MACHINE_DRIVER_START(dgpix)
 	MDRV_CPU_ADD(E132XT, 20000000)
-	MDRV_CPU_PROGRAM_MAP(cpu_map,0)
-	MDRV_CPU_IO_MAP(io_map,0)
-
+	MDRV_CPU_PROGRAM_MAP(cpu_map, 0)
+	MDRV_CPU_IO_MAP(io_map, 0)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
@@ -369,30 +341,30 @@ MACHINE_DRIVER_END
  * SEC KM6161002    : Graphics RAM (SOJ44)
  */
 
-ROM_START( jumpjump )
-	ROM_REGION32_BE( 0x2000000, REGION_USER1, ROMREGION_ERASE00 )
-	ROM_LOAD16_WORD_SWAP("jumpjump.u8",0x1800000,0x400000,CRC(210dfd8b) SHA1(a1aee4ec8c01832e77d2e4e334a62c246d7e3635))
-	ROM_LOAD16_WORD_SWAP("jumpjump.u9",0x1c00000,0x400000,CRC(16d1e352) SHA1(3c43974fb8d90b0c84472dd9f2167eb983142095))
-	ROM_REGION( 0x400000, REGION_CPU2, 0 )
-	ROM_LOAD16_WORD_SWAP("jumpjump.u10",0,0x400000,CRC(2152ecce) SHA1(522d389952a07fa0830ca8aaa6de3aacf834e32e))
+ROM_START(jumpjump)
+	ROM_REGION32_BE(0x2000000, REGION_USER1, ROMREGION_ERASE00)
+	ROM_LOAD16_WORD_SWAP("jumpjump.u8", 0x1800000, 0x400000, CRC(210dfd8b) SHA1(a1aee4ec8c01832e77d2e4e334a62c246d7e3635))
+	ROM_LOAD16_WORD_SWAP("jumpjump.u9", 0x1c00000, 0x400000, CRC(16d1e352) SHA1(3c43974fb8d90b0c84472dd9f2167eb983142095))
+	ROM_REGION(0x400000, REGION_CPU2, 0)
+	ROM_LOAD16_WORD_SWAP("jumpjump.u10", 0, 0x400000, CRC(2152ecce) SHA1(522d389952a07fa0830ca8aaa6de3aacf834e32e))
 ROM_END
 
-ROM_START( fmaniac2p )
-	ROM_REGION32_BE( 0x2000000, REGION_USER1, ROMREGION_ERASE00 )
-	ROM_LOAD16_WORD_SWAP("flash.u8",0x1800000,0x400000,CRC(acc7da30) SHA1(8c4ffbf646777104a0e108c9d1b49446c12adddc))
-	ROM_LOAD16_WORD_SWAP("flash.u9",0x1c00000,0x400000,CRC(b7f7079d) SHA1(2c97d106a8a28e6fa2a18fb324412533e24f46cc))
-	ROM_REGION( 0x400000, REGION_CPU2, 0 )
-	ROM_LOAD16_WORD_SWAP("flash.u10",0,0x400000,CRC(9a4b15fa) SHA1(64a7c6eff049b15a005a9f2d87b340c81c2ee69c))
+ROM_START(fmaniac2p)
+	ROM_REGION32_BE(0x2000000, REGION_USER1, ROMREGION_ERASE00)
+	ROM_LOAD16_WORD_SWAP("flash.u8", 0x1800000, 0x400000, CRC(acc7da30) SHA1(8c4ffbf646777104a0e108c9d1b49446c12adddc))
+	ROM_LOAD16_WORD_SWAP("flash.u9", 0x1c00000, 0x400000, CRC(b7f7079d) SHA1(2c97d106a8a28e6fa2a18fb324412533e24f46cc))
+	ROM_REGION(0x400000, REGION_CPU2, 0)
+	ROM_LOAD16_WORD_SWAP("flash.u10", 0, 0x400000, CRC(9a4b15fa) SHA1(64a7c6eff049b15a005a9f2d87b340c81c2ee69c))
 ROM_END
 
-ROM_START( xfiles )
-	ROM_REGION32_BE( 0x2000000, REGION_USER1, ROMREGION_ERASE00 ) /* Hyperstone CPU Code & Data */
+ROM_START(xfiles)
+	ROM_REGION32_BE(0x2000000, REGION_USER1, ROMREGION_ERASE00) /* Hyperstone CPU Code & Data */
 	/* 0 - 0x17fffff empty space */
-	ROM_LOAD16_WORD_SWAP( "u8.bin",  0x1800000, 0x400000, CRC(3b2c2bc1) SHA1(1c07fb5bd8a8c9b5fb169e6400fef845f3aee7aa) )
-	ROM_LOAD16_WORD_SWAP( "u9.bin",  0x1c00000, 0x400000, CRC(6ecdd1eb) SHA1(e26c9711e589865cc75ec693d382758fa52528b8) )
+	ROM_LOAD16_WORD_SWAP("u8.bin", 0x1800000, 0x400000, CRC(3b2c2bc1) SHA1(1c07fb5bd8a8c9b5fb169e6400fef845f3aee7aa))
+	ROM_LOAD16_WORD_SWAP("u9.bin", 0x1c00000, 0x400000, CRC(6ecdd1eb) SHA1(e26c9711e589865cc75ec693d382758fa52528b8))
 
-	ROM_REGION( 0x400000, REGION_CPU2, 0 ) /* sound rom */
-	ROM_LOAD16_WORD_SWAP( "u10.bin", 0x0000000, 0x400000, CRC(f2ef1eb9) SHA1(d033d140fce6716d7d78509aa5387829f0a1404c) )
+	ROM_REGION(0x400000, REGION_CPU2, 0) /* sound rom */
+	ROM_LOAD16_WORD_SWAP("u10.bin", 0x0000000, 0x400000, CRC(f2ef1eb9) SHA1(d033d140fce6716d7d78509aa5387829f0a1404c))
 ROM_END
 
 /*
@@ -454,16 +426,16 @@ ROM_END
  *       U100         - A custom programmed PIC (Programmable Interrupt Controller), rebadged as 'dgPIX-PR1' (DIP18)
  */
 
-ROM_START( kdynastg )
-	ROM_REGION32_BE( 0x2000000, REGION_USER1, ROMREGION_ERASE00 )  /* Hyperstone CPU Code & Data */
+ROM_START(kdynastg)
+	ROM_REGION32_BE(0x2000000, REGION_USER1, ROMREGION_ERASE00) /* Hyperstone CPU Code & Data */
 	/* 0 - 0x0ffffff empty space */
-	ROM_LOAD16_WORD_SWAP( "flash.u6",  0x1000000, 0x400000, CRC(280dd64e) SHA1(0e23b227b1183fb5591c3a849b5a5fe7faa23cc8) )
-	ROM_LOAD16_WORD_SWAP( "flash.u7",  0x1400000, 0x400000, CRC(f9125894) SHA1(abaad31f7a02143ea7029e47e6baf2976365f70c) )
-	ROM_LOAD16_WORD_SWAP( "flash.u8",  0x1800000, 0x400000, CRC(1016b61c) SHA1(eab4934e1f41cc26259e5187a94ceebd45888a94) )
-	ROM_LOAD16_WORD_SWAP( "flash.u9",  0x1c00000, 0x400000, CRC(093d9243) SHA1(2a643acc7144193aaa3606a84b0c67aadb4c543b) )
+	ROM_LOAD16_WORD_SWAP("flash.u6", 0x1000000, 0x400000, CRC(280dd64e) SHA1(0e23b227b1183fb5591c3a849b5a5fe7faa23cc8))
+	ROM_LOAD16_WORD_SWAP("flash.u7", 0x1400000, 0x400000, CRC(f9125894) SHA1(abaad31f7a02143ea7029e47e6baf2976365f70c))
+	ROM_LOAD16_WORD_SWAP("flash.u8", 0x1800000, 0x400000, CRC(1016b61c) SHA1(eab4934e1f41cc26259e5187a94ceebd45888a94))
+	ROM_LOAD16_WORD_SWAP("flash.u9", 0x1c00000, 0x400000, CRC(093d9243) SHA1(2a643acc7144193aaa3606a84b0c67aadb4c543b))
 
-	ROM_REGION( 0x400000, REGION_CPU2, 0 ) /* sound rom */
-	ROM_LOAD16_WORD_SWAP( "flash.u10", 0x0000000, 0x400000, CRC(3f103cb1) SHA1(2ff9bd73f3005f09d872018b81c915b01d6703f5) )
+	ROM_REGION(0x400000, REGION_CPU2, 0) /* sound rom */
+	ROM_LOAD16_WORD_SWAP("flash.u10", 0x0000000, 0x400000, CRC(3f103cb1) SHA1(2ff9bd73f3005f09d872018b81c915b01d6703f5))
 ROM_END
 
 /*
@@ -527,19 +499,19 @@ ROM_END
  *       U100         - Empty 18 pin socket
  */
 
-ROM_START( fmaniac3 )
-	ROM_REGION32_BE( 0x2000000, REGION_USER1, ROMREGION_ERASE00 ) /* Hyperstone CPU Code & Data */
+ROM_START(fmaniac3)
+	ROM_REGION32_BE(0x2000000, REGION_USER1, ROMREGION_ERASE00) /* Hyperstone CPU Code & Data */
 	/* 0 - 0x17fffff empty space */
-	ROM_LOAD16_WORD_SWAP( "flash.u8", 0x1800000, 0x400000, CRC(dc08a224) SHA1(4d14145eb84ad13674296f81e90b9d60403fa0de) )
-	ROM_LOAD16_WORD_SWAP( "flash.u9", 0x1c00000, 0x400000, CRC(c1fee95f) SHA1(0ed5ed9fa18e7da9242a6df2c210c46de25a2281) )
+	ROM_LOAD16_WORD_SWAP("flash.u8", 0x1800000, 0x400000, CRC(dc08a224) SHA1(4d14145eb84ad13674296f81e90b9d60403fa0de))
+	ROM_LOAD16_WORD_SWAP("flash.u9", 0x1c00000, 0x400000, CRC(c1fee95f) SHA1(0ed5ed9fa18e7da9242a6df2c210c46de25a2281))
 
-	ROM_REGION( 0x400000, REGION_CPU2, 0 ) /* sound rom */
-	ROM_LOAD16_WORD_SWAP( "flash.u10", 0x000000, 0x400000, CRC(dfeb91a0) SHA1(a4a79073c3f6135957ea8a4a66a9c71a3a39893c) )
+	ROM_REGION(0x400000, REGION_CPU2, 0) /* sound rom */
+	ROM_LOAD16_WORD_SWAP("flash.u10", 0x000000, 0x400000, CRC(dfeb91a0) SHA1(a4a79073c3f6135957ea8a4a66a9c71a3a39893c))
 ROM_END
 
-static DRIVER_INIT( xfiles )
+static DRIVER_INIT(xfiles)
 {
-	UINT8 *rom = (UINT8 *)memory_region(REGION_USER1) + 0x1c00000;
+	UINT8* rom = (UINT8*)memory_region(REGION_USER1) + 0x1c00000;
 
 	rom[BYTE4_XOR_BE(0x3aa92e)] = 3;
 	rom[BYTE4_XOR_BE(0x3aa92f)] = 0;
@@ -556,9 +528,9 @@ static DRIVER_INIT( xfiles )
 	flash_roms = 2;
 }
 
-static DRIVER_INIT( kdynastg )
+static DRIVER_INIT(kdynastg)
 {
-	UINT8 *rom = (UINT8 *)memory_region(REGION_USER1) + 0x1c00000;
+	UINT8* rom = (UINT8*)memory_region(REGION_USER1) + 0x1c00000;
 
 	rom[BYTE4_XOR_BE(0x3aaa10)] = 3; /* 129f0 - nopped call */
 	rom[BYTE4_XOR_BE(0x3aaa11)] = 0;
@@ -578,22 +550,23 @@ static DRIVER_INIT( kdynastg )
 	flash_roms = 4;
 }
 
-static DRIVER_INIT( jumpjump )
+static DRIVER_INIT(jumpjump)
 {
-	UINT8 *rom = memory_region(REGION_USER1) + 0x1c00000;
+	UINT8* rom = memory_region(REGION_USER1) + 0x1c00000;
 	int i;
 	for (i = 0; i < 6; i++)
 		rom[BYTE4_XOR_BE(0x3a829a + i)] = (i & 1) ? 0 : 3;
 	flash_roms = 2;
 }
 
-static DRIVER_INIT( fmaniac3 )
+static DRIVER_INIT(fmaniac3)
 {
 	flash_roms = 2;
 }
 
-GAME( 1999, jumpjump, 0, dgpix, dgpix, jumpjump, ROT0, "dgPIX Entertainment Inc.", "Jump Jump", GAME_IMPERFECT_SOUND )
-GAME( 1999, xfiles,   0, dgpix, dgpix, xfiles,   ROT0, "dgPIX Entertainment Inc.", "X-Files",                           GAME_IMPERFECT_SOUND )
-GAME( 1999, kdynastg, 0, dgpix, dgpix, kdynastg, ROT0, "EZ Graphics",              "King of Dynast Gear (version 1.8)", GAME_IMPERFECT_SOUND )
-GAME( 2000, fmaniac2p, 0, dgpix, dgpix, fmaniac3, ROT0, "Saero Entertainment", "Fishing Maniac 2+", GAME_IMPERFECT_SOUND )
-GAME( 2002, fmaniac3, 0, dgpix, dgpix, fmaniac3, ROT0, "Saero Entertainment",      "Fishing Maniac 3",                  GAME_IMPERFECT_SOUND )
+GAME(1999, jumpjump, 0, dgpix, dgpix, jumpjump, ROT0, "dgPIX Entertainment Inc.", "Jump Jump", GAME_IMPERFECT_SOUND)
+GAME(1999, xfiles, 0, dgpix, dgpix, xfiles, ROT0, "dgPIX Entertainment Inc.", "X-Files", GAME_IMPERFECT_SOUND)
+GAME(1999, kdynastg, 0, dgpix, dgpix, kdynastg, ROT0, "EZ Graphics", "King of Dynast Gear (version 1.8)", GAME_IMPERFECT_SOUND)
+GAME(2000, fmaniac2p, 0, dgpix, dgpix, fmaniac3, ROT0, "Saero Entertainment", "Fishing Maniac 2+", GAME_IMPERFECT_SOUND)
+GAME(2002, fmaniac3, 0, dgpix, dgpix, fmaniac3, ROT0, "Saero Entertainment", "Fishing Maniac 3", GAME_IMPERFECT_SOUND)
+

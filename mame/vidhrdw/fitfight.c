@@ -6,27 +6,26 @@
 
 #include "driver.h"
 
-extern UINT16 *fitfight_spriteram;
-extern UINT16 *fof_100000, *fof_600000, *fof_700000, *fof_800000, *fof_900000, *fof_a00000;
+extern UINT16* fitfight_spriteram;
+extern UINT16* fof_100000, * fof_600000, * fof_700000, * fof_800000, * fof_900000, * fof_a00000;
 
-extern UINT16 *fof_bak_tileram;
-static tilemap *fof_bak_tilemap;
-extern UINT16 *fof_mid_tileram;
-static tilemap *fof_mid_tilemap;
-extern UINT16 *fof_txt_tileram;
-static tilemap *fof_txt_tilemap;
+extern UINT16* fof_bak_tileram;
+static tilemap* fof_bak_tilemap;
+extern UINT16* fof_mid_tileram;
+static tilemap* fof_mid_tilemap;
+extern UINT16* fof_txt_tileram;
+static tilemap* fof_txt_tilemap;
 
 extern char bbprot_kludge;
 
-static void fitfight_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect, int layer )
+static void fitfight_drawsprites(mame_bitmap* bitmap, const rectangle* cliprect, int layer)
 {
-	const gfx_element *gfx = Machine->gfx[3];
-	UINT16 *source = fitfight_spriteram;
-	UINT16 *finish = source + 0x800/2;
+	const gfx_element* gfx = Machine->gfx[3];
+	UINT16* source = fitfight_spriteram;
+	UINT16* finish = source + 0x800 / 2;
 
-	while( source<finish )
-	{
-		int xpos, ypos, number,xflip,yflip, end, colr, prio;
+	while (source < finish) {
+		int xpos, ypos, number, xflip, yflip, end, colr, prio;
 
 		ypos = source[0];
 		xpos = source[3];
@@ -35,70 +34,69 @@ static void fitfight_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect
 		yflip = (source[1] & 0x0002);
 		prio = (source[1] & 0x0400) >> 10;
 		colr = (source[1] & 0x00fc) >> 2;
-		if (bbprot_kludge==1) colr = (source[1] & 0x00f8) >> 3;
+		if (bbprot_kludge == 1) colr = (source[1] & 0x00f8) >> 3;
 		end = source[0] & 0x8000;
 
-		ypos = 0xff-ypos;
+		ypos = 0xff - ypos;
 
-		xpos -=38;
-		ypos -=14;
+		xpos -= 38;
+		ypos -= 14;
 
 		if (end) break;
 		if (prio == layer)
-		  drawgfx(bitmap,gfx,number,colr,xflip,yflip,xpos,ypos,cliprect,TRANSPARENCY_PEN,0);
+			drawgfx(bitmap, gfx, number, colr, xflip, yflip, xpos, ypos, cliprect, TRANSPARENCY_PEN, 0);
 
-		source+=4;
+		source += 4;
 	}
 }
 
 static void get_fof_bak_tile_info(int tile_index)
 {
-	int code = fof_bak_tileram[tile_index*2+1];
-	int colr = fof_bak_tileram[tile_index*2] & 0x1f;
-	int xflip = (fof_bak_tileram[tile_index*2] & 0x0020)>>5;
+	int code = fof_bak_tileram[tile_index * 2 + 1];
+	int colr = fof_bak_tileram[tile_index * 2] & 0x1f;
+	int xflip = (fof_bak_tileram[tile_index * 2] & 0x0020) >> 5;
 	xflip ^= 1;
 
-	SET_TILE_INFO(2,code,colr,TILE_FLIPYX(xflip));
+	SET_TILE_INFO(2, code, colr, TILE_FLIPYX(xflip));
 }
 
-WRITE16_HANDLER(  fof_bak_tileram_w )
+WRITE16_HANDLER(fof_bak_tileram_w)
 {
 	COMBINE_DATA(&fof_bak_tileram[offset]);
-	tilemap_mark_tile_dirty(fof_bak_tilemap,offset/2);
+	tilemap_mark_tile_dirty(fof_bak_tilemap, offset / 2);
 }
-
 
 static void get_fof_mid_tile_info(int tile_index)
 {
-	int code = fof_mid_tileram[tile_index*2+1];
-	int colr = fof_mid_tileram[tile_index*2] & 0x1f;
-	int xflip = (fof_mid_tileram[tile_index*2] & 0x0020)>>5;
+	int code = fof_mid_tileram[tile_index * 2 + 1];
+	int colr = fof_mid_tileram[tile_index * 2] & 0x1f;
+	int xflip = (fof_mid_tileram[tile_index * 2] & 0x0020) >> 5;
 	xflip ^= 1;
 
-	SET_TILE_INFO(1,code,colr,TILE_FLIPYX(xflip));
+	SET_TILE_INFO(1, code, colr, TILE_FLIPYX(xflip));
 }
 
-WRITE16_HANDLER( fof_mid_tileram_w )
+WRITE16_HANDLER(fof_mid_tileram_w)
 {
 	COMBINE_DATA(&fof_mid_tileram[offset]);
 
-	tilemap_mark_tile_dirty(fof_mid_tilemap,offset/2);
+	tilemap_mark_tile_dirty(fof_mid_tilemap, offset / 2);
 }
 
 static void get_fof_txt_tile_info(int tile_index)
 {
-	int code = fof_txt_tileram[tile_index*2+1];
-	int colr = fof_txt_tileram[tile_index*2] & 0x1f;
-	int xflip = (fof_txt_tileram[tile_index*2] & 0x0020)>>5;
+	int code = fof_txt_tileram[tile_index * 2 + 1];
+	int colr = fof_txt_tileram[tile_index * 2] & 0x1f;
+	int xflip = (fof_txt_tileram[tile_index * 2] & 0x0020) >> 5;
 	xflip ^= 1;
 
-	SET_TILE_INFO(0,code,colr,TILE_FLIPYX(xflip));
+	SET_TILE_INFO(0, code, colr, TILE_FLIPYX(xflip));
 }
 
-WRITE16_HANDLER( fof_txt_tileram_w )
+WRITE16_HANDLER(fof_txt_tileram_w)
 {
 	COMBINE_DATA(&fof_txt_tileram[offset]);
-	tilemap_mark_tile_dirty(fof_txt_tilemap,offset/2);
+	tilemap_mark_tile_dirty(fof_txt_tilemap, offset / 2);
 }
 
 /**
@@ -106,15 +104,14 @@ WRITE16_HANDLER( fof_txt_tileram_w )
  */
 VIDEO_START(fitfight)
 {
-	fof_bak_tilemap = tilemap_create(get_fof_bak_tile_info,tilemap_scan_cols,TILEMAP_OPAQUE,8,8,128, 32);
+	fof_bak_tilemap = tilemap_create(get_fof_bak_tile_info, tilemap_scan_cols, TILEMAP_OPAQUE, 8, 8, 128, 32);
 	/* opaque */
 
-	fof_mid_tilemap = tilemap_create(get_fof_mid_tile_info,tilemap_scan_cols,TILEMAP_TRANSPARENT,8,8,128, 32);
-	tilemap_set_transparent_pen(fof_mid_tilemap,0);
+	fof_mid_tilemap = tilemap_create(get_fof_mid_tile_info, tilemap_scan_cols, TILEMAP_TRANSPARENT, 8, 8, 128, 32);
+	tilemap_set_transparent_pen(fof_mid_tilemap, 0);
 
-	fof_txt_tilemap = tilemap_create(get_fof_txt_tile_info,tilemap_scan_cols,TILEMAP_TRANSPARENT,8,8,128, 32);
-	tilemap_set_transparent_pen(fof_txt_tilemap,0);
-
+	fof_txt_tilemap = tilemap_create(get_fof_txt_tile_info, tilemap_scan_cols, TILEMAP_TRANSPARENT, 8, 8, 128, 32);
+	tilemap_set_transparent_pen(fof_txt_tilemap, 0);
 
 	return 0;
 }
@@ -124,7 +121,7 @@ VIDEO_UPDATE(fitfight)
 	/* scroll isn't right */
 
 	int vblank;
-	int scrollbak,scrollmid;
+	int scrollbak, scrollmid;
 
 	vblank = (fof_700000[0] & 0x8000);
 
@@ -132,20 +129,21 @@ VIDEO_UPDATE(fitfight)
 		fillbitmap(bitmap, get_black_pen(), cliprect);
 	else {
 
-		scrollbak = ((fof_a00000[0]&0xff00) >> 5);
-		tilemap_set_scrollx(fof_bak_tilemap,0, scrollbak );
-		tilemap_set_scrolly(fof_bak_tilemap,0, fof_a00000[0]&0xff);
-		tilemap_draw(bitmap,cliprect,fof_bak_tilemap,0,0);
+		scrollbak = ((fof_a00000[0] & 0xff00) >> 5);
+		tilemap_set_scrollx(fof_bak_tilemap, 0, scrollbak);
+		tilemap_set_scrolly(fof_bak_tilemap, 0, fof_a00000[0] & 0xff);
+		tilemap_draw(bitmap, cliprect, fof_bak_tilemap, 0, 0);
 
-		fitfight_drawsprites(bitmap,cliprect,0);
+		fitfight_drawsprites(bitmap, cliprect, 0);
 
-		scrollmid = ((fof_900000[0]&0xff00) >> 5);
-		tilemap_set_scrollx(fof_mid_tilemap,0, scrollmid );
-		tilemap_set_scrolly(fof_mid_tilemap,0, fof_900000[0]&0xff);
-		tilemap_draw(bitmap,cliprect,fof_mid_tilemap,0,0);
+		scrollmid = ((fof_900000[0] & 0xff00) >> 5);
+		tilemap_set_scrollx(fof_mid_tilemap, 0, scrollmid);
+		tilemap_set_scrolly(fof_mid_tilemap, 0, fof_900000[0] & 0xff);
+		tilemap_draw(bitmap, cliprect, fof_mid_tilemap, 0, 0);
 
-		fitfight_drawsprites(bitmap,cliprect,1);
+		fitfight_drawsprites(bitmap, cliprect, 1);
 
-		tilemap_draw(bitmap,cliprect,fof_txt_tilemap,0,0);
+		tilemap_draw(bitmap, cliprect, fof_txt_tilemap, 0, 0);
 	}
 }
+

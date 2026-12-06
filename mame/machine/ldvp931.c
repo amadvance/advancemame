@@ -15,7 +15,7 @@ static int input_pending, output_pending, erp, strobe, field, audio_mask;
 static int direction, half_track, scan_speed;
 static double scan_time, scan_fraction;
 static UINT32 codes[3];
-static mame_timer *tracking_timer, *vbi_timer, *irq_timer, *strobe_timer, *erp_timer;
+static mame_timer* tracking_timer, * vbi_timer, * irq_timer, * strobe_timer, * erp_timer;
 
 static void scan_update(void)
 {
@@ -25,8 +25,7 @@ static void scan_update(void)
 	scan_fraction += (now - scan_time) * scan_speed;
 	scan_time = now;
 	delta = scan_fraction;
-	if (delta)
-	{
+	if (delta) {
 		laserdisc_raw_advance(delta);
 		scan_fraction -= delta;
 	}
@@ -49,13 +48,10 @@ static void vbi_tick(int param)
 	int phase = param & 3;
 	UINT32 code = line < 3 ? codes[line] : 0;
 
-	if (!phase)
-	{
+	if (!phase) {
 		cpunum_set_input_line(2, 0, ASSERT_LINE);
 		timer_adjust(irq_timer, TIME_IN_USEC(5.58), 0, 0);
-	}
-	else if (code)
-	{
+	} else if (code) {
 		datic = code >> (8 * (3 - phase));
 		strobe = 1;
 		timer_adjust(strobe_timer, TIME_IN_USEC(5), 0, 0);
@@ -86,37 +82,32 @@ int vp931_ready(void) { return !input_pending; }
 int vp931_pending(void) { return output_pending; }
 void vp931_audio(int mask) { audio_mask = mask; }
 
-READ8_HANDLER( vp931_io_r )
+READ8_HANDLER(vp931_io_r)
 {
-	switch (offset)
-	{
-	case I8039_p1: return erp ? 0 : 0x40;
-	case I8039_p2: return (!output_pending << 5) | (!input_pending << 4);
-	case I8039_t0: return strobe;
-	case I8039_t1: return half_track;
+	switch (offset) {
+	case I8039_p1 : return erp ? 0 : 0x40;
+	case I8039_p2 : return (!output_pending << 5) | (!input_pending << 4);
+	case I8039_t0 : return strobe;
+	case I8039_t1 : return half_track;
 	}
 
-	if (offset < 0x100)
-	{
-		switch (offset & 0x30)
-		{
-		case 0x00: return 0;
-		case 0x10: return 0;
-		case 0x20: return datic;
-		case 0x30: input_pending = 0; return input_data;
+	if (offset < 0x100) {
+		switch (offset & 0x30) {
+		case 0x00 : return 0;
+		case 0x10 : return 0;
+		case 0x20 : return datic;
+		case 0x30 : input_pending = 0; return input_data;
 		}
 	}
 	return 0xff;
 }
 
-WRITE8_HANDLER( vp931_io_w )
+WRITE8_HANDLER(vp931_io_w)
 {
-	if (offset == I8039_p1)
-	{
+	if (offset == I8039_p1) {
 		if (data & 1)
 			direction = 0;
-		else if (!direction)
-		{
+		else if (!direction) {
 			if (!(data & 4)) direction = -1;
 			else if (!(data & 2)) direction = 1;
 			half_track = direction < 0;
@@ -126,18 +117,15 @@ WRITE8_HANDLER( vp931_io_w )
 		else if ((port1 ^ data) & 0x11)
 			timer_adjust(tracking_timer, TIME_IN_USEC(100), 0, TIME_IN_USEC((data & 0x10) ? 60 : 10));
 		port1 = data;
-	}
-	else if (offset < 0x100)
-	{
-		switch (offset & 0x30)
-		{
-		case 0x00: av_enable = data; break;
-		case 0x10:
+	} else if (offset < 0x100) {
+		switch (offset & 0x30) {
+		case 0x00 : av_enable = data; break;
+		case 0x10 :
 			scan_update();
 			scan_speed = (data & 2) ? 0 : ((data & 4) ? 4000 : 2000);
 			if (data & 1) scan_speed = -scan_speed;
 			break;
-		case 0x30:
+		case 0x30 :
 			output_pending = 1;
 			output_data = data;
 			cpunum_set_input_line(0, M6809_FIRQ_LINE, ASSERT_LINE);
@@ -149,8 +137,8 @@ WRITE8_HANDLER( vp931_io_w )
 int vp931_init(void)
 {
 	char actual[HASH_BUF_SIZE];
-	UINT8 *rom = memory_region(REGION_CPU3);
-	mame_file *file = mame_fopen("22vp931", "at-6-1_a.bin", FILETYPE_ROM, 0);
+	UINT8* rom = memory_region(REGION_CPU3);
+	mame_file* file = mame_fopen("22vp931", "at-6-1_a.bin", FILETYPE_ROM, 0);
 
 	if (!file)
 		fatalerror("Missing 22VP931 player firmware");
@@ -201,3 +189,4 @@ void vp931_field(void)
 	timer_adjust(erp_timer, TIME_IN_USEC(15 * 63.555), 0, 0);
 	timer_adjust(vbi_timer, TIME_IN_USEC(16 * 63.555), 0, 0);
 }
+

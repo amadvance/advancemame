@@ -8,12 +8,11 @@
 
 #include "driver.h"
 
-UINT16 *targeth_spriteram;
-UINT16 *targeth_vregs;
-UINT16 *targeth_videoram;
+UINT16* targeth_spriteram;
+UINT16* targeth_vregs;
+UINT16* targeth_videoram;
 
-static tilemap *pant[2];
-
+static tilemap* pant[2];
 
 /**
  * Tile format
@@ -40,37 +39,35 @@ static void get_tile_info_targeth_screen0(int tile_index)
 
 static void get_tile_info_targeth_screen1(int tile_index)
 {
-	int data = targeth_videoram[(0x2000/2) + (tile_index << 1)];
-	int data2 = targeth_videoram[(0x2000/2) + (tile_index << 1) + 1];
+	int data = targeth_videoram[(0x2000 / 2) + (tile_index << 1)];
+	int data2 = targeth_videoram[(0x2000 / 2) + (tile_index << 1) + 1];
 	int code = data & 0x3fff;
 
 	SET_TILE_INFO(0, code, data2 & 0x1f, TILE_FLIPXY((data2 >> 5) & 0x03));
 }
 
-WRITE16_HANDLER( targeth_vram_w )
+WRITE16_HANDLER(targeth_vram_w)
 {
 	targeth_videoram[offset] = data;
 
 	tilemap_mark_tile_dirty(pant[(offset & 0x1fff) >> 12], ((offset << 1) & 0x1fff) >> 2);
 }
 
-
 /**
  * Start/Stop the video hardware emulation.
  */
-VIDEO_START( targeth )
+VIDEO_START(targeth)
 {
-	pant[0] = tilemap_create(get_tile_info_targeth_screen0,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,64,32);
-	pant[1] = tilemap_create(get_tile_info_targeth_screen1,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,64,32);
+	pant[0] = tilemap_create(get_tile_info_targeth_screen0, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 64, 32);
+	pant[1] = tilemap_create(get_tile_info_targeth_screen1, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 64, 32);
 
 	if (!pant[0] || !pant[1])
 		return 1;
 
-	tilemap_set_transparent_pen(pant[0],0);
+	tilemap_set_transparent_pen(pant[0], 0);
 
 	return 0;
 }
-
 
 /**
  * Sprite Format
@@ -87,29 +84,29 @@ VIDEO_START( targeth )
  *   3  | --xxxxxx xxxxxxxx | sprite code
  *   3  | xx------ -------- | not used?
  */
-static void targeth_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
+static void targeth_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int i;
-	const gfx_element *gfx = Machine->gfx[0];
+	const gfx_element* gfx = Machine->gfx[0];
 
-	for (i = 3; i < (0x1000 - 6)/2; i += 4){
-		int sx = targeth_spriteram[i+2] & 0x03ff;
+	for (i = 3; i < (0x1000 - 6) / 2; i += 4) {
+		int sx = targeth_spriteram[i + 2] & 0x03ff;
 		int sy = (240 - (targeth_spriteram[i] & 0x00ff)) & 0x00ff;
-		int number = targeth_spriteram[i+3] & 0x3fff;
-		int color = (targeth_spriteram[i+2] & 0x7c00) >> 10;
+		int number = targeth_spriteram[i + 3] & 0x3fff;
+		int color = (targeth_spriteram[i + 2] & 0x7c00) >> 10;
 		int attr = (targeth_spriteram[i] & 0xfe00) >> 9;
 
 		int xflip = attr & 0x20;
 		int yflip = attr & 0x40;
 
-		drawgfx(bitmap,gfx,number,
-				0x20 + color,xflip,yflip,
-				sx - 0x0f,sy,
-				&Machine->visible_area,TRANSPARENCY_PEN,0);
+		drawgfx(bitmap, gfx, number,
+			0x20 + color, xflip, yflip,
+			sx - 0x0f, sy,
+			&Machine->visible_area, TRANSPARENCY_PEN, 0);
 	}
 }
 
-VIDEO_UPDATE( targeth )
+VIDEO_UPDATE(targeth)
 {
 	/* set scroll registers */
 	tilemap_set_scrolly(pant[0], 0, targeth_vregs[0]);
@@ -117,9 +114,9 @@ VIDEO_UPDATE( targeth )
 	tilemap_set_scrolly(pant[1], 0, targeth_vregs[2]);
 	tilemap_set_scrollx(pant[1], 0, targeth_vregs[3] + 0x00);
 
-	tilemap_draw(bitmap,cliprect,pant[1],0,0);
-	tilemap_draw(bitmap,cliprect,pant[0],0,0);
-	targeth_draw_sprites(bitmap,cliprect);
+	tilemap_draw(bitmap, cliprect, pant[1], 0, 0);
+	tilemap_draw(bitmap, cliprect, pant[0], 0, 0);
+	targeth_draw_sprites(bitmap, cliprect);
 
 	/* draw crosshairs */
 	{
@@ -128,11 +125,12 @@ VIDEO_UPDATE( targeth )
 		/* 1P Gun */
 		posx = readinputport(0) & 0x1ff;
 		posy = readinputport(1) & 0x0ff;
-		draw_crosshair(bitmap, posx - 0x16, posy -6, cliprect, 0);
+		draw_crosshair(bitmap, posx - 0x16, posy - 6, cliprect, 0);
 
 		/* 2P Gun */
 		posx = readinputport(2) & 0x1ff;
 		posy = readinputport(3) & 0x0ff;
-		draw_crosshair(bitmap, posx - 0x16, posy -6, cliprect, 1);
+		draw_crosshair(bitmap, posx - 0x16, posy - 6, cliprect, 1);
 	}
 }
+

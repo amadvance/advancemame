@@ -44,13 +44,13 @@ typedef stream_sample_t SAMP;
  * * 'clock' is the chip clock in Hz
  * * 'rate' is sampling rate
  */
-void *YM2151Init(int index, int clock, int rate);
+void* YM2151Init(int index, int clock, int rate);
 
 /* shutdown the YM2151 emulators */
-void YM2151Shutdown(void *chip);
+void YM2151Shutdown(void* chip);
 
 /* reset all chip registers for YM2151 number 'num' */
-void YM2151ResetChip(void *chip);
+void YM2151ResetChip(void* chip);
 
 /*
  * * Generate samples for one of the YM2151's
@@ -59,20 +59,21 @@ void YM2151ResetChip(void *chip);
  * * '**buffers' is table of pointers to the buffers: left and right
  * * 'length' is the number of samples that should be generated
  */
-void YM2151UpdateOne(void *chip, SAMP **buffers, int length);
+void YM2151UpdateOne(void* chip, SAMP** buffers, int length);
 
 /* write 'v' to register 'r' on YM2151 chip number 'n' */
-void YM2151WriteReg(void *chip, int r, int v);
+void YM2151WriteReg(void* chip, int r, int v);
 
 /* read status register on YM2151 chip number 'n' */
-int YM2151ReadStatus(void *chip);
+int YM2151ReadStatus(void* chip);
 
 /* set interrupt handler on YM2151 chip number 'n' */
-void YM2151SetIrqHandler(void *chip, void (*handler)(int irq));
+void YM2151SetIrqHandler(void* chip, void (*handler)(int irq));
 
 /* set port write handler on YM2151 chip number 'n' */
-void YM2151SetPortWriteHandler(void *chip, write8_handler handler);
+void YM2151SetPortWriteHandler(void* chip, write8_handler handler);
 
 /* refresh chip when load state */
-void YM2151Postload(void *chip);
+void YM2151Postload(void* chip);
 #endif /*_H_YM2151_*/
+

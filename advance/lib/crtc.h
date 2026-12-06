@@ -40,9 +40,11 @@
 
 #include "monitor.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /** \name Flags
  * CRTC flags.
@@ -242,9 +244,11 @@ void crtc_fake_set(adv_crtc* crtc, unsigned size_x, unsigned size_y);
 adv_bool crtc_is_fake(const adv_crtc* crtc);
 adv_bool crtc_is_valid(const adv_crtc* crtc);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

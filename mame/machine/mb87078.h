@@ -76,13 +76,11 @@ struct MB87078interface {
 	void (*gain_changed_cb)(int channel, int percent /*, float decibels*/);
 };
 
-
 void MB87078_stop(void);
-void MB87078_start(int which, const struct MB87078interface *intf);
+void MB87078_start(int which, const struct MB87078interface* intf);
 
 void MB87078_data_w(int which, int data, int dsel);
 void MB87078_reset_comp_w(int which, int level);
-
 
 /*
  * MB87078_gain_decibel_r will return 'channel' gain on chip 'which'.
@@ -91,7 +89,6 @@ void MB87078_reset_comp_w(int which, int level);
  */
 float MB87078_gain_decibel_r(int which, int channel);
 
-
 /*
  * MB87078_gain_percent_r will return 'channel' gain on chip 'which'.
  * Returned value represents channel gain expressed in percents of maximum volume.
@@ -99,6 +96,7 @@ float MB87078_gain_decibel_r(int which, int channel);
  *
  * This function is designed for use with MAME mixer_xxx() functions.
  */
-int   MB87078_gain_percent_r(int which, int channel);
+int MB87078_gain_percent_r(int which, int channel);
 
 #endif
+

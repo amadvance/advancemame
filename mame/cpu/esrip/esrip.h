@@ -10,8 +10,7 @@
 
 #include "cpuintrf.h"
 
-enum
-{
+enum {
 	ESRIP_PC = 1,
 	ESRIP_ACC,
 	ESRIP_DLATCH,
@@ -63,17 +62,17 @@ enum
 };
 
 typedef struct _esrip_config_ esrip_config;
-struct _esrip_config_
-{
-	read16_handler	fdt_r;
-	write16_handler	fdt_w;
+struct _esrip_config_ {
+	read16_handler fdt_r;
+	write16_handler fdt_w;
 	UINT8 (*status_in)(void);
 	int (*draw)(int l, int r, int fig, int attr, int addr, int col, int x_scale, int line_latch);
 	int lbrm_region;
 };
 
-void esrip_get_info(UINT32 state, union cpuinfo *info);
+void esrip_get_info(UINT32 state, union cpuinfo* info);
 
 extern UINT8 esrip_get_status(int cpunum);
 
 #endif
+

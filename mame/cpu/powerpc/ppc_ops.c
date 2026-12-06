@@ -19,10 +19,10 @@ static void ppc_addx(UINT32 op)
 
 	REG(RT) = ra + rb;
 
-	if( OEBIT ) {
+	if (OEBIT) {
 		SET_ADD_OV(REG(RT), ra, rb);
 	}
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RT));
 	}
 }
@@ -36,10 +36,10 @@ static void ppc_addcx(UINT32 op)
 
 	SET_ADD_CA(REG(RT), ra, rb);
 
-	if( OEBIT ) {
+	if (OEBIT) {
 		SET_ADD_OV(REG(RT), ra, rb);
 	}
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RT));
 	}
 }
@@ -54,15 +54,15 @@ static void ppc_addex(UINT32 op)
 	tmp = rb + carry;
 	REG(RT) = ra + tmp;
 
-	if( ADD_CA(tmp, rb, carry) || ADD_CA(REG(RT), ra, tmp) )
+	if (ADD_CA(tmp, rb, carry) || ADD_CA(REG(RT), ra, tmp))
 		XER |= XER_CA;
 	else
 		XER &= ~XER_CA;
 
-	if( OEBIT ) {
+	if (OEBIT) {
 		SET_ADD_OV(REG(RT), ra, rb);
 	}
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RT));
 	}
 }
@@ -72,7 +72,7 @@ static void ppc_addi(UINT32 op)
 	UINT32 i = SIMM16;
 	UINT32 a = RA;
 
-	if( a )
+	if (a)
 		i += REG(a);
 
 	REG(RT) = i;
@@ -85,7 +85,7 @@ static void ppc_addic(UINT32 op)
 
 	REG(RT) = ra + i;
 
-	if( ADD_CA(REG(RT), ra, i) )
+	if (ADD_CA(REG(RT), ra, i))
 		XER |= XER_CA;
 	else
 		XER &= ~XER_CA;
@@ -98,7 +98,7 @@ static void ppc_addic_rc(UINT32 op)
 
 	REG(RT) = ra + i;
 
-	if( ADD_CA(REG(RT), ra, i) )
+	if (ADD_CA(REG(RT), ra, i))
 		XER |= XER_CA;
 	else
 		XER &= ~XER_CA;
@@ -111,7 +111,7 @@ static void ppc_addis(UINT32 op)
 	UINT32 i = UIMM16 << 16;
 	UINT32 a = RA;
 
-	if( a )
+	if (a)
 		i += REG(a);
 
 	REG(RT) = i;
@@ -126,15 +126,15 @@ static void ppc_addmex(UINT32 op)
 	tmp = ra + carry;
 	REG(RT) = tmp + -1;
 
-	if( ADD_CA(tmp, ra, carry) || ADD_CA(REG(RT), tmp, -1) )
+	if (ADD_CA(tmp, ra, carry) || ADD_CA(REG(RT), tmp, -1))
 		XER |= XER_CA;
 	else
 		XER &= ~XER_CA;
 
-	if( OEBIT ) {
+	if (OEBIT) {
 		SET_ADD_OV(REG(RT), ra, carry - 1);
 	}
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RT));
 	}
 }
@@ -146,15 +146,15 @@ static void ppc_addzex(UINT32 op)
 
 	REG(RT) = ra + carry;
 
-	if( ADD_CA(REG(RT), ra, carry) )
+	if (ADD_CA(REG(RT), ra, carry))
 		XER |= XER_CA;
 	else
 		XER &= ~XER_CA;
 
-	if( OEBIT ) {
+	if (OEBIT) {
 		SET_ADD_OV(REG(RT), ra, carry);
 	}
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RT));
 	}
 }
@@ -163,7 +163,7 @@ static void ppc_andx(UINT32 op)
 {
 	REG(RA) = REG(RS) & REG(RB);
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RA));
 	}
 }
@@ -172,7 +172,7 @@ static void ppc_andcx(UINT32 op)
 {
 	REG(RA) = REG(RS) & ~REG(RB);
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RA));
 	}
 }
@@ -198,16 +198,16 @@ static void ppc_andis_rc(UINT32 op)
 static void ppc_bx(UINT32 op)
 {
 	INT32 li = op & 0x3fffffc;
-	if( li & 0x2000000 )
+	if (li & 0x2000000)
 		li |= 0xfc000000;
 
-	if( AABIT ) {
+	if (AABIT) {
 		ppc.npc = li;
 	} else {
 		ppc.npc = ppc.pc + li;
 	}
 
-	if( LKBIT ) {
+	if (LKBIT) {
 		LR = ppc.pc + 4;
 	}
 
@@ -218,8 +218,8 @@ static void ppc_bcx(UINT32 op)
 {
 	int condition = check_condition_code(BO, BI);
 
-	if( condition ) {
-		if( AABIT ) {
+	if (condition) {
+		if (AABIT) {
 			ppc.npc = SIMM16 & ~0x3;
 		} else {
 			ppc.npc = ppc.pc + (SIMM16 & ~0x3);
@@ -228,7 +228,7 @@ static void ppc_bcx(UINT32 op)
 		change_pc(ppc.npc);
 	}
 
-	if( LKBIT ) {
+	if (LKBIT) {
 		LR = ppc.pc + 4;
 	}
 }
@@ -237,12 +237,12 @@ static void ppc_bcctrx(UINT32 op)
 {
 	int condition = check_condition_code(BO, BI);
 
-	if( condition ) {
+	if (condition) {
 		ppc.npc = CTR & ~0x3;
 		change_pc(ppc.npc);
 	}
 
-	if( LKBIT ) {
+	if (LKBIT) {
 		LR = ppc.pc + 4;
 	}
 }
@@ -251,12 +251,12 @@ static void ppc_bclrx(UINT32 op)
 {
 	int condition = check_condition_code(BO, BI);
 
-	if( condition ) {
+	if (condition) {
 		ppc.npc = LR & ~0x3;
 		change_pc(ppc.npc);
 	}
 
-	if( LKBIT ) {
+	if (LKBIT) {
 		LR = ppc.pc + 4;
 	}
 }
@@ -267,14 +267,14 @@ static void ppc_cmp(UINT32 op)
 	INT32 rb = REG(RB);
 	int d = CRFD;
 
-	if( ra < rb )
+	if (ra < rb)
 		CR(d) = 0x8;
-	else if( ra > rb )
+	else if (ra > rb)
 		CR(d) = 0x4;
 	else
 		CR(d) = 0x2;
 
-	if( XER & XER_SO )
+	if (XER & XER_SO)
 		CR(d) |= 0x1;
 }
 
@@ -284,14 +284,14 @@ static void ppc_cmpi(UINT32 op)
 	INT32 i = SIMM16;
 	int d = CRFD;
 
-	if( ra < i )
+	if (ra < i)
 		CR(d) = 0x8;
-	else if( ra > i )
+	else if (ra > i)
 		CR(d) = 0x4;
 	else
 		CR(d) = 0x2;
 
-	if( XER & XER_SO )
+	if (XER & XER_SO)
 		CR(d) |= 0x1;
 }
 
@@ -301,14 +301,14 @@ static void ppc_cmpl(UINT32 op)
 	UINT32 rb = REG(RB);
 	int d = CRFD;
 
-	if( ra < rb )
+	if (ra < rb)
 		CR(d) = 0x8;
-	else if( ra > rb )
+	else if (ra > rb)
 		CR(d) = 0x4;
 	else
 		CR(d) = 0x2;
 
-	if( XER & XER_SO )
+	if (XER & XER_SO)
 		CR(d) |= 0x1;
 }
 
@@ -318,14 +318,14 @@ static void ppc_cmpli(UINT32 op)
 	UINT32 i = UIMM16;
 	int d = CRFD;
 
-	if( ra < i )
+	if (ra < i)
 		CR(d) = 0x8;
-	else if( ra > i )
+	else if (ra > i)
 		CR(d) = 0x4;
 	else
 		CR(d) = 0x2;
 
-	if( XER & XER_SO )
+	if (XER & XER_SO)
 		CR(d) |= 0x1;
 }
 
@@ -335,9 +335,8 @@ static void ppc_cntlzw(UINT32 op)
 	int t = RT;
 	UINT32 m = 0x80000000;
 
-	while(n < 32)
-	{
-		if( REG(t) & m )
+	while (n < 32) {
+		if (REG(t) & m)
 			break;
 		m >>= 1;
 		n++;
@@ -345,7 +344,7 @@ static void ppc_cntlzw(UINT32 op)
 
 	REG(RA) = n;
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RA));
 	}
 }
@@ -354,80 +353,80 @@ static void ppc_crand(UINT32 op)
 {
 	int bit = RT;
 	int b = CRBIT(RA) & CRBIT(RB);
-	if( b & 0x1 )
-		CR(bit / 4) |= _BIT(3-(bit % 4));
+	if (b & 0x1)
+		CR(bit / 4) |= _BIT(3 - (bit % 4));
 	else
-		CR(bit / 4) &= ~_BIT(3-(bit % 4));
+		CR(bit / 4) &= ~_BIT(3 - (bit % 4));
 }
 
 static void ppc_crandc(UINT32 op)
 {
 	int bit = RT;
 	int b = CRBIT(RA) & ~CRBIT(RB);
-	if( b & 0x1 )
-		CR(bit / 4) |= _BIT(3-(bit % 4));
+	if (b & 0x1)
+		CR(bit / 4) |= _BIT(3 - (bit % 4));
 	else
-		CR(bit / 4) &= ~_BIT(3-(bit % 4));
+		CR(bit / 4) &= ~_BIT(3 - (bit % 4));
 }
 
 static void ppc_creqv(UINT32 op)
 {
 	int bit = RT;
 	int b = ~(CRBIT(RA) ^ CRBIT(RB));
-	if( b & 0x1 )
-		CR(bit / 4) |= _BIT(3-(bit % 4));
+	if (b & 0x1)
+		CR(bit / 4) |= _BIT(3 - (bit % 4));
 	else
-		CR(bit / 4) &= ~_BIT(3-(bit % 4));
+		CR(bit / 4) &= ~_BIT(3 - (bit % 4));
 }
 
 static void ppc_crnand(UINT32 op)
 {
 	int bit = RT;
 	int b = ~(CRBIT(RA) & CRBIT(RB));
-	if( b & 0x1 )
-		CR(bit / 4) |= _BIT(3-(bit % 4));
+	if (b & 0x1)
+		CR(bit / 4) |= _BIT(3 - (bit % 4));
 	else
-		CR(bit / 4) &= ~_BIT(3-(bit % 4));
+		CR(bit / 4) &= ~_BIT(3 - (bit % 4));
 }
 
 static void ppc_crnor(UINT32 op)
 {
 	int bit = RT;
 	int b = ~(CRBIT(RA) | CRBIT(RB));
-	if( b & 0x1 )
-		CR(bit / 4) |= _BIT(3-(bit % 4));
+	if (b & 0x1)
+		CR(bit / 4) |= _BIT(3 - (bit % 4));
 	else
-		CR(bit / 4) &= ~_BIT(3-(bit % 4));
+		CR(bit / 4) &= ~_BIT(3 - (bit % 4));
 }
 
 static void ppc_cror(UINT32 op)
 {
 	int bit = RT;
 	int b = CRBIT(RA) | CRBIT(RB);
-	if( b & 0x1 )
-		CR(bit / 4) |= _BIT(3-(bit % 4));
+	if (b & 0x1)
+		CR(bit / 4) |= _BIT(3 - (bit % 4));
 	else
-		CR(bit / 4) &= ~_BIT(3-(bit % 4));
+		CR(bit / 4) &= ~_BIT(3 - (bit % 4));
 }
 
 static void ppc_crorc(UINT32 op)
 {
 	int bit = RT;
 	int b = CRBIT(RA) | ~CRBIT(RB);
-	if( b & 0x1 )
-		CR(bit / 4) |= _BIT(3-(bit % 4));
+	if (b & 0x1)
+		CR(bit / 4) |= _BIT(3 - (bit % 4));
 	else
-		CR(bit / 4) &= ~_BIT(3-(bit % 4));
+		CR(bit / 4) &= ~_BIT(3 - (bit % 4));
 }
 
 static void ppc_crxor(UINT32 op)
 {
 	int bit = RT;
 	int b = CRBIT(RA) ^ CRBIT(RB);
-	if( b & 0x1 )
-		CR(bit / 4) |= _BIT(3-(bit % 4));
+	if (b & 0x1)
+		CR(bit / 4) |= _BIT(3 - (bit % 4));
 	else
-		CR(bit / 4) &= ~_BIT(3-(bit % 4));
+		CR(bit / 4) &= ~_BIT(3 - (bit % 4));
 }
 
 static void ppc_dcbf(UINT32 op)
@@ -457,8 +456,7 @@ static void ppc_dcbtst(UINT32 op)
 
 static void ppc_dcbz(UINT32 op)
 {
-	if (IS_PPC602())
-	{
+	if (IS_PPC602()) {
 		UINT32 address = ((RA ? REG(RA) : 0) + REG(RB)) & ~31U;
 		unsigned i;
 
@@ -469,51 +467,43 @@ static void ppc_dcbz(UINT32 op)
 
 static void ppc_divwx(UINT32 op)
 {
-	if( REG(RB) == 0 && REG(RA) < 0x80000000 )
-	{
+	if (REG(RB) == 0 && REG(RA) < 0x80000000) {
 		REG(RT) = 0;
-		if( OEBIT ) {
+		if (OEBIT) {
 			XER |= XER_SO | XER_OV;
 		}
-	}
-	else if( REG(RB) == 0 || (REG(RB) == 0xffffffff && REG(RA) == 0x80000000) )
-	{
+	} else if (REG(RB) == 0 || (REG(RB) == 0xffffffff && REG(RA) == 0x80000000)) {
 		REG(RT) = 0xffffffff;
-		if( OEBIT ) {
+		if (OEBIT) {
 			XER |= XER_SO | XER_OV;
 		}
-	}
-	else
-	{
+	} else {
 		REG(RT) = (INT32)REG(RA) / (INT32)REG(RB);
-		if( OEBIT ) {
+		if (OEBIT) {
 			XER &= ~XER_OV;
 		}
 	}
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RT));
 	}
 }
 
 static void ppc_divwux(UINT32 op)
 {
-	if( REG(RB) == 0 )
-	{
+	if (REG(RB) == 0) {
 		REG(RT) = 0;
-		if( OEBIT ) {
+		if (OEBIT) {
 			XER |= XER_SO | XER_OV;
 		}
-	}
-	else
-	{
+	} else {
 		REG(RT) = (UINT32)REG(RA) / (UINT32)REG(RB);
-		if( OEBIT ) {
+		if (OEBIT) {
 			XER &= ~XER_OV;
 		}
 	}
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RT));
 	}
 }
@@ -527,7 +517,7 @@ static void ppc_eqvx(UINT32 op)
 {
 	REG(RA) = ~(REG(RS) ^ REG(RB));
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RA));
 	}
 }
@@ -536,7 +526,7 @@ static void ppc_extsbx(UINT32 op)
 {
 	REG(RA) = (INT32)(INT8)REG(RS);
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RA));
 	}
 }
@@ -545,7 +535,7 @@ static void ppc_extshx(UINT32 op)
 {
 	REG(RA) = (INT32)(INT16)REG(RS);
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RA));
 	}
 }
@@ -564,7 +554,7 @@ static void ppc_lbz(UINT32 op)
 {
 	UINT32 ea;
 
-	if( RA == 0 )
+	if (RA == 0)
 		ea = SIMM16;
 	else
 		ea = REG(RA) + SIMM16;
@@ -592,7 +582,7 @@ static void ppc_lbzx(UINT32 op)
 {
 	UINT32 ea;
 
-	if( RA == 0 )
+	if (RA == 0)
 		ea = REG(RB);
 	else
 		ea = REG(RA) + REG(RB);
@@ -604,7 +594,7 @@ static void ppc_lha(UINT32 op)
 {
 	UINT32 ea;
 
-	if( RA == 0 )
+	if (RA == 0)
 		ea = SIMM16;
 	else
 		ea = REG(RA) + SIMM16;
@@ -632,7 +622,7 @@ static void ppc_lhax(UINT32 op)
 {
 	UINT32 ea;
 
-	if( RA == 0 )
+	if (RA == 0)
 		ea = REG(RB);
 	else
 		ea = REG(RA) + REG(RB);
@@ -645,7 +635,7 @@ static void ppc_lhbrx(UINT32 op)
 	UINT32 ea;
 	UINT16 w;
 
-	if( RA == 0 )
+	if (RA == 0)
 		ea = REG(RB);
 	else
 		ea = REG(RA) + REG(RB);
@@ -658,7 +648,7 @@ static void ppc_lhz(UINT32 op)
 {
 	UINT32 ea;
 
-	if( RA == 0 )
+	if (RA == 0)
 		ea = SIMM16;
 	else
 		ea = REG(RA) + SIMM16;
@@ -686,7 +676,7 @@ static void ppc_lhzx(UINT32 op)
 {
 	UINT32 ea;
 
-	if( RA == 0 )
+	if (RA == 0)
 		ea = REG(RB);
 	else
 		ea = REG(RA) + REG(RB);
@@ -699,13 +689,12 @@ static void ppc_lmw(UINT32 op)
 	int r = RT;
 	UINT32 ea;
 
-	if( RA == 0 )
+	if (RA == 0)
 		ea = SIMM16;
 	else
 		ea = REG(RA) + SIMM16;
 
-	while( r <= 31 )
-	{
+	while (r <= 31) {
 		REG(r) = READ32(ea);
 		ea += 4;
 		r++;
@@ -716,10 +705,10 @@ static void ppc_lswi(UINT32 op)
 {
 	int n, r, i;
 	UINT32 ea = 0;
-	if( RA != 0 )
+	if (RA != 0)
 		ea = REG(RA);
 
-	if( RB == 0 )
+	if (RB == 0)
 		n = 32;
 	else
 		n = RB;
@@ -727,8 +716,7 @@ static void ppc_lswi(UINT32 op)
 	r = RT - 1;
 	i = 0;
 
-	while(n > 0)
-	{
+	while (n > 0) {
 		if (i == 0) {
 			r = (r + 1) % 32;
 			REG(r) = 0;
@@ -752,7 +740,7 @@ static void ppc_lwarx(UINT32 op)
 {
 	UINT32 ea;
 
-	if( RA == 0 )
+	if (RA == 0)
 		ea = REG(RB);
 	else
 		ea = REG(RA) + REG(RB);
@@ -768,7 +756,7 @@ static void ppc_lwbrx(UINT32 op)
 	UINT32 ea;
 	UINT32 w;
 
-	if( RA == 0 )
+	if (RA == 0)
 		ea = REG(RB);
 	else
 		ea = REG(RA) + REG(RB);
@@ -781,7 +769,7 @@ static void ppc_lwz(UINT32 op)
 {
 	UINT32 ea;
 
-	if( RA == 0 )
+	if (RA == 0)
 		ea = SIMM16;
 	else
 		ea = REG(RA) + SIMM16;
@@ -809,7 +797,7 @@ static void ppc_lwzx(UINT32 op)
 {
 	UINT32 ea;
 
-	if( RA == 0 )
+	if (RA == 0)
 		ea = REG(RB);
 	else
 		ea = REG(RA) + REG(RB);
@@ -848,14 +836,14 @@ static void ppc_mtcrf(UINT32 op)
 	int fxm = FXM;
 	int t = RT;
 
-	if( fxm & 0x80 )	CR(0) = (REG(t) >> 28) & 0xf;
-	if( fxm & 0x40 )	CR(1) = (REG(t) >> 24) & 0xf;
-	if( fxm & 0x20 )	CR(2) = (REG(t) >> 20) & 0xf;
-	if( fxm & 0x10 )	CR(3) = (REG(t) >> 16) & 0xf;
-	if( fxm & 0x08 )	CR(4) = (REG(t) >> 12) & 0xf;
-	if( fxm & 0x04 )	CR(5) = (REG(t) >> 8) & 0xf;
-	if( fxm & 0x02 )	CR(6) = (REG(t) >> 4) & 0xf;
-	if( fxm & 0x01 )	CR(7) = (REG(t) >> 0) & 0xf;
+	if (fxm & 0x80) CR(0) = (REG(t) >> 28) & 0xf;
+	if (fxm & 0x40) CR(1) = (REG(t) >> 24) & 0xf;
+	if (fxm & 0x20) CR(2) = (REG(t) >> 20) & 0xf;
+	if (fxm & 0x10) CR(3) = (REG(t) >> 16) & 0xf;
+	if (fxm & 0x08) CR(4) = (REG(t) >> 12) & 0xf;
+	if (fxm & 0x04) CR(5) = (REG(t) >> 8) & 0xf;
+	if (fxm & 0x02) CR(6) = (REG(t) >> 4) & 0xf;
+	if (fxm & 0x01) CR(7) = (REG(t) >> 0) & 0xf;
 }
 
 static void ppc_mtmsr(UINT32 op)
@@ -875,7 +863,7 @@ static void ppc_mulhwx(UINT32 op)
 
 	REG(RT) = (UINT32)((ra * rb) >> 32);
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RT));
 	}
 }
@@ -887,7 +875,7 @@ static void ppc_mulhwux(UINT32 op)
 
 	REG(RT) = (UINT32)((ra * rb) >> 32);
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RT));
 	}
 }
@@ -909,14 +897,14 @@ static void ppc_mullwx(UINT32 op)
 	r = ra * rb;
 	REG(RT) = (UINT32)r;
 
-	if( OEBIT ) {
+	if (OEBIT) {
 		XER &= ~XER_OV;
 
-		if( r != (INT64)(INT32)r )
+		if (r != (INT64)(INT32)r)
 			XER |= XER_OV | XER_SO;
 	}
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RT));
 	}
 }
@@ -925,7 +913,7 @@ static void ppc_nandx(UINT32 op)
 {
 	REG(RA) = ~(REG(RS) & REG(RB));
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RA));
 	}
 }
@@ -934,14 +922,14 @@ static void ppc_negx(UINT32 op)
 {
 	REG(RT) = -REG(RA);
 
-	if( OEBIT ) {
-		if( REG(RT) == 0x80000000 )
+	if (OEBIT) {
+		if (REG(RT) == 0x80000000)
 			XER |= XER_OV | XER_SO;
 		else
 			XER &= ~XER_OV;
 	}
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RT));
 	}
 }
@@ -950,7 +938,7 @@ static void ppc_norx(UINT32 op)
 {
 	REG(RA) = ~(REG(RS) | REG(RB));
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RA));
 	}
 }
@@ -959,7 +947,7 @@ static void ppc_orx(UINT32 op)
 {
 	REG(RA) = REG(RS) | REG(RB);
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RA));
 	}
 }
@@ -968,7 +956,7 @@ static void ppc_orcx(UINT32 op)
 {
 	REG(RA) = REG(RS) | ~REG(RB);
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RA));
 	}
 }
@@ -990,7 +978,7 @@ static void ppc_rfi(UINT32 op)
 	msr = ppc_get_spr(SPR_SRR1);
 	if (IS_PPC602())
 		msr = (MSR & ~0x87c0ffff) | (msr & 0x87c0ffff);
-	ppc_set_msr( msr );
+	ppc_set_msr(msr);
 
 	change_pc(ppc.npc);
 }
@@ -1002,10 +990,10 @@ static void ppc_rlwimix(UINT32 op)
 	UINT32 rs = REG(RS);
 	int sh = SH;
 
-	r = (rs << sh) | (rs >> ((32-sh) & 31));
+	r = (rs << sh) | (rs >> ((32 - sh) & 31));
 	REG(RA) = (REG(RA) & ~mask) | (r & mask);
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RA));
 	}
 }
@@ -1017,10 +1005,10 @@ static void ppc_rlwinmx(UINT32 op)
 	UINT32 rs = REG(RS);
 	int sh = SH;
 
-	r = (rs << sh) | (rs >> ((32-sh) & 31));
+	r = (rs << sh) | (rs >> ((32 - sh) & 31));
 	REG(RA) = r & mask;
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RA));
 	}
 }
@@ -1032,10 +1020,10 @@ static void ppc_rlwnmx(UINT32 op)
 	UINT32 rs = REG(RS);
 	int sh = REG(RB) & 0x1f;
 
-	r = (rs << sh) | (rs >> (32-sh));
+	r = (rs << sh) | (rs >> (32 - sh));
 	REG(RA) = r & mask;
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RA));
 	}
 }
@@ -1063,14 +1051,13 @@ static void ppc_slwx(UINT32 op)
 {
 	int sh = REG(RB) & 0x3f;
 
-	if( sh > 31 ) {
+	if (sh > 31) {
 		REG(RA) = 0;
-	}
-	else {
+	} else {
 		REG(RA) = REG(RS) << sh;
 	}
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RA));
 	}
 }
@@ -1081,21 +1068,20 @@ static void ppc_srawx(UINT32 op)
 
 	XER &= ~XER_CA;
 
-	if( sh > 31 ) {
+	if (sh > 31) {
 		if (REG(RS) & 0x80000000)
 			REG(RA) = 0xffffffff;
 		else
 			REG(RA) = 0;
-		if( REG(RA) )
+		if (REG(RA))
 			XER |= XER_CA;
-	}
-	else {
+	} else {
 		REG(RA) = (INT32)(REG(RS)) >> sh;
-		if( ((INT32)(REG(RS)) < 0) && (REG(RS) & BITMASK_0(sh)) )
+		if (((INT32)(REG(RS)) < 0) && (REG(RS) & BITMASK_0(sh)))
 			XER |= XER_CA;
 	}
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RA));
 	}
 }
@@ -1105,12 +1091,12 @@ static void ppc_srawix(UINT32 op)
 	int sh = SH;
 
 	XER &= ~XER_CA;
-	if( ((INT32)(REG(RS)) < 0) && (REG(RS) & BITMASK_0(sh)) )
+	if (((INT32)(REG(RS)) < 0) && (REG(RS) & BITMASK_0(sh)))
 		XER |= XER_CA;
 
 	REG(RA) = (INT32)(REG(RS)) >> sh;
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RA));
 	}
 }
@@ -1119,14 +1105,13 @@ static void ppc_srwx(UINT32 op)
 {
 	int sh = REG(RB) & 0x3f;
 
-	if( sh > 31 ) {
+	if (sh > 31) {
 		REG(RA) = 0;
-	}
-	else {
+	} else {
 		REG(RA) = REG(RS) >> sh;
 	}
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RA));
 	}
 }
@@ -1135,7 +1120,7 @@ static void ppc_stb(UINT32 op)
 {
 	UINT32 ea;
 
-	if( RA == 0 )
+	if (RA == 0)
 		ea = SIMM16;
 	else
 		ea = REG(RA) + SIMM16;
@@ -1163,7 +1148,7 @@ static void ppc_stbx(UINT32 op)
 {
 	UINT32 ea;
 
-	if( RA == 0 )
+	if (RA == 0)
 		ea = REG(RB);
 	else
 		ea = REG(RA) + REG(RB);
@@ -1175,7 +1160,7 @@ static void ppc_sth(UINT32 op)
 {
 	UINT32 ea;
 
-	if( RA == 0 )
+	if (RA == 0)
 		ea = SIMM16;
 	else
 		ea = REG(RA) + SIMM16;
@@ -1188,7 +1173,7 @@ static void ppc_sthbrx(UINT32 op)
 	UINT32 ea;
 	UINT16 w;
 
-	if( RA == 0 )
+	if (RA == 0)
 		ea = REG(RB);
 	else
 		ea = REG(RA) + REG(RB);
@@ -1217,7 +1202,7 @@ static void ppc_sthx(UINT32 op)
 {
 	UINT32 ea;
 
-	if( RA == 0 )
+	if (RA == 0)
 		ea = REG(RB);
 	else
 		ea = REG(RA) + REG(RB);
@@ -1230,13 +1215,12 @@ static void ppc_stmw(UINT32 op)
 	UINT32 ea;
 	int r = RS;
 
-	if( RA == 0 )
+	if (RA == 0)
 		ea = SIMM16;
 	else
 		ea = REG(RA) + SIMM16;
 
-	while( r <= 31 )
-	{
+	while (r <= 31) {
 		WRITE32(ea, REG(r));
 		ea += 4;
 		r++;
@@ -1247,10 +1231,10 @@ static void ppc_stswi(UINT32 op)
 {
 	int n, r, i;
 	UINT32 ea = 0;
-	if( RA != 0 )
+	if (RA != 0)
 		ea = REG(RA);
 
-	if( RB == 0 )
+	if (RB == 0)
 		n = 32;
 	else
 		n = RB;
@@ -1258,12 +1242,11 @@ static void ppc_stswi(UINT32 op)
 	r = RT - 1;
 	i = 0;
 
-	while(n > 0)
-	{
+	while (n > 0) {
 		if (i == 0) {
 			r = (r + 1) % 32;
 		}
-		WRITE8(ea, (REG(r) >> (24-i)) & 0xff);
+		WRITE8(ea, (REG(r) >> (24 - i)) & 0xff);
 		i += 8;
 		if (i == 32) {
 			i = 0;
@@ -1282,7 +1265,7 @@ static void ppc_stw(UINT32 op)
 {
 	UINT32 ea;
 
-	if( RA == 0 )
+	if (RA == 0)
 		ea = SIMM16;
 	else
 		ea = REG(RA) + SIMM16;
@@ -1295,7 +1278,7 @@ static void ppc_stwbrx(UINT32 op)
 	UINT32 ea;
 	UINT32 w;
 
-	if( RA == 0 )
+	if (RA == 0)
 		ea = REG(RB);
 	else
 		ea = REG(RA) + REG(RB);
@@ -1308,23 +1291,23 @@ static void ppc_stwcx_rc(UINT32 op)
 {
 	UINT32 ea;
 
-	if( RA == 0 )
+	if (RA == 0)
 		ea = REG(RB);
 	else
 		ea = REG(RA) + REG(RB);
 
-	if( ppc.reserved ) {
+	if (ppc.reserved) {
 		WRITE32(ea, REG(RS));
 
 		ppc.reserved = 0;
 		ppc.reserved_address = 0;
 
 		CR(0) = 0x2;
-		if( XER & XER_SO )
+		if (XER & XER_SO)
 			CR(0) |= 0x1;
 	} else {
 		CR(0) = 0;
-		if( XER & XER_SO )
+		if (XER & XER_SO)
 			CR(0) |= 0x1;
 	}
 }
@@ -1349,7 +1332,7 @@ static void ppc_stwx(UINT32 op)
 {
 	UINT32 ea;
 
-	if( RA == 0 )
+	if (RA == 0)
 		ea = REG(RB);
 	else
 		ea = REG(RA) + REG(RB);
@@ -1363,10 +1346,10 @@ static void ppc_subfx(UINT32 op)
 	UINT32 rb = REG(RB);
 	REG(RT) = rb - ra;
 
-	if( OEBIT ) {
+	if (OEBIT) {
 		SET_SUB_OV(REG(RT), rb, ra);
 	}
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RT));
 	}
 }
@@ -1379,10 +1362,10 @@ static void ppc_subfcx(UINT32 op)
 
 	SET_SUB_CA(REG(RT), rb, ra);
 
-	if( OEBIT ) {
+	if (OEBIT) {
 		SET_SUB_OV(REG(RT), rb, ra);
 	}
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RT));
 	}
 }
@@ -1397,14 +1380,14 @@ static void ppc_subfex(UINT32 op)
 	r = ~ra + carry;
 	REG(RT) = rb + r;
 
-	SET_ADD_CA(r, ~ra, carry);		/* step 1 carry */
-	if( REG(RT) < r )				/* step 2 carry */
+	SET_ADD_CA(r, ~ra, carry); /* step 1 carry */
+	if (REG(RT) < r) /* step 2 carry */
 		XER |= XER_CA;
 
-	if( OEBIT ) {
+	if (OEBIT) {
 		SET_SUB_OV(REG(RT), rb, ra);
 	}
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RT));
 	}
 }
@@ -1428,14 +1411,14 @@ static void ppc_subfmex(UINT32 op)
 	r = ~ra + carry;
 	REG(RT) = r - 1;
 
-	SET_SUB_CA(r, ~ra, carry);		/* step 1 carry */
-	if( REG(RT) < r )
-		XER |= XER_CA;				/* step 2 carry */
+	SET_SUB_CA(r, ~ra, carry); /* step 1 carry */
+	if (REG(RT) < r)
+		XER |= XER_CA; /* step 2 carry */
 
-	if( OEBIT ) {
+	if (OEBIT) {
 		SET_SUB_OV(REG(RT), -1, ra);
 	}
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RT));
 	}
 }
@@ -1449,10 +1432,10 @@ static void ppc_subfzex(UINT32 op)
 
 	SET_ADD_CA(REG(RT), ~ra, carry);
 
-	if( OEBIT ) {
+	if (OEBIT) {
 		SET_SUB_OV(REG(RT), 0, REG(RA));
 	}
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RT));
 	}
 }
@@ -1469,19 +1452,19 @@ static void ppc_tw(UINT32 op)
 	INT32 b = REG(RB);
 	int to = RT;
 
-	if( (a < b) && (to & 0x10) ) {
+	if ((a < b) && (to & 0x10)) {
 		exception = 1;
 	}
-	if( (a > b) && (to & 0x08) ) {
+	if ((a > b) && (to & 0x08)) {
 		exception = 1;
 	}
-	if( (a == b) && (to & 0x04) ) {
+	if ((a == b) && (to & 0x04)) {
 		exception = 1;
 	}
-	if( ((UINT32)a < (UINT32)b) && (to & 0x02) ) {
+	if (((UINT32)a < (UINT32)b) && (to & 0x02)) {
 		exception = 1;
 	}
-	if( ((UINT32)a > (UINT32)b) && (to & 0x01) ) {
+	if (((UINT32)a > (UINT32)b) && (to & 0x01)) {
 		exception = 1;
 	}
 
@@ -1511,19 +1494,19 @@ static void ppc_twi(UINT32 op)
 	INT32 i = SIMM16;
 	int to = RT;
 
-	if( (a < i) && (to & 0x10) ) {
+	if ((a < i) && (to & 0x10)) {
 		exception = 1;
 	}
-	if( (a > i) && (to & 0x08) ) {
+	if ((a > i) && (to & 0x08)) {
 		exception = 1;
 	}
-	if( (a == i) && (to & 0x04) ) {
+	if ((a == i) && (to & 0x04)) {
 		exception = 1;
 	}
-	if( ((UINT32)a < (UINT32)i) && (to & 0x02) ) {
+	if (((UINT32)a < (UINT32)i) && (to & 0x02)) {
 		exception = 1;
 	}
-	if( ((UINT32)a > (UINT32)i) && (to & 0x01) ) {
+	if (((UINT32)a > (UINT32)i) && (to & 0x01)) {
 		exception = 1;
 	}
 
@@ -1550,7 +1533,7 @@ static void ppc_xorx(UINT32 op)
 {
 	REG(RA) = REG(RS) ^ REG(RB);
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR0(REG(RA));
 	}
 }
@@ -1565,48 +1548,45 @@ static void ppc_xoris(UINT32 op)
 	REG(RA) = REG(RS) ^ (UIMM16 << 16);
 }
 
-
-
 static void ppc_invalid(UINT32 op)
 {
 	fatalerror("ppc: Invalid opcode %08X PC : %X", op, ppc.pc);
 }
 
-
 /* Everything below is new from AJG */
 
-#define DOUBLE_SIGN		(U64(0x8000000000000000))
-#define DOUBLE_EXP		(U64(0x7ff0000000000000))
-#define DOUBLE_FRAC		(U64(0x000fffffffffffff))
-#define DOUBLE_ZERO		(0)
+#define DOUBLE_SIGN (U64(0x8000000000000000))
+#define DOUBLE_EXP (U64(0x7ff0000000000000))
+#define DOUBLE_FRAC (U64(0x000fffffffffffff))
+#define DOUBLE_ZERO (0)
 
 /**
  * Floating point operations.
  */
 INLINE int is_nan_double(FPR x)
 {
-	return( ((x.id & DOUBLE_EXP) == DOUBLE_EXP) &&
-			((x.id & DOUBLE_FRAC) != DOUBLE_ZERO) );
+	return ((x.id & DOUBLE_EXP) == DOUBLE_EXP) &&
+		((x.id & DOUBLE_FRAC) != DOUBLE_ZERO);
 }
 
 INLINE int is_qnan_double(FPR x)
 {
-	return( ((x.id & DOUBLE_EXP) == DOUBLE_EXP) &&
-			((x.id & U64(0x0007fffffffffff)) == U64(0x000000000000000)) &&
-			((x.id & U64(0x000800000000000)) == U64(0x000800000000000)) );
+	return ((x.id & DOUBLE_EXP) == DOUBLE_EXP) &&
+		((x.id & U64(0x0007fffffffffff)) == U64(0x000000000000000)) &&
+		((x.id & U64(0x000800000000000)) == U64(0x000800000000000));
 }
 
 INLINE int is_snan_double(FPR x)
 {
-	return( ((x.id & DOUBLE_EXP) == DOUBLE_EXP) &&
-			((x.id & DOUBLE_FRAC) != DOUBLE_ZERO) &&
-			((x.id & U64(0x0008000000000000)) == DOUBLE_ZERO) );
+	return ((x.id & DOUBLE_EXP) == DOUBLE_EXP) &&
+		((x.id & DOUBLE_FRAC) != DOUBLE_ZERO) &&
+		((x.id & U64(0x0008000000000000)) == DOUBLE_ZERO);
 }
 
 INLINE int is_infinity_double(FPR x)
 {
-	return( ((x.id & DOUBLE_EXP) == DOUBLE_EXP) &&
-			((x.id & DOUBLE_FRAC) == DOUBLE_ZERO) );
+	return ((x.id & DOUBLE_EXP) == DOUBLE_EXP) &&
+		((x.id & DOUBLE_FRAC) == DOUBLE_ZERO);
 }
 
 INLINE int is_normalized_double(FPR x)
@@ -1620,23 +1600,20 @@ INLINE int is_normalized_double(FPR x)
 
 INLINE int is_denormalized_double(FPR x)
 {
-	return( ((x.id & DOUBLE_EXP) == 0) &&
-			((x.id & DOUBLE_FRAC) != DOUBLE_ZERO) );
+	return ((x.id & DOUBLE_EXP) == 0) &&
+		((x.id & DOUBLE_FRAC) != DOUBLE_ZERO);
 }
 
 INLINE int sign_double(FPR x)
 {
-	return ((x.id & DOUBLE_SIGN) != 0);
+	return (x.id & DOUBLE_SIGN) != 0;
 }
 
 INLINE INT64 round_to_nearest(FPR f)
 {
-	if (f.fd >= 0)
-	{
+	if (f.fd >= 0) {
 		return (INT64)(f.fd + 0.5);
-	}
-	else
-	{
+	} else {
 		return -(INT64)(-f.fd + 0.5);
 	}
 }
@@ -1658,43 +1635,33 @@ INLINE INT64 round_toward_negative_infinity(FPR f)
 	return (INT64)(r);
 }
 
-
 INLINE void set_fprf(FPR f)
 {
 	UINT32 fprf;
 
 	/* see page 3-30, 3-31 */
 
-	if (is_qnan_double(f))
-	{
+	if (is_qnan_double(f)) {
 		fprf = 0x11;
-	}
-	else if (is_infinity_double(f))
-	{
-		if (sign_double(f))		/* -INF */
+	} else if (is_infinity_double(f)) {
+		if (sign_double(f)) /* -INF */
 			fprf = 0x09;
-		else					/* +INF */
+		else /* +INF */
 			fprf = 0x05;
-	}
-	else if (is_normalized_double(f))
-	{
-		if (sign_double(f))		/* -Normalized */
+	} else if (is_normalized_double(f)) {
+		if (sign_double(f)) /* -Normalized */
 			fprf = 0x08;
-		else					/* +Normalized */
+		else /* +Normalized */
 			fprf = 0x04;
-	}
-	else if (is_denormalized_double(f))
-	{
-		if (sign_double(f))		/* -Denormalized */
+	} else if (is_denormalized_double(f)) {
+		if (sign_double(f)) /* -Denormalized */
 			fprf = 0x18;
-		else					/* +Denormalized */
+		else /* +Denormalized */
 			fprf = 0x14;
-	}
-	else    /* Zero */
-	{
-		if (sign_double(f))		/* -Zero */
+	} else { /* Zero */
+		if (sign_double(f)) /* -Zero */
 			fprf = 0x12;
-		else					/* +Zero */
+		else /* +Zero */
 			fprf = 0x02;
 	}
 
@@ -1702,13 +1669,8 @@ INLINE void set_fprf(FPR f)
 	ppc.fpscr |= (fprf << 12);
 }
 
-
-
-#define SET_VXSNAN(a, b)    if (is_snan_double(a) || is_snan_double(b)) ppc.fpscr |= 0x80000000
-#define SET_VXSNAN_1(c)     if (is_snan_double(c)) ppc.fpscr |= 0x80000000
-
-
-
+#define SET_VXSNAN(a, b) if (is_snan_double(a) || is_snan_double(b)) ppc.fpscr |= 0x80000000
+#define SET_VXSNAN_1(c) if (is_snan_double(c)) ppc.fpscr |= 0x80000000
 
 static void ppc_lfs(UINT32 op)
 {
@@ -1717,7 +1679,7 @@ static void ppc_lfs(UINT32 op)
 	UINT32 t = RT;
 	FPR32 f;
 
-	if(a)
+	if (a)
 		ea += REG(a);
 
 	f.i = READ32(ea);
@@ -1745,7 +1707,7 @@ static void ppc_lfd(UINT32 op)
 	UINT32 a = RA;
 	UINT32 t = RT;
 
-	if(a)
+	if (a)
 		ea += REG(a);
 
 	FPR(t).id = READ64(ea);
@@ -1771,7 +1733,7 @@ static void ppc_stfs(UINT32 op)
 	UINT32 t = RT;
 	FPR32 f;
 
-	if(a)
+	if (a)
 		ea += REG(a);
 
 	f.f = (float)(FPR(t).fd);
@@ -1799,7 +1761,7 @@ static void ppc_stfd(UINT32 op)
 	UINT32 a = RA;
 	UINT32 t = RT;
 
-	if(a)
+	if (a)
 		ea += REG(a);
 
 	WRITE64(ea, FPR(t).id);
@@ -1837,7 +1799,7 @@ static void ppc_lfdx(UINT32 op)
 	UINT32 a = RA;
 	UINT32 d = RD;
 
-	if(a)
+	if (a)
 		ea += REG(a);
 
 	FPR(d).id = READ64(ea);
@@ -1865,7 +1827,7 @@ static void ppc_lfsx(UINT32 op)
 	UINT32 t = RT;
 	FPR32 f;
 
-	if(a)
+	if (a)
 		ea += REG(a);
 
 	f.i = READ32(ea);
@@ -1896,11 +1858,10 @@ static void ppc_mftb(UINT32 op)
 {
 	UINT32 x = SPRF;
 
-	switch(x)
-	{
-		case 268:	REG(RT) = (UINT32)(ppc_read_timebase()); break;
-		case 269:	REG(RT) = (UINT32)(ppc_read_timebase() >> 32); break;
-		default:	fatalerror("ppc: Invalid timebase register %d at %08X", x, ppc.pc); break;
+	switch (x) {
+	case 268 :       REG(RT) = (UINT32)(ppc_read_timebase()); break;
+	case 269 :       REG(RT) = (UINT32)(ppc_read_timebase() >> 32); break;
+	default :        fatalerror("ppc: Invalid timebase register %d at %08X", x, ppc.pc); break;
 	}
 }
 
@@ -1948,7 +1909,7 @@ static void ppc_stfdx(UINT32 op)
 	UINT32 a = RA;
 	UINT32 t = RT;
 
-	if(a)
+	if (a)
 		ea += REG(a);
 
 	WRITE64(ea, FPR(t).id);
@@ -1960,7 +1921,7 @@ static void ppc_stfiwx(UINT32 op)
 	UINT32 a = RA;
 	UINT32 t = RT;
 
-	if(a)
+	if (a)
 		ea += REG(a);
 
 	WRITE32(ea, (UINT32)FPR(t).id);
@@ -1988,7 +1949,7 @@ static void ppc_stfsx(UINT32 op)
 	UINT32 t = RT;
 	FPR32 f;
 
-	if(a)
+	if (a)
 		ea += REG(a);
 
 	f.f = (float)(FPR(t).fd);
@@ -2030,7 +1991,7 @@ static void ppc_fabsx(UINT32 op)
 
 	FPR(t).id = FPR(b).id & ~DOUBLE_SIGN;
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2043,12 +2004,12 @@ static void ppc_faddx(UINT32 op)
 
 	CHECK_FPU_AVAILABLE();
 
-    SET_VXSNAN(FPR(a), FPR(b));
+	SET_VXSNAN(FPR(a), FPR(b));
 
 	FPR(t).fd = FPR(a).fd + FPR(b).fd;
 
-    set_fprf(FPR(t));
-	if( RCBIT ) {
+	set_fprf(FPR(t));
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2064,23 +2025,19 @@ static void ppc_fcmpo(UINT32 op)
 
 	SET_VXSNAN(FPR(a), FPR(b));
 
-	if(is_nan_double(FPR(a)) || is_nan_double(FPR(b)))
-	{
+	if (is_nan_double(FPR(a)) || is_nan_double(FPR(b))) {
 		c = 1; /* OX */
-		if(is_snan_double(FPR(a)) || is_snan_double(FPR(b))) {
+		if (is_snan_double(FPR(a)) || is_snan_double(FPR(b))) {
 			ppc.fpscr |= 0x01000000; /* VXSNAN */
 
-			if(!(ppc.fpscr & 0x40000000) || is_qnan_double(FPR(a)) || is_qnan_double(FPR(b)))
+			if (!(ppc.fpscr & 0x40000000) || is_qnan_double(FPR(a)) || is_qnan_double(FPR(b)))
 				ppc.fpscr |= 0x00080000; /* VXVC */
 		}
-	}
-	else if(FPR(a).fd < FPR(b).fd){
+	} else if (FPR(a).fd < FPR(b).fd) {
 		c = 8; /* FX */
-	}
-	else if(FPR(a).fd > FPR(b).fd){
+	} else if (FPR(a).fd > FPR(b).fd) {
 		c = 4; /* FEX */
-	}
-	else {
+	} else {
 		c = 2; /* VX */
 	}
 
@@ -2099,22 +2056,18 @@ static void ppc_fcmpu(UINT32 op)
 
 	CHECK_FPU_AVAILABLE();
 
-    SET_VXSNAN(FPR(a), FPR(b));
+	SET_VXSNAN(FPR(a), FPR(b));
 
-    if(is_nan_double(FPR(a)) || is_nan_double(FPR(b)))
-	{
+	if (is_nan_double(FPR(a)) || is_nan_double(FPR(b))) {
 		c = 1; /* OX */
-		if(is_snan_double(FPR(a)) || is_snan_double(FPR(b))) {
+		if (is_snan_double(FPR(a)) || is_snan_double(FPR(b))) {
 			ppc.fpscr |= 0x01000000; /* VXSNAN */
 		}
-	}
-	else if(FPR(a).fd < FPR(b).fd){
+	} else if (FPR(a).fd < FPR(b).fd) {
 		c = 8; /* FX */
-	}
-	else if(FPR(a).fd > FPR(b).fd){
+	} else if (FPR(a).fd > FPR(b).fd) {
 		c = 4; /* FEX */
-	}
-	else {
+	} else {
 		c = 2; /* VX */
 	}
 
@@ -2134,36 +2087,30 @@ static void ppc_fctiwx(UINT32 op)
 
 	CHECK_FPU_AVAILABLE();
 
-    SET_VXSNAN_1(FPR(b));
+	SET_VXSNAN_1(FPR(b));
 
-	switch(ppc.fpscr & 3)
-	{
-		case 0: r = (INT64)round_to_nearest(FPR(b)); break;
-		case 1: r = (INT64)round_toward_zero(FPR(b)); break;
-		case 2: r = (INT64)round_toward_positive_infinity(FPR(b)); break;
-		case 3: r = (INT64)round_toward_negative_infinity(FPR(b)); break;
+	switch (ppc.fpscr & 3) {
+	case 0 : r = (INT64)round_to_nearest(FPR(b)); break;
+	case 1 : r = (INT64)round_toward_zero(FPR(b)); break;
+	case 2 : r = (INT64)round_toward_positive_infinity(FPR(b)); break;
+	case 3 : r = (INT64)round_toward_negative_infinity(FPR(b)); break;
 	}
 
-    if(r > (INT64)((INT32)0x7FFFFFFF))
-	{
+	if (r > (INT64)((INT32)0x7FFFFFFF)) {
 		FPR(t).id = 0x7FFFFFFF;
 		/*
 		 * FPSCR[FR] = 0
 		 * FPSCR[FI] = 1
 		 * FPSCR[XX] = 1
 		 */
-	}
-	else if(FPR(b).fd < (INT64)((INT32)0x80000000))
-	{
+	} else if (FPR(b).fd < (INT64)((INT32)0x80000000)) {
 		FPR(t).id = 0x80000000;
 		/*
 		 * FPSCR[FR] = 1
 		 * FPSCR[FI] = 1
 		 * FPSCR[XX] = 1
 		 */
-	}
-	else
-	{
+	} else {
 		FPR(t).id = (UINT32)r;
 		/*
 		 * FPSCR[FR] = t.iw > t.fd
@@ -2173,7 +2120,7 @@ static void ppc_fctiwx(UINT32 op)
 	}
 
 	/* FPSCR[FPRF] = undefined (leave it as is) */
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2188,11 +2135,10 @@ static void ppc_fctiwzx(UINT32 op)
 
 	CHECK_FPU_AVAILABLE();
 
-    SET_VXSNAN_1(FPR(b));
+	SET_VXSNAN_1(FPR(b));
 	r = round_toward_zero(FPR(b));
 
-    if(r > (INT64)((INT32)0x7fffffff))
-	{
+	if (r > (INT64)((INT32)0x7fffffff)) {
 		FPR(t).id = 0x7fffffff;
 		/*
 		 * FPSCR[FR] = 0
@@ -2200,18 +2146,14 @@ static void ppc_fctiwzx(UINT32 op)
 		 * FPSCR[XX] = 1
 		 */
 
-	}
-	else if(r < (INT64)((INT32)0x80000000))
-	{
+	} else if (r < (INT64)((INT32)0x80000000)) {
 		FPR(t).id = 0x80000000;
 		/*
 		 * FPSCR[FR] = 1
 		 * FPSCR[FI] = 1
 		 * FPSCR[XX] = 1
 		 */
-	}
-	else
-	{
+	} else {
 		FPR(t).id = (UINT32)r;
 		/*
 		 * FPSCR[FR] = t.iw > t.fd
@@ -2221,7 +2163,7 @@ static void ppc_fctiwzx(UINT32 op)
 	}
 
 	/* FPSCR[FPRF] = undefined (leave it as is) */
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2234,12 +2176,12 @@ static void ppc_fdivx(UINT32 op)
 
 	CHECK_FPU_AVAILABLE();
 
-    SET_VXSNAN(FPR(a), FPR(b));
+	SET_VXSNAN(FPR(a), FPR(b));
 
-    FPR(t).fd = FPR(a).fd / FPR(b).fd;
+	FPR(t).fd = FPR(a).fd / FPR(b).fd;
 
-    set_fprf(FPR(t));
-	if( RCBIT ) {
+	set_fprf(FPR(t));
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2253,7 +2195,7 @@ static void ppc_fmrx(UINT32 op)
 
 	FPR(t).fd = FPR(b).fd;
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2267,7 +2209,7 @@ static void ppc_fnabsx(UINT32 op)
 
 	FPR(t).id = FPR(b).id | DOUBLE_SIGN;
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2281,7 +2223,7 @@ static void ppc_fnegx(UINT32 op)
 
 	FPR(t).id = FPR(b).id ^ DOUBLE_SIGN;
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2293,12 +2235,12 @@ static void ppc_frspx(UINT32 op)
 
 	CHECK_FPU_AVAILABLE();
 
-    SET_VXSNAN_1(FPR(b));
+	SET_VXSNAN_1(FPR(b));
 
 	FPR(t).fd = (float)FPR(b).fd;
 
-    set_fprf(FPR(t));
-	if( RCBIT ) {
+	set_fprf(FPR(t));
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2310,12 +2252,12 @@ static void ppc_frsqrtex(UINT32 op)
 
 	CHECK_FPU_AVAILABLE();
 
-    SET_VXSNAN_1(FPR(b));
+	SET_VXSNAN_1(FPR(b));
 
-	FPR(t).fd = 1.0 / sqrt(FPR(b).fd);	/* verify this */
+	FPR(t).fd = 1.0 / sqrt(FPR(b).fd); /* verify this */
 
-    set_fprf(FPR(t));
-	if( RCBIT ) {
+	set_fprf(FPR(t));
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2328,12 +2270,12 @@ static void ppc_fsqrtx(UINT32 op)
 
 	CHECK_FPU_AVAILABLE();
 
-    SET_VXSNAN_1(FPR(b));
+	SET_VXSNAN_1(FPR(b));
 
 	FPR(t).fd = (double)(sqrt(FPR(b).fd));
 
-    set_fprf(FPR(t));
-	if( RCBIT ) {
+	set_fprf(FPR(t));
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2346,12 +2288,12 @@ static void ppc_fsubx(UINT32 op)
 
 	CHECK_FPU_AVAILABLE();
 
-    SET_VXSNAN(FPR(a), FPR(b));
+	SET_VXSNAN(FPR(a), FPR(b));
 
 	FPR(t).fd = FPR(a).fd - FPR(b).fd;
 
-    set_fprf(FPR(t));
-	if( RCBIT ) {
+	set_fprf(FPR(t));
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2360,35 +2302,35 @@ static void ppc_mffsx(UINT32 op)
 {
 	FPR(RT).id = (UINT32)ppc.fpscr;
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
 
 static void ppc_mtfsb0x(UINT32 op)
 {
-    UINT32 crbD;
+	UINT32 crbD;
 
-    crbD = (op >> 21) & 0x1F;
+	crbD = (op >> 21) & 0x1F;
 
-    if (crbD != 1 && crbD != 2) /* these bits cannot be explicitly cleared */
-        ppc.fpscr &= ~(1 << (31 - crbD));
+	if (crbD != 1 && crbD != 2) /* these bits cannot be explicitly cleared */
+		ppc.fpscr &= ~(1 << (31 - crbD));
 
-    if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
 
 static void ppc_mtfsb1x(UINT32 op)
 {
-    UINT32 crbD;
+	UINT32 crbD;
 
-    crbD = (op >> 21) & 0x1F;
+	crbD = (op >> 21) & 0x1F;
 
-    if (crbD != 1 && crbD != 2) /* these bits cannot be explicitly cleared */
-        ppc.fpscr |= (1 << (31 - crbD));
+	if (crbD != 1 && crbD != 2) /* these bits cannot be explicitly cleared */
+		ppc.fpscr |= (1 << (31 - crbD));
 
-    if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2405,39 +2347,39 @@ static void ppc_mtfsfx(UINT32 op)
 
 	/* FEX, VX */
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
 
 static void ppc_mtfsfix(UINT32 op)
 {
-    UINT32 crfd = CRFD;
-    UINT32 imm = (op >> 12) & 0xF;
+	UINT32 crfd = CRFD;
+	UINT32 imm = (op >> 12) & 0xF;
 
-    /*
-     * According to the manual:
-     *
-     * If bits 0 and 3 of FPSCR are to be modified, they take the immediate
-     * value specified. Bits 1 and 2 (FEX and VX) are set according to the
-     * "usual rule" and not from IMM[1-2].
-     *
-     * The "usual rule" is not emulated, so these bits simply aren't modified
-     * at all here.
-     */
+	/*
+	 * According to the manual:
+	 *
+	 * If bits 0 and 3 of FPSCR are to be modified, they take the immediate
+	 * value specified. Bits 1 and 2 (FEX and VX) are set according to the
+	 * "usual rule" and not from IMM[1-2].
+	 *
+	 * The "usual rule" is not emulated, so these bits simply aren't modified
+	 * at all here.
+	 */
 
-    crfd = (7 - crfd) * 4;  /* calculate LSB position of field */
+	crfd = (7 - crfd) * 4; /* calculate LSB position of field */
 
-    if (crfd == 28)         /* field containing FEX and VX is special... */
-    {                       /* bits 1 and 2 of FPSCR must not be altered */
-        ppc.fpscr &= 0x9fffffff;
-        ppc.fpscr |= (imm & 0x9fffffff);
-    }
+	if (crfd == 28) { /* field containing FEX and VX is special... */
+		          /* bits 1 and 2 of FPSCR must not be altered */
+		ppc.fpscr &= 0x9fffffff;
+		ppc.fpscr |= (imm & 0x9fffffff);
+	}
 
-    ppc.fpscr &= ~(0xf << crfd);    /* clear field */
-    ppc.fpscr |= (imm << crfd);     /* insert new data */
+	ppc.fpscr &= ~(0xf << crfd); /* clear field */
+	ppc.fpscr |= (imm << crfd); /* insert new data */
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2447,28 +2389,27 @@ static void ppc_mcrfs(UINT32 op)
 	UINT32 crfs, f;
 	crfs = CRFA;
 
-	f = ppc.fpscr >> ((7 - crfs) * 4);	/* get crfS field from FPSCR */
+	f = ppc.fpscr >> ((7 - crfs) * 4); /* get crfS field from FPSCR */
 	f &= 0xf;
 
-	switch(crfs)	/* determine which exception bits to clear in FPSCR */
-	{
-		case 0:		/* FX, OX */
-			ppc.fpscr &= ~0x90000000;
-			break;
-		case 1:		/* UX, ZX, XX, VXSNAN */
-			ppc.fpscr &= ~0x0f000000;
-			break;
-		case 2:		/* VXISI, VXIDI, VXZDZ, VXIMZ */
-			ppc.fpscr &= ~0x00F00000;
-			break;
-		case 3:		/* VXVC */
-			ppc.fpscr &= ~0x00080000;
-			break;
-		case 5:		/* VXSOFT, VXSQRT, VXCVI */
-			ppc.fpscr &= ~0x00000e00;
-			break;
-		default:
-			break;
+	switch (crfs) { /* determine which exception bits to clear in FPSCR */
+	case 0 : /* FX, OX */
+		ppc.fpscr &= ~0x90000000;
+		break;
+	case 1 : /* UX, ZX, XX, VXSNAN */
+		ppc.fpscr &= ~0x0f000000;
+		break;
+	case 2 : /* VXISI, VXIDI, VXZDZ, VXIMZ */
+		ppc.fpscr &= ~0x00F00000;
+		break;
+	case 3 : /* VXVC */
+		ppc.fpscr &= ~0x00080000;
+		break;
+	case 5 : /* VXSOFT, VXSQRT, VXCVI */
+		ppc.fpscr &= ~0x00000e00;
+		break;
+	default :
+		break;
 	}
 
 	CR(CRFD) = f;
@@ -2487,7 +2428,7 @@ static void ppc_faddsx(UINT32 op)
 	FPR(t).fd = (float)(FPR(a).fd + FPR(b).fd);
 
 	set_fprf(FPR(t));
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2505,7 +2446,7 @@ static void ppc_fdivsx(UINT32 op)
 	FPR(t).fd = (float)(FPR(a).fd / FPR(b).fd);
 
 	set_fprf(FPR(t));
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2522,7 +2463,7 @@ static void ppc_fresx(UINT32 op)
 	FPR(t).fd = 1.0 / FPR(b).fd; /* ??? */
 
 	set_fprf(FPR(t));
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2535,12 +2476,12 @@ static void ppc_fsqrtsx(UINT32 op)
 
 	CHECK_FPU_AVAILABLE();
 
-    SET_VXSNAN_1(FPR(b));
+	SET_VXSNAN_1(FPR(b));
 
 	FPR(t).fd = (float)(sqrt(FPR(b).fd));
 
-    set_fprf(FPR(t));
-	if( RCBIT ) {
+	set_fprf(FPR(t));
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2553,12 +2494,12 @@ static void ppc_fsubsx(UINT32 op)
 
 	CHECK_FPU_AVAILABLE();
 
-    SET_VXSNAN(FPR(a), FPR(b));
+	SET_VXSNAN(FPR(a), FPR(b));
 
 	FPR(t).fd = (float)(FPR(a).fd - FPR(b).fd);
 
-    set_fprf(FPR(t));
-	if( RCBIT ) {
+	set_fprf(FPR(t));
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2572,13 +2513,13 @@ static void ppc_fmaddx(UINT32 op)
 
 	CHECK_FPU_AVAILABLE();
 
-    SET_VXSNAN(FPR(a), FPR(b));
-    SET_VXSNAN_1(FPR(c));
+	SET_VXSNAN(FPR(a), FPR(b));
+	SET_VXSNAN_1(FPR(c));
 
 	FPR(t).fd = ((FPR(a).fd * FPR(c).fd) + FPR(b).fd);
 
-    set_fprf(FPR(t));
-	if( RCBIT ) {
+	set_fprf(FPR(t));
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2592,13 +2533,13 @@ static void ppc_fmsubx(UINT32 op)
 
 	CHECK_FPU_AVAILABLE();
 
-    SET_VXSNAN(FPR(a), FPR(b));
-    SET_VXSNAN_1(FPR(c));
+	SET_VXSNAN(FPR(a), FPR(b));
+	SET_VXSNAN_1(FPR(c));
 
-    FPR(t).fd = ((FPR(a).fd * FPR(c).fd) - FPR(b).fd);
+	FPR(t).fd = ((FPR(a).fd * FPR(c).fd) - FPR(b).fd);
 
-    set_fprf(FPR(t));
-	if( RCBIT ) {
+	set_fprf(FPR(t));
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2616,7 +2557,7 @@ static void ppc_fmulx(UINT32 op)
 	FPR(t).fd = (FPR(a).fd * FPR(c).fd);
 
 	set_fprf(FPR(t));
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2636,7 +2577,7 @@ static void ppc_fnmaddx(UINT32 op)
 	FPR(t).fd = (-((FPR(a).fd * FPR(c).fd) + FPR(b).fd));
 
 	set_fprf(FPR(t));
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2656,7 +2597,7 @@ static void ppc_fnmsubx(UINT32 op)
 	FPR(t).fd = (-((FPR(a).fd * FPR(c).fd) - FPR(b).fd));
 
 	set_fprf(FPR(t));
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2672,7 +2613,7 @@ static void ppc_fselx(UINT32 op)
 
 	FPR(t).fd = (FPR(a).fd >= 0.0) ? FPR(c).fd : FPR(b).fd;
 
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2692,7 +2633,7 @@ static void ppc_fmaddsx(UINT32 op)
 	FPR(t).fd = (float)((FPR(a).fd * FPR(c).fd) + FPR(b).fd);
 
 	set_fprf(FPR(t));
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2712,7 +2653,7 @@ static void ppc_fmsubsx(UINT32 op)
 	FPR(t).fd = (float)((FPR(a).fd * FPR(c).fd) - FPR(b).fd);
 
 	set_fprf(FPR(t));
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2729,7 +2670,7 @@ static void ppc_fmulsx(UINT32 op)
 	FPR(t).fd = (float)(FPR(a).fd * FPR(c).fd);
 
 	set_fprf(FPR(t));
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2746,10 +2687,10 @@ static void ppc_fnmaddsx(UINT32 op)
 	SET_VXSNAN(FPR(a), FPR(b));
 	SET_VXSNAN_1(FPR(c));
 
-    FPR(t).fd = (float)(-((FPR(a).fd * FPR(c).fd) + FPR(b).fd));
+	FPR(t).fd = (float)(-((FPR(a).fd * FPR(c).fd) + FPR(b).fd));
 
 	set_fprf(FPR(t));
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
@@ -2769,7 +2710,8 @@ static void ppc_fnmsubsx(UINT32 op)
 	FPR(t).fd = (float)(-((FPR(a).fd * FPR(c).fd) - FPR(b).fd));
 
 	set_fprf(FPR(t));
-	if( RCBIT ) {
+	if (RCBIT) {
 		SET_CR1();
 	}
 }
+

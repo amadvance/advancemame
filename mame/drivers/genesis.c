@@ -17,27 +17,23 @@
 #include "genesis.h"
 #include "cpu/m68000/m68000.h"
 
-#define MASTER_CLOCK		53693100
-
+#define MASTER_CLOCK 53693100
 
 /* Genesis based */
-static unsigned int	z80_68000_latch			= 0;
-static unsigned int	z80_latch_bitcount		= 0;
+static unsigned int z80_68000_latch = 0;
+static unsigned int z80_latch_bitcount = 0;
 
 /* interrupt states */
-static UINT8		irq2_int;			/* INT2 */
-static UINT8		scanline_int;		/* INT4 - programmable */
+static UINT8 irq2_int; /* INT2 */
+static UINT8 scanline_int; /* INT4 - programmable */
 int megaplay_iack;
-static UINT8		vblank_int;			/* INT6 - on every VBLANK */
+static UINT8 vblank_int; /* INT6 - on every VBLANK */
 
-static mame_timer *	scan_timer;
-
+static mame_timer* scan_timer;
 
 static int z80running;
-UINT16 *genesis_68k_ram;
-unsigned char *genesis_z80_ram;
-
-
+UINT16* genesis_68k_ram;
+unsigned char* genesis_z80_ram;
 
 /*
  * Interrupt handling
@@ -83,7 +79,6 @@ static void update_interrupts(void)
 		cpunum_set_input_line(0, 7, CLEAR_LINE);
 }
 
-
 /**
  * Timer callback to turn off the IRQ4 signal after a short while
  */
@@ -93,16 +88,14 @@ static void vdp_int4_off(int param)
 	update_interrupts();
 }
 
-
 /**
  * Timer callback to handle reloading the H counter and generate IRQ4
  */
 void vdp_reload_counter(int scanline)
 {
 	/* generate an int if they're enabled */
-	if (genesis_vdp_regs[0] & 0x10)/* && !(misc_io_data[7] & 0x10))*/
-		if (scanline != 0 || genesis_vdp_regs[10] == 0)
-		{
+	if (genesis_vdp_regs[0] & 0x10) /* && !(misc_io_data[7] & 0x10))*/
+		if (scanline != 0 || genesis_vdp_regs[10] == 0) {
 			scanline_int = 1;
 			update_interrupts();
 			if (!megaplay_iack)
@@ -120,7 +113,6 @@ void vdp_reload_counter(int scanline)
 	timer_adjust(scan_timer, cpu_getscanlinetime(scanline) + cpu_getscanlineperiod() * (320. / 342.), scanline, 0);
 }
 
-
 /**
  * Timer callback to turn off the IRQ6 signal after a short while
  */
@@ -130,11 +122,10 @@ static void vdp_int6_off(int param)
 	update_interrupts();
 }
 
-
 /**
  * Interrupt callback to generate the VBLANK interrupt
  */
-INTERRUPT_GEN( genesis_vblank_interrupt )
+INTERRUPT_GEN(genesis_vblank_interrupt)
 {
 	/* generate the interrupt */
 	vblank_int = 1;
@@ -143,7 +134,6 @@ INTERRUPT_GEN( genesis_vblank_interrupt )
 	/* set a timer to turn it off */
 	timer_set(cpu_getscanlineperiod() * (22. / 342.), 0, vdp_int6_off);
 }
-
 
 /**
  * Keep pending interrupts until acknowledgement: timed pulses can be lost
@@ -155,7 +145,7 @@ static void megaplay_vint_delayed(int param)
 	update_interrupts();
 }
 
-INTERRUPT_GEN( megaplay_vblank_interrupt )
+INTERRUPT_GEN(megaplay_vblank_interrupt)
 {
 	/*
 	 * Mazin Wars polls VBLANK before V-INT, whose handler outlasts blanking.
@@ -190,7 +180,6 @@ void megaplay_enable_iack(void)
 	cpunum_set_irq_callback(0, megaplay_irq_callback);
 }
 
-
 /**
  * Interrupt callback to generate the YM3438 interrupt
  */
@@ -200,8 +189,7 @@ void genesis_irq2_interrupt(int state)
 	update_interrupts();
 }
 
-
-MACHINE_START( genesis )
+MACHINE_START(genesis)
 {
 	state_save_register_global(megaplay_iack);
 	state_save_register_global(irq2_int);
@@ -210,16 +198,14 @@ MACHINE_START( genesis )
 	return 0;
 }
 
-
-MACHINE_RESET( genesis )
+MACHINE_RESET(genesis)
 {
 	megaplay_iack = 0;
 	/* C2 doesn't have a Z80, so we can't just assume */
-	if (Machine->drv->cpu[1].cpu_type == CPU_Z80)
-	{
-	    /* the following ensures that the Z80 begins without running away from 0 */
+	if (Machine->drv->cpu[1].cpu_type == CPU_Z80) {
+		/* the following ensures that the Z80 begins without running away from 0 */
 		/* 0x76 is just a forced 'halt' as soon as the CPU is initially run */
-	    genesis_z80_ram[0] = 0x76;
+		genesis_z80_ram[0] = 0x76;
 		genesis_z80_ram[0x38] = 0x76;
 
 		cpunum_set_input_line(1, INPUT_LINE_HALT, ASSERT_LINE);
@@ -234,11 +220,9 @@ MACHINE_RESET( genesis )
 	timer_adjust(scan_timer, cpu_getscanlinetime(0) + cpu_getscanlineperiod() * (320. / 342.), 0, 0);
 }
 
-
-static INPUT_PORTS_START( genesis ) /* Genesis Input Ports */
-GENESIS_PORTS
+static INPUT_PORTS_START(genesis) /* Genesis Input Ports */
+	GENESIS_PORTS
 INPUT_PORTS_END
-
 
 /**
  * From MESS
@@ -246,15 +230,14 @@ INPUT_PORTS_END
 READ16_HANDLER(genesis_ctrl_r)
 {
 
-	switch (offset)
-	{
-	case 0:							/* DRAM mode is write only */
+	switch (offset) {
+	case 0 : /* DRAM mode is write only */
 		return 0xffff;
 		break;
-	case 0x80:						/* return Z80 CPU Function Stop Accessible or not */
-		return (z80running ? 0x0100 : 0x0);
+	case 0x80 : /* return Z80 CPU Function Stop Accessible or not */
+		return z80running ? 0x0100 : 0x0;
 		break;
-	case 0x100:						/* Z80 CPU Reset - write only */
+	case 0x100 : /* Z80 CPU Reset - write only */
 		return 0xffff;
 		break;
 	}
@@ -269,38 +252,30 @@ WRITE16_HANDLER(genesis_ctrl_w)
 {
 	data &= ~mem_mask;
 
-
-	switch (offset)
-	{
-	case 0:							/* set DRAM mode... we have to ignore this for production cartridges */
+	switch (offset) {
+	case 0 : /* set DRAM mode... we have to ignore this for production cartridges */
 		return;
 		break;
-	case 0x80:						/* Z80 BusReq */
-		if (data == 0x100)
-		{
+	case 0x80 : /* Z80 BusReq */
+		if (data == 0x100) {
 			z80running = 0;
-			cpunum_set_input_line(1, INPUT_LINE_HALT, ASSERT_LINE);	/* halt Z80 */
-		}
-		else
-		{
+			cpunum_set_input_line(1, INPUT_LINE_HALT, ASSERT_LINE); /* halt Z80 */
+		} else {
 			z80running = 1;
 
 			cpunum_set_input_line(1, INPUT_LINE_HALT, CLEAR_LINE);
 		}
 		return;
 		break;
-	case 0x100:						/* Z80 CPU Reset */
-		if (data == 0x00)
-		{
+	case 0x100 : /* Z80 CPU Reset */
+		if (data == 0x00) {
 			cpunum_set_input_line(1, INPUT_LINE_HALT, ASSERT_LINE);
 			cpunum_set_input_line(1, INPUT_LINE_RESET, PULSE_LINE);
 
 			cpunum_set_input_line(1, INPUT_LINE_HALT, ASSERT_LINE);
 			z80running = 0;
 			return;
-		}
-		else
-		{
+		} else {
 		}
 		return;
 
@@ -308,185 +283,155 @@ WRITE16_HANDLER(genesis_ctrl_w)
 	}
 }
 
-READ16_HANDLER ( genesis_68k_to_z80_r )
+READ16_HANDLER(genesis_68k_to_z80_r)
 {
 	offset *= 2;
 	offset &= 0x7fff;
 
 	/* Shared Ram */
-	if ((offset >= 0x0000) && (offset <= 0x3fff))
-	{
-		offset &=0x1fff;
-		return (genesis_z80_ram[offset] << 8) + genesis_z80_ram[offset+1];
+	if ((offset >= 0x0000) && (offset <= 0x3fff)) {
+		offset &= 0x1fff;
+		return (genesis_z80_ram[offset] << 8) + genesis_z80_ram[offset + 1];
 	}
 
-
 	/* YM2610 */
-	if ((offset >= 0x4000) && (offset <= 0x5fff))
-	{
-		switch (offset & 3)
-		{
-		case 0:
-			if (ACCESSING_MSB)	 return YM3438_status_port_0_A_r(0) << 8;
-			else 				 return YM3438_read_port_0_r(0);
+	if ((offset >= 0x4000) && (offset <= 0x5fff)) {
+		switch (offset & 3) {
+		case 0 :
+			if (ACCESSING_MSB) return YM3438_status_port_0_A_r(0) << 8;
+			else return YM3438_read_port_0_r(0);
 			break;
-		case 2:
-			if (ACCESSING_MSB)	return YM3438_status_port_0_B_r(0) << 8;
-			else 				return 0;
+		case 2 :
+			if (ACCESSING_MSB) return YM3438_status_port_0_B_r(0) << 8;
+			else return 0;
 			break;
 		}
 	}
 
 	/* Bank Register */
-	if ((offset >= 0x6000) && (offset <= 0x60ff))
-	{
+	if ((offset >= 0x6000) && (offset <= 0x60ff)) {
 
 	}
 
 	/* Unused / Illegal */
-	if ((offset >= 0x6100) && (offset <= 0x7eff))
-	{
+	if ((offset >= 0x6100) && (offset <= 0x7eff)) {
 		/* nothing */
 	}
 
 	/* VDP */
-	if ((offset >= 0x7f00) && (offset <= 0x7fff))
-	{
+	if ((offset >= 0x7f00) && (offset <= 0x7fff)) {
 
 	}
 
 	return 0x0000;
 }
 
-
-READ16_HANDLER ( megaplay_68k_to_z80_r )
+READ16_HANDLER(megaplay_68k_to_z80_r)
 {
 	offset *= 2;
 	offset &= 0x7fff;
 
 	/* Shared Ram */
-	if ((offset >= 0x0000) && (offset <= 0x1fff))
-	{
-		offset &=0x1fff;
-		return (genesis_z80_ram[offset] << 8) + genesis_z80_ram[offset+1];
+	if ((offset >= 0x0000) && (offset <= 0x1fff)) {
+		offset &= 0x1fff;
+		return (genesis_z80_ram[offset] << 8) + genesis_z80_ram[offset + 1];
 	}
 
-	if ((offset >= 0x2000) && (offset <= 0x3fff))
-	{
-		UINT8 *ram = (UINT8 *)ic36_ram;
-		offset &=0x1fff;
-		return (ram[offset] << 8) | ram[offset+1];
+	if ((offset >= 0x2000) && (offset <= 0x3fff)) {
+		UINT8* ram = (UINT8*)ic36_ram;
+		offset &= 0x1fff;
+		return (ram[offset] << 8) | ram[offset + 1];
 	}
-
 
 	/* YM2610 */
-	if ((offset >= 0x4000) && (offset <= 0x5fff))
-	{
-		switch (offset & 3)
-		{
-		case 0:
-			if (ACCESSING_MSB)	 return YM3438_status_port_0_A_r(0) << 8;
-			else 				 return YM3438_read_port_0_r(0);
+	if ((offset >= 0x4000) && (offset <= 0x5fff)) {
+		switch (offset & 3) {
+		case 0 :
+			if (ACCESSING_MSB) return YM3438_status_port_0_A_r(0) << 8;
+			else return YM3438_read_port_0_r(0);
 			break;
-		case 2:
-			if (ACCESSING_MSB)	return YM3438_status_port_0_B_r(0) << 8;
-			else 				return 0;
+		case 2 :
+			if (ACCESSING_MSB) return YM3438_status_port_0_B_r(0) << 8;
+			else return 0;
 			break;
 		}
 	}
 
 	/* Bank Register */
-	if ((offset >= 0x6000) && (offset <= 0x60ff))
-	{
+	if ((offset >= 0x6000) && (offset <= 0x60ff)) {
 
 	}
 
 	/* Unused / Illegal */
-	if ((offset >= 0x6100) && (offset <= 0x7eff))
-	{
+	if ((offset >= 0x6100) && (offset <= 0x7eff)) {
 		/* nothing */
 	}
 
 	/* VDP */
-	if ((offset >= 0x7f00) && (offset <= 0x7fff))
-	{
+	if ((offset >= 0x7f00) && (offset <= 0x7fff)) {
 
 	}
 
 	return 0x0000;
 }
 
-WRITE16_HANDLER ( megaplay_68k_to_z80_w )
+WRITE16_HANDLER(megaplay_68k_to_z80_w)
 {
 	offset *= 2;
 	offset &= 0x7fff;
 
 	/* Shared Ram */
-	if ((offset >= 0x0000) && (offset <= 0x1fff))
-	{
-		offset &=0x1fff;
+	if ((offset >= 0x0000) && (offset <= 0x1fff)) {
+		offset &= 0x1fff;
 
-	if (ACCESSING_LSB) genesis_z80_ram[offset+1] = data & 0xff;
-	if (ACCESSING_MSB) genesis_z80_ram[offset] = (data >> 8) & 0xff;
+		if (ACCESSING_LSB) genesis_z80_ram[offset + 1] = data & 0xff;
+		if (ACCESSING_MSB) genesis_z80_ram[offset] = (data >> 8) & 0xff;
 	}
 
-	if ((offset >= 0x2000) && (offset <= 0x3fff))
-	{
-		UINT8 *ram = (UINT8 *)ic36_ram;
-		offset &=0x1fff;
+	if ((offset >= 0x2000) && (offset <= 0x3fff)) {
+		UINT8* ram = (UINT8*)ic36_ram;
+		offset &= 0x1fff;
 
-		if (!ACCESSING_LSB)
-		{
+		if (!ACCESSING_LSB) {
 			ram[offset] = (data >> 8) & 0xff;
-		}
-		else if (!ACCESSING_MSB)
-		{
-			ram[offset+1] = data & 0xff;
-		}
-		else
-		{
+		} else if (!ACCESSING_MSB) {
+			ram[offset + 1] = data & 0xff;
+		} else {
 			ram[offset] = (data >> 8) & 0xff;
 		}
 	}
-
 
 	/* YM2610 */
-	if ((offset >= 0x4000) && (offset <= 0x5fff))
-	{
-		switch (offset & 3)
-		{
-		case 0:
-			if (ACCESSING_MSB)	YM3438_control_port_0_A_w	(0,	(data >> 8) & 0xff);
-			else 				YM3438_data_port_0_A_w		(0,	(data >> 0) & 0xff);
+	if ((offset >= 0x4000) && (offset <= 0x5fff)) {
+		switch (offset & 3) {
+		case 0 :
+			if (ACCESSING_MSB) YM3438_control_port_0_A_w(0, (data >> 8) & 0xff);
+			else YM3438_data_port_0_A_w(0, (data >> 0) & 0xff);
 			break;
-		case 2:
-			if (ACCESSING_MSB)	YM3438_control_port_0_B_w	(0,	(data >> 8) & 0xff);
-			else 				YM3438_data_port_0_B_w		(0,	(data >> 0) & 0xff);
+		case 2 :
+			if (ACCESSING_MSB) YM3438_control_port_0_B_w(0, (data >> 8) & 0xff);
+			else YM3438_data_port_0_B_w(0, (data >> 0) & 0xff);
 			break;
 		}
 	}
 
 	/* Bank Register */
-	if ((offset >= 0x6000) && (offset <= 0x60ff))
-	{
+	if ((offset >= 0x6000) && (offset <= 0x60ff)) {
 
 	}
 
 	/* Unused / Illegal */
-	if ((offset >= 0x6100) && (offset <= 0x7eff))
-	{
+	if ((offset >= 0x6100) && (offset <= 0x7eff)) {
 		/* nothing */
 	}
 
 	/* VDP */
-	if ((offset >= 0x7f00) && (offset <= 0x7fff))
-	{
+	if ((offset >= 0x7f00) && (offset <= 0x7fff)) {
 		offset &= 0x1f;
 
-		if ( (offset >= 0x10) && (offset <=0x17) )
-		{
+		if ((offset >= 0x10) && (offset <= 0x17)) {
 			if (ACCESSING_LSB) SN76496_0_w(0, data & 0xff);
-			if (ACCESSING_MSB) SN76496_0_w(0, (data >>8) & 0xff);
+			if (ACCESSING_MSB) SN76496_0_w(0, (data >> 8) & 0xff);
 		}
 
 	}
@@ -515,17 +460,16 @@ WRITE16_HANDLER ( megaplay_68k_to_z80_w )
  * $A1001F Port C serial control
  */
 
-UINT16 *genesis_io_ram;
+UINT16* genesis_io_ram;
 
-READ16_HANDLER ( genesis_io_r )
+READ16_HANDLER(genesis_io_r)
 {
 	/* 8-bit only, data is mirrored in both halves */
 
 	UINT8 return_value = 0;
 
-	switch (offset)
-	{
-		case 0:
+	switch (offset) {
+	case 0 :
 		/*
 		 * Charles MacDonald ( http://cgfm2.emuviews.com/ )
 		 *  D7 : Console is 1= Export (USA, Europe, etc.) 0= Domestic (Japan)
@@ -537,65 +481,58 @@ READ16_HANDLER ( genesis_io_r )
 		 *  D1 : Bit 1 of version number
 		 *  D0 : Bit 0 of version number
 		 */
-			return_value = 0x80; /* ? megatech is usa? */
-			break;
+		return_value = 0x80; /* ? megatech is usa? */
+		break;
 
-		case 1: /* port A data (joypad 1) */
+	case 1 : /* port A data (joypad 1) */
 
-			if (genesis_io_ram[offset] & 0x40)
-			{
-				int iport = readinputport(9);
-				return_value = iport & 0x3f;
-			}
-			else
-			{
-				int iport1 = readinputport(12);
-				int iport2 = readinputport(7) >> 1;
-				return_value = (iport1 & 0x10) + (iport2 & 0x20);
-				if(iport1 & 0x10 || iport2 & 0x20)
-					return_value+=1;
-			}
+		if (genesis_io_ram[offset] & 0x40) {
+			int iport = readinputport(9);
+			return_value = iport & 0x3f;
+		} else {
+			int iport1 = readinputport(12);
+			int iport2 = readinputport(7) >> 1;
+			return_value = (iport1 & 0x10) + (iport2 & 0x20);
+			if (iport1 & 0x10 || iport2 & 0x20)
+				return_value += 1;
+		}
 
-			return_value = (genesis_io_ram[offset] & 0x80) | return_value;
-			if(bios_ctrl_inputs & 0x04) return_value = 0xff;
-			break;
+		return_value = (genesis_io_ram[offset] & 0x80) | return_value;
+		if (bios_ctrl_inputs & 0x04) return_value = 0xff;
+		break;
 
-		case 2: /* port B data (joypad 2) */
+	case 2 : /* port B data (joypad 2) */
 
-			if (genesis_io_ram[offset] & 0x40)
-			{
-				int iport1 = (readinputport(9) & 0xc0) >> 6;
-				int iport2 = (readinputport(8) & 0x0f) << 2;
-				return_value = (iport1 + iport2) & 0x3f;
-			}
-			else
-			{
-				int iport1 = readinputport(12) << 2;
-				int iport2 = readinputport(7) >> 2;
-				return_value = (iport1 & 0x10) + (iport2 & 0x20);
-				if(iport1 & 0x10 || iport2 & 0x20)
-					return_value+=1;
-			}
-			return_value = (genesis_io_ram[offset] & 0x80) | return_value;
-			if(bios_ctrl_inputs & 0x04) return_value = 0xff;
-			break;
+		if (genesis_io_ram[offset] & 0x40) {
+			int iport1 = (readinputport(9) & 0xc0) >> 6;
+			int iport2 = (readinputport(8) & 0x0f) << 2;
+			return_value = (iport1 + iport2) & 0x3f;
+		} else {
+			int iport1 = readinputport(12) << 2;
+			int iport2 = readinputport(7) >> 2;
+			return_value = (iport1 & 0x10) + (iport2 & 0x20);
+			if (iport1 & 0x10 || iport2 & 0x20)
+				return_value += 1;
+		}
+		return_value = (genesis_io_ram[offset] & 0x80) | return_value;
+		if (bios_ctrl_inputs & 0x04) return_value = 0xff;
+		break;
 
-		default:
-			return_value = 0xe0;
+	default :
+		return_value = 0xe0;
 
 	}
 	return return_value | return_value << 8;
 }
 
-READ16_HANDLER ( megaplay_genesis_io_r )
+READ16_HANDLER(megaplay_genesis_io_r)
 {
 	/* 8-bit only, data is mirrored in both halves */
 
 	UINT8 return_value = 0;
 
-	switch (offset)
-	{
-		case 0:
+	switch (offset) {
+	case 0 :
 		/*
 		 * Charles MacDonald ( http://cgfm2.emuviews.com/ )
 		 *  D7 : Console is 1= Export (USA, Europe, etc.) 0= Domestic (Japan)
@@ -607,86 +544,82 @@ READ16_HANDLER ( megaplay_genesis_io_r )
 		 *  D1 : Bit 1 of version number
 		 *  D0 : Bit 0 of version number
 		 */
-			return_value = 0x80; /* ? megatech is usa? */
-			break;
+		return_value = 0x80; /* ? megatech is usa? */
+		break;
 
-		case 1: /* port A data (joypad 1) */
+	case 1 : /* port A data (joypad 1) */
 
-			if (genesis_io_ram[offset] & 0x40)
-				return_value = readinputport(1) & 0x3f;
-			else
-			{
-				return_value = readinputport(2) & 0x10;
-				return_value |= readinputport(1) & 0x03;
-				return_value = (return_value & ~0x20) | ((bios_bank & 0x10) ? 0x20 : 0x00);
-			}
-			/* Output pins, including TH, read back their latched value. */
-			return_value = (return_value & ~(genesis_io_ram[offset + 3] | 0x80))
-				| (genesis_io_ram[offset] & (genesis_io_ram[offset + 3] | 0x80));
-			break;
+		if (genesis_io_ram[offset] & 0x40)
+			return_value = readinputport(1) & 0x3f;
+		else {
+			return_value = readinputport(2) & 0x10;
+			return_value |= readinputport(1) & 0x03;
+			return_value = (return_value & ~0x20) | ((bios_bank & 0x10) ? 0x20 : 0x00);
+		}
+		/* Output pins, including TH, read back their latched value. */
+		return_value = (return_value & ~(genesis_io_ram[offset + 3] | 0x80))
+			| (genesis_io_ram[offset] & (genesis_io_ram[offset + 3] | 0x80));
+		break;
 
-		case 2: /* port B data (joypad 2) */
+	case 2 : /* port B data (joypad 2) */
 
-			if (genesis_io_ram[offset] & 0x40)
-				return_value = readinputport(3) & 0x3f;
-			else
-			{
-				return_value = readinputport(4) & 0x10;
-				return_value |= readinputport(3) & 0x03;
-				return_value = (return_value & ~0x20) | ((bios_bank & 0x20) ? 0x20 : 0x00);
-			}
-			/* Output pins, including TH, read back their latched value. */
-			return_value = (return_value & ~(genesis_io_ram[offset + 3] | 0x80))
-				| (genesis_io_ram[offset] & (genesis_io_ram[offset + 3] | 0x80));
-			break;
+		if (genesis_io_ram[offset] & 0x40)
+			return_value = readinputport(3) & 0x3f;
+		else {
+			return_value = readinputport(4) & 0x10;
+			return_value |= readinputport(3) & 0x03;
+			return_value = (return_value & ~0x20) | ((bios_bank & 0x20) ? 0x20 : 0x00);
+		}
+		/* Output pins, including TH, read back their latched value. */
+		return_value = (return_value & ~(genesis_io_ram[offset + 3] | 0x80))
+			| (genesis_io_ram[offset] & (genesis_io_ram[offset + 3] | 0x80));
+		break;
 
-
-	default:
-			return_value = genesis_io_ram[offset];
+	default :
+		return_value = genesis_io_ram[offset];
 
 	}
 	return return_value | return_value << 8;
 }
 
-WRITE16_HANDLER ( genesis_io_w )
+WRITE16_HANDLER(genesis_io_w)
 {
 
-	switch (offset)
-	{
-		case 0x00:
+	switch (offset) {
+	case 0x00 :
 		/* ?? */
 		break;
 
-		case 0x01:/* port A data */
+	case 0x01 : /* port A data */
 		genesis_io_ram[offset] = (data & (genesis_io_ram[0x04])) | (genesis_io_ram[offset] & ~(genesis_io_ram[0x04]));
 		break;
 
-		case 0x02: /* port B data */
+	case 0x02 : /* port B data */
 		genesis_io_ram[offset] = (data & (genesis_io_ram[0x05])) | (genesis_io_ram[offset] & ~(genesis_io_ram[0x05]));
 		break;
 
-		case 0x03: /* port C data */
+	case 0x03 : /* port C data */
 		genesis_io_ram[offset] = (data & (genesis_io_ram[0x06])) | (genesis_io_ram[offset] & ~(genesis_io_ram[0x06]));
 		megaplay_io_c_w(data);
 		break;
 
-		case 0x04: /* port A control */
+	case 0x04 : /* port A control */
 		genesis_io_ram[offset] = data;
 		break;
 
-		case 0x05: /* port B control */
+	case 0x05 : /* port B control */
 		genesis_io_ram[offset] = data;
 		break;
 
-		case 0x06: /* port C control */
+	case 0x06 : /* port C control */
 		genesis_io_ram[offset] = data;
 		break;
 
-		case 0x07: /* port A TxData */
+	case 0x07 : /* port A TxData */
 		genesis_io_ram[offset] = data;
 		break;
 
-		default:
+	default :
 		genesis_io_ram[offset] = data;
 	}
 
@@ -695,10 +628,10 @@ WRITE16_HANDLER ( genesis_io_w )
 /* Ripped From MESS Aladdin And Bare Knuckle III Genesis Gamepad Emulation */
 int genesis_region;
 
-void genesis_init_io (void)
+void genesis_init_io(void)
 {
 
-	genesis_io_ram[0x00] = (genesis_region & 0xc0)| (0x00 & 0x3f); /* region / pal / segacd etc. important! */
+	genesis_io_ram[0x00] = (genesis_region & 0xc0) | (0x00 & 0x3f); /* region / pal / segacd etc. important! */
 	genesis_io_ram[0x01] = 0x7f;
 	genesis_io_ram[0x02] = 0x7f;
 	genesis_io_ram[0x03] = 0x7f;
@@ -715,39 +648,36 @@ void genesis_init_io (void)
 	genesis_io_ram[0x0e] = 0x00;
 	genesis_io_ram[0x0f] = 0x00;
 
-
-  /*
-   * $A10001 = $80 (Bits 7,6,5 depend on the domestic/export, PAL/NTSC jumpers and having a Sega CD or not)
-   * $A10003 = $7F
-   * $A10005 = $7F
-   * $A10007 = $7F
-   * $A10009 = $00
-   * $A1000B = $00
-   * $A1000D = $00
-   * $A1000F = $FF
-   * $A10011 = $00
-   * $A10013 = $00
-   * $A10015 = $FF
-   * $A10017 = $00
-   * $A10019 = $00
-   * $A1001B = $FB
-   * $A1001D = $00
-   * $A1001F = $00
-   */
+	/*
+	 * $A10001 = $80 (Bits 7,6,5 depend on the domestic/export, PAL/NTSC jumpers and having a Sega CD or not)
+	 * $A10003 = $7F
+	 * $A10005 = $7F
+	 * $A10007 = $7F
+	 * $A10009 = $00
+	 * $A1000B = $00
+	 * $A1000D = $00
+	 * $A1000F = $FF
+	 * $A10011 = $00
+	 * $A10013 = $00
+	 * $A10015 = $FF
+	 * $A10017 = $00
+	 * $A10019 = $00
+	 * $A1001B = $FB
+	 * $A1001D = $00
+	 * $A1001F = $00
+	 */
 
 }
 
-READ16_HANDLER ( genesis_68000_io_r )
+READ16_HANDLER(genesis_68000_io_r)
 {
-	int paddata,p;
+	int paddata, p;
 	int inlines, outlines;
 
-
-	switch (offset)
-	{
-		case 0x00: /* version register */
-			return genesis_io_ram[offset];
-		case 0x01:
+	switch (offset) {
+	case 0x00 : /* version register */
+		return genesis_io_ram[offset];
+	case 0x01 :
 
 /*
  *             When TH=0          When TH=1
@@ -760,69 +690,57 @@ READ16_HANDLER ( genesis_68000_io_r )
  * D0 : (D0)   D-pad Up           D-pad Up
  */
 
-			/* process pad input for std 3 button pad */
+		/* process pad input for std 3 button pad */
 
+		p = readinputport(0);
+		if (genesis_io_ram[offset] & 0x40) {
+			paddata = ((p & 0x0f) >> 0) | ((p & 0xc0) >> 2) | 0x40;
+		} else {
+			paddata = ((p & 0x03) >> 0) | ((p & 0x30) >> 0) | 0x00;
+		}
 
-			p = readinputport(0);
-			if (genesis_io_ram[offset]&0x40)
-			{
-				paddata = ((p&0x0f)>>0) | ((p&0xc0)>>2) | 0x40;
-			}
-			else
-			{
-				paddata = ((p&0x03)>>0) | ((p&0x30)>>0) | 0x00;
-			}
+		inlines = (genesis_io_ram[0x04] ^ 0xff) & 0x7f;
+		outlines = (genesis_io_ram[0x04] | 0x80);
 
-			inlines = (genesis_io_ram[0x04]^0xff)&0x7f;
-			outlines = (genesis_io_ram[0x04] | 0x80);
+		p = (paddata & inlines) | (genesis_io_ram[0x01] & outlines);
 
+		return p | p << 8;
 
+		return genesis_io_ram[offset];
+	case 0x02 :
 
+		p = readinputport(1);
+		if (genesis_io_ram[offset] & 0x40) {
+			paddata = ((p & 0x0f) >> 0) | ((p & 0xc0) >> 2) | 0x40;
+		} else {
+			paddata = ((p & 0x03) >> 0) | ((p & 0x30) >> 0) | 0x00;
+		}
 
-			p = (paddata & inlines) | (genesis_io_ram[0x01] & outlines);
+		inlines = (genesis_io_ram[0x05] ^ 0xff) & 0x7f;
+		outlines = (genesis_io_ram[0x05] | 0x80);
 
-			return p | p << 8;
+		p = (paddata & inlines) | (genesis_io_ram[0x02] & outlines);
 
+		return p | p << 8;
 
-			return genesis_io_ram[offset];
-		case 0x02:
+	case 0x03 :
+		return genesis_io_ram[offset];
 
-			p = readinputport(1);
-			if (genesis_io_ram[offset]&0x40)
-			{
-				paddata = ((p&0x0f)>>0) | ((p&0xc0)>>2) | 0x40;
-			}
-			else
-			{
-				paddata = ((p&0x03)>>0) | ((p&0x30)>>0) | 0x00;
-			}
-
-			inlines = (genesis_io_ram[0x05]^0xff)&0x7f;
-			outlines = (genesis_io_ram[0x05] | 0x80);
-
-
-			p = (paddata & inlines) | (genesis_io_ram[0x02] & outlines);
-
-			return p | p <<8;
-
-		case 0x03:
-			return genesis_io_ram[offset];
-
-		case 0x04:
-		case 0x05:
-		case 0x06:
-		case 0x07:
-		case 0x08:
-		case 0x09:
-		case 0x0a:
-		case 0x0b:
-		case 0x0c:
-		case 0x0d:
-		case 0x0e:
-		case 0x0f:
-		default:
-			logerror("Unhandled I/O read \n");
-			return genesis_io_ram[offset];
+	case 0x04 :
+	case 0x05 :
+	case 0x06 :
+	case 0x07 :
+	case 0x08 :
+	case 0x09 :
+	case 0x0a :
+	case 0x0b :
+	case 0x0c :
+	case 0x0d :
+	case 0x0e :
+	case 0x0f :
+	default :
+		logerror("Unhandled I/O read \n");
+		return genesis_io_ram[offset];
 
 	}
 
@@ -838,7 +756,6 @@ READ16_HANDLER ( genesis_68000_io_r )
  *  D1 : Bit 1 of version number
  *  D0 : Bit 0 of version number
  */
-
 
 }
 
@@ -868,179 +785,162 @@ READ16_HANDLER ( genesis_68000_io_r )
  * $A1001D     Port C RxData
  * $A1001F     Port C serial contro
  */
-WRITE16_HANDLER ( genesis_68000_io_w )
+WRITE16_HANDLER(genesis_68000_io_w)
 {
 
+	switch (offset) {
+	case 0x00 : /* Version (read only?) */
+		printf("attempted write to version register?!\n");
+		break;
+	case 0x01 : /* Port A data */
+		genesis_io_ram[0x01] = (genesis_io_ram[0x01] & ((genesis_io_ram[0x04] ^ 0xff) | 0x80)) | (data & ((genesis_io_ram[0x04] & 0x7f) | 0x80));
+		break;
+	case 0x02 : /* Port B data */
+		genesis_io_ram[0x02] = (genesis_io_ram[0x02] & ((genesis_io_ram[0x05] ^ 0xff) | 0x80)) | (data & ((genesis_io_ram[0x05] & 0x7f) | 0x80));
+		break;
+	case 0x03 : /* Port C data */
+		genesis_io_ram[0x03] = (genesis_io_ram[0x03] & ((genesis_io_ram[0x06] ^ 0xff) | 0x80)) | (data & ((genesis_io_ram[0x06] & 0x7f) | 0x80));
+		break;
+	case 0x04 : /* Port A control */
+		genesis_io_ram[offset] = data;
+		break;
+	case 0x05 : /* Port B control */
+		genesis_io_ram[offset] = data;
+		break;
+	case 0x06 : /* Port C control */
+		genesis_io_ram[offset] = data;
+		break;
 
-	switch (offset)
-	{
-		case 0x00:  /* Version (read only?) */
-			printf("attempted write to version register?!\n");
-			break;
-		case 0x01: /* Port A data */
-			genesis_io_ram[0x01] = (genesis_io_ram[0x01] & ((genesis_io_ram[0x04]^0xff)|0x80)) | (data & ((genesis_io_ram[0x04]&0x7f)|0x80));
-			break;
-		case 0x02: /* Port B data */
-			genesis_io_ram[0x02] = (genesis_io_ram[0x02] & ((genesis_io_ram[0x05]^0xff)|0x80)) | (data & ((genesis_io_ram[0x05]&0x7f)|0x80));
-			break;
-		case 0x03: /* Port C data */
-			genesis_io_ram[0x03] = (genesis_io_ram[0x03] & ((genesis_io_ram[0x06]^0xff)|0x80)) | (data & ((genesis_io_ram[0x06]&0x7f)|0x80));
-			break;
-		case 0x04: /* Port A control */
-			genesis_io_ram[offset]=data;
-			break;
-		case 0x05: /* Port B control */
-			genesis_io_ram[offset]=data;
-			break;
-		case 0x06: /* Port C control */
-			genesis_io_ram[offset]=data;
-			break;
-
-		/* unhandled */
-		case 0x07:
-		case 0x08:
-		case 0x09:
-		case 0x0a:
-		case 0x0b:
-		case 0x0c:
-		case 0x0d:
-		case 0x0e:
-		case 0x0f:
-		default:
-			genesis_io_ram[offset]=data;
-			printf("unhandled IO write (offset %02x data %02x)\n",offset,data);
-			break;
+	/* unhandled */
+	case 0x07 :
+	case 0x08 :
+	case 0x09 :
+	case 0x0a :
+	case 0x0b :
+	case 0x0c :
+	case 0x0d :
+	case 0x0e :
+	case 0x0f :
+	default :
+		genesis_io_ram[offset] = data;
+		printf("unhandled IO write (offset %02x data %02x)\n", offset, data);
+		break;
 	}
 }
 
-static ADDRESS_MAP_START( genesis_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x3fffff) AM_READ(MRA16_ROM)					/* Cartridge Program Rom */
-	AM_RANGE(0xa10000, 0xa1001f) AM_READ(genesis_io_r)				/* Genesis Input */
+static ADDRESS_MAP_START(genesis_readmem, ADDRESS_SPACE_PROGRAM, 16)
+	AM_RANGE(0x000000, 0x3fffff) AM_READ(MRA16_ROM) /* Cartridge Program Rom */
+	AM_RANGE(0xa10000, 0xa1001f) AM_READ(genesis_io_r) /* Genesis Input */
 	AM_RANGE(0xa00000, 0xa0ffff) AM_READ(genesis_68k_to_z80_r)
-	AM_RANGE(0xc00000, 0xc0001f) AM_READ(genesis_vdp_r)				/* VDP Access */
-	AM_RANGE(0xfe0000, 0xfeffff) AM_READ(MRA16_BANK3)				/* Main Ram */
-	AM_RANGE(0xff0000, 0xffffff) AM_READ(MRA16_RAM)					/* Main Ram */
+	AM_RANGE(0xc00000, 0xc0001f) AM_READ(genesis_vdp_r) /* VDP Access */
+	AM_RANGE(0xfe0000, 0xfeffff) AM_READ(MRA16_BANK3) /* Main Ram */
+	AM_RANGE(0xff0000, 0xffffff) AM_READ(MRA16_RAM) /* Main Ram */
 ADDRESS_MAP_END
 
-
-static ADDRESS_MAP_START( genesis_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x3fffff) AM_WRITE(MWA16_ROM)					/* Cartridge Program Rom */
-	AM_RANGE(0xa10000, 0xa1001f) AM_WRITE(genesis_io_w) AM_BASE(&genesis_io_ram)				/* Genesis Input */
+static ADDRESS_MAP_START(genesis_writemem, ADDRESS_SPACE_PROGRAM, 16)
+	AM_RANGE(0x000000, 0x3fffff) AM_WRITE(MWA16_ROM) /* Cartridge Program Rom */
+	AM_RANGE(0xa10000, 0xa1001f) AM_WRITE(genesis_io_w) AM_BASE(&genesis_io_ram) /* Genesis Input */
 	AM_RANGE(0xa11000, 0xa11203) AM_WRITE(genesis_ctrl_w)
 	AM_RANGE(0xa00000, 0xa0ffff) AM_WRITE(megaplay_68k_to_z80_w)
-	AM_RANGE(0xc00000, 0xc0001f) AM_WRITE(genesis_vdp_w)				/* VDP Access */
-	AM_RANGE(0xfe0000, 0xfeffff) AM_WRITE(MWA16_BANK3)				/* Main Ram */
-	AM_RANGE(0xff0000, 0xffffff) AM_WRITE(MWA16_RAM) AM_BASE(&genesis_68k_ram)/* Main Ram */
+	AM_RANGE(0xc00000, 0xc0001f) AM_WRITE(genesis_vdp_w) /* VDP Access */
+	AM_RANGE(0xfe0000, 0xfeffff) AM_WRITE(MWA16_BANK3) /* Main Ram */
+	AM_RANGE(0xff0000, 0xffffff) AM_WRITE(MWA16_RAM) AM_BASE(&genesis_68k_ram) /* Main Ram */
 ADDRESS_MAP_END
 
 /* Z80 Sound Hardware - based on MESS code, to be improved, it can do some strange things */
 
 #ifdef LSB_FIRST
-	#define BYTE_XOR(a) ((a) ^ 1)
+#define BYTE_XOR(a) ((a) ^ 1)
 #else
-	#define BYTE_XOR(a) (a)
+#define BYTE_XOR(a) (a)
 #endif
 
-
-
-static WRITE8_HANDLER ( genesis_bank_select_w ) /* note value will be meaningless unless all bits are correctly set in */
+static WRITE8_HANDLER(genesis_bank_select_w) /* note value will be meaningless unless all bits are correctly set in */
 {
-	if (offset !=0 ) return;
+	if (offset != 0) return;
 	if (z80_latch_bitcount == 0) z80_68000_latch = 0;
 
-	z80_68000_latch = z80_68000_latch | ((( ((unsigned char)data) & 0x01) << (15+z80_latch_bitcount)));
- 	logerror("value %x written to latch\n", data);
+	z80_68000_latch = z80_68000_latch | (((((unsigned char)data) & 0x01) << (15 + z80_latch_bitcount)));
+	logerror("value %x written to latch\n", data);
 	z80_latch_bitcount++;
-	if (z80_latch_bitcount == 9)
-	{
+	if (z80_latch_bitcount == 9) {
 		z80_latch_bitcount = 0;
 		logerror("latch set, value %x\n", z80_68000_latch);
 	}
 }
 
-READ8_HANDLER ( genesis_z80_r )
+READ8_HANDLER(genesis_z80_r)
 {
 	offset += 0x4000;
 
 	/* YM2610 */
-	if ((offset >= 0x4000) && (offset <= 0x5fff))
-	{
-		switch (offset & 3)
-		{
-		case 0: return YM3438_status_port_0_A_r(0);
-		case 1: return YM3438_read_port_0_r(0);
-		case 2: return YM3438_status_port_0_B_r(0);
-		case 3: return 0;
+	if ((offset >= 0x4000) && (offset <= 0x5fff)) {
+		switch (offset & 3) {
+		case 0 : return YM3438_status_port_0_A_r(0);
+		case 1 : return YM3438_read_port_0_r(0);
+		case 2 : return YM3438_status_port_0_B_r(0);
+		case 3 : return 0;
 		}
 	}
 
 	/* Bank Register */
-	if ((offset >= 0x6000) && (offset <= 0x60ff))
-	{
+	if ((offset >= 0x6000) && (offset <= 0x60ff)) {
 
 	}
 
 	/* Unused / Illegal */
-	if ((offset >= 0x6100) && (offset <= 0x7eff))
-	{
+	if ((offset >= 0x6100) && (offset <= 0x7eff)) {
 		/* nothing */
 	}
 
 	/* VDP */
-	if ((offset >= 0x7f00) && (offset <= 0x7fff))
-	{
+	if ((offset >= 0x7f00) && (offset <= 0x7fff)) {
 
 	}
 
 	return 0x00;
 }
 
-WRITE8_HANDLER ( genesis_z80_w )
+WRITE8_HANDLER(genesis_z80_w)
 {
 	offset += 0x4000;
 
 	/* YM2610 */
-	if ((offset >= 0x4000) && (offset <= 0x5fff))
-	{
-		switch (offset & 3)
-		{
-		case 0: YM3438_control_port_0_A_w	(0,	data);
+	if ((offset >= 0x4000) && (offset <= 0x5fff)) {
+		switch (offset & 3) {
+		case 0 : YM3438_control_port_0_A_w(0, data);
 			break;
-		case 1: YM3438_data_port_0_A_w		(0, data);
+		case 1 : YM3438_data_port_0_A_w(0, data);
 			break;
-		case 2: YM3438_control_port_0_B_w	(0,	data);
+		case 2 : YM3438_control_port_0_B_w(0, data);
 			break;
-		case 3: YM3438_data_port_0_B_w		(0,	data);
+		case 3 : YM3438_data_port_0_B_w(0, data);
 			break;
 		}
 	}
 
 	/* Bank Register */
-	if ((offset >= 0x6000) && (offset <= 0x60ff))
-	{
+	if ((offset >= 0x6000) && (offset <= 0x60ff)) {
 		genesis_bank_select_w(offset & 0xff, data);
 	}
 
 	/* Unused / Illegal */
-	if ((offset >= 0x6100) && (offset <= 0x7eff))
-	{
+	if ((offset >= 0x6100) && (offset <= 0x7eff)) {
 		/* nothing */
 	}
 
 	/* VDP */
-	if ((offset >= 0x7f00) && (offset <= 0x7fff))
-	{
+	if ((offset >= 0x7f00) && (offset <= 0x7fff)) {
 		offset &= 0x1f;
- 
-		if ( (offset >= 0x10) && (offset <=0x17) )
-		{
+
+		if ((offset >= 0x10) && (offset <= 0x17)) {
 			SN76496_0_w(0, data & 0xff);
 		}
 
 	}
 }
 
-READ8_HANDLER ( genesis_z80_bank_r )
+READ8_HANDLER(genesis_z80_bank_r)
 {
 	int address = (z80_68000_latch) + (offset & 0x7fff);
 
@@ -1057,26 +957,24 @@ READ8_HANDLER ( genesis_z80_bank_r )
 	return -1;
 }
 
-
-
-static ADDRESS_MAP_START( genesis_z80_readmem, ADDRESS_SPACE_PROGRAM, 8 )
- 	AM_RANGE(0x0000, 0x1fff) AM_READ(MRA8_BANK1)
- 	AM_RANGE(0x2000, 0x3fff) AM_READ(MRA8_BANK2) /* mirror */
+static ADDRESS_MAP_START(genesis_z80_readmem, ADDRESS_SPACE_PROGRAM, 8)
+	AM_RANGE(0x0000, 0x1fff) AM_READ(MRA8_BANK1)
+	AM_RANGE(0x2000, 0x3fff) AM_READ(MRA8_BANK2) /* mirror */
 	AM_RANGE(0x4000, 0x7fff) AM_READ(genesis_z80_r)
 	AM_RANGE(0x8000, 0xffff) AM_READ(genesis_z80_bank_r)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( genesis_z80_writemem, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(genesis_z80_writemem, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x1fff) AM_WRITE(MWA8_BANK1) AM_BASE(&genesis_z80_ram)
- 	AM_RANGE(0x2000, 0x3fff) AM_WRITE(MWA8_BANK2) /* mirror */
+	AM_RANGE(0x2000, 0x3fff) AM_WRITE(MWA8_BANK2) /* mirror */
 	AM_RANGE(0x4000, 0x7fff) AM_WRITE(genesis_z80_w)
 ADDRESS_MAP_END
 
-static MACHINE_DRIVER_START( genesis_base )
+static MACHINE_DRIVER_START(genesis_base)
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", M68000, MASTER_CLOCK / 7)
 	MDRV_CPU_PROGRAM_MAP(genesis_readmem, genesis_writemem)
-	MDRV_CPU_VBLANK_INT(genesis_vblank_interrupt,1)
+	MDRV_CPU_VBLANK_INT(genesis_vblank_interrupt, 1)
 
 	MDRV_CPU_ADD_TAG("sound", Z80, MASTER_CLOCK / 15)
 	MDRV_CPU_PROGRAM_MAP(genesis_z80_readmem, genesis_z80_writemem)
@@ -1092,7 +990,7 @@ static MACHINE_DRIVER_START( genesis_base )
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS | VIDEO_HAS_HIGHLIGHTS)
-	MDRV_SCREEN_SIZE(320,224)
+	MDRV_SCREEN_SIZE(320, 224)
 	MDRV_VISIBLE_AREA(0, 319, 0, 223)
 	MDRV_PALETTE_LENGTH(2048)
 
@@ -1102,7 +1000,7 @@ static MACHINE_DRIVER_START( genesis_base )
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
-	MDRV_SOUND_ADD(YM3438, MASTER_CLOCK/7)
+	MDRV_SOUND_ADD(YM3438, MASTER_CLOCK / 7)
 	MDRV_SOUND_ROUTE(0, "mono", 0.50)
 	MDRV_SOUND_ROUTE(1, "mono", 0.50)
 MACHINE_DRIVER_END

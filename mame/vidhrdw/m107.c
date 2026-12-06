@@ -35,323 +35,316 @@
 
 #include "driver.h"
 
-static tilemap *pf4_layer,*pf3_layer,*pf2_layer,*pf1_layer;
+static tilemap* pf4_layer, * pf3_layer, * pf2_layer, * pf1_layer;
 static int m107_control[0x20];
-static unsigned char *m107_spriteram;
-unsigned char *m107_vram_data;
-int m107_raster_irq_position,m107_sprite_list;
+static unsigned char* m107_spriteram;
+unsigned char* m107_vram_data;
+int m107_raster_irq_position, m107_sprite_list;
 int m107_spritesystem;
 
-static int pf1_vram_ptr,pf2_vram_ptr,pf3_vram_ptr,pf4_vram_ptr;
-static int pf1_enable,pf2_enable,pf3_enable,pf4_enable;
-static int pf1_rowscroll,pf2_rowscroll,pf3_rowscroll,pf4_rowscroll;
-static int pf1_rowselect,pf2_rowselect,pf3_rowselect,pf4_rowselect;
+static int pf1_vram_ptr, pf2_vram_ptr, pf3_vram_ptr, pf4_vram_ptr;
+static int pf1_enable, pf2_enable, pf3_enable, pf4_enable;
+static int pf1_rowscroll, pf2_rowscroll, pf3_rowscroll, pf4_rowscroll;
+static int pf1_rowselect, pf2_rowselect, pf3_rowselect, pf4_rowselect;
 static int m107_sprite_display;
 
 static void get_pf1_tile_info(int tile_index)
 {
-	int tile,color;
-	tile_index = 4*tile_index + pf1_vram_ptr;
+	int tile, color;
+	tile_index = 4 * tile_index + pf1_vram_ptr;
 
-	tile=m107_vram_data[tile_index]+(m107_vram_data[tile_index+1]<<8);
-	if (m107_vram_data[tile_index+3] & 0x10) tile+=0x10000;
-	color=m107_vram_data[tile_index+2];
+	tile = m107_vram_data[tile_index] + (m107_vram_data[tile_index + 1] << 8);
+	if (m107_vram_data[tile_index + 3] & 0x10) tile += 0x10000;
+	color = m107_vram_data[tile_index + 2];
 
 	SET_TILE_INFO(
-			0,
-			tile,
-			color&0x7f,
-			TILE_FLIPYX((m107_vram_data[tile_index+3] & 0xc)>>2));
+		0,
+		tile,
+		color & 0x7f,
+		TILE_FLIPYX((m107_vram_data[tile_index + 3] & 0xc) >> 2));
 
 	/* Priority 1 = tile appears above sprites */
-	tile_info.priority = ((m107_vram_data[tile_index+3]&2)>>1);
+	tile_info.priority = ((m107_vram_data[tile_index + 3] & 2) >> 1);
 }
 
 static void get_pf2_tile_info(int tile_index)
 {
-	int tile,color;
-	tile_index = 4*tile_index + pf2_vram_ptr;
+	int tile, color;
+	tile_index = 4 * tile_index + pf2_vram_ptr;
 
-	tile=m107_vram_data[tile_index]+(m107_vram_data[tile_index+1]<<8);
-	if (m107_vram_data[tile_index+3] & 0x10) tile+=0x10000;
-	color=m107_vram_data[tile_index+2];
+	tile = m107_vram_data[tile_index] + (m107_vram_data[tile_index + 1] << 8);
+	if (m107_vram_data[tile_index + 3] & 0x10) tile += 0x10000;
+	color = m107_vram_data[tile_index + 2];
 
 	SET_TILE_INFO(
-			0,
-			tile,
-			color&0x7f,
-			TILE_FLIPYX((m107_vram_data[tile_index+3] & 0xc)>>2));
+		0,
+		tile,
+		color & 0x7f,
+		TILE_FLIPYX((m107_vram_data[tile_index + 3] & 0xc) >> 2));
 
-	tile_info.priority = ((m107_vram_data[tile_index+3]&2)>>1);
+	tile_info.priority = ((m107_vram_data[tile_index + 3] & 2) >> 1);
 }
 
 static void get_pf3_tile_info(int tile_index)
 {
-	int tile,color;
-	tile_index = 4*tile_index + pf3_vram_ptr;
+	int tile, color;
+	tile_index = 4 * tile_index + pf3_vram_ptr;
 
-	tile=m107_vram_data[tile_index]+(m107_vram_data[tile_index+1]<<8);
-	if (m107_vram_data[tile_index+3] & 0x10) tile+=0x10000;
-	color=m107_vram_data[tile_index+2];
+	tile = m107_vram_data[tile_index] + (m107_vram_data[tile_index + 1] << 8);
+	if (m107_vram_data[tile_index + 3] & 0x10) tile += 0x10000;
+	color = m107_vram_data[tile_index + 2];
 
 	SET_TILE_INFO(
-			0,
-			tile,
-			color&0x7f,
-			TILE_FLIPYX((m107_vram_data[tile_index+3] & 0xc)>>2));
+		0,
+		tile,
+		color & 0x7f,
+		TILE_FLIPYX((m107_vram_data[tile_index + 3] & 0xc) >> 2));
 }
 
 static void get_pf4_tile_info(int tile_index)
 {
-	int tile,color;
-	tile_index = 4*tile_index + pf4_vram_ptr;
+	int tile, color;
+	tile_index = 4 * tile_index + pf4_vram_ptr;
 
-	tile=m107_vram_data[tile_index]+(m107_vram_data[tile_index+1]<<8);
-	if (m107_vram_data[tile_index+3] & 0x10) tile+=0x10000;
-	color=m107_vram_data[tile_index+2];
+	tile = m107_vram_data[tile_index] + (m107_vram_data[tile_index + 1] << 8);
+	if (m107_vram_data[tile_index + 3] & 0x10) tile += 0x10000;
+	color = m107_vram_data[tile_index + 2];
 
 	SET_TILE_INFO(
-			0,
-			tile,
-			color&0x7f,
-			TILE_FLIPYX((m107_vram_data[tile_index+3] & 0xc)>>2));
+		0,
+		tile,
+		color & 0x7f,
+		TILE_FLIPYX((m107_vram_data[tile_index + 3] & 0xc) >> 2));
 }
 
-READ8_HANDLER( m107_vram_r )
+READ8_HANDLER(m107_vram_r)
 {
 	return m107_vram_data[offset];
 }
 
-WRITE8_HANDLER( m107_vram_w )
+WRITE8_HANDLER(m107_vram_w)
 {
 	int a;
 
-	m107_vram_data[offset]=data;
+	m107_vram_data[offset] = data;
 
 	/* Work out what area to dirty, potentially more than 1 */
-	a=offset&0xc000;
-	offset&=0x3fff;
+	a = offset & 0xc000;
+	offset &= 0x3fff;
 
-	if (a==pf1_vram_ptr)
-		tilemap_mark_tile_dirty( pf1_layer,offset/4);
+	if (a == pf1_vram_ptr)
+		tilemap_mark_tile_dirty(pf1_layer, offset / 4);
 
-	if (a==pf2_vram_ptr)
-		tilemap_mark_tile_dirty( pf2_layer,offset/4);
+	if (a == pf2_vram_ptr)
+		tilemap_mark_tile_dirty(pf2_layer, offset / 4);
 
-	if (a==pf3_vram_ptr)
-		tilemap_mark_tile_dirty( pf3_layer,offset/4);
+	if (a == pf3_vram_ptr)
+		tilemap_mark_tile_dirty(pf3_layer, offset / 4);
 
-	if (a==pf4_vram_ptr)
-		tilemap_mark_tile_dirty( pf4_layer,offset/4);
+	if (a == pf4_vram_ptr)
+		tilemap_mark_tile_dirty(pf4_layer, offset / 4);
 }
 
-WRITE8_HANDLER( m107_control_w )
+WRITE8_HANDLER(m107_control_w)
 {
-	static int last_pf1,last_pf2,last_pf3,last_pf4;
+	static int last_pf1, last_pf2, last_pf3, last_pf4;
 
-	m107_control[offset]=data;
+	m107_control[offset] = data;
 
 	switch (offset) {
-		case 0x10: /* Playfield 1 (top layer) */
-		case 0x11:
-			if ((m107_control[0x10]&0x80)==0x80) pf1_enable=0; else pf1_enable=1;
-			pf1_rowscroll=m107_control[0x10]&0x01;
-			pf1_rowselect=(m107_control[0x10]&0x02)>>1;
-			tilemap_set_enable(pf1_layer,pf1_enable);
-			pf1_vram_ptr=(m107_control[0x11]&0xf)*0x1000;
-			/* Have to dirty tilemaps if vram pointer has changed */
-			if (last_pf1!=pf1_vram_ptr)
-				tilemap_mark_all_tiles_dirty(pf1_layer);
-			last_pf1=pf1_vram_ptr;
-			break;
+	case 0x10 : /* Playfield 1 (top layer) */
+	case 0x11 :
+		if ((m107_control[0x10] & 0x80) == 0x80) pf1_enable = 0; else pf1_enable = 1;
+		pf1_rowscroll = m107_control[0x10] & 0x01;
+		pf1_rowselect = (m107_control[0x10] & 0x02) >> 1;
+		tilemap_set_enable(pf1_layer, pf1_enable);
+		pf1_vram_ptr = (m107_control[0x11] & 0xf) * 0x1000;
+		/* Have to dirty tilemaps if vram pointer has changed */
+		if (last_pf1 != pf1_vram_ptr)
+			tilemap_mark_all_tiles_dirty(pf1_layer);
+		last_pf1 = pf1_vram_ptr;
+		break;
 
-		case 0x12: /* Playfield 2 */
-		case 0x13:
-			if ((m107_control[0x12]&0x80)==0x80) pf2_enable=0; else pf2_enable=1;
-			pf2_rowscroll=m107_control[0x12]&0x01;
-			pf2_rowselect=(m107_control[0x12]&0x02)>>1;
-			tilemap_set_enable(pf2_layer,pf2_enable);
-			pf2_vram_ptr=(m107_control[0x13]&0xf)*0x1000;
-			/* Have to dirty tilemaps if vram pointer has changed */
-			if (last_pf2!=pf2_vram_ptr)
-				tilemap_mark_all_tiles_dirty(pf2_layer);
-			last_pf2=pf2_vram_ptr;
-			break;
+	case 0x12 : /* Playfield 2 */
+	case 0x13 :
+		if ((m107_control[0x12] & 0x80) == 0x80) pf2_enable = 0; else pf2_enable = 1;
+		pf2_rowscroll = m107_control[0x12] & 0x01;
+		pf2_rowselect = (m107_control[0x12] & 0x02) >> 1;
+		tilemap_set_enable(pf2_layer, pf2_enable);
+		pf2_vram_ptr = (m107_control[0x13] & 0xf) * 0x1000;
+		/* Have to dirty tilemaps if vram pointer has changed */
+		if (last_pf2 != pf2_vram_ptr)
+			tilemap_mark_all_tiles_dirty(pf2_layer);
+		last_pf2 = pf2_vram_ptr;
+		break;
 
-		case 0x14: /* Playfield 3 */
-		case 0x15:
-			if ((m107_control[0x14]&0x80)==0x80) pf3_enable=0; else pf3_enable=1;
-			pf3_rowscroll=m107_control[0x14]&0x01;
-			pf3_rowselect=(m107_control[0x14]&0x02)>>1;
-			tilemap_set_enable(pf3_layer,pf3_enable);
-			pf3_vram_ptr=(m107_control[0x15]&0xf)*0x1000;
-			/* Have to dirty tilemaps if vram pointer has changed */
-			if (last_pf3!=pf3_vram_ptr)
-				tilemap_mark_all_tiles_dirty(pf3_layer);
-			last_pf3=pf3_vram_ptr;
-			break;
+	case 0x14 : /* Playfield 3 */
+	case 0x15 :
+		if ((m107_control[0x14] & 0x80) == 0x80) pf3_enable = 0; else pf3_enable = 1;
+		pf3_rowscroll = m107_control[0x14] & 0x01;
+		pf3_rowselect = (m107_control[0x14] & 0x02) >> 1;
+		tilemap_set_enable(pf3_layer, pf3_enable);
+		pf3_vram_ptr = (m107_control[0x15] & 0xf) * 0x1000;
+		/* Have to dirty tilemaps if vram pointer has changed */
+		if (last_pf3 != pf3_vram_ptr)
+			tilemap_mark_all_tiles_dirty(pf3_layer);
+		last_pf3 = pf3_vram_ptr;
+		break;
 
-		case 0x16: /* Playfield 4 */
-		case 0x17:
-			if ((m107_control[0x16]&0x80)==0x80) pf4_enable=0; else pf4_enable=1;
-			pf4_rowscroll=m107_control[0x16]&0x01;
-			pf4_rowselect=(m107_control[0x16]&0x02)>>1;
-			tilemap_set_enable(pf4_layer,pf4_enable);
-			pf4_vram_ptr=(m107_control[0x17]&0xf)*0x1000;
-			/* Have to dirty tilemaps if vram pointer has changed */
-			if (last_pf4!=pf4_vram_ptr)
-				tilemap_mark_all_tiles_dirty(pf4_layer);
-			last_pf4=pf4_vram_ptr;
-			break;
+	case 0x16 : /* Playfield 4 */
+	case 0x17 :
+		if ((m107_control[0x16] & 0x80) == 0x80) pf4_enable = 0; else pf4_enable = 1;
+		pf4_rowscroll = m107_control[0x16] & 0x01;
+		pf4_rowselect = (m107_control[0x16] & 0x02) >> 1;
+		tilemap_set_enable(pf4_layer, pf4_enable);
+		pf4_vram_ptr = (m107_control[0x17] & 0xf) * 0x1000;
+		/* Have to dirty tilemaps if vram pointer has changed */
+		if (last_pf4 != pf4_vram_ptr)
+			tilemap_mark_all_tiles_dirty(pf4_layer);
+		last_pf4 = pf4_vram_ptr;
+		break;
 
-		case 0x1e:
-		case 0x1f:
-			m107_raster_irq_position=(m107_control[0x1e])-128;
-			break;
+	case 0x1e :
+	case 0x1f :
+		m107_raster_irq_position = (m107_control[0x1e]) - 128;
+		break;
 	}
 }
 
-VIDEO_START( m107 )
+VIDEO_START(m107)
 {
 	pf1_layer = tilemap_create(
-		get_pf1_tile_info,tilemap_scan_rows,
+		get_pf1_tile_info, tilemap_scan_rows,
 		TILEMAP_TRANSPARENT,
-		8,8,
-		64,64
+		8, 8,
+		64, 64
 	);
 
 	pf2_layer = tilemap_create(
-		get_pf2_tile_info,tilemap_scan_rows,
+		get_pf2_tile_info, tilemap_scan_rows,
 		TILEMAP_TRANSPARENT,
-		8,8,
-		64,64
+		8, 8,
+		64, 64
 	);
 
 	pf3_layer = tilemap_create(
-		get_pf3_tile_info,tilemap_scan_rows,
+		get_pf3_tile_info, tilemap_scan_rows,
 		TILEMAP_TRANSPARENT,
-		8,8,
-		64,64
+		8, 8,
+		64, 64
 	);
 
 	pf4_layer = tilemap_create(
-		get_pf4_tile_info,tilemap_scan_rows,
+		get_pf4_tile_info, tilemap_scan_rows,
 		0,
-		8,8,
-		64,64
+		8, 8,
+		64, 64
 	);
 
 	if (!pf1_layer || !pf2_layer || !pf3_layer || !pf4_layer)
 		return 1;
 
-	tilemap_set_transparent_pen(pf1_layer,0);
-	tilemap_set_transparent_pen(pf2_layer,0);
-	tilemap_set_transparent_pen(pf3_layer,0);
+	tilemap_set_transparent_pen(pf1_layer, 0);
+	tilemap_set_transparent_pen(pf2_layer, 0);
+	tilemap_set_transparent_pen(pf3_layer, 0);
 
-	pf1_vram_ptr=pf2_vram_ptr=pf3_vram_ptr=pf4_vram_ptr=0;
-	pf1_enable=pf2_enable=pf3_enable=pf4_enable=0;
-	pf1_rowscroll=pf2_rowscroll=pf3_rowscroll=pf4_rowscroll=0;
-	pf1_rowselect=pf2_rowselect=pf3_rowselect=pf4_rowselect=0;
-	m107_sprite_display=0;
+	pf1_vram_ptr = pf2_vram_ptr = pf3_vram_ptr = pf4_vram_ptr = 0;
+	pf1_enable = pf2_enable = pf3_enable = pf4_enable = 0;
+	pf1_rowscroll = pf2_rowscroll = pf3_rowscroll = pf4_rowscroll = 0;
+	pf1_rowselect = pf2_rowselect = pf3_rowselect = pf4_rowselect = 0;
+	m107_sprite_display = 0;
 
 	m107_spriteram = auto_malloc(0x1000);
-	memset(m107_spriteram,0,0x1000);
+	memset(m107_spriteram, 0, 0x1000);
 
-	m107_sprite_list=0;
+	m107_sprite_list = 0;
 
 	return 0;
 }
 
-static void m107_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect, int pri)
+static void m107_drawsprites(mame_bitmap* bitmap, const rectangle* cliprect, int pri)
 {
 	int offs;
 
-	for (offs = 0x1000-8;offs >= 0;offs -= 8) {
-		int x,y,sprite,colour,fx,fy,y_multi,i,s_ptr;
+	for (offs = 0x1000 - 8; offs >= 0; offs -= 8) {
+		int x, y, sprite, colour, fx, fy, y_multi, i, s_ptr;
 
-		if (((m107_spriteram[offs+4]&0x80)==0x80) && pri==0) continue;
-		if (((m107_spriteram[offs+4]&0x80)==0x00) && pri==1) continue;
+		if (((m107_spriteram[offs + 4] & 0x80) == 0x80) && pri == 0) continue;
+		if (((m107_spriteram[offs + 4] & 0x80) == 0x00) && pri == 1) continue;
 
-		y=m107_spriteram[offs+0] | (m107_spriteram[offs+1]<<8);
-		x=m107_spriteram[offs+6] | (m107_spriteram[offs+7]<<8);
-		x&=0x1ff;
-		y&=0x1ff;
+		y = m107_spriteram[offs + 0] | (m107_spriteram[offs + 1] << 8);
+		x = m107_spriteram[offs + 6] | (m107_spriteram[offs + 7] << 8);
+		x &= 0x1ff;
+		y &= 0x1ff;
 
-		if (x==0 || y==0) continue; /* offscreen */
+		if (x == 0 || y == 0) continue; /* offscreen */
 
-	    sprite=(m107_spriteram[offs+2] | (m107_spriteram[offs+3]<<8))&0x7fff;
+		sprite = (m107_spriteram[offs + 2] | (m107_spriteram[offs + 3] << 8)) & 0x7fff;
 
 		x = x - 16;
 		y = 384 - 16 - y; /* 128 lines are added when drawing */
 
-		colour=m107_spriteram[offs+4]&0x7f;
-		fx=m107_spriteram[offs+5]&1;
-		fy=m107_spriteram[offs+5]&2;
-		y_multi=(m107_spriteram[offs+1]>>3)&0x3;
+		colour = m107_spriteram[offs + 4] & 0x7f;
+		fx = m107_spriteram[offs + 5] & 1;
+		fy = m107_spriteram[offs + 5] & 2;
+		y_multi = (m107_spriteram[offs + 1] >> 3) & 0x3;
 
-		if (m107_spritesystem == 0)
-		{
-			y_multi=1 << y_multi; /* 1, 2, 4 or 8 */
+		if (m107_spritesystem == 0) {
+			y_multi = 1 << y_multi; /* 1, 2, 4 or 8 */
 
 			s_ptr = 0;
-			if (!fy) s_ptr+=y_multi-1;
+			if (!fy) s_ptr += y_multi - 1;
 
-			for (i=0; i<y_multi; i++)
-			{
-				drawgfx(bitmap,Machine->gfx[1],
-						sprite + s_ptr,
-						colour,
-						fx,fy,
-						x,y-i*16+128,
-						cliprect,TRANSPARENCY_PEN,0);
+			for (i = 0; i < y_multi; i++) {
+				drawgfx(bitmap, Machine->gfx[1],
+					sprite + s_ptr,
+					colour,
+					fx, fy,
+					x, y - i * 16 + 128,
+					cliprect, TRANSPARENCY_PEN, 0);
 				/* wrap-around y */
-				drawgfx(bitmap,Machine->gfx[1],
-						sprite + s_ptr,
-						colour,
-						fx,fy,
-						x,y-i*16+128-0x200,
-						cliprect,TRANSPARENCY_PEN,0);
+				drawgfx(bitmap, Machine->gfx[1],
+					sprite + s_ptr,
+					colour,
+					fx, fy,
+					x, y - i * 16 + 128 - 0x200,
+					cliprect, TRANSPARENCY_PEN, 0);
 				if (fy) s_ptr++; else s_ptr--;
 			}
-		}
-		else
-		{
-			UINT8 *rom = memory_region(REGION_USER1);
-			int rom_offs = sprite*8;
+		} else {
+			UINT8* rom = memory_region(REGION_USER1);
+			int rom_offs = sprite * 8;
 
-			if (rom[rom_offs+1] || rom[rom_offs+3] || rom[rom_offs+5] || rom[rom_offs+7])
-			{
-				while (rom_offs < 0x40000)	/* safety check */
-				{
-					int xdisp = rom[rom_offs+6]+256*rom[rom_offs+7];
-					int ydisp = rom[rom_offs+2]+256*rom[rom_offs+3];
-					int ffx=fx^(rom[rom_offs+1]&1);
-					int ffy=fy^(rom[rom_offs+1]&2);
-					sprite=rom[rom_offs+4]+256*rom[rom_offs+5];
-					y_multi=1<<((rom[rom_offs+3]>>1)&0x3);
+			if (rom[rom_offs + 1] || rom[rom_offs + 3] || rom[rom_offs + 5] || rom[rom_offs + 7]) {
+				while (rom_offs < 0x40000) { /* safety check */
+					int xdisp = rom[rom_offs + 6] + 256 * rom[rom_offs + 7];
+					int ydisp = rom[rom_offs + 2] + 256 * rom[rom_offs + 3];
+					int ffx = fx ^ (rom[rom_offs + 1] & 1);
+					int ffy = fy ^ (rom[rom_offs + 1] & 2);
+					sprite = rom[rom_offs + 4] + 256 * rom[rom_offs + 5];
+					y_multi = 1 << ((rom[rom_offs + 3] >> 1) & 0x3);
 					if (fx) xdisp = -xdisp - 16;
-					if (fy) ydisp = -ydisp - (16*y_multi-1);
-					if (!ffy) sprite+=y_multi-1;
-					for (i=0; i<y_multi; i++)
-					{
-						drawgfx(bitmap,Machine->gfx[1],
-								sprite+(ffy?i:-i),
-								colour,
-								ffx,ffy,
-								(x+xdisp)&0x1ff,((y-ydisp-16*i)&0x1ff)+128,
-								cliprect,TRANSPARENCY_PEN,0);
+					if (fy) ydisp = -ydisp - (16 * y_multi - 1);
+					if (!ffy) sprite += y_multi - 1;
+					for (i = 0; i < y_multi; i++) {
+						drawgfx(bitmap, Machine->gfx[1],
+							sprite + (ffy ? i : -i),
+							colour,
+							ffx, ffy,
+							(x + xdisp) & 0x1ff, ((y - ydisp - 16 * i) & 0x1ff) + 128,
+							cliprect, TRANSPARENCY_PEN, 0);
 						/* wrap-around y */
-						drawgfx(bitmap,Machine->gfx[1],
-								sprite+(ffy?i:-i),
-								colour,
-								ffx,ffy,
-								(x+xdisp)&0x1ff,((y-ydisp-16*i)&0x1ff)+128-0x200,
-								cliprect,TRANSPARENCY_PEN,0);
+						drawgfx(bitmap, Machine->gfx[1],
+							sprite + (ffy ? i : -i),
+							colour,
+							ffx, ffy,
+							(x + xdisp) & 0x1ff, ((y - ydisp - 16 * i) & 0x1ff) + 128 - 0x200,
+							cliprect, TRANSPARENCY_PEN, 0);
 					}
 
-					if (rom[rom_offs+1]&0x80) break;	/* end of block */
+					if (rom[rom_offs + 1] & 0x80) break; /* end of block */
 
- 					rom_offs += 8;
+					rom_offs += 8;
 				}
 			}
 		}
@@ -360,86 +353,86 @@ static void m107_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect, int
 
 static void m107_update_scroll_positions(void)
 {
-	tilemap *layer[4];
-	int rs[4],i,l;
+	tilemap* layer[4];
+	int rs[4], i, l;
 
-	layer[0]=pf1_layer; layer[1]=pf2_layer; layer[2]=pf3_layer; layer[3]=pf4_layer;
-	rs[0]=pf1_rowscroll; rs[1]=pf2_rowscroll; rs[2]=pf3_rowscroll; rs[3]=pf4_rowscroll;
+	layer[0] = pf1_layer; layer[1] = pf2_layer; layer[2] = pf3_layer; layer[3] = pf4_layer;
+	rs[0] = pf1_rowscroll; rs[1] = pf2_rowscroll; rs[2] = pf3_rowscroll; rs[3] = pf4_rowscroll;
 
 	/*
 	 * Every layer has a dedicated 0x200 bytes area in VRAM for rowscroll
 	 * (0xe000-0xe7ff) and one for rowselect (0xe800-0xefff)
 	 */
-	for (l=0;l<4;l++) {
-		int scrolly = (m107_control[1+4*l]<<8)+m107_control[4*l];
-		int scrollx = (m107_control[3+4*l]<<8)+m107_control[2+4*l] + 3 - 2*l;
+	for (l = 0; l < 4; l++) {
+		int scrolly = (m107_control[1 + 4 * l] << 8) + m107_control[4 * l];
+		int scrollx = (m107_control[3 + 4 * l] << 8) + m107_control[2 + 4 * l] + 3 - 2 * l;
 
 		if (rs[l]) {
-			unsigned char *data = m107_vram_data + 0xe000 + 0x200*l;
+			unsigned char* data = m107_vram_data + 0xe000 + 0x200 * l;
 
-			tilemap_set_scroll_rows(layer[l],512);
-			for (i=0; i<512; i++) {
+			tilemap_set_scroll_rows(layer[l], 512);
+			for (i = 0; i < 512; i++) {
 				int line = (i + 0xff80 - scrolly) & 0x1ff;
-				tilemap_set_scrollx(layer[l],i, data[2*line]+(data[2*line+1]<<8) + scrollx);
+				tilemap_set_scrollx(layer[l], i, data[2 * line] + (data[2 * line + 1] << 8) + scrollx);
 			}
 		} else {
-			tilemap_set_scroll_rows(layer[l],1);
-			tilemap_set_scrollx(layer[l],0, scrollx);
+			tilemap_set_scroll_rows(layer[l], 1);
+			tilemap_set_scrollx(layer[l], 0, scrollx);
 		}
 
-		tilemap_set_scrolly(layer[l],0, scrolly);
+		tilemap_set_scrolly(layer[l], 0, scrolly);
 	}
 }
 
 /**
  * Draw a playfield, applying the per line Y scroll if rowselect is enabled
  */
-static void m107_draw_layer(mame_bitmap *bitmap,const rectangle *cliprect,int l,int category,int flags)
+static void m107_draw_layer(mame_bitmap* bitmap, const rectangle* cliprect, int l, int category, int flags)
 {
-	tilemap *layer[4];
+	tilemap* layer[4];
 	int rowselect[4];
 
-	layer[0]=pf1_layer; layer[1]=pf2_layer; layer[2]=pf3_layer; layer[3]=pf4_layer;
-	rowselect[0]=pf1_rowselect; rowselect[1]=pf2_rowselect; rowselect[2]=pf3_rowselect; rowselect[3]=pf4_rowselect;
+	layer[0] = pf1_layer; layer[1] = pf2_layer; layer[2] = pf3_layer; layer[3] = pf4_layer;
+	rowselect[0] = pf1_rowselect; rowselect[1] = pf2_rowselect; rowselect[2] = pf3_rowselect; rowselect[3] = pf4_rowselect;
 
 	if (rowselect[l]) {
-		unsigned char *data = m107_vram_data + 0xe800 + 0x200*l;
-		int scrolly = (m107_control[1+4*l]<<8)+m107_control[4*l];
+		unsigned char* data = m107_vram_data + 0xe800 + 0x200 * l;
+		int scrolly = (m107_control[1 + 4 * l] << 8) + m107_control[4 * l];
 		rectangle clip = *cliprect;
 		int line;
 
-		for (line=cliprect->min_y; line<=cliprect->max_y; line++) {
+		for (line = cliprect->min_y; line <= cliprect->max_y; line++) {
 			/* the VRAM table is indexed by the line in the visible area */
 			int offs = (line - 128) * 2;
 
 			clip.min_y = clip.max_y = line;
-			tilemap_set_scrolly(layer[l],0, scrolly + data[offs]+(data[offs+1]<<8));
-			tilemap_draw(bitmap,&clip,layer[l],category|flags,0);
+			tilemap_set_scrolly(layer[l], 0, scrolly + data[offs] + (data[offs + 1] << 8));
+			tilemap_draw(bitmap, &clip, layer[l], category | flags, 0);
 		}
-		tilemap_set_scrolly(layer[l],0, scrolly);
+		tilemap_set_scrolly(layer[l], 0, scrolly);
 	} else
-		tilemap_draw(bitmap,cliprect,layer[l],category|flags,0);
+		tilemap_draw(bitmap, cliprect, layer[l], category | flags, 0);
 }
 
-void m107_screenrefresh(mame_bitmap *bitmap,const rectangle *cliprect)
+void m107_screenrefresh(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	if (pf4_enable)
-		m107_draw_layer(bitmap,cliprect,3,0,0);
+		m107_draw_layer(bitmap, cliprect, 3, 0, 0);
 	else
-		fillbitmap(bitmap,Machine->pens[0],cliprect);
+		fillbitmap(bitmap, Machine->pens[0], cliprect);
 
 	/* the layer 3 is opaque if the layer 4 is disabled, noticeable in World PK Soccer */
-	m107_draw_layer(bitmap,cliprect,2,0,pf4_enable ? 0 : TILEMAP_IGNORE_TRANSPARENCY);
-	m107_draw_layer(bitmap,cliprect,1,0,0);
-	m107_draw_layer(bitmap,cliprect,0,0,0);
+	m107_draw_layer(bitmap, cliprect, 2, 0, pf4_enable ? 0 : TILEMAP_IGNORE_TRANSPARENCY);
+	m107_draw_layer(bitmap, cliprect, 1, 0, 0);
+	m107_draw_layer(bitmap, cliprect, 0, 0, 0);
 
 	if (m107_sprite_display)
-		m107_drawsprites(bitmap,cliprect,0);
-	m107_draw_layer(bitmap,cliprect,1,1,0);
-	m107_draw_layer(bitmap,cliprect,0,1,0);
+		m107_drawsprites(bitmap, cliprect, 0);
+	m107_draw_layer(bitmap, cliprect, 1, 1, 0);
+	m107_draw_layer(bitmap, cliprect, 0, 1, 0);
 
 	if (m107_sprite_display)
-		m107_drawsprites(bitmap,cliprect,1);
+		m107_drawsprites(bitmap, cliprect, 1);
 
 	/*
 	 * This hardware probably has more priority values - but I haven't found
@@ -447,17 +440,17 @@ void m107_screenrefresh(mame_bitmap *bitmap,const rectangle *cliprect)
 	 */
 }
 
-WRITE8_HANDLER( m107_spritebuffer_w )
+WRITE8_HANDLER(m107_spritebuffer_w)
 {
-	if (offset==0) {
-		memcpy(m107_spriteram,spriteram,0x1000);
+	if (offset == 0) {
+		memcpy(m107_spriteram, spriteram, 0x1000);
 	} else
 		m107_sprite_display = !(data & 0x10);
 }
 
-VIDEO_UPDATE( m107 )
+VIDEO_UPDATE(m107)
 {
 	m107_update_scroll_positions();
-	m107_screenrefresh(bitmap,cliprect);
+	m107_screenrefresh(bitmap, cliprect);
 }
 

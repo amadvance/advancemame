@@ -68,7 +68,6 @@
  * ex exchange
  */
 
-
 typedef enum {
 	Ill,
 	Imp,
@@ -81,135 +80,133 @@ typedef enum {
 	Lp
 } Adr;
 
-static const struct { const char *mnemonic; Adr adr; } table[]={
-	{ "LII",	Imm	}, { "LIJ",		Imm }, { "LIA",		Imm	}, { "LIB",		Imm },
-	{ "IX",		Imp	}, { "DX",		Imp }, { "IY",		Imp	}, { "DY",		Imp },
-	{ "MVW",	Imp	}, { "EXW",		Imp }, { "MVB",		Imp	}, { "EXB",		Imp },
-	{ "ADN",	Imp	}, { "SBN",		Imp }, { "ADW",		Imp	}, { "SBW",		Imp },
+static const struct { const char* mnemonic; Adr adr; } table[] = {
+	{ "LII", Imm }, { "LIJ", Imm }, { "LIA", Imm }, { "LIB", Imm },
+	{ "IX", Imp }, { "DX", Imp }, { "IY", Imp }, { "DY", Imp },
+	{ "MVW", Imp }, { "EXW", Imp }, { "MVB", Imp }, { "EXB", Imp },
+	{ "ADN", Imp }, { "SBN", Imp }, { "ADW", Imp }, { "SBW", Imp },
 
-	{ "LIDP",	ImmW}, { "LIDL",	Imm }, { "LIP",		Imm	}, { "LIQ",		Imm },
-	{ "ADB",	Imp	}, { "SBB",		Imp }, { "LIDP",	ImmW}, { "LIDL",	Imm },
-	{ "MVWD",	Imp	}, { "EXWD",	Imp }, { "MVBD",	Imp	}, { "EXBD",	Imp },
-	{ "SRW",	Imp	}, { "SLW",		Imp }, { "FILM",	Imp	}, { "FILD",	Imp },
+	{ "LIDP", ImmW }, { "LIDL", Imm }, { "LIP", Imm }, { "LIQ", Imm },
+	{ "ADB", Imp }, { "SBB", Imp }, { "LIDP", ImmW }, { "LIDL", Imm },
+	{ "MVWD", Imp }, { "EXWD", Imp }, { "MVBD", Imp }, { "EXBD", Imp },
+	{ "SRW", Imp }, { "SLW", Imp }, { "FILM", Imp }, { "FILD", Imp },
 
-	{ "LDP",	Imp	}, { "LPQ",		Imp }, { "LPR",		Imp	}, { 0,			Ill },
-	{ "IXL",	Imp	}, { "DXL",		Imp }, { "IYS",		Imp	}, { "DYS",		Imp },
-	{ "JRNZP",	RelP}, { "JRNZM",	RelM}, { "JRNCP",	RelP}, { "JRNCM",	RelM},
-	{ "JRP",	RelP}, { "JRM",		RelM}, { 0,			Ill	}, { "LOOP",	RelM},
+	{ "LDP", Imp }, { "LPQ", Imp }, { "LPR", Imp }, { 0, Ill },
+	{ "IXL", Imp }, { "DXL", Imp }, { "IYS", Imp }, { "DYS", Imp },
+	{ "JRNZP", RelP }, { "JRNZM", RelM }, { "JRNCP", RelP }, { "JRNCM", RelM },
+	{ "JRP", RelP }, { "JRM", RelM }, { 0, Ill }, { "LOOP", RelM },
 
-	{ "STP",	Imp	}, { "STQ",		Imp }, { "STR",		Imp	}, { 0,			Ill },
-	{ "PUSH",	Imp	}, { "DATA",	Imp }, { 0,			Ill	}, { "RTN",		Imp },
-	{ "JRZP",	RelP}, { "JRZM",	RelM}, { "JRCP",	RelP}, { "JRCM",	RelM},
-	{ 0,		Ill	}, { 0,			Ill }, { 0,			Ill	}, { 0,			Ill },
+	{ "STP", Imp }, { "STQ", Imp }, { "STR", Imp }, { 0, Ill },
+	{ "PUSH", Imp }, { "DATA", Imp }, { 0, Ill }, { "RTN", Imp },
+	{ "JRZP", RelP }, { "JRZM", RelM }, { "JRCP", RelP }, { "JRCM", RelM },
+	{ 0, Ill }, { 0, Ill }, { 0, Ill }, { 0, Ill },
 
-	{ "INCI",	Imp	}, { "DECI",	Imp }, { "INCA",	Imp	}, { "DECA",	Imp },
-	{ "ADM",	Imp	}, { "SBM",		Imp }, { "ANMA",	Imp	}, { "ORMA",	Imp },
-	{ "INCK",	Imp	}, { "DECK",	Imp }, { "INCV",	Imp	}, { "DECV",	Imp },
-	{ "INA",	Imp	}, { "NOPW",	Imp }, { "WAIT",	Imm	}, { "IPXL"/*CDN, lxn*/,			Imp },
+	{ "INCI", Imp }, { "DECI", Imp }, { "INCA", Imp }, { "DECA", Imp },
+	{ "ADM", Imp }, { "SBM", Imp }, { "ANMA", Imp }, { "ORMA", Imp },
+	{ "INCK", Imp }, { "DECK", Imp }, { "INCV", Imp }, { "DECV", Imp },
+	{ "INA", Imp }, { "NOPW", Imp }, { "WAIT", Imm }, { "IPXL" /*CDN, lxn*/, Imp },
 
-	{ "INCP",	Imp	}, { "DECP",	Imp }, { "STD",		Imp	}, { "MVDM",	Imp },
-	{ "READM",/*mvmp*/	Imp	}, { "MVMD",	Imp }, { "READ"/*ldpc*/,	Imp	}, { "LDD",		Imp },
-	{ "SWP",	Imp	}, { "LDM",		Imp }, { "SL",		Imp	}, { "POP",		Imp },
-	{ 0,		Ill	}, { "OUTA",	Imp }, { 0,			Ill	}, { "OUTF",	Imp },
+	{ "INCP", Imp }, { "DECP", Imp }, { "STD", Imp }, { "MVDM", Imp },
+	{ "READM", /*mvmp*/ Imp }, { "MVMD", Imp }, { "READ" /*ldpc*/, Imp }, { "LDD", Imp },
+	{ "SWP", Imp }, { "LDM", Imp }, { "SL", Imp }, { "POP", Imp },
+	{ 0, Ill }, { "OUTA", Imp }, { 0, Ill }, { "OUTF", Imp },
 
-	{ "ANIM",	Imm	}, { "ORIM",	Imm }, { "TSIM",	Imm	}, { "CPIM",	Imm },
-	{ "ANIA",	Imm	}, { "ORIA",	Imm }, { "TSIA",	Imm	}, { "CPIA",	Imm },
-	{ 0,		Ill	}, { "ETC",		Etc }, { 0,			Ill	}, { "TEST",	Imm },
-	{ 0,		Ill	}, { 0,			Ill }, { 0,			Ill	}, { "IPXH"/*CDN,lxp*/,	Imp },
+	{ "ANIM", Imm }, { "ORIM", Imm }, { "TSIM", Imm }, { "CPIM", Imm },
+	{ "ANIA", Imm }, { "ORIA", Imm }, { "TSIA", Imm }, { "CPIA", Imm },
+	{ 0, Ill }, { "ETC", Etc }, { 0, Ill }, { "TEST", Imm },
+	{ 0, Ill }, { 0, Ill }, { 0, Ill }, { "IPXH" /*CDN,lxp*/, Imp },
 
-	{ "ADIM",	Imm	}, { "SBIM",	Imm }, { 0,			Ill	}, { 0,			Ill },
-	{ "ADIA",	Imm	}, { "SBIA",	Imm }, { 0,			Ill	}, { 0,			Ill },
-	{ "CALL",	Abs	}, { "JP",		Abs }, { "PTC",		Ptc	}, { 0,			Ill },
-	{ "JPNZ",	Abs	}, { "JPNC",	Abs }, { "JPZ",		Abs	}, { "JPC",		Abs },
+	{ "ADIM", Imm }, { "SBIM", Imm }, { 0, Ill }, { 0, Ill },
+	{ "ADIA", Imm }, { "SBIA", Imm }, { 0, Ill }, { 0, Ill },
+	{ "CALL", Abs }, { "JP", Abs }, { "PTC", Ptc }, { 0, Ill },
+	{ "JPNZ", Abs }, { "JPNC", Abs }, { "JPZ", Abs }, { "JPC", Abs },
 
+	{ "LP", Lp }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 },
+	{ 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 },
 
-	{ "LP",	Lp	}, { 0 }, { 0 }, { 0 },  { 0 }, { 0 }, { 0 }, { 0 },
-	{ 0 }, { 0 }, { 0 }, { 0 },  { 0 }, { 0 }, { 0 }, { 0 },
+	{ 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 },
+	{ 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 },
 
-	{ 0 }, { 0 }, { 0 }, { 0 },  { 0 }, { 0 }, { 0 }, { 0 },
-	{ 0 }, { 0 }, { 0 }, { 0 },  { 0 }, { 0 }, { 0 }, { 0 },
+	{ 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 },
+	{ 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 },
 
-	{ 0 }, { 0 }, { 0 }, { 0 },  { 0 }, { 0 }, { 0 }, { 0 },
-	{ 0 }, { 0 }, { 0 }, { 0 },  { 0 }, { 0 }, { 0 }, { 0 },
+	{ 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 },
+	{ 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 },
 
-	{ 0 }, { 0 }, { 0 }, { 0 },  { 0 }, { 0 }, { 0 }, { 0 },
-	{ 0 }, { 0 }, { 0 }, { 0 },  { 0 }, { 0 }, { 0 }, { 0 },
+	{ "INCJ", Imp }, { "DECJ", Imp }, { "INCB", Imp }, { "DECB", Imp },
+	{ "ACDM", Imp }, { "SBCM", Imp }, { 0, Ill }, { "CPMA", Imp },
+	{ "INCL", Imp }, { "DECL", Imp }, { "INCW", Imp }, { "DECW", Imp },
+	{ "INB", Imp }, { 0, Ill }, { "NOPT", Imp }, { 0, Ill },
 
-	{ "INCJ",	Imp	}, { "DECJ",	Imp }, { "INCB",	Imp	}, { "DECB",	Imp },
-	{ "ACDM",	Imp	}, { "SBCM",	Imp }, { 0,			Ill	}, { "CPMA",	Imp },
-	{ "INCL",	Imp	}, { "DECL",	Imp }, { "INCW",	Imp	}, { "DECW",	Imp },
-	{ "INB",	Imp	}, { 0,			Ill }, { "NOPT",	Imp	}, { 0,			Ill },
+	{ "SC", Imp }, { "RC", Imp }, { "SR", Imp }, { 0, Ill },
+	{ "ANID", Imm }, { "ORID", Imm }, { "TSID", Imm }, { 0, Ill },
+	{ "LEAVE", Imp }, { 0, Ill }, { "EXAB", Imp }, { "EXAM", Imp },
+	{ 0, Ill }, { "OUTB", Imp }, { 0, Ill }, { "OUTC", Imp },
 
-	{ "SC",		Imp	}, { "RC",		Imp }, { "SR",		Imp	}, { 0,			Ill },
-	{ "ANID",	Imm	}, { "ORID",	Imm }, { "TSID",	Imm	}, { 0,			Ill },
-	{ "LEAVE",	Imp	}, { 0,			Ill }, { "EXAB",	Imp	}, { "EXAM",	Imp },
-	{ 0,		Ill	}, { "OUTB",	Imp }, { 0,			Ill	}, { "OUTC",	Imp },
+	{ "CAL", Imp }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 },
+	{ 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 },
 
-	{ "CAL", Imp }, { 0 }, { 0 }, { 0 },  { 0 }, { 0 }, { 0 }, { 0 },
-	{ 0 }, { 0 }, { 0 }, { 0 },  { 0 }, { 0 }, { 0 }, { 0 },
-
-	{ 0 }, { 0 }, { 0 }, { 0 },  { 0 }, { 0 }, { 0 }, { 0 },
-	{ 0 }, { 0 }, { 0 }, { 0 },  { 0 }, { 0 }, { 0 }, { 0 },
+	{ 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 },
+	{ 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 },
 };
 
-unsigned sc61860_dasm(char *dst, unsigned oldpc)
+unsigned sc61860_dasm(char* dst, unsigned oldpc)
 {
-	int pc=oldpc;
-	int oper=PEEK_OP(pc++);
+	int pc = oldpc;
+	int oper = PEEK_OP(pc++);
 	int t;
 	UINT16 adr;
 
-	switch(oper&0xc0) {
-	case 0x80:
-		sprintf(dst,"%-6s%.2x",table[oper&0x80].mnemonic, oper&0x3f);
+	switch (oper & 0xc0) {
+	case 0x80 :
+		sprintf(dst, "%-6s%.2x", table[oper & 0x80].mnemonic, oper & 0x3f);
 		break;
-	default:
-		switch(oper&0xe0) {
-		case 0xe0:
-			sprintf(dst,"%-6s%.4x",table[oper&0xe0].mnemonic,
-					PEEK_OP(pc++)|((oper&0x1f)<<8));
+	default :
+		switch (oper & 0xe0) {
+		case 0xe0 :
+			sprintf(dst, "%-6s%.4x", table[oper & 0xe0].mnemonic,
+				PEEK_OP(pc++) | ((oper & 0x1f) << 8));
 			break;
-		default:
+		default :
 			switch (table[oper].adr) {
-			case Ill: sprintf(dst,"?%.2x",oper);break;
-			case Imp: sprintf(dst,"%s",table[oper].mnemonic); break;
-			case Imm: sprintf(dst,"%-6s%.2x",table[oper].mnemonic, PEEK_OP(pc++)); break;
-			case ImmW:
-				adr=(PEEK_OP(pc)<<8)|PEEK_OP(pc+1);pc+=2;
-				sprintf(dst,"%-6s%.4x",table[oper].mnemonic, adr);
+			case Ill : sprintf(dst, "?%.2x", oper); break;
+			case Imp : sprintf(dst, "%s", table[oper].mnemonic); break;
+			case Imm : sprintf(dst, "%-6s%.2x", table[oper].mnemonic, PEEK_OP(pc++)); break;
+			case ImmW :
+				adr = (PEEK_OP(pc) << 8) | PEEK_OP(pc + 1); pc += 2;
+				sprintf(dst, "%-6s%.4x", table[oper].mnemonic, adr);
 				break;
-			case Abs:
-				adr=(PEEK_OP(pc)<<8)|PEEK_OP(pc+1);pc+=2;
-				sprintf(dst,"%-6s%.4x",table[oper].mnemonic, adr);
+			case Abs :
+				adr = (PEEK_OP(pc) << 8) | PEEK_OP(pc + 1); pc += 2;
+				sprintf(dst, "%-6s%.4x", table[oper].mnemonic, adr);
 				break;
-			case RelM:
-				adr=pc-PEEK_OP(pc);
+			case RelM :
+				adr = pc - PEEK_OP(pc);
 				pc++;
-				sprintf(dst,"%-6s%.4x",table[oper].mnemonic, adr&0xffff);
+				sprintf(dst, "%-6s%.4x", table[oper].mnemonic, adr & 0xffff);
 				break;
-			case RelP:
-				adr=pc+PEEK_OP(pc);
+			case RelP :
+				adr = pc + PEEK_OP(pc);
 				pc++;
-				sprintf(dst,"%-6s%.4x",table[oper].mnemonic, adr&0xffff);
+				sprintf(dst, "%-6s%.4x", table[oper].mnemonic, adr & 0xffff);
 				break;
-			case Ptc:
-				t=PEEK_OP(pc++);
-				adr=(PEEK_OP(pc)<<8)|PEEK_OP(pc+1);pc+=2;
-				sprintf(dst,"%-6s%.2x,%.4x",table[oper].mnemonic,t, adr);
+			case Ptc :
+				t = PEEK_OP(pc++);
+				adr = (PEEK_OP(pc) << 8) | PEEK_OP(pc + 1); pc += 2;
+				sprintf(dst, "%-6s%.2x,%.4x", table[oper].mnemonic, t, adr);
 				break;
-			case Etc:
-				sprintf(dst,"%-6s",table[oper].mnemonic);
+			case Etc :
+				sprintf(dst, "%-6s", table[oper].mnemonic);
 				/* H imm, abs */
 				/* abs */
 				break;
-			case Cal: case Lp: break;
+			case Cal : case Lp : break;
 			}
 			break;
 		}
 		break;
 	}
-	return pc-oldpc;
+	return pc - oldpc;
 }
-#endif	/* MAME_DEBUG */
-
+#endif  /* MAME_DEBUG */
 

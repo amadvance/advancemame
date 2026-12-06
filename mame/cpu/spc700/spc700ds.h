@@ -15,7 +15,7 @@ unsigned int spc700_read_8_disassembler(unsigned int address);
 
 #include "cpuintrf.h"
 
-#define spc700_read_8_disassembler(addr)				program_read_byte_8(addr)
-
+#define spc700_read_8_disassembler(addr) program_read_byte_8(addr)
 
 #endif /* HEADER__SPC700DS */
+

@@ -4,10 +4,11 @@
  * The Game Room Lethal Justice hardware
  */
 
-READ16_HANDLER( lethalj_gun_r );
+READ16_HANDLER(lethalj_gun_r);
 
-VIDEO_START( lethalj );
+VIDEO_START(lethalj);
 
-WRITE16_HANDLER( lethalj_blitter_w );
+WRITE16_HANDLER(lethalj_blitter_w);
 
-VIDEO_UPDATE( lethalj );
+VIDEO_UPDATE(lethalj);
+

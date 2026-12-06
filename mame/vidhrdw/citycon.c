@@ -6,17 +6,14 @@
 
 #include "driver.h"
 
-
-
-UINT8 *citycon_videoram;
-UINT8 *citycon_linecolor;
-UINT8 *citycon_scroll;
+UINT8* citycon_videoram;
+UINT8* citycon_linecolor;
+UINT8* citycon_scroll;
 
 static int bg_image;
-static tilemap *bg_tilemap,*fg_tilemap;
+static tilemap* bg_tilemap, * fg_tilemap;
 
-
-static UINT32 citycon_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
+static UINT32 citycon_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	/* logical (col,row) -> memory offset */
 	return (col & 0x1f) + ((row & 0x1f) << 5) + ((col & 0x60) << 5);
@@ -25,65 +22,57 @@ static UINT32 citycon_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows
 static void get_fg_tile_info(int tile_index)
 {
 	SET_TILE_INFO(
-			0,
-			citycon_videoram[tile_index],
-			(tile_index & 0x03e0) >> 5,	/* color depends on scanline only */
-			0);
+		0,
+		citycon_videoram[tile_index],
+		(tile_index & 0x03e0) >> 5, /* color depends on scanline only */
+		0);
 }
 
 static void get_bg_tile_info(int tile_index)
 {
-	UINT8 *rom = memory_region(REGION_GFX4);
+	UINT8* rom = memory_region(REGION_GFX4);
 	int code = rom[0x1000 * bg_image + tile_index];
 	SET_TILE_INFO(
-			3 + bg_image,
-			code,
-			rom[0xc000 + 0x100 * bg_image + code],
-			0);
+		3 + bg_image,
+		code,
+		rom[0xc000 + 0x100 * bg_image + code],
+		0);
 }
-
-
 
 /**
  * Start the video hardware emulation.
  */
-VIDEO_START( citycon )
+VIDEO_START(citycon)
 {
-	fg_tilemap = tilemap_create(get_fg_tile_info,citycon_scan,TILEMAP_TRANSPARENT,8,8,128,32);
-	bg_tilemap = tilemap_create(get_bg_tile_info,citycon_scan,TILEMAP_OPAQUE,     8,8,128,32);
+	fg_tilemap = tilemap_create(get_fg_tile_info, citycon_scan, TILEMAP_TRANSPARENT, 8, 8, 128, 32);
+	bg_tilemap = tilemap_create(get_bg_tile_info, citycon_scan, TILEMAP_OPAQUE, 8, 8, 128, 32);
 
 	if (!fg_tilemap || !bg_tilemap)
 		return 1;
 
-	tilemap_set_transparent_pen(fg_tilemap,0);
-	tilemap_set_scroll_rows(fg_tilemap,32);
+	tilemap_set_transparent_pen(fg_tilemap, 0);
+	tilemap_set_scroll_rows(fg_tilemap, 32);
 
 	return 0;
 }
 
-
-
-WRITE8_HANDLER( citycon_videoram_w )
+WRITE8_HANDLER(citycon_videoram_w)
 {
-	if (citycon_videoram[offset] != data)
-	{
+	if (citycon_videoram[offset] != data) {
 		citycon_videoram[offset] = data;
-		tilemap_mark_tile_dirty(fg_tilemap,offset);
+		tilemap_mark_tile_dirty(fg_tilemap, offset);
 	}
 }
 
-
-WRITE8_HANDLER( citycon_linecolor_w )
+WRITE8_HANDLER(citycon_linecolor_w)
 {
 	citycon_linecolor[offset] = data;
 }
 
-
-WRITE8_HANDLER( citycon_background_w )
+WRITE8_HANDLER(citycon_background_w)
 {
 	/* bits 4-7 control the background image */
-	if (bg_image != (data >> 4))
-	{
+	if (bg_image != (data >> 4)) {
 		bg_image = (data >> 4);
 		tilemap_mark_all_tiles_dirty(bg_tilemap);
 	}
@@ -95,80 +84,72 @@ WRITE8_HANDLER( citycon_background_w )
 	/* bits 1-3 are unknown */
 }
 
-
-
 /**
  * Draw the game screen in the given mame_bitmap.
  * Do NOT call osd_update_display() from this function, it will be called by
  * the main emulation engine.
  */
-static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
+static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int offs;
 
-	for (offs = spriteram_size-4;offs >= 0;offs -= 4)
-	{
-		int sx,sy,flipx;
-
+	for (offs = spriteram_size - 4; offs >= 0; offs -= 4) {
+		int sx, sy, flipx;
 
 		sx = spriteram[offs + 3];
 		sy = 239 - spriteram[offs];
 		flipx = ~spriteram[offs + 2] & 0x10;
-		if (flip_screen)
-		{
+		if (flip_screen) {
 			sx = 240 - sx;
 			sy = 238 - sy;
 			flipx = !flipx;
 		}
 
-		drawgfx(bitmap,Machine->gfx[spriteram[offs + 1] & 0x80 ? 2 : 1],
-				spriteram[offs + 1] & 0x7f,
-				spriteram[offs + 2] & 0x0f,
-				flipx,flip_screen,
-				sx,sy,
-				cliprect,TRANSPARENCY_PEN,0);
+		drawgfx(bitmap, Machine->gfx[spriteram[offs + 1] & 0x80 ? 2 : 1],
+			spriteram[offs + 1] & 0x7f,
+			spriteram[offs + 2] & 0x0f,
+			flipx, flip_screen,
+			sx, sy,
+			cliprect, TRANSPARENCY_PEN, 0);
 	}
 }
 
-
-INLINE void changecolor_RRRRGGGGBBBBxxxx(int color,int indx)
+INLINE void changecolor_RRRRGGGGBBBBxxxx(int color, int indx)
 {
-	int r,g,b;
-	int data = paletteram[2*indx | 1] | (paletteram[2*indx] << 8);
+	int r, g, b;
+	int data = paletteram[2 * indx | 1] | (paletteram[2 * indx] << 8);
 
 	r = (data >> 12) & 0x0f;
-	g = (data >>  8) & 0x0f;
-	b = (data >>  4) & 0x0f;
+	g = (data >> 8) & 0x0f;
+	b = (data >> 4) & 0x0f;
 
 	r = (r << 4) | r;
 	g = (g << 4) | g;
 	b = (b << 4) | b;
 
-	palette_set_color(color,r,g,b);
+	palette_set_color(color, r, g, b);
 }
 
-VIDEO_UPDATE( citycon )
+VIDEO_UPDATE(citycon)
 {
-	int offs,scroll;
-
+	int offs, scroll;
 
 	/* Update the virtual palette to support text color code changing on every scanline. */
-	for (offs = 0;offs < 256;offs++)
-	{
+	for (offs = 0; offs < 256; offs++) {
 		int indx = citycon_linecolor[offs];
 		int i;
 
-		for (i = 0;i < 4;i++)
-			changecolor_RRRRGGGGBBBBxxxx(640 + 4*offs + i,512 + 4*indx + i);
+		for (i = 0; i < 4; i++)
+			changecolor_RRRRGGGGBBBBxxxx(640 + 4 * offs + i, 512 + 4 * indx + i);
 	}
 
+	scroll = citycon_scroll[0] * 256 + citycon_scroll[1];
+	tilemap_set_scrollx(bg_tilemap, 0, scroll >> 1);
+	for (offs = 6; offs < 32; offs++)
+		tilemap_set_scrollx(fg_tilemap, offs, scroll);
 
-	scroll = citycon_scroll[0]*256 + citycon_scroll[1];
-	tilemap_set_scrollx(bg_tilemap,0,scroll >> 1);
-	for (offs = 6;offs < 32;offs++)
-		tilemap_set_scrollx(fg_tilemap,offs,scroll);
-
-	tilemap_draw(bitmap,cliprect,bg_tilemap,0,0);
-	tilemap_draw(bitmap,cliprect,fg_tilemap,0,0);
-	draw_sprites(bitmap,cliprect);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
+	tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
+	draw_sprites(bitmap, cliprect);
 }
+

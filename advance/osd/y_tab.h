@@ -56,9 +56,6 @@ enum yytokentype {
 #define STRING 268
 #define TEXT 269
 
-
-
-
 #if !defined (YYSTYPE) && !defined (YYSTYPE_IS_DECLARED)
 
 typedef union YYSTYPE {
@@ -70,7 +67,7 @@ typedef union YYSTYPE {
 } YYSTYPE;
 /* Line 1248 of yacc.c.  */
 
-#define yystype YYSTYPE  /* obsolescent; will be withdrawn */
+#define yystype YYSTYPE /* obsolescent; will be withdrawn */
 #define YYSTYPE_IS_DECLARED 1
 #define YYSTYPE_IS_TRIVIAL 1
 #endif

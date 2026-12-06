@@ -99,20 +99,16 @@
 #include "streams.h"
 #include "upd7759.h"
 
-
-#define DEBUG_STATES	(0)
-#define DEBUG_METHOD	printf
-
-
+#define DEBUG_STATES (0)
+#define DEBUG_METHOD printf
 
 /* step value fractional bits */
-#define FRAC_BITS		20
-#define FRAC_ONE		(1 << FRAC_BITS)
-#define FRAC_MASK		(FRAC_ONE - 1)
+#define FRAC_BITS 20
+#define FRAC_ONE (1 << FRAC_BITS)
+#define FRAC_MASK (FRAC_ONE - 1)
 
 /* chip states */
-enum
-{
+enum {
 	STATE_IDLE,
 	STATE_DROP_DRQ,
 	STATE_START,
@@ -128,78 +124,71 @@ enum
 	STATE_NIBBLE_LSN
 };
 
-
-
-struct upd7759_chip
-{
-	sound_stream *channel;					/* stream channel for playback */
+struct upd7759_chip {
+	sound_stream* channel; /* stream channel for playback */
 
 	/* internal clock to Machine->sample_rate mapping */
-	UINT32		pos;						/* current output sample position */
-	UINT32		step;						/* step value per output sample */
-	double		clock_period;				/* clock period in seconds */
-	mame_timer *timer;						/* timer */
+	UINT32 pos; /* current output sample position */
+	UINT32 step; /* step value per output sample */
+	double clock_period; /* clock period in seconds */
+	mame_timer* timer; /* timer */
 
 	/* I/O lines */
-	UINT8		fifo_in;					/* last data written to the sound chip */
-	UINT8		reset;						/* current state of the RESET line */
-	UINT8		start;						/* current state of the START line */
-	UINT8		drq;						/* current state of the DRQ line */
-	void (*drqcallback)(int param);			/* drq callback */
+	UINT8 fifo_in; /* last data written to the sound chip */
+	UINT8 reset; /* current state of the RESET line */
+	UINT8 start; /* current state of the START line */
+	UINT8 drq; /* current state of the DRQ line */
+	void (*drqcallback)(int param); /* drq callback */
 
 	/* internal state machine */
-	int			state;						/* current overall chip state */
-	int			clocks_left;				/* number of clocks left in this state */
-	int			nibbles_left;				/* number of ADPCM nibbles left to process */
-	int			repeat_count;				/* number of repeats remaining in current repeat block */
-	int			post_drq_state;				/* state we will be in after the DRQ line is dropped */
-	int			post_drq_clocks;			/* clocks that will be left after the DRQ line is dropped */
-	UINT8		req_sample;					/* requested sample number */
-	UINT8		last_sample;				/* last sample number available */
-	UINT8		block_header;				/* header byte */
-	UINT8		sample_rate;				/* number of UPD clocks per ADPCM nibble */
-	UINT8		first_valid_header;			/* did we get our first valid header yet? */
-	UINT32		offset;						/* current ROM offset */
-	UINT8		sample_offset_shift;
-	UINT32		repeat_offset;				/* current ROM repeat offset */
+	int state; /* current overall chip state */
+	int clocks_left; /* number of clocks left in this state */
+	int nibbles_left; /* number of ADPCM nibbles left to process */
+	int repeat_count; /* number of repeats remaining in current repeat block */
+	int post_drq_state; /* state we will be in after the DRQ line is dropped */
+	int post_drq_clocks; /* clocks that will be left after the DRQ line is dropped */
+	UINT8 req_sample; /* requested sample number */
+	UINT8 last_sample; /* last sample number available */
+	UINT8 block_header; /* header byte */
+	UINT8 sample_rate; /* number of UPD clocks per ADPCM nibble */
+	UINT8 first_valid_header; /* did we get our first valid header yet? */
+	UINT32 offset; /* current ROM offset */
+	UINT8 sample_offset_shift;
+	UINT32 repeat_offset; /* current ROM repeat offset */
 
 	/* ADPCM processing */
-	INT8		adpcm_state;				/* ADPCM state index */
-	UINT8		adpcm_data;					/* current byte of ADPCM data */
-	INT16		sample;						/* current sample value */
+	INT8 adpcm_state; /* ADPCM state index */
+	UINT8 adpcm_data; /* current byte of ADPCM data */
+	INT16 sample; /* current sample value */
 
 	/* ROM access */
-	UINT8 *		rom;						/* pointer to ROM data or NULL for slave mode */
-	UINT8 *		rombase;					/* pointer to ROM data or NULL for slave mode */
+	UINT8* rom; /* pointer to ROM data or NULL for slave mode */
+	UINT8* rombase; /* pointer to ROM data or NULL for slave mode */
 };
-
-
 
 const static int upd7759_step[16][16] =
 {
-	{ 0,  0,  1,  2,  3,   5,   7,  10,  0,   0,  -1,  -2,  -3,   -5,   -7,  -10 },
-	{ 0,  1,  2,  3,  4,   6,   8,  13,  0,  -1,  -2,  -3,  -4,   -6,   -8,  -13 },
-	{ 0,  1,  2,  4,  5,   7,  10,  15,  0,  -1,  -2,  -4,  -5,   -7,  -10,  -15 },
-	{ 0,  1,  3,  4,  6,   9,  13,  19,  0,  -1,  -3,  -4,  -6,   -9,  -13,  -19 },
-	{ 0,  2,  3,  5,  8,  11,  15,  23,  0,  -2,  -3,  -5,  -8,  -11,  -15,  -23 },
-	{ 0,  2,  4,  7, 10,  14,  19,  29,  0,  -2,  -4,  -7, -10,  -14,  -19,  -29 },
-	{ 0,  3,  5,  8, 12,  16,  22,  33,  0,  -3,  -5,  -8, -12,  -16,  -22,  -33 },
-	{ 1,  4,  7, 10, 15,  20,  29,  43, -1,  -4,  -7, -10, -15,  -20,  -29,  -43 },
-	{ 1,  4,  8, 13, 18,  25,  35,  53, -1,  -4,  -8, -13, -18,  -25,  -35,  -53 },
-	{ 1,  6, 10, 16, 22,  31,  43,  64, -1,  -6, -10, -16, -22,  -31,  -43,  -64 },
-	{ 2,  7, 12, 19, 27,  37,  51,  76, -2,  -7, -12, -19, -27,  -37,  -51,  -76 },
-	{ 2,  9, 16, 24, 34,  46,  64,  96, -2,  -9, -16, -24, -34,  -46,  -64,  -96 },
-	{ 3, 11, 19, 29, 41,  57,  79, 117, -3, -11, -19, -29, -41,  -57,  -79, -117 },
-	{ 4, 13, 24, 36, 50,  69,  96, 143, -4, -13, -24, -36, -50,  -69,  -96, -143 },
-	{ 4, 16, 29, 44, 62,  85, 118, 175, -4, -16, -29, -44, -62,  -85, -118, -175 },
+	{ 0, 0, 1, 2, 3, 5, 7, 10, 0, 0, -1, -2, -3, -5, -7, -10 },
+	{ 0, 1, 2, 3, 4, 6, 8, 13, 0, -1, -2, -3, -4, -6, -8, -13 },
+	{ 0, 1, 2, 4, 5, 7, 10, 15, 0, -1, -2, -4, -5, -7, -10, -15 },
+	{ 0, 1, 3, 4, 6, 9, 13, 19, 0, -1, -3, -4, -6, -9, -13, -19 },
+	{ 0, 2, 3, 5, 8, 11, 15, 23, 0, -2, -3, -5, -8, -11, -15, -23 },
+	{ 0, 2, 4, 7, 10, 14, 19, 29, 0, -2, -4, -7, -10, -14, -19, -29 },
+	{ 0, 3, 5, 8, 12, 16, 22, 33, 0, -3, -5, -8, -12, -16, -22, -33 },
+	{ 1, 4, 7, 10, 15, 20, 29, 43, -1, -4, -7, -10, -15, -20, -29, -43 },
+	{ 1, 4, 8, 13, 18, 25, 35, 53, -1, -4, -8, -13, -18, -25, -35, -53 },
+	{ 1, 6, 10, 16, 22, 31, 43, 64, -1, -6, -10, -16, -22, -31, -43, -64 },
+	{ 2, 7, 12, 19, 27, 37, 51, 76, -2, -7, -12, -19, -27, -37, -51, -76 },
+	{ 2, 9, 16, 24, 34, 46, 64, 96, -2, -9, -16, -24, -34, -46, -64, -96 },
+	{ 3, 11, 19, 29, 41, 57, 79, 117, -3, -11, -19, -29, -41, -57, -79, -117 },
+	{ 4, 13, 24, 36, 50, 69, 96, 143, -4, -13, -24, -36, -50, -69, -96, -143 },
+	{ 4, 16, 29, 44, 62, 85, 118, 175, -4, -16, -29, -44, -62, -85, -118, -175 },
 	{ 6, 20, 36, 54, 76, 104, 144, 214, -6, -20, -36, -54, -76, -104, -144, -214 },
 };
 
 const static int upd7759_state[16] = { -1, -1, 0, 0, 1, 2, 2, 3, -1, -1, 0, 0, 1, 2, 2, 3 };
 
-
-
-INLINE void update_adpcm(struct upd7759_chip *chip, int data)
+INLINE void update_adpcm(struct upd7759_chip* chip, int data)
 {
 	/* update the sample and the state */
 	chip->sample += upd7759_step[chip->adpcm_state][data];
@@ -212,31 +201,28 @@ INLINE void update_adpcm(struct upd7759_chip *chip, int data)
 		chip->adpcm_state = 15;
 }
 
-
-
-static void advance_state(struct upd7759_chip *chip)
+static void advance_state(struct upd7759_chip* chip)
 {
-	switch (chip->state)
-	{
-		/* Idle state: we stick around here while there's nothing to do */
-		case STATE_IDLE:
-			chip->clocks_left = 4;
-			break;
+	switch (chip->state) {
+	/* Idle state: we stick around here while there's nothing to do */
+	case STATE_IDLE :
+		chip->clocks_left = 4;
+		break;
 
-		/* drop DRQ state: update to the intended state */
-		case STATE_DROP_DRQ:
-			chip->drq = 0;
+	/* drop DRQ state: update to the intended state */
+	case STATE_DROP_DRQ :
+		chip->drq = 0;
 
-			chip->clocks_left = chip->post_drq_clocks;
-			chip->state = chip->post_drq_state;
-			break;
+		chip->clocks_left = chip->post_drq_clocks;
+		chip->state = chip->post_drq_state;
+		break;
 
-		/* Start state: we begin here as soon as a sample is triggered */
-		case STATE_START:
-			chip->req_sample = chip->rom ? chip->fifo_in : 0x10;
-			if (DEBUG_STATES) DEBUG_METHOD("UPD7759: req_sample = %02X\n", chip->req_sample);
+	/* Start state: we begin here as soon as a sample is triggered */
+	case STATE_START :
+		chip->req_sample = chip->rom ? chip->fifo_in : 0x10;
+		if (DEBUG_STATES) DEBUG_METHOD("UPD7759: req_sample = %02X\n", chip->req_sample);
 
-			/*
+		/*
 			 * 35+ cycles after we get here, the /DRQ goes low
 			 *     (first byte (number of samples in ROM) should be sent in response)
 			 *
@@ -245,173 +231,170 @@ static void advance_state(struct upd7759_chip *chip)
 			 * or just-finished-playing-previous-sample) this number can range from 35 up to ~24000).
 			 * It also varies slightly from test to test, but not much - a few cycles at most.)
 			 */
-			chip->clocks_left = 70;	/* 35 - breaks cotton */
-			chip->state = STATE_FIRST_REQ;
+		chip->clocks_left = 70; /* 35 - breaks cotton */
+		chip->state = STATE_FIRST_REQ;
+		break;
+
+	/* First request state: issue a request for the first byte */
+	/* The expected response will be the index of the last sample */
+	case STATE_FIRST_REQ :
+		if (DEBUG_STATES) DEBUG_METHOD("UPD7759: first data request\n");
+		chip->drq = 1;
+
+		/* 44 cycles later, we will latch this value and request another byte */
+		chip->clocks_left = 44;
+		chip->state = STATE_LAST_SAMPLE;
+		break;
+
+	/* Last sample state: latch the last sample value and issue a request for the second byte */
+	/* The second byte read will be just a dummy */
+	case STATE_LAST_SAMPLE :
+		chip->last_sample = chip->rom ? chip->rom[0] : chip->fifo_in;
+		if (DEBUG_STATES) DEBUG_METHOD("UPD7759: last_sample = %02X, requesting dummy 1\n", chip->last_sample);
+		chip->drq = 1;
+
+		/* 28 cycles later, we will latch this value and request another byte */
+		chip->clocks_left = 28; /* 28 - breaks cotton */
+		chip->state = (chip->req_sample > chip->last_sample) ? STATE_IDLE : STATE_DUMMY1;
+		break;
+
+	/* First dummy state: ignore any data here and issue a request for the third byte */
+	/* The expected response will be the MSB of the sample address */
+	case STATE_DUMMY1 :
+		if (DEBUG_STATES) DEBUG_METHOD("UPD7759: dummy1, requesting offset_hi\n");
+		chip->drq = 1;
+
+		/* 32 cycles later, we will latch this value and request another byte */
+		chip->clocks_left = 32;
+		chip->state = STATE_ADDR_MSB;
+		break;
+
+	/* Address MSB state: latch the MSB of the sample address and issue a request for the fourth byte */
+	/* The expected response will be the LSB of the sample address */
+	case STATE_ADDR_MSB :
+		chip->offset = (chip->rom ? chip->rom[chip->req_sample * 2 + 5] : chip->fifo_in) << (8 + chip->sample_offset_shift);
+		if (DEBUG_STATES) DEBUG_METHOD("UPD7759: offset_hi = %02X, requesting offset_lo\n", chip->offset >> (8 + chip->sample_offset_shift));
+		chip->drq = 1;
+
+		/* 44 cycles later, we will latch this value and request another byte */
+		chip->clocks_left = 44;
+		chip->state = STATE_ADDR_LSB;
+		break;
+
+	/* Address LSB state: latch the LSB of the sample address and issue a request for the fifth byte */
+	/* The expected response will be just a dummy */
+	case STATE_ADDR_LSB :
+		chip->offset |= (chip->rom ? chip->rom[chip->req_sample * 2 + 6] : chip->fifo_in) << chip->sample_offset_shift;
+		if (DEBUG_STATES) DEBUG_METHOD("UPD7759: offset_lo = %02X, requesting dummy 2\n", (chip->offset >> chip->sample_offset_shift) & 0xff);
+		chip->drq = 1;
+
+		/* 36 cycles later, we will latch this value and request another byte */
+		chip->clocks_left = 36;
+		chip->state = STATE_DUMMY2;
+		break;
+
+	/* Second dummy state: ignore any data here and issue a request for the the sixth byte */
+	/* The expected response will be the first block header */
+	case STATE_DUMMY2 :
+		chip->offset++;
+		chip->first_valid_header = 0;
+		if (DEBUG_STATES) DEBUG_METHOD("UPD7759: dummy2, requesting block header\n");
+		chip->drq = 1;
+
+		/* 36?? cycles later, we will latch this value and request another byte */
+		chip->clocks_left = 36;
+		chip->state = STATE_BLOCK_HEADER;
+		break;
+
+	/* Block header state: latch the header and issue a request for the first byte afterwards */
+	case STATE_BLOCK_HEADER :
+
+		/* if we're in a repeat loop, reset the offset to the repeat point and decrement the count */
+		if (chip->repeat_count) {
+			chip->repeat_count--;
+			chip->offset = chip->repeat_offset;
+		}
+		chip->block_header = chip->rom ? chip->rom[chip->offset++ & 0x1ffff] : chip->fifo_in;
+		if (DEBUG_STATES) DEBUG_METHOD("UPD7759: header (@%05X) = %02X, requesting next byte\n", chip->offset, chip->block_header);
+		chip->drq = 1;
+
+		/* our next step depends on the top two bits */
+		switch (chip->block_header & 0xc0) {
+		case 0x00 : /* silence */
+			chip->clocks_left = 1024 * ((chip->block_header & 0x3f) + 1);
+			chip->state = (chip->block_header == 0 && chip->first_valid_header) ? STATE_IDLE : STATE_BLOCK_HEADER;
+			chip->sample = 0;
+			chip->adpcm_state = 0;
 			break;
 
-		/* First request state: issue a request for the first byte */
-		/* The expected response will be the index of the last sample */
-		case STATE_FIRST_REQ:
-			if (DEBUG_STATES) DEBUG_METHOD("UPD7759: first data request\n");
-			chip->drq = 1;
-
-			/* 44 cycles later, we will latch this value and request another byte */
-			chip->clocks_left = 44;
-			chip->state = STATE_LAST_SAMPLE;
-			break;
-
-		/* Last sample state: latch the last sample value and issue a request for the second byte */
-		/* The second byte read will be just a dummy */
-		case STATE_LAST_SAMPLE:
-			chip->last_sample = chip->rom ? chip->rom[0] : chip->fifo_in;
-			if (DEBUG_STATES) DEBUG_METHOD("UPD7759: last_sample = %02X, requesting dummy 1\n", chip->last_sample);
-			chip->drq = 1;
-
-			/* 28 cycles later, we will latch this value and request another byte */
-			chip->clocks_left = 28;	/* 28 - breaks cotton */
-			chip->state = (chip->req_sample > chip->last_sample) ? STATE_IDLE : STATE_DUMMY1;
-			break;
-
-		/* First dummy state: ignore any data here and issue a request for the third byte */
-		/* The expected response will be the MSB of the sample address */
-		case STATE_DUMMY1:
-			if (DEBUG_STATES) DEBUG_METHOD("UPD7759: dummy1, requesting offset_hi\n");
-			chip->drq = 1;
-
-			/* 32 cycles later, we will latch this value and request another byte */
-			chip->clocks_left = 32;
-			chip->state = STATE_ADDR_MSB;
-			break;
-
-		/* Address MSB state: latch the MSB of the sample address and issue a request for the fourth byte */
-		/* The expected response will be the LSB of the sample address */
-		case STATE_ADDR_MSB:
-			chip->offset = (chip->rom ? chip->rom[chip->req_sample * 2 + 5] : chip->fifo_in) << (8 + chip->sample_offset_shift);
-			if (DEBUG_STATES) DEBUG_METHOD("UPD7759: offset_hi = %02X, requesting offset_lo\n", chip->offset >> (8 + chip->sample_offset_shift));
-			chip->drq = 1;
-
-			/* 44 cycles later, we will latch this value and request another byte */
-			chip->clocks_left = 44;
-			chip->state = STATE_ADDR_LSB;
-			break;
-
-		/* Address LSB state: latch the LSB of the sample address and issue a request for the fifth byte */
-		/* The expected response will be just a dummy */
-		case STATE_ADDR_LSB:
-			chip->offset |= (chip->rom ? chip->rom[chip->req_sample * 2 + 6] : chip->fifo_in) << chip->sample_offset_shift;
-			if (DEBUG_STATES) DEBUG_METHOD("UPD7759: offset_lo = %02X, requesting dummy 2\n", (chip->offset >> chip->sample_offset_shift) & 0xff);
-			chip->drq = 1;
-
-			/* 36 cycles later, we will latch this value and request another byte */
-			chip->clocks_left = 36;
-			chip->state = STATE_DUMMY2;
-			break;
-
-		/* Second dummy state: ignore any data here and issue a request for the the sixth byte */
-		/* The expected response will be the first block header */
-		case STATE_DUMMY2:
-			chip->offset++;
-			chip->first_valid_header = 0;
-			if (DEBUG_STATES) DEBUG_METHOD("UPD7759: dummy2, requesting block header\n");
-			chip->drq = 1;
-
-			/* 36?? cycles later, we will latch this value and request another byte */
-			chip->clocks_left = 36;
-			chip->state = STATE_BLOCK_HEADER;
-			break;
-
-		/* Block header state: latch the header and issue a request for the first byte afterwards */
-		case STATE_BLOCK_HEADER:
-
-			/* if we're in a repeat loop, reset the offset to the repeat point and decrement the count */
-			if (chip->repeat_count)
-			{
-				chip->repeat_count--;
-				chip->offset = chip->repeat_offset;
-			}
-			chip->block_header = chip->rom ? chip->rom[chip->offset++ & 0x1ffff] : chip->fifo_in;
-			if (DEBUG_STATES) DEBUG_METHOD("UPD7759: header (@%05X) = %02X, requesting next byte\n", chip->offset, chip->block_header);
-			chip->drq = 1;
-
-			/* our next step depends on the top two bits */
-			switch (chip->block_header & 0xc0)
-			{
-				case 0x00:	/* silence */
-					chip->clocks_left = 1024 * ((chip->block_header & 0x3f) + 1);
-					chip->state = (chip->block_header == 0 && chip->first_valid_header) ? STATE_IDLE : STATE_BLOCK_HEADER;
-					chip->sample = 0;
-					chip->adpcm_state = 0;
-					break;
-
-				case 0x40:	/* 256 nibbles */
-					chip->sample_rate = (chip->block_header & 0x3f) + 1;
-					chip->nibbles_left = 256;
-					chip->clocks_left = 36;	/* just a guess */
-					chip->state = STATE_NIBBLE_MSN;
-					break;
-
-				case 0x80:	/* n nibbles */
-					chip->sample_rate = (chip->block_header & 0x3f) + 1;
-					chip->clocks_left = 36;	/* just a guess */
-					chip->state = STATE_NIBBLE_COUNT;
-					break;
-
-				case 0xc0:	/* repeat loop */
-					chip->repeat_count = (chip->block_header & 7) + 1;
-					chip->repeat_offset = chip->offset;
-					chip->clocks_left = 36;	/* just a guess */
-					chip->state = STATE_BLOCK_HEADER;
-					break;
-			}
-
-			/* set a flag when we get the first non-zero header */
-			if (chip->block_header != 0)
-				chip->first_valid_header = 1;
-			break;
-
-		/* Nibble count state: latch the number of nibbles to play and request another byte */
-		/* The expected response will be the first data byte */
-		case STATE_NIBBLE_COUNT:
-			chip->nibbles_left = (chip->rom ? chip->rom[chip->offset++ & 0x1ffff] : chip->fifo_in) + 1;
-			if (DEBUG_STATES) DEBUG_METHOD("UPD7759: nibble_count = %d, requesting next byte\n", chip->nibbles_left);
-			chip->drq = 1;
-
-			/* 36?? cycles later, we will latch this value and request another byte */
-			chip->clocks_left = 36;	/* just a guess */
+		case 0x40 : /* 256 nibbles */
+			chip->sample_rate = (chip->block_header & 0x3f) + 1;
+			chip->nibbles_left = 256;
+			chip->clocks_left = 36; /* just a guess */
 			chip->state = STATE_NIBBLE_MSN;
 			break;
 
-		/* MSN state: latch the data for this pair of samples and request another byte */
-		/* The expected response will be the next sample data or another header */
-		case STATE_NIBBLE_MSN:
-			chip->adpcm_data = chip->rom ? chip->rom[chip->offset++ & 0x1ffff] : chip->fifo_in;
-			update_adpcm(chip, chip->adpcm_data >> 4);
-			chip->drq = 1;
-
-			/* we stay in this state until the time for this sample is complete */
-			chip->clocks_left = chip->sample_rate * 4;
-			if (--chip->nibbles_left == 0)
-				chip->state = STATE_BLOCK_HEADER;
-			else
-				chip->state = STATE_NIBBLE_LSN;
+		case 0x80 : /* n nibbles */
+			chip->sample_rate = (chip->block_header & 0x3f) + 1;
+			chip->clocks_left = 36; /* just a guess */
+			chip->state = STATE_NIBBLE_COUNT;
 			break;
 
-		/* LSN state: process the lower nibble */
-		case STATE_NIBBLE_LSN:
-			update_adpcm(chip, chip->adpcm_data & 15);
-
-			/* we stay in this state until the time for this sample is complete */
-			chip->clocks_left = chip->sample_rate * 4;
-			if (--chip->nibbles_left == 0)
-				chip->state = STATE_BLOCK_HEADER;
-			else
-				chip->state = STATE_NIBBLE_MSN;
+		case 0xc0 : /* repeat loop */
+			chip->repeat_count = (chip->block_header & 7) + 1;
+			chip->repeat_offset = chip->offset;
+			chip->clocks_left = 36; /* just a guess */
+			chip->state = STATE_BLOCK_HEADER;
 			break;
+		}
+
+		/* set a flag when we get the first non-zero header */
+		if (chip->block_header != 0)
+			chip->first_valid_header = 1;
+		break;
+
+	/* Nibble count state: latch the number of nibbles to play and request another byte */
+	/* The expected response will be the first data byte */
+	case STATE_NIBBLE_COUNT :
+		chip->nibbles_left = (chip->rom ? chip->rom[chip->offset++ & 0x1ffff] : chip->fifo_in) + 1;
+		if (DEBUG_STATES) DEBUG_METHOD("UPD7759: nibble_count = %d, requesting next byte\n", chip->nibbles_left);
+		chip->drq = 1;
+
+		/* 36?? cycles later, we will latch this value and request another byte */
+		chip->clocks_left = 36; /* just a guess */
+		chip->state = STATE_NIBBLE_MSN;
+		break;
+
+	/* MSN state: latch the data for this pair of samples and request another byte */
+	/* The expected response will be the next sample data or another header */
+	case STATE_NIBBLE_MSN :
+		chip->adpcm_data = chip->rom ? chip->rom[chip->offset++ & 0x1ffff] : chip->fifo_in;
+		update_adpcm(chip, chip->adpcm_data >> 4);
+		chip->drq = 1;
+
+		/* we stay in this state until the time for this sample is complete */
+		chip->clocks_left = chip->sample_rate * 4;
+		if (--chip->nibbles_left == 0)
+			chip->state = STATE_BLOCK_HEADER;
+		else
+			chip->state = STATE_NIBBLE_LSN;
+		break;
+
+	/* LSN state: process the lower nibble */
+	case STATE_NIBBLE_LSN :
+		update_adpcm(chip, chip->adpcm_data & 15);
+
+		/* we stay in this state until the time for this sample is complete */
+		chip->clocks_left = chip->sample_rate * 4;
+		if (--chip->nibbles_left == 0)
+			chip->state = STATE_BLOCK_HEADER;
+		else
+			chip->state = STATE_NIBBLE_MSN;
+		break;
 	}
 
 	/* if there's a DRQ, fudge the state */
-	if (chip->drq)
-	{
+	if (chip->drq) {
 		chip->post_drq_state = chip->state;
 		chip->post_drq_clocks = chip->clocks_left - 21;
 		chip->state = STATE_DROP_DRQ;
@@ -419,21 +402,18 @@ static void advance_state(struct upd7759_chip *chip)
 	}
 }
 
-
-
-static void upd7759_update(void *param, stream_sample_t **inputs, stream_sample_t **_buffer, int samples)
+static void upd7759_update(void* param, stream_sample_t** inputs, stream_sample_t** _buffer, int samples)
 {
-	struct upd7759_chip *chip = param;
+	struct upd7759_chip* chip = param;
 	INT32 clocks_left = chip->clocks_left;
 	INT16 sample = chip->sample;
 	UINT32 step = chip->step;
 	UINT32 pos = chip->pos;
-	stream_sample_t *buffer = _buffer[0];
+	stream_sample_t* buffer = _buffer[0];
 
 	/* loop until done */
 	if (chip->state != STATE_IDLE)
-		while (samples != 0)
-		{
+		while (samples != 0) {
 			/* store the current sample */
 			*buffer++ = sample << 7;
 			samples--;
@@ -442,8 +422,7 @@ static void upd7759_update(void *param, stream_sample_t **inputs, stream_sample_
 			pos += step;
 
 			/* handle clocks, but only in standalone mode */
-			while (chip->rom && pos >= FRAC_ONE)
-			{
+			while (chip->rom && pos >= FRAC_ONE) {
 				int clocks_this_time = pos >> FRAC_BITS;
 				if (clocks_this_time > clocks_left)
 					clocks_this_time = clocks_left;
@@ -453,8 +432,7 @@ static void upd7759_update(void *param, stream_sample_t **inputs, stream_sample_
 				clocks_left -= clocks_this_time;
 
 				/* if we're out of clocks, time to handle the next state */
-				if (clocks_left == 0)
-				{
+				if (clocks_left == 0) {
 					/* advance one state; if we hit idle, bail */
 					advance_state(chip);
 					if (chip->state == STATE_IDLE)
@@ -476,11 +454,9 @@ static void upd7759_update(void *param, stream_sample_t **inputs, stream_sample_
 	chip->pos = pos;
 }
 
-
-
-static void upd7759_slave_update(void *param)
+static void upd7759_slave_update(void* param)
 {
-	struct upd7759_chip *chip = param;
+	struct upd7759_chip* chip = param;
 	UINT8 olddrq = chip->drq;
 
 	/* update the stream */
@@ -499,40 +475,37 @@ static void upd7759_slave_update(void *param)
 		timer_adjust_ptr(chip->timer, chip->clocks_left * chip->clock_period, 0);
 }
 
-
-
-static void upd7759_reset(struct upd7759_chip *chip)
+static void upd7759_reset(struct upd7759_chip* chip)
 {
-	chip->pos                = 0;
-	chip->fifo_in            = 0;
-	chip->drq                = 0;
-	chip->state              = STATE_IDLE;
-	chip->clocks_left        = 0;
-	chip->nibbles_left       = 0;
-	chip->repeat_count       = 0;
-	chip->post_drq_state     = STATE_IDLE;
-	chip->post_drq_clocks    = 0;
-	chip->req_sample         = 0;
-	chip->last_sample        = 0;
-	chip->block_header       = 0;
-	chip->sample_rate        = 0;
+	chip->pos = 0;
+	chip->fifo_in = 0;
+	chip->drq = 0;
+	chip->state = STATE_IDLE;
+	chip->clocks_left = 0;
+	chip->nibbles_left = 0;
+	chip->repeat_count = 0;
+	chip->post_drq_state = STATE_IDLE;
+	chip->post_drq_clocks = 0;
+	chip->req_sample = 0;
+	chip->last_sample = 0;
+	chip->block_header = 0;
+	chip->sample_rate = 0;
 	chip->first_valid_header = 0;
-	chip->offset             = 0;
-	chip->repeat_offset      = 0;
-	chip->adpcm_state        = 0;
-	chip->adpcm_data         = 0;
-	chip->sample             = 0;
+	chip->offset = 0;
+	chip->repeat_offset = 0;
+	chip->adpcm_state = 0;
+	chip->adpcm_data = 0;
+	chip->sample = 0;
 
 	/* turn off any timer */
 	if (chip->timer)
 		timer_adjust_ptr(chip->timer, TIME_NEVER, 0);
 }
 
-
-static void *upd7759_start(int sndindex, int clock, const void *config)
+static void* upd7759_start(int sndindex, int clock, const void* config)
 {
-	const struct upd7759_interface *intf = config;
-	struct upd7759_chip *chip;
+	const struct upd7759_interface* intf = config;
+	struct upd7759_chip* chip;
 
 	chip = auto_malloc(sizeof(*chip));
 	memset(chip, 0, sizeof(*chip));
@@ -569,11 +542,9 @@ static void *upd7759_start(int sndindex, int clock, const void *config)
 	return chip;
 }
 
-
-
 void upd7759_set_sample_offset_shift(int which, int shift)
 {
-	struct upd7759_chip *chip = sndti_token(SOUND_UPD7759, which);
+	struct upd7759_chip* chip = sndti_token(SOUND_UPD7759, which);
 	stream_update(chip->channel, 0);
 	chip->sample_offset_shift = shift;
 }
@@ -581,7 +552,7 @@ void upd7759_set_sample_offset_shift(int which, int shift)
 void upd7759_reset_w(int which, UINT8 data)
 {
 	/* update the reset value */
-	struct upd7759_chip *chip = sndti_token(SOUND_UPD7759, which);
+	struct upd7759_chip* chip = sndti_token(SOUND_UPD7759, which);
 	UINT8 oldreset = chip->reset;
 	chip->reset = (data != 0);
 
@@ -596,7 +567,7 @@ void upd7759_reset_w(int which, UINT8 data)
 void upd7759_start_w(int which, UINT8 data)
 {
 	/* update the start value */
-	struct upd7759_chip *chip = sndti_token(SOUND_UPD7759, which);
+	struct upd7759_chip* chip = sndti_token(SOUND_UPD7759, which);
 	UINT8 oldstart = chip->start;
 	chip->start = (data != 0);
 
@@ -606,8 +577,7 @@ void upd7759_start_w(int which, UINT8 data)
 	stream_update(chip->channel, 0);
 
 	/* on the rising edge, if we're idle, start going, but not if we're held in reset */
-	if (chip->state == STATE_IDLE && !oldstart && chip->start && chip->reset)
-	{
+	if (chip->state == STATE_IDLE && !oldstart && chip->start && chip->reset) {
 		chip->state = STATE_START;
 
 		/* for slave mode, start the timer going */
@@ -616,88 +586,73 @@ void upd7759_start_w(int which, UINT8 data)
 	}
 }
 
-
 void upd7759_port_w(int which, UINT8 data)
 {
 	/* update the FIFO value */
-	struct upd7759_chip *chip = sndti_token(SOUND_UPD7759, which);
+	struct upd7759_chip* chip = sndti_token(SOUND_UPD7759, which);
 	stream_update(chip->channel, 0);
 	chip->fifo_in = data;
 }
 
-
 int upd7759_busy_r(int which)
 {
 	/* return /BUSY */
-	struct upd7759_chip *chip = sndti_token(SOUND_UPD7759, which);
+	struct upd7759_chip* chip = sndti_token(SOUND_UPD7759, which);
 	/* Polling must observe elapsed playback even between mixer updates. */
 	stream_update(chip->channel, 0);
-	return (chip->state == STATE_IDLE);
+	return chip->state == STATE_IDLE;
 }
-
 
 void upd7759_set_bank_base(int which, UINT32 base)
 {
-	struct upd7759_chip *chip = sndti_token(SOUND_UPD7759, which);
+	struct upd7759_chip* chip = sndti_token(SOUND_UPD7759, which);
 	chip->rom = chip->rombase + base;
 }
 
-
-
 WRITE8_HANDLER(upd7759_0_start_w)
 {
-	upd7759_start_w(0,data);
+	upd7759_start_w(0, data);
 }
-
 
 WRITE8_HANDLER(upd7759_0_reset_w)
 {
-	upd7759_reset_w(0,data);
+	upd7759_reset_w(0, data);
 }
-
 
 WRITE8_HANDLER(upd7759_0_port_w)
 {
-	upd7759_port_w(0,data);
+	upd7759_port_w(0, data);
 }
-
 
 READ8_HANDLER(upd7759_0_busy_r)
 {
 	return upd7759_busy_r(0);
 }
 
-
-
-
-
-static void upd7759_set_info(void *token, UINT32 state, sndinfo *info)
+static void upd7759_set_info(void* token, UINT32 state, sndinfo* info)
 {
-	switch (state)
-	{
-		/* no parameters to set */
+	switch (state) {
+	/* no parameters to set */
 	}
 }
 
-
-void upd7759_get_info(void *token, UINT32 state, sndinfo *info)
+void upd7759_get_info(void* token, UINT32 state, sndinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case SNDINFO_PTR_SET_INFO:						info->set_info = upd7759_set_info;		break;
-		case SNDINFO_PTR_START:							info->start = upd7759_start;			break;
-		case SNDINFO_PTR_STOP:							/* Nothing */							break;
-		case SNDINFO_PTR_RESET:							/* Nothing */							break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case SNDINFO_PTR_SET_INFO :                                              info->set_info = upd7759_set_info; break;
+	case SNDINFO_PTR_START :                                                 info->start = upd7759_start; break;
+	case SNDINFO_PTR_STOP : /* Nothing */ break;
+	case SNDINFO_PTR_RESET : /* Nothing */ break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case SNDINFO_STR_NAME:							info->s = "UPD7759";					break;
-		case SNDINFO_STR_CORE_FAMILY:					info->s = "NEC ADPCM";					break;
-		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;
-		case SNDINFO_STR_CORE_FILE:						info->s = __FILE__;						break;
-		case SNDINFO_STR_CORE_CREDITS:					info->s = "Copyright (c) 2004, The MAME Team"; break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case SNDINFO_STR_NAME :                                                  info->s = "UPD7759"; break;
+	case SNDINFO_STR_CORE_FAMILY :                                   info->s = "NEC ADPCM"; break;
+	case SNDINFO_STR_CORE_VERSION :                                  info->s = "1.0"; break;
+	case SNDINFO_STR_CORE_FILE :                                             info->s = __FILE__; break;
+	case SNDINFO_STR_CORE_CREDITS :                                  info->s = "Copyright (c) 2004, The MAME Team"; break;
 	}
 }
 

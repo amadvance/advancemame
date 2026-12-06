@@ -45,8 +45,7 @@
 	}
 /* ZT */
 
-struct IremGA20_channel_def
-{
+struct IremGA20_channel_def {
 	UINT32 rate;
 	UINT32 size;
 	UINT32 start;
@@ -58,28 +57,26 @@ struct IremGA20_channel_def
 	UINT32 play;
 };
 
-struct IremGA20_chip_def
-{
-	const struct IremGA20_interface *intf;
-	UINT8 *rom;
+struct IremGA20_chip_def {
+	const struct IremGA20_interface* intf;
+	UINT8* rom;
 	INT32 rom_size;
-	sound_stream * stream;
+	sound_stream* stream;
 	INT32 regs[0x40];
 	struct IremGA20_channel_def channel[4];
 	INT32 sr_table[256];
 };
 
-void IremGA20_update( void *param, stream_sample_t **inputs, stream_sample_t **buffer, int length )
+void IremGA20_update(void* param, stream_sample_t** inputs, stream_sample_t** buffer, int length)
 {
-	struct IremGA20_chip_def *chip = param;
+	struct IremGA20_chip_def* chip = param;
 	UINT32 rate[4], pos[4], end[4], vol[4], play[4];
-	const INT8 *esi;
-	stream_sample_t *edi, *ebp;
+	const INT8* esi;
+	stream_sample_t* edi, * ebp;
 	int eax, ebx, ecx, edx;
 
 	/* precache some values */
-	for (ecx=0; ecx<4; ecx++)
-	{
+	for (ecx = 0; ecx < 4; ecx++) {
 		rate[ecx] = chip->channel[ecx].rate;
 		pos[ecx] = chip->channel[ecx].pos;
 		end[ecx] = (chip->channel[ecx].end - 0x20) << 8;
@@ -88,15 +85,14 @@ void IremGA20_update( void *param, stream_sample_t **inputs, stream_sample_t **b
 	}
 
 	ecx = length;
-	esi = (const INT8 *)chip->rom;
+	esi = (const INT8*)chip->rom;
 	edi = buffer[0];
 	ebp = buffer[1];
 	edi += ecx;
 	ebp += ecx;
 	ecx = -ecx;
 
-	for (; ecx; ecx++)
-	{
+	for (; ecx; ecx++) {
 		edx = 0;
 
 		MIX_CH(0);
@@ -110,8 +106,7 @@ void IremGA20_update( void *param, stream_sample_t **inputs, stream_sample_t **b
 	}
 
 	/* update the regs now */
-	for (ecx=0; ecx< 4; ecx++)
-	{
+	for (ecx = 0; ecx < 4; ecx++) {
 		chip->channel[ecx].pos = pos[ecx];
 		chip->channel[ecx].play = play[ecx];
 	}
@@ -119,11 +114,10 @@ void IremGA20_update( void *param, stream_sample_t **inputs, stream_sample_t **b
 /**
  * ZT
  */
-WRITE8_HANDLER( IremGA20_w )
+WRITE8_HANDLER(IremGA20_w)
 {
-	struct IremGA20_chip_def *chip = sndti_token(SOUND_IREMGA20, 0);
+	struct IremGA20_chip_def* chip = sndti_token(SOUND_IREMGA20, 0);
 	int channel;
-
 
 	stream_update(chip->stream, 0);
 
@@ -131,84 +125,81 @@ WRITE8_HANDLER( IremGA20_w )
 
 	chip->regs[offset] = data;
 
-	switch (offset & 0xf)
-	{
-	case 0: /* start address low */
-		chip->channel[channel].start = ((chip->channel[channel].start)&0xff000) | (data<<4);
-	break;
+	switch (offset & 0xf) {
+	case 0 : /* start address low */
+		chip->channel[channel].start = ((chip->channel[channel].start) & 0xff000) | (data << 4);
+		break;
 
-	case 2: /* start address high */
-		chip->channel[channel].start = ((chip->channel[channel].start)&0x00ff0) | (data<<12);
-	break;
+	case 2 : /* start address high */
+		chip->channel[channel].start = ((chip->channel[channel].start) & 0x00ff0) | (data << 12);
+		break;
 
-	case 4: /* end address low */
-		chip->channel[channel].end = ((chip->channel[channel].end)&0xff000) | (data<<4);
-	break;
+	case 4 : /* end address low */
+		chip->channel[channel].end = ((chip->channel[channel].end) & 0xff000) | (data << 4);
+		break;
 
-	case 6: /* end address high */
-		chip->channel[channel].end = ((chip->channel[channel].end)&0x00ff0) | (data<<12);
-	break;
+	case 6 : /* end address high */
+		chip->channel[channel].end = ((chip->channel[channel].end) & 0x00ff0) | (data << 12);
+		break;
 
-	case 8:
-		chip->channel[channel].rate = (chip->sr_table[data]<<8) / Machine->sample_rate;
-	break;
+	case 8 :
+		chip->channel[channel].rate = (chip->sr_table[data] << 8) / Machine->sample_rate;
+		break;
 
-	case 0xa: /* AT: gain control */
+	case 0xa : /* AT: gain control */
 		chip->channel[channel].volume = (data * MAX_VOL) / (data + 10);
-	break;
+		break;
 
-	case 0xc: /* AT: this is always written 2(enabling both channels?) */
+	case 0xc : /* AT: this is always written 2(enabling both channels?) */
 		chip->channel[channel].play = data;
 		chip->channel[channel].pos = chip->channel[channel].start << 8;
-	break;
+		break;
 	}
 }
 
-READ8_HANDLER( IremGA20_r )
+READ8_HANDLER(IremGA20_r)
 {
-	struct IremGA20_chip_def *chip = sndti_token(SOUND_IREMGA20, 0);
+	struct IremGA20_chip_def* chip = sndti_token(SOUND_IREMGA20, 0);
 	int channel;
 
 	stream_update(chip->stream, 0);
 
 	channel = offset >> 4;
 
-	switch (offset & 0xf)
-	{
-		case 0xe:	/* voice status.  bit 0 is 1 if active. (routine around 0xccc in rtypeleo) */
-			return chip->channel[channel].play ? 1 : 0;
-			break;
+	switch (offset & 0xf) {
+	case 0xe : /* voice status.  bit 0 is 1 if active. (routine around 0xccc in rtypeleo) */
+		return chip->channel[channel].play ? 1 : 0;
+		break;
 
-		default:
-			logerror("GA20: read unk. register %d, channel %d\n", offset & 0xf, channel);
-			break;
+	default :
+		logerror("GA20: read unk. register %d, channel %d\n", offset & 0xf, channel);
+		break;
 	}
 
 	return 0;
 }
 
-static void iremga20_reset( void *_chip )
+static void iremga20_reset(void* _chip)
 {
-	struct IremGA20_chip_def *chip = _chip;
+	struct IremGA20_chip_def* chip = _chip;
 	int i;
 
-	for( i = 0; i < 4; i++ ) {
-	chip->channel[i].rate = 0;
-	chip->channel[i].size = 0;
-	chip->channel[i].start = 0;
-	chip->channel[i].pos = 0;
-	chip->channel[i].end = 0;
-	chip->channel[i].volume = 0;
-	chip->channel[i].pan = 0;
-	chip->channel[i].effect = 0;
-	chip->channel[i].play = 0;
+	for ( i = 0; i < 4; i++ ) {
+		chip->channel[i].rate = 0;
+		chip->channel[i].size = 0;
+		chip->channel[i].start = 0;
+		chip->channel[i].pos = 0;
+		chip->channel[i].end = 0;
+		chip->channel[i].volume = 0;
+		chip->channel[i].pan = 0;
+		chip->channel[i].effect = 0;
+		chip->channel[i].play = 0;
 	}
 }
 
-
-static void *iremga20_start(int sndindex, int clock, const void *config)
+static void* iremga20_start(int sndindex, int clock, const void* config)
 {
-	struct IremGA20_chip_def *chip;
+	struct IremGA20_chip_def* chip;
 	int i;
 
 	chip = auto_malloc(sizeof(*chip));
@@ -220,25 +211,23 @@ static void *iremga20_start(int sndindex, int clock, const void *config)
 	chip->rom_size = memory_region_length(chip->intf->region);
 
 	/* Initialize our pitch table */
-	for (i = 0; i < 255; i++)
-	{
-		chip->sr_table[i] = (clock / (256-i) / 4);
+	for (i = 0; i < 255; i++) {
+		chip->sr_table[i] = (clock / (256 - i) / 4);
 	}
 
 	/* change signedness of PCM samples in advance */
-	for (i=0; i<chip->rom_size; i++)
+	for (i = 0; i < chip->rom_size; i++)
 		chip->rom[i] -= 0x80;
 
 	iremga20_reset(chip);
 
 	for ( i = 0; i < 0x40; i++ )
-	chip->regs[i] = 0;
+		chip->regs[i] = 0;
 
-	chip->stream = stream_create( 0, 2, Machine->sample_rate, chip, IremGA20_update );
+	chip->stream = stream_create(0, 2, Machine->sample_rate, chip, IremGA20_update);
 
 	state_save_register_item_array("irem_ga20", sndindex, chip->regs);
-	for (i = 0; i < 4; i++)
-	{
+	for (i = 0; i < 4; i++) {
 		char buf[20];
 		sprintf(buf, "irem_ga20.ch%d", i);
 		state_save_register_item(buf, sndindex, chip->channel[i].rate);
@@ -255,36 +244,30 @@ static void *iremga20_start(int sndindex, int clock, const void *config)
 	return chip;
 }
 
-
-
-
-static void iremga20_set_info(void *token, UINT32 state, sndinfo *info)
+static void iremga20_set_info(void* token, UINT32 state, sndinfo* info)
 {
-	switch (state)
-	{
-		/* no parameters to set */
+	switch (state) {
+	/* no parameters to set */
 	}
 }
 
-
-void iremga20_get_info(void *token, UINT32 state, sndinfo *info)
+void iremga20_get_info(void* token, UINT32 state, sndinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case SNDINFO_PTR_SET_INFO:						info->set_info = iremga20_set_info;		break;
-		case SNDINFO_PTR_START:							info->start = iremga20_start;			break;
-		case SNDINFO_PTR_STOP:							/* nothing */							break;
-		case SNDINFO_PTR_RESET:							info->reset = iremga20_reset;			break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case SNDINFO_PTR_SET_INFO :                                              info->set_info = iremga20_set_info; break;
+	case SNDINFO_PTR_START :                                                 info->start = iremga20_start; break;
+	case SNDINFO_PTR_STOP : /* nothing */ break;
+	case SNDINFO_PTR_RESET :                                                 info->reset = iremga20_reset; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case SNDINFO_STR_NAME:							info->s = "Irem GA20";					break;
-		case SNDINFO_STR_CORE_FAMILY:					info->s = "Irem custom";				break;
-		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;
-		case SNDINFO_STR_CORE_FILE:						info->s = __FILE__;						break;
-		case SNDINFO_STR_CORE_CREDITS:					info->s = "Copyright (c) 2004, The MAME Team"; break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case SNDINFO_STR_NAME :                                                  info->s = "Irem GA20"; break;
+	case SNDINFO_STR_CORE_FAMILY :                                   info->s = "Irem custom"; break;
+	case SNDINFO_STR_CORE_VERSION :                                  info->s = "1.0"; break;
+	case SNDINFO_STR_CORE_FILE :                                             info->s = __FILE__; break;
+	case SNDINFO_STR_CORE_CREDITS :                                  info->s = "Copyright (c) 2004, The MAME Team"; break;
 	}
 }
 

@@ -31,6 +31,7 @@
 #include "portable.h"
 
 #include "vvbe.h"
+#include "extra.h"
 #include "scrvbe.h"
 #include "video.h"
 #include "log.h"
@@ -73,11 +74,11 @@ static void vbe_probe(void)
 			&& (info.MemoryModel == vbeMemRGB || info.MemoryModel == vbeMemPK)) {
 
 			switch (info.BitsPerPixel) {
-			case 8: has8bit = 1; break;
-			case 15: has15bit = 1; break;
-			case 16: has16bit = 1; break;
-			case 24: has24bit = 1; break;
-			case 32: has32bit = 1; break;
+			case 8 : has8bit = 1; break;
+			case 15 : has15bit = 1; break;
+			case 16 : has16bit = 1; break;
+			case 24 : has24bit = 1; break;
+			case 32 : has32bit = 1; break;
 			}
 		}
 
@@ -220,23 +221,23 @@ adv_error vbe_mode_import(adv_mode* mode, const vbe_video_mode* vbe_mode)
 	if ((info.ModeAttributes & vbeMdTripleBuffer) != 0)
 		mode->flags |= MODE_FLAGS_RETRACE_SCROLL_ASYNC;
 	switch (info.MemoryModel) {
-	case vbeMemTXT:
+	case vbeMemTXT :
 		mode->flags |= MODE_FLAGS_INDEX_TEXT;
 		break;
-	case vbeMemPK:
+	case vbeMemPK :
 		mode->flags |= MODE_FLAGS_INDEX_PALETTE8;
 		break;
-	case vbeMemRGB:
+	case vbeMemRGB :
 		switch (info.BitsPerPixel) {
-		case 15: mode->flags |= MODE_FLAGS_INDEX_BGR15; break;
-		case 16: mode->flags |= MODE_FLAGS_INDEX_BGR16; break;
-		case 24: mode->flags |= MODE_FLAGS_INDEX_BGR24; break;
-		case 32: mode->flags |= MODE_FLAGS_INDEX_BGR32; break;
-		default:
+		case 15 : mode->flags |= MODE_FLAGS_INDEX_BGR15; break;
+		case 16 : mode->flags |= MODE_FLAGS_INDEX_BGR16; break;
+		case 24 : mode->flags |= MODE_FLAGS_INDEX_BGR24; break;
+		case 32 : mode->flags |= MODE_FLAGS_INDEX_BGR32; break;
+		default :
 			return -1;
 		}
 		break;
-	default:
+	default :
 		return -1;
 	}
 
@@ -324,27 +325,27 @@ adv_error vbe_mode_generate(vbe_video_mode* mode, const adv_crtc* crtc, unsigned
 	}
 
 	switch (flags & MODE_FLAGS_INDEX_MASK) {
-	case MODE_FLAGS_INDEX_PALETTE8:
+	case MODE_FLAGS_INDEX_PALETTE8 :
 		bits = 8;
 		model = vbeMemPK;
 		break;
-	case MODE_FLAGS_INDEX_BGR15:
+	case MODE_FLAGS_INDEX_BGR15 :
 		bits = 15;
 		model = vbeMemRGB;
 		break;
-	case MODE_FLAGS_INDEX_BGR16:
+	case MODE_FLAGS_INDEX_BGR16 :
 		bits = 16;
 		model = vbeMemRGB;
 		break;
-	case MODE_FLAGS_INDEX_BGR24:
+	case MODE_FLAGS_INDEX_BGR24 :
 		bits = 24;
 		model = vbeMemRGB;
 		break;
-	case MODE_FLAGS_INDEX_BGR32:
+	case MODE_FLAGS_INDEX_BGR32 :
 		bits = 32;
 		model = vbeMemRGB;
 		break;
-	default:
+	default :
 		assert(0);
 		return -1;
 	}
@@ -363,15 +364,9 @@ adv_error vbe_mode_generate(vbe_video_mode* mode, const adv_crtc* crtc, unsigned
 	return 0;
 }
 
-#define COMPARE(a, b) \
-	if (a < b) \
-		return -1; \
-	if (a > b) \
-		return 1;
-
 int vbe_mode_compare(const vbe_video_mode* a, const vbe_video_mode* b)
 {
-	COMPARE(a->mode, b->mode)
+	ADV_COMPARE_RETURN(a->mode, b->mode);
 	return 0;
 }
 

@@ -142,8 +142,8 @@ class game {
 
 	emulator* emu;
 
-	bool preview_find_down(resource& path, const resource& (game::*preview_get)() const, const std::string& exclude) const;
-	bool preview_find_up(resource& path, const resource& (game::*preview_get)() const, const std::string& exclude) const;
+	bool preview_find_down(resource& path, const resource& (game::* preview_get)() const, const std::string& exclude) const;
+	bool preview_find_up(resource& path, const resource& (game::* preview_get)() const, const std::string& exclude) const;
 
 public:
 	game();
@@ -258,7 +258,7 @@ public:
 	bool preview_list_set(const std::string & list, void (game::*preview_set)(const resource& s) const, const std::string & ext0, const std::string & ext1) const;
 	bool preview_software_list_set(const std::string & list, void (game::*preview_set)(const resource& s) const, const std::string & ext0, const std::string & ext1) const;
 
-	bool preview_find(resource& path, const resource& (game::*preview_get)() const) const;
+	bool preview_find(resource& path, const resource& (game::* preview_get)() const) const;
 
 	void parent_set(const game* A) const { parent = A; }
 	unsigned clone_get() const { return clone_bag.size(); }
@@ -373,7 +373,6 @@ inline bool pgame_combine_less(const game* A, const game* B, bool (*FA)(const ga
 	if (FC(B, A)) return false;
 	return FD(A, B);
 }
-
 
 inline bool pgame_by_desc_less(const game* A, const game* B)
 {

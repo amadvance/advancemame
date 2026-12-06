@@ -2,21 +2,19 @@
 // copyright-holders:Tomasz Slanina
 #include "sound/custom.h"
 
-int attckufo_dma_read (int);
-int attckufo_dma_read_color (int);
+int attckufo_dma_read(int);
+int attckufo_dma_read_color(int);
 
-
-void attckufo_soundport_w (int offset, int data);
-void *attckufo_custom_start(int clock, const struct CustomSound_interface *config);
-
+void attckufo_soundport_w(int offset, int data);
+void* attckufo_custom_start(int clock, const struct CustomSound_interface* config);
 
 extern unsigned char attckufo_palette[16 * 3];
 extern UINT8 attckufo_regs[16];
 
-VIDEO_START( attckufo );
+VIDEO_START(attckufo);
 
-WRITE8_HANDLER ( attckufo_port_w );
-READ8_HANDLER ( attckufo_port_r );
+WRITE8_HANDLER(attckufo_port_w);
+READ8_HANDLER(attckufo_port_r);
 
-INTERRUPT_GEN( attckufo_raster_interrupt );
+INTERRUPT_GEN(attckufo_raster_interrupt);
 

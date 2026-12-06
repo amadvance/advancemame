@@ -6,49 +6,47 @@
 
 #include "driver.h"
 
-UINT8 *renegade_videoram2;
+UINT8* renegade_videoram2;
 INT32 renegade_scrollx;
-static tilemap *bg_tilemap;
-static tilemap *fg_tilemap;
+static tilemap* bg_tilemap;
+static tilemap* fg_tilemap;
 
-WRITE8_HANDLER( renegade_videoram_w )
+WRITE8_HANDLER(renegade_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		offset = offset % (64 * 16);
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( renegade_videoram2_w )
+WRITE8_HANDLER(renegade_videoram2_w)
 {
-	if (renegade_videoram2[offset] != data)
-	{
+	if (renegade_videoram2[offset] != data) {
 		renegade_videoram2[offset] = data;
 		offset = offset % (32 * 32);
 		tilemap_mark_tile_dirty(fg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( renegade_flipscreen_w )
+WRITE8_HANDLER(renegade_flipscreen_w)
 {
 	flip_screen_set(~data & 0x01);
 }
 
-WRITE8_HANDLER( renegade_scroll0_w )
+WRITE8_HANDLER(renegade_scroll0_w)
 {
 	renegade_scrollx = (renegade_scrollx & 0xff00) | data;
 }
 
-WRITE8_HANDLER( renegade_scroll1_w )
+WRITE8_HANDLER(renegade_scroll1_w)
 {
 	renegade_scrollx = (renegade_scrollx & 0xff) | (data << 8);
 }
 
 static void get_bg_tilemap_info(int tile_index)
 {
-	const UINT8 *source = &videoram[tile_index];
+	const UINT8* source = &videoram[tile_index];
 	UINT8 attributes = source[0x400]; /* CCC??BBB */
 	SET_TILE_INFO(
 		1 + (attributes & 0x7),
@@ -59,7 +57,7 @@ static void get_bg_tilemap_info(int tile_index)
 
 static void get_fg_tilemap_info(int tile_index)
 {
-	const UINT8 *source = &renegade_videoram2[tile_index];
+	const UINT8* source = &renegade_videoram2[tile_index];
 	UINT8 attributes = source[0x400];
 	SET_TILE_INFO(
 		0,
@@ -74,10 +72,10 @@ static void all_tiles_dirty(void)
 	tilemap_mark_all_tiles_dirty(fg_tilemap);
 }
 
-VIDEO_START( renegade )
+VIDEO_START(renegade)
 {
-	bg_tilemap = tilemap_create(get_bg_tilemap_info, tilemap_scan_rows, TILEMAP_OPAQUE,     16, 16, 64, 16);
-	fg_tilemap = tilemap_create(get_fg_tilemap_info, tilemap_scan_rows, TILEMAP_TRANSPARENT,  8, 8, 32, 32);
+	bg_tilemap = tilemap_create(get_bg_tilemap_info, tilemap_scan_rows, TILEMAP_OPAQUE, 16, 16, 64, 16);
+	fg_tilemap = tilemap_create(get_fg_tilemap_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 
 	if (!bg_tilemap || !fg_tilemap)
 		return 1;
@@ -91,17 +89,15 @@ VIDEO_START( renegade )
 	return 0;
 }
 
-static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
+static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	UINT8 *source = spriteram;
-	UINT8 *finish = source + 96 * 4;
+	UINT8* source = spriteram;
+	UINT8* finish = source + 96 * 4;
 
-	while (source < finish)
-	{
+	while (source < finish) {
 		int sy = 240 - source[0];
 
-		if (sy >= 16)
-		{
+		if (sy >= 16) {
 			int attributes = source[1]; /* SFCCBBBB */
 			int sx = source[3];
 			int sprite_number = source[2];
@@ -112,15 +108,13 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 			if (sx > 248)
 				sx -= 256;
 
-			if (flip_screen)
-			{
+			if (flip_screen) {
 				sx = 240 - sx;
 				sy = 240 - sy;
 				xflip = !xflip;
 			}
 
-			if (attributes & 0x80) /* big sprite */
-			{
+			if (attributes & 0x80) { /* big sprite */
 				sprite_number &= ~1;
 				drawgfx(bitmap, Machine->gfx[sprite_bank],
 					sprite_number + 1,
@@ -128,9 +122,7 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 					xflip, flip_screen,
 					sx, sy + (flip_screen ? -16 : 16),
 					cliprect, TRANSPARENCY_PEN, 0);
-			}
-			else
-			{
+			} else {
 				sy += (flip_screen ? -16 : 16);
 			}
 			drawgfx(bitmap, Machine->gfx[sprite_bank],
@@ -144,10 +136,11 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 	}
 }
 
-VIDEO_UPDATE( renegade )
+VIDEO_UPDATE(renegade)
 {
 	tilemap_set_scrollx(bg_tilemap, 0, renegade_scrollx);
-	tilemap_draw(bitmap, cliprect, bg_tilemap, 0 , 0);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 	draw_sprites(bitmap, cliprect);
-	tilemap_draw(bitmap, cliprect, fg_tilemap, 0 , 0);
+	tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
 }
+

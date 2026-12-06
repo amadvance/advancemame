@@ -13,39 +13,30 @@
 #include <stdarg.h>
 #include <ctype.h>
 
+#define CONSOLE_BUF_SIZE (1024 * 1024)
+#define CONSOLE_MAX_LINES (CONSOLE_BUF_SIZE / 20)
 
-
-#define CONSOLE_BUF_SIZE	(1024 * 1024)
-#define CONSOLE_MAX_LINES	(CONSOLE_BUF_SIZE / 20)
-
-#define ERRORLOG_BUF_SIZE	(1024 * 1024)
-#define ERRORLOG_MAX_LINES	(ERRORLOG_BUF_SIZE / 20)
-
-
+#define ERRORLOG_BUF_SIZE (1024 * 1024)
+#define ERRORLOG_MAX_LINES (ERRORLOG_BUF_SIZE / 20)
 
 typedef struct _debug_command debug_command;
-struct _debug_command
-{
-	debug_command *	next;
-	char			command[32];
-	const char *	params;
-	const char *	help;
-	void			(*handler)(int ref, int params, const char **param);
-	void			(*handler_ex)(int ref);
-	UINT32			flags;
-	int				ref;
-	int				minparams;
-	int				maxparams;
+struct _debug_command {
+	debug_command* next;
+	char command[32];
+	const char* params;
+	const char* help;
+	void (*handler)(int ref, int params, const char** param);
+	void (*handler_ex)(int ref);
+	UINT32 flags;
+	int ref;
+	int minparams;
+	int maxparams;
 };
 
+static text_buffer* console_textbuf;
+static text_buffer* errorlog_textbuf;
 
-
-static text_buffer *console_textbuf;
-static text_buffer *errorlog_textbuf;
-
-static debug_command *commandlist;
-
-
+static debug_command* commandlist;
 
 /**
  * Initializes the console system
@@ -69,7 +60,6 @@ void debug_console_init(void)
 	add_exit_callback(debug_console_exit);
 }
 
-
 /**
  * Frees the console system
  */
@@ -85,61 +75,49 @@ void debug_console_exit(void)
 	errorlog_textbuf = NULL;
 
 	/* free the command list */
-	while (commandlist)
-	{
-		debug_command *temp = commandlist;
+	while (commandlist) {
+		debug_command* temp = commandlist;
 		commandlist = commandlist->next;
 		free(temp);
 	}
 }
 
-
-
 /**
  * Executes a command
  */
-static void trim_parameter(char **paramptr, int keep_quotes)
+static void trim_parameter(char** paramptr, int keep_quotes)
 {
-	char *param = *paramptr;
+	char* param = *paramptr;
 	int len = strlen(param);
 	int repeat;
 
 	/* loop until all adornments are gone */
-	do
-	{
+	do{
 		repeat = 0;
 
 		/* check for begin/end quotes */
-		if (len >= 2 && param[0] == '"' && param[len - 1] == '"')
-		{
-			if (!keep_quotes)
-			{
+		if (len >= 2 && param[0] == '"' && param[len - 1] == '"') {
+			if (!keep_quotes) {
 				param[len - 1] = 0;
 				param++;
 				len -= 2;
 			}
 		}
-
 		/* check for start/end braces */
-		else if (len >= 2 && param[0] == '{' && param[len - 1] == '}')
-		{
+		else if (len >= 2 && param[0] == '{' && param[len - 1] == '}') {
 			param[len - 1] = 0;
 			param++;
 			len -= 2;
 			repeat = 1;
 		}
-
 		/* check for leading spaces */
-		else if (len >= 1 && param[0] == ' ')
-		{
+		else if (len >= 1 && param[0] == ' ') {
 			param++;
 			len--;
 			repeat = 1;
 		}
-
 		/* check for trailing spaces */
-		else if (len >= 1 && param[len - 1] == ' ')
-		{
+		else if (len >= 1 && param[len - 1] == ' ') {
 			param[len - 1] = 0;
 			len--;
 			repeat = 1;
@@ -149,44 +127,42 @@ static void trim_parameter(char **paramptr, int keep_quotes)
 	*paramptr = param;
 }
 
-
 /**
  * Executes a command
  */
-static CMDERR internal_execute_command(int execute, int params, char **param)
+static CMDERR internal_execute_command(int execute, int params, char** param)
 {
-	debug_command *cmd, *found = NULL;
+	debug_command* cmd, * found = NULL;
 	int len, i, foundcount = 0;
-	char *p, *command;
+	char* p, * command;
 
 	/* no params is an error */
 	if (params == 0)
 		return CMDERR_NONE;
 
 	/* the first parameter has the command and the real first parameter; separate them */
-	for (p = param[0]; *p && isspace(*p); p++) { }
-	for (command = p; *p && !isspace(*p); p++) { }
-	if (*p != 0)
-	{
+	for (p = param[0]; *p && isspace(*p); p++) {
+	}
+	for (command = p; *p && !isspace(*p); p++) {
+	}
+	if (*p != 0) {
 		*p++ = 0;
-		for ( ; *p && isspace(*p); p++) { }
+		for ( ; *p && isspace(*p); p++) {
+		}
 		if (*p != 0)
 			param[0] = p;
 		else
 			params = 0;
-	}
-	else
+	} else
 		params = 0;
 
 	/* search the command list */
 	len = strlen(command);
 	for (cmd = commandlist; cmd != NULL; cmd = cmd->next)
-		if (!strncmp(command, cmd->command, len))
-		{
+		if (!strncmp(command, cmd->command, len)) {
 			foundcount++;
 			found = cmd;
-			if (strlen(cmd->command) == len)
-			{
+			if (strlen(cmd->command) == len) {
 				foundcount = 1;
 				break;
 			}
@@ -214,57 +190,50 @@ static CMDERR internal_execute_command(int execute, int params, char **param)
 
 	/* execute the handler */
 	if (execute)
-		(*found->handler)(found->ref, params, (const char **)param);
+		(*found->handler)(found->ref, params, (const char**)param);
 	return CMDERR_NONE;
 }
-
 
 /**
  * Parses a command and either executes or just validates it
  */
-static CMDERR internal_parse_command(const char *original_command, int execute)
+static CMDERR internal_parse_command(const char* original_command, int execute)
 {
 	char command[MAX_COMMAND_LENGTH], parens[MAX_COMMAND_LENGTH];
-	char *params[MAX_COMMAND_PARAMS];
+	char* params[MAX_COMMAND_PARAMS];
 	CMDERR result = CMDERR_NONE;
-	char *command_start;
-	char *p, c = 0;
+	char* command_start;
+	char* p, c = 0;
 
 	/* make a copy of the command */
 	strcpy(command, original_command);
 
 	/* loop over all semicolon-separated stuff */
-	for (p = command; *p != 0; )
-	{
+	for (p = command; *p != 0; ) {
 		int paramcount = 0, foundend = FALSE, instring = FALSE, isexpr = FALSE, parendex = 0;
 
 		/* find a semicolon or the end */
-		for (params[paramcount++] = p; !foundend; p++)
-		{
+		for (params[paramcount++] = p; !foundend; p++) {
 			c = *p;
-			if (instring)
-			{
+			if (instring) {
 				if (c == '"' && p[-1] != '\\')
 					instring = FALSE;
-			}
-			else
-			{
-				switch (c)
-				{
-					case '"':	instring = TRUE; break;
-					case '(':
-					case '[':
-					case '{':	parens[parendex++] = c; break;
-					case ')':	if (parendex == 0 || parens[--parendex] != '(') return MAKE_CMDERR_UNBALANCED_PARENS(p - command); break;
-					case ']':	if (parendex == 0 || parens[--parendex] != '[') return MAKE_CMDERR_UNBALANCED_PARENS(p - command); break;
-					case '}':	if (parendex == 0 || parens[--parendex] != '{') return MAKE_CMDERR_UNBALANCED_PARENS(p - command); break;
-					case ',':	if (parendex == 0) params[paramcount++] = p; break;
-					case ';': 	if (parendex == 0) foundend = TRUE; break;
-					case '-':	if (parendex == 0 && paramcount == 1 && p[1] == '-') isexpr = TRUE; *p = c; break;
-					case '+':	if (parendex == 0 && paramcount == 1 && p[1] == '+') isexpr = TRUE; *p = c; break;
-					case '=':	if (parendex == 0 && paramcount == 1) isexpr = TRUE; *p = c; break;
-					case 0:		foundend = TRUE; break;
-					default:	*p = tolower(c); break;
+			} else {
+				switch (c) {
+				case '"' :       instring = TRUE; break;
+				case '(' :
+				case '[' :
+				case '{' :       parens[parendex++] = c; break;
+				case ')' :       if (parendex == 0 || parens[--parendex] != '(') return MAKE_CMDERR_UNBALANCED_PARENS(p - command); break;
+				case ']' :       if (parendex == 0 || parens[--parendex] != '[') return MAKE_CMDERR_UNBALANCED_PARENS(p - command); break;
+				case '}' :       if (parendex == 0 || parens[--parendex] != '{') return MAKE_CMDERR_UNBALANCED_PARENS(p - command); break;
+				case ',' :       if (parendex == 0) params[paramcount++] = p; break;
+				case ';' :       if (parendex == 0) foundend = TRUE; break;
+				case '-' :       if (parendex == 0 && paramcount == 1 && p[1] == '-') isexpr = TRUE; *p = c; break;
+				case '+' :       if (parendex == 0 && paramcount == 1 && p[1] == '+') isexpr = TRUE; *p = c; break;
+				case '=' :       if (parendex == 0 && paramcount == 1) isexpr = TRUE; *p = c; break;
+				case 0 :         foundend = TRUE; break;
+				default :        *p = tolower(c); break;
 				}
 			}
 		}
@@ -283,22 +252,18 @@ static CMDERR internal_parse_command(const char *original_command, int execute)
 		command_start = params[0];
 
 		/* allow for "do" commands */
-		if (tolower(command_start[0] == 'd') && tolower(command_start[1] == 'o') && isspace(command_start[2]))
-		{
+		if (tolower(command_start[0] == 'd') && tolower(command_start[1] == 'o') && isspace(command_start[2])) {
 			isexpr = TRUE;
 			command_start += 3;
 		}
 
 		/* if it smells like an assignment expression, treat it as such */
-		if (isexpr && paramcount == 1)
-		{
+		if (isexpr && paramcount == 1) {
 			UINT64 expresult;
 			EXPRERR exprerr = expression_evaluate(command_start, debug_get_cpu_info(cpu_getactivecpu())->symtable, &expresult);
 			if (exprerr != EXPRERR_NONE)
 				return MAKE_CMDERR_EXPRESSION_ERROR(EXPRERR_ERROR_OFFSET(exprerr));
-		}
-		else
-		{
+		} else {
 			result = internal_execute_command(execute, paramcount, &params[0]);
 			if (result != CMDERR_NONE)
 				return MAKE_CMDERR(CMDERR_ERROR_CLASS(result), command_start - command);
@@ -307,11 +272,10 @@ static CMDERR internal_parse_command(const char *original_command, int execute)
 	return CMDERR_NONE;
 }
 
-
 /**
  * Execute a command string
  */
-CMDERR debug_console_execute_command(const char *command, int echo)
+CMDERR debug_console_execute_command(const char* command, int echo)
 {
 	CMDERR result;
 
@@ -323,8 +287,7 @@ CMDERR debug_console_execute_command(const char *command, int echo)
 	result = internal_parse_command(command, TRUE);
 
 	/* display errors */
-	if (result != CMDERR_NONE)
-	{
+	if (result != CMDERR_NONE) {
 		if (!echo)
 			debug_console_printf(">%s\n", command);
 		debug_console_printf(" %*s^\n", CMDERR_ERROR_OFFSET(result), "");
@@ -332,30 +295,27 @@ CMDERR debug_console_execute_command(const char *command, int echo)
 	}
 
 	/* update all views */
-	if (echo)
-	{
+	if (echo) {
 		debug_view_update_all();
 		debug_refresh_display();
 	}
 	return result;
 }
 
-
 /**
  * Validate a command string
  */
-CMDERR debug_console_validate_command(const char *command)
+CMDERR debug_console_validate_command(const char* command)
 {
 	return internal_parse_command(command, FALSE);
 }
 
-
 /**
  * Register a command handler
  */
-void debug_console_register_command(const char *command, UINT32 flags, int ref, int minparams, int maxparams, void (*handler)(int ref, int params, const char **param))
+void debug_console_register_command(const char* command, UINT32 flags, int ref, int minparams, int maxparams, void (*handler)(int ref, int params, const char** param))
 {
-	debug_command *cmd = malloc(sizeof(*cmd));
+	debug_command* cmd = malloc(sizeof(*cmd));
 	assert_always(cmd != NULL, "Out of memory registering new command with the debugger!");
 	memset(cmd, 0, sizeof(*cmd));
 
@@ -372,32 +332,27 @@ void debug_console_register_command(const char *command, UINT32 flags, int ref, 
 	commandlist = cmd;
 }
 
-
-
 /**
  * Return a friendly string for a given command error
  */
-const char *debug_cmderr_to_string(CMDERR error)
+const char* debug_cmderr_to_string(CMDERR error)
 {
-	switch (CMDERR_ERROR_CLASS(error))
-	{
-		case CMDERR_UNKNOWN_COMMAND:		return "unknown command";
-		case CMDERR_AMBIGUOUS_COMMAND:		return "ambiguous command";
-		case CMDERR_UNBALANCED_PARENS:		return "unbalanced parentheses";
-		case CMDERR_UNBALANCED_QUOTES:		return "unbalanced quotes";
-		case CMDERR_NOT_ENOUGH_PARAMS:		return "not enough parameters for command";
-		case CMDERR_TOO_MANY_PARAMS:		return "too many parameters for command";
-		case CMDERR_EXPRESSION_ERROR:		return "error in assignment expression";
-		default:							return "unknown error";
+	switch (CMDERR_ERROR_CLASS(error)) {
+	case CMDERR_UNKNOWN_COMMAND :            return "unknown command";
+	case CMDERR_AMBIGUOUS_COMMAND :          return "ambiguous command";
+	case CMDERR_UNBALANCED_PARENS :          return "unbalanced parentheses";
+	case CMDERR_UNBALANCED_QUOTES :          return "unbalanced quotes";
+	case CMDERR_NOT_ENOUGH_PARAMS :          return "not enough parameters for command";
+	case CMDERR_TOO_MANY_PARAMS :            return "too many parameters for command";
+	case CMDERR_EXPRESSION_ERROR :           return "error in assignment expression";
+	default :                                                        return "unknown error";
 	}
 }
-
-
 
 /**
  * Printfs the given arguments using the format to the debug console
  */
-void CLIB_DECL debug_console_printf(const char *format, ...)
+void CLIB_DECL debug_console_printf(const char* format, ...)
 {
 	va_list arg;
 
@@ -411,11 +366,10 @@ void CLIB_DECL debug_console_printf(const char *format, ...)
 	debug_view_update_type(DVT_CONSOLE);
 }
 
-
 /**
  * Printfs the given arguments using the format to the debug console
  */
-void CLIB_DECL debug_console_printf_wrap(int wrapcol, const char *format, ...)
+void CLIB_DECL debug_console_printf_wrap(int wrapcol, const char* format, ...)
 {
 	va_list arg;
 
@@ -429,20 +383,18 @@ void CLIB_DECL debug_console_printf_wrap(int wrapcol, const char *format, ...)
 	debug_view_update_type(DVT_CONSOLE);
 }
 
-
 /**
  * Return a pointer to the console text buffer
  */
-text_buffer *debug_console_get_textbuf(void)
+text_buffer* debug_console_get_textbuf(void)
 {
 	return console_textbuf;
 }
 
-
 /**
  * Writes a line to the errorlog ring buffer
  */
-void debug_errorlog_write_line(const char *line)
+void debug_errorlog_write_line(const char* line)
 {
 	if (errorlog_textbuf)
 		text_buffer_print(errorlog_textbuf, line);
@@ -451,11 +403,10 @@ void debug_errorlog_write_line(const char *line)
 	debug_view_update_type(DVT_LOG);
 }
 
-
 /**
  * Return a pointer to the errorlog text buffer
  */
-text_buffer *debug_errorlog_get_textbuf(void)
+text_buffer* debug_errorlog_get_textbuf(void)
 {
 	return errorlog_textbuf;
 }

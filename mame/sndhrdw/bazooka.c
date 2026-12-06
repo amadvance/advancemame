@@ -31,27 +31,26 @@ int bazooka_effect_timer = 0;
 void bazooka_vehicle_sound(int line, int freq, int volume)
 {
 
-  /* Invert and clamp our 0-15 volume scale to the chip's 15-0 scale */
-  int sn_volume = 15 - (volume & 0x0f);
+	/* Invert and clamp our 0-15 volume scale to the chip's 15-0 scale */
+	int sn_volume = 15 - (volume & 0x0f);
 
-  switch (line)
-  {
-    case 0: /* Line 0 -> Chip 0, Channel 0 */
-      SN76496_0_w(0, 0x80 | (freq & 0x0f));
-      SN76496_0_w(0, (freq >> 4) & 0x3f);
-      SN76496_0_w(0, 0x90 | sn_volume);
-      break;
-    case 1: /* Line 1 -> Chip 0, Channel 1 */
-      SN76496_0_w(0, 0xA0 | (freq & 0x0f));
-      SN76496_0_w(0, (freq >> 4) & 0x3f);
-      SN76496_0_w(0, 0xB0 | sn_volume);
-      break;
-    case 2: /* Line 2 -> Chip 0, Channel 2 */
-      SN76496_0_w(0, 0xC0 | (freq & 0x0f));
-      SN76496_0_w(0, (freq >> 4) & 0x3f);
-      SN76496_0_w(0, 0xD0 | sn_volume);
-      break;
-  }
+	switch (line) {
+	case 0 : /* Line 0 -> Chip 0, Channel 0 */
+		SN76496_0_w(0, 0x80 | (freq & 0x0f));
+		SN76496_0_w(0, (freq >> 4) & 0x3f);
+		SN76496_0_w(0, 0x90 | sn_volume);
+		break;
+	case 1 : /* Line 1 -> Chip 0, Channel 1 */
+		SN76496_0_w(0, 0xA0 | (freq & 0x0f));
+		SN76496_0_w(0, (freq >> 4) & 0x3f);
+		SN76496_0_w(0, 0xB0 | sn_volume);
+		break;
+	case 2 : /* Line 2 -> Chip 0, Channel 2 */
+		SN76496_0_w(0, 0xC0 | (freq & 0x0f));
+		SN76496_0_w(0, (freq >> 4) & 0x3f);
+		SN76496_0_w(0, 0xD0 | sn_volume);
+		break;
+	}
 }
 
 /**
@@ -59,12 +58,11 @@ void bazooka_vehicle_sound(int line, int freq, int volume)
  */
 void bazooka_vehicle_sound_off(int line)
 {
-  switch (line)
-  {
-    case 0: SN76496_0_w(0, 0x9F); break;
-    case 1: SN76496_0_w(0, 0xBF); break;
-    case 2: SN76496_0_w(0, 0xDF); break;
-  }
+	switch (line) {
+	case 0 : SN76496_0_w(0, 0x9F); break;
+	case 1 : SN76496_0_w(0, 0xBF); break;
+	case 2 : SN76496_0_w(0, 0xDF); break;
+	}
 }
 
 /**
@@ -72,13 +70,13 @@ void bazooka_vehicle_sound_off(int line)
  */
 void bazooka_tank_sound(int volume)
 {
-  int divisor = 500;
-  int sn_volume = 15 - (volume & 0x0f);
+	int divisor = 500;
+	int sn_volume = 15 - (volume & 0x0f);
 
-  /* Program Tone Channel 0 on Chip #1 */
-  SN76496_1_w(0, 0x80 | (divisor & 0x0f));
-  SN76496_1_w(0, (divisor >> 4) & 0x3f);
-  SN76496_1_w(0, 0x90 | sn_volume);
+	/* Program Tone Channel 0 on Chip #1 */
+	SN76496_1_w(0, 0x80 | (divisor & 0x0f));
+	SN76496_1_w(0, (divisor >> 4) & 0x3f);
+	SN76496_1_w(0, 0x90 | sn_volume);
 }
 
 /**
@@ -86,7 +84,7 @@ void bazooka_tank_sound(int volume)
  */
 void bazooka_tank_sound_off(void)
 {
-  SN76496_1_w(0, 0x9F);
+	SN76496_1_w(0, 0x9F);
 }
 
 /**
@@ -94,11 +92,11 @@ void bazooka_tank_sound_off(void)
  */
 void bazooka_ambulance_sound(int freq, int volume)
 {
-  int sn_volume = 15 - (volume & 0x0f);
-  /* Use Tone Channel 0 on Chip #3 */
-  SN76496_3_w(0, 0x80 | (freq & 0x0f));
-  SN76496_3_w(0, (freq >> 4) & 0x3f);
-  SN76496_3_w(0, 0x90 | sn_volume);
+	int sn_volume = 15 - (volume & 0x0f);
+	/* Use Tone Channel 0 on Chip #3 */
+	SN76496_3_w(0, 0x80 | (freq & 0x0f));
+	SN76496_3_w(0, (freq >> 4) & 0x3f);
+	SN76496_3_w(0, 0x90 | sn_volume);
 }
 
 /**
@@ -106,7 +104,7 @@ void bazooka_ambulance_sound(int freq, int volume)
  */
 void bazooka_ambulance_sound_off(void)
 {
-  SN76496_3_w(0, 0x9F);
+	SN76496_3_w(0, 0x9F);
 }
 
 /**
@@ -114,18 +112,17 @@ void bazooka_ambulance_sound_off(void)
  */
 void bazooka_effects_sound(int type)
 {
-  if (type == 0) /* Fire */
-  {
-    /* Generate a high-frequency NOISE ("hiss"), not a tone */
-    SN76496_2_w(0, 0b11100000 | 0b00000111);
-    /* Set the noise volume to maximum */
-    bazooka_noise_set_volume(15);
-  } else { /* Explosion */
-    /* The explosion still uses low-frequency white noise */
-    SN76496_2_w(0, 0xE0 | 0x06);
-    SN76496_2_w(0, 0xF0 | 0);
-    bazooka_effect_timer = 15;
-  }
+	if (type == 0) { /* Fire */
+		/* Generate a high-frequency NOISE ("hiss"), not a tone */
+		SN76496_2_w(0, 0b11100000 | 0b00000111);
+		/* Set the noise volume to maximum */
+		bazooka_noise_set_volume(15);
+	} else { /* Explosion */
+		/* The explosion still uses low-frequency white noise */
+		SN76496_2_w(0, 0xE0 | 0x06);
+		SN76496_2_w(0, 0xF0 | 0);
+		bazooka_effect_timer = 15;
+	}
 }
 
 /**
@@ -133,9 +130,9 @@ void bazooka_effects_sound(int type)
  */
 void bazooka_noise_set_volume(int volume)
 {
-  int sn_volume = 15 - (volume & 0x0f);
-  /* The noise channel volume is set with the 0xF_ command */
-  SN76496_2_w(0, 0xF0 | sn_volume);
+	int sn_volume = 15 - (volume & 0x0f);
+	/* The noise channel volume is set with the 0xF_ command */
+	SN76496_2_w(0, 0xF0 | sn_volume);
 }
 
 /**
@@ -143,16 +140,17 @@ void bazooka_noise_set_volume(int volume)
  */
 void bazooka_sound_off(void)
 {
-    /* Mute Chip 0 (Vehicles) */
-    SN76496_0_w(0, 0x9F);
-    SN76496_0_w(0, 0xBF);
-    SN76496_0_w(0, 0xDF);
-    /* Mute Chip 1 (Tank) */
-    SN76496_1_w(0, 0x9F);
-    /* Mute Chip 2 (Effects) */
-    /* THE FIX: Mute the tone channel used for fire, as well as the noise channel */
-    SN76496_2_w(0, 0x9F);
-    SN76496_2_w(0, 0xFF);
-    /* Mute Chip 3 (Ambulance) */
-    SN76496_3_w(0, 0x9F);
+	/* Mute Chip 0 (Vehicles) */
+	SN76496_0_w(0, 0x9F);
+	SN76496_0_w(0, 0xBF);
+	SN76496_0_w(0, 0xDF);
+	/* Mute Chip 1 (Tank) */
+	SN76496_1_w(0, 0x9F);
+	/* Mute Chip 2 (Effects) */
+	/* THE FIX: Mute the tone channel used for fire, as well as the noise channel */
+	SN76496_2_w(0, 0x9F);
+	SN76496_2_w(0, 0xFF);
+	/* Mute Chip 3 (Ambulance) */
+	SN76496_3_w(0, 0x9F);
 }
+

@@ -38,9 +38,11 @@
 #ifndef __VIDEO_H
 #define __VIDEO_H
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 #include "extra.h"
 #include "videodrv.h"
@@ -372,9 +374,11 @@ void video_put_char(unsigned x, unsigned y, char c, unsigned color);
 unsigned video_driver_vector_max(void);
 const adv_video_driver* video_driver_vector_pos(unsigned i);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

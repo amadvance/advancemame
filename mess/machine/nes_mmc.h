@@ -3,10 +3,9 @@
 #ifndef __MMC_H
 #define __MMC_H
 
-typedef struct __mmc
-{
+typedef struct __mmc {
 	int iNesMapper; /* iNES Mapper # */
-	const char *desc;     /* Mapper description */
+	const char* desc; /* Mapper description */
 	write8_handler mmc_write_low; /* $4100-$5fff write routine */
 	read8_handler mmc_read_low; /* $4100-$5fff read routine */
 	write8_handler mmc_write_mid; /* $6000-$7fff write routine */
@@ -15,7 +14,7 @@ typedef struct __mmc
 	ppu2c03b_scanline_cb mmc_irq;
 } mmc;
 
-const mmc *nes_mapper_lookup(int mapper);
+const mmc* nes_mapper_lookup(int mapper);
 
 extern int MMC1_extended; /* 0 = normal MMC1 cart, 1 = 512k MMC1, 2 = 1024k MMC1 */
 
@@ -33,12 +32,13 @@ extern read8_handler mmc_read_mid;
 extern write8_handler mmc_write;
 extern void (*ppu_latch)(offs_t offset);
 
-int mapper_reset (int mapperNum);
+int mapper_reset(int mapperNum);
 
-WRITE8_HANDLER ( nes_mid_mapper_w );
-WRITE8_HANDLER ( nes_mapper_w );
+WRITE8_HANDLER(nes_mid_mapper_w);
+WRITE8_HANDLER(nes_mapper_w);
 
- READ8_HANDLER ( fds_r );
-WRITE8_HANDLER ( fds_w );
+READ8_HANDLER(fds_r);
+WRITE8_HANDLER(fds_w);
 
 #endif
+

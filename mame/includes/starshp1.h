@@ -15,3 +15,4 @@
 #define STARSHP1_ATTRACT NODE_10
 extern struct discrete_sound_block starshp1_discrete[];
 #endif
+

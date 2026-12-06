@@ -35,9 +35,11 @@
 #ifndef __OSSDL_H
 #define __OSSDL_H
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /***************************************************************************/
 /* Internal */
@@ -52,9 +54,11 @@ int os_internal_sdl_is_video_mode_active(void);
 void* os_internal_sdl_window_get(void);
 #endif
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

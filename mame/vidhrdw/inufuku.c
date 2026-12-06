@@ -13,16 +13,15 @@
 
 #include "driver.h"
 
-
-extern UINT16 *inufuku_spriteram1;
+extern UINT16* inufuku_spriteram1;
 extern int inufuku_is_dunk;
-static UINT16 *dunk_sprite_buffer;
-extern UINT16 *inufuku_spriteram2;
+static UINT16* dunk_sprite_buffer;
+extern UINT16* inufuku_spriteram2;
 extern size_t inufuku_spriteram1_size;
 
-extern UINT16 *inufuku_bg_videoram;
-extern UINT16 *inufuku_bg_rasterram;
-extern UINT16 *inufuku_text_videoram;
+extern UINT16* inufuku_bg_videoram;
+extern UINT16* inufuku_bg_rasterram;
+extern UINT16* inufuku_text_videoram;
 
 static int inufuku_bg_scrollx, inufuku_bg_scrolly;
 static int inufuku_text_scrollx, inufuku_text_scrolly;
@@ -30,45 +29,42 @@ static int inufuku_bg_raster;
 static int inufuku_bg_palettebank;
 static int inufuku_text_palettebank;
 
-static tilemap *inufuku_bg_tilemap;
-static tilemap *inufuku_text_tilemap;
+static tilemap* inufuku_bg_tilemap;
+static tilemap* inufuku_text_tilemap;
 
-
-WRITE16_HANDLER( inufuku_palettereg_w )
+WRITE16_HANDLER(inufuku_palettereg_w)
 {
 	switch (offset) {
-		case 0x02:	inufuku_bg_palettebank = (data & 0xf000) >> 12;
-					tilemap_mark_all_tiles_dirty(inufuku_bg_tilemap);
-					break;
-		case 0x03:	inufuku_text_palettebank = (data & 0xf000) >> 12;
-					tilemap_mark_all_tiles_dirty(inufuku_text_tilemap);
-					break;
+	case 0x02 :      inufuku_bg_palettebank = (data & 0xf000) >> 12;
+		tilemap_mark_all_tiles_dirty(inufuku_bg_tilemap);
+		break;
+	case 0x03 :      inufuku_text_palettebank = (data & 0xf000) >> 12;
+		tilemap_mark_all_tiles_dirty(inufuku_text_tilemap);
+		break;
 	}
 }
 
-WRITE16_HANDLER( inufuku_scrollreg_w )
+WRITE16_HANDLER(inufuku_scrollreg_w)
 {
 	switch (offset) {
-		case 0x00:	inufuku_bg_scrollx = data + 1; break;
-		case 0x01:	inufuku_bg_scrolly = data + 0; break;
-		case 0x02:	inufuku_text_scrollx = data - 3; break;
-		case 0x03:	inufuku_text_scrolly = data + 1; break;
-		case 0x04:	inufuku_bg_raster = (data & 0x0200) ? 0 : 1; break;
+	case 0x00 :      inufuku_bg_scrollx = data + 1; break;
+	case 0x01 :      inufuku_bg_scrolly = data + 0; break;
+	case 0x02 :      inufuku_text_scrollx = data - 3; break;
+	case 0x03 :      inufuku_text_scrolly = data + 1; break;
+	case 0x04 :      inufuku_bg_raster = (data & 0x0200) ? 0 : 1; break;
 	}
 }
 
-
-static void dunk_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
+static void dunk_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int end, offs;
-	UINT16 *ram = dunk_sprite_buffer;
+	UINT16* ram = dunk_sprite_buffer;
 	for (end = 0; end < 0x200; ++end)
 		if (ram[end] & 0x4000) break;
 
 	/* Priority drawing walks the sorting list backwards and stops at its terminator. */
-	for (offs = end - 1; offs >= 0; --offs)
-	{
-		UINT16 *attr;
+	for (offs = end - 1; offs >= 0; --offs) {
+		UINT16* attr;
 		int ox, oy, width, height, zx, zy, fx, fy, color, mask;
 		int x, y, map;
 		static const int masks[4] = { 0x00, 0xf0, 0xfc, 0xfe };
@@ -86,8 +82,7 @@ static void dunk_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 		mask = masks[color >> 4];
 		map = attr[3] | ((attr[2] & 1) << 16);
 		for (y = 0; y <= height; ++y)
-			for (x = 0; x <= width; ++x)
-			{
+			for (x = 0; x <= width; ++x) {
 				int index = (map++ * 2) & 0xffff;
 				int code = ((inufuku_spriteram2[index] & 7) << 16) | inufuku_spriteram2[index + 1];
 				int sx = (ox + (fx ? width - x : x) * zx / 2) & 0x1ff;
@@ -108,10 +103,9 @@ void dunk_buffer_sprites(void)
 	memcpy(dunk_sprite_buffer, inufuku_spriteram1, 0x2000);
 }
 
-static void inufuku_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
+static void inufuku_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	if (inufuku_is_dunk)
-	{
+	if (inufuku_is_dunk) {
 		dunk_draw_sprites(bitmap, cliprect);
 		return;
 	}
@@ -164,11 +158,11 @@ static void inufuku_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 			map_start = (inufuku_spriteram1[attr_start + 3] & 0x7fff) << 1;
 
 			switch (priority) {
-				default:
-				case 0: priority_mask = 0x00; break;
-				case 3:	priority_mask = 0xfe; break;
-				case 2:	priority_mask = 0xfc; break;
-				case 1:	priority_mask = 0xf0; break;
+			default :
+			case 0 : priority_mask = 0x00; break;
+			case 3 : priority_mask = 0xfe; break;
+			case 2 : priority_mask = 0xfc; break;
+			case 1 : priority_mask = 0xf0; break;
 			}
 
 			ox += (xsize * zoomx + 2) / 4;
@@ -193,16 +187,16 @@ static void inufuku_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 					else
 						sx = (ox + zoomx * x / 2 + 16) & 0x1ff;
 
-					code  = ((inufuku_spriteram2[map_start] & 0x0007) << 16) + inufuku_spriteram2[map_start + 1];
+					code = ((inufuku_spriteram2[map_start] & 0x0007) << 16) + inufuku_spriteram2[map_start + 1];
 
 					pdrawgfxzoom(bitmap, Machine->gfx[2],
-							code,
-							color,
-							flipx, flipy,
-							sx - 16, sy - 16,
-							cliprect, TRANSPARENCY_PEN, 15,
-							zoomx << 11, zoomy << 11,
-							priority_mask);
+						code,
+						color,
+						flipx, flipy,
+						sx - 16, sy - 16,
+						cliprect, TRANSPARENCY_PEN, 15,
+						zoomx << 11, zoomy << 11,
+						priority_mask);
 
 					map_start += 2;
 				}
@@ -211,31 +205,30 @@ static void inufuku_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 	}
 }
 
-
 static void get_inufuku_bg_tile_info(int tile_index)
 {
 	SET_TILE_INFO(
-			0,
-			inufuku_bg_videoram[tile_index],
-			inufuku_bg_palettebank,
-			0);
+		0,
+		inufuku_bg_videoram[tile_index],
+		inufuku_bg_palettebank,
+		0);
 }
 
 static void get_inufuku_text_tile_info(int tile_index)
 {
 	SET_TILE_INFO(
-			1,
-			inufuku_text_videoram[tile_index],
-			inufuku_text_palettebank,
-			0);
+		1,
+		inufuku_text_videoram[tile_index],
+		inufuku_text_palettebank,
+		0);
 }
 
-READ16_HANDLER( inufuku_bg_videoram_r )
+READ16_HANDLER(inufuku_bg_videoram_r)
 {
 	return inufuku_bg_videoram[offset];
 }
 
-WRITE16_HANDLER( inufuku_bg_videoram_w )
+WRITE16_HANDLER(inufuku_bg_videoram_w)
 {
 	int oldword = inufuku_bg_videoram[offset];
 	COMBINE_DATA(&inufuku_bg_videoram[offset]);
@@ -243,12 +236,12 @@ WRITE16_HANDLER( inufuku_bg_videoram_w )
 		tilemap_mark_tile_dirty(inufuku_bg_tilemap, offset);
 }
 
-READ16_HANDLER( inufuku_text_videoram_r )
+READ16_HANDLER(inufuku_text_videoram_r)
 {
 	return inufuku_text_videoram[offset];
 }
 
-WRITE16_HANDLER( inufuku_text_videoram_w )
+WRITE16_HANDLER(inufuku_text_videoram_w)
 {
 	int oldword = inufuku_text_videoram[offset];
 	COMBINE_DATA(&inufuku_text_videoram[offset]);
@@ -256,11 +249,10 @@ WRITE16_HANDLER( inufuku_text_videoram_w )
 		tilemap_mark_tile_dirty(inufuku_text_tilemap, offset);
 }
 
-
 /**
  * Start the video hardware emulation
  */
-VIDEO_START( inufuku )
+VIDEO_START(inufuku)
 {
 	dunk_sprite_buffer = auto_malloc(0x2000);
 	memset(dunk_sprite_buffer, 0, 0x2000);
@@ -275,8 +267,7 @@ VIDEO_START( inufuku )
 	return 0;
 }
 
-
-VIDEO_UPDATE( inufuku )
+VIDEO_UPDATE(inufuku)
 {
 	int i;
 
@@ -286,8 +277,7 @@ VIDEO_UPDATE( inufuku )
 	if (inufuku_bg_raster) {
 		tilemap_set_scroll_rows(inufuku_bg_tilemap, 512);
 		for (i = 0; i < 256; i++) tilemap_set_scrollx(inufuku_bg_tilemap, (inufuku_bg_scrolly + i) & 0x1ff, inufuku_bg_rasterram[i] + (inufuku_is_dunk ? inufuku_bg_scrollx : 0));
-	}
-	else {
+	} else {
 		tilemap_set_scroll_rows(inufuku_bg_tilemap, 1);
 		tilemap_set_scrollx(inufuku_bg_tilemap, 0, inufuku_bg_scrollx);
 	}
@@ -300,3 +290,4 @@ VIDEO_UPDATE( inufuku )
 
 	inufuku_draw_sprites(bitmap, cliprect);
 }
+

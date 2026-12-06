@@ -10,25 +10,22 @@
 
 #include "driver.h"
 
-
 static int gomoku_flipscreen;
 static int gomoku_bg_dispsw;
-static tilemap *fg_tilemap;
-static mame_bitmap *gomoku_bg_bitmap;
+static tilemap* fg_tilemap;
+static mame_bitmap* gomoku_bg_bitmap;
 
-UINT8 *gomoku_videoram;
-UINT8 *gomoku_colorram;
-UINT8 *gomoku_bgram;
-UINT8 *gomoku_bg_dirty;
+UINT8* gomoku_videoram;
+UINT8* gomoku_colorram;
+UINT8* gomoku_bgram;
+UINT8* gomoku_bg_dirty;
 
-
-PALETTE_INIT( gomoku )
+PALETTE_INIT(gomoku)
 {
 	int i;
 	int bit0, bit1, bit2, r, g, b;
 
-	for (i = 0; i < Machine->drv->total_colors; i++)
-	{
+	for (i = 0; i < Machine->drv->total_colors; i++) {
 		/* red component */
 		bit0 = (*color_prom >> 0) & 0x01;
 		bit1 = (*color_prom >> 1) & 0x01;
@@ -50,58 +47,56 @@ PALETTE_INIT( gomoku )
 	}
 }
 
-
 static void get_fg_tile_info(int tile_index)
 {
 	int code = (gomoku_videoram[tile_index]);
 	int attr = (gomoku_colorram[tile_index]);
-	int color = (attr& 0x0f);
+	int color = (attr & 0x0f);
 	int flipyx = (attr & 0xc0) >> 6;
 
 	SET_TILE_INFO(
-			0,
-			code,
-			color,
-			TILE_FLIPYX(flipyx));
+		0,
+		code,
+		color,
+		TILE_FLIPYX(flipyx));
 }
 
-WRITE8_HANDLER( gomoku_videoram_w )
+WRITE8_HANDLER(gomoku_videoram_w)
 {
 	gomoku_videoram[offset] = data;
-	tilemap_mark_tile_dirty(fg_tilemap,offset);
+	tilemap_mark_tile_dirty(fg_tilemap, offset);
 }
 
-WRITE8_HANDLER( gomoku_colorram_w )
+WRITE8_HANDLER(gomoku_colorram_w)
 {
 	gomoku_colorram[offset] = data;
-	tilemap_mark_tile_dirty(fg_tilemap,offset);
+	tilemap_mark_tile_dirty(fg_tilemap, offset);
 }
 
-WRITE8_HANDLER( gomoku_bgram_w )
+WRITE8_HANDLER(gomoku_bgram_w)
 {
 	gomoku_bgram[offset] = data;
 	gomoku_bg_dirty[offset] = 1;
 }
 
-WRITE8_HANDLER( gomoku_flipscreen_w )
+WRITE8_HANDLER(gomoku_flipscreen_w)
 {
 	gomoku_flipscreen = (data & 0x02) ? 0 : 1;
 }
 
-WRITE8_HANDLER( gomoku_bg_dispsw_w )
+WRITE8_HANDLER(gomoku_bg_dispsw_w)
 {
 	gomoku_bg_dispsw = (data & 0x02) ? 0 : 1;
 }
 
-
 /**
  * Start the video hardware emulation
  */
-VIDEO_START( gomoku )
+VIDEO_START(gomoku)
 {
-	unsigned char *GOMOKU_BG_X = memory_region( REGION_USER1 );
-	unsigned char *GOMOKU_BG_Y = memory_region( REGION_USER2 );
-	unsigned char *GOMOKU_BG_D = memory_region( REGION_USER3 );
+	unsigned char* GOMOKU_BG_X = memory_region(REGION_USER1);
+	unsigned char* GOMOKU_BG_Y = memory_region(REGION_USER2);
+	unsigned char* GOMOKU_BG_D = memory_region(REGION_USER3);
 	int x, y;
 	int bgdata;
 	int color;
@@ -110,14 +105,13 @@ VIDEO_START( gomoku )
 
 	gomoku_bg_dirty = auto_malloc(0x100);
 
-	fg_tilemap = tilemap_create(get_fg_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,32, 32);
+	fg_tilemap = tilemap_create(get_fg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 
-	if ((!gomoku_bg_bitmap) || (!fg_tilemap))
-	{
+	if ((!gomoku_bg_bitmap) || (!fg_tilemap)) {
 		return 1;
 	}
 
-	tilemap_set_transparent_pen(fg_tilemap,0);
+	tilemap_set_transparent_pen(fg_tilemap, 0);
 
 	memset(gomoku_bg_dirty, 1, 0x100);
 
@@ -125,16 +119,14 @@ VIDEO_START( gomoku )
 	fillbitmap(gomoku_bg_bitmap, 0x20, 0);
 
 	/* board */
-	for (y = 0; y < 256; y++)
-	{
-		for (x = 0; x < 256; x++)
-		{
+	for (y = 0; y < 256; y++) {
+		for (x = 0; x < 256; x++) {
 			bgdata = GOMOKU_BG_D[ GOMOKU_BG_X[x] + (GOMOKU_BG_Y[y] << 4) ];
 
-			color = 0x20;						/* outside frame (black) */
+			color = 0x20; /* outside frame (black) */
 
-			if (bgdata & 0x01) color = 0x21;	/* board (brown) */
-			if (bgdata & 0x02) color = 0x20;	/* frame line (while) */
+			if (bgdata & 0x01) color = 0x21; /* board (brown) */
+			if (bgdata & 0x02) color = 0x20; /* frame line (while) */
 
 			plot_pixel(gomoku_bg_bitmap, (255 - x + 7), (255 - y - 1), color);
 		}
@@ -143,12 +135,11 @@ VIDEO_START( gomoku )
 	return 0;
 }
 
-
-VIDEO_UPDATE( gomoku )
+VIDEO_UPDATE(gomoku)
 {
-	unsigned char *GOMOKU_BG_X = memory_region( REGION_USER1 );
-	unsigned char *GOMOKU_BG_Y = memory_region( REGION_USER2 );
-	unsigned char *GOMOKU_BG_D = memory_region( REGION_USER3 );
+	unsigned char* GOMOKU_BG_X = memory_region(REGION_USER1);
+	unsigned char* GOMOKU_BG_Y = memory_region(REGION_USER2);
+	unsigned char* GOMOKU_BG_D = memory_region(REGION_USER3);
 	int x, y;
 	int bgram;
 	int bgoffs;
@@ -156,71 +147,53 @@ VIDEO_UPDATE( gomoku )
 	int color;
 
 	/* draw background layer */
-	if (gomoku_bg_dispsw)
-	{
+	if (gomoku_bg_dispsw) {
 		/* copy bg bitmap */
 		copybitmap(bitmap, gomoku_bg_bitmap, 0, 0, 0, 0, cliprect, TRANSPARENCY_NONE, 0);
 
 		/* stone */
-		for (y = 0; y < 256; y++)
-		{
-			for (x = 0; x < 256; x++)
-			{
+		for (y = 0; y < 256; y++) {
+			for (x = 0; x < 256; x++) {
 				bgoffs = ((((255 - x - 2) / 14) | (((255 - y - 10) / 14) << 4)) & 0xff);
 
 				bgdata = GOMOKU_BG_D[ GOMOKU_BG_X[x] + (GOMOKU_BG_Y[y] << 4) ];
 				bgram = gomoku_bgram[bgoffs];
 
-				if (bgdata & 0x04)
-				{
-					if (bgram & 0x01)
-					{
-						color = 0x2f;	/* stone (black) */
-					}
-					else if (bgram & 0x02)
-					{
-						color = 0x22;	/* stone (white) */
-					}
-					else continue;
-				}
-				else continue;
+				if (bgdata & 0x04) {
+					if (bgram & 0x01) {
+						color = 0x2f; /* stone (black) */
+					} else if (bgram & 0x02) {
+						color = 0x22; /* stone (white) */
+					} else continue;
+				} else continue;
 
 				plot_pixel(bitmap, (255 - x + 7), (255 - y - 1), color);
 			}
 		}
 
 		/* cursor */
-		for (y = 0; y < 256; y++)
-		{
-			for (x = 0; x < 256; x++)
-			{
+		for (y = 0; y < 256; y++) {
+			for (x = 0; x < 256; x++) {
 				bgoffs = ((((255 - x - 2) / 14) | (((255 - y - 10) / 14) << 4)) & 0xff);
 
 				bgdata = GOMOKU_BG_D[ GOMOKU_BG_X[x] + (GOMOKU_BG_Y[y] << 4) ];
 				bgram = gomoku_bgram[bgoffs];
 
-				if (bgdata & 0x08)
-				{
-					if (bgram & 0x04)
-					{
-							color = 0x2f;	/* cursor (black) */
-					}
-					else if (bgram & 0x08)
-					{
-						color = 0x22;		/* cursor (white) */
-					}
-					else continue;
-				}
-				else continue;
+				if (bgdata & 0x08) {
+					if (bgram & 0x04) {
+						color = 0x2f; /* cursor (black) */
+					} else if (bgram & 0x08) {
+						color = 0x22; /* cursor (white) */
+					} else continue;
+				} else continue;
 
 				plot_pixel(bitmap, (255 - x + 7), (255 - y - 1), color);
 			}
 		}
-	}
-	else
-	{
+	} else {
 		fillbitmap(bitmap, 0x20, 0);
 	}
 
 	tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
 }
+

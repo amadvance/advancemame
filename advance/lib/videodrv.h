@@ -67,7 +67,6 @@
 #define VIDEO_DRIVER_FLAGS_MODE_TEXT_MASK (VIDEO_DRIVER_FLAGS_MODE_TEXT) /**< Mask for the text flags. */
 /*@}*/
 
-
 /** \name Programmable Flags
  * Video driver flags for the mode programmable capabilities.
  */

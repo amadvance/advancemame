@@ -8,33 +8,28 @@
 #include "machine/6522via.h"
 #include "includes/leprechn.h"
 
-
-static UINT8 x,y,color;
+static UINT8 x, y, color;
 static UINT8 graphics_command;
 static int pending;
-
 
 /**
  * RGBI palette. Is it correct?
  */
-PALETTE_INIT( leprechn )
+PALETTE_INIT(leprechn)
 {
 	int i;
 
-	for (i = 0; i < 16; i++)
-	{
+	for (i = 0; i < 16; i++) {
 		int bk = (i & 8) ? 0x40 : 0x00;
 		int r = (i & 1) ? 0xff : bk;
 		int g = (i & 2) ? 0xff : bk;
 		int b = (i & 4) ? 0xff : bk;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 	}
 }
 
-
-
-VIDEO_START( leprechn )
+VIDEO_START(leprechn)
 {
 	videoram_size = Machine->drv->screen_width * Machine->drv->screen_height;
 
@@ -44,13 +39,10 @@ VIDEO_START( leprechn )
 	return video_start_generic_bitmapped();
 }
 
-
-WRITE8_HANDLER( leprechn_graphics_command_w )
+WRITE8_HANDLER(leprechn_graphics_command_w)
 {
-    graphics_command = data & 0x38;
+	graphics_command = data & 0x38;
 }
-
-
 
 static void clear_screen_done_callback(int param)
 {
@@ -58,35 +50,30 @@ static void clear_screen_done_callback(int param)
 	via_0_ca1_w(0, 0);
 }
 
-
-WRITE8_HANDLER( leprechn_videoram_w )
+WRITE8_HANDLER(leprechn_videoram_w)
 {
-	int sx,sy;
+	int sx, sy;
 
-	if (pending)
-	{
+	if (pending) {
 		plot_pixel(tmpbitmap, x, y, Machine->pens[color]);
-        videoram[y * Machine->drv->screen_width + x] = color;
+		videoram[y * Machine->drv->screen_width + x] = color;
 
-        pending = 0;
-   	}
+		pending = 0;
+	}
 
-    switch (graphics_command)
-    {
-    case 0x00:	/* Move and plot */
+	switch (graphics_command) {
+	case 0x00 : /* Move and plot */
 
-        color = data & 0x0f;
+		color = data & 0x0f;
 
-		if (data & 0x10)
-		{
+		if (data & 0x10) {
 			if (data & 0x40)
 				x--;
 			else
 				x++;
 		}
 
-		if (data & 0x20)
-		{
+		if (data & 0x20) {
 			if (data & 0x80)
 				y--;
 			else
@@ -97,25 +84,23 @@ WRITE8_HANDLER( leprechn_videoram_w )
 
 		break;
 
-    case 0x08:  /* X position write */
-        x = data;
-        break;
+	case 0x08 : /* X position write */
+		x = data;
+		break;
 
-    case 0x10:  /* Y position write */
-        y = data;
-        break;
+	case 0x10 : /* Y position write */
+		y = data;
+		break;
 
-    case 0x18:  /* Clear bitmap */
+	case 0x18 : /* Clear bitmap */
 
 		/* Indicate that the we are busy */
 		via_0_ca1_w(0, 1);
 
-        memset(videoram, data, videoram_size);
+		memset(videoram, data, videoram_size);
 
-        for (sx = 0; sx < Machine->drv->screen_width; sx++)
-        {
-	        for (sy = 0; sy < Machine->drv->screen_height; sy++)
-	        {
+		for (sx = 0; sx < Machine->drv->screen_width; sx++) {
+			for (sy = 0; sy < Machine->drv->screen_height; sy++) {
 				plot_pixel(tmpbitmap, sx, sy, Machine->pens[data]);
 			}
 		}
@@ -127,16 +112,16 @@ WRITE8_HANDLER( leprechn_videoram_w )
 		 */
 		timer_set(TIME_NOW, 0, clear_screen_done_callback);
 
-        break;
+		break;
 
-	default:
-	    /* Doesn't seem to happen. */
-	    logerror("Unknown Graphics Command #%2X at %04X\n", graphics_command, activecpu_get_pc());
-    }
+	default :
+		/* Doesn't seem to happen. */
+		logerror("Unknown Graphics Command #%2X at %04X\n", graphics_command, activecpu_get_pc());
+	}
 }
 
-
-READ8_HANDLER( leprechn_videoram_r )
+READ8_HANDLER(leprechn_videoram_r)
 {
-    return videoram[y * Machine->drv->screen_width + x];
+	return videoram[y * Machine->drv->screen_width + x];
 }
+

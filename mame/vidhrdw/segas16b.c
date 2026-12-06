@@ -8,8 +8,6 @@
 #include "segaic16.h"
 #include "includes/segas16b.h"
 
-
-
 static int video_start_common(int type)
 {
 	/* compute palette info */
@@ -26,25 +24,20 @@ static int video_start_common(int type)
 	return 0;
 }
 
-
-VIDEO_START( system16b )
+VIDEO_START(system16b)
 {
 	return video_start_common(SEGAIC16_TILEMAP_16B);
 }
 
-
-VIDEO_START( timscanr )
+VIDEO_START(timscanr)
 {
 	return video_start_common(SEGAIC16_TILEMAP_16B_ALT);
 }
 
-
-
-VIDEO_UPDATE( system16b )
+VIDEO_UPDATE(system16b)
 {
 	/* if no drawing is happening, fill with black and get out */
-	if (!segaic16_display_enable)
-	{
+	if (!segaic16_display_enable) {
 		fillbitmap(bitmap, get_black_pen(), cliprect);
 		return;
 	}
@@ -72,9 +65,10 @@ VIDEO_UPDATE( system16b )
 	segaic16_sprites_draw(0, bitmap, cliprect);
 }
 
-VIDEO_START( lockonph )
+VIDEO_START(lockonph)
 {
 	segaic16_palette_init(0x1000);
 	if (segaic16_tilemap_init(0, SEGAIC16_TILEMAP_16B, 0, 0, 2)) return 1;
 	return segaic16_sprites_init(0, SEGAIC16_SPRITES_16B, 0x800, 0);
 }
+

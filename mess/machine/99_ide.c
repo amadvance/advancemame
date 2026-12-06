@@ -27,21 +27,19 @@
 #include "99_peb.h"
 #include "99_ide.h"
 
-
 /* prototypes */
 static void ide_interrupt_callback(int state);
 
 static int ide_cru_r(int offset);
 static void ide_cru_w(int offset, int data);
-static  READ8_HANDLER(ide_mem_r);
+static READ8_HANDLER(ide_mem_r);
 static WRITE8_HANDLER(ide_mem_w);
 
 /* pointer to the IDE RAM area */
-static UINT8 *ti99_ide_RAM;
+static UINT8* ti99_ide_RAM;
 static int cur_page;
-enum
-{	/* 0xff for 2 mbytes, 0x3f for 512kbytes, 0x03 for 32 kbytes */
-	page_mask = /*0xff*/0x3f
+enum { /* 0xff for 2 mbytes, 0x3f for 512kbytes, 0x03 for 32 kbytes */
+	page_mask = /*0xff*/ 0x3f
 };
 
 static const ti99_peb_card_handlers_t ide_handlers =
@@ -55,8 +53,7 @@ static const ti99_peb_card_handlers_t ide_handlers =
 static int sram_enable;
 static int sram_enable_dip = 0;
 static int cru_register;
-enum
-{
+enum {
 	cru_reg_page_switching = 0x04,
 	cru_reg_page_0 = 0x08,
 	/*cru_reg_rambo = 0x10,*/	/* not emulated */
@@ -114,7 +111,7 @@ void ti99_ide_init(int in_tms9995_mode)
 
 	ti99_ide_RAM = memory_region(region_dsr) + offset_ide_ram;
 
-	ti99_peb_set_card_handlers(0x1000, & ide_handlers);
+	ti99_peb_set_card_handlers(0x1000, &ide_handlers);
 
 	cur_page = 0;
 	sram_enable = 0;
@@ -125,14 +122,12 @@ void ti99_ide_init(int in_tms9995_mode)
 
 int ti99_ide_load_memcard(void)
 {
-	mame_file *file;
-
+	mame_file* file;
 
 	file = mame_fopen(Machine->gamedrv->name, "ide", FILETYPE_MEMCARD, OSD_FOPEN_READ);
-	if (! file)
-		return /*1*/0;
-	if (rtc65271_file_load(file))
-	{
+	if (!file)
+		return /*1*/ 0;
+	if (rtc65271_file_load(file)) {
 		mame_fclose(file);
 		return 1;
 	}
@@ -143,16 +138,14 @@ int ti99_ide_load_memcard(void)
 
 int ti99_ide_save_memcard(void)
 {
-	mame_file *file;
-
+	mame_file* file;
 
 	/* if (ti99_ide_get_dirty_flag()) */
 	{
 		file = mame_fopen(Machine->gamedrv->name, "ide", FILETYPE_MEMCARD, OSD_FOPEN_WRITE);
-		if (! file)
+		if (!file)
 			return 1;
-		if (rtc65271_file_save(file))
-		{
+		if (rtc65271_file_save(file)) {
 			mame_fclose(file);
 			return 1;
 		}
@@ -170,16 +163,15 @@ static int ide_cru_r(int offset)
 {
 	int reply;
 
-	switch (offset)
-	{
-	default:
+	switch (offset) {
+	default :
 		reply = cru_register & 0x30;
-		reply |= 8;	/* IDE bus IORDY always set */
-		if (! clk_irq)
+		reply |= 8; /* IDE bus IORDY always set */
+		if (!clk_irq)
 			reply |= 4;
 		if (sram_enable_dip)
 			reply |= 2;
-		if (! ide_irq)
+		if (!ide_irq)
 			reply |= 1;
 		break;
 	}
@@ -194,26 +186,24 @@ static void ide_cru_w(int offset, int data)
 {
 	offset &= 7;
 
-
-	switch (offset)
-	{
-	case 0:			/* turn card on: handled by core */
+	switch (offset) {
+	case 0 : /* turn card on: handled by core */
 		break;
 
-	case 1:			/* enable SRAM or registers in 0x4000-0x40ff */
+	case 1 : /* enable SRAM or registers in 0x4000-0x40ff */
 		sram_enable = data;
 		break;
 
-	case 2:			/* enable SRAM page switching */
-	case 3:			/* force SRAM page 0 */
-	case 4:			/* enable SRAM in 0x6000-0x7000 ("RAMBO" mode) */
-	case 5:			/* write-protect RAM */
-	case 6:			/* irq and reset enable */
-	case 7:			/* reset drive */
+	case 2 : /* enable SRAM page switching */
+	case 3 : /* force SRAM page 0 */
+	case 4 : /* enable SRAM in 0x6000-0x7000 ("RAMBO" mode) */
+	case 5 : /* write-protect RAM */
+	case 6 : /* irq and reset enable */
+	case 7 : /* reset drive */
 		if (data)
 			cru_register |= 1 << offset;
 		else
-			cru_register &= ~ (1 << offset);
+			cru_register &= ~(1 << offset);
 
 		if (offset == 6)
 			ti99_peb_set_ila_bit(inta_ide_bit, (cru_register & cru_reg_int_en) && ide_irq);
@@ -232,12 +222,9 @@ static READ8_HANDLER(ide_mem_r)
 {
 	int reply = 0;
 
-
-	if ((offset <= 0xff) && (sram_enable == sram_enable_dip))
-	{	/* registers */
-		switch ((offset >> 5) & 0x3)
-		{
-		case 0:		/* RTC RAM */
+	if ((offset <= 0xff) && (sram_enable == sram_enable_dip)) { /* registers */
+		switch ((offset >> 5) & 0x3) {
+		case 0 : /* RTC RAM */
 			if (offset & 0x80)
 				/* RTC RAM page register */
 				reply = rtc65271_r(1, (offset & 0x1f) | 0x20);
@@ -245,7 +232,7 @@ static READ8_HANDLER(ide_mem_r)
 				/* RTC RAM read */
 				reply = rtc65271_r(1, offset);
 			break;
-		case 1:		/* RTC registers */
+		case 1 : /* RTC registers */
 			if (offset & 0x10)
 				/* register data */
 				reply = rtc65271_r(0, 1);
@@ -253,20 +240,18 @@ static READ8_HANDLER(ide_mem_r)
 				/* register select */
 				reply = rtc65271_r(0, 0);
 			break;
-		case 2:		/* IDE registers set 1 (CS1Fx) */
-			if (tms9995_mode ? (!(offset & 1)) : (offset & 1))
-			{	/* first read triggers 16-bit read cycle */
-				input_latch = (! (offset & 0x10)) ? ide_bus_0_r(0, (offset >> 1) & 0x7) : 0;
+		case 2 : /* IDE registers set 1 (CS1Fx) */
+			if (tms9995_mode ? (!(offset & 1)) : (offset & 1)) { /* first read triggers 16-bit read cycle */
+				input_latch = (!(offset & 0x10)) ? ide_bus_0_r(0, (offset >> 1) & 0x7) : 0;
 			}
 
 			/* return latched input */
 			/* return latched input - bytes are swapped in 2004 IDE card */
 			reply = (offset & 1) ? (input_latch >> 8) : input_latch;
 			break;
-		case 3:		/* IDE registers set 2 (CS3Fx) */
-			if (tms9995_mode ? (!(offset & 1)) : (offset & 1))
-			{	/* first read triggers 16-bit read cycle */
-				input_latch = (! (offset & 0x10)) ? ide_bus_0_r(1, (offset >> 1) & 0x7) : 0;
+		case 3 : /* IDE registers set 2 (CS3Fx) */
+			if (tms9995_mode ? (!(offset & 1)) : (offset & 1)) { /* first read triggers 16-bit read cycle */
+				input_latch = (!(offset & 0x10)) ? ide_bus_0_r(1, (offset >> 1) & 0x7) : 0;
 			}
 
 			/* return latched input */
@@ -274,11 +259,9 @@ static READ8_HANDLER(ide_mem_r)
 			reply = (offset & 1) ? (input_latch >> 8) : input_latch;
 			break;
 		}
-	}
-	else
-	{	/* sram */
+	} else { /* sram */
 		if ((cru_register & cru_reg_page_0) || (offset >= 0x1000))
-			reply = ti99_ide_RAM[offset+0x2000*cur_page];
+			reply = ti99_ide_RAM[offset + 0x2000 * cur_page];
 		else
 			reply = ti99_ide_RAM[offset];
 	}
@@ -291,16 +274,13 @@ static READ8_HANDLER(ide_mem_r)
  */
 static WRITE8_HANDLER(ide_mem_w)
 {
-	if (cru_register & cru_reg_page_switching)
-	{
+	if (cru_register & cru_reg_page_switching) {
 		cur_page = (offset >> 1) & page_mask;
 	}
 
-	if ((offset <= 0xff) && (sram_enable == sram_enable_dip))
-	{	/* registers */
-		switch ((offset >> 5) & 0x3)
-		{
-		case 0:		/* RTC RAM */
+	if ((offset <= 0xff) && (sram_enable == sram_enable_dip)) { /* registers */
+		switch ((offset >> 5) & 0x3) {
+		case 0 : /* RTC RAM */
 			if (offset & 0x80)
 				/* RTC RAM page register */
 				rtc65271_w(1, (offset & 0x1f) | 0x20, data);
@@ -308,7 +288,7 @@ static WRITE8_HANDLER(ide_mem_w)
 				/* RTC RAM write */
 				rtc65271_w(1, offset, data);
 			break;
-		case 1:		/* RTC registers */
+		case 1 : /* RTC registers */
 			if (offset & 0x10)
 				/* register data */
 				rtc65271_w(0, 1, data);
@@ -316,7 +296,7 @@ static WRITE8_HANDLER(ide_mem_w)
 				/* register select */
 				rtc65271_w(0, 0, data);
 			break;
-		case 2:		/* IDE registers set 1 (CS1Fx) */
+		case 2 : /* IDE registers set 1 (CS1Fx) */
 			/* latch write */
 			/* latch write - bytes are swapped in 2004 IDE card */
 			if (offset & 1)
@@ -324,12 +304,11 @@ static WRITE8_HANDLER(ide_mem_w)
 			else
 				output_latch = (output_latch & 0xff00) | data;
 
-			if (tms9995_mode ? (offset & 1) : (!(offset & 1)))
-			{	/* second write triggers 16-bit write cycle */
+			if (tms9995_mode ? (offset & 1) : (!(offset & 1))) { /* second write triggers 16-bit write cycle */
 				ide_bus_0_w(0, (offset >> 1) & 0x7, output_latch);
 			}
 			break;
-		case 3:		/* IDE registers set 2 (CS3Fx) */
+		case 3 : /* IDE registers set 2 (CS3Fx) */
 			/* latch write */
 			/* latch write - bytes are swapped in 2004 IDE card */
 			if (offset & 1)
@@ -337,37 +316,31 @@ static WRITE8_HANDLER(ide_mem_w)
 			else
 				output_latch = (output_latch & 0xff00) | data;
 
-			if (tms9995_mode ? (offset & 1) : (!(offset & 1)))
-			{	/* second write triggers 16-bit write cycle */
+			if (tms9995_mode ? (offset & 1) : (!(offset & 1))) { /* second write triggers 16-bit write cycle */
 				ide_bus_0_w(1, (offset >> 1) & 0x7, output_latch);
 			}
 			break;
 		}
-	}
-	else
-	{	/* sram */
-		if (! (cru_register & cru_reg_wp))
-		{
+	} else { /* sram */
+		if (!(cru_register & cru_reg_wp)) {
 			if ((cru_register & cru_reg_page_0) || (offset >= 0x1000))
-				ti99_ide_RAM[offset+0x2000*cur_page] = data;
+				ti99_ide_RAM[offset + 0x2000 * cur_page] = data;
 			else
 				ti99_ide_RAM[offset] = data;
 		}
 	}
 }
 
-
-
-void ti99_ide_harddisk_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+void ti99_ide_harddisk_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
-	switch(state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case DEVINFO_INT_COUNT:						info->i = 1; break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case DEVINFO_INT_COUNT :                                         info->i = 1; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case DEVINFO_PTR_IDEDRIVE_INTERFACE: info->p = (void *) &ti99_ide_interface; break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case DEVINFO_PTR_IDEDRIVE_INTERFACE : info->p = (void*)&ti99_ide_interface; break;
 
-		default: ide_harddisk_device_getinfo(devclass, state, info); break;
+	default : ide_harddisk_device_getinfo(devclass, state, info); break;
 	}
 }
+

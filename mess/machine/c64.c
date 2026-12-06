@@ -35,13 +35,12 @@
 
 #include "includes/c64.h"
 
-static void c64_driver_shutdown (void);
+static void c64_driver_shutdown(void);
 
 unsigned char c65_keyline = { 0xff };
-UINT8 c65_6511_port=0xff;
+UINT8 c65_6511_port = 0xff;
 
-UINT8 c128_keyline[3] = {0xff, 0xff, 0xff};
-
+UINT8 c128_keyline[3] = { 0xff, 0xff, 0xff };
 
 /* keyboard lines */
 UINT8 c64_keyline[10] =
@@ -51,26 +50,25 @@ UINT8 c64_keyline[10] =
 
 /* expansion port lines input */
 int c64_pal = 0;
-UINT8 c64_game=1, c64_exrom=1;
+UINT8 c64_game = 1, c64_exrom = 1;
 
 /* cpu port */
 int c128_va1617;
-UINT8 *c64_vicaddr, *c128_vicaddr;
-UINT8 *c64_memory;
-UINT8 *c64_colorram;
-UINT8 *c64_basic;
-UINT8 *c64_kernal;
-UINT8 *c64_chargen;
-UINT8 *c64_roml=0;
-UINT8 *c64_romh=0;
+UINT8* c64_vicaddr, * c128_vicaddr;
+UINT8* c64_memory;
+UINT8* c64_colorram;
+UINT8* c64_basic;
+UINT8* c64_kernal;
+UINT8* c64_chargen;
+UINT8* c64_roml = 0;
+UINT8* c64_romh = 0;
 
-static UINT8 *roml=0, *romh=0;
+static UINT8* roml = 0, * romh = 0;
 static int ultimax = 0;
 int c64_tape_on = 1;
 static int c64_cia1_on = 1;
 static UINT8 cartridge = 0;
-static enum
-{
+static enum {
 	CartridgeAuto = 0, CartridgeUltimax, CartridgeC64,
 	CartridgeSuperGames, CartridgeRobocop2
 }
@@ -93,28 +91,20 @@ static void c64_nmi(void)
 	static int nmilevel = 0;
 	int cia1irq = cia_get_irq(1);
 
-	if (nmilevel != KEY_RESTORE||cia1irq)
-	{
-		if (is_c128())
-		{
-			if (cpu_getactivecpu()==0) 
-			{
+	if (nmilevel != KEY_RESTORE || cia1irq) {
+		if (is_c128()) {
+			if (cpu_getactivecpu() == 0) {
 				/* z80 */
-				cpunum_set_input_line(0, INPUT_LINE_NMI, KEY_RESTORE||cia1irq);
+				cpunum_set_input_line(0, INPUT_LINE_NMI, KEY_RESTORE || cia1irq);
+			} else {
+				cpunum_set_input_line(1, INPUT_LINE_NMI, KEY_RESTORE || cia1irq);
 			}
-			else
-			{
-				cpunum_set_input_line(1, INPUT_LINE_NMI, KEY_RESTORE||cia1irq);
-			}
+		} else {
+			cpunum_set_input_line(0, INPUT_LINE_NMI, KEY_RESTORE || cia1irq);
 		}
-		else
-		{
-			cpunum_set_input_line(0, INPUT_LINE_NMI, KEY_RESTORE||cia1irq);
-		}
-		nmilevel = KEY_RESTORE||cia1irq;
+		nmilevel = KEY_RESTORE || cia1irq;
 	}
 }
-
 
 /**
  * Cia 0
@@ -132,114 +122,106 @@ static void c64_nmi(void)
  * flag cassette read input, serial request in
  * irq to irq connected
  */
-static UINT8 c64_cia0_port_a_r (void)
+static UINT8 c64_cia0_port_a_r(void)
 {
 	UINT8 value = 0xff;
 	UINT8 cia0portb = cia_get_output_b(0);
 
-	if (!(cia0portb&0x80))
-	{
-		UINT8 t=0xff;
-		if (!(c64_keyline[7]&0x80)) t&=~0x80;
-		if (!(c64_keyline[6]&0x80)) t&=~0x40;
-		if (!(c64_keyline[5]&0x80)) t&=~0x20;
-		if (!(c64_keyline[4]&0x80)) t&=~0x10;
-		if (!(c64_keyline[3]&0x80)) t&=~0x08;
-		if (!(c64_keyline[2]&0x80)) t&=~0x04;
-		if (!(c64_keyline[1]&0x80)) t&=~0x02;
-		if (!(c64_keyline[0]&0x80)) t&=~0x01;
-		value &=t;
+	if (!(cia0portb & 0x80)) {
+		UINT8 t = 0xff;
+		if (!(c64_keyline[7] & 0x80)) t &= ~0x80;
+		if (!(c64_keyline[6] & 0x80)) t &= ~0x40;
+		if (!(c64_keyline[5] & 0x80)) t &= ~0x20;
+		if (!(c64_keyline[4] & 0x80)) t &= ~0x10;
+		if (!(c64_keyline[3] & 0x80)) t &= ~0x08;
+		if (!(c64_keyline[2] & 0x80)) t &= ~0x04;
+		if (!(c64_keyline[1] & 0x80)) t &= ~0x02;
+		if (!(c64_keyline[0] & 0x80)) t &= ~0x01;
+		value &= t;
 	}
-	if (!(cia0portb&0x40))
-	{
-		UINT8 t=0xff;
-		if (!(c64_keyline[7]&0x40)) t&=~0x80;
-		if (!(c64_keyline[6]&0x40)) t&=~0x40;
-		if (!(c64_keyline[5]&0x40)) t&=~0x20;
-		if (!(c64_keyline[4]&0x40)) t&=~0x10;
-		if (!(c64_keyline[3]&0x40)) t&=~0x08;
-		if (!(c64_keyline[2]&0x40)) t&=~0x04;
-		if (!(c64_keyline[1]&0x40)) t&=~0x02;
-		if (!(c64_keyline[0]&0x40)) t&=~0x01;
-		value &=t;
+	if (!(cia0portb & 0x40)) {
+		UINT8 t = 0xff;
+		if (!(c64_keyline[7] & 0x40)) t &= ~0x80;
+		if (!(c64_keyline[6] & 0x40)) t &= ~0x40;
+		if (!(c64_keyline[5] & 0x40)) t &= ~0x20;
+		if (!(c64_keyline[4] & 0x40)) t &= ~0x10;
+		if (!(c64_keyline[3] & 0x40)) t &= ~0x08;
+		if (!(c64_keyline[2] & 0x40)) t &= ~0x04;
+		if (!(c64_keyline[1] & 0x40)) t &= ~0x02;
+		if (!(c64_keyline[0] & 0x40)) t &= ~0x01;
+		value &= t;
 	}
-	if (!(cia0portb&0x20))
-	{
-		UINT8 t=0xff;
-		if (!(c64_keyline[7]&0x20)) t&=~0x80;
-		if (!(c64_keyline[6]&0x20)) t&=~0x40;
-		if (!(c64_keyline[5]&0x20)) t&=~0x20;
-		if (!(c64_keyline[4]&0x20)) t&=~0x10;
-		if (!(c64_keyline[3]&0x20)) t&=~0x08;
-		if (!(c64_keyline[2]&0x20)) t&=~0x04;
-		if (!(c64_keyline[1]&0x20)) t&=~0x02;
-		if (!(c64_keyline[0]&0x20)) t&=~0x01;
-		value &=t;
+	if (!(cia0portb & 0x20)) {
+		UINT8 t = 0xff;
+		if (!(c64_keyline[7] & 0x20)) t &= ~0x80;
+		if (!(c64_keyline[6] & 0x20)) t &= ~0x40;
+		if (!(c64_keyline[5] & 0x20)) t &= ~0x20;
+		if (!(c64_keyline[4] & 0x20)) t &= ~0x10;
+		if (!(c64_keyline[3] & 0x20)) t &= ~0x08;
+		if (!(c64_keyline[2] & 0x20)) t &= ~0x04;
+		if (!(c64_keyline[1] & 0x20)) t &= ~0x02;
+		if (!(c64_keyline[0] & 0x20)) t &= ~0x01;
+		value &= t;
 	}
-	if (!(cia0portb&0x10))
-	{
-		UINT8 t=0xff;
-		if (!(c64_keyline[7]&0x10)) t&=~0x80;
-		if (!(c64_keyline[6]&0x10)) t&=~0x40;
-		if (!(c64_keyline[5]&0x10)) t&=~0x20;
-		if (!(c64_keyline[4]&0x10)) t&=~0x10;
-		if (!(c64_keyline[3]&0x10)) t&=~0x08;
-		if (!(c64_keyline[2]&0x10)) t&=~0x04;
-		if (!(c64_keyline[1]&0x10)) t&=~0x02;
-		if (!(c64_keyline[0]&0x10)) t&=~0x01;
-		value &=t;
+	if (!(cia0portb & 0x10)) {
+		UINT8 t = 0xff;
+		if (!(c64_keyline[7] & 0x10)) t &= ~0x80;
+		if (!(c64_keyline[6] & 0x10)) t &= ~0x40;
+		if (!(c64_keyline[5] & 0x10)) t &= ~0x20;
+		if (!(c64_keyline[4] & 0x10)) t &= ~0x10;
+		if (!(c64_keyline[3] & 0x10)) t &= ~0x08;
+		if (!(c64_keyline[2] & 0x10)) t &= ~0x04;
+		if (!(c64_keyline[1] & 0x10)) t &= ~0x02;
+		if (!(c64_keyline[0] & 0x10)) t &= ~0x01;
+		value &= t;
 	}
-	if (!(cia0portb&0x08))
-	{
-		UINT8 t=0xff;
-		if (!(c64_keyline[7]&0x08)) t&=~0x80;
-		if (!(c64_keyline[6]&0x08)) t&=~0x40;
-		if (!(c64_keyline[5]&0x08)) t&=~0x20;
-		if (!(c64_keyline[4]&0x08)) t&=~0x10;
-		if (!(c64_keyline[3]&0x08)) t&=~0x08;
-		if (!(c64_keyline[2]&0x08)) t&=~0x04;
-		if (!(c64_keyline[1]&0x08)) t&=~0x02;
-		if (!(c64_keyline[0]&0x08)) t&=~0x01;
-		value &=t;
+	if (!(cia0portb & 0x08)) {
+		UINT8 t = 0xff;
+		if (!(c64_keyline[7] & 0x08)) t &= ~0x80;
+		if (!(c64_keyline[6] & 0x08)) t &= ~0x40;
+		if (!(c64_keyline[5] & 0x08)) t &= ~0x20;
+		if (!(c64_keyline[4] & 0x08)) t &= ~0x10;
+		if (!(c64_keyline[3] & 0x08)) t &= ~0x08;
+		if (!(c64_keyline[2] & 0x08)) t &= ~0x04;
+		if (!(c64_keyline[1] & 0x08)) t &= ~0x02;
+		if (!(c64_keyline[0] & 0x08)) t &= ~0x01;
+		value &= t;
 	}
-	if (!(cia0portb&0x04))
-	{
-		UINT8 t=0xff;
-		if (!(c64_keyline[7]&0x04)) t&=~0x80;
-		if (!(c64_keyline[6]&0x04)) t&=~0x40;
-		if (!(c64_keyline[5]&0x04)) t&=~0x20;
-		if (!(c64_keyline[4]&0x04)) t&=~0x10;
-		if (!(c64_keyline[3]&0x04)) t&=~0x08;
-		if (!(c64_keyline[2]&0x04)) t&=~0x04;
-		if (!(c64_keyline[1]&0x04)) t&=~0x02;
-		if (!(c64_keyline[0]&0x04)) t&=~0x01;
-		value &=t;
+	if (!(cia0portb & 0x04)) {
+		UINT8 t = 0xff;
+		if (!(c64_keyline[7] & 0x04)) t &= ~0x80;
+		if (!(c64_keyline[6] & 0x04)) t &= ~0x40;
+		if (!(c64_keyline[5] & 0x04)) t &= ~0x20;
+		if (!(c64_keyline[4] & 0x04)) t &= ~0x10;
+		if (!(c64_keyline[3] & 0x04)) t &= ~0x08;
+		if (!(c64_keyline[2] & 0x04)) t &= ~0x04;
+		if (!(c64_keyline[1] & 0x04)) t &= ~0x02;
+		if (!(c64_keyline[0] & 0x04)) t &= ~0x01;
+		value &= t;
 	}
-	if (!(cia0portb&0x02))
-	{
-		UINT8 t=0xff;
-		if (!(c64_keyline[7]&0x02)) t&=~0x80;
-		if (!(c64_keyline[6]&0x02)) t&=~0x40;
-		if (!(c64_keyline[5]&0x02)) t&=~0x20;
-		if (!(c64_keyline[4]&0x02)) t&=~0x10;
-		if (!(c64_keyline[3]&0x02)) t&=~0x08;
-		if (!(c64_keyline[2]&0x02)) t&=~0x04;
-		if (!(c64_keyline[1]&0x02)) t&=~0x02;
-		if (!(c64_keyline[0]&0x02)) t&=~0x01;
-		value &=t;
+	if (!(cia0portb & 0x02)) {
+		UINT8 t = 0xff;
+		if (!(c64_keyline[7] & 0x02)) t &= ~0x80;
+		if (!(c64_keyline[6] & 0x02)) t &= ~0x40;
+		if (!(c64_keyline[5] & 0x02)) t &= ~0x20;
+		if (!(c64_keyline[4] & 0x02)) t &= ~0x10;
+		if (!(c64_keyline[3] & 0x02)) t &= ~0x08;
+		if (!(c64_keyline[2] & 0x02)) t &= ~0x04;
+		if (!(c64_keyline[1] & 0x02)) t &= ~0x02;
+		if (!(c64_keyline[0] & 0x02)) t &= ~0x01;
+		value &= t;
 	}
-	if (!(cia0portb&0x01))
-	{
-		UINT8 t=0xff;
-		if (!(c64_keyline[7]&0x01)) t&=~0x80;
-		if (!(c64_keyline[6]&0x01)) t&=~0x40;
-		if (!(c64_keyline[5]&0x01)) t&=~0x20;
-		if (!(c64_keyline[4]&0x01)) t&=~0x10;
-		if (!(c64_keyline[3]&0x01)) t&=~0x08;
-		if (!(c64_keyline[2]&0x01)) t&=~0x04;
-		if (!(c64_keyline[1]&0x01)) t&=~0x02;
-		if (!(c64_keyline[0]&0x01)) t&=~0x01;
-		value &=t;
+	if (!(cia0portb & 0x01)) {
+		UINT8 t = 0xff;
+		if (!(c64_keyline[7] & 0x01)) t &= ~0x80;
+		if (!(c64_keyline[6] & 0x01)) t &= ~0x40;
+		if (!(c64_keyline[5] & 0x01)) t &= ~0x20;
+		if (!(c64_keyline[4] & 0x01)) t &= ~0x10;
+		if (!(c64_keyline[3] & 0x01)) t &= ~0x08;
+		if (!(c64_keyline[2] & 0x01)) t &= ~0x04;
+		if (!(c64_keyline[1] & 0x01)) t &= ~0x02;
+		if (!(c64_keyline[0] & 0x01)) t &= ~0x01;
+		value &= t;
 	}
 
 	if (JOYSTICK_SWAP)
@@ -250,67 +232,58 @@ static UINT8 c64_cia0_port_a_r (void)
 	return value;
 }
 
-static UINT8 c64_cia0_port_b_r (void)
+static UINT8 c64_cia0_port_b_r(void)
 {
-    UINT8 value = 0xff;
+	UINT8 value = 0xff;
 	UINT8 cia0porta = cia_get_output_a(0);
 
-    if (!(cia0porta & 0x80)) value &= c64_keyline[7];
-    if (!(cia0porta & 0x40)) value &= c64_keyline[6];
-    if (!(cia0porta & 0x20)) value &= c64_keyline[5];
-    if (!(cia0porta & 0x10)) value &= c64_keyline[4];
-    if (!(cia0porta & 8)) value &= c64_keyline[3];
-    if (!(cia0porta & 4)) value &= c64_keyline[2];
-    if (!(cia0porta & 2)) value &= c64_keyline[1];
-    if (!(cia0porta & 1)) value &= c64_keyline[0];
+	if (!(cia0porta & 0x80)) value &= c64_keyline[7];
+	if (!(cia0porta & 0x40)) value &= c64_keyline[6];
+	if (!(cia0porta & 0x20)) value &= c64_keyline[5];
+	if (!(cia0porta & 0x10)) value &= c64_keyline[4];
+	if (!(cia0porta & 8)) value &= c64_keyline[3];
+	if (!(cia0porta & 4)) value &= c64_keyline[2];
+	if (!(cia0porta & 2)) value &= c64_keyline[1];
+	if (!(cia0porta & 1)) value &= c64_keyline[0];
 
-    if (JOYSTICK_SWAP) value &= c64_keyline[9];
-    else value &= c64_keyline[8];
+	if (JOYSTICK_SWAP) value &= c64_keyline[9];
+	else value &= c64_keyline[8];
 
-    if (is_c128())
-    {
-		if (!vic2e_k0_r ())
+	if (is_c128()) {
+		if (!vic2e_k0_r())
 			value &= c128_keyline[0];
-		if (!vic2e_k1_r ())
+		if (!vic2e_k1_r())
 			value &= c128_keyline[1];
-		if (!vic2e_k2_r ())
+		if (!vic2e_k2_r())
 			value &= c128_keyline[2];
-    }
-    if (is_c65())
-	{
-		if (!(c65_6511_port&2))
-			value&=c65_keyline;
-    }
+	}
+	if (is_c65()) {
+		if (!(c65_6511_port & 2))
+			value &= c65_keyline;
+	}
 
-    return value;
+	return value;
 }
 
-static void c64_cia0_port_b_w (UINT8 data)
+static void c64_cia0_port_b_w(UINT8 data)
 {
-    vic2_lightpen_write (data & 0x10);
+	vic2_lightpen_write(data & 0x10);
 }
 
-static void c64_irq (int level)
+static void c64_irq(int level)
 {
 	static int old_level = 0;
 
-	if (level != old_level)
-	{
-		DBG_LOG (3, "mos6510", ("irq %s\n", level ? "start" : "end"));
-		if (is_c128())
-		{
-			if (0&&(cpu_getactivecpu()==0))
-			{
-				cpunum_set_input_line (0, 0, level);
+	if (level != old_level) {
+		DBG_LOG(3, "mos6510", ("irq %s\n", level ? "start" : "end"));
+		if (is_c128()) {
+			if (0 && (cpu_getactivecpu() == 0)) {
+				cpunum_set_input_line(0, 0, level);
+			} else {
+				cpunum_set_input_line(1, M6510_IRQ_LINE, level);
 			}
-			else
-			{
-				cpunum_set_input_line (1, M6510_IRQ_LINE, level);
-			}
-		}
-		else
-		{
-			cpunum_set_input_line (0, M6510_IRQ_LINE, level);
+		} else {
+			cpunum_set_input_line(0, M6510_IRQ_LINE, level);
 		}
 		old_level = level;
 	}
@@ -321,17 +294,16 @@ WRITE8_HANDLER(c64_tape_read)
 	cia_issue_index(0);
 }
 
-static void c64_cia0_interrupt (int level)
+static void c64_cia0_interrupt(int level)
 {
-	c64_irq (level || vicirq);
+	c64_irq(level || vicirq);
 }
 
-void c64_vic_interrupt (int level)
+void c64_vic_interrupt(int level)
 {
 #if 1
-	if (level != vicirq)
-	{
-		c64_irq (level || cia_get_irq(0));
+	if (level != vicirq) {
+		c64_irq(level || cia_get_irq(0));
 		vicirq = level;
 	}
 #endif
@@ -360,32 +332,31 @@ void c64_vic_interrupt (int level)
  * flag restore key or rs232 received data input
  * irq to nmi connected ?
  */
-UINT8 c64_cia1_port_a_r (void)
+UINT8 c64_cia1_port_a_r(void)
 {
 	UINT8 value = 0xff;
 
-	if (!serial_clock || !cbm_serial_clock_read ())
+	if (!serial_clock || !cbm_serial_clock_read())
 		value &= ~0x40;
-	if (!serial_data || !cbm_serial_data_read ())
+	if (!serial_data || !cbm_serial_data_read())
 		value &= ~0x80;
 	return value;
 }
 
-static void c64_cia1_port_a_w (UINT8 data)
+static void c64_cia1_port_a_w(UINT8 data)
 {
-	static int helper[4] = {0xc000, 0x8000, 0x4000, 0x0000};
+	static int helper[4] = { 0xc000, 0x8000, 0x4000, 0x0000 };
 
-	cbm_serial_clock_write (serial_clock = !(data & 0x10));
-	cbm_serial_data_write (serial_data = !(data & 0x20));
-	cbm_serial_atn_write (serial_atn = !(data & 8));
+	cbm_serial_clock_write(serial_clock = !(data & 0x10));
+	cbm_serial_data_write(serial_data = !(data & 0x20));
+	cbm_serial_atn_write(serial_atn = !(data & 8));
 	c64_vicaddr = c64_memory + helper[data & 3];
-	if (is_c128())
-	{
+	if (is_c128()) {
 		c128_vicaddr = c64_memory + helper[data & 3] + c128_va1617;
 	}
 }
 
-static void c64_cia1_interrupt (int level)
+static void c64_cia1_interrupt(int level)
 {
 	c64_nmi();
 }
@@ -414,7 +385,7 @@ const cia6526_interface c64_cia1 =
 	}
 };
 
-static void c64_bankswitch (int reset);
+static void c64_bankswitch(int reset);
 static void c64_robocop2_w(int offset, int value)
 {
 	/*
@@ -422,15 +393,12 @@ static void c64_robocop2_w(int offset, int value)
 	 * 80 94 80 94 80
 	 * 80 81 80 82 83 80
 	 */
-	roml=cbm_rom[value&0xf].chip;
-	romh=cbm_rom[(value&0xf)+0x10].chip;
-	if (value & 0x80)
-	{
+	roml = cbm_rom[value & 0xf].chip;
+	romh = cbm_rom[(value & 0xf) + 0x10].chip;
+	if (value & 0x80) {
 		c64_game = value & 0x10;
 		c64_exrom = 1;
-	}
-	else
-	{
+	} else {
 		c64_game = c64_exrom = 1;
 	}
 
@@ -447,80 +415,67 @@ static void c64_supergames_w(int offset, int value)
 	 * 4 9 4
 	 * 4 0 c
 	 */
-	roml=cbm_rom[value&3].chip;
-	romh=cbm_rom[value&3].chip+0x2000;
-	if (value & 4)
-	{
+	roml = cbm_rom[value & 3].chip;
+	romh = cbm_rom[value & 3].chip + 0x2000;
+	if (value & 4) {
 		c64_game = 0;
 		c64_exrom = 1;
-	}
-	else
-	{
+	} else {
 		c64_game = c64_exrom = 1;
 	}
-	if (value == 0xc)
-	{
+	if (value == 0xc) {
 		c64_game = c64_exrom = 0;
 	}
 
 	if (is_c128())
-		c128_bankswitch_64 (0);
+		c128_bankswitch_64(0);
 	else
-		c64_bankswitch (0);
+		c64_bankswitch(0);
 }
 
-WRITE8_HANDLER( c64_write_io )
+WRITE8_HANDLER(c64_write_io)
 {
 	if (offset < 0x400) {
-		vic2_port_w (offset & 0x3ff, data);
+		vic2_port_w(offset & 0x3ff, data);
 	} else if (offset < 0x800) {
-		sid6581_0_port_w (offset & 0x3ff, data);
+		sid6581_0_port_w(offset & 0x3ff, data);
 	} else if (offset < 0xc00)
 		c64_colorram[offset & 0x3ff] = data | 0xf0;
 	else if (offset < 0xd00)
 		cia_0_w(offset, data);
-	else if (offset < 0xe00)
-	{
+	else if (offset < 0xe00) {
 		if (c64_cia1_on)
 			cia_1_w(offset, data);
 		else
-			DBG_LOG (1, "io write", ("%.3x %.2x\n", offset, data));
-	}
-	else if (offset < 0xf00)
-	{
+			DBG_LOG(1, "io write", ("%.3x %.2x\n", offset, data));
+	} else if (offset < 0xf00) {
 		/* i/o 1 */
-		if (cartridge && (cartridgetype == CartridgeRobocop2))
-		{
-			c64_robocop2_w(offset&0xff, data);
-		}
-		else
-			DBG_LOG (1, "io write", ("%.3x %.2x\n", offset, data));
-	}
-	else
-	{
+		if (cartridge && (cartridgetype == CartridgeRobocop2)) {
+			c64_robocop2_w(offset & 0xff, data);
+		} else
+			DBG_LOG(1, "io write", ("%.3x %.2x\n", offset, data));
+	} else {
 		/* i/o 2 */
-		if (cartridge && (cartridgetype == CartridgeSuperGames))
-		{
-			c64_supergames_w(offset&0xff, data);
-		}
-		else
-			DBG_LOG (1, "io write", ("%.3x %.2x\n", offset, data));
+		if (cartridge && (cartridgetype == CartridgeSuperGames)) {
+			c64_supergames_w(offset & 0xff, data);
+		} else
+			DBG_LOG(1, "io write", ("%.3x %.2x\n", offset, data));
 	}
 }
 
-READ8_HANDLER( c64_read_io )
+READ8_HANDLER(c64_read_io)
 {
 	if (offset < 0x400)
-		return vic2_port_r (offset & 0x3ff);
+		return vic2_port_r(offset & 0x3ff);
 	else if (offset < 0x800)
-		return sid6581_0_port_r (offset & 0x3ff);
+		return sid6581_0_port_r(offset & 0x3ff);
 	else if (offset < 0xc00)
 		return c64_colorram[offset & 0x3ff];
 	else if (offset < 0xd00)
 		return cia_0_r(offset);
 	else if (c64_cia1_on && (offset < 0xe00))
 		return cia_1_r(offset);
-	DBG_LOG (1, "io read", ("%.3x\n", offset));
+	DBG_LOG(1, "io read", ("%.3x\n", offset));
 	return 0xff;
 }
 
@@ -582,84 +537,68 @@ READ8_HANDLER( c64_read_io )
  * E000    ROMH    RAM
  * F000    ROMH    ROMH
  */
-static void c64_bankswitch (int reset)
+static void c64_bankswitch(int reset)
 {
 	static int old = -1, exrom, game;
 	int data, loram, hiram, charen;
 
-	data = (UINT8) cpunum_get_info_int(0, CPUINFO_INT_M6510_PORT) & 7;
-	if ((data == old)&&(exrom==c64_exrom)&&(game==c64_game)&&!reset) return;
+	data = (UINT8)cpunum_get_info_int(0, CPUINFO_INT_M6510_PORT) & 7;
+	if ((data == old) && (exrom == c64_exrom) && (game == c64_game) && !reset) return;
 
-	DBG_LOG (1, "bankswitch", ("%d\n", data & 7));
+	DBG_LOG(1, "bankswitch", ("%d\n", data & 7));
 	loram = (data & 1) ? 1 : 0;
 	hiram = (data & 2) ? 1 : 0;
 	charen = (data & 4) ? 1 : 0;
 
 	if ((!c64_game && c64_exrom)
-	    || (loram && !c64_exrom)) /* for omega race cartridge */
+		|| (loram && !c64_exrom)) { /* for omega race cartridge */
 /* || (loram && hiram && !c64_exrom)) */
-	{
-		memory_set_bankptr (1, roml);
-		memory_set_bankptr (2, c64_memory + 0x8000);
-	}
-	else
-	{
-		memory_set_bankptr (1, c64_memory + 0x8000);
-		memory_set_bankptr (2, c64_memory + 0x8000);
+		memory_set_bankptr(1, roml);
+		memory_set_bankptr(2, c64_memory + 0x8000);
+	} else {
+		memory_set_bankptr(1, c64_memory + 0x8000);
+		memory_set_bankptr(2, c64_memory + 0x8000);
 	}
 
 #if 1
 	if ((!c64_game && !c64_exrom && hiram)
-	    /*|| (!c64_exrom)*/) /* must be disabled for 8kb c64 cartridges! like space action, super expander, ... */
+	        /*|| (!c64_exrom)*/) /* must be disabled for 8kb c64 cartridges! like space action, super expander, ... */
 #else
 	if ((!c64_game && c64_exrom && hiram)
-	    || (!c64_exrom) )
+		|| (!c64_exrom))
 #endif
 	{
-		memory_set_bankptr (3, romh);
-	}
-	else if (loram && hiram &&c64_game)
-	{
-		memory_set_bankptr (3, c64_basic);
-	}
-	else
-	{
-		memory_set_bankptr (3, c64_memory + 0xa000);
+		memory_set_bankptr(3, romh);
+	} else if (loram && hiram && c64_game) {
+		memory_set_bankptr(3, c64_basic);
+	} else {
+		memory_set_bankptr(3, c64_memory + 0xa000);
 	}
 
 	if ((!c64_game && c64_exrom)
-		|| (charen && (loram || hiram)))
-	{
+		|| (charen && (loram || hiram))) {
 		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xd000, 0xdfff, 0, 0, c64_read_io);
 		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xd000, 0xdfff, 0, 0, c64_write_io);
-	}
-	else
-	{
+	} else {
 		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xd000, 0xdfff, 0, 0, MRA8_BANK5);
 		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xd000, 0xdfff, 0, 0, MWA8_BANK6);
-		memory_set_bankptr (6, c64_memory + 0xd000);
-		if (!charen && (loram || hiram))
-		{
-			memory_set_bankptr (5, c64_chargen);
-		}
-		else
-		{
-			memory_set_bankptr (5, c64_memory + 0xd000);
+		memory_set_bankptr(6, c64_memory + 0xd000);
+		if (!charen && (loram || hiram)) {
+			memory_set_bankptr(5, c64_chargen);
+		} else {
+			memory_set_bankptr(5, c64_memory + 0xd000);
 		}
 	}
 
-	if (!c64_game && c64_exrom)
-	{
-		memory_set_bankptr (7, romh);
+	if (!c64_game && c64_exrom) {
+		memory_set_bankptr(7, romh);
 		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xe000, 0xffff, 0, 0, MWA8_NOP);
-	}
-	else
-	{
+	} else {
 		if (hiram)
-			memory_set_bankptr (7, c64_kernal);
+			memory_set_bankptr(7, c64_kernal);
 		else
-			memory_set_bankptr (7, c64_memory + 0xe000);
-		memory_set_bankptr (8, c64_memory + 0xe000);
+			memory_set_bankptr(7, c64_memory + 0xe000);
+		memory_set_bankptr(8, c64_memory + 0xe000);
 	}
 	game = c64_game;
 	exrom = c64_exrom;
@@ -680,87 +619,83 @@ static void c64_bankswitch (int reset)
  */
 void c64_m6510_port_write(UINT8 data)
 {
-	if (c64_tape_on)
-	{
-		vc20_tape_write (!(data & 8));
-		vc20_tape_motor (data & 0x20);
+	if (c64_tape_on) {
+		vc20_tape_write(!(data & 8));
+		vc20_tape_motor(data & 0x20);
 	}
 	if (is_c128())
-		c128_bankswitch_64 (0);
-	else if (is_c65())
-	{
+		c128_bankswitch_64(0);
+	else if (is_c65()) {
 		/*
 		 *  NPW 8-Feb-2004 - Don't know why I have to do this
 		 * c65_bankswitch();
 		 */
-	}
-	else if (!ultimax)
-		c64_bankswitch (0);
+	} else if (!ultimax)
+		c64_bankswitch(0);
 }
 
 UINT8 c64_m6510_port_read(void)
 {
 	UINT8 data = 0xFF;
 
-	if (c64_tape_on && !vc20_tape_switch ())
+	if (c64_tape_on && !vc20_tape_switch())
 		data &= ~0x10;
-	if (is_c128() && !c128_capslock_r ())
+	if (is_c128() && !c128_capslock_r())
 		data &= ~0x40;
 	if (is_c65() && C65_KEY_DIN)
 		data &= ~0x40; /*? */
 	return data;
 }
 
-int c64_paddle_read (int which)
+int c64_paddle_read(int which)
 {
-	int pot1=0xff, pot2=0xff, pot3=0xff, pot4=0xff, temp;
+	int pot1 = 0xff, pot2 = 0xff, pot3 = 0xff, pot4 = 0xff, temp;
 	UINT8 cia0porta = cia_get_output_a(0);
 
-	if (PADDLES34)
-	{
-		if (which) pot4=PADDLE4_VALUE;
-		else pot3=PADDLE3_VALUE;
+	if (PADDLES34) {
+		if (which) pot4 = PADDLE4_VALUE;
+		else pot3 = PADDLE3_VALUE;
 	}
-	if (JOYSTICK2_2BUTTON&&which) {
-		if (JOYSTICK_2_BUTTON2) pot4=0x00;
+	if (JOYSTICK2_2BUTTON && which) {
+		if (JOYSTICK_2_BUTTON2) pot4 = 0x00;
 	}
 	if (MOUSE2) {
-		if (which) pot4=MOUSE2_Y;
-		else pot3=MOUSE2_X;
+		if (which) pot4 = MOUSE2_Y;
+		else pot3 = MOUSE2_X;
 	}
 	if (PADDLES12) {
-		if (which) pot2=PADDLE2_VALUE;
-		else pot1=PADDLE1_VALUE;
+		if (which) pot2 = PADDLE2_VALUE;
+		else pot1 = PADDLE1_VALUE;
 	}
-	if (JOYSTICK1_2BUTTON&&which) {
-		if (JOYSTICK_1_BUTTON2) pot1=0x00;
+	if (JOYSTICK1_2BUTTON && which) {
+		if (JOYSTICK_1_BUTTON2) pot1 = 0x00;
 	}
 	if (MOUSE1) {
-		if (which) pot2=MOUSE1_Y;
-		else pot1=MOUSE1_X;
+		if (which) pot2 = MOUSE1_Y;
+		else pot1 = MOUSE1_X;
 	}
 	if (JOYSTICK_SWAP) {
-		temp=pot1;pot1=pot2;pot2=pot1;
-		temp=pot3;pot3=pot4;pot4=pot3;
+		temp = pot1; pot1 = pot2; pot2 = pot1;
+		temp = pot3; pot3 = pot4; pot4 = pot3;
 	}
 	switch (cia0porta & 0xc0) {
-	case 0x40:
+	case 0x40 :
 		if (which) return pot2;
 		return pot1;
-	case 0x80:
+	case 0x80 :
 		if (which) return pot4;
-			return pot3;
-	default:
+		return pot3;
+	default :
 		return 0;
 	}
 }
 
- READ8_HANDLER(c64_colorram_read)
+READ8_HANDLER(c64_colorram_read)
 {
 	return c64_colorram[offset & 0x3ff];
 }
 
-WRITE8_HANDLER( c64_colorram_write )
+WRITE8_HANDLER(c64_colorram_write)
 {
 	c64_colorram[offset & 0x3ff] = data | 0xf0;
 }
@@ -770,10 +705,9 @@ WRITE8_HANDLER( c64_colorram_write )
  * a15 and a14 portlines
  * 0x1000-0x1fff, 0x9000-0x9fff char rom
  */
-static int c64_dma_read (int offset)
+static int c64_dma_read(int offset)
 {
-	if (!c64_game && c64_exrom)
-	{
+	if (!c64_game && c64_exrom) {
 		if (offset < 0x3000)
 			return c64_memory[offset];
 		return c64_romh[offset & 0x1fff];
@@ -783,34 +717,34 @@ static int c64_dma_read (int offset)
 	return c64_vicaddr[offset];
 }
 
-static int c64_dma_read_ultimax (int offset)
+static int c64_dma_read_ultimax(int offset)
 {
 	if (offset < 0x3000)
 		return c64_memory[offset];
 	return c64_romh[offset & 0x1fff];
 }
 
-static int c64_dma_read_color (int offset)
+static int c64_dma_read_color(int offset)
 {
 	return c64_colorram[offset & 0x3ff] & 0xf;
 }
 
-static void c64_common_driver_init (void)
+static void c64_common_driver_init(void)
 {
 	/* configure the M6510 port */
-	cpunum_set_info_fct(0, CPUINFO_PTR_M6510_PORTREAD, (genf *) c64_m6510_port_read);
-	cpunum_set_info_fct(0, CPUINFO_PTR_M6510_PORTWRITE, (genf *) c64_m6510_port_write);
+	cpunum_set_info_fct(0, CPUINFO_PTR_M6510_PORTREAD, (genf*)c64_m6510_port_read);
+	cpunum_set_info_fct(0, CPUINFO_PTR_M6510_PORTWRITE, (genf*)c64_m6510_port_write);
 
 	if (!ultimax) {
-		c64_basic=memory_region(REGION_CPU1)+0x10000;
-		c64_kernal=memory_region(REGION_CPU1)+0x12000;
-		c64_chargen=memory_region(REGION_CPU1)+0x14000;
-		c64_colorram=memory_region(REGION_CPU1)+0x15000;
-		c64_roml=memory_region(REGION_CPU1)+0x15400;
-		c64_romh=memory_region(REGION_CPU1)+0x17400;
+		c64_basic = memory_region(REGION_CPU1) + 0x10000;
+		c64_kernal = memory_region(REGION_CPU1) + 0x12000;
+		c64_chargen = memory_region(REGION_CPU1) + 0x14000;
+		c64_colorram = memory_region(REGION_CPU1) + 0x15000;
+		c64_roml = memory_region(REGION_CPU1) + 0x15400;
+		c64_romh = memory_region(REGION_CPU1) + 0x17400;
 	}
 	if (c64_tape_on)
-		vc20_tape_open (c64_tape_read);
+		vc20_tape_open(c64_tape_read);
 
 	{
 		cia6526_interface cia_intf[2];
@@ -819,258 +753,241 @@ static void c64_common_driver_init (void)
 		cia_intf[0].tod_clock = c64_pal ? 50 : 60;
 		cia_config(0, &cia_intf[0]);
 
-		if (c64_cia1_on)
-		{
+		if (c64_cia1_on) {
 			cia_intf[1] = c64_cia1;
 			cia_intf[1].tod_clock = c64_pal ? 50 : 60;
 			cia_config(1, &cia_intf[1]);
 		}
 	}
 
-	if (ultimax)
-	{
-		vic6567_init (0, c64_pal, c64_dma_read_ultimax, c64_dma_read_color,
-					  c64_vic_interrupt);
-	}
-	else
-	{
-		vic6567_init (0, c64_pal, c64_dma_read, c64_dma_read_color,
-					  c64_vic_interrupt);
+	if (ultimax) {
+		vic6567_init(0, c64_pal, c64_dma_read_ultimax, c64_dma_read_color,
+			c64_vic_interrupt);
+	} else {
+		vic6567_init(0, c64_pal, c64_dma_read, c64_dma_read_color,
+			c64_vic_interrupt);
 	}
 	cia_reset();
 	add_exit_callback(c64_driver_shutdown);
 }
 
-DRIVER_INIT( c64 )
+DRIVER_INIT(c64)
 {
-	c64_common_driver_init ();
+	c64_common_driver_init();
 }
 
-DRIVER_INIT( c64pal )
+DRIVER_INIT(c64pal)
 {
 	c64_pal = 1;
-	c64_common_driver_init ();
+	c64_common_driver_init();
 }
 
-DRIVER_INIT( ultimax )
+DRIVER_INIT(ultimax)
 {
 	ultimax = 1;
-    c64_cia1_on = 0;
-	c64_common_driver_init ();
+	c64_cia1_on = 0;
+	c64_common_driver_init();
 }
 
-DRIVER_INIT( c64gs )
+DRIVER_INIT(c64gs)
 {
 	c64_pal = 1;
 	c64_tape_on = 0;
-    c64_cia1_on = 1;
-	c64_common_driver_init ();
+	c64_cia1_on = 1;
+	c64_common_driver_init();
 }
 
-DRIVER_INIT( sx64 )
+DRIVER_INIT(sx64)
 {
 	VC1541_CONFIG vc1541 = { 1, 8 };
 	c64_tape_on = 0;
 	c64_pal = 1;
-	c64_common_driver_init ();
-	vc1541_config (0, 0, &vc1541);
+	c64_common_driver_init();
+	vc1541_config(0, 0, &vc1541);
 }
 
-static void c64_driver_shutdown (void)
+static void c64_driver_shutdown(void)
 {
 	if (c64_tape_on)
-		vc20_tape_close ();
+		vc20_tape_close();
 }
 
-void c64_common_init_machine (void)
+void c64_common_init_machine(void)
 {
 #ifdef VC1541
-	vc1541_reset ();
+	vc1541_reset();
 #endif
 
-	if (c64_cia1_on)
-	{
-		cbm_serial_reset_write (0);
-		cbm_drive_0_config (SERIAL, is_c65() ? 10 : 8);
-		cbm_drive_1_config (SERIAL, is_c65() ? 11 : 9);
+	if (c64_cia1_on) {
+		cbm_serial_reset_write(0);
+		cbm_drive_0_config(SERIAL, is_c65() ? 10 : 8);
+		cbm_drive_1_config(SERIAL, is_c65() ? 11 : 9);
 		serial_clock = serial_data = serial_atn = 1;
 	}
 	c64_vicaddr = c64_memory;
 	vicirq = 0;
 }
 
-MACHINE_START( c64 )
+MACHINE_START(c64)
 {
-	c64_common_init_machine ();
+	c64_common_init_machine();
 
-	c64_rom_recognition ();
+	c64_rom_recognition();
 	c64_rom_load();
 
 	if (is_c128())
-		c128_bankswitch_64 (1);
+		c128_bankswitch_64(1);
 	if (!ultimax)
-		c64_bankswitch (1);
+		c64_bankswitch(1);
 	return 0;
 }
 
+#define BETWEEN(value1, value2, bottom, top) \
+	(((value2) >= (bottom)) && ((value1) < (top)))
 
-
-#define BETWEEN(value1,value2,bottom,top) \
-    ( ((value2)>=(bottom))&&((value1)<(top)) )
-
-void c64_rom_recognition (void)
+void c64_rom_recognition(void)
 {
-    int i;
-    cartridgetype=CartridgeAuto;
-    for (i=0; (i<sizeof(cbm_rom)/sizeof(cbm_rom[0]))
-	     &&(cbm_rom[i].size!=0); i++) {
-	cartridge=1;
-	if ( BETWEEN(0xa000, 0xbfff, cbm_rom[i].addr,
-		     cbm_rom[i].addr+cbm_rom[i].size) ) {
-	    cartridgetype=CartridgeC64;
-	} else if ( BETWEEN(0xe000, 0xffff, cbm_rom[i].addr,
-			    cbm_rom[i].addr+cbm_rom[i].size) ) {
-	    cartridgetype=CartridgeUltimax;
+	int i;
+	cartridgetype = CartridgeAuto;
+	for (i = 0; (i < sizeof(cbm_rom) / sizeof(cbm_rom[0]))
+		&& (cbm_rom[i].size != 0); i++) {
+		cartridge = 1;
+		if (BETWEEN(0xa000, 0xbfff, cbm_rom[i].addr,
+			cbm_rom[i].addr + cbm_rom[i].size)) {
+			cartridgetype = CartridgeC64;
+		} else if (BETWEEN(0xe000, 0xffff, cbm_rom[i].addr,
+			cbm_rom[i].addr + cbm_rom[i].size)) {
+			cartridgetype = CartridgeUltimax;
+		}
 	}
-    }
-    if (i==4) cartridgetype=CartridgeSuperGames;
-    if (i==32) cartridgetype=CartridgeRobocop2;
+	if (i == 4) cartridgetype = CartridgeSuperGames;
+	if (i == 32) cartridgetype = CartridgeRobocop2;
 }
 
 void c64_rom_load(void)
 {
-    int i;
+	int i;
 
-    c64_exrom = 1;
-    c64_game = 1;
-    if (cartridge)
-    {
-	if (AUTO_MODULE && (cartridgetype == CartridgeAuto))
-	{
-	    logerror("Cartridge type not recognized using Machine type\n");
-	}
-	if (C64_MODULE && (cartridgetype == CartridgeUltimax))
-	{
-	    logerror("Cartridge could be ultimax type!?\n");
-	}
-	if (ULTIMAX_MODULE && (cartridgetype == CartridgeC64))
-	{
-	    logerror("Cartridge could be c64 type!?\n");
-	}
-	if (C64_MODULE)
-	    cartridgetype = CartridgeC64;
-	else if (ULTIMAX_MODULE)
-	    cartridgetype = CartridgeUltimax;
-	else if (SUPERGAMES_MODULE)
-	    cartridgetype = CartridgeSuperGames;
-	else if (ROBOCOP2_MODULE)
-	    cartridgetype = CartridgeRobocop2;
-	if ((cbm_c64_exrom!=-1)&&(cbm_c64_game!=-1)) {
-	    c64_exrom=cbm_c64_exrom;
-	    c64_game=cbm_c64_game;
-	} else if (ultimax || (cartridgetype == CartridgeUltimax)) {
-	    c64_game = 0;
-	} else {
-	    c64_exrom = 0;
-	}
-	if (ultimax) {
-	    for (i=0; (i<sizeof(cbm_rom)/sizeof(cbm_rom[0]))
-		     &&(cbm_rom[i].size!=0); i++) {
-		if (cbm_rom[i].addr==CBM_ROM_ADDR_LO) {
-		    memcpy(c64_memory+0x8000+0x2000-cbm_rom[i].size,
-			   cbm_rom[i].chip, cbm_rom[i].size);
-		} else if ((cbm_rom[i].addr==CBM_ROM_ADDR_HI)
-			   ||(cbm_rom[i].addr==CBM_ROM_ADDR_UNKNOWN)) {
-		    memcpy(c64_memory+0xe000+0x2000-cbm_rom[i].size,
-			   cbm_rom[i].chip, cbm_rom[i].size);
+	c64_exrom = 1;
+	c64_game = 1;
+	if (cartridge) {
+		if (AUTO_MODULE && (cartridgetype == CartridgeAuto)) {
+			logerror("Cartridge type not recognized using Machine type\n");
+		}
+		if (C64_MODULE && (cartridgetype == CartridgeUltimax)) {
+			logerror("Cartridge could be ultimax type!?\n");
+		}
+		if (ULTIMAX_MODULE && (cartridgetype == CartridgeC64)) {
+			logerror("Cartridge could be c64 type!?\n");
+		}
+		if (C64_MODULE)
+			cartridgetype = CartridgeC64;
+		else if (ULTIMAX_MODULE)
+			cartridgetype = CartridgeUltimax;
+		else if (SUPERGAMES_MODULE)
+			cartridgetype = CartridgeSuperGames;
+		else if (ROBOCOP2_MODULE)
+			cartridgetype = CartridgeRobocop2;
+		if ((cbm_c64_exrom != -1) && (cbm_c64_game != -1)) {
+			c64_exrom = cbm_c64_exrom;
+			c64_game = cbm_c64_game;
+		} else if (ultimax || (cartridgetype == CartridgeUltimax)) {
+			c64_game = 0;
 		} else {
-		    memcpy(c64_memory+cbm_rom[i].addr, cbm_rom[i].chip,
-			   cbm_rom[i].size);
+			c64_exrom = 0;
 		}
-	    }
-        } else if ( (cartridgetype==CartridgeRobocop2)
-		    ||(cartridgetype==CartridgeSuperGames) ) {
-	    roml=0;
-	    romh=0;
-	    for (i=0; (i<sizeof(cbm_rom)/sizeof(cbm_rom[0]))
-		     &&(cbm_rom[i].size!=0); i++) {
-		if (!roml
-		    && ((cbm_rom[i].addr==CBM_ROM_ADDR_UNKNOWN)
-			||(cbm_rom[i].addr==CBM_ROM_ADDR_LO)
-			||(cbm_rom[i].addr==0x8000)) ) {
-		    roml=cbm_rom[i].chip;
+		if (ultimax) {
+			for (i = 0; (i < sizeof(cbm_rom) / sizeof(cbm_rom[0]))
+				&& (cbm_rom[i].size != 0); i++) {
+				if (cbm_rom[i].addr == CBM_ROM_ADDR_LO) {
+					memcpy(c64_memory + 0x8000 + 0x2000 - cbm_rom[i].size,
+						cbm_rom[i].chip, cbm_rom[i].size);
+				} else if ((cbm_rom[i].addr == CBM_ROM_ADDR_HI)
+					|| (cbm_rom[i].addr == CBM_ROM_ADDR_UNKNOWN)) {
+					memcpy(c64_memory + 0xe000 + 0x2000 - cbm_rom[i].size,
+						cbm_rom[i].chip, cbm_rom[i].size);
+				} else {
+					memcpy(c64_memory + cbm_rom[i].addr, cbm_rom[i].chip,
+						cbm_rom[i].size);
+				}
+			}
+		} else if ((cartridgetype == CartridgeRobocop2)
+			|| (cartridgetype == CartridgeSuperGames)) {
+			roml = 0;
+			romh = 0;
+			for (i = 0; (i < sizeof(cbm_rom) / sizeof(cbm_rom[0]))
+				&& (cbm_rom[i].size != 0); i++) {
+				if (!roml
+					&& ((cbm_rom[i].addr == CBM_ROM_ADDR_UNKNOWN)
+					|| (cbm_rom[i].addr == CBM_ROM_ADDR_LO)
+					|| (cbm_rom[i].addr == 0x8000))) {
+					roml = cbm_rom[i].chip;
+				}
+				if (!romh
+					&& ((cbm_rom[i].addr == CBM_ROM_ADDR_HI)
+					|| (cbm_rom[i].addr == 0xa000))) {
+					romh = cbm_rom[i].chip;
+				}
+				if (!romh
+					&& (cbm_rom[i].addr == 0x8000)
+					&& (cbm_rom[i].size == 0x4000)) {
+					romh = cbm_rom[i].chip + 0x2000;
+				}
+			}
+		} else { /*if ((cartridgetype == CartridgeC64)||
+			         (cartridgetype == CartridgeUltimax) )*/
+			roml = c64_roml;
+			romh = c64_romh;
+			memset(roml, 0, 0x2000);
+			memset(romh, 0, 0x2000);
+			for (i = 0; (i < sizeof(cbm_rom) / sizeof(cbm_rom[0]))
+				&& (cbm_rom[i].size != 0); i++) {
+				if ((cbm_rom[i].addr == CBM_ROM_ADDR_UNKNOWN)
+					|| (cbm_rom[i].addr == CBM_ROM_ADDR_LO)) {
+					memcpy(roml + 0x2000 - cbm_rom[i].size,
+						cbm_rom[i].chip, cbm_rom[i].size);
+				} else if (((cartridgetype == CartridgeC64)
+					&& (cbm_rom[i].addr == CBM_ROM_ADDR_HI))
+					|| ((cartridgetype == CartridgeUltimax)
+					&& (cbm_rom[i].addr == CBM_ROM_ADDR_HI))) {
+					memcpy(romh + 0x2000 - cbm_rom[i].size,
+						cbm_rom[i].chip, cbm_rom[i].size);
+				} else if (cbm_rom[i].addr < 0xc000) {
+					memcpy(roml + cbm_rom[i].addr - 0x8000, cbm_rom[i].chip,
+						cbm_rom[i].size);
+				} else {
+					memcpy(romh + cbm_rom[i].addr - 0xe000,
+						cbm_rom[i].chip, cbm_rom[i].size);
+				}
+			}
 		}
-		if (!romh
-		    && ((cbm_rom[i].addr==CBM_ROM_ADDR_HI)
-			||(cbm_rom[i].addr==0xa000) ) ){
-		    romh=cbm_rom[i].chip;
-		}
-		if (!romh
-		    && (cbm_rom[i].addr==0x8000)
-		    &&(cbm_rom[i].size==0x4000) ){
-		    romh=cbm_rom[i].chip+0x2000;
-		}
-	    }
-	} else /*if ((cartridgetype == CartridgeC64)||
-				 (cartridgetype == CartridgeUltimax) )*/{
-	    roml=c64_roml;
-	    romh=c64_romh;
-	    memset(roml, 0, 0x2000);
-	    memset(romh, 0, 0x2000);
-	    for (i=0; (i<sizeof(cbm_rom)/sizeof(cbm_rom[0]))
-		     &&(cbm_rom[i].size!=0); i++) {
-		if ((cbm_rom[i].addr==CBM_ROM_ADDR_UNKNOWN)
-		    ||(cbm_rom[i].addr==CBM_ROM_ADDR_LO) ) {
-		    memcpy(roml+0x2000-cbm_rom[i].size,
-			   cbm_rom[i].chip, cbm_rom[i].size);
-		} else if ( ((cartridgetype == CartridgeC64)
-			     &&(cbm_rom[i].addr==CBM_ROM_ADDR_HI))
-			    ||((cartridgetype==CartridgeUltimax)
-			       &&(cbm_rom[i].addr==CBM_ROM_ADDR_HI)) ) {
-		    memcpy(romh+0x2000-cbm_rom[i].size,
-			   cbm_rom[i].chip, cbm_rom[i].size);
-		} else if (cbm_rom[i].addr<0xc000) {
-		    memcpy(roml+cbm_rom[i].addr-0x8000, cbm_rom[i].chip,
-			   cbm_rom[i].size);
-		} else {
-		    memcpy(romh+cbm_rom[i].addr-0xe000,
-			   cbm_rom[i].chip, cbm_rom[i].size);
-		}
-	    }
 	}
-    }
 }
 
-INTERRUPT_GEN( c64_frame_interrupt )
+INTERRUPT_GEN(c64_frame_interrupt)
 {
-	static int monitor=-1;
+	static int monitor = -1;
 	int value, value2;
 
 	c64_nmi();
 
-	if (is_c128())
-	{
-		if (MONITOR_TV!=monitor)
-		{
-			if (MONITOR_TV)
-			{
+	if (is_c128()) {
+		if (MONITOR_TV != monitor) {
+			if (MONITOR_TV) {
 				vic2_set_rastering(0);
 				vdc8563_set_rastering(1);
-				set_visible_area(0,655,0,215);
-			}
-			else
-			{
+				set_visible_area(0, 655, 0, 215);
+			} else {
 				vic2_set_rastering(1);
 				vdc8563_set_rastering(0);
-				set_visible_area(0,335,0,215);
+				set_visible_area(0, 335, 0, 215);
 			}
-			monitor=MONITOR_TV;
+			monitor = MONITOR_TV;
 		}
 	}
 
 	value = 0xff;
-	if (is_c128())
-	{
+	if (is_c128()) {
 		if (C128_KEY_CURSOR_DOWN)
 			value &= ~0x80;
 		if (C128_KEY_F5)
@@ -1205,7 +1122,6 @@ INTERRUPT_GEN( c64_frame_interrupt )
 		value &= ~1;
 	c64_keyline[5] = value;
 
-
 	value = 0xff;
 	if (KEY_SLASH)
 		value &= ~0x80;
@@ -1213,20 +1129,15 @@ INTERRUPT_GEN( c64_frame_interrupt )
 		value &= ~0x40;
 	if (KEY_EQUALS)
 		value &= ~0x20;
-	if (is_c128())
-	{
+	if (is_c128()) {
 		if (C128_KEY_RIGHT_SHIFT)
-		value &= ~0x10;
-	}
-	else if (is_c65())
-	{
+			value &= ~0x10;
+	} else if (is_c65()) {
 		if (C65_KEY_RIGHT_SHIFT)
-		value &= ~0x10;
-	}
-	else
-	{
+			value &= ~0x10;
+	} else {
 		if (KEY_RIGHT_SHIFT)
-		value &= ~0x10;
+			value &= ~0x10;
 	}
 	if (KEY_HOME)
 		value &= ~8;
@@ -1265,7 +1176,7 @@ INTERRUPT_GEN( c64_frame_interrupt )
 	c64_keyline[7] = value;
 
 	value = 0xff;
-	if (JOYSTICK1||JOYSTICK1_2BUTTON) {
+	if (JOYSTICK1 || JOYSTICK1_2BUTTON) {
 		if (JOYSTICK_1_BUTTON)
 			value &= ~0x10;
 		if (JOYSTICK_1_RIGHT)
@@ -1290,7 +1201,7 @@ INTERRUPT_GEN( c64_frame_interrupt )
 	c64_keyline[8] = value;
 
 	value2 = 0xff;
-	if (JOYSTICK2||JOYSTICK2_2BUTTON) {
+	if (JOYSTICK2 || JOYSTICK2_2BUTTON) {
 		if (JOYSTICK_2_BUTTON)
 			value2 &= ~0x10;
 		if (JOYSTICK_2_RIGHT)
@@ -1314,8 +1225,7 @@ INTERRUPT_GEN( c64_frame_interrupt )
 	}
 	c64_keyline[9] = value2;
 
-	if (is_c128())
-	{
+	if (is_c128()) {
 		value = 0xff;
 		if (KEY_NUM1)
 			value &= ~0x80;
@@ -1395,12 +1305,13 @@ INTERRUPT_GEN( c64_frame_interrupt )
 		c65_keyline = value;
 	}
 
-	vic2_frame_interrupt ();
+	vic2_frame_interrupt();
 
 	if (c64_tape_on) {
-		vc20_tape_config (DATASSETTE, DATASSETTE_TONE);
-		vc20_tape_buttons (DATASSETTE_PLAY, DATASSETTE_RECORD, DATASSETTE_STOP);
+		vc20_tape_config(DATASSETTE, DATASSETTE_TONE);
+		vc20_tape_buttons(DATASSETTE_PLAY, DATASSETTE_RECORD, DATASSETTE_STOP);
 	}
-	set_led_status (1 /*KB_CAPSLOCK_FLAG */ , KEY_SHIFTLOCK ? 1 : 0);
-	set_led_status (0 /*KB_NUMLOCK_FLAG */ , JOYSTICK_SWAP ? 1 : 0);
+	set_led_status(1 /*KB_CAPSLOCK_FLAG */, KEY_SHIFTLOCK ? 1 : 0);
+	set_led_status(0 /*KB_NUMLOCK_FLAG */, JOYSTICK_SWAP ? 1 : 0);
 }
+

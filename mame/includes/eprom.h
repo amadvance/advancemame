@@ -4,9 +4,10 @@
  * Atari Escape hardware
  */
 
-VIDEO_START( eprom );
-VIDEO_UPDATE( eprom );
-VIDEO_START( guts );
-VIDEO_UPDATE( guts );
+VIDEO_START(eprom);
+VIDEO_UPDATE(eprom);
+VIDEO_START(guts);
+VIDEO_UPDATE(guts);
 
 void eprom_scanline_update(int scanline);
+

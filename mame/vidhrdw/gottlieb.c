@@ -7,17 +7,17 @@
 #include "driver.h"
 #include "machine/laserdsc.h"
 
-UINT8 *gottlieb_charram;
+UINT8* gottlieb_charram;
 
 static int background_priority = 0;
 static int spritebank;
 
-static tilemap *bg_tilemap;
+static tilemap* bg_tilemap;
 static int swap_bg_ramrom;
 
 static UINT8 last_video_outputs;
 static UINT8 laserdisc_video_outputs;
-static mame_bitmap *laserdisc_bitmap;
+static mame_bitmap* laserdisc_bitmap;
 
 /**
  * Gottlieb games dosn't have a color PROM. They use 32 bytes of RAM to
@@ -44,7 +44,7 @@ static mame_bitmap *laserdisc_bitmap;
  *       -- 1  kohm resistor  -- BLUE
  * bit 0 -- 2  kohm resistor  -- BLUE
  */
-WRITE8_HANDLER( gottlieb_paletteram_w )
+WRITE8_HANDLER(gottlieb_paletteram_w)
 {
 	int bit0, bit1, bit2, bit3;
 	int r, g, b, val;
@@ -87,20 +87,18 @@ WRITE8_HANDLER( gottlieb_paletteram_w )
 	palette_set_color(offset / 2, r, g, b);
 }
 
-WRITE8_HANDLER( gottlieb_video_outputs_w )
+WRITE8_HANDLER(gottlieb_video_outputs_w)
 {
 	extern void gottlieb_knocker(void);
 
 	background_priority = data & 0x01;
 
-	if (flip_screen_x != (data & 0x02))
-	{
+	if (flip_screen_x != (data & 0x02)) {
 		flip_screen_x_set(data & 0x02);
 		tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
 	}
 
-	if (flip_screen_y != (data & 0x04))
-	{
+	if (flip_screen_y != (data & 0x04)) {
 		flip_screen_y_set(data & 0x04);
 		tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
 	}
@@ -108,12 +106,12 @@ WRITE8_HANDLER( gottlieb_video_outputs_w )
 	/* in Q*Bert Qubes only, bit 4 controls the sprite bank */
 	spritebank = (data & 0x10) >> 4;
 
-	if (!(last_video_outputs&0x20) && (data&0x20)) gottlieb_knocker();
+	if (!(last_video_outputs & 0x20) && (data & 0x20)) gottlieb_knocker();
 
 	last_video_outputs = data;
 }
 
-WRITE8_HANDLER( usvsthem_video_outputs_w )
+WRITE8_HANDLER(usvsthem_video_outputs_w)
 {
 	laserdisc_video_outputs = data;
 	background_priority = data & 0x01;
@@ -129,19 +127,17 @@ WRITE8_HANDLER( usvsthem_video_outputs_w )
 	/* bit 3 genlock control (1 = show laserdisc image) */
 }
 
-WRITE8_HANDLER( gottlieb_videoram_w )
+WRITE8_HANDLER(gottlieb_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( gottlieb_charram_w )
+WRITE8_HANDLER(gottlieb_charram_w)
 {
-	if (gottlieb_charram[offset] != data)
-	{
+	if (gottlieb_charram[offset] != data) {
 		gottlieb_charram[offset] = data;
 
 		decodechar(Machine->gfx[0], offset / 32, gottlieb_charram,
@@ -155,15 +151,15 @@ static void get_bg_tile_info(int tile_index)
 {
 	int code = videoram[tile_index];
 
-	SET_TILE_INFO(0, code^swap_bg_ramrom, 0, 0);
+	SET_TILE_INFO(0, code ^ swap_bg_ramrom, 0, 0);
 }
 
 static int gottlieb_video_start_common(void)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_TRANSPARENT, 8, 8, 32, 32);
+			TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	tilemap_set_transparent_pen(bg_tilemap, 0);
@@ -171,24 +167,23 @@ static int gottlieb_video_start_common(void)
 	return 0;
 }
 
-VIDEO_START( gottlieb )
+VIDEO_START(gottlieb)
 {
 	swap_bg_ramrom = 0x00;
 	return gottlieb_video_start_common();
 }
 
-VIDEO_START( vidvince )
+VIDEO_START(vidvince)
 {
 	swap_bg_ramrom = 0x80;
 	return gottlieb_video_start_common();
 }
 
-static void gottlieb_draw_sprites( mame_bitmap *bitmap )
+static void gottlieb_draw_sprites(mame_bitmap* bitmap)
 {
-    int offs;
+	int offs;
 
-	for (offs = 0; offs < spriteram_size - 8; offs += 4)     /* it seems there's something strange with sprites #62 and #63 */
-	{
+	for (offs = 0; offs < spriteram_size - 8; offs += 4) { /* it seems there's something strange with sprites #62 and #63 */
 		/* coordinates hand tuned to make the position correct in Q*Bert Qubes start */
 		/* of level animation. */
 		int sx = (spriteram[offs + 1]) - 4;
@@ -198,44 +193,39 @@ static void gottlieb_draw_sprites( mame_bitmap *bitmap )
 		if (flip_screen_x) sx = 233 - sx;
 		if (flip_screen_y) sy = 244 - sy;
 
-		if (spriteram[offs] || spriteram[offs + 1])	/* needed to avoid garbage on screen */
+		if (spriteram[offs] || spriteram[offs + 1]) /* needed to avoid garbage on screen */
 			drawgfx(bitmap, Machine->gfx[1],
 				code, 0,
 				flip_screen_x, flip_screen_y,
-				sx,sy,
+				sx, sy,
 				&Machine->visible_area,
 				TRANSPARENCY_PEN, 0);
 	}
 }
 
-VIDEO_UPDATE( gottlieb )
+VIDEO_UPDATE(gottlieb)
 {
-	if (!background_priority)
-	{
+	if (!background_priority) {
 		tilemap_draw(bitmap, &Machine->visible_area, bg_tilemap, TILEMAP_IGNORE_TRANSPARENCY, 0);
-	}
-	else
-	{
+	} else {
 		fillbitmap(bitmap, Machine->pens[0], &Machine->visible_area);
 	}
 
 	gottlieb_draw_sprites(bitmap);
 
-	if (background_priority)
-	{
+	if (background_priority) {
 		tilemap_draw(bitmap, &Machine->visible_area, bg_tilemap, 0, 0);
 	}
 }
 
-
-VIDEO_START( gottlieb_laserdisc )
+VIDEO_START(gottlieb_laserdisc)
 {
 	laserdisc_video_outputs = 0;
 	laserdisc_bitmap = auto_bitmap_alloc_depth(720, 524, 32);
 	return video_start_gottlieb();
 }
 
-VIDEO_UPDATE( gottlieb_laserdisc )
+VIDEO_UPDATE(gottlieb_laserdisc)
 {
 	int x, y;
 	int genlock = laserdisc_video_outputs & 8;
@@ -244,14 +234,12 @@ VIDEO_UPDATE( gottlieb_laserdisc )
 	if (!(laserdisc_video_outputs & 4))
 		return;
 
-	if (genlock)
-	{
+	if (genlock) {
 		ldv1000_video(laserdisc_bitmap, 0);
 		/* Strip the NTSC blanking area and scale to the native overlay raster. */
-		for (y = cliprect->min_y; y <= cliprect->max_y; ++y)
-		{
-			UINT32 *dest = bitmap->line[y];
-			const UINT32 *source = laserdisc_bitmap->line[44 + y * 2];
+		for (y = cliprect->min_y; y <= cliprect->max_y; ++y) {
+			UINT32* dest = bitmap->line[y];
+			const UINT32* source = laserdisc_bitmap->line[44 + y * 2];
 			for (x = cliprect->min_x; x <= cliprect->max_x; ++x)
 				dest[x] = source[x * 704 / 256];
 		}
@@ -266,3 +254,4 @@ VIDEO_UPDATE( gottlieb_laserdisc )
 	if (background_priority)
 		tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 }
+

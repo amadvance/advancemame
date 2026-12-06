@@ -5,7 +5,6 @@
  * (c) D.Renaud 2003-2004
  */
 
-
 #include <float.h>
 
 struct mw_dst_dac_r1_context {
@@ -25,13 +24,13 @@ struct mw_dst_integrate_context {
 	double vMaxOut;
 };
 
-#define MW_DISC_MIXER_MAX_INPS  8
+#define MW_DISC_MIXER_MAX_INPS 8
 
 struct mw_dst_mixer_context {
 	int type;
 	int size;
 	double rTotal;
-	double *rNode[MW_DISC_MIXER_MAX_INPS];
+	double* rNode[MW_DISC_MIXER_MAX_INPS];
 	double exponent_rc[MW_DISC_MIXER_MAX_INPS];
 	double vCap[MW_DISC_MIXER_MAX_INPS];
 	double exponent_cF;
@@ -99,13 +98,13 @@ struct mw_dst_tvca_op_amp_context {
 	double r67;
 };
 
-#define mw_DST_ADDER__ENABLE    (*(node->input[0]))
-#define mw_DST_ADDER__IN0               (*(node->input[1]))
-#define mw_DST_ADDER__IN1               (*(node->input[2]))
-#define mw_DST_ADDER__IN2               (*(node->input[3]))
-#define mw_DST_ADDER__IN3               (*(node->input[4]))
+#define mw_DST_ADDER__ENABLE (*(node->input[0]))
+#define mw_DST_ADDER__IN0 (*(node->input[1]))
+#define mw_DST_ADDER__IN1 (*(node->input[2]))
+#define mw_DST_ADDER__IN2 (*(node->input[3]))
+#define mw_DST_ADDER__IN3 (*(node->input[4]))
 
-void mw_dst_adder_step(node_description *node)
+void mw_dst_adder_step(node_description* node)
 {
 	if (mw_DST_ADDER__ENABLE) {
 		node->output = mw_DST_ADDER__IN0 + mw_DST_ADDER__IN1 + mw_DST_ADDER__IN2 + mw_DST_ADDER__IN3;
@@ -114,23 +113,23 @@ void mw_dst_adder_step(node_description *node)
 	}
 }
 
-#define mw_DST_COMP_ADDER__ENABLE       (*(node->input[0]))
-#define mw_DST_COMP_ADDER__SELECT       (int)(*(node->input[1]))
+#define mw_DST_COMP_ADDER__ENABLE (*(node->input[0]))
+#define mw_DST_COMP_ADDER__SELECT (int)(*(node->input[1]))
 
-void mw_dst_comp_adder_step(node_description *node)
+void mw_dst_comp_adder_step(node_description* node)
 {
-	const mw_discrete_comp_adder_table *info = node->custom;
+	const mw_discrete_comp_adder_table* info = node->custom;
 	int bit;
 
 	if (mw_DST_COMP_ADDER__ENABLE) {
 		switch (info->type) {
-		case MW_DISC_COMP_P_CAPACITOR:
+		case MW_DISC_COMP_P_CAPACITOR :
 			node->output = info->cDefault;
 			for (bit = 0; bit < info->length; bit++) {
 				if (mw_DST_COMP_ADDER__SELECT & (1 << bit)) node->output += info->c[bit];
 			}
 			break;
-		case MW_DISC_COMP_P_RESISTOR:
+		case MW_DISC_COMP_P_RESISTOR :
 			node->output = info->cDefault ? 1.0 / info->cDefault : 0;
 			for (bit = 0; bit < info->length; bit++) {
 				if (mw_DST_COMP_ADDER__SELECT & (1 << bit)) node->output += 1.0 / info->c[bit];
@@ -143,13 +142,13 @@ void mw_dst_comp_adder_step(node_description *node)
 	}
 }
 
-#define mw_DST_CLAMP__ENABLE    (*(node->input[0]))
-#define mw_DST_CLAMP__IN                (*(node->input[1]))
-#define mw_DST_CLAMP__MIN               (*(node->input[2]))
-#define mw_DST_CLAMP__MAX               (*(node->input[3]))
-#define mw_DST_CLAMP__CLAMP     (*(node->input[4]))
+#define mw_DST_CLAMP__ENABLE (*(node->input[0]))
+#define mw_DST_CLAMP__IN (*(node->input[1]))
+#define mw_DST_CLAMP__MIN (*(node->input[2]))
+#define mw_DST_CLAMP__MAX (*(node->input[3]))
+#define mw_DST_CLAMP__CLAMP (*(node->input[4]))
 
-void mw_dst_clamp_step(node_description *node)
+void mw_dst_clamp_step(node_description* node)
 {
 	if (mw_DST_CLAMP__ENABLE) {
 		if (mw_DST_CLAMP__IN < mw_DST_CLAMP__MIN) node->output = mw_DST_CLAMP__MIN;
@@ -160,14 +159,14 @@ void mw_dst_clamp_step(node_description *node)
 	}
 }
 
-#define mw_DST_DAC_R1__ENABLE           (*(node->input[0]))
-#define mw_DST_DAC_R1__DATA             (int)(*(node->input[1]))
-#define mw_DST_DAC_R1__VON                      (*(node->input[2]))
+#define mw_DST_DAC_R1__ENABLE (*(node->input[0]))
+#define mw_DST_DAC_R1__DATA (int)(*(node->input[1]))
+#define mw_DST_DAC_R1__VON (*(node->input[2]))
 
-void mw_dst_dac_r1_step(node_description *node)
+void mw_dst_dac_r1_step(node_description* node)
 {
-	const mw_discrete_dac_r1_ladder *info = node->custom;
-	struct mw_dst_dac_r1_context *context = node->context;
+	const mw_discrete_dac_r1_ladder* info = node->custom;
+	struct mw_dst_dac_r1_context* context = node->context;
 
 	int bit;
 	double v;
@@ -190,10 +189,10 @@ void mw_dst_dac_r1_step(node_description *node)
 	}
 }
 
-void mw_dst_dac_r1_reset(node_description *node)
+void mw_dst_dac_r1_reset(node_description* node)
 {
-	const mw_discrete_dac_r1_ladder *info = node->custom;
-	struct mw_dst_dac_r1_context *context = node->context;
+	const mw_discrete_dac_r1_ladder* info = node->custom;
+	struct mw_dst_dac_r1_context* context = node->context;
 
 	int bit;
 
@@ -228,13 +227,13 @@ void mw_dst_dac_r1_reset(node_description *node)
 	}
 }
 
-#define mw_DST_DIODE_MIX__ENABLE                (*(node->input[0]))
-#define mw_DST_DIODE_MIX__VJUNC         (*(node->input[1]))
-#define mw_DST_DIODE_MIX__INP(addr)     (*(node->input[2 + addr]))
+#define mw_DST_DIODE_MIX__ENABLE (*(node->input[0]))
+#define mw_DST_DIODE_MIX__VJUNC (*(node->input[1]))
+#define mw_DST_DIODE_MIX__INP(addr) (*(node->input[2 + addr]))
 
-void mw_dst_diode_mix_step(node_description *node)
+void mw_dst_diode_mix_step(node_description* node)
 {
-	struct mw_dst_size_context *context = node->context;
+	struct mw_dst_size_context* context = node->context;
 	double max = 0;
 	int addr;
 
@@ -249,20 +248,20 @@ void mw_dst_diode_mix_step(node_description *node)
 	}
 }
 
-void mw_dst_diode_mix_reset(node_description *node)
+void mw_dst_diode_mix_reset(node_description* node)
 {
-	struct mw_dst_size_context *context = node->context;
+	struct mw_dst_size_context* context = node->context;
 
 	context->size = node->active_inputs - 2;
 
 	mw_dst_diode_mix_step(node);
 }
 
-#define mw_DST_DIVIDE__ENABLE   (*(node->input[0]))
-#define mw_DST_DIVIDE__IN               (*(node->input[1]))
-#define mw_DST_DIVIDE__DIV              (*(node->input[2]))
+#define mw_DST_DIVIDE__ENABLE (*(node->input[0]))
+#define mw_DST_DIVIDE__IN (*(node->input[1]))
+#define mw_DST_DIVIDE__DIV (*(node->input[2]))
 
-void mw_dst_divide_step(node_description *node)
+void mw_dst_divide_step(node_description* node)
 {
 	if (mw_DST_DIVIDE__ENABLE) {
 		if (mw_DST_DIVIDE__DIV == 0) {
@@ -276,12 +275,12 @@ void mw_dst_divide_step(node_description *node)
 	}
 }
 
-#define mw_DST_GAIN__ENABLE     (*(node->input[0]))
-#define mw_DST_GAIN__IN         (*(node->input[1]))
-#define mw_DST_GAIN__GAIN               (*(node->input[2]))
-#define mw_DST_GAIN__OFFSET     (*(node->input[3]))
+#define mw_DST_GAIN__ENABLE (*(node->input[0]))
+#define mw_DST_GAIN__IN (*(node->input[1]))
+#define mw_DST_GAIN__GAIN (*(node->input[2]))
+#define mw_DST_GAIN__OFFSET (*(node->input[3]))
 
-void mw_dst_gain_step(node_description *node)
+void mw_dst_gain_step(node_description* node)
 {
 	if (mw_DST_GAIN__ENABLE) {
 		node->output = mw_DST_GAIN__IN * mw_DST_GAIN__GAIN;
@@ -291,53 +290,53 @@ void mw_dst_gain_step(node_description *node)
 	}
 }
 
-#define mw_DST_INTEGRATE__TRG0  (*(node->input[0]))
-#define mw_DST_INTEGRATE__TRG1  (*(node->input[1]))
+#define mw_DST_INTEGRATE__TRG0 (*(node->input[0]))
+#define mw_DST_INTEGRATE__TRG1 (*(node->input[1]))
 
 int mw_dst_trigger_function(int trig0, int trig1, int trig2, int function)
 {
 	int result = 1;
 	switch (function) {
-	case MW_DISC_OP_AMP_TRIGGER_FUNCTION_TRG0:
+	case MW_DISC_OP_AMP_TRIGGER_FUNCTION_TRG0 :
 		result = trig0;
 		break;
-	case MW_DISC_OP_AMP_TRIGGER_FUNCTION_TRG0_INV:
+	case MW_DISC_OP_AMP_TRIGGER_FUNCTION_TRG0_INV :
 		result = !trig0;
 		break;
-	case MW_DISC_OP_AMP_TRIGGER_FUNCTION_TRG1:
+	case MW_DISC_OP_AMP_TRIGGER_FUNCTION_TRG1 :
 		result = trig1;
 		break;
-	case MW_DISC_OP_AMP_TRIGGER_FUNCTION_TRG1_INV:
+	case MW_DISC_OP_AMP_TRIGGER_FUNCTION_TRG1_INV :
 		result = !trig1;
 		break;
-	case MW_DISC_OP_AMP_TRIGGER_FUNCTION_TRG2:
+	case MW_DISC_OP_AMP_TRIGGER_FUNCTION_TRG2 :
 		result = trig2;
 		break;
-	case MW_DISC_OP_AMP_TRIGGER_FUNCTION_TRG2_INV:
+	case MW_DISC_OP_AMP_TRIGGER_FUNCTION_TRG2_INV :
 		result = !trig2;
 		break;
-	case MW_DISC_OP_AMP_TRIGGER_FUNCTION_TRG01_AND:
+	case MW_DISC_OP_AMP_TRIGGER_FUNCTION_TRG01_AND :
 		result = trig0 && trig1;
 		break;
-	case MW_DISC_OP_AMP_TRIGGER_FUNCTION_TRG01_NAND:
+	case MW_DISC_OP_AMP_TRIGGER_FUNCTION_TRG01_NAND :
 		result = !(trig0 && trig1);
 		break;
 	}
 
-	return (result);
+	return result;
 }
 
-void mw_dst_integrate_step(node_description *node)
+void mw_dst_integrate_step(node_description* node)
 {
-	const mw_discrete_integrate_info *info = node->custom;
-	struct mw_dst_integrate_context *context = node->context;
+	const mw_discrete_integrate_info* info = node->custom;
+	struct mw_dst_integrate_context* context = node->context;
 
 	int trig0, trig1;
 	double iNeg = 0;
 	double iPos = 0;
 
 	switch (info->type) {
-	case MW_DISC_INTEGRATE_OP_AMP_1:
+	case MW_DISC_INTEGRATE_OP_AMP_1 :
 		if (mw_DST_INTEGRATE__TRG0 != 0) {
 
 			node->output = context->vMaxOut;
@@ -346,14 +345,14 @@ void mw_dst_integrate_step(node_description *node)
 		node->output -= context->change;
 		break;
 
-	case MW_DISC_INTEGRATE_OP_AMP_1 | MW_DISC_OP_AMP_IS_NORTON:
+	case MW_DISC_INTEGRATE_OP_AMP_1 | MW_DISC_OP_AMP_IS_NORTON :
 		iNeg = context->vMaxIn / info->r1;
 		iPos = (mw_DST_INTEGRATE__TRG0 - MW_OP_AMP_NORTON_VBE) / info->r2;
 		if (iPos < 0) iPos = 0;
 		node->output += (iPos - iNeg) / discrete_current_context->sample_rate / info->c;
 		break;
 
-	case MW_DISC_INTEGRATE_OP_AMP_2 | MW_DISC_OP_AMP_IS_NORTON:
+	case MW_DISC_INTEGRATE_OP_AMP_2 | MW_DISC_OP_AMP_IS_NORTON :
 		trig0 = (int)mw_DST_INTEGRATE__TRG0;
 		trig1 = (int)mw_DST_INTEGRATE__TRG1;
 		iNeg = mw_dst_trigger_function(trig0, trig1, 0, info->f0) ? context->vMaxInD / info->r1 : 0;
@@ -367,10 +366,10 @@ void mw_dst_integrate_step(node_description *node)
 	if (node->output > context->vMaxOut) node->output = context->vMaxOut;
 }
 
-void mw_dst_integrate_reset(node_description *node)
+void mw_dst_integrate_reset(node_description* node)
 {
-	const mw_discrete_integrate_info *info = node->custom;
-	struct mw_dst_integrate_context *context = node->context;
+	const mw_discrete_integrate_info* info = node->custom;
+	struct mw_dst_integrate_context* context = node->context;
 	double i, v;
 
 	if (info->type & MW_DISC_OP_AMP_IS_NORTON) {
@@ -388,10 +387,10 @@ void mw_dst_integrate_reset(node_description *node)
 	node->output = 0;
 }
 
-#define mw_DST_LOGIC_INV__ENABLE        (*(node->input[0]))
-#define mw_DST_LOGIC_INV__IN            (*(node->input[1]))
+#define mw_DST_LOGIC_INV__ENABLE (*(node->input[0]))
+#define mw_DST_LOGIC_INV__IN (*(node->input[1]))
 
-void mw_dst_logic_inv_step(node_description *node)
+void mw_dst_logic_inv_step(node_description* node)
 {
 	if (mw_DST_LOGIC_INV__ENABLE) {
 		node->output = mw_DST_LOGIC_INV__IN ? 0.0 : 1.0;
@@ -400,43 +399,43 @@ void mw_dst_logic_inv_step(node_description *node)
 	}
 }
 
-#define mw_DST_LOGIC_AND__ENABLE        (*(node->input[0]))
-#define mw_DST_LOGIC_AND__IN0           (*(node->input[1]))
-#define mw_DST_LOGIC_AND__IN1           (*(node->input[2]))
-#define mw_DST_LOGIC_AND__IN2           (*(node->input[3]))
-#define mw_DST_LOGIC_AND__IN3           (*(node->input[4]))
+#define mw_DST_LOGIC_AND__ENABLE (*(node->input[0]))
+#define mw_DST_LOGIC_AND__IN0 (*(node->input[1]))
+#define mw_DST_LOGIC_AND__IN1 (*(node->input[2]))
+#define mw_DST_LOGIC_AND__IN2 (*(node->input[3]))
+#define mw_DST_LOGIC_AND__IN3 (*(node->input[4]))
 
-void mw_dst_logic_and_step(node_description *node)
+void mw_dst_logic_and_step(node_description* node)
 {
 	if (mw_DST_LOGIC_AND__ENABLE) {
-		node->output = (mw_DST_LOGIC_AND__IN0 && mw_DST_LOGIC_AND__IN1 && mw_DST_LOGIC_AND__IN2 && mw_DST_LOGIC_AND__IN3)? 1.0 : 0.0;
+		node->output = (mw_DST_LOGIC_AND__IN0 && mw_DST_LOGIC_AND__IN1 && mw_DST_LOGIC_AND__IN2 && mw_DST_LOGIC_AND__IN3) ? 1.0 : 0.0;
 	} else {
 		node->output = 0.0;
 	}
 }
 
-#define mw_DST_LOGIC_NAND__ENABLE       (*(node->input[0]))
-#define mw_DST_LOGIC_NAND__IN0          (*(node->input[1]))
-#define mw_DST_LOGIC_NAND__IN1          (*(node->input[2]))
-#define mw_DST_LOGIC_NAND__IN2          (*(node->input[3]))
-#define mw_DST_LOGIC_NAND__IN3          (*(node->input[4]))
+#define mw_DST_LOGIC_NAND__ENABLE (*(node->input[0]))
+#define mw_DST_LOGIC_NAND__IN0 (*(node->input[1]))
+#define mw_DST_LOGIC_NAND__IN1 (*(node->input[2]))
+#define mw_DST_LOGIC_NAND__IN2 (*(node->input[3]))
+#define mw_DST_LOGIC_NAND__IN3 (*(node->input[4]))
 
-void mw_dst_logic_nand_step(node_description *node)
+void mw_dst_logic_nand_step(node_description* node)
 {
 	if (mw_DST_LOGIC_NAND__ENABLE) {
-		node->output = (mw_DST_LOGIC_NAND__IN0 && mw_DST_LOGIC_NAND__IN1 && mw_DST_LOGIC_NAND__IN2 && mw_DST_LOGIC_NAND__IN3)? 0.0 : 1.0;
+		node->output = (mw_DST_LOGIC_NAND__IN0 && mw_DST_LOGIC_NAND__IN1 && mw_DST_LOGIC_NAND__IN2 && mw_DST_LOGIC_NAND__IN3) ? 0.0 : 1.0;
 	} else {
 		node->output = 0.0;
 	}
 }
 
 #define mw_DST_LOGIC_OR__ENABLE (*(node->input[0]))
-#define mw_DST_LOGIC_OR__IN0            (*(node->input[1]))
-#define mw_DST_LOGIC_OR__IN1            (*(node->input[2]))
-#define mw_DST_LOGIC_OR__IN2            (*(node->input[3]))
-#define mw_DST_LOGIC_OR__IN3            (*(node->input[4]))
+#define mw_DST_LOGIC_OR__IN0 (*(node->input[1]))
+#define mw_DST_LOGIC_OR__IN1 (*(node->input[2]))
+#define mw_DST_LOGIC_OR__IN2 (*(node->input[3]))
+#define mw_DST_LOGIC_OR__IN3 (*(node->input[4]))
 
-void mw_dst_logic_or_step(node_description *node)
+void mw_dst_logic_or_step(node_description* node)
 {
 	if (mw_DST_LOGIC_OR__ENABLE) {
 		node->output = (mw_DST_LOGIC_OR__IN0 || mw_DST_LOGIC_OR__IN1 || mw_DST_LOGIC_OR__IN2 || mw_DST_LOGIC_OR__IN3) ? 1.0 : 0.0;
@@ -445,13 +444,13 @@ void mw_dst_logic_or_step(node_description *node)
 	}
 }
 
-#define mw_DST_LOGIC_NOR__ENABLE        (*(node->input[0]))
-#define mw_DST_LOGIC_NOR__IN0           (*(node->input[1]))
-#define mw_DST_LOGIC_NOR__IN1           (*(node->input[2]))
-#define mw_DST_LOGIC_NOR__IN2           (*(node->input[3]))
-#define mw_DST_LOGIC_NOR__IN3           (*(node->input[4]))
+#define mw_DST_LOGIC_NOR__ENABLE (*(node->input[0]))
+#define mw_DST_LOGIC_NOR__IN0 (*(node->input[1]))
+#define mw_DST_LOGIC_NOR__IN1 (*(node->input[2]))
+#define mw_DST_LOGIC_NOR__IN2 (*(node->input[3]))
+#define mw_DST_LOGIC_NOR__IN3 (*(node->input[4]))
 
-void mw_dst_logic_nor_step(node_description *node)
+void mw_dst_logic_nor_step(node_description* node)
 {
 	if (mw_DST_LOGIC_NOR__ENABLE) {
 		node->output = (mw_DST_LOGIC_NOR__IN0 || mw_DST_LOGIC_NOR__IN1 || mw_DST_LOGIC_NOR__IN2 || mw_DST_LOGIC_NOR__IN3) ? 0.0 : 1.0;
@@ -460,11 +459,11 @@ void mw_dst_logic_nor_step(node_description *node)
 	}
 }
 
-#define mw_DST_LOGIC_XOR__ENABLE        (*(node->input[0]))
-#define mw_DST_LOGIC_XOR__IN0           (*(node->input[1]))
-#define mw_DST_LOGIC_XOR__IN1           (*(node->input[2]))
+#define mw_DST_LOGIC_XOR__ENABLE (*(node->input[0]))
+#define mw_DST_LOGIC_XOR__IN0 (*(node->input[1]))
+#define mw_DST_LOGIC_XOR__IN1 (*(node->input[2]))
 
-void mw_dst_logic_xor_step(node_description *node)
+void mw_dst_logic_xor_step(node_description* node)
 {
 	if (mw_DST_LOGIC_XOR__ENABLE) {
 		node->output = ((mw_DST_LOGIC_XOR__IN0 && !mw_DST_LOGIC_XOR__IN1) || (!mw_DST_LOGIC_XOR__IN0 && mw_DST_LOGIC_XOR__IN1)) ? 1.0 : 0.0;
@@ -473,11 +472,11 @@ void mw_dst_logic_xor_step(node_description *node)
 	}
 }
 
-#define mw_DST_LOGIC_XNOR__ENABLE       (*(node->input[0]))
-#define mw_DST_LOGIC_XNOR__IN0          (*(node->input[1]))
-#define mw_DST_LOGIC_XNOR__IN1          (*(node->input[2]))
+#define mw_DST_LOGIC_XNOR__ENABLE (*(node->input[0]))
+#define mw_DST_LOGIC_XNOR__IN0 (*(node->input[1]))
+#define mw_DST_LOGIC_XNOR__IN1 (*(node->input[2]))
 
-void mw_dst_logic_nxor_step(node_description *node)
+void mw_dst_logic_nxor_step(node_description* node)
 {
 	if (mw_DST_LOGIC_XNOR__ENABLE) {
 		node->output = ((mw_DST_LOGIC_XNOR__IN0 && !mw_DST_LOGIC_XNOR__IN1) || (!mw_DST_LOGIC_XNOR__IN0 && mw_DST_LOGIC_XNOR__IN1)) ? 0.0 : 1.0;
@@ -486,15 +485,15 @@ void mw_dst_logic_nxor_step(node_description *node)
 	}
 }
 
-#define mw_DST_LOGIC_DFF__ENABLE         (*(node->input[0]))
+#define mw_DST_LOGIC_DFF__ENABLE (*(node->input[0]))
 #define mw_DST_LOGIC_DFF__RESET !(*(node->input[1]))
-#define mw_DST_LOGIC_DFF__SET           !(*(node->input[2]))
-#define mw_DST_LOGIC_DFF__CLOCK  (*(node->input[3]))
-#define mw_DST_LOGIC_DFF__DATA   (*(node->input[4]))
+#define mw_DST_LOGIC_DFF__SET !(*(node->input[2]))
+#define mw_DST_LOGIC_DFF__CLOCK (*(node->input[3]))
+#define mw_DST_LOGIC_DFF__DATA (*(node->input[4]))
 
-void mw_dst_logic_dff_step(node_description *node)
+void mw_dst_logic_dff_step(node_description* node)
 {
-	struct mw_dst_flipflop_context *context = node->context;
+	struct mw_dst_flipflop_context* context = node->context;
 	int clk = (int)mw_DST_LOGIC_DFF__CLOCK;
 
 	if (mw_DST_LOGIC_DFF__ENABLE) {
@@ -511,23 +510,23 @@ void mw_dst_logic_dff_step(node_description *node)
 	context->last_clk = clk;
 }
 
-void mw_dst_logic_ff_reset(node_description *node)
+void mw_dst_logic_ff_reset(node_description* node)
 {
-	struct mw_dst_flipflop_context *context = node->context;
+	struct mw_dst_flipflop_context* context = node->context;
 	context->last_clk = 0;
 	node->output = 0;
 }
 
-#define mw_DST_LOGIC_JKFF__ENABLE        (*(node->input[0]))
-#define mw_DST_LOGIC_JKFF__RESET        !(*(node->input[1]))
-#define mw_DST_LOGIC_JKFF__SET          !(*(node->input[2]))
-#define mw_DST_LOGIC_JKFF__CLOCK         (*(node->input[3]))
-#define mw_DST_LOGIC_JKFF__J             (*(node->input[4]))
-#define mw_DST_LOGIC_JKFF__K             (*(node->input[5]))
+#define mw_DST_LOGIC_JKFF__ENABLE (*(node->input[0]))
+#define mw_DST_LOGIC_JKFF__RESET !(*(node->input[1]))
+#define mw_DST_LOGIC_JKFF__SET !(*(node->input[2]))
+#define mw_DST_LOGIC_JKFF__CLOCK (*(node->input[3]))
+#define mw_DST_LOGIC_JKFF__J (*(node->input[4]))
+#define mw_DST_LOGIC_JKFF__K (*(node->input[5]))
 
-void mw_dst_logic_jkff_step(node_description *node)
+void mw_dst_logic_jkff_step(node_description* node)
 {
-	struct mw_dst_flipflop_context *context = node->context;
+	struct mw_dst_flipflop_context* context = node->context;
 	int clk = (int)mw_DST_LOGIC_JKFF__CLOCK;
 	int j = (int)mw_DST_LOGIC_JKFF__J;
 	int k = (int)mw_DST_LOGIC_JKFF__K;
@@ -558,13 +557,13 @@ void mw_dst_logic_jkff_step(node_description *node)
 	context->last_clk = clk;
 }
 
-#define mw_DST_LOOKUP_TABLE__ENABLE     (*(node->input[0]))
-#define mw_DST_LOOKUP_TABLE__IN         (*(node->input[1]))
-#define mw_DST_LOOKUP_TABLE__SIZE               (*(node->input[2]))
+#define mw_DST_LOOKUP_TABLE__ENABLE (*(node->input[0]))
+#define mw_DST_LOOKUP_TABLE__IN (*(node->input[1]))
+#define mw_DST_LOOKUP_TABLE__SIZE (*(node->input[2]))
 
-void mw_dst_lookup_table_step(node_description *node)
+void mw_dst_lookup_table_step(node_description* node)
 {
-	const double *table = node->custom;
+	const double* table = node->custom;
 	int addr = mw_DST_LOOKUP_TABLE__IN;
 
 	if (!mw_DST_LOOKUP_TABLE__ENABLE || addr < 0 || addr >= mw_DST_LOOKUP_TABLE__SIZE)
@@ -573,13 +572,13 @@ void mw_dst_lookup_table_step(node_description *node)
 		node->output = table[addr];
 }
 
-#define mw_DST_MIXER__ENABLE            (*(node->input[0]))
-#define mw_DST_MIXER__IN(bit)           (*(node->input[bit + 1]))
+#define mw_DST_MIXER__ENABLE (*(node->input[0]))
+#define mw_DST_MIXER__IN(bit) (*(node->input[bit + 1]))
 
-void mw_dst_mixer_step(node_description *node)
+void mw_dst_mixer_step(node_description* node)
 {
-	const mw_discrete_mixer_desc *info = node->custom;
-	struct mw_dst_mixer_context *context = node->context;
+	const mw_discrete_mixer_desc* info = node->custom;
+	struct mw_dst_mixer_context* context = node->context;
 
 	double v, vTemp, rTotal, rTemp, rTemp2 = 0;
 	double i = 0;
@@ -602,17 +601,17 @@ void mw_dst_mixer_step(node_description *node)
 					rTotal += 1.0 / rTemp;
 					if (info->c[bit] != 0) {
 						switch (context->type & MW_DISC_MIXER_TYPE_MASK) {
-						case MW_DISC_MIXER_IS_RESISTOR:
+						case MW_DISC_MIXER_IS_RESISTOR :
 
 							if (info->rF != 0) {
 								rTemp2 = 1.0 / ((1.0 / rTemp) + (1.0 / info->rF));
 								break;
 							}
 
-						case MW_DISC_MIXER_IS_OP_AMP:
+						case MW_DISC_MIXER_IS_OP_AMP :
 							rTemp2 = rTemp;
 							break;
-						case MW_DISC_MIXER_IS_OP_AMP_WITH_RI:
+						case MW_DISC_MIXER_IS_OP_AMP_WITH_RI :
 							rTemp2 = rTemp + info->rI;
 							break;
 						}
@@ -661,11 +660,11 @@ void mw_dst_mixer_step(node_description *node)
 	}
 }
 
-void mw_dst_mixer_reset(node_description *node)
+void mw_dst_mixer_reset(node_description* node)
 {
-	const mw_discrete_mixer_desc *info = node->custom;
-	struct mw_dst_mixer_context *context = node->context;
-	node_description *r_node;
+	const mw_discrete_mixer_desc* info = node->custom;
+	struct mw_dst_mixer_context* context = node->context;
+	node_description* r_node;
 
 	int bit;
 	double rTemp = 0;
@@ -695,17 +694,17 @@ void mw_dst_mixer_reset(node_description *node)
 		context->exponent_rc[bit] = 0;
 		if ((info->c[bit] != 0) && !info->rNode[bit]) {
 			switch (context->type) {
-			case MW_DISC_MIXER_IS_RESISTOR:
+			case MW_DISC_MIXER_IS_RESISTOR :
 
 				if (info->rF != 0) {
 					rTemp = 1.0 / ((1.0 / info->r[bit]) + (1.0 / info->rF));
 					break;
 				}
 
-			case MW_DISC_MIXER_IS_OP_AMP:
+			case MW_DISC_MIXER_IS_OP_AMP :
 				rTemp = info->r[bit];
 				break;
-			case MW_DISC_MIXER_IS_OP_AMP_WITH_RI:
+			case MW_DISC_MIXER_IS_OP_AMP_WITH_RI :
 				rTemp = info->r[bit] + info->rI;
 				break;
 			}
@@ -741,13 +740,13 @@ void mw_dst_mixer_reset(node_description *node)
 	node->output = 0;
 }
 
-#define mw_DST_MULTIPLEX__ENABLE                (*(node->input[0]))
-#define mw_DST_MULTIPLEX__ADDR                  (*(node->input[1]))
-#define mw_DST_MULTIPLEX__INP(addr)     (*(node->input[2 + addr]))
+#define mw_DST_MULTIPLEX__ENABLE (*(node->input[0]))
+#define mw_DST_MULTIPLEX__ADDR (*(node->input[1]))
+#define mw_DST_MULTIPLEX__INP(addr) (*(node->input[2 + addr]))
 
-void mw_dst_multiplex_step(node_description *node)
+void mw_dst_multiplex_step(node_description* node)
 {
-	struct mw_dst_size_context *context = node->context;
+	struct mw_dst_size_context* context = node->context;
 	int addr;
 
 	if (mw_DST_MULTIPLEX__ENABLE) {
@@ -763,24 +762,24 @@ void mw_dst_multiplex_step(node_description *node)
 	}
 }
 
-void mw_dst_multiplex_reset(node_description *node)
+void mw_dst_multiplex_reset(node_description* node)
 {
-	struct mw_dst_size_context *context = node->context;
+	struct mw_dst_size_context* context = node->context;
 
 	context->size = node->active_inputs - 2;
 
 	mw_dst_multiplex_step(node);
 }
 
-#define mw_DST_ONESHOT__RESET   (*(node->input[0]))
-#define mw_DST_ONESHOT__TRIG    (*(node->input[1]))
-#define mw_DST_ONESHOT__AMP     (*(node->input[2]))
-#define mw_DST_ONESHOT__WIDTH   (*(node->input[3]))
-#define mw_DST_ONESHOT__TYPE    (int)(*(node->input[4]))
+#define mw_DST_ONESHOT__RESET (*(node->input[0]))
+#define mw_DST_ONESHOT__TRIG (*(node->input[1]))
+#define mw_DST_ONESHOT__AMP (*(node->input[2]))
+#define mw_DST_ONESHOT__WIDTH (*(node->input[3]))
+#define mw_DST_ONESHOT__TYPE (int)(*(node->input[4]))
 
-void mw_dst_oneshot_step(node_description *node)
+void mw_dst_oneshot_step(node_description* node)
 {
-	struct mw_dst_oneshot_context *context = node->context;
+	struct mw_dst_oneshot_context* context = node->context;
 	int trigger = (mw_DST_ONESHOT__TRIG != 0);
 
 	int doCount = context->state;
@@ -823,9 +822,9 @@ void mw_dst_oneshot_step(node_description *node)
 	}
 }
 
-void mw_dst_oneshot_reset(node_description *node)
+void mw_dst_oneshot_reset(node_description* node)
 {
-	struct mw_dst_oneshot_context *context = node->context;
+	struct mw_dst_oneshot_context* context = node->context;
 	context->countdown = 0;
 	context->state = 0;
 
@@ -833,16 +832,16 @@ void mw_dst_oneshot_reset(node_description *node)
 	node->output = (mw_DST_ONESHOT__TYPE & MW_DISC_OUT_ACTIVE_LOW) ? mw_DST_ONESHOT__AMP : 0;
 }
 
-#define mw_DST_RAMP__ENABLE     (*(node->input[0]))
-#define mw_DST_RAMP__DIR                (*(node->input[1]))
-#define mw_DST_RAMP__GRAD               (*(node->input[2]))
-#define mw_DST_RAMP__START              (*(node->input[3]))
-#define mw_DST_RAMP__END                (*(node->input[4]))
-#define mw_DST_RAMP__CLAMP              (*(node->input[5]))
+#define mw_DST_RAMP__ENABLE (*(node->input[0]))
+#define mw_DST_RAMP__DIR (*(node->input[1]))
+#define mw_DST_RAMP__GRAD (*(node->input[2]))
+#define mw_DST_RAMP__START (*(node->input[3]))
+#define mw_DST_RAMP__END (*(node->input[4]))
+#define mw_DST_RAMP__CLAMP (*(node->input[5]))
 
-void mw_dst_ramp_step(node_description *node)
+void mw_dst_ramp_step(node_description* node)
 {
-	struct mw_dss_ramp_context *context = node->context;
+	struct mw_dss_ramp_context* context = node->context;
 
 	if (mw_DST_RAMP__ENABLE) {
 		if (!context->last_en) {
@@ -863,9 +862,9 @@ void mw_dst_ramp_step(node_description *node)
 	}
 }
 
-void mw_dst_ramp_reset(node_description *node)
+void mw_dst_ramp_reset(node_description* node)
 {
-	struct mw_dss_ramp_context *context = node->context;
+	struct mw_dss_ramp_context* context = node->context;
 
 	node->output = mw_DST_RAMP__CLAMP;
 	context->step = mw_DST_RAMP__GRAD / discrete_current_context->sample_rate;
@@ -874,33 +873,33 @@ void mw_dst_ramp_reset(node_description *node)
 }
 
 #define mw_DST_SAMPHOLD__ENABLE (*(node->input[0]))
-#define mw_DST_SAMPHOLD__IN0            (*(node->input[1]))
-#define mw_DST_SAMPHOLD__CLOCK          (*(node->input[2]))
-#define mw_DST_SAMPHOLD__TYPE           (*(node->input[3]))
+#define mw_DST_SAMPHOLD__IN0 (*(node->input[1]))
+#define mw_DST_SAMPHOLD__CLOCK (*(node->input[2]))
+#define mw_DST_SAMPHOLD__TYPE (*(node->input[3]))
 
-void mw_dst_samphold_step(node_description *node)
+void mw_dst_samphold_step(node_description* node)
 {
-	struct mw_dst_samphold_context *context = node->context;
+	struct mw_dst_samphold_context* context = node->context;
 
 	if (mw_DST_SAMPHOLD__ENABLE) {
 		switch (context->clocktype) {
-		case MW_DISC_SAMPHOLD_REDGE:
+		case MW_DISC_SAMPHOLD_REDGE :
 
 			if (mw_DST_SAMPHOLD__CLOCK > context->lastinput) node->output = mw_DST_SAMPHOLD__IN0;
 			break;
-		case MW_DISC_SAMPHOLD_FEDGE:
+		case MW_DISC_SAMPHOLD_FEDGE :
 
 			if (mw_DST_SAMPHOLD__CLOCK < context->lastinput) node->output = mw_DST_SAMPHOLD__IN0;
 			break;
-		case MW_DISC_SAMPHOLD_HLATCH:
+		case MW_DISC_SAMPHOLD_HLATCH :
 
 			if (mw_DST_SAMPHOLD__CLOCK) node->output = mw_DST_SAMPHOLD__IN0;
 			break;
-		case MW_DISC_SAMPHOLD_LLATCH:
+		case MW_DISC_SAMPHOLD_LLATCH :
 
 			if (mw_DST_SAMPHOLD__CLOCK == 0) node->output = mw_DST_SAMPHOLD__IN0;
 			break;
-		default:
+		default :
 			discrete_log("mw_dst_samphold_step - Invalid clocktype passed");
 			break;
 		}
@@ -911,9 +910,9 @@ void mw_dst_samphold_step(node_description *node)
 	context->lastinput = mw_DST_SAMPHOLD__CLOCK;
 }
 
-void mw_dst_samphold_reset(node_description *node)
+void mw_dst_samphold_reset(node_description* node)
 {
-	struct mw_dst_samphold_context *context = node->context;
+	struct mw_dst_samphold_context* context = node->context;
 
 	node->output = 0;
 	context->lastinput = -1;
@@ -922,12 +921,12 @@ void mw_dst_samphold_reset(node_description *node)
 	mw_dst_samphold_step(node);
 }
 
-#define mw_DSS_SWITCH__ENABLE   (*(node->input[0]))
-#define mw_DSS_SWITCH__SWITCH   (*(node->input[1]))
-#define mw_DSS_SWITCH__IN0              (*(node->input[2]))
-#define mw_DSS_SWITCH__IN1              (*(node->input[3]))
+#define mw_DSS_SWITCH__ENABLE (*(node->input[0]))
+#define mw_DSS_SWITCH__SWITCH (*(node->input[1]))
+#define mw_DSS_SWITCH__IN0 (*(node->input[2]))
+#define mw_DSS_SWITCH__IN1 (*(node->input[3]))
 
-void mw_dst_switch_step(node_description *node)
+void mw_dst_switch_step(node_description* node)
 {
 	if (mw_DSS_SWITCH__ENABLE) {
 		node->output = mw_DSS_SWITCH__SWITCH ? mw_DSS_SWITCH__IN1 : mw_DSS_SWITCH__IN0;
@@ -936,12 +935,12 @@ void mw_dst_switch_step(node_description *node)
 	}
 }
 
-#define mw_DSS_ASWITCH__ENABLE          (*(node->input[0]))
-#define mw_DSS_ASWITCH__CTRL            (*(node->input[1]))
-#define mw_DSS_ASWITCH__IN                      (*(node->input[2]))
-#define mw_DSS_ASWITCH__THRESHOLD       (*(node->input[3]))
+#define mw_DSS_ASWITCH__ENABLE (*(node->input[0]))
+#define mw_DSS_ASWITCH__CTRL (*(node->input[1]))
+#define mw_DSS_ASWITCH__IN (*(node->input[2]))
+#define mw_DSS_ASWITCH__THRESHOLD (*(node->input[3]))
 
-void mw_dst_aswitch_step(node_description *node)
+void mw_dst_aswitch_step(node_description* node)
 {
 	if (mw_DSS_SWITCH__ENABLE) {
 		node->output = mw_DSS_ASWITCH__CTRL > mw_DSS_ASWITCH__THRESHOLD ? mw_DSS_ASWITCH__IN : 0;
@@ -950,16 +949,16 @@ void mw_dst_aswitch_step(node_description *node)
 	}
 }
 
-#define mw_DST_TRANSFORM__ENABLE        (*(node->input[0]))
-#define mw_DST_TRANSFORM__IN0           (*(node->input[1]))
-#define mw_DST_TRANSFORM__IN1           (*(node->input[2]))
-#define mw_DST_TRANSFORM__IN2           (*(node->input[3]))
-#define mw_DST_TRANSFORM__IN3           (*(node->input[4]))
-#define mw_DST_TRANSFORM__IN4           (*(node->input[5]))
+#define mw_DST_TRANSFORM__ENABLE (*(node->input[0]))
+#define mw_DST_TRANSFORM__IN0 (*(node->input[1]))
+#define mw_DST_TRANSFORM__IN1 (*(node->input[2]))
+#define mw_DST_TRANSFORM__IN2 (*(node->input[3]))
+#define mw_DST_TRANSFORM__IN3 (*(node->input[4]))
+#define mw_DST_TRANSFORM__IN4 (*(node->input[5]))
 
 #define MAX_TRANS_STACK 16
 
-double mw_dst_transform_pop(double *stack, int *pointer)
+double mw_dst_transform_pop(double* stack, int* pointer)
 {
 	double value;
 
@@ -968,116 +967,116 @@ double mw_dst_transform_pop(double *stack, int *pointer)
 	return value;
 }
 
-double mw_dst_transform_push(double *stack, int *pointer, double value)
+double mw_dst_transform_push(double* stack, int* pointer, double value)
 {
 
 	if (*pointer < MAX_TRANS_STACK) stack[(*pointer)++] = value;
 	return value;
 }
 
-void mw_dst_transform_step(node_description *node)
+void mw_dst_transform_step(node_description* node)
 {
 	if (mw_DST_TRANSFORM__ENABLE) {
 		double trans_stack[MAX_TRANS_STACK];
 		double result, number1, number2;
 		int trans_stack_ptr = 0;
 
-		const char *fPTR = node->custom;
+		const char* fPTR = node->custom;
 		node->output = 0;
 
 		while (*fPTR != 0) {
 			switch (*fPTR++) {
-			case '*':
+			case '*' :
 				number2 = mw_dst_transform_pop(trans_stack, &trans_stack_ptr);
 				number1 = mw_dst_transform_pop(trans_stack, &trans_stack_ptr);
 				result = number1 * number2;
 				mw_dst_transform_push(trans_stack, &trans_stack_ptr, result);
 				break;
-			case '/':
+			case '/' :
 				number2 = mw_dst_transform_pop(trans_stack, &trans_stack_ptr);
 				number1 = mw_dst_transform_pop(trans_stack, &trans_stack_ptr);
 				result = number1 / number2;
 				mw_dst_transform_push(trans_stack, &trans_stack_ptr, result);
 				break;
-			case '+':
+			case '+' :
 				number2 = mw_dst_transform_pop(trans_stack, &trans_stack_ptr);
 				number1 = mw_dst_transform_pop(trans_stack, &trans_stack_ptr);
 				result = number1 + number2;
 				mw_dst_transform_push(trans_stack, &trans_stack_ptr, result);
 				break;
-			case '-':
+			case '-' :
 				number2 = mw_dst_transform_pop(trans_stack, &trans_stack_ptr);
 				number1 = mw_dst_transform_pop(trans_stack, &trans_stack_ptr);
 				result = number1 - number2;
 				mw_dst_transform_push(trans_stack, &trans_stack_ptr, result);
 				break;
-			case '0':
+			case '0' :
 				mw_dst_transform_push(trans_stack, &trans_stack_ptr, mw_DST_TRANSFORM__IN0);
 				break;
-			case '1':
+			case '1' :
 				mw_dst_transform_push(trans_stack, &trans_stack_ptr, mw_DST_TRANSFORM__IN1);
 				break;
-			case '2':
+			case '2' :
 				mw_dst_transform_push(trans_stack, &trans_stack_ptr, mw_DST_TRANSFORM__IN2);
 				break;
-			case '3':
+			case '3' :
 				mw_dst_transform_push(trans_stack, &trans_stack_ptr, mw_DST_TRANSFORM__IN3);
 				break;
-			case '4':
+			case '4' :
 				mw_dst_transform_push(trans_stack, &trans_stack_ptr, mw_DST_TRANSFORM__IN4);
 				break;
-			case 'P':
+			case 'P' :
 				result = mw_dst_transform_pop(trans_stack, &trans_stack_ptr);
 				mw_dst_transform_push(trans_stack, &trans_stack_ptr, result);
 				mw_dst_transform_push(trans_stack, &trans_stack_ptr, result);
 				break;
-			case 'i':
+			case 'i' :
 				number1 = mw_dst_transform_pop(trans_stack, &trans_stack_ptr);
 				result = -number1;
 				mw_dst_transform_push(trans_stack, &trans_stack_ptr, result);
 				break;
-			case '!':
+			case '!' :
 				number1 = mw_dst_transform_pop(trans_stack, &trans_stack_ptr);
 				result = !number1;
 				mw_dst_transform_push(trans_stack, &trans_stack_ptr, result);
 				break;
-			case '=':
+			case '=' :
 				number2 = mw_dst_transform_pop(trans_stack, &trans_stack_ptr);
 				number1 = mw_dst_transform_pop(trans_stack, &trans_stack_ptr);
 				result = (int)number1 == (int)number2;
 				mw_dst_transform_push(trans_stack, &trans_stack_ptr, result);
 				break;
-			case '>':
+			case '>' :
 				number2 = mw_dst_transform_pop(trans_stack, &trans_stack_ptr);
 				number1 = mw_dst_transform_pop(trans_stack, &trans_stack_ptr);
 				result = number1 > number2;
 				mw_dst_transform_push(trans_stack, &trans_stack_ptr, result);
 				break;
-			case '<':
+			case '<' :
 				number2 = mw_dst_transform_pop(trans_stack, &trans_stack_ptr);
 				number1 = mw_dst_transform_pop(trans_stack, &trans_stack_ptr);
 				result = number1 < number2;
 				mw_dst_transform_push(trans_stack, &trans_stack_ptr, result);
 				break;
-			case '&':
+			case '&' :
 				number2 = mw_dst_transform_pop(trans_stack, &trans_stack_ptr);
 				number1 = mw_dst_transform_pop(trans_stack, &trans_stack_ptr);
 				result = (int)number1 & (int)number2;
 				mw_dst_transform_push(trans_stack, &trans_stack_ptr, result);
 				break;
-			case '|':
+			case '|' :
 				number2 = mw_dst_transform_pop(trans_stack, &trans_stack_ptr);
 				number1 = mw_dst_transform_pop(trans_stack, &trans_stack_ptr);
 				result = (int)number1 | (int)number2;
 				mw_dst_transform_push(trans_stack, &trans_stack_ptr, result);
 				break;
-			case '^':
+			case '^' :
 				number2 = mw_dst_transform_pop(trans_stack, &trans_stack_ptr);
 				number1 = mw_dst_transform_pop(trans_stack, &trans_stack_ptr);
 				result = (int)number1 ^ (int)number2;
 				mw_dst_transform_push(trans_stack, &trans_stack_ptr, result);
 				break;
-			default:
+			default :
 				discrete_log("mw_dst_transform_step - Invalid function type/variable passed");
 				node->output = 0;
 				break;
@@ -1089,14 +1088,14 @@ void mw_dst_transform_step(node_description *node)
 	}
 }
 
-#define mw_DST_OP_AMP__ENABLE   (*(node->input[0]))
-#define mw_DST_OP_AMP__INP0     (*(node->input[1]))
-#define mw_DST_OP_AMP__INP1     (*(node->input[2]))
+#define mw_DST_OP_AMP__ENABLE (*(node->input[0]))
+#define mw_DST_OP_AMP__INP0 (*(node->input[1]))
+#define mw_DST_OP_AMP__INP1 (*(node->input[2]))
 
-void mw_dst_op_amp_step(node_description *node)
+void mw_dst_op_amp_step(node_description* node)
 {
-	const mw_discrete_op_amp_info *info = node->custom;
-	struct mw_dst_op_amp_context *context = node->context;
+	const mw_discrete_op_amp_info* info = node->custom;
+	struct mw_dst_op_amp_context* context = node->context;
 
 	double iPos = 0;
 	double iNeg = 0;
@@ -1104,7 +1103,7 @@ void mw_dst_op_amp_step(node_description *node)
 
 	if (mw_DST_OP_AMP__ENABLE) {
 		switch (info->type) {
-		case MW_DISC_OP_AMP_IS_NORTON:
+		case MW_DISC_OP_AMP_IS_NORTON :
 
 			if (context->has_r1) {
 				iNeg = (mw_DST_OP_AMP__INP0 - MW_OP_AMP_NORTON_VBE) / info->r1;
@@ -1135,17 +1134,17 @@ void mw_dst_op_amp_step(node_description *node)
 			context->vCap = node->output;
 			break;
 
-		default:
+		default :
 			node->output = 0;
 		}
 	} else
 		node->output = 0;
 }
 
-void mw_dst_op_amp_reset(node_description *node)
+void mw_dst_op_amp_reset(node_description* node)
 {
-	const mw_discrete_op_amp_info *info = node->custom;
-	struct mw_dst_op_amp_context *context = node->context;
+	const mw_discrete_op_amp_info* info = node->custom;
+	struct mw_dst_op_amp_context* context = node->context;
 
 	context->has_r1 = info->r1 > 0;
 	context->has_r4 = info->r4 > 0;
@@ -1169,12 +1168,12 @@ void mw_dst_op_amp_reset(node_description *node)
 		context->iFixed = (info->vP - MW_OP_AMP_NORTON_VBE) / info->r3;
 }
 
-#define mw_DST_OP_AMP_1SHT__TRIGGER     (*(node->input[0]))
+#define mw_DST_OP_AMP_1SHT__TRIGGER (*(node->input[0]))
 
-void mw_dst_op_amp_1sht_step(node_description *node)
+void mw_dst_op_amp_1sht_step(node_description* node)
 {
-	const mw_discrete_op_amp_1sht_info *info = node->custom;
-	struct mw_dst_op_amp_1sht_context *context = node->context;
+	const mw_discrete_op_amp_1sht_info* info = node->custom;
+	struct mw_dst_op_amp_1sht_context* context = node->context;
 
 	double iPos;
 	double iNeg;
@@ -1205,10 +1204,10 @@ void mw_dst_op_amp_1sht_step(node_description *node)
 		context->vCap1 += ((node->output - MW_OP_AMP_NORTON_VBE) * context->r34ratio + MW_OP_AMP_NORTON_VBE - context->vCap1) * context->exponent1c;
 }
 
-void mw_dst_op_amp_1sht_reset(node_description *node)
+void mw_dst_op_amp_1sht_reset(node_description* node)
 {
-	const mw_discrete_op_amp_1sht_info *info = node->custom;
-	struct mw_dst_op_amp_1sht_context *context = node->context;
+	const mw_discrete_op_amp_1sht_info* info = node->custom;
+	struct mw_dst_op_amp_1sht_context* context = node->context;
 
 	context->exponent1c = -1.0 / ((1.0 / (1.0 / info->r3 + 1.0 / info->r4)) * info->c1 * discrete_current_context->sample_rate);
 	context->exponent1c = 1.0 - exp(context->exponent1c);
@@ -1222,16 +1221,16 @@ void mw_dst_op_amp_1sht_reset(node_description *node)
 	context->r34ratio = info->r3 / (info->r3 + info->r4);
 }
 
-#define mw_DST_TVCA_OP_AMP__TRG0        (*(node->input[0]))
-#define mw_DST_TVCA_OP_AMP__TRG1        (*(node->input[1]))
-#define mw_DST_TVCA_OP_AMP__TRG2        (*(node->input[2]))
-#define mw_DST_TVCA_OP_AMP__INP0        (*(node->input[3]))
-#define mw_DST_TVCA_OP_AMP__INP1        (*(node->input[4]))
+#define mw_DST_TVCA_OP_AMP__TRG0 (*(node->input[0]))
+#define mw_DST_TVCA_OP_AMP__TRG1 (*(node->input[1]))
+#define mw_DST_TVCA_OP_AMP__TRG2 (*(node->input[2]))
+#define mw_DST_TVCA_OP_AMP__INP0 (*(node->input[3]))
+#define mw_DST_TVCA_OP_AMP__INP1 (*(node->input[4]))
 
-void mw_dst_tvca_op_amp_step(node_description *node)
+void mw_dst_tvca_op_amp_step(node_description* node)
 {
-	const mw_discrete_op_amp_tvca_info *info = node->custom;
-	struct mw_dst_tvca_op_amp_context *context = node->context;
+	const mw_discrete_op_amp_tvca_info* info = node->custom;
+	struct mw_dst_tvca_op_amp_context* context = node->context;
 
 	int trig0, trig1, trig2, f3;
 	double i2 = 0;
@@ -1290,10 +1289,10 @@ void mw_dst_tvca_op_amp_step(node_description *node)
 	if (node->output > context->vOutMax) node->output = context->vOutMax;
 }
 
-void mw_dst_tvca_op_amp_reset(node_description *node)
+void mw_dst_tvca_op_amp_reset(node_description* node)
 {
-	const mw_discrete_op_amp_tvca_info *info = node->custom;
-	struct mw_dst_tvca_op_amp_context *context = node->context;
+	const mw_discrete_op_amp_tvca_info* info = node->custom;
+	struct mw_dst_tvca_op_amp_context* context = node->context;
 
 	context->r67 = info->r6 + info->r7;
 
@@ -1332,3 +1331,4 @@ void mw_dst_tvca_op_amp_reset(node_description *node)
 
 	mw_dst_tvca_op_amp_step(node);
 }
+

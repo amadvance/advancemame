@@ -43,8 +43,7 @@ INLINE UINT8 get_next_bit(void)
 
 	++tmp_databit;
 
-	if (tmp_databit == 8)
-	{
+	if (tmp_databit == 8) {
 		tmp_databit = 0;
 		++tmp_dataaddress;
 	}
@@ -76,7 +75,7 @@ void xavix_video_reset(void)
 	xavix_sprite_xhigh_ignore_hack = 1;
 }
 
-VIDEO_START( xavix )
+VIDEO_START(xavix)
 {
 	return 0;
 }
@@ -195,52 +194,45 @@ static void update_pen(int pen, UINT8 shval, UINT8 lval)
 	force_partial_update(cpu_getscanline());
 }
 
-WRITE8_HANDLER( xavix_palram_sh_w )
+WRITE8_HANDLER(xavix_palram_sh_w)
 {
 	xavix_palram_sh[offset] = data;
 	update_pen(offset, xavix_palram_sh[offset], xavix_palram_l[offset]);
 }
 
-WRITE8_HANDLER( xavix_palram_l_w )
+WRITE8_HANDLER(xavix_palram_l_w)
 {
 	xavix_palram_l[offset] = data;
 	update_pen(offset, xavix_palram_sh[offset], xavix_palram_l[offset]);
 }
 
-WRITE8_HANDLER( xavix_spriteram_w )
+WRITE8_HANDLER(xavix_spriteram_w)
 {
-	if (offset < 0x100)
-	{
+	if (offset < 0x100) {
 		xavix_fragment_sprite[offset] = data;
 		xavix_fragment_sprite[offset + 0x400] = data & 0x01;
-	}
-	else if (offset < 0x400)
-	{
+	} else if (offset < 0x400) {
 		xavix_fragment_sprite[offset] = data;
-	}
-	else if (offset < 0x500)
-	{
+	} else if (offset < 0x500) {
 		xavix_fragment_sprite[offset] = data & 1;
 		xavix_fragment_sprite[offset - 0x400] = (xavix_fragment_sprite[offset - 0x400] & 0xfe) | (data & 0x01);
 		xavix_sprite_xhigh_ignore_hack = 0;
-	}
-	else
-	{
+	} else {
 		xavix_fragment_sprite[offset] = data;
 	}
 }
 
-WRITE8_HANDLER( xavix_spritefragment_dma_params_1_w )
+WRITE8_HANDLER(xavix_spritefragment_dma_params_1_w)
 {
 	spritefragment_dmaparam1[offset] = data;
 }
 
-WRITE8_HANDLER( xavix_spritefragment_dma_params_2_w )
+WRITE8_HANDLER(xavix_spritefragment_dma_params_2_w)
 {
 	spritefragment_dmaparam2[offset] = data;
 }
 
-WRITE8_HANDLER( xavix_spritefragment_dma_trg_w )
+WRITE8_HANDLER(xavix_spritefragment_dma_trg_w)
 {
 	UINT16 len = data & 0x07;
 	UINT16 src = (spritefragment_dmaparam1[1] << 8) | spritefragment_dmaparam1[0];
@@ -255,16 +247,13 @@ WRITE8_HANDLER( xavix_spritefragment_dma_trg_w )
 
 	len = len << 8;
 
-	if (data & 0x40)
-	{
+	if (data & 0x40) {
 		int readaddress = 0;
 		int i;
 
-		for (i = 0; i < len; ++i)
-		{
+		for (i = 0; i < len; ++i) {
 			/* only the first bytes of each block of 0x100 are copied */
-			if ((i & 0xff) <= src_block_size)
-			{
+			if ((i & 0xff) <= src_block_size) {
 				UINT8 dat = xavix_read_full_data_sp_bypass(src + readaddress);
 				xavix_spriteram_w((dst + i) & 0x7ff, dat);
 				++readaddress;
@@ -273,113 +262,93 @@ WRITE8_HANDLER( xavix_spritefragment_dma_trg_w )
 	}
 }
 
-READ8_HANDLER( xavix_spritefragment_dma_status_r )
+READ8_HANDLER(xavix_spritefragment_dma_status_r)
 {
 	return 0x00;
 }
 
-READ8_HANDLER( xavix_pal_ntsc_r )
+READ8_HANDLER(xavix_pal_ntsc_r)
 {
 	/* the PAL or NTSC flag */
 	return readinputport(14);
 }
 
-READ8_HANDLER( xavix_tmap1_regs_r )
+READ8_HANDLER(xavix_tmap1_regs_r)
 {
 	return xavix_tmap1_regs[offset];
 }
 
-WRITE8_HANDLER( xavix_tmap1_regs_w )
+WRITE8_HANDLER(xavix_tmap1_regs_w)
 {
 	xavix_tmap1_regs[offset] = data;
 }
 
-READ8_HANDLER( xavix_tmap2_regs_r )
+READ8_HANDLER(xavix_tmap2_regs_r)
 {
 	return xavix_tmap2_regs[offset];
 }
 
-WRITE8_HANDLER( xavix_tmap2_regs_w )
+WRITE8_HANDLER(xavix_tmap2_regs_w)
 {
 	xavix_tmap2_regs[offset] = data;
 }
 
-READ8_HANDLER( xavix_spriteregs_r )
+READ8_HANDLER(xavix_spriteregs_r)
 {
 	return xavix_spritereg;
 }
 
-WRITE8_HANDLER( xavix_spriteregs_w )
+WRITE8_HANDLER(xavix_spriteregs_w)
 {
 	xavix_spritereg = data;
 }
 
-WRITE8_HANDLER( xavix_memoryemu_txarray_w )
+WRITE8_HANDLER(xavix_memoryemu_txarray_w)
 {
-	if (offset < 0x400)
-	{
+	if (offset < 0x400) {
 		/* unused */
-	}
-	else if (offset < 0x800)
-	{
+	} else if (offset < 0x800) {
 		txarray[0] = data;
-	}
-	else if (offset < 0xc00)
-	{
+	} else if (offset < 0xc00) {
 		txarray[1] = data;
-	}
-	else if (offset < 0x1000)
-	{
+	} else if (offset < 0x1000) {
 		txarray[2] = data;
 	}
 }
 
 UINT8 xavix_txarray_r(UINT16 offset)
 {
-	if (offset < 0x100)
-	{
+	if (offset < 0x100) {
 		offset &= 0xff;
-		return ((offset >> 4) | (offset << 4));
-	}
-	else if (offset < 0x200)
-	{
+		return (offset >> 4) | (offset << 4);
+	} else if (offset < 0x200) {
 		offset &= 0xff;
-		return ((offset >> 4) | (~offset << 4));
-	}
-	else if (offset < 0x300)
-	{
+		return (offset >> 4) | (~offset << 4);
+	} else if (offset < 0x300) {
 		offset &= 0xff;
-		return (((~offset >> 4) & 0x0f) | (offset << 4));
-	}
-	else if (offset < 0x400)
-	{
+		return ((~offset >> 4) & 0x0f) | (offset << 4);
+	} else if (offset < 0x400) {
 		offset &= 0xff;
-		return (((~offset >> 4) & 0x0f) | (~offset << 4));
-	}
-	else if (offset < 0x800)
-	{
+		return ((~offset >> 4) & 0x0f) | (~offset << 4);
+	} else if (offset < 0x800) {
 		return txarray[0];
-	}
-	else if (offset < 0xc00)
-	{
+	} else if (offset < 0xc00) {
 		return txarray[1];
-	}
-	else if (offset < 0x1000)
-	{
+	} else if (offset < 0x1000) {
 		return txarray[2];
 	}
 	return 0xff;
 }
 
-READ8_HANDLER( xavix_memoryemu_txarray_r )
+READ8_HANDLER(xavix_memoryemu_txarray_r)
 {
 	return xavix_txarray_r(offset);
 }
 
-static void draw_tile_line(mame_bitmap *bitmap, const rectangle *cliprect, int tile, int bpp, int xpos, int ypos, int drawheight, int drawwidth, int flipx, int flipy, int pal, int zval, int line)
+static void draw_tile_line(mame_bitmap* bitmap, const rectangle* cliprect, int tile, int bpp, int xpos, int ypos, int drawheight, int drawwidth, int flipx, int flipy, int pal, int zval, int line)
 {
-	UINT16 *dest;
-	UINT16 *zdest;
+	UINT16* dest;
+	UINT16* zdest;
 	int bits_per_tileline;
 	int x;
 
@@ -402,11 +371,10 @@ static void draw_tile_line(mame_bitmap *bitmap, const rectangle *cliprect, int t
 	tmp_dataaddress = tmp_dataaddress + ((line * bits_per_tileline) / 8);
 	tmp_databit = (line * bits_per_tileline) % 8;
 
-	dest = (UINT16 *)bitmap->line[ypos];
+	dest = (UINT16*)bitmap->line[ypos];
 	zdest = zbuffer[ypos];
 
-	for (x = 0; x < drawwidth; ++x)
-	{
+	for (x = 0; x < drawwidth; ++x) {
 		int col;
 		UINT8 dat = 0;
 		int i;
@@ -419,14 +387,11 @@ static void draw_tile_line(mame_bitmap *bitmap, const rectangle *cliprect, int t
 		for (i = 0; i < bpp; ++i)
 			dat |= get_next_bit() << i;
 
-		if (col >= cliprect->min_x && col <= cliprect->max_x)
-		{
-			if (zval >= zdest[col])
-			{
+		if (col >= cliprect->min_x && col <= cliprect->max_x) {
+			if (zval >= zdest[col]) {
 				int pen = (dat + (pal << 4)) & 0xff;
 
-				if ((xavix_palram_sh[pen] & 0x1f) < 24)
-				{
+				if ((xavix_palram_sh[pen] & 0x1f) < 24) {
 					dest[col] = Machine->pens[pen];
 					zdest[col] = zval;
 				}
@@ -435,7 +400,7 @@ static void draw_tile_line(mame_bitmap *bitmap, const rectangle *cliprect, int t
 	}
 }
 
-static void decode_inline_header(int *flipx, int *flipy, int *pal)
+static void decode_inline_header(int* flipx, int* flipy, int* pal)
 {
 	UINT8 byte1;
 	int done = 0;
@@ -444,31 +409,28 @@ static void decode_inline_header(int *flipx, int *flipy, int *pal)
 	*flipx = 0;
 	*flipy = 0;
 
-	do
-	{
+	do{
 		byte1 = get_next_byte();
 
 		/* the palette and the flips are in the first byte */
-		if (first == 1)
-		{
+		if (first == 1) {
 			int cmd = (byte1 & 0x0f);
 
 			*pal = (byte1 & 0xf0) >> 4;
 
-			switch (cmd)
-			{
-			case 0x5:
-			case 0x7:
+			switch (cmd) {
+			case 0x5 :
+			case 0x7 :
 				*flipx = 1; *flipy = 0;
 				break;
 
-			case 0x9:
-			case 0xb:
+			case 0x9 :
+			case 0xb :
 				*flipx = 0; *flipy = 1;
 				break;
 
-			case 0xd:
-			case 0xf:
+			case 0xd :
+			case 0xf :
 				*flipx = 1; *flipy = 1;
 				break;
 			}
@@ -476,16 +438,15 @@ static void decode_inline_header(int *flipx, int *flipy, int *pal)
 			first = 0;
 		}
 
-		if ((byte1 & 0x0f) == 0x06)
-		{
+		if ((byte1 & 0x0f) == 0x06) {
 			done = 1;
 		}
 	} while (done == 0);
 }
 
-static void draw_tilemap_line(mame_bitmap *bitmap, const rectangle *cliprect, int which, int line)
+static void draw_tilemap_line(mame_bitmap* bitmap, const rectangle* cliprect, int which, int line)
 {
-	UINT8 *tileregs = (which == 0) ? xavix_tmap1_regs : xavix_tmap2_regs;
+	UINT8* tileregs = (which == 0) ? xavix_tmap1_regs : xavix_tmap2_regs;
 	int use_inline_header;
 	int alt_tileaddressing2 = 0;
 	int ydimension = 0;
@@ -502,9 +463,8 @@ static void draw_tilemap_line(mame_bitmap *bitmap, const rectangle *cliprect, in
 	if (!(tileregs[0x7] & 0x80))
 		return;
 
-	switch (tileregs[0x3] & 0x30)
-	{
-	case 0x00:
+	switch (tileregs[0x3] & 0x30) {
+	case 0x00 :
 		ydimension = 32;
 		xdimension = 32;
 		ytilesize = 8;
@@ -512,7 +472,7 @@ static void draw_tilemap_line(mame_bitmap *bitmap, const rectangle *cliprect, in
 		yshift = 3;
 		break;
 
-	case 0x10:
+	case 0x10 :
 		ydimension = 32;
 		xdimension = 16;
 		ytilesize = 8;
@@ -520,7 +480,7 @@ static void draw_tilemap_line(mame_bitmap *bitmap, const rectangle *cliprect, in
 		yshift = 3;
 		break;
 
-	case 0x20:
+	case 0x20 :
 		ydimension = 16;
 		xdimension = 32;
 		ytilesize = 16;
@@ -528,7 +488,7 @@ static void draw_tilemap_line(mame_bitmap *bitmap, const rectangle *cliprect, in
 		yshift = 4;
 		break;
 
-	case 0x30:
+	case 0x30 :
 		ydimension = 16;
 		xdimension = 16;
 		ytilesize = 16;
@@ -556,8 +516,7 @@ static void draw_tilemap_line(mame_bitmap *bitmap, const rectangle *cliprect, in
 	y = drawline >> yshift;
 	yyline = drawline & (ytilesize - 1);
 
-	for (x = 0; x < xdimension; ++x)
-	{
+	for (x = 0; x < xdimension; ++x) {
 		int count = (y * xdimension) + x;
 		int tile = 0;
 		int bpp;
@@ -569,22 +528,19 @@ static void draw_tilemap_line(mame_bitmap *bitmap, const rectangle *cliprect, in
 		int flipy;
 		int gfxbase;
 
-		if (tileregs[0x0] != 0x00)
-		{
+		if (tileregs[0x0] != 0x00) {
 			UINT32 realaddress = (tileregs[0x0] << 8) + count;
 			tile |= xavix_read_full_data_sp_bypass(realaddress);
 		}
 
 		/* the high byte is present only in the modes with 16 bits or more */
-		if (((tileregs[0x7] & 0x7f) != 0x00) && ((tileregs[0x7] & 0x7f) != 0x08))
-		{
+		if (((tileregs[0x7] & 0x7f) != 0x00) && ((tileregs[0x7] & 0x7f) != 0x08)) {
 			UINT32 realaddress = (tileregs[0x1] << 8) + count;
 			tile |= xavix_read_full_data_sp_bypass(realaddress) << 8;
 		}
 
 		/* the third byte of the tile number */
-		if (alt_tileaddressing2 == 2)
-		{
+		if (alt_tileaddressing2 == 2) {
 			UINT32 realaddress = (tileregs[0x2] << 8) + count;
 			tile |= xavix_read_full_data_sp_bypass(realaddress) << 16;
 		}
@@ -601,10 +557,8 @@ static void draw_tilemap_line(mame_bitmap *bitmap, const rectangle *cliprect, in
 		if (tile == 0)
 			continue;
 
-		if (!use_inline_header)
-		{
-			if (alt_tileaddressing2 == 0)
-			{
+		if (!use_inline_header) {
+			if (alt_tileaddressing2 == 0) {
 				int offset_multiplier = (ytilesize * xtilesize) / 8;
 
 				basereg = 0;
@@ -612,42 +566,32 @@ static void draw_tilemap_line(mame_bitmap *bitmap, const rectangle *cliprect, in
 
 				tile = tile * (offset_multiplier * bpp);
 				tile += gfxbase;
-			}
-			else if (alt_tileaddressing2 == 1)
-			{
-				if (tileregs[0x7] & 0x01)
-				{
+			} else if (alt_tileaddressing2 == 1) {
+				if (tileregs[0x7] & 0x01) {
 					basereg = (tile & 0xf000) >> 12;
 					tile = tile & 0x0fff;
 					gfxbase = (xavix_segment_regs[(basereg * 2) + 1] << 16) | (xavix_segment_regs[(basereg * 2)] << 8);
 					tile += gfxbase;
-				}
-				else
-				{
+				} else {
 					basereg = (tile & 0xe000) >> 13;
 					tile &= 0x1fff;
 					tile = tile * 8;
 					gfxbase = (xavix_segment_regs[(basereg * 2) + 1] << 16) | (xavix_segment_regs[(basereg * 2)] << 8);
 					tile += gfxbase;
 				}
-			}
-			else if (alt_tileaddressing2 == 3)
-			{
+			} else if (alt_tileaddressing2 == 3) {
 				tile = 0;
 			}
 
 			/* the attribute of the tile */
-			if (tileregs[0x7] & 0x08)
-			{
+			if (tileregs[0x7] & 0x08) {
 				UINT32 realaddress = (tileregs[0x2] << 8) + count;
 				UINT8 extraattr = xavix_read_full_data_sp_bypass(realaddress);
 
 				pal = (extraattr & 0xf0) >> 4;
 				zval = (extraattr & 0x0f) >> 0;
 			}
-		}
-		else
-		{
+		} else {
 			basereg = (tile & 0xf000) >> 12;
 			tile &= 0x0fff;
 			gfxbase = (xavix_segment_regs[(basereg * 2) + 1] << 16) | (xavix_segment_regs[(basereg * 2)] << 8);
@@ -665,40 +609,32 @@ static void draw_tilemap_line(mame_bitmap *bitmap, const rectangle *cliprect, in
 	}
 }
 
-static void draw_sprites_line(mame_bitmap *bitmap, const rectangle *cliprect, int line)
+static void draw_sprites_line(mame_bitmap* bitmap, const rectangle* cliprect, int line)
 {
 	int alt_addressing = 0;
 	int i;
 
 	xavix_spritereg &= 0x7f;
 
-	if (xavix_spritereg == 0x00 || xavix_spritereg == 0x01 || xavix_spritereg == 0x05)
-	{
+	if (xavix_spritereg == 0x00 || xavix_spritereg == 0x01 || xavix_spritereg == 0x05) {
 		alt_addressing = 1;
-	}
-	else if (xavix_spritereg == 0x02)
-	{
+	} else if (xavix_spritereg == 0x02) {
 		alt_addressing = 2;
-	}
-	else if (xavix_spritereg == 0x04)
-	{
+	} else if (xavix_spritereg == 0x04) {
 		alt_addressing = 0;
-	}
-	else if (xavix_spritereg == 0x07)
-	{
+	} else if (xavix_spritereg == 0x07) {
 		alt_addressing = 3;
 	}
 
-	for (i = 0xff; i >= 0; --i)
-	{
-		UINT8 *spr_attr0 = xavix_fragment_sprite + 0x000;
-		UINT8 *spr_attr1 = xavix_fragment_sprite + 0x100;
-		UINT8 *spr_ypos = xavix_fragment_sprite + 0x200;
-		UINT8 *spr_xpos = xavix_fragment_sprite + 0x300;
-		UINT8 *spr_xposh = xavix_fragment_sprite + 0x400;
-		UINT8 *spr_addr_lo = xavix_fragment_sprite + 0x500;
-		UINT8 *spr_addr_md = xavix_fragment_sprite + 0x600;
-		UINT8 *spr_addr_hi = xavix_fragment_sprite + 0x700;
+	for (i = 0xff; i >= 0; --i) {
+		UINT8* spr_attr0 = xavix_fragment_sprite + 0x000;
+		UINT8* spr_attr1 = xavix_fragment_sprite + 0x100;
+		UINT8* spr_ypos = xavix_fragment_sprite + 0x200;
+		UINT8* spr_xpos = xavix_fragment_sprite + 0x300;
+		UINT8* spr_xposh = xavix_fragment_sprite + 0x400;
+		UINT8* spr_addr_lo = xavix_fragment_sprite + 0x500;
+		UINT8* spr_addr_md = xavix_fragment_sprite + 0x600;
+		UINT8* spr_addr_hi = xavix_fragment_sprite + 0x700;
 
 		int ypos = spr_ypos[i];
 		int xpos = spr_xpos[i];
@@ -753,23 +689,19 @@ static void draw_sprites_line(mame_bitmap *bitmap, const rectangle *cliprect, in
 		spritelowy = ypos;
 		spritehighy = ypos + drawheight;
 
-		if (line >= spritelowy && line < spritehighy)
-		{
+		if (line >= spritelowy && line < spritehighy) {
 			int drawline = line - spritelowy;
 			int xposh = spr_xposh[i] & 1;
 			int bpp;
 
-			if (xpos & 0x80)
-			{
+			if (xpos & 0x80) {
 				xpos &= 0x7f;
 				xpos = -0x80 + xpos;
 
 				if (!xavix_sprite_xhigh_ignore_hack)
 					if (!xposh)
 						xpos -= 0x80;
-			}
-			else
-			{
+			} else {
 				xpos &= 0x7f;
 
 				if (!xavix_sprite_xhigh_ignore_hack)
@@ -787,20 +719,16 @@ static void draw_sprites_line(mame_bitmap *bitmap, const rectangle *cliprect, in
 			bpp = (attr0 & 0x0e) >> 1;
 			bpp += 1;
 
-			if (alt_addressing != 0)
-			{
+			if (alt_addressing != 0) {
 				int basereg;
 
-				if (alt_addressing == 1)
-				{
+				if (alt_addressing == 1) {
 					int gfxbase;
 
 					tile = (tile * drawheight * drawwidth * bpp) / 8;
 					gfxbase = (xavix_segment_regs[1] << 16) | (xavix_segment_regs[0] << 8);
 					tile += gfxbase;
-				}
-				else if (alt_addressing == 2)
-				{
+				} else if (alt_addressing == 2) {
 					int gfxbase;
 
 					tile = tile * 8;
@@ -808,9 +736,7 @@ static void draw_sprites_line(mame_bitmap *bitmap, const rectangle *cliprect, in
 					tile &= 0xffff;
 					gfxbase = (xavix_segment_regs[(basereg * 2) + 1] << 16) | (xavix_segment_regs[(basereg * 2)] << 8);
 					tile += gfxbase;
-				}
-				else if (alt_addressing == 3)
-				{
+				} else if (alt_addressing == 3) {
 					tile = tile * 8;
 				}
 			}
@@ -823,7 +749,7 @@ static void draw_sprites_line(mame_bitmap *bitmap, const rectangle *cliprect, in
 /**
  * The arena clips the layers to the visible area
  */
-static void do_arena(mame_bitmap *bitmap, const rectangle *cliprect, rectangle *clip)
+static void do_arena(mame_bitmap* bitmap, const rectangle* cliprect, rectangle* clip)
 {
 	int y;
 
@@ -831,11 +757,9 @@ static void do_arena(mame_bitmap *bitmap, const rectangle *cliprect, rectangle *
 
 	*clip = *cliprect;
 
-	if (xavix_arena_control & 0x01)
-	{
+	if (xavix_arena_control & 0x01) {
 		/* the clipping is ignored with these values of the registers */
-		if (((xavix_arena_start != 0x00) && (xavix_arena_end != 0x00)) && ((xavix_arena_start != 0xff) && (xavix_arena_end != 0xff)))
-		{
+		if (((xavix_arena_start != 0x00) && (xavix_arena_end != 0x00)) && ((xavix_arena_start != 0xff) && (xavix_arena_end != 0xff))) {
 			clip->max_x = xavix_arena_start - 3;
 			clip->min_x = xavix_arena_end - 2;
 
@@ -847,8 +771,7 @@ static void do_arena(mame_bitmap *bitmap, const rectangle *cliprect, rectangle *
 		}
 	}
 
-	if (clip->min_x <= clip->max_x)
-	{
+	if (clip->min_x <= clip->max_x) {
 		fillbitmap(bitmap, Machine->pens[0], clip);
 
 		for (y = clip->min_y; y <= clip->max_y; ++y)
@@ -856,7 +779,7 @@ static void do_arena(mame_bitmap *bitmap, const rectangle *cliprect, rectangle *
 	}
 }
 
-VIDEO_UPDATE( xavix )
+VIDEO_UPDATE(xavix)
 {
 	rectangle clip;
 	int y;
@@ -875,3 +798,4 @@ VIDEO_UPDATE( xavix )
 	for (y = clip.min_y; y <= clip.max_y; ++y)
 		draw_sprites_line(bitmap, &clip, y);
 }
+

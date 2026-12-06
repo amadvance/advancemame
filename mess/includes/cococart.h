@@ -17,7 +17,7 @@ struct cartridge_callback {
 };
 
 struct cartridge_slot {
-	void (*init)(const struct cartridge_callback *callbacks);
+	void (*init)(const struct cartridge_callback* callbacks);
 	void (*term)(void);
 	read8_handler io_r;
 	write8_handler io_w;
@@ -31,3 +31,4 @@ extern const struct cartridge_slot cartridge_banks;
 extern const struct cartridge_slot cartridge_Orch90;
 
 #endif /* COCOCART_H */
+

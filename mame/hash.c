@@ -119,18 +119,17 @@
 #define ASSERT(x)
 
 #ifndef TRUE
-#define TRUE    1
+#define TRUE 1
 #endif
 
 #ifndef FALSE
-#define FALSE   0
+#define FALSE 0
 #endif
 
-struct _hash_function_desc
-{
-	const char* name;           /* human-readable name */
-	char code;                  /* single-char code used within the hash string */
-	unsigned int size;          /* checksum size in bytes */
+struct _hash_function_desc {
+	const char* name; /* human-readable name */
+	char code; /* single-char code used within the hash string */
+	unsigned int size; /* checksum size in bytes */
 
 	/* Functions used to calculate the hash of a memory block */
 	void (*calculate_begin)(void);
@@ -178,12 +177,11 @@ static const hash_function_desc hash_descs[HASH_NUM_FUNCTIONS] =
 
 static const char* info_strings[] =
 {
-	"$ND$",       /* No dump */
-	"$BD$"        /* Bad dump */
+	"$ND$", /* No dump */
+	"$BD$" /* Bad dump */
 };
 
 static const char binToStr[] = "0123456789abcdef";
-
 
 static const hash_function_desc* hash_get_function_desc(unsigned int function)
 {
@@ -193,8 +191,7 @@ static const hash_function_desc* hash_get_function_desc(unsigned int function)
 	ASSERT(function != 0);
 
 	/* Compute the index of only one function */
-	while (!(function & 1))
-	{
+	while (!(function & 1)) {
 		idx++;
 		function >>= 1;
 	}
@@ -229,7 +226,7 @@ int hash_data_has_checksum(const char* data, unsigned int function)
 		return 0;
 
 	/* Return the offset within the string where the checksum begins */
-	return (res - data + 2);
+	return res - data + 2;
 }
 
 static int hash_data_add_binary_checksum(char* d, unsigned int function, const UINT8* checksum)
@@ -241,8 +238,7 @@ static int hash_data_add_binary_checksum(char* d, unsigned int function, const U
 	*d++ = desc->code;
 	*d++ = ':';
 
-	for (i=0;i<desc->size;i++)
-	{
+	for (i = 0; i < desc->size; i++) {
 		UINT8 c = *checksum++;
 
 		*d++ = binToStr[(c >> 4) & 0xF];
@@ -252,9 +248,8 @@ static int hash_data_add_binary_checksum(char* d, unsigned int function, const U
 	*d++ = '#';
 
 	/* Return the number of written bytes */
-	return (d - start);
+	return d - start;
 }
-
 
 static int hash_compare_checksum(const char* chk1, const char* chk2, int length)
 {
@@ -264,8 +259,7 @@ static int hash_compare_checksum(const char* chk1, const char* chk2, int length)
 	length *= 2;
 
 	/* This is basically a case-insensitive string compare */
-	while (length--)
-	{
+	while (length--) {
 		c1 = *chk1++;
 		c2 = *chk2++;
 
@@ -277,7 +271,6 @@ static int hash_compare_checksum(const char* chk1, const char* chk2, int length)
 
 	return 1;
 }
-
 
 /**
  * Compare two hashdata
@@ -295,20 +288,18 @@ int hash_data_is_equal(const char* d1, const char* d2, unsigned int functions)
 	if (!functions)
 		functions = ~functions;
 
-	for (i=1; i != (1<<HASH_NUM_FUNCTIONS); i<<=1)
-		if (functions & i)
-		{
+	for (i = 1; i != (1 << HASH_NUM_FUNCTIONS); i <<= 1)
+		if (functions & i) {
 			int offs1, offs2;
 
 			/* Check if both hashdata contain the current function's checksum */
 			offs1 = hash_data_has_checksum(d1, i);
 			offs2 = hash_data_has_checksum(d2, i);
 
-			if (offs1 && offs2)
-			{
+			if (offs1 && offs2) {
 				const hash_function_desc* info = hash_get_function_desc(i);
 
-				if (!hash_compare_checksum(d1+offs1, d2+offs2, info->size))
+				if (!hash_compare_checksum(d1 + offs1, d2 + offs2, info->size))
 					return 0;
 
 				ok = 1;
@@ -317,8 +308,7 @@ int hash_data_is_equal(const char* d1, const char* d2, unsigned int functions)
 			 * If the function was contained only in one, remember that our comparison
 			 *  is incomplete
 			 */
-			else if (offs1 || offs2)
-			{
+			else if (offs1 || offs2) {
 				incomplete = 1;
 			}
 		}
@@ -328,9 +318,8 @@ int hash_data_is_equal(const char* d1, const char* d2, unsigned int functions)
 		return 0;
 
 	/* Return success code */
-	return (incomplete ? 2 : 1);
+	return incomplete ? 2 : 1;
 }
-
 
 int hash_data_extract_printable_checksum(const char* data, unsigned int function, char* checksum)
 {
@@ -351,7 +340,7 @@ int hash_data_extract_printable_checksum(const char* data, unsigned int function
 
 	/* Return the number of required bytes */
 	if (!checksum)
-		return info->size*2+1;
+		return info->size * 2 + 1;
 
 	/*
 	 * If the terminator is not found at the right position,
@@ -359,10 +348,9 @@ int hash_data_extract_printable_checksum(const char* data, unsigned int function
 	 *  for developers putting checksums of '0' or '1' to ask MAME
 	 *  to compute the correct values for them.
 	 */
-	if (data[info->size*2] != '#')
-	{
-		memset(checksum, '0', info->size*2);
-		checksum[info->size*2] = '\0';
+	if (data[info->size * 2] != '#') {
+		memset(checksum, '0', info->size * 2);
+		checksum[info->size * 2] = '\0';
 		return 2;
 	}
 
@@ -370,21 +358,20 @@ int hash_data_extract_printable_checksum(const char* data, unsigned int function
 	 * If it contains invalid hexadecimal characters,
 	 *  treat the checksum as zero and return warning
 	 */
-	for (i=0;i<info->size*2;i++)
-		if (!(data[i]>='0' && data[i]<='9') &&
-			!(data[i]>='a' && data[i]<='f') &&
-			!(data[i]>='A' && data[i]<='F'))
-		{
-			memset(checksum, '0', info->size*2);
-			checksum[info->size*2] = '\0';
+	for (i = 0; i < info->size * 2; i++)
+		if (!(data[i] >= '0' && data[i] <= '9') &&
+			!(data[i] >= 'a' && data[i] <= 'f') &&
+			!(data[i] >= 'A' && data[i] <= 'F')) {
+			memset(checksum, '0', info->size * 2);
+			checksum[info->size * 2] = '\0';
 			return 2;
 		}
 
 	/* Copy the checksum (and make it lowercase) */
-	for (i=0;i<info->size*2;i++)
+	for (i = 0; i < info->size * 2; i++)
 		checksum[i] = tolower(data[i]);
 
-	checksum[info->size*2] = '\0';
+	checksum[info->size * 2] = '\0';
 
 	return 1;
 }
@@ -394,8 +381,7 @@ static int hex_string_to_binary(unsigned char* binary, const char* data, int siz
 	unsigned int i;
 	char c;
 
-	for (i = 0; i < size * 2; i++)
-	{
+	for (i = 0; i < size * 2; i++) {
 		c = tolower(*data++);
 
 		if (c >= '0' && c <= '9')
@@ -442,22 +428,20 @@ int hash_data_extract_binary_checksum(const char* data, unsigned int function, u
 	 *  for developers putting checksums of '0' or '1' to ask MAME
 	 *  to compute the correct values for them.
 	 */
-	if (data[info->size*2] != '#')
-	{
+	if (data[info->size * 2] != '#') {
 		memset(checksum, '\0', info->size);
 		return 2;
 	}
 
 	/* Convert hex string into binary */
-	if (hex_string_to_binary(checksum, data, info->size))
-		{
-			/*
+	if (hex_string_to_binary(checksum, data, info->size)) {
+		/*
 			 * Invalid character: the checksum is treated as zero,
 			 *  and a warning is returned
 			 */
-			memset(checksum, '\0', info->size);
-			return 2;
-		}
+		memset(checksum, '\0', info->size);
+		return 2;
+	}
 
 	return 1;
 }
@@ -492,9 +476,9 @@ unsigned int hash_data_used_functions(const char* data)
 	if (!data)
 		return 0;
 
-	for (i=0;i<HASH_NUM_FUNCTIONS;i++)
-		if (hash_data_has_checksum(data, 1<<i))
-			res |= 1<<i;
+	for (i = 0; i < HASH_NUM_FUNCTIONS; i++)
+		if (hash_data_has_checksum(data, 1 << i))
+			res |= 1 << i;
 
 	return res;
 }
@@ -520,16 +504,13 @@ int hash_data_insert_binary_checksum(char* d, unsigned int function, const UINT8
 
 	offset = hash_data_has_checksum(d, function);
 
-	if (!offset)
-	{
+	if (!offset) {
 		d += strlen(d);
 		d += hash_data_add_binary_checksum(d, function, checksum);
 		*d = '\0';
 
 		return 1;
-	}
-	else
-	{
+	} else {
 		/*
 		 * Move to the start of the whole checksum signature, not only to the checksum
 		 * itself
@@ -553,12 +534,10 @@ void hash_compute(char* dst, const unsigned char* data, unsigned long length, un
 	if (functions == 0)
 		functions = ~functions;
 
-	for (i=0;i<HASH_NUM_FUNCTIONS;i++)
-	{
+	for (i = 0; i < HASH_NUM_FUNCTIONS; i++) {
 		unsigned func = 1 << i;
 
-		if (functions & func)
-		{
+		if (functions & func) {
 			const hash_function_desc* desc = hash_get_function_desc(func);
 			UINT8 chksum[256];
 
@@ -583,12 +562,10 @@ void hash_data_print(const char* data, unsigned int functions, char* buffer)
 
 	buffer[0] = '\0';
 
-	for (i=0;i<HASH_NUM_FUNCTIONS;i++)
-	{
+	for (i = 0; i < HASH_NUM_FUNCTIONS; i++) {
 		unsigned func = 1 << i;
 
-		if ((functions & func) && hash_data_has_checksum(data, func))
-		{
+		if ((functions & func) && hash_data_has_checksum(data, func)) {
 			char temp[256];
 
 			if (!first)
@@ -608,30 +585,25 @@ void hash_data_print(const char* data, unsigned int functions, char* buffer)
 	}
 }
 
-int hash_verify_string(const char *hash)
+int hash_verify_string(const char* hash)
 {
 	int len, i;
 
 	if (!hash)
 		return FALSE;
 
-	while(*hash)
-	{
-		if (*hash == '$')
-		{
+	while (*hash) {
+		if (*hash == '$') {
 			if (memcmp(hash, NO_DUMP, 4) && memcmp(hash, BAD_DUMP, 4))
 				return FALSE;
 			hash += 4;
-		}
-		else
-		{
+		} else {
 			/* first make sure that the next char is a colon */
 			if (hash[1] != ':')
 				return FALSE;
 
 			/* search for a hash function for this code */
-			for (i = 0; i < sizeof(hash_descs) / sizeof(hash_descs[0]); i++)
-			{
+			for (i = 0; i < sizeof(hash_descs) / sizeof(hash_descs[0]); i++) {
 				if (*hash == hash_descs[i].code)
 					break;
 			}
@@ -642,21 +614,18 @@ int hash_verify_string(const char *hash)
 			len = hash_descs[i].size * 2;
 			hash += 2;
 
-			for (i = 0; (hash[i] != '#') && (i < len); i++)
-			{
+			for (i = 0; (hash[i] != '#') && (i < len); i++) {
 				if (!isxdigit(hash[i]))
 					return FALSE;
 			}
 			if (hash[i] != '#')
 				return FALSE;
 
-			hash += i+1;
+			hash += i + 1;
 		}
 	}
 	return TRUE;
 }
-
-
 
 static UINT32 crc;
 
@@ -678,7 +647,6 @@ static void h_crc_end(UINT8* bin_chksum)
 	bin_chksum[3] = (UINT8)(crc >> 0);
 }
 
-
 static struct sha1_ctx sha1ctx;
 
 static void h_sha1_begin(void)
@@ -697,7 +665,6 @@ static void h_sha1_end(UINT8* bin_chksum)
 	sha1_digest(&sha1ctx, 20, bin_chksum);
 }
 
-
 static struct MD5Context md5_ctx;
 
 static void h_md5_begin(void)
@@ -714,3 +681,4 @@ static void h_md5_end(UINT8* bin_chksum)
 {
 	MD5Final(bin_chksum, &md5_ctx);
 }
+

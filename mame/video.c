@@ -16,37 +16,30 @@
 #include "debug/mamedbg.h"
 #endif
 
-
-
-#define FRAMES_PER_FPS_UPDATE		12
+#define FRAMES_PER_FPS_UPDATE 12
 
 /*
  * VERY IMPORTANT: bitmap_alloc must allocate also a "safety area" 16 pixels wide all
  * around the bitmap. This is required because, for performance reasons, some graphic
  * routines don't clip at boundaries of the bitmap.
  */
-#define BITMAP_SAFETY				16
-
-
+#define BITMAP_SAFETY 16
 
 #ifdef MESS
 typedef struct _callback_item callback_item;
-struct _callback_item
-{
-	callback_item *next;
-	union
-	{
+struct _callback_item {
+	callback_item* next;
+	union {
 		void (*full_refresh)(void);
 	} func;
 };
 #endif
 
-
 /* handy globals for other parts of the system */
 int vector_updates = 0;
 
 /* main bitmap to render to */
-mame_bitmap *scrbitmap[8];
+mame_bitmap* scrbitmap[8];
 
 /* the active video display */
 static mame_display current_display;
@@ -65,7 +58,7 @@ static int vfcount;
 static performance_info performance;
 
 /* movie file */
-static mame_file *movie_file = NULL;
+static mame_file* movie_file = NULL;
 static int movie_frame = 0;
 
 /* misc other statics */
@@ -73,7 +66,7 @@ static UINT32 leds_status;
 static UINT32 knocker_status;
 
 #ifdef MESS
-static callback_item *full_refresh_callback_list;
+static callback_item* full_refresh_callback_list;
 int mess_skip_this_frame;
 #endif
 
@@ -86,18 +79,14 @@ static artwork_callbacks mame_artwork_callbacks =
 };
 #endif
 
-
-
 static void video_pause(int pause);
 static void video_exit(void);
-static int allocate_graphics(const gfx_decode *gfxdecodeinfo);
-static void decode_graphics(const gfx_decode *gfxdecodeinfo);
-static void compute_aspect_ratio(const machine_config *drv, int *aspect_x, int *aspect_y);
-static void scale_vectorgames(int gfx_width, int gfx_height, int *width, int *height);
+static int allocate_graphics(const gfx_decode* gfxdecodeinfo);
+static void decode_graphics(const gfx_decode* gfxdecodeinfo);
+static void compute_aspect_ratio(const machine_config* drv, int* aspect_x, int* aspect_y);
+static void scale_vectorgames(int gfx_width, int gfx_height, int* width, int* height);
 static int init_buffered_spriteram(void);
 static void recompute_fps(int skipped_it);
-
-
 
 /**
  * Start up the video system
@@ -105,7 +94,7 @@ static void recompute_fps(int skipped_it);
 int video_init(void)
 {
 	osd_create_params params;
-	artwork_callbacks *artcallbacks;
+	artwork_callbacks* artcallbacks;
 	int bmwidth = Machine->drv->screen_width;
 	int bmheight = Machine->drv->screen_height;
 
@@ -128,13 +117,10 @@ int video_init(void)
 		scale_vectorgames(options.vector_width, options.vector_height, &bmwidth, &bmheight);
 
 	/* compute the visible area for raster games */
-	if (!(Machine->drv->video_attributes & VIDEO_TYPE_VECTOR))
-	{
+	if (!(Machine->drv->video_attributes & VIDEO_TYPE_VECTOR)) {
 		params.width = Machine->drv->default_visible_area.max_x - Machine->drv->default_visible_area.min_x + 1;
 		params.height = Machine->drv->default_visible_area.max_y - Machine->drv->default_visible_area.min_y + 1;
-	}
-	else
-	{
+	} else {
 		params.width = bmwidth;
 		params.height = bmheight;
 	}
@@ -170,12 +156,12 @@ int video_init(void)
 	set_refresh_rate(Machine->drv->frames_per_second);
 
 	/* set the default visible area */
-	set_visible_area(0,1,0,1);	/* make sure everything is recalculated on multiple runs */
+	set_visible_area(0, 1, 0, 1); /* make sure everything is recalculated on multiple runs */
 	set_visible_area(
-			Machine->drv->default_visible_area.min_x,
-			Machine->drv->default_visible_area.max_x,
-			Machine->drv->default_visible_area.min_y,
-			Machine->drv->default_visible_area.max_y);
+		Machine->drv->default_visible_area.min_x,
+		Machine->drv->default_visible_area.max_x,
+		Machine->drv->default_visible_area.min_y,
+		Machine->drv->default_visible_area.max_y);
 
 	/* create spriteram buffers if necessary */
 	if (Machine->drv->video_attributes & VIDEO_BUFFERS_SPRITERAM)
@@ -185,8 +171,7 @@ int video_init(void)
 #ifndef NEW_RENDER
 #if defined(MAME_DEBUG) && !defined(NEW_DEBUGGER)
 	/* if the debugger is enabled, initialize its bitmap and font */
-	if (Machine->debug_mode)
-	{
+	if (Machine->debug_mode) {
 		int depth = options.debug_depth ? options.debug_depth : Machine->color_depth;
 
 		/* first allocate the debugger bitmap */
@@ -237,7 +222,6 @@ int video_init(void)
 	return 0;
 }
 
-
 /**
  * Pause the video system
  */
@@ -246,7 +230,6 @@ static void video_pause(int pause)
 	palette_set_global_brightness_adjust(pause ? options.pause_bright : 1.00);
 	schedule_full_refresh();
 }
-
 
 /**
  * Close down the video system
@@ -260,16 +243,14 @@ static void video_exit(void)
 	artwork_lay_close();
 
 	/* free all the graphics elements */
-	for (i = 0; i < MAX_GFX_ELEMENTS; i++)
-	{
+	for (i = 0; i < MAX_GFX_ELEMENTS; i++) {
 		freegfx(Machine->gfx[i]);
 		Machine->gfx[i] = 0;
 	}
 
 #if defined(MAME_DEBUG) && !defined(NEW_DEBUGGER)
 	/* free the font elements */
-	if (Machine->debugger_font)
-	{
+	if (Machine->debugger_font) {
 		freegfx(Machine->debugger_font);
 		Machine->debugger_font = NULL;
 	}
@@ -279,53 +260,45 @@ static void video_exit(void)
 	osd_close_display();
 }
 
-
 /**
  * Determine the aspect ratio encoded in the video attributes
  */
-static void compute_aspect_ratio(const machine_config *drv, int *aspect_x, int *aspect_y)
+static void compute_aspect_ratio(const machine_config* drv, int* aspect_x, int* aspect_y)
 {
 	/* if it's explicitly specified, use it */
-	if (drv->aspect_x && drv->aspect_y)
-	{
+	if (drv->aspect_x && drv->aspect_y) {
 		*aspect_x = drv->aspect_x;
 		*aspect_y = drv->aspect_y;
 	}
-
 	/* otherwise, attempt to deduce the result */
-	else
-	{
+	else {
 		*aspect_x = 4;
 		*aspect_y = 3;
 	}
 }
 
-
 /**
  * Allocate memory for the graphics
  */
-static int allocate_graphics(const gfx_decode *gfxdecodeinfo)
+static int allocate_graphics(const gfx_decode* gfxdecodeinfo)
 {
 	int i;
 
 	/* loop over all elements */
-	for (i = 0; i < MAX_GFX_ELEMENTS && gfxdecodeinfo[i].memory_region != -1; i++)
-	{
+	for (i = 0; i < MAX_GFX_ELEMENTS && gfxdecodeinfo[i].memory_region != -1; i++) {
 		int region_length = 8 * memory_region_length(gfxdecodeinfo[i].memory_region);
 		UINT32 extxoffs[MAX_ABS_GFX_SIZE], extyoffs[MAX_ABS_GFX_SIZE];
-		UINT32 *xoffset, *yoffset;
+		UINT32* xoffset, * yoffset;
 		gfx_layout glcopy;
 		int j;
 
 		/* make a copy of the layout */
 		glcopy = *gfxdecodeinfo[i].gfxlayout;
-		if (glcopy.extxoffs)
-		{
+		if (glcopy.extxoffs) {
 			memcpy(extxoffs, glcopy.extxoffs, glcopy.width * sizeof(extxoffs[0]));
 			glcopy.extxoffs = extxoffs;
 		}
-		if (glcopy.extyoffs)
-		{
+		if (glcopy.extyoffs) {
 			memcpy(extyoffs, glcopy.extyoffs, glcopy.height * sizeof(extyoffs[0]));
 			glcopy.extyoffs = extyoffs;
 		}
@@ -335,8 +308,7 @@ static int allocate_graphics(const gfx_decode *gfxdecodeinfo)
 			glcopy.total = region_length / glcopy.charincrement * FRAC_NUM(glcopy.total) / FRAC_DEN(glcopy.total);
 
 		/* loop over all the planes, converting fractions */
-		for (j = 0; j < glcopy.planes; j++)
-		{
+		for (j = 0; j < glcopy.planes; j++) {
 			UINT32 value = glcopy.planeoffset[j];
 			if (IS_FRAC(value) && FRAC_DEN(value))
 				glcopy.planeoffset[j] = FRAC_OFFSET(value) + region_length * FRAC_NUM(value) / FRAC_DEN(value);
@@ -344,16 +316,14 @@ static int allocate_graphics(const gfx_decode *gfxdecodeinfo)
 
 		/* loop over all the X/Y offsets, converting fractions */
 		xoffset = glcopy.extxoffs ? extxoffs : glcopy.xoffset;
-		for (j = 0; j < glcopy.width; j++)
-		{
+		for (j = 0; j < glcopy.width; j++) {
 			UINT32 value = xoffset[j];
 			if (IS_FRAC(value) && FRAC_DEN(value))
 				xoffset[j] = FRAC_OFFSET(value) + region_length * FRAC_NUM(value) / FRAC_DEN(value);
 		}
 
 		yoffset = glcopy.extyoffs ? extyoffs : glcopy.yoffset;
-		for (j = 0; j < glcopy.height; j++)
-		{
+		for (j = 0; j < glcopy.height; j++) {
 			UINT32 value = yoffset[j];
 			if (IS_FRAC(value) && FRAC_DEN(value))
 				yoffset[j] = FRAC_OFFSET(value) + region_length * FRAC_NUM(value) / FRAC_DEN(value);
@@ -362,12 +332,10 @@ static int allocate_graphics(const gfx_decode *gfxdecodeinfo)
 		/* some games increment on partial tile boundaries; to handle this without reading */
 		/* past the end of the region, we may need to truncate the count */
 		/* an example is the games in metro.c */
-		if (glcopy.planeoffset[0] == GFX_RAW)
-		{
+		if (glcopy.planeoffset[0] == GFX_RAW) {
 			int base = gfxdecodeinfo[i].start;
-			int end = region_length/8;
-			while (glcopy.total > 0)
-			{
+			int end = region_length / 8;
+			while (glcopy.total > 0) {
 				int elementbase = base + (glcopy.total - 1) * glcopy.charincrement / 8;
 				int lastpixelbase = elementbase + glcopy.height * yoffset[0] / 8 - 1;
 				if (lastpixelbase < end)
@@ -387,11 +355,10 @@ static int allocate_graphics(const gfx_decode *gfxdecodeinfo)
 	return 0;
 }
 
-
 /**
  * Decode the graphics
  */
-static void decode_graphics(const gfx_decode *gfxdecodeinfo)
+static void decode_graphics(const gfx_decode* gfxdecodeinfo)
 {
 	int totalgfx = 0, curgfx = 0;
 	int i;
@@ -403,54 +370,48 @@ static void decode_graphics(const gfx_decode *gfxdecodeinfo)
 
 	/* loop over all elements */
 	for (i = 0; i < MAX_GFX_ELEMENTS; i++)
-		if (Machine->gfx[i])
-		{
+		if (Machine->gfx[i]) {
 			/* if we have a valid region, decode it now */
-			if (gfxdecodeinfo[i].memory_region > REGION_INVALID)
-			{
-				UINT8 *region_base = memory_region(gfxdecodeinfo[i].memory_region);
-				gfx_element *gfx = Machine->gfx[i];
+			if (gfxdecodeinfo[i].memory_region > REGION_INVALID) {
+				UINT8* region_base = memory_region(gfxdecodeinfo[i].memory_region);
+				gfx_element* gfx = Machine->gfx[i];
 				int j;
 
 				/* now decode the actual graphics */
-				for (j = 0; j < gfx->total_elements; j += 1024)
-				{
+				for (j = 0; j < gfx->total_elements; j += 1024) {
 					int num_to_decode = (j + 1024 < gfx->total_elements) ? 1024 : (gfx->total_elements - j);
 					decodegfx(gfx, region_base + gfxdecodeinfo[i].start, j, num_to_decode);
 					curgfx += num_to_decode;
 				}
 			}
-
 			/* otherwise, clear the target region */
 			else
 				memset(Machine->gfx[i]->gfxdata, 0, Machine->gfx[i]->char_modulo * Machine->gfx[i]->total_elements);
 		}
 }
 
-
 /**
  * Scale the vector games to a given resolution
  */
-static void scale_vectorgames(int gfx_width, int gfx_height, int *width, int *height)
+static void scale_vectorgames(int gfx_width, int gfx_height, int* width, int* height)
 {
 	double x_scale, y_scale, scale;
 
 	/* compute the scale values */
-	x_scale = (double)gfx_width  / *width;
+	x_scale = (double)gfx_width / *width;
 	y_scale = (double)gfx_height / *height;
 
 	/* pick the smaller scale factor */
 	scale = (x_scale < y_scale) ? x_scale : y_scale;
 
 	/* compute the new size */
-	*width  = *width  * scale + 0.5;
+	*width = *width * scale + 0.5;
 	*height = *height * scale + 0.5;
 
 	/* round to the nearest 4 pixel value */
-	*width  &= ~3;
+	*width &= ~3;
 	*height &= ~3;
 }
-
 
 /**
  * Initialize the double-buffered spriteram
@@ -458,8 +419,7 @@ static void scale_vectorgames(int gfx_width, int gfx_height, int *width, int *he
 static int init_buffered_spriteram(void)
 {
 	/* make sure we have a valid size */
-	if (spriteram_size == 0)
-	{
+	if (spriteram_size == 0) {
 		logerror("video_init():  Video buffers spriteram but spriteram_size is 0\n");
 		return 0;
 	}
@@ -471,8 +431,7 @@ static int init_buffered_spriteram(void)
 	state_save_register_global_pointer(buffered_spriteram, spriteram_size);
 
 	/* do the same for the secon back buffer, if present */
-	if (spriteram_2_size)
-	{
+	if (spriteram_2_size) {
 		/* allocate memory */
 		buffered_spriteram_2 = auto_malloc(spriteram_2_size);
 
@@ -481,14 +440,12 @@ static int init_buffered_spriteram(void)
 	}
 
 	/* make 16-bit and 32-bit pointer variants */
-	buffered_spriteram16 = (UINT16 *)buffered_spriteram;
-	buffered_spriteram32 = (UINT32 *)buffered_spriteram;
-	buffered_spriteram16_2 = (UINT16 *)buffered_spriteram_2;
-	buffered_spriteram32_2 = (UINT32 *)buffered_spriteram_2;
+	buffered_spriteram16 = (UINT16*)buffered_spriteram;
+	buffered_spriteram32 = (UINT32*)buffered_spriteram;
+	buffered_spriteram16_2 = (UINT16*)buffered_spriteram_2;
+	buffered_spriteram32_2 = (UINT32*)buffered_spriteram_2;
 	return 0;
 }
-
-
 
 /* Screen rendering and management. */
 
@@ -497,10 +454,10 @@ static int init_buffered_spriteram(void)
  */
 void set_visible_area(int min_x, int max_x, int min_y, int max_y)
 {
-	if (       Machine->visible_area.min_x == min_x
-			&& Machine->visible_area.max_x == max_x
-			&& Machine->visible_area.min_y == min_y
-			&& Machine->visible_area.max_y == max_y)
+	if (Machine->visible_area.min_x == min_x
+		&& Machine->visible_area.max_x == max_x
+		&& Machine->visible_area.min_y == min_y
+		&& Machine->visible_area.max_y == max_y)
 		return;
 
 	/* "dirty" the area for the next display update */
@@ -508,8 +465,7 @@ void set_visible_area(int min_x, int max_x, int min_y, int max_y)
 
 	/* bounds check */
 	if (!(Machine->drv->video_attributes & VIDEO_TYPE_VECTOR) && scrbitmap[0])
-		if ((min_x < 0) || (min_y < 0) || (max_x >= scrbitmap[0]->width) || (max_y >= scrbitmap[0]->height))
-		{
+		if ((min_x < 0) || (min_y < 0) || (max_x >= scrbitmap[0]->width) || (max_y >= scrbitmap[0]->height)) {
 			fatalerror("set_visible_area(%d,%d,%d,%d) out of bounds; bitmap dimensions are (%d,%d)",
 				min_x, min_y, max_x, max_y,
 				scrbitmap[0]->width, scrbitmap[0]->height);
@@ -522,14 +478,12 @@ void set_visible_area(int min_x, int max_x, int min_y, int max_y)
 	Machine->visible_area.max_y = max_y;
 
 	/* vector games always use the whole bitmap */
-	if (Machine->drv->video_attributes & VIDEO_TYPE_VECTOR)
-	{
+	if (Machine->drv->video_attributes & VIDEO_TYPE_VECTOR) {
 		Machine->absolute_visible_area.min_x = 0;
 		Machine->absolute_visible_area.max_x = scrbitmap[0]->width - 1;
 		Machine->absolute_visible_area.min_y = 0;
 		Machine->absolute_visible_area.max_y = scrbitmap[0]->height - 1;
 	}
-
 	/* raster games need to use the visible area */
 	else
 		Machine->absolute_visible_area = Machine->visible_area;
@@ -539,11 +493,10 @@ void set_visible_area(int min_x, int max_x, int min_y, int max_y)
 
 	/* set UI visible area */
 	ui_set_visible_area(Machine->absolute_visible_area.min_x,
-						Machine->absolute_visible_area.min_y,
-						Machine->absolute_visible_area.max_x,
-						Machine->absolute_visible_area.max_y);
+		Machine->absolute_visible_area.min_y,
+		Machine->absolute_visible_area.max_x,
+		Machine->absolute_visible_area.max_y);
 }
-
 
 /**
  * Adjusts the refresh rate of the video mode dynamically
@@ -564,7 +517,6 @@ void set_refresh_rate(float fps)
 	cpu_compute_scanline_timing();
 }
 
-
 /**
  * Force a full erase and refresh the next frame
  */
@@ -572,7 +524,6 @@ void schedule_full_refresh(void)
 {
 	full_refresh_pending = 1;
 }
-
 
 /**
  * Reset the partial updating mechanism for a new frame
@@ -583,7 +534,6 @@ void reset_partial_updates(void)
 	performance.partial_updates_this_frame = 0;
 }
 
-
 /**
  * Perform a partial update from the last scanline up to and including the
  * specified scanline
@@ -592,7 +542,7 @@ void force_partial_update(int scanline)
 {
 	rectangle clip = Machine->visible_area;
 #ifdef MESS
-	callback_item *cb;
+	callback_item* cb;
 #endif
 
 	/* if skipping this frame, bail */
@@ -604,8 +554,7 @@ void force_partial_update(int scanline)
 		return;
 
 	/* if there's a dirty bitmap and we didn't do any partial updates yet, handle it now */
-	if (full_refresh_pending && last_partial_scanline == 0)
-	{
+	if (full_refresh_pending && last_partial_scanline == 0) {
 		fillbitmap(scrbitmap[0], get_black_pen(), NULL);
 #ifdef MESS
 		/* Dirty-buffer video drivers must redraw after the screen is cleared. */
@@ -622,8 +571,7 @@ void force_partial_update(int scanline)
 		clip.max_y = scanline;
 
 	/* render if necessary */
-	if (clip.min_y <= clip.max_y)
-	{
+	if (clip.min_y <= clip.max_y) {
 		profiler_mark(PROFILER_VIDEO);
 #ifdef MESS
 		{
@@ -645,14 +593,13 @@ void force_partial_update(int scanline)
 	last_partial_scanline = scanline + 1;
 }
 
-
 #ifdef MESS
 /**
  * Request callback on full refresh
  */
 void add_full_refresh_callback(void (*callback)(void))
 {
-	callback_item *cb, **cur;
+	callback_item* cb, ** cur;
 
 	assert_always(mame_get_phase() == MAME_PHASE_INIT, "Can only call add_full_refresh_callback at init time!");
 
@@ -665,7 +612,6 @@ void add_full_refresh_callback(void (*callback)(void))
 }
 #endif
 
-
 /**
  * Render the final screen bitmap and update any artwork
  */
@@ -674,7 +620,6 @@ void draw_screen(void)
 	/* finish updating the screen */
 	force_partial_update(Machine->visible_area.max_y);
 }
-
 
 /**
  * Actually call the OSD layer to perform an update
@@ -712,8 +657,7 @@ void update_video_and_audio(void)
 
 	/* set the vector dirty list */
 	if (Machine->drv->video_attributes & VIDEO_TYPE_VECTOR)
-		if (!full_refresh_pending && !ui_is_dirty() && !skipped_it)
-		{
+		if (!full_refresh_pending && !ui_is_dirty() && !skipped_it) {
 			current_display.vector_dirty_pixels = vector_dirty_list;
 			current_display.changed_flags |= VECTOR_PIXELS_CHANGED;
 		}
@@ -726,23 +670,20 @@ void update_video_and_audio(void)
 	debugger_bitmap_changed = 0;
 
 	/* adjust the debugger focus */
-	if (debugger_focus != current_display.debug_focus)
-	{
+	if (debugger_focus != current_display.debug_focus) {
 		current_display.debug_focus = debugger_focus;
 		current_display.changed_flags |= DEBUG_FOCUS_CHANGED;
 	}
 #endif
 
 	/* set the LED status */
-	if (leds_status != current_display.led_state)
-	{
+	if (leds_status != current_display.led_state) {
 		current_display.led_state = leds_status;
 		current_display.changed_flags |= LED_STATE_CHANGED;
 	}
 
 	/* set the knocker status */
-	if (knocker_status != current_display.knocker_state)
-	{
+	if (knocker_status != current_display.knocker_state) {
 		current_display.knocker_state = knocker_status;
 		current_display.changed_flags |= KNOCKER_STATE_CHANGED;
 	}
@@ -761,7 +702,6 @@ void update_video_and_audio(void)
 	refresh_rate_changed = 0;
 }
 
-
 /**
  * Recompute the frame rate
  */
@@ -773,8 +713,7 @@ static void recompute_fps(int skipped_it)
 		rendered_frames_since_last_fps++;
 
 	/* if we didn't skip this frame, we may be able to compute a new FPS */
-	if (!skipped_it && frames_since_last_fps >= FRAMES_PER_FPS_UPDATE)
-	{
+	if (!skipped_it && frames_since_last_fps >= FRAMES_PER_FPS_UPDATE) {
 		cycles_t cps = osd_cycles_per_second();
 		cycles_t curr = osd_cycles();
 		double seconds_elapsed = (double)(curr - last_fps_time) * (1.0 / (double)cps);
@@ -792,15 +731,13 @@ static void recompute_fps(int skipped_it)
 
 	/* for vector games, compute the vector update count once/second */
 	vfcount++;
-	if (vfcount >= (int)Machine->refresh_rate)
-	{
+	if (vfcount >= (int)Machine->refresh_rate) {
 		performance.vector_updates_last_second = vector_updates;
 		vector_updates = 0;
 
 		vfcount -= (int)Machine->refresh_rate;
 	}
 }
-
 
 /**
  * Handle frameskipping and UI, plus updating the screen during normal
@@ -812,8 +749,7 @@ void updatescreen(void)
 	sound_frame_update();
 
 	/* if we're not skipping this frame, draw the screen */
-	if (!osd_skip_this_frame())
-	{
+	if (!osd_skip_this_frame()) {
 		profiler_mark(PROFILER_VIDEO);
 		draw_screen();
 		profiler_mark(PROFILER_END);
@@ -832,156 +768,155 @@ void updatescreen(void)
 	update_video_and_audio();
 
 	/* call the end-of-frame callback */
-	if (Machine->drv->video_eof && !mame_is_paused())
-	{
+	if (Machine->drv->video_eof && !mame_is_paused()) {
 		profiler_mark(PROFILER_VIDEO);
 		(*Machine->drv->video_eof)();
 		profiler_mark(PROFILER_END);
 	}
 }
 
-
 int skip_this_frame(void)
 {
 	return osd_skip_this_frame();
 }
 
-
-
 /**
  * Return performance info
  */
-const performance_info *mame_get_performance_info(void)
+const performance_info* mame_get_performance_info(void)
 {
 	return &performance;
 }
-
-
-
 
 /*
  * save_frame_with - save a frame with a
  * given handler for screenshots and movies
  */
 
-
-
- /*
+/*
   * save_screen_snapshot_as - save a snapshot to
   * the given file handle
   */
 
-void save_screen_snapshot_as(mame_file *fp, mame_bitmap *bitmap)
+void save_screen_snapshot_as(mame_file* fp, mame_bitmap* bitmap)
 {
 }
-
 
 /**
  * Open the next non-existing file of type
  * filetype according to our numbering scheme
  */
-static mame_file *mame_fopen_next(int filetype)
+static mame_file* mame_fopen_next(int filetype)
 {
 	char name[FILENAME_MAX];
 	int seq;
 
 	/* avoid overwriting existing files */
 	/* first of all try with "gamename.xxx" */
-	sprintf(name,"%.8s", Machine->gamedrv->name);
-	if (mame_faccess(name, filetype))
-	{
+	sprintf(name, "%.8s", Machine->gamedrv->name);
+	if (mame_faccess(name, filetype)) {
 		seq = 0;
-		do
-		{
+		do{
 			/* otherwise use "nameNNNN.xxx" */
-			sprintf(name,"%.4s%04d",Machine->gamedrv->name, seq++);
+			sprintf(name, "%.4s%04d", Machine->gamedrv->name, seq++);
 		} while (mame_faccess(name, filetype));
 	}
 
-    return (mame_fopen(Machine->gamedrv->name, name, filetype, 1));
+	return mame_fopen(Machine->gamedrv->name, name, filetype, 1);
 }
-
 
 /**
  * Save a snapshot.
  */
-void save_screen_snapshot(mame_bitmap *bitmap)
+void save_screen_snapshot(mame_bitmap* bitmap)
 {
 #if 1 /* AdvanceMAME has its snapshot code */
 	osd_save_snapshot();
 #else
-	mame_file *fp;
+	mame_file* fp;
 
-	if ((fp = mame_fopen_next(FILETYPE_SCREENSHOT)) != NULL)
-	{
+	if ((fp = mame_fopen_next(FILETYPE_SCREENSHOT)) != NULL) {
 		save_screen_snapshot_as(fp, bitmap);
 		mame_fclose(fp);
 	}
 #endif
 }
 
-
 /**
  * record_movie - start, stop and update the
  * recording of a MNG movie
  */
-void record_movie_start(const char *name)
+void record_movie_start(const char* name)
 {
 }
-
 
 void record_movie_stop(void)
 {
 }
 
-
 void record_movie_toggle(void)
 {
 }
 
-
-void record_movie_frame(mame_bitmap *bitmap)
+void record_movie_frame(mame_bitmap* bitmap)
 {
 }
 
+static void pp_8(mame_bitmap* b, int x, int y, pen_t p)  { ((UINT8*)b->line[y])[x] = p; }
+static void pp_16(mame_bitmap* b, int x, int y, pen_t p)  { ((UINT16*)b->line[y])[x] = p; }
+static void pp_32(mame_bitmap* b, int x, int y, pen_t p)  { ((UINT32*)b->line[y])[x] = p; }
 
+static pen_t rp_8(mame_bitmap* b, int x, int y)  { return ((UINT8*)b->line[y])[x]; }
+static pen_t rp_16(mame_bitmap* b, int x, int y)  { return ((UINT16*)b->line[y])[x]; }
+static pen_t rp_32(mame_bitmap* b, int x, int y)  { return ((UINT32*)b->line[y])[x]; }
 
-static void pp_8 (mame_bitmap *b, int x, int y, pen_t p)  { ((UINT8 *)b->line[y])[x] = p; }
-static void pp_16(mame_bitmap *b, int x, int y, pen_t p)  { ((UINT16 *)b->line[y])[x] = p; }
-static void pp_32(mame_bitmap *b, int x, int y, pen_t p)  { ((UINT32 *)b->line[y])[x] = p; }
-
-
-static pen_t rp_8 (mame_bitmap *b, int x, int y)  { return ((UINT8 *)b->line[y])[x]; }
-static pen_t rp_16(mame_bitmap *b, int x, int y)  { return ((UINT16 *)b->line[y])[x]; }
-static pen_t rp_32(mame_bitmap *b, int x, int y)  { return ((UINT32 *)b->line[y])[x]; }
-
-
-static void pb_8 (mame_bitmap *b, int x, int y, int w, int h, pen_t p)  { int t=x; while(h-->0){ int c=w; x=t; while(c-->0){ ((UINT8 *)b->line[y])[x] = p; x++; } y++; } }
-static void pb_16(mame_bitmap *b, int x, int y, int w, int h, pen_t p)  { int t=x; while(h-->0){ int c=w; x=t; while(c-->0){ ((UINT16 *)b->line[y])[x] = p; x++; } y++; } }
-static void pb_32(mame_bitmap *b, int x, int y, int w, int h, pen_t p)  { int t=x; while(h-->0){ int c=w; x=t; while(c-->0){ ((UINT32 *)b->line[y])[x] = p; x++; } y++; } }
-
-
-mame_bitmap *bitmap_alloc_core(int width,int height,int depth,int use_auto)
+static void pb_8(mame_bitmap* b, int x, int y, int w, int h, pen_t p)
 {
-	mame_bitmap *bitmap;
+	int t = x; while (h-- > 0) {
+		int c = w; x = t; while (c-- > 0) {
+			((UINT8*)b->line[y])[x] = p; x++;
+		}
+		y++;
+	}
+}
+static void pb_16(mame_bitmap* b, int x, int y, int w, int h, pen_t p)
+{
+	int t = x; while (h-- > 0) {
+		int c = w; x = t; while (c-- > 0) {
+			((UINT16*)b->line[y])[x] = p; x++;
+		}
+		y++;
+	}
+}
+static void pb_32(mame_bitmap* b, int x, int y, int w, int h, pen_t p)
+{
+	int t = x; while (h-- > 0) {
+		int c = w; x = t; while (c-- > 0) {
+			((UINT32*)b->line[y])[x] = p; x++;
+		}
+		y++;
+	}
+}
+
+mame_bitmap* bitmap_alloc_core(int width, int height, int depth, int use_auto)
+{
+	mame_bitmap* bitmap;
 
 	/* obsolete kludge: pass in negative depth to prevent orientation swapping */
 	if (depth < 0)
 		depth = -depth;
 
 	/* verify it's a depth we can handle */
-	if (depth != 8 && depth != 15 && depth != 16 && depth != 32)
-	{
-		logerror("osd_alloc_bitmap() unknown depth %d\n",depth);
+	if (depth != 8 && depth != 15 && depth != 16 && depth != 32) {
+		logerror("osd_alloc_bitmap() unknown depth %d\n", depth);
 		return NULL;
 	}
 
 	/* allocate memory for the bitmap struct */
 	bitmap = use_auto ? auto_malloc(sizeof(mame_bitmap)) : malloc(sizeof(mame_bitmap));
-	if (bitmap != NULL)
-	{
+	if (bitmap != NULL) {
 		int i, rowlen, rdwidth, bitmapsize, linearraysize, pixelsize;
-		UINT8 *bm;
+		UINT8* bm;
 
 		/* initialize the basic parameters */
 		bitmap->depth = depth;
@@ -1006,21 +941,20 @@ mame_bitmap *bitmap_alloc_core(int width,int height,int depth,int use_auto)
 
 		/* determine total memory for bitmap and line arrays */
 		bitmapsize = (height + 2 * BITMAP_SAFETY) * rowlen;
-		linearraysize = (height + 2 * BITMAP_SAFETY) * sizeof(UINT8 *);
+		linearraysize = (height + 2 * BITMAP_SAFETY) * sizeof(UINT8*);
 
 		/* align to 16 bytes */
 		linearraysize = (linearraysize + 15) & ~15;
 
 		/* allocate the bitmap data plus an array of line pointers */
 		bitmap->line = use_auto ? auto_malloc(linearraysize + bitmapsize) : malloc(linearraysize + bitmapsize);
-		if (bitmap->line == NULL)
-		{
+		if (bitmap->line == NULL) {
 			if (!use_auto) free(bitmap);
 			return NULL;
 		}
 
 		/* clear ALL bitmap, including safety area, to avoid garbage on right */
-		bm = (UINT8 *)bitmap->line + linearraysize;
+		bm = (UINT8*)bitmap->line + linearraysize;
 		memset(bm, 0, (height + 2 * BITMAP_SAFETY) * rowlen);
 
 		/* initialize the line pointers */
@@ -1032,20 +966,15 @@ mame_bitmap *bitmap_alloc_core(int width,int height,int depth,int use_auto)
 		bitmap->base = bitmap->line[0];
 
 		/* set the pixel functions */
-		if (pixelsize == 1)
-		{
+		if (pixelsize == 1) {
 			bitmap->read = rp_8;
 			bitmap->plot = pp_8;
 			bitmap->plot_box = pb_8;
-		}
-		else if (pixelsize == 2)
-		{
+		} else if (pixelsize == 2) {
 			bitmap->read = rp_16;
 			bitmap->plot = pp_16;
 			bitmap->plot_box = pb_16;
-		}
-		else
-		{
+		} else {
 			bitmap->read = rp_32;
 			bitmap->plot = pp_32;
 			bitmap->plot_box = pb_32;
@@ -1056,29 +985,26 @@ mame_bitmap *bitmap_alloc_core(int width,int height,int depth,int use_auto)
 	return bitmap;
 }
 
-
 /**
  * Allocate a bitmap for a specific depth
  */
-mame_bitmap *bitmap_alloc_depth(int width, int height, int depth)
+mame_bitmap* bitmap_alloc_depth(int width, int height, int depth)
 {
 	return bitmap_alloc_core(width, height, depth, FALSE);
 }
 
-
 /**
  * Allocate a bitmap for a specific depth
  */
-mame_bitmap *auto_bitmap_alloc_depth(int width, int height, int depth)
+mame_bitmap* auto_bitmap_alloc_depth(int width, int height, int depth)
 {
 	return bitmap_alloc_core(width, height, depth, TRUE);
 }
 
-
 /**
  * Free a bitmap
  */
-void bitmap_free(mame_bitmap *bitmap)
+void bitmap_free(mame_bitmap* bitmap)
 {
 	/* skip if NULL */
 	if (!bitmap)
@@ -1098,7 +1024,7 @@ void bitmap_free(mame_bitmap *bitmap)
 void set_led_status(int num, int on)
 {
 	if (on)
-		leds_status |=	(1 << num);
+		leds_status |= (1 << num);
 	else
 		leds_status &= ~(1 << num);
 }

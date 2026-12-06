@@ -10,15 +10,14 @@
 #include "driver.h"
 #include "cpu/m6805/m6805.h"
 
+static unsigned char fromz80, toz80;
+static int zaccept, zready;
 
-static unsigned char fromz80,toz80;
-static int zaccept,zready;
-
-MACHINE_RESET( pitnrun )
+MACHINE_RESET(pitnrun)
 {
 	zaccept = 1;
 	zready = 0;
-	cpunum_set_input_line(2,0,CLEAR_LINE);
+	cpunum_set_input_line(2, 0, CLEAR_LINE);
 }
 
 void pitnrun_mcu_real_data_r(int param)
@@ -26,46 +25,44 @@ void pitnrun_mcu_real_data_r(int param)
 	zaccept = 1;
 }
 
-READ8_HANDLER( pitnrun_mcu_data_r )
+READ8_HANDLER(pitnrun_mcu_data_r)
 {
-	timer_set(TIME_NOW,0,pitnrun_mcu_real_data_r);
+	timer_set(TIME_NOW, 0, pitnrun_mcu_real_data_r);
 	return toz80;
 }
 
 void pitnrun_mcu_real_data_w(int data)
 {
 	zready = 1;
-	cpunum_set_input_line(2,0,ASSERT_LINE);
+	cpunum_set_input_line(2, 0, ASSERT_LINE);
 	fromz80 = data;
 }
 
-WRITE8_HANDLER( pitnrun_mcu_data_w )
+WRITE8_HANDLER(pitnrun_mcu_data_w)
 {
-	timer_set(TIME_NOW,data,pitnrun_mcu_real_data_w);
+	timer_set(TIME_NOW, data, pitnrun_mcu_real_data_w);
 }
 
-READ8_HANDLER( pitnrun_mcu_status_r )
+READ8_HANDLER(pitnrun_mcu_status_r)
 {
 	/* mcu synchronization */
-	cpu_yielduntil_time (TIME_IN_USEC(5));
+	cpu_yielduntil_time(TIME_IN_USEC(5));
 	/* bit 0 = the 68705 has read data from the Z80 */
 	/* bit 1 = the 68705 has written data for the Z80 */
 	return ~((zready << 1) | (zaccept << 0));
 }
 
-static unsigned char portA_in,portA_out;
+static unsigned char portA_in, portA_out;
 
-READ8_HANDLER( pitnrun_68705_portA_r )
+READ8_HANDLER(pitnrun_68705_portA_r)
 {
 	return portA_in;
 }
 
-WRITE8_HANDLER( pitnrun_68705_portA_w )
+WRITE8_HANDLER(pitnrun_68705_portA_w)
 {
 	portA_out = data;
 }
-
-
 
 /**
  * Port B connections:
@@ -84,7 +81,7 @@ WRITE8_HANDLER( pitnrun_68705_portA_w )
  * 7   W  !UAL (loads the latch which holds the high 8 bits of the address of
  *              the main Z80 memory location to access)
  */
-READ8_HANDLER( pitnrun_68705_portB_r )
+READ8_HANDLER(pitnrun_68705_portB_r)
 {
 	return 0xff;
 }
@@ -102,38 +99,32 @@ void pitnrun_mcu_status_real_w(int data)
 	zaccept = 0;
 }
 
-WRITE8_HANDLER( pitnrun_68705_portB_w )
+WRITE8_HANDLER(pitnrun_68705_portB_w)
 {
-	if (~data & 0x02)
-	{
+	if (~data & 0x02) {
 		/* 68705 is going to read data from the Z80 */
-		timer_set(TIME_NOW,0,pitnrun_mcu_data_real_r);
-		cpunum_set_input_line(2,0,CLEAR_LINE);
+		timer_set(TIME_NOW, 0, pitnrun_mcu_data_real_r);
+		cpunum_set_input_line(2, 0, CLEAR_LINE);
 		portA_in = fromz80;
 	}
-	if (~data & 0x04)
-	{
+	if (~data & 0x04) {
 		/* 68705 is writing data for the Z80 */
-		timer_set(TIME_NOW,portA_out,pitnrun_mcu_status_real_w);
+		timer_set(TIME_NOW, portA_out, pitnrun_mcu_status_real_w);
 	}
-	if (~data & 0x10)
-	{
-    memory_set_context(0);
+	if (~data & 0x10) {
+		memory_set_context(0);
 		program_write_byte(address, portA_out);
-    memory_set_context(2);
+		memory_set_context(2);
 	}
-	if (~data & 0x20)
-	{
-        memory_set_context(0);
-				portA_in = program_read_byte(address);
-        memory_set_context(2);
+	if (~data & 0x20) {
+		memory_set_context(0);
+		portA_in = program_read_byte(address);
+		memory_set_context(2);
 	}
-	if (~data & 0x40)
-	{
+	if (~data & 0x40) {
 		address = (address & 0xff00) | portA_out;
 	}
-	if (~data & 0x80)
-	{
+	if (~data & 0x80) {
 		address = (address & 0x00ff) | (portA_out << 8);
 	}
 }
@@ -147,10 +138,8 @@ WRITE8_HANDLER( pitnrun_68705_portB_w )
  * 3   R  68INTAK (goes 0 when the interrupt request done with 68INTRQ
  *                 passes through)
  */
-READ8_HANDLER( pitnrun_68705_portC_r )
+READ8_HANDLER(pitnrun_68705_portC_r)
 {
 	return (zready << 0) | (zaccept << 1);
 }
-
-
 

@@ -37,9 +37,11 @@
 
 #include "joydrv.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /** \addtogroup Joystick */
 /*@{*/
@@ -52,9 +54,11 @@ extern joystickb_driver joystickb_none_driver;
 
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

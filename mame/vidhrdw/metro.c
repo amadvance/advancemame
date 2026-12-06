@@ -52,33 +52,31 @@
 
 /* Variables that driver has access to: */
 
-UINT16 *metro_videoregs;
-UINT16 *metro_screenctrl;
-UINT16 *metro_scroll;
-UINT16 *metro_tiletable;
+UINT16* metro_videoregs;
+UINT16* metro_screenctrl;
+UINT16* metro_scroll;
+UINT16* metro_tiletable;
 size_t metro_tiletable_size;
-UINT16 *metro_vram_0,*metro_vram_1,*metro_vram_2;
-UINT16 *metro_window;
+UINT16* metro_vram_0, * metro_vram_1, * metro_vram_2;
+UINT16* metro_window;
 
-static int support_8bpp,support_16x16;
+static int support_8bpp, support_16x16;
 static int has_zoom;
 
+UINT16* metro_K053936_ram;
+static tilemap* metro_K053936_tilemap;
 
-UINT16 *metro_K053936_ram;
-static tilemap *metro_K053936_tilemap;
-
-static UINT16 *metro_tiletable_old;
-
+static UINT16* metro_tiletable_old;
 
 static void metro_K053936_get_tile_info(int tile_index)
 {
 	int code = metro_K053936_ram[tile_index];
 
 	SET_TILE_INFO(
-			2,
-			code & 0x7fff,
-			0x1e,
-			0);
+		2,
+		code & 0x7fff,
+		0x1e,
+		0);
 }
 
 static void metro_K053936_gstrik2_get_tile_info(int tile_index)
@@ -86,48 +84,46 @@ static void metro_K053936_gstrik2_get_tile_info(int tile_index)
 	int code = metro_K053936_ram[tile_index];
 
 	SET_TILE_INFO(
-			2,
-			(code & 0x7fff)>>2,
-			0x1e,
-			0);
+		2,
+		(code & 0x7fff) >> 2,
+		0x1e,
+		0);
 }
 
-WRITE16_HANDLER( metro_K053936_w )
+WRITE16_HANDLER(metro_K053936_w)
 {
 	UINT16 oldword = metro_K053936_ram[offset];
 	COMBINE_DATA(&metro_K053936_ram[offset]);
 	if (oldword != metro_K053936_ram[offset])
-		tilemap_mark_tile_dirty(metro_K053936_tilemap,offset);
+		tilemap_mark_tile_dirty(metro_K053936_tilemap, offset);
 }
 
-UINT32 tilemap_scan_gstrik2( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows )
+UINT32 tilemap_scan_gstrik2(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	/* logical (col,row) -> memory offset */
 	int val;
 
-	val = (row&0x3f)*(256*2) + (col*2);
+	val = (row & 0x3f) * (256 * 2) + (col * 2);
 
-	if (row&0x40) val+=1;
-	if (row&0x80) val+=256;
+	if (row & 0x40) val += 1;
+	if (row & 0x80) val += 256;
 
 	return val;
 }
 
-
-WRITE16_HANDLER( metro_paletteram_w )
+WRITE16_HANDLER(metro_paletteram_w)
 {
-	int r,g,b;
+	int r, g, b;
 
 	data = COMBINE_DATA(&paletteram16[offset]);
 
-	b = (data >>  1) & 0x1f;
-	r = (data >>  6) & 0x1f;
+	b = (data >> 1) & 0x1f;
+	r = (data >> 6) & 0x1f;
 	g = (data >> 11) & 0x1f;
 
 	/* We need the ^0xff because we had to invert the pens in the gfx */
-	palette_set_color(offset^0xff,(r << 3) | (r >> 2),(g << 3) | (g >> 2),(b << 3) | (b >> 2));
+	palette_set_color(offset ^ 0xff, (r << 3) | (r >> 2), (g << 3) | (g >> 2), (b << 3) | (b >> 2));
 }
-
 
 /*
  *                     Tilemaps: Tiles Set & Window
@@ -145,215 +141,205 @@ WRITE16_HANDLER( metro_paletteram_w )
  *     2.w                                 Code Low Bits
  */
 
-
 /* Tilemaps: Rendering */
 
-static tilemap *bg_tilemap[3];
-static tilemap *tilemap_16x16[3];
-static UINT8 *empty_tiles;
+static tilemap* bg_tilemap[3];
+static tilemap* tilemap_16x16[3];
+static UINT8* empty_tiles;
 
 /* A 2048 x 2048 virtual tilemap */
 
-#define BIG_NX		(0x100)
-#define BIG_NY		(0x100)
+#define BIG_NX (0x100)
+#define BIG_NY (0x100)
 
 /* A smaller 512 x 256 window defines the actual tilemap */
 
-#define WIN_NX		(0x40)
-#define WIN_NY		(0x20)
+#define WIN_NX (0x40)
+#define WIN_NY (0x20)
 /*
  * #define WIN_NX        (0x40+1)
  * #define WIN_NY        (0x20+1)
  */
 
-
 /**
  * 8x8x4 tiles only
  */
-INLINE void get_tile_info(int tile_index,int layer,UINT16 *vram)
+INLINE void get_tile_info(int tile_index, int layer, UINT16* vram)
 {
 	UINT16 code;
-	int      table_index;
-	UINT32   tile;
+	int table_index;
+	UINT32 tile;
 
 	/* The actual tile index depends on the window */
-	tile_index	=	((tile_index / WIN_NX + metro_window[layer * 2 + 0] / 8) % BIG_NY) * BIG_NX +
-					((tile_index % WIN_NX + metro_window[layer * 2 + 1] / 8) % BIG_NX);
+	tile_index = ((tile_index / WIN_NX + metro_window[layer * 2 + 0] / 8) % BIG_NY) * BIG_NX +
+		((tile_index % WIN_NX + metro_window[layer * 2 + 1] / 8) % BIG_NX);
 
 	/* Fetch the code */
-	code			=	vram[ tile_index ];
+	code = vram[ tile_index ];
 
 	/* Use it as an index into the tiles set table */
-	table_index		=	( (code & 0x1ff0) >> 4 ) * 2;
-	tile			=	(metro_tiletable[table_index + 0] << 16 ) +
-						 metro_tiletable[table_index + 1];
+	table_index = ((code & 0x1ff0) >> 4) * 2;
+	tile = (metro_tiletable[table_index + 0] << 16) +
+		metro_tiletable[table_index + 1];
 
-	if (code & 0x8000) /* Special: draw a tile of a single color (i.e. not from the gfx ROMs) */
-	{
+	if (code & 0x8000) { /* Special: draw a tile of a single color (i.e. not from the gfx ROMs) */
 		int _code = code & 0x000f;
 		tile_info.tile_number = _code;
-		tile_info.pen_data = empty_tiles + _code*16*16;
+		tile_info.pen_data = empty_tiles + _code * 16 * 16;
 		tile_info.pal_data = &Machine->remapped_colortable[(((code & 0x0ff0) ^ 0x0f0) + 0x1000)];
 		tile_info.pen_usage = 0;
 		tile_info.flags = 0;
-	}
-	else
+	} else
 		SET_TILE_INFO(
-				0,
-				(tile & 0xfffff) + (code & 0xf),
-				(((tile & 0x0ff00000) >> 20) ^ 0x0f) + 0x100,
-				TILE_FLIPXY((code & 0x6000) >> 13));
+			0,
+			(tile & 0xfffff) + (code & 0xf),
+			(((tile & 0x0ff00000) >> 20) ^ 0x0f) + 0x100,
+			TILE_FLIPXY((code & 0x6000) >> 13));
 }
-
 
 /**
  * 8x8x4 or 8x8x8 tiles. It's the tile's color that decides: if its low 4
  * bits are high ($f,$1f,$2f etc) the tile is 8bpp, otherwise it's 4bpp
  */
-INLINE void get_tile_info_8bit(int tile_index,int layer,UINT16 *vram)
+INLINE void get_tile_info_8bit(int tile_index, int layer, UINT16* vram)
 {
 	UINT16 code;
-	int      table_index;
-	UINT32   tile;
+	int table_index;
+	UINT32 tile;
 
 	/* The actual tile index depends on the window */
-	tile_index	=	((tile_index / WIN_NX + metro_window[layer * 2 + 0] / 8) % BIG_NY) * BIG_NX +
-					((tile_index % WIN_NX + metro_window[layer * 2 + 1] / 8) % BIG_NX);
+	tile_index = ((tile_index / WIN_NX + metro_window[layer * 2 + 0] / 8) % BIG_NY) * BIG_NX +
+		((tile_index % WIN_NX + metro_window[layer * 2 + 1] / 8) % BIG_NX);
 
 	/* Fetch the code */
-	code			=	vram[ tile_index ];
+	code = vram[ tile_index ];
 
 	/* Use it as an index into the tiles set table */
-	table_index		=	( (code & 0x1ff0) >> 4 ) * 2;
-	tile			=	(metro_tiletable[table_index + 0] << 16 ) +
-						 metro_tiletable[table_index + 1];
+	table_index = ((code & 0x1ff0) >> 4) * 2;
+	tile = (metro_tiletable[table_index + 0] << 16) +
+		metro_tiletable[table_index + 1];
 
-	if (code & 0x8000) /* Special: draw a tile of a single color (i.e. not from the gfx ROMs) */
-	{
+	if (code & 0x8000) { /* Special: draw a tile of a single color (i.e. not from the gfx ROMs) */
 		int _code = code & 0x000f;
 		tile_info.tile_number = _code;
-		tile_info.pen_data = empty_tiles + _code*16*16;
+		tile_info.pen_data = empty_tiles + _code * 16 * 16;
 		tile_info.pal_data = &Machine->remapped_colortable[(((code & 0x0ff0) ^ 0x0f0) + 0x1000)];
 		tile_info.pen_usage = 0;
 		tile_info.flags = 0;
-	}
-	else if ((tile & 0x00f00000)==0x00f00000)	/* draw tile as 8bpp */
+	} else if ((tile & 0x00f00000) == 0x00f00000) /* draw tile as 8bpp */
 		SET_TILE_INFO(
-				1,
-				(tile & 0xfffff) + 2*(code & 0xf),
-				((tile & 0x0f000000) >> 24) + 0x10,
-				TILE_FLIPXY((code & 0x6000) >> 13));
+			1,
+			(tile & 0xfffff) + 2 * (code & 0xf),
+			((tile & 0x0f000000) >> 24) + 0x10,
+			TILE_FLIPXY((code & 0x6000) >> 13));
 	else
 		SET_TILE_INFO(
-				0,
-				(tile & 0xfffff) + (code & 0xf),
-				(((tile & 0x0ff00000) >> 20) ^ 0x0f) + 0x100,
-				TILE_FLIPXY((code & 0x6000) >> 13));
+			0,
+			(tile & 0xfffff) + (code & 0xf),
+			(((tile & 0x0ff00000) >> 20) ^ 0x0f) + 0x100,
+			TILE_FLIPXY((code & 0x6000) >> 13));
 }
 
 /**
  * 16x16x4 or 16x16x8 tiles. It's the tile's color that decides: if its low 4
  * bits are high ($f,$1f,$2f etc) the tile is 8bpp, otherwise it's 4bpp
  */
-INLINE void get_tile_info_16x16_8bit(int tile_index,int layer,UINT16 *vram)
+INLINE void get_tile_info_16x16_8bit(int tile_index, int layer, UINT16* vram)
 {
 	UINT16 code;
-	int      table_index;
-	UINT32   tile;
+	int table_index;
+	UINT32 tile;
 
 	/* The actual tile index depends on the window */
-	tile_index	=	((tile_index / WIN_NX + metro_window[layer * 2 + 0] / 8) % BIG_NY) * BIG_NX +
-					((tile_index % WIN_NX + metro_window[layer * 2 + 1] / 8) % BIG_NX);
+	tile_index = ((tile_index / WIN_NX + metro_window[layer * 2 + 0] / 8) % BIG_NY) * BIG_NX +
+		((tile_index % WIN_NX + metro_window[layer * 2 + 1] / 8) % BIG_NX);
 
 	/* Fetch the code */
-	code			=	vram[ tile_index ];
+	code = vram[ tile_index ];
 
 	/* Use it as an index into the tiles set table */
-	table_index		=	( (code & 0x1ff0) >> 4 ) * 2;
-	tile			=	(metro_tiletable[table_index + 0] << 16 ) +
-						 metro_tiletable[table_index + 1];
+	table_index = ((code & 0x1ff0) >> 4) * 2;
+	tile = (metro_tiletable[table_index + 0] << 16) +
+		metro_tiletable[table_index + 1];
 
-	if (code & 0x8000) /* Special: draw a tile of a single color (i.e. not from the gfx ROMs) */
-	{
+	if (code & 0x8000) { /* Special: draw a tile of a single color (i.e. not from the gfx ROMs) */
 		int _code = code & 0x000f;
 		tile_info.tile_number = _code;
-		tile_info.pen_data = empty_tiles + _code*16*16;
+		tile_info.pen_data = empty_tiles + _code * 16 * 16;
 		tile_info.pal_data = &Machine->remapped_colortable[(((code & 0x0ff0) ^ 0x0f0) + 0x1000)];
 		tile_info.pen_usage = 0;
 		tile_info.flags = 0;
-	}
-	else if ((tile & 0x00f00000)==0x00f00000)	/* draw tile as 8bpp */
+	} else if ((tile & 0x00f00000) == 0x00f00000) /* draw tile as 8bpp */
 		SET_TILE_INFO(
-				3,
-				(tile & 0xfffff) + 8*(code & 0xf),
-				((tile & 0x0f000000) >> 24) + 0x10,
-				TILE_FLIPXY((code & 0x6000) >> 13));
+			3,
+			(tile & 0xfffff) + 8 * (code & 0xf),
+			((tile & 0x0f000000) >> 24) + 0x10,
+			TILE_FLIPXY((code & 0x6000) >> 13));
 	else
 		SET_TILE_INFO(
-				2,
-				(tile & 0xfffff) + 4*(code & 0xf),
-				(((tile & 0x0ff00000) >> 20) ^ 0x0f) + 0x100,
-				TILE_FLIPXY((code & 0x6000) >> 13));
+			2,
+			(tile & 0xfffff) + 4 * (code & 0xf),
+			(((tile & 0x0ff00000) >> 20) ^ 0x0f) + 0x100,
+			TILE_FLIPXY((code & 0x6000) >> 13));
 }
 
-
-INLINE void metro_vram_w(offs_t offset,UINT16 data,UINT16 mem_mask,int layer,UINT16 *vram)
+INLINE void metro_vram_w(offs_t offset, UINT16 data, UINT16 mem_mask, int layer, UINT16* vram)
 {
 	UINT16 olddata = vram[offset];
 	UINT16 newdata = COMBINE_DATA(&vram[offset]);
-	if ( newdata != olddata )
-	{
+	if (newdata != olddata) {
 		/* Account for the window */
-		int col		=	(offset % BIG_NX) - ((metro_window[layer * 2 + 1] / 8) % BIG_NX);
-		int row		=	(offset / BIG_NX) - ((metro_window[layer * 2 + 0] / 8) % BIG_NY);
-		if (col < -(BIG_NX-WIN_NX))	col += (BIG_NX-WIN_NX) + WIN_NX;
-		if (row < -(BIG_NY-WIN_NY))	row += (BIG_NY-WIN_NY) + WIN_NY;
-		if	( (col >= 0) && (col < WIN_NX) &&
-			  (row >= 0) && (row < WIN_NY) )
-		{
-			tilemap_mark_tile_dirty(bg_tilemap[layer], row * WIN_NX + col );
+		int col = (offset % BIG_NX) - ((metro_window[layer * 2 + 1] / 8) % BIG_NX);
+		int row = (offset / BIG_NX) - ((metro_window[layer * 2 + 0] / 8) % BIG_NY);
+		if (col < -(BIG_NX - WIN_NX)) col += (BIG_NX - WIN_NX) + WIN_NX;
+		if (row < -(BIG_NY - WIN_NY)) row += (BIG_NY - WIN_NY) + WIN_NY;
+		if ((col >= 0) && (col < WIN_NX) &&
+			(row >= 0) && (row < WIN_NY)) {
+			tilemap_mark_tile_dirty(bg_tilemap[layer], row * WIN_NX + col);
 			if (tilemap_16x16[layer])
-				tilemap_mark_tile_dirty(tilemap_16x16[layer], row * WIN_NX + col );
+				tilemap_mark_tile_dirty(tilemap_16x16[layer], row * WIN_NX + col);
 		}
 	}
 }
 
+static void get_tile_info_0(int tile_index) { get_tile_info(tile_index, 0, metro_vram_0); }
+static void get_tile_info_1(int tile_index) { get_tile_info(tile_index, 1, metro_vram_1); }
+static void get_tile_info_2(int tile_index) { get_tile_info(tile_index, 2, metro_vram_2); }
 
+static void get_tile_info_0_8bit(int tile_index) { get_tile_info_8bit(tile_index, 0, metro_vram_0); }
+static void get_tile_info_1_8bit(int tile_index) { get_tile_info_8bit(tile_index, 1, metro_vram_1); }
+static void get_tile_info_2_8bit(int tile_index) { get_tile_info_8bit(tile_index, 2, metro_vram_2); }
 
-static void get_tile_info_0(int tile_index) { get_tile_info(tile_index,0,metro_vram_0); }
-static void get_tile_info_1(int tile_index) { get_tile_info(tile_index,1,metro_vram_1); }
-static void get_tile_info_2(int tile_index) { get_tile_info(tile_index,2,metro_vram_2); }
+static void get_tile_info_0_16x16_8bit(int tile_index) { get_tile_info_16x16_8bit(tile_index, 0, metro_vram_0); }
+static void get_tile_info_1_16x16_8bit(int tile_index) { get_tile_info_16x16_8bit(tile_index, 1, metro_vram_1); }
+static void get_tile_info_2_16x16_8bit(int tile_index) { get_tile_info_16x16_8bit(tile_index, 2, metro_vram_2); }
 
-static void get_tile_info_0_8bit(int tile_index) { get_tile_info_8bit(tile_index,0,metro_vram_0); }
-static void get_tile_info_1_8bit(int tile_index) { get_tile_info_8bit(tile_index,1,metro_vram_1); }
-static void get_tile_info_2_8bit(int tile_index) { get_tile_info_8bit(tile_index,2,metro_vram_2); }
-
-static void get_tile_info_0_16x16_8bit(int tile_index) { get_tile_info_16x16_8bit(tile_index,0,metro_vram_0); }
-static void get_tile_info_1_16x16_8bit(int tile_index) { get_tile_info_16x16_8bit(tile_index,1,metro_vram_1); }
-static void get_tile_info_2_16x16_8bit(int tile_index) { get_tile_info_16x16_8bit(tile_index,2,metro_vram_2); }
-
-WRITE16_HANDLER( metro_vram_0_w ) { metro_vram_w(offset,data,mem_mask,0,metro_vram_0); }
-WRITE16_HANDLER( metro_vram_1_w ) { metro_vram_w(offset,data,mem_mask,1,metro_vram_1); }
-WRITE16_HANDLER( metro_vram_2_w ) { metro_vram_w(offset,data,mem_mask,2,metro_vram_2); }
-
-
+WRITE16_HANDLER(metro_vram_0_w)
+{
+	metro_vram_w(offset, data, mem_mask, 0, metro_vram_0);
+}
+WRITE16_HANDLER(metro_vram_1_w)
+{
+	metro_vram_w(offset, data, mem_mask, 1, metro_vram_1);
+}
+WRITE16_HANDLER(metro_vram_2_w)
+{
+	metro_vram_w(offset, data, mem_mask, 2, metro_vram_2);
+}
 
 /**
  * Dirty the relevant tilemap when its window changes
  */
-WRITE16_HANDLER( metro_window_w )
+WRITE16_HANDLER(metro_window_w)
 {
 	UINT16 olddata = metro_window[offset];
-	UINT16 newdata = COMBINE_DATA( &metro_window[offset] );
-	if ( newdata != olddata )
-	{
+	UINT16 newdata = COMBINE_DATA(&metro_window[offset]);
+	if (newdata != olddata) {
 		offset /= 2;
 		tilemap_mark_all_tiles_dirty(bg_tilemap[offset]);
 		if (tilemap_16x16[offset]) tilemap_mark_all_tiles_dirty(tilemap_16x16[offset]);
 	}
 }
-
-
 
 /*
  * Sprites are not tile based, so we decode their graphics at runtime.
@@ -365,19 +351,18 @@ WRITE16_HANDLER( metro_window_w )
 
 int metro_sprite_xoffs, metro_sprite_yoffs;
 
-
 static void alloc_empty_tiles(void)
 {
-	int code,i;
+	int code, i;
 
-	empty_tiles = auto_malloc(16*16*16);
+	empty_tiles = auto_malloc(16 * 16 * 16);
 
-	for (code = 0;code < 0x10;code++)
-		for (i = 0;i < 16*16;i++)
-			empty_tiles[16*16*code + i] = code ^ 0x0f;
+	for (code = 0; code < 0x10; code++)
+		for (i = 0; i < 16 * 16; i++)
+			empty_tiles[16 * 16 * code + i] = code ^ 0x0f;
 }
 
-VIDEO_START( metro_14100 )
+VIDEO_START(metro_14100)
 {
 	support_8bpp = 0;
 	support_16x16 = 0;
@@ -386,36 +371,9 @@ VIDEO_START( metro_14100 )
 	alloc_empty_tiles();
 	metro_tiletable_old = auto_malloc(metro_tiletable_size);
 
-	bg_tilemap[0] = tilemap_create(get_tile_info_0,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,WIN_NX,WIN_NY);
-	bg_tilemap[1] = tilemap_create(get_tile_info_1,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,WIN_NX,WIN_NY);
-	bg_tilemap[2] = tilemap_create(get_tile_info_2,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,WIN_NX,WIN_NY);
-
-	tilemap_16x16[0] = NULL;
-	tilemap_16x16[1] = NULL;
-	tilemap_16x16[2] = NULL;
-
-	if (!bg_tilemap[0] || !bg_tilemap[1] || !bg_tilemap[2] )
-		return 1;
-
-	tilemap_set_transparent_pen(bg_tilemap[0],0);
-	tilemap_set_transparent_pen(bg_tilemap[1],0);
-	tilemap_set_transparent_pen(bg_tilemap[2],0);
-
-	return 0;
-}
-
-VIDEO_START( metro_14220 )
-{
-	support_8bpp = 1;
-	support_16x16 = 0;
-	has_zoom = 0;
-
-	alloc_empty_tiles();
-	metro_tiletable_old = auto_malloc(metro_tiletable_size);
-
-	bg_tilemap[0] = tilemap_create(get_tile_info_0_8bit,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,WIN_NX,WIN_NY);
-	bg_tilemap[1] = tilemap_create(get_tile_info_1_8bit,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,WIN_NX,WIN_NY);
-	bg_tilemap[2] = tilemap_create(get_tile_info_2_8bit,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,WIN_NX,WIN_NY);
+	bg_tilemap[0] = tilemap_create(get_tile_info_0, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, WIN_NX, WIN_NY);
+	bg_tilemap[1] = tilemap_create(get_tile_info_1, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, WIN_NX, WIN_NY);
+	bg_tilemap[2] = tilemap_create(get_tile_info_2, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, WIN_NX, WIN_NY);
 
 	tilemap_16x16[0] = NULL;
 	tilemap_16x16[1] = NULL;
@@ -424,9 +382,36 @@ VIDEO_START( metro_14220 )
 	if (!bg_tilemap[0] || !bg_tilemap[1] || !bg_tilemap[2])
 		return 1;
 
-	tilemap_set_transparent_pen(bg_tilemap[0],0);
-	tilemap_set_transparent_pen(bg_tilemap[1],0);
-	tilemap_set_transparent_pen(bg_tilemap[2],0);
+	tilemap_set_transparent_pen(bg_tilemap[0], 0);
+	tilemap_set_transparent_pen(bg_tilemap[1], 0);
+	tilemap_set_transparent_pen(bg_tilemap[2], 0);
+
+	return 0;
+}
+
+VIDEO_START(metro_14220)
+{
+	support_8bpp = 1;
+	support_16x16 = 0;
+	has_zoom = 0;
+
+	alloc_empty_tiles();
+	metro_tiletable_old = auto_malloc(metro_tiletable_size);
+
+	bg_tilemap[0] = tilemap_create(get_tile_info_0_8bit, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, WIN_NX, WIN_NY);
+	bg_tilemap[1] = tilemap_create(get_tile_info_1_8bit, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, WIN_NX, WIN_NY);
+	bg_tilemap[2] = tilemap_create(get_tile_info_2_8bit, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, WIN_NX, WIN_NY);
+
+	tilemap_16x16[0] = NULL;
+	tilemap_16x16[1] = NULL;
+	tilemap_16x16[2] = NULL;
+
+	if (!bg_tilemap[0] || !bg_tilemap[1] || !bg_tilemap[2])
+		return 1;
+
+	tilemap_set_transparent_pen(bg_tilemap[0], 0);
+	tilemap_set_transparent_pen(bg_tilemap[1], 0);
+	tilemap_set_transparent_pen(bg_tilemap[2], 0);
 
 	tilemap_set_scrolldx(bg_tilemap[0], -2, 2);
 	tilemap_set_scrolldx(bg_tilemap[1], -2, 2);
@@ -435,7 +420,7 @@ VIDEO_START( metro_14220 )
 	return 0;
 }
 
-VIDEO_START( metro_14300 )
+VIDEO_START(metro_14300)
 {
 	support_8bpp = 1;
 	support_16x16 = 1;
@@ -444,29 +429,29 @@ VIDEO_START( metro_14300 )
 	alloc_empty_tiles();
 	metro_tiletable_old = auto_malloc(metro_tiletable_size);
 
-	bg_tilemap[0] = tilemap_create(get_tile_info_0_8bit,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,WIN_NX,WIN_NY);
-	bg_tilemap[1] = tilemap_create(get_tile_info_1_8bit,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,WIN_NX,WIN_NY);
-	bg_tilemap[2] = tilemap_create(get_tile_info_2_8bit,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,WIN_NX,WIN_NY);
+	bg_tilemap[0] = tilemap_create(get_tile_info_0_8bit, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, WIN_NX, WIN_NY);
+	bg_tilemap[1] = tilemap_create(get_tile_info_1_8bit, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, WIN_NX, WIN_NY);
+	bg_tilemap[2] = tilemap_create(get_tile_info_2_8bit, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, WIN_NX, WIN_NY);
 
-	tilemap_16x16[0] = tilemap_create(get_tile_info_0_16x16_8bit,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,WIN_NX,WIN_NY);
-	tilemap_16x16[1] = tilemap_create(get_tile_info_1_16x16_8bit,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,WIN_NX,WIN_NY);
-	tilemap_16x16[2] = tilemap_create(get_tile_info_2_16x16_8bit,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,WIN_NX,WIN_NY);
+	tilemap_16x16[0] = tilemap_create(get_tile_info_0_16x16_8bit, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, WIN_NX, WIN_NY);
+	tilemap_16x16[1] = tilemap_create(get_tile_info_1_16x16_8bit, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, WIN_NX, WIN_NY);
+	tilemap_16x16[2] = tilemap_create(get_tile_info_2_16x16_8bit, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, WIN_NX, WIN_NY);
 
 	if (!bg_tilemap[0] || !bg_tilemap[1] || !bg_tilemap[2]
-			|| !tilemap_16x16[0] || !tilemap_16x16[1] || !tilemap_16x16[2])
+		|| !tilemap_16x16[0] || !tilemap_16x16[1] || !tilemap_16x16[2])
 		return 1;
 
-	tilemap_set_transparent_pen(bg_tilemap[0],0);
-	tilemap_set_transparent_pen(bg_tilemap[1],0);
-	tilemap_set_transparent_pen(bg_tilemap[2],0);
-	tilemap_set_transparent_pen(tilemap_16x16[0],0);
-	tilemap_set_transparent_pen(tilemap_16x16[1],0);
-	tilemap_set_transparent_pen(tilemap_16x16[2],0);
+	tilemap_set_transparent_pen(bg_tilemap[0], 0);
+	tilemap_set_transparent_pen(bg_tilemap[1], 0);
+	tilemap_set_transparent_pen(bg_tilemap[2], 0);
+	tilemap_set_transparent_pen(tilemap_16x16[0], 0);
+	tilemap_set_transparent_pen(tilemap_16x16[1], 0);
+	tilemap_set_transparent_pen(tilemap_16x16[2], 0);
 
 	return 0;
 }
 
-VIDEO_START( blzntrnd )
+VIDEO_START(blzntrnd)
 {
 	if (video_start_metro_14220())
 		return 1;
@@ -474,7 +459,7 @@ VIDEO_START( blzntrnd )
 	has_zoom = 1;
 
 	metro_K053936_tilemap = tilemap_create(metro_K053936_get_tile_info, tilemap_scan_rows,
-								TILEMAP_OPAQUE, 8,8, 256, 512 );
+			TILEMAP_OPAQUE, 8, 8, 256, 512);
 
 	if (!metro_K053936_tilemap)
 		return 1;
@@ -489,7 +474,7 @@ VIDEO_START( blzntrnd )
 	return 0;
 }
 
-VIDEO_START( gstrik2 )
+VIDEO_START(gstrik2)
 {
 	if (video_start_metro_14220())
 		return 1;
@@ -497,7 +482,7 @@ VIDEO_START( gstrik2 )
 	has_zoom = 1;
 
 	metro_K053936_tilemap = tilemap_create(metro_K053936_gstrik2_get_tile_info, tilemap_scan_gstrik2,
-								TILEMAP_OPAQUE, 16,16, 128, 256 );
+			TILEMAP_OPAQUE, 16, 16, 128, 256);
 
 	if (!metro_K053936_tilemap)
 		return 1;
@@ -538,8 +523,6 @@ VIDEO_START( gstrik2 )
  * 12.w                                Backround Color
  */
 
-
-
 /*
  *                                 Sprites Drawing
  *
@@ -567,100 +550,93 @@ VIDEO_START( gstrik2 )
 /**
  * Draw sprites
  */
-void metro_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
+void metro_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	const int region		=	REGION_GFX1;
+	const int region = REGION_GFX1;
 
-	unsigned char *base_gfx	=	memory_region(region);
-	unsigned char *gfx_max	=	base_gfx + memory_region_length(region);
+	unsigned char* base_gfx = memory_region(region);
+	unsigned char* gfx_max = base_gfx + memory_region_length(region);
 
-	int max_x				=	Machine->drv->screen_width;
-	int max_y				=	Machine->drv->screen_height;
+	int max_x = Machine->drv->screen_width;
+	int max_y = Machine->drv->screen_height;
 
-	int max_sprites			=	spriteram_size / 8;
-	int sprites				=	metro_videoregs[0x00/2] % max_sprites;
+	int max_sprites = spriteram_size / 8;
+	int sprites = metro_videoregs[0x00 / 2] % max_sprites;
 
-	int color_start			=	((metro_videoregs[0x08/2] & 0xf) << 4 ) + 0x100;
+	int color_start = ((metro_videoregs[0x08 / 2] & 0xf) << 4) + 0x100;
 
 	int i, j, pri;
-	static const int primask[4] = { 0x0000, 0xff00, 0xff00|0xf0f0, 0xff00|0xf0f0|0xcccc };
+	static const int primask[4] = { 0x0000, 0xff00, 0xff00 | 0xf0f0, 0xff00 | 0xf0f0 | 0xcccc };
 
-	UINT16 *src;
+	UINT16* src;
 	int inc;
 
 	if (sprites == 0)
 		return;
 
-	for (i=0; i<0x20; i++)
-	{
-		if (!(metro_videoregs[0x02/2] & 0x8000))
-		{
-			src = spriteram16 + (sprites - 1) * (8/2);
-			inc = -(8/2);
+	for (i = 0; i < 0x20; i++) {
+		if (!(metro_videoregs[0x02 / 2] & 0x8000)) {
+			src = spriteram16 + (sprites - 1) * (8 / 2);
+			inc = -(8 / 2);
 		} else {
 			src = spriteram16;
-			inc = (8/2);
+			inc = (8 / 2);
 		}
 
-		for (j=0; j<sprites; j++)
-		{
-			int x,y, attr,code,color,flipx,flipy, zoom, curr_pri,width,height;
-			unsigned char *gfxdata;
+		for (j = 0; j < sprites; j++) {
+			int x, y, attr, code, color, flipx, flipy, zoom, curr_pri, width, height;
+			unsigned char* gfxdata;
 
 			/* Exponential zoom table extracted from daitoride */
 			static const int zoomtable[0x40] =
-			{	0xAAC,0x800,0x668,0x554,0x494,0x400,0x390,0x334,
-				0x2E8,0x2AC,0x278,0x248,0x224,0x200,0x1E0,0x1C8,
-				0x1B0,0x198,0x188,0x174,0x164,0x154,0x148,0x13C,
-				0x130,0x124,0x11C,0x110,0x108,0x100,0x0F8,0x0F0,
-				0x0EC,0x0E4,0x0DC,0x0D8,0x0D4,0x0CC,0x0C8,0x0C4,
-				0x0C0,0x0BC,0x0B8,0x0B4,0x0B0,0x0AC,0x0A8,0x0A4,
-				0x0A0,0x09C,0x098,0x094,0x090,0x08C,0x088,0x080,
-				0x078,0x070,0x068,0x060,0x058,0x050,0x048,0x040	};
+			{ 0xAAC, 0x800, 0x668, 0x554, 0x494, 0x400, 0x390, 0x334,
+			  0x2E8, 0x2AC, 0x278, 0x248, 0x224, 0x200, 0x1E0, 0x1C8,
+			  0x1B0, 0x198, 0x188, 0x174, 0x164, 0x154, 0x148, 0x13C,
+			  0x130, 0x124, 0x11C, 0x110, 0x108, 0x100, 0x0F8, 0x0F0,
+			  0x0EC, 0x0E4, 0x0DC, 0x0D8, 0x0D4, 0x0CC, 0x0C8, 0x0C4,
+			  0x0C0, 0x0BC, 0x0B8, 0x0B4, 0x0B0, 0x0AC, 0x0A8, 0x0A4,
+			  0x0A0, 0x09C, 0x098, 0x094, 0x090, 0x08C, 0x088, 0x080,
+			  0x078, 0x070, 0x068, 0x060, 0x058, 0x050, 0x048, 0x040 };
 
-			x					=	src[ 0 ];
-			curr_pri			=	(x & 0xf800) >> 11;
+			x = src[ 0 ];
+			curr_pri = (x & 0xf800) >> 11;
 
-			if ((curr_pri == 0x1f) || (curr_pri != i))
-			{
+			if ((curr_pri == 0x1f) || (curr_pri != i)) {
 				src += inc;
 				continue;
 			}
 
-			pri = (metro_videoregs[0x02/2] & 0x0300) >> 8;
+			pri = (metro_videoregs[0x02 / 2] & 0x0300) >> 8;
 
-			if (!(metro_videoregs[0x02/2] & 0x8000))
-			{
-				if (curr_pri > (metro_videoregs[0x02/2] & 0x1f))
-					pri = (metro_videoregs[0x02/2] & 0x0c00) >> 10;
+			if (!(metro_videoregs[0x02 / 2] & 0x8000)) {
+				if (curr_pri > (metro_videoregs[0x02 / 2] & 0x1f))
+					pri = (metro_videoregs[0x02 / 2] & 0x0c00) >> 10;
 			}
 
-			y					=	src[ 1 ];
-			attr				=	src[ 2 ];
-			code				=	src[ 3 ];
+			y = src[ 1 ];
+			attr = src[ 2 ];
+			code = src[ 3 ];
 
-			flipx				=	attr & 0x8000;
-			flipy				=	attr & 0x4000;
-			color				=   (attr & 0xf0) >> 4;
+			flipx = attr & 0x8000;
+			flipy = attr & 0x4000;
+			color = (attr & 0xf0) >> 4;
 
-			zoom				=	zoomtable[(y & 0xfc00) >> 10] << (16-8);
+			zoom = zoomtable[(y & 0xfc00) >> 10] << (16 - 8);
 
-			x					=	(x & 0x07ff) - metro_sprite_xoffs;
-			y					=	(y & 0x03ff) - metro_sprite_yoffs;
+			x = (x & 0x07ff) - metro_sprite_xoffs;
+			y = (y & 0x03ff) - metro_sprite_yoffs;
 
-			width				= (( (attr >> 11) & 0x7 ) + 1 ) * 8;
-			height				= (( (attr >>  8) & 0x7 ) + 1 ) * 8;
+			width = (((attr >> 11) & 0x7) + 1) * 8;
+			height = (((attr >> 8) & 0x7) + 1) * 8;
 
-			gfxdata		=	base_gfx + (8*8*4/8) * (((attr & 0x000f) << 16) + code);
+			gfxdata = base_gfx + (8 * 8 * 4 / 8) * (((attr & 0x000f) << 16) + code);
 
-			if (flip_screen)
-			{
-				flipx = !flipx;		x = max_x - x - width;
-				flipy = !flipy;		y = max_y - y - height;
+			if (flip_screen) {
+				flipx = !flipx; x = max_x - x - width;
+				flipy = !flipy; y = max_y - y - height;
 			}
 
-			if (support_8bpp && color == 0xf)	/* 8bpp */
-			{
+			if (support_8bpp && color == 0xf) { /* 8bpp */
 				/* prepare GfxElement on the fly */
 				gfx_element gfx;
 				gfx.width = width;
@@ -672,24 +648,22 @@ void metro_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 				gfx.pen_usage = NULL;
 				gfx.gfxdata = gfxdata;
 				gfx.line_modulo = width;
-				gfx.char_modulo = 0;	/* doesn't matter */
+				gfx.char_modulo = 0; /* doesn't matter */
 				gfx.flags = 0;
 
 				/* Bounds checking */
-				if ( (gfxdata + width * height - 1) >= gfx_max )
+				if ((gfxdata + width * height - 1) >= gfx_max)
 					continue;
 
-				pdrawgfxzoom(	bitmap,&gfx,
-								0,
-								color_start >> 4,
-								flipx, flipy,
-								x, y,
-								cliprect, TRANSPARENCY_PEN, 0,
-								zoom, zoom,
-								primask[pri]);
-			}
-			else
-			{
+				pdrawgfxzoom(bitmap, &gfx,
+					0,
+					color_start >> 4,
+					flipx, flipy,
+					x, y,
+					cliprect, TRANSPARENCY_PEN, 0,
+					zoom, zoom,
+					primask[pri]);
+			} else {
 				/* prepare GfxElement on the fly */
 				gfx_element gfx;
 				gfx.width = width;
@@ -700,76 +674,73 @@ void metro_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 				gfx.total_colors = 0x200;
 				gfx.pen_usage = NULL;
 				gfx.gfxdata = gfxdata;
-				gfx.line_modulo = width/2;
-				gfx.char_modulo = 0;	/* doesn't matter */
+				gfx.line_modulo = width / 2;
+				gfx.char_modulo = 0; /* doesn't matter */
 				gfx.flags = GFX_PACKED;
 
 				/* Bounds checking */
-				if ( (gfxdata + width/2 * height - 1) >= gfx_max )
+				if ((gfxdata + width / 2 * height - 1) >= gfx_max)
 					continue;
 
-				pdrawgfxzoom(	bitmap,&gfx,
-								0,
-								(color ^ 0x0f) + color_start,
-								flipx, flipy,
-								x, y,
-								cliprect, TRANSPARENCY_PEN, 0,
-								zoom, zoom,
-								primask[pri]);
+				pdrawgfxzoom(bitmap, &gfx,
+					0,
+					(color ^ 0x0f) + color_start,
+					flipx, flipy,
+					x, y,
+					cliprect, TRANSPARENCY_PEN, 0,
+					zoom, zoom,
+					primask[pri]);
 			}
 			src += inc;
 		}
 	}
 }
 
-
-
-void metro_tilemap_draw	(mame_bitmap *bitmap, const rectangle *cliprect, tilemap *tmap, UINT32 flags, UINT32 priority,
-						 int sx, int sy, int wx, int wy)	/* scroll & window values */
+void metro_tilemap_draw(mame_bitmap* bitmap, const rectangle* cliprect, tilemap* tmap, UINT32 flags, UINT32 priority,
+	int sx, int sy, int wx, int wy) /* scroll & window values */
 {
 #if 1
-		tilemap_set_scrollx(tmap, 0, sx - wx + (wx & 7));
-		tilemap_set_scrolly(tmap, 0, sy - wy + (wy & 7));
-		tilemap_draw(bitmap,cliprect,tmap, flags, priority);
+	tilemap_set_scrollx(tmap, 0, sx - wx + (wx & 7));
+	tilemap_set_scrolly(tmap, 0, sy - wy + (wy & 7));
+	tilemap_draw(bitmap, cliprect, tmap, flags, priority);
 #else
-	int x,y,i;
+	int x, y, i;
 
 	/* sub tile placement */
-	sx		=	sx - wx;
-	sx		=	( (sx & 0x7fff) - (sx & 0x8000) ) % ((WIN_NX-1)*8);
+	sx = sx - wx;
+	sx = ((sx & 0x7fff) - (sx & 0x8000)) % ((WIN_NX - 1) * 8);
 
-	sy		=	sy - wy;
-	sy		=	( (sy & 0x7fff) - (sy & 0x8000) ) % ((WIN_NY-1)*8);
+	sy = sy - wy;
+	sy = ((sy & 0x7fff) - (sy & 0x8000)) % ((WIN_NY - 1) * 8);
 
 	/* splitting point */
-	x		=	(WIN_NX-1)*8 - sx;
+	x = (WIN_NX - 1) * 8 - sx;
 
-	y		=	(WIN_NY-1)*8 - sy;
+	y = (WIN_NY - 1) * 8 - sy;
 
-	for ( i = 0; i < 4 ; i++ )
-	{
+	for ( i = 0; i < 4 ; i++ ) {
 		rectangle clip;
 
 		tilemap_set_scrollx(tmap, 0, sx + ((i & 1) ? -x : 0));
 		tilemap_set_scrolly(tmap, 0, sy + ((i & 2) ? -y : 0));
 
-		clip.min_x	=	x - ((i & 1) ? 0 : (WIN_NX-1)*8);
-		clip.min_y	=	y - ((i & 2) ? 0 : (WIN_NY-1)*8);
+		clip.min_x = x - ((i & 1) ? 0 : (WIN_NX - 1) * 8);
+		clip.min_y = y - ((i & 2) ? 0 : (WIN_NY - 1) * 8);
 
-		clip.max_x	=	clip.min_x + (WIN_NX-1)*8 - 1;
-		clip.max_y	=	clip.min_y + (WIN_NY-1)*8 - 1;
+		clip.max_x = clip.min_x + (WIN_NX - 1) * 8 - 1;
+		clip.max_y = clip.min_y + (WIN_NY - 1) * 8 - 1;
 
-		if (clip.min_x > Machine->visible_area.max_x)	continue;
-		if (clip.min_y > Machine->visible_area.max_y)	continue;
+		if (clip.min_x > Machine->visible_area.max_x) continue;
+		if (clip.min_y > Machine->visible_area.max_y) continue;
 
-		if (clip.max_x < Machine->visible_area.min_x)	continue;
-		if (clip.max_y < Machine->visible_area.min_y)	continue;
+		if (clip.max_x < Machine->visible_area.min_x) continue;
+		if (clip.max_y < Machine->visible_area.min_y) continue;
 
-		if (clip.min_x < Machine->visible_area.min_x)	clip.min_x = Machine->visible_area.min_x;
-		if (clip.max_x > Machine->visible_area.max_x)	clip.max_x = Machine->visible_area.max_x;
+		if (clip.min_x < Machine->visible_area.min_x) clip.min_x = Machine->visible_area.min_x;
+		if (clip.max_x > Machine->visible_area.max_x) clip.max_x = Machine->visible_area.max_x;
 
-		if (clip.min_y < Machine->visible_area.min_y)	clip.min_y = Machine->visible_area.min_y;
-		if (clip.max_y > Machine->visible_area.max_y)	clip.max_y = Machine->visible_area.max_y;
+		if (clip.min_y < Machine->visible_area.min_y) clip.min_y = Machine->visible_area.min_y;
+		if (clip.max_y > Machine->visible_area.max_y) clip.max_y = Machine->visible_area.max_y;
 
 		/*
 		 * The clip region's width must be a multiple of 8!
@@ -777,107 +748,93 @@ void metro_tilemap_draw	(mame_bitmap *bitmap, const rectangle *cliprect, tilemap
 		 * we are concerned!
 		 */
 		tilemap_set_clip(tmap, &clip);
-		tilemap_draw(bitmap,cliprect,tmap, flags, priority);
+		tilemap_draw(bitmap, cliprect, tmap, flags, priority);
 	}
 #endif
 }
 
-
 /**
  * Draw all the layers that match the given priority
  */
-static void draw_layers(mame_bitmap *bitmap, const rectangle *cliprect, int pri, int layers_ctrl)
+static void draw_layers(mame_bitmap* bitmap, const rectangle* cliprect, int pri, int layers_ctrl)
 {
-	UINT16 layers_pri = metro_videoregs[0x10/2];
+	UINT16 layers_pri = metro_videoregs[0x10 / 2];
 	int layer;
 
 	/* Draw all the layers with priority == pri */
-	for (layer = 2; layer >= 0; layer--)	/* tilemap[2] below? */
-	{
-		if ( pri == ((layers_pri >> (layer*2)) & 3) )
-		{
+	for (layer = 2; layer >= 0; layer--) { /* tilemap[2] below? */
+		if (pri == ((layers_pri >> (layer * 2)) & 3)) {
 			/* Scroll and Window values */
-			UINT16 sy = metro_scroll[layer * 2 + 0];	UINT16 sx = metro_scroll[layer * 2 + 1];
-			UINT16 wy = metro_window[layer * 2 + 0];	UINT16 wx = metro_window[layer * 2 + 1];
+			UINT16 sy = metro_scroll[layer * 2 + 0]; UINT16 sx = metro_scroll[layer * 2 + 1];
+			UINT16 wy = metro_window[layer * 2 + 0]; UINT16 wx = metro_window[layer * 2 + 1];
 
-			if (layers_ctrl & (1<<layer))	/* for debug */
-			{
+			if (layers_ctrl & (1 << layer)) { /* for debug */
 				/* Only *one* of tilemap_16x16 & tilemap is enabled at any given time! */
-				metro_tilemap_draw(bitmap,cliprect,bg_tilemap[layer], 0, 1<<(3-pri), sx, sy, wx, wy);
-				if (tilemap_16x16[layer]) metro_tilemap_draw(bitmap,cliprect,tilemap_16x16[layer], 0, 1<<(3-pri), sx, sy, wx, wy);
+				metro_tilemap_draw(bitmap, cliprect, bg_tilemap[layer], 0, 1 << (3 - pri), sx, sy, wx, wy);
+				if (tilemap_16x16[layer]) metro_tilemap_draw(bitmap, cliprect, tilemap_16x16[layer], 0, 1 << (3 - pri), sx, sy, wx, wy);
 			}
 		}
 	}
 }
-
-
 
 /**
  * Dirty tilemaps when the tiles set changes
  */
-static void dirty_tiles(int layer,UINT16 *vram,UINT8 *dirtyindex)
+static void dirty_tiles(int layer, UINT16* vram, UINT8* dirtyindex)
 {
-	int col,row;
+	int col, row;
 
-	for (row = 0;row < WIN_NY;row++)
-	{
-		for (col = 0;col < WIN_NX;col++)
-		{
+	for (row = 0; row < WIN_NY; row++) {
+		for (col = 0; col < WIN_NX; col++) {
 			int offset = (col + metro_window[layer * 2 + 1] / 8) % BIG_NX +
-						((row + metro_window[layer * 2 + 0] / 8) % BIG_NY) * BIG_NX;
+				((row + metro_window[layer * 2 + 0] / 8) % BIG_NY) * BIG_NX;
 			UINT16 code = vram[offset];
 
-			if (!(code & 0x8000) && dirtyindex[(code & 0x1ff0) >> 4])
-			{
-				tilemap_mark_tile_dirty(bg_tilemap[layer], row * WIN_NX + col );
+			if (!(code & 0x8000) && dirtyindex[(code & 0x1ff0) >> 4]) {
+				tilemap_mark_tile_dirty(bg_tilemap[layer], row * WIN_NX + col);
 				if (tilemap_16x16[layer])
-					tilemap_mark_tile_dirty(tilemap_16x16[layer], row * WIN_NX + col );
+					tilemap_mark_tile_dirty(tilemap_16x16[layer], row * WIN_NX + col);
 			}
 		}
 	}
 }
 
-
-VIDEO_UPDATE( metro )
+VIDEO_UPDATE(metro)
 {
-	int i,pri,layers_ctrl = -1;
-	UINT8 *dirtyindex;
+	int i, pri, layers_ctrl = -1;
+	UINT8* dirtyindex;
 	UINT16 screenctrl = *metro_screenctrl;
 
-	dirtyindex = malloc(metro_tiletable_size/4);
-	if (dirtyindex)
-	{
+	dirtyindex = malloc(metro_tiletable_size / 4);
+	if (dirtyindex) {
 		int dirty = 0;
 
-		memset(dirtyindex,0,metro_tiletable_size/4);
-		for (i = 0;i < metro_tiletable_size/4;i++)
-		{
-			UINT32 tile_new = (metro_tiletable[2*i + 0] << 16 ) + metro_tiletable[2*i + 1];
-			UINT32 tile_old = (metro_tiletable_old[2*i + 0] << 16 ) + metro_tiletable_old[2*i + 1];
+		memset(dirtyindex, 0, metro_tiletable_size / 4);
+		for (i = 0; i < metro_tiletable_size / 4; i++) {
+			UINT32 tile_new = (metro_tiletable[2 * i + 0] << 16) + metro_tiletable[2 * i + 1];
+			UINT32 tile_old = (metro_tiletable_old[2 * i + 0] << 16) + metro_tiletable_old[2 * i + 1];
 
-			if ((tile_new ^ tile_old) & 0x0fffffff)
-			{
+			if ((tile_new ^ tile_old) & 0x0fffffff) {
 				dirtyindex[i] = 1;
 				dirty = 1;
 			}
 		}
-		memcpy(metro_tiletable_old,metro_tiletable,metro_tiletable_size);
+		memcpy(metro_tiletable_old, metro_tiletable, metro_tiletable_size);
 
-		if (dirty)
-		{
-			dirty_tiles(0,metro_vram_0,dirtyindex);
-			dirty_tiles(1,metro_vram_1,dirtyindex);
-			dirty_tiles(2,metro_vram_2,dirtyindex);
+		if (dirty) {
+			dirty_tiles(0, metro_vram_0, dirtyindex);
+			dirty_tiles(1, metro_vram_1, dirtyindex);
+			dirty_tiles(2, metro_vram_2, dirtyindex);
 		}
 		free(dirtyindex);
 	}
 
-	metro_sprite_xoffs	=	metro_videoregs[0x06/2] - Machine->drv->screen_width  / 2;
-	metro_sprite_yoffs	=	metro_videoregs[0x04/2] - Machine->drv->screen_height / 2;
+	metro_sprite_xoffs = metro_videoregs[0x06 / 2] - Machine->drv->screen_width / 2;
+	metro_sprite_yoffs = metro_videoregs[0x04 / 2] - Machine->drv->screen_height / 2;
 
 	/* The background color is selected by a register */
-	fillbitmap(priority_bitmap,0,cliprect);
-	fillbitmap(bitmap,Machine->pens[((metro_videoregs[0x12/2] & 0x0fff) ^ 0x0ff) + 0x1000],cliprect);
+	fillbitmap(priority_bitmap, 0, cliprect);
+	fillbitmap(bitmap, Machine->pens[((metro_videoregs[0x12 / 2] & 0x0fff) ^ 0x0ff) + 0x1000], cliprect);
 
 	/*
 	 * Screen Control Register:
@@ -892,7 +849,7 @@ VIDEO_UPDATE( metro )
 	 * ---- ---- ---- --1-     ? Blank Screen
 	 * ---- ---- ---- ---0     Flip  Screen
 	 */
-	if (screenctrl & 2)	return;
+	if (screenctrl & 2) return;
 	flip_screen_set(screenctrl & 1);
 
 	/*
@@ -900,27 +857,23 @@ VIDEO_UPDATE( metro )
 	 * 16x16 and 8x8 tilemaps of a given layer are not simultaneously
 	 * enabled!
 	 */
-	if (support_16x16)
-	{
+	if (support_16x16) {
 		int layer;
 
-		for (layer = 0;layer < 3;layer++)
-		{
+		for (layer = 0; layer < 3; layer++) {
 			int big = screenctrl & (0x0020 << layer);
 
-			tilemap_set_enable(bg_tilemap[layer],!big);
-			tilemap_set_enable(tilemap_16x16[layer],big);
+			tilemap_set_enable(bg_tilemap[layer], !big);
+			tilemap_set_enable(tilemap_16x16[layer], big);
 		}
 	}
 
+	if (has_zoom) K053936_0_zoom_draw(bitmap, cliprect, metro_K053936_tilemap, 0, 0);
 
-
-	if (has_zoom) K053936_0_zoom_draw(bitmap,cliprect,metro_K053936_tilemap,0,0);
-
-
-	for (pri=3; pri>=0; pri--)
-		draw_layers(bitmap,cliprect,pri,layers_ctrl);
+	for (pri = 3; pri >= 0; pri--)
+		draw_layers(bitmap, cliprect, pri, layers_ctrl);
 
 	if (layers_ctrl & 0x08)
-		metro_draw_sprites(bitmap,cliprect);
+		metro_draw_sprites(bitmap, cliprect);
 }
+

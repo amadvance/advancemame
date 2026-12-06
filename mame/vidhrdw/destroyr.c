@@ -13,8 +13,7 @@ UINT8* destroyr_major_obj_ram;
 UINT8* destroyr_minor_obj_ram;
 UINT8* destroyr_alpha_num_ram;
 
-
-VIDEO_UPDATE( destroyr )
+VIDEO_UPDATE(destroyr)
 {
 	int i;
 	int j;
@@ -23,8 +22,7 @@ VIDEO_UPDATE( destroyr )
 
 	/* draw major objects */
 
-	for (i = 0; i < 16; i++)
-	{
+	for (i = 0; i < 16; i++) {
 		int attr = destroyr_major_obj_ram[2 * i + 0] ^ 0xff;
 		int horz = destroyr_major_obj_ram[2 * i + 1];
 
@@ -32,13 +30,10 @@ VIDEO_UPDATE( destroyr )
 		int scan = attr & 4;
 		int flipx = attr & 8;
 
-		if (scan == 0)
-		{
+		if (scan == 0) {
 			if (horz >= 192)
 				horz -= 256;
-		}
-		else
-		{
+		} else {
 			if (horz < 192)
 				continue;
 		}
@@ -49,10 +44,8 @@ VIDEO_UPDATE( destroyr )
 
 	/* draw alpha numerics */
 
-	for (i = 0; i < 8; i++)
-	{
-		for (j = 0; j < 32; j++)
-		{
+	for (i = 0; i < 8; i++) {
+		for (j = 0; j < 32; j++) {
 			int num = destroyr_alpha_num_ram[32 * i + j];
 
 			drawgfx(bitmap, Machine->gfx[0], num, 0, 0, 0,
@@ -62,8 +55,7 @@ VIDEO_UPDATE( destroyr )
 
 	/* draw minor objects */
 
-	for (i = 0; i < 2; i++)
-	{
+	for (i = 0; i < 2; i++) {
 		int horz = 256 - destroyr_minor_obj_ram[i + 2];
 		int vert = 256 - destroyr_minor_obj_ram[i + 4];
 
@@ -73,17 +65,16 @@ VIDEO_UPDATE( destroyr )
 
 	/* draw waves */
 
-	for (i = 0; i < 4; i++)
-	{
+	for (i = 0; i < 4; i++) {
 		drawgfx(bitmap, Machine->gfx[3], destroyr_wavemod ? 1 : 0, 0, 0, 0,
 			64 * i, 0x4e, &Machine->visible_area, TRANSPARENCY_PEN, 0);
 	}
 
 	/* draw cursor */
 
-	for (i = 0; i < 256; i++)
-	{
+	for (i = 0; i < 256; i++) {
 		if (i & 4)
 			plot_pixel(bitmap, i, destroyr_cursor ^ 0xff, Machine->pens[7]);
 	}
 }
+

@@ -7,81 +7,175 @@
 #define NAMCOS1_MAX_BANK 0x400
 
 /* from vidhrdw */
-READ8_HANDLER( namcos1_videoram_r );
-WRITE8_HANDLER( namcos1_videoram_w );
-WRITE8_HANDLER( namcos1_paletteram_w );
-READ8_HANDLER( namcos1_spriteram_r );
-WRITE8_HANDLER( namcos1_spriteram_w );
-extern void namcos1_set_scroll_offsets( const int *bgx, const int *bgy, int negative, int optimize );
-extern void namcos1_set_sprite_offsets( int x, int y );
+READ8_HANDLER(namcos1_videoram_r);
+WRITE8_HANDLER(namcos1_videoram_w);
+WRITE8_HANDLER(namcos1_paletteram_w);
+READ8_HANDLER(namcos1_spriteram_r);
+WRITE8_HANDLER(namcos1_spriteram_w);
+extern void namcos1_set_scroll_offsets(const int* bgx, const int* bgy, int negative, int optimize);
+extern void namcos1_set_sprite_offsets(int x, int y);
 
-UINT8 *namcos1_paletteram;
+UINT8* namcos1_paletteram;
 
-static UINT8 *namcos1_triram;
-static UINT8 *s1ram;
-
+static UINT8* namcos1_triram;
+static UINT8* s1ram;
 
 /* Bank handler definitions */
-typedef struct
-{
+typedef struct {
 	read8_handler bank_handler_r;
 	write8_handler bank_handler_w;
-	int           bank_offset;
-	unsigned char *bank_pointer;
+	int bank_offset;
+	unsigned char* bank_pointer;
 } bankhandler;
 
 /* hardware elements of 1Mbytes physical memory space */
 static bankhandler namcos1_bank_element[NAMCOS1_MAX_BANK];
 static bankhandler namcos1_active_bank[16];
 
-static READ8_HANDLER( bank1_r )  { return (*namcos1_active_bank[0].bank_handler_r )(offset + namcos1_active_bank[0].bank_offset); }
-static READ8_HANDLER( bank2_r )  { return (*namcos1_active_bank[1].bank_handler_r )(offset + namcos1_active_bank[1].bank_offset); }
-static READ8_HANDLER( bank3_r )  { return (*namcos1_active_bank[2].bank_handler_r )(offset + namcos1_active_bank[2].bank_offset); }
-static READ8_HANDLER( bank4_r )  { return (*namcos1_active_bank[3].bank_handler_r )(offset + namcos1_active_bank[3].bank_offset); }
-static READ8_HANDLER( bank5_r )  { return (*namcos1_active_bank[4].bank_handler_r )(offset + namcos1_active_bank[4].bank_offset); }
-static READ8_HANDLER( bank6_r )  { return (*namcos1_active_bank[5].bank_handler_r )(offset + namcos1_active_bank[5].bank_offset); }
-static READ8_HANDLER( bank7_r )  { return (*namcos1_active_bank[6].bank_handler_r )(offset + namcos1_active_bank[6].bank_offset); }
-static READ8_HANDLER( bank8_r )  { return (*namcos1_active_bank[7].bank_handler_r )(offset + namcos1_active_bank[7].bank_offset); }
-static READ8_HANDLER( bank9_r )  { return (*namcos1_active_bank[8].bank_handler_r )(offset + namcos1_active_bank[8].bank_offset); }
-static READ8_HANDLER( bank10_r ) { return (*namcos1_active_bank[9].bank_handler_r )(offset + namcos1_active_bank[9].bank_offset); }
-static READ8_HANDLER( bank11_r ) { return (*namcos1_active_bank[10].bank_handler_r)(offset + namcos1_active_bank[10].bank_offset); }
-static READ8_HANDLER( bank12_r ) { return (*namcos1_active_bank[11].bank_handler_r)(offset + namcos1_active_bank[11].bank_offset); }
-static READ8_HANDLER( bank13_r ) { return (*namcos1_active_bank[12].bank_handler_r)(offset + namcos1_active_bank[12].bank_offset); }
-static READ8_HANDLER( bank14_r ) { return (*namcos1_active_bank[13].bank_handler_r)(offset + namcos1_active_bank[13].bank_offset); }
-static READ8_HANDLER( bank15_r ) { return (*namcos1_active_bank[14].bank_handler_r)(offset + namcos1_active_bank[14].bank_offset); }
-static READ8_HANDLER( bank16_r ) { return (*namcos1_active_bank[15].bank_handler_r)(offset + namcos1_active_bank[15].bank_offset); }
+static READ8_HANDLER(bank1_r)
+{
+	return (*namcos1_active_bank[0].bank_handler_r)(offset + namcos1_active_bank[0].bank_offset);
+}
+static READ8_HANDLER(bank2_r)
+{
+	return (*namcos1_active_bank[1].bank_handler_r)(offset + namcos1_active_bank[1].bank_offset);
+}
+static READ8_HANDLER(bank3_r)
+{
+	return (*namcos1_active_bank[2].bank_handler_r)(offset + namcos1_active_bank[2].bank_offset);
+}
+static READ8_HANDLER(bank4_r)
+{
+	return (*namcos1_active_bank[3].bank_handler_r)(offset + namcos1_active_bank[3].bank_offset);
+}
+static READ8_HANDLER(bank5_r)
+{
+	return (*namcos1_active_bank[4].bank_handler_r)(offset + namcos1_active_bank[4].bank_offset);
+}
+static READ8_HANDLER(bank6_r)
+{
+	return (*namcos1_active_bank[5].bank_handler_r)(offset + namcos1_active_bank[5].bank_offset);
+}
+static READ8_HANDLER(bank7_r)
+{
+	return (*namcos1_active_bank[6].bank_handler_r)(offset + namcos1_active_bank[6].bank_offset);
+}
+static READ8_HANDLER(bank8_r)
+{
+	return (*namcos1_active_bank[7].bank_handler_r)(offset + namcos1_active_bank[7].bank_offset);
+}
+static READ8_HANDLER(bank9_r)
+{
+	return (*namcos1_active_bank[8].bank_handler_r)(offset + namcos1_active_bank[8].bank_offset);
+}
+static READ8_HANDLER(bank10_r)
+{
+	return (*namcos1_active_bank[9].bank_handler_r)(offset + namcos1_active_bank[9].bank_offset);
+}
+static READ8_HANDLER(bank11_r)
+{
+	return (*namcos1_active_bank[10].bank_handler_r)(offset + namcos1_active_bank[10].bank_offset);
+}
+static READ8_HANDLER(bank12_r)
+{
+	return (*namcos1_active_bank[11].bank_handler_r)(offset + namcos1_active_bank[11].bank_offset);
+}
+static READ8_HANDLER(bank13_r)
+{
+	return (*namcos1_active_bank[12].bank_handler_r)(offset + namcos1_active_bank[12].bank_offset);
+}
+static READ8_HANDLER(bank14_r)
+{
+	return (*namcos1_active_bank[13].bank_handler_r)(offset + namcos1_active_bank[13].bank_offset);
+}
+static READ8_HANDLER(bank15_r)
+{
+	return (*namcos1_active_bank[14].bank_handler_r)(offset + namcos1_active_bank[14].bank_offset);
+}
+static READ8_HANDLER(bank16_r)
+{
+	return (*namcos1_active_bank[15].bank_handler_r)(offset + namcos1_active_bank[15].bank_offset);
+}
 
-static WRITE8_HANDLER( bank1_w )  { (*namcos1_active_bank[0].bank_handler_w )(offset + namcos1_active_bank[0].bank_offset, data); }
-static WRITE8_HANDLER( bank2_w )  { (*namcos1_active_bank[1].bank_handler_w )(offset + namcos1_active_bank[1].bank_offset, data); }
-static WRITE8_HANDLER( bank3_w )  { (*namcos1_active_bank[2].bank_handler_w )(offset + namcos1_active_bank[2].bank_offset, data); }
-static WRITE8_HANDLER( bank4_w )  { (*namcos1_active_bank[3].bank_handler_w )(offset + namcos1_active_bank[3].bank_offset, data); }
-static WRITE8_HANDLER( bank5_w )  { (*namcos1_active_bank[4].bank_handler_w )(offset + namcos1_active_bank[4].bank_offset, data); }
-static WRITE8_HANDLER( bank6_w )  { (*namcos1_active_bank[5].bank_handler_w )(offset + namcos1_active_bank[5].bank_offset, data); }
-static WRITE8_HANDLER( bank7_w )  { (*namcos1_active_bank[6].bank_handler_w )(offset + namcos1_active_bank[6].bank_offset, data); }
-static WRITE8_HANDLER( bank8_w )  { (*namcos1_active_bank[7].bank_handler_w )(offset + namcos1_active_bank[7].bank_offset, data); }
-static WRITE8_HANDLER( bank9_w )  { (*namcos1_active_bank[8].bank_handler_w )(offset + namcos1_active_bank[8].bank_offset, data); }
-static WRITE8_HANDLER( bank10_w ) { (*namcos1_active_bank[9].bank_handler_w )(offset + namcos1_active_bank[9].bank_offset, data); }
-static WRITE8_HANDLER( bank11_w ) { (*namcos1_active_bank[10].bank_handler_w)(offset + namcos1_active_bank[10].bank_offset, data); }
-static WRITE8_HANDLER( bank12_w ) { (*namcos1_active_bank[11].bank_handler_w)(offset + namcos1_active_bank[11].bank_offset, data); }
-static WRITE8_HANDLER( bank13_w ) { (*namcos1_active_bank[12].bank_handler_w)(offset + namcos1_active_bank[12].bank_offset, data); }
-static WRITE8_HANDLER( bank14_w ) { (*namcos1_active_bank[13].bank_handler_w)(offset + namcos1_active_bank[13].bank_offset, data); }
-static WRITE8_HANDLER( bank15_w ) { (*namcos1_active_bank[14].bank_handler_w)(offset + namcos1_active_bank[14].bank_offset, data); }
-static WRITE8_HANDLER( bank16_w ) { (*namcos1_active_bank[15].bank_handler_w)(offset + namcos1_active_bank[15].bank_offset, data); }
+static WRITE8_HANDLER(bank1_w)
+{
+	(*namcos1_active_bank[0].bank_handler_w)(offset + namcos1_active_bank[0].bank_offset, data);
+}
+static WRITE8_HANDLER(bank2_w)
+{
+	(*namcos1_active_bank[1].bank_handler_w)(offset + namcos1_active_bank[1].bank_offset, data);
+}
+static WRITE8_HANDLER(bank3_w)
+{
+	(*namcos1_active_bank[2].bank_handler_w)(offset + namcos1_active_bank[2].bank_offset, data);
+}
+static WRITE8_HANDLER(bank4_w)
+{
+	(*namcos1_active_bank[3].bank_handler_w)(offset + namcos1_active_bank[3].bank_offset, data);
+}
+static WRITE8_HANDLER(bank5_w)
+{
+	(*namcos1_active_bank[4].bank_handler_w)(offset + namcos1_active_bank[4].bank_offset, data);
+}
+static WRITE8_HANDLER(bank6_w)
+{
+	(*namcos1_active_bank[5].bank_handler_w)(offset + namcos1_active_bank[5].bank_offset, data);
+}
+static WRITE8_HANDLER(bank7_w)
+{
+	(*namcos1_active_bank[6].bank_handler_w)(offset + namcos1_active_bank[6].bank_offset, data);
+}
+static WRITE8_HANDLER(bank8_w)
+{
+	(*namcos1_active_bank[7].bank_handler_w)(offset + namcos1_active_bank[7].bank_offset, data);
+}
+static WRITE8_HANDLER(bank9_w)
+{
+	(*namcos1_active_bank[8].bank_handler_w)(offset + namcos1_active_bank[8].bank_offset, data);
+}
+static WRITE8_HANDLER(bank10_w)
+{
+	(*namcos1_active_bank[9].bank_handler_w)(offset + namcos1_active_bank[9].bank_offset, data);
+}
+static WRITE8_HANDLER(bank11_w)
+{
+	(*namcos1_active_bank[10].bank_handler_w)(offset + namcos1_active_bank[10].bank_offset, data);
+}
+static WRITE8_HANDLER(bank12_w)
+{
+	(*namcos1_active_bank[11].bank_handler_w)(offset + namcos1_active_bank[11].bank_offset, data);
+}
+static WRITE8_HANDLER(bank13_w)
+{
+	(*namcos1_active_bank[12].bank_handler_w)(offset + namcos1_active_bank[12].bank_offset, data);
+}
+static WRITE8_HANDLER(bank14_w)
+{
+	(*namcos1_active_bank[13].bank_handler_w)(offset + namcos1_active_bank[13].bank_offset, data);
+}
+static WRITE8_HANDLER(bank15_w)
+{
+	(*namcos1_active_bank[14].bank_handler_w)(offset + namcos1_active_bank[14].bank_offset, data);
+}
+static WRITE8_HANDLER(bank16_w)
+{
+	(*namcos1_active_bank[15].bank_handler_w)(offset + namcos1_active_bank[15].bank_offset, data);
+}
 
 static const read8_handler ram_bank_handler_r[16] =
 {
-	MRA8_BANK1 ,MRA8_BANK2 ,MRA8_BANK3 ,MRA8_BANK4 ,
-	MRA8_BANK5 ,MRA8_BANK6 ,MRA8_BANK7 ,MRA8_BANK8 ,
-	MRA8_BANK9 ,MRA8_BANK10,MRA8_BANK11,MRA8_BANK12,
-	MRA8_BANK13,MRA8_BANK14,MRA8_BANK15,MRA8_BANK16
+	MRA8_BANK1, MRA8_BANK2, MRA8_BANK3, MRA8_BANK4,
+	MRA8_BANK5, MRA8_BANK6, MRA8_BANK7, MRA8_BANK8,
+	MRA8_BANK9, MRA8_BANK10, MRA8_BANK11, MRA8_BANK12,
+	MRA8_BANK13, MRA8_BANK14, MRA8_BANK15, MRA8_BANK16
 };
 
 static const write8_handler ram_bank_handler_w[16] =
 {
-	MWA8_BANK1 ,MWA8_BANK2 ,MWA8_BANK3 ,MWA8_BANK4 ,
-	MWA8_BANK5 ,MWA8_BANK6 ,MWA8_BANK7 ,MWA8_BANK8 ,
-	MWA8_BANK9 ,MWA8_BANK10,MWA8_BANK11,MWA8_BANK12,
-	MWA8_BANK13,MWA8_BANK14,MWA8_BANK15,MWA8_BANK16
+	MWA8_BANK1, MWA8_BANK2, MWA8_BANK3, MWA8_BANK4,
+	MWA8_BANK5, MWA8_BANK6, MWA8_BANK7, MWA8_BANK8,
+	MWA8_BANK9, MWA8_BANK10, MWA8_BANK11, MWA8_BANK12,
+	MWA8_BANK13, MWA8_BANK14, MWA8_BANK15, MWA8_BANK16
 };
 
 static const read8_handler io_bank_handler_r[16] =
@@ -100,31 +194,25 @@ static const write8_handler io_bank_handler_w[16] =
 	bank13_w, bank14_w, bank15_w, bank16_w
 };
 
-
-
-static WRITE8_HANDLER( namcos1_3dcs_w )
+static WRITE8_HANDLER(namcos1_3dcs_w)
 {
-	if (offset & 1)	ui_popup("LEFT");
-	else			ui_popup("RIGHT");
+	if (offset & 1) ui_popup("LEFT");
+	else ui_popup("RIGHT");
 }
 
-
-
-static int key_id,key_reg,key_rng,key_swap4_arg,key_swap4,key_bottom4,key_top4;
+static int key_id, key_reg, key_rng, key_swap4_arg, key_swap4, key_bottom4, key_top4;
 static UINT8 key[8];
 
-
-static READ8_HANDLER( no_key_r )
+static READ8_HANDLER(no_key_r)
 {
-	ui_popup("CPU #%d PC %08x: keychip read %04x\n",cpu_getactivecpu(),activecpu_get_pc(),offset);
+	ui_popup("CPU #%d PC %08x: keychip read %04x\n", cpu_getactivecpu(), activecpu_get_pc(), offset);
 	return 0;
 }
 
-static WRITE8_HANDLER( no_key_w )
+static WRITE8_HANDLER(no_key_w)
 {
-	ui_popup("CPU #%d PC %08x: keychip write %04x=%02x\n",cpu_getactivecpu(),activecpu_get_pc(),offset,data);
+	ui_popup("CPU #%d PC %08x: keychip write %04x=%02x\n", cpu_getactivecpu(), activecpu_get_pc(), offset, data);
 }
-
 
 /*
  * Key custom type 1 (CUS136, CUS143, CUS144)
@@ -223,22 +311,18 @@ static WRITE8_HANDLER( no_key_w )
  * CPU #0 PC e017: keychip write 0003=35 [they probably used RAM instead of a key chip for this prototype]
  * CPU #0 PC e3d4: keychip read 0003     [AND #$37 = key no.]
  */
-static READ8_HANDLER( key_type1_r )
+static READ8_HANDLER(key_type1_r)
 {
 
-	if (offset < 3)
-	{
+	if (offset < 3) {
 		int d = key[0];
 		int n = (key[1] << 8) | key[2];
-		int q,r;
+		int q, r;
 
-		if (d)
-		{
+		if (d) {
 			q = n / d;
 			r = n % d;
-		}
-		else
-		{
+		} else {
 			q = 0xffff;
 			r = 0x00;
 		}
@@ -246,20 +330,18 @@ static READ8_HANDLER( key_type1_r )
 		if (offset == 0) return r;
 		if (offset == 1) return q >> 8;
 		if (offset == 2) return q & 0xff;
-	}
-	else if (offset == 3)
+	} else if (offset == 3)
 		return key_id;
 
 	return 0;
 }
 
-static WRITE8_HANDLER( key_type1_w )
+static WRITE8_HANDLER(key_type1_w)
 {
 
 	if (offset < 4)
 		key[offset] = data;
 }
-
 
 /*
  * Key custom type 2 (CUS151 - CUS155)
@@ -385,22 +467,18 @@ static WRITE8_HANDLER( key_type1_w )
  * CPU #0 PC e574: keychip read 0000
  * CPU #0 PC e574: keychip read 0001
  */
-static READ8_HANDLER( key_type2_r )
+static READ8_HANDLER(key_type2_r)
 {
 
-	if (offset < 4)
-	{
+	if (offset < 4) {
 		int d = (key[0] << 8) | key[1];
 		int n = (key[2] << 8) | key[3];
-		int q,r;
+		int q, r;
 
-		if (d)
-		{
+		if (d) {
 			q = n / d;
 			r = n % d;
-		}
-		else
-		{
+		} else {
 			q = 0xffff;
 			r = 0x00;
 		}
@@ -409,20 +487,18 @@ static READ8_HANDLER( key_type2_r )
 		if (offset == 1) return r & 0xff;
 		if (offset == 2) return q >> 8;
 		if (offset == 3) return q & 0xff;
-	}
-	else if (offset == 4)
+	} else if (offset == 4)
 		return key_id;
 
 	return 0;
 }
 
-static WRITE8_HANDLER( key_type2_w )
+static WRITE8_HANDLER(key_type2_w)
 {
 
 	if (offset < 5)
 		key[offset] = data;
 }
-
 
 /*
  * Key custom type 3 (CUS181 - CUS185, CUS308 - CUS311)
@@ -496,10 +572,9 @@ static WRITE8_HANDLER( key_type2_w )
  * CPU #0 PC ca96: keychip read 0043     [0x30 | (ARG & 0x0f)]
  * CPU #0 PC e45a: keychip read 0030     [discarded]
  */
-static READ8_HANDLER( key_type3_r )
+static READ8_HANDLER(key_type3_r)
 {
 	int op;
-
 
 	/*
 	 * I need to handle blastoff's read from 0858. The game previously writes to 0858,
@@ -509,42 +584,37 @@ static READ8_HANDLER( key_type3_r )
 	 */
 	op = (offset & 0x70) >> 4;
 
-	if (op == key_reg)		return key_id;
-	if (op == key_rng)		return mame_rand();
-	if (op == key_swap4)	return (key[key_swap4_arg] << 4) | (key[key_swap4_arg] >> 4);
-	if (op == key_bottom4)	return (offset << 4) | (key[key_swap4_arg] & 0x0f);
-	if (op == key_top4)		return (offset << 4) | (key[key_swap4_arg] >> 4);
+	if (op == key_reg) return key_id;
+	if (op == key_rng) return mame_rand();
+	if (op == key_swap4) return (key[key_swap4_arg] << 4) | (key[key_swap4_arg] >> 4);
+	if (op == key_bottom4) return (offset << 4) | (key[key_swap4_arg] & 0x0f);
+	if (op == key_top4) return (offset << 4) | (key[key_swap4_arg] >> 4);
 
-	ui_popup("CPU #%d PC %08x: keychip read %04x",cpu_getactivecpu(),activecpu_get_pc(),offset);
+	ui_popup("CPU #%d PC %08x: keychip read %04x", cpu_getactivecpu(), activecpu_get_pc(), offset);
 
 	return 0;
 }
 
-static WRITE8_HANDLER( key_type3_w )
+static WRITE8_HANDLER(key_type3_w)
 {
 
 	key[(offset & 0x70) >> 4] = data;
 }
 
-
-
-WRITE8_HANDLER( namcos1_sound_bankswitch_w )
+WRITE8_HANDLER(namcos1_sound_bankswitch_w)
 {
-	UINT8 *rom = memory_region(REGION_CPU3) + 0xc000;
+	UINT8* rom = memory_region(REGION_CPU3) + 0xc000;
 
 	int bank = (data & 0x70) >> 4;
-	memory_set_bankptr(17,rom + 0x4000 * bank);
+	memory_set_bankptr(17, rom + 0x4000 * bank);
 }
-
-
 
 static int mcu_patch_data;
 static int namcos1_reset = 0;
 
-WRITE8_HANDLER( namcos1_cpu_control_w )
+WRITE8_HANDLER(namcos1_cpu_control_w)
 {
-	if ((data & 1) ^ namcos1_reset)
-	{
+	if ((data & 1) ^ namcos1_reset) {
 		mcu_patch_data = 0;
 		namcos1_reset = data & 1;
 	}
@@ -554,33 +624,25 @@ WRITE8_HANDLER( namcos1_cpu_control_w )
 	cpunum_set_input_line(3, INPUT_LINE_RESET, (data & 1) ? CLEAR_LINE : ASSERT_LINE);
 }
 
-
-
-WRITE8_HANDLER( namcos1_watchdog_w )
+WRITE8_HANDLER(namcos1_watchdog_w)
 {
 	static int wdog;
 
 	wdog |= 1 << (cpu_getactivecpu());
-	if (wdog == 7 || !namcos1_reset)
-	{
+	if (wdog == 7 || !namcos1_reset) {
 		wdog = 0;
-		watchdog_reset_w(0,0);
+		watchdog_reset_w(0, 0);
 	}
 }
 
-
-
-static READ8_HANDLER( soundram_r )
+static READ8_HANDLER(soundram_r)
 {
-	if (offset < 0x1000)
-	{
+	if (offset < 0x1000) {
 		offset &= 0x3ff;
 
 		/* CUS 30 */
 		return namcos1_cus30_r(offset);
-	}
-	else
-	{
+	} else {
 		offset &= 0x7ff;
 
 		/* shared ram */
@@ -588,17 +650,14 @@ static READ8_HANDLER( soundram_r )
 	}
 }
 
-static WRITE8_HANDLER( soundram_w )
+static WRITE8_HANDLER(soundram_w)
 {
-	if (offset < 0x1000)
-	{
+	if (offset < 0x1000) {
 		offset &= 0x3ff;
 
 		/* CUS 30 */
-		namcos1_cus30_w(offset,data);
-	}
-	else
-	{
+		namcos1_cus30_w(offset, data);
+	} else {
 		offset &= 0x7ff;
 
 		/* shared ram */
@@ -610,29 +669,29 @@ static WRITE8_HANDLER( soundram_w )
 /**
  * ROM handlers
  */
-static WRITE8_HANDLER( rom_w )
+static WRITE8_HANDLER(rom_w)
 {
-	logerror("CPU #%d PC %04x: warning - write %02x to rom address %04x\n",cpu_getactivecpu(),activecpu_get_pc(),data,offset);
+	logerror("CPU #%d PC %04x: warning - write %02x to rom address %04x\n", cpu_getactivecpu(), activecpu_get_pc(), data, offset);
 }
 
 /**
  * Error handlers
  */
-static READ8_HANDLER( unknown_r )
+static READ8_HANDLER(unknown_r)
 {
-	logerror("CPU #%d PC %04x: warning - read from unknown chip\n",cpu_getactivecpu(),activecpu_get_pc() );
+	logerror("CPU #%d PC %04x: warning - read from unknown chip\n", cpu_getactivecpu(), activecpu_get_pc());
 	return 0;
 }
 
-static WRITE8_HANDLER( unknown_w )
+static WRITE8_HANDLER(unknown_w)
 {
-	logerror("CPU #%d PC %04x: warning - wrote to unknown chip\n",cpu_getactivecpu(),activecpu_get_pc() );
+	logerror("CPU #%d PC %04x: warning - wrote to unknown chip\n", cpu_getactivecpu(), activecpu_get_pc());
 }
 
 /**
  * Main bankswitching routine
  */
-static void set_bank(int banknum, bankhandler *handler)
+static void set_bank(int banknum, bankhandler* handler)
 {
 	int bankstart = (banknum & 7) * 0x2000;
 	int cpunum = (banknum >> 3) & 1;
@@ -642,27 +701,20 @@ static void set_bank(int banknum, bankhandler *handler)
 		memory_set_bankptr(banknum + 1, handler->bank_pointer);
 
 	/* read handlers */
-	if (!handler->bank_handler_r)
-	{
+	if (!handler->bank_handler_r) {
 		if (namcos1_active_bank[banknum].bank_handler_r)
 			memory_install_read8_handler(cpunum, ADDRESS_SPACE_PROGRAM, bankstart, bankstart + 0x1fff, 0, 0, ram_bank_handler_r[banknum]);
-	}
-	else
-	{
+	} else {
 		if (!namcos1_active_bank[banknum].bank_handler_r)
 			memory_install_read8_handler(cpunum, ADDRESS_SPACE_PROGRAM, bankstart, bankstart + 0x1fff, 0, 0, io_bank_handler_r[banknum]);
 	}
 
 	/* write handlers (except for the 0xe000-0xffff range) */
-	if (bankstart != 0xe000)
-	{
-		if (!handler->bank_handler_w)
-		{
+	if (bankstart != 0xe000) {
+		if (!handler->bank_handler_w) {
 			if (namcos1_active_bank[banknum].bank_handler_w)
 				memory_install_write8_handler(cpunum, ADDRESS_SPACE_PROGRAM, bankstart, bankstart + 0x1fff, 0, 0, ram_bank_handler_w[banknum]);
-		}
-		else
-		{
+		} else {
 			if (!namcos1_active_bank[banknum].bank_handler_r)
 				memory_install_write8_handler(cpunum, ADDRESS_SPACE_PROGRAM, bankstart, bankstart + 0x1fff, 0, 0, io_bank_handler_w[banknum]);
 		}
@@ -675,15 +727,12 @@ static void set_bank(int banknum, bankhandler *handler)
 void namcos1_bankswitch(int cpu, offs_t offset, UINT8 data)
 {
 	static int chip[16];
-	int bank = (cpu*8) + (( offset >> 9) & 0x07);
+	int bank = (cpu * 8) + ((offset >> 9) & 0x07);
 
-	if (offset & 1)
-	{
+	if (offset & 1) {
 		chip[bank] &= 0x0300;
 		chip[bank] |= (data & 0xff);
-	}
-	else
-	{
+	} else {
 		chip[bank] &= 0x00ff;
 		chip[bank] |= (data & 0x03) << 8;
 	}
@@ -691,15 +740,14 @@ void namcos1_bankswitch(int cpu, offs_t offset, UINT8 data)
 	set_bank(bank, &namcos1_bank_element[chip[bank]]);
 
 	/* unmapped bank warning */
-	if( namcos1_active_bank[bank].bank_handler_r == unknown_r)
-	{
-		logerror("CPU #%d PC %04x:warning unknown chip selected bank %x=$%04x\n", cpu , activecpu_get_pc(), bank , chip[bank] );
+	if (namcos1_active_bank[bank].bank_handler_r == unknown_r) {
+		logerror("CPU #%d PC %04x:warning unknown chip selected bank %x=$%04x\n", cpu, activecpu_get_pc(), bank, chip[bank]);
 	}
 
 	/* renew pc base */
 }
 
-WRITE8_HANDLER( namcos1_bankswitch_w )
+WRITE8_HANDLER(namcos1_bankswitch_w)
 {
 
 	namcos1_bankswitch(cpu_getactivecpu(), offset, data);
@@ -708,37 +756,34 @@ WRITE8_HANDLER( namcos1_bankswitch_w )
 /**
  * Sub cpu set start bank port
  */
-WRITE8_HANDLER( namcos1_subcpu_bank_w )
+WRITE8_HANDLER(namcos1_subcpu_bank_w)
 {
 
 	/* Prepare code for CPU 1 */
-	namcos1_bankswitch( 1, 0x0e00, 0x03 );
-	namcos1_bankswitch( 1, 0x0e01, data );
+	namcos1_bankswitch(1, 0x0e00, 0x03);
+	namcos1_bankswitch(1, 0x0e01, data);
 }
 
-static void namcos1_install_bank(int start,int end,read8_handler hr,write8_handler hw,
-			  int offset,unsigned char *pointer)
+static void namcos1_install_bank(int start, int end, read8_handler hr, write8_handler hw,
+	int offset, unsigned char* pointer)
 {
 	int i;
-	for(i=start;i<=end;i++)
-	{
+	for (i = start; i <= end; i++) {
 		namcos1_bank_element[i].bank_handler_r = hr;
 		namcos1_bank_element[i].bank_handler_w = hw;
-		namcos1_bank_element[i].bank_offset    = offset;
-		namcos1_bank_element[i].bank_pointer   = pointer;
-		offset  += 0x2000;
-		if(pointer) pointer += 0x2000;
+		namcos1_bank_element[i].bank_offset = offset;
+		namcos1_bank_element[i].bank_pointer = pointer;
+		offset += 0x2000;
+		if (pointer) pointer += 0x2000;
 	}
 }
 
-
-
-static void namcos1_build_banks(read8_handler key_r,write8_handler key_w)
+static void namcos1_build_banks(read8_handler key_r, write8_handler key_w)
 {
 	int i;
 
 	/* kludge alert */
-	UINT8 *dummyrom = auto_malloc(0x2000);
+	UINT8* dummyrom = auto_malloc(0x2000);
 
 	/*
 	 * when the games want to reset because the test switch has been flipped (or
@@ -749,47 +794,43 @@ static void namcos1_build_banks(read8_handler key_r,write8_handler key_w)
 	 * Conveniently, the opcode for BRA -2 is 20 FE, and FE 20 FE is LDU $20FE,
 	 * so misaligned entry points get immediatly corrected.
 	 */
-	for (i = 0;i < 0x2000;i+=2)
-	{
-		dummyrom[i]   = 0x20;
-		dummyrom[i+1] = 0xfe;
+	for (i = 0; i < 0x2000; i += 2) {
+		dummyrom[i] = 0x20;
+		dummyrom[i + 1] = 0xfe;
 	}
 	/* also provide a valid IRQ vector */
 	dummyrom[0x1ff8] = 0xff;
 	dummyrom[0x1ff9] = 0x00;
 
 	/* clear all banks to unknown area */
-	for(i = 0;i < NAMCOS1_MAX_BANK;i++)
-		namcos1_install_bank(i,i,0,unknown_w,0,dummyrom);
+	for (i = 0; i < NAMCOS1_MAX_BANK; i++)
+		namcos1_install_bank(i, i, 0, unknown_w, 0, dummyrom);
 	/* end of kludge alert */
 
-
 	/* 3D glasses */
-	namcos1_install_bank(0x160,0x160,0,namcos1_3dcs_w,0,0);
+	namcos1_install_bank(0x160, 0x160, 0, namcos1_3dcs_w, 0, 0);
 	/* RAM 6 banks - palette */
-	namcos1_install_bank(0x170,0x173,0,namcos1_paletteram_w,0,namcos1_paletteram);
+	namcos1_install_bank(0x170, 0x173, 0, namcos1_paletteram_w, 0, namcos1_paletteram);
 	/* RAM 5 banks - videoram */
-	namcos1_install_bank(0x178,0x17b,namcos1_videoram_r,namcos1_videoram_w,0,0);
+	namcos1_install_bank(0x178, 0x17b, namcos1_videoram_r, namcos1_videoram_w, 0, 0);
 	/* key chip bank */
-	namcos1_install_bank(0x17c,0x17c,key_r,key_w,0,0);
+	namcos1_install_bank(0x17c, 0x17c, key_r, key_w, 0, 0);
 	/* RAM 7 banks - display control, playfields, sprites */
-	namcos1_install_bank(0x17e,0x17e,namcos1_spriteram_r,namcos1_spriteram_w,0,0);
+	namcos1_install_bank(0x17e, 0x17e, namcos1_spriteram_r, namcos1_spriteram_w, 0, 0);
 	/* RAM 1 shared ram, PSG device */
-	namcos1_install_bank(0x17f,0x17f,soundram_r,soundram_w,0,0);
+	namcos1_install_bank(0x17f, 0x17f, soundram_r, soundram_w, 0, 0);
 	/* RAM 3 banks */
-	namcos1_install_bank(0x180,0x183,0,0,0,s1ram);
+	namcos1_install_bank(0x180, 0x183, 0, 0, 0, s1ram);
 
 	/* PRG0-PRG7 */
 	{
-		UINT8 *rom = memory_region(REGION_USER1);
+		UINT8* rom = memory_region(REGION_USER1);
 
-		namcos1_install_bank(0x200,0x3ff,0,rom_w,0,rom);
+		namcos1_install_bank(0x200, 0x3ff, 0, rom_w, 0, rom);
 
 		/* bit 16 of the address is inverted for PRG7 (and bits 17,18 just not connected) */
-		for (i = 0x380000;i < 0x400000;i++)
-		{
-			if ((i & 0x010000) == 0)
-			{
+		for (i = 0x380000; i < 0x400000; i++) {
+			if ((i & 0x010000) == 0) {
 				UINT8 t = rom[i];
 				rom[i] = rom[i + 0x010000];
 				rom[i + 0x010000] = t;
@@ -798,27 +839,27 @@ static void namcos1_build_banks(read8_handler key_r,write8_handler key_w)
 	}
 }
 
-MACHINE_RESET( namcos1 )
+MACHINE_RESET(namcos1)
 {
 	static bankhandler unknown_handler = { unknown_r, unknown_w, 0, NULL };
 	int bank;
 
 	/* Point all of our bankhandlers to the error handlers */
-	for (bank = 0; bank < 2*8 ; bank++)
+	for (bank = 0; bank < 2 * 8 ; bank++)
 		set_bank(bank, &unknown_handler);
 
 	/* Default MMU setup for Cpu 0 */
-	namcos1_bankswitch(0, 0x0000, 0x01 ); /* bank0 = 0x180(RAM) - evidence: wldcourt */
-	namcos1_bankswitch(0, 0x0001, 0x80 );
-	namcos1_bankswitch(0, 0x0200, 0x01 ); /* bank1 = 0x180(RAM) - evidence: berabohm */
-	namcos1_bankswitch(0, 0x0201, 0x80 );
+	namcos1_bankswitch(0, 0x0000, 0x01); /* bank0 = 0x180(RAM) - evidence: wldcourt */
+	namcos1_bankswitch(0, 0x0001, 0x80);
+	namcos1_bankswitch(0, 0x0200, 0x01); /* bank1 = 0x180(RAM) - evidence: berabohm */
+	namcos1_bankswitch(0, 0x0201, 0x80);
 
-	namcos1_bankswitch(0, 0x0e00, 0x03 ); /* bank7 = 0x3ff(PRG7) */
-	namcos1_bankswitch(0, 0x0e01, 0xff );
+	namcos1_bankswitch(0, 0x0e00, 0x03); /* bank7 = 0x3ff(PRG7) */
+	namcos1_bankswitch(0, 0x0e01, 0xff);
 
 	/* Default MMU setup for Cpu 1 */
-	namcos1_bankswitch(1, 0x0000, 0x01 ); /* bank0 = 0x180(RAM) - evidence: wldcourt */
-	namcos1_bankswitch(1, 0x0001, 0x80 );
+	namcos1_bankswitch(1, 0x0000, 0x01); /* bank0 = 0x180(RAM) - evidence: wldcourt */
+	namcos1_bankswitch(1, 0x0001, 0x80);
 
 	namcos1_bankswitch(1, 0x0e00, 0x03); /* bank7 = 0x3ff(PRG7) */
 	namcos1_bankswitch(1, 0x0e01, 0xff);
@@ -833,25 +874,22 @@ MACHINE_RESET( namcos1 )
 	namcos1_reset = 0;
 }
 
-
-
 /**
  * Mcu banked rom area select
  */
-WRITE8_HANDLER( namcos1_mcu_bankswitch_w )
+WRITE8_HANDLER(namcos1_mcu_bankswitch_w)
 {
 	int addr;
 
 	/* bit 2-7 : chip select line of ROM chip */
-	switch (data & 0xfc)
-	{
-		case 0xf8: addr = 0x10000; data ^= 2; break;	/* bit 2 : ROM 0 (bit 1 is inverted in that case) */
-		case 0xf4: addr = 0x30000; break;				/* bit 3 : ROM 1 */
-		case 0xec: addr = 0x50000; break;				/* bit 4 : ROM 2 */
-		case 0xdc: addr = 0x70000; break;				/* bit 5 : ROM 3 */
-		case 0xbc: addr = 0x90000; break;				/* bit 6 : ROM 4 */
-		case 0x7c: addr = 0xb0000; break;				/* bit 7 : ROM 5 */
-		default:   addr = 0x10000; break;				/* illegal */
+	switch (data & 0xfc) {
+	case 0xf8 : addr = 0x10000; data ^= 2; break; /* bit 2 : ROM 0 (bit 1 is inverted in that case) */
+	case 0xf4 : addr = 0x30000; break; /* bit 3 : ROM 1 */
+	case 0xec : addr = 0x50000; break; /* bit 4 : ROM 2 */
+	case 0xdc : addr = 0x70000; break; /* bit 5 : ROM 3 */
+	case 0xbc : addr = 0x90000; break; /* bit 6 : ROM 4 */
+	case 0x7c : addr = 0xb0000; break; /* bit 7 : ROM 5 */
+	default :   addr = 0x10000; break; /* illegal */
 	}
 
 	/* bit 0-1 : address line A15-A16 */
@@ -859,8 +897,6 @@ WRITE8_HANDLER( namcos1_mcu_bankswitch_w )
 
 	memory_set_bankptr(20, memory_region(REGION_CPU4) + addr);
 }
-
-
 
 /* This point is very obscure, but i havent found any better way yet. */
 /* Works with all games so far. */
@@ -875,17 +911,14 @@ WRITE8_HANDLER( namcos1_mcu_bankswitch_w )
 /**
  * This patch kill write this data by MCU case $A6 to xx(clear)
  */
-WRITE8_HANDLER( namcos1_mcu_patch_w )
+WRITE8_HANDLER(namcos1_mcu_patch_w)
 {
 	if (mcu_patch_data == 0xa6) return;
 	mcu_patch_data = data;
 	namcos1_triram[0] = data;
 }
 
-
-
-struct namcos1_specific
-{
+struct namcos1_specific {
 	/* keychip */
 	read8_handler key_r;
 	write8_handler key_w;
@@ -898,24 +931,24 @@ struct namcos1_specific
 	int key_reg6;
 };
 
-static void namcos1_driver_init(const struct namcos1_specific *specific )
+static void namcos1_driver_init(const struct namcos1_specific* specific)
 {
 	const struct namcos1_specific no_key =
 	{
-		no_key_r,no_key_w
+		no_key_r, no_key_w
 	};
 
 	if (!specific) specific = &no_key;
 
 	/* keychip id */
-	key_id        = specific->key_id;
+	key_id = specific->key_id;
 	/* for key type 3 */
-	key_reg       = specific->key_reg1;
-	key_rng       = specific->key_reg2;
+	key_reg = specific->key_reg1;
+	key_rng = specific->key_reg2;
 	key_swap4_arg = specific->key_reg3;
-	key_swap4     = specific->key_reg4;
-	key_bottom4   = specific->key_reg5;
-	key_top4      = specific->key_reg6;
+	key_swap4 = specific->key_reg4;
+	key_bottom4 = specific->key_reg5;
+	key_top4 = specific->key_reg6;
 
 	/* S1 RAM pointer set */
 	s1ram = auto_malloc(0x8000);
@@ -928,210 +961,204 @@ static void namcos1_driver_init(const struct namcos1_specific *specific )
 	state_save_register_global_pointer(namcos1_paletteram, 0x8000);
 
 	/* Point mcu & sound shared RAM to destination */
-	memory_set_bankptr( 18, namcos1_triram );
-	memory_set_bankptr( 19, namcos1_triram );
+	memory_set_bankptr(18, namcos1_triram);
+	memory_set_bankptr(19, namcos1_triram);
 
 	/* build bank elements */
-	namcos1_build_banks(specific->key_r,specific->key_w);
+	namcos1_build_banks(specific->key_r, specific->key_w);
 }
 
-
-DRIVER_INIT( shadowld )
+DRIVER_INIT(shadowld)
 {
 	namcos1_driver_init(NULL);
 }
 
-DRIVER_INIT( dspirit )
+DRIVER_INIT(dspirit)
 {
-	const struct namcos1_specific dspirit_specific=
+	const struct namcos1_specific dspirit_specific =
 	{
-		key_type1_r,key_type1_w, 0x36
+		key_type1_r, key_type1_w, 0x36
 	};
 	namcos1_driver_init(&dspirit_specific);
 }
 
-DRIVER_INIT( wldcourt )
+DRIVER_INIT(wldcourt)
 {
-	const struct namcos1_specific worldcourt_specific=
+	const struct namcos1_specific worldcourt_specific =
 	{
-		key_type1_r,key_type1_w, 0x35
+		key_type1_r, key_type1_w, 0x35
 	};
 	namcos1_driver_init(&worldcourt_specific);
 }
 
-DRIVER_INIT( blazer )
+DRIVER_INIT(blazer)
 {
-	const struct namcos1_specific blazer_specific=
+	const struct namcos1_specific blazer_specific =
 	{
-		key_type1_r,key_type1_w, 0x13
+		key_type1_r, key_type1_w, 0x13
 	};
 	namcos1_driver_init(&blazer_specific);
 }
 
-DRIVER_INIT( puzlclub )
+DRIVER_INIT(puzlclub)
 {
-	const struct namcos1_specific puzlclub_specific=
+	const struct namcos1_specific puzlclub_specific =
 	{
-		key_type1_r,key_type1_w, 0x35
+		key_type1_r, key_type1_w, 0x35
 	};
 	namcos1_driver_init(&puzlclub_specific);
 }
 
-DRIVER_INIT( pacmania )
+DRIVER_INIT(pacmania)
 {
-	const struct namcos1_specific pacmania_specific=
+	const struct namcos1_specific pacmania_specific =
 	{
-		key_type2_r,key_type2_w, 0x12
+		key_type2_r, key_type2_w, 0x12
 	};
 	namcos1_driver_init(&pacmania_specific);
 }
 
-DRIVER_INIT( alice )
+DRIVER_INIT(alice)
 {
-	const struct namcos1_specific alice_specific=
+	const struct namcos1_specific alice_specific =
 	{
-		key_type2_r,key_type2_w, 0x25
+		key_type2_r, key_type2_w, 0x25
 	};
 	namcos1_driver_init(&alice_specific);
 }
 
-DRIVER_INIT( galaga88 )
+DRIVER_INIT(galaga88)
 {
-	const struct namcos1_specific galaga88_specific=
+	const struct namcos1_specific galaga88_specific =
 	{
-		key_type2_r,key_type2_w, 0x31
+		key_type2_r, key_type2_w, 0x31
 	};
 	namcos1_driver_init(&galaga88_specific);
 }
 
-DRIVER_INIT( ws )
+DRIVER_INIT(ws)
 {
-	const struct namcos1_specific ws_specific=
+	const struct namcos1_specific ws_specific =
 	{
-		key_type2_r,key_type2_w, 0x07
+		key_type2_r, key_type2_w, 0x07
 	};
 	namcos1_driver_init(&ws_specific);
 }
 
-DRIVER_INIT( bakutotu )
+DRIVER_INIT(bakutotu)
 {
-	const struct namcos1_specific bakutotu_specific=
+	const struct namcos1_specific bakutotu_specific =
 	{
-		key_type2_r,key_type2_w, 0x22
+		key_type2_r, key_type2_w, 0x22
 	};
 	namcos1_driver_init(&bakutotu_specific);
 
 }
 
-DRIVER_INIT( splatter )
+DRIVER_INIT(splatter)
 {
-	const struct namcos1_specific splatter_specific=
+	const struct namcos1_specific splatter_specific =
 	{
-		key_type3_r,key_type3_w, 181, 3, 4,-1,-1,-1,-1
+		key_type3_r, key_type3_w, 181, 3, 4, -1, -1, -1, -1
 	};
 
 	namcos1_driver_init(&splatter_specific);
 }
 
-DRIVER_INIT( rompers )
+DRIVER_INIT(rompers)
 {
-	const struct namcos1_specific rompers_specific=
+	const struct namcos1_specific rompers_specific =
 	{
-		key_type3_r,key_type3_w, 182, 7,-1,-1,-1,-1,-1
+		key_type3_r, key_type3_w, 182, 7, -1, -1, -1, -1, -1
 	};
 	namcos1_driver_init(&rompers_specific);
 }
 
-DRIVER_INIT( blastoff )
+DRIVER_INIT(blastoff)
 {
-	const struct namcos1_specific blastoff_specific=
+	const struct namcos1_specific blastoff_specific =
 	{
-		key_type3_r,key_type3_w, 183, 0, 7, 3, 5,-1,-1
+		key_type3_r, key_type3_w, 183, 0, 7, 3, 5, -1, -1
 	};
 	namcos1_driver_init(&blastoff_specific);
 }
 
-DRIVER_INIT( ws89 )
+DRIVER_INIT(ws89)
 {
-	const struct namcos1_specific ws89_specific=
+	const struct namcos1_specific ws89_specific =
 	{
-		key_type3_r,key_type3_w, 184, 2,-1,-1,-1,-1,-1
+		key_type3_r, key_type3_w, 184, 2, -1, -1, -1, -1, -1
 	};
 	namcos1_driver_init(&ws89_specific);
 }
 
-DRIVER_INIT( tankfrce )
+DRIVER_INIT(tankfrce)
 {
-	const struct namcos1_specific tankfrce_specific=
+	const struct namcos1_specific tankfrce_specific =
 	{
-		key_type3_r,key_type3_w, 185, 5,-1, 1,-1, 2,-1
+		key_type3_r, key_type3_w, 185, 5, -1, 1, -1, 2, -1
 	};
 	namcos1_driver_init(&tankfrce_specific);
 }
 
-DRIVER_INIT( dangseed )
+DRIVER_INIT(dangseed)
 {
-	const struct namcos1_specific dangseed_specific=
+	const struct namcos1_specific dangseed_specific =
 	{
-		key_type3_r,key_type3_w, 308, 6,-1, 5,-1, 0, 4
+		key_type3_r, key_type3_w, 308, 6, -1, 5, -1, 0, 4
 	};
 	namcos1_driver_init(&dangseed_specific);
 }
 
-DRIVER_INIT( pistoldm )
+DRIVER_INIT(pistoldm)
 {
-	const struct namcos1_specific pistoldm_specific=
+	const struct namcos1_specific pistoldm_specific =
 	{
-		key_type3_r,key_type3_w, 309, 1, 2, 0,-1, 4,-1
+		key_type3_r, key_type3_w, 309, 1, 2, 0, -1, 4, -1
 	};
 	namcos1_driver_init(&pistoldm_specific);
 }
 
-DRIVER_INIT( ws90 )
+DRIVER_INIT(ws90)
 {
-	const struct namcos1_specific ws90_specific=
+	const struct namcos1_specific ws90_specific =
 	{
-		key_type3_r,key_type3_w, 310, 4,-1, 7,-1, 3,-1
+		key_type3_r, key_type3_w, 310, 4, -1, 7, -1, 3, -1
 	};
 	namcos1_driver_init(&ws90_specific);
 }
 
-DRIVER_INIT( soukobdx )
+DRIVER_INIT(soukobdx)
 {
-	const struct namcos1_specific soukobdx_specific=
+	const struct namcos1_specific soukobdx_specific =
 	{
-		key_type3_r,key_type3_w, 311, 2, 3/*?*/, 0,-1, 4,-1
+		key_type3_r, key_type3_w, 311, 2, 3 /*?*/, 0, -1, 4, -1
 	};
 	namcos1_driver_init(&soukobdx_specific);
 }
 
-
-
-static READ8_HANDLER( quester_paddle_r )
+static READ8_HANDLER(quester_paddle_r)
 {
-	static int qnum=0, qstrobe=0;
+	static int qnum = 0, qstrobe = 0;
 
-	if (offset == 0)
-	{
+	if (offset == 0) {
 		int ret;
 
 		if (!qnum)
-			ret = (readinputportbytag("CONTROL0")&0x90) | qstrobe | (readinputportbytag("PADDLE0")&0x0f);
+			ret = (readinputportbytag("CONTROL0") & 0x90) | qstrobe | (readinputportbytag("PADDLE0") & 0x0f);
 		else
-			ret = (readinputportbytag("CONTROL0")&0x90) | qstrobe | (readinputportbytag("PADDLE1")&0x0f);
+			ret = (readinputportbytag("CONTROL0") & 0x90) | qstrobe | (readinputportbytag("PADDLE1") & 0x0f);
 
 		qstrobe ^= 0x40;
 
 		return ret;
-	}
-	else
-	{
+	} else {
 		int ret;
 
 		if (!qnum)
-			ret = (readinputportbytag("CONTROL1")&0x90) | qnum | (readinputportbytag("PADDLE0")>>4);
+			ret = (readinputportbytag("CONTROL1") & 0x90) | qnum | (readinputportbytag("PADDLE0") >> 4);
 		else
-			ret = (readinputportbytag("CONTROL1")&0x90) | qnum | (readinputportbytag("PADDLE1")>>4);
+			ret = (readinputportbytag("CONTROL1") & 0x90) | qnum | (readinputportbytag("PADDLE1") >> 4);
 
 		if (!qstrobe) qnum ^= 0x20;
 
@@ -1139,68 +1166,54 @@ static READ8_HANDLER( quester_paddle_r )
 	}
 }
 
-DRIVER_INIT( quester )
+DRIVER_INIT(quester)
 {
 	namcos1_driver_init(NULL);
 	memory_install_read8_handler(3, ADDRESS_SPACE_PROGRAM, 0x1400, 0x1401, 0, 0, quester_paddle_r);
 }
 
-
-
-static READ8_HANDLER( berabohm_buttons_r )
+static READ8_HANDLER(berabohm_buttons_r)
 {
 	int res;
 	static int input_count, strobe, strobe_count;
 
-
-	if (offset == 0)
-	{
+	if (offset == 0) {
 		int inp = input_count;
 
 		if (inp == 4) res = readinputportbytag("CONTROL0");
-		else
-		{
+		else {
 			char portname[4];
 
 #ifdef PRESSURE_SENSITIVE
 			static int counter[4];
 
-			sprintf(portname,"IN%d",inp);	/* IN0-IN3 */
+			sprintf(portname, "IN%d", inp); /* IN0-IN3 */
 			res = readinputportbytag(portname);
-			if (res & 0x80)
-			{
+			if (res & 0x80) {
 				if (counter[inp] >= 0)
 					res = 0x40 | counter[inp];
-				else
-				{
+				else {
 					if (res & 0x40) res = 0x40;
 					else res = 0x00;
 				}
-			}
-			else if (res & 0x40)
-			{
-				if (counter[inp] < 0x3f)
-				{
+			} else if (res & 0x40) {
+				if (counter[inp] < 0x3f) {
 					counter[inp] += 4;
 					res = 0x00;
-				}
-				else res = 0x7f;
-			}
-			else
+				} else res = 0x7f;
+			} else
 				counter[inp] = -1;
 #else
-			sprintf(portname,"IN%d",inp);	/* IN0-IN3 */
+			sprintf(portname, "IN%d", inp); /* IN0-IN3 */
 			res = readinputportbytag(portname);
-			if (res & 1) res = 0x7f;		/* weak */
-			else if (res & 2) res = 0x48;	/* medium */
-			else if (res & 4) res = 0x40;	/* strong */
+			if (res & 1) res = 0x7f; /* weak */
+			else if (res & 2) res = 0x48; /* medium */
+			else if (res & 4) res = 0x40; /* strong */
 #endif
 		}
 
 		return res;
-	}
-	else
-	{
+	} else {
 		res = readinputportbytag("CONTROL1") & 0x8f;
 
 		/*
@@ -1209,12 +1222,10 @@ static READ8_HANDLER( berabohm_buttons_r )
 		 * digital sounds at once. This value is enough to read all inputs at least
 		 * once per frame
 		 */
-		if (++strobe_count > 4)
-		{
+		if (++strobe_count > 4) {
 			strobe_count = 0;
 			strobe ^= 0x40;
-			if (strobe == 0)
-			{
+			if (strobe == 0) {
 				input_count = (input_count + 1) % 5;
 				if (input_count == 3) res |= 0x10;
 			}
@@ -1226,27 +1237,22 @@ static READ8_HANDLER( berabohm_buttons_r )
 	}
 }
 
-DRIVER_INIT( berabohm )
+DRIVER_INIT(berabohm)
 {
 	namcos1_driver_init(NULL);
 	memory_install_read8_handler(3, ADDRESS_SPACE_PROGRAM, 0x1400, 0x1401, 0, 0, berabohm_buttons_r);
 }
 
-
-
-static READ8_HANDLER( faceoff_inputs_r )
+static READ8_HANDLER(faceoff_inputs_r)
 {
 	int res;
 	static int input_count, strobe_count, stored_input[2];
 
-	if (offset == 0)
-	{
+	if (offset == 0) {
 		res = (readinputportbytag("CONTROL0") & 0x80) | stored_input[0];
 
 		return res;
-	}
-	else
-	{
+	} else {
 		res = readinputportbytag("CONTROL1") & 0x80;
 
 		/*
@@ -1255,30 +1261,26 @@ static READ8_HANDLER( faceoff_inputs_r )
 		 * digital sounds at once. This value is enough to read all inputs at least
 		 * once per frame
 		 */
-		if (++strobe_count > 8)
-		{
+		if (++strobe_count > 8) {
 			strobe_count = 0;
 
 			res |= input_count;
 
-			switch (input_count)
-			{
-				case 0:
-					stored_input[0] = readinputportbytag("IN0") & 0x1f;
-					stored_input[1] = (readinputportbytag("IN3") & 0x07) << 3;
+			switch (input_count) {
+			case 0 :
+				stored_input[0] = readinputportbytag("IN0") & 0x1f;
+				stored_input[1] = (readinputportbytag("IN3") & 0x07) << 3;
 
-				case 3:
-					stored_input[0] = readinputportbytag("IN2") & 0x1f;
+			case 3 :
+				stored_input[0] = readinputportbytag("IN2") & 0x1f;
 
-				case 4:
-					stored_input[0] = readinputportbytag("IN1") & 0x1f;
-					stored_input[1] = readinputportbytag("IN3") & 0x18;
+			case 4 :
+				stored_input[0] = readinputportbytag("IN1") & 0x1f;
+				stored_input[1] = readinputportbytag("IN3") & 0x18;
 			}
 
 			input_count = (input_count + 1) & 7;
-		}
-		else
-		{
+		} else {
 			res |= 0x40 | stored_input[1];
 		}
 
@@ -1286,8 +1288,9 @@ static READ8_HANDLER( faceoff_inputs_r )
 	}
 }
 
-DRIVER_INIT( faceoff )
+DRIVER_INIT(faceoff)
 {
 	namcos1_driver_init(NULL);
 	memory_install_read8_handler(3, ADDRESS_SPACE_PROGRAM, 0x1400, 0x1401, 0, 0, faceoff_inputs_r);
 }
+

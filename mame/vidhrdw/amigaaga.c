@@ -4,16 +4,14 @@
  * Amiga Advanced Graphics Architecture
  */
 
-
-
 #include "driver.h"
 #include "includes/amiga.h"
 
-#define LOG_COPPER			0
-#define GUESS_COPPER_OFFSET	0
-#define LOG_SPRITE_DMA		0
+#define LOG_COPPER 0
+#define GUESS_COPPER_OFFSET 0
+#define LOG_SPRITE_DMA 0
 
-#define COPPER_CYCLES_TO_PIXELS(x)		(4 * (x))
+#define COPPER_CYCLES_TO_PIXELS(x) (4 * (x))
 
 static pen_t aga_palette[256];
 
@@ -89,39 +87,35 @@ static UINT8 separate_bitplanes[2][64];
 
 void aga_palette_write(int color_reg, UINT16 data)
 {
-	int r,g,b;
-	int cr,cg,cb;
+	int r, g, b;
+	int cr, cg, cb;
 	int color;
 
-	color = ((CUSTOM_REG(REG_BPLCON3) >> 13) & 0x07)*32 + color_reg;
+	color = ((CUSTOM_REG(REG_BPLCON3) >> 13) & 0x07) * 32 + color_reg;
 	r = (data & 0xf00) >> 8;
 	g = (data & 0x0f0) >> 4;
 	b = (data & 0x00f) >> 0;
 	cr = RGB_RED(aga_palette[color]);
 	cg = RGB_GREEN(aga_palette[color]);
 	cb = RGB_BLUE(aga_palette[color]);
-	if (BIT(CUSTOM_REG(REG_BPLCON3),9))
-	{
+	if (BIT(CUSTOM_REG(REG_BPLCON3), 9)) {
 
 		cr = (cr & 0xf0) | r;
 		cg = (cg & 0xf0) | g;
 		cb = (cb & 0xf0) | b;
-	}
-	else
-	{
+	} else {
 		cr = (r << 4) | r;
 		cg = (g << 4) | g;
 		cb = (b << 4) | b;
 	}
-	aga_palette[color] = MAKE_RGB(cr,cg,cb);
+	aga_palette[color] = MAKE_RGB(cr, cg, cb);
 }
 
-VIDEO_START( amiga_aga )
+VIDEO_START(amiga_aga)
 {
 	int j;
 
-	for (j = 0; j < 64; j++)
-	{
+	for (j = 0; j < 64; j++) {
 		int pf1pix = ((j >> 0) & 1) | ((j >> 1) & 2) | ((j >> 2) & 4);
 		int pf2pix = ((j >> 1) & 1) | ((j >> 2) & 2) | ((j >> 3) & 4);
 
@@ -168,8 +162,7 @@ static int copper_execute_next(int xpos)
 	if ((CUSTOM_REG(REG_DMACON) & (DMACON_COPEN | DMACON_DMAEN)) != (DMACON_COPEN | DMACON_DMAEN))
 		return 511;
 
-	if (copper_pending_offset)
-	{
+	if (copper_pending_offset) {
 		if (LOG_COPPER)
 			logerror("%02X.%02X: Write to %s = %04x\n", last_scanline, xpos / 2, amiga_custom_names[copper_pending_offset & 0xff], copper_pending_data);
 
@@ -177,13 +170,11 @@ static int copper_execute_next(int xpos)
 		copper_pending_offset = 0;
 	}
 
-	if (copper_waiting)
-	{
+	if (copper_waiting) {
 		int curpos = (last_scanline << 8) | (xpos >> 1);
 
 		if ((curpos & copper_waitmask) >= (copper_waitval & copper_waitmask) &&
-			(!copper_waitblit || !(CUSTOM_REG(REG_DMACON) & DMACON_BBUSY)))
-		{
+			(!copper_waitblit || !(CUSTOM_REG(REG_DMACON) & DMACON_BBUSY))) {
 			copper_waiting = FALSE;
 #if GUESS_COPPER_OFFSET
 			return xpos + COPPER_CYCLES_TO_PIXELS(1 + wait_offset);
@@ -210,20 +201,15 @@ static int copper_execute_next(int xpos)
 	if (LOG_COPPER)
 		logerror("%02X.%02X: Copper inst @ %06x = %04x %04x\n", last_scanline, xpos / 2, copper_pc, word0, word1);
 
-	if ((word0 & 1) == 0)
-	{
+	if ((word0 & 1) == 0) {
 		int min = (CUSTOM_REG(REG_COPCON) & 2) ? 0x20 : 0x40;
 
 		word0 = (word0 >> 1) & 0xff;
-		if (word0 >= min)
-		{
+		if (word0 >= min) {
 
 			copper_pending_offset = word0;
 			copper_pending_data = word1;
-		}
-
-		else
-		{
+		} else {
 			if (LOG_COPPER)
 				logerror("%02X.%02X: Aborting copper on illegal write\n", last_scanline, xpos / 2);
 
@@ -233,32 +219,25 @@ static int copper_execute_next(int xpos)
 			copper_waiting = TRUE;
 			return 511;
 		}
-	}
-	else
-	{
+	} else {
 
 		copper_waitval = word0 & 0xfffe;
 		copper_waitmask = word1 | 0x8001;
 		copper_waitblit = (~word1 >> 15) & 1;
 
-		if ((word1 & 1) == 0)
-		{
+		if ((word1 & 1) == 0) {
 			if (LOG_COPPER)
 				logerror("  Waiting for %04x & %04x (currently %04x)\n", copper_waitval, copper_waitmask, (last_scanline << 8) | (xpos >> 1));
 
 			copper_waiting = TRUE;
-		}
-
-		else
-		{
+		} else {
 			int curpos = (last_scanline << 8) | (xpos >> 1);
 
 			if (LOG_COPPER)
 				logerror("  Skipping if %04x & %04x (currently %04x)\n", copper_waitval, copper_waitmask, (last_scanline << 8) | (xpos >> 1));
 
 			if ((curpos & copper_waitmask) >= (copper_waitval & copper_waitmask) &&
-				(!copper_waitblit || !(CUSTOM_REG(REG_DMACON) & DMACON_BBUSY)))
-			{
+				(!copper_waitblit || !(CUSTOM_REG(REG_DMACON) & DMACON_BBUSY))) {
 				if (LOG_COPPER)
 					logerror("  Skipped\n");
 
@@ -273,21 +252,18 @@ static int copper_execute_next(int xpos)
 
 void amiga_aga_sprite_dma_reset(int which)
 {
-	if (LOG_SPRITE_DMA) logerror("sprite %d dma reset\n", which );
+	if (LOG_SPRITE_DMA) logerror("sprite %d dma reset\n", which);
 	sprite_dma_reload_mask |= 1 << which;
 	sprite_dma_live_mask |= 1 << which;
 }
 
 void amiga_aga_sprite_enable_comparitor(int which, int enable)
 {
-	if (LOG_SPRITE_DMA) logerror("sprite %d comparitor %sable\n", which, enable ? "en" : "dis" );
-	if (enable)
-	{
+	if (LOG_SPRITE_DMA) logerror("sprite %d comparitor %sable\n", which, enable ? "en" : "dis");
+	if (enable) {
 		sprite_comparitor_enable_mask |= 1 << which;
 		sprite_dma_live_mask &= ~(1 << which);
-	}
-	else
-	{
+	} else {
 		sprite_comparitor_enable_mask &= ~(1 << which);
 		sprite_ctl_written |= (1 << which);
 	}
@@ -295,47 +271,46 @@ void amiga_aga_sprite_enable_comparitor(int which, int enable)
 
 INLINE void fetch_sprite_data(int scanline, int sprite)
 {
-	switch((CUSTOM_REG(REG_FMODE) >> 2) & 0x03)
-	{
-		case 0:
-			aga_sprdata[sprite][0] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 0);
-			aga_sprdatb[sprite][0] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 2);
-			CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) += 4;
-			aga_sprite_fetched_words = 1;
-			if (LOG_SPRITE_DMA) logerror("%3d:sprite %d fetch: data=%04X-%04X\n", scanline, sprite, aga_sprdata[sprite][0], aga_sprdatb[sprite][0]);
-			break;
-		case 1:
-		case 2:
-			aga_sprdata[sprite][0] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 0);
-			aga_sprdata[sprite][1] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 2);
-			CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) += 4;
-			aga_sprdatb[sprite][0] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 0);
-			aga_sprdatb[sprite][1] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 2);
-			CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) += 4;
-			aga_sprite_fetched_words = 2;
-			if (LOG_SPRITE_DMA) logerror("%3d:sprite %d fetch: data=%04X-%04X %04X-%04X\n", scanline, sprite, aga_sprdata[sprite][0], aga_sprdatb[sprite][0], aga_sprdata[sprite][1], aga_sprdatb[sprite][1] );
-			break;
-		case 3:
-			aga_sprdata[sprite][0] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 0);
-			aga_sprdata[sprite][1] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 2);
-			CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) += 4;
-			aga_sprdata[sprite][2] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 0);
-			aga_sprdata[sprite][3] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 2);
-			CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) += 4;
-			aga_sprdatb[sprite][0] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 0);
-			aga_sprdatb[sprite][1] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 2);
-			CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) += 4;
-			aga_sprdatb[sprite][2] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 0);
-			aga_sprdatb[sprite][3] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 2);
-			CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) += 4;
-			aga_sprite_fetched_words = 4;
-			if (LOG_SPRITE_DMA) logerror("%3d:sprite %d fetch: data=%04X-%04X %04X-%04X %04X-%04X %04X-%04X\n",
-										scanline, sprite,
-										aga_sprdata[sprite][0], aga_sprdatb[sprite][0],
-										aga_sprdata[sprite][1], aga_sprdatb[sprite][1],
-										aga_sprdata[sprite][2], aga_sprdatb[sprite][2],
-										aga_sprdata[sprite][3], aga_sprdatb[sprite][3]);
-			break;
+	switch ((CUSTOM_REG(REG_FMODE) >> 2) & 0x03) {
+	case 0 :
+		aga_sprdata[sprite][0] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 0);
+		aga_sprdatb[sprite][0] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 2);
+		CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) += 4;
+		aga_sprite_fetched_words = 1;
+		if (LOG_SPRITE_DMA) logerror("%3d:sprite %d fetch: data=%04X-%04X\n", scanline, sprite, aga_sprdata[sprite][0], aga_sprdatb[sprite][0]);
+		break;
+	case 1 :
+	case 2 :
+		aga_sprdata[sprite][0] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 0);
+		aga_sprdata[sprite][1] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 2);
+		CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) += 4;
+		aga_sprdatb[sprite][0] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 0);
+		aga_sprdatb[sprite][1] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 2);
+		CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) += 4;
+		aga_sprite_fetched_words = 2;
+		if (LOG_SPRITE_DMA) logerror("%3d:sprite %d fetch: data=%04X-%04X %04X-%04X\n", scanline, sprite, aga_sprdata[sprite][0], aga_sprdatb[sprite][0], aga_sprdata[sprite][1], aga_sprdatb[sprite][1]);
+		break;
+	case 3 :
+		aga_sprdata[sprite][0] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 0);
+		aga_sprdata[sprite][1] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 2);
+		CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) += 4;
+		aga_sprdata[sprite][2] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 0);
+		aga_sprdata[sprite][3] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 2);
+		CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) += 4;
+		aga_sprdatb[sprite][0] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 0);
+		aga_sprdatb[sprite][1] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 2);
+		CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) += 4;
+		aga_sprdatb[sprite][2] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 0);
+		aga_sprdatb[sprite][3] = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) + 2);
+		CUSTOM_REG_LONG(REG_SPR0PTH + 2 * sprite) += 4;
+		aga_sprite_fetched_words = 4;
+		if (LOG_SPRITE_DMA) logerror("%3d:sprite %d fetch: data=%04X-%04X %04X-%04X %04X-%04X %04X-%04X\n",
+				scanline, sprite,
+				aga_sprdata[sprite][0], aga_sprdatb[sprite][0],
+				aga_sprdata[sprite][1], aga_sprdatb[sprite][1],
+				aga_sprdata[sprite][2], aga_sprdatb[sprite][2],
+				aga_sprdata[sprite][3], aga_sprdatb[sprite][3]);
+		break;
 	}
 	aga_sprite_dma_used_words[sprite] = 0;
 }
@@ -349,13 +324,11 @@ static void update_sprite_dma(int scanline)
 	if (maxdma > 8)
 		maxdma = 8;
 
-	for (num = 0; num < maxdma; num++)
-	{
+	for (num = 0; num < maxdma; num++) {
 		int bitmask = 1 << num;
 		int vstart, vstop;
 
-		if (dmaenable && (sprite_dma_live_mask & bitmask) && (sprite_dma_reload_mask & bitmask) && !(sprite_ctl_written & bitmask))
-		{
+		if (dmaenable && (sprite_dma_live_mask & bitmask) && (sprite_dma_reload_mask & bitmask) && !(sprite_ctl_written & bitmask)) {
 
 			sprite_comparitor_enable_mask &= ~bitmask;
 			sprite_dma_reload_mask &= ~bitmask;
@@ -364,17 +337,16 @@ static void update_sprite_dma(int scanline)
 			CUSTOM_REG(REG_SPR0CTL + 4 * num) = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * num) + 2);
 			CUSTOM_REG_LONG(REG_SPR0PTH + 2 * num) += 4;
 
-			switch((CUSTOM_REG(REG_FMODE) >> 2) & 0x03)
-			{
-				case 0:
-					break;
-				case 1:
-				case 2:
-					CUSTOM_REG_LONG(REG_SPR0PTH + 2 * num) += 4;
-					break;
-				case 3:
-					CUSTOM_REG_LONG(REG_SPR0PTH + 2 * num) += 3*4;
-					break;
+			switch ((CUSTOM_REG(REG_FMODE) >> 2) & 0x03) {
+			case 0 :
+				break;
+			case 1 :
+			case 2 :
+				CUSTOM_REG_LONG(REG_SPR0PTH + 2 * num) += 4;
+				break;
+			case 3 :
+				CUSTOM_REG_LONG(REG_SPR0PTH + 2 * num) += 3 * 4;
+				break;
 			}
 			if (LOG_SPRITE_DMA) logerror("%3d:sprite %d fetch: pos=%04X ctl=%04X\n", scanline, num, CUSTOM_REG(REG_SPR0POS + 4 * num), CUSTOM_REG(REG_SPR0CTL + 4 * num));
 		}
@@ -382,14 +354,12 @@ static void update_sprite_dma(int scanline)
 		vstart = (CUSTOM_REG(REG_SPR0POS + 4 * num) >> 8) | ((CUSTOM_REG(REG_SPR0CTL + 4 * num) << 6) & 0x100);
 		vstop = (CUSTOM_REG(REG_SPR0CTL + 4 * num) >> 8) | ((CUSTOM_REG(REG_SPR0CTL + 4 * num) << 7) & 0x100);
 
-		if (scanline == vstart)
-		{
+		if (scanline == vstart) {
 			sprite_comparitor_enable_mask |= 1 << num;
 			if (LOG_SPRITE_DMA) logerror("%3d:sprite %d comparitor enable\n", scanline, num);
 		}
 
-		if (scanline == vstop)
-		{
+		if (scanline == vstop) {
 			sprite_ctl_written &= ~bitmask;
 			sprite_comparitor_enable_mask &= ~bitmask;
 			sprite_dma_reload_mask |= 1 << num;
@@ -398,8 +368,7 @@ static void update_sprite_dma(int scanline)
 			if (LOG_SPRITE_DMA) logerror("%3d:sprite %d comparitor disable, prepare for reload\n", scanline, num);
 		}
 
-		if (dmaenable && (sprite_dma_live_mask & bitmask) && (sprite_comparitor_enable_mask & bitmask))
-		{
+		if (dmaenable && (sprite_dma_live_mask & bitmask) && (sprite_comparitor_enable_mask & bitmask)) {
 			fetch_sprite_data(scanline, num);
 		}
 	}
@@ -408,7 +377,7 @@ static void update_sprite_dma(int scanline)
 INLINE UINT32 interleave_sprite_data(UINT16 lobits, UINT16 hibits)
 {
 	return (expand_byte[lobits & 0xff] << 0) | (expand_byte[lobits >> 8] << 16) |
-		   (expand_byte[hibits & 0xff] << 1) | (expand_byte[hibits >> 8] << 17);
+		(expand_byte[hibits & 0xff] << 1) | (expand_byte[hibits >> 8] << 17);
 }
 
 static int get_sprite_pixel(int x)
@@ -417,30 +386,24 @@ static int get_sprite_pixel(int x)
 	int num, pair;
 
 	for (num = 0; num < 8; num++)
-		if (sprite_comparitor_enable_mask & (1 << num))
-		{
+		if (sprite_comparitor_enable_mask & (1 << num)) {
 
-			if (sprite_remain[num] == 0)
-			{
+			if (sprite_remain[num] == 0) {
 				int hstart = ((CUSTOM_REG(REG_SPR0POS + 4 * num) & 0xff) << 1) | (CUSTOM_REG(REG_SPR0CTL + 4 * num) & 1);
-				if (hstart == x)
-				{
+				if (hstart == x) {
 					sprite_remain[num] = 16;
 					sprite_shiftreg[num] = interleave_sprite_data(aga_sprdata[num][0], aga_sprdatb[num][0]);
 					aga_sprite_dma_used_words[num] = 1;
 				}
 			}
 
-			if (sprite_remain[num] != 0)
-			{
+			if (sprite_remain[num] != 0) {
 				sprite_remain[num]--;
 				pixels |= (sprite_shiftreg[num] & 0xc0000000) >> (16 + 2 * (7 - num));
 				sprite_shiftreg[num] <<= 2;
 
-				if (sprite_remain[num] == 0)
-				{
-					if (aga_sprite_dma_used_words[num] < aga_sprite_fetched_words)
-					{
+				if (sprite_remain[num] == 0) {
+					if (aga_sprite_dma_used_words[num] < aga_sprite_fetched_words) {
 						sprite_remain[num] = 16;
 						sprite_shiftreg[num] = interleave_sprite_data(aga_sprdata[num][aga_sprite_dma_used_words[num]], aga_sprdatb[num][aga_sprite_dma_used_words[num]]);
 						aga_sprite_dma_used_words[num]++;
@@ -449,8 +412,7 @@ static int get_sprite_pixel(int x)
 			}
 		}
 
-	if (pixels)
-	{
+	if (pixels) {
 		static const UINT16 ormask[16] =
 		{
 			0x0000, 0x000c, 0x00c0, 0x00cc, 0x0c00, 0x0c0c, 0x0cc0, 0x0ccc,
@@ -476,8 +438,7 @@ static int get_sprite_pixel(int x)
 		CUSTOM_REG(REG_CLXDAT) |= spritecollide[collide];
 
 		for (pair = 0; pixels; pair++, pixels >>= 4)
-			if (pixels & 0x0f)
-			{
+			if (pixels & 0x0f) {
 
 				if (CUSTOM_REG(REG_SPR1CTL + 8 * pair) & 0x0080)
 					return (pixels & 0xf) | osprm | (collide << 8) | (pair << 12);
@@ -496,11 +457,9 @@ static int get_sprite_pixel(int x)
 INLINE UINT8 assemble_odd_bitplanes(int planes, int obitoffs)
 {
 	UINT8 pix = (aga_bpldat[0] >> obitoffs) & 1;
-	if (planes >= 3)
-	{
+	if (planes >= 3) {
 		pix |= ((aga_bpldat[2] >> obitoffs) & 1) << 2;
-		if (planes >= 5)
-		{
+		if (planes >= 5) {
 			pix |= ((aga_bpldat[4] >> obitoffs) & 1) << 4;
 			if (planes >= 7)
 				pix |= ((aga_bpldat[6] >> obitoffs) & 1) << 6;
@@ -512,14 +471,11 @@ INLINE UINT8 assemble_odd_bitplanes(int planes, int obitoffs)
 INLINE UINT8 assemble_even_bitplanes(int planes, int ebitoffs)
 {
 	UINT8 pix = 0;
-	if (planes >= 2)
-	{
+	if (planes >= 2) {
 		pix |= ((aga_bpldat[1] >> ebitoffs) & 1) << 1;
-		if (planes >= 4)
-		{
+		if (planes >= 4) {
 			pix |= ((aga_bpldat[3] >> ebitoffs) & 1) << 3;
-			if (planes >= 6)
-			{
+			if (planes >= 6) {
 				pix |= ((aga_bpldat[5] >> ebitoffs) & 1) << 5;
 				if (planes >= 8)
 					pix |= ((aga_bpldat[7] >> ebitoffs) & 1) << 7;
@@ -531,29 +487,28 @@ INLINE UINT8 assemble_even_bitplanes(int planes, int ebitoffs)
 
 INLINE void fetch_bitplane_data(int plane)
 {
-	switch (CUSTOM_REG(REG_FMODE) & 0x03)
-	{
-		case 0:
-			aga_bpldat[plane] = (UINT64)amiga_chip_ram_r(CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2));
-			CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2) += 2;
-			break;
-		case 1:
-		case 2:
-			aga_bpldat[plane] = (UINT64)amiga_chip_ram_r(CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2)) << 16;
-			CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2) += 2;
-			aga_bpldat[plane] |= ((UINT64)amiga_chip_ram_r(CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2)));
-			CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2) += 2;
-			break;
-		case 3:
-			aga_bpldat[plane] = (UINT64)amiga_chip_ram_r(CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2)) << 48;
-			CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2) += 2;
-			aga_bpldat[plane] |= ((UINT64)amiga_chip_ram_r(CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2))) << 32;
-			CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2) += 2;
-			aga_bpldat[plane] |= ((UINT64)amiga_chip_ram_r(CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2))) << 16;
-			CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2) += 2;
-			aga_bpldat[plane] |= (UINT64)amiga_chip_ram_r(CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2));
-			CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2) += 2;
-			break;
+	switch (CUSTOM_REG(REG_FMODE) & 0x03) {
+	case 0 :
+		aga_bpldat[plane] = (UINT64)amiga_chip_ram_r(CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2));
+		CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2) += 2;
+		break;
+	case 1 :
+	case 2 :
+		aga_bpldat[plane] = (UINT64)amiga_chip_ram_r(CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2)) << 16;
+		CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2) += 2;
+		aga_bpldat[plane] |= ((UINT64)amiga_chip_ram_r(CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2)));
+		CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2) += 2;
+		break;
+	case 3 :
+		aga_bpldat[plane] = (UINT64)amiga_chip_ram_r(CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2)) << 48;
+		CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2) += 2;
+		aga_bpldat[plane] |= ((UINT64)amiga_chip_ram_r(CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2))) << 32;
+		CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2) += 2;
+		aga_bpldat[plane] |= ((UINT64)amiga_chip_ram_r(CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2))) << 16;
+		CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2) += 2;
+		aga_bpldat[plane] |= (UINT64)amiga_chip_ram_r(CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2));
+		CUSTOM_REG_LONG(REG_BPL1PTH + plane * 2) += 2;
+		break;
 	}
 }
 
@@ -564,28 +519,27 @@ void aga_diwhigh_written(int written)
 
 INLINE int update_ham(int newpix)
 {
-	switch (newpix & 0x03)
-	{
-		case 0:
-			ham_color = aga_palette[(newpix >> 2) & 0x3f];
-			break;
+	switch (newpix & 0x03) {
+	case 0 :
+		ham_color = aga_palette[(newpix >> 2) & 0x3f];
+		break;
 
-		case 1:
-			ham_color = MAKE_RGB(RGB_RED(ham_color), RGB_GREEN(ham_color), (newpix & 0xfc) | (RGB_BLUE(ham_color) & 0x03));
-			break;
+	case 1 :
+		ham_color = MAKE_RGB(RGB_RED(ham_color), RGB_GREEN(ham_color), (newpix & 0xfc) | (RGB_BLUE(ham_color) & 0x03));
+		break;
 
-		case 2:
-			ham_color = MAKE_RGB((newpix & 0xfc) | (RGB_RED(ham_color) & 0x03), RGB_GREEN(ham_color), RGB_BLUE(ham_color));
-			break;
+	case 2 :
+		ham_color = MAKE_RGB((newpix & 0xfc) | (RGB_RED(ham_color) & 0x03), RGB_GREEN(ham_color), RGB_BLUE(ham_color));
+		break;
 
-		case 3:
-			ham_color = MAKE_RGB(RGB_RED(ham_color), (newpix & 0xfc) | (RGB_GREEN(ham_color) & 0x03), RGB_BLUE(ham_color));
-			break;
+	case 3 :
+		ham_color = MAKE_RGB(RGB_RED(ham_color), (newpix & 0xfc) | (RGB_GREEN(ham_color) & 0x03), RGB_BLUE(ham_color));
+		break;
 	}
 	return ham_color;
 }
 
-void amiga_aga_render_scanline(mame_bitmap *bitmap, int scanline)
+void amiga_aga_render_scanline(mame_bitmap* bitmap, int scanline)
 {
 	UINT16 save_color0 = CUSTOM_REG(REG_COLOR00);
 	int ddf_start_pixel = 0, ddf_stop_pixel = 0;
@@ -596,7 +550,7 @@ void amiga_aga_render_scanline(mame_bitmap *bitmap, int scanline)
 	int planes = 0;
 
 	int x;
-	UINT32 *dst = NULL;
+	UINT32* dst = NULL;
 	int ebitoffs = 0, obitoffs = 0;
 	int ecolmask = 0, ocolmask = 0;
 	int edelay = 0, odelay = 0;
@@ -607,8 +561,7 @@ void amiga_aga_render_scanline(mame_bitmap *bitmap, int scanline)
 
 	last_scanline = scanline;
 
-	if (scanline == 0)
-	{
+	if (scanline == 0) {
 		aga_copper_setpc(CUSTOM_REG_LONG(REG_COP1LCH));
 		ham_color = CUSTOM_REG(REG_COLOR00);
 	}
@@ -616,7 +569,7 @@ void amiga_aga_render_scanline(mame_bitmap *bitmap, int scanline)
 	update_sprite_dma(scanline);
 
 	if (bitmap != NULL)
-		dst = ((UINT32 *)bitmap->line[scanline]);
+		dst = ((UINT32*)bitmap->line[scanline]);
 
 	memset(sprite_remain, 0, sizeof(sprite_remain));
 
@@ -624,12 +577,10 @@ void amiga_aga_render_scanline(mame_bitmap *bitmap, int scanline)
 		CUSTOM_REG(REG_COLOR00) = genlock_color;
 
 	next_copper_x = 2;
-	for (x = 0; x < 0xe8*2; x++)
-	{
+	for (x = 0; x < 0xe8 * 2; x++) {
 		int sprpix;
 
-		if (x == next_copper_x)
-		{
+		if (x == next_copper_x) {
 
 			CUSTOM_REG(REG_COLOR00) = save_color0;
 			next_copper_x = copper_execute_next(x);
@@ -638,7 +589,7 @@ void amiga_aga_render_scanline(mame_bitmap *bitmap, int scanline)
 				CUSTOM_REG(REG_COLOR00) = genlock_color;
 
 			planes = (CUSTOM_REG(REG_BPLCON0) & (BPLCON0_BPU0 | BPLCON0_BPU1 | BPLCON0_BPU2)) >> 12;
-			if ( CUSTOM_REG(REG_BPLCON0) & BPLCON0_BPU3 )
+			if (CUSTOM_REG(REG_BPLCON0) & BPLCON0_BPU3)
 				planes |= 8;
 
 			hires = CUSTOM_REG(REG_BPLCON0) & BPLCON0_HIRES;
@@ -646,47 +597,39 @@ void amiga_aga_render_scanline(mame_bitmap *bitmap, int scanline)
 			dualpf = CUSTOM_REG(REG_BPLCON0) & BPLCON0_DBLPF;
 			lace = CUSTOM_REG(REG_BPLCON0) & BPLCON0_LACE;
 
-			switch(CUSTOM_REG(REG_FMODE) & 0x3)
-			{
-				case 0: defbitoffs = 15; break;
-				case 1:
-				case 2: defbitoffs = 31; break;
-				case 3: defbitoffs = 63; break;
+			switch (CUSTOM_REG(REG_FMODE) & 0x3) {
+			case 0 : defbitoffs = 15; break;
+			case 1 :
+			case 2 : defbitoffs = 31; break;
+			case 3 : defbitoffs = 63; break;
 			}
 
-			ddf_start_pixel = ( CUSTOM_REG(REG_DDFSTRT) & 0xfc ) * 2 + (hires ? 9 : 17);
-			ddf_stop_pixel = ( CUSTOM_REG(REG_DDFSTOP) & 0xfc ) * 2 + (hires ? (9 + defbitoffs - ((defbitoffs >= 31) ? 16 : 0)) : (17 + defbitoffs));
+			ddf_start_pixel = (CUSTOM_REG(REG_DDFSTRT) & 0xfc) * 2 + (hires ? 9 : 17);
+			ddf_stop_pixel = (CUSTOM_REG(REG_DDFSTOP) & 0xfc) * 2 + (hires ? (9 + defbitoffs - ((defbitoffs >= 31) ? 16 : 0)) : (17 + defbitoffs));
 
-			if ( ( CUSTOM_REG(REG_DDFSTRT) ^ CUSTOM_REG(REG_DDFSTOP) ) & 0x04 )
+			if ((CUSTOM_REG(REG_DDFSTRT) ^ CUSTOM_REG(REG_DDFSTOP)) & 0x04)
 				ddf_stop_pixel += 8;
 
 			hstart = CUSTOM_REG(REG_DIWSTRT) & 0xff;
 			hstop = (CUSTOM_REG(REG_DIWSTOP) & 0xff);
 
-			if (diwhigh_written)
-			{
+			if (diwhigh_written) {
 				hstart |= ((CUSTOM_REG(REG_DIWHIGH) >> 5) & 1) << 8;
 				hstop |= ((CUSTOM_REG(REG_DIWHIGH) >> 13) & 1) << 8;
-			}
-			else
-			{
+			} else {
 				hstop |= 0x100;
 			}
-			if ( hstop < hstart )
-			{
+			if (hstop < hstart) {
 				hstart = 0x00;
 				hstop = 0x1ff;
 			}
 
 			vstart = CUSTOM_REG(REG_DIWSTRT) >> 8;
 			vstop = (CUSTOM_REG(REG_DIWSTOP) >> 8);
-			if (diwhigh_written)
-			{
+			if (diwhigh_written) {
 				vstart |= (CUSTOM_REG(REG_DIWHIGH) & 7) << 8;
 				vstop |= ((CUSTOM_REG(REG_DIWHIGH) >> 8) & 7) << 8;
-			}
-			else
-			{
+			} else {
 				if ((vstop & 0x80) == 0)
 					vstop |= 0x100;
 			}
@@ -700,25 +643,20 @@ void amiga_aga_render_scanline(mame_bitmap *bitmap, int scanline)
 		}
 
 		if (dst != NULL)
-			dst[x*2+0] =
-			dst[x*2+1] = aga_palette[0];
+			dst[x * 2 + 0] =
+				dst[x * 2 + 1] = aga_palette[0];
 
-		if (x == ddf_start_pixel)
-		{
+		if (x == ddf_start_pixel) {
 			odelay = CUSTOM_REG(REG_BPLCON1) & 0xf;
-			edelay = ( CUSTOM_REG(REG_BPLCON1) >> 4 ) & 0x0f;
+			edelay = (CUSTOM_REG(REG_BPLCON1) >> 4) & 0x0f;
 
-			if ( hires )
-			{
-				obitoffs = defbitoffs + ( odelay << 1 );
-				ebitoffs = defbitoffs + ( edelay << 1 );
-			}
-			else
-			{
-				if ( CUSTOM_REG(REG_DDFSTRT) & 0x04 )
-				{
-					odelay = ( odelay + 8 ) & 0x0f;
-					edelay = ( edelay + 8 ) & 0x0f;
+			if (hires) {
+				obitoffs = defbitoffs + (odelay << 1);
+				ebitoffs = defbitoffs + (edelay << 1);
+			} else {
+				if (CUSTOM_REG(REG_DDFSTRT) & 0x04) {
+					odelay = (odelay + 8) & 0x0f;
+					edelay = (edelay + 8) & 0x0f;
 				}
 
 				obitoffs = defbitoffs + odelay;
@@ -732,17 +670,13 @@ void amiga_aga_render_scanline(mame_bitmap *bitmap, int scanline)
 		sprpix = get_sprite_pixel(x);
 
 		if ((CUSTOM_REG(REG_DMACON) & (DMACON_BPLEN | DMACON_DMAEN)) == (DMACON_BPLEN | DMACON_DMAEN) &&
-			planes > 0 && scanline >= vstart && scanline < vstop)
-		{
+			planes > 0 && scanline >= vstart && scanline < vstop) {
 			int pfpix0 = 0, pfpix1 = 0, collide;
 
-			if (x >= ddf_start_pixel && x <= ddf_stop_pixel + odelay)
-			{
+			if (x >= ddf_start_pixel && x <= ddf_stop_pixel + odelay) {
 
-				if (obitoffs == defbitoffs)
-				{
-					for (pl = 0; pl < planes; pl += 2)
-					{
+				if (obitoffs == defbitoffs) {
+					for (pl = 0; pl < planes; pl += 2) {
 						fetch_bitplane_data(pl);
 					}
 				}
@@ -750,36 +684,29 @@ void amiga_aga_render_scanline(mame_bitmap *bitmap, int scanline)
 				pfpix0 |= assemble_odd_bitplanes(planes, obitoffs);
 				obitoffs--;
 
-				if (hires)
-				{
+				if (hires) {
 
-					if (obitoffs < 0)
-					{
+					if (obitoffs < 0) {
 						obitoffs = defbitoffs;
 
-						for (pl = 0; pl < planes; pl += 2)
-						{
+						for (pl = 0; pl < planes; pl += 2) {
 							fetch_bitplane_data(pl);
 						}
 					}
 
 					pfpix1 |= assemble_odd_bitplanes(planes, obitoffs);
 					obitoffs--;
-				}
-				else
+				} else
 					pfpix1 |= pfpix0 & 0x55;
 
 				if (obitoffs < 0)
 					obitoffs = defbitoffs;
 			}
 
-			if (x >= ddf_start_pixel && x <= ddf_stop_pixel + edelay)
-			{
+			if (x >= ddf_start_pixel && x <= ddf_stop_pixel + edelay) {
 
-				if (ebitoffs == defbitoffs)
-				{
-					for (pl = 1; pl < planes; pl += 2)
-					{
+				if (ebitoffs == defbitoffs) {
+					for (pl = 1; pl < planes; pl += 2) {
 						fetch_bitplane_data(pl);
 					}
 				}
@@ -787,23 +714,19 @@ void amiga_aga_render_scanline(mame_bitmap *bitmap, int scanline)
 				pfpix0 |= assemble_even_bitplanes(planes, ebitoffs);
 				ebitoffs--;
 
-				if (hires)
-				{
+				if (hires) {
 
-					if (ebitoffs < 0)
-					{
+					if (ebitoffs < 0) {
 						ebitoffs = defbitoffs;
 
-						for (pl = 1; pl < planes; pl += 2)
-						{
+						for (pl = 1; pl < planes; pl += 2) {
 							fetch_bitplane_data(pl);
 						}
 					}
 
 					pfpix1 |= assemble_even_bitplanes(planes, ebitoffs);
 					ebitoffs--;
-				}
-				else
+				} else
 					pfpix1 |= pfpix0 & 0xaa;
 
 				if (ebitoffs < 0)
@@ -826,34 +749,24 @@ void amiga_aga_render_scanline(mame_bitmap *bitmap, int scanline)
 			if ((collide & (ecolmask | ocolmask)) == 0)
 				CUSTOM_REG(REG_CLXDAT) |= 0x001;
 
-			if (dst != NULL && x >= hstart && x < hstop)
-			{
+			if (dst != NULL && x >= hstart && x < hstop) {
 
-				if (ham)
-				{
+				if (ham) {
 
 					ham_pix = update_ham(pfpix0);
 
-					if (sprpix && pf1pri > (sprpix >> 10))
-					{
-						dst[x*2+0] =
-						dst[x*2+1] = aga_palette[sprpix & 0xff];
+					if (sprpix && pf1pri > (sprpix >> 10)) {
+						dst[x * 2 + 0] =
+							dst[x * 2 + 1] = aga_palette[sprpix & 0xff];
+					} else {
+						dst[x * 2 + 0] =
+							dst[x * 2 + 1] = ham_pix;
 					}
-
-					else
-					{
-						dst[x*2+0] =
-						dst[x*2+1] = ham_pix;
-					}
-				}
-
-				else if (dualpf)
-				{
+				} else if (dualpf) {
 					int pix;
 
 					pix = sprpix & 0x1f;
-					if (pix)
-					{
+					if (pix) {
 						if ((pfpix0 & 0x15) && pf1pri <= (sprpix >> 12))
 							pix = 0;
 						if ((pfpix0 & 0x2a) && pf2pri <= (sprpix >> 12))
@@ -861,13 +774,12 @@ void amiga_aga_render_scanline(mame_bitmap *bitmap, int scanline)
 					}
 
 					if (pix)
-						dst[x*2+0] = aga_palette[pix];
+						dst[x * 2 + 0] = aga_palette[pix];
 					else
-						dst[x*2+0] = aga_palette[separate_bitplanes[(CUSTOM_REG(REG_BPLCON2) >> 6) & 1][pfpix0]];
+						dst[x * 2 + 0] = aga_palette[separate_bitplanes[(CUSTOM_REG(REG_BPLCON2) >> 6) & 1][pfpix0]];
 
 					pix = sprpix & 0xff;
-					if (pix)
-					{
+					if (pix) {
 						if ((pfpix1 & 0x15) && pf1pri <= (sprpix >> 12))
 							pix = 0;
 						if ((pfpix1 & 0x2a) && pf2pri <= (sprpix >> 12))
@@ -875,33 +787,24 @@ void amiga_aga_render_scanline(mame_bitmap *bitmap, int scanline)
 					}
 
 					if (pix)
-						dst[x*2+1] = aga_palette[pix];
+						dst[x * 2 + 1] = aga_palette[pix];
 					else
-						dst[x*2+1] = aga_palette[separate_bitplanes[(CUSTOM_REG(REG_BPLCON2) >> 6) & 1][pfpix1]];
-				}
+						dst[x * 2 + 1] = aga_palette[separate_bitplanes[(CUSTOM_REG(REG_BPLCON2) >> 6) & 1][pfpix1]];
+				} else {
 
-				else
-				{
-
-					if (sprpix && pf1pri > (sprpix >> 12))
-					{
-						dst[x*2+0] =
-						dst[x*2+1] = aga_palette[(sprpix & 0xff)];
-					}
-
-					else
-					{
-						dst[x*2+0] = aga_palette[pfpix0];
-						dst[x*2+1] = aga_palette[pfpix1];
+					if (sprpix && pf1pri > (sprpix >> 12)) {
+						dst[x * 2 + 0] =
+							dst[x * 2 + 1] = aga_palette[(sprpix & 0xff)];
+					} else {
+						dst[x * 2 + 0] = aga_palette[pfpix0];
+						dst[x * 2 + 1] = aga_palette[pfpix1];
 					}
 				}
 			}
 		}
 	}
 
-
-	if (scanline >= vstart && scanline < vstop)
-	{
+	if (scanline >= vstart && scanline < vstop) {
 
 		for (pl = 0; pl < planes; pl += 2)
 			CUSTOM_REG_LONG(REG_BPL1PTH + pl * 2) += CUSTOM_REG_SIGNED(REG_BPL1MOD);
@@ -913,8 +816,7 @@ void amiga_aga_render_scanline(mame_bitmap *bitmap, int scanline)
 	CUSTOM_REG(REG_COLOR00) = save_color0;
 
 #if GUESS_COPPER_OFFSET
-	if (machine->primary_screen->frame_number() % 64 == 0 && scanline == 0)
-	{
+	if (machine->primary_screen->frame_number() % 64 == 0 && scanline == 0) {
 		if (input_code_pressed(KEYCODE_Q))
 			popmessage("%d", wait_offset -= 1);
 		if (input_code_pressed(KEYCODE_W))
@@ -922,3 +824,4 @@ void amiga_aga_render_scanline(mame_bitmap *bitmap, int scanline)
 	}
 #endif
 }
+

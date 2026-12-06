@@ -7,19 +7,16 @@
 #include "driver.h"
 #include "qix.h"
 
-
 /* Globals */
-UINT8 *qix_videoaddress;
+UINT8* qix_videoaddress;
 UINT8 qix_cocktail_flip;
-
 
 /* Local variables */
 static UINT8 vram_mask;
 static UINT8 qix_palettebank;
 static int leds;
 
-
-VIDEO_START( qix )
+VIDEO_START(qix)
 {
 	/* allocate memory for the full video RAM */
 	videoram = auto_malloc(256 * 256);
@@ -36,8 +33,6 @@ VIDEO_START( qix )
 	return 0;
 }
 
-
-
 static void qix_screen_update_now(void)
 {
 	int vpos = cpu_getscanline();
@@ -48,32 +43,24 @@ static void qix_screen_update_now(void)
 	force_partial_update(vpos);
 }
 
-
-
-READ8_HANDLER( qix_scanline_r )
+READ8_HANDLER(qix_scanline_r)
 {
 	int scanline = cpu_getscanline();
 	return (scanline <= 0xff) ? scanline : 0;
 }
 
-
-
-WRITE8_HANDLER( qix_flip_screen_w )
+WRITE8_HANDLER(qix_flip_screen_w)
 {
 	qix_cocktail_flip = data;
 }
 
-
-
-WRITE8_HANDLER( slither_vram_mask_w )
+WRITE8_HANDLER(slither_vram_mask_w)
 {
 	/* Slither appears to extend the basic hardware by providing */
 	/* a mask register which controls which data bits get written */
 	/* to video RAM */
 	vram_mask = data;
 }
-
-
 
 /**
  * Direct video RAM read/write
@@ -87,15 +74,14 @@ WRITE8_HANDLER( slither_vram_mask_w )
  * specifies which half of the screen
  * is being accessed.
  */
-READ8_HANDLER( qix_videoram_r )
+READ8_HANDLER(qix_videoram_r)
 {
 	/* add in the upper bit of the address latch */
 	offset += (qix_videoaddress[0] & 0x80) << 8;
 	return videoram[offset];
 }
 
-
-WRITE8_HANDLER( qix_videoram_w )
+WRITE8_HANDLER(qix_videoram_w)
 {
 	/*
 	 * update the screen in case the game is writing "behind" the beam -
@@ -110,8 +96,7 @@ WRITE8_HANDLER( qix_videoram_w )
 	videoram[offset] = data;
 }
 
-
-WRITE8_HANDLER( slither_videoram_w )
+WRITE8_HANDLER(slither_videoram_w)
 {
 	/*
 	 * update the screen in case the game is writing "behind" the beam -
@@ -125,8 +110,6 @@ WRITE8_HANDLER( slither_videoram_w )
 	/* blend the data */
 	videoram[offset] = (videoram[offset] & ~vram_mask) | (data & vram_mask);
 }
-
-
 
 /**
  * Latched video RAM read/write
@@ -140,15 +123,14 @@ WRITE8_HANDLER( slither_videoram_w )
  * value at that location is either
  * returned or written.
  */
-READ8_HANDLER( qix_addresslatch_r )
+READ8_HANDLER(qix_addresslatch_r)
 {
 	/* compute the value at the address latch */
 	offset = (qix_videoaddress[0] << 8) | qix_videoaddress[1];
 	return videoram[offset];
 }
 
-
-WRITE8_HANDLER( qix_addresslatch_w )
+WRITE8_HANDLER(qix_addresslatch_w)
 {
 	/* update the screen in case the game is writing "behind" the beam */
 	qix_screen_update_now();
@@ -160,8 +142,7 @@ WRITE8_HANDLER( qix_addresslatch_w )
 	videoram[offset] = data;
 }
 
-
-WRITE8_HANDLER( slither_addresslatch_w )
+WRITE8_HANDLER(slither_addresslatch_w)
 {
 	/* update the screen in case the game is writing "behind" the beam */
 	qix_screen_update_now();
@@ -173,31 +154,29 @@ WRITE8_HANDLER( slither_addresslatch_w )
 	videoram[offset] = (videoram[offset] & ~vram_mask) | (data & vram_mask);
 }
 
-
-
-WRITE8_HANDLER( qix_paletteram_w )
+WRITE8_HANDLER(qix_paletteram_w)
 {
 	/* this conversion table should be about right. It gives a reasonable */
 	/* gray scale in the test screen, and the red, green and blue squares */
 	/* in the same screen are barely visible, as the manual requires. */
 	static const UINT8 table[16] =
 	{
-		0x00,	/* value = 0, intensity = 0 */
-		0x12,	/* value = 0, intensity = 1 */
-		0x24,	/* value = 0, intensity = 2 */
-		0x49,	/* value = 0, intensity = 3 */
-		0x12,	/* value = 1, intensity = 0 */
-		0x24,	/* value = 1, intensity = 1 */
-		0x49,	/* value = 1, intensity = 2 */
-		0x92,	/* value = 1, intensity = 3 */
-		0x5b,	/* value = 2, intensity = 0 */
-		0x6d,	/* value = 2, intensity = 1 */
-		0x92,	/* value = 2, intensity = 2 */
-		0xdb,	/* value = 2, intensity = 3 */
-		0x7f,	/* value = 3, intensity = 0 */
-		0x91,	/* value = 3, intensity = 1 */
-		0xb6,	/* value = 3, intensity = 2 */
-		0xff	/* value = 3, intensity = 3 */
+		0x00, /* value = 0, intensity = 0 */
+		0x12, /* value = 0, intensity = 1 */
+		0x24, /* value = 0, intensity = 2 */
+		0x49, /* value = 0, intensity = 3 */
+		0x12, /* value = 1, intensity = 0 */
+		0x24, /* value = 1, intensity = 1 */
+		0x49, /* value = 1, intensity = 2 */
+		0x92, /* value = 1, intensity = 3 */
+		0x5b, /* value = 2, intensity = 0 */
+		0x6d, /* value = 2, intensity = 1 */
+		0x92, /* value = 2, intensity = 2 */
+		0xdb, /* value = 2, intensity = 3 */
+		0x7f, /* value = 3, intensity = 0 */
+		0x91, /* value = 3, intensity = 1 */
+		0xb6, /* value = 3, intensity = 2 */
+		0xff /* value = 3, intensity = 3 */
 	};
 	int bits, intensity, red, green, blue;
 	UINT8 old_data = paletteram[offset];
@@ -222,12 +201,10 @@ WRITE8_HANDLER( qix_paletteram_w )
 	palette_set_color(offset, red, green, blue);
 }
 
-
-WRITE8_HANDLER( qix_palettebank_w )
+WRITE8_HANDLER(qix_palettebank_w)
 {
 	/* set the bank value */
-	if (qix_palettebank != (data & 3))
-	{
+	if (qix_palettebank != (data & 3)) {
 		qix_screen_update_now();
 		qix_palettebank = data & 3;
 	}
@@ -236,34 +213,28 @@ WRITE8_HANDLER( qix_palettebank_w )
 	leds = ~data & 0xfc;
 }
 
-
-
-VIDEO_UPDATE( qix )
+VIDEO_UPDATE(qix)
 {
-	pen_t *pens = &Machine->pens[qix_palettebank * 256];
-	UINT8 *vram;
+	pen_t* pens = &Machine->pens[qix_palettebank * 256];
+	UINT8* vram;
 	UINT8 scanline[256];
-	int x,y;
+	int x, y;
 
 	/* draw the bitmap */
-	if (qix_cocktail_flip)
-	{
-		for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-		{
+	if (qix_cocktail_flip) {
+		for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
 			vram = &videoram[(y ^ 0xff) * 256];
-			for (x = 0;x < 256;x++)
+			for (x = 0; x < 256; x++)
 				scanline[x] = vram[x ^ 0xff];
 			draw_scanline8(bitmap, 0, y, 256, scanline, pens, -1);
 		}
-	}
-	else
-	{
-		for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-		{
+	} else {
+		for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
 			vram = &videoram[y * 256];
-			for (x = 0;x < 256;x++)
+			for (x = 0; x < 256; x++)
 				scanline[x] = vram[x];
 			draw_scanline8(bitmap, 0, y, 256, scanline, pens, -1);
 		}
 	}
 }
+

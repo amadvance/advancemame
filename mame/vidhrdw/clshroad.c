@@ -34,45 +34,40 @@
 
 /* Variables only used here: */
 
-static tilemap *tilemap_0a, *tilemap_0b, *tilemap_1;
+static tilemap* tilemap_0a, * tilemap_0b, * tilemap_1;
 
 /* Variables & functions needed by drivers: */
 
-UINT8 *clshroad_vram_0, *clshroad_vram_1;
-UINT8 *clshroad_vregs;
+UINT8* clshroad_vram_0, * clshroad_vram_1;
+UINT8* clshroad_vregs;
 
-WRITE8_HANDLER( clshroad_vram_0_w );
-WRITE8_HANDLER( clshroad_vram_1_w );
-WRITE8_HANDLER( clshroad_flipscreen_w );
+WRITE8_HANDLER(clshroad_vram_0_w);
+WRITE8_HANDLER(clshroad_vram_1_w);
+WRITE8_HANDLER(clshroad_flipscreen_w);
 
-
-WRITE8_HANDLER( clshroad_flipscreen_w )
+WRITE8_HANDLER(clshroad_flipscreen_w)
 {
-	flip_screen_set( data & 1 );
+	flip_screen_set(data & 1);
 }
 
-
-PALETTE_INIT( clshroad )
+PALETTE_INIT(clshroad)
 {
 	int i;
-	for (i = 0;i < 256;i++)
-		palette_set_color(i,	color_prom[i + 256 * 0] * 0x11,
-								color_prom[i + 256 * 1] * 0x11,
-								color_prom[i + 256 * 2] * 0x11	);
+	for (i = 0; i < 256; i++)
+		palette_set_color(i, color_prom[i + 256 * 0] * 0x11,
+			color_prom[i + 256 * 1] * 0x11,
+			color_prom[i + 256 * 2] * 0x11);
 }
 
-PALETTE_INIT( firebatl )
+PALETTE_INIT(firebatl)
 {
 	int i;
-	#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
-	#define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
-
+#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
+#define COLOR(gfxn, offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
 
 #if 1
-	for (i = 0;i < 256;i++)
-	{
-		int bit0,bit1,bit2,bit3,r,g,b;
-
+	for (i = 0; i < 256; i++) {
+		int bit0, bit1, bit2, bit3, r, g, b;
 
 		/* red component */
 		bit0 = (color_prom[i] >> 0) & 0x01;
@@ -87,25 +82,22 @@ PALETTE_INIT( firebatl )
 		bit3 = (color_prom[i + 256] >> 3) & 0x01;
 		g = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
 		/* blue component */
-		bit0 = (color_prom[i + 2*256] >> 0) & 0x01;
-		bit1 = (color_prom[i + 2*256] >> 1) & 0x01;
-		bit2 = (color_prom[i + 2*256] >> 2) & 0x01;
-		bit3 = (color_prom[i + 2*256] >> 3) & 0x01;
+		bit0 = (color_prom[i + 2 * 256] >> 0) & 0x01;
+		bit1 = (color_prom[i + 2 * 256] >> 1) & 0x01;
+		bit2 = (color_prom[i + 2 * 256] >> 2) & 0x01;
+		bit3 = (color_prom[i + 2 * 256] >> 3) & 0x01;
 		b = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 	}
 #endif
 
-	color_prom += 3*256;
+	color_prom += 3 * 256;
 	/* color_prom now points to the beginning of the lookup table */
 
-
-	for (i = 0;i < TOTAL_COLORS(2);i++)
-		COLOR(2,i) = ((color_prom[i] & 0x0f) << 4) + (color_prom[i+256] & 0x0f);
+	for (i = 0; i < TOTAL_COLORS(2); i++)
+		COLOR(2, i) = ((color_prom[i] & 0x0f) << 4) + (color_prom[i + 256] & 0x0f);
 }
-
-
 
 /**
  *                           Layers 0 Tiles Format
@@ -118,39 +110,38 @@ PALETTE_INIT( firebatl )
  *     ..                                      <- 3rd Row
  *     etc.
  */
-static void get_tile_info_0a( int tile_index )
+static void get_tile_info_0a(int tile_index)
 {
 	UINT8 code;
-	tile_index = (tile_index & 0x1f) + (tile_index & ~0x1f)*2;
-	code	=	clshroad_vram_0[ tile_index * 2 + 0x40 ];
+	tile_index = (tile_index & 0x1f) + (tile_index & ~0x1f) * 2;
+	code = clshroad_vram_0[ tile_index * 2 + 0x40 ];
 	SET_TILE_INFO(
-			1,
-			code,
-			0,
-			0);
+		1,
+		code,
+		0,
+		0);
 }
 
-static void get_tile_info_0b( int tile_index )
+static void get_tile_info_0b(int tile_index)
 {
 	UINT8 code;
-	tile_index = (tile_index & 0x1f) + (tile_index & ~0x1f)*2;
-	code	=	clshroad_vram_0[ tile_index * 2 + 0x00 ];
+	tile_index = (tile_index & 0x1f) + (tile_index & ~0x1f) * 2;
+	code = clshroad_vram_0[ tile_index * 2 + 0x00 ];
 	SET_TILE_INFO(
-			1,
-			code,
-			0,
-			0);
+		1,
+		code,
+		0,
+		0);
 }
 
-WRITE8_HANDLER( clshroad_vram_0_w )
+WRITE8_HANDLER(clshroad_vram_0_w)
 {
-	if (clshroad_vram_0[offset] != data)
-	{
+	if (clshroad_vram_0[offset] != data) {
 		int tile_index = offset / 2;
-		int tile = (tile_index & 0x1f) + (tile_index & ~0x3f)/2;
+		int tile = (tile_index & 0x1f) + (tile_index & ~0x3f) / 2;
 		clshroad_vram_0[offset] = data;
-		if (tile_index & 0x20)	tilemap_mark_tile_dirty(tilemap_0a, tile);
-		else					tilemap_mark_tile_dirty(tilemap_0b, tile);
+		if (tile_index & 0x20) tilemap_mark_tile_dirty(tilemap_0a, tile);
+		else tilemap_mark_tile_dirty(tilemap_0b, tile);
 	}
 }
 
@@ -173,114 +164,111 @@ WRITE8_HANDLER( clshroad_vram_0_w )
 /**
  * Logical (col,row) -> memory offset
  */
-static UINT32 tilemap_scan_rows_extra( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows )
+static UINT32 tilemap_scan_rows_extra(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	/* The leftmost columns come from the bottom rows */
-	if (col <= 0x01)	return row + (col + 0x1e) * 0x20;
+	if (col <= 0x01) return row + (col + 0x1e) * 0x20;
 	/* The rightmost columns come from the top rows */
-	if (col >= 0x22)	return row + (col - 0x22) * 0x20;
+	if (col >= 0x22) return row + (col - 0x22) * 0x20;
 
 	/*
 	 * These are not visible, but *must* be mapped to other tiles than
 	 * those used by the leftmost and rightmost columns (tilemap "bug"?)
 	 */
-	if (row <= 0x01)	return 0;
-	if (row >= 0x1e)	return 0;
+	if (row <= 0x01) return 0;
+	if (row >= 0x1e) return 0;
 
 	/* "normal" layout for the rest. */
-	return (col-2) + row * 0x20;
+	return (col - 2) + row * 0x20;
 }
 
-static void get_tile_info_fb1( int tile_index )
+static void get_tile_info_fb1(int tile_index)
 {
-	UINT8 code	=	clshroad_vram_1[ tile_index + 0x000 ];
-	UINT8 color	=	clshroad_vram_1[ tile_index + 0x400 ];
+	UINT8 code = clshroad_vram_1[ tile_index + 0x000 ];
+	UINT8 color = clshroad_vram_1[ tile_index + 0x400 ];
 	SET_TILE_INFO(
-			2,
-			code,
-			color & 0x3f,
-			0);
+		2,
+		code,
+		color & 0x3f,
+		0);
 }
 
-static void get_tile_info_1( int tile_index )
+static void get_tile_info_1(int tile_index)
 {
-	UINT8 code	=	clshroad_vram_1[ tile_index + 0x000 ];
-	UINT8 color	=	clshroad_vram_1[ tile_index + 0x400 ];
+	UINT8 code = clshroad_vram_1[ tile_index + 0x000 ];
+	UINT8 color = clshroad_vram_1[ tile_index + 0x400 ];
 	SET_TILE_INFO(
-			2,
-			code + ((color & 0xf0)<<4),
-			color & 0x0f,
-			0);
+		2,
+		code + ((color & 0xf0) << 4),
+		color & 0x0f,
+		0);
 }
 
-WRITE8_HANDLER( clshroad_vram_1_w )
+WRITE8_HANDLER(clshroad_vram_1_w)
 {
-	if (clshroad_vram_1[offset] != data)
-	{
+	if (clshroad_vram_1[offset] != data) {
 		clshroad_vram_1[offset] = data;
 		tilemap_mark_tile_dirty(tilemap_1, offset % 0x400);
 	}
 }
 
-
-VIDEO_START( firebatl )
+VIDEO_START(firebatl)
 {
 	/* These 2 use the graphics and scroll value */
-	tilemap_0a = tilemap_create(get_tile_info_0a,tilemap_scan_rows,TILEMAP_OPAQUE,     16,16,0x20,0x10);
-	tilemap_0b = tilemap_create(get_tile_info_0b,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,0x20,0x10);
+	tilemap_0a = tilemap_create(get_tile_info_0a, tilemap_scan_rows, TILEMAP_OPAQUE, 16, 16, 0x20, 0x10);
+	tilemap_0b = tilemap_create(get_tile_info_0b, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 0x20, 0x10);
 	/* Text (No scrolling) */
-	tilemap_1  = tilemap_create(get_tile_info_fb1,tilemap_scan_rows_extra,TILEMAP_TRANSPARENT_COLOR,8,8,0x24,0x20);
+	tilemap_1 = tilemap_create(get_tile_info_fb1, tilemap_scan_rows_extra, TILEMAP_TRANSPARENT_COLOR, 8, 8, 0x24, 0x20);
 
 	if (!tilemap_0a || !tilemap_0b || !tilemap_1)
 		return 1;
 
-	tilemap_set_scroll_rows( tilemap_0a, 1);
-	tilemap_set_scroll_rows( tilemap_0b, 1);
-	tilemap_set_scroll_rows( tilemap_1,  1);
+	tilemap_set_scroll_rows(tilemap_0a, 1);
+	tilemap_set_scroll_rows(tilemap_0b, 1);
+	tilemap_set_scroll_rows(tilemap_1, 1);
 
-	tilemap_set_scroll_cols( tilemap_0a, 1);
-	tilemap_set_scroll_cols( tilemap_0b, 1);
-	tilemap_set_scroll_cols( tilemap_1,  1);
+	tilemap_set_scroll_cols(tilemap_0a, 1);
+	tilemap_set_scroll_cols(tilemap_0b, 1);
+	tilemap_set_scroll_cols(tilemap_1, 1);
 
-	tilemap_set_scrolldx( tilemap_0a, -0x30, -0xb5);
-	tilemap_set_scrolldx( tilemap_0b, -0x30, -0xb5);
+	tilemap_set_scrolldx(tilemap_0a, -0x30, -0xb5);
+	tilemap_set_scrolldx(tilemap_0b, -0x30, -0xb5);
 
-	tilemap_set_transparent_pen( tilemap_0a, 0 );
-	tilemap_set_transparent_pen( tilemap_0b, 0 );
-	tilemap_set_transparent_pen( tilemap_1,  0x0f );
+	tilemap_set_transparent_pen(tilemap_0a, 0);
+	tilemap_set_transparent_pen(tilemap_0b, 0);
+	tilemap_set_transparent_pen(tilemap_1, 0x0f);
 
 	return 0;
 }
 
-VIDEO_START( clshroad )
+VIDEO_START(clshroad)
 {
 	/* These 2 use the graphics and scroll value */
-	tilemap_0a = tilemap_create(get_tile_info_0a,tilemap_scan_rows,TILEMAP_OPAQUE,     16,16,0x20,0x10);
-	tilemap_0b = tilemap_create(get_tile_info_0b,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,0x20,0x10);
+	tilemap_0a = tilemap_create(get_tile_info_0a, tilemap_scan_rows, TILEMAP_OPAQUE, 16, 16, 0x20, 0x10);
+	tilemap_0b = tilemap_create(get_tile_info_0b, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 0x20, 0x10);
 	/* Text (No scrolling) */
-	tilemap_1  = tilemap_create(get_tile_info_1,tilemap_scan_rows_extra,TILEMAP_TRANSPARENT,8,8,0x24,0x20);
+	tilemap_1 = tilemap_create(get_tile_info_1, tilemap_scan_rows_extra, TILEMAP_TRANSPARENT, 8, 8, 0x24, 0x20);
 
 	if (!tilemap_0a || !tilemap_0b || !tilemap_1)
 		return 1;
 
-	tilemap_set_scroll_rows( tilemap_0a, 1);
-	tilemap_set_scroll_rows( tilemap_0b, 1);
-	tilemap_set_scroll_rows( tilemap_1,  1);
+	tilemap_set_scroll_rows(tilemap_0a, 1);
+	tilemap_set_scroll_rows(tilemap_0b, 1);
+	tilemap_set_scroll_rows(tilemap_1, 1);
 
-	tilemap_set_scroll_cols( tilemap_0a, 1);
-	tilemap_set_scroll_cols( tilemap_0b, 1);
-	tilemap_set_scroll_cols( tilemap_1,  1);
+	tilemap_set_scroll_cols(tilemap_0a, 1);
+	tilemap_set_scroll_cols(tilemap_0b, 1);
+	tilemap_set_scroll_cols(tilemap_1, 1);
 
-	tilemap_set_scrolldx( tilemap_0a, -0x30, -0xb5);
-	tilemap_set_scrolldx( tilemap_0b, -0x30, -0xb5);
+	tilemap_set_scrolldx(tilemap_0a, -0x30, -0xb5);
+	tilemap_set_scrolldx(tilemap_0b, -0x30, -0xb5);
 
-	tilemap_set_transparent_pen( tilemap_0a, 0x0f );
-	tilemap_set_transparent_pen( tilemap_0b, 0x0f );
-	tilemap_set_transparent_pen( tilemap_1,  0x0f );
+	tilemap_set_transparent_pen(tilemap_0a, 0x0f);
+	tilemap_set_transparent_pen(tilemap_0b, 0x0f);
+	tilemap_set_transparent_pen(tilemap_1, 0x0f);
 
 	return 0;
 }
-
 
 /**
  *                                 Sprites Drawing
@@ -308,48 +296,46 @@ VIDEO_START( clshroad )
  *
  * - Sprite flipping ?
  */
-static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
+static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int i;
 
-	for (i = 0; i < spriteram_size ; i += 8)
-	{
-		int y		=	 240 - spriteram[i+1];
-		int code	=	(spriteram[i+3] & 0x3f) + (spriteram[i+2] << 6);
-		int x		=	 spriteram[i+5]         + (spriteram[i+6] << 8);
-		int attr	=	 spriteram[i+7];
+	for (i = 0; i < spriteram_size ; i += 8) {
+		int y = 240 - spriteram[i + 1];
+		int code = (spriteram[i + 3] & 0x3f) + (spriteram[i + 2] << 6);
+		int x = spriteram[i + 5] + (spriteram[i + 6] << 8);
+		int attr = spriteram[i + 7];
 
-		int flipx	=	0;
-		int flipy	=	0;
+		int flipx = 0;
+		int flipy = 0;
 
-		x -= 0x4a/2;
-		if (flip_screen)
-		{
+		x -= 0x4a / 2;
+		if (flip_screen) {
 			y = 240 - y;
 			flipx = !flipx;
 			flipy = !flipy;
 		}
 
-		drawgfx(bitmap,Machine->gfx[0],
-				code,
-				attr & 0x0f,
-				flipx,flipy,
-				x,y,
-				cliprect,TRANSPARENCY_PEN,15 );
+		drawgfx(bitmap, Machine->gfx[0],
+			code,
+			attr & 0x0f,
+			flipx, flipy,
+			x, y,
+			cliprect, TRANSPARENCY_PEN, 15);
 	}
 }
 
-
-VIDEO_UPDATE( clshroad )
+VIDEO_UPDATE(clshroad)
 {
-	int scrollx  = clshroad_vregs[ 0 ] + (clshroad_vregs[ 1 ] << 8);
+	int scrollx = clshroad_vregs[ 0 ] + (clshroad_vregs[ 1 ] << 8);
 
 	/* Only horizontal scrolling (these 2 layers use the same value) */
 	tilemap_set_scrollx(tilemap_0a, 0, scrollx);
 	tilemap_set_scrollx(tilemap_0b, 0, scrollx);
 
-	tilemap_draw(bitmap,cliprect,tilemap_0a,0,0);	/* Opaque */
-	tilemap_draw(bitmap,cliprect,tilemap_0b,0,0);
-	draw_sprites(bitmap,cliprect);
-	tilemap_draw(bitmap,cliprect,tilemap_1,0,0);
+	tilemap_draw(bitmap, cliprect, tilemap_0a, 0, 0); /* Opaque */
+	tilemap_draw(bitmap, cliprect, tilemap_0b, 0, 0);
+	draw_sprites(bitmap, cliprect);
+	tilemap_draw(bitmap, cliprect, tilemap_1, 0, 0);
 }
+

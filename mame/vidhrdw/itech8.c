@@ -87,34 +87,29 @@
 #include "cpu/m6809/m6809.h"
 #include "itech8.h"
 
+#define FULL_LOGGING 0
+#define BLIT_LOGGING 0
 
-#define FULL_LOGGING			0
-#define BLIT_LOGGING			0
+#define BLITTER_ADDRHI blitter_data[0]
+#define BLITTER_ADDRLO blitter_data[1]
+#define BLITTER_FLAGS blitter_data[2]
+#define BLITTER_STATUS blitter_data[3]
+#define BLITTER_WIDTH blitter_data[4]
+#define BLITTER_HEIGHT blitter_data[5]
+#define BLITTER_MASK blitter_data[6]
+#define BLITTER_OUTPUT blitter_data[7]
+#define BLITTER_XSTART blitter_data[8]
+#define BLITTER_YCOUNT blitter_data[9]
+#define BLITTER_XSTOP blitter_data[10]
+#define BLITTER_YSKIP blitter_data[11]
 
+#define BLITFLAG_SHIFT 0x01
+#define BLITFLAG_XFLIP 0x02
+#define BLITFLAG_YFLIP 0x04
+#define BLITFLAG_RLE 0x08
+#define BLITFLAG_TRANSPARENT 0x10
 
-
-#define BLITTER_ADDRHI			blitter_data[0]
-#define BLITTER_ADDRLO			blitter_data[1]
-#define BLITTER_FLAGS			blitter_data[2]
-#define BLITTER_STATUS			blitter_data[3]
-#define BLITTER_WIDTH			blitter_data[4]
-#define BLITTER_HEIGHT			blitter_data[5]
-#define BLITTER_MASK			blitter_data[6]
-#define BLITTER_OUTPUT			blitter_data[7]
-#define BLITTER_XSTART			blitter_data[8]
-#define BLITTER_YCOUNT			blitter_data[9]
-#define BLITTER_XSTOP			blitter_data[10]
-#define BLITTER_YSKIP			blitter_data[11]
-
-#define BLITFLAG_SHIFT			0x01
-#define BLITFLAG_XFLIP			0x02
-#define BLITFLAG_YFLIP			0x04
-#define BLITFLAG_RLE			0x08
-#define BLITFLAG_TRANSPARENT	0x10
-
-
-
-UINT8 *itech8_grom_bank;
+UINT8 * itech8_grom_bank;
 
 static UINT8 blitter_data[16];
 static UINT8 blit_in_progress;
@@ -129,10 +124,8 @@ static UINT8 fetch_rle_value;
 static UINT8 fetch_rle_literal;
 
 static struct tms34061_display tms_state;
-static UINT8 *grom_base;
+static UINT8* grom_base;
 static UINT32 grom_size;
-
-
 
 static void generate_interrupt(int state)
 {
@@ -141,20 +134,17 @@ static void generate_interrupt(int state)
 	if (FULL_LOGGING && state) logerror("------------ DISPLAY INT (%d) --------------\n", cpu_getscanline());
 }
 
-
 static struct tms34061_interface tms34061intf =
 {
-	8,						/* VRAM address is (row << rowshift) | col */
-	0x40000,				/* size of video RAM */
-	generate_interrupt		/* interrupt gen callback */
+	8, /* VRAM address is (row << rowshift) | col */
+	0x40000, /* size of video RAM */
+	generate_interrupt /* interrupt gen callback */
 };
 
-
-
-VIDEO_START( itech8 )
+VIDEO_START(itech8)
 {
 	/* initialize TMS34061 emulation */
-    if (tms34061_start(&tms34061intf))
+	if (tms34061_start(&tms34061intf))
 		return 1;
 
 	/* get the TMS34061 display state */
@@ -172,51 +162,41 @@ VIDEO_START( itech8 )
 	return 0;
 }
 
-
-
-WRITE8_HANDLER( itech8_palette_w )
+WRITE8_HANDLER(itech8_palette_w)
 {
-	tlc34076_w(offset/2, data);
+	tlc34076_w(offset / 2, data);
 }
 
-WRITE8_HANDLER( grmatch_palette_w )
+WRITE8_HANDLER(grmatch_palette_w)
 {
 	grmatch_palcontrol = data;
 }
 
-WRITE8_HANDLER( grmatch_xscroll_w )
+WRITE8_HANDLER(grmatch_xscroll_w)
 {
 	grmatch_xscroll = data;
 }
 
-
-
-WRITE8_HANDLER( itech8_page_w )
+WRITE8_HANDLER(itech8_page_w)
 {
 	force_partial_update(cpu_getscanline());
 	logerror("%04x:display_page = %02X (%d)\n", activecpu_get_pc(), data, cpu_getscanline());
 	page_select = data;
 }
 
-
-
-
 INLINE UINT8 fetch_next_raw(void)
 {
 	return grom_base[fetch_offset++ % grom_size];
 }
-
 
 INLINE void consume_raw(int count)
 {
 	fetch_offset += count;
 }
 
-
 INLINE UINT8 fetch_next_rle(void)
 {
-	if (fetch_rle_count == 0)
-	{
+	if (fetch_rle_count == 0) {
 		fetch_rle_count = grom_base[fetch_offset++ % grom_size];
 		fetch_rle_literal = fetch_rle_count & 0x80;
 		fetch_rle_count &= 0x7f;
@@ -232,15 +212,12 @@ INLINE UINT8 fetch_next_rle(void)
 	return fetch_rle_value;
 }
 
-
 INLINE void consume_rle(int count)
 {
-	while (count)
-	{
+	while (count) {
 		int num_to_consume;
 
-		if (fetch_rle_count == 0)
-		{
+		if (fetch_rle_count == 0) {
 			fetch_rle_count = grom_base[fetch_offset++ % grom_size];
 			fetch_rle_literal = fetch_rle_count & 0x80;
 			fetch_rle_count &= 0x7f;
@@ -257,8 +234,6 @@ INLINE void consume_rle(int count)
 			fetch_offset += num_to_consume;
 	}
 }
-
-
 
 static void perform_blit(void)
 {
@@ -280,10 +255,10 @@ static void perform_blit(void)
 	/* debugging */
 	if (FULL_LOGGING)
 		logerror("Blit: scan=%d  src=%06x @ (%05x) for %dx%d ... flags=%02x\n",
-				cpu_getscanline(),
-				(*itech8_grom_bank << 16) | (BLITTER_ADDRHI << 8) | BLITTER_ADDRLO,
-				tms_state.regs[TMS34061_XYADDRESS] | ((tms_state.regs[TMS34061_XYOFFSET] & 0x300) << 8),
-				BLITTER_WIDTH, BLITTER_HEIGHT, BLITTER_FLAGS);
+			cpu_getscanline(),
+			(*itech8_grom_bank << 16) | (BLITTER_ADDRHI << 8) | BLITTER_ADDRLO,
+			tms_state.regs[TMS34061_XYADDRESS] | ((tms_state.regs[TMS34061_XYOFFSET] & 0x300) << 8),
+			BLITTER_WIDTH, BLITTER_HEIGHT, BLITTER_FLAGS);
 
 	/* initialize the fetcher */
 	fetch_offset = (*itech8_grom_bank << 16) | (BLITTER_ADDRHI << 8) | BLITTER_ADDRLO;
@@ -302,24 +277,22 @@ static void perform_blit(void)
 	/* compute horiz skip counts */
 	skip[0] = BLITTER_XSTART;
 	skip[1] = (width <= BLITTER_XSTOP) ? 0 : width - 1 - BLITTER_XSTOP;
-	if (xdir == -1) { int temp = skip[0]; skip[0] = skip[1]; skip[1] = temp; }
+	if (xdir == -1) {
+		int temp = skip[0]; skip[0] = skip[1]; skip[1] = temp;
+	}
 	width -= skip[0] + skip[1];
 
 	/* compute vertical skip counts */
-	if (ydir == 1)
-	{
+	if (ydir == 1) {
 		skip[2] = (height <= BLITTER_YCOUNT) ? 0 : height - BLITTER_YCOUNT;
 		if (BLITTER_YSKIP > 1) height -= BLITTER_YSKIP - 1;
-	}
-	else
-	{
+	} else {
 		skip[2] = (height <= BLITTER_YSKIP) ? 0 : height - BLITTER_YSKIP;
 		if (BLITTER_YCOUNT > 1) height -= BLITTER_YCOUNT - 1;
 	}
 
 	/* skip top */
-	for (y = 0; y < skip[2]; y++)
-	{
+	for (y = 0; y < skip[2]; y++) {
 		/* skip src and dest */
 		addr += xdir * (width + skip[0] + skip[1]);
 		if (rle)
@@ -335,8 +308,7 @@ static void perform_blit(void)
 	}
 
 	/* loop over height */
-	for (y = skip[2]; y < height; y++)
-	{
+	for (y = skip[2]; y < height; y++) {
 		/* skip left */
 		addr += xdir * skip[y & 1];
 		if (rle)
@@ -345,8 +317,7 @@ static void perform_blit(void)
 			consume_raw(skip[y & 1]);
 
 		/* loop over width */
-		for (x = 0; x < width; x++)
-		{
+		for (x = 0; x < width; x++) {
 			UINT8 pix = rle ? fetch_next_rle() : fetch_next_raw();
 
 			/* swap pixels for X flip in 4bpp mode */
@@ -354,16 +325,14 @@ static void perform_blit(void)
 				pix = (pix >> 4) | (pix << 4);
 
 			/* draw upper pixel */
-			if (!transparent || (pix & transmaskhi))
-			{
+			if (!transparent || (pix & transmaskhi)) {
 				tms_state.vram[addr] = (tms_state.vram[addr] & (0x0f << shift)) | ((pix & mask & 0xf0) >> shift);
 				tms_state.latchram[addr] = (tms_state.latchram[addr] & (0x0f << shift)) | ((color & 0xf0) >> shift);
 			}
 
 			/* draw lower pixel */
-			if (!transparent || (pix & transmasklo))
-			{
-				offs_t addr1 = addr + shift/4;
+			if (!transparent || (pix & transmasklo)) {
+				offs_t addr1 = addr + shift / 4;
 				tms_state.vram[addr1] = (tms_state.vram[addr1] & (0xf0 >> shift)) | ((pix & mask & 0x0f) << shift);
 				tms_state.latchram[addr1] = (tms_state.latchram[addr1] & (0xf0 >> shift)) | ((color & 0x0f) << shift);
 			}
@@ -387,8 +356,6 @@ static void perform_blit(void)
 	}
 }
 
-
-
 static void blitter_done(int param)
 {
 	/* turn off blitting and generate an interrupt */
@@ -398,9 +365,7 @@ static void blitter_done(int param)
 	if (FULL_LOGGING) logerror("------------ BLIT DONE (%d) --------------\n", cpu_getscanline());
 }
 
-
-
-READ8_HANDLER( itech8_blitter_r )
+READ8_HANDLER(itech8_blitter_r)
 {
 	int result = blitter_data[offset / 2];
 
@@ -411,8 +376,7 @@ READ8_HANDLER( itech8_blitter_r )
 	offset /= 2;
 
 	/* a read from offset 3 clears the interrupt and returns the status */
-	if (offset == 3)
-	{
+	if (offset == 3) {
 		itech8_update_interrupts(-1, -1, 0);
 		if (blit_in_progress)
 			result |= 0x80;
@@ -427,33 +391,30 @@ READ8_HANDLER( itech8_blitter_r )
 	return result;
 }
 
-
-WRITE8_HANDLER( itech8_blitter_w )
+WRITE8_HANDLER(itech8_blitter_w)
 {
 	/* low bit seems to be ignored */
 	offset /= 2;
 	blitter_data[offset] = data;
 
 	/* a write to offset 3 starts things going */
-	if (offset == 3)
-	{
+	if (offset == 3) {
 		/* log to the blitter file */
-		if (BLIT_LOGGING)
-		{
+		if (BLIT_LOGGING) {
 			logerror("Blit: XY=%1X%04X SRC=%02X%02X%02X SIZE=%3dx%3d FLAGS=%02x",
-						(tms_state.regs[TMS34061_XYOFFSET] >> 8) & 0x0f, tms_state.regs[TMS34061_XYADDRESS],
-						*itech8_grom_bank, blitter_data[0], blitter_data[1],
-						blitter_data[4], blitter_data[5],
-						blitter_data[2]);
+				(tms_state.regs[TMS34061_XYOFFSET] >> 8) & 0x0f, tms_state.regs[TMS34061_XYADDRESS],
+				*itech8_grom_bank, blitter_data[0], blitter_data[1],
+				blitter_data[4], blitter_data[5],
+				blitter_data[2]);
 			logerror("   %02X %02X %02X [%02X] %02X %02X %02X [%02X]-%02X %02X %02X %02X [%02X %02X %02X %02X]\n",
-						blitter_data[0], blitter_data[1],
-						blitter_data[2], blitter_data[3],
-						blitter_data[4], blitter_data[5],
-						blitter_data[6], blitter_data[7],
-						blitter_data[8], blitter_data[9],
-						blitter_data[10], blitter_data[11],
-						blitter_data[12], blitter_data[13],
-						blitter_data[14], blitter_data[15]);
+				blitter_data[0], blitter_data[1],
+				blitter_data[2], blitter_data[3],
+				blitter_data[4], blitter_data[5],
+				blitter_data[6], blitter_data[7],
+				blitter_data[8], blitter_data[9],
+				blitter_data[10], blitter_data[11],
+				blitter_data[12], blitter_data[13],
+				blitter_data[14], blitter_data[15]);
 		}
 
 		/* perform the blit */
@@ -461,16 +422,14 @@ WRITE8_HANDLER( itech8_blitter_w )
 		blit_in_progress = 1;
 
 		/* set a timer to go off when we're done */
-		timer_set((double)(BLITTER_WIDTH * BLITTER_HEIGHT + 12) * TIME_IN_HZ(12000000/4), 0, blitter_done);
+		timer_set((double)(BLITTER_WIDTH * BLITTER_HEIGHT + 12) * TIME_IN_HZ(12000000 / 4), 0, blitter_done);
 	}
 
 	/* debugging */
 	if (FULL_LOGGING) logerror("%04x:blitter_w(%02x)=%02x\n", activecpu_get_previouspc(), offset, data);
 }
 
-
-
-WRITE8_HANDLER( itech8_tms34061_w )
+WRITE8_HANDLER(itech8_tms34061_w)
 {
 	int func = (offset >> 9) & 7;
 	int col = offset & 0xff;
@@ -486,8 +445,7 @@ WRITE8_HANDLER( itech8_tms34061_w )
 	tms34061_w(col, 0xff, func, data);
 }
 
-
-READ8_HANDLER( itech8_tms34061_r )
+READ8_HANDLER(itech8_tms34061_r)
 {
 	int func = (offset >> 9) & 7;
 	int col = offset & 0xff;
@@ -503,9 +461,7 @@ READ8_HANDLER( itech8_tms34061_r )
 	return tms34061_r(col, 0xff, func);
 }
 
-
-
-VIDEO_UPDATE( itech8_2layer )
+VIDEO_UPDATE(itech8_2layer)
 {
 	UINT32 page_offset;
 	int x, y;
@@ -514,8 +470,7 @@ VIDEO_UPDATE( itech8_2layer )
 	tms34061_get_display_state(&tms_state);
 
 	/* if we're blanked, just fill with black */
-	if (tms_state.blanked)
-	{
+	if (tms_state.blanked) {
 		fillbitmap(bitmap, get_black_pen(), cliprect);
 		return;
 	}
@@ -524,22 +479,19 @@ VIDEO_UPDATE( itech8_2layer )
 	/* top layer @ 0x00000 is only 4bpp, colors come from the first 16 palettes */
 	/* bottom layer @ 0x20000 is full 8bpp */
 	page_offset = tms_state.dispstart & 0x0ffff;
-	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-	{
-		UINT8 *base0 = &tms_state.vram[(0x00000 + page_offset + y * 256) & 0x3ffff];
-		UINT8 *base2 = &tms_state.vram[(0x20000 + page_offset + y * 256) & 0x3ffff];
-		UINT16 *dest = (UINT16 *)bitmap->line[y];
+	for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
+		UINT8* base0 = &tms_state.vram[(0x00000 + page_offset + y * 256) & 0x3ffff];
+		UINT8* base2 = &tms_state.vram[(0x20000 + page_offset + y * 256) & 0x3ffff];
+		UINT16* dest = (UINT16*)bitmap->line[y];
 
-		for (x = cliprect->min_x; x <= cliprect->max_x; x++)
-		{
+		for (x = cliprect->min_x; x <= cliprect->max_x; x++) {
 			int pix0 = base0[x] & 0x0f;
 			dest[x] = pix0 ? pix0 : base2[x];
 		}
 	}
 }
 
-
-VIDEO_UPDATE( itech8_2page )
+VIDEO_UPDATE(itech8_2page)
 {
 	UINT32 page_offset;
 	int x, y;
@@ -548,8 +500,7 @@ VIDEO_UPDATE( itech8_2page )
 	tms34061_get_display_state(&tms_state);
 
 	/* if we're blanked, just fill with black */
-	if (tms_state.blanked)
-	{
+	if (tms_state.blanked) {
 		fillbitmap(bitmap, get_black_pen(), cliprect);
 		return;
 	}
@@ -557,18 +508,16 @@ VIDEO_UPDATE( itech8_2page )
 	/* there are two pages, each of which is a full 8bpp */
 	/* page index is selected by the top bit of the page_select register */
 	page_offset = ((page_select & 0x80) << 10) | (tms_state.dispstart & 0x0ffff);
-	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-	{
-		UINT8 *base = &tms_state.vram[(page_offset + y * 256) & 0x3ffff];
-		UINT16 *dest = (UINT16 *)bitmap->line[y];
+	for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
+		UINT8* base = &tms_state.vram[(page_offset + y * 256) & 0x3ffff];
+		UINT16* dest = (UINT16*)bitmap->line[y];
 
 		for (x = cliprect->min_x; x <= cliprect->max_x; x++)
 			dest[x] = base[x];
 	}
 }
 
-
-VIDEO_UPDATE( itech8_2page_large )
+VIDEO_UPDATE(itech8_2page_large)
 {
 	UINT32 page_offset;
 	int x, y;
@@ -577,8 +526,7 @@ VIDEO_UPDATE( itech8_2page_large )
 	tms34061_get_display_state(&tms_state);
 
 	/* if we're blanked, just fill with black */
-	if (tms_state.blanked)
-	{
+	if (tms_state.blanked) {
 		fillbitmap(bitmap, get_black_pen(), cliprect);
 		return;
 	}
@@ -588,40 +536,34 @@ VIDEO_UPDATE( itech8_2page_large )
 	/* the upper 4 bits were latched on each write into a separate bitmap */
 	/* page index is selected by the top bit of the page_select register */
 	page_offset = ((~page_select & 0x80) << 10) | (tms_state.dispstart & 0x0ffff);
-	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-	{
-		UINT8 *base = &tms_state.vram[(page_offset + y * 256) & 0x3ffff];
-		UINT8 *latch = &tms_state.latchram[(page_offset + y * 256) & 0x3ffff];
-		UINT16 *dest = (UINT16 *)bitmap->line[y];
+	for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
+		UINT8* base = &tms_state.vram[(page_offset + y * 256) & 0x3ffff];
+		UINT8* latch = &tms_state.latchram[(page_offset + y * 256) & 0x3ffff];
+		UINT16* dest = (UINT16*)bitmap->line[y];
 
-		for (x = cliprect->min_x & ~1; x <= cliprect->max_x; x += 2)
-		{
-			dest[x + 0] = (latch[x/2] & 0xf0) | (base[x/2] >> 4);
-			dest[x + 1] = ((latch[x/2] << 4) & 0xf0) | (base[x/2] & 0x0f);
+		for (x = cliprect->min_x & ~1; x <= cliprect->max_x; x += 2) {
+			dest[x + 0] = (latch[x / 2] & 0xf0) | (base[x / 2] >> 4);
+			dest[x + 1] = ((latch[x / 2] << 4) & 0xf0) | (base[x / 2] & 0x0f);
 		}
 	}
 }
 
-VIDEO_UPDATE( grmatch )
+VIDEO_UPDATE(grmatch)
 {
 	UINT32 page_offset;
 	int page, x, y;
 
 	tms34061_get_display_state(&tms_state);
-	if (tms_state.blanked)
-	{
+	if (tms_state.blanked) {
 		fillbitmap(bitmap, get_black_pen(), cliprect);
 		return;
 	}
 
 	page_offset = (tms_state.dispstart & 0x0ffff) | grmatch_xscroll;
-	if (grmatch_palcontrol & 0x80)
-	{
-		for (page = 0; page < 2; page++)
-		{
-			UINT8 *base = &tms_state.vram[(page * 0x20000 + page_offset) & 0x3ffff];
-			for (x = 0; x < 16; x++)
-			{
+	if (grmatch_palcontrol & 0x80) {
+		for (page = 0; page < 2; page++) {
+			UINT8* base = &tms_state.vram[(page * 0x20000 + page_offset) & 0x3ffff];
+			for (x = 0; x < 16; x++) {
 				UINT8 data0 = base[x * 2];
 				UINT8 data1 = base[x * 2 + 1];
 				palette_set_color(page * 16 + x, (data0 & 15) * 17, (data1 >> 4) * 17, (data1 & 15) * 17);
@@ -629,13 +571,11 @@ VIDEO_UPDATE( grmatch )
 		}
 	}
 
-	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-	{
-		UINT8 *base0 = &tms_state.vram[(page_offset + y * 256) & 0xffff];
-		UINT8 *base2 = &tms_state.vram[0x20000 + ((page_offset + y * 256) & 0xffff)];
-		UINT16 *dest = (UINT16 *)bitmap->line[y];
-		for (x = cliprect->min_x & ~1; x <= cliprect->max_x; x += 2)
-		{
+	for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
+		UINT8* base0 = &tms_state.vram[(page_offset + y * 256) & 0xffff];
+		UINT8* base2 = &tms_state.vram[0x20000 + ((page_offset + y * 256) & 0xffff)];
+		UINT16* dest = (UINT16*)bitmap->line[y];
+		for (x = cliprect->min_x & ~1; x <= cliprect->max_x; x += 2) {
 			UINT8 pix0 = base0[x / 2];
 			UINT8 pix2 = base2[x / 2];
 			dest[x] = (pix0 >> 4) ? (pix0 >> 4) : (16 + (pix2 >> 4));
@@ -643,3 +583,4 @@ VIDEO_UPDATE( grmatch )
 		}
 	}
 }
+

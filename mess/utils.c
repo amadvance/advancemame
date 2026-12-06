@@ -4,20 +4,19 @@
 #include <stdlib.h>
 #include "utils.h"
 
-char *strncpyz(char *dest, const char *source, size_t len)
+char* strncpyz(char* dest, const char* source, size_t len)
 {
-	char *s;
+	char* s;
 	if (len) {
 		s = strncpy(dest, source, len - 1);
-		dest[len-1] = '\0';
-	}
-	else {
+		dest[len - 1] = '\0';
+	} else {
 		s = dest;
 	}
 	return s;
 }
 
-char *strncatz(char *dest, const char *source, size_t len)
+char* strncatz(char* dest, const char* source, size_t len)
 {
 	size_t l;
 	l = strlen(dest);
@@ -29,26 +28,24 @@ char *strncatz(char *dest, const char *source, size_t len)
 	return strncpyz(dest, source, len);
 }
 
-void rtrim(char *buf)
+void rtrim(char* buf)
 {
 	size_t buflen;
-	char *s;
+	char* s;
 
 	buflen = strlen(buf);
-	if (buflen)
-	{
-		for (s = &buf[buflen-1]; s >= buf && isspace(*s); s--)
+	if (buflen) {
+		for (s = &buf[buflen - 1]; s >= buf && isspace(*s); s--)
 			*s = '\0';
 	}
 }
 
 #ifndef strncmpi
-int strncmpi(const char *dst, const char *src, size_t n)
+int strncmpi(const char* dst, const char* src, size_t n)
 {
 	int result = 0;
 
-	while( !result && *src && *dst && n)
-	{
+	while (!result && *src && *dst && n) {
 		result = tolower(*dst) - tolower(*src);
 		src++;
 		dst++;
@@ -59,44 +56,43 @@ int strncmpi(const char *dst, const char *src, size_t n)
 #endif /* strncmpi */
 
 #ifndef memset16
-void *memset16 (void *dest, int value, size_t size)
+void* memset16(void* dest, int value, size_t size)
 {
 	register int i;
 
 	for (i = 0; i < size; i++)
-		((short *) dest)[i] = value;
+		((short*)dest)[i] = value;
 	return dest;
 }
 #endif
 
-char *stripspace(const char *src)
+char* stripspace(const char* src)
 {
 	static char buff[512];
-	if( src )
-	{
-		char *dst;
-		while( *src && isspace(*src) )
+	if (src) {
+		char* dst;
+		while (*src && isspace(*src))
 			src++;
 		strcpy(buff, src);
 		dst = buff + strlen(buff);
-		while( dst >= buff && isspace(*--dst) )
+		while (dst >= buff && isspace(*--dst))
 			*dst = '\0';
 		return buff;
 	}
 	return NULL;
 }
 
-char *strip_extension(const char *filename)
+char* strip_extension(const char* filename)
 {
-	char *newname;
-	char *c;
+	char* newname;
+	char* c;
 
 	/* NULL begets NULL */
 	if (!filename)
 		return NULL;
 
 	/* allocate space for it */
-	newname = (char *) malloc(strlen(filename) + 1);
+	newname = (char*)malloc(strlen(filename) + 1);
 	if (!newname)
 		return NULL;
 
@@ -104,11 +100,9 @@ char *strip_extension(const char *filename)
 	strcpy(newname, filename);
 
 	/* search backward for a period, failing if we hit a slash or a colon */
-	for (c = newname + strlen(newname) - 1; c >= newname; c--)
-	{
+	for (c = newname + strlen(newname) - 1; c >= newname; c--) {
 		/* if we hit a period, NULL terminate and break */
-		if (*c == '.')
-		{
+		if (*c == '.') {
 			*c = 0;
 			break;
 		}
@@ -121,13 +115,11 @@ char *strip_extension(const char *filename)
 	return newname;
 }
 
-
 int compute_log2(int val)
 {
 	int count = 0;
 
-	while(val > 1)
-	{
+	while (val > 1) {
 		if (val & 1)
 			return -1;
 		val /= 2;
@@ -136,24 +128,19 @@ int compute_log2(int val)
 	return (val == 0) ? -1 : count;
 }
 
-
-
-int findextension(const char *extensions, const char *ext)
+int findextension(const char* extensions, const char* ext)
 {
 	/* special case to allow ext to be in the form '.EXT' */
 	if (*ext == '.')
 		ext++;
 
-	while(*extensions)
-	{
+	while (*extensions) {
 		if (!mame_stricmp(extensions, ext))
 			return 1;
 		extensions += strlen(extensions) + 1;
 	}
 	return 0;
 }
-
-
 
 /*
  * Compute CCITT CRC-16 using the correct bit order for floppy disks.
@@ -197,7 +184,7 @@ static const unsigned short ccitt_crc16_table[256] =
 	0x6E17, 0x7E36, 0x4E55, 0x5E74, 0x2E93, 0x3EB2, 0x0ED1, 0x1EF0
 };
 
-unsigned short ccitt_crc16(unsigned short crc, const unsigned char *buffer, size_t buffer_len)
+unsigned short ccitt_crc16(unsigned short crc, const unsigned char* buffer, size_t buffer_len)
 {
 	size_t i;
 	for (i = 0; i < buffer_len; i++)
@@ -205,12 +192,10 @@ unsigned short ccitt_crc16(unsigned short crc, const unsigned char *buffer, size
 	return crc;
 }
 
-unsigned short ccitt_crc16_one( unsigned short crc, const unsigned char data )
+unsigned short ccitt_crc16_one(unsigned short crc, const unsigned char data)
 {
-    return (crc << 8) ^ ccitt_crc16_table[(crc >> 8) ^ data];
+	return (crc << 8) ^ ccitt_crc16_table[(crc >> 8) ^ data];
 }
-
-
 
 int hexdigit(char c)
 {
@@ -221,6 +206,4 @@ int hexdigit(char c)
 		result = toupper(c) - 'A' + 10;
 	return result;
 }
-
-
 

@@ -4,18 +4,17 @@
  * HAR MadMax hardware
  */
 
-
 void dcheese_signal_irq(int which);
 
+PALETTE_INIT(dcheese);
+VIDEO_START(dcheese);
+VIDEO_UPDATE(dcheese);
 
-PALETTE_INIT( dcheese );
-VIDEO_START( dcheese );
-VIDEO_UPDATE( dcheese );
+WRITE16_HANDLER(madmax_blitter_color_w);
+WRITE16_HANDLER(madmax_blitter_xparam_w);
+WRITE16_HANDLER(madmax_blitter_yparam_w);
+WRITE16_HANDLER(madmax_blitter_vidparam_w);
+WRITE16_HANDLER(madmax_blitter_unknown_w);
 
-WRITE16_HANDLER( madmax_blitter_color_w );
-WRITE16_HANDLER( madmax_blitter_xparam_w );
-WRITE16_HANDLER( madmax_blitter_yparam_w );
-WRITE16_HANDLER( madmax_blitter_vidparam_w );
-WRITE16_HANDLER( madmax_blitter_unknown_w );
+READ16_HANDLER(madmax_blitter_vidparam_r);
 
-READ16_HANDLER( madmax_blitter_vidparam_r );

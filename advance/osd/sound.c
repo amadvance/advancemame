@@ -1117,7 +1117,7 @@ int osd2_sound_init(unsigned* sample_rate, int stereo_flag)
 	if (context->config.samplerate_auto_flag)
 		*sample_rate = 0;
 
-	if (soundb_init(sample_rate,context->state.output_mode != SOUND_MODE_MONO, low_buffer_time) != 0) {
+	if (soundb_init(sample_rate, context->state.output_mode != SOUND_MODE_MONO, low_buffer_time) != 0) {
 		return -1;
 	}
 

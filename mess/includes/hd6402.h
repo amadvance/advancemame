@@ -25,45 +25,44 @@
 /* inputs */
 
 /* receiver register disable */
-#define HD6402_INPUT_RRD		0x00000001
+#define HD6402_INPUT_RRD 0x00000001
 /* status flags disable */
-#define HD6402_INPUT_SFD		0x00000002
+#define HD6402_INPUT_SFD 0x00000002
 /* data received reset */
-#define HD6402_INPUT_DRR		0x00000004
+#define HD6402_INPUT_DRR 0x00000004
 /* master reset */
-#define HD6402_INPUT_MR			0x00000008
+#define HD6402_INPUT_MR 0x00000008
 /* transmit buffer register load */
-#define HD6402_INPUT_TBRL		0x00000010
+#define HD6402_INPUT_TBRL 0x00000010
 /* control register load */
-#define HD6402_INPUT_CRL		0x00000020
+#define HD6402_INPUT_CRL 0x00000020
 /* parity inhibit */
-#define HD6402_INPUT_PI			0x00000040
+#define HD6402_INPUT_PI 0x00000040
 /* stop bit select */
-#define HD6402_INPUT_SBS		0x00000080
+#define HD6402_INPUT_SBS 0x00000080
 /* character length select 1 */
-#define HD6402_INPUT_CLS1		0x00000100
+#define HD6402_INPUT_CLS1 0x00000100
 /* character length select 2 */
-#define HD6402_INPUT_CLS2		0x00000200
+#define HD6402_INPUT_CLS2 0x00000200
 /* even parity enable */
-#define HD6402_INPUT_EPE		0x00000400
+#define HD6402_INPUT_EPE 0x00000400
 
 /* outputs */
 
 /* parity error */
-#define HD6402_OUTPUT_PE		0x00000800
+#define HD6402_OUTPUT_PE 0x00000800
 /* framing error */
-#define HD6402_OUTPUT_FE		0x00001000
+#define HD6402_OUTPUT_FE 0x00001000
 /* overrun error */
-#define HD6402_OUTPUT_OE		0x00002000
+#define HD6402_OUTPUT_OE 0x00002000
 /* data received */
-#define HD6402_OUTPUT_DR		0x00004000
+#define HD6402_OUTPUT_DR 0x00004000
 /* transmitter buffer register empty */
-#define HD6402_OUTPUT_TBRE		0x00008000
+#define HD6402_OUTPUT_TBRE 0x00008000
 /* transmit register empty */
-#define HD6402_OUTPUT_TRE		0x00010000
+#define HD6402_OUTPUT_TRE 0x00010000
 
-struct hd6402
-{
+struct hd6402 {
 	/* state of input and output pins */
 	unsigned long state;
 
@@ -79,12 +78,11 @@ struct hd6402
 };
 
 /* reset */
-void	hd6402_reset(void);
+void hd6402_reset(void);
 
-void	hd6402_init(void);
+void hd6402_init(void);
 /* set callback which will be executed when output pins change state */
-void	hd6402_set_callback(void (*callback)(int,int));
-
+void hd6402_set_callback(void (*callback)(int, int));
 
 /*
  * The hd6402 has a transmit and receive clock input for external clocks.
@@ -92,16 +90,17 @@ void	hd6402_set_callback(void (*callback)(int,int));
  */
 
 /* transmit clk input */
-void	hd6402_transmit_clock(void);
+void hd6402_transmit_clock(void);
 /* receive clk input */
-void	hd6402_receive_clock(void);
+void hd6402_receive_clock(void);
 
 /* set state of input(s) */
-void	hd6402_set_input(int mask, int data);
+void hd6402_set_input(int mask, int data);
 
 /* link the specified connection to the hd6402 */
-void	hd6402_connect(struct serial_connection *other_connection);
+void hd6402_connect(struct serial_connection* other_connection);
 /* transmit write (tbr pins) */
 WRITE8_HANDLER(hd6402_data_w);
 /* receive read (rbr pins) */
- READ8_HANDLER(hd6402_data_r);
+READ8_HANDLER(hd6402_data_r);
+

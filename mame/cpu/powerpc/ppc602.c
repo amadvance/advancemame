@@ -1,23 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
 
-struct ppc602_direct_region
-{
+struct ppc602_direct_region {
 	UINT32 start, size;
-	const UINT8 *base;
+	const UINT8* base;
 	int readonly;
 };
 
-static struct ppc602_direct_map
-{
+static struct ppc602_direct_map {
 	struct ppc602_direct_region regions[3];
 	unsigned count;
 } ppc602_direct_maps[MAX_CPU];
 
-void ppc602_add_direct_memory(int cpu, UINT32 start, UINT32 size, const void *base, int readonly)
+void ppc602_add_direct_memory(int cpu, UINT32 start, UINT32 size, const void* base, int readonly)
 {
-	struct ppc602_direct_map *map = &ppc602_direct_maps[cpu];
-	struct ppc602_direct_region *region;
+	struct ppc602_direct_map* map = &ppc602_direct_maps[cpu];
+	struct ppc602_direct_region* region;
 
 	assert_always(map->count < ARRAY_LENGTH(map->regions), "PPC602 direct map is full");
 	assert_always(base && !(start & 7) && size && !(size & 7), "Invalid PPC602 direct region");
@@ -28,17 +26,17 @@ void ppc602_add_direct_memory(int cpu, UINT32 start, UINT32 size, const void *ba
 	region->readonly = readonly;
 }
 
-INLINE const struct ppc602_direct_map *ppc602_direct_map_for_cpu(int cpu)
+INLINE const struct ppc602_direct_map* ppc602_direct_map_for_cpu(int cpu)
 {
 #if defined(MESS) || defined(MAME_DEBUG)
 	return NULL;
 #else
-	const struct ppc602_direct_map *map = &ppc602_direct_maps[cpu];
+	const struct ppc602_direct_map* map = &ppc602_direct_maps[cpu];
 	return map->count ? map : NULL;
 #endif
 }
 
-INLINE const struct ppc602_direct_region *ppc602_opcode_region(const struct ppc602_direct_map *map, UINT32 pc)
+INLINE const struct ppc602_direct_region* ppc602_opcode_region(const struct ppc602_direct_map* map, UINT32 pc)
 {
 	unsigned i;
 
@@ -55,7 +53,7 @@ INLINE const struct ppc602_direct_region *ppc602_opcode_region(const struct ppc6
 	return NULL;
 }
 
-INLINE UINT32 ppc602_region_opcode(const struct ppc602_direct_region *region, UINT32 pc)
+INLINE UINT32 ppc602_region_opcode(const struct ppc602_direct_region* region, UINT32 pc)
 {
 	UINT32 opcode;
 
@@ -63,9 +61,9 @@ INLINE UINT32 ppc602_region_opcode(const struct ppc602_direct_region *region, UI
 	return opcode;
 }
 
-INLINE UINT32 ppc602_fetch(const struct ppc602_direct_map *map, UINT32 pc)
+INLINE UINT32 ppc602_fetch(const struct ppc602_direct_map* map, UINT32 pc)
 {
-	const struct ppc602_direct_region *region = ppc602_opcode_region(map, pc);
+	const struct ppc602_direct_region* region = ppc602_opcode_region(map, pc);
 
 	if (region)
 		return ppc602_region_opcode(region, pc);
@@ -85,26 +83,25 @@ void ppc602_exception(int exception)
 	UINT32 reason = 0;
 	UINT32 vector;
 
-	switch (exception)
-	{
-		case EXCEPTION_IRQ:
-			vector = 0x500;
-			break;
-		case EXCEPTION_DECREMENTER:
-			vector = 0x900;
-			ppc.interrupt_pending &= ~2;
-			break;
-		case EXCEPTION_TRAP:
-			vector = 0x700;
-			saved_pc = ppc.pc;
-			reason = 0x20000;
-			break;
-		case EXCEPTION_SYSTEM_CALL:
-			vector = 0xc00;
-			break;
-		default:
-			fatalerror("ppc602: Unhandled exception %d", exception);
-			return;
+	switch (exception) {
+	case EXCEPTION_IRQ :
+		vector = 0x500;
+		break;
+	case EXCEPTION_DECREMENTER :
+		vector = 0x900;
+		ppc.interrupt_pending &= ~2;
+		break;
+	case EXCEPTION_TRAP :
+		vector = 0x700;
+		saved_pc = ppc.pc;
+		reason = 0x20000;
+		break;
+	case EXCEPTION_SYSTEM_CALL :
+		vector = 0xc00;
+		break;
+	default :
+		fatalerror("ppc602: Unhandled exception %d", exception);
+		return;
 	}
 
 	SRR0 = saved_pc;
@@ -153,16 +150,11 @@ static void ppc602_set_irq_line(int irqline, int state)
 
 INLINE void ppc602_check_interrupts(void)
 {
-	if (MSR & MSR_EE)
-	{
-		if (ppc.interrupt_pending != 0)
-		{
-			if (ppc.interrupt_pending & 0x1)
-			{
+	if (MSR & MSR_EE) {
+		if (ppc.interrupt_pending != 0) {
+			if (ppc.interrupt_pending & 0x1) {
 				ppc602_exception(EXCEPTION_IRQ);
-			}
-			else if (ppc.interrupt_pending & 0x2)
-			{
+			} else if (ppc.interrupt_pending & 0x2) {
 				ppc602_exception(EXCEPTION_DECREMENTER);
 			}
 		}
@@ -190,9 +182,9 @@ static void ppc602_reset(void)
 static int ppc602_execute(int cycles)
 {
 	int cpu = cpu_getactivecpu();
-	const struct ppc602_direct_map *map = ppc602_direct_map_for_cpu(cpu);
+	const struct ppc602_direct_map* map = ppc602_direct_map_for_cpu(cpu);
 #if PPC602_JIT_SUPPORTED
-	struct jit_cache *cache = map && options.jit ? ppc602_jit_cache_for_cpu(cpu) : NULL;
+	struct jit_cache* cache = map && options.jit ? ppc602_jit_cache_for_cpu(cpu) : NULL;
 	int try_jit;
 #endif
 	int exception_type;
@@ -204,8 +196,7 @@ static int ppc602_execute(int cycles)
 	change_pc(ppc.npc);
 
 	exception_type = setjmp(ppc.exception_jmpbuf);
-	if (exception_type)
-	{
+	if (exception_type) {
 		ppc.npc = ppc.pc;
 		ppc602_exception(exception_type);
 	}
@@ -213,8 +204,7 @@ static int ppc602_execute(int cycles)
 #if PPC602_JIT_SUPPORTED
 	try_jit = cache != NULL;
 #endif
-	while( ppc_icount > 0 )
-	{
+	while (ppc_icount > 0) {
 		/* Native blocks leave the same instruction boundary as the interpreter. */
 #if PPC602_JIT_SUPPORTED
 		enum ppc602_jit_result native = try_jit ? ppc602_jit_run(cache, map) : PPC602_JIT_FALLBACK;
@@ -233,19 +223,18 @@ static int ppc602_execute(int cycles)
 #endif
 
 			ppc.npc = ppc.pc + 4;
-			switch(opcode >> 26)
-			{
-				case 19:	optable19[(opcode >> 1) & 0x3ff](opcode); break;
-				case 31:	optable31[(opcode >> 1) & 0x3ff](opcode); break;
-				case 59:	optable59[(opcode >> 1) & 0x3ff](opcode); break;
-				case 63:	optable63[(opcode >> 1) & 0x3ff](opcode); break;
-				default:	optable[opcode >> 26](opcode); break;
+			switch (opcode >> 26) {
+			case 19 :        optable19[(opcode >> 1) & 0x3ff](opcode); break;
+			case 31 :        optable31[(opcode >> 1) & 0x3ff](opcode); break;
+			case 59 :        optable59[(opcode >> 1) & 0x3ff](opcode); break;
+			case 63 :        optable63[(opcode >> 1) & 0x3ff](opcode); break;
+			default :        optable[opcode >> 26](opcode); break;
 			}
 
 			ppc_icount--;
 		}
 
-		if(ppc_icount == ppc_dec_trigger_cycle) {
+		if (ppc_icount == ppc_dec_trigger_cycle) {
 			ppc.interrupt_pending |= 0x2;
 		}
 
@@ -266,3 +255,4 @@ static int ppc602_execute(int cycles)
 
 	return cycles - ppc_icount;
 }
+

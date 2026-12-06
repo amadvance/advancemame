@@ -7,13 +7,10 @@
 #include "driver.h"
 #include "centiped.h"
 
-
-static tilemap *bg_tilemap;
-UINT8 centiped_flipscreen, *bullsdrt_tiles_bankram;
+static tilemap* bg_tilemap;
+UINT8 centiped_flipscreen, * bullsdrt_tiles_bankram;
 static UINT8 bullsdrt_sprites_bank;
 static UINT8 penmask[64];
-
-
 
 static void centiped_get_tile_info(int tile_index)
 {
@@ -21,14 +18,12 @@ static void centiped_get_tile_info(int tile_index)
 	SET_TILE_INFO(0, (data & 0x3f) + 0x40, 0, TILE_FLIPYX(data >> 6));
 }
 
-
 static void warlords_get_tile_info(int tile_index)
 {
 	int data = videoram[tile_index];
 	int color = ((tile_index & 0x10) >> 4) | ((tile_index & 0x200) >> 8) | (centiped_flipscreen >> 5);
 	SET_TILE_INFO(0, data & 0x3f, color, TILE_FLIPYX(data >> 6));
 }
-
 
 static void milliped_get_tile_info(int tile_index)
 {
@@ -38,7 +33,6 @@ static void milliped_get_tile_info(int tile_index)
 	SET_TILE_INFO(0, (data & 0x3f) + 0x40 + (bank * 0x80), color, 0);
 }
 
-
 static void bullsdrt_get_tile_info(int tile_index)
 {
 	int data = videoram[tile_index];
@@ -46,11 +40,9 @@ static void bullsdrt_get_tile_info(int tile_index)
 	SET_TILE_INFO(0, (data & 0x3f) + 0x40 * bank, 0, TILE_FLIPYX(data >> 6));
 }
 
-
-
-VIDEO_START( centiped )
+VIDEO_START(centiped)
 {
-	bg_tilemap = tilemap_create(centiped_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8,8, 32,32);
+	bg_tilemap = tilemap_create(centiped_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
 	if (!bg_tilemap)
 		return 1;
 
@@ -58,10 +50,9 @@ VIDEO_START( centiped )
 	return 0;
 }
 
-
-VIDEO_START( warlords )
+VIDEO_START(warlords)
 {
-	bg_tilemap = tilemap_create(warlords_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8,8, 32,32);
+	bg_tilemap = tilemap_create(warlords_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
 	if (!bg_tilemap)
 		return 1;
 
@@ -71,10 +62,9 @@ VIDEO_START( warlords )
 	return 0;
 }
 
-
-VIDEO_START( milliped )
+VIDEO_START(milliped)
 {
-	bg_tilemap = tilemap_create(milliped_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8,8, 32,32);
+	bg_tilemap = tilemap_create(milliped_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
 	if (!bg_tilemap)
 		return 1;
 
@@ -82,10 +72,9 @@ VIDEO_START( milliped )
 	return 0;
 }
 
-
-VIDEO_START( bullsdrt )
+VIDEO_START(bullsdrt)
 {
-	bg_tilemap = tilemap_create(bullsdrt_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8,8, 32,32);
+	bg_tilemap = tilemap_create(bullsdrt_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
 	if (!bg_tilemap)
 		return 1;
 
@@ -93,44 +82,33 @@ VIDEO_START( bullsdrt )
 	return 0;
 }
 
-
-
-WRITE8_HANDLER( centiped_videoram_w )
+WRITE8_HANDLER(centiped_videoram_w)
 {
 	videoram[offset] = data;
 	tilemap_mark_tile_dirty(bg_tilemap, offset);
 }
 
-
-
-WRITE8_HANDLER( centiped_flip_screen_w )
+WRITE8_HANDLER(centiped_flip_screen_w)
 {
 	centiped_flipscreen = data >> 7;
 }
 
-
-
-WRITE8_HANDLER( bullsdrt_tilesbank_w )
+WRITE8_HANDLER(bullsdrt_tilesbank_w)
 {
 	bullsdrt_tiles_bankram[offset] = data;
 	tilemap_mark_all_tiles_dirty(bg_tilemap);
 }
 
-
-
-WRITE8_HANDLER( bullsdrt_sprites_bank_w )
+WRITE8_HANDLER(bullsdrt_sprites_bank_w)
 {
 	bullsdrt_sprites_bank = data;
 }
-
-
 
 static void init_penmask(void)
 {
 	int i;
 
-	for (i = 0; i < 64; i++)
-	{
+	for (i = 0; i < 64; i++) {
 		UINT8 mask = 1;
 		if (((i >> 0) & 3) == 0) mask |= 2;
 		if (((i >> 2) & 3) == 0) mask |= 4;
@@ -138,8 +116,6 @@ static void init_penmask(void)
 		penmask[i] = mask;
 	}
 }
-
-
 
 /*
  * Centipede doesn't have a color PROM. Eight RAM locations control
@@ -156,15 +132,15 @@ static void init_penmask(void)
  */
 
 #define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
-#define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
+#define COLOR(gfxn, offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
 
-PALETTE_INIT( centiped )
+PALETTE_INIT(centiped)
 {
 	int i;
 
 	/* characters use colors 0-3 */
 	for (i = 0; i < TOTAL_COLORS(0); i++)
-		COLOR(0,i) = i;
+		COLOR(0, i) = i;
 
 	/* Centipede is unusual because the sprite color code specifies the */
 	/* colors to use one by one, instead of a combination code. */
@@ -172,20 +148,18 @@ PALETTE_INIT( centiped )
 	/* bit 3-2 = color to use for pen 10 */
 	/* bit 1-0 = color to use for pen 01 */
 	/* pen 00 is transparent */
-	for (i = 0; i < TOTAL_COLORS(1); i += 4)
-	{
-		COLOR(1,i+0) = 0;
-		COLOR(1,i+1) = 4 + ((i >> 2) & 3);
-		COLOR(1,i+2) = 4 + ((i >> 4) & 3);
-		COLOR(1,i+3) = 4 + ((i >> 6) & 3);
+	for (i = 0; i < TOTAL_COLORS(1); i += 4) {
+		COLOR(1, i + 0) = 0;
+		COLOR(1, i + 1) = 4 + ((i >> 2) & 3);
+		COLOR(1, i + 2) = 4 + ((i >> 4) & 3);
+		COLOR(1, i + 3) = 4 + ((i >> 6) & 3);
 	}
 
 	/* create a pen mask for sprite drawing */
 	init_penmask();
 }
 
-
-WRITE8_HANDLER( centiped_paletteram_w )
+WRITE8_HANDLER(centiped_paletteram_w)
 {
 	int r, g, b;
 
@@ -195,8 +169,7 @@ WRITE8_HANDLER( centiped_paletteram_w )
 	g = 0xff * ((~data >> 1) & 1);
 	b = 0xff * ((~data >> 2) & 1);
 
-	if (~data & 0x08) /* alternate = 1 */
-	{
+	if (~data & 0x08) { /* alternate = 1 */
 		/* when blue component is not 0, decrease it. When blue component is 0, */
 		/* decrease green component. */
 		if (b) b = 0xc0;
@@ -210,8 +183,6 @@ WRITE8_HANDLER( centiped_paletteram_w )
 		palette_set_color(((offset >> 1) & 4) | (offset & 3), r, g, b);
 }
 
-
-
 /**
  * Convert the color PROM into a more useable format.
  *
@@ -221,12 +192,11 @@ WRITE8_HANDLER( centiped_paletteram_w )
  *       -- GREEN
  * bit 0 -- BLUE
  */
-PALETTE_INIT( warlords )
+PALETTE_INIT(warlords)
 {
 	int i, j;
 
-	for (i = 0; i < Machine->drv->total_colors; i++)
-	{
+	for (i = 0; i < Machine->drv->total_colors; i++) {
 		int r = ((*color_prom >> 2) & 0x01) * 0xff;
 		int g = ((*color_prom >> 1) & 0x01) * 0xff;
 		int b = ((*color_prom >> 0) & 0x01) * 0xff;
@@ -235,25 +205,21 @@ PALETTE_INIT( warlords )
 		 * Colors 0x40-0x7f are converted to grey scale as it's used on the
 		 * upright version that had an overlay
 		 */
-		if (i >= Machine->drv->total_colors / 2)
-		{
+		if (i >= Machine->drv->total_colors / 2) {
 			/* Use the standard ratios: r = 30%, g = 59%, b = 11% */
 			int grey = (r * 0x4d / 0xff) + (g * 0x96 / 0xff) + (b * 0x1c / 0xff);
 			r = g = b = grey;
 		}
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 		color_prom++;
 	}
 
 	for (i = 0; i < 8; i++)
-		for (j = 0; j < 4; j++)
-		{
-			COLOR(0,i*4+j) = i*16+j;
-			COLOR(1,i*4+j) = i*16+j*4;
+		for (j = 0; j < 4; j++) {
+			COLOR(0, i * 4 + j) = i * 16 + j;
+			COLOR(1, i * 4 + j) = i * 16 + j * 4;
 		}
 }
-
-
 
 /**
  * Millipede doesn't have a color PROM, it uses RAM.
@@ -268,13 +234,13 @@ PALETTE_INIT( warlords )
  *       blue
  * bit 0 blue
  */
-PALETTE_INIT( milliped )
+PALETTE_INIT(milliped)
 {
 	int i;
 
 	/* characters use colors 0-15 */
 	for (i = 0; i < TOTAL_COLORS(0); i++)
-		COLOR(0,i) = i;
+		COLOR(0, i) = i;
 
 	/* Millipede is unusual because the sprite color code specifies the */
 	/* colors to use one by one, instead of a combination code. */
@@ -283,24 +249,22 @@ PALETTE_INIT( milliped )
 	/* bit 3-2 = color to use for pen 10 */
 	/* bit 1-0 = color to use for pen 01 */
 	/* pen 00 is transparent */
-	for (i = 0; i < TOTAL_COLORS(1); i += 4)
-	{
+	for (i = 0; i < TOTAL_COLORS(1); i += 4) {
 		int base = 16 + 4 * ((i >> 8) & 3);
-		COLOR(1,i+0) = 0;
-		COLOR(1,i+1) = base + ((i >> 2) & 3);
-		COLOR(1,i+2) = base + ((i >> 4) & 3);
-		COLOR(1,i+3) = base + ((i >> 6) & 3);
+		COLOR(1, i + 0) = 0;
+		COLOR(1, i + 1) = base + ((i >> 2) & 3);
+		COLOR(1, i + 2) = base + ((i >> 4) & 3);
+		COLOR(1, i + 3) = base + ((i >> 6) & 3);
 	}
 
 	/* create a pen mask for sprite drawing */
 	init_penmask();
 }
 
-
-WRITE8_HANDLER( milliped_paletteram_w )
+WRITE8_HANDLER(milliped_paletteram_w)
 {
-	int bit0,bit1,bit2;
-	int r,g,b;
+	int bit0, bit1, bit2;
+	int r, g, b;
 
 	paletteram[offset] = data;
 
@@ -325,10 +289,10 @@ WRITE8_HANDLER( milliped_paletteram_w )
 	palette_set_color(offset, r, g, b);
 }
 
-WRITE8_HANDLER( mazeinv_paletteram_w )
+WRITE8_HANDLER(mazeinv_paletteram_w)
 {
-	int bit0,bit1,bit2;
-	int r,g,b;
+	int bit0, bit1, bit2;
+	int r, g, b;
 
 	paletteram[offset] = data;
 	data = memory_region(REGION_PROMS)[~data & 0x0f];
@@ -351,10 +315,10 @@ WRITE8_HANDLER( mazeinv_paletteram_w )
 	bit2 = (data >> 2) & 0x01;
 	b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-	palette_set_color(offset, r,g,b);
+	palette_set_color(offset, r, g, b);
 }
 
-VIDEO_UPDATE( centiped )
+VIDEO_UPDATE(centiped)
 {
 	rectangle spriteclip = *cliprect;
 	int offs;
@@ -369,8 +333,7 @@ VIDEO_UPDATE( centiped )
 		spriteclip.max_x -= 8;
 
 	/* draw the sprites */
-	for (offs = 0; offs < 0x10; offs++)
-	{
+	for (offs = 0; offs < 0x10; offs++) {
 		int code = ((spriteram[offs] & 0x3e) >> 1) | ((spriteram[offs] & 0x01) << 6);
 		int color = spriteram[offs + 0x30];
 		int flipx = (spriteram[offs] >> 6) & 1;
@@ -379,19 +342,17 @@ VIDEO_UPDATE( centiped )
 		int y = 240 - spriteram[offs + 0x10];
 
 		drawgfx(bitmap, Machine->gfx[1], code, color, flipx, flipy, x, y,
-				&spriteclip, TRANSPARENCY_PENS, penmask[color & 0x3f]);
+			&spriteclip, TRANSPARENCY_PENS, penmask[color & 0x3f]);
 	}
 }
 
-
-VIDEO_UPDATE( warlords )
+VIDEO_UPDATE(warlords)
 {
 	int upright_mode = input_port_0_r(0) & 0x80;
 	int offs;
 
 	/* if the cocktail/upright switch flipped, force refresh */
-	if (centiped_flipscreen != upright_mode)
-	{
+	if (centiped_flipscreen != upright_mode) {
 		centiped_flipscreen = upright_mode;
 		tilemap_set_flip(bg_tilemap, upright_mode ? TILEMAP_FLIPX : 0);
 		tilemap_mark_all_tiles_dirty(bg_tilemap);
@@ -401,8 +362,7 @@ VIDEO_UPDATE( warlords )
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 
 	/* draw the sprites */
-	for (offs = 0; offs < 0x10; offs++)
-	{
+	for (offs = 0; offs < 0x10; offs++) {
 		int code = spriteram[offs] & 0x3f;
 		int flipx = (spriteram[offs] >> 6) & 1;
 		int flipy = (spriteram[offs] >> 7) & 1;
@@ -418,19 +378,17 @@ VIDEO_UPDATE( warlords )
 		int color = ((y & 0x80) >> 6) | ((x & 0x80) >> 7) | (upright_mode >> 5);
 
 		/* in upright mode, sprites are flipped */
-		if (upright_mode)
-		{
+		if (upright_mode) {
 			x = 248 - x;
 			flipx = !flipx;
 		}
 
 		drawgfx(bitmap, Machine->gfx[1], code, color, flipx, flipy, x, y,
-				cliprect, TRANSPARENCY_PEN, 0);
+			cliprect, TRANSPARENCY_PEN, 0);
 	}
 }
 
-
-VIDEO_UPDATE( bullsdrt )
+VIDEO_UPDATE(bullsdrt)
 {
 	rectangle spriteclip = *cliprect;
 
@@ -446,8 +404,7 @@ VIDEO_UPDATE( bullsdrt )
 		spriteclip.max_x -= 8;
 
 	/* draw the sprites */
-	for (offs = 0; offs < 0x10; offs++)
-	{
+	for (offs = 0; offs < 0x10; offs++) {
 		int code = ((spriteram[offs] & 0x3e) >> 1) | ((spriteram[offs] & 0x01) << 6) | (bullsdrt_sprites_bank * 0x20);
 		int color = spriteram[offs + 0x30];
 		int flipy = (spriteram[offs] >> 7) & 1;
@@ -455,6 +412,7 @@ VIDEO_UPDATE( bullsdrt )
 		int y = 240 - spriteram[offs + 0x10];
 
 		drawgfx(bitmap, Machine->gfx[1], code, color & 0x3f, 1, flipy, x, y,
-				&spriteclip, TRANSPARENCY_PEN, 0);
+			&spriteclip, TRANSPARENCY_PEN, 0);
 	}
 }
+

@@ -29,54 +29,47 @@
 #include "includes/midzeus.h"
 #include "vidhrdw/polylgcy.h"
 
+#define DUMP_WAVE_RAM 0
+#define DEBUG_KEYS 0
+#define VERBOSE 0
 
+#define WAVERAM0_WIDTH 512
+#define WAVERAM0_HEIGHT 2048
 
-#define DUMP_WAVE_RAM		0
-#define DEBUG_KEYS			0
-#define VERBOSE				0
+#define WAVERAM1_WIDTH 512
+#define WAVERAM1_HEIGHT 512
 
-#define WAVERAM0_WIDTH		512
-#define WAVERAM0_HEIGHT		2048
-
-#define WAVERAM1_WIDTH		512
-#define WAVERAM1_HEIGHT		512
-
-#define BLEND_OPAQUE1		0x00000000
-#define BLEND_OPAQUE2		0x4b23cb00
-#define BLEND_OPAQUE3		0x4b23dd00
-#define BLEND_OPAQUE4		0x00004800
-#define BLEND_OPAQUE5		0xdd23dd00
-#define BLEND_ADD1			0x40b68800
-#define BLEND_ADD2			0xc9b78800
-#define BLEND_MUL1			0x4093c800
-
-
+#define BLEND_OPAQUE1 0x00000000
+#define BLEND_OPAQUE2 0x4b23cb00
+#define BLEND_OPAQUE3 0x4b23dd00
+#define BLEND_OPAQUE4 0x00004800
+#define BLEND_OPAQUE5 0xdd23dd00
+#define BLEND_ADD1 0x40b68800
+#define BLEND_ADD2 0xc9b78800
+#define BLEND_MUL1 0x4093c800
 
 typedef struct _mz_poly_extra_data mz_poly_extra_data;
-struct _mz_poly_extra_data
-{
-	const void *	palbase;
-	const void *	texbase;
-	UINT16			solidcolor;
-	UINT16			voffset;
-	INT16			zoffset;
-	UINT16			transcolor;
-	UINT16			texwidth;
-	UINT16			color;
-	UINT32			alpha;
-	UINT32			ctrl_word;
-	UINT8			blend_enable;
-	UINT8			depth_test_enable;
-	UINT8			depth_write_enable;
-	UINT32			blend;
-	UINT8			(*get_texel)(const void *, int, int, int);
+struct _mz_poly_extra_data {
+	const void* palbase;
+	const void* texbase;
+	UINT16 solidcolor;
+	UINT16 voffset;
+	INT16 zoffset;
+	UINT16 transcolor;
+	UINT16 texwidth;
+	UINT16 color;
+	UINT32 alpha;
+	UINT32 ctrl_word;
+	UINT8 blend_enable;
+	UINT8 depth_test_enable;
+	UINT8 depth_write_enable;
+	UINT32 blend;
+	UINT8 (*get_texel)(const void*, int, int, int);
 };
 
+UINT32* zeusbase;
 
-
-UINT32 *zeusbase;
-
-static poly_manager *poly;
+static poly_manager* poly;
 static UINT8 log_fifo;
 
 static UINT32 zeus_fifo[20];
@@ -84,19 +77,17 @@ static UINT8 zeus_fifo_words;
 static INT16 zeus_matrix[3][3];
 static INT32 zeus_point[3];
 static INT16 zeus_light[3];
-static void *zeus_renderbase;
+static void* zeus_renderbase;
 static UINT32 zeus_palbase;
 static UINT32 zeus_unkbase;
 static int zeus_enable_logging;
 static UINT32 zeus_objdata;
 static rectangle zeus_cliprect;
 
-static UINT32 *waveram[2];
+static UINT32* waveram[2];
 static int yoffs;
 static int texel_width;
 static int is_mk4b;
-
-
 
 static void exit_handler(void);
 
@@ -104,86 +95,78 @@ static void zeus_pointer_w(UINT32 which, UINT32 data, int logit);
 static void zeus_register16_w(offs_t offset, UINT16 data, int logit);
 static void zeus_register32_w(offs_t offset, UINT32 data, int logit);
 static void zeus_register_update(offs_t offset);
-static int zeus_fifo_process(const UINT32 *data, int numwords);
+static int zeus_fifo_process(const UINT32* data, int numwords);
 static void zeus_draw_model(UINT32 texdata, int logit);
-static void zeus_draw_quad(int long_fmt, const UINT32 *databuffer, UINT32 texdata, int logit);
+static void zeus_draw_quad(int long_fmt, const UINT32* databuffer, UINT32 texdata, int logit);
 
-INLINE UINT8 get_texel_4bit(const void *base, int y, int x, int width);
-INLINE UINT8 get_texel_alt_4bit(const void *base, int y, int x, int width);
-INLINE UINT8 get_texel_8bit(const void *base, int y, int x, int width);
-INLINE UINT8 get_texel_alt_8bit(const void *base, int y, int x, int width);
+INLINE UINT8 get_texel_4bit(const void* base, int y, int x, int width);
+INLINE UINT8 get_texel_alt_4bit(const void* base, int y, int x, int width);
+INLINE UINT8 get_texel_8bit(const void* base, int y, int x, int width);
+INLINE UINT8 get_texel_alt_8bit(const void* base, int y, int x, int width);
 
-static void render_poly(void *dest, INT32 scanline, const poly_extent *extent, const void *extradata, int threadid);
-static void render_poly_solid_fixedz(void *dest, INT32 scanline, const poly_extent *extent, const void *extradata, int threadid);
+static void render_poly(void* dest, INT32 scanline, const poly_extent* extent, const void* extradata, int threadid);
+static void render_poly_solid_fixedz(void* dest, INT32 scanline, const poly_extent* extent, const void* extradata, int threadid);
 
-static void log_fifo_command(const UINT32 *data, int numwords, const char *suffix);
+static void log_fifo_command(const UINT32* data, int numwords, const char* suffix);
 static void log_waveram(UINT32 length_and_base);
 
+#define WAVERAM_BLOCK0(blocknum) ((void*)((UINT8*)waveram[0] + 8 * (blocknum)))
+#define WAVERAM_BLOCK1(blocknum) ((void*)((UINT8*)waveram[1] + 8 * (blocknum)))
 
+#define WAVERAM_PTR8(base, bytenum) ((UINT8*)(base) + BYTE4_XOR_LE(bytenum))
+#define WAVERAM_READ8(base, bytenum) (*WAVERAM_PTR8(base, bytenum))
+#define WAVERAM_WRITE8(base, bytenum, data) do { *WAVERAM_PTR8(base, bytenum) = (data); } while (0)
 
-#define WAVERAM_BLOCK0(blocknum)				((void *)((UINT8 *)waveram[0] + 8 * (blocknum)))
-#define WAVERAM_BLOCK1(blocknum)				((void *)((UINT8 *)waveram[1] + 8 * (blocknum)))
+#define WAVERAM_PTR16(base, wordnum) ((UINT16*)(base) + BYTE_XOR_LE(wordnum))
+#define WAVERAM_READ16(base, wordnum) (*WAVERAM_PTR16(base, wordnum))
+#define WAVERAM_WRITE16(base, wordnum, data) do { *WAVERAM_PTR16(base, wordnum) = (data); } while (0)
 
-#define WAVERAM_PTR8(base, bytenum)				((UINT8 *)(base) + BYTE4_XOR_LE(bytenum))
-#define WAVERAM_READ8(base, bytenum)			(*WAVERAM_PTR8(base, bytenum))
-#define WAVERAM_WRITE8(base, bytenum, data)		do { *WAVERAM_PTR8(base, bytenum) = (data); } while (0)
+#define WAVERAM_PTR32(base, dwordnum) ((UINT32*)(base) + (dwordnum))
+#define WAVERAM_READ32(base, dwordnum) (*WAVERAM_PTR32(base, dwordnum))
+#define WAVERAM_WRITE32(base, dwordnum, data) do { *WAVERAM_PTR32(base, dwordnum) = (data); } while (0)
 
-#define WAVERAM_PTR16(base, wordnum)			((UINT16 *)(base) + BYTE_XOR_LE(wordnum))
-#define WAVERAM_READ16(base, wordnum)			(*WAVERAM_PTR16(base, wordnum))
-#define WAVERAM_WRITE16(base, wordnum, data)	do { *WAVERAM_PTR16(base, wordnum) = (data); } while (0)
+#define PIXYX_TO_WORDNUM(y, x) (((y) << 10) | (((x) & 0x1fe) << 1) | ((x) & 1))
+#define DEPTHYX_TO_WORDNUM(y, x) (PIXYX_TO_WORDNUM(y, x) | 2)
 
-#define WAVERAM_PTR32(base, dwordnum)			((UINT32 *)(base) + (dwordnum))
-#define WAVERAM_READ32(base, dwordnum)			(*WAVERAM_PTR32(base, dwordnum))
-#define WAVERAM_WRITE32(base, dwordnum, data)	do { *WAVERAM_PTR32(base, dwordnum) = (data); } while (0)
+#define WAVERAM_PTRPIX(base, y, x) WAVERAM_PTR16(base, PIXYX_TO_WORDNUM(y, x))
+#define WAVERAM_READPIX(base, y, x) (*WAVERAM_PTRPIX(base, y, x))
+#define WAVERAM_WRITEPIX(base, y, x, color) do { *WAVERAM_PTRPIX(base, y, x) = (color); } while (0)
 
-#define PIXYX_TO_WORDNUM(y, x)					(((y) << 10) | (((x) & 0x1fe) << 1) | ((x) & 1))
-#define DEPTHYX_TO_WORDNUM(y, x)				(PIXYX_TO_WORDNUM(y, x) | 2)
+#define WAVERAM_PTRDEPTH(base, y, x) WAVERAM_PTR16(base, DEPTHYX_TO_WORDNUM(y, x))
+#define WAVERAM_READDEPTH(base, y, x) (*WAVERAM_PTRDEPTH(base, y, x))
+#define WAVERAM_WRITEDEPTH(base, y, x, color) do { *WAVERAM_PTRDEPTH(base, y, x) = (color); } while (0)
 
-#define WAVERAM_PTRPIX(base, y, x)				WAVERAM_PTR16(base, PIXYX_TO_WORDNUM(y, x))
-#define WAVERAM_READPIX(base, y, x)				(*WAVERAM_PTRPIX(base, y, x))
-#define WAVERAM_WRITEPIX(base, y, x, color)		do { *WAVERAM_PTRPIX(base, y, x) = (color);  } while (0)
-
-#define WAVERAM_PTRDEPTH(base, y, x)			WAVERAM_PTR16(base, DEPTHYX_TO_WORDNUM(y, x))
-#define WAVERAM_READDEPTH(base, y, x)			(*WAVERAM_PTRDEPTH(base, y, x))
-#define WAVERAM_WRITEDEPTH(base, y, x, color)	do { *WAVERAM_PTRDEPTH(base, y, x) = (color);  } while (0)
-
-
-
-INLINE void *waveram0_ptr_from_block_addr(UINT32 addr)
+INLINE void* waveram0_ptr_from_block_addr(UINT32 addr)
 {
 	UINT32 blocknum = (addr % WAVERAM0_WIDTH) + ((addr >> 12) % WAVERAM0_HEIGHT) * WAVERAM0_WIDTH;
 	return WAVERAM_BLOCK0(blocknum);
 }
 
-INLINE void *waveram0_ptr_from_expanded_addr(UINT32 addr)
+INLINE void* waveram0_ptr_from_expanded_addr(UINT32 addr)
 {
 	UINT32 blocknum = (addr % WAVERAM0_WIDTH) + ((addr >> 16) % WAVERAM0_HEIGHT) * WAVERAM0_WIDTH;
 	return WAVERAM_BLOCK0(blocknum);
 }
 
-INLINE void *waveram1_ptr_from_expanded_addr(UINT32 addr)
+INLINE void* waveram1_ptr_from_expanded_addr(UINT32 addr)
 {
 	UINT32 blocknum = (addr % WAVERAM1_WIDTH) + ((addr >> 16) % WAVERAM1_HEIGHT) * WAVERAM1_WIDTH;
 	return WAVERAM_BLOCK1(blocknum);
 }
 
-INLINE void *waveram0_ptr_from_texture_addr(UINT32 addr, int width)
+INLINE void* waveram0_ptr_from_texture_addr(UINT32 addr, int width)
 {
 	UINT32 blocknum = (((addr & ~1) * width) / 8) % (WAVERAM0_WIDTH * WAVERAM0_HEIGHT);
 	return WAVERAM_BLOCK0(blocknum);
 }
 
-
-
 INLINE void waveram_plot_depth(int y, int x, UINT16 color, UINT16 depth)
 {
-	if (x >= zeus_cliprect.min_x && x <= zeus_cliprect.max_x && y >= zeus_cliprect.min_y && y <= zeus_cliprect.max_y)
-	{
+	if (x >= zeus_cliprect.min_x && x <= zeus_cliprect.max_x && y >= zeus_cliprect.min_y && y <= zeus_cliprect.max_y) {
 		WAVERAM_WRITEPIX(zeus_renderbase, y, x, color);
 		WAVERAM_WRITEDEPTH(zeus_renderbase, y, x, depth);
 	}
 }
-
 
 /**
  * Bilinear filter between four pixel values; this code is derived from code
@@ -204,7 +187,6 @@ INLINE rgb_t rgb_bilinear_filter(rgb_t rgb00, rgb_t rgb01, rgb_t rgb10, rgb_t rg
 	return (ag0 & 0x0000ff00) | (rb0 & 0x00ff00ff);
 }
 
-
 /**
  * Convert a 5-5-5 color to a packed 8-8-8 one
  */
@@ -213,18 +195,16 @@ INLINE rgb_t rgb555_to_rgb(UINT16 pix)
 	return MAKE_RGB(pal5bit(pix >> 10), pal5bit(pix >> 5), pal5bit(pix));
 }
 
-
-
 /**
  * 4x2 block size
  */
-INLINE UINT8 get_texel_4bit(const void *base, int y, int x, int width)
+INLINE UINT8 get_texel_4bit(const void* base, int y, int x, int width)
 {
 	UINT32 byteoffs = (y / 2) * (width * 2) + ((x / 8) << 3) + ((y & 1) << 2) + ((x / 2) & 3);
 	return (WAVERAM_READ8(base, byteoffs) >> (4 * (x & 1))) & 0x0f;
 }
 
-INLINE UINT8 get_texel_8bit(const void *base, int y, int x, int width)
+INLINE UINT8 get_texel_8bit(const void* base, int y, int x, int width)
 {
 	UINT32 byteoffs = (y / 2) * (width * 2) + ((x / 4) << 3) + ((y & 1) << 2) + (x & 3);
 	return WAVERAM_READ8(base, byteoffs);
@@ -233,21 +213,19 @@ INLINE UINT8 get_texel_8bit(const void *base, int y, int x, int width)
 /**
  * 2x2 block size
  */
-INLINE UINT8 get_texel_alt_4bit(const void *base, int y, int x, int width)
+INLINE UINT8 get_texel_alt_4bit(const void* base, int y, int x, int width)
 {
 	UINT32 byteoffs = (y / 4) * (width * 4) + ((x / 4) << 3) + ((y & 3) << 1) + ((x / 2) & 1);
 	return (WAVERAM_READ8(base, byteoffs) >> (4 * (x & 1))) & 0x0f;
 }
 
-INLINE UINT8 get_texel_alt_8bit(const void *base, int y, int x, int width)
+INLINE UINT8 get_texel_alt_8bit(const void* base, int y, int x, int width)
 {
-	UINT32 byteoffs =  (y / 4) * (width * 4) + ((x / 2) << 3) + ((y & 3) << 1) + (x & 1);
+	UINT32 byteoffs = (y / 4) * (width * 4) + ((x / 2) << 3) + ((y & 3) << 1) + (x & 1);
 	return WAVERAM_READ8(base, byteoffs);
 }
 
-
-
-VIDEO_START( midzeus )
+VIDEO_START(midzeus)
 {
 	int i;
 
@@ -298,19 +276,17 @@ VIDEO_START( midzeus )
 	return 0;
 }
 
-
 static void exit_handler(void)
 {
 #if DUMP_WAVE_RAM
-	FILE *f = fopen("waveram.dmp", "w");
+	FILE* f = fopen("waveram.dmp", "w");
 	int i;
 
-	for (i = 0; i < WAVERAM0_WIDTH * WAVERAM0_HEIGHT; i++)
-	{
+	for (i = 0; i < WAVERAM0_WIDTH * WAVERAM0_HEIGHT; i++) {
 		if (i % 4 == 0) fprintf(f, "%03X%03X: ", i / WAVERAM0_WIDTH, i % WAVERAM0_WIDTH);
 		fprintf(f, " %08X %08X ",
-			WAVERAM_READ32(waveram[0], i*2+0),
-			WAVERAM_READ32(waveram[0], i*2+1));
+			WAVERAM_READ32(waveram[0], i * 2 + 0),
+			WAVERAM_READ32(waveram[0], i * 2 + 1));
 		if (i % 4 == 3) fprintf(f, "\n");
 	}
 	fclose(f);
@@ -319,105 +295,94 @@ static void exit_handler(void)
 	poly_free(poly);
 }
 
-
-
-VIDEO_UPDATE( midzeus )
+VIDEO_UPDATE(midzeus)
 {
 	int x, y;
 
 	poly_wait(poly, "VIDEO_UPDATE");
 
 	/* waveram drawing case */
-	if (DEBUG_KEYS && code_pressed(KEYCODE_V))
-	{
-		const void *base;
+	if (DEBUG_KEYS && code_pressed(KEYCODE_V)) {
+		const void* base;
 
 		if (code_pressed(KEYCODE_DOWN)) yoffs += code_pressed(KEYCODE_LSHIFT) ? 0x40 : 1;
 		if (code_pressed(KEYCODE_UP)) yoffs -= code_pressed(KEYCODE_LSHIFT) ? 0x40 : 1;
-		if (code_pressed(KEYCODE_LEFT) && texel_width > 4) { texel_width >>= 1; while (code_pressed(KEYCODE_LEFT)) ; }
-		if (code_pressed(KEYCODE_RIGHT) && texel_width < 512) { texel_width <<= 1; while (code_pressed(KEYCODE_RIGHT)) ; }
+		if (code_pressed(KEYCODE_LEFT) && texel_width > 4) {
+			texel_width >>= 1; while (code_pressed(KEYCODE_LEFT)) ;
+		}
+		if (code_pressed(KEYCODE_RIGHT) && texel_width < 512) {
+			texel_width <<= 1; while (code_pressed(KEYCODE_RIGHT)) ;
+		}
 
 		if (yoffs < 0) yoffs = 0;
 		base = waveram0_ptr_from_block_addr(yoffs << 12);
 
-		for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-		{
-			UINT16 *dest = (UINT16 *)bitmap->line[y];
-			for (x = cliprect->min_x; x <= cliprect->max_x; x++)
-			{
+		for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
+			UINT16* dest = (UINT16*)bitmap->line[y];
+			for (x = cliprect->min_x; x <= cliprect->max_x; x++) {
 				UINT8 tex = get_texel_8bit(base, y, x, texel_width);
 				dest[x] = (tex << 8) | tex;
 			}
 		}
 		ui_popup("offs = %06X", yoffs << 12);
 	}
-
 	/* normal update case */
-	else
-	{
-		const void *base = waveram1_ptr_from_expanded_addr(zeusbase[0xcc]);
+	else {
+		const void* base = waveram1_ptr_from_expanded_addr(zeusbase[0xcc]);
 		int xoffs = Machine->visible_area.min_x;
-		for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-		{
-			UINT16 *dest = (UINT16 *)bitmap->line[y];
+		for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
+			UINT16* dest = (UINT16*)bitmap->line[y];
 			for (x = cliprect->min_x; x <= cliprect->max_x; x++)
 				dest[x] = WAVERAM_READPIX(base, y, x - xoffs) & 0x7fff;
 		}
 	}
 }
 
-
-
-READ32_HANDLER( zeus_r )
+READ32_HANDLER(zeus_r)
 {
 	int logit = VERBOSE && (offset < 0xb0 || offset > 0xb7);
 	UINT32 result = zeusbase[offset & ~1];
 
-	switch (offset & ~1)
-	{
-		case 0xf0:
-			result = cpu_gethorzbeampos();
-			logit = 0;
-			break;
+	switch (offset & ~1) {
+	case 0xf0 :
+		result = cpu_gethorzbeampos();
+		logit = 0;
+		break;
 
-		case 0xf2:
-			result = cpu_getscanline();
-			logit = 0;
-			break;
+	case 0xf2 :
+		result = cpu_getscanline();
+		logit = 0;
+		break;
 
-		case 0xf4:
-			result = 6;
-			if (cpu_getvblank())
-				result |= 0x800;
-			logit = 0;
-			break;
+	case 0xf4 :
+		result = 6;
+		if (cpu_getvblank())
+			result |= 0x800;
+		logit = 0;
+		break;
 
-		case 0xf6:		/* status -- they wait for this & 9 == 0 */
-			/* value & $9600 must == $9600 to pass Zeus system test */
-			result = 0x9600;
-			if (zeusbase[0xb6] == 0x80040000)
-				result |= 1;
-			logit = 0;
-			break;
+	case 0xf6 : /* status -- they wait for this & 9 == 0 */
+		/* value & $9600 must == $9600 to pass Zeus system test */
+		result = 0x9600;
+		if (zeusbase[0xb6] == 0x80040000)
+			result |= 1;
+		logit = 0;
+		break;
 	}
 
 	/* 32-bit mode */
-	if (zeusbase[0x80] & 0x00020000)
-	{
+	if (zeusbase[0x80] & 0x00020000) {
 		if (offset & 1)
 			result >>= 16;
-		if (logit)
-		{
+		if (logit) {
 			if (offset & 1)
 				logerror("%06X:zeus32_r(%02X) = %08X -- unexpected in 32-bit mode\n", activecpu_get_pc(), offset, result);
 			else
 				logerror("%06X:zeus32_r(%02X) = %08X\n", activecpu_get_pc(), offset, result);
 		}
 	}
-
 	/* 16-bit mode */
-	else
-	{
+	else {
 		if (offset & 1)
 			result >>= 16;
 		else
@@ -428,9 +393,7 @@ READ32_HANDLER( zeus_r )
 	return result;
 }
 
-
-
-WRITE32_HANDLER( zeus_w )
+WRITE32_HANDLER(zeus_w)
 {
 	int logit = VERBOSE && (zeus_enable_logging || ((offset < 0xb0 || offset > 0xb7) && (offset < 0xe0 || offset > 0xe1)));
 
@@ -446,73 +409,65 @@ WRITE32_HANDLER( zeus_w )
 		zeus_register16_w(offset, data, logit);
 }
 
-
-
 /**
  * Handle writes to an internal
  * pointer register
  */
 static void zeus_pointer_w(UINT32 which, UINT32 data, int logit)
 {
-	switch (which & 0xffffff)
-	{
-		case 0x008000:
-		case 0x018000:
-			if (logit)
-				logerror(" -- setptr(objdata)\n");
-			zeus_objdata = data;
-			break;
+	switch (which & 0xffffff) {
+	case 0x008000 :
+	case 0x018000 :
+		if (logit)
+			logerror(" -- setptr(objdata)\n");
+		zeus_objdata = data;
+		break;
 
-		/* case 0x00c040: -- set in model data in invasn */
-		case 0x00c040:
-			if (logit)
-				logerror(" -- setptr(palbase)\n");
-			zeus_palbase = data;
-			break;
+	/* case 0x00c040: -- set in model data in invasn */
+	case 0x00c040 :
+		if (logit)
+			logerror(" -- setptr(palbase)\n");
+		zeus_palbase = data;
+		break;
 
-		case 0x02c0f0:
-			if (logit)
-				logerror(" -- setptr(unkbase)\n");
-			zeus_unkbase = data;
-			break;
+	case 0x02c0f0 :
+		if (logit)
+			logerror(" -- setptr(unkbase)\n");
+		zeus_unkbase = data;
+		break;
 
+	/* case 0x004040: -- set via FIFO command in mk4 (len=02) */
 
-		/* case 0x004040: -- set via FIFO command in mk4 (len=02) */
+	/* case 0x02c0f0: -- set in model data in mk4 (len=0f) */
+	/* case 0x03c0f0: -- set via FIFO command in mk4 (len=00) */
 
-		/* case 0x02c0f0: -- set in model data in mk4 (len=0f) */
-		/* case 0x03c0f0: -- set via FIFO command in mk4 (len=00) */
+	/* case 0x02c0e7: -- set via FIFO command in mk4 (len=08) */
 
-		/* case 0x02c0e7: -- set via FIFO command in mk4 (len=08) */
+	/* case 0x04c09c: -- set via FIFO command in mk4 (len=08) */
 
-		/* case 0x04c09c: -- set via FIFO command in mk4 (len=08) */
+	/* case 0x05c0a5: -- set via FIFO command in mk4 (len=21) */
+	/* case 0x80c0a5: -- set via FIFO command in mk4 (len=3f) */
+	/* case 0x81c0a5: -- set via FIFO command in mk4 (len=35) */
+	/* case 0x82c0a5: -- set via FIFO command in mk4 (len=41) */
 
-		/* case 0x05c0a5: -- set via FIFO command in mk4 (len=21) */
-		/* case 0x80c0a5: -- set via FIFO command in mk4 (len=3f) */
-		/* case 0x81c0a5: -- set via FIFO command in mk4 (len=35) */
-		/* case 0x82c0a5: -- set via FIFO command in mk4 (len=41) */
+	/* case 0x00c0f0: -- set via FIFO command in invasn (len=0f) */
 
+	/* case 0x00c0b0: -- set via FIFO command in invasn (len=3f) -- seems to be the same as c0a5 */
+	/* case 0x05c0b0: -- set via FIFO command in invasn (len=21) */
 
-		/* case 0x00c0f0: -- set via FIFO command in invasn (len=0f) */
+	/* case 0x00c09c: -- set via FIFO command in invasn (len=06) */
 
-		/* case 0x00c0b0: -- set via FIFO command in invasn (len=3f) -- seems to be the same as c0a5 */
-		/* case 0x05c0b0: -- set via FIFO command in invasn (len=21) */
+	/* case 0x00c0a3: -- set via FIFO command in invasn (len=0a) */
 
-		/* case 0x00c09c: -- set via FIFO command in invasn (len=06) */
-
-		/* case 0x00c0a3: -- set via FIFO command in invasn (len=0a) */
-
-
-		default:
-			if (logit)
-				logerror(" -- setptr(%06X)\n", which & 0xffffff);
-			break;
+	default :
+		if (logit)
+			logerror(" -- setptr(%06X)\n", which & 0xffffff);
+		break;
 	}
 
 	if (logit)
 		log_waveram(data);
 }
-
-
 
 /**
  * Handle register writes
@@ -540,7 +495,6 @@ static void zeus_register16_w(offs_t offset, UINT16 data, int logit)
 		zeus_register_update(offset);
 }
 
-
 static void zeus_register32_w(offs_t offset, UINT32 data, int logit)
 {
 	/* writes to register $CC need to force a partial update */
@@ -551,8 +505,7 @@ static void zeus_register32_w(offs_t offset, UINT32 data, int logit)
 	zeusbase[offset & ~1] = data;
 
 	/* log appropriately */
-	if (logit)
-	{
+	if (logit) {
 		if (offset & 1)
 			logerror("(%02X) = %08X -- unexpected in 32-bit mode\n", offset, data);
 		else
@@ -564,414 +517,389 @@ static void zeus_register32_w(offs_t offset, UINT32 data, int logit)
 		zeus_register_update(offset);
 }
 
-
-
 /**
  * Update state after a register write
  */
 static void zeus_register_update(offs_t offset)
 {
 	/* handle the writes; only trigger on low accesses */
-	switch (offset)
-	{
-		case 0x52:
-			zeusbase[0xb2] = zeusbase[0x52];
-			break;
+	switch (offset) {
+	case 0x52 :
+		zeusbase[0xb2] = zeusbase[0x52];
+		break;
 
-		case 0x60:
-			/* invasn writes here to execute a command (?) */
-			if (zeusbase[0x60] & 1)
-			{
-				if ((zeusbase[0x80] & 0xffffff) == 0x22FCFF)
-				{
-					/* zeusbase[0x00] = color */
-					/* zeusbase[0x02] = ??? = 0x000C0000 */
-					/* zeusbase[0x04] = ??? = 0x00000E01 */
-					/* zeusbase[0x06] = ??? = 0xFFFF0030 */
-					/* zeusbase[0x08] = vert[0] = (y0 << 16) | x0 */
-					/* zeusbase[0x0a] = vert[1] = (y1 << 16) | x1 */
-					/* zeusbase[0x0c] = vert[2] = (y2 << 16) | x2 */
-					/* zeusbase[0x0e] = vert[3] = (y3 << 16) | x3 */
-					/* zeusbase[0x18] = ??? = 0xFFFFFFFF */
-					/* zeusbase[0x1a] = ??? = 0xFFFFFFFF */
-					/* zeusbase[0x1c] = ??? = 0xFFFFFFFF */
-					/* zeusbase[0x1e] = ??? = 0xFFFFFFFF */
-					/* zeusbase[0x20] = ??? = 0x00000000 */
-					/* zeusbase[0x22] = ??? = 0x00000000 */
-					/* zeusbase[0x24] = ??? = 0x00000000 */
-					/* zeusbase[0x26] = ??? = 0x00000000 */
-					/* zeusbase[0x40] = ??? = 0x00000000 */
-					/* zeusbase[0x42] = ??? = 0x00000000 */
-					/* zeusbase[0x44] = ??? = 0x00000000 */
-					/* zeusbase[0x46] = ??? = 0x00000000 */
-					/* zeusbase[0x4c] = ??? = 0x00808080 (brightness?) */
-					/* zeusbase[0x4e] = ??? = 0x00808080 (brightness?) */
-					mz_poly_extra_data *extra = (mz_poly_extra_data *)poly_get_extra_data(poly);
-					poly_vertex vert[4];
+	case 0x60 :
+		/* invasn writes here to execute a command (?) */
+		if (zeusbase[0x60] & 1) {
+			if ((zeusbase[0x80] & 0xffffff) == 0x22FCFF) {
+				/* zeusbase[0x00] = color */
+				/* zeusbase[0x02] = ??? = 0x000C0000 */
+				/* zeusbase[0x04] = ??? = 0x00000E01 */
+				/* zeusbase[0x06] = ??? = 0xFFFF0030 */
+				/* zeusbase[0x08] = vert[0] = (y0 << 16) | x0 */
+				/* zeusbase[0x0a] = vert[1] = (y1 << 16) | x1 */
+				/* zeusbase[0x0c] = vert[2] = (y2 << 16) | x2 */
+				/* zeusbase[0x0e] = vert[3] = (y3 << 16) | x3 */
+				/* zeusbase[0x18] = ??? = 0xFFFFFFFF */
+				/* zeusbase[0x1a] = ??? = 0xFFFFFFFF */
+				/* zeusbase[0x1c] = ??? = 0xFFFFFFFF */
+				/* zeusbase[0x1e] = ??? = 0xFFFFFFFF */
+				/* zeusbase[0x20] = ??? = 0x00000000 */
+				/* zeusbase[0x22] = ??? = 0x00000000 */
+				/* zeusbase[0x24] = ??? = 0x00000000 */
+				/* zeusbase[0x26] = ??? = 0x00000000 */
+				/* zeusbase[0x40] = ??? = 0x00000000 */
+				/* zeusbase[0x42] = ??? = 0x00000000 */
+				/* zeusbase[0x44] = ??? = 0x00000000 */
+				/* zeusbase[0x46] = ??? = 0x00000000 */
+				/* zeusbase[0x4c] = ??? = 0x00808080 (brightness?) */
+				/* zeusbase[0x4e] = ??? = 0x00808080 (brightness?) */
+				mz_poly_extra_data* extra = (mz_poly_extra_data*)poly_get_extra_data(poly);
+				poly_vertex vert[4];
 
-					vert[0].x = (INT16)zeusbase[0x08];
-					vert[0].y = (INT16)(zeusbase[0x08] >> 16);
-					vert[1].x = (INT16)zeusbase[0x0a];
-					vert[1].y = (INT16)(zeusbase[0x0a] >> 16);
-					vert[2].x = (INT16)zeusbase[0x0c];
-					vert[2].y = (INT16)(zeusbase[0x0c] >> 16);
-					vert[3].x = (INT16)zeusbase[0x0e];
-					vert[3].y = (INT16)(zeusbase[0x0e] >> 16);
+				vert[0].x = (INT16)zeusbase[0x08];
+				vert[0].y = (INT16)(zeusbase[0x08] >> 16);
+				vert[1].x = (INT16)zeusbase[0x0a];
+				vert[1].y = (INT16)(zeusbase[0x0a] >> 16);
+				vert[2].x = (INT16)zeusbase[0x0c];
+				vert[2].y = (INT16)(zeusbase[0x0c] >> 16);
+				vert[3].x = (INT16)zeusbase[0x0e];
+				vert[3].y = (INT16)(zeusbase[0x0e] >> 16);
 
-					extra->solidcolor = zeusbase[0x00];
-					extra->zoffset = 0x7fff;
+				extra->solidcolor = zeusbase[0x00];
+				extra->zoffset = 0x7fff;
 
-					poly_render_quad(poly, NULL, &zeus_cliprect, render_poly_solid_fixedz, 0, &vert[0], &vert[1], &vert[2], &vert[3]);
-					poly_wait(poly, "Normal");
-				}
-				else
-					logerror("Execute unknown command\n");
-			}
-			break;
+				poly_render_quad(poly, NULL, &zeus_cliprect, render_poly_solid_fixedz, 0, &vert[0], &vert[1], &vert[2], &vert[3]);
+				poly_wait(poly, "Normal");
+			} else
+				logerror("Execute unknown command\n");
+		}
+		break;
 
-		case 0x70:
-			zeus_point[0] = zeusbase[0x70] << 16;
-			break;
+	case 0x70 :
+		zeus_point[0] = zeusbase[0x70] << 16;
+		break;
 
-		case 0x72:
-			zeus_point[1] = zeusbase[0x72] << 16;
-			break;
+	case 0x72 :
+		zeus_point[1] = zeusbase[0x72] << 16;
+		break;
 
-		case 0x74:
-			zeus_point[2] = zeusbase[0x74] << 16;
-			break;
+	case 0x74 :
+		zeus_point[2] = zeusbase[0x74] << 16;
+		break;
 
-		case 0x80:
-			/*
+	case 0x80 :
+		/*
 			 * this bit enables the "FIFO empty" IRQ; since our virtual FIFO is always empty,
 			 *  we simply assert immediately if this is enabled. invasn needs this for proper
 			 *  operations
 			 */
-			if (zeusbase[0x80] & 0x02000000)
-				cpunum_set_input_line(0, 2, ASSERT_LINE);
-			else
-				cpunum_set_input_line(0, 2, CLEAR_LINE);
-			break;
+		if (zeusbase[0x80] & 0x02000000)
+			cpunum_set_input_line(0, 2, ASSERT_LINE);
+		else
+			cpunum_set_input_line(0, 2, CLEAR_LINE);
+		break;
 
-		case 0x84:
-			/* MK4: Written in tandem with 0xcc */
-			/* MK4: Writes either 0x80 (and 0x000000 to 0xcc) or 0x00 (and 0x800000 to 0xcc) */
-			zeus_renderbase = waveram1_ptr_from_expanded_addr(zeusbase[0x84] << 16);
-			break;
+	case 0x84 :
+		/* MK4: Written in tandem with 0xcc */
+		/* MK4: Writes either 0x80 (and 0x000000 to 0xcc) or 0x00 (and 0x800000 to 0xcc) */
+		zeus_renderbase = waveram1_ptr_from_expanded_addr(zeusbase[0x84] << 16);
+		break;
 
-		case 0xb0:
-		case 0xb2:
-			if ((zeusbase[0xb6] >> 16) != 0)
-			{
-				if ((offset == 0xb0 && (zeusbase[0xb6] & 0x02000000) == 0) ||
-					(offset == 0xb2 && (zeusbase[0xb6] & 0x02000000) != 0))
-				{
-					void *dest;
-
-					if (zeusbase[0xb6] & 0x80000000)
-						dest = waveram1_ptr_from_expanded_addr(zeusbase[0xb4]);
-					else
-						dest = waveram0_ptr_from_expanded_addr(zeusbase[0xb4]);
-
-					if (zeusbase[0xb6] & 0x00100000)
-						WAVERAM_WRITE16(dest, 0, zeusbase[0xb0]);
-					if (zeusbase[0xb6] & 0x00200000)
-						WAVERAM_WRITE16(dest, 1, zeusbase[0xb0] >> 16);
-					if (zeusbase[0xb6] & 0x00400000)
-						WAVERAM_WRITE16(dest, 2, zeusbase[0xb2]);
-					if (zeusbase[0xb6] & 0x00800000)
-						WAVERAM_WRITE16(dest, 3, zeusbase[0xb2] >> 16);
-					if (zeusbase[0xb6] & 0x00020000)
-						zeusbase[0xb4]++;
-				}
-			}
-			break;
-
-		case 0xb4:
-			if (zeusbase[0xb6] & 0x00010000)
-			{
-				const UINT32 *src;
+	case 0xb0 :
+	case 0xb2 :
+		if ((zeusbase[0xb6] >> 16) != 0) {
+			if ((offset == 0xb0 && (zeusbase[0xb6] & 0x02000000) == 0) ||
+				(offset == 0xb2 && (zeusbase[0xb6] & 0x02000000) != 0)) {
+				void* dest;
 
 				if (zeusbase[0xb6] & 0x80000000)
-					src = (const UINT32 *)waveram1_ptr_from_expanded_addr(zeusbase[0xb4]);
+					dest = waveram1_ptr_from_expanded_addr(zeusbase[0xb4]);
 				else
-					src = (const UINT32 *)waveram0_ptr_from_expanded_addr(zeusbase[0xb4]);
+					dest = waveram0_ptr_from_expanded_addr(zeusbase[0xb4]);
 
-				poly_wait(poly, "vram_read");
-				zeusbase[0xb0] = WAVERAM_READ32(src, 0);
-				zeusbase[0xb2] = WAVERAM_READ32(src, 1);
+				if (zeusbase[0xb6] & 0x00100000)
+					WAVERAM_WRITE16(dest, 0, zeusbase[0xb0]);
+				if (zeusbase[0xb6] & 0x00200000)
+					WAVERAM_WRITE16(dest, 1, zeusbase[0xb0] >> 16);
+				if (zeusbase[0xb6] & 0x00400000)
+					WAVERAM_WRITE16(dest, 2, zeusbase[0xb2]);
+				if (zeusbase[0xb6] & 0x00800000)
+					WAVERAM_WRITE16(dest, 3, zeusbase[0xb2] >> 16);
+				if (zeusbase[0xb6] & 0x00020000)
+					zeusbase[0xb4]++;
 			}
-			break;
+		}
+		break;
 
-		case 0xc0:
-		case 0xc2:
-		case 0xc4:
-		case 0xc6:
-		case 0xc8:
-		case 0xca:
-			force_partial_update(cpu_getscanline());
-			{
-				int vtotal = zeusbase[0xca] >> 16;
-				int htotal = zeusbase[0xc6] >> 16;
-				rectangle visarea;
+	case 0xb4 :
+		if (zeusbase[0xb6] & 0x00010000) {
+			const UINT32* src;
 
-				visarea.min_x = zeusbase[0xc6] & 0xffff;
-				visarea.max_x = htotal - 3;
-				visarea.min_y = 0;
-				visarea.max_y = zeusbase[0xc8] & 0xffff;
+			if (zeusbase[0xb6] & 0x80000000)
+				src = (const UINT32*)waveram1_ptr_from_expanded_addr(zeusbase[0xb4]);
+			else
+				src = (const UINT32*)waveram0_ptr_from_expanded_addr(zeusbase[0xb4]);
 
-				/*
+			poly_wait(poly, "vram_read");
+			zeusbase[0xb0] = WAVERAM_READ32(src, 0);
+			zeusbase[0xb2] = WAVERAM_READ32(src, 1);
+		}
+		break;
+
+	case 0xc0 :
+	case 0xc2 :
+	case 0xc4 :
+	case 0xc6 :
+	case 0xc8 :
+	case 0xca :
+		force_partial_update(cpu_getscanline());
+		{
+			int vtotal = zeusbase[0xca] >> 16;
+			int htotal = zeusbase[0xc6] >> 16;
+			rectangle visarea;
+
+			visarea.min_x = zeusbase[0xc6] & 0xffff;
+			visarea.max_x = htotal - 3;
+			visarea.min_y = 0;
+			visarea.max_y = zeusbase[0xc8] & 0xffff;
+
+			/*
 				 * The screen total size is fixed in the machine driver, so only
 				 * a visible area that fits in it is accepted.
 				 */
-				if (htotal > 0 && vtotal > 0 && visarea.min_x < visarea.max_x && visarea.max_y < vtotal
-					&& visarea.max_x < Machine->drv->screen_width && visarea.max_y < Machine->drv->screen_height)
-				{
-					if (visarea.min_x != Machine->visible_area.min_x || visarea.max_x != Machine->visible_area.max_x
-						|| visarea.min_y != Machine->visible_area.min_y || visarea.max_y != Machine->visible_area.max_y)
-						set_visible_area(visarea.min_x, visarea.max_x, visarea.min_y, visarea.max_y);
-					zeus_cliprect = visarea;
-					zeus_cliprect.max_x -= zeus_cliprect.min_x;
-					zeus_cliprect.min_x = 0;
-				}
+			if (htotal > 0 && vtotal > 0 && visarea.min_x < visarea.max_x && visarea.max_y < vtotal
+				&& visarea.max_x < Machine->drv->screen_width && visarea.max_y < Machine->drv->screen_height) {
+				if (visarea.min_x != Machine->visible_area.min_x || visarea.max_x != Machine->visible_area.max_x
+					|| visarea.min_y != Machine->visible_area.min_y || visarea.max_y != Machine->visible_area.max_y)
+					set_visible_area(visarea.min_x, visarea.max_x, visarea.min_y, visarea.max_y);
+				zeus_cliprect = visarea;
+				zeus_cliprect.max_x -= zeus_cliprect.min_x;
+				zeus_cliprect.min_x = 0;
 			}
-			break;
+		}
+		break;
 
-		case 0xcc:
-			force_partial_update(cpu_getscanline());
-			if (DEBUG_KEYS)
-				log_fifo = code_pressed(KEYCODE_L);
-			else
-				log_fifo = 0;
-			break;
+	case 0xcc :
+		force_partial_update(cpu_getscanline());
+		if (DEBUG_KEYS)
+			log_fifo = code_pressed(KEYCODE_L);
+		else
+			log_fifo = 0;
+		break;
 
-		case 0xe0:
-			zeus_fifo[zeus_fifo_words++] = zeusbase[0xe0];
-			if (zeus_fifo_process(zeus_fifo, zeus_fifo_words))
-				zeus_fifo_words = 0;
-			break;
+	case 0xe0 :
+		zeus_fifo[zeus_fifo_words++] = zeusbase[0xe0];
+		if (zeus_fifo_process(zeus_fifo, zeus_fifo_words))
+			zeus_fifo_words = 0;
+		break;
 	}
 }
-
-
 
 /**
  * Process the FIFO
  */
-static int zeus_fifo_process(const UINT32 *data, int numwords)
+static int zeus_fifo_process(const UINT32* data, int numwords)
 {
 	/* handle logging */
-	switch (data[0] >> 24)
-	{
-		/* 0x00/0x01: set pointer */
-		/* in model data, this is 0x0C */
-		case 0x00:
-		case 0x01:
-			if (numwords < 2 && data[0] != 0)
+	switch (data[0] >> 24) {
+	/* 0x00/0x01: set pointer */
+	/* in model data, this is 0x0C */
+	case 0x00 :
+	case 0x01 :
+		if (numwords < 2 && data[0] != 0)
+			return FALSE;
+		if (log_fifo)
+			log_fifo_command(data, numwords, "");
+		zeus_pointer_w(data[0] & 0xffffff, data[1], log_fifo);
+		break;
+
+	/* 0x13: render model based on previously set information */
+	case 0x13 : /* invasn */
+		if (log_fifo)
+			log_fifo_command(data, numwords, "");
+		zeus_draw_model((zeusbase[0x06] << 16), log_fifo);
+		break;
+
+	/* 0x17: write 16-bit value to low registers */
+	case 0x17 :
+		if (log_fifo)
+			log_fifo_command(data, numwords, " -- reg16");
+		zeus_register16_w((data[0] >> 16) & 0x7f, data[0], log_fifo);
+		break;
+
+	/* 0x18: write 32-bit value to low registers */
+	/* in model data, this is 0x19 */
+	case 0x18 :
+		if (numwords < 2)
+			return FALSE;
+		if (log_fifo)
+			log_fifo_command(data, numwords, " -- reg32");
+		zeus_register32_w((data[0] >> 16) & 0x7f, data[1], log_fifo);
+		break;
+
+	/* 0x1A/0x1B: sync pipeline(?) */
+	case 0x1a :
+	case 0x1b :
+		if (log_fifo)
+			log_fifo_command(data, numwords, " -- sync\n");
+		break;
+
+	/* 0x1C/0x1E: write matrix and translation vector */
+	case 0x1c :
+	case 0x1e :
+
+		/* single matrix form */
+		if ((data[0] & 0xffff) != 0x7fff) {
+			/* requires 8 words total */
+			if (numwords < 8)
 				return FALSE;
-			if (log_fifo)
+			if (log_fifo) {
 				log_fifo_command(data, numwords, "");
-			zeus_pointer_w(data[0] & 0xffffff, data[1], log_fifo);
-			break;
-
-		/* 0x13: render model based on previously set information */
-		case 0x13:	/* invasn */
-			if (log_fifo)
-				log_fifo_command(data, numwords, "");
-			zeus_draw_model((zeusbase[0x06] << 16), log_fifo);
-			break;
-
-		/* 0x17: write 16-bit value to low registers */
-		case 0x17:
-			if (log_fifo)
-				log_fifo_command(data, numwords, " -- reg16");
-			zeus_register16_w((data[0] >> 16) & 0x7f, data[0], log_fifo);
-			break;
-
-		/* 0x18: write 32-bit value to low registers */
-		/* in model data, this is 0x19 */
-		case 0x18:
-			if (numwords < 2)
-				return FALSE;
-			if (log_fifo)
-				log_fifo_command(data, numwords, " -- reg32");
-			zeus_register32_w((data[0] >> 16) & 0x7f, data[1], log_fifo);
-			break;
-
-		/* 0x1A/0x1B: sync pipeline(?) */
-		case 0x1a:
-		case 0x1b:
-			if (log_fifo)
-				log_fifo_command(data, numwords, " -- sync\n");
-			break;
-
-		/* 0x1C/0x1E: write matrix and translation vector */
-		case 0x1c:
-		case 0x1e:
-
-			/* single matrix form */
-			if ((data[0] & 0xffff) != 0x7fff)
-			{
-				/* requires 8 words total */
-				if (numwords < 8)
-					return FALSE;
-				if (log_fifo)
-				{
-					log_fifo_command(data, numwords, "");
-					logerror("\n\t\tmatrix ( %04X %04X %04X ) ( %04X %04X %04X ) ( %04X %04X %04X )\n\t\tvector %8.2f %8.2f %8.5f\n",
-						data[2] & 0xffff,	data[2] >> 16,		data[0] & 0xffff,
-						data[3] & 0xffff,	data[3] >> 16,		data[1] >> 16,
-						data[4] & 0xffff,	data[4] >> 16,		data[1] & 0xffff,
-						(double)(INT32)data[5] * (1.0 / 65536.0),
-						(double)(INT32)data[6] * (1.0 / 65536.0),
-						(double)(INT32)data[7] * (1.0 / (65536.0 * 512.0)));
-				}
-
-				/* extract the matrix from the raw data */
-				zeus_matrix[0][0] = data[2];	zeus_matrix[0][1] = data[2] >> 16;	zeus_matrix[0][2] = data[0];
-				zeus_matrix[1][0] = data[3];	zeus_matrix[1][1] = data[3] >> 16;	zeus_matrix[1][2] = data[1] >> 16;
-				zeus_matrix[2][0] = data[4];	zeus_matrix[2][1] = data[4] >> 16;	zeus_matrix[2][2] = data[1];
-
-				/* extract the translation point from the raw data */
-				zeus_point[0] = data[5];
-				zeus_point[1] = data[6];
-				zeus_point[2] = data[7];
+				logerror("\n\t\tmatrix ( %04X %04X %04X ) ( %04X %04X %04X ) ( %04X %04X %04X )\n\t\tvector %8.2f %8.2f %8.5f\n",
+					data[2] & 0xffff, data[2] >> 16, data[0] & 0xffff,
+					data[3] & 0xffff, data[3] >> 16, data[1] >> 16,
+					data[4] & 0xffff, data[4] >> 16, data[1] & 0xffff,
+					(double)(INT32)data[5] * (1.0 / 65536.0),
+					(double)(INT32)data[6] * (1.0 / 65536.0),
+					(double)(INT32)data[7] * (1.0 / (65536.0 * 512.0)));
 			}
 
-			/* double matrix form */
-			else
-			{
-				INT16 matrix1[3][3];
-				INT16 matrix2[3][3];
+			/* extract the matrix from the raw data */
+			zeus_matrix[0][0] = data[2]; zeus_matrix[0][1] = data[2] >> 16; zeus_matrix[0][2] = data[0];
+			zeus_matrix[1][0] = data[3]; zeus_matrix[1][1] = data[3] >> 16; zeus_matrix[1][2] = data[1] >> 16;
+			zeus_matrix[2][0] = data[4]; zeus_matrix[2][1] = data[4] >> 16; zeus_matrix[2][2] = data[1];
 
-				/* requires 13 words total */
-				if (numwords < 13)
-					return FALSE;
-				if (log_fifo)
-				{
-					log_fifo_command(data, numwords, "");
-					logerror("\n\t\tmatrix ( %04X %04X %04X ) ( %04X %04X %04X ) ( %04X %04X %04X )\n\t\tmatrix ( %04X %04X %04X ) ( %04X %04X %04X ) ( %04X %04X %04X )\n\t\tvector %8.2f %8.2f %8.5f\n",
-						data[4] & 0xffff,	data[4] >> 16,		data[5] >> 16,
-						data[8] & 0xffff,	data[8] >> 16,		data[6] >> 16,
-						data[9] & 0xffff,	data[9] >> 16,		data[7] >> 16,
-						data[1] & 0xffff,	data[2] & 0xffff,	data[3] & 0xffff,
-						data[1] >> 16,		data[2] >> 16,		data[3] >> 16,
-						data[5] & 0xffff,	data[6] & 0xffff,	data[7] & 0xffff,
-						(double)(INT32)data[10] * (1.0 / 65536.0),
-						(double)(INT32)data[11] * (1.0 / 65536.0),
-						(double)(INT32)data[12] * (1.0 / (65536.0 * 512.0)));
-				}
-
-				/* extract the first matrix from the raw data */
-				matrix1[0][0] = data[4];		matrix1[0][1] = data[4] >> 16;	matrix1[0][2] = data[5] >> 16;
-				matrix1[1][0] = data[8];		matrix1[1][1] = data[8] >> 16;	matrix1[1][2] = data[6] >> 16;
-				matrix1[2][0] = data[9];		matrix1[2][1] = data[9] >> 16;	matrix1[2][2] = data[7] >> 16;
-
-				/* extract the second matrix from the raw data */
-				matrix2[0][0] = data[1];		matrix2[0][1] = data[2];		matrix2[0][2] = data[3];
-				matrix2[1][0] = data[1] >> 16;	matrix2[1][1] = data[2] >> 16;	matrix2[1][2] = data[3] >> 16;
-				matrix2[2][0] = data[5];		matrix2[2][1] = data[6];		matrix2[2][2] = data[7];
-
-				/* multiply them together to get the final matrix */
-				zeus_matrix[0][0] = ((INT64)(matrix1[0][0] * matrix2[0][0]) + (INT64)(matrix1[0][1] * matrix2[1][0]) + (INT64)(matrix1[0][2] * matrix2[2][0])) >> 16;
-				zeus_matrix[0][1] = ((INT64)(matrix1[0][0] * matrix2[0][1]) + (INT64)(matrix1[0][1] * matrix2[1][1]) + (INT64)(matrix1[0][2] * matrix2[2][1])) >> 16;
-				zeus_matrix[0][2] = ((INT64)(matrix1[0][0] * matrix2[0][2]) + (INT64)(matrix1[0][1] * matrix2[1][2]) + (INT64)(matrix1[0][2] * matrix2[2][2])) >> 16;
-				zeus_matrix[1][0] = ((INT64)(matrix1[1][0] * matrix2[0][0]) + (INT64)(matrix1[1][1] * matrix2[1][0]) + (INT64)(matrix1[1][2] * matrix2[2][0])) >> 16;
-				zeus_matrix[1][1] = ((INT64)(matrix1[1][0] * matrix2[0][1]) + (INT64)(matrix1[1][1] * matrix2[1][1]) + (INT64)(matrix1[1][2] * matrix2[2][1])) >> 16;
-				zeus_matrix[1][2] = ((INT64)(matrix1[1][0] * matrix2[0][2]) + (INT64)(matrix1[1][1] * matrix2[1][2]) + (INT64)(matrix1[1][2] * matrix2[2][2])) >> 16;
-				zeus_matrix[2][0] = ((INT64)(matrix1[2][0] * matrix2[0][0]) + (INT64)(matrix1[2][1] * matrix2[1][0]) + (INT64)(matrix1[2][2] * matrix2[2][0])) >> 16;
-				zeus_matrix[2][1] = ((INT64)(matrix1[2][0] * matrix2[0][1]) + (INT64)(matrix1[2][1] * matrix2[1][1]) + (INT64)(matrix1[2][2] * matrix2[2][1])) >> 16;
-				zeus_matrix[2][2] = ((INT64)(matrix1[2][0] * matrix2[0][2]) + (INT64)(matrix1[2][1] * matrix2[1][2]) + (INT64)(matrix1[2][2] * matrix2[2][2])) >> 16;
-
-				/* extract the translation point from the raw data */
-				zeus_point[0] = data[10];
-				zeus_point[1] = data[11];
-				zeus_point[2] = data[12];
-			}
-			break;
-
-		/* 0x23: some additional X,Y,Z coordinates */
-		/* 0x2e: same for invasn */
-		case 0x23:
-		case 0x2e:
-			if (numwords < 2)
-				return FALSE;
-			if (log_fifo)
-			{
-				log_fifo_command(data, numwords, "");
-				logerror(" -- light xyz = %d,%d,%d\n", (INT16)data[1], (INT16)(data[1] >> 16), (INT16)data[0]);
-			}
-
-			zeus_light[0] = (INT16)(data[1] & 0xffff);
-			zeus_light[1] = (INT16)(data[1] >> 16);
-			zeus_light[2] = (INT16)(data[0] & 0xffff);
-			break;
-		/* 0x25: display control? */
-		/* 0x28: same for mk4b */
-		/* 0x30: same for invasn */
-		case 0x25:
-		{
-			/* 0x25 is used differently in mk4b. What determines this? */
-			if (is_mk4b)
-			{
-				if (numwords < 2)
-					return FALSE;
-
-				break;
-			}
+			/* extract the translation point from the raw data */
+			zeus_point[0] = data[5];
+			zeus_point[1] = data[6];
+			zeus_point[2] = data[7];
 		}
-		/* fall through */
-		case 0x28:
-		case 0x30:
-			if (numwords < 4 || ((data[0] & 0x808000) && numwords < 10))
+		/* double matrix form */
+		else {
+			INT16 matrix1[3][3];
+			INT16 matrix2[3][3];
+
+			/* requires 13 words total */
+			if (numwords < 13)
 				return FALSE;
-
-			if (log_fifo)
-				log_fifo_command(data, numwords, " -- alt. quad and hack screen clear\n");
-
-			if ((numwords < 10) && (data[0] & 0xffff7f) == 0)
-			{
-				/* not right -- just a hack */
-				int x, y;
-				for (y = zeus_cliprect.min_y; y <= zeus_cliprect.max_y; y++)
-					for (x = zeus_cliprect.min_x; x <= zeus_cliprect.max_x; x++)
-						waveram_plot_depth(y, x, 0, 0x7fff);
-			}
-			else
-			{
-				UINT32 texdata = (zeusbase[0x06] << 16) | (zeusbase[0x00] >> 16);
-				zeus_draw_quad(FALSE, data, texdata, log_fifo);
-			}
-			break;
-
-		/* 0x2d: unknown - invasn */
-		/* 0x70: same for mk4 */
-		case 0x2d:
-		case 0x70:
-			if (log_fifo)
-				log_fifo_command(data, numwords, "\n");
-			break;
-
-		/* 0x67: render model with inline texture info */
-		case 0x67:
-			if (numwords < 3)
-				return FALSE;
-			if (log_fifo)
+			if (log_fifo) {
 				log_fifo_command(data, numwords, "");
-			zeus_objdata = data[1];
-			zeus_draw_model(data[2], log_fifo);
-			break;
+				logerror("\n\t\tmatrix ( %04X %04X %04X ) ( %04X %04X %04X ) ( %04X %04X %04X )\n\t\tmatrix ( %04X %04X %04X ) ( %04X %04X %04X ) ( %04X %04X %04X )\n\t\tvector %8.2f %8.2f %8.5f\n",
+					data[4] & 0xffff, data[4] >> 16, data[5] >> 16,
+					data[8] & 0xffff, data[8] >> 16, data[6] >> 16,
+					data[9] & 0xffff, data[9] >> 16, data[7] >> 16,
+					data[1] & 0xffff, data[2] & 0xffff, data[3] & 0xffff,
+					data[1] >> 16, data[2] >> 16, data[3] >> 16,
+					data[5] & 0xffff, data[6] & 0xffff, data[7] & 0xffff,
+					(double)(INT32)data[10] * (1.0 / 65536.0),
+					(double)(INT32)data[11] * (1.0 / 65536.0),
+					(double)(INT32)data[12] * (1.0 / (65536.0 * 512.0)));
+			}
 
-		default:
-			logerror("Unknown command %08X\n", data[0]);
-			if (log_fifo)
-				log_fifo_command(data, numwords, "\n");
+			/* extract the first matrix from the raw data */
+			matrix1[0][0] = data[4]; matrix1[0][1] = data[4] >> 16; matrix1[0][2] = data[5] >> 16;
+			matrix1[1][0] = data[8]; matrix1[1][1] = data[8] >> 16; matrix1[1][2] = data[6] >> 16;
+			matrix1[2][0] = data[9]; matrix1[2][1] = data[9] >> 16; matrix1[2][2] = data[7] >> 16;
+
+			/* extract the second matrix from the raw data */
+			matrix2[0][0] = data[1]; matrix2[0][1] = data[2]; matrix2[0][2] = data[3];
+			matrix2[1][0] = data[1] >> 16; matrix2[1][1] = data[2] >> 16; matrix2[1][2] = data[3] >> 16;
+			matrix2[2][0] = data[5]; matrix2[2][1] = data[6]; matrix2[2][2] = data[7];
+
+			/* multiply them together to get the final matrix */
+			zeus_matrix[0][0] = ((INT64)(matrix1[0][0] * matrix2[0][0]) + (INT64)(matrix1[0][1] * matrix2[1][0]) + (INT64)(matrix1[0][2] * matrix2[2][0])) >> 16;
+			zeus_matrix[0][1] = ((INT64)(matrix1[0][0] * matrix2[0][1]) + (INT64)(matrix1[0][1] * matrix2[1][1]) + (INT64)(matrix1[0][2] * matrix2[2][1])) >> 16;
+			zeus_matrix[0][2] = ((INT64)(matrix1[0][0] * matrix2[0][2]) + (INT64)(matrix1[0][1] * matrix2[1][2]) + (INT64)(matrix1[0][2] * matrix2[2][2])) >> 16;
+			zeus_matrix[1][0] = ((INT64)(matrix1[1][0] * matrix2[0][0]) + (INT64)(matrix1[1][1] * matrix2[1][0]) + (INT64)(matrix1[1][2] * matrix2[2][0])) >> 16;
+			zeus_matrix[1][1] = ((INT64)(matrix1[1][0] * matrix2[0][1]) + (INT64)(matrix1[1][1] * matrix2[1][1]) + (INT64)(matrix1[1][2] * matrix2[2][1])) >> 16;
+			zeus_matrix[1][2] = ((INT64)(matrix1[1][0] * matrix2[0][2]) + (INT64)(matrix1[1][1] * matrix2[1][2]) + (INT64)(matrix1[1][2] * matrix2[2][2])) >> 16;
+			zeus_matrix[2][0] = ((INT64)(matrix1[2][0] * matrix2[0][0]) + (INT64)(matrix1[2][1] * matrix2[1][0]) + (INT64)(matrix1[2][2] * matrix2[2][0])) >> 16;
+			zeus_matrix[2][1] = ((INT64)(matrix1[2][0] * matrix2[0][1]) + (INT64)(matrix1[2][1] * matrix2[1][1]) + (INT64)(matrix1[2][2] * matrix2[2][1])) >> 16;
+			zeus_matrix[2][2] = ((INT64)(matrix1[2][0] * matrix2[0][2]) + (INT64)(matrix1[2][1] * matrix2[1][2]) + (INT64)(matrix1[2][2] * matrix2[2][2])) >> 16;
+
+			/* extract the translation point from the raw data */
+			zeus_point[0] = data[10];
+			zeus_point[1] = data[11];
+			zeus_point[2] = data[12];
+		}
+		break;
+
+	/* 0x23: some additional X,Y,Z coordinates */
+	/* 0x2e: same for invasn */
+	case 0x23 :
+	case 0x2e :
+		if (numwords < 2)
+			return FALSE;
+		if (log_fifo) {
+			log_fifo_command(data, numwords, "");
+			logerror(" -- light xyz = %d,%d,%d\n", (INT16)data[1], (INT16)(data[1] >> 16), (INT16)data[0]);
+		}
+
+		zeus_light[0] = (INT16)(data[1] & 0xffff);
+		zeus_light[1] = (INT16)(data[1] >> 16);
+		zeus_light[2] = (INT16)(data[0] & 0xffff);
+		break;
+	/* 0x25: display control? */
+	/* 0x28: same for mk4b */
+	/* 0x30: same for invasn */
+	case 0x25 :
+	{
+		/* 0x25 is used differently in mk4b. What determines this? */
+		if (is_mk4b) {
+			if (numwords < 2)
+				return FALSE;
+
 			break;
+		}
+	}
+	/* fall through */
+	case 0x28 :
+	case 0x30 :
+		if (numwords < 4 || ((data[0] & 0x808000) && numwords < 10))
+			return FALSE;
+
+		if (log_fifo)
+			log_fifo_command(data, numwords, " -- alt. quad and hack screen clear\n");
+
+		if ((numwords < 10) && (data[0] & 0xffff7f) == 0) {
+			/* not right -- just a hack */
+			int x, y;
+			for (y = zeus_cliprect.min_y; y <= zeus_cliprect.max_y; y++)
+				for (x = zeus_cliprect.min_x; x <= zeus_cliprect.max_x; x++)
+					waveram_plot_depth(y, x, 0, 0x7fff);
+		} else {
+			UINT32 texdata = (zeusbase[0x06] << 16) | (zeusbase[0x00] >> 16);
+			zeus_draw_quad(FALSE, data, texdata, log_fifo);
+		}
+		break;
+
+	/* 0x2d: unknown - invasn */
+	/* 0x70: same for mk4 */
+	case 0x2d :
+	case 0x70 :
+		if (log_fifo)
+			log_fifo_command(data, numwords, "\n");
+		break;
+
+	/* 0x67: render model with inline texture info */
+	case 0x67 :
+		if (numwords < 3)
+			return FALSE;
+		if (log_fifo)
+			log_fifo_command(data, numwords, "");
+		zeus_objdata = data[1];
+		zeus_draw_model(data[2], log_fifo);
+		break;
+
+	default :
+		logerror("Unknown command %08X\n", data[0]);
+		if (log_fifo)
+			log_fifo_command(data, numwords, "\n");
+		break;
 	}
 	return TRUE;
 }
-
-
 
 /**
  * Draw a model in waveram
@@ -985,9 +913,8 @@ static void zeus_draw_model(UINT32 texdata, int logit)
 	if (logit)
 		logerror(" -- model @ %08X\n", zeus_objdata);
 
-	while (zeus_objdata != 0 && !model_done)
-	{
-		const void *base = waveram0_ptr_from_block_addr(zeus_objdata);
+	while (zeus_objdata != 0 && !model_done) {
+		const void* base = waveram0_ptr_from_block_addr(zeus_objdata);
 		int count = zeus_objdata >> 24;
 		int curoffs;
 
@@ -995,8 +922,7 @@ static void zeus_draw_model(UINT32 texdata, int logit)
 		zeus_objdata = 0;
 
 		/* loop until we run out of data */
-		for (curoffs = 0; curoffs <= count; curoffs++)
-		{
+		for (curoffs = 0; curoffs <= count; curoffs++) {
 			int countneeded;
 			UINT8 cmd;
 
@@ -1007,11 +933,9 @@ static void zeus_draw_model(UINT32 texdata, int logit)
 			/* if this is enough, process the command */
 			cmd = databuffer[0] >> 24;
 			countneeded = (cmd == 0x25 || cmd == 0x30 || cmd == 0x28) ? 14 : 2;
-			if (databufcount == countneeded)
-			{
+			if (databufcount == countneeded) {
 				/* handle logging of the command */
-				if (logit)
-				{
+				if (logit) {
 					int offs;
 					logerror("\t");
 					for (offs = 0; offs < databufcount; offs++)
@@ -1020,44 +944,43 @@ static void zeus_draw_model(UINT32 texdata, int logit)
 				}
 
 				/* handle the command */
-				switch (cmd)
-				{
-					case 0x08:
-						if (logit)
-							logerror("end of model\n");
-						model_done = TRUE;
-						break;
+				switch (cmd) {
+				case 0x08 :
+					if (logit)
+						logerror("end of model\n");
+					model_done = TRUE;
+					break;
 
-					case 0x0c:	/* mk4/invasn */
-						zeus_pointer_w(databuffer[0] & 0xffffff, databuffer[1], logit);
-						break;
+				case 0x0c : /* mk4/invasn */
+					zeus_pointer_w(databuffer[0] & 0xffffff, databuffer[1], logit);
+					break;
 
-					case 0x17:	/* mk4 */
-						if (logit)
-							logerror("reg16");
-						zeus_register16_w((databuffer[0] >> 16) & 0x7f, databuffer[0], logit);
-						if (((databuffer[0] >> 16) & 0x7f) == 0x06)
-							texdata = (texdata & 0xffff) | (zeusbase[0x06] << 16);
-						break;
+				case 0x17 : /* mk4 */
+					if (logit)
+						logerror("reg16");
+					zeus_register16_w((databuffer[0] >> 16) & 0x7f, databuffer[0], logit);
+					if (((databuffer[0] >> 16) & 0x7f) == 0x06)
+						texdata = (texdata & 0xffff) | (zeusbase[0x06] << 16);
+					break;
 
-					case 0x19:	/* invasn */
-						if (logit)
-							logerror("reg32");
-						zeus_register32_w((databuffer[0] >> 16) & 0x7f, databuffer[1], logit);
-						if (((databuffer[0] >> 16) & 0x7f) == 0x06)
-							texdata = (texdata & 0xffff) | (zeusbase[0x06] << 16);
-						break;
+				case 0x19 : /* invasn */
+					if (logit)
+						logerror("reg32");
+					zeus_register32_w((databuffer[0] >> 16) & 0x7f, databuffer[1], logit);
+					if (((databuffer[0] >> 16) & 0x7f) == 0x06)
+						texdata = (texdata & 0xffff) | (zeusbase[0x06] << 16);
+					break;
 
-					case 0x25:	/* mk4 */
-					case 0x28:	/* mk4r1 */
-					case 0x30:	/* invasn */
-						zeus_draw_quad(TRUE, databuffer, texdata, logit);
-						break;
+				case 0x25 : /* mk4 */
+				case 0x28 : /* mk4r1 */
+				case 0x30 : /* invasn */
+					zeus_draw_quad(TRUE, databuffer, texdata, logit);
+					break;
 
-					default:
-						if (logit)
-							logerror("unknown\n");
-						break;
+				default :
+					if (logit)
+						logerror("unknown\n");
+					break;
 				}
 
 				/* reset the count */
@@ -1067,15 +990,13 @@ static void zeus_draw_model(UINT32 texdata, int logit)
 	}
 }
 
-
-
 /**
  * Draw a quad
  */
-static void zeus_draw_quad(int long_fmt, const UINT32 *databuffer, UINT32 texdata, int logit)
+static void zeus_draw_quad(int long_fmt, const UINT32* databuffer, UINT32 texdata, int logit)
 {
 	poly_draw_scanline_func callback;
-	mz_poly_extra_data *extra;
+	mz_poly_extra_data* extra;
 	poly_vertex clipvert[8];
 	poly_vertex vert[4];
 	UINT32 ushift, vshift;
@@ -1092,10 +1013,9 @@ static void zeus_draw_quad(int long_fmt, const UINT32 *databuffer, UINT32 texdat
 	ushift = 8 - ((zeusbase[0x04] >> 4) & 3);
 	vshift = 8 - ((zeusbase[0x04] >> 6) & 3);
 
-	for (i = 0; i < 4; i++)
-	{
-		UINT32 ixy = databuffer[xy_offset + i*2];
-		UINT32 iuvz = databuffer[xy_offset + 1 + i*2];
+	for (i = 0; i < 4; i++) {
+		UINT32 ixy = databuffer[xy_offset + i * 2];
+		UINT32 iuvz = databuffer[xy_offset + 1 + i * 2];
 		INT32 xo = (INT16)ixy;
 		INT32 yo = (INT16)(ixy >> 16);
 		INT32 zo = (INT16)iuvz;
@@ -1113,8 +1033,7 @@ static void zeus_draw_quad(int long_fmt, const UINT32 *databuffer, UINT32 texdat
 		z = (z + 0x00004000) & ~0x00007fffULL;
 
 		/* back face cull using polygon normal and first vertex */
-		if (i == 0)
-		{
+		if (i == 0) {
 			INT16 normal[3];
 			INT32 rotnormal[3];
 			INT64 dot;
@@ -1140,14 +1059,13 @@ static void zeus_draw_quad(int long_fmt, const UINT32 *databuffer, UINT32 texdat
 		vert[i].p[2] = v << vshift;
 		vert[i].p[3] = 0xffff;
 
-		if (logit)
-		{
+		if (logit) {
 			logerror("\t\t(%f,%f,%f) UV:(%02X,%02X) UV_SCALE:(%02X,%02X) (%03X,%03X,%03X) dot=%08X\n",
-					(double) vert[i].x * (1.0 / 65536.0), (double) vert[i].y * (1.0 / 65536.0), (double) vert[i].p[0] * (1.0 / 65536.0),
-					(iuvz >> 16) & 0xff, (iuvz >> 24) & 0xff,
-					(int)(vert[i].p[1] / 256.0f), (int)(vert[i].p[2] / 256.0f),
-					(databuffer[10 + i] >> 20) & 0x3ff, (databuffer[10 + i] >> 10) & 0x3ff, (databuffer[10 + i] >> 0) & 0x3ff,
-					0);
+				(double)vert[i].x * (1.0 / 65536.0), (double)vert[i].y * (1.0 / 65536.0), (double)vert[i].p[0] * (1.0 / 65536.0),
+				(iuvz >> 16) & 0xff, (iuvz >> 24) & 0xff,
+				(int)(vert[i].p[1] / 256.0f), (int)(vert[i].p[2] / 256.0f),
+				(databuffer[10 + i] >> 20) & 0x3ff, (databuffer[10 + i] >> 10) & 0x3ff, (databuffer[10 + i] >> 0) & 0x3ff,
+				0);
 		}
 	}
 
@@ -1156,8 +1074,7 @@ static void zeus_draw_quad(int long_fmt, const UINT32 *databuffer, UINT32 texdat
 		return;
 
 	maxx = maxy = -1000.0f;
-	for (i = 0; i < numverts; i++)
-	{
+	for (i = 0; i < numverts; i++) {
 		float ooz = 512.0f / clipvert[i].p[0];
 
 		clipvert[i].x *= ooz;
@@ -1169,36 +1086,29 @@ static void zeus_draw_quad(int long_fmt, const UINT32 *databuffer, UINT32 texdat
 		maxy = MAX(maxy, clipvert[i].y);
 
 		if (logit)
-			logerror("\t\t\tTranslated=(%f,%f,%f)\n", (double) clipvert[i].x, (double) clipvert[i].y, (double) clipvert[i].p[0]);
+			logerror("\t\t\tTranslated=(%f,%f,%f)\n", (double)clipvert[i].x, (double)clipvert[i].y, (double)clipvert[i].p[0]);
 	}
-	for (i = 0; i < numverts; i++)
-	{
+	for (i = 0; i < numverts; i++) {
 		if (clipvert[i].x == maxx)
 			clipvert[i].x += 0.0005f;
 		if (clipvert[i].y == maxy)
 			clipvert[i].y += 0.0005f;
 	}
 
-	extra = (mz_poly_extra_data *)poly_get_extra_data(poly);
+	extra = (mz_poly_extra_data*)poly_get_extra_data(poly);
 
-	if (ctrl_word & 0x01000000)
-	{
+	if (ctrl_word & 0x01000000) {
 		UINT32 tex_type = (texdata >> 16) & 3;
 		extra->texwidth = 512 >> texwshift;
 		extra->voffset = ctrl_word & 0xffff;
 
 		extra->texbase = waveram0_ptr_from_texture_addr(texbase, extra->texwidth);
 
-		if (tex_type == 1)
-		{
+		if (tex_type == 1) {
 			extra->get_texel = texdata & 0x00200000 ? get_texel_8bit : get_texel_4bit;
-		}
-		else if (tex_type == 2)
-		{
+		} else if (tex_type == 2) {
 			extra->get_texel = texdata & 0x00200000 ? get_texel_alt_8bit : get_texel_alt_4bit;
-		}
-		else
-		{
+		} else {
 			logerror("Unknown texture type: %d\n", tex_type);
 			return;
 		}
@@ -1219,11 +1129,9 @@ static void zeus_draw_quad(int long_fmt, const UINT32 *databuffer, UINT32 texdat
 	poly_render_quad_fan(poly, NULL, &zeus_cliprect, callback, 4, numverts, &clipvert[0]);
 }
 
-
-
-static void render_poly(void *dest, INT32 scanline, const poly_extent *extent, const void *extradata, int threadid)
+static void render_poly(void* dest, INT32 scanline, const poly_extent* extent, const void* extradata, int threadid)
 {
-	const mz_poly_extra_data *extra = (const mz_poly_extra_data *)extradata;
+	const mz_poly_extra_data* extra = (const mz_poly_extra_data*)extradata;
 	INT32 curz = extent->param[0].start;
 	INT32 curu = extent->param[1].start;
 	INT32 curv = extent->param[2].start;
@@ -1232,15 +1140,14 @@ static void render_poly(void *dest, INT32 scanline, const poly_extent *extent, c
 	INT32 dudx = extent->param[1].dpdx;
 	INT32 dvdx = extent->param[2].dpdx;
 	INT32 didx = extent->param[3].dpdx;
-	const void *texbase = extra->texbase;
-	const void *palbase = extra->palbase;
+	const void* texbase = extra->texbase;
+	const void* palbase = extra->palbase;
 	UINT16 transcolor = extra->transcolor;
 	UINT32 texwidth = extra->texwidth;
 	INT32 x;
 
-	for (x = extent->startx; x < extent->stopx; x++)
-	{
-		UINT16 *depthptr = WAVERAM_PTRDEPTH(zeus_renderbase, scanline, x);
+	for (x = extent->startx; x < extent->stopx; x++) {
+		UINT16* depthptr = WAVERAM_PTRDEPTH(zeus_renderbase, scanline, x);
 		INT32 depth = (curz >> 16) + extra->zoffset;
 		UINT32 i8;
 		int depth_pass;
@@ -1255,17 +1162,13 @@ static void render_poly(void *dest, INT32 scanline, const poly_extent *extent, c
 		else
 			depth_pass = 1;
 
-		if (depth_pass)
-		{
+		if (depth_pass) {
 			rgb_t src = 0;
 			int src_valid = 1;
 
-			if ((extra->ctrl_word & 0x000c0000) == 0x000c0000)
-			{
+			if ((extra->ctrl_word & 0x000c0000) == 0x000c0000) {
 				src = rgb555_to_rgb(extra->solidcolor);
-			}
-			else
-			{
+			} else {
 				UINT32 u0 = curu >> 8;
 				UINT32 v0 = extra->voffset + (curv >> 8);
 				UINT32 u1 = u0 + 1;
@@ -1277,8 +1180,7 @@ static void render_poly(void *dest, INT32 scanline, const poly_extent *extent, c
 				texels[2] = extra->get_texel(texbase, v1, u0, texwidth);
 				texels[3] = extra->get_texel(texbase, v1, u1, texwidth);
 
-				if (texels[0] != transcolor)
-				{
+				if (texels[0] != transcolor) {
 					rgb_t color[4];
 					UINT32 i;
 
@@ -1286,15 +1188,12 @@ static void render_poly(void *dest, INT32 scanline, const poly_extent *extent, c
 						color[i] = rgb555_to_rgb(WAVERAM_READ16(palbase, texels[i]));
 
 					src = rgb_bilinear_filter(color[0], color[1], color[2], color[3], curu & 0xff, curv & 0xff);
-				}
-				else
-				{
+				} else {
 					src_valid = 0;
 				}
 			}
 
-			if (src_valid)
-			{
+			if (src_valid) {
 				UINT32 srcr = RGB_RED(src);
 				UINT32 srcg = RGB_GREEN(src);
 				UINT32 srcb = RGB_BLUE(src);
@@ -1311,8 +1210,7 @@ static void render_poly(void *dest, INT32 scanline, const poly_extent *extent, c
 				UINT32 dsta = (extra->alpha >> 8) & 0xff;
 
 				/* destination enable? */
-				if (extra->blend & 0x00800000)
-				{
+				if (extra->blend & 0x00800000) {
 					UINT16 dst = WAVERAM_READPIX(zeus_renderbase, scanline, x);
 
 					dstr = (dst >> 10) & 0x1f;
@@ -1324,79 +1222,78 @@ static void render_poly(void *dest, INT32 scanline, const poly_extent *extent, c
 					dstb = (dstb << 3) | (dstb >> 2);
 				}
 
-				switch (extra->blend)
+				switch (extra->blend) {
+				case BLEND_OPAQUE1 :
 				{
-					case BLEND_OPAQUE1:
-					{
-						outr = srcr;
-						outg = srcg;
-						outb = srcb;
-						break;
-					}
+					outr = srcr;
+					outg = srcg;
+					outb = srcb;
+					break;
+				}
 
-					case BLEND_OPAQUE2:
-					{
-						outr = (srcr * i8) >> 8;
-						outg = (srcg * i8) >> 8;
-						outb = (srcb * i8) >> 8;
-						break;
-					}
+				case BLEND_OPAQUE2 :
+				{
+					outr = (srcr * i8) >> 8;
+					outg = (srcg * i8) >> 8;
+					outb = (srcb * i8) >> 8;
+					break;
+				}
 
-					case BLEND_OPAQUE3:
-					{
-						outr = (srcr * i8) >> 8;
-						outg = (srcg * i8) >> 8;
-						outb = (srcb * i8) >> 8;
-						break;
-					}
+				case BLEND_OPAQUE3 :
+				{
+					outr = (srcr * i8) >> 8;
+					outg = (srcg * i8) >> 8;
+					outb = (srcb * i8) >> 8;
+					break;
+				}
 
-					case BLEND_OPAQUE4:
-					{
-						outr = srcr;
-						outg = srcg;
-						outb = srcb;
-						break;
-					}
+				case BLEND_OPAQUE4 :
+				{
+					outr = srcr;
+					outg = srcg;
+					outb = srcb;
+					break;
+				}
 
-					case BLEND_OPAQUE5:
-					{
-						/* TODO: Fog factor? */
-						outr = (srcr * srca) >> 8;
-						outg = (srcg * srca) >> 8;
-						outb = (srcb * srca) >> 8;
-						break;
-					}
+				case BLEND_OPAQUE5 :
+				{
+					/* TODO: Fog factor? */
+					outr = (srcr * srca) >> 8;
+					outg = (srcg * srca) >> 8;
+					outb = (srcb * srca) >> 8;
+					break;
+				}
 
-					case BLEND_ADD1:
-					{
-						outr = ((srcr * srca) >> 8) + dstr;
-						outg = ((srcg * srca) >> 8) + dstg;
-						outb = ((srcb * srca) >> 8) + dstb;
-						break;
-					}
+				case BLEND_ADD1 :
+				{
+					outr = ((srcr * srca) >> 8) + dstr;
+					outg = ((srcg * srca) >> 8) + dstg;
+					outb = ((srcb * srca) >> 8) + dstb;
+					break;
+				}
 
-					case BLEND_ADD2:
-					{
-						outr = ((srcr * srca) >> 8) + ((dstr * (dsta << 1)) >> 8);
-						outg = ((srcg * srca) >> 8) + ((dstg * (dsta << 1)) >> 8);
-						outb = ((srcb * srca) >> 8) + ((dstb * (dsta << 1)) >> 8);
-						break;
-					}
+				case BLEND_ADD2 :
+				{
+					outr = ((srcr * srca) >> 8) + ((dstr * (dsta << 1)) >> 8);
+					outg = ((srcg * srca) >> 8) + ((dstg * (dsta << 1)) >> 8);
+					outb = ((srcb * srca) >> 8) + ((dstb * (dsta << 1)) >> 8);
+					break;
+				}
 
-					case BLEND_MUL1:
-					{
-						outr = (((srcr * (srca << 1)) >> 8) * dstr) >> 8;
-						outg = (((srcg * (srca << 1)) >> 8) * dstg) >> 8;
-						outb = (((srcb * (srca << 1)) >> 8) * dstb) >> 8;
-						break;
-					}
-					default:
-					{
-						outr = srcr;
-						outg = srcg;
-						outb = srcb;
-						break;
-					}
+				case BLEND_MUL1 :
+				{
+					outr = (((srcr * (srca << 1)) >> 8) * dstr) >> 8;
+					outg = (((srcg * (srca << 1)) >> 8) * dstg) >> 8;
+					outb = (((srcb * (srca << 1)) >> 8) * dstb) >> 8;
+					break;
+				}
+				default :
+				{
+					outr = srcr;
+					outg = srcg;
+					outb = srcb;
+					break;
+				}
 				}
 
 				outr = outr > 0xff ? 0xff : outr;
@@ -1421,11 +1318,9 @@ static void render_poly(void *dest, INT32 scanline, const poly_extent *extent, c
 	}
 }
 
-
-
-static void render_poly_solid_fixedz(void *dest, INT32 scanline, const poly_extent *extent, const void *extradata, int threadid)
+static void render_poly_solid_fixedz(void* dest, INT32 scanline, const poly_extent* extent, const void* extradata, int threadid)
 {
-	const mz_poly_extra_data *extra = (const mz_poly_extra_data *)extradata;
+	const mz_poly_extra_data* extra = (const mz_poly_extra_data*)extradata;
 	UINT16 color = extra->solidcolor;
 	UINT16 depth = extra->zoffset;
 	int x;
@@ -1434,9 +1329,7 @@ static void render_poly_solid_fixedz(void *dest, INT32 scanline, const poly_exte
 		waveram_plot_depth(scanline, x, color, depth);
 }
 
-
-
-static void log_fifo_command(const UINT32 *data, int numwords, const char *suffix)
+static void log_fifo_command(const UINT32* data, int numwords, const char* suffix)
 {
 	int wordnum;
 
@@ -1446,35 +1339,31 @@ static void log_fifo_command(const UINT32 *data, int numwords, const char *suffi
 	logerror("%s", suffix);
 }
 
-
 static void log_waveram(UINT32 length_and_base)
 {
-	static struct
-	{
+	static struct {
 		UINT32 lab;
 		UINT32 checksum;
 	} recent_entries[100];
 
 	UINT32 numoctets = (length_and_base >> 24) + 1;
-	const UINT32 *ptr = (const UINT32 *)waveram0_ptr_from_block_addr(length_and_base);
+	const UINT32* ptr = (const UINT32*)waveram0_ptr_from_block_addr(length_and_base);
 	UINT32 checksum = length_and_base;
 	int foundit = FALSE;
 	int i;
 
 	for (i = 0; i < numoctets; i++)
-		checksum += ptr[i*2] + ptr[i*2+1];
+		checksum += ptr[i * 2] + ptr[i * 2 + 1];
 
 	for (i = 0; i < ARRAY_LENGTH(recent_entries); i++)
-		if (recent_entries[i].lab == length_and_base && recent_entries[i].checksum == checksum)
-		{
+		if (recent_entries[i].lab == length_and_base && recent_entries[i].checksum == checksum) {
 			foundit = TRUE;
 			break;
 		}
 
 	if (i == ARRAY_LENGTH(recent_entries))
 		i--;
-	if (i != 0)
-	{
+	if (i != 0) {
 		memmove(&recent_entries[1], &recent_entries[0], i * sizeof(recent_entries[0]));
 		recent_entries[0].lab = length_and_base;
 		recent_entries[0].checksum = checksum;
@@ -1483,5 +1372,6 @@ static void log_waveram(UINT32 length_and_base)
 		return;
 
 	for (i = 0; i < numoctets; i++)
-		logerror("\t%02X: %08X %08X\n", i, ptr[i*2], ptr[i*2+1]);
+		logerror("\t%02X: %08X %08X\n", i, ptr[i * 2], ptr[i * 2 + 1]);
 }
+

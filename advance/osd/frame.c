@@ -114,8 +114,8 @@ adv_bool advance_video_is_programmable(const struct advance_video_context* conte
 static adv_bool video_is_generable(const struct advance_video_context* context)
 {
 	return (context->config.adjust & ADJUST_GENERATE) != 0
-	       && advance_video_is_programmable(context)
-	       && context->config.interpolate.mac > 0;
+		&& advance_video_is_programmable(context)
+		&& context->config.interpolate.mac > 0;
 }
 
 /**

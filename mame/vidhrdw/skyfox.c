@@ -38,36 +38,30 @@
 
 static unsigned char vreg[8];
 
-
 /* Variables that driver has access to: */
 
 int skyfox_bg_pos, skyfox_bg_ctrl;
 
-
-
-READ8_HANDLER( skyfox_vregs_r )	/* for debug */
+READ8_HANDLER(skyfox_vregs_r) /* for debug */
 {
 	return vreg[offset];
 }
 
-WRITE8_HANDLER( skyfox_vregs_w )
+WRITE8_HANDLER(skyfox_vregs_w)
 {
 	vreg[offset] = data;
 
-	switch (offset)
-	{
-		case 0:	skyfox_bg_ctrl = data;	break;
-		case 1:	soundlatch_w(0,data);	break;
-		case 2:	break;
-		case 3:	break;
-		case 4:	break;
-		case 5:	break;
-		case 6:	break;
-		case 7:	break;
+	switch (offset) {
+	case 0 : skyfox_bg_ctrl = data; break;
+	case 1 : soundlatch_w(0, data); break;
+	case 2 : break;
+	case 3 : break;
+	case 4 : break;
+	case 5 : break;
+	case 6 : break;
+	case 7 : break;
 	}
 }
-
-
 
 /**
  * Convert the color PROMs into a more useable format.
@@ -81,13 +75,12 @@ WRITE8_HANDLER( skyfox_vregs_w )
  *       -- 1  kohm resistor  -- RED/GREEN/BLUE
  * bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
  */
-PALETTE_INIT( skyfox )
+PALETTE_INIT(skyfox)
 {
 	int i;
 
-	for (i = 0;i < 256;i++)
-	{
-		int bit0,bit1,bit2,bit3,r,g,b;
+	for (i = 0; i < 256; i++) {
+		int bit0, bit1, bit2, bit3, r, g, b;
 
 		/* red component */
 		bit0 = (color_prom[i] >> 0) & 0x01;
@@ -102,23 +95,20 @@ PALETTE_INIT( skyfox )
 		bit3 = (color_prom[i + 256] >> 3) & 0x01;
 		g = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
 		/* blue component */
-		bit0 = (color_prom[i + 2*256] >> 0) & 0x01;
-		bit1 = (color_prom[i + 2*256] >> 1) & 0x01;
-		bit2 = (color_prom[i + 2*256] >> 2) & 0x01;
-		bit3 = (color_prom[i + 2*256] >> 3) & 0x01;
+		bit0 = (color_prom[i + 2 * 256] >> 0) & 0x01;
+		bit1 = (color_prom[i + 2 * 256] >> 1) & 0x01;
+		bit2 = (color_prom[i + 2 * 256] >> 2) & 0x01;
+		bit3 = (color_prom[i + 2 * 256] >> 3) & 0x01;
 		b = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 	}
 
 	/* Grey scale for the background??? */
-	for (i = 0; i < 256; i++)
-	{
-		palette_set_color(i+256,i,i,i);
+	for (i = 0; i < 256; i++) {
+		palette_set_color(i + 256, i, i, i);
 	}
 }
-
-
 
 /**
  *                                 Sprites Drawing
@@ -148,119 +138,113 @@ PALETTE_INIT( skyfox )
  *
  * 01              X (High 8 Bits)
  */
-void skyfox_draw_sprites(mame_bitmap *bitmap)
+void skyfox_draw_sprites(mame_bitmap* bitmap)
 {
 	int offs;
 
-	int width	=	Machine->drv->screen_width;
-	int height	=	Machine->drv->screen_height;
+	int width = Machine->drv->screen_width;
+	int height = Machine->drv->screen_height;
 
 	/* The 32x32 tiles in the 80-ff range are bankswitched */
-	int shift	=	(skyfox_bg_ctrl & 0x80) ? (4-1) : 4;
+	int shift = (skyfox_bg_ctrl & 0x80) ? (4 - 1) : 4;
 
-	for (offs = 0; offs < spriteram_size; offs += 4)
-	{
+	for (offs = 0; offs < spriteram_size; offs += 4) {
 		int xstart, ystart, xend, yend;
 		int xinc, yinc, dx, dy;
 		int low_code, high_code, n;
 
-		int y		=		spriteram[offs+0];
-		int x		=		spriteram[offs+1];
-		int code	=		spriteram[offs+2] + spriteram[offs+3] * 256;
-		int flipx	=		code & 0x2;
-		int flipy	=		code & 0x4;
+		int y = spriteram[offs + 0];
+		int x = spriteram[offs + 1];
+		int code = spriteram[offs + 2] + spriteram[offs + 3] * 256;
+		int flipx = code & 0x2;
+		int flipy = code & 0x4;
 
-		x = x * 2 + (code & 1);	/* add the least significant bit */
+		x = x * 2 + (code & 1); /* add the least significant bit */
 
 		high_code = ((code >> 4) & 0x7f0) +
-					((code & 0x8000) >> shift);
+			((code & 0x8000) >> shift);
 
-		switch( code & 0x88 )
-		{
-			case 0x88:	n = 4;	low_code = 0;										break;
-			case 0x08:	n = 2;	low_code = ((code&0x20)?8:0) + ((code&0x10)?2:0);	break;
-			default:	n = 1;	low_code = (code >> 4) & 0xf;
+		switch (code & 0x88) {
+		case 0x88 :      n = 4; low_code = 0; break;
+		case 0x08 :      n = 2; low_code = ((code & 0x20) ? 8 : 0) + ((code & 0x10) ? 2 : 0); break;
+		default :        n = 1; low_code = (code >> 4) & 0xf;
 		}
 
-#define DRAW_SPRITE(DX,DY,CODE) \
-		drawgfx(bitmap,Machine->gfx[0], \
-				(CODE), \
-				0, \
-				flipx,flipy, \
-				x + (DX),y + (DY), \
-				&Machine->visible_area,TRANSPARENCY_PEN, 0xff); \
+#define DRAW_SPRITE(DX, DY, CODE) \
+	drawgfx(bitmap, Machine->gfx[0], \
+		(CODE), \
+		0, \
+		flipx, flipy, \
+		x + (DX), y + (DY), \
+		&Machine->visible_area, TRANSPARENCY_PEN, 0xff); \
 
-		if (skyfox_bg_ctrl & 1)	/* flipscreen */
-		{
-			x = width  - x - (n-1)*8;
-			y = height - y - (n-1)*8;
+		if (skyfox_bg_ctrl & 1) { /* flipscreen */
+			x = width - x - (n - 1) * 8;
+			y = height - y - (n - 1) * 8;
 			flipx = !flipx;
 			flipy = !flipy;
 		}
 
-		if (flipx)	{ xstart = n-1;  xend = -1;  xinc = -1; }
-		else		{ xstart = 0;    xend = n;   xinc = +1; }
+		if (flipx) {
+			xstart = n - 1; xend = -1; xinc = -1;
+		} else {
+			xstart = 0; xend = n; xinc = +1;
+		}
 
-		if (flipy)	{ ystart = n-1;  yend = -1;  yinc = -1; }
-		else		{ ystart = 0;    yend = n;   yinc = +1; }
-
+		if (flipy) {
+			ystart = n - 1; yend = -1; yinc = -1;
+		} else {
+			ystart = 0; yend = n; yinc = +1;
+		}
 
 		code = low_code + high_code;
 
-		for (dy = ystart; dy != yend; dy += yinc)
-		{
+		for (dy = ystart; dy != yend; dy += yinc) {
 			for (dx = xstart; dx != xend; dx += xinc)
-				DRAW_SPRITE( dx*8, dy*8, code++);
+				DRAW_SPRITE(dx * 8, dy * 8, code++);
 
-			if (n==2)	code+=2;
+			if (n == 2) code += 2;
 		}
 	}
 }
 
-
-
-
-
-void skyfox_draw_background(mame_bitmap *bitmap)
+void skyfox_draw_background(mame_bitmap* bitmap)
 {
-	unsigned char *RAM	=	memory_region(REGION_GFX2);
-	int x,y,i;
+	unsigned char* RAM = memory_region(REGION_GFX2);
+	int x, y, i;
 
 	/*
 	 * The foreground stars (sprites) move at twice this speed when
 	 * the bg scroll rate [e.g. (skyfox_bg_reg >> 1) & 7] is 4
 	 */
-	int pos = (skyfox_bg_pos >> 4) & (512*2-1);
+	int pos = (skyfox_bg_pos >> 4) & (512 * 2 - 1);
 
-	for (i = 0 ; i < 0x1000; i++)
-	{
-		int pen,offs,j;
+	for (i = 0 ; i < 0x1000; i++) {
+		int pen, offs, j;
 
-		offs	=	(i*2+((skyfox_bg_ctrl>>4)&0x3)*0x2000) % 0x8000;
+		offs = (i * 2 + ((skyfox_bg_ctrl >> 4) & 0x3) * 0x2000) % 0x8000;
 
-		pen		=	RAM[offs];
-		x		=	RAM[offs+1]*2 + (i&1) + pos + ((i & 8)?512:0);
-		y		=	((i/8)/2)*8 + (i%8);
+		pen = RAM[offs];
+		x = RAM[offs + 1] * 2 + (i & 1) + pos + ((i & 8) ? 512 : 0);
+		y = ((i / 8) / 2) * 8 + (i % 8);
 
-		if (skyfox_bg_ctrl & 1)	/* flipscreen */
-		{
-			x = 512 * 2 - (x%(512*2));
-			y = 256     - (y%256);
+		if (skyfox_bg_ctrl & 1) { /* flipscreen */
+			x = 512 * 2 - (x % (512 * 2));
+			y = 256 - (y % 256);
 		}
 
-		for (j = 0 ; j <= ((pen&0x80)?0:3); j++)
-			plot_pixel(	bitmap,
-						( (j&1)     + x ) % 512,
-						( ((j/2)&1) + y ) % 256,
-						Machine->pens[256+(pen&0x7f)] );
+		for (j = 0 ; j <= ((pen & 0x80) ? 0 : 3); j++)
+			plot_pixel(bitmap,
+				((j & 1) + x) % 512,
+				(((j / 2) & 1) + y) % 256,
+				Machine->pens[256 + (pen & 0x7f)]);
 	}
 }
 
-
-
-VIDEO_UPDATE( skyfox )
+VIDEO_UPDATE(skyfox)
 {
-	fillbitmap(bitmap,Machine->pens[255],&Machine->visible_area);	/* the bg is black */
+	fillbitmap(bitmap, Machine->pens[255], &Machine->visible_area); /* the bg is black */
 	skyfox_draw_background(bitmap);
 	skyfox_draw_sprites(bitmap);
 }
+

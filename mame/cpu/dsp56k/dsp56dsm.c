@@ -7,1076 +7,890 @@
 
 #include "dsp56k.h"
 
-#define ROPCODE(pc)   cpu_readop16(pc)
+#define ROPCODE(pc) cpu_readop16(pc)
 
 /* todo: fix the syntax for many opcodes to be true DSP56k assembly */
 
-
 /* Main opcode categories */
-static unsigned DecodeDataALUOpcode(char *buffer, UINT16 op, unsigned pc, int parallelType) ;
-static unsigned DecodeDXMDROpcode(char *buffer, UINT16 op, unsigned pc) ;
-static unsigned DecodeNPMOpcode(char *buffer, UINT16 op, unsigned pc) ;
-static unsigned DecodeMisfitOpcode(char *buffer, UINT16 op, unsigned pc) ;
-static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc) ;
-
+static unsigned DecodeDataALUOpcode(char* buffer, UINT16 op, unsigned pc, int parallelType);
+static unsigned DecodeDXMDROpcode(char* buffer, UINT16 op, unsigned pc);
+static unsigned DecodeNPMOpcode(char* buffer, UINT16 op, unsigned pc);
+static unsigned DecodeMisfitOpcode(char* buffer, UINT16 op, unsigned pc);
+static unsigned DecodeSpecialOpcode(char* buffer, UINT16 op, unsigned pc);
 
 /* Parallel memory operation decoding */
-static void AppendXMDM(char *buffer, UINT16 op) ;
-static void AppendXMDMSpecial(char *buffer, UINT16 op, char *working) ;
-static void AppendARU(char *buffer, UINT16 op) ;
-static void AppendRRDM(char *buffer, UINT16 op, char *working) ;
+static void AppendXMDM(char* buffer, UINT16 op);
+static void AppendXMDMSpecial(char* buffer, UINT16 op, char* working);
+static void AppendARU(char* buffer, UINT16 op);
+static void AppendRRDM(char* buffer, UINT16 op, char* working);
 
-static void AppendDXMDR(char *buffer, UINT16 op) ;
-
+static void AppendDXMDR(char* buffer, UINT16 op);
 
 /* Helper functions */
-#define BITS(CUR,MASK) (Dsp56kOpMask(CUR,MASK))
-static UINT16 Dsp56kOpMask(UINT16 op, UINT16 mask) ;
+#define BITS(CUR, MASK) (Dsp56kOpMask(CUR, MASK))
+static UINT16 Dsp56kOpMask(UINT16 op, UINT16 mask);
 
-
-enum bbbType  { BBB_UPPER, BBB_MIDDLE, BBB_LOWER } ;
+enum bbbType { BBB_UPPER, BBB_MIDDLE, BBB_LOWER };
 
 /* Table decoder functions... */
-static int  DecodeBBBTable  (UINT16 BBB             ) ;
-static void DecodeccccTable (UINT16 cccc,           char *mnemonic) ;
-static void DecodeDDDDDTable(UINT16 DDDDD,          char *SD) ;
-static void DecodeDDTable   (UINT16 DD,             char *SD) ;
-static void DecodeDDFTable  (UINT16 DD,   UINT16 F, char *S, char *D) ;
-static void DecodeEETable   (UINT16 EE,             char *D) ;
-static void DecodeFTable    (UINT16 F,              char *SD) ;
-static void Decodeh0hFTable (UINT16 h0h,  UINT16 F, char *S, char *D) ;
-static void DecodeHHTable   (UINT16 HH,             char *SD) ;
-static void DecodeHHHTable  (UINT16 HHH,            char *SD) ;
-static void DecodeIIIITable (UINT16 IIII,           char *S, char *D) ;
-static void DecodeJJJFTable (UINT16 JJJ,  UINT16 F, char *S, char *D) ;
-static void DecodeJJFTable  (UINT16 JJ,   UINT16 F, char *S, char *D) ;
-static void DecodeJFTable   (UINT16 J,    UINT16 F, char *S, char *D) ;
-static void DecodekTable    (UINT16 k,              char *Dnot) ;
-static void DecodekSignTable(UINT16 k,              char *plusMinus) ;
-static void DecodeKKKTable  (UINT16 KKK,            char *D1, char *D2) ;
-static int  DecodeNNTable   (UINT16 NN) ;
-static void DecodeQQFTable  (UINT16 QQ,   UINT16 F, char *S1, char *S2, char *D) ;
-static void DecodeQQFTableSp(UINT16 QQ,   UINT16 F, char *S1, char *S2, char *D) ;
-static void DecodeQQQFTable (UINT16 QQQ,  UINT16 F, char *S1, char *S2, char *D) ;
-static int  DecodeRRTable   (UINT16 RR) ;
-static void DecodesTable    (UINT16 s,              char *arithmetic) ;
-static void DecodessTable   (UINT16 ss,             char *arithmetic) ;
-static void DecodeuuuuFTable(UINT16 uuuu, UINT16 F, char *arg, char *S, char *D) ;
-static void DecodeZTable    (UINT16 Z,              char *ea) ;
+static int DecodeBBBTable(UINT16 BBB);
+static void DecodeccccTable(UINT16 cccc, char* mnemonic);
+static void DecodeDDDDDTable(UINT16 DDDDD, char* SD);
+static void DecodeDDTable(UINT16 DD, char* SD);
+static void DecodeDDFTable(UINT16 DD, UINT16 F, char* S, char* D);
+static void DecodeEETable(UINT16 EE, char* D);
+static void DecodeFTable(UINT16 F, char* SD);
+static void Decodeh0hFTable(UINT16 h0h, UINT16 F, char* S, char* D);
+static void DecodeHHTable(UINT16 HH, char* SD);
+static void DecodeHHHTable(UINT16 HHH, char* SD);
+static void DecodeIIIITable(UINT16 IIII, char* S, char* D);
+static void DecodeJJJFTable(UINT16 JJJ, UINT16 F, char* S, char* D);
+static void DecodeJJFTable(UINT16 JJ, UINT16 F, char* S, char* D);
+static void DecodeJFTable(UINT16 J, UINT16 F, char* S, char* D);
+static void DecodekTable(UINT16 k, char* Dnot);
+static void DecodekSignTable(UINT16 k, char* plusMinus);
+static void DecodeKKKTable(UINT16 KKK, char* D1, char* D2);
+static int DecodeNNTable(UINT16 NN);
+static void DecodeQQFTable(UINT16 QQ, UINT16 F, char* S1, char* S2, char* D);
+static void DecodeQQFTableSp(UINT16 QQ, UINT16 F, char* S1, char* S2, char* D);
+static void DecodeQQQFTable(UINT16 QQQ, UINT16 F, char* S1, char* S2, char* D);
+static int DecodeRRTable(UINT16 RR);
+static void DecodesTable(UINT16 s, char* arithmetic);
+static void DecodessTable(UINT16 ss, char* arithmetic);
+static void DecodeuuuuFTable(UINT16 uuuu, UINT16 F, char* arg, char* S, char* D);
+static void DecodeZTable(UINT16 Z, char* ea);
 
+static void AssembleeaFrommTable(UINT16 m, int n, char* ea);
+static void AssembleeaFrommmTable(UINT16 mm, int n1, int n2, char* ea1, char* ea2);
+static void AssembleeaFromMMTable(UINT16 MM, int n, char* ea);
+static void AssembleeaFromtTable(UINT16 t, UINT16 val, char* ea);
+static void AssembleeaFromqTable(UINT16 q, int n, char* ea);
+static void AssembleeaFromzTable(UINT16 z, int n, char* ea);
 
-static void AssembleeaFrommTable (UINT16 m,  int n,          char *ea) ;
-static void AssembleeaFrommmTable(UINT16 mm, int n1, int n2, char *ea1, char *ea2) ;
-static void AssembleeaFromMMTable(UINT16 MM, int n,          char *ea) ;
-static void AssembleeaFromtTable (UINT16 t,  UINT16 val,     char *ea) ;
-static void AssembleeaFromqTable (UINT16 q,  int n,          char *ea) ;
-static void AssembleeaFromzTable (UINT16 z,  int n,          char *ea) ;
+static void AssembleDFromPTable(UINT16 P, UINT16 ppppp, char* D);
+static void AssembleArgumentsFromWTable(UINT16 W, char* args, char ma, char* SD, char* ea);
+static void AssembleRegFromWTable(UINT16 W, char* args, char ma, char* SD, UINT8 xx);
 
-static void AssembleDFromPTable(UINT16 P, UINT16 ppppp, char *D) ;
-static void AssembleArgumentsFromWTable(UINT16 W, char *args, char ma, char *SD, char *ea) ;
-static void AssembleRegFromWTable(UINT16 W, char *args, char ma, char *SD, UINT8 xx) ;
-
-static void AssembleAddressFromIOShortAddress(UINT16 pp, char *ea) ;
-static void AssembleAddressFrom6BitSignedRelativeShortAddress(UINT16 srs, char *ea) ;
+static void AssembleAddressFromIOShortAddress(UINT16 pp, char* ea);
+static void AssembleAddressFrom6BitSignedRelativeShortAddress(UINT16 srs, char* ea);
 
 /**
  * Main disassembly function
  */
-unsigned dasm_dsp56k(char *buffer, unsigned pc)
+unsigned dasm_dsp56k(char* buffer, unsigned pc)
 {
-	UINT16 op = ROPCODE(pc<<1);
-	unsigned size = 0 ;
+	UINT16 op = ROPCODE(pc << 1);
+	unsigned size = 0;
 
-	pc <<= 1 ;
+	pc <<= 1;
 
-	if (BITS(op,0x8000))													/* First, the parallel data move instructions */
-	{
-		size = DecodeDataALUOpcode(buffer, op, pc, PARALLEL_TYPE_XMDM) ;
-	}
-	else if (BITS(op,0xf000) == 0x5)
-	{
-		size = DecodeDataALUOpcode(buffer, op, pc, PARALLEL_TYPE_XMDM_SPECIAL) ;
-	}
-	else if (BITS(op,0xff00) == 0x4a)
-	{
-		size = DecodeDataALUOpcode(buffer, op, pc, PARALLEL_TYPE_NODM) ;
-	}
-	else if (BITS(op,0xf000) == 0x04)
-	{
-		size = DecodeDataALUOpcode(buffer, op, pc, PARALLEL_TYPE_RRDM) ;
-	}
-	else if (BITS(op,0xf800) == 0x06)
-	{
-		size = DecodeDataALUOpcode(buffer, op, pc, PARALLEL_TYPE_ARU) ;
-	}
-
-	else if (BITS(op,0x4000))
-	{
-		sprintf(buffer, "unknown") ;
-		size = 1 ;
-	}
-	else if (BITS(op,0xf000) == 0x1)
-	{
-		size = DecodeNPMOpcode(buffer, op, pc) ;
-	}
-	else if (BITS(op,0x2000))
-	{
-		size = DecodeMisfitOpcode(buffer, op, pc) ;
-	}
-	else if (BITS(op,0xf000) == 0x0)
-	{
-		size = DecodeSpecialOpcode(buffer, op, pc) ;
+	if (BITS(op, 0x8000)) { /* First, the parallel data move instructions */
+		size = DecodeDataALUOpcode(buffer, op, pc, PARALLEL_TYPE_XMDM);
+	} else if (BITS(op, 0xf000) == 0x5) {
+		size = DecodeDataALUOpcode(buffer, op, pc, PARALLEL_TYPE_XMDM_SPECIAL);
+	} else if (BITS(op, 0xff00) == 0x4a) {
+		size = DecodeDataALUOpcode(buffer, op, pc, PARALLEL_TYPE_NODM);
+	} else if (BITS(op, 0xf000) == 0x04) {
+		size = DecodeDataALUOpcode(buffer, op, pc, PARALLEL_TYPE_RRDM);
+	} else if (BITS(op, 0xf800) == 0x06) {
+		size = DecodeDataALUOpcode(buffer, op, pc, PARALLEL_TYPE_ARU);
+	} else if (BITS(op, 0x4000)) {
+		sprintf(buffer, "unknown");
+		size = 1;
+	} else if (BITS(op, 0xf000) == 0x1) {
+		size = DecodeNPMOpcode(buffer, op, pc);
+	} else if (BITS(op, 0x2000)) {
+		size = DecodeMisfitOpcode(buffer, op, pc);
+	} else if (BITS(op, 0xf000) == 0x0) {
+		size = DecodeSpecialOpcode(buffer, op, pc);
 	}
 
-	if (size == 0)
-	{
-		sprintf(buffer, "unknown") ;
-		size = 1 ;						/* Just to get the debugger past the bad opcode */
+	if (size == 0) {
+		sprintf(buffer, "unknown");
+		size = 1; /* Just to get the debugger past the bad opcode */
 	}
 
-	return size ;
+	return size;
 }
 
-
-static unsigned DecodeDataALUOpcode(char *buffer, UINT16 op, unsigned pc, int parallelType)
+static unsigned DecodeDataALUOpcode(char* buffer, UINT16 op, unsigned pc, int parallelType)
 {
-	unsigned retSize = 0 ;
+	unsigned retSize = 0;
 
-	char S1[32] ;
-	char D[32] ;
+	char S1[32];
+	char D[32];
 
-	switch(BITS(op,0x0070))
-	{
-		case 0x0:
-			if (BITS(op,0x0007) == 0x1)
-			{
-				/* CLR - 1mRR HHHW 0000 F001 */
-				DecodeFTable(BITS(op,0x0008), D) ;
-				sprintf(buffer, "clr       %s", D) ;
-				retSize = 1 ;
-			}
-			else
-			{
-				/* ADD - 1mRR HHHW 0000 FJJJ */
-				DecodeJJJFTable(BITS(op,0x0007), BITS(op,0x0008), S1, D) ;
-				sprintf(buffer, "add       %s,%s", S1, D) ;
-				retSize = 1 ;
-			}
-			break ;
+	switch (BITS(op, 0x0070)) {
+	case 0x0 :
+		if (BITS(op, 0x0007) == 0x1) {
+			/* CLR - 1mRR HHHW 0000 F001 */
+			DecodeFTable(BITS(op, 0x0008), D);
+			sprintf(buffer, "clr       %s", D);
+			retSize = 1;
+		} else {
+			/* ADD - 1mRR HHHW 0000 FJJJ */
+			DecodeJJJFTable(BITS(op, 0x0007), BITS(op, 0x0008), S1, D);
+			sprintf(buffer, "add       %s,%s", S1, D);
+			retSize = 1;
+		}
+		break;
 
-		case 0x1:
-			if (BITS(op,0x000f) == 0x1)
-			{
-				/*
+	case 0x1 :
+		if (BITS(op, 0x000f) == 0x1) {
+			/*
 				 * MOVE - 1mRR HHHW 0001 0001
 				 * Funny operation :)
 				 */
-				sprintf(buffer, "move      ") ;
-				retSize = 1 ;
-			}
-			else
-			{
-				/* TFR - 1mRR HHHW 0001 FJJJ */
-				DecodeJJJFTable(BITS(op,0x0007), BITS(op,0x0008), S1, D) ;
-				sprintf(buffer, "tfr       %s,%s", S1, D) ;
-				retSize = 1 ;
-			}
-			break ;
+			sprintf(buffer, "move      ");
+			retSize = 1;
+		} else {
+			/* TFR - 1mRR HHHW 0001 FJJJ */
+			DecodeJJJFTable(BITS(op, 0x0007), BITS(op, 0x0008), S1, D);
+			sprintf(buffer, "tfr       %s,%s", S1, D);
+			retSize = 1;
+		}
+		break;
 
-		case 0x2:
-			if (BITS(op,0x0007) == 0x0)
-			{
-				/* RND - 1mRR HHHW 0010 F000 */
-			}
-			else if (BITS(op,0x0007) == 0x1)
-			{
-				/* TST - 1mRR HHHW 0010 F001 */
-			}
-			else if (BITS(op,0x0007) == 0x2)
-			{
-				/* INC - 1mRR HHHW 0010 F010 */
-			}
-			else if (BITS(op,0x0007) == 0x3)
-			{
-				/* INC24 - 1mRR HHHW 0010 F011 */
-			}
-			else
-			{
-				/* OR - 1mRR HHHW 0010 F1JJ */
-				DecodeJJFTable(BITS(op,0x0003),BITS(op,0x0008), S1, D) ;
-				sprintf(buffer, "or        %s,%s", S1, D) ;
-				retSize = 1 ;
-			}
-			break ;
+	case 0x2 :
+		if (BITS(op, 0x0007) == 0x0) {
+			/* RND - 1mRR HHHW 0010 F000 */
+		} else if (BITS(op, 0x0007) == 0x1) {
+			/* TST - 1mRR HHHW 0010 F001 */
+		} else if (BITS(op, 0x0007) == 0x2) {
+			/* INC - 1mRR HHHW 0010 F010 */
+		} else if (BITS(op, 0x0007) == 0x3) {
+			/* INC24 - 1mRR HHHW 0010 F011 */
+		} else {
+			/* OR - 1mRR HHHW 0010 F1JJ */
+			DecodeJJFTable(BITS(op, 0x0003), BITS(op, 0x0008), S1, D);
+			sprintf(buffer, "or        %s,%s", S1, D);
+			retSize = 1;
+		}
+		break;
 
-		case 0x3:
-			if (BITS(op,0x0007) == 0x0)
-			{
-				/* ASR - 1mRR HHHW 0011 F000 */
-				DecodeFTable(BITS(op,0x0008), D) ;
-				sprintf(buffer, "asr       %s", D) ;
-				retSize = 1 ;
-			}
-			else if (BITS(op,0x0007) == 0x1)
-			{
-			}
-			else if (BITS(op,0x0007) == 0x2)
-			{
-				/* LSR - 1mRR HHHW 0011 F010 */
-				DecodeFTable(BITS(op,0x0008), D) ;
-				sprintf(buffer, "lsr       %s", D) ;
-				retSize = 1 ;
-			}
-			else if (BITS(op,0x0007) == 0x3)
-			{
-			}
-			else
-			{
-				/* EOR - 1mRR HHHW 0011 F1JJ */
-				DecodeJJFTable(BITS(op,0x0003),BITS(op,0x0008), S1, D) ;
-				sprintf(buffer, "eor       %s,%s", S1, D) ;
-				retSize = 1 ;
-			}
-			break ;
+	case 0x3 :
+		if (BITS(op, 0x0007) == 0x0) {
+			/* ASR - 1mRR HHHW 0011 F000 */
+			DecodeFTable(BITS(op, 0x0008), D);
+			sprintf(buffer, "asr       %s", D);
+			retSize = 1;
+		} else if (BITS(op, 0x0007) == 0x1) {
+		} else if (BITS(op, 0x0007) == 0x2) {
+			/* LSR - 1mRR HHHW 0011 F010 */
+			DecodeFTable(BITS(op, 0x0008), D);
+			sprintf(buffer, "lsr       %s", D);
+			retSize = 1;
+		} else if (BITS(op, 0x0007) == 0x3) {
+		} else {
+			/* EOR - 1mRR HHHW 0011 F1JJ */
+			DecodeJJFTable(BITS(op, 0x0003), BITS(op, 0x0008), S1, D);
+			sprintf(buffer, "eor       %s,%s", S1, D);
+			retSize = 1;
+		}
+		break;
 
-		case 0x4:
-			if (BITS(op,0x0007) == 0x1)
-			{
-				/*
+	case 0x4 :
+		if (BITS(op, 0x0007) == 0x1) {
+			/*
 				 * SUBL - 1mRR HHHW 0100 F001
 				 * There's something strange about this opcode - there's only one option for F!
 				 */
-			}
-			else
-			{
-				/* SUB - 1mRR HHHW 0100 FJJJ */
-			}
-			break ;
+		} else {
+			/* SUB - 1mRR HHHW 0100 FJJJ */
+		}
+		break;
 
-		case 0x5:
-			if (BITS(op,0x0007) == 0x1)
-			{
-				/* CLR24 - 1mRR HHHW 0101 F001 */
-			}
-			else if (BITS(op,0x0006) == 0x1)
-			{
-				/* SBC - 1mRR HHHW 0101 F01J */
-			}
-			else
-			{
-				/* CMP - 1mRR HHHW 0101 FJJJ */
-				DecodeJJJFTable(BITS(op,0x0007), BITS(op,0x0008), S1, D) ;
-				sprintf(buffer, "cmp       %s,%s", S1,D) ;
-				retSize = 1 ;
-			}
-			break ;
+	case 0x5 :
+		if (BITS(op, 0x0007) == 0x1) {
+			/* CLR24 - 1mRR HHHW 0101 F001 */
+		} else if (BITS(op, 0x0006) == 0x1) {
+			/* SBC - 1mRR HHHW 0101 F01J */
+		} else {
+			/* CMP - 1mRR HHHW 0101 FJJJ */
+			DecodeJJJFTable(BITS(op, 0x0007), BITS(op, 0x0008), S1, D);
+			sprintf(buffer, "cmp       %s,%s", S1, D);
+			retSize = 1;
+		}
+		break;
 
-		case 0x6:
-			if (BITS(op,0x0007) == 0x0)
-			{
-				/* NEG - 1mRR HHHW 0110 F000 */
-			}
-			else if (BITS(op,0x0007) == 0x1)
-			{
-				/* NOT - 1mRR HHHW 0110 F001 */
-				DecodeFTable(BITS(op,0x0008), D) ;
-				sprintf(buffer, "not       %s", D) ;
-				retSize = 1 ;
-			}
-			else if (BITS(op,0x0007) == 0x2)
-			{
-				/* DEC - 1mRR HHHW 0110 F010 */
-			}
-			else if (BITS(op,0x0007) == 0x3)
-			{
-				/* DEC24 - 1mRR HHHW 0110 F011 */
-				DecodeFTable(BITS(op,0x0008), D) ;
-				sprintf(buffer, "dec24     %s", D) ;
-				retSize = 1 ;
-			}
-			else
-			{
-				/* AND - 1mRR HHHW 0110 F1JJ */
-				DecodeJJFTable(BITS(op,0x0003),BITS(op,0x0008), S1, D) ;
-				sprintf(buffer, "and       %s,%s", S1, D) ;
-				retSize = 1 ;
-			}
-			break ;
+	case 0x6 :
+		if (BITS(op, 0x0007) == 0x0) {
+			/* NEG - 1mRR HHHW 0110 F000 */
+		} else if (BITS(op, 0x0007) == 0x1) {
+			/* NOT - 1mRR HHHW 0110 F001 */
+			DecodeFTable(BITS(op, 0x0008), D);
+			sprintf(buffer, "not       %s", D);
+			retSize = 1;
+		} else if (BITS(op, 0x0007) == 0x2) {
+			/* DEC - 1mRR HHHW 0110 F010 */
+		} else if (BITS(op, 0x0007) == 0x3) {
+			/* DEC24 - 1mRR HHHW 0110 F011 */
+			DecodeFTable(BITS(op, 0x0008), D);
+			sprintf(buffer, "dec24     %s", D);
+			retSize = 1;
+		} else {
+			/* AND - 1mRR HHHW 0110 F1JJ */
+			DecodeJJFTable(BITS(op, 0x0003), BITS(op, 0x0008), S1, D);
+			sprintf(buffer, "and       %s,%s", S1, D);
+			retSize = 1;
+		}
+		break;
 
-		case 0x7:
-			if (BITS(op,0x0007) == 0x1)
-			{
-				/* ABS - 1mRR HHHW 0111 F001 */
-			}
-			else if (BITS(op,0x0007) == 0x2)
-			{
-				/* ROR - 1mRR HHHW 0111 F010 */
-			}
-			else if (BITS(op,0x0007) == 0x3)
-			{
-				/* ROL - 1mRR HHHW 0111 F011 */
-			}
-			else
-			{
-				/* CMPM - 1mRR HHHW 0111 FJJJ */
-			}
+	case 0x7 :
+		if (BITS(op, 0x0007) == 0x1) {
+			/* ABS - 1mRR HHHW 0111 F001 */
+		} else if (BITS(op, 0x0007) == 0x2) {
+			/* ROR - 1mRR HHHW 0111 F010 */
+		} else if (BITS(op, 0x0007) == 0x3) {
+			/* ROL - 1mRR HHHW 0111 F011 */
+		} else {
+			/* CMPM - 1mRR HHHW 0111 FJJJ */
+		}
 
-			break ;
+		break;
 	}
 
+	switch (parallelType) {
+	case PARALLEL_TYPE_XMDM :
+		AppendXMDM(buffer, op);
+		break;
 
+	case PARALLEL_TYPE_XMDM_SPECIAL :
+		AppendXMDMSpecial(buffer, op, D);
+		break;
 
-	switch (parallelType)
-	{
-		case PARALLEL_TYPE_XMDM:
-			AppendXMDM(buffer, op) ;
-			break ;
+	case PARALLEL_TYPE_NODM :
+		/* Do Nothing :)... */
+		break;
 
-		case PARALLEL_TYPE_XMDM_SPECIAL:
-			AppendXMDMSpecial(buffer, op, D) ;
-			break ;
+	case PARALLEL_TYPE_ARU :
+		AppendARU(buffer, op);
+		break;
 
-		case PARALLEL_TYPE_NODM:
-			/* Do Nothing :)... */
-			break ;
-
-		case PARALLEL_TYPE_ARU:
-			AppendARU(buffer, op) ;
-			break ;
-
-		case PARALLEL_TYPE_RRDM:
-			AppendRRDM(buffer, op, D) ;
-			break ;
+	case PARALLEL_TYPE_RRDM :
+		AppendRRDM(buffer, op, D);
+		break;
 	}
 
-	return retSize ;
+	return retSize;
 }
 
-
-static unsigned DecodeDXMDROpcode(char *buffer, UINT16 op, unsigned pc)
+static unsigned DecodeDXMDROpcode(char* buffer, UINT16 op, unsigned pc)
 {
-	unsigned retSize = 0 ;
+	unsigned retSize = 0;
 
-	char S1[32] ;
-	char S2[32] ;
-	char D[32] ;
-	char arg[32] ;
+	char S1[32];
+	char S2[32];
+	char D[32];
+	char arg[32];
 
-	if (!BITS(op,0x0080))
-	{
-		if (BITS(op,0x0014) != 0x2)
-		{
+	if (!BITS(op, 0x0080)) {
+		if (BITS(op, 0x0014) != 0x2) {
 			/*
 			 * ADD - 011m mKKK 0rru Fuuu
 			 * SUB - 011m mKKK 0rru Fuuu
 			 */
-			DecodeuuuuFTable(BITS(op,0x0013), BITS(op,0x0008), arg, S1, D) ;
-			sprintf(buffer, "%s       %s,%s", arg, S1, D) ;
-			retSize = 1 ;
-		}
-		else if (BITS(op,0x0014) == 0x2)
-		{
+			DecodeuuuuFTable(BITS(op, 0x0013), BITS(op, 0x0008), arg, S1, D);
+			sprintf(buffer, "%s       %s,%s", arg, S1, D);
+			retSize = 1;
+		} else if (BITS(op, 0x0014) == 0x2) {
 			/* TFR - 011m mKKK 0rr1 F0DD */
-			DecodeDDFTable(BITS(op,0x0003), BITS(op,0x0008), S1, D) ;
-			sprintf(buffer, "tfr       %s,%s", S1, D) ;
-			retSize = 1 ;
+			DecodeDDFTable(BITS(op, 0x0003), BITS(op, 0x0008), S1, D);
+			sprintf(buffer, "tfr       %s,%s", S1, D);
+			retSize = 1;
 
 			/*
 			 * MOVE - 011m mKKK 0rr1 0000
 			 * !!! What?  The opcode is .identical. to the TFR one.  Wait, that makes sense, right?
 			 */
 		}
-	}
-	else
-	{
-		switch (BITS(op,0x0014))
-		{
-			case 0x0:
-				/*
+	} else {
+		switch (BITS(op, 0x0014)) {
+		case 0x0 :
+			/*
 				 * MPY - 011m mKKK 1xx0 F0QQ
 				 * What the hell are those two x's : i bet they're supposed to be -'s?
 				 */
-				DecodeQQFTable(BITS(op,0x0003), BITS(op,0x0008), S1, S2, D) ;
-				sprintf(buffer, "mpy       %s,%s,%s", S1, S2, D) ;
-				retSize = 1 ;
-				break ;
+			DecodeQQFTable(BITS(op, 0x0003), BITS(op, 0x0008), S1, S2, D);
+			sprintf(buffer, "mpy       %s,%s,%s", S1, S2, D);
+			retSize = 1;
+			break;
 
-			case 0x1:
-				/*
+		case 0x1 :
+			/*
 				 * MAC - 011m mKKK 1xx0 F1QQ
 				 * What the hell are those two x's : i bet they're supposed to be -'s?
 				 */
-				DecodeQQFTable(BITS(op,0x0003), BITS(op,0x0008), S1, S2, D) ;
-				sprintf(buffer, "mac       %s,%s,%s", S1, S2, D) ;
-				retSize = 1 ;
-				break ;
+			DecodeQQFTable(BITS(op, 0x0003), BITS(op, 0x0008), S1, S2, D);
+			sprintf(buffer, "mac       %s,%s,%s", S1, S2, D);
+			retSize = 1;
+			break;
 
-			case 0x2:
-				/* MPYR - 011m mKKK 1--1 F0QQ */
-				DecodeQQFTable(BITS(op,0x0003), BITS(op,0x0008), S1, S2, D) ;
-				sprintf(buffer, "mpyr      %s,%s,%s", S1, S2, D) ;
-				retSize = 1 ;
-				break ;
+		case 0x2 :
+			/* MPYR - 011m mKKK 1--1 F0QQ */
+			DecodeQQFTable(BITS(op, 0x0003), BITS(op, 0x0008), S1, S2, D);
+			sprintf(buffer, "mpyr      %s,%s,%s", S1, S2, D);
+			retSize = 1;
+			break;
 
-			case 0x3:
-				/* MACR - 011m mKKK 1--1 F1QQ */
-				DecodeQQFTable(BITS(op,0x0003), BITS(op,0x0008), S1, S2, D) ;
-				sprintf(buffer, "macr      %s,%s,%s", S1, S2, D) ;
-				retSize = 1 ;
-				break ;
+		case 0x3 :
+			/* MACR - 011m mKKK 1--1 F1QQ */
+			DecodeQQFTable(BITS(op, 0x0003), BITS(op, 0x0008), S1, S2, D);
+			sprintf(buffer, "macr      %s,%s,%s", S1, S2, D);
+			retSize = 1;
+			break;
 		}
 	}
 
-	AppendDXMDR(buffer, op) ;
+	AppendDXMDR(buffer, op);
 
-	return retSize ;
+	return retSize;
 }
 
-
-static unsigned DecodeNPMOpcode(char *buffer, UINT16 op, unsigned pc)
+static unsigned DecodeNPMOpcode(char* buffer, UINT16 op, unsigned pc)
 {
-	unsigned retSize = 0 ;
+	unsigned retSize = 0;
 
-	char S1[32] ;
-	char S2[32] ;
-	char SD[32] ;
-	char D[32] ;
-	char A[32] ;
-	char M[32] ;
-	char args[80] ;
-	int Rnum ;
+	char S1[32];
+	char S2[32];
+	char SD[32];
+	char D[32];
+	char A[32];
+	char M[32];
+	char args[80];
+	int Rnum;
 
-
-	if (BITS(op,0x0f00) == 0x4)
-	{
+	if (BITS(op, 0x0f00) == 0x4) {
 		/* Bitfield Immediate */
-		int upperMiddleLower = -1 ;
-		UINT16 iVal = 0x0000 ;
-        UINT16 rVal = 0x0000 ;
-		char D[32] ;
+		int upperMiddleLower = -1;
+		UINT16 iVal = 0x0000;
+		UINT16 rVal = 0x0000;
+		char D[32];
 
-		UINT32 op2 = ROPCODE(pc+2) ;
+		UINT32 op2 = ROPCODE(pc + 2);
 
 		/* Decode the common parts */
-		upperMiddleLower = DecodeBBBTable(BITS(op2,0xe000)) ;
-		iVal = BITS(op2,0x00ff) ;
+		upperMiddleLower = DecodeBBBTable(BITS(op2, 0xe000));
+		iVal = BITS(op2, 0x00ff);
 
-		switch(upperMiddleLower)
-		{
-			case BBB_UPPER:  iVal <<= 8; break ;
-			case BBB_MIDDLE: iVal <<= 4; break ;
-			case BBB_LOWER:  iVal <<= 0; break ;
+		switch (upperMiddleLower) {
+		case BBB_UPPER :  iVal <<= 8; break;
+		case BBB_MIDDLE : iVal <<= 4; break;
+		case BBB_LOWER :  iVal <<= 0; break;
 		}
 
-		switch(BITS(op,0x00e0))
-		{
-			case 0x6: case 0x7: case 0x2: case 0x3:
-				AssembleDFromPTable(BITS(op,0x0020), BITS(op,0x001f), D) ;
-				break ;
+		switch (BITS(op, 0x00e0)) {
+		case 0x6 : case 0x7 : case 0x2 : case 0x3 :
+			AssembleDFromPTable(BITS(op, 0x0020), BITS(op, 0x001f), D);
+			break;
 
-			case 0x5: case 0x1:
-				/* !! Probably want to combine this into something that returns a 'string'... !! */
-				rVal = DecodeRRTable(BITS(op,0x0003)) ;
-				sprintf(D, "X:(R%d)", rVal) ;
-				break ;
+		case 0x5 : case 0x1 :
+			/* !! Probably want to combine this into something that returns a 'string'... !! */
+			rVal = DecodeRRTable(BITS(op, 0x0003));
+			sprintf(D, "X:(R%d)", rVal);
+			break;
 
-			case 0x4: case 0x0:
-				DecodeDDDDDTable(BITS(op,0x001f), D) ;
-				break ;
+		case 0x4 : case 0x0 :
+			DecodeDDDDDTable(BITS(op, 0x001f), D);
+			break;
 		}
 
-		switch(BITS(op2,0x1f00))
-		{
-			/* !!! retsize = 2 put here for debugging help - put it at the end eventually... */
-			case 0x12: sprintf(buffer, "bfchg     #%04x,%s", iVal, D)  ; retSize = 2 ; break ;
-			case 0x04: sprintf(buffer, "bfclr     #%04x,%s", iVal, D)  ; retSize = 2 ; break ;
-			case 0x18: sprintf(buffer, "bfset     #%04x,%s", iVal, D)  ; retSize = 2 ; break ;
-			case 0x00: sprintf(buffer, "bftstl    #%04x,%s", iVal, D) ; retSize = 2 ; break ;
+		switch (BITS(op2, 0x1f00)) {
+		/* !!! retsize = 2 put here for debugging help - put it at the end eventually... */
+		case 0x12 : sprintf(buffer, "bfchg     #%04x,%s", iVal, D); retSize = 2; break;
+		case 0x04 : sprintf(buffer, "bfclr     #%04x,%s", iVal, D); retSize = 2; break;
+		case 0x18 : sprintf(buffer, "bfset     #%04x,%s", iVal, D); retSize = 2; break;
+		case 0x00 : sprintf(buffer, "bftstl    #%04x,%s", iVal, D); retSize = 2; break;
 		}
 
 		/* uncomment me someday */
 /* retSize = 2 ; */
-	}
-	else if (BITS(op,0x0f00) == 0x5)
-	{
-		switch(BITS(op,0x0074))
-		{
-			case 0x0:
-				if (BITS(op,0x0006) == 0x0)
-				{
-					/*
+	} else if (BITS(op, 0x0f00) == 0x5) {
+		switch (BITS(op, 0x0074)) {
+		case 0x0 :
+			if (BITS(op, 0x0006) == 0x0) {
+				/*
 					 * TFR(2) - 0001 0101 0000 F00J
 					 * !?! Documentation bug !?!
 					 * !!!  the source and destination are backwards for TFR(2), and no mention of it is made !!!
 					 */
-				}
-				else if (BITS(op,0x0006) == 0x1)
-				{
-					/* ADC - 0001 0101 0000 F01J */
-				}
-				break ;
-
-			case 0x3:
-					/* TST(2) - 0001 0101 0001 -1DD */
-					DecodeDDTable(BITS(op,0x0003), S1) ;
-					sprintf(buffer, "tst(2)    %s", S1) ;
-					retSize = 1 ;
-				break ;
-
-			case 0x4:
-					/* NORM - 0001 0101 0010 F0RR */
-				break ;
-
-			case 0x6:
-				if (BITS(op,0x0003) == 0x0)
-				{
-					/* ASR4 - 0001 0101 0011 F000 */
-				}
-				else if (BITS(op,0x0003) == 0x1)
-				{
-					/* ASL4 - 0001 0101 0011 F001 */
-				}
-				break ;
-
-			case 0x1: case 0x5: case 0x9: case 0xd:
-					/* DIV - 0001 0101 0--0 F1DD */
-				break ;
-
-			case 0xa:
-				if (BITS(op,0x0003) == 0x0)
-				{
-					/* ZERO - 0001 0101 0101 F000 */
-				}
-				else if (BITS(op,0x0003) == 0x2)
-				{
-					/* EXT - 0001 0101 0101 F010 */
-				}
-				break ;
-
-			case 0xc:
-				if (BITS(op,0x0003) == 0x0)
-				{
-					/* NEGC - 0001 0101 0110 F000 */
-				}
-				break ;
-
-			case 0xe:
-				if (BITS(op,0x0003) == 0x0)
-				{
-					/* ASR16 - 0001 0101 0111 F000 */
-				}
-				else if (BITS(op,0x0003) == 0x1)
-				{
-					/* SWAP - 0001 0101 0111 F001 */
-				}
-				break ;
-		}
-
-		switch(BITS(op,0x00f0))
-		{
-			case 0x8:
-				/* IMPY - 0001 0101 1000 FQQQ */
-				break ;
-			case 0xa:
-				/* IMAC - 0001 0101 1010 FQQQ */
-				break ;
-			case 0x9: case 0xb:
-				/* DMAC(ss,su,uu) - 0001 0101 10s1 FsQQ */
-				break ;
-			case 0xc:
-				/* MPY(su,uu) - 0001 0101 1100 FsQQ */
-				break ;
-			case 0xe:
-				/* MAC(su,uu) - 0001 0101 1110 FsQQ */
-				DecodesTable(BITS(op,0x0004), A) ;
-				DecodeQQFTableSp(BITS(op,0x0003), BITS(op,0x0008), S2, S1, D) ;		/* Special QQF */
-				sprintf(buffer, "mac(%s)   %s,%s,%s", A, S1, S2, D) ;
-				retSize = 1 ;
-				break ;
-		}
-	}
-	else if ((BITS(op,0x0f00) == 0x6))
-	{
-	}
-	else if ((BITS(op,0x0f00) == 0x7))
-	{
-	}
-	else if ((BITS(op,0x0800) == 0x1))
-	{
-		if (BITS(op,0x0600))
-		{
-			if (!BITS(op,0x0100))
-			{
-				/* ANDI - 0001 1EE0 iiii iiii */
-				DecodeEETable(BITS(op,0x0600), D) ;
-				sprintf(buffer, "and(i)    #%02x,%s", BITS(op,0x00ff), D) ;
-				retSize = 1 ;
+			} else if (BITS(op, 0x0006) == 0x1) {
+				/* ADC - 0001 0101 0000 F01J */
 			}
-			else
-			{
+			break;
+
+		case 0x3 :
+			/* TST(2) - 0001 0101 0001 -1DD */
+			DecodeDDTable(BITS(op, 0x0003), S1);
+			sprintf(buffer, "tst(2)    %s", S1);
+			retSize = 1;
+			break;
+
+		case 0x4 :
+			/* NORM - 0001 0101 0010 F0RR */
+			break;
+
+		case 0x6 :
+			if (BITS(op, 0x0003) == 0x0) {
+				/* ASR4 - 0001 0101 0011 F000 */
+			} else if (BITS(op, 0x0003) == 0x1) {
+				/* ASL4 - 0001 0101 0011 F001 */
+			}
+			break;
+
+		case 0x1 : case 0x5 : case 0x9 : case 0xd :
+			/* DIV - 0001 0101 0--0 F1DD */
+			break;
+
+		case 0xa :
+			if (BITS(op, 0x0003) == 0x0) {
+				/* ZERO - 0001 0101 0101 F000 */
+			} else if (BITS(op, 0x0003) == 0x2) {
+				/* EXT - 0001 0101 0101 F010 */
+			}
+			break;
+
+		case 0xc :
+			if (BITS(op, 0x0003) == 0x0) {
+				/* NEGC - 0001 0101 0110 F000 */
+			}
+			break;
+
+		case 0xe :
+			if (BITS(op, 0x0003) == 0x0) {
+				/* ASR16 - 0001 0101 0111 F000 */
+			} else if (BITS(op, 0x0003) == 0x1) {
+				/* SWAP - 0001 0101 0111 F001 */
+			}
+			break;
+		}
+
+		switch (BITS(op, 0x00f0)) {
+		case 0x8 :
+			/* IMPY - 0001 0101 1000 FQQQ */
+			break;
+		case 0xa :
+			/* IMAC - 0001 0101 1010 FQQQ */
+			break;
+		case 0x9 : case 0xb :
+			/* DMAC(ss,su,uu) - 0001 0101 10s1 FsQQ */
+			break;
+		case 0xc :
+			/* MPY(su,uu) - 0001 0101 1100 FsQQ */
+			break;
+		case 0xe :
+			/* MAC(su,uu) - 0001 0101 1110 FsQQ */
+			DecodesTable(BITS(op, 0x0004), A);
+			DecodeQQFTableSp(BITS(op, 0x0003), BITS(op, 0x0008), S2, S1, D); /* Special QQF */
+			sprintf(buffer, "mac(%s)   %s,%s,%s", A, S1, S2, D);
+			retSize = 1;
+			break;
+		}
+	} else if ((BITS(op, 0x0f00) == 0x6)) {
+	} else if ((BITS(op, 0x0f00) == 0x7)) {
+	} else if ((BITS(op, 0x0800) == 0x1)) {
+		if (BITS(op, 0x0600)) {
+			if (!BITS(op, 0x0100)) {
+				/* ANDI - 0001 1EE0 iiii iiii */
+				DecodeEETable(BITS(op, 0x0600), D);
+				sprintf(buffer, "and(i)    #%02x,%s", BITS(op, 0x00ff), D);
+				retSize = 1;
+			} else {
 				/* ORI - 0001 1EE1 iiii iiii */
 			}
-		}
-		else
-		{
-			if (!BITS(op,0x0020))
-			{
+		} else {
+			if (!BITS(op, 0x0020)) {
 				/* MOVE(S) - 0001 100W HH0a aaaa */
-			}
-			else
-			{
-				char fullAddy[8] ;									/* Convert Short Absolute Address to full 16-bit */
+			} else {
+				char fullAddy[8]; /* Convert Short Absolute Address to full 16-bit */
 
 				/* MOVE(P) - 0001 100W HH1p pppp */
-				DecodeHHTable(BITS(op,0x00c0), SD) ;
+				DecodeHHTable(BITS(op, 0x00c0), SD);
 
-				AssembleAddressFromIOShortAddress(BITS(op,0x001f), fullAddy) ;
+				AssembleAddressFromIOShortAddress(BITS(op, 0x001f), fullAddy);
 
-				sprintf(A, "%02x (%s)", BITS(op,0x001f), fullAddy) ;
-				AssembleArgumentsFromWTable(BITS(op,0x0100), args, 'X', SD, A) ;
-				sprintf(buffer, "move(p)   %s", args) ;
-				retSize = 1 ;
+				sprintf(A, "%02x (%s)", BITS(op, 0x001f), fullAddy);
+				AssembleArgumentsFromWTable(BITS(op, 0x0100), args, 'X', SD, A);
+				sprintf(buffer, "move(p)   %s", args);
+				retSize = 1;
 			}
 		}
-	}
-	else if ((BITS(op,0x0c00) == 0x0))
-	{
+	} else if ((BITS(op, 0x0c00) == 0x0)) {
 		/* T.cc - 0001 00cc ccTT Fh0h */
-		DecodeccccTable(BITS(op,0x03c0), M) ;
-		Rnum = DecodeRRTable(BITS(op,0x0030)) ;
-		Decodeh0hFTable(BITS(op,0x0007),BITS(op,0x0008), S1, D) ;
+		DecodeccccTable(BITS(op, 0x03c0), M);
+		Rnum = DecodeRRTable(BITS(op, 0x0030));
+		Decodeh0hFTable(BITS(op, 0x0007), BITS(op, 0x0008), S1, D);
 		if (S1[0] == D[0] && D[0] == 'A')
-			sprintf(buffer, "t.%s  %s,%s", M, S1, D) ;
+			sprintf(buffer, "t.%s  %s,%s", M, S1, D);
 		else
-			sprintf(buffer, "t.%s  %s,%s  R0,R%d", M, S1, D, Rnum) ;
+			sprintf(buffer, "t.%s  %s,%s  R0,R%d", M, S1, D, Rnum);
 		/* !! Might not be right - gotta' double-check !! */
-		retSize = 1 ;
+		retSize = 1;
 	}
 
-	return retSize ;
+	return retSize;
 }
 
-
-unsigned DecodeMisfitOpcode(char *buffer, UINT16 op, unsigned pc)
+unsigned DecodeMisfitOpcode(char* buffer, UINT16 op, unsigned pc)
 {
-	unsigned retSize = 0 ;
+	unsigned retSize = 0;
 
-	char S1[32] ;
-	char D1[32] ;
-	char SD[32] ;
-	char M[32] ;
-	char ea[32] ;
-	char args[80] ;
-	int Rnum ;
+	char S1[32];
+	char D1[32];
+	char SD[32];
+	char M[32];
+	char ea[32];
+	char args[80];
+	int Rnum;
 
-	if (BITS(op,0x1000)== 0x0)
-	{
-		switch(BITS(op,0x0c00))
-		{
-			/* MOVE(I) - 0010 00DD BBBB BBBB */
-			case 0x0:
-				DecodeDDTable(BITS(op,0x0300), D1) ;
-				sprintf(buffer, "move(i)   #%02x,%s", BITS(op,0x00ff), D1) ;
-				retSize = 1 ;
-				break ;
+	if (BITS(op, 0x1000) == 0x0) {
+		switch (BITS(op, 0x0c00)) {
+		/* MOVE(I) - 0010 00DD BBBB BBBB */
+		case 0x0 :
+			DecodeDDTable(BITS(op, 0x0300), D1);
+			sprintf(buffer, "move(i)   #%02x,%s", BITS(op, 0x00ff), D1);
+			retSize = 1;
+			break;
 
-			/* TFR(3) - 0010 01mW RRDD FHHH */
-			case 0x1:
-				break ;
+		/* TFR(3) - 0010 01mW RRDD FHHH */
+		case 0x1 :
+			break;
 
-			/* MOVE(C) - 0010 10dd dddD DDDD */
-			case 0x2:
-				DecodeDDDDDTable(BITS(op,0x03e0), S1) ;
-				DecodeDDDDDTable(BITS(op,0x001f), D1) ;
-				sprintf(buffer, "move(c)   %s,%s", S1, D1) ;
-				retSize = 1 ;
-				break ;
+		/* MOVE(C) - 0010 10dd dddD DDDD */
+		case 0x2 :
+			DecodeDDDDDTable(BITS(op, 0x03e0), S1);
+			DecodeDDDDDTable(BITS(op, 0x001f), D1);
+			sprintf(buffer, "move(c)   %s,%s", S1, D1);
+			retSize = 1;
+			break;
 
-			/* B.cc - 0010 11cc ccee eeee */
-			case 0x3:
-				DecodeccccTable(BITS(op,0x3c0), M) ;
-				AssembleAddressFrom6BitSignedRelativeShortAddress(BITS(op,0x003f), ea) ;
-				sprintf(buffer, "b.%s  %s (%02x)", M, ea, BITS(op,0x003f)) ;
-				retSize = 1 ;
-				break ;
+		/* B.cc - 0010 11cc ccee eeee */
+		case 0x3 :
+			DecodeccccTable(BITS(op, 0x3c0), M);
+			AssembleAddressFrom6BitSignedRelativeShortAddress(BITS(op, 0x003f), ea);
+			sprintf(buffer, "b.%s  %s (%02x)", M, ea, BITS(op, 0x003f));
+			retSize = 1;
+			break;
 		}
-	}
-	else
-	{
-		if (BITS(op,0x0010) == 0x0)
-		{
+	} else {
+		if (BITS(op, 0x0010) == 0x0) {
 			/* MOVE(C) - 0011 1WDD DDD0 MMRR */
-			DecodeDDDDDTable(BITS(op,0x03e0), SD) ;
-			Rnum = DecodeRRTable(BITS(op,0x0003)) ;
-			AssembleeaFromMMTable(BITS(op,0x000c), Rnum, ea) ;
-			AssembleArgumentsFromWTable(BITS(op,0x0400), args, 'X', SD, ea) ;
-			sprintf(buffer, "move(c)   %s", args) ;
-			retSize = 1 ;
-		}
-		else
-		{
-			if (BITS(op,0x0004) == 0x0)
-			{
+			DecodeDDDDDTable(BITS(op, 0x03e0), SD);
+			Rnum = DecodeRRTable(BITS(op, 0x0003));
+			AssembleeaFromMMTable(BITS(op, 0x000c), Rnum, ea);
+			AssembleArgumentsFromWTable(BITS(op, 0x0400), args, 'X', SD, ea);
+			sprintf(buffer, "move(c)   %s", args);
+			retSize = 1;
+		} else {
+			if (BITS(op, 0x0004) == 0x0) {
 				/* MOVE(C) - 0011 1WDD DDD1 q0RR */
-			}
-			else
-			{
-				switch(BITS(op,0x0006))
-				{
-					/* MOVE(C) - 0011 1WDD DDD1 t10- xxxx xxxx xxxx xxxx */
-					case 0x2:
-						DecodeDDDDDTable(BITS(op,0x03e0), SD) ;
-						AssembleeaFromtTable(BITS(op,0x0008), ROPCODE(pc+2), ea) ;
-						/* !!! I'm pretty sure this is  in the right order - same issue as the WTables !!! */
-						if (BITS(op,0x0400))												/* fixed - 02/03/05 */
-							sprintf(args, "%s,%s", ea, SD) ;
-						else
-							sprintf(args, "%s,%s", SD, ea) ;
-						sprintf(buffer, "move(c)   %s", args) ;
-						retSize = 2 ;
-						break ;
+			} else {
+				switch (BITS(op, 0x0006)) {
+				/* MOVE(C) - 0011 1WDD DDD1 t10- xxxx xxxx xxxx xxxx */
+				case 0x2 :
+					DecodeDDDDDTable(BITS(op, 0x03e0), SD);
+					AssembleeaFromtTable(BITS(op, 0x0008), ROPCODE(pc + 2), ea);
+					/* !!! I'm pretty sure this is  in the right order - same issue as the WTables !!! */
+					if (BITS(op, 0x0400)) /* fixed - 02/03/05 */
+						sprintf(args, "%s,%s", ea, SD);
+					else
+						sprintf(args, "%s,%s", SD, ea);
+					sprintf(buffer, "move(c)   %s", args);
+					retSize = 2;
+					break;
 
-					/* MOVE(C) - 0011 1WDD DDD1 Z11- */
-					case 0x3:
-						break ;
+				/* MOVE(C) - 0011 1WDD DDD1 Z11- */
+				case 0x3 :
+					break;
 				}
 			}
 		}
 	}
 
-	return retSize ;
+	return retSize;
 }
 
-
-static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc)
+static unsigned DecodeSpecialOpcode(char* buffer, UINT16 op, unsigned pc)
 {
-	unsigned retSize = 0 ;
+	unsigned retSize = 0;
 
-	char S1[32] ;
-	char SD[32] ;
-	char M[32] ;
-	char args[80] ;
-	char ea[32] ;
-	int Rnum ;
+	char S1[32];
+	char SD[32];
+	char M[32];
+	char args[80];
+	char ea[32];
+	int Rnum;
 
-	if (BITS(op,0x0ff0) == 0x0)
-	{
-		switch (BITS(op,0x000f))
-		{
-			/* NOP - 0000 0000 0000 0000 */
-			case 0x0:
-				sprintf(buffer, "nop") ;
-				retSize = 1 ;
-				break ;
+	if (BITS(op, 0x0ff0) == 0x0) {
+		switch (BITS(op, 0x000f)) {
+		/* NOP - 0000 0000 0000 0000 */
+		case 0x0 :
+			sprintf(buffer, "nop");
+			retSize = 1;
+			break;
 
-			/* Debug - 0000 0000 0000 0001 */
-			case 0x1:
-				break ;
+		/* Debug - 0000 0000 0000 0001 */
+		case 0x1 :
+			break;
 
-			/* DO FOREVER - 0000 0000 0000 0010 xxxx xxxx xxxx xxxx */
-			case 0x2:
-				break ;
+		/* DO FOREVER - 0000 0000 0000 0010 xxxx xxxx xxxx xxxx */
+		case 0x2 :
+			break;
 
-			/* chkaau - 0000 0000 0000 0100 */
-			case 0x4:
-				break ;
+		/* chkaau - 0000 0000 0000 0100 */
+		case 0x4 :
+			break;
 
-			/* SWI - 0000 0000 0000 0101 */
-			case 0x5:
-				break ;
+		/* SWI - 0000 0000 0000 0101 */
+		case 0x5 :
+			break;
 
-			/* RTS - 0000 0000 0000 0110 */
-			case 0x6:
-				sprintf(buffer, "rts") ;
-				retSize = 1 ;
-				break ;
+		/* RTS - 0000 0000 0000 0110 */
+		case 0x6 :
+			sprintf(buffer, "rts");
+			retSize = 1;
+			break;
 
-			/* RTI - 0000 0000 0000 0111 */
-			case 0x7:
-				break ;
+		/* RTI - 0000 0000 0000 0111 */
+		case 0x7 :
+			break;
 
-			/* RESET - 0000 0000 0000 1000 */
-			case 0x8:
-				break ;
+		/* RESET - 0000 0000 0000 1000 */
+		case 0x8 :
+			break;
 
-			/* Enddo - 0000 0000 0000 1001 */
-			case 0x9:
-				break ;
+		/* Enddo - 0000 0000 0000 1001 */
+		case 0x9 :
+			break;
 
-			/* STOP - 0000 0000 0000 1010 */
-			case 0xa:
-				break ;
+		/* STOP - 0000 0000 0000 1010 */
+		case 0xa :
+			break;
 
-			/* WAIT - 0000 0000 0000 1011 */
-			case 0xb:
-				break ;
+		/* WAIT - 0000 0000 0000 1011 */
+		case 0xb :
+			break;
 
-			/* ILLEGAL - 0000 0000 0000 1111 */
-			case 0xf:
-				break ;
+		/* ILLEGAL - 0000 0000 0000 1111 */
+		case 0xf :
+			break;
 
 		}
-	}
-	else if (BITS(op,0x0f00) == 0x0)
-	{
-		switch(BITS(op,0x00e0))
-		{
-			case 0x2:
-				/* DEBUG.cc - 0000 0000 0101 cccc */
-				break ;
+	} else if (BITS(op, 0x0f00) == 0x0) {
+		switch (BITS(op, 0x00e0)) {
+		case 0x2 :
+			/* DEBUG.cc - 0000 0000 0101 cccc */
+			break;
 
-			case 0x6:
-				/* DO - 0000 0000 110- --RR xxxx xxxx xxxx xxxx */
-				break ;
+		case 0x6 :
+			/* DO - 0000 0000 110- --RR xxxx xxxx xxxx xxxx */
+			break;
 
-			case 0x7:
-				/* REP - 0000 0000 111- --RR */
-				break ;
+		case 0x7 :
+			/* REP - 0000 0000 111- --RR */
+			break;
 		}
-	}
-	else if (BITS(op,0x0f00) == 0x1)
-	{
-		if (BITS(op,0x00f0) == 0x1)
-		{
+	} else if (BITS(op, 0x0f00) == 0x1) {
+		if (BITS(op, 0x00f0) == 0x1) {
 			/* BRK.cc - 0000 0001 0001 cccc */
-		}
-		else if (BITS(op,0x00f0) == 0x2)
-		{
-			switch(BITS(op,0x000c))								/* Consolidation can happen here */
-			{
-				/* JSR - 0000 0001 0010 00RR */
-				case 0x0:
-					break ;
+		} else if (BITS(op, 0x00f0) == 0x2) {
+			switch (BITS(op, 0x000c)) { /* Consolidation can happen here */
+			/* JSR - 0000 0001 0010 00RR */
+			case 0x0 :
+				break;
 
-				/* JMP - 0000 0001 0010 01RR */
-				case 0x1:
-					break ;
+			/* JMP - 0000 0001 0010 01RR */
+			case 0x1 :
+				break;
 
-				/* BSR - 0000 0001 0010 10RR */
-				case 0x2:
-					break ;
+			/* BSR - 0000 0001 0010 10RR */
+			case 0x2 :
+				break;
 
-				/* BRA - 0000 0001 0010 11RR */
-				case 0x3:
-					break ;
+			/* BRA - 0000 0001 0010 11RR */
+			case 0x3 :
+				break;
 			}
-		}
-		else if (BITS(op,0x00f0) == 0x3)
-		{
-			switch(BITS(op,0x000c))
-			{
-				/* JSR - 0000 0001 0011 00-- xxxx xxxx xxxx xxxx */
-				case 0x0:
-					break ;
+		} else if (BITS(op, 0x00f0) == 0x3) {
+			switch (BITS(op, 0x000c)) {
+			/* JSR - 0000 0001 0011 00-- xxxx xxxx xxxx xxxx */
+			case 0x0 :
+				break;
 
-				/* JMP - 0000 0001 0011 01-- xxxx xxxx xxxx xxxx */
-				case 0x1:
-					sprintf(buffer, "jmp       %04x", ROPCODE(pc+2)) ;
-					retSize = 2 ;
-					break ;
+			/* JMP - 0000 0001 0011 01-- xxxx xxxx xxxx xxxx */
+			case 0x1 :
+				sprintf(buffer, "jmp       %04x", ROPCODE(pc + 2));
+				retSize = 2;
+				break;
 
-				/* BSR - 0000 0001 0011 10-- xxxx xxxx xxxx xxxx */
-				case 0x2:
-					sprintf(buffer, "bsr       %d (0x%04x)", ROPCODE(pc+2), ROPCODE(pc+2)) ;
-					retSize = 2 ;
-					break ;
+			/* BSR - 0000 0001 0011 10-- xxxx xxxx xxxx xxxx */
+			case 0x2 :
+				sprintf(buffer, "bsr       %d (0x%04x)", ROPCODE(pc + 2), ROPCODE(pc + 2));
+				retSize = 2;
+				break;
 
-				/* BRA - 0000 0001 0011 11-- xxxx xxxx xxxx xxxx */
-				case 0x3:
-					break ;
+			/* BRA - 0000 0001 0011 11-- xxxx xxxx xxxx xxxx */
+			case 0x3 :
+				break;
 			}
-		}
-		else if (BITS(op,0x00f0) == 0x5)
-		{
+		} else if (BITS(op, 0x00f0) == 0x5) {
 			/*
 			 * REP.cc - 0000 0001 0101 cccc
 			 * !!! Should I decode the next instruction and put it here ???  probably...
 			 */
-		}
-		else if (BITS(op,0x0080) == 0x1)
-		{
+		} else if (BITS(op, 0x0080) == 0x1) {
 			/* LEA - 0000 0001 10TT MMRR - 0000 0001 11NN MMRR */
 		}
-	}
-	else if (BITS(op,0x0e00) == 0x1)
-	{
+	} else if (BITS(op, 0x0e00) == 0x1) {
 
-		if (BITS(op,0x0020) == 0x0)
-		{
+		if (BITS(op, 0x0020) == 0x0) {
 			/* MOVE(M) - 0000 001W RR0M MHHH */
-			Rnum = DecodeRRTable(BITS(op,0x00c0)) ;
-			DecodeHHHTable(BITS(op,0x0007), SD) ;
-			AssembleeaFromMMTable(BITS(op,0x0018), Rnum, ea) ;
-			AssembleArgumentsFromWTable(BITS(op,0x0100), args, 'P', SD, ea) ;
-			sprintf(buffer, "move(m)   %s", args) ;
+			Rnum = DecodeRRTable(BITS(op, 0x00c0));
+			DecodeHHHTable(BITS(op, 0x0007), SD);
+			AssembleeaFromMMTable(BITS(op, 0x0018), Rnum, ea);
+			AssembleArgumentsFromWTable(BITS(op, 0x0100), args, 'P', SD, ea);
+			sprintf(buffer, "move(m)   %s", args);
 			/* !!! The docs list the read/write order backwards for all move(m)'s - crackbabies ??? */
-			retSize = 1 ;
-		}
-		else
-		{
+			retSize = 1;
+		} else {
 			/* MOVE(M) - 0000 001W RR11 mmRR */
 		}
-	}
-	else if (BITS(op,0x0f00) == 0x4)
-	{
-		if (BITS(op,0x0020) == 0x0)
-		{
+	} else if (BITS(op, 0x0f00) == 0x4) {
+		if (BITS(op, 0x0020) == 0x0) {
 			/* DO - 0000 0100 000D DDDD xxxx xxxx xxxx xxxx */
-			DecodeDDDDDTable(BITS(op,0x001f), S1) ;
-			sprintf(buffer, "do        %s,%04x", S1, ROPCODE(pc+2)) ;
-			retSize = 2 ;
-		}
-		else
-		{
+			DecodeDDDDDTable(BITS(op, 0x001f), S1);
+			sprintf(buffer, "do        %s,%04x", S1, ROPCODE(pc + 2));
+			retSize = 2;
+		} else {
 			/* REP - 0000 0100 001D DDDD */
 		}
-	}
-	else if (BITS(op,0x0f00) == 0x5)
-	{
-		UINT8 B ;
-		UINT16 op2 = ROPCODE(pc+2) ;
+	} else if (BITS(op, 0x0f00) == 0x5) {
+		UINT8 B;
+		UINT16 op2 = ROPCODE(pc + 2);
 
-		if (BITS(op2,0xfe20) == 0x02)
-		{
+		if (BITS(op2, 0xfe20) == 0x02) {
 			/* MOVE(M) - 0000 0101 BBBB BBBB | 0000 001W --0- -HHH */
-			B = BITS(op,0x00ff) ;
-			DecodeHHHTable(BITS(op2,0x0007), SD) ;
-			AssembleRegFromWTable(BITS(op2,0x0100), args, 'P', SD, B) ;
-			sprintf(buffer, "move(m)   %s", args) ;
+			B = BITS(op, 0x00ff);
+			DecodeHHHTable(BITS(op2, 0x0007), SD);
+			AssembleRegFromWTable(BITS(op2, 0x0100), args, 'P', SD, B);
+			sprintf(buffer, "move(m)   %s", args);
 			/* !!! The docs list the read/write order backwards for all move(m)'s - crackbabies ??? */
-			retSize = 2 ;
-		}
-		else if (BITS(op2,0xf810) == 0x0e)
-		{
+			retSize = 2;
+		} else if (BITS(op2, 0xf810) == 0x0e) {
 			/* MOVE(C) - 0000 0101 BBBB BBBB | 0011 1WDD DDD0 */
-		}
-		else if (BITS(op2,0x00ff) == 0x11)
-		{
+		} else if (BITS(op2, 0x00ff) == 0x11) {
 			/* MOVE - 0000 0101 BBBB BBBB | ---- HHHW 0001 0001 */
 		}
-	}
-	else if (BITS(op,0x0f00) == 0x6)
-	{
-		switch(BITS(op,0x0030))
-		{
-			case 0x0:
-				/* JS.cc - 0000 0110 RR00 cccc */
-				break ;
+	} else if (BITS(op, 0x0f00) == 0x6) {
+		switch (BITS(op, 0x0030)) {
+		case 0x0 :
+			/* JS.cc - 0000 0110 RR00 cccc */
+			break;
 
-			case 0x1:
-				/* JS.cc - 0000 0110 --01 cccc xxxx xxxx xxxx xxxx */
-				break ;
+		case 0x1 :
+			/* JS.cc - 0000 0110 --01 cccc xxxx xxxx xxxx xxxx */
+			break;
 
-			case 0x2:
-				/* J.cc - 0000 0110 RR10 cccc */
-				break ;
+		case 0x2 :
+			/* J.cc - 0000 0110 RR10 cccc */
+			break;
 
-			case 0x3:
-				/* J.cc - 0000 0110 --11 cccc xxxx xxxx xxxx xxxx */
-				break ;
+		case 0x3 :
+			/* J.cc - 0000 0110 --11 cccc xxxx xxxx xxxx xxxx */
+			break;
 		}
-	}
-	else if (BITS(op,0x0f00) == 0x7)
-	{
-		switch(BITS(op,0x0030))
-		{
-			case 0x0:
-				/* BS.cc - 0000 0111 RR00 cccc */
-				break ;
+	} else if (BITS(op, 0x0f00) == 0x7) {
+		switch (BITS(op, 0x0030)) {
+		case 0x0 :
+			/* BS.cc - 0000 0111 RR00 cccc */
+			break;
 
-			case 0x1:
-				/* BS.cc - 0000 0111 --01 cccc xxxx xxxx xxxx xxxx */
-				DecodeccccTable(BITS(op,0x000f), M) ;
-				sprintf(buffer, "bs.%s %d (0x%04x)", M, (INT16)ROPCODE(pc+2), ROPCODE(pc+2)) ;
-				retSize = 2 ;
-				break ;
+		case 0x1 :
+			/* BS.cc - 0000 0111 --01 cccc xxxx xxxx xxxx xxxx */
+			DecodeccccTable(BITS(op, 0x000f), M);
+			sprintf(buffer, "bs.%s %d (0x%04x)", M, (INT16)ROPCODE(pc + 2), ROPCODE(pc + 2));
+			retSize = 2;
+			break;
 
-			case 0x2:
-				/* B.cc - 0000 0111 RR10 cccc */
-				break ;
+		case 0x2 :
+			/* B.cc - 0000 0111 RR10 cccc */
+			break;
 
-			case 0x3:
-				/* B.cc - 0000 0111 --11 cccc xxxx xxxx xxxx xxxx */
-				DecodeccccTable(BITS(op,0x000f), M) ;
-				sprintf(buffer, "b.%s  %04x (%d)", M, ROPCODE(pc+2), ROPCODE(pc+2)) ;
-				retSize = 2 ;
-				break ;
+		case 0x3 :
+			/* B.cc - 0000 0111 --11 cccc xxxx xxxx xxxx xxxx */
+			DecodeccccTable(BITS(op, 0x000f), M);
+			sprintf(buffer, "b.%s  %04x (%d)", M, ROPCODE(pc + 2), ROPCODE(pc + 2));
+			retSize = 2;
+			break;
 		}
-	}
-	else if (BITS(op,0x0800))
-	{
-		switch (BITS(op,0x0700))
+	} else if (BITS(op, 0x0800)) {
+		switch (BITS(op, 0x0700)) {
+		/* JSR - 0000 1010 AAAA AAAA */
+		case 0x2 :
+			break;
+
+		/* BRA - 0000 1011 aaaa aaaa */
+		case 0x3 :
+			sprintf(buffer, "bra       %d (0x%02x)", (INT8)BITS(op, 0x00ff), BITS(op, 0x00ff));
+			retSize = 1;
+			break;
+
+		/* MOVE(P) - 0000 110W RRmp pppp */
+		case 0x4 : case 0x5 :
 		{
-			/* JSR - 0000 1010 AAAA AAAA */
-			case 0x2:
-				break ;
+			char fullAddy[8]; /* Convert Short Absolute Address to full 16-bit */
+			Rnum = DecodeRRTable(BITS(op, 0x00c0));
+			AssembleeaFrommTable(BITS(op, 0x0020), Rnum, ea);
 
-			/* BRA - 0000 1011 aaaa aaaa */
-			case 0x3:
-				sprintf(buffer, "bra       %d (0x%02x)", (INT8)BITS(op,0x00ff), BITS(op,0x00ff)) ;
-				retSize = 1 ;
-				break ;
+			AssembleAddressFromIOShortAddress(BITS(op, 0x001f), fullAddy);
 
-			/* MOVE(P) - 0000 110W RRmp pppp */
-			case 0x4: case 0x5:
-			{
-				char fullAddy[8] ;									/* Convert Short Absolute Address to full 16-bit */
-				Rnum = DecodeRRTable(BITS(op,0x00c0)) ;
-				AssembleeaFrommTable(BITS(op,0x0020), Rnum, ea) ;
+			sprintf(SD, "X:%02x (%s)", BITS(op, 0x001f), fullAddy);
 
-				AssembleAddressFromIOShortAddress(BITS(op,0x001f), fullAddy) ;
+			/* !! order (pretty sure pp is S/D in the docs) !! */
+			AssembleArgumentsFromWTable(BITS(op, 0x0100), args, 'X', SD, ea);
+			sprintf(buffer, "move(p)   %s", args);
+			retSize = 1;
+			break;
+		}
 
-				sprintf(SD, "X:%02x (%s)", BITS(op,0x001f), fullAddy) ;
+		/* DO - 0000 1110 iiii iiii xxxx xxxx xxxx xxxx */
+		case 0x6 :
+			sprintf(buffer, "do        #%02x,%04x", BITS(op, 0x00ff), ROPCODE(pc + 2));
+			retSize = 2;
+			break;
 
-				/* !! order (pretty sure pp is S/D in the docs) !! */
-				AssembleArgumentsFromWTable(BITS(op,0x0100), args, 'X', SD, ea) ;
-				sprintf(buffer, "move(p)   %s", args) ;
-				retSize = 1 ;
-				break ;
-			}
-
-			/* DO - 0000 1110 iiii iiii xxxx xxxx xxxx xxxx */
-			case 0x6:
-				sprintf(buffer, "do        #%02x,%04x", BITS(op,0x00ff), ROPCODE(pc+2)) ;
-				retSize = 2 ;
-				break ;
-
-			/* REP - 0000 1111 iiii iiii */
-			case 0x7:
-				sprintf(buffer, "rep       #%02x", BITS(op,0x00ff)) ;
-				retSize = 1 ;
-				break ;
+		/* REP - 0000 1111 iiii iiii */
+		case 0x7 :
+			sprintf(buffer, "rep       #%02x", BITS(op, 0x00ff));
+			retSize = 1;
+			break;
 		}
 	}
 
-	return retSize ;
+	return retSize;
 }
 
-
-
-
-
-static void AppendXMDM(char *buffer, UINT16 op)
+static void AppendXMDM(char* buffer, UINT16 op)
 {
-	int Rnum ;
-	char SD[32] ;
-	char ea[32] ;
-	char args[80] ;
+	int Rnum;
+	char SD[32];
+	char ea[32];
+	char args[80];
 
 	/* 1mRR HHHW */
-	Rnum = DecodeRRTable(BITS(op,0x3000)) ;
-	DecodeHHHTable(BITS(op,0x0e00), SD) ;
-	AssembleeaFrommTable(BITS(op,0x4000), Rnum, ea) ;
-	AssembleArgumentsFromWTable(BITS(op,0x0100), args, 'X', SD, ea) ;
+	Rnum = DecodeRRTable(BITS(op, 0x3000));
+	DecodeHHHTable(BITS(op, 0x0e00), SD);
+	AssembleeaFrommTable(BITS(op, 0x4000), Rnum, ea);
+	AssembleArgumentsFromWTable(BITS(op, 0x0100), args, 'X', SD, ea);
 
-	strcat(buffer, "  ")  ;
-	strcat(buffer, args) ;
+	strcat(buffer, "  ");
+	strcat(buffer, args);
 }
 
 /**
  * !!! NOT FULLY IMPLEMENTED !!!
  */
-static void AppendXMDMSpecial(char *buffer, UINT16 op, char *working)
+static void AppendXMDMSpecial(char* buffer, UINT16 op, char* working)
 {
 	/*
 	 * This is actually a little tricky 'cuz X:(F1) comes from the 'Data ALU' operation...
@@ -1089,616 +903,572 @@ static void AppendXMDMSpecial(char *buffer, UINT16 op, char *working)
 	 *    my question is : when is there .not. a Data ALU operation ??
 	 */
 
-	char SD[32] ;
-	char args[80] ;
-	char dest[32] ;
+	char SD[32];
+	char args[80];
+	char dest[32];
 
 	if (working[0] == 'B')
-		sprintf(dest, "(A1)") ;
+		sprintf(dest, "(A1)");
 	else if (working[0] == 'A')
-		sprintf(dest, "(B1)") ;
+		sprintf(dest, "(B1)");
 	else
-		sprintf(dest, "(wtf)") ;
+		sprintf(dest, "(wtf)");
 
-	DecodeHHHTable(BITS(op,0x0e00), SD) ;
-	AssembleArgumentsFromWTable(BITS(op,0x0100), args, 'X', SD, dest) ;
+	DecodeHHHTable(BITS(op, 0x0e00), SD);
+	AssembleArgumentsFromWTable(BITS(op, 0x0100), args, 'X', SD, dest);
 
-	strcat(buffer, "  ") ;
-	strcat(buffer, args) ;
+	strcat(buffer, "  ");
+	strcat(buffer, args);
 }
 
-static void AppendARU(char *buffer, UINT16 op)
+static void AppendARU(char* buffer, UINT16 op)
 {
-	char ea[32] ;
-	int rr = DecodeRRTable(BITS(op,0x0300)) ;
+	char ea[32];
+	int rr = DecodeRRTable(BITS(op, 0x0300));
 
-	AssembleeaFromzTable(BITS(op,0x0400), rr, ea) ;
+	AssembleeaFromzTable(BITS(op, 0x0400), rr, ea);
 
-	strcat(buffer, ea) ;
+	strcat(buffer, ea);
 }
 
-static void AppendRRDM(char *buffer, UINT16 op, char *working)
+static void AppendRRDM(char* buffer, UINT16 op, char* working)
 {
-	char S[32], D[32] ;
-	char final[128] ;
+	char S[32], D[32];
+	char final[128];
 
-	DecodeIIIITable(BITS(op,0x0f00), S, D) ;
+	DecodeIIIITable(BITS(op, 0x0f00), S, D);
 
-	if (D[0] == '^')
-	{
+	if (D[0] == '^') {
 		if (working[0] == 'B')
-			sprintf(D, "A") ;
+			sprintf(D, "A");
 		else if (working[0] == 'A')
-			sprintf(D, "B") ;
+			sprintf(D, "B");
 		else
-			sprintf(D, "(wtf)") ;
+			sprintf(D, "(wtf)");
 	}
 
-	if (S[0] == 'F')
-	{
-		sprintf(S, "%s", working) ;
+	if (S[0] == 'F') {
+		sprintf(S, "%s", working);
 	}
 
-	sprintf(final, "%s,%s", S, D) ;
+	sprintf(final, "%s,%s", S, D);
 
-	strcat(buffer, "  ") ;
-	strcat(buffer, final) ;
+	strcat(buffer, "  ");
+	strcat(buffer, final);
 }
 
-static void AppendDXMDR(char *buffer, UINT16 op)
+static void AppendDXMDR(char* buffer, UINT16 op)
 {
-	char D1[32] ;
-	char D2[32] ;
-	char ea1[32] ;
-	char ea2[32] ;
-	int Rnum ;
+	char D1[32];
+	char D2[32];
+	char ea1[32];
+	char ea2[32];
+	int Rnum;
 
-	char temp[128] ;
+	char temp[128];
 
 	/* 011m mKKK -rr- */
-	Rnum = BITS(op,0x0060) ;
-	DecodeKKKTable(BITS(op,0x0700), D1, D2) ;
-	AssembleeaFrommmTable(BITS(op,0x1800), Rnum, 3, ea1, ea2) ;
+	Rnum = BITS(op, 0x0060);
+	DecodeKKKTable(BITS(op, 0x0700), D1, D2);
+	AssembleeaFrommmTable(BITS(op, 0x1800), Rnum, 3, ea1, ea2);
 
-	sprintf(temp, "  X:%s,%s X:%s,%s", ea1, D1, ea2, D2) ;
-	strcat(buffer, temp) ;
+	sprintf(temp, "  X:%s,%s X:%s,%s", ea1, D1, ea2, D2);
+	strcat(buffer, temp);
 }
-
-
 
 static int DecodeBBBTable(UINT16 BBB)
 {
-	switch(BBB)
-	{
-		case 0x4: return BBB_UPPER  ; break ;
-		case 0x2: return BBB_MIDDLE ; break ;
-		case 0x1: return BBB_LOWER  ; break ;
+	switch (BBB) {
+	case 0x4 : return BBB_UPPER; break;
+	case 0x2 : return BBB_MIDDLE; break;
+	case 0x1 : return BBB_LOWER; break;
 	}
 
-	return BBB_LOWER ;                          /* Not really safe... */
+	return BBB_LOWER; /* Not really safe... */
 }
 
-static void DecodeccccTable(UINT16 cccc, char *mnemonic)
+static void DecodeccccTable(UINT16 cccc, char* mnemonic)
 {
-	switch (cccc)
-	{
-		case 0x0: sprintf(mnemonic, "cc(hs)") ; break ;
-		case 0x1: sprintf(mnemonic, "ge    ") ; break ;
-		case 0x2: sprintf(mnemonic, "ne    ") ; break ;
-		case 0x3: sprintf(mnemonic, "pl    ") ; break ;
-		case 0x4: sprintf(mnemonic, "nn    ") ; break ;
-		case 0x5: sprintf(mnemonic, "ec    ") ; break ;
-		case 0x6: sprintf(mnemonic, "lc    ") ; break ;
-		case 0x7: sprintf(mnemonic, "gt    ") ; break ;
-		case 0x8: sprintf(mnemonic, "cs(lo)") ; break ;
-		case 0x9: sprintf(mnemonic, "lt    ") ; break ;
-		case 0xa: sprintf(mnemonic, "eq    ") ; break ;
-		case 0xb: sprintf(mnemonic, "mi    ") ; break ;
-		case 0xc: sprintf(mnemonic, "nr    ") ; break ;
-		case 0xd: sprintf(mnemonic, "es    ") ; break ;
-		case 0xe: sprintf(mnemonic, "ls    ") ; break ;
-		case 0xf: sprintf(mnemonic, "le    ") ; break ;
+	switch (cccc) {
+	case 0x0 : sprintf(mnemonic, "cc(hs)"); break;
+	case 0x1 : sprintf(mnemonic, "ge    "); break;
+	case 0x2 : sprintf(mnemonic, "ne    "); break;
+	case 0x3 : sprintf(mnemonic, "pl    "); break;
+	case 0x4 : sprintf(mnemonic, "nn    "); break;
+	case 0x5 : sprintf(mnemonic, "ec    "); break;
+	case 0x6 : sprintf(mnemonic, "lc    "); break;
+	case 0x7 : sprintf(mnemonic, "gt    "); break;
+	case 0x8 : sprintf(mnemonic, "cs(lo)"); break;
+	case 0x9 : sprintf(mnemonic, "lt    "); break;
+	case 0xa : sprintf(mnemonic, "eq    "); break;
+	case 0xb : sprintf(mnemonic, "mi    "); break;
+	case 0xc : sprintf(mnemonic, "nr    "); break;
+	case 0xd : sprintf(mnemonic, "es    "); break;
+	case 0xe : sprintf(mnemonic, "ls    "); break;
+	case 0xf : sprintf(mnemonic, "le    "); break;
 	}
 }
 
-static void DecodeDDDDDTable(UINT16 DDDDD, char *SD)
+static void DecodeDDDDDTable(UINT16 DDDDD, char* SD)
 {
-	switch(DDDDD)
-	{
-		case 0x00: sprintf(SD, "X0") ;  break ;
-		case 0x01: sprintf(SD, "Y0") ;  break ;
-		case 0x02: sprintf(SD, "X1") ;  break ;
-		case 0x03: sprintf(SD, "Y1") ;  break ;
-		case 0x04: sprintf(SD, "A") ;   break ;
-		case 0x05: sprintf(SD, "B") ;   break ;
-		case 0x06: sprintf(SD, "A0") ;  break ;
-		case 0x07: sprintf(SD, "B0") ;  break ;
-		case 0x08: sprintf(SD, "LC") ;  break ;
-		case 0x09: sprintf(SD, "SR") ;  break ;
-		case 0x0a: sprintf(SD, "OMR") ; break ;
-		case 0x0b: sprintf(SD, "SP") ;  break ;
-		case 0x0c: sprintf(SD, "A1") ;  break ;
-		case 0x0d: sprintf(SD, "B1") ;  break ;
-		case 0x0e: sprintf(SD, "A2") ;  break ;
-		case 0x0f: sprintf(SD, "B2") ;  break ;
+	switch (DDDDD) {
+	case 0x00 : sprintf(SD, "X0"); break;
+	case 0x01 : sprintf(SD, "Y0"); break;
+	case 0x02 : sprintf(SD, "X1"); break;
+	case 0x03 : sprintf(SD, "Y1"); break;
+	case 0x04 : sprintf(SD, "A"); break;
+	case 0x05 : sprintf(SD, "B"); break;
+	case 0x06 : sprintf(SD, "A0"); break;
+	case 0x07 : sprintf(SD, "B0"); break;
+	case 0x08 : sprintf(SD, "LC"); break;
+	case 0x09 : sprintf(SD, "SR"); break;
+	case 0x0a : sprintf(SD, "OMR"); break;
+	case 0x0b : sprintf(SD, "SP"); break;
+	case 0x0c : sprintf(SD, "A1"); break;
+	case 0x0d : sprintf(SD, "B1"); break;
+	case 0x0e : sprintf(SD, "A2"); break;
+	case 0x0f : sprintf(SD, "B2"); break;
 
-		case 0x10: sprintf(SD, "R0") ;  break ;
-		case 0x11: sprintf(SD, "R1") ;  break ;
-		case 0x12: sprintf(SD, "R2") ;  break ;
-		case 0x13: sprintf(SD, "R3") ;  break ;
-		case 0x14: sprintf(SD, "M0") ;  break ;
-		case 0x15: sprintf(SD, "M1") ;  break ;
-		case 0x16: sprintf(SD, "M2") ;  break ;
-		case 0x17: sprintf(SD, "M3") ;  break ;
-		case 0x18: sprintf(SD, "SSH") ; break ;
-		case 0x19: sprintf(SD, "SSL") ; break ;
-		case 0x1a: sprintf(SD, "LA") ;  break ;
-		/* no 0x1b */
-		case 0x1c: sprintf(SD, "N0") ;  break ;
-		case 0x1d: sprintf(SD, "N1") ;  break ;
-		case 0x1e: sprintf(SD, "N2") ;  break ;
-		case 0x1f: sprintf(SD, "N3") ;  break ;
+	case 0x10 : sprintf(SD, "R0"); break;
+	case 0x11 : sprintf(SD, "R1"); break;
+	case 0x12 : sprintf(SD, "R2"); break;
+	case 0x13 : sprintf(SD, "R3"); break;
+	case 0x14 : sprintf(SD, "M0"); break;
+	case 0x15 : sprintf(SD, "M1"); break;
+	case 0x16 : sprintf(SD, "M2"); break;
+	case 0x17 : sprintf(SD, "M3"); break;
+	case 0x18 : sprintf(SD, "SSH"); break;
+	case 0x19 : sprintf(SD, "SSL"); break;
+	case 0x1a : sprintf(SD, "LA"); break;
+	/* no 0x1b */
+	case 0x1c : sprintf(SD, "N0"); break;
+	case 0x1d : sprintf(SD, "N1"); break;
+	case 0x1e : sprintf(SD, "N2"); break;
+	case 0x1f : sprintf(SD, "N3"); break;
 	}
 }
 
-static void DecodeDDTable(UINT16 DD, char *SD)
+static void DecodeDDTable(UINT16 DD, char* SD)
 {
-	switch (DD)
-	{
-		case 0x0: sprintf(SD, "X0") ; break ;
-		case 0x1: sprintf(SD, "Y0") ; break ;
-		case 0x2: sprintf(SD, "X1") ; break ;
-		case 0x3: sprintf(SD, "Y1") ; break ;
+	switch (DD) {
+	case 0x0 : sprintf(SD, "X0"); break;
+	case 0x1 : sprintf(SD, "Y0"); break;
+	case 0x2 : sprintf(SD, "X1"); break;
+	case 0x3 : sprintf(SD, "Y1"); break;
 	}
 }
 
-static void DecodeDDFTable(UINT16 DD, UINT16 F, char *S, char *D)
+static void DecodeDDFTable(UINT16 DD, UINT16 F, char* S, char* D)
 {
-	UINT16 switchVal = (DD << 1) | F ;
+	UINT16 switchVal = (DD << 1) | F;
 
-	switch (switchVal)
-	{
-		case 0x0: sprintf(S, "X0") ; sprintf(D, "A") ; break ;
-		case 0x1: sprintf(S, "X0") ; sprintf(D, "B") ; break ;
-		case 0x2: sprintf(S, "Y0") ; sprintf(D, "A") ; break ;
-		case 0x3: sprintf(S, "Y0") ; sprintf(D, "B") ; break ;
-		case 0x4: sprintf(S, "X1") ; sprintf(D, "A") ; break ;
-		case 0x5: sprintf(S, "X1") ; sprintf(D, "B") ; break ;
-		case 0x6: sprintf(S, "Y1") ; sprintf(D, "A") ; break ;
-		case 0x7: sprintf(S, "Y1") ; sprintf(D, "B") ; break ;
+	switch (switchVal) {
+	case 0x0 : sprintf(S, "X0"); sprintf(D, "A"); break;
+	case 0x1 : sprintf(S, "X0"); sprintf(D, "B"); break;
+	case 0x2 : sprintf(S, "Y0"); sprintf(D, "A"); break;
+	case 0x3 : sprintf(S, "Y0"); sprintf(D, "B"); break;
+	case 0x4 : sprintf(S, "X1"); sprintf(D, "A"); break;
+	case 0x5 : sprintf(S, "X1"); sprintf(D, "B"); break;
+	case 0x6 : sprintf(S, "Y1"); sprintf(D, "A"); break;
+	case 0x7 : sprintf(S, "Y1"); sprintf(D, "B"); break;
 	}
 }
 
-static void DecodeEETable(UINT16 EE, char *D)
+static void DecodeEETable(UINT16 EE, char* D)
 {
-	switch(EE)
-	{
-		case 0x1: sprintf(D, "MR") ;  break ;
-		case 0x3: sprintf(D, "CCR") ; break ;
-		case 0x2: sprintf(D, "OMR") ; break ;
+	switch (EE) {
+	case 0x1 : sprintf(D, "MR"); break;
+	case 0x3 : sprintf(D, "CCR"); break;
+	case 0x2 : sprintf(D, "OMR"); break;
 	}
 }
 
-static void DecodeFTable(UINT16 F, char *SD)
+static void DecodeFTable(UINT16 F, char* SD)
 {
-	switch(F)
-	{
-		case 0x0: sprintf(SD, "A") ; break ;
-		case 0x1: sprintf(SD, "B") ; break ;
+	switch (F) {
+	case 0x0 : sprintf(SD, "A"); break;
+	case 0x1 : sprintf(SD, "B"); break;
 	}
 }
 
-static void Decodeh0hFTable(UINT16 h0h, UINT16 F, char *S, char *D)
+static void Decodeh0hFTable(UINT16 h0h, UINT16 F, char* S, char* D)
 {
-	UINT16 switchVal = (h0h << 1) | F ;
+	UINT16 switchVal = (h0h << 1) | F;
 
-	switch (switchVal)
-	{
-		case 0x8: sprintf(S, "X0") ; sprintf(D, "A") ; break ;
-		case 0x9: sprintf(S, "X0") ; sprintf(D, "B") ; break ;
-		case 0xa: sprintf(S, "Y0") ; sprintf(D, "A") ; break ;
-		case 0xb: sprintf(S, "Y0") ; sprintf(D, "B") ; break ;
-		case 0x2: sprintf(S, "A")  ; sprintf(D, "A") ; break ;
-		case 0x1: sprintf(S, "A")  ; sprintf(D, "B") ; break ;
-		case 0x0: sprintf(S, "B")  ; sprintf(D, "A") ; break ;
-		case 0x3: sprintf(S, "B")  ; sprintf(D, "B") ; break ;
+	switch (switchVal) {
+	case 0x8 : sprintf(S, "X0"); sprintf(D, "A"); break;
+	case 0x9 : sprintf(S, "X0"); sprintf(D, "B"); break;
+	case 0xa : sprintf(S, "Y0"); sprintf(D, "A"); break;
+	case 0xb : sprintf(S, "Y0"); sprintf(D, "B"); break;
+	case 0x2 : sprintf(S, "A"); sprintf(D, "A"); break;
+	case 0x1 : sprintf(S, "A"); sprintf(D, "B"); break;
+	case 0x0 : sprintf(S, "B"); sprintf(D, "A"); break;
+	case 0x3 : sprintf(S, "B"); sprintf(D, "B"); break;
 	}
 }
 
-static void DecodeHHTable(UINT16 HH, char *SD)
+static void DecodeHHTable(UINT16 HH, char* SD)
 {
-	switch(HH)
-	{
-		case 0x0: sprintf(SD, "X0") ; break ;
-		case 0x1: sprintf(SD, "Y0") ; break ;
-		case 0x2: sprintf(SD, "A")  ; break ;
-		case 0x3: sprintf(SD, "B")  ; break ;
+	switch (HH) {
+	case 0x0 : sprintf(SD, "X0"); break;
+	case 0x1 : sprintf(SD, "Y0"); break;
+	case 0x2 : sprintf(SD, "A"); break;
+	case 0x3 : sprintf(SD, "B"); break;
 	}
 }
 
-static void DecodeHHHTable(UINT16 HHH, char *SD)
+static void DecodeHHHTable(UINT16 HHH, char* SD)
 {
-	switch(HHH)
-	{
-		case 0x0: sprintf(SD, "X0") ; break ;
-		case 0x1: sprintf(SD, "Y0") ; break ;
-		case 0x2: sprintf(SD, "X1") ; break ;
-		case 0x3: sprintf(SD, "Y1") ; break ;
-		case 0x4: sprintf(SD, "A")  ; break ;
-		case 0x5: sprintf(SD, "B")  ; break ;
-		case 0x6: sprintf(SD, "A0") ; break ;
-		case 0x7: sprintf(SD, "B0") ; break ;
+	switch (HHH) {
+	case 0x0 : sprintf(SD, "X0"); break;
+	case 0x1 : sprintf(SD, "Y0"); break;
+	case 0x2 : sprintf(SD, "X1"); break;
+	case 0x3 : sprintf(SD, "Y1"); break;
+	case 0x4 : sprintf(SD, "A"); break;
+	case 0x5 : sprintf(SD, "B"); break;
+	case 0x6 : sprintf(SD, "A0"); break;
+	case 0x7 : sprintf(SD, "B0"); break;
 	}
 }
 
 /**
  * I don't know if this is ever used?
  */
-static void DecodeIIIITable(UINT16 IIII, char *S, char *D)
+static void DecodeIIIITable(UINT16 IIII, char* S, char* D)
 {
-	switch(IIII)
-	{
-		case 0x0: sprintf(S, "X0") ; sprintf(D, "^F^") ; break ;
-		case 0x1: sprintf(S, "Y0") ; sprintf(D, "^F^") ; break ;
-		case 0x2: sprintf(S, "X1") ; sprintf(D, "^F^") ; break ;
-		case 0x3: sprintf(S, "Y1") ; sprintf(D, "^F^") ; break ;
-		case 0x4: sprintf(S, "A") ;  sprintf(D, "X0")  ; break ;
-		case 0x5: sprintf(S, "B") ;  sprintf(D, "Y0")  ; break ;
-		case 0x6: sprintf(S, "A0") ; sprintf(D, "X0")  ; break ;
-		case 0x7: sprintf(S, "B0") ; sprintf(D, "Y0")  ; break ;
-		case 0x8: sprintf(S, "F") ;  sprintf(D, "^F^") ; break ;
-		case 0x9: sprintf(S, "F") ;  sprintf(D, "^F^") ; break ;
-		case 0xc: sprintf(S, "A") ;  sprintf(D, "X1")  ; break ;
-		case 0xd: sprintf(S, "B") ;  sprintf(D, "Y1")  ; break ;
-		case 0xe: sprintf(S, "A0") ; sprintf(D, "X1")  ; break ;
-		case 0xf: sprintf(S, "B0") ; sprintf(D, "Y1")  ; break ;
+	switch (IIII) {
+	case 0x0 : sprintf(S, "X0"); sprintf(D, "^F^"); break;
+	case 0x1 : sprintf(S, "Y0"); sprintf(D, "^F^"); break;
+	case 0x2 : sprintf(S, "X1"); sprintf(D, "^F^"); break;
+	case 0x3 : sprintf(S, "Y1"); sprintf(D, "^F^"); break;
+	case 0x4 : sprintf(S, "A"); sprintf(D, "X0"); break;
+	case 0x5 : sprintf(S, "B"); sprintf(D, "Y0"); break;
+	case 0x6 : sprintf(S, "A0"); sprintf(D, "X0"); break;
+	case 0x7 : sprintf(S, "B0"); sprintf(D, "Y0"); break;
+	case 0x8 : sprintf(S, "F"); sprintf(D, "^F^"); break;
+	case 0x9 : sprintf(S, "F"); sprintf(D, "^F^"); break;
+	case 0xc : sprintf(S, "A"); sprintf(D, "X1"); break;
+	case 0xd : sprintf(S, "B"); sprintf(D, "Y1"); break;
+	case 0xe : sprintf(S, "A0"); sprintf(D, "X1"); break;
+	case 0xf : sprintf(S, "B0"); sprintf(D, "Y1"); break;
 	}
 }
 
-static void DecodeJJJFTable(UINT16 JJJ, UINT16 F, char *S, char *D)
+static void DecodeJJJFTable(UINT16 JJJ, UINT16 F, char* S, char* D)
 {
-	UINT16 switchVal = (JJJ << 1) | F ;
+	UINT16 switchVal = (JJJ << 1) | F;
 
-	switch(switchVal)
-	{
-		case 0x0: sprintf(S, "B")  ; sprintf(D, "A") ; break ;
-		case 0x1: sprintf(S, "A")  ; sprintf(D, "B") ; break ;
-		case 0x4: sprintf(S, "X")  ; sprintf(D, "A") ; break ;
-		case 0x5: sprintf(S, "X")  ; sprintf(D, "B") ; break ;
-		case 0x6: sprintf(S, "Y")  ; sprintf(D, "A") ; break ;
-		case 0x7: sprintf(S, "Y")  ; sprintf(D, "B") ; break ;
-		case 0x8: sprintf(S, "X0") ; sprintf(D, "A") ; break ;
-		case 0x9: sprintf(S, "X0") ; sprintf(D, "B") ; break ;
-		case 0xa: sprintf(S, "Y0") ; sprintf(D, "A") ; break ;
-		case 0xb: sprintf(S, "Y0") ; sprintf(D, "B") ; break ;
-		case 0xc: sprintf(S, "X1") ; sprintf(D, "A") ; break ;
-		case 0xd: sprintf(S, "X1") ; sprintf(D, "B") ; break ;
-		case 0xe: sprintf(S, "Y1") ; sprintf(D, "A") ; break ;
-		case 0xf: sprintf(S, "Y1") ; sprintf(D, "B") ; break ;
+	switch (switchVal) {
+	case 0x0 : sprintf(S, "B"); sprintf(D, "A"); break;
+	case 0x1 : sprintf(S, "A"); sprintf(D, "B"); break;
+	case 0x4 : sprintf(S, "X"); sprintf(D, "A"); break;
+	case 0x5 : sprintf(S, "X"); sprintf(D, "B"); break;
+	case 0x6 : sprintf(S, "Y"); sprintf(D, "A"); break;
+	case 0x7 : sprintf(S, "Y"); sprintf(D, "B"); break;
+	case 0x8 : sprintf(S, "X0"); sprintf(D, "A"); break;
+	case 0x9 : sprintf(S, "X0"); sprintf(D, "B"); break;
+	case 0xa : sprintf(S, "Y0"); sprintf(D, "A"); break;
+	case 0xb : sprintf(S, "Y0"); sprintf(D, "B"); break;
+	case 0xc : sprintf(S, "X1"); sprintf(D, "A"); break;
+	case 0xd : sprintf(S, "X1"); sprintf(D, "B"); break;
+	case 0xe : sprintf(S, "Y1"); sprintf(D, "A"); break;
+	case 0xf : sprintf(S, "Y1"); sprintf(D, "B"); break;
 	}
 }
 
-static void DecodeJJFTable(UINT16 JJ, UINT16 F, char *S, char *D)
+static void DecodeJJFTable(UINT16 JJ, UINT16 F, char* S, char* D)
 {
-	UINT16 switchVal = (JJ << 1) | F ;
+	UINT16 switchVal = (JJ << 1) | F;
 
-	switch (switchVal)
-	{
-		case 0x0: sprintf(S, "X0") ; sprintf(D, "A") ; break ;
-		case 0x1: sprintf(S, "X0") ; sprintf(D, "B") ; break ;
-		case 0x2: sprintf(S, "Y0") ; sprintf(D, "A") ; break ;
-		case 0x3: sprintf(S, "Y0") ; sprintf(D, "B") ; break ;
-		case 0x4: sprintf(S, "X1") ; sprintf(D, "A") ; break ;
-		case 0x5: sprintf(S, "X1") ; sprintf(D, "B") ; break ;
-		case 0x6: sprintf(S, "Y1") ; sprintf(D, "A") ; break ;
-		case 0x7: sprintf(S, "Y1") ; sprintf(D, "B") ; break ;
+	switch (switchVal) {
+	case 0x0 : sprintf(S, "X0"); sprintf(D, "A"); break;
+	case 0x1 : sprintf(S, "X0"); sprintf(D, "B"); break;
+	case 0x2 : sprintf(S, "Y0"); sprintf(D, "A"); break;
+	case 0x3 : sprintf(S, "Y0"); sprintf(D, "B"); break;
+	case 0x4 : sprintf(S, "X1"); sprintf(D, "A"); break;
+	case 0x5 : sprintf(S, "X1"); sprintf(D, "B"); break;
+	case 0x6 : sprintf(S, "Y1"); sprintf(D, "A"); break;
+	case 0x7 : sprintf(S, "Y1"); sprintf(D, "B"); break;
 	}
 }
 
-static void DecodeJFTable(UINT16 J, UINT16 F, char *S, char *D)
+static void DecodeJFTable(UINT16 J, UINT16 F, char* S, char* D)
 {
-	UINT16 switchVal = (J << 1) | F ;
+	UINT16 switchVal = (J << 1) | F;
 
-	switch(switchVal)
-	{
-		case 0x0: sprintf(S, "X") ; sprintf(D, "A") ; break ;
-		case 0x1: sprintf(S, "X") ; sprintf(D, "B") ; break ;
-		case 0x2: sprintf(S, "Y") ; sprintf(D, "A") ; break ;
-		case 0x3: sprintf(S, "Y") ; sprintf(D, "B") ; break ;
+	switch (switchVal) {
+	case 0x0 : sprintf(S, "X"); sprintf(D, "A"); break;
+	case 0x1 : sprintf(S, "X"); sprintf(D, "B"); break;
+	case 0x2 : sprintf(S, "Y"); sprintf(D, "A"); break;
+	case 0x3 : sprintf(S, "Y"); sprintf(D, "B"); break;
 	}
 }
 
-static void DecodekTable(UINT16 k, char *Dnot)
+static void DecodekTable(UINT16 k, char* Dnot)
 {
-	switch(k)
-	{
-		case 0x0: sprintf(Dnot, "B") ; break ;
-		case 0x1: sprintf(Dnot, "A") ; break ;
+	switch (k) {
+	case 0x0 : sprintf(Dnot, "B"); break;
+	case 0x1 : sprintf(Dnot, "A"); break;
 	}
 }
 
-static void DecodekSignTable(UINT16 k, char *plusMinus)
+static void DecodekSignTable(UINT16 k, char* plusMinus)
 {
-	switch(k)
-	{
-		case 0x0: sprintf(plusMinus, "+") ; break ;
-		case 0x1: sprintf(plusMinus, "-") ; break ;
+	switch (k) {
+	case 0x0 : sprintf(plusMinus, "+"); break;
+	case 0x1 : sprintf(plusMinus, "-"); break;
 	}
 }
 
-static void DecodeKKKTable  (UINT16 KKK, char *D1, char *D2)
+static void DecodeKKKTable(UINT16 KKK, char* D1, char* D2)
 {
-	switch(KKK)
-	{
-		case 0x0: sprintf(D1, "^F^") ; sprintf(D2, "X0") ; break ;
-		case 0x1: sprintf(D1, "Y0")  ; sprintf(D2, "X0") ; break ;
-		case 0x2: sprintf(D1, "X1")  ; sprintf(D2, "X0") ; break ;
-		case 0x3: sprintf(D1, "Y1")  ; sprintf(D2, "X0") ; break ;
-		case 0x4: sprintf(D1, "X0")  ; sprintf(D2, "X1") ; break ;
-		case 0x5: sprintf(D1, "Y0")  ; sprintf(D2, "X1") ; break ;
-		case 0x6: sprintf(D1, "^F^") ; sprintf(D2, "Y0") ; break ;
-		case 0x7: sprintf(D1, "Y1")  ; sprintf(D2, "X1") ; break ;
+	switch (KKK) {
+	case 0x0 : sprintf(D1, "^F^"); sprintf(D2, "X0"); break;
+	case 0x1 : sprintf(D1, "Y0"); sprintf(D2, "X0"); break;
+	case 0x2 : sprintf(D1, "X1"); sprintf(D2, "X0"); break;
+	case 0x3 : sprintf(D1, "Y1"); sprintf(D2, "X0"); break;
+	case 0x4 : sprintf(D1, "X0"); sprintf(D2, "X1"); break;
+	case 0x5 : sprintf(D1, "Y0"); sprintf(D2, "X1"); break;
+	case 0x6 : sprintf(D1, "^F^"); sprintf(D2, "Y0"); break;
+	case 0x7 : sprintf(D1, "Y1"); sprintf(D2, "X1"); break;
 	}
 }
 
 static int DecodeNNTable(UINT16 NN)
 {
-	return NN ;
+	return NN;
 }
 
-static void DecodeQQFTable(UINT16 QQ, UINT16 F, char *S1, char *S2, char *D)
+static void DecodeQQFTable(UINT16 QQ, UINT16 F, char* S1, char* S2, char* D)
 {
-	UINT16 switchVal = (QQ << 1) | F ;
+	UINT16 switchVal = (QQ << 1) | F;
 
-	switch(switchVal)
-	{
-		case 0x0: sprintf(S1, "X0") ; sprintf(S2, "Y0") ; sprintf(D, "A") ; break ;
-		case 0x1: sprintf(S1, "X0") ; sprintf(S2, "Y0") ; sprintf(D, "B") ; break ;
-		case 0x2: sprintf(S1, "X0") ; sprintf(S2, "Y1") ; sprintf(D, "A") ; break ;
-		case 0x3: sprintf(S1, "X0") ; sprintf(S2, "Y1") ; sprintf(D, "B") ; break ;
-		case 0x4: sprintf(S1, "X1") ; sprintf(S2, "Y0") ; sprintf(D, "A") ; break ;
-		case 0x5: sprintf(S1, "X1") ; sprintf(S2, "Y0") ; sprintf(D, "B") ; break ;
-		case 0x6: sprintf(S1, "X1") ; sprintf(S2, "Y1") ; sprintf(D, "A") ; break ;
-		case 0x7: sprintf(S1, "X1") ; sprintf(S2, "Y1") ; sprintf(D, "B") ; break ;
+	switch (switchVal) {
+	case 0x0 : sprintf(S1, "X0"); sprintf(S2, "Y0"); sprintf(D, "A"); break;
+	case 0x1 : sprintf(S1, "X0"); sprintf(S2, "Y0"); sprintf(D, "B"); break;
+	case 0x2 : sprintf(S1, "X0"); sprintf(S2, "Y1"); sprintf(D, "A"); break;
+	case 0x3 : sprintf(S1, "X0"); sprintf(S2, "Y1"); sprintf(D, "B"); break;
+	case 0x4 : sprintf(S1, "X1"); sprintf(S2, "Y0"); sprintf(D, "A"); break;
+	case 0x5 : sprintf(S1, "X1"); sprintf(S2, "Y0"); sprintf(D, "B"); break;
+	case 0x6 : sprintf(S1, "X1"); sprintf(S2, "Y1"); sprintf(D, "A"); break;
+	case 0x7 : sprintf(S1, "X1"); sprintf(S2, "Y1"); sprintf(D, "B"); break;
 	}
 }
 
-static void DecodeQQFTableSp(UINT16 QQ, UINT16 F, char *S1, char *S2, char *D)
+static void DecodeQQFTableSp(UINT16 QQ, UINT16 F, char* S1, char* S2, char* D)
 {
-	UINT16 switchVal = (QQ << 1) | F ;
+	UINT16 switchVal = (QQ << 1) | F;
 
-	switch(switchVal)
-	{
-		case 0x0: sprintf(S1, "Y0") ; sprintf(S2, "X0") ; sprintf(D, "A") ; break ;
-		case 0x1: sprintf(S1, "Y0") ; sprintf(S2, "X0") ; sprintf(D, "B") ; break ;
-		case 0x2: sprintf(S1, "Y1") ; sprintf(S2, "X0") ; sprintf(D, "A") ; break ;
-		case 0x3: sprintf(S1, "Y1") ; sprintf(S2, "X0") ; sprintf(D, "B") ; break ;
-		case 0x4: sprintf(S1, "X1") ; sprintf(S2, "Y0") ; sprintf(D, "A") ; break ;
-		case 0x5: sprintf(S1, "X1") ; sprintf(S2, "Y0") ; sprintf(D, "B") ; break ;
-		case 0x6: sprintf(S1, "X1") ; sprintf(S2, "Y1") ; sprintf(D, "A") ; break ;
-		case 0x7: sprintf(S1, "X1") ; sprintf(S2, "Y1") ; sprintf(D, "B") ; break ;
+	switch (switchVal) {
+	case 0x0 : sprintf(S1, "Y0"); sprintf(S2, "X0"); sprintf(D, "A"); break;
+	case 0x1 : sprintf(S1, "Y0"); sprintf(S2, "X0"); sprintf(D, "B"); break;
+	case 0x2 : sprintf(S1, "Y1"); sprintf(S2, "X0"); sprintf(D, "A"); break;
+	case 0x3 : sprintf(S1, "Y1"); sprintf(S2, "X0"); sprintf(D, "B"); break;
+	case 0x4 : sprintf(S1, "X1"); sprintf(S2, "Y0"); sprintf(D, "A"); break;
+	case 0x5 : sprintf(S1, "X1"); sprintf(S2, "Y0"); sprintf(D, "B"); break;
+	case 0x6 : sprintf(S1, "X1"); sprintf(S2, "Y1"); sprintf(D, "A"); break;
+	case 0x7 : sprintf(S1, "X1"); sprintf(S2, "Y1"); sprintf(D, "B"); break;
 	}
 }
 
-static void DecodeQQQFTable(UINT16 QQQ, UINT16 F, char *S1, char *S2, char *D)
+static void DecodeQQQFTable(UINT16 QQQ, UINT16 F, char* S1, char* S2, char* D)
 {
-	UINT16 switchVal = (QQQ << 1) | F ;
+	UINT16 switchVal = (QQQ << 1) | F;
 
-	switch(switchVal)
-	{
-		case 0x0: sprintf(S1, "X0") ; sprintf(S2, "X0") ; sprintf(D, "A") ; break ;
-		case 0x1: sprintf(S1, "X0") ; sprintf(S2, "X0") ; sprintf(D, "B") ; break ;
-		case 0x2: sprintf(S1, "X1") ; sprintf(S2, "X0") ; sprintf(D, "A") ; break ;
-		case 0x3: sprintf(S1, "X1") ; sprintf(S2, "X0") ; sprintf(D, "B") ; break ;
-		case 0x4: sprintf(S1, "A1") ; sprintf(S2, "Y0") ; sprintf(D, "A") ; break ;
-		case 0x5: sprintf(S1, "A1") ; sprintf(S2, "Y0") ; sprintf(D, "B") ; break ;
-		case 0x6: sprintf(S1, "B1") ; sprintf(S2, "X0") ; sprintf(D, "A") ; break ;
-		case 0x7: sprintf(S1, "B1") ; sprintf(S2, "X0") ; sprintf(D, "B") ; break ;
-		case 0x8: sprintf(S1, "Y0") ; sprintf(S2, "X0") ; sprintf(D, "A") ; break ;
-		case 0x9: sprintf(S1, "Y0") ; sprintf(S2, "X0") ; sprintf(D, "B") ; break ;
-		case 0xa: sprintf(S1, "Y1") ; sprintf(S2, "X0") ; sprintf(D, "A") ; break ;
-		case 0xb: sprintf(S1, "Y1") ; sprintf(S2, "X0") ; sprintf(D, "B") ; break ;
-		case 0xc: sprintf(S1, "Y0") ; sprintf(S2, "X1") ; sprintf(D, "A") ; break ;
-		case 0xd: sprintf(S1, "Y0") ; sprintf(S2, "X1") ; sprintf(D, "B") ; break ;
-		case 0xe: sprintf(S1, "Y1") ; sprintf(S2, "X1") ; sprintf(D, "A") ; break ;
-		case 0xf: sprintf(S1, "Y1") ; sprintf(S2, "X1") ; sprintf(D, "B") ; break ;
+	switch (switchVal) {
+	case 0x0 : sprintf(S1, "X0"); sprintf(S2, "X0"); sprintf(D, "A"); break;
+	case 0x1 : sprintf(S1, "X0"); sprintf(S2, "X0"); sprintf(D, "B"); break;
+	case 0x2 : sprintf(S1, "X1"); sprintf(S2, "X0"); sprintf(D, "A"); break;
+	case 0x3 : sprintf(S1, "X1"); sprintf(S2, "X0"); sprintf(D, "B"); break;
+	case 0x4 : sprintf(S1, "A1"); sprintf(S2, "Y0"); sprintf(D, "A"); break;
+	case 0x5 : sprintf(S1, "A1"); sprintf(S2, "Y0"); sprintf(D, "B"); break;
+	case 0x6 : sprintf(S1, "B1"); sprintf(S2, "X0"); sprintf(D, "A"); break;
+	case 0x7 : sprintf(S1, "B1"); sprintf(S2, "X0"); sprintf(D, "B"); break;
+	case 0x8 : sprintf(S1, "Y0"); sprintf(S2, "X0"); sprintf(D, "A"); break;
+	case 0x9 : sprintf(S1, "Y0"); sprintf(S2, "X0"); sprintf(D, "B"); break;
+	case 0xa : sprintf(S1, "Y1"); sprintf(S2, "X0"); sprintf(D, "A"); break;
+	case 0xb : sprintf(S1, "Y1"); sprintf(S2, "X0"); sprintf(D, "B"); break;
+	case 0xc : sprintf(S1, "Y0"); sprintf(S2, "X1"); sprintf(D, "A"); break;
+	case 0xd : sprintf(S1, "Y0"); sprintf(S2, "X1"); sprintf(D, "B"); break;
+	case 0xe : sprintf(S1, "Y1"); sprintf(S2, "X1"); sprintf(D, "A"); break;
+	case 0xf : sprintf(S1, "Y1"); sprintf(S2, "X1"); sprintf(D, "B"); break;
 	}
 }
 
 static int DecodeRRTable(UINT16 RR)
 {
-	return RR ;
+	return RR;
 }
 
-static void DecodesTable(UINT16 s, char *arithmetic)
+static void DecodesTable(UINT16 s, char* arithmetic)
 {
-	switch(s)
-	{
-		case 0x0: sprintf(arithmetic, "su") ; break ;
-		case 0x1: sprintf(arithmetic, "uu") ; break ;
+	switch (s) {
+	case 0x0 : sprintf(arithmetic, "su"); break;
+	case 0x1 : sprintf(arithmetic, "uu"); break;
 	}
 }
 
-static void DecodessTable(UINT16 ss, char *arithmetic)
+static void DecodessTable(UINT16 ss, char* arithmetic)
 {
-	switch(ss)
-	{
-		case 0x0: sprintf(arithmetic, "ss") ; break ;
-		case 0x1: sprintf(arithmetic, "ss") ; break ;
-		case 0x2: sprintf(arithmetic, "su") ; break ;
-		case 0x3: sprintf(arithmetic, "uu") ; break ;
+	switch (ss) {
+	case 0x0 : sprintf(arithmetic, "ss"); break;
+	case 0x1 : sprintf(arithmetic, "ss"); break;
+	case 0x2 : sprintf(arithmetic, "su"); break;
+	case 0x3 : sprintf(arithmetic, "uu"); break;
 	}
 }
 
-static void DecodeuuuuFTable(UINT16 uuuu, UINT16 F, char *arg, char *S, char *D)
+static void DecodeuuuuFTable(UINT16 uuuu, UINT16 F, char* arg, char* S, char* D)
 {
-	UINT16 switchVal = (uuuu << 1) | F ;
+	UINT16 switchVal = (uuuu << 1) | F;
 
-	switch(switchVal)
-	{
-		/* The add and sub cases are piled on top of one another */
-		case 0x00: sprintf(arg, "add") ; case 0x08: sprintf(arg, "sub") ; sprintf(S, "X0") ; sprintf(D, "A") ; break ;
-		case 0x01: sprintf(arg, "add") ; case 0x09: sprintf(arg, "sub") ; sprintf(S, "X0") ; sprintf(D, "B") ; break ;
-		case 0x02: sprintf(arg, "add") ; case 0x0a: sprintf(arg, "sub") ; sprintf(S, "Y0") ; sprintf(D, "A") ; break ;
-		case 0x03: sprintf(arg, "add") ; case 0x0b: sprintf(arg, "sub") ; sprintf(S, "Y0") ; sprintf(D, "B") ; break ;
-		case 0x04: sprintf(arg, "add") ; case 0x0c: sprintf(arg, "sub") ; sprintf(S, "X1") ; sprintf(D, "A") ; break ;
-		case 0x05: sprintf(arg, "add") ; case 0x0d: sprintf(arg, "sub") ; sprintf(S, "X1") ; sprintf(D, "B") ; break ;
-		case 0x06: sprintf(arg, "add") ; case 0x0e: sprintf(arg, "sub") ; sprintf(S, "Y1") ; sprintf(D, "A") ; break ;
-		case 0x07: sprintf(arg, "add") ; case 0x0f: sprintf(arg, "sub") ; sprintf(S, "Y1") ; sprintf(D, "B") ; break ;
-		case 0x18: sprintf(arg, "add") ; case 0x1a: sprintf(arg, "sub") ; sprintf(S, "B")  ; sprintf(D, "A") ; break ;
-		case 0x19: sprintf(arg, "add") ; case 0x1b: sprintf(arg, "sub") ; sprintf(S, "A")  ; sprintf(D, "B") ; break ;
+	switch (switchVal) {
+	/* The add and sub cases are piled on top of one another */
+	case 0x00 : sprintf(arg, "add"); case 0x08 : sprintf(arg, "sub"); sprintf(S, "X0"); sprintf(D, "A"); break;
+	case 0x01 : sprintf(arg, "add"); case 0x09 : sprintf(arg, "sub"); sprintf(S, "X0"); sprintf(D, "B"); break;
+	case 0x02 : sprintf(arg, "add"); case 0x0a : sprintf(arg, "sub"); sprintf(S, "Y0"); sprintf(D, "A"); break;
+	case 0x03 : sprintf(arg, "add"); case 0x0b : sprintf(arg, "sub"); sprintf(S, "Y0"); sprintf(D, "B"); break;
+	case 0x04 : sprintf(arg, "add"); case 0x0c : sprintf(arg, "sub"); sprintf(S, "X1"); sprintf(D, "A"); break;
+	case 0x05 : sprintf(arg, "add"); case 0x0d : sprintf(arg, "sub"); sprintf(S, "X1"); sprintf(D, "B"); break;
+	case 0x06 : sprintf(arg, "add"); case 0x0e : sprintf(arg, "sub"); sprintf(S, "Y1"); sprintf(D, "A"); break;
+	case 0x07 : sprintf(arg, "add"); case 0x0f : sprintf(arg, "sub"); sprintf(S, "Y1"); sprintf(D, "B"); break;
+	case 0x18 : sprintf(arg, "add"); case 0x1a : sprintf(arg, "sub"); sprintf(S, "B"); sprintf(D, "A"); break;
+	case 0x19 : sprintf(arg, "add"); case 0x1b : sprintf(arg, "sub"); sprintf(S, "A"); sprintf(D, "B"); break;
 	}
 }
 
-static void DecodeZTable(UINT16 Z, char *ea)
+static void DecodeZTable(UINT16 Z, char* ea)
 {
 	/* This is fixed as per the Family Manual addendum */
-	switch(Z)
-	{
-		case 0x1: sprintf(ea, "(A1)") ; break ;
-		case 0x0: sprintf(ea, "(B1)") ; break ;
+	switch (Z) {
+	case 0x1 : sprintf(ea, "(A1)"); break;
+	case 0x0 : sprintf(ea, "(B1)"); break;
 	}
 }
 
-
-static void AssembleeaFrommTable(UINT16 m, int n, char *ea)
+static void AssembleeaFrommTable(UINT16 m, int n, char* ea)
 {
-	switch(m)
-	{
-		case 0x0: sprintf(ea, "(R%d)+",n)        ; break ;
-		case 0x1: sprintf(ea, "(R%d)+N%d", n, n) ; break ;
+	switch (m) {
+	case 0x0 : sprintf(ea, "(R%d)+", n); break;
+	case 0x1 : sprintf(ea, "(R%d)+N%d", n, n); break;
 	}
 }
 
-static void AssembleeaFrommmTable(UINT16 mm, int n1, int n2, char *ea1, char *ea2)
+static void AssembleeaFrommmTable(UINT16 mm, int n1, int n2, char* ea1, char* ea2)
 {
-	switch(mm)
-	{
-		case 0x0: sprintf(ea1, "(R%d)+",    n1)     ;
-			      sprintf(ea2, "(R%d)+",    n2)     ; break ;
-		case 0x1: sprintf(ea1, "(R%d)+",    n1)     ;
-			      sprintf(ea2, "(R%d)+N%d", n2, n2) ; break ;
-		case 0x2: sprintf(ea1, "(R%d)+N%d", n1, n1) ;
-			      sprintf(ea2, "(R%d)+",    n2)     ; break ;
-		case 0x3: sprintf(ea1, "(R%d)+N%d", n1, n1) ;
-			      sprintf(ea2, "(R%d)+N%d", n2, n2) ; break ;
+	switch (mm) {
+	case 0x0 : sprintf(ea1, "(R%d)+", n1);
+		sprintf(ea2, "(R%d)+", n2); break;
+	case 0x1 : sprintf(ea1, "(R%d)+", n1);
+		sprintf(ea2, "(R%d)+N%d", n2, n2); break;
+	case 0x2 : sprintf(ea1, "(R%d)+N%d", n1, n1);
+		sprintf(ea2, "(R%d)+", n2); break;
+	case 0x3 : sprintf(ea1, "(R%d)+N%d", n1, n1);
+		sprintf(ea2, "(R%d)+N%d", n2, n2); break;
 	}
 }
 
-static void AssembleeaFromMMTable(UINT16 MM, int n, char *ea)
+static void AssembleeaFromMMTable(UINT16 MM, int n, char* ea)
 {
-	switch(MM)
-	{
-		case 0x0: sprintf(ea, "(R%d)",     n)    ; break ;
-		case 0x1: sprintf(ea, "(R%d)+",    n)    ; break ;
-		case 0x2: sprintf(ea, "(R%d)-",    n)    ; break ;
-		case 0x3: sprintf(ea, "(R%d)+N%d", n, n) ; break ;
+	switch (MM) {
+	case 0x0 : sprintf(ea, "(R%d)", n); break;
+	case 0x1 : sprintf(ea, "(R%d)+", n); break;
+	case 0x2 : sprintf(ea, "(R%d)-", n); break;
+	case 0x3 : sprintf(ea, "(R%d)+N%d", n, n); break;
 	}
 }
 
-static void AssembleeaFromqTable(UINT16 q, int n, char *ea)
+static void AssembleeaFromqTable(UINT16 q, int n, char* ea)
 {
-	switch(q)
-	{
-		case 0x0: sprintf(ea, "(R%d+N%d)", n, n) ; break ;
-		case 0x1: sprintf(ea, "-(R%d)",    n)    ; break ;
+	switch (q) {
+	case 0x0 : sprintf(ea, "(R%d+N%d)", n, n); break;
+	case 0x1 : sprintf(ea, "-(R%d)", n); break;
 	}
 }
 
-static void AssembleeaFromtTable(UINT16 t,  UINT16 val, char *ea)
+static void AssembleeaFromtTable(UINT16 t, UINT16 val, char* ea)
 {
-	switch(t)
-	{
-		/* !!! Looking at page 336 of UM, I'm not sure if 0 is X: or if 0 is just # !!! */
-		case 0x0: sprintf(ea, "X:%04x", val) ; break ;
-		case 0x1: sprintf(ea, "#%04x", val) ;  break ;
+	switch (t) {
+	/* !!! Looking at page 336 of UM, I'm not sure if 0 is X: or if 0 is just # !!! */
+	case 0x0 : sprintf(ea, "X:%04x", val); break;
+	case 0x1 : sprintf(ea, "#%04x", val); break;
 	}
 }
 
 /**
  * Not sure if this one is even used?
  */
-static void AssembleeaFromzTable(UINT16 z, int n, char *ea)
+static void AssembleeaFromzTable(UINT16 z, int n, char* ea)
 {
-	switch(z)
-	{
-		case 0x0: sprintf(ea, "(R%d)-",    n)    ; break ;
-		case 0x1: sprintf(ea, "(R%d)+N%d", n, n) ; break ;
+	switch (z) {
+	case 0x0 : sprintf(ea, "(R%d)-", n); break;
+	case 0x1 : sprintf(ea, "(R%d)+N%d", n, n); break;
 	}
 }
 
-static void AssembleDFromPTable(UINT16 P, UINT16 ppppp, char *D)
+static void AssembleDFromPTable(UINT16 P, UINT16 ppppp, char* D)
 {
-	char fullAddy[8] ;		/* Convert Short Absolute Address to full 16-bit */
+	char fullAddy[8]; /* Convert Short Absolute Address to full 16-bit */
 
-	switch(P)
-	{
-		case 0x0: sprintf(D, "X:%02x", ppppp) ; break ;
-		case 0x1:
-			AssembleAddressFromIOShortAddress(ppppp, fullAddy) ;
-			sprintf(D, "X:%02x (%s)", ppppp, fullAddy) ;
-			break ;
+	switch (P) {
+	case 0x0 : sprintf(D, "X:%02x", ppppp); break;
+	case 0x1 :
+		AssembleAddressFromIOShortAddress(ppppp, fullAddy);
+		sprintf(D, "X:%02x (%s)", ppppp, fullAddy);
+		break;
 	}
 }
 
-static void AssembleArgumentsFromWTable(UINT16 W, char *args, char ma, char *SD, char *ea)
+static void AssembleArgumentsFromWTable(UINT16 W, char* args, char ma, char* SD, char* ea)
 {
-	switch(W)
-	{
-		case 0x0: sprintf(args, "%s,%c:%s", SD, ma, ea) ; break ;
-		case 0x1: sprintf(args, "%c:%s,%s", ma, ea, SD) ; break ;
+	switch (W) {
+	case 0x0 : sprintf(args, "%s,%c:%s", SD, ma, ea); break;
+	case 0x1 : sprintf(args, "%c:%s,%s", ma, ea, SD); break;
 	}
 }
 
-static void AssembleRegFromWTable(UINT16 W, char *args, char ma, char *SD, UINT8 xx)
+static void AssembleRegFromWTable(UINT16 W, char* args, char ma, char* SD, UINT8 xx)
 {
-	switch(W)
-	{
-		case 0x0: sprintf(args, "%s,%c:(R2+%02x)", SD, ma, xx) ; break ;
-		case 0x1: sprintf(args, "%c:(R2+%02x),%s", ma, xx, SD) ; break ;
+	switch (W) {
+	case 0x0 : sprintf(args, "%s,%c:(R2+%02x)", SD, ma, xx); break;
+	case 0x1 : sprintf(args, "%c:(R2+%02x),%s", ma, xx, SD); break;
 	}
 }
 
-static void AssembleAddressFromIOShortAddress(UINT16 pp, char *ea)
+static void AssembleAddressFromIOShortAddress(UINT16 pp, char* ea)
 {
-	UINT16 fullAddy = 0xffe0 ;
-	fullAddy |= pp ;
+	UINT16 fullAddy = 0xffe0;
+	fullAddy |= pp;
 
-	sprintf(ea, "%.04x", fullAddy) ;
+	sprintf(ea, "%.04x", fullAddy);
 }
 
-static void AssembleAddressFrom6BitSignedRelativeShortAddress(UINT16 srs, char *ea)
+static void AssembleAddressFrom6BitSignedRelativeShortAddress(UINT16 srs, char* ea)
 {
-	UINT16 fullAddy = srs ;
-	if (fullAddy & 0x0020) fullAddy |= 0xffc0 ;
+	UINT16 fullAddy = srs;
+	if (fullAddy & 0x0020) fullAddy |= 0xffc0;
 
-	sprintf(ea, "%d", (INT16)fullAddy) ;
+	sprintf(ea, "%d", (INT16)fullAddy);
 }
-
-
 
 static UINT16 Dsp56kOpMask(UINT16 cur, UINT16 mask)
 {
-	int i ;
+	int i;
 
-	UINT16 retVal = (cur & mask) ;
-	UINT16 temp = 0x0000 ;
-	int offsetCount = 0 ;
+	UINT16 retVal = (cur & mask);
+	UINT16 temp = 0x0000;
+	int offsetCount = 0;
 
 	/* Shift everything right, eliminating 'whitespace'... */
-	for (i = 0; i < 16; i++)
-	{
-		if (mask & (0x1<<i))		/* If mask bit is non-zero */
-		{
-			temp |= (((retVal >> i) & 0x1) << offsetCount) ;
-			offsetCount++ ;
+	for (i = 0; i < 16; i++) {
+		if (mask & (0x1 << i)) { /* If mask bit is non-zero */
+			temp |= (((retVal >> i) & 0x1) << offsetCount);
+			offsetCount++;
 		}
 	}
 
-	return temp ;
+	return temp;
 }
-
-
 
 /*
  * Data ALU Ops
@@ -1891,3 +1661,4 @@ static UINT16 Dsp56kOpMask(UINT16 cur, UINT16 mask)
  * DOLoop          X       0000 1110 xxxx xxxx xxxx xxxx xxxx xxxx
  * REP             X       0000 1111 xxxx xxxx
  */
+

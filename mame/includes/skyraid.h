@@ -11,3 +11,4 @@
 #define SKYRAID_ATTRACT_EN NODE_05
 extern struct discrete_sound_block skyraid_discrete[];
 #endif
+

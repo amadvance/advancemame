@@ -6,7 +6,7 @@
 
 #include "driver.h"
 
-static tilemap *bg_tilemap;
+static tilemap* bg_tilemap;
 
 /**
  * Convert the color PROMs into a more useable format.
@@ -35,17 +35,14 @@ static tilemap *bg_tilemap;
  *       -- 1  kohm resistor  -- RED
  * bit 0 -- 2.2kohm resistor  -- RED
  */
-PALETTE_INIT( sonson )
+PALETTE_INIT(sonson)
 {
 	int i;
-	#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
-	#define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
+#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
+#define COLOR(gfxn, offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
 
-
-	for (i = 0;i < Machine->drv->total_colors;i++)
-	{
-		int bit0,bit1,bit2,bit3,r,g,b;
-
+	for (i = 0; i < Machine->drv->total_colors; i++) {
+		int bit0, bit1, bit2, bit3, r, g, b;
 
 		/* red component */
 		bit0 = (color_prom[i + Machine->drv->total_colors] >> 0) & 0x01;
@@ -66,53 +63,49 @@ PALETTE_INIT( sonson )
 		bit3 = (color_prom[i] >> 3) & 0x01;
 		b = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 	}
 
-	color_prom += 2*Machine->drv->total_colors;
+	color_prom += 2 * Machine->drv->total_colors;
 	/* color_prom now points to the beginning of the lookup table */
 
 	/* characters use colors 0-15 */
-	for (i = 0;i < TOTAL_COLORS(0);i++)
-		COLOR(0,i) = *(color_prom++) & 0x0f;
+	for (i = 0; i < TOTAL_COLORS(0); i++)
+		COLOR(0, i) = *(color_prom++) & 0x0f;
 
 	/* sprites use colors 16-31 */
-	for (i = 0;i < TOTAL_COLORS(1);i++)
-		COLOR(1,i) = (*(color_prom++) & 0x0f) + 0x10;
+	for (i = 0; i < TOTAL_COLORS(1); i++)
+		COLOR(1, i) = (*(color_prom++) & 0x0f) + 0x10;
 }
 
-WRITE8_HANDLER( sonson_videoram_w )
+WRITE8_HANDLER(sonson_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( sonson_colorram_w )
+WRITE8_HANDLER(sonson_colorram_w)
 {
-	if (colorram[offset] != data)
-	{
+	if (colorram[offset] != data) {
 		colorram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( sonson_scroll_w )
+WRITE8_HANDLER(sonson_scroll_w)
 {
 	int row;
 
-	for (row = 5; row < 32; row++)
-	{
+	for (row = 5; row < 32; row++) {
 		tilemap_set_scrollx(bg_tilemap, row, data);
 	}
 }
 
-WRITE8_HANDLER( sonson_flipscreen_w )
+WRITE8_HANDLER(sonson_flipscreen_w)
 {
-	if (flip_screen != (~data & 0x01))
-	{
+	if (flip_screen != (~data & 0x01)) {
 		flip_screen_set(~data & 0x01);
 		tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
 	}
@@ -127,12 +120,12 @@ static void get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
-VIDEO_START( sonson )
+VIDEO_START(sonson)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_OPAQUE, 8, 8, 32, 32);
+			TILEMAP_OPAQUE, 8, 8, 32, 32);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	tilemap_set_scroll_rows(bg_tilemap, 32);
@@ -140,12 +133,11 @@ VIDEO_START( sonson )
 	return 0;
 }
 
-static void sonson_draw_sprites( mame_bitmap *bitmap )
+static void sonson_draw_sprites(mame_bitmap* bitmap)
 {
 	int offs;
 
-	for (offs = spriteram_size - 4; offs >= 0; offs -= 4)
-	{
+	for (offs = spriteram_size - 4; offs >= 0; offs -= 4) {
 		int code = spriteram[offs + 2] + ((spriteram[offs + 1] & 0x20) << 3);
 		int color = spriteram[offs + 1] & 0x1f;
 		int flipx = ~spriteram[offs + 1] & 0x40;
@@ -153,8 +145,7 @@ static void sonson_draw_sprites( mame_bitmap *bitmap )
 		int sx = spriteram[offs + 3];
 		int sy = spriteram[offs + 0];
 
-		if (flip_screen)
-		{
+		if (flip_screen) {
 			sx = 240 - sx;
 			sy = 240 - sy;
 			flipx = !flipx;
@@ -170,8 +161,9 @@ static void sonson_draw_sprites( mame_bitmap *bitmap )
 	}
 }
 
-VIDEO_UPDATE( sonson )
+VIDEO_UPDATE(sonson)
 {
 	tilemap_draw(bitmap, &Machine->visible_area, bg_tilemap, 0, 0);
 	sonson_draw_sprites(bitmap);
 }
+

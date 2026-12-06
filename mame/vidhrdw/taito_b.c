@@ -3,16 +3,16 @@
 #include "driver.h"
 #include "profiler.h"
 
-UINT16 *taitob_scroll;
-UINT16 *TC0180VCU_ram;
-UINT16 *taitob_spriteram;
-UINT16 *taitob_pixelram;
+UINT16* taitob_scroll;
+UINT16* TC0180VCU_ram;
+UINT16* taitob_spriteram;
+UINT16* taitob_pixelram;
 
-static tilemap *bg_tilemap, *fg_tilemap, *tx_tilemap;
-static UINT16 bg_rambank[2],fg_rambank[2],tx_rambank;
+static tilemap* bg_tilemap, * fg_tilemap, * tx_tilemap;
+static UINT16 bg_rambank[2], fg_rambank[2], tx_rambank;
 
 /* framebuffer is a raw bitmap, remapped as a last step */
-static mame_bitmap *framebuffer[2],*pixel_bitmap;
+static mame_bitmap* framebuffer[2], * pixel_bitmap;
 
 static UINT16 pixel_scroll[2];
 
@@ -23,9 +23,8 @@ static int b_fg_color_base = 0;
 static int b_sp_color_base = 0;
 static int b_tx_color_base = 0;
 
-
 static UINT8 video_control = 0;
-static UINT16 TC0180VCU_ctrl[0x10] = {0};
+static UINT16 TC0180VCU_ctrl[0x10] = { 0 };
 
 /**
  * TC0180VCU control registers:
@@ -65,7 +64,7 @@ static UINT16 TC0180VCU_ctrl[0x10] = {0};
  *            bit 6 (0x40) frame buffer page to show when bit 7 is set
  *            bit 7 (0x80) don't flip frame buffer every vblank, use the page selected by bit 6
  */
-static void taitob_video_control (unsigned char data)
+static void taitob_video_control(unsigned char data)
 {
 
 	video_control = data;
@@ -73,80 +72,73 @@ static void taitob_video_control (unsigned char data)
 	if (video_control & 0x80)
 		framebuffer_page = (~video_control & 0x40) >> 6;
 
-	tilemap_set_flip(ALL_TILEMAPS, (video_control & 0x10) ? (TILEMAP_FLIPX | TILEMAP_FLIPY) : 0 );
+	tilemap_set_flip(ALL_TILEMAPS, (video_control & 0x10) ? (TILEMAP_FLIPX | TILEMAP_FLIPY) : 0);
 }
 
-
-READ16_HANDLER( taitob_v_control_r )
+READ16_HANDLER(taitob_v_control_r)
 {
-	return (TC0180VCU_ctrl[offset]);
+	return TC0180VCU_ctrl[offset];
 }
 
-WRITE16_HANDLER( taitob_v_control_w )
+WRITE16_HANDLER(taitob_v_control_w)
 {
 	UINT16 oldword = TC0180VCU_ctrl[offset];
 
-	COMBINE_DATA (&TC0180VCU_ctrl[offset]);
+	COMBINE_DATA(&TC0180VCU_ctrl[offset]);
 
-	if (ACCESSING_MSB)
-	{
-		switch(offset)
-		{
-		case 0:
-			if (oldword != TC0180VCU_ctrl[offset])
-			{
+	if (ACCESSING_MSB) {
+		switch (offset) {
+		case 0 :
+			if (oldword != TC0180VCU_ctrl[offset]) {
 				tilemap_mark_all_tiles_dirty(fg_tilemap);
-				fg_rambank[0] = (((TC0180VCU_ctrl[offset]>>8)&0x0f)<<12);
-				fg_rambank[1] = (((TC0180VCU_ctrl[offset]>>12)&0x0f)<<12);
+				fg_rambank[0] = (((TC0180VCU_ctrl[offset] >> 8) & 0x0f) << 12);
+				fg_rambank[1] = (((TC0180VCU_ctrl[offset] >> 12) & 0x0f) << 12);
 			}
 			break;
-		case 1:
-			if (oldword != TC0180VCU_ctrl[offset])
-			{
+		case 1 :
+			if (oldword != TC0180VCU_ctrl[offset]) {
 				tilemap_mark_all_tiles_dirty(bg_tilemap);
-				bg_rambank[0] = (((TC0180VCU_ctrl[offset]>>8)&0x0f)<<12);
-				bg_rambank[1] = (((TC0180VCU_ctrl[offset]>>12)&0x0f)<<12);
+				bg_rambank[0] = (((TC0180VCU_ctrl[offset] >> 8) & 0x0f) << 12);
+				bg_rambank[1] = (((TC0180VCU_ctrl[offset] >> 12) & 0x0f) << 12);
 			}
 			break;
-		case 4:
-		case 5:
+		case 4 :
+		case 5 :
 			if (oldword != TC0180VCU_ctrl[offset])
 				tilemap_mark_all_tiles_dirty(tx_tilemap);
 			break;
-		case 6:
-			if (oldword != TC0180VCU_ctrl[offset])
-			{
+		case 6 :
+			if (oldword != TC0180VCU_ctrl[offset]) {
 				tilemap_mark_all_tiles_dirty(tx_tilemap);
-				tx_rambank = (((TC0180VCU_ctrl[offset]>>8)&0x0f)<<11);
+				tx_rambank = (((TC0180VCU_ctrl[offset] >> 8) & 0x0f) << 11);
 			}
 			break;
-		case 7:
-			taitob_video_control( (TC0180VCU_ctrl[offset]>>8) & 0xff );
+		case 7 :
+			taitob_video_control((TC0180VCU_ctrl[offset] >> 8) & 0xff);
 			break;
-		default:
+		default :
 			break;
 		}
 	}
 }
 
-WRITE16_HANDLER( hitice_pixelram_w )
+WRITE16_HANDLER(hitice_pixelram_w)
 {
-  int sy = offset >> 9;
-  int sx = offset & 0x1ff;
+	int sy = offset >> 9;
+	int sx = offset & 0x1ff;
 
-  COMBINE_DATA(&taitob_pixelram[offset]);
+	COMBINE_DATA(&taitob_pixelram[offset]);
 
-  if (ACCESSING_LSB)
-  {
-    /* bit 15 of pixel_scroll[0] is probably flip screen */
+	if (ACCESSING_LSB) {
+		/* bit 15 of pixel_scroll[0] is probably flip screen */
 
-    /* I always draw flipped because the driver doesn't support flip screen yet */
-    plot_pixel(pixel_bitmap,2*sx,  sy,Machine->pens[b_fg_color_base * 16 + (data & 0xff)]);
-    plot_pixel(pixel_bitmap,2*sx+1,sy,Machine->pens[b_fg_color_base * 16 + (data & 0xff)]);
-  }
+		/* I always draw flipped because the driver doesn't support flip screen yet */
+		plot_pixel(pixel_bitmap, 2 * sx, sy, Machine->pens[b_fg_color_base * 16 + (data & 0xff)]);
+		plot_pixel(pixel_bitmap, 2 * sx + 1, sy, Machine->pens[b_fg_color_base * 16 + (data & 0xff)]);
+	}
 }
 
-WRITE16_HANDLER( hitice_pixel_scroll_w )
+WRITE16_HANDLER(hitice_pixel_scroll_w)
 {
 	COMBINE_DATA(&pixel_scroll[offset]);
 }
@@ -155,32 +147,32 @@ static void hitice_clear_pixel_bitmap(void)
 {
 	int i;
 
-    for (i = 0;i < 0x40000;i++)
-		hitice_pixelram_w(i,0,0);
+	for (i = 0; i < 0x40000; i++)
+		hitice_pixelram_w(i, 0, 0);
 }
 
 static void get_bg_tile_info(int tile_index)
 {
-	int tile  = TC0180VCU_ram[tile_index + bg_rambank[0]];
+	int tile = TC0180VCU_ram[tile_index + bg_rambank[0]];
 	int color = TC0180VCU_ram[tile_index + bg_rambank[1]];
 
 	SET_TILE_INFO(
 		1,
 		tile,
-		b_bg_color_base + (color&0x3f),
-		TILE_FLIPYX((color & 0x00c0)>>6));
+		b_bg_color_base + (color & 0x3f),
+		TILE_FLIPYX((color & 0x00c0) >> 6));
 }
 
 static void get_fg_tile_info(int tile_index)
 {
-	int tile  = TC0180VCU_ram[tile_index + fg_rambank[0]];
+	int tile = TC0180VCU_ram[tile_index + fg_rambank[0]];
 	int color = TC0180VCU_ram[tile_index + fg_rambank[1]];
 
 	SET_TILE_INFO(
 		1,
 		tile,
-		b_fg_color_base + (color&0x3f),
-		TILE_FLIPYX((color & 0x00c0)>>6));
+		b_fg_color_base + (color & 0x3f),
+		TILE_FLIPYX((color & 0x00c0) >> 6));
 }
 
 static void get_tx_tile_info(int tile_index)
@@ -189,32 +181,30 @@ static void get_tx_tile_info(int tile_index)
 
 	SET_TILE_INFO(
 		0,
-		(tile & 0x07ff) | ((TC0180VCU_ctrl[4 + ((tile & 0x800) >> 11)]>>8) << 11),
+		(tile & 0x07ff) | ((TC0180VCU_ctrl[4 + ((tile & 0x800) >> 11)] >> 8) << 11),
 		b_tx_color_base + ((tile >> 12) & 0x0f),
 		0);
 }
 
-
-static VIDEO_START( taitob_core )
+static VIDEO_START(taitob_core)
 {
-	framebuffer[0] = auto_bitmap_alloc(512,256);
-	framebuffer[1] = auto_bitmap_alloc(512,256);
-	pixel_bitmap = NULL;  /* only hitice needs this */
+	framebuffer[0] = auto_bitmap_alloc(512, 256);
+	framebuffer[1] = auto_bitmap_alloc(512, 256);
+	pixel_bitmap = NULL; /* only hitice needs this */
 
-	bg_tilemap = tilemap_create(get_bg_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,     16,16,64,64);
-	fg_tilemap = tilemap_create(get_fg_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,64,64);
-	tx_tilemap = tilemap_create(get_tx_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT, 8, 8,64,32);
+	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 16, 16, 64, 64);
+	fg_tilemap = tilemap_create(get_fg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 64, 64);
+	tx_tilemap = tilemap_create(get_tx_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
 
 	if (!bg_tilemap || !fg_tilemap || !tx_tilemap || !framebuffer[0] || !framebuffer[1])
 		return 1;
 
-	tilemap_set_transparent_pen(fg_tilemap,0);
-	tilemap_set_transparent_pen(tx_tilemap,0);
+	tilemap_set_transparent_pen(fg_tilemap, 0);
+	tilemap_set_transparent_pen(tx_tilemap, 0);
 
-	tilemap_set_scrolldx(bg_tilemap,0,24*8);
-	tilemap_set_scrolldx(fg_tilemap,0,24*8);
-	tilemap_set_scrolldx(tx_tilemap,0,24*8);
-
+	tilemap_set_scrolldx(bg_tilemap, 0, 24 * 8);
+	tilemap_set_scrolldx(fg_tilemap, 0, 24 * 8);
+	tilemap_set_scrolldx(tx_tilemap, 0, 24 * 8);
 
 	state_save_register_global_array(bg_rambank);
 	state_save_register_global_array(fg_rambank);
@@ -232,114 +222,110 @@ static VIDEO_START( taitob_core )
 	return 0;
 }
 
-VIDEO_START( taitob_color_order0 )
+VIDEO_START(taitob_color_order0)
 {
-  /* graphics are shared, only that they use different palette */
-  /* this is the basic layout used in: Nastar, Ashura Blaster, Hit the Ice, Rambo3, Tetris */
+	/* graphics are shared, only that they use different palette */
+	/* this is the basic layout used in: Nastar, Ashura Blaster, Hit the Ice, Rambo3, Tetris */
 
-  /*
-   * Note that in both this and color order 1
-   * pixel_color_base/color_granularity is equal to sprites color base.
-   * Pure coincidence ?
-   */
+	/*
+	 * Note that in both this and color order 1
+	 * pixel_color_base/color_granularity is equal to sprites color base.
+	 * Pure coincidence ?
+	 */
 
-  b_bg_color_base = 0xc0;		/*background*/
-  b_fg_color_base = 0x80;		/*foreground*/
-  b_sp_color_base = 0x40*16;	/*sprites   */
-  b_tx_color_base = 0x00;		/*text      */
+	b_bg_color_base = 0xc0; /*background*/
+	b_fg_color_base = 0x80; /*foreground*/
+	b_sp_color_base = 0x40 * 16; /*sprites   */
+	b_tx_color_base = 0x00; /*text      */
 
-  return video_start_taitob_core();
+	return video_start_taitob_core();
 }
 
-VIDEO_START( taitob_color_order1 )
+VIDEO_START(taitob_color_order1)
 {
-  /* and this is the reversed layout used in: Crime City, Puzzle Bobble */
-  b_bg_color_base = 0x00;
-  b_fg_color_base = 0x40;
-  b_sp_color_base = 0x80*16;
-  b_tx_color_base = 0xc0;
+	/* and this is the reversed layout used in: Crime City, Puzzle Bobble */
+	b_bg_color_base = 0x00;
+	b_fg_color_base = 0x40;
+	b_sp_color_base = 0x80 * 16;
+	b_tx_color_base = 0xc0;
 
-  return video_start_taitob_core();
+	return video_start_taitob_core();
 }
 
-VIDEO_START( taitob_color_order2 )
+VIDEO_START(taitob_color_order2)
 {
-  /* this is used in: rambo3a, masterw, silentd, selfeena, ryujin */
-  b_bg_color_base = 0x30;
-  b_fg_color_base = 0x20;
-  b_sp_color_base = 0x10*16;
-  b_tx_color_base = 0x00;
+	/* this is used in: rambo3a, masterw, silentd, selfeena, ryujin */
+	b_bg_color_base = 0x30;
+	b_fg_color_base = 0x20;
+	b_sp_color_base = 0x10 * 16;
+	b_tx_color_base = 0x00;
 
-  return video_start_taitob_core();
+	return video_start_taitob_core();
 }
 
-
-VIDEO_START( hitice )
+VIDEO_START(hitice)
 {
-  if (video_start_taitob_color_order0())
-    return 1;
+	if (video_start_taitob_color_order0())
+		return 1;
 
-  pixel_bitmap = auto_bitmap_alloc(1024,512);
+	pixel_bitmap = auto_bitmap_alloc(1024, 512);
 
-  if (!pixel_bitmap)
-    return 1;
+	if (!pixel_bitmap)
+		return 1;
 
-  state_save_register_global_bitmap(pixel_bitmap);
+	state_save_register_global_bitmap(pixel_bitmap);
 
-  return 0;
+	return 0;
 }
 
-VIDEO_RESET( hitice )
+VIDEO_RESET(hitice)
 {
 	/* kludge: clear the bitmap on startup */
 	hitice_clear_pixel_bitmap();
 }
 
-
-READ16_HANDLER( TC0180VCU_word_r )
+READ16_HANDLER(TC0180VCU_word_r)
 {
-  return TC0180VCU_ram[offset];
+	return TC0180VCU_ram[offset];
 }
 
-WRITE16_HANDLER( TC0180VCU_word_w )
+WRITE16_HANDLER(TC0180VCU_word_w)
 {
-  UINT16 oldword = TC0180VCU_ram[offset];
-  COMBINE_DATA(&TC0180VCU_ram[offset]);
+	UINT16 oldword = TC0180VCU_ram[offset];
+	COMBINE_DATA(&TC0180VCU_ram[offset]);
 
-  if (oldword != TC0180VCU_ram[offset])
-  {
-    if ((offset & 0x7000) == fg_rambank[0] || (offset & 0x7000) == fg_rambank[1])
-      tilemap_mark_tile_dirty(fg_tilemap,offset & 0x0fff);
-    if ((offset & 0x7000) == bg_rambank[0] || (offset & 0x7000) == bg_rambank[1])
-      tilemap_mark_tile_dirty(bg_tilemap,offset & 0x0fff);
-    if ((offset & 0x7800) == tx_rambank)
-      tilemap_mark_tile_dirty(tx_tilemap,offset & 0x7ff);
-  }
+	if (oldword != TC0180VCU_ram[offset]) {
+		if ((offset & 0x7000) == fg_rambank[0] || (offset & 0x7000) == fg_rambank[1])
+			tilemap_mark_tile_dirty(fg_tilemap, offset & 0x0fff);
+		if ((offset & 0x7000) == bg_rambank[0] || (offset & 0x7000) == bg_rambank[1])
+			tilemap_mark_tile_dirty(bg_tilemap, offset & 0x0fff);
+		if ((offset & 0x7800) == tx_rambank)
+			tilemap_mark_tile_dirty(tx_tilemap, offset & 0x7ff);
+	}
 }
 
-READ16_HANDLER( TC0180VCU_framebuffer_word_r )
+READ16_HANDLER(TC0180VCU_framebuffer_word_r)
 {
-  int sy = offset >> 8;
-  int sx = 2*(offset & 0xff);
+	int sy = offset >> 8;
+	int sx = 2 * (offset & 0xff);
 
-  return
-    (read_pixel(framebuffer[sy >> 8],sx,  sy & 0xff) << 8) |
-     read_pixel(framebuffer[sy >> 8],sx+1,sy & 0xff);
+	return
+		(read_pixel(framebuffer[sy >> 8], sx, sy & 0xff) << 8) |
+		read_pixel(framebuffer[sy >> 8], sx + 1, sy & 0xff);
 }
 
-WRITE16_HANDLER( TC0180VCU_framebuffer_word_w )
+WRITE16_HANDLER(TC0180VCU_framebuffer_word_w)
 {
-  int sy = offset >> 8;
-  int sx = 2*(offset & 0xff);
+	int sy = offset >> 8;
+	int sx = 2 * (offset & 0xff);
 
-  if (ACCESSING_MSB)
-    plot_pixel(framebuffer[sy >> 8],sx,  sy & 0xff,data >> 8);
-  if (ACCESSING_LSB)
-    plot_pixel(framebuffer[sy >> 8],sx+1,sy & 0xff,data & 0xff);
+	if (ACCESSING_MSB)
+		plot_pixel(framebuffer[sy >> 8], sx, sy & 0xff, data >> 8);
+	if (ACCESSING_LSB)
+		plot_pixel(framebuffer[sy >> 8], sx + 1, sy & 0xff, data & 0xff);
 }
 
-
-static void taitob_draw_sprites (mame_bitmap *bitmap,const rectangle *cliprect)
+static void taitob_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 /*
  * Sprite format: (16 bytes per sprite)
@@ -371,157 +357,138 @@ static void taitob_draw_sprites (mame_bitmap *bitmap,const rectangle *cliprect)
  * 000c - 000f: unused
  */
 
-  int x,y,xlatch=0,ylatch=0,x_no=0,y_no=0,x_num=0,y_num=0,big_sprite=0;
-  int offs,code,color,flipx,flipy;
-  unsigned int data, zoomx, zoomy, zx, zy, zoomxlatch=0, zoomylatch=0;
+	int x, y, xlatch = 0, ylatch = 0, x_no = 0, y_no = 0, x_num = 0, y_num = 0, big_sprite = 0;
+	int offs, code, color, flipx, flipy;
+	unsigned int data, zoomx, zoomy, zx, zy, zoomxlatch = 0, zoomylatch = 0;
 
-  for (offs = (0x1980-16)/2; offs >=0; offs -= 8)
-  {
-    code = taitob_spriteram[offs];
+	for (offs = (0x1980 - 16) / 2; offs >= 0; offs -= 8) {
+		code = taitob_spriteram[offs];
 
-    color = taitob_spriteram[offs+1];
-    flipx = color & 0x4000;
-    flipy = color & 0x8000;
-    color = (color & 0x3f) * 16;
+		color = taitob_spriteram[offs + 1];
+		flipx = color & 0x4000;
+		flipy = color & 0x8000;
+		color = (color & 0x3f) * 16;
 
-    x = taitob_spriteram[offs+2] & 0x3ff;
-    y = taitob_spriteram[offs+3] & 0x3ff;
-    if (x >= 0x200)  x -= 0x400;
-    if (y >= 0x200)  y -= 0x400;
+		x = taitob_spriteram[offs + 2] & 0x3ff;
+		y = taitob_spriteram[offs + 3] & 0x3ff;
+		if (x >= 0x200) x -= 0x400;
+		if (y >= 0x200) y -= 0x400;
 
-    data = taitob_spriteram[offs+5];
-    if (data)
-    {
-      if (!big_sprite)
-      {
-        x_num = (data>>8) & 0xff;
-        y_num = (data) & 0xff;
-        x_no  = 0;
-        y_no  = 0;
-        xlatch = x;
-        ylatch = y;
-        data = taitob_spriteram[offs+4];
-        zoomxlatch = (data>>8) & 0xff;
-        zoomylatch = (data) & 0xff;
-        big_sprite = 1;
-      }
-    }
+		data = taitob_spriteram[offs + 5];
+		if (data) {
+			if (!big_sprite) {
+				x_num = (data >> 8) & 0xff;
+				y_num = (data) & 0xff;
+				x_no = 0;
+				y_no = 0;
+				xlatch = x;
+				ylatch = y;
+				data = taitob_spriteram[offs + 4];
+				zoomxlatch = (data >> 8) & 0xff;
+				zoomylatch = (data) & 0xff;
+				big_sprite = 1;
+			}
+		}
 
-    data = taitob_spriteram[offs+4];
-    zoomx = (data>>8) & 0xff;
-    zoomy = (data) & 0xff;
-    zx = (0x100 - zoomx) / 16;
-    zy = (0x100 - zoomy) / 16;
+		data = taitob_spriteram[offs + 4];
+		zoomx = (data >> 8) & 0xff;
+		zoomy = (data) & 0xff;
+		zx = (0x100 - zoomx) / 16;
+		zy = (0x100 - zoomy) / 16;
 
-    if (big_sprite)
-    {
-      zoomx = zoomxlatch;
-      zoomy = zoomylatch;
+		if (big_sprite) {
+			zoomx = zoomxlatch;
+			zoomy = zoomylatch;
 
-      x = xlatch + x_no * (0x100 - zoomx) / 16;
-      y = ylatch + y_no * (0x100 - zoomy) / 16;
-      zx = xlatch + (x_no+1) * (0x100 - zoomx) / 16 - x;
-      zy = ylatch + (y_no+1) * (0x100 - zoomy) / 16 - y;
-      y_no++;
-      if (y_no>y_num)
-      {
-        y_no = 0;
-        x_no++;
-        if (x_no>x_num)
-          big_sprite = 0;
-      }
-    }
+			x = xlatch + x_no * (0x100 - zoomx) / 16;
+			y = ylatch + y_no * (0x100 - zoomy) / 16;
+			zx = xlatch + (x_no + 1) * (0x100 - zoomx) / 16 - x;
+			zy = ylatch + (y_no + 1) * (0x100 - zoomy) / 16 - y;
+			y_no++;
+			if (y_no > y_num) {
+				y_no = 0;
+				x_no++;
+				if (x_no > x_num)
+					big_sprite = 0;
+			}
+		}
 
-    if ( zoomx || zoomy )
-    {
-      drawgfxzoom (bitmap,Machine->gfx[1],
-        code,
-        color,
-        flipx,flipy,
-        x,y,
-        cliprect,
-        TRANSPARENCY_PEN_RAW,0,(zx << 16) / 16,(zy << 16) / 16);
-    }
-    else
-    {
-      drawgfx (bitmap,Machine->gfx[1],
-        code,
-        color,
-        flipx,flipy,
-        x,y,
-        cliprect,
-        TRANSPARENCY_PEN_RAW,0);
-    }
-  }
+		if (zoomx || zoomy) {
+			drawgfxzoom(bitmap, Machine->gfx[1],
+				code,
+				color,
+				flipx, flipy,
+				x, y,
+				cliprect,
+				TRANSPARENCY_PEN_RAW, 0, (zx << 16) / 16, (zy << 16) / 16);
+		} else {
+			drawgfx(bitmap, Machine->gfx[1],
+				code,
+				color,
+				flipx, flipy,
+				x, y,
+				cliprect,
+				TRANSPARENCY_PEN_RAW, 0);
+		}
+	}
 }
 
-
-static void TC0180VCU_tilemap_draw(mame_bitmap *bitmap,const rectangle *cliprect,tilemap *tmap,int plane)
+static void TC0180VCU_tilemap_draw(mame_bitmap* bitmap, const rectangle* cliprect, tilemap* tmap, int plane)
 {
 /* plane = 0 fg tilemap */
 /* plane = 1 bg tilemap */
-  rectangle my_clip;
-  int i;
-  int scrollx, scrolly;
-  int lines_per_block;	/* number of lines scrolled by the same amount (per one scroll value) */
-  int number_of_blocks;	/* number of such blocks per _screen_ (256 lines) */
+	rectangle my_clip;
+	int i;
+	int scrollx, scrolly;
+	int lines_per_block; /* number of lines scrolled by the same amount (per one scroll value) */
+	int number_of_blocks; /* number of such blocks per _screen_ (256 lines) */
 
-  lines_per_block = 256 - (TC0180VCU_ctrl[2 + plane] >> 8);
-  number_of_blocks = 256 / lines_per_block;
+	lines_per_block = 256 - (TC0180VCU_ctrl[2 + plane] >> 8);
+	number_of_blocks = 256 / lines_per_block;
 
+	my_clip.min_x = cliprect->min_x;
+	my_clip.max_x = cliprect->max_x;
 
-  my_clip.min_x =  cliprect->min_x;
-  my_clip.max_x =  cliprect->max_x;
+	for (i = 0; i < number_of_blocks; i++) {
+		scrollx = taitob_scroll[ plane * 0x200 + i * 2 * lines_per_block   ];
+		scrolly = taitob_scroll[ plane * 0x200 + i * 2 * lines_per_block + 1 ];
 
-  for (i = 0;i < number_of_blocks;i++)
-  {
-    scrollx = taitob_scroll[ plane*0x200 + i*2*lines_per_block   ];
-    scrolly = taitob_scroll[ plane*0x200 + i*2*lines_per_block+1 ];
+		my_clip.min_y = i * lines_per_block;
+		my_clip.max_y = (i + 1) * lines_per_block - 1;
+		if (video_control & 0x10) { /*flip screen*/
+			my_clip.min_y = bitmap->height - 1 - (i + 1) * lines_per_block - 1;
+			my_clip.max_y = bitmap->height - 1 - i * lines_per_block;
+		}
+		sect_rect(&my_clip, cliprect);
 
-    my_clip.min_y = i*lines_per_block;
-    my_clip.max_y = (i+1)*lines_per_block -1;
-	if (video_control&0x10)   /*flip screen*/
-	{
-		my_clip.min_y = bitmap->height - 1 - (i+1)*lines_per_block -1;
-		my_clip.max_y = bitmap->height - 1 - i*lines_per_block;
+		if (my_clip.min_y <= my_clip.max_y) {
+			tilemap_set_scrollx(tmap, 0, -scrollx);
+			tilemap_set_scrolly(tmap, 0, -scrolly);
+			tilemap_draw(bitmap, &my_clip, tmap, 0, 0);
+		}
 	}
-    sect_rect(&my_clip, cliprect);
-
-    if (my_clip.min_y <= my_clip.max_y)
-    {
-      tilemap_set_scrollx(tmap,0,-scrollx);
-      tilemap_set_scrolly(tmap,0,-scrolly);
-      tilemap_draw(bitmap,&my_clip,tmap,0,0);
-    }
-  }
 }
 
-
-static void draw_framebuffer(mame_bitmap *bitmap,const rectangle *cliprect,int priority)
+static void draw_framebuffer(mame_bitmap* bitmap, const rectangle* cliprect, int priority)
 {
-  rectangle myclip = *cliprect;
-  int x,y;
+	rectangle myclip = *cliprect;
+	int x, y;
 
-profiler_mark(PROFILER_USER1);
+	profiler_mark(PROFILER_USER1);
 
-  priority <<= 4;
+	priority <<= 4;
 
-
-	if (video_control & 0x08)
-	{
+	if (video_control & 0x08) {
 		if (priority) return;
 
-		if (video_control & 0x10)   /*flip screen*/
-		{
-			for (y = myclip.min_y;y <= myclip.max_y;y++)
-			{
-				UINT16 *src = ((UINT16 *)framebuffer[framebuffer_page]->line[y]) + myclip.min_x;
-				UINT16 *dst;
+		if (video_control & 0x10) { /*flip screen*/
+			for (y = myclip.min_y; y <= myclip.max_y; y++) {
+				UINT16* src = ((UINT16*)framebuffer[framebuffer_page]->line[y]) + myclip.min_x;
+				UINT16* dst;
 
-				dst = ((UINT16 *)bitmap->line[bitmap->height-1-y]) + myclip.max_x;
+				dst = ((UINT16*)bitmap->line[bitmap->height - 1 - y]) + myclip.max_x;
 
-				for (x = myclip.min_x;x <= myclip.max_x;x++)
-				{
+				for (x = myclip.min_x; x <= myclip.max_x; x++) {
 					UINT16 c = *src++;
 
 					if (c != 0)
@@ -530,16 +497,12 @@ profiler_mark(PROFILER_USER1);
 					dst--;
 				}
 			}
-		}
-		else
-		{
-			for (y = myclip.min_y;y <= myclip.max_y;y++)
-			{
-				UINT16 *src = ((UINT16 *)framebuffer[framebuffer_page]->line[y]) + myclip.min_x;
-				UINT16 *dst = ((UINT16 *)bitmap->line[y]) + myclip.min_x;
+		} else {
+			for (y = myclip.min_y; y <= myclip.max_y; y++) {
+				UINT16* src = ((UINT16*)framebuffer[framebuffer_page]->line[y]) + myclip.min_x;
+				UINT16* dst = ((UINT16*)bitmap->line[y]) + myclip.min_x;
 
-				for (x = myclip.min_x;x <= myclip.max_x;x++)
-				{
+				for (x = myclip.min_x; x <= myclip.max_x; x++) {
 					UINT16 c = *src++;
 
 					if (c != 0)
@@ -549,20 +512,15 @@ profiler_mark(PROFILER_USER1);
 				}
 			}
 		}
-	}
-	else
-	{
-		if (video_control & 0x10)   /*flip screen*/
-		{
-			for (y = myclip.min_y;y <= myclip.max_y;y++)
-			{
-				UINT16 *src = ((UINT16 *)framebuffer[framebuffer_page]->line[y]) + myclip.min_x;
-				UINT16 *dst;
+	} else {
+		if (video_control & 0x10) { /*flip screen*/
+			for (y = myclip.min_y; y <= myclip.max_y; y++) {
+				UINT16* src = ((UINT16*)framebuffer[framebuffer_page]->line[y]) + myclip.min_x;
+				UINT16* dst;
 
-				dst = ((UINT16 *)bitmap->line[bitmap->height-1-y]) + myclip.max_x;
+				dst = ((UINT16*)bitmap->line[bitmap->height - 1 - y]) + myclip.max_x;
 
-				for (x = myclip.min_x;x <= myclip.max_x;x++)
-				{
+				for (x = myclip.min_x; x <= myclip.max_x; x++) {
 					UINT16 c = *src++;
 
 					if (c != 0 && (c & 0x10) == priority)
@@ -571,16 +529,12 @@ profiler_mark(PROFILER_USER1);
 					dst--;
 				}
 			}
-		}
-    	else
-	    {
-	        for (y = myclip.min_y;y <= myclip.max_y;y++)
-			{
-				UINT16 *src = ((UINT16 *)framebuffer[framebuffer_page]->line[y]) + myclip.min_x;
-				UINT16 *dst = ((UINT16 *)bitmap->line[y]) + myclip.min_x;
+		} else {
+			for (y = myclip.min_y; y <= myclip.max_y; y++) {
+				UINT16* src = ((UINT16*)framebuffer[framebuffer_page]->line[y]) + myclip.min_x;
+				UINT16* dst = ((UINT16*)bitmap->line[y]) + myclip.min_x;
 
-				for (x = myclip.min_x;x <= myclip.max_x;x++)
-				{
+				for (x = myclip.min_x; x <= myclip.max_x; x++) {
 					UINT16 c = *src++;
 
 					if (c != 0 && (c & 0x10) == priority)
@@ -591,48 +545,44 @@ profiler_mark(PROFILER_USER1);
 			}
 		}
 	}
-profiler_mark(PROFILER_END);
+	profiler_mark(PROFILER_END);
 }
 
-VIDEO_UPDATE( taitob )
+VIDEO_UPDATE(taitob)
 {
-  if ((video_control & 0x20) == 0)
-  {
-    fillbitmap(bitmap,Machine->pens[0],cliprect);
-    return;
-  }
+	if ((video_control & 0x20) == 0) {
+		fillbitmap(bitmap, Machine->pens[0], cliprect);
+		return;
+	}
 
-  /* Draw playfields */
-  TC0180VCU_tilemap_draw(bitmap,cliprect,bg_tilemap,1);
+	/* Draw playfields */
+	TC0180VCU_tilemap_draw(bitmap, cliprect, bg_tilemap, 1);
 
-  draw_framebuffer(bitmap,cliprect,1);
+	draw_framebuffer(bitmap, cliprect, 1);
 
-  TC0180VCU_tilemap_draw(bitmap,cliprect,fg_tilemap,0);
+	TC0180VCU_tilemap_draw(bitmap, cliprect, fg_tilemap, 0);
 
-  if (pixel_bitmap)  /* hitice only */
-  {
-    int scrollx = -2*pixel_scroll[0];
-    int scrolly = -pixel_scroll[1];
-    /* bit 15 of pixel_scroll[0] is probably flip screen */
+	if (pixel_bitmap) { /* hitice only */
+		int scrollx = -2 * pixel_scroll[0];
+		int scrolly = -pixel_scroll[1];
+		/* bit 15 of pixel_scroll[0] is probably flip screen */
 
-    copyscrollbitmap(bitmap,pixel_bitmap,1,&scrollx,1,&scrolly,cliprect,TRANSPARENCY_COLOR,b_fg_color_base * 16);
-  }
+		copyscrollbitmap(bitmap, pixel_bitmap, 1, &scrollx, 1, &scrolly, cliprect, TRANSPARENCY_COLOR, b_fg_color_base * 16);
+	}
 
-  draw_framebuffer(bitmap,cliprect,0);
+	draw_framebuffer(bitmap, cliprect, 0);
 
-  tilemap_draw(bitmap,cliprect,tx_tilemap,0,0);
+	tilemap_draw(bitmap, cliprect, tx_tilemap, 0, 0);
 }
 
-
-
-VIDEO_EOF( taitob )
+VIDEO_EOF(taitob)
 {
-  if (~video_control & 0x01)
-    fillbitmap(framebuffer[framebuffer_page],0,&Machine->visible_area);
+	if (~video_control & 0x01)
+		fillbitmap(framebuffer[framebuffer_page], 0, &Machine->visible_area);
 
-  if (~video_control & 0x80)
-    framebuffer_page ^= 1;
+	if (~video_control & 0x80)
+		framebuffer_page ^= 1;
 
-  taitob_draw_sprites(framebuffer[framebuffer_page],&Machine->visible_area);
+	taitob_draw_sprites(framebuffer[framebuffer_page], &Machine->visible_area);
 }
 

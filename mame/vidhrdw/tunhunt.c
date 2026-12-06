@@ -7,59 +7,57 @@
 #include "driver.h"
 
 extern UINT8 tunhunt_control;
-extern UINT8 *tunhunt_ram;
+extern UINT8* tunhunt_ram;
 
 /* Video Hardware Addresses */
 
 /* Square Generator (13 bytes each) */
-#define LINEV	0x1403	/* LINES VERTICAL START */
-#define LINEVS	0x1483	/* LINES VERT STOP */
-#define LINEH	0x1083	/* LINES HORIZ START */
-#define LINEC	0x1283	/* LINE COLOR, 4 BITS D0-D3 */
-#define LINESH	0x1203	/* LINES SLOPE 4 BITS D0-D3 (signed) */
+#define LINEV 0x1403 /* LINES VERTICAL START */
+#define LINEVS 0x1483 /* LINES VERT STOP */
+#define LINEH 0x1083 /* LINES HORIZ START */
+#define LINEC 0x1283 /* LINE COLOR, 4 BITS D0-D3 */
+#define LINESH 0x1203 /* LINES SLOPE 4 BITS D0-D3 (signed) */
 /* LINESH was used for rotation effects in an older version of the game */
 
 /* Shell Object0 */
-#define SHEL0H	0x1800	/* SHELL H POSITON (NORMAL SCREEN) */
-#define SHL0V	0x1400	/* SHELL V START(NORMAL SCREEN) */
-#define SHL0VS	0x1480	/* SHELL V STOP (NORMAL SCREEN) */
-#define SHL0ST	0x1200	/* SHELL VSTRETCH (LIKE MST OBJ STRECTH) */
-#define SHL0PC	0x1280	/* SHELL PICTURE CODE (D3-D0) */
+#define SHEL0H 0x1800 /* SHELL H POSITON (NORMAL SCREEN) */
+#define SHL0V 0x1400 /* SHELL V START(NORMAL SCREEN) */
+#define SHL0VS 0x1480 /* SHELL V STOP (NORMAL SCREEN) */
+#define SHL0ST 0x1200 /* SHELL VSTRETCH (LIKE MST OBJ STRECTH) */
+#define SHL0PC 0x1280 /* SHELL PICTURE CODE (D3-D0) */
 
 /* Shell Object1 (see above) */
-#define SHEL1H	0x1A00
-#define SHL1V	0x1401
-#define SHL1VS	0x1481
-#define SHL1ST	0x1201
-#define SHL1PC	0x1281
+#define SHEL1H 0x1A00
+#define SHL1V 0x1401
+#define SHL1VS 0x1481
+#define SHL1ST 0x1201
+#define SHL1PC 0x1281
 
 /* Motion Object RAM */
-#define MOBJV	0x1C00	/* V POSITION (SCREEN ON SIDE) */
-#define MOBVS	0x1482	/* V STOP OF MOTION OBJECT (NORMAL SCREEN) */
-#define MOBJH	0x1402	/* H POSITON (SCREEN ON SIDE) (VSTART - NORMAL SCREEN) */
-#define MOBST	0x1082	/* STARTING LINE FOR RAM SCAN ON MOBJ */
-#define VSTRLO	0x1202	/* VERT (SCREEN ON SIDE) STRETCH MOJ OBJ */
-#define MOTT	0x2C00	/* MOTION OBJECT RAM (00-0F NOT USED, BYT CLEARED) */
-#define MOBSC0	0x1080	/* SCAN ROM START FOR MOBJ (unused?) */
-#define MOBSC1	0x1081	/* (unused?) */
+#define MOBJV 0x1C00 /* V POSITION (SCREEN ON SIDE) */
+#define MOBVS 0x1482 /* V STOP OF MOTION OBJECT (NORMAL SCREEN) */
+#define MOBJH 0x1402 /* H POSITON (SCREEN ON SIDE) (VSTART - NORMAL SCREEN) */
+#define MOBST 0x1082 /* STARTING LINE FOR RAM SCAN ON MOBJ */
+#define VSTRLO 0x1202 /* VERT (SCREEN ON SIDE) STRETCH MOJ OBJ */
+#define MOTT 0x2C00 /* MOTION OBJECT RAM (00-0F NOT USED, BYT CLEARED) */
+#define MOBSC0 0x1080 /* SCAN ROM START FOR MOBJ (unused?) */
+#define MOBSC1 0x1081 /* (unused?) */
 
-static tilemap *fg_tilemap;
+static tilemap* fg_tilemap;
 
-WRITE8_HANDLER( tunhunt_videoram_w )
+WRITE8_HANDLER(tunhunt_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(fg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( tunhunt_mott_w )
+WRITE8_HANDLER(tunhunt_mott_w)
 {
-	if( spriteram[offset]!=data )
-	{
+	if (spriteram[offset] != data) {
 		spriteram[offset] = data;
-		dirtybuffer[offset>>4] = 1;
+		dirtybuffer[offset >> 4] = 1;
 	}
 }
 
@@ -73,7 +71,7 @@ static void get_fg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, flags);
 }
 
-VIDEO_START( tunhunt )
+VIDEO_START(tunhunt)
 {
 	/*
 	 * Motion Object RAM contains 64 lines of run-length encoded data.
@@ -82,15 +80,15 @@ VIDEO_START( tunhunt )
 	 */
 	dirtybuffer = auto_malloc(64);
 
-	memset( dirtybuffer, 1, 64 );
-	tmpbitmap = auto_bitmap_alloc( 256, 64 );
+	memset(dirtybuffer, 1, 64);
+	tmpbitmap = auto_bitmap_alloc(256, 64);
 	if (!tmpbitmap)
 		return 1;
 
 	fg_tilemap = tilemap_create(get_fg_tile_info, tilemap_scan_cols,
-		TILEMAP_TRANSPARENT, 8, 8, 32, 32);
+			TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 
-	if ( !fg_tilemap )
+	if (!fg_tilemap)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
@@ -99,7 +97,7 @@ VIDEO_START( tunhunt )
 	return 0;
 }
 
-PALETTE_INIT( tunhunt )
+PALETTE_INIT(tunhunt)
 {
 	/*
 	 * Tunnel Hunt uses a combination of color proms and palette RAM to specify a 16 color
@@ -153,7 +151,7 @@ PALETTE_INIT( tunhunt )
  *         8-E             Lines (as normal) background
  *         F               Hilight 3
  */
-static void update_palette( void )
+static void update_palette(void)
 {
 /*
  * The actual contents of the color proms (unused by this driver)
@@ -170,47 +168,45 @@ static void update_palette( void )
 	int color;
 	int shade;
 	int i;
-	int red,green,blue;
+	int red, green, blue;
 
-	for( i=0; i<16; i++ )
-	{
+	for ( i = 0; i < 16; i++ ) {
 		color = paletteram[i];
-		shade = 0xf^(color>>4);
+		shade = 0xf ^ (color >> 4);
 
 		color &= 0xf; /* hue select */
-		switch( color )
-		{
-		default:
-		case 0x0: red = 0xff; green = 0xff; blue = 0xff; break; /* white */
-		case 0x1: red = 0xff; green = 0x00; blue = 0xff; break; /* purple */
-		case 0x2: red = 0x00; green = 0x00; blue = 0xff; break; /* blue */
-		case 0x3: red = 0x00; green = 0xff; blue = 0xff; break; /* cyan */
-		case 0x4: red = 0x00; green = 0xff; blue = 0x00; break; /* green */
-		case 0x5: red = 0xff; green = 0xff; blue = 0x00; break; /* yellow */
-		case 0x6: red = 0xff; green = 0x00; blue = 0x00; break; /* red */
-		case 0x7: red = 0x00; green = 0x00; blue = 0x00; break; /* black? */
+		switch (color) {
+		default :
+		case 0x0 : red = 0xff; green = 0xff; blue = 0xff; break; /* white */
+		case 0x1 : red = 0xff; green = 0x00; blue = 0xff; break; /* purple */
+		case 0x2 : red = 0x00; green = 0x00; blue = 0xff; break; /* blue */
+		case 0x3 : red = 0x00; green = 0xff; blue = 0xff; break; /* cyan */
+		case 0x4 : red = 0x00; green = 0xff; blue = 0x00; break; /* green */
+		case 0x5 : red = 0xff; green = 0xff; blue = 0x00; break; /* yellow */
+		case 0x6 : red = 0xff; green = 0x00; blue = 0x00; break; /* red */
+		case 0x7 : red = 0x00; green = 0x00; blue = 0x00; break; /* black? */
 
-		case 0x8: red = 0xff; green = 0x7f; blue = 0x00; break; /* orange */
-		case 0x9: red = 0x7f; green = 0xff; blue = 0x00; break; /* ? */
-		case 0xa: red = 0x00; green = 0xff; blue = 0x7f; break; /* ? */
-		case 0xb: red = 0x00; green = 0x7f; blue = 0xff; break; /* ? */
-		case 0xc: red = 0xff; green = 0x00; blue = 0x7f; break; /* ? */
-		case 0xd: red = 0x7f; green = 0x00; blue = 0xff; break; /* ? */
-		case 0xe: red = 0xff; green = 0xaa; blue = 0xaa; break; /* ? */
-		case 0xf: red = 0xaa; green = 0xaa; blue = 0xff; break; /* ? */
+		case 0x8 : red = 0xff; green = 0x7f; blue = 0x00; break; /* orange */
+		case 0x9 : red = 0x7f; green = 0xff; blue = 0x00; break; /* ? */
+		case 0xa : red = 0x00; green = 0xff; blue = 0x7f; break; /* ? */
+		case 0xb : red = 0x00; green = 0x7f; blue = 0xff; break; /* ? */
+		case 0xc : red = 0xff; green = 0x00; blue = 0x7f; break; /* ? */
+		case 0xd : red = 0x7f; green = 0x00; blue = 0xff; break; /* ? */
+		case 0xe : red = 0xff; green = 0xaa; blue = 0xaa; break; /* ? */
+		case 0xf : red = 0xaa; green = 0xaa; blue = 0xff; break; /* ? */
 		}
 
-	/* combine color components with shade value (0..0xf) */
-		#define APPLY_SHADE( C,S ) ((C*S)/0xf)
-		red		= APPLY_SHADE(red,shade);
-		green	= APPLY_SHADE(green,shade);
-		blue	= APPLY_SHADE(blue,shade);
+		/* combine color components with shade value (0..0xf) */
+#define APPLY_SHADE(C, S) ((C * S) / 0xf)
+		red = APPLY_SHADE(red, shade);
+		green = APPLY_SHADE(green, shade);
+		blue = APPLY_SHADE(blue, shade);
 
-		palette_set_color( i,red,green,blue );
+		palette_set_color(i, red, green, blue);
 	}
 }
 
-static void draw_motion_object( mame_bitmap *bitmap )
+static void draw_motion_object(mame_bitmap* bitmap)
 {
 /*
  * VSTRLO  0x1202
@@ -222,74 +218,68 @@ static void draw_motion_object( mame_bitmap *bitmap )
  * MOBSC1  0x1081
  *     always 0x00?
  */
-	int x0 = 255-tunhunt_ram[MOBJV];
-	int y0 = 255-tunhunt_ram[MOBJH];
-	int scalex,scaley;
-	int line,span;
-	int x,span_data;
+	int x0 = 255 - tunhunt_ram[MOBJV];
+	int y0 = 255 - tunhunt_ram[MOBJH];
+	int scalex, scaley;
+	int line, span;
+	int x, span_data;
 	int color;
-	int count,pen;
-	const unsigned char *source;
+	int count, pen;
+	const unsigned char* source;
 	rectangle clip = Machine->visible_area;
 
-	for( line=0; line<64; line++ )
-	{
-		if( dirtybuffer[line] )
-		{
+	for ( line = 0; line < 64; line++ ) {
+		if (dirtybuffer[line]) {
 			dirtybuffer[line] = 0;
 			x = 0;
-			source = &spriteram[line*0x10];
-			for( span=0; span<0x10; span++ )
-			{
+			source = &spriteram[line * 0x10];
+			for ( span = 0; span < 0x10; span++ ) {
 				span_data = source[span];
-				if( span_data == 0xff ) break;
-				pen = ((span_data>>6)&0x3)^0x3;
+				if (span_data == 0xff) break;
+				pen = ((span_data >> 6) & 0x3) ^ 0x3;
 				color = Machine->pens[pen];
-				count = (span_data&0x1f)+1;
-				while( count-- )
-				{
-					plot_pixel( tmpbitmap, x++,line,color );
+				count = (span_data & 0x1f) + 1;
+				while (count--) {
+					plot_pixel(tmpbitmap, x++, line, color);
 				}
 			}
 			color = Machine->pens[0];
-			while( x<256 )
-			{
-				plot_pixel( tmpbitmap, x++,line,color );
+			while (x < 256) {
+				plot_pixel(tmpbitmap, x++, line, color);
 			}
 		} /* dirty line */
 	} /* next line */
 
-	switch( tunhunt_ram[VSTRLO] )
-	{
-	case 0x01:
-		scaley = (1<<16)*0.33; /* seems correct */
+	switch (tunhunt_ram[VSTRLO]) {
+	case 0x01 :
+		scaley = (1 << 16) * 0.33; /* seems correct */
 		break;
 
-	case 0x02:
-		scaley = (1<<16)*0.50; /* seems correct */
+	case 0x02 :
+		scaley = (1 << 16) * 0.50; /* seems correct */
 		break;
 
-	default:
-		scaley = (1<<16)*tunhunt_ram[VSTRLO]/4; /* ??? */
+	default :
+		scaley = (1 << 16) * tunhunt_ram[VSTRLO] / 4; /* ??? */
 		break;
 	}
-	scalex = (1<<16);
+	scalex = (1 << 16);
 
 	copyrozbitmap(
-		bitmap,tmpbitmap,
-		-x0*scalex,/* startx */
-		-y0*scaley,/* starty */
-		scalex,/* incxx */
-		0,0,/* incxy,incyx */
-		scaley,/* incyy */
+		bitmap, tmpbitmap,
+		-x0 * scalex, /* startx */
+		-y0 * scaley, /* starty */
+		scalex, /* incxx */
+		0, 0, /* incxy,incyx */
+		scaley, /* incyy */
 		0, /* no wraparound */
 		&clip,
-		TRANSPARENCY_PEN,Machine->pens[0],
+		TRANSPARENCY_PEN, Machine->pens[0],
 		0 /* priority */
 	);
 }
 
-static void draw_box( mame_bitmap *bitmap )
+static void draw_box(mame_bitmap* bitmap)
 {
 /*
  * This is unnecessarily slow, but the box priorities aren't completely understood,
@@ -309,33 +299,29 @@ static void draw_box( mame_bitmap *bitmap )
  *     1280: 07 03 00      01  07 06 04 05 02 07 03 00     09 0a   0b 0c       palette select
  *     ->hue 06 02 ff      60  06 05 03 04 01 06 02 ff     d2 00   c2 ff
  */
-	int span,x,y;
+	int span, x, y;
 	int color;
 	int pen;
 /* rectangle bbox; */
 	int z;
-	int x0,y0,y1;
+	int x0, y0, y1;
 
-	for( y=0; y<256; y++ )
-	{
-		for( x=0; x<256; x++ )
-		{
+	for ( y = 0; y < 256; y++ ) {
+		for ( x = 0; x < 256; x++ ) {
 			pen = 0;
 			z = 0;
-			for( span=3; span<16; span++ )
-			{
-				x0 = tunhunt_ram[span+0x1080];
-				y0 = tunhunt_ram[span+0x1480];
-				y1 = tunhunt_ram[span+0x1400];
+			for ( span = 3; span < 16; span++ ) {
+				x0 = tunhunt_ram[span + 0x1080];
+				y0 = tunhunt_ram[span + 0x1480];
+				y1 = tunhunt_ram[span + 0x1400];
 
-				if( y>=y0 && y<=y1 && x>=x0 && x0>=z )
-				{
-					pen = tunhunt_ram[span+0x1280]&0xf;
+				if (y >= y0 && y <= y1 && x >= x0 && x0 >= z) {
+					pen = tunhunt_ram[span + 0x1280] & 0xf;
 					z = x0; /* give priority to rightmost spans */
 				}
 			}
 			color = Machine->pens[pen];
-			plot_pixel( bitmap, x, 0xff-y, color );
+			plot_pixel(bitmap, x, 0xff - y, color);
 		}
 	}
 	return;
@@ -343,78 +329,75 @@ static void draw_box( mame_bitmap *bitmap )
 
 /* "shell" graphics are 16x16 pixel tiles used for player shots and targeting cursor */
 static void draw_shell(
-		mame_bitmap *bitmap,
-		int picture_code,
-		int hposition,
-		int vstart,
-		int vstop,
-		int vstretch,
-		int hstretch )
+	mame_bitmap* bitmap,
+	int picture_code,
+	int hposition,
+	int vstart,
+	int vstop,
+	int vstretch,
+	int hstretch)
 {
-	if( hstretch )
-	{
-		int sx,sy;
-		for( sx=0; sx<256; sx+=16 )
-		{
-			for( sy=0; sy<256; sy+=16 )
-			{
-				drawgfx( bitmap, Machine->gfx[1],
+	if (hstretch) {
+		int sx, sy;
+		for ( sx = 0; sx < 256; sx += 16 ) {
+			for ( sy = 0; sy < 256; sy += 16 ) {
+				drawgfx(bitmap, Machine->gfx[1],
 					picture_code,
 					0, /* color */
-					0,0, /* flip */
-					sx,sy,
+					0, 0, /* flip */
+					sx, sy,
 					&Machine->visible_area,
-					TRANSPARENCY_PEN,0 );
+					TRANSPARENCY_PEN, 0);
 			}
 		}
-	}
-	else
-	/*
-	 * vstretch is normally 0x01
-	 *
-	 * targeting cursor:
-	 *     hposition   = 0x78
-	 *     vstart      = 0x90
-	 *     vstop       = 0x80
-	 *
-	 * during grid test:
-	 *     vstretch    = 0xff
-	 *     hposition   = 0xff
-	 *     vstart      = 0xff
-	 *     vstop       = 0x00
-	 */
-	drawgfx( bitmap, Machine->gfx[1],
+	} else
+		/*
+		 * vstretch is normally 0x01
+		 *
+		 * targeting cursor:
+		 *     hposition   = 0x78
+		 *     vstart      = 0x90
+		 *     vstop       = 0x80
+		 *
+		 * during grid test:
+		 *     vstretch    = 0xff
+		 *     hposition   = 0xff
+		 *     vstart      = 0xff
+		 *     vstop       = 0x00
+		 */
+		drawgfx(bitmap, Machine->gfx[1],
 			picture_code,
 			0, /* color */
-			0,0, /* flip */
-			255-hposition-16,vstart-32,
+			0, 0, /* flip */
+			255 - hposition - 16, vstart - 32,
 			&Machine->visible_area,
-			TRANSPARENCY_PEN,0 );
+			TRANSPARENCY_PEN, 0);
 }
 
-VIDEO_UPDATE( tunhunt )
+VIDEO_UPDATE(tunhunt)
 {
 	update_palette();
 
-	draw_box( bitmap );
+	draw_box(bitmap);
 
-	draw_motion_object( bitmap );
+	draw_motion_object(bitmap);
 
-	draw_shell( bitmap,
-		tunhunt_ram[SHL0PC],	/* picture code */
-		tunhunt_ram[SHEL0H],	/* hposition */
-		tunhunt_ram[SHL0V],	/* vstart */
-		tunhunt_ram[SHL0VS],	/* vstop */
-		tunhunt_ram[SHL0ST],	/* vstretch */
-		tunhunt_control&0x08 ); /* hstretch */
+	draw_shell(bitmap,
+		tunhunt_ram[SHL0PC], /* picture code */
+		tunhunt_ram[SHEL0H], /* hposition */
+		tunhunt_ram[SHL0V], /* vstart */
+		tunhunt_ram[SHL0VS], /* vstop */
+		tunhunt_ram[SHL0ST], /* vstretch */
+		tunhunt_control & 0x08); /* hstretch */
 
-	draw_shell( bitmap,
-		tunhunt_ram[SHL1PC],	/* picture code */
-		tunhunt_ram[SHEL1H],	/* hposition */
-		tunhunt_ram[SHL1V],	/* vstart */
-		tunhunt_ram[SHL1VS],	/* vstop */
-		tunhunt_ram[SHL1ST],	/* vstretch */
-		tunhunt_control&0x10 ); /* hstretch */
+	draw_shell(bitmap,
+		tunhunt_ram[SHL1PC], /* picture code */
+		tunhunt_ram[SHEL1H], /* hposition */
+		tunhunt_ram[SHL1V], /* vstart */
+		tunhunt_ram[SHL1VS], /* vstop */
+		tunhunt_ram[SHL1ST], /* vstretch */
+		tunhunt_control & 0x10); /* hstretch */
 
 	tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
 }
+

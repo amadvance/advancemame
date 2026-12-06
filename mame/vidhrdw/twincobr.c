@@ -15,19 +15,18 @@
 #include "vidhrdw/crtc6845.h"
 #include "twincobr.h"
 
-
 void twincobr_flipscreen(int flip);
 void twincobr_display(int enable);
 static void twincobr_restore_screen(void);
 
 INT32 twincobr_fg_rom_bank;
 INT32 twincobr_bg_ram_bank;
-INT32 wardner_sprite_hack;	/* Required for weird sprite priority in wardner */
-							/* when hero is in shop. Hero should cover shop owner */
+INT32 wardner_sprite_hack; /* Required for weird sprite priority in wardner */
+/* when hero is in shop. Hero should cover shop owner */
 
-static UINT16 *twincobr_bgvideoram16;
-static UINT16 *twincobr_fgvideoram16;
-static UINT16 *twincobr_txvideoram16;
+static UINT16* twincobr_bgvideoram16;
+static UINT16* twincobr_fgvideoram16;
+static UINT16* twincobr_txvideoram16;
 
 static size_t twincobr_bgvideoram_size;
 static size_t twincobr_fgvideoram_size;
@@ -47,21 +46,20 @@ static INT32 scroll_y;
 static INT32 twincobr_display_on;
 static INT32 twincobr_flip_screen;
 
-static tilemap *bg_tilemap, *fg_tilemap, *tx_tilemap;
-
+static tilemap* bg_tilemap, * fg_tilemap, * tx_tilemap;
 
 static void get_bg_tile_info(int tile_index)
 {
 	int code, tile_number, color;
 
-	code = twincobr_bgvideoram16[tile_index+twincobr_bg_ram_bank];
+	code = twincobr_bgvideoram16[tile_index + twincobr_bg_ram_bank];
 	tile_number = code & 0x0fff;
 	color = (code & 0xf000) >> 12;
 	SET_TILE_INFO(
-			2,
-			tile_number,
-			color,
-			0);
+		2,
+		tile_number,
+		color,
+		0);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -72,10 +70,10 @@ static void get_fg_tile_info(int tile_index)
 	tile_number = (code & 0x0fff) | twincobr_fg_rom_bank;
 	color = (code & 0xf000) >> 12;
 	SET_TILE_INFO(
-			1,
-			tile_number,
-			color,
-			0);
+		1,
+		tile_number,
+		color,
+		0);
 }
 
 static void get_tx_tile_info(int tile_index)
@@ -86,10 +84,10 @@ static void get_tx_tile_info(int tile_index)
 	tile_number = code & 0x07ff;
 	color = (code & 0xf800) >> 11;
 	SET_TILE_INFO(
-			0,
-			tile_number,
-			color,
-			0);
+		0,
+		tile_number,
+		color,
+		0);
 }
 
 /**
@@ -97,36 +95,36 @@ static void get_tx_tile_info(int tile_index)
  */
 static int twincobr_create_tilemaps(void)
 {
-	bg_tilemap = tilemap_create(get_bg_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,64,64);
-	fg_tilemap = tilemap_create(get_fg_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,64,64);
-	tx_tilemap = tilemap_create(get_tx_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,64,32);
+	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 64, 64);
+	fg_tilemap = tilemap_create(get_fg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 64, 64);
+	tx_tilemap = tilemap_create(get_tx_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
 
 	if (!bg_tilemap || !fg_tilemap || !tx_tilemap)
 		return 1;
 
-	tilemap_set_transparent_pen(fg_tilemap,0);
-	tilemap_set_transparent_pen(tx_tilemap,0);
+	tilemap_set_transparent_pen(fg_tilemap, 0);
+	tilemap_set_transparent_pen(tx_tilemap, 0);
 
 	return 0;
 }
 
-VIDEO_START( toaplan0 )
+VIDEO_START(toaplan0)
 {
 	/* the video RAM is accessed via ports, it's not memory mapped */
 	twincobr_txvideoram_size = 0x0800;
-	twincobr_bgvideoram_size = 0x2000;	/* banked two times 0x1000 */
+	twincobr_bgvideoram_size = 0x2000; /* banked two times 0x1000 */
 	twincobr_fgvideoram_size = 0x1000;
 
 	if (twincobr_create_tilemaps()) return 1;
 
-	twincobr_txvideoram16 = auto_malloc(twincobr_txvideoram_size*2);
-	memset(twincobr_txvideoram16,0,twincobr_txvideoram_size*2);
+	twincobr_txvideoram16 = auto_malloc(twincobr_txvideoram_size * 2);
+	memset(twincobr_txvideoram16, 0, twincobr_txvideoram_size * 2);
 
-	twincobr_fgvideoram16 = auto_malloc(twincobr_fgvideoram_size*2);
-	memset(twincobr_fgvideoram16,0,twincobr_fgvideoram_size*2);
+	twincobr_fgvideoram16 = auto_malloc(twincobr_fgvideoram_size * 2);
+	memset(twincobr_fgvideoram16, 0, twincobr_fgvideoram_size * 2);
 
-	twincobr_bgvideoram16 = auto_malloc(twincobr_bgvideoram_size*2);
-	memset(twincobr_bgvideoram16,0,twincobr_bgvideoram_size*2);
+	twincobr_bgvideoram16 = auto_malloc(twincobr_bgvideoram_size * 2);
+	memset(twincobr_bgvideoram16, 0, twincobr_bgvideoram_size * 2);
 
 	twincobr_display_on = 0;
 	twincobr_display(twincobr_display_on);
@@ -161,7 +159,6 @@ static void twincobr_restore_screen(void)
 	twincobr_flipscreen(twincobr_flip_screen);
 }
 
-
 void twincobr_display(int enable)
 {
 	twincobr_display_on = enable;
@@ -177,219 +174,209 @@ void twincobr_flipscreen(int flip)
 	if (flip) {
 		scroll_x = -58;
 		scroll_y = -29;
-		if (toaplan_main_cpu == 1) scroll_y += 256;		/* Wardner */
-	}
-	else {
+		if (toaplan_main_cpu == 1) scroll_y += 256; /* Wardner */
+	} else {
 		scroll_x = 55;
 		scroll_y = 30;
 	}
 }
 
-WRITE16_HANDLER( twincobr_crtc_reg_sel_w )
+WRITE16_HANDLER(twincobr_crtc_reg_sel_w)
 {
 	crtc6845_address_w(offset, data);
 }
 
-WRITE16_HANDLER( twincobr_crtc_data_w )
+WRITE16_HANDLER(twincobr_crtc_data_w)
 {
 	crtc6845_register_w(offset, data);
 }
 
-WRITE16_HANDLER( twincobr_txoffs_w )
+WRITE16_HANDLER(twincobr_txoffs_w)
 {
 	COMBINE_DATA(&txoffs);
 	txoffs %= twincobr_txvideoram_size;
 }
-READ16_HANDLER( twincobr_txram_r )
+READ16_HANDLER(twincobr_txram_r)
 {
 	return twincobr_txvideoram16[txoffs];
 }
-WRITE16_HANDLER( twincobr_txram_w )
+WRITE16_HANDLER(twincobr_txram_w)
 {
 	UINT16 oldword = twincobr_txvideoram16[txoffs];
 
-	if (data != oldword)
-	{
+	if (data != oldword) {
 		COMBINE_DATA(&twincobr_txvideoram16[txoffs]);
-		tilemap_mark_tile_dirty(tx_tilemap,txoffs);
+		tilemap_mark_tile_dirty(tx_tilemap, txoffs);
 	}
 }
 
-WRITE16_HANDLER( twincobr_bgoffs_w )
+WRITE16_HANDLER(twincobr_bgoffs_w)
 {
 	COMBINE_DATA(&bgoffs);
 	bgoffs %= (twincobr_bgvideoram_size >> 1);
 }
-READ16_HANDLER( twincobr_bgram_r )
+READ16_HANDLER(twincobr_bgram_r)
 {
-	return twincobr_bgvideoram16[bgoffs+twincobr_bg_ram_bank];
+	return twincobr_bgvideoram16[bgoffs + twincobr_bg_ram_bank];
 }
-WRITE16_HANDLER( twincobr_bgram_w )
+WRITE16_HANDLER(twincobr_bgram_w)
 {
-	UINT16 oldword = twincobr_bgvideoram16[bgoffs+twincobr_bg_ram_bank];
+	UINT16 oldword = twincobr_bgvideoram16[bgoffs + twincobr_bg_ram_bank];
 
-	if (data != oldword)
-	{
-		COMBINE_DATA(&twincobr_bgvideoram16[bgoffs+twincobr_bg_ram_bank]);
-		tilemap_mark_tile_dirty(bg_tilemap,(bgoffs+twincobr_bg_ram_bank));
+	if (data != oldword) {
+		COMBINE_DATA(&twincobr_bgvideoram16[bgoffs + twincobr_bg_ram_bank]);
+		tilemap_mark_tile_dirty(bg_tilemap, (bgoffs + twincobr_bg_ram_bank));
 	}
 }
 
-WRITE16_HANDLER( twincobr_fgoffs_w )
+WRITE16_HANDLER(twincobr_fgoffs_w)
 {
 	COMBINE_DATA(&fgoffs);
 	fgoffs %= twincobr_fgvideoram_size;
 }
-READ16_HANDLER( twincobr_fgram_r )
+READ16_HANDLER(twincobr_fgram_r)
 {
 	return twincobr_fgvideoram16[fgoffs];
 }
-WRITE16_HANDLER( twincobr_fgram_w )
+WRITE16_HANDLER(twincobr_fgram_w)
 {
 	UINT16 oldword = twincobr_fgvideoram16[fgoffs];
 
-	if (data != oldword)
-	{
+	if (data != oldword) {
 		COMBINE_DATA(&twincobr_fgvideoram16[fgoffs]);
-		tilemap_mark_tile_dirty(fg_tilemap,fgoffs);
+		tilemap_mark_tile_dirty(fg_tilemap, fgoffs);
 	}
 }
 
-
-WRITE16_HANDLER( twincobr_txscroll_w )
+WRITE16_HANDLER(twincobr_txscroll_w)
 {
 	if (offset == 0) {
 		COMBINE_DATA(&txscrollx);
-		tilemap_set_scrollx(tx_tilemap,0,(txscrollx+scroll_x) & 0x1ff);
-	}
-	else {
+		tilemap_set_scrollx(tx_tilemap, 0, (txscrollx + scroll_x) & 0x1ff);
+	} else {
 		COMBINE_DATA(&txscrolly);
-		tilemap_set_scrolly(tx_tilemap,0,(txscrolly+scroll_y) & 0x1ff);
+		tilemap_set_scrolly(tx_tilemap, 0, (txscrolly + scroll_y) & 0x1ff);
 	}
 }
 
-WRITE16_HANDLER( twincobr_bgscroll_w )
+WRITE16_HANDLER(twincobr_bgscroll_w)
 {
 	if (offset == 0) {
 		COMBINE_DATA(&bgscrollx);
-		tilemap_set_scrollx(bg_tilemap,0,(bgscrollx+scroll_x) & 0x1ff);
-	}
-	else {
+		tilemap_set_scrollx(bg_tilemap, 0, (bgscrollx + scroll_x) & 0x1ff);
+	} else {
 		COMBINE_DATA(&bgscrolly);
-		tilemap_set_scrolly(bg_tilemap,0,(bgscrolly+scroll_y) & 0x1ff);
+		tilemap_set_scrolly(bg_tilemap, 0, (bgscrolly + scroll_y) & 0x1ff);
 	}
 }
 
-WRITE16_HANDLER( twincobr_fgscroll_w )
+WRITE16_HANDLER(twincobr_fgscroll_w)
 {
 	if (offset == 0) {
 		COMBINE_DATA(&fgscrollx);
-		tilemap_set_scrollx(fg_tilemap,0,(fgscrollx+scroll_x) & 0x1ff);
-	}
-	else {
+		tilemap_set_scrollx(fg_tilemap, 0, (fgscrollx + scroll_x) & 0x1ff);
+	} else {
 		COMBINE_DATA(&fgscrolly);
-		tilemap_set_scrolly(fg_tilemap,0,(fgscrolly+scroll_y) & 0x1ff);
+		tilemap_set_scrolly(fg_tilemap, 0, (fgscrolly + scroll_y) & 0x1ff);
 	}
 }
 
-WRITE16_HANDLER( twincobr_exscroll_w )	/* Extra unused video layer */
+WRITE16_HANDLER(twincobr_exscroll_w) /* Extra unused video layer */
 {
-	if (offset == 0) logerror("PC - write %04x to unknown video scroll Y register\n",data);
-	else logerror("PC - write %04x to unknown video scroll X register\n",data);
+	if (offset == 0) logerror("PC - write %04x to unknown video scroll Y register\n", data);
+	else logerror("PC - write %04x to unknown video scroll X register\n", data);
 }
 
-WRITE8_HANDLER( wardner_txlayer_w )
+WRITE8_HANDLER(wardner_txlayer_w)
 {
 	int shift = 8 * (offset & 1);
 	twincobr_txoffs_w(offset / 2, data << shift, 0xff00 >> shift);
 }
 
-WRITE8_HANDLER( wardner_bglayer_w )
+WRITE8_HANDLER(wardner_bglayer_w)
 {
 	int shift = 8 * (offset & 1);
 	twincobr_bgoffs_w(offset / 2, data << shift, 0xff00 >> shift);
 }
 
-WRITE8_HANDLER( wardner_fglayer_w )
+WRITE8_HANDLER(wardner_fglayer_w)
 {
 	int shift = 8 * (offset & 1);
 	twincobr_fgoffs_w(offset / 2, data << shift, 0xff00 >> shift);
 }
 
-WRITE8_HANDLER( wardner_txscroll_w )
+WRITE8_HANDLER(wardner_txscroll_w)
 {
 	int shift = 8 * (offset & 1);
 	twincobr_txscroll_w(offset / 2, data << shift, 0xff00 >> shift);
 }
 
-WRITE8_HANDLER( wardner_bgscroll_w )
+WRITE8_HANDLER(wardner_bgscroll_w)
 {
 	int shift = 8 * (offset & 1);
 	twincobr_bgscroll_w(offset / 2, data << shift, 0xff00 >> shift);
 }
 
-WRITE8_HANDLER( wardner_fgscroll_w )
+WRITE8_HANDLER(wardner_fgscroll_w)
 {
 	int shift = 8 * (offset & 1);
 	twincobr_fgscroll_w(offset / 2, data << shift, 0xff00 >> shift);
 }
 
-WRITE8_HANDLER( wardner_exscroll_w )	/* Extra unused video layer */
+WRITE8_HANDLER(wardner_exscroll_w) /* Extra unused video layer */
 {
-	switch (offset)
-	{
-		case 01:	data <<= 8;
-		case 00:	logerror("PC - write %04x to unknown video scroll X register\n",data); break;
-		case 03:	data <<= 8;
-		case 02:	logerror("PC - write %04x to unknown video scroll Y register\n",data); break;
+	switch (offset) {
+	case 01 :        data <<= 8;
+	case 00 :        logerror("PC - write %04x to unknown video scroll X register\n", data); break;
+	case 03 :        data <<= 8;
+	case 02 :        logerror("PC - write %04x to unknown video scroll Y register\n", data); break;
 	}
 }
 
-READ8_HANDLER( wardner_videoram_r )
+READ8_HANDLER(wardner_videoram_r)
 {
 	int shift = 8 * (offset & 1);
-	switch (offset/2) {
-		case 0: return twincobr_txram_r(0,0) >> shift; break;
-		case 1: return twincobr_bgram_r(0,0) >> shift; break;
-		case 2: return twincobr_fgram_r(0,0) >> shift; break;
+	switch (offset / 2) {
+	case 0 : return twincobr_txram_r(0, 0) >> shift; break;
+	case 1 : return twincobr_bgram_r(0, 0) >> shift; break;
+	case 2 : return twincobr_fgram_r(0, 0) >> shift; break;
 	}
 	return 0;
 }
 
-WRITE8_HANDLER( wardner_videoram_w )
+WRITE8_HANDLER(wardner_videoram_w)
 {
 	int shift = 8 * (offset & 1);
-	switch (offset/2) {
-		case 0: twincobr_txram_w(0,data << shift, 0xff00 >> shift); break;
-		case 1: twincobr_bgram_w(0,data << shift, 0xff00 >> shift); break;
-		case 2: twincobr_fgram_w(0,data << shift, 0xff00 >> shift); break;
+	switch (offset / 2) {
+	case 0 : twincobr_txram_w(0, data << shift, 0xff00 >> shift); break;
+	case 1 : twincobr_bgram_w(0, data << shift, 0xff00 >> shift); break;
+	case 2 : twincobr_fgram_w(0, data << shift, 0xff00 >> shift); break;
 	}
 }
 
-READ8_HANDLER( wardner_sprite_r )
+READ8_HANDLER(wardner_sprite_r)
 {
 	int shift = (offset & 1) * 8;
-	return spriteram16[offset/2] >> shift;
+	return spriteram16[offset / 2] >> shift;
 }
 
-WRITE8_HANDLER( wardner_sprite_w )
+WRITE8_HANDLER(wardner_sprite_w)
 {
 	if (offset & 1)
-		spriteram16[offset/2] = (spriteram16[offset/2] & 0x00ff) | (data << 8);
+		spriteram16[offset / 2] = (spriteram16[offset / 2] & 0x00ff) | (data << 8);
 	else
-		spriteram16[offset/2] = (spriteram16[offset/2] & 0xff00) | data;
+		spriteram16[offset / 2] = (spriteram16[offset / 2] & 0xff00) | data;
 }
 
-WRITE8_HANDLER( wardner_CRTC_reg_sel_w )
+WRITE8_HANDLER(wardner_CRTC_reg_sel_w)
 {
 	crtc6845_address_w(offset, data);
 }
 
-WRITE8_HANDLER( wardner_CRTC_data_w )
+WRITE8_HANDLER(wardner_CRTC_data_w)
 {
 	crtc6845_register_w(0, data);
 }
-
 
 /**
  * Ugly sprite hack for Wardner when hero is in shop
@@ -397,107 +384,97 @@ WRITE8_HANDLER( wardner_CRTC_data_w )
 static void wardner_sprite_priority_hack(void)
 {
 	if (fgscrollx != bgscrollx) {
-		if ((fgscrollx==0x1c9) || (twincobr_flip_screen && (fgscrollx==0x17a))) {	/* in the shop ? */
-			int wardner_hack = buffered_spriteram16[0x0b04/2];
-		/* sprite position 0x6300 to 0x8700 -- hero on shop keeper (normal) */
-		/* sprite position 0x3900 to 0x5e00 -- hero on shop keeper (flip) */
-			if ((wardner_hack > 0x3900) && (wardner_hack < 0x8700)) {	/* hero at shop keeper ? */
-				wardner_hack = buffered_spriteram16[0x0b02/2];
-				wardner_hack |= 0x0400;			/* make hero top priority */
-				buffered_spriteram16[0x0b02/2] = wardner_hack;
-				wardner_hack = buffered_spriteram16[0x0b0a/2];
+		if ((fgscrollx == 0x1c9) || (twincobr_flip_screen && (fgscrollx == 0x17a))) { /* in the shop ? */
+			int wardner_hack = buffered_spriteram16[0x0b04 / 2];
+			/* sprite position 0x6300 to 0x8700 -- hero on shop keeper (normal) */
+			/* sprite position 0x3900 to 0x5e00 -- hero on shop keeper (flip) */
+			if ((wardner_hack > 0x3900) && (wardner_hack < 0x8700)) { /* hero at shop keeper ? */
+				wardner_hack = buffered_spriteram16[0x0b02 / 2];
+				wardner_hack |= 0x0400; /* make hero top priority */
+				buffered_spriteram16[0x0b02 / 2] = wardner_hack;
+				wardner_hack = buffered_spriteram16[0x0b0a / 2];
 				wardner_hack |= 0x0400;
-				buffered_spriteram16[0x0b0a/2] = wardner_hack;
-				wardner_hack = buffered_spriteram16[0x0b12/2];
+				buffered_spriteram16[0x0b0a / 2] = wardner_hack;
+				wardner_hack = buffered_spriteram16[0x0b12 / 2];
 				wardner_hack |= 0x0400;
-				buffered_spriteram16[0x0b12/2] = wardner_hack;
-				wardner_hack = buffered_spriteram16[0x0b1a/2];
+				buffered_spriteram16[0x0b12 / 2] = wardner_hack;
+				wardner_hack = buffered_spriteram16[0x0b1a / 2];
 				wardner_hack |= 0x0400;
-				buffered_spriteram16[0x0b1a/2] = wardner_hack;
+				buffered_spriteram16[0x0b1a / 2] = wardner_hack;
 			}
 		}
 	}
 }
 
-
-
 #ifdef MAME_DEBUG
 void twincobr_log_vram(void)
 {
-	if ( code_pressed(KEYCODE_M) )
-	{
+	if (code_pressed(KEYCODE_M)) {
 		offs_t tile_voffs;
 		int tcode[3];
 		while (code_pressed(KEYCODE_M)) ;
 		logerror("Scrolls             BG-X BG-Y  FG-X FG-Y  TX-X  TX-Y\n");
-		logerror("------>             %04x %04x  %04x %04x  %04x  %04x\n",bgscrollx,bgscrolly,fgscrollx,fgscrolly,txscrollx,txscrolly);
-		for ( tile_voffs = 0; tile_voffs < (twincobr_txvideoram_size/2); tile_voffs++ )
-		{
+		logerror("------>             %04x %04x  %04x %04x  %04x  %04x\n", bgscrollx, bgscrolly, fgscrollx, fgscrolly, txscrollx, txscrolly);
+		for ( tile_voffs = 0; tile_voffs < (twincobr_txvideoram_size / 2); tile_voffs++ ) {
 			tcode[1] = twincobr_bgvideoram16[tile_voffs];
 			tcode[2] = twincobr_fgvideoram16[tile_voffs];
 			tcode[3] = twincobr_txvideoram16[tile_voffs];
 			logerror("$(%04x)  (Col-Tile) BG1:%01x-%03x  FG1:%01x-%03x  TX1:%02x-%03x\n", tile_voffs,
-							tcode[1] & 0xf000 >> 12, tcode[1] & 0x0fff,
-							tcode[2] & 0xf000 >> 12, tcode[2] & 0x0fff,
-							tcode[3] & 0xf800 >> 11, tcode[3] & 0x07ff);
+				tcode[1] & 0xf000 >> 12, tcode[1] & 0x0fff,
+				tcode[2] & 0xf000 >> 12, tcode[2] & 0x0fff,
+				tcode[3] & 0xf800 >> 11, tcode[3] & 0x07ff);
 		}
-		for ( tile_voffs = (twincobr_txvideoram_size/2); tile_voffs < (twincobr_fgvideoram_size/2); tile_voffs++ )
-		{
+		for ( tile_voffs = (twincobr_txvideoram_size / 2); tile_voffs < (twincobr_fgvideoram_size / 2); tile_voffs++ ) {
 			tcode[1] = twincobr_bgvideoram16[tile_voffs];
 			tcode[2] = twincobr_fgvideoram16[tile_voffs];
 			logerror("$(%04x)  (Col-Tile) BG1:%01x-%03x  FG1:%01x-%03x\n", tile_voffs,
-							tcode[1] & 0xf000 >> 12, tcode[1] & 0x0fff,
-							tcode[2] & 0xf000 >> 12, tcode[2] & 0x0fff);
+				tcode[1] & 0xf000 >> 12, tcode[1] & 0x0fff,
+				tcode[2] & 0xf000 >> 12, tcode[2] & 0x0fff);
 		}
-		for ( tile_voffs = (twincobr_fgvideoram_size/2); tile_voffs < (twincobr_bgvideoram_size/2); tile_voffs++ )
-		{
+		for ( tile_voffs = (twincobr_fgvideoram_size / 2); tile_voffs < (twincobr_bgvideoram_size / 2); tile_voffs++ ) {
 			tcode[1] = twincobr_bgvideoram16[tile_voffs];
 			logerror("$(%04x)  (Col-Tile) BG1:%01x-%03x\n", tile_voffs,
-							tcode[1] & 0xf000 >> 12, tcode[1] & 0x0fff);
+				tcode[1] & 0xf000 >> 12, tcode[1] & 0x0fff);
 		}
 	}
 }
 #endif
 
-
-static void twincobr_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int priority )
+static void twincobr_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect, int priority)
 {
 	int offs;
 
-	if (twincobr_display_on)
-	{
-		for (offs = 0;offs < spriteram_size/2;offs += 4)
-		{
-			int attribute,sx,sy,flipx,flipy;
+	if (twincobr_display_on) {
+		for (offs = 0; offs < spriteram_size / 2; offs += 4) {
+			int attribute, sx, sy, flipx, flipy;
 			int sprite, color;
 
 			attribute = buffered_spriteram16[offs + 1];
-			if ((attribute & 0x0c00) == priority) {	/* low priority */
+			if ((attribute & 0x0c00) == priority) { /* low priority */
 				sy = buffered_spriteram16[offs + 3] >> 7;
-				if (sy != 0x0100) {		/* sx = 0x01a0 or 0x0040*/
+				if (sy != 0x0100) { /* sx = 0x01a0 or 0x0040*/
 					sprite = buffered_spriteram16[offs] & 0x7ff;
-					color  = attribute & 0x3f;
+					color = attribute & 0x3f;
 					sx = buffered_spriteram16[offs + 2] >> 7;
 					flipx = attribute & 0x100;
-					if (flipx) sx -= 14;		/* should really be 15 */
+					if (flipx) sx -= 14; /* should really be 15 */
 					flipy = attribute & 0x200;
-					drawgfx(bitmap,Machine->gfx[3],
+					drawgfx(bitmap, Machine->gfx[3],
 						sprite,
 						color,
-						flipx,flipy,
-						sx-32,sy-16,
-						cliprect,TRANSPARENCY_PEN,0);
+						flipx, flipy,
+						sx - 32, sy - 16,
+						cliprect, TRANSPARENCY_PEN, 0);
 				}
 			}
 		}
 	}
 }
 
-
 /**
  * Draw the game screen in the given mame_bitmap.
  */
-VIDEO_UPDATE( toaplan0 )
+VIDEO_UPDATE(toaplan0)
 {
 #ifdef MAME_DEBUG
 	twincobr_log_vram();
@@ -505,23 +482,23 @@ VIDEO_UPDATE( toaplan0 )
 
 	if (wardner_sprite_hack) wardner_sprite_priority_hack();
 
-	fillbitmap(bitmap,Machine->pens[0],cliprect);
+	fillbitmap(bitmap, Machine->pens[0], cliprect);
 
-	tilemap_draw(bitmap,cliprect,bg_tilemap,TILEMAP_IGNORE_TRANSPARENCY,0);
-	twincobr_draw_sprites(bitmap,cliprect,0x0400);
-	tilemap_draw(bitmap,cliprect,fg_tilemap,0,0);
-	twincobr_draw_sprites(bitmap,cliprect,0x0800);
-	tilemap_draw(bitmap,cliprect,tx_tilemap,0,0);
-	twincobr_draw_sprites(bitmap,cliprect,0x0c00);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, TILEMAP_IGNORE_TRANSPARENCY, 0);
+	twincobr_draw_sprites(bitmap, cliprect, 0x0400);
+	tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
+	twincobr_draw_sprites(bitmap, cliprect, 0x0800);
+	tilemap_draw(bitmap, cliprect, tx_tilemap, 0, 0);
+	twincobr_draw_sprites(bitmap, cliprect, 0x0c00);
 }
 
-
-VIDEO_EOF( toaplan0 )
+VIDEO_EOF(toaplan0)
 {
 	/*
 	 * Spriteram is always 1 frame ahead, suggesting spriteram buffering.
 	 *  There are no CPU output registers that control this so we
 	 *  assume it happens automatically every frame, at the end of vblank
 	 */
-	buffer_spriteram16_w(0,0,0);
+	buffer_spriteram16_w(0, 0, 0);
 }
+

@@ -22,23 +22,22 @@
 
 #include "i2cmem.h"
 
-#define STATE_IDLE			0
-#define STATE_DEVSEL		1
-#define STATE_ADDRESSLOW	3
-#define STATE_DATAIN		4
-#define STATE_READSELACK	5
-#define STATE_DATAOUT		6
-#define STATE_RESET			7
+#define STATE_IDLE 0
+#define STATE_DEVSEL 1
+#define STATE_ADDRESSLOW 3
+#define STATE_DATAIN 4
+#define STATE_READSELACK 5
+#define STATE_DATAOUT 6
+#define STATE_RESET 7
 
-#define DEVSEL_RW			0x01
-#define DEVSEL_ADDRESS		0xfe
+#define DEVSEL_RW 0x01
+#define DEVSEL_ADDRESS 0xfe
 
-#define SLAVE_ADDRESS		0xa0
-#define MAX_SIZE			0x800
-#define MAX_PAGE			16
+#define SLAVE_ADDRESS 0xa0
+#define MAX_SIZE 0x800
+#define MAX_PAGE 16
 
-static struct
-{
+static struct {
 	UINT8 data[MAX_SIZE];
 	UINT8 page[MAX_PAGE];
 	int data_size;
@@ -89,7 +88,7 @@ void i2cmem_init(int data_size, int write_page_size)
 	i2c.page_written_size = 0;
 }
 
-UINT8 *i2cmem_get_data(void)
+UINT8* i2cmem_get_data(void)
 {
 	return i2c.data;
 }
@@ -109,13 +108,10 @@ void i2cmem_write_sda(int state)
 	i2c.sdaw = state;
 
 	/* a change of the data line while the clock is high is a start or a stop */
-	if (i2c.scl && i2c.sdar)
-	{
-		if (i2c.sdaw)
-		{
+	if (i2c.scl && i2c.sdar) {
+		if (i2c.sdaw) {
 			/* the written page is committed only at the stop */
-			if (i2c.page_written_size > 0)
-			{
+			if (i2c.page_written_size > 0) {
 				int base = data_offset();
 				int root = base & ~(i2c.write_page_size - 1);
 				int i;
@@ -126,9 +122,7 @@ void i2cmem_write_sda(int state)
 				i2c.page_written_size = 0;
 			}
 			i2c.state = STATE_IDLE;
-		}
-		else
-		{
+		} else {
 			i2c.state = STATE_DEVSEL;
 			i2c.bits = 0;
 		}
@@ -142,60 +136,43 @@ void i2cmem_write_scl(int state)
 
 	i2c.scl = state;
 
-	switch (i2c.state)
-	{
-	case STATE_DEVSEL:
-	case STATE_ADDRESSLOW:
-	case STATE_DATAIN:
-		if (i2c.bits < 8)
-		{
-			if (i2c.scl)
-			{
+	switch (i2c.state) {
+	case STATE_DEVSEL :
+	case STATE_ADDRESSLOW :
+	case STATE_DATAIN :
+		if (i2c.bits < 8) {
+			if (i2c.scl) {
 				i2c.shift = ((i2c.shift << 1) | i2c.sdaw) & 0xff;
 				++i2c.bits;
 			}
-		}
-		else
-		{
-			if (i2c.scl)
-			{
+		} else {
+			if (i2c.scl) {
 				++i2c.bits;
-			}
-			else
-			{
-				if (i2c.bits == 8)
-				{
-					switch (i2c.state)
-					{
-					case STATE_DEVSEL:
+			} else {
+				if (i2c.bits == 8) {
+					switch (i2c.state) {
+					case STATE_DEVSEL :
 						i2c.devsel = i2c.shift;
 
-						if (i2c.devsel == 0)
-						{
+						if (i2c.devsel == 0) {
 							i2c.state = STATE_RESET;
-						}
-						else if (!select_device())
-						{
+						} else if (!select_device()) {
 							i2c.state = STATE_IDLE;
-						}
-						else if ((i2c.devsel & DEVSEL_RW) == 0)
-						{
+						} else if ((i2c.devsel & DEVSEL_RW) == 0) {
 							i2c.state = STATE_ADDRESSLOW;
-						}
-						else
-						{
+						} else {
 							i2c.state = STATE_READSELACK;
 						}
 						break;
 
-					case STATE_ADDRESSLOW:
+					case STATE_ADDRESSLOW :
 						i2c.byteaddr = i2c.shift | (((i2c.devsel & DEVSEL_ADDRESS) << 7) & address_mask());
 						i2c.page_offset = 0;
 						i2c.page_written_size = 0;
 						i2c.state = STATE_DATAIN;
 						break;
 
-					case STATE_DATAIN:
+					case STATE_DATAIN :
 						i2c.page[i2c.page_offset] = i2c.shift;
 
 						++i2c.page_offset;
@@ -210,9 +187,7 @@ void i2cmem_write_scl(int state)
 					/* acknowledge */
 					if (i2c.state != STATE_IDLE)
 						i2c.sdar = 0;
-				}
-				else
-				{
+				} else {
 					i2c.bits = 0;
 					i2c.sdar = 1;
 				}
@@ -220,22 +195,17 @@ void i2cmem_write_scl(int state)
 		}
 		break;
 
-	case STATE_READSELACK:
+	case STATE_READSELACK :
 		i2c.bits = 0;
 		i2c.state = STATE_DATAOUT;
 		break;
 
-	case STATE_DATAOUT:
-		if (i2c.bits < 8)
-		{
-			if (i2c.scl)
-			{
+	case STATE_DATAOUT :
+		if (i2c.bits < 8) {
+			if (i2c.scl) {
 				++i2c.bits;
-			}
-			else
-			{
-				if (i2c.bits == 0)
-				{
+			} else {
+				if (i2c.bits == 0) {
 					i2c.shift = i2c.data[data_offset()];
 					i2c.byteaddr = (i2c.byteaddr + 1) & address_mask();
 				}
@@ -243,29 +213,22 @@ void i2cmem_write_scl(int state)
 				i2c.sdar = (i2c.shift >> 7) & 1;
 				i2c.shift = (i2c.shift << 1) & 0xff;
 			}
-		}
-		else
-		{
-			if (i2c.scl)
-			{
+		} else {
+			if (i2c.scl) {
 				/* the reader doesn't acknowledge the last byte */
 				if (i2c.sdaw)
 					i2c.state = STATE_IDLE;
 
 				i2c.bits = 0;
-			}
-			else
-			{
+			} else {
 				i2c.sdar = 1;
 			}
 		}
 		break;
 
-	case STATE_RESET:
-		if (i2c.scl)
-		{
-			if (i2c.bits > 8)
-			{
+	case STATE_RESET :
+		if (i2c.scl) {
+			if (i2c.bits > 8) {
 				i2c.state = STATE_IDLE;
 				i2c.sdar = 1;
 			}
@@ -282,3 +245,4 @@ int i2cmem_read_sda(void)
 
 	return i2c.sdar & 1;
 }
+

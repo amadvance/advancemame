@@ -11,13 +11,13 @@
  * video hardware (midzeus2.c) is not ported.
  */
 
-#define MIDZEUS_VIDEO_CLOCK		66666700
+#define MIDZEUS_VIDEO_CLOCK 66666700
 
+extern UINT32* zeusbase;
 
-extern UINT32 *zeusbase;
+VIDEO_START(midzeus);
+VIDEO_UPDATE(midzeus);
 
-VIDEO_START( midzeus );
-VIDEO_UPDATE( midzeus );
+READ32_HANDLER(zeus_r);
+WRITE32_HANDLER(zeus_w);
 
-READ32_HANDLER( zeus_r );
-WRITE32_HANDLER( zeus_w );

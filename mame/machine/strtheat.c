@@ -22,15 +22,13 @@
 
 static void strtheat_decrypt_rom_8(void)
 {
-	int oldbyte,inverted_oldbyte,newbyte;
+	int oldbyte, inverted_oldbyte, newbyte;
 	int mem;
-	unsigned char *RAM;
+	unsigned char* RAM;
 
 	RAM = memory_region(REGION_CPU1);
 
-
-	for (mem=0;mem<0x4000;mem++)
-	{
+	for (mem = 0; mem < 0x4000; mem++) {
 		oldbyte = RAM[mem];
 		inverted_oldbyte = ~oldbyte;
 
@@ -42,7 +40,7 @@ static void strtheat_decrypt_rom_8(void)
 		newbyte = 0;
 
 		/* start  c */
-		newbyte  = (inverted_oldbyte & 0x80) >> 3;
+		newbyte = (inverted_oldbyte & 0x80) >> 3;
 		newbyte |= (inverted_oldbyte & 0x40) >> 0;
 		newbyte |= (inverted_oldbyte & 0x20) >> 5;
 		newbyte |= (inverted_oldbyte & 0x10) >> 2;
@@ -57,14 +55,13 @@ static void strtheat_decrypt_rom_8(void)
 
 static void strtheat_decrypt_rom_9(void)
 {
-	int oldbyte,inverted_oldbyte,newbyte;
+	int oldbyte, inverted_oldbyte, newbyte;
 	int mem;
-	unsigned char *RAM;
+	unsigned char* RAM;
 
 	RAM = memory_region(REGION_CPU1);
 
-	for (mem=0;mem<0x4000;mem++)
-	{
+	for (mem = 0; mem < 0x4000; mem++) {
 		oldbyte = RAM[mem];
 		inverted_oldbyte = ~oldbyte;
 
@@ -76,7 +73,7 @@ static void strtheat_decrypt_rom_9(void)
 		newbyte = 0;
 
 		/* d */
-		newbyte  = (oldbyte & 0x80) >> 5;
+		newbyte = (oldbyte & 0x80) >> 5;
 		newbyte |= (inverted_oldbyte & 0x40) << 0;
 		newbyte |= (inverted_oldbyte & 0x20) >> 5;
 		newbyte |= (inverted_oldbyte & 0x10) << 1;
@@ -91,14 +88,13 @@ static void strtheat_decrypt_rom_9(void)
 
 static void strtheat_decrypt_rom_A(void)
 {
-	int oldbyte,inverted_oldbyte,newbyte;
+	int oldbyte, inverted_oldbyte, newbyte;
 	int mem;
-	unsigned char *RAM;
+	unsigned char* RAM;
 
 	RAM = memory_region(REGION_CPU1);
 
-	for (mem=0;mem<0x4000;mem++)
-	{
+	for (mem = 0; mem < 0x4000; mem++) {
 		oldbyte = RAM[mem];
 		inverted_oldbyte = ~oldbyte;
 
@@ -110,7 +106,7 @@ static void strtheat_decrypt_rom_A(void)
 		newbyte = 0;
 
 		/* DAHF bGcE   dis B */
-		newbyte  = (inverted_oldbyte & 0x80) >> 3;
+		newbyte = (inverted_oldbyte & 0x80) >> 3;
 		newbyte |= (inverted_oldbyte & 0x40) << 1;
 		newbyte |= (inverted_oldbyte & 0x20) >> 5;
 		newbyte |= (inverted_oldbyte & 0x10) >> 2;
@@ -125,14 +121,13 @@ static void strtheat_decrypt_rom_A(void)
 
 static void strtheat_decrypt_rom_B(void)
 {
-	int oldbyte,inverted_oldbyte,newbyte;
+	int oldbyte, inverted_oldbyte, newbyte;
 	int mem;
-	unsigned char *RAM;
+	unsigned char* RAM;
 
 	RAM = memory_region(REGION_CPU1);
 
-	for (mem=0;mem<0x4000;mem++)
-	{
+	for (mem = 0; mem < 0x4000; mem++) {
 		oldbyte = RAM[mem];
 		inverted_oldbyte = ~oldbyte;
 
@@ -144,7 +139,7 @@ static void strtheat_decrypt_rom_B(void)
 		newbyte = 0;
 
 		/* a  ascii fAHCbGDE */
-		newbyte  = (oldbyte & 0x80) >> 5;
+		newbyte = (oldbyte & 0x80) >> 5;
 		newbyte |= (inverted_oldbyte & 0x40) << 1;
 		newbyte |= (inverted_oldbyte & 0x20) >> 5;
 		newbyte |= (inverted_oldbyte & 0x10) << 1;
@@ -157,35 +152,29 @@ static void strtheat_decrypt_rom_B(void)
 	}
 }
 
-static READ8_HANDLER( strtheat_inputport_0_r )
+static READ8_HANDLER(strtheat_inputport_0_r)
 {
-	if(readinputport(3) & 0x40)
-	{
+	if (readinputport(3) & 0x40) {
 		/* Joystick inputs */
 		return readinputport(0);
-	}
-	else
-	{
+	} else {
 		/* Steering Wheel inputs */
 		return (readinputport(0) & ~3) | (readinputport(4) & 3);
 	}
 }
 
-static READ8_HANDLER( strtheat_inputport_1_r )
+static READ8_HANDLER(strtheat_inputport_1_r)
 {
-	if(readinputport(3) & 0x40)
-	{
+	if (readinputport(3) & 0x40) {
 		/* Joystick inputs */
 		return readinputport(1);
-	}
-	else
-	{
+	} else {
 		/* Steering Wheel inputs */
 		return (readinputport(1) & ~3) | (readinputport(5) & 3);
 	}
 }
 
-DRIVER_INIT( strtheat )
+DRIVER_INIT(strtheat)
 {
 	/*
 	 * While the PAL supports up to 16 decryption methods, only four
@@ -201,3 +190,4 @@ DRIVER_INIT( strtheat )
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x7c00, 0x7c00, 0, 0, strtheat_inputport_0_r);
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x7c80, 0x7c80, 0, 0, strtheat_inputport_1_r);
 }
+

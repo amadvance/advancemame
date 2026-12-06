@@ -9,27 +9,23 @@
 
 #include "driver.h"
 
-
-
 /**
  * Palette Setting.
  */
-PALETTE_INIT( minivadr )
+PALETTE_INIT(minivadr)
 {
-	palette_set_color(0,0x00,0x00,0x00);
-	palette_set_color(1,0xff,0xff,0xff);
+	palette_set_color(0, 0x00, 0x00, 0x00);
+	palette_set_color(1, 0xff, 0xff, 0xff);
 }
-
 
 /**
  * Draw Pixel.
  */
-WRITE8_HANDLER( minivadr_videoram_w )
+WRITE8_HANDLER(minivadr_videoram_w)
 {
 	int i;
 	int x, y;
 	int color;
-
 
 	videoram[offset] = data;
 
@@ -37,12 +33,10 @@ WRITE8_HANDLER( minivadr_videoram_w )
 	y = (offset / 32);
 
 	if (x >= Machine->visible_area.min_x &&
-			x <= Machine->visible_area.max_x &&
-			y >= Machine->visible_area.min_y &&
-			y <= Machine->visible_area.max_y)
-	{
-		for (i = 0; i < 8; i++)
-		{
+		x <= Machine->visible_area.max_x &&
+		y >= Machine->visible_area.min_y &&
+		y <= Machine->visible_area.max_y) {
+		for (i = 0; i < 8; i++) {
 			color = Machine->pens[((data >> i) & 0x01)];
 
 			plot_pixel(tmpbitmap, x + (7 - i), y, color);
@@ -50,17 +44,16 @@ WRITE8_HANDLER( minivadr_videoram_w )
 	}
 }
 
-
-VIDEO_UPDATE( minivadr )
+VIDEO_UPDATE(minivadr)
 {
-	if (get_vh_global_attribute_changed())
-	{
+	if (get_vh_global_attribute_changed()) {
 		int offs;
 
 		/* redraw bitmap */
 
 		for (offs = 0; offs < videoram_size; offs++)
-			minivadr_videoram_w(offs,videoram[offs]);
+			minivadr_videoram_w(offs, videoram[offs]);
 	}
-	copybitmap(bitmap,tmpbitmap,0,0,0,0,&Machine->visible_area,TRANSPARENCY_NONE,0);
+	copybitmap(bitmap, tmpbitmap, 0, 0, 0, 0, &Machine->visible_area, TRANSPARENCY_NONE, 0);
 }
+

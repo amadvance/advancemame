@@ -10,21 +10,19 @@
 #include "driver.h"
 #include "cpu/z80/z80.h"
 
-
-static UINT8 *ojankohs_videoram;
-static UINT8 *ojankohs_colorram;
-static UINT8 *ojankohs_paletteram;
+static UINT8* ojankohs_videoram;
+static UINT8* ojankohs_colorram;
+static UINT8* ojankohs_paletteram;
 static int ojankohs_gfxreg;
 static int ojankohs_flipscreen;
 static int ojankohs_scrollx, ojankohs_scrolly;
-static tilemap *ojankohs_tilemap;
+static tilemap* ojankohs_tilemap;
 static int ojankoc_screen_refresh;
-static mame_bitmap *ojankoc_tmpbitmap;
+static mame_bitmap* ojankoc_tmpbitmap;
 
-WRITE8_HANDLER( ojankoc_videoram_w );
+WRITE8_HANDLER(ojankoc_videoram_w);
 
-
-PALETTE_INIT( ojankoy )
+PALETTE_INIT(ojankoy)
 {
 	int i;
 	int bit0, bit1, bit2, bit3, bit4, r, g, b;
@@ -54,12 +52,12 @@ PALETTE_INIT( ojankoy )
 	}
 }
 
-READ8_HANDLER( ojankohs_palette_r )
+READ8_HANDLER(ojankohs_palette_r)
 {
 	return ojankohs_paletteram[offset];
 }
 
-WRITE8_HANDLER( ojankohs_palette_w )
+WRITE8_HANDLER(ojankohs_palette_w)
 {
 	int r, g, b;
 
@@ -69,7 +67,7 @@ WRITE8_HANDLER( ojankohs_palette_w )
 
 	r = (ojankohs_paletteram[offset + 0] & 0x7c) >> 2;
 	g = ((ojankohs_paletteram[offset + 0] & 0x03) << 3) |
-			((ojankohs_paletteram[offset + 1] & 0xe0) >> 5);
+		((ojankohs_paletteram[offset + 1] & 0xe0) >> 5);
 	b = (ojankohs_paletteram[offset + 1] & 0x1f) >> 0;
 
 	r = (r << 3) | (r >> 2);
@@ -79,7 +77,7 @@ WRITE8_HANDLER( ojankohs_palette_w )
 	palette_set_color(offset >> 1, r, g, b);
 }
 
-WRITE8_HANDLER( ccasino_palette_w )
+WRITE8_HANDLER(ccasino_palette_w)
 {
 	int r, g, b;
 
@@ -92,7 +90,7 @@ WRITE8_HANDLER( ccasino_palette_w )
 
 	r = (ojankohs_paletteram[offset + 0] & 0x7c) >> 2;
 	g = ((ojankohs_paletteram[offset + 0] & 0x03) << 3) |
-			((ojankohs_paletteram[offset + 1] & 0xe0) >> 5);
+		((ojankohs_paletteram[offset + 1] & 0xe0) >> 5);
 	b = (ojankohs_paletteram[offset + 1] & 0x1f) >> 0;
 
 	r = (r << 3) | (r >> 2);
@@ -102,7 +100,7 @@ WRITE8_HANDLER( ccasino_palette_w )
 	palette_set_color(offset >> 1, r, g, b);
 }
 
-WRITE8_HANDLER( ojankoc_palette_w )
+WRITE8_HANDLER(ojankoc_palette_w)
 {
 	int r, g, b, color;
 
@@ -114,8 +112,8 @@ WRITE8_HANDLER( ojankoc_palette_w )
 	color = (ojankohs_paletteram[offset & 0x1e] << 8) | ojankohs_paletteram[offset | 0x01];
 
 	r = (color >> 10) & 0x1f;
-	g = (color >>  5) & 0x1f;
-	b = (color >>  0) & 0x1f;
+	g = (color >> 5) & 0x1f;
+	b = (color >> 0) & 0x1f;
 
 	r = (r << 3) | (r >> 2);
 	g = (g << 3) | (g >> 2);
@@ -124,13 +122,12 @@ WRITE8_HANDLER( ojankoc_palette_w )
 	palette_set_color(offset >> 1, r, g, b);
 }
 
-
-READ8_HANDLER( ojankohs_videoram_r )
+READ8_HANDLER(ojankohs_videoram_r)
 {
 	return ojankohs_videoram[offset];
 }
 
-WRITE8_HANDLER( ojankohs_videoram_w )
+WRITE8_HANDLER(ojankohs_videoram_w)
 {
 	if (ojankohs_videoram[offset] != data) {
 		ojankohs_videoram[offset] = data;
@@ -138,18 +135,18 @@ WRITE8_HANDLER( ojankohs_videoram_w )
 	}
 }
 
-READ8_HANDLER( ojankohs_colorram_r )
+READ8_HANDLER(ojankohs_colorram_r)
 {
 	return ojankohs_colorram[offset];
 }
 
-WRITE8_HANDLER( ojankohs_colorram_w )
+WRITE8_HANDLER(ojankohs_colorram_w)
 {
 	ojankohs_colorram[offset] = data;
 	tilemap_mark_tile_dirty(ojankohs_tilemap, offset);
 }
 
-WRITE8_HANDLER( ojankohs_gfxreg_w )
+WRITE8_HANDLER(ojankohs_gfxreg_w)
 {
 	if (ojankohs_gfxreg != data) {
 		ojankohs_gfxreg = data;
@@ -157,7 +154,7 @@ WRITE8_HANDLER( ojankohs_gfxreg_w )
 	}
 }
 
-WRITE8_HANDLER( ojankohs_flipscreen_w )
+WRITE8_HANDLER(ojankohs_flipscreen_w)
 {
 	if (ojankohs_flipscreen != (data & 0x01)) {
 
@@ -168,8 +165,7 @@ WRITE8_HANDLER( ojankohs_flipscreen_w )
 		if (ojankohs_flipscreen) {
 			ojankohs_scrollx = -0xe0;
 			ojankohs_scrolly = -0x20;
-		}
-		else {
+		} else {
 			ojankohs_scrollx = 0;
 			ojankohs_scrolly = 0;
 		}
@@ -203,7 +199,6 @@ INLINE void ojankoy_get_tile_info(int tile_index)
 	SET_TILE_INFO(0, tile, color, (flipx | flipy));
 }
 
-
 void ojankoc_flipscreen(int data)
 {
 	static int ojankoc_flipscreen_old = 0;
@@ -231,10 +226,10 @@ void ojankoc_flipscreen(int data)
 	ojankoc_flipscreen_old = ojankohs_flipscreen;
 }
 
-WRITE8_HANDLER( ojankoc_videoram_w )
+WRITE8_HANDLER(ojankoc_videoram_w)
 {
 	int i;
-	UINT8 x, y, xx, px, py ;
+	UINT8 x, y, xx, px, py;
 	UINT8 color, color1, color2;
 
 	ojankohs_videoram[offset] = data;
@@ -265,11 +260,10 @@ WRITE8_HANDLER( ojankoc_videoram_w )
 	}
 }
 
-
 /**
  * Start the video hardware emulation
  */
-VIDEO_START( ojankohs )
+VIDEO_START(ojankohs)
 {
 	ojankohs_tilemap = tilemap_create(ojankohs_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 4, 64, 64);
 	ojankohs_videoram = auto_malloc(0x2000);
@@ -281,7 +275,7 @@ VIDEO_START( ojankohs )
 	return 0;
 }
 
-VIDEO_START( ojankoy )
+VIDEO_START(ojankoy)
 {
 	ojankohs_tilemap = tilemap_create(ojankoy_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 4, 64, 64);
 	ojankohs_videoram = auto_malloc(0x2000);
@@ -293,7 +287,7 @@ VIDEO_START( ojankoy )
 	return 0;
 }
 
-VIDEO_START( ojankoc )
+VIDEO_START(ojankoc)
 {
 	ojankoc_tmpbitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
 	ojankohs_videoram = auto_malloc(0x8000);
@@ -304,8 +298,7 @@ VIDEO_START( ojankoc )
 	return 0;
 }
 
-
-VIDEO_UPDATE( ojankohs )
+VIDEO_UPDATE(ojankohs)
 {
 	tilemap_set_scrollx(ojankohs_tilemap, 0, ojankohs_scrollx);
 	tilemap_set_scrolly(ojankohs_tilemap, 0, ojankohs_scrolly);
@@ -313,7 +306,7 @@ VIDEO_UPDATE( ojankohs )
 	tilemap_draw(bitmap, cliprect, ojankohs_tilemap, 0, 0);
 }
 
-VIDEO_UPDATE( ojankoc )
+VIDEO_UPDATE(ojankoc)
 {
 	int offs;
 
@@ -328,3 +321,4 @@ VIDEO_UPDATE( ojankoc )
 
 	copybitmap(bitmap, ojankoc_tmpbitmap, 0, 0, 0, 0, cliprect, TRANSPARENCY_NONE, 0);
 }
+

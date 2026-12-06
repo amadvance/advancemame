@@ -5,45 +5,43 @@
 
 #define TC0100SCN_GFX_NUM 1
 
-static tilemap *wgp_piv_tilemap[3];
+static tilemap* wgp_piv_tilemap[3];
 
-UINT16 *wgp_spritemap;
+UINT16* wgp_spritemap;
 size_t wgp_spritemap_size;
-UINT16 *wgp_pivram;
-UINT16 *wgp_piv_ctrlram;
+UINT16* wgp_pivram;
+UINT16* wgp_piv_ctrlram;
 
 static UINT16 wgp_piv_ctrl_reg;
-static UINT16 wgp_piv_zoom[3],wgp_piv_scrollx[3],wgp_piv_scrolly[3];
+static UINT16 wgp_piv_zoom[3], wgp_piv_scrollx[3], wgp_piv_scrolly[3];
 UINT16 wgp_rotate_ctrl[8];
-int wgp_piv_xoffs,wgp_piv_yoffs;
+int wgp_piv_xoffs, wgp_piv_yoffs;
 
-
-
-static void common_get_piv_tile_info(int num,int tile_index)
+static void common_get_piv_tile_info(int num, int tile_index)
 {
-	UINT16 tilenum  = wgp_pivram[tile_index + num*0x1000];	/* 3 blocks of $2000 */
-	UINT16 attr = wgp_pivram[tile_index + num*0x1000 + 0x8000];	/* 3 blocks of $2000 */
+	UINT16 tilenum = wgp_pivram[tile_index + num * 0x1000]; /* 3 blocks of $2000 */
+	UINT16 attr = wgp_pivram[tile_index + num * 0x1000 + 0x8000]; /* 3 blocks of $2000 */
 
 	SET_TILE_INFO(
-			2,
-			tilenum & 0x3fff,
-			(attr & 0x3f),	/* attr &0x1 ?? */
-			TILE_FLIPYX( (attr & 0xc0) >> 6));
+		2,
+		tilenum & 0x3fff,
+		(attr & 0x3f), /* attr &0x1 ?? */
+		TILE_FLIPYX((attr & 0xc0) >> 6));
 }
 
 static void get_piv0_tile_info(int tile_index)
 {
-	common_get_piv_tile_info(0,tile_index);
+	common_get_piv_tile_info(0, tile_index);
 }
 
 static void get_piv1_tile_info(int tile_index)
 {
-	common_get_piv_tile_info(1,tile_index);
+	common_get_piv_tile_info(1, tile_index);
 }
 
 static void get_piv2_tile_info(int tile_index)
 {
-	common_get_piv_tile_info(2,tile_index);
+	common_get_piv_tile_info(2, tile_index);
 }
 
 static void dirty_piv_tilemaps(void)
@@ -53,17 +51,16 @@ static void dirty_piv_tilemaps(void)
 	tilemap_mark_all_tiles_dirty(wgp_piv_tilemap[2]);
 }
 
-
-int wgp_core_vh_start (int x_offs,int y_offs,int piv_xoffs,int piv_yoffs)
+int wgp_core_vh_start(int x_offs, int y_offs, int piv_xoffs, int piv_yoffs)
 {
-	wgp_piv_tilemap[0] = tilemap_create(get_piv0_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,64,64);
-	wgp_piv_tilemap[1] = tilemap_create(get_piv1_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,64,64);
-	wgp_piv_tilemap[2] = tilemap_create(get_piv2_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,64,64);
+	wgp_piv_tilemap[0] = tilemap_create(get_piv0_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 64, 64);
+	wgp_piv_tilemap[1] = tilemap_create(get_piv1_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 64, 64);
+	wgp_piv_tilemap[2] = tilemap_create(get_piv2_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 64, 64);
 
-	if (!wgp_piv_tilemap[0] || !wgp_piv_tilemap[1] || !wgp_piv_tilemap[2] )
+	if (!wgp_piv_tilemap[0] || !wgp_piv_tilemap[1] || !wgp_piv_tilemap[2])
 		return 1;
 
-	if (TC0100SCN_vh_start(1,TC0100SCN_GFX_NUM,x_offs,y_offs,0,0,0,0,0))
+	if (TC0100SCN_vh_start(1, TC0100SCN_GFX_NUM, x_offs, y_offs, 0, 0, 0, 0, 0))
 		return 1;
 
 	if (has_TC0110PCR())
@@ -73,24 +70,24 @@ int wgp_core_vh_start (int x_offs,int y_offs,int piv_xoffs,int piv_yoffs)
 	wgp_piv_xoffs = piv_xoffs;
 	wgp_piv_yoffs = piv_yoffs;
 
-	tilemap_set_transparent_pen( wgp_piv_tilemap[0],0 );
-	tilemap_set_transparent_pen( wgp_piv_tilemap[1],0 );
-	tilemap_set_transparent_pen( wgp_piv_tilemap[2],0 );
+	tilemap_set_transparent_pen(wgp_piv_tilemap[0], 0);
+	tilemap_set_transparent_pen(wgp_piv_tilemap[1], 0);
+	tilemap_set_transparent_pen(wgp_piv_tilemap[2], 0);
 
 	/* flipscreen n/a */
-	tilemap_set_scrolldx( wgp_piv_tilemap[0],-piv_xoffs,0 );
-	tilemap_set_scrolldx( wgp_piv_tilemap[1],-piv_xoffs,0 );
-	tilemap_set_scrolldx( wgp_piv_tilemap[2],-piv_xoffs,0 );
-	tilemap_set_scrolldy( wgp_piv_tilemap[0],-piv_yoffs,0 );
-	tilemap_set_scrolldy( wgp_piv_tilemap[1],-piv_yoffs,0 );
-	tilemap_set_scrolldy( wgp_piv_tilemap[2],-piv_yoffs,0 );
+	tilemap_set_scrolldx(wgp_piv_tilemap[0], -piv_xoffs, 0);
+	tilemap_set_scrolldx(wgp_piv_tilemap[1], -piv_xoffs, 0);
+	tilemap_set_scrolldx(wgp_piv_tilemap[2], -piv_xoffs, 0);
+	tilemap_set_scrolldy(wgp_piv_tilemap[0], -piv_yoffs, 0);
+	tilemap_set_scrolldy(wgp_piv_tilemap[1], -piv_yoffs, 0);
+	tilemap_set_scrolldy(wgp_piv_tilemap[2], -piv_yoffs, 0);
 
 	/*
 	 * We don't need tilemap_set_scroll_rows, as the custom draw routine
 	 * applies rowscroll manually
 	 */
 
-	TC0100SCN_set_colbanks(0x80,0xc0,0x40);
+	TC0100SCN_set_colbanks(0x80, 0xc0, 0x40);
 
 	/* colors from saved states are often screwy (and this doesn't help...) */
 	state_save_register_func_postload(dirty_piv_tilemaps);
@@ -98,16 +95,15 @@ int wgp_core_vh_start (int x_offs,int y_offs,int piv_xoffs,int piv_yoffs)
 	return 0;
 }
 
-VIDEO_START( wgp )
+VIDEO_START(wgp)
 {
-	return (wgp_core_vh_start(0,0,32,16));
+	return wgp_core_vh_start(0, 0, 32, 16);
 }
 
-VIDEO_START( wgp2 )
+VIDEO_START(wgp2)
 {
-	return (wgp_core_vh_start(4,2,32,16));
+	return wgp_core_vh_start(4, 2, 32, 16);
 }
-
 
 /**
  *                  PIV TILEMAP READ AND WRITE HANDLERS
@@ -150,78 +146,72 @@ VIDEO_START( wgp2 )
  * 510000 - 511fff : unknown/unused
  * 512000 - 517fff : piv tilemaps 0-2 [just tile colors ??]
  */
-READ16_HANDLER( wgp_pivram_word_r )
+READ16_HANDLER(wgp_pivram_word_r)
 {
 	return wgp_pivram[offset];
 }
 
-WRITE16_HANDLER( wgp_pivram_word_w )
+WRITE16_HANDLER(wgp_pivram_word_w)
 {
 	UINT16 oldword = wgp_pivram[offset];
 	COMBINE_DATA(&wgp_pivram[offset]);
 
-	if (offset<0x3000)
-	{
+	if (offset < 0x3000) {
 		if (oldword != wgp_pivram[offset])
-			tilemap_mark_tile_dirty(wgp_piv_tilemap[(offset / 0x1000)], (offset % 0x1000) );
-	}
-	else if ((offset >=0x3400) && (offset<0x4000))
-	{
+			tilemap_mark_tile_dirty(wgp_piv_tilemap[(offset / 0x1000)], (offset % 0x1000));
+	} else if ((offset >= 0x3400) && (offset < 0x4000)) {
 		/* do nothing, custom draw routine takes care of raster effects */
-	}
-	else if ((offset >=0x8000) && (offset<0xb000))
-	{
+	} else if ((offset >= 0x8000) && (offset < 0xb000)) {
 		if (oldword != wgp_pivram[offset])
-			tilemap_mark_tile_dirty(wgp_piv_tilemap[((offset - 0x8000)/ 0x1000)], (offset % 0x1000) );
+			tilemap_mark_tile_dirty(wgp_piv_tilemap[((offset - 0x8000) / 0x1000)], (offset % 0x1000));
 	}
 }
 
-READ16_HANDLER( wgp_piv_ctrl_word_r )
+READ16_HANDLER(wgp_piv_ctrl_word_r)
 {
 	return wgp_piv_ctrlram[offset];
 }
 
-WRITE16_HANDLER( wgp_piv_ctrl_word_w )
+WRITE16_HANDLER(wgp_piv_ctrl_word_w)
 {
-	UINT16 a,b;
+	UINT16 a, b;
 
 	COMBINE_DATA(&wgp_piv_ctrlram[offset]);
 	data = wgp_piv_ctrlram[offset];
 
-	switch (offset)
-	{
-		case 0x00:
-			a = -data;
-			b = (a &0xffe0) >> 1;	/* kill bit 4 */
-			wgp_piv_scrollx[0] = (a &0xf) | b;
-			break;
+	switch (offset) {
+	case 0x00 :
+		a = -data;
+		b = (a & 0xffe0) >> 1; /* kill bit 4 */
+		wgp_piv_scrollx[0] = (a & 0xf) | b;
+		break;
 
-		case 0x01:
-			a = -data;
-			b = (a &0xffe0) >> 1;
-			wgp_piv_scrollx[1] = (a &0xf) | b;
-			break;
+	case 0x01 :
+		a = -data;
+		b = (a & 0xffe0) >> 1;
+		wgp_piv_scrollx[1] = (a & 0xf) | b;
+		break;
 
-		case 0x02:
-			a = -data;
-			b = (a &0xffe0) >> 1;
-			wgp_piv_scrollx[2] = (a &0xf) | b;
-			break;
+	case 0x02 :
+		a = -data;
+		b = (a & 0xffe0) >> 1;
+		wgp_piv_scrollx[2] = (a & 0xf) | b;
+		break;
 
-		case 0x03:
-			wgp_piv_scrolly[0] = data;
-			break;
+	case 0x03 :
+		wgp_piv_scrolly[0] = data;
+		break;
 
-		case 0x04:
-			wgp_piv_scrolly[1] = data;
-			break;
+	case 0x04 :
+		wgp_piv_scrolly[1] = data;
+		break;
 
-		case 0x05:
-			wgp_piv_scrolly[2] = data;
-			break;
+	case 0x05 :
+		wgp_piv_scrolly[2] = data;
+		break;
 
-		case 0x06:
-			/*
+	case 0x06 :
+		/*
 			 * Overall control reg (?)
 			 * 0x39  %00111001   normal
 			 * 0x2d  %00101101   piv2 layer goes under piv1
@@ -229,34 +219,31 @@ WRITE16_HANDLER( wgp_piv_ctrl_word_w )
 			 *       for cloud or scenery wandering up screen
 			 */
 
-			wgp_piv_ctrl_reg = data;
-			break;
+		wgp_piv_ctrl_reg = data;
+		break;
 
-		case 0x08:
-			/* piv 0 y zoom (0x7f = normal, not seen others) */
-			wgp_piv_zoom[0] = data;
-			break;
+	case 0x08 :
+		/* piv 0 y zoom (0x7f = normal, not seen others) */
+		wgp_piv_zoom[0] = data;
+		break;
 
-		case 0x09:
-			/*
+	case 0x09 :
+		/*
 			 * piv 1 y zoom (0x7f = normal, values 0 &
 			 *    0xff7f-ffbc in Wgp2)
 			 */
-			wgp_piv_zoom[1] = data;
-			break;
+		wgp_piv_zoom[1] = data;
+		break;
 
-		case 0x0a:
-			/*
+	case 0x0a :
+		/*
 			 * piv 2 y zoom (0x7f = normal, values 0 &
 			 *    0xff7f-ffbc in Wgp2, 0-0x98 in Wgp round 4/5)
 			 */
-			wgp_piv_zoom[2] = data;
-			break;
+		wgp_piv_zoom[2] = data;
+		break;
 	}
 }
-
-
-
 
 /*
  *                      SPRITE DRAW ROUTINES
@@ -364,39 +351,37 @@ WRITE16_HANDLER( wgp_piv_ctrl_word_w )
  */
 
 static UINT8 xlookup[16] =
-	{ 0, 1, 0, 1,
-	  2, 3, 2, 3,
-	  0, 1, 0, 1,
-	  2, 3, 2, 3 };
+{ 0, 1, 0, 1,
+  2, 3, 2, 3,
+  0, 1, 0, 1,
+  2, 3, 2, 3 };
 
 static UINT8 ylookup[16] =
-	{ 0, 0, 1, 1,
-	  0, 0, 1, 1,
-	  2, 2, 3, 3,
-	  2, 2, 3, 3 };
+{ 0, 0, 1, 1,
+  0, 0, 1, 1,
+  2, 2, 3, 3,
+  2, 2, 3, 3 };
 
-static void wgp_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect,int y_offs)
+static void wgp_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect, int y_offs)
 {
-	int offs,i,j,k;
-	int x,y,curx,cury;
-	int zx,zy,zoomx,zoomy,priority=0;
-	UINT8 small_sprite,col,flipx,flipy;
-	UINT16 code,bigsprite,map_index;
-	UINT16 rotate=0;
+	int offs, i, j, k;
+	int x, y, curx, cury;
+	int zx, zy, zoomx, zoomy, priority = 0;
+	UINT8 small_sprite, col, flipx, flipy;
+	UINT16 code, bigsprite, map_index;
+	UINT16 rotate = 0;
 	UINT16 tile_mask = (Machine->gfx[0]->total_elements) - 1;
-	static const int primasks[2] = {0x0, 0xfffc};	/* fff0 => under rhs of road only */
+	static const int primasks[2] = { 0x0, 0xfffc }; /* fff0 => under rhs of road only */
 
-	for (offs = 0x1ff;offs >= 0;offs--)
-	{
-		code = (spriteram16[0xe00+offs]);
+	for (offs = 0x1ff; offs >= 0; offs--) {
+		code = (spriteram16[0xe00 + offs]);
 
-		if (code)	/* do we have an active sprite ? */
-		{
-			i = (code << 3) &0xfff;	/* yes, so we look up its sprite entry */
+		if (code) { /* do we have an active sprite ? */
+			i = (code << 3) & 0xfff; /* yes, so we look up its sprite entry */
 
 			x = spriteram16[i];
 			y = spriteram16[i + 1];
-			bigsprite = spriteram16[i + 2] &0x3fff;
+			bigsprite = spriteram16[i + 2] & 0x3fff;
 
 			/*
 			 * The last five words [i + 3 thru 7] must be zoom/rotation
@@ -404,31 +389,31 @@ static void wgp_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect,int y
 			 * Timing problems are causing many glitches.
 			 */
 
-if ((spriteram16[i + 4]==0xfff6) && (spriteram16[i + 5]==0))
-	continue;
+			if ((spriteram16[i + 4] == 0xfff6) && (spriteram16[i + 5] == 0))
+				continue;
 
-if (((spriteram16[i + 4]!=0xf800) && (spriteram16[i + 4]!=0xfff6))
-	|| ((spriteram16[i + 5]!=0xf800) && (spriteram16[i + 5]!=0))
-	|| spriteram16[i + 7]!=0)
+			if (((spriteram16[i + 4] != 0xf800) && (spriteram16[i + 4] != 0xfff6))
+				|| ((spriteram16[i + 5] != 0xf800) && (spriteram16[i + 5] != 0))
+				|| spriteram16[i + 7] != 0)
 
-	rotate = i << 1;
+				rotate = i << 1;
 
-	/* Begin zoom kludge */
+			/* Begin zoom kludge */
 
-			zoomx = (spriteram16[i + 3] &0x1ff) + 1;
-			zoomy = (spriteram16[i + 3] &0x1ff) + 1;
+			zoomx = (spriteram16[i + 3] & 0x1ff) + 1;
+			zoomy = (spriteram16[i + 3] & 0x1ff) + 1;
 
-			y -=4;
-	/* distant sprites were some 16 pixels too far down // */
-			y -=((0x40-zoomy)/4);
+			y -= 4;
+			/* distant sprites were some 16 pixels too far down // */
+			y -= ((0x40 - zoomy) / 4);
 
-	/* end zoom kludge */
+			/* end zoom kludge */
 
 			/* Treat coords as signed */
-			if (x & 0x8000)  x -= 0x10000;
-			if (y & 0x8000)  y -= 0x10000;
+			if (x & 0x8000) x -= 0x10000;
+			if (y & 0x8000) y -= 0x10000;
 
-			map_index = bigsprite << 1;	/* now we access sprite tilemap */
+			map_index = bigsprite << 1; /* now we access sprite tilemap */
 
 			/*
 			 * don't know what selects 2x2 sprites: we use a nasty kludge
@@ -437,70 +422,65 @@ if (((spriteram16[i + 4]!=0xf800) && (spriteram16[i + 4]!=0xfff6))
 
 			i = wgp_spritemap[map_index + 0xa];
 			j = wgp_spritemap[map_index + 0xc];
-			small_sprite = ((i > 0) & (i <=8) & (j > 0) & (j <=8));
+			small_sprite = ((i > 0) & (i <= 8) & (j > 0) & (j <= 8));
 
-			if (small_sprite)
-			{
-				for (i=0;i<4;i++)
-				{
-					code = wgp_spritemap[(map_index + (i << 1))] &tile_mask;
-					col  = wgp_spritemap[(map_index + (i << 1) + 1)] &0xf;
+			if (small_sprite) {
+				for (i = 0; i < 4; i++) {
+					code = wgp_spritemap[(map_index + (i << 1))] & tile_mask;
+					col = wgp_spritemap[(map_index + (i << 1) + 1)] & 0xf;
 
 					/* not known what controls priority */
-					priority = (wgp_spritemap[(map_index + (i << 1) + 1)] &0x70) >> 4;
+					priority = (wgp_spritemap[(map_index + (i << 1) + 1)] & 0x70) >> 4;
 
-					flipx=0;	/* no flip xy? */
-					flipy=0;
+					flipx = 0; /* no flip xy? */
+					flipy = 0;
 
-					k = xlookup[i];	/* assumes no xflip */
-					j = ylookup[i];	/* assumes no yflip */
+					k = xlookup[i]; /* assumes no xflip */
+					j = ylookup[i]; /* assumes no yflip */
 
-					curx = x + ((k*zoomx)/2);
-					cury = y + ((j*zoomy)/2);
+					curx = x + ((k * zoomx) / 2);
+					cury = y + ((j * zoomy) / 2);
 
-					zx = x + (((k+1)*zoomx)/2) - curx;
-					zy = y + (((j+1)*zoomy)/2) - cury;
+					zx = x + (((k + 1) * zoomx) / 2) - curx;
+					zy = y + (((j + 1) * zoomy) / 2) - cury;
 
 					pdrawgfxzoom(bitmap, Machine->gfx[0],
-							code,
-							col,
-							flipx, flipy,
-							curx,cury,
-							cliprect,TRANSPARENCY_PEN,0,
-							zx << 12, zy << 12,
-							primasks[((priority >> 1) &1)]);	/* maybe >> 2 or 0...? */
+						code,
+						col,
+						flipx, flipy,
+						curx, cury,
+						cliprect, TRANSPARENCY_PEN, 0,
+						zx << 12, zy << 12,
+						primasks[((priority >> 1) & 1)]); /* maybe >> 2 or 0...? */
 				}
-			}
-			else
-			{
-				for (i=0;i<16;i++)
-				{
-					code = wgp_spritemap[(map_index + (i << 1))] &tile_mask;
-					col  = wgp_spritemap[(map_index + (i << 1) + 1)] &0xf;
+			} else {
+				for (i = 0; i < 16; i++) {
+					code = wgp_spritemap[(map_index + (i << 1))] & tile_mask;
+					col = wgp_spritemap[(map_index + (i << 1) + 1)] & 0xf;
 
 					/* not known what controls priority */
-					priority = (wgp_spritemap[(map_index + (i << 1) + 1)] &0x70) >> 4;
+					priority = (wgp_spritemap[(map_index + (i << 1) + 1)] & 0x70) >> 4;
 
-					flipx=0;	/* no flip xy? */
-					flipy=0;
+					flipx = 0; /* no flip xy? */
+					flipy = 0;
 
-					k = xlookup[i];	/* assumes no xflip */
-					j = ylookup[i];	/* assumes no yflip */
+					k = xlookup[i]; /* assumes no xflip */
+					j = ylookup[i]; /* assumes no yflip */
 
-					curx = x + ((k*zoomx)/4);
-					cury = y + ((j*zoomy)/4);
+					curx = x + ((k * zoomx) / 4);
+					cury = y + ((j * zoomy) / 4);
 
-					zx = x + (((k+1)*zoomx)/4) - curx;
-					zy = y + (((j+1)*zoomy)/4) - cury;
+					zx = x + (((k + 1) * zoomx) / 4) - curx;
+					zy = y + (((j + 1) * zoomy) / 4) - cury;
 
 					pdrawgfxzoom(bitmap, Machine->gfx[0],
-							code,
-							col,
-							flipx, flipy,
-							curx,cury,
-							cliprect,TRANSPARENCY_PEN,0,
-							zx << 12, zy << 12,
-							primasks[((priority >> 1) &1)]);	/* maybe >> 2 or 0...? */
+						code,
+						col,
+						flipx, flipy,
+						curx, cury,
+						cliprect, TRANSPARENCY_PEN, 0,
+						zx << 12, zy << 12,
+						primasks[((priority >> 1) & 1)]); /* maybe >> 2 or 0...? */
 				}
 			}
 		}
@@ -508,36 +488,35 @@ if (((spriteram16[i + 4]!=0xf800) && (spriteram16[i + 4]!=0xfff6))
 	}
 }
 
-
 /* These scanline drawing routines lifted from Taito F3: optimise / merge ? */
 
 #undef ADJUST_FOR_ORIENTATION
-#define ADJUST_FOR_ORIENTATION(type, orientation, bitmapi, bitmapp, x, y)	\
-	type *dsti = &((type *)bitmapi->line[y])[x];							\
-	UINT8 *dstp = &((UINT8 *)bitmapp->line[y])[x];							\
-	int xadv = 1;															\
-	if (orientation)														\
-	{																		\
-		int dy = (type *)bitmap->line[1] - (type *)bitmap->line[0];			\
-		int tx = x, ty = y;													\
-		if ((orientation) & ORIENTATION_FLIP_X)								\
-			tx = bitmap->width - 1 - tx;									\
-		if ((orientation) & ORIENTATION_FLIP_Y)								\
-			ty = bitmap->height - 1 - ty;									\
-		/* can't lookup line because it may be negative! */					\
-		dsti = (type *)((type *)bitmapi->line[0] + dy * ty) + tx;			\
-		dstp = (UINT8 *)((UINT8 *)bitmapp->line[0] + dy * ty / sizeof(type)) + tx;	\
+#define ADJUST_FOR_ORIENTATION(type, orientation, bitmapi, bitmapp, x, y) \
+	type* dsti = &((type*)bitmapi->line[y])[x]; \
+	UINT8* dstp = &((UINT8*)bitmapp->line[y])[x]; \
+	int xadv = 1; \
+	if (orientation) \
+	{ \
+		int dy = (type*)bitmap->line[1] - (type*)bitmap->line[0]; \
+		int tx = x, ty = y; \
+		if ((orientation) & ORIENTATION_FLIP_X) \
+		tx = bitmap->width - 1 - tx; \
+		if ((orientation) & ORIENTATION_FLIP_Y) \
+		ty = bitmap->height - 1 - ty; \
+		/* can't lookup line because it may be negative! */ \
+		dsti = (type*)((type*)bitmapi->line[0] + dy * ty) + tx; \
+		dstp = (UINT8*)((UINT8*)bitmapp->line[0] + dy * ty / sizeof(type)) + tx; \
 	}
 
 INLINE void bryan2_drawscanline(
-		mame_bitmap *bitmap,int x,int y,int length,
-		const UINT16 *src,int transparent,UINT32 orient,int pri)
+	mame_bitmap* bitmap, int x, int y, int length,
+	const UINT16* src, int transparent, UINT32 orient, int pri)
 {
 	ADJUST_FOR_ORIENTATION(UINT16, orient, bitmap, priority_bitmap, x, y);
 	if (transparent) {
 		while (length--) {
 			UINT32 spixel = *src++;
-			if (spixel<0x7fff) {
+			if (spixel < 0x7fff) {
 				*dsti = spixel;
 				*dstp = pri;
 			}
@@ -555,37 +534,35 @@ INLINE void bryan2_drawscanline(
 }
 #undef ADJUST_FOR_ORIENTATION
 
-
-
-static void wgp_piv_layer_draw(mame_bitmap *bitmap,const rectangle *cliprect,int layer,int flags,UINT32 priority)
+static void wgp_piv_layer_draw(mame_bitmap* bitmap, const rectangle* cliprect, int layer, int flags, UINT32 priority)
 {
-	mame_bitmap *srcbitmap = tilemap_get_pixmap(wgp_piv_tilemap[layer]);
-	mame_bitmap *transbitmap = tilemap_get_transparency_bitmap(wgp_piv_tilemap[layer]);
+	mame_bitmap* srcbitmap = tilemap_get_pixmap(wgp_piv_tilemap[layer]);
+	mame_bitmap* transbitmap = tilemap_get_transparency_bitmap(wgp_piv_tilemap[layer]);
 
-	UINT16 *dst16,*src16;
-	UINT8 *tsrc;
-	int i,y,y_index,src_y_index,row_index,row_zoom;
+	UINT16* dst16, * src16;
+	UINT8* tsrc;
+	int i, y, y_index, src_y_index, row_index, row_zoom;
 
 	/*
 	 * I have a fairly strong feeling these should be UINT32's, x_index is
 	 * falling through from max +ve to max -ve quite a lot in this routine
 	 */
-	int sx,x_index,x_step,x_max;
+	int sx, x_index, x_step, x_max;
 
-	UINT32 zoomx,zoomy;
+	UINT32 zoomx, zoomy;
 	UINT16 scanline[512];
-	UINT16 row_colbank,row_scroll;
-	int flipscreen = 0;	/* n/a */
-	int machine_flip = 0;	/* for  ROT 180 ? */
+	UINT16 row_colbank, row_scroll;
+	int flipscreen = 0; /* n/a */
+	int machine_flip = 0; /* for  ROT 180 ? */
 
 	UINT16 screen_width = cliprect->max_x -
-							cliprect->min_x + 1;
+		cliprect->min_x + 1;
 	UINT16 min_y = cliprect->min_y;
 	UINT16 max_y = cliprect->max_y;
 
-	int width_mask=0x3ff;
+	int width_mask = 0x3ff;
 
-	zoomx = 0x10000;	/* No overall X zoom, unlike TC0480SCP */
+	zoomx = 0x10000; /* No overall X zoom, unlike TC0480SCP */
 
 	/*
 	 * Y-axis zoom offers expansion/compression: 0x7f = no zoom, 0xff = max ???
@@ -597,72 +574,60 @@ static void wgp_piv_layer_draw(mame_bitmap *bitmap,const rectangle *cliprect,int
 	 */
 
 	/* This calculation may be wrong, the y_index one too */
-	zoomy = 0x10000 - (((wgp_piv_ctrlram[0x08 + layer] &0xff) - 0x7f) * 512);
+	zoomy = 0x10000 - (((wgp_piv_ctrlram[0x08 + layer] & 0xff) - 0x7f) * 512);
 
-	if (!flipscreen)
-	{
+	if (!flipscreen) {
 		sx = ((wgp_piv_scrollx[layer]) << 16);
-		sx += (wgp_piv_xoffs) * zoomx;		/* may be imperfect */
+		sx += (wgp_piv_xoffs) * zoomx; /* may be imperfect */
 
 		y_index = (wgp_piv_scrolly[layer] << 16);
-		y_index += (wgp_piv_yoffs + min_y) * zoomy;		/* may be imperfect */
-	}
-	else	/* piv tiles flipscreen n/a */
-	{
+		y_index += (wgp_piv_yoffs + min_y) * zoomy; /* may be imperfect */
+	} else { /* piv tiles flipscreen n/a */
 		sx = 0;
 		y_index = 0;
 	}
 
-	if (!machine_flip) y=min_y; else y=max_y;
+	if (!machine_flip) y = min_y; else y = max_y;
 
-	do
-	{
+	do{
 		int a;
 
-		src_y_index = (y_index>>16) &0x3ff;
+		src_y_index = (y_index >> 16) & 0x3ff;
 		row_index = src_y_index;
 
-		row_zoom = wgp_pivram[row_index + layer*0x400 + 0x3400] &0xff;
+		row_zoom = wgp_pivram[row_index + layer * 0x400 + 0x3400] & 0xff;
 
-		row_colbank = wgp_pivram[row_index + layer*0x400 + 0x3400] >> 8;
-		a = (row_colbank &0xe0);	/* kill bit 4 */
-		row_colbank = (((row_colbank &0xf) << 1) | a) << 4;
+		row_colbank = wgp_pivram[row_index + layer * 0x400 + 0x3400] >> 8;
+		a = (row_colbank & 0xe0); /* kill bit 4 */
+		row_colbank = (((row_colbank & 0xf) << 1) | a) << 4;
 
-		row_scroll = wgp_pivram[row_index + layer*0x1000 + 0x4000];
-		a = (row_scroll &0xffe0) >> 1;	/* kill bit 4 */
-		row_scroll = ((row_scroll &0xf) | a) &width_mask;
+		row_scroll = wgp_pivram[row_index + layer * 0x1000 + 0x4000];
+		a = (row_scroll & 0xffe0) >> 1; /* kill bit 4 */
+		row_scroll = ((row_scroll & 0xf) | a) & width_mask;
 
 		x_index = sx - (row_scroll << 16);
 
 		x_step = zoomx;
-		if (row_zoom > 0x7f)	/* zoom in: reduce x_step */
-		{
-			x_step -= (((row_zoom - 0x7f) << 8) &0xffff);
-		}
-		else if (row_zoom < 0x7f)	/* zoom out: increase x_step */
-		{
-			x_step += (((0x7f - row_zoom) << 8) &0xffff);
+		if (row_zoom > 0x7f) { /* zoom in: reduce x_step */
+			x_step -= (((row_zoom - 0x7f) << 8) & 0xffff);
+		} else if (row_zoom < 0x7f) { /* zoom out: increase x_step */
+			x_step += (((0x7f - row_zoom) << 8) & 0xffff);
 		}
 
 		x_max = x_index + screen_width * x_step;
-		src16 = (UINT16 *)srcbitmap->line[src_y_index];
-		tsrc  = (UINT8 *)transbitmap->line[src_y_index];
+		src16 = (UINT16*)srcbitmap->line[src_y_index];
+		tsrc = (UINT8*)transbitmap->line[src_y_index];
 		dst16 = scanline;
 
-		if (flags & TILEMAP_IGNORE_TRANSPARENCY)
-		{
-			for (i=0; i<screen_width; i++)
-			{
-				*dst16++ = src16[(x_index >> 16) &width_mask] + row_colbank;
+		if (flags & TILEMAP_IGNORE_TRANSPARENCY) {
+			for (i = 0; i < screen_width; i++) {
+				*dst16++ = src16[(x_index >> 16) & width_mask] + row_colbank;
 				x_index += x_step;
 			}
-		}
-		else
-		{
-			for (i=0; i<screen_width; i++)
-			{
-				if (tsrc[(x_index >> 16) &width_mask])
-					*dst16++ = src16[(x_index >> 16) &width_mask] + row_colbank;
+		} else {
+			for (i = 0; i < screen_width; i++) {
+				if (tsrc[(x_index >> 16) & width_mask])
+					*dst16++ = src16[(x_index >> 16) & width_mask] + row_colbank;
 				else
 					*dst16++ = 0x8000;
 				x_index += x_step;
@@ -670,20 +635,17 @@ static void wgp_piv_layer_draw(mame_bitmap *bitmap,const rectangle *cliprect,int
 		}
 
 		if (flags & TILEMAP_IGNORE_TRANSPARENCY)
-			bryan2_drawscanline(bitmap,0,y,screen_width,scanline,0,ROT0,priority);
+			bryan2_drawscanline(bitmap, 0, y, screen_width, scanline, 0, ROT0, priority);
 		else
-			bryan2_drawscanline(bitmap,0,y,screen_width,scanline,1,ROT0,priority);
+			bryan2_drawscanline(bitmap, 0, y, screen_width, scanline, 1, ROT0, priority);
 
 		y_index += zoomy;
 		if (!machine_flip) y++; else y--;
-	}
-	while ( (!machine_flip && y<=max_y) || (machine_flip && y>=min_y) );
+	}while ((!machine_flip && y <= max_y) || (machine_flip && y >= min_y));
 
 }
 
-
-
-VIDEO_UPDATE( wgp )
+VIDEO_UPDATE(wgp)
 {
 	int i;
 	UINT8 layer[3];
@@ -693,33 +655,28 @@ VIDEO_UPDATE( wgp )
 #endif
 
 #ifdef MAME_DEBUG
-	if (code_pressed_memory (KEYCODE_V))
-	{
+	if (code_pressed_memory(KEYCODE_V)) {
 		dislayer[0] ^= 1;
-		ui_popup("piv0: %01x",dislayer[0]);
+		ui_popup("piv0: %01x", dislayer[0]);
 	}
 
-	if (code_pressed_memory (KEYCODE_B))
-	{
+	if (code_pressed_memory(KEYCODE_B)) {
 		dislayer[1] ^= 1;
-		ui_popup("piv1: %01x",dislayer[1]);
+		ui_popup("piv1: %01x", dislayer[1]);
 	}
 
-	if (code_pressed_memory (KEYCODE_N))
-	{
+	if (code_pressed_memory(KEYCODE_N)) {
 		dislayer[2] ^= 1;
-		ui_popup("piv2: %01x",dislayer[2]);
+		ui_popup("piv2: %01x", dislayer[2]);
 	}
 
-	if (code_pressed_memory (KEYCODE_M))
-	{
+	if (code_pressed_memory(KEYCODE_M)) {
 		dislayer[3] ^= 1;
-		ui_popup("TC0100SCN top bg layer: %01x",dislayer[3]);
+		ui_popup("TC0100SCN top bg layer: %01x", dislayer[3]);
 	}
 #endif
 
-	for (i=0;i<3;i++)
-	{
+	for (i = 0; i < 3; i++) {
 		tilemap_set_scrollx(wgp_piv_tilemap[i], 0, wgp_piv_scrollx[i]);
 		tilemap_set_scrolly(wgp_piv_tilemap[i], 0, wgp_piv_scrolly[i]);
 	}
@@ -732,8 +689,7 @@ VIDEO_UPDATE( wgp )
 	layer[1] = 1;
 	layer[2] = 2;
 
-	if (wgp_piv_ctrl_reg == 0x2d)
-	{
+	if (wgp_piv_ctrl_reg == 0x2d) {
 		layer[1] = 2;
 		layer[2] = 1;
 	}
@@ -741,21 +697,21 @@ VIDEO_UPDATE( wgp )
 /* We should draw the following on a 1024x1024 bitmap... */
 
 #ifdef MAME_DEBUG
-	if (dislayer[layer[0]]==0)
+	if (dislayer[layer[0]] == 0)
 #endif
-	wgp_piv_layer_draw(bitmap,cliprect,layer[0],TILEMAP_IGNORE_TRANSPARENCY,1);
+	wgp_piv_layer_draw(bitmap, cliprect, layer[0], TILEMAP_IGNORE_TRANSPARENCY, 1);
 
 #ifdef MAME_DEBUG
-	if (dislayer[layer[1]]==0)
+	if (dislayer[layer[1]] == 0)
 #endif
-	wgp_piv_layer_draw(bitmap,cliprect,layer[1],0,2);
+	wgp_piv_layer_draw(bitmap, cliprect, layer[1], 0, 2);
 
 #ifdef MAME_DEBUG
-	if (dislayer[layer[2]]==0)
+	if (dislayer[layer[2]] == 0)
 #endif
-	wgp_piv_layer_draw(bitmap,cliprect,layer[2],0,4);
+	wgp_piv_layer_draw(bitmap, cliprect, layer[2], 0, 4);
 
-	wgp_draw_sprites(bitmap,cliprect,16);
+	wgp_draw_sprites(bitmap, cliprect, 16);
 
 /*
  * ... then here we should apply rotation from wgp_sate_ctrl[] to
@@ -763,17 +719,16 @@ VIDEO_UPDATE( wgp )
  */
 
 	layer[0] = TC0100SCN_bottomlayer(0);
-	layer[1] = layer[0]^1;
+	layer[1] = layer[0] ^ 1;
 	layer[2] = 2;
 
-	TC0100SCN_tilemap_draw(bitmap,cliprect,0,layer[0],0,0);
+	TC0100SCN_tilemap_draw(bitmap, cliprect, 0, layer[0], 0, 0);
 
 #ifdef MAME_DEBUG
-	if (dislayer[3]==0)
+	if (dislayer[3] == 0)
 #endif
-	TC0100SCN_tilemap_draw(bitmap,cliprect,0,layer[1],0,0);
-	TC0100SCN_tilemap_draw(bitmap,cliprect,0,layer[2],0,0);
-
+	TC0100SCN_tilemap_draw(bitmap, cliprect, 0, layer[1], 0, 0);
+	TC0100SCN_tilemap_draw(bitmap, cliprect, 0, layer[2], 0, 0);
 
 /* Enable this to watch the rotation control words */
 }

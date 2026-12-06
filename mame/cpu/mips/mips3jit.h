@@ -16,6 +16,7 @@
 
 #include "sljit_mame.h"
 
-#define MIPS3_JIT_SUPPORTED		SLJIT_MAME_SUPPORTED
+#define MIPS3_JIT_SUPPORTED SLJIT_MAME_SUPPORTED
 
 #endif /* MIPS3JIT_H */
+

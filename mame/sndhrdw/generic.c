@@ -7,13 +7,9 @@
 #include "driver.h"
 #include "generic.h"
 
-
-
 static UINT16 latch_clear_value = 0x00;
 static UINT16 latched_value[4];
 static UINT8 latch_read[4];
-
-
 
 /**
  * Initialize globals and register for save states
@@ -31,8 +27,6 @@ int generic_sound_init(void)
 
 	return 0;
 }
-
-
 
 /*
  * Many games use a master-slave CPU setup. Typically, the main CPU writes
@@ -59,7 +53,6 @@ static void latch_callback(int param)
 	latch_read[which] = 0;
 }
 
-
 /**
  * Handle a write to a given latch
  */
@@ -67,7 +60,6 @@ INLINE void latch_w(int which, UINT16 value)
 {
 	mame_timer_set(time_zero, which | (value << 8), latch_callback);
 }
-
 
 /**
  * Handle a read from a given latch
@@ -78,7 +70,6 @@ INLINE UINT16 latch_r(int which)
 	return latched_value[which];
 }
 
-
 /**
  * Clear a given latch
  */
@@ -87,41 +78,97 @@ INLINE void latch_clear(int which)
 	latched_value[which] = latch_clear_value;
 }
 
-
 /**
  * Global write handlers for writing to sound latches
  */
-WRITE8_HANDLER( soundlatch_w )        { latch_w(0, data); }
-WRITE16_HANDLER( soundlatch_word_w )  { latch_w(0, data); }
-WRITE8_HANDLER( soundlatch2_w )       { latch_w(1, data); }
-WRITE16_HANDLER( soundlatch2_word_w ) { latch_w(1, data); }
-WRITE8_HANDLER( soundlatch3_w )       { latch_w(2, data); }
-WRITE16_HANDLER( soundlatch3_word_w ) { latch_w(2, data); }
-WRITE8_HANDLER( soundlatch4_w )       { latch_w(3, data); }
-WRITE16_HANDLER( soundlatch4_word_w ) { latch_w(3, data); }
-
+WRITE8_HANDLER(soundlatch_w)
+{
+	latch_w(0, data);
+}
+WRITE16_HANDLER(soundlatch_word_w)
+{
+	latch_w(0, data);
+}
+WRITE8_HANDLER(soundlatch2_w)
+{
+	latch_w(1, data);
+}
+WRITE16_HANDLER(soundlatch2_word_w)
+{
+	latch_w(1, data);
+}
+WRITE8_HANDLER(soundlatch3_w)
+{
+	latch_w(2, data);
+}
+WRITE16_HANDLER(soundlatch3_word_w)
+{
+	latch_w(2, data);
+}
+WRITE8_HANDLER(soundlatch4_w)
+{
+	latch_w(3, data);
+}
+WRITE16_HANDLER(soundlatch4_word_w)
+{
+	latch_w(3, data);
+}
 
 /**
  * Global read handlers for reading from sound latches
  */
-READ8_HANDLER( soundlatch_r )         { return latch_r(0); }
-READ16_HANDLER( soundlatch_word_r )   { return latch_r(0); }
-READ8_HANDLER( soundlatch2_r )        { return latch_r(1); }
-READ16_HANDLER( soundlatch2_word_r )  { return latch_r(1); }
-READ8_HANDLER( soundlatch3_r )        { return latch_r(2); }
-READ16_HANDLER( soundlatch3_word_r )  { return latch_r(2); }
-READ8_HANDLER( soundlatch4_r )        { return latch_r(3); }
-READ16_HANDLER( soundlatch4_word_r )  { return latch_r(3); }
-
+READ8_HANDLER(soundlatch_r)
+{
+	return latch_r(0);
+}
+READ16_HANDLER(soundlatch_word_r)
+{
+	return latch_r(0);
+}
+READ8_HANDLER(soundlatch2_r)
+{
+	return latch_r(1);
+}
+READ16_HANDLER(soundlatch2_word_r)
+{
+	return latch_r(1);
+}
+READ8_HANDLER(soundlatch3_r)
+{
+	return latch_r(2);
+}
+READ16_HANDLER(soundlatch3_word_r)
+{
+	return latch_r(2);
+}
+READ8_HANDLER(soundlatch4_r)
+{
+	return latch_r(3);
+}
+READ16_HANDLER(soundlatch4_word_r)
+{
+	return latch_r(3);
+}
 
 /**
  * Global write handlers for clearing sound latches
  */
-WRITE8_HANDLER( soundlatch_clear_w )  { latch_clear(0); }
-WRITE8_HANDLER( soundlatch2_clear_w ) { latch_clear(1); }
-WRITE8_HANDLER( soundlatch3_clear_w ) { latch_clear(2); }
-WRITE8_HANDLER( soundlatch4_clear_w ) { latch_clear(3); }
-
+WRITE8_HANDLER(soundlatch_clear_w)
+{
+	latch_clear(0);
+}
+WRITE8_HANDLER(soundlatch2_clear_w)
+{
+	latch_clear(1);
+}
+WRITE8_HANDLER(soundlatch3_clear_w)
+{
+	latch_clear(2);
+}
+WRITE8_HANDLER(soundlatch4_clear_w)
+{
+	latch_clear(3);
+}
 
 /**
  * Set the "clear" value for all sound latches
@@ -130,3 +177,4 @@ void soundlatch_setclearedvalue(int value)
 {
 	latch_clear_value = value;
 }
+

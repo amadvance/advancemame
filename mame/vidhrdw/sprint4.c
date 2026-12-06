@@ -15,8 +15,7 @@ static mame_bitmap* helper;
 
 int sprint4_collision[4];
 
-
-PALETTE_INIT( sprint4 )
+PALETTE_INIT(sprint4)
 {
 	palette_set_color(0, 0x00, 0x00, 0x00); /* black  */
 	palette_set_color(1, 0xfc, 0xdf, 0x80); /* peach  */
@@ -38,8 +37,7 @@ PALETTE_INIT( sprint4 )
 	colortable[9] = 5;
 }
 
-
-PALETTE_INIT( ultratnk )
+PALETTE_INIT(ultratnk)
 {
 	palette_set_color(0, 0x00, 0x00, 0x00);
 	palette_set_color(1, 0xa4, 0xa4, 0xa4);
@@ -59,85 +57,69 @@ PALETTE_INIT( ultratnk )
 	colortable[9] = color_prom[0x10] & 3;
 }
 
-
 static void sprint4_tile_info(int tile_index)
 {
 	UINT8 code = sprint4_videoram[tile_index];
 
-	if ((code & 0x30) == 0x30)
-	{
+	if ((code & 0x30) == 0x30) {
 		SET_TILE_INFO(0, code & ~0x40, (code >> 6) ^ 3, 0);
-	}
-	else
-	{
+	} else {
 		SET_TILE_INFO(0, code, 4, 0);
 	}
 }
-
 
 static void ultratnk_tile_info(int tile_index)
 {
 	UINT8 code = sprint4_videoram[tile_index];
 
-	if (code & 0x20)
-	{
+	if (code & 0x20) {
 		SET_TILE_INFO(0, code, code >> 6, 0);
-	}
-	else
-	{
+	} else {
 		SET_TILE_INFO(0, code, 4, 0);
 	}
 }
 
-
-VIDEO_START( sprint4 )
+VIDEO_START(sprint4)
 {
 	helper = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
 
-	if (helper == NULL)
-	{
+	if (helper == NULL) {
 		return 1;
 	}
 
 	playfield = tilemap_create(sprint4_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
 
-	if (playfield == NULL)
-	{
+	if (playfield == NULL) {
 		return 1;
 	}
 
 	return 0;
 }
 
-
-VIDEO_START( ultratnk )
+VIDEO_START(ultratnk)
 {
 	helper = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
 
-	if (helper == NULL)
-	{
+	if (helper == NULL) {
 		return 1;
 	}
 
 	playfield = tilemap_create(ultratnk_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
 
-	if (playfield == NULL)
-	{
+	if (playfield == NULL) {
 		return 1;
 	}
 
 	return 0;
 }
 
-
-VIDEO_UPDATE( sprint4 )
+VIDEO_UPDATE(sprint4)
 {
 	int i;
 
 	tilemap_draw(bitmap, cliprect, playfield, 0, 0);
 
-	for (i = 0; i < 4; i++)
-	{
+	for (i = 0; i < 4; i++) {
 		int bank = 0;
 
 		UINT8 horz = sprint4_videoram[0x390 + 2 * i + 0];
@@ -145,8 +127,7 @@ VIDEO_UPDATE( sprint4 )
 		UINT8 vert = sprint4_videoram[0x398 + 2 * i + 0];
 		UINT8 code = sprint4_videoram[0x398 + 2 * i + 1];
 
-		if (i & 1)
-		{
+		if (i & 1) {
 			bank = 32;
 		}
 
@@ -160,15 +141,13 @@ VIDEO_UPDATE( sprint4 )
 	}
 }
 
-
-VIDEO_UPDATE( ultratnk )
+VIDEO_UPDATE(ultratnk)
 {
 	int i;
 
 	tilemap_draw(bitmap, cliprect, playfield, 0, 0);
 
-	for (i = 0; i < 4; i++)
-	{
+	for (i = 0; i < 4; i++) {
 		int bank = 0;
 
 		UINT8 horz = sprint4_videoram[0x390 + 2 * i + 0];
@@ -176,13 +155,11 @@ VIDEO_UPDATE( ultratnk )
 		UINT8 vert = sprint4_videoram[0x398 + 2 * i + 0];
 		UINT8 code = sprint4_videoram[0x398 + 2 * i + 1];
 
-		if (code & 4)
-		{
+		if (code & 4) {
 			bank = 32;
 		}
 
-		if (!(attr & 0x80))
-		{
+		if (!(attr & 0x80)) {
 			drawgfx(bitmap, Machine->gfx[1],
 				(code >> 3) | bank,
 				i,
@@ -194,8 +171,7 @@ VIDEO_UPDATE( ultratnk )
 	}
 }
 
-
-VIDEO_EOF( sprint4 )
+VIDEO_EOF(sprint4)
 {
 	UINT16 BG = Machine->gfx[0]->colortable[0];
 
@@ -203,8 +179,7 @@ VIDEO_EOF( sprint4 )
 
 	/* check for sprite-playfield collisions */
 
-	for (i = 0; i < 4; i++)
-	{
+	for (i = 0; i < 4; i++) {
 		rectangle rect;
 
 		int x;
@@ -232,8 +207,7 @@ VIDEO_EOF( sprint4 )
 
 		tilemap_draw(helper, &rect, playfield, 0, 0);
 
-		if (i & 1)
-		{
+		if (i & 1) {
 			bank = 32;
 		}
 
@@ -245,12 +219,9 @@ VIDEO_EOF( sprint4 )
 			vert - 15,
 			&rect, TRANSPARENCY_PEN, 1);
 
-		for (y = rect.min_y; y <= rect.max_y; y++)
-		{
-			for (x = rect.min_x; x <= rect.max_x; x++)
-			{
-				if (read_pixel(helper, x, y) != BG)
-				{
+		for (y = rect.min_y; y <= rect.max_y; y++) {
+			for (x = rect.min_x; x <= rect.max_x; x++) {
+				if (read_pixel(helper, x, y) != BG) {
 					sprint4_collision[i] = 1;
 				}
 			}
@@ -265,8 +236,7 @@ VIDEO_EOF( sprint4 )
 	discrete_sound_w(SPRINT4_MOTOR4_DATA, ~sprint4_videoram[0x397] & 15);
 }
 
-
-VIDEO_EOF( ultratnk )
+VIDEO_EOF(ultratnk)
 {
 	UINT16 BG = Machine->gfx[0]->colortable[0];
 
@@ -274,8 +244,7 @@ VIDEO_EOF( ultratnk )
 
 	/* check for sprite-playfield collisions */
 
-	for (i = 0; i < 4; i++)
-	{
+	for (i = 0; i < 4; i++) {
 		rectangle rect;
 
 		int x;
@@ -303,8 +272,7 @@ VIDEO_EOF( ultratnk )
 
 		tilemap_draw(helper, &rect, playfield, 0, 0);
 
-		if (code & 4)
-		{
+		if (code & 4) {
 			bank = 32;
 		}
 
@@ -316,12 +284,9 @@ VIDEO_EOF( ultratnk )
 			vert - 15,
 			&rect, TRANSPARENCY_PEN, 1);
 
-		for (y = rect.min_y; y <= rect.max_y; y++)
-		{
-			for (x = rect.min_x; x <= rect.max_x; x++)
-			{
-				if (read_pixel(helper, x, y) != BG)
-				{
+		for (y = rect.min_y; y <= rect.max_y; y++) {
+			for (x = rect.min_x; x <= rect.max_x; x++) {
+				if (read_pixel(helper, x, y) != BG) {
 					sprint4_collision[i] = 1;
 				}
 			}
@@ -334,14 +299,12 @@ VIDEO_EOF( ultratnk )
 	discrete_sound_w(SPRINT4_MOTOR2_DATA, ~sprint4_videoram[0x393] & 15);
 }
 
-
-
-WRITE8_HANDLER( sprint4_video_ram_w )
+WRITE8_HANDLER(sprint4_video_ram_w)
 {
-	if (data != sprint4_videoram[offset])
-	{
+	if (data != sprint4_videoram[offset]) {
 		tilemap_mark_tile_dirty(playfield, offset);
 	}
 
 	sprint4_videoram[offset] = data;
 }
+

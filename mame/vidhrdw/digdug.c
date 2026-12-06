@@ -3,15 +3,11 @@
 #include "driver.h"
 #include "includes/galaga.h"
 
+UINT8* digdug_videoram, * digdug_objram, * digdug_posram, * digdug_flpram;
 
-UINT8 *digdug_videoram,*digdug_objram, *digdug_posram, *digdug_flpram;
-
-static tilemap *bg_tilemap,*tx_tilemap;
-
+static tilemap* bg_tilemap, * tx_tilemap;
 
 static INT32 bg_select, tx_color_mode, bg_disable, bg_color_bank;
-
-
 
 /**
  * Convert the color PROMs.
@@ -29,13 +25,12 @@ static INT32 bg_select, tx_color_mode, bg_disable, bg_color_bank;
  *       -- 470 ohm resistor  -- RED
  * bit 0 -- 1  kohm resistor  -- RED
  */
-PALETTE_INIT( digdug )
+PALETTE_INIT(digdug)
 {
 	int i;
 
-	for (i = 0;i < 32;i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
+	for (i = 0; i < 32; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		bit0 = (*color_prom >> 0) & 0x01;
 		bit1 = (*color_prom >> 1) & 0x01;
@@ -49,31 +44,28 @@ PALETTE_INIT( digdug )
 		bit1 = (*color_prom >> 6) & 0x01;
 		bit2 = (*color_prom >> 7) & 0x01;
 		b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 		color_prom++;
 	}
 
 	/* characters - direct mapping */
-	for (i = 0; i < 16; i++)
-	{
+	for (i = 0; i < 16; i++) {
 		colortable[0] = 0;
 		colortable[1] = i;
 		colortable += 2;
 	}
 	/* sprites */
-	for (i = 0;i < 0x100;i++)
+	for (i = 0; i < 0x100; i++)
 		*(colortable++) = (*(color_prom++) & 0x0f) + 0x10;
 	/* bg_select */
-	for (i = 0;i < 0x100;i++)
+	for (i = 0; i < 0x100; i++)
 		*(colortable++) = (*(color_prom++) & 0x0f);
 }
-
-
 
 /**
  * Convert from 32x32 to 36x28
  */
-static UINT32 tilemap_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
+static UINT32 tilemap_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	int offs;
 
@@ -87,10 +79,9 @@ static UINT32 tilemap_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows
 	return offs;
 }
 
-
 static void bg_get_tile_info(int tile_index)
 {
-	UINT8 *rom = memory_region(REGION_GFX4);
+	UINT8* rom = memory_region(REGION_GFX4);
 	int code = rom[tile_index | (bg_select << 10)];
 	/*
 	 * when the background is "disabled", it is actually still drawn, but using
@@ -101,10 +92,10 @@ static void bg_get_tile_info(int tile_index)
 	 */
 	int color = bg_disable ? 0xf : (code >> 4);
 	SET_TILE_INFO(
-			2,
-			code,
-			color | bg_color_bank,
-			0);
+		2,
+		code,
+		color | bg_color_bank,
+		0);
 }
 
 static void tx_get_tile_info(int tile_index)
@@ -132,28 +123,26 @@ static void tx_get_tile_info(int tile_index)
 	 * characters when screen is flipped, we have to flip them back.
 	 */
 	SET_TILE_INFO(
-			0,
-			(code & 0x7f) | (flip_screen ? 0x80 : 0),
-			color,
-			flip_screen ? TILE_FLIPX : 0);
+		0,
+		(code & 0x7f) | (flip_screen ? 0x80 : 0),
+		color,
+		flip_screen ? TILE_FLIPX : 0);
 }
-
-
 
 /**
  * Start the video hardware emulation.
  */
-VIDEO_START( digdug )
+VIDEO_START(digdug)
 {
-	bg_tilemap = tilemap_create(bg_get_tile_info,tilemap_scan,TILEMAP_OPAQUE,     8,8,36,28);
-	tx_tilemap = tilemap_create(tx_get_tile_info,tilemap_scan,TILEMAP_TRANSPARENT,8,8,36,28);
+	bg_tilemap = tilemap_create(bg_get_tile_info, tilemap_scan, TILEMAP_OPAQUE, 8, 8, 36, 28);
+	tx_tilemap = tilemap_create(tx_get_tile_info, tilemap_scan, TILEMAP_TRANSPARENT, 8, 8, 36, 28);
 
 	if (!bg_tilemap | !tx_tilemap)
 		return 1;
 
 	tilemap_set_transparent_pen(tx_tilemap, 0);
 
-	spriteram   = digdug_objram + 0x380;
+	spriteram = digdug_objram + 0x380;
 	spriteram_2 = digdug_posram + 0x380;
 	spriteram_3 = digdug_flpram + 0x380;
 
@@ -165,146 +154,132 @@ VIDEO_START( digdug )
 	return 0;
 }
 
-
-
-READ8_HANDLER( digdug_videoram_r )
+READ8_HANDLER(digdug_videoram_r)
 {
 	return digdug_videoram[offset];
 }
 
-WRITE8_HANDLER( digdug_videoram_w )
+WRITE8_HANDLER(digdug_videoram_w)
 {
-	if (digdug_videoram[offset] != data)
-	{
+	if (digdug_videoram[offset] != data) {
 		digdug_videoram[offset] = data;
-		tilemap_mark_tile_dirty(tx_tilemap,offset & 0x3ff);
+		tilemap_mark_tile_dirty(tx_tilemap, offset & 0x3ff);
 	}
 }
 
-WRITE8_HANDLER( digdug_PORT_w )
+WRITE8_HANDLER(digdug_PORT_w)
 {
-	switch (offset)
+	switch (offset) {
+	case 0 : /* select background picture */
+	case 1 :
 	{
-		case 0:	/* select background picture */
-		case 1:
-			{
-				int shift = offset;
-				int mask = 1 << shift;
+		int shift = offset;
+		int mask = 1 << shift;
 
-				if ((bg_select & mask) != ((data & 1) << shift))
-				{
-					bg_select = (bg_select & ~mask) | ((data & 1) << shift);
-					tilemap_mark_all_tiles_dirty(bg_tilemap);
-				}
-			}
-			break;
+		if ((bg_select & mask) != ((data & 1) << shift)) {
+			bg_select = (bg_select & ~mask) | ((data & 1) << shift);
+			tilemap_mark_all_tiles_dirty(bg_tilemap);
+		}
+	}
+	break;
 
-		case 2:	/* select alpha layer color mode (see tx_get_tile_info) */
-			if (tx_color_mode != (data & 1))
-			{
-				tx_color_mode = data & 1;
-				tilemap_mark_all_tiles_dirty(tx_tilemap);
-			}
-			break;
+	case 2 : /* select alpha layer color mode (see tx_get_tile_info) */
+		if (tx_color_mode != (data & 1)) {
+			tx_color_mode = data & 1;
+			tilemap_mark_all_tiles_dirty(tx_tilemap);
+		}
+		break;
 
-		case 3:	/* "disable" background (see bg_get_tile_info) */
-			if (bg_disable != (data & 1))
-			{
-				bg_disable = data & 1;
-				tilemap_mark_all_tiles_dirty(bg_tilemap);
-			}
-			break;
+	case 3 : /* "disable" background (see bg_get_tile_info) */
+		if (bg_disable != (data & 1)) {
+			bg_disable = data & 1;
+			tilemap_mark_all_tiles_dirty(bg_tilemap);
+		}
+		break;
 
-		case 4:	/* background color bank */
-		case 5:
-			{
-				int shift = offset;
-				int mask = 1 << shift;
+	case 4 : /* background color bank */
+	case 5 :
+	{
+		int shift = offset;
+		int mask = 1 << shift;
 
-				if ((bg_color_bank & mask) != ((data & 1) << shift))
-				{
-					bg_color_bank = (bg_color_bank & ~mask) | ((data & 1) << shift);
-					tilemap_mark_all_tiles_dirty(bg_tilemap);
-				}
-			}
-			break;
+		if ((bg_color_bank & mask) != ((data & 1) << shift)) {
+			bg_color_bank = (bg_color_bank & ~mask) | ((data & 1) << shift);
+			tilemap_mark_all_tiles_dirty(bg_tilemap);
+		}
+	}
+	break;
 
-		case 6:	/* n.c. */
-			break;
+	case 6 : /* n.c. */
+		break;
 
-		case 7:	/* FLIP */
-			flip_screen_set(data & 1);
-			break;
+	case 7 : /* FLIP */
+		flip_screen_set(data & 1);
+		break;
 	}
 }
-
-
 
 static rectangle spritevisiblearea =
 {
-	2*8, 34*8-1,
-	0*8, 28*8-1
+	2 * 8, 34 * 8 - 1,
+	0 * 8, 28 * 8 - 1
 };
 
-static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
+static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int offs;
 
-	for (offs = 0;offs < 0x80;offs += 2)
-	{
+	for (offs = 0; offs < 0x80; offs += 2) {
 		static int gfx_offs[2][2] =
 		{
 			{ 0, 1 },
 			{ 2, 3 }
 		};
 		int sprite = spriteram[offs];
-		int color = spriteram[offs+1] & 0x3f;
-		int sx = spriteram_2[offs+1] - 40+1;
-		int sy = 256 - spriteram_2[offs] + 1;	/* sprites are buffered and delayed by one scanline */
+		int color = spriteram[offs + 1] & 0x3f;
+		int sx = spriteram_2[offs + 1] - 40 + 1;
+		int sy = 256 - spriteram_2[offs] + 1; /* sprites are buffered and delayed by one scanline */
 		int flipx = (spriteram_3[offs] & 0x01);
 		int flipy = (spriteram_3[offs] & 0x02) >> 1;
-		int size  = (sprite & 0x80) >> 7;
-		int x,y;
+		int size = (sprite & 0x80) >> 7;
+		int x, y;
 
 		if (size)
 			sprite = (sprite & 0xc0) | ((sprite & ~0xc0) << 2);
 
-		if (flip_screen)
-		{
+		if (flip_screen) {
 			flipx ^= 1;
 			flipy ^= 1;
 		}
 
 		sy -= 16 * size;
-		sy = (sy & 0xff) - 32;	/* fix wraparound */
+		sy = (sy & 0xff) - 32; /* fix wraparound */
 
-		for (y = 0;y <= size;y++)
-		{
-			for (x = 0;x <= size;x++)
-			{
-				drawgfx(bitmap,Machine->gfx[1],
+		for (y = 0; y <= size; y++) {
+			for (x = 0; x <= size; x++) {
+				drawgfx(bitmap, Machine->gfx[1],
 					sprite + gfx_offs[y ^ (size * flipy)][x ^ (size * flipx)],
 					color,
-					flipx,flipy,
-					((sx + 16*x) & 0xff), sy + 16*y,
-					&spritevisiblearea,TRANSPARENCY_COLOR,0x1f);
+					flipx, flipy,
+					((sx + 16 * x) & 0xff), sy + 16 * y,
+					&spritevisiblearea, TRANSPARENCY_COLOR, 0x1f);
 				/* wraparound */
-				drawgfx(bitmap,Machine->gfx[1],
+				drawgfx(bitmap, Machine->gfx[1],
 					sprite + gfx_offs[y ^ (size * flipy)][x ^ (size * flipx)],
 					color,
-					flipx,flipy,
-					((sx + 16*x) & 0xff) + 0x100, sy + 16*y,
-					&spritevisiblearea,TRANSPARENCY_COLOR,0x1f);
+					flipx, flipy,
+					((sx + 16 * x) & 0xff) + 0x100, sy + 16 * y,
+					&spritevisiblearea, TRANSPARENCY_COLOR, 0x1f);
 			}
 		}
 	}
 }
 
-
-VIDEO_UPDATE( digdug )
+VIDEO_UPDATE(digdug)
 {
-	tilemap_draw(bitmap,cliprect,bg_tilemap,0,0);
-	tilemap_draw(bitmap,cliprect,tx_tilemap,0,0);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
+	tilemap_draw(bitmap, cliprect, tx_tilemap, 0, 0);
 
-	draw_sprites(bitmap,cliprect);
+	draw_sprites(bitmap, cliprect);
 }
+

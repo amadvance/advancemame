@@ -7,44 +7,34 @@
 #ifndef __SOUND_H__
 #define __SOUND_H__
 
-
-#define MAX_ROUTES		(16)			/* maximum number of streams of any chip */
-#define ALL_OUTPUTS 	(-1)			/* special value indicating all outputs for the current chip */
-
-
+#define MAX_ROUTES (16) /* maximum number of streams of any chip */
+#define ALL_OUTPUTS (-1) /* special value indicating all outputs for the current chip */
 
 /* Sound route for the machine driver */
 typedef struct _sound_route sound_route;
-struct _sound_route
-{
-	int			output;					/* output ID */
-	const char *target;					/* tag of the target */
-	float		gain;					/* gain */
+struct _sound_route {
+	int output; /* output ID */
+	const char* target; /* tag of the target */
+	float gain; /* gain */
 };
-
 
 /* Sound configuration for the machine driver */
 typedef struct _sound_config sound_config;
-struct _sound_config
-{
-	int			sound_type;				/* what type of sound chip? */
-	int			clock;					/* clock speed */
-	const void *config;					/* configuration for this chip */
-	const char *tag;					/* tag for this chip */
-	int			routes;					/* number of routes we have */
-	sound_route route[MAX_ROUTES];		/* routes for the various streams */
+struct _sound_config {
+	int sound_type; /* what type of sound chip? */
+	int clock; /* clock speed */
+	const void* config; /* configuration for this chip */
+	const char* tag; /* tag for this chip */
+	int routes; /* number of routes we have */
+	sound_route route[MAX_ROUTES]; /* routes for the various streams */
 };
-
 
 /* Speaker configuration for the machine driver */
 typedef struct _speaker_config speaker_config;
-struct _speaker_config
-{
-	const char *tag;					/* tag for this speaker */
-	float		x, y, z;				/* positioning vector */
+struct _speaker_config {
+	const char* tag; /* tag for this speaker */
+	float x, y, z; /* positioning vector */
 };
-
-
 
 /* core interfaces */
 int sound_init(void);
@@ -59,10 +49,10 @@ int sound_get_user_gain_count(void);
 void sound_set_user_gain(int index, float gain);
 float sound_get_user_gain(int index);
 float sound_get_default_gain(int index);
-const char *sound_get_user_gain_name(int index);
+const char* sound_get_user_gain_name(int index);
 
 /* driver gain controls on chip outputs */
 void sndti_set_output_gain(int type, int index, int output, float gain);
 
+#endif  /* __SOUND_H__ */
 
-#endif	/* __SOUND_H__ */

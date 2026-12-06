@@ -13,23 +13,20 @@ UINT8* poolshrk_vpos_ram;
 
 static tilemap* bg_tilemap;
 
-
 static UINT32 get_memory_offset(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	return num_cols * row + col;
 }
-
 
 static void get_tile_info(int tile_index)
 {
 	SET_TILE_INFO(1, poolshrk_playfield_ram[tile_index] & 0x3f, 0, 0);
 }
 
-
-VIDEO_START( poolshrk )
+VIDEO_START(poolshrk)
 {
 	bg_tilemap = tilemap_create(get_tile_info, get_memory_offset,
-		TILEMAP_TRANSPARENT, 8, 8, 32, 32);
+			TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 
 	if (bg_tilemap == NULL)
 		return 1;
@@ -39,8 +36,7 @@ VIDEO_START( poolshrk )
 	return 0;
 }
 
-
-VIDEO_UPDATE( poolshrk )
+VIDEO_UPDATE(poolshrk)
 {
 	int i;
 
@@ -50,8 +46,7 @@ VIDEO_UPDATE( poolshrk )
 
 	/* draw sprites */
 
-	for (i = 0; i < 16; i++)
-	{
+	for (i = 0; i < 16; i++) {
 		int hpos = poolshrk_hpos_ram[i];
 		int vpos = poolshrk_vpos_ram[i];
 
@@ -63,3 +58,4 @@ VIDEO_UPDATE( poolshrk )
 
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 }
+

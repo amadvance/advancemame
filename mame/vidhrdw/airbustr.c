@@ -31,42 +31,38 @@
  */
 #include "driver.h"
 
-UINT8 *airbustr_videoram2, *airbustr_colorram2;
+UINT8* airbustr_videoram2, * airbustr_colorram2;
 int airbustr_clear_sprites;
-static tilemap *bg_tilemap, *fg_tilemap;
-static mame_bitmap *sprites_bitmap;
+static tilemap* bg_tilemap, * fg_tilemap;
+static mame_bitmap* sprites_bitmap;
 
-WRITE8_HANDLER( airbustr_videoram_w )
+WRITE8_HANDLER(airbustr_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( airbustr_colorram_w )
+WRITE8_HANDLER(airbustr_colorram_w)
 {
-	if (colorram[offset] != data)
-	{
+	if (colorram[offset] != data) {
 		colorram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( airbustr_videoram2_w )
+WRITE8_HANDLER(airbustr_videoram2_w)
 {
-	if (airbustr_videoram2[offset] != data)
-	{
+	if (airbustr_videoram2[offset] != data) {
 		airbustr_videoram2[offset] = data;
 		tilemap_mark_tile_dirty(fg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( airbustr_colorram2_w )
+WRITE8_HANDLER(airbustr_colorram2_w)
 {
-	if (airbustr_colorram2[offset] != data)
-	{
+	if (airbustr_colorram2[offset] != data) {
 		airbustr_colorram2[offset] = data;
 		tilemap_mark_tile_dirty(fg_tilemap, offset);
 	}
@@ -84,19 +80,18 @@ WRITE8_HANDLER( airbustr_colorram2_w )
  * C       3       2       1       0       <-Bit
  *         Bg Y    Bg X    Fg Y    Fg X    <-Scroll High Bits (complemented!)
  */
-WRITE8_HANDLER( airbustr_scrollregs_w )
+WRITE8_HANDLER(airbustr_scrollregs_w)
 {
 	static int bg_scrollx, bg_scrolly, fg_scrollx, fg_scrolly, highbits;
 
-	switch (offset)		/* offset 0 <-> port 4 */
-	{
-		case 0x00:	fg_scrolly =  data;	break;	/* low 8 bits */
-		case 0x02:	fg_scrollx =  data;	break;
-		case 0x04:	bg_scrolly =  data;	break;
-		case 0x06:	bg_scrollx =  data;	break;
-		case 0x08:	highbits   = ~data;	break;	/* complemented high bits */
+	switch (offset) { /* offset 0 <-> port 4 */
+	case 0x00 :      fg_scrolly = data; break; /* low 8 bits */
+	case 0x02 :      fg_scrollx = data; break;
+	case 0x04 :      bg_scrolly = data; break;
+	case 0x06 :      bg_scrollx = data; break;
+	case 0x08 :      highbits = ~data; break; /* complemented high bits */
 
-		default:	logerror("CPU #2 - port %02X written with %02X - PC = %04X\n", offset, data, activecpu_get_pc());
+	default :        logerror("CPU #2 - port %02X written with %02X - PC = %04X\n", offset, data, activecpu_get_pc());
 	}
 
 	tilemap_set_scrolly(bg_tilemap, 0, ((highbits << 5) & 0x100) + bg_scrolly);
@@ -123,21 +118,21 @@ static void get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
-VIDEO_START( airbustr )
+VIDEO_START(airbustr)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_OPAQUE, 16, 16, 32, 32);
+			TILEMAP_OPAQUE, 16, 16, 32, 32);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	fg_tilemap = tilemap_create(get_fg_tile_info, tilemap_scan_rows,
-		TILEMAP_TRANSPARENT, 16, 16, 32, 32);
+			TILEMAP_TRANSPARENT, 16, 16, 32, 32);
 
-	if ( !fg_tilemap )
+	if (!fg_tilemap)
 		return 1;
 
-	if ((sprites_bitmap = auto_bitmap_alloc(Machine->drv->screen_width,Machine->drv->screen_height)) == 0)
+	if ((sprites_bitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
@@ -174,18 +169,16 @@ VIDEO_START( airbustr )
  *             --5-----    ?
  *             ---43210    Code High Bits
  */
-static void airbustr_draw_sprites( mame_bitmap *bitmap,const rectangle *cliprect )
+static void airbustr_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int i, offs;
 
-	for (i = 0; i < 2; i++)
-	{
-		UINT8 *ram = &spriteram[i * 0x800];
+	for (i = 0; i < 2; i++) {
+		UINT8* ram = &spriteram[i * 0x800];
 		int sx = 0;
 		int sy = 0;
 
-		for (offs = 0; offs < 0x100; offs++)
-		{
+		for (offs = 0; offs < 0x100; offs++) {
 			int attr = ram[offs + 0x300];
 			int x = ram[offs + 0x400] - ((attr << 8) & 0x100);
 			int y = ram[offs + 0x500] - ((attr << 7) & 0x100);
@@ -197,31 +190,26 @@ static void airbustr_draw_sprites( mame_bitmap *bitmap,const rectangle *cliprect
 			int flipy = gfx & 0x40;
 
 			/* multi sprite */
-			if (attr & 0x04)
-			{
+			if (attr & 0x04) {
 				sx += x;
 				sy += y;
-			}
-			else
-			{
+			} else {
 				sx = x;
 				sy = y;
 			}
 
-			if (flip_screen)
-			{
+			if (flip_screen) {
 				sx = 240 - sx;
 				sy = 240 - sy;
 				flipx = !flipx;
 				flipy = !flipy;
 			}
 
-			drawgfx(bitmap,Machine->gfx[1], code, color, flipx, flipy, sx, sy,
+			drawgfx(bitmap, Machine->gfx[1], code, color, flipx, flipy, sx, sy,
 				cliprect, TRANSPARENCY_PEN, 0);
 
 			/* let's get back to normal to support multi sprites */
-			if (flip_screen)
-			{
+			if (flip_screen) {
 				sx = 240 - sx;
 				sy = 240 - sy;
 			}
@@ -229,20 +217,18 @@ static void airbustr_draw_sprites( mame_bitmap *bitmap,const rectangle *cliprect
 	}
 }
 
-VIDEO_UPDATE( airbustr )
+VIDEO_UPDATE(airbustr)
 {
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 	tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
 
-	if(airbustr_clear_sprites)
-	{
-		fillbitmap(sprites_bitmap,0,cliprect);
+	if (airbustr_clear_sprites) {
+		fillbitmap(sprites_bitmap, 0, cliprect);
 		airbustr_draw_sprites(bitmap, cliprect);
-	}
-	else
-	{
+	} else {
 		/* keep sprites on the bitmap without clearing them */
 		airbustr_draw_sprites(sprites_bitmap, cliprect);
-		copybitmap(bitmap,sprites_bitmap,0,0,0,0,cliprect,TRANSPARENCY_PEN,0);
+		copybitmap(bitmap, sprites_bitmap, 0, 0, 0, 0, cliprect, TRANSPARENCY_PEN, 0);
 	}
 }
+

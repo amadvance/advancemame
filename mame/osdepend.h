@@ -16,19 +16,15 @@ int osd_init(void);
 void osd_wait_for_debugger(void);
 #endif
 
-
 /* these are the parameters passed into osd_create_display */
-struct _osd_create_params
-{
-	int width, height;			/* width and height */
-	int aspect_x, aspect_y;		/* aspect ratio X:Y */
-	int depth;					/* depth, either 16(palette), 15(RGB) or 32(RGB) */
-	int colors;					/* colors in the palette (including UI) */
-	float fps;					/* frame rate */
-	int video_attributes;		/* video flags from driver */
+struct _osd_create_params {
+	int width, height; /* width and height */
+	int aspect_x, aspect_y; /* aspect ratio X:Y */
+	int depth; /* depth, either 16(palette), 15(RGB) or 32(RGB) */
+	int colors; /* colors in the palette (including UI) */
+	float fps; /* frame rate */
+	int video_attributes; /* video flags from driver */
 };
-
-
 
 /*
  * Create a display screen, or window, of the given dimensions (or larger). It is
@@ -54,9 +50,8 @@ struct _osd_create_params
  *
  * Returns 0 on success.
  */
-int osd_create_display(const osd_create_params *params, UINT32 *rgb_components);
+int osd_create_display(const osd_create_params* params, UINT32* rgb_components);
 void osd_close_display(void);
-
 
 /*
  * osd_skip_this_frame() must return 0 if the current frame will be displayed.
@@ -70,7 +65,6 @@ void osd_close_display(void);
  */
 int osd_skip_this_frame(void);
 
-
 /*
  * osd_async_run() runs func(arg) in a separate thread, after the functions
  * queued before, and returns an identifier for osd_async_wait(). The
@@ -80,9 +74,8 @@ int osd_skip_this_frame(void);
  * identifier, and of the ones queued before. The memory written by the
  * functions is visible after the wait.
  */
-unsigned osd_async_run(void (*func)(void *), void *arg);
+unsigned osd_async_run(void (*func)(void*), void* arg);
 void osd_async_wait(unsigned id);
-
 
 /*
  * Update video and audio. game_bitmap contains the game display, while
@@ -97,24 +90,21 @@ void osd_async_wait(unsigned id);
  * simulated using the keyboard LEDs, or in other ways e.g. by placing graphics
  * on the window title bar.
  */
-void osd_update_video_and_audio(struct _mame_display *display);
-
+void osd_update_video_and_audio(struct _mame_display* display);
 
 /*
  * Provides a hook to allow the OSD system to override processing of a
  * snapshot.  This function will either return a new bitmap, for which the
  * caller is responsible for freeing.
  */
-mame_bitmap *osd_override_snapshot(mame_bitmap *bitmap, rectangle *bounds);
+mame_bitmap* osd_override_snapshot(mame_bitmap* bitmap, rectangle* bounds);
 
 /*
  * Returns a pointer to the text to display when the FPS display is toggled.
  * This normally includes information about the frameskip, FPS, and percentage
  * of full game speed.
  */
-const char *osd_get_fps_text(const performance_info *performance);
-
-
+const char* osd_get_fps_text(const performance_info* performance);
 
 /*
  * osd_start_audio_stream() is called at the start of the emulation to initialize
@@ -137,7 +127,7 @@ const char *osd_get_fps_text(const performance_info *performance);
  * adjustment is necessary to avoid drifting over time.
  */
 int osd_start_audio_stream(int stereo);
-int osd_update_audio_stream(INT16 *buffer);
+int osd_update_audio_stream(INT16* buffer);
 void osd_stop_audio_stream(void);
 
 /*
@@ -152,20 +142,17 @@ int osd_get_mastervolume(void);
 
 void osd_sound_enable(int enable);
 
-
-
 typedef UINT32 os_code;
 
 typedef struct _os_code_info os_code_info;
-struct _os_code_info
-{
-	char *			name;			/* OS dependant name; 0 terminates the list */
-	os_code		oscode;			/* OS dependant code */
-	input_code	inputcode;		/* CODE_xxx equivalent from input.h, or one of CODE_OTHER_* if n/a */
+struct _os_code_info {
+	char* name; /* OS dependant name; 0 terminates the list */
+	os_code oscode; /* OS dependant code */
+	input_code inputcode; /* CODE_xxx equivalent from input.h, or one of CODE_OTHER_* if n/a */
 };
 
 /* return a list of all available inputs (see input.h) */
-const os_code_info *osd_get_code_list(void);
+const os_code_info* osd_get_code_list(void);
 
 /*
  * return the value of the specified input. digital inputs return 0 or 1. analog
@@ -194,8 +181,7 @@ int osd_readkey_unicode(int flush);
  * This function is called on startup, before reading the configuration from disk.
  * Scan the list, and change the keys/joysticks you want.
  */
-void osd_customize_inputport_list(input_port_default_entry *defaults);
-
+void osd_customize_inputport_list(input_port_default_entry* defaults);
 
 /* Joystick calibration routines BW 19981216 */
 /* Do we need to calibrate the joystick at all? */
@@ -204,25 +190,21 @@ int osd_joystick_needs_calibration(void);
 void osd_joystick_start_calibration(void);
 /* Prepare the next calibration step. Return a description of this step. */
 /* (e.g. "move to upper left") */
-const char *osd_joystick_calibrate_next(void);
+const char* osd_joystick_calibrate_next(void);
 /* Get the actual joystick calibration data for the current position */
 void osd_joystick_calibrate(void);
 /* Postprocessing (e.g. saving joystick data to config) */
 void osd_joystick_end_calibration(void);
 
-
-
 /* These values are returned by osd_get_path_info */
-enum
-{
+enum {
 	PATH_NOT_FOUND,
 	PATH_IS_FILE,
 	PATH_IS_DIRECTORY
 };
 
 /* These values are returned as error codes by osd_fopen() */
-enum _osd_file_error
-{
+enum _osd_file_error {
 	FILEERR_SUCCESS,
 	FILEERR_FAILURE,
 	FILEERR_OUT_OF_MEMORY,
@@ -238,33 +220,31 @@ typedef struct _osd_file osd_file;
 int osd_get_path_count(int pathtype);
 
 /* Get information on the existence of a file */
-int osd_get_path_info(int pathtype, int pathindex, const char *filename);
+int osd_get_path_info(int pathtype, int pathindex, const char* filename);
 
 /* Create a directory if it doesn't already exist */
-int osd_create_directory(int pathtype, int pathindex, const char *dirname);
+int osd_create_directory(int pathtype, int pathindex, const char* dirname);
 
 /* Attempt to open a file with the given name and mode using the specified path type */
-osd_file *osd_fopen(int pathtype, int pathindex, const char *filename, const char *mode, osd_file_error *error);
+osd_file* osd_fopen(int pathtype, int pathindex, const char* filename, const char* mode, osd_file_error* error);
 
 /* Seek within a file */
-int osd_fseek(osd_file *file, INT64 offset, int whence);
+int osd_fseek(osd_file* file, INT64 offset, int whence);
 
 /* Return current file position */
-UINT64 osd_ftell(osd_file *file);
+UINT64 osd_ftell(osd_file* file);
 
 /* Return 1 if we're at the end of file */
-int osd_feof(osd_file *file);
+int osd_feof(osd_file* file);
 
 /* Read bytes from a file */
-UINT32 osd_fread(osd_file *file, void *buffer, UINT32 length);
+UINT32 osd_fread(osd_file* file, void* buffer, UINT32 length);
 
 /* Write bytes to a file */
-UINT32 osd_fwrite(osd_file *file, const void *buffer, UINT32 length);
+UINT32 osd_fwrite(osd_file* file, const void* buffer, UINT32 length);
 
 /* Close an open file */
-void osd_fclose(osd_file *file);
-
-
+void osd_fclose(osd_file* file);
 
 typedef INT64 cycles_t;
 
@@ -281,19 +261,17 @@ cycles_t osd_cycles_per_second(void);
  */
 cycles_t osd_profiling_ticks(void);
 
-
-
 /* called to allocate/free memory that can contain executable code */
-void *osd_alloc_executable(size_t size);
-void osd_free_executable(void *ptr);
+void* osd_alloc_executable(size_t size);
+void osd_free_executable(void* ptr);
 
 /* called while loading ROMs. It is called a last time with name == 0 to signal */
 /* that the ROM loading process is finished. */
 /* return non-zero to abort loading */
-int osd_display_loading_rom_message(const char *name,rom_load_data *romdata);
+int osd_display_loading_rom_message(const char* name, rom_load_data* romdata);
 
 /* checks to see if a pointer is bad */
-int osd_is_bad_read_ptr(const void *ptr, size_t size);
+int osd_is_bad_read_ptr(const void* ptr, size_t size);
 
 /* AdvanceMAME: Specific OSD interface */
 
@@ -327,9 +305,9 @@ void osd_save_snapshot(void);
 void osd_record_start(void);
 void osd_record_stop(void);
 
-void osd_ui_menu(const ui_menu_item *items, int numitems, int selected);
+void osd_ui_menu(const ui_menu_item* items, int numitems, int selected);
 void osd_ui_message(const char* text, int second);
-void osd_ui_osd(const char *text, int percentage, int default_percentage);
+void osd_ui_osd(const char* text, int percentage, int default_percentage);
 void osd_ui_scroll(const char* text, int* pos);
 
 /* customize the inputport */
@@ -339,7 +317,7 @@ void osd_config_save_default(input_port_default_entry* backup, input_port_defaul
 void osd_config_save(input_port_entry* backup, input_port_entry* list);
 
 /* handle the specific user interface */
-int osd_handle_user_interface(mame_bitmap *bitmap, int is_menu_active);
+int osd_handle_user_interface(mame_bitmap* bitmap, int is_menu_active);
 
 /* osd logging */
 void osd_log_va(const char* text, va_list arg);
@@ -349,4 +327,5 @@ void osd_log_va(const char* text, va_list arg);
 #include "osd_mess.h"
 #endif
 
-#endif	/* __OSDEPEND_H__ */
+#endif  /* __OSDEPEND_H__ */
+

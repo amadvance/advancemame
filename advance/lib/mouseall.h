@@ -35,9 +35,11 @@
 #ifndef __MOUSEALL_H
 #define __MOUSEALL_H
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 #include "conf.h"
 #include "mousedrv.h"
@@ -75,9 +77,11 @@ void mouseb_report_driver_all(char* s, unsigned size);
 
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

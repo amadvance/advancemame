@@ -9,14 +9,12 @@
 
 #include "mame.h"
 
-
 /* handy macro for hard-coding debugger breaks */
 #ifdef MAME_DEBUG
-#define DEBUGGER_BREAK			if (Machine->debug_mode) mame_debug_break();
+#define DEBUGGER_BREAK if (Machine->debug_mode) mame_debug_break();
 #else
 #define DEBUGGER_BREAK
 #endif
-
 
 #ifdef MAME_DEBUG
 extern int debug_cpu_active;
@@ -30,8 +28,6 @@ void debug_watch_hook(int space, UINT32 address, unsigned size, UINT64 data, int
 #define CALL_MAME_DEBUG
 #endif
 
-
-
 /* initialize the debugger */
 void mame_debug_init(void);
 
@@ -41,5 +37,5 @@ void mame_debug_hook(void);
 /* call this to break into the debugger as soon as possible */
 void mame_debug_break(void);
 
+#endif  /* __DEBUGGER_H__ */
 
-#endif	/* __DEBUGGER_H__ */

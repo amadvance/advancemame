@@ -40,9 +40,11 @@
 
 #include "extra.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /** Max path length. */
 #define FILE_MAXPATH 512
@@ -192,9 +194,11 @@ const char* file_config_dir_singledir(const char* tag);
  */
 const char* file_config_dir_singlefile(void);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

@@ -6,17 +6,17 @@
 
 #include "driver.h"
 
-static tilemap *bg_tilemap;
-static tilemap *fg_tilemap;
-static tilemap *tx_tilemap;
-static mame_bitmap *temp_bitmap;
+static tilemap* bg_tilemap;
+static tilemap* fg_tilemap;
+static tilemap* tx_tilemap;
+static mame_bitmap* temp_bitmap;
 
-UINT8 *flower_workram;
-UINT8 *flower_txvram;
-UINT8 *flower_bgvram;
-UINT8 *flower_fgvram;
-UINT8 *flower_bgscroll;
-UINT8 *flower_fgscroll;
+UINT8* flower_workram;
+UINT8* flower_txvram;
+UINT8* flower_bgvram;
+UINT8* flower_fgvram;
+UINT8* flower_bgscroll;
+UINT8* flower_fgscroll;
 int flower_flipscreen;
 
 static void get_bg_tile_info(int tile_index)
@@ -56,7 +56,7 @@ static UINT32 flower_tilemap_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT3
 		return (row << 5) + col;
 }
 
-VIDEO_START( flower )
+VIDEO_START(flower)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 16, 16, 16, 16);
 	fg_tilemap = tilemap_create(get_fg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 16, 16);
@@ -79,12 +79,11 @@ VIDEO_START( flower )
 	return 0;
 }
 
-PALETTE_INIT( flower )
+PALETTE_INIT(flower)
 {
 	int i;
 
-	for (i = 0; i < 256; i++)
-	{
+	for (i = 0; i < 256; i++) {
 		int bit0, bit1, bit2, bit3;
 		int r, g, b;
 
@@ -123,15 +122,14 @@ PALETTE_INIT( flower )
  * [5] XXXX XXXX X offset MSB
  * [6] cccc ---- color base
  */
-static void flower_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
+static void flower_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	const UINT8 *spr_ptr = &flower_workram[0x1e08];
-	const gfx_element *gfx_2 = Machine->gfx[2];
+	const UINT8* spr_ptr = &flower_workram[0x1e08];
+	const gfx_element* gfx_2 = Machine->gfx[2];
 	int i;
 
 	/* traverse from top to bottom */
-	for (i = 0x1f0; i >= 0; i -= 8)
-	{
+	for (i = 0x1f0; i >= 0; i -= 8) {
 		UINT32 tile = (spr_ptr[i + 1] & 0x3f);
 		const UINT32 color = spr_ptr[i + 6] >> 4;
 		int x = (spr_ptr[i + 4] | (spr_ptr[i + 5] << 8)) - 39;
@@ -156,8 +154,7 @@ static void flower_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 		tile |= (attr & 1) << 6;
 		tile |= (attr & 8) << 4;
 
-		if (flower_flipscreen)
-		{
+		if (flower_flipscreen) {
 			x += xsize * 16;
 			x = 288 - x;
 			y -= 2;
@@ -166,12 +163,10 @@ static void flower_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 		if (ysize == 2)
 			y -= 16;
 
-		for (yi = 0; yi < ysize; yi++)
-		{
+		for (yi = 0; yi < ysize; yi++) {
 			int yoffs = (16 - ypixels) / ydiv;
 
-			for (xi = 0; xi < xsize; xi++)
-			{
+			for (xi = 0; xi < xsize; xi++) {
 				int tile_offs;
 				int xoffs = (16 - xpixels) / xdiv;
 
@@ -189,7 +184,7 @@ static void flower_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 	}
 }
 
-VIDEO_UPDATE( flower )
+VIDEO_UPDATE(flower)
 {
 	tilemap_set_scrolly(bg_tilemap, 0, flower_bgscroll[0]);
 	tilemap_set_scrolly(fg_tilemap, 0, flower_fgscroll[0]);
@@ -205,25 +200,26 @@ VIDEO_UPDATE( flower )
 		cliprect, TRANSPARENCY_NONE, 0);
 }
 
-WRITE8_HANDLER( flower_txvram_w )
+WRITE8_HANDLER(flower_txvram_w)
 {
 	flower_txvram[offset] = data;
 	tilemap_mark_tile_dirty(tx_tilemap, offset & 0x3ff);
 }
 
-WRITE8_HANDLER( flower_bgvram_w )
+WRITE8_HANDLER(flower_bgvram_w)
 {
 	flower_bgvram[offset] = data;
 	tilemap_mark_tile_dirty(bg_tilemap, offset & 0xff);
 }
 
-WRITE8_HANDLER( flower_fgvram_w )
+WRITE8_HANDLER(flower_fgvram_w)
 {
 	flower_fgvram[offset] = data;
 	tilemap_mark_tile_dirty(fg_tilemap, offset & 0xff);
 }
 
-WRITE8_HANDLER( flower_flipscreen_w )
+WRITE8_HANDLER(flower_flipscreen_w)
 {
 	flower_flipscreen = data & 1;
 }
+

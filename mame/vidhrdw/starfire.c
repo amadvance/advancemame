@@ -6,24 +6,21 @@
 
 #include "driver.h"
 
-
 /* from the main driver */
-extern UINT8 *starfire_videoram;
-extern UINT8 *starfire_colorram;
+extern UINT8* starfire_videoram;
+extern UINT8* starfire_colorram;
 
 /* local allocated storage */
-static UINT8 *scanline_dirty;
+static UINT8* scanline_dirty;
 
 static UINT8 starfire_vidctrl;
 static UINT8 starfire_vidctrl1;
 static UINT8 starfire_color;
 
-
-
 /**
  * Initialize the video system
  */
-VIDEO_START( starfire )
+VIDEO_START(starfire)
 {
 	/* make a temporary bitmap */
 	tmpbitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
@@ -41,19 +38,15 @@ VIDEO_START( starfire )
 	return 0;
 }
 
-
-
-WRITE8_HANDLER( starfire_vidctrl_w )
+WRITE8_HANDLER(starfire_vidctrl_w)
 {
-    starfire_vidctrl = data;
+	starfire_vidctrl = data;
 }
 
-WRITE8_HANDLER( starfire_vidctrl1_w )
+WRITE8_HANDLER(starfire_vidctrl1_w)
 {
-    starfire_vidctrl1 = data;
+	starfire_vidctrl1 = data;
 }
-
-
 
 static void starfire_palette_update(int offset, int cl, int cr)
 {
@@ -64,10 +57,9 @@ static void starfire_palette_update(int offset, int cl, int cr)
 		(g << 5) | (g << 2) | (g >> 1), (b << 5) | (b << 2) | (b >> 1));
 }
 
-WRITE8_HANDLER( starfire_colorram_w )
+WRITE8_HANDLER(starfire_colorram_w)
 {
-	if ((offset & 0xe0) == 0)
-	{
+	if ((offset & 0xe0) == 0) {
 		int cl = (starfire_vidctrl1 & 0x80) ? starfire_color : (data & 0x1f);
 		int cr = (data >> 5) | ((offset & 0x100) >> 5);
 		cr |= (starfire_vidctrl1 & 0x80) ? (starfire_color & 0x10) : (data & 0x10);
@@ -75,19 +67,16 @@ WRITE8_HANDLER( starfire_colorram_w )
 		starfire_colorram[offset | 0x100] = cr;
 		starfire_color = cl;
 		if (starfire_vidctrl1 & 0x40) starfire_palette_update(offset, cl, cr);
-	}
-	else
-	{
+	} else {
 		starfire_color = (starfire_vidctrl1 & 0x80) ? starfire_color : (data & 0x1f);
 		starfire_colorram[offset] = starfire_color;
 		scanline_dirty[offset & 0xff] = 1;
 	}
 }
 
-READ8_HANDLER( starfire_colorram_r )
+READ8_HANDLER(starfire_colorram_r)
 {
-	if ((offset & 0xe0) == 0)
-	{
+	if ((offset & 0xe0) == 0) {
 		int cl = starfire_colorram[offset & ~0x100];
 		int cr = starfire_colorram[offset | 0x100];
 		if (starfire_vidctrl1 & 0x40) starfire_palette_update(offset, cl, cr);
@@ -96,9 +85,7 @@ READ8_HANDLER( starfire_colorram_r )
 	return starfire_colorram[offset];
 }
 
-
-
-WRITE8_HANDLER( starfire_videoram_w )
+WRITE8_HANDLER(starfire_videoram_w)
 {
 	int sh, lr, dm, ds, mask, d0, dalu;
 	int offset1 = offset & 0x1fff;
@@ -109,13 +96,10 @@ WRITE8_HANDLER( starfire_videoram_w )
 		return;
 
 	/* selector 6A */
-	if (offset & 0x2000)
-	{
+	if (offset & 0x2000) {
 		sh = (starfire_vidctrl >> 1) & 0x07;
 		lr = starfire_vidctrl & 0x01;
-	}
-	else
-	{
+	} else {
 		sh = (starfire_vidctrl >> 5) & 0x07;
 		lr = (starfire_vidctrl >> 4) & 0x01;
 	}
@@ -124,15 +108,14 @@ WRITE8_HANDLER( starfire_videoram_w )
 	dm = data;
 	if (lr)
 		dm = ((dm & 0x01) << 7) | ((dm & 0x02) << 5) | ((dm & 0x04) << 3) | ((dm & 0x08) << 1) |
-		     ((dm & 0x10) >> 1) | ((dm & 0x20) >> 3) | ((dm & 0x40) >> 5) | ((dm & 0x80) >> 7);
+			((dm & 0x10) >> 1) | ((dm & 0x20) >> 3) | ((dm & 0x40) >> 5) | ((dm & 0x80) >> 7);
 
 	/* shifters 6D/6E */
 	ds = (dm << 8) >> sh;
 	mask = 0xff00 >> sh;
 
 	/* ROLL */
-	if ((offset & 0x1f00) == 0x1f00)
-	{
+	if ((offset & 0x1f00) == 0x1f00) {
 		if (starfire_vidctrl1 & 0x10)
 			mask &= 0x00ff;
 		else
@@ -144,24 +127,23 @@ WRITE8_HANDLER( starfire_videoram_w )
 	dalu = d0 & ~mask;
 	d0 &= mask;
 	ds &= mask;
-	switch (~starfire_vidctrl1 & 15)
-	{
-		case 0:		dalu |= ds ^ mask;				break;
-		case 1:		dalu |= (ds | d0) ^ mask;		break;
-		case 2:		dalu |= (ds ^ mask) & d0;		break;
-		case 3:		dalu |= 0;						break;
-		case 4:		dalu |= (ds & d0) ^ mask;		break;
-		case 5:		dalu |= d0 ^ mask;				break;
-		case 6:		dalu |= ds ^ d0;				break;
-		case 7:		dalu |= ds & (d0 ^ mask);		break;
-		case 8:		dalu |= (ds ^ mask) | d0;		break;
-		case 9:		dalu |= (ds ^ d0) ^ mask;		break;
-		case 10:	dalu |= d0;						break;
-		case 11:	dalu |= ds & d0;				break;
-		case 12:	dalu |= mask;					break;
-		case 13:	dalu |= ds | (d0 ^ mask);		break;
-		case 14:	dalu |= ds | d0;				break;
-		case 15:	dalu |= ds;						break;
+	switch (~starfire_vidctrl1 & 15) {
+	case 0 :         dalu |= ds ^ mask; break;
+	case 1 :         dalu |= (ds | d0) ^ mask; break;
+	case 2 :         dalu |= (ds ^ mask) & d0; break;
+	case 3 :         dalu |= 0; break;
+	case 4 :         dalu |= (ds & d0) ^ mask; break;
+	case 5 :         dalu |= d0 ^ mask; break;
+	case 6 :         dalu |= ds ^ d0; break;
+	case 7 :         dalu |= ds & (d0 ^ mask); break;
+	case 8 :         dalu |= (ds ^ mask) | d0; break;
+	case 9 :         dalu |= (ds ^ d0) ^ mask; break;
+	case 10 :        dalu |= d0; break;
+	case 11 :        dalu |= ds & d0; break;
+	case 12 :        dalu |= mask; break;
+	case 13 :        dalu |= ds | (d0 ^ mask); break;
+	case 14 :        dalu |= ds | d0; break;
+	case 15 :        dalu |= ds; break;
 	}
 
 	/* final output */
@@ -170,8 +152,7 @@ WRITE8_HANDLER( starfire_videoram_w )
 	scanline_dirty[offset1 & 0xff] = 1;
 
 	/* color output */
-	if (!(offset & 0x2000) && !(starfire_vidctrl1 & 0x80))
-	{
+	if (!(offset & 0x2000) && !(starfire_vidctrl1 & 0x80)) {
 		if (mask & 0xff00)
 			starfire_colorram[offset1] = starfire_color;
 		if (mask & 0x00ff)
@@ -179,7 +160,7 @@ WRITE8_HANDLER( starfire_videoram_w )
 	}
 }
 
-READ8_HANDLER( starfire_videoram_r )
+READ8_HANDLER(starfire_videoram_r)
 {
 	int sh, mask, d0;
 	int offset1 = offset & 0x1fff;
@@ -195,8 +176,7 @@ READ8_HANDLER( starfire_videoram_r )
 	mask = 0xff00 >> sh;
 
 	/* ROLL */
-	if ((offset & 0x1f00) == 0x1f00)
-	{
+	if ((offset & 0x1f00) == 0x1f00) {
 		if (starfire_vidctrl1 & 0x10)
 			mask &= 0x00ff;
 		else
@@ -209,20 +189,16 @@ READ8_HANDLER( starfire_videoram_r )
 	return d0 & 0xff;
 }
 
-
-
 void starfire_video_update(int scanline, int count)
 {
-	UINT8 *pix = &starfire_videoram[scanline];
-	UINT8 *col = &starfire_colorram[scanline];
+	UINT8* pix = &starfire_videoram[scanline];
+	UINT8* col = &starfire_colorram[scanline];
 	int x, y;
 
 	/* update any dirty scanlines in this range */
-	for (x = 0; x < 256; x += 8)
-	{
+	for (x = 0; x < 256; x += 8) {
 		for (y = 0; y < count; y++)
-			if (scanline_dirty[scanline + y])
-			{
+			if (scanline_dirty[scanline + y]) {
 				int data = pix[y];
 				int color = col[y];
 
@@ -245,12 +221,9 @@ void starfire_video_update(int scanline, int count)
 		scanline_dirty[scanline + y] = 0;
 }
 
-
-
-VIDEO_UPDATE( starfire )
+VIDEO_UPDATE(starfire)
 {
 	/* copy the bitmap, remapping the colors */
 	copybitmap_remap(bitmap, tmpbitmap, 0, 0, 0, 0, &Machine->visible_area, TRANSPARENCY_NONE, 0);
 }
-
 

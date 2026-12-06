@@ -30,9 +30,11 @@
 
 #include "extra.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /** \name Joystick buttons
  * Joystick button definitions.
@@ -83,9 +85,11 @@ const char* joy_button_name(unsigned code);
 unsigned joy_button_code(const char* name);
 adv_bool joy_button_is_defined(unsigned code);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 };
 #endif
+/* *INDENT-ON* */
 
 #endif
 

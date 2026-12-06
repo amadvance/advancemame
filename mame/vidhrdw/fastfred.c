@@ -9,32 +9,31 @@
 
 extern UINT8 galaxian_stars_on;
 extern void galaxian_init_stars(int colors_offset);
-extern void galaxian_draw_stars(mame_bitmap *bitmap);
+extern void galaxian_draw_stars(mame_bitmap* bitmap);
 
-UINT8 *fastfred_videoram;
-UINT8 *fastfred_spriteram;
+UINT8* fastfred_videoram;
+UINT8* fastfred_spriteram;
 size_t fastfred_spriteram_size;
-UINT8 *fastfred_attributesram;
-UINT8 *imago_fg_videoram;
-
+UINT8* fastfred_attributesram;
+UINT8* imago_fg_videoram;
 
 static rectangle spritevisiblearea =
 {
-      2*8, 32*8-1,
-      2*8, 30*8-1
+	2 * 8, 32 * 8 - 1,
+	2 * 8, 30 * 8 - 1
 };
 
 static rectangle spritevisibleareaflipx =
 {
-        0*8, 30*8-1,
-        2*8, 30*8-1
+	0 * 8, 30 * 8 - 1,
+	2 * 8, 30 * 8 - 1
 };
 
 static UINT16 charbank;
 static UINT8 colorbank;
 int fastfred_hardware_type;
-static const UINT8 *fastfred_color_prom;
-static tilemap *bg_tilemap, *fg_tilemap, *web_tilemap;
+static const UINT8* fastfred_color_prom;
+static tilemap* bg_tilemap, * fg_tilemap, * web_tilemap;
 
 /**
  * Convert the color PROMs into a more useable format.
@@ -46,7 +45,7 @@ static tilemap *bg_tilemap, *fg_tilemap, *web_tilemap;
  */
 static void set_color(pen_t pen, int i)
 {
-	UINT8 r,g,b;
+	UINT8 r, g, b;
 	int bit0, bit1, bit2, bit3;
 
 	bit0 = (fastfred_color_prom[i] >> 0) & 0x01;
@@ -65,27 +64,23 @@ static void set_color(pen_t pen, int i)
 	bit3 = (fastfred_color_prom[i + 0x200] >> 3) & 0x01;
 	b = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
 
-	palette_set_color(pen,r,g,b);
+	palette_set_color(pen, r, g, b);
 }
 
-PALETTE_INIT( fastfred )
+PALETTE_INIT(fastfred)
 {
 	pen_t i;
-	#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
-	#define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
+#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
+#define COLOR(gfxn, offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
 
+	fastfred_color_prom = color_prom; /* we'll need this later */
 
-	fastfred_color_prom = color_prom;	/* we'll need this later */
-
-	for (i = 0;i < 256;i++)
-	{
+	for (i = 0; i < 256; i++) {
 		set_color(i, i);
 	}
 
-
 	/* characters and sprites use the same palette */
-	for (i = 0; i < TOTAL_COLORS(0); i++)
-	{
+	for (i = 0; i < TOTAL_COLORS(0); i++) {
 		pen_t color;
 
 		if ((i & 0x07) == 0)
@@ -93,7 +88,7 @@ PALETTE_INIT( fastfred )
 		else
 			color = i;
 
-		COLOR(0,i) = COLOR(1,i) = color;
+		COLOR(0, i) = COLOR(1, i) = color;
 	}
 }
 
@@ -107,11 +102,9 @@ static void get_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
-
-
-VIDEO_START( fastfred )
+VIDEO_START(fastfred)
 {
-	bg_tilemap = tilemap_create(get_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,8,8,32,32);
+	bg_tilemap = tilemap_create(get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
 
 	if (!bg_tilemap)
 		return 1;
@@ -121,32 +114,25 @@ VIDEO_START( fastfred )
 	return 0;
 }
 
-
-WRITE8_HANDLER( fastfred_videoram_w )
+WRITE8_HANDLER(fastfred_videoram_w)
 {
-	if (fastfred_videoram[offset] != data)
-	{
+	if (fastfred_videoram[offset] != data) {
 		fastfred_videoram[offset] = data;
 
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-
-WRITE8_HANDLER( fastfred_attributes_w )
+WRITE8_HANDLER(fastfred_attributes_w)
 {
-	if (fastfred_attributesram[offset] != data)
-	{
-		if (offset & 0x01)
-		{
+	if (fastfred_attributesram[offset] != data) {
+		if (offset & 0x01) {
 			/* color change */
 			int i;
 
 			for (i = offset / 2; i < 0x0400; i += 32)
 				tilemap_mark_tile_dirty(bg_tilemap, i);
-		}
-		else
-		{
+		} else {
 			/* coloumn scroll */
 			tilemap_set_scrolly(bg_tilemap, offset / 2, data);
 		}
@@ -155,99 +141,85 @@ WRITE8_HANDLER( fastfred_attributes_w )
 	}
 }
 
-
-WRITE8_HANDLER( fastfred_charbank1_w )
+WRITE8_HANDLER(fastfred_charbank1_w)
 {
 	UINT16 new_data = (charbank & 0x0200) | ((data & 0x01) << 8);
 
-	if (new_data != charbank)
-	{
+	if (new_data != charbank) {
 		tilemap_mark_all_tiles_dirty(bg_tilemap);
 
 		charbank = new_data;
 	}
 }
 
-WRITE8_HANDLER( fastfred_charbank2_w )
+WRITE8_HANDLER(fastfred_charbank2_w)
 {
 	UINT16 new_data = (charbank & 0x0100) | ((data & 0x01) << 9);
 
-	if (new_data != charbank)
-	{
+	if (new_data != charbank) {
 		tilemap_mark_all_tiles_dirty(bg_tilemap);
 
 		charbank = new_data;
 	}
 }
 
-
-WRITE8_HANDLER( fastfred_colorbank1_w )
+WRITE8_HANDLER(fastfred_colorbank1_w)
 {
 	UINT8 new_data = (colorbank & 0x10) | ((data & 0x01) << 3);
 
-	if (new_data != colorbank)
-	{
+	if (new_data != colorbank) {
 		tilemap_mark_all_tiles_dirty(bg_tilemap);
 
 		colorbank = new_data;
 	}
 }
 
-WRITE8_HANDLER( fastfred_colorbank2_w )
+WRITE8_HANDLER(fastfred_colorbank2_w)
 {
 	UINT8 new_data = (colorbank & 0x08) | ((data & 0x01) << 4);
 
-	if (new_data != colorbank)
-	{
+	if (new_data != colorbank) {
 		tilemap_mark_all_tiles_dirty(bg_tilemap);
 
 		colorbank = new_data;
 	}
 }
 
-
-WRITE8_HANDLER( fastfred_background_color_w )
+WRITE8_HANDLER(fastfred_background_color_w)
 {
 	set_color(0, data);
 }
 
-
-WRITE8_HANDLER( fastfred_flip_screen_x_w )
+WRITE8_HANDLER(fastfred_flip_screen_x_w)
 {
-	if (flip_screen_x != (data & 0x01))
-	{
+	if (flip_screen_x != (data & 0x01)) {
 		flip_screen_x = data & 0x01;
 
 		tilemap_set_flip(bg_tilemap, (flip_screen_x ? TILEMAP_FLIPX : 0) | (flip_screen_y ? TILEMAP_FLIPY : 0));
 	}
 }
 
-WRITE8_HANDLER( fastfred_flip_screen_y_w )
+WRITE8_HANDLER(fastfred_flip_screen_y_w)
 {
-	if (flip_screen_y != (data & 0x01))
-	{
+	if (flip_screen_y != (data & 0x01)) {
 		flip_screen_y = data & 0x01;
 
 		tilemap_set_flip(bg_tilemap, (flip_screen_x ? TILEMAP_FLIPX : 0) | (flip_screen_y ? TILEMAP_FLIPY : 0));
 	}
 }
 
-
-
-static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
+static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int offs;
 
-	for (offs = fastfred_spriteram_size - 4; offs >= 0; offs -= 4)
-	{
-		UINT8 code,sx,sy;
-		int flipx,flipy;
+	for (offs = fastfred_spriteram_size - 4; offs >= 0; offs -= 4) {
+		UINT8 code, sx, sy;
+		int flipx, flipy;
 
 		sx = fastfred_spriteram[offs + 3];
 		sy = 240 - fastfred_spriteram[offs];
 
-		if (fastfred_hardware_type == 3)
-		{
+		if (fastfred_hardware_type == 3) {
 			/* Imago */
 
 			/*
@@ -257,67 +229,56 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 
 			/* TODO: find correct sprites banking */
 
-			code  = (fastfred_spriteram[offs + 1]) & 0x1f;
+			code = (fastfred_spriteram[offs + 1]) & 0x1f;
 
-			code |= fastfred_spriteram[offs + 2]<<5;
+			code |= fastfred_spriteram[offs + 2] << 5;
 
-			if(fastfred_spriteram[offs + 1] & 0x20)
+			if (fastfred_spriteram[offs + 1] & 0x20)
 				code ^= 0xff;
 
 			flipx = 0;
 			flipy = 0;
-		}
-		else if (fastfred_hardware_type == 2)
-		{
+		} else if (fastfred_hardware_type == 2) {
 			/* Boggy 84 */
-			code  =  fastfred_spriteram[offs + 1] & 0x7f;
-			flipx =  0;
-			flipy =  fastfred_spriteram[offs + 1] & 0x80;
-		}
-		else if (fastfred_hardware_type == 1)
-		{
+			code = fastfred_spriteram[offs + 1] & 0x7f;
+			flipx = 0;
+			flipy = fastfred_spriteram[offs + 1] & 0x80;
+		} else if (fastfred_hardware_type == 1) {
 			/* Fly-Boy/Fast Freddie/Red Robin */
-			code  =  fastfred_spriteram[offs + 1] & 0x7f;
-			flipx =  0;
+			code = fastfred_spriteram[offs + 1] & 0x7f;
+			flipx = 0;
 			flipy = ~fastfred_spriteram[offs + 1] & 0x80;
-		}
-		else
-		{
+		} else {
 			/* Jump Coaster */
-			code  = (fastfred_spriteram[offs + 1] & 0x3f) | 0x40;
+			code = (fastfred_spriteram[offs + 1] & 0x3f) | 0x40;
 			flipx = ~fastfred_spriteram[offs + 1] & 0x40;
-			flipy =  fastfred_spriteram[offs + 1] & 0x80;
+			flipy = fastfred_spriteram[offs + 1] & 0x80;
 		}
 
-
-		if (flip_screen_x)
-		{
+		if (flip_screen_x) {
 			sx = 240 - sx;
 			flipx = !flipx;
 		}
-		if (flip_screen_y)
-		{
+		if (flip_screen_y) {
 			sy = 240 - sy;
 			flipy = !flipy;
 		}
 
-		drawgfx(bitmap,Machine->gfx[1],
-				code,
-				colorbank | (fastfred_spriteram[offs + 2] & 0x07),
-				flipx,flipy,
-				sx,sy,
-				flip_screen_x ? &spritevisibleareaflipx : &spritevisiblearea,TRANSPARENCY_PEN,0);
+		drawgfx(bitmap, Machine->gfx[1],
+			code,
+			colorbank | (fastfred_spriteram[offs + 2] & 0x07),
+			flipx, flipy,
+			sx, sy,
+			flip_screen_x ? &spritevisibleareaflipx : &spritevisiblearea, TRANSPARENCY_PEN, 0);
 	}
 }
 
-
-VIDEO_UPDATE( fastfred )
+VIDEO_UPDATE(fastfred)
 {
-	tilemap_draw(bitmap,cliprect,bg_tilemap,0,0);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 
 	draw_sprites(bitmap, cliprect);
 }
-
 
 static void imago_get_tile_info_bg(int tile_index)
 {
@@ -340,31 +301,29 @@ static void imago_get_tile_info_web(int tile_index)
 	SET_TILE_INFO(3, tile_index & 0x1ff, 0, 0);
 }
 
-WRITE8_HANDLER( imago_fg_videoram_w )
+WRITE8_HANDLER(imago_fg_videoram_w)
 {
-	if( imago_fg_videoram[offset] != data)
-	{
+	if (imago_fg_videoram[offset] != data) {
 		imago_fg_videoram[offset] = data;
 		tilemap_mark_tile_dirty(fg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( imago_charbank_w )
+WRITE8_HANDLER(imago_charbank_w)
 {
-	if( charbank != data )
-	{
+	if (charbank != data) {
 		charbank = data;
 		tilemap_mark_all_tiles_dirty(bg_tilemap);
 	}
 }
 
-VIDEO_START( imago )
+VIDEO_START(imago)
 {
-	web_tilemap = tilemap_create(imago_get_tile_info_web,tilemap_scan_rows,TILEMAP_OPAQUE,     8,8,32,32);
-	bg_tilemap   = tilemap_create(imago_get_tile_info_bg, tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,32,32);
-	fg_tilemap   = tilemap_create(imago_get_tile_info_fg, tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,32,32);
+	web_tilemap = tilemap_create(imago_get_tile_info_web, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
+	bg_tilemap = tilemap_create(imago_get_tile_info_bg, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
+	fg_tilemap = tilemap_create(imago_get_tile_info_fg, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 
-	if( !web_tilemap || !bg_tilemap || !fg_tilemap )
+	if (!web_tilemap || !bg_tilemap || !fg_tilemap)
 		return 1;
 
 	tilemap_set_transparent_pen(bg_tilemap, 0);
@@ -375,21 +334,22 @@ VIDEO_START( imago )
 	galaxian_stars_on = 1;
 
 	/* web colors */
-	palette_set_color(256+64+0,0x50,0x00,0x00);
-	palette_set_color(256+64+1,0x00,0x00,0x00);
+	palette_set_color(256 + 64 + 0, 0x50, 0x00, 0x00);
+	palette_set_color(256 + 64 + 1, 0x00, 0x00, 0x00);
 
 	return 0;
 }
 
-VIDEO_UPDATE( imago )
+VIDEO_UPDATE(imago)
 {
-	tilemap_draw(bitmap,cliprect,web_tilemap,0,0);
+	tilemap_draw(bitmap, cliprect, web_tilemap, 0, 0);
 
 	galaxian_draw_stars(bitmap);
 
-	tilemap_draw(bitmap,cliprect,bg_tilemap,0,0);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 
 	draw_sprites(bitmap, cliprect);
 
-	tilemap_draw(bitmap,cliprect,fg_tilemap,0,0);
+	tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
 }
+

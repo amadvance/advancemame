@@ -140,13 +140,13 @@ static void option_free(struct adv_conf_option_struct* option)
 {
 	free(option->tag);
 	switch (option->type) {
-	case conf_type_string:
+	case conf_type_string :
 		if (option->data.base_string.has_def)
 			free(option->data.base_string.def);
 		break;
-	case conf_type_bool:
-	case conf_type_int:
-	case conf_type_float:
+	case conf_type_bool :
+	case conf_type_int :
+	case conf_type_float :
 		break;
 	}
 	free(option);
@@ -187,7 +187,6 @@ static struct adv_conf_option_struct* option_search_tag_partial_whole(adv_conf* 
 		} while (option != context->option_list);
 	}
 
-
 	return found;
 }
 
@@ -212,7 +211,6 @@ static struct adv_conf_option_struct* option_search_tag_partial(adv_conf* contex
 			option = option->next;
 		} while (option != context->option_list);
 	}
-
 
 	return found;
 }
@@ -290,8 +288,8 @@ static struct adv_conf_value_struct* value_alloc(struct adv_conf_option_struct* 
 	value->format = 0;
 
 	switch (option->type) {
-	case conf_type_string: value->data.string_value = 0; break;
-	default: break;
+	case conf_type_string : value->data.string_value = 0; break;
+	default : break;
 	}
 
 	return value;
@@ -301,8 +299,8 @@ static void value_free(struct adv_conf_value_struct* value)
 {
 	if (value->option) {
 		switch (value->option->type) {
-		case conf_type_string: free(value->data.string_value); break;
-		default: break;
+		case conf_type_string : free(value->data.string_value); break;
+		default : break;
 		}
 	}
 	free(value->section);
@@ -1079,11 +1077,11 @@ static adv_error import_string(struct adv_conf_value_struct* value, char* own_va
 static adv_error value_import(struct adv_conf_value_struct* value, char* own_value, char* own_format, conf_error_callback* error, void* error_context)
 {
 	switch (value->option->type) {
-	case conf_type_bool: return import_bool(value, own_value, own_format, error, error_context);
-	case conf_type_int: return import_int(value, own_value, own_format, error, error_context);
-	case conf_type_float: return import_float(value, own_value, own_format, error, error_context);
-	case conf_type_string: return import_string(value, own_value, own_format, error, error_context);
-	default:
+	case conf_type_bool : return import_bool(value, own_value, own_format, error, error_context);
+	case conf_type_int : return import_int(value, own_value, own_format, error, error_context);
+	case conf_type_float : return import_float(value, own_value, own_format, error, error_context);
+	case conf_type_string : return import_string(value, own_value, own_format, error, error_context);
+	default :
 		assert(0);
 		return -1;
 	}
@@ -1385,7 +1383,7 @@ static adv_error input_value_load(adv_conf* context, struct adv_conf_input_struc
 		c = fgetc(f);
 
 		switch (state) {
-		case state_comment:
+		case state_comment :
 			if (c == EOF) {
 				state = state_eof;
 			} else if (c == '#') {
@@ -1398,7 +1396,7 @@ static adv_error input_value_load(adv_conf* context, struct adv_conf_input_struc
 				copy |= copy_in_comment;
 			}
 			break;
-		case state_comment_line:
+		case state_comment_line :
 			if (c == EOF) {
 				state = state_eof;
 			} else if (c == '\n') {
@@ -1408,7 +1406,7 @@ static adv_error input_value_load(adv_conf* context, struct adv_conf_input_struc
 				copy |= copy_in_comment;
 			}
 			break;
-		case state_tag:          /* tag */
+		case state_tag : /* tag */
 			if (c == EOF) {
 				state = state_eof;
 			} else if (c == '\n') {
@@ -1421,7 +1419,7 @@ static adv_error input_value_load(adv_conf* context, struct adv_conf_input_struc
 				copy |= copy_in_tag;
 			}
 			break;
-		case state_before_equal:
+		case state_before_equal :
 			if (c == EOF) {
 				state = state_eof;
 			} else if (c == '\n') {
@@ -1436,7 +1434,7 @@ static adv_error input_value_load(adv_conf* context, struct adv_conf_input_struc
 				copy |= copy_in_value | copy_in_format;
 			}
 			break;
-		case state_after_equal:
+		case state_after_equal :
 			if (c == EOF) {
 				state = state_eof;
 			} else if (c == '\n') {
@@ -1449,7 +1447,7 @@ static adv_error input_value_load(adv_conf* context, struct adv_conf_input_struc
 				copy |= copy_in_value | copy_in_format;
 			}
 			break;
-		case state_value:          /* effective value */
+		case state_value : /* effective value */
 			if (c == EOF) {
 				state = state_eof;
 			} else if (c == '\n') {
@@ -1461,7 +1459,7 @@ static adv_error input_value_load(adv_conf* context, struct adv_conf_input_struc
 				copy |= copy_in_value | copy_in_format;
 			}
 			break;
-		case state_value_line:
+		case state_value_line :
 			if (c == EOF) {
 				state = state_eof;
 				c = '\\';
@@ -1476,7 +1474,7 @@ static adv_error input_value_load(adv_conf* context, struct adv_conf_input_struc
 				copy |= copy_in_value;
 			}
 			break;
-		case state_eof:
+		case state_eof :
 			break;
 		}
 
@@ -2198,11 +2196,11 @@ static void assert_option_def(adv_conf* context, const char* tag, enum adv_conf_
 	assert(option->type == type);
 
 	switch (option->type) {
-	case conf_type_bool: assert(option->data.base_bool.has_def || !has_def); break;
-	case conf_type_int: assert(option->data.base_int.has_def || !has_def); break;
-	case conf_type_float: assert(option->data.base_float.has_def || !has_def); break;
-	case conf_type_string: assert(option->data.base_string.has_def || !has_def); break;
-	default:
+	case conf_type_bool : assert(option->data.base_bool.has_def || !has_def); break;
+	case conf_type_int : assert(option->data.base_int.has_def || !has_def); break;
+	case conf_type_float : assert(option->data.base_float.has_def || !has_def); break;
+	case conf_type_string : assert(option->data.base_string.has_def || !has_def); break;
+	default :
 		assert(0);
 		return;
 	}
@@ -2801,11 +2799,11 @@ adv_error conf_remove(adv_conf* context, const char* section, const char* tag)
 static const char* option_default_get(struct adv_conf_option_struct* option, char* buffer, unsigned size)
 {
 	switch (option->type) {
-	case conf_type_bool:
+	case conf_type_bool :
 		if (!option->data.base_bool.has_def)
 			return 0;
 		return option->data.base_bool.def ? "yes" : "no";
-	case conf_type_int:
+	case conf_type_int :
 		if (!option->data.base_int.has_def)
 			return 0;
 		if (!option->data.base_int.has_enum) {
@@ -2820,16 +2818,16 @@ static const char* option_default_get(struct adv_conf_option_struct* option, cha
 			}
 			return 0;
 		}
-	case conf_type_float:
+	case conf_type_float :
 		if (!option->data.base_float.has_def)
 			return 0;
 		snprintf(buffer, size, "%g", (double)option->data.base_float.def);
 		return buffer;
-	case conf_type_string:
+	case conf_type_string :
 		if (!option->data.base_string.has_def)
 			return 0;
 		return option->data.base_string.def;
-	default:
+	default :
 		assert(0);
 		return 0;
 	}
@@ -2838,9 +2836,9 @@ static const char* option_default_get(struct adv_conf_option_struct* option, cha
 static const char* value_get(struct adv_conf_value_struct* value, char* buffer, unsigned size)
 {
 	switch (value->option->type) {
-	case conf_type_bool:
+	case conf_type_bool :
 		return value->data.bool_value ? "yes" : "no";
-	case conf_type_int:
+	case conf_type_int :
 		if (!value->option->data.base_int.has_enum) {
 			snprintf(buffer, size, "%d", (int)value->data.int_value);
 			return buffer;
@@ -2853,12 +2851,12 @@ static const char* value_get(struct adv_conf_value_struct* value, char* buffer, 
 			}
 			return 0;
 		}
-	case conf_type_float:
+	case conf_type_float :
 		snprintf(buffer, size, "%g", (double)value->data.float_value);
 		return buffer;
-	case conf_type_string:
+	case conf_type_string :
 		return value->data.string_value;
-	default:
+	default :
 		assert(0);
 		return 0;
 	}

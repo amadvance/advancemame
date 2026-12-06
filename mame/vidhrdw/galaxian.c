@@ -9,137 +9,131 @@
 
 static rectangle _spritevisiblearea =
 {
-	2*8+1, 32*8-1,
-	2*8,   30*8-1
+	2 * 8 + 1, 32 * 8 - 1,
+	2 * 8, 30 * 8 - 1
 };
 static rectangle _spritevisibleareaflipx =
 {
-	0*8, 30*8-2,
-	2*8, 30*8-1
+	0 * 8, 30 * 8 - 2,
+	2 * 8, 30 * 8 - 1
 };
 
 static rectangle* spritevisiblearea;
 static rectangle* spritevisibleareaflipx;
 
+#define STARS_COLOR_BASE (memory_region_length(REGION_PROMS))
+#define BULLETS_COLOR_BASE (STARS_COLOR_BASE + 64)
+#define BACKGROUND_COLOR_BASE (BULLETS_COLOR_BASE + 2)
 
-#define STARS_COLOR_BASE 		(memory_region_length(REGION_PROMS))
-#define BULLETS_COLOR_BASE		(STARS_COLOR_BASE + 64)
-#define BACKGROUND_COLOR_BASE	(BULLETS_COLOR_BASE + 2)
-
-
-UINT8 *namenayo_extattr;
+UINT8* namenayo_extattr;
 static int extra_video;
-UINT8 *galaxian_videoram;
-UINT8 *galaxian_spriteram;
-UINT8 *galaxian_spriteram2;
-UINT8 *galaxian_attributesram;
-UINT8 *galaxian_bulletsram;
-UINT8 *rockclim_videoram;
+UINT8* galaxian_videoram;
+UINT8* galaxian_spriteram;
+UINT8* galaxian_spriteram2;
+UINT8* galaxian_attributesram;
+UINT8* galaxian_bulletsram;
+UINT8* rockclim_videoram;
 size_t galaxian_spriteram_size;
 size_t galaxian_spriteram2_size;
 size_t galaxian_bulletsram_size;
 
-
 static void get_tile_info(int tile_index);
 static void rockclim_get_tile_info(int tile_index);
-static tilemap *bg_tilemap;
-static tilemap *rockclim_tilemap;
+static tilemap* bg_tilemap;
+static tilemap* rockclim_tilemap;
 static int mooncrst_gfxextend;
 static int spriteram2_present;
 static UINT8 gfxbank[5];
 static UINT8 flipscreen_x;
 static UINT8 flipscreen_y;
 static UINT8 color_mask;
-static void (*modify_charcode)(UINT16 *code,UINT8 x);		/* function to call to do character banking */
-static void  gmgalax_modify_charcode(UINT16 *code,UINT8 x);
-static void mooncrst_modify_charcode(UINT16 *code,UINT8 x);
-static void mooncrgx_modify_charcode(UINT16 *code,UINT8 x);
-static void  moonqsr_modify_charcode(UINT16 *code,UINT8 x);
-static void mshuttle_modify_charcode(UINT16 *code,UINT8 x);
-static void   pisces_modify_charcode(UINT16 *code,UINT8 x);
-static void mimonkey_modify_charcode(UINT16 *code,UINT8 x);
-static void  batman2_modify_charcode(UINT16 *code,UINT8 x);
-static void  mariner_modify_charcode(UINT16 *code,UINT8 x);
-static void  jumpbug_modify_charcode(UINT16 *code,UINT8 x);
+static void (*modify_charcode)(UINT16* code, UINT8 x); /* function to call to do character banking */
+static void gmgalax_modify_charcode(UINT16* code, UINT8 x);
+static void mooncrst_modify_charcode(UINT16* code, UINT8 x);
+static void mooncrgx_modify_charcode(UINT16* code, UINT8 x);
+static void moonqsr_modify_charcode(UINT16* code, UINT8 x);
+static void mshuttle_modify_charcode(UINT16* code, UINT8 x);
+static void pisces_modify_charcode(UINT16* code, UINT8 x);
+static void mimonkey_modify_charcode(UINT16* code, UINT8 x);
+static void batman2_modify_charcode(UINT16* code, UINT8 x);
+static void mariner_modify_charcode(UINT16* code, UINT8 x);
+static void jumpbug_modify_charcode(UINT16* code, UINT8 x);
 
-static void (*modify_spritecode)(UINT8 *spriteram,int*,int*,int*,int);	/* function to call to do sprite banking */
-static void  gmgalax_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *flipy,int offs);
-static void mooncrst_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *flipy,int offs);
-static void mooncrgx_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *flipy,int offs);
-static void  moonqsr_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *flipy,int offs);
-static void mshuttle_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *flipy,int offs);
-static void  calipso_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *flipy,int offs);
-static void   pisces_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *flipy,int offs);
-static void mimonkey_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *flipy,int offs);
-static void  batman2_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *flipy,int offs);
-static void  jumpbug_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *flipy,int offs);
-static void dkongjrm_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *flipy,int offs);
-static void   ad2083_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *flipy,int offs);
+static void (*modify_spritecode)(UINT8* spriteram, int*, int*, int*, int); /* function to call to do sprite banking */
+static void gmgalax_modify_spritecode(UINT8* spriteram, int* code, int* flipx, int* flipy, int offs);
+static void mooncrst_modify_spritecode(UINT8* spriteram, int* code, int* flipx, int* flipy, int offs);
+static void mooncrgx_modify_spritecode(UINT8* spriteram, int* code, int* flipx, int* flipy, int offs);
+static void moonqsr_modify_spritecode(UINT8* spriteram, int* code, int* flipx, int* flipy, int offs);
+static void mshuttle_modify_spritecode(UINT8* spriteram, int* code, int* flipx, int* flipy, int offs);
+static void calipso_modify_spritecode(UINT8* spriteram, int* code, int* flipx, int* flipy, int offs);
+static void pisces_modify_spritecode(UINT8* spriteram, int* code, int* flipx, int* flipy, int offs);
+static void mimonkey_modify_spritecode(UINT8* spriteram, int* code, int* flipx, int* flipy, int offs);
+static void batman2_modify_spritecode(UINT8* spriteram, int* code, int* flipx, int* flipy, int offs);
+static void jumpbug_modify_spritecode(UINT8* spriteram, int* code, int* flipx, int* flipy, int offs);
+static void dkongjrm_modify_spritecode(UINT8* spriteram, int* code, int* flipx, int* flipy, int offs);
+static void ad2083_modify_spritecode(UINT8* spriteram, int* code, int* flipx, int* flipy, int offs);
 
-static void (*modify_color)(UINT8 *color);	/* function to call to do modify how the color codes map to the PROM */
-static void frogger_modify_color(UINT8 *color);
-static void gmgalax_modify_color(UINT8 *color);
-static void drivfrcg_modify_color(UINT8 *color);
+static void (*modify_color)(UINT8* color); /* function to call to do modify how the color codes map to the PROM */
+static void frogger_modify_color(UINT8* color);
+static void gmgalax_modify_color(UINT8* color);
+static void drivfrcg_modify_color(UINT8* color);
 
-static void (*modify_ypos)(UINT8*);	/* function to call to do modify how vertical positioning bits are connected */
-static void frogger_modify_ypos(UINT8 *sy);
+static void (*modify_ypos)(UINT8*); /* function to call to do modify how vertical positioning bits are connected */
+static void frogger_modify_ypos(UINT8* sy);
 
 static void stars_blink_callback(int param);
 static void stars_scroll_callback(int param);
 
-static void (*tilemap_set_scroll)( tilemap *, int col, int value );
+static void (*tilemap_set_scroll)(tilemap*, int col, int value);
 
 /* star circuit */
-#define STAR_COUNT  252
-struct star
-{
-	int x,y,color;
+#define STAR_COUNT 252
+struct star {
+	int x, y, color;
 };
 static struct star stars[STAR_COUNT];
 static int stars_colors_start;
-       UINT8 galaxian_stars_on;
+UINT8 galaxian_stars_on;
 static INT32 stars_scrollpos;
 static UINT8 stars_blink_state;
-static void *stars_blink_timer;
-static void *stars_scroll_timer;
+static void* stars_blink_timer;
+static void* stars_scroll_timer;
 static UINT8 timer_adjusted;
-       void galaxian_init_stars(int colors_offset);
-static void (*draw_stars)(mame_bitmap *);		/* function to call to draw the star layer */
-static void     noop_draw_stars(mame_bitmap *bitmap);
-       void galaxian_draw_stars(mame_bitmap *bitmap);
-	   void scramble_draw_stars(mame_bitmap *bitmap);
-static void   rescue_draw_stars(mame_bitmap *bitmap);
-static void  mariner_draw_stars(mame_bitmap *bitmap);
-static void  jumpbug_draw_stars(mame_bitmap *bitmap);
+void galaxian_init_stars(int colors_offset);
+static void (*draw_stars)(mame_bitmap*); /* function to call to draw the star layer */
+static void noop_draw_stars(mame_bitmap* bitmap);
+void galaxian_draw_stars(mame_bitmap* bitmap);
+void scramble_draw_stars(mame_bitmap* bitmap);
+static void rescue_draw_stars(mame_bitmap* bitmap);
+static void mariner_draw_stars(mame_bitmap* bitmap);
+static void jumpbug_draw_stars(mame_bitmap* bitmap);
 static void start_stars_blink_timer(double ra, double rb, double c);
 static void start_stars_scroll_timer(void);
 
 /* bullets circuit */
 static UINT8 darkplnt_bullet_color;
-static void (*draw_bullets)(mame_bitmap *,int,int,int);	/* function to call to draw a bullet */
-static void galaxian_draw_bullets(mame_bitmap *bitmap, int offs, int x, int y);
-static void gteikob2_draw_bullets(mame_bitmap *bitmap, int offs, int x, int y);
-static void scramble_draw_bullets(mame_bitmap *bitmap, int offs, int x, int y);
-static void   theend_draw_bullets(mame_bitmap *bitmap, int offs, int x, int y);
-static void darkplnt_draw_bullets(mame_bitmap *bitmap, int offs, int x, int y);
+static void (*draw_bullets)(mame_bitmap*, int, int, int); /* function to call to draw a bullet */
+static void galaxian_draw_bullets(mame_bitmap* bitmap, int offs, int x, int y);
+static void gteikob2_draw_bullets(mame_bitmap* bitmap, int offs, int x, int y);
+static void scramble_draw_bullets(mame_bitmap* bitmap, int offs, int x, int y);
+static void theend_draw_bullets(mame_bitmap* bitmap, int offs, int x, int y);
+static void darkplnt_draw_bullets(mame_bitmap* bitmap, int offs, int x, int y);
 
 /* background circuit */
 static UINT8 background_enable;
 static UINT8 background_red, background_green, background_blue;
-static void (*draw_background)(mame_bitmap *);	/* function to call to draw the background */
-static void galaxian_draw_background(mame_bitmap *bitmap);
-static void scramble_draw_background(mame_bitmap *bitmap);
-static void  turtles_draw_background(mame_bitmap *bitmap);
-static void  mariner_draw_background(mame_bitmap *bitmap);
-static void  frogger_draw_background(mame_bitmap *bitmap);
-static void stratgyx_draw_background(mame_bitmap *bitmap);
-static void  minefld_draw_background(mame_bitmap *bitmap);
-static void   rescue_draw_background(mame_bitmap *bitmap);
+static void (*draw_background)(mame_bitmap*); /* function to call to draw the background */
+static void galaxian_draw_background(mame_bitmap* bitmap);
+static void scramble_draw_background(mame_bitmap* bitmap);
+static void turtles_draw_background(mame_bitmap* bitmap);
+static void mariner_draw_background(mame_bitmap* bitmap);
+static void frogger_draw_background(mame_bitmap* bitmap);
+static void stratgyx_draw_background(mame_bitmap* bitmap);
+static void minefld_draw_background(mame_bitmap* bitmap);
+static void rescue_draw_background(mame_bitmap* bitmap);
 
 static UINT16 rockclim_v;
 static UINT16 rockclim_h;
-
-
 
 /**
  * Convert the color PROMs into a more useable format.
@@ -171,70 +165,62 @@ static UINT16 rockclim_h;
  *
  * The RGB outputs have a 470 ohm pull-down each.
  */
-PALETTE_INIT( galaxian )
+PALETTE_INIT(galaxian)
 {
 	int i;
-
 
 	/* first, the character/sprite palette */
 
-	for (i = 0;i < memory_region_length(REGION_PROMS);i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
+	for (i = 0; i < memory_region_length(REGION_PROMS); i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
-		bit0 = BIT(*color_prom,0);
-		bit1 = BIT(*color_prom,1);
-		bit2 = BIT(*color_prom,2);
+		bit0 = BIT(*color_prom, 0);
+		bit1 = BIT(*color_prom, 1);
+		bit2 = BIT(*color_prom, 2);
 		r = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 		/* green component */
-		bit0 = BIT(*color_prom,3);
-		bit1 = BIT(*color_prom,4);
-		bit2 = BIT(*color_prom,5);
+		bit0 = BIT(*color_prom, 3);
+		bit1 = BIT(*color_prom, 4);
+		bit2 = BIT(*color_prom, 5);
 		g = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 		/* blue component */
-		bit0 = BIT(*color_prom,6);
-		bit1 = BIT(*color_prom,7);
+		bit0 = BIT(*color_prom, 6);
+		bit1 = BIT(*color_prom, 7);
 		b = 0x4f * bit0 + 0xa8 * bit1;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 		color_prom++;
 	}
 
-
 	galaxian_init_stars(STARS_COLOR_BASE);
 
-
 	/* bullets - yellow and white */
-	palette_set_color(BULLETS_COLOR_BASE+0,0xef,0xef,0x00);
-	palette_set_color(BULLETS_COLOR_BASE+1,0xef,0xef,0xef);
+	palette_set_color(BULLETS_COLOR_BASE + 0, 0xef, 0xef, 0x00);
+	palette_set_color(BULLETS_COLOR_BASE + 1, 0xef, 0xef, 0xef);
 }
 
-PALETTE_INIT( scramble )
+PALETTE_INIT(scramble)
 {
 	palette_init_galaxian(colortable, color_prom);
 
-
 	/* blue background - 390 ohm resistor */
-	palette_set_color(BACKGROUND_COLOR_BASE,0,0,0x56);
+	palette_set_color(BACKGROUND_COLOR_BASE, 0, 0, 0x56);
 }
 
-PALETTE_INIT( moonwar )
+PALETTE_INIT(moonwar)
 {
 	palette_init_scramble(colortable, color_prom);
 
-
 	/* wire mod to connect the bullet blue output to the 220 ohm resistor */
-	palette_set_color(BULLETS_COLOR_BASE+0,0xef,0xef,0x97);
+	palette_set_color(BULLETS_COLOR_BASE + 0, 0xef, 0xef, 0x97);
 }
 
-PALETTE_INIT( turtles )
+PALETTE_INIT(turtles)
 {
 	int i;
 
-
 	palette_init_galaxian(colortable, color_prom);
-
 
 	/*
 	 * The background color generator is connected this way:
@@ -244,23 +230,20 @@ PALETTE_INIT( turtles )
 	 * BLUE  - 390 ohm resistor
 	 */
 
-	for (i = 0; i < 8; i++)
-	{
-		int r = BIT(i,0) * 0x55;
-		int g = BIT(i,1) * 0x47;
-		int b = BIT(i,2) * 0x55;
+	for (i = 0; i < 8; i++) {
+		int r = BIT(i, 0) * 0x55;
+		int g = BIT(i, 1) * 0x47;
+		int b = BIT(i, 2) * 0x55;
 
-		palette_set_color(BACKGROUND_COLOR_BASE+i,r,g,b);
+		palette_set_color(BACKGROUND_COLOR_BASE + i, r, g, b);
 	}
 }
 
-PALETTE_INIT( stratgyx )
+PALETTE_INIT(stratgyx)
 {
 	int i;
 
-
 	palette_init_galaxian(colortable, color_prom);
-
 
 	/*
 	 * The background color generator is connected this way:
@@ -270,52 +253,48 @@ PALETTE_INIT( stratgyx )
 	 * BLUE  - 470 ohm resistor
 	 */
 
-	for (i = 0; i < 8; i++)
-	{
-		int r = BIT(i,0) * 0x7c;
-		int g = BIT(i,1) * 0x3c;
-		int b = BIT(i,2) * 0x47;
+	for (i = 0; i < 8; i++) {
+		int r = BIT(i, 0) * 0x7c;
+		int g = BIT(i, 1) * 0x3c;
+		int b = BIT(i, 2) * 0x47;
 
-		palette_set_color(BACKGROUND_COLOR_BASE+i,r,g,b);
+		palette_set_color(BACKGROUND_COLOR_BASE + i, r, g, b);
 	}
 }
 
-PALETTE_INIT( frogger )
+PALETTE_INIT(frogger)
 {
 	palette_init_galaxian(colortable, color_prom);
 
-
 	/* blue background - 470 ohm resistor */
-	palette_set_color(BACKGROUND_COLOR_BASE,0,0,0x47);
+	palette_set_color(BACKGROUND_COLOR_BASE, 0, 0, 0x47);
 }
 
-PALETTE_INIT( rockclim )
+PALETTE_INIT(rockclim)
 {
 	int i;
 
-
 	/* first, the character/sprite palette */
 
-	for (i = 0;i < memory_region_length(REGION_PROMS);i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
+	for (i = 0; i < memory_region_length(REGION_PROMS); i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
-		bit0 = BIT(*color_prom,0);
-		bit1 = BIT(*color_prom,1);
-		bit2 = BIT(*color_prom,2);
+		bit0 = BIT(*color_prom, 0);
+		bit1 = BIT(*color_prom, 1);
+		bit2 = BIT(*color_prom, 2);
 		r = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 		/* green component */
-		bit0 = BIT(*color_prom,3);
-		bit1 = BIT(*color_prom,4);
-		bit2 = BIT(*color_prom,5);
+		bit0 = BIT(*color_prom, 3);
+		bit1 = BIT(*color_prom, 4);
+		bit2 = BIT(*color_prom, 5);
 		g = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 		/* blue component */
-		bit0 = BIT(*color_prom,6);
-		bit1 = BIT(*color_prom,7);
+		bit0 = BIT(*color_prom, 6);
+		bit1 = BIT(*color_prom, 7);
 		b = 0x4f * bit0 + 0xa8 * bit1;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 		color_prom++;
 	}
 }
@@ -335,99 +314,87 @@ PALETTE_INIT( rockclim )
  *
  * The RGB outputs have a 470 ohm pull-down each.
  */
-PALETTE_INIT( darkplnt )
+PALETTE_INIT(darkplnt)
 {
 	int i;
 
-
 	/* first, the character/sprite palette */
 
-	for (i = 0;i < 32;i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
+	for (i = 0; i < 32; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
-		bit0 = BIT(*color_prom,0);
-		bit1 = BIT(*color_prom,1);
-		bit2 = BIT(*color_prom,2);
+		bit0 = BIT(*color_prom, 0);
+		bit1 = BIT(*color_prom, 1);
+		bit2 = BIT(*color_prom, 2);
 		r = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 		/* green component */
 		g = 0x00;
 		/* blue component */
-		bit0 = BIT(*color_prom,3);
-		bit1 = BIT(*color_prom,4);
-		bit2 = BIT(*color_prom,5);
+		bit0 = BIT(*color_prom, 3);
+		bit1 = BIT(*color_prom, 4);
+		bit2 = BIT(*color_prom, 5);
 		b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 		color_prom++;
 	}
 
-
 	/* bullets - red and blue */
-	palette_set_color(BULLETS_COLOR_BASE+0,0xef,0x00,0x00);
-	palette_set_color(BULLETS_COLOR_BASE+1,0x00,0x00,0xef);
+	palette_set_color(BULLETS_COLOR_BASE + 0, 0xef, 0x00, 0x00);
+	palette_set_color(BULLETS_COLOR_BASE + 1, 0x00, 0x00, 0xef);
 }
 
-PALETTE_INIT( minefld )
+PALETTE_INIT(minefld)
 {
 	int i;
 
-
 	palette_init_galaxian(colortable, color_prom);
-
 
 	/* set up background colors */
 
 	/* graduated blue */
 
-	for (i = 0; i < 128; i++)
-	{
+	for (i = 0; i < 128; i++) {
 		int r = 0;
 		int g = i;
 		int b = i * 2;
-		palette_set_color(BACKGROUND_COLOR_BASE+i,r,g,b);
+		palette_set_color(BACKGROUND_COLOR_BASE + i, r, g, b);
 	}
 
 	/* graduated brown */
 
-	for (i = 0; i < 128; i++)
-	{
+	for (i = 0; i < 128; i++) {
 		int r = i * 1.5;
 		int g = i * 0.75;
 		int b = i / 2;
-		palette_set_color(BACKGROUND_COLOR_BASE+128+i,r,g,b);
+		palette_set_color(BACKGROUND_COLOR_BASE + 128 + i, r, g, b);
 	}
 }
 
-PALETTE_INIT( rescue )
+PALETTE_INIT(rescue)
 {
 	int i;
 
-
 	palette_init_galaxian(colortable, color_prom);
-
 
 	/* set up background colors */
 
 	/* graduated blue */
 
-	for (i = 0; i < 128; i++)
-	{
+	for (i = 0; i < 128; i++) {
 		int r = 0;
 		int g = i;
 		int b = i * 2;
-		palette_set_color(BACKGROUND_COLOR_BASE+i,r,g,b);
+		palette_set_color(BACKGROUND_COLOR_BASE + i, r, g, b);
 	}
 }
 
-PALETTE_INIT( mariner )
+PALETTE_INIT(mariner)
 {
 	int i;
 
-
 	palette_init_galaxian(colortable, color_prom);
-
 
 	/* set up background colors */
 
@@ -440,18 +407,16 @@ PALETTE_INIT( mariner )
 	 *  bit 0 -- .47 kohm resistor
 	 */
 
-	for (i = 0; i < 16; i++)
-	{
-		int r,g,b;
+	for (i = 0; i < 16; i++) {
+		int r, g, b;
 
 		r = 0;
 		g = 0;
-		b = 0x0e * BIT(i,0) + 0x1f * BIT(i,1) + 0x43 * BIT(i,2) + 0x8f * BIT(i,3);
+		b = 0x0e * BIT(i, 0) + 0x1f * BIT(i, 1) + 0x43 * BIT(i, 2) + 0x8f * BIT(i, 3);
 
-		palette_set_color(BACKGROUND_COLOR_BASE+i,r,g,b);
+		palette_set_color(BACKGROUND_COLOR_BASE + i, r, g, b);
 	}
 }
-
 
 /**
  * Start the video hardware emulation.
@@ -474,15 +439,14 @@ static void state_save_register(void)
 	state_save_register_global(background_blue);
 }
 
-static int video_start_common(UINT32 (*get_memory_offset)(UINT32,UINT32,UINT32,UINT32))
+static int video_start_common(UINT32 (*get_memory_offset)(UINT32, UINT32, UINT32, UINT32))
 {
-	bg_tilemap = tilemap_create(get_tile_info,get_memory_offset,TILEMAP_TRANSPARENT,8,8,32,32);
+	bg_tilemap = tilemap_create(get_tile_info, get_memory_offset, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 
 	if (!bg_tilemap)
 		return 1;
 
-	tilemap_set_transparent_pen(bg_tilemap,0);
-
+	tilemap_set_transparent_pen(bg_tilemap, 0);
 
 	extra_video = 0;
 	modify_charcode = 0;
@@ -507,7 +471,7 @@ static int video_start_common(UINT32 (*get_memory_offset)(UINT32,UINT32,UINT32,U
 
 	spriteram2_present = 0;
 
-	spritevisiblearea      = &_spritevisiblearea;
+	spritevisiblearea = &_spritevisiblearea;
 	spritevisibleareaflipx = &_spritevisibleareaflipx;
 
 	color_mask = (Machine->gfx[0]->color_granularity == 4) ? 7 : 3;
@@ -516,7 +480,7 @@ static int video_start_common(UINT32 (*get_memory_offset)(UINT32,UINT32,UINT32,U
 	return 0;
 }
 
-VIDEO_START( galaxian_plain )
+VIDEO_START(galaxian_plain)
 {
 	int ret = video_start_common(tilemap_scan_rows);
 
@@ -526,7 +490,7 @@ VIDEO_START( galaxian_plain )
 	return ret;
 }
 
-VIDEO_START( galaxian )
+VIDEO_START(galaxian)
 {
 	int ret = video_start_galaxian_plain();
 
@@ -537,68 +501,68 @@ VIDEO_START( galaxian )
 	return ret;
 }
 
-VIDEO_START( gmgalax )
+VIDEO_START(gmgalax)
 {
 	int ret = video_start_galaxian();
 
-	modify_charcode   = gmgalax_modify_charcode;
+	modify_charcode = gmgalax_modify_charcode;
 	modify_spritecode = gmgalax_modify_spritecode;
-	modify_color      = gmgalax_modify_color;
+	modify_color = gmgalax_modify_color;
 
 	return ret;
 }
 
-VIDEO_START( mooncrst )
+VIDEO_START(mooncrst)
 {
 	int ret = video_start_galaxian();
 
-	modify_charcode   = mooncrst_modify_charcode;
+	modify_charcode = mooncrst_modify_charcode;
 	modify_spritecode = mooncrst_modify_spritecode;
 
 	return ret;
 }
 
-VIDEO_START( mooncrgx )
+VIDEO_START(mooncrgx)
 {
 	int ret = video_start_galaxian();
 
-	modify_charcode   = mooncrgx_modify_charcode;
+	modify_charcode = mooncrgx_modify_charcode;
 	modify_spritecode = mooncrgx_modify_spritecode;
 
 	return ret;
 }
 
-VIDEO_START( moonqsr )
+VIDEO_START(moonqsr)
 {
 	int ret = video_start_galaxian();
 
-	modify_charcode   = moonqsr_modify_charcode;
+	modify_charcode = moonqsr_modify_charcode;
 	modify_spritecode = moonqsr_modify_spritecode;
 
 	return ret;
 }
 
-VIDEO_START( mshuttle )
+VIDEO_START(mshuttle)
 {
 	int ret = video_start_galaxian();
 
-	modify_charcode   = mshuttle_modify_charcode;
+	modify_charcode = mshuttle_modify_charcode;
 	modify_spritecode = mshuttle_modify_spritecode;
 
 	return ret;
 }
 
-VIDEO_START( pisces )
+VIDEO_START(pisces)
 {
 	int ret = video_start_galaxian();
 
-	modify_charcode   = pisces_modify_charcode;
+	modify_charcode = pisces_modify_charcode;
 	modify_spritecode = pisces_modify_spritecode;
 
 	return ret;
 }
 
-VIDEO_START( gteikob2 )
+VIDEO_START(gteikob2)
 {
 	int ret = video_start_pisces();
 
@@ -607,17 +571,17 @@ VIDEO_START( gteikob2 )
 	return ret;
 }
 
-VIDEO_START( batman2 )
+VIDEO_START(batman2)
 {
 	int ret = video_start_galaxian();
 
-	modify_charcode   = batman2_modify_charcode;
+	modify_charcode = batman2_modify_charcode;
 	modify_spritecode = batman2_modify_spritecode;
 
 	return ret;
 }
 
-VIDEO_START( scramble )
+VIDEO_START(scramble)
 {
 	int ret = video_start_galaxian_plain();
 
@@ -630,7 +594,7 @@ VIDEO_START( scramble )
 	return ret;
 }
 
-VIDEO_START( sfx )
+VIDEO_START(sfx)
 {
 	int ret = video_start_common(tilemap_scan_cols);
 
@@ -646,7 +610,7 @@ VIDEO_START( sfx )
 	return ret;
 }
 
-VIDEO_START( turtles )
+VIDEO_START(turtles)
 {
 	int ret = video_start_galaxian_plain();
 
@@ -655,7 +619,7 @@ VIDEO_START( turtles )
 	return ret;
 }
 
-VIDEO_START( theend )
+VIDEO_START(theend)
 {
 	int ret = video_start_galaxian();
 
@@ -664,7 +628,7 @@ VIDEO_START( theend )
 	return ret;
 }
 
-VIDEO_START( darkplnt )
+VIDEO_START(darkplnt)
 {
 	int ret = video_start_galaxian_plain();
 
@@ -673,7 +637,7 @@ VIDEO_START( darkplnt )
 	return ret;
 }
 
-VIDEO_START( rescue )
+VIDEO_START(rescue)
 {
 	int ret = video_start_scramble();
 
@@ -684,7 +648,7 @@ VIDEO_START( rescue )
 	return ret;
 }
 
-VIDEO_START( minefld )
+VIDEO_START(minefld)
 {
 	int ret = video_start_scramble();
 
@@ -695,7 +659,7 @@ VIDEO_START( minefld )
 	return ret;
 }
 
-VIDEO_START( stratgyx )
+VIDEO_START(stratgyx)
 {
 	int ret = video_start_galaxian_plain();
 
@@ -704,7 +668,7 @@ VIDEO_START( stratgyx )
 	return ret;
 }
 
-VIDEO_START( ckongs )
+VIDEO_START(ckongs)
 {
 	int ret = video_start_scramble();
 
@@ -713,7 +677,7 @@ VIDEO_START( ckongs )
 	return ret;
 }
 
-VIDEO_START( calipso )
+VIDEO_START(calipso)
 {
 	int ret = video_start_galaxian_plain();
 
@@ -726,7 +690,7 @@ VIDEO_START( calipso )
 	return ret;
 }
 
-VIDEO_START( mariner )
+VIDEO_START(mariner)
 {
 	int ret = video_start_galaxian_plain();
 
@@ -741,7 +705,7 @@ VIDEO_START( mariner )
 	return ret;
 }
 
-VIDEO_START( froggers )
+VIDEO_START(froggers)
 {
 	int ret = video_start_galaxian_plain();
 
@@ -751,7 +715,7 @@ VIDEO_START( froggers )
 	return ret;
 }
 
-VIDEO_START( frogger )
+VIDEO_START(frogger)
 {
 	int ret = video_start_froggers();
 
@@ -760,19 +724,19 @@ VIDEO_START( frogger )
 	return ret;
 }
 
-VIDEO_START( jumpbug )
+VIDEO_START(jumpbug)
 {
 	int ret = video_start_scramble();
 
 	draw_stars = jumpbug_draw_stars;
 
-	modify_charcode   = jumpbug_modify_charcode;
+	modify_charcode = jumpbug_modify_charcode;
 	modify_spritecode = jumpbug_modify_spritecode;
 
 	return ret;
 }
 
-VIDEO_START( azurian )
+VIDEO_START(azurian)
 {
 	int ret = video_start_galaxian_plain();
 
@@ -782,39 +746,39 @@ VIDEO_START( azurian )
 	return ret;
 }
 
-VIDEO_START( mimonkey )
+VIDEO_START(mimonkey)
 {
 	int ret = video_start_scramble();
 
-	modify_charcode   = mimonkey_modify_charcode;
+	modify_charcode = mimonkey_modify_charcode;
 	modify_spritecode = mimonkey_modify_spritecode;
 
 	return ret;
 }
 
-VIDEO_START( dkongjrm )
+VIDEO_START(dkongjrm)
 {
 	int ret = video_start_galaxian_plain();
 
-	modify_charcode   = pisces_modify_charcode;
+	modify_charcode = pisces_modify_charcode;
 	modify_spritecode = dkongjrm_modify_spritecode;
 
-	spriteram2_present= 1;
+	spriteram2_present = 1;
 
 	return ret;
 }
 
-VIDEO_START( newsin7 )
+VIDEO_START(newsin7)
 {
 	int ret = video_start_scramble();
 
-	spritevisiblearea      = &_spritevisibleareaflipx;
+	spritevisiblearea = &_spritevisibleareaflipx;
 	spritevisibleareaflipx = &_spritevisiblearea;
 
 	return ret;
 }
 
-VIDEO_START( scorpion )
+VIDEO_START(scorpion)
 {
 	int ret = video_start_scramble();
 
@@ -823,20 +787,20 @@ VIDEO_START( scorpion )
 	return ret;
 }
 
-static void rockclim_draw_background(mame_bitmap *bitmap)
+static void rockclim_draw_background(mame_bitmap* bitmap)
 {
-	tilemap_draw(bitmap,0,rockclim_tilemap, 0,0);
+	tilemap_draw(bitmap, 0, rockclim_tilemap, 0, 0);
 }
 
-static void rockclim_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *flipy,int offs)
+static void rockclim_modify_spritecode(UINT8* spriteram, int* code, int* flipx, int* flipy, int offs)
 {
-	if (gfxbank[2])	*code|=0x40;
+	if (gfxbank[2]) *code |= 0x40;
 }
 
-VIDEO_START( rockclim )
+VIDEO_START(rockclim)
 {
 	int ret = video_start_galaxian();
-	rockclim_tilemap = tilemap_create(rockclim_get_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,8,8,64,32);
+	rockclim_tilemap = tilemap_create(rockclim_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 64, 32);
 	draw_background = rockclim_draw_background;
 	modify_charcode = mooncrst_modify_charcode;
 	modify_spritecode = rockclim_modify_spritecode;
@@ -859,14 +823,14 @@ static void drivfrcg_get_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
-VIDEO_START( drivfrcg )
+VIDEO_START(drivfrcg)
 {
-	bg_tilemap = tilemap_create(drivfrcg_get_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,32,32);
+	bg_tilemap = tilemap_create(drivfrcg_get_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 
 	if (!bg_tilemap)
 		return 1;
 
-	tilemap_set_transparent_pen(bg_tilemap,0);
+	tilemap_set_transparent_pen(bg_tilemap, 0);
 	tilemap_set_scroll_cols(bg_tilemap, 32);
 	tilemap_set_scroll = tilemap_set_scrolly;
 
@@ -892,7 +856,7 @@ VIDEO_START( drivfrcg )
 
 	spriteram2_present = 0;
 
-	spritevisiblearea      = &_spritevisiblearea;
+	spritevisiblearea = &_spritevisiblearea;
 	spritevisibleareaflipx = &_spritevisibleareaflipx;
 
 	color_mask = 0xff;
@@ -901,14 +865,14 @@ VIDEO_START( drivfrcg )
 	return 0;
 }
 
-VIDEO_START( ad2083 )
+VIDEO_START(ad2083)
 {
-	bg_tilemap = tilemap_create(drivfrcg_get_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,32,32);
+	bg_tilemap = tilemap_create(drivfrcg_get_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 
 	if (!bg_tilemap)
 		return 1;
 
-	tilemap_set_transparent_pen(bg_tilemap,0);
+	tilemap_set_transparent_pen(bg_tilemap, 0);
 	tilemap_set_scroll_cols(bg_tilemap, 32);
 	tilemap_set_scroll = tilemap_set_scrolly;
 
@@ -934,7 +898,7 @@ VIDEO_START( ad2083 )
 
 	spriteram2_present = 0;
 
-	spritevisiblearea      = &_spritevisiblearea;
+	spritevisiblearea = &_spritevisiblearea;
 	spritevisibleareaflipx = &_spritevisibleareaflipx;
 
 	color_mask = 7;
@@ -943,9 +907,9 @@ VIDEO_START( ad2083 )
 	return 0;
 }
 
-UINT8 *racknrol_tiles_bank;
+UINT8* racknrol_tiles_bank;
 
-WRITE8_HANDLER( racknrol_tiles_bank_w )
+WRITE8_HANDLER(racknrol_tiles_bank_w)
 {
 	racknrol_tiles_bank[offset] = data;
 	tilemap_mark_all_tiles_dirty(bg_tilemap);
@@ -963,14 +927,14 @@ static void racknrol_get_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
-VIDEO_START( racknrol )
+VIDEO_START(racknrol)
 {
-	bg_tilemap = tilemap_create(racknrol_get_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,32,32);
+	bg_tilemap = tilemap_create(racknrol_get_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 
 	if (!bg_tilemap)
 		return 1;
 
-	tilemap_set_transparent_pen(bg_tilemap,0);
+	tilemap_set_transparent_pen(bg_tilemap, 0);
 	tilemap_set_scroll_cols(bg_tilemap, 32);
 	tilemap_set_scroll = tilemap_set_scrolly;
 
@@ -996,7 +960,7 @@ VIDEO_START( racknrol )
 
 	spriteram2_present = 0;
 
-	spritevisiblearea      = &_spritevisiblearea;
+	spritevisiblearea = &_spritevisiblearea;
 	spritevisibleareaflipx = &_spritevisibleareaflipx;
 
 	color_mask = 0xff;
@@ -1005,7 +969,7 @@ VIDEO_START( racknrol )
 	return 0;
 }
 
-VIDEO_START( bongo )
+VIDEO_START(bongo)
 {
 	int ret = video_start_galaxian_plain();
 
@@ -1014,38 +978,30 @@ VIDEO_START( bongo )
 	return ret;
 }
 
-
-WRITE8_HANDLER( galaxian_videoram_w )
+WRITE8_HANDLER(galaxian_videoram_w)
 {
-	if (galaxian_videoram[offset] != data)
-	{
+	if (galaxian_videoram[offset] != data) {
 		galaxian_videoram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-READ8_HANDLER( galaxian_videoram_r )
+READ8_HANDLER(galaxian_videoram_r)
 {
 	return galaxian_videoram[offset];
 }
 
-
-WRITE8_HANDLER( galaxian_attributesram_w )
+WRITE8_HANDLER(galaxian_attributesram_w)
 {
-	if (galaxian_attributesram[offset] != data)
-	{
-		if (offset & 0x01)
-		{
+	if (galaxian_attributesram[offset] != data) {
+		if (offset & 0x01) {
 			/* color change */
 			int i;
 
 			for (i = offset >> 1; i < 0x0400; i += 32)
 				tilemap_mark_tile_dirty(bg_tilemap, i);
-		}
-		else
-		{
-			if (modify_ypos)
-			{
+		} else {
+			if (modify_ypos) {
 				modify_ypos(&data);
 			}
 
@@ -1056,180 +1012,159 @@ WRITE8_HANDLER( galaxian_attributesram_w )
 	}
 }
 
-
-WRITE8_HANDLER( galaxian_flip_screen_x_w )
+WRITE8_HANDLER(galaxian_flip_screen_x_w)
 {
-	if (flipscreen_x != (data & 0x01))
-	{
+	if (flipscreen_x != (data & 0x01)) {
 		flipscreen_x = data & 0x01;
 
 		tilemap_set_flip(bg_tilemap, (flipscreen_x ? TILEMAP_FLIPX : 0) | (flipscreen_y ? TILEMAP_FLIPY : 0));
 	}
 }
 
-WRITE8_HANDLER( galaxian_flip_screen_y_w )
+WRITE8_HANDLER(galaxian_flip_screen_y_w)
 {
-	if (flipscreen_y != (data & 0x01))
-	{
+	if (flipscreen_y != (data & 0x01)) {
 		flipscreen_y = data & 0x01;
 
 		tilemap_set_flip(bg_tilemap, (flipscreen_x ? TILEMAP_FLIPX : 0) | (flipscreen_y ? TILEMAP_FLIPY : 0));
 	}
 }
 
-
-WRITE8_HANDLER( gteikob2_flip_screen_x_w )
+WRITE8_HANDLER(gteikob2_flip_screen_x_w)
 {
 	galaxian_flip_screen_x_w(offset, ~data);
 }
 
-WRITE8_HANDLER( gteikob2_flip_screen_y_w )
+WRITE8_HANDLER(gteikob2_flip_screen_y_w)
 {
 	galaxian_flip_screen_y_w(offset, ~data);
 }
 
-
-WRITE8_HANDLER( hotshock_flip_screen_w )
+WRITE8_HANDLER(hotshock_flip_screen_w)
 {
 	galaxian_flip_screen_x_w(offset, data);
 	galaxian_flip_screen_y_w(offset, data);
 }
 
-
-WRITE8_HANDLER( scramble_background_enable_w )
+WRITE8_HANDLER(scramble_background_enable_w)
 {
 	background_enable = data & 0x01;
 }
 
-WRITE8_HANDLER( scramble_background_red_w )
+WRITE8_HANDLER(scramble_background_red_w)
 {
 	background_red = data & 0x01;
 }
 
-WRITE8_HANDLER( scramble_background_green_w )
+WRITE8_HANDLER(scramble_background_green_w)
 {
 	background_green = data & 0x01;
 }
 
-WRITE8_HANDLER( scramble_background_blue_w )
+WRITE8_HANDLER(scramble_background_blue_w)
 {
 	background_blue = data & 0x01;
 }
 
-
-WRITE8_HANDLER( galaxian_stars_enable_w )
+WRITE8_HANDLER(galaxian_stars_enable_w)
 {
 	galaxian_stars_on = data & 0x01;
 
-	if (!galaxian_stars_on)
-	{
+	if (!galaxian_stars_on) {
 		stars_scrollpos = 0;
 	}
 }
 
-
-WRITE8_HANDLER( darkplnt_bullet_color_w )
+WRITE8_HANDLER(darkplnt_bullet_color_w)
 {
 	darkplnt_bullet_color = data & 0x01;
 }
 
-
-
-WRITE8_HANDLER( galaxian_gfxbank_w )
+WRITE8_HANDLER(galaxian_gfxbank_w)
 {
-	if (gfxbank[offset] != data)
-	{
+	if (gfxbank[offset] != data) {
 		gfxbank[offset] = data;
 
 		tilemap_mark_all_tiles_dirty(bg_tilemap);
 	}
 }
 
-WRITE8_HANDLER( rockclim_videoram_w )
+WRITE8_HANDLER(rockclim_videoram_w)
 {
-	if (rockclim_videoram[offset] != data)
-	{
+	if (rockclim_videoram[offset] != data) {
 		rockclim_videoram[offset] = data;
 		tilemap_mark_tile_dirty(rockclim_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( rockclim_scroll_w )
+WRITE8_HANDLER(rockclim_scroll_w)
 {
-	switch(offset&3)
-	{
-		case 0: rockclim_h=(rockclim_h&0xff00)|data;tilemap_set_scrollx(rockclim_tilemap , 0, rockclim_h );break;
-		case 1:	rockclim_h=(rockclim_h&0xff)|(data<<8);tilemap_set_scrollx(rockclim_tilemap , 0, rockclim_h );break;
-		case 2:	rockclim_v=(rockclim_v&0xff00)|data;tilemap_set_scrolly(rockclim_tilemap , 0, rockclim_v );break;
-		case 3:	rockclim_v=(rockclim_v&0xff)|(data<<8);tilemap_set_scrolly(rockclim_tilemap , 0, rockclim_v );break;
+	switch (offset & 3) {
+	case 0 : rockclim_h = (rockclim_h & 0xff00) | data; tilemap_set_scrollx(rockclim_tilemap, 0, rockclim_h); break;
+	case 1 : rockclim_h = (rockclim_h & 0xff) | (data << 8); tilemap_set_scrollx(rockclim_tilemap, 0, rockclim_h); break;
+	case 2 : rockclim_v = (rockclim_v & 0xff00) | data; tilemap_set_scrolly(rockclim_tilemap, 0, rockclim_v); break;
+	case 3 : rockclim_v = (rockclim_v & 0xff) | (data << 8); tilemap_set_scrolly(rockclim_tilemap, 0, rockclim_v); break;
 	}
 
 }
 
-
-READ8_HANDLER( rockclim_videoram_r )
+READ8_HANDLER(rockclim_videoram_r)
 {
 	return rockclim_videoram[offset];
 }
 
-
-
 /**
  * Character banking functions
  */
-static void gmgalax_modify_charcode(UINT16 *code,UINT8 x)
+static void gmgalax_modify_charcode(UINT16* code, UINT8 x)
 {
 	*code |= (gfxbank[0] << 9);
 }
 
-static void mooncrst_modify_charcode(UINT16 *code,UINT8 x)
+static void mooncrst_modify_charcode(UINT16* code, UINT8 x)
 {
-	if (gfxbank[2] && ((*code & 0xc0) == 0x80))
-	{
+	if (gfxbank[2] && ((*code & 0xc0) == 0x80)) {
 		*code = (*code & 0x3f) | (gfxbank[0] << 6) | (gfxbank[1] << 7) | 0x0100;
 	}
 }
 
-static void mooncrgx_modify_charcode(UINT16 *code,UINT8 x)
+static void mooncrgx_modify_charcode(UINT16* code, UINT8 x)
 {
-	if (gfxbank[2] && ((*code & 0xc0) == 0x80))
-	{
+	if (gfxbank[2] && ((*code & 0xc0) == 0x80)) {
 		*code = (*code & 0x3f) | (gfxbank[1] << 6) | (gfxbank[0] << 7) | 0x0100;
 	}
 }
 
-static void moonqsr_modify_charcode(UINT16 *code,UINT8 x)
+static void moonqsr_modify_charcode(UINT16* code, UINT8 x)
 {
 	*code |= ((galaxian_attributesram[(x << 1) | 1] & 0x20) << 3);
 }
 
-static void mshuttle_modify_charcode(UINT16 *code,UINT8 x)
+static void mshuttle_modify_charcode(UINT16* code, UINT8 x)
 {
 	*code |= ((galaxian_attributesram[(x << 1) | 1] & 0x30) << 4);
 }
 
-static void pisces_modify_charcode(UINT16 *code,UINT8 x)
+static void pisces_modify_charcode(UINT16* code, UINT8 x)
 {
 	*code |= (gfxbank[0] << 8);
 }
 
-static void mimonkey_modify_charcode(UINT16 *code,UINT8 x)
+static void mimonkey_modify_charcode(UINT16* code, UINT8 x)
 {
 	*code |= (gfxbank[0] << 8) | (gfxbank[2] << 9);
 }
 
-static void batman2_modify_charcode(UINT16 *code,UINT8 x)
+static void batman2_modify_charcode(UINT16* code, UINT8 x)
 {
-	if (*code & 0x80)
-	{
+	if (*code & 0x80) {
 		*code |= (gfxbank[0] << 8);
 	}
 }
 
-static void mariner_modify_charcode(UINT16 *code,UINT8 x)
+static void mariner_modify_charcode(UINT16* code, UINT8 x)
 {
-	UINT8 *prom;
-
+	UINT8* prom;
 
 	/* bit 0 of the PROM controls character banking */
 
@@ -1238,53 +1173,49 @@ static void mariner_modify_charcode(UINT16 *code,UINT8 x)
 	*code |= ((prom[x] & 0x01) << 8);
 }
 
-static void jumpbug_modify_charcode(UINT16 *code,UINT8 x)
+static void jumpbug_modify_charcode(UINT16* code, UINT8 x)
 {
 	if (((*code & 0xc0) == 0x80) &&
-		 (gfxbank[2] & 0x01))
-	{
-		*code += 128 + (( gfxbank[0] & 0x01) << 6) +
-					   (( gfxbank[1] & 0x01) << 7) +
-					   ((~gfxbank[4] & 0x01) << 8);
+		(gfxbank[2] & 0x01)) {
+		*code += 128 + ((gfxbank[0] & 0x01) << 6) +
+			((gfxbank[1] & 0x01) << 7) +
+			((~gfxbank[4] & 0x01) << 8);
 	}
 }
-
 
 /**
  * Sprite banking functions
  */
-static void gmgalax_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *flipy,int offs)
+static void gmgalax_modify_spritecode(UINT8* spriteram, int* code, int* flipx, int* flipy, int offs)
 {
 	*code |= (gfxbank[0] << 7) | 0x40;
 }
 
-static void mooncrst_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *flipy,int offs)
+static void mooncrst_modify_spritecode(UINT8* spriteram, int* code, int* flipx, int* flipy, int offs)
 {
-	if (gfxbank[2] && ((*code & 0x30) == 0x20))
-	{
+	if (gfxbank[2] && ((*code & 0x30) == 0x20)) {
 		*code = (*code & 0x0f) | (gfxbank[0] << 4) | (gfxbank[1] << 5) | 0x40;
 	}
 }
 
-static void mooncrgx_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *flipy,int offs)
+static void mooncrgx_modify_spritecode(UINT8* spriteram, int* code, int* flipx, int* flipy, int offs)
 {
-	if (gfxbank[2] && ((*code & 0x30) == 0x20))
-	{
+	if (gfxbank[2] && ((*code & 0x30) == 0x20)) {
 		*code = (*code & 0x0f) | (gfxbank[1] << 4) | (gfxbank[0] << 5) | 0x40;
 	}
 }
 
-static void moonqsr_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *flipy,int offs)
+static void moonqsr_modify_spritecode(UINT8* spriteram, int* code, int* flipx, int* flipy, int offs)
 {
 	*code |= ((spriteram[offs + 2] & 0x20) << 1);
 }
 
-static void mshuttle_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *flipy,int offs)
+static void mshuttle_modify_spritecode(UINT8* spriteram, int* code, int* flipx, int* flipy, int offs)
 {
 	*code |= ((spriteram[offs + 2] & 0x30) << 2);
 }
 
-static void calipso_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *flipy,int offs)
+static void calipso_modify_spritecode(UINT8* spriteram, int* code, int* flipx, int* flipy, int offs)
 {
 	/* No flips */
 	*code = spriteram[offs + 1];
@@ -1292,41 +1223,40 @@ static void calipso_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int 
 	*flipy = 0;
 }
 
-static void pisces_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *flipy,int offs)
+static void pisces_modify_spritecode(UINT8* spriteram, int* code, int* flipx, int* flipy, int offs)
 {
 	*code |= (gfxbank[0] << 6);
 }
 
-static void mimonkey_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *flipy,int offs)
+static void mimonkey_modify_spritecode(UINT8* spriteram, int* code, int* flipx, int* flipy, int offs)
 {
 	*code |= (gfxbank[0] << 6) | (gfxbank[2] << 7);
 }
 
-static void batman2_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *flipy,int offs)
+static void batman2_modify_spritecode(UINT8* spriteram, int* code, int* flipx, int* flipy, int offs)
 {
 	/* only the upper 64 sprites are used */
 	*code |= 0x40;
 }
 
-static void jumpbug_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *flipy,int offs)
+static void jumpbug_modify_spritecode(UINT8* spriteram, int* code, int* flipx, int* flipy, int offs)
 {
 	if (((*code & 0x30) == 0x20) &&
-		 (gfxbank[2] & 0x01) != 0)
-	{
-		*code += 32 + (( gfxbank[0] & 0x01) << 4) +
-					  (( gfxbank[1] & 0x01) << 5) +
-					  ((~gfxbank[4] & 0x01) << 6);
+		(gfxbank[2] & 0x01) != 0) {
+		*code += 32 + ((gfxbank[0] & 0x01) << 4) +
+			((gfxbank[1] & 0x01) << 5) +
+			((~gfxbank[4] & 0x01) << 6);
 	}
 }
 
-static void dkongjrm_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *flipy,int offs)
+static void dkongjrm_modify_spritecode(UINT8* spriteram, int* code, int* flipx, int* flipy, int offs)
 {
 	/* No x flip */
 	*code = (spriteram[offs + 1] & 0x7f) | 0x80;
 	*flipx = 0;
 }
 
-static void ad2083_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *flipy,int offs)
+static void ad2083_modify_spritecode(UINT8* spriteram, int* code, int* flipx, int* flipy, int offs)
 {
 	/* No x flip */
 	*code = (spriteram[offs + 1] & 0x7f) | ((spriteram[offs + 2] & 0x30) << 2);
@@ -1336,17 +1266,17 @@ static void ad2083_modify_spritecode(UINT8 *spriteram,int *code,int *flipx,int *
 /**
  * Color PROM mapping functions
  */
-static void frogger_modify_color(UINT8 *color)
+static void frogger_modify_color(UINT8* color)
 {
 	*color = ((*color >> 1) & 0x03) | ((*color << 2) & 0x04);
 }
 
-static void gmgalax_modify_color(UINT8 *color)
+static void gmgalax_modify_color(UINT8* color)
 {
 	*color |= (gfxbank[0] << 3);
 }
 
-static void drivfrcg_modify_color(UINT8 *color)
+static void drivfrcg_modify_color(UINT8* color)
 {
 	*color = ((*color & 0x40) >> 3) | (*color & 7);
 }
@@ -1354,137 +1284,119 @@ static void drivfrcg_modify_color(UINT8 *color)
 /**
  * Y position mapping functions
  */
-static void frogger_modify_ypos(UINT8 *sy)
+static void frogger_modify_ypos(UINT8* sy)
 {
 	*sy = (*sy << 4) | (*sy >> 4);
 }
 
-
 /**
  * Bullet drawing functions
  */
-static void galaxian_draw_bullets(mame_bitmap *bitmap, int offs, int x, int y)
+static void galaxian_draw_bullets(mame_bitmap* bitmap, int offs, int x, int y)
 {
 	int i;
 
-
-	for (i = 0; i < 4; i++)
-	{
+	for (i = 0; i < 4; i++) {
 		x--;
 
 		if (x >= Machine->visible_area.min_x &&
-			x <= Machine->visible_area.max_x)
-		{
+			x <= Machine->visible_area.max_x) {
 			int color;
 
-
 			/* yellow missile, white shells (this is the terminology on the schematics) */
-			color = ((offs == 7*4) ? BULLETS_COLOR_BASE : BULLETS_COLOR_BASE + 1);
+			color = ((offs == 7 * 4) ? BULLETS_COLOR_BASE : BULLETS_COLOR_BASE + 1);
 
 			plot_pixel(bitmap, x, y, Machine->pens[color]);
 		}
 	}
 }
 
-static void gteikob2_draw_bullets(mame_bitmap *bitmap, int offs, int x, int y)
+static void gteikob2_draw_bullets(mame_bitmap* bitmap, int offs, int x, int y)
 {
 	galaxian_draw_bullets(bitmap, offs, 260 - x, y);
 }
 
-static void scramble_draw_bullets(mame_bitmap *bitmap, int offs, int x, int y)
+static void scramble_draw_bullets(mame_bitmap* bitmap, int offs, int x, int y)
 {
-	if (flipscreen_x)  x++;
+	if (flipscreen_x) x++;
 
 	x = x - 6;
 
 	if (x >= Machine->visible_area.min_x &&
-		x <= Machine->visible_area.max_x)
-	{
+		x <= Machine->visible_area.max_x) {
 		/* yellow bullets */
 		plot_pixel(bitmap, x, y, Machine->pens[BULLETS_COLOR_BASE]);
 	}
 }
 
-static void darkplnt_draw_bullets(mame_bitmap *bitmap, int offs, int x, int y)
+static void darkplnt_draw_bullets(mame_bitmap* bitmap, int offs, int x, int y)
 {
-	if (flipscreen_x)  x++;
+	if (flipscreen_x) x++;
 
 	x = x - 6;
 
 	if (x >= Machine->visible_area.min_x &&
-		x <= Machine->visible_area.max_x)
-	{
+		x <= Machine->visible_area.max_x) {
 		plot_pixel(bitmap, x, y, Machine->pens[32 + darkplnt_bullet_color]);
 	}
 }
 
-static void theend_draw_bullets(mame_bitmap *bitmap, int offs, int x, int y)
+static void theend_draw_bullets(mame_bitmap* bitmap, int offs, int x, int y)
 {
 	int i;
 
-
 	/* same as Galaxian, but all bullets are yellow */
-	for (i = 0; i < 4; i++)
-	{
+	for (i = 0; i < 4; i++) {
 		x--;
 
 		if (x >= Machine->visible_area.min_x &&
-			x <= Machine->visible_area.max_x)
-		{
+			x <= Machine->visible_area.max_x) {
 			plot_pixel(bitmap, x, y, Machine->pens[BULLETS_COLOR_BASE]);
 		}
 	}
 }
 
-
 /**
  * Background drawing functions
  */
-static void galaxian_draw_background(mame_bitmap *bitmap)
+static void galaxian_draw_background(mame_bitmap* bitmap)
 {
 	/* plain black background */
-	fillbitmap(bitmap,Machine->pens[0],&Machine->visible_area);
+	fillbitmap(bitmap, Machine->pens[0], &Machine->visible_area);
 }
 
-static void scramble_draw_background(mame_bitmap *bitmap)
+static void scramble_draw_background(mame_bitmap* bitmap)
 {
-	if (background_enable)
-	{
-		fillbitmap(bitmap,Machine->pens[BACKGROUND_COLOR_BASE],&Machine->visible_area);
-	}
-	else
-	{
-		fillbitmap(bitmap,Machine->pens[0],&Machine->visible_area);
+	if (background_enable) {
+		fillbitmap(bitmap, Machine->pens[BACKGROUND_COLOR_BASE], &Machine->visible_area);
+	} else {
+		fillbitmap(bitmap, Machine->pens[0], &Machine->visible_area);
 	}
 }
 
-static void turtles_draw_background(mame_bitmap *bitmap)
+static void turtles_draw_background(mame_bitmap* bitmap)
 {
 	int color = (background_blue << 2) | (background_green << 1) | background_red;
 
-	fillbitmap(bitmap,Machine->pens[BACKGROUND_COLOR_BASE + color],&Machine->visible_area);
+	fillbitmap(bitmap, Machine->pens[BACKGROUND_COLOR_BASE + color], &Machine->visible_area);
 }
 
-static void frogger_draw_background(mame_bitmap *bitmap)
+static void frogger_draw_background(mame_bitmap* bitmap)
 {
 	/* color split point verified on real machine */
-	if (flipscreen_x)
-	{
-		plot_box(bitmap,   0, 0, 128, 256, Machine->pens[0]);
+	if (flipscreen_x) {
+		plot_box(bitmap, 0, 0, 128, 256, Machine->pens[0]);
 		plot_box(bitmap, 128, 0, 128, 256, Machine->pens[BACKGROUND_COLOR_BASE]);
-	}
-	else
-	{
-		plot_box(bitmap,   0, 0, 128, 256, Machine->pens[BACKGROUND_COLOR_BASE]);
+	} else {
+		plot_box(bitmap, 0, 0, 128, 256, Machine->pens[BACKGROUND_COLOR_BASE]);
 		plot_box(bitmap, 128, 0, 128, 256, Machine->pens[0]);
 	}
 }
 
-static void stratgyx_draw_background(mame_bitmap *bitmap)
+static void stratgyx_draw_background(mame_bitmap* bitmap)
 {
 	UINT8 x;
-	UINT8 *prom;
-
+	UINT8* prom;
 
 	/*
 	 * the background PROM is connected the following way:
@@ -1497,23 +1409,18 @@ static void stratgyx_draw_background(mame_bitmap *bitmap)
 
 	prom = memory_region(REGION_USER1);
 
-	for (x = 0; x < 32; x++)
-	{
-		int sx,color;
-
+	for (x = 0; x < 32; x++) {
+		int sx, color;
 
 		color = 0;
 
-		if ((~prom[x] & 0x02) && background_red)   color |= 0x01;
+		if ((~prom[x] & 0x02) && background_red) color |= 0x01;
 		if ((~prom[x] & 0x02) && background_green) color |= 0x02;
-		if ((~prom[x] & 0x01) && background_blue)  color |= 0x04;
+		if ((~prom[x] & 0x01) && background_blue) color |= 0x04;
 
-		if (flipscreen_x)
-		{
+		if (flipscreen_x) {
 			sx = 8 * (31 - x);
-		}
-		else
-		{
+		} else {
 			sx = 8 * x;
 		}
 
@@ -1521,61 +1428,48 @@ static void stratgyx_draw_background(mame_bitmap *bitmap)
 	}
 }
 
-static void minefld_draw_background(mame_bitmap *bitmap)
+static void minefld_draw_background(mame_bitmap* bitmap)
 {
-	if (background_enable)
-	{
+	if (background_enable) {
 		int x;
 
-
-		for (x = 0; x < 128; x++)
-		{
-			plot_box(bitmap, x,       0, 1, 256, Machine->pens[BACKGROUND_COLOR_BASE + x]);
+		for (x = 0; x < 128; x++) {
+			plot_box(bitmap, x, 0, 1, 256, Machine->pens[BACKGROUND_COLOR_BASE + x]);
 		}
 
-		for (x = 0; x < 120; x++)
-		{
+		for (x = 0; x < 120; x++) {
 			plot_box(bitmap, x + 128, 0, 1, 256, Machine->pens[BACKGROUND_COLOR_BASE + x + 128]);
 		}
 
 		plot_box(bitmap, 248, 0, 16, 256, Machine->pens[BACKGROUND_COLOR_BASE]);
-	}
-	else
-	{
-		fillbitmap(bitmap,Machine->pens[0],&Machine->visible_area);
+	} else {
+		fillbitmap(bitmap, Machine->pens[0], &Machine->visible_area);
 	}
 }
 
-static void rescue_draw_background(mame_bitmap *bitmap)
+static void rescue_draw_background(mame_bitmap* bitmap)
 {
-	if (background_enable)
-	{
+	if (background_enable) {
 		int x;
 
-
-		for (x = 0; x < 128; x++)
-		{
-			plot_box(bitmap, x,       0, 1, 256, Machine->pens[BACKGROUND_COLOR_BASE + x]);
+		for (x = 0; x < 128; x++) {
+			plot_box(bitmap, x, 0, 1, 256, Machine->pens[BACKGROUND_COLOR_BASE + x]);
 		}
 
-		for (x = 0; x < 120; x++)
-		{
+		for (x = 0; x < 120; x++) {
 			plot_box(bitmap, x + 128, 0, 1, 256, Machine->pens[BACKGROUND_COLOR_BASE + x + 8]);
 		}
 
 		plot_box(bitmap, 248, 0, 16, 256, Machine->pens[BACKGROUND_COLOR_BASE]);
-	}
-	else
-	{
-		fillbitmap(bitmap,Machine->pens[0],&Machine->visible_area);
+	} else {
+		fillbitmap(bitmap, Machine->pens[0], &Machine->visible_area);
 	}
 }
 
-static void mariner_draw_background(mame_bitmap *bitmap)
+static void mariner_draw_background(mame_bitmap* bitmap)
 {
 	UINT8 x;
-	UINT8 *prom;
-
+	UINT8* prom;
 
 	/*
 	 * the background PROM contains the color codes for each 8 pixel
@@ -1585,12 +1479,9 @@ static void mariner_draw_background(mame_bitmap *bitmap)
 
 	prom = memory_region(REGION_USER1);
 
-	if (flipscreen_x)
-	{
-		for (x = 0; x < 32; x++)
-		{
+	if (flipscreen_x) {
+		for (x = 0; x < 32; x++) {
 			int color;
-
 
 			if (x == 0)
 				color = 0;
@@ -1599,13 +1490,9 @@ static void mariner_draw_background(mame_bitmap *bitmap)
 
 			plot_box(bitmap, 8 * (31 - x), 0, 8, 256, Machine->pens[BACKGROUND_COLOR_BASE + color]);
 		}
-	}
-	else
-	{
-		for (x = 0; x < 32; x++)
-		{
+	} else {
+		for (x = 0; x < 32; x++) {
 			int color;
-
 
 			if (x == 31)
 				color = 0;
@@ -1617,7 +1504,6 @@ static void mariner_draw_background(mame_bitmap *bitmap)
 	}
 }
 
-
 /**
  * Star drawing functions
  */
@@ -1626,8 +1512,7 @@ void galaxian_init_stars(int colors_offset)
 	int i;
 	int total_stars;
 	UINT32 generator;
-	int x,y;
-
+	int x, y;
 
 	galaxian_stars_on = 0;
 	stars_blink_state = 0;
@@ -1636,11 +1521,9 @@ void galaxian_init_stars(int colors_offset)
 	timer_adjusted = 0;
 	stars_colors_start = colors_offset;
 
-	for (i = 0;i < 64;i++)
-	{
-		int bits,r,g,b;
+	for (i = 0; i < 64; i++) {
+		int bits, r, g, b;
 		static const int map[4] = { 0x00, 0x88, 0xcc, 0xff };
-
 
 		bits = (i >> 0) & 0x03;
 		r = map[bits];
@@ -1648,34 +1531,27 @@ void galaxian_init_stars(int colors_offset)
 		g = map[bits];
 		bits = (i >> 4) & 0x03;
 		b = map[bits];
-		palette_set_color(colors_offset+i,r,g,b);
+		palette_set_color(colors_offset + i, r, g, b);
 	}
-
 
 	/* precalculate the star background */
 
 	total_stars = 0;
 	generator = 0;
 
-	for (y = 0;y < 256;y++)
-	{
-		for (x = 0;x < 512;x++)
-		{
+	for (y = 0; y < 256; y++) {
+		for (x = 0; x < 512; x++) {
 			UINT32 bit0;
-
 
 			bit0 = ((~generator >> 16) & 0x01) ^ ((generator >> 4) & 0x01);
 
 			generator = (generator << 1) | bit0;
 
-			if (((~generator >> 16) & 0x01) && (generator & 0xff) == 0xff)
-			{
+			if (((~generator >> 16) & 0x01) && (generator & 0xff) == 0xff) {
 				int color;
 
-
 				color = (~(generator >> 8)) & 0x3f;
-				if (color)
-				{
+				if (color) {
 					stars[total_stars].x = x;
 					stars[total_stars].y = y;
 					stars[total_stars].color = color;
@@ -1686,13 +1562,12 @@ void galaxian_init_stars(int colors_offset)
 		}
 	}
 
-	if (total_stars != STAR_COUNT)
-	{
-		fatalerror("total_stars = %d, STAR_COUNT = %d",total_stars,STAR_COUNT);
+	if (total_stars != STAR_COUNT) {
+		fatalerror("total_stars = %d, STAR_COUNT = %d", total_stars, STAR_COUNT);
 	}
 }
 
-static void plot_star(mame_bitmap *bitmap, int x, int y, int color)
+static void plot_star(mame_bitmap* bitmap, int x, int y, int color)
 {
 	if (y < Machine->visible_area.min_y ||
 		y > Machine->visible_area.max_y ||
@@ -1700,85 +1575,69 @@ static void plot_star(mame_bitmap *bitmap, int x, int y, int color)
 		x > Machine->visible_area.max_x)
 		return;
 
-
-	if (flipscreen_x)
-	{
+	if (flipscreen_x) {
 		x = 255 - x;
 	}
-	if (flipscreen_y)
-	{
+	if (flipscreen_y) {
 		y = 255 - y;
 	}
 
 	plot_pixel(bitmap, x, y, Machine->pens[stars_colors_start + color]);
 }
 
-static void noop_draw_stars(mame_bitmap *bitmap)
+static void noop_draw_stars(mame_bitmap* bitmap)
 {
 }
 
-void galaxian_draw_stars(mame_bitmap *bitmap)
+void galaxian_draw_stars(mame_bitmap* bitmap)
 {
 	int offs;
 
-
-	if (!timer_adjusted)
-	{
+	if (!timer_adjusted) {
 		start_stars_scroll_timer();
 		timer_adjusted = 1;
 	}
 
+	for (offs = 0; offs < STAR_COUNT; offs++) {
+		int x, y;
 
-	for (offs = 0;offs < STAR_COUNT;offs++)
-	{
-		int x,y;
+		x = ((stars[offs].x + stars_scrollpos) & 0x01ff) >> 1;
+		y = (stars[offs].y + ((stars_scrollpos + stars[offs].x) >> 9)) & 0xff;
 
-
-		x = ((stars[offs].x +   stars_scrollpos) & 0x01ff) >> 1;
-		y = ( stars[offs].y + ((stars_scrollpos + stars[offs].x) >> 9)) & 0xff;
-
-		if ((y & 0x01) ^ ((x >> 3) & 0x01))
-		{
+		if ((y & 0x01) ^ ((x >> 3) & 0x01)) {
 			plot_star(bitmap, x, y, stars[offs].color);
 		}
 	}
 }
 
-void scramble_draw_stars(mame_bitmap *bitmap)
+void scramble_draw_stars(mame_bitmap* bitmap)
 {
 	int offs;
 
-
-	if (!timer_adjusted)
-	{
+	if (!timer_adjusted) {
 		start_stars_blink_timer(100000, 10000, 0.00001);
 		timer_adjusted = 1;
 	}
 
-
-	for (offs = 0;offs < STAR_COUNT;offs++)
-	{
-		int x,y;
-
+	for (offs = 0; offs < STAR_COUNT; offs++) {
+		int x, y;
 
 		x = stars[offs].x >> 1;
 		y = stars[offs].y;
 
-		if ((y & 0x01) ^ ((x >> 3) & 0x01))
-		{
+		if ((y & 0x01) ^ ((x >> 3) & 0x01)) {
 			/* determine when to skip plotting */
-			switch (stars_blink_state & 0x03)
-			{
-			case 0:
-				if (!(stars[offs].color & 0x01))  continue;
+			switch (stars_blink_state & 0x03) {
+			case 0 :
+				if (!(stars[offs].color & 0x01)) continue;
 				break;
-			case 1:
-				if (!(stars[offs].color & 0x04))  continue;
+			case 1 :
+				if (!(stars[offs].color & 0x04)) continue;
 				break;
-			case 2:
-				if (!(stars[offs].y & 0x02))  continue;
+			case 2 :
+				if (!(stars[offs].y & 0x02)) continue;
 				break;
-			case 3:
+			case 3 :
 				/* always plot */
 				break;
 			}
@@ -1788,43 +1647,36 @@ void scramble_draw_stars(mame_bitmap *bitmap)
 	}
 }
 
-static void rescue_draw_stars(mame_bitmap *bitmap)
+static void rescue_draw_stars(mame_bitmap* bitmap)
 {
 	int offs;
-
 
 	/* same as Scramble, but only top (left) half of screen */
 
-	if (!timer_adjusted)
-	{
+	if (!timer_adjusted) {
 		start_stars_blink_timer(100000, 10000, 0.00001);
 		timer_adjusted = 1;
 	}
 
-
-	for (offs = 0;offs < STAR_COUNT;offs++)
-	{
-		int x,y;
-
+	for (offs = 0; offs < STAR_COUNT; offs++) {
+		int x, y;
 
 		x = stars[offs].x >> 1;
 		y = stars[offs].y;
 
-		if ((x < 128) && ((y & 0x01) ^ ((x >> 3) & 0x01)))
-		{
+		if ((x < 128) && ((y & 0x01) ^ ((x >> 3) & 0x01))) {
 			/* determine when to skip plotting */
-			switch (stars_blink_state & 0x03)
-			{
-			case 0:
-				if (!(stars[offs].color & 0x01))  continue;
+			switch (stars_blink_state & 0x03) {
+			case 0 :
+				if (!(stars[offs].color & 0x01)) continue;
 				break;
-			case 1:
-				if (!(stars[offs].color & 0x04))  continue;
+			case 1 :
+				if (!(stars[offs].color & 0x04)) continue;
 				break;
-			case 2:
-				if (!(stars[offs].y & 0x02))  continue;
+			case 2 :
+				if (!(stars[offs].y & 0x02)) continue;
 				break;
-			case 3:
+			case 3 :
 				/* always plot */
 				break;
 			}
@@ -1834,92 +1686,77 @@ static void rescue_draw_stars(mame_bitmap *bitmap)
 	}
 }
 
-static void mariner_draw_stars(mame_bitmap *bitmap)
+static void mariner_draw_stars(mame_bitmap* bitmap)
 {
 	int offs;
-	UINT8 *prom;
+	UINT8* prom;
 
-
-	if (!timer_adjusted)
-	{
+	if (!timer_adjusted) {
 		start_stars_scroll_timer();
 		timer_adjusted = 1;
 	}
-
 
 	/* bit 2 of the PROM controls star visibility */
 
 	prom = memory_region(REGION_USER2);
 
-	for (offs = 0;offs < STAR_COUNT;offs++)
-	{
-		int x,y;
-
+	for (offs = 0; offs < STAR_COUNT; offs++) {
+		int x, y;
 
 		x = ((stars[offs].x +   -stars_scrollpos) & 0x01ff) >> 1;
-		y = ( stars[offs].y + ((-stars_scrollpos + stars[offs].x) >> 9)) & 0xff;
+		y = (stars[offs].y + ((-stars_scrollpos + stars[offs].x) >> 9)) & 0xff;
 
-		if ((y & 0x01) ^ ((x >> 3) & 0x01))
-		{
-			if (prom[(x/8 + 1) & 0x1f] & 0x04)
-			{
+		if ((y & 0x01) ^ ((x >> 3) & 0x01)) {
+			if (prom[(x / 8 + 1) & 0x1f] & 0x04) {
 				plot_star(bitmap, x, y, stars[offs].color);
 			}
 		}
 	}
 }
 
-static void jumpbug_draw_stars(mame_bitmap *bitmap)
+static void jumpbug_draw_stars(mame_bitmap* bitmap)
 {
 	int offs;
 
-
-	if (!timer_adjusted)
-	{
+	if (!timer_adjusted) {
 		start_stars_blink_timer(100000, 10000, 0.00001);
 		start_stars_scroll_timer();
 		timer_adjusted = 1;
 	}
 
-
-	for (offs = 0;offs < STAR_COUNT;offs++)
-	{
-		int x,y;
-
+	for (offs = 0; offs < STAR_COUNT; offs++) {
+		int x, y;
 
 		x = stars[offs].x >> 1;
 		y = stars[offs].y;
 
 		/* determine when to skip plotting */
-		if ((y & 0x01) ^ ((x >> 3) & 0x01))
-		{
-			switch (stars_blink_state & 0x03)
-			{
-			case 0:
-				if (!(stars[offs].color & 0x01))  continue;
+		if ((y & 0x01) ^ ((x >> 3) & 0x01)) {
+			switch (stars_blink_state & 0x03) {
+			case 0 :
+				if (!(stars[offs].color & 0x01)) continue;
 				break;
-			case 1:
-				if (!(stars[offs].color & 0x04))  continue;
+			case 1 :
+				if (!(stars[offs].color & 0x04)) continue;
 				break;
-			case 2:
-				if (!(stars[offs].y & 0x02))  continue;
+			case 2 :
+				if (!(stars[offs].y & 0x02)) continue;
 				break;
-			case 3:
+			case 3 :
 				/* always plot */
 				break;
 			}
 
-			x = ((stars[offs].x +   stars_scrollpos) & 0x01ff) >> 1;
-			y = ( stars[offs].y + ((stars_scrollpos + stars[offs].x) >> 9)) & 0xff;
+			x = ((stars[offs].x + stars_scrollpos) & 0x01ff) >> 1;
+			y = (stars[offs].y + ((stars_scrollpos + stars[offs].x) >> 9)) & 0xff;
 
 			/* no stars in the status area */
-			if (x >= 240)  continue;
+			if (x >= 240) continue;
 
 			plot_star(bitmap, x, y, stars[offs].color);
 		}
 	}
 }
-
 
 static void stars_blink_callback(int param)
 {
@@ -1935,11 +1772,9 @@ static void start_stars_blink_timer(double ra, double rb, double c)
 	timer_adjust(stars_blink_timer, TIME_IN_SEC(period), 0, TIME_IN_SEC(period));
 }
 
-
 static void stars_scroll_callback(int param)
 {
-	if (galaxian_stars_on)
-	{
+	if (galaxian_stars_on) {
 		stars_scrollpos++;
 	}
 }
@@ -1948,7 +1783,6 @@ static void start_stars_scroll_timer()
 {
 	timer_adjust(stars_scroll_timer, TIME_IN_HZ(Machine->drv->frames_per_second), 0, TIME_IN_HZ(Machine->drv->frames_per_second));
 }
-
 
 /**
  * Draw the game screen in the given mame_bitmap.
@@ -1962,33 +1796,27 @@ static void get_tile_info(int tile_index)
 	UINT16 code = galaxian_videoram[tile_index];
 	UINT8 color = galaxian_attributesram[(x << 1) | 1] & color_mask;
 
-	if (modify_charcode)
-	{
+	if (modify_charcode) {
 		modify_charcode(&code, x);
 	}
 
-	if (modify_color)
-	{
+	if (modify_color) {
 		modify_color(&color);
 	}
 
-	if (extra_video == 3)
-	{
+	if (extra_video == 3) {
 		if (((gfxbank[2] & 1) && (code & 0xc0) == 0x80) ||
 			((gfxbank[3] & 1) && (code & 0xc0) == 0xc0))
 			code = (code & 0x3f) | ((gfxbank[0] & 1) << 6) |
 				((gfxbank[1] & 1) << 7) | (0x100 << (gfxbank[4] & 1));
 	}
-	if (extra_video == 4)
-	{
+	if (extra_video == 4) {
 		UINT8 attr = galaxian_attributesram[(x << 1) | 1];
-		if (!(attr & 1))
-		{
+		if (!(attr & 1)) {
 			UINT8 ext = namenayo_extattr[tile_index >> 5];
 			code += ((ext & 0x38) >> 3) * 0x100;
 			color = ext & 7;
-		}
-		else if ((attr & 0xfe) == 0x20) code += 0x400;
+		} else if ((attr & 0xfe) == 0x20) code += 0x400;
 	}
 	SET_TILE_INFO(0, code, color, 0);
 }
@@ -1999,14 +1827,12 @@ static void rockclim_get_tile_info(int tile_index)
 	SET_TILE_INFO(2, code, 0, 0);
 }
 
-static void draw_bullets_common(mame_bitmap *bitmap)
+static void draw_bullets_common(mame_bitmap* bitmap)
 {
 	int offs;
 
-
-	for (offs = 0;offs < galaxian_bulletsram_size;offs += 4)
-	{
-		UINT8 sx,sy;
+	for (offs = 0; offs < galaxian_bulletsram_size; offs += 4) {
+		UINT8 sx, sy;
 
 		sy = 255 - galaxian_bulletsram[offs + 1];
 		sx = 255 - galaxian_bulletsram[offs + 3];
@@ -2015,26 +1841,22 @@ static void draw_bullets_common(mame_bitmap *bitmap)
 			sy > Machine->visible_area.max_y)
 			continue;
 
-		if (flipscreen_y)  sy = 255 - sy;
+		if (flipscreen_y) sy = 255 - sy;
 
 		draw_bullets(bitmap, offs, sx, sy);
 	}
 }
 
-
-static void draw_sprites(mame_bitmap *bitmap, UINT8 *spriteram, size_t spriteram_size)
+static void draw_sprites(mame_bitmap* bitmap, UINT8* spriteram, size_t spriteram_size)
 {
 	int offs;
 
+	for (offs = spriteram_size - 4; offs >= 0; offs -= 4) {
+		UINT8 sx, sy, color;
+		int flipx, flipy, code;
 
-	for (offs = spriteram_size - 4;offs >= 0;offs -= 4)
-	{
-		UINT8 sx,sy,color;
-		int flipx,flipy,code;
-
-
-		sx = spriteram[offs + 3] + 1;	/* the existence of +1 is supported by a LOT of games */
-		sy = spriteram[offs];			/* Anteater, Mariner, for example */
+		sx = spriteram[offs + 3] + 1; /* the existence of +1 is supported by a LOT of games */
+		sy = spriteram[offs]; /* Anteater, Mariner, for example */
 		flipx = spriteram[offs + 1] & 0x40;
 		flipy = spriteram[offs + 1] & 0x80;
 		code = spriteram[offs + 1] & 0x3f;
@@ -2043,110 +1865,90 @@ static void draw_sprites(mame_bitmap *bitmap, UINT8 *spriteram, size_t spriteram
 		if (extra_video == 2) code += 0x40;
 		if (extra_video == 3 &&
 			(((gfxbank[2] & 1) && (code & 0x30) == 0x20) ||
-			 ((gfxbank[3] & 1) && (code & 0x30) == 0x30)))
+			((gfxbank[3] & 1) && (code & 0x30) == 0x30)))
 			code = (code & 0x0f) | ((gfxbank[0] & 1) << 4) |
 				((gfxbank[1] & 1) << 5) | (0x40 << (gfxbank[4] & 1));
 		if (extra_video == 4 && (spriteram[offs + 2] & 8)) code += 0x40;
-		if (extra_video == 6)
-		{
+		if (extra_video == 6) {
 			code |= (gfxbank[0] & 4) ? 0xc0 : 0x40;
 			if (flipscreen_x) sx -= 2;
 		}
 
-
-		if (modify_spritecode)
-		{
+		if (modify_spritecode) {
 			modify_spritecode(spriteram, &code, &flipx, &flipy, offs);
 		}
 
-		if (modify_color)
-		{
+		if (modify_color) {
 			modify_color(&color);
 		}
 
-		if (modify_ypos)
-		{
+		if (modify_ypos) {
 			modify_ypos(&sy);
 		}
 
-		if (flipscreen_x)
-		{
+		if (flipscreen_x) {
 			sx = 240 - sx;
 			flipx = !flipx;
 		}
 
-		if (flipscreen_y)
-		{
+		if (flipscreen_y) {
 			flipy = !flipy;
-		}
-		else
-		{
+		} else {
 			sy = 240 - sy;
 		}
-
 
 		/* In at least Amidar Turtles, sprites #0, #1 and #2 need to be moved */
 		/* down (left) one pixel to be positioned correctly. */
 		/* Note that the adjustment must be done AFTER handling flipscreen, thus */
 		/* proving that this is a hardware related "feature" */
 
-		if (extra_video == 5 ? offs >= 3*4 : offs < 3*4)
-		{
+		if (extra_video == 5 ? offs >= 3 * 4 : offs < 3 * 4) {
 			if (extra_video == 6 && flipscreen_y) --sy;
 			else ++sy;
 		}
 
-
-		drawgfx(bitmap,Machine->gfx[1],
-				code,color,
-				flipx,flipy,
-				sx,sy,
-				flipscreen_x ? spritevisibleareaflipx : spritevisiblearea,TRANSPARENCY_PEN,0);
+		drawgfx(bitmap, Machine->gfx[1],
+			code, color,
+			flipx, flipy,
+			sx, sy,
+			flipscreen_x ? spritevisibleareaflipx : spritevisiblearea, TRANSPARENCY_PEN, 0);
 	}
 }
 
-
-VIDEO_UPDATE( galaxian )
+VIDEO_UPDATE(galaxian)
 {
 	draw_background(bitmap);
 
-
-	if (galaxian_stars_on)
-	{
+	if (galaxian_stars_on) {
 		draw_stars(bitmap);
 	}
 
-
 	tilemap_draw(bitmap, 0, bg_tilemap, 0, 0);
 
-
-	if (draw_bullets)
-	{
+	if (draw_bullets) {
 		draw_bullets_common(bitmap);
 	}
 
-
 	draw_sprites(bitmap, galaxian_spriteram, galaxian_spriteram_size);
 
-	if (spriteram2_present)
-	{
+	if (spriteram2_present) {
 		draw_sprites(bitmap, galaxian_spriteram2, galaxian_spriteram2_size);
 	}
 }
 
-WRITE8_HANDLER( namenayo_extattr_w )
+WRITE8_HANDLER(namenayo_extattr_w)
 {
 	force_partial_update(cpu_getscanline());
 	namenayo_extattr[offset] = data;
 	tilemap_mark_all_tiles_dirty(bg_tilemap);
 }
 
-static void extra_draw_background(mame_bitmap *bitmap)
+static void extra_draw_background(mame_bitmap* bitmap)
 {
 	fillbitmap(bitmap, get_black_pen(), &Machine->visible_area);
 }
 
-static void namenayo_draw_background(mame_bitmap *bitmap)
+static void namenayo_draw_background(mame_bitmap* bitmap)
 {
 	rectangle clip = Machine->visible_area;
 	fillbitmap(bitmap, get_black_pen(), &clip);
@@ -2155,13 +1957,13 @@ static void namenayo_draw_background(mame_bitmap *bitmap)
 	tilemap_draw(bitmap, &clip, bg_tilemap, TILEMAP_IGNORE_TRANSPARENCY, 0);
 }
 
-VIDEO_START( bmxstunts )
+VIDEO_START(bmxstunts)
 {
 	int ret = video_start_galaxian();
 	extra_video = 1;
 	return ret;
 }
-VIDEO_START( fantastc )
+VIDEO_START(fantastc)
 {
 	int ret = video_start_galaxian();
 	extra_video = 2;
@@ -2169,14 +1971,14 @@ VIDEO_START( fantastc )
 	spriteram2_present = 1;
 	return ret;
 }
-VIDEO_START( sbhoei )
+VIDEO_START(sbhoei)
 {
 	int ret = video_start_galaxian();
 	extra_video = 3;
 	draw_background = extra_draw_background;
 	return ret;
 }
-VIDEO_START( namenayo )
+VIDEO_START(namenayo)
 {
 	int ret = video_start_galaxian_plain();
 	extra_video = 4;
@@ -2184,12 +1986,12 @@ VIDEO_START( namenayo )
 	draw_bullets = scramble_draw_bullets;
 	return ret;
 }
-static void monsterz_draw_bullets(mame_bitmap *bitmap, int offs, int x, int y)
+static void monsterz_draw_bullets(mame_bitmap* bitmap, int offs, int x, int y)
 {
 	scramble_draw_bullets(bitmap, offs, x + 16, y);
 }
 
-VIDEO_START( monsterz )
+VIDEO_START(monsterz)
 {
 	int ret = video_start_sfx();
 	extra_video = 5;
@@ -2198,13 +2000,12 @@ VIDEO_START( monsterz )
 	draw_stars = galaxian_draw_stars;
 	return ret;
 }
-PALETTE_INIT( sbhoei )
+PALETTE_INIT(sbhoei)
 {
 	int i;
 	palette_init_galaxian(colortable, color_prom);
-	for (i = 0; i < Machine->drv->total_colors; i++)
-	{
-		UINT8 r,g,b;
+	for (i = 0; i < Machine->drv->total_colors; i++) {
+		UINT8 r, g, b;
 		palette_get_color(i, &r, &g, &b);
 		palette_set_color(i, r, b, g);
 	}
@@ -2212,37 +2013,39 @@ PALETTE_INIT( sbhoei )
 
 static UINT8 dambustr_color1, dambustr_color2, dambustr_priority, dambustr_bank, dambustr_split;
 static UINT8 dambustr_videoram2[0x400];
-static tilemap *dambustr_tilemap2;
-static mame_bitmap *dambustr_background;
+static tilemap* dambustr_tilemap2;
+static mame_bitmap* dambustr_background;
 
-static void dambustr_modify_charcode(UINT16 *code, UINT8 x)
+static void dambustr_modify_charcode(UINT16* code, UINT8 x)
 {
 	if (!dambustr_bank || x == 28) *code |= 0x300;
 	else *code &= 0xff;
 }
 
-static void dambustr_modify_spritecode(UINT8 *ram, int *code, int *flipx, int *flipy, int offs)
+static void dambustr_modify_spritecode(UINT8* ram, int* code, int* flipx, int* flipy, int offs)
 {
 	*code += 0x40;
 }
 
-static void dambustr_draw_bullet(mame_bitmap *bitmap, int offs, int x, int y)
+static void dambustr_draw_bullet(mame_bitmap* bitmap, int offs, int x, int y)
 {
 	int i;
 	if (flipscreen_x) x++;
 	x -= 6;
-	for (i = 0; i < 2; i++)
-	{
+	for (i = 0; i < 2; i++) {
 		int color;
-		if (offs < 16) { color = BULLETS_COLOR_BASE; y--; }
-		else { color = BULLETS_COLOR_BASE + 1; x--; }
+		if (offs < 16) {
+			color = BULLETS_COLOR_BASE; y--;
+		} else {
+			color = BULLETS_COLOR_BASE + 1; x--;
+		}
 		if (x >= Machine->visible_area.min_x && x <= Machine->visible_area.max_x &&
 			y >= Machine->visible_area.min_y && y <= Machine->visible_area.max_y)
 			plot_pixel(bitmap, x, y, Machine->pens[color]);
 	}
 }
 
-static void dambustr_draw_background(mame_bitmap *bitmap)
+static void dambustr_draw_background(mame_bitmap* bitmap)
 {
 	int c1 = BACKGROUND_COLOR_BASE + (flipscreen_x ? dambustr_color2 : dambustr_color1);
 	int c2 = BACKGROUND_COLOR_BASE + (flipscreen_x ? dambustr_color1 : dambustr_color2);
@@ -2250,20 +2053,19 @@ static void dambustr_draw_background(mame_bitmap *bitmap)
 	if (dambustr_split) plot_box(bitmap, 256 - dambustr_split, 0, dambustr_split, 256, Machine->pens[c2]);
 }
 
-PALETTE_INIT( dambustr )
+PALETTE_INIT(dambustr)
 {
 	int i;
 	palette_init_galaxian(colortable, color_prom);
-	for (i = 0; i < 32; i++)
-	{
+	for (i = 0; i < 32; i++) {
 		int data = color_prom[i];
-		int b = 0x21 * BIT(data,0) + 0x47 * BIT(data,1) + 0x97 * BIT(data,2);
-		int r = 0x21 * BIT(data,3) + 0x47 * BIT(data,4) + 0x97 * BIT(data,5);
-		int g = 0x52 * BIT(data,6) + 0xad * BIT(data,7);
+		int b = 0x21 * BIT(data, 0) + 0x47 * BIT(data, 1) + 0x97 * BIT(data, 2);
+		int r = 0x21 * BIT(data, 3) + 0x47 * BIT(data, 4) + 0x97 * BIT(data, 5);
+		int g = 0x52 * BIT(data, 6) + 0xad * BIT(data, 7);
 		palette_set_color(i, r, g, b);
 	}
 	for (i = 0; i < 8; i++)
-		palette_set_color(BACKGROUND_COLOR_BASE + i, BIT(i,0) * 0x47, BIT(i,1) * 0x47, BIT(i,2) * 0x47);
+		palette_set_color(BACKGROUND_COLOR_BASE + i, BIT(i, 0) * 0x47, BIT(i, 1) * 0x47, BIT(i, 2) * 0x47);
 }
 
 static void dambustr_tile_info2(int tile_index)
@@ -2275,7 +2077,7 @@ static void dambustr_tile_info2(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
-VIDEO_START( dambustr )
+VIDEO_START(dambustr)
 {
 	if (video_start_galaxian()) return 1;
 	dambustr_color1 = dambustr_color2 = dambustr_priority = dambustr_bank = dambustr_split = 0;
@@ -2291,7 +2093,7 @@ VIDEO_START( dambustr )
 	return 0;
 }
 
-WRITE8_HANDLER( dambustr_bg_color_w )
+WRITE8_HANDLER(dambustr_bg_color_w)
 {
 	dambustr_color1 = data & 7;
 	dambustr_color2 = (data >> 4) & 7;
@@ -2300,12 +2102,12 @@ WRITE8_HANDLER( dambustr_bg_color_w )
 	tilemap_mark_all_tiles_dirty(bg_tilemap);
 }
 
-WRITE8_HANDLER( dambustr_bg_split_w )
+WRITE8_HANDLER(dambustr_bg_split_w)
 {
 	dambustr_split = data;
 }
 
-VIDEO_UPDATE( dambustr )
+VIDEO_UPDATE(dambustr)
 {
 	int x, y;
 	dambustr_draw_background(bitmap);
@@ -2314,15 +2116,14 @@ VIDEO_UPDATE( dambustr )
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 	draw_bullets_common(bitmap);
 	draw_sprites(bitmap, galaxian_spriteram, galaxian_spriteram_size);
-	if (dambustr_priority)
-	{
+	if (dambustr_priority) {
 		rectangle clip = *cliprect;
-		if (flipscreen_x) { clip.min_x = MAX(clip.min_x, 254 - dambustr_split); clip.max_x = MIN(clip.max_x, dambustr_split); }
-		else clip.max_x = MIN(clip.max_x, 254 - dambustr_split);
+		if (flipscreen_x) {
+			clip.min_x = MAX(clip.min_x, 254 - dambustr_split); clip.max_x = MIN(clip.max_x, dambustr_split);
+		} else clip.max_x = MIN(clip.max_x, 254 - dambustr_split);
 		if (clip.min_x <= clip.max_x) copybitmap(bitmap, dambustr_background, 0, 0, 0, 0, &clip, TRANSPARENCY_NONE, 0);
 		memset(dambustr_videoram2, 0x20, sizeof(dambustr_videoram2));
-		for (x = 0; x < 32; x++)
-		{
+		for (x = 0; x < 32; x++) {
 			tilemap_set_scrolly(dambustr_tilemap2, x, galaxian_attributesram[x * 2]);
 			if ((galaxian_attributesram[x * 2 + 1] & color_mask) > 3)
 				for (y = 0; y < 32; y++) dambustr_videoram2[y * 32 + x] = galaxian_videoram[y * 32 + x];
@@ -2341,12 +2142,12 @@ static void harem_get_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
-static void harem_modify_spritecode(UINT8 *ram, int *code, int *flipx, int *flipy, int offs)
+static void harem_modify_spritecode(UINT8* ram, int* code, int* flipx, int* flipy, int offs)
 {
 	*code |= ((gfxbank[0] & 1) << 7) | 0x40;
 }
 
-VIDEO_START( harem )
+VIDEO_START(harem)
 {
 	if (video_start_galaxian_plain()) return 1;
 	bg_tilemap = tilemap_create(harem_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
@@ -2356,19 +2157,19 @@ VIDEO_START( harem )
 	return 0;
 }
 
-static void sega119_modify_charcode(UINT16 *code, UINT8 x)
+static void sega119_modify_charcode(UINT16* code, UINT8 x)
 {
 	if (gfxbank[0] & 8) *code |= 0x200;
 }
 
-WRITE8_HANDLER( sega119_video_control_w )
+WRITE8_HANDLER(sega119_video_control_w)
 {
 	galaxian_gfxbank_w(0, data);
 	galaxian_flip_screen_x_w(0, data & 1);
 	galaxian_flip_screen_y_w(0, (data >> 1) & 1);
 }
 
-VIDEO_START( sega119 )
+VIDEO_START(sega119)
 {
 	static rectangle clip = { 0, 191, 16, 239 };
 	static rectangle clip_flip = { 64, 255, 16, 239 };
@@ -2382,3 +2183,4 @@ VIDEO_START( sega119 )
 	spritevisibleareaflipx = &clip_flip;
 	return ret;
 }
+

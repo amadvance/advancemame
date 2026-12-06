@@ -8,51 +8,48 @@
 
 extern void zac_tone_w(UINT8 data);
 
-UINT8 *s2636ram;
-static mame_bitmap *spritebitmap;
-static mame_bitmap *collision_frame;
+UINT8* s2636ram;
+static mame_bitmap* spritebitmap;
+static mame_bitmap* collision_frame;
 static int frame_drawn;
 
-static UINT8 dirtychar[256>>3];
+static UINT8 dirtychar[256 >> 3];
 static int CollisionBackground;
 static int CollisionSprite;
 
-static tilemap *bg_tilemap;
-
+static tilemap* bg_tilemap;
 
 /**
  * The S2636 is a standard sprite chip used by several boards
  * Emulation of this chip may be moved into a seperate unit
  * once it's workings are fully understood.
  */
-WRITE8_HANDLER( tinvader_videoram_w )
+WRITE8_HANDLER(tinvader_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( zac_s2636_w )
+WRITE8_HANDLER(zac_s2636_w)
 {
 	if (offset == 0xc7)
 		zac_tone_w(data);
 
-	if (s2636ram[offset] != data)
-    {
+	if (s2636ram[offset] != data) {
 		s2636ram[offset] = data;
-        dirtychar[offset>>3] = 1;
-    }
+		dirtychar[offset >> 3] = 1;
+	}
 }
 
-READ8_HANDLER( zac_s2636_r )
+READ8_HANDLER(zac_s2636_r)
 {
-	if(offset!=0xCB) return s2636ram[offset];
-    else return CollisionSprite;
+	if (offset != 0xCB) return s2636ram[offset];
+	else return CollisionSprite;
 }
 
-READ8_HANDLER( tinvader_port_0_r )
+READ8_HANDLER(tinvader_port_0_r)
 {
 	return input_port_0_r(0) - CollisionBackground;
 }
@@ -60,80 +57,73 @@ READ8_HANDLER( tinvader_port_0_r )
 /**
  * Check for Collision between 2 sprites
  */
-int SpriteCollision(int first,int second)
+int SpriteCollision(int first, int second)
 {
-	int Checksum=0;
-	int x,y;
+	int Checksum = 0;
+	int x, y;
 
-    if((s2636ram[first * 0x10 + 10] < 0xf0) && (s2636ram[second * 0x10 + 10] < 0xf0))
-    {
-    	int fx     = (s2636ram[first * 0x10 + 10] * 4)-22;
-        int fy     = s2636ram[first * 0x10 + 12] + 1;
-		int expand = (first==1) ? 2 : 1;
+	if ((s2636ram[first * 0x10 + 10] < 0xf0) && (s2636ram[second * 0x10 + 10] < 0xf0)) {
+		int fx = (s2636ram[first * 0x10 + 10] * 4) - 22;
+		int fy = s2636ram[first * 0x10 + 12] + 1;
+		int expand = (first == 1) ? 2 : 1;
 
-        /* Draw first sprite */
+		/* Draw first sprite */
 
-	    drawgfx(spritebitmap,Machine->gfx[expand],
-			    first * 2,
-			    0,
-			    0,0,
-			    fx,fy,
-			    0, TRANSPARENCY_NONE, 0);
+		drawgfx(spritebitmap, Machine->gfx[expand],
+			first * 2,
+			0,
+			0, 0,
+			fx, fy,
+			0, TRANSPARENCY_NONE, 0);
 
-        /* Get fingerprint */
+		/* Get fingerprint */
 
-	    for (x = fx; x < fx + Machine->gfx[expand]->width; x++)
-	    {
-		    for (y = fy; y < fy + Machine->gfx[expand]->height; y++)
-            {
-			    if ((x < Machine->visible_area.min_x) ||
-			        (x > Machine->visible_area.max_x) ||
-			        (y < Machine->visible_area.min_y) ||
-			        (y > Machine->visible_area.max_y))
-			    {
-				    continue;
-			    }
+		for (x = fx; x < fx + Machine->gfx[expand]->width; x++) {
+			for (y = fy; y < fy + Machine->gfx[expand]->height; y++) {
+				if ((x < Machine->visible_area.min_x) ||
+					(x > Machine->visible_area.max_x) ||
+					(y < Machine->visible_area.min_y) ||
+					(y > Machine->visible_area.max_y)) {
+					continue;
+				}
 
-        	    Checksum += read_pixel(spritebitmap, x, y);
-            }
-	    }
+				Checksum += read_pixel(spritebitmap, x, y);
+			}
+		}
 
-        /* Blackout second sprite */
+		/* Blackout second sprite */
 
-	    drawgfx(spritebitmap,Machine->gfx[1],
-			    second * 2,
-			    1,
-			    0,0,
-			    (s2636ram[second * 0x10 + 10] * 4)-22, s2636ram[second * 0x10 + 12] + 1,
-			    0, TRANSPARENCY_PEN, 0);
+		drawgfx(spritebitmap, Machine->gfx[1],
+			second * 2,
+			1,
+			0, 0,
+			(s2636ram[second * 0x10 + 10] * 4) - 22, s2636ram[second * 0x10 + 12] + 1,
+			0, TRANSPARENCY_PEN, 0);
 
-        /* Remove fingerprint */
+		/* Remove fingerprint */
 
-	    for (x = fx; x < fx + Machine->gfx[expand]->width; x++)
-	    {
-		    for (y = fy; y < fy + Machine->gfx[expand]->height; y++)
-            {
-			    if ((x < Machine->visible_area.min_x) ||
-			        (x > Machine->visible_area.max_x) ||
-			        (y < Machine->visible_area.min_y) ||
-			        (y > Machine->visible_area.max_y))
-			    {
-				    continue;
-			    }
+		for (x = fx; x < fx + Machine->gfx[expand]->width; x++) {
+			for (y = fy; y < fy + Machine->gfx[expand]->height; y++) {
+				if ((x < Machine->visible_area.min_x) ||
+					(x > Machine->visible_area.max_x) ||
+					(y < Machine->visible_area.min_y) ||
+					(y > Machine->visible_area.max_y)) {
+					continue;
+				}
 
-        	    Checksum -= read_pixel(spritebitmap, x, y);
-            }
-	    }
+				Checksum -= read_pixel(spritebitmap, x, y);
+			}
+		}
 
-        /* Zero bitmap */
+		/* Zero bitmap */
 
-	    drawgfx(spritebitmap,Machine->gfx[expand],
-			    first * 2,
-			    1,
-			    0,0,
-			    fx,fy,
-			    0, TRANSPARENCY_NONE, 0);
-    }
+		drawgfx(spritebitmap, Machine->gfx[expand],
+			first * 2,
+			1,
+			0, 0,
+			fx, fy,
+			0, TRANSPARENCY_NONE, 0);
+	}
 
 	return Checksum;
 }
@@ -145,18 +135,18 @@ static void get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, 0, 0);
 }
 
-VIDEO_START( tinvader )
+VIDEO_START(tinvader)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_OPAQUE, 24, 8, 32, 32);
+			TILEMAP_OPAQUE, 24, 8, 32, 32);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
-	if ((spritebitmap = auto_bitmap_alloc(Machine->drv->screen_width,Machine->drv->screen_height)) == 0)
+	if ((spritebitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0)
 		return 1;
 
-	if ((tmpbitmap = auto_bitmap_alloc(Machine->drv->screen_width,Machine->drv->screen_height)) == 0)
+	if ((tmpbitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0)
 		return 1;
 
 	collision_frame = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
@@ -168,104 +158,97 @@ VIDEO_START( tinvader )
 	return 0;
 }
 
-static void tinvader_draw_sprites( mame_bitmap *bitmap )
+static void tinvader_draw_sprites(mame_bitmap* bitmap)
 {
 	int offs, i;
 
-    /* There seems to be a strange setup with this board, in that it */
-    /* appears that the S2636 runs from a different clock than the */
-    /* background generator, When the program maps sprite position to */
-    /* character position it only has 6 pixels of sprite for 8 pixels */
-    /* of character. */
-    /* n.b. The original has several graphic glitches as well, so it */
-    /* does not seem to be a fault of the emulation! */
+	/* There seems to be a strange setup with this board, in that it */
+	/* appears that the S2636 runs from a different clock than the */
+	/* background generator, When the program maps sprite position to */
+	/* character position it only has 6 pixels of sprite for 8 pixels */
+	/* of character. */
+	/* n.b. The original has several graphic glitches as well, so it */
+	/* does not seem to be a fault of the emulation! */
 
-    CollisionBackground = 0;	/* Read from 0x1e80 bit 7 */
+	CollisionBackground = 0; /* Read from 0x1e80 bit 7 */
 
 	/* for collision detection checking */
-	copybitmap(tmpbitmap,bitmap,0,0,0,0,&Machine->visible_area,TRANSPARENCY_NONE,0);
+	copybitmap(tmpbitmap, bitmap, 0, 0, 0, 0, &Machine->visible_area, TRANSPARENCY_NONE, 0);
 
-    for(i=0;i<4;++i)
-    {
+	for (i = 0; i < 4; ++i) {
 		int spriteno = i ? (1 << i) : 0;
 		offs = spriteno << 3;
-		if(s2636ram[offs+10]<0xF0)
-		{
-			int expand   = ((s2636ram[0xc0] & (1 << (i * 2)))!=0) ? 2 : 1;
-            int bx       = (s2636ram[offs+10] * 4) - 22;
-            int by       = s2636ram[offs+12] + 1;
-            int x,y;
+		if (s2636ram[offs + 10] < 0xF0) {
+			int expand = ((s2636ram[0xc0] & (1 << (i * 2))) != 0) ? 2 : 1;
+			int bx = (s2636ram[offs + 10] * 4) - 22;
+			int by = s2636ram[offs + 12] + 1;
+			int x, y;
 
-            if(dirtychar[spriteno])
-            {
-            	/* 16x8 version */
-	   			decodechar(Machine->gfx[1],spriteno,s2636ram,Machine->drv->gfxdecodeinfo[1].gfxlayout);
+			if (dirtychar[spriteno]) {
+				/* 16x8 version */
+				decodechar(Machine->gfx[1], spriteno, s2636ram, Machine->drv->gfxdecodeinfo[1].gfxlayout);
 
-                /* 16x16 version */
-   				decodechar(Machine->gfx[2],spriteno,s2636ram,Machine->drv->gfxdecodeinfo[2].gfxlayout);
+				/* 16x16 version */
+				decodechar(Machine->gfx[2], spriteno, s2636ram, Machine->drv->gfxdecodeinfo[2].gfxlayout);
 
-                dirtychar[spriteno] = 0;
-            }
+				dirtychar[spriteno] = 0;
+			}
 
-            /* Sprite->Background collision detection */
-			drawgfx(bitmap,Machine->gfx[expand],
-				    spriteno,
-					1,
-				    0,0,
-				    bx,by,
-				    0, TRANSPARENCY_PEN, 0);
+			/* Sprite->Background collision detection */
+			drawgfx(bitmap, Machine->gfx[expand],
+				spriteno,
+				1,
+				0, 0,
+				bx, by,
+				0, TRANSPARENCY_PEN, 0);
 
-	        for (x = bx; x < bx + Machine->gfx[expand]->width; x++)
-	        {
-		        for (y = by; y < by + Machine->gfx[expand]->height; y++)
-                {
-			        if ((x < Machine->visible_area.min_x) ||
-			            (x > Machine->visible_area.max_x) ||
-			            (y < Machine->visible_area.min_y) ||
-			            (y > Machine->visible_area.max_y))
-			        {
-				        continue;
-			        }
+			for (x = bx; x < bx + Machine->gfx[expand]->width; x++) {
+				for (y = by; y < by + Machine->gfx[expand]->height; y++) {
+					if ((x < Machine->visible_area.min_x) ||
+						(x > Machine->visible_area.max_x) ||
+						(y < Machine->visible_area.min_y) ||
+						(y > Machine->visible_area.max_y)) {
+						continue;
+					}
 
-        	        if (read_pixel(bitmap, x, y) != read_pixel(tmpbitmap, x, y))
-        	        {
-                    	CollisionBackground = 0x80;
-				        break;
-			        }
-                }
-	        }
+					if (read_pixel(bitmap, x, y) != read_pixel(tmpbitmap, x, y)) {
+						CollisionBackground = 0x80;
+						break;
+					}
+				}
+			}
 
-			drawgfx(bitmap,Machine->gfx[expand],
-				    spriteno,
-					0,
-				    0,0,
-				    bx,by,
-				    0, TRANSPARENCY_PEN, 0);
-        }
-    }
+			drawgfx(bitmap, Machine->gfx[expand],
+				spriteno,
+				0,
+				0, 0,
+				bx, by,
+				0, TRANSPARENCY_PEN, 0);
+		}
+	}
 
-    /* Sprite->Sprite collision detection */
-    CollisionSprite = 0;
-    if(SpriteCollision(0,2)) CollisionSprite |= 0x10;
-    if(SpriteCollision(0,4)) CollisionSprite |= 0x08;
-    if(SpriteCollision(1,2)) CollisionSprite |= 0x04;
-    if(SpriteCollision(1,4)) CollisionSprite |= 0x02;
+	/* Sprite->Sprite collision detection */
+	CollisionSprite = 0;
+	if (SpriteCollision(0, 2)) CollisionSprite |= 0x10;
+	if (SpriteCollision(0, 4)) CollisionSprite |= 0x08;
+	if (SpriteCollision(1, 2)) CollisionSprite |= 0x04;
+	if (SpriteCollision(1, 4)) CollisionSprite |= 0x02;
 }
 
-VIDEO_UPDATE( tinvader )
+VIDEO_UPDATE(tinvader)
 {
 	tilemap_draw(bitmap, &Machine->visible_area, bg_tilemap, 0, 0);
 	tinvader_draw_sprites(bitmap);
 	frame_drawn = 1;
 }
 
-VIDEO_EOF( tinvader )
+VIDEO_EOF(tinvader)
 {
 	/* Collision latches must advance even when the output frame is skipped. */
-	if (!frame_drawn)
-	{
+	if (!frame_drawn) {
 		tilemap_draw(collision_frame, &Machine->visible_area, bg_tilemap, 0, 0);
 		tinvader_draw_sprites(collision_frame);
 	}
 	frame_drawn = 0;
 }
+

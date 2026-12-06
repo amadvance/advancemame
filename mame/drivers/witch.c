@@ -242,102 +242,98 @@
 
 #define UNBANKED_SIZE 0x800
 
-static tilemap *gfx0_tilemap;
-static tilemap *gfx1_tilemap;
+static tilemap* gfx0_tilemap;
+static tilemap* gfx1_tilemap;
 
-static UINT8 *gfx0_cram;
-static UINT8 *gfx0_vram;
+static UINT8* gfx0_cram;
+static UINT8* gfx0_vram;
 
-static UINT8 *gfx1_cram;
-static UINT8 *gfx1_vram;
+static UINT8* gfx1_cram;
+static UINT8* gfx1_vram;
 
-static UINT8 *sprite_ram;
+static UINT8* sprite_ram;
 
-static int scrollx=0;
-static int scrolly=0;
+static int scrollx = 0;
+static int scrolly = 0;
 
-static UINT8 reg_a002=0;
-static int bank=-1;
+static UINT8 reg_a002 = 0;
+static int bank = -1;
 
 static void get_gfx0_tile_info(int tile_index)
 {
-	int code  = gfx0_vram[tile_index];
+	int code = gfx0_vram[tile_index];
 	int color = gfx0_cram[tile_index];
 
 	SET_TILE_INFO(
-			1,
-			code | ((color & 0xe0) << 3), /* tiles beyond 0x7ff only for sprites? */
-			(color>>0) & 0x0f,
-			0);
+		1,
+		code | ((color & 0xe0) << 3), /* tiles beyond 0x7ff only for sprites? */
+		(color >> 0) & 0x0f,
+		0);
 }
 
 static void get_gfx1_tile_info(int tile_index)
 {
-	int code  = gfx1_vram[tile_index];
+	int code = gfx1_vram[tile_index];
 	int color = gfx1_cram[tile_index];
 
 	SET_TILE_INFO(
-			0,
-			code | ((color & 0xf0) << 4),
-			(color>>0) & 0x0f,
-			0);
+		0,
+		code | ((color & 0xf0) << 4),
+		(color >> 0) & 0x0f,
+		0);
 }
 
-static WRITE8_HANDLER( gfx0_vram_w )
+static WRITE8_HANDLER(gfx0_vram_w)
 {
-	if(gfx0_vram[offset] != data)
-	{
+	if (gfx0_vram[offset] != data) {
 		gfx0_vram[offset] = data;
-		tilemap_mark_tile_dirty(gfx0_tilemap,offset);
+		tilemap_mark_tile_dirty(gfx0_tilemap, offset);
 	}
 }
 
-static WRITE8_HANDLER( gfx0_cram_w )
+static WRITE8_HANDLER(gfx0_cram_w)
 {
-	if(gfx0_cram[offset] != data)
-	{
+	if (gfx0_cram[offset] != data) {
 		gfx0_cram[offset] = data;
-		tilemap_mark_tile_dirty(gfx0_tilemap,offset);
+		tilemap_mark_tile_dirty(gfx0_tilemap, offset);
 	}
 }
-static READ8_HANDLER( gfx0_vram_r )
+static READ8_HANDLER(gfx0_vram_r)
 {
 	return gfx0_vram[offset];
 }
 
-static READ8_HANDLER( gfx0_cram_r )
+static READ8_HANDLER(gfx0_cram_r)
 {
 	return gfx0_cram[offset];
 }
 
-#define FIX_OFFSET() do { offset=(offset+scrolly/8*32)&0x3ff; } while(0)
+#define FIX_OFFSET() do { offset = (offset + scrolly / 8 * 32) & 0x3ff; } while (0)
 
-static WRITE8_HANDLER( gfx1_vram_w )
+static WRITE8_HANDLER(gfx1_vram_w)
 {
 	FIX_OFFSET();
-	if(gfx1_vram[offset] != data)
-	{
+	if (gfx1_vram[offset] != data) {
 		gfx1_vram[offset] = data;
-		tilemap_mark_tile_dirty(gfx1_tilemap,offset);
+		tilemap_mark_tile_dirty(gfx1_tilemap, offset);
 	}
 }
 
-static WRITE8_HANDLER( gfx1_cram_w )
+static WRITE8_HANDLER(gfx1_cram_w)
 {
 	FIX_OFFSET();
-	if(gfx1_cram[offset] != data)
-	{
+	if (gfx1_cram[offset] != data) {
 		gfx1_cram[offset] = data;
-		tilemap_mark_tile_dirty(gfx1_tilemap,offset);
+		tilemap_mark_tile_dirty(gfx1_tilemap, offset);
 	}
 }
-static READ8_HANDLER( gfx1_vram_r )
+static READ8_HANDLER(gfx1_vram_r)
 {
 	FIX_OFFSET();
 	return gfx1_vram[offset];
 }
 
-static READ8_HANDLER( gfx1_cram_r )
+static READ8_HANDLER(gfx1_cram_r)
 {
 	FIX_OFFSET();
 	return gfx1_cram[offset];
@@ -346,80 +342,74 @@ static READ8_HANDLER( gfx1_cram_r )
 static READ8_HANDLER(read_a00x)
 {
 
-	switch(offset)
-	{
-		case 0x02:
-	    return reg_a002;
-		case 0x04:
-			return readinputportbytag("A004");
-	  case 0x05:
-	    return readinputportbytag("A005");
-		case 0x0c:
-			return input_port_0_r(0); /* stats / reset */
-		case 0x0e:
-			return readinputportbytag("A00E"); /* coin/reset */
+	switch (offset) {
+	case 0x02 :
+		return reg_a002;
+	case 0x04 :
+		return readinputportbytag("A004");
+	case 0x05 :
+		return readinputportbytag("A005");
+	case 0x0c :
+		return input_port_0_r(0); /* stats / reset */
+	case 0x0e :
+		return readinputportbytag("A00E"); /* coin/reset */
 	}
 
+	if (offset == 0x00) { /* muxed with A002? */
+		switch (reg_a002 & 0x3f) {
+		case 0x3b :
+			return input_port_2_r(0); /* bet10 / pay out */
+		case 0x3e :
+			return input_port_3_r(0); /* TODO : trace f564 */
+		case 0x3d :
+			return input_port_4_r(0);
+		default :
+			logerror("A000 read with mux=0x%02x\n", reg_a002 & 0x3f);
+		}
+	}
 
-  if(offset==0x00) /* muxed with A002? */
-  {
-    switch(reg_a002&0x3f) {
-      case 0x3b:
-        return input_port_2_r(0); /* bet10 / pay out */
-      case 0x3e:
-        return input_port_3_r(0); /* TODO : trace f564 */
-      case 0x3d:
-      	return input_port_4_r(0);
-      default:
-        logerror("A000 read with mux=0x%02x\n",reg_a002&0x3f);
-    }
-  }
-
-  return 0xff;
+	return 0xff;
 }
 
 static WRITE8_HANDLER(write_a00x)
 {
-  switch(offset)
-  {
-		case 0x02: /* A002 bit 7&6 = bank ???? */
-		{
-			int newbank;
+	switch (offset) {
+	case 0x02 : /* A002 bit 7&6 = bank ???? */
+	{
+		int newbank;
 
-		  reg_a002=data;
+		reg_a002 = data;
 
-		  newbank=(data>>6)&3;
-		  newbank=((newbank<<1)|(newbank>>1))&0x3;
+		newbank = (data >> 6) & 3;
+		newbank = ((newbank << 1) | (newbank >> 1)) & 0x3;
 
-	    if(newbank!=bank)
-	    {
-	      UINT8 *ROM = memory_region(REGION_CPU1);
-	      bank=newbank;
-		    ROM = &ROM[0x8000 * newbank + UNBANKED_SIZE];
-		    memory_set_bankptr(1,ROM);
+		if (newbank != bank) {
+			UINT8* ROM = memory_region(REGION_CPU1);
+			bank = newbank;
+			ROM = &ROM[0x8000 * newbank + UNBANKED_SIZE];
+			memory_set_bankptr(1, ROM);
 
-	     }
-	     return;
-	     break;
 		}
-		case 0x06:
-			break;
+		return;
+		break;
+	}
+	case 0x06 :
+		break;
 
-    case 0x08: /* A008 */
-    	cpunum_set_input_line(cpu_getactivecpu(),0,CLEAR_LINE);
-      break;
+	case 0x08 : /* A008 */
+		cpunum_set_input_line(cpu_getactivecpu(), 0, CLEAR_LINE);
+		break;
 
-    default:
-			break;
-  }
+	default :
+		break;
+	}
 }
 
 static READ8_HANDLER(read_700x)
 {
-	switch(offset)
-	{
-		case 0xd: /* 0x700d : CPU2 waiting loop on bit1 @ 0x023B */
-			return 0xfd;
+	switch (offset) {
+	case 0xd : /* 0x700d : CPU2 waiting loop on bit1 @ 0x023B */
+		return 0xfd;
 	}
 	return offset; /* needs differents values */
 }
@@ -428,25 +418,32 @@ static READ8_HANDLER(read_700x)
  * Status from ES8712?
  * BIT1 is zero when no sample is playing?
  */
-static READ8_HANDLER(read_8010) {	return 0x00; }
+static READ8_HANDLER(read_8010)
+{
+	return 0x00;
+}
 
 static WRITE8_HANDLER(xscroll_w)
 {
-	if(scrollx!=data)
-	{
+	if (scrollx != data) {
 	}
-	scrollx=data;
+	scrollx = data;
 }
 static WRITE8_HANDLER(yscroll_w)
 {
-	if(scrolly!=data)
-	{
+	if (scrolly != data) {
 	}
-	scrolly=data;
+	scrolly = data;
 }
 
-static READ8_HANDLER(portA_r) {	return readinputportbytag("YM_PortA"); }
-static READ8_HANDLER(portB_r) {	return readinputportbytag("YM_PortB");}
+static READ8_HANDLER(portA_r)
+{
+	return readinputportbytag("YM_PortA");
+}
+static READ8_HANDLER(portB_r)
+{
+	return readinputportbytag("YM_PortB");
+}
 
 static struct YM2203interface ym2203_interface_0 =
 {
@@ -464,8 +461,8 @@ static struct YM2203interface ym2203_interface_1 =
 	yscroll_w
 };
 
-static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, UNBANKED_SIZE-1) AM_READ(MRA8_ROM)
+static ADDRESS_MAP_START(readmem, ADDRESS_SPACE_PROGRAM, 8)
+	AM_RANGE(0x0000, UNBANKED_SIZE - 1) AM_READ(MRA8_ROM)
 	AM_RANGE(UNBANKED_SIZE, 0x7fff) AM_READ(MRA8_BANK1)
 
 	AM_RANGE(0x8000, 0x8000) AM_READ(YM2203_status_port_0_r)
@@ -496,7 +493,7 @@ static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf180, 0xffff) AM_READ(MRA8_RAM) AM_SHARE(2)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(writemem, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM)
 
 	AM_RANGE(0x8000, 0x8000) AM_WRITE(YM2203_control_port_0_w)
@@ -527,7 +524,7 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf180, 0xffff) AM_WRITE(MWA8_RAM) AM_SHARE(2)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( cpu2_readmem, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(cpu2_readmem, ADDRESS_SPACE_PROGRAM, 8)
 
 	AM_RANGE(0x0000, 0x6fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x7000, 0x700f) AM_READ(read_700x)
@@ -539,12 +536,12 @@ static ADDRESS_MAP_START( cpu2_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 
 	AM_RANGE(0xa000, 0xa00f) AM_READ(read_a00x)
 
-  AM_RANGE(0xf000, 0xf0ff) AM_READ(MRA8_RAM) AM_SHARE(1)
+	AM_RANGE(0xf000, 0xf0ff) AM_READ(MRA8_RAM) AM_SHARE(1)
 	AM_RANGE(0xf180, 0xffff) AM_READ(MRA8_RAM) AM_SHARE(2)
 
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( cpu2_writemem, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(cpu2_writemem, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM)
 
 	AM_RANGE(0x8000, 0x8000) AM_WRITE(YM2203_control_port_0_w)
@@ -559,203 +556,200 @@ static ADDRESS_MAP_START( cpu2_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf180, 0xffff) AM_WRITE(MWA8_RAM) AM_SHARE(2)
 ADDRESS_MAP_END
 
+INPUT_PORTS_START(witch)
+	PORT_START /* DSW */
+	PORT_DIPNAME(0x01, 0x01, "A0")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x01, "1")
+	PORT_DIPNAME(0x02, 0x02, "A1")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x02, "1")
+	PORT_DIPNAME(0x04, 0x04, "A2")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x04, "1")
+	PORT_DIPNAME(0x08, 0x08, "RESET NVRAM")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x08, "1")
+	PORT_DIPNAME(0x10, 0x10, "A4")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x10, "1")
+	PORT_DIPNAME(0x20, 0x20, "STATS")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x20, "1")
+	PORT_DIPNAME(0x40, 0x40, "A6")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x40, "1")
+	PORT_DIPNAME(0x80, 0x80, "A7")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x80, "1")
 
-INPUT_PORTS_START( witch )
-	PORT_START	/* DSW */
-	PORT_DIPNAME( 0x01, 0x01, "A0" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x01, "1" )
-	PORT_DIPNAME( 0x02, 0x02, "A1" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x02, "1" )
-	PORT_DIPNAME( 0x04, 0x04, "A2" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x04, "1" )
-	PORT_DIPNAME( 0x08, 0x08, "RESET NVRAM" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x08, "1" )
-	PORT_DIPNAME( 0x10, 0x10, "A4" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x10, "1" )
-	PORT_DIPNAME( 0x20, 0x20, "STATS" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x20, "1" )
-	PORT_DIPNAME( 0x40, 0x40, "A6" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x40, "1" )
-	PORT_DIPNAME( 0x80, 0x80, "A7" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x80, "1" )
+	PORT_START_TAG("A00E") /* DSW */
+	PORT_DIPNAME(0x01, 0x01, "KEY IN")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x01, "1")
+	PORT_DIPNAME(0x02, 0x02, "COIN IN1")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x02, "1")
+	PORT_DIPNAME(0x04, 0x04, "RESET (ONLY IN GAME)")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x04, "1")
+	PORT_DIPNAME(0x08, 0x08, "COIN IN2")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x08, "1")
+	PORT_DIPNAME(0x10, 0x10, "E4")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x10, "1")
+	PORT_DIPNAME(0x20, 0x20, "E5")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x20, "1")
+	PORT_DIPNAME(0x40, 0x40, "E6")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x40, "1")
+	PORT_DIPNAME(0x80, 0x80, "E7")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x80, "1")
 
-	PORT_START_TAG("A00E")	/* DSW */
-	PORT_DIPNAME( 0x01, 0x01, "KEY IN" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x01, "1" )
-	PORT_DIPNAME( 0x02, 0x02, "COIN IN1" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x02, "1" )
-	PORT_DIPNAME( 0x04, 0x04, "RESET (ONLY IN GAME)" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x04, "1" )
-	PORT_DIPNAME( 0x08, 0x08, "COIN IN2" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x08, "1" )
-	PORT_DIPNAME( 0x10, 0x10, "E4" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x10, "1" )
-	PORT_DIPNAME( 0x20, 0x20, "E5" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x20, "1" )
-	PORT_DIPNAME( 0x40, 0x40, "E6" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x40, "1" )
-	PORT_DIPNAME( 0x80, 0x80, "E7" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x80, "1" )
+	PORT_START /* DSW */
+	PORT_DIPNAME(0x01, 0x01, DEF_STR( Unknown ))
+	PORT_DIPSETTING(0x00, DEF_STR(Off))
+	PORT_DIPSETTING(0x01, DEF_STR(On))
+	PORT_DIPNAME(0x02, 0x02, "41")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x02, "1")
+	PORT_DIPNAME(0x04, 0x04, "42")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x04, "1")
+	PORT_DIPNAME(0x08, 0x08, "43")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x08, "1")
+	PORT_DIPNAME(0x10, 0x10, "44")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x10, "1")
+	PORT_DIPNAME(0x20, 0x20, "45")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x20, "1")
+	PORT_DIPNAME(0x40, 0x40, "46")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x40, "1")
+	PORT_DIPNAME(0x80, 0x80, "47")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x80, "1")
 
+	PORT_START /* DSW */
+	PORT_DIPNAME(0x01, 0x01, "50")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x01, "1")
+	PORT_DIPNAME(0x02, 0x02, "51")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x02, "1")
+	PORT_DIPNAME(0x04, 0x04, "52")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x04, "1")
+	PORT_DIPNAME(0x08, 0x08, "53")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x08, "1")
+	PORT_DIPNAME(0x10, 0x10, "54")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x10, "1")
+	PORT_DIPNAME(0x20, 0x20, "START")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x20, "1")
+	PORT_DIPNAME(0x40, 0x40, "BET10")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x40, "1")
+	PORT_DIPNAME(0x80, 0x80, "57")
+	PORT_DIPSETTING(0x00, "0")
+	PORT_DIPSETTING(0x80, "1")
 
-	PORT_START	/* DSW */
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unknown ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x01, DEF_STR( On ) )
-	PORT_DIPNAME( 0x02, 0x02, "41" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x02, "1" )
-	PORT_DIPNAME( 0x04, 0x04, "42" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x04, "1" )
-	PORT_DIPNAME( 0x08, 0x08, "43" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x08, "1" )
-	PORT_DIPNAME( 0x10, 0x10, "44" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x10, "1" )
-	PORT_DIPNAME( 0x20, 0x20, "45" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x20, "1" )
-	PORT_DIPNAME( 0x40, 0x40, "46" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x40, "1" )
-	PORT_DIPNAME( 0x80, 0x80, "47" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x80, "1" )
+	PORT_START_TAG("A005") /* DSW */
+	PORT_DIPNAME(0x07, 0x07, "PAY OUT")
+	PORT_DIPSETTING(0x07, "60")
+	PORT_DIPSETTING(0x06, "65")
+	PORT_DIPSETTING(0x05, "70")
+	PORT_DIPSETTING(0x04, "75")
+	PORT_DIPSETTING(0x03, "80")
+	PORT_DIPSETTING(0x02, "85")
+	PORT_DIPSETTING(0x01, "90")
+	PORT_DIPSETTING(0x00, "95")
+	PORT_DIPNAME(0x18, 0x00, "MAX BET")
+	PORT_DIPSETTING(0x18, "20")
+	PORT_DIPSETTING(0x10, "30")
+	PORT_DIPSETTING(0x08, "40")
+	PORT_DIPSETTING(0x00, "60")
+	PORT_DIPNAME(0xe0, 0xe0, "KEY IN")
+	PORT_DIPSETTING(0xE0, "1-10")
+	PORT_DIPSETTING(0xC0, "1-20")
+	PORT_DIPSETTING(0xA0, "1-40")
+	PORT_DIPSETTING(0x80, "1-50")
+	PORT_DIPSETTING(0x60, "1-100")
+	PORT_DIPSETTING(0x40, "1-200")
+	PORT_DIPSETTING(0x20, "1-250")
+	PORT_DIPSETTING(0x00, "1-500")
 
+	PORT_START_TAG("A004") /* DSW */
+	PORT_DIPNAME(0x01, 0x00, "DOUBLE UP")
+	PORT_DIPSETTING(0x01, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0xf0, 0xf0, "COIN IN1")
+	PORT_DIPSETTING(0xf0, "1-1")
+	PORT_DIPSETTING(0xe0, "1-2")
+	PORT_DIPSETTING(0xd0, "1-3")
+	PORT_DIPSETTING(0xc0, "1-4")
+	PORT_DIPSETTING(0xb0, "1-5")
+	PORT_DIPSETTING(0xa0, "1-6")
+	PORT_DIPSETTING(0x90, "1-7")
+	PORT_DIPSETTING(0x80, "1-8")
+	PORT_DIPSETTING(0x70, "1-9")
+	PORT_DIPSETTING(0x60, "1-10")
+	PORT_DIPSETTING(0x50, "1-15")
+	PORT_DIPSETTING(0x40, "1-20")
+	PORT_DIPSETTING(0x30, "1-25")
+	PORT_DIPSETTING(0x20, "1-30")
+	PORT_DIPSETTING(0x10, "1-40")
+	PORT_DIPSETTING(0x00, "1-50")
 
-	PORT_START	/* DSW */
-	PORT_DIPNAME( 0x01, 0x01, "50" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x01, "1" )
-	PORT_DIPNAME( 0x02, 0x02, "51" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x02, "1" )
-	PORT_DIPNAME( 0x04, 0x04, "52" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x04, "1" )
-	PORT_DIPNAME( 0x08, 0x08, "53" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x08, "1" )
-	PORT_DIPNAME( 0x10, 0x10, "54" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x10, "1" )
-	PORT_DIPNAME( 0x20, 0x20, "START" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x20, "1" )
-	PORT_DIPNAME( 0x40, 0x40, "BET10" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x40, "1" )
-	PORT_DIPNAME( 0x80, 0x80, "57" )
-	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPSETTING(    0x80, "1" )
+	PORT_START_TAG("YM_PortA") /* DSW */
+	PORT_DIPNAME(0x0f, 0x0f, "COIN IN2")
+	PORT_DIPSETTING(0x0f, "1-1")
+	PORT_DIPSETTING(0x0e, "1-2")
+	PORT_DIPSETTING(0x0d, "1-3")
+	PORT_DIPSETTING(0x0c, "1-4")
+	PORT_DIPSETTING(0x0b, "1-5")
+	PORT_DIPSETTING(0x0a, "1-6")
+	PORT_DIPSETTING(0x09, "1-7")
+	PORT_DIPSETTING(0x08, "1-8")
+	PORT_DIPSETTING(0x07, "1-9")
+	PORT_DIPSETTING(0x06, "1-10")
+	PORT_DIPSETTING(0x05, "2-1")
+	PORT_DIPSETTING(0x04, "3-1")
+	PORT_DIPSETTING(0x03, "4-1")
+	PORT_DIPSETTING(0x02, "5-1")
+	PORT_DIPSETTING(0x01, "6-1")
+	PORT_DIPSETTING(0x00, "10-1")
+	PORT_DIPNAME(0x10, 0x00, "PAYOUT SWITCH")
+	PORT_DIPSETTING(0x10, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x60, 0x00, "TIME")
+	PORT_DIPSETTING(0x60, "40")
+	PORT_DIPSETTING(0x40, "45")
+	PORT_DIPSETTING(0x20, "50")
+	PORT_DIPSETTING(0x00, "55")
+	PORT_DIPNAME(0x80, 0x00, "DEMO SOUND")
+	PORT_DIPSETTING(0x80, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
 
-	PORT_START_TAG("A005")	/* DSW */
-		PORT_DIPNAME( 0x07, 0x07, "PAY OUT" )
-			PORT_DIPSETTING(    0x07, "60" )
-			PORT_DIPSETTING(    0x06, "65" )
-			PORT_DIPSETTING(    0x05, "70" )
-			PORT_DIPSETTING(    0x04, "75" )
-			PORT_DIPSETTING(    0x03, "80" )
-			PORT_DIPSETTING(    0x02, "85" )
-			PORT_DIPSETTING(    0x01, "90" )
-			PORT_DIPSETTING(    0x00, "95" )
-		PORT_DIPNAME( 0x18, 0x00, "MAX BET" )
-			PORT_DIPSETTING(    0x18, "20" )
-			PORT_DIPSETTING(    0x10, "30" )
-			PORT_DIPSETTING(    0x08, "40" )
-			PORT_DIPSETTING(    0x00, "60" )
-		PORT_DIPNAME( 0xe0, 0xe0, "KEY IN" )
-			PORT_DIPSETTING(    0xE0, "1-10"  )
-			PORT_DIPSETTING(    0xC0, "1-20"  )
-			PORT_DIPSETTING(    0xA0, "1-40"  )
-			PORT_DIPSETTING(    0x80, "1-50"  )
-			PORT_DIPSETTING(    0x60, "1-100" )
-			PORT_DIPSETTING(    0x40, "1-200" )
-			PORT_DIPSETTING(    0x20, "1-250" )
-			PORT_DIPSETTING(    0x00, "1-500" )
-
-	PORT_START_TAG("A004")	/* DSW */
-		PORT_DIPNAME( 0x01, 0x00, "DOUBLE UP" )
-			PORT_DIPSETTING(    0x01, DEF_STR( Off  ) )
-			PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-		PORT_DIPNAME( 0xf0, 0xf0, "COIN IN1" )
-			PORT_DIPSETTING(    0xf0, "1-1" )
-			PORT_DIPSETTING(    0xe0, "1-2" )
-			PORT_DIPSETTING(    0xd0, "1-3" )
-			PORT_DIPSETTING(    0xc0, "1-4" )
-			PORT_DIPSETTING(    0xb0, "1-5" )
-			PORT_DIPSETTING(    0xa0, "1-6" )
-			PORT_DIPSETTING(    0x90, "1-7" )
-			PORT_DIPSETTING(    0x80, "1-8" )
-			PORT_DIPSETTING(    0x70, "1-9" )
-			PORT_DIPSETTING(    0x60, "1-10" )
-			PORT_DIPSETTING(    0x50, "1-15" )
-			PORT_DIPSETTING(    0x40, "1-20" )
-			PORT_DIPSETTING(    0x30, "1-25" )
-			PORT_DIPSETTING(    0x20, "1-30" )
-			PORT_DIPSETTING(    0x10, "1-40" )
-			PORT_DIPSETTING(    0x00, "1-50" )
-
-	PORT_START_TAG("YM_PortA")	/* DSW */
-		PORT_DIPNAME( 0x0f, 0x0f, "COIN IN2" )
-			PORT_DIPSETTING(    0x0f, "1-1" )
-			PORT_DIPSETTING(    0x0e, "1-2" )
-			PORT_DIPSETTING(    0x0d, "1-3" )
-			PORT_DIPSETTING(    0x0c, "1-4" )
-			PORT_DIPSETTING(    0x0b, "1-5" )
-			PORT_DIPSETTING(    0x0a, "1-6" )
-			PORT_DIPSETTING(    0x09, "1-7" )
-			PORT_DIPSETTING(    0x08, "1-8" )
-			PORT_DIPSETTING(    0x07, "1-9" )
-			PORT_DIPSETTING(    0x06, "1-10" )
-			PORT_DIPSETTING(    0x05, "2-1" )
-			PORT_DIPSETTING(    0x04, "3-1" )
-			PORT_DIPSETTING(    0x03, "4-1" )
-			PORT_DIPSETTING(    0x02, "5-1" )
-			PORT_DIPSETTING(    0x01, "6-1" )
-			PORT_DIPSETTING(    0x00, "10-1" )
-		PORT_DIPNAME( 0x10, 0x00, "PAYOUT SWITCH" )
-			PORT_DIPSETTING(    0x10, DEF_STR( Off  ) )
-			PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-		PORT_DIPNAME( 0x60, 0x00, "TIME" )
-			PORT_DIPSETTING(    0x60, "40" )
-			PORT_DIPSETTING(    0x40, "45" )
-			PORT_DIPSETTING(    0x20, "50" )
-			PORT_DIPSETTING(    0x00, "55" )
-		PORT_DIPNAME( 0x80, 0x00, "DEMO SOUND" )
-			PORT_DIPSETTING(    0x80, DEF_STR( Off  ) )
-			PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-
-	PORT_START_TAG("YM_PortB")	/* DSW */
-		PORT_DIPNAME( 0x01, 0x01, "AUTO BET" )
-			PORT_DIPSETTING(    0x01, DEF_STR( Off  ) )
-			PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-		PORT_DIPNAME( 0x06, 0x06, "GAME LIMIT" )
-			PORT_DIPSETTING(    0x06, "500" )
-			PORT_DIPSETTING(    0x04, "1000" )
-			PORT_DIPSETTING(    0x02, "5000" )
-			PORT_DIPSETTING(    0x00, "990000" )
-		PORT_DIPNAME( 0x08, 0x08, "HOPPER" )
-			PORT_DIPSETTING(    0x08, DEF_STR(Low) )
-			PORT_DIPSETTING(    0x00, DEF_STR(High) )
+	PORT_START_TAG("YM_PortB") /* DSW */
+	PORT_DIPNAME(0x01, 0x01, "AUTO BET")
+	PORT_DIPSETTING(0x01, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x06, 0x06, "GAME LIMIT")
+	PORT_DIPSETTING(0x06, "500")
+	PORT_DIPSETTING(0x04, "1000")
+	PORT_DIPSETTING(0x02, "5000")
+	PORT_DIPSETTING(0x00, "990000")
+	PORT_DIPNAME(0x08, 0x08, "HOPPER")
+	PORT_DIPSETTING(0x08, DEF_STR(Low))
+	PORT_DIPSETTING(0x00, DEF_STR(High))
 
 INPUT_PORTS_END
 
@@ -764,16 +758,15 @@ struct ES8712interface es8712_interface =
 	REGION_SOUND1
 };
 
-
 static const gfx_layout tiles8x8_layout =
 {
-	8,8,
-	RGN_FRAC(1,2),
+	8, 8,
+	RGN_FRAC(1, 2),
 	4,
-	{ 0, 1, 2,3 },
-	{ 0, 4, RGN_FRAC(1,2)+0, RGN_FRAC(1,2)+4, 8, 12, RGN_FRAC(1,2)+8, RGN_FRAC(1,2)+12},
-	{ 0*16, 1*16, 2*16, 3*16, 4*16, 5*16, 6*16, 7*16 },
-	16*8
+	{ 0, 1, 2, 3 },
+	{ 0, 4, RGN_FRAC(1, 2) + 0, RGN_FRAC(1, 2) + 4, 8, 12, RGN_FRAC(1, 2) + 8, RGN_FRAC(1, 2) + 12 },
+	{ 0 * 16, 1 * 16, 2 * 16, 3 * 16, 4 * 16, 5 * 16, 6 * 16, 7 * 16 },
+	16 * 8
 };
 
 static const gfx_decode gfxdecodeinfo[] =
@@ -785,65 +778,65 @@ static const gfx_decode gfxdecodeinfo[] =
 
 VIDEO_START(witch)
 {
-	gfx0_tilemap = tilemap_create(get_gfx0_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,32,32);
-	gfx1_tilemap = tilemap_create(get_gfx1_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,8,8,32,32);
+	gfx0_tilemap = tilemap_create(get_gfx0_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
+	gfx1_tilemap = tilemap_create(get_gfx1_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
 
-	if(!gfx0_tilemap||!gfx1_tilemap)
+	if (!gfx0_tilemap || !gfx1_tilemap)
 		return 1;
 
-	tilemap_set_transparent_pen(gfx0_tilemap,0);
-  tilemap_set_palette_offset(gfx0_tilemap,0x100);
-  tilemap_set_palette_offset(gfx1_tilemap,0x200);
+	tilemap_set_transparent_pen(gfx0_tilemap, 0);
+	tilemap_set_palette_offset(gfx0_tilemap, 0x100);
+	tilemap_set_palette_offset(gfx1_tilemap, 0x200);
 /* What about 0x00-0xff? */
 
 	return 0;
 }
 
-static void draw_sprites(mame_bitmap *bitmap)
+static void draw_sprites(mame_bitmap* bitmap)
 {
-	int i,sx,sy,tileno,flags,color;
-	int flipx=0;
-	int flipy=0;
+	int i, sx, sy, tileno, flags, color;
+	int flipx = 0;
+	int flipy = 0;
 
-	for(i=0;i<0x800;i+=0x20) {
-		int gfx=1;
+	for (i = 0; i < 0x800; i += 0x20) {
+		int gfx = 1;
 
-		sx     = sprite_ram[i+1];
-		if(sx!=0xF8) {
-			tileno = sprite_ram[i] << 2 | (( sprite_ram[i+0x800] & 0x07 ) << 10 );
+		sx = sprite_ram[i + 1];
+		if (sx != 0xF8) {
+			tileno = sprite_ram[i] << 2 | ((sprite_ram[i + 0x800] & 0x07) << 10);
 
-			sy     = sprite_ram[i+2];
-			flags  = sprite_ram[i+3];
+			sy = sprite_ram[i + 2];
+			flags = sprite_ram[i + 3];
 
-			flipx  = (flags & 0x10 ) ? 1 : 0;
-			flipy  = (flags & 0x20 ) ? 1 : 0;
+			flipx = (flags & 0x10) ? 1 : 0;
+			flipy = (flags & 0x20) ? 1 : 0;
 
-			color  =  flags & 0x0f;
+			color = flags & 0x0f;
 
-			drawgfx(bitmap,Machine->gfx[gfx],
+			drawgfx(bitmap, Machine->gfx[gfx],
 				tileno, color,
 				flipx, flipy,
-				sx+8*flipx,sy+8*flipy,
-				&Machine->visible_area,TRANSPARENCY_PEN,0);
+				sx + 8 * flipx, sy + 8 * flipy,
+				&Machine->visible_area, TRANSPARENCY_PEN, 0);
 
-			if(1) { /* only 4x4 sprites? */
-				drawgfx(bitmap,Machine->gfx[gfx],
-				tileno+1, color,
-				flipx, flipy,
-				sx+8-8*flipx,sy+8*flipy,
-				&Machine->visible_area,TRANSPARENCY_PEN,0);
+			if (1) { /* only 4x4 sprites? */
+				drawgfx(bitmap, Machine->gfx[gfx],
+					tileno + 1, color,
+					flipx, flipy,
+					sx + 8 - 8 * flipx, sy + 8 * flipy,
+					&Machine->visible_area, TRANSPARENCY_PEN, 0);
 
-				drawgfx(bitmap,Machine->gfx[gfx],
-				tileno+2, color,
-				flipx, flipy,
-				sx+8*flipx,sy+8-8*flipy,
-				&Machine->visible_area,TRANSPARENCY_PEN,0);
+				drawgfx(bitmap, Machine->gfx[gfx],
+					tileno + 2, color,
+					flipx, flipy,
+					sx + 8 * flipx, sy + 8 - 8 * flipy,
+					&Machine->visible_area, TRANSPARENCY_PEN, 0);
 
-				drawgfx(bitmap,Machine->gfx[gfx],
-				tileno+3, color,
-				flipx, flipy,
-				sx+8-8*flipx,sy+8-8*flipy,
-				&Machine->visible_area,TRANSPARENCY_PEN,0);
+				drawgfx(bitmap, Machine->gfx[gfx],
+					tileno + 3, color,
+					flipx, flipy,
+					sx + 8 - 8 * flipx, sy + 8 - 8 * flipy,
+					&Machine->visible_area, TRANSPARENCY_PEN, 0);
 			}
 		}
 	}
@@ -852,28 +845,29 @@ static void draw_sprites(mame_bitmap *bitmap)
 
 VIDEO_UPDATE(witch)
 {
-	tilemap_set_scrollx( gfx1_tilemap, 0, scrollx-7 ); /* offset to have it aligned with the sprites */
-	tilemap_set_scrolly( gfx1_tilemap, 0, scrolly );
+	tilemap_set_scrollx(gfx1_tilemap, 0, scrollx - 7); /* offset to have it aligned with the sprites */
+	tilemap_set_scrolly(gfx1_tilemap, 0, scrolly);
 
-	tilemap_draw(bitmap,cliprect,gfx1_tilemap,0,0);
+	tilemap_draw(bitmap, cliprect, gfx1_tilemap, 0, 0);
 	draw_sprites(bitmap);
-	tilemap_draw(bitmap,cliprect,gfx0_tilemap,0,0);
+	tilemap_draw(bitmap, cliprect, gfx0_tilemap, 0, 0);
 }
 
-static INTERRUPT_GEN( witch_interrupt ) {
-	cpunum_set_input_line(0,0,ASSERT_LINE);
-	cpunum_set_input_line(1,0,ASSERT_LINE);
+static INTERRUPT_GEN(witch_interrupt)
+{
+	cpunum_set_input_line(0, 0, ASSERT_LINE);
+	cpunum_set_input_line(1, 0, ASSERT_LINE);
 }
 
-static MACHINE_DRIVER_START( witch )
+static MACHINE_DRIVER_START(witch)
 	/* basic machine hardware */
-	MDRV_CPU_ADD(Z80,8000000)		 /* ? MHz */
-	MDRV_CPU_PROGRAM_MAP(readmem,writemem)
-	MDRV_CPU_VBLANK_INT(witch_interrupt,1)
+	MDRV_CPU_ADD(Z80, 8000000) /* ? MHz */
+	MDRV_CPU_PROGRAM_MAP(readmem, writemem)
+	MDRV_CPU_VBLANK_INT(witch_interrupt, 1)
 
 	/* 2nd z80 */
-	MDRV_CPU_ADD(Z80,8000000)		 /* ? MHz */
-	MDRV_CPU_PROGRAM_MAP(cpu2_readmem,cpu2_writemem)
+	MDRV_CPU_ADD(Z80, 8000000) /* ? MHz */
+	MDRV_CPU_PROGRAM_MAP(cpu2_readmem, cpu2_writemem)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
@@ -881,9 +875,9 @@ static MACHINE_DRIVER_START( witch )
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
 	/* video hardware */
-	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER )
+	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(256, 256)
-	MDRV_VISIBLE_AREA(8, 256-1-8, 8*2, 256-8*2)
+	MDRV_VISIBLE_AREA(8, 256 - 1 - 8, 8 * 2, 256 - 8 * 2)
 	MDRV_GFXDECODE(gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(0x300)
 
@@ -908,49 +902,50 @@ static MACHINE_DRIVER_START( witch )
 MACHINE_DRIVER_END
 
 /* this set has (c)1992 Sega / Vic Tokai in the roms? */
-ROM_START( witch )
-	ROM_REGION( 0x28000, REGION_CPU1, 0 )
-	ROM_LOAD( "rom.u5", 0x00000, 0x08000, CRC(348fccb8) SHA1(947defd86c4a597fbfb9327eec4903aa779b3788)  )
-	ROM_CONTINUE ( 0x10000, 0x18000)
+ROM_START(witch)
+	ROM_REGION(0x28000, REGION_CPU1, 0)
+	ROM_LOAD("rom.u5", 0x00000, 0x08000, CRC(348fccb8) SHA1(947defd86c4a597fbfb9327eec4903aa779b3788))
+	ROM_CONTINUE(0x10000, 0x18000)
 
-	ROM_REGION( 0x20000, REGION_GFX1, 0 )
-	ROM_LOAD( "rom.u3", 0x00000, 0x20000,  CRC(7007ced4) SHA1(6a0aac3ff9a4d5360c8ba1142f010add1b430ada)  )
+	ROM_REGION(0x20000, REGION_GFX1, 0)
+	ROM_LOAD("rom.u3", 0x00000, 0x20000, CRC(7007ced4) SHA1(6a0aac3ff9a4d5360c8ba1142f010add1b430ada))
 
-	ROM_REGION( 0x40000, REGION_GFX2, 0 )
-	ROM_LOAD( "rom.a1", 0x00000, 0x40000,  CRC(512300a5) SHA1(1e9ba58d1ddbfb8276c68f6d5c3591e6b77abf21)  )
+	ROM_REGION(0x40000, REGION_GFX2, 0)
+	ROM_LOAD("rom.a1", 0x00000, 0x40000, CRC(512300a5) SHA1(1e9ba58d1ddbfb8276c68f6d5c3591e6b77abf21))
 
-	ROM_REGION( 0x20000, REGION_CPU2, 0 )
-	ROM_LOAD( "rom.s6", 0x00000, 0x08000, CRC(82460b82) SHA1(d85a9d77edaa67dfab8ff6ac4cb6273f0904b3c0)  )
+	ROM_REGION(0x20000, REGION_CPU2, 0)
+	ROM_LOAD("rom.s6", 0x00000, 0x08000, CRC(82460b82) SHA1(d85a9d77edaa67dfab8ff6ac4cb6273f0904b3c0))
 
-	ROM_REGION( 0x40000, REGION_SOUND1, 0 )
-	ROM_LOAD( "rom.v10", 0x00000, 0x40000, CRC(62e42371) SHA1(5042abc2176d0c35fd6b698eca4145f93b0a3944) )
+	ROM_REGION(0x40000, REGION_SOUND1, 0)
+	ROM_LOAD("rom.v10", 0x00000, 0x40000, CRC(62e42371) SHA1(5042abc2176d0c35fd6b698eca4145f93b0a3944))
 ROM_END
 
 /* no sega logo? a bootleg? */
-ROM_START( pbchmp95 )
-	ROM_REGION( 0x28000, REGION_CPU1, 0 )
-	ROM_LOAD( "3.bin", 0x00000, 0x08000, CRC(e881aa05) SHA1(10d259396cac4b9a1b72c262c11ffa5efbdac433)  )
-	ROM_CONTINUE ( 0x10000, 0x18000)
+ROM_START(pbchmp95)
+	ROM_REGION(0x28000, REGION_CPU1, 0)
+	ROM_LOAD("3.bin", 0x00000, 0x08000, CRC(e881aa05) SHA1(10d259396cac4b9a1b72c262c11ffa5efbdac433))
+	ROM_CONTINUE(0x10000, 0x18000)
 
-	ROM_REGION( 0x20000, REGION_GFX1, 0 )
-	ROM_LOAD( "2.bin", 0x00000, 0x20000,  CRC(7007ced4) SHA1(6a0aac3ff9a4d5360c8ba1142f010add1b430ada)  )
+	ROM_REGION(0x20000, REGION_GFX1, 0)
+	ROM_LOAD("2.bin", 0x00000, 0x20000, CRC(7007ced4) SHA1(6a0aac3ff9a4d5360c8ba1142f010add1b430ada))
 
-	ROM_REGION( 0x40000, REGION_GFX2, 0 )
-	ROM_LOAD( "1.bin", 0x00000, 0x40000,  CRC(f6cf7ed6) SHA1(327580a17eb2740fad974a01d97dad0a4bef9881)  )
+	ROM_REGION(0x40000, REGION_GFX2, 0)
+	ROM_LOAD("1.bin", 0x00000, 0x40000, CRC(f6cf7ed6) SHA1(327580a17eb2740fad974a01d97dad0a4bef9881))
 
-	ROM_REGION( 0x20000, REGION_CPU2, 0 )
-	ROM_LOAD( "4.bin", 0x00000, 0x08000, CRC(82460b82) SHA1(d85a9d77edaa67dfab8ff6ac4cb6273f0904b3c0)  )
+	ROM_REGION(0x20000, REGION_CPU2, 0)
+	ROM_LOAD("4.bin", 0x00000, 0x08000, CRC(82460b82) SHA1(d85a9d77edaa67dfab8ff6ac4cb6273f0904b3c0))
 
-	ROM_REGION( 0x40000, REGION_SOUND1, 0 )
-	ROM_LOAD( "5.bin", 0x00000, 0x40000, CRC(62e42371) SHA1(5042abc2176d0c35fd6b698eca4145f93b0a3944) )
+	ROM_REGION(0x40000, REGION_SOUND1, 0)
+	ROM_LOAD("5.bin", 0x00000, 0x40000, CRC(62e42371) SHA1(5042abc2176d0c35fd6b698eca4145f93b0a3944))
 ROM_END
 
 DRIVER_INIT(witch)
 {
- 	UINT8 *ROM = (UINT8 *)memory_region(REGION_CPU1);
+	UINT8* ROM = (UINT8*)memory_region(REGION_CPU1);
 
-	memory_set_bankptr(1,&ROM[UNBANKED_SIZE]);
+	memory_set_bankptr(1, &ROM[UNBANKED_SIZE]);
 }
 
-GAME( 1992, witch,    0,     witch, witch, witch, ROT0, "Sega / Vic Tokai", "Witch", GAME_NOT_WORKING )
-GAME( 1995, pbchmp95, witch, witch, witch, witch, ROT0, "Veltmeijer Automaten", "Pinball Champ '95 (bootleg?)", GAME_NOT_WORKING )
+GAME(1992, witch, 0, witch, witch, witch, ROT0, "Sega / Vic Tokai", "Witch", GAME_NOT_WORKING)
+GAME(1995, pbchmp95, witch, witch, witch, witch, ROT0, "Veltmeijer Automaten", "Pinball Champ '95 (bootleg?)", GAME_NOT_WORKING)
+

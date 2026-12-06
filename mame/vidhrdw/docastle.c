@@ -8,7 +8,7 @@
 
 #include "driver.h"
 
-static tilemap *bg_tilemap, *fg_tilemap;
+static tilemap* bg_tilemap, * fg_tilemap;
 
 /**
  * Convert the color PROMs into a more useable format.
@@ -25,18 +25,15 @@ static tilemap *bg_tilemap, *fg_tilemap;
  *       -- 200 ohm resistor  -- BLUE
  * bit 0 -- 390 ohm resistor  -- BLUE
  */
-static void convert_color_prom(unsigned short *colortable,const unsigned char *color_prom,
-		int priority)
+static void convert_color_prom(unsigned short* colortable, const unsigned char* color_prom,
+	int priority)
 {
-	int i,j;
-	#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
-	#define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
+	int i, j;
+#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
+#define COLOR(gfxn, offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
 
-
-	for (i = 0;i < 256;i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
-
+	for (i = 0; i < 256; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
 		bit0 = (*color_prom >> 5) & 0x01;
@@ -54,16 +51,15 @@ static void convert_color_prom(unsigned short *colortable,const unsigned char *c
 		bit2 = (*color_prom >> 1) & 0x01;
 		b = 0x23 * bit0 + 0x4b * bit1 + 0x91 * bit2;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 		color_prom++;
 	}
 
 	/* reserve one color for the transparent pen (none of the game colors can have */
 	/* these RGB components) */
-	palette_set_color(256,1,1,1);
+	palette_set_color(256, 1, 1, 1);
 	/* and the last color for the sprite covering pen */
-	palette_set_color(257,2,2,2);
-
+	palette_set_color(257, 2, 2, 2);
 
 	/* characters */
 	/* characters have 4 bitplanes, but they actually have only 8 colors. The fourth */
@@ -71,29 +67,22 @@ static void convert_color_prom(unsigned short *colortable,const unsigned char *c
 	/* reversed in Do's Castle wrt the other games. */
 
 	/* first create a table with all colors, used to draw the background */
-	for (i = 0;i < 32;i++)
-	{
-		for (j = 0;j < 8;j++)
-		{
-			colortable[16*i+j] = 8*i+j;
-			colortable[16*i+j+8] = 8*i+j;
+	for (i = 0; i < 32; i++) {
+		for (j = 0; j < 8; j++) {
+			colortable[16 * i + j] = 8 * i + j;
+			colortable[16 * i + j + 8] = 8 * i + j;
 		}
 	}
 	/* now create a table with only the colors which have priority over sprites, used */
 	/* to draw the foreground. */
-	for (i = 0;i < 32;i++)
-	{
-		for (j = 0;j < 8;j++)
-		{
-			if (priority == 0)	/* Do's Castle */
-			{
-				colortable[32*16+16*i+j] = 256;	/* high bit clear means less priority than sprites */
-				colortable[32*16+16*i+j+8] = 8*i+j;
-			}
-			else	/* Do Wild Ride, Do Run Run, Kick Rider */
-			{
-				colortable[32*16+16*i+j] = 8*i+j;
-				colortable[32*16+16*i+j+8] = 256;	/* high bit set means less priority than sprites */
+	for (i = 0; i < 32; i++) {
+		for (j = 0; j < 8; j++) {
+			if (priority == 0) { /* Do's Castle */
+				colortable[32 * 16 + 16 * i + j] = 256; /* high bit clear means less priority than sprites */
+				colortable[32 * 16 + 16 * i + j + 8] = 8 * i + j;
+			} else { /* Do Wild Ride, Do Run Run, Kick Rider */
+				colortable[32 * 16 + 16 * i + j] = 8 * i + j;
+				colortable[32 * 16 + 16 * i + j + 8] = 256; /* high bit set means less priority than sprites */
 			}
 		}
 	}
@@ -101,83 +90,78 @@ static void convert_color_prom(unsigned short *colortable,const unsigned char *c
 	/* sprites */
 	/* sprites have 4 bitplanes, but they actually have only 8 colors. The fourth */
 	/* plane is used for transparency. */
-	for (i = 0;i < 32;i++)
-	{
+	for (i = 0; i < 32; i++) {
 		/*
 		 * build two versions of the colortable, one with the covering color
 		 * mapped to transparent, and one with all colors but the covering one
 		 * mapped to transparent.
 		 */
-		for (j = 0;j < 16;j++)
-		{
+		for (j = 0; j < 16; j++) {
 			if (j < 8)
-				colortable[64*16+16*i+j] = 256;	/* high bit clear means transparent */
+				colortable[64 * 16 + 16 * i + j] = 256; /* high bit clear means transparent */
 			else if (j == 15)
-				colortable[64*16+16*i+j] = 256;	/* sprite covering color */
+				colortable[64 * 16 + 16 * i + j] = 256; /* sprite covering color */
 			else
-				colortable[64*16+16*i+j] = 8*i+(j&7);
+				colortable[64 * 16 + 16 * i + j] = 8 * i + (j & 7);
 		}
-		for (j = 0;j < 16;j++)
-		{
+		for (j = 0; j < 16; j++) {
 			if (j == 15)
-				colortable[64*16+32*16+16*i+j] = 257;	/* sprite covering color */
+				colortable[64 * 16 + 32 * 16 + 16 * i + j] = 257; /* sprite covering color */
 			else
-				colortable[64*16+32*16+16*i+j] = 256;
+				colortable[64 * 16 + 32 * 16 + 16 * i + j] = 256;
 		}
 	}
 }
 
-PALETTE_INIT( docastle )
+PALETTE_INIT(docastle)
 {
-	convert_color_prom(colortable,color_prom,0);
+	convert_color_prom(colortable, color_prom, 0);
 }
 
-PALETTE_INIT( dorunrun )
+PALETTE_INIT(dorunrun)
 {
-	convert_color_prom(colortable,color_prom,1);
+	convert_color_prom(colortable, color_prom, 1);
 }
 
-WRITE8_HANDLER( docastle_videoram_w )
+WRITE8_HANDLER(docastle_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 		tilemap_mark_tile_dirty(fg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( docastle_colorram_w )
+WRITE8_HANDLER(docastle_colorram_w)
 {
-	if (colorram[offset] != data)
-	{
+	if (colorram[offset] != data) {
 		colorram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 		tilemap_mark_tile_dirty(fg_tilemap, offset);
 	}
 }
 
-READ8_HANDLER( docastle_flipscreen_off_r )
+READ8_HANDLER(docastle_flipscreen_off_r)
 {
 	flip_screen_set(0);
 	tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
 	return 0;
 }
 
-READ8_HANDLER( docastle_flipscreen_on_r )
+READ8_HANDLER(docastle_flipscreen_on_r)
 {
 	flip_screen_set(1);
 	tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
 	return 1;
 }
 
-WRITE8_HANDLER( docastle_flipscreen_off_w )
+WRITE8_HANDLER(docastle_flipscreen_off_w)
 {
 	flip_screen_set(0);
 	tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
 }
 
-WRITE8_HANDLER( docastle_flipscreen_on_w )
+WRITE8_HANDLER(docastle_flipscreen_on_w)
 {
 	flip_screen_set(1);
 	tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
@@ -199,18 +183,18 @@ static void get_fg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
-VIDEO_START( docastle )
+VIDEO_START(docastle)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_OPAQUE, 8, 8, 32, 32);
+			TILEMAP_OPAQUE, 8, 8, 32, 32);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	fg_tilemap = tilemap_create(get_fg_tile_info, tilemap_scan_rows,
-		TILEMAP_TRANSPARENT_COLOR, 8, 8, 32, 32);
+			TILEMAP_TRANSPARENT_COLOR, 8, 8, 32, 32);
 
-	if ( !fg_tilemap )
+	if (!fg_tilemap)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 256);
@@ -218,18 +202,16 @@ VIDEO_START( docastle )
 	return 0;
 }
 
-static void docastle_draw_sprites( mame_bitmap *bitmap )
+static void docastle_draw_sprites(mame_bitmap* bitmap)
 {
 	int offs;
 
-	fillbitmap(priority_bitmap,1,NULL);
+	fillbitmap(priority_bitmap, 1, NULL);
 
-	for (offs = spriteram_size - 4;offs >= 0;offs -= 4)
-	{
-		int sx,sy,flipx,flipy,code,color;
+	for (offs = spriteram_size - 4; offs >= 0; offs -= 4) {
+		int sx, sy, flipx, flipy, code, color;
 
-		if (Machine->gfx[1]->total_elements > 256)
-		{
+		if (Machine->gfx[1]->total_elements > 256) {
 			/*
 			 * spriteram
 			 *
@@ -255,9 +237,7 @@ static void docastle_draw_sprites( mame_bitmap *bitmap )
 			flipy = 0;
 			if (spriteram[offs + 2] & 0x10) code += 0x100;
 			if (spriteram[offs + 2] & 0x80) code += 0x200;
-		}
-		else
-		{
+		} else {
 			/*
 			 * spriteram
 			 *
@@ -281,8 +261,7 @@ static void docastle_draw_sprites( mame_bitmap *bitmap )
 			flipy = spriteram[offs + 2] & 0x80;
 		}
 
-		if (flip_screen)
-		{
+		if (flip_screen) {
 			sx = 240 - sx;
 			sy = 240 - sy;
 			flipx = !flipx;
@@ -290,28 +269,29 @@ static void docastle_draw_sprites( mame_bitmap *bitmap )
 		}
 
 		/* first draw the sprite, visible */
-		pdrawgfx(bitmap,Machine->gfx[1],
-				code,
-				color,
-				flipx,flipy,
-				sx,sy,
-				&Machine->visible_area,TRANSPARENCY_COLOR,256,
-				0x00);
+		pdrawgfx(bitmap, Machine->gfx[1],
+			code,
+			color,
+			flipx, flipy,
+			sx, sy,
+			&Machine->visible_area, TRANSPARENCY_COLOR, 256,
+			0x00);
 
 		/* then draw the mask, behind the background but obscuring following sprites */
-		pdrawgfx(bitmap,Machine->gfx[1],
-				code,
-				color + 32,
-				flipx,flipy,
-				sx,sy,
-				&Machine->visible_area,TRANSPARENCY_COLOR,256,
-				0x02);
+		pdrawgfx(bitmap, Machine->gfx[1],
+			code,
+			color + 32,
+			flipx, flipy,
+			sx, sy,
+			&Machine->visible_area, TRANSPARENCY_COLOR, 256,
+			0x02);
 	}
 }
 
-VIDEO_UPDATE( docastle )
+VIDEO_UPDATE(docastle)
 {
 	tilemap_draw(bitmap, &Machine->visible_area, bg_tilemap, 0, 0);
 	docastle_draw_sprites(bitmap);
 	tilemap_draw(bitmap, &Machine->visible_area, fg_tilemap, 0, 0);
 }
+

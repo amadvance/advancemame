@@ -38,12 +38,10 @@ static mame_bitmap* helper;
 
 static tilemap* bg_tilemap;
 
-
 static UINT32 get_memory_offset(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	return num_cols * row + col;
 }
-
 
 static void get_tile_info(int tile_index)
 {
@@ -52,15 +50,13 @@ static void get_tile_info(int tile_index)
 	SET_TILE_INFO(0, code & 0x3f, 0, 0);
 }
 
-
-VIDEO_START( starshp1 )
+VIDEO_START(starshp1)
 {
 	UINT16 val = 0;
 
 	int i;
 
-	if ((bg_tilemap = tilemap_create(get_tile_info, get_memory_offset, TILEMAP_TRANSPARENT, 16, 8, 32, 32)) == 0)
-	{
+	if ((bg_tilemap = tilemap_create(get_tile_info, get_memory_offset, TILEMAP_TRANSPARENT, 16, 8, 32, 32)) == 0) {
 		return 1;
 	}
 
@@ -70,8 +66,7 @@ VIDEO_START( starshp1 )
 
 	LSFR = auto_malloc(0x20000);
 
-	for (i = 0; i < 0x10000; i++)
-	{
+	for (i = 0; i < 0x10000; i++) {
 		int bit =
 			(val >> 0xF) ^
 			(val >> 0xC) ^
@@ -83,16 +78,14 @@ VIDEO_START( starshp1 )
 		val = (val << 1) | (bit & 1);
 	}
 
-	if ((helper = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0)
-	{
+	if ((helper = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0) {
 		return 1;
 	}
 
 	return 0;
 }
 
-
-READ8_HANDLER( starshp1_rng_r )
+READ8_HANDLER(starshp1_rng_r)
 {
 	int x = cpu_gethorzbeampos();
 	int y = cpu_getscanline();
@@ -102,11 +95,10 @@ READ8_HANDLER( starshp1_rng_r )
 	if (y > Machine->drv->screen_height - 1)
 		y = Machine->drv->screen_height - 1;
 
-	return LSFR[x + (UINT16) (512 * y)];
+	return LSFR[x + (UINT16)(512 * y)];
 }
 
-
-WRITE8_HANDLER( starshp1_ssadd_w )
+WRITE8_HANDLER(starshp1_ssadd_w)
 {
 	/*
 	 * The range of sprite position values doesn't suffice to
@@ -121,8 +113,7 @@ WRITE8_HANDLER( starshp1_ssadd_w )
 	starshp1_ship_hoffset = ((offset & 0x0f) << 2) | (data & 3);
 }
 
-
-WRITE8_HANDLER( starshp1_sspic_w )
+WRITE8_HANDLER(starshp1_sspic_w)
 {
 	/*
 	 * Some mysterious game code at address $2CCE is causing
@@ -130,28 +121,23 @@ WRITE8_HANDLER( starshp1_sspic_w )
 	 * following condition is a hack to filter these images.
 	 */
 
-	if (data != 0x87)
-	{
+	if (data != 0x87) {
 		starshp1_ship_picture = data;
 	}
 }
 
-
-WRITE8_HANDLER( starshp1_playfield_w )
+WRITE8_HANDLER(starshp1_playfield_w)
 {
-	if (starshp1_mux != 0)
-	{
+	if (starshp1_mux != 0) {
 		offset ^= 0x1f;
 
-		if (starshp1_playfield_ram[offset] != data)
-		{
+		if (starshp1_playfield_ram[offset] != data) {
 			tilemap_mark_tile_dirty(bg_tilemap, offset);
 		}
 
 		starshp1_playfield_ram[offset] = data;
 	}
 }
-
 
 static void draw_starfield(mame_bitmap* bitmap)
 {
@@ -164,22 +150,18 @@ static void draw_starfield(mame_bitmap* bitmap)
 	int x;
 	int y;
 
-	for (y = 0; y < bitmap->height; y++)
-	{
-		const UINT16* p = LSFR + (UINT16) (512 * y);
+	for (y = 0; y < bitmap->height; y++) {
+		const UINT16* p = LSFR + (UINT16)(512 * y);
 
 		UINT16* pLine = bitmap->line[y];
 
-		for (x = 0; x < bitmap->width; x++)
-		{
-			if ((p[x] & 0x5b56) == 0x5b44)
-			{
+		for (x = 0; x < bitmap->width; x++) {
+			if ((p[x] & 0x5b56) == 0x5b44) {
 				pLine[x] = (p[x] & 0x0400) ? 5 : 2;
 			}
 		}
 	}
 }
-
 
 static int get_sprite_hpos(int i)
 {
@@ -190,13 +172,11 @@ static int get_sprite_vpos(int i)
 	return 1 * (starshp1_vpos_ram[i] - 0x07);
 }
 
-
 static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int i;
 
-	for (i = 0; i < 14; i++)
-	{
+	for (i = 0; i < 14; i++) {
 		int code = (starshp1_obj_ram[i] & 0xf) ^ 0xf;
 
 		drawgfx(bitmap, Machine->gfx[1],
@@ -209,7 +189,6 @@ static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 	}
 }
 
-
 static void draw_spaceship(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	double scaler = -5 * log(1 - starshp1_ship_size / 256.0); /* ? */
@@ -220,12 +199,10 @@ static void draw_spaceship(mame_bitmap* bitmap, const rectangle* cliprect)
 	int x = get_sprite_hpos(14);
 	int y = get_sprite_vpos(14);
 
-	if (x <= 0)
-	{
+	if (x <= 0) {
 		x -= (xzoom * starshp1_ship_hoffset) >> 16;
 	}
-	if (y <= 0)
-	{
+	if (y <= 0) {
 		y -= (yzoom * starshp1_ship_voffset) >> 16;
 	}
 
@@ -238,15 +215,12 @@ static void draw_spaceship(mame_bitmap* bitmap, const rectangle* cliprect)
 		xzoom, yzoom);
 }
 
-
 static void draw_phasor(mame_bitmap* bitmap)
 {
 	int i;
 
-	for (i = 128; i < 240; i++)
-	{
-		if (i >= get_sprite_vpos(13))
-		{
+	for (i = 128; i < 240; i++) {
+		if (i >= get_sprite_vpos(13)) {
 			plot_pixel(bitmap, 2 * i + 0, i, 7);
 			plot_pixel(bitmap, 2 * i + 1, i, 7);
 			plot_pixel(bitmap, 2 * (255 - i) + 0, i, 7);
@@ -255,10 +229,9 @@ static void draw_phasor(mame_bitmap* bitmap)
 	}
 }
 
-
 static int get_radius(void)
 {
-	return 6 * sqrt(starshp1_circle_size);  /* size calibrated by hand */
+	return 6 * sqrt(starshp1_circle_size); /* size calibrated by hand */
 }
 static int get_circle_hpos(void)
 {
@@ -269,12 +242,10 @@ static int get_circle_vpos(void)
 	return 1 * (3 * starshp1_circle_vpos / 2 - 64);
 }
 
-
-static void draw_circle_line(mame_bitmap *bitmap, int x, int y, int l)
+static void draw_circle_line(mame_bitmap* bitmap, int x, int y, int l)
 {
-	if (y >= 0 && y <= bitmap->height - 1)
-	{
-		const UINT16* p = LSFR + (UINT16) (512 * y);
+	if (y >= 0 && y <= bitmap->height - 1) {
+		const UINT16* p = LSFR + (UINT16)(512 * y);
 
 		UINT16* pLine = bitmap->line[y];
 
@@ -286,23 +257,17 @@ static void draw_circle_line(mame_bitmap *bitmap, int x, int y, int l)
 		if (h2 > bitmap->width - 1)
 			h2 = bitmap->width - 1;
 
-		for (x = h1; x <= h2; x++)
-		{
-			if (starshp1_circle_mod)
-			{
-				if (p[x] & 1)
-				{
+		for (x = h1; x <= h2; x++) {
+			if (starshp1_circle_mod) {
+				if (p[x] & 1) {
 					pLine[x] = 5;
 				}
-			}
-			else
-			{
+			} else {
 				pLine[x] = 7;
 			}
 		}
 	}
 }
-
 
 static void draw_circle(mame_bitmap* bitmap)
 {
@@ -316,8 +281,7 @@ static void draw_circle(mame_bitmap* bitmap)
 
 	int d = 3 - 2 * get_radius();
 
-	while (x <= y)
-	{
+	while (x <= y) {
 		draw_circle_line(bitmap, cx, cy - x, y);
 		draw_circle_line(bitmap, cx, cy + x, y);
 		draw_circle_line(bitmap, cx, cy - y, x);
@@ -325,31 +289,24 @@ static void draw_circle(mame_bitmap* bitmap)
 
 		x++;
 
-		if (d < 0)
-		{
+		if (d < 0) {
 			d += 4 * x + 6;
-		}
-		else
-		{
+		} else {
 			d += 4 * (x - y--) + 10;
 		}
 	}
 }
-
 
 static int spaceship_collision(mame_bitmap* bitmap, rectangle* rect)
 {
 	int x;
 	int y;
 
-	for (y = rect->min_y; y <= rect->max_y; y++)
-	{
+	for (y = rect->min_y; y <= rect->max_y; y++) {
 		const UINT16* pLine = helper->line[y];
 
-		for (x = rect->min_x; x <= rect->max_x; x++)
-		{
-			if (pLine[x] != 0)
-			{
+		for (x = rect->min_x; x <= rect->max_x; x++) {
+			if (pLine[x] != 0) {
 				return 1;
 			}
 		}
@@ -358,7 +315,6 @@ static int spaceship_collision(mame_bitmap* bitmap, rectangle* rect)
 	return 0;
 }
 
-
 static int point_in_circle(int x, int y, int center_x, int center_y, int r)
 {
 	int dx = abs(x - center_x) / 2;
@@ -366,7 +322,6 @@ static int point_in_circle(int x, int y, int center_x, int center_y, int r)
 
 	return dx * dx + dy * dy < r * r;
 }
-
 
 static int circle_collision(rectangle* rect)
 {
@@ -382,8 +337,7 @@ static int circle_collision(rectangle* rect)
 		point_in_circle(rect->max_x, rect->max_y, center_x, center_y, r);
 }
 
-
-VIDEO_UPDATE( starshp1 )
+VIDEO_UPDATE(starshp1)
 {
 	fillbitmap(bitmap, Machine->pens[0], cliprect);
 
@@ -407,8 +361,7 @@ VIDEO_UPDATE( starshp1 )
 		draw_phasor(bitmap);
 }
 
-
-VIDEO_EOF( starshp1 )
+VIDEO_EOF(starshp1)
 {
 	rectangle rect;
 
@@ -431,20 +384,17 @@ VIDEO_EOF( starshp1 )
 	if (starshp1_attract == 0)
 		draw_spaceship(helper, &Machine->visible_area);
 
-	if (circle_collision(&Machine->visible_area))
-	{
+	if (circle_collision(&Machine->visible_area)) {
 		starshp1_collision_latch |= 1;
 	}
-	if (circle_collision(&rect))
-	{
+	if (circle_collision(&rect)) {
 		starshp1_collision_latch |= 2;
 	}
-	if (spaceship_collision(helper, &rect))
-	{
+	if (spaceship_collision(helper, &rect)) {
 		starshp1_collision_latch |= 4;
 	}
-	if (spaceship_collision(helper, &Machine->visible_area))
-	{
+	if (spaceship_collision(helper, &Machine->visible_area)) {
 		starshp1_collision_latch |= 8;
 	}
 }
+

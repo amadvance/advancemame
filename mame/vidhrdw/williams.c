@@ -91,13 +91,11 @@
 #include "res_net.h"
 #include "williams.h"
 
-
-
 /* RAM globals */
-UINT8 *williams_videoram;
-UINT8 *williams2_tileram;
-UINT8 *blaster_palette_0;
-UINT8 *blaster_scanline_control;
+UINT8* williams_videoram;
+UINT8* williams2_tileram;
+UINT8* blaster_palette_0;
+UINT8* blaster_scanline_control;
 
 /* blitter globals */
 UINT8 williams_blitter_config;
@@ -110,38 +108,32 @@ UINT8 williams2_tilemap_config;
 /* rendering globals */
 UINT8 williams_cocktail;
 
-
-
 /* RAM variable */
-static UINT8 *williams2_paletteram;
+static UINT8* williams2_paletteram;
 
 /* palette variables */
-static rgb_t *palette_lookup;
+static rgb_t* palette_lookup;
 
 /* blitter variables */
 static UINT8 blitterram[8];
 static UINT8 blitter_xor;
 static UINT8 blitter_remap_index;
-static const UINT8 *blitter_remap;
-static UINT8 *blitter_remap_lookup;
+static const UINT8* blitter_remap;
+static UINT8* blitter_remap_lookup;
 
 /* Blaster-specific variables */
 static UINT8 blaster_color0;
 static UINT8 blaster_video_control;
 
 /* tilemap variables */
-static tilemap *bg_tilemap;
+static tilemap* bg_tilemap;
 static UINT16 tilemap_xscroll;
 static UINT8 williams2_fg_color;
 
-
-
-static void blitter_init(int blitter_config, const UINT8 *remap_prom);
+static void blitter_init(int blitter_config, const UINT8* remap_prom);
 static void create_palette_lookup(void);
 static void get_tile_info(int tile_index);
 static int blitter_core(int sstart, int dstart, int w, int h, int data);
-
-
 
 static void state_save_register(void)
 {
@@ -155,8 +147,7 @@ static void state_save_register(void)
 	state_save_register_global(williams2_fg_color);
 }
 
-
-VIDEO_START( williams )
+VIDEO_START(williams)
 {
 	blitter_init(williams_blitter_config, NULL);
 	create_palette_lookup();
@@ -164,8 +155,7 @@ VIDEO_START( williams )
 	return 0;
 }
 
-
-VIDEO_START( blaster )
+VIDEO_START(blaster)
 {
 	blitter_init(williams_blitter_config, memory_region(REGION_PROMS));
 	create_palette_lookup();
@@ -173,8 +163,7 @@ VIDEO_START( blaster )
 	return 0;
 }
 
-
-VIDEO_START( williams2 )
+VIDEO_START(williams2)
 {
 	blitter_init(williams_blitter_config, NULL);
 
@@ -183,7 +172,7 @@ VIDEO_START( williams2 )
 	state_save_register_global_pointer(williams2_paletteram, 0x400 * 2);
 
 	/* create the tilemap */
-	bg_tilemap = tilemap_create(get_tile_info, tilemap_scan_cols, TILEMAP_OPAQUE, 24,16, 128,16);
+	bg_tilemap = tilemap_create(get_tile_info, tilemap_scan_cols, TILEMAP_OPAQUE, 24, 16, 128, 16);
 	if (!bg_tilemap)
 		return 1;
 	tilemap_set_scrolldx(bg_tilemap, 2, 0);
@@ -192,30 +181,25 @@ VIDEO_START( williams2 )
 	return 0;
 }
 
-
-
-VIDEO_UPDATE( williams )
+VIDEO_UPDATE(williams)
 {
 	int x, y;
 
 	/* loop over rows */
-	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-	{
-		UINT8 *source = &williams_videoram[y];
-		UINT16 *dest = bitmap->line[y];
+	for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
+		UINT8* source = &williams_videoram[y];
+		UINT16* dest = bitmap->line[y];
 
 		/* loop over columns */
-		for (x = cliprect->min_x & ~1; x <= cliprect->max_x; x += 2)
-		{
-			int pix = source[(x/2) * 256];
-			dest[x+0] = pix >> 4;
-			dest[x+1] = pix & 0x0f;
+		for (x = cliprect->min_x & ~1; x <= cliprect->max_x; x += 2) {
+			int pix = source[(x / 2) * 256];
+			dest[x + 0] = pix >> 4;
+			dest[x + 1] = pix & 0x0f;
 		}
 	}
 }
 
-
-VIDEO_UPDATE( blaster )
+VIDEO_UPDATE(blaster)
 {
 	int x, y;
 
@@ -224,34 +208,31 @@ VIDEO_UPDATE( blaster )
 		blaster_color0 = 0;
 
 	/* loop over rows */
-	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-	{
+	for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
 		int erase_behind = blaster_video_control & blaster_scanline_control[y] & 2;
-		UINT8 *source = &williams_videoram[y];
-		UINT16 *dest = bitmap->line[y];
+		UINT8* source = &williams_videoram[y];
+		UINT16* dest = bitmap->line[y];
 
 		/* latch a new color0 pen? */
 		if (blaster_video_control & blaster_scanline_control[y] & 1)
 			blaster_color0 = 16 + y;
 
 		/* loop over columns */
-		for (x = cliprect->min_x & ~1; x <= cliprect->max_x; x += 2)
-		{
-			int pix = source[(x/2) * 256];
+		for (x = cliprect->min_x & ~1; x <= cliprect->max_x; x += 2) {
+			int pix = source[(x / 2) * 256];
 
 			/* clear behind us if requested */
 			if (erase_behind)
-				source[(x/2) * 256] = 0;
+				source[(x / 2) * 256] = 0;
 
 			/* now draw */
-			dest[x+0] = (pix & 0xf0) ? (pix >> 4) : blaster_color0;
-			dest[x+1] = (pix & 0x0f) ? (pix & 0x0f) : blaster_color0;
+			dest[x + 0] = (pix & 0xf0) ? (pix >> 4) : blaster_color0;
+			dest[x + 1] = (pix & 0x0f) ? (pix & 0x0f) : blaster_color0;
 		}
 	}
 }
 
-
-VIDEO_UPDATE( williams2 )
+VIDEO_UPDATE(williams2)
 {
 	int x, y, basecolor;
 
@@ -262,46 +243,41 @@ VIDEO_UPDATE( williams2 )
 	basecolor = williams2_fg_color * 16;
 
 	/* loop over rows */
-	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-	{
-		UINT8 *source = &williams_videoram[y];
-		UINT16 *dest = bitmap->line[y];
+	for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
+		UINT8* source = &williams_videoram[y];
+		UINT16* dest = bitmap->line[y];
 
 		/* loop over columns */
-		for (x = cliprect->min_x & ~1; x <= cliprect->max_x; x += 2)
-		{
-			int pix = source[(x/2) * 256];
+		for (x = cliprect->min_x & ~1; x <= cliprect->max_x; x += 2) {
+			int pix = source[(x / 2) * 256];
 
 			if (pix & 0xf0)
-				dest[x+0] = basecolor + (pix >> 4);
+				dest[x + 0] = basecolor + (pix >> 4);
 			if (pix & 0x0f)
-				dest[x+1] = basecolor + (pix & 0x0f);
+				dest[x + 1] = basecolor + (pix & 0x0f);
 		}
 	}
 }
 
-
-
 static void create_palette_lookup(void)
 {
 	static const int resistances_rg[3] = { 1200, 560, 330 };
-	static const int resistances_b[2]  = { 560, 330 };
+	static const int resistances_b[2] = { 560, 330 };
 	double weights_r[3], weights_g[3], weights_b[2];
 	int i;
 
 	/* compute palette information */
 	/* note that there really are pullup/pulldown resistors, but this situation is complicated */
 	/* by the use of transistors, so we ignore that and just use the realtive resistor weights */
-	compute_resistor_weights(0,	255, -1.0,
-			3, resistances_rg, weights_r, 0, 0,
-			3, resistances_rg, weights_g, 0, 0,
-			2, resistances_b,  weights_b, 0, 0);
+	compute_resistor_weights(0, 255, -1.0,
+		3, resistances_rg, weights_r, 0, 0,
+		3, resistances_rg, weights_g, 0, 0,
+		2, resistances_b, weights_b, 0, 0);
 
 	/* build a palette lookup */
 	palette_lookup = auto_malloc(256 * sizeof(*palette_lookup));
-	for (i = 0; i < 256; i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
+	for (i = 0; i < 256; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
 		bit0 = (i >> 0) & 0x01;
@@ -324,26 +300,23 @@ static void create_palette_lookup(void)
 	}
 }
 
-
-WRITE8_HANDLER( williams_paletteram_w )
+WRITE8_HANDLER(williams_paletteram_w)
 {
 	rgb_t color = palette_lookup[data];
 	paletteram[offset] = data;
 	palette_set_color(offset, RGB_RED(color), RGB_GREEN(color), RGB_BLUE(color));
 }
 
-
-READ8_HANDLER( williams2_paletteram_r )
+READ8_HANDLER(williams2_paletteram_r)
 {
 	return williams2_paletteram[offset];
 }
 
-
-WRITE8_HANDLER( williams2_paletteram_w )
+WRITE8_HANDLER(williams2_paletteram_w)
 {
 	static const UINT8 ztable[16] =
 	{
-		0x0, 0x3, 0x4, 0x5, 0x6, 0x7, 0x8,  0x9,
+		0x0, 0x3, 0x4, 0x5, 0x6, 0x7, 0x8, 0x9,
 		0xa, 0xb, 0xc, 0xd, 0xe, 0xf, 0x10, 0x11
 	};
 	UINT8 entry_lo, entry_hi, i, r, g, b;
@@ -353,7 +326,7 @@ WRITE8_HANDLER( williams2_paletteram_w )
 
 	/* pull the associated low/high bytes */
 	entry_lo = williams2_paletteram[offset & ~1];
-	entry_hi = williams2_paletteram[offset |  1];
+	entry_hi = williams2_paletteram[offset | 1];
 
 	/* update the palette entry */
 	i = ztable[(entry_hi >> 4) & 15];
@@ -363,27 +336,21 @@ WRITE8_HANDLER( williams2_paletteram_w )
 	palette_set_color(offset / 2, r, g, b);
 }
 
-
-WRITE8_HANDLER( williams2_fg_select_w )
+WRITE8_HANDLER(williams2_fg_select_w)
 {
 	force_partial_update(cpu_getscanline());
 	williams2_fg_color = data & 0x3f;
 }
 
-
-
-READ8_HANDLER( williams_video_counter_r )
+READ8_HANDLER(williams_video_counter_r)
 {
 	return cpu_getscanline() & 0xfc;
 }
 
-
-READ8_HANDLER( williams2_video_counter_r )
+READ8_HANDLER(williams2_video_counter_r)
 {
 	return cpu_getscanline();
 }
-
-
 
 static void get_tile_info(int tile_index)
 {
@@ -392,107 +359,96 @@ static void get_tile_info(int tile_index)
 	int y = (tile_index >> 1) & 7;
 	int color = 0;
 
-	switch (williams2_tilemap_config)
+	switch (williams2_tilemap_config) {
+	case WILLIAMS_TILEMAP_MYSTICM :
 	{
-		case WILLIAMS_TILEMAP_MYSTICM:
-		{
-			/* IC79 is a 74LS85 comparator that controls the low bit */
-			int a = 1 | ((color & 1) << 2) | ((color & 1) << 3);
-			int b = ((y & 6) >> 1);
-			int casc = (y & 1);
-			color = (a > b) || ((a == b) && !casc);
-			break;
-		}
+		/* IC79 is a 74LS85 comparator that controls the low bit */
+		int a = 1 | ((color & 1) << 2) | ((color & 1) << 3);
+		int b = ((y & 6) >> 1);
+		int casc = (y & 1);
+		color = (a > b) || ((a == b) && !casc);
+		break;
+	}
 
-		case WILLIAMS_TILEMAP_TSHOOT:
-			/* IC79 is a 74LS157 selector jumpered to be enabled */
-			color = y;
-			break;
+	case WILLIAMS_TILEMAP_TSHOOT :
+		/* IC79 is a 74LS157 selector jumpered to be enabled */
+		color = y;
+		break;
 
-		case WILLIAMS_TILEMAP_JOUST2:
-			/* IC79 is a 74LS157 selector jumpered to be disabled */
-			color = 0;
-			break;
+	case WILLIAMS_TILEMAP_JOUST2 :
+		/* IC79 is a 74LS157 selector jumpered to be disabled */
+		color = 0;
+		break;
 	}
 
 	SET_TILE_INFO(0, data & mask, color, (data & ~mask) ? TILE_FLIPX : 0);
 }
 
-
-WRITE8_HANDLER( williams2_bg_select_w )
+WRITE8_HANDLER(williams2_bg_select_w)
 {
 	force_partial_update(cpu_getscanline());
 
 	/* based on the tilemap config, only certain bits are used */
 	/* the rest are determined by other factors */
-	switch (williams2_tilemap_config)
-	{
-		case WILLIAMS_TILEMAP_MYSTICM:
-			/* IC79 is a 74LS85 comparator that controls the low bit */
-			data &= 0x3e;
-			break;
+	switch (williams2_tilemap_config) {
+	case WILLIAMS_TILEMAP_MYSTICM :
+		/* IC79 is a 74LS85 comparator that controls the low bit */
+		data &= 0x3e;
+		break;
 
-		case WILLIAMS_TILEMAP_TSHOOT:
-			/* IC79 is a 74LS157 selector jumpered to be enabled */
-			data &= 0x38;
-			break;
+	case WILLIAMS_TILEMAP_TSHOOT :
+		/* IC79 is a 74LS157 selector jumpered to be enabled */
+		data &= 0x38;
+		break;
 
-		case WILLIAMS_TILEMAP_JOUST2:
-			/* IC79 is a 74LS157 selector jumpered to be disabled */
-			data &= 0x3f;
-			break;
+	case WILLIAMS_TILEMAP_JOUST2 :
+		/* IC79 is a 74LS157 selector jumpered to be disabled */
+		data &= 0x3f;
+		break;
 	}
 	tilemap_set_palette_offset(bg_tilemap, data * 16);
 }
 
-
-WRITE8_HANDLER( williams2_tileram_w )
+WRITE8_HANDLER(williams2_tileram_w)
 {
 	williams2_tileram[offset] = data;
 	tilemap_mark_tile_dirty(bg_tilemap, offset);
 }
 
-
-WRITE8_HANDLER( williams2_xscroll_low_w )
+WRITE8_HANDLER(williams2_xscroll_low_w)
 {
 	force_partial_update(cpu_getscanline());
 	tilemap_xscroll = (tilemap_xscroll & ~0x00f) | ((data & 0x80) >> 4) | (data & 0x07);
 	tilemap_set_scrollx(bg_tilemap, 0, (tilemap_xscroll & 7) + ((tilemap_xscroll >> 3) * 6));
 }
 
-
-WRITE8_HANDLER( williams2_xscroll_high_w )
+WRITE8_HANDLER(williams2_xscroll_high_w)
 {
 	force_partial_update(cpu_getscanline());
 	tilemap_xscroll = (tilemap_xscroll & 0x00f) | (data << 4);
 	tilemap_set_scrollx(bg_tilemap, 0, (tilemap_xscroll & 7) + ((tilemap_xscroll >> 3) * 6));
 }
 
-
-
-WRITE8_HANDLER( blaster_remap_select_w )
+WRITE8_HANDLER(blaster_remap_select_w)
 {
 	force_partial_update(cpu_getscanline());
 	blitter_remap_index = data;
 	blitter_remap = blitter_remap_lookup + data * 256;
 }
 
-
-WRITE8_HANDLER( blaster_video_control_w )
+WRITE8_HANDLER(blaster_video_control_w)
 {
 	force_partial_update(cpu_getscanline());
 	blaster_video_control = data;
 }
 
-
-WRITE8_HANDLER( blaster_scanline_control_w )
+WRITE8_HANDLER(blaster_scanline_control_w)
 {
 	force_partial_update(cpu_getscanline());
 	blaster_scanline_control[offset] = data;
 }
 
-
-WRITE8_HANDLER( blaster_palette_0_w )
+WRITE8_HANDLER(blaster_palette_0_w)
 {
 	rgb_t color = palette_lookup[data ^ 0xff];
 
@@ -501,12 +457,10 @@ WRITE8_HANDLER( blaster_palette_0_w )
 	palette_set_color(16 + offset, RGB_RED(color), RGB_GREEN(color), RGB_BLUE(color));
 }
 
-
-
-static void blitter_init(int blitter_config, const UINT8 *remap_prom)
+static void blitter_init(int blitter_config, const UINT8* remap_prom)
 {
-	static const UINT8 dummy_table[] = { 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15 };
-	int i,j;
+	static const UINT8 dummy_table[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
+	int i, j;
 
 	/* by default, there is no clipping window - this will be touched only by games that have one */
 	williams_blitter_window_enable = 0;
@@ -518,16 +472,14 @@ static void blitter_init(int blitter_config, const UINT8 *remap_prom)
 	blitter_remap_lookup = auto_malloc(256 * 256);
 	blitter_remap_index = 0;
 	blitter_remap = blitter_remap_lookup;
-	for (i = 0; i < 256; i++)
-	{
-		const UINT8 *table = remap_prom ? (remap_prom + (i & 0x7f) * 16) : dummy_table;
+	for (i = 0; i < 256; i++) {
+		const UINT8* table = remap_prom ? (remap_prom + (i & 0x7f) * 16) : dummy_table;
 		for (j = 0; j < 256; j++)
 			blitter_remap_lookup[i * 256 + j] = (table[j >> 4] << 4) | table[j & 0x0f];
 	}
 }
 
-
-WRITE8_HANDLER( williams_blitter_w )
+WRITE8_HANDLER(williams_blitter_w)
 {
 	int sstart, dstart, w, h, accesses;
 	int estimated_clocks_at_4MHz;
@@ -563,21 +515,18 @@ WRITE8_HANDLER( williams_blitter_w )
 
 	/* Log blits */
 	logerror("%04X:Blit @ %3d : %02X%02X -> %02X%02X, %3dx%3d, mask=%02X, flags=%02X, icount=%d, win=%d\n",
-			activecpu_get_pc(), cpu_getscanline(),
-			blitterram[2], blitterram[3],
-			blitterram[4], blitterram[5],
-			blitterram[6], blitterram[7],
-			blitterram[1], blitterram[0],
-			((estimated_clocks_at_4MHz + 3) / 4), williams_blitter_window_enable);
+		activecpu_get_pc(), cpu_getscanline(),
+		blitterram[2], blitterram[3],
+		blitterram[4], blitterram[5],
+		blitterram[6], blitterram[7],
+		blitterram[1], blitterram[0],
+		((estimated_clocks_at_4MHz + 3) / 4), williams_blitter_window_enable);
 }
 
-
-WRITE8_HANDLER( williams2_blit_window_enable_w )
+WRITE8_HANDLER(williams2_blit_window_enable_w)
 {
 	williams_blitter_window_enable = data & 0x01;
 }
-
-
 
 INLINE void blit_pixel(int offset, int srcdata, int data, int mask, int solid)
 {
@@ -585,8 +534,7 @@ INLINE void blit_pixel(int offset, int srcdata, int data, int mask, int solid)
 	int pix = (offset < 0xc000) ? williams_videoram[offset] : program_read_byte(offset);
 
 	/* handle transparency */
-	if (data & 0x08)
-	{
+	if (data & 0x08) {
 		if (!(srcdata & 0xf0)) mask |= 0xf0;
 		if (!(srcdata & 0x0f)) mask |= 0x0f;
 	}
@@ -604,7 +552,6 @@ INLINE void blit_pixel(int offset, int srcdata, int data, int mask, int solid)
 	if (!williams_blitter_window_enable || offset < williams_blitter_clip_address || offset >= 0xc000)
 		program_write_byte(offset, pix);
 }
-
 
 static int blitter_core(int sstart, int dstart, int w, int h, int data)
 {
@@ -631,23 +578,20 @@ static int blitter_core(int sstart, int dstart, int w, int h, int data)
 	solid = blitterram[1];
 
 	/* first case: no shifting */
-	if (!(data & 0x20))
-	{
+	if (!(data & 0x20)) {
 		/* loop over the height */
-		for (i = 0; i < h; i++)
-		{
+		for (i = 0; i < h; i++) {
 			source = sstart & 0xffff;
 			dest = dstart & 0xffff;
 
 			/* loop over the width */
-			for (j = w; j > 0; j--)
-			{
+			for (j = w; j > 0; j--) {
 				blit_pixel(dest, blitter_remap[program_read_byte(source)], data, keepmask, solid);
 				accesses += 2;
 
 				/* advance */
 				source = (source + sxadv) & 0xffff;
-				dest   = (dest + dxadv) & 0xffff;
+				dest = (dest + dxadv) & 0xffff;
 			}
 
 			sstart += syadv;
@@ -659,17 +603,14 @@ static int blitter_core(int sstart, int dstart, int w, int h, int data)
 				dstart += dyadv;
 		}
 	}
-
 	/* second case: shifted one pixel */
-	else
-	{
+	else {
 		/* swap halves of the keep mask and the solid color */
 		keepmask = ((keepmask & 0xf0) >> 4) | ((keepmask & 0x0f) << 4);
 		solid = ((solid & 0xf0) >> 4) | ((solid & 0x0f) << 4);
 
 		/* loop over the height */
-		for (i = 0; i < h; i++)
-		{
+		for (i = 0; i < h; i++) {
 			int pixdata;
 
 			source = sstart & 0xffff;
@@ -681,17 +622,16 @@ static int blitter_core(int sstart, int dstart, int w, int h, int data)
 			accesses += 2;
 
 			source = (source + sxadv) & 0xffff;
-			dest   = (dest + dxadv) & 0xffff;
+			dest = (dest + dxadv) & 0xffff;
 
 			/* loop over the width */
-			for (j = w - 1; j > 0; j--)
-			{
+			for (j = w - 1; j > 0; j--) {
 				pixdata = (pixdata << 8) | blitter_remap[program_read_byte(source)];
 				blit_pixel(dest, (pixdata >> 4) & 0xff, data, keepmask, solid);
 				accesses += 2;
 
 				source = (source + sxadv) & 0xffff;
-				dest   = (dest + dxadv) & 0xffff;
+				dest = (dest + dxadv) & 0xffff;
 			}
 
 			/* right edge case */
@@ -710,3 +650,4 @@ static int blitter_core(int sstart, int dstart, int w, int h, int data)
 
 	return accesses;
 }
+

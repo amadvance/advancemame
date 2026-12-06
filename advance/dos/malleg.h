@@ -37,9 +37,11 @@
 
 #include "mousedrv.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /**
  * Mouse driver "allegro".
@@ -47,9 +49,11 @@ extern "C" {
  */
 extern mouseb_driver mouseb_allegro_driver;
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

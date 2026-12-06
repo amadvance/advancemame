@@ -91,30 +91,24 @@
  * 9E280000-9E2FFFFF     W   -------- -------- -------- --------   VRAM copy destination address latch
  */
 
-
 #include "driver.h"
 #include "cpu/asap/asap.h"
 #include "machine/atarigen.h"
 #include "sndhrdw/atarijsa.h"
 #include "beathead.h"
 
+static UINT32* ram_base;
+static UINT32* rom_base;
 
+static double hblank_offset;
 
-static UINT32 *	ram_base;
-static UINT32 *	rom_base;
+static UINT8 irq_line_state;
+static UINT8 irq_enable[3];
+static UINT8 irq_state[3];
 
-static double		hblank_offset;
+static UINT8 eeprom_enabled;
 
-static UINT8		irq_line_state;
-static UINT8		irq_enable[3];
-static UINT8		irq_state[3];
-
-static UINT8		eeprom_enabled;
-
-
-#define MAX_SCANLINES	262
-
-
+#define MAX_SCANLINES 262
 
 static void update_interrupts(void);
 
@@ -140,8 +134,7 @@ static void scanline_callback(int scanline)
 	timer_set(cpu_getscanlinetime(scanline) - hblank_offset, scanline, scanline_callback);
 }
 
-
-static MACHINE_RESET( beathead )
+static MACHINE_RESET(beathead)
 {
 	/* reset the common subsystems */
 	atarigen_eeprom_reset();
@@ -162,28 +155,24 @@ static MACHINE_RESET( beathead )
 	irq_enable[0] = irq_enable[1] = irq_enable[2] = 0;
 }
 
-
-
 static void update_interrupts(void)
 {
 	int gen_int;
 
 	/* compute the combined interrupt signal */
-	gen_int  = irq_state[0] & irq_enable[0];
+	gen_int = irq_state[0] & irq_enable[0];
 	gen_int |= irq_state[1] & irq_enable[1];
 	gen_int |= irq_state[2] & irq_enable[2];
-	gen_int  = gen_int ? ASSERT_LINE : CLEAR_LINE;
+	gen_int = gen_int ? ASSERT_LINE : CLEAR_LINE;
 
 	/* if it's changed since the last time, call through */
-	if (irq_line_state != gen_int)
-	{
+	if (irq_line_state != gen_int) {
 		irq_line_state = gen_int;
-			cpunum_set_input_line(0, ASAP_IRQ0, irq_line_state);
+		cpunum_set_input_line(0, ASAP_IRQ0, irq_line_state);
 	}
 }
 
-
-static WRITE32_HANDLER( interrupt_control_w )
+static WRITE32_HANDLER(interrupt_control_w)
 {
 	int irq = offset & 3;
 	int control = (offset >> 2) & 1;
@@ -200,46 +189,37 @@ static WRITE32_HANDLER( interrupt_control_w )
 	update_interrupts();
 }
 
-
-static READ32_HANDLER( interrupt_control_r )
+static READ32_HANDLER(interrupt_control_r)
 {
 	/* return the enables as a bitfield */
 	return (irq_enable[0]) | (irq_enable[1] << 1) | (irq_enable[2] << 2);
 }
 
-
-
-static WRITE32_HANDLER( eeprom_data_w )
+static WRITE32_HANDLER(eeprom_data_w)
 {
-	if (eeprom_enabled)
-	{
+	if (eeprom_enabled) {
 		mem_mask |= 0xffffff00;
 		COMBINE_DATA(generic_nvram32 + offset);
 		eeprom_enabled = 0;
 	}
 }
 
-
-static WRITE32_HANDLER( eeprom_enable_w )
+static WRITE32_HANDLER(eeprom_enable_w)
 {
 	eeprom_enabled = 1;
 }
 
-
-
-static READ32_HANDLER( input_0_r )
+static READ32_HANDLER(input_0_r)
 {
 	return readinputport(0);
 }
 
-
-static READ32_HANDLER( input_1_r )
+static READ32_HANDLER(input_1_r)
 {
 	return readinputport(1);
 }
 
-
-static READ32_HANDLER( input_2_r )
+static READ32_HANDLER(input_2_r)
 {
 	int result = readinputport(2);
 	if (atarigen_sound_to_cpu_ready) result ^= 0x10;
@@ -247,43 +227,34 @@ static READ32_HANDLER( input_2_r )
 	return result;
 }
 
-
-static READ32_HANDLER( input_3_r )
+static READ32_HANDLER(input_3_r)
 {
 	return readinputport(3);
 }
 
-
-
-static READ32_HANDLER( sound_data_r )
+static READ32_HANDLER(sound_data_r)
 {
-	return atarigen_sound_r(offset,0);
+	return atarigen_sound_r(offset, 0);
 }
 
-
-static WRITE32_HANDLER( sound_data_w )
+static WRITE32_HANDLER(sound_data_w)
 {
 	if (ACCESSING_LSB32)
 		atarigen_sound_w(offset, data, mem_mask);
 }
 
-
-static WRITE32_HANDLER( sound_reset_w )
+static WRITE32_HANDLER(sound_reset_w)
 {
 	logerror("Sound reset = %d\n", !offset);
 	cpunum_set_input_line(1, INPUT_LINE_RESET, offset ? CLEAR_LINE : ASSERT_LINE);
 }
 
-
-
-static WRITE32_HANDLER( coin_count_w )
+static WRITE32_HANDLER(coin_count_w)
 {
 	coin_counter_w(0, !offset);
 }
 
-
-
-static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 32 )
+static ADDRESS_MAP_START(main_map, ADDRESS_SPACE_PROGRAM, 32)
 	AM_RANGE(0x00000000, 0x0001ffff) AM_RAM AM_BASE(&ram_base)
 	AM_RANGE(0x01800000, 0x01bfffff) AM_ROM AM_REGION(REGION_USER1, 0) AM_BASE(&rom_base)
 	AM_RANGE(0x40000000, 0x400007ff) AM_READWRITE(MRA32_RAM, eeprom_data_w) AM_BASE(&generic_nvram32) AM_SIZE(&generic_nvram_size)
@@ -302,7 +273,7 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x41000700, 0x41000703) AM_WRITE(watchdog_reset32_w)
 	AM_RANGE(0x42000000, 0x4201ffff) AM_READWRITE(MRA32_RAM, beathead_palette_w) AM_BASE(&paletteram32)
 	AM_RANGE(0x43000000, 0x43000007) AM_READWRITE(beathead_hsync_ram_r, beathead_hsync_ram_w)
-	AM_RANGE(0x8df80000, 0x8df80003) AM_READ(MRA32_NOP)	/* noisy x4 during scanline int */
+	AM_RANGE(0x8df80000, 0x8df80003) AM_READ(MRA32_NOP) /* noisy x4 during scanline int */
 	AM_RANGE(0x8f380000, 0x8f3fffff) AM_WRITE(beathead_vram_latch_w)
 	AM_RANGE(0x8f900000, 0x8f97ffff) AM_WRITE(beathead_vram_transparent_w)
 	AM_RANGE(0x8f980000, 0x8f9fffff) AM_RAM AM_BASE(&videoram32)
@@ -311,56 +282,52 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x9e280000, 0x9e2fffff) AM_WRITE(beathead_vram_copy_w)
 ADDRESS_MAP_END
 
-
-
-INPUT_PORTS_START( beathead )
+INPUT_PORTS_START(beathead)
 	PORT_START
-	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
-	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
-	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_START2 )
-	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(2)
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
-	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
-	PORT_BIT( 0xff00, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(2)
+	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(2)
+	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_START2)
+	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x0008, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_PLAYER(2)
+	PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_PLAYER(2)
+	PORT_BIT(0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_PLAYER(2)
+	PORT_BIT(0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_PLAYER(2)
+	PORT_BIT(0xff00, IP_ACTIVE_LOW, IPT_UNUSED)
 
 	PORT_START
-	PORT_BIT( 0x00ff, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
-	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
-	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_START1 )
-	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
-	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
-	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
-	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
+	PORT_BIT(0x00ff, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x0100, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1)
+	PORT_BIT(0x0200, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1)
+	PORT_BIT(0x0200, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0x0400, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x0800, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x1000, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_PLAYER(1)
+	PORT_BIT(0x2000, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_PLAYER(1)
+	PORT_BIT(0x4000, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_PLAYER(1)
+	PORT_BIT(0x8000, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_PLAYER(1)
 
 	PORT_START
-	PORT_BIT( 0x000f, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_SPECIAL )
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_SPECIAL )
-	PORT_SERVICE( 0x0040, IP_ACTIVE_LOW )
-	PORT_BIT( 0xff80, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_BIT(0x000f, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_SPECIAL)
+	PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_SPECIAL)
+	PORT_SERVICE(0x0040, IP_ACTIVE_LOW)
+	PORT_BIT(0xff80, IP_ACTIVE_LOW, IPT_UNUSED)
 
 	PORT_START
-	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x0006, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_COIN2 )
-	PORT_BIT( 0xfff0, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_COIN1)
+	PORT_BIT(0x0006, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x0008, IP_ACTIVE_LOW, IPT_COIN2)
+	PORT_BIT(0xfff0, IP_ACTIVE_LOW, IPT_UNUSED)
 
-	JSA_III_PORT	/* audio board port */
+	JSA_III_PORT /* audio board port */
 INPUT_PORTS_END
 
-
-
-static MACHINE_DRIVER_START( beathead )
+static MACHINE_DRIVER_START(beathead)
 
 	/* basic machine hardware */
 	MDRV_CPU_ADD(ASAP, ATARI_CLOCK_14MHz)
-	MDRV_CPU_PROGRAM_MAP(main_map,0)
+	MDRV_CPU_PROGRAM_MAP(main_map, 0)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION((int)(((262. - 240.) / 262.) * 1000000. / 60.))
@@ -370,8 +337,8 @@ static MACHINE_DRIVER_START( beathead )
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_UPDATE_BEFORE_VBLANK)
-	MDRV_SCREEN_SIZE(42*8, 30*8)
-	MDRV_VISIBLE_AREA(0*8, 42*8-1, 0*8, 30*8-1)
+	MDRV_SCREEN_SIZE(42 * 8, 30 * 8)
+	MDRV_VISIBLE_AREA(0 * 8, 42 * 8 - 1, 0 * 8, 30 * 8 - 1)
 	MDRV_PALETTE_LENGTH(32768)
 
 	MDRV_VIDEO_START(beathead)
@@ -381,37 +348,32 @@ static MACHINE_DRIVER_START( beathead )
 	MDRV_IMPORT_FROM(jsa_iii_mono)
 MACHINE_DRIVER_END
 
+ROM_START(beathead)
+	ROM_REGION(0x14000, REGION_CPU2, 0) /* 64k + 16k for 6502 code */
+	ROM_LOAD("bhsnd.bin", 0x10000, 0x4000, CRC(dfd33f02) SHA1(479a4838c89691d5a4654a4cd84b6433a9e86109))
+	ROM_CONTINUE(0x04000, 0xc000)
 
+	ROM_REGION32_LE(0x400000, REGION_USER1, 0) /* 4MB for ASAP code */
+	ROM_LOAD32_BYTE("bhprog0.bin", 0x000000, 0x80000, CRC(87975721) SHA1(862cb3a290c829aedea26ee7100c50a12e9517e7))
+	ROM_LOAD32_BYTE("bhprog1.bin", 0x000001, 0x80000, CRC(25d89743) SHA1(9ff9a41355aa6914efc4a44909026e648a3c40f3))
+	ROM_LOAD32_BYTE("bhprog2.bin", 0x000002, 0x80000, CRC(87722609) SHA1(dbd766fa57f4528702a98db28ae48fb5d2a7f7df))
+	ROM_LOAD32_BYTE("bhprog3.bin", 0x000003, 0x80000, CRC(a795d616) SHA1(d3b201be62486f3b12e1b20c4694eeff0b4e3fca))
+	ROM_LOAD32_BYTE("bhpics0.bin", 0x200000, 0x80000, CRC(926bf65d) SHA1(49f25a2844ca1cd940d17fc56c0d2698e95e0e1d))
+	ROM_LOAD32_BYTE("bhpics1.bin", 0x200001, 0x80000, CRC(a8f12e41) SHA1(693cb7a2510f34af5442870a6ae4d19445d991f9))
+	ROM_LOAD32_BYTE("bhpics2.bin", 0x200002, 0x80000, CRC(00b96481) SHA1(39daa46321c1d4f8bce8c25d0450b97f1f19dedb))
+	ROM_LOAD32_BYTE("bhpics3.bin", 0x200003, 0x80000, CRC(99c4f1db) SHA1(aba4440c5cdf413f970a0c65457e2d1b37caf2d6))
 
-ROM_START( beathead )
-	ROM_REGION( 0x14000, REGION_CPU2, 0 )			/* 64k + 16k for 6502 code */
-	ROM_LOAD( "bhsnd.bin",  0x10000, 0x4000, CRC(dfd33f02) SHA1(479a4838c89691d5a4654a4cd84b6433a9e86109) )
-	ROM_CONTINUE(           0x04000, 0xc000 )
-
-	ROM_REGION32_LE( 0x400000, REGION_USER1, 0 )	/* 4MB for ASAP code */
-	ROM_LOAD32_BYTE( "bhprog0.bin", 0x000000, 0x80000, CRC(87975721) SHA1(862cb3a290c829aedea26ee7100c50a12e9517e7) )
-	ROM_LOAD32_BYTE( "bhprog1.bin", 0x000001, 0x80000, CRC(25d89743) SHA1(9ff9a41355aa6914efc4a44909026e648a3c40f3) )
-	ROM_LOAD32_BYTE( "bhprog2.bin", 0x000002, 0x80000, CRC(87722609) SHA1(dbd766fa57f4528702a98db28ae48fb5d2a7f7df) )
-	ROM_LOAD32_BYTE( "bhprog3.bin", 0x000003, 0x80000, CRC(a795d616) SHA1(d3b201be62486f3b12e1b20c4694eeff0b4e3fca) )
-	ROM_LOAD32_BYTE( "bhpics0.bin", 0x200000, 0x80000, CRC(926bf65d) SHA1(49f25a2844ca1cd940d17fc56c0d2698e95e0e1d) )
-	ROM_LOAD32_BYTE( "bhpics1.bin", 0x200001, 0x80000, CRC(a8f12e41) SHA1(693cb7a2510f34af5442870a6ae4d19445d991f9) )
-	ROM_LOAD32_BYTE( "bhpics2.bin", 0x200002, 0x80000, CRC(00b96481) SHA1(39daa46321c1d4f8bce8c25d0450b97f1f19dedb) )
-	ROM_LOAD32_BYTE( "bhpics3.bin", 0x200003, 0x80000, CRC(99c4f1db) SHA1(aba4440c5cdf413f970a0c65457e2d1b37caf2d6) )
-
-	ROM_REGION( 0x100000, REGION_SOUND1, 0 )		/* 1MB for ADPCM */
-	ROM_LOAD( "bhpcm0.bin",  0x80000, 0x20000, CRC(609ca626) SHA1(9bfc913fc4c3453b132595f8553245376bce3a51) )
-	ROM_LOAD( "bhpcm1.bin",  0xa0000, 0x20000, CRC(35511509) SHA1(41294b81e253db5d2f30f8589dd59729a31bb2bb) )
-	ROM_LOAD( "bhpcm2.bin",  0xc0000, 0x20000, CRC(f71a840a) SHA1(09d045552704cd1434307f9a36ce03c5c06a8ff6) )
-	ROM_LOAD( "bhpcm3.bin",  0xe0000, 0x20000, CRC(fedd4936) SHA1(430ed894fa4bfcd56ee5a8a8ef5e161246530e2d) )
+	ROM_REGION(0x100000, REGION_SOUND1, 0) /* 1MB for ADPCM */
+	ROM_LOAD("bhpcm0.bin", 0x80000, 0x20000, CRC(609ca626) SHA1(9bfc913fc4c3453b132595f8553245376bce3a51))
+	ROM_LOAD("bhpcm1.bin", 0xa0000, 0x20000, CRC(35511509) SHA1(41294b81e253db5d2f30f8589dd59729a31bb2bb))
+	ROM_LOAD("bhpcm2.bin", 0xc0000, 0x20000, CRC(f71a840a) SHA1(09d045552704cd1434307f9a36ce03c5c06a8ff6))
+	ROM_LOAD("bhpcm3.bin", 0xe0000, 0x20000, CRC(fedd4936) SHA1(430ed894fa4bfcd56ee5a8a8ef5e161246530e2d))
 ROM_END
-
-
 
 /* In-game hotspot @ 0180F8D8 */
 
-
-static UINT32 *speedup_data;
-static READ32_HANDLER( speedup_r )
+static UINT32 * speedup_data;
+static READ32_HANDLER(speedup_r)
 {
 	int result = *speedup_data;
 	if ((activecpu_get_previouspc() & 0xfffff) == 0x006f0 && result == activecpu_get_reg(ASAP_R3))
@@ -419,14 +381,12 @@ static READ32_HANDLER( speedup_r )
 	return result;
 }
 
-
-static UINT32 *movie_speedup_data;
-static READ32_HANDLER( movie_speedup_r )
+static UINT32* movie_speedup_data;
+static READ32_HANDLER(movie_speedup_r)
 {
 	int result = *movie_speedup_data;
 	if ((activecpu_get_previouspc() & 0xfffff) == 0x00a88 && (activecpu_get_reg(ASAP_R28) & 0xfffff) == 0x397c0 &&
-		movie_speedup_data[4] == activecpu_get_reg(ASAP_R1))
-	{
+		movie_speedup_data[4] == activecpu_get_reg(ASAP_R1)) {
 		UINT32 temp = (INT16)result + movie_speedup_data[4] * 262;
 		if (temp - (UINT32)activecpu_get_reg(ASAP_R15) < (UINT32)activecpu_get_reg(ASAP_R23))
 			cpu_spinuntil_int();
@@ -434,9 +394,7 @@ static READ32_HANDLER( movie_speedup_r )
 	return result;
 }
 
-
-
-static DRIVER_INIT( beathead )
+static DRIVER_INIT(beathead)
 {
 	/* initialize the common systems */
 	atarigen_eeprom_default = NULL;
@@ -448,6 +406,5 @@ static DRIVER_INIT( beathead )
 	movie_speedup_data = memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x00000804, 0x00000807, 0, 0, movie_speedup_r);
 }
 
+GAME(1993, beathead, 0, beathead, beathead, beathead, ROT0, "Atari Games", "BeatHead (prototype)", 0)
 
-
-GAME( 1993, beathead, 0, beathead, beathead, beathead, ROT0, "Atari Games", "BeatHead (prototype)", 0 )

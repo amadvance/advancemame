@@ -10,17 +10,15 @@
 #include "cpu/tms34010/34010ops.h"
 #include "artmagic.h"
 
+#define INSTANT_BLIT 1
 
-#define INSTANT_BLIT		1
-
-
-UINT16 *artmagic_vram0;
-UINT16 *artmagic_vram1;
+UINT16* artmagic_vram0;
+UINT16* artmagic_vram1;
 
 /* decryption parameters */
 int artmagic_xor[16], artmagic_is_stoneball;
 
-static UINT16 *blitter_base;
+static UINT16* blitter_base;
 static UINT32 blitter_mask;
 static UINT16 blitter_data[8];
 static UINT8 blitter_page;
@@ -29,9 +27,7 @@ static UINT8 blitter_page;
 static double blitter_busy_until;
 #endif
 
-
-
-INLINE UINT16 *address_to_vram(offs_t *address)
+INLINE UINT16* address_to_vram(offs_t* address)
 {
 	offs_t original = *address;
 	*address = TOWORD(original & 0x001fffff);
@@ -42,37 +38,30 @@ INLINE UINT16 *address_to_vram(offs_t *address)
 	return NULL;
 }
 
-
-
-VIDEO_START( artmagic )
+VIDEO_START(artmagic)
 {
-	blitter_base = (UINT16 *)memory_region(REGION_GFX1);
-	blitter_mask = memory_region_length(REGION_GFX1)/2 - 1;
+	blitter_base = (UINT16*)memory_region(REGION_GFX1);
+	blitter_mask = memory_region_length(REGION_GFX1) / 2 - 1;
 	return 0;
 }
 
-
-
-void artmagic_to_shiftreg(offs_t address, UINT16 *data)
+void artmagic_to_shiftreg(offs_t address, UINT16* data)
 {
-	UINT16 *vram = address_to_vram(&address);
+	UINT16* vram = address_to_vram(&address);
 	if (vram)
 		memcpy(data, &vram[address], TOBYTE(0x2000));
 }
 
-
-void artmagic_from_shiftreg(offs_t address, UINT16 *data)
+void artmagic_from_shiftreg(offs_t address, UINT16* data)
 {
-	UINT16 *vram = address_to_vram(&address);
+	UINT16* vram = address_to_vram(&address);
 	if (vram)
 		memcpy(&vram[address], data, TOBYTE(0x2000));
 }
 
-
-
 static void execute_blit(void)
 {
-	UINT16 *dest = blitter_page ? artmagic_vram0 : artmagic_vram1;
+	UINT16* dest = blitter_page ? artmagic_vram0 : artmagic_vram1;
 	int offset = ((blitter_data[1] & 0xff) << 16) | blitter_data[0];
 	int color = (blitter_data[1] >> 4) & 0xf0;
 	int x = (INT16)blitter_data[2];
@@ -83,17 +72,13 @@ static void execute_blit(void)
 	int h = (blitter_data[7] >> 8) + 1;
 	int i, j, sx, sy, last;
 
-
 	profiler_mark(PROFILER_VIDEO);
 
 	last = 0;
 	sy = y;
-	for (i = 0; i < h; i++)
-	{
-		if ((i & 1) || !((masky << ((i/2) & 7)) & 0x80))
-		{
-			if (sy >= 0 && sy < 256)
-			{
+	for (i = 0; i < h; i++) {
+		if ((i & 1) || !((masky << ((i / 2) & 7)) & 0x80)) {
+			if (sy >= 0 && sy < 256) {
 				int tsy = sy * TOWORD(0x2000);
 				sx = x;
 
@@ -108,21 +93,18 @@ static void execute_blit(void)
 				 * bits 1 and 3, so I can handle both at the same time.
 				 */
 				last = 0;
-				if (i == 0)	/* first line */
-				{
+				if (i == 0) { /* first line */
 					/* ultennis, stonebal */
 					last ^= (blitter_data[7] & 0x0001);
 					if (artmagic_is_stoneball)
 						last ^= ((blitter_data[0] & 0x0020) >> 3);
-					else	/* ultennis */
+					else /* ultennis */
 						last ^= (((blitter_data[0] + 1) & 0x0040) >> 4);
 
 					/* cheesech */
 					last ^= ((blitter_data[7] & 0x0400) >> 9);
 					last ^= ((blitter_data[0] & 0x2000) >> 10);
-				}
-				else	/* following lines */
-				{
+				} else { /* following lines */
 					int val = blitter_base[offset & blitter_mask];
 
 					/* ultennis, stonebal */
@@ -136,16 +118,23 @@ static void execute_blit(void)
 					last ^= ((val & 0xa000) >> 12);
 				}
 
-				for (j = 0; j < w; j += 4)
-				{
-					UINT16 val = blitter_base[(offset + j/4) & blitter_mask];
-					if (sx < 508)
-					{
+				for (j = 0; j < w; j += 4) {
+					UINT16 val = blitter_base[(offset + j / 4) & blitter_mask];
+					if (sx < 508) {
 						if (h == 1 && artmagic_is_stoneball)
-							last = ((val) >>  0) & 0xf;
+							last = ((val) >> 0) & 0xf;
 						else
-							last = ((val ^ artmagic_xor[last]) >>  0) & 0xf;
-						if (!((maskx << ((j/2) & 7)) & 0x80))
+							last = ((val ^ artmagic_xor[last]) >> 0) & 0xf;
+						if (!((maskx << ((j / 2) & 7)) & 0x80)) {
+							if (last && sx >= 0 && sx < 512)
+								dest[tsy + sx] = color | (last);
+							sx++;
+						}
+
+						if (h == 1 && artmagic_is_stoneball)
+							last = ((val) >> 4) & 0xf;
+						else
+							last = ((val ^ artmagic_xor[last]) >> 4) & 0xf;
 						{
 							if (last && sx >= 0 && sx < 512)
 								dest[tsy + sx] = color | (last);
@@ -153,21 +142,10 @@ static void execute_blit(void)
 						}
 
 						if (h == 1 && artmagic_is_stoneball)
-							last = ((val) >>  4) & 0xf;
+							last = ((val) >> 8) & 0xf;
 						else
-							last = ((val ^ artmagic_xor[last]) >>  4) & 0xf;
-						{
-							if (last && sx >= 0 && sx < 512)
-								dest[tsy + sx] = color | (last);
-							sx++;
-						}
-
-						if (h == 1 && artmagic_is_stoneball)
-							last = ((val) >>  8) & 0xf;
-						else
-							last = ((val ^ artmagic_xor[last]) >>  8) & 0xf;
-						if (!((maskx << ((j/2) & 7)) & 0x40))
-						{
+							last = ((val ^ artmagic_xor[last]) >> 8) & 0xf;
+						if (!((maskx << ((j / 2) & 7)) & 0x40)) {
 							if (last && sx >= 0 && sx < 512)
 								dest[tsy + sx] = color | (last);
 							sx++;
@@ -187,18 +165,17 @@ static void execute_blit(void)
 			}
 			sy++;
 		}
-		offset += w/4;
+		offset += w / 4;
 	}
 
 	profiler_mark(PROFILER_END);
 
 #if (!INSTANT_BLIT)
-	blitter_busy_until = timer_get_time() + (w*h*TIME_IN_NSEC(20));
+	blitter_busy_until = timer_get_time() + (w * h * TIME_IN_NSEC(20));
 #endif
 }
 
-
-READ16_HANDLER( artmagic_blitter_r )
+READ16_HANDLER(artmagic_blitter_r)
 {
 	/*
 	 * bit 1 is a busy flag; loops tightly if clear
@@ -213,8 +190,7 @@ READ16_HANDLER( artmagic_blitter_r )
 	return result;
 }
 
-
-WRITE16_HANDLER( artmagic_blitter_w )
+WRITE16_HANDLER(artmagic_blitter_w)
 {
 	COMBINE_DATA(&blitter_data[offset]);
 
@@ -227,12 +203,10 @@ WRITE16_HANDLER( artmagic_blitter_w )
 		blitter_page = (data >> 1) & 1;
 }
 
-
-
-VIDEO_UPDATE( artmagic )
+VIDEO_UPDATE(artmagic)
 {
 	UINT32 offset, dpytap;
-	UINT16 *vram;
+	UINT16* vram;
 	int x, y;
 
 	/* get the current parameters */
@@ -243,8 +217,7 @@ VIDEO_UPDATE( artmagic )
 
 	/* compute the base and offset */
 	vram = address_to_vram(&offset);
-	if (!vram || tms34010_io_display_blanked(0))
-	{
+	if (!vram || tms34010_io_display_blanked(0)) {
 		fillbitmap(bitmap, get_black_pen(), cliprect);
 		return;
 	}
@@ -252,11 +225,11 @@ VIDEO_UPDATE( artmagic )
 	offset += dpytap;
 
 	/* render the bitmap */
-	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-	{
-		UINT16 *dest = (UINT16 *)bitmap->base + y * bitmap->rowpixels;
+	for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
+		UINT16* dest = (UINT16*)bitmap->base + y * bitmap->rowpixels;
 		for (x = cliprect->min_x; x <= cliprect->max_x; x++)
 			dest[x] = vram[(offset + x) & TOWORD(0x1fffff)] & 0xff;
 		offset += TOWORD(0x2000);
 	}
 }
+

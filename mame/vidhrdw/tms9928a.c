@@ -49,7 +49,6 @@
 #include "driver.h"
 #include "tms9928a.h"
 
-
 /*
  * New palette (R. Nabet).
  *
@@ -78,7 +77,7 @@
  * E Gray          0.80    0.47    0.47    0.80    0.80    0.80    204 204 204
  * F White         1.00    0.47    0.47    1.00    1.00    1.00    255 255 255
  */
-static unsigned char TMS9928A_palette[16*3] =
+static unsigned char TMS9928A_palette[16 * 3] =
 {
 	0, 0, 0,
 	0, 0, 0,
@@ -100,61 +99,62 @@ static unsigned char TMS9928A_palette[16*3] =
 
 /* * Defines for `dirty' optimization */
 
-#define MAX_DIRTY_COLOUR        (256*3)
-#define MAX_DIRTY_PATTERN       (256*3)
-#define MAX_DIRTY_NAME          (40*24)
+#define MAX_DIRTY_COLOUR (256 * 3)
+#define MAX_DIRTY_PATTERN (256 * 3)
+#define MAX_DIRTY_NAME (40 * 24)
 
 /* * Forward declarations of internal functions. */
-static void _TMS9928A_mode0 (mame_bitmap*);
-static void _TMS9928A_mode1 (mame_bitmap*);
-static void _TMS9928A_mode2 (mame_bitmap*);
-static void _TMS9928A_mode12 (mame_bitmap*);
-static void _TMS9928A_mode3 (mame_bitmap*);
-static void _TMS9928A_mode23 (mame_bitmap*);
-static void _TMS9928A_modebogus (mame_bitmap*);
-static void _TMS9928A_sprites (mame_bitmap*);
-static void _TMS9928A_change_register (int reg, UINT8 data);
-static void _TMS9928A_set_dirty (char);
+static void _TMS9928A_mode0(mame_bitmap*);
+static void _TMS9928A_mode1(mame_bitmap*);
+static void _TMS9928A_mode2(mame_bitmap*);
+static void _TMS9928A_mode12(mame_bitmap*);
+static void _TMS9928A_mode3(mame_bitmap*);
+static void _TMS9928A_mode23(mame_bitmap*);
+static void _TMS9928A_modebogus(mame_bitmap*);
+static void _TMS9928A_sprites(mame_bitmap*);
+static void _TMS9928A_change_register(int reg, UINT8 data);
+static void _TMS9928A_set_dirty(char);
 
 static void (*ModeHandlers[])(mame_bitmap*) = {
-        _TMS9928A_mode0, _TMS9928A_mode1, _TMS9928A_mode2,  _TMS9928A_mode12,
-        _TMS9928A_mode3, _TMS9928A_modebogus, _TMS9928A_mode23,
-        _TMS9928A_modebogus };
+	_TMS9928A_mode0, _TMS9928A_mode1, _TMS9928A_mode2, _TMS9928A_mode12,
+	_TMS9928A_mode3, _TMS9928A_modebogus, _TMS9928A_mode23,
+	_TMS9928A_modebogus
+};
 
-#define IMAGE_SIZE (256*192)        /* size of rendered image        */
+#define IMAGE_SIZE (256 * 192) /* size of rendered image        */
 
-#define LEFT_BORDER			15		/* a bit less for 9918a??? */
-#define RIGHT_BORDER		15		/* 13 for 9929a */
-#define TOP_BORDER_60HZ		27
-#define BOTTOM_BORDER_60HZ	24
-#define TOP_BORDER_50HZ		51		/* unknown (102 for top+bottom?) */
-#define BOTTOM_BORDER_50HZ	51		/* unknown (102 for top+bottom?) */
-#define TOP_BORDER			tms.top_border
-#define BOTTOM_BORDER		tms.bottom_border
+#define LEFT_BORDER 15 /* a bit less for 9918a??? */
+#define RIGHT_BORDER 15 /* 13 for 9929a */
+#define TOP_BORDER_60HZ 27
+#define BOTTOM_BORDER_60HZ 24
+#define TOP_BORDER_50HZ 51 /* unknown (102 for top+bottom?) */
+#define BOTTOM_BORDER_50HZ 51 /* unknown (102 for top+bottom?) */
+#define TOP_BORDER tms.top_border
+#define BOTTOM_BORDER tms.bottom_border
 
 #define TMS_SPRITES_ENABLED ((tms.Regs[1] & 0x50) == 0x40)
 #define TMS_50HZ ((tms.model == TMS9929) || (tms.model == TMS9929A))
 #define TMS_REVA ((tms.model == TMS99x8A) || (tms.model == TMS9929A))
-#define TMS_MODE ( (TMS_REVA ? (tms.Regs[0] & 2) : 0) | \
-	((tms.Regs[1] & 0x10)>>4) | ((tms.Regs[1] & 8)>>1))
+#define TMS_MODE ((TMS_REVA ? (tms.Regs[0] & 2) : 0) | \
+	((tms.Regs[1] & 0x10) >> 4) | ((tms.Regs[1] & 8) >> 1))
 
 typedef struct {
-    /* TMS9928A internal settings */
-    UINT8 ReadAhead,Regs[8],StatusReg,oldStatusReg,FirstByte,latch,INT;
-    INT32 Addr,BackColour,Change,mode;
-    int colour,pattern,nametbl,spriteattribute,spritepattern;
-    int colourmask,patternmask;
-    void (*INTCallback)(int);
-    /* memory */
-    UINT8 *vMem, *dBackMem;
-    mame_bitmap *tmpbmp;
-    int vramsize, model;
-    /* emulation settings */
-    int LimitSprites; /* max 4 sprites on a row, like original TMS9918A */
-    int top_border, bottom_border;
-    /* dirty tables */
-    char anyDirtyColour, anyDirtyName, anyDirtyPattern;
-    char *DirtyColour, *DirtyName, *DirtyPattern;
+	/* TMS9928A internal settings */
+	UINT8 ReadAhead, Regs[8], StatusReg, oldStatusReg, FirstByte, latch, INT;
+	INT32 Addr, BackColour, Change, mode;
+	int colour, pattern, nametbl, spriteattribute, spritepattern;
+	int colourmask, patternmask;
+	void (*INTCallback)(int);
+	/* memory */
+	UINT8* vMem, * dBackMem;
+	mame_bitmap* tmpbmp;
+	int vramsize, model;
+	/* emulation settings */
+	int LimitSprites; /* max 4 sprites on a row, like original TMS9918A */
+	int top_border, bottom_border;
+	/* dirty tables */
+	char anyDirtyColour, anyDirtyName, anyDirtyPattern;
+	char* DirtyColour, * DirtyName, * DirtyPattern;
 } TMS9928A;
 
 static TMS9928A tms_chip[2];
@@ -164,65 +164,66 @@ static int tms_index;
 /**
  * * initialize the palette
  */
-static PALETTE_INIT( tms9928a )
+static PALETTE_INIT(tms9928a)
 {
 	palette_set_colors(0, TMS9928A_palette, TMS9928A_PALETTE_SIZE);
 }
 
-
 /**
  * * The init, reset and shutdown functions
  */
-void TMS9928A_reset () {
-    int  i;
+void TMS9928A_reset()
+{
+	int i;
 
-    for (i=0;i<8;i++) tms.Regs[i] = 0;
-    tms.StatusReg = 0;
-    tms.nametbl = tms.pattern = tms.colour = 0;
-    tms.spritepattern = tms.spriteattribute = 0;
-    tms.colourmask = tms.patternmask = 0;
-    tms.Addr = tms.ReadAhead = tms.INT = 0;
-    tms.mode = tms.BackColour = 0;
-    tms.Change = 1;
-    tms.FirstByte = 0;
+	for (i = 0; i < 8; i++) tms.Regs[i] = 0;
+	tms.StatusReg = 0;
+	tms.nametbl = tms.pattern = tms.colour = 0;
+	tms.spritepattern = tms.spriteattribute = 0;
+	tms.colourmask = tms.patternmask = 0;
+	tms.Addr = tms.ReadAhead = tms.INT = 0;
+	tms.mode = tms.BackColour = 0;
+	tms.Change = 1;
+	tms.FirstByte = 0;
 	tms.latch = 0;
-    _TMS9928A_set_dirty (1);
+	_TMS9928A_set_dirty(1);
 }
 
-static int TMS9928A_start (const TMS9928a_interface *intf) {
-    /* 4, 8 or 16 kB vram please */
-    if (! ((intf->vram == 0x1000) || (intf->vram == 0x2000) || (intf->vram == 0x4000)) )
-        return 1;
+static int TMS9928A_start(const TMS9928a_interface* intf)
+{
+	/* 4, 8 or 16 kB vram please */
+	if (!((intf->vram == 0x1000) || (intf->vram == 0x2000) || (intf->vram == 0x4000)))
+		return 1;
 
-    tms.model = intf->model;
+	tms.model = intf->model;
 
 	tms.top_border = TMS_50HZ ? TOP_BORDER_50HZ : TOP_BORDER_60HZ;
 	tms.bottom_border = TMS_50HZ ? BOTTOM_BORDER_50HZ : BOTTOM_BORDER_60HZ;
 
 	tms.INTCallback = intf->int_callback;
 
-    /* Video RAM */
-    tms.vramsize = intf->vram;
-    tms.vMem = (UINT8*) auto_malloc (intf->vram);
-    memset (tms.vMem, 0, intf->vram);
+	/* Video RAM */
+	tms.vramsize = intf->vram;
+	tms.vMem = (UINT8*)auto_malloc(intf->vram);
+	memset(tms.vMem, 0, intf->vram);
 
-    /* Sprite back buffer */
-    tms.dBackMem = (UINT8*)auto_malloc (IMAGE_SIZE);
+	/* Sprite back buffer */
+	tms.dBackMem = (UINT8*)auto_malloc(IMAGE_SIZE);
 
-    /* dirty buffers */
-    tms.DirtyName = (char*)auto_malloc (MAX_DIRTY_NAME);
+	/* dirty buffers */
+	tms.DirtyName = (char*)auto_malloc(MAX_DIRTY_NAME);
 
-    tms.DirtyPattern = (char*)auto_malloc (MAX_DIRTY_PATTERN);
+	tms.DirtyPattern = (char*)auto_malloc(MAX_DIRTY_PATTERN);
 
-    tms.DirtyColour = (char*)auto_malloc (MAX_DIRTY_COLOUR);
+	tms.DirtyColour = (char*)auto_malloc(MAX_DIRTY_COLOUR);
 
-    /* back bitmap */
-    tms.tmpbmp = auto_bitmap_alloc (256, 192);
-    if (!tms.tmpbmp)
-        return 1;
+	/* back bitmap */
+	tms.tmpbmp = auto_bitmap_alloc(256, 192);
+	if (!tms.tmpbmp)
+		return 1;
 
-    TMS9928A_reset ();
-    tms.LimitSprites = 1;
+	TMS9928A_reset();
+	tms.LimitSprites = 1;
 
 	state_save_register_item("tms9928a", tms_index, tms.Regs[0]);
 	state_save_register_item("tms9928a", tms_index, tms.Regs[1]);
@@ -240,549 +241,563 @@ static int TMS9928A_start (const TMS9928a_interface *intf) {
 	state_save_register_item("tms9928a", tms_index, tms.INT);
 	state_save_register_item_pointer("tms9928a", tms_index, tms.vMem, intf->vram);
 
-    return 0;
+	return 0;
 }
 
-void TMS9928A_post_load (void) {
+void TMS9928A_post_load(void)
+{
 	int i;
 
 	/* mark the screen as dirty */
-	_TMS9928A_set_dirty (1);
+	_TMS9928A_set_dirty(1);
 
 	/* all registers need to be re-written, so tables are recalculated */
-	for (i=0;i<8;i++)
-		_TMS9928A_change_register (i, tms.Regs[i]);
+	for (i = 0; i < 8; i++)
+		_TMS9928A_change_register(i, tms.Regs[i]);
 
 	/* make sure the back ground colour is reset */
 	tms.BackColour = -1;
 
 	/* make sure the interrupt request is set properly */
-	if (tms.INTCallback) tms.INTCallback (tms.INT);
+	if (tms.INTCallback) tms.INTCallback(tms.INT);
 }
 
 /**
  * * Set all dirty / clean
  */
-static void _TMS9928A_set_dirty (char dirty) {
-    tms.anyDirtyColour = tms.anyDirtyName = tms.anyDirtyPattern = dirty;
-    memset (tms.DirtyName, dirty, MAX_DIRTY_NAME);
-    memset (tms.DirtyColour, dirty, MAX_DIRTY_COLOUR);
-    memset (tms.DirtyPattern, dirty, MAX_DIRTY_PATTERN);
+static void _TMS9928A_set_dirty(char dirty)
+{
+	tms.anyDirtyColour = tms.anyDirtyName = tms.anyDirtyPattern = dirty;
+	memset(tms.DirtyName, dirty, MAX_DIRTY_NAME);
+	memset(tms.DirtyColour, dirty, MAX_DIRTY_COLOUR);
+	memset(tms.DirtyPattern, dirty, MAX_DIRTY_PATTERN);
 }
 
 /**
  * * The I/O functions.
  */
-READ8_HANDLER (TMS9928A_vram_r) {
-    UINT8 b;
-    b = tms.ReadAhead;
-    tms.ReadAhead = tms.vMem[tms.Addr];
-    tms.Addr = (tms.Addr + 1) & (tms.vramsize - 1);
-    tms.latch = 0;
-    return b;
+READ8_HANDLER(TMS9928A_vram_r)
+{
+	UINT8 b;
+	b = tms.ReadAhead;
+	tms.ReadAhead = tms.vMem[tms.Addr];
+	tms.Addr = (tms.Addr + 1) & (tms.vramsize - 1);
+	tms.latch = 0;
+	return b;
 }
 
-WRITE8_HANDLER (TMS9928A_vram_w) {
-    int i;
+WRITE8_HANDLER(TMS9928A_vram_w)
+{
+	int i;
 
-    if (tms.vMem[tms.Addr] != data) {
-        tms.vMem[tms.Addr] = data;
-        tms.Change = 1;
-        /* dirty optimization */
-        if ( (tms.Addr >= tms.nametbl) &&
-            (tms.Addr < (tms.nametbl + MAX_DIRTY_NAME) ) ) {
-            tms.DirtyName[tms.Addr - tms.nametbl] = 1;
-            tms.anyDirtyName = 1;
-        }
+	if (tms.vMem[tms.Addr] != data) {
+		tms.vMem[tms.Addr] = data;
+		tms.Change = 1;
+		/* dirty optimization */
+		if ((tms.Addr >= tms.nametbl) &&
+			(tms.Addr < (tms.nametbl + MAX_DIRTY_NAME))) {
+			tms.DirtyName[tms.Addr - tms.nametbl] = 1;
+			tms.anyDirtyName = 1;
+		}
 
-        i = (tms.Addr - tms.colour) >> 3;
-        if ( (i >= 0) && (i < MAX_DIRTY_COLOUR) ) {
-            tms.DirtyColour[i] = 1;
-            tms.anyDirtyColour = 1;
-        }
+		i = (tms.Addr - tms.colour) >> 3;
+		if ((i >= 0) && (i < MAX_DIRTY_COLOUR)) {
+			tms.DirtyColour[i] = 1;
+			tms.anyDirtyColour = 1;
+		}
 
-        i = (tms.Addr - tms.pattern) >> 3;
-        if ( (i >= 0) && (i < MAX_DIRTY_PATTERN) ) {
-            tms.DirtyPattern[i] = 1;
-            tms.anyDirtyPattern = 1;
-        }
-    }
-    tms.Addr = (tms.Addr + 1) & (tms.vramsize - 1);
-    tms.ReadAhead = data;
-    tms.latch = 0;
+		i = (tms.Addr - tms.pattern) >> 3;
+		if ((i >= 0) && (i < MAX_DIRTY_PATTERN)) {
+			tms.DirtyPattern[i] = 1;
+			tms.anyDirtyPattern = 1;
+		}
+	}
+	tms.Addr = (tms.Addr + 1) & (tms.vramsize - 1);
+	tms.ReadAhead = data;
+	tms.latch = 0;
 }
 
-READ8_HANDLER (TMS9928A_register_r) {
-    UINT8 b;
-    b = tms.StatusReg;
-    tms.StatusReg = 0x1f;
-    if (tms.INT) {
-        tms.INT = 0;
-        if (tms.INTCallback) tms.INTCallback (tms.INT);
-    }
-    tms.latch = 0;
-    return b;
+READ8_HANDLER(TMS9928A_register_r)
+{
+	UINT8 b;
+	b = tms.StatusReg;
+	tms.StatusReg = 0x1f;
+	if (tms.INT) {
+		tms.INT = 0;
+		if (tms.INTCallback) tms.INTCallback(tms.INT);
+	}
+	tms.latch = 0;
+	return b;
 }
 
-WRITE8_HANDLER (TMS9928A_register_w) {
+WRITE8_HANDLER(TMS9928A_register_w)
+{
 	int reg;
 
-    if (tms.latch) {
-        if (data & 0x80) {
-            /* register write */
+	if (tms.latch) {
+		if (data & 0x80) {
+			/* register write */
 			reg = data & 7;
-	            _TMS9928A_change_register (reg, tms.FirstByte);
-        } else {
-            /* set read/write address */
-            tms.Addr = ((UINT16)data << 8 | tms.FirstByte) & (tms.vramsize - 1);
-            if ( !(data & 0x40) ) {
+			_TMS9928A_change_register(reg, tms.FirstByte);
+		} else {
+			/* set read/write address */
+			tms.Addr = ((UINT16)data << 8 | tms.FirstByte) & (tms.vramsize - 1);
+			if (!(data & 0x40)) {
 				/* read ahead */
-				TMS9928A_vram_r	(0);
-            }
-        }
-        tms.latch = 0;
-    } else {
-        tms.FirstByte = data;
+				TMS9928A_vram_r(0);
+			}
+		}
+		tms.latch = 0;
+	} else {
+		tms.FirstByte = data;
 		tms.latch = 1;
-    }
+	}
 }
 
-static void _TMS9928A_change_register (int reg, UINT8 val) {
-    static const UINT8 Mask[8] =
-        { 0x03, 0xfb, 0x0f, 0xff, 0x07, 0x7f, 0x07, 0xff };
-    static const char *modes[] = {
-        "Mode 0 (GRAPHIC 1)", "Mode 1 (TEXT 1)", "Mode 2 (GRAPHIC 2)",
-        "Mode 1+2 (TEXT 1 variation)", "Mode 3 (MULTICOLOR)",
-        "Mode 1+3 (BOGUS)", "Mode 2+3 (MULTICOLOR variation)",
-        "Mode 1+2+3 (BOGUS)" };
-    UINT8 b;
-    int mode;
+static void _TMS9928A_change_register(int reg, UINT8 val)
+{
+	static const UINT8 Mask[8] =
+	{ 0x03, 0xfb, 0x0f, 0xff, 0x07, 0x7f, 0x07, 0xff };
+	static const char* modes[] = {
+		"Mode 0 (GRAPHIC 1)", "Mode 1 (TEXT 1)", "Mode 2 (GRAPHIC 2)",
+		"Mode 1+2 (TEXT 1 variation)", "Mode 3 (MULTICOLOR)",
+		"Mode 1+3 (BOGUS)", "Mode 2+3 (MULTICOLOR variation)",
+		"Mode 1+2+3 (BOGUS)"
+	};
+	UINT8 b;
+	int mode;
 
-    val &= Mask[reg];
-    tms.Regs[reg] = val;
+	val &= Mask[reg];
+	tms.Regs[reg] = val;
 
-    logerror("TMS9928A: Reg %d = %02xh\n", reg, (int)val);
-    tms.Change = 1;
-    switch (reg) {
-    case 0:
-        if (tms.mode != TMS_MODE) {
-            /* re-calculate masks and pattern generator & colour */
-            if (val & 2) {
-                tms.colour = ((tms.Regs[3] & 0x80) * 64) & (tms.vramsize - 1);
-                tms.colourmask = (tms.Regs[3] & 0x7f) * 8 | 7;
-                tms.pattern = ((tms.Regs[4] & 4) * 2048) & (tms.vramsize - 1);
-                tms.patternmask = (tms.Regs[4] & 3) * 256 |
-				    (tms.colourmask & 255);
-            } else {
-                tms.colour = (tms.Regs[3] * 64) & (tms.vramsize - 1);
-                tms.pattern = (tms.Regs[4] * 2048) & (tms.vramsize - 1);
-            }
-            tms.mode = TMS_MODE;
-            logerror("TMS9928A: %s\n", modes[tms.mode]);
-            _TMS9928A_set_dirty (1);
-        }
-        break;
-    case 1:
-        /* check for changes in the INT line */
-        b = (val & 0x20) && (tms.StatusReg & 0x80) ;
-        if (b != tms.INT) {
-            tms.INT = b;
-            if (tms.INTCallback) tms.INTCallback (tms.INT);
-        }
-        mode = TMS_MODE;
-        if (tms.mode != mode) {
-            tms.mode = mode;
-            _TMS9928A_set_dirty (1);
-            logerror("TMS9928A: %s\n", modes[tms.mode]);
-        }
-        break;
-    case 2:
-        tms.nametbl = (val * 1024) & (tms.vramsize - 1);
-        tms.anyDirtyName = 1;
-        memset (tms.DirtyName, 1, MAX_DIRTY_NAME);
-        break;
-    case 3:
-        if (tms.Regs[0] & 2) {
-            tms.colour = ((val & 0x80) * 64) & (tms.vramsize - 1);
-            tms.colourmask = (val & 0x7f) * 8 | 7;
-         } else {
-            tms.colour = (val * 64) & (tms.vramsize - 1);
-        }
-        tms.anyDirtyColour = 1;
-        memset (tms.DirtyColour, 1, MAX_DIRTY_COLOUR);
-        break;
-    case 4:
-        if (tms.Regs[0] & 2) {
-            tms.pattern = ((val & 4) * 2048) & (tms.vramsize - 1);
-            tms.patternmask = (val & 3) * 256 | 255;
-        } else {
-            tms.pattern = (val * 2048) & (tms.vramsize - 1);
-        }
-        tms.anyDirtyPattern = 1;
-        memset (tms.DirtyPattern, 1, MAX_DIRTY_PATTERN);
-        break;
-    case 5:
-        tms.spriteattribute = (val * 128) & (tms.vramsize - 1);
-        break;
-    case 6:
-        tms.spritepattern = (val * 2048) & (tms.vramsize - 1);
-        break;
-    case 7:
-        /* The backdrop is updated at TMS9928A_refresh() */
-        tms.anyDirtyColour = 1;
-        memset (tms.DirtyColour, 1, MAX_DIRTY_COLOUR);
-        break;
-    }
+	logerror("TMS9928A: Reg %d = %02xh\n", reg, (int)val);
+	tms.Change = 1;
+	switch (reg) {
+	case 0 :
+		if (tms.mode != TMS_MODE) {
+			/* re-calculate masks and pattern generator & colour */
+			if (val & 2) {
+				tms.colour = ((tms.Regs[3] & 0x80) * 64) & (tms.vramsize - 1);
+				tms.colourmask = (tms.Regs[3] & 0x7f) * 8 | 7;
+				tms.pattern = ((tms.Regs[4] & 4) * 2048) & (tms.vramsize - 1);
+				tms.patternmask = (tms.Regs[4] & 3) * 256 |
+					(tms.colourmask & 255);
+			} else {
+				tms.colour = (tms.Regs[3] * 64) & (tms.vramsize - 1);
+				tms.pattern = (tms.Regs[4] * 2048) & (tms.vramsize - 1);
+			}
+			tms.mode = TMS_MODE;
+			logerror("TMS9928A: %s\n", modes[tms.mode]);
+			_TMS9928A_set_dirty(1);
+		}
+		break;
+	case 1 :
+		/* check for changes in the INT line */
+		b = (val & 0x20) && (tms.StatusReg & 0x80);
+		if (b != tms.INT) {
+			tms.INT = b;
+			if (tms.INTCallback) tms.INTCallback(tms.INT);
+		}
+		mode = TMS_MODE;
+		if (tms.mode != mode) {
+			tms.mode = mode;
+			_TMS9928A_set_dirty(1);
+			logerror("TMS9928A: %s\n", modes[tms.mode]);
+		}
+		break;
+	case 2 :
+		tms.nametbl = (val * 1024) & (tms.vramsize - 1);
+		tms.anyDirtyName = 1;
+		memset(tms.DirtyName, 1, MAX_DIRTY_NAME);
+		break;
+	case 3 :
+		if (tms.Regs[0] & 2) {
+			tms.colour = ((val & 0x80) * 64) & (tms.vramsize - 1);
+			tms.colourmask = (val & 0x7f) * 8 | 7;
+		} else {
+			tms.colour = (val * 64) & (tms.vramsize - 1);
+		}
+		tms.anyDirtyColour = 1;
+		memset(tms.DirtyColour, 1, MAX_DIRTY_COLOUR);
+		break;
+	case 4 :
+		if (tms.Regs[0] & 2) {
+			tms.pattern = ((val & 4) * 2048) & (tms.vramsize - 1);
+			tms.patternmask = (val & 3) * 256 | 255;
+		} else {
+			tms.pattern = (val * 2048) & (tms.vramsize - 1);
+		}
+		tms.anyDirtyPattern = 1;
+		memset(tms.DirtyPattern, 1, MAX_DIRTY_PATTERN);
+		break;
+	case 5 :
+		tms.spriteattribute = (val * 128) & (tms.vramsize - 1);
+		break;
+	case 6 :
+		tms.spritepattern = (val * 2048) & (tms.vramsize - 1);
+		break;
+	case 7 :
+		/* The backdrop is updated at TMS9928A_refresh() */
+		tms.anyDirtyColour = 1;
+		memset(tms.DirtyColour, 1, MAX_DIRTY_COLOUR);
+		break;
+	}
 }
 
 /**
  * * Interface functions
  */
-void TMS9928A_set_spriteslimit (int limit) {
-    tms.LimitSprites = limit;
+void TMS9928A_set_spriteslimit(int limit)
+{
+	tms.LimitSprites = limit;
 }
 
 /**
  * * Updates the screen (the dMem memory area).
  */
-static void tms9928a_draw(mame_bitmap *bitmap, const rectangle *area, int overlay)
+static void tms9928a_draw(mame_bitmap* bitmap, const rectangle* area, int overlay)
 {
-    int c;
+	int c;
 
-    if (tms.Change) {
-        c = tms.Regs[7] & 15; if (!c) c=1;
-        /* Pen zero becomes a distinct RGB key only with external video enabled. */
-        if (overlay && (tms.Regs[0] & 1) && !(tms.Regs[7] & 15))
-            c = TMS9928A_PALETTE_SIZE;
-        if (tms.BackColour != c) {
-            tms.BackColour = c;
-            if (c == TMS9928A_PALETTE_SIZE)
-                palette_set_color(0, 1, 2, 3);
-            else
-                palette_set_color(0, TMS9928A_palette[c * 3], TMS9928A_palette[c * 3 + 1], TMS9928A_palette[c * 3 + 2]);
-            if (overlay)
-                _TMS9928A_set_dirty(1);
-        }
-    }
+	if (tms.Change) {
+		c = tms.Regs[7] & 15; if (!c) c = 1;
+		/* Pen zero becomes a distinct RGB key only with external video enabled. */
+		if (overlay && (tms.Regs[0] & 1) && !(tms.Regs[7] & 15))
+			c = TMS9928A_PALETTE_SIZE;
+		if (tms.BackColour != c) {
+			tms.BackColour = c;
+			if (c == TMS9928A_PALETTE_SIZE)
+				palette_set_color(0, 1, 2, 3);
+			else
+				palette_set_color(0, TMS9928A_palette[c * 3], TMS9928A_palette[c * 3 + 1], TMS9928A_palette[c * 3 + 2]);
+			if (overlay)
+				_TMS9928A_set_dirty(1);
+		}
+	}
 
-	if (tms.Change)
-	{
+	if (tms.Change) {
 		if (tms.Regs[1] & 0x40)
 			(*ModeHandlers[tms.mode])(tms.tmpbmp);
-	}
-	else
+	} else
 		tms.StatusReg = tms.oldStatusReg;
 
-	if (! (tms.Regs[1] & 0x40))
+	if (!(tms.Regs[1] & 0x40))
 		fillbitmap(bitmap, Machine->pens[overlay ? 0 : tms.BackColour], area);
-	else
-	{
+	else {
 		copybitmap(bitmap, tms.tmpbmp, 0, 0, LEFT_BORDER, TOP_BORDER, area, TRANSPARENCY_NONE, 0);
 		{
 			rectangle rt;
 
 			/* set borders */
-			rt.min_x = 0; rt.max_x = LEFT_BORDER+256+RIGHT_BORDER-1;
-			rt.min_y = 0; rt.max_y = TOP_BORDER-1;
-			fillbitmap (bitmap, overlay ? Machine->pens[0] : tms.BackColour, &rt);
-			rt.min_y = TOP_BORDER+192; rt.max_y = TOP_BORDER+192+BOTTOM_BORDER-1;
-			fillbitmap (bitmap, overlay ? Machine->pens[0] : tms.BackColour, &rt);
+			rt.min_x = 0; rt.max_x = LEFT_BORDER + 256 + RIGHT_BORDER - 1;
+			rt.min_y = 0; rt.max_y = TOP_BORDER - 1;
+			fillbitmap(bitmap, overlay ? Machine->pens[0] : tms.BackColour, &rt);
+			rt.min_y = TOP_BORDER + 192; rt.max_y = TOP_BORDER + 192 + BOTTOM_BORDER - 1;
+			fillbitmap(bitmap, overlay ? Machine->pens[0] : tms.BackColour, &rt);
 
-			rt.min_y = TOP_BORDER; rt.max_y = TOP_BORDER+192-1;
-			rt.min_x = 0; rt.max_x = LEFT_BORDER-1;
-			fillbitmap (bitmap, overlay ? Machine->pens[0] : tms.BackColour, &rt);
-			rt.min_x = LEFT_BORDER+256; rt.max_x = LEFT_BORDER+256+RIGHT_BORDER-1;
-			fillbitmap (bitmap, overlay ? Machine->pens[0] : tms.BackColour, &rt);
-	    }
+			rt.min_y = TOP_BORDER; rt.max_y = TOP_BORDER + 192 - 1;
+			rt.min_x = 0; rt.max_x = LEFT_BORDER - 1;
+			fillbitmap(bitmap, overlay ? Machine->pens[0] : tms.BackColour, &rt);
+			rt.min_x = LEFT_BORDER + 256; rt.max_x = LEFT_BORDER + 256 + RIGHT_BORDER - 1;
+			fillbitmap(bitmap, overlay ? Machine->pens[0] : tms.BackColour, &rt);
+		}
 		if (TMS_SPRITES_ENABLED)
 			_TMS9928A_sprites(bitmap);
 	}
 
-    /*
-     * store Status register, so it can be restored at the next frame
-     * if there are no changes (sprite collision bit is lost)
-     */
-    tms.oldStatusReg = tms.StatusReg;
-    tms.Change = 0;
+	/*
+	 * store Status register, so it can be restored at the next frame
+	 * if there are no changes (sprite collision bit is lost)
+	 */
+	tms.oldStatusReg = tms.StatusReg;
+	tms.Change = 0;
 	return;
 }
 
-VIDEO_UPDATE( tms9928a )
+VIDEO_UPDATE(tms9928a)
 {
-    tms9928a_draw(bitmap, &Machine->visible_area, 0);
+	tms9928a_draw(bitmap, &Machine->visible_area, 0);
 }
 
-void TMS9928A_draw_overlay(mame_bitmap *bitmap, const rectangle *area)
+void TMS9928A_draw_overlay(mame_bitmap* bitmap, const rectangle* area)
 {
-    tms9928a_draw(bitmap, area, 1);
+	tms9928a_draw(bitmap, area, 1);
 }
 
-int TMS9928A_interrupt () {
-    int b;
+int TMS9928A_interrupt()
+{
+	int b;
 
-    /* when skipping frames, calculate sprite collision */
-    if (skip_this_frame() ) {
-        if (tms.Change) {
-            if (TMS_SPRITES_ENABLED) {
-                _TMS9928A_sprites (NULL);
-            }
-        } else {
-	    	tms.StatusReg = tms.oldStatusReg;
+	/* when skipping frames, calculate sprite collision */
+	if (skip_this_frame()) {
+		if (tms.Change) {
+			if (TMS_SPRITES_ENABLED) {
+				_TMS9928A_sprites(NULL);
+			}
+		} else {
+			tms.StatusReg = tms.oldStatusReg;
 		}
-    }
+	}
 
-    tms.StatusReg |= 0x80;
-    b = (tms.Regs[1] & 0x20) != 0;
-    if (b != tms.INT) {
-        tms.INT = b;
-        if (tms.INTCallback) tms.INTCallback (tms.INT);
-    }
+	tms.StatusReg |= 0x80;
+	b = (tms.Regs[1] & 0x20) != 0;
+	if (b != tms.INT) {
+		tms.INT = b;
+		if (tms.INTCallback) tms.INTCallback(tms.INT);
+	}
 
-    return b;
+	return b;
 }
 
-static void _TMS9928A_mode1 (mame_bitmap *bmp) {
-    int pattern,x,y,yy,xx,name,charcode;
-    pen_t fg,bg;
-    UINT8 *patternptr;
+static void _TMS9928A_mode1(mame_bitmap* bmp)
+{
+	int pattern, x, y, yy, xx, name, charcode;
+	pen_t fg, bg;
+	UINT8* patternptr;
 	rectangle rt;
 
-    if ( !(tms.anyDirtyColour || tms.anyDirtyName || tms.anyDirtyPattern) )
-         return;
+	if (!(tms.anyDirtyColour || tms.anyDirtyName || tms.anyDirtyPattern))
+		return;
 
-    fg = Machine->pens[tms.Regs[7] / 16];
-    bg = Machine->pens[tms.Regs[7] & 15];
+	fg = Machine->pens[tms.Regs[7] / 16];
+	bg = Machine->pens[tms.Regs[7] & 15];
 
-    if (tms.anyDirtyColour) {
+	if (tms.anyDirtyColour) {
 		/* colours at sides must be reset */
 		rt.min_y = 0; rt.max_y = 191;
 		rt.min_x = 0; rt.max_x = 7;
-		fillbitmap (bmp, bg, &rt);
+		fillbitmap(bmp, bg, &rt);
 		rt.min_y = 0; rt.max_y = 191;
 		rt.min_x = 248; rt.max_x = 255;
-		fillbitmap (bmp, bg, &rt);
-    }
+		fillbitmap(bmp, bg, &rt);
+	}
 
-    name = 0;
-    for (y=0;y<24;y++) {
-        for (x=0;x<40;x++) {
-            charcode = tms.vMem[tms.nametbl+name];
-            if ( !(tms.DirtyName[name++] || tms.DirtyPattern[charcode]) &&
+	name = 0;
+	for (y = 0; y < 24; y++) {
+		for (x = 0; x < 40; x++) {
+			charcode = tms.vMem[tms.nametbl + name];
+			if (!(tms.DirtyName[name++] || tms.DirtyPattern[charcode]) &&
 				!tms.anyDirtyColour)
-                continue;
-            patternptr = tms.vMem + tms.pattern + (charcode*8);
-            for (yy=0;yy<8;yy++) {
-                pattern = *patternptr++;
-                for (xx=0;xx<6;xx++) {
-		    		plot_pixel (bmp, 8+x*6+xx, y*8+yy,
+				continue;
+			patternptr = tms.vMem + tms.pattern + (charcode * 8);
+			for (yy = 0; yy < 8; yy++) {
+				pattern = *patternptr++;
+				for (xx = 0; xx < 6; xx++) {
+					plot_pixel(bmp, 8 + x * 6 + xx, y * 8 + yy,
 						(pattern & 0x80) ? fg : bg);
-                    pattern *= 2;
-                }
-            }
-        }
-    }
-    _TMS9928A_set_dirty (0);
+					pattern *= 2;
+				}
+			}
+		}
+	}
+	_TMS9928A_set_dirty(0);
 }
 
-static void _TMS9928A_mode12 (mame_bitmap *bmp) {
-    int pattern,x,y,yy,xx,name,charcode;
-    pen_t fg,bg;
-    UINT8 *patternptr;
+static void _TMS9928A_mode12(mame_bitmap* bmp)
+{
+	int pattern, x, y, yy, xx, name, charcode;
+	pen_t fg, bg;
+	UINT8* patternptr;
 	rectangle rt;
 
-    if ( !(tms.anyDirtyColour || tms.anyDirtyName || tms.anyDirtyPattern) )
-         return;
+	if (!(tms.anyDirtyColour || tms.anyDirtyName || tms.anyDirtyPattern))
+		return;
 
-    fg = Machine->pens[tms.Regs[7] / 16];
-    bg = Machine->pens[tms.Regs[7] & 15];
+	fg = Machine->pens[tms.Regs[7] / 16];
+	bg = Machine->pens[tms.Regs[7] & 15];
 
-    if (tms.anyDirtyColour) {
+	if (tms.anyDirtyColour) {
 		/* colours at sides must be reset */
 		rt.min_y = 0; rt.max_y = 191;
 		rt.min_x = 0; rt.max_x = 7;
-		fillbitmap (bmp, bg, &rt);
+		fillbitmap(bmp, bg, &rt);
 		rt.min_y = 0; rt.max_y = 191;
 		rt.min_x = 248; rt.max_x = 255;
-		fillbitmap (bmp, bg, &rt);
-    }
+		fillbitmap(bmp, bg, &rt);
+	}
 
-    name = 0;
-    for (y=0;y<24;y++) {
-        for (x=0;x<40;x++) {
-            charcode = (tms.vMem[tms.nametbl+name]+(y/8)*256)&tms.patternmask;
-            if ( !(tms.DirtyName[name++] || tms.DirtyPattern[charcode]) &&
-					!tms.anyDirtyColour)
-                continue;
-            patternptr = tms.vMem + tms.pattern + (charcode*8);
-            for (yy=0;yy<8;yy++) {
-                pattern = *patternptr++;
-                for (xx=0;xx<6;xx++) {
-		    		plot_pixel (bmp, 8+x*6+xx, y*8+yy,
-                        (pattern & 0x80) ? fg : bg);
-                    pattern *= 2;
-                }
-            }
-        }
-    }
-    _TMS9928A_set_dirty (0);
-}
-
-static void _TMS9928A_mode0 (mame_bitmap *bmp) {
-    int pattern,x,y,yy,xx,name,charcode,colour;
-    pen_t fg,bg;
-    UINT8 *patternptr;
-
-    name = 0;
-    for (y=0;y<24;y++) {
-        for (x=0;x<32;x++) {
-            charcode = tms.vMem[tms.nametbl+name];
-            if ( !(tms.DirtyName[name++] || tms.DirtyPattern[charcode] ||
-                tms.DirtyColour[charcode/64]) )
-                continue;
-            patternptr = tms.vMem + tms.pattern + charcode*8;
-            colour = tms.vMem[tms.colour+charcode/8];
-            fg = Machine->pens[colour / 16];
-            bg = Machine->pens[colour & 15];
-            for (yy=0;yy<8;yy++) {
-                pattern=*patternptr++;
-                for (xx=0;xx<8;xx++) {
-		    		plot_pixel (bmp, x*8+xx, y*8+yy,
+	name = 0;
+	for (y = 0; y < 24; y++) {
+		for (x = 0; x < 40; x++) {
+			charcode = (tms.vMem[tms.nametbl + name] + (y / 8) * 256) & tms.patternmask;
+			if (!(tms.DirtyName[name++] || tms.DirtyPattern[charcode]) &&
+				!tms.anyDirtyColour)
+				continue;
+			patternptr = tms.vMem + tms.pattern + (charcode * 8);
+			for (yy = 0; yy < 8; yy++) {
+				pattern = *patternptr++;
+				for (xx = 0; xx < 6; xx++) {
+					plot_pixel(bmp, 8 + x * 6 + xx, y * 8 + yy,
 						(pattern & 0x80) ? fg : bg);
-                    pattern *= 2;
-                }
-            }
-        }
-    }
-    _TMS9928A_set_dirty (0);
+					pattern *= 2;
+				}
+			}
+		}
+	}
+	_TMS9928A_set_dirty(0);
 }
 
-static void _TMS9928A_mode2 (mame_bitmap *bmp) {
-    int colour,name,x,y,yy,pattern,xx,charcode;
-    pen_t fg,bg;
-    UINT8 *colourptr,*patternptr;
+static void _TMS9928A_mode0(mame_bitmap* bmp)
+{
+	int pattern, x, y, yy, xx, name, charcode, colour;
+	pen_t fg, bg;
+	UINT8* patternptr;
 
-    if ( !(tms.anyDirtyColour || tms.anyDirtyName || tms.anyDirtyPattern) )
-         return;
-
-    name = 0;
-    for (y=0;y<24;y++) {
-        for (x=0;x<32;x++) {
-            charcode = tms.vMem[tms.nametbl+name]+(y/8)*256;
-            colour = (charcode&tms.colourmask);
-            pattern = (charcode&tms.patternmask);
-            if ( !(tms.DirtyName[name++] || tms.DirtyPattern[pattern] ||
-                tms.DirtyColour[colour]) )
-                continue;
-            patternptr = tms.vMem+tms.pattern+colour*8;
-            colourptr = tms.vMem+tms.colour+pattern*8;
-            for (yy=0;yy<8;yy++) {
-                pattern = *patternptr++;
-                colour = *colourptr++;
-                fg = Machine->pens[colour / 16];
-                bg = Machine->pens[colour & 15];
-                for (xx=0;xx<8;xx++) {
-		    		plot_pixel (bmp, x*8+xx, y*8+yy,
+	name = 0;
+	for (y = 0; y < 24; y++) {
+		for (x = 0; x < 32; x++) {
+			charcode = tms.vMem[tms.nametbl + name];
+			if (!(tms.DirtyName[name++] || tms.DirtyPattern[charcode] ||
+				tms.DirtyColour[charcode / 64]))
+				continue;
+			patternptr = tms.vMem + tms.pattern + charcode * 8;
+			colour = tms.vMem[tms.colour + charcode / 8];
+			fg = Machine->pens[colour / 16];
+			bg = Machine->pens[colour & 15];
+			for (yy = 0; yy < 8; yy++) {
+				pattern = *patternptr++;
+				for (xx = 0; xx < 8; xx++) {
+					plot_pixel(bmp, x * 8 + xx, y * 8 + yy,
 						(pattern & 0x80) ? fg : bg);
-                    pattern *= 2;
-                }
-            }
-        }
-    }
-    _TMS9928A_set_dirty (0);
+					pattern *= 2;
+				}
+			}
+		}
+	}
+	_TMS9928A_set_dirty(0);
 }
 
-static void _TMS9928A_mode3 (mame_bitmap *bmp) {
-    int x,y,yy,yyy,name,charcode;
-    pen_t fg,bg;
-    UINT8 *patternptr;
+static void _TMS9928A_mode2(mame_bitmap* bmp)
+{
+	int colour, name, x, y, yy, pattern, xx, charcode;
+	pen_t fg, bg;
+	UINT8* colourptr, * patternptr;
 
-    if ( !(tms.anyDirtyColour || tms.anyDirtyName || tms.anyDirtyPattern) )
-         return;
+	if (!(tms.anyDirtyColour || tms.anyDirtyName || tms.anyDirtyPattern))
+		return;
 
-    name = 0;
-    for (y=0;y<24;y++) {
-        for (x=0;x<32;x++) {
-            charcode = tms.vMem[tms.nametbl+name];
-            if ( !(tms.DirtyName[name++] || tms.DirtyPattern[charcode]) &&
-					!tms.anyDirtyColour)
-                continue;
-            patternptr = tms.vMem+tms.pattern+charcode*8+(y&3)*2;
-            for (yy=0;yy<2;yy++) {
-                fg = Machine->pens[(*patternptr / 16)];
-                bg = Machine->pens[((*patternptr++) & 15)];
-                for (yyy=0;yyy<4;yyy++) {
-		    plot_pixel (bmp, x*8+0, y*8+yy*4+yyy, fg);
-		    plot_pixel (bmp, x*8+1, y*8+yy*4+yyy, fg);
-		    plot_pixel (bmp, x*8+2, y*8+yy*4+yyy, fg);
-		    plot_pixel (bmp, x*8+3, y*8+yy*4+yyy, fg);
-		    plot_pixel (bmp, x*8+4, y*8+yy*4+yyy, bg);
-		    plot_pixel (bmp, x*8+5, y*8+yy*4+yyy, bg);
-		    plot_pixel (bmp, x*8+6, y*8+yy*4+yyy, bg);
-		    plot_pixel (bmp, x*8+7, y*8+yy*4+yyy, bg);
-                }
-            }
-        }
-    }
-    _TMS9928A_set_dirty (0);
+	name = 0;
+	for (y = 0; y < 24; y++) {
+		for (x = 0; x < 32; x++) {
+			charcode = tms.vMem[tms.nametbl + name] + (y / 8) * 256;
+			colour = (charcode & tms.colourmask);
+			pattern = (charcode & tms.patternmask);
+			if (!(tms.DirtyName[name++] || tms.DirtyPattern[pattern] ||
+				tms.DirtyColour[colour]))
+				continue;
+			patternptr = tms.vMem + tms.pattern + colour * 8;
+			colourptr = tms.vMem + tms.colour + pattern * 8;
+			for (yy = 0; yy < 8; yy++) {
+				pattern = *patternptr++;
+				colour = *colourptr++;
+				fg = Machine->pens[colour / 16];
+				bg = Machine->pens[colour & 15];
+				for (xx = 0; xx < 8; xx++) {
+					plot_pixel(bmp, x * 8 + xx, y * 8 + yy,
+						(pattern & 0x80) ? fg : bg);
+					pattern *= 2;
+				}
+			}
+		}
+	}
+	_TMS9928A_set_dirty(0);
 }
 
-static void _TMS9928A_mode23 (mame_bitmap *bmp) {
-    int x,y,yy,yyy,name,charcode;
-    pen_t fg,bg;
-    UINT8 *patternptr;
+static void _TMS9928A_mode3(mame_bitmap* bmp)
+{
+	int x, y, yy, yyy, name, charcode;
+	pen_t fg, bg;
+	UINT8* patternptr;
 
-    if ( !(tms.anyDirtyColour || tms.anyDirtyName || tms.anyDirtyPattern) )
-         return;
+	if (!(tms.anyDirtyColour || tms.anyDirtyName || tms.anyDirtyPattern))
+		return;
 
-    name = 0;
-    for (y=0;y<24;y++) {
-        for (x=0;x<32;x++) {
-            charcode = tms.vMem[tms.nametbl+name];
-            if ( !(tms.DirtyName[name++] || tms.DirtyPattern[charcode]) &&
-		!tms.anyDirtyColour)
-                continue;
-            patternptr = tms.vMem + tms.pattern +
-                ((charcode+(y&3)*2+(y/8)*256)&tms.patternmask)*8;
-            for (yy=0;yy<2;yy++) {
-                fg = Machine->pens[(*patternptr / 16)];
-                bg = Machine->pens[((*patternptr++) & 15)];
-                for (yyy=0;yyy<4;yyy++) {
-		    plot_pixel (bmp, x*8+0, y*8+yy*4+yyy, fg);
-		    plot_pixel (bmp, x*8+1, y*8+yy*4+yyy, fg);
-		    plot_pixel (bmp, x*8+2, y*8+yy*4+yyy, fg);
-		    plot_pixel (bmp, x*8+3, y*8+yy*4+yyy, fg);
-		    plot_pixel (bmp, x*8+4, y*8+yy*4+yyy, bg);
-		    plot_pixel (bmp, x*8+5, y*8+yy*4+yyy, bg);
-		    plot_pixel (bmp, x*8+6, y*8+yy*4+yyy, bg);
-		    plot_pixel (bmp, x*8+7, y*8+yy*4+yyy, bg);
-                }
-            }
-        }
-    }
-    _TMS9928A_set_dirty (0);
+	name = 0;
+	for (y = 0; y < 24; y++) {
+		for (x = 0; x < 32; x++) {
+			charcode = tms.vMem[tms.nametbl + name];
+			if (!(tms.DirtyName[name++] || tms.DirtyPattern[charcode]) &&
+				!tms.anyDirtyColour)
+				continue;
+			patternptr = tms.vMem + tms.pattern + charcode * 8 + (y & 3) * 2;
+			for (yy = 0; yy < 2; yy++) {
+				fg = Machine->pens[(*patternptr / 16)];
+				bg = Machine->pens[((*patternptr++) & 15)];
+				for (yyy = 0; yyy < 4; yyy++) {
+					plot_pixel(bmp, x * 8 + 0, y * 8 + yy * 4 + yyy, fg);
+					plot_pixel(bmp, x * 8 + 1, y * 8 + yy * 4 + yyy, fg);
+					plot_pixel(bmp, x * 8 + 2, y * 8 + yy * 4 + yyy, fg);
+					plot_pixel(bmp, x * 8 + 3, y * 8 + yy * 4 + yyy, fg);
+					plot_pixel(bmp, x * 8 + 4, y * 8 + yy * 4 + yyy, bg);
+					plot_pixel(bmp, x * 8 + 5, y * 8 + yy * 4 + yyy, bg);
+					plot_pixel(bmp, x * 8 + 6, y * 8 + yy * 4 + yyy, bg);
+					plot_pixel(bmp, x * 8 + 7, y * 8 + yy * 4 + yyy, bg);
+				}
+			}
+		}
+	}
+	_TMS9928A_set_dirty(0);
 }
 
-static void _TMS9928A_modebogus (mame_bitmap *bmp) {
-    pen_t fg,bg;
-    int x,y,n,xx;
+static void _TMS9928A_mode23(mame_bitmap* bmp)
+{
+	int x, y, yy, yyy, name, charcode;
+	pen_t fg, bg;
+	UINT8* patternptr;
 
-    if ( !(tms.anyDirtyColour || tms.anyDirtyName || tms.anyDirtyPattern) )
-         return;
+	if (!(tms.anyDirtyColour || tms.anyDirtyName || tms.anyDirtyPattern))
+		return;
 
-    fg = Machine->pens[tms.Regs[7] / 16];
-    bg = Machine->pens[tms.Regs[7] & 15];
+	name = 0;
+	for (y = 0; y < 24; y++) {
+		for (x = 0; x < 32; x++) {
+			charcode = tms.vMem[tms.nametbl + name];
+			if (!(tms.DirtyName[name++] || tms.DirtyPattern[charcode]) &&
+				!tms.anyDirtyColour)
+				continue;
+			patternptr = tms.vMem + tms.pattern +
+				((charcode + (y & 3) * 2 + (y / 8) * 256) & tms.patternmask) * 8;
+			for (yy = 0; yy < 2; yy++) {
+				fg = Machine->pens[(*patternptr / 16)];
+				bg = Machine->pens[((*patternptr++) & 15)];
+				for (yyy = 0; yyy < 4; yyy++) {
+					plot_pixel(bmp, x * 8 + 0, y * 8 + yy * 4 + yyy, fg);
+					plot_pixel(bmp, x * 8 + 1, y * 8 + yy * 4 + yyy, fg);
+					plot_pixel(bmp, x * 8 + 2, y * 8 + yy * 4 + yyy, fg);
+					plot_pixel(bmp, x * 8 + 3, y * 8 + yy * 4 + yyy, fg);
+					plot_pixel(bmp, x * 8 + 4, y * 8 + yy * 4 + yyy, bg);
+					plot_pixel(bmp, x * 8 + 5, y * 8 + yy * 4 + yyy, bg);
+					plot_pixel(bmp, x * 8 + 6, y * 8 + yy * 4 + yyy, bg);
+					plot_pixel(bmp, x * 8 + 7, y * 8 + yy * 4 + yyy, bg);
+				}
+			}
+		}
+	}
+	_TMS9928A_set_dirty(0);
+}
 
-    for (y=0;y<192;y++) {
-        xx=0;
-        n=8; while (n--) plot_pixel (bmp, xx++, y, bg);
-        for (x=0;x<40;x++) {
-            n=4; while (n--) plot_pixel (bmp, xx++, y, fg);
-            n=2; while (n--) plot_pixel (bmp, xx++, y, bg);
-        }
-        n=8; while (n--) plot_pixel (bmp, xx++, y, bg);
-    }
+static void _TMS9928A_modebogus(mame_bitmap* bmp)
+{
+	pen_t fg, bg;
+	int x, y, n, xx;
 
-    _TMS9928A_set_dirty (0);
+	if (!(tms.anyDirtyColour || tms.anyDirtyName || tms.anyDirtyPattern))
+		return;
+
+	fg = Machine->pens[tms.Regs[7] / 16];
+	bg = Machine->pens[tms.Regs[7] & 15];
+
+	for (y = 0; y < 192; y++) {
+		xx = 0;
+		n = 8; while (n--) plot_pixel(bmp, xx++, y, bg);
+		for (x = 0; x < 40; x++) {
+			n = 4; while (n--) plot_pixel(bmp, xx++, y, fg);
+			n = 2; while (n--) plot_pixel(bmp, xx++, y, bg);
+		}
+		n = 8; while (n--) plot_pixel(bmp, xx++, y, bg);
+	}
+
+	_TMS9928A_set_dirty(0);
 }
 
 /**
@@ -794,146 +809,144 @@ static void _TMS9928A_modebogus (mame_bitmap *bmp) {
  *
  * * This code should be optimized. One day.
  */
-static void _TMS9928A_sprites (mame_bitmap *bmp) {
-    UINT8 *attributeptr,*patternptr,c;
-    int p,x,y,size,i,j,large,yy,xx,limit[192],
-        illegalsprite,illegalspriteline;
-    UINT16 line,line2;
+static void _TMS9928A_sprites(mame_bitmap* bmp)
+{
+	UINT8* attributeptr, * patternptr, c;
+	int p, x, y, size, i, j, large, yy, xx, limit[192],
+		illegalsprite, illegalspriteline;
+	UINT16 line, line2;
 
-    attributeptr = tms.vMem + tms.spriteattribute;
-    size = (tms.Regs[1] & 2) ? 16 : 8;
-    large = (int)(tms.Regs[1] & 1);
+	attributeptr = tms.vMem + tms.spriteattribute;
+	size = (tms.Regs[1] & 2) ? 16 : 8;
+	large = (int)(tms.Regs[1] & 1);
 
-    for (x=0;x<192;x++) limit[x] = 4;
-    tms.StatusReg = 0x80;
-    illegalspriteline = 255;
-    illegalsprite = 0;
+	for (x = 0; x < 192; x++) limit[x] = 4;
+	tms.StatusReg = 0x80;
+	illegalspriteline = 255;
+	illegalsprite = 0;
 
-    memset (tms.dBackMem, 0, IMAGE_SIZE);
-    for (p=0;p<32;p++) {
-        y = *attributeptr++;
-        if (y == 208) break;
-        if (y > 208) {
-            y=-(~y&255);
-        } else {
-            y++;
-        }
-        x = *attributeptr++;
-        patternptr = tms.vMem + tms.spritepattern +
-            ((size == 16) ? *attributeptr & 0xfc : *attributeptr) * 8;
-        attributeptr++;
-        c = (*attributeptr & 0x0f);
-        if (*attributeptr & 0x80) x -= 32;
-        attributeptr++;
+	memset(tms.dBackMem, 0, IMAGE_SIZE);
+	for (p = 0; p < 32; p++) {
+		y = *attributeptr++;
+		if (y == 208) break;
+		if (y > 208) {
+			y = -(~y & 255);
+		} else {
+			y++;
+		}
+		x = *attributeptr++;
+		patternptr = tms.vMem + tms.spritepattern +
+			((size == 16) ? *attributeptr & 0xfc : *attributeptr) * 8;
+		attributeptr++;
+		c = (*attributeptr & 0x0f);
+		if (*attributeptr & 0x80) x -= 32;
+		attributeptr++;
 
-        if (!large) {
-            /* draw sprite (not enlarged) */
-            for (yy=y;yy<(y+size);yy++) {
-                if ( (yy < 0) || (yy > 191) ) continue;
-                if (limit[yy] == 0) {
-                    /* illegal sprite line */
-                    if (yy < illegalspriteline) {
-                        illegalspriteline = yy;
-                        illegalsprite = p;
-                    } else if (illegalspriteline == yy) {
-                        if (illegalsprite > p) {
-                            illegalsprite = p;
-                        }
-                    }
-                    if (tms.LimitSprites) continue;
-                } else limit[yy]--;
-                line = 256*patternptr[yy-y] + patternptr[yy-y+16];
-                for (xx=x;xx<(x+size);xx++) {
-                    if (line & 0x8000) {
-                        if ((xx >= 0) && (xx < 256)) {
-                            if (tms.dBackMem[yy*256+xx]) {
-                                tms.StatusReg |= 0x20;
-                            } else {
-                                tms.dBackMem[yy*256+xx] = 0x01;
-                            }
-                            if (c && ! (tms.dBackMem[yy*256+xx] & 0x02))
-                            {
-                            	tms.dBackMem[yy*256+xx] |= 0x02;
-                            	if (bmp)
-									plot_pixel (bmp, LEFT_BORDER+xx, TOP_BORDER+yy, Machine->pens[c]);
+		if (!large) {
+			/* draw sprite (not enlarged) */
+			for (yy = y; yy < (y + size); yy++) {
+				if ((yy < 0) || (yy > 191)) continue;
+				if (limit[yy] == 0) {
+					/* illegal sprite line */
+					if (yy < illegalspriteline) {
+						illegalspriteline = yy;
+						illegalsprite = p;
+					} else if (illegalspriteline == yy) {
+						if (illegalsprite > p) {
+							illegalsprite = p;
+						}
+					}
+					if (tms.LimitSprites) continue;
+				} else limit[yy]--;
+				line = 256 * patternptr[yy - y] + patternptr[yy - y + 16];
+				for (xx = x; xx < (x + size); xx++) {
+					if (line & 0x8000) {
+						if ((xx >= 0) && (xx < 256)) {
+							if (tms.dBackMem[yy * 256 + xx]) {
+								tms.StatusReg |= 0x20;
+							} else {
+								tms.dBackMem[yy * 256 + xx] = 0x01;
 							}
-                        }
-                    }
-                    line *= 2;
-                }
-            }
-        } else {
-            /* draw enlarged sprite */
-            for (i=0;i<size;i++) {
-                yy=y+i*2;
-                line2 = 256*patternptr[i] + patternptr[i+16];
-                for (j=0;j<2;j++) {
-                    if ( (yy >= 0) && (yy <= 191) ) {
-                        if (limit[yy] == 0) {
-                            /* illegal sprite line */
-                            if (yy < illegalspriteline) {
-                                illegalspriteline = yy;
-                                 illegalsprite = p;
-                            } else if (illegalspriteline == yy) {
-                                if (illegalsprite > p) {
-                                    illegalsprite = p;
-                                }
-                            }
-                            if (tms.LimitSprites) continue;
-                        } else limit[yy]--;
-                        line = line2;
-                        for (xx=x;xx<(x+size*2);xx+=2) {
-                            if (line & 0x8000) {
-                                if ((xx >=0) && (xx < 256)) {
-                                    if (tms.dBackMem[yy*256+xx]) {
-                                        tms.StatusReg |= 0x20;
-                                    } else {
-                                        tms.dBackMem[yy*256+xx] = 0x01;
-                                    }
-		                            if (c && ! (tms.dBackMem[yy*256+xx] & 0x02))
-        		                    {
-                		            	tms.dBackMem[yy*256+xx] |= 0x02;
-                                        if (bmp)
-                                        	plot_pixel (bmp, LEFT_BORDER+xx, TOP_BORDER+yy, Machine->pens[c]);
-                		            }
-                                }
-                                if (((xx+1) >=0) && ((xx+1) < 256)) {
-                                    if (tms.dBackMem[yy*256+xx+1]) {
-                                        tms.StatusReg |= 0x20;
-                                    } else {
-                                        tms.dBackMem[yy*256+xx+1] = 0x01;
-                                    }
-		                            if (c && ! (tms.dBackMem[yy*256+xx+1] & 0x02))
-        		                    {
-                		            	tms.dBackMem[yy*256+xx+1] |= 0x02;
-                                        if (bmp)
-                                        	plot_pixel (bmp, LEFT_BORDER+xx+1, TOP_BORDER+yy, Machine->pens[c]);
+							if (c && !(tms.dBackMem[yy * 256 + xx] & 0x02)) {
+								tms.dBackMem[yy * 256 + xx] |= 0x02;
+								if (bmp)
+									plot_pixel(bmp, LEFT_BORDER + xx, TOP_BORDER + yy, Machine->pens[c]);
+							}
+						}
+					}
+					line *= 2;
+				}
+			}
+		} else {
+			/* draw enlarged sprite */
+			for (i = 0; i < size; i++) {
+				yy = y + i * 2;
+				line2 = 256 * patternptr[i] + patternptr[i + 16];
+				for (j = 0; j < 2; j++) {
+					if ((yy >= 0) && (yy <= 191)) {
+						if (limit[yy] == 0) {
+							/* illegal sprite line */
+							if (yy < illegalspriteline) {
+								illegalspriteline = yy;
+								illegalsprite = p;
+							} else if (illegalspriteline == yy) {
+								if (illegalsprite > p) {
+									illegalsprite = p;
+								}
+							}
+							if (tms.LimitSprites) continue;
+						} else limit[yy]--;
+						line = line2;
+						for (xx = x; xx < (x + size * 2); xx += 2) {
+							if (line & 0x8000) {
+								if ((xx >= 0) && (xx < 256)) {
+									if (tms.dBackMem[yy * 256 + xx]) {
+										tms.StatusReg |= 0x20;
+									} else {
+										tms.dBackMem[yy * 256 + xx] = 0x01;
 									}
-                                }
-                            }
-                            line *= 2;
-                        }
-                    }
-                    yy++;
-                }
-            }
-        }
-    }
-    if (illegalspriteline == 255) {
-        tms.StatusReg |= (p > 31) ? 31 : p;
-    } else {
-        tms.StatusReg |= 0x40 + illegalsprite;
-    }
+									if (c && !(tms.dBackMem[yy * 256 + xx] & 0x02)) {
+										tms.dBackMem[yy * 256 + xx] |= 0x02;
+										if (bmp)
+											plot_pixel(bmp, LEFT_BORDER + xx, TOP_BORDER + yy, Machine->pens[c]);
+									}
+								}
+								if (((xx + 1) >= 0) && ((xx + 1) < 256)) {
+									if (tms.dBackMem[yy * 256 + xx + 1]) {
+										tms.StatusReg |= 0x20;
+									} else {
+										tms.dBackMem[yy * 256 + xx + 1] = 0x01;
+									}
+									if (c && !(tms.dBackMem[yy * 256 + xx + 1] & 0x02)) {
+										tms.dBackMem[yy * 256 + xx + 1] |= 0x02;
+										if (bmp)
+											plot_pixel(bmp, LEFT_BORDER + xx + 1, TOP_BORDER + yy, Machine->pens[c]);
+									}
+								}
+							}
+							line *= 2;
+						}
+					}
+					yy++;
+				}
+			}
+		}
+	}
+	if (illegalspriteline == 255) {
+		tms.StatusReg |= (p > 31) ? 31 : p;
+	} else {
+		tms.StatusReg |= 0x40 + illegalsprite;
+	}
 }
 
 static TMS9928a_interface sIntf;
 
-static VIDEO_START ( TMS9928A_hack )
+static VIDEO_START(TMS9928A_hack)
 {
 	return TMS9928A_start(&sIntf);
 }
 
-void mdrv_tms9928a(machine_config *machine, const TMS9928a_interface *intf)
+void mdrv_tms9928a(machine_config* machine, const TMS9928a_interface* intf)
 {
 	int top_border = ((intf->model == TMS9929) || (intf->model == TMS9929A)) ? TOP_BORDER_50HZ : TOP_BORDER_60HZ;
 	int bottom_border = ((intf->model == TMS9929) || (intf->model == TMS9929A)) ? BOTTOM_BORDER_50HZ : BOTTOM_BORDER_60HZ;
@@ -942,9 +955,9 @@ void mdrv_tms9928a(machine_config *machine, const TMS9928a_interface *intf)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_UPDATE_BEFORE_VBLANK | VIDEO_TYPE_RASTER)
-	MDRV_SCREEN_SIZE(LEFT_BORDER+32*8+RIGHT_BORDER, top_border+24*8+bottom_border)
+	MDRV_SCREEN_SIZE(LEFT_BORDER + 32 * 8 + RIGHT_BORDER, top_border + 24 * 8 + bottom_border)
 	/* display fixed (12+12)*(9+9) borders */
-	MDRV_VISIBLE_AREA(LEFT_BORDER-12, LEFT_BORDER+32*8+12-1, top_border-9, top_border+24*8+9-1)
+	MDRV_VISIBLE_AREA(LEFT_BORDER - 12, LEFT_BORDER + 32 * 8 + 12 - 1, top_border - 9, top_border + 24 * 8 + 9 - 1)
 	MDRV_PALETTE_LENGTH(TMS9928A_PALETTE_SIZE)
 	MDRV_COLORTABLE_LENGTH(0)
 	MDRV_PALETTE_INIT(tms9928a)
@@ -956,7 +969,7 @@ void mdrv_tms9928a(machine_config *machine, const TMS9928a_interface *intf)
 /**
  * Each indexed operation restores chip zero for the original single-VDP API.
  */
-int TMS9928A_start_indexed(int index, const TMS9928a_interface *intf)
+int TMS9928A_start_indexed(int index, const TMS9928a_interface* intf)
 {
 	int result;
 	tms_index = index;
@@ -991,7 +1004,7 @@ void TMS9928A_write_indexed(int index, int reg, UINT8 data)
 	tms_index = 0;
 }
 
-int TMS9928A_update_indexed(int index, mame_bitmap *bitmap, const rectangle *cliprect)
+int TMS9928A_update_indexed(int index, mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int backdrop;
 	tms_index = index;
@@ -1014,3 +1027,4 @@ void TMS9928A_interrupt_indexed(int index)
 	TMS9928A_interrupt();
 	tms_index = 0;
 }
+

@@ -16,21 +16,21 @@ static UINT16 decrypt(UINT16 data, int address, int select_xor)
 {
 	static UINT16 xors[16] =
 	{
-		0xb52c,0x2458,0x139a,0xc998,0xce8e,0x5144,0x0429,0xaad4,0xa331,0x3645,0x69a3,0xac64,0x1a53,0x5083,0x4dea,0xd237
+		0xb52c, 0x2458, 0x139a, 0xc998, 0xce8e, 0x5144, 0x0429, 0xaad4, 0xa331, 0x3645, 0x69a3, 0xac64, 0x1a53, 0x5083, 0x4dea, 0xd237
 	};
 	static UINT8 bitswaps[16][16] =
 	{
-		{ 12,8,13,11,14,10,15,9, 3,2,1,0,4,5,6,7 }, { 10,11,14,12,15,13,8,9, 6,7,5,3,0,4,2,1 },
-		{ 14,13,15,9,8,12,11,10, 7,4,1,5,6,0,3,2 }, { 15,14,8,9,10,11,13,12, 1,2,7,3,4,6,0,5 },
-		{ 10,9,13,14,15,8,12,11, 5,2,1,0,3,4,7,6 }, { 8,9,15,14,10,11,13,12, 0,6,5,4,1,2,3,7 },
-		{ 14,8,15,9,10,11,13,12, 4,5,3,0,2,7,6,1 }, { 13,11,12,10,15,9,14,8, 6,0,7,5,1,4,3,2 },
-		{ 12,11,13,10,9,8,14,15, 0,2,4,6,7,5,3,1 }, { 15,13,9,8,10,11,12,14, 2,1,0,7,6,5,4,3 },
-		{ 13,8,9,10,11,12,15,14, 6,0,1,2,3,7,4,5 }, { 12,11,10,8,9,13,14,15, 6,5,4,0,7,1,2,3 },
-		{ 12,15,8,13,9,11,14,10, 6,5,4,3,2,1,0,7 }, { 11,12,13,14,15,8,9,10, 4,5,7,1,6,3,2,0 },
-		{ 13,8,12,14,11,15,10,9, 7,6,5,4,3,2,1,0 }, { 15,14,13,12,11,10,9,8, 0,6,7,4,3,2,1,5 }
+		{ 12, 8, 13, 11, 14, 10, 15, 9, 3, 2, 1, 0, 4, 5, 6, 7 }, { 10, 11, 14, 12, 15, 13, 8, 9, 6, 7, 5, 3, 0, 4, 2, 1 },
+		{ 14, 13, 15, 9, 8, 12, 11, 10, 7, 4, 1, 5, 6, 0, 3, 2 }, { 15, 14, 8, 9, 10, 11, 13, 12, 1, 2, 7, 3, 4, 6, 0, 5 },
+		{ 10, 9, 13, 14, 15, 8, 12, 11, 5, 2, 1, 0, 3, 4, 7, 6 }, { 8, 9, 15, 14, 10, 11, 13, 12, 0, 6, 5, 4, 1, 2, 3, 7 },
+		{ 14, 8, 15, 9, 10, 11, 13, 12, 4, 5, 3, 0, 2, 7, 6, 1 }, { 13, 11, 12, 10, 15, 9, 14, 8, 6, 0, 7, 5, 1, 4, 3, 2 },
+		{ 12, 11, 13, 10, 9, 8, 14, 15, 0, 2, 4, 6, 7, 5, 3, 1 }, { 15, 13, 9, 8, 10, 11, 12, 14, 2, 1, 0, 7, 6, 5, 4, 3 },
+		{ 13, 8, 9, 10, 11, 12, 15, 14, 6, 0, 1, 2, 3, 7, 4, 5 }, { 12, 11, 10, 8, 9, 13, 14, 15, 6, 5, 4, 0, 7, 1, 2, 3 },
+		{ 12, 15, 8, 13, 9, 11, 14, 10, 6, 5, 4, 3, 2, 1, 0, 7 }, { 11, 12, 13, 14, 15, 8, 9, 10, 4, 5, 7, 1, 6, 3, 2, 0 },
+		{ 13, 8, 12, 14, 11, 15, 10, 9, 7, 6, 5, 4, 3, 2, 1, 0 }, { 15, 14, 13, 12, 11, 10, 9, 8, 0, 6, 7, 4, 3, 2, 1, 5 }
 	};
 	int j, xor;
-	UINT8 *bs;
+	UINT8* bs;
 
 	/* calculate bitswap to use */
 	j = ((address ^ select_xor) & 0xf0) >> 4;
@@ -39,32 +39,30 @@ static UINT16 decrypt(UINT16 data, int address, int select_xor)
 
 	/* calculate xor to use */
 	j = (address ^ select_xor) & 0x0f;
-	if (address & 0x40000) j ^= 2;	/* boogwing */
+	if (address & 0x40000) j ^= 2; /* boogwing */
 	xor = xors[j];
 
 	/* decrypt */
 	return xor ^ BITSWAP16(data,
-				bs[0],bs[1],bs[2],bs[3],bs[4],bs[5],bs[6],bs[7],
-				bs[8],bs[9],bs[10],bs[11],bs[12],bs[13],bs[14],bs[15]);
+			bs[0], bs[1], bs[2], bs[3], bs[4], bs[5], bs[6], bs[7],
+			bs[8], bs[9], bs[10], bs[11], bs[12], bs[13], bs[14], bs[15]);
 }
 
 void deco102_decrypt(int region, int address_xor, int data_select_xor, int opcode_select_xor)
 {
 	int i;
-	UINT16 *rom = (UINT16 *)memory_region(region);
+	UINT16* rom = (UINT16*)memory_region(region);
 	int size = memory_region_length(region);
-	UINT16 *opcodes = auto_malloc(size);
-	UINT16 *buf = malloc(size);
+	UINT16* opcodes = auto_malloc(size);
+	UINT16* buf = malloc(size);
 
-	if (buf)
-	{
-		memcpy(buf,rom,size);
+	if (buf) {
+		memcpy(buf, rom, size);
 
 		memory_set_decrypted_region(0, 0, size - 1, opcodes);
-		m68k_set_encrypted_opcode_range(0,0,size);
+		m68k_set_encrypted_opcode_range(0, 0, size);
 
-		for (i = 0;i < size/2;i++)
-		{
+		for (i = 0; i < size / 2; i++) {
 			int src;
 
 			/* calculate address of encrypted word in ROM */
@@ -87,10 +85,11 @@ void deco102_decrypt(int region, int address_xor, int data_select_xor, int opcod
 			if (i & 0x8000) src ^= 0x00e0;
 			src ^= address_xor;
 
-			rom[i]     = decrypt(buf[src], i, data_select_xor);
+			rom[i] = decrypt(buf[src], i, data_select_xor);
 			opcodes[i] = decrypt(buf[src], i, opcode_select_xor);
 		}
 
 		free(buf);
 	}
 }
+

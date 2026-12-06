@@ -9,7 +9,7 @@
 
 #include "formats/flopimg.h"
 
-
 FLOPPY_OPTIONS_EXTERN(compis);
 
 #endif /* CPIS_DSK_H */
+

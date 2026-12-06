@@ -22,44 +22,44 @@
 #define VBSTART 240
 #define FRAME_PERIOD ((double)(HTOTAL * VTOTAL) / PIXEL_CLOCK)
 
-extern UINT8 *sprcros2_fgvram, *sprcros2_fgattr;
-extern UINT8 *sprcros2_bgvram, *sprcros2_bgattr, *sprcros2_sprram;
+extern UINT8* sprcros2_fgvram, * sprcros2_fgattr;
+extern UINT8* sprcros2_bgvram, * sprcros2_bgattr, * sprcros2_sprram;
 extern UINT8 sprcros2_bg_scrollx, sprcros2_bg_scrolly;
 extern UINT8 sprcros2_screen_enable;
-PALETTE_INIT( sprcros2 );
-VIDEO_START( sprcros2 );
-VIDEO_UPDATE( sprcros2 );
+PALETTE_INIT(sprcros2);
+VIDEO_START(sprcros2);
+VIDEO_UPDATE(sprcros2);
 
 static UINT8 sprcros2_master_nmi_enable;
 static UINT8 sprcros2_master_irq_enable;
 static UINT8 sprcros2_slave_nmi_enable;
-static mame_timer *sprcros2_irq_timer;
+static mame_timer* sprcros2_irq_timer;
 
-static WRITE8_HANDLER( sprcros2_m_control_w )
+static WRITE8_HANDLER(sprcros2_m_control_w)
 {
-	memory_set_bank(1,(data & 0x40) >> 6);
+	memory_set_bank(1, (data & 0x40) >> 6);
 	sprcros2_master_nmi_enable = data & 1;
 	sprcros2_screen_enable = data & 4;
 	sprcros2_master_irq_enable = data & 8;
 }
 
-static WRITE8_HANDLER( sprcros2_s_control_w )
+static WRITE8_HANDLER(sprcros2_s_control_w)
 {
 	sprcros2_slave_nmi_enable = data & 1;
-	memory_set_bank(2,(data & 8) >> 3);
+	memory_set_bank(2, (data & 8) >> 3);
 }
 
-static WRITE8_HANDLER( sprcros2_bg_scrollx_w )
+static WRITE8_HANDLER(sprcros2_bg_scrollx_w)
 {
 	sprcros2_bg_scrollx = data;
 }
 
-static WRITE8_HANDLER( sprcros2_bg_scrolly_w )
+static WRITE8_HANDLER(sprcros2_bg_scrolly_w)
 {
 	sprcros2_bg_scrolly = data;
 }
 
-static ADDRESS_MAP_START( master_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(master_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0xbfff) AM_ROM
 	AM_RANGE(0xc000, 0xdfff) AM_ROMBANK(1)
 	AM_RANGE(0xe000, 0xe3ff) AM_RAM AM_BASE(&sprcros2_fgvram)
@@ -69,8 +69,8 @@ static ADDRESS_MAP_START( master_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf800, 0xffff) AM_RAM AM_SHARE(1)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( master_io, ADDRESS_SPACE_IO, 8 )
-	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
+static ADDRESS_MAP_START(master_io, ADDRESS_SPACE_IO, 8)
+	ADDRESS_MAP_FLAGS(AMEF_ABITS(8))
 	AM_RANGE(0x00, 0x00) AM_READWRITE(input_port_0_r, SN76496_0_w)
 	AM_RANGE(0x01, 0x01) AM_READWRITE(input_port_1_r, SN76496_1_w)
 	AM_RANGE(0x02, 0x02) AM_READWRITE(input_port_2_r, SN76496_2_w)
@@ -79,7 +79,7 @@ static ADDRESS_MAP_START( master_io, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x07, 0x07) AM_WRITE(sprcros2_m_control_w)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( slave_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(slave_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0xbfff) AM_ROM
 	AM_RANGE(0xc000, 0xdfff) AM_ROMBANK(2)
 	AM_RANGE(0xe000, 0xe3ff) AM_RAM AM_BASE(&sprcros2_bgvram)
@@ -88,39 +88,39 @@ static ADDRESS_MAP_START( slave_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf800, 0xffff) AM_RAM AM_SHARE(1)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( slave_io, ADDRESS_SPACE_IO, 8 )
-	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
+static ADDRESS_MAP_START(slave_io, ADDRESS_SPACE_IO, 8)
+	ADDRESS_MAP_FLAGS(AMEF_ABITS(8))
 	AM_RANGE(0x00, 0x00) AM_WRITE(sprcros2_bg_scrollx_w)
 	AM_RANGE(0x01, 0x01) AM_WRITE(sprcros2_bg_scrolly_w)
 	AM_RANGE(0x03, 0x03) AM_WRITE(sprcros2_s_control_w)
 ADDRESS_MAP_END
 
-static INTERRUPT_GEN( master_vblank_irq )
+static INTERRUPT_GEN(master_vblank_irq)
 {
-	if(sprcros2_master_nmi_enable)
-		cpunum_set_input_line(0,INPUT_LINE_NMI,PULSE_LINE);
+	if (sprcros2_master_nmi_enable)
+		cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 }
 
-static INTERRUPT_GEN( slave_vblank_irq )
+static INTERRUPT_GEN(slave_vblank_irq)
 {
-	if(sprcros2_slave_nmi_enable)
-		cpunum_set_input_line(1,INPUT_LINE_NMI,PULSE_LINE);
+	if (sprcros2_slave_nmi_enable)
+		cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
 }
 
 static void sprcros2_scanline_irq(int param)
 {
-	if(sprcros2_master_irq_enable)
-		cpunum_set_input_line(0,0,HOLD_LINE);
+	if (sprcros2_master_irq_enable)
+		cpunum_set_input_line(0, 0, HOLD_LINE);
 
 	/* The C core counts scanlines from the first visible line. */
-	timer_adjust(sprcros2_irq_timer,cpu_getscanlinetime(VTOTAL - VBEND),0,0);
-	cpu_boost_interleave(0,FRAME_PERIOD);
+	timer_adjust(sprcros2_irq_timer, cpu_getscanlinetime(VTOTAL - VBEND), 0, 0);
+	cpu_boost_interleave(0, FRAME_PERIOD);
 }
 
-static MACHINE_START( sprcros2 )
+static MACHINE_START(sprcros2)
 {
-	memory_configure_bank(1,0,2,memory_region(REGION_CPU1) + 0x10000,0x2000);
-	memory_configure_bank(2,0,2,memory_region(REGION_CPU2) + 0x10000,0x2000);
+	memory_configure_bank(1, 0, 2, memory_region(REGION_CPU1) + 0x10000, 0x2000);
+	memory_configure_bank(2, 0, 2, memory_region(REGION_CPU2) + 0x10000, 0x2000);
 	sprcros2_irq_timer = timer_alloc(sprcros2_scanline_irq);
 
 	state_save_register_global(sprcros2_master_nmi_enable);
@@ -132,7 +132,7 @@ static MACHINE_START( sprcros2 )
 	return 0;
 }
 
-static MACHINE_RESET( sprcros2 )
+static MACHINE_RESET(sprcros2)
 {
 	sprcros2_master_nmi_enable = 0;
 	sprcros2_master_irq_enable = 0;
@@ -140,118 +140,118 @@ static MACHINE_RESET( sprcros2 )
 	sprcros2_screen_enable = 0;
 	sprcros2_bg_scrollx = 0;
 	sprcros2_bg_scrolly = 0;
-	memory_set_bank(1,0);
-	memory_set_bank(2,0);
+	memory_set_bank(1, 0);
+	memory_set_bank(2, 0);
 	/* Defer interleave setup until the CPU core has created its timers. */
-	timer_adjust(sprcros2_irq_timer,TIME_NOW,0,0);
+	timer_adjust(sprcros2_irq_timer, TIME_NOW, 0, 0);
 }
 
-static INPUT_PORTS_START( sprcros2 )
+static INPUT_PORTS_START(sprcros2)
 	PORT_START_TAG("P1")
-	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP ) PORT_8WAY
-	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY
-	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_8WAY
-	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY
-	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_UNUSED )
-	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_COIN1 )
-	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_COIN2 )
-	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNUSED )
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP) PORT_8WAY
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT) PORT_8WAY
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN) PORT_8WAY
+	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT) PORT_8WAY
+	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_UNUSED)
+	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_COIN1)
+	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_COIN2)
+	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_UNUSED)
 
 	PORT_START_TAG("P2")
-	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP ) PORT_8WAY PORT_COCKTAIL
-	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_COCKTAIL
-	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_COCKTAIL
-	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_COCKTAIL
-	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_UNUSED )
-	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_START1 )
-	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_START2 )
-	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNUSED )
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP) PORT_8WAY PORT_COCKTAIL
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT) PORT_8WAY PORT_COCKTAIL
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN) PORT_8WAY PORT_COCKTAIL
+	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT) PORT_8WAY PORT_COCKTAIL
+	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_UNUSED)
+	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_START1)
+	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_START2)
+	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_UNUSED)
 
 	PORT_START_TAG("EXTRA")
-	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_BUTTON1 )
-	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_COCKTAIL
-	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_COIN3 )
-	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_UNUSED )
-	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_BUTTON2 )
-	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_COCKTAIL
-	PORT_BIT( 0xc0, IP_ACTIVE_HIGH, IPT_UNUSED )
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON1)
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_COCKTAIL
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_COIN3)
+	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_UNUSED)
+	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_BUTTON2)
+	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_COCKTAIL
+	PORT_BIT(0xc0, IP_ACTIVE_HIGH, IPT_UNUSED)
 
 	PORT_START_TAG("DSW1")
-	PORT_DIPNAME( 0x07, 0x00, DEF_STR( Coinage ) )
-	PORT_DIPSETTING(    0x07, DEF_STR( 3C_1C ) )
-	PORT_DIPSETTING(    0x06, DEF_STR( 2C_1C ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-	PORT_DIPSETTING(    0x01, DEF_STR( 1C_2C ) )
-	PORT_DIPSETTING(    0x02, DEF_STR( 1C_3C ) )
-	PORT_DIPSETTING(    0x03, DEF_STR( 1C_4C ) )
-	PORT_DIPSETTING(    0x04, DEF_STR( 1C_5C ) )
-	PORT_DIPSETTING(    0x05, DEF_STR( 1C_6C ) )
-	PORT_BIT( 0xf8, IP_ACTIVE_HIGH, IPT_UNUSED )
+	PORT_DIPNAME(0x07, 0x00, DEF_STR(Coinage))
+	PORT_DIPSETTING(0x07, DEF_STR(3C_1C))
+	PORT_DIPSETTING(0x06, DEF_STR(2C_1C))
+	PORT_DIPSETTING(0x00, DEF_STR(1C_1C))
+	PORT_DIPSETTING(0x01, DEF_STR(1C_2C))
+	PORT_DIPSETTING(0x02, DEF_STR(1C_3C))
+	PORT_DIPSETTING(0x03, DEF_STR(1C_4C))
+	PORT_DIPSETTING(0x04, DEF_STR(1C_5C))
+	PORT_DIPSETTING(0x05, DEF_STR(1C_6C))
+	PORT_BIT(0xf8, IP_ACTIVE_HIGH, IPT_UNUSED)
 
 	PORT_START_TAG("DSW2")
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Cabinet ) )
-	PORT_DIPSETTING(    0x01, DEF_STR( Upright ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
-	PORT_BIT( 0x0e, IP_ACTIVE_HIGH, IPT_UNUSED )
-	PORT_BIT( 0x70, IP_ACTIVE_HIGH, IPT_UNUSED )            /* unused coinage bits */
-	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Flip_Screen ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x80, DEF_STR( On ) )
+	PORT_DIPNAME(0x01, 0x01, DEF_STR(Cabinet))
+	PORT_DIPSETTING(0x01, DEF_STR(Upright))
+	PORT_DIPSETTING(0x00, DEF_STR(Cocktail))
+	PORT_BIT(0x0e, IP_ACTIVE_HIGH, IPT_UNUSED)
+	PORT_BIT(0x70, IP_ACTIVE_HIGH, IPT_UNUSED) /* unused coinage bits */
+	PORT_DIPNAME(0x80, 0x00, DEF_STR(Flip_Screen))
+	PORT_DIPSETTING(0x00, DEF_STR(Off))
+	PORT_DIPSETTING(0x80, DEF_STR(On))
 INPUT_PORTS_END
 
 static const gfx_layout sprite_layout =
 {
-	32,32,
-	RGN_FRAC(1,3),
+	32, 32,
+	RGN_FRAC(1, 3),
 	3,
-	{ RGN_FRAC(0,3), RGN_FRAC(1,3), RGN_FRAC(2,3) },
-	{ STEP8(0,1), STEP8(256,1), STEP8(512,1), STEP8(768,1) },
-	{ STEP16(0,8), STEP16(128,8) },
-	32*32
+	{ RGN_FRAC(0, 3), RGN_FRAC(1, 3), RGN_FRAC(2, 3) },
+	{ STEP8(0, 1), STEP8(256, 1), STEP8(512, 1), STEP8(768, 1) },
+	{ STEP16(0, 8), STEP16(128, 8) },
+	32 * 32
 };
 
 static const gfx_layout fg_layout =
 {
-	8,8,
-	RGN_FRAC(1,1),
+	8, 8,
+	RGN_FRAC(1, 1),
 	2,
 	{ 0, 4 },
-	{ STEP4(64,1), STEP4(0,1) },
-	{ STEP8(0,8) },
-	8*8*2
+	{ STEP4(64, 1), STEP4(0, 1) },
+	{ STEP8(0, 8) },
+	8 * 8 * 2
 };
 
 static const gfx_layout bg_layout =
 {
-	8,8,
-	RGN_FRAC(1,3),
+	8, 8,
+	RGN_FRAC(1, 3),
 	3,
-	{ RGN_FRAC(2,3), RGN_FRAC(1,3), RGN_FRAC(0,3) },
-	{ STEP8(0,1) },
-	{ STEP8(0,8) },
-	8*8
+	{ RGN_FRAC(2, 3), RGN_FRAC(1, 3), RGN_FRAC(0, 3) },
+	{ STEP8(0, 1) },
+	{ STEP8(0, 8) },
+	8 * 8
 };
 
 static const gfx_decode sprcros2_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &bg_layout,       0, 16 },
+	{ REGION_GFX1, 0, &bg_layout, 0, 16 },
 	{ REGION_GFX2, 0, &sprite_layout, 256, 32 },
-	{ REGION_GFX3, 0, &fg_layout,     512, 64 },
+	{ REGION_GFX3, 0, &fg_layout, 512, 64 },
 	{ -1 }
 };
 
-static MACHINE_DRIVER_START( sprcros2 )
+static MACHINE_DRIVER_START(sprcros2)
 
 	/* basic machine hardware */
-	MDRV_CPU_ADD(Z80,MAIN_CLOCK/4)
-	MDRV_CPU_PROGRAM_MAP(master_map,0)
-	MDRV_CPU_IO_MAP(master_io,0)
-	MDRV_CPU_VBLANK_INT(master_vblank_irq,1)
+	MDRV_CPU_ADD(Z80, MAIN_CLOCK / 4)
+	MDRV_CPU_PROGRAM_MAP(master_map, 0)
+	MDRV_CPU_IO_MAP(master_io, 0)
+	MDRV_CPU_VBLANK_INT(master_vblank_irq, 1)
 
-	MDRV_CPU_ADD(Z80,MAIN_CLOCK/4)
-	MDRV_CPU_PROGRAM_MAP(slave_map,0)
-	MDRV_CPU_IO_MAP(slave_io,0)
-	MDRV_CPU_VBLANK_INT(slave_vblank_irq,1)
+	MDRV_CPU_ADD(Z80, MAIN_CLOCK / 4)
+	MDRV_CPU_PROGRAM_MAP(slave_map, 0)
+	MDRV_CPU_IO_MAP(slave_io, 0)
+	MDRV_CPU_VBLANK_INT(slave_vblank_irq, 1)
 
 	MDRV_FRAMES_PER_SECOND((double)PIXEL_CLOCK / (HTOTAL * VTOTAL))
 	MDRV_VBLANK_DURATION(2607)
@@ -260,8 +260,8 @@ static MACHINE_DRIVER_START( sprcros2 )
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	MDRV_SCREEN_SIZE(HTOTAL,VTOTAL)
-	MDRV_VISIBLE_AREA(8,247,VBEND,VBSTART-1)
+	MDRV_SCREEN_SIZE(HTOTAL, VTOTAL)
+	MDRV_VISIBLE_AREA(8, 247, VBEND, VBSTART - 1)
 	MDRV_GFXDECODE(sprcros2_gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(32)
 	MDRV_COLORTABLE_LENGTH(768)
@@ -271,85 +271,86 @@ static MACHINE_DRIVER_START( sprcros2 )
 
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
-	MDRV_SOUND_ADD(SN76496,MAIN_CLOCK/4)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS,"mono",0.50)
-	MDRV_SOUND_ADD(SN76496,MAIN_CLOCK/4)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS,"mono",0.50)
-	MDRV_SOUND_ADD(SN76496,MAIN_CLOCK/4)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS,"mono",0.50)
+	MDRV_SOUND_ADD(SN76496, MAIN_CLOCK / 4)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
+	MDRV_SOUND_ADD(SN76496, MAIN_CLOCK / 4)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
+	MDRV_SOUND_ADD(SN76496, MAIN_CLOCK / 4)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
 
-ROM_START( sprcros2 )
-	ROM_REGION( 0x14000, REGION_CPU1, 0 )
-	ROM_LOAD( "scm-03.10g", 0x00000, 0x4000, CRC(b9757908) SHA1(d59cb2aac1b6268fc766306850f5711d4a12d897) )
-	ROM_LOAD( "scm-02.10j", 0x04000, 0x4000, CRC(849c5c87) SHA1(0e02c4990e371d6a290efa53301818e769648945) )
-	ROM_LOAD( "scm-01.10k", 0x08000, 0x4000, CRC(385a62de) SHA1(847bf9d97ab3fa8949d9198e4e509948a940d6aa) )
+ROM_START(sprcros2)
+	ROM_REGION(0x14000, REGION_CPU1, 0)
+	ROM_LOAD("scm-03.10g", 0x00000, 0x4000, CRC(b9757908) SHA1(d59cb2aac1b6268fc766306850f5711d4a12d897))
+	ROM_LOAD("scm-02.10j", 0x04000, 0x4000, CRC(849c5c87) SHA1(0e02c4990e371d6a290efa53301818e769648945))
+	ROM_LOAD("scm-01.10k", 0x08000, 0x4000, CRC(385a62de) SHA1(847bf9d97ab3fa8949d9198e4e509948a940d6aa))
 
-	ROM_LOAD( "scm-00.10l", 0x10000, 0x4000, CRC(13fa3684) SHA1(611b7a237e394f285dcc5beb027dacdbdd58a7a0) )
+	ROM_LOAD("scm-00.10l", 0x10000, 0x4000, CRC(13fa3684) SHA1(611b7a237e394f285dcc5beb027dacdbdd58a7a0))
 
-	ROM_REGION( 0x14000, REGION_CPU2, 0 )
-	ROM_LOAD( "scs-30.5f",  0x00000, 0x4000, CRC(c0a40e41) SHA1(e74131b353855749258dffa45091c825ccdbf05a) )
-	ROM_LOAD( "scs-29.5h",  0x04000, 0x4000, CRC(83d49fa5) SHA1(7112110df2f382bbc0e651adcec975054a485b9b) )
-	ROM_LOAD( "scs-28.5j",  0x08000, 0x4000, CRC(480d351f) SHA1(d1b86f441ae0e58b30e0f089ab25de219d5f30e3) )
+	ROM_REGION(0x14000, REGION_CPU2, 0)
+	ROM_LOAD("scs-30.5f", 0x00000, 0x4000, CRC(c0a40e41) SHA1(e74131b353855749258dffa45091c825ccdbf05a))
+	ROM_LOAD("scs-29.5h", 0x04000, 0x4000, CRC(83d49fa5) SHA1(7112110df2f382bbc0e651adcec975054a485b9b))
+	ROM_LOAD("scs-28.5j", 0x08000, 0x4000, CRC(480d351f) SHA1(d1b86f441ae0e58b30e0f089ab25de219d5f30e3))
 
-	ROM_LOAD( "scs-27.5k",  0x10000, 0x4000, CRC(2cf720cb) SHA1(a95c5b8c88371cf597bb7d80afeca6a48c7b74e6) )
+	ROM_LOAD("scs-27.5k", 0x10000, 0x4000, CRC(2cf720cb) SHA1(a95c5b8c88371cf597bb7d80afeca6a48c7b74e6))
 
-	ROM_REGION( 0xc000, REGION_GFX1, ROMREGION_DISPOSE ) /* bg */
-	ROM_LOAD( "scs-26.4b",   0x8000, 0x4000, CRC(f958b56d) SHA1(a1973179d336d2ba57294155550515f2b8a33a09) )
-	ROM_LOAD( "scs-25.4c",   0x4000, 0x4000, CRC(d6fd7ba5) SHA1(1c26c4c1655b2be9cb6103e75386cc2f0cf27fc5) )
-	ROM_LOAD( "scs-24.4e",   0x0000, 0x4000, CRC(87783c36) SHA1(7102be795afcddd76b4d41823e95c65fe1ffbca0) )
+	ROM_REGION(0xc000, REGION_GFX1, ROMREGION_DISPOSE) /* bg */
+	ROM_LOAD("scs-26.4b", 0x8000, 0x4000, CRC(f958b56d) SHA1(a1973179d336d2ba57294155550515f2b8a33a09))
+	ROM_LOAD("scs-25.4c", 0x4000, 0x4000, CRC(d6fd7ba5) SHA1(1c26c4c1655b2be9cb6103e75386cc2f0cf27fc5))
+	ROM_LOAD("scs-24.4e", 0x0000, 0x4000, CRC(87783c36) SHA1(7102be795afcddd76b4d41823e95c65fe1ffbca0))
 
-	ROM_REGION( 0xc000, REGION_GFX2, ROMREGION_DISPOSE )
-	ROM_LOAD( "scm-23.5b",   0x0000, 0x4000, CRC(ab42f8e3) SHA1(8c2213b7c47a48e223fc3f7d323d16c0e4cd0457) )
-	ROM_LOAD( "scm-22.5e",   0x4000, 0x4000, CRC(0cad254c) SHA1(36e30e30b652b3a388a3c4a82251196f79368f59) )
-	ROM_LOAD( "scm-21.5g",   0x8000, 0x4000, CRC(b6b68998) SHA1(cc3c6d996beeedcc7e5199f10d65c5b1d3c6e666) )
+	ROM_REGION(0xc000, REGION_GFX2, ROMREGION_DISPOSE)
+	ROM_LOAD("scm-23.5b", 0x0000, 0x4000, CRC(ab42f8e3) SHA1(8c2213b7c47a48e223fc3f7d323d16c0e4cd0457))
+	ROM_LOAD("scm-22.5e", 0x4000, 0x4000, CRC(0cad254c) SHA1(36e30e30b652b3a388a3c4a82251196f79368f59))
+	ROM_LOAD("scm-21.5g", 0x8000, 0x4000, CRC(b6b68998) SHA1(cc3c6d996beeedcc7e5199f10d65c5b1d3c6e666))
 
-	ROM_REGION( 0x4000, REGION_GFX3, ROMREGION_DISPOSE ) /* fg */
-	ROM_LOAD( "scm-20.5k",   0x0000, 0x4000, CRC(67a099a6) SHA1(43981abdcaa0ff36183027a3c691ce2df7f06ec7) )
+	ROM_REGION(0x4000, REGION_GFX3, ROMREGION_DISPOSE) /* fg */
+	ROM_LOAD("scm-20.5k", 0x0000, 0x4000, CRC(67a099a6) SHA1(43981abdcaa0ff36183027a3c691ce2df7f06ec7))
 
-	ROM_REGION( 0x0420, REGION_PROMS, 0 )
-	ROM_LOAD( "sc-64.6a",    0x0000, 0x0020, CRC(336dd1c0) SHA1(f0a0d2c13617fd84ee55c0cb96643761a8735147) ) /* palette */
-	ROM_LOAD( "sc-63.3b",    0x0020, 0x0100, CRC(9034a059) SHA1(1801965b4f0f3e04ca4b3faf0ba3a27dbb008474) ) /* bg clut lo nibble */
-	ROM_LOAD( "sc-62.3a",    0x0120, 0x0100, CRC(3c78a14f) SHA1(8f9c196a3e18bdce2d4855bc285bd5bde534bf09) ) /* bg clut hi nibble */
-	ROM_LOAD( "sc-61.5a",    0x0220, 0x0100, CRC(2f71185d) SHA1(974fbb52285f01f4353e9acb1992dcd6fdefedcb) ) /* sprite clut */
-	ROM_LOAD( "sc-60.4k",    0x0320, 0x0100, CRC(d7a4e57d) SHA1(6db02ec6aa55b05422cb505e63c71e36b4b11b4a) ) /* fg clut */
+	ROM_REGION(0x0420, REGION_PROMS, 0)
+	ROM_LOAD("sc-64.6a", 0x0000, 0x0020, CRC(336dd1c0) SHA1(f0a0d2c13617fd84ee55c0cb96643761a8735147)) /* palette */
+	ROM_LOAD("sc-63.3b", 0x0020, 0x0100, CRC(9034a059) SHA1(1801965b4f0f3e04ca4b3faf0ba3a27dbb008474)) /* bg clut lo nibble */
+	ROM_LOAD("sc-62.3a", 0x0120, 0x0100, CRC(3c78a14f) SHA1(8f9c196a3e18bdce2d4855bc285bd5bde534bf09)) /* bg clut hi nibble */
+	ROM_LOAD("sc-61.5a", 0x0220, 0x0100, CRC(2f71185d) SHA1(974fbb52285f01f4353e9acb1992dcd6fdefedcb)) /* sprite clut */
+	ROM_LOAD("sc-60.4k", 0x0320, 0x0100, CRC(d7a4e57d) SHA1(6db02ec6aa55b05422cb505e63c71e36b4b11b4a)) /* fg clut */
 ROM_END
 
-ROM_START( sprcrs2a )
-	ROM_REGION( 0x14000, REGION_CPU1, 0 )
-	ROM_LOAD( "15.bin",     0x00000, 0x4000, CRC(b9d02558) SHA1(775404c6c7648d9dab02b496541739ea700cd481) )
-	ROM_LOAD( "scm-02.10j", 0x04000, 0x4000, CRC(849c5c87) SHA1(0e02c4990e371d6a290efa53301818e769648945) )
-	ROM_LOAD( "scm-01.10k", 0x08000, 0x4000, CRC(385a62de) SHA1(847bf9d97ab3fa8949d9198e4e509948a940d6aa) )
+ROM_START(sprcrs2a)
+	ROM_REGION(0x14000, REGION_CPU1, 0)
+	ROM_LOAD("15.bin", 0x00000, 0x4000, CRC(b9d02558) SHA1(775404c6c7648d9dab02b496541739ea700cd481))
+	ROM_LOAD("scm-02.10j", 0x04000, 0x4000, CRC(849c5c87) SHA1(0e02c4990e371d6a290efa53301818e769648945))
+	ROM_LOAD("scm-01.10k", 0x08000, 0x4000, CRC(385a62de) SHA1(847bf9d97ab3fa8949d9198e4e509948a940d6aa))
 
-	ROM_LOAD( "scm-00.10l", 0x10000, 0x4000, CRC(13fa3684) SHA1(611b7a237e394f285dcc5beb027dacdbdd58a7a0) )
+	ROM_LOAD("scm-00.10l", 0x10000, 0x4000, CRC(13fa3684) SHA1(611b7a237e394f285dcc5beb027dacdbdd58a7a0))
 
-	ROM_REGION( 0x14000, REGION_CPU2, 0 )
-	ROM_LOAD( "scs-30.5f",  0x00000, 0x4000, CRC(c0a40e41) SHA1(e74131b353855749258dffa45091c825ccdbf05a) )
-	ROM_LOAD( "scs-29.5h",  0x04000, 0x4000, CRC(83d49fa5) SHA1(7112110df2f382bbc0e651adcec975054a485b9b) )
-	ROM_LOAD( "scs-28.5j",  0x08000, 0x4000, CRC(480d351f) SHA1(d1b86f441ae0e58b30e0f089ab25de219d5f30e3) )
+	ROM_REGION(0x14000, REGION_CPU2, 0)
+	ROM_LOAD("scs-30.5f", 0x00000, 0x4000, CRC(c0a40e41) SHA1(e74131b353855749258dffa45091c825ccdbf05a))
+	ROM_LOAD("scs-29.5h", 0x04000, 0x4000, CRC(83d49fa5) SHA1(7112110df2f382bbc0e651adcec975054a485b9b))
+	ROM_LOAD("scs-28.5j", 0x08000, 0x4000, CRC(480d351f) SHA1(d1b86f441ae0e58b30e0f089ab25de219d5f30e3))
 
-	ROM_LOAD( "scs-27.5k",  0x10000, 0x4000, CRC(2cf720cb) SHA1(a95c5b8c88371cf597bb7d80afeca6a48c7b74e6) )
+	ROM_LOAD("scs-27.5k", 0x10000, 0x4000, CRC(2cf720cb) SHA1(a95c5b8c88371cf597bb7d80afeca6a48c7b74e6))
 
-	ROM_REGION( 0xc000, REGION_GFX1, ROMREGION_DISPOSE ) /* bg */
-	ROM_LOAD( "scs-26.4b",   0x8000, 0x4000, CRC(f958b56d) SHA1(a1973179d336d2ba57294155550515f2b8a33a09) )
-	ROM_LOAD( "scs-25.4c",   0x4000, 0x4000, CRC(d6fd7ba5) SHA1(1c26c4c1655b2be9cb6103e75386cc2f0cf27fc5) )
-	ROM_LOAD( "scs-24.4e",   0x0000, 0x4000, CRC(87783c36) SHA1(7102be795afcddd76b4d41823e95c65fe1ffbca0) )
+	ROM_REGION(0xc000, REGION_GFX1, ROMREGION_DISPOSE) /* bg */
+	ROM_LOAD("scs-26.4b", 0x8000, 0x4000, CRC(f958b56d) SHA1(a1973179d336d2ba57294155550515f2b8a33a09))
+	ROM_LOAD("scs-25.4c", 0x4000, 0x4000, CRC(d6fd7ba5) SHA1(1c26c4c1655b2be9cb6103e75386cc2f0cf27fc5))
+	ROM_LOAD("scs-24.4e", 0x0000, 0x4000, CRC(87783c36) SHA1(7102be795afcddd76b4d41823e95c65fe1ffbca0))
 
-	ROM_REGION( 0xc000, REGION_GFX2, ROMREGION_DISPOSE )
-	ROM_LOAD( "scm-23.5b",   0x0000, 0x4000, CRC(ab42f8e3) SHA1(8c2213b7c47a48e223fc3f7d323d16c0e4cd0457) )
-	ROM_LOAD( "scm-22.5e",   0x4000, 0x4000, CRC(0cad254c) SHA1(36e30e30b652b3a388a3c4a82251196f79368f59) )
-	ROM_LOAD( "scm-21.5g",   0x8000, 0x4000, CRC(b6b68998) SHA1(cc3c6d996beeedcc7e5199f10d65c5b1d3c6e666) )
+	ROM_REGION(0xc000, REGION_GFX2, ROMREGION_DISPOSE)
+	ROM_LOAD("scm-23.5b", 0x0000, 0x4000, CRC(ab42f8e3) SHA1(8c2213b7c47a48e223fc3f7d323d16c0e4cd0457))
+	ROM_LOAD("scm-22.5e", 0x4000, 0x4000, CRC(0cad254c) SHA1(36e30e30b652b3a388a3c4a82251196f79368f59))
+	ROM_LOAD("scm-21.5g", 0x8000, 0x4000, CRC(b6b68998) SHA1(cc3c6d996beeedcc7e5199f10d65c5b1d3c6e666))
 
-	ROM_REGION( 0x4000, REGION_GFX3, ROMREGION_DISPOSE ) /* fg */
-	ROM_LOAD( "scm-20.5k",   0x0000, 0x4000, CRC(67a099a6) SHA1(43981abdcaa0ff36183027a3c691ce2df7f06ec7) )
+	ROM_REGION(0x4000, REGION_GFX3, ROMREGION_DISPOSE) /* fg */
+	ROM_LOAD("scm-20.5k", 0x0000, 0x4000, CRC(67a099a6) SHA1(43981abdcaa0ff36183027a3c691ce2df7f06ec7))
 
-	ROM_REGION( 0x0420, REGION_PROMS, 0 )
-	ROM_LOAD( "sc-64.6a",    0x0000, 0x0020, CRC(336dd1c0) SHA1(f0a0d2c13617fd84ee55c0cb96643761a8735147) ) /* palette */
-	ROM_LOAD( "sc-63.3b",    0x0020, 0x0100, CRC(9034a059) SHA1(1801965b4f0f3e04ca4b3faf0ba3a27dbb008474) ) /* bg clut lo nibble */
-	ROM_LOAD( "sc-62.3a",    0x0120, 0x0100, CRC(3c78a14f) SHA1(8f9c196a3e18bdce2d4855bc285bd5bde534bf09) ) /* bg clut hi nibble */
-	ROM_LOAD( "sc-61.5a",    0x0220, 0x0100, CRC(2f71185d) SHA1(974fbb52285f01f4353e9acb1992dcd6fdefedcb) ) /* sprite clut */
-	ROM_LOAD( "sc-60.4k",    0x0320, 0x0100, CRC(d7a4e57d) SHA1(6db02ec6aa55b05422cb505e63c71e36b4b11b4a) ) /* fg clut */
+	ROM_REGION(0x0420, REGION_PROMS, 0)
+	ROM_LOAD("sc-64.6a", 0x0000, 0x0020, CRC(336dd1c0) SHA1(f0a0d2c13617fd84ee55c0cb96643761a8735147)) /* palette */
+	ROM_LOAD("sc-63.3b", 0x0020, 0x0100, CRC(9034a059) SHA1(1801965b4f0f3e04ca4b3faf0ba3a27dbb008474)) /* bg clut lo nibble */
+	ROM_LOAD("sc-62.3a", 0x0120, 0x0100, CRC(3c78a14f) SHA1(8f9c196a3e18bdce2d4855bc285bd5bde534bf09)) /* bg clut hi nibble */
+	ROM_LOAD("sc-61.5a", 0x0220, 0x0100, CRC(2f71185d) SHA1(974fbb52285f01f4353e9acb1992dcd6fdefedcb)) /* sprite clut */
+	ROM_LOAD("sc-60.4k", 0x0320, 0x0100, CRC(d7a4e57d) SHA1(6db02ec6aa55b05422cb505e63c71e36b4b11b4a)) /* fg clut */
 ROM_END
 
-GAME( 1986, sprcros2, 0,        sprcros2, sprcros2, 0, ROT0, "GM Shoji", "Super Cross II (Japan, set 1)", 0 )
-GAME( 1986, sprcrs2a,sprcros2, sprcros2, sprcros2, 0, ROT0, "GM Shoji", "Super Cross II (Japan, set 2)", 0 )
+GAME(1986, sprcros2, 0, sprcros2, sprcros2, 0, ROT0, "GM Shoji", "Super Cross II (Japan, set 1)", 0)
+GAME(1986, sprcrs2a, sprcros2, sprcros2, sprcros2, 0, ROT0, "GM Shoji", "Super Cross II (Japan, set 2)", 0)
+

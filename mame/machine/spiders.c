@@ -11,42 +11,39 @@
 #include "cpu/m6800/m6800.h"
 #include "cpu/m6809/m6809.h"
 
-
-
 /* Declare inividual irq handlers, may be able to combine later */
 /**
  * Main CPU
  */
-void spiders_irq0a(int state) { cpunum_set_input_line(0,M6809_IRQ_LINE,state ? ASSERT_LINE : CLEAR_LINE); }
-void spiders_irq0b(int state) { cpunum_set_input_line(0,M6809_IRQ_LINE,state ? ASSERT_LINE : CLEAR_LINE); }
-void spiders_irq1a(int state) { cpunum_set_input_line(0,M6809_IRQ_LINE,state ? ASSERT_LINE : CLEAR_LINE); }
-void spiders_irq1b(int state) { cpunum_set_input_line(0,M6809_IRQ_LINE,state ? ASSERT_LINE : CLEAR_LINE); }
-void spiders_irq2a(int state) { cpunum_set_input_line(0,M6809_IRQ_LINE,state ? ASSERT_LINE : CLEAR_LINE); }
-void spiders_irq2b(int state) { cpunum_set_input_line(0,M6809_IRQ_LINE,state ? ASSERT_LINE : CLEAR_LINE); }
+void spiders_irq0a(int state) { cpunum_set_input_line(0, M6809_IRQ_LINE, state ? ASSERT_LINE : CLEAR_LINE); }
+void spiders_irq0b(int state) { cpunum_set_input_line(0, M6809_IRQ_LINE, state ? ASSERT_LINE : CLEAR_LINE); }
+void spiders_irq1a(int state) { cpunum_set_input_line(0, M6809_IRQ_LINE, state ? ASSERT_LINE : CLEAR_LINE); }
+void spiders_irq1b(int state) { cpunum_set_input_line(0, M6809_IRQ_LINE, state ? ASSERT_LINE : CLEAR_LINE); }
+void spiders_irq2a(int state) { cpunum_set_input_line(0, M6809_IRQ_LINE, state ? ASSERT_LINE : CLEAR_LINE); }
+void spiders_irq2b(int state) { cpunum_set_input_line(0, M6809_IRQ_LINE, state ? ASSERT_LINE : CLEAR_LINE); }
 
 /**
  * Sound CPU
  */
-void spiders_irq3a(int state) { cpunum_set_input_line(1,M6802_IRQ_LINE,state ? ASSERT_LINE : CLEAR_LINE); }
+void spiders_irq3a(int state) { cpunum_set_input_line(1, M6802_IRQ_LINE, state ? ASSERT_LINE : CLEAR_LINE); }
 
-static WRITE8_HANDLER( spiders_soundcmd_w )
+static WRITE8_HANDLER(spiders_soundcmd_w)
 {
 	pia_set_input_a(3, data & 0xf8);
-	pia_set_input_ca1(3,data  & 0x80 ? 1 : 0);
+	pia_set_input_ca1(3, data & 0x80 ? 1 : 0);
 }
 
-static WRITE8_HANDLER( spiders_sounda_w )
+static WRITE8_HANDLER(spiders_sounda_w)
 {
 	discrete_sound_w(SPIDER_WEB_SOUND_MOD_DATA, 1 + (data & 4) * 8 + (data & 2) * 4 + (data & 1) * 2);
 }
 
-static WRITE8_HANDLER( spiders_soundb_w )
+static WRITE8_HANDLER(spiders_soundb_w)
 {
 	discrete_sound_w(SPIDERS_WEB_SOUND_DATA, data);
 }
 
-
-static WRITE8_HANDLER( spiders_soundctrl_w )
+static WRITE8_HANDLER(spiders_soundctrl_w)
 {
 	discrete_sound_w(SPIDERS_FIRE_EN, data & 0x10 ? 1 : 0);
 	discrete_sound_w(SPIDERS_EXP_EN, data & 0x08 ? 1 : 0);
@@ -58,10 +55,9 @@ static WRITE8_HANDLER( spiders_soundctrl_w )
 
 /* Function prototypes */
 
-WRITE8_HANDLER( spiders_flip_w );
-WRITE8_HANDLER( spiders_vrif_w );
-READ8_HANDLER( spiders_vrom_r );
-
+WRITE8_HANDLER(spiders_flip_w);
+WRITE8_HANDLER(spiders_vrif_w);
+READ8_HANDLER(spiders_vrom_r);
 
 /* Declare PIA structure */
 
@@ -97,8 +93,7 @@ static const pia6821_interface pia_3_intf =
 	/*irqs   : A/B             */ spiders_irq3a, 0
 };
 
-
-MACHINE_START( spiders )
+MACHINE_START(spiders)
 {
 	pia_config(0, PIA_STANDARD_ORDERING, &pia_0_intf);
 	pia_config(1, PIA_ALTERNATE_ORDERING, &pia_1_intf);
@@ -107,28 +102,24 @@ MACHINE_START( spiders )
 	return 0;
 }
 
-
-MACHINE_RESET( spiders )
+MACHINE_RESET(spiders)
 {
 	pia_reset();
 }
 
-
-
-INTERRUPT_GEN( spiders_timed_irq )
+INTERRUPT_GEN(spiders_timed_irq)
 {
 	/* Update CA1 on PIA1 - copy of PA1 (COIN1) */
-	pia_0_ca1_w(0 , input_port_0_r(0)&0x02);
+	pia_0_ca1_w(0, input_port_0_r(0) & 0x02);
 
 	/* Update CA2 on PIA1 - copy of PA0 (SERVICE1) */
-	pia_0_ca2_w(0 , input_port_0_r(0)&0x01);
+	pia_0_ca2_w(0, input_port_0_r(0) & 0x01);
 
 	/* Update CB1 on PIA1 - (Crosshatch) */
-	pia_0_cb1_w(0 , input_port_6_r(0));
+	pia_0_cb1_w(0, input_port_6_r(0));
 
 	/* Update CB2 on PIA1 - NOT CONNECTED */
 }
-
 
 /*
  * Video access port definition (On PIA 2)
@@ -152,54 +143,50 @@ static int vrom_ctrl_mode;
 static int vrom_ctrl_latch;
 static int vrom_ctrl_data;
 
-int spiders_video_flip=0;
+int spiders_video_flip = 0;
 
-WRITE8_HANDLER( spiders_flip_w )
+WRITE8_HANDLER(spiders_flip_w)
 {
-	spiders_video_flip=data;
+	spiders_video_flip = data;
 }
 
-WRITE8_HANDLER( spiders_vrif_w )
+WRITE8_HANDLER(spiders_vrif_w)
 {
-	vrom_ctrl_mode=(data&0x80)>>7;
-	vrom_ctrl_latch=(data&0x30)>>4;
-	vrom_ctrl_data=15-(data&0x0f);
+	vrom_ctrl_mode = (data & 0x80) >> 7;
+	vrom_ctrl_latch = (data & 0x30) >> 4;
+	vrom_ctrl_data = 15 - (data & 0x0f);
 }
 
-READ8_HANDLER( spiders_vrom_r )
+READ8_HANDLER(spiders_vrom_r)
 {
 	int retval;
-	unsigned char *RAM = memory_region(REGION_GFX1);
+	unsigned char* RAM = memory_region(REGION_GFX1);
 
-	if(vrom_ctrl_mode)
-	{
-		retval=RAM[vrom_address];
+	if (vrom_ctrl_mode) {
+		retval = RAM[vrom_address];
 		vrom_address++;
-	}
-	else
-	{
-		switch(vrom_ctrl_latch)
-		{
-			case 0:
-				vrom_address&=0xfff0;
-				vrom_address|=vrom_ctrl_data;
-				break;
-			case 1:
-				vrom_address&=0xff0f;
-				vrom_address|=vrom_ctrl_data<<4;
-				break;
-			case 2:
-				vrom_address&=0xf0ff;
-				vrom_address|=vrom_ctrl_data<<8;
-				break;
-			case 3:
-				vrom_address&=0x0fff;
-				vrom_address|=vrom_ctrl_data<<12;
-				break;
-			default:
-				break;
+	} else {
+		switch (vrom_ctrl_latch) {
+		case 0 :
+			vrom_address &= 0xfff0;
+			vrom_address |= vrom_ctrl_data;
+			break;
+		case 1 :
+			vrom_address &= 0xff0f;
+			vrom_address |= vrom_ctrl_data << 4;
+			break;
+		case 2 :
+			vrom_address &= 0xf0ff;
+			vrom_address |= vrom_ctrl_data << 8;
+			break;
+		case 3 :
+			vrom_address &= 0x0fff;
+			vrom_address |= vrom_ctrl_data << 12;
+			break;
+		default :
+			break;
 		}
-		retval=0;
+		retval = 0;
 	}
 	return retval;
 }

@@ -6,26 +6,24 @@
 
 #include "driver.h"
 
-
 /* * variables */
-unsigned char *tsamurai_videoram;
+unsigned char* tsamurai_videoram;
 static int bgcolor;
 static int textbank1, textbank2;
 
-static tilemap *background, *foreground;
-
+static tilemap* background, * foreground;
 
 static void get_bg_tile_info(int tile_index)
 {
-	unsigned char attributes = tsamurai_videoram[2*tile_index+1];
-	int tile_number = tsamurai_videoram[2*tile_index];
-	tile_number += (( attributes & 0xc0 ) >> 6 ) * 256;	 /* legacy */
-	tile_number += (( attributes & 0x20 ) >> 5 ) * 1024; /* Mission 660 add-on*/
+	unsigned char attributes = tsamurai_videoram[2 * tile_index + 1];
+	int tile_number = tsamurai_videoram[2 * tile_index];
+	tile_number += ((attributes & 0xc0) >> 6) * 256; /* legacy */
+	tile_number += ((attributes & 0x20) >> 5) * 1024; /* Mission 660 add-on*/
 	SET_TILE_INFO(
-			0,
-			tile_number,
-			attributes & 0x1f,
-			0);
+		0,
+		tile_number,
+		attributes & 0x1f,
+		0);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -34,154 +32,138 @@ static void get_fg_tile_info(int tile_index)
 	if (textbank1 & 0x01) tile_number += 256; /* legacy */
 	if (textbank2 & 0x01) tile_number += 512; /* Mission 660 add-on */
 	SET_TILE_INFO(
-			1,
-			tile_number,
-			colorram[((tile_index&0x1f)*2)+1] & 0x1f,
-			0);
+		1,
+		tile_number,
+		colorram[((tile_index & 0x1f) * 2) + 1] & 0x1f,
+		0);
 }
-
 
 /**
  * Start the video hardware emulation.
  */
-VIDEO_START( tsamurai )
+VIDEO_START(tsamurai)
 {
-	background = tilemap_create(get_bg_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,32,32);
-	foreground = tilemap_create(get_fg_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,32,32);
+	background = tilemap_create(get_bg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
+	foreground = tilemap_create(get_fg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 
 	if (!background || !foreground)
 		return 1;
 
-	tilemap_set_transparent_pen(background,0);
-	tilemap_set_transparent_pen(foreground,0);
+	tilemap_set_transparent_pen(background, 0);
+	tilemap_set_transparent_pen(foreground, 0);
 
 	return 0;
 }
 
-
-WRITE8_HANDLER( tsamurai_scrolly_w )
+WRITE8_HANDLER(tsamurai_scrolly_w)
 {
-	tilemap_set_scrolly( background, 0, data );
+	tilemap_set_scrolly(background, 0, data);
 }
 
-WRITE8_HANDLER( tsamurai_scrollx_w )
+WRITE8_HANDLER(tsamurai_scrollx_w)
 {
-	tilemap_set_scrollx( background, 0, data );
+	tilemap_set_scrollx(background, 0, data);
 }
 
-WRITE8_HANDLER( tsamurai_bgcolor_w )
+WRITE8_HANDLER(tsamurai_bgcolor_w)
 {
 	bgcolor = data;
 }
 
-WRITE8_HANDLER( tsamurai_textbank1_w )
+WRITE8_HANDLER(tsamurai_textbank1_w)
 {
-	if( textbank1!=data )
-	{
+	if (textbank1 != data) {
 		textbank1 = data;
-		tilemap_mark_all_tiles_dirty( foreground );
+		tilemap_mark_all_tiles_dirty(foreground);
 	}
 }
 
-WRITE8_HANDLER( tsamurai_textbank2_w )
+WRITE8_HANDLER(tsamurai_textbank2_w)
 {
-	if( textbank2!=data )
-	{
+	if (textbank2 != data) {
 		textbank2 = data;
-		tilemap_mark_all_tiles_dirty( foreground );
+		tilemap_mark_all_tiles_dirty(foreground);
 	}
 }
 
-WRITE8_HANDLER( tsamurai_bg_videoram_w )
+WRITE8_HANDLER(tsamurai_bg_videoram_w)
 {
-	if( tsamurai_videoram[offset]!=data )
-	{
-		tsamurai_videoram[offset]=data;
-		offset = offset/2;
-		tilemap_mark_tile_dirty(background,offset);
+	if (tsamurai_videoram[offset] != data) {
+		tsamurai_videoram[offset] = data;
+		offset = offset / 2;
+		tilemap_mark_tile_dirty(background, offset);
 	}
 }
-WRITE8_HANDLER( tsamurai_fg_videoram_w )
+WRITE8_HANDLER(tsamurai_fg_videoram_w)
 {
-	if( videoram[offset]!=data )
-	{
-		videoram[offset]=data;
-		tilemap_mark_tile_dirty(foreground,offset);
+	if (videoram[offset] != data) {
+		videoram[offset] = data;
+		tilemap_mark_tile_dirty(foreground, offset);
 	}
 }
-WRITE8_HANDLER( tsamurai_fg_colorram_w )
+WRITE8_HANDLER(tsamurai_fg_colorram_w)
 {
-	if( colorram[offset]!=data )
-	{
-		colorram[offset]=data;
-		if (offset & 1)
-		{
-			int col = offset/2;
+	if (colorram[offset] != data) {
+		colorram[offset] = data;
+		if (offset & 1) {
+			int col = offset / 2;
 			int row;
-			for (row = 0;row < 32;row++)
-				tilemap_mark_tile_dirty(foreground,32*row+col);
+			for (row = 0; row < 32; row++)
+				tilemap_mark_tile_dirty(foreground, 32 * row + col);
 		}
 	}
 }
 
-
-static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
+static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	gfx_element *gfx = Machine->gfx[2];
-	const unsigned char *source = spriteram+32*4-4;
-	const unsigned char *finish = spriteram; /* ? */
+	gfx_element* gfx = Machine->gfx[2];
+	const unsigned char* source = spriteram + 32 * 4 - 4;
+	const unsigned char* finish = spriteram; /* ? */
 	static int flicker;
-	flicker = 1-flicker;
+	flicker = 1 - flicker;
 
-	while( source>=finish )
-	{
+	while (source >= finish) {
 		int attributes = source[2]; /* bit 0x10 is usually, but not always set */
 
 		int sx = source[3] - 16;
-		int sy = 240-source[0];
+		int sy = 240 - source[0];
 		int sprite_number = source[1];
-		int color = attributes&0x1f;
+		int color = attributes & 0x1f;
 
-
-
-		if( sy<-16 ) sy += 256;
+		if (sy < -16) sy += 256;
 
 		/* 240-source[0] seems nice,but some dangling sprites appear on the left */
 		/* side in Mission 660.Setting it to 242 fixes it,but will break other games. */
 		/* So I'm using this specific check. -kal 11 jul 2002 */
 
-		if( flip_screen )
-		{
-			drawgfx( bitmap,gfx,
-				sprite_number&0x7f,
+		if (flip_screen) {
+			drawgfx(bitmap, gfx,
+				sprite_number & 0x7f,
 				color,
-				1,(sprite_number&0x80)?0:1,
-				256-32-sx,256-32-sy,
-				cliprect,TRANSPARENCY_PEN,0 );
-		}
-		else
-		{
-			drawgfx( bitmap,gfx,
-				sprite_number&0x7f,
+				1, (sprite_number & 0x80) ? 0 : 1,
+				256 - 32 - sx, 256 - 32 - sy,
+				cliprect, TRANSPARENCY_PEN, 0);
+		} else {
+			drawgfx(bitmap, gfx,
+				sprite_number & 0x7f,
 				color,
-				0,sprite_number&0x80,
-				sx,sy,
-				cliprect,TRANSPARENCY_PEN,0 );
+				0, sprite_number & 0x80,
+				sx, sy,
+				cliprect, TRANSPARENCY_PEN, 0);
 		}
 
 		source -= 4;
 	}
 }
 
-VIDEO_UPDATE( tsamurai )
+VIDEO_UPDATE(tsamurai)
 {
 	int i;
 
 /* Do the column scroll used for the "660" logo on the title screen */
 	tilemap_set_scroll_cols(foreground, 32);
-	for (i = 0 ; i < 32 ; i++)
-	{
-		tilemap_set_scrolly(foreground, i, colorram[i*2]);
+	for (i = 0 ; i < 32 ; i++) {
+		tilemap_set_scrolly(foreground, i, colorram[i * 2]);
 	}
 /* end of column scroll code */
 
@@ -193,56 +175,55 @@ VIDEO_UPDATE( tsamurai )
 	 * Note that the background color register isn't well understood
 	 * (screenshots would be helpful)
 	 */
-	fillbitmap(bitmap,Machine->pens[bgcolor],cliprect);
-	tilemap_draw(bitmap,cliprect,background,0,0);
-	draw_sprites(bitmap,cliprect);
-	tilemap_draw(bitmap,cliprect,foreground,0,0);
+	fillbitmap(bitmap, Machine->pens[bgcolor], cliprect);
+	tilemap_draw(bitmap, cliprect, background, 0, 0);
+	draw_sprites(bitmap, cliprect);
+	tilemap_draw(bitmap, cliprect, foreground, 0, 0);
 }
 
 int vsgongf_color;
 
-WRITE8_HANDLER( vsgongf_color_w )
+WRITE8_HANDLER(vsgongf_color_w)
 {
-	if( vsgongf_color != data )
-	{
+	if (vsgongf_color != data) {
 		vsgongf_color = data;
-		tilemap_mark_all_tiles_dirty( foreground );
+		tilemap_mark_all_tiles_dirty(foreground);
 	}
 }
-
 
 static void get_vsgongf_tile_info(int tile_index)
 {
 	int tile_number = videoram[tile_index];
-	int color = vsgongf_color&0x1f;
-	if( textbank1 ) tile_number += 0x100;
+	int color = vsgongf_color & 0x1f;
+	if (textbank1) tile_number += 0x100;
 	SET_TILE_INFO(
-			1,
-			tile_number,
-			color,
-			0);
+		1,
+		tile_number,
+		color,
+		0);
 }
 
-VIDEO_START( vsgongf )
+VIDEO_START(vsgongf)
 {
-	foreground = tilemap_create(get_vsgongf_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,8,8,32,32);
+	foreground = tilemap_create(get_vsgongf_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
 	if (!foreground) return 1;
 	return 0;
 }
 
-VIDEO_UPDATE( vsgongf )
+VIDEO_UPDATE(vsgongf)
 {
-	#ifdef MAME_DEBUG
+#ifdef MAME_DEBUG
 	static int k;
-	if( code_pressed( KEYCODE_Q ) ){
-		while( code_pressed( KEYCODE_Q ) ){
+	if (code_pressed(KEYCODE_Q)) {
+		while (code_pressed(KEYCODE_Q)) {
 			k++;
 			vsgongf_color = k;
-			tilemap_mark_all_tiles_dirty( foreground );
-			}
+			tilemap_mark_all_tiles_dirty(foreground);
+		}
 	}
-	#endif
+#endif
 
-	tilemap_draw(bitmap,cliprect,foreground,0,0);
-	draw_sprites(bitmap,cliprect);
+	tilemap_draw(bitmap, cliprect, foreground, 0, 0);
+	draw_sprites(bitmap, cliprect);
 }
+
