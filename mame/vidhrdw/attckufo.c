@@ -65,6 +65,8 @@ VIDEO_START( attckufo )
 
 WRITE8_HANDLER ( attckufo_port_w )
 {
+	offset &= 0xf;
+
 	switch (offset)
 	{
 	case 0xa:
@@ -114,6 +116,8 @@ WRITE8_HANDLER ( attckufo_port_w )
  READ8_HANDLER ( attckufo_port_r )
 {
 	int val;
+
+	offset &= 0xf;
 
 	switch (offset)
 	{
