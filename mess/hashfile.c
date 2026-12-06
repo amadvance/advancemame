@@ -10,7 +10,8 @@
 
 #include "hashfile.h"
 #include "pool.h"
-#include "expat.h"
+#include <inttypes.h>
+#include <xml.h>
 
 
 /***************************************************************************
@@ -84,9 +85,9 @@ static void parse_error(struct hash_parse_state *state, const char *fmt, ...)
 
 static void unknown_tag(struct hash_parse_state *state, const char *tagname)
 {
-	parse_error(state, "[%d:%d]: Unknown tag: %s\n",
-		XML_GetCurrentLineNumber(state->parser),
-		XML_GetCurrentColumnNumber(state->parser),
+	parse_error(state, "[%" PRIu64 ":%" PRIu64 "]: Unknown tag: %s\n",
+		xml_get_current_line_number(state->parser),
+		xml_get_current_column_number(state->parser),
 		tagname);
 }
 
@@ -94,9 +95,9 @@ static void unknown_tag(struct hash_parse_state *state, const char *tagname)
 
 static void unknown_attribute(struct hash_parse_state *state, const char *attrname)
 {
-	parse_error(state, "[%d:%d]: Unknown attribute: %s\n",
-		XML_GetCurrentLineNumber(state->parser),
-		XML_GetCurrentColumnNumber(state->parser),
+	parse_error(state, "[%" PRIu64 ":%" PRIu64 "]: Unknown attribute: %s\n",
+		xml_get_current_line_number(state->parser),
+		xml_get_current_column_number(state->parser),
 		attrname);
 }
 
@@ -105,9 +106,9 @@ static void unknown_attribute(struct hash_parse_state *state, const char *attrna
 static void unknown_attribute_value(struct hash_parse_state *state,
 	const char *attrname, const char *attrvalue)
 {
-	parse_error(state, "[%d:%d]: Unknown attribute value: %s\n",
-		XML_GetCurrentLineNumber(state->parser),
-		XML_GetCurrentColumnNumber(state->parser),
+	parse_error(state, "[%" PRIu64 ":%" PRIu64 "]: Unknown attribute value: %s\n",
+		xml_get_current_line_number(state->parser),
+		xml_get_current_column_number(state->parser),
 		attrvalue);
 }
 
@@ -322,9 +323,9 @@ static void hashfile_parse(hash_file *hashfile,
 		state.done = mame_feof(hashfile->file);	
 		if (XML_Parse(state.parser, buf, len, state.done) == XML_STATUS_ERROR)
 		{
-			parse_error(&state, "[%d:%d]: %s\n",
-				XML_GetCurrentLineNumber(state.parser),
-				XML_GetCurrentColumnNumber(state.parser),
+			parse_error(&state, "[%" PRIu64 ":%" PRIu64 "]: %s\n",
+				xml_get_current_line_number(state.parser),
+				xml_get_current_column_number(state.parser),
 				XML_ErrorString(XML_GetErrorCode(state.parser)));
 			goto done;
 		}

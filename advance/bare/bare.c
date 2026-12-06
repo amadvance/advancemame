@@ -20,7 +20,7 @@
 
 #include "portable.h"
 
-#include <expat.h>
+#include <xml.h>
 
 #define CHUNK_SIZE (64 * 1024)
 #define TEXT_BUF_SIZE 16384
@@ -326,8 +326,8 @@ int main(int argc, char* argv[])
 		done = feof(stdin) ? 1 : 0;
 
 		if (XML_ParseBuffer(state.parser, len, done) == XML_STATUS_ERROR) {
-			fprintf(stderr, "advbare: XML parse error at line %ld: %s\n",
-				(long)XML_GetCurrentLineNumber(state.parser),
+			fprintf(stderr, "advbare: XML parse error at line %" PRIu64 ": %s\n",
+				xml_get_current_line_number(state.parser),
 				XML_ErrorString(XML_GetErrorCode(state.parser)));
 			XML_ParserFree(state.parser);
 			return EXIT_FAILURE;
