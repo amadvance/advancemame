@@ -10,15 +10,12 @@
 
 #include "cpuintrf.h"
 
-
 /* transmit and receive data callbacks types */
 typedef INT32 (*RX_CALLBACK)(int port);
-typedef void  (*TX_CALLBACK)(int port, INT32 data);
-typedef void  (*TIMER_CALLBACK)(int enable);
+typedef void (*TX_CALLBACK)(int port, INT32 data);
+typedef void (*TIMER_CALLBACK)(int enable);
 
-
-enum
-{
+enum {
 	ADSP2100_PC=1,
 	ADSP2100_AX0, ADSP2100_AX1, ADSP2100_AY0, ADSP2100_AY1, ADSP2100_AR, ADSP2100_AF,
 	ADSP2100_MX0, ADSP2100_MX1, ADSP2100_MY0, ADSP2100_MY1, ADSP2100_MR0, ADSP2100_MR1, ADSP2100_MR2, ADSP2100_MF,
@@ -36,14 +33,12 @@ enum
 	ADSP2100_I0_BASE, ADSP2100_I1_BASE, ADSP2100_I2_BASE, ADSP2100_I3_BASE, ADSP2100_I4_BASE, ADSP2100_I5_BASE, ADSP2100_I6_BASE, ADSP2100_I7_BASE
 };
 
-enum
-{
+enum {
 	CPUINFO_PTR_ADSP2100_RX_HANDLER = CPUINFO_PTR_CPU_SPECIFIC,
 	CPUINFO_PTR_ADSP2100_TX_HANDLER,
 	CPUINFO_PTR_ADSP2100_TIMER_HANDLER,
 	CPUINFO_PTR_ADSP2100_DMOVLAY_HANDLER
 };
-
 
 /* exact skip of one-instruction NOP delay loops: off unless a driver enables it */
 extern void adsp2100_set_nop_loop_skip(int enable);
@@ -56,91 +51,91 @@ extern void adsp2100_jit_banked_data(UINT32 start, UINT32 end);
 extern void adsp2100_jit_pure_read(UINT32 start, UINT32 end);
 
 #if (HAS_ADSP2100)
-#define ADSP2100_IRQ0		0		/* IRQ0 */
-#define ADSP2100_SPORT1_RX	0		/* SPORT1 receive IRQ */
-#define ADSP2100_IRQ1		1		/* IRQ1 */
-#define ADSP2100_SPORT1_TX	1		/* SPORT1 transmit IRQ */
-#define ADSP2100_IRQ2		2		/* IRQ2 */
-#define ADSP2100_IRQ3		3		/* IRQ3 */
+#define ADSP2100_IRQ0      0 /* IRQ0 */
+#define ADSP2100_SPORT1_RX 0 /* SPORT1 receive IRQ */
+#define ADSP2100_IRQ1      1 /* IRQ1 */
+#define ADSP2100_SPORT1_TX 1 /* SPORT1 transmit IRQ */
+#define ADSP2100_IRQ2      2 /* IRQ2 */
+#define ADSP2100_IRQ3      3 /* IRQ3 */
 
-extern void adsp2100_get_info(UINT32 state, union cpuinfo *info);
+extern void adsp2100_get_info(UINT32 state, union cpuinfo* info);
 #endif
 
 #if (HAS_ADSP2101)
 
-#define ADSP2101_IRQ0		0		/* IRQ0 */
-#define ADSP2101_SPORT1_RX	0		/* SPORT1 receive IRQ */
-#define ADSP2101_IRQ1		1		/* IRQ1 */
-#define ADSP2101_SPORT1_TX	1		/* SPORT1 transmit IRQ */
-#define ADSP2101_IRQ2		2		/* IRQ2 */
-#define ADSP2101_SPORT0_RX	3		/* SPORT0 receive IRQ */
-#define ADSP2101_SPORT0_TX	4		/* SPORT0 transmit IRQ */
-#define ADSP2101_TIMER		5		/* internal timer IRQ */
+#define ADSP2101_IRQ0      0 /* IRQ0 */
+#define ADSP2101_SPORT1_RX 0 /* SPORT1 receive IRQ */
+#define ADSP2101_IRQ1      1 /* IRQ1 */
+#define ADSP2101_SPORT1_TX 1 /* SPORT1 transmit IRQ */
+#define ADSP2101_IRQ2      2 /* IRQ2 */
+#define ADSP2101_SPORT0_RX 3 /* SPORT0 receive IRQ */
+#define ADSP2101_SPORT0_TX 4 /* SPORT0 transmit IRQ */
+#define ADSP2101_TIMER     5 /* internal timer IRQ */
 
-extern void adsp2101_get_info(UINT32 state, union cpuinfo *info);
+extern void adsp2101_get_info(UINT32 state, union cpuinfo* info);
 #endif
 
 #if (HAS_ADSP2104)
 
-#define ADSP2104_IRQ0		0		/* IRQ0 */
-#define ADSP2104_SPORT1_RX	0		/* SPORT1 receive IRQ */
-#define ADSP2104_IRQ1		1		/* IRQ1 */
-#define ADSP2104_SPORT1_TX	1		/* SPORT1 transmit IRQ */
-#define ADSP2104_IRQ2		2		/* IRQ2 */
-#define ADSP2104_SPORT0_RX	3		/* SPORT0 receive IRQ */
-#define ADSP2104_SPORT0_TX	4		/* SPORT0 transmit IRQ */
-#define ADSP2104_TIMER		5		/* internal timer IRQ */
+#define ADSP2104_IRQ0      0 /* IRQ0 */
+#define ADSP2104_SPORT1_RX 0 /* SPORT1 receive IRQ */
+#define ADSP2104_IRQ1      1 /* IRQ1 */
+#define ADSP2104_SPORT1_TX 1 /* SPORT1 transmit IRQ */
+#define ADSP2104_IRQ2      2 /* IRQ2 */
+#define ADSP2104_SPORT0_RX 3 /* SPORT0 receive IRQ */
+#define ADSP2104_SPORT0_TX 4 /* SPORT0 transmit IRQ */
+#define ADSP2104_TIMER     5 /* internal timer IRQ */
 
-extern void adsp2104_get_info(UINT32 state, union cpuinfo *info);
-extern void adsp2104_load_boot_data(UINT8 *srcdata, UINT32 *dstdata);
+extern void adsp2104_get_info(UINT32 state, union cpuinfo* info);
+extern void adsp2104_load_boot_data(UINT8* srcdata, UINT32* dstdata);
 #endif
 
 #if (HAS_ADSP2105)
 
-#define ADSP2105_IRQ0		0		/* IRQ0 */
-#define ADSP2105_SPORT1_RX	0		/* SPORT1 receive IRQ */
-#define ADSP2105_IRQ1		1		/* IRQ1 */
-#define ADSP2105_SPORT1_TX	1		/* SPORT1 transmit IRQ */
-#define ADSP2105_IRQ2		2		/* IRQ2 */
-#define ADSP2105_TIMER		5		/* internal timer IRQ */
+#define ADSP2105_IRQ0      0 /* IRQ0 */
+#define ADSP2105_SPORT1_RX 0 /* SPORT1 receive IRQ */
+#define ADSP2105_IRQ1      1 /* IRQ1 */
+#define ADSP2105_SPORT1_TX 1 /* SPORT1 transmit IRQ */
+#define ADSP2105_IRQ2      2 /* IRQ2 */
+#define ADSP2105_TIMER     5 /* internal timer IRQ */
 
-extern void adsp2105_get_info(UINT32 state, union cpuinfo *info);
-extern void adsp2105_load_boot_data(UINT8 *srcdata, UINT32 *dstdata);
+extern void adsp2105_get_info(UINT32 state, union cpuinfo* info);
+extern void adsp2105_load_boot_data(UINT8* srcdata, UINT32* dstdata);
 #endif
 
 #if (HAS_ADSP2115)
 
-#define ADSP2115_IRQ0		0		/* IRQ0 */
-#define ADSP2115_SPORT1_RX	0		/* SPORT1 receive IRQ */
-#define ADSP2115_IRQ1		1		/* IRQ1 */
-#define ADSP2115_SPORT1_TX	1		/* SPORT1 transmit IRQ */
-#define ADSP2115_IRQ2		2		/* IRQ2 */
-#define ADSP2115_SPORT0_RX	3		/* SPORT0 receive IRQ */
-#define ADSP2115_SPORT0_TX	4		/* SPORT0 transmit IRQ */
-#define ADSP2115_TIMER		5		/* internal timer IRQ */
+#define ADSP2115_IRQ0      0 /* IRQ0 */
+#define ADSP2115_SPORT1_RX 0 /* SPORT1 receive IRQ */
+#define ADSP2115_IRQ1      1 /* IRQ1 */
+#define ADSP2115_SPORT1_TX 1 /* SPORT1 transmit IRQ */
+#define ADSP2115_IRQ2      2 /* IRQ2 */
+#define ADSP2115_SPORT0_RX 3 /* SPORT0 receive IRQ */
+#define ADSP2115_SPORT0_TX 4 /* SPORT0 transmit IRQ */
+#define ADSP2115_TIMER     5 /* internal timer IRQ */
 
-extern void adsp2115_get_info(UINT32 state, union cpuinfo *info);
-extern void adsp2115_load_boot_data(UINT8 *srcdata, UINT32 *dstdata);
+extern void adsp2115_get_info(UINT32 state, union cpuinfo* info);
+extern void adsp2115_load_boot_data(UINT8* srcdata, UINT32* dstdata);
 #endif
 
 #if (HAS_ADSP2181)
 
-#define ADSP2181_BDMA 9
-#define ADSP2181_IRQL0 8
-#define ADSP2181_IRQ0		0		/* IRQ0 */
-#define ADSP2181_SPORT1_RX	0		/* SPORT1 receive IRQ */
-#define ADSP2181_IRQ1		1		/* IRQ1 */
-#define ADSP2181_SPORT1_TX	1		/* SPORT1 transmit IRQ */
-#define ADSP2181_IRQ2		2		/* IRQ2 */
-#define ADSP2181_SPORT0_RX	3		/* SPORT0 receive IRQ */
-#define ADSP2181_SPORT0_TX	4		/* SPORT0 transmit IRQ */
-#define ADSP2181_TIMER		5		/* internal timer IRQ */
-#define ADSP2181_IRQE		6		/* IRQE */
-#define ADSP2181_IRQL1		7		/* IRQL1 */
-#define ADSP2181_IRQL2		8		/* IRQL2 */
+#define ADSP2181_BDMA      9
+#define ADSP2181_IRQL0     8
+#define ADSP2181_IRQ0      0 /* IRQ0 */
+#define ADSP2181_SPORT1_RX 0 /* SPORT1 receive IRQ */
+#define ADSP2181_IRQ1      1 /* IRQ1 */
+#define ADSP2181_SPORT1_TX 1 /* SPORT1 transmit IRQ */
+#define ADSP2181_IRQ2      2 /* IRQ2 */
+#define ADSP2181_SPORT0_RX 3 /* SPORT0 receive IRQ */
+#define ADSP2181_SPORT0_TX 4 /* SPORT0 transmit IRQ */
+#define ADSP2181_TIMER     5 /* internal timer IRQ */
+#define ADSP2181_IRQE      6 /* IRQE */
+#define ADSP2181_IRQL1     7 /* IRQL1 */
+#define ADSP2181_IRQL2     8 /* IRQL2 */
 
-extern void adsp2181_get_info(UINT32 state, union cpuinfo *info);
-extern void adsp2181_load_boot_data(UINT8 *srcdata, UINT32 *dstdata);
+extern void adsp2181_get_info(UINT32 state, union cpuinfo* info);
+extern void adsp2181_load_boot_data(UINT8* srcdata, UINT32* dstdata);
 extern void adsp2181_idma_addr_w(UINT16 data);
 extern UINT16 adsp2181_idma_addr_r(void);
 extern void adsp2181_idma_data_w(UINT16 data);
@@ -148,3 +143,4 @@ extern UINT16 adsp2181_idma_data_r(void);
 #endif
 
 #endif /* _ADSP2100_H */
+

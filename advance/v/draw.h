@@ -30,16 +30,16 @@
 /***************************************************************************/
 /* Colors */
 
-#define COLOR_TITLE 0x0B
-#define COLOR_INPUT 0x0F
-#define COLOR_BAD 0x0C
-#define COLOR_MARK 0x30
-#define COLOR_MARK_BAD 0x34
-#define COLOR_SELECTED 0x70
+#define COLOR_TITLE         0x0B
+#define COLOR_INPUT         0x0F
+#define COLOR_BAD           0x0C
+#define COLOR_MARK          0x30
+#define COLOR_MARK_BAD      0x34
+#define COLOR_SELECTED      0x70
 #define COLOR_SELECTED_MARK 0x7F
 
 #define COLOR_INFO_NORMAL 0x08
-#define COLOR_INFO_TITLE 0x07
+#define COLOR_INFO_TITLE  0x07
 
 /***************************************************************************/
 /* Video crtc container extension */
@@ -61,7 +61,7 @@ void sound_signal(void);
 
 #define DEFAULT_TEXT_MODE "default_text"
 
-extern adv_mode the_default_mode;  /* Default video mode */
+extern adv_mode the_default_mode; /* Default video mode */
 extern int the_default_mode_flag; /* Default video mode set */
 
 unsigned text_size_x(void);
@@ -79,11 +79,11 @@ adv_error text_mode_set(adv_mode* mode);
 /* Draw interface */
 
 #define DRAW_COLOR_BLACK draw_color(0, 0, 0)
-#define DRAW_COLOR_GRAY draw_color(196, 196, 196)
+#define DRAW_COLOR_GRAY  draw_color(196, 196, 196)
 #define DRAW_COLOR_WHITE draw_color(255, 255, 255)
-#define DRAW_COLOR_RED draw_color(255, 0, 0)
+#define DRAW_COLOR_RED   draw_color(255, 0, 0)
 #define DRAW_COLOR_GREEN draw_color(0, 255, 0)
-#define DRAW_COLOR_BLUE draw_color(0, 0, 255)
+#define DRAW_COLOR_BLUE  draw_color(0, 0, 255)
 
 unsigned draw_color(unsigned r, unsigned g, unsigned b);
 void draw_char(int x, int y, char c, unsigned color);
@@ -106,12 +106,12 @@ void draw_graphics_clear(void);
 /***************************************************************************/
 /* Menu */
 
-#define COLOR_BAR 0x70
-#define COLOR_ERROR 0x4F
+#define COLOR_BAR     0x70
+#define COLOR_ERROR   0x4F
 #define COLOR_REVERSE 0x70
-#define COLOR_NORMAL 0x03
-#define COLOR_BOLD 0x0F
-#define COLOR_LOW 0x08
+#define COLOR_NORMAL  0x03
+#define COLOR_BOLD    0x0F
+#define COLOR_LOW     0x08
 
 typedef void (*entry_print)(int x, int y, int dx, void* data, int n, int selected);
 

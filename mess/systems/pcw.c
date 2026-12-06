@@ -112,8 +112,8 @@ void pcw_fdc_interrupt(int);
 /* pointer to pcw ram */
 unsigned int roller_ram_addr;
 /* flag to indicate if boot-program is enabled/disabled */
-static int 	pcw_boot;
-int	pcw_system_status;
+static int pcw_boot;
+int pcw_system_status;
 unsigned short roller_ram_offset;
 /* code for CPU int type generated when FDC int is triggered */
 static int fdc_interrupt_code;
@@ -123,11 +123,10 @@ static int pcw_interrupt_counter;
 static unsigned long pcw_banks[4];
 static unsigned char pcw_bank_force = 0;
 
-
 static void pcw_update_interrupt_counter(void)
 {
 	/* never increments past 15! */
-	if (pcw_interrupt_counter==0x0f)
+	if (pcw_interrupt_counter == 0x0f)
 		return;
 
 	/* increment count */
@@ -150,19 +149,14 @@ static nec765_interface pcw_nec765_interface =
 static void pcw_interrupt_handle(void)
 {
 	if (
-		(pcw_interrupt_counter!=0) ||
-		((fdc_interrupt_code==1) && ((pcw_system_status & (1<<5))!=0))
-		)
-	{
-		cpunum_set_input_line(0,0,HOLD_LINE);
-	}
-	else
-	{
-		cpunum_set_input_line(0,0,CLEAR_LINE);
+		(pcw_interrupt_counter != 0) ||
+		((fdc_interrupt_code == 1) && ((pcw_system_status & (1 << 5)) != 0))
+	) {
+		cpunum_set_input_line(0, 0, HOLD_LINE);
+	} else {
+		cpunum_set_input_line(0, 0, CLEAR_LINE);
 	}
 }
-
-
 
 /**
  * Callback for 1/300ths of a second interrupt
@@ -179,50 +173,47 @@ static int previous_fdc_int_state;
 /**
  * set/clear fdc interrupt
  */
-static void	pcw_trigger_fdc_int(void)
+static void pcw_trigger_fdc_int(void)
 {
 	int state;
 
-	state = pcw_system_status & (1<<5);
+	state = pcw_system_status & (1 << 5);
 
-	switch (fdc_interrupt_code)
+	switch (fdc_interrupt_code) {
+	/* attach fdc to nmi */
+	case 0 :
 	{
-		/* attach fdc to nmi */
-		case 0:
-		{
-			/* I'm assuming that the nmi is edge triggered */
-			/*
+		/* I'm assuming that the nmi is edge triggered */
+		/*
 			 * a interrupt from the fdc will cause a change in line state, and
 			 * the nmi will be triggered, but when the state changes because the int
 			 * is cleared this will not cause another nmi
 			 */
-			/* I'll emulate it like this to be sure */
+		/* I'll emulate it like this to be sure */
 
-			if (state!=previous_fdc_int_state)
-			{
-				if (state)
-				{
-					/*
+		if (state != previous_fdc_int_state) {
+			if (state) {
+				/*
 					 * I'll pulse it because if I used hold-line I'm not sure
 					 * it would clear - to be checked
 					 */
-					cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
-				}
+				cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 			}
 		}
+	}
+	break;
+
+	/* attach fdc to int */
+	case 1 :
+	{
+
+		pcw_interrupt_handle();
+	}
+	break;
+
+	/* do not interrupt */
+	default :
 		break;
-
-		/* attach fdc to int */
-		case 1:
-		{
-
-			pcw_interrupt_handle();
-		}
-		break;
-
-		/* do not interrupt */
-		default:
-			break;
 	}
 
 	previous_fdc_int_state = state;
@@ -233,17 +224,15 @@ static void	pcw_trigger_fdc_int(void)
  */
 void pcw_fdc_interrupt(int state)
 {
-	pcw_system_status &= ~(1<<5);
+	pcw_system_status &= ~(1 << 5);
 
-	if (state)
-	{
+	if (state) {
 		/* fdc interrupt occured */
-		pcw_system_status |= (1<<5);
+		pcw_system_status |= (1 << 5);
 	}
 
 	pcw_trigger_fdc_int();
 }
-
 
 /*
  * Memory is banked in 16k blocks.
@@ -254,30 +243,27 @@ void pcw_fdc_interrupt(int state)
  *  block 3 could be paged into any bank, and this explains the
  *  setup of the memory below.
  */
-static ADDRESS_MAP_START(pcw_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(pcw_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x3fff) AM_READWRITE(MRA8_BANK1, MWA8_BANK5)
 	AM_RANGE(0x4000, 0x7fff) AM_READWRITE(MRA8_BANK2, MWA8_BANK6)
 	AM_RANGE(0x8000, 0xbfff) AM_READWRITE(MRA8_BANK3, MWA8_BANK7)
 	AM_RANGE(0xc000, 0xffff) AM_READWRITE(MRA8_BANK4, MWA8_BANK8)
 ADDRESS_MAP_END
 
-
 /**
  * PCW keyboard is mapped into memory
  */
-static  READ8_HANDLER(pcw_keyboard_r)
+static READ8_HANDLER(pcw_keyboard_r)
 {
 	return readinputport(offset);
 }
-
 
 static void pcw_update_read_memory_block(int block, int bank)
 {
 	memory_set_bankptr(block + 1, mess_ram + ((bank * 0x4000) % mess_ram_size));
 
 	/* bank 3? */
-	if (bank == 3)
-	{
+	if (bank == 3) {
 		/*
 		 * when upper 16 bytes are accessed use keyboard read
 		 * handler
@@ -285,9 +271,7 @@ static void pcw_update_read_memory_block(int block, int bank)
 		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM,
 			block * 0x04000 + 0x3ff0, block * 0x04000 + 0x3fff, 0, 0,
 			pcw_keyboard_r);
-	}
-	else
-	{
+	} else {
 		/* restore bank handler across entire block */
 		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM,
 			block * 0x04000 + 0x0000, block * 0x04000 + 0x3fff, 0, 0,
@@ -295,13 +279,10 @@ static void pcw_update_read_memory_block(int block, int bank)
 	}
 }
 
-
-
 static void pcw_update_write_memory_block(int block, int bank)
 {
 	memory_set_bankptr(block + 5, mess_ram + ((bank * 0x4000) % mess_ram_size));
 }
-
 
 /**
  * &F4 O  b7-b4: when set, force memory reads to access the same bank as
@@ -313,8 +294,7 @@ static void pcw_update_mem(int block, int data)
 	 * expansion ram select.
 	 *  if block is 0-7, selects internal ram instead for read/write
 	 */
-	if (data & 0x080)
-	{
+	if (data & 0x080) {
 		int bank;
 
 		/* same bank for reading and writing */
@@ -322,48 +302,42 @@ static void pcw_update_mem(int block, int data)
 
 		pcw_update_read_memory_block(block, bank);
 		pcw_update_write_memory_block(block, bank);
-	}
-	else
-	{
+	} else {
 		/* specify a different bank for reading and writing */
 		int write_bank;
 		int read_bank;
-		int mask=0;
+		int mask = 0;
 
-		switch (block)
+		switch (block) {
+		case 0 :
 		{
-			case 0:
-			{
-				mask = (1<<6);
-			}
-			break;
+			mask = (1 << 6);
+		}
+		break;
 
-			case 1:
-			{
-				mask = (1<<4);
-			}
-			break;
+		case 1 :
+		{
+			mask = (1 << 4);
+		}
+		break;
 
-			case 2:
-			{
-				mask = (1<<5);
-			}
-			break;
+		case 2 :
+		{
+			mask = (1 << 5);
+		}
+		break;
 
-			case 3:
-			{
-				mask = (1<<7);
-			}
-			break;
+		case 3 :
+		{
+			mask = (1 << 7);
+		}
+		break;
 		}
 
-		if (pcw_bank_force & mask)
-		{
+		if (pcw_bank_force & mask) {
 			read_bank = data & 0x07;
-		}
-		else
-		{
-			read_bank = (data>>4) & 0x07;
+		} else {
+			read_bank = (data >> 4) & 0x07;
 		}
 
 		pcw_update_read_memory_block(block, read_bank);
@@ -373,9 +347,8 @@ static void pcw_update_mem(int block, int data)
 	}
 
 	/* if boot is active, page in fake ROM */
-	if ((pcw_boot) && (block==0))
-	{
-		unsigned char *FakeROM;
+	if ((pcw_boot) && (block == 0)) {
+		unsigned char* FakeROM;
 
 		FakeROM = &memory_region(REGION_CPU1)[0x010000];
 
@@ -391,7 +364,7 @@ static int pcw_get_sys_status(void)
 	return pcw_interrupt_counter | (readinputport(16) & (0x040 | 0x010)) | pcw_system_status;
 }
 
-static  READ8_HANDLER(pcw_interrupt_counter_r)
+static READ8_HANDLER(pcw_interrupt_counter_r)
 {
 	int data;
 
@@ -407,11 +380,10 @@ static  READ8_HANDLER(pcw_interrupt_counter_r)
 	return data;
 }
 
-
 static WRITE8_HANDLER(pcw_bank_select_w)
 {
 #ifdef VERBOSE
-	logerror("BANK: %2x %x\n",offset, data);
+	logerror("BANK: %2x %x\n", offset, data);
 #endif
 	pcw_banks[offset] = data;
 
@@ -428,13 +400,12 @@ static WRITE8_HANDLER(pcw_bank_force_selection_w)
 	pcw_update_mem(3, pcw_banks[3]);
 }
 
-
 static WRITE8_HANDLER(pcw_roller_ram_addr_w)
 {
 	/* Address of roller RAM. b7-5: bank (0-7). b4-1: address / 512. */
 
-	roller_ram_addr = (((data>>5) & 0x07)<<14) |
-							((data & 0x01f)<<9);
+	roller_ram_addr = (((data >> 5) & 0x07) << 14) |
+		((data & 0x01f) << 9);
 }
 
 static WRITE8_HANDLER(pcw_pointer_table_top_scan_w)
@@ -450,156 +421,149 @@ static WRITE8_HANDLER(pcw_vdu_video_control_register_w)
 static WRITE8_HANDLER(pcw_system_control_w)
 {
 #ifdef VERBOSE
-	logerror("SYSTEM CONTROL: %d\n",data);
+	logerror("SYSTEM CONTROL: %d\n", data);
 #endif
 
-	switch (data)
+	switch (data) {
+	/* end bootstrap */
+	case 0 :
 	{
-		/* end bootstrap */
-		case 0:
-		{
-			pcw_boot = 0;
-			pcw_update_mem(0, pcw_banks[0]);
-		}
-		break;
+		pcw_boot = 0;
+		pcw_update_mem(0, pcw_banks[0]);
+	}
+	break;
 
-		/* reboot */
-		case 1:
-		{
-		}
-		break;
+	/* reboot */
+	case 1 :
+	{
+	}
+	break;
 
-		/* connect fdc interrupt to nmi */
-		case 2:
-		{
-			int fdc_previous_interrupt_code = fdc_interrupt_code;
+	/* connect fdc interrupt to nmi */
+	case 2 :
+	{
+		int fdc_previous_interrupt_code = fdc_interrupt_code;
 
-			fdc_interrupt_code = 0;
+		fdc_interrupt_code = 0;
 
-			/* previously connected to INT? */
-			if (fdc_previous_interrupt_code == 1)
-			{
-				/* yes */
-
-				pcw_interrupt_handle();
-			}
-
-			pcw_trigger_fdc_int();
-		}
-		break;
-
-
-		/* connect fdc interrupt to interrupt */
-		case 3:
-		{
-			int fdc_previous_interrupt_code = fdc_interrupt_code;
-
-			/* connect to INT */
-			fdc_interrupt_code = 1;
-
-			/* previously connected to NMI? */
-			if (fdc_previous_interrupt_code == 0)
-			{
-				/* yes */
-
-				/* clear nmi interrupt */
-				cpunum_set_input_line(0, INPUT_LINE_NMI, CLEAR_LINE);
-			}
-
-			/* re-issue interrupt */
-			pcw_interrupt_handle();
-		}
-		break;
-
-
-		/* connect fdc interrupt to neither */
-		case 4:
-		{
-			int fdc_previous_interrupt_code = fdc_interrupt_code;
-
-			fdc_interrupt_code = 2;
-
-			/* previously connected to NMI or INT? */
-			if ((fdc_previous_interrupt_code == 0) || (fdc_previous_interrupt_code == 1))
-			{
-				/* yes */
-
-				/* Clear NMI */
-				cpunum_set_input_line(0, INPUT_LINE_NMI, CLEAR_LINE);
-
-			}
+		/* previously connected to INT? */
+		if (fdc_previous_interrupt_code == 1) {
+			/* yes */
 
 			pcw_interrupt_handle();
 		}
-		break;
 
-		/* set fdc terminal count */
-		case 5:
-		{
-			nec765_set_tc_state(1);
+		pcw_trigger_fdc_int();
+	}
+	break;
+
+	/* connect fdc interrupt to interrupt */
+	case 3 :
+	{
+		int fdc_previous_interrupt_code = fdc_interrupt_code;
+
+		/* connect to INT */
+		fdc_interrupt_code = 1;
+
+		/* previously connected to NMI? */
+		if (fdc_previous_interrupt_code == 0) {
+			/* yes */
+
+			/* clear nmi interrupt */
+			cpunum_set_input_line(0, INPUT_LINE_NMI, CLEAR_LINE);
 		}
-		break;
 
-		/* clear fdc terminal count */
-		case 6:
-		{
-			nec765_set_tc_state(0);
+		/* re-issue interrupt */
+		pcw_interrupt_handle();
+	}
+	break;
+
+	/* connect fdc interrupt to neither */
+	case 4 :
+	{
+		int fdc_previous_interrupt_code = fdc_interrupt_code;
+
+		fdc_interrupt_code = 2;
+
+		/* previously connected to NMI or INT? */
+		if ((fdc_previous_interrupt_code == 0) || (fdc_previous_interrupt_code == 1)) {
+			/* yes */
+
+			/* Clear NMI */
+			cpunum_set_input_line(0, INPUT_LINE_NMI, CLEAR_LINE);
+
 		}
-		break;
 
-		/* screen on */
-		case 7:
-		{
+		pcw_interrupt_handle();
+	}
+	break;
 
+	/* set fdc terminal count */
+	case 5 :
+	{
+		nec765_set_tc_state(1);
+	}
+	break;
 
-		}
-		break;
+	/* clear fdc terminal count */
+	case 6 :
+	{
+		nec765_set_tc_state(0);
+	}
+	break;
 
-		/* screen off */
-		case 8:
-		{
+	/* screen on */
+	case 7 :
+	{
 
-		}
-		break;
+	}
+	break;
 
-		/* disc motor on */
-		case 9:
-		{
-			floppy_drive_set_motor_state(image_from_devtype_and_index(IO_FLOPPY, 0), 1);
-			floppy_drive_set_motor_state(image_from_devtype_and_index(IO_FLOPPY, 1), 1);
-			floppy_drive_set_ready_state(image_from_devtype_and_index(IO_FLOPPY, 0), 1,1);
-			floppy_drive_set_ready_state(image_from_devtype_and_index(IO_FLOPPY, 1), 1,1);
-		}
-		break;
+	/* screen off */
+	case 8 :
+	{
 
-		/* disc motor off */
-		case 10:
-		{
-			floppy_drive_set_motor_state(image_from_devtype_and_index(IO_FLOPPY, 0), 0);
-			floppy_drive_set_motor_state(image_from_devtype_and_index(IO_FLOPPY, 1), 0);
-			floppy_drive_set_ready_state(image_from_devtype_and_index(IO_FLOPPY, 0), 1,1);
-			floppy_drive_set_ready_state(image_from_devtype_and_index(IO_FLOPPY, 1), 1,1);
-		}
-		break;
+	}
+	break;
 
-		/* beep on */
-		case 11:
-		{
-			beep_set_state(0,1);
-		}
-		break;
+	/* disc motor on */
+	case 9 :
+	{
+		floppy_drive_set_motor_state(image_from_devtype_and_index(IO_FLOPPY, 0), 1);
+		floppy_drive_set_motor_state(image_from_devtype_and_index(IO_FLOPPY, 1), 1);
+		floppy_drive_set_ready_state(image_from_devtype_and_index(IO_FLOPPY, 0), 1, 1);
+		floppy_drive_set_ready_state(image_from_devtype_and_index(IO_FLOPPY, 1), 1, 1);
+	}
+	break;
 
-		/* beep off */
-		case 12:
-		{
-			beep_set_state(0,0);
-		}
-		break;
+	/* disc motor off */
+	case 10 :
+	{
+		floppy_drive_set_motor_state(image_from_devtype_and_index(IO_FLOPPY, 0), 0);
+		floppy_drive_set_motor_state(image_from_devtype_and_index(IO_FLOPPY, 1), 0);
+		floppy_drive_set_ready_state(image_from_devtype_and_index(IO_FLOPPY, 0), 1, 1);
+		floppy_drive_set_ready_state(image_from_devtype_and_index(IO_FLOPPY, 1), 1, 1);
+	}
+	break;
+
+	/* beep on */
+	case 11 :
+	{
+		beep_set_state(0, 1);
+	}
+	break;
+
+	/* beep off */
+	case 12 :
+	{
+		beep_set_state(0, 0);
+	}
+	break;
 
 	}
 }
 
-static  READ8_HANDLER(pcw_system_status_r)
+static READ8_HANDLER(pcw_system_status_r)
 {
 	/* from Jacob Nevins docs */
 	return pcw_get_sys_status();
@@ -609,47 +573,43 @@ static  READ8_HANDLER(pcw_system_status_r)
  * Read from expansion hardware - additional hardware not part of
  * the PCW custom ASIC
  */
-static  READ8_HANDLER(pcw_expansion_r)
+static READ8_HANDLER(pcw_expansion_r)
 {
-	logerror("pcw expansion r: %04x\n",offset+0x080);
+	logerror("pcw expansion r: %04x\n", offset + 0x080);
 
-	switch (offset-0x080)
+	switch (offset - 0x080) {
+	case 0x0e0 :
 	{
-		case 0x0e0:
-		{
-			/* spectravideo joystick */
-			if (readinputport(16) & 0x020)
-			{
-				return readinputport(17);
-			}
-			else
-			{
-				return 0x0ff;
-			}
-		}
-
-		case 0x09f:
-		{
-
-			/* kempston joystick */
-			return readinputport(18);
-		}
-
-		case 0x0e1:
-		{
-			return 0x07f;
-		}
-
-		case 0x085:
-		{
-			return 0x0fe;
-		}
-
-		case 0x087:
-		{
-
+		/* spectravideo joystick */
+		if (readinputport(16) & 0x020) {
+			return readinputport(17);
+		} else {
 			return 0x0ff;
 		}
+	}
+
+	case 0x09f :
+	{
+
+		/* kempston joystick */
+		return readinputport(18);
+	}
+
+	case 0x0e1 :
+	{
+		return 0x07f;
+	}
+
+	case 0x085 :
+	{
+		return 0x0fe;
+	}
+
+	case 0x087 :
+	{
+
+		return 0x0ff;
+	}
 
 	}
 
@@ -663,20 +623,14 @@ static  READ8_HANDLER(pcw_expansion_r)
  */
 static WRITE8_HANDLER(pcw_expansion_w)
 {
-	logerror("pcw expansion w: %04x %02x\n",offset+0x080, data);
-
-
-
-
-
+	logerror("pcw expansion w: %04x %02x\n", offset + 0x080, data);
 
 }
 
-static  READ8_HANDLER(pcw_fdc_r)
+static READ8_HANDLER(pcw_fdc_r)
 {
 	/* from Jacob Nevins docs. FDC I/O is not fully decoded */
-	if (offset & 1)
-	{
+	if (offset & 1) {
 		return nec765_data_r(0);
 	}
 
@@ -686,9 +640,8 @@ static  READ8_HANDLER(pcw_fdc_r)
 static WRITE8_HANDLER(pcw_fdc_w)
 {
 	/* from Jacob Nevins docs. FDC I/O is not fully decoded */
-	if (offset & 1)
-	{
-		nec765_data_w(0,data);
+	if (offset & 1) {
+		nec765_data_w(0, data);
 	}
 }
 
@@ -703,12 +656,12 @@ static WRITE8_HANDLER(pcw_printer_command_w)
 {
 }
 
-static  READ8_HANDLER(pcw_printer_data_r)
+static READ8_HANDLER(pcw_printer_data_r)
 {
 	return 0x0ff;
 }
 
-static  READ8_HANDLER(pcw_printer_status_r)
+static READ8_HANDLER(pcw_printer_status_r)
 {
 	return 0x0ff;
 }
@@ -716,14 +669,13 @@ static  READ8_HANDLER(pcw_printer_status_r)
 /**
  * TODO: Implement parallel port!
  */
-static  READ8_HANDLER(pcw9512_parallel_r)
+static READ8_HANDLER(pcw9512_parallel_r)
 {
-	if (offset==1)
-	{
-		return 0xff^0x020;
+	if (offset == 1) {
+		return 0xff ^ 0x020;
 	}
 
-	logerror("pcw9512 parallel r: offs: %04x\n", (int) offset);
+	logerror("pcw9512 parallel r: offs: %04x\n", (int)offset);
 	return 0x00;
 }
 
@@ -732,38 +684,33 @@ static  READ8_HANDLER(pcw9512_parallel_r)
  */
 static WRITE8_HANDLER(pcw9512_parallel_w)
 {
-	logerror("pcw9512 parallel w: offs: %04x data: %02x\n",offset,data);
+	logerror("pcw9512 parallel w: offs: %04x data: %02x\n", offset, data);
 }
 
-
 static ADDRESS_MAP_START(pcw_io, ADDRESS_SPACE_IO, 8)
-	AM_RANGE(0x000, 0x07f) AM_READWRITE(pcw_fdc_r,					pcw_fdc_w)
-	AM_RANGE(0x080, 0x0ef) AM_READWRITE(pcw_expansion_r,			pcw_expansion_w)
-	AM_RANGE(0x0f0, 0x0f3) AM_WRITE(								pcw_bank_select_w)
-	AM_RANGE(0x0f4, 0x0f4) AM_READWRITE(pcw_interrupt_counter_r,	pcw_bank_force_selection_w)	
-	AM_RANGE(0x0f5, 0x0f5) AM_WRITE(								pcw_roller_ram_addr_w)
-	AM_RANGE(0x0f6, 0x0f6) AM_WRITE(								pcw_pointer_table_top_scan_w)
-	AM_RANGE(0x0f7, 0x0f7) AM_WRITE(								pcw_vdu_video_control_register_w)
-	AM_RANGE(0x0f8, 0x0f8) AM_READWRITE(pcw_system_status_r,		pcw_system_control_w)
-	AM_RANGE(0x0fc, 0x0fc) AM_READWRITE(pcw_printer_data_r,			pcw_printer_data_w)
-	AM_RANGE(0x0fd, 0x0fd) AM_READWRITE(pcw_printer_status_r,		pcw_printer_command_w)
+	AM_RANGE(0x000, 0x07f) AM_READWRITE(pcw_fdc_r, pcw_fdc_w)
+	AM_RANGE(0x080, 0x0ef) AM_READWRITE(pcw_expansion_r, pcw_expansion_w)
+	AM_RANGE(0x0f0, 0x0f3) AM_WRITE(pcw_bank_select_w)
+	AM_RANGE(0x0f4, 0x0f4) AM_READWRITE(pcw_interrupt_counter_r, pcw_bank_force_selection_w)
+	AM_RANGE(0x0f5, 0x0f5) AM_WRITE(pcw_roller_ram_addr_w)
+	AM_RANGE(0x0f6, 0x0f6) AM_WRITE(pcw_pointer_table_top_scan_w)
+	AM_RANGE(0x0f7, 0x0f7) AM_WRITE(pcw_vdu_video_control_register_w)
+	AM_RANGE(0x0f8, 0x0f8) AM_READWRITE(pcw_system_status_r, pcw_system_control_w)
+	AM_RANGE(0x0fc, 0x0fc) AM_READWRITE(pcw_printer_data_r, pcw_printer_data_w)
+	AM_RANGE(0x0fd, 0x0fd) AM_READWRITE(pcw_printer_status_r, pcw_printer_command_w)
 ADDRESS_MAP_END
-
-
 
 static ADDRESS_MAP_START(pcw9512_io, ADDRESS_SPACE_IO, 8)
-	AM_RANGE(0x000, 0x07f) AM_READWRITE(pcw_fdc_r,					pcw_fdc_w)
-	AM_RANGE(0x080, 0x0ef) AM_READWRITE(pcw_expansion_r,			pcw_expansion_w)
-	AM_RANGE(0x0f0, 0x0f3) AM_WRITE(								pcw_bank_select_w)
-	AM_RANGE(0x0f4, 0x0f4) AM_READWRITE(pcw_interrupt_counter_r,	pcw_bank_force_selection_w)	
-	AM_RANGE(0x0f5, 0x0f5) AM_WRITE(								pcw_roller_ram_addr_w)
-	AM_RANGE(0x0f6, 0x0f6) AM_WRITE(								pcw_pointer_table_top_scan_w)
-	AM_RANGE(0x0f7, 0x0f7) AM_WRITE(								pcw_vdu_video_control_register_w)
-	AM_RANGE(0x0f8, 0x0f8) AM_READWRITE(pcw_system_status_r,		pcw_system_control_w)
-	AM_RANGE(0x0fc, 0x0fd) AM_READWRITE(pcw9512_parallel_r,			pcw9512_parallel_w)
+	AM_RANGE(0x000, 0x07f) AM_READWRITE(pcw_fdc_r, pcw_fdc_w)
+	AM_RANGE(0x080, 0x0ef) AM_READWRITE(pcw_expansion_r, pcw_expansion_w)
+	AM_RANGE(0x0f0, 0x0f3) AM_WRITE(pcw_bank_select_w)
+	AM_RANGE(0x0f4, 0x0f4) AM_READWRITE(pcw_interrupt_counter_r, pcw_bank_force_selection_w)
+	AM_RANGE(0x0f5, 0x0f5) AM_WRITE(pcw_roller_ram_addr_w)
+	AM_RANGE(0x0f6, 0x0f6) AM_WRITE(pcw_pointer_table_top_scan_w)
+	AM_RANGE(0x0f7, 0x0f7) AM_WRITE(pcw_vdu_video_control_register_w)
+	AM_RANGE(0x0f8, 0x0f8) AM_READWRITE(pcw_system_status_r, pcw_system_control_w)
+	AM_RANGE(0x0fc, 0x0fd) AM_READWRITE(pcw9512_parallel_r, pcw9512_parallel_w)
 ADDRESS_MAP_END
-
-
 
 static void setup_beep(int dummy)
 {
@@ -771,15 +718,13 @@ static void setup_beep(int dummy)
 	beep_set_frequency(0, 3750);
 }
 
-
-
 static DRIVER_INIT(pcw)
 {
 	pcw_boot = 1;
 
-	cpunum_set_input_line_vector(0, 0,0x0ff);
+	cpunum_set_input_line_vector(0, 0, 0x0ff);
 
-    nec765_init(&pcw_nec765_interface,NEC765A);
+	nec765_init(&pcw_nec765_interface, NEC765A);
 
 	/* ram paging is actually undefined at power-on */
 	pcw_banks[0] = 0;
@@ -794,7 +739,7 @@ static DRIVER_INIT(pcw)
 
 	/* lower 4 bits are interrupt counter */
 	pcw_system_status = 0x000;
-	pcw_system_status &= ~((1<<6) | (1<<5) | (1<<4));
+	pcw_system_status &= ~((1 << 6) | (1 << 5) | (1 << 4));
 
 	pcw_interrupt_counter = 0;
 	fdc_interrupt_code = 0;
@@ -808,7 +753,6 @@ static DRIVER_INIT(pcw)
 
 	timer_set(0.0, 0, setup_beep);
 }
-
 
 /*
  * b7:   k2     k1     [+]    .      ,      space  V      X      Z      del<   alt
@@ -856,7 +800,7 @@ INPUT_PORTS_START(pcw)
 	PORT_BIT(0x010, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("K7") PORT_CODE(KEYCODE_7_PAD)
 	PORT_BIT(0x020, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("SHIFT") PORT_CODE(KEYCODE_LSHIFT)
 	PORT_BIT(0x020, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("SHIFT") PORT_CODE(KEYCODE_RSHIFT)
-	PORT_BIT (0x040, 0x000, IPT_UNUSED)
+	PORT_BIT(0x040, 0x000, IPT_UNUSED)
 	PORT_BIT(0x080, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("+") PORT_CODE(KEYCODE_PLUS_PAD)
 
 	/* 0x03ff3 */
@@ -927,14 +871,14 @@ INPUT_PORTS_START(pcw)
 
 	/* 0x03ff9 */
 	PORT_START
-	PORT_BIT(0x07f,0x00, IPT_UNUSED)
+	PORT_BIT(0x07f, 0x00, IPT_UNUSED)
 	PORT_BIT(0x080, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("DEL<") PORT_CODE(KEYCODE_BACKSPACE)
 
 	/* 0x03ffa */
 	PORT_START
 	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("F6") PORT_CODE(KEYCODE_6_PAD)
-	PORT_BIT (0x02, 0x00, IPT_UNUSED)
-	PORT_BIT (0x04, 0x00, IPT_UNUSED)
+	PORT_BIT(0x02, 0x00, IPT_UNUSED)
+	PORT_BIT(0x04, 0x00, IPT_UNUSED)
 	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("-") PORT_CODE(KEYCODE_MINUS_PAD)
 	PORT_BIT(0x010, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("F8") PORT_CODE(KEYCODE_8_PAD)
 	PORT_BIT(0x020, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("ENTER") PORT_CODE(KEYCODE_ENTER_PAD)
@@ -948,38 +892,38 @@ INPUT_PORTS_START(pcw)
 	 */
 	/* 0x03ffb */
 	PORT_START
-	PORT_BIT ( 0xff, 0x00,	 IPT_UNUSED )
+	PORT_BIT(0xff, 0x00, IPT_UNUSED)
 
 	/* 0x03ffc */
 	PORT_START
-	PORT_BIT ( 0xff, 0x00,	 IPT_UNUSED )
+	PORT_BIT(0xff, 0x00, IPT_UNUSED)
 
 	/* 0x03ffd */
 	PORT_START
-	PORT_BIT ( 0x03f, 0x000, IPT_UNUSED)
+	PORT_BIT(0x03f, 0x000, IPT_UNUSED)
 	PORT_BIT(0x040, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("SHIFT LOCK") PORT_CODE(KEYCODE_CAPSLOCK)
-	PORT_BIT (0x080, 0x000, IPT_UNUSED)
+	PORT_BIT(0x080, 0x000, IPT_UNUSED)
 
 	/* 0x03ffe */
 	PORT_START
-	PORT_BIT ( 0xff, 0x00,	 IPT_UNUSED )
+	PORT_BIT(0xff, 0x00, IPT_UNUSED)
 
 	/* 0x03fff */
 	PORT_START
-	PORT_BIT ( 0xff, 0x00,	 IPT_UNUSED )
+	PORT_BIT(0xff, 0x00, IPT_UNUSED)
 
 	/* from here on are the pretend dipswitches for machine config etc */
 	PORT_START
 	/* vblank */
-	PORT_BIT( 0x040, IP_ACTIVE_HIGH, IPT_VBLANK)
+	PORT_BIT(0x040, IP_ACTIVE_HIGH, IPT_VBLANK)
 	/* frame rate option */
-	PORT_DIPNAME( 0x010, 0x010, "50/60Hz Frame Rate Option")
-	PORT_DIPSETTING(	0x00, "60hz")
-	PORT_DIPSETTING(	0x10, "50Hz" )
+	PORT_DIPNAME(0x010, 0x010, "50/60Hz Frame Rate Option")
+	PORT_DIPSETTING(0x00, "60hz")
+	PORT_DIPSETTING(0x10, "50Hz")
 	/* spectravideo joystick enabled */
-	PORT_DIPNAME( 0x020, 0x020, "Spectravideo Joystick Enabled")
-	PORT_DIPSETTING(	0x00, DEF_STR(No))
-	PORT_DIPSETTING(	0x20, DEF_STR(Yes) )
+	PORT_DIPNAME(0x020, 0x020, "Spectravideo Joystick Enabled")
+	PORT_DIPSETTING(0x00, DEF_STR(No))
+	PORT_DIPSETTING(0x20, DEF_STR(Yes))
 
 	/* Spectravideo joystick */
 	/*
@@ -999,34 +943,32 @@ INPUT_PORTS_START(pcw)
 	PORT_BIT(0x004, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("JOYSTICK LEFT") PORT_CODE(JOYCODE_1_LEFT)
 	PORT_BIT(0x008, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("JOYSTICK UP") PORT_CODE(JOYCODE_1_UP)
 	PORT_BIT(0x010, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("JOYSTICK RIGHT") PORT_CODE(JOYCODE_1_RIGHT)
-	PORT_BIT (0x020, 0x020, IPT_UNUSED)
-	PORT_BIT (0x040, 0x040, IPT_UNUSED)
-	PORT_BIT (0x080, 0x00, IPT_UNUSED)
+	PORT_BIT(0x020, 0x020, IPT_UNUSED)
+	PORT_BIT(0x040, 0x040, IPT_UNUSED)
+	PORT_BIT(0x080, 0x00, IPT_UNUSED)
 
 INPUT_PORTS_END
 
-
-
 /* PCW8256, PCW8512, PCW9256 */
-static MACHINE_DRIVER_START( pcw )
+static MACHINE_DRIVER_START(pcw)
 	/* basic machine hardware */
-	MDRV_CPU_ADD_TAG("main", Z80, 4000000)       /* clock supplied to chip, but in reality it is 3.4Mhz */
+	MDRV_CPU_ADD_TAG("main", Z80, 4000000) /* clock supplied to chip, but in reality it is 3.4Mhz */
 	MDRV_CPU_PROGRAM_MAP(pcw_map, 0)
 	MDRV_CPU_IO_MAP(pcw_io, 0)
 	MDRV_FRAMES_PER_SECOND(50)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(1)
 
-    /* video hardware */
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_PIXEL_ASPECT_RATIO_1_2)
 	MDRV_SCREEN_SIZE(PCW_SCREEN_WIDTH, PCW_SCREEN_HEIGHT)
-	MDRV_VISIBLE_AREA(0, PCW_SCREEN_WIDTH-1, 0, PCW_SCREEN_HEIGHT-1)
+	MDRV_VISIBLE_AREA(0, PCW_SCREEN_WIDTH - 1, 0, PCW_SCREEN_HEIGHT - 1)
 	MDRV_PALETTE_LENGTH(PCW_NUM_COLOURS)
 	MDRV_COLORTABLE_LENGTH(PCW_NUM_COLOURS)
-	MDRV_PALETTE_INIT( pcw )
+	MDRV_PALETTE_INIT(pcw)
 
-	MDRV_VIDEO_START( pcw )
-	MDRV_VIDEO_UPDATE( pcw )
+	MDRV_VIDEO_START(pcw)
+	MDRV_VIDEO_UPDATE(pcw)
 
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
@@ -1034,14 +976,12 @@ static MACHINE_DRIVER_START( pcw )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.00)
 MACHINE_DRIVER_END
 
-
 /* PCW9512, PCW9512+, PCW10 */
-static MACHINE_DRIVER_START( pcw9512 )
-	MDRV_IMPORT_FROM( pcw )
-	MDRV_CPU_MODIFY( "main" )
+static MACHINE_DRIVER_START(pcw9512)
+	MDRV_IMPORT_FROM(pcw)
+	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_IO_MAP(pcw9512_io, 0)
 MACHINE_DRIVER_END
-
 
 /*
  * I am loading the boot-program outside of the Z80 memory area, because it
@@ -1049,11 +989,11 @@ MACHINE_DRIVER_END
  */
 
 /* for now all models use the same rom */
-#define ROM_PCW(model)												\
-	ROM_START(model)												\
-		ROM_REGION(0x014000, REGION_CPU1,0)							\
-		ROM_LOAD("pcwboot.bin", 0x010000, 608, BAD_DUMP CRC(679b0287))	\
-	ROM_END															\
+#define ROM_PCW(model)                                                                                          \
+	ROM_START(model)                                                                                                \
+		ROM_REGION(0x014000, REGION_CPU1, 0)                                                     \
+		ROM_LOAD("pcwboot.bin", 0x010000, 608, BAD_DUMP CRC(679b0287))  \
+	ROM_END                                                                                                                 \
 
 ROM_PCW(pcw8256)
 ROM_PCW(pcw8512)
@@ -1061,38 +1001,37 @@ ROM_PCW(pcw9256)
 ROM_PCW(pcw9512)
 ROM_PCW(pcw10)
 
-static void generic_pcw_floppy_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+static void generic_pcw_floppy_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
 	/* floppy */
-	switch(state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case DEVINFO_INT_COUNT:							info->i = 2; break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case DEVINFO_INT_COUNT :                                                 info->i = 2; break;
 
-		default:										legacydsk_device_getinfo(devclass, state, info); break;
+	default :                                                                                legacydsk_device_getinfo(devclass, state, info); break;
 	}
 }
 
 SYSTEM_CONFIG_START(generic_pcw)
-	CONFIG_DEVICE(generic_pcw_floppy_getinfo)
+CONFIG_DEVICE(generic_pcw_floppy_getinfo)
 SYSTEM_CONFIG_END
 
 SYSTEM_CONFIG_START(pcw_256k)
-	CONFIG_IMPORT_FROM(generic_pcw)
-	CONFIG_RAM_DEFAULT(256 * 1024)
+CONFIG_IMPORT_FROM(generic_pcw)
+CONFIG_RAM_DEFAULT(256 * 1024)
 SYSTEM_CONFIG_END
 
 SYSTEM_CONFIG_START(pcw_512k)
-	CONFIG_IMPORT_FROM(generic_pcw)
-	CONFIG_RAM_DEFAULT(512 * 1024)
+CONFIG_IMPORT_FROM(generic_pcw)
+CONFIG_RAM_DEFAULT(512 * 1024)
 SYSTEM_CONFIG_END
 
 /* these are all variants on the pcw design */
 /* major difference is memory configuration and drive type */
 /* YEAR	NAME	    PARENT		COMPAT	MACHINE   INPUT INIT	CONFIG		COMPANY 	   FULLNAME */
-COMP( 1985, pcw8256,   0,			0,		pcw,	  pcw,	pcw,	pcw_256k,	"Amstrad plc", "PCW8256",		GAME_NOT_WORKING)
-COMP( 1985, pcw8512,   pcw8256,	0,		pcw,	  pcw,	pcw,	pcw_512k,	"Amstrad plc", "PCW8512",		GAME_NOT_WORKING)
-COMP( 1987, pcw9256,   pcw8256,	0,		pcw,	  pcw,	pcw,	pcw_256k,	"Amstrad plc", "PCW9256",		GAME_NOT_WORKING)
-COMP( 1987, pcw9512,   pcw8256,	0,		pcw9512,  pcw,	pcw,	pcw_512k,	"Amstrad plc", "PCW9512 (+)",	GAME_NOT_WORKING)
-COMP( 1993, pcw10,	    pcw8256,	0,		pcw9512,  pcw,	pcw,	pcw_512k,	"Amstrad plc", "PCW10",			GAME_NOT_WORKING)
+COMP(1985, pcw8256, 0, 0, pcw, pcw, pcw, pcw_256k, "Amstrad plc", "PCW8256", GAME_NOT_WORKING)
+COMP(1985, pcw8512, pcw8256, 0, pcw, pcw, pcw, pcw_512k, "Amstrad plc", "PCW8512", GAME_NOT_WORKING)
+COMP(1987, pcw9256, pcw8256, 0, pcw, pcw, pcw, pcw_256k, "Amstrad plc", "PCW9256", GAME_NOT_WORKING)
+COMP(1987, pcw9512, pcw8256, 0, pcw9512, pcw, pcw, pcw_512k, "Amstrad plc", "PCW9512 (+)", GAME_NOT_WORKING)
+COMP(1993, pcw10, pcw8256, 0, pcw9512, pcw, pcw, pcw_512k, "Amstrad plc", "PCW10", GAME_NOT_WORKING)
 

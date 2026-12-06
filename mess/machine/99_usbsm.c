@@ -33,17 +33,16 @@
 #include "strata.h"
 #include "smartmed.h"
 
-
 /* prototypes */
 static int usbsm_cru_r(int offset);
 static void usbsm_cru_w(int offset, int data);
-static  READ8_HANDLER(usbsm_mem_r);
+static READ8_HANDLER(usbsm_mem_r);
 static WRITE8_HANDLER(usbsm_mem_w);
 static UINT16 usbsm_mem_16_r(offs_t offset);
 static void usbsm_mem_16_w(offs_t offset, UINT16 data);
 
 /* pointer to the SRAM area */
-static UINT16 *ti99_usbsm_RAM;
+static UINT16* ti99_usbsm_RAM;
 static int feeprom_page;
 static int sram_page;
 
@@ -56,8 +55,7 @@ static const ti99_peb_card_handlers_t usbsm_handlers =
 };
 
 static UINT8 cru_register;
-enum
-{
+enum {
 	cru_reg_io_regs_enable = 0x02,
 	cru_reg_int_enable = 0x04,
 	cru_reg_sm_enable = 0x08,
@@ -84,7 +82,7 @@ int ti99_usbsm_init(int in_tms9995_mode)
 	if (smartmedia_machine_init(0))
 		return 1;
 
-	ti99_peb_set_card_handlers(0x1600, & usbsm_handlers);
+	ti99_peb_set_card_handlers(0x1600, &usbsm_handlers);
 
 	feeprom_page = 0;
 	sram_page = 0;
@@ -104,9 +102,8 @@ static int usbsm_cru_r(int offset)
 
 	offset &= 3;
 
-	switch (offset)
-	{
-	case 0:
+	switch (offset) {
+	case 0 :
 		/*
 		 * bit
 		 * 0   >1x00   0: USB Host controller requests interrupt.
@@ -123,9 +120,9 @@ static int usbsm_cru_r(int offset)
 		 *             1: Card absent or not protected.
 		 */
 		reply = 0x33;
-		if (! smartmedia_present(0))
+		if (!smartmedia_present(0))
 			reply |= 0xc0;
-		else if (! smartmedia_protected(0))
+		else if (!smartmedia_protected(0))
 			reply |= 0x80;
 		break;
 	}
@@ -140,50 +137,48 @@ static void usbsm_cru_w(int offset, int data)
 {
 	offset &= 31;
 
-
-	switch (offset)
-	{
-	case 0:			/* turn card on: handled by core */
+	switch (offset) {
+	case 0 : /* turn card on: handled by core */
 		break;
 
-	case 1:			/* enable I/O registers */
-	case 2:			/* enable interrupts */
-	case 3:			/* enable SmartMedia card */
-	case 4:			/* enable FEEPROM writes (and disable reads) */
+	case 1 : /* enable I/O registers */
+	case 2 : /* enable interrupts */
+	case 3 : /* enable SmartMedia card */
+	case 4 : /* enable FEEPROM writes (and disable reads) */
 		if (data)
 			cru_register |= 1 << offset;
 		else
-			cru_register &= ~ (1 << offset);
+			cru_register &= ~(1 << offset);
 		break;
-	case 5:			/* FEEPROM page */
-	case 6:
-	case 7:
-	case 8:
-	case 9:
-	case 10:
-	case 11:
-	case 12:
-	case 13:
-	case 14:
-	case 15:
+	case 5 : /* FEEPROM page */
+	case 6 :
+	case 7 :
+	case 8 :
+	case 9 :
+	case 10 :
+	case 11 :
+	case 12 :
+	case 13 :
+	case 14 :
+	case 15 :
 		if (data)
-			feeprom_page |= 1 << (offset-5);
+			feeprom_page |= 1 << (offset - 5);
 		else
-			feeprom_page &= ~ (1 << (offset-5));
+			feeprom_page &= ~(1 << (offset - 5));
 		break;
 
-	case 16:		/* SRAM page */
-	case 17:
-	case 18:
-	case 19:
-	case 20:
-	case 21:
-	case 22:
-	case 23:
+	case 16 : /* SRAM page */
+	case 17 :
+	case 18 :
+	case 19 :
+	case 20 :
+	case 21 :
+	case 22 :
+	case 23 :
 		if (data)
-			sram_page |= 1 << (offset-16);
+			sram_page |= 1 << (offset - 16);
 		else
-			sram_page &= ~ (1 << (offset-16));
+			sram_page &= ~(1 << (offset - 16));
 		break;
 	}
 }
@@ -193,8 +188,7 @@ static void usbsm_cru_w(int offset, int data)
  */
 static READ8_HANDLER(usbsm_mem_r)
 {
-	if (tms9995_mode ? (!(offset & 1)) : (offset & 1))
-	{	/* first read triggers 16-bit read cycle */
+	if (tms9995_mode ? (!(offset & 1)) : (offset & 1)) { /* first read triggers 16-bit read cycle */
 		input_latch = usbsm_mem_16_r(offset >> 1);
 	}
 
@@ -213,8 +207,7 @@ static WRITE8_HANDLER(usbsm_mem_w)
 	else
 		output_latch = (output_latch & 0x00ff) | (data << 8);
 
-	if (tms9995_mode ? (offset & 1) : (!(offset & 1)))
-	{	/* second write triggers 16-bit write cycle */
+	if (tms9995_mode ? (offset & 1) : (!(offset & 1))) { /* second write triggers 16-bit write cycle */
 		usbsm_mem_16_w(offset >> 1, output_latch);
 	}
 }
@@ -226,27 +219,18 @@ static UINT16 usbsm_mem_16_r(offs_t offset)
 {
 	UINT16 reply = 0;
 
-	if (offset < 0x800)
-	{	/* 0x4000-0x4fff range */
-		if ((cru_register & cru_reg_io_regs_enable) && (offset >= 0x7f8))
-		{	/* SmartMedia interface */
+	if (offset < 0x800) { /* 0x4000-0x4fff range */
+		if ((cru_register & cru_reg_io_regs_enable) && (offset >= 0x7f8)) { /* SmartMedia interface */
 			if (offset == 0)
 				reply = smartmedia_data_r(0) << 8;
-		}
-		else
-		{	/* FEEPROM */
-			if (! (cru_register & cru_reg_feeprom_write_enable))
+		} else { /* FEEPROM */
+			if (!(cru_register & cru_reg_feeprom_write_enable))
 				reply = strataflash_16_r(0, offset);
 		}
-	}
-	else
-	{	/* 0x5000-0x5fff range */
-		if ((cru_register & cru_reg_io_regs_enable) && (offset >= 0xff8))
-		{	/* USB controller */
-		}
-		else
-		{	/* SRAM */
-			reply = ti99_usbsm_RAM[sram_page*0x800+(offset-0x800)];
+	} else { /* 0x5000-0x5fff range */
+		if ((cru_register & cru_reg_io_regs_enable) && (offset >= 0xff8)) { /* USB controller */
+		} else {                                                            /* SRAM */
+			reply = ti99_usbsm_RAM[sram_page * 0x800 + (offset - 0x800)];
 		}
 	}
 
@@ -258,40 +242,31 @@ static UINT16 usbsm_mem_16_r(offs_t offset)
  */
 static void usbsm_mem_16_w(offs_t offset, UINT16 data)
 {
-	if (offset < 0x800)
-	{	/* 0x4000-0x4fff range */
-		if ((cru_register & cru_reg_io_regs_enable) && (offset >= 0x7f8))
-		{	/* SmartMedia interface */
-			switch (offset & 3)
-			{
-			case 0:
+	if (offset < 0x800) { /* 0x4000-0x4fff range */
+		if ((cru_register & cru_reg_io_regs_enable) && (offset >= 0x7f8)) { /* SmartMedia interface */
+			switch (offset & 3) {
+			case 0 :
 				smartmedia_data_w(0, data >> 8);
 				break;
-			case 1:
+			case 1 :
 				smartmedia_address_w(0, data >> 8);
 				break;
-			case 2:
+			case 2 :
 				smartmedia_command_w(0, data >> 8);
 				break;
-			case 3:
+			case 3 :
 				/* bogus, don't use(?) */
 				break;
 			}
-		}
-		else
-		{	/* FEEPROM */
+		} else { /* FEEPROM */
 			if (cru_register & cru_reg_feeprom_write_enable)
 				strataflash_16_w(0, offset, data);
 		}
-	}
-	else
-	{	/* 0x5000-0x5fff range */
-		if ((cru_register & cru_reg_io_regs_enable) && (offset >= 0xff8))
-		{	/* USB controller */
-		}
-		else
-		{	/* SRAM */
-			ti99_usbsm_RAM[sram_page*0x800+(offset-0x800)] = data;
+	} else { /* 0x5000-0x5fff range */
+		if ((cru_register & cru_reg_io_regs_enable) && (offset >= 0xff8)) { /* USB controller */
+		} else {                                                            /* SRAM */
+			ti99_usbsm_RAM[sram_page * 0x800 + (offset - 0x800)] = data;
 		}
 	}
 }
+

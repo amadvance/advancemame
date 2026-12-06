@@ -34,9 +34,9 @@
 #include "endianrw.h"
 
 /* Zip format */
-#define ZIP_LO_filename_length 0x1A
+#define ZIP_LO_filename_length    0x1A
 #define ZIP_LO_extra_field_length 0x1C
-#define ZIP_LO_FIXED 0x1E /* size of fixed data structure */
+#define ZIP_LO_FIXED              0x1E /* size of fixed data structure */
 
 /**************************************************************************/
 /* unlocked interface for streams (faster than locked) */
@@ -55,7 +55,7 @@ static FILE* fopen_lock(const char* name, const char* mode)
 	return f;
 }
 
-static int fclose_lock(FILE *f)
+static int fclose_lock(FILE* f)
 {
 #if HAVE_FUNLOCKFILE
 	funlockfile(f);
@@ -125,7 +125,7 @@ adv_error fzgrow(adv_fz* f, size_t size)
  * Read from a file.
  * The semantic is like the C fread() function.
  */
-size_t fzread(void *buffer, size_t size, size_t number, adv_fz* f)
+size_t fzread(void* buffer, size_t size, size_t number, adv_fz* f)
 {
 	if (f->type == fz_file) {
 		return fread_lock(buffer, size, number, f->f);
@@ -189,7 +189,7 @@ size_t fzread(void *buffer, size_t size, size_t number, adv_fz* f)
  * This function works only for files opened with fzopen().
  * The semantic is like the C fwrite() function.
  */
-size_t fzwrite(const void *buffer, size_t size, size_t number, adv_fz* f)
+size_t fzwrite(const void* buffer, size_t size, size_t number, adv_fz* f)
 {
 	if (f->type == fz_file) {
 		return fwrite_lock(buffer, size, number, f->f);
@@ -513,7 +513,6 @@ int fzgetc(adv_fz* f)
 	}
 }
 
-
 /**
  * Unread a char from the file.
  * This function works only for files opened with fzopen().
@@ -532,7 +531,7 @@ adv_error fzungetc(int c, adv_fz* f)
  * Read a string from the file.
  * The semantic is like the C fgets() function.
  */
-char* fzgets(char *s, int n, adv_fz* f)
+char* fzgets(char* s, int n, adv_fz* f)
 {
 	char* r;
 
@@ -613,31 +612,31 @@ adv_error fzseek(adv_fz* f, off_t offset, int mode)
 {
 	if (f->type == fz_file) {
 		switch (mode) {
-		case SEEK_SET:
+		case SEEK_SET :
 			return fseeko(f->f, f->real_offset + offset, SEEK_SET);
-		case SEEK_CUR:
+		case SEEK_CUR :
 			return fseeko(f->f, offset, SEEK_CUR);
-		case SEEK_END:
+		case SEEK_END :
 			if (f->real_size)
 				return fseeko(f->f, f->real_size - offset, SEEK_SET);
 			else
 				return fseeko(f->f, offset, SEEK_END);
-		default:
+		default :
 			return -1;
 		}
 	} else {
 		off_t pos;
 		switch (mode) {
-		case SEEK_SET:
+		case SEEK_SET :
 			pos = offset;
 			break;
-		case SEEK_CUR:
+		case SEEK_CUR :
 			pos = f->virtual_pos + offset;
 			break;
-		case SEEK_END:
+		case SEEK_END :
 			pos = f->virtual_size - offset;
 			break;
-		default:
+		default :
 			return -1;
 		}
 		if (pos < 0 || pos > f->virtual_size)

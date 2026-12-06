@@ -8,104 +8,92 @@
 #include "debugger.h"
 #include "jaguar.h"
 
-#define LOG_GPU_IO		0
-#define LOG_DSP_IO		0
+#define LOG_GPU_IO 0
+#define LOG_DSP_IO 0
 
+#define ZFLAG       0x00001
+#define CFLAG       0x00002
+#define NFLAG       0x00004
+#define IFLAG       0x00008
+#define EINT0FLAG   0x00010
+#define EINT1FLAG   0x00020
+#define EINT2FLAG   0x00040
+#define EINT3FLAG   0x00080
+#define EINT4FLAG   0x00100
+#define EINT04FLAGS (EINT0FLAG | EINT1FLAG | EINT2FLAG | EINT3FLAG | EINT4FLAG)
+#define CINT0FLAG   0x00200
+#define CINT1FLAG   0x00400
+#define CINT2FLAG   0x00800
+#define CINT3FLAG   0x01000
+#define CINT4FLAG   0x02000
+#define CINT04FLAGS (CINT0FLAG | CINT1FLAG | CINT2FLAG | CINT3FLAG | CINT4FLAG)
+#define RPAGEFLAG   0x04000
+#define DMAFLAG     0x08000
+#define EINT5FLAG   0x10000 /* DSP only */
+#define CINT5FLAG   0x20000 /* DSP only */
 
-#define ZFLAG				0x00001
-#define CFLAG				0x00002
-#define NFLAG				0x00004
-#define IFLAG				0x00008
-#define EINT0FLAG			0x00010
-#define EINT1FLAG			0x00020
-#define EINT2FLAG			0x00040
-#define EINT3FLAG			0x00080
-#define EINT4FLAG			0x00100
-#define EINT04FLAGS			(EINT0FLAG | EINT1FLAG | EINT2FLAG | EINT3FLAG | EINT4FLAG)
-#define CINT0FLAG			0x00200
-#define CINT1FLAG			0x00400
-#define CINT2FLAG			0x00800
-#define CINT3FLAG			0x01000
-#define CINT4FLAG			0x02000
-#define CINT04FLAGS			(CINT0FLAG | CINT1FLAG | CINT2FLAG | CINT3FLAG | CINT4FLAG)
-#define RPAGEFLAG			0x04000
-#define DMAFLAG				0x08000
-#define EINT5FLAG			0x10000		/* DSP only */
-#define CINT5FLAG			0x20000		/* DSP only */
+#define CLR_Z   (jaguar.FLAGS &= ~ZFLAG)
+#define CLR_ZN  (jaguar.FLAGS &= ~(ZFLAG | NFLAG))
+#define CLR_ZNC (jaguar.FLAGS &= ~(CFLAG | ZFLAG | NFLAG))
+#define SET_Z(r)             (jaguar.FLAGS |= ((r) == 0))
+#define SET_C_ADD(a, b)      (jaguar.FLAGS |= ((UINT32)(b) > (UINT32)(~(a))) << 1)
+#define SET_C_SUB(a, b)      (jaguar.FLAGS |= ((UINT32)(b) > (UINT32)(a)) << 1)
+#define SET_N(r)             (jaguar.FLAGS |= (((UINT32)(r) >> 29) & 4))
+#define SET_ZN(r)            SET_N(r); SET_Z(r)
+#define SET_ZNC_ADD(a, b, r) SET_N(r); SET_Z(r); SET_C_ADD(a, b)
+#define SET_ZNC_SUB(a, b, r) SET_N(r); SET_Z(r); SET_C_SUB(a, b)
 
-#define CLR_Z				(jaguar.FLAGS &= ~ZFLAG)
-#define CLR_ZN				(jaguar.FLAGS &= ~(ZFLAG | NFLAG))
-#define CLR_ZNC				(jaguar.FLAGS &= ~(CFLAG | ZFLAG | NFLAG))
-#define SET_Z(r)			(jaguar.FLAGS |= ((r) == 0))
-#define SET_C_ADD(a,b)		(jaguar.FLAGS |= ((UINT32)(b) > (UINT32)(~(a))) << 1)
-#define SET_C_SUB(a,b)		(jaguar.FLAGS |= ((UINT32)(b) > (UINT32)(a)) << 1)
-#define SET_N(r)			(jaguar.FLAGS |= (((UINT32)(r) >> 29) & 4))
-#define SET_ZN(r)			SET_N(r); SET_Z(r)
-#define SET_ZNC_ADD(a,b,r)	SET_N(r); SET_Z(r); SET_C_ADD(a,b)
-#define SET_ZNC_SUB(a,b,r)	SET_N(r); SET_Z(r); SET_C_SUB(a,b)
+#define PC    ctrl[G_PC]
+#define FLAGS ctrl[G_FLAGS]
 
+#define CONDITION(x) condition_table[(x) + ((jaguar.FLAGS & 7) << 5)]
 
+#define READBYTE(a) program_read_byte_32be(a)
+#define READWORD(a) program_read_word_32be(a)
+#define READLONG(a) program_read_dword_32be(a)
 
-#define PC				ctrl[G_PC]
-#define FLAGS			ctrl[G_FLAGS]
-
-#define CONDITION(x)	condition_table[(x) + ((jaguar.FLAGS & 7) << 5)]
-
-#define READBYTE(a)		program_read_byte_32be(a)
-#define READWORD(a)		program_read_word_32be(a)
-#define READLONG(a)		program_read_dword_32be(a)
-
-#define WRITEBYTE(a,v)	program_write_byte_32be(a,v)
-#define WRITEWORD(a,v)	program_write_word_32be(a,v)
-#define WRITELONG(a,v)	program_write_dword_32be(a,v)
-
-
+#define WRITEBYTE(a, v) program_write_byte_32be(a, v)
+#define WRITEWORD(a, v) program_write_word_32be(a, v)
+#define WRITELONG(a, v) program_write_dword_32be(a, v)
 
 /* Jaguar Registers */
-typedef struct
-{
+typedef struct {
 	/* core registers */
-	UINT32		r[32];
-	UINT32		a[32];
-	UINT32 *	b0;
-	UINT32 *	b1;
+	UINT32 r[32];
+	UINT32 a[32];
+	UINT32* b0;
+	UINT32* b1;
 
 	/* control registers */
-	UINT32		ctrl[G_CTRLMAX];
-	UINT32		ppc;
-	UINT64		accum;
+	UINT32 ctrl[G_CTRLMAX];
+	UINT32 ppc;
+	UINT64 accum;
 
 	/* internal stuff */
-	int			isdsp;
-	int			op;
-	int			interrupt_cycles;
-	void 		(**table)(void);
-	int 		(*irq_callback)(int irqline);
-	void		(*cpu_interrupt)(void);
+	int isdsp;
+	int op;
+	int interrupt_cycles;
+	void(**table)(void);
+	int (*irq_callback)(int irqline);
+	void (*cpu_interrupt)(void);
 } jaguar_regs;
 
-
-
-static int	jaguar_icount;
+static int jaguar_icount;
 static int bankswitch_icount;
 
-
-
-static jaguar_regs	jaguar;
-static UINT16 *		mirror_table;
-static UINT8 *		condition_table;
-static int			executing_cpu = -1;
+static jaguar_regs jaguar;
+static UINT16* mirror_table;
+static UINT8* condition_table;
+static int executing_cpu = -1;
 
 static const UINT32 convert_zero[32] =
-{ 32,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31 };
-
-
+{ 32, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31 };
 
 static void abs_rn(void);
 static void add_rn_rn(void);
 static void addc_rn_rn(void);
 static void addq_n_rn(void);
-static void addqmod_n_rn(void);	/* DSP only */
+static void addqmod_n_rn(void); /* DSP only */
 static void addqt_n_rn(void);
 static void and_rn_rn(void);
 static void bclr_n_rn(void);
@@ -127,8 +115,8 @@ static void load_r14rn_rn(void);
 static void load_r15rn_rn(void);
 static void loadb_rn_rn(void);
 static void loadw_rn_rn(void);
-static void loadp_rn_rn(void);	/* GPU only */
-static void mirror_rn(void);	/* DSP only */
+static void loadp_rn_rn(void); /* GPU only */
+static void mirror_rn(void);   /* DSP only */
 static void mmult_rn_rn(void);
 static void move_rn_rn(void);
 static void move_pc_rn(void);
@@ -143,15 +131,15 @@ static void nop(void);
 static void normi_rn_rn(void);
 static void not_rn(void);
 static void or_rn_rn(void);
-static void pack_rn(void);		/* GPU only */
+static void pack_rn(void); /* GPU only */
 static void resmac_rn(void);
 static void ror_rn_rn(void);
 static void rorq_n_rn(void);
-static void sat8_rn(void);		/* GPU only */
-static void sat16_rn(void);		/* GPU only */
-static void sat16s_rn(void);		/* DSP only */
-static void sat24_rn(void);			/* GPU only */
-static void sat32s_rn(void);		/* DSP only */
+static void sat8_rn(void);   /* GPU only */
+static void sat16_rn(void);  /* GPU only */
+static void sat16s_rn(void); /* DSP only */
+static void sat24_rn(void);  /* GPU only */
+static void sat32s_rn(void); /* DSP only */
 static void sh_rn_rn(void);
 static void sha_rn_rn(void);
 static void sharq_n_rn(void);
@@ -164,59 +152,55 @@ static void store_rn_r14rn(void);
 static void store_rn_r15rn(void);
 static void storeb_rn_rn(void);
 static void storew_rn_rn(void);
-static void storep_rn_rn(void);	/* GPU only */
+static void storep_rn_rn(void); /* GPU only */
 static void sub_rn_rn(void);
 static void subc_rn_rn(void);
 static void subq_n_rn(void);
-static void subqmod_n_rn(void);	/* DSP only */
+static void subqmod_n_rn(void); /* DSP only */
 static void subqt_n_rn(void);
 static void xor_rn_rn(void);
 
 static void (*gpu_op_table[64])(void) =
 {
-	/* 00-03 */	add_rn_rn,		addc_rn_rn,		addq_n_rn,		addqt_n_rn,
-	/* 04-07 */	sub_rn_rn,		subc_rn_rn,		subq_n_rn,		subqt_n_rn,
-	/* 08-11 */	neg_rn,			and_rn_rn,		or_rn_rn,		xor_rn_rn,
-	/* 12-15 */	not_rn,			btst_n_rn,		bset_n_rn,		bclr_n_rn,
-	/* 16-19 */	mult_rn_rn,		imult_rn_rn,	imultn_rn_rn,	resmac_rn,
-	/* 20-23 */	imacn_rn_rn,	div_rn_rn,		abs_rn,			sh_rn_rn,
-	/* 24-27 */	shlq_n_rn,		shrq_n_rn,		sha_rn_rn,		sharq_n_rn,
-	/* 28-31 */	ror_rn_rn,		rorq_n_rn,		cmp_rn_rn,		cmpq_n_rn,
-	/* 32-35 */	sat8_rn,		sat16_rn,		move_rn_rn,		moveq_n_rn,
-	/* 36-39 */	moveta_rn_rn,	movefa_rn_rn,	movei_n_rn,		loadb_rn_rn,
-	/* 40-43 */	loadw_rn_rn,	load_rn_rn,		loadp_rn_rn,	load_r14n_rn,
-	/* 44-47 */	load_r15n_rn,	storeb_rn_rn,	storew_rn_rn,	store_rn_rn,
-	/* 48-51 */	storep_rn_rn,	store_rn_r14n,	store_rn_r15n,	move_pc_rn,
-	/* 52-55 */	jump_cc_rn,		jr_cc_n,		mmult_rn_rn,	mtoi_rn_rn,
-	/* 56-59 */	normi_rn_rn,	nop,			load_r14rn_rn,	load_r15rn_rn,
-	/* 60-63 */	store_rn_r14rn,	store_rn_r15rn,	sat24_rn,		pack_rn
+	/* 00-03 */     add_rn_rn, addc_rn_rn, addq_n_rn, addqt_n_rn,
+	/* 04-07 */     sub_rn_rn, subc_rn_rn, subq_n_rn, subqt_n_rn,
+	/* 08-11 */     neg_rn, and_rn_rn, or_rn_rn, xor_rn_rn,
+	/* 12-15 */     not_rn, btst_n_rn, bset_n_rn, bclr_n_rn,
+	/* 16-19 */     mult_rn_rn, imult_rn_rn, imultn_rn_rn, resmac_rn,
+	/* 20-23 */     imacn_rn_rn, div_rn_rn, abs_rn, sh_rn_rn,
+	/* 24-27 */     shlq_n_rn, shrq_n_rn, sha_rn_rn, sharq_n_rn,
+	/* 28-31 */     ror_rn_rn, rorq_n_rn, cmp_rn_rn, cmpq_n_rn,
+	/* 32-35 */     sat8_rn, sat16_rn, move_rn_rn, moveq_n_rn,
+	/* 36-39 */     moveta_rn_rn, movefa_rn_rn, movei_n_rn, loadb_rn_rn,
+	/* 40-43 */     loadw_rn_rn, load_rn_rn, loadp_rn_rn, load_r14n_rn,
+	/* 44-47 */     load_r15n_rn, storeb_rn_rn, storew_rn_rn, store_rn_rn,
+	/* 48-51 */     storep_rn_rn, store_rn_r14n, store_rn_r15n, move_pc_rn,
+	/* 52-55 */     jump_cc_rn, jr_cc_n, mmult_rn_rn, mtoi_rn_rn,
+	/* 56-59 */     normi_rn_rn, nop, load_r14rn_rn, load_r15rn_rn,
+	/* 60-63 */     store_rn_r14rn, store_rn_r15rn, sat24_rn, pack_rn
 };
 
 static void (*dsp_op_table[64])(void) =
 {
-	/* 00-03 */	add_rn_rn,		addc_rn_rn,		addq_n_rn,		addqt_n_rn,
-	/* 04-07 */	sub_rn_rn,		subc_rn_rn,		subq_n_rn,		subqt_n_rn,
-	/* 08-11 */	neg_rn,			and_rn_rn,		or_rn_rn,		xor_rn_rn,
-	/* 12-15 */	not_rn,			btst_n_rn,		bset_n_rn,		bclr_n_rn,
-	/* 16-19 */	mult_rn_rn,		imult_rn_rn,	imultn_rn_rn,	resmac_rn,
-	/* 20-23 */	imacn_rn_rn,	div_rn_rn,		abs_rn,			sh_rn_rn,
-	/* 24-27 */	shlq_n_rn,		shrq_n_rn,		sha_rn_rn,		sharq_n_rn,
-	/* 28-31 */	ror_rn_rn,		rorq_n_rn,		cmp_rn_rn,		cmpq_n_rn,
-	/* 32-35 */	subqmod_n_rn,	sat16s_rn,		move_rn_rn,		moveq_n_rn,
-	/* 36-39 */	moveta_rn_rn,	movefa_rn_rn,	movei_n_rn,		loadb_rn_rn,
-	/* 40-43 */	loadw_rn_rn,	load_rn_rn,		sat32s_rn,		load_r14n_rn,
-	/* 44-47 */	load_r15n_rn,	storeb_rn_rn,	storew_rn_rn,	store_rn_rn,
-	/* 48-51 */	mirror_rn,		store_rn_r14n,	store_rn_r15n,	move_pc_rn,
-	/* 52-55 */	jump_cc_rn,		jr_cc_n,		mmult_rn_rn,	mtoi_rn_rn,
-	/* 56-59 */	normi_rn_rn,	nop,			load_r14rn_rn,	load_r15rn_rn,
-	/* 60-63 */	store_rn_r14rn,	store_rn_r15rn,	illegal,		addqmod_n_rn
+	/* 00-03 */     add_rn_rn, addc_rn_rn, addq_n_rn, addqt_n_rn,
+	/* 04-07 */     sub_rn_rn, subc_rn_rn, subq_n_rn, subqt_n_rn,
+	/* 08-11 */     neg_rn, and_rn_rn, or_rn_rn, xor_rn_rn,
+	/* 12-15 */     not_rn, btst_n_rn, bset_n_rn, bclr_n_rn,
+	/* 16-19 */     mult_rn_rn, imult_rn_rn, imultn_rn_rn, resmac_rn,
+	/* 20-23 */     imacn_rn_rn, div_rn_rn, abs_rn, sh_rn_rn,
+	/* 24-27 */     shlq_n_rn, shrq_n_rn, sha_rn_rn, sharq_n_rn,
+	/* 28-31 */     ror_rn_rn, rorq_n_rn, cmp_rn_rn, cmpq_n_rn,
+	/* 32-35 */     subqmod_n_rn, sat16s_rn, move_rn_rn, moveq_n_rn,
+	/* 36-39 */     moveta_rn_rn, movefa_rn_rn, movei_n_rn, loadb_rn_rn,
+	/* 40-43 */     loadw_rn_rn, load_rn_rn, sat32s_rn, load_r14n_rn,
+	/* 44-47 */     load_r15n_rn, storeb_rn_rn, storew_rn_rn, store_rn_rn,
+	/* 48-51 */     mirror_rn, store_rn_r14n, store_rn_r15n, move_pc_rn,
+	/* 52-55 */     jump_cc_rn, jr_cc_n, mmult_rn_rn, mtoi_rn_rn,
+	/* 56-59 */     normi_rn_rn, nop, load_r14rn_rn, load_r15rn_rn,
+	/* 60-63 */     store_rn_r14rn, store_rn_r15rn, illegal, addqmod_n_rn
 };
 
-
-
-#define ROPCODE(pc)		(cpu_readop16(WORD_XOR_BE((UINT32)(pc))))
-
-
+#define ROPCODE(pc) (cpu_readop16(WORD_XOR_BE((UINT32)(pc))))
 
 INLINE void update_register_banks(void)
 {
@@ -228,8 +212,7 @@ INLINE void update_register_banks(void)
 	if (jaguar.FLAGS & IFLAG) bank = 0;
 
 	/* do we need to swap? */
-	if ((!bank && jaguar.b0 != jaguar.r) || (bank && jaguar.b1 != jaguar.r))
-	{
+	if ((!bank && jaguar.b0 != jaguar.r) || (bank && jaguar.b1 != jaguar.r)) {
 		/* remember the icount of the instruction after we swap */
 		bankswitch_icount = jaguar_icount - 1;
 
@@ -238,20 +221,15 @@ INLINE void update_register_banks(void)
 			temp = jaguar.r[i], jaguar.r[i] = jaguar.a[i], jaguar.a[i] = temp;
 
 		/* swap the bank pointers */
-		if (!bank)
-		{
+		if (!bank) {
 			jaguar.b0 = jaguar.r;
 			jaguar.b1 = jaguar.a;
-		}
-		else
-		{
+		} else {
 			jaguar.b0 = jaguar.a;
 			jaguar.b1 = jaguar.r;
 		}
 	}
 }
-
-
 
 static void check_irqs(void)
 {
@@ -296,38 +274,32 @@ static void check_irqs(void)
 	change_pc(jaguar.PC);
 }
 
-
 static void set_irq_line(int irqline, int state)
 {
 	int mask = (irqline < 5) ? (0x40 << irqline) : 0x10000;
 	jaguar.ctrl[G_CTRL] &= ~mask;
-	if (state != CLEAR_LINE)
-	{
+	if (state != CLEAR_LINE) {
 		jaguar.ctrl[G_CTRL] |= mask;
 		check_irqs();
 	}
 }
 
-
-
-static void jaguar_get_context(void *dst)
+static void jaguar_get_context(void* dst)
 {
 	/* copy the context */
 	if (dst)
-		*(jaguar_regs *)dst = jaguar;
+		*(jaguar_regs*)dst = jaguar;
 }
 
-
-static void jaguar_set_context(void *src)
+static void jaguar_set_context(void* src)
 {
 	/* copy the context */
 	if (src)
-		jaguar = *(jaguar_regs *)src;
+		jaguar = *(jaguar_regs*)src;
 
 	/* check for IRQs */
 	check_irqs();
 }
-
 
 static void init_tables(void)
 {
@@ -341,13 +313,13 @@ static void init_tables(void)
 	if (mirror_table)
 		for (i = 0; i < 65536; i++)
 			mirror_table[i] = ((i >> 15) & 0x0001) | ((i >> 13) & 0x0002) |
-			                  ((i >> 11) & 0x0004) | ((i >> 9)  & 0x0008) |
-			                  ((i >> 7)  & 0x0010) | ((i >> 5)  & 0x0020) |
-			                  ((i >> 3)  & 0x0040) | ((i >> 1)  & 0x0080) |
-			                  ((i << 1)  & 0x0100) | ((i << 3)  & 0x0200) |
-			                  ((i << 5)  & 0x0400) | ((i << 7)  & 0x0800) |
-			                  ((i << 9)  & 0x1000) | ((i << 11) & 0x2000) |
-			                  ((i << 13) & 0x4000) | ((i << 15) & 0x8000);
+				((i >> 11) & 0x0004) | ((i >> 9) & 0x0008) |
+				((i >> 7) & 0x0010) | ((i >> 5) & 0x0020) |
+				((i >> 3) & 0x0040) | ((i >> 1) & 0x0080) |
+				((i << 1) & 0x0100) | ((i << 3) & 0x0200) |
+				((i << 5) & 0x0400) | ((i << 7) & 0x0800) |
+				((i << 9) & 0x1000) | ((i << 11) & 0x2000) |
+				((i << 13) & 0x4000) | ((i << 15) & 0x8000);
 
 	/* allocate the condition table */
 	if (!condition_table)
@@ -356,8 +328,7 @@ static void init_tables(void)
 	/* fill in the condition table */
 	if (condition_table)
 		for (i = 0; i < 8; i++)
-			for (j = 0; j < 32; j++)
-			{
+			for (j = 0; j < 32; j++) {
 				int result = 1;
 				if (j & 1)
 					if (i & ZFLAG) result = 0;
@@ -371,7 +342,7 @@ static void init_tables(void)
 			}
 }
 
-static void jaguar_state_register(int index, const char *type)
+static void jaguar_state_register(int index, const char* type)
 {
 	state_save_register_item_array(type, index, jaguar.r);
 	state_save_register_item_array(type, index, jaguar.a);
@@ -381,9 +352,9 @@ static void jaguar_state_register(int index, const char *type)
 	state_save_register_func_postload(check_irqs);
 }
 
-static void jaguargpu_init(int index, int clock, const void *_config, int (*irqcallback)(int))
+static void jaguargpu_init(int index, int clock, const void* _config, int (*irqcallback)(int))
 {
-	const struct jaguar_config *config = _config;
+	const struct jaguar_config* config = _config;
 
 	memset(&jaguar, 0, sizeof(jaguar));
 
@@ -394,9 +365,9 @@ static void jaguargpu_init(int index, int clock, const void *_config, int (*irqc
 		jaguar.cpu_interrupt = config->cpu_int_callback;
 }
 
-static void jaguardsp_init(int index, int clock, const void *_config, int (*irqcallback)(int))
+static void jaguardsp_init(int index, int clock, const void* _config, int (*irqcallback)(int))
 {
-	const struct jaguar_config *config = _config;
+	const struct jaguar_config* config = _config;
 
 	memset(&jaguar, 0, sizeof(jaguar));
 
@@ -442,13 +413,10 @@ static void jaguar_exit(void)
 	condition_table = NULL;
 }
 
-
-
 static int jaguargpu_execute(int cycles)
 {
 	/* if we're halted, we shouldn't be here */
-	if (!(jaguar.ctrl[G_CTRL] & 1))
-	{
+	if (!(jaguar.ctrl[G_CTRL] & 1)) {
 		cpunum_set_input_line(cpu_getactivecpu(), INPUT_LINE_HALT, ASSERT_LINE);
 		return cycles;
 	}
@@ -464,8 +432,7 @@ static int jaguargpu_execute(int cycles)
 	executing_cpu = cpu_getactivecpu();
 
 	/* core execution loop */
-	do
-	{
+	do{
 		/* debugging */
 		jaguar.ppc = jaguar.PC;
 		CALL_MAME_DEBUG;
@@ -492,8 +459,7 @@ static int jaguargpu_execute(int cycles)
 static int jaguardsp_execute(int cycles)
 {
 	/* if we're halted, we shouldn't be here */
-	if (!(jaguar.ctrl[G_CTRL] & 1))
-	{
+	if (!(jaguar.ctrl[G_CTRL] & 1)) {
 		cpunum_set_input_line(cpu_getactivecpu(), INPUT_LINE_HALT, ASSERT_LINE);
 		return cycles;
 	}
@@ -509,8 +475,7 @@ static int jaguardsp_execute(int cycles)
 	executing_cpu = cpu_getactivecpu();
 
 	/* core execution loop */
-	do
-	{
+	do{
 		/* debugging */
 		jaguar.ppc = jaguar.PC;
 		CALL_MAME_DEBUG;
@@ -534,71 +499,64 @@ static int jaguardsp_execute(int cycles)
 	return cycles - jaguar_icount;
 }
 
-
-
 static UINT8 jaguar_reg_layout[] =
 {
-	JAGUAR_PC,		JAGUAR_FLAGS,	-1,
-	JAGUAR_R0,	 	JAGUAR_R16,		-1,
-	JAGUAR_R1, 		JAGUAR_R17,		-1,
-	JAGUAR_R2, 		JAGUAR_R18,		-1,
-	JAGUAR_R3, 		JAGUAR_R19,		-1,
-	JAGUAR_R4, 		JAGUAR_R20,		-1,
-	JAGUAR_R5, 		JAGUAR_R21,		-1,
-	JAGUAR_R6, 		JAGUAR_R22,		-1,
-	JAGUAR_R7, 		JAGUAR_R23,		-1,
-	JAGUAR_R8,		JAGUAR_R24,		-1,
-	JAGUAR_R9,		JAGUAR_R25,		-1,
-	JAGUAR_R10,		JAGUAR_R26,		-1,
-	JAGUAR_R11,		JAGUAR_R27,		-1,
-	JAGUAR_R12,		JAGUAR_R28,		-1,
-	JAGUAR_R13,		JAGUAR_R29,		-1,
-	JAGUAR_R14,		JAGUAR_R30,		-1,
-	JAGUAR_R15,		JAGUAR_R31,		0
+	JAGUAR_PC, JAGUAR_FLAGS, -1,
+	JAGUAR_R0, JAGUAR_R16, -1,
+	JAGUAR_R1, JAGUAR_R17, -1,
+	JAGUAR_R2, JAGUAR_R18, -1,
+	JAGUAR_R3, JAGUAR_R19, -1,
+	JAGUAR_R4, JAGUAR_R20, -1,
+	JAGUAR_R5, JAGUAR_R21, -1,
+	JAGUAR_R6, JAGUAR_R22, -1,
+	JAGUAR_R7, JAGUAR_R23, -1,
+	JAGUAR_R8, JAGUAR_R24, -1,
+	JAGUAR_R9, JAGUAR_R25, -1,
+	JAGUAR_R10, JAGUAR_R26, -1,
+	JAGUAR_R11, JAGUAR_R27, -1,
+	JAGUAR_R12, JAGUAR_R28, -1,
+	JAGUAR_R13, JAGUAR_R29, -1,
+	JAGUAR_R14, JAGUAR_R30, -1,
+	JAGUAR_R15, JAGUAR_R31, 0
 };
 
 static UINT8 jaguar_win_layout[] =
 {
-	 0, 0,30,20,	/* register window (top rows) */
-	31, 0,48,14,	/* disassembler window (left colums) */
-	 0,21,30, 1,	/* memory #1 window (right, upper middle) */
-	31,15,48, 7,	/* memory #2 window (right, lower middle) */
-	 0,23,80, 1,	/* command line window (bottom rows) */
+	0, 0, 30, 20,  /* register window (top rows) */
+	31, 0, 48, 14, /* disassembler window (left colums) */
+	0, 21, 30, 1,  /* memory #1 window (right, upper middle) */
+	31, 15, 48, 7, /* memory #2 window (right, lower middle) */
+	0, 23, 80, 1,  /* command line window (bottom rows) */
 };
 
-
-
-static offs_t jaguargpu_dasm(char *buffer, offs_t pc)
+static offs_t jaguargpu_dasm(char* buffer, offs_t pc)
 {
 #ifdef MAME_DEBUG
-	extern unsigned dasmjag(int, char *, unsigned);
-    return dasmjag(JAGUAR_VARIANT_GPU, buffer, pc);
+	extern unsigned dasmjag(int, char*, unsigned);
+	return dasmjag(JAGUAR_VARIANT_GPU, buffer, pc);
 #else
 	sprintf(buffer, "$%04X", ROPCODE(pc));
 	return 2;
 #endif
 }
 
-static offs_t jaguardsp_dasm(char *buffer, offs_t pc)
+static offs_t jaguardsp_dasm(char* buffer, offs_t pc)
 {
 #ifdef MAME_DEBUG
-	extern unsigned dasmjag(int, char *, unsigned);
-    return dasmjag(JAGUAR_VARIANT_DSP, buffer, pc);
+	extern unsigned dasmjag(int, char*, unsigned);
+	return dasmjag(JAGUAR_VARIANT_DSP, buffer, pc);
 #else
 	sprintf(buffer, "$%04X", ROPCODE(pc));
 	return 2;
 #endif
 }
-
-
 
 void abs_rn(void)
 {
 	int dreg = jaguar.op & 31;
 	UINT32 res = jaguar.r[dreg];
 	CLR_ZNC;
-	if (res & 0x80000000)
-	{
+	if (res & 0x80000000) {
 		jaguar.r[dreg] = res = -res;
 		jaguar.FLAGS |= CFLAG;
 	}
@@ -612,7 +570,7 @@ void add_rn_rn(void)
 	UINT32 r2 = jaguar.r[dreg];
 	UINT32 res = r2 + r1;
 	jaguar.r[dreg] = res;
-	CLR_ZNC; SET_ZNC_ADD(r2,r1,res);
+	CLR_ZNC; SET_ZNC_ADD(r2, r1, res);
 }
 
 void addc_rn_rn(void)
@@ -622,7 +580,7 @@ void addc_rn_rn(void)
 	UINT32 r2 = jaguar.r[dreg];
 	UINT32 res = r2 + r1 + ((jaguar.FLAGS >> 1) & 1);
 	jaguar.r[dreg] = res;
-	CLR_ZNC; SET_ZNC_ADD(r2,r1,res);
+	CLR_ZNC; SET_ZNC_ADD(r2, r1, res);
 }
 
 void addq_n_rn(void)
@@ -632,10 +590,10 @@ void addq_n_rn(void)
 	UINT32 r2 = jaguar.r[dreg];
 	UINT32 res = r2 + r1;
 	jaguar.r[dreg] = res;
-	CLR_ZNC; SET_ZNC_ADD(r2,r1,res);
+	CLR_ZNC; SET_ZNC_ADD(r2, r1, res);
 }
 
-void addqmod_n_rn(void)	/* DSP only */
+void addqmod_n_rn(void) /* DSP only */
 {
 	int dreg = jaguar.op & 31;
 	UINT32 r1 = convert_zero[(jaguar.op >> 5) & 31];
@@ -643,7 +601,7 @@ void addqmod_n_rn(void)	/* DSP only */
 	UINT32 res = r2 + r1;
 	res = (res & ~jaguar.ctrl[D_MOD]) | (r2 & ~jaguar.ctrl[D_MOD]);
 	jaguar.r[dreg] = res;
-	CLR_ZNC; SET_ZNC_ADD(r2,r1,res);
+	CLR_ZNC; SET_ZNC_ADD(r2, r1, res);
 }
 
 void addqt_n_rn(void)
@@ -697,7 +655,7 @@ void cmp_rn_rn(void)
 	UINT32 r1 = jaguar.r[(jaguar.op >> 5) & 31];
 	UINT32 r2 = jaguar.r[jaguar.op & 31];
 	UINT32 res = r2 - r1;
-	CLR_ZNC; SET_ZNC_SUB(r2,r1,res);
+	CLR_ZNC; SET_ZNC_SUB(r2, r1, res);
 }
 
 void cmpq_n_rn(void)
@@ -705,7 +663,7 @@ void cmpq_n_rn(void)
 	UINT32 r1 = (INT8)(jaguar.op >> 2) >> 3;
 	UINT32 r2 = jaguar.r[jaguar.op & 31];
 	UINT32 res = r2 - r1;
-	CLR_ZNC; SET_ZNC_SUB(r2,r1,res);
+	CLR_ZNC; SET_ZNC_SUB(r2, r1, res);
 }
 
 void div_rn_rn(void)
@@ -713,20 +671,15 @@ void div_rn_rn(void)
 	int dreg = jaguar.op & 31;
 	UINT32 r1 = jaguar.r[(jaguar.op >> 5) & 31];
 	UINT32 r2 = jaguar.r[dreg];
-	if (r1)
-	{
-		if (jaguar.ctrl[D_DIVCTRL] & 1)
-		{
+	if (r1) {
+		if (jaguar.ctrl[D_DIVCTRL] & 1) {
 			jaguar.r[dreg] = ((UINT64)r2 << 16) / r1;
 			jaguar.ctrl[D_REMAINDER] = ((UINT64)r2 << 16) % r1;
-		}
-		else
-		{
+		} else {
 			jaguar.r[dreg] = r2 / r1;
 			jaguar.ctrl[D_REMAINDER] = r2 % r1;
 		}
-	}
-	else
+	} else
 		jaguar.r[dreg] = 0xffffffff;
 }
 
@@ -762,16 +715,14 @@ void imultn_rn_rn(void)
 	CLR_ZN; SET_ZN(res);
 
 	jaguar.op = ROPCODE(jaguar.PC);
-	while ((jaguar.op >> 10) == 20)
-	{
+	while ((jaguar.op >> 10) == 20) {
 		r1 = jaguar.r[(jaguar.op >> 5) & 31];
 		r2 = jaguar.r[jaguar.op & 31];
 		jaguar.accum += (INT64)((INT16)r1 * (INT16)r2);
 		jaguar.PC += 2;
 		jaguar.op = ROPCODE(jaguar.PC);
 	}
-	if ((jaguar.op >> 10) == 19)
-	{
+	if ((jaguar.op >> 10) == 19) {
 		jaguar.PC += 2;
 		jaguar.r[jaguar.op & 31] = (UINT32)jaguar.accum;
 	}
@@ -779,8 +730,7 @@ void imultn_rn_rn(void)
 
 void jr_cc_n(void)
 {
-	if (CONDITION(jaguar.op & 31))
-	{
+	if (CONDITION(jaguar.op & 31)) {
 		INT32 r1 = (INT8)((jaguar.op >> 2) & 0xf8) >> 2;
 		UINT32 newpc = jaguar.PC + r1;
 		CALL_MAME_DEBUG;
@@ -788,14 +738,13 @@ void jr_cc_n(void)
 		jaguar.PC = newpc;
 		(*jaguar.table[jaguar.op >> 10])();
 
-		jaguar_icount -= 3;	/* 3 wait states guaranteed */
+		jaguar_icount -= 3; /* 3 wait states guaranteed */
 	}
 }
 
 void jump_cc_rn(void)
 {
-	if (CONDITION(jaguar.op & 31))
-	{
+	if (CONDITION(jaguar.op & 31)) {
 		UINT8 reg = (jaguar.op >> 5) & 31;
 
 		/* special kludge for risky code in the cojag DSP interrupt handlers */
@@ -805,7 +754,7 @@ void jump_cc_rn(void)
 		jaguar.PC = newpc;
 		(*jaguar.table[jaguar.op >> 10])();
 
-		jaguar_icount -= 3;	/* 3 wait states guaranteed */
+		jaguar_icount -= 3; /* 3 wait states guaranteed */
 	}
 }
 
@@ -851,14 +800,14 @@ void loadw_rn_rn(void)
 	jaguar.r[jaguar.op & 31] = READWORD(r1);
 }
 
-void loadp_rn_rn(void)	/* GPU only */
+void loadp_rn_rn(void) /* GPU only */
 {
 	UINT32 r1 = jaguar.r[(jaguar.op >> 5) & 31];
 	jaguar.ctrl[G_HIDATA] = READWORD(r1);
-	jaguar.r[jaguar.op & 31] = READWORD(r1+4);
+	jaguar.r[jaguar.op & 31] = READWORD(r1 + 4);
 }
 
-void mirror_rn(void)	/* DSP only */
+void mirror_rn(void) /* DSP only */
 {
 	int dreg = jaguar.op & 31;
 	UINT32 r1 = jaguar.r[dreg];
@@ -876,19 +825,14 @@ void mmult_rn_rn(void)
 	INT64 accum = 0;
 	UINT32 res;
 
-	if (!(jaguar.ctrl[G_MTXC] & 0x10))
-	{
-		for (i = 0; i < count; i++)
-		{
-			accum += (INT16)(jaguar.b1[sreg + i/2] >> (16 * ((i & 1) ^ 1))) * (INT16)READWORD(addr);
+	if (!(jaguar.ctrl[G_MTXC] & 0x10)) {
+		for (i = 0; i < count; i++) {
+			accum += (INT16)(jaguar.b1[sreg + i / 2] >> (16 * ((i & 1) ^ 1))) * (INT16)READWORD(addr);
 			addr += 2;
 		}
-	}
-	else
-	{
-		for (i = 0; i < count; i++)
-		{
-			accum += (INT16)(jaguar.b1[sreg + i/2] >> (16 * ((i & 1) ^ 1))) * (INT16)READWORD(addr);
+	} else {
+		for (i = 0; i < count; i++) {
+			accum += (INT16)(jaguar.b1[sreg + i / 2] >> (16 * ((i & 1) ^ 1))) * (INT16)READWORD(addr);
 			addr += 2 * count;
 		}
 	}
@@ -950,7 +894,7 @@ void neg_rn(void)
 	UINT32 r2 = jaguar.r[dreg];
 	UINT32 res = -r2;
 	jaguar.r[dreg] = res;
-	CLR_ZNC; SET_ZNC_SUB(0,r2,res);
+	CLR_ZNC; SET_ZNC_SUB(0, r2, res);
 }
 
 void nop(void)
@@ -961,15 +905,12 @@ void normi_rn_rn(void)
 {
 	UINT32 r1 = jaguar.r[(jaguar.op >> 5) & 31];
 	UINT32 res = 0;
-	if (r1 != 0)
-	{
-		while ((r1 & 0xffc00000) == 0)
-		{
+	if (r1 != 0) {
+		while ((r1 & 0xffc00000) == 0) {
 			r1 <<= 1;
 			res--;
 		}
-		while ((r1 & 0xff800000) != 0)
-		{
+		while ((r1 & 0xff800000) != 0) {
 			r1 >>= 1;
 			res++;
 		}
@@ -996,15 +937,15 @@ void or_rn_rn(void)
 	CLR_ZN; SET_ZN(res);
 }
 
-void pack_rn(void)		/* GPU only */
+void pack_rn(void) /* GPU only */
 {
 	int dreg = jaguar.op & 31;
 	UINT32 r1 = jaguar.r[(jaguar.op >> 5) & 31];
 	UINT32 r2 = jaguar.r[dreg];
 	UINT32 res;
-	if (r1 == 0)	/* PACK */
+	if (r1 == 0) /* PACK */
 		res = ((r2 >> 10) & 0xf000) | ((r2 >> 5) & 0x0f00) | (r2 & 0xff);
-	else			/* UNPACK */
+	else /* UNPACK */
 		res = ((r2 & 0xf000) << 10) | ((r2 & 0x0f00) << 5) | (r2 & 0xff);
 	jaguar.r[dreg] = res;
 	CLR_ZN; SET_ZN(res);
@@ -1035,7 +976,7 @@ void rorq_n_rn(void)
 	CLR_ZNC; SET_ZN(res); jaguar.FLAGS |= (r2 >> 30) & 2;
 }
 
-void sat8_rn(void)		/* GPU only */
+void sat8_rn(void) /* GPU only */
 {
 	int dreg = jaguar.op & 31;
 	INT32 r2 = jaguar.r[dreg];
@@ -1044,7 +985,7 @@ void sat8_rn(void)		/* GPU only */
 	CLR_ZN; SET_ZN(res);
 }
 
-void sat16_rn(void)		/* GPU only */
+void sat16_rn(void) /* GPU only */
 {
 	int dreg = jaguar.op & 31;
 	INT32 r2 = jaguar.r[dreg];
@@ -1053,7 +994,7 @@ void sat16_rn(void)		/* GPU only */
 	CLR_ZN; SET_ZN(res);
 }
 
-void sat16s_rn(void)		/* DSP only */
+void sat16s_rn(void) /* DSP only */
 {
 	int dreg = jaguar.op & 31;
 	INT32 r2 = jaguar.r[dreg];
@@ -1062,7 +1003,7 @@ void sat16s_rn(void)		/* DSP only */
 	CLR_ZN; SET_ZN(res);
 }
 
-void sat24_rn(void)			/* GPU only */
+void sat24_rn(void) /* GPU only */
 {
 	int dreg = jaguar.op & 31;
 	INT32 r2 = jaguar.r[dreg];
@@ -1071,7 +1012,7 @@ void sat24_rn(void)			/* GPU only */
 	CLR_ZN; SET_ZN(res);
 }
 
-void sat32s_rn(void)		/* DSP only */
+void sat32s_rn(void) /* DSP only */
 {
 	int dreg = jaguar.op & 31;
 	INT32 r2 = (UINT32)jaguar.r[dreg];
@@ -1089,13 +1030,10 @@ void sh_rn_rn(void)
 	UINT32 res;
 
 	CLR_ZNC;
-	if (r1 < 0)
-	{
+	if (r1 < 0) {
 		res = (r1 <= -32) ? 0 : (r2 << -r1);
 		jaguar.FLAGS |= (r2 >> 30) & 2;
-	}
-	else
-	{
+	} else {
 		res = (r1 >= 32) ? 0 : (r2 >> r1);
 		jaguar.FLAGS |= (r2 << 1) & 2;
 	}
@@ -1111,13 +1049,10 @@ void sha_rn_rn(void)
 	UINT32 res;
 
 	CLR_ZNC;
-	if (r1 < 0)
-	{
+	if (r1 < 0) {
 		res = (r1 <= -32) ? 0 : (r2 << -r1);
 		jaguar.FLAGS |= (r2 >> 30) & 2;
-	}
-	else
-	{
+	} else {
 		res = (r1 >= 32) ? ((INT32)r2 >> 31) : ((INT32)r2 >> r1);
 		jaguar.FLAGS |= (r2 << 1) & 2;
 	}
@@ -1197,11 +1132,11 @@ void storew_rn_rn(void)
 	WRITEWORD(r1, jaguar.r[jaguar.op & 31]);
 }
 
-void storep_rn_rn(void)	/* GPU only */
+void storep_rn_rn(void) /* GPU only */
 {
 	UINT32 r1 = jaguar.r[(jaguar.op >> 5) & 31];
 	WRITELONG(r1, jaguar.ctrl[G_HIDATA]);
-	WRITELONG(r1+4, jaguar.r[jaguar.op & 31]);
+	WRITELONG(r1 + 4, jaguar.r[jaguar.op & 31]);
 }
 
 void sub_rn_rn(void)
@@ -1211,7 +1146,7 @@ void sub_rn_rn(void)
 	UINT32 r2 = jaguar.r[dreg];
 	UINT32 res = r2 - r1;
 	jaguar.r[dreg] = res;
-	CLR_ZNC; SET_ZNC_SUB(r2,r1,res);
+	CLR_ZNC; SET_ZNC_SUB(r2, r1, res);
 }
 
 void subc_rn_rn(void)
@@ -1221,7 +1156,7 @@ void subc_rn_rn(void)
 	UINT32 r2 = jaguar.r[dreg];
 	UINT32 res = r2 - r1 - ((jaguar.FLAGS >> 1) & 1);
 	jaguar.r[dreg] = res;
-	CLR_ZNC; SET_ZNC_SUB(r2,r1,res);
+	CLR_ZNC; SET_ZNC_SUB(r2, r1, res);
 }
 
 void subq_n_rn(void)
@@ -1231,10 +1166,10 @@ void subq_n_rn(void)
 	UINT32 r2 = jaguar.r[dreg];
 	UINT32 res = r2 - r1;
 	jaguar.r[dreg] = res;
-	CLR_ZNC; SET_ZNC_SUB(r2,r1,res);
+	CLR_ZNC; SET_ZNC_SUB(r2, r1, res);
 }
 
-void subqmod_n_rn(void)	/* DSP only */
+void subqmod_n_rn(void) /* DSP only */
 {
 	int dreg = jaguar.op & 31;
 	UINT32 r1 = convert_zero[(jaguar.op >> 5) & 31];
@@ -1242,7 +1177,7 @@ void subqmod_n_rn(void)	/* DSP only */
 	UINT32 res = r2 - r1;
 	res = (res & ~jaguar.ctrl[D_MOD]) | (r2 & ~jaguar.ctrl[D_MOD]);
 	jaguar.r[dreg] = res;
-	CLR_ZNC; SET_ZNC_SUB(r2,r1,res);
+	CLR_ZNC; SET_ZNC_SUB(r2, r1, res);
 }
 
 void subqt_n_rn(void)
@@ -1264,8 +1199,6 @@ void xor_rn_rn(void)
 	CLR_ZN; SET_ZN(res);
 }
 
-
-
 UINT32 jaguargpu_ctrl_r(int cpunum, offs_t offset)
 {
 	UINT32 result;
@@ -1282,10 +1215,9 @@ UINT32 jaguargpu_ctrl_r(int cpunum, offs_t offset)
 	return result;
 }
 
-
 void jaguargpu_ctrl_w(int cpunum, offs_t offset, UINT32 data, UINT32 mem_mask)
 {
-	UINT32 			oldval, newval;
+	UINT32 oldval, newval;
 
 #if LOG_GPU_IO
 	if (offset != G_HIDATA)
@@ -1301,79 +1233,72 @@ void jaguargpu_ctrl_w(int cpunum, offs_t offset, UINT32 data, UINT32 mem_mask)
 	COMBINE_DATA(&newval);
 
 	/* handle the various registers */
-	switch (offset)
-	{
-		case G_FLAGS:
+	switch (offset) {
+	case G_FLAGS :
 
-			/* combine the data properly */
-			jaguar.ctrl[offset] = newval & (ZFLAG | CFLAG | NFLAG | EINT04FLAGS | RPAGEFLAG);
-			if (newval & IFLAG)
-				jaguar.ctrl[offset] |= oldval & IFLAG;
+		/* combine the data properly */
+		jaguar.ctrl[offset] = newval & (ZFLAG | CFLAG | NFLAG | EINT04FLAGS | RPAGEFLAG);
+		if (newval & IFLAG)
+			jaguar.ctrl[offset] |= oldval & IFLAG;
 
-			/* clear interrupts */
-			jaguar.ctrl[G_CTRL] &= ~((newval & CINT04FLAGS) >> 3);
+		/* clear interrupts */
+		jaguar.ctrl[G_CTRL] &= ~((newval & CINT04FLAGS) >> 3);
 
-			/* determine which register bank should be active */
-			update_register_banks();
+		/* determine which register bank should be active */
+		update_register_banks();
 
-			/* update IRQs */
+		/* update IRQs */
+		check_irqs();
+		break;
+
+	case G_MTXC :
+	case G_MTXA :
+		jaguar.ctrl[offset] = newval;
+		break;
+
+	case G_END :
+		jaguar.ctrl[offset] = newval;
+		if ((newval & 7) != 7)
+			logerror("GPU to set to little-endian!\n");
+		break;
+
+	case G_PC :
+		jaguar.PC = newval & 0xffffff;
+		if (executing_cpu == cpunum)
+			change_pc(jaguar.PC);
+		break;
+
+	case G_CTRL :
+		jaguar.ctrl[offset] = newval;
+		if ((oldval ^ newval) & 0x01) {
+			cpunum_set_input_line(cpunum, INPUT_LINE_HALT, (newval & 1) ? CLEAR_LINE : ASSERT_LINE);
+			if (cpu_getexecutingcpu() >= 0)
+				cpu_yield();
+		}
+		if (newval & 0x02) {
+			if (jaguar.cpu_interrupt)
+				(*jaguar.cpu_interrupt)();
+			jaguar.ctrl[offset] &= ~0x02;
+		}
+		if (newval & 0x04) {
+			jaguar.ctrl[G_CTRL] |= 1 << 6;
+			jaguar.ctrl[offset] &= ~0x04;
 			check_irqs();
-			break;
+		}
+		if (newval & 0x18) {
+			logerror("GPU single stepping was enabled!\n");
+		}
+		break;
 
-		case G_MTXC:
-		case G_MTXA:
-			jaguar.ctrl[offset] = newval;
-			break;
-
-		case G_END:
-			jaguar.ctrl[offset] = newval;
-			if ((newval & 7) != 7)
-				logerror("GPU to set to little-endian!\n");
-			break;
-
-		case G_PC:
-			jaguar.PC = newval & 0xffffff;
-			if (executing_cpu == cpunum)
-				change_pc(jaguar.PC);
-			break;
-
-		case G_CTRL:
-			jaguar.ctrl[offset] = newval;
-			if ((oldval ^ newval) & 0x01)
-			{
-				cpunum_set_input_line(cpunum, INPUT_LINE_HALT, (newval & 1) ? CLEAR_LINE : ASSERT_LINE);
-				if (cpu_getexecutingcpu() >= 0)
-					cpu_yield();
-			}
-			if (newval & 0x02)
-			{
-				if (jaguar.cpu_interrupt)
-					(*jaguar.cpu_interrupt)();
-				jaguar.ctrl[offset] &= ~0x02;
-			}
-			if (newval & 0x04)
-			{
-				jaguar.ctrl[G_CTRL] |= 1 << 6;
-				jaguar.ctrl[offset] &= ~0x04;
-				check_irqs();
-			}
-			if (newval & 0x18)
-			{
-				logerror("GPU single stepping was enabled!\n");
-			}
-			break;
-
-		case G_HIDATA:
-		case G_DIVCTRL:
-			jaguar.ctrl[offset] = newval;
-			break;
+	case G_HIDATA :
+	case G_DIVCTRL :
+		jaguar.ctrl[offset] = newval;
+		break;
 	}
 
 	/* restore old context */
 	cpuintrf_pop_context();
 }
-
-
 
 UINT32 jaguardsp_ctrl_r(int cpunum, offs_t offset)
 {
@@ -1392,10 +1317,9 @@ UINT32 jaguardsp_ctrl_r(int cpunum, offs_t offset)
 	return result;
 }
 
-
 void jaguardsp_ctrl_w(int cpunum, offs_t offset, UINT32 data, UINT32 mem_mask)
 {
-	UINT32 			oldval, newval;
+	UINT32 oldval, newval;
 
 #if LOG_DSP_IO
 	if (offset != D_FLAGS)
@@ -1411,312 +1335,299 @@ void jaguardsp_ctrl_w(int cpunum, offs_t offset, UINT32 data, UINT32 mem_mask)
 	COMBINE_DATA(&newval);
 
 	/* handle the various registers */
-	switch (offset)
-	{
-		case D_FLAGS:
+	switch (offset) {
+	case D_FLAGS :
 
-			/* combine the data properly */
-			jaguar.ctrl[offset] = newval & (ZFLAG | CFLAG | NFLAG | EINT04FLAGS | EINT5FLAG | RPAGEFLAG);
-			if (newval & IFLAG)
-				jaguar.ctrl[offset] |= oldval & IFLAG;
+		/* combine the data properly */
+		jaguar.ctrl[offset] = newval & (ZFLAG | CFLAG | NFLAG | EINT04FLAGS | EINT5FLAG | RPAGEFLAG);
+		if (newval & IFLAG)
+			jaguar.ctrl[offset] |= oldval & IFLAG;
 
-			/* clear interrupts */
-			jaguar.ctrl[D_CTRL] &= ~((newval & CINT04FLAGS) >> 3);
-			jaguar.ctrl[D_CTRL] &= ~((newval & CINT5FLAG) >> 1);
+		/* clear interrupts */
+		jaguar.ctrl[D_CTRL] &= ~((newval & CINT04FLAGS) >> 3);
+		jaguar.ctrl[D_CTRL] &= ~((newval & CINT5FLAG) >> 1);
 
-			/* determine which register bank should be active */
-			update_register_banks();
+		/* determine which register bank should be active */
+		update_register_banks();
 
-			/* update IRQs */
+		/* update IRQs */
+		check_irqs();
+		break;
+
+	case D_MTXC :
+	case D_MTXA :
+		jaguar.ctrl[offset] = newval;
+		break;
+
+	case D_END :
+		jaguar.ctrl[offset] = newval;
+		if ((newval & 7) != 7)
+			logerror("DSP to set to little-endian!\n");
+		break;
+
+	case D_PC :
+		jaguar.PC = newval & 0xffffff;
+		if (executing_cpu == cpunum)
+			change_pc(jaguar.PC);
+		break;
+
+	case D_CTRL :
+		jaguar.ctrl[offset] = newval;
+		if ((oldval ^ newval) & 0x01) {
+			cpunum_set_input_line(cpunum, INPUT_LINE_HALT, (newval & 1) ? CLEAR_LINE : ASSERT_LINE);
+			if (cpu_getexecutingcpu() >= 0)
+				cpu_yield();
+		}
+		if (newval & 0x02) {
+			if (jaguar.cpu_interrupt)
+				(*jaguar.cpu_interrupt)();
+			jaguar.ctrl[offset] &= ~0x02;
+		}
+		if (newval & 0x04) {
+			jaguar.ctrl[D_CTRL] |= 1 << 6;
+			jaguar.ctrl[offset] &= ~0x04;
 			check_irqs();
-			break;
+		}
+		if (newval & 0x18) {
+			logerror("DSP single stepping was enabled!\n");
+		}
+		break;
 
-		case D_MTXC:
-		case D_MTXA:
-			jaguar.ctrl[offset] = newval;
-			break;
-
-		case D_END:
-			jaguar.ctrl[offset] = newval;
-			if ((newval & 7) != 7)
-				logerror("DSP to set to little-endian!\n");
-			break;
-
-		case D_PC:
-			jaguar.PC = newval & 0xffffff;
-			if (executing_cpu == cpunum)
-				change_pc(jaguar.PC);
-			break;
-
-		case D_CTRL:
-			jaguar.ctrl[offset] = newval;
-			if ((oldval ^ newval) & 0x01)
-			{
-				cpunum_set_input_line(cpunum, INPUT_LINE_HALT, (newval & 1) ? CLEAR_LINE : ASSERT_LINE);
-				if (cpu_getexecutingcpu() >= 0)
-					cpu_yield();
-			}
-			if (newval & 0x02)
-			{
-				if (jaguar.cpu_interrupt)
-					(*jaguar.cpu_interrupt)();
-				jaguar.ctrl[offset] &= ~0x02;
-			}
-			if (newval & 0x04)
-			{
-				jaguar.ctrl[D_CTRL] |= 1 << 6;
-				jaguar.ctrl[offset] &= ~0x04;
-				check_irqs();
-			}
-			if (newval & 0x18)
-			{
-				logerror("DSP single stepping was enabled!\n");
-			}
-			break;
-
-		case D_MOD:
-		case D_DIVCTRL:
-			jaguar.ctrl[offset] = newval;
-			break;
+	case D_MOD :
+	case D_DIVCTRL :
+		jaguar.ctrl[offset] = newval;
+		break;
 	}
 
 	/* restore old context */
 	cpuintrf_pop_context();
 }
 
-
-
-static void jaguargpu_set_info(UINT32 state, union cpuinfo *info)
+static void jaguargpu_set_info(UINT32 state, union cpuinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are set as 64-bit signed integers */
-		case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ0:	set_irq_line(JAGUAR_IRQ0, info->i);			break;
-		case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ1:	set_irq_line(JAGUAR_IRQ1, info->i);			break;
-		case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ2:	set_irq_line(JAGUAR_IRQ2, info->i);			break;
-		case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ3:	set_irq_line(JAGUAR_IRQ3, info->i);			break;
-		case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ4:	set_irq_line(JAGUAR_IRQ4, info->i);			break;
+	switch (state) {
+	/* the following bits of info are set as 64-bit signed integers */
+	case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ0 :     set_irq_line(JAGUAR_IRQ0, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ1 :     set_irq_line(JAGUAR_IRQ1, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ2 :     set_irq_line(JAGUAR_IRQ2, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ3 :     set_irq_line(JAGUAR_IRQ3, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ4 :     set_irq_line(JAGUAR_IRQ4, info->i); break;
 
-		case CPUINFO_INT_PC:
-		case CPUINFO_INT_REGISTER + JAGUAR_PC:		jaguar.PC = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_FLAGS:	jaguar.FLAGS = info->i;						break;
+	case CPUINFO_INT_PC :
+	case CPUINFO_INT_REGISTER + JAGUAR_PC :          jaguar.PC = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_FLAGS :       jaguar.FLAGS = info->i; break;
 
-		case CPUINFO_INT_REGISTER + JAGUAR_R0:		jaguar.r[0] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R1:		jaguar.r[1] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R2:		jaguar.r[2] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R3:		jaguar.r[3] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R4:		jaguar.r[4] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R5:		jaguar.r[5] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R6:		jaguar.r[6] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R7:		jaguar.r[7] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R8:		jaguar.r[8] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R9:		jaguar.r[9] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R10:		jaguar.r[10] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R11:		jaguar.r[11] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R12:		jaguar.r[12] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R13:		jaguar.r[13] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R14:		jaguar.r[14] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R15:		jaguar.r[15] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R16:		jaguar.r[16] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R17:		jaguar.r[17] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R18:		jaguar.r[18] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R19:		jaguar.r[19] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R20:		jaguar.r[20] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R21:		jaguar.r[21] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R22:		jaguar.r[22] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R23:		jaguar.r[23] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R24:		jaguar.r[24] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R25:		jaguar.r[25] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R26:		jaguar.r[26] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R27:		jaguar.r[27] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R28:		jaguar.r[28] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R29:		jaguar.r[29] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R30:		jaguar.r[30] = info->i;						break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R31:		jaguar.r[31] = info->i;						break;
-		case CPUINFO_INT_SP:						jaguar.b0[31] = info->i; 					break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R0 :          jaguar.r[0] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R1 :          jaguar.r[1] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R2 :          jaguar.r[2] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R3 :          jaguar.r[3] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R4 :          jaguar.r[4] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R5 :          jaguar.r[5] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R6 :          jaguar.r[6] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R7 :          jaguar.r[7] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R8 :          jaguar.r[8] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R9 :          jaguar.r[9] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R10 :         jaguar.r[10] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R11 :         jaguar.r[11] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R12 :         jaguar.r[12] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R13 :         jaguar.r[13] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R14 :         jaguar.r[14] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R15 :         jaguar.r[15] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R16 :         jaguar.r[16] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R17 :         jaguar.r[17] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R18 :         jaguar.r[18] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R19 :         jaguar.r[19] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R20 :         jaguar.r[20] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R21 :         jaguar.r[21] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R22 :         jaguar.r[22] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R23 :         jaguar.r[23] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R24 :         jaguar.r[24] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R25 :         jaguar.r[25] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R26 :         jaguar.r[26] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R27 :         jaguar.r[27] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R28 :         jaguar.r[28] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R29 :         jaguar.r[29] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R30 :         jaguar.r[30] = info->i; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R31 :         jaguar.r[31] = info->i; break;
+	case CPUINFO_INT_SP :                                            jaguar.b0[31] = info->i; break;
 	}
 }
 
-
-
-void jaguargpu_get_info(UINT32 state, union cpuinfo *info)
+void jaguargpu_get_info(UINT32 state, union cpuinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(jaguar);				break;
-		case CPUINFO_INT_INPUT_LINES:					info->i = 5;							break;
-		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
-		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_BE;					break;
-		case CPUINFO_INT_CLOCK_DIVIDER:					info->i = 1;							break;
-		case CPUINFO_INT_MIN_INSTRUCTION_BYTES:			info->i = 2;							break;
-		case CPUINFO_INT_MAX_INSTRUCTION_BYTES:			info->i = 6;							break;
-		case CPUINFO_INT_MIN_CYCLES:					info->i = 1;							break;
-		case CPUINFO_INT_MAX_CYCLES:					info->i = 1;							break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case CPUINFO_INT_CONTEXT_SIZE :                                  info->i = sizeof(jaguar); break;
+	case CPUINFO_INT_INPUT_LINES :                                   info->i = 5; break;
+	case CPUINFO_INT_DEFAULT_IRQ_VECTOR :                    info->i = 0; break;
+	case CPUINFO_INT_ENDIANNESS :                                    info->i = CPU_IS_BE; break;
+	case CPUINFO_INT_CLOCK_DIVIDER :                                 info->i = 1; break;
+	case CPUINFO_INT_MIN_INSTRUCTION_BYTES :                 info->i = 2; break;
+	case CPUINFO_INT_MAX_INSTRUCTION_BYTES :                 info->i = 6; break;
+	case CPUINFO_INT_MIN_CYCLES :                                    info->i = 1; break;
+	case CPUINFO_INT_MAX_CYCLES :                                    info->i = 1; break;
 
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM:	info->i = 32;					break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM: info->i = 24;					break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM: info->i = 0;					break;
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_DATA:	info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_DATA: 	info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_DATA: 	info->i = 0;					break;
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO:		info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO: 		info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO: 		info->i = 0;					break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 32; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 24; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM : info->i = 0; break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO :              info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO :              info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO :              info->i = 0; break;
 
-		case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ0:		info->i = (jaguar.ctrl[G_CTRL] & 0x40) ? ASSERT_LINE : CLEAR_LINE; break;
-		case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ1:		info->i = (jaguar.ctrl[G_CTRL] & 0x80) ? ASSERT_LINE : CLEAR_LINE; break;
-		case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ2:		info->i = (jaguar.ctrl[G_CTRL] & 0x100) ? ASSERT_LINE : CLEAR_LINE; break;
-		case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ3:		info->i = (jaguar.ctrl[G_CTRL] & 0x200) ? ASSERT_LINE : CLEAR_LINE; break;
-		case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ4:		info->i = (jaguar.ctrl[G_CTRL] & 0x400) ? ASSERT_LINE : CLEAR_LINE; break;
+	case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ0 :             info->i = (jaguar.ctrl[G_CTRL] & 0x40) ? ASSERT_LINE : CLEAR_LINE; break;
+	case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ1 :             info->i = (jaguar.ctrl[G_CTRL] & 0x80) ? ASSERT_LINE : CLEAR_LINE; break;
+	case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ2 :             info->i = (jaguar.ctrl[G_CTRL] & 0x100) ? ASSERT_LINE : CLEAR_LINE; break;
+	case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ3 :             info->i = (jaguar.ctrl[G_CTRL] & 0x200) ? ASSERT_LINE : CLEAR_LINE; break;
+	case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ4 :             info->i = (jaguar.ctrl[G_CTRL] & 0x400) ? ASSERT_LINE : CLEAR_LINE; break;
 
-		case CPUINFO_INT_PREVIOUSPC:					info->i = jaguar.ppc;					break;
+	case CPUINFO_INT_PREVIOUSPC :                                    info->i = jaguar.ppc; break;
 
-		case CPUINFO_INT_PC:
-		case CPUINFO_INT_REGISTER + JAGUAR_PC:			info->i = jaguar.PC;					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_FLAGS:		info->i = jaguar.FLAGS;					break;
+	case CPUINFO_INT_PC :
+	case CPUINFO_INT_REGISTER + JAGUAR_PC :                  info->i = jaguar.PC; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_FLAGS :               info->i = jaguar.FLAGS; break;
 
-		case CPUINFO_INT_REGISTER + JAGUAR_R0:			info->i = jaguar.r[0];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R1:			info->i = jaguar.r[1];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R2:			info->i = jaguar.r[2];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R3:			info->i = jaguar.r[3];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R4:			info->i = jaguar.r[4];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R5:			info->i = jaguar.r[5];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R6:			info->i = jaguar.r[6];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R7:			info->i = jaguar.r[7];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R8:			info->i = jaguar.r[8];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R9:			info->i = jaguar.r[9];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R10:			info->i = jaguar.r[10];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R11:			info->i = jaguar.r[11];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R12:			info->i = jaguar.r[12];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R13:			info->i = jaguar.r[13];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R14:			info->i = jaguar.r[14];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R15:			info->i = jaguar.r[15];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R16:			info->i = jaguar.r[16];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R17:			info->i = jaguar.r[17];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R18:			info->i = jaguar.r[18];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R19:			info->i = jaguar.r[19];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R20:			info->i = jaguar.r[20];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R21:			info->i = jaguar.r[21];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R22:			info->i = jaguar.r[22];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R23:			info->i = jaguar.r[23];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R24:			info->i = jaguar.r[24];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R25:			info->i = jaguar.r[25];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R26:			info->i = jaguar.r[26];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R27:			info->i = jaguar.r[27];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R28:			info->i = jaguar.r[28];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R29:			info->i = jaguar.r[29];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R30:			info->i = jaguar.r[30];					break;
-		case CPUINFO_INT_REGISTER + JAGUAR_R31:			info->i = jaguar.r[31];					break;
-		case CPUINFO_INT_SP:							info->i = jaguar.b0[31];				break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R0 :                  info->i = jaguar.r[0]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R1 :                  info->i = jaguar.r[1]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R2 :                  info->i = jaguar.r[2]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R3 :                  info->i = jaguar.r[3]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R4 :                  info->i = jaguar.r[4]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R5 :                  info->i = jaguar.r[5]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R6 :                  info->i = jaguar.r[6]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R7 :                  info->i = jaguar.r[7]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R8 :                  info->i = jaguar.r[8]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R9 :                  info->i = jaguar.r[9]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R10 :                 info->i = jaguar.r[10]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R11 :                 info->i = jaguar.r[11]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R12 :                 info->i = jaguar.r[12]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R13 :                 info->i = jaguar.r[13]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R14 :                 info->i = jaguar.r[14]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R15 :                 info->i = jaguar.r[15]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R16 :                 info->i = jaguar.r[16]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R17 :                 info->i = jaguar.r[17]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R18 :                 info->i = jaguar.r[18]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R19 :                 info->i = jaguar.r[19]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R20 :                 info->i = jaguar.r[20]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R21 :                 info->i = jaguar.r[21]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R22 :                 info->i = jaguar.r[22]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R23 :                 info->i = jaguar.r[23]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R24 :                 info->i = jaguar.r[24]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R25 :                 info->i = jaguar.r[25]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R26 :                 info->i = jaguar.r[26]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R27 :                 info->i = jaguar.r[27]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R28 :                 info->i = jaguar.r[28]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R29 :                 info->i = jaguar.r[29]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R30 :                 info->i = jaguar.r[30]; break;
+	case CPUINFO_INT_REGISTER + JAGUAR_R31 :                 info->i = jaguar.r[31]; break;
+	case CPUINFO_INT_SP :                                                    info->i = jaguar.b0[31]; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case CPUINFO_PTR_SET_INFO:						info->setinfo = jaguargpu_set_info;		break;
-		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = jaguar_get_context;	break;
-		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = jaguar_set_context;	break;
-		case CPUINFO_PTR_INIT:							info->init = jaguargpu_init;			break;
-		case CPUINFO_PTR_RESET:							info->reset = jaguargpu_reset;			break;
-		case CPUINFO_PTR_EXIT:							info->exit = jaguar_exit;				break;
-		case CPUINFO_PTR_EXECUTE:						info->execute = jaguargpu_execute;		break;
-		case CPUINFO_PTR_BURN:							info->burn = NULL;						break;
-		case CPUINFO_PTR_DISASSEMBLE:					info->disassemble = jaguargpu_dasm;		break;
-		case CPUINFO_PTR_INSTRUCTION_COUNTER:			info->icount = &jaguar_icount;			break;
-		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = jaguar_reg_layout;			break;
-		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = jaguar_win_layout;			break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case CPUINFO_PTR_SET_INFO :                                              info->setinfo = jaguargpu_set_info; break;
+	case CPUINFO_PTR_GET_CONTEXT :                                   info->getcontext = jaguar_get_context; break;
+	case CPUINFO_PTR_SET_CONTEXT :                                   info->setcontext = jaguar_set_context; break;
+	case CPUINFO_PTR_INIT :                                                  info->init = jaguargpu_init; break;
+	case CPUINFO_PTR_RESET :                                                 info->reset = jaguargpu_reset; break;
+	case CPUINFO_PTR_EXIT :                                                  info->exit = jaguar_exit; break;
+	case CPUINFO_PTR_EXECUTE :                                               info->execute = jaguargpu_execute; break;
+	case CPUINFO_PTR_BURN :                                                  info->burn = NULL; break;
+	case CPUINFO_PTR_DISASSEMBLE :                                   info->disassemble = jaguargpu_dasm; break;
+	case CPUINFO_PTR_INSTRUCTION_COUNTER :                   info->icount = &jaguar_icount; break;
+	case CPUINFO_PTR_REGISTER_LAYOUT :                               info->p = jaguar_reg_layout; break;
+	case CPUINFO_PTR_WINDOW_LAYOUT :                                 info->p = jaguar_win_layout; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "Jaguar GPU"); break;
-		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Atari Jaguar"); break;
-		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;
-		case CPUINFO_STR_CORE_FILE:						strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
-		case CPUINFO_STR_CORE_CREDITS:					strcpy(info->s = cpuintrf_temp_str(), "Copyright (C) Aaron Giles 2000-2004"); break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case CPUINFO_STR_NAME :                                                  strcpy(info->s = cpuintrf_temp_str(), "Jaguar GPU"); break;
+	case CPUINFO_STR_CORE_FAMILY :                                   strcpy(info->s = cpuintrf_temp_str(), "Atari Jaguar"); break;
+	case CPUINFO_STR_CORE_VERSION :                                  strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;
+	case CPUINFO_STR_CORE_FILE :                                             strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
+	case CPUINFO_STR_CORE_CREDITS :                                  strcpy(info->s = cpuintrf_temp_str(), "Copyright (C) Aaron Giles 2000-2004"); break;
 
-		case CPUINFO_STR_FLAGS:							sprintf(info->s = cpuintrf_temp_str(), "%c%c%c%c%c%c%c%c%c%c%c",
-															jaguar.FLAGS & 0x8000 ? 'D':'.',
-															jaguar.FLAGS & 0x4000 ? 'A':'.',
-															jaguar.FLAGS & 0x0100 ? '4':'.',
-															jaguar.FLAGS & 0x0080 ? '3':'.',
-															jaguar.FLAGS & 0x0040 ? '2':'.',
-															jaguar.FLAGS & 0x0020 ? '1':'.',
-															jaguar.FLAGS & 0x0010 ? '0':'.',
-															jaguar.FLAGS & 0x0008 ? 'I':'.',
-															jaguar.FLAGS & 0x0004 ? 'N':'.',
-															jaguar.FLAGS & 0x0002 ? 'C':'.',
-															jaguar.FLAGS & 0x0001 ? 'Z':'.'); break;
+	case CPUINFO_STR_FLAGS :                                                 sprintf(info->s = cpuintrf_temp_str(), "%c%c%c%c%c%c%c%c%c%c%c",
+			jaguar.FLAGS & 0x8000 ? 'D' : '.',
+			jaguar.FLAGS & 0x4000 ? 'A' : '.',
+			jaguar.FLAGS & 0x0100 ? '4' : '.',
+			jaguar.FLAGS & 0x0080 ? '3' : '.',
+			jaguar.FLAGS & 0x0040 ? '2' : '.',
+			jaguar.FLAGS & 0x0020 ? '1' : '.',
+			jaguar.FLAGS & 0x0010 ? '0' : '.',
+			jaguar.FLAGS & 0x0008 ? 'I' : '.',
+			jaguar.FLAGS & 0x0004 ? 'N' : '.',
+			jaguar.FLAGS & 0x0002 ? 'C' : '.',
+			jaguar.FLAGS & 0x0001 ? 'Z' : '.'); break;
 
-		case CPUINFO_STR_REGISTER + JAGUAR_PC:  		sprintf(info->s = cpuintrf_temp_str(), "PC: %08X", jaguar.PC); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_FLAGS:  		sprintf(info->s = cpuintrf_temp_str(), "FLAGS: %08X", jaguar.FLAGS); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R0:			sprintf(info->s = cpuintrf_temp_str(), "R0: %08X", jaguar.r[0]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R1:			sprintf(info->s = cpuintrf_temp_str(), "R1: %08X", jaguar.r[1]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R2:			sprintf(info->s = cpuintrf_temp_str(), "R2: %08X", jaguar.r[2]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R3:			sprintf(info->s = cpuintrf_temp_str(), "R3: %08X", jaguar.r[3]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R4:			sprintf(info->s = cpuintrf_temp_str(), "R4: %08X", jaguar.r[4]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R5:			sprintf(info->s = cpuintrf_temp_str(), "R5: %08X", jaguar.r[5]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R6:			sprintf(info->s = cpuintrf_temp_str(), "R6: %08X", jaguar.r[6]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R7:			sprintf(info->s = cpuintrf_temp_str(), "R7: %08X", jaguar.r[7]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R8:			sprintf(info->s = cpuintrf_temp_str(), "R8: %08X", jaguar.r[8]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R9:			sprintf(info->s = cpuintrf_temp_str(), "R9: %08X", jaguar.r[9]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R10:			sprintf(info->s = cpuintrf_temp_str(), "R10:%08X", jaguar.r[10]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R11:			sprintf(info->s = cpuintrf_temp_str(), "R11:%08X", jaguar.r[11]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R12:			sprintf(info->s = cpuintrf_temp_str(), "R12:%08X", jaguar.r[12]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R13:			sprintf(info->s = cpuintrf_temp_str(), "R13:%08X", jaguar.r[13]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R14:			sprintf(info->s = cpuintrf_temp_str(), "R14:%08X", jaguar.r[14]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R15:			sprintf(info->s = cpuintrf_temp_str(), "R15:%08X", jaguar.r[15]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R16:			sprintf(info->s = cpuintrf_temp_str(), "R16:%08X", jaguar.r[16]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R17:			sprintf(info->s = cpuintrf_temp_str(), "R17:%08X", jaguar.r[17]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R18:			sprintf(info->s = cpuintrf_temp_str(), "R18:%08X", jaguar.r[18]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R19:			sprintf(info->s = cpuintrf_temp_str(), "R19:%08X", jaguar.r[19]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R20:			sprintf(info->s = cpuintrf_temp_str(), "R20:%08X", jaguar.r[20]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R21:			sprintf(info->s = cpuintrf_temp_str(), "R21:%08X", jaguar.r[21]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R22:			sprintf(info->s = cpuintrf_temp_str(), "R22:%08X", jaguar.r[22]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R23:			sprintf(info->s = cpuintrf_temp_str(), "R23:%08X", jaguar.r[23]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R24:			sprintf(info->s = cpuintrf_temp_str(), "R24:%08X", jaguar.r[24]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R25:			sprintf(info->s = cpuintrf_temp_str(), "R25:%08X", jaguar.r[25]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R26:			sprintf(info->s = cpuintrf_temp_str(), "R26:%08X", jaguar.r[26]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R27:			sprintf(info->s = cpuintrf_temp_str(), "R27:%08X", jaguar.r[27]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R28:			sprintf(info->s = cpuintrf_temp_str(), "R28:%08X", jaguar.r[28]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R29:			sprintf(info->s = cpuintrf_temp_str(), "R29:%08X", jaguar.r[29]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R30:			sprintf(info->s = cpuintrf_temp_str(), "R30:%08X", jaguar.r[30]); break;
-		case CPUINFO_STR_REGISTER + JAGUAR_R31:			sprintf(info->s = cpuintrf_temp_str(), "R31:%08X", jaguar.r[31]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_PC :                  sprintf(info->s = cpuintrf_temp_str(), "PC: %08X", jaguar.PC); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_FLAGS :               sprintf(info->s = cpuintrf_temp_str(), "FLAGS: %08X", jaguar.FLAGS); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R0 :                  sprintf(info->s = cpuintrf_temp_str(), "R0: %08X", jaguar.r[0]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R1 :                  sprintf(info->s = cpuintrf_temp_str(), "R1: %08X", jaguar.r[1]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R2 :                  sprintf(info->s = cpuintrf_temp_str(), "R2: %08X", jaguar.r[2]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R3 :                  sprintf(info->s = cpuintrf_temp_str(), "R3: %08X", jaguar.r[3]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R4 :                  sprintf(info->s = cpuintrf_temp_str(), "R4: %08X", jaguar.r[4]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R5 :                  sprintf(info->s = cpuintrf_temp_str(), "R5: %08X", jaguar.r[5]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R6 :                  sprintf(info->s = cpuintrf_temp_str(), "R6: %08X", jaguar.r[6]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R7 :                  sprintf(info->s = cpuintrf_temp_str(), "R7: %08X", jaguar.r[7]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R8 :                  sprintf(info->s = cpuintrf_temp_str(), "R8: %08X", jaguar.r[8]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R9 :                  sprintf(info->s = cpuintrf_temp_str(), "R9: %08X", jaguar.r[9]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R10 :                 sprintf(info->s = cpuintrf_temp_str(), "R10:%08X", jaguar.r[10]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R11 :                 sprintf(info->s = cpuintrf_temp_str(), "R11:%08X", jaguar.r[11]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R12 :                 sprintf(info->s = cpuintrf_temp_str(), "R12:%08X", jaguar.r[12]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R13 :                 sprintf(info->s = cpuintrf_temp_str(), "R13:%08X", jaguar.r[13]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R14 :                 sprintf(info->s = cpuintrf_temp_str(), "R14:%08X", jaguar.r[14]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R15 :                 sprintf(info->s = cpuintrf_temp_str(), "R15:%08X", jaguar.r[15]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R16 :                 sprintf(info->s = cpuintrf_temp_str(), "R16:%08X", jaguar.r[16]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R17 :                 sprintf(info->s = cpuintrf_temp_str(), "R17:%08X", jaguar.r[17]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R18 :                 sprintf(info->s = cpuintrf_temp_str(), "R18:%08X", jaguar.r[18]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R19 :                 sprintf(info->s = cpuintrf_temp_str(), "R19:%08X", jaguar.r[19]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R20 :                 sprintf(info->s = cpuintrf_temp_str(), "R20:%08X", jaguar.r[20]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R21 :                 sprintf(info->s = cpuintrf_temp_str(), "R21:%08X", jaguar.r[21]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R22 :                 sprintf(info->s = cpuintrf_temp_str(), "R22:%08X", jaguar.r[22]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R23 :                 sprintf(info->s = cpuintrf_temp_str(), "R23:%08X", jaguar.r[23]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R24 :                 sprintf(info->s = cpuintrf_temp_str(), "R24:%08X", jaguar.r[24]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R25 :                 sprintf(info->s = cpuintrf_temp_str(), "R25:%08X", jaguar.r[25]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R26 :                 sprintf(info->s = cpuintrf_temp_str(), "R26:%08X", jaguar.r[26]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R27 :                 sprintf(info->s = cpuintrf_temp_str(), "R27:%08X", jaguar.r[27]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R28 :                 sprintf(info->s = cpuintrf_temp_str(), "R28:%08X", jaguar.r[28]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R29 :                 sprintf(info->s = cpuintrf_temp_str(), "R29:%08X", jaguar.r[29]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R30 :                 sprintf(info->s = cpuintrf_temp_str(), "R30:%08X", jaguar.r[30]); break;
+	case CPUINFO_STR_REGISTER + JAGUAR_R31 :                 sprintf(info->s = cpuintrf_temp_str(), "R31:%08X", jaguar.r[31]); break;
 	}
 }
 
-
-static void jaguardsp_set_info(UINT32 state, union cpuinfo *info)
+static void jaguardsp_set_info(UINT32 state, union cpuinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are set as 64-bit signed integers */
-		case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ5:		set_irq_line(JAGUAR_IRQ5, info->i);		break;
+	switch (state) {
+	/* the following bits of info are set as 64-bit signed integers */
+	case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ5 :             set_irq_line(JAGUAR_IRQ5, info->i); break;
 
-		/* the following bits of info are set as pointers to data or functions */
+	/* the following bits of info are set as pointers to data or functions */
 
-		default:
-			jaguargpu_set_info(state, info);
-			break;
+	default :
+		jaguargpu_set_info(state, info);
+		break;
 	}
 }
 
-void jaguardsp_get_info(UINT32 state, union cpuinfo *info)
+void jaguardsp_get_info(UINT32 state, union cpuinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case CPUINFO_INT_INPUT_LINES:					info->i = 6;							break;
-		case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ5:		info->i = (jaguar.ctrl[G_CTRL] & 0x10000) ? ASSERT_LINE : CLEAR_LINE; break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case CPUINFO_INT_INPUT_LINES :                                   info->i = 6; break;
+	case CPUINFO_INT_INPUT_STATE + JAGUAR_IRQ5 :             info->i = (jaguar.ctrl[G_CTRL] & 0x10000) ? ASSERT_LINE : CLEAR_LINE; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case CPUINFO_PTR_SET_INFO:						info->setinfo = jaguardsp_set_info;		break;
-		case CPUINFO_PTR_INIT:							info->init = jaguardsp_init;			break;
-		case CPUINFO_PTR_RESET:							info->reset = jaguardsp_reset;			break;
-		case CPUINFO_PTR_EXECUTE:						info->execute = jaguardsp_execute;		break;
-		case CPUINFO_PTR_DISASSEMBLE:					info->disassemble = jaguardsp_dasm;		break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case CPUINFO_PTR_SET_INFO :                                              info->setinfo = jaguardsp_set_info; break;
+	case CPUINFO_PTR_INIT :                                                  info->init = jaguardsp_init; break;
+	case CPUINFO_PTR_RESET :                                                 info->reset = jaguardsp_reset; break;
+	case CPUINFO_PTR_EXECUTE :                                               info->execute = jaguardsp_execute; break;
+	case CPUINFO_PTR_DISASSEMBLE :                                   info->disassemble = jaguardsp_dasm; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "Jaguar DSP"); break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case CPUINFO_STR_NAME :                                                  strcpy(info->s = cpuintrf_temp_str(), "Jaguar DSP"); break;
 
-		default:
-			jaguargpu_get_info(state, info);
-			break;
+	default :
+		jaguargpu_get_info(state, info);
+		break;
 	}
 }
+

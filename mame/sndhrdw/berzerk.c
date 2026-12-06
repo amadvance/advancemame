@@ -7,8 +7,7 @@
 #include "sound/s14001a.h"
 #include "includes/exidy.h"
 
-
-static const char *sample_names[] =
+static const char* sample_names[] =
 {
 	"*berzerk", /* universal samples directory */
 	"",
@@ -46,11 +45,10 @@ static const char *sample_names[] =
 	"32.wav", /* kill baddie */
 	"33.wav", /* kill human (real) */
 	"34.wav", /* kill human (cheat) */
-	0	/* end of array */
+	0         /* end of array */
 };
 
-
-#define VOICE_PITCH_MODULATION	/* remove this to disable voice pitch modulation */
+#define VOICE_PITCH_MODULATION /* remove this to disable voice pitch modulation */
 
 /*
  * Note: We have the ability to replace the real death sound (33) and the
@@ -58,13 +56,12 @@ static const char *sample_names[] =
  */
 /* #define FAKE_DEATH_SOUND */
 
-
 /* volume and channel controls */
-#define VOICE_VOLUME 100
-#define SOUND_VOLUME 80
-#define SOUND_CHANNEL 1    /* channel for sound effects */
-#define VOICE_CHANNEL 5    /* special channel for voice sounds only */
-#define DEATH_CHANNEL 6    /* special channel for fake death sound only */
+#define VOICE_VOLUME  100
+#define SOUND_VOLUME  80
+#define SOUND_CHANNEL 1 /* channel for sound effects */
+#define VOICE_CHANNEL 5 /* special channel for voice sounds only */
+#define DEATH_CHANNEL 6 /* special channel for fake death sound only */
 
 /* berzerk sound */
 static int lastnoise = 0;
@@ -75,16 +72,15 @@ static int berzerknoisemulate = 0;
 static float voicevolume = 1.0;
 static long samplefrequency = 22320;
 static int voice_playing;
-static int deathsound = 0;          /* trigger for playing collision sound */
+static int deathsound = 0; /* trigger for playing collision sound */
 static int nextdata5 = -1;
 
 static void berzerk_sh_update(int param)
 {
 	voice_playing = !sample_playing(VOICE_CHANNEL);
-	if (deathsound==3 && sample_playing(DEATH_CHANNEL) == 0 && lastnoise != 70)
-		deathsound=0;               /* reset death sound */
+	if (deathsound == 3 && sample_playing(DEATH_CHANNEL) == 0 && lastnoise != 70)
+		deathsound = 0; /* reset death sound */
 }
-
 
 static void berzerk_sh_start(void)
 {
@@ -92,8 +88,7 @@ static void berzerk_sh_start(void)
 
 	berzerknoisemulate = 1;
 
-	for (i = 0;i < 5;i++)
-	{
+	for (i = 0; i < 5; i++) {
 		if (sample_loaded(i))
 			berzerknoisemulate = 0;
 	}
@@ -101,7 +96,7 @@ static void berzerk_sh_start(void)
 	timer_pulse(TIME_IN_HZ(Machine->drv->frames_per_second), 0, berzerk_sh_update);
 }
 
-WRITE8_HANDLER( berzerk_sound_w )
+WRITE8_HANDLER(berzerk_sound_w)
 {
 	int noise = 0;
 	int voice = 0;
@@ -113,22 +108,17 @@ WRITE8_HANDLER( berzerk_sound_w )
 
 /* Decode message for voice samples */
 
-	if (offset==4)
-	{
-		if ((data & 0x40) == 0)
-		{
+	if (offset == 4) {
+		if ((data & 0x40) == 0) {
 			voice = data;
 			voice_playing = 0;
-		}
-		else
-		{
+		} else {
 			/* We should use the volume and frequency on the voice samples */
 			voicevolume = ((data & 0x38) >> 3) ? 1.0 : 0;
 
 			voicefrequency = (data & 0x07);
 #ifdef VOICE_PITCH_MODULATION
-			switch(voicefrequency)
-			{
+			switch (voicefrequency) {
 			case 0 : samplefrequency = 17640; break;
 			case 1 : samplefrequency = 19404; break;
 			case 2 : samplefrequency = 20947; break;
@@ -137,7 +127,7 @@ WRITE8_HANDLER( berzerk_sound_w )
 			case 5 : samplefrequency = 27783; break;
 			case 6 : samplefrequency = 31250; break;
 			case 7 : samplefrequency = 34700; break;
-			default: samplefrequency = 22050; break;
+			default : samplefrequency = 22050; break;
 			}
 #endif
 			return;
@@ -146,20 +136,15 @@ WRITE8_HANDLER( berzerk_sound_w )
 
 /* Check for player fire sample reset */
 
-	if ((offset==3) || (offset==5))
-	{
-		if (lastnoise==70)
-		{
-			if ((offset==3) && (data==172))
-			{
+	if ((offset == 3) || (offset == 5)) {
+		if (lastnoise == 70) {
+			if ((offset == 3) && (data == 172)) {
 				nextdata5 = 25;
 				return;
 			}
 
-			if (offset==5)
-			{
-				if (data==nextdata5)
-				{
+			if (offset == 5) {
+				if (data == nextdata5) {
 #ifdef FAKE_DEATH_SOUND
 					deathsound = 1; /* trigger death sound */
 #else
@@ -174,18 +159,14 @@ WRITE8_HANDLER( berzerk_sound_w )
 			return;
 		}
 
-		if (lastnoise==69)
-		{
-			if ((offset==3) && (data==50))
-			{
+		if (lastnoise == 69) {
+			if ((offset == 3) && (data == 50)) {
 				nextdata5 = 50;
 				return;
 			}
 
-			if (offset==5)
-			{
-				if (data==nextdata5)
-				{
+			if (offset == 5) {
+				if (data == nextdata5) {
 					lastnoise = 64; /* reset laser sound */
 				}
 
@@ -198,101 +179,85 @@ WRITE8_HANDLER( berzerk_sound_w )
 
 /* Check to see what game sound should be playing */
 
-	if ((data > 60) && (data < 72) && (offset==6))
+	if ((data > 60) && (data < 72) && (offset == 6))
 		noise = data;
 	else
 		noise = lastnoise;
 
 /* One day I'll do this... */
 
-	if (berzerknoisemulate)
-	{
+	if (berzerknoisemulate) {
 		return;
-		if (voicefrequency != 1750*(4-noise))
-		{
-			voicefrequency = 1750*(4-noise);
-			voicevolume = 0.33*noise;
+		if (voicefrequency != 1750 * (4 - noise)) {
+			voicefrequency = 1750 * (4 - noise);
+			voicevolume = 0.33 * noise;
 		}
 
-		if (noise)
-		{
-			sample_set_freq(2,voicefrequency);
-			sample_set_volume(2,voicevolume);
-		}
-		else
-		{
-			sample_set_volume(2,0);
+		if (noise) {
+			sample_set_freq(2, voicefrequency);
+			sample_set_volume(2, voicevolume);
+		} else {
+			sample_set_volume(2, 0);
 			voicevolume = 0;
 		}
-	}
-	else
-	{
-		if ((offset==6) && (lastnoise != noise))  /* Game sound effects */
-		{
-			switch (noise)
-			{
+	} else {
+		if ((offset == 6) && (lastnoise != noise)) { /* Game sound effects */
+			switch (noise) {
 			case 69 : /* shot sample */
-				sample_start(1,30,0);
+				sample_start(1, 30, 0);
 				break;
 			case 70 : /* baddie laser */
-logerror("Trying death sound");
-				switch(deathsound)
-				{
+				logerror("Trying death sound");
+				switch (deathsound) {
 				case 1 :
-					sample_start(2,33,0);
-					deathsound=0;
+					sample_start(2, 33, 0);
+					deathsound = 0;
 					break;
 				case 2 :
-					sample_start(DEATH_CHANNEL,34,0);
-					deathsound=3;
+					sample_start(DEATH_CHANNEL, 34, 0);
+					deathsound = 3;
 					break;
 				case 0 :
-					sample_start(2,31,0);
+					sample_start(2, 31, 0);
 					break;
 				}
 				break;
 			case 71 : /* kill baddie */
-				sample_start(3,32,0);
+				sample_start(3, 32, 0);
 				break;
 			default :
 				break;
 			}
 		}
-		lastnoise = noise;           /* make sure we only play the sound once */
+		lastnoise = noise; /* make sure we only play the sound once */
 
-		if (offset==4)               /* Game voice sounds */
-		{
-			if (deathsound<2)	       /* no voices for real death sound */
-			{
-				if (lastvoice==24 && voice==27)
-				{
-					lastvoice=voice;    /* catch for the 'chicken ayye' problem */
+		if (offset == 4) { /* Game voice sounds */
+			if (deathsound < 2) { /* no voices for real death sound */
+				if (lastvoice == 24 && voice == 27) {
+					lastvoice = voice; /* catch for the 'chicken ayye' problem */
 					return;
 				}
-				sample_start(VOICE_CHANNEL,voice,0);
+				sample_start(VOICE_CHANNEL, voice, 0);
 #ifdef VOICE_PITCH_MODULATION
-				sample_set_freq(VOICE_CHANNEL,samplefrequency);
+				sample_set_freq(VOICE_CHANNEL, samplefrequency);
 #endif
-				lastvoice=voice;
+				lastvoice = voice;
 			}
 		}
 	} /* End of berzerknoisemulate */
 }
 
-
-READ8_HANDLER( berzerk_sound_r )
+READ8_HANDLER(berzerk_sound_r)
 {
-	if ( offset == 4 && voice_playing )
-	{
+	if (offset == 4 && voice_playing) {
 		return 0x40;
 	}
 	return 0x00;
 }
 
-
 struct Samplesinterface berzerk_samples_interface =
 {
-	8,	/* 8 channels */
+	8, /* 8 channels */
 	sample_names,
 	berzerk_sh_start
 };
@@ -302,29 +267,24 @@ struct CustomSound_interface moonwarp_effects_interface =
 	exidy_effects_start, NULL, NULL, NULL
 };
 
-WRITE8_HANDLER( moonwarp_sound_w )
+WRITE8_HANDLER(moonwarp_sound_w)
 {
-	if (offset == 4)
-	{
-		if ((data >> 6) == 0)
-		{
+	if (offset == 4) {
+		if ((data >> 6) == 0) {
 			s14001a_word_w(0, data);
 			s14001a_start_w(0, 1);
 			s14001a_start_w(0, 0);
-		}
-		else if ((data >> 6) == 1)
-		{
+		} else if ((data >> 6) == 1) {
 			sndti_set_output_gain(SOUND_CUSTOM, 0, 0, ((data >> 3) & 7) / 7.0);
 			s14001a_set_clock(2500000 / (16 - (data & 7)) / 8);
 		}
-	}
-	else if (offset == 6)
+	} else if (offset == 6)
 		exidy_sfxctrl_w(data >> 6, data);
 	else
 		exidy_sh6840_w(offset, data);
 }
 
-READ8_HANDLER( moonwarp_sound_r )
+READ8_HANDLER(moonwarp_sound_r)
 {
 	if (offset == 4)
 		return s14001a_speech_busy() ? 0 : 0x40;
@@ -332,3 +292,4 @@ READ8_HANDLER( moonwarp_sound_r )
 		return 0;
 	return exidy_sh6840_r(offset);
 }
+

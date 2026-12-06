@@ -90,7 +90,7 @@
 /* PC-Parallel Port */
 #include "includes/pclpt.h"
 #include "includes/centroni.h" /* centronics printer handshake simulation */
-#include "devices/printer.h" /* printer device */
+#include "devices/printer.h"   /* printer device */
 /* PC-AT keyboard */
 #include "machine/pckeybrd.h"
 /* change to superio later */
@@ -138,40 +138,33 @@ static int pcw16_system_status;
 static void pcw16_refresh_ints(void)
 {
 	/* any bits set excluding vsync */
-	if ((pcw16_system_status & (~0x04))!=0)
-	{
-		cpunum_set_input_line(0,0, HOLD_LINE);
-	}
-	else
-	{
-		cpunum_set_input_line(0,0, CLEAR_LINE);
+	if ((pcw16_system_status & (~0x04)) != 0) {
+		cpunum_set_input_line(0, 0, HOLD_LINE);
+	} else {
+		cpunum_set_input_line(0, 0, CLEAR_LINE);
 	}
 }
-
 
 static void pcw16_timer_callback(int dummy)
 {
 	/* do not increment past 15 */
-	if (pcw16_interrupt_counter!=15)
-	{
+	if (pcw16_interrupt_counter != 15) {
 		pcw16_interrupt_counter++;
 		/* display int */
-		pcw16_system_status |= (1<<0);
+		pcw16_system_status |= (1 << 0);
 	}
 
-	if (pcw16_interrupt_counter!=0)
-	{
+	if (pcw16_interrupt_counter != 0) {
 		pcw16_refresh_ints();
 	}
 }
 
-static ADDRESS_MAP_START(pcw16_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(pcw16_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x3fff) AM_READWRITE(MRA8_BANK1, MWA8_BANK5)
 	AM_RANGE(0x4000, 0x7fff) AM_READWRITE(MRA8_BANK2, MWA8_BANK6)
 	AM_RANGE(0x8000, 0xbfff) AM_READWRITE(MRA8_BANK3, MWA8_BANK7)
 	AM_RANGE(0xc000, 0xffff) AM_READWRITE(MRA8_BANK4, MWA8_BANK8)
 ADDRESS_MAP_END
-
 
 extern int pcw16_colour_palette[16];
 
@@ -180,7 +173,7 @@ static WRITE8_HANDLER(pcw16_palette_w)
 	pcw16_colour_palette[offset & 0x0f] = data & 31;
 }
 
-static char *pcw16_mem_ptr[4];
+static char* pcw16_mem_ptr[4];
 
 static const write8_handler pcw16_write_handler_dram[4] =
 {
@@ -198,7 +191,6 @@ static const read8_handler pcw16_read_handler_dram[4] =
 	MRA8_BANK4
 };
 
-
 /* PCW16 Flash interface */
 /* PCW16 can have two 1mb flash chips */
 
@@ -207,7 +199,7 @@ static const read8_handler pcw16_read_handler_dram[4] =
  */
 static int pcw16_flash0_bank_handler_r(int bank, int offset)
 {
-	int flash_offset = (pcw16_banks[bank]<<14) | offset;
+	int flash_offset = (pcw16_banks[bank] << 14) | offset;
 
 	return flash_bank_handler_r(0, flash_offset);
 }
@@ -217,7 +209,7 @@ static int pcw16_flash0_bank_handler_r(int bank, int offset)
  */
 static int pcw16_flash1_bank_handler_r(int bank, int offset)
 {
-	int flash_offset = ((pcw16_banks[bank]&0x03f)<<14) | offset;
+	int flash_offset = ((pcw16_banks[bank] & 0x03f) << 14) | offset;
 
 	return flash_bank_handler_r(1, flash_offset);
 }
@@ -225,22 +217,22 @@ static int pcw16_flash1_bank_handler_r(int bank, int offset)
 /**
  * Flash 0
  */
-static  READ8_HANDLER(pcw16_flash0_bank_handler0_r)
+static READ8_HANDLER(pcw16_flash0_bank_handler0_r)
 {
 	return pcw16_flash0_bank_handler_r(0, offset);
 }
 
-static  READ8_HANDLER(pcw16_flash0_bank_handler1_r)
+static READ8_HANDLER(pcw16_flash0_bank_handler1_r)
 {
 	return pcw16_flash0_bank_handler_r(1, offset);
 }
 
-static  READ8_HANDLER(pcw16_flash0_bank_handler2_r)
+static READ8_HANDLER(pcw16_flash0_bank_handler2_r)
 {
 	return pcw16_flash0_bank_handler_r(2, offset);
 }
 
-static  READ8_HANDLER(pcw16_flash0_bank_handler3_r)
+static READ8_HANDLER(pcw16_flash0_bank_handler3_r)
 {
 	return pcw16_flash0_bank_handler_r(3, offset);
 }
@@ -248,22 +240,22 @@ static  READ8_HANDLER(pcw16_flash0_bank_handler3_r)
 /**
  * Flash 1
  */
-static  READ8_HANDLER(pcw16_flash1_bank_handler0_r)
+static READ8_HANDLER(pcw16_flash1_bank_handler0_r)
 {
 	return pcw16_flash1_bank_handler_r(0, offset);
 }
 
-static  READ8_HANDLER(pcw16_flash1_bank_handler1_r)
+static READ8_HANDLER(pcw16_flash1_bank_handler1_r)
 {
 	return pcw16_flash1_bank_handler_r(1, offset);
 }
 
-static  READ8_HANDLER(pcw16_flash1_bank_handler2_r)
+static READ8_HANDLER(pcw16_flash1_bank_handler2_r)
 {
 	return pcw16_flash1_bank_handler_r(2, offset);
 }
 
-static  READ8_HANDLER(pcw16_flash1_bank_handler3_r)
+static READ8_HANDLER(pcw16_flash1_bank_handler3_r)
 {
 	return pcw16_flash1_bank_handler_r(3, offset);
 }
@@ -289,7 +281,7 @@ static read8_handler pcw16_flash1_bank_handlers_r[4] =
  */
 static void pcw16_flash0_bank_handler_w(int bank, int offset, int data)
 {
-	int flash_offset = (pcw16_banks[bank]<<14) | offset;
+	int flash_offset = (pcw16_banks[bank] << 14) | offset;
 
 	flash_bank_handler_w(0, flash_offset, data);
 }
@@ -299,9 +291,9 @@ static void pcw16_flash0_bank_handler_w(int bank, int offset, int data)
  */
 static void pcw16_flash1_bank_handler_w(int bank, int offset, int data)
 {
-	int flash_offset = ((pcw16_banks[bank]&0x03f)<<14) | offset;
+	int flash_offset = ((pcw16_banks[bank] & 0x03f) << 14) | offset;
 
-	flash_bank_handler_w(1, flash_offset,data);
+	flash_bank_handler_w(1, flash_offset, data);
 }
 
 /**
@@ -311,7 +303,6 @@ static WRITE8_HANDLER(pcw16_flash0_bank_handler0_w)
 {
 	pcw16_flash0_bank_handler_w(0, offset, data);
 }
-
 
 static WRITE8_HANDLER(pcw16_flash0_bank_handler1_w)
 {
@@ -328,7 +319,6 @@ static WRITE8_HANDLER(pcw16_flash0_bank_handler3_w)
 	pcw16_flash0_bank_handler_w(3, offset, data);
 }
 
-
 /**
  * Flash 1
  */
@@ -336,7 +326,6 @@ static WRITE8_HANDLER(pcw16_flash1_bank_handler0_w)
 {
 	pcw16_flash1_bank_handler_w(0, offset, data);
 }
-
 
 static WRITE8_HANDLER(pcw16_flash1_bank_handler1_w)
 {
@@ -369,8 +358,7 @@ static write8_handler pcw16_flash1_bank_handlers_w[4] =
 	pcw16_flash1_bank_handler3_w,
 };
 
-typedef enum
-{
+typedef enum {
 	/* rom which is really first block of flash0 */
 	PCW16_MEM_ROM,
 	/* flash 0 */
@@ -383,7 +371,7 @@ typedef enum
 	PCW16_MEM_NONE
 } PCW16_RAM_TYPE;
 
-static  READ8_HANDLER(pcw16_no_mem_r)
+static READ8_HANDLER(pcw16_no_mem_r)
 {
 	return 0x0ff;
 }
@@ -394,30 +382,30 @@ static void pcw16_set_bank_handlers(int bank, PCW16_RAM_TYPE type)
 	write8_handler write_handler;
 
 	switch (type) {
-	case PCW16_MEM_ROM:
+	case PCW16_MEM_ROM :
 		/* rom */
 		read_handler = pcw16_read_handler_dram[bank];
 		write_handler = MWA8_NOP;
 		break;
 
-	case PCW16_MEM_FLASH_1:
+	case PCW16_MEM_FLASH_1 :
 		/* sram */
 		read_handler = pcw16_flash0_bank_handlers_r[bank];
 		write_handler = pcw16_flash0_bank_handlers_w[bank];
 		break;
 
-	case PCW16_MEM_FLASH_2:
+	case PCW16_MEM_FLASH_2 :
 		read_handler = pcw16_flash1_bank_handlers_r[bank];
 		write_handler = pcw16_flash1_bank_handlers_w[bank];
 		break;
 
-	case PCW16_MEM_NONE:
+	case PCW16_MEM_NONE :
 		read_handler = pcw16_no_mem_r;
 		write_handler = MWA8_NOP;
 		break;
 
-	default:
-	case PCW16_MEM_DRAM:
+	default :
+	case PCW16_MEM_DRAM :
 		/* dram */
 		read_handler = pcw16_read_handler_dram[bank];
 		write_handler = pcw16_write_handler_dram[bank];
@@ -432,83 +420,62 @@ static void pcw16_set_bank_handlers(int bank, PCW16_RAM_TYPE type)
 
 static void pcw16_update_bank(int bank)
 {
-	unsigned char *mem_ptr = mess_ram;
+	unsigned char* mem_ptr = mess_ram;
 	int bank_id = 0;
 	int bank_offs = 0;
-
 
 	/* get memory bank */
 	bank_id = pcw16_banks[bank];
 
-
-	if ((bank_id & 0x080)==0)
-	{
+	if ((bank_id & 0x080) == 0) {
 		bank_offs = 0;
 
-		if (bank_id<4)
-		{
+		if (bank_id < 4) {
 			/*
 			 * lower 4 banks are write protected. Use the rom
 			 * loaded
 			 */
 			mem_ptr = &memory_region(REGION_CPU1)[0x010000];
-		}
-		else
-		{
+		} else {
 			/* nvram */
-			if ((bank_id & 0x040)==0)
-			{
-				mem_ptr = (unsigned char *)flash_get_base(0);
-			}
-			else
-			{
-				mem_ptr = (unsigned char *)flash_get_base(1);
+			if ((bank_id & 0x040) == 0) {
+				mem_ptr = (unsigned char*)flash_get_base(0);
+			} else {
+				mem_ptr = (unsigned char*)flash_get_base(1);
 			}
 		}
 
-	}
-	else
-	{
+	} else {
 		bank_offs = 128;
 		/* dram */
 		mem_ptr = mess_ram;
 	}
 
-	mem_ptr = mem_ptr + ((bank_id - bank_offs)<<14);
+	mem_ptr = mem_ptr + ((bank_id - bank_offs) << 14);
 	pcw16_mem_ptr[bank] = (char*)mem_ptr;
-	memory_set_bankptr((bank+1), mem_ptr);
-	memory_set_bankptr((bank+5), mem_ptr);
+	memory_set_bankptr((bank + 1), mem_ptr);
+	memory_set_bankptr((bank + 5), mem_ptr);
 
-	if ((bank_id & 0x080)==0)
-	{
+	if ((bank_id & 0x080) == 0) {
 		/* selections 0-3 within the first 64k are write protected */
-		if (bank_id<4)
-		{
+		if (bank_id < 4) {
 			/* rom */
 			pcw16_set_bank_handlers(bank, PCW16_MEM_ROM);
-		}
-		else
-		{
+		} else {
 			/*
 			 * selections 0-63 are for flash-rom 0, selections
 			 * 64-128 are for flash-rom 1
 			 */
-			if ((bank_id & 0x040)==0)
-			{
+			if ((bank_id & 0x040) == 0) {
 				pcw16_set_bank_handlers(bank, PCW16_MEM_FLASH_1);
-			}
-			else
-			{
+			} else {
 				pcw16_set_bank_handlers(bank, PCW16_MEM_FLASH_2);
 			}
 		}
-	}
-	else
-	{
+	} else {
 		pcw16_set_bank_handlers(bank, PCW16_MEM_DRAM);
 	}
 }
-
 
 /**
  * Update memory h/w
@@ -522,7 +489,7 @@ static void pcw16_update_memory(void)
 
 }
 
-static  READ8_HANDLER(pcw16_bankhw_r)
+static READ8_HANDLER(pcw16_bankhw_r)
 {
 
 	return pcw16_banks[offset];
@@ -547,19 +514,17 @@ static WRITE8_HANDLER(pcw16_video_control_w)
 unsigned char pcw16_keyboard_status;
 unsigned char pcw16_keyboard_data_shift;
 
+#define PCW16_KEYBOARD_PARITY_MASK          (1 << 7)
+#define PCW16_KEYBOARD_STOP_BIT_MASK        (1 << 6)
+#define PCW16_KEYBOARD_START_BIT_MASK       (1 << 5)
+#define PCW16_KEYBOARD_BUSY_STATUS          (1 << 4)
+#define PCW16_KEYBOARD_FORCE_KEYBOARD_CLOCK (1 << 1)
+#define PCW16_KEYBOARD_TRANSMIT_MODE        (1 << 0)
 
+#define PCW16_KEYBOARD_RESET_INTERFACE (1 << 2)
 
-#define PCW16_KEYBOARD_PARITY_MASK	(1<<7)
-#define PCW16_KEYBOARD_STOP_BIT_MASK (1<<6)
-#define PCW16_KEYBOARD_START_BIT_MASK (1<<5)
-#define PCW16_KEYBOARD_BUSY_STATUS	(1<<4)
-#define PCW16_KEYBOARD_FORCE_KEYBOARD_CLOCK (1<<1)
-#define PCW16_KEYBOARD_TRANSMIT_MODE (1<<0)
-
-#define PCW16_KEYBOARD_RESET_INTERFACE (1<<2)
-
-#define PCW16_KEYBOARD_DATA	(1<<1)
-#define PCW16_KEYBOARD_CLOCK (1<<0)
+#define PCW16_KEYBOARD_DATA  (1 << 1)
+#define PCW16_KEYBOARD_CLOCK (1 << 0)
 
 /* parity table. Used to set parity bit in keyboard status register */
 static int pcw16_keyboard_parity_table[256];
@@ -568,7 +533,7 @@ static int pcw16_keyboard_bits = 0;
 static int pcw16_keyboard_bits_output = 0;
 
 static int pcw16_keyboard_state = 0;
-static int pcw16_keyboard_previous_state=0;
+static int pcw16_keyboard_previous_state = 0;
 static void pcw16_keyboard_reset(void);
 static void pcw16_keyboard_int(int);
 
@@ -581,24 +546,21 @@ static void pcw16_keyboard_init(void)
 	 * if sum of all bits in the byte is even, then the data
 	 * has even parity, otherwise it has odd parity
 	 */
-	for (i=0; i<256; i++)
-	{
+	for (i = 0; i < 256; i++) {
 		int data;
 		int sum;
 
 		sum = 0;
 		data = i;
 
-		for (b=0; b<8; b++)
-		{
-			sum+=data & 0x01;
+		for (b = 0; b < 8; b++) {
+			sum += data & 0x01;
 
-			data = data>>1;
+			data = data >> 1;
 		}
 
 		pcw16_keyboard_parity_table[i] = sum & 0x01;
 	}
-
 
 	/* clear int */
 	pcw16_keyboard_int(0);
@@ -614,8 +576,7 @@ static void pcw16_keyboard_refresh_outputs(void)
 	pcw16_keyboard_bits_output = pcw16_keyboard_bits;
 
 	/* force clock low? */
-	if (pcw16_keyboard_state & PCW16_KEYBOARD_FORCE_KEYBOARD_CLOCK)
-	{
+	if (pcw16_keyboard_state & PCW16_KEYBOARD_FORCE_KEYBOARD_CLOCK) {
 		pcw16_keyboard_bits_output &= ~PCW16_KEYBOARD_CLOCK;
 	}
 }
@@ -624,8 +585,7 @@ static void pcw16_keyboard_set_clock_state(int state)
 {
 	pcw16_keyboard_bits &= ~PCW16_KEYBOARD_CLOCK;
 
-	if (state)
-	{
+	if (state) {
 		pcw16_keyboard_bits |= PCW16_KEYBOARD_CLOCK;
 	}
 
@@ -634,11 +594,10 @@ static void pcw16_keyboard_set_clock_state(int state)
 
 static void pcw16_keyboard_int(int state)
 {
-	pcw16_system_status &= ~(1<<1);
+	pcw16_system_status &= ~(1 << 1);
 
-	if (state)
-	{
-		pcw16_system_status |= (1<<1);
+	if (state) {
+		pcw16_system_status |= (1 << 1);
 	}
 
 	pcw16_refresh_ints();
@@ -653,7 +612,7 @@ static void pcw16_keyboard_reset(void)
 /**
  * Interfaces to a pc-at keyboard
  */
-static  READ8_HANDLER(pcw16_keyboard_data_shift_r)
+static READ8_HANDLER(pcw16_keyboard_data_shift_r)
 {
 	pcw16_keyboard_state &= ~(PCW16_KEYBOARD_BUSY_STATUS);
 
@@ -668,25 +627,24 @@ static  READ8_HANDLER(pcw16_keyboard_data_shift_r)
 /**
  * If force keyboard clock is low it is safe to send
  */
-static int		pcw16_keyboard_can_transmit(void)
+static int pcw16_keyboard_can_transmit(void)
 {
 	/* clock is not forced low */
 	/* and not busy - i.e. not already sent a char */
-	return ((pcw16_keyboard_bits_output & PCW16_KEYBOARD_CLOCK)!=0);
+	return (pcw16_keyboard_bits_output & PCW16_KEYBOARD_CLOCK) != 0;
 }
 
 /**
  * Issue a begin byte transfer
  */
-static void	pcw16_begin_byte_transfer(void)
+static void pcw16_begin_byte_transfer(void)
 {
 }
-
 
 /**
  * Signal a code has been received
  */
-static void	pcw16_keyboard_signal_byte_received(int data)
+static void pcw16_keyboard_signal_byte_received(int data)
 {
 
 	/* clear clock */
@@ -699,7 +657,7 @@ static void	pcw16_keyboard_signal_byte_received(int data)
 
 	/* initialise start, stop and parity bits */
 	pcw16_keyboard_state &= ~PCW16_KEYBOARD_START_BIT_MASK;
-	pcw16_keyboard_state |=PCW16_KEYBOARD_STOP_BIT_MASK;
+	pcw16_keyboard_state |= PCW16_KEYBOARD_STOP_BIT_MASK;
 
 	/*
 	 * "Keyboard data has odd parity, so the parity bit in the
@@ -710,12 +668,11 @@ static void	pcw16_keyboard_signal_byte_received(int data)
 	pcw16_keyboard_state &= ~PCW16_KEYBOARD_PARITY_MASK;
 
 	/* if data has even parity, set parity bit */
-	if ((pcw16_keyboard_parity_table[data])==0)
+	if ((pcw16_keyboard_parity_table[data]) == 0)
 		pcw16_keyboard_state |= PCW16_KEYBOARD_PARITY_MASK;
 
 	pcw16_keyboard_int(1);
 }
-
 
 static WRITE8_HANDLER(pcw16_keyboard_data_shift_w)
 {
@@ -732,16 +689,16 @@ static WRITE8_HANDLER(pcw16_keyboard_data_shift_w)
 
 }
 
-static  READ8_HANDLER(pcw16_keyboard_status_r)
+static READ8_HANDLER(pcw16_keyboard_status_r)
 {
 	/* bit 2,3 are bits 8 and 9 of vdu pointer */
-	return (pcw16_keyboard_state &
+	return pcw16_keyboard_state &
 		(PCW16_KEYBOARD_PARITY_MASK |
-		 PCW16_KEYBOARD_STOP_BIT_MASK |
-		 PCW16_KEYBOARD_START_BIT_MASK |
-		 PCW16_KEYBOARD_BUSY_STATUS |
-		 PCW16_KEYBOARD_FORCE_KEYBOARD_CLOCK |
-		 PCW16_KEYBOARD_TRANSMIT_MODE));
+		PCW16_KEYBOARD_STOP_BIT_MASK |
+		PCW16_KEYBOARD_START_BIT_MASK |
+		PCW16_KEYBOARD_BUSY_STATUS |
+		PCW16_KEYBOARD_FORCE_KEYBOARD_CLOCK |
+		PCW16_KEYBOARD_TRANSMIT_MODE);
 }
 
 static WRITE8_HANDLER(pcw16_keyboard_control_w)
@@ -750,31 +707,26 @@ static WRITE8_HANDLER(pcw16_keyboard_control_w)
 	pcw16_keyboard_previous_state = pcw16_keyboard_state;
 
 	/* if set, set parity */
-	if (data & 0x080)
-	{
+	if (data & 0x080) {
 		pcw16_keyboard_state |= PCW16_KEYBOARD_PARITY_MASK;
 	}
 
 	/* clear read/write bits */
 	pcw16_keyboard_state &=
 		~(PCW16_KEYBOARD_FORCE_KEYBOARD_CLOCK |
-			PCW16_KEYBOARD_TRANSMIT_MODE);
+		PCW16_KEYBOARD_TRANSMIT_MODE);
 	/* set read/write bits from data */
 	pcw16_keyboard_state |= (data & 0x03);
 
-	if (data & PCW16_KEYBOARD_RESET_INTERFACE)
-	{
+	if (data & PCW16_KEYBOARD_RESET_INTERFACE) {
 		pcw16_keyboard_reset();
 	}
 
-	if (data & PCW16_KEYBOARD_TRANSMIT_MODE)
-	{
+	if (data & PCW16_KEYBOARD_TRANSMIT_MODE) {
 		/* force clock changed */
-		if (((pcw16_keyboard_state^pcw16_keyboard_previous_state) & PCW16_KEYBOARD_FORCE_KEYBOARD_CLOCK)!=0)
-		{
+		if (((pcw16_keyboard_state ^ pcw16_keyboard_previous_state) & PCW16_KEYBOARD_FORCE_KEYBOARD_CLOCK) != 0) {
 			/* just cleared? */
-			if ((pcw16_keyboard_state & PCW16_KEYBOARD_FORCE_KEYBOARD_CLOCK)==0)
-			{
+			if ((pcw16_keyboard_state & PCW16_KEYBOARD_FORCE_KEYBOARD_CLOCK) == 0) {
 
 				/* write */
 				/* busy */
@@ -788,15 +740,11 @@ static WRITE8_HANDLER(pcw16_keyboard_control_w)
 			}
 		}
 
-
 	}
 
-	if (((pcw16_keyboard_state^pcw16_keyboard_previous_state) & PCW16_KEYBOARD_TRANSMIT_MODE)!=0)
-	{
-		if ((pcw16_keyboard_state & PCW16_KEYBOARD_TRANSMIT_MODE)==0)
-		{
-			if ((pcw16_system_status & (1<<1))!=0)
-			{
+	if (((pcw16_keyboard_state ^ pcw16_keyboard_previous_state) & PCW16_KEYBOARD_TRANSMIT_MODE) != 0) {
+		if ((pcw16_keyboard_state & PCW16_KEYBOARD_TRANSMIT_MODE) == 0) {
+			if ((pcw16_system_status & (1 << 1)) != 0) {
 				pcw16_keyboard_int(0);
 			}
 		}
@@ -805,18 +753,15 @@ static WRITE8_HANDLER(pcw16_keyboard_control_w)
 	pcw16_keyboard_refresh_outputs();
 }
 
-
 static void pcw16_keyboard_timer_callback(int dummy)
 {
 	at_keyboard_polling();
-	if (pcw16_keyboard_can_transmit())
-	{
+	if (pcw16_keyboard_can_transmit()) {
 		int data;
 
 		data = at_keyboard_read();
 
-		if (data!=-1)
-		{
+		if (data != -1) {
 
 			pcw16_keyboard_signal_byte_received(data);
 		}
@@ -833,9 +778,9 @@ static unsigned char rtc_years;
 static unsigned char rtc_control;
 static unsigned char rtc_256ths_seconds;
 
-static int rtc_days_in_each_month[]=
+static int rtc_days_in_each_month[] =
 {
-	31,/* jan */
+	31, /* jan */
 	28, /* feb */
 	31, /* march */
 	30, /* april */
@@ -846,7 +791,7 @@ static int rtc_days_in_each_month[]=
 	30, /* september */
 	31, /* october */
 	30, /* november */
-	31	/* december */
+	31  /* december */
 };
 
 static int rtc_days_in_february[] =
@@ -857,13 +802,10 @@ static int rtc_days_in_february[] =
 static void rtc_setup_max_days(void)
 {
 	/* february? */
-	if (rtc_months == 2)
-	{
+	if (rtc_months == 2) {
 		/* low two bits of year select number of days in february */
 		rtc_days_max = rtc_days_in_february[rtc_years & 0x03];
-	}
-	else
-	{
+	} else {
 		rtc_days_max = (unsigned char)rtc_days_in_each_month[rtc_months];
 	}
 }
@@ -873,44 +815,38 @@ static void rtc_timer_callback(int dummy)
 	int fraction_of_second;
 
 	/* halt counter? */
-	if ((rtc_control & 0x01)!=0)
-	{
+	if ((rtc_control & 0x01) != 0) {
 		/* no */
 
 		/* increment 256th's of a second register */
-		fraction_of_second = rtc_256ths_seconds+1;
+		fraction_of_second = rtc_256ths_seconds + 1;
 		/* add bit 8 = overflow */
-		rtc_seconds+=(fraction_of_second>>8);
+		rtc_seconds += (fraction_of_second >> 8);
 		/* ensure counter is in range 0-255 */
 		rtc_256ths_seconds = fraction_of_second & 0x0ff;
 	}
 
-	if (rtc_seconds>59)
-	{
+	if (rtc_seconds > 59) {
 		rtc_seconds = 0;
 
 		rtc_minutes++;
 
-		if (rtc_minutes>59)
-		{
+		if (rtc_minutes > 59) {
 			rtc_minutes = 0;
 
 			rtc_hours++;
 
-			if (rtc_hours>23)
-			{
+			if (rtc_hours > 23) {
 				rtc_hours = 0;
 
 				rtc_days++;
 
-				if (rtc_days>rtc_days_max)
-				{
+				if (rtc_days > rtc_days_max) {
 					rtc_days = 1;
 
 					rtc_months++;
 
-					if (rtc_months>12)
-					{
+					if (rtc_months > 12) {
 						rtc_months = 1;
 
 						/* 7 bit year counter */
@@ -923,46 +859,45 @@ static void rtc_timer_callback(int dummy)
 
 			}
 
-
 		}
 	}
 }
 
-static  READ8_HANDLER(rtc_year_invalid_r)
+static READ8_HANDLER(rtc_year_invalid_r)
 {
 	/*
 	 * year in lower 7 bits. RTC Invalid status is rtc_control bit 0
 	 * inverted
 	 */
-	return (rtc_years & 0x07f) | (((rtc_control & 0x01)<<7)^0x080);
+	return (rtc_years & 0x07f) | (((rtc_control & 0x01) << 7) ^ 0x080);
 }
 
-static  READ8_HANDLER(rtc_month_r)
+static READ8_HANDLER(rtc_month_r)
 {
 	return rtc_months;
 }
 
-static  READ8_HANDLER(rtc_days_r)
+static READ8_HANDLER(rtc_days_r)
 {
 	return rtc_days;
 }
 
-static  READ8_HANDLER(rtc_hours_r)
+static READ8_HANDLER(rtc_hours_r)
 {
 	return rtc_hours;
 }
 
-static  READ8_HANDLER(rtc_minutes_r)
+static READ8_HANDLER(rtc_minutes_r)
 {
 	return rtc_minutes;
 }
 
-static  READ8_HANDLER(rtc_seconds_r)
+static READ8_HANDLER(rtc_seconds_r)
 {
 	return rtc_seconds;
 }
 
-static  READ8_HANDLER(rtc_256ths_seconds_r)
+static READ8_HANDLER(rtc_256ths_seconds_r)
 {
 	return rtc_256ths_seconds;
 }
@@ -1005,7 +940,6 @@ static WRITE8_HANDLER(rtc_month_w)
 	rtc_setup_max_days();
 }
 
-
 static WRITE8_HANDLER(rtc_year_w)
 {
 	/* TODO: Writing register could cause next to increment! */
@@ -1020,57 +954,54 @@ static void pcw16_trigger_fdc_int(void)
 {
 	int state;
 
-	state = pcw16_system_status & (1<<6);
+	state = pcw16_system_status & (1 << 6);
 
-	switch (pcw16_fdc_int_code)
+	switch (pcw16_fdc_int_code) {
+	/* nmi */
+	case 0 :
 	{
-		/* nmi */
-		case 0:
-		{
-			/* I'm assuming that the nmi is edge triggered */
-			/*
+		/* I'm assuming that the nmi is edge triggered */
+		/*
 			 * a interrupt from the fdc will cause a change in line state, and
 			 * the nmi will be triggered, but when the state changes because the int
 			 * is cleared this will not cause another nmi
 			 */
-			/* I'll emulate it like this to be sure */
+		/* I'll emulate it like this to be sure */
 
-			if (state!=previous_fdc_int_state)
-			{
-				if (state)
-				{
-					/*
+		if (state != previous_fdc_int_state) {
+			if (state) {
+				/*
 					 * I'll pulse it because if I used hold-line I'm not sure
 					 * it would clear - to be checked
 					 */
-					cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
-				}
+				cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 			}
 		}
-		break;
+	}
+	break;
 
-		/* attach fdc to int */
-		case 1:
-		{
-			pcw16_refresh_ints();
-		}
-		break;
+	/* attach fdc to int */
+	case 1 :
+	{
+		pcw16_refresh_ints();
+	}
+	break;
 
-		/* do not interrupt */
-		default:
-			break;
+	/* do not interrupt */
+	default :
+		break;
 	}
 
 	previous_fdc_int_state = state;
 }
 
-static  READ8_HANDLER(pcw16_system_status_r)
+static READ8_HANDLER(pcw16_system_status_r)
 {
 
 	return pcw16_system_status | (readinputport(0) & 0x04);
 }
 
-static  READ8_HANDLER(pcw16_timer_interrupt_counter_r)
+static READ8_HANDLER(pcw16_timer_interrupt_counter_r)
 {
 	int data;
 
@@ -1078,106 +1009,103 @@ static  READ8_HANDLER(pcw16_timer_interrupt_counter_r)
 
 	pcw16_interrupt_counter = 0;
 	/* clear display int */
-	pcw16_system_status &= ~(1<<0);
+	pcw16_system_status &= ~(1 << 0);
 
 	pcw16_refresh_ints();
 
 	return data;
 }
 
-
 static WRITE8_HANDLER(pcw16_system_control_w)
 {
 
 	/* lower 4 bits define function code */
-	switch (data & 0x0f)
+	switch (data & 0x0f) {
+	/* no effect */
+	case 0x00 :
+	case 0x09 :
+	case 0x0a :
+	case 0x0d :
+	case 0x0e :
+		break;
+
+	/* system reset */
+	case 0x01 :
+		break;
+
+	/* connect IRQ6 input to /NMI */
+	case 0x02 :
 	{
-		/* no effect */
-		case 0x00:
-		case 0x09:
-		case 0x0a:
-		case 0x0d:
-		case 0x0e:
-			break;
+		pcw16_fdc_int_code = 0;
+	}
+	break;
 
-		/* system reset */
-		case 0x01:
-			break;
+	/* connect IRQ6 input to /INT */
+	case 0x03 :
+	{
+		pcw16_fdc_int_code = 1;
+	}
+	break;
 
-		/* connect IRQ6 input to /NMI */
-		case 0x02:
-		{
-			pcw16_fdc_int_code = 0;
-		}
-		break;
+	/* dis-connect IRQ6 input from /NMI and /INT */
+	case 0x04 :
+	{
+		pcw16_fdc_int_code = 2;
+	}
+	break;
 
-		/* connect IRQ6 input to /INT */
-		case 0x03:
-		{
-			pcw16_fdc_int_code = 1;
-		}
-		break;
+	/* set terminal count */
+	case 0x05 :
+	{
+		pc_fdc_set_tc_state(1);
+	}
+	break;
 
-		/* dis-connect IRQ6 input from /NMI and /INT */
-		case 0x04:
-		{
-			pcw16_fdc_int_code = 2;
-		}
-		break;
+	/* clear terminal count */
+	case 0x06 :
+	{
+		pc_fdc_set_tc_state(0);
+	}
+	break;
 
-		/* set terminal count */
-		case 0x05:
-		{
-			pc_fdc_set_tc_state(1);
-		}
-		break;
+	/* bleeper on */
+	case 0x0b :
+	{
+		beep_set_state(0, 1);
+	}
+	break;
 
-		/* clear terminal count */
-		case 0x06:
-		{
-			pc_fdc_set_tc_state(0);
-		}
-		break;
+	/* bleeper off */
+	case 0x0c :
+	{
+		beep_set_state(0, 0);
+	}
+	break;
 
-		/* bleeper on */
-		case 0x0b:
-		{
-                        beep_set_state(0,1);
-		}
-		break;
+	/* drive video outputs */
+	case 0x07 :
+	{
+	}
+	break;
 
-		/* bleeper off */
-		case 0x0c:
-		{
-                        beep_set_state(0,0);
-		}
-		break;
+	/* float video outputs */
+	case 0x08 :
+	{
+	}
+	break;
 
-		/* drive video outputs */
-		case 0x07:
-		{
-		}
-		break;
+	/* set 4-bit output port to value X */
+	case 0x0f :
+	{
+		/* bit 7 - ?? */
+		/* bit 6 - ?? */
+		/* bit 5 - green/red led (1==green) */
+		/* bit 4 - monitor on/off (1==on) */
 
-		/* float video outputs */
-		case 0x08:
-		{
-		}
-		break;
+		pcw16_4_bit_port = data >> 4;
 
-		/* set 4-bit output port to value X */
-		case 0x0f:
-		{
-			/* bit 7 - ?? */
-			/* bit 6 - ?? */
-			/* bit 5 - green/red led (1==green) */
-			/* bit 4 - monitor on/off (1==on) */
-
-			pcw16_4_bit_port = data>>4;
-
-
-		}
-		break;
+	}
+	break;
 	}
 }
 
@@ -1186,7 +1114,7 @@ static WRITE8_HANDLER(pcw16_system_control_w)
  */
 static WRITE8_HANDLER(pcw16_superio_fdc_datarate_w)
 {
-	pc_fdc_w(PC_FDC_DATA_RATE_REGISTER,data);
+	pc_fdc_w(PC_FDC_DATA_RATE_REGISTER, data);
 }
 
 /**
@@ -1208,7 +1136,7 @@ static WRITE8_HANDLER(pcw16_superio_fdc_data_w)
 /**
  * Write to Super I/O chip. FDC Data Register
  */
-static  READ8_HANDLER(pcw16_superio_fdc_data_r)
+static READ8_HANDLER(pcw16_superio_fdc_data_r)
 {
 	return pc_fdc_r(PC_FDC_DATA_REGISTER);
 }
@@ -1216,31 +1144,30 @@ static  READ8_HANDLER(pcw16_superio_fdc_data_r)
 /**
  * Write to Super I/O chip. FDC Main Status Register
  */
-static  READ8_HANDLER(pcw16_superio_fdc_main_status_register_r)
+static READ8_HANDLER(pcw16_superio_fdc_main_status_register_r)
 {
 	return pc_fdc_r(PC_FDC_MAIN_STATUS_REGISTER);
 }
 
-static  READ8_HANDLER(pcw16_superio_fdc_digital_input_register_r)
+static READ8_HANDLER(pcw16_superio_fdc_digital_input_register_r)
 {
 	return pc_fdc_r(PC_FDC_DIGITIAL_INPUT_REGISTER);
 }
 
-static void	pcw16_fdc_interrupt(int state)
+static void pcw16_fdc_interrupt(int state)
 {
 	/* IRQ6 */
 	/* bit 6 of PCW16 system status indicates floppy ints */
-	pcw16_system_status &= ~(1<<6);
+	pcw16_system_status &= ~(1 << 6);
 
-	if (state)
-	{
-		pcw16_system_status |= (1<<6);
+	if (state) {
+		pcw16_system_status |= (1 << 6);
 	}
 
 	pcw16_trigger_fdc_int();
 }
 
-static const struct pc_fdc_interface pcw16_fdc_interface=
+static const struct pc_fdc_interface pcw16_fdc_interface =
 {
 	NEC765A,
 	pcw16_fdc_interrupt,
@@ -1249,12 +1176,11 @@ static const struct pc_fdc_interface pcw16_fdc_interface=
 
 static void pcw16_com_interrupt(int nr, int state)
 {
-	static const int irq[2]={4,3};
-	pcw16_system_status &= ~(1<<irq[nr]);
+	static const int irq[2] = { 4, 3 };
+	pcw16_system_status &= ~(1 << irq[nr]);
 
-	if (state)
-	{
-		pcw16_system_status |= (1<<irq[nr]);
+	if (state) {
+		pcw16_system_status |= (1 << irq[nr]);
 	}
 
 	pcw16_refresh_ints();
@@ -1262,27 +1188,25 @@ static void pcw16_com_interrupt(int nr, int state)
 
 static void pcw16_com_refresh_connected(int serial_port_id)
 {
-	switch (serial_port_id)
+	switch (serial_port_id) {
+	case 1 :
 	{
-		case 1:
-		{
-			int new_inputs;
+		int new_inputs;
 
-			new_inputs = 0;
+		new_inputs = 0;
 
-			/* Power switch is connected to Ring indicator */
-			if (readinputport(0) & 0x040)
-			{
-				new_inputs = UART8250_INPUTS_RING_INDICATOR;
-			}
-
-			uart8250_handshake_in(1, new_inputs);
+		/* Power switch is connected to Ring indicator */
+		if (readinputport(0) & 0x040) {
+			new_inputs = UART8250_INPUTS_RING_INDICATOR;
 		}
-		break;
+
+		uart8250_handshake_in(1, new_inputs);
+	}
+	break;
 	}
 }
 
-static uart8250_interface pcw16_com_interface[2]=
+static uart8250_interface pcw16_com_interface[2] =
 {
 	{
 		TYPE16550,
@@ -1302,12 +1226,10 @@ static uart8250_interface pcw16_com_interface[2]=
 	}
 };
 
-
-
 static ADDRESS_MAP_START(pcw16_io, ADDRESS_SPACE_IO, 8)
 	/* super i/o chip */
 	AM_RANGE(0x01a, 0x01a) AM_WRITE(pcw16_superio_fdc_digital_output_register_w)
-    AM_RANGE(0x01c, 0x01c) AM_READ(pcw16_superio_fdc_main_status_register_r)
+	AM_RANGE(0x01c, 0x01c) AM_READ(pcw16_superio_fdc_main_status_register_r)
 	AM_RANGE(0x01d, 0x01d) AM_READWRITE(pcw16_superio_fdc_data_r, pcw16_superio_fdc_data_w)
 	AM_RANGE(0x01f, 0x01f) AM_READWRITE(pcw16_superio_fdc_digital_input_register_r, pcw16_superio_fdc_datarate_w)
 	AM_RANGE(0x020, 0x027) AM_READWRITE(uart8250_0_r, uart8250_0_w)
@@ -1328,7 +1250,6 @@ static ADDRESS_MAP_START(pcw16_io, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0x0fe, 0x0fe) AM_READWRITE(rtc_month_r, rtc_month_w)
 	AM_RANGE(0x0ff, 0x0ff) AM_READWRITE(rtc_year_invalid_r, rtc_year_w)
 ADDRESS_MAP_END
-
 
 static void pcw16_reset(void)
 {
@@ -1358,8 +1279,7 @@ static void pcw16_reset(void)
 	flash_reset(1);
 }
 
-
-static PC_LPT_CONFIG lpt_config = 
+static PC_LPT_CONFIG lpt_config =
 {
 	1,
 	LPT_UNIDIRECTIONAL, /* more one of these epp/ecp aware ports */
@@ -1372,7 +1292,7 @@ static CENTRONICS_CONFIG cent_config =
 	pc_lpt_handshake_in
 };
 
-static MACHINE_RESET( pcw16 )
+static MACHINE_RESET(pcw16)
 {
 	/* flash 0 */
 	flash_init(0);
@@ -1386,16 +1306,15 @@ static MACHINE_RESET( pcw16 )
 	pcw16_interrupt_counter = 0;
 
 	/* video ints */
-	timer_pulse(TIME_IN_MSEC(5.83), 0,pcw16_timer_callback);
+	timer_pulse(TIME_IN_MSEC(5.83), 0, pcw16_timer_callback);
 	/* rtc timer */
-	timer_pulse(TIME_IN_SEC(1.0f/256.0f), 0, rtc_timer_callback);
+	timer_pulse(TIME_IN_SEC(1.0f / 256.0f), 0, rtc_timer_callback);
 	/* keyboard timer */
 	timer_pulse(TIME_IN_HZ(50), 0, pcw16_keyboard_timer_callback);
 
-
 	pc_fdc_init(&pcw16_fdc_interface);
 	uart8250_init(0, pcw16_com_interface);
-	uart8250_init(1, pcw16_com_interface+1);
+	uart8250_init(1, pcw16_com_interface + 1);
 
 	pc_lpt_config(0, &lpt_config);
 	centronics_config(0, &cent_config);
@@ -1411,8 +1330,8 @@ static MACHINE_RESET( pcw16 )
 
 	pcw16_reset();
 
-	beep_set_state(0,0);
-	beep_set_frequency(0,3750);
+	beep_set_state(0, 0);
+	beep_set_frequency(0, 3750);
 
 	add_exit_callback(pcw16_machine_stop);
 }
@@ -1420,30 +1339,28 @@ static MACHINE_RESET( pcw16 )
 static void pcw16_machine_stop(void)
 {
 	/* flash 0 */
-	flash_store(0,"pcw16f1.nv");
+	flash_store(0, "pcw16f1.nv");
 	flash_finish(0);
 
-	flash_store(1,"pcw16f2.nv");
+	flash_store(1, "pcw16f2.nv");
 	flash_finish(1);
 }
 
 INPUT_PORTS_START(pcw16)
 	PORT_START
 	/* vblank */
-	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_VBLANK)
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_VBLANK)
 	/* power switch - default is on */
 	PORT_DIPNAME(0x40, 0x40, "Power Switch/Suspend")
-	PORT_DIPSETTING(0x0, DEF_STR( Off) )
-	PORT_DIPSETTING(0x40, DEF_STR( On) )
+	PORT_DIPSETTING(0x0, DEF_STR(Off))
+	PORT_DIPSETTING(0x40, DEF_STR(On))
 
-	PORT_INCLUDE( pc_mouse_mousesystems )	/* IN12 - IN14 */
+	PORT_INCLUDE(pc_mouse_mousesystems) /* IN12 - IN14 */
 
-	PORT_INCLUDE( at_keyboard )		/* IN4 - IN11 */
+	PORT_INCLUDE(at_keyboard) /* IN4 - IN11 */
 INPUT_PORTS_END
 
-
-
-static MACHINE_DRIVER_START( pcw16 )
+static MACHINE_DRIVER_START(pcw16)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(Z80, 16000000)
 	MDRV_CPU_PROGRAM_MAP(pcw16_map, 0)
@@ -1452,18 +1369,18 @@ static MACHINE_DRIVER_START( pcw16 )
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(1)
 
-	MDRV_MACHINE_RESET( pcw16 )
+	MDRV_MACHINE_RESET(pcw16)
 
-    /* video hardware */
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(PCW16_SCREEN_WIDTH, PCW16_SCREEN_HEIGHT)
-	MDRV_VISIBLE_AREA(0, PCW16_SCREEN_WIDTH-1, 0, PCW16_SCREEN_HEIGHT-1)
+	MDRV_VISIBLE_AREA(0, PCW16_SCREEN_WIDTH - 1, 0, PCW16_SCREEN_HEIGHT - 1)
 	MDRV_PALETTE_LENGTH(PCW16_NUM_COLOURS)
 	MDRV_COLORTABLE_LENGTH(PCW16_NUM_COLOURS)
-	MDRV_PALETTE_INIT( pcw16 )
+	MDRV_PALETTE_INIT(pcw16)
 
-	MDRV_VIDEO_START( pcw16 )
-	MDRV_VIDEO_UPDATE( pcw16 )
+	MDRV_VIDEO_START(pcw16)
+	MDRV_VIDEO_UPDATE(pcw16)
 
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
@@ -1471,47 +1388,45 @@ static MACHINE_DRIVER_START( pcw16 )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.00)
 MACHINE_DRIVER_END
 
-
 /*
  * the lower 64k of the flash-file memory is write protected. This contains the boot
  *  rom. The boot rom is also on the OS rescue disc. Handy!
  */
 ROM_START(pcw16)
-	ROM_REGION((0x010000+524288), REGION_CPU1,0)
-	ROM_LOAD("pcw045.sys",0x10000, 524288, CRC(c642f498))
+	ROM_REGION((0x010000 + 524288), REGION_CPU1, 0)
+	ROM_LOAD("pcw045.sys", 0x10000, 524288, CRC(c642f498))
 ROM_END
 
-static void pcw16_printer_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+static void pcw16_printer_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
 	/* printer */
-	switch(state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case DEVINFO_INT_COUNT:							info->i = 1; break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case DEVINFO_INT_COUNT :                                                 info->i = 1; break;
 
-		default:										printer_device_getinfo(devclass, state, info); break;
+	default :                                                                                printer_device_getinfo(devclass, state, info); break;
 	}
 }
 
-static void pcw16_floppy_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+static void pcw16_floppy_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
 	/* floppy */
-	switch(state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case DEVINFO_INT_COUNT:							info->i = 2; break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case DEVINFO_INT_COUNT :                                                 info->i = 2; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case DEVINFO_PTR_FLOPPY_OPTIONS:				info->p = (void *) floppyoptions_pc; break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case DEVINFO_PTR_FLOPPY_OPTIONS :                                info->p = (void*)floppyoptions_pc; break;
 
-		default:										floppy_device_getinfo(devclass, state, info); break;
+	default :                                                                                floppy_device_getinfo(devclass, state, info); break;
 	}
 }
 
 SYSTEM_CONFIG_START(pcw16)
-	CONFIG_RAM_DEFAULT(2048 * 1024)
-	CONFIG_DEVICE(pcw16_floppy_getinfo)
+CONFIG_RAM_DEFAULT(2048 * 1024)
+CONFIG_DEVICE(pcw16_floppy_getinfo)
 SYSTEM_CONFIG_END
 
 /* YEAR  NAME     PARENT	COMPAT	MACHINE    INPUT     INIT   CONFIG,  COMPANY          FULLNAME */
-COMP( 1995, pcw16,	  0,		0,		pcw16,	   pcw16,    0,	    pcw16,   "Amstrad plc",   "PCW16", 0)
+COMP(1995, pcw16, 0, 0, pcw16, pcw16, 0, pcw16, "Amstrad plc", "PCW16", 0)
+

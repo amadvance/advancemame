@@ -11,7 +11,7 @@
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details. 
+ * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
@@ -32,22 +32,23 @@ typedef uint8 BYTE;
 typedef uint16 WORD;
 typedef uint32 DWORD;
 
-#define assert(a) do { } while(0)
+#define assert(a) do { } while (0)
 
 #define __dpmi_regs regs_32
 
 void _pascal int_1a_call(regs_32 far* regs);
 void _pascal int_10_call(regs_32 far* regs);
 
-int __dpmi_int(int _vector, regs_32 far * _regs);
+int __dpmi_int(int _vector, regs_32 far* _regs);
 
 void dosmemget(unsigned long offset, unsigned length, void far* buffer);
 
-#define	_farpokeb(seg,off,value) ((*(BYTE*)MK_FP(seg,off)) = (value))
-#define	_farpeekb(seg,off) (*(BYTE*)MK_FP(seg,off))
-#define	_farpokew(seg,off,value) ((*(WORD*)MK_FP(seg,off)) = (value))
-#define	_farpeekw(seg,off) (*(WORD*)MK_FP(seg,off))
-#define	_farpokel(seg,off,value) ((*(DWORD*)MK_FP(seg,off)) = (value))
-#define	_farpeekl(seg,off) (*(DWORD*)MK_FP(seg,off))
+#define _farpokeb(seg, off, value) ((*(BYTE*)MK_FP(seg, off)) = (value))
+#define _farpeekb(seg, off)        (*(BYTE*)MK_FP(seg, off))
+#define _farpokew(seg, off, value) ((*(WORD*)MK_FP(seg, off)) = (value))
+#define _farpeekw(seg, off)        (*(WORD*)MK_FP(seg, off))
+#define _farpokel(seg, off, value) ((*(DWORD*)MK_FP(seg, off)) = (value))
+#define _farpeekl(seg, off)        (*(DWORD*)MK_FP(seg, off))
 
 #endif
+

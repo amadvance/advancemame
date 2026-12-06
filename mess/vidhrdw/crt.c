@@ -31,30 +31,26 @@
 
 #include "vidhrdw/crt.h"
 
-
-typedef struct
-{
-	int intensity;		/* current intensity of the pixel */
-							/* a node is not in the list when (intensity == -1) */
-	int next;			/* index of next pixel in list */
+typedef struct {
+	int intensity; /* current intensity of the pixel */
+	/* a node is not in the list when (intensity == -1) */
+	int next; /* index of next pixel in list */
 } point;
 
-static point *list;		/* array of (crt_window_width*crt_window_height) point */
-static int *list_head;	/* head of the list of lit pixels (index in the array) */
-							/* keep a separate list for each display line (makes the video code slightly faster) */
+static point* list;    /* array of (crt_window_width*crt_window_height) point */
+static int* list_head; /* head of the list of lit pixels (index in the array) */
+/* keep a separate list for each display line (makes the video code slightly faster) */
 
-static int decay_counter;	/* incremented each frame (tells for how many frames the CRT has decayed between two screen refresh) */
+static int decay_counter; /* incremented each frame (tells for how many frames the CRT has decayed between two screen refresh) */
 
 /* CRT window */
 static int window_offset_x, window_offset_y, window_width, window_height;
 
-enum
-{
-	intensity_pixel_not_in_list = -1	/* special value that tells that the node is not in list */
+enum {
+	intensity_pixel_not_in_list = -1 /* special value that tells that the node is not in list */
 };
 static int num_intensity_levels;
 #define intensity_new_pixel num_intensity_levels
-
 
 /**
  * video_start_crt
@@ -77,19 +73,17 @@ int video_start_crt(int num_levels, int offset_x, int offset_y, int width, int h
 	list_head = auto_malloc(window_height * sizeof(int));
 
 	/* fill with black and set up list as empty */
-	for (i=0; i<(window_width * window_height); i++)
-	{
+	for (i = 0; i < (window_width * window_height); i++) {
 		list[i].intensity = intensity_pixel_not_in_list;
 	}
 
-	for (i=0; i<window_height; i++)
+	for (i = 0; i < window_height; i++)
 		list_head[i] = -1;
 
 	decay_counter = 0;
 
 	return 0;
 }
-
 
 /**
  * crt_plot
@@ -98,23 +92,22 @@ int video_start_crt(int num_levels, int offset_x, int offset_y, int width, int h
  */
 void crt_plot(int x, int y)
 {
-	point *node;
+	point* node;
 	int list_index;
 
 	/* compute pixel coordinates */
-	if (x<0) x=0;
-	if (y<0) y=0;
-	if ((x>(window_width-1)) || ((y>window_height-1)))
+	if (x < 0) x = 0;
+	if (y < 0) y = 0;
+	if ((x > (window_width - 1)) || ((y > window_height - 1)))
 		return;
-	y = (window_height-1) - y;
+	y = (window_height - 1) - y;
 
 	/* find entry in list */
-	list_index = x + y*window_width;
+	list_index = x + y * window_width;
 
-	node = & list[list_index];
+	node = &list[list_index];
 
-	if (node->intensity == intensity_pixel_not_in_list)
-	{	/* insert node in list if it is not in it */
+	if (node->intensity == intensity_pixel_not_in_list) { /* insert node in list if it is not in it */
 		node->next = list_head[y];
 		list_head[y] = list_index;
 	}
@@ -122,24 +115,22 @@ void crt_plot(int x, int y)
 	node->intensity = intensity_new_pixel;
 }
 
-
 /**
  * video_eof_crt
  *
  * keep track of time
  */
-VIDEO_EOF( crt )
+VIDEO_EOF(crt)
 {
 	decay_counter++;
 }
-
 
 /**
  * video_update_crt
  *
  * update the bitmap
  */
-void video_update_crt(mame_bitmap *bitmap)
+void video_update_crt(mame_bitmap* bitmap)
 {
 	int i, p_i;
 	int y;
@@ -147,22 +138,19 @@ void video_update_crt(mame_bitmap *bitmap)
 	/* if (decay_counter) */
 	{
 		/* some time has elapsed: let's update the screen */
-		for (y=0; y<window_height; y++)
-		{
-			UINT16 *line = (UINT16 *)bitmap->line[y+window_offset_y];
+		for (y = 0; y < window_height; y++) {
+			UINT16* line = (UINT16*)bitmap->line[y + window_offset_y];
 
 			p_i = -1;
 
-			for (i=list_head[y]; (i != -1); i=list[i].next)
-			{
-				point *node = & list[i];
+			for (i = list_head[y]; (i != -1); i = list[i].next) {
+				point* node = &list[i];
 				int x = (i % window_width) + window_offset_x;
 
 				if (node->intensity == intensity_new_pixel)
 					/* new pixel: set to max intensity */
-					node->intensity = num_intensity_levels-1;
-				else
-				{
+					node->intensity = num_intensity_levels - 1;
+				else {
 					/* otherwise, apply intensity decay */
 					node->intensity -= decay_counter;
 					if (node->intensity < 0)
@@ -173,9 +161,8 @@ void video_update_crt(mame_bitmap *bitmap)
 				line[x] = Machine->pens[node->intensity];
 
 				if (node->intensity != 0)
-					p_i = i;	/* current node will be next iteration's previous node */
-				else
-				{	/* delete current node */
+					p_i = i; /* current node will be next iteration's previous node */
+				else { /* delete current node */
 					node->intensity = intensity_pixel_not_in_list;
 					if (p_i != -1)
 						list[p_i].next = node->next;
@@ -188,3 +175,4 @@ void video_update_crt(mame_bitmap *bitmap)
 		decay_counter = 0;
 	}
 }
+

@@ -11,7 +11,7 @@
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details. 
+ * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
@@ -43,14 +43,14 @@ void video_put(uint8* line, unsigned y, unsigned width)
 		return;
 	if (width > 320)
 		width = 320;
-	memcpy(MK_FP(0xA000, y*320), line, width);
+	memcpy(MK_FP(0xA000, y * 320), line, width);
 }
 
 void palette_put(uint8* palette)
 {
 	unsigned i;
 	outportb(0x3C8, 0);
-	for(i=0;i<256;++i) {
+	for (i = 0; i < 256; ++i) {
 		outportb(0x3C9, palette[0] >> 2);
 		outportb(0x3C9, palette[1] >> 2);
 		outportb(0x3C9, palette[2] >> 2);
@@ -62,7 +62,7 @@ void palette_clear(void)
 {
 	unsigned i;
 	outportb(0x3C8, 0);
-	for(i=0;i<256*3;++i)
+	for (i = 0; i < 256 * 3; ++i)
 		outportb(0x3C9, 0);
 }
 
@@ -88,7 +88,7 @@ uint8 card_in(int edx)
 
 int card_crtc_address_get(void)
 {
-	if((card_in(0x3CC) & 0x01) == 0)
+	if ((card_in(0x3CC) & 0x01) == 0)
 		return 0x3B4;
 	else
 		return 0x3D4;
@@ -96,7 +96,7 @@ int card_crtc_address_get(void)
 
 void card_crtc_set(uint8 __idx, uint8 data)
 {
-	card_out(card_crtc_address_get(),    __idx);
+	card_out(card_crtc_address_get(), __idx);
 	card_out(card_crtc_address_get() + 1, data);
 }
 
@@ -150,23 +150,23 @@ uint8 file_get(int f)
 /* pcx */
 
 struct pcx_header {
-	uint8 manufacturer; /* Constant Flag, 10 = ZSoft .pcx */
-	uint8 version; /* Version informatio */
-	uint8 encoding; /* 1 = .PCX run length encoding */
+	uint8 manufacturer;   /* Constant Flag, 10 = ZSoft .pcx */
+	uint8 version;        /* Version informatio */
+	uint8 encoding;       /* 1 = .PCX run length encoding */
 	uint8 bits_per_pixel; /*  Number of bits to represent a pixel (per Plane) - 1, 2, 4, or 8 */
-	uint16 x_min; /* Image Dimensions */
+	uint16 x_min;         /* Image Dimensions */
 	uint16 y_min;
 	uint16 x_max;
 	uint16 y_max;
-	uint16 hdpi; /* Horizontal Resolution of image in DPI */
-	uint16 vdpi; /*	Vertical Resolution of image in DPI*  */
+	uint16 hdpi;         /* Horizontal Resolution of image in DPI */
+	uint16 vdpi;         /*	Vertical Resolution of image in DPI*  */
 	uint8 colornmap[48]; /*	Color palette setting */
 	uint8 reserverd;
-	uint8 planes; /* Number of color planes  */
+	uint8 planes;          /* Number of color planes  */
 	uint16 bytes_per_line; /* Number of bytes to allocate for a scanline plane.  MUST be an EVEN number.  Do NOT calculate from Xmax-Xmin. */
-	uint16 palette_info; /* 1 = Color/BW, 2 = Grayscale (ignored in PB IV/ IV +) */
-	uint16 h_screen_size; /* Horizontal screen size in pixels */
-	uint16 v_screen_size; /* Vertical screen size in pixels.  */
+	uint16 palette_info;   /* 1 = Color/BW, 2 = Grayscale (ignored in PB IV/ IV +) */
+	uint16 h_screen_size;  /* Horizontal screen size in pixels */
+	uint16 v_screen_size;  /* Vertical screen size in pixels.  */
 	uint8 filler[54];
 };
 
@@ -206,7 +206,7 @@ static void pcx_decode(uint8* buffer, unsigned size, int f, struct pcx_decode_st
 
 uint8 pcx_buffer[1024];
 
-int pcx_load(const char *filename)
+int pcx_load(const char* filename)
 {
 	int f;
 	struct pcx_header h;
@@ -217,7 +217,7 @@ int pcx_load(const char *filename)
 		goto out;
 	}
 
-	if (read(f, &h, sizeof(h))!=sizeof(h)) {
+	if (read(f, &h, sizeof(h)) != sizeof(h)) {
 		goto out_close;
 	}
 
@@ -233,21 +233,21 @@ int pcx_load(const char *filename)
 	width = h.x_max - h.x_min + 1;
 	height = h.y_max - h.y_min + 1;
 
-	for(y=0;y<height;++y) {
+	for (y = 0; y < height; ++y) {
 		struct pcx_decode_state state;
 		state.count = 0;
 		pcx_decode(pcx_buffer, width, f, &state, 1);
 		video_put(pcx_buffer, y, width);
 		pcx_decode(0, h.bytes_per_line - width, f, &state, 0);
-		if (state.count!=0)
+		if (state.count != 0)
 			goto out_close;
 	}
 
-	if (file_get(f)!=12)
+	if (file_get(f) != 12)
 		goto out_close;
 
 	/* load the palette */
-	for(y=0;y<768;++y)
+	for (y = 0; y < 768; ++y)
 		pcx_buffer[y] = file_get(f);
 	palette_put(pcx_buffer);
 
@@ -331,7 +331,7 @@ int main(int argl, const char far* args)
 
 	if (arg_load) {
 		video_set(0x13);
-		if (pcx_load(file)!=0) {
+		if (pcx_load(file) != 0) {
 			cputs("Error loading file ");
 			cputs(file);
 			cputs("\r\n");
@@ -350,3 +350,4 @@ int main(int argl, const char far* args)
 
 	return EXIT_SUCCESS;
 }
+

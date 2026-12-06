@@ -20,15 +20,14 @@
 
 #include "smc92x4.h"
 
-#define MAX_HFDC 1
-#define MAX_SECTOR_LEN 2048	/* ??? */
+#define MAX_HFDC       1
+#define MAX_SECTOR_LEN 2048 /* ??? */
 
 /* hfdc state structure */
-typedef struct hfdc_t
-{
-	UINT8 status;		/* command status register */
-	UINT8 disk_sel;		/* disk selection state */
-	UINT8 regs[10+6];
+typedef struct hfdc_t {
+	UINT8 status;   /* command status register */
+	UINT8 disk_sel; /* disk selection state */
+	UINT8 regs[10 + 6];
 	/*
 	 * 4th through 10th registers are actually 2 distinct
 	 * registers each (one is r/o and the other w/o).  The
@@ -42,13 +41,11 @@ typedef struct hfdc_t
 	void (*int_callback)(int which, int state);
 } hfdc_t;
 
-enum
-{
-	disk_sel_none = (UINT8) -1
+enum {
+	disk_sel_none = (UINT8)-1
 };
 
-enum
-{
+enum {
 	hfdc_reg_dma_low = 0,
 	hfdc_reg_dma_mid,
 	hfdc_reg_dma_high,
@@ -59,58 +56,57 @@ enum
 	hfdc_reg_retry_count,
 	hfdc_reg_mode,
 	hfdc_reg_term,
-		hfdc_reg_cur_head,
-		hfdc_reg_cur_cyl,
-		hfdc_reg_read_6,
-		hfdc_reg_read_7,
-		hfdc_reg_chip_stat,
-		hfdc_reg_drive_stat
+	hfdc_reg_cur_head,
+	hfdc_reg_cur_cyl,
+	hfdc_reg_read_6,
+	hfdc_reg_read_7,
+	hfdc_reg_chip_stat,
+	hfdc_reg_drive_stat
 };
 
 /* Definition of bits in the status register */
-#define ST_INTPEND	(1<<7)		/* interrupt pending */
-#define ST_DMAREQ	(1<<6)		/* DMA request */
-#define ST_DONE		(1<<5)		/* command done */
-#define ST_TERMCOD	(3<<3)		/* termination code (see below) */
-#define ST_RDYCHNG	(1<<2)		/* ready change */
-#define ST_OVRUN	(1<<1)		/* overrun/underrun */
-#define ST_BADSECT	(1<<0)		/* bad sector */
+#define ST_INTPEND (1 << 7) /* interrupt pending */
+#define ST_DMAREQ  (1 << 6) /* DMA request */
+#define ST_DONE    (1 << 5) /* command done */
+#define ST_TERMCOD (3 << 3) /* termination code (see below) */
+#define ST_RDYCHNG (1 << 2) /* ready change */
+#define ST_OVRUN   (1 << 1) /* overrun/underrun */
+#define ST_BADSECT (1 << 0) /* bad sector */
 
 /* Definition of the termination codes */
-#define ST_TC_SUCCESS	(0<<3)	/* Successful completion */
-#define ST_TC_RDIDERR	(1<<3)	/* Error in READ-ID sequence */
-#define ST_TC_VRFYERR	(2<<3)	/* Error in VERIFY sequence */
-#define ST_TC_DATAERR	(3<<3)	/* Error in DATA-TRANSFER seq. */
-
+#define ST_TC_SUCCESS (0 << 3) /* Successful completion */
+#define ST_TC_RDIDERR (1 << 3) /* Error in READ-ID sequence */
+#define ST_TC_VRFYERR (2 << 3) /* Error in VERIFY sequence */
+#define ST_TC_DATAERR (3 << 3) /* Error in DATA-TRANSFER seq. */
 
 /* Definition of bits in the Termination-Conditions register */
-#define TC_CRCPRE	(1<<7)		/* CRC register preset, must be 1 */
-#define TC_UNUSED	(1<<6)		/* bit 6 is not used and must be 0 */
-#define TC_INTDONE	(1<<5)		/* interrupt on done */
-#define TC_TDELDAT	(1<<4)		/* terminate on deleted data */
-#define TC_TDSTAT3	(1<<3)		/* terminate on drive status 3 change */
-#define TC_TWPROT	(1<<2)		/* terminate on write-protect (FDD only) */
-#define TC_INTRDCH	(1<<1)		/* interrupt on ready change (FDD only) */
-#define TC_TWRFLT	(1<<0)		/* interrupt on write-fault (HDD only) */
+#define TC_CRCPRE  (1 << 7) /* CRC register preset, must be 1 */
+#define TC_UNUSED  (1 << 6) /* bit 6 is not used and must be 0 */
+#define TC_INTDONE (1 << 5) /* interrupt on done */
+#define TC_TDELDAT (1 << 4) /* terminate on deleted data */
+#define TC_TDSTAT3 (1 << 3) /* terminate on drive status 3 change */
+#define TC_TWPROT  (1 << 2) /* terminate on write-protect (FDD only) */
+#define TC_INTRDCH (1 << 1) /* interrupt on ready change (FDD only) */
+#define TC_TWRFLT  (1 << 0) /* interrupt on write-fault (HDD only) */
 
 /* Definition of bits in the Chip-Status register */
-#define CS_RETREQ	(1<<7)		/* retry required */
-#define CS_ECCATT	(1<<6)		/* ECC correction attempted */
-#define CS_ECCERR	(1<<5)		/* ECC/CRC error */
-#define CS_DELDATA	(1<<4)		/* deleted data mark */
-#define CS_SYNCERR	(1<<3)		/* synchronization error */
-#define CS_COMPERR	(1<<2)		/* compare error */
-#define CS_PRESDRV	(3<<0)		/* present drive selected */
+#define CS_RETREQ  (1 << 7) /* retry required */
+#define CS_ECCATT  (1 << 6) /* ECC correction attempted */
+#define CS_ECCERR  (1 << 5) /* ECC/CRC error */
+#define CS_DELDATA (1 << 4) /* deleted data mark */
+#define CS_SYNCERR (1 << 3) /* synchronization error */
+#define CS_COMPERR (1 << 2) /* compare error */
+#define CS_PRESDRV (3 << 0) /* present drive selected */
 
 /* Definition of bits in the Disk-Status register */
-#define DS_SELACK	(1<<7)		/* select acknowledge (harddisk only!) */
-#define DS_INDEX	(1<<6)		/* index point */
-#define DS_SKCOM	(1<<5)		/* seek complete */
-#define DS_TRK00	(1<<4)		/* track 0 */
-#define DS_DSTAT3	(1<<3)		/* drive status 3 (MBZ) */
-#define DS_WRPROT	(1<<2)		/* write protect (floppy only!) */
-#define DS_READY	(1<<1)		/* drive ready bit */
-#define DS_WRFAULT	(1<<0)		/* write fault */
+#define DS_SELACK  (1 << 7) /* select acknowledge (harddisk only!) */
+#define DS_INDEX   (1 << 6) /* index point */
+#define DS_SKCOM   (1 << 5) /* seek complete */
+#define DS_TRK00   (1 << 4) /* track 0 */
+#define DS_DSTAT3  (1 << 3) /* drive status 3 (MBZ) */
+#define DS_WRPROT  (1 << 2) /* write protect (floppy only!) */
+#define DS_READY   (1 << 1) /* drive ready bit */
+#define DS_WRFAULT (1 << 0) /* write fault */
 
 static hfdc_t hfdc[MAX_HFDC];
 
@@ -124,19 +120,17 @@ static hfdc_t hfdc[MAX_HFDC];
  */
 static int floppy_read_id(int which, int disk_unit, int head)
 {
-	mess_image *disk_img = image_from_devtype_and_index(IO_FLOPPY, disk_unit);
+	mess_image* disk_img = image_from_devtype_and_index(IO_FLOPPY, disk_unit);
 	UINT8 revolution_count;
 	chrn_id id;
 
 	revolution_count = 0;
 
-	while (revolution_count < 4)
-	{
-		if (floppy_drive_get_next_id(disk_img, head, &id))
-		{
+	while (revolution_count < 4) {
+		if (floppy_drive_get_next_id(disk_img, head, &id)) {
 			hfdc[which].regs[hfdc_reg_cur_cyl] = id.C;
 			hfdc[which].regs[hfdc_reg_cur_head] = id.H;
-			hfdc[which].regs[hfdc_reg_read_6] = 0xfe;	/* ident byte */
+			hfdc[which].regs[hfdc_reg_read_6] = 0xfe; /* ident byte */
 			if (id.flags & ID_FLAG_DELETED_DATA)
 				hfdc[which].regs[hfdc_reg_chip_stat] |= CS_DELDATA;
 			return TRUE;
@@ -154,28 +148,25 @@ static int floppy_read_id(int which, int disk_unit, int head)
  * which: udc controller index
  * disk_unit: floppy drive index
  */
-static int floppy_find_sector(int which, int disk_unit, int cylinder, int head, int check_secnum, int sector, int *sector_data_id, int *sector_len)
+static int floppy_find_sector(int which, int disk_unit, int cylinder, int head, int check_secnum, int sector, int* sector_data_id, int* sector_len)
 {
-	mess_image *disk_img = image_from_devtype_and_index(IO_FLOPPY, disk_unit);
+	mess_image* disk_img = image_from_devtype_and_index(IO_FLOPPY, disk_unit);
 	UINT8 revolution_count;
 	chrn_id id;
 
 	revolution_count = 0;
 
-	while (revolution_count < 4)
-	{
-		if (floppy_drive_get_next_id(disk_img, head, &id))
-		{
+	while (revolution_count < 4) {
+		if (floppy_drive_get_next_id(disk_img, head, &id)) {
 			/* compare id values */
-			if ((id.C == cylinder) && (id.H == head) && ((id.R == sector) || ! check_secnum))
-			{
-				* sector_data_id = id.data_id;
-				* sector_len = 1 << (id.N+7);
-				assert((* sector_len) < MAX_SECTOR_LEN);
+			if ((id.C == cylinder) && (id.H == head) && ((id.R == sector) || !check_secnum)) {
+				*sector_data_id = id.data_id;
+				*sector_len = 1 << (id.N + 7);
+				assert((*sector_len) < MAX_SECTOR_LEN);
 
 				hfdc[which].regs[hfdc_reg_cur_cyl] = id.C;
 				hfdc[which].regs[hfdc_reg_cur_head] = id.H;
-				hfdc[which].regs[hfdc_reg_read_6] = 0xfe;	/* ident byte (right???) */
+				hfdc[which].regs[hfdc_reg_read_6] = 0xfe; /* ident byte (right???) */
 				if (id.flags & ID_FLAG_DELETED_DATA)
 					hfdc[which].regs[hfdc_reg_chip_stat] |= CS_DELDATA;
 				else
@@ -184,9 +175,8 @@ static int floppy_find_sector(int which, int disk_unit, int cylinder, int head, 
 			}
 		}
 
-		 /* index set? */
-		if (floppy_drive_get_flag_state(disk_img, FLOPPY_DRIVE_INDEX))
-		{
+		/* index set? */
+		if (floppy_drive_get_flag_state(disk_img, FLOPPY_DRIVE_INDEX)) {
 			/* update revolution count */
 			revolution_count++;
 		}
@@ -195,59 +185,55 @@ static int floppy_find_sector(int which, int disk_unit, int cylinder, int head, 
 	return FALSE;
 }
 
-static int smc92x4_floppy_read_sector(int which, int disk_unit, int cylinder, int head, int check_secnum, int sector, int *dma_address)
+static int smc92x4_floppy_read_sector(int which, int disk_unit, int cylinder, int head, int check_secnum, int sector, int* dma_address)
 {
 	int sector_data_id, sector_len;
 	UINT8 buf[MAX_SECTOR_LEN];
 	int i;
-	mess_image *disk_img = image_from_devtype_and_index(IO_FLOPPY, disk_unit);
+	mess_image* disk_img = image_from_devtype_and_index(IO_FLOPPY, disk_unit);
 
-	if (! floppy_find_sector(which, disk_unit, cylinder, head, check_secnum, sector, & sector_data_id, & sector_len))
-	{
+	if (!floppy_find_sector(which, disk_unit, cylinder, head, check_secnum, sector, &sector_data_id, &sector_len)) {
 		hfdc[which].status |= ST_TC_RDIDERR;
 		return FALSE;
 	}
 
-	floppy_drive_read_sector_data(disk_img, head, sector_data_id, (char *) buf, sector_len);
-	for (i=0; i<sector_len; i++)
-	{
+	floppy_drive_read_sector_data(disk_img, head, sector_data_id, (char*)buf, sector_len);
+	for (i = 0; i < sector_len; i++) {
 		(*hfdc[which].dma_write_callback)(which, *dma_address, buf[i]);
 		*dma_address = ((*dma_address) + 1) & 0xffffff;
 	}
 	return TRUE;
 }
 
-static int smc92x4_floppy_write_sector(int which, int disk_unit, int cylinder, int head, int check_secnum, int sector, int *dma_address)
+static int smc92x4_floppy_write_sector(int which, int disk_unit, int cylinder, int head, int check_secnum, int sector, int* dma_address)
 {
 	int sector_data_id, sector_len;
 	UINT8 buf[MAX_SECTOR_LEN];
 	int i;
-	mess_image *disk_img = image_from_devtype_and_index(IO_FLOPPY, disk_unit);
+	mess_image* disk_img = image_from_devtype_and_index(IO_FLOPPY, disk_unit);
 
-	if (! floppy_find_sector(which, disk_unit, cylinder, head, check_secnum, sector, & sector_data_id, & sector_len))
-	{
+	if (!floppy_find_sector(which, disk_unit, cylinder, head, check_secnum, sector, &sector_data_id, &sector_len)) {
 		hfdc[which].status |= ST_TC_RDIDERR;
 		return FALSE;
 	}
 
-	for (i=0; i<sector_len; i++)
-	{
+	for (i = 0; i < sector_len; i++) {
 		buf[i] = (*hfdc[which].dma_read_callback)(which, *dma_address);
 		*dma_address = ((*dma_address) + 1) & 0xffffff;
 	}
-	floppy_drive_write_sector_data(disk_img, head, sector_data_id, (char *) buf, sector_len, FALSE);
+	floppy_drive_write_sector_data(disk_img, head, sector_data_id, (char*)buf, sector_len, FALSE);
 	return TRUE;
 }
 
 static void floppy_step(int which, int disk_unit, int direction)
 {
-	mess_image *disk_img = image_from_devtype_and_index(IO_FLOPPY, disk_unit);
+	mess_image* disk_img = image_from_devtype_and_index(IO_FLOPPY, disk_unit);
 	floppy_drive_seek(disk_img, direction);
 }
 
 static UINT8 floppy_get_disk_status(int which, int disk_unit)
 {
-	mess_image *disk_img = image_from_devtype_and_index(IO_FLOPPY, disk_unit);
+	mess_image* disk_img = image_from_devtype_and_index(IO_FLOPPY, disk_unit);
 	int status = floppy_status(disk_img, -1);
 	int reply;
 
@@ -259,7 +245,7 @@ static UINT8 floppy_get_disk_status(int which, int disk_unit)
 		reply |= DS_TRK00;
 	if (status & FLOPPY_DRIVE_DISK_WRITE_PROTECTED)
 		reply |= DS_WRPROT;
-	if /*(status & FLOPPY_DRIVE_READY)*/(image_exists(disk_img))
+	if /*(status & FLOPPY_DRIVE_READY)*/ (image_exists(disk_img))
 		reply |= DS_READY;
 
 	return reply;
@@ -268,22 +254,20 @@ static UINT8 floppy_get_disk_status(int which, int disk_unit)
 #include "devices/harddriv.h"
 #include "harddisk.h"
 
-static struct
-{
-	hard_disk_file *hd_handle;
-	unsigned int wp : 1;		/* TRUE if disk is write-protected */
+static struct {
+	hard_disk_file* hd_handle;
+	unsigned int wp : 1; /* TRUE if disk is write-protected */
 	int current_cylinder;
 
 	/* disk geometry */
 	unsigned int cylinders, heads, sectors_per_track, bytes_per_sector;
 } hd[10];
 
-int smc92x4_hd_load(mess_image *image, int disk_unit)
+int smc92x4_hd_load(mess_image* image, int disk_unit)
 {
-	const hard_disk_info *info;
+	const hard_disk_info* info;
 
-	if (device_load_mess_hd(image, image_fp(image)) == INIT_PASS)
-	{
+	if (device_load_mess_hd(image, image_fp(image)) == INIT_PASS) {
 		hd[disk_unit].hd_handle = mess_hd_get_hard_disk_file(image);
 		hd[disk_unit].wp = !image_is_writable(image);
 		hd[disk_unit].current_cylinder = 0;
@@ -294,24 +278,22 @@ int smc92x4_hd_load(mess_image *image, int disk_unit)
 		hd[disk_unit].bytes_per_sector = info->sectorbytes;
 
 		if ((hd[disk_unit].cylinders > 2048) || (hd[disk_unit].heads > 16)
-				|| (hd[disk_unit].sectors_per_track > 256)
-				|| (hd[disk_unit].bytes_per_sector > 2048))
-		{
+			|| (hd[disk_unit].sectors_per_track > 256)
+			|| (hd[disk_unit].bytes_per_sector > 2048)) {
 			smc92x4_hd_unload(image, disk_unit);
 			return INIT_FAIL;
 		}
-		if (hd[disk_unit].bytes_per_sector != 256)
-		{
+		if (hd[disk_unit].bytes_per_sector != 256) {
 			smc92x4_hd_unload(image, disk_unit);
 			return INIT_FAIL;
 		}
 		return INIT_PASS;
-	}	
+	}
 
 	return INIT_FAIL;
 }
 
-void smc92x4_hd_unload(mess_image *image, int disk_unit)
+void smc92x4_hd_unload(mess_image* image, int disk_unit)
 {
 	device_unload_mess_hd(image);
 	hd[disk_unit].hd_handle = NULL;
@@ -321,57 +303,49 @@ static int harddisk_read_id(int which, int disk_unit, int head)
 {
 	hfdc[which].regs[hfdc_reg_cur_cyl] = hd[disk_unit].current_cylinder & 0xff;
 	hfdc[which].regs[hfdc_reg_cur_head] = ((hd[disk_unit].current_cylinder >> 4) & 0x70) | head;
-	hfdc[which].regs[hfdc_reg_read_6] = 0xfe;	/* ident byte */
+	hfdc[which].regs[hfdc_reg_read_6] = 0xfe; /* ident byte */
 
 	return TRUE;
 }
 
-static int harddisk_chs_to_lba(int which, int disk_unit, unsigned int cylinder, unsigned int head, unsigned int sector, UINT32 *lba)
+static int harddisk_chs_to_lba(int which, int disk_unit, unsigned int cylinder, unsigned int head, unsigned int sector, UINT32* lba)
 {
-	if (cylinder >= hd[disk_unit].cylinders)
-	{
-		hd[disk_unit].current_cylinder = hd[disk_unit].cylinders-1;
+	if (cylinder >= hd[disk_unit].cylinders) {
+		hd[disk_unit].current_cylinder = hd[disk_unit].cylinders - 1;
 		hfdc[which].status |= ST_TC_RDIDERR;
 		return FALSE;
-	}
-	else
-	{
+	} else {
 		hd[disk_unit].current_cylinder = cylinder;
 	}
-	if ((head >= hd[disk_unit].heads) || (sector >= hd[disk_unit].sectors_per_track))
-	{
+	if ((head >= hd[disk_unit].heads) || (sector >= hd[disk_unit].sectors_per_track)) {
 		hfdc[which].status |= ST_TC_RDIDERR;
 		return FALSE;
 	}
 
-	* lba = (cylinder*hd[disk_unit].heads + head)*hd[disk_unit].sectors_per_track + sector;
+	*lba = (cylinder * hd[disk_unit].heads + head) * hd[disk_unit].sectors_per_track + sector;
 
 	return TRUE;
 }
 
-static int harddisk_read_sector(int which, int disk_unit, int cylinder, int head, int sector, int *dma_address)
+static int harddisk_read_sector(int which, int disk_unit, int cylinder, int head, int sector, int* dma_address)
 {
 	UINT32 lba;
 	UINT8 buf[MAX_SECTOR_LEN];
 	int i;
 
-
-	if (!hd[disk_unit].hd_handle)
-	{
+	if (!hd[disk_unit].hd_handle) {
 		hfdc[which].status |= ST_TC_RDIDERR;
 		return FALSE;
 	}
 
-	if (! harddisk_chs_to_lba(which, disk_unit, cylinder, head, sector, &lba))
+	if (!harddisk_chs_to_lba(which, disk_unit, cylinder, head, sector, &lba))
 		return FALSE;
 
-	if (! hard_disk_read(hd[disk_unit].hd_handle, lba, 1, buf))
-	{
+	if (!hard_disk_read(hd[disk_unit].hd_handle, lba, 1, buf)) {
 		hfdc[which].status |= ST_TC_DATAERR;
 		return FALSE;
 	}
-	for (i=0; i<hd[disk_unit].bytes_per_sector; i++)
-	{
+	for (i = 0; i < hd[disk_unit].bytes_per_sector; i++) {
 		(*hfdc[which].dma_write_callback)(which, *dma_address, buf[i]);
 		*dma_address = ((*dma_address) + 1) & 0xffffff;
 	}
@@ -379,29 +353,25 @@ static int harddisk_read_sector(int which, int disk_unit, int cylinder, int head
 	return TRUE;
 }
 
-static int harddisk_write_sector(int which, int disk_unit, int cylinder, int head, int sector, int *dma_address)
+static int harddisk_write_sector(int which, int disk_unit, int cylinder, int head, int sector, int* dma_address)
 {
 	UINT32 lba;
 	UINT8 buf[MAX_SECTOR_LEN];
 	int i;
 
-
-	if (!hd[disk_unit].hd_handle)
-	{
+	if (!hd[disk_unit].hd_handle) {
 		hfdc[which].status |= ST_TC_RDIDERR;
 		return FALSE;
 	}
 
-	if (! harddisk_chs_to_lba(which, disk_unit, cylinder, head, sector, &lba))
+	if (!harddisk_chs_to_lba(which, disk_unit, cylinder, head, sector, &lba))
 		return FALSE;
 
-	for (i=0; i<hd[disk_unit].bytes_per_sector; i++)
-	{
+	for (i = 0; i < hd[disk_unit].bytes_per_sector; i++) {
 		buf[i] = (*hfdc[which].dma_read_callback)(which, *dma_address);
 		*dma_address = ((*dma_address) + 1) & 0xffffff;
 	}
-	if (! hard_disk_write(hd[disk_unit].hd_handle, lba, 1, buf))
-	{
+	if (!hard_disk_write(hd[disk_unit].hd_handle, lba, 1, buf)) {
 		hfdc[which].status |= ST_TC_DATAERR;
 		return FALSE;
 	}
@@ -414,7 +384,7 @@ static void harddisk_step(int which, int disk_unit, int direction)
 	hd[disk_unit].current_cylinder += direction;
 
 	if (hd[disk_unit].current_cylinder >= hd[disk_unit].cylinders)
-		hd[disk_unit].current_cylinder = hd[disk_unit].cylinders-1;
+		hd[disk_unit].current_cylinder = hd[disk_unit].cylinders - 1;
 	if (hd[disk_unit].current_cylinder < 0)
 		hd[disk_unit].current_cylinder = 0;
 }
@@ -425,8 +395,7 @@ static UINT8 harddisk_get_disk_status(int which, int disk_unit)
 
 	reply = 0;
 
-	if (hd[disk_unit].hd_handle)
-	{
+	if (hd[disk_unit].hd_handle) {
 		reply |= DS_SELACK;
 		reply |= DS_SKCOM;
 		if (hd[disk_unit].current_cylinder == 0)
@@ -440,14 +409,12 @@ static UINT8 harddisk_get_disk_status(int which, int disk_unit)
 	return reply;
 }
 
-
-
 /**
  * Initialize the controller
  */
-void smc92x4_init(int which, const smc92x4_intf *intf)
+void smc92x4_init(int which, const smc92x4_intf* intf)
 {
-	memset(& hfdc[which], 0, sizeof(hfdc[which]));
+	memset(&hfdc[which], 0, sizeof(hfdc[which]));
 	hfdc[which].select_callback = intf->select_callback;
 	hfdc[which].dma_read_callback = intf->dma_read_callback;
 	hfdc[which].dma_write_callback = intf->dma_write_callback;
@@ -463,10 +430,10 @@ void smc92x4_reset(int which)
 {
 	int i;
 
-	hfdc[which].status = 0;			/* ??? */
-	for (i=0; i<10; i++)
-		hfdc[which].regs[i] = 0;	/* ??? */
-	hfdc[which].reg_ptr = 0;		/* ??? */
+	hfdc[which].status = 0; /* ??? */
+	for (i = 0; i < 10; i++)
+		hfdc[which].regs[i] = 0;  /* ??? */
+	hfdc[which].reg_ptr = 0;          /* ??? */
 	if (hfdc[which].int_callback)
 		(*hfdc[which].int_callback)(which, 0);
 }
@@ -476,8 +443,7 @@ void smc92x4_reset(int which)
  */
 static void smc92x4_set_interrupt(int which, int state)
 {
-	if ((state != 0) != ((hfdc[which].status & ST_INTPEND) != 0))
-	{
+	if ((state != 0) != ((hfdc[which].status & ST_INTPEND) != 0)) {
 		if (state)
 			hfdc[which].status |= ST_INTPEND;
 		else
@@ -491,34 +457,30 @@ static void smc92x4_set_interrupt(int which, int state)
 /**
  * Select currently selected drive
  */
-static int get_selected_drive(int which, select_mode_t *select_mode, int *disk_unit)
+static int get_selected_drive(int which, select_mode_t* select_mode, int* disk_unit)
 {
-	if (hfdc[which].disk_sel == disk_sel_none)
-	{
-		* select_mode = sm_undefined;
-		* disk_unit = -1;
-	}
-	else
-	{
-		* select_mode = (select_mode_t) ((hfdc[which].disk_sel >> 2) & 0x3);
+	if (hfdc[which].disk_sel == disk_sel_none) {
+		*select_mode = sm_undefined;
+		*disk_unit = -1;
+	} else {
+		*select_mode = (select_mode_t)((hfdc[which].disk_sel >> 2) & 0x3);
 
-		switch (* select_mode)
-		{
-		case sm_at_harddisk:
-		case sm_harddisk:
-		case sm_floppy_slow:
-		case sm_floppy_fast:
+		switch (*select_mode) {
+		case sm_at_harddisk :
+		case sm_harddisk :
+		case sm_floppy_slow :
+		case sm_floppy_fast :
 			if (hfdc[which].select_callback)
-				* disk_unit = (* hfdc[which].select_callback)(which, * select_mode, hfdc[which].disk_sel & 0x3, hfdc[which].regs[hfdc_reg_retry_count] & 0xf);
+				*disk_unit = (*hfdc[which].select_callback)(which, *select_mode, hfdc[which].disk_sel & 0x3, hfdc[which].regs[hfdc_reg_retry_count] & 0xf);
 			else
-				* disk_unit = hfdc[which].disk_sel & 0x3;
+				*disk_unit = hfdc[which].disk_sel & 0x3;
 
-		case sm_undefined:
+		case sm_undefined :
 			break;
 		}
 	}
 
-	return (* disk_unit != -1);
+	return *disk_unit != -1;
 }
 
 /**
@@ -534,22 +496,21 @@ INLINE void set_command_done(int which)
 
 INLINE void step(int which, select_mode_t select_mode, int disk_unit, int direction)
 {
-	switch (select_mode)
-	{
-	case sm_undefined:
-	default:
+	switch (select_mode) {
+	case sm_undefined :
+	default :
 		break;
 
-	case sm_at_harddisk:
+	case sm_at_harddisk :
 		break;
 
-	case sm_harddisk:
+	case sm_harddisk :
 		/* hard disks may ignore programmed seeks */
 		harddisk_step(which, disk_unit, direction);
 		break;
 
-	case sm_floppy_slow:
-	case sm_floppy_fast:
+	case sm_floppy_slow :
+	case sm_floppy_fast :
 		floppy_step(which, disk_unit, direction);
 		break;
 	}
@@ -559,77 +520,69 @@ INLINE void step(int which, select_mode_t select_mode, int disk_unit, int direct
  * Perform the read_id phase on a drive
  */
 INLINE int read_id(int which, select_mode_t select_mode, int disk_unit, int head,
-					int do_implied_seek, int desired_cylinder)
+	int do_implied_seek, int desired_cylinder)
 {
 	int reply;
 
-	switch (select_mode)
-	{
-	case sm_undefined:
-	default:
+	switch (select_mode) {
+	case sm_undefined :
+	default :
 		reply = FALSE;
 		break;
 
-	case sm_at_harddisk:
+	case sm_at_harddisk :
 		reply = FALSE;
 		break;
 
-	case sm_harddisk:
+	case sm_harddisk :
 		reply = harddisk_read_id(which, disk_unit, head);
 		break;
 
-	case sm_floppy_slow:
-	case sm_floppy_fast:
+	case sm_floppy_slow :
+	case sm_floppy_fast :
 		reply = floppy_read_id(which, disk_unit, head);
 		break;
 	}
 
-	if (do_implied_seek && reply)
-	{
+	if (do_implied_seek && reply) {
 		/* perform implied seek */
 		int current_cylinder;
 		int step_direction, step_count;
 		int i;
 
-		if (select_mode == sm_at_harddisk)
-		{
-			switch (hfdc[which].regs[hfdc_reg_read_6])
-			{
-			case 0xfe:
+		if (select_mode == sm_at_harddisk) {
+			switch (hfdc[which].regs[hfdc_reg_read_6]) {
+			case 0xfe :
 				current_cylinder = hfdc[which].regs[hfdc_reg_cur_cyl];
 				break;
-			case 0xff:
+			case 0xff :
 				current_cylinder = 256 + hfdc[which].regs[hfdc_reg_cur_cyl];
 				break;
-			case 0xfc:
+			case 0xfc :
 				current_cylinder = 512 + hfdc[which].regs[hfdc_reg_cur_cyl];
 				break;
-			case 0xfd:
+			case 0xfd :
 				current_cylinder = 1024 + hfdc[which].regs[hfdc_reg_cur_cyl];
 				break;
-			default:
+			default :
 				assert(1);
 				current_cylinder = 0;
 				break;
 			}
-		}
-		else if (select_mode == sm_harddisk)
+		} else if (select_mode == sm_harddisk)
 			current_cylinder = ((hfdc[which].regs[hfdc_reg_cur_head] & 0x70) << 4) | hfdc[which].regs[hfdc_reg_cur_cyl];
 		else
 			current_cylinder = hfdc[which].regs[hfdc_reg_cur_cyl];
 
-		if (current_cylinder < desired_cylinder)
-		{
+		if (current_cylinder < desired_cylinder) {
 			step_direction = +1;
 			step_count = desired_cylinder - current_cylinder;
-		}
-		else
-		{
+		} else {
 			step_direction = -1;
 			step_count = current_cylinder - desired_cylinder;
 		}
 
-		for (i=0; i<step_count; i++)
+		for (i = 0; i < step_count; i++)
 			step(which, select_mode, disk_unit, step_direction);
 	}
 
@@ -643,23 +596,22 @@ INLINE UINT8 get_disk_status(int which, select_mode_t select_mode, int disk_unit
 {
 	UINT8 reply;
 
-	switch (select_mode)
-	{
-	case sm_undefined:
-	default:
+	switch (select_mode) {
+	case sm_undefined :
+	default :
 		reply = 0;
 		break;
 
-	case sm_at_harddisk:
+	case sm_at_harddisk :
 		reply = 0;
 		break;
 
-	case sm_harddisk:
+	case sm_harddisk :
 		reply = harddisk_get_disk_status(which, disk_unit);
 		break;
 
-	case sm_floppy_slow:
-	case sm_floppy_fast:
+	case sm_floppy_slow :
+	case sm_floppy_fast :
 		reply = floppy_get_disk_status(which, disk_unit);
 		break;
 
@@ -681,8 +633,7 @@ static void do_step(int which, int mode)
 	/* reset chip status */
 	hfdc[which].regs[hfdc_reg_chip_stat] = hfdc[which].disk_sel & 0x3;
 
-	if (!get_selected_drive(which, & select_mode, & disk_unit))
-	{
+	if (!get_selected_drive(which, &select_mode, &disk_unit)) {
 		/* no unit has been selected */
 		hfdc[which].status |= ST_TC_RDIDERR;
 		hfdc[which].regs[hfdc_reg_chip_stat] |= CS_SYNCERR;
@@ -713,8 +664,7 @@ static void do_restore(int which, int mode)
 	/* reset chip status */
 	hfdc[which].regs[hfdc_reg_chip_stat] = hfdc[which].disk_sel & 0x3;
 
-	if (!get_selected_drive(which, & select_mode, & disk_unit))
-	{
+	if (!get_selected_drive(which, &select_mode, &disk_unit)) {
 		/* no unit has been selected */
 		/*
 		 * the drive status will be 0, therefore the SEEK_COMPLETE bit will be
@@ -723,22 +673,20 @@ static void do_restore(int which, int mode)
 		goto cleanup;
 	}
 
-	switch (select_mode)
-	{
-	case sm_undefined:
-	default:
+	switch (select_mode) {
+	case sm_undefined :
+	default :
 		break;
 
-	case sm_at_harddisk:
+	case sm_at_harddisk :
 		break;
 
-	case sm_harddisk:
-	case sm_floppy_slow:
-	case sm_floppy_fast:
+	case sm_harddisk :
+	case sm_floppy_slow :
+	case sm_floppy_fast :
 		seek_count = 0;
 		/* limit iterations to 2048 to prevent an endless loop if the disc is locked */
-		while ((seek_count < 2048) && ! (get_disk_status(which, select_mode, disk_unit) & DS_TRK00))
-		{
+		while ((seek_count < 2048) && !(get_disk_status(which, select_mode, disk_unit) & DS_TRK00)) {
 			step(which, select_mode, disk_unit, -1);
 			seek_count++;
 		}
@@ -773,61 +721,55 @@ static void do_read(int which, int physical_flag, int mode)
 	hfdc[which].regs[hfdc_reg_chip_stat] = hfdc[which].disk_sel & 0x3;
 
 	dma_base_address = hfdc[which].regs[hfdc_reg_dma_low]
-						| (hfdc[which].regs[hfdc_reg_dma_mid] << 8)
-						| (hfdc[which].regs[hfdc_reg_dma_high] << 16);
+		| (hfdc[which].regs[hfdc_reg_dma_mid] << 8)
+		| (hfdc[which].regs[hfdc_reg_dma_high] << 16);
 
 	sector = hfdc[which].regs[hfdc_reg_des_sector];
 	head = hfdc[which].regs[hfdc_reg_des_head] & 0xf;
-	cylinder = (((int) hfdc[which].regs[hfdc_reg_des_head] << 4) & 0x700)
-				| hfdc[which].regs[hfdc_reg_des_cyl];
+	cylinder = (((int)hfdc[which].regs[hfdc_reg_des_head] << 4) & 0x700)
+		| hfdc[which].regs[hfdc_reg_des_cyl];
 
-	if (!get_selected_drive(which, & select_mode, & disk_unit))
-	{
+	if (!get_selected_drive(which, &select_mode, &disk_unit)) {
 		/* no unit has been selected */
 		hfdc[which].status |= ST_TC_RDIDERR;
 		hfdc[which].regs[hfdc_reg_chip_stat] |= CS_SYNCERR;
 		goto cleanup;
 	}
 
-	if (! (get_disk_status(which, select_mode, disk_unit) & DS_READY))
-	{
+	if (!(get_disk_status(which, select_mode, disk_unit) & DS_READY)) {
 		/* unit is not ready */
 		hfdc[which].status |= ST_TC_RDIDERR;
 		hfdc[which].regs[hfdc_reg_chip_stat] |= CS_SYNCERR;
 		goto cleanup;
 	}
 
+	read_id(which, select_mode, disk_unit, head, !(mode & 0x02), cylinder);
 
-	read_id(which, select_mode, disk_unit, head, ! (mode & 0x02), cylinder);
-
-	while (hfdc[which].regs[hfdc_reg_sector_count])
-	{
+	while (hfdc[which].regs[hfdc_reg_sector_count]) {
 		/* do read sector */
 		dma_address = dma_base_address;
-		switch (select_mode)
-		{
-		case sm_undefined:
-		default:
+		switch (select_mode) {
+		case sm_undefined :
+		default :
 			break;
 
-		case sm_at_harddisk:
+		case sm_at_harddisk :
 			break;
 
-		case sm_harddisk:
-			if (! harddisk_read_sector(which, disk_unit, cylinder, head, sector, &dma_address))
+		case sm_harddisk :
+			if (!harddisk_read_sector(which, disk_unit, cylinder, head, sector, &dma_address))
 				goto cleanup;
 			break;
 
-		case sm_floppy_slow:
-		case sm_floppy_fast:
-			if (! smc92x4_floppy_read_sector(which, disk_unit, cylinder, head, 1, sector, &dma_address))
+		case sm_floppy_slow :
+		case sm_floppy_fast :
+			if (!smc92x4_floppy_read_sector(which, disk_unit, cylinder, head, 1, sector, &dma_address))
 				goto cleanup;
 			break;
 		}
 
 		hfdc[which].regs[hfdc_reg_sector_count]--;
-		if (hfdc[which].regs[hfdc_reg_sector_count])
-		{
+		if (hfdc[which].regs[hfdc_reg_sector_count]) {
 			/* read more sectors */
 
 			/* increment desired sector */
@@ -874,24 +816,22 @@ static void do_write(int which, int physical_flag, int mode)
 	hfdc[which].regs[hfdc_reg_chip_stat] = hfdc[which].disk_sel & 0x3;
 
 	dma_base_address = hfdc[which].regs[hfdc_reg_dma_low]
-						| (hfdc[which].regs[hfdc_reg_dma_mid] << 8)
-						| (hfdc[which].regs[hfdc_reg_dma_high] << 16);
+		| (hfdc[which].regs[hfdc_reg_dma_mid] << 8)
+		| (hfdc[which].regs[hfdc_reg_dma_high] << 16);
 
 	sector = hfdc[which].regs[hfdc_reg_des_sector];
 	head = hfdc[which].regs[hfdc_reg_des_head] & 0xf;
-	cylinder = (((int) hfdc[which].regs[hfdc_reg_des_head] << 4) & 0x700)
-				| hfdc[which].regs[hfdc_reg_des_cyl];
+	cylinder = (((int)hfdc[which].regs[hfdc_reg_des_head] << 4) & 0x700)
+		| hfdc[which].regs[hfdc_reg_des_cyl];
 
-	if (!get_selected_drive(which, & select_mode, & disk_unit))
-	{
+	if (!get_selected_drive(which, &select_mode, &disk_unit)) {
 		/* no unit has been selected */
 		hfdc[which].status |= ST_TC_RDIDERR;
 		hfdc[which].regs[hfdc_reg_chip_stat] |= CS_SYNCERR;
 		goto cleanup;
 	}
 
-	if (! (get_disk_status(which, select_mode, disk_unit) & DS_READY))
-	{
+	if (!(get_disk_status(which, select_mode, disk_unit) & DS_READY)) {
 		/* unit is not ready */
 		hfdc[which].status |= ST_TC_RDIDERR;
 		hfdc[which].regs[hfdc_reg_chip_stat] |= CS_SYNCERR;
@@ -899,44 +839,39 @@ static void do_write(int which, int physical_flag, int mode)
 	}
 
 	if ((hfdc[which].regs[hfdc_reg_term] & TC_TWPROT)
-			&& (get_disk_status(which, select_mode, disk_unit) & DS_WRPROT))
-	{
+		&& (get_disk_status(which, select_mode, disk_unit) & DS_WRPROT)) {
 		/* unit is write protected */
-		hfdc[which].status |= ST_TC_RDIDERR;	/* right??? */
+		hfdc[which].status |= ST_TC_RDIDERR; /* right??? */
 		goto cleanup;
 	}
 
+	read_id(which, select_mode, disk_unit, head, !(mode & 0x40), cylinder);
 
-	read_id(which, select_mode, disk_unit, head, ! (mode & 0x40), cylinder);
-
-	while (hfdc[which].regs[hfdc_reg_sector_count])
-	{
+	while (hfdc[which].regs[hfdc_reg_sector_count]) {
 		/* do write sector */
 		dma_address = dma_base_address;
-		switch (select_mode)
-		{
-		case sm_undefined:
-		default:
+		switch (select_mode) {
+		case sm_undefined :
+		default :
 			break;
 
-		case sm_at_harddisk:
+		case sm_at_harddisk :
 			break;
 
-		case sm_harddisk:
+		case sm_harddisk :
 			if (!harddisk_write_sector(which, disk_unit, cylinder, head, sector, &dma_address))
 				goto cleanup;
 			break;
 
-		case sm_floppy_slow:
-		case sm_floppy_fast:
+		case sm_floppy_slow :
+		case sm_floppy_fast :
 			if (!smc92x4_floppy_write_sector(which, disk_unit, cylinder, head, 1, sector, &dma_address))
 				goto cleanup;
 			break;
 		}
 
 		hfdc[which].regs[hfdc_reg_sector_count]--;
-		if (hfdc[which].regs[hfdc_reg_sector_count])
-		{
+		if (hfdc[which].regs[hfdc_reg_sector_count]) {
 			/* read more sectors */
 
 			/* increment desired sector */
@@ -968,30 +903,26 @@ cleanup:
  */
 static void smc92x4_process_command(int which, int opcode)
 {
-	if (opcode < 0x80)
-	{
-		switch (opcode >> 4)
-		{
-		case 0x0:	/* misc commands */
-			if (opcode < 0x04)
-			{
-				switch (opcode)
-				{
-				case 0x00:
+	if (opcode < 0x80) {
+		switch (opcode >> 4) {
+		case 0x0 : /* misc commands */
+			if (opcode < 0x04) {
+				switch (opcode) {
+				case 0x00 :
 					/* RESET */
 					/* same effect as the RST* pin being active */
 					logerror("smc92x4 reset command\n");
 					smc92x4_reset(which);
 					break;
-				case 0x01:
+				case 0x01 :
 					/* DESELECT DRIVE */
 					/* done when no drive is in use */
 					logerror("smc92x4 drdeselect command\n");
 					hfdc[which].disk_sel = disk_sel_none;
 					set_command_done(which);
 					break;
-				case 0x02:
-				case 0x03:
+				case 0x02 :
+				case 0x03 :
 					/* RESTORE DRIVE */
 					/*
 					 * bit 0: 0 -> command ends after last seek pulse, 1 -> command
@@ -1001,9 +932,7 @@ static void smc92x4_process_command(int which, int opcode)
 					do_restore(which, opcode & 0x01);
 					break;
 				}
-			}
-			else if (opcode < 0x08)
-			{
+			} else if (opcode < 0x08) {
 				/* STEP IN/OUT ONE CYLINDER */
 				/* bit 1: direction (0 -> inward, 1 -> outward i.e. toward cyl #0) */
 				/*
@@ -1012,20 +941,18 @@ static void smc92x4_process_command(int which, int opcode)
 				 */
 				logerror("smc92x4 step command %X\n", opcode & 0x3);
 				do_step(which, opcode & 0x03);
-			}
-			else
-			{
+			} else {
 				/* TAPE BACKUP */
 				logerror("smc92x4 tape backup command %X\n", opcode);
 			}
 			break;
-		case 0x1:
+		case 0x1 :
 			/* POLLDRIVE */
 			/* bit 3-0: one bit for each drive to test */
 			logerror("smc92x4 polldrive command %X\n", opcode & 0xf);
 			break;
-		case 0x2:
-		case 0x3:
+		case 0x2 :
+		case 0x3 :
 			/* DRSELECT */
 			/* bit 4: if 1, apply head load delay */
 			/*
@@ -1038,24 +965,21 @@ static void smc92x4_process_command(int which, int opcode)
 			hfdc[which].disk_sel = opcode & 0xf;
 			set_command_done(which);
 			break;
-		case 0x4:
+		case 0x4 :
 			/* SETREGPTR */
 			/* bit 3-0: reg-number (should be in [0,10]) */
 			logerror("smc92x4 setregptr command %X\n", opcode & 0xf);
 			hfdc[which].reg_ptr = opcode & 0xf;
 			set_command_done(which);
 			break;
-		case 0x5:
-			if (opcode < 0x58)
-			{
+		case 0x5 :
+			if (opcode < 0x58) {
 				/* SEEK/READ ID */
 				/* bit 2: step enable */
 				/* bit 1: wait for seek complete signal */
 				/* bit 0: verify ID */
 				logerror("smc92x4 seekreadid command %X\n", opcode & 0x7);
-			}
-			else
-			{
+			} else {
 				/* READ */
 				/*
 				 * bits 2-1: 0 -> read physical, 1 -> read track, 2 -> read
@@ -1066,25 +990,24 @@ static void smc92x4_process_command(int which, int opcode)
 				 * bit 0: 0 -> do not transfer data (transfer ID fields for
 				 *  read track command), 1 -> transfer data
 				 */
-				switch ((opcode >> 1) & 0x3)
-				{
-				case 0:
+				switch ((opcode >> 1) & 0x3) {
+				case 0 :
 					logerror("smc92x4 read physical command %X\n", opcode & 0x1);
 					do_read(which, 1, opcode & 0x3);
 					break;
-				case 1:
+				case 1 :
 					logerror("smc92x4 read track command %X\n", opcode & 0x1);
 					break;
-				case 2:
-				case 3:
+				case 2 :
+				case 3 :
 					logerror("smc92x4 read logical command %X\n", opcode & 0x3);
 					do_read(which, 0, opcode & 0x3);
 					break;
 				}
 			}
 			break;
-		case 0x6:
-		case 0x7:
+		case 0x6 :
+		case 0x7 :
 			/* FORMAT TRACK */
 			/*
 			 * bit 4: 0 -> write deleted data mark instead of normal address
@@ -1095,9 +1018,7 @@ static void smc92x4_process_command(int which, int opcode)
 			logerror("smc92x4 formattrack command %X\n", opcode & 0xf);
 			break;
 		}
-	}
-	else
-	{
+	} else {
 		/* WRITE */
 		/* bits 6: 0 -> implied seek, 1-> no implied seek */
 		/* bit 5: 0 -> write physical, 1 -> write logical */
@@ -1105,21 +1026,20 @@ static void smc92x4_process_command(int which, int opcode)
 		/* bit 3: 1 -> write with reduced current */
 		/* bit 2-0: write precompensation value */
 		logerror("smc92x4 write command %X\n", opcode & 0x7f);
-		switch ((opcode >> 5) & 0x3)
-		{
-		case 0:
+		switch ((opcode >> 5) & 0x3) {
+		case 0 :
 			logerror("smc92x4 write physical command %X\n", opcode & 0x7f);
 			do_write(which, 1, opcode & 0x7f);
 			break;
-		case 1:
+		case 1 :
 			logerror("smc92x4 write logical command %X\n", opcode & 0x7f);
 			do_write(which, 0, opcode & 0x7f);
 			break;
-		case 2:
+		case 2 :
 			logerror("smc92x4 write physical command??? %X\n", opcode & 0x7f);
 			do_write(which, 1, opcode & 0x7f);
 			break;
-		case 3:
+		case 3 :
 			logerror("smc92x4 write logical command??? %X\n", opcode & 0x7f);
 			do_write(which, 0, opcode & 0x7f);
 			break;
@@ -1136,28 +1056,22 @@ int smc92x4_r(int which, int offset)
 {
 	int reply = 0;
 
-	switch (offset & 1)
-	{
-	case 0:
+	switch (offset & 1) {
+	case 0 :
 		/* data register */
 		logerror("smc92x4 data read\n");
-		if (hfdc[which].reg_ptr < 10)
-		{
+		if (hfdc[which].reg_ptr < 10) {
 			/* config register */
 			reply = hfdc[which].regs[(hfdc[which].reg_ptr < 4) ? (hfdc[which].reg_ptr) : (hfdc[which].reg_ptr + 6)];
 			hfdc[which].reg_ptr++;
-		}
-		else if (hfdc[which].reg_ptr == 10)
-		{
+		} else if (hfdc[which].reg_ptr == 10) {
 			/* data register */
-		}
-		else
-		{
+		} else {
 			/* ??? */
 		}
 		break;
 
-	case 1:
+	case 1 :
 		/* status register */
 		logerror("smc92x4 status read\n");
 		reply = hfdc[which].status;
@@ -1175,35 +1089,29 @@ void smc92x4_w(int which, int offset, int data)
 {
 	data &= 0xff;
 
-	switch (offset & 1)
-	{
-	case 0:
+	switch (offset & 1) {
+	case 0 :
 		/* data register */
 		logerror("smc92x4 data write %X\n", data);
-		if (hfdc[which].reg_ptr < 10)
-		{
+		if (hfdc[which].reg_ptr < 10) {
 			/* config register */
 			hfdc[which].regs[hfdc[which].reg_ptr] = data;
 			hfdc[which].reg_ptr++;
-		}
-		else if (hfdc[which].reg_ptr == 10)
-		{
+		} else if (hfdc[which].reg_ptr == 10) {
 			/* data register */
-		}
-		else
-		{
+		} else {
 			/* ??? */
 		}
 		break;
 
-	case 1:
+	case 1 :
 		/* command register */
 		smc92x4_process_command(which, data);
 		break;
 	}
 }
 
- READ8_HANDLER(smc92x4_0_r)
+READ8_HANDLER(smc92x4_0_r)
 {
 	return smc92x4_r(0, offset);
 }

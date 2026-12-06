@@ -63,14 +63,14 @@ struct async_job {
 };
 
 static struct {
-	adv_bool init_flag; /**< The work thread exists. */
+	adv_bool init_flag;   /**< The work thread exists. */
 	adv_bool active_flag; /**< The functions run in the work thread. */
-	adv_bool used_flag; /**< At least one function was queued to the work thread. */
-	adv_bool exit_flag; /**< The work thread must exit after the queue. */
-	int omp_threads; /**< OpenMP team size of the work thread. */
+	adv_bool used_flag;   /**< At least one function was queued to the work thread. */
+	adv_bool exit_flag;   /**< The work thread must exit after the queue. */
+	int omp_threads;      /**< OpenMP team size of the work thread. */
 	pthread_t thread_id;
 	pthread_mutex_t mutex;
-	pthread_cond_t cond_job; /**< Signaled when a function is queued. */
+	pthread_cond_t cond_job;  /**< Signaled when a function is queued. */
 	pthread_cond_t cond_done; /**< Signaled when a function is completed. */
 	struct async_job job[ASYNC_MAX];
 	unsigned submitted; /**< Number of queued functions. */
@@ -294,3 +294,4 @@ adv_bool advance_async_is_used(void)
 	return 0;
 #endif
 }
+

@@ -35,35 +35,35 @@
 #include "rgb.h"
 
 /* VGA port address */
-#define VGAREG_ATTRCON_ADDR 0x3c0 /* Attribute Controller Address */
+#define VGAREG_ATTRCON_ADDR       0x3c0 /* Attribute Controller Address */
 #define VGAREG_ATTRCON_WRITE_DATA 0x3c0 /* Attribute Controller Write Data */
-#define VGAREG_ATTRCON_READ_DATA 0x3c1 /* Attribute Controller Read Data */
-#define VGAREG_ATTRCON_RESET 0x3da /* Attribute Controller Reset */
-#define VGAREG_MISC_WRITE_DATA 0x3c2 /* Miscellaneous Register */
-#define VGAREG_MISC_READ_DATA 0x3cc /* Miscellaneous Register */
-#define VGAREG_ENABLE_ADDR 0x3c3 /* VGA Enable Register */
-#define VGAREG_SEQ_ADDR 0x3c4 /* Sequencer Address */
-#define VGAREG_SEQ_DATA 0x3c5 /* Sequencer Data */
-#define VGAREG_PEL_MASK 0x3c6 /* PEL mask */
-#define VGAREG_DAC_STATE 0x3c7 /* DAC Read State */
-#define VGAREG_DAC_READ_ADDR 0x3c7 /* DAC Read Address */
-#define VGAREG_DAC_WRITE_ADDR 0x3c8 /* DAC Write Address */
-#define VGAREG_DAC_DATA 0x3c9 /* DAC Read/Write Data */
-#define VGAREG_GRACON_ADDR 0x3ce /* Graphics Controller Address */
-#define VGAREG_GRACON_DATA 0x3cf /* Graphics Controller Data */
-#define VGAREG_CRTC_ADDR 0x3d4 /* CRTC (Cathode Ray Tube Controller) Address */
-#define VGAREG_CRTC_DATA 0x3d5 /* CRTC (Cathode Ray Tube Controller) Data */
-#define VGAREG_STATUS_ADDR 0x3da /* Status Register */
+#define VGAREG_ATTRCON_READ_DATA  0x3c1 /* Attribute Controller Read Data */
+#define VGAREG_ATTRCON_RESET      0x3da /* Attribute Controller Reset */
+#define VGAREG_MISC_WRITE_DATA    0x3c2 /* Miscellaneous Register */
+#define VGAREG_MISC_READ_DATA     0x3cc /* Miscellaneous Register */
+#define VGAREG_ENABLE_ADDR        0x3c3 /* VGA Enable Register */
+#define VGAREG_SEQ_ADDR           0x3c4 /* Sequencer Address */
+#define VGAREG_SEQ_DATA           0x3c5 /* Sequencer Data */
+#define VGAREG_PEL_MASK           0x3c6 /* PEL mask */
+#define VGAREG_DAC_STATE          0x3c7 /* DAC Read State */
+#define VGAREG_DAC_READ_ADDR      0x3c7 /* DAC Read Address */
+#define VGAREG_DAC_WRITE_ADDR     0x3c8 /* DAC Write Address */
+#define VGAREG_DAC_DATA           0x3c9 /* DAC Read/Write Data */
+#define VGAREG_GRACON_ADDR        0x3ce /* Graphics Controller Address */
+#define VGAREG_GRACON_DATA        0x3cf /* Graphics Controller Data */
+#define VGAREG_CRTC_ADDR          0x3d4 /* CRTC (Cathode Ray Tube Controller) Address */
+#define VGAREG_CRTC_DATA          0x3d5 /* CRTC (Cathode Ray Tube Controller) Data */
+#define VGAREG_STATUS_ADDR        0x3da /* Status Register */
 
 /* VGA registers count */
 #define VGAREG_ATTRCON_MAX 0x15 /* Attribute Controller */
-#define VGAREG_SEQ_MAX 0x05 /* Sequencer */
-#define VGAREG_GRACON_MAX 0x09 /* Graphics Controller */
-#define VGAREG_CRTC_MAX 0x19 /* CRTC (Cathode Ray Tube Controller) */
+#define VGAREG_SEQ_MAX     0x05 /* Sequencer */
+#define VGAREG_GRACON_MAX  0x09 /* Graphics Controller */
+#define VGAREG_CRTC_MAX    0x19 /* CRTC (Cathode Ray Tube Controller) */
 
 /* VGA dotclocks */
 #define VGA_DOTCLOCK_HIGH 28322000
-#define VGA_DOTCLOCK_LOW 25175000
+#define VGA_DOTCLOCK_LOW  25175000
 
 struct vga_regs {
 	unsigned char attrcon[VGAREG_ATTRCON_MAX];
@@ -74,42 +74,42 @@ struct vga_regs {
 };
 
 struct vga_info {
-	unsigned vt; /**< Vertical total scanlines */
-	unsigned vrs; /**< Vertical retrace start scanline */
-	unsigned vre; /**< Vertical retrace end scanline */
-	unsigned vbs; /**< Vertical blank start scanline */
+	unsigned vt;   /**< Vertical total scanlines */
+	unsigned vrs;  /**< Vertical retrace start scanline */
+	unsigned vre;  /**< Vertical retrace end scanline */
+	unsigned vbs;  /**< Vertical blank start scanline */
 	unsigned vbe7; /**< Vertical blank end scanline (7 bit regs version) */
-	unsigned vbe; /**< Vertical blank end scanline */
-	unsigned vde; /**< Vertical display end scanline */
+	unsigned vbe;  /**< Vertical blank end scanline */
+	unsigned vde;  /**< Vertical display end scanline */
 
-	unsigned ht; /**< Horizontal total clocks */
+	unsigned ht;  /**< Horizontal total clocks */
 	unsigned hrs; /**< Horizontal retrace start clocks */
 	unsigned hre; /**< Horizontal retrace end clocks */
 	unsigned hbs; /**< Horizontal blank start clocks */
 	unsigned hbe; /**< Horizontal blank end clocks */
 	unsigned hde; /**< Horizontal display end clocks */
 
-	unsigned size_x; /**< X resolution */
-	unsigned size_y; /**< Y resolution */
-	unsigned virtual_x; /**< X virtual resolution */
-	unsigned virtual_y; /**< Y virtual resolution */
+	unsigned size_x;             /**< X resolution */
+	unsigned size_y;             /**< Y resolution */
+	unsigned virtual_x;          /**< X virtual resolution */
+	unsigned virtual_y;          /**< Y virtual resolution */
 	unsigned bytes_per_scanline; /**< Bytes per scanline */
-	unsigned bytes_per_clock; /*<* Byte per clock */
-	unsigned partial_y; /**< Unused but shown rows */
+	unsigned bytes_per_clock;    /*<* Byte per clock */
+	unsigned partial_y;          /**< Unused but shown rows */
 
 	adv_bool hsync; /**< Horizontal sync polarity 1==negative, 0==positive */
 	adv_bool vsync; /**< Vertical sync polarity 1==negative, 0==positive */
 
 	adv_bool is_doublescan; /**< adv_bool, hardware bit */
-	unsigned memory_mode; /**< 1==byte mode, 2==word mode, 4 dword mode */
+	unsigned memory_mode;   /**< 1==byte mode, 2==word mode, 4 dword mode */
 
 	adv_bool is_linear; /* adv_bool, ==0 access by 4 plane (unchained), !=0 linear access (chained) */
 
 	unsigned clocks_per_scanline; /**< Number of clocks per scanline */
-	unsigned pixels_per_clock; /**< Number of pixels per clock */
-	unsigned dots_per_clock; /**< Number of dots per clock */
-	unsigned scanlines_per_line; /**< Number of scanlines for one chars row, include char_size_y and doublescan */
-	unsigned bits_per_pixel; /**< Number of bits per pixel */
+	unsigned pixels_per_clock;    /**< Number of pixels per clock */
+	unsigned dots_per_clock;      /**< Number of dots per clock */
+	unsigned scanlines_per_line;  /**< Number of scanlines for one chars row, include char_size_y and doublescan */
+	unsigned bits_per_pixel;      /**< Number of bits per pixel */
 
 	adv_bool is_graphics_mode; /**< ==0 text, ==1 graphics mode */
 
@@ -120,12 +120,12 @@ struct vga_info {
 	adv_bool dotclock_master; /**< Master clock 0==25 1==28 */
 
 	double pixel_clock; /**< Pixel frequency in Hz */
-	double dot_clock; /**< Dot frequency in Hz */
-	double vert_clock; /**< Vertical frequency in Hz */
-	double horz_clock; /**< Horizontal frequency in Hz */
+	double dot_clock;   /**< Dot frequency in Hz */
+	double vert_clock;  /**< Vertical frequency in Hz */
+	double horz_clock;  /**< Horizontal frequency in Hz */
 
 	unsigned memory_address; /**< Memory address */
-	unsigned memory_size; /**< Size of the memory window */
+	unsigned memory_size;    /**< Size of the memory window */
 };
 
 extern unsigned char vga_font_bios_8[];

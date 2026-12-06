@@ -89,7 +89,7 @@ static void laguna_doublescan_set(int flag)
 	}
 }
 
-static void laguna_interlace_set(int flag, card_crtc STACK_PTR *cp)
+static void laguna_interlace_set(int flag, card_crtc STACK_PTR* cp)
 {
 	int d0;
 
@@ -111,7 +111,7 @@ static void laguna_interlace_set(int flag, card_crtc STACK_PTR *cp)
 	}
 }
 
-static void laguna_ext_register_set(card_crtc STACK_PTR *cp)
+static void laguna_ext_register_set(card_crtc STACK_PTR* cp)
 {
 	int d0;
 
@@ -121,21 +121,21 @@ static void laguna_ext_register_set(card_crtc STACK_PTR *cp)
 	card_crtc_set(0x1B, d0); /* enable Blank End ext */
 
 	d0 = 0;
-	d0 = card_bitmov(d0, 0, cp->VSStart , 10);
-	d0 = card_bitmov(d0, 1, cp->VBStart , 10);
-	d0 = card_bitmov(d0, 2, cp->VDisp , 10);
-	d0 = card_bitmov(d0, 3, cp->VTotal , 10);
-	d0 = card_bitmov(d0, 4, (cp->HSStart >> 3) , 8);
-	d0 = card_bitmov(d0, 5, (cp->HBStart >> 3) , 8);
+	d0 = card_bitmov(d0, 0, cp->VSStart, 10);
+	d0 = card_bitmov(d0, 1, cp->VBStart, 10);
+	d0 = card_bitmov(d0, 2, cp->VDisp, 10);
+	d0 = card_bitmov(d0, 3, cp->VTotal, 10);
+	d0 = card_bitmov(d0, 4, (cp->HSStart >> 3), 8);
+	d0 = card_bitmov(d0, 5, (cp->HBStart >> 3), 8);
 	d0 = card_bitmov(d0, 6, (cp->HDisp >> 3) - 1, 8);
 	d0 = card_bitmov(d0, 7, (cp->HTotal >> 3) - 5, 8);
 	card_crtc_set(0x1E, d0); /* ext horz vert reg */
 
 	d0 = card_crtc_get(0x1A);
-	d0 = card_bitmov(d0, 4, (cp->HBEnd >> 3) , 6);
-	d0 = card_bitmov(d0, 5, (cp->HBEnd >> 3) , 7);
-	d0 = card_bitmov(d0, 6, cp->VBEnd , 8);
-	d0 = card_bitmov(d0, 7, cp->VBEnd , 9);
+	d0 = card_bitmov(d0, 4, (cp->HBEnd >> 3), 6);
+	d0 = card_bitmov(d0, 5, (cp->HBEnd >> 3), 7);
+	d0 = card_bitmov(d0, 6, cp->VBEnd, 8);
+	d0 = card_bitmov(d0, 7, cp->VBEnd, 9);
 	card_crtc_set(0x1A, d0); /* ext Blank End reg */
 
 	laguna_doublescan_set(cp->doublescan);
@@ -184,7 +184,7 @@ static void laguna_memory_clear(void)
 	r.h.bl = 0x85;
 	__dpmi_int(0x10, &r);
 	installedmemory = r.h.al * 65536;
-	CARD_LOG(("laguna: Installed Memory %ld MByte\n", installedmemory / (1024 * 1024) ));
+	CARD_LOG(("laguna: Installed Memory %ld MByte\n", installedmemory / (1024 * 1024)));
 
 	loopcounter = 0;
 	while (loopcounter < installedmemory) {
@@ -194,7 +194,7 @@ static void laguna_memory_clear(void)
 }
 #endif
 
-static long laguna_clock_get(long vclk, int STACK_PTR *Num, int STACK_PTR *DeN, int STACK_PTR *PS)
+static long laguna_clock_get(long vclk, int STACK_PTR* Num, int STACK_PTR* DeN, int STACK_PTR* PS)
 {
 	double desfreq;
 	double temp;
@@ -236,9 +236,9 @@ static long laguna_clock_get(long vclk, int STACK_PTR *Num, int STACK_PTR *DeN, 
 		d0 += 1;
 	}
 	CARD_LOG(("Num %3d, DeN %3d, PS %1d\n", *Num, *DeN, *PS));
-	CARD_LOG(("14.318 * (Num/DeN) : %f\n", 14.318 *((*Num)/(*DeN))));
-	CARD_LOG(("14.318 * (Num/DeN)/PS : %f\n", 14.318 * ((double)(*Num)/(*DeN))/(*PS)));
-	vclk = 14318000 * ((double)(*Num)/(*DeN) / (*PS));
+	CARD_LOG(("14.318 * (Num/DeN) : %f\n", 14.318 * ((*Num) / (*DeN))));
+	CARD_LOG(("14.318 * (Num/DeN)/PS : %f\n", 14.318 * ((double)(*Num) / (*DeN)) / (*PS)));
+	vclk = 14318000 * ((double)(*Num) / (*DeN) / (*PS));
 	CARD_LOG(("vclk : %f\n", (double)vclk / 1000000.0));
 
 	return vclk;
@@ -279,21 +279,21 @@ int laguna_detect(void)
 {
 	DWORD reg;
 
-	if (pci_detect()!=0) {
+	if (pci_detect() != 0) {
 		CARD_LOG(("laguna: PCI BIOS not Installed.\n"));
 		return 0;
 	}
 
 	while (1) {
-		if (pci_find_device(0x00001013, 0x000000D0, 0, &laguna_bus_device_func)==0) {
+		if (pci_find_device(0x00001013, 0x000000D0, 0, &laguna_bus_device_func) == 0) {
 			CARD_LOG(("laguna: CL-GD5462 Found\n"));
 			break;
 		}
-		if (pci_find_device(0x00001013, 0x000000D4, 0, &laguna_bus_device_func)==0) {
+		if (pci_find_device(0x00001013, 0x000000D4, 0, &laguna_bus_device_func) == 0) {
 			CARD_LOG(("laguna: CL-GD5464 Found\n"));
 			break;
 		}
-		if (pci_find_device(0x00001013, 0x000000D6, 0, &laguna_bus_device_func)==0) {
+		if (pci_find_device(0x00001013, 0x000000D6, 0, &laguna_bus_device_func) == 0) {
 			CARD_LOG(("laguna: CL-GD5465 Found\n"));
 			break;
 		}
@@ -301,13 +301,13 @@ int laguna_detect(void)
 		return 0;
 	}
 
-	if (pci_MMIO_address_map(laguna_bus_device_func, 0x14, 0xffff8000)!=0) {
-		CARD_LOG(( "laguna: pci_MMIO_address_map error\n"));
+	if (pci_MMIO_address_map(laguna_bus_device_func, 0x14, 0xffff8000) != 0) {
+		CARD_LOG(("laguna: pci_MMIO_address_map error\n"));
 		return 0;
 	}
 
-	if (pci_read_dword(laguna_bus_device_func, 0x10, &reg)!=0) {
-		CARD_LOG(( "laguna: pci_read_dword\n"));
+	if (pci_read_dword(laguna_bus_device_func, 0x10, &reg) != 0) {
+		CARD_LOG(("laguna: pci_read_dword\n"));
 		return 0;
 	}
 
@@ -370,3 +370,4 @@ int laguna_set(const card_crtc STACK_PTR* _cp, const card_mode STACK_PTR* cm, co
 
 	return 1;
 }
+

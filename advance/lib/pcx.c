@@ -36,23 +36,23 @@
  * Header of the PCX image.
  */
 struct pcx_header_t {
-	unsigned manufacturer; /**< Constant Flag, 10 = ZSoft .pcx. */
-	unsigned version; /**< Version information. */
-	unsigned encoding; /**< 1 = .PCX run length encoding. */
+	unsigned manufacturer;   /**< Constant Flag, 10 = ZSoft .pcx. */
+	unsigned version;        /**< Version information. */
+	unsigned encoding;       /**< 1 = .PCX run length encoding. */
 	unsigned bits_per_pixel; /**< Number of bits to represent a pixel (per Plane) - 1, 2, 4, or 8. */
-	unsigned x_min; /**< Image Dimensions. */
+	unsigned x_min;          /**< Image Dimensions. */
 	unsigned y_min;
 	unsigned x_max;
 	unsigned y_max;
-	unsigned hdpi; /**< Horizontal Resolution of image in DPI. */
-	unsigned vdpi; /**< Vertical Resolution of image in DPI. */
+	unsigned hdpi;               /**< Horizontal Resolution of image in DPI. */
+	unsigned vdpi;               /**< Vertical Resolution of image in DPI. */
 	unsigned char colornmap[48]; /**< Color palette setting. */
 	unsigned reserved;
-	unsigned planes; /**< Number of color planes. */
+	unsigned planes;         /**< Number of color planes. */
 	unsigned bytes_per_line; /**< Number of bytes to allocate for a scanline plane.  MUST be an EVEN number.  Do NOT calculate from Xmax-Xmin. */
-	unsigned palette_info; /**< 1 = Color/BW, 2 = Grayscale (ignored in PB IV/ IV +). */
-	unsigned h_screen_size; /**< Horizontal screen size in pixels. */
-	unsigned v_screen_size; /**< Vertical screen size in pixels. */
+	unsigned palette_info;   /**< 1 = Color/BW, 2 = Grayscale (ignored in PB IV/ IV +). */
+	unsigned h_screen_size;  /**< Horizontal screen size in pixels. */
+	unsigned v_screen_size;  /**< Vertical screen size in pixels. */
 	unsigned char filler[54];
 };
 

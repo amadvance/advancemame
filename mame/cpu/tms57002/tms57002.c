@@ -10,9 +10,9 @@
 #include "state.h"
 #include "tms57002.h"
 
-#define TMS_U64(hi, lo)		COMBINE_64_32_32( hi, lo )
-#define TMS_MIN32			( -(INT64)2147483647 - 1 )
-#define TMS_CLAMP32(r)		( (r) < TMS_MIN32 ? TMS_MIN32 : (r) > (INT64)2147483647 ? (INT64)2147483647 : (r) )
+#define TMS_U64(hi, lo) COMBINE_64_32_32(hi, lo)
+#define TMS_MIN32 (-(INT64)2147483647 - 1)
+#define TMS_CLAMP32(r) ((r) < TMS_MIN32 ? TMS_MIN32 : (r) > (INT64)2147483647 ? (INT64)2147483647 : (r))
 
 enum {
 	IN_PLOAD = 0x00000001,
@@ -58,7 +58,7 @@ enum {
 	ST1_DBP  = 0x100000,
 	ST1_CAS  = 0x200000,
 
-	ST1_CACHE = ST1_SFAI|ST1_SFAO|ST1_MOVM|ST1_SFMA|ST1_SFMO|ST1_RND|ST1_CRM|ST1_DBP
+	ST1_CACHE = ST1_SFAI | ST1_SFAO | ST1_MOVM | ST1_SFMA | ST1_SFMO | ST1_RND | ST1_CRM | ST1_DBP
 };
 
 enum { BR_UB, BR_CB, BR_IDLE };
@@ -93,7 +93,6 @@ typedef struct {
 	INT16 ipc;
 } cstate;
 
-
 static INT64 macc, macc_read, macc_write;
 
 static UINT32 cmem[256];
@@ -120,53 +119,47 @@ static UINT32 tms_pram[256];
 static UINT8 tms_dram[0x40000];
 static int icount;
 
-static void (*empty_callback)( int state );
+static void (*empty_callback)(int state);
 
-
-
-static UINT8 dsp_data_read_byte( UINT32 adr )
+static UINT8 dsp_data_read_byte(UINT32 adr)
 {
-	return adr < sizeof( tms_dram ) ? tms_dram[ adr ] : 0;
+	return adr < sizeof(tms_dram) ? tms_dram[ adr ] : 0;
 }
 
-static void dsp_data_write_byte( UINT32 adr, UINT8 v )
+static void dsp_data_write_byte(UINT32 adr, UINT8 v)
 {
-	if( adr < sizeof( tms_dram ) )
+	if (adr < sizeof(tms_dram))
 		tms_dram[ adr ] = v;
 }
 
-
-
-static void update_dready( void )
+static void update_dready(void)
 {
 }
 
-static void update_pc0( void )
+static void update_pc0(void)
 {
 }
 
-static void update_empty( void )
+static void update_empty(void)
 {
-	if( empty_callback )
-		empty_callback( update_counter_head == update_counter_tail );
+	if (empty_callback)
+		empty_callback(update_counter_head == update_counter_tail);
 }
 
-void tms57002dsp_set_empty_callback( void (*callback)( int state ) )
+void tms57002dsp_set_empty_callback(void (*callback)(int state))
 {
 	empty_callback = callback;
 }
 
-void tms57002dsp_pload_w( int state )
+void tms57002dsp_pload_w(int state)
 {
 	UINT8 olds = sti;
 	if (state)
 		sti &= ~IN_PLOAD;
 	else
 		sti |= IN_PLOAD;
-	if (olds ^ sti)
-	{
-		if (sti & IN_PLOAD)
-		{
+	if (olds ^ sti) {
+		if (sti & IN_PLOAD) {
 			hidx = 0;
 			pc = 0;
 			ca = 0;
@@ -175,28 +168,26 @@ void tms57002dsp_pload_w( int state )
 	}
 }
 
-void tms57002dsp_cload_w( int state )
+void tms57002dsp_cload_w(int state)
 {
 	UINT8 olds = sti;
 	if (state)
 		sti &= ~IN_CLOAD;
 	else
 		sti |= IN_CLOAD;
-	if (olds ^ sti)
-	{
-		if (sti & IN_CLOAD)
-		{
+	if (olds ^ sti) {
+		if (sti & IN_CLOAD) {
 			hidx = 0;
 
 		}
 	}
 }
 
-static void cache_flush( void );
+static void cache_flush(void);
 
-void tms57002dsp_reset( void )
+void tms57002dsp_reset(void)
 {
-	sti = (sti & ~(SU_MASK|S_READ|S_WRITE|S_BRANCH|S_HOST|S_UPDATE)) | (SU_ST0|S_IDLE);
+	sti = (sti & ~(SU_MASK | S_READ | S_WRITE | S_BRANCH | S_HOST | S_UPDATE)) | (SU_ST0 | S_IDLE);
 	pc = 0;
 	ca = 0;
 	hidx = 0;
@@ -209,10 +200,10 @@ void tms57002dsp_reset( void )
 	update_counter_tail = 0;
 	update_counter_head = 0;
 	st0 &= ~(ST0_INCS | ST0_DIRI | ST0_FI | ST0_SIM | ST0_PLRI |
-			ST0_PBCI | ST0_DIRO | ST0_FO | ST0_SOM | ST0_PLRO |
-			ST0_PBCO | ST0_CNS);
+		ST0_PBCI | ST0_DIRO | ST0_FO | ST0_SOM | ST0_PLRO |
+		ST0_PBCO | ST0_CNS);
 	st1 &= ~(ST1_AOV | ST1_SFAI | ST1_SFAO | ST1_AOVM | ST1_MOVM | ST1_MOV |
-			ST1_SFMA | ST1_SFMO | ST1_RND | ST1_CRM | ST1_DBP);
+		ST1_SFMA | ST1_SFMO | ST1_RND | ST1_CRM | ST1_DBP);
 	update_dready();
 	update_pc0();
 	update_empty();
@@ -222,74 +213,67 @@ void tms57002dsp_reset( void )
 	cache_flush();
 }
 
-void tms57002dsp_data_w( UINT8 data )
+void tms57002dsp_data_w(UINT8 data)
 {
 	UINT32 val;
-	switch (sti & (IN_PLOAD|IN_CLOAD))
-	{
-	case 0:
+	switch (sti & (IN_PLOAD | IN_CLOAD)) {
+	case 0 :
 		hidx = 0;
 		sti &= ~SU_CVAL;
 		break;
-	case IN_PLOAD:
+	case IN_PLOAD :
 		host[hidx++] = data;
-		if (hidx >= 3)
-		{
-			val = (host[0]<<16) | (host[1]<<8) | host[2];
+		if (hidx >= 3) {
+			val = (host[0] << 16) | (host[1] << 8) | host[2];
 			hidx = 0;
 
-			switch (sti & SU_MASK)
-			{
-			case SU_ST0:
+			switch (sti & SU_MASK) {
+			case SU_ST0 :
 				st0 = val;
 				sti = (sti & ~SU_MASK) | SU_ST1;
 				break;
-			case SU_ST1:
+			case SU_ST1 :
 				st1 = val;
 				sti = (sti & ~SU_MASK) | SU_PRG;
 				break;
-			case SU_PRG:
+			case SU_PRG :
 				tms_pram[pc++] = val;
 				update_pc0();
 				break;
 			}
 		}
 		break;
-	case IN_CLOAD:
-		if (sti & SU_CVAL)
-		{
+	case IN_CLOAD :
+		if (sti & SU_CVAL) {
 			host[hidx++] = data;
-			if (hidx >= 4)
-			{
-				val = ((UINT32)host[0]<<24) | (host[1]<<16) | (host[2]<<8) | host[3];
+			if (hidx >= 4) {
+				val = ((UINT32)host[0] << 24) | (host[1] << 16) | (host[2] << 8) | host[3];
 				sti &= ~SU_CVAL;
 				update[update_counter_head] = val;
 				update_counter_head = (update_counter_head + 1) & 0x0f;
 				hidx = 1;
 				update_empty();
 			}
-		}
-		else
-		{
+		} else {
 			sa = data;
 			hidx = 0;
 			sti |= SU_CVAL;
 		}
 
 		break;
-	case IN_PLOAD|IN_CLOAD:
+	case IN_PLOAD | IN_CLOAD :
 		host[hidx++] = data;
-		if (hidx >= 4)
-		{
-			val = ((UINT32)host[0]<<24) | (host[1]<<16) | (host[2]<<8) | host[3];
+		if (hidx >= 4) {
+			val = ((UINT32)host[0] << 24) | (host[1] << 16) | (host[2] << 8) | host[3];
 			hidx = 0;
 			cmem[ca++] = val;
 		}
 		break;
-	};
+	}
+	;
 }
 
-UINT8 tms57002dsp_data_r( void )
+UINT8 tms57002dsp_data_r(void)
 {
 	UINT8 res;
 	if (!(sti & S_HOST))
@@ -297,8 +281,7 @@ UINT8 tms57002dsp_data_r( void )
 
 	res = host[hidx];
 	hidx++;
-	if (hidx == 4)
-	{
+	if (hidx == 4) {
 		hidx = 0;
 		sti &= ~S_HOST;
 		update_dready();
@@ -307,45 +290,43 @@ UINT8 tms57002dsp_data_r( void )
 	return res;
 }
 
-int tms57002dsp_fifo_count( void )
+int tms57002dsp_fifo_count(void)
 {
-	return ( update_counter_head - update_counter_tail ) & 0x0f;
+	return (update_counter_head - update_counter_tail) & 0x0f;
 }
 
-int tms57002dsp_empty_r( void )
+int tms57002dsp_empty_r(void)
 {
-	return (update_counter_head == update_counter_tail);
+	return update_counter_head == update_counter_tail;
 }
 
-static void sync_w( int state )
+static void sync_w(int state)
 {
-	if (sti & (IN_PLOAD  ))
+	if (sti & (IN_PLOAD))
 		return;
 
 	allow_update = 1;
 	pc = 0;
 	ca = 0;
 	id = 0;
-	if (!(st0 & ST0_INCS))
-	{
+	if (!(st0 & ST0_INCS)) {
 		ba0--;
 		ba1++;
 	}
-	xba = (xba-1) & 0x7ffff;
+	xba = (xba - 1) & 0x7ffff;
 	st1 &= ~(ST1_AOV | ST1_MOV);
 	sti &= ~S_IDLE;
 }
 
-static void xm_init( void )
+static void xm_init(void)
 {
 	UINT32 adr = xoa + xba;
 	UINT32 mask = 0;
 
-	switch (st0 & ST0_M)
-	{
-	case ST0_M_64K:  mask = 0x0ffff; break;
-	case ST0_M_256K: mask = 0x3ffff; break;
-	case ST0_M_1M:   mask = 0xfffff; break;
+	switch (st0 & ST0_M) {
+	case ST0_M_64K :  mask = 0x0ffff; break;
+	case ST0_M_256K : mask = 0x3ffff; break;
+	case ST0_M_1M :   mask = 0xfffff; break;
 	}
 	if (st0 & ST0_WORD)
 		adr <<= 2;
@@ -358,38 +339,29 @@ static void xm_init( void )
 	xm_adr = adr & mask;
 }
 
-static void xm_step_read( void )
+static void xm_step_read(void)
 {
 	UINT32 adr = xm_adr;
 	UINT8 v = dsp_data_read_byte(adr);
 	int done, off;
-	if (st0 & ST0_WORD)
-	{
-		if (st0 & ST0_SEL)
-		{
+	if (st0 & ST0_WORD) {
+		if (st0 & ST0_SEL) {
 			off = 16 - ((adr & 3) << 3);
 			txrd = (txrd & ~(0xff << off)) | (v << off);
 			done = off == 0;
-		}
-		else
-		{
+		} else {
 			off = 20 - ((adr & 7) << 2);
 			txrd = (txrd & ~(0xf << off)) | ((v & 0xf) << off);
 			done = off == 0;
 		}
-	}
-	else
-	{
-		if (st0 & ST0_SEL)
-		{
+	} else {
+		if (st0 & ST0_SEL) {
 			off = 16 - ((adr & 1) << 3);
 			txrd = (txrd & ~(0xff << off)) | (v << off);
 			done = off == 8;
 			if (done)
 				txrd &= 0xffff00;
-		}
-		else
-		{
+		} else {
 			off = 20 - ((adr & 3) << 2);
 			txrd = (txrd & ~(0xf << off)) | ((v & 0xf) << off);
 			done = off == 8;
@@ -397,113 +369,93 @@ static void xm_step_read( void )
 				txrd &= 0xffff00;
 		}
 	}
-	if (done)
-	{
+	if (done) {
 		xrd = txrd;
 		sti &= ~S_READ;
 		xm_adr = 0;
-	}
-	else
-		xm_adr = adr+1;
+	} else
+		xm_adr = adr + 1;
 }
 
-static void xm_step_write( void )
+static void xm_step_write(void)
 {
 	UINT32 adr = xm_adr;
 	UINT8 v;
 	int done, off;
-	if (st0 & ST0_WORD)
-	{
-		if (st0 & ST0_SEL)
-		{
+	if (st0 & ST0_WORD) {
+		if (st0 & ST0_SEL) {
 			off = 16 - ((adr & 3) << 3);
 			v = xwr >> off;
 			done = off == 0;
-		}
-		else
-		{
+		} else {
 			off = 20 - ((adr & 7) << 2);
 			v = (xwr >> off) & 0xf;
 			done = off == 0;
 		}
-	}
-	else
-	{
-		if (st0 & ST0_SEL)
-		{
+	} else {
+		if (st0 & ST0_SEL) {
 			off = 16 - ((adr & 1) << 3);
 			v = xwr >> off;
 			done = off == 8;
-		}
-		else
-		{
+		} else {
 			off = 20 - ((adr & 3) << 2);
 			v = (xwr >> off) & 0xf;
 			done = off == 8;
 		}
 	}
 	dsp_data_write_byte(adr, v);
-	if (done)
-	{
+	if (done) {
 		sti &= ~S_WRITE;
 		xm_adr = 0;
-	}
-	else
-		xm_adr = adr+1;
+	} else
+		xm_adr = adr + 1;
 }
 
+#define MACC_M1_0 TMS_U64(0x000f8000, 0x00000000)
+#define MACC_M1_1 TMS_U64(0x000fe000, 0x00000000)
+#define MACC_M1_2 TMS_U64(0x000ff800, 0x00000000)
+#define MACC_SIGN TMS_U64(0x00080000, 0x00000000)
+#define MACC_SATN TMS_U64(0xffff8000, 0x00000000)
+#define MACC_SATP TMS_U64(0x00007fff, 0xffffffff)
 
-#define MACC_M1_0	TMS_U64(0x000f8000, 0x00000000)
-#define MACC_M1_1	TMS_U64(0x000fe000, 0x00000000)
-#define MACC_M1_2	TMS_U64(0x000ff800, 0x00000000)
-#define MACC_SIGN	TMS_U64(0x00080000, 0x00000000)
-#define MACC_SATN	TMS_U64(0xffff8000, 0x00000000)
-#define MACC_SATP	TMS_U64(0x00007fff, 0xffffffff)
-
-static INT64 macc_to_output( INT64 rounding, UINT64 rmask, int shift, int saturate )
+static INT64 macc_to_output(INT64 rounding, UINT64 rmask, int shift, int saturate)
 {
 	INT64 m = macc_read;
 	UINT64 m1;
 	int over = 0;
 
-
-	switch( shift )
-	{
-	case 0:
+	switch (shift) {
+	case 0 :
 		m1 = m & MACC_M1_0;
 		if (m1 && m1 != MACC_M1_0)
 			over = 1;
 		break;
-	case 1:
+	case 1 :
 		m1 = m & MACC_M1_1;
 		if (m1 && m1 != MACC_M1_1)
 			over = 1;
 		m <<= 2;
 		break;
-	case 2:
+	case 2 :
 		m1 = m & MACC_M1_2;
 		if (m1 && m1 != MACC_M1_2)
 			over = 1;
 		m <<= 4;
 		break;
-	case 3:
+	case 3 :
 		m >>= 8;
 		break;
 	}
 
 	m = (m + rounding) & rmask;
 
-
 	m1 = m & MACC_M1_0;
 	if (m1 && m1 != MACC_M1_0)
 		over = 1;
 
-
-	if (over)
-	{
+	if (over) {
 		st1 |= ST1_MOV;
-		if (saturate)
-		{
+		if (saturate) {
 			if (m & MACC_SIGN)
 				m = MACC_SATN;
 			else
@@ -513,35 +465,31 @@ static INT64 macc_to_output( INT64 rounding, UINT64 rmask, int shift, int satura
 	return m;
 }
 
-#define macc_to_output_0(r, m)	macc_to_output( r, m, 0, 0 )
-#define macc_to_output_1(r, m)	macc_to_output( r, m, 1, 0 )
-#define macc_to_output_2(r, m)	macc_to_output( r, m, 2, 0 )
-#define macc_to_output_3(r, m)	macc_to_output( r, m, 3, 0 )
-#define macc_to_output_0s(r, m)	macc_to_output( r, m, 0, 1 )
-#define macc_to_output_1s(r, m)	macc_to_output( r, m, 1, 1 )
-#define macc_to_output_2s(r, m)	macc_to_output( r, m, 2, 1 )
-#define macc_to_output_3s(r, m)	macc_to_output( r, m, 3, 1 )
+#define macc_to_output_0(r, m)  macc_to_output(r, m, 0, 0)
+#define macc_to_output_1(r, m)  macc_to_output(r, m, 1, 0)
+#define macc_to_output_2(r, m)  macc_to_output(r, m, 2, 0)
+#define macc_to_output_3(r, m)  macc_to_output(r, m, 3, 0)
+#define macc_to_output_0s(r, m) macc_to_output(r, m, 0, 1)
+#define macc_to_output_1s(r, m) macc_to_output(r, m, 1, 1)
+#define macc_to_output_2s(r, m) macc_to_output(r, m, 2, 1)
+#define macc_to_output_3s(r, m) macc_to_output(r, m, 3, 1)
 
-static INT64 check_macc_overflow( int shift, int saturate )
+static INT64 check_macc_overflow(int shift, int saturate)
 {
 	INT64 m = macc_read;
 	UINT64 m1, mask;
 
-	switch( shift )
-	{
-	case 0: mask = MACC_M1_0; break;
-	case 1: mask = MACC_M1_1; break;
-	case 2: mask = MACC_M1_2; break;
-	default: return macc_read;
+	switch (shift) {
+	case 0 : mask = MACC_M1_0; break;
+	case 1 : mask = MACC_M1_1; break;
+	case 2 : mask = MACC_M1_2; break;
+	default : return macc_read;
 	}
 
-
 	m1 = m & mask;
-	if (m1 && m1 != mask)
-	{
+	if (m1 && m1 != mask) {
 		st1 |= ST1_MOV;
-		if (saturate)
-		{
+		if (saturate) {
 			if (m & MACC_SIGN)
 				m = MACC_SATN;
 			else
@@ -551,22 +499,21 @@ static INT64 check_macc_overflow( int shift, int saturate )
 	return m;
 }
 
-#define check_macc_overflow_0()		check_macc_overflow( 0, 0 )
-#define check_macc_overflow_1()		check_macc_overflow( 1, 0 )
-#define check_macc_overflow_2()		check_macc_overflow( 2, 0 )
-#define check_macc_overflow_3()		check_macc_overflow( 3, 0 )
-#define check_macc_overflow_0s()	check_macc_overflow( 0, 1 )
-#define check_macc_overflow_1s()	check_macc_overflow( 1, 1 )
-#define check_macc_overflow_2s()	check_macc_overflow( 2, 1 )
-#define check_macc_overflow_3s()	check_macc_overflow( 3, 1 )
+#define check_macc_overflow_0()  check_macc_overflow(0, 0)
+#define check_macc_overflow_1()  check_macc_overflow(1, 0)
+#define check_macc_overflow_2()  check_macc_overflow(2, 0)
+#define check_macc_overflow_3()  check_macc_overflow(3, 0)
+#define check_macc_overflow_0s() check_macc_overflow(0, 1)
+#define check_macc_overflow_1s() check_macc_overflow(1, 1)
+#define check_macc_overflow_2s() check_macc_overflow(2, 1)
+#define check_macc_overflow_3s() check_macc_overflow(3, 1)
 
-static UINT32 get_cmem( UINT8 addr )
+static UINT32 get_cmem(UINT8 addr)
 {
 	if (sa == addr && update_counter_head != update_counter_tail)
 		sti |= S_UPDATE;
 
-	if (sti & S_UPDATE)
-	{
+	if (sti & S_UPDATE) {
 		cmem[addr] = update[update_counter_tail];
 		update_counter_tail = (update_counter_tail + 1) & 0x0f;
 		update_empty();
@@ -575,53 +522,47 @@ static UINT32 get_cmem( UINT8 addr )
 			sti &= ~S_UPDATE;
 
 		return cmem[addr];
-	}
-	else
-	{
+	} else {
 		int crm = (st1 & ST1_CRM) >> ST1_CRM_SHIFT;
 		UINT32 cvar = cmem[addr];
 		if (crm == 1)
-			return (cvar & 0xffff0000);
+			return cvar & 0xffff0000;
 		else if (crm == 2)
-			return (cvar << 16);
+			return cvar << 16;
 		return cvar;
 	}
 }
 
-
-
-static int xmode( UINT32 opcode, char type, cstate *cs )
+static int xmode(UINT32 opcode, char type, cstate* cs)
 {
-	if (((opcode & 0x400) && (type == 'c')) || (!(opcode & 0x400) && (type == 'd')))
-	{
+	if (((opcode & 0x400) && (type == 'c')) || (!(opcode & 0x400) && (type == 'd'))) {
 		if (opcode & 0x100)
 			return 0;
 		else if (opcode & 0x80)
 			cs->inc |= type == 'c' ? INC_CA : INC_ID;
 
 		return 1;
-	}
-	else if (opcode & 0x200)
+	} else if (opcode & 0x200)
 		cs->inc |= type == 'c' ? INC_CA : INC_ID;
 
 	return 1;
 }
 
-static int sfao( UINT32 s1 ) { return s1 & ST1_SFAO ? 1 : 0; }
-static int dbp( UINT32 s1 ) { return s1 & ST1_DBP ? 1 : 0; }
-static int sfai( UINT32 s1 ) { return s1 & ST1_SFAI ? 1 : 0; }
-static int sfmo( UINT32 s1 ) { return (s1 & ST1_SFMO) >> ST1_SFMO_SHIFT; }
-static int rnd( UINT32 s1 )
+static int sfao(UINT32 s1) { return s1 & ST1_SFAO ? 1 : 0; }
+static int dbp(UINT32 s1) { return s1 & ST1_DBP ? 1 : 0; }
+static int sfai(UINT32 s1) { return s1 & ST1_SFAI ? 1 : 0; }
+static int sfmo(UINT32 s1) { return (s1 & ST1_SFMO) >> ST1_SFMO_SHIFT; }
+static int rnd(UINT32 s1)
 {
 	int rnd = (s1 & ST1_RND) >> ST1_RND_SHIFT;
 	return rnd <= 4 ? rnd : 0;
 }
-static int movm( UINT32 s1 ) { return s1 & ST1_MOVM ? 1 : 0; }
-static int sfma( UINT32 s1 ) { return (s1 & ST1_SFMA) >> ST1_SFMA_SHIFT; }
+static int movm(UINT32 s1) { return s1 & ST1_MOVM ? 1 : 0; }
+static int sfma(UINT32 s1) { return (s1 & ST1_SFMA) >> ST1_SFMA_SHIFT; }
 
 static int unsupported_inst_warning;
 
-static void decode_error( UINT32 opcode )
+static void decode_error(UINT32 opcode)
 {
 	if (unsupported_inst_warning)
 		return;
@@ -630,97 +571,89 @@ static void decode_error( UINT32 opcode )
 	logerror("tms57002: unsupported instruction %06x\n", opcode);
 }
 
-static void decode_cat1( UINT32 opcode, UINT16 *op, cstate *cs )
+static void decode_cat1(UINT32 opcode, UINT16* op, cstate* cs)
 {
-	switch (opcode >> 18)
-	{
-	case 0x00:
+	switch (opcode >> 18) {
+	case 0x00 :
 		break;
 
 #define CDEC1
 #include "tms57kops.h"
 #undef CDEC1
 
-	default:
+	default :
 		decode_error(opcode);
 		break;
 	}
 }
 
-static void decode_cat2_pre( UINT32 opcode, UINT16 *op, cstate *cs )
+static void decode_cat2_pre(UINT32 opcode, UINT16* op, cstate* cs)
 {
-	switch ((opcode >> 11) & 0x7f)
-	{
-	case 0x00:
+	switch ((opcode >> 11) & 0x7f) {
+	case 0x00 :
 		break;
 
 #define CDEC2A
 #include "tms57kops.h"
 #undef CDEC2A
 
-	default:
+	default :
 		decode_error(opcode);
 		break;
 	}
 }
 
-static void decode_cat2_post( UINT32 opcode, UINT16 *op, cstate *cs )
+static void decode_cat2_post(UINT32 opcode, UINT16* op, cstate* cs)
 {
-	switch ((opcode >> 11) & 0x7f)
-	{
-	case 0x00:
+	switch ((opcode >> 11) & 0x7f) {
+	case 0x00 :
 		break;
 
 #define CDEC2B
 #include "tms57kops.h"
 #undef CDEC2B
 
-	default:
+	default :
 		decode_error(opcode);
 		break;
 	}
 }
 
-static void decode_cat3( UINT32 opcode, UINT16 *op, cstate *cs )
+static void decode_cat3(UINT32 opcode, UINT16* op, cstate* cs)
 {
-	switch ((opcode >> 11) & 0x7f)
-	{
-	case 0x00:
+	switch ((opcode >> 11) & 0x7f) {
+	case 0x00 :
 		break;
 
 #define CDEC3
 #include "tms57kops.h"
 #undef CDEC3
 
-	default:
+	default :
 		decode_error(opcode);
 		break;
 	}
 }
 
-
-
-static void cache_flush( void )
+static void cache_flush(void)
 {
 	int i;
 	cache.hused = cache.iused = 0;
 	for (i = 0; i != 256; i++)
 		cache.hashbase[i] = -1;
-	for (i = 0; i != HBS; i++)
-	{
+	for (i = 0; i != HBS; i++) {
 		cache.hashnode[i].st1 = 0;
 		cache.hashnode[i].ipc = -1;
 		cache.hashnode[i].next = -1;
 	}
-	for (i = 0; i != IBS; i++)
-	{
+	for (i = 0; i != IBS; i++) {
 		cache.inst[i].op = 0;
 		cache.inst[i].next = -1;
 		cache.inst[i].param = 0;
 	}
 }
 
-static void add_one( cstate *cs, UINT16 op, UINT8 param )
+static void add_one(cstate* cs, UINT16 op, UINT8 param)
 {
 	INT16 ipc = cache.iused++;
 	cache.inst[ipc].op = op;
@@ -729,14 +662,13 @@ static void add_one( cstate *cs, UINT16 op, UINT8 param )
 	if (cs->ipc != -1)
 		cache.inst[cs->ipc].next = ipc;
 	cs->ipc = ipc;
-	if (cs->hnode != -1)
-	{
+	if (cs->hnode != -1) {
 		cache.hashnode[cs->hnode].ipc = ipc;
 		cs->hnode = -1;
 	}
 }
 
-static void decode_one( UINT32 opcode, cstate *cs, void (*dec)( UINT32 opcode, UINT16 *op, cstate *cs ) )
+static void decode_one(UINT32 opcode, cstate* cs, void (*dec)(UINT32 opcode, UINT16* op, cstate* cs))
 {
 	UINT16 op = 0;
 	dec(opcode, &op, cs);
@@ -745,14 +677,13 @@ static void decode_one( UINT32 opcode, cstate *cs, void (*dec)( UINT32 opcode, U
 	add_one(cs, op, opcode & 0xff);
 }
 
-static INT16 get_hash( UINT8 adr, UINT32 s1, INT16 *pnode )
+static INT16 get_hash(UINT8 adr, UINT32 s1, INT16* pnode)
 {
 	INT16 hnode;
 	s1 &= ST1_CACHE;
 	*pnode = -1;
 	hnode = cache.hashbase[adr];
-	while(hnode != -1)
-	{
+	while (hnode != -1) {
 		if (cache.hashnode[hnode].st1 == s1)
 			return cache.hashnode[hnode].ipc;
 		*pnode = hnode;
@@ -761,7 +692,7 @@ static INT16 get_hash( UINT8 adr, UINT32 s1, INT16 *pnode )
 	return -1;
 }
 
-static INT16 get_hashnode( UINT8 adr, UINT32 s1, INT16 pnode )
+static INT16 get_hashnode(UINT8 adr, UINT32 s1, INT16 pnode)
 {
 	INT16 hnode = cache.hused++;
 	cache.hashnode[hnode].st1 = s1 & ST1_CACHE;
@@ -774,7 +705,7 @@ static INT16 get_hashnode( UINT8 adr, UINT32 s1, INT16 pnode )
 	return hnode;
 }
 
-static int decode_get_pc( void )
+static int decode_get_pc(void)
 {
 	INT16 pnode, res;
 	cstate cs;
@@ -784,8 +715,7 @@ static int decode_get_pc( void )
 	if (res != -1)
 		return res;
 
-	if (HBS - cache.hused < 256 || IBS - cache.iused < 256*3)
-	{
+	if (HBS - cache.hused < 256 || IBS - cache.iused < 256 * 3) {
 		cache_flush();
 		pnode = -1;
 	}
@@ -794,8 +724,7 @@ static int decode_get_pc( void )
 	cs.ipc = -1;
 	cs.branch = 0;
 
-	for (;;)
-	{
+	for (;;) {
 		INT16 ipc;
 		UINT32 opcode = tms_pram[adr];
 
@@ -815,8 +744,7 @@ static int decode_get_pc( void )
 
 		adr++;
 		ipc = get_hash(adr, st1, &pnode);
-		if (ipc != -1)
-		{
+		if (ipc != -1) {
 			cache.inst[cs.ipc].next = ipc;
 			break;
 		}
@@ -826,8 +754,6 @@ static int decode_get_pc( void )
 	return cache.hashnode[res].ipc;
 }
 
-
-
 #define CINTRPDECL
 #include "tms57kops.h"
 #undef CINTRPDECL
@@ -836,14 +762,11 @@ static int decode_get_pc( void )
 #include "tms57kops.h"
 #undef CINTRP
 
-
-
-static void execute_run( void )
+static void execute_run(void)
 {
 	int ipc = -1;
 
-	while(icount > 0 && !(sti & (S_IDLE | IN_PLOAD  )))
-	{
+	while (icount > 0 && !(sti & (S_IDLE | IN_PLOAD))) {
 		int iipc;
 
 		if (ipc == -1)
@@ -851,8 +774,7 @@ static void execute_run( void )
 
 		iipc = ipc;
 
-		if (sti & (S_READ|S_WRITE))
-		{
+		if (sti & (S_READ | S_WRITE)) {
 			if (sti & S_READ)
 				xm_step_read();
 			else
@@ -862,25 +784,23 @@ static void execute_run( void )
 		macc_read = macc_write;
 		macc_write = macc;
 
-		for (;;)
-		{
-			const icd *i = cache.inst + ipc;
+		for (;;) {
+			const icd* i = cache.inst + ipc;
 
 			ipc = i->next;
-			switch (i->op)
-			{
-			case 0:
+			switch (i->op) {
+			case 0 :
 				goto inst;
 
-			case 1:
+			case 1 :
 				++ca;
 				goto inst;
 
-			case 2:
+			case 2 :
 				++id;
 				goto inst;
 
-			case 3:
+			case 3 :
 				++ca, ++id;
 				goto inst;
 
@@ -888,31 +808,25 @@ static void execute_run( void )
 #include "tms57kops.h"
 #undef CINTRPSWITCH
 
-			default:
+			default :
 				goto inst;
 			}
 		}
-	inst:
+inst:
 		icount--;
 
-		if (rptc)
-		{
+		if (rptc) {
 			rptc--;
 			ipc = iipc;
-		}
-		else if (sti & S_BRANCH)
-		{
+		} else if (sti & S_BRANCH) {
 			sti &= ~S_BRANCH;
 			ipc = -1;
-		}
-		else
-		{
+		} else {
 			pc++;
 			update_pc0();
 		}
 
-		if (rptc_next)
-		{
+		if (rptc_next) {
 			rptc = rptc_next;
 			rptc_next = 0;
 		}
@@ -922,37 +836,35 @@ static void execute_run( void )
 		icount = 0;
 }
 
-void tms57002dsp_sample( const INT32 *in, INT32 *out, int cycles )
+void tms57002dsp_sample(const INT32* in, INT32* out, int cycles)
 {
 	int n;
-	int in_shift = ( st0 & ST0_SIM ) ? 8 : 0;
+	int in_shift = (st0 & ST0_SIM) ? 8 : 0;
 
-
-	for( n = 0; n < 4; n++ )
-	{
-		si[ n ] = ( (UINT32)in[ n ] << in_shift ) & 0xffffff;
-		out[ n ] = (INT32)( so[ n ] << 8 ) >> 16;
+	for ( n = 0; n < 4; n++ ) {
+		si[ n ] = ((UINT32)in[ n ] << in_shift) & 0xffffff;
+		out[ n ] = (INT32)(so[ n ] << 8) >> 16;
 	}
-	sync_w( 1 );
+	sync_w(1);
 
 	icount = cycles;
 	execute_run();
 }
 
-void tms57002dsp_init( void )
+void tms57002dsp_init(void)
 {
 	sti = S_IDLE;
 	macc = macc_read = macc_write = 0;
 	st0 = st1 = 0;
 	txrd = 0;
-	memset( cmem, 0, sizeof( cmem ) );
-	memset( dmem0, 0, sizeof( dmem0 ) );
-	memset( dmem1, 0, sizeof( dmem1 ) );
-	memset( si, 0, sizeof( si ) );
-	memset( so, 0, sizeof( so ) );
-	memset( tms_pram, 0, sizeof( tms_pram ) );
-	memset( tms_dram, 0, sizeof( tms_dram ) );
-	memset( update, 0, sizeof( update ) );
+	memset(cmem, 0, sizeof(cmem));
+	memset(dmem0, 0, sizeof(dmem0));
+	memset(dmem1, 0, sizeof(dmem1));
+	memset(si, 0, sizeof(si));
+	memset(so, 0, sizeof(so));
+	memset(tms_pram, 0, sizeof(tms_pram));
+	memset(tms_dram, 0, sizeof(tms_dram));
+	memset(update, 0, sizeof(update));
 	aacc = xoa = xba = xwr = xrd = creg = 0;
 	hpc = 0;
 	xm_adr = 0;
@@ -961,60 +873,60 @@ void tms57002dsp_init( void )
 	cache_flush();
 }
 
-
 static UINT32 macc_halves[ 6 ];
 
-static void tms57002dsp_presave( void )
+static void tms57002dsp_presave(void)
 {
-	macc_halves[ 0 ] = (UINT32)( (UINT64)macc >> 32 ); macc_halves[ 1 ] = (UINT32)macc;
-	macc_halves[ 2 ] = (UINT32)( (UINT64)macc_read >> 32 ); macc_halves[ 3 ] = (UINT32)macc_read;
-	macc_halves[ 4 ] = (UINT32)( (UINT64)macc_write >> 32 ); macc_halves[ 5 ] = (UINT32)macc_write;
+	macc_halves[ 0 ] = (UINT32)((UINT64)macc >> 32); macc_halves[ 1 ] = (UINT32)macc;
+	macc_halves[ 2 ] = (UINT32)((UINT64)macc_read >> 32); macc_halves[ 3 ] = (UINT32)macc_read;
+	macc_halves[ 4 ] = (UINT32)((UINT64)macc_write >> 32); macc_halves[ 5 ] = (UINT32)macc_write;
 }
 
-static void tms57002dsp_postload( void )
+static void tms57002dsp_postload(void)
 {
-	macc = (INT64)COMBINE_64_32_32( macc_halves[ 0 ], macc_halves[ 1 ] );
-	macc_read = (INT64)COMBINE_64_32_32( macc_halves[ 2 ], macc_halves[ 3 ] );
-	macc_write = (INT64)COMBINE_64_32_32( macc_halves[ 4 ], macc_halves[ 5 ] );
+	macc = (INT64)COMBINE_64_32_32(macc_halves[ 0 ], macc_halves[ 1 ]);
+	macc_read = (INT64)COMBINE_64_32_32(macc_halves[ 2 ], macc_halves[ 3 ]);
+	macc_write = (INT64)COMBINE_64_32_32(macc_halves[ 4 ], macc_halves[ 5 ]);
 
 	cache_flush();
 }
 
-void tms57002dsp_state_register( void )
+void tms57002dsp_state_register(void)
 {
-	state_save_register_memory( "tms57002", 0, "macc", macc_halves, sizeof(UINT32), 6 );
-	state_save_register_memory( "tms57002", 0, "cmem", cmem, sizeof(UINT32), 256 );
-	state_save_register_memory( "tms57002", 0, "dmem0", dmem0, sizeof(UINT32), 256 );
-	state_save_register_memory( "tms57002", 0, "dmem1", dmem1, sizeof(UINT32), 32 );
-	state_save_register_memory( "tms57002", 0, "update", update, sizeof(UINT32), 16 );
-	state_save_register_memory( "tms57002", 0, "si", si, sizeof(UINT32), 4 );
-	state_save_register_memory( "tms57002", 0, "so", so, sizeof(UINT32), 4 );
-	state_save_register_memory( "tms57002", 0, "st0", &st0, sizeof(UINT32), 1 );
-	state_save_register_memory( "tms57002", 0, "st1", &st1, sizeof(UINT32), 1 );
-	state_save_register_memory( "tms57002", 0, "sti", &sti, sizeof(UINT32), 1 );
-	state_save_register_memory( "tms57002", 0, "aacc", &aacc, sizeof(UINT32), 1 );
-	state_save_register_memory( "tms57002", 0, "xoa", &xoa, sizeof(UINT32), 1 );
-	state_save_register_memory( "tms57002", 0, "xba", &xba, sizeof(UINT32), 1 );
-	state_save_register_memory( "tms57002", 0, "xwr", &xwr, sizeof(UINT32), 1 );
-	state_save_register_memory( "tms57002", 0, "xrd", &xrd, sizeof(UINT32), 1 );
-	state_save_register_memory( "tms57002", 0, "txrd", &txrd, sizeof(UINT32), 1 );
-	state_save_register_memory( "tms57002", 0, "creg", &creg, sizeof(UINT32), 1 );
-	state_save_register_memory( "tms57002", 0, "pc", &pc, sizeof(UINT8), 1 );
-	state_save_register_memory( "tms57002", 0, "ca", &ca, sizeof(UINT8), 1 );
-	state_save_register_memory( "tms57002", 0, "id", &id, sizeof(UINT8), 1 );
-	state_save_register_memory( "tms57002", 0, "ba0", &ba0, sizeof(UINT8), 1 );
-	state_save_register_memory( "tms57002", 0, "ba1", &ba1, sizeof(UINT8), 1 );
-	state_save_register_memory( "tms57002", 0, "rptc", &rptc, sizeof(UINT8), 1 );
-	state_save_register_memory( "tms57002", 0, "rptc_next", &rptc_next, sizeof(UINT8), 1 );
-	state_save_register_memory( "tms57002", 0, "sa", &sa, sizeof(UINT8), 1 );
-	state_save_register_memory( "tms57002", 0, "xm_adr", &xm_adr, sizeof(UINT32), 1 );
-	state_save_register_memory( "tms57002", 0, "host", host, sizeof(UINT8), 4 );
-	state_save_register_memory( "tms57002", 0, "hidx", &hidx, sizeof(UINT8), 1 );
-	state_save_register_memory( "tms57002", 0, "update_head", &update_counter_head, sizeof(UINT8), 1 );
-	state_save_register_memory( "tms57002", 0, "update_tail", &update_counter_tail, sizeof(UINT8), 1 );
-	state_save_register_memory( "tms57002", 0, "allow_update", &allow_update, sizeof(UINT8), 1 );
-	state_save_register_memory( "tms57002", 0, "pram", tms_pram, sizeof(UINT32), 256 );
-	state_save_register_memory( "tms57002", 0, "dram", tms_dram, sizeof(UINT8), sizeof( tms_dram ) );
-	state_save_register_func_presave( tms57002dsp_presave );
-	state_save_register_func_postload( tms57002dsp_postload );
+	state_save_register_memory("tms57002", 0, "macc", macc_halves, sizeof(UINT32), 6);
+	state_save_register_memory("tms57002", 0, "cmem", cmem, sizeof(UINT32), 256);
+	state_save_register_memory("tms57002", 0, "dmem0", dmem0, sizeof(UINT32), 256);
+	state_save_register_memory("tms57002", 0, "dmem1", dmem1, sizeof(UINT32), 32);
+	state_save_register_memory("tms57002", 0, "update", update, sizeof(UINT32), 16);
+	state_save_register_memory("tms57002", 0, "si", si, sizeof(UINT32), 4);
+	state_save_register_memory("tms57002", 0, "so", so, sizeof(UINT32), 4);
+	state_save_register_memory("tms57002", 0, "st0", &st0, sizeof(UINT32), 1);
+	state_save_register_memory("tms57002", 0, "st1", &st1, sizeof(UINT32), 1);
+	state_save_register_memory("tms57002", 0, "sti", &sti, sizeof(UINT32), 1);
+	state_save_register_memory("tms57002", 0, "aacc", &aacc, sizeof(UINT32), 1);
+	state_save_register_memory("tms57002", 0, "xoa", &xoa, sizeof(UINT32), 1);
+	state_save_register_memory("tms57002", 0, "xba", &xba, sizeof(UINT32), 1);
+	state_save_register_memory("tms57002", 0, "xwr", &xwr, sizeof(UINT32), 1);
+	state_save_register_memory("tms57002", 0, "xrd", &xrd, sizeof(UINT32), 1);
+	state_save_register_memory("tms57002", 0, "txrd", &txrd, sizeof(UINT32), 1);
+	state_save_register_memory("tms57002", 0, "creg", &creg, sizeof(UINT32), 1);
+	state_save_register_memory("tms57002", 0, "pc", &pc, sizeof(UINT8), 1);
+	state_save_register_memory("tms57002", 0, "ca", &ca, sizeof(UINT8), 1);
+	state_save_register_memory("tms57002", 0, "id", &id, sizeof(UINT8), 1);
+	state_save_register_memory("tms57002", 0, "ba0", &ba0, sizeof(UINT8), 1);
+	state_save_register_memory("tms57002", 0, "ba1", &ba1, sizeof(UINT8), 1);
+	state_save_register_memory("tms57002", 0, "rptc", &rptc, sizeof(UINT8), 1);
+	state_save_register_memory("tms57002", 0, "rptc_next", &rptc_next, sizeof(UINT8), 1);
+	state_save_register_memory("tms57002", 0, "sa", &sa, sizeof(UINT8), 1);
+	state_save_register_memory("tms57002", 0, "xm_adr", &xm_adr, sizeof(UINT32), 1);
+	state_save_register_memory("tms57002", 0, "host", host, sizeof(UINT8), 4);
+	state_save_register_memory("tms57002", 0, "hidx", &hidx, sizeof(UINT8), 1);
+	state_save_register_memory("tms57002", 0, "update_head", &update_counter_head, sizeof(UINT8), 1);
+	state_save_register_memory("tms57002", 0, "update_tail", &update_counter_tail, sizeof(UINT8), 1);
+	state_save_register_memory("tms57002", 0, "allow_update", &allow_update, sizeof(UINT8), 1);
+	state_save_register_memory("tms57002", 0, "pram", tms_pram, sizeof(UINT32), 256);
+	state_save_register_memory("tms57002", 0, "dram", tms_dram, sizeof(UINT8), sizeof(tms_dram));
+	state_save_register_func_presave(tms57002dsp_presave);
+	state_save_register_func_postload(tms57002dsp_postload);
 }
+

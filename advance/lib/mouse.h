@@ -30,24 +30,26 @@
 
 #include "extra.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /** \name Mouse buttons
  * Mouse button definitions.
  */
 /*@{*/
-#define MOUSEB_0 0
-#define MOUSEB_1 1
-#define MOUSEB_2 2
-#define MOUSEB_3 3
-#define MOUSEB_4 4
-#define MOUSEB_5 5
-#define MOUSEB_6 6
-#define MOUSEB_7 7
-#define MOUSEB_8 8
-#define MOUSEB_9 9
+#define MOUSEB_0  0
+#define MOUSEB_1  1
+#define MOUSEB_2  2
+#define MOUSEB_3  3
+#define MOUSEB_4  4
+#define MOUSEB_5  5
+#define MOUSEB_6  6
+#define MOUSEB_7  7
+#define MOUSEB_8  8
+#define MOUSEB_9  9
 #define MOUSEB_10 10
 #define MOUSEB_11 11
 #define MOUSEB_12 12
@@ -57,13 +59,13 @@ extern "C" {
 
 #define MOUSEB_BASE 128 /* start of named code */
 
-#define MOUSEB_LEFT 128
-#define MOUSEB_RIGHT 129
-#define MOUSEB_MIDDLE 130
-#define MOUSEB_SIDE 131
-#define MOUSEB_EXTRA 132
+#define MOUSEB_LEFT    128
+#define MOUSEB_RIGHT   129
+#define MOUSEB_MIDDLE  130
+#define MOUSEB_SIDE    131
+#define MOUSEB_EXTRA   132
 #define MOUSEB_FORWARD 133
-#define MOUSEB_BACK 134
+#define MOUSEB_BACK    134
 
 #define MOUSEB_MAX 256
 /*@}*/
@@ -72,9 +74,11 @@ const char* mouse_button_name(unsigned code);
 unsigned mouse_button_code(const char* name);
 adv_bool mouse_button_is_defined(unsigned code);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 };
 #endif
+/* *INDENT-ON* */
 
 #endif
 

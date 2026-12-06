@@ -2,7 +2,7 @@
 // copyright-holders:Nathan Woods
 #include "ui_text.h"
 
-const char *mess_default_text[] =
+const char* mess_default_text[] =
 {
 	"The emulated system is a computer: ",
 	"The keyboard emulation may not be 100% accurate.",
@@ -36,9 +36,9 @@ const char *mess_default_text[] =
 	"Configuration",
 	"Input Devices",
 	"Quit Fileselector",
-	"File Specification",	/* IMPORTANT: be careful to ensure that the following */
-	"Cartridge",		/* device list matches the order found in device.h    */
-	"Floppy Disk",		/* and is ALWAYS placed after "File Specification"    */
+	"File Specification", /* IMPORTANT: be careful to ensure that the following */
+	"Cartridge",          /* device list matches the order found in device.h    */
+	"Floppy Disk",        /* and is ALWAYS placed after "File Specification"    */
 	"Hard Disk",
 	"Cylinder",
 	"Cassette",
@@ -52,3 +52,4 @@ const char *mess_default_text[] =
 	"Memory Card",
 	"CD-ROM"
 };
+

@@ -13,30 +13,27 @@
 #include "osdepend.h"
 #include "mamecore.h"
 
-
-#define APPLE2_IMAGE_DO		0
-#define APPLE2_IMAGE_PO		1
-#define APPLE2_IMAGE_NIB	2
-
+#define APPLE2_IMAGE_DO  0
+#define APPLE2_IMAGE_PO  1
+#define APPLE2_IMAGE_NIB 2
 
 /* used in for all Apple II images */
-static UINT32 apple2_get_track_size(floppy_image *floppy, int head, int track);
-static int disk_decode_nib(UINT8 *data, const UINT8 *nibble, int *volume, int *track, int *sector);
-static void disk_encode_nib(UINT8 *nibble, const UINT8 *data, int volume, int track, int sector);
+static UINT32 apple2_get_track_size(floppy_image* floppy, int head, int track);
+static int disk_decode_nib(UINT8* data, const UINT8* nibble, int* volume, int* track, int* sector);
+static void disk_encode_nib(UINT8* nibble, const UINT8* data, int volume, int track, int sector);
 
 /* used in DOS/ProDOS order images */
-static int apple2_do_translate_sector(floppy_image *floppy, int sector);
-static int apple2_po_translate_sector(floppy_image *floppy, int sector);
-static floperr_t apple2_dsk_read_track(floppy_image *floppy, int head, int track, UINT64 offset, void *buffer, size_t buflen);
-static floperr_t apple2_dsk_write_track(floppy_image *floppy, int head, int track, UINT64 offset, const void *buffer, size_t buflen);
+static int apple2_do_translate_sector(floppy_image* floppy, int sector);
+static int apple2_po_translate_sector(floppy_image* floppy, int sector);
+static floperr_t apple2_dsk_read_track(floppy_image* floppy, int head, int track, UINT64 offset, void* buffer, size_t buflen);
+static floperr_t apple2_dsk_write_track(floppy_image* floppy, int head, int track, UINT64 offset, const void* buffer, size_t buflen);
 
 /* used in nibble order images */
-static floperr_t apple2_nib_read_track(floppy_image *floppy, int head, int track, UINT64 offset, void *buffer, size_t buflen);
-static floperr_t apple2_nib_write_track(floppy_image *floppy, int head, int track, UINT64 offset, const void *buffer, size_t buflen);
-static floperr_t apple2_nib_read_sector(floppy_image *floppy, int head, int track, int sector, void *buffer, size_t buflen);
-static floperr_t apple2_nib_write_sector(floppy_image *floppy, int head, int track, int sector, const void *buffer, size_t buflen);
-static floperr_t apple2_nib_get_sector_length(floppy_image *floppy, int head, int track, int sector, UINT32 *sector_length);
-
+static floperr_t apple2_nib_read_track(floppy_image* floppy, int head, int track, UINT64 offset, void* buffer, size_t buflen);
+static floperr_t apple2_nib_write_track(floppy_image* floppy, int head, int track, UINT64 offset, const void* buffer, size_t buflen);
+static floperr_t apple2_nib_read_sector(floppy_image* floppy, int head, int track, int sector, void* buffer, size_t buflen);
+static floperr_t apple2_nib_write_sector(floppy_image* floppy, int head, int track, int sector, const void* buffer, size_t buflen);
+static floperr_t apple2_nib_get_sector_length(floppy_image* floppy, int head, int track, int sector, UINT32* sector_length);
 
 static const UINT8 translate6[0x40] =
 {
@@ -50,16 +47,13 @@ static const UINT8 translate6[0x40] =
 	0xf7, 0xf9, 0xfa, 0xfb, 0xfc, 0xfd, 0xfe, 0xff
 };
 
-
-
-static const UINT8 *get_untranslate6_map(void)
+static const UINT8* get_untranslate6_map(void)
 {
 	static UINT8 map[256];
 	static int map_inited = 0;
 	UINT8 i;
 
-	if (!map_inited)
-	{
+	if (!map_inited) {
 		memset(map, 0xff, sizeof(map));
 		for (i = 0; i < sizeof(translate6) / sizeof(translate6[0]); i++)
 			map[translate6[i]] = i;
@@ -68,20 +62,17 @@ static const UINT8 *get_untranslate6_map(void)
 	return map;
 }
 
-
-
-
-static floperr_t apple2_general_construct(floppy_image *floppy, int floppy_type)
+static floperr_t apple2_general_construct(floppy_image* floppy, int floppy_type)
 {
 	floperr_t err;
 	struct basicdsk_geometry geometry;
-	struct FloppyCallbacks *format;
+	struct FloppyCallbacks* format;
 
 	format = floppy_callbacks(floppy);
 
-	switch(floppy_type) {
-	case APPLE2_IMAGE_DO:
-	case APPLE2_IMAGE_PO:
+	switch (floppy_type) {
+	case APPLE2_IMAGE_DO :
+	case APPLE2_IMAGE_PO :
 		memset(&geometry, 0, sizeof(geometry));
 		geometry.heads = 1;
 		geometry.tracks = APPLE2_TRACK_COUNT;
@@ -97,7 +88,7 @@ static floperr_t apple2_general_construct(floppy_image *floppy, int floppy_type)
 		format->write_track = apple2_dsk_write_track;
 		break;
 
-	case APPLE2_IMAGE_NIB:
+	case APPLE2_IMAGE_NIB :
 		format->read_track = apple2_nib_read_track;
 		format->write_track = apple2_nib_write_track;
 		format->read_sector = apple2_nib_read_sector;
@@ -105,7 +96,7 @@ static floperr_t apple2_general_construct(floppy_image *floppy, int floppy_type)
 		format->get_sector_length = apple2_nib_get_sector_length;
 		break;
 
-	default:
+	default :
 		assert(0);
 		return FLOPPY_ERROR_INTERNAL;
 	}
@@ -114,8 +105,6 @@ static floperr_t apple2_general_construct(floppy_image *floppy, int floppy_type)
 
 	return FLOPPY_ERROR_SUCCESS;
 }
-
-
 
 static FLOPPY_IDENTIFY(apple2_dsk_identify)
 {
@@ -128,15 +117,13 @@ static FLOPPY_IDENTIFY(apple2_dsk_identify)
 	if (size == expected_size)
 		*vote = 100;
 	else if (abs(size - expected_size) < 8)
-		*vote = 90;		/* tolerate images with up to eight fewer/extra bytes (bug #638) */
+		*vote = 90; /* tolerate images with up to eight fewer/extra bytes (bug #638) */
 	else
 		*vote = 0;
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-static int apple2_do_translate_sector(floppy_image *floppy, int sector)
+static int apple2_do_translate_sector(floppy_image* floppy, int sector)
 {
 	static UINT8 skewing[] =
 	{
@@ -147,9 +134,7 @@ static int apple2_do_translate_sector(floppy_image *floppy, int sector)
 	return skewing[sector];
 }
 
-
-
-static int apple2_po_translate_sector(floppy_image *floppy, int sector)
+static int apple2_po_translate_sector(floppy_image* floppy, int sector)
 {
 	static UINT8 skewing[] =
 	{
@@ -160,37 +145,30 @@ static int apple2_po_translate_sector(floppy_image *floppy, int sector)
 	return skewing[sector];
 }
 
-
-
 static FLOPPY_CONSTRUCT(apple2_do_construct)
 {
 	return apple2_general_construct(floppy, APPLE2_IMAGE_DO);
 }
-
-
 
 static FLOPPY_CONSTRUCT(apple2_po_construct)
 {
 	return apple2_general_construct(floppy, APPLE2_IMAGE_PO);
 }
 
-
-
-static floperr_t apple2_dsk_read_track(floppy_image *floppy, int head, int track, UINT64 offset, void *buffer, size_t buflen)
+static floperr_t apple2_dsk_read_track(floppy_image* floppy, int head, int track, UINT64 offset, void* buffer, size_t buflen)
 {
 	UINT8 sector_buffer[APPLE2_SECTOR_SIZE];
 	int sector;
-	UINT8 *nibble;
+	UINT8* nibble;
 
-	if (buflen < APPLE2_NIBBLE_SIZE*APPLE2_SECTOR_COUNT)
+	if (buflen < APPLE2_NIBBLE_SIZE * APPLE2_SECTOR_COUNT)
 		return FLOPPY_ERROR_INTERNAL;
 	if (offset != 0)
 		return FLOPPY_ERROR_UNSUPPORTED;
 
 	memset(buffer, 0, buflen);
 
-	for (sector = 0; sector < APPLE2_SECTOR_COUNT; sector++)
-	{
+	for (sector = 0; sector < APPLE2_SECTOR_COUNT; sector++) {
 		nibble = buffer;
 		nibble += sector * APPLE2_SMALL_NIBBLE_SIZE;
 
@@ -200,19 +178,16 @@ static floperr_t apple2_dsk_read_track(floppy_image *floppy, int head, int track
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-static floperr_t apple2_dsk_write_track(floppy_image *floppy, int head, int track, UINT64 offset, const void *buffer, size_t buflen)
+static floperr_t apple2_dsk_write_track(floppy_image* floppy, int head, int track, UINT64 offset, const void* buffer, size_t buflen)
 {
 	int sector;
 	UINT8 sector_buffer[APPLE2_SECTOR_SIZE];
-	const UINT8 *nibble;
+	const UINT8* nibble;
 
 	if (offset != 0)
 		return FLOPPY_ERROR_UNSUPPORTED;
 
-	for (sector = 0; sector < APPLE2_SECTOR_COUNT; sector++)
-	{
+	for (sector = 0; sector < APPLE2_SECTOR_COUNT; sector++) {
 		nibble = buffer;
 		nibble += sector * APPLE2_SMALL_NIBBLE_SIZE;
 
@@ -223,8 +198,6 @@ static floperr_t apple2_dsk_write_track(floppy_image *floppy, int head, int trac
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
 static FLOPPY_IDENTIFY(apple2_nib_identify)
 {
 	UINT64 size;
@@ -233,16 +206,12 @@ static FLOPPY_IDENTIFY(apple2_nib_identify)
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
 static FLOPPY_CONSTRUCT(apple2_nib_construct)
 {
 	return apple2_general_construct(floppy, APPLE2_IMAGE_NIB);
 }
 
-
-
-static floperr_t apple2_nib_read_track(floppy_image *floppy, int head, int track, UINT64 offset, void *buffer, size_t buflen)
+static floperr_t apple2_nib_read_track(floppy_image* floppy, int head, int track, UINT64 offset, void* buffer, size_t buflen)
 {
 	if ((head != 0) || (track < 0) || (track >= APPLE2_TRACK_COUNT))
 		return FLOPPY_ERROR_SEEKERROR;
@@ -252,9 +221,7 @@ static floperr_t apple2_nib_read_track(floppy_image *floppy, int head, int track
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-static floperr_t apple2_nib_write_track(floppy_image *floppy, int head, int track, UINT64 offset, const void *buffer, size_t buflen)
+static floperr_t apple2_nib_write_track(floppy_image* floppy, int head, int track, UINT64 offset, const void* buffer, size_t buflen)
 {
 	if ((head != 0) || (track < 0) || (track >= APPLE2_TRACK_COUNT))
 		return FLOPPY_ERROR_SEEKERROR;
@@ -264,23 +231,19 @@ static floperr_t apple2_nib_write_track(floppy_image *floppy, int head, int trac
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-static int decode_nibbyte(UINT8 *nibint, const UINT8 *nibdata)
+static int decode_nibbyte(UINT8* nibint, const UINT8* nibdata)
 {
 	if ((nibdata[0] & 0xAA) != 0xAA)
 		return 1;
 	if ((nibdata[1] & 0xAA) != 0xAA)
 		return 1;
 
-	*nibint =  (nibdata[0] & ~0xAA) << 1;
+	*nibint = (nibdata[0] & ~0xAA) << 1;
 	*nibint |= (nibdata[1] & ~0xAA) << 0;
 	return 0;
 }
 
-
-
-static int disk_decode_nib(UINT8 *data, const UINT8 *nibble, int *volume, int *track, int *sector)
+static int disk_decode_nib(UINT8* data, const UINT8* nibble, int* volume, int* track, int* sector)
 {
 	UINT8 read_volume;
 	UINT8 read_track;
@@ -289,7 +252,7 @@ static int disk_decode_nib(UINT8 *data, const UINT8 *nibble, int *volume, int *t
 	int i;
 	UINT8 b, xorvalue, newvalue;
 
-	const UINT8 *untranslate6 = get_untranslate6_map();
+	const UINT8* untranslate6 = get_untranslate6_map();
 
 	/* pick apart the volume/track/sector info and checksum */
 	if (decode_nibbyte(&read_volume, &nibble[10]))
@@ -305,20 +268,16 @@ static int disk_decode_nib(UINT8 *data, const UINT8 *nibble, int *volume, int *t
 
 	/* decode the nibble core */
 	xorvalue = 0;
-	for (i = 0; i < 342; i++)
-	{
-		b = untranslate6[nibble[i+28]];
+	for (i = 0; i < 342; i++) {
+		b = untranslate6[nibble[i + 28]];
 		if (b == 0xff)
 			return 1;
 		newvalue = b ^ xorvalue;
 
-		if (i >= 0x56)
-		{
+		if (i >= 0x56) {
 			/* 6 bit */
 			data[i - 0x56] |= (newvalue << 2);
-		}
-		else
-		{
+		} else {
 			/* 3 * 2 bit */
 			if (i + 0x00 < APPLE2_SECTOR_SIZE)
 				data[i + 0x00] = ((newvalue >> 1) & 0x01) | ((newvalue << 1) & 0x02);
@@ -340,14 +299,12 @@ static int disk_decode_nib(UINT8 *data, const UINT8 *nibble, int *volume, int *t
 	return 0;
 }
 
-
-
-static floperr_t apple2_nib_read_sector(floppy_image *floppy, int head, int track, int sector, void *buffer, size_t buflen)
+static floperr_t apple2_nib_read_sector(floppy_image* floppy, int head, int track, int sector, void* buffer, size_t buflen)
 {
 	floperr_t err;
-	const UINT8 *nibble;
-	UINT8 *track_data;
-	void *track_data_v;
+	const UINT8* nibble;
+	UINT8* track_data;
+	void* track_data_v;
 
 	if ((sector < 0) || (sector >= APPLE2_SECTOR_COUNT))
 		return FLOPPY_ERROR_SEEKERROR;
@@ -357,7 +314,7 @@ static floperr_t apple2_nib_read_sector(floppy_image *floppy, int head, int trac
 	err = floppy_load_track(floppy, head, track, FALSE, &track_data_v, NULL);
 	if (err)
 		return err;
-	track_data = (UINT8 *) track_data_v;
+	track_data = (UINT8*)track_data_v;
 
 	nibble = track_data + (sector * APPLE2_NIBBLE_SIZE);
 
@@ -367,9 +324,7 @@ static floperr_t apple2_nib_read_sector(floppy_image *floppy, int head, int trac
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-static void disk_encode_nib(UINT8 *nibble, const UINT8 *data, int volume, int track, int sector)
+static void disk_encode_nib(UINT8* nibble, const UINT8* data, int volume, int track, int sector)
 {
 	int checksum, oldvalue, xorvalue, i;
 
@@ -377,38 +332,34 @@ static void disk_encode_nib(UINT8 *nibble, const UINT8 *data, int volume, int tr
 	checksum = volume ^ track ^ sector;
 
 	memset(nibble, 0xFF, APPLE2_NIBBLE_SIZE);
-	nibble[ 7]     = 0xD5;
-	nibble[ 8]     = 0xAA;
-	nibble[ 9]     = 0x96;
-	nibble[10]     = (volume >> 1) | 0xAA;
-	nibble[11]     = volume | 0xAA;
-	nibble[12]     = (track >> 1) | 0xAA;
-	nibble[13]     = track | 0xAA;
-	nibble[14]     = (sector >> 1) | 0xAA;
-	nibble[15]     = sector | 0xAA;
-	nibble[16]     = (checksum >> 1) | 0xAA;
-	nibble[17]     = (checksum) | 0xAA;
-	nibble[18]     = 0xDE;
-	nibble[19]     = 0xAA;
-	nibble[20]     = 0xEB;
-	nibble[25]     = 0xD5;
-	nibble[26]     = 0xAA;
-	nibble[27]     = 0xAD;
-	nibble[27+344] = 0xDE;
-	nibble[27+345] = 0xAA;
-	nibble[27+346] = 0xEB;
+	nibble[ 7] = 0xD5;
+	nibble[ 8] = 0xAA;
+	nibble[ 9] = 0x96;
+	nibble[10] = (volume >> 1) | 0xAA;
+	nibble[11] = volume | 0xAA;
+	nibble[12] = (track >> 1) | 0xAA;
+	nibble[13] = track | 0xAA;
+	nibble[14] = (sector >> 1) | 0xAA;
+	nibble[15] = sector | 0xAA;
+	nibble[16] = (checksum >> 1) | 0xAA;
+	nibble[17] = (checksum) | 0xAA;
+	nibble[18] = 0xDE;
+	nibble[19] = 0xAA;
+	nibble[20] = 0xEB;
+	nibble[25] = 0xD5;
+	nibble[26] = 0xAA;
+	nibble[27] = 0xAD;
+	nibble[27 + 344] = 0xDE;
+	nibble[27 + 345] = 0xAA;
+	nibble[27 + 346] = 0xEB;
 	xorvalue = 0;
 
-	for (i = 0; i < 342; i++)
-	{
-		if (i >= 0x56)
-		{
+	for (i = 0; i < 342; i++) {
+		if (i >= 0x56) {
 			/* 6 bit */
 			oldvalue = data[i - 0x56];
 			oldvalue = oldvalue >> 2;
-		}
-		else
-		{
+		} else {
 			/* 3 * 2 bit */
 			oldvalue = 0;
 			oldvalue |= (data[i + 0x00] & 0x01) << 1;
@@ -419,20 +370,18 @@ static void disk_encode_nib(UINT8 *nibble, const UINT8 *data, int volume, int tr
 			oldvalue |= (data[i + 0xAC] & 0x02) << 3;
 		}
 		xorvalue ^= oldvalue;
-		nibble[28+i] = translate6[xorvalue & 0x3F];
+		nibble[28 + i] = translate6[xorvalue & 0x3F];
 		xorvalue = oldvalue;
 	}
 
-	nibble[27+343] = translate6[xorvalue & 0x3F];
+	nibble[27 + 343] = translate6[xorvalue & 0x3F];
 }
 
-
-
-static floperr_t apple2_nib_write_sector(floppy_image *floppy, int head, int track, int sector, const void *buffer, size_t buflen)
+static floperr_t apple2_nib_write_sector(floppy_image* floppy, int head, int track, int sector, const void* buffer, size_t buflen)
 {
 	floperr_t err;
-	UINT8 *track_data;
-	void *track_data_v;
+	UINT8* track_data;
+	void* track_data_v;
 
 	if ((sector < 0) || (sector >= APPLE2_SECTOR_COUNT))
 		return FLOPPY_ERROR_SEEKERROR;
@@ -442,46 +391,41 @@ static floperr_t apple2_nib_write_sector(floppy_image *floppy, int head, int tra
 	err = floppy_load_track(floppy, head, track, TRUE, &track_data_v, NULL);
 	if (err)
 		return err;
-	track_data = (UINT8 *) track_data_v;
+	track_data = (UINT8*)track_data_v;
 
 	disk_encode_nib(track_data + sector * APPLE2_NIBBLE_SIZE, buffer, 254, track, sector);
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-static floperr_t apple2_nib_get_sector_length(floppy_image *floppy, int head, int track, int sector, UINT32 *sector_length)
+static floperr_t apple2_nib_get_sector_length(floppy_image* floppy, int head, int track, int sector, UINT32* sector_length)
 {
 	*sector_length = APPLE2_SECTOR_SIZE;
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-static UINT32 apple2_get_track_size(floppy_image *floppy, int head, int track)
+static UINT32 apple2_get_track_size(floppy_image* floppy, int head, int track)
 {
 	return APPLE2_NIBBLE_SIZE * APPLE2_SECTOR_COUNT;
 }
 
-
-
-FLOPPY_OPTIONS_START( apple2 )
-	FLOPPY_OPTION( apple2_do, "do\0dsk\0bin\0",	"Apple ][ DOS order disk image",	apple2_dsk_identify,	apple2_do_construct,
-		HEADS([1])
-		TRACKS([35])
-		SECTORS([16])
-		SECTOR_LENGTH([256])
-		FIRST_SECTOR_ID([0]))
-	FLOPPY_OPTION( apple2_po, "po\0dsk\0bin\0",	"Apple ][ ProDOS order disk image",	apple2_dsk_identify,	apple2_po_construct,
-		HEADS([1])
-		TRACKS([35])
-		SECTORS([16])
-		SECTOR_LENGTH([256])
-		FIRST_SECTOR_ID([0]))
-	FLOPPY_OPTION( apple2_nib, "dsk\0nib\0",	"Apple ][ Nibble order disk image",	apple2_nib_identify,	apple2_nib_construct,
-		HEADS([1])
-		TRACKS([35])
-		SECTORS([16])
-		SECTOR_LENGTH([256])
-		FIRST_SECTOR_ID([0]))
+FLOPPY_OPTIONS_START(apple2)
+FLOPPY_OPTION(apple2_do, "do\0dsk\0bin\0", "Apple ][ DOS order disk image", apple2_dsk_identify, apple2_do_construct,
+	HEADS([1])
+	TRACKS([35])
+	SECTORS([16])
+	SECTOR_LENGTH([256])
+	FIRST_SECTOR_ID([0]))
+FLOPPY_OPTION(apple2_po, "po\0dsk\0bin\0", "Apple ][ ProDOS order disk image", apple2_dsk_identify, apple2_po_construct,
+	HEADS([1])
+	TRACKS([35])
+	SECTORS([16])
+	SECTOR_LENGTH([256])
+	FIRST_SECTOR_ID([0]))
+FLOPPY_OPTION(apple2_nib, "dsk\0nib\0", "Apple ][ Nibble order disk image", apple2_nib_identify, apple2_nib_construct,
+	HEADS([1])
+	TRACKS([35])
+	SECTORS([16])
+	SECTOR_LENGTH([256])
+	FIRST_SECTOR_ID([0]))
 FLOPPY_OPTIONS_END
+

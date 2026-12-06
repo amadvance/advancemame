@@ -10,46 +10,40 @@
 #ifndef RECURSIVE_INCLUDE
 
 #if LOG_GRAPHICS_OPS
-#define LOGGFX(x) do { if (code_pressed(KEYCODE_L)) logerror x ; } while (0)
+#define LOGGFX(x) do { if (code_pressed(KEYCODE_L)) logerror x; } while (0)
 #else
 #define LOGGFX(x)
 #endif
-
 
 /**
  * Graphics Instructions
  */
 static void line(void)
 {
-	if (!P_FLAG)
-	{
+	if (!P_FLAG) {
 		if (state.window_checking != 0 && state.window_checking != 3)
 			logerror("LINE XY  %08X - Window Checking Mode %d not supported\n", PC, state.window_checking);
 
 		P_FLAG = 1;
-		TEMP = (state.op & 0x80) ? 1 : 0;  /* boundary value depends on the algorithm */
+		TEMP = (state.op & 0x80) ? 1 : 0; /* boundary value depends on the algorithm */
 		LOGGFX(("%08X(%3d):LINE (%d,%d)-(%d,%d)\n", PC, cpu_getscanline(), DADDR_X, DADDR_Y, DADDR_X + DYDX_X, DADDR_Y + DYDX_Y));
 	}
 
-	if (COUNT > 0)
-	{
-		INT16 x1,y1;
+	if (COUNT > 0) {
+		INT16 x1, y1;
 
 		COUNT--;
 		if (state.window_checking != 3 ||
 			(DADDR_X >= WSTART_X && DADDR_X <= WEND_X &&
-			 DADDR_Y >= WSTART_Y && DADDR_Y <= WEND_Y))
-			WPIXEL(DXYTOL(DADDR_XY),COLOR1);
+			DADDR_Y >= WSTART_Y && DADDR_Y <= WEND_Y))
+			WPIXEL(DXYTOL(DADDR_XY), COLOR1);
 
-		if (SADDR >= TEMP)
-		{
-			SADDR += DYDX_Y*2 - DYDX_X*2;
+		if (SADDR >= TEMP) {
+			SADDR += DYDX_Y * 2 - DYDX_X * 2;
 			x1 = INC1_X;
 			y1 = INC1_Y;
-		}
-		else
-		{
-			SADDR += DYDX_Y*2;
+		} else {
+			SADDR += DYDX_Y * 2;
 			x1 = INC2_X;
 			y1 = INC2_Y;
 		}
@@ -57,12 +51,11 @@ static void line(void)
 		DADDR_Y += y1;
 
 		COUNT_UNKNOWN_CYCLES(2);
-		PC -= 0x10;  /* not done yet, check for interrupts and restart instruction */
+		PC -= 0x10; /* not done yet, check for interrupts and restart instruction */
 		return;
 	}
 	P_FLAG = 0;
 }
-
 
 /**
  * Cases:
@@ -72,13 +65,12 @@ static void line(void)
  * * plane masking
  * * directions (left->right/right->left, top->bottom/bottom->top)
  */
-static int apply_window(const char *inst_name,int srcbpp, UINT32 *srcaddr, XY *dst, int *dx, int *dy)
+static int apply_window(const char* inst_name, int srcbpp, UINT32* srcaddr, XY* dst, int* dx, int* dy)
 {
 	/* apply the window */
 	if (state.window_checking == 0)
 		return 0;
-	else
-	{
+	else {
 		int sx = dst->x;
 		int sy = dst->y;
 		int ex = sx + *dx - 1;
@@ -91,49 +83,43 @@ static int apply_window(const char *inst_name,int srcbpp, UINT32 *srcaddr, XY *d
 		if (state.window_checking == 1)
 			V_FLAG = 1;
 		else
-			CLR_V;	/* clear the V flag by default */
+			CLR_V; /* clear the V flag by default */
 
 		/* clip X */
 		diff = WSTART_X - sx;
-		if (diff > 0)
-		{
+		if (diff > 0) {
 			if (srcaddr)
 				*srcaddr += diff * srcbpp;
 			sx += diff;
 			V_FLAG = 1;
 		}
 		diff = ex - WEND_X;
-		if (diff > 0)
-		{
+		if (diff > 0) {
 			ex -= diff;
 			V_FLAG = 1;
 		}
 
 		/* clip Y */
 		diff = WSTART_Y - sy;
-		if (diff > 0)
-		{
+		if (diff > 0) {
 			if (srcaddr)
 				*srcaddr += diff * SPTCH;
 			sy += diff;
 			V_FLAG = 1;
 		}
 		diff = ey - WEND_Y;
-		if (diff > 0)
-		{
+		if (diff > 0) {
 			ey -= diff;
 			V_FLAG = 1;
 		}
 
 		/* compute cycles */
-		if (*dx != ex - sx + 1 || *dy != ey - sy + 1)
-		{
+		if (*dx != ex - sx + 1 || *dy != ey - sy + 1) {
 			if (dst->x != sx || dst->y != sy)
 				cycles += 11;
 			else
 				cycles += 3;
-		}
-		else if (dst->x != sx || dst->y != sy)
+		} else if (dst->x != sx || dst->y != sy)
 			cycles += 7;
 
 		/* update the values */
@@ -144,7 +130,6 @@ static int apply_window(const char *inst_name,int srcbpp, UINT32 *srcaddr, XY *d
 		return cycles;
 	}
 }
-
 
 /**
  * About the timing of gfx operations:
@@ -172,7 +157,7 @@ static int compute_fill_cycles(int left_partials, int right_partials, int full_w
 	if (right_partials) full_words += 1;
 	dstwords = full_words;
 
-	return (dstwords * op_timing);
+	return dstwords * op_timing;
 }
 
 static int compute_pixblt_cycles(int left_partials, int right_partials, int full_words, int op_timing)
@@ -199,11 +184,10 @@ static int compute_pixblt_b_cycles(int left_partials, int right_partials, int fu
 	return (dstwords * op_timing + srcwords * 2) * rows + 2;
 }
 
-
 /**
  * Shift register handling
  */
-static void shiftreg_w(offs_t offset,UINT16 data)
+static void shiftreg_w(offs_t offset, UINT16 data)
 {
 	if (state.config->from_shiftreg)
 		(*state.config->from_shiftreg)((UINT32)(offset << 3) & ~15, &state.shiftreg[0]);
@@ -224,8 +208,6 @@ static UINT16 dummy_shiftreg_r(offs_t offset)
 {
 	return state.shiftreg[0];
 }
-
-
 
 /**
  * Pixel operations
@@ -255,18 +237,17 @@ static UINT16 pixel_op21(UINT16 dstpix, UINT16 mask, UINT16 srcpix) { dstpix &= 
 
 static UINT16 (*pixel_op_table[])(UINT16, UINT16, UINT16) =
 {
-	pixel_op00,	pixel_op01,	pixel_op02,	pixel_op03,	pixel_op04,	pixel_op05,	pixel_op06,	pixel_op07,
-	pixel_op08,	pixel_op09,	pixel_op10,	pixel_op11,	pixel_op12,	pixel_op13,	pixel_op14,	pixel_op15,
-	pixel_op16,	pixel_op17,	pixel_op18,	pixel_op19,	pixel_op20,	pixel_op21,	pixel_op00,	pixel_op00,
-	pixel_op00,	pixel_op00,	pixel_op00,	pixel_op00,	pixel_op00,	pixel_op00,	pixel_op00,	pixel_op00
+	pixel_op00, pixel_op01, pixel_op02, pixel_op03, pixel_op04, pixel_op05, pixel_op06, pixel_op07,
+	pixel_op08, pixel_op09, pixel_op10, pixel_op11, pixel_op12, pixel_op13, pixel_op14, pixel_op15,
+	pixel_op16, pixel_op17, pixel_op18, pixel_op19, pixel_op20, pixel_op21, pixel_op00, pixel_op00,
+	pixel_op00, pixel_op00, pixel_op00, pixel_op00, pixel_op00, pixel_op00, pixel_op00, pixel_op00
 };
 static UINT8 pixel_op_timing_table[] =
 {
-	2,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,5,5,6,5,5,2,2,2,2,2,2,2,2,2,2,2
+	2, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 6, 5, 5, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
 };
 static UINT16 (*pixel_op)(UINT16, UINT16, UINT16);
 static UINT32 pixel_op_timing;
-
 
 /* Blitters/fillers */
 static void pixblt_1_op0(int src_is_linear, int dst_is_linear);
@@ -353,544 +334,539 @@ static void fill_4_opx_trans(int dst_is_linear);
 static void fill_8_opx_trans(int dst_is_linear);
 static void fill_16_opx_trans(int dst_is_linear);
 
-
 /**
  * Tables
  */
 static void (*pixblt_op_table[])(int, int) =
 {
-	pixblt_1_op0,	pixblt_1_op0_trans,		pixblt_1_opx,	pixblt_1_opx_trans,
-	pixblt_1_opx,	pixblt_1_opx_trans,		pixblt_1_opx,	pixblt_1_opx_trans,
-	pixblt_1_opx,	pixblt_1_opx_trans,		pixblt_1_opx,	pixblt_1_opx_trans,
-	pixblt_1_opx,	pixblt_1_opx_trans,		pixblt_1_opx,	pixblt_1_opx_trans,
-	pixblt_1_opx,	pixblt_1_opx_trans,		pixblt_1_opx,	pixblt_1_opx_trans,
-	pixblt_1_opx,	pixblt_1_opx_trans,		pixblt_1_opx,	pixblt_1_opx_trans,
-	pixblt_1_opx,	pixblt_1_opx_trans,		pixblt_1_opx,	pixblt_1_opx_trans,
-	pixblt_1_opx,	pixblt_1_opx_trans,		pixblt_1_opx,	pixblt_1_opx_trans,
-	pixblt_1_opx,	pixblt_1_opx_trans,		pixblt_1_opx,	pixblt_1_opx_trans,
-	pixblt_1_opx,	pixblt_1_opx_trans,		pixblt_1_opx,	pixblt_1_opx_trans,
-	pixblt_1_opx,	pixblt_1_opx_trans,		pixblt_1_opx,	pixblt_1_opx_trans,
-	pixblt_1_opx,	pixblt_1_opx_trans,		pixblt_1_opx,	pixblt_1_opx_trans,
-	pixblt_1_opx,	pixblt_1_opx_trans,		pixblt_1_opx,	pixblt_1_opx_trans,
-	pixblt_1_opx,	pixblt_1_opx_trans,		pixblt_1_opx,	pixblt_1_opx_trans,
-	pixblt_1_opx,	pixblt_1_opx_trans,		pixblt_1_opx,	pixblt_1_opx_trans,
-	pixblt_1_opx,	pixblt_1_opx_trans,		pixblt_1_opx,	pixblt_1_opx_trans,
+	pixblt_1_op0, pixblt_1_op0_trans, pixblt_1_opx, pixblt_1_opx_trans,
+	pixblt_1_opx, pixblt_1_opx_trans, pixblt_1_opx, pixblt_1_opx_trans,
+	pixblt_1_opx, pixblt_1_opx_trans, pixblt_1_opx, pixblt_1_opx_trans,
+	pixblt_1_opx, pixblt_1_opx_trans, pixblt_1_opx, pixblt_1_opx_trans,
+	pixblt_1_opx, pixblt_1_opx_trans, pixblt_1_opx, pixblt_1_opx_trans,
+	pixblt_1_opx, pixblt_1_opx_trans, pixblt_1_opx, pixblt_1_opx_trans,
+	pixblt_1_opx, pixblt_1_opx_trans, pixblt_1_opx, pixblt_1_opx_trans,
+	pixblt_1_opx, pixblt_1_opx_trans, pixblt_1_opx, pixblt_1_opx_trans,
+	pixblt_1_opx, pixblt_1_opx_trans, pixblt_1_opx, pixblt_1_opx_trans,
+	pixblt_1_opx, pixblt_1_opx_trans, pixblt_1_opx, pixblt_1_opx_trans,
+	pixblt_1_opx, pixblt_1_opx_trans, pixblt_1_opx, pixblt_1_opx_trans,
+	pixblt_1_opx, pixblt_1_opx_trans, pixblt_1_opx, pixblt_1_opx_trans,
+	pixblt_1_opx, pixblt_1_opx_trans, pixblt_1_opx, pixblt_1_opx_trans,
+	pixblt_1_opx, pixblt_1_opx_trans, pixblt_1_opx, pixblt_1_opx_trans,
+	pixblt_1_opx, pixblt_1_opx_trans, pixblt_1_opx, pixblt_1_opx_trans,
+	pixblt_1_opx, pixblt_1_opx_trans, pixblt_1_opx, pixblt_1_opx_trans,
 
-	pixblt_2_op0,	pixblt_2_op0_trans,		pixblt_2_opx,	pixblt_2_opx_trans,
-	pixblt_2_opx,	pixblt_2_opx_trans,		pixblt_2_opx,	pixblt_2_opx_trans,
-	pixblt_2_opx,	pixblt_2_opx_trans,		pixblt_2_opx,	pixblt_2_opx_trans,
-	pixblt_2_opx,	pixblt_2_opx_trans,		pixblt_2_opx,	pixblt_2_opx_trans,
-	pixblt_2_opx,	pixblt_2_opx_trans,		pixblt_2_opx,	pixblt_2_opx_trans,
-	pixblt_2_opx,	pixblt_2_opx_trans,		pixblt_2_opx,	pixblt_2_opx_trans,
-	pixblt_2_opx,	pixblt_2_opx_trans,		pixblt_2_opx,	pixblt_2_opx_trans,
-	pixblt_2_opx,	pixblt_2_opx_trans,		pixblt_2_opx,	pixblt_2_opx_trans,
-	pixblt_2_opx,	pixblt_2_opx_trans,		pixblt_2_opx,	pixblt_2_opx_trans,
-	pixblt_2_opx,	pixblt_2_opx_trans,		pixblt_2_opx,	pixblt_2_opx_trans,
-	pixblt_2_opx,	pixblt_2_opx_trans,		pixblt_2_opx,	pixblt_2_opx_trans,
-	pixblt_2_opx,	pixblt_2_opx_trans,		pixblt_2_opx,	pixblt_2_opx_trans,
-	pixblt_2_opx,	pixblt_2_opx_trans,		pixblt_2_opx,	pixblt_2_opx_trans,
-	pixblt_2_opx,	pixblt_2_opx_trans,		pixblt_2_opx,	pixblt_2_opx_trans,
-	pixblt_2_opx,	pixblt_2_opx_trans,		pixblt_2_opx,	pixblt_2_opx_trans,
-	pixblt_2_opx,	pixblt_2_opx_trans,		pixblt_2_opx,	pixblt_2_opx_trans,
+	pixblt_2_op0, pixblt_2_op0_trans, pixblt_2_opx, pixblt_2_opx_trans,
+	pixblt_2_opx, pixblt_2_opx_trans, pixblt_2_opx, pixblt_2_opx_trans,
+	pixblt_2_opx, pixblt_2_opx_trans, pixblt_2_opx, pixblt_2_opx_trans,
+	pixblt_2_opx, pixblt_2_opx_trans, pixblt_2_opx, pixblt_2_opx_trans,
+	pixblt_2_opx, pixblt_2_opx_trans, pixblt_2_opx, pixblt_2_opx_trans,
+	pixblt_2_opx, pixblt_2_opx_trans, pixblt_2_opx, pixblt_2_opx_trans,
+	pixblt_2_opx, pixblt_2_opx_trans, pixblt_2_opx, pixblt_2_opx_trans,
+	pixblt_2_opx, pixblt_2_opx_trans, pixblt_2_opx, pixblt_2_opx_trans,
+	pixblt_2_opx, pixblt_2_opx_trans, pixblt_2_opx, pixblt_2_opx_trans,
+	pixblt_2_opx, pixblt_2_opx_trans, pixblt_2_opx, pixblt_2_opx_trans,
+	pixblt_2_opx, pixblt_2_opx_trans, pixblt_2_opx, pixblt_2_opx_trans,
+	pixblt_2_opx, pixblt_2_opx_trans, pixblt_2_opx, pixblt_2_opx_trans,
+	pixblt_2_opx, pixblt_2_opx_trans, pixblt_2_opx, pixblt_2_opx_trans,
+	pixblt_2_opx, pixblt_2_opx_trans, pixblt_2_opx, pixblt_2_opx_trans,
+	pixblt_2_opx, pixblt_2_opx_trans, pixblt_2_opx, pixblt_2_opx_trans,
+	pixblt_2_opx, pixblt_2_opx_trans, pixblt_2_opx, pixblt_2_opx_trans,
 
-	pixblt_4_op0,	pixblt_4_op0_trans,		pixblt_4_opx,	pixblt_4_opx_trans,
-	pixblt_4_opx,	pixblt_4_opx_trans,		pixblt_4_opx,	pixblt_4_opx_trans,
-	pixblt_4_opx,	pixblt_4_opx_trans,		pixblt_4_opx,	pixblt_4_opx_trans,
-	pixblt_4_opx,	pixblt_4_opx_trans,		pixblt_4_opx,	pixblt_4_opx_trans,
-	pixblt_4_opx,	pixblt_4_opx_trans,		pixblt_4_opx,	pixblt_4_opx_trans,
-	pixblt_4_opx,	pixblt_4_opx_trans,		pixblt_4_opx,	pixblt_4_opx_trans,
-	pixblt_4_opx,	pixblt_4_opx_trans,		pixblt_4_opx,	pixblt_4_opx_trans,
-	pixblt_4_opx,	pixblt_4_opx_trans,		pixblt_4_opx,	pixblt_4_opx_trans,
-	pixblt_4_opx,	pixblt_4_opx_trans,		pixblt_4_opx,	pixblt_4_opx_trans,
-	pixblt_4_opx,	pixblt_4_opx_trans,		pixblt_4_opx,	pixblt_4_opx_trans,
-	pixblt_4_opx,	pixblt_4_opx_trans,		pixblt_4_opx,	pixblt_4_opx_trans,
-	pixblt_4_opx,	pixblt_4_opx_trans,		pixblt_4_opx,	pixblt_4_opx_trans,
-	pixblt_4_opx,	pixblt_4_opx_trans,		pixblt_4_opx,	pixblt_4_opx_trans,
-	pixblt_4_opx,	pixblt_4_opx_trans,		pixblt_4_opx,	pixblt_4_opx_trans,
-	pixblt_4_opx,	pixblt_4_opx_trans,		pixblt_4_opx,	pixblt_4_opx_trans,
-	pixblt_4_opx,	pixblt_4_opx_trans,		pixblt_4_opx,	pixblt_4_opx_trans,
+	pixblt_4_op0, pixblt_4_op0_trans, pixblt_4_opx, pixblt_4_opx_trans,
+	pixblt_4_opx, pixblt_4_opx_trans, pixblt_4_opx, pixblt_4_opx_trans,
+	pixblt_4_opx, pixblt_4_opx_trans, pixblt_4_opx, pixblt_4_opx_trans,
+	pixblt_4_opx, pixblt_4_opx_trans, pixblt_4_opx, pixblt_4_opx_trans,
+	pixblt_4_opx, pixblt_4_opx_trans, pixblt_4_opx, pixblt_4_opx_trans,
+	pixblt_4_opx, pixblt_4_opx_trans, pixblt_4_opx, pixblt_4_opx_trans,
+	pixblt_4_opx, pixblt_4_opx_trans, pixblt_4_opx, pixblt_4_opx_trans,
+	pixblt_4_opx, pixblt_4_opx_trans, pixblt_4_opx, pixblt_4_opx_trans,
+	pixblt_4_opx, pixblt_4_opx_trans, pixblt_4_opx, pixblt_4_opx_trans,
+	pixblt_4_opx, pixblt_4_opx_trans, pixblt_4_opx, pixblt_4_opx_trans,
+	pixblt_4_opx, pixblt_4_opx_trans, pixblt_4_opx, pixblt_4_opx_trans,
+	pixblt_4_opx, pixblt_4_opx_trans, pixblt_4_opx, pixblt_4_opx_trans,
+	pixblt_4_opx, pixblt_4_opx_trans, pixblt_4_opx, pixblt_4_opx_trans,
+	pixblt_4_opx, pixblt_4_opx_trans, pixblt_4_opx, pixblt_4_opx_trans,
+	pixblt_4_opx, pixblt_4_opx_trans, pixblt_4_opx, pixblt_4_opx_trans,
+	pixblt_4_opx, pixblt_4_opx_trans, pixblt_4_opx, pixblt_4_opx_trans,
 
-	pixblt_8_op0,	pixblt_8_op0_trans,		pixblt_8_opx,	pixblt_8_opx_trans,
-	pixblt_8_opx,	pixblt_8_opx_trans,		pixblt_8_opx,	pixblt_8_opx_trans,
-	pixblt_8_opx,	pixblt_8_opx_trans,		pixblt_8_opx,	pixblt_8_opx_trans,
-	pixblt_8_opx,	pixblt_8_opx_trans,		pixblt_8_opx,	pixblt_8_opx_trans,
-	pixblt_8_opx,	pixblt_8_opx_trans,		pixblt_8_opx,	pixblt_8_opx_trans,
-	pixblt_8_opx,	pixblt_8_opx_trans,		pixblt_8_opx,	pixblt_8_opx_trans,
-	pixblt_8_opx,	pixblt_8_opx_trans,		pixblt_8_opx,	pixblt_8_opx_trans,
-	pixblt_8_opx,	pixblt_8_opx_trans,		pixblt_8_opx,	pixblt_8_opx_trans,
-	pixblt_8_opx,	pixblt_8_opx_trans,		pixblt_8_opx,	pixblt_8_opx_trans,
-	pixblt_8_opx,	pixblt_8_opx_trans,		pixblt_8_opx,	pixblt_8_opx_trans,
-	pixblt_8_opx,	pixblt_8_opx_trans,		pixblt_8_opx,	pixblt_8_opx_trans,
-	pixblt_8_opx,	pixblt_8_opx_trans,		pixblt_8_opx,	pixblt_8_opx_trans,
-	pixblt_8_opx,	pixblt_8_opx_trans,		pixblt_8_opx,	pixblt_8_opx_trans,
-	pixblt_8_opx,	pixblt_8_opx_trans,		pixblt_8_opx,	pixblt_8_opx_trans,
-	pixblt_8_opx,	pixblt_8_opx_trans,		pixblt_8_opx,	pixblt_8_opx_trans,
-	pixblt_8_opx,	pixblt_8_opx_trans,		pixblt_8_opx,	pixblt_8_opx_trans,
+	pixblt_8_op0, pixblt_8_op0_trans, pixblt_8_opx, pixblt_8_opx_trans,
+	pixblt_8_opx, pixblt_8_opx_trans, pixblt_8_opx, pixblt_8_opx_trans,
+	pixblt_8_opx, pixblt_8_opx_trans, pixblt_8_opx, pixblt_8_opx_trans,
+	pixblt_8_opx, pixblt_8_opx_trans, pixblt_8_opx, pixblt_8_opx_trans,
+	pixblt_8_opx, pixblt_8_opx_trans, pixblt_8_opx, pixblt_8_opx_trans,
+	pixblt_8_opx, pixblt_8_opx_trans, pixblt_8_opx, pixblt_8_opx_trans,
+	pixblt_8_opx, pixblt_8_opx_trans, pixblt_8_opx, pixblt_8_opx_trans,
+	pixblt_8_opx, pixblt_8_opx_trans, pixblt_8_opx, pixblt_8_opx_trans,
+	pixblt_8_opx, pixblt_8_opx_trans, pixblt_8_opx, pixblt_8_opx_trans,
+	pixblt_8_opx, pixblt_8_opx_trans, pixblt_8_opx, pixblt_8_opx_trans,
+	pixblt_8_opx, pixblt_8_opx_trans, pixblt_8_opx, pixblt_8_opx_trans,
+	pixblt_8_opx, pixblt_8_opx_trans, pixblt_8_opx, pixblt_8_opx_trans,
+	pixblt_8_opx, pixblt_8_opx_trans, pixblt_8_opx, pixblt_8_opx_trans,
+	pixblt_8_opx, pixblt_8_opx_trans, pixblt_8_opx, pixblt_8_opx_trans,
+	pixblt_8_opx, pixblt_8_opx_trans, pixblt_8_opx, pixblt_8_opx_trans,
+	pixblt_8_opx, pixblt_8_opx_trans, pixblt_8_opx, pixblt_8_opx_trans,
 
-	pixblt_16_op0,	pixblt_16_op0_trans,	pixblt_16_opx,	pixblt_16_opx_trans,
-	pixblt_16_opx,	pixblt_16_opx_trans,	pixblt_16_opx,	pixblt_16_opx_trans,
-	pixblt_16_opx,	pixblt_16_opx_trans,	pixblt_16_opx,	pixblt_16_opx_trans,
-	pixblt_16_opx,	pixblt_16_opx_trans,	pixblt_16_opx,	pixblt_16_opx_trans,
-	pixblt_16_opx,	pixblt_16_opx_trans,	pixblt_16_opx,	pixblt_16_opx_trans,
-	pixblt_16_opx,	pixblt_16_opx_trans,	pixblt_16_opx,	pixblt_16_opx_trans,
-	pixblt_16_opx,	pixblt_16_opx_trans,	pixblt_16_opx,	pixblt_16_opx_trans,
-	pixblt_16_opx,	pixblt_16_opx_trans,	pixblt_16_opx,	pixblt_16_opx_trans,
-	pixblt_16_opx,	pixblt_16_opx_trans,	pixblt_16_opx,	pixblt_16_opx_trans,
-	pixblt_16_opx,	pixblt_16_opx_trans,	pixblt_16_opx,	pixblt_16_opx_trans,
-	pixblt_16_opx,	pixblt_16_opx_trans,	pixblt_16_opx,	pixblt_16_opx_trans,
-	pixblt_16_opx,	pixblt_16_opx_trans,	pixblt_16_opx,	pixblt_16_opx_trans,
-	pixblt_16_opx,	pixblt_16_opx_trans,	pixblt_16_opx,	pixblt_16_opx_trans,
-	pixblt_16_opx,	pixblt_16_opx_trans,	pixblt_16_opx,	pixblt_16_opx_trans,
-	pixblt_16_opx,	pixblt_16_opx_trans,	pixblt_16_opx,	pixblt_16_opx_trans,
-	pixblt_16_opx,	pixblt_16_opx_trans,	pixblt_16_opx,	pixblt_16_opx_trans
+	pixblt_16_op0, pixblt_16_op0_trans, pixblt_16_opx, pixblt_16_opx_trans,
+	pixblt_16_opx, pixblt_16_opx_trans, pixblt_16_opx, pixblt_16_opx_trans,
+	pixblt_16_opx, pixblt_16_opx_trans, pixblt_16_opx, pixblt_16_opx_trans,
+	pixblt_16_opx, pixblt_16_opx_trans, pixblt_16_opx, pixblt_16_opx_trans,
+	pixblt_16_opx, pixblt_16_opx_trans, pixblt_16_opx, pixblt_16_opx_trans,
+	pixblt_16_opx, pixblt_16_opx_trans, pixblt_16_opx, pixblt_16_opx_trans,
+	pixblt_16_opx, pixblt_16_opx_trans, pixblt_16_opx, pixblt_16_opx_trans,
+	pixblt_16_opx, pixblt_16_opx_trans, pixblt_16_opx, pixblt_16_opx_trans,
+	pixblt_16_opx, pixblt_16_opx_trans, pixblt_16_opx, pixblt_16_opx_trans,
+	pixblt_16_opx, pixblt_16_opx_trans, pixblt_16_opx, pixblt_16_opx_trans,
+	pixblt_16_opx, pixblt_16_opx_trans, pixblt_16_opx, pixblt_16_opx_trans,
+	pixblt_16_opx, pixblt_16_opx_trans, pixblt_16_opx, pixblt_16_opx_trans,
+	pixblt_16_opx, pixblt_16_opx_trans, pixblt_16_opx, pixblt_16_opx_trans,
+	pixblt_16_opx, pixblt_16_opx_trans, pixblt_16_opx, pixblt_16_opx_trans,
+	pixblt_16_opx, pixblt_16_opx_trans, pixblt_16_opx, pixblt_16_opx_trans,
+	pixblt_16_opx, pixblt_16_opx_trans, pixblt_16_opx, pixblt_16_opx_trans
 };
 
 static void (*pixblt_r_op_table[])(int, int) =
 {
-	pixblt_r_1_op0,	pixblt_r_1_op0_trans,	pixblt_r_1_opx,	pixblt_r_1_opx_trans,
-	pixblt_r_1_opx,	pixblt_r_1_opx_trans,	pixblt_r_1_opx,	pixblt_r_1_opx_trans,
-	pixblt_r_1_opx,	pixblt_r_1_opx_trans,	pixblt_r_1_opx,	pixblt_r_1_opx_trans,
-	pixblt_r_1_opx,	pixblt_r_1_opx_trans,	pixblt_r_1_opx,	pixblt_r_1_opx_trans,
-	pixblt_r_1_opx,	pixblt_r_1_opx_trans,	pixblt_r_1_opx,	pixblt_r_1_opx_trans,
-	pixblt_r_1_opx,	pixblt_r_1_opx_trans,	pixblt_r_1_opx,	pixblt_r_1_opx_trans,
-	pixblt_r_1_opx,	pixblt_r_1_opx_trans,	pixblt_r_1_opx,	pixblt_r_1_opx_trans,
-	pixblt_r_1_opx,	pixblt_r_1_opx_trans,	pixblt_r_1_opx,	pixblt_r_1_opx_trans,
-	pixblt_r_1_opx,	pixblt_r_1_opx_trans,	pixblt_r_1_opx,	pixblt_r_1_opx_trans,
-	pixblt_r_1_opx,	pixblt_r_1_opx_trans,	pixblt_r_1_opx,	pixblt_r_1_opx_trans,
-	pixblt_r_1_opx,	pixblt_r_1_opx_trans,	pixblt_r_1_opx,	pixblt_r_1_opx_trans,
-	pixblt_r_1_opx,	pixblt_r_1_opx_trans,	pixblt_r_1_opx,	pixblt_r_1_opx_trans,
-	pixblt_r_1_opx,	pixblt_r_1_opx_trans,	pixblt_r_1_opx,	pixblt_r_1_opx_trans,
-	pixblt_r_1_opx,	pixblt_r_1_opx_trans,	pixblt_r_1_opx,	pixblt_r_1_opx_trans,
-	pixblt_r_1_opx,	pixblt_r_1_opx_trans,	pixblt_r_1_opx,	pixblt_r_1_opx_trans,
-	pixblt_r_1_opx,	pixblt_r_1_opx_trans,	pixblt_r_1_opx,	pixblt_r_1_opx_trans,
+	pixblt_r_1_op0, pixblt_r_1_op0_trans, pixblt_r_1_opx, pixblt_r_1_opx_trans,
+	pixblt_r_1_opx, pixblt_r_1_opx_trans, pixblt_r_1_opx, pixblt_r_1_opx_trans,
+	pixblt_r_1_opx, pixblt_r_1_opx_trans, pixblt_r_1_opx, pixblt_r_1_opx_trans,
+	pixblt_r_1_opx, pixblt_r_1_opx_trans, pixblt_r_1_opx, pixblt_r_1_opx_trans,
+	pixblt_r_1_opx, pixblt_r_1_opx_trans, pixblt_r_1_opx, pixblt_r_1_opx_trans,
+	pixblt_r_1_opx, pixblt_r_1_opx_trans, pixblt_r_1_opx, pixblt_r_1_opx_trans,
+	pixblt_r_1_opx, pixblt_r_1_opx_trans, pixblt_r_1_opx, pixblt_r_1_opx_trans,
+	pixblt_r_1_opx, pixblt_r_1_opx_trans, pixblt_r_1_opx, pixblt_r_1_opx_trans,
+	pixblt_r_1_opx, pixblt_r_1_opx_trans, pixblt_r_1_opx, pixblt_r_1_opx_trans,
+	pixblt_r_1_opx, pixblt_r_1_opx_trans, pixblt_r_1_opx, pixblt_r_1_opx_trans,
+	pixblt_r_1_opx, pixblt_r_1_opx_trans, pixblt_r_1_opx, pixblt_r_1_opx_trans,
+	pixblt_r_1_opx, pixblt_r_1_opx_trans, pixblt_r_1_opx, pixblt_r_1_opx_trans,
+	pixblt_r_1_opx, pixblt_r_1_opx_trans, pixblt_r_1_opx, pixblt_r_1_opx_trans,
+	pixblt_r_1_opx, pixblt_r_1_opx_trans, pixblt_r_1_opx, pixblt_r_1_opx_trans,
+	pixblt_r_1_opx, pixblt_r_1_opx_trans, pixblt_r_1_opx, pixblt_r_1_opx_trans,
+	pixblt_r_1_opx, pixblt_r_1_opx_trans, pixblt_r_1_opx, pixblt_r_1_opx_trans,
 
-	pixblt_r_2_op0,	pixblt_r_2_op0_trans,	pixblt_r_2_opx,	pixblt_r_2_opx_trans,
-	pixblt_r_2_opx,	pixblt_r_2_opx_trans,	pixblt_r_2_opx,	pixblt_r_2_opx_trans,
-	pixblt_r_2_opx,	pixblt_r_2_opx_trans,	pixblt_r_2_opx,	pixblt_r_2_opx_trans,
-	pixblt_r_2_opx,	pixblt_r_2_opx_trans,	pixblt_r_2_opx,	pixblt_r_2_opx_trans,
-	pixblt_r_2_opx,	pixblt_r_2_opx_trans,	pixblt_r_2_opx,	pixblt_r_2_opx_trans,
-	pixblt_r_2_opx,	pixblt_r_2_opx_trans,	pixblt_r_2_opx,	pixblt_r_2_opx_trans,
-	pixblt_r_2_opx,	pixblt_r_2_opx_trans,	pixblt_r_2_opx,	pixblt_r_2_opx_trans,
-	pixblt_r_2_opx,	pixblt_r_2_opx_trans,	pixblt_r_2_opx,	pixblt_r_2_opx_trans,
-	pixblt_r_2_opx,	pixblt_r_2_opx_trans,	pixblt_r_2_opx,	pixblt_r_2_opx_trans,
-	pixblt_r_2_opx,	pixblt_r_2_opx_trans,	pixblt_r_2_opx,	pixblt_r_2_opx_trans,
-	pixblt_r_2_opx,	pixblt_r_2_opx_trans,	pixblt_r_2_opx,	pixblt_r_2_opx_trans,
-	pixblt_r_2_opx,	pixblt_r_2_opx_trans,	pixblt_r_2_opx,	pixblt_r_2_opx_trans,
-	pixblt_r_2_opx,	pixblt_r_2_opx_trans,	pixblt_r_2_opx,	pixblt_r_2_opx_trans,
-	pixblt_r_2_opx,	pixblt_r_2_opx_trans,	pixblt_r_2_opx,	pixblt_r_2_opx_trans,
-	pixblt_r_2_opx,	pixblt_r_2_opx_trans,	pixblt_r_2_opx,	pixblt_r_2_opx_trans,
-	pixblt_r_2_opx,	pixblt_r_2_opx_trans,	pixblt_r_2_opx,	pixblt_r_2_opx_trans,
+	pixblt_r_2_op0, pixblt_r_2_op0_trans, pixblt_r_2_opx, pixblt_r_2_opx_trans,
+	pixblt_r_2_opx, pixblt_r_2_opx_trans, pixblt_r_2_opx, pixblt_r_2_opx_trans,
+	pixblt_r_2_opx, pixblt_r_2_opx_trans, pixblt_r_2_opx, pixblt_r_2_opx_trans,
+	pixblt_r_2_opx, pixblt_r_2_opx_trans, pixblt_r_2_opx, pixblt_r_2_opx_trans,
+	pixblt_r_2_opx, pixblt_r_2_opx_trans, pixblt_r_2_opx, pixblt_r_2_opx_trans,
+	pixblt_r_2_opx, pixblt_r_2_opx_trans, pixblt_r_2_opx, pixblt_r_2_opx_trans,
+	pixblt_r_2_opx, pixblt_r_2_opx_trans, pixblt_r_2_opx, pixblt_r_2_opx_trans,
+	pixblt_r_2_opx, pixblt_r_2_opx_trans, pixblt_r_2_opx, pixblt_r_2_opx_trans,
+	pixblt_r_2_opx, pixblt_r_2_opx_trans, pixblt_r_2_opx, pixblt_r_2_opx_trans,
+	pixblt_r_2_opx, pixblt_r_2_opx_trans, pixblt_r_2_opx, pixblt_r_2_opx_trans,
+	pixblt_r_2_opx, pixblt_r_2_opx_trans, pixblt_r_2_opx, pixblt_r_2_opx_trans,
+	pixblt_r_2_opx, pixblt_r_2_opx_trans, pixblt_r_2_opx, pixblt_r_2_opx_trans,
+	pixblt_r_2_opx, pixblt_r_2_opx_trans, pixblt_r_2_opx, pixblt_r_2_opx_trans,
+	pixblt_r_2_opx, pixblt_r_2_opx_trans, pixblt_r_2_opx, pixblt_r_2_opx_trans,
+	pixblt_r_2_opx, pixblt_r_2_opx_trans, pixblt_r_2_opx, pixblt_r_2_opx_trans,
+	pixblt_r_2_opx, pixblt_r_2_opx_trans, pixblt_r_2_opx, pixblt_r_2_opx_trans,
 
-	pixblt_r_4_op0,	pixblt_r_4_op0_trans,	pixblt_r_4_opx,	pixblt_r_4_opx_trans,
-	pixblt_r_4_opx,	pixblt_r_4_opx_trans,	pixblt_r_4_opx,	pixblt_r_4_opx_trans,
-	pixblt_r_4_opx,	pixblt_r_4_opx_trans,	pixblt_r_4_opx,	pixblt_r_4_opx_trans,
-	pixblt_r_4_opx,	pixblt_r_4_opx_trans,	pixblt_r_4_opx,	pixblt_r_4_opx_trans,
-	pixblt_r_4_opx,	pixblt_r_4_opx_trans,	pixblt_r_4_opx,	pixblt_r_4_opx_trans,
-	pixblt_r_4_opx,	pixblt_r_4_opx_trans,	pixblt_r_4_opx,	pixblt_r_4_opx_trans,
-	pixblt_r_4_opx,	pixblt_r_4_opx_trans,	pixblt_r_4_opx,	pixblt_r_4_opx_trans,
-	pixblt_r_4_opx,	pixblt_r_4_opx_trans,	pixblt_r_4_opx,	pixblt_r_4_opx_trans,
-	pixblt_r_4_opx,	pixblt_r_4_opx_trans,	pixblt_r_4_opx,	pixblt_r_4_opx_trans,
-	pixblt_r_4_opx,	pixblt_r_4_opx_trans,	pixblt_r_4_opx,	pixblt_r_4_opx_trans,
-	pixblt_r_4_opx,	pixblt_r_4_opx_trans,	pixblt_r_4_opx,	pixblt_r_4_opx_trans,
-	pixblt_r_4_opx,	pixblt_r_4_opx_trans,	pixblt_r_4_opx,	pixblt_r_4_opx_trans,
-	pixblt_r_4_opx,	pixblt_r_4_opx_trans,	pixblt_r_4_opx,	pixblt_r_4_opx_trans,
-	pixblt_r_4_opx,	pixblt_r_4_opx_trans,	pixblt_r_4_opx,	pixblt_r_4_opx_trans,
-	pixblt_r_4_opx,	pixblt_r_4_opx_trans,	pixblt_r_4_opx,	pixblt_r_4_opx_trans,
-	pixblt_r_4_opx,	pixblt_r_4_opx_trans,	pixblt_r_4_opx,	pixblt_r_4_opx_trans,
+	pixblt_r_4_op0, pixblt_r_4_op0_trans, pixblt_r_4_opx, pixblt_r_4_opx_trans,
+	pixblt_r_4_opx, pixblt_r_4_opx_trans, pixblt_r_4_opx, pixblt_r_4_opx_trans,
+	pixblt_r_4_opx, pixblt_r_4_opx_trans, pixblt_r_4_opx, pixblt_r_4_opx_trans,
+	pixblt_r_4_opx, pixblt_r_4_opx_trans, pixblt_r_4_opx, pixblt_r_4_opx_trans,
+	pixblt_r_4_opx, pixblt_r_4_opx_trans, pixblt_r_4_opx, pixblt_r_4_opx_trans,
+	pixblt_r_4_opx, pixblt_r_4_opx_trans, pixblt_r_4_opx, pixblt_r_4_opx_trans,
+	pixblt_r_4_opx, pixblt_r_4_opx_trans, pixblt_r_4_opx, pixblt_r_4_opx_trans,
+	pixblt_r_4_opx, pixblt_r_4_opx_trans, pixblt_r_4_opx, pixblt_r_4_opx_trans,
+	pixblt_r_4_opx, pixblt_r_4_opx_trans, pixblt_r_4_opx, pixblt_r_4_opx_trans,
+	pixblt_r_4_opx, pixblt_r_4_opx_trans, pixblt_r_4_opx, pixblt_r_4_opx_trans,
+	pixblt_r_4_opx, pixblt_r_4_opx_trans, pixblt_r_4_opx, pixblt_r_4_opx_trans,
+	pixblt_r_4_opx, pixblt_r_4_opx_trans, pixblt_r_4_opx, pixblt_r_4_opx_trans,
+	pixblt_r_4_opx, pixblt_r_4_opx_trans, pixblt_r_4_opx, pixblt_r_4_opx_trans,
+	pixblt_r_4_opx, pixblt_r_4_opx_trans, pixblt_r_4_opx, pixblt_r_4_opx_trans,
+	pixblt_r_4_opx, pixblt_r_4_opx_trans, pixblt_r_4_opx, pixblt_r_4_opx_trans,
+	pixblt_r_4_opx, pixblt_r_4_opx_trans, pixblt_r_4_opx, pixblt_r_4_opx_trans,
 
-	pixblt_r_8_op0,	pixblt_r_8_op0_trans,	pixblt_r_8_opx,	pixblt_r_8_opx_trans,
-	pixblt_r_8_opx,	pixblt_r_8_opx_trans,	pixblt_r_8_opx,	pixblt_r_8_opx_trans,
-	pixblt_r_8_opx,	pixblt_r_8_opx_trans,	pixblt_r_8_opx,	pixblt_r_8_opx_trans,
-	pixblt_r_8_opx,	pixblt_r_8_opx_trans,	pixblt_r_8_opx,	pixblt_r_8_opx_trans,
-	pixblt_r_8_opx,	pixblt_r_8_opx_trans,	pixblt_r_8_opx,	pixblt_r_8_opx_trans,
-	pixblt_r_8_opx,	pixblt_r_8_opx_trans,	pixblt_r_8_opx,	pixblt_r_8_opx_trans,
-	pixblt_r_8_opx,	pixblt_r_8_opx_trans,	pixblt_r_8_opx,	pixblt_r_8_opx_trans,
-	pixblt_r_8_opx,	pixblt_r_8_opx_trans,	pixblt_r_8_opx,	pixblt_r_8_opx_trans,
-	pixblt_r_8_opx,	pixblt_r_8_opx_trans,	pixblt_r_8_opx,	pixblt_r_8_opx_trans,
-	pixblt_r_8_opx,	pixblt_r_8_opx_trans,	pixblt_r_8_opx,	pixblt_r_8_opx_trans,
-	pixblt_r_8_opx,	pixblt_r_8_opx_trans,	pixblt_r_8_opx,	pixblt_r_8_opx_trans,
-	pixblt_r_8_opx,	pixblt_r_8_opx_trans,	pixblt_r_8_opx,	pixblt_r_8_opx_trans,
-	pixblt_r_8_opx,	pixblt_r_8_opx_trans,	pixblt_r_8_opx,	pixblt_r_8_opx_trans,
-	pixblt_r_8_opx,	pixblt_r_8_opx_trans,	pixblt_r_8_opx,	pixblt_r_8_opx_trans,
-	pixblt_r_8_opx,	pixblt_r_8_opx_trans,	pixblt_r_8_opx,	pixblt_r_8_opx_trans,
-	pixblt_r_8_opx,	pixblt_r_8_opx_trans,	pixblt_r_8_opx,	pixblt_r_8_opx_trans,
+	pixblt_r_8_op0, pixblt_r_8_op0_trans, pixblt_r_8_opx, pixblt_r_8_opx_trans,
+	pixblt_r_8_opx, pixblt_r_8_opx_trans, pixblt_r_8_opx, pixblt_r_8_opx_trans,
+	pixblt_r_8_opx, pixblt_r_8_opx_trans, pixblt_r_8_opx, pixblt_r_8_opx_trans,
+	pixblt_r_8_opx, pixblt_r_8_opx_trans, pixblt_r_8_opx, pixblt_r_8_opx_trans,
+	pixblt_r_8_opx, pixblt_r_8_opx_trans, pixblt_r_8_opx, pixblt_r_8_opx_trans,
+	pixblt_r_8_opx, pixblt_r_8_opx_trans, pixblt_r_8_opx, pixblt_r_8_opx_trans,
+	pixblt_r_8_opx, pixblt_r_8_opx_trans, pixblt_r_8_opx, pixblt_r_8_opx_trans,
+	pixblt_r_8_opx, pixblt_r_8_opx_trans, pixblt_r_8_opx, pixblt_r_8_opx_trans,
+	pixblt_r_8_opx, pixblt_r_8_opx_trans, pixblt_r_8_opx, pixblt_r_8_opx_trans,
+	pixblt_r_8_opx, pixblt_r_8_opx_trans, pixblt_r_8_opx, pixblt_r_8_opx_trans,
+	pixblt_r_8_opx, pixblt_r_8_opx_trans, pixblt_r_8_opx, pixblt_r_8_opx_trans,
+	pixblt_r_8_opx, pixblt_r_8_opx_trans, pixblt_r_8_opx, pixblt_r_8_opx_trans,
+	pixblt_r_8_opx, pixblt_r_8_opx_trans, pixblt_r_8_opx, pixblt_r_8_opx_trans,
+	pixblt_r_8_opx, pixblt_r_8_opx_trans, pixblt_r_8_opx, pixblt_r_8_opx_trans,
+	pixblt_r_8_opx, pixblt_r_8_opx_trans, pixblt_r_8_opx, pixblt_r_8_opx_trans,
+	pixblt_r_8_opx, pixblt_r_8_opx_trans, pixblt_r_8_opx, pixblt_r_8_opx_trans,
 
-	pixblt_r_16_op0,pixblt_r_16_op0_trans,	pixblt_r_16_opx,pixblt_r_16_opx_trans,
-	pixblt_r_16_opx,pixblt_r_16_opx_trans,	pixblt_r_16_opx,pixblt_r_16_opx_trans,
-	pixblt_r_16_opx,pixblt_r_16_opx_trans,	pixblt_r_16_opx,pixblt_r_16_opx_trans,
-	pixblt_r_16_opx,pixblt_r_16_opx_trans,	pixblt_r_16_opx,pixblt_r_16_opx_trans,
-	pixblt_r_16_opx,pixblt_r_16_opx_trans,	pixblt_r_16_opx,pixblt_r_16_opx_trans,
-	pixblt_r_16_opx,pixblt_r_16_opx_trans,	pixblt_r_16_opx,pixblt_r_16_opx_trans,
-	pixblt_r_16_opx,pixblt_r_16_opx_trans,	pixblt_r_16_opx,pixblt_r_16_opx_trans,
-	pixblt_r_16_opx,pixblt_r_16_opx_trans,	pixblt_r_16_opx,pixblt_r_16_opx_trans,
-	pixblt_r_16_opx,pixblt_r_16_opx_trans,	pixblt_r_16_opx,pixblt_r_16_opx_trans,
-	pixblt_r_16_opx,pixblt_r_16_opx_trans,	pixblt_r_16_opx,pixblt_r_16_opx_trans,
-	pixblt_r_16_opx,pixblt_r_16_opx_trans,	pixblt_r_16_opx,pixblt_r_16_opx_trans,
-	pixblt_r_16_opx,pixblt_r_16_opx_trans,	pixblt_r_16_opx,pixblt_r_16_opx_trans,
-	pixblt_r_16_opx,pixblt_r_16_opx_trans,	pixblt_r_16_opx,pixblt_r_16_opx_trans,
-	pixblt_r_16_opx,pixblt_r_16_opx_trans,	pixblt_r_16_opx,pixblt_r_16_opx_trans,
-	pixblt_r_16_opx,pixblt_r_16_opx_trans,	pixblt_r_16_opx,pixblt_r_16_opx_trans,
-	pixblt_r_16_opx,pixblt_r_16_opx_trans,	pixblt_r_16_opx,pixblt_r_16_opx_trans
+	pixblt_r_16_op0, pixblt_r_16_op0_trans, pixblt_r_16_opx, pixblt_r_16_opx_trans,
+	pixblt_r_16_opx, pixblt_r_16_opx_trans, pixblt_r_16_opx, pixblt_r_16_opx_trans,
+	pixblt_r_16_opx, pixblt_r_16_opx_trans, pixblt_r_16_opx, pixblt_r_16_opx_trans,
+	pixblt_r_16_opx, pixblt_r_16_opx_trans, pixblt_r_16_opx, pixblt_r_16_opx_trans,
+	pixblt_r_16_opx, pixblt_r_16_opx_trans, pixblt_r_16_opx, pixblt_r_16_opx_trans,
+	pixblt_r_16_opx, pixblt_r_16_opx_trans, pixblt_r_16_opx, pixblt_r_16_opx_trans,
+	pixblt_r_16_opx, pixblt_r_16_opx_trans, pixblt_r_16_opx, pixblt_r_16_opx_trans,
+	pixblt_r_16_opx, pixblt_r_16_opx_trans, pixblt_r_16_opx, pixblt_r_16_opx_trans,
+	pixblt_r_16_opx, pixblt_r_16_opx_trans, pixblt_r_16_opx, pixblt_r_16_opx_trans,
+	pixblt_r_16_opx, pixblt_r_16_opx_trans, pixblt_r_16_opx, pixblt_r_16_opx_trans,
+	pixblt_r_16_opx, pixblt_r_16_opx_trans, pixblt_r_16_opx, pixblt_r_16_opx_trans,
+	pixblt_r_16_opx, pixblt_r_16_opx_trans, pixblt_r_16_opx, pixblt_r_16_opx_trans,
+	pixblt_r_16_opx, pixblt_r_16_opx_trans, pixblt_r_16_opx, pixblt_r_16_opx_trans,
+	pixblt_r_16_opx, pixblt_r_16_opx_trans, pixblt_r_16_opx, pixblt_r_16_opx_trans,
+	pixblt_r_16_opx, pixblt_r_16_opx_trans, pixblt_r_16_opx, pixblt_r_16_opx_trans,
+	pixblt_r_16_opx, pixblt_r_16_opx_trans, pixblt_r_16_opx, pixblt_r_16_opx_trans
 };
 
 static void (*pixblt_b_op_table[])(int) =
 {
-	pixblt_b_1_op0,	pixblt_b_1_op0_trans,	pixblt_b_1_opx,	pixblt_b_1_opx_trans,
-	pixblt_b_1_opx,	pixblt_b_1_opx_trans,	pixblt_b_1_opx,	pixblt_b_1_opx_trans,
-	pixblt_b_1_opx,	pixblt_b_1_opx_trans,	pixblt_b_1_opx,	pixblt_b_1_opx_trans,
-	pixblt_b_1_opx,	pixblt_b_1_opx_trans,	pixblt_b_1_opx,	pixblt_b_1_opx_trans,
-	pixblt_b_1_opx,	pixblt_b_1_opx_trans,	pixblt_b_1_opx,	pixblt_b_1_opx_trans,
-	pixblt_b_1_opx,	pixblt_b_1_opx_trans,	pixblt_b_1_opx,	pixblt_b_1_opx_trans,
-	pixblt_b_1_opx,	pixblt_b_1_opx_trans,	pixblt_b_1_opx,	pixblt_b_1_opx_trans,
-	pixblt_b_1_opx,	pixblt_b_1_opx_trans,	pixblt_b_1_opx,	pixblt_b_1_opx_trans,
-	pixblt_b_1_opx,	pixblt_b_1_opx_trans,	pixblt_b_1_opx,	pixblt_b_1_opx_trans,
-	pixblt_b_1_opx,	pixblt_b_1_opx_trans,	pixblt_b_1_opx,	pixblt_b_1_opx_trans,
-	pixblt_b_1_opx,	pixblt_b_1_opx_trans,	pixblt_b_1_opx,	pixblt_b_1_opx_trans,
-	pixblt_b_1_opx,	pixblt_b_1_opx_trans,	pixblt_b_1_opx,	pixblt_b_1_opx_trans,
-	pixblt_b_1_opx,	pixblt_b_1_opx_trans,	pixblt_b_1_opx,	pixblt_b_1_opx_trans,
-	pixblt_b_1_opx,	pixblt_b_1_opx_trans,	pixblt_b_1_opx,	pixblt_b_1_opx_trans,
-	pixblt_b_1_opx,	pixblt_b_1_opx_trans,	pixblt_b_1_opx,	pixblt_b_1_opx_trans,
-	pixblt_b_1_opx,	pixblt_b_1_opx_trans,	pixblt_b_1_opx,	pixblt_b_1_opx_trans,
+	pixblt_b_1_op0, pixblt_b_1_op0_trans, pixblt_b_1_opx, pixblt_b_1_opx_trans,
+	pixblt_b_1_opx, pixblt_b_1_opx_trans, pixblt_b_1_opx, pixblt_b_1_opx_trans,
+	pixblt_b_1_opx, pixblt_b_1_opx_trans, pixblt_b_1_opx, pixblt_b_1_opx_trans,
+	pixblt_b_1_opx, pixblt_b_1_opx_trans, pixblt_b_1_opx, pixblt_b_1_opx_trans,
+	pixblt_b_1_opx, pixblt_b_1_opx_trans, pixblt_b_1_opx, pixblt_b_1_opx_trans,
+	pixblt_b_1_opx, pixblt_b_1_opx_trans, pixblt_b_1_opx, pixblt_b_1_opx_trans,
+	pixblt_b_1_opx, pixblt_b_1_opx_trans, pixblt_b_1_opx, pixblt_b_1_opx_trans,
+	pixblt_b_1_opx, pixblt_b_1_opx_trans, pixblt_b_1_opx, pixblt_b_1_opx_trans,
+	pixblt_b_1_opx, pixblt_b_1_opx_trans, pixblt_b_1_opx, pixblt_b_1_opx_trans,
+	pixblt_b_1_opx, pixblt_b_1_opx_trans, pixblt_b_1_opx, pixblt_b_1_opx_trans,
+	pixblt_b_1_opx, pixblt_b_1_opx_trans, pixblt_b_1_opx, pixblt_b_1_opx_trans,
+	pixblt_b_1_opx, pixblt_b_1_opx_trans, pixblt_b_1_opx, pixblt_b_1_opx_trans,
+	pixblt_b_1_opx, pixblt_b_1_opx_trans, pixblt_b_1_opx, pixblt_b_1_opx_trans,
+	pixblt_b_1_opx, pixblt_b_1_opx_trans, pixblt_b_1_opx, pixblt_b_1_opx_trans,
+	pixblt_b_1_opx, pixblt_b_1_opx_trans, pixblt_b_1_opx, pixblt_b_1_opx_trans,
+	pixblt_b_1_opx, pixblt_b_1_opx_trans, pixblt_b_1_opx, pixblt_b_1_opx_trans,
 
-	pixblt_b_2_op0,	pixblt_b_2_op0_trans,	pixblt_b_2_opx,	pixblt_b_2_opx_trans,
-	pixblt_b_2_opx,	pixblt_b_2_opx_trans,	pixblt_b_2_opx,	pixblt_b_2_opx_trans,
-	pixblt_b_2_opx,	pixblt_b_2_opx_trans,	pixblt_b_2_opx,	pixblt_b_2_opx_trans,
-	pixblt_b_2_opx,	pixblt_b_2_opx_trans,	pixblt_b_2_opx,	pixblt_b_2_opx_trans,
-	pixblt_b_2_opx,	pixblt_b_2_opx_trans,	pixblt_b_2_opx,	pixblt_b_2_opx_trans,
-	pixblt_b_2_opx,	pixblt_b_2_opx_trans,	pixblt_b_2_opx,	pixblt_b_2_opx_trans,
-	pixblt_b_2_opx,	pixblt_b_2_opx_trans,	pixblt_b_2_opx,	pixblt_b_2_opx_trans,
-	pixblt_b_2_opx,	pixblt_b_2_opx_trans,	pixblt_b_2_opx,	pixblt_b_2_opx_trans,
-	pixblt_b_2_opx,	pixblt_b_2_opx_trans,	pixblt_b_2_opx,	pixblt_b_2_opx_trans,
-	pixblt_b_2_opx,	pixblt_b_2_opx_trans,	pixblt_b_2_opx,	pixblt_b_2_opx_trans,
-	pixblt_b_2_opx,	pixblt_b_2_opx_trans,	pixblt_b_2_opx,	pixblt_b_2_opx_trans,
-	pixblt_b_2_opx,	pixblt_b_2_opx_trans,	pixblt_b_2_opx,	pixblt_b_2_opx_trans,
-	pixblt_b_2_opx,	pixblt_b_2_opx_trans,	pixblt_b_2_opx,	pixblt_b_2_opx_trans,
-	pixblt_b_2_opx,	pixblt_b_2_opx_trans,	pixblt_b_2_opx,	pixblt_b_2_opx_trans,
-	pixblt_b_2_opx,	pixblt_b_2_opx_trans,	pixblt_b_2_opx,	pixblt_b_2_opx_trans,
-	pixblt_b_2_opx,	pixblt_b_2_opx_trans,	pixblt_b_2_opx,	pixblt_b_2_opx_trans,
+	pixblt_b_2_op0, pixblt_b_2_op0_trans, pixblt_b_2_opx, pixblt_b_2_opx_trans,
+	pixblt_b_2_opx, pixblt_b_2_opx_trans, pixblt_b_2_opx, pixblt_b_2_opx_trans,
+	pixblt_b_2_opx, pixblt_b_2_opx_trans, pixblt_b_2_opx, pixblt_b_2_opx_trans,
+	pixblt_b_2_opx, pixblt_b_2_opx_trans, pixblt_b_2_opx, pixblt_b_2_opx_trans,
+	pixblt_b_2_opx, pixblt_b_2_opx_trans, pixblt_b_2_opx, pixblt_b_2_opx_trans,
+	pixblt_b_2_opx, pixblt_b_2_opx_trans, pixblt_b_2_opx, pixblt_b_2_opx_trans,
+	pixblt_b_2_opx, pixblt_b_2_opx_trans, pixblt_b_2_opx, pixblt_b_2_opx_trans,
+	pixblt_b_2_opx, pixblt_b_2_opx_trans, pixblt_b_2_opx, pixblt_b_2_opx_trans,
+	pixblt_b_2_opx, pixblt_b_2_opx_trans, pixblt_b_2_opx, pixblt_b_2_opx_trans,
+	pixblt_b_2_opx, pixblt_b_2_opx_trans, pixblt_b_2_opx, pixblt_b_2_opx_trans,
+	pixblt_b_2_opx, pixblt_b_2_opx_trans, pixblt_b_2_opx, pixblt_b_2_opx_trans,
+	pixblt_b_2_opx, pixblt_b_2_opx_trans, pixblt_b_2_opx, pixblt_b_2_opx_trans,
+	pixblt_b_2_opx, pixblt_b_2_opx_trans, pixblt_b_2_opx, pixblt_b_2_opx_trans,
+	pixblt_b_2_opx, pixblt_b_2_opx_trans, pixblt_b_2_opx, pixblt_b_2_opx_trans,
+	pixblt_b_2_opx, pixblt_b_2_opx_trans, pixblt_b_2_opx, pixblt_b_2_opx_trans,
+	pixblt_b_2_opx, pixblt_b_2_opx_trans, pixblt_b_2_opx, pixblt_b_2_opx_trans,
 
-	pixblt_b_4_op0,	pixblt_b_4_op0_trans,	pixblt_b_4_opx,	pixblt_b_4_opx_trans,
-	pixblt_b_4_opx,	pixblt_b_4_opx_trans,	pixblt_b_4_opx,	pixblt_b_4_opx_trans,
-	pixblt_b_4_opx,	pixblt_b_4_opx_trans,	pixblt_b_4_opx,	pixblt_b_4_opx_trans,
-	pixblt_b_4_opx,	pixblt_b_4_opx_trans,	pixblt_b_4_opx,	pixblt_b_4_opx_trans,
-	pixblt_b_4_opx,	pixblt_b_4_opx_trans,	pixblt_b_4_opx,	pixblt_b_4_opx_trans,
-	pixblt_b_4_opx,	pixblt_b_4_opx_trans,	pixblt_b_4_opx,	pixblt_b_4_opx_trans,
-	pixblt_b_4_opx,	pixblt_b_4_opx_trans,	pixblt_b_4_opx,	pixblt_b_4_opx_trans,
-	pixblt_b_4_opx,	pixblt_b_4_opx_trans,	pixblt_b_4_opx,	pixblt_b_4_opx_trans,
-	pixblt_b_4_opx,	pixblt_b_4_opx_trans,	pixblt_b_4_opx,	pixblt_b_4_opx_trans,
-	pixblt_b_4_opx,	pixblt_b_4_opx_trans,	pixblt_b_4_opx,	pixblt_b_4_opx_trans,
-	pixblt_b_4_opx,	pixblt_b_4_opx_trans,	pixblt_b_4_opx,	pixblt_b_4_opx_trans,
-	pixblt_b_4_opx,	pixblt_b_4_opx_trans,	pixblt_b_4_opx,	pixblt_b_4_opx_trans,
-	pixblt_b_4_opx,	pixblt_b_4_opx_trans,	pixblt_b_4_opx,	pixblt_b_4_opx_trans,
-	pixblt_b_4_opx,	pixblt_b_4_opx_trans,	pixblt_b_4_opx,	pixblt_b_4_opx_trans,
-	pixblt_b_4_opx,	pixblt_b_4_opx_trans,	pixblt_b_4_opx,	pixblt_b_4_opx_trans,
-	pixblt_b_4_opx,	pixblt_b_4_opx_trans,	pixblt_b_4_opx,	pixblt_b_4_opx_trans,
+	pixblt_b_4_op0, pixblt_b_4_op0_trans, pixblt_b_4_opx, pixblt_b_4_opx_trans,
+	pixblt_b_4_opx, pixblt_b_4_opx_trans, pixblt_b_4_opx, pixblt_b_4_opx_trans,
+	pixblt_b_4_opx, pixblt_b_4_opx_trans, pixblt_b_4_opx, pixblt_b_4_opx_trans,
+	pixblt_b_4_opx, pixblt_b_4_opx_trans, pixblt_b_4_opx, pixblt_b_4_opx_trans,
+	pixblt_b_4_opx, pixblt_b_4_opx_trans, pixblt_b_4_opx, pixblt_b_4_opx_trans,
+	pixblt_b_4_opx, pixblt_b_4_opx_trans, pixblt_b_4_opx, pixblt_b_4_opx_trans,
+	pixblt_b_4_opx, pixblt_b_4_opx_trans, pixblt_b_4_opx, pixblt_b_4_opx_trans,
+	pixblt_b_4_opx, pixblt_b_4_opx_trans, pixblt_b_4_opx, pixblt_b_4_opx_trans,
+	pixblt_b_4_opx, pixblt_b_4_opx_trans, pixblt_b_4_opx, pixblt_b_4_opx_trans,
+	pixblt_b_4_opx, pixblt_b_4_opx_trans, pixblt_b_4_opx, pixblt_b_4_opx_trans,
+	pixblt_b_4_opx, pixblt_b_4_opx_trans, pixblt_b_4_opx, pixblt_b_4_opx_trans,
+	pixblt_b_4_opx, pixblt_b_4_opx_trans, pixblt_b_4_opx, pixblt_b_4_opx_trans,
+	pixblt_b_4_opx, pixblt_b_4_opx_trans, pixblt_b_4_opx, pixblt_b_4_opx_trans,
+	pixblt_b_4_opx, pixblt_b_4_opx_trans, pixblt_b_4_opx, pixblt_b_4_opx_trans,
+	pixblt_b_4_opx, pixblt_b_4_opx_trans, pixblt_b_4_opx, pixblt_b_4_opx_trans,
+	pixblt_b_4_opx, pixblt_b_4_opx_trans, pixblt_b_4_opx, pixblt_b_4_opx_trans,
 
-	pixblt_b_8_op0,	pixblt_b_8_op0_trans,	pixblt_b_8_opx,	pixblt_b_8_opx_trans,
-	pixblt_b_8_opx,	pixblt_b_8_opx_trans,	pixblt_b_8_opx,	pixblt_b_8_opx_trans,
-	pixblt_b_8_opx,	pixblt_b_8_opx_trans,	pixblt_b_8_opx,	pixblt_b_8_opx_trans,
-	pixblt_b_8_opx,	pixblt_b_8_opx_trans,	pixblt_b_8_opx,	pixblt_b_8_opx_trans,
-	pixblt_b_8_opx,	pixblt_b_8_opx_trans,	pixblt_b_8_opx,	pixblt_b_8_opx_trans,
-	pixblt_b_8_opx,	pixblt_b_8_opx_trans,	pixblt_b_8_opx,	pixblt_b_8_opx_trans,
-	pixblt_b_8_opx,	pixblt_b_8_opx_trans,	pixblt_b_8_opx,	pixblt_b_8_opx_trans,
-	pixblt_b_8_opx,	pixblt_b_8_opx_trans,	pixblt_b_8_opx,	pixblt_b_8_opx_trans,
-	pixblt_b_8_opx,	pixblt_b_8_opx_trans,	pixblt_b_8_opx,	pixblt_b_8_opx_trans,
-	pixblt_b_8_opx,	pixblt_b_8_opx_trans,	pixblt_b_8_opx,	pixblt_b_8_opx_trans,
-	pixblt_b_8_opx,	pixblt_b_8_opx_trans,	pixblt_b_8_opx,	pixblt_b_8_opx_trans,
-	pixblt_b_8_opx,	pixblt_b_8_opx_trans,	pixblt_b_8_opx,	pixblt_b_8_opx_trans,
-	pixblt_b_8_opx,	pixblt_b_8_opx_trans,	pixblt_b_8_opx,	pixblt_b_8_opx_trans,
-	pixblt_b_8_opx,	pixblt_b_8_opx_trans,	pixblt_b_8_opx,	pixblt_b_8_opx_trans,
-	pixblt_b_8_opx,	pixblt_b_8_opx_trans,	pixblt_b_8_opx,	pixblt_b_8_opx_trans,
-	pixblt_b_8_opx,	pixblt_b_8_opx_trans,	pixblt_b_8_opx,	pixblt_b_8_opx_trans,
+	pixblt_b_8_op0, pixblt_b_8_op0_trans, pixblt_b_8_opx, pixblt_b_8_opx_trans,
+	pixblt_b_8_opx, pixblt_b_8_opx_trans, pixblt_b_8_opx, pixblt_b_8_opx_trans,
+	pixblt_b_8_opx, pixblt_b_8_opx_trans, pixblt_b_8_opx, pixblt_b_8_opx_trans,
+	pixblt_b_8_opx, pixblt_b_8_opx_trans, pixblt_b_8_opx, pixblt_b_8_opx_trans,
+	pixblt_b_8_opx, pixblt_b_8_opx_trans, pixblt_b_8_opx, pixblt_b_8_opx_trans,
+	pixblt_b_8_opx, pixblt_b_8_opx_trans, pixblt_b_8_opx, pixblt_b_8_opx_trans,
+	pixblt_b_8_opx, pixblt_b_8_opx_trans, pixblt_b_8_opx, pixblt_b_8_opx_trans,
+	pixblt_b_8_opx, pixblt_b_8_opx_trans, pixblt_b_8_opx, pixblt_b_8_opx_trans,
+	pixblt_b_8_opx, pixblt_b_8_opx_trans, pixblt_b_8_opx, pixblt_b_8_opx_trans,
+	pixblt_b_8_opx, pixblt_b_8_opx_trans, pixblt_b_8_opx, pixblt_b_8_opx_trans,
+	pixblt_b_8_opx, pixblt_b_8_opx_trans, pixblt_b_8_opx, pixblt_b_8_opx_trans,
+	pixblt_b_8_opx, pixblt_b_8_opx_trans, pixblt_b_8_opx, pixblt_b_8_opx_trans,
+	pixblt_b_8_opx, pixblt_b_8_opx_trans, pixblt_b_8_opx, pixblt_b_8_opx_trans,
+	pixblt_b_8_opx, pixblt_b_8_opx_trans, pixblt_b_8_opx, pixblt_b_8_opx_trans,
+	pixblt_b_8_opx, pixblt_b_8_opx_trans, pixblt_b_8_opx, pixblt_b_8_opx_trans,
+	pixblt_b_8_opx, pixblt_b_8_opx_trans, pixblt_b_8_opx, pixblt_b_8_opx_trans,
 
-	pixblt_b_16_op0,pixblt_b_16_op0_trans,	pixblt_b_16_opx,pixblt_b_16_opx_trans,
-	pixblt_b_16_opx,pixblt_b_16_opx_trans,	pixblt_b_16_opx,pixblt_b_16_opx_trans,
-	pixblt_b_16_opx,pixblt_b_16_opx_trans,	pixblt_b_16_opx,pixblt_b_16_opx_trans,
-	pixblt_b_16_opx,pixblt_b_16_opx_trans,	pixblt_b_16_opx,pixblt_b_16_opx_trans,
-	pixblt_b_16_opx,pixblt_b_16_opx_trans,	pixblt_b_16_opx,pixblt_b_16_opx_trans,
-	pixblt_b_16_opx,pixblt_b_16_opx_trans,	pixblt_b_16_opx,pixblt_b_16_opx_trans,
-	pixblt_b_16_opx,pixblt_b_16_opx_trans,	pixblt_b_16_opx,pixblt_b_16_opx_trans,
-	pixblt_b_16_opx,pixblt_b_16_opx_trans,	pixblt_b_16_opx,pixblt_b_16_opx_trans,
-	pixblt_b_16_opx,pixblt_b_16_opx_trans,	pixblt_b_16_opx,pixblt_b_16_opx_trans,
-	pixblt_b_16_opx,pixblt_b_16_opx_trans,	pixblt_b_16_opx,pixblt_b_16_opx_trans,
-	pixblt_b_16_opx,pixblt_b_16_opx_trans,	pixblt_b_16_opx,pixblt_b_16_opx_trans,
-	pixblt_b_16_opx,pixblt_b_16_opx_trans,	pixblt_b_16_opx,pixblt_b_16_opx_trans,
-	pixblt_b_16_opx,pixblt_b_16_opx_trans,	pixblt_b_16_opx,pixblt_b_16_opx_trans,
-	pixblt_b_16_opx,pixblt_b_16_opx_trans,	pixblt_b_16_opx,pixblt_b_16_opx_trans,
-	pixblt_b_16_opx,pixblt_b_16_opx_trans,	pixblt_b_16_opx,pixblt_b_16_opx_trans,
-	pixblt_b_16_opx,pixblt_b_16_opx_trans,	pixblt_b_16_opx,pixblt_b_16_opx_trans
+	pixblt_b_16_op0, pixblt_b_16_op0_trans, pixblt_b_16_opx, pixblt_b_16_opx_trans,
+	pixblt_b_16_opx, pixblt_b_16_opx_trans, pixblt_b_16_opx, pixblt_b_16_opx_trans,
+	pixblt_b_16_opx, pixblt_b_16_opx_trans, pixblt_b_16_opx, pixblt_b_16_opx_trans,
+	pixblt_b_16_opx, pixblt_b_16_opx_trans, pixblt_b_16_opx, pixblt_b_16_opx_trans,
+	pixblt_b_16_opx, pixblt_b_16_opx_trans, pixblt_b_16_opx, pixblt_b_16_opx_trans,
+	pixblt_b_16_opx, pixblt_b_16_opx_trans, pixblt_b_16_opx, pixblt_b_16_opx_trans,
+	pixblt_b_16_opx, pixblt_b_16_opx_trans, pixblt_b_16_opx, pixblt_b_16_opx_trans,
+	pixblt_b_16_opx, pixblt_b_16_opx_trans, pixblt_b_16_opx, pixblt_b_16_opx_trans,
+	pixblt_b_16_opx, pixblt_b_16_opx_trans, pixblt_b_16_opx, pixblt_b_16_opx_trans,
+	pixblt_b_16_opx, pixblt_b_16_opx_trans, pixblt_b_16_opx, pixblt_b_16_opx_trans,
+	pixblt_b_16_opx, pixblt_b_16_opx_trans, pixblt_b_16_opx, pixblt_b_16_opx_trans,
+	pixblt_b_16_opx, pixblt_b_16_opx_trans, pixblt_b_16_opx, pixblt_b_16_opx_trans,
+	pixblt_b_16_opx, pixblt_b_16_opx_trans, pixblt_b_16_opx, pixblt_b_16_opx_trans,
+	pixblt_b_16_opx, pixblt_b_16_opx_trans, pixblt_b_16_opx, pixblt_b_16_opx_trans,
+	pixblt_b_16_opx, pixblt_b_16_opx_trans, pixblt_b_16_opx, pixblt_b_16_opx_trans,
+	pixblt_b_16_opx, pixblt_b_16_opx_trans, pixblt_b_16_opx, pixblt_b_16_opx_trans
 };
 
 static void (*fill_op_table[])(int) =
 {
-	fill_1_op0,		fill_1_op0_trans,		fill_1_opx,		fill_1_opx_trans,
-	fill_1_opx,		fill_1_opx_trans,		fill_1_opx,		fill_1_opx_trans,
-	fill_1_opx,		fill_1_opx_trans,		fill_1_opx,		fill_1_opx_trans,
-	fill_1_opx,		fill_1_opx_trans,		fill_1_opx,		fill_1_opx_trans,
-	fill_1_opx,		fill_1_opx_trans,		fill_1_opx,		fill_1_opx_trans,
-	fill_1_opx,		fill_1_opx_trans,		fill_1_opx,		fill_1_opx_trans,
-	fill_1_opx,		fill_1_opx_trans,		fill_1_opx,		fill_1_opx_trans,
-	fill_1_opx,		fill_1_opx_trans,		fill_1_opx,		fill_1_opx_trans,
-	fill_1_opx,		fill_1_opx_trans,		fill_1_opx,		fill_1_opx_trans,
-	fill_1_opx,		fill_1_opx_trans,		fill_1_opx,		fill_1_opx_trans,
-	fill_1_opx,		fill_1_opx_trans,		fill_1_opx,		fill_1_opx_trans,
-	fill_1_opx,		fill_1_opx_trans,		fill_1_opx,		fill_1_opx_trans,
-	fill_1_opx,		fill_1_opx_trans,		fill_1_opx,		fill_1_opx_trans,
-	fill_1_opx,		fill_1_opx_trans,		fill_1_opx,		fill_1_opx_trans,
-	fill_1_opx,		fill_1_opx_trans,		fill_1_opx,		fill_1_opx_trans,
-	fill_1_opx,		fill_1_opx_trans,		fill_1_opx,		fill_1_opx_trans,
+	fill_1_op0, fill_1_op0_trans, fill_1_opx, fill_1_opx_trans,
+	fill_1_opx, fill_1_opx_trans, fill_1_opx, fill_1_opx_trans,
+	fill_1_opx, fill_1_opx_trans, fill_1_opx, fill_1_opx_trans,
+	fill_1_opx, fill_1_opx_trans, fill_1_opx, fill_1_opx_trans,
+	fill_1_opx, fill_1_opx_trans, fill_1_opx, fill_1_opx_trans,
+	fill_1_opx, fill_1_opx_trans, fill_1_opx, fill_1_opx_trans,
+	fill_1_opx, fill_1_opx_trans, fill_1_opx, fill_1_opx_trans,
+	fill_1_opx, fill_1_opx_trans, fill_1_opx, fill_1_opx_trans,
+	fill_1_opx, fill_1_opx_trans, fill_1_opx, fill_1_opx_trans,
+	fill_1_opx, fill_1_opx_trans, fill_1_opx, fill_1_opx_trans,
+	fill_1_opx, fill_1_opx_trans, fill_1_opx, fill_1_opx_trans,
+	fill_1_opx, fill_1_opx_trans, fill_1_opx, fill_1_opx_trans,
+	fill_1_opx, fill_1_opx_trans, fill_1_opx, fill_1_opx_trans,
+	fill_1_opx, fill_1_opx_trans, fill_1_opx, fill_1_opx_trans,
+	fill_1_opx, fill_1_opx_trans, fill_1_opx, fill_1_opx_trans,
+	fill_1_opx, fill_1_opx_trans, fill_1_opx, fill_1_opx_trans,
 
-	fill_2_op0,		fill_2_op0_trans,		fill_2_opx,		fill_2_opx_trans,
-	fill_2_opx,		fill_2_opx_trans,		fill_2_opx,		fill_2_opx_trans,
-	fill_2_opx,		fill_2_opx_trans,		fill_2_opx,		fill_2_opx_trans,
-	fill_2_opx,		fill_2_opx_trans,		fill_2_opx,		fill_2_opx_trans,
-	fill_2_opx,		fill_2_opx_trans,		fill_2_opx,		fill_2_opx_trans,
-	fill_2_opx,		fill_2_opx_trans,		fill_2_opx,		fill_2_opx_trans,
-	fill_2_opx,		fill_2_opx_trans,		fill_2_opx,		fill_2_opx_trans,
-	fill_2_opx,		fill_2_opx_trans,		fill_2_opx,		fill_2_opx_trans,
-	fill_2_opx,		fill_2_opx_trans,		fill_2_opx,		fill_2_opx_trans,
-	fill_2_opx,		fill_2_opx_trans,		fill_2_opx,		fill_2_opx_trans,
-	fill_2_opx,		fill_2_opx_trans,		fill_2_opx,		fill_2_opx_trans,
-	fill_2_opx,		fill_2_opx_trans,		fill_2_opx,		fill_2_opx_trans,
-	fill_2_opx,		fill_2_opx_trans,		fill_2_opx,		fill_2_opx_trans,
-	fill_2_opx,		fill_2_opx_trans,		fill_2_opx,		fill_2_opx_trans,
-	fill_2_opx,		fill_2_opx_trans,		fill_2_opx,		fill_2_opx_trans,
-	fill_2_opx,		fill_2_opx_trans,		fill_2_opx,		fill_2_opx_trans,
+	fill_2_op0, fill_2_op0_trans, fill_2_opx, fill_2_opx_trans,
+	fill_2_opx, fill_2_opx_trans, fill_2_opx, fill_2_opx_trans,
+	fill_2_opx, fill_2_opx_trans, fill_2_opx, fill_2_opx_trans,
+	fill_2_opx, fill_2_opx_trans, fill_2_opx, fill_2_opx_trans,
+	fill_2_opx, fill_2_opx_trans, fill_2_opx, fill_2_opx_trans,
+	fill_2_opx, fill_2_opx_trans, fill_2_opx, fill_2_opx_trans,
+	fill_2_opx, fill_2_opx_trans, fill_2_opx, fill_2_opx_trans,
+	fill_2_opx, fill_2_opx_trans, fill_2_opx, fill_2_opx_trans,
+	fill_2_opx, fill_2_opx_trans, fill_2_opx, fill_2_opx_trans,
+	fill_2_opx, fill_2_opx_trans, fill_2_opx, fill_2_opx_trans,
+	fill_2_opx, fill_2_opx_trans, fill_2_opx, fill_2_opx_trans,
+	fill_2_opx, fill_2_opx_trans, fill_2_opx, fill_2_opx_trans,
+	fill_2_opx, fill_2_opx_trans, fill_2_opx, fill_2_opx_trans,
+	fill_2_opx, fill_2_opx_trans, fill_2_opx, fill_2_opx_trans,
+	fill_2_opx, fill_2_opx_trans, fill_2_opx, fill_2_opx_trans,
+	fill_2_opx, fill_2_opx_trans, fill_2_opx, fill_2_opx_trans,
 
-	fill_4_op0,		fill_4_op0_trans,		fill_4_opx,		fill_4_opx_trans,
-	fill_4_opx,		fill_4_opx_trans,		fill_4_opx,		fill_4_opx_trans,
-	fill_4_opx,		fill_4_opx_trans,		fill_4_opx,		fill_4_opx_trans,
-	fill_4_opx,		fill_4_opx_trans,		fill_4_opx,		fill_4_opx_trans,
-	fill_4_opx,		fill_4_opx_trans,		fill_4_opx,		fill_4_opx_trans,
-	fill_4_opx,		fill_4_opx_trans,		fill_4_opx,		fill_4_opx_trans,
-	fill_4_opx,		fill_4_opx_trans,		fill_4_opx,		fill_4_opx_trans,
-	fill_4_opx,		fill_4_opx_trans,		fill_4_opx,		fill_4_opx_trans,
-	fill_4_opx,		fill_4_opx_trans,		fill_4_opx,		fill_4_opx_trans,
-	fill_4_opx,		fill_4_opx_trans,		fill_4_opx,		fill_4_opx_trans,
-	fill_4_opx,		fill_4_opx_trans,		fill_4_opx,		fill_4_opx_trans,
-	fill_4_opx,		fill_4_opx_trans,		fill_4_opx,		fill_4_opx_trans,
-	fill_4_opx,		fill_4_opx_trans,		fill_4_opx,		fill_4_opx_trans,
-	fill_4_opx,		fill_4_opx_trans,		fill_4_opx,		fill_4_opx_trans,
-	fill_4_opx,		fill_4_opx_trans,		fill_4_opx,		fill_4_opx_trans,
-	fill_4_opx,		fill_4_opx_trans,		fill_4_opx,		fill_4_opx_trans,
+	fill_4_op0, fill_4_op0_trans, fill_4_opx, fill_4_opx_trans,
+	fill_4_opx, fill_4_opx_trans, fill_4_opx, fill_4_opx_trans,
+	fill_4_opx, fill_4_opx_trans, fill_4_opx, fill_4_opx_trans,
+	fill_4_opx, fill_4_opx_trans, fill_4_opx, fill_4_opx_trans,
+	fill_4_opx, fill_4_opx_trans, fill_4_opx, fill_4_opx_trans,
+	fill_4_opx, fill_4_opx_trans, fill_4_opx, fill_4_opx_trans,
+	fill_4_opx, fill_4_opx_trans, fill_4_opx, fill_4_opx_trans,
+	fill_4_opx, fill_4_opx_trans, fill_4_opx, fill_4_opx_trans,
+	fill_4_opx, fill_4_opx_trans, fill_4_opx, fill_4_opx_trans,
+	fill_4_opx, fill_4_opx_trans, fill_4_opx, fill_4_opx_trans,
+	fill_4_opx, fill_4_opx_trans, fill_4_opx, fill_4_opx_trans,
+	fill_4_opx, fill_4_opx_trans, fill_4_opx, fill_4_opx_trans,
+	fill_4_opx, fill_4_opx_trans, fill_4_opx, fill_4_opx_trans,
+	fill_4_opx, fill_4_opx_trans, fill_4_opx, fill_4_opx_trans,
+	fill_4_opx, fill_4_opx_trans, fill_4_opx, fill_4_opx_trans,
+	fill_4_opx, fill_4_opx_trans, fill_4_opx, fill_4_opx_trans,
 
-	fill_8_op0,		fill_8_op0_trans,		fill_8_opx,		fill_8_opx_trans,
-	fill_8_opx,		fill_8_opx_trans,		fill_8_opx,		fill_8_opx_trans,
-	fill_8_opx,		fill_8_opx_trans,		fill_8_opx,		fill_8_opx_trans,
-	fill_8_opx,		fill_8_opx_trans,		fill_8_opx,		fill_8_opx_trans,
-	fill_8_opx,		fill_8_opx_trans,		fill_8_opx,		fill_8_opx_trans,
-	fill_8_opx,		fill_8_opx_trans,		fill_8_opx,		fill_8_opx_trans,
-	fill_8_opx,		fill_8_opx_trans,		fill_8_opx,		fill_8_opx_trans,
-	fill_8_opx,		fill_8_opx_trans,		fill_8_opx,		fill_8_opx_trans,
-	fill_8_opx,		fill_8_opx_trans,		fill_8_opx,		fill_8_opx_trans,
-	fill_8_opx,		fill_8_opx_trans,		fill_8_opx,		fill_8_opx_trans,
-	fill_8_opx,		fill_8_opx_trans,		fill_8_opx,		fill_8_opx_trans,
-	fill_8_opx,		fill_8_opx_trans,		fill_8_opx,		fill_8_opx_trans,
-	fill_8_opx,		fill_8_opx_trans,		fill_8_opx,		fill_8_opx_trans,
-	fill_8_opx,		fill_8_opx_trans,		fill_8_opx,		fill_8_opx_trans,
-	fill_8_opx,		fill_8_opx_trans,		fill_8_opx,		fill_8_opx_trans,
-	fill_8_opx,		fill_8_opx_trans,		fill_8_opx,		fill_8_opx_trans,
+	fill_8_op0, fill_8_op0_trans, fill_8_opx, fill_8_opx_trans,
+	fill_8_opx, fill_8_opx_trans, fill_8_opx, fill_8_opx_trans,
+	fill_8_opx, fill_8_opx_trans, fill_8_opx, fill_8_opx_trans,
+	fill_8_opx, fill_8_opx_trans, fill_8_opx, fill_8_opx_trans,
+	fill_8_opx, fill_8_opx_trans, fill_8_opx, fill_8_opx_trans,
+	fill_8_opx, fill_8_opx_trans, fill_8_opx, fill_8_opx_trans,
+	fill_8_opx, fill_8_opx_trans, fill_8_opx, fill_8_opx_trans,
+	fill_8_opx, fill_8_opx_trans, fill_8_opx, fill_8_opx_trans,
+	fill_8_opx, fill_8_opx_trans, fill_8_opx, fill_8_opx_trans,
+	fill_8_opx, fill_8_opx_trans, fill_8_opx, fill_8_opx_trans,
+	fill_8_opx, fill_8_opx_trans, fill_8_opx, fill_8_opx_trans,
+	fill_8_opx, fill_8_opx_trans, fill_8_opx, fill_8_opx_trans,
+	fill_8_opx, fill_8_opx_trans, fill_8_opx, fill_8_opx_trans,
+	fill_8_opx, fill_8_opx_trans, fill_8_opx, fill_8_opx_trans,
+	fill_8_opx, fill_8_opx_trans, fill_8_opx, fill_8_opx_trans,
+	fill_8_opx, fill_8_opx_trans, fill_8_opx, fill_8_opx_trans,
 
-	fill_16_op0,	fill_16_op0_trans,		fill_16_opx,	fill_16_opx_trans,
-	fill_16_opx,	fill_16_opx_trans,		fill_16_opx,	fill_16_opx_trans,
-	fill_16_opx,	fill_16_opx_trans,		fill_16_opx,	fill_16_opx_trans,
-	fill_16_opx,	fill_16_opx_trans,		fill_16_opx,	fill_16_opx_trans,
-	fill_16_opx,	fill_16_opx_trans,		fill_16_opx,	fill_16_opx_trans,
-	fill_16_opx,	fill_16_opx_trans,		fill_16_opx,	fill_16_opx_trans,
-	fill_16_opx,	fill_16_opx_trans,		fill_16_opx,	fill_16_opx_trans,
-	fill_16_opx,	fill_16_opx_trans,		fill_16_opx,	fill_16_opx_trans,
-	fill_16_opx,	fill_16_opx_trans,		fill_16_opx,	fill_16_opx_trans,
-	fill_16_opx,	fill_16_opx_trans,		fill_16_opx,	fill_16_opx_trans,
-	fill_16_opx,	fill_16_opx_trans,		fill_16_opx,	fill_16_opx_trans,
-	fill_16_opx,	fill_16_opx_trans,		fill_16_opx,	fill_16_opx_trans,
-	fill_16_opx,	fill_16_opx_trans,		fill_16_opx,	fill_16_opx_trans,
-	fill_16_opx,	fill_16_opx_trans,		fill_16_opx,	fill_16_opx_trans,
-	fill_16_opx,	fill_16_opx_trans,		fill_16_opx,	fill_16_opx_trans,
-	fill_16_opx,	fill_16_opx_trans,		fill_16_opx,	fill_16_opx_trans
+	fill_16_op0, fill_16_op0_trans, fill_16_opx, fill_16_opx_trans,
+	fill_16_opx, fill_16_opx_trans, fill_16_opx, fill_16_opx_trans,
+	fill_16_opx, fill_16_opx_trans, fill_16_opx, fill_16_opx_trans,
+	fill_16_opx, fill_16_opx_trans, fill_16_opx, fill_16_opx_trans,
+	fill_16_opx, fill_16_opx_trans, fill_16_opx, fill_16_opx_trans,
+	fill_16_opx, fill_16_opx_trans, fill_16_opx, fill_16_opx_trans,
+	fill_16_opx, fill_16_opx_trans, fill_16_opx, fill_16_opx_trans,
+	fill_16_opx, fill_16_opx_trans, fill_16_opx, fill_16_opx_trans,
+	fill_16_opx, fill_16_opx_trans, fill_16_opx, fill_16_opx_trans,
+	fill_16_opx, fill_16_opx_trans, fill_16_opx, fill_16_opx_trans,
+	fill_16_opx, fill_16_opx_trans, fill_16_opx, fill_16_opx_trans,
+	fill_16_opx, fill_16_opx_trans, fill_16_opx, fill_16_opx_trans,
+	fill_16_opx, fill_16_opx_trans, fill_16_opx, fill_16_opx_trans,
+	fill_16_opx, fill_16_opx_trans, fill_16_opx, fill_16_opx_trans,
+	fill_16_opx, fill_16_opx_trans, fill_16_opx, fill_16_opx_trans,
+	fill_16_opx, fill_16_opx_trans, fill_16_opx, fill_16_opx_trans
 };
-
 
 #define RECURSIVE_INCLUDE
 
 /* non-transparent replace ops */
-#define PIXEL_OP(src, mask, pixel) 		pixel = pixel
-#define PIXEL_OP_TIMING			 		2
-#define PIXEL_OP_REQUIRES_SOURCE 		0
-#define TRANSPARENCY					0
+#define PIXEL_OP(src, mask, pixel) pixel = pixel
+#define PIXEL_OP_TIMING          2
+#define PIXEL_OP_REQUIRES_SOURCE 0
+#define TRANSPARENCY             0
 
-	/* 1bpp cases */
-	#define BITS_PER_PIXEL					1
-	#define FUNCTION_NAME(base)				base##_1_op0
-	#include "34010gfx.c"
-	#undef FUNCTION_NAME
-	#undef BITS_PER_PIXEL
+/* 1bpp cases */
+#define BITS_PER_PIXEL 1
+#define FUNCTION_NAME(base) base ## _1_op0
+#include "34010gfx.c"
+#undef FUNCTION_NAME
+#undef BITS_PER_PIXEL
 
-	/* 2bpp cases */
-	#define BITS_PER_PIXEL					2
-	#define FUNCTION_NAME(base)				base##_2_op0
-	#include "34010gfx.c"
-	#undef FUNCTION_NAME
-	#undef BITS_PER_PIXEL
+/* 2bpp cases */
+#define BITS_PER_PIXEL 2
+#define FUNCTION_NAME(base) base ## _2_op0
+#include "34010gfx.c"
+#undef FUNCTION_NAME
+#undef BITS_PER_PIXEL
 
-	/* 4bpp cases */
-	#define BITS_PER_PIXEL					4
-	#define FUNCTION_NAME(base)				base##_4_op0
-	#include "34010gfx.c"
-	#undef FUNCTION_NAME
-	#undef BITS_PER_PIXEL
+/* 4bpp cases */
+#define BITS_PER_PIXEL 4
+#define FUNCTION_NAME(base) base ## _4_op0
+#include "34010gfx.c"
+#undef FUNCTION_NAME
+#undef BITS_PER_PIXEL
 
-	/* 8bpp cases */
-	#define BITS_PER_PIXEL					8
-	#define FUNCTION_NAME(base)				base##_8_op0
-	#include "34010gfx.c"
-	#undef FUNCTION_NAME
-	#undef BITS_PER_PIXEL
+/* 8bpp cases */
+#define BITS_PER_PIXEL 8
+#define FUNCTION_NAME(base) base ## _8_op0
+#include "34010gfx.c"
+#undef FUNCTION_NAME
+#undef BITS_PER_PIXEL
 
-	/* 16bpp cases */
-	#define BITS_PER_PIXEL					16
-	#define FUNCTION_NAME(base)				base##_16_op0
-	#include "34010gfx.c"
-	#undef FUNCTION_NAME
-	#undef BITS_PER_PIXEL
-
-#undef TRANSPARENCY
-#undef PIXEL_OP_REQUIRES_SOURCE
-#undef PIXEL_OP_TIMING
-#undef PIXEL_OP
-
-
-#define PIXEL_OP(src, mask, pixel) 		pixel = (*pixel_op)(src, mask, pixel)
-#define PIXEL_OP_TIMING			 		pixel_op_timing
-#define PIXEL_OP_REQUIRES_SOURCE 		1
-#define TRANSPARENCY					0
-
-	/* 1bpp cases */
-	#define BITS_PER_PIXEL					1
-	#define FUNCTION_NAME(base)				base##_1_opx
-	#include "34010gfx.c"
-	#undef FUNCTION_NAME
-	#undef BITS_PER_PIXEL
-
-	/* 2bpp cases */
-	#define BITS_PER_PIXEL					2
-	#define FUNCTION_NAME(base)				base##_2_opx
-	#include "34010gfx.c"
-	#undef FUNCTION_NAME
-	#undef BITS_PER_PIXEL
-
-	/* 4bpp cases */
-	#define BITS_PER_PIXEL					4
-	#define FUNCTION_NAME(base)				base##_4_opx
-	#include "34010gfx.c"
-	#undef FUNCTION_NAME
-	#undef BITS_PER_PIXEL
-
-	/* 8bpp cases */
-	#define BITS_PER_PIXEL					8
-	#define FUNCTION_NAME(base)				base##_8_opx
-	#include "34010gfx.c"
-	#undef FUNCTION_NAME
-	#undef BITS_PER_PIXEL
-
-	/* 16bpp cases */
-	#define BITS_PER_PIXEL					16
-	#define FUNCTION_NAME(base)				base##_16_opx
-	#include "34010gfx.c"
-	#undef FUNCTION_NAME
-	#undef BITS_PER_PIXEL
+/* 16bpp cases */
+#define BITS_PER_PIXEL 16
+#define FUNCTION_NAME(base) base ## _16_op0
+#include "34010gfx.c"
+#undef FUNCTION_NAME
+#undef BITS_PER_PIXEL
 
 #undef TRANSPARENCY
 #undef PIXEL_OP_REQUIRES_SOURCE
 #undef PIXEL_OP_TIMING
 #undef PIXEL_OP
 
+#define PIXEL_OP(src, mask, pixel) pixel = (*pixel_op)(src, mask, pixel)
+#define PIXEL_OP_TIMING          pixel_op_timing
+#define PIXEL_OP_REQUIRES_SOURCE 1
+#define TRANSPARENCY             0
+
+/* 1bpp cases */
+#define BITS_PER_PIXEL 1
+#define FUNCTION_NAME(base) base ## _1_opx
+#include "34010gfx.c"
+#undef FUNCTION_NAME
+#undef BITS_PER_PIXEL
+
+/* 2bpp cases */
+#define BITS_PER_PIXEL 2
+#define FUNCTION_NAME(base) base ## _2_opx
+#include "34010gfx.c"
+#undef FUNCTION_NAME
+#undef BITS_PER_PIXEL
+
+/* 4bpp cases */
+#define BITS_PER_PIXEL 4
+#define FUNCTION_NAME(base) base ## _4_opx
+#include "34010gfx.c"
+#undef FUNCTION_NAME
+#undef BITS_PER_PIXEL
+
+/* 8bpp cases */
+#define BITS_PER_PIXEL 8
+#define FUNCTION_NAME(base) base ## _8_opx
+#include "34010gfx.c"
+#undef FUNCTION_NAME
+#undef BITS_PER_PIXEL
+
+/* 16bpp cases */
+#define BITS_PER_PIXEL 16
+#define FUNCTION_NAME(base) base ## _16_opx
+#include "34010gfx.c"
+#undef FUNCTION_NAME
+#undef BITS_PER_PIXEL
+
+#undef TRANSPARENCY
+#undef PIXEL_OP_REQUIRES_SOURCE
+#undef PIXEL_OP_TIMING
+#undef PIXEL_OP
 
 /* transparent replace ops */
-#define PIXEL_OP(src, mask, pixel) 		pixel = pixel
-#define PIXEL_OP_REQUIRES_SOURCE 		0
-#define PIXEL_OP_TIMING			 		4
-#define TRANSPARENCY					1
+#define PIXEL_OP(src, mask, pixel) pixel = pixel
+#define PIXEL_OP_REQUIRES_SOURCE 0
+#define PIXEL_OP_TIMING          4
+#define TRANSPARENCY             1
 
-	/* 1bpp cases */
-	#define BITS_PER_PIXEL					1
-	#define FUNCTION_NAME(base)				base##_1_op0_trans
-	#include "34010gfx.c"
-	#undef FUNCTION_NAME
-	#undef BITS_PER_PIXEL
+/* 1bpp cases */
+#define BITS_PER_PIXEL 1
+#define FUNCTION_NAME(base) base ## _1_op0_trans
+#include "34010gfx.c"
+#undef FUNCTION_NAME
+#undef BITS_PER_PIXEL
 
-	/* 2bpp cases */
-	#define BITS_PER_PIXEL					2
-	#define FUNCTION_NAME(base)				base##_2_op0_trans
-	#include "34010gfx.c"
-	#undef FUNCTION_NAME
-	#undef BITS_PER_PIXEL
+/* 2bpp cases */
+#define BITS_PER_PIXEL 2
+#define FUNCTION_NAME(base) base ## _2_op0_trans
+#include "34010gfx.c"
+#undef FUNCTION_NAME
+#undef BITS_PER_PIXEL
 
-	/* 4bpp cases */
-	#define BITS_PER_PIXEL					4
-	#define FUNCTION_NAME(base)				base##_4_op0_trans
-	#include "34010gfx.c"
-	#undef FUNCTION_NAME
-	#undef BITS_PER_PIXEL
+/* 4bpp cases */
+#define BITS_PER_PIXEL 4
+#define FUNCTION_NAME(base) base ## _4_op0_trans
+#include "34010gfx.c"
+#undef FUNCTION_NAME
+#undef BITS_PER_PIXEL
 
-	/* 8bpp cases */
-	#define BITS_PER_PIXEL					8
-	#define FUNCTION_NAME(base)				base##_8_op0_trans
-	#include "34010gfx.c"
-	#undef FUNCTION_NAME
-	#undef BITS_PER_PIXEL
+/* 8bpp cases */
+#define BITS_PER_PIXEL 8
+#define FUNCTION_NAME(base) base ## _8_op0_trans
+#include "34010gfx.c"
+#undef FUNCTION_NAME
+#undef BITS_PER_PIXEL
 
-	/* 16bpp cases */
-	#define BITS_PER_PIXEL					16
-	#define FUNCTION_NAME(base)				base##_16_op0_trans
-	#include "34010gfx.c"
-	#undef FUNCTION_NAME
-	#undef BITS_PER_PIXEL
+/* 16bpp cases */
+#define BITS_PER_PIXEL 16
+#define FUNCTION_NAME(base) base ## _16_op0_trans
+#include "34010gfx.c"
+#undef FUNCTION_NAME
+#undef BITS_PER_PIXEL
 
 #undef TRANSPARENCY
 #undef PIXEL_OP_REQUIRES_SOURCE
 #undef PIXEL_OP_TIMING
 #undef PIXEL_OP
 
+#define PIXEL_OP(src, mask, pixel) pixel = (*pixel_op)(src, mask, pixel)
+#define PIXEL_OP_REQUIRES_SOURCE 1
+#define PIXEL_OP_TIMING          (2 + pixel_op_timing)
+#define TRANSPARENCY             1
 
-#define PIXEL_OP(src, mask, pixel) 		pixel = (*pixel_op)(src, mask, pixel)
-#define PIXEL_OP_REQUIRES_SOURCE 		1
-#define PIXEL_OP_TIMING					(2+pixel_op_timing)
-#define TRANSPARENCY					1
+/* 1bpp cases */
+#define BITS_PER_PIXEL 1
+#define FUNCTION_NAME(base) base ## _1_opx_trans
+#include "34010gfx.c"
+#undef FUNCTION_NAME
+#undef BITS_PER_PIXEL
 
-	/* 1bpp cases */
-	#define BITS_PER_PIXEL					1
-	#define FUNCTION_NAME(base)				base##_1_opx_trans
-	#include "34010gfx.c"
-	#undef FUNCTION_NAME
-	#undef BITS_PER_PIXEL
+/* 2bpp cases */
+#define BITS_PER_PIXEL 2
+#define FUNCTION_NAME(base) base ## _2_opx_trans
+#include "34010gfx.c"
+#undef FUNCTION_NAME
+#undef BITS_PER_PIXEL
 
-	/* 2bpp cases */
-	#define BITS_PER_PIXEL					2
-	#define FUNCTION_NAME(base)				base##_2_opx_trans
-	#include "34010gfx.c"
-	#undef FUNCTION_NAME
-	#undef BITS_PER_PIXEL
+/* 4bpp cases */
+#define BITS_PER_PIXEL 4
+#define FUNCTION_NAME(base) base ## _4_opx_trans
+#include "34010gfx.c"
+#undef FUNCTION_NAME
+#undef BITS_PER_PIXEL
 
-	/* 4bpp cases */
-	#define BITS_PER_PIXEL					4
-	#define FUNCTION_NAME(base)				base##_4_opx_trans
-	#include "34010gfx.c"
-	#undef FUNCTION_NAME
-	#undef BITS_PER_PIXEL
+/* 8bpp cases */
+#define BITS_PER_PIXEL 8
+#define FUNCTION_NAME(base) base ## _8_opx_trans
+#include "34010gfx.c"
+#undef FUNCTION_NAME
+#undef BITS_PER_PIXEL
 
-	/* 8bpp cases */
-	#define BITS_PER_PIXEL					8
-	#define FUNCTION_NAME(base)				base##_8_opx_trans
-	#include "34010gfx.c"
-	#undef FUNCTION_NAME
-	#undef BITS_PER_PIXEL
-
-	/* 16bpp cases */
-	#define BITS_PER_PIXEL					16
-	#define FUNCTION_NAME(base)				base##_16_opx_trans
-	#include "34010gfx.c"
-	#undef FUNCTION_NAME
-	#undef BITS_PER_PIXEL
+/* 16bpp cases */
+#define BITS_PER_PIXEL 16
+#define FUNCTION_NAME(base) base ## _16_opx_trans
+#include "34010gfx.c"
+#undef FUNCTION_NAME
+#undef BITS_PER_PIXEL
 
 #undef TRANSPARENCY
 #undef PIXEL_OP_REQUIRES_SOURCE
@@ -899,9 +875,8 @@ static void (*fill_op_table[])(int) =
 
 static UINT8 pixelsize_lookup[32] =
 {
-	0,0,1,1,2,2,2,2,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4
+	0, 0, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4
 };
-
 
 static void pixblt_b_l(void)
 {
@@ -1015,35 +990,29 @@ static void fill_xy(void)
 	(*fill_op_table[ix])(0);
 }
 
-
 #else
-
 
 #undef PIXELS_PER_WORD
 #undef PIXEL_MASK
 
 #define PIXELS_PER_WORD (16 / BITS_PER_PIXEL)
-#define PIXEL_MASK ((1 << BITS_PER_PIXEL) - 1)
+#define PIXEL_MASK      ((1 << BITS_PER_PIXEL) - 1)
 
 static void FUNCTION_NAME(pixblt)(int src_is_linear, int dst_is_linear)
 {
 	/* if this is the first time through, perform the operation */
-	if (!P_FLAG)
-	{
+	if (!P_FLAG) {
 		int dx, dy, x, y, words, yreverse;
-		void (*word_write)(offs_t address,UINT16 data);
+		void (*word_write)(offs_t address, UINT16 data);
 		UINT16 (*word_read)(offs_t address);
 		UINT32 saddr, daddr;
 		XY dstxy = { 0 };
 
 		/* determine read/write functions */
-		if (IOREG(REG_DPYCTL) & 0x0800)
-		{
+		if (IOREG(REG_DPYCTL) & 0x0800) {
 			word_write = shiftreg_w;
 			word_read = shiftreg_r;
-		}
-		else
-		{
+		} else {
 			word_write = program_write_word_16le;
 			word_read = program_read_word_16le;
 		}
@@ -1058,13 +1027,11 @@ static void FUNCTION_NAME(pixblt)(int src_is_linear, int dst_is_linear)
 
 		/* apply the window for non-linear destinations */
 		state.gfxcycles = 7 + (src_is_linear ? 0 : 2);
-		if (!dst_is_linear)
-		{
+		if (!dst_is_linear) {
 			dstxy = DADDR_XY;
 			state.gfxcycles += 2 + (!src_is_linear) + apply_window("PIXBLT", BITS_PER_PIXEL, &saddr, &dstxy, &dx, &dy);
 			daddr = DXYTOL(dstxy);
-		}
-		else
+		} else
 			daddr = DADDR;
 		daddr &= ~(BITS_PER_PIXEL - 1);
 		LOGGFX(("  saddr=%08X daddr=%08X sptch=%08X dptch=%08X\n", saddr, daddr, SPTCH, DPTCH));
@@ -1074,8 +1041,7 @@ static void FUNCTION_NAME(pixblt)(int src_is_linear, int dst_is_linear)
 			return;
 
 		/* window mode 1: just return and interrupt if we are within the window */
-		if (state.window_checking == 1 && !dst_is_linear)
-		{
+		if (state.window_checking == 1 && !dst_is_linear) {
 			CLR_V;
 			DADDR_XY = dstxy;
 			DYDX_X = dx;
@@ -1088,8 +1054,7 @@ static void FUNCTION_NAME(pixblt)(int src_is_linear, int dst_is_linear)
 		/* handle flipping the addresses */
 		yreverse = (IOREG(REG_CONTROL) >> 9) & 1;
 		if (!src_is_linear || !dst_is_linear)
-			if (yreverse)
-			{
+			if (yreverse) {
 				saddr += (dy - 1) * SPTCH;
 				daddr += (dy - 1) * DPTCH;
 			}
@@ -1097,8 +1062,7 @@ static void FUNCTION_NAME(pixblt)(int src_is_linear, int dst_is_linear)
 		P_FLAG = 1;
 
 		/* loop over rows */
-		for (y = 0; y < dy; y++)
-		{
+		for (y = 0; y < dy; y++) {
 			int left_partials, right_partials, full_words, bitshift, bitshift_alt;
 			UINT16 srcword, srcmask, dstword, dstmask, pixel;
 			UINT32 swordaddr, dwordaddr;
@@ -1128,18 +1092,15 @@ static void FUNCTION_NAME(pixblt)(int src_is_linear, int dst_is_linear)
 			srcmask = PIXEL_MASK << (saddr & 15);
 
 			/* handle the left partial word */
-			if (left_partials != 0)
-			{
+			if (left_partials != 0) {
 				/* fetch the destination word */
 				dstword = (*word_read)(dwordaddr << 1);
 				dstmask = PIXEL_MASK << (daddr & 15);
 
 				/* loop over partials */
-				for (x = 0; x < left_partials; x++)
-				{
+				for (x = 0; x < left_partials; x++) {
 					/* fetch another word if necessary */
-					if (srcmask == 0)
-					{
+					if (srcmask == 0) {
 						srcword = (*word_read)(swordaddr++ << 1);
 						srcmask = PIXEL_MASK;
 					}
@@ -1166,8 +1127,7 @@ static void FUNCTION_NAME(pixblt)(int src_is_linear, int dst_is_linear)
 			}
 
 			/* loop over full words */
-			for (words = 0; words < full_words; words++)
-			{
+			for (words = 0; words < full_words; words++) {
 				/* fetch the destination word (if necessary) */
 				if (PIXEL_OP_REQUIRES_SOURCE || TRANSPARENCY)
 					dstword = (*word_read)(dwordaddr << 1);
@@ -1176,11 +1136,9 @@ static void FUNCTION_NAME(pixblt)(int src_is_linear, int dst_is_linear)
 				dstmask = PIXEL_MASK;
 
 				/* loop over partials */
-				for (x = 0; x < PIXELS_PER_WORD; x++)
-				{
+				for (x = 0; x < PIXELS_PER_WORD; x++) {
 					/* fetch another word if necessary */
-					if (srcmask == 0)
-					{
+					if (srcmask == 0) {
 						srcword = (*word_read)(swordaddr++ << 1);
 						srcmask = PIXEL_MASK;
 					}
@@ -1207,19 +1165,16 @@ static void FUNCTION_NAME(pixblt)(int src_is_linear, int dst_is_linear)
 			}
 
 			/* handle the right partial word */
-			if (right_partials != 0)
-			{
+			if (right_partials != 0) {
 				/* fetch the destination word */
 				dstword = (*word_read)(dwordaddr << 1);
 				dstmask = PIXEL_MASK;
 
 				/* loop over partials */
-				for (x = 0; x < right_partials; x++)
-				{
+				for (x = 0; x < right_partials; x++) {
 					/* fetch another word if necessary */
-					if (srcmask == 0)
-					{
-		LOGGFX(("  right fetch @ %08x\n", swordaddr));
+					if (srcmask == 0) {
+						LOGGFX(("  right fetch @ %08x\n", swordaddr));
 						srcword = (*word_read)(swordaddr++ << 1);
 						srcmask = PIXEL_MASK;
 					}
@@ -1246,13 +1201,10 @@ static void FUNCTION_NAME(pixblt)(int src_is_linear, int dst_is_linear)
 			}
 
 			/* update for next row */
-			if (!yreverse)
-			{
+			if (!yreverse) {
 				saddr += SPTCH;
 				daddr += DPTCH;
-			}
-			else
-			{
+			} else {
 				saddr -= SPTCH;
 				daddr -= DPTCH;
 			}
@@ -1261,14 +1213,11 @@ static void FUNCTION_NAME(pixblt)(int src_is_linear, int dst_is_linear)
 	}
 
 	/* eat cycles */
-	if (state.gfxcycles > tms34010_ICount)
-	{
+	if (state.gfxcycles > tms34010_ICount) {
 		state.gfxcycles -= tms34010_ICount;
 		tms34010_ICount = 0;
 		PC -= 0x10;
-	}
-	else
-	{
+	} else {
 		tms34010_ICount -= state.gfxcycles;
 		P_FLAG = 0;
 		if (src_is_linear && dst_is_linear)
@@ -1287,22 +1236,18 @@ static void FUNCTION_NAME(pixblt)(int src_is_linear, int dst_is_linear)
 static void FUNCTION_NAME(pixblt_r)(int src_is_linear, int dst_is_linear)
 {
 	/* if this is the first time through, perform the operation */
-	if (!P_FLAG)
-	{
+	if (!P_FLAG) {
 		int dx, dy, x, y, words, yreverse;
-		void (*word_write)(offs_t address,UINT16 data);
+		void (*word_write)(offs_t address, UINT16 data);
 		UINT16 (*word_read)(offs_t address);
 		UINT32 saddr, daddr;
 		XY dstxy = { 0 };
 
 		/* determine read/write functions */
-		if (IOREG(REG_DPYCTL) & 0x0800)
-		{
+		if (IOREG(REG_DPYCTL) & 0x0800) {
 			word_write = shiftreg_w;
 			word_read = shiftreg_r;
-		}
-		else
-		{
+		} else {
 			word_write = program_write_word_16le;
 			word_read = program_read_word_16le;
 		}
@@ -1317,13 +1262,11 @@ static void FUNCTION_NAME(pixblt_r)(int src_is_linear, int dst_is_linear)
 
 		/* apply the window for non-linear destinations */
 		state.gfxcycles = 7 + (src_is_linear ? 0 : 2);
-		if (!dst_is_linear)
-		{
+		if (!dst_is_linear) {
 			dstxy = DADDR_XY;
 			state.gfxcycles += 2 + (!src_is_linear) + apply_window("PIXBLT R", BITS_PER_PIXEL, &saddr, &dstxy, &dx, &dy);
 			daddr = DXYTOL(dstxy);
-		}
-		else
+		} else
 			daddr = DADDR;
 		daddr &= ~(BITS_PER_PIXEL - 1);
 		LOGGFX(("  saddr=%08X daddr=%08X sptch=%08X dptch=%08X\n", saddr, daddr, SPTCH, DPTCH));
@@ -1333,8 +1276,7 @@ static void FUNCTION_NAME(pixblt_r)(int src_is_linear, int dst_is_linear)
 			return;
 
 		/* window mode 1: just return and interrupt if we are within the window */
-		if (state.window_checking == 1 && !dst_is_linear)
-		{
+		if (state.window_checking == 1 && !dst_is_linear) {
 			CLR_V;
 			DADDR_XY = dstxy;
 			DYDX_X = dx;
@@ -1346,12 +1288,10 @@ static void FUNCTION_NAME(pixblt_r)(int src_is_linear, int dst_is_linear)
 
 		/* handle flipping the addresses */
 		yreverse = (IOREG(REG_CONTROL) >> 9) & 1;
-		if (!src_is_linear || !dst_is_linear)
-		{
+		if (!src_is_linear || !dst_is_linear) {
 			saddr += dx * BITS_PER_PIXEL;
 			daddr += dx * BITS_PER_PIXEL;
-			if (yreverse)
-			{
+			if (yreverse) {
 				saddr += (dy - 1) * SPTCH;
 				daddr += (dy - 1) * DPTCH;
 			}
@@ -1360,8 +1300,7 @@ static void FUNCTION_NAME(pixblt_r)(int src_is_linear, int dst_is_linear)
 		P_FLAG = 1;
 
 		/* loop over rows */
-		for (y = 0; y < dy; y++)
-		{
+		for (y = 0; y < dy; y++) {
 			int left_partials, right_partials, full_words, bitshift, bitshift_alt;
 			UINT16 srcword, srcmask, dstword, dstmask, pixel;
 			UINT32 swordaddr, dwordaddr;
@@ -1391,18 +1330,15 @@ static void FUNCTION_NAME(pixblt_r)(int src_is_linear, int dst_is_linear)
 			srcmask = PIXEL_MASK << ((saddr - BITS_PER_PIXEL) & 15);
 
 			/* handle the right partial word */
-			if (right_partials != 0)
-			{
+			if (right_partials != 0) {
 				/* fetch the destination word */
 				dstword = (*word_read)(--dwordaddr << 1);
 				dstmask = PIXEL_MASK << ((daddr - BITS_PER_PIXEL) & 15);
 
 				/* loop over partials */
-				for (x = 0; x < right_partials; x++)
-				{
+				for (x = 0; x < right_partials; x++) {
 					/* fetch source pixel if necessary */
-					if (srcmask == 0)
-					{
+					if (srcmask == 0) {
 						srcword = (*word_read)(--swordaddr << 1);
 						srcmask = PIXEL_MASK << (16 - BITS_PER_PIXEL);
 					}
@@ -1429,8 +1365,7 @@ static void FUNCTION_NAME(pixblt_r)(int src_is_linear, int dst_is_linear)
 			}
 
 			/* loop over full words */
-			for (words = 0; words < full_words; words++)
-			{
+			for (words = 0; words < full_words; words++) {
 				/* fetch the destination word (if necessary) */
 				dwordaddr--;
 				if (PIXEL_OP_REQUIRES_SOURCE || TRANSPARENCY)
@@ -1440,11 +1375,9 @@ static void FUNCTION_NAME(pixblt_r)(int src_is_linear, int dst_is_linear)
 				dstmask = PIXEL_MASK << (16 - BITS_PER_PIXEL);
 
 				/* loop over partials */
-				for (x = 0; x < PIXELS_PER_WORD; x++)
-				{
+				for (x = 0; x < PIXELS_PER_WORD; x++) {
 					/* fetch source pixel if necessary */
-					if (srcmask == 0)
-					{
+					if (srcmask == 0) {
 						srcword = (*word_read)(--swordaddr << 1);
 						srcmask = PIXEL_MASK << (16 - BITS_PER_PIXEL);
 					}
@@ -1471,18 +1404,15 @@ static void FUNCTION_NAME(pixblt_r)(int src_is_linear, int dst_is_linear)
 			}
 
 			/* handle the left partial word */
-			if (left_partials != 0)
-			{
+			if (left_partials != 0) {
 				/* fetch the destination word */
 				dstword = (*word_read)(--dwordaddr << 1);
 				dstmask = PIXEL_MASK << (16 - BITS_PER_PIXEL);
 
 				/* loop over partials */
-				for (x = 0; x < left_partials; x++)
-				{
+				for (x = 0; x < left_partials; x++) {
 					/* fetch the source pixel if necessary */
-					if (srcmask == 0)
-					{
+					if (srcmask == 0) {
 						srcword = (*word_read)(--swordaddr << 1);
 						srcmask = PIXEL_MASK << (16 - BITS_PER_PIXEL);
 					}
@@ -1509,13 +1439,10 @@ static void FUNCTION_NAME(pixblt_r)(int src_is_linear, int dst_is_linear)
 			}
 
 			/* update for next row */
-			if (!yreverse)
-			{
+			if (!yreverse) {
 				saddr += SPTCH;
 				daddr += DPTCH;
-			}
-			else
-			{
+			} else {
 				saddr -= SPTCH;
 				daddr -= DPTCH;
 			}
@@ -1524,14 +1451,11 @@ static void FUNCTION_NAME(pixblt_r)(int src_is_linear, int dst_is_linear)
 	}
 
 	/* eat cycles */
-	if (state.gfxcycles > tms34010_ICount)
-	{
+	if (state.gfxcycles > tms34010_ICount) {
 		state.gfxcycles -= tms34010_ICount;
 		tms34010_ICount = 0;
 		PC -= 0x10;
-	}
-	else
-	{
+	} else {
 		tms34010_ICount -= state.gfxcycles;
 		P_FLAG = 0;
 		if (src_is_linear && dst_is_linear)
@@ -1550,22 +1474,18 @@ static void FUNCTION_NAME(pixblt_r)(int src_is_linear, int dst_is_linear)
 static void FUNCTION_NAME(pixblt_b)(int dst_is_linear)
 {
 	/* if this is the first time through, perform the operation */
-	if (!P_FLAG)
-	{
+	if (!P_FLAG) {
 		int dx, dy, x, y, words, left_partials, right_partials, full_words;
-		void (*word_write)(offs_t address,UINT16 data);
+		void (*word_write)(offs_t address, UINT16 data);
 		UINT16 (*word_read)(offs_t address);
 		UINT32 saddr, daddr;
 		XY dstxy = { 0 };
 
 		/* determine read/write functions */
-		if (IOREG(REG_DPYCTL) & 0x0800)
-		{
+		if (IOREG(REG_DPYCTL) & 0x0800) {
 			word_write = shiftreg_w;
 			word_read = shiftreg_r;
-		}
-		else
-		{
+		} else {
 			word_write = program_write_word_16le;
 			word_read = program_read_word_16le;
 		}
@@ -1579,13 +1499,11 @@ static void FUNCTION_NAME(pixblt_b)(int dst_is_linear)
 
 		/* apply the window for non-linear destinations */
 		state.gfxcycles = 4;
-		if (!dst_is_linear)
-		{
+		if (!dst_is_linear) {
 			dstxy = DADDR_XY;
 			state.gfxcycles += 2 + apply_window("PIXBLT B", 1, &saddr, &dstxy, &dx, &dy);
 			daddr = DXYTOL(dstxy);
-		}
-		else
+		} else
 			daddr = DADDR;
 		daddr &= ~(BITS_PER_PIXEL - 1);
 		LOGGFX(("  saddr=%08X daddr=%08X sptch=%08X dptch=%08X\n", saddr, daddr, SPTCH, DPTCH));
@@ -1595,8 +1513,7 @@ static void FUNCTION_NAME(pixblt_b)(int dst_is_linear)
 			return;
 
 		/* window mode 1: just return and interrupt if we are within the window */
-		if (state.window_checking == 1 && !dst_is_linear)
-		{
+		if (state.window_checking == 1 && !dst_is_linear) {
 			CLR_V;
 			DADDR_XY = dstxy;
 			DYDX_X = dx;
@@ -1620,8 +1537,7 @@ static void FUNCTION_NAME(pixblt_b)(int dst_is_linear)
 		P_FLAG = 1;
 
 		/* loop over rows */
-		for (y = 0; y < dy; y++)
-		{
+		for (y = 0; y < dy; y++) {
 			UINT16 srcword, srcmask, dstword, dstmask, pixel;
 			UINT32 swordaddr, dwordaddr;
 
@@ -1634,15 +1550,13 @@ static void FUNCTION_NAME(pixblt_b)(int dst_is_linear)
 			srcmask = 1 << (saddr & 15);
 
 			/* handle the left partial word */
-			if (left_partials != 0)
-			{
+			if (left_partials != 0) {
 				/* fetch the destination word */
 				dstword = (*word_read)(dwordaddr << 1);
 				dstmask = PIXEL_MASK << (daddr & 15);
 
 				/* loop over partials */
-				for (x = 0; x < left_partials; x++)
-				{
+				for (x = 0; x < left_partials; x++) {
 					/* process the pixel */
 					pixel = (srcword & srcmask) ? COLOR1 : COLOR0;
 					pixel &= dstmask;
@@ -1652,8 +1566,7 @@ static void FUNCTION_NAME(pixblt_b)(int dst_is_linear)
 
 					/* update the source */
 					srcmask <<= 1;
-					if (srcmask == 0)
-					{
+					if (srcmask == 0) {
 						srcword = (*word_read)(swordaddr++ << 1);
 						srcmask = 0x0001;
 					}
@@ -1667,8 +1580,7 @@ static void FUNCTION_NAME(pixblt_b)(int dst_is_linear)
 			}
 
 			/* loop over full words */
-			for (words = 0; words < full_words; words++)
-			{
+			for (words = 0; words < full_words; words++) {
 				/* fetch the destination word (if necessary) */
 				if (PIXEL_OP_REQUIRES_SOURCE || TRANSPARENCY)
 					dstword = (*word_read)(dwordaddr << 1);
@@ -1677,8 +1589,7 @@ static void FUNCTION_NAME(pixblt_b)(int dst_is_linear)
 				dstmask = PIXEL_MASK;
 
 				/* loop over partials */
-				for (x = 0; x < PIXELS_PER_WORD; x++)
-				{
+				for (x = 0; x < PIXELS_PER_WORD; x++) {
 					/* process the pixel */
 					pixel = (srcword & srcmask) ? COLOR1 : COLOR0;
 					pixel &= dstmask;
@@ -1688,8 +1599,7 @@ static void FUNCTION_NAME(pixblt_b)(int dst_is_linear)
 
 					/* update the source */
 					srcmask <<= 1;
-					if (srcmask == 0)
-					{
+					if (srcmask == 0) {
 						srcword = (*word_read)(swordaddr++ << 1);
 						srcmask = 0x0001;
 					}
@@ -1703,15 +1613,13 @@ static void FUNCTION_NAME(pixblt_b)(int dst_is_linear)
 			}
 
 			/* handle the right partial word */
-			if (right_partials != 0)
-			{
+			if (right_partials != 0) {
 				/* fetch the destination word */
 				dstword = (*word_read)(dwordaddr << 1);
 				dstmask = PIXEL_MASK;
 
 				/* loop over partials */
-				for (x = 0; x < right_partials; x++)
-				{
+				for (x = 0; x < right_partials; x++) {
 					/* process the pixel */
 					pixel = (srcword & srcmask) ? COLOR1 : COLOR0;
 					pixel &= dstmask;
@@ -1721,8 +1629,7 @@ static void FUNCTION_NAME(pixblt_b)(int dst_is_linear)
 
 					/* update the source */
 					srcmask <<= 1;
-					if (srcmask == 0)
-					{
+					if (srcmask == 0) {
 						srcword = (*word_read)(swordaddr++ << 1);
 						srcmask = 0x0001;
 					}
@@ -1743,14 +1650,11 @@ static void FUNCTION_NAME(pixblt_b)(int dst_is_linear)
 	}
 
 	/* eat cycles */
-	if (state.gfxcycles > tms34010_ICount)
-	{
+	if (state.gfxcycles > tms34010_ICount) {
 		state.gfxcycles -= tms34010_ICount;
 		tms34010_ICount = 0;
 		PC -= 0x10;
-	}
-	else
-	{
+	} else {
 		tms34010_ICount -= state.gfxcycles;
 		P_FLAG = 0;
 		SADDR += DYDX_Y * SPTCH;
@@ -1764,22 +1668,18 @@ static void FUNCTION_NAME(pixblt_b)(int dst_is_linear)
 static void FUNCTION_NAME(fill)(int dst_is_linear)
 {
 	/* if this is the first time through, perform the operation */
-	if (!P_FLAG)
-	{
+	if (!P_FLAG) {
 		int dx, dy, x, y, words, left_partials, right_partials, full_words;
-		void (*word_write)(offs_t address,UINT16 data);
+		void (*word_write)(offs_t address, UINT16 data);
 		UINT16 (*word_read)(offs_t address);
 		UINT32 daddr;
 		XY dstxy = { 0 };
 
 		/* determine read/write functions */
-		if (IOREG(REG_DPYCTL) & 0x0800)
-		{
+		if (IOREG(REG_DPYCTL) & 0x0800) {
 			word_write = shiftreg_w;
 			word_read = dummy_shiftreg_r;
-		}
-		else
-		{
+		} else {
 			word_write = program_write_word_16le;
 			word_read = program_read_word_16le;
 		}
@@ -1790,13 +1690,11 @@ static void FUNCTION_NAME(fill)(int dst_is_linear)
 
 		/* apply the window for non-linear destinations */
 		state.gfxcycles = 4;
-		if (!dst_is_linear)
-		{
+		if (!dst_is_linear) {
 			dstxy = DADDR_XY;
 			state.gfxcycles += 2 + apply_window("FILL", 0, NULL, &dstxy, &dx, &dy);
 			daddr = DXYTOL(dstxy);
-		}
-		else
+		} else
 			daddr = DADDR;
 		daddr &= ~(BITS_PER_PIXEL - 1);
 		LOGGFX(("  daddr=%08X\n", daddr));
@@ -1806,8 +1704,7 @@ static void FUNCTION_NAME(fill)(int dst_is_linear)
 			return;
 
 		/* window mode 1: just return and interrupt if we are within the window */
-		if (state.window_checking == 1 && !dst_is_linear)
-		{
+		if (state.window_checking == 1 && !dst_is_linear) {
 			CLR_V;
 			DADDR_XY = dstxy;
 			DYDX_X = dx;
@@ -1831,8 +1728,7 @@ static void FUNCTION_NAME(fill)(int dst_is_linear)
 		P_FLAG = 1;
 
 		/* loop over rows */
-		for (y = 0; y < dy; y++)
-		{
+		for (y = 0; y < dy; y++) {
 			UINT16 dstword, dstmask, pixel;
 			UINT32 dwordaddr;
 
@@ -1843,15 +1739,13 @@ static void FUNCTION_NAME(fill)(int dst_is_linear)
 			state.gfxcycles += compute_fill_cycles(left_partials, right_partials, full_words, PIXEL_OP_TIMING);
 
 			/* handle the left partial word */
-			if (left_partials != 0)
-			{
+			if (left_partials != 0) {
 				/* fetch the destination word */
 				dstword = (*word_read)(dwordaddr << 1);
 				dstmask = PIXEL_MASK << (daddr & 15);
 
 				/* loop over partials */
-				for (x = 0; x < left_partials; x++)
-				{
+				for (x = 0; x < left_partials; x++) {
 					/* process the pixel */
 					pixel = COLOR1 & dstmask;
 					PIXEL_OP(dstword, dstmask, pixel);
@@ -1867,8 +1761,7 @@ static void FUNCTION_NAME(fill)(int dst_is_linear)
 			}
 
 			/* loop over full words */
-			for (words = 0; words < full_words; words++)
-			{
+			for (words = 0; words < full_words; words++) {
 				/* fetch the destination word (if necessary) */
 				if (PIXEL_OP_REQUIRES_SOURCE || TRANSPARENCY)
 					dstword = (*word_read)(dwordaddr << 1);
@@ -1877,8 +1770,7 @@ static void FUNCTION_NAME(fill)(int dst_is_linear)
 				dstmask = PIXEL_MASK;
 
 				/* loop over partials */
-				for (x = 0; x < PIXELS_PER_WORD; x++)
-				{
+				for (x = 0; x < PIXELS_PER_WORD; x++) {
 					/* process the pixel */
 					pixel = COLOR1 & dstmask;
 					PIXEL_OP(dstword, dstmask, pixel);
@@ -1894,15 +1786,13 @@ static void FUNCTION_NAME(fill)(int dst_is_linear)
 			}
 
 			/* handle the right partial word */
-			if (right_partials != 0)
-			{
+			if (right_partials != 0) {
 				/* fetch the destination word */
 				dstword = (*word_read)(dwordaddr << 1);
 				dstmask = PIXEL_MASK;
 
 				/* loop over partials */
-				for (x = 0; x < right_partials; x++)
-				{
+				for (x = 0; x < right_partials; x++) {
 					/* process the pixel */
 					pixel = COLOR1 & dstmask;
 					PIXEL_OP(dstword, dstmask, pixel);
@@ -1925,14 +1815,11 @@ static void FUNCTION_NAME(fill)(int dst_is_linear)
 	}
 
 	/* eat cycles */
-	if (state.gfxcycles > tms34010_ICount)
-	{
+	if (state.gfxcycles > tms34010_ICount) {
 		state.gfxcycles -= tms34010_ICount;
 		tms34010_ICount = 0;
 		PC -= 0x10;
-	}
-	else
-	{
+	} else {
 		tms34010_ICount -= state.gfxcycles;
 		P_FLAG = 0;
 		if (dst_is_linear)

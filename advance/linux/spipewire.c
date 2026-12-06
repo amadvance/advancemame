@@ -63,21 +63,21 @@
 #define PIPEWIRE_TIMEOUT 2
 
 struct soundb_pipewire_context {
-	struct pw_thread_loop* loop; /**< Thread running the PipeWire callbacks. */
-	struct pw_stream* stream; /**< Playback stream. */
+	struct pw_thread_loop* loop;      /**< Thread running the PipeWire callbacks. */
+	struct pw_stream* stream;         /**< Playback stream. */
 	struct spa_io_position* position; /**< Position of the graph, it contains the current quantum. */
-	unsigned channel; /**< Number of channels (1 or 2). */
-	unsigned rate; /**< Playing rate in Hz. */
-	unsigned stride; /**< Size of a frame (all channels) in bytes. */
-	unsigned period; /**< Requested quantum in frames. */
-	struct spa_ringbuffer ring; /**< Ring buffer state. */
-	unsigned char* ring_map; /**< Ring buffer data. */
-	uint32_t ring_size; /**< Ring buffer size in bytes, a power of 2. */
-	int volume; /**< Volume adjustement. PIPEWIRE_VOLUME_BASE == full volume. */
-	adv_bool format_flag; /**< Format negotiated. */
-	adv_bool error_flag; /**< Stream in error state. */
-	adv_bool started_flag; /**< Stream started, accessed by the realtime thread. */
-	adv_bool underflow_flag; /**< Underflow detected, accessed by the realtime thread. */
+	unsigned channel;                 /**< Number of channels (1 or 2). */
+	unsigned rate;                    /**< Playing rate in Hz. */
+	unsigned stride;                  /**< Size of a frame (all channels) in bytes. */
+	unsigned period;                  /**< Requested quantum in frames. */
+	struct spa_ringbuffer ring;       /**< Ring buffer state. */
+	unsigned char* ring_map;          /**< Ring buffer data. */
+	uint32_t ring_size;               /**< Ring buffer size in bytes, a power of 2. */
+	int volume;                       /**< Volume adjustement. PIPEWIRE_VOLUME_BASE == full volume. */
+	adv_bool format_flag;             /**< Format negotiated. */
+	adv_bool error_flag;              /**< Stream in error state. */
+	adv_bool started_flag;            /**< Stream started, accessed by the realtime thread. */
+	adv_bool underflow_flag;          /**< Underflow detected, accessed by the realtime thread. */
 };
 
 static struct soundb_pipewire_context pipewire_state;

@@ -8,8 +8,7 @@
 #define __PROFILER_H__
 
 /* profiling */
-enum
-{
+enum {
 	PROFILER_END = -1,
 	PROFILER_CPU1 = 0,
 	PROFILER_CPU2,
@@ -32,11 +31,11 @@ enum
 	PROFILER_SOUND,
 	PROFILER_MIXER,
 	PROFILER_TIMER_CALLBACK,
-	PROFILER_HISCORE,	/* high score load can slow things down if incorrectly written */
-	PROFILER_INPUT,		/* input.c and inptport.c */
-	PROFILER_MOVIE_REC,	/* movie recording */
-	PROFILER_LOGERROR,	/* logerror */
-	PROFILER_EXTRA,		/* everything else */
+	PROFILER_HISCORE,   /* high score load can slow things down if incorrectly written */
+	PROFILER_INPUT,     /* input.c and inptport.c */
+	PROFILER_MOVIE_REC, /* movie recording */
+	PROFILER_LOGERROR,  /* logerror */
+	PROFILER_EXTRA,     /* everything else */
 
 	/* the USER types are available to driver writers to profile */
 	/* custom sections of the code */
@@ -49,7 +48,6 @@ enum
 	PROFILER_IDLE,
 	PROFILER_TOTAL
 };
-
 
 /*
  * To start profiling a certain section, e.g. video:
@@ -67,7 +65,7 @@ void profiler_mark(int type);
 /* functions called by usrintf.c */
 void profiler_start(void);
 void profiler_stop(void);
-const char *profiler_get_text(void);
+const char* profiler_get_text(void);
 #else
 #define profiler_mark(type)
 
@@ -76,5 +74,5 @@ const char *profiler_get_text(void);
 #define profiler_get_text() ""
 #endif
 
+#endif  /* __PROFILER_H__ */
 
-#endif	/* __PROFILER_H__ */

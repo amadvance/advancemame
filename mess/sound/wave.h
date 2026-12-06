@@ -5,8 +5,5 @@
 
 #include "messdrv.h"
 
-
-
 #endif /* WAVE_H */
-
 

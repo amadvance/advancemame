@@ -11,11 +11,11 @@
  */
 INLINE void acall(void)
 {
-	UINT8 op = ROP(PC-1);					/* Grab the opcode for ACALL */
-	UINT8 addr = ROP_ARG(PC++);				/* Grab code address byte */
-	PUSH_PC									/* Save PC to the stack */
+	UINT8 op = ROP(PC - 1);     /* Grab the opcode for ACALL */
+	UINT8 addr = ROP_ARG(PC++); /* Grab code address byte */
+	PUSH_PC                     /* Save PC to the stack */
 	/* Thanks Gerrit for help with this! :) */
-	PC = (PC & 0xf800) | ((op & 0xe0) << 3) | addr;
+		PC = (PC & 0xf800) | ((op & 0xe0) << 3) | addr;
 }
 
 /**
@@ -23,10 +23,10 @@ INLINE void acall(void)
  */
 INLINE void add_a_byte(void)
 {
-	UINT8 data = ROP_ARG(PC++);				/* Grab data */
-	UINT8 result = R_ACC + data;			/* Add data to accumulator */
-	DO_ADD_FLAGS(R_ACC,data,0)				/* Set Flags */
-	SFR_W(ACC,result);						/* Store 8 bit result of addtion in ACC */
+	UINT8 data = ROP_ARG(PC++);  /* Grab data */
+	UINT8 result = R_ACC + data; /* Add data to accumulator */
+	DO_ADD_FLAGS(R_ACC, data, 0) /* Set Flags */
+	SFR_W(ACC, result);          /* Store 8 bit result of addtion in ACC */
 }
 
 /**
@@ -34,11 +34,11 @@ INLINE void add_a_byte(void)
  */
 INLINE void add_a_mem(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab data address */
-	UINT8 data = IRAM_R(addr);				/* Grab data from data address */
-	UINT8 result = R_ACC + data;			/* Add data to accumulator */
-	DO_ADD_FLAGS(R_ACC,data,0);				/* Set Flags */
-	SFR_W(ACC,result);						/* Store 8 bit result of addtion in ACC */
+	UINT8 addr = ROP_ARG(PC++);   /* Grab data address */
+	UINT8 data = IRAM_R(addr);    /* Grab data from data address */
+	UINT8 result = R_ACC + data;  /* Add data to accumulator */
+	DO_ADD_FLAGS(R_ACC, data, 0); /* Set Flags */
+	SFR_W(ACC, result);           /* Store 8 bit result of addtion in ACC */
 }
 
 /**
@@ -46,10 +46,10 @@ INLINE void add_a_mem(void)
  */
 INLINE void add_a_ir(int r)
 {
-	UINT8 data = IRAM_IR(R_R(r));			/* Grab data from memory pointed to by R0 or R1 */
-	UINT8 result = R_ACC + data;			/* Add data to accumulator */
-	DO_ADD_FLAGS(R_ACC,data,0);				/* Set Flags */
-	SFR_W(ACC,result);						/* Store 8 bit result of addtion in ACC */
+	UINT8 data = IRAM_IR(R_R(r)); /* Grab data from memory pointed to by R0 or R1 */
+	UINT8 result = R_ACC + data;  /* Add data to accumulator */
+	DO_ADD_FLAGS(R_ACC, data, 0); /* Set Flags */
+	SFR_W(ACC, result);           /* Store 8 bit result of addtion in ACC */
 }
 
 /**
@@ -57,10 +57,10 @@ INLINE void add_a_ir(int r)
  */
 INLINE void add_a_r(int r)
 {
-	UINT8 data = R_R(r);					/* Grab data from R0 - R7 */
-	UINT8 result = R_ACC + data;			/* Add data to accumulator */
-	DO_ADD_FLAGS(R_ACC,data,0);				/* Set Flags */
-	SFR_W(ACC,result);						/* Store 8 bit result of addtion in ACC */
+	UINT8 data = R_R(r);          /* Grab data from R0 - R7 */
+	UINT8 result = R_ACC + data;  /* Add data to accumulator */
+	DO_ADD_FLAGS(R_ACC, data, 0); /* Set Flags */
+	SFR_W(ACC, result);           /* Store 8 bit result of addtion in ACC */
 }
 
 /**
@@ -68,10 +68,10 @@ INLINE void add_a_r(int r)
  */
 INLINE void addc_a_byte(void)
 {
-	UINT8 data = ROP_ARG(PC++);				/* Grab data */
-	UINT8 result = R_ACC + data + GET_CY;	/* Add data + carry flag to accumulator */
-	DO_ADD_FLAGS(R_ACC,data,GET_CY);		/* Set Flags */
-	SFR_W(ACC,result);						/* Store 8 bit result of addtion in ACC */
+	UINT8 data = ROP_ARG(PC++);           /* Grab data */
+	UINT8 result = R_ACC + data + GET_CY; /* Add data + carry flag to accumulator */
+	DO_ADD_FLAGS(R_ACC, data, GET_CY);    /* Set Flags */
+	SFR_W(ACC, result);                   /* Store 8 bit result of addtion in ACC */
 }
 
 /**
@@ -79,11 +79,11 @@ INLINE void addc_a_byte(void)
  */
 INLINE void addc_a_mem(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab data address */
-	UINT8 data = IRAM_R(addr);				/* Grab data from data address */
-	UINT8 result = R_ACC + data + GET_CY;	/* Add data + carry flag to accumulator */
-	DO_ADD_FLAGS(R_ACC,data,GET_CY);		/* Set Flags */
-	SFR_W(ACC,result);						/* Store 8 bit result of addtion in ACC */
+	UINT8 addr = ROP_ARG(PC++);           /* Grab data address */
+	UINT8 data = IRAM_R(addr);            /* Grab data from data address */
+	UINT8 result = R_ACC + data + GET_CY; /* Add data + carry flag to accumulator */
+	DO_ADD_FLAGS(R_ACC, data, GET_CY);    /* Set Flags */
+	SFR_W(ACC, result);                   /* Store 8 bit result of addtion in ACC */
 }
 
 /**
@@ -91,10 +91,10 @@ INLINE void addc_a_mem(void)
  */
 INLINE void addc_a_ir(int r)
 {
-	UINT8 data = IRAM_IR(R_R(r));			/* Grab data from memory pointed to by R0 or R1 */
-	UINT8 result = R_ACC + data + GET_CY;	/* Add data + carry flag to accumulator */
-	DO_ADD_FLAGS(R_ACC,data,GET_CY);		/* Set Flags */
-	SFR_W(ACC,result);						/* Store 8 bit result of addtion in ACC */
+	UINT8 data = IRAM_IR(R_R(r));         /* Grab data from memory pointed to by R0 or R1 */
+	UINT8 result = R_ACC + data + GET_CY; /* Add data + carry flag to accumulator */
+	DO_ADD_FLAGS(R_ACC, data, GET_CY);    /* Set Flags */
+	SFR_W(ACC, result);                   /* Store 8 bit result of addtion in ACC */
 }
 
 /**
@@ -102,10 +102,10 @@ INLINE void addc_a_ir(int r)
  */
 INLINE void addc_a_r(int r)
 {
-	UINT8 data = R_R(r);					/* Grab data from R0 - R7 */
-	UINT8 result = R_ACC + data + GET_CY;	/* Add data + carry flag to accumulator */
-	DO_ADD_FLAGS(R_ACC,data,GET_CY);		/* Set Flags */
-	SFR_W(ACC,result);						/* Store 8 bit result of addtion in ACC */
+	UINT8 data = R_R(r);                  /* Grab data from R0 - R7 */
+	UINT8 result = R_ACC + data + GET_CY; /* Add data + carry flag to accumulator */
+	DO_ADD_FLAGS(R_ACC, data, GET_CY);    /* Set Flags */
+	SFR_W(ACC, result);                   /* Store 8 bit result of addtion in ACC */
 }
 
 /**
@@ -113,8 +113,8 @@ INLINE void addc_a_r(int r)
  */
 INLINE void ajmp(void)
 {
-	UINT8 op = ROP(PC-1);					/* Grab the opcode for AJMP */
-	UINT8 addr = ROP_ARG(PC++);				/* Grab code address byte */
+	UINT8 op = ROP(PC - 1);     /* Grab the opcode for AJMP */
+	UINT8 addr = ROP_ARG(PC++); /* Grab code address byte */
 	/* Thanks Gerrit for help with this! :) */
 	PC = (PC & 0xf800) | ((op & 0xe0) << 3) | addr;
 }
@@ -124,9 +124,9 @@ INLINE void ajmp(void)
  */
 INLINE void anl_mem_a(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab data address */
-	UINT8 data = IRAM_R(addr);				/* Grab data from data address */
-	IRAM_W(addr,data & R_ACC);				/* Set data address value to it's value Logical AND with ACC */
+	UINT8 addr = ROP_ARG(PC++); /* Grab data address */
+	UINT8 data = IRAM_R(addr);  /* Grab data from data address */
+	IRAM_W(addr, data & R_ACC); /* Set data address value to it's value Logical AND with ACC */
 }
 
 /**
@@ -134,10 +134,10 @@ INLINE void anl_mem_a(void)
  */
 INLINE void anl_mem_byte(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab data address */
-	UINT8 data = ROP_ARG(PC++);				/* Grab data */
-	UINT8 srcdata = IRAM_R(addr);			/* Grab data from data address */
-	IRAM_W(addr,srcdata & data);			/* Set data address value to it's value Logical AND with Data */
+	UINT8 addr = ROP_ARG(PC++);   /* Grab data address */
+	UINT8 data = ROP_ARG(PC++);   /* Grab data */
+	UINT8 srcdata = IRAM_R(addr); /* Grab data from data address */
+	IRAM_W(addr, srcdata & data); /* Set data address value to it's value Logical AND with Data */
 }
 
 /**
@@ -145,8 +145,8 @@ INLINE void anl_mem_byte(void)
  */
 INLINE void anl_a_byte(void)
 {
-	UINT8 data = ROP_ARG(PC++);				/* Grab data */
-	SFR_W(ACC,R_ACC & data);				/* Set ACC to value of ACC Logical AND with Data */
+	UINT8 data = ROP_ARG(PC++); /* Grab data */
+	SFR_W(ACC, R_ACC & data);   /* Set ACC to value of ACC Logical AND with Data */
 }
 
 /**
@@ -154,9 +154,9 @@ INLINE void anl_a_byte(void)
  */
 INLINE void anl_a_mem(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab data address */
-	UINT8 data = IRAM_R(addr);				/* Grab data from data address */
-	SFR_W(ACC,R_ACC & data);				/* Set ACC to value of ACC Logical AND with Data */
+	UINT8 addr = ROP_ARG(PC++); /* Grab data address */
+	UINT8 data = IRAM_R(addr);  /* Grab data from data address */
+	SFR_W(ACC, R_ACC & data);   /* Set ACC to value of ACC Logical AND with Data */
 }
 
 /**
@@ -164,8 +164,8 @@ INLINE void anl_a_mem(void)
  */
 INLINE void anl_a_ir(int r)
 {
-	UINT8 data = IRAM_IR(R_R(r));			/* Grab data from address R0 or R1 points to */
-	SFR_W(ACC,R_ACC & data);				/* Set ACC to value of ACC Logical AND with Data */
+	UINT8 data = IRAM_IR(R_R(r)); /* Grab data from address R0 or R1 points to */
+	SFR_W(ACC, R_ACC & data);     /* Set ACC to value of ACC Logical AND with Data */
 }
 
 /**
@@ -173,8 +173,8 @@ INLINE void anl_a_ir(int r)
  */
 INLINE void anl_a_r(int r)
 {
-	UINT8 data = R_R(r);					/* Grab data from R0 - R7 */
-	SFR_W(ACC,R_ACC & data);				/* Set ACC to value of ACC Logical AND with Data */
+	UINT8 data = R_R(r);      /* Grab data from R0 - R7 */
+	SFR_W(ACC, R_ACC & data); /* Set ACC to value of ACC Logical AND with Data */
 }
 
 /**
@@ -183,9 +183,9 @@ INLINE void anl_a_r(int r)
 INLINE void anl_c_bitaddr(void)
 {
 	int cy = GET_CY;
-	UINT8 addr = ROP_ARG(PC++);				/* Grab bit address */
-	UINT8 bit = BIT_R(addr);				/* Grab bit data from bit address */
-	SET_CY( (cy & bit) );					/* Set Carry flag to Carry Flag Value Logical AND with Bit */
+	UINT8 addr = ROP_ARG(PC++); /* Grab bit address */
+	UINT8 bit = BIT_R(addr);    /* Grab bit data from bit address */
+	SET_CY((cy & bit));         /* Set Carry flag to Carry Flag Value Logical AND with Bit */
 }
 
 /**
@@ -194,10 +194,10 @@ INLINE void anl_c_bitaddr(void)
 INLINE void anl_c_nbitaddr(void)
 {
 	int cy = GET_CY;
-	UINT8 addr = ROP_ARG(PC++);				/* Grab bit address */
-	UINT8 bit = BIT_R(addr);				/* Grab bit data from bit address */
-	bit = ((~bit)&1);						/* Complement bit */
-	SET_CY( (cy & bit) );					/* Set Carry flag to Carry Flag Value Logical AND with Complemented Bit */
+	UINT8 addr = ROP_ARG(PC++); /* Grab bit address */
+	UINT8 bit = BIT_R(addr);    /* Grab bit data from bit address */
+	bit = ((~bit) & 1);         /* Complement bit */
+	SET_CY((cy & bit));         /* Set Carry flag to Carry Flag Value Logical AND with Complemented Bit */
 }
 
 /**
@@ -205,14 +205,14 @@ INLINE void anl_c_nbitaddr(void)
  */
 INLINE void cjne_a_byte(void)
 {
-	UINT8 data = ROP_ARG(PC++);				/* Grab data */
-	INT8 rel_addr = ROP_ARG(PC++);			/* Grab relative code address */
+	UINT8 data = ROP_ARG(PC++);    /* Grab data */
+	INT8 rel_addr = ROP_ARG(PC++); /* Grab relative code address */
 
-	if(R_ACC != data)						/* Jump if values are not equal */
+	if (R_ACC != data) /* Jump if values are not equal */
 		PC = PC + rel_addr;
 
 	/* Set carry flag to 1 if 1st compare value is < 2nd compare value */
-	SET_CY( (R_ACC < data) );
+	SET_CY((R_ACC < data));
 }
 
 /**
@@ -220,15 +220,15 @@ INLINE void cjne_a_byte(void)
  */
 INLINE void cjne_a_mem(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab data address */
-	INT8 rel_addr = ROP_ARG(PC++);			/* Grab relative code address */
-	UINT8 data = IRAM_R(addr);				/* Pull value from data address */
+	UINT8 addr = ROP_ARG(PC++);    /* Grab data address */
+	INT8 rel_addr = ROP_ARG(PC++); /* Grab relative code address */
+	UINT8 data = IRAM_R(addr);     /* Pull value from data address */
 
-	if(R_ACC != data)						/* Jump if values are not equal */
+	if (R_ACC != data) /* Jump if values are not equal */
 		PC = PC + rel_addr;
 
 	/* Set carry flag to 1 if 1st compare value is < 2nd compare value */
-	SET_CY( (R_ACC < data) );
+	SET_CY((R_ACC < data));
 }
 
 /**
@@ -236,15 +236,15 @@ INLINE void cjne_a_mem(void)
  */
 INLINE void cjne_ir_byte(int r)
 {
-	UINT8 data = ROP_ARG(PC++);				/* Grab data */
-	INT8 rel_addr = ROP_ARG(PC++);			/* Grab relative code address */
-	UINT8 srcdata = IRAM_IR(R_R(r));		/* Grab value pointed to by R0 or R1 */
+	UINT8 data = ROP_ARG(PC++);      /* Grab data */
+	INT8 rel_addr = ROP_ARG(PC++);   /* Grab relative code address */
+	UINT8 srcdata = IRAM_IR(R_R(r)); /* Grab value pointed to by R0 or R1 */
 
-	if(srcdata != data)						/* Jump if values are not equal */
+	if (srcdata != data) /* Jump if values are not equal */
 		PC = PC + rel_addr;
 
 	/* Set carry flag to 1 if 1st compare value is < 2nd compare value */
-	SET_CY( (srcdata < data) );
+	SET_CY((srcdata < data));
 }
 
 /**
@@ -252,15 +252,15 @@ INLINE void cjne_ir_byte(int r)
  */
 INLINE void cjne_r_byte(int r)
 {
-	UINT8 data = ROP_ARG(PC++);				/* Grab data */
-	INT8 rel_addr = ROP_ARG(PC++);			/* Grab relative code address */
-	UINT8 srcdata = R_R(r);					/* Grab value of R0 - R7 */
+	UINT8 data = ROP_ARG(PC++);    /* Grab data */
+	INT8 rel_addr = ROP_ARG(PC++); /* Grab relative code address */
+	UINT8 srcdata = R_R(r);        /* Grab value of R0 - R7 */
 
-	if(srcdata != data)						/* Jump if values are not equal */
+	if (srcdata != data) /* Jump if values are not equal */
 		PC = PC + rel_addr;
 
 	/* Set carry flag to 1 if 1st compare value is < 2nd compare value */
-	SET_CY( (srcdata < data) );
+	SET_CY((srcdata < data));
 }
 
 /**
@@ -268,8 +268,8 @@ INLINE void cjne_r_byte(int r)
  */
 INLINE void clr_bitaddr(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab bit address */
-	BIT_W(addr,0);							/* Clear bit at specified bit address */
+	UINT8 addr = ROP_ARG(PC++); /* Grab bit address */
+	BIT_W(addr, 0);             /* Clear bit at specified bit address */
 }
 
 /**
@@ -277,7 +277,7 @@ INLINE void clr_bitaddr(void)
  */
 INLINE void clr_c(void)
 {
-	SET_CY(0);								/* Clear Carry Flag */
+	SET_CY(0); /* Clear Carry Flag */
 }
 
 /**
@@ -285,7 +285,7 @@ INLINE void clr_c(void)
  */
 INLINE void clr_a(void)
 {
-	SFR_W(ACC,0);							/* Clear Accumulator */
+	SFR_W(ACC, 0); /* Clear Accumulator */
 }
 
 /**
@@ -293,9 +293,9 @@ INLINE void clr_a(void)
  */
 INLINE void cpl_bitaddr(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab bit address */
-	UINT8 data = (~BIT_R(addr))&1;
-	BIT_W(addr,data);						/* Complement bit at specified bit address */
+	UINT8 addr = ROP_ARG(PC++); /* Grab bit address */
+	UINT8 data = (~BIT_R(addr)) & 1;
+	BIT_W(addr, data); /* Complement bit at specified bit address */
 }
 
 /**
@@ -303,7 +303,7 @@ INLINE void cpl_bitaddr(void)
  */
 INLINE void cpl_c(void)
 {
-	UINT8 bit = (~GET_CY)&1;				/* Complement Carry Flag */
+	UINT8 bit = (~GET_CY) & 1; /* Complement Carry Flag */
 	SET_CY(bit);
 }
 
@@ -312,8 +312,8 @@ INLINE void cpl_c(void)
  */
 INLINE void cpl_a(void)
 {
-	UINT8 data = ((~R_ACC)&0xff);
-	SFR_W(ACC,data);						/* Complement Accumulator */
+	UINT8 data = ((~R_ACC) & 0xff);
+	SFR_W(ACC, data); /* Complement Accumulator */
 }
 
 /**
@@ -331,14 +331,14 @@ INLINE void da_a(void)
  * The carry flag will be set if the result is > 0x99, but not cleared otherwise
  */
 
- UINT16 new_acc = R_ACC & 0xff;
- if(GET_AC || (new_acc & 0x0f) > 0x09)
-	 new_acc += 0x06;
- if(GET_CY || ((new_acc & 0xf0) > 0x90) || (new_acc & ~0xff))
-	 new_acc += 0x60;
- SFR_W(ACC,new_acc&0xff);
- if(new_acc & ~0xff)
-	SET_CY(1);
+	UINT16 new_acc = R_ACC & 0xff;
+	if (GET_AC || (new_acc & 0x0f) > 0x09)
+		new_acc += 0x06;
+	if (GET_CY || ((new_acc & 0xf0) > 0x90) || (new_acc & ~0xff))
+		new_acc += 0x60;
+	SFR_W(ACC, new_acc & 0xff);
+	if (new_acc & ~0xff)
+		SET_CY(1);
 }
 
 /**
@@ -346,7 +346,7 @@ INLINE void da_a(void)
  */
 INLINE void dec_a(void)
 {
-	SFR_W(ACC,R_ACC-1);
+	SFR_W(ACC, R_ACC - 1);
 }
 
 /**
@@ -354,9 +354,9 @@ INLINE void dec_a(void)
  */
 INLINE void dec_mem(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab data address */
+	UINT8 addr = ROP_ARG(PC++); /* Grab data address */
 	UINT8 data = IRAM_R(addr);
-	IRAM_W(addr,data-1);
+	IRAM_W(addr, data - 1);
 }
 
 /**
@@ -365,7 +365,7 @@ INLINE void dec_mem(void)
 INLINE void dec_ir(int r)
 {
 	UINT8 data = IRAM_IR(R_R(r));
-	IRAM_W(R_R(r),data-1);
+	IRAM_W(R_R(r), data - 1);
 }
 
 /**
@@ -381,16 +381,15 @@ INLINE void dec_r(int r)
  */
 INLINE void div_ab(void)
 {
-	if( R_B == 0 ) {
+	if (R_B == 0) {
 		/* Overflow flag is set! */
 		SET_OV(1);
-	}
-	else {
-		int a = (int)R_ACC/R_B;
-		int b = (int)R_ACC%R_B;
+	} else {
+		int a = (int)R_ACC / R_B;
+		int b = (int)R_ACC % R_B;
 		/* A gets quotient byte, B gets remainder byte */
-		SFR_W(ACC,a);
-		SFR_W(B,  b);
+		SFR_W(ACC, a);
+		SFR_W(B, b);
 		/* Overflow flag is cleared */
 		SET_OV(0);
 	}
@@ -403,10 +402,10 @@ INLINE void div_ab(void)
  */
 INLINE void djnz_mem(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab data address */
-	INT8 rel_addr = ROP_ARG(PC++);			/* Grab relative code address */
-	IRAM_W(addr,IRAM_R(addr) - 1);			/* Decrement value contained at data address */
-	if(IRAM_R(addr) != 0)					/* Branch if contents of data address is not 0 */
+	UINT8 addr = ROP_ARG(PC++);     /* Grab data address */
+	INT8 rel_addr = ROP_ARG(PC++);  /* Grab relative code address */
+	IRAM_W(addr, IRAM_R(addr) - 1); /* Decrement value contained at data address */
+	if (IRAM_R(addr) != 0) /* Branch if contents of data address is not 0 */
 		PC = PC + rel_addr;
 }
 
@@ -415,9 +414,9 @@ INLINE void djnz_mem(void)
  */
 INLINE void djnz_r(int r)
 {
-	INT8 rel_addr = ROP_ARG(PC++);			/* Grab relative code address */
-	R_R(r) = R_R(r) - 1;					/* Decrement value */
-	if(R_R(r) != 0)							/* Branch if contents of R0 - R7 is not 0 */
+	INT8 rel_addr = ROP_ARG(PC++); /* Grab relative code address */
+	R_R(r) = R_R(r) - 1;           /* Decrement value */
+	if (R_R(r) != 0) /* Branch if contents of R0 - R7 is not 0 */
 		PC = PC + rel_addr;
 }
 
@@ -426,7 +425,7 @@ INLINE void djnz_r(int r)
  */
 INLINE void inc_a(void)
 {
-	SFR_W(ACC,R_ACC+1);
+	SFR_W(ACC, R_ACC + 1);
 }
 
 /**
@@ -434,9 +433,9 @@ INLINE void inc_a(void)
  */
 INLINE void inc_mem(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab data address */
+	UINT8 addr = ROP_ARG(PC++); /* Grab data address */
 	UINT8 data = IRAM_R(addr);
-	IRAM_W(addr,data+1);
+	IRAM_W(addr, data + 1);
 }
 
 /**
@@ -445,7 +444,7 @@ INLINE void inc_mem(void)
 INLINE void inc_ir(int r)
 {
 	UINT8 data = IRAM_IR(R_R(r));
-	IRAM_W(R_R(r),data+1);
+	IRAM_W(R_R(r), data + 1);
 }
 
 /**
@@ -471,9 +470,9 @@ INLINE void inc_dptr(void)
  */
 INLINE void jb(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab bit address */
-	INT8 rel_addr = ROP_ARG(PC++);			/* Grab relative code address */
-	if(BIT_R(addr))							/* If bit set at specified bit address, jump */
+	UINT8 addr = ROP_ARG(PC++);    /* Grab bit address */
+	INT8 rel_addr = ROP_ARG(PC++); /* Grab relative code address */
+	if (BIT_R(addr)) /* If bit set at specified bit address, jump */
 		PC = PC + rel_addr;
 }
 
@@ -482,11 +481,11 @@ INLINE void jb(void)
  */
 INLINE void jbc(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab bit address */
-	INT8 rel_addr = ROP_ARG(PC++);			/* Grab relative code address */
-	if(BIT_R(addr))	{						/* If bit set at specified bit address, jump */
+	UINT8 addr = ROP_ARG(PC++);    /* Grab bit address */
+	INT8 rel_addr = ROP_ARG(PC++); /* Grab relative code address */
+	if (BIT_R(addr)) { /* If bit set at specified bit address, jump */
 		PC = PC + rel_addr;
-		BIT_W(addr,0);						/* Clear Bit also */
+		BIT_W(addr, 0); /* Clear Bit also */
 	}
 }
 
@@ -495,8 +494,8 @@ INLINE void jbc(void)
  */
 INLINE void jc(void)
 {
-	INT8 rel_addr = ROP_ARG(PC++);			/* Grab relative code address */
-	if(GET_CY)								/* Jump if Carry Flag Set */
+	INT8 rel_addr = ROP_ARG(PC++); /* Grab relative code address */
+	if (GET_CY) /* Jump if Carry Flag Set */
 		PC = PC + rel_addr;
 }
 
@@ -505,7 +504,7 @@ INLINE void jc(void)
  */
 INLINE void jmp_iadptr(void)
 {
-	PC = R_ACC+R_DPTR;
+	PC = R_ACC + R_DPTR;
 }
 
 /**
@@ -513,9 +512,9 @@ INLINE void jmp_iadptr(void)
  */
 INLINE void jnb(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab bit address */
-	INT8 rel_addr = ROP_ARG(PC++);			/* Grab relative code address */
-	if(!BIT_R(addr))						/* If bit NOT set at specified bit address, jump */
+	UINT8 addr = ROP_ARG(PC++);    /* Grab bit address */
+	INT8 rel_addr = ROP_ARG(PC++); /* Grab relative code address */
+	if (!BIT_R(addr)) /* If bit NOT set at specified bit address, jump */
 		PC = PC + rel_addr;
 }
 
@@ -524,8 +523,8 @@ INLINE void jnb(void)
  */
 INLINE void jnc(void)
 {
-	INT8 rel_addr = ROP_ARG(PC++);			/* Grab relative code address */
-	if(!GET_CY)								/* Jump if Carry Flag not set */
+	INT8 rel_addr = ROP_ARG(PC++); /* Grab relative code address */
+	if (!GET_CY) /* Jump if Carry Flag not set */
 		PC = PC + rel_addr;
 }
 
@@ -534,9 +533,9 @@ INLINE void jnc(void)
  */
 INLINE void jnz(void)
 {
-	INT8 rel_addr = ROP_ARG(PC++);			/* Grab relative code address */
-	if(R_ACC != 0)							/* Branch if ACC is not 0 */
-		PC = PC+rel_addr;
+	INT8 rel_addr = ROP_ARG(PC++); /* Grab relative code address */
+	if (R_ACC != 0) /* Branch if ACC is not 0 */
+		PC = PC + rel_addr;
 }
 
 /**
@@ -544,9 +543,9 @@ INLINE void jnz(void)
  */
 INLINE void jz(void)
 {
-	INT8 rel_addr = ROP_ARG(PC++);			/* Grab relative code address */
-	if(R_ACC == 0)							/* Branch if ACC is 0 */
-		PC = PC+rel_addr;
+	INT8 rel_addr = ROP_ARG(PC++); /* Grab relative code address */
+	if (R_ACC == 0) /* Branch if ACC is 0 */
+		PC = PC + rel_addr;
 }
 
 /**
@@ -558,7 +557,7 @@ INLINE void lcall(void)
 	addr_hi = ROP_ARG(PC++);
 	addr_lo = ROP_ARG(PC++);
 	PUSH_PC
-	PC = (UINT16)((addr_hi<<8) | addr_lo);
+		PC = (UINT16)((addr_hi << 8) | addr_lo);
 }
 
 /**
@@ -569,7 +568,7 @@ INLINE void ljmp(void)
 	UINT8 addr_hi, addr_lo;
 	addr_hi = ROP_ARG(PC++);
 	addr_lo = ROP_ARG(PC++);
-	PC = (UINT16)((addr_hi<<8) | addr_lo);
+	PC = (UINT16)((addr_hi << 8) | addr_lo);
 }
 
 /**
@@ -577,8 +576,8 @@ INLINE void ljmp(void)
  */
 INLINE void mov_a_byte(void)
 {
-	UINT8 data = ROP_ARG(PC++);				/* Grab data */
-	SFR_W(ACC,data);						/* Store data to ACC */
+	UINT8 data = ROP_ARG(PC++); /* Grab data */
+	SFR_W(ACC, data);           /* Store data to ACC */
 }
 
 /**
@@ -586,8 +585,8 @@ INLINE void mov_a_byte(void)
  */
 INLINE void mov_a_mem(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab data address */
-	SFR_W(ACC,IRAM_R(addr));				/* Store contents of data address to ACC */
+	UINT8 addr = ROP_ARG(PC++); /* Grab data address */
+	SFR_W(ACC, IRAM_R(addr));   /* Store contents of data address to ACC */
 }
 
 /**
@@ -595,7 +594,7 @@ INLINE void mov_a_mem(void)
  */
 INLINE void mov_a_ir(int r)
 {
-	SFR_W(ACC,IRAM_IR(R_R(r)));				/* Store contents of address pointed by R0 or R1 to ACC */
+	SFR_W(ACC, IRAM_IR(R_R(r))); /* Store contents of address pointed by R0 or R1 to ACC */
 }
 
 /**
@@ -603,7 +602,7 @@ INLINE void mov_a_ir(int r)
  */
 INLINE void mov_a_r(int r)
 {
-	SFR_W(ACC,R_R(r));						/* Store contents of R0 - R7 to ACC */
+	SFR_W(ACC, R_R(r)); /* Store contents of R0 - R7 to ACC */
 }
 
 /**
@@ -611,9 +610,9 @@ INLINE void mov_a_r(int r)
  */
 INLINE void mov_mem_byte(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab data address */
-	UINT8 data = ROP_ARG(PC++);				/* Grab data */
-	IRAM_W(addr,data);						/* Store data to data address location */
+	UINT8 addr = ROP_ARG(PC++); /* Grab data address */
+	UINT8 data = ROP_ARG(PC++); /* Grab data */
+	IRAM_W(addr, data);         /* Store data to data address location */
 }
 
 /**
@@ -622,10 +621,10 @@ INLINE void mov_mem_byte(void)
 INLINE void mov_mem_mem(void)
 {
 	/* 1st address is src, 2nd is dst, but the mov command works as mov dst,src) */
-	UINT8 src,dst;
-	src = ROP_ARG(PC++);					/* Grab source data address */
-	dst = ROP_ARG(PC++);					/* Grab destination data address */
-	IRAM_W(dst,IRAM_R(src));				/* Read source address contents and store to destination address */
+	UINT8 src, dst;
+	src = ROP_ARG(PC++);      /* Grab source data address */
+	dst = ROP_ARG(PC++);      /* Grab destination data address */
+	IRAM_W(dst, IRAM_R(src)); /* Read source address contents and store to destination address */
 }
 
 /**
@@ -633,8 +632,8 @@ INLINE void mov_mem_mem(void)
  */
 INLINE void mov_ir_byte(int r)
 {
-	UINT8 data = ROP_ARG(PC++);				/* Grab data */
-	IRAM_IW(R_R(r),data);					/* Store data to address pointed by R0 or R1 */
+	UINT8 data = ROP_ARG(PC++); /* Grab data */
+	IRAM_IW(R_R(r), data);      /* Store data to address pointed by R0 or R1 */
 }
 
 /**
@@ -642,8 +641,8 @@ INLINE void mov_ir_byte(int r)
  */
 INLINE void mov_r_byte(int r)
 {
-	UINT8 data = ROP_ARG(PC++);				/* Grab data */
-	R_R(r) = data;							/* Store to R0 - R7 */
+	UINT8 data = ROP_ARG(PC++); /* Grab data */
+	R_R(r) = data;              /* Store to R0 - R7 */
 }
 
 /**
@@ -651,8 +650,8 @@ INLINE void mov_r_byte(int r)
  */
 INLINE void mov_mem_ir(int r)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab data address */
-	IRAM_W(addr,IRAM_IR(R_R(r)));			/* Store contents pointed to by R0 or R1 to data address */
+	UINT8 addr = ROP_ARG(PC++);    /* Grab data address */
+	IRAM_W(addr, IRAM_IR(R_R(r))); /* Store contents pointed to by R0 or R1 to data address */
 }
 
 /**
@@ -660,8 +659,8 @@ INLINE void mov_mem_ir(int r)
  */
 INLINE void mov_mem_r(int r)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab data address */
-	IRAM_W(addr,R_R(r));					/* Store contents of R0 - R7 to data address */
+	UINT8 addr = ROP_ARG(PC++); /* Grab data address */
+	IRAM_W(addr, R_R(r));       /* Store contents of R0 - R7 to data address */
 }
 
 /**
@@ -670,9 +669,9 @@ INLINE void mov_mem_r(int r)
 INLINE void mov_dptr_byte(void)
 {
 	UINT8 data_hi, data_lo;
-	data_hi = ROP_ARG(PC++);				/* Grab hi byte */
-	data_lo = ROP_ARG(PC++);				/* Grab lo byte */
-	DPTR_W((UINT16)((data_hi<<8)|data_lo));	/* Store to DPTR */
+	data_hi = ROP_ARG(PC++);                    /* Grab hi byte */
+	data_lo = ROP_ARG(PC++);                    /* Grab lo byte */
+	DPTR_W((UINT16)((data_hi << 8) | data_lo)); /* Store to DPTR */
 }
 
 /**
@@ -680,8 +679,8 @@ INLINE void mov_dptr_byte(void)
  */
 INLINE void mov_bitaddr_c(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab bit address */
-	BIT_W(addr,GET_CY);						/* Store Carry Flag to Bit Address */
+	UINT8 addr = ROP_ARG(PC++); /* Grab bit address */
+	BIT_W(addr, GET_CY);        /* Store Carry Flag to Bit Address */
 }
 
 /**
@@ -689,8 +688,8 @@ INLINE void mov_bitaddr_c(void)
  */
 INLINE void mov_ir_mem(int r)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab data address */
-	IRAM_IW(R_R(r),IRAM_R(addr));			/* Store data from data address to address pointed to by R0 or R1 */
+	UINT8 addr = ROP_ARG(PC++);    /* Grab data address */
+	IRAM_IW(R_R(r), IRAM_R(addr)); /* Store data from data address to address pointed to by R0 or R1 */
 }
 
 /**
@@ -698,8 +697,8 @@ INLINE void mov_ir_mem(int r)
  */
 INLINE void mov_r_mem(int r)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab data address */
-	R_R(r) = IRAM_R(addr);					/* Store to R0 - R7 */
+	UINT8 addr = ROP_ARG(PC++); /* Grab data address */
+	R_R(r) = IRAM_R(addr);      /* Store to R0 - R7 */
 }
 
 /**
@@ -707,8 +706,8 @@ INLINE void mov_r_mem(int r)
  */
 INLINE void mov_mem_a(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab data address */
-	IRAM_W(addr,R_ACC);						/* Store A to data address */
+	UINT8 addr = ROP_ARG(PC++); /* Grab data address */
+	IRAM_W(addr, R_ACC);        /* Store A to data address */
 }
 
 /**
@@ -716,7 +715,7 @@ INLINE void mov_mem_a(void)
  */
 INLINE void mov_ir_a(int r)
 {
-	IRAM_IW(R_R(r),R_ACC);					/* Store A to location pointed to by R0 or R1 */
+	IRAM_IW(R_R(r), R_ACC); /* Store A to location pointed to by R0 or R1 */
 }
 
 /**
@@ -724,7 +723,7 @@ INLINE void mov_ir_a(int r)
  */
 INLINE void mov_r_a(int r)
 {
-	R_R(r) = R_ACC;							/* Store A to R0-R7 */
+	R_R(r) = R_ACC; /* Store A to R0-R7 */
 }
 
 /**
@@ -733,8 +732,8 @@ INLINE void mov_r_a(int r)
 INLINE void movc_a_iapc(void)
 {
 	UINT8 data;
-	data = CODEMEM_R(R_ACC+PC);				/* Move a byte from CODE(Program) Memory and store to ACC */
-	SFR_W(ACC,data);
+	data = CODEMEM_R(R_ACC + PC); /* Move a byte from CODE(Program) Memory and store to ACC */
+	SFR_W(ACC, data);
 }
 
 /**
@@ -742,8 +741,8 @@ INLINE void movc_a_iapc(void)
  */
 INLINE void mov_c_bitaddr(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab bit address */
-	SET_CY( (BIT_R(addr)) );				/* Store Bit from Bit Address to Carry Flag */
+	UINT8 addr = ROP_ARG(PC++); /* Grab bit address */
+	SET_CY((BIT_R(addr)));      /* Store Bit from Bit Address to Carry Flag */
 }
 
 /**
@@ -752,8 +751,8 @@ INLINE void mov_c_bitaddr(void)
 INLINE void movc_a_iadptr(void)
 {
 	UINT8 data;
-	data = CODEMEM_R(R_ACC+R_DPTR);			/* Move a byte from CODE(Program) Memory and store to ACC */
-	SFR_W(ACC,data);
+	data = CODEMEM_R(R_ACC + R_DPTR); /* Move a byte from CODE(Program) Memory and store to ACC */
+	SFR_W(ACC, data);
 }
 
 /**
@@ -763,9 +762,9 @@ INLINE void movc_a_iadptr(void)
 INLINE void movx_a_idptr(void)
 {
 /* UINT8 byte = DATAMEM_R(R_DPTR);         //Grab 1 byte from External DATA memory pointed to by dptr */
-	UINT32 addr = ERAM_ADDR(R_DPTR,0xFFFF);
-	UINT8 byte = DATAMEM_R(addr);			/* Grab 1 byte from External DATA memory pointed to by dptr */
-	SFR_W(ACC,byte);						/* Store to ACC */
+	UINT32 addr = ERAM_ADDR(R_DPTR, 0xFFFF);
+	UINT8 byte = DATAMEM_R(addr); /* Grab 1 byte from External DATA memory pointed to by dptr */
+	SFR_W(ACC, byte);             /* Store to ACC */
 }
 
 /**
@@ -774,9 +773,9 @@ INLINE void movx_a_idptr(void)
  */
 INLINE void movx_a_ir(int r)
 {
-	UINT32 addr = ERAM_ADDR(R_R(r),0xFF);	/* Grab address by reading location pointed to by R0 or R1 */
-	UINT8 byte = DATAMEM_R(addr);			/* Grab 1 byte from External DATA memory pointed to by address */
-	SFR_W(ACC,byte);						/* Store to ACC */
+	UINT32 addr = ERAM_ADDR(R_R(r), 0xFF); /* Grab address by reading location pointed to by R0 or R1 */
+	UINT8 byte = DATAMEM_R(addr);          /* Grab 1 byte from External DATA memory pointed to by address */
+	SFR_W(ACC, byte);                      /* Store to ACC */
 }
 
 /**
@@ -786,8 +785,8 @@ INLINE void movx_a_ir(int r)
 INLINE void movx_idptr_a(void)
 {
 /* DATAMEM_W(R_DPTR, R_ACC);               //Store ACC to External DATA memory address pointed to by DPTR */
-	UINT32 addr = ERAM_ADDR(R_DPTR,0xFFFF);
-	DATAMEM_W(addr, R_ACC);				/* Store ACC to External DATA memory address pointed to by DPTR */
+	UINT32 addr = ERAM_ADDR(R_DPTR, 0xFFFF);
+	DATAMEM_W(addr, R_ACC); /* Store ACC to External DATA memory address pointed to by DPTR */
 }
 
 /**
@@ -796,8 +795,8 @@ INLINE void movx_idptr_a(void)
  */
 INLINE void movx_ir_a(int r)
 {
-	UINT32 addr = ERAM_ADDR(R_R(r),0xFF);   /* Grab address by reading location pointed to by R0 or R1 */
-	DATAMEM_W(addr, R_ACC);					/* Store ACC to External DATA memory address */
+	UINT32 addr = ERAM_ADDR(R_R(r), 0xFF); /* Grab address by reading location pointed to by R0 or R1 */
+	DATAMEM_W(addr, R_ACC);                /* Store ACC to External DATA memory address */
 }
 
 /**
@@ -807,11 +806,11 @@ INLINE void mul_ab(void)
 {
 	UINT16 result = R_ACC * R_B;
 	/* A gets lo bits, B gets hi bits of result */
-	SFR_W(B,(UINT8)((result & 0xFF00) >> 8));
-	SFR_W(ACC,(UINT8)(result & 0x00FF));
+	SFR_W(B, (UINT8)((result & 0xFF00) >> 8));
+	SFR_W(ACC, (UINT8)(result & 0x00FF));
 	/* Set flags */
-	SET_OV( ((result & 0x100) >> 8) );		/* Set/Clear Overflow Flag if result > 255 */
-	SET_CY(0);								/* Carry Flag always cleared */
+	SET_OV(((result & 0x100) >> 8)); /* Set/Clear Overflow Flag if result > 255 */
+	SET_CY(0);                       /* Carry Flag always cleared */
 }
 
 /**
@@ -826,9 +825,9 @@ INLINE void nop(void)
  */
 INLINE void orl_mem_a(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab data address */
-	UINT8 data = IRAM_R(addr);				/* Grab data from data address */
-	IRAM_W(addr,data | R_ACC);				/* Set data address value to it's value Logical OR with ACC */
+	UINT8 addr = ROP_ARG(PC++); /* Grab data address */
+	UINT8 data = IRAM_R(addr);  /* Grab data from data address */
+	IRAM_W(addr, data | R_ACC); /* Set data address value to it's value Logical OR with ACC */
 }
 
 /**
@@ -836,10 +835,10 @@ INLINE void orl_mem_a(void)
  */
 INLINE void orl_mem_byte(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab data address */
-	UINT8 data = ROP_ARG(PC++);				/* Grab data */
-	UINT8 srcdata = IRAM_R(addr);			/* Grab data from data address */
-	IRAM_W(addr,srcdata | data);			/* Set data address value to it's value Logical OR with Data */
+	UINT8 addr = ROP_ARG(PC++);   /* Grab data address */
+	UINT8 data = ROP_ARG(PC++);   /* Grab data */
+	UINT8 srcdata = IRAM_R(addr); /* Grab data from data address */
+	IRAM_W(addr, srcdata | data); /* Set data address value to it's value Logical OR with Data */
 }
 
 /**
@@ -847,8 +846,8 @@ INLINE void orl_mem_byte(void)
  */
 INLINE void orl_a_byte(void)
 {
-	UINT8 data = ROP_ARG(PC++);				/* Grab data */
-	SFR_W(ACC,R_ACC | data);				/* Set ACC to value of ACC Logical OR with Data */
+	UINT8 data = ROP_ARG(PC++); /* Grab data */
+	SFR_W(ACC, R_ACC | data);   /* Set ACC to value of ACC Logical OR with Data */
 }
 
 /**
@@ -856,9 +855,9 @@ INLINE void orl_a_byte(void)
  */
 INLINE void orl_a_mem(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab data address */
-	UINT8 data = IRAM_R(addr);				/* Grab data from data address */
-	SFR_W(ACC,R_ACC | data);				/* Set ACC to value of ACC Logical OR with Data */
+	UINT8 addr = ROP_ARG(PC++); /* Grab data address */
+	UINT8 data = IRAM_R(addr);  /* Grab data from data address */
+	SFR_W(ACC, R_ACC | data);   /* Set ACC to value of ACC Logical OR with Data */
 }
 
 /**
@@ -866,8 +865,8 @@ INLINE void orl_a_mem(void)
  */
 INLINE void orl_a_ir(int r)
 {
-	UINT8 data = IRAM_IR(R_R(r));			/* Grab data from address R0 or R1 points to */
-	SFR_W(ACC,R_ACC | data);				/* Set ACC to value of ACC Logical OR with Data */
+	UINT8 data = IRAM_IR(R_R(r)); /* Grab data from address R0 or R1 points to */
+	SFR_W(ACC, R_ACC | data);     /* Set ACC to value of ACC Logical OR with Data */
 }
 
 /**
@@ -875,8 +874,8 @@ INLINE void orl_a_ir(int r)
  */
 INLINE void orl_a_r(int r)
 {
-	UINT8 data = R_R(r);					/* Grab data from R0 - R7 */
-	SFR_W(ACC,R_ACC | data);				/* Set ACC to value of ACC Logical OR with Data */
+	UINT8 data = R_R(r);      /* Grab data from R0 - R7 */
+	SFR_W(ACC, R_ACC | data); /* Set ACC to value of ACC Logical OR with Data */
 }
 
 /**
@@ -885,9 +884,9 @@ INLINE void orl_a_r(int r)
 INLINE void orl_c_bitaddr(void)
 {
 	int cy = GET_CY;
-	UINT8 addr = ROP_ARG(PC++);				/* Grab bit address */
-	UINT8 bit = BIT_R(addr);				/* Grab bit data from bit address */
-	SET_CY( (cy | bit) );					/* Set Carry flag to Carry Flag Value Logical OR with Bit */
+	UINT8 addr = ROP_ARG(PC++); /* Grab bit address */
+	UINT8 bit = BIT_R(addr);    /* Grab bit data from bit address */
+	SET_CY((cy | bit));         /* Set Carry flag to Carry Flag Value Logical OR with Bit */
 }
 
 /**
@@ -896,10 +895,10 @@ INLINE void orl_c_bitaddr(void)
 INLINE void orl_c_nbitaddr(void)
 {
 	int cy = GET_CY;
-	UINT8 addr = ROP_ARG(PC++);				/* Grab bit address */
-	UINT8 bit = BIT_R(addr);				/* Grab bit data from bit address */
-	bit = ((~bit)&1);						/* Complement bit */
-	SET_CY( (cy | bit) );					/* Set Carry flag to Carry Flag Value Logical OR with Complemented Bit */
+	UINT8 addr = ROP_ARG(PC++); /* Grab bit address */
+	UINT8 bit = BIT_R(addr);    /* Grab bit data from bit address */
+	bit = ((~bit) & 1);         /* Complement bit */
+	SET_CY((cy | bit));         /* Set Carry flag to Carry Flag Value Logical OR with Complemented Bit */
 }
 
 /**
@@ -907,10 +906,10 @@ INLINE void orl_c_nbitaddr(void)
  */
 INLINE void pop(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab data address */
-	IRAM_W(addr, IRAM_IR(R_SP));			/* Store to contents of data addr, data pointed to by Stack - IRAM_IR needed to access upper 128 bytes of stack */
+	UINT8 addr = ROP_ARG(PC++);  /* Grab data address */
+	IRAM_W(addr, IRAM_IR(R_SP)); /* Store to contents of data addr, data pointed to by Stack - IRAM_IR needed to access upper 128 bytes of stack */
 	/* IRAM_IW(addr, IRAM_IR(R_SP));         //Store to contents of data addr, data pointed to by Stack - doesn't work, sfr's are not restored this way and it's not an indirect access anyway */
-	SFR_W(SP,R_SP-1);						/* Decrement SP */
+	SFR_W(SP, R_SP - 1); /* Decrement SP */
 }
 
 /**
@@ -918,12 +917,12 @@ INLINE void pop(void)
  */
 INLINE void push(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab data address */
-	UINT8 tmpSP = R_SP;						/* Grab and Increment Stack Pointer */
-	tmpSP++;								/* "" */
-	SFR_W(SP,tmpSP);						/* "" */
-    if (tmpSP == R_SP)						/* Ensure it was able to write to new stack location */
-		IRAM_IW(tmpSP, IRAM_R(addr));		/* Store to stack contents of data address - IRAM_IW needed to store to upper 128 bytes of stack, however, can't use IRAM_IR because that won't store the sfrs and it's not an indirect access anyway */
+	UINT8 addr = ROP_ARG(PC++); /* Grab data address */
+	UINT8 tmpSP = R_SP;         /* Grab and Increment Stack Pointer */
+	tmpSP++;                    /* "" */
+	SFR_W(SP, tmpSP);           /* "" */
+	if (tmpSP == R_SP) /* Ensure it was able to write to new stack location */
+		IRAM_IW(tmpSP, IRAM_R(addr)); /* Store to stack contents of data address - IRAM_IW needed to store to upper 128 bytes of stack, however, can't use IRAM_IR because that won't store the sfrs and it's not an indirect access anyway */
 }
 
 /**
@@ -940,7 +939,7 @@ INLINE void ret(void)
 INLINE void reti(void)
 {
 	POP_PC
-	CLEAR_CURRENT_IRQ
+		CLEAR_CURRENT_IRQ
 }
 
 /**
@@ -950,7 +949,7 @@ INLINE void rl_a(void)
 {
 	/* Left Shift A, Bit 7 carries to Bit 0 */
 	int carry = ((R_ACC & 0x80) >> 7);
-	int data = (R_ACC<<1) & 0xfe;
+	int data = (R_ACC << 1) & 0xfe;
 	SFR_W(ACC, data | carry);
 }
 
@@ -961,7 +960,7 @@ INLINE void rlc_a(void)
 {
 	/* Left Shift A, Bit 7 goes to Carry Flag, Original Carry Flag goes to Bit 0 of ACC */
 	int carry = ((R_ACC & 0x80) >> 7);
-	int data = ((R_ACC<<1) & 0xfe) | GET_CY;
+	int data = ((R_ACC << 1) & 0xfe) | GET_CY;
 	SFR_W(ACC, data);
 	SET_CY(carry);
 }
@@ -973,7 +972,7 @@ INLINE void rr_a(void)
 {
 	/* Right Shift A, Bit 0 carries to Bit 7 */
 	int carry = ((R_ACC & 1) << 7);
-	int data = (R_ACC>>1) & 0x7f;
+	int data = (R_ACC >> 1) & 0x7f;
 	SFR_W(ACC, data | carry);
 }
 
@@ -984,7 +983,7 @@ INLINE void rrc_a(void)
 {
 	/* Right Shift A, Bit 0 goes to Carry Flag, Bit 7 of ACC gets set to original Carry Flag */
 	int carry = (R_ACC & 1);
-	int data = ((R_ACC>>1) & 0x7f) | (GET_CY<<7);
+	int data = ((R_ACC >> 1) & 0x7f) | (GET_CY << 7);
 	SFR_W(ACC, data);
 	SET_CY(carry);
 }
@@ -994,7 +993,7 @@ INLINE void rrc_a(void)
  */
 INLINE void setb_c(void)
 {
-	SET_CY(1);		/* Set Carry Flag */
+	SET_CY(1); /* Set Carry Flag */
 }
 
 /**
@@ -1002,8 +1001,8 @@ INLINE void setb_c(void)
  */
 INLINE void setb_bitaddr(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab bit address */
-	BIT_W(addr,1);							/* Set Bit at Bit Address */
+	UINT8 addr = ROP_ARG(PC++); /* Grab bit address */
+	BIT_W(addr, 1);             /* Set Bit at Bit Address */
 }
 
 /**
@@ -1011,8 +1010,8 @@ INLINE void setb_bitaddr(void)
  */
 INLINE void sjmp(void)
 {
-	INT8 rel_addr = ROP_ARG(PC++);			/* Grab relative code address */
-	PC = PC + rel_addr;						/* Update PC */
+	INT8 rel_addr = ROP_ARG(PC++); /* Grab relative code address */
+	PC = PC + rel_addr;            /* Update PC */
 }
 
 /**
@@ -1020,10 +1019,10 @@ INLINE void sjmp(void)
  */
 INLINE void subb_a_byte(void)
 {
-	UINT8 data = ROP_ARG(PC++);				/* Grab data */
-	UINT8 result = R_ACC - data - GET_CY;	/* Subtract data & carry flag from accumulator */
-	DO_SUB_FLAGS(R_ACC,data,GET_CY);		/* Set Flags */
-	SFR_W(ACC,result);						/* Store 8 bit result of addtion in ACC */
+	UINT8 data = ROP_ARG(PC++);           /* Grab data */
+	UINT8 result = R_ACC - data - GET_CY; /* Subtract data & carry flag from accumulator */
+	DO_SUB_FLAGS(R_ACC, data, GET_CY);    /* Set Flags */
+	SFR_W(ACC, result);                   /* Store 8 bit result of addtion in ACC */
 
 }
 
@@ -1032,11 +1031,11 @@ INLINE void subb_a_byte(void)
  */
 INLINE void subb_a_mem(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab data address */
-	UINT8 data = IRAM_R(addr);				/* Grab data from data address */
-	UINT8 result = R_ACC - data - GET_CY;	/* Subtract data & carry flag from accumulator */
-	DO_SUB_FLAGS(R_ACC,data,GET_CY);		/* Set Flags */
-	SFR_W(ACC,result);						/* Store 8 bit result of addtion in ACC */
+	UINT8 addr = ROP_ARG(PC++);           /* Grab data address */
+	UINT8 data = IRAM_R(addr);            /* Grab data from data address */
+	UINT8 result = R_ACC - data - GET_CY; /* Subtract data & carry flag from accumulator */
+	DO_SUB_FLAGS(R_ACC, data, GET_CY);    /* Set Flags */
+	SFR_W(ACC, result);                   /* Store 8 bit result of addtion in ACC */
 }
 
 /**
@@ -1044,10 +1043,10 @@ INLINE void subb_a_mem(void)
  */
 INLINE void subb_a_ir(int r)
 {
-	UINT8 data = IRAM_IR(R_R(r));			/* Grab data from memory pointed to by R0 or R1 */
-	UINT8 result = R_ACC - data - GET_CY;	/* Subtract data & carry flag from accumulator */
-	DO_SUB_FLAGS(R_ACC,data,GET_CY);		/* Set Flags */
-	SFR_W(ACC,result);						/* Store 8 bit result of addtion in ACC */
+	UINT8 data = IRAM_IR(R_R(r));         /* Grab data from memory pointed to by R0 or R1 */
+	UINT8 result = R_ACC - data - GET_CY; /* Subtract data & carry flag from accumulator */
+	DO_SUB_FLAGS(R_ACC, data, GET_CY);    /* Set Flags */
+	SFR_W(ACC, result);                   /* Store 8 bit result of addtion in ACC */
 }
 
 /**
@@ -1055,10 +1054,10 @@ INLINE void subb_a_ir(int r)
  */
 INLINE void subb_a_r(int r)
 {
-	UINT8 data = R_R(r);					/* Grab data from R0 - R7 */
-	UINT8 result = R_ACC - data - GET_CY;	/* Subtract data & carry flag from accumulator */
-	DO_SUB_FLAGS(R_ACC,data,GET_CY);		/* Set Flags */
-	SFR_W(ACC,result);						/* Store 8 bit result of addtion in ACC */
+	UINT8 data = R_R(r);                  /* Grab data from R0 - R7 */
+	UINT8 result = R_ACC - data - GET_CY; /* Subtract data & carry flag from accumulator */
+	DO_SUB_FLAGS(R_ACC, data, GET_CY);    /* Set Flags */
+	SFR_W(ACC, result);                   /* Store 8 bit result of addtion in ACC */
 }
 
 /**
@@ -1067,8 +1066,8 @@ INLINE void subb_a_r(int r)
 INLINE void swap_a(void)
 {
 	UINT8 a_nib_lo, a_nib_hi;
-	a_nib_hi = (R_ACC & 0x0f) << 4;			/* Grab lo byte of ACC and move to hi */
-	a_nib_lo = (R_ACC & 0xf0) >> 4;			/* Grab hi byte of ACC and move to lo */
+	a_nib_hi = (R_ACC & 0x0f) << 4; /* Grab lo byte of ACC and move to hi */
+	a_nib_lo = (R_ACC & 0xf0) >> 4; /* Grab hi byte of ACC and move to lo */
 	SFR_W(ACC, a_nib_hi | a_nib_lo);
 }
 
@@ -1077,11 +1076,11 @@ INLINE void swap_a(void)
  */
 INLINE void xch_a_mem(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab data address */
-	UINT8 data = IRAM_R(addr);				/* Grab data */
-	UINT8 oldACC = R_ACC;					/* Hold value of ACC */
-	SFR_W(ACC,data);						/* Sets ACC to data */
-	IRAM_W(addr,oldACC);					/* Sets data address to old value of ACC */
+	UINT8 addr = ROP_ARG(PC++); /* Grab data address */
+	UINT8 data = IRAM_R(addr);  /* Grab data */
+	UINT8 oldACC = R_ACC;       /* Hold value of ACC */
+	SFR_W(ACC, data);           /* Sets ACC to data */
+	IRAM_W(addr, oldACC);       /* Sets data address to old value of ACC */
 }
 
 /**
@@ -1089,10 +1088,10 @@ INLINE void xch_a_mem(void)
  */
 INLINE void xch_a_ir(int r)
 {
-	UINT8 data = IRAM_IR(R_R(r));			/* Grab data pointed to by R0 or R1 */
-	UINT8 oldACC = R_ACC;					/* Hold value of ACC */
-	SFR_W(ACC,data);						/* Sets ACC to data */
-	IRAM_W(R_R(r),oldACC);					/* Sets data address to old value of ACC */
+	UINT8 data = IRAM_IR(R_R(r)); /* Grab data pointed to by R0 or R1 */
+	UINT8 oldACC = R_ACC;         /* Hold value of ACC */
+	SFR_W(ACC, data);             /* Sets ACC to data */
+	IRAM_W(R_R(r), oldACC);       /* Sets data address to old value of ACC */
 }
 
 /**
@@ -1100,10 +1099,10 @@ INLINE void xch_a_ir(int r)
  */
 INLINE void xch_a_r(int r)
 {
-	UINT8 data = R_R(r);					/* Grab data from R0-R7 */
-	UINT8 oldACC = R_ACC;					/* Hold value of ACC */
-	SFR_W(ACC,data);						/* Sets ACC to data */
-	R_R(r) = oldACC;						/* Sets data address to old value of ACC */
+	UINT8 data = R_R(r);  /* Grab data from R0-R7 */
+	UINT8 oldACC = R_ACC; /* Hold value of ACC */
+	SFR_W(ACC, data);     /* Sets ACC to data */
+	R_R(r) = oldACC;      /* Sets data address to old value of ACC */
 }
 
 /**
@@ -1112,10 +1111,10 @@ INLINE void xch_a_r(int r)
 INLINE void xchd_a_ir(int r)
 {
 	UINT8 acc, ir_data;
-	ir_data = IRAM_IR(R_R(r));				/* Grab data pointed to by R0 or R1 */
-	acc = R_ACC;							/* Grab ACC value */
-	SFR_W(ACC, (acc & 0xf0) | (ir_data & 0x0f) );		/* Set ACC to lower nibble of data pointed to by R0 or R1 */
-	IRAM_W(R_R(r), (ir_data & 0xf0) | (acc & 0x0f) );	/* Set data pointed to by R0 or R1 to lower nibble of ACC */
+	ir_data = IRAM_IR(R_R(r));                       /* Grab data pointed to by R0 or R1 */
+	acc = R_ACC;                                     /* Grab ACC value */
+	SFR_W(ACC, (acc & 0xf0) | (ir_data & 0x0f));     /* Set ACC to lower nibble of data pointed to by R0 or R1 */
+	IRAM_W(R_R(r), (ir_data & 0xf0) | (acc & 0x0f)); /* Set data pointed to by R0 or R1 to lower nibble of ACC */
 }
 
 /**
@@ -1123,9 +1122,9 @@ INLINE void xchd_a_ir(int r)
  */
 INLINE void xrl_mem_a(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab data address */
-	UINT8 data = IRAM_R(addr);				/* Grab data from data address */
-	IRAM_W(addr,data ^ R_ACC);				/* Set data address value to it's value Logical XOR with ACC */
+	UINT8 addr = ROP_ARG(PC++); /* Grab data address */
+	UINT8 data = IRAM_R(addr);  /* Grab data from data address */
+	IRAM_W(addr, data ^ R_ACC); /* Set data address value to it's value Logical XOR with ACC */
 }
 
 /**
@@ -1133,10 +1132,10 @@ INLINE void xrl_mem_a(void)
  */
 INLINE void xrl_mem_byte(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab data address */
-	UINT8 data = ROP_ARG(PC++);				/* Grab data */
-	UINT8 srcdata = IRAM_R(addr);			/* Grab data from data address */
-	IRAM_W(addr,srcdata ^ data);			/* Set data address value to it's value Logical XOR with Data */
+	UINT8 addr = ROP_ARG(PC++);   /* Grab data address */
+	UINT8 data = ROP_ARG(PC++);   /* Grab data */
+	UINT8 srcdata = IRAM_R(addr); /* Grab data from data address */
+	IRAM_W(addr, srcdata ^ data); /* Set data address value to it's value Logical XOR with Data */
 }
 
 /**
@@ -1144,8 +1143,8 @@ INLINE void xrl_mem_byte(void)
  */
 INLINE void xrl_a_byte(void)
 {
-	UINT8 data = ROP_ARG(PC++);				/* Grab data */
-	SFR_W(ACC,R_ACC ^ data);				/* Set ACC to value of ACC Logical XOR with Data */
+	UINT8 data = ROP_ARG(PC++); /* Grab data */
+	SFR_W(ACC, R_ACC ^ data);   /* Set ACC to value of ACC Logical XOR with Data */
 }
 
 /**
@@ -1153,9 +1152,9 @@ INLINE void xrl_a_byte(void)
  */
 INLINE void xrl_a_mem(void)
 {
-	UINT8 addr = ROP_ARG(PC++);				/* Grab data address */
-	UINT8 data = IRAM_R(addr);				/* Grab data from data address */
-	SFR_W(ACC,R_ACC ^ data);				/* Set ACC to value of ACC Logical XOR with Data */
+	UINT8 addr = ROP_ARG(PC++); /* Grab data address */
+	UINT8 data = IRAM_R(addr);  /* Grab data from data address */
+	SFR_W(ACC, R_ACC ^ data);   /* Set ACC to value of ACC Logical XOR with Data */
 }
 
 /**
@@ -1163,8 +1162,8 @@ INLINE void xrl_a_mem(void)
  */
 INLINE void xrl_a_ir(int r)
 {
-	UINT8 data = IRAM_IR(R_R(r));			/* Grab data from address R0 or R1 points to */
-	SFR_W(ACC,R_ACC ^ data);				/* Set ACC to value of ACC Logical XOR with Data */
+	UINT8 data = IRAM_IR(R_R(r)); /* Grab data from address R0 or R1 points to */
+	SFR_W(ACC, R_ACC ^ data);     /* Set ACC to value of ACC Logical XOR with Data */
 }
 
 /**
@@ -1172,8 +1171,8 @@ INLINE void xrl_a_ir(int r)
  */
 INLINE void xrl_a_r(int r)
 {
-	UINT8 data = R_R(r);					/* Grab data from R0 - R7 */
-	SFR_W(ACC,R_ACC ^ data);				/* Set ACC to value of ACC Logical XOR with Data */
+	UINT8 data = R_R(r);      /* Grab data from R0 - R7 */
+	SFR_W(ACC, R_ACC ^ data); /* Set ACC to value of ACC Logical XOR with Data */
 }
 
 /**
@@ -1183,3 +1182,4 @@ INLINE void illegal(void)
 {
 	LOG(("ds5002fp #%d: illegal opcode at 0x%03x: %02x\n", cpu_getactivecpu(), PC, ROP(PC)));
 }
+

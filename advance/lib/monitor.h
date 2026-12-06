@@ -38,9 +38,11 @@
 #ifndef __MONITOR_H
 #define __MONITOR_H
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 #include "extra.h"
 #include "conf.h"
@@ -52,7 +54,7 @@ extern "C" {
  * Clock range for the monitor specification.
  */
 typedef struct adv_monitor_range_struct {
-	double low; /**< Lower clock limit. */
+	double low;  /**< Lower clock limit. */
 	double high; /**< High clock limit. */
 } adv_monitor_range;
 
@@ -71,7 +73,7 @@ typedef struct adv_monitor_mode_struct {
  * Monitor clock specification.
  */
 typedef struct adv_monitor_struct {
-	unsigned mode_mac; /**< Number of supported monitor modes. */
+	unsigned mode_mac;                           /**< Number of supported monitor modes. */
 	adv_monitor_mode mode_map[MONITOR_MODE_MAX]; /**< Supported monitor modes. */
 } adv_monitor;
 
@@ -93,9 +95,11 @@ adv_error monitor_load(adv_conf* context, adv_monitor* monitor);
 void monitor_save(adv_conf* context, const adv_monitor* monitor);
 void monitor_register(adv_conf* context);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

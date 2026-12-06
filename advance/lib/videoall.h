@@ -35,9 +35,11 @@
 #ifndef __VIDEOALL_H
 #define __VIDEOALL_H
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 #include "conf.h"
 #include "videodrv.h"
@@ -85,9 +87,11 @@ void video_report_driver_all(char* s, unsigned size);
 
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

@@ -44,7 +44,7 @@ int amstrad_CRTC_HS_Counter;
 /* 2 HSYNCS after the VSYNC Counter */
 static int amstrad_CRTC_HS_After_VS_Counter;
 
-static mame_bitmap	*amstrad_bitmap;
+static mame_bitmap* amstrad_bitmap;
 
 /* the mode is re-loaded at each HSYNC */
 /* current mode to render */
@@ -52,7 +52,7 @@ static int amstrad_render_mode;
 static void (*draw_function)(void);
 /* current programmed mode */
 static int amstrad_current_mode;
- 
+
 static unsigned long Mode0Lookup[256];
 static unsigned long Mode1Lookup[256];
 static unsigned long Mode3Lookup[256];
@@ -64,85 +64,85 @@ static unsigned long Mode3Lookup[256];
 
 unsigned char amstrad_palette[32 * 3] =
 {
-	0x080, 0x080, 0x080,			   /* white */
-	0x080, 0x080, 0x080,			   /* white */
-	0x000, 0x0ff, 0x080,			   /* sea green */
-	0x0ff, 0x0ff, 0x080,			   /* pastel yellow */
-	0x000, 0x000, 0x080,			   /* blue */
-	0x0ff, 0x000, 0x080,			   /* purple */
-	0x000, 0x080, 0x080,			   /* cyan */
-	0x0ff, 0x080, 0x080,			   /* pink */
-	0x0ff, 0x000, 0x080,			   /* purple */
-	0x0ff, 0x0ff, 0x080,			   /* pastel yellow */
-	0x0ff, 0x0ff, 0x000,			   /* bright yellow */
-	0x0ff, 0x0ff, 0x0ff,			   /* bright white */
-	0x0ff, 0x000, 0x000,			   /* bright red */
-	0x0ff, 0x000, 0x0ff,			   /* bright magenta */
-	0x0ff, 0x080, 0x000,			   /* orange */
-	0x0ff, 0x080, 0x0ff,			   /* pastel magenta */
-	0x000, 0x000, 0x080,			   /* blue */
-	0x000, 0x0ff, 0x080,			   /* sea green */
-	0x000, 0x0ff, 0x000,			   /* bright green */
-	0x000, 0x0ff, 0x0ff,			   /* bright cyan */
-	0x000, 0x000, 0x000,			   /* black */
-	0x000, 0x000, 0x0ff,			   /* bright blue */
-	0x000, 0x080, 0x000,			   /* green */
-	0x000, 0x080, 0x0ff,			   /* sky blue */
-	0x080, 0x000, 0x080,			   /* magenta */
-	0x080, 0x0ff, 0x080,			   /* pastel green */
-	0x080, 0x0ff, 0x080,			   /* lime */
-	0x080, 0x0ff, 0x0ff,			   /* pastel cyan */
-	0x080, 0x000, 0x000,			   /* Red */
-	0x080, 0x000, 0x0ff,			   /* mauve */
-	0x080, 0x080, 0x000,			   /* yellow */
-	0x080, 0x080, 0x0ff	  		   /* pastel blue */
+	0x080, 0x080, 0x080, /* white */
+	0x080, 0x080, 0x080, /* white */
+	0x000, 0x0ff, 0x080, /* sea green */
+	0x0ff, 0x0ff, 0x080, /* pastel yellow */
+	0x000, 0x000, 0x080, /* blue */
+	0x0ff, 0x000, 0x080, /* purple */
+	0x000, 0x080, 0x080, /* cyan */
+	0x0ff, 0x080, 0x080, /* pink */
+	0x0ff, 0x000, 0x080, /* purple */
+	0x0ff, 0x0ff, 0x080, /* pastel yellow */
+	0x0ff, 0x0ff, 0x000, /* bright yellow */
+	0x0ff, 0x0ff, 0x0ff, /* bright white */
+	0x0ff, 0x000, 0x000, /* bright red */
+	0x0ff, 0x000, 0x0ff, /* bright magenta */
+	0x0ff, 0x080, 0x000, /* orange */
+	0x0ff, 0x080, 0x0ff, /* pastel magenta */
+	0x000, 0x000, 0x080, /* blue */
+	0x000, 0x0ff, 0x080, /* sea green */
+	0x000, 0x0ff, 0x000, /* bright green */
+	0x000, 0x0ff, 0x0ff, /* bright cyan */
+	0x000, 0x000, 0x000, /* black */
+	0x000, 0x000, 0x0ff, /* bright blue */
+	0x000, 0x080, 0x000, /* green */
+	0x000, 0x080, 0x0ff, /* sky blue */
+	0x080, 0x000, 0x080, /* magenta */
+	0x080, 0x0ff, 0x080, /* pastel green */
+	0x080, 0x0ff, 0x080, /* lime */
+	0x080, 0x0ff, 0x0ff, /* pastel cyan */
+	0x080, 0x000, 0x000, /* Red */
+	0x080, 0x000, 0x0ff, /* mauve */
+	0x080, 0x080, 0x000, /* yellow */
+	0x080, 0x080, 0x0ff  /* pastel blue */
 };
 
 /* the green brightness is equal to the firmware colour index */
 unsigned char amstrad_green_palette[32 * 3] =
 {
-	0x000, 0x07F, 0x000,        /*13*/
-	0x000, 0x07F, 0x000,        /*13*/
-	0x000, 0x0BA, 0x000,        /*19*/
-	0x000, 0x0F5, 0x000,        /*25*/
-	0x000, 0x009, 0x000,        /*1*/
-	0x000, 0x044, 0x000,        /*7*/
-	0x000, 0x062, 0x000,        /*10*/
-	0x000, 0x09C, 0x000,        /*16*/
-	0x000, 0x044, 0x000,        /*7*/
-	0x000, 0x0F5, 0x000,        /*25*/
-	0x000, 0x0EB, 0x000,        /*24*/
-	0x000, 0x0FF, 0x000,        /*26*/
-	0x000, 0x03A, 0x000,        /*6*/
-	0x000, 0x04E, 0x000,        /*8*/
-	0x000, 0x093, 0x000,        /*15*/
-	0x000, 0x0A6, 0x000,        /*17*/
-	0x000, 0x009, 0x000,        /*1*/
-	0x000, 0x0BA, 0x000,        /*19*/
-	0x000, 0x0B0, 0x000,        /*18*/
-	0x000, 0x0C4, 0x000,        /*20*/
-	0x000, 0x000, 0x000,        /*0*/
-	0x000, 0x013, 0x000,        /*2*/
-	0x000, 0x058, 0x000,        /*9*/
-	0x000, 0x06B, 0x000,        /*11*/
-	0x000, 0x027, 0x000,        /*4*/
-	0x000, 0x0D7, 0x000,        /*22*/
-	0x000, 0x0CD, 0x000,        /*21*/
-	0x000, 0x0E1, 0x000,        /*23*/
-	0x000, 0x01D, 0x000,        /*3*/
-	0x000, 0x031, 0x000,        /*5*/
-	0x000, 0x075, 0x000,        /*12*/
-	0x000, 0x089, 0x000         /*14*/
+	0x000, 0x07F, 0x000, /*13*/
+	0x000, 0x07F, 0x000, /*13*/
+	0x000, 0x0BA, 0x000, /*19*/
+	0x000, 0x0F5, 0x000, /*25*/
+	0x000, 0x009, 0x000, /*1*/
+	0x000, 0x044, 0x000, /*7*/
+	0x000, 0x062, 0x000, /*10*/
+	0x000, 0x09C, 0x000, /*16*/
+	0x000, 0x044, 0x000, /*7*/
+	0x000, 0x0F5, 0x000, /*25*/
+	0x000, 0x0EB, 0x000, /*24*/
+	0x000, 0x0FF, 0x000, /*26*/
+	0x000, 0x03A, 0x000, /*6*/
+	0x000, 0x04E, 0x000, /*8*/
+	0x000, 0x093, 0x000, /*15*/
+	0x000, 0x0A6, 0x000, /*17*/
+	0x000, 0x009, 0x000, /*1*/
+	0x000, 0x0BA, 0x000, /*19*/
+	0x000, 0x0B0, 0x000, /*18*/
+	0x000, 0x0C4, 0x000, /*20*/
+	0x000, 0x000, 0x000, /*0*/
+	0x000, 0x013, 0x000, /*2*/
+	0x000, 0x058, 0x000, /*9*/
+	0x000, 0x06B, 0x000, /*11*/
+	0x000, 0x027, 0x000, /*4*/
+	0x000, 0x0D7, 0x000, /*22*/
+	0x000, 0x0CD, 0x000, /*21*/
+	0x000, 0x0E1, 0x000, /*23*/
+	0x000, 0x01D, 0x000, /*3*/
+	0x000, 0x031, 0x000, /*5*/
+	0x000, 0x075, 0x000, /*12*/
+	0x000, 0x089, 0x000  /*14*/
 };
 /**
  * Initialise the palette
  */
-PALETTE_INIT( amstrad_cpc )
+PALETTE_INIT(amstrad_cpc)
 {
-   	if ( ((readinputportbytag("green_display")) & 0x01)==0 )
-	   palette_set_colors(0, amstrad_palette, sizeof(amstrad_palette) / 3);
-   	else
-	   palette_set_colors(0, amstrad_green_palette, sizeof(amstrad_green_palette) / 3);   	
+	if (((readinputportbytag("green_display")) & 0x01) == 0)
+		palette_set_colors(0, amstrad_palette, sizeof(amstrad_palette) / 3);
+	else
+		palette_set_colors(0, amstrad_green_palette, sizeof(amstrad_green_palette) / 3);
 }
 
 /**
@@ -174,94 +174,87 @@ PALETTE_INIT( amstrad_cpc )
  */
 static unsigned char kccomp_get_colour_element(int colour_value)
 {
-	switch (colour_value)
-	{
-		case 0:
-			return 0x00;
-		case 1:
-			return 0x60;
-		case 2:
-			return 0x60;
-		case 3:
-			return 0xff;
+	switch (colour_value) {
+	case 0 :
+		return 0x00;
+	case 1 :
+		return 0x60;
+	case 2 :
+		return 0x60;
+	case 3 :
+		return 0xff;
 	}
 
 	return 0xff;
 }
-
 
 /**
  * The colour rom has the same 32 bytes repeated, but it might be possible to put a new rom in
  * with different data and be able to select the other entries - not tested on a real kc compact yet
  * and not supported by this driver
  */
-PALETTE_INIT( kccomp )
+PALETTE_INIT(kccomp)
 {
 	int i;
 
-	color_prom = color_prom+0x018000;
+	color_prom = color_prom + 0x018000;
 
-	for (i=0; i<32; i++)
-	{
+	for (i = 0; i < 32; i++) {
 		colortable[i] = i;
 		palette_set_color(i,
-			kccomp_get_colour_element((color_prom[i]>>2) & 0x03),
-			kccomp_get_colour_element((color_prom[i]>>4) & 0x03),
-			kccomp_get_colour_element((color_prom[i]>>0) & 0x03));
+			kccomp_get_colour_element((color_prom[i] >> 2) & 0x03),
+			kccomp_get_colour_element((color_prom[i] >> 4) & 0x03),
+			kccomp_get_colour_element((color_prom[i] >> 0) & 0x03));
 	}
 }
-
 
 /**
  * Amstrad Plus
  *
  * The Amstrad Plus has a 4096 colour palette
  */
-PALETTE_INIT( amstrad_plus )
+PALETTE_INIT(amstrad_plus)
 {
 	int i;
 
-	for ( i = 0; i < 0x1000; i++ ) 
-	{
+	for ( i = 0; i < 0x1000; i++ ) {
 		int r, g, b;
 
-		r = ( i >> 8 ) & 0x0f;
-		g = ( i >> 4 ) & 0x0f;
+		r = (i >> 8) & 0x0f;
+		g = (i >> 4) & 0x0f;
 		b = i & 0x0f;
 
-		r = ( r << 4 ) | ( r );
-		g = ( g << 4 ) | ( g );
-		b = ( b << 4 ) | ( b );
+		r = (r << 4) | (r);
+		g = (g << 4) | (g);
+		b = (b << 4) | (b);
 
 		palette_set_color(i, r, g, b);
 		colortable[i] = i;
 	}
 }
 
-
 static void amstrad_init_lookups(void)
 {
 	int i;
 
-	for (i=0; i<256; i++)
-	{
+	for (i = 0; i < 256; i++) {
 		int pen;
 
 		pen = (
-			((i & (1<<7))>>(7-0)) |
-			((i & (1<<3))>>(3-1)) |
-			((i & (1<<5))>>(5-2)) |
-                        ((i & (1<<1))<<2)
-			);
+			((i & (1 << 7)) >> (7 - 0)) |
+			((i & (1 << 3)) >> (3 - 1)) |
+			((i & (1 << 5)) >> (5 - 2)) |
+			((i & (1 << 1)) << 2)
+		);
 
 		Mode0Lookup[i] = pen;
 
 		Mode3Lookup[i] = pen & 0x03;
 
 		pen = (
-			( ( (i & (1<<7)) >>7) <<0) |
-		        ( ( (i & (1<<3)) >>3) <<1)
-			);
+			(((i & (1 << 7)) >> 7) << 0) |
+			(((i & (1 << 3)) >> 3) << 1)
+		);
 
 		Mode1Lookup[i] = pen;
 
@@ -272,7 +265,7 @@ static void amstrad_init_lookups(void)
  */
 void amstrad_vh_update_colour(int PenIndex, int hw_colour_index)
 {
-  amstrad_GateArray_render_colours[PenIndex] = Machine->pens[hw_colour_index];
+	amstrad_GateArray_render_colours[PenIndex] = Machine->pens[hw_colour_index];
 }
 
 /**
@@ -281,12 +274,12 @@ void amstrad_vh_update_colour(int PenIndex, int hw_colour_index)
 void amstrad_vh_update_mode(int new_mode)
 {
 	amstrad_current_mode = new_mode;
-	
+
 }
 
 static void amstrad_draw_screen_disabled(void)
 {
-	plot_box(amstrad_bitmap,x_screen_pos,y_screen_pos,AMSTRAD_CHARACTERS*2,1,amstrad_GateArray_render_colours[16]);
+	plot_box(amstrad_bitmap, x_screen_pos, y_screen_pos, AMSTRAD_CHARACTERS * 2, 1, amstrad_GateArray_render_colours[16]);
 }
 
 /**
@@ -294,14 +287,14 @@ static void amstrad_draw_screen_disabled(void)
  */
 static void amstrad_draw_screen_enabled_mode_0(void)
 {
-	mame_bitmap *bitmap = amstrad_bitmap;
+	mame_bitmap* bitmap = amstrad_bitmap;
 
 	int ma = amstrad_CRTC_MA;
 	int ra = amstrad_CRTC_RA;
 	/* calc mem addr to fetch data from	based on ma, and ra */
-	unsigned int addr = (((ma>>(4+8)) & 0x03)<<14) |
-			((ra & 0x07)<<11) |
-			((ma & 0x03ff)<<1);
+	unsigned int addr = (((ma >> (4 + 8)) & 0x03) << 14) |
+		((ra & 0x07) << 11) |
+		((ma & 0x03ff) << 1);
 
 	int x = x_screen_pos;
 	int y = y_screen_pos;
@@ -311,25 +304,25 @@ static void amstrad_draw_screen_enabled_mode_0(void)
 
 	cpcpen = Mode0Lookup[data];
 	messpen = amstrad_GateArray_render_colours[cpcpen];
-	plot_box(bitmap,x,y,4,1,messpen);
+	plot_box(bitmap, x, y, 4, 1, messpen);
 
-	data = data<<1;
-
-	cpcpen = Mode0Lookup[data];
-	messpen = amstrad_GateArray_render_colours[cpcpen];
-	plot_box(bitmap,x+4,y,4,1,messpen);
-
-	data = mess_ram[addr+1];
+	data = data << 1;
 
 	cpcpen = Mode0Lookup[data];
 	messpen = amstrad_GateArray_render_colours[cpcpen];
-	plot_box(bitmap,x+8,y,4,1,messpen);
+	plot_box(bitmap, x + 4, y, 4, 1, messpen);
 
-	data = data<<1;
+	data = mess_ram[addr + 1];
 
 	cpcpen = Mode0Lookup[data];
 	messpen = amstrad_GateArray_render_colours[cpcpen];
-	plot_box(bitmap,x+12,y,4,1,messpen);
+	plot_box(bitmap, x + 8, y, 4, 1, messpen);
+
+	data = data << 1;
+
+	cpcpen = Mode0Lookup[data];
+	messpen = amstrad_GateArray_render_colours[cpcpen];
+	plot_box(bitmap, x + 12, y, 4, 1, messpen);
 }
 
 /**
@@ -337,34 +330,34 @@ static void amstrad_draw_screen_enabled_mode_0(void)
  */
 static void amstrad_draw_screen_enabled_mode_1(void)
 {
-	mame_bitmap *bitmap = amstrad_bitmap;
+	mame_bitmap* bitmap = amstrad_bitmap;
 
 	int ma = amstrad_CRTC_MA;
 	int ra = amstrad_CRTC_RA;
 /* calc mem addr to fetch data from	based on ma, and ra */
-	unsigned int addr = (((ma>>(4+8)) & 0x03)<<14) |
-			((ra & 0x07)<<11) |
-			((ma & 0x03ff)<<1);
+	unsigned int addr = (((ma >> (4 + 8)) & 0x03) << 14) |
+		((ra & 0x07) << 11) |
+		((ma & 0x03ff) << 1);
 
 	int x = x_screen_pos;
 	int y = y_screen_pos;
 
-  int i, cpcpen, messpen; 
-  unsigned char data1 = mess_ram[addr];
-  unsigned char data2 = mess_ram[addr+1];
+	int i, cpcpen, messpen;
+	unsigned char data1 = mess_ram[addr];
+	unsigned char data2 = mess_ram[addr + 1];
 
-  for (i=0;i<4;i++) {
-		cpcpen = Mode1Lookup[data1& 0xFF];
-    messpen = amstrad_GateArray_render_colours[cpcpen];
-  	plot_box(bitmap,x,y,2,1,messpen);
+	for (i = 0; i < 4; i++) {
+		cpcpen = Mode1Lookup[data1 & 0xFF];
+		messpen = amstrad_GateArray_render_colours[cpcpen];
+		plot_box(bitmap, x, y, 2, 1, messpen);
 
 		cpcpen = Mode1Lookup[data2];
-    messpen = amstrad_GateArray_render_colours[cpcpen];
-  	plot_box(bitmap,x+8,y,2,1,messpen);
+		messpen = amstrad_GateArray_render_colours[cpcpen];
+		plot_box(bitmap, x + 8, y, 2, 1, messpen);
 
-  	x += 2;
-		data1 = data1<<1;
-		data2 = data2<<1;
+		x += 2;
+		data1 = data1 << 1;
+		data2 = data2 << 1;
 	}
 }
 
@@ -373,28 +366,26 @@ static void amstrad_draw_screen_enabled_mode_1(void)
  */
 static void amstrad_draw_screen_enabled_mode_2(void)
 {
-	mame_bitmap *bitmap = amstrad_bitmap;
+	mame_bitmap* bitmap = amstrad_bitmap;
 
 	int ma = amstrad_CRTC_MA;
 	int ra = amstrad_CRTC_RA;
 /* calc mem addr to fetch data from	based on ma, and ra */
-	unsigned int addr = (((ma>>(4+8)) & 0x03)<<14) |
-			((ra & 0x07)<<11) |
-			((ma & 0x03ff)<<1);
+	unsigned int addr = (((ma >> (4 + 8)) & 0x03) << 14) |
+		((ra & 0x07) << 11) |
+		((ma & 0x03ff) << 1);
 
 	int x = x_screen_pos;
 	int y = y_screen_pos;
 	int i, cpcpen, messpen;
-	unsigned long data = (mess_ram[addr]<<8) | mess_ram[addr+1];
+	unsigned long data = (mess_ram[addr] << 8) | mess_ram[addr + 1];
 
-
-	for (i=0; i<16; i++)
-	{
-		cpcpen = (data>>15) & 0x01;
+	for (i = 0; i < 16; i++) {
+		cpcpen = (data >> 15) & 0x01;
 		messpen = amstrad_GateArray_render_colours[cpcpen];
-		plot_pixel(bitmap,x,y,messpen);
-    x++;        
-		data = data<<1;
+		plot_pixel(bitmap, x, y, messpen);
+		x++;
+		data = data << 1;
 	}
 }
 
@@ -403,14 +394,14 @@ static void amstrad_draw_screen_enabled_mode_2(void)
  */
 static void amstrad_draw_screen_enabled_mode_3(void)
 {
-	mame_bitmap *bitmap = amstrad_bitmap;
+	mame_bitmap* bitmap = amstrad_bitmap;
 
 	int ma = amstrad_CRTC_MA;
 	int ra = amstrad_CRTC_RA;
 /* calc mem addr to fetch data from	based on ma, and ra */
-	unsigned int addr = (((ma>>(4+8)) & 0x03)<<14) |
-			((ra & 0x07)<<11) |
-			((ma & 0x03ff)<<1);
+	unsigned int addr = (((ma >> (4 + 8)) & 0x03) << 14) |
+		((ra & 0x07) << 11) |
+		((ma & 0x03ff) << 1);
 
 	int x = x_screen_pos;
 	int y = y_screen_pos;
@@ -419,25 +410,25 @@ static void amstrad_draw_screen_enabled_mode_3(void)
 
 	cpcpen = Mode3Lookup[data];
 	messpen = amstrad_GateArray_render_colours[cpcpen];
-	plot_box(bitmap,x,y,4,1,messpen);
+	plot_box(bitmap, x, y, 4, 1, messpen);
 
-	data = data<<1;
-
-	cpcpen = Mode3Lookup[data];
-	messpen = amstrad_GateArray_render_colours[cpcpen];
-	plot_box(bitmap,x+4,y,4,1,messpen);
-
-	data = mess_ram[addr+1];
+	data = data << 1;
 
 	cpcpen = Mode3Lookup[data];
 	messpen = amstrad_GateArray_render_colours[cpcpen];
-	plot_box(bitmap,x+8,y,4,1,messpen);
+	plot_box(bitmap, x + 4, y, 4, 1, messpen);
 
-	data = data<<1;
+	data = mess_ram[addr + 1];
 
 	cpcpen = Mode3Lookup[data];
 	messpen = amstrad_GateArray_render_colours[cpcpen];
-	plot_box(bitmap,x+12,y,4,1,messpen);
+	plot_box(bitmap, x + 8, y, 4, 1, messpen);
+
+	data = data << 1;
+
+	cpcpen = Mode3Lookup[data];
+	messpen = amstrad_GateArray_render_colours[cpcpen];
+	plot_box(bitmap, x + 12, y, 4, 1, messpen);
 }
 
 /**
@@ -446,12 +437,11 @@ static void amstrad_draw_screen_enabled_mode_3(void)
 void amstrad_vh_execute_crtc_cycles(int dummy)
 {
 	crtc6845_clock(); /* Clock the 6845 */
-	if ((x_screen_pos >= 0) && (x_screen_pos < AMSTRAD_SCREEN_WIDTH) && (y_screen_pos >= 0))
-	{
+	if ((x_screen_pos >= 0) && (x_screen_pos < AMSTRAD_SCREEN_WIDTH) && (y_screen_pos >= 0)) {
 		/* render the screen */
 		(draw_function)();
 	}
-	x_screen_pos += (AMSTRAD_CHARACTERS*2); /* Move to next raster */
+	x_screen_pos += (AMSTRAD_CHARACTERS * 2); /* Move to next raster */
 /* } */
 }
 
@@ -474,44 +464,36 @@ static void amstrad_Set_RA(int offset, int data)
  */
 static void amstrad_Set_HS(int offset, int data)
 {
-	if (data != 0)
-	{
+	if (data != 0) {
 		amstrad_render_mode = amstrad_current_mode;
 		x_screen_pos = x_screen_offset;
-	}
-	else
-	{
+	} else {
 		/* End of CRTC_HSync */
-		if (y_screen_pos<AMSTRAD_SCREEN_HEIGHT)
-		{
+		if (y_screen_pos < AMSTRAD_SCREEN_HEIGHT) {
 			y_screen_pos++;
 		}
 /* The GA has a counter that increments on every falling edge of the CRTC generated HSYNC signal. */
- 
-  amstrad_CRTC_HS_Counter++;
 
-		if (amstrad_CRTC_HS_After_VS_Counter != 0)
-		{
+		amstrad_CRTC_HS_Counter++;
+
+		if (amstrad_CRTC_HS_After_VS_Counter != 0) {
 			amstrad_CRTC_HS_After_VS_Counter--;
-			
-			if (amstrad_CRTC_HS_After_VS_Counter == 0)
-			{
-				if (amstrad_CRTC_HS_Counter >= 32)
-				{
-					cpunum_set_input_line(0,0, ASSERT_LINE);
+
+			if (amstrad_CRTC_HS_After_VS_Counter == 0) {
+				if (amstrad_CRTC_HS_Counter >= 32) {
+					cpunum_set_input_line(0, 0, ASSERT_LINE);
 				}
 				amstrad_CRTC_HS_Counter = 0;
 			}
 		}
-		
-		if (amstrad_CRTC_HS_Counter == 52)
-		{
+
+		if (amstrad_CRTC_HS_Counter == 52) {
 			amstrad_CRTC_HS_Counter = 0;
-			cpunum_set_input_line(0,0, ASSERT_LINE);
+			cpunum_set_input_line(0, 0, ASSERT_LINE);
 		}
 	}
 	amstrad_CRTC_HS = data;
-} 
+}
 
 /**
  * CRTC - Set new Vertical Sync Status
@@ -520,13 +502,13 @@ static void amstrad_Set_VS(int offset, int data)
 {
 /* New CRTC_VSync */
 /* if (((amstrad_CRTC_VS^data) != 0)&&(data != 0)) { */
-  if (data != 0) {
-    y_screen_pos = y_screen_offset;
-      x_screen_pos = x_screen_offset;
+	if (data != 0) {
+		y_screen_pos = y_screen_offset;
+		x_screen_pos = x_screen_offset;
 /* Reset the amstrad_CRTC_HS_After_VS_Counter */
-    amstrad_CRTC_HS_After_VS_Counter = 2;
-  }
-  amstrad_CRTC_VS = data;
+		amstrad_CRTC_HS_After_VS_Counter = 2;
+	}
+	amstrad_CRTC_VS = data;
 }
 
 /**
@@ -535,27 +517,24 @@ static void amstrad_Set_VS(int offset, int data)
 static void amstrad_Set_DE(int offset, int data)
 {
 	amstrad_CRTC_DE = data;
-	if (amstrad_CRTC_DE == 0)
-	{
+	if (amstrad_CRTC_DE == 0) {
 		draw_function = amstrad_draw_screen_disabled;
-	}
-	else
-	{
+	} else {
 		switch (amstrad_current_mode) {
-		case 0x00:
+		case 0x00 :
 			draw_function = amstrad_draw_screen_enabled_mode_0;
 			break;
-		case 0x01:
+		case 0x01 :
 			draw_function = amstrad_draw_screen_enabled_mode_1;
 			break;
-		case 0x02:
+		case 0x02 :
 			draw_function = amstrad_draw_screen_enabled_mode_2;
 			break;
-		case 0x03:
+		case 0x03 :
 			draw_function = amstrad_draw_screen_enabled_mode_3;
 			break;
 		}
-  	 }
+	}
 }
 
 /**
@@ -567,7 +546,7 @@ static void amstrad_Set_CR(int offset, int data)
 }
 /* The cursor is not used on Amstrad. The CURSOR signal is available on the Expansion port for other hardware to use. */
 
-static struct crtc6845_interface amstrad6845= {
+static struct crtc6845_interface amstrad6845 = {
 	amstrad_Set_MA, /* Memory Address register */
 	amstrad_Set_RA, /* Row Address register */
 	amstrad_Set_HS, /* Horizontal status */
@@ -580,25 +559,23 @@ static struct crtc6845_interface amstrad6845= {
  * amstrad_vh_screenrefresh
  * resfresh the amstrad video screen
  */
-VIDEO_UPDATE( amstrad )
+VIDEO_UPDATE(amstrad)
 {
 	rectangle rect;
 
 	rect.min_x = 0;
-	rect.max_x = AMSTRAD_SCREEN_WIDTH-1;
+	rect.max_x = AMSTRAD_SCREEN_WIDTH - 1;
 	rect.min_y = 0;
-	rect.max_y = AMSTRAD_SCREEN_HEIGHT-1;
+	rect.max_y = AMSTRAD_SCREEN_HEIGHT - 1;
 
-    copybitmap(bitmap, amstrad_bitmap, 0,0,0,0,&rect, TRANSPARENCY_NONE,0); 
+	copybitmap(bitmap, amstrad_bitmap, 0, 0, 0, 0, &rect, TRANSPARENCY_NONE, 0);
 }
-
-
 
 /**
  * amstrad_vh_start
  * Initialize the amstrad video emulation
  */
-VIDEO_START( amstrad )
+VIDEO_START(amstrad)
 {
 	amstrad_init_lookups();
 
@@ -606,15 +583,16 @@ VIDEO_START( amstrad )
 	crtc6845_config(&amstrad6845);
 	crtc6845_reset(0);
 	crtc6845_get_state(0, &amstrad_vidhrdw_6845_state);
-	
+
 	draw_function = amstrad_draw_screen_disabled;
-	
+
 	amstrad_CRTC_HS_After_VS_Counter = 2;
 	x_screen_pos = x_screen_offset;
 	y_screen_pos = y_screen_offset;
 
-	amstrad_bitmap = auto_bitmap_alloc_depth(AMSTRAD_SCREEN_WIDTH, AMSTRAD_SCREEN_HEIGHT,16);
+	amstrad_bitmap = auto_bitmap_alloc_depth(AMSTRAD_SCREEN_WIDTH, AMSTRAD_SCREEN_HEIGHT, 16);
 
 	return 0;
 
 }
+

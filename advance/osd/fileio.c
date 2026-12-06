@@ -45,28 +45,28 @@
 struct fileio_handle {
 	adv_fz* f; /**< File opened. */
 
-	unsigned crc; /**< Current crc value of the file. */
+	unsigned crc;   /**< Current crc value of the file. */
 	int is_crc_set; /**< If the crc was computed. */
 };
 
 /** Directory handle used by all the osd_dir_* functions. */
 struct dirio_handle {
-	DIR* h; /**< Dir opened. */
-	char* dir; /**< Name of the directory opened. */
+	DIR* h;        /**< Dir opened. */
+	char* dir;     /**< Name of the directory opened. */
 	char* pattern; /** Pattern applyed at the directory. */
 };
 
-#define FILEIO_MODE_FILE 0 /**< Single file. */
+#define FILEIO_MODE_FILE   0 /**< Single file. */
 #define FILEIO_MODE_SINGLE 1 /**< Single dir. */
-#define FILEIO_MODE_MULTI 2 /**< Multi dir. */
+#define FILEIO_MODE_MULTI  2 /**< Multi dir. */
 
 struct fileio_item {
-	int type; /**< FILETYPE_* */
+	int type;           /**< FILETYPE_* */
 	const char* config; /**< Configuration directory tag. */
-	const char* def; /**< Default directory. */
-	unsigned mode; /**< Mode type. */
-	unsigned dir_mac; /**< Number of directories. */
-	char** dir_map; /**< Vector of directories. */
+	const char* def;    /**< Default directory. */
+	unsigned mode;      /**< Mode type. */
+	unsigned dir_mac;   /**< Number of directories. */
+	char** dir_map;     /**< Vector of directories. */
 };
 
 static struct fileio_item FILEIO_CONFIG[] = {
@@ -85,8 +85,8 @@ static struct fileio_item FILEIO_CONFIG[] = {
 	{ FILETYPE_MEMCARD, "dir_memcard", "memcard", FILEIO_MODE_SINGLE, 0, 0 },
 	{ FILETYPE_SCREENSHOT, "dir_snap", "snap", FILEIO_MODE_SINGLE, 0, 0 },
 	/* FILETYPE_MOVIE */
-	{ FILETYPE_HISTORY, 0, 0, FILEIO_MODE_FILE, 0, 0 }, /* used for history.dat, mameinfo.dat */
-	{ FILETYPE_CHEAT, 0, 0, FILEIO_MODE_FILE, 0, 0 }, /* used for cheat.dat */
+	{ FILETYPE_HISTORY, 0, 0, FILEIO_MODE_FILE, 0, 0 },  /* used for history.dat, mameinfo.dat */
+	{ FILETYPE_CHEAT, 0, 0, FILEIO_MODE_FILE, 0, 0 },    /* used for cheat.dat */
 	{ FILETYPE_LANGUAGE, 0, 0, FILEIO_MODE_FILE, 0, 0 }, /* used for language file */
 	/* FILETYPE_CTRLR */
 	/* FILETYPE_INI */
@@ -175,16 +175,16 @@ static int partialequal(const char* zipfile, const char* file)
 	return !*s1 && !*s2;
 }
 
-static void osd_errno_to_filerr(osd_file_error *error)
+static void osd_errno_to_filerr(osd_file_error* error)
 {
 	switch (errno) {
-	case ENOENT:
+	case ENOENT :
 		*error = FILEERR_NOT_FOUND;
 		break;
-	case EACCES:
+	case EACCES :
 		*error = FILEERR_ACCESS_DENIED;
 		break;
-	default:
+	default :
 		*error = FILEERR_FAILURE;
 		break;
 	}
@@ -196,7 +196,7 @@ static void osd_errno_to_filerr(osd_file_error *error)
  */
 }
 
-osd_file* osd_fopen(int pathtype, int pathindex, const char* filename, const char* mode, osd_file_error *error)
+osd_file* osd_fopen(int pathtype, int pathindex, const char* filename, const char* mode, osd_file_error* error)
 {
 	struct fileio_item* i;
 	char path_buffer[FILE_MAXPATH];
@@ -404,7 +404,7 @@ UINT32 osd_fwrite(osd_file* file, const void* buffer, UINT32 length)
 	return r;
 }
 
-int osd_create_directory(int pathtype, int pathindex, const char *dirname)
+int osd_create_directory(int pathtype, int pathindex, const char* dirname)
 {
 	struct fileio_item* i;
 	char path_buffer[FILE_MAXPATH];
@@ -441,7 +441,7 @@ void osd_change_device(const char* device)
 	log_std(("osd: osd_change_devicee(device:%s)\n", device));
 }
 
-const char *osd_get_device_name(int i)
+const char* osd_get_device_name(int i)
 {
 	log_std(("osd: osd_get_device_name(i:%d)\n", i));
 	return "";
@@ -574,14 +574,14 @@ const char* osd_get_cwd(void)
 	return FILEIO_CWD_BUFFER;
 }
 
-int osd_select_file(mess_image *img, char *filename)
+int osd_select_file(mess_image* img, char* filename)
 {
 	log_std(("osd: osd_select_file(image:%p, filename:%s)\n", img, filename));
 
 	return 0;
 }
 
-void osd_image_load_status_changed(mess_image *img, int is_final_unload)
+void osd_image_load_status_changed(mess_image* img, int is_final_unload)
 {
 	log_std(("osd: osd_image_load_status_changed(image:%p, is_final_unload:%d)\n", img, is_final_unload));
 }
@@ -652,7 +652,7 @@ char* osd_dirname(const char* file)
 
 static char FILEIO_SEPARATOR[2];
 
-const char *osd_path_separator(void)
+const char* osd_path_separator(void)
 {
 	FILEIO_SEPARATOR[0] = file_dir_slash();
 	FILEIO_SEPARATOR[1] = 0;
@@ -664,7 +664,7 @@ int osd_is_path_separator(char ch)
 	return ch == file_dir_slash();
 }
 
-int osd_is_absolute_path(const char *path)
+int osd_is_absolute_path(const char* path)
 {
 	return file_path_is_abs(path);
 }
@@ -674,7 +674,7 @@ void osd_begin_final_unloading(void)
 	log_std(("osd: osd_begin_final_unloading()\n"));
 }
 
-void osd_config_save_xml(int type, struct _mame_file *file)
+void osd_config_save_xml(int type, struct _mame_file* file)
 {
 	log_std(("osd: osd_config_save_xml(type:%d,file:%p)\n", type, file));
 }
@@ -698,7 +698,7 @@ static adv_error path_allocate(char*** dir_map, unsigned* dir_mac, const char* p
 
 	token = strtok(temp_path, separator);
 	while (token) {
-		*dir_map = realloc(*dir_map, ((*dir_mac) + 1) * sizeof(char *));
+		*dir_map = realloc(*dir_map, ((*dir_mac) + 1) * sizeof(char*));
 		if (!*dir_map)
 			return -1;
 		(*dir_map)[*dir_mac] = strdup(token);
@@ -731,9 +731,9 @@ adv_error advance_fileio_init(struct advance_fileio_context* context, adv_conf* 
 		if (i->config) {
 			const char* def = 0;
 			switch (i->mode) {
-			case FILEIO_MODE_MULTI: def = file_config_dir_multidir(i->def); break;
-			case FILEIO_MODE_SINGLE: def = file_config_dir_singledir(i->def); break;
-			case FILEIO_MODE_FILE: def = file_config_dir_singlefile(); break;
+			case FILEIO_MODE_MULTI : def = file_config_dir_multidir(i->def); break;
+			case FILEIO_MODE_SINGLE : def = file_config_dir_singledir(i->def); break;
+			case FILEIO_MODE_FILE : def = file_config_dir_singlefile(); break;
 			}
 			if (def)
 				conf_string_register_default(cfg_context, i->config, def);
@@ -777,9 +777,9 @@ void advance_fileio_default_dir(void)
 		if (i->config && i->def) {
 			const char* def = 0;
 			switch (i->mode) {
-			case FILEIO_MODE_MULTI: def = file_config_dir_multidir(i->def); break;
-			case FILEIO_MODE_SINGLE: def = file_config_dir_singledir(i->def); break;
-			case FILEIO_MODE_FILE: def = file_config_dir_singlefile(); break;
+			case FILEIO_MODE_MULTI : def = file_config_dir_multidir(i->def); break;
+			case FILEIO_MODE_SINGLE : def = file_config_dir_singledir(i->def); break;
+			case FILEIO_MODE_FILE : def = file_config_dir_singlefile(); break;
 			}
 			if (def) {
 				char** dir_map;
@@ -810,9 +810,9 @@ adv_error advance_fileio_config_load(struct advance_fileio_context* context, adv
 			const char* a;
 
 			switch (i->mode) {
-			case FILEIO_MODE_MULTI: a = file_config_list(s, file_config_dir_multidir, 0); break;
-			case FILEIO_MODE_SINGLE: a = file_config_list(s, file_config_dir_singledir, 0); break;
-			default: a = s; break;
+			case FILEIO_MODE_MULTI : a = file_config_list(s, file_config_dir_multidir, 0); break;
+			case FILEIO_MODE_SINGLE : a = file_config_list(s, file_config_dir_singledir, 0); break;
+			default : a = s; break;
 			}
 
 			log_std(("advance:fileio: %s %s\n", i->config, a));

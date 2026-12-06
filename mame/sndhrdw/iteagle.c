@@ -6,17 +6,16 @@
 #include "streams.h"
 
 #define SAMPLE_RATE 22050
-#define CONTROL (0x00 / 4)
-#define STATUS (0x04 / 4)
-#define PAGE (0x0c / 4)
-#define SRC (0x10 / 4)
-#define CODEC (0x14 / 4)
-#define SERIAL (0x20 / 4)
-#define COUNT (0x24 / 4)
-#define HOST (0x30 / 4)
+#define CONTROL     (0x00 / 4)
+#define STATUS      (0x04 / 4)
+#define PAGE        (0x0c / 4)
+#define SRC         (0x10 / 4)
+#define CODEC       (0x14 / 4)
+#define SERIAL      (0x20 / 4)
+#define COUNT       (0x24 / 4)
+#define HOST        (0x30 / 4)
 
-static struct
-{
+static struct {
 	UINT32 base;
 	UINT16 length, position;
 	UINT32 count;
@@ -24,7 +23,7 @@ static struct
 	UINT8 lane;
 } channel[3];
 
-static sound_stream *stream;
+static sound_stream* stream;
 static UINT32 regs[16], cache[64];
 static UINT16 src_ram[128], codec[128];
 static int bus_master;
@@ -40,8 +39,7 @@ static void update_irq(void)
 
 static void sample_done(int index)
 {
-	if (channel[index].count++ == (regs[COUNT + index] & 0xffff))
-	{
+	if (channel[index].count++ == (regs[COUNT + index] & 0xffff)) {
 		if (!(regs[SERIAL] & (0x2000 << index)))
 			channel[index].count = 0;
 		if (regs[SERIAL] & (0x100 << index))
@@ -49,17 +47,15 @@ static void sample_done(int index)
 	}
 }
 
-static void audio_update(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int samples)
+static void audio_update(void* param, stream_sample_t** inputs, stream_sample_t** outputs, int samples)
 {
 	int i, index;
 	UINT32 old_status = regs[STATUS];
 
-	for (i = 0; i < samples; i++)
-	{
+	for (i = 0; i < samples; i++) {
 		int left = 0, right = 0;
 
-		for (index = 0; index < 3; index++)
-		{
+		for (index = 0; index < 3; index++) {
 			int format = (regs[SERIAL] >> (2 * index)) & 3;
 			UINT32 word;
 
@@ -68,44 +64,38 @@ static void audio_update(void *param, stream_sample_t **inputs, stream_sample_t 
 				channel[index].count > (regs[COUNT + index] & 0xffff))
 				continue;
 
-			if (index == 2)
-			{
-				if (bus_master && ++channel[index].lane == (4 >> ((format + 1) / 2)))
-				{
+			if (index == 2) {
+				if (bus_master && ++channel[index].lane == (4 >> ((format + 1) / 2))) {
 					iteagle_pci_dma_w(channel[index].base + 4 * channel[index].position, 0);
 					if (channel[index].position++ == channel[index].length)
 						channel[index].position = 0;
 					channel[index].lane = 0;
 				}
-			}
-			else if (bus_master)
-			{
-				if (!channel[index].lane)
-				{
+			} else if (bus_master) {
+				if (!channel[index].lane) {
 					channel[index].word = iteagle_pci_dma_r(channel[index].base + 4 * channel[index].position);
 					if (channel[index].position++ == channel[index].length)
 						channel[index].position = 0;
 				}
 
 				word = channel[index].word >> (8 * channel[index].lane);
-				switch (format)
-				{
-					case 0:
-						left += (((int)word & 0xff) - 128) * 256;
-						right += (((int)word & 0xff) - 128) * 256;
-						break;
-					case 1:
-						left += (((int)word & 0xff) - 128) * 256;
-						right += (((int)(word >> 8) & 0xff) - 128) * 256;
-						break;
-					case 2:
-						left += (INT16)word;
-						right += (INT16)word;
-						break;
-					case 3:
-						left += (INT16)word;
-						right += (INT16)(word >> 16);
-						break;
+				switch (format) {
+				case 0 :
+					left += (((int)word & 0xff) - 128) * 256;
+					right += (((int)word & 0xff) - 128) * 256;
+					break;
+				case 1 :
+					left += (((int)word & 0xff) - 128) * 256;
+					right += (((int)(word >> 8) & 0xff) - 128) * 256;
+					break;
+				case 2 :
+					left += (INT16)word;
+					right += (INT16)word;
+					break;
+				case 3 :
+					left += (INT16)word;
+					right += (INT16)(word >> 16);
+					break;
 				}
 				channel[index].lane = (channel[index].lane + (1 << ((format + 1) / 2))) & 3;
 			}
@@ -126,7 +116,7 @@ static void audio_tick(int param)
 		stream_update(stream, 0);
 }
 
-static void *audio_start(int clock, const struct CustomSound_interface *config)
+static void* audio_start(int clock, const struct CustomSound_interface* config)
 {
 	stream = stream_create(0, 2, SAMPLE_RATE, NULL, audio_update);
 	/* Service sample-count interrupts even between mixer updates. */
@@ -134,7 +124,7 @@ static void *audio_start(int clock, const struct CustomSound_interface *config)
 	return stream;
 }
 
-static void audio_reset(void *token)
+static void audio_reset(void* token)
 {
 	stream_update(stream, 0);
 	memset(regs, 0, sizeof(regs));
@@ -154,21 +144,19 @@ const struct CustomSound_interface iteagle_es1373_interface =
 
 static int host_channel(offs_t offset)
 {
-	switch (regs[PAGE] & 15)
-	{
-		case 12: return (offset - HOST) / 2;
-		case 13: if (offset < HOST + 2) return 2;
+	switch (regs[PAGE] & 15) {
+	case 12 : return (offset - HOST) / 2;
+	case 13 : if (offset < HOST + 2) return 2;
 	}
 	return -1;
 }
 
-READ32_HANDLER( iteagle_es1373_r )
+READ32_HANDLER(iteagle_es1373_r)
 {
 	int index;
 
 	stream_update(stream, 0);
-	if (offset >= HOST)
-	{
+	if (offset >= HOST) {
 		index = host_channel(offset);
 		if (index >= 0)
 			return offset & 1 ? ((UINT32)channel[index].position << 16) | channel[index].length : channel[index].base;
@@ -179,7 +167,7 @@ READ32_HANDLER( iteagle_es1373_r )
 	return regs[offset];
 }
 
-WRITE32_HANDLER( iteagle_es1373_w )
+WRITE32_HANDLER(iteagle_es1373_w)
 {
 	UINT32 value;
 	int index;
@@ -188,20 +176,16 @@ WRITE32_HANDLER( iteagle_es1373_w )
 	if (offset == STATUS)
 		return;
 
-	if (offset >= HOST)
-	{
-		UINT32 *entry = &cache[((regs[PAGE] & 15) << 2) | (offset - HOST)];
+	if (offset >= HOST) {
+		UINT32* entry = &cache[((regs[PAGE] & 15) << 2) | (offset - HOST)];
 		COMBINE_DATA(entry);
 		index = host_channel(offset);
-		if (index >= 0)
-		{
-			if (offset & 1)
-			{
+		if (index >= 0) {
+			if (offset & 1) {
 				channel[index].length = *entry;
 				channel[index].position = *entry >> 16;
 				channel[index].lane = 0;
-			}
-			else
+			} else
 				channel[index].base = *entry;
 		}
 		return;
@@ -209,33 +193,32 @@ WRITE32_HANDLER( iteagle_es1373_w )
 
 	COMBINE_DATA(&regs[offset]);
 	value = regs[offset];
-	switch (offset)
-	{
-		case SRC:
-			index = (value >> 25) & 127;
-			if (value & 0x01000000)
-				src_ram[index] = value;
-			else
-				regs[SRC] = (value & 0xffff0000) | src_ram[index];
-			break;
-		case CODEC:
-			index = (value >> 16) & 127;
-			if (value & 0x00800000)
-				regs[CODEC] = (value & 0xffff0000) | codec[index] | 0x80000000;
-			else
-				codec[index] = value;
-			break;
-		case SERIAL:
-			for (index = 0; index < 3; index++)
-				if (!(value & (0x100 << index)))
-					regs[STATUS] &= ~(4 >> index);
-			update_irq();
-			break;
-		case COUNT:
-		case COUNT + 1:
-		case COUNT + 2:
-			channel[offset - COUNT].count = 0;
-			break;
+	switch (offset) {
+	case SRC :
+		index = (value >> 25) & 127;
+		if (value & 0x01000000)
+			src_ram[index] = value;
+		else
+			regs[SRC] = (value & 0xffff0000) | src_ram[index];
+		break;
+	case CODEC :
+		index = (value >> 16) & 127;
+		if (value & 0x00800000)
+			regs[CODEC] = (value & 0xffff0000) | codec[index] | 0x80000000;
+		else
+			codec[index] = value;
+		break;
+	case SERIAL :
+		for (index = 0; index < 3; index++)
+			if (!(value & (0x100 << index)))
+				regs[STATUS] &= ~(4 >> index);
+		update_irq();
+		break;
+	case COUNT :
+	case COUNT + 1 :
+	case COUNT + 2 :
+		channel[offset - COUNT].count = 0;
+		break;
 	}
 }
 
@@ -244,3 +227,4 @@ void iteagle_es1373_bus_master(int enable)
 	stream_update(stream, 0);
 	bus_master = enable;
 }
+

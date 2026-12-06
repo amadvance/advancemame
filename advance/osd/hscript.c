@@ -129,7 +129,7 @@ struct symbol {
 	{ "lpt1", 0x378 }, /* LEGACY Removed in 0.87 */
 	{ "lpt2", 0x278 }, /* LEGACY Removed in 0.87 */
 	{ "lpt3", 0x3bc }, /* LEGACY Removed in 0.87 */
-	{ "kdb", 0 }, /* LEGACY Removed in 0.87 */
+	{ "kdb", 0 },      /* LEGACY Removed in 0.87 */
 	{ 0, 0 }
 };
 
@@ -143,13 +143,13 @@ static struct script_value* script_constant_get(union script_arg_extra argextra)
 static struct script_value* script_text_get(union script_arg_extra argextra)
 {
 	switch (argextra.value) {
-	case 0:
+	case 0 :
 		return script_value_alloc_text(STATE.info_desc_buffer);
-	case 1:
+	case 1 :
 		return script_value_alloc_text(STATE.info_manufacturer_buffer);
-	case 2:
+	case 2 :
 		return script_value_alloc_text(STATE.info_year_buffer);
-	case 3:
+	case 3 :
 		return script_value_alloc_text(STATE.info_throttle_buffer);
 	}
 
@@ -221,10 +221,10 @@ static struct script_value* script_function1_get(union script_arg_extra argextra
 	int r;
 
 	switch (argextra.value) {
-	case 0:  /* event */
+	case 0 : /* event */
 		r = STATE.script_condition;
 		break;
-	default:
+	default :
 		r = 0;
 		break;
 	}
@@ -238,13 +238,13 @@ static struct script_value* script_function2_get(struct script_value* varg0, uni
 	int r;
 
 	switch (argextra.value) {
-	case 0:   /* event */
+	case 0 : /* event */
 		r = mame_ui_port_pressed(arg0);
 		break;
-	case 1:  /* get */
+	case 1 : /* get */
 		r = script_port_read(arg0);
 		break;
-	case 4:  /* rand */
+	case 4 : /* rand */
 		if (arg0 > 0) {
 			/* use an internal pseudo random number generator */
 			STATE.seed = STATE.seed * 1103515245 + 12345;
@@ -253,7 +253,7 @@ static struct script_value* script_function2_get(struct script_value* varg0, uni
 			r = -1;
 		}
 		break;
-	default:
+	default :
 		r = -1;
 		break;
 	}
@@ -266,7 +266,7 @@ static struct script_value* script_function2t_get(struct script_value* varg0, un
 	int r;
 
 	switch (argextra.value) {
-	case 2:  /* log */
+	case 2 : /* log */
 		if (varg0->type == SCRIPT_VALUE_NUM) {
 			log_std(("script: %d\n", varg0->value.num));
 			r = 0;
@@ -278,7 +278,7 @@ static struct script_value* script_function2t_get(struct script_value* varg0, un
 			r = -1;
 		}
 		break;
-	case 3:  /* msg */
+	case 3 : /* msg */
 		if (varg0->type == SCRIPT_VALUE_NUM) {
 			advance_global_message(&CONTEXT.global, "%d", varg0->value.num);
 			r = 0;
@@ -290,7 +290,7 @@ static struct script_value* script_function2t_get(struct script_value* varg0, un
 			r = -1;
 		}
 		break;
-	case 5:  /* system */
+	case 5 : /* system */
 		if (varg0->type == SCRIPT_VALUE_TEXT) {
 			r = advance_global_script(&CONTEXT.global, varg0->value.text);
 		} else {
@@ -298,7 +298,7 @@ static struct script_value* script_function2t_get(struct script_value* varg0, un
 			r = -1;
 		}
 		break;
-	default:
+	default :
 		r = -1;
 		break;
 	}
@@ -315,31 +315,31 @@ static struct script_value* script_function3_get(struct script_value* varg0, str
 	int r;
 
 	switch (argextra.value) {
-	case 0:  /* set */
+	case 0 : /* set */
 		script_port_write(arg0, arg1);
 		r = 0;
 		break;
-	case 1:  /* on */
+	case 1 : /* on */
 		script_port_write(arg0, script_port_read(arg0) | arg1);
 		r = 0;
 		break;
-	case 2:  /* off */
+	case 2 : /* off */
 		script_port_write(arg0, script_port_read(arg0) & ~arg1);
 		r = 0;
 		break;
-	case 3:  /* toggle */
+	case 3 : /* toggle */
 		script_port_write(arg0, script_port_read(arg0) ^ arg1);
 		r = 0;
 		break;
-	case 4:  /* simulate_event */
+	case 4 : /* simulate_event */
 		hardware_simulate_input(SIMULATE_EVENT, arg0, arg1 * (SCRIPT_TIME_UNIT / 1000));
 		r = 0;
 		break;
-	case 5:  /* simulate_key */
+	case 5 : /* simulate_key */
 		hardware_simulate_input(SIMULATE_KEY, arg0, arg1 * (SCRIPT_TIME_UNIT / 1000));
 		r = 0;
 		break;
-	default:
+	default :
 		r = -1;
 		break;
 	}
@@ -353,7 +353,7 @@ static struct script_value* script_function3t_get(struct script_value* varg0, st
 	int r;
 
 	switch (argextra.value) {
-	case 6:  /* lcd */
+	case 6 : /* lcd */
 		if (varg1->type == SCRIPT_VALUE_NUM) {
 			char buffer[32];
 			snprintf(buffer, sizeof(buffer), "%d", varg1->value.num);
@@ -367,7 +367,7 @@ static struct script_value* script_function3t_get(struct script_value* varg0, st
 			r = -1;
 		}
 		break;
-	default:
+	default :
 		r = -1;
 		break;
 	}

@@ -18,22 +18,22 @@ void pcu_init(dsp56156_core* cpustate);
 #define SSH (SS[SP].w.h)
 #define SSL (SS[SP].w.l)
 
-#define ST0     (SS[0].d)
-#define ST1     (SS[1].d)
-#define ST2     (SS[2].d)
-#define ST3     (SS[3].d)
-#define ST4     (SS[4].d)
-#define ST5     (SS[5].d)
-#define ST6     (SS[6].d)
-#define ST7     (SS[7].d)
-#define ST8     (SS[8].d)
-#define ST9     (SS[9].d)
-#define ST10    (SS[10].d)
-#define ST11    (SS[11].d)
-#define ST12    (SS[12].d)
-#define ST13    (SS[13].d)
-#define ST14    (SS[14].d)
-#define ST15    (SS[15].d)
+#define ST0  (SS[0].d)
+#define ST1  (SS[1].d)
+#define ST2  (SS[2].d)
+#define ST3  (SS[3].d)
+#define ST4  (SS[4].d)
+#define ST5  (SS[5].d)
+#define ST6  (SS[6].d)
+#define ST7  (SS[7].d)
+#define ST8  (SS[8].d)
+#define ST9  (SS[9].d)
+#define ST10 (SS[10].d)
+#define ST11 (SS[11].d)
+#define ST12 (SS[12].d)
+#define ST13 (SS[13].d)
+#define ST14 (SS[14].d)
+#define ST15 (SS[15].d)
 
 UINT8 LF_bit(const dsp56156_core* cpustate);
 UINT8 FV_bit(const dsp56156_core* cpustate);
@@ -62,28 +62,28 @@ void FV_bit_set(dsp56156_core* cpustate, UINT8 value);
 void S_bits_set(dsp56156_core* cpustate, UINT8 value);
 void I_bits_set(dsp56156_core* cpustate, UINT8 value);
 
-#define DSP56156_S_SET() (S_bit_set(cpustate, 1))
+#define DSP56156_S_SET()   (S_bit_set(cpustate, 1))
 #define DSP56156_S_CLEAR() (S_bit_set(cpustate, 0))
 void S_bit_set(dsp56156_core* cpustate, UINT8 value);
-#define DSP56156_L_SET() (L_bit_set(cpustate, 1))
+#define DSP56156_L_SET()   (L_bit_set(cpustate, 1))
 #define DSP56156_L_CLEAR() (L_bit_set(cpustate, 0))
 void L_bit_set(dsp56156_core* cpustate, UINT8 value);
-#define DSP56156_E_SET() (E_bit_set(cpustate, 1))
+#define DSP56156_E_SET()   (E_bit_set(cpustate, 1))
 #define DSP56156_E_CLEAR() (E_bit_set(cpustate, 0))
 void E_bit_set(dsp56156_core* cpustate, UINT8 value);
-#define DSP56156_U_SET() (U_bit_set(cpustate, 1))
+#define DSP56156_U_SET()   (U_bit_set(cpustate, 1))
 #define DSP56156_U_CLEAR() (U_bit_set(cpustate, 0))
 void U_bit_set(dsp56156_core* cpustate, UINT8 value);
-#define DSP56156_N_SET() (N_bit_set(cpustate, 1))
+#define DSP56156_N_SET()   (N_bit_set(cpustate, 1))
 #define DSP56156_N_CLEAR() (N_bit_set(cpustate, 0))
 void N_bit_set(dsp56156_core* cpustate, UINT8 value);
-#define DSP56156_Z_SET() (Z_bit_set(cpustate, 1))
+#define DSP56156_Z_SET()   (Z_bit_set(cpustate, 1))
 #define DSP56156_Z_CLEAR() (Z_bit_set(cpustate, 0))
 void Z_bit_set(dsp56156_core* cpustate, UINT8 value);
-#define DSP56156_V_SET() (V_bit_set(cpustate, 1))
+#define DSP56156_V_SET()   (V_bit_set(cpustate, 1))
 #define DSP56156_V_CLEAR() (V_bit_set(cpustate, 0))
 void V_bit_set(dsp56156_core* cpustate, UINT8 value);
-#define DSP56156_C_SET() (C_bit_set(cpustate, 1))
+#define DSP56156_C_SET()   (C_bit_set(cpustate, 1))
 #define DSP56156_C_CLEAR() (C_bit_set(cpustate, 0))
 void C_bit_set(dsp56156_core* cpustate, UINT8 value);
 
@@ -103,9 +103,9 @@ void MA_bit_set(dsp56156_core* cpustate, UINT8 value);
 UINT8 UF_bit(const dsp56156_core* cpustate);
 UINT8 SE_bit(const dsp56156_core* cpustate);
 
-#define BOOTSTRAP_OFF (0)
+#define BOOTSTRAP_OFF  (0)
 #define BOOTSTRAP_SSIX (1)
-#define BOOTSTRAP_HI (2)
+#define BOOTSTRAP_HI   (2)
 
 void pcu_service_interrupts(dsp56156_core* cpustate);
 
@@ -121,3 +121,4 @@ void dsp56156_sort_pending_interrupts(dsp56156_core* cpustate, int num);
 INT8 dsp56156_get_irq_priority(dsp56156_core* cpustate, int index);
 
 #endif
+

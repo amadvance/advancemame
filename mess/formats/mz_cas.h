@@ -12,3 +12,4 @@
 CASSETTE_FORMATLIST_EXTERN(mz700_cassette_formats);
 
 #endif /* MZ_CAS_H */
+

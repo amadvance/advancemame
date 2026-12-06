@@ -29,3 +29,4 @@ static void PREFIX186(_outsw)(void);
 /* changed instructions */
 static void PREFIX186(_repne)(void);
 static void PREFIX186(_repe)(void);
+

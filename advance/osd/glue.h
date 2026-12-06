@@ -142,7 +142,7 @@ adv_bool mame_is_playback_finished(void);
 struct mame_port {
 	const char* name; /**< Name of the port. */
 	const char* desc; /**< Description. */
-	unsigned port; /**< Unique port value. */
+	unsigned port;    /**< Unique port value. */
 };
 
 struct mame_port* mame_port_list(void);
@@ -152,7 +152,7 @@ void mame_name_adjust(char* dst, unsigned size, const char* s);
 
 struct mame_analog {
 	const char* name; /**< Name of the analog port. */
-	unsigned port; /**< Unique analog port value. */
+	unsigned port;    /**< Unique analog port value. */
 };
 
 struct mame_analog* mame_analog_list(void);
@@ -174,33 +174,33 @@ void glue_seq_convertback(unsigned* seq, unsigned max, unsigned* mame_seq, unsig
 #define MAME_INPUT_MAP_MAX 16
 
 struct mame_digital_map_entry {
-	unsigned port; /**< Digital port. */
+	unsigned port;                    /**< Digital port. */
 	unsigned seq[MAME_INPUT_MAP_MAX]; /**< Sequence assigned. */
-	adv_bool port_state; /**< State of the port. */
-	const char* name; /**< Game specific name of the port, 0 if none. */
+	adv_bool port_state;              /**< State of the port. */
+	const char* name;                 /**< Game specific name of the port, 0 if none. */
 };
 
 /** \name Analog control kind
  * Visual representation of an analog control in the help screen.
  */
 /*@{*/
-#define MAME_ANALOG_STICK 0 /**< Two axis stick. x, y from -65536 to 65536. */
+#define MAME_ANALOG_STICK    0 /**< Two axis stick. x, y from -65536 to 65536. */
 #define MAME_ANALOG_SLIDER_X 1 /**< Horizontal slider. x from -65536 to 65536. */
 #define MAME_ANALOG_SLIDER_Y 2 /**< Vertical slider. y from -65536 to 65536. */
-#define MAME_ANALOG_PEDAL 3 /**< Pedal. y from 0 (released) to 65536 (pressed). */
-#define MAME_ANALOG_DIAL 4 /**< Dial. x position in the turn from 0 to 65535. */
-#define MAME_ANALOG_BALL 5 /**< Trackball or mouse. x, y movement in the last frame in relative steps. */
-#define MAME_ANALOG_GUN 6 /**< Lightgun. x, y from -65536 to 65536. */
+#define MAME_ANALOG_PEDAL    3 /**< Pedal. y from 0 (released) to 65536 (pressed). */
+#define MAME_ANALOG_DIAL     4 /**< Dial. x position in the turn from 0 to 65535. */
+#define MAME_ANALOG_BALL     5 /**< Trackball or mouse. x, y movement in the last frame in relative steps. */
+#define MAME_ANALOG_GUN      6 /**< Lightgun. x, y from -65536 to 65536. */
 /*@}*/
 
 struct mame_analog_map_entry {
-	unsigned kind; /**< Kind of control. One of MAME_ANALOG_*. */
-	unsigned player; /**< Player number, 1 for player1. */
+	unsigned kind;    /**< Kind of control. One of MAME_ANALOG_*. */
+	unsigned player;  /**< Player number, 1 for player1. */
 	const char* name; /**< Name of the kind of control, like "Paddle". */
-	char desc[64]; /**< Description, with the player number. */
-	int x; /**< X state, the meaning depends on the kind. */
-	int y; /**< Y state, the meaning depends on the kind. */
-	adv_bool active; /**< If the control is used now. */
+	char desc[64];    /**< Description, with the player number. */
+	int x;            /**< X state, the meaning depends on the kind. */
+	int y;            /**< Y state, the meaning depends on the kind. */
+	adv_bool active;  /**< If the control is used now. */
 };
 
 /**
@@ -208,13 +208,13 @@ struct mame_analog_map_entry {
  * The player number uses 1 for player1. 0 is used for global port.
  */
 #define MAME_PORT_PLAYER_SHIFT 16
-#define MAME_PORT_PLAYER_MASK 0xff0000
+#define MAME_PORT_PLAYER_MASK  0xff0000
 
 /**
  * Mask used to store the port type.
  */
 #define MAME_PORT_TYPE_SHIFT 0
-#define MAME_PORT_TYPE_MASK 0xff
+#define MAME_PORT_TYPE_MASK  0xff
 
 /**
  * Mask used to store the port index and the key code.
@@ -224,7 +224,7 @@ struct mame_analog_map_entry {
  * the keyboard code emulated.
  */
 #define MAME_PORT_INDEX_SHIFT 8
-#define MAME_PORT_INDEX_MASK 0xff00
+#define MAME_PORT_INDEX_MASK  0xff00
 
 /**
  * Firt free port for new port types.
@@ -232,20 +232,20 @@ struct mame_analog_map_entry {
 #define MAME_PORT_INTERNAL 0xc0
 
 #define IPT_MAME_PORT_SAFEQUIT (MAME_PORT_INTERNAL + 0)
-#define IPT_MAME_PORT_EVENT1 (MAME_PORT_INTERNAL + 1)
-#define IPT_MAME_PORT_EVENT2 (MAME_PORT_INTERNAL + 2)
-#define IPT_MAME_PORT_EVENT3 (MAME_PORT_INTERNAL + 3)
-#define IPT_MAME_PORT_EVENT4 (MAME_PORT_INTERNAL + 4)
-#define IPT_MAME_PORT_EVENT5 (MAME_PORT_INTERNAL + 5)
-#define IPT_MAME_PORT_EVENT6 (MAME_PORT_INTERNAL + 6)
-#define IPT_MAME_PORT_EVENT7 (MAME_PORT_INTERNAL + 7)
-#define IPT_MAME_PORT_EVENT8 (MAME_PORT_INTERNAL + 8)
-#define IPT_MAME_PORT_EVENT9 (MAME_PORT_INTERNAL + 9)
-#define IPT_MAME_PORT_EVENT10 (MAME_PORT_INTERNAL + 10)
-#define IPT_MAME_PORT_EVENT11 (MAME_PORT_INTERNAL + 11)
-#define IPT_MAME_PORT_EVENT12 (MAME_PORT_INTERNAL + 12)
-#define IPT_MAME_PORT_EVENT13 (MAME_PORT_INTERNAL + 13)
-#define IPT_MAME_PORT_EVENT14 (MAME_PORT_INTERNAL + 14)
+#define IPT_MAME_PORT_EVENT1   (MAME_PORT_INTERNAL + 1)
+#define IPT_MAME_PORT_EVENT2   (MAME_PORT_INTERNAL + 2)
+#define IPT_MAME_PORT_EVENT3   (MAME_PORT_INTERNAL + 3)
+#define IPT_MAME_PORT_EVENT4   (MAME_PORT_INTERNAL + 4)
+#define IPT_MAME_PORT_EVENT5   (MAME_PORT_INTERNAL + 5)
+#define IPT_MAME_PORT_EVENT6   (MAME_PORT_INTERNAL + 6)
+#define IPT_MAME_PORT_EVENT7   (MAME_PORT_INTERNAL + 7)
+#define IPT_MAME_PORT_EVENT8   (MAME_PORT_INTERNAL + 8)
+#define IPT_MAME_PORT_EVENT9   (MAME_PORT_INTERNAL + 9)
+#define IPT_MAME_PORT_EVENT10  (MAME_PORT_INTERNAL + 10)
+#define IPT_MAME_PORT_EVENT11  (MAME_PORT_INTERNAL + 11)
+#define IPT_MAME_PORT_EVENT12  (MAME_PORT_INTERNAL + 12)
+#define IPT_MAME_PORT_EVENT13  (MAME_PORT_INTERNAL + 13)
+#define IPT_MAME_PORT_EVENT14  (MAME_PORT_INTERNAL + 14)
 
 #define MAME_PORT(type, player, index) \
 	(((type) << MAME_PORT_TYPE_SHIFT) | ((player) << MAME_PORT_PLAYER_SHIFT) | ((index) << MAME_PORT_INDEX_SHIFT))
@@ -321,13 +321,13 @@ static inline osd_rgb_t osd_rgb(uint8 r, uint8 g, uint8 b)
 }
 
 /** Orientations. */
-#define OSD_ORIENTATION_FLIP_X ADV_ORIENTATION_FLIP_X
-#define OSD_ORIENTATION_FLIP_Y ADV_ORIENTATION_FLIP_Y
+#define OSD_ORIENTATION_FLIP_X  ADV_ORIENTATION_FLIP_X
+#define OSD_ORIENTATION_FLIP_Y  ADV_ORIENTATION_FLIP_Y
 #define OSD_ORIENTATION_SWAP_XY ADV_ORIENTATION_FLIP_XY
-#define OSD_ORIENTATION_ROT0 ADV_ORIENTATION_ROT0
-#define OSD_ORIENTATION_ROT90 ADV_ORIENTATION_ROT90
-#define OSD_ORIENTATION_ROT180 ADV_ORIENTATION_ROT180
-#define OSD_ORIENTATION_ROT270 ADV_ORIENTATION_ROT270
+#define OSD_ORIENTATION_ROT0    ADV_ORIENTATION_ROT0
+#define OSD_ORIENTATION_ROT90   ADV_ORIENTATION_ROT90
+#define OSD_ORIENTATION_ROT180  ADV_ORIENTATION_ROT180
+#define OSD_ORIENTATION_ROT270  ADV_ORIENTATION_ROT270
 
 /* Bitmap */
 struct osd_bitmap {
@@ -351,7 +351,7 @@ struct osd_video_option {
 
 	unsigned bits_per_pixel; /* depth in bit of the bitmap */
 
-	int rgb_flag; /* !=0 if the bitmap already contains RGB values */
+	int rgb_flag;            /* !=0 if the bitmap already contains RGB values */
 	adv_color_def color_def; /* Color format */
 
 	int vector_flag;
@@ -366,36 +366,36 @@ struct osd_video_option {
 /* Input */
 typedef unsigned osd_input;
 
-#define OSD_INPUT_THROTTLE 0x00000002
+#define OSD_INPUT_THROTTLE      0x00000002
 #define OSD_INPUT_FRAMESKIP_DEC 0x00000004
 #define OSD_INPUT_FRAMESKIP_INC 0x00000008
-#define OSD_INPUT_TOGGLE_DEBUG 0x00000010
-#define OSD_INPUT_MODE_PRED 0x00000020
-#define OSD_INPUT_MODE_NEXT 0x00000040
-#define OSD_INPUT_PAN_RIGHT 0x00000080
-#define OSD_INPUT_PAN_LEFT 0x00000100
-#define OSD_INPUT_PAN_UP 0x00000200
-#define OSD_INPUT_PAN_DOWN 0x00000400
-#define OSD_INPUT_TURBO 0x00000800
-#define OSD_INPUT_UP 0x00001000
-#define OSD_INPUT_DOWN 0x00002000
-#define OSD_INPUT_LEFT 0x00004000
-#define OSD_INPUT_RIGHT 0x00008000
-#define OSD_INPUT_SELECT 0x00010000
-#define OSD_INPUT_CANCEL 0x00020000
-#define OSD_INPUT_CONFIGURE 0x00040000
-#define OSD_INPUT_COIN1 0x00100000
-#define OSD_INPUT_COIN2 0x00200000
-#define OSD_INPUT_COIN3 0x00400000
-#define OSD_INPUT_COIN4 0x00800000
-#define OSD_INPUT_START1 0x01000000
-#define OSD_INPUT_START2 0x02000000
-#define OSD_INPUT_START3 0x04000000
-#define OSD_INPUT_START4 0x08000000
-#define OSD_INPUT_COCKTAIL 0x10000000
-#define OSD_INPUT_HELP 0x20000000
-#define OSD_INPUT_SHOW_FPS 0x40000000
-#define OSD_INPUT_STARTUP_END 0x80000000
+#define OSD_INPUT_TOGGLE_DEBUG  0x00000010
+#define OSD_INPUT_MODE_PRED     0x00000020
+#define OSD_INPUT_MODE_NEXT     0x00000040
+#define OSD_INPUT_PAN_RIGHT     0x00000080
+#define OSD_INPUT_PAN_LEFT      0x00000100
+#define OSD_INPUT_PAN_UP        0x00000200
+#define OSD_INPUT_PAN_DOWN      0x00000400
+#define OSD_INPUT_TURBO         0x00000800
+#define OSD_INPUT_UP            0x00001000
+#define OSD_INPUT_DOWN          0x00002000
+#define OSD_INPUT_LEFT          0x00004000
+#define OSD_INPUT_RIGHT         0x00008000
+#define OSD_INPUT_SELECT        0x00010000
+#define OSD_INPUT_CANCEL        0x00020000
+#define OSD_INPUT_CONFIGURE     0x00040000
+#define OSD_INPUT_COIN1         0x00100000
+#define OSD_INPUT_COIN2         0x00200000
+#define OSD_INPUT_COIN3         0x00400000
+#define OSD_INPUT_COIN4         0x00800000
+#define OSD_INPUT_START1        0x01000000
+#define OSD_INPUT_START2        0x02000000
+#define OSD_INPUT_START3        0x04000000
+#define OSD_INPUT_START4        0x08000000
+#define OSD_INPUT_COCKTAIL      0x10000000
+#define OSD_INPUT_HELP          0x20000000
+#define OSD_INPUT_SHOW_FPS      0x40000000
+#define OSD_INPUT_STARTUP_END   0x80000000
 
 int osd2_video_init(struct osd_video_option* option);
 void osd2_video_done(void);

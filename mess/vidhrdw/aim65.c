@@ -14,25 +14,25 @@ typedef struct {
 	int cursor_on[4];
 } DL1416A;
 
-static DL1416A dl1416a[5]= { { {0} } };
+static DL1416A dl1416a[5] = { { { 0 } } };
 
 void dl1416a_write(int chip, int digit, int value, int cursor)
 {
-	digit^=3;
+	digit ^= 3;
 	if (cursor) {
-		dl1416a[chip].cursor_on[0]=value&1;
-		dl1416a[chip].cursor_on[1]=value&2;
-		dl1416a[chip].cursor_on[2]=value&4;
-		dl1416a[chip].cursor_on[3]=value&8;
+		dl1416a[chip].cursor_on[0] = value & 1;
+		dl1416a[chip].cursor_on[1] = value & 2;
+		dl1416a[chip].cursor_on[2] = value & 4;
+		dl1416a[chip].cursor_on[3] = value & 8;
 	} else {
-		dl1416a[chip].digit[digit]=value;
+		dl1416a[chip].digit[digit] = value;
 	}
-	logerror("dl1416a:%d digit:%d value:%.2x cursor:%d\n",chip,digit,value,cursor);
+	logerror("dl1416a:%d digit:%d value:%.2x cursor:%d\n", chip, digit, value, cursor);
 }
 
 /* aim 65 users guide table 7.6 */
-static const int dl1416a_segments[0x80]={ /* witch segments must be turned on for this value!? */
-	0x0000, 0x0000, 0x0000, 0x0000, /* 0x00 // not known */
+static const int dl1416a_segments[0x80] = { /* witch segments must be turned on for this value!? */
+	0x0000, 0x0000, 0x0000, 0x0000,     /* 0x00 // not known */
 	0x0000, 0x0000, 0x0000, 0x0000,
 	0x0000, 0x0000, 0x0000, 0x0000,
 	0x0000, 0x0000, 0x0000, 0x0000,
@@ -68,124 +68,124 @@ static const int dl1416a_segments[0x80]={ /* witch segments must be turned on fo
 
 static unsigned char aim65_palette[] =
 {
-  	0x20,0x02,0x05,
+	0x20, 0x02, 0x05,
 	0xc0, 0, 0,
 };
 
-PALETTE_INIT( aim65 )
+PALETTE_INIT(aim65)
 {
 	palette_set_colors(0, aim65_palette, sizeof(aim65_palette) / 3);
 }
 
-VIDEO_START( aim65 )
+VIDEO_START(aim65)
 {
-    videoram_size = 6 * 2 + 24;
-    videoram = (UINT8*)auto_malloc (videoram_size);
+	videoram_size = 6 * 2 + 24;
+	videoram = (UINT8*)auto_malloc(videoram_size);
 
-    
 	return video_start_generic();
 }
 
 static const char led[] = {
-	"      aaaaaaa    bbbbbb\r" 
+	"      aaaaaaa    bbbbbb\r"
 	"      aaaaaaa    bbbbbb\r"
 	"   hh         ii        cc\r"
 	"   hh mm      ii     nn cc\r"
-	"   hh  mm     ii    nn  cc\r" 
-	"   hh   mm    ii   nn   cc\r" 
-	"  hh    mm   ii   nn   cc\r" 
-	"  hh     mm  ii  nn    cc\r" 
-	"  hh      mm ii nn     cc\r" 
-	"  hh         ii        cc\r" 
-	"     lllllll    jjjjjj\r" 
-	"    lllllll    jjjjjj\r" 
-	" gg         kk        dd\r" 
-	" gg      pp kk oo     dd\r" 
-	" gg     pp  kk  oo    dd\r" 
-	" gg    pp   kk  oo    dd\r" 
-	"gg   pp    kk    oo  dd\r" 
-	"gg  pp     kk    oo  dd\r" 
-	"gg pp      kk     oo dd\r" 
-	"gg         kk        dd\r" 
-	"   fffffff    eeeeee\r" 
-	"   fffffff    eeeeee" 
+	"   hh  mm     ii    nn  cc\r"
+	"   hh   mm    ii   nn   cc\r"
+	"  hh    mm   ii   nn   cc\r"
+	"  hh     mm  ii  nn    cc\r"
+	"  hh      mm ii nn     cc\r"
+	"  hh         ii        cc\r"
+	"     lllllll    jjjjjj\r"
+	"    lllllll    jjjjjj\r"
+	" gg         kk        dd\r"
+	" gg      pp kk oo     dd\r"
+	" gg     pp  kk  oo    dd\r"
+	" gg    pp   kk  oo    dd\r"
+	"gg   pp    kk    oo  dd\r"
+	"gg  pp     kk    oo  dd\r"
+	"gg pp      kk     oo dd\r"
+	"gg         kk        dd\r"
+	"   fffffff    eeeeee\r"
+	"   fffffff    eeeeee"
 };
 
-static void aim65_draw_7segment(mame_bitmap *bitmap,int value, int x, int y)
+static void aim65_draw_7segment(mame_bitmap* bitmap, int value, int x, int y)
 {
 	int i, xi, yi, mask, color;
 
-	for (i=0, xi=0, yi=0; led[i]; i++) {
-		mask=0;
+	for (i = 0, xi = 0, yi = 0; led[i]; i++) {
+		mask = 0;
 		switch (led[i]) {
-		case 'a': mask=1; break;
-		case 'b': mask=2; break;
-		case 'c': mask=4; break;
-		case 'd': mask=8; break;
-		case 'e': mask=0x10; break;
+		case 'a' : mask = 1; break;
+		case 'b' : mask = 2; break;
+		case 'c' : mask = 4; break;
+		case 'd' : mask = 8; break;
+		case 'e' : mask = 0x10; break;
 
-		case 'f': mask=0x20; break;
-		case 'g': mask=0x40; break;
-		case 'h': mask=0x80; break;
-		case 'i': mask=0x100; break;
-		case 'j': mask=0x200; break;
+		case 'f' : mask = 0x20; break;
+		case 'g' : mask = 0x40; break;
+		case 'h' : mask = 0x80; break;
+		case 'i' : mask = 0x100; break;
+		case 'j' : mask = 0x200; break;
 
-		case 'k': mask=0x400; break;
-		case 'l': mask=0x800; break;
-		case 'm': mask=0x1000; break;
-		case 'n': mask=0x2000; break;
-		case 'o': mask=0x4000; break;
-		case 'p': mask=0x8000; break;
+		case 'k' : mask = 0x400; break;
+		case 'l' : mask = 0x800; break;
+		case 'm' : mask = 0x1000; break;
+		case 'n' : mask = 0x2000; break;
+		case 'o' : mask = 0x4000; break;
+		case 'p' : mask = 0x8000; break;
 		}
-		
-		if (mask!=0) {
-			color=Machine->pens[(value&mask)?1:0];
-			plot_pixel(bitmap, x+xi, y+yi, color);
+
+		if (mask != 0) {
+			color = Machine->pens[(value & mask) ? 1 : 0];
+			plot_pixel(bitmap, x + xi, y + yi, color);
 		}
-		if (led[i]!='\r') xi++;
-		else { yi++, xi=0; }
+		if (led[i] != '\r') xi++;
+		else {
+			yi++, xi = 0;
+		}
 	}
 }
 
 static const struct {
-	int x,y;
-} aim65_led_pos[20]={
-	{0,0},
-	{30,0},
-	{60,0},
-	{90,0},
-	{120,0},
-	{150,0},
-	{180,0},
-	{210,0},
-	{240,0},
-	{270,0},
+	int x, y;
+} aim65_led_pos[20] = {
+	{ 0, 0 },
+	{ 30, 0 },
+	{ 60, 0 },
+	{ 90, 0 },
+	{ 120, 0 },
+	{ 150, 0 },
+	{ 180, 0 },
+	{ 210, 0 },
+	{ 240, 0 },
+	{ 270, 0 },
 
-	{300,0},
-	{330,0},
-	{360,0},
-	{390,0},
-	{420,0},
-	{450,0},
-	{480,0},
-	{510,0},
-	{540,0},
-	{570,0}
+	{ 300, 0 },
+	{ 330, 0 },
+	{ 360, 0 },
+	{ 390, 0 },
+	{ 420, 0 },
+	{ 450, 0 },
+	{ 480, 0 },
+	{ 510, 0 },
+	{ 540, 0 },
+	{ 570, 0 }
 };
 
-
-VIDEO_UPDATE( aim65 )
+VIDEO_UPDATE(aim65)
 {
 	int i, j;
 
-	for (j=0; j<5; j++) {
-		for (i=0; i<4; i++) {
+	for (j = 0; j < 5; j++) {
+		for (i = 0; i < 4; i++) {
 			if (dl1416a[j].cursor_on[i]) {
 				aim65_draw_7segment(bitmap, 0xffff,
-									aim65_led_pos[j*4+i].x, aim65_led_pos[j*4+i].y);
+					aim65_led_pos[j * 4 + i].x, aim65_led_pos[j * 4 + i].y);
 			} else {
 				aim65_draw_7segment(bitmap, dl1416a_segments[dl1416a[j].digit[i]],
-									aim65_led_pos[j*4+i].x, aim65_led_pos[j*4+i].y);
+					aim65_led_pos[j * 4 + i].x, aim65_led_pos[j * 4 + i].y);
 			}
 		}
 	}

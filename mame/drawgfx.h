@@ -9,35 +9,33 @@
 
 #include "mamecore.h"
 
-#define MAX_GFX_PLANES		8
-#define MAX_GFX_SIZE		32
-#define MAX_ABS_GFX_SIZE	1024
+#define MAX_GFX_PLANES   8
+#define MAX_GFX_SIZE     32
+#define MAX_ABS_GFX_SIZE 1024
 
-#define EXTENDED_XOFFS		{ 0 }
-#define EXTENDED_YOFFS		{ 0 }
+#define EXTENDED_XOFFS { 0 }
+#define EXTENDED_YOFFS { 0 }
 
-#define RGN_FRAC(num,den) (0x80000000 | (((num) & 0x0f) << 27) | (((den) & 0x0f) << 23))
-#define IS_FRAC(offset) ((offset) & 0x80000000)
-#define FRAC_NUM(offset) (((offset) >> 27) & 0x0f)
-#define FRAC_DEN(offset) (((offset) >> 23) & 0x0f)
+#define RGN_FRAC(num, den)  (0x80000000 | (((num) & 0x0f) << 27) | (((den) & 0x0f) << 23))
+#define IS_FRAC(offset)     ((offset) & 0x80000000)
+#define FRAC_NUM(offset)    (((offset) >> 27) & 0x0f)
+#define FRAC_DEN(offset)    (((offset) >> 23) & 0x0f)
 #define FRAC_OFFSET(offset) ((offset) & 0x007fffff)
 
-#define STEP4(START,STEP)  (START),(START)+1*(STEP),(START)+2*(STEP),(START)+3*(STEP)
-#define STEP8(START,STEP)  STEP4(START,STEP),STEP4((START)+4*(STEP),STEP)
-#define STEP16(START,STEP) STEP8(START,STEP),STEP8((START)+8*(STEP),STEP)
+#define STEP4(START, STEP)  (START), (START)+1 * (STEP), (START)+2 * (STEP), (START)+3 * (STEP)
+#define STEP8(START, STEP)  STEP4(START, STEP), STEP4((START)+4 * (STEP), STEP)
+#define STEP16(START, STEP) STEP8(START, STEP), STEP8((START)+8 * (STEP), STEP)
 
-
-struct _gfx_layout
-{
-	UINT16 width,height;				/* width and height (in pixels) of chars/sprites */
-	UINT32 total;						/* total number of chars/sprites in the rom */
-	UINT16 planes;						/* number of bitplanes */
+struct _gfx_layout {
+	UINT16 width, height;               /* width and height (in pixels) of chars/sprites */
+	UINT32 total;                       /* total number of chars/sprites in the rom */
+	UINT16 planes;                      /* number of bitplanes */
 	UINT32 planeoffset[MAX_GFX_PLANES]; /* start of every bitplane (in bits) */
-	UINT32 xoffset[MAX_GFX_SIZE];		/* position of the bit corresponding to the pixel */
-	UINT32 yoffset[MAX_GFX_SIZE];		/* of the given coordinates */
-	UINT32 charincrement;				/* distance between two consecutive characters/sprites (in bits) */
-	const UINT32 *extxoffs;				/* extended X offset array for really big layouts */
-	const UINT32 *extyoffs;				/* extended Y offset array for really big layouts */
+	UINT32 xoffset[MAX_GFX_SIZE];       /* position of the bit corresponding to the pixel */
+	UINT32 yoffset[MAX_GFX_SIZE];       /* of the given coordinates */
+	UINT32 charincrement;               /* distance between two consecutive characters/sprites (in bits) */
+	const UINT32* extxoffs;             /* extended X offset array for really big layouts */
+	const UINT32* extyoffs;             /* extended Y offset array for really big layouts */
 };
 typedef struct _gfx_layout gfx_layout;
 
@@ -58,72 +56,66 @@ typedef struct _gfx_layout gfx_layout;
  * not be prerotated and will rely on GFX_SWAPXY.
  */
 
-struct _gfx_element
-{
-	UINT16 width,height;
+struct _gfx_element {
+	UINT16 width, height;
 
-	UINT32 total_elements;	/* total number of characters/sprites */
-	UINT16 color_granularity;	/* number of colors for each color code */
-							/* (for example, 4 for 2 bitplanes gfx) */
+	UINT32 total_elements;    /* total number of characters/sprites */
+	UINT16 color_granularity; /* number of colors for each color code */
+	/* (for example, 4 for 2 bitplanes gfx) */
 	UINT32 total_colors;
-	pen_t *colortable;	/* map color codes to screen pens */
-	UINT32 *pen_usage;	/* an array of total_elements entries. */
-						/* It is a table of the pens each character uses */
-						/* (bit 0 = pen 0, and so on). This is used by */
-						/* drawgfgx() to do optimizations like skipping */
-						/* drawing of a totally transparent character */
-	UINT8 *gfxdata;		/* pixel data */
-	UINT32 line_modulo;	/* amount to add to get to the next line (usually = width) */
-	UINT32 char_modulo;	/* = line_modulo * height */
+	pen_t* colortable; /* map color codes to screen pens */
+	UINT32* pen_usage; /* an array of total_elements entries. */
+	/* It is a table of the pens each character uses */
+	/* (bit 0 = pen 0, and so on). This is used by */
+	/* drawgfgx() to do optimizations like skipping */
+	/* drawing of a totally transparent character */
+	UINT8* gfxdata;     /* pixel data */
+	UINT32 line_modulo; /* amount to add to get to the next line (usually = width) */
+	UINT32 char_modulo; /* = line_modulo * height */
 	UINT32 flags;
-	gfx_layout layout;	/* references the original layout */
+	gfx_layout layout; /* references the original layout */
 };
 
-#define GFX_PACKED				1	/* two 4bpp pixels are packed in one byte of gfxdata */
-#define GFX_SWAPXY				2	/* characters are mirrored along the top-left/bottom-right diagonal */
-#define GFX_DONT_FREE_GFXDATA	4	/* gfxdata was not malloc()ed, so don't free it on exit */
+#define GFX_PACKED            1 /* two 4bpp pixels are packed in one byte of gfxdata */
+#define GFX_SWAPXY            2 /* characters are mirrored along the top-left/bottom-right diagonal */
+#define GFX_DONT_FREE_GFXDATA 4 /* gfxdata was not malloc()ed, so don't free it on exit */
 
-
-struct _gfx_decode
-{
-	int memory_region;	/* memory region where the data resides (usually 1) */
-						/* -1 marks the end of the array */
-	UINT32 start;	/* beginning of data to decode */
-	const gfx_layout *gfxlayout;
-	UINT16 color_codes_start;	/* offset in the color lookup table where color codes start */
-	UINT16 total_color_codes;	/* total number of color codes */
+struct _gfx_decode {
+	int memory_region; /* memory region where the data resides (usually 1) */
+	/* -1 marks the end of the array */
+	UINT32 start; /* beginning of data to decode */
+	const gfx_layout* gfxlayout;
+	UINT16 color_codes_start; /* offset in the color lookup table where color codes start */
+	UINT16 total_color_codes; /* total number of color codes */
 };
 typedef struct _gfx_decode gfx_decode;
 
-
-struct _alpha_cache
-{
-	const UINT8 *alphas;
-	const UINT8 *alphad;
+struct _alpha_cache {
+	const UINT8* alphas;
+	const UINT8* alphad;
 	UINT8 alpha[0x101][0x100];
 };
 typedef struct _alpha_cache alpha_cache;
 
 extern struct _alpha_cache drawgfx_alpha_cache;
 
-enum
-{
-	TRANSPARENCY_NONE,			/* opaque with remapping */
-	TRANSPARENCY_NONE_RAW,		/* opaque with no remapping */
-	TRANSPARENCY_PEN,			/* single pen transparency with remapping */
-	TRANSPARENCY_PEN_RAW,		/* single pen transparency with no remapping */
-	TRANSPARENCY_PENS,			/* multiple pen transparency with remapping */
-	TRANSPARENCY_PENS_RAW,		/* multiple pen transparency with no remapping */
-	TRANSPARENCY_COLOR,			/* single remapped pen transparency with remapping */
-	TRANSPARENCY_PEN_TABLE,		/* special pen remapping modes (see DRAWMODE_xxx below) with remapping */
-	TRANSPARENCY_PEN_TABLE_RAW,	/* special pen remapping modes (see DRAWMODE_xxx below) with no remapping */
-	TRANSPARENCY_BLEND,			/* blend two bitmaps, shifting the source and ORing to the dest with remapping */
-	TRANSPARENCY_BLEND_RAW,		/* blend two bitmaps, shifting the source and ORing to the dest with no remapping */
-	TRANSPARENCY_ALPHAONE,		/* single pen transparency, single pen alpha */
-	TRANSPARENCY_ALPHA,			/* single pen transparency, other pens alpha */
-	TRANSPARENCY_ALPHARANGE,	/* single pen transparency, multiple pens alpha depending on array, see psikyosh.c */
+enum {
+	TRANSPARENCY_NONE,          /* opaque with remapping */
+	TRANSPARENCY_NONE_RAW,      /* opaque with no remapping */
+	TRANSPARENCY_PEN,           /* single pen transparency with remapping */
+	TRANSPARENCY_PEN_RAW,       /* single pen transparency with no remapping */
+	TRANSPARENCY_PENS,          /* multiple pen transparency with remapping */
+	TRANSPARENCY_PENS_RAW,      /* multiple pen transparency with no remapping */
+	TRANSPARENCY_COLOR,         /* single remapped pen transparency with remapping */
+	TRANSPARENCY_PEN_TABLE,     /* special pen remapping modes (see DRAWMODE_xxx below) with remapping */
+	TRANSPARENCY_PEN_TABLE_RAW, /* special pen remapping modes (see DRAWMODE_xxx below) with no remapping */
+	TRANSPARENCY_BLEND,         /* blend two bitmaps, shifting the source and ORing to the dest with remapping */
+	TRANSPARENCY_BLEND_RAW,     /* blend two bitmaps, shifting the source and ORing to the dest with no remapping */
+	TRANSPARENCY_ALPHAONE,      /* single pen transparency, single pen alpha */
+	TRANSPARENCY_ALPHA,         /* single pen transparency, other pens alpha */
+	TRANSPARENCY_ALPHARANGE,    /* single pen transparency, multiple pens alpha depending on array, see psikyosh.c */
 
-	TRANSPARENCY_MODES			/* total number of modes; must be last */
+	TRANSPARENCY_MODES /* total number of modes; must be last */
 };
 
 /* drawing mode case TRANSPARENCY_ALPHARANGE */
@@ -131,8 +123,7 @@ extern UINT8 gfx_alpharange_table[256];
 
 /* drawing mode case TRANSPARENCY_PEN_TABLE */
 extern UINT8 gfx_drawmode_table[256];
-enum
-{
+enum {
 	DRAWMODE_NONE,
 	DRAWMODE_SOURCE,
 	DRAWMODE_SHADOW
@@ -142,46 +133,44 @@ enum
 /* Set this flag to 1 to make shadows only affect the background, leaving sprites at full brightness. */
 extern int pdrawgfx_shadow_lowpri;
 
-
 /* pointers to pixel functions.  They're set based on depth */
-#define plot_pixel(bm,x,y,p)	(*(bm)->plot)(bm,x,y,p)
-#define read_pixel(bm,x,y)		(*(bm)->read)(bm,x,y)
-#define plot_box(bm,x,y,w,h,p)	(*(bm)->plot_box)(bm,x,y,w,h,p)
+#define plot_pixel(bm, x, y, p)     (*(bm)->plot)(bm, x, y, p)
+#define read_pixel(bm, x, y)        (*(bm)->read)(bm, x, y)
+#define plot_box(bm, x, y, w, h, p) (*(bm)->plot_box)(bm, x, y, w, h, p)
 
 void drawgfx_init(void);
 
-void decodechar(gfx_element *gfx,int num,const unsigned char *src,const gfx_layout *gl);
-gfx_element *allocgfx(const gfx_layout *gl);
-void decodegfx(gfx_element *gfx, const UINT8 *src, UINT32 first, UINT32 count);
-void freegfx(gfx_element *gfx);
-void drawgfx(mame_bitmap *dest,const gfx_element *gfx,
-		unsigned int code,unsigned int color,int flipx,int flipy,int sx,int sy,
-		const rectangle *clip,int transparency,int transparent_color);
-void pdrawgfx(mame_bitmap *dest,const gfx_element *gfx,
-		unsigned int code,unsigned int color,int flipx,int flipy,int sx,int sy,
-		const rectangle *clip,int transparency,int transparent_color,
-		UINT32 priority_mask);
-void mdrawgfx(mame_bitmap *dest,const gfx_element *gfx,
-		unsigned int code,unsigned int color,int flipx,int flipy,int sx,int sy,
-		const rectangle *clip,int transparency,int transparent_color,
-		UINT32 priority_mask);
-void copybitmap(mame_bitmap *dest,mame_bitmap *src,int flipx,int flipy,int sx,int sy,
-		const rectangle *clip,int transparency,int transparent_color);
-void copybitmap_remap(mame_bitmap *dest,mame_bitmap *src,int flipx,int flipy,int sx,int sy,
-		const rectangle *clip,int transparency,int transparent_color);
-void copyscrollbitmap(mame_bitmap *dest,mame_bitmap *src,
-		int rows,const int *rowscroll,int cols,const int *colscroll,
-		const rectangle *clip,int transparency,int transparent_color);
-void copyscrollbitmap_remap(mame_bitmap *dest,mame_bitmap *src,
-		int rows,const int *rowscroll,int cols,const int *colscroll,
-		const rectangle *clip,int transparency,int transparent_color);
-void draw_scanline8(mame_bitmap *bitmap,int x,int y,int length,const UINT8 *src,pen_t *pens,int transparent_pen);
-void draw_scanline16(mame_bitmap *bitmap,int x,int y,int length,const UINT16 *src,pen_t *pens,int transparent_pen);
-void pdraw_scanline8(mame_bitmap *bitmap,int x,int y,int length,const UINT8 *src,pen_t *pens,int transparent_pen,int pri);
-void pdraw_scanline16(mame_bitmap *bitmap,int x,int y,int length,const UINT16 *src,pen_t *pens,int transparent_pen,int pri);
-void extract_scanline8(mame_bitmap *bitmap,int x,int y,int length,UINT8 *dst);
-void extract_scanline16(mame_bitmap *bitmap,int x,int y,int length,UINT16 *dst);
-
+void decodechar(gfx_element* gfx, int num, const unsigned char* src, const gfx_layout* gl);
+gfx_element* allocgfx(const gfx_layout* gl);
+void decodegfx(gfx_element* gfx, const UINT8* src, UINT32 first, UINT32 count);
+void freegfx(gfx_element* gfx);
+void drawgfx(mame_bitmap* dest, const gfx_element* gfx,
+	unsigned int code, unsigned int color, int flipx, int flipy, int sx, int sy,
+	const rectangle* clip, int transparency, int transparent_color);
+void pdrawgfx(mame_bitmap* dest, const gfx_element* gfx,
+	unsigned int code, unsigned int color, int flipx, int flipy, int sx, int sy,
+	const rectangle* clip, int transparency, int transparent_color,
+	UINT32 priority_mask);
+void mdrawgfx(mame_bitmap* dest, const gfx_element* gfx,
+	unsigned int code, unsigned int color, int flipx, int flipy, int sx, int sy,
+	const rectangle* clip, int transparency, int transparent_color,
+	UINT32 priority_mask);
+void copybitmap(mame_bitmap* dest, mame_bitmap* src, int flipx, int flipy, int sx, int sy,
+	const rectangle* clip, int transparency, int transparent_color);
+void copybitmap_remap(mame_bitmap* dest, mame_bitmap* src, int flipx, int flipy, int sx, int sy,
+	const rectangle* clip, int transparency, int transparent_color);
+void copyscrollbitmap(mame_bitmap* dest, mame_bitmap* src,
+	int rows, const int* rowscroll, int cols, const int* colscroll,
+	const rectangle* clip, int transparency, int transparent_color);
+void copyscrollbitmap_remap(mame_bitmap* dest, mame_bitmap* src,
+	int rows, const int* rowscroll, int cols, const int* colscroll,
+	const rectangle* clip, int transparency, int transparent_color);
+void draw_scanline8(mame_bitmap* bitmap, int x, int y, int length, const UINT8* src, pen_t* pens, int transparent_pen);
+void draw_scanline16(mame_bitmap* bitmap, int x, int y, int length, const UINT16* src, pen_t* pens, int transparent_pen);
+void pdraw_scanline8(mame_bitmap* bitmap, int x, int y, int length, const UINT8* src, pen_t* pens, int transparent_pen, int pri);
+void pdraw_scanline16(mame_bitmap* bitmap, int x, int y, int length, const UINT16* src, pen_t* pens, int transparent_pen, int pri);
+void extract_scanline8(mame_bitmap* bitmap, int x, int y, int length, UINT8* dst);
+void extract_scanline16(mame_bitmap* bitmap, int x, int y, int length, UINT16* dst);
 
 /**
  * Alpha blending functions
@@ -190,41 +179,37 @@ INLINE void alpha_set_level(int level)
 {
 	assert(level >= 0 && level <= 256);
 	drawgfx_alpha_cache.alphas = drawgfx_alpha_cache.alpha[level];
-	drawgfx_alpha_cache.alphad = drawgfx_alpha_cache.alpha[256-level];
+	drawgfx_alpha_cache.alphad = drawgfx_alpha_cache.alpha[256 - level];
 }
-
 
 INLINE UINT32 alpha_blend16(UINT32 d, UINT32 s)
 {
-	const UINT8 *alphas = drawgfx_alpha_cache.alphas;
-	const UINT8 *alphad = drawgfx_alpha_cache.alphad;
+	const UINT8* alphas = drawgfx_alpha_cache.alphas;
+	const UINT8* alphad = drawgfx_alpha_cache.alphad;
 	return (alphas[s & 0x1f] | (alphas[(s >> 5) & 0x1f] << 5) | (alphas[(s >> 10) & 0x1f] << 10))
 		+ (alphad[d & 0x1f] | (alphad[(d >> 5) & 0x1f] << 5) | (alphad[(d >> 10) & 0x1f] << 10));
 }
 
-
 INLINE UINT32 alpha_blend32(UINT32 d, UINT32 s)
 {
-	const UINT8 *alphas = drawgfx_alpha_cache.alphas;
-	const UINT8 *alphad = drawgfx_alpha_cache.alphad;
+	const UINT8* alphas = drawgfx_alpha_cache.alphas;
+	const UINT8* alphad = drawgfx_alpha_cache.alphad;
 	return (alphas[s & 0xff] | (alphas[(s >> 8) & 0xff] << 8) | (alphas[(s >> 16) & 0xff] << 16))
 		+ (alphad[d & 0xff] | (alphad[(d >> 8) & 0xff] << 8) | (alphad[(d >> 16) & 0xff] << 16));
 }
 
-
 INLINE UINT32 alpha_blend_r16(UINT32 d, UINT32 s, UINT8 level)
 {
-	const UINT8 *alphas = drawgfx_alpha_cache.alpha[level];
-	const UINT8 *alphad = drawgfx_alpha_cache.alpha[256 - level];
+	const UINT8* alphas = drawgfx_alpha_cache.alpha[level];
+	const UINT8* alphad = drawgfx_alpha_cache.alpha[256 - level];
 	return (alphas[s & 0x1f] | (alphas[(s >> 5) & 0x1f] << 5) | (alphas[(s >> 10) & 0x1f] << 10))
 		+ (alphad[d & 0x1f] | (alphad[(d >> 5) & 0x1f] << 5) | (alphad[(d >> 10) & 0x1f] << 10));
 }
 
-
-INLINE UINT32 alpha_blend_r32( UINT32 d, UINT32 s, UINT8 level )
+INLINE UINT32 alpha_blend_r32(UINT32 d, UINT32 s, UINT8 level)
 {
-	const UINT8 *alphas = drawgfx_alpha_cache.alpha[level];
-	const UINT8 *alphad = drawgfx_alpha_cache.alpha[256 - level];
+	const UINT8* alphas = drawgfx_alpha_cache.alpha[level];
+	const UINT8* alphad = drawgfx_alpha_cache.alpha[256 - level];
 	return (alphas[s & 0xff] | (alphas[(s >> 8) & 0xff] << 8) | (alphas[(s >> 16) & 0xff] << 16))
 		+ (alphad[d & 0xff] | (alphad[(d >> 8) & 0xff] << 8) | (alphad[(d >> 16) & 0xff] << 16));
 }
@@ -257,25 +242,25 @@ INLINE UINT32 alpha_blend_r32( UINT32 d, UINT32 s, UINT8 level )
  * Optionally the bitmap can be tiled across the screen instead of doing a single
  * copy. This is obtained by setting the wraparound parameter to true.
  */
-void copyrozbitmap(mame_bitmap *dest,mame_bitmap *src,
-		UINT32 startx,UINT32 starty,int incxx,int incxy,int incyx,int incyy,int wraparound,
-		const rectangle *clip,int transparency,int transparent_color,UINT32 priority);
+void copyrozbitmap(mame_bitmap* dest, mame_bitmap* src,
+	UINT32 startx, UINT32 starty, int incxx, int incxy, int incyx, int incyy, int wraparound,
+	const rectangle* clip, int transparency, int transparent_color, UINT32 priority);
 
-void fillbitmap(mame_bitmap *dest,pen_t pen,const rectangle *clip);
-void drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
-		unsigned int code,unsigned int color,int flipx,int flipy,int sx,int sy,
-		const rectangle *clip,int transparency,int transparent_color,int scalex,int scaley);
-void pdrawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
-		unsigned int code,unsigned int color,int flipx,int flipy,int sx,int sy,
-		const rectangle *clip,int transparency,int transparent_color,int scalex,int scaley,
-		UINT32 priority_mask);
-void mdrawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
-		unsigned int code,unsigned int color,int flipx,int flipy,int sx,int sy,
-		const rectangle *clip,int transparency,int transparent_color,int scalex,int scaley,
-		UINT32 priority_mask);
+void fillbitmap(mame_bitmap* dest, pen_t pen, const rectangle* clip);
+void drawgfxzoom(mame_bitmap* dest_bmp, const gfx_element* gfx,
+	unsigned int code, unsigned int color, int flipx, int flipy, int sx, int sy,
+	const rectangle* clip, int transparency, int transparent_color, int scalex, int scaley);
+void pdrawgfxzoom(mame_bitmap* dest_bmp, const gfx_element* gfx,
+	unsigned int code, unsigned int color, int flipx, int flipy, int sx, int sy,
+	const rectangle* clip, int transparency, int transparent_color, int scalex, int scaley,
+	UINT32 priority_mask);
+void mdrawgfxzoom(mame_bitmap* dest_bmp, const gfx_element* gfx,
+	unsigned int code, unsigned int color, int flipx, int flipy, int sx, int sy,
+	const rectangle* clip, int transparency, int transparent_color, int scalex, int scaley,
+	UINT32 priority_mask);
 
 void drawgfx_toggle_crosshair(void);
-void draw_crosshair(mame_bitmap *bitmap,int x,int y,const rectangle *clip,int player);
+void draw_crosshair(mame_bitmap* bitmap, int x, int y, const rectangle* clip, int player);
 
+#endif  /* __DRAWGFX_H__ */
 
-#endif	/* __DRAWGFX_H__ */

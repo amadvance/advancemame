@@ -53,47 +53,46 @@
  * Video driver flags for the mode type.
  */
 /*@{*/
-#define VIDEO_DRIVER_FLAGS_MODE_PALETTE8 0x1 /**< Support palette 8 bit modes. */
-#define VIDEO_DRIVER_FLAGS_MODE_BGR8 0x2 /**< Support bgr 8 bit modes. */
-#define VIDEO_DRIVER_FLAGS_MODE_BGR15 0x4 /**< Support bgr 15 bit modes. */
-#define VIDEO_DRIVER_FLAGS_MODE_BGR16 0x8 /**< Support bgr 16 bit modes. */
-#define VIDEO_DRIVER_FLAGS_MODE_BGR24 0x10 /**< Support bgr 24 bit modes. */
-#define VIDEO_DRIVER_FLAGS_MODE_BGR32 0x20 /**< Support bgr 32 bit modes. */
-#define VIDEO_DRIVER_FLAGS_MODE_YUY2 0x40 /**< Support bgr 32 bit modes. */
-#define VIDEO_DRIVER_FLAGS_MODE_TEXT 0x80 /**< Support text modes. */
-#define VIDEO_DRIVER_FLAGS_MODE_MASK 0xFF /**< Mask for the VIDEO_DRIVER_FLAGS_MODE_* flags. */
+#define VIDEO_DRIVER_FLAGS_MODE_PALETTE8 0x1  /**< Support palette 8 bit modes. */
+#define VIDEO_DRIVER_FLAGS_MODE_BGR8     0x2  /**< Support bgr 8 bit modes. */
+#define VIDEO_DRIVER_FLAGS_MODE_BGR15    0x4  /**< Support bgr 15 bit modes. */
+#define VIDEO_DRIVER_FLAGS_MODE_BGR16    0x8  /**< Support bgr 16 bit modes. */
+#define VIDEO_DRIVER_FLAGS_MODE_BGR24    0x10 /**< Support bgr 24 bit modes. */
+#define VIDEO_DRIVER_FLAGS_MODE_BGR32    0x20 /**< Support bgr 32 bit modes. */
+#define VIDEO_DRIVER_FLAGS_MODE_YUY2     0x40 /**< Support bgr 32 bit modes. */
+#define VIDEO_DRIVER_FLAGS_MODE_TEXT     0x80 /**< Support text modes. */
+#define VIDEO_DRIVER_FLAGS_MODE_MASK     0xFF /**< Mask for the VIDEO_DRIVER_FLAGS_MODE_* flags. */
 
 #define VIDEO_DRIVER_FLAGS_MODE_GRAPH_MASK (VIDEO_DRIVER_FLAGS_MODE_MASK & ~VIDEO_DRIVER_FLAGS_MODE_TEXT) /**< Mask for the graph flags. */
-#define VIDEO_DRIVER_FLAGS_MODE_TEXT_MASK (VIDEO_DRIVER_FLAGS_MODE_TEXT) /**< Mask for the text flags. */
+#define VIDEO_DRIVER_FLAGS_MODE_TEXT_MASK  (VIDEO_DRIVER_FLAGS_MODE_TEXT)                                 /**< Mask for the text flags. */
 /*@}*/
-
 
 /** \name Programmable Flags
  * Video driver flags for the mode programmable capabilities.
  */
 /*@{*/
-#define VIDEO_DRIVER_FLAGS_PROGRAMMABLE_SINGLESCAN 0x100 /**< Single scan mode. */
-#define VIDEO_DRIVER_FLAGS_PROGRAMMABLE_DOUBLESCAN 0x200 /**< Double scan mode. */
-#define VIDEO_DRIVER_FLAGS_PROGRAMMABLE_INTERLACE 0x400 /**< Interlaced modes. */
-#define VIDEO_DRIVER_FLAGS_PROGRAMMABLE_CLOCK 0x800 /**< Programmable clock. */
-#define VIDEO_DRIVER_FLAGS_PROGRAMMABLE_CRTC 0x1000 /**< Programmable size. */
-#define VIDEO_DRIVER_FLAGS_PROGRAMMABLE_ALL (VIDEO_DRIVER_FLAGS_PROGRAMMABLE_SINGLESCAN | VIDEO_DRIVER_FLAGS_PROGRAMMABLE_DOUBLESCAN | VIDEO_DRIVER_FLAGS_PROGRAMMABLE_INTERLACE | VIDEO_DRIVER_FLAGS_PROGRAMMABLE_CLOCK | VIDEO_DRIVER_FLAGS_PROGRAMMABLE_CRTC)
-#define VIDEO_DRIVER_FLAGS_PROGRAMMABLE_MASK 0xFF00 /**< Mask for the VIDEO_DRIVER_FLAGS_PROGRAMMABLE_* flags. */
+#define VIDEO_DRIVER_FLAGS_PROGRAMMABLE_SINGLESCAN 0x100  /**< Single scan mode. */
+#define VIDEO_DRIVER_FLAGS_PROGRAMMABLE_DOUBLESCAN 0x200  /**< Double scan mode. */
+#define VIDEO_DRIVER_FLAGS_PROGRAMMABLE_INTERLACE  0x400  /**< Interlaced modes. */
+#define VIDEO_DRIVER_FLAGS_PROGRAMMABLE_CLOCK      0x800  /**< Programmable clock. */
+#define VIDEO_DRIVER_FLAGS_PROGRAMMABLE_CRTC       0x1000 /**< Programmable size. */
+#define VIDEO_DRIVER_FLAGS_PROGRAMMABLE_ALL        (VIDEO_DRIVER_FLAGS_PROGRAMMABLE_SINGLESCAN | VIDEO_DRIVER_FLAGS_PROGRAMMABLE_DOUBLESCAN | VIDEO_DRIVER_FLAGS_PROGRAMMABLE_INTERLACE | VIDEO_DRIVER_FLAGS_PROGRAMMABLE_CLOCK | VIDEO_DRIVER_FLAGS_PROGRAMMABLE_CRTC)
+#define VIDEO_DRIVER_FLAGS_PROGRAMMABLE_MASK       0xFF00 /**< Mask for the VIDEO_DRIVER_FLAGS_PROGRAMMABLE_* flags. */
 /*@}*/
 
 /** \name Default Flags
  * Video driver flags for the default video mode.
  */
 /*@{*/
-#define VIDEO_DRIVER_FLAGS_DEFAULT_NONE 0x00000 /**< None is the preferred choice. */
+#define VIDEO_DRIVER_FLAGS_DEFAULT_NONE     0x00000 /**< None is the preferred choice. */
 #define VIDEO_DRIVER_FLAGS_DEFAULT_PALETTE8 0x10000 /**< palette8 is the preferred choice. */
-#define VIDEO_DRIVER_FLAGS_DEFAULT_BGR8 0x20000 /**< bgr8 is the preferred choice. */
-#define VIDEO_DRIVER_FLAGS_DEFAULT_BGR15 0x30000 /**< bgr15 is the preferred choice. */
-#define VIDEO_DRIVER_FLAGS_DEFAULT_BGR16 0x40000 /**< bgr16 is the preferred choice. */
-#define VIDEO_DRIVER_FLAGS_DEFAULT_BGR24 0x50000 /**< bgr24 is the preferred choice. */
-#define VIDEO_DRIVER_FLAGS_DEFAULT_BGR32 0x60000 /**< bgr32 is the preferred choice. */
-#define VIDEO_DRIVER_FLAGS_DEFAULT_YUY2 0x70000 /**< yuy2 is the preferred choice. */
-#define VIDEO_DRIVER_FLAGS_DEFAULT_MASK 0xF0000
+#define VIDEO_DRIVER_FLAGS_DEFAULT_BGR8     0x20000 /**< bgr8 is the preferred choice. */
+#define VIDEO_DRIVER_FLAGS_DEFAULT_BGR15    0x30000 /**< bgr15 is the preferred choice. */
+#define VIDEO_DRIVER_FLAGS_DEFAULT_BGR16    0x40000 /**< bgr16 is the preferred choice. */
+#define VIDEO_DRIVER_FLAGS_DEFAULT_BGR24    0x50000 /**< bgr24 is the preferred choice. */
+#define VIDEO_DRIVER_FLAGS_DEFAULT_BGR32    0x60000 /**< bgr32 is the preferred choice. */
+#define VIDEO_DRIVER_FLAGS_DEFAULT_YUY2     0x70000 /**< yuy2 is the preferred choice. */
+#define VIDEO_DRIVER_FLAGS_DEFAULT_MASK     0xF0000
 /*@}*/
 
 /** \name Output Flags
@@ -151,10 +150,10 @@
  * Output mode of a video driver.
  */
 typedef enum adv_output_enum {
-	adv_output_auto = -1, /**< Automatically detected. */
+	adv_output_auto = -1,      /**< Automatically detected. */
 	adv_output_fullscreen = 0, /**< Fullscreen mode of operation. */
-	adv_output_window = 1, /**< Window mode of operation. */
-	adv_output_overlay = 2 /**< Fullscreen overlay mode of operation. */
+	adv_output_window = 1,     /**< Window mode of operation. */
+	adv_output_overlay = 2     /**< Fullscreen overlay mode of operation. */
 } adv_output;
 
 /**
@@ -162,8 +161,8 @@ typedef enum adv_output_enum {
  */
 typedef enum adv_cursor_enum {
 	adv_cursor_auto = -1, /**< Automatically choice. On on window modes, off on fullscreen modes. */
-	adv_cursor_off = 0, /**< Always off. */
-	adv_cursor_on = 1, /**< Always on. */
+	adv_cursor_off = 0,   /**< Always off. */
+	adv_cursor_on = 1,    /**< Always on. */
 } adv_cursor;
 
 /**
@@ -171,7 +170,7 @@ typedef enum adv_cursor_enum {
  * This struct abstract all the driver funtionalities.
  */
 typedef struct adv_video_driver_struct {
-	const char* name; /**< Name of the main driver */
+	const char* name;             /**< Name of the main driver */
 	const adv_device* device_map; /**< List of supported devices */
 
 	/**
@@ -200,9 +199,9 @@ typedef struct adv_video_driver_struct {
 
 	unsigned (*flags)(void); /**< Get the capabilities of the driver. */
 
-	adv_error (*mode_set)(const void* mode); /**< Set a video mode. */
+	adv_error (*mode_set)(const void* mode);    /**< Set a video mode. */
 	adv_error (*mode_change)(const void* mode); /**< Change the video mode. */
-	void (*mode_done)(adv_bool restore); /**< Reset a video mode. */
+	void (*mode_done)(adv_bool restore);        /**< Reset a video mode. */
 
 	/* Information of the current video mode */
 	unsigned (*virtual_x)(void);

@@ -8,34 +8,22 @@
 #include "config.h"
 #include "xmlfile.h"
 
+#define DEBUG_CONFIG 0
 
-#define DEBUG_CONFIG		0
-
-
-
-#define CONFIG_VERSION			10
-
-
+#define CONFIG_VERSION 10
 
 typedef struct _config_type config_type;
-struct _config_type
-{
-	struct _config_type *	next;				/* next in line */
-	const char *			name;				/* node name */
-	config_callback			load;				/* load callback */
-	config_callback			save;				/* save callback */
+struct _config_type {
+	struct _config_type* next; /* next in line */
+	const char* name;          /* node name */
+	config_callback load;      /* load callback */
+	config_callback save;      /* save callback */
 };
 
+static config_type* typelist;
 
-
-static config_type *typelist;
-
-
-
-static int config_load_xml(mame_file *file, int type);
-static int config_save_xml(mame_file *file, int type);
-
-
+static int config_load_xml(mame_file* file, int type);
+static int config_save_xml(mame_file* file, int type);
 
 /**
  * Reset the configuration callbacks
@@ -49,16 +37,14 @@ void config_init(void)
 #endif
 }
 
-
-
 /**
  * Register to be involved in config
  * save/load
  */
-void config_register(const char *nodename, config_callback load, config_callback save)
+void config_register(const char* nodename, config_callback load, config_callback save)
 {
-	config_type *newtype;
-	config_type **ptype;
+	config_type* newtype;
+	config_type** ptype;
 
 	/* allocate a new type */
 	newtype = auto_malloc(sizeof(*newtype));
@@ -72,15 +58,13 @@ void config_register(const char *nodename, config_callback load, config_callback
 	*ptype = newtype;
 }
 
-
-
 int input_config_load_settings();
 void input_config_save_settings(void);
 
 int config_load_settings(void)
 {
-	config_type *type;
-	mame_file *file;
+	config_type* type;
+	mame_file* file;
 	int loaded = 0;
 
 	/* loop over all registrants and call their init function */
@@ -92,8 +76,7 @@ int config_load_settings(void)
 	loaded = input_config_load_settings();
 #else
 	/* now load the controller file */
-	if (options.controller != NULL)
-	{
+	if (options.controller != NULL) {
 		/* open the config file */
 		file = mame_fopen(NULL, options.controller, FILETYPE_CTRLR, 0);
 		if (!file)
@@ -107,16 +90,14 @@ int config_load_settings(void)
 
 	/* next load the defaults file */
 	file = mame_fopen("default", 0, FILETYPE_CONFIG, 0);
-	if (file)
-	{
+	if (file) {
 		config_load_xml(file, CONFIG_TYPE_DEFAULT);
 		mame_fclose(file);
 	}
 
 	/* finally, load the game-specific file */
 	file = mame_fopen(Machine->gamedrv->name, 0, FILETYPE_CONFIG, 0);
-	if (file)
-	{
+	if (file) {
 		loaded = config_load_xml(file, CONFIG_TYPE_GAME);
 		mame_fclose(file);
 	}
@@ -131,11 +112,10 @@ int config_load_settings(void)
 	return loaded;
 }
 
-
 void config_save_settings(void)
 {
-	config_type *type;
-	mame_file *file;
+	config_type* type;
+	mame_file* file;
 
 	/* loop over all registrants and call their init function */
 	for (type = typelist; type; type = type->next)
@@ -147,16 +127,14 @@ void config_save_settings(void)
 #else
 	/* save the defaults file */
 	file = mame_fopen("default", 0, FILETYPE_CONFIG, 1);
-	if (file)
-	{
+	if (file) {
 		config_save_xml(file, CONFIG_TYPE_DEFAULT);
 		mame_fclose(file);
 	}
 
 	/* finally, save the game-specific file */
 	file = mame_fopen(Machine->gamedrv->name, 0, FILETYPE_CONFIG, 1);
-	if (file)
-	{
+	if (file) {
 		config_save_xml(file, CONFIG_TYPE_GAME);
 		mame_fclose(file);
 	}
@@ -167,13 +145,11 @@ void config_save_settings(void)
 		(*type->save)(CONFIG_TYPE_FINAL, NULL);
 }
 
-
-
-static int config_load_xml(mame_file *file, int which_type)
+static int config_load_xml(mame_file* file, int which_type)
 {
-	xml_data_node *root, *confignode, *systemnode;
-	config_type *type;
-	const char *srcfile;
+	xml_data_node* root, * confignode, * systemnode;
+	config_type* type;
+	const char* srcfile;
 	int version, count;
 
 	/* read the file */
@@ -204,38 +180,36 @@ static int config_load_xml(mame_file *file, int which_type)
 
 	/* loop over all system nodes in the file */
 	count = 0;
-	for (systemnode = xml_get_sibling(confignode->child, "system"); systemnode; systemnode = xml_get_sibling(systemnode->next, "system"))
-	{
+	for (systemnode = xml_get_sibling(confignode->child, "system"); systemnode; systemnode = xml_get_sibling(systemnode->next, "system")) {
 		/* look up the name of the system here; skip if none */
-		const char *name = xml_get_attribute_string(systemnode, "name", "");
+		const char* name = xml_get_attribute_string(systemnode, "name", "");
 
 		/* based on the file type, determine whether we have a match */
-		switch (which_type)
+		switch (which_type) {
+		case CONFIG_TYPE_GAME :
+			/* only match on the specific game name */
+			if (strcmp(name, Machine->gamedrv->name) != 0)
+				continue;
+			break;
+
+		case CONFIG_TYPE_DEFAULT :
+			/* only match on default */
+			if (strcmp(name, "default") != 0)
+				continue;
+			break;
+
+		case CONFIG_TYPE_CONTROLLER :
 		{
-			case CONFIG_TYPE_GAME:
-				/* only match on the specific game name */
-				if (strcmp(name, Machine->gamedrv->name) != 0)
-					continue;
-				break;
-
-			case CONFIG_TYPE_DEFAULT:
-				/* only match on default */
-				if (strcmp(name, "default") != 0)
-					continue;
-				break;
-
-			case CONFIG_TYPE_CONTROLLER:
-			{
-				const game_driver *clone_of;
-				/* match on: default, game name, source file name, parent name, grandparent name */
-				if (strcmp(name, "default") != 0 &&
-					strcmp(name, Machine->gamedrv->name) != 0 &&
-					strcmp(name, srcfile) != 0 &&
-					((clone_of = driver_get_clone(Machine->gamedrv)) == NULL || strcmp(name, clone_of->name) != 0) &&
-					(clone_of == NULL || ((clone_of = driver_get_clone(clone_of)) == NULL) || strcmp(name, clone_of->name) != 0))
-					continue;
-				break;
-			}
+			const game_driver* clone_of;
+			/* match on: default, game name, source file name, parent name, grandparent name */
+			if (strcmp(name, "default") != 0 &&
+				strcmp(name, Machine->gamedrv->name) != 0 &&
+				strcmp(name, srcfile) != 0 &&
+				((clone_of = driver_get_clone(Machine->gamedrv)) == NULL || strcmp(name, clone_of->name) != 0) &&
+				(clone_of == NULL || ((clone_of = driver_get_clone(clone_of)) == NULL) || strcmp(name, clone_of->name) != 0))
+				continue;
+			break;
+		}
 		}
 
 		/* log that we are processing this entry */
@@ -262,13 +236,11 @@ error:
 	return 0;
 }
 
-
-
-static int config_save_xml(mame_file *file, int which_type)
+static int config_save_xml(mame_file* file, int which_type)
 {
-	xml_data_node *root = xml_file_create();
-	xml_data_node *confignode, *systemnode;
-	config_type *type;
+	xml_data_node* root = xml_file_create();
+	xml_data_node* confignode, * systemnode;
+	config_type* type;
 
 	/* if we don't have a root, bail */
 	if (!root)
@@ -288,9 +260,8 @@ static int config_save_xml(mame_file *file, int which_type)
 
 	/* create the input node and write it out */
 	/* loop over all registrants and call their save function */
-	for (type = typelist; type; type = type->next)
-	{
-		xml_data_node *curnode = xml_add_child(systemnode, type->name, NULL);
+	for (type = typelist; type; type = type->next) {
+		xml_data_node* curnode = xml_add_child(systemnode, type->name, NULL);
 		if (!curnode)
 			goto error;
 		(*type->save)(which_type, curnode);
@@ -311,3 +282,4 @@ error:
 	xml_file_free(root);
 	return 0;
 }
+

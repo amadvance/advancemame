@@ -73,65 +73,65 @@
 #endif
 
 #if VERBOSE
-#define LOG(N,M,A)	\
-	if(VERBOSE>=N){ if( M )logerror("%11.6f: %-24s",timer_get_time(),(char*)M ); logerror A; }
+#define LOG(N, M, A)      \
+	if (VERBOSE >= N) { if (M) logerror("%11.6f: %-24s", timer_get_time(), (char*)M); logerror A; }
 #else
-#define LOG(N,M,A)
+#define LOG(N, M, A)
 #endif
 
-ADDRESS_MAP_START( mz700_mem, ADDRESS_SPACE_PROGRAM, 8)
-	AM_RANGE( 0x00000, 0x00fff) AM_RAMBANK(1)
-	AM_RANGE( 0x01000, 0x0cfff) AM_RAM
-	AM_RANGE( 0x0d000, 0x0d7ff) AM_RAMBANK(6)
-	AM_RANGE( 0x0d800, 0x0dfff) AM_RAMBANK(7)
-	AM_RANGE( 0x0e000, 0x0ffff) AM_RAMBANK(8)
+ADDRESS_MAP_START(mz700_mem, ADDRESS_SPACE_PROGRAM, 8)
+	AM_RANGE(0x00000, 0x00fff) AM_RAMBANK(1)
+	AM_RANGE(0x01000, 0x0cfff) AM_RAM
+	AM_RANGE(0x0d000, 0x0d7ff) AM_RAMBANK(6)
+	AM_RANGE(0x0d800, 0x0dfff) AM_RAMBANK(7)
+	AM_RANGE(0x0e000, 0x0ffff) AM_RAMBANK(8)
 ADDRESS_MAP_END
 
 ADDRESS_MAP_START(mz700_io, ADDRESS_SPACE_IO, 8)
-	AM_RANGE(0xe0, 0xe6) AM_WRITE( mz700_bank_w )
+	AM_RANGE(0xe0, 0xe6) AM_WRITE(mz700_bank_w)
 ADDRESS_MAP_END
 
 ADDRESS_MAP_START(mz800_mem, ADDRESS_SPACE_PROGRAM, 8)
-	AM_RANGE( 0x00000, 0x00fff) AM_RAMBANK(1)
-	AM_RANGE( 0x01000, 0x01fff) AM_RAMBANK(2)
-	AM_RANGE( 0x02000, 0x07fff) AM_RAM
-	AM_RANGE( 0x08000, 0x09fff) AM_RAMBANK(3)
-	AM_RANGE( 0x0a000, 0x0bfff) AM_RAMBANK(4)
-	AM_RANGE( 0x0c000, 0x0cfff) AM_RAMBANK(5)
-	AM_RANGE( 0x0d000, 0x0d7ff) AM_RAMBANK(6)
-	AM_RANGE( 0x0d800, 0x0dfff) AM_RAMBANK(7)
-	AM_RANGE( 0x0e000, 0x0ffff) AM_RAMBANK(8)
-	ADDRESS_MAP_END
-
-ADDRESS_MAP_START(mz800_io, ADDRESS_SPACE_IO, 8)
-	AM_RANGE( 0xcc, 0xcc) AM_WRITE( mz800_write_format_w )
-	AM_RANGE( 0xcd, 0xcd) AM_WRITE( mz800_read_format_w )
-	AM_RANGE( 0xce, 0xce) AM_READWRITE( mz800_crtc_r, mz800_display_mode_w )
-	AM_RANGE( 0xcf, 0xcf) AM_WRITE( mz800_scroll_border_w )
-	AM_RANGE( 0xd0, 0xd7) AM_READWRITE( mz800_mmio_r, mz800_mmio_w )
-	AM_RANGE( 0xe0, 0xe9) AM_READWRITE( mz800_bank_r, mz800_bank_w )
-	AM_RANGE( 0xea, 0xea) AM_READWRITE( mz800_ramdisk_r, mz800_ramdisk_w )
-	AM_RANGE( 0xeb, 0xeb) AM_WRITE( mz800_ramaddr_w )
-	AM_RANGE( 0xf0, 0xf0) AM_WRITE( mz800_palette_w )
+	AM_RANGE(0x00000, 0x00fff) AM_RAMBANK(1)
+	AM_RANGE(0x01000, 0x01fff) AM_RAMBANK(2)
+	AM_RANGE(0x02000, 0x07fff) AM_RAM
+	AM_RANGE(0x08000, 0x09fff) AM_RAMBANK(3)
+	AM_RANGE(0x0a000, 0x0bfff) AM_RAMBANK(4)
+	AM_RANGE(0x0c000, 0x0cfff) AM_RAMBANK(5)
+	AM_RANGE(0x0d000, 0x0d7ff) AM_RAMBANK(6)
+	AM_RANGE(0x0d800, 0x0dfff) AM_RAMBANK(7)
+	AM_RANGE(0x0e000, 0x0ffff) AM_RAMBANK(8)
 ADDRESS_MAP_END
 
-INPUT_PORTS_START( mz700 )
+ADDRESS_MAP_START(mz800_io, ADDRESS_SPACE_IO, 8)
+	AM_RANGE(0xcc, 0xcc) AM_WRITE(mz800_write_format_w)
+	AM_RANGE(0xcd, 0xcd) AM_WRITE(mz800_read_format_w)
+	AM_RANGE(0xce, 0xce) AM_READWRITE(mz800_crtc_r, mz800_display_mode_w)
+	AM_RANGE(0xcf, 0xcf) AM_WRITE(mz800_scroll_border_w)
+	AM_RANGE(0xd0, 0xd7) AM_READWRITE(mz800_mmio_r, mz800_mmio_w)
+	AM_RANGE(0xe0, 0xe9) AM_READWRITE(mz800_bank_r, mz800_bank_w)
+	AM_RANGE(0xea, 0xea) AM_READWRITE(mz800_ramdisk_r, mz800_ramdisk_w)
+	AM_RANGE(0xeb, 0xeb) AM_WRITE(mz800_ramaddr_w)
+	AM_RANGE(0xf0, 0xf0) AM_WRITE(mz800_palette_w)
+ADDRESS_MAP_END
+
+INPUT_PORTS_START(mz700)
 	PORT_START /* status */
 	PORT_BIT(0x80, 0x80, IPT_VBLANK)
 	PORT_BIT(0x7f, 0x00, IPT_UNUSED)
 
-    PORT_START /* KEY ROW 0 */
+	PORT_START /* KEY ROW 0 */
 	PORT_BIT(0x01, 0x01, IPT_KEYBOARD) PORT_NAME("CR") PORT_CODE(KEYCODE_ENTER)
 	PORT_BIT(0x02, 0x02, IPT_KEYBOARD) PORT_NAME(":  *") PORT_CODE(KEYCODE_COLON)
 	PORT_BIT(0x04, 0x04, IPT_KEYBOARD) PORT_NAME(";  +") PORT_CODE(KEYCODE_QUOTE)
-	PORT_BIT (0x08, 0x08, IPT_UNUSED )
+	PORT_BIT(0x08, 0x08, IPT_UNUSED)
 	PORT_BIT(0x10, 0x10, IPT_KEYBOARD) PORT_NAME("Alpha") PORT_CODE(KEYCODE_PGUP)
 	PORT_BIT(0x20, 0x20, IPT_KEYBOARD) PORT_NAME("~  ^") PORT_CODE(KEYCODE_TILDE)
 	PORT_BIT(0x40, 0x40, IPT_KEYBOARD) PORT_NAME("Graph") PORT_CODE(KEYCODE_PGDN)
 	PORT_BIT(0x80, 0x80, IPT_KEYBOARD) PORT_NAME("#  '") PORT_CODE(KEYCODE_BACKSLASH2)
 
 	PORT_START /* KEY ROW 1 */
-	PORT_BIT (0x07, 0x07, IPT_UNUSED )
+	PORT_BIT(0x07, 0x07, IPT_UNUSED)
 	PORT_BIT(0x08, 0x08, IPT_KEYBOARD) PORT_NAME("] }") PORT_CODE(KEYCODE_CLOSEBRACE)
 	PORT_BIT(0x10, 0x10, IPT_KEYBOARD) PORT_NAME("[ {") PORT_CODE(KEYCODE_OPENBRACE)
 	PORT_BIT(0x20, 0x20, IPT_KEYBOARD) PORT_NAME("@") PORT_CODE(KEYCODE_ASTERISK)
@@ -202,47 +202,44 @@ INPUT_PORTS_START( mz700 )
 	PORT_START /* KEY ROW 8 */
 	PORT_BIT(0x01, 0x01, IPT_KEYBOARD) PORT_NAME("LShift") PORT_CODE(KEYCODE_LSHIFT)
 	PORT_BIT(0x01, 0x01, IPT_KEYBOARD) PORT_NAME("RShift") PORT_CODE(KEYCODE_RSHIFT)
-	PORT_BIT (0x3e, 0x3e, IPT_UNUSED)
-    PORT_BIT(0x40, 0x40, IPT_KEYBOARD) PORT_NAME("LCtrl") PORT_CODE(KEYCODE_LCONTROL)
+	PORT_BIT(0x3e, 0x3e, IPT_UNUSED)
+	PORT_BIT(0x40, 0x40, IPT_KEYBOARD) PORT_NAME("LCtrl") PORT_CODE(KEYCODE_LCONTROL)
 	PORT_BIT(0x40, 0x40, IPT_KEYBOARD) PORT_NAME("RCtrl") PORT_CODE(KEYCODE_RCONTROL)
 	PORT_BIT(0x80, 0x80, IPT_KEYBOARD) PORT_NAME("Break") PORT_CODE(KEYCODE_HOME)
 
-
 	PORT_START /* KEY ROW 9 */
-	PORT_BIT (0x07, 0x07, IPT_UNUSED)
-    PORT_BIT(0x08, 0x08, IPT_KEYBOARD) PORT_NAME("F5") PORT_CODE(KEYCODE_F5)
-    PORT_BIT(0x10, 0x10, IPT_KEYBOARD) PORT_NAME("F4") PORT_CODE(KEYCODE_F4)
-    PORT_BIT(0x20, 0x20, IPT_KEYBOARD) PORT_NAME("F3") PORT_CODE(KEYCODE_F3)
-    PORT_BIT(0x40, 0x40, IPT_KEYBOARD) PORT_NAME("F2") PORT_CODE(KEYCODE_F2)
-    PORT_BIT(0x80, 0x80, IPT_KEYBOARD) PORT_NAME("F1") PORT_CODE(KEYCODE_F1)
+	PORT_BIT(0x07, 0x07, IPT_UNUSED)
+	PORT_BIT(0x08, 0x08, IPT_KEYBOARD) PORT_NAME("F5") PORT_CODE(KEYCODE_F5)
+	PORT_BIT(0x10, 0x10, IPT_KEYBOARD) PORT_NAME("F4") PORT_CODE(KEYCODE_F4)
+	PORT_BIT(0x20, 0x20, IPT_KEYBOARD) PORT_NAME("F3") PORT_CODE(KEYCODE_F3)
+	PORT_BIT(0x40, 0x40, IPT_KEYBOARD) PORT_NAME("F2") PORT_CODE(KEYCODE_F2)
+	PORT_BIT(0x80, 0x80, IPT_KEYBOARD) PORT_NAME("F1") PORT_CODE(KEYCODE_F1)
 
 	PORT_START /* KEY ROW 10 */
 	PORT_START /* joystick */
-	PORT_BIT( 0x01, 0x00, IPT_UNUSED												  )
-	PORT_BIT( 0x02, 0x00, IPT_JOYSTICK_UP) PORT_8WAY
-	PORT_BIT( 0x04, 0x00, IPT_JOYSTICK_DOWN) PORT_8WAY
-	PORT_BIT( 0x08, 0x00, IPT_JOYSTICK_LEFT) PORT_8WAY
-	PORT_BIT( 0x10, 0x00, IPT_JOYSTICK_RIGHT) PORT_8WAY
+	PORT_BIT(0x01, 0x00, IPT_UNUSED)
+	PORT_BIT(0x02, 0x00, IPT_JOYSTICK_UP) PORT_8WAY
+	PORT_BIT(0x04, 0x00, IPT_JOYSTICK_DOWN) PORT_8WAY
+	PORT_BIT(0x08, 0x00, IPT_JOYSTICK_LEFT) PORT_8WAY
+	PORT_BIT(0x10, 0x00, IPT_JOYSTICK_RIGHT) PORT_8WAY
 INPUT_PORTS_END
 
 static gfx_layout char_layout =
 {
-	8, 8,		/* 8 x 8 graphics */
-	512,		/* 512 codes */
-	1,			/* 1 bit per pixel */
-	{ 0 },		/* no bitplanes */
+	8, 8,  /* 8 x 8 graphics */
+	512,   /* 512 codes */
+	1,     /* 1 bit per pixel */
+	{ 0 }, /* no bitplanes */
 	{ 7, 6, 5, 4, 3, 2, 1, 0 },
-	{ 0*8, 1*8, 2*8, 3*8, 4*8, 5*8, 6*8, 7*8 },
-	8 * 8		/* code takes 8 times 8 bits */
+	{ 0 * 8, 1 * 8, 2 * 8, 3 * 8, 4 * 8, 5 * 8, 6 * 8, 7 * 8 },
+	8 * 8 /* code takes 8 times 8 bits */
 };
 
 static gfx_decode gfxdecodeinfo[] =
 {
 	{ REGION_GFX1, 0, &char_layout, 0, 256 },
-	{-1}
-};	 /* end of array */
-
-
+	{ -1 }
+}; /* end of array */
 
 static MACHINE_DRIVER_START(mz700)
 
@@ -255,16 +252,16 @@ static MACHINE_DRIVER_START(mz700)
 	MDRV_FRAMES_PER_SECOND(50)
 	MDRV_VBLANK_DURATION(2500)
 
-	MDRV_MACHINE_RESET( mz700 )
+	MDRV_MACHINE_RESET(mz700)
 
 	/* video hardware - include overscan */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	MDRV_SCREEN_SIZE(40*8, 25*8)
-	MDRV_VISIBLE_AREA(0*8, 40*8 - 1, 0*8, 25*8 - 1)
+	MDRV_SCREEN_SIZE(40 * 8, 25 * 8)
+	MDRV_VISIBLE_AREA(0 * 8, 40 * 8 - 1, 0 * 8, 25 * 8 - 1)
 
 	MDRV_GFXDECODE(gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(8)
-	MDRV_COLORTABLE_LENGTH(2*256)
+	MDRV_COLORTABLE_LENGTH(2 * 256)
 
 	MDRV_PALETTE_INIT(mz700)
 	MDRV_VIDEO_START(mz700)
@@ -288,16 +285,16 @@ static MACHINE_DRIVER_START(mz800)
 	MDRV_FRAMES_PER_SECOND(50)
 	MDRV_VBLANK_DURATION(2500)
 
-	MDRV_MACHINE_RESET( mz700 )
+	MDRV_MACHINE_RESET(mz700)
 
 	/* video hardware - include overscan */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	MDRV_SCREEN_SIZE(40*8, 25*8)
-	MDRV_VISIBLE_AREA(0*8, 40*8 - 1, 0*8, 25*8 - 1)
+	MDRV_SCREEN_SIZE(40 * 8, 25 * 8)
+	MDRV_VISIBLE_AREA(0 * 8, 40 * 8 - 1, 0 * 8, 25 * 8 - 1)
 
 	MDRV_GFXDECODE(gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(8)
-	MDRV_COLORTABLE_LENGTH(2*256)
+	MDRV_COLORTABLE_LENGTH(2 * 256)
 
 	MDRV_PALETTE_INIT(mz700)
 	MDRV_VIDEO_START(mz700)
@@ -310,53 +307,49 @@ static MACHINE_DRIVER_START(mz800)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
 
-
-
 ROM_START(mz700)
-	ROM_REGION(0x18000,REGION_CPU1,0)
-		ROM_LOAD("1z-013a.rom", 0x10000, 0x1000, CRC(4c6c6b7b) SHA1(ef8f7399e86c1dc638a5cb83efdb73369c2b5735))
-	ROM_REGION(0x01000,REGION_GFX1,0)
-		ROM_LOAD("mz700fon.int",0x00000, 0x1000, CRC(42b9e8fb) SHA1(5128ad179a702f8e0bd9910a58bad8fbe4c20167))
+	ROM_REGION(0x18000, REGION_CPU1, 0)
+	ROM_LOAD("1z-013a.rom", 0x10000, 0x1000, CRC(4c6c6b7b) SHA1(ef8f7399e86c1dc638a5cb83efdb73369c2b5735))
+	ROM_REGION(0x01000, REGION_GFX1, 0)
+	ROM_LOAD("mz700fon.int", 0x00000, 0x1000, CRC(42b9e8fb) SHA1(5128ad179a702f8e0bd9910a58bad8fbe4c20167))
 ROM_END
 
 ROM_START(mz700j)
-	ROM_REGION(0x18000,REGION_CPU1,0)
-		ROM_LOAD("1z-013a.rom", 0x10000, 0x1000, CRC(4c6c6b7b) SHA1(ef8f7399e86c1dc638a5cb83efdb73369c2b5735))
-	ROM_REGION(0x01000,REGION_GFX1,0)
-		ROM_LOAD("mz700fon.jap",0x00000, 0x1000, CRC(425eedf5) SHA1(bd2cc750f2d2f63e50a59786668509e81a276e32))
+	ROM_REGION(0x18000, REGION_CPU1, 0)
+	ROM_LOAD("1z-013a.rom", 0x10000, 0x1000, CRC(4c6c6b7b) SHA1(ef8f7399e86c1dc638a5cb83efdb73369c2b5735))
+	ROM_REGION(0x01000, REGION_GFX1, 0)
+	ROM_LOAD("mz700fon.jap", 0x00000, 0x1000, CRC(425eedf5) SHA1(bd2cc750f2d2f63e50a59786668509e81a276e32))
 ROM_END
 
 ROM_START(mz800)
-	ROM_REGION(0x18000,REGION_CPU1,0)
-		ROM_LOAD("mz800h.rom",  0x10000, 0x2000, BAD_DUMP CRC(0c281675))
-	ROM_REGION(0x10000,REGION_USER1,0)
-		/* RAMDISK */
-    ROM_REGION(0x01000,REGION_GFX1,0)
-		ROM_LOAD("mz700fon.int",0x00000, 0x1000, CRC(42b9e8fb) SHA1(5128ad179a702f8e0bd9910a58bad8fbe4c20167))
+	ROM_REGION(0x18000, REGION_CPU1, 0)
+	ROM_LOAD("mz800h.rom", 0x10000, 0x2000, BAD_DUMP CRC(0c281675))
+	ROM_REGION(0x10000, REGION_USER1, 0)
+	/* RAMDISK */
+	ROM_REGION(0x01000, REGION_GFX1, 0)
+	ROM_LOAD("mz700fon.int", 0x00000, 0x1000, CRC(42b9e8fb) SHA1(5128ad179a702f8e0bd9910a58bad8fbe4c20167))
 ROM_END
 
-static void mz700_cassette_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+static void mz700_cassette_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
 	/* cassette */
-	switch(state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case DEVINFO_INT_COUNT:							info->i = 1; break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case DEVINFO_INT_COUNT :                                                 info->i = 1; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case DEVINFO_PTR_CASSETTE_FORMATS:				info->p = (void *) mz700_cassette_formats; break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case DEVINFO_PTR_CASSETTE_FORMATS :                              info->p = (void*)mz700_cassette_formats; break;
 
-		default:										cassette_device_getinfo(devclass, state, info); break;
+	default :                                                                                cassette_device_getinfo(devclass, state, info); break;
 	}
 }
 
 SYSTEM_CONFIG_START(mz700)
-	CONFIG_DEVICE(mz700_cassette_getinfo)
+CONFIG_DEVICE(mz700_cassette_getinfo)
 SYSTEM_CONFIG_END
 
 /* YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT	CONFIG	COMPANY      FULLNAME */
-COMP( 1982, mz700,	  0,		0,		mz700,	  mz700,	mz700,	mz700,	"Sharp",     "MZ-700" , 0)
-COMP( 1982, mz700j,   mz700,	0,		mz700,	  mz700,	mz700,	mz700,	"Sharp",     "MZ-700 (Japan)" , 0)
-COMP( 1982, mz800,	  mz700,	0,		mz800,	  mz700,	mz800,	mz700,	"Sharp",     "MZ-800" , 0)
-
+COMP(1982, mz700, 0, 0, mz700, mz700, mz700, mz700, "Sharp", "MZ-700", 0)
+COMP(1982, mz700j, mz700, 0, mz700, mz700, mz700, mz700, "Sharp", "MZ-700 (Japan)", 0)
+COMP(1982, mz800, mz700, 0, mz800, mz700, mz800, mz700, "Sharp", "MZ-800", 0)
 

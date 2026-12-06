@@ -41,9 +41,11 @@
 #include "video.h"
 #include "slice.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /***************************************************************************/
 /* stage/pipeline */
@@ -66,67 +68,67 @@ typedef void video_stage_hook (const struct video_stage_horz_struct* stage, unsi
  * Pipeline stage types.
  */
 enum video_stage_enum {
-	pipe_x_stretch, /**< Horizontal stretch by a fractional factor. */
-	pipe_x_maxmin, /**< Horizontal stretch by a fractional factor with the maxmin effect. */
-	pipe_x_mean, /**< Horizontal stretch by a fractional factor with the mean effect. */
-	pipe_x_double, /**< Horizontal stretch by double factor. */
-	pipe_x_triple, /**< Horizontal stretch by triple factor. */
-	pipe_x_quadruple, /**< Horizontal stretch by quadruple factor. */
-	pipe_x_filter, /**< Horizontal filter. */
-	pipe_x_copy, /**< Horizontal copy. */
-	pipe_rotation, /**< Horizontal copy with a not standard pixel step. */
-	pipe_x_rgb_triad3pix, /**< RGB triad of 3 pixel. */
-	pipe_x_rgb_triad6pix, /**< RGB triad of 6 pixel. */
-	pipe_x_rgb_triad16pix, /**< RGB triad of 16 pixel. */
-	pipe_x_rgb_triadstrong3pix, /**< RGB strong triad of 3 pixel. */
-	pipe_x_rgb_triadstrong6pix, /**< RGB strong triad of 6 pixel. */
+	pipe_x_stretch,              /**< Horizontal stretch by a fractional factor. */
+	pipe_x_maxmin,               /**< Horizontal stretch by a fractional factor with the maxmin effect. */
+	pipe_x_mean,                 /**< Horizontal stretch by a fractional factor with the mean effect. */
+	pipe_x_double,               /**< Horizontal stretch by double factor. */
+	pipe_x_triple,               /**< Horizontal stretch by triple factor. */
+	pipe_x_quadruple,            /**< Horizontal stretch by quadruple factor. */
+	pipe_x_filter,               /**< Horizontal filter. */
+	pipe_x_copy,                 /**< Horizontal copy. */
+	pipe_rotation,               /**< Horizontal copy with a not standard pixel step. */
+	pipe_x_rgb_triad3pix,        /**< RGB triad of 3 pixel. */
+	pipe_x_rgb_triad6pix,        /**< RGB triad of 6 pixel. */
+	pipe_x_rgb_triad16pix,       /**< RGB triad of 16 pixel. */
+	pipe_x_rgb_triadstrong3pix,  /**< RGB strong triad of 3 pixel. */
+	pipe_x_rgb_triadstrong6pix,  /**< RGB strong triad of 6 pixel. */
 	pipe_x_rgb_triadstrong16pix, /**< RGB strong triad of 16 pixel. */
-	pipe_x_rgb_scandoublehorz, /**< Horizontal double scanline. */
-	pipe_x_rgb_scantriplehorz, /**< Horizontal triple scanline. */
-	pipe_x_rgb_scandoublevert, /**< Vertical double scanline. */
-	pipe_x_rgb_scantriplevert, /**< Vertical triple scanline. */
-	pipe_swap_even, /**< Swap every two even rows. */
-	pipe_swap_odd, /**< Swap every two odd rows. */
-	pipe_interlace_filter, /**< Interlace filter. */
-	pipe_palette8to8, /**< Palette conversion 8 -\> 8. */
-	pipe_palette8to16, /**< Palette conversion 8 -\> 16. */
-	pipe_palette8to32, /**< Palette conversion 8 -\> 32. */
-	pipe_palette16to8, /**< Palette conversion 16 -\> 8. */
-	pipe_palette16to16, /**< Palette conversion 16 -\> 16. */
-	pipe_palette16to32, /**< Palette conversion 16 -\> 32. */
-	pipe_imm16to8, /**< Immediate conversion 16 -\> 8. */
-	pipe_imm16to32, /**< Immediate conversion 16 -\> 32. */
-	pipe_bgra8888tobgr332, /**< RGB conversion 8888 (bgra) -\> 332 (bgr). */
-	pipe_bgra8888tobgra5551, /**< RGB conversion 8888 (bgra) -\> 5551 (bgra). */
-	pipe_bgra8888tobgr565, /**< RGB conversion 8888 (bgra) -\> 565 (bgr). */
-	pipe_bgra8888toyuy2, /**< YUY2 conversion 8888 (bgra) -\> (yuy2). */
-	pipe_bgra5551tobgr332, /**< RGB conversion 5551 (bgra) -\> 332 (bgr). */
-	pipe_bgra5551tobgr565, /**< RGB conversion 5551 (bgra) -\> 565 (bgr). */
-	pipe_bgra5551tobgra8888, /**< RGB conversion 5551 (bgra) -\> 8888 (bgra). */
-	pipe_bgra5551toyuy2, /**< YUY2 conversion 5551 (bgra) -\> (yuy2). */
-	pipe_rgb888tobgra8888, /**< RGB conversion 888 (rgb) -\> 8888 (bgra). */
-	pipe_rgba8888tobgra8888, /**< RGB conversion 8888 (rgba) -\> 8888 (bgra). */
-	pipe_bgr888tobgra8888, /**< RGB conversion 888 (bgr) -\> 8888 (bgra). */
-	pipe_rgbtorgb, /**< Generic RGB conversion. */
-	pipe_rgbtoyuy2, /**< Generic YUY2 conversion. */
-	pipe_y_copy, /**< Vertical copy. */
-	pipe_y_mean, /**< Vertical mean. */
-	pipe_y_filter, /**< Vertical FIR filter. */
-	pipe_y_maxmin, /**< Vertical maxmin. */
-	pipe_y_scale2x, /**< Scale2x. */
-	pipe_y_scale2x3, /**< Scale2x3. */
-	pipe_y_scale2x4, /**< Scale2x4. */
-	pipe_y_scale3x, /**< Scale3x. */
-	pipe_y_scale4x, /**< Scale4x. */
-	pipe_y_scale2k, /**< Scale2k. */
-	pipe_y_scale3k, /**< Scale3k. */
-	pipe_y_scale4k, /**< Scale4k. */
-	pipe_y_xbr2x, /**< XBR2x */
-	pipe_y_xbr3x, /**< XBR3x */
-	pipe_y_xbr4x, /**< XBR4x */
-	pipe_y_xbrz2x, /**< XBRZ2x */
-	pipe_y_xbrz3x, /**< XBRZ3x */
-	pipe_y_xbrz4x /**< XBRZ4x */
+	pipe_x_rgb_scandoublehorz,   /**< Horizontal double scanline. */
+	pipe_x_rgb_scantriplehorz,   /**< Horizontal triple scanline. */
+	pipe_x_rgb_scandoublevert,   /**< Vertical double scanline. */
+	pipe_x_rgb_scantriplevert,   /**< Vertical triple scanline. */
+	pipe_swap_even,              /**< Swap every two even rows. */
+	pipe_swap_odd,               /**< Swap every two odd rows. */
+	pipe_interlace_filter,       /**< Interlace filter. */
+	pipe_palette8to8,            /**< Palette conversion 8 -\> 8. */
+	pipe_palette8to16,           /**< Palette conversion 8 -\> 16. */
+	pipe_palette8to32,           /**< Palette conversion 8 -\> 32. */
+	pipe_palette16to8,           /**< Palette conversion 16 -\> 8. */
+	pipe_palette16to16,          /**< Palette conversion 16 -\> 16. */
+	pipe_palette16to32,          /**< Palette conversion 16 -\> 32. */
+	pipe_imm16to8,               /**< Immediate conversion 16 -\> 8. */
+	pipe_imm16to32,              /**< Immediate conversion 16 -\> 32. */
+	pipe_bgra8888tobgr332,       /**< RGB conversion 8888 (bgra) -\> 332 (bgr). */
+	pipe_bgra8888tobgra5551,     /**< RGB conversion 8888 (bgra) -\> 5551 (bgra). */
+	pipe_bgra8888tobgr565,       /**< RGB conversion 8888 (bgra) -\> 565 (bgr). */
+	pipe_bgra8888toyuy2,         /**< YUY2 conversion 8888 (bgra) -\> (yuy2). */
+	pipe_bgra5551tobgr332,       /**< RGB conversion 5551 (bgra) -\> 332 (bgr). */
+	pipe_bgra5551tobgr565,       /**< RGB conversion 5551 (bgra) -\> 565 (bgr). */
+	pipe_bgra5551tobgra8888,     /**< RGB conversion 5551 (bgra) -\> 8888 (bgra). */
+	pipe_bgra5551toyuy2,         /**< YUY2 conversion 5551 (bgra) -\> (yuy2). */
+	pipe_rgb888tobgra8888,       /**< RGB conversion 888 (rgb) -\> 8888 (bgra). */
+	pipe_rgba8888tobgra8888,     /**< RGB conversion 8888 (rgba) -\> 8888 (bgra). */
+	pipe_bgr888tobgra8888,       /**< RGB conversion 888 (bgr) -\> 8888 (bgra). */
+	pipe_rgbtorgb,               /**< Generic RGB conversion. */
+	pipe_rgbtoyuy2,              /**< Generic YUY2 conversion. */
+	pipe_y_copy,                 /**< Vertical copy. */
+	pipe_y_mean,                 /**< Vertical mean. */
+	pipe_y_filter,               /**< Vertical FIR filter. */
+	pipe_y_maxmin,               /**< Vertical maxmin. */
+	pipe_y_scale2x,              /**< Scale2x. */
+	pipe_y_scale2x3,             /**< Scale2x3. */
+	pipe_y_scale2x4,             /**< Scale2x4. */
+	pipe_y_scale3x,              /**< Scale3x. */
+	pipe_y_scale4x,              /**< Scale4x. */
+	pipe_y_scale2k,              /**< Scale2k. */
+	pipe_y_scale3k,              /**< Scale3k. */
+	pipe_y_scale4k,              /**< Scale4k. */
+	pipe_y_xbr2x,                /**< XBR2x */
+	pipe_y_xbr3x,                /**< XBR3x */
+	pipe_y_xbr4x,                /**< XBR4x */
+	pipe_y_xbrz2x,               /**< XBRZ2x */
+	pipe_y_xbrz3x,               /**< XBRZ3x */
+	pipe_y_xbrz4x                /**< XBRZ4x */
 };
 
 /**
@@ -166,62 +168,62 @@ struct __attribute__((aligned(8))) video_stage_horz_struct {
 	enum video_stage_enum type;
 
 	/* dest */
-	void* buffer; /**< Eventually dest buffer. */
+	void* buffer;         /**< Eventually dest buffer. */
 	unsigned buffer_size; /**< Size of the dest buffer, ==0 if not required. */
 
-	void* buffer_extra; /**< Eventually extra buffer. */
+	void* buffer_extra;         /**< Eventually extra buffer. */
 	unsigned buffer_extra_size; /**< Size of the extra buffer, ==0 if not required. */
 
 	/* source */
-	int sdp; /**< Step in the src for the next pixel (in bytes). */
-	unsigned sdx; /**< Size of the source (in pixels). */
-	unsigned ddx; /**< Size of the destination (in pixels). */
+	int sdp;       /**< Step in the src for the next pixel (in bytes). */
+	unsigned sdx;  /**< Size of the source (in pixels). */
+	unsigned ddx;  /**< Size of the destination (in pixels). */
 	unsigned sbpp; /**< Size of the source pixel (in bytes). */
 	unsigned dbpp; /**< Size of the destination pixel (in bytes). */
 
-	int red_shift, green_shift, blue_shift; /**< Shifts used for color conversion. */
+	int red_shift, green_shift, blue_shift;    /**< Shifts used for color conversion. */
 	adv_pixel red_mask, green_mask, blue_mask; /**< Masks used for color conversion. */
-	unsigned ssp; /**< Size of the source pixel used for color conversion (in bytes). Equal at ::sbpp. */
-	unsigned dsp; /**< Size of the destination pixel used for color conversion (in bytes). */
+	unsigned ssp;                              /**< Size of the source pixel used for color conversion (in bytes). Equal at ::sbpp. */
+	unsigned dsp;                              /**< Size of the destination pixel used for color conversion (in bytes). */
 
-	adv_slice slice; /**< Slice used in streching. */
+	adv_slice slice;     /**< Slice used in streching. */
 	const void* palette; /**< Palette used in conversion. The palette size depends on the conversion. */
 };
 
 /** \name Effects */
 /*@{*/
-#define VIDEO_COMBINE_Y_NONE 0 /**< No effect. */
+#define VIDEO_COMBINE_Y_NONE   0   /**< No effect. */
 #define VIDEO_COMBINE_Y_MAXMIN 0x1 /**< Use the max value in y reductions. */
-#define VIDEO_COMBINE_Y_MEAN 0x2 /**< Use the mean value in y transformations for added or removed lines. */
+#define VIDEO_COMBINE_Y_MEAN   0x2 /**< Use the mean value in y transformations for added or removed lines. */
 #define VIDEO_COMBINE_Y_FILTER 0x3 /**< Apply a FIR lowpass filter with 2 point and fc 0.5 in the y direction. */
 #ifndef USE_BLIT_TINY
 #define VIDEO_COMBINE_Y_SCALEX 0x4 /**< ScaleX. */
 #define VIDEO_COMBINE_Y_SCALEK 0x5 /**< ScaleK. */
-#define VIDEO_COMBINE_Y_XBR 0x7 /**< XBR. */
-#define VIDEO_COMBINE_Y_XBRZ 0x8 /**< XBRZ. */
+#define VIDEO_COMBINE_Y_XBR    0x7 /**< XBR. */
+#define VIDEO_COMBINE_Y_XBRZ   0x8 /**< XBRZ. */
 #endif
 #define VIDEO_COMBINE_Y_MASK 0xF /**< Mask for the Y effect. */
 
 #define VIDEO_COMBINE_X_FILTER 0x10 /**< Apply a FIR lowpass filter with 2 point and fc 0.5 in the x direction. */
 #ifndef USE_BLIT_TINY
-#define VIDEO_COMBINE_X_RGB_TRIAD3PIX 0x20 /**< Rgb triad filter 3 pixel mask. */
-#define VIDEO_COMBINE_X_RGB_TRIAD6PIX 0x40 /**< Rgb triad filter 6 pixel mask. */
-#define VIDEO_COMBINE_X_RGB_TRIAD16PIX 0x80 /**< Rgb triad filter 16 pixel mask. */
-#define VIDEO_COMBINE_X_RGB_TRIADSTRONG3PIX 0x100 /**< Rgb triad strong filter 3 pixel mask. */
-#define VIDEO_COMBINE_X_RGB_TRIADSTRONG6PIX 0x200 /**< Rgb triad strong filter 6 pixel mask. */
-#define VIDEO_COMBINE_X_RGB_TRIADSTRONG16PIX 0x400 /**< Rgb triad strong filter 16 pixel mask. */
-#define VIDEO_COMBINE_X_RGB_SCANDOUBLEHORZ 0x800 /**< Double scanline. */
-#define VIDEO_COMBINE_X_RGB_SCANTRIPLEHORZ 0x1000 /**< Triple scanline. */
-#define VIDEO_COMBINE_X_RGB_SCANDOUBLEVERT 0x2000 /**< Double scanline vertical. */
-#define VIDEO_COMBINE_X_RGB_SCANTRIPLEVERT 0x4000 /**< Triple scanline vertical. */
+#define VIDEO_COMBINE_X_RGB_TRIAD3PIX        0x20   /**< Rgb triad filter 3 pixel mask. */
+#define VIDEO_COMBINE_X_RGB_TRIAD6PIX        0x40   /**< Rgb triad filter 6 pixel mask. */
+#define VIDEO_COMBINE_X_RGB_TRIAD16PIX       0x80   /**< Rgb triad filter 16 pixel mask. */
+#define VIDEO_COMBINE_X_RGB_TRIADSTRONG3PIX  0x100  /**< Rgb triad strong filter 3 pixel mask. */
+#define VIDEO_COMBINE_X_RGB_TRIADSTRONG6PIX  0x200  /**< Rgb triad strong filter 6 pixel mask. */
+#define VIDEO_COMBINE_X_RGB_TRIADSTRONG16PIX 0x400  /**< Rgb triad strong filter 16 pixel mask. */
+#define VIDEO_COMBINE_X_RGB_SCANDOUBLEHORZ   0x800  /**< Double scanline. */
+#define VIDEO_COMBINE_X_RGB_SCANTRIPLEHORZ   0x1000 /**< Triple scanline. */
+#define VIDEO_COMBINE_X_RGB_SCANDOUBLEVERT   0x2000 /**< Double scanline vertical. */
+#define VIDEO_COMBINE_X_RGB_SCANTRIPLEVERT   0x4000 /**< Triple scanline vertical. */
 #endif
 
-#define VIDEO_COMBINE_SWAP_EVEN 0x8000 /**< Swap every two even line. */
-#define VIDEO_COMBINE_SWAP_ODD 0x10000 /**< Swap every two odd line. */
-#define VIDEO_COMBINE_X_MAXMIN 0x20000 /**< Horizontal stretch using the max effect */
-#define VIDEO_COMBINE_X_MEAN 0x40000 /**< Horizontal stretch using the mean effect */
-#define VIDEO_COMBINE_INTERLACE_FILTER 0x80000 /**< Vertical filter for interlace. */
-#define VIDEO_COMBINE_BUFFER 0x100000 /**< Output to a memory buffer. */
+#define VIDEO_COMBINE_SWAP_EVEN        0x8000   /**< Swap every two even line. */
+#define VIDEO_COMBINE_SWAP_ODD         0x10000  /**< Swap every two odd line. */
+#define VIDEO_COMBINE_X_MAXMIN         0x20000  /**< Horizontal stretch using the max effect */
+#define VIDEO_COMBINE_X_MEAN           0x40000  /**< Horizontal stretch using the mean effect */
+#define VIDEO_COMBINE_INTERLACE_FILTER 0x80000  /**< Vertical filter for interlace. */
+#define VIDEO_COMBINE_BUFFER           0x100000 /**< Output to a memory buffer. */
 
 /*@}*/
 
@@ -255,7 +257,7 @@ struct __attribute__((aligned(8))) video_stage_vert_struct {
 	/* source */
 	unsigned sdx;
 	unsigned sdy; /**< Source vertical size in rows. */
-	int sdw; /**< Source row size (in bytes). It may be negative for flip operations. */
+	int sdw;      /**< Source row size (in bytes). It may be negative for flip operations. */
 
 	unsigned interp_pixel; /**< Interpolation type in the vert stage. */
 
@@ -298,10 +300,10 @@ struct __attribute__((aligned(8))) video_stage_vert_struct {
  */
 struct __attribute__((aligned(8))) video_pipeline_struct {
 	struct video_stage_horz_struct stage_map[VIDEO_STAGE_MAX]; /**< Horizontal stages. */
-	struct video_stage_vert_struct stage_vert; /**< Vertical stage. */
-	unsigned stage_mac; /**< Number of horizontal stages. */
-	void* mark; /**< Marker for buffer allocation */
-	struct video_pipeline_target_struct target; /**< Target of the pipeline. */
+	struct video_stage_vert_struct stage_vert;                 /**< Vertical stage. */
+	unsigned stage_mac;                                        /**< Number of horizontal stages. */
+	void* mark;                                                /**< Marker for buffer allocation */
+	struct video_pipeline_target_struct target;                /**< Target of the pipeline. */
 };
 
 /**
@@ -523,9 +525,11 @@ static inline void video_stretch_palette16(unsigned dst_x, unsigned dst_y, unsig
 	video_pipeline_done(&pipeline);
 }
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

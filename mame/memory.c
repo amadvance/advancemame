@@ -92,18 +92,14 @@
 #endif
 #include <stdarg.h>
 
-
-#define MEM_DUMP		(0)
-#define VERBOSE			(0)
-
+#define MEM_DUMP (0)
+#define VERBOSE  (0)
 
 #if VERBOSE
-#define VPRINTF(x)	printf x
+#define VPRINTF(x) printf x
 #else
 #define VPRINTF(x)
 #endif
-
-
 
 /*
  * Basic theory of memory handling:
@@ -128,21 +124,21 @@
  */
 
 /* macros for the profiler */
-#define MEMREADSTART()			do { profiler_mark(PROFILER_MEMREAD); } while (0)
+#define MEMREADSTART() do { profiler_mark(PROFILER_MEMREAD); } while (0)
 #ifdef MAME_DEBUG
 /* Keep the returned value: reading hardware twice can acknowledge an IRQ or pop a FIFO. */
-#define WATCH_READ_VARS(type) type watch_data; offs_t watch_address; int watch_space
-#define WATCH_READ_START(space, address) do { watch_space = (space); watch_address = (address); } while (0)
+#define WATCH_READ_VARS(type)                   type watch_data; offs_t watch_address; int watch_space
+#define WATCH_READ_START(space, address)        do { watch_space = (space); watch_address = (address); } while (0)
 #define WATCH_WRITE(space, size, address, data) do { \
-	if (debug_watch_active && !debugger_access) \
+		if (debug_watch_active && !debugger_access) \
 		debug_watch_hook(space, address, size, data, 1); \
 } while (0)
-#define MEMREADEND(ret) do { \
-	watch_data = (ret); \
-	if (debug_watch_active && !debugger_access) \
+#define MEMREADEND(ret)                         do { \
+		watch_data = (ret); \
+		if (debug_watch_active && !debugger_access) \
 		debug_watch_hook(watch_space, watch_address, sizeof(watch_data), watch_data, 0); \
-	profiler_mark(PROFILER_END); \
-	return watch_data; \
+		profiler_mark(PROFILER_END); \
+		return watch_data; \
 } while (0)
 #else
 #define WATCH_READ_VARS(type)
@@ -150,159 +146,149 @@
 #define WATCH_WRITE(space, size, address, data)
 #define MEMREADEND(ret) do { profiler_mark(PROFILER_END); return ret; } while (0)
 #endif
-#define MEMWRITESTART()			do { profiler_mark(PROFILER_MEMWRITE); } while (0)
-#define MEMWRITEEND(ret)		do { (ret); profiler_mark(PROFILER_END); return; } while (0)
+#define MEMWRITESTART()  do { profiler_mark(PROFILER_MEMWRITE); } while (0)
+#define MEMWRITEEND(ret) do { (ret); profiler_mark(PROFILER_END); return; } while (0)
 
 /* helper macros */
-#define HANDLER_IS_RAM(h)		((FPTR)(h) == STATIC_RAM)
-#define HANDLER_IS_ROM(h)		((FPTR)(h) == STATIC_ROM)
-#define HANDLER_IS_NOP(h)		((FPTR)(h) == STATIC_NOP)
-#define HANDLER_IS_BANK(h)		((FPTR)(h) >= STATIC_BANK1 && (FPTR)(h) <= STATIC_BANKMAX)
-#define HANDLER_IS_STATIC(h)	((FPTR)(h) < STATIC_COUNT)
+#define HANDLER_IS_RAM(h)    ((FPTR)(h) == STATIC_RAM)
+#define HANDLER_IS_ROM(h)    ((FPTR)(h) == STATIC_ROM)
+#define HANDLER_IS_NOP(h)    ((FPTR)(h) == STATIC_NOP)
+#define HANDLER_IS_BANK(h)   ((FPTR)(h) >= STATIC_BANK1 && (FPTR)(h) <= STATIC_BANKMAX)
+#define HANDLER_IS_STATIC(h) ((FPTR)(h) < STATIC_COUNT)
 
-#define HANDLER_TO_BANK(h)		((FPTR)(h))
-#define BANK_TO_HANDLER(b)		((genf *)(FPTR)(b))
+#define HANDLER_TO_BANK(h) ((FPTR)(h))
+#define BANK_TO_HANDLER(b) ((genf*)(FPTR)(b))
 
-#define SPACE_SHIFT(s,a)		(((s)->ashift < 0) ? ((a) << -(s)->ashift) : ((a) >> (s)->ashift))
-#define SPACE_SHIFT_END(s,a)	(((s)->ashift < 0) ? (((a) << -(s)->ashift) | ((1 << -(s)->ashift) - 1)) : ((a) >> (s)->ashift))
-#define INV_SPACE_SHIFT(s,a)	(((s)->ashift < 0) ? ((a) >> -(s)->ashift) : ((a) << (s)->ashift))
+#define SPACE_SHIFT(s, a)     (((s)->ashift < 0) ? ((a) << -(s)->ashift) : ((a) >> (s)->ashift))
+#define SPACE_SHIFT_END(s, a) (((s)->ashift < 0) ? (((a) << -(s)->ashift) | ((1 << -(s)->ashift) - 1)) : ((a) >> (s)->ashift))
+#define INV_SPACE_SHIFT(s, a) (((s)->ashift < 0) ? ((a) >> -(s)->ashift) : ((a) << (s)->ashift))
 
 #define SUBTABLE_PTR(tabledata, entry) (&(tabledata)->table[(1 << LEVEL1_BITS) + (((entry) - SUBTABLE_BASE) << LEVEL2_BITS)])
 
 #if defined(MAME_DEBUG) && defined(NEW_DEBUGGER)
-#define DEBUG_HOOK_READ(a,b,c) if (debug_hook_read) (*debug_hook_read)(a, b, c)
-#define DEBUG_HOOK_WRITE(a,b,c,d) if (debug_hook_write) (*debug_hook_write)(a, b, c, d)
+#define DEBUG_HOOK_READ(a, b, c)     if (debug_hook_read)(*debug_hook_read)(a, b, c)
+#define DEBUG_HOOK_WRITE(a, b, c, d) if (debug_hook_write)(*debug_hook_write)(a, b, c, d)
 #else
-#define DEBUG_HOOK_READ(a,b,c)
-#define DEBUG_HOOK_WRITE(a,b,c,d)
+#define DEBUG_HOOK_READ(a, b, c)
+#define DEBUG_HOOK_WRITE(a, b, c, d)
 #endif
 
-
-struct _memory_block
-{
-	UINT8					cpunum;					/* which CPU are we associated with? */
-	UINT8					spacenum;				/* which address space are we associated with? */
-	UINT8					isallocated;			/* did we allocate this ourselves? */
-	offs_t 					start, end;				/* start/end or match/mask for verifying a match */
-    UINT8 *					data;					/* pointer to the data for this block */
+struct _memory_block {
+	UINT8 cpunum;      /* which CPU are we associated with? */
+	UINT8 spacenum;    /* which address space are we associated with? */
+	UINT8 isallocated; /* did we allocate this ourselves? */
+	offs_t start, end; /* start/end or match/mask for verifying a match */
+	UINT8* data;       /* pointer to the data for this block */
 };
 typedef struct _memory_block memory_block;
 
-struct _bank_data
-{
-	UINT8 					used;					/* is this bank used? */
-	UINT8 					dynamic;				/* is this bank allocated dynamically? */
-	UINT8 					cpunum;					/* the CPU it is used for */
-	UINT8 					spacenum;				/* the address space it is used for */
-	UINT8 					read;					/* is this bank used for reads? */
-	UINT8 					write;					/* is this bank used for writes? */
-	offs_t 					base;					/* the base offset */
-	offs_t 					end;					/* the end offset */
-	UINT8					curentry;				/* current entry */
-	void *					entry[MAX_BANK_ENTRIES];/* array of entries for this bank */
-	void *					entryd[MAX_BANK_ENTRIES];/* array of decrypted entries for this bank */
+struct _bank_data {
+	UINT8 used;                     /* is this bank used? */
+	UINT8 dynamic;                  /* is this bank allocated dynamically? */
+	UINT8 cpunum;                   /* the CPU it is used for */
+	UINT8 spacenum;                 /* the address space it is used for */
+	UINT8 read;                     /* is this bank used for reads? */
+	UINT8 write;                    /* is this bank used for writes? */
+	offs_t base;                    /* the base offset */
+	offs_t end;                     /* the end offset */
+	UINT8 curentry;                 /* current entry */
+	void* entry[MAX_BANK_ENTRIES];  /* array of entries for this bank */
+	void* entryd[MAX_BANK_ENTRIES]; /* array of decrypted entries for this bank */
 };
 typedef struct _bank_data bank_data;
 
-union _rwhandlers
-{
-	genf *					generic;				/* generic handler void */
-	read_handlers			read;					/* read handlers */
-	write_handlers			write;					/* write handlers */
+union _rwhandlers {
+	genf* generic;        /* generic handler void */
+	read_handlers read;   /* read handlers */
+	write_handlers write; /* write handlers */
 };
 typedef union _rwhandlers rwhandlers;
 
-struct _handler_data
-{
-	rwhandlers				handler;				/* function pointer for handler */
-	offs_t					offset;					/* base offset for handler */
-	offs_t					top;					/* maximum offset for handler */
-	offs_t					mask;					/* mask against the final address */
-	const char *			name;					/* name of the handler */
+struct _handler_data {
+	rwhandlers handler; /* function pointer for handler */
+	offs_t offset;      /* base offset for handler */
+	offs_t top;         /* maximum offset for handler */
+	offs_t mask;        /* mask against the final address */
+	const char* name;   /* name of the handler */
 };
 /* In memory.h: typedef struct _handler_data handler_data */
 
-struct _subtable_data
-{
-	UINT8					checksum_valid;			/* is the checksum valid */
-	UINT32					checksum;				/* checksum over all the bytes */
-	UINT32					usecount;				/* number of times this has been used */
+struct _subtable_data {
+	UINT8 checksum_valid; /* is the checksum valid */
+	UINT32 checksum;      /* checksum over all the bytes */
+	UINT32 usecount;      /* number of times this has been used */
 };
 typedef struct _subtable_data subtable_data;
 
-struct _table_data
-{
-	UINT8 *					table;					/* pointer to base of table */
-	UINT8 					subtable_alloc;			/* number of subtables allocated */
-	subtable_data			subtable[SUBTABLE_COUNT]; /* info about each subtable */
-	handler_data			handlers[ENTRY_COUNT];	/* array of user-installed handlers */
+struct _table_data {
+	UINT8* table;                           /* pointer to base of table */
+	UINT8 subtable_alloc;                   /* number of subtables allocated */
+	subtable_data subtable[SUBTABLE_COUNT]; /* info about each subtable */
+	handler_data handlers[ENTRY_COUNT];     /* array of user-installed handlers */
 };
 typedef struct _table_data table_data;
 
-struct _addrspace_data
-{
-	UINT8					cpunum;					/* CPU index */
-	UINT8					spacenum;				/* address space index */
-	INT8					ashift;					/* address shift */
-	UINT8					abits;					/* address bits */
-	UINT8 					dbits;					/* data bits */
-	offs_t					rawmask;				/* raw address mask, before adjusting to bytes */
-	offs_t					mask;					/* address mask */
-	UINT64					unmap;					/* unmapped value */
-	table_data				read;					/* memory read lookup table */
-	table_data				write;					/* memory write lookup table */
-	data_accessors *		accessors;				/* pointer to the memory accessors */
-	address_map *			map;					/* original memory map */
-	address_map *			adjmap;					/* adjusted memory map */
+struct _addrspace_data {
+	UINT8 cpunum;              /* CPU index */
+	UINT8 spacenum;            /* address space index */
+	INT8 ashift;               /* address shift */
+	UINT8 abits;               /* address bits */
+	UINT8 dbits;               /* data bits */
+	offs_t rawmask;            /* raw address mask, before adjusting to bytes */
+	offs_t mask;               /* address mask */
+	UINT64 unmap;              /* unmapped value */
+	table_data read;           /* memory read lookup table */
+	table_data write;          /* memory write lookup table */
+	data_accessors* accessors; /* pointer to the memory accessors */
+	address_map* map;          /* original memory map */
+	address_map* adjmap;       /* adjusted memory map */
 };
 typedef struct _addrspace_data addrspace_data;
 
-struct _cpu_data
-{
-	opbase_handler 			opbase;					/* opcode base handler */
+struct _cpu_data {
+	opbase_handler opbase; /* opcode base handler */
 
-	void *					op_ram;					/* dynamic RAM base pointer */
-	void *					op_rom;					/* dynamic ROM base pointer */
-	offs_t					op_mask;				/* dynamic ROM address mask */
-	offs_t					op_mem_min;				/* dynamic ROM/RAM min */
-	offs_t					op_mem_max;				/* dynamic ROM/RAM max */
-	UINT8		 			opcode_entry;			/* opcode base handler */
+	void* op_ram;       /* dynamic RAM base pointer */
+	void* op_rom;       /* dynamic ROM base pointer */
+	offs_t op_mask;     /* dynamic ROM address mask */
+	offs_t op_mem_min;  /* dynamic ROM/RAM min */
+	offs_t op_mem_max;  /* dynamic ROM/RAM max */
+	UINT8 opcode_entry; /* opcode base handler */
 
-	UINT8					spacemask;				/* mask of which address spaces are used */
-	addrspace_data		 	space[ADDRESS_SPACES];	/* info about each address space */
+	UINT8 spacemask;                      /* mask of which address spaces are used */
+	addrspace_data space[ADDRESS_SPACES]; /* info about each address space */
 };
 typedef struct _cpu_data cpu_data;
 
+UINT8* opcode_base;       /* opcode base */
+UINT8* opcode_arg_base;   /* opcode argument base */
+offs_t opcode_mask;       /* mask to apply to the opcode address */
+offs_t opcode_memory_min; /* opcode memory minimum */
+offs_t opcode_memory_max; /* opcode memory maximum */
+UINT8 opcode_entry;       /* opcode readmem entry */
 
-UINT8 *						opcode_base;					/* opcode base */
-UINT8 *						opcode_arg_base;				/* opcode argument base */
-offs_t						opcode_mask;					/* mask to apply to the opcode address */
-offs_t						opcode_memory_min;				/* opcode memory minimum */
-offs_t						opcode_memory_max;				/* opcode memory maximum */
-UINT8		 				opcode_entry;					/* opcode readmem entry */
+address_space active_address_space[ADDRESS_SPACES]; /* address space data */
 
-address_space				active_address_space[ADDRESS_SPACES];/* address space data */
+static UINT8* bank_ptr[STATIC_COUNT];         /* array of bank pointers */
+static UINT8* bankd_ptr[STATIC_COUNT];        /* array of decrypted bank pointers */
+static void* shared_ptr[MAX_SHARED_POINTERS]; /* array of shared pointers */
 
-static UINT8 *				bank_ptr[STATIC_COUNT];			/* array of bank pointers */
-static UINT8 *				bankd_ptr[STATIC_COUNT];		/* array of decrypted bank pointers */
-static void *				shared_ptr[MAX_SHARED_POINTERS];/* array of shared pointers */
+static memory_block memory_block_list[MAX_MEMORY_BLOCKS]; /* array of memory blocks we are tracking */
+static int memory_block_count = 0;                        /* number of memory_block[] entries used */
 
-static memory_block 		memory_block_list[MAX_MEMORY_BLOCKS];/* array of memory blocks we are tracking */
-static int 					memory_block_count = 0;			/* number of memory_block[] entries used */
+static int cur_context; /* current CPU context */
 
-static int					cur_context;					/* current CPU context */
+static opbase_handler opbasefunc; /* opcode base override */
 
-static opbase_handler		opbasefunc;						/* opcode base override */
+static int debugger_access;           /* treat accesses as coming from the debugger */
+static int log_unmap[ADDRESS_SPACES]; /* log unmapped memory accesses */
 
-static int					debugger_access;				/* treat accesses as coming from the debugger */
-static int					log_unmap[ADDRESS_SPACES];		/* log unmapped memory accesses */
-
-static cpu_data				cpudata[MAX_CPU];				/* data gathered for each CPU */
-static bank_data 			bankdata[STATIC_COUNT];			/* data gathered for each bank */
+static cpu_data cpudata[MAX_CPU];        /* data gathered for each CPU */
+static bank_data bankdata[STATIC_COUNT]; /* data gathered for each bank */
 
 #if defined(MAME_DEBUG) && defined(NEW_DEBUGGER)
-static debug_hook_read_ptr	debug_hook_read;				/* pointer to debugger callback for memory reads */
-static debug_hook_write_ptr	debug_hook_write;				/* pointer to debugger callback for memory writes */
+static debug_hook_read_ptr debug_hook_read;   /* pointer to debugger callback for memory reads */
+static debug_hook_write_ptr debug_hook_write; /* pointer to debugger callback for memory writes */
 #endif
 
 static data_accessors memory_accessors[ADDRESS_SPACES][4][2] =
@@ -368,48 +354,43 @@ static data_accessors memory_accessors[ADDRESS_SPACES][4][2] =
 	},
 };
 
-const char *address_space_names[ADDRESS_SPACES] = { "program", "data", "I/O" };
-
+const char* address_space_names[ADDRESS_SPACES] = { "program", "data", "I/O" };
 
 static int init_cpudata(void);
 static int init_addrspace(UINT8 cpunum, UINT8 spacenum);
 static int preflight_memory(void);
 static int populate_memory(void);
-static void install_mem_handler(addrspace_data *space, int iswrite, int databits, int ismatchmask, offs_t start, offs_t end, offs_t mask, offs_t mirror, genf *handler, int isfixed, const char *handler_name);
-static genf *assign_dynamic_bank(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mirror, int isfixed, int ismasked);
-static UINT8 get_handler_index(handler_data *table, genf *handler, const char *handler_name, offs_t start, offs_t end, offs_t mask);
-static void populate_table_range(addrspace_data *space, int iswrite, offs_t start, offs_t stop, UINT8 handler);
-static void populate_table_match(addrspace_data *space, int iswrite, offs_t matchval, offs_t matchmask, UINT8 handler);
-static UINT8 allocate_subtable(table_data *tabledata);
-static void reallocate_subtable(table_data *tabledata, UINT8 subentry);
-static int merge_subtables(table_data *tabledata);
-static void release_subtable(table_data *tabledata, UINT8 subentry);
-static UINT8 *open_subtable(table_data *tabledata, offs_t l1index);
-static void close_subtable(table_data *tabledata, offs_t l1index);
+static void install_mem_handler(addrspace_data* space, int iswrite, int databits, int ismatchmask, offs_t start, offs_t end, offs_t mask, offs_t mirror, genf* handler, int isfixed, const char* handler_name);
+static genf* assign_dynamic_bank(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mirror, int isfixed, int ismasked);
+static UINT8 get_handler_index(handler_data* table, genf* handler, const char* handler_name, offs_t start, offs_t end, offs_t mask);
+static void populate_table_range(addrspace_data* space, int iswrite, offs_t start, offs_t stop, UINT8 handler);
+static void populate_table_match(addrspace_data* space, int iswrite, offs_t matchval, offs_t matchmask, UINT8 handler);
+static UINT8 allocate_subtable(table_data* tabledata);
+static void reallocate_subtable(table_data* tabledata, UINT8 subentry);
+static int merge_subtables(table_data* tabledata);
+static void release_subtable(table_data* tabledata, UINT8 subentry);
+static UINT8* open_subtable(table_data* tabledata, offs_t l1index);
+static void close_subtable(table_data* tabledata, offs_t l1index);
 static int allocate_memory(void);
-static void *allocate_memory_block(int cpunum, int spacenum, offs_t start, offs_t end, void *memory);
-static void register_for_save(int cpunum, int spacenum, offs_t start, void *base, size_t numbytes);
-static address_map *assign_intersecting_blocks(addrspace_data *space, offs_t start, offs_t end, UINT8 *base);
+static void* allocate_memory_block(int cpunum, int spacenum, offs_t start, offs_t end, void* memory);
+static void register_for_save(int cpunum, int spacenum, offs_t start, void* base, size_t numbytes);
+static address_map* assign_intersecting_blocks(addrspace_data* space, offs_t start, offs_t end, UINT8* base);
 static int find_memory(void);
-static void *memory_find_base(int cpunum, int spacenum, int readwrite, offs_t offset);
-static genf *get_static_handler(int databits, int readorwrite, int spacenum, int which);
+static void* memory_find_base(int cpunum, int spacenum, int readwrite, offs_t offset);
+static genf* get_static_handler(int databits, int readorwrite, int spacenum, int which);
 
 static void mem_dump(void)
 {
-	FILE *file;
+	FILE* file;
 
-	if (MEM_DUMP)
-	{
+	if (MEM_DUMP) {
 		file = fopen("memdump.log", "w");
-		if (file)
-		{
+		if (file) {
 			memory_dump(file);
 			fclose(file);
 		}
 	}
 }
-
-
 
 /**
  * Initialize the memory system
@@ -459,7 +440,6 @@ int memory_init(void)
 	return 0;
 }
 
-
 /**
  * Free memory
  */
@@ -469,8 +449,7 @@ void memory_exit(void)
 
 	/* free all the tables */
 	for (cpunum = 0; cpunum < MAX_CPU; cpunum++)
-		for (spacenum = 0; spacenum < ADDRESS_SPACES; spacenum++)
-		{
+		for (spacenum = 0; spacenum < ADDRESS_SPACES; spacenum++) {
 			if (cpudata[cpunum].space[spacenum].read.table)
 				free(cpudata[cpunum].space[spacenum].read.table);
 			if (cpudata[cpunum].space[spacenum].write.table)
@@ -478,15 +457,13 @@ void memory_exit(void)
 		}
 }
 
-
 /**
  * Set the memory context
  */
 void memory_set_context(int activecpu)
 {
 	/* remember dynamic RAM/ROM */
-	if (cur_context != -1)
-	{
+	if (cur_context != -1) {
 		cpudata[cur_context].op_ram = opcode_arg_base;
 		cpudata[cur_context].op_rom = opcode_base;
 		cpudata[cur_context].op_mask = opcode_mask;
@@ -512,8 +489,7 @@ void memory_set_context(int activecpu)
 	active_address_space[ADDRESS_SPACE_PROGRAM].accessors = cpudata[activecpu].space[ADDRESS_SPACE_PROGRAM].accessors;
 
 	/* data address space */
-	if (cpudata[activecpu].spacemask & (1 << ADDRESS_SPACE_DATA))
-	{
+	if (cpudata[activecpu].spacemask & (1 << ADDRESS_SPACE_DATA)) {
 		active_address_space[ADDRESS_SPACE_DATA].addrmask = cpudata[activecpu].space[ADDRESS_SPACE_DATA].mask;
 		active_address_space[ADDRESS_SPACE_DATA].readlookup = cpudata[activecpu].space[ADDRESS_SPACE_DATA].read.table;
 		active_address_space[ADDRESS_SPACE_DATA].writelookup = cpudata[activecpu].space[ADDRESS_SPACE_DATA].write.table;
@@ -523,8 +499,7 @@ void memory_set_context(int activecpu)
 	}
 
 	/* I/O address space */
-	if (cpudata[activecpu].spacemask & (1 << ADDRESS_SPACE_IO))
-	{
+	if (cpudata[activecpu].spacemask & (1 << ADDRESS_SPACE_IO)) {
 		active_address_space[ADDRESS_SPACE_IO].addrmask = cpudata[activecpu].space[ADDRESS_SPACE_IO].mask;
 		active_address_space[ADDRESS_SPACE_IO].readlookup = cpudata[activecpu].space[ADDRESS_SPACE_IO].read.table;
 		active_address_space[ADDRESS_SPACE_IO].writelookup = cpudata[activecpu].space[ADDRESS_SPACE_IO].write.table;
@@ -538,23 +513,20 @@ void memory_set_context(int activecpu)
 #if defined(MAME_DEBUG) && defined(NEW_DEBUGGER)
 	if (activecpu != -1)
 		debug_get_memory_hooks(activecpu, &debug_hook_read, &debug_hook_write);
-	else
-	{
+	else {
 		debug_hook_read = NULL;
 		debug_hook_write = NULL;
 	}
 #endif
 }
 
-
 /**
  * Return a pointer to a CPU's memory map
  */
-const address_map *memory_get_map(int cpunum, int spacenum)
+const address_map* memory_get_map(int cpunum, int spacenum)
 {
 	return cpudata[cpunum].space[spacenum].map;
 }
-
 
 /**
  * Change op-code memory base
@@ -568,21 +540,19 @@ opbase_handler memory_set_opbase_handler(int cpunum, opbase_handler function)
 	return old;
 }
 
-
 /**
  * Generic opcode base changer
  */
 void memory_set_opbase(offs_t pc)
 {
-	address_space *space = &active_address_space[ADDRESS_SPACE_PROGRAM];
+	address_space* space = &active_address_space[ADDRESS_SPACE_PROGRAM];
 
-	UINT8 *base = NULL, *based = NULL;
-	handler_data *handlers;
+	UINT8* base = NULL, * based = NULL;
+	handler_data* handlers;
 	UINT8 entry;
 
 	/* allow overrides */
-	if (opbasefunc)
-	{
+	if (opbasefunc) {
 		pc = (*opbasefunc)(pc);
 		if (pc == ~0)
 			return;
@@ -592,26 +562,23 @@ void memory_set_opbase(offs_t pc)
 	pc &= space->addrmask;
 	entry = space->readlookup[LEVEL1_INDEX(pc)];
 	if (entry >= SUBTABLE_BASE)
-		entry = space->readlookup[LEVEL2_INDEX(entry,pc)];
+		entry = space->readlookup[LEVEL2_INDEX(entry, pc)];
 	opcode_entry = entry;
 
 	/* if we don't map to a bank, see if there are any banks we can map to */
-	if (entry < STATIC_BANK1 || entry >= STATIC_RAM)
-	{
+	if (entry < STATIC_BANK1 || entry >= STATIC_RAM) {
 		/* loop over banks and find a match */
-		for (entry = 1; entry < STATIC_COUNT; entry++)
-		{
-			bank_data *bdata = &bankdata[entry];
+		for (entry = 1; entry < STATIC_COUNT; entry++) {
+			bank_data* bdata = &bankdata[entry];
 			if (bdata->used && bdata->cpunum == cur_context && bdata->spacenum == ADDRESS_SPACE_PROGRAM &&
 				bdata->base < pc && bdata->end > pc)
 				break;
 		}
 
 		/* if nothing was found, leave everything alone */
-		if (entry == STATIC_COUNT)
-		{
+		if (entry == STATIC_COUNT) {
 			logerror("cpu #%d (PC=%08X): warning - op-code execute on mapped I/O\n",
-						cpu_getactivecpu(), activecpu_get_pc());
+				cpu_getactivecpu(), activecpu_get_pc());
 			return;
 		}
 	}
@@ -631,30 +598,25 @@ void memory_set_opbase(offs_t pc)
 	opcode_memory_max = handlers->top;
 }
 
-
 /**
  * Sets the decrypted region for the given CPU
  */
-void memory_set_decrypted_region(int cpunum, offs_t start, offs_t end, void *base)
+void memory_set_decrypted_region(int cpunum, offs_t start, offs_t end, void* base)
 {
 	int banknum, found = FALSE;
 
 	/* loop over banks looking for a match */
-	for (banknum = 0; banknum < STATIC_COUNT; banknum++)
-	{
-		bank_data *bdata = &bankdata[banknum];
-		if (bdata->used && bdata->cpunum == cpunum && bdata->spacenum == ADDRESS_SPACE_PROGRAM && bdata->read)
-		{
-			if (bdata->base >= start && bdata->end <= end)
-			{
-				bankd_ptr[banknum] = (UINT8 *)base + bdata->base - start;
+	for (banknum = 0; banknum < STATIC_COUNT; banknum++) {
+		bank_data* bdata = &bankdata[banknum];
+		if (bdata->used && bdata->cpunum == cpunum && bdata->spacenum == ADDRESS_SPACE_PROGRAM && bdata->read) {
+			if (bdata->base >= start && bdata->end <= end) {
+				bankd_ptr[banknum] = (UINT8*)base + bdata->base - start;
 				found = TRUE;
 
 				/* if this is live, adjust now */
 				if (cpu_getactivecpu() >= 0 && cpunum == cur_context && opcode_entry == banknum)
 					memory_set_opbase(activecpu_get_physical_pc_byte());
-			}
-			else if (bdata->base < end && bdata->end > start)
+			} else if (bdata->base < end && bdata->end > start)
 				fatalerror("memory_set_decrypted_region found straddled region %08X-%08X for CPU %d", start, end, cpunum);
 		}
 	}
@@ -663,13 +625,12 @@ void memory_set_decrypted_region(int cpunum, offs_t start, offs_t end, void *bas
 		fatalerror("memory_set_decrypted_region unable to find matching region %08X-%08X for CPU %d", start, end, cpunum);
 }
 
-
 /**
  * Return a pointer to the base of RAM associated with the given CPU and offset
  */
-void *memory_get_read_ptr(int cpunum, int spacenum, offs_t offset)
+void* memory_get_read_ptr(int cpunum, int spacenum, offs_t offset)
 {
-	addrspace_data *space = &cpudata[cpunum].space[spacenum];
+	addrspace_data* space = &cpudata[cpunum].space[spacenum];
 	UINT8 entry;
 
 	/* perform the lookup */
@@ -685,13 +646,12 @@ void *memory_get_read_ptr(int cpunum, int spacenum, offs_t offset)
 	return &bank_ptr[entry][offset];
 }
 
-
 /**
  * Return a pointer to the base of RAM associated with the given CPU and offset
  */
-void *memory_get_write_ptr(int cpunum, int spacenum, offs_t offset)
+void* memory_get_write_ptr(int cpunum, int spacenum, offs_t offset)
 {
-	addrspace_data *space = &cpudata[cpunum].space[spacenum];
+	addrspace_data* space = &cpudata[cpunum].space[spacenum];
 	UINT8 entry;
 
 	/* perform the lookup */
@@ -707,23 +667,21 @@ void *memory_get_write_ptr(int cpunum, int spacenum, offs_t offset)
 	return &bank_ptr[entry][offset];
 }
 
-
 /**
  * Return a pointer to the base of opcode RAM associated with the given CPU and
  * offset
  */
-void *memory_get_op_ptr(int cpunum, offs_t offset, int arg)
+void* memory_get_op_ptr(int cpunum, offs_t offset, int arg)
 {
-	addrspace_data *space = &cpudata[cpunum].space[ADDRESS_SPACE_PROGRAM];
-	void *ptr = NULL;
+	addrspace_data* space = &cpudata[cpunum].space[ADDRESS_SPACE_PROGRAM];
+	void* ptr = NULL;
 	UINT8 entry;
 
 	/* if there is a custom mapper, use that */
-	if (cpudata[cpunum].opbase)
-	{
+	if (cpudata[cpunum].opbase) {
 		/* need to save opcode info */
-		UINT8 *saved_opcode_base = opcode_base;
-		UINT8 *saved_opcode_arg_base = opcode_arg_base;
+		UINT8* saved_opcode_base = opcode_base;
+		UINT8* saved_opcode_arg_base = opcode_arg_base;
 		offs_t saved_opcode_mask = opcode_mask;
 		offs_t saved_opcode_memory_min = opcode_memory_min;
 		offs_t saved_opcode_memory_max = opcode_memory_max;
@@ -768,11 +726,10 @@ void *memory_get_op_ptr(int cpunum, offs_t offset, int arg)
 	return (!arg && bankd_ptr[entry]) ? &bankd_ptr[entry][offset] : &bank_ptr[entry][offset];
 }
 
-
 /**
  * Configure the addresses for a bank
  */
-void memory_configure_bank(int banknum, int startentry, int numentries, void *base, offs_t stride)
+void memory_configure_bank(int banknum, int startentry, int numentries, void* base, offs_t stride)
 {
 	int entrynum;
 
@@ -788,15 +745,13 @@ void memory_configure_bank(int banknum, int startentry, int numentries, void *ba
 
 	/* fill in the requested bank entries */
 	for (entrynum = startentry; entrynum < startentry + numentries; entrynum++)
-		bankdata[banknum].entry[entrynum] = (UINT8 *)base + (entrynum - startentry) * stride;
+		bankdata[banknum].entry[entrynum] = (UINT8*)base + (entrynum - startentry) * stride;
 }
-
-
 
 /**
  * Configure the decrypted addresses for a bank
  */
-void memory_configure_bank_decrypted(int banknum, int startentry, int numentries, void *base, offs_t stride)
+void memory_configure_bank_decrypted(int banknum, int startentry, int numentries, void* base, offs_t stride)
 {
 	int entrynum;
 
@@ -812,10 +767,8 @@ void memory_configure_bank_decrypted(int banknum, int startentry, int numentries
 
 	/* fill in the requested bank entries */
 	for (entrynum = startentry; entrynum < startentry + numentries; entrynum++)
-		bankdata[banknum].entryd[entrynum] = (UINT8 *)base + (entrynum - startentry) * stride;
+		bankdata[banknum].entryd[entrynum] = (UINT8*)base + (entrynum - startentry) * stride;
 }
-
-
 
 /**
  * Set the base of a bank
@@ -838,19 +791,16 @@ void memory_set_bank(int banknum, int entrynum)
 	bankd_ptr[banknum] = bankdata[banknum].entryd[entrynum];
 
 	/* if we're executing out of this bank, adjust the opbase pointer */
-	if (opcode_entry == banknum && cpu_getactivecpu() >= 0)
-	{
+	if (opcode_entry == banknum && cpu_getactivecpu() >= 0) {
 		opcode_entry = 0xff;
 		memory_set_opbase(activecpu_get_physical_pc_byte());
 	}
 }
 
-
-
 /**
  * Set the base of a bank
  */
-void memory_set_bankptr(int banknum, void *base)
+void memory_set_bankptr(int banknum, void* base)
 {
 	/* validation checks */
 	if (banknum < STATIC_BANK1 || banknum > MAX_EXPLICIT_BANKS || !bankdata[banknum].used)
@@ -864,13 +814,11 @@ void memory_set_bankptr(int banknum, void *base)
 	bank_ptr[banknum] = base;
 
 	/* if we're executing out of this bank, adjust the opbase pointer */
-	if (opcode_entry == banknum && cpu_getactivecpu() >= 0)
-	{
+	if (opcode_entry == banknum && cpu_getactivecpu() >= 0) {
 		opcode_entry = 0xff;
 		memory_set_opbase(activecpu_get_physical_pc_byte());
 	}
 }
-
 
 /**
  * Set debugger access
@@ -880,7 +828,6 @@ void memory_set_debugger_access(int debugger)
 	debugger_access = debugger;
 }
 
-
 /**
  * Sets whether unmapped memory accesses should be logged or not
  */
@@ -888,7 +835,6 @@ void memory_set_log_unmap(int spacenum, int log)
 {
 	log_unmap[spacenum] = log;
 }
-
 
 /**
  * Gets whether unmapped memory accesses should be logged or not
@@ -898,206 +844,200 @@ int memory_get_log_unmap(int spacenum)
 	return log_unmap[spacenum];
 }
 
-
 /**
  * memory_install_readX_handler - install dynamic
  * read handler for X-bit case
  */
-void *_memory_install_read_handler(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mask, offs_t mirror, int handler, const char *handler_name)
+void* _memory_install_read_handler(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mask, offs_t mirror, int handler, const char* handler_name)
 {
-	addrspace_data *space = &cpudata[cpunum].space[spacenum];
+	addrspace_data* space = &cpudata[cpunum].space[spacenum];
 	if ((handler < 0) || (handler >= STATIC_COUNT))
 		fatalerror("fatal: can only use static banks with memory_install_read_handler()");
-	install_mem_handler(space, 0, space->dbits, 0, start, end, mask, mirror, (genf *)(FPTR)handler, 0, handler_name);
+	install_mem_handler(space, 0, space->dbits, 0, start, end, mask, mirror, (genf*)(FPTR)handler, 0, handler_name);
 	mem_dump();
 	return memory_find_base(cpunum, spacenum, 0, SPACE_SHIFT(space, start));
 }
 
-UINT8 *_memory_install_read8_handler(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mask, offs_t mirror, read8_handler handler, const char *handler_name)
+UINT8* _memory_install_read8_handler(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mask, offs_t mirror, read8_handler handler, const char* handler_name)
 {
-	addrspace_data *space = &cpudata[cpunum].space[spacenum];
-	install_mem_handler(space, 0, 8, 0, start, end, mask, mirror, (genf *)(FPTR)handler, 0, handler_name);
+	addrspace_data* space = &cpudata[cpunum].space[spacenum];
+	install_mem_handler(space, 0, 8, 0, start, end, mask, mirror, (genf*)(FPTR)handler, 0, handler_name);
 	mem_dump();
 	return memory_find_base(cpunum, spacenum, 0, SPACE_SHIFT(space, start));
 }
 
-UINT16 *_memory_install_read16_handler(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mask, offs_t mirror, read16_handler handler, const char *handler_name)
+UINT16* _memory_install_read16_handler(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mask, offs_t mirror, read16_handler handler, const char* handler_name)
 {
-	addrspace_data *space = &cpudata[cpunum].space[spacenum];
-	install_mem_handler(space, 0, 16, 0, start, end, mask, mirror, (genf *)(FPTR)handler, 0, handler_name);
+	addrspace_data* space = &cpudata[cpunum].space[spacenum];
+	install_mem_handler(space, 0, 16, 0, start, end, mask, mirror, (genf*)(FPTR)handler, 0, handler_name);
 	mem_dump();
 	return memory_find_base(cpunum, spacenum, 0, SPACE_SHIFT(space, start));
 }
 
-UINT32 *_memory_install_read32_handler(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mask, offs_t mirror, read32_handler handler, const char *handler_name)
+UINT32* _memory_install_read32_handler(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mask, offs_t mirror, read32_handler handler, const char* handler_name)
 {
-	addrspace_data *space = &cpudata[cpunum].space[spacenum];
-	install_mem_handler(space, 0, 32, 0, start, end, mask, mirror, (genf *)(FPTR)handler, 0, handler_name);
+	addrspace_data* space = &cpudata[cpunum].space[spacenum];
+	install_mem_handler(space, 0, 32, 0, start, end, mask, mirror, (genf*)(FPTR)handler, 0, handler_name);
 	mem_dump();
 	return memory_find_base(cpunum, spacenum, 0, SPACE_SHIFT(space, start));
 }
 
-UINT64 *_memory_install_read64_handler(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mask, offs_t mirror, read64_handler handler, const char *handler_name)
+UINT64* _memory_install_read64_handler(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mask, offs_t mirror, read64_handler handler, const char* handler_name)
 {
-	addrspace_data *space = &cpudata[cpunum].space[spacenum];
-	install_mem_handler(space, 0, 64, 0, start, end, mask, mirror, (genf *)(FPTR)handler, 0, handler_name);
+	addrspace_data* space = &cpudata[cpunum].space[spacenum];
+	install_mem_handler(space, 0, 64, 0, start, end, mask, mirror, (genf*)(FPTR)handler, 0, handler_name);
 	mem_dump();
 	return memory_find_base(cpunum, spacenum, 0, SPACE_SHIFT(space, start));
 }
-
 
 /**
  * memory_install_writeX_handler - install dynamic
  * write handler for X-bit case
  */
-void *_memory_install_write_handler(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mask, offs_t mirror, int handler, const char *handler_name)
+void* _memory_install_write_handler(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mask, offs_t mirror, int handler, const char* handler_name)
 {
-	addrspace_data *space = &cpudata[cpunum].space[spacenum];
+	addrspace_data* space = &cpudata[cpunum].space[spacenum];
 	if ((handler < 0) || (handler >= STATIC_COUNT))
 		fatalerror("fatal: can only use static banks with memory_install_write_handler()");
-	install_mem_handler(space, 1, space->dbits, 0, start, end, mask, mirror, (genf *)(FPTR)handler, 0, handler_name);
+	install_mem_handler(space, 1, space->dbits, 0, start, end, mask, mirror, (genf*)(FPTR)handler, 0, handler_name);
 	mem_dump();
 	return memory_find_base(cpunum, spacenum, 1, SPACE_SHIFT(space, start));
 }
 
-UINT8 *_memory_install_write8_handler(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mask, offs_t mirror, write8_handler handler, const char *handler_name)
+UINT8* _memory_install_write8_handler(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mask, offs_t mirror, write8_handler handler, const char* handler_name)
 {
-	addrspace_data *space = &cpudata[cpunum].space[spacenum];
-	install_mem_handler(space, 1, 8, 0, start, end, mask, mirror, (genf *)(FPTR)handler, 0, handler_name);
+	addrspace_data* space = &cpudata[cpunum].space[spacenum];
+	install_mem_handler(space, 1, 8, 0, start, end, mask, mirror, (genf*)(FPTR)handler, 0, handler_name);
 	mem_dump();
 	return memory_find_base(cpunum, spacenum, 1, SPACE_SHIFT(space, start));
 }
 
-UINT16 *_memory_install_write16_handler(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mask, offs_t mirror, write16_handler handler, const char *handler_name)
+UINT16* _memory_install_write16_handler(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mask, offs_t mirror, write16_handler handler, const char* handler_name)
 {
-	addrspace_data *space = &cpudata[cpunum].space[spacenum];
-	install_mem_handler(space, 1, 16, 0, start, end, mask, mirror, (genf *)(FPTR)handler, 0, handler_name);
+	addrspace_data* space = &cpudata[cpunum].space[spacenum];
+	install_mem_handler(space, 1, 16, 0, start, end, mask, mirror, (genf*)(FPTR)handler, 0, handler_name);
 	mem_dump();
 	return memory_find_base(cpunum, spacenum, 1, SPACE_SHIFT(space, start));
 }
 
-UINT32 *_memory_install_write32_handler(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mask, offs_t mirror, write32_handler handler, const char *handler_name)
+UINT32* _memory_install_write32_handler(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mask, offs_t mirror, write32_handler handler, const char* handler_name)
 {
-	addrspace_data *space = &cpudata[cpunum].space[spacenum];
-	install_mem_handler(space, 1, 32, 0, start, end, mask, mirror, (genf *)(FPTR)handler, 0, handler_name);
+	addrspace_data* space = &cpudata[cpunum].space[spacenum];
+	install_mem_handler(space, 1, 32, 0, start, end, mask, mirror, (genf*)(FPTR)handler, 0, handler_name);
 	mem_dump();
 	return memory_find_base(cpunum, spacenum, 1, SPACE_SHIFT(space, start));
 }
 
-UINT64 *_memory_install_write64_handler(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mask, offs_t mirror, write64_handler handler, const char *handler_name)
+UINT64* _memory_install_write64_handler(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mask, offs_t mirror, write64_handler handler, const char* handler_name)
 {
-	addrspace_data *space = &cpudata[cpunum].space[spacenum];
-	install_mem_handler(space, 1, 64, 0, start, end, mask, mirror, (genf *)(FPTR)handler, 0, handler_name);
+	addrspace_data* space = &cpudata[cpunum].space[spacenum];
+	install_mem_handler(space, 1, 64, 0, start, end, mask, mirror, (genf*)(FPTR)handler, 0, handler_name);
 	mem_dump();
 	return memory_find_base(cpunum, spacenum, 1, SPACE_SHIFT(space, start));
 }
-
 
 /**
  * memory_install_readX_matchmask_handler -
  * install dynamic match/mask read handler for
  * X-bit case
  */
-void *_memory_install_read_matchmask_handler(int cpunum, int spacenum, offs_t matchval, offs_t maskval, offs_t mask, offs_t mirror, int handler, const char *handler_name)
+void* _memory_install_read_matchmask_handler(int cpunum, int spacenum, offs_t matchval, offs_t maskval, offs_t mask, offs_t mirror, int handler, const char* handler_name)
 {
-	addrspace_data *space = &cpudata[cpunum].space[spacenum];
+	addrspace_data* space = &cpudata[cpunum].space[spacenum];
 	if ((handler < 0) || (handler >= STATIC_COUNT))
 		fatalerror("fatal: can only use static banks with memory_install_read_matchmask_handler()");
-	install_mem_handler(space, 0, space->dbits, 1, matchval, maskval, mask, mirror, (genf *)(FPTR)handler, 0, handler_name);
+	install_mem_handler(space, 0, space->dbits, 1, matchval, maskval, mask, mirror, (genf*)(FPTR)handler, 0, handler_name);
 	mem_dump();
 	return memory_find_base(cpunum, spacenum, 0, SPACE_SHIFT(space, matchval));
 }
 
-UINT8 *_memory_install_read8_matchmask_handler(int cpunum, int spacenum, offs_t matchval, offs_t maskval, offs_t mask, offs_t mirror, read8_handler handler, const char *handler_name)
+UINT8* _memory_install_read8_matchmask_handler(int cpunum, int spacenum, offs_t matchval, offs_t maskval, offs_t mask, offs_t mirror, read8_handler handler, const char* handler_name)
 {
-	addrspace_data *space = &cpudata[cpunum].space[spacenum];
-	install_mem_handler(space, 0, 8, 1, matchval, maskval, mask, mirror, (genf *)(FPTR)handler, 0, handler_name);
+	addrspace_data* space = &cpudata[cpunum].space[spacenum];
+	install_mem_handler(space, 0, 8, 1, matchval, maskval, mask, mirror, (genf*)(FPTR)handler, 0, handler_name);
 	mem_dump();
 	return memory_find_base(cpunum, spacenum, 0, SPACE_SHIFT(space, matchval));
 }
 
-UINT16 *_memory_install_read16_matchmask_handler(int cpunum, int spacenum, offs_t matchval, offs_t maskval, offs_t mask, offs_t mirror, read16_handler handler, const char *handler_name)
+UINT16* _memory_install_read16_matchmask_handler(int cpunum, int spacenum, offs_t matchval, offs_t maskval, offs_t mask, offs_t mirror, read16_handler handler, const char* handler_name)
 {
-	addrspace_data *space = &cpudata[cpunum].space[spacenum];
-	install_mem_handler(space, 0, 16, 1, matchval, maskval, mask, mirror, (genf *)(FPTR)handler, 0, handler_name);
+	addrspace_data* space = &cpudata[cpunum].space[spacenum];
+	install_mem_handler(space, 0, 16, 1, matchval, maskval, mask, mirror, (genf*)(FPTR)handler, 0, handler_name);
 	mem_dump();
 	return memory_find_base(cpunum, spacenum, 0, SPACE_SHIFT(space, matchval));
 }
 
-UINT32 *_memory_install_read32_matchmask_handler(int cpunum, int spacenum, offs_t matchval, offs_t maskval, offs_t mask, offs_t mirror, read32_handler handler, const char *handler_name)
+UINT32* _memory_install_read32_matchmask_handler(int cpunum, int spacenum, offs_t matchval, offs_t maskval, offs_t mask, offs_t mirror, read32_handler handler, const char* handler_name)
 {
-	addrspace_data *space = &cpudata[cpunum].space[spacenum];
-	install_mem_handler(space, 0, 32, 1, matchval, maskval, mask, mirror, (genf *)(FPTR)handler, 0, handler_name);
+	addrspace_data* space = &cpudata[cpunum].space[spacenum];
+	install_mem_handler(space, 0, 32, 1, matchval, maskval, mask, mirror, (genf*)(FPTR)handler, 0, handler_name);
 	mem_dump();
 	return memory_find_base(cpunum, spacenum, 0, SPACE_SHIFT(space, matchval));
 }
 
-UINT64 *_memory_install_read64_matchmask_handler(int cpunum, int spacenum, offs_t matchval, offs_t maskval, offs_t mask, offs_t mirror, read64_handler handler, const char *handler_name)
+UINT64* _memory_install_read64_matchmask_handler(int cpunum, int spacenum, offs_t matchval, offs_t maskval, offs_t mask, offs_t mirror, read64_handler handler, const char* handler_name)
 {
-	addrspace_data *space = &cpudata[cpunum].space[spacenum];
-	install_mem_handler(space, 0, 64, 1, matchval, maskval, mask, mirror, (genf *)(FPTR)handler, 0, handler_name);
+	addrspace_data* space = &cpudata[cpunum].space[spacenum];
+	install_mem_handler(space, 0, 64, 1, matchval, maskval, mask, mirror, (genf*)(FPTR)handler, 0, handler_name);
 	mem_dump();
 	return memory_find_base(cpunum, spacenum, 0, SPACE_SHIFT(space, matchval));
 }
-
 
 /**
  * memory_install_writeX_matchmask_handler -
  * install dynamic match/mask write handler for
  * X-bit case
  */
-void *_memory_install_write_matchmask_handler(int cpunum, int spacenum, offs_t matchval, offs_t maskval, offs_t mask, offs_t mirror, int handler, const char *handler_name)
+void* _memory_install_write_matchmask_handler(int cpunum, int spacenum, offs_t matchval, offs_t maskval, offs_t mask, offs_t mirror, int handler, const char* handler_name)
 {
-	addrspace_data *space = &cpudata[cpunum].space[spacenum];
+	addrspace_data* space = &cpudata[cpunum].space[spacenum];
 	if ((handler < 0) || (handler >= STATIC_COUNT))
 		fatalerror("fatal: can only use static banks with memory_install_write_matchmask_handler()");
-	install_mem_handler(space, 1, space->dbits, 1, matchval, maskval, mask, mirror, (genf *)(FPTR)handler, 0, handler_name);
+	install_mem_handler(space, 1, space->dbits, 1, matchval, maskval, mask, mirror, (genf*)(FPTR)handler, 0, handler_name);
 	mem_dump();
 	return memory_find_base(cpunum, spacenum, 1, SPACE_SHIFT(space, matchval));
 }
 
-UINT8 *_memory_install_write8_matchmask_handler(int cpunum, int spacenum, offs_t matchval, offs_t maskval, offs_t mask, offs_t mirror, write8_handler handler, const char *handler_name)
+UINT8* _memory_install_write8_matchmask_handler(int cpunum, int spacenum, offs_t matchval, offs_t maskval, offs_t mask, offs_t mirror, write8_handler handler, const char* handler_name)
 {
-	addrspace_data *space = &cpudata[cpunum].space[spacenum];
-	install_mem_handler(space, 1, 8, 1, matchval, maskval, mask, mirror, (genf *)(FPTR)handler, 0, handler_name);
+	addrspace_data* space = &cpudata[cpunum].space[spacenum];
+	install_mem_handler(space, 1, 8, 1, matchval, maskval, mask, mirror, (genf*)(FPTR)handler, 0, handler_name);
 	mem_dump();
 	return memory_find_base(cpunum, spacenum, 1, SPACE_SHIFT(space, matchval));
 }
 
-UINT16 *_memory_install_write16_matchmask_handler(int cpunum, int spacenum, offs_t matchval, offs_t maskval, offs_t mask, offs_t mirror, write16_handler handler, const char *handler_name)
+UINT16* _memory_install_write16_matchmask_handler(int cpunum, int spacenum, offs_t matchval, offs_t maskval, offs_t mask, offs_t mirror, write16_handler handler, const char* handler_name)
 {
-	addrspace_data *space = &cpudata[cpunum].space[spacenum];
-	install_mem_handler(space, 1, 16, 1, matchval, maskval, mask, mirror, (genf *)(FPTR)handler, 0, handler_name);
+	addrspace_data* space = &cpudata[cpunum].space[spacenum];
+	install_mem_handler(space, 1, 16, 1, matchval, maskval, mask, mirror, (genf*)(FPTR)handler, 0, handler_name);
 	mem_dump();
 	return memory_find_base(cpunum, spacenum, 1, SPACE_SHIFT(space, matchval));
 }
 
-UINT32 *_memory_install_write32_matchmask_handler(int cpunum, int spacenum, offs_t matchval, offs_t maskval, offs_t mask, offs_t mirror, write32_handler handler, const char *handler_name)
+UINT32* _memory_install_write32_matchmask_handler(int cpunum, int spacenum, offs_t matchval, offs_t maskval, offs_t mask, offs_t mirror, write32_handler handler, const char* handler_name)
 {
-	addrspace_data *space = &cpudata[cpunum].space[spacenum];
-	install_mem_handler(space, 1, 32, 1, matchval, maskval, mask, mirror, (genf *)(FPTR)handler, 0, handler_name);
+	addrspace_data* space = &cpudata[cpunum].space[spacenum];
+	install_mem_handler(space, 1, 32, 1, matchval, maskval, mask, mirror, (genf*)(FPTR)handler, 0, handler_name);
 	mem_dump();
 	return memory_find_base(cpunum, spacenum, 1, SPACE_SHIFT(space, matchval));
 }
 
-UINT64 *_memory_install_write64_matchmask_handler(int cpunum, int spacenum, offs_t matchval, offs_t maskval, offs_t mask, offs_t mirror, write64_handler handler, const char *handler_name)
+UINT64* _memory_install_write64_matchmask_handler(int cpunum, int spacenum, offs_t matchval, offs_t maskval, offs_t mask, offs_t mirror, write64_handler handler, const char* handler_name)
 {
-	addrspace_data *space = &cpudata[cpunum].space[spacenum];
-	install_mem_handler(space, 1, 64, 1, matchval, maskval, mask, mirror, (genf *)(FPTR)handler, 0, handler_name);
+	addrspace_data* space = &cpudata[cpunum].space[spacenum];
+	install_mem_handler(space, 1, 64, 1, matchval, maskval, mask, mirror, (genf*)(FPTR)handler, 0, handler_name);
 	mem_dump();
 	return memory_find_base(cpunum, spacenum, 1, SPACE_SHIFT(space, matchval));
 }
-
 
 /**
  * NULL memory map
  */
-address_map *construct_map_0(address_map *map)
+address_map* construct_map_0(address_map* map)
 {
 	map->flags = AM_FLAGS_END;
 	return map;
 }
-
 
 /**
  * Initialize the cpudata structure for each CPU
@@ -1110,8 +1050,7 @@ static int init_cpudata(void)
 	memset(&cpudata, 0, sizeof(cpudata));
 
 	/* loop over CPUs */
-	for (cpunum = 0; cpunum < MAX_CPU && Machine->drv->cpu[cpunum].cpu_type != CPU_DUMMY; cpunum++)
-	{
+	for (cpunum = 0; cpunum < MAX_CPU && Machine->drv->cpu[cpunum].cpu_type != CPU_DUMMY; cpunum++) {
 		/* set the RAM/ROM base */
 		cpudata[cpunum].op_ram = cpudata[cpunum].op_rom = memory_region(REGION_CPU1 + cpunum);
 		cpudata[cpunum].op_mem_max = memory_region_length(REGION_CPU1 + cpunum);
@@ -1129,11 +1068,10 @@ static int init_cpudata(void)
 	return 1;
 }
 
-
 /**
  * Adjust addresses for a given address space in a standard fashion
  */
-INLINE void adjust_addresses(addrspace_data *space, int ismatchmask, offs_t *start, offs_t *end, offs_t *mask, offs_t *mirror)
+INLINE void adjust_addresses(addrspace_data* space, int ismatchmask, offs_t* start, offs_t* end, offs_t* mask, offs_t* mirror)
 {
 	/* adjust start/end/mask values */
 	if (!*mask) *mask = space->rawmask;
@@ -1149,13 +1087,12 @@ INLINE void adjust_addresses(addrspace_data *space, int ismatchmask, offs_t *sta
 	*mirror = SPACE_SHIFT(space, *mirror);
 }
 
-
 /**
  * Initialize the address space data structure
  */
 static int init_addrspace(UINT8 cpunum, UINT8 spacenum)
 {
-	addrspace_data *space = &cpudata[cpunum].space[spacenum];
+	addrspace_data* space = &cpudata[cpunum].space[spacenum];
 	int cputype = Machine->drv->cpu[cpunum].cpu_type;
 	int abits = cputype_addrbus_width(cputype, spacenum);
 	int dbits = cputype_databus_width(cputype, spacenum);
@@ -1181,10 +1118,9 @@ static int init_addrspace(UINT8 cpunum, UINT8 spacenum)
 	cpudata[cpunum].spacemask |= 1 << spacenum;
 
 	/* construct the combined memory map */
-	if (internal_map || Machine->drv->cpu[cpunum].construct_map[spacenum][0] || Machine->drv->cpu[cpunum].construct_map[spacenum][1])
-	{
+	if (internal_map || Machine->drv->cpu[cpunum].construct_map[spacenum][0] || Machine->drv->cpu[cpunum].construct_map[spacenum][1]) {
 		/* allocate and clear memory for 2 copies of the map */
-		address_map *map = auto_malloc(sizeof(space->map[0]) * MAX_ADDRESS_MAP_SIZE * 4);
+		address_map* map = auto_malloc(sizeof(space->map[0]) * MAX_ADDRESS_MAP_SIZE * 4);
 		memset(map, 0, sizeof(space->map[0]) * MAX_ADDRESS_MAP_SIZE * 4);
 
 		/* make pointers to the standard and adjusted maps */
@@ -1204,13 +1140,11 @@ static int init_addrspace(UINT8 cpunum, UINT8 spacenum)
 		/* convert implicit ROM entries to map to the memory region */
 		if (spacenum == ADDRESS_SPACE_PROGRAM && memory_region(REGION_CPU1 + cpunum))
 			for (map = space->map; !IS_AMENTRY_END(map); map++)
-				if (!IS_AMENTRY_EXTENDED(map) && HANDLER_IS_ROM(map->read.handler) && !map->region)
-				{
+				if (!IS_AMENTRY_EXTENDED(map) && HANDLER_IS_ROM(map->read.handler) && !map->region) {
 					offs_t end = SPACE_SHIFT_END(space, map->end);
 
 					/* make sure they fit within the memory region before doing so, however */
-					if (end < memory_region_length(REGION_CPU1 + cpunum))
-					{
+					if (end < memory_region_length(REGION_CPU1 + cpunum)) {
 						map->region = REGION_CPU1 + cpunum;
 						map->region_offs = SPACE_SHIFT(space, map->start);
 					}
@@ -1229,9 +1163,8 @@ static int init_addrspace(UINT8 cpunum, UINT8 spacenum)
 
 		/* validate adjusted addresses against implicit regions */
 		for (map = space->adjmap; !IS_AMENTRY_END(map); map++)
-			if (map->region && map->share == 0 && !map->base)
-			{
-				UINT8 *base = memory_region(map->region);
+			if (map->region && map->share == 0 && !map->base) {
+				UINT8* base = memory_region(map->region);
 				offs_t length = memory_region_length(map->region);
 
 				/* validate the region */
@@ -1245,8 +1178,7 @@ static int init_addrspace(UINT8 cpunum, UINT8 spacenum)
 	/* init the static handlers */
 	memset(space->read.handlers, 0, sizeof(space->read.handlers));
 	memset(space->write.handlers, 0, sizeof(space->write.handlers));
-	for (entrynum = 0; entrynum < ENTRY_COUNT; entrynum++)
-	{
+	for (entrynum = 0; entrynum < ENTRY_COUNT; entrynum++) {
 		space->read.handlers[entrynum].handler.generic = get_static_handler(dbits, 0, spacenum, entrynum);
 		space->read.handlers[entrynum].mask = space->mask;
 		space->write.handlers[entrynum].handler.generic = get_static_handler(dbits, 1, spacenum, entrynum);
@@ -1263,7 +1195,6 @@ static int init_addrspace(UINT8 cpunum, UINT8 spacenum)
 	return 1;
 }
 
-
 /**
  * Verify the memory structs and track which banks are referenced
  */
@@ -1277,46 +1208,38 @@ static int preflight_memory(void)
 	/* loop over CPUs */
 	for (cpunum = 0; cpunum < MAX_CPU && Machine->drv->cpu[cpunum].cpu_type != CPU_DUMMY; cpunum++)
 		for (spacenum = 0; spacenum < ADDRESS_SPACES; spacenum++)
-			if (cpudata[cpunum].spacemask & (1 << spacenum))
-			{
-				addrspace_data *space = &cpudata[cpunum].space[spacenum];
-				const address_map *map;
+			if (cpudata[cpunum].spacemask & (1 << spacenum)) {
+				addrspace_data* space = &cpudata[cpunum].space[spacenum];
+				const address_map* map;
 
 				/* scan the adjusted map */
-				for (map = space->adjmap; map && !IS_AMENTRY_END(map); map++)
-				{
+				for (map = space->adjmap; map && !IS_AMENTRY_END(map); map++) {
 					/* look for extended flags */
-					if (IS_AMENTRY_EXTENDED(map))
-					{
+					if (IS_AMENTRY_EXTENDED(map)) {
 						UINT32 flags = AM_EXTENDED_FLAGS(map);
 						UINT32 val;
 
 						/* if we specify an address space, make sure it matches the current space */
-						if (flags & AMEF_SPECIFIES_SPACE)
-						{
+						if (flags & AMEF_SPECIFIES_SPACE) {
 							val = (flags & AMEF_SPACE_MASK) >> AMEF_SPACE_SHIFT;
-							if (val != spacenum)
-							{
+							if (val != spacenum) {
 								fatalerror("cpu #%d has address space %d handlers in place of address space %d handlers!", cpunum, val, spacenum);
 								return -1;
 							}
 						}
 
 						/* if we specify an databus width, make sure it matches the current address space's */
-						if (flags & AMEF_SPECIFIES_DBITS)
-						{
+						if (flags & AMEF_SPECIFIES_DBITS) {
 							val = (flags & AMEF_DBITS_MASK) >> AMEF_DBITS_SHIFT;
 							val = (val + 1) * 8;
-							if (val != space->dbits)
-							{
+							if (val != space->dbits) {
 								fatalerror("cpu #%d uses wrong %d-bit handlers for address space %d (should be %d-bit)!", cpunum, val, spacenum, space->dbits);
 								return -1;
 							}
 						}
 
 						/* if we specify an addressbus width, adjust the mask */
-						if (flags & AMEF_SPECIFIES_ABITS)
-						{
+						if (flags & AMEF_SPECIFIES_ABITS) {
 							space->rawmask = 0xffffffffUL >> (32 - ((flags & AMEF_ABITS_MASK) >> AMEF_ABITS_SHIFT));
 							space->mask = SPACE_SHIFT_END(space, space->rawmask);
 						}
@@ -1325,10 +1248,8 @@ static int preflight_memory(void)
 						if (flags & AMEF_SPECIFIES_UNMAP)
 							space->unmap = ((flags & AMEF_UNMAP_MASK) == 0) ? (UINT64)0 : (UINT64)-1;
 					}
-
 					/* otherwise, just track banks and hardcoded memory pointers */
-					else
-					{
+					else {
 						int bank = -1;
 
 						/* look for a bank handler in eithe read or write */
@@ -1338,9 +1259,8 @@ static int preflight_memory(void)
 							bank = HANDLER_TO_BANK(map->write.handler);
 
 						/* if we got one, add the data */
-						if (bank >= 1 && bank <= MAX_EXPLICIT_BANKS)
-						{
-							bank_data *bdata = &bankdata[bank];
+						if (bank >= 1 && bank <= MAX_EXPLICIT_BANKS) {
+							bank_data* bdata = &bankdata[bank];
 
 							/* wire up state saving for the entry the first time we see it */
 							if (!bdata->used)
@@ -1362,8 +1282,7 @@ static int preflight_memory(void)
 				}
 
 				/* now loop over all the handlers and enforce the address mask (which may have changed) */
-				for (entrynum = 0; entrynum < ENTRY_COUNT; entrynum++)
-				{
+				for (entrynum = 0; entrynum < ENTRY_COUNT; entrynum++) {
 					space->read.handlers[entrynum].mask &= space->mask;
 					space->write.handlers[entrynum].mask &= space->mask;
 				}
@@ -1371,7 +1290,6 @@ static int preflight_memory(void)
 
 	return 1;
 }
-
 
 /**
  * Populate the memory mapping tables with entries
@@ -1383,21 +1301,18 @@ static int populate_memory(void)
 	/* loop over CPUs and address spaces */
 	for (cpunum = 0; cpunum < MAX_CPU && Machine->drv->cpu[cpunum].cpu_type != CPU_DUMMY; cpunum++)
 		for (spacenum = 0; spacenum < ADDRESS_SPACES; spacenum++)
-			if (cpudata[cpunum].spacemask & (1 << spacenum))
-			{
-				addrspace_data *space = &cpudata[cpunum].space[spacenum];
-				const address_map *map;
+			if (cpudata[cpunum].spacemask & (1 << spacenum)) {
+				addrspace_data* space = &cpudata[cpunum].space[spacenum];
+				const address_map* map;
 
 				/* install the handlers, using the original, unadjusted memory map */
-				if (space->map)
-				{
+				if (space->map) {
 					/* first find the end */
 					for (map = space->map; !IS_AMENTRY_END(map); map++) ;
 
 					/* then work backwards, populating the address map */
 					for (map--; map >= space->map; map--)
-						if (!IS_AMENTRY_EXTENDED(map))
-						{
+						if (!IS_AMENTRY_EXTENDED(map)) {
 							int ismatchmask = ((map->flags & AM_FLAGS_MATCH_MASK) != 0);
 							int isfixed = (map->memory != NULL) || (map->share != 0);
 							if (map->read.handler)
@@ -1411,14 +1326,13 @@ static int populate_memory(void)
 	return 1;
 }
 
-
 /**
  * Installs a handler for memory operations
  */
-static void install_mem_handler(addrspace_data *space, int iswrite, int databits, int ismatchmask, offs_t start, offs_t end, offs_t mask, offs_t mirror, genf *handler, int isfixed, const char *handler_name)
+static void install_mem_handler(addrspace_data* space, int iswrite, int databits, int ismatchmask, offs_t start, offs_t end, offs_t mask, offs_t mirror, genf* handler, int isfixed, const char* handler_name)
 {
 	offs_t lmirrorbit[LEVEL1_BITS], lmirrorbits, hmirrorbit[LEVEL2_BITS], hmirrorbits, lmirrorcount, hmirrorcount;
-	table_data *tabledata = iswrite ? &space->write : &space->read;
+	table_data* tabledata = iswrite ? &space->write : &space->read;
 	UINT8 idx, prev_entry = STATIC_INVALID;
 	int cur_index, prev_index = 0;
 	offs_t original_mask = mask;
@@ -1431,13 +1345,11 @@ static void install_mem_handler(addrspace_data *space, int iswrite, int databits
 		fatalerror("fatal: install_mem_handler called with start greater than end");
 
 	/* if we're installing a new bank, make sure we mark it */
-	if (HANDLER_IS_BANK(handler))
-	{
-		bank_data *bdata = &bankdata[HANDLER_TO_BANK(handler)];
+	if (HANDLER_IS_BANK(handler)) {
+		bank_data* bdata = &bankdata[HANDLER_TO_BANK(handler)];
 
 		/* if this is the first time we've seen this bank, create a new entry */
-		if (!bdata->used)
-		{
+		if (!bdata->used) {
 			bdata->used = TRUE;
 			bdata->dynamic = FALSE;
 			bdata->cpunum = space->cpunum;
@@ -1463,20 +1375,18 @@ static void install_mem_handler(addrspace_data *space, int iswrite, int databits
 
 	/* translate ROM to RAM/UNMAP here */
 	if (HANDLER_IS_ROM(handler))
-		handler = iswrite ? (genf *)STATIC_UNMAP : (genf *)MRA8_RAM;
+		handler = iswrite ? (genf*)STATIC_UNMAP : (genf*)MRA8_RAM;
 
 	/* assign banks for RAM/ROM areas */
-	if (HANDLER_IS_RAM(handler))
-	{
-		handler = (genf *)assign_dynamic_bank(space->cpunum, space->spacenum, start, end, mirror, isfixed, original_mask != 0);
+	if (HANDLER_IS_RAM(handler)) {
+		handler = (genf*)assign_dynamic_bank(space->cpunum, space->spacenum, start, end, mirror, isfixed, original_mask != 0);
 		if (!bank_ptr[HANDLER_TO_BANK(handler)])
 			bank_ptr[HANDLER_TO_BANK(handler)] = memory_find_base(space->cpunum, space->spacenum, iswrite, start);
 	}
 
 	/* if this ended up a bank handler, tag it for reads or writes */
-	if (HANDLER_IS_BANK(handler))
-	{
-		bank_data *bdata = &bankdata[HANDLER_TO_BANK(handler)];
+	if (HANDLER_IS_BANK(handler)) {
+		bank_data* bdata = &bankdata[HANDLER_TO_BANK(handler)];
 
 		/* track whether reads or writes are going here */
 		if (!iswrite)
@@ -1498,8 +1408,7 @@ static void install_mem_handler(addrspace_data *space, int iswrite, int databits
 	idx = get_handler_index(tabledata->handlers, handler, handler_name, start, end, mask);
 
 	/* loop over mirrors in the level 2 table */
-	for (hmirrorcount = 0; hmirrorcount < (1 << hmirrorbits); hmirrorcount++)
-	{
+	for (hmirrorcount = 0; hmirrorcount < (1 << hmirrorbits); hmirrorcount++) {
 		/* compute the base of this mirror */
 		offs_t hmirrorbase = 0;
 		for (i = 0; i < hmirrorbits; i++)
@@ -1512,10 +1421,8 @@ static void install_mem_handler(addrspace_data *space, int iswrite, int databits
 		 * which don't span multiple level 1 table entries
 		 */
 		cur_index = LEVEL1_INDEX(start + hmirrorbase);
-		if (cur_index == LEVEL1_INDEX(end + hmirrorbase))
-		{
-			if (hmirrorcount != 0 && prev_entry == tabledata->table[cur_index])
-			{
+		if (cur_index == LEVEL1_INDEX(end + hmirrorbase)) {
+			if (hmirrorcount != 0 && prev_entry == tabledata->table[cur_index]) {
 				VPRINTF(("Quick mapping subtable at %08X to match subtable at %08X\n", cur_index << LEVEL2_BITS, prev_index << LEVEL2_BITS));
 
 				/* release the subtable if the old value was a subtable */
@@ -1535,8 +1442,7 @@ static void install_mem_handler(addrspace_data *space, int iswrite, int databits
 		}
 
 		/* loop over mirrors in the level 1 table */
-		for (lmirrorcount = 0; lmirrorcount < (1 << lmirrorbits); lmirrorcount++)
-		{
+		for (lmirrorcount = 0; lmirrorcount < (1 << lmirrorbits); lmirrorcount++) {
 			/* compute the base of this mirror */
 			offs_t lmirrorbase = hmirrorbase;
 			for (i = 0; i < lmirrorbits; i++)
@@ -1556,18 +1462,16 @@ static void install_mem_handler(addrspace_data *space, int iswrite, int databits
 		memory_set_context(cur_context);
 }
 
-
 /**
  * Finds a free or exact matching bank
  */
-static genf *assign_dynamic_bank(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mirror, int isfixed, int ismasked)
+static genf* assign_dynamic_bank(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mirror, int isfixed, int ismasked)
 {
 	int bank;
 
 	/* loop over banks, searching for an exact match or an empty */
 	for (bank = MAX_BANKS; bank >= 1; bank--)
-		if (!bankdata[bank].used || (bankdata[bank].dynamic && bankdata[bank].cpunum == cpunum && bankdata[bank].spacenum == spacenum && bankdata[bank].base == start))
-		{
+		if (!bankdata[bank].used || (bankdata[bank].dynamic && bankdata[bank].cpunum == cpunum && bankdata[bank].spacenum == spacenum && bankdata[bank].base == start)) {
 			bankdata[bank].used = TRUE;
 			bankdata[bank].dynamic = TRUE;
 			bankdata[bank].cpunum = cpunum;
@@ -1583,22 +1487,19 @@ static genf *assign_dynamic_bank(int cpunum, int spacenum, offs_t start, offs_t 
 	return NULL;
 }
 
-
 /**
  * Finds the index of a handler, or allocates a new one as necessary
  */
-static UINT8 get_handler_index(handler_data *table, genf *handler, const char *handler_name, offs_t start, offs_t end, offs_t mask)
+static UINT8 get_handler_index(handler_data* table, genf* handler, const char* handler_name, offs_t start, offs_t end, offs_t mask)
 {
 	int i;
 
 	start &= mask;
 
 	/* all static handlers are hardcoded */
-	if (HANDLER_IS_STATIC(handler))
-	{
+	if (HANDLER_IS_STATIC(handler)) {
 		i = (FPTR)handler;
-		if (HANDLER_IS_BANK(handler))
-		{
+		if (HANDLER_IS_BANK(handler)) {
 			table[i].offset = start;
 			table[i].top = end;
 			table[i].mask = mask;
@@ -1608,10 +1509,8 @@ static UINT8 get_handler_index(handler_data *table, genf *handler, const char *h
 	}
 
 	/* otherwise, we have to search */
-	for (i = STATIC_COUNT; i < SUBTABLE_BASE; i++)
-	{
-		if (table[i].handler.generic == NULL)
-		{
+	for (i = STATIC_COUNT; i < SUBTABLE_BASE; i++) {
+		if (table[i].handler.generic == NULL) {
 			table[i].handler.generic = handler;
 			table[i].offset = start;
 			table[i].top = end;
@@ -1625,13 +1524,12 @@ static UINT8 get_handler_index(handler_data *table, genf *handler, const char *h
 	return 0;
 }
 
-
 /**
  * Assign a memory handler to a range of addresses
  */
-static void populate_table_range(addrspace_data *space, int iswrite, offs_t start, offs_t stop, UINT8 handler)
+static void populate_table_range(addrspace_data* space, int iswrite, offs_t start, offs_t stop, UINT8 handler)
 {
-	table_data *tabledata = iswrite ? &space->write : &space->read;
+	table_data* tabledata = iswrite ? &space->write : &space->read;
 	offs_t l2mask = (1 << LEVEL2_BITS) - 1;
 	offs_t l1start = start >> LEVEL2_BITS;
 	offs_t l2start = start & l2mask;
@@ -1644,13 +1542,11 @@ static void populate_table_range(addrspace_data *space, int iswrite, offs_t star
 		return;
 
 	/* handle the starting edge if it's not on a block boundary */
-	if (l2start != 0)
-	{
-		UINT8 *subtable = open_subtable(tabledata, l1start);
+	if (l2start != 0) {
+		UINT8* subtable = open_subtable(tabledata, l1start);
 
 		/* if the start and stop end within the same block, handle that */
-		if (l1start == l1stop)
-		{
+		if (l1start == l1stop) {
 			memset(&subtable[l2start], handler, l2stop - l2start + 1);
 			close_subtable(tabledata, l1start);
 			return;
@@ -1659,13 +1555,12 @@ static void populate_table_range(addrspace_data *space, int iswrite, offs_t star
 		/* otherwise, fill until the end */
 		memset(&subtable[l2start], handler, (1 << LEVEL2_BITS) - l2start);
 		close_subtable(tabledata, l1start);
-		if (l1start != (offs_t)~0) l1start++;
+		if (l1start != (offs_t) ~0) l1start++;
 	}
 
 	/* handle the trailing edge if it's not on a block boundary */
-	if (l2stop != l2mask)
-	{
-		UINT8 *subtable = open_subtable(tabledata, l1stop);
+	if (l2stop != l2mask) {
+		UINT8* subtable = open_subtable(tabledata, l1stop);
 
 		/* fill from the beginning */
 		memset(&subtable[0], handler, l2stop + 1);
@@ -1678,8 +1573,7 @@ static void populate_table_range(addrspace_data *space, int iswrite, offs_t star
 	}
 
 	/* now fill in the middle tables */
-	for (l1index = l1start; l1index <= l1stop; l1index++)
-	{
+	for (l1index = l1start; l1index <= l1stop; l1index++) {
 		/* if we have a subtable here, release it */
 		if (tabledata->table[l1index] >= SUBTABLE_BASE)
 			release_subtable(tabledata, tabledata->table[l1index]);
@@ -1687,13 +1581,12 @@ static void populate_table_range(addrspace_data *space, int iswrite, offs_t star
 	}
 }
 
-
 /**
  * Assign a memory handler to a range of addresses
  */
-static void populate_table_match(addrspace_data *space, int iswrite, offs_t matchval, offs_t matchmask, UINT8 handler)
+static void populate_table_match(addrspace_data* space, int iswrite, offs_t matchval, offs_t matchmask, UINT8 handler)
 {
-	table_data *tabledata = iswrite ? &space->write : &space->read;
+	table_data* tabledata = iswrite ? &space->write : &space->read;
 	int lowermask, lowermatch;
 	int uppermask, uppermatch;
 	int l1index, l2index;
@@ -1702,35 +1595,30 @@ static void populate_table_match(addrspace_data *space, int iswrite, offs_t matc
 	matchval &= matchmask;
 
 	/* compute the lower half of the match/mask pair */
-	lowermask = matchmask & ((1<<LEVEL2_BITS)-1);
-	lowermatch = matchval & ((1<<LEVEL2_BITS)-1);
+	lowermask = matchmask & ((1 << LEVEL2_BITS) - 1);
+	lowermatch = matchval & ((1 << LEVEL2_BITS) - 1);
 
 	/* compute the upper half of the match/mask pair */
 	uppermask = matchmask >> LEVEL2_BITS;
 	uppermatch = matchval >> LEVEL2_BITS;
 
 	/* if the lower bits of the mask are all 0, we can work exclusively at the top level */
-	if (lowermask == 0)
-	{
+	if (lowermask == 0) {
 		/* loop over top level matches */
 		for (l1index = 0; l1index <= (space->mask >> LEVEL2_BITS); l1index++)
-			if ((l1index & uppermatch) == uppermask)
-			{
+			if ((l1index & uppermatch) == uppermask) {
 				/* if we have a subtable here, release it */
 				if (tabledata->table[l1index] >= SUBTABLE_BASE)
 					release_subtable(tabledata, tabledata->table[l1index]);
 				tabledata->table[l1index] = handler;
 			}
 	}
-
 	/* okay, we need to work at both levels */
-	else
-	{
+	else {
 		/* loop over top level matches */
 		for (l1index = 0; l1index <= (space->mask >> LEVEL2_BITS); l1index++)
-			if ((l1index & uppermatch) == uppermask)
-			{
-				UINT8 *subtable = open_subtable(tabledata, l1index);
+			if ((l1index & uppermatch) == uppermask) {
+				UINT8* subtable = open_subtable(tabledata, l1index);
 
 				/* now loop over lower level matches */
 				for (l2index = 0; l2index < (1 << LEVEL2_BITS); l2index++)
@@ -1741,24 +1629,20 @@ static void populate_table_match(addrspace_data *space, int iswrite, offs_t matc
 	}
 }
 
-
 /**
  * Allocate a fresh subtable and set its usecount to 1
  */
-static UINT8 allocate_subtable(table_data *tabledata)
+static UINT8 allocate_subtable(table_data* tabledata)
 {
 	/* loop */
-	while (1)
-	{
+	while (1) {
 		UINT8 subindex;
 
 		/* find a subtable with a usecount of 0 */
 		for (subindex = 0; subindex < SUBTABLE_COUNT; subindex++)
-			if (tabledata->subtable[subindex].usecount == 0)
-			{
+			if (tabledata->subtable[subindex].usecount == 0) {
 				/* if this is past our allocation budget, allocate some more */
-				if (subindex >= tabledata->subtable_alloc)
-				{
+				if (subindex >= tabledata->subtable_alloc) {
 					tabledata->subtable_alloc += SUBTABLE_ALLOC;
 					tabledata->table = realloc(tabledata->table, (1 << LEVEL1_BITS) + (tabledata->subtable_alloc << LEVEL2_BITS));
 					if (!tabledata->table)
@@ -1779,11 +1663,10 @@ static UINT8 allocate_subtable(table_data *tabledata)
 	return 0;
 }
 
-
 /**
  * Increment the usecount on a subtable
  */
-static void reallocate_subtable(table_data *tabledata, UINT8 subentry)
+static void reallocate_subtable(table_data* tabledata, UINT8 subentry)
 {
 	UINT8 subindex = subentry - SUBTABLE_BASE;
 
@@ -1795,11 +1678,10 @@ static void reallocate_subtable(table_data *tabledata, UINT8 subentry)
 	tabledata->subtable[subindex].usecount++;
 }
 
-
 /**
  * Merge any duplicate subtables
  */
-static int merge_subtables(table_data *tabledata)
+static int merge_subtables(table_data* tabledata)
 {
 	int merged = 0;
 	UINT8 subindex;
@@ -1808,14 +1690,13 @@ static int merge_subtables(table_data *tabledata)
 
 	/* okay, we failed; update all the checksums and merge tables */
 	for (subindex = 0; subindex < SUBTABLE_COUNT; subindex++)
-		if (!tabledata->subtable[subindex].checksum_valid && tabledata->subtable[subindex].usecount != 0)
-		{
-			UINT32 *subtable = (UINT32 *)SUBTABLE_PTR(tabledata, subindex + SUBTABLE_BASE);
+		if (!tabledata->subtable[subindex].checksum_valid && tabledata->subtable[subindex].usecount != 0) {
+			UINT32* subtable = (UINT32*)SUBTABLE_PTR(tabledata, subindex + SUBTABLE_BASE);
 			UINT32 checksum = 0;
 			int l2index;
 
 			/* update the checksum */
-			for (l2index = 0; l2index < (1 << LEVEL2_BITS)/4; l2index++)
+			for (l2index = 0; l2index < (1 << LEVEL2_BITS) / 4; l2index++)
 				checksum += subtable[l2index];
 			tabledata->subtable[subindex].checksum = checksum;
 			tabledata->subtable[subindex].checksum_valid = 1;
@@ -1823,25 +1704,22 @@ static int merge_subtables(table_data *tabledata)
 
 	/* see if there's a matching checksum */
 	for (subindex = 0; subindex < SUBTABLE_COUNT; subindex++)
-		if (tabledata->subtable[subindex].usecount != 0)
-		{
-			UINT8 *subtable = SUBTABLE_PTR(tabledata, subindex + SUBTABLE_BASE);
+		if (tabledata->subtable[subindex].usecount != 0) {
+			UINT8* subtable = SUBTABLE_PTR(tabledata, subindex + SUBTABLE_BASE);
 			UINT32 checksum = tabledata->subtable[subindex].checksum;
 			UINT8 sumindex;
 
 			for (sumindex = subindex + 1; sumindex < SUBTABLE_COUNT; sumindex++)
 				if (tabledata->subtable[sumindex].usecount != 0 &&
 					tabledata->subtable[sumindex].checksum == checksum &&
-					!memcmp(subtable, SUBTABLE_PTR(tabledata, sumindex + SUBTABLE_BASE), 1 << LEVEL2_BITS))
-				{
+					!memcmp(subtable, SUBTABLE_PTR(tabledata, sumindex + SUBTABLE_BASE), 1 << LEVEL2_BITS)) {
 					int l1index;
 
 					VPRINTF(("Merging subtable %d and %d....\n", subindex, sumindex));
 
 					/* find all the entries in the L1 tables that pointed to the old one, and point them to the merged table */
 					for (l1index = 0; l1index <= (0xffffffffUL >> LEVEL2_BITS); l1index++)
-						if (tabledata->table[l1index] == sumindex + SUBTABLE_BASE)
-						{
+						if (tabledata->table[l1index] == sumindex + SUBTABLE_BASE) {
 							release_subtable(tabledata, sumindex + SUBTABLE_BASE);
 							reallocate_subtable(tabledata, subindex + SUBTABLE_BASE);
 							tabledata->table[l1index] = subindex + SUBTABLE_BASE;
@@ -1853,11 +1731,10 @@ static int merge_subtables(table_data *tabledata)
 	return merged;
 }
 
-
 /**
  * Decrement the usecount on a subtable and free it if we're done
  */
-static void release_subtable(table_data *tabledata, UINT8 subentry)
+static void release_subtable(table_data* tabledata, UINT8 subentry)
 {
 	UINT8 subindex = subentry - SUBTABLE_BASE;
 
@@ -1871,27 +1748,23 @@ static void release_subtable(table_data *tabledata, UINT8 subentry)
 		tabledata->subtable[subindex].checksum = 0;
 }
 
-
 /**
  * Gain access to a subtable for modification
  */
-static UINT8 *open_subtable(table_data *tabledata, offs_t l1index)
+static UINT8* open_subtable(table_data* tabledata, offs_t l1index)
 {
 	UINT8 subentry = tabledata->table[l1index];
 
 	/* if we don't have a subtable yet, allocate a new one */
-	if (subentry < SUBTABLE_BASE)
-	{
+	if (subentry < SUBTABLE_BASE) {
 		UINT8 newentry = allocate_subtable(tabledata);
 		memset(SUBTABLE_PTR(tabledata, newentry), subentry, 1 << LEVEL2_BITS);
 		tabledata->table[l1index] = newentry;
-		tabledata->subtable[newentry - SUBTABLE_BASE].checksum = (subentry + (subentry << 8) + (subentry << 16) + (subentry << 24)) * ((1 << LEVEL2_BITS)/4);
+		tabledata->subtable[newentry - SUBTABLE_BASE].checksum = (subentry + (subentry << 8) + (subentry << 16) + (subentry << 24)) * ((1 << LEVEL2_BITS) / 4);
 		subentry = newentry;
 	}
-
 	/* if we're sharing this subtable, we also need to allocate a fresh copy */
-	else if (tabledata->subtable[subentry - SUBTABLE_BASE].usecount > 1)
-	{
+	else if (tabledata->subtable[subentry - SUBTABLE_BASE].usecount > 1) {
 		UINT8 newentry = allocate_subtable(tabledata);
 		memcpy(SUBTABLE_PTR(tabledata, newentry), SUBTABLE_PTR(tabledata, subentry), 1 << LEVEL2_BITS);
 		release_subtable(tabledata, subentry);
@@ -1907,21 +1780,19 @@ static UINT8 *open_subtable(table_data *tabledata, offs_t l1index)
 	return SUBTABLE_PTR(tabledata, subentry);
 }
 
-
 /**
  * Stop access to a subtable
  */
-static void close_subtable(table_data *tabledata, offs_t l1index)
+static void close_subtable(table_data* tabledata, offs_t l1index)
 {
 	/* defer any merging until we run out of tables */
 }
-
 
 /**
  * Return whether a given memory map entry implies
  * the need of allocating and registering memory
  */
-static int amentry_needs_backing_store(int cpunum, int spacenum, const address_map *map)
+static int amentry_needs_backing_store(int cpunum, int spacenum, const address_map* map)
 {
 	FPTR handler;
 
@@ -1931,8 +1802,7 @@ static int amentry_needs_backing_store(int cpunum, int spacenum, const address_m
 		return 1;
 
 	handler = (FPTR)map->write.handler;
-	if (handler < STATIC_COUNT)
-	{
+	if (handler < STATIC_COUNT) {
 		if (handler != STATIC_INVALID &&
 			handler != STATIC_ROM &&
 			handler != STATIC_NOP &&
@@ -1941,8 +1811,7 @@ static int amentry_needs_backing_store(int cpunum, int spacenum, const address_m
 	}
 
 	handler = (FPTR)map->read.handler;
-	if (handler < STATIC_COUNT)
-	{
+	if (handler < STATIC_COUNT) {
 		if (handler != STATIC_INVALID &&
 			(handler < STATIC_BANK1 || handler > STATIC_BANK1 + MAX_BANKS - 1) &&
 			(handler != STATIC_ROM || spacenum != ADDRESS_SPACE_PROGRAM || map->start >= memory_region_length(REGION_CPU1 + cpunum)) &&
@@ -1954,7 +1823,6 @@ static int amentry_needs_backing_store(int cpunum, int spacenum, const address_m
 	return 0;
 }
 
-
 /**
  * Allocate memory for CPU address spaces
  */
@@ -1965,18 +1833,16 @@ static int allocate_memory(void)
 	/* loop over all CPUs and memory spaces */
 	for (cpunum = 0; cpunum < MAX_CPU && Machine->drv->cpu[cpunum].cpu_type != CPU_DUMMY; cpunum++)
 		for (spacenum = 0; spacenum < ADDRESS_SPACES; spacenum++)
-			if (cpudata[cpunum].spacemask & (1 << spacenum))
-			{
-				addrspace_data *space = &cpudata[cpunum].space[spacenum];
-				address_map *map, *unassigned = NULL;
+			if (cpudata[cpunum].spacemask & (1 << spacenum)) {
+				addrspace_data* space = &cpudata[cpunum].space[spacenum];
+				address_map* map, * unassigned = NULL;
 				int start_count = memory_block_count;
 				int i;
 
 				/* make a first pass over the memory map and track blocks with hardcoded pointers */
 				/* we do this to make sure they are found by memory_find_base first */
 				for (map = space->adjmap; map && !IS_AMENTRY_END(map); map++)
-					if (!IS_AMENTRY_EXTENDED(map) && map->memory)
-					{
+					if (!IS_AMENTRY_EXTENDED(map) && map->memory) {
 						if (!IS_AMENTRY_MATCH_MASK(map))
 							allocate_memory_block(cpunum, spacenum, map->start, map->end, map->memory);
 						else
@@ -1992,11 +1858,10 @@ static int allocate_memory(void)
 					unassigned = assign_intersecting_blocks(space, ~0, 0, NULL);
 
 				/* loop until we've assigned all memory in this space */
-				while (unassigned)
-				{
+				while (unassigned) {
 					offs_t curstart, curend;
 					int changed;
-					void *block;
+					void* block;
 
 					/* work in MEMORY_BLOCK_SIZE-sized chunks */
 					curstart = unassigned->start / MEMORY_BLOCK_SIZE;
@@ -2006,14 +1871,12 @@ static int allocate_memory(void)
 						curend = (unassigned->start + unassigned->mask) / MEMORY_BLOCK_SIZE;
 
 					/* loop while we keep finding unassigned blocks in neighboring MEMORY_BLOCK_SIZE chunks */
-					do
-					{
+					do{
 						changed = 0;
 
 						/* scan for unmapped blocks in the adjusted map */
 						for (map = space->adjmap; map && !IS_AMENTRY_END(map); map++)
-							if (!IS_AMENTRY_EXTENDED(map) && !map->memory && map != unassigned && amentry_needs_backing_store(cpunum, spacenum, map))
-							{
+							if (!IS_AMENTRY_EXTENDED(map) && !map->memory && map != unassigned && amentry_needs_backing_store(cpunum, spacenum, map)) {
 								offs_t blockstart, blockend;
 
 								/* get block start/end blocks for this block */
@@ -2024,8 +1887,7 @@ static int allocate_memory(void)
 									blockend = (map->start + map->mask) / MEMORY_BLOCK_SIZE;
 
 								/* if we intersect or are adjacent, adjust the start/end */
-								if (blockstart <= curend + 1 && blockend >= curstart - 1)
-								{
+								if (blockstart <= curend + 1 && blockend >= curstart - 1) {
 									if (blockstart < curstart)
 										curstart = blockstart, changed = 1;
 									if (blockend > curend)
@@ -2047,32 +1909,28 @@ static int allocate_memory(void)
 	return 1;
 }
 
-
 /**
  * Allocate a single memory block of data
  */
-static void *allocate_memory_block(int cpunum, int spacenum, offs_t start, offs_t end, void *memory)
+static void* allocate_memory_block(int cpunum, int spacenum, offs_t start, offs_t end, void* memory)
 {
-	memory_block *block = &memory_block_list[memory_block_count];
+	memory_block* block = &memory_block_list[memory_block_count];
 	int allocatemem = (memory == NULL);
 	int region;
 
 	VPRINTF(("allocate_memory_block(%d,%d,%08X,%08X,%08X)\n", cpunum, spacenum, start, end, (UINT32)memory));
 
 	/* if we weren't passed a memory block, allocate one and clear it to zero */
-	if (allocatemem)
-	{
+	if (allocatemem) {
 		memory = auto_malloc(end - start + 1);
 		memset(memory, 0, end - start + 1);
 	}
 
 	/* register for saving, but only if we're not part of a memory region */
-	for (region = 0; region < MAX_MEMORY_REGIONS; region++)
-	{
-		UINT8 *region_base = memory_region(region);
+	for (region = 0; region < MAX_MEMORY_REGIONS; region++) {
+		UINT8* region_base = memory_region(region);
 		UINT32 region_length = memory_region_length(region);
-		if (region_base != NULL && region_length != 0 && (UINT8 *)memory >= region_base && ((UINT8 *)memory + (end - start + 1)) < region_base + region_length)
-		{
+		if (region_base != NULL && region_length != 0 && (UINT8*)memory >= region_base && ((UINT8*)memory + (end - start + 1)) < region_base + region_length) {
 			VPRINTF(("skipping save of this memory block as it is covered by a memory region\n"));
 			break;
 		}
@@ -2091,59 +1949,47 @@ static void *allocate_memory_block(int cpunum, int spacenum, offs_t start, offs_
 	return memory;
 }
 
-
 /**
  * Register a block of memory for save states
  */
-static void register_for_save(int cpunum, int spacenum, offs_t start, void *base, size_t numbytes)
+static void register_for_save(int cpunum, int spacenum, offs_t start, void* base, size_t numbytes)
 {
-	int bytes_per_element = cpudata[cpunum].space[spacenum].dbits/8;
+	int bytes_per_element = cpudata[cpunum].space[spacenum].dbits / 8;
 	char name[256];
 
 	sprintf(name, "%d.%08x-%08x", spacenum, start, (int)(start + numbytes - 1));
 	state_save_register_memory("memory", cpunum, name, base, bytes_per_element, numbytes / bytes_per_element);
 }
 
-
 /**
  * Find all intersecting blocks and assign their pointers
  */
-static address_map *assign_intersecting_blocks(addrspace_data *space, offs_t start, offs_t end, UINT8 *base)
+static address_map* assign_intersecting_blocks(addrspace_data* space, offs_t start, offs_t end, UINT8* base)
 {
-	address_map *map, *unassigned = NULL;
+	address_map* map, * unassigned = NULL;
 
 	/* loop over the adjusted map and assign memory to any blocks we can */
 	for (map = space->adjmap; map && !IS_AMENTRY_END(map); map++)
-		if (!IS_AMENTRY_EXTENDED(map))
-		{
+		if (!IS_AMENTRY_EXTENDED(map)) {
 			/* if we haven't assigned this block yet, do it against the last block */
-			if (!map->memory)
-			{
+			if (!map->memory) {
 				/* inherit shared pointers first */
-				if (map->share && shared_ptr[map->share])
-				{
+				if (map->share && shared_ptr[map->share]) {
 					map->memory = shared_ptr[map->share];
-	 				VPRINTF(("memory range %08X-%08X -> shared_ptr[%d] [%08X]\n", map->start, map->end, map->share, (UINT32)map->memory));
-	 			}
-
+					VPRINTF(("memory range %08X-%08X -> shared_ptr[%d] [%08X]\n", map->start, map->end, map->share, (UINT32)map->memory));
+				}
 				/* otherwise, look for a match in this block */
-				else
-				{
-					if (!IS_AMENTRY_MATCH_MASK(map))
-					{
-						if (map->start >= start && map->end <= end)
-						{
+				else {
+					if (!IS_AMENTRY_MATCH_MASK(map)) {
+						if (map->start >= start && map->end <= end) {
 							map->memory = base + (map->start - start);
-	 						VPRINTF(("memory range %08X-%08X -> found in block from %08X-%08X [%08X]\n", map->start, map->end, start, end, (UINT32)map->memory));
-	 					}
-					}
-					else
-					{
-						if (map->start >= start && map->start + map->mask <= end)
-						{
+							VPRINTF(("memory range %08X-%08X -> found in block from %08X-%08X [%08X]\n", map->start, map->end, start, end, (UINT32)map->memory));
+						}
+					} else {
+						if (map->start >= start && map->start + map->mask <= end) {
 							map->memory = base + (map->start - start);
-	 						VPRINTF(("memory range %08X-%08X -> found in block from %08X-%08X [%08X]\n", map->start, map->end, start, end, (UINT32)map->memory));
-	 					}
+							VPRINTF(("memory range %08X-%08X -> found in block from %08X-%08X [%08X]\n", map->start, map->end, start, end, (UINT32)map->memory));
+						}
 					}
 				}
 			}
@@ -2160,7 +2006,6 @@ static address_map *assign_intersecting_blocks(addrspace_data *space, offs_t sta
 	return unassigned;
 }
 
-
 /**
  * Reconnect banks after a load
  */
@@ -2170,14 +2015,12 @@ static void reattach_banks(void)
 
 	/* once this is done, find the starting bases for the banks */
 	for (banknum = 1; banknum <= MAX_BANKS; banknum++)
-		if (bankdata[banknum].used && !bankdata[banknum].dynamic)
-		{
+		if (bankdata[banknum].used && !bankdata[banknum].dynamic) {
 			/* if this entry has a changed entry, set the appropriate pointer */
 			if (bankdata[banknum].curentry != MAX_BANK_ENTRIES)
 				bank_ptr[banknum] = bankdata[banknum].entry[bankdata[banknum].curentry];
 		}
 }
-
 
 /**
  * Find all the requested pointers into the final allocated memory
@@ -2189,19 +2032,16 @@ static int find_memory(void)
 	/* loop over CPUs and address spaces */
 	for (cpunum = 0; cpunum < MAX_CPU && Machine->drv->cpu[cpunum].cpu_type != CPU_DUMMY; cpunum++)
 		for (spacenum = 0; spacenum < ADDRESS_SPACES; spacenum++)
-			if (cpudata[cpunum].spacemask & (1 << spacenum))
-			{
-				addrspace_data *space = &cpudata[cpunum].space[spacenum];
-				const address_map *map;
+			if (cpudata[cpunum].spacemask & (1 << spacenum)) {
+				addrspace_data* space = &cpudata[cpunum].space[spacenum];
+				const address_map* map;
 
 				/* fill in base/size entries, and handle shared memory */
 				for (map = space->adjmap; map && !IS_AMENTRY_END(map); map++)
-					if (!IS_AMENTRY_EXTENDED(map))
-					{
+					if (!IS_AMENTRY_EXTENDED(map)) {
 						/* assign base/size values */
 						if (map->base) *map->base = map->memory;
-						if (map->size)
-						{
+						if (map->size) {
 							if (!IS_AMENTRY_MATCH_MASK(map))
 								*map->size = map->end - map->start + 1;
 							else
@@ -2212,16 +2052,14 @@ static int find_memory(void)
 
 	/* once this is done, find the starting bases for the banks */
 	for (banknum = 1; banknum <= MAX_BANKS; banknum++)
-		if (bankdata[banknum].used)
-		{
-			address_map *map;
+		if (bankdata[banknum].used) {
+			address_map* map;
 
 			/* set the initial bank pointer */
 			for (map = cpudata[bankdata[banknum].cpunum].space[bankdata[banknum].spacenum].adjmap; map && !IS_AMENTRY_END(map); map++)
-				if (!IS_AMENTRY_EXTENDED(map) && map->start == bankdata[banknum].base)
-				{
+				if (!IS_AMENTRY_EXTENDED(map) && map->start == bankdata[banknum].base) {
 					bank_ptr[banknum] = map->memory;
-	 				VPRINTF(("assigned bank %d pointer to memory from range %08X-%08X [%08X]\n", banknum, map->start, map->end, (UINT32)map->memory));
+					VPRINTF(("assigned bank %d pointer to memory from range %08X-%08X [%08X]\n", banknum, map->start, map->end, (UINT32)map->memory));
 					break;
 				}
 
@@ -2236,46 +2074,38 @@ static int find_memory(void)
 	return 1;
 }
 
-
 /**
  * Return a pointer to the base of RAM associated with the given CPU and offset
  */
-static void *memory_find_base(int cpunum, int spacenum, int readwrite, offs_t offset)
+static void* memory_find_base(int cpunum, int spacenum, int readwrite, offs_t offset)
 {
-	addrspace_data *space = &cpudata[cpunum].space[spacenum];
-	address_map *map;
-	memory_block *block;
+	addrspace_data* space = &cpudata[cpunum].space[spacenum];
+	address_map* map;
+	memory_block* block;
 	int blocknum;
 
 	VPRINTF(("memory_find_base(%d,%d,%d,%08X) -> ", cpunum, spacenum, readwrite, offset));
 
 	/* look in the adjusted map */
 	for (map = space->adjmap; map && !IS_AMENTRY_END(map); map++)
-		if (!IS_AMENTRY_EXTENDED(map))
-		{
+		if (!IS_AMENTRY_EXTENDED(map)) {
 			offs_t maskoffs = offset & map->mask;
-			if (!IS_AMENTRY_MATCH_MASK(map))
-			{
-				if (maskoffs >= map->start && maskoffs <= map->end)
-				{
+			if (!IS_AMENTRY_MATCH_MASK(map)) {
+				if (maskoffs >= map->start && maskoffs <= map->end) {
 					VPRINTF(("found in entry %08X-%08X [%08X]\n", map->start, map->end, (UINT32)map->memory + (maskoffs - map->start)));
-					return (UINT8 *)map->memory + (maskoffs - map->start);
+					return (UINT8*)map->memory + (maskoffs - map->start);
 				}
-			}
-			else
-			{
-				if ((maskoffs & map->end) == map->start)
-				{
+			} else {
+				if ((maskoffs & map->end) == map->start) {
 					VPRINTF(("found in entry %08X-%08X [%08X]\n", map->start, map->end, (UINT32)map->memory + (maskoffs - map->start)));
-					return (UINT8 *)map->memory + (maskoffs - map->start);
+					return (UINT8*)map->memory + (maskoffs - map->start);
 				}
 			}
 		}
 
 	/* if not found there, look in the allocated blocks */
 	for (blocknum = 0, block = memory_block_list; blocknum < memory_block_count; blocknum++, block++)
-		if (block->cpunum == cpunum && block->spacenum == spacenum && block->start <= offset && block->end > offset)
-		{
+		if (block->cpunum == cpunum && block->spacenum == spacenum && block->start <= offset && block->end > offset) {
 			VPRINTF(("found in allocated memory block %08X-%08X [%08X]\n", block->start, block->end, (UINT32)block->data + (offset - block->start)));
 			return block->data + offset - block->start;
 		}
@@ -2284,524 +2114,514 @@ static void *memory_find_base(int cpunum, int spacenum, int readwrite, offs_t of
 	return NULL;
 }
 
-
 /* PERFORM_LOOKUP - common lookup procedure */
 
-#define PERFORM_LOOKUP(lookup,space,extraand)											\
-	/* perform lookup */																\
-	address &= space.addrmask & extraand;												\
-	entry = space.lookup[LEVEL1_INDEX(address)];										\
-	if (entry >= SUBTABLE_BASE)															\
-		entry = space.lookup[LEVEL2_INDEX(entry,address)];								\
+#define PERFORM_LOOKUP(lookup, space, extraand)                                                                                   \
+	/* perform lookup */                                                                                                                            \
+	address &= space.addrmask & extraand;                                                                                           \
+	entry = space.lookup[LEVEL1_INDEX(address)];                                                                            \
+	if (entry >= SUBTABLE_BASE)                                                                                                                     \
+	entry = space.lookup[LEVEL2_INDEX(entry, address)];                                                              \
 
 
 /* READBYTE - generic byte-sized read handler */
 
-#define READBYTE8(name,spacenum)														\
-UINT8 name(offs_t address)																\
-{																						\
-	WATCH_READ_VARS(UINT8); \
-	UINT32 entry;																		\
-	MEMREADSTART();																		\
-	PERFORM_LOOKUP(readlookup,active_address_space[spacenum],~0);						\
-	DEBUG_HOOK_READ(spacenum, 1, address);												\
-	WATCH_READ_START(spacenum, address); \
-																						\
-	/* handle banks inline */															\
-	address = (address - active_address_space[spacenum].readhandlers[entry].offset) & active_address_space[spacenum].readhandlers[entry].mask;\
-	if (entry < STATIC_RAM) 															\
-		MEMREADEND(bank_ptr[entry][address]);											\
-																						\
-	/* fall back to the handler */														\
-	else																				\
-		MEMREADEND((*active_address_space[spacenum].readhandlers[entry].handler.read.handler8)(address));\
-	return 0;																			\
-}																						\
+#define READBYTE8(name, spacenum)                                                                                                                \
+	UINT8 name(offs_t address)                                                                                                                              \
+	{                                                                                                                                                                               \
+		WATCH_READ_VARS(UINT8); \
+		UINT32 entry;                                                                                                                                           \
+		MEMREADSTART();                                                                                                                                         \
+		PERFORM_LOOKUP(readlookup, active_address_space[spacenum], ~0);                                           \
+		DEBUG_HOOK_READ(spacenum, 1, address);                                                                                          \
+		WATCH_READ_START(spacenum, address); \
+                                                                                                                                                                                \
+		/* handle banks inline */                                                                                                                       \
+		address = (address - active_address_space[spacenum].readhandlers[entry].offset) & active_address_space[spacenum].readhandlers[entry].mask; \
+		if (entry < STATIC_RAM)                                                                                                                         \
+		MEMREADEND(bank_ptr[entry][address]);                                                                                   \
+                                                                                                                                                                                \
+		/* fall back to the handler */                                                                                                          \
+		else                                                                                                                                                            \
+		MEMREADEND((*active_address_space[spacenum].readhandlers[entry].handler.read.handler8)(address)); \
+		return 0;                                                                                                                                                       \
+	}                                                                                                                                                                               \
 
-#define READBYTE(name,spacenum,xormacro,handlertype,ignorebits,shiftbytes,masktype)		\
-UINT8 name(offs_t address)																\
-{																						\
-	WATCH_READ_VARS(UINT8); \
-	UINT32 entry;																		\
-	MEMREADSTART();																		\
-	PERFORM_LOOKUP(readlookup,active_address_space[spacenum],~0);						\
-	DEBUG_HOOK_READ(spacenum, 1, address);												\
-	WATCH_READ_START(spacenum, address); \
-																						\
-	/* handle banks inline */															\
-	address = (address - active_address_space[spacenum].readhandlers[entry].offset) & active_address_space[spacenum].readhandlers[entry].mask;\
-	if (entry < STATIC_RAM)																\
-		MEMREADEND(bank_ptr[entry][xormacro(address)]);									\
-																						\
-	/* fall back to the handler */														\
-	else																				\
-	{																					\
-		int shift = 8 * (shiftbytes);													\
-		MEMREADEND((*active_address_space[spacenum].readhandlers[entry].handler.read.handlertype)(address >> (ignorebits), ~((masktype)0xff << shift)) >> shift);\
-	}																					\
-	return 0;																			\
-}																						\
+#define READBYTE(name, spacenum, xormacro, handlertype, ignorebits, shiftbytes, masktype)             \
+	UINT8 name(offs_t address)                                                                                                                              \
+	{                                                                                                                                                                               \
+		WATCH_READ_VARS(UINT8); \
+		UINT32 entry;                                                                                                                                           \
+		MEMREADSTART();                                                                                                                                         \
+		PERFORM_LOOKUP(readlookup, active_address_space[spacenum], ~0);                                           \
+		DEBUG_HOOK_READ(spacenum, 1, address);                                                                                          \
+		WATCH_READ_START(spacenum, address); \
+                                                                                                                                                                                \
+		/* handle banks inline */                                                                                                                       \
+		address = (address - active_address_space[spacenum].readhandlers[entry].offset) & active_address_space[spacenum].readhandlers[entry].mask; \
+		if (entry < STATIC_RAM)                                                                                                                         \
+		MEMREADEND(bank_ptr[entry][xormacro(address)]);                                                                 \
+                                                                                                                                                                                \
+		/* fall back to the handler */                                                                                                          \
+		else                                                                                                                                                            \
+		{                                                                                                                                                                       \
+			int shift = 8 * (shiftbytes);                                                                                                   \
+			MEMREADEND((*active_address_space[spacenum].readhandlers[entry].handler.read.handlertype)(address >> (ignorebits), ~((masktype)0xff << shift)) >> shift); \
+		}                                                                                                                                                                       \
+		return 0;                                                                                                                                                       \
+	}                                                                                                                                                                               \
 
-#define READBYTE16BE(name,space)	READBYTE(name,space,BYTE_XOR_BE, handler16,1,~address & 1,UINT16)
-#define READBYTE16LE(name,space)	READBYTE(name,space,BYTE_XOR_LE, handler16,1, address & 1,UINT16)
-#define READBYTE32BE(name,space)	READBYTE(name,space,BYTE4_XOR_BE,handler32,2,~address & 3,UINT32)
-#define READBYTE32LE(name,space)	READBYTE(name,space,BYTE4_XOR_LE,handler32,2, address & 3,UINT32)
-#define READBYTE64BE(name,space)	READBYTE(name,space,BYTE8_XOR_BE,handler64,3,~address & 7,UINT64)
-#define READBYTE64LE(name,space)	READBYTE(name,space,BYTE8_XOR_LE,handler64,3, address & 7,UINT64)
-
+#define READBYTE16BE(name, space) READBYTE(name, space, BYTE_XOR_BE, handler16, 1, ~address & 1, UINT16)
+#define READBYTE16LE(name, space) READBYTE(name, space, BYTE_XOR_LE, handler16, 1, address & 1, UINT16)
+#define READBYTE32BE(name, space) READBYTE(name, space, BYTE4_XOR_BE, handler32, 2, ~address & 3, UINT32)
+#define READBYTE32LE(name, space) READBYTE(name, space, BYTE4_XOR_LE, handler32, 2, address & 3, UINT32)
+#define READBYTE64BE(name, space) READBYTE(name, space, BYTE8_XOR_BE, handler64, 3, ~address & 7, UINT64)
+#define READBYTE64LE(name, space) READBYTE(name, space, BYTE8_XOR_LE, handler64, 3, address & 7, UINT64)
 
 /*
  * READWORD - generic word-sized read handler
  * (16-bit, 32-bit and 64-bit aligned only!)
  */
 
-#define READWORD16(name,spacenum)														\
-UINT16 name(offs_t address)																\
-{																						\
-	WATCH_READ_VARS(UINT16); \
-	UINT32 entry;																		\
-	MEMREADSTART();																		\
-	PERFORM_LOOKUP(readlookup,active_address_space[spacenum],~1);						\
-	DEBUG_HOOK_READ(spacenum, 2, address);												\
-	WATCH_READ_START(spacenum, address); \
-																						\
-	/* handle banks inline */															\
-	address = (address - active_address_space[spacenum].readhandlers[entry].offset) & active_address_space[spacenum].readhandlers[entry].mask;\
-	if (entry < STATIC_RAM)																\
-		MEMREADEND(*(UINT16 *)&bank_ptr[entry][address]);								\
-																						\
-	/* fall back to the handler */														\
-	else																				\
-		MEMREADEND((*active_address_space[spacenum].readhandlers[entry].handler.read.handler16)(address >> 1,0));\
-	return 0;																			\
-}																						\
+#define READWORD16(name, spacenum)                                                                                                               \
+	UINT16 name(offs_t address)                                                                                                                             \
+	{                                                                                                                                                                               \
+		WATCH_READ_VARS(UINT16); \
+		UINT32 entry;                                                                                                                                           \
+		MEMREADSTART();                                                                                                                                         \
+		PERFORM_LOOKUP(readlookup, active_address_space[spacenum], ~1);                                           \
+		DEBUG_HOOK_READ(spacenum, 2, address);                                                                                          \
+		WATCH_READ_START(spacenum, address); \
+                                                                                                                                                                                \
+		/* handle banks inline */                                                                                                                       \
+		address = (address - active_address_space[spacenum].readhandlers[entry].offset) & active_address_space[spacenum].readhandlers[entry].mask; \
+		if (entry < STATIC_RAM)                                                                                                                         \
+		MEMREADEND(*(UINT16*)&bank_ptr[entry][address]);                                                               \
+                                                                                                                                                                                \
+		/* fall back to the handler */                                                                                                          \
+		else                                                                                                                                                            \
+		MEMREADEND((*active_address_space[spacenum].readhandlers[entry].handler.read.handler16)(address >> 1, 0)); \
+		return 0;                                                                                                                                                       \
+	}                                                                                                                                                                               \
 
-#define READWORD(name,spacenum,xormacro,handlertype,ignorebits,shiftbytes,masktype)		\
-UINT16 name(offs_t address)																\
-{																						\
-	WATCH_READ_VARS(UINT16); \
-	UINT32 entry;																		\
-	MEMREADSTART();																		\
-	PERFORM_LOOKUP(readlookup,active_address_space[spacenum],~1);						\
-	DEBUG_HOOK_READ(spacenum, 2, address);												\
-	WATCH_READ_START(spacenum, address); \
-																						\
-	/* handle banks inline */															\
-	address = (address - active_address_space[spacenum].readhandlers[entry].offset) & active_address_space[spacenum].readhandlers[entry].mask;\
-	if (entry < STATIC_RAM)																\
-		MEMREADEND(*(UINT16 *)&bank_ptr[entry][xormacro(address)]);						\
-																						\
-	/* fall back to the handler */														\
-	else																				\
-	{																					\
-		int shift = 8 * (shiftbytes);													\
-		MEMREADEND((*active_address_space[spacenum].readhandlers[entry].handler.read.handlertype)(address >> (ignorebits), ~((masktype)0xffff << shift)) >> shift);\
-	}																					\
-	return 0;																			\
-}																						\
+#define READWORD(name, spacenum, xormacro, handlertype, ignorebits, shiftbytes, masktype)             \
+	UINT16 name(offs_t address)                                                                                                                             \
+	{                                                                                                                                                                               \
+		WATCH_READ_VARS(UINT16); \
+		UINT32 entry;                                                                                                                                           \
+		MEMREADSTART();                                                                                                                                         \
+		PERFORM_LOOKUP(readlookup, active_address_space[spacenum], ~1);                                           \
+		DEBUG_HOOK_READ(spacenum, 2, address);                                                                                          \
+		WATCH_READ_START(spacenum, address); \
+                                                                                                                                                                                \
+		/* handle banks inline */                                                                                                                       \
+		address = (address - active_address_space[spacenum].readhandlers[entry].offset) & active_address_space[spacenum].readhandlers[entry].mask; \
+		if (entry < STATIC_RAM)                                                                                                                         \
+		MEMREADEND(*(UINT16*)&bank_ptr[entry][xormacro(address)]);                                             \
+                                                                                                                                                                                \
+		/* fall back to the handler */                                                                                                          \
+		else                                                                                                                                                            \
+		{                                                                                                                                                                       \
+			int shift = 8 * (shiftbytes);                                                                                                   \
+			MEMREADEND((*active_address_space[spacenum].readhandlers[entry].handler.read.handlertype)(address >> (ignorebits), ~((masktype)0xffff << shift)) >> shift); \
+		}                                                                                                                                                                       \
+		return 0;                                                                                                                                                       \
+	}                                                                                                                                                                               \
 
-#define READWORD32BE(name,space)	READWORD(name,space,WORD_XOR_BE, handler32,2,~address & 2,UINT32)
-#define READWORD32LE(name,space)	READWORD(name,space,WORD_XOR_LE, handler32,2, address & 2,UINT32)
-#define READWORD64BE(name,space)	READWORD(name,space,WORD2_XOR_BE,handler64,3,~address & 6,UINT64)
-#define READWORD64LE(name,space)	READWORD(name,space,WORD2_XOR_LE,handler64,3, address & 6,UINT64)
-
+#define READWORD32BE(name, space) READWORD(name, space, WORD_XOR_BE, handler32, 2, ~address & 2, UINT32)
+#define READWORD32LE(name, space) READWORD(name, space, WORD_XOR_LE, handler32, 2, address & 2, UINT32)
+#define READWORD64BE(name, space) READWORD(name, space, WORD2_XOR_BE, handler64, 3, ~address & 6, UINT64)
+#define READWORD64LE(name, space) READWORD(name, space, WORD2_XOR_LE, handler64, 3, address & 6, UINT64)
 
 /*
  * READDWORD - generic dword-sized read handler
  * (32-bit and 64-bit aligned only!)
  */
 
-#define READDWORD32(name,spacenum)														\
-UINT32 name(offs_t address)																\
-{																						\
-	WATCH_READ_VARS(UINT32); \
-	UINT32 entry;																		\
-	MEMREADSTART();																		\
-	PERFORM_LOOKUP(readlookup,active_address_space[spacenum],~3);						\
-	DEBUG_HOOK_READ(spacenum, 4, address);												\
-	WATCH_READ_START(spacenum, address); \
-																						\
-	/* handle banks inline */															\
-	address = (address - active_address_space[spacenum].readhandlers[entry].offset) & active_address_space[spacenum].readhandlers[entry].mask;\
-	if (entry < STATIC_RAM)																\
-		MEMREADEND(*(UINT32 *)&bank_ptr[entry][address]);								\
-																						\
-	/* fall back to the handler */														\
-	else																				\
-		MEMREADEND((*active_address_space[spacenum].readhandlers[entry].handler.read.handler32)(address >> 2,0));\
-	return 0;																			\
-}																						\
+#define READDWORD32(name, spacenum)                                                                                                              \
+	UINT32 name(offs_t address)                                                                                                                             \
+	{                                                                                                                                                                               \
+		WATCH_READ_VARS(UINT32); \
+		UINT32 entry;                                                                                                                                           \
+		MEMREADSTART();                                                                                                                                         \
+		PERFORM_LOOKUP(readlookup, active_address_space[spacenum], ~3);                                           \
+		DEBUG_HOOK_READ(spacenum, 4, address);                                                                                          \
+		WATCH_READ_START(spacenum, address); \
+                                                                                                                                                                                \
+		/* handle banks inline */                                                                                                                       \
+		address = (address - active_address_space[spacenum].readhandlers[entry].offset) & active_address_space[spacenum].readhandlers[entry].mask; \
+		if (entry < STATIC_RAM)                                                                                                                         \
+		MEMREADEND(*(UINT32*)&bank_ptr[entry][address]);                                                               \
+                                                                                                                                                                                \
+		/* fall back to the handler */                                                                                                          \
+		else                                                                                                                                                            \
+		MEMREADEND((*active_address_space[spacenum].readhandlers[entry].handler.read.handler32)(address >> 2, 0)); \
+		return 0;                                                                                                                                                       \
+	}                                                                                                                                                                               \
 
-#define READDWORD(name,spacenum,xormacro,handlertype,ignorebits,shiftbytes,masktype)	\
-UINT32 name(offs_t address)																\
-{																						\
-	WATCH_READ_VARS(UINT32); \
-	UINT32 entry;																		\
-	MEMREADSTART();																		\
-	PERFORM_LOOKUP(readlookup,active_address_space[spacenum],~3);						\
-	DEBUG_HOOK_READ(spacenum, 4, address);												\
-	WATCH_READ_START(spacenum, address); \
-																						\
-	/* handle banks inline */															\
-	address = (address - active_address_space[spacenum].readhandlers[entry].offset) & active_address_space[spacenum].readhandlers[entry].mask;\
-	if (entry < STATIC_RAM)																\
-		MEMREADEND(*(UINT32 *)&bank_ptr[entry][xormacro(address)]);						\
-																						\
-	/* fall back to the handler */														\
-	else																				\
-	{																					\
-		int shift = 8 * (shiftbytes);													\
-		MEMREADEND((*active_address_space[spacenum].readhandlers[entry].handler.read.handlertype)(address >> (ignorebits), ~((masktype)0xffffffff << shift)) >> shift);\
-	}																					\
-	return 0;																			\
-}																						\
+#define READDWORD(name, spacenum, xormacro, handlertype, ignorebits, shiftbytes, masktype)    \
+	UINT32 name(offs_t address)                                                                                                                             \
+	{                                                                                                                                                                               \
+		WATCH_READ_VARS(UINT32); \
+		UINT32 entry;                                                                                                                                           \
+		MEMREADSTART();                                                                                                                                         \
+		PERFORM_LOOKUP(readlookup, active_address_space[spacenum], ~3);                                           \
+		DEBUG_HOOK_READ(spacenum, 4, address);                                                                                          \
+		WATCH_READ_START(spacenum, address); \
+                                                                                                                                                                                \
+		/* handle banks inline */                                                                                                                       \
+		address = (address - active_address_space[spacenum].readhandlers[entry].offset) & active_address_space[spacenum].readhandlers[entry].mask; \
+		if (entry < STATIC_RAM)                                                                                                                         \
+		MEMREADEND(*(UINT32*)&bank_ptr[entry][xormacro(address)]);                                             \
+                                                                                                                                                                                \
+		/* fall back to the handler */                                                                                                          \
+		else                                                                                                                                                            \
+		{                                                                                                                                                                       \
+			int shift = 8 * (shiftbytes);                                                                                                   \
+			MEMREADEND((*active_address_space[spacenum].readhandlers[entry].handler.read.handlertype)(address >> (ignorebits), ~((masktype)0xffffffff << shift)) >> shift); \
+		}                                                                                                                                                                       \
+		return 0;                                                                                                                                                       \
+	}                                                                                                                                                                               \
 
-#define READDWORD64BE(name,space)	READDWORD(name,space,DWORD_XOR_BE,handler64,3,~address & 4,UINT64)
-#define READDWORD64LE(name,space)	READDWORD(name,space,DWORD_XOR_LE,handler64,3, address & 4,UINT64)
-
+#define READDWORD64BE(name, space) READDWORD(name, space, DWORD_XOR_BE, handler64, 3, ~address & 4, UINT64)
+#define READDWORD64LE(name, space) READDWORD(name, space, DWORD_XOR_LE, handler64, 3, address & 4, UINT64)
 
 /*
  * READQWORD - generic qword-sized read handler
  * (64-bit aligned only!)
  */
 
-#define READQWORD64(name,spacenum)														\
-UINT64 name(offs_t address)																\
-{																						\
-	WATCH_READ_VARS(UINT64); \
-	UINT32 entry;																		\
-	MEMREADSTART();																		\
-	PERFORM_LOOKUP(readlookup,active_address_space[spacenum],~7);						\
-	DEBUG_HOOK_READ(spacenum, 8, address);												\
-	WATCH_READ_START(spacenum, address); \
-																						\
-	/* handle banks inline */															\
-	address = (address - active_address_space[spacenum].readhandlers[entry].offset) & active_address_space[spacenum].readhandlers[entry].mask;\
-	if (entry < STATIC_RAM)																\
-		MEMREADEND(*(UINT64 *)&bank_ptr[entry][address]);								\
-																						\
-	/* fall back to the handler */														\
-	else																				\
-		MEMREADEND((*active_address_space[spacenum].readhandlers[entry].handler.read.handler64)(address >> 3,0));\
-	return 0;																			\
-}																						\
+#define READQWORD64(name, spacenum)                                                                                                              \
+	UINT64 name(offs_t address)                                                                                                                             \
+	{                                                                                                                                                                               \
+		WATCH_READ_VARS(UINT64); \
+		UINT32 entry;                                                                                                                                           \
+		MEMREADSTART();                                                                                                                                         \
+		PERFORM_LOOKUP(readlookup, active_address_space[spacenum], ~7);                                           \
+		DEBUG_HOOK_READ(spacenum, 8, address);                                                                                          \
+		WATCH_READ_START(spacenum, address); \
+                                                                                                                                                                                \
+		/* handle banks inline */                                                                                                                       \
+		address = (address - active_address_space[spacenum].readhandlers[entry].offset) & active_address_space[spacenum].readhandlers[entry].mask; \
+		if (entry < STATIC_RAM)                                                                                                                         \
+		MEMREADEND(*(UINT64*)&bank_ptr[entry][address]);                                                               \
+                                                                                                                                                                                \
+		/* fall back to the handler */                                                                                                          \
+		else                                                                                                                                                            \
+		MEMREADEND((*active_address_space[spacenum].readhandlers[entry].handler.read.handler64)(address >> 3, 0)); \
+		return 0;                                                                                                                                                       \
+	}                                                                                                                                                                               \
 
 
 /* WRITEBYTE - generic byte-sized write handler */
 
-#define WRITEBYTE8(name,spacenum)														\
-void name(offs_t address, UINT8 data)													\
-{																						\
-	UINT32 entry;																		\
-	MEMWRITESTART();																	\
-	PERFORM_LOOKUP(writelookup,active_address_space[spacenum],~0);						\
-	DEBUG_HOOK_WRITE(spacenum, 1, address, data);										\
-	WATCH_WRITE(spacenum, 1, address, data); \
-																						\
-	/* handle banks inline */															\
-	address = (address - active_address_space[spacenum].writehandlers[entry].offset) & active_address_space[spacenum].writehandlers[entry].mask;\
-	if (entry < STATIC_RAM)																\
-		MEMWRITEEND(bank_ptr[entry][address] = data);									\
-																						\
-	/* fall back to the handler */														\
-	else																				\
-		MEMWRITEEND((*active_address_space[spacenum].writehandlers[entry].handler.write.handler8)(address, data));\
-}																						\
+#define WRITEBYTE8(name, spacenum)                                                                                                               \
+	void name(offs_t address, UINT8 data)                                                                                                   \
+	{                                                                                                                                                                               \
+		UINT32 entry;                                                                                                                                           \
+		MEMWRITESTART();                                                                                                                                        \
+		PERFORM_LOOKUP(writelookup, active_address_space[spacenum], ~0);                                          \
+		DEBUG_HOOK_WRITE(spacenum, 1, address, data);                                                                           \
+		WATCH_WRITE(spacenum, 1, address, data); \
+                                                                                                                                                                                \
+		/* handle banks inline */                                                                                                                       \
+		address = (address - active_address_space[spacenum].writehandlers[entry].offset) & active_address_space[spacenum].writehandlers[entry].mask; \
+		if (entry < STATIC_RAM)                                                                                                                         \
+		MEMWRITEEND(bank_ptr[entry][address] = data);                                                                   \
+                                                                                                                                                                                \
+		/* fall back to the handler */                                                                                                          \
+		else                                                                                                                                                            \
+		MEMWRITEEND((*active_address_space[spacenum].writehandlers[entry].handler.write.handler8)(address, data)); \
+	}                                                                                                                                                                               \
 
-#define WRITEBYTE(name,spacenum,xormacro,handlertype,ignorebits,shiftbytes,masktype)	\
-void name(offs_t address, UINT8 data)													\
-{																						\
-	UINT32 entry;																		\
-	MEMWRITESTART();																	\
-	PERFORM_LOOKUP(writelookup,active_address_space[spacenum],~0);						\
-	DEBUG_HOOK_WRITE(spacenum, 1, address, data);										\
-	WATCH_WRITE(spacenum, 1, address, data); \
-																						\
-	/* handle banks inline */															\
-	address = (address - active_address_space[spacenum].writehandlers[entry].offset) & active_address_space[spacenum].writehandlers[entry].mask;\
-	if (entry < STATIC_RAM)																\
-		MEMWRITEEND(bank_ptr[entry][xormacro(address)] = data);							\
-																						\
-	/* fall back to the handler */														\
-	else																				\
-	{																					\
-		int shift = 8 * (shiftbytes);													\
-		MEMWRITEEND((*active_address_space[spacenum].writehandlers[entry].handler.write.handlertype)(address >> (ignorebits), (masktype)data << shift, ~((masktype)0xff << shift)));\
-	}																					\
-}																						\
+#define WRITEBYTE(name, spacenum, xormacro, handlertype, ignorebits, shiftbytes, masktype)    \
+	void name(offs_t address, UINT8 data)                                                                                                   \
+	{                                                                                                                                                                               \
+		UINT32 entry;                                                                                                                                           \
+		MEMWRITESTART();                                                                                                                                        \
+		PERFORM_LOOKUP(writelookup, active_address_space[spacenum], ~0);                                          \
+		DEBUG_HOOK_WRITE(spacenum, 1, address, data);                                                                           \
+		WATCH_WRITE(spacenum, 1, address, data); \
+                                                                                                                                                                                \
+		/* handle banks inline */                                                                                                                       \
+		address = (address - active_address_space[spacenum].writehandlers[entry].offset) & active_address_space[spacenum].writehandlers[entry].mask; \
+		if (entry < STATIC_RAM)                                                                                                                         \
+		MEMWRITEEND(bank_ptr[entry][xormacro(address)] = data);                                                 \
+                                                                                                                                                                                \
+		/* fall back to the handler */                                                                                                          \
+		else                                                                                                                                                            \
+		{                                                                                                                                                                       \
+			int shift = 8 * (shiftbytes);                                                                                                   \
+			MEMWRITEEND((*active_address_space[spacenum].writehandlers[entry].handler.write.handlertype)(address >> (ignorebits), (masktype)data << shift, ~((masktype)0xff << shift))); \
+		}                                                                                                                                                                       \
+	}                                                                                                                                                                               \
 
-#define WRITEBYTE16BE(name,space)	WRITEBYTE(name,space,BYTE_XOR_BE, handler16,1,~address & 1,UINT16)
-#define WRITEBYTE16LE(name,space)	WRITEBYTE(name,space,BYTE_XOR_LE, handler16,1, address & 1,UINT16)
-#define WRITEBYTE32BE(name,space)	WRITEBYTE(name,space,BYTE4_XOR_BE,handler32,2,~address & 3,UINT32)
-#define WRITEBYTE32LE(name,space)	WRITEBYTE(name,space,BYTE4_XOR_LE,handler32,2, address & 3,UINT32)
-#define WRITEBYTE64BE(name,space)	WRITEBYTE(name,space,BYTE8_XOR_BE,handler64,3,~address & 7,UINT64)
-#define WRITEBYTE64LE(name,space)	WRITEBYTE(name,space,BYTE8_XOR_LE,handler64,3, address & 7,UINT64)
-
+#define WRITEBYTE16BE(name, space) WRITEBYTE(name, space, BYTE_XOR_BE, handler16, 1, ~address & 1, UINT16)
+#define WRITEBYTE16LE(name, space) WRITEBYTE(name, space, BYTE_XOR_LE, handler16, 1, address & 1, UINT16)
+#define WRITEBYTE32BE(name, space) WRITEBYTE(name, space, BYTE4_XOR_BE, handler32, 2, ~address & 3, UINT32)
+#define WRITEBYTE32LE(name, space) WRITEBYTE(name, space, BYTE4_XOR_LE, handler32, 2, address & 3, UINT32)
+#define WRITEBYTE64BE(name, space) WRITEBYTE(name, space, BYTE8_XOR_BE, handler64, 3, ~address & 7, UINT64)
+#define WRITEBYTE64LE(name, space) WRITEBYTE(name, space, BYTE8_XOR_LE, handler64, 3, address & 7, UINT64)
 
 /*
  * WRITEWORD - generic word-sized write handler
  * (16-bit, 32-bit and 64-bit aligned only!)
  */
 
-#define WRITEWORD16(name,spacenum)														\
-void name(offs_t address, UINT16 data)													\
-{																						\
-	UINT32 entry;																		\
-	MEMWRITESTART();																	\
-	PERFORM_LOOKUP(writelookup,active_address_space[spacenum],~1);						\
-	DEBUG_HOOK_WRITE(spacenum, 2, address, data);										\
-	WATCH_WRITE(spacenum, 2, address, data); \
-																						\
-	/* handle banks inline */															\
-	address = (address - active_address_space[spacenum].writehandlers[entry].offset) & active_address_space[spacenum].writehandlers[entry].mask;\
-	if (entry < STATIC_RAM)																\
-		MEMWRITEEND(*(UINT16 *)&bank_ptr[entry][address] = data);						\
-																						\
-	/* fall back to the handler */														\
-	else																				\
-		MEMWRITEEND((*active_address_space[spacenum].writehandlers[entry].handler.write.handler16)(address >> 1, data, 0));\
-}																						\
+#define WRITEWORD16(name, spacenum)                                                                                                              \
+	void name(offs_t address, UINT16 data)                                                                                                  \
+	{                                                                                                                                                                               \
+		UINT32 entry;                                                                                                                                           \
+		MEMWRITESTART();                                                                                                                                        \
+		PERFORM_LOOKUP(writelookup, active_address_space[spacenum], ~1);                                          \
+		DEBUG_HOOK_WRITE(spacenum, 2, address, data);                                                                           \
+		WATCH_WRITE(spacenum, 2, address, data); \
+                                                                                                                                                                                \
+		/* handle banks inline */                                                                                                                       \
+		address = (address - active_address_space[spacenum].writehandlers[entry].offset) & active_address_space[spacenum].writehandlers[entry].mask; \
+		if (entry < STATIC_RAM)                                                                                                                         \
+		MEMWRITEEND(*(UINT16*)&bank_ptr[entry][address] = data);                                               \
+                                                                                                                                                                                \
+		/* fall back to the handler */                                                                                                          \
+		else                                                                                                                                                            \
+		MEMWRITEEND((*active_address_space[spacenum].writehandlers[entry].handler.write.handler16)(address >> 1, data, 0)); \
+	}                                                                                                                                                                               \
 
-#define WRITEWORD(name,spacenum,xormacro,handlertype,ignorebits,shiftbytes,masktype)	\
-void name(offs_t address, UINT16 data)													\
-{																						\
-	UINT32 entry;																		\
-	MEMWRITESTART();																	\
-	PERFORM_LOOKUP(writelookup,active_address_space[spacenum],~1);						\
-	DEBUG_HOOK_WRITE(spacenum, 2, address, data);										\
-	WATCH_WRITE(spacenum, 2, address, data); \
-																						\
-	/* handle banks inline */															\
-	address = (address - active_address_space[spacenum].writehandlers[entry].offset) & active_address_space[spacenum].writehandlers[entry].mask;\
-	if (entry < STATIC_RAM)																\
-		MEMWRITEEND(*(UINT16 *)&bank_ptr[entry][xormacro(address)] = data);				\
-																						\
-	/* fall back to the handler */														\
-	else																				\
-	{																					\
-		int shift = 8 * (shiftbytes);													\
-		MEMWRITEEND((*active_address_space[spacenum].writehandlers[entry].handler.write.handlertype)(address >> (ignorebits), (masktype)data << shift, ~((masktype)0xffff << shift)));\
-	}																					\
-}																						\
+#define WRITEWORD(name, spacenum, xormacro, handlertype, ignorebits, shiftbytes, masktype)    \
+	void name(offs_t address, UINT16 data)                                                                                                  \
+	{                                                                                                                                                                               \
+		UINT32 entry;                                                                                                                                           \
+		MEMWRITESTART();                                                                                                                                        \
+		PERFORM_LOOKUP(writelookup, active_address_space[spacenum], ~1);                                          \
+		DEBUG_HOOK_WRITE(spacenum, 2, address, data);                                                                           \
+		WATCH_WRITE(spacenum, 2, address, data); \
+                                                                                                                                                                                \
+		/* handle banks inline */                                                                                                                       \
+		address = (address - active_address_space[spacenum].writehandlers[entry].offset) & active_address_space[spacenum].writehandlers[entry].mask; \
+		if (entry < STATIC_RAM)                                                                                                                         \
+		MEMWRITEEND(*(UINT16*)&bank_ptr[entry][xormacro(address)] = data);                             \
+                                                                                                                                                                                \
+		/* fall back to the handler */                                                                                                          \
+		else                                                                                                                                                            \
+		{                                                                                                                                                                       \
+			int shift = 8 * (shiftbytes);                                                                                                   \
+			MEMWRITEEND((*active_address_space[spacenum].writehandlers[entry].handler.write.handlertype)(address >> (ignorebits), (masktype)data << shift, ~((masktype)0xffff << shift))); \
+		}                                                                                                                                                                       \
+	}                                                                                                                                                                               \
 
-#define WRITEWORD32BE(name,space)	WRITEWORD(name,space,WORD_XOR_BE, handler32,2,~address & 2,UINT32)
-#define WRITEWORD32LE(name,space)	WRITEWORD(name,space,WORD_XOR_LE, handler32,2, address & 2,UINT32)
-#define WRITEWORD64BE(name,space)	WRITEWORD(name,space,WORD2_XOR_BE,handler64,3,~address & 6,UINT64)
-#define WRITEWORD64LE(name,space)	WRITEWORD(name,space,WORD2_XOR_LE,handler64,3, address & 6,UINT64)
-
+#define WRITEWORD32BE(name, space) WRITEWORD(name, space, WORD_XOR_BE, handler32, 2, ~address & 2, UINT32)
+#define WRITEWORD32LE(name, space) WRITEWORD(name, space, WORD_XOR_LE, handler32, 2, address & 2, UINT32)
+#define WRITEWORD64BE(name, space) WRITEWORD(name, space, WORD2_XOR_BE, handler64, 3, ~address & 6, UINT64)
+#define WRITEWORD64LE(name, space) WRITEWORD(name, space, WORD2_XOR_LE, handler64, 3, address & 6, UINT64)
 
 /*
  * WRITEDWORD - dword-sized write handler
  * (32-bit and 64-bit aligned only!)
  */
 
-#define WRITEDWORD32(name,spacenum)														\
-void name(offs_t address, UINT32 data)													\
-{																						\
-	UINT32 entry;																		\
-	MEMWRITESTART();																	\
-	PERFORM_LOOKUP(writelookup,active_address_space[spacenum],~3);						\
-	DEBUG_HOOK_WRITE(spacenum, 4, address, data);										\
-	WATCH_WRITE(spacenum, 4, address, data); \
-																						\
-	/* handle banks inline */															\
-	address = (address - active_address_space[spacenum].writehandlers[entry].offset) & active_address_space[spacenum].writehandlers[entry].mask;\
-	if (entry < STATIC_RAM)																\
-		MEMWRITEEND(*(UINT32 *)&bank_ptr[entry][address] = data);						\
-																						\
-	/* fall back to the handler */														\
-	else																				\
-		MEMWRITEEND((*active_address_space[spacenum].writehandlers[entry].handler.write.handler32)(address >> 2, data, 0));\
-}																						\
+#define WRITEDWORD32(name, spacenum)                                                                                                             \
+	void name(offs_t address, UINT32 data)                                                                                                  \
+	{                                                                                                                                                                               \
+		UINT32 entry;                                                                                                                                           \
+		MEMWRITESTART();                                                                                                                                        \
+		PERFORM_LOOKUP(writelookup, active_address_space[spacenum], ~3);                                          \
+		DEBUG_HOOK_WRITE(spacenum, 4, address, data);                                                                           \
+		WATCH_WRITE(spacenum, 4, address, data); \
+                                                                                                                                                                                \
+		/* handle banks inline */                                                                                                                       \
+		address = (address - active_address_space[spacenum].writehandlers[entry].offset) & active_address_space[spacenum].writehandlers[entry].mask; \
+		if (entry < STATIC_RAM)                                                                                                                         \
+		MEMWRITEEND(*(UINT32*)&bank_ptr[entry][address] = data);                                               \
+                                                                                                                                                                                \
+		/* fall back to the handler */                                                                                                          \
+		else                                                                                                                                                            \
+		MEMWRITEEND((*active_address_space[spacenum].writehandlers[entry].handler.write.handler32)(address >> 2, data, 0)); \
+	}                                                                                                                                                                               \
 
-#define WRITEDWORD(name,spacenum,xormacro,handlertype,ignorebits,shiftbytes,masktype)	\
-void name(offs_t address, UINT32 data)													\
-{																						\
-	UINT32 entry;																		\
-	MEMWRITESTART();																	\
-	PERFORM_LOOKUP(writelookup,active_address_space[spacenum],~3);						\
-	DEBUG_HOOK_WRITE(spacenum, 4, address, data);										\
-	WATCH_WRITE(spacenum, 4, address, data); \
-																						\
-	/* handle banks inline */															\
-	address = (address - active_address_space[spacenum].writehandlers[entry].offset) & active_address_space[spacenum].writehandlers[entry].mask;\
-	if (entry < STATIC_RAM)																\
-		MEMWRITEEND(*(UINT32 *)&bank_ptr[entry][xormacro(address)] = data);				\
-																						\
-	/* fall back to the handler */														\
-	else																				\
-	{																					\
-		int shift = 8 * (shiftbytes);													\
-		MEMWRITEEND((*active_address_space[spacenum].writehandlers[entry].handler.write.handlertype)(address >> (ignorebits), (masktype)data << shift, ~((masktype)0xffffffff << shift)));\
-	}																					\
-}																						\
+#define WRITEDWORD(name, spacenum, xormacro, handlertype, ignorebits, shiftbytes, masktype)   \
+	void name(offs_t address, UINT32 data)                                                                                                  \
+	{                                                                                                                                                                               \
+		UINT32 entry;                                                                                                                                           \
+		MEMWRITESTART();                                                                                                                                        \
+		PERFORM_LOOKUP(writelookup, active_address_space[spacenum], ~3);                                          \
+		DEBUG_HOOK_WRITE(spacenum, 4, address, data);                                                                           \
+		WATCH_WRITE(spacenum, 4, address, data); \
+                                                                                                                                                                                \
+		/* handle banks inline */                                                                                                                       \
+		address = (address - active_address_space[spacenum].writehandlers[entry].offset) & active_address_space[spacenum].writehandlers[entry].mask; \
+		if (entry < STATIC_RAM)                                                                                                                         \
+		MEMWRITEEND(*(UINT32*)&bank_ptr[entry][xormacro(address)] = data);                             \
+                                                                                                                                                                                \
+		/* fall back to the handler */                                                                                                          \
+		else                                                                                                                                                            \
+		{                                                                                                                                                                       \
+			int shift = 8 * (shiftbytes);                                                                                                   \
+			MEMWRITEEND((*active_address_space[spacenum].writehandlers[entry].handler.write.handlertype)(address >> (ignorebits), (masktype)data << shift, ~((masktype)0xffffffff << shift))); \
+		}                                                                                                                                                                       \
+	}                                                                                                                                                                               \
 
-#define WRITEDWORD64BE(name,space)	WRITEDWORD(name,space,DWORD_XOR_BE,handler64,3,~address & 4,UINT64)
-#define WRITEDWORD64LE(name,space)	WRITEDWORD(name,space,DWORD_XOR_LE,handler64,3, address & 4,UINT64)
-
+#define WRITEDWORD64BE(name, space) WRITEDWORD(name, space, DWORD_XOR_BE, handler64, 3, ~address & 4, UINT64)
+#define WRITEDWORD64LE(name, space) WRITEDWORD(name, space, DWORD_XOR_LE, handler64, 3, address & 4, UINT64)
 
 /*
  * WRITEQWORD - qword-sized write handler
  * (64-bit aligned only!)
  */
 
-#define WRITEQWORD64(name,spacenum)														\
-void name(offs_t address, UINT64 data)													\
-{																						\
-	UINT32 entry;																		\
-	MEMWRITESTART();																	\
-	PERFORM_LOOKUP(writelookup,active_address_space[spacenum],~7);						\
-	DEBUG_HOOK_WRITE(spacenum, 8, address, data);										\
-	WATCH_WRITE(spacenum, 8, address, data); \
-																						\
-	/* handle banks inline */															\
-	address = (address - active_address_space[spacenum].writehandlers[entry].offset) & active_address_space[spacenum].writehandlers[entry].mask;\
-	if (entry < STATIC_RAM)																\
-		MEMWRITEEND(*(UINT64 *)&bank_ptr[entry][address] = data);						\
-																						\
-	/* fall back to the handler */														\
-	else																				\
-		MEMWRITEEND((*active_address_space[spacenum].writehandlers[entry].handler.write.handler64)(address >> 3, data, 0));\
-}																						\
+#define WRITEQWORD64(name, spacenum)                                                                                                             \
+	void name(offs_t address, UINT64 data)                                                                                                  \
+	{                                                                                                                                                                               \
+		UINT32 entry;                                                                                                                                           \
+		MEMWRITESTART();                                                                                                                                        \
+		PERFORM_LOOKUP(writelookup, active_address_space[spacenum], ~7);                                          \
+		DEBUG_HOOK_WRITE(spacenum, 8, address, data);                                                                           \
+		WATCH_WRITE(spacenum, 8, address, data); \
+                                                                                                                                                                                \
+		/* handle banks inline */                                                                                                                       \
+		address = (address - active_address_space[spacenum].writehandlers[entry].offset) & active_address_space[spacenum].writehandlers[entry].mask; \
+		if (entry < STATIC_RAM)                                                                                                                         \
+		MEMWRITEEND(*(UINT64*)&bank_ptr[entry][address] = data);                                               \
+                                                                                                                                                                                \
+		/* fall back to the handler */                                                                                                          \
+		else                                                                                                                                                            \
+		MEMWRITEEND((*active_address_space[spacenum].writehandlers[entry].handler.write.handler64)(address >> 3, data, 0)); \
+	}                                                                                                                                                                               \
 
 
-     READBYTE8(program_read_byte_8,      ADDRESS_SPACE_PROGRAM)
-    WRITEBYTE8(program_write_byte_8,     ADDRESS_SPACE_PROGRAM)
+READBYTE8(program_read_byte_8, ADDRESS_SPACE_PROGRAM)
+WRITEBYTE8(program_write_byte_8, ADDRESS_SPACE_PROGRAM)
 
-  READBYTE16BE(program_read_byte_16be,   ADDRESS_SPACE_PROGRAM)
-    READWORD16(program_read_word_16be,   ADDRESS_SPACE_PROGRAM)
- WRITEBYTE16BE(program_write_byte_16be,  ADDRESS_SPACE_PROGRAM)
-   WRITEWORD16(program_write_word_16be,  ADDRESS_SPACE_PROGRAM)
+READBYTE16BE(program_read_byte_16be, ADDRESS_SPACE_PROGRAM)
+READWORD16(program_read_word_16be, ADDRESS_SPACE_PROGRAM)
+WRITEBYTE16BE(program_write_byte_16be, ADDRESS_SPACE_PROGRAM)
+WRITEWORD16(program_write_word_16be, ADDRESS_SPACE_PROGRAM)
 
-  READBYTE16LE(program_read_byte_16le,   ADDRESS_SPACE_PROGRAM)
-    READWORD16(program_read_word_16le,   ADDRESS_SPACE_PROGRAM)
- WRITEBYTE16LE(program_write_byte_16le,  ADDRESS_SPACE_PROGRAM)
-   WRITEWORD16(program_write_word_16le,  ADDRESS_SPACE_PROGRAM)
+READBYTE16LE(program_read_byte_16le, ADDRESS_SPACE_PROGRAM)
+READWORD16(program_read_word_16le, ADDRESS_SPACE_PROGRAM)
+WRITEBYTE16LE(program_write_byte_16le, ADDRESS_SPACE_PROGRAM)
+WRITEWORD16(program_write_word_16le, ADDRESS_SPACE_PROGRAM)
 
-  READBYTE32BE(program_read_byte_32be,   ADDRESS_SPACE_PROGRAM)
-  READWORD32BE(program_read_word_32be,   ADDRESS_SPACE_PROGRAM)
-   READDWORD32(program_read_dword_32be,  ADDRESS_SPACE_PROGRAM)
- WRITEBYTE32BE(program_write_byte_32be,  ADDRESS_SPACE_PROGRAM)
- WRITEWORD32BE(program_write_word_32be,  ADDRESS_SPACE_PROGRAM)
-  WRITEDWORD32(program_write_dword_32be, ADDRESS_SPACE_PROGRAM)
+READBYTE32BE(program_read_byte_32be, ADDRESS_SPACE_PROGRAM)
+READWORD32BE(program_read_word_32be, ADDRESS_SPACE_PROGRAM)
+READDWORD32(program_read_dword_32be, ADDRESS_SPACE_PROGRAM)
+WRITEBYTE32BE(program_write_byte_32be, ADDRESS_SPACE_PROGRAM)
+WRITEWORD32BE(program_write_word_32be, ADDRESS_SPACE_PROGRAM)
+WRITEDWORD32(program_write_dword_32be, ADDRESS_SPACE_PROGRAM)
 
-  READBYTE32LE(program_read_byte_32le,   ADDRESS_SPACE_PROGRAM)
-  READWORD32LE(program_read_word_32le,   ADDRESS_SPACE_PROGRAM)
-   READDWORD32(program_read_dword_32le,  ADDRESS_SPACE_PROGRAM)
- WRITEBYTE32LE(program_write_byte_32le,  ADDRESS_SPACE_PROGRAM)
- WRITEWORD32LE(program_write_word_32le,  ADDRESS_SPACE_PROGRAM)
-  WRITEDWORD32(program_write_dword_32le, ADDRESS_SPACE_PROGRAM)
+READBYTE32LE(program_read_byte_32le, ADDRESS_SPACE_PROGRAM)
+READWORD32LE(program_read_word_32le, ADDRESS_SPACE_PROGRAM)
+READDWORD32(program_read_dword_32le, ADDRESS_SPACE_PROGRAM)
+WRITEBYTE32LE(program_write_byte_32le, ADDRESS_SPACE_PROGRAM)
+WRITEWORD32LE(program_write_word_32le, ADDRESS_SPACE_PROGRAM)
+WRITEDWORD32(program_write_dword_32le, ADDRESS_SPACE_PROGRAM)
 
-  READBYTE64BE(program_read_byte_64be,   ADDRESS_SPACE_PROGRAM)
-  READWORD64BE(program_read_word_64be,   ADDRESS_SPACE_PROGRAM)
- READDWORD64BE(program_read_dword_64be,  ADDRESS_SPACE_PROGRAM)
-   READQWORD64(program_read_qword_64be,  ADDRESS_SPACE_PROGRAM)
- WRITEBYTE64BE(program_write_byte_64be,  ADDRESS_SPACE_PROGRAM)
- WRITEWORD64BE(program_write_word_64be,  ADDRESS_SPACE_PROGRAM)
+READBYTE64BE(program_read_byte_64be, ADDRESS_SPACE_PROGRAM)
+READWORD64BE(program_read_word_64be, ADDRESS_SPACE_PROGRAM)
+READDWORD64BE(program_read_dword_64be, ADDRESS_SPACE_PROGRAM)
+READQWORD64(program_read_qword_64be, ADDRESS_SPACE_PROGRAM)
+WRITEBYTE64BE(program_write_byte_64be, ADDRESS_SPACE_PROGRAM)
+WRITEWORD64BE(program_write_word_64be, ADDRESS_SPACE_PROGRAM)
 WRITEDWORD64BE(program_write_dword_64be, ADDRESS_SPACE_PROGRAM)
-  WRITEQWORD64(program_write_qword_64be, ADDRESS_SPACE_PROGRAM)
+WRITEQWORD64(program_write_qword_64be, ADDRESS_SPACE_PROGRAM)
 
-  READBYTE64LE(program_read_byte_64le,   ADDRESS_SPACE_PROGRAM)
-  READWORD64LE(program_read_word_64le,   ADDRESS_SPACE_PROGRAM)
- READDWORD64LE(program_read_dword_64le,  ADDRESS_SPACE_PROGRAM)
-   READQWORD64(program_read_qword_64le,  ADDRESS_SPACE_PROGRAM)
- WRITEBYTE64LE(program_write_byte_64le,  ADDRESS_SPACE_PROGRAM)
- WRITEWORD64LE(program_write_word_64le,  ADDRESS_SPACE_PROGRAM)
+READBYTE64LE(program_read_byte_64le, ADDRESS_SPACE_PROGRAM)
+READWORD64LE(program_read_word_64le, ADDRESS_SPACE_PROGRAM)
+READDWORD64LE(program_read_dword_64le, ADDRESS_SPACE_PROGRAM)
+READQWORD64(program_read_qword_64le, ADDRESS_SPACE_PROGRAM)
+WRITEBYTE64LE(program_write_byte_64le, ADDRESS_SPACE_PROGRAM)
+WRITEWORD64LE(program_write_word_64le, ADDRESS_SPACE_PROGRAM)
 WRITEDWORD64LE(program_write_dword_64le, ADDRESS_SPACE_PROGRAM)
-  WRITEQWORD64(program_write_qword_64le, ADDRESS_SPACE_PROGRAM)
+WRITEQWORD64(program_write_qword_64le, ADDRESS_SPACE_PROGRAM)
 
+READBYTE8(data_read_byte_8, ADDRESS_SPACE_DATA)
+WRITEBYTE8(data_write_byte_8, ADDRESS_SPACE_DATA)
 
-     READBYTE8(data_read_byte_8,      ADDRESS_SPACE_DATA)
-    WRITEBYTE8(data_write_byte_8,     ADDRESS_SPACE_DATA)
+READBYTE16BE(data_read_byte_16be, ADDRESS_SPACE_DATA)
+READWORD16(data_read_word_16be, ADDRESS_SPACE_DATA)
+WRITEBYTE16BE(data_write_byte_16be, ADDRESS_SPACE_DATA)
+WRITEWORD16(data_write_word_16be, ADDRESS_SPACE_DATA)
 
-  READBYTE16BE(data_read_byte_16be,   ADDRESS_SPACE_DATA)
-    READWORD16(data_read_word_16be,   ADDRESS_SPACE_DATA)
- WRITEBYTE16BE(data_write_byte_16be,  ADDRESS_SPACE_DATA)
-   WRITEWORD16(data_write_word_16be,  ADDRESS_SPACE_DATA)
+READBYTE16LE(data_read_byte_16le, ADDRESS_SPACE_DATA)
+READWORD16(data_read_word_16le, ADDRESS_SPACE_DATA)
+WRITEBYTE16LE(data_write_byte_16le, ADDRESS_SPACE_DATA)
+WRITEWORD16(data_write_word_16le, ADDRESS_SPACE_DATA)
 
-  READBYTE16LE(data_read_byte_16le,   ADDRESS_SPACE_DATA)
-    READWORD16(data_read_word_16le,   ADDRESS_SPACE_DATA)
- WRITEBYTE16LE(data_write_byte_16le,  ADDRESS_SPACE_DATA)
-   WRITEWORD16(data_write_word_16le,  ADDRESS_SPACE_DATA)
+READBYTE32BE(data_read_byte_32be, ADDRESS_SPACE_DATA)
+READWORD32BE(data_read_word_32be, ADDRESS_SPACE_DATA)
+READDWORD32(data_read_dword_32be, ADDRESS_SPACE_DATA)
+WRITEBYTE32BE(data_write_byte_32be, ADDRESS_SPACE_DATA)
+WRITEWORD32BE(data_write_word_32be, ADDRESS_SPACE_DATA)
+WRITEDWORD32(data_write_dword_32be, ADDRESS_SPACE_DATA)
 
-  READBYTE32BE(data_read_byte_32be,   ADDRESS_SPACE_DATA)
-  READWORD32BE(data_read_word_32be,   ADDRESS_SPACE_DATA)
-   READDWORD32(data_read_dword_32be,  ADDRESS_SPACE_DATA)
- WRITEBYTE32BE(data_write_byte_32be,  ADDRESS_SPACE_DATA)
- WRITEWORD32BE(data_write_word_32be,  ADDRESS_SPACE_DATA)
-  WRITEDWORD32(data_write_dword_32be, ADDRESS_SPACE_DATA)
+READBYTE32LE(data_read_byte_32le, ADDRESS_SPACE_DATA)
+READWORD32LE(data_read_word_32le, ADDRESS_SPACE_DATA)
+READDWORD32(data_read_dword_32le, ADDRESS_SPACE_DATA)
+WRITEBYTE32LE(data_write_byte_32le, ADDRESS_SPACE_DATA)
+WRITEWORD32LE(data_write_word_32le, ADDRESS_SPACE_DATA)
+WRITEDWORD32(data_write_dword_32le, ADDRESS_SPACE_DATA)
 
-  READBYTE32LE(data_read_byte_32le,   ADDRESS_SPACE_DATA)
-  READWORD32LE(data_read_word_32le,   ADDRESS_SPACE_DATA)
-   READDWORD32(data_read_dword_32le,  ADDRESS_SPACE_DATA)
- WRITEBYTE32LE(data_write_byte_32le,  ADDRESS_SPACE_DATA)
- WRITEWORD32LE(data_write_word_32le,  ADDRESS_SPACE_DATA)
-  WRITEDWORD32(data_write_dword_32le, ADDRESS_SPACE_DATA)
-
-  READBYTE64BE(data_read_byte_64be,   ADDRESS_SPACE_DATA)
-  READWORD64BE(data_read_word_64be,   ADDRESS_SPACE_DATA)
- READDWORD64BE(data_read_dword_64be,  ADDRESS_SPACE_DATA)
-   READQWORD64(data_read_qword_64be,  ADDRESS_SPACE_DATA)
- WRITEBYTE64BE(data_write_byte_64be,  ADDRESS_SPACE_DATA)
- WRITEWORD64BE(data_write_word_64be,  ADDRESS_SPACE_DATA)
+READBYTE64BE(data_read_byte_64be, ADDRESS_SPACE_DATA)
+READWORD64BE(data_read_word_64be, ADDRESS_SPACE_DATA)
+READDWORD64BE(data_read_dword_64be, ADDRESS_SPACE_DATA)
+READQWORD64(data_read_qword_64be, ADDRESS_SPACE_DATA)
+WRITEBYTE64BE(data_write_byte_64be, ADDRESS_SPACE_DATA)
+WRITEWORD64BE(data_write_word_64be, ADDRESS_SPACE_DATA)
 WRITEDWORD64BE(data_write_dword_64be, ADDRESS_SPACE_DATA)
-  WRITEQWORD64(data_write_qword_64be, ADDRESS_SPACE_DATA)
+WRITEQWORD64(data_write_qword_64be, ADDRESS_SPACE_DATA)
 
-  READBYTE64LE(data_read_byte_64le,   ADDRESS_SPACE_DATA)
-  READWORD64LE(data_read_word_64le,   ADDRESS_SPACE_DATA)
- READDWORD64LE(data_read_dword_64le,  ADDRESS_SPACE_DATA)
-   READQWORD64(data_read_qword_64le,  ADDRESS_SPACE_DATA)
- WRITEBYTE64LE(data_write_byte_64le,  ADDRESS_SPACE_DATA)
- WRITEWORD64LE(data_write_word_64le,  ADDRESS_SPACE_DATA)
+READBYTE64LE(data_read_byte_64le, ADDRESS_SPACE_DATA)
+READWORD64LE(data_read_word_64le, ADDRESS_SPACE_DATA)
+READDWORD64LE(data_read_dword_64le, ADDRESS_SPACE_DATA)
+READQWORD64(data_read_qword_64le, ADDRESS_SPACE_DATA)
+WRITEBYTE64LE(data_write_byte_64le, ADDRESS_SPACE_DATA)
+WRITEWORD64LE(data_write_word_64le, ADDRESS_SPACE_DATA)
 WRITEDWORD64LE(data_write_dword_64le, ADDRESS_SPACE_DATA)
-  WRITEQWORD64(data_write_qword_64le, ADDRESS_SPACE_DATA)
+WRITEQWORD64(data_write_qword_64le, ADDRESS_SPACE_DATA)
 
+READBYTE8(io_read_byte_8, ADDRESS_SPACE_IO)
+WRITEBYTE8(io_write_byte_8, ADDRESS_SPACE_IO)
 
-     READBYTE8(io_read_byte_8,      ADDRESS_SPACE_IO)
-    WRITEBYTE8(io_write_byte_8,     ADDRESS_SPACE_IO)
+READBYTE16BE(io_read_byte_16be, ADDRESS_SPACE_IO)
+READWORD16(io_read_word_16be, ADDRESS_SPACE_IO)
+WRITEBYTE16BE(io_write_byte_16be, ADDRESS_SPACE_IO)
+WRITEWORD16(io_write_word_16be, ADDRESS_SPACE_IO)
 
-  READBYTE16BE(io_read_byte_16be,   ADDRESS_SPACE_IO)
-    READWORD16(io_read_word_16be,   ADDRESS_SPACE_IO)
- WRITEBYTE16BE(io_write_byte_16be,  ADDRESS_SPACE_IO)
-   WRITEWORD16(io_write_word_16be,  ADDRESS_SPACE_IO)
+READBYTE16LE(io_read_byte_16le, ADDRESS_SPACE_IO)
+READWORD16(io_read_word_16le, ADDRESS_SPACE_IO)
+WRITEBYTE16LE(io_write_byte_16le, ADDRESS_SPACE_IO)
+WRITEWORD16(io_write_word_16le, ADDRESS_SPACE_IO)
 
-  READBYTE16LE(io_read_byte_16le,   ADDRESS_SPACE_IO)
-    READWORD16(io_read_word_16le,   ADDRESS_SPACE_IO)
- WRITEBYTE16LE(io_write_byte_16le,  ADDRESS_SPACE_IO)
-   WRITEWORD16(io_write_word_16le,  ADDRESS_SPACE_IO)
+READBYTE32BE(io_read_byte_32be, ADDRESS_SPACE_IO)
+READWORD32BE(io_read_word_32be, ADDRESS_SPACE_IO)
+READDWORD32(io_read_dword_32be, ADDRESS_SPACE_IO)
+WRITEBYTE32BE(io_write_byte_32be, ADDRESS_SPACE_IO)
+WRITEWORD32BE(io_write_word_32be, ADDRESS_SPACE_IO)
+WRITEDWORD32(io_write_dword_32be, ADDRESS_SPACE_IO)
 
-  READBYTE32BE(io_read_byte_32be,   ADDRESS_SPACE_IO)
-  READWORD32BE(io_read_word_32be,   ADDRESS_SPACE_IO)
-   READDWORD32(io_read_dword_32be,  ADDRESS_SPACE_IO)
- WRITEBYTE32BE(io_write_byte_32be,  ADDRESS_SPACE_IO)
- WRITEWORD32BE(io_write_word_32be,  ADDRESS_SPACE_IO)
-  WRITEDWORD32(io_write_dword_32be, ADDRESS_SPACE_IO)
+READBYTE32LE(io_read_byte_32le, ADDRESS_SPACE_IO)
+READWORD32LE(io_read_word_32le, ADDRESS_SPACE_IO)
+READDWORD32(io_read_dword_32le, ADDRESS_SPACE_IO)
+WRITEBYTE32LE(io_write_byte_32le, ADDRESS_SPACE_IO)
+WRITEWORD32LE(io_write_word_32le, ADDRESS_SPACE_IO)
+WRITEDWORD32(io_write_dword_32le, ADDRESS_SPACE_IO)
 
-  READBYTE32LE(io_read_byte_32le,   ADDRESS_SPACE_IO)
-  READWORD32LE(io_read_word_32le,   ADDRESS_SPACE_IO)
-   READDWORD32(io_read_dword_32le,  ADDRESS_SPACE_IO)
- WRITEBYTE32LE(io_write_byte_32le,  ADDRESS_SPACE_IO)
- WRITEWORD32LE(io_write_word_32le,  ADDRESS_SPACE_IO)
-  WRITEDWORD32(io_write_dword_32le, ADDRESS_SPACE_IO)
-
-  READBYTE64BE(io_read_byte_64be,   ADDRESS_SPACE_IO)
-  READWORD64BE(io_read_word_64be,   ADDRESS_SPACE_IO)
- READDWORD64BE(io_read_dword_64be,  ADDRESS_SPACE_IO)
-   READQWORD64(io_read_qword_64be,  ADDRESS_SPACE_IO)
- WRITEBYTE64BE(io_write_byte_64be,  ADDRESS_SPACE_IO)
- WRITEWORD64BE(io_write_word_64be,  ADDRESS_SPACE_IO)
+READBYTE64BE(io_read_byte_64be, ADDRESS_SPACE_IO)
+READWORD64BE(io_read_word_64be, ADDRESS_SPACE_IO)
+READDWORD64BE(io_read_dword_64be, ADDRESS_SPACE_IO)
+READQWORD64(io_read_qword_64be, ADDRESS_SPACE_IO)
+WRITEBYTE64BE(io_write_byte_64be, ADDRESS_SPACE_IO)
+WRITEWORD64BE(io_write_word_64be, ADDRESS_SPACE_IO)
 WRITEDWORD64BE(io_write_dword_64be, ADDRESS_SPACE_IO)
-  WRITEQWORD64(io_write_qword_64be, ADDRESS_SPACE_IO)
+WRITEQWORD64(io_write_qword_64be, ADDRESS_SPACE_IO)
 
-  READBYTE64LE(io_read_byte_64le,   ADDRESS_SPACE_IO)
-  READWORD64LE(io_read_word_64le,   ADDRESS_SPACE_IO)
- READDWORD64LE(io_read_dword_64le,  ADDRESS_SPACE_IO)
-   READQWORD64(io_read_qword_64le,  ADDRESS_SPACE_IO)
- WRITEBYTE64LE(io_write_byte_64le,  ADDRESS_SPACE_IO)
- WRITEWORD64LE(io_write_word_64le,  ADDRESS_SPACE_IO)
+READBYTE64LE(io_read_byte_64le, ADDRESS_SPACE_IO)
+READWORD64LE(io_read_word_64le, ADDRESS_SPACE_IO)
+READDWORD64LE(io_read_dword_64le, ADDRESS_SPACE_IO)
+READQWORD64(io_read_qword_64le, ADDRESS_SPACE_IO)
+WRITEBYTE64LE(io_write_byte_64le, ADDRESS_SPACE_IO)
+WRITEWORD64LE(io_write_word_64le, ADDRESS_SPACE_IO)
 WRITEDWORD64LE(io_write_dword_64le, ADDRESS_SPACE_IO)
-  WRITEQWORD64(io_write_qword_64le, ADDRESS_SPACE_IO)
-
+WRITEQWORD64(io_write_qword_64le, ADDRESS_SPACE_IO)
 
 UINT8 cpu_readop_safe(offs_t offset)
 {
@@ -2851,184 +2671,224 @@ UINT64 cpu_readop_arg64_safe(offs_t offset)
 	return cpu_readop_arg64_unsafe(offset);
 }
 
-
-static READ8_HANDLER( mrh8_unmap_program )
+static READ8_HANDLER(mrh8_unmap_program)
 {
 	if (log_unmap[ADDRESS_SPACE_PROGRAM] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped program memory byte read from %08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM], offset));
 	return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM].unmap;
 }
-static READ16_HANDLER( mrh16_unmap_program )
+static READ16_HANDLER(mrh16_unmap_program)
 {
-	if (log_unmap[ADDRESS_SPACE_PROGRAM] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped program memory word read from %08X & %04X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM], offset*2), mem_mask ^ 0xffff);
+	if (log_unmap[ADDRESS_SPACE_PROGRAM] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped program memory word read from %08X & %04X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM], offset * 2), mem_mask ^ 0xffff);
 	return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM].unmap;
 }
-static READ32_HANDLER( mrh32_unmap_program )
+static READ32_HANDLER(mrh32_unmap_program)
 {
-	if (log_unmap[ADDRESS_SPACE_PROGRAM] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped program memory dword read from %08X & %08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM], offset*4), mem_mask ^ 0xffffffff);
+	if (log_unmap[ADDRESS_SPACE_PROGRAM] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped program memory dword read from %08X & %08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM], offset * 4), mem_mask ^ 0xffffffff);
 	return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM].unmap;
 }
-static READ64_HANDLER( mrh64_unmap_program )
+static READ64_HANDLER(mrh64_unmap_program)
 {
-	if (log_unmap[ADDRESS_SPACE_PROGRAM] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped program memory qword read from %08X & %08X%08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM], offset*8), (int)(mem_mask >> 32) ^ 0xffffffff, (int)(mem_mask & 0xffffffff) ^ 0xffffffff);
+	if (log_unmap[ADDRESS_SPACE_PROGRAM] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped program memory qword read from %08X & %08X%08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM], offset * 8), (int)(mem_mask >> 32) ^ 0xffffffff, (int)(mem_mask & 0xffffffff) ^ 0xffffffff);
 	return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM].unmap;
 }
 
-static WRITE8_HANDLER( mwh8_unmap_program )
+static WRITE8_HANDLER(mwh8_unmap_program)
 {
 	if (log_unmap[ADDRESS_SPACE_PROGRAM] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped program memory byte write to %08X = %02X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM], offset), data);
 }
-static WRITE16_HANDLER( mwh16_unmap_program )
+static WRITE16_HANDLER(mwh16_unmap_program)
 {
-	if (log_unmap[ADDRESS_SPACE_PROGRAM] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped program memory word write to %08X = %04X & %04X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM], offset*2), data, mem_mask ^ 0xffff);
+	if (log_unmap[ADDRESS_SPACE_PROGRAM] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped program memory word write to %08X = %04X & %04X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM], offset * 2), data, mem_mask ^ 0xffff);
 }
-static WRITE32_HANDLER( mwh32_unmap_program )
+static WRITE32_HANDLER(mwh32_unmap_program)
 {
-	if (log_unmap[ADDRESS_SPACE_PROGRAM] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped program memory dword write to %08X = %08X & %08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM], offset*4), data, mem_mask ^ 0xffffffff);
+	if (log_unmap[ADDRESS_SPACE_PROGRAM] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped program memory dword write to %08X = %08X & %08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM], offset * 4), data, mem_mask ^ 0xffffffff);
 }
-static WRITE64_HANDLER( mwh64_unmap_program )
+static WRITE64_HANDLER(mwh64_unmap_program)
 {
-	if (log_unmap[ADDRESS_SPACE_PROGRAM] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped program memory qword write to %08X = %08X%08X & %08X%08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM], offset*8), (int)(data >> 32), (int)(data & 0xffffffff), (int)(mem_mask >> 32) ^ 0xffffffff, (int)(mem_mask & 0xffffffff) ^ 0xffffffff);
+	if (log_unmap[ADDRESS_SPACE_PROGRAM] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped program memory qword write to %08X = %08X%08X & %08X%08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM], offset * 8), (int)(data >> 32), (int)(data & 0xffffffff), (int)(mem_mask >> 32) ^ 0xffffffff, (int)(mem_mask & 0xffffffff) ^ 0xffffffff);
 }
 
-static READ8_HANDLER( mrh8_unmap_data )
+static READ8_HANDLER(mrh8_unmap_data)
 {
 	if (log_unmap[ADDRESS_SPACE_DATA] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped data memory byte read from %08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_DATA], offset));
 	return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_DATA].unmap;
 }
-static READ16_HANDLER( mrh16_unmap_data )
+static READ16_HANDLER(mrh16_unmap_data)
 {
-	if (log_unmap[ADDRESS_SPACE_DATA] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped data memory word read from %08X & %04X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_DATA], offset*2), mem_mask ^ 0xffff);
+	if (log_unmap[ADDRESS_SPACE_DATA] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped data memory word read from %08X & %04X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_DATA], offset * 2), mem_mask ^ 0xffff);
 	return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_DATA].unmap;
 }
-static READ32_HANDLER( mrh32_unmap_data )
+static READ32_HANDLER(mrh32_unmap_data)
 {
-	if (log_unmap[ADDRESS_SPACE_DATA] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped data memory dword read from %08X & %08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_DATA], offset*4), mem_mask ^ 0xffffffff);
+	if (log_unmap[ADDRESS_SPACE_DATA] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped data memory dword read from %08X & %08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_DATA], offset * 4), mem_mask ^ 0xffffffff);
 	return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_DATA].unmap;
 }
-static READ64_HANDLER( mrh64_unmap_data )
+static READ64_HANDLER(mrh64_unmap_data)
 {
-	if (log_unmap[ADDRESS_SPACE_DATA] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped data memory qword read from %08X & %08X%08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_DATA], offset*8), (int)(mem_mask >> 32) ^ 0xffffffff, (int)(mem_mask & 0xffffffff) ^ 0xffffffff);
+	if (log_unmap[ADDRESS_SPACE_DATA] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped data memory qword read from %08X & %08X%08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_DATA], offset * 8), (int)(mem_mask >> 32) ^ 0xffffffff, (int)(mem_mask & 0xffffffff) ^ 0xffffffff);
 	return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_DATA].unmap;
 }
 
-static WRITE8_HANDLER( mwh8_unmap_data )
+static WRITE8_HANDLER(mwh8_unmap_data)
 {
 	if (log_unmap[ADDRESS_SPACE_DATA] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped data memory byte write to %08X = %02X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_DATA], offset), data);
 }
-static WRITE16_HANDLER( mwh16_unmap_data )
+static WRITE16_HANDLER(mwh16_unmap_data)
 {
-	if (log_unmap[ADDRESS_SPACE_DATA] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped data memory word write to %08X = %04X & %04X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_DATA], offset*2), data, mem_mask ^ 0xffff);
+	if (log_unmap[ADDRESS_SPACE_DATA] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped data memory word write to %08X = %04X & %04X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_DATA], offset * 2), data, mem_mask ^ 0xffff);
 }
-static WRITE32_HANDLER( mwh32_unmap_data )
+static WRITE32_HANDLER(mwh32_unmap_data)
 {
-	if (log_unmap[ADDRESS_SPACE_DATA] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped data memory dword write to %08X = %08X & %08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_DATA], offset*4), data, mem_mask ^ 0xffffffff);
+	if (log_unmap[ADDRESS_SPACE_DATA] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped data memory dword write to %08X = %08X & %08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_DATA], offset * 4), data, mem_mask ^ 0xffffffff);
 }
-static WRITE64_HANDLER( mwh64_unmap_data )
+static WRITE64_HANDLER(mwh64_unmap_data)
 {
-	if (log_unmap[ADDRESS_SPACE_DATA] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped data memory qword write to %08X = %08X%08X & %08X%08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_DATA], offset*8), (int)(data >> 32), (int)(data & 0xffffffff), (int)(mem_mask >> 32) ^ 0xffffffff, (int)(mem_mask & 0xffffffff) ^ 0xffffffff);
+	if (log_unmap[ADDRESS_SPACE_DATA] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped data memory qword write to %08X = %08X%08X & %08X%08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_DATA], offset * 8), (int)(data >> 32), (int)(data & 0xffffffff), (int)(mem_mask >> 32) ^ 0xffffffff, (int)(mem_mask & 0xffffffff) ^ 0xffffffff);
 }
 
-static READ8_HANDLER( mrh8_unmap_io )
+static READ8_HANDLER(mrh8_unmap_io)
 {
 	if (log_unmap[ADDRESS_SPACE_IO] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped I/O byte read from %08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_IO], offset));
 	return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_IO].unmap;
 }
-static READ16_HANDLER( mrh16_unmap_io )
+static READ16_HANDLER(mrh16_unmap_io)
 {
-	if (log_unmap[ADDRESS_SPACE_IO] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped I/O word read from %08X & %04X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_IO], offset*2), mem_mask ^ 0xffff);
+	if (log_unmap[ADDRESS_SPACE_IO] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped I/O word read from %08X & %04X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_IO], offset * 2), mem_mask ^ 0xffff);
 	return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_IO].unmap;
 }
-static READ32_HANDLER( mrh32_unmap_io )
+static READ32_HANDLER(mrh32_unmap_io)
 {
-	if (log_unmap[ADDRESS_SPACE_IO] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped I/O dword read from %08X & %08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_IO], offset*4), mem_mask ^ 0xffffffff);
+	if (log_unmap[ADDRESS_SPACE_IO] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped I/O dword read from %08X & %08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_IO], offset * 4), mem_mask ^ 0xffffffff);
 	return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_IO].unmap;
 }
-static READ64_HANDLER( mrh64_unmap_io )
+static READ64_HANDLER(mrh64_unmap_io)
 {
-	if (log_unmap[ADDRESS_SPACE_IO] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped I/O qword read from %08X & %08X%08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_IO], offset*8), (int)(mem_mask >> 32) ^ 0xffffffff, (int)(mem_mask & 0xffffffff) ^ 0xffffffff);
+	if (log_unmap[ADDRESS_SPACE_IO] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped I/O qword read from %08X & %08X%08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_IO], offset * 8), (int)(mem_mask >> 32) ^ 0xffffffff, (int)(mem_mask & 0xffffffff) ^ 0xffffffff);
 	return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_IO].unmap;
 }
 
-static WRITE8_HANDLER( mwh8_unmap_io )
+static WRITE8_HANDLER(mwh8_unmap_io)
 {
 	if (log_unmap[ADDRESS_SPACE_IO] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped I/O byte write to %08X = %02X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_IO], offset), data);
 }
-static WRITE16_HANDLER( mwh16_unmap_io )
+static WRITE16_HANDLER(mwh16_unmap_io)
 {
-	if (log_unmap[ADDRESS_SPACE_IO] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped I/O word write to %08X = %04X & %04X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_IO], offset*2), data, mem_mask ^ 0xffff);
+	if (log_unmap[ADDRESS_SPACE_IO] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped I/O word write to %08X = %04X & %04X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_IO], offset * 2), data, mem_mask ^ 0xffff);
 }
-static WRITE32_HANDLER( mwh32_unmap_io )
+static WRITE32_HANDLER(mwh32_unmap_io)
 {
-	if (log_unmap[ADDRESS_SPACE_IO] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped I/O dword write to %08X = %08X & %08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_IO], offset*4), data, mem_mask ^ 0xffffffff);
+	if (log_unmap[ADDRESS_SPACE_IO] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped I/O dword write to %08X = %08X & %08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_IO], offset * 4), data, mem_mask ^ 0xffffffff);
 }
-static WRITE64_HANDLER( mwh64_unmap_io )
+static WRITE64_HANDLER(mwh64_unmap_io)
 {
-	if (log_unmap[ADDRESS_SPACE_IO] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped I/O qword write to %08X = %08X%08X & %08X%08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_IO], offset*8), (int)(data >> 32), (int)(data & 0xffffffff), (int)(mem_mask >> 32) ^ 0xffffffff, (int)(mem_mask & 0xffffffff) ^ 0xffffffff);
+	if (log_unmap[ADDRESS_SPACE_IO] && !debugger_access) logerror("cpu #%d (PC=%08X): unmapped I/O qword write to %08X = %08X%08X & %08X%08X\n", cpu_getactivecpu(), activecpu_get_pc(), INV_SPACE_SHIFT(&cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_IO], offset * 8), (int)(data >> 32), (int)(data & 0xffffffff), (int)(mem_mask >> 32) ^ 0xffffffff, (int)(mem_mask & 0xffffffff) ^ 0xffffffff);
 }
 
+static READ8_HANDLER(mrh8_nop_program)
+{
+	return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM].unmap;
+}
+static READ16_HANDLER(mrh16_nop_program)
+{
+	return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM].unmap;
+}
+static READ32_HANDLER(mrh32_nop_program)
+{
+	return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM].unmap;
+}
+static READ64_HANDLER(mrh64_nop_program)
+{
+	return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM].unmap;
+}
 
-static READ8_HANDLER( mrh8_nop_program )   { return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM].unmap; }
-static READ16_HANDLER( mrh16_nop_program ) { return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM].unmap; }
-static READ32_HANDLER( mrh32_nop_program ) { return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM].unmap; }
-static READ64_HANDLER( mrh64_nop_program ) { return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM].unmap; }
+static READ8_HANDLER(mrh8_nop_data)
+{
+	return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_DATA].unmap;
+}
+static READ16_HANDLER(mrh16_nop_data)
+{
+	return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_DATA].unmap;
+}
+static READ32_HANDLER(mrh32_nop_data)
+{
+	return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_DATA].unmap;
+}
+static READ64_HANDLER(mrh64_nop_data)
+{
+	return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_DATA].unmap;
+}
 
-static READ8_HANDLER( mrh8_nop_data )      { return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_DATA].unmap; }
-static READ16_HANDLER( mrh16_nop_data )    { return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_DATA].unmap; }
-static READ32_HANDLER( mrh32_nop_data )    { return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_DATA].unmap; }
-static READ64_HANDLER( mrh64_nop_data )    { return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_DATA].unmap; }
+static READ8_HANDLER(mrh8_nop_io)
+{
+	return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_IO].unmap;
+}
+static READ16_HANDLER(mrh16_nop_io)
+{
+	return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_IO].unmap;
+}
+static READ32_HANDLER(mrh32_nop_io)
+{
+	return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_IO].unmap;
+}
+static READ64_HANDLER(mrh64_nop_io)
+{
+	return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_IO].unmap;
+}
 
-static READ8_HANDLER( mrh8_nop_io )        { return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_IO].unmap; }
-static READ16_HANDLER( mrh16_nop_io )      { return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_IO].unmap; }
-static READ32_HANDLER( mrh32_nop_io )      { return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_IO].unmap; }
-static READ64_HANDLER( mrh64_nop_io )      { return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_IO].unmap; }
-
-static WRITE8_HANDLER( mwh8_nop )          {  }
-static WRITE16_HANDLER( mwh16_nop )        {  }
-static WRITE32_HANDLER( mwh32_nop )        {  }
-static WRITE64_HANDLER( mwh64_nop )        {  }
-
+static WRITE8_HANDLER(mwh8_nop)
+{
+}
+static WRITE16_HANDLER(mwh16_nop)
+{
+}
+static WRITE32_HANDLER(mwh32_nop)
+{
+}
+static WRITE64_HANDLER(mwh64_nop)
+{
+}
 
 /**
  * Returns points to static memory handlers
  */
-static genf *get_static_handler(int databits, int readorwrite, int spacenum, int which)
+static genf* get_static_handler(int databits, int readorwrite, int spacenum, int which)
 {
-	static const struct
-	{
-		UINT8		databits;
-		UINT8		handlernum;
-		UINT8		spacenum;
-		genf *		read;
-		genf *		write;
+	static const struct {
+		UINT8 databits;
+		UINT8 handlernum;
+		UINT8 spacenum;
+		genf* read;
+		genf* write;
 	} static_handler_list[] =
 	{
-		{  8, STATIC_UNMAP,  ADDRESS_SPACE_PROGRAM, (genf *)mrh8_unmap_program, (genf *)mwh8_unmap_program },
-		{  8, STATIC_UNMAP,  ADDRESS_SPACE_DATA,    (genf *)mrh8_unmap_data,    (genf *)mwh8_unmap_data },
-		{  8, STATIC_UNMAP,  ADDRESS_SPACE_IO,      (genf *)mrh8_unmap_io,      (genf *)mwh8_unmap_io },
-		{  8, STATIC_NOP,    ADDRESS_SPACE_PROGRAM, (genf *)mrh8_nop_program,   (genf *)mwh8_nop },
-		{  8, STATIC_NOP,    ADDRESS_SPACE_DATA,    (genf *)mrh8_nop_data,      (genf *)mwh8_nop },
-		{  8, STATIC_NOP,    ADDRESS_SPACE_IO,      (genf *)mrh8_nop_io,        (genf *)mwh8_nop },
+		{ 8, STATIC_UNMAP, ADDRESS_SPACE_PROGRAM, (genf*)mrh8_unmap_program, (genf*)mwh8_unmap_program },
+		{ 8, STATIC_UNMAP, ADDRESS_SPACE_DATA, (genf*)mrh8_unmap_data, (genf*)mwh8_unmap_data },
+		{ 8, STATIC_UNMAP, ADDRESS_SPACE_IO, (genf*)mrh8_unmap_io, (genf*)mwh8_unmap_io },
+		{ 8, STATIC_NOP, ADDRESS_SPACE_PROGRAM, (genf*)mrh8_nop_program, (genf*)mwh8_nop },
+		{ 8, STATIC_NOP, ADDRESS_SPACE_DATA, (genf*)mrh8_nop_data, (genf*)mwh8_nop },
+		{ 8, STATIC_NOP, ADDRESS_SPACE_IO, (genf*)mrh8_nop_io, (genf*)mwh8_nop },
 
-		{ 16, STATIC_UNMAP,  ADDRESS_SPACE_PROGRAM, (genf *)mrh16_unmap_program,(genf *)mwh16_unmap_program },
-		{ 16, STATIC_UNMAP,  ADDRESS_SPACE_DATA,    (genf *)mrh16_unmap_data,   (genf *)mwh16_unmap_data },
-		{ 16, STATIC_UNMAP,  ADDRESS_SPACE_IO,      (genf *)mrh16_unmap_io,     (genf *)mwh16_unmap_io },
-		{ 16, STATIC_NOP,    ADDRESS_SPACE_PROGRAM, (genf *)mrh16_nop_program,  (genf *)mwh16_nop },
-		{ 16, STATIC_NOP,    ADDRESS_SPACE_DATA,    (genf *)mrh16_nop_data,     (genf *)mwh16_nop },
-		{ 16, STATIC_NOP,    ADDRESS_SPACE_IO,      (genf *)mrh16_nop_io,       (genf *)mwh16_nop },
+		{ 16, STATIC_UNMAP, ADDRESS_SPACE_PROGRAM, (genf*)mrh16_unmap_program, (genf*)mwh16_unmap_program },
+		{ 16, STATIC_UNMAP, ADDRESS_SPACE_DATA, (genf*)mrh16_unmap_data, (genf*)mwh16_unmap_data },
+		{ 16, STATIC_UNMAP, ADDRESS_SPACE_IO, (genf*)mrh16_unmap_io, (genf*)mwh16_unmap_io },
+		{ 16, STATIC_NOP, ADDRESS_SPACE_PROGRAM, (genf*)mrh16_nop_program, (genf*)mwh16_nop },
+		{ 16, STATIC_NOP, ADDRESS_SPACE_DATA, (genf*)mrh16_nop_data, (genf*)mwh16_nop },
+		{ 16, STATIC_NOP, ADDRESS_SPACE_IO, (genf*)mrh16_nop_io, (genf*)mwh16_nop },
 
-		{ 32, STATIC_UNMAP,  ADDRESS_SPACE_PROGRAM, (genf *)mrh32_unmap_program,(genf *)mwh32_unmap_program },
-		{ 32, STATIC_UNMAP,  ADDRESS_SPACE_DATA,    (genf *)mrh32_unmap_data,   (genf *)mwh32_unmap_data },
-		{ 32, STATIC_UNMAP,  ADDRESS_SPACE_IO,      (genf *)mrh32_unmap_io,     (genf *)mwh32_unmap_io },
-		{ 32, STATIC_NOP,    ADDRESS_SPACE_PROGRAM, (genf *)mrh32_nop_program,  (genf *)mwh32_nop },
-		{ 32, STATIC_NOP,    ADDRESS_SPACE_DATA,    (genf *)mrh32_nop_data,     (genf *)mwh32_nop },
-		{ 32, STATIC_NOP,    ADDRESS_SPACE_IO,      (genf *)mrh32_nop_io,       (genf *)mwh32_nop },
+		{ 32, STATIC_UNMAP, ADDRESS_SPACE_PROGRAM, (genf*)mrh32_unmap_program, (genf*)mwh32_unmap_program },
+		{ 32, STATIC_UNMAP, ADDRESS_SPACE_DATA, (genf*)mrh32_unmap_data, (genf*)mwh32_unmap_data },
+		{ 32, STATIC_UNMAP, ADDRESS_SPACE_IO, (genf*)mrh32_unmap_io, (genf*)mwh32_unmap_io },
+		{ 32, STATIC_NOP, ADDRESS_SPACE_PROGRAM, (genf*)mrh32_nop_program, (genf*)mwh32_nop },
+		{ 32, STATIC_NOP, ADDRESS_SPACE_DATA, (genf*)mrh32_nop_data, (genf*)mwh32_nop },
+		{ 32, STATIC_NOP, ADDRESS_SPACE_IO, (genf*)mrh32_nop_io, (genf*)mwh32_nop },
 
-		{ 64, STATIC_UNMAP,  ADDRESS_SPACE_PROGRAM, (genf *)mrh64_unmap_program,(genf *)mwh64_unmap_program },
-		{ 64, STATIC_UNMAP,  ADDRESS_SPACE_DATA,    (genf *)mrh64_unmap_data,   (genf *)mwh64_unmap_data },
-		{ 64, STATIC_UNMAP,  ADDRESS_SPACE_IO,      (genf *)mrh64_unmap_io,     (genf *)mwh64_unmap_io },
-		{ 64, STATIC_NOP,    ADDRESS_SPACE_PROGRAM, (genf *)mrh64_nop_program,  (genf *)mwh64_nop },
-		{ 64, STATIC_NOP,    ADDRESS_SPACE_DATA,    (genf *)mrh64_nop_data,     (genf *)mwh64_nop },
-		{ 64, STATIC_NOP,    ADDRESS_SPACE_IO,      (genf *)mrh64_nop_io,       (genf *)mwh64_nop },
+		{ 64, STATIC_UNMAP, ADDRESS_SPACE_PROGRAM, (genf*)mrh64_unmap_program, (genf*)mwh64_unmap_program },
+		{ 64, STATIC_UNMAP, ADDRESS_SPACE_DATA, (genf*)mrh64_unmap_data, (genf*)mwh64_unmap_data },
+		{ 64, STATIC_UNMAP, ADDRESS_SPACE_IO, (genf*)mrh64_unmap_io, (genf*)mwh64_unmap_io },
+		{ 64, STATIC_NOP, ADDRESS_SPACE_PROGRAM, (genf*)mrh64_nop_program, (genf*)mwh64_nop },
+		{ 64, STATIC_NOP, ADDRESS_SPACE_DATA, (genf*)mrh64_nop_data, (genf*)mwh64_nop },
+		{ 64, STATIC_NOP, ADDRESS_SPACE_IO, (genf*)mrh64_nop_io, (genf*)mwh64_nop },
 	};
 	int tablenum;
 
@@ -3040,29 +2900,28 @@ static genf *get_static_handler(int databits, int readorwrite, int spacenum, int
 	return NULL;
 }
 
-
-static const char *handler_to_string(const table_data *table, UINT8 entry)
+static const char* handler_to_string(const table_data* table, UINT8 entry)
 {
-	static const char *strings[] =
+	static const char* strings[] =
 	{
-		"invalid",		"bank 1",		"bank 2",		"bank 3",
-		"bank 4",		"bank 5",		"bank 6",		"bank 7",
-		"bank 8",		"bank 9",		"bank 10",		"bank 11",
-		"bank 12",		"bank 13",		"bank 14",		"bank 15",
-		"bank 16",		"bank 17",		"bank 18",		"bank 19",
-		"bank 20",		"bank 21",		"bank 22",		"bank 23",
-		"bank 24",		"bank 25",		"bank 26",		"bank 27",
-		"bank 28",		"bank 29",		"bank 30",		"bank 31",
-		"bank 32",		"ram[33]",		"ram[34]",		"ram[35]",
-		"ram[36]",		"ram[37]",		"ram[38]",		"ram[39]",
-		"ram[40]",		"ram[41]",		"ram[42]",		"ram[43]",
-		"ram[44]",		"ram[45]",		"ram[46]",		"ram[47]",
-		"ram[48]",		"ram[49]",		"ram[50]",		"ram[51]",
-		"ram[52]",		"ram[53]",		"ram[54]",		"ram[55]",
-		"ram[56]",		"ram[57]",		"ram[58]",		"ram[59]",
-		"ram[60]",		"ram[61]",		"ram[62]",		"ram[63]",
-		"ram[64]",		"ram[65]",		"ram[66]",		"ram[67]",
-		"ram[68]",		"rom",			"nop",			"unmapped"
+		"invalid", "bank 1", "bank 2", "bank 3",
+		"bank 4", "bank 5", "bank 6", "bank 7",
+		"bank 8", "bank 9", "bank 10", "bank 11",
+		"bank 12", "bank 13", "bank 14", "bank 15",
+		"bank 16", "bank 17", "bank 18", "bank 19",
+		"bank 20", "bank 21", "bank 22", "bank 23",
+		"bank 24", "bank 25", "bank 26", "bank 27",
+		"bank 28", "bank 29", "bank 30", "bank 31",
+		"bank 32", "ram[33]", "ram[34]", "ram[35]",
+		"ram[36]", "ram[37]", "ram[38]", "ram[39]",
+		"ram[40]", "ram[41]", "ram[42]", "ram[43]",
+		"ram[44]", "ram[45]", "ram[46]", "ram[47]",
+		"ram[48]", "ram[49]", "ram[50]", "ram[51]",
+		"ram[52]", "ram[53]", "ram[54]", "ram[55]",
+		"ram[56]", "ram[57]", "ram[58]", "ram[59]",
+		"ram[60]", "ram[61]", "ram[62]", "ram[63]",
+		"ram[64]", "ram[65]", "ram[66]", "ram[67]",
+		"ram[68]", "rom", "nop", "unmapped"
 	};
 
 	/* constant strings for lower entries */
@@ -3072,7 +2931,7 @@ static const char *handler_to_string(const table_data *table, UINT8 entry)
 		return table->handlers[entry].name ? table->handlers[entry].name : "???";
 }
 
-static void dump_map(FILE *file, const addrspace_data *space, const table_data *table)
+static void dump_map(FILE* file, const addrspace_data* space, const table_data* table)
 {
 	int l1count = 1 << LEVEL1_BITS;
 	int l2count = 1 << LEVEL2_BITS;
@@ -3089,13 +2948,11 @@ static void dump_map(FILE *file, const addrspace_data *space, const table_data *
 	fprintf(file, "\n");
 
 	/* loop over level 1 entries */
-	for (i = 0; i < l1count; i++)
-	{
+	for (i = 0; i < l1count; i++) {
 		UINT8 entry = table->table[i];
 
 		/* if this entry matches the previous one, just count it */
-		if (entry < SUBTABLE_BASE && entry == lastentry)
-		{
+		if (entry < SUBTABLE_BASE && entry == lastentry) {
 			entrymatches++;
 			continue;
 		}
@@ -3103,31 +2960,28 @@ static void dump_map(FILE *file, const addrspace_data *space, const table_data *
 		/* otherwise, print accumulated info */
 		if (lastentry < SUBTABLE_BASE && lastentry != STATIC_UNMAP)
 			fprintf(file, "%08X-%08X    = %02X: %s [offset=%08X]\n",
-							(i - entrymatches) << LEVEL2_BITS,
-							(i << LEVEL2_BITS) - 1,
-							lastentry,
-							handler_to_string(table, lastentry),
-							table->handlers[lastentry].offset);
+				(i - entrymatches) << LEVEL2_BITS,
+				(i << LEVEL2_BITS) - 1,
+				lastentry,
+				handler_to_string(table, lastentry),
+				table->handlers[lastentry].offset);
 
 		/* start counting with this entry */
 		lastentry = entry;
 		entrymatches = 1;
 
 		/* if we're a subtable, we need to drill down */
-		if (entry >= SUBTABLE_BASE)
-		{
+		if (entry >= SUBTABLE_BASE) {
 			UINT8 lastentry2 = STATIC_UNMAP;
 			int entry2matches = 0;
 
 			/* loop over level 2 entries */
 			entry -= SUBTABLE_BASE;
-			for (j = 0; j < l2count; j++)
-			{
+			for (j = 0; j < l2count; j++) {
 				UINT8 entry2 = table->table[(1 << LEVEL1_BITS) + (entry << LEVEL2_BITS) + j];
 
 				/* if this entry matches the previous one, just count it */
-				if (entry2 < SUBTABLE_BASE && entry2 == lastentry2)
-				{
+				if (entry2 < SUBTABLE_BASE && entry2 == lastentry2) {
 					entry2matches++;
 					continue;
 				}
@@ -3135,11 +2989,11 @@ static void dump_map(FILE *file, const addrspace_data *space, const table_data *
 				/* otherwise, print accumulated info */
 				if (lastentry2 < SUBTABLE_BASE && lastentry2 != STATIC_UNMAP)
 					fprintf(file, "%08X-%08X    = %02X: %s [offset=%08X]\n",
-									((i << LEVEL2_BITS) | (j - entry2matches)),
-									((i << LEVEL2_BITS) | j) - 1,
-									lastentry2,
-									handler_to_string(table, lastentry2),
-									table->handlers[lastentry2].offset);
+						((i << LEVEL2_BITS) | (j - entry2matches)),
+						((i << LEVEL2_BITS) | j) - 1,
+						lastentry2,
+						handler_to_string(table, lastentry2),
+						table->handlers[lastentry2].offset);
 
 				/* start counting with this entry */
 				lastentry2 = entry2;
@@ -3149,25 +3003,25 @@ static void dump_map(FILE *file, const addrspace_data *space, const table_data *
 			/* flush the last entry */
 			if (lastentry2 < SUBTABLE_BASE && lastentry2 != STATIC_UNMAP)
 				fprintf(file, "%08X-%08X    = %02X: %s [offset=%08X]\n",
-								((i << LEVEL2_BITS) | (j - entry2matches)),
-								((i << LEVEL2_BITS) | j) - 1,
-								lastentry2,
-								handler_to_string(table, lastentry2),
-								table->handlers[lastentry2].offset);
+					((i << LEVEL2_BITS) | (j - entry2matches)),
+					((i << LEVEL2_BITS) | j) - 1,
+					lastentry2,
+					handler_to_string(table, lastentry2),
+					table->handlers[lastentry2].offset);
 		}
 	}
 
 	/* flush the last entry */
 	if (lastentry < SUBTABLE_BASE && lastentry != STATIC_UNMAP)
 		fprintf(file, "%08X-%08X    = %02X: %s [offset=%08X]\n",
-						(i - entrymatches) << LEVEL2_BITS,
-						(i << LEVEL2_BITS) - 1,
-						lastentry,
-						handler_to_string(table, lastentry),
-						table->handlers[lastentry].offset);
+			(i - entrymatches) << LEVEL2_BITS,
+			(i << LEVEL2_BITS) - 1,
+			lastentry,
+			handler_to_string(table, lastentry),
+			table->handlers[lastentry].offset);
 }
 
-void memory_dump(FILE *file)
+void memory_dump(FILE* file)
 {
 	int cpunum, spacenum;
 
@@ -3178,30 +3032,28 @@ void memory_dump(FILE *file)
 	/* loop over CPUs */
 	for (cpunum = 0; cpunum < MAX_CPU && Machine->drv->cpu[cpunum].cpu_type != CPU_DUMMY; cpunum++)
 		for (spacenum = 0; spacenum < ADDRESS_SPACES; spacenum++)
-			if (cpudata[cpunum].space[spacenum].abits)
-			{
+			if (cpudata[cpunum].space[spacenum].abits) {
 				fprintf(file, "\n\n"
-				              "=========================================\n"
-				              "CPU %d address space %d read handler dump\n"
-				              "=========================================\n", cpunum, spacenum);
+					"=========================================\n"
+					"CPU %d address space %d read handler dump\n"
+					"=========================================\n", cpunum, spacenum);
 				dump_map(file, &cpudata[cpunum].space[spacenum], &cpudata[cpunum].space[spacenum].read);
 
 				fprintf(file, "\n\n"
-				              "==========================================\n"
-				              "CPU %d address space %d write handler dump\n"
-				              "==========================================\n", cpunum, spacenum);
+					"==========================================\n"
+					"CPU %d address space %d write handler dump\n"
+					"==========================================\n", cpunum, spacenum);
 				dump_map(file, &cpudata[cpunum].space[spacenum], &cpudata[cpunum].space[spacenum].write);
 			}
 }
 
-
 /**
  * Return a string describing the handler at a particular offset
  */
-const char *memory_get_handler_string(int read0_or_write1, int cpunum, int spacenum, offs_t offset)
+const char* memory_get_handler_string(int read0_or_write1, int cpunum, int spacenum, offs_t offset)
 {
-	addrspace_data *space = &cpudata[cpunum].space[spacenum];
-	const table_data *table = read0_or_write1 ? &space->write : &space->read;
+	addrspace_data* space = &cpudata[cpunum].space[spacenum];
+	const table_data* table = read0_or_write1 ? &space->write : &space->read;
 	UINT8 entry;
 
 	/* perform the lookup */
@@ -3213,3 +3065,4 @@ const char *memory_get_handler_string(int read0_or_write1, int cpunum, int space
 	/* 8-bit case: RAM/ROM */
 	return handler_to_string(table, entry);
 }
+

@@ -9,7 +9,7 @@
 
 #include "formats/flopimg.h"
 
-
 FLOPPY_OPTIONS_EXTERN(adam);
 
 #endif /* ADAM_DSK_H */
+

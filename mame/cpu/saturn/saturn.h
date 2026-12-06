@@ -32,9 +32,9 @@
 
 #include "cpuintrf.h"
 
-#define SATURN_INT_NONE	0
-#define SATURN_INT_IRQ	1
-#define SATURN_INT_NMI	2
+#define SATURN_INT_NONE 0
+#define SATURN_INT_IRQ  1
+#define SATURN_INT_NMI  2
 
 typedef struct {
 	void (*out)(int);
@@ -46,7 +46,7 @@ typedef struct {
 	void (*crc)(int addr, int data);
 } SATURN_CONFIG;
 
-void saturn_get_info(UINT32 state, union cpuinfo *info);
+void saturn_get_info(UINT32 state, union cpuinfo* info);
 
 #endif
 

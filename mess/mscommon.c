@@ -9,9 +9,8 @@
 
 typedef short termchar_t;
 
-struct terminal
-{
-	tilemap *tm;
+struct terminal {
+	tilemap* tm;
 	int gfx;
 	int blank_char;
 	int char_bits;
@@ -23,12 +22,12 @@ struct terminal
 	termchar_t mem[1];
 };
 
-static struct terminal *current_terminal;
+static struct terminal* current_terminal;
 
 static void terminal_gettileinfo(int memory_offset)
 {
 	int ch, gfxfont, code, color;
-	
+
 	ch = current_terminal->mem[memory_offset];
 	code = ch & ((1 << current_terminal->char_bits) - 1);
 	color = ch >> current_terminal->char_bits;
@@ -38,28 +37,28 @@ static void terminal_gettileinfo(int memory_offset)
 		code = current_terminal->getcursorcode(code);
 
 	SET_TILE_INFO(
-		gfxfont,	/* gfx */
-		code,		/* character */
-		color,		/* color */
-		0);			/* flags */
+		gfxfont, /* gfx */
+		code,    /* character */
+		color,   /* color */
+		0);      /* flags */
 }
 
-struct terminal *terminal_create(
+struct terminal* terminal_create(
 	int gfx, int blank_char, int char_bits,
 	int (*getcursorcode)(int original_code),
 	int num_cols, int num_rows)
 {
-	struct terminal *term;
+	struct terminal* term;
 	int char_width, char_height;
 
 	char_width = Machine->gfx[gfx]->width;
 	char_height = Machine->gfx[gfx]->height;
 
-	term = (struct terminal *) auto_malloc(sizeof(struct terminal) - sizeof(term->mem)
-		+ (num_cols * num_rows * sizeof(termchar_t)));
+	term = (struct terminal*)auto_malloc(sizeof(struct terminal) - sizeof(term->mem)
+			+ (num_cols * num_rows * sizeof(termchar_t)));
 
 	term->tm = tilemap_create(terminal_gettileinfo, tilemap_scan_rows,
-		TILEMAP_OPAQUE, char_width, char_height, num_cols, num_rows);
+			TILEMAP_OPAQUE, char_width, char_height, num_cols, num_rows);
 	if (!term->tm)
 		return NULL;
 
@@ -75,14 +74,14 @@ struct terminal *terminal_create(
 	return term;
 }
 
-void terminal_draw(mame_bitmap *dest, const rectangle *cliprect, struct terminal *terminal)
+void terminal_draw(mame_bitmap* dest, const rectangle* cliprect, struct terminal* terminal)
 {
 	current_terminal = terminal;
 	tilemap_draw(dest, cliprect, terminal->tm, 0, 0);
 	current_terminal = NULL;
 }
 
-static void verify_coords(struct terminal *terminal, int x, int y)
+static void verify_coords(struct terminal* terminal, int x, int y)
 {
 	assert(x >= 0);
 	assert(y >= 0);
@@ -90,21 +89,20 @@ static void verify_coords(struct terminal *terminal, int x, int y)
 	assert(y < terminal->num_rows);
 }
 
-void terminal_putchar(struct terminal *terminal, int x, int y, int ch)
+void terminal_putchar(struct terminal* terminal, int x, int y, int ch)
 {
 	int offs;
 
 	verify_coords(terminal, x, y);
 
 	offs = y * terminal->num_cols + x;
-	if (terminal->mem[offs] != ch)
-	{
+	if (terminal->mem[offs] != ch) {
 		terminal->mem[offs] = ch;
 		tilemap_mark_tile_dirty(terminal->tm, offs);
 	}
 }
 
-int terminal_getchar(struct terminal *terminal, int x, int y)
+int terminal_getchar(struct terminal* terminal, int x, int y)
 {
 	int offs;
 
@@ -113,43 +111,43 @@ int terminal_getchar(struct terminal *terminal, int x, int y)
 	return terminal->mem[offs];
 }
 
-void terminal_putblank(struct terminal *terminal, int x, int y)
+void terminal_putblank(struct terminal* terminal, int x, int y)
 {
 	terminal_putchar(terminal, x, y, terminal->blank_char);
 }
 
-static void terminal_dirtycursor(struct terminal *terminal)
+static void terminal_dirtycursor(struct terminal* terminal)
 {
 	if (terminal->cur_offset >= 0)
 		tilemap_mark_tile_dirty(terminal->tm, terminal->cur_offset);
 }
 
-void terminal_setcursor(struct terminal *terminal, int x, int y)
+void terminal_setcursor(struct terminal* terminal, int x, int y)
 {
 	terminal_dirtycursor(terminal);
 	terminal->cur_offset = y * terminal->num_cols + x;
 	terminal_dirtycursor(terminal);
 }
 
-void terminal_hidecursor(struct terminal *terminal)
+void terminal_hidecursor(struct terminal* terminal)
 {
 	terminal->cur_hidden = 1;
 	terminal_dirtycursor(terminal);
 }
 
-void terminal_showcursor(struct terminal *terminal)
+void terminal_showcursor(struct terminal* terminal)
 {
 	terminal->cur_hidden = 0;
 	terminal_dirtycursor(terminal);
 }
 
-void terminal_getcursor(struct terminal *terminal, int *x, int *y)
+void terminal_getcursor(struct terminal* terminal, int* x, int* y)
 {
 	*x = terminal->cur_offset % terminal->num_cols;
 	*y = terminal->cur_offset / terminal->num_cols;
 }
 
-void terminal_fill(struct terminal *terminal, int val)
+void terminal_fill(struct terminal* terminal, int val)
 {
 	int i;
 	for (i = 0; i < terminal->num_cols * terminal->num_rows; i++)
@@ -157,44 +155,38 @@ void terminal_fill(struct terminal *terminal, int val)
 	tilemap_mark_all_tiles_dirty(terminal->tm);
 }
 
-void terminal_clear(struct terminal *terminal)
+void terminal_clear(struct terminal* terminal)
 {
 	terminal_fill(terminal, terminal->blank_char);
 }
 
-void draw_led(mame_bitmap *bitmap, const char *led, int valueorcolor, int x, int y)
+void draw_led(mame_bitmap* bitmap, const char* led, int valueorcolor, int x, int y)
 {
 	char c;
 	int i, xi, yi, mask, color;
 
-	for (i=0, xi=0, yi=0; led[i]; i++)
-	{
+	for (i = 0, xi = 0, yi = 0; led[i]; i++) {
 		c = led[i];
-		if (c == '1')
-		{
-			plot_pixel(bitmap, x+xi, y+yi, valueorcolor);
-		}
-		else if (c >= 'a')
-		{
+		if (c == '1') {
+			plot_pixel(bitmap, x + xi, y + yi, valueorcolor);
+		} else if (c >= 'a') {
 			mask = 1 << (c - 'a');
 			color = Machine->pens[(valueorcolor & mask) ? 1 : 0];
-			plot_pixel(bitmap, x+xi, y+yi, color);
+			plot_pixel(bitmap, x + xi, y + yi, color);
 		}
-		if (c != '\r')
-		{
+		if (c != '\r') {
 			xi++;
-		}
-		else
-		{
+		} else {
 			yi++;
-			xi=0;
+			xi = 0;
 		}
 	}
 }
 
-const char *radius_2_led =
+const char* radius_2_led =
 	" 111\r"
 	"11111\r"
 	"11111\r"
 	"11111\r"
 	" 111";
+

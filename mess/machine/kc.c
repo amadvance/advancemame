@@ -44,27 +44,23 @@ static void kc85_4_update_0x08000(void);
  * bit 0: TRUCK
  */
 
-
 /**
  * Load image
  */
-static int kc_load(mame_file *file, unsigned char **ptr)
+static int kc_load(mame_file* file, unsigned char** ptr)
 {
-	if (file)
-	{
+	if (file) {
 		int datasize;
-		unsigned char *data;
+		unsigned char* data;
 
 		/* get file size */
 		datasize = mame_fsize(file);
 
-		if (datasize!=0)
-		{
+		if (datasize != 0) {
 			/* malloc memory for this data */
 			data = malloc(datasize);
 
-			if (data!=NULL)
-			{
+			if (data != NULL) {
 				/* read whole file */
 				mame_fread(file, data, datasize);
 
@@ -81,17 +77,16 @@ static int kc_load(mame_file *file, unsigned char **ptr)
 	return 0;
 }
 
-struct kcc_header
-{
-	unsigned char	name[10];
-	unsigned char	reserved[6];
-	unsigned char	anzahl;
-	unsigned char	load_address_l;
-	unsigned char	load_address_h;
-	unsigned char	length_l;
-	unsigned char	length_h;
-	unsigned short	execution_address;
-	unsigned char	pad[128-2-2-2-1-16];
+struct kcc_header {
+	unsigned char name[10];
+	unsigned char reserved[6];
+	unsigned char anzahl;
+	unsigned char load_address_l;
+	unsigned char load_address_h;
+	unsigned char length_l;
+	unsigned char length_h;
+	unsigned short execution_address;
+	unsigned char pad[128 - 2 - 2 - 2 - 1 - 16];
 };
 
 /* appears to work a bit.. */
@@ -103,8 +98,8 @@ struct kcc_header
  */
 QUICKLOAD_LOAD(kc)
 {
-	unsigned char *data;
-	struct kcc_header *header;
+	unsigned char* data;
+	struct kcc_header* header;
 	int addr;
 	int datasize;
 	int i;
@@ -112,16 +107,15 @@ QUICKLOAD_LOAD(kc)
 	if (!kc_load(fp, &data))
 		return INIT_FAIL;
 
-	header = (struct kcc_header *) data;
-	datasize = (header->length_l & 0x0ff) | ((header->length_h & 0x0ff)<<8);
-	datasize = datasize-128;
-	addr = (header->load_address_l & 0x0ff) | ((header->load_address_h & 0x0ff)<<8);
+	header = (struct kcc_header*)data;
+	datasize = (header->length_l & 0x0ff) | ((header->length_h & 0x0ff) << 8);
+	datasize = datasize - 128;
+	addr = (header->load_address_l & 0x0ff) | ((header->load_address_h & 0x0ff) << 8);
 
-	for (i=0; i<datasize; i++)
-		mess_ram[(addr+i) & 0x0ffff] = data[i+128];
+	for (i = 0; i < datasize; i++)
+		mess_ram[(addr + i) & 0x0ffff] = data[i + 128];
 	return INIT_PASS;
 }
-
 
 /* used by KC85/2, KC85/3 and KC85/4 */
 /*
@@ -138,10 +132,9 @@ QUICKLOAD_LOAD(kc)
 /* bit 4: Index pulse from disc */
 static unsigned char kc85_disc_hw_input_gate;
 
-DEVICE_LOAD( kc85_floppy )
+DEVICE_LOAD(kc85_floppy)
 {
-	if (device_load_basicdsk_floppy(image, file)==INIT_PASS)
-	{
+	if (device_load_basicdsk_floppy(image, file) == INIT_PASS) {
 		basicdsk_set_geometry(image, 80, 2, 9, 512, 1, 0, FALSE);
 		return INIT_PASS;
 	}
@@ -149,43 +142,40 @@ DEVICE_LOAD( kc85_floppy )
 	return INIT_FAIL;
 }
 
-
- READ8_HANDLER(kc85_disk_hw_ctc_r)
+READ8_HANDLER(kc85_disk_hw_ctc_r)
 {
 	return z80ctc_1_r(offset);
 }
 
 WRITE8_HANDLER(kc85_disk_hw_ctc_w)
 {
-	z80ctc_1_w(offset,data);
+	z80ctc_1_w(offset, data);
 }
 
 WRITE8_HANDLER(kc85_disc_interface_ram_w)
 {
 	int addr;
 
-
 	/*
 	 * bits 1,0 of i/o address define 256 byte block to access.
 	 * bits 15-8 define the byte offset in the 256 byte block selected
 	 */
-	addr = ((offset & 0x03)<<8) | ((offset>>8) & 0x0ff);
+	addr = ((offset & 0x03) << 8) | ((offset >> 8) & 0x0ff);
 
-	logerror("interface ram w: %04x %02x\n",addr,data);
+	logerror("interface ram w: %04x %02x\n", addr, data);
 
-	program_write_byte(addr|0x0f000,data);
+	program_write_byte(addr | 0x0f000, data);
 }
 
- READ8_HANDLER(kc85_disc_interface_ram_r)
+READ8_HANDLER(kc85_disc_interface_ram_r)
 {
 	int addr;
 
+	addr = ((offset & 0x03) << 8) | ((offset >> 8) & 0x0ff);
 
-	addr = ((offset & 0x03)<<8) | ((offset>>8) & 0x0ff);
+	logerror("interface ram r: %04x\n", addr);
 
-	logerror("interface ram r: %04x\n",addr);
-
-	return program_read_byte(addr|0x0f000);
+	return program_read_byte(addr | 0x0f000);
 }
 
 /**
@@ -196,26 +186,25 @@ WRITE8_HANDLER(kc85_disc_interface_latch_w)
 	logerror("kc85 disc interface latch w\n");
 }
 
- READ8_HANDLER(kc85_disc_hw_input_gate_r)
+READ8_HANDLER(kc85_disc_hw_input_gate_r)
 {
 	return kc85_disc_hw_input_gate;
 }
 
 WRITE8_HANDLER(kc85_disc_hw_terminal_count_w)
 {
-	logerror("kc85 disc hw tc w: %02x\n",data);
+	logerror("kc85 disc hw tc w: %02x\n", data);
 	nec765_set_tc_state(data & 0x01);
 }
-
 
 /**
  * Callback for /INT output from FDC
  */
 static void kc85_fdc_interrupt(int state)
 {
-	kc85_disc_hw_input_gate &=~(1<<6);
+	kc85_disc_hw_input_gate &= ~(1 << 6);
 	if (state)
-		kc85_disc_hw_input_gate |=(1<<6);
+		kc85_disc_hw_input_gate |= (1 << 6);
 }
 
 /**
@@ -223,12 +212,12 @@ static void kc85_fdc_interrupt(int state)
  */
 static void kc85_fdc_dma_drq(int state, int read_)
 {
-	kc85_disc_hw_input_gate &=~(1<<7);
+	kc85_disc_hw_input_gate &= ~(1 << 7);
 	if (state)
-		kc85_disc_hw_input_gate |=(1<<7);
+		kc85_disc_hw_input_gate |= (1 << 7);
 }
 
-static struct nec765_interface kc_fdc_interface=
+static struct nec765_interface kc_fdc_interface =
 {
 	kc85_fdc_interrupt,
 	kc85_fdc_dma_drq
@@ -244,10 +233,10 @@ static void kc_disc_interface_init(void)
 {
 	timer_set(TIME_NOW, 0, kc85_disk_reset_timer_callback);
 
-	nec765_init(&kc_fdc_interface,NEC765A);
+	nec765_init(&kc_fdc_interface, NEC765A);
 
 	/* reset ctc */
-	z80ctc_reset(1); 
+	z80ctc_reset(1);
 
 	/* hold cpu at reset */
 	cpunum_set_input_line(1, INPUT_LINE_RESET, ASSERT_LINE);
@@ -276,17 +265,15 @@ static void kc_disc_interface_init(void)
  * e3              M029                DAU1
  */
 
+static unsigned char* kc85_module_rom;
 
-static unsigned char *kc85_module_rom;
-
-struct kc85_module
-{
+struct kc85_module {
 	/* id of module */
 	int id;
 	/* name */
-	const char *module_name;
+	const char* module_name;
 	/* description */
-	const char *module_description;
+	const char* module_description;
 	/* enable module */
 	void (*enable)(int state);
 };
@@ -298,14 +285,14 @@ struct kc85_module
  *     "V24"
  * };
  */
-static struct kc85_module kc85_disk_interface_device=
+static struct kc85_module kc85_disk_interface_device =
 {
 	0x0a7,
 	"D004",
 	"Disk Interface"
 };
 
-static struct kc85_module	*modules[256>>2];
+static struct kc85_module* modules[256 >> 2];
 /*
  * port xx80
  *
@@ -320,26 +307,24 @@ static struct kc85_module	*modules[256>>2];
 
 /* bus drivers 4 */
 
- READ8_HANDLER(kc85_module_r)
+READ8_HANDLER(kc85_module_r)
 {
 	int port_upper;
 	int module_index;
 #ifdef KC_DEBUG
-	logerror("kc85 module r: %04x\n",offset);
+	logerror("kc85 module r: %04x\n", offset);
 #endif
 
-	port_upper = (offset>>8) & 0x0ff;
+	port_upper = (offset >> 8) & 0x0ff;
 
 	/* module is accessed at every 4th address. 0x00,0x04,0x08,0x0c etc */
-	if ((port_upper & 0x03)!=0)
-	{
+	if ((port_upper & 0x03) != 0) {
 		return 0x0ff;
 	}
 
-	module_index = (port_upper>>2) & 0x03f;
+	module_index = (port_upper >> 2) & 0x03f;
 
-	if (modules[module_index])
-	{
+	if (modules[module_index]) {
 		return modules[module_index]->id;
 	}
 
@@ -348,24 +333,20 @@ static struct kc85_module	*modules[256>>2];
 
 WRITE8_HANDLER(kc85_module_w)
 {
-	logerror("kc85 module w: %04x %02x\n",offset,data);
+	logerror("kc85 module w: %04x %02x\n", offset, data);
 }
-
 
 static void kc85_module_system_init(void)
 {
 	int i;
 
 	kc85_module_rom = NULL;
-	for (i=0; i<64; i++)
-	{
+	for (i = 0; i < 64; i++) {
 		modules[i] = NULL;
 	}
 
 	modules[30] = &kc85_disk_interface_device;
 }
-
-
 
 /* used by KC85/4 and KC85/3 */
 /*
@@ -380,11 +361,10 @@ static void kc85_module_system_init(void)
  * active when the cassette motor is on.
  */
 
-
 #define KC_CASSETTE_TIMER_FREQUENCY TIME_IN_HZ(4800)
 
 /* this timer is used to update the cassette */
-static mame_timer *kc_cassette_timer;
+static mame_timer* kc_cassette_timer;
 /* this is the current state of the cassette motor */
 static int kc_cassette_motor_state;
 /* ardy output from pio */
@@ -406,31 +386,27 @@ static void kc_cassette_timer_callback(int dummy)
 		bit = 1;
 
 	/* update astb with bit */
-	z80pio_astb_w(0,bit & kc_ardy);
+	z80pio_astb_w(0, bit & kc_ardy);
 }
 
-static void	kc_cassette_init(void)
+static void kc_cassette_init(void)
 {
 	kc_cassette_timer = timer_alloc(kc_cassette_timer_callback);
 }
 
-static void	kc_cassette_set_motor(int motor_state)
+static void kc_cassette_set_motor(int motor_state)
 {
 	/* state changed? */
-	if (((kc_cassette_motor_state^motor_state)&0x01)!=0)
-	{
+	if (((kc_cassette_motor_state ^ motor_state) & 0x01) != 0) {
 		/* set new motor state in cassette device */
 		cassette_change_state(image_from_devtype_and_index(IO_CASSETTE, 0),
 			motor_state ? CASSETTE_MOTOR_ENABLED : CASSETTE_MOTOR_DISABLED,
 			CASSETTE_MASK_MOTOR);
 
-		if (motor_state)
-		{
+		if (motor_state) {
 			/* start timer */
 			timer_adjust(kc_cassette_timer, 0, 0, KC_CASSETTE_TIMER_FREQUENCY);
-		}
-		else
-		{
+		} else {
 			/* stop timer */
 			timer_reset(kc_cassette_timer, TIME_NEVER);
 		}
@@ -463,9 +439,6 @@ static void	kc_cassette_set_motor(int motor_state)
  *   truck signal resets, 5v signal for set.
  *   output gives k0 and k1.
  */
-
-
-
 
 /* used by KC85/4 and KC85/3 */
 
@@ -553,7 +526,6 @@ static void	kc_cassette_set_motor(int motor_state)
  * The impulses trigger the pio interrupt line for channel B that
  * triggers the time measurement by the CTC channel 3."
  */
-
 
 /*
  *     The CTC timer 3 count is initialised at 0x08f and counts down.
@@ -782,14 +754,13 @@ static void	kc_cassette_set_motor(int motor_state)
 #define KC_KEYCODE_QUEUE_LENGTH 256
 
 /* no transmit is in progress, keyboard is idle ready to transmit a key */
-#define KC_KEYBOARD_TRANSMIT_IDLE	0x0001
+#define KC_KEYBOARD_TRANSMIT_IDLE 0x0001
 /* keyboard is transmitting a key-code */
-#define KC_KEYBOARD_TRANSMIT_ACTIVE	0x0002
+#define KC_KEYBOARD_TRANSMIT_ACTIVE 0x0002
 
-#define KC_KEYBOARD_NUM_LINES	9
+#define KC_KEYBOARD_NUM_LINES 9
 
-typedef struct kc_keyboard
-{
+typedef struct kc_keyboard {
 	/* list of stored keys */
 	unsigned char keycodes[KC_KEYCODE_QUEUE_LENGTH];
 	/* index of start of list */
@@ -801,7 +772,7 @@ typedef struct kc_keyboard
 	int transmit_state;
 
 	/* number of pulses remaining to be transmitted */
-	int	transmit_pulse_count_remaining;
+	int transmit_pulse_count_remaining;
 	/* count of pulses transmitted so far */
 	int transmit_pulse_count;
 
@@ -810,7 +781,7 @@ typedef struct kc_keyboard
 } kc_keyboard;
 
 /* previous state of keyboard - currently used to detect if a key has been pressed/released  since last scan */
-static int kc_previous_keyboard[KC_KEYBOARD_NUM_LINES-1];
+static int kc_previous_keyboard[KC_KEYBOARD_NUM_LINES - 1];
 /* brdy output from pio */
 static unsigned char kc_brdy;
 
@@ -832,31 +803,28 @@ static void kc_keyboard_update(int dummy);
  */
 static void kc_keyboard_transmit_timer_callback(int dummy)
 {
-	if (keyboard_data.transmit_pulse_count_remaining!=0)
-	{
+	if (keyboard_data.transmit_pulse_count_remaining != 0) {
 		int pulse_state;
 		/* byte containing pulse state */
-		int pulse_byte_count = keyboard_data.transmit_pulse_count>>3;
+		int pulse_byte_count = keyboard_data.transmit_pulse_count >> 3;
 		/* bit within byte containing pulse state */
-		int pulse_bit_count = 7-(keyboard_data.transmit_pulse_count & 0x07);
+		int pulse_bit_count = 7 - (keyboard_data.transmit_pulse_count & 0x07);
 
 		/* get current pulse state */
-		pulse_state = (keyboard_data.transmit_buffer[pulse_byte_count]>>pulse_bit_count) & 0x01;
+		pulse_state = (keyboard_data.transmit_buffer[pulse_byte_count] >> pulse_bit_count) & 0x01;
 
 #ifdef KC_KEYBOARD_DEBUG
-		logerror("kc keyboard sending pulse: %02x\n",pulse_state);
+		logerror("kc keyboard sending pulse: %02x\n", pulse_state);
 #endif
 
 		/* set pulse */
-		z80pio_bstb_w(0,pulse_state & kc_brdy);
+		z80pio_bstb_w(0, pulse_state & kc_brdy);
 
 		/* update counts */
 		keyboard_data.transmit_pulse_count_remaining--;
 		keyboard_data.transmit_pulse_count++;
 
-	}
-	else
-	{
+	} else {
 		keyboard_data.transmit_state = KC_KEYBOARD_TRANSMIT_IDLE;
 	}
 }
@@ -866,21 +834,17 @@ static void kc_keyboard_transmit_timer_callback(int dummy)
  */
 static void kc_keyboard_add_pulse_to_transmit_buffer(int pulse_state)
 {
-	int pulse_byte_count = keyboard_data.transmit_pulse_count_remaining>>3;
-	int pulse_bit_count = 7-(keyboard_data.transmit_pulse_count_remaining & 0x07);
+	int pulse_byte_count = keyboard_data.transmit_pulse_count_remaining >> 3;
+	int pulse_bit_count = 7 - (keyboard_data.transmit_pulse_count_remaining & 0x07);
 
-	if (pulse_state)
-	{
-		keyboard_data.transmit_buffer[pulse_byte_count] |= (1<<pulse_bit_count);
-	}
-	else
-	{
-		keyboard_data.transmit_buffer[pulse_byte_count] &= ~(1<<pulse_bit_count);
+	if (pulse_state) {
+		keyboard_data.transmit_buffer[pulse_byte_count] |= (1 << pulse_bit_count);
+	} else {
+		keyboard_data.transmit_buffer[pulse_byte_count] &= ~(1 << pulse_bit_count);
 	}
 
 	keyboard_data.transmit_pulse_count_remaining++;
 }
-
 
 /**
  * Initialise keyboard queue
@@ -906,16 +870,13 @@ static void kc_keyboard_init(void)
 	keyboard_data.transmit_pulse_count = 0;
 
 	/* set initial state */
-	z80pio_bstb_w(0,0);
+	z80pio_bstb_w(0, 0);
 
-
-	for (i=0; i<KC_KEYBOARD_NUM_LINES-1; i++)
-	{
+	for (i = 0; i < KC_KEYBOARD_NUM_LINES - 1; i++) {
 		/* read input port */
 		kc_previous_keyboard[i] = readinputport(i);
 	}
 }
-
 
 /**
  * Add a key to the queue
@@ -933,8 +894,7 @@ static void kc_keyboard_queue_scancode(int scan_code)
  */
 static void kc_keyboard_add_bit(int bit)
 {
-	if (bit)
-	{
+	if (bit) {
 		kc_keyboard_add_pulse_to_transmit_buffer(0);
 		kc_keyboard_add_pulse_to_transmit_buffer(0);
 		kc_keyboard_add_pulse_to_transmit_buffer(0);
@@ -942,9 +902,7 @@ static void kc_keyboard_add_bit(int bit)
 		kc_keyboard_add_pulse_to_transmit_buffer(0);
 		kc_keyboard_add_pulse_to_transmit_buffer(0);
 		kc_keyboard_add_pulse_to_transmit_buffer(0);
-	}
-	else
-	{
+	} else {
 		kc_keyboard_add_pulse_to_transmit_buffer(0);
 		kc_keyboard_add_pulse_to_transmit_buffer(0);
 		kc_keyboard_add_pulse_to_transmit_buffer(0);
@@ -955,7 +913,6 @@ static void kc_keyboard_add_bit(int bit)
 	/* "end of bit" pulse -> end of time for bit */
 	kc_keyboard_add_pulse_to_transmit_buffer(1);
 }
-
 
 static void kc_keyboard_begin_transmit(int scan_code)
 {
@@ -971,13 +928,12 @@ static void kc_keyboard_begin_transmit(int scan_code)
 	scan = scan_code;
 
 	/* state of shift key */
-	kc_keyboard_add_bit(((readinputport(8) & 0x01)^0x01));
+	kc_keyboard_add_bit(((readinputport(8) & 0x01) ^ 0x01));
 
-	for (i=0; i<6; i++)
-	{
+	for (i = 0; i < 6; i++) {
 		/* each bit in turn */
 		kc_keyboard_add_bit(scan & 0x01);
-		scan = scan>>1;
+		scan = scan >> 1;
 	}
 
 	/* signal end of scan-code */
@@ -1009,11 +965,9 @@ static void kc_keyboard_begin_transmit(int scan_code)
 static void kc_keyboard_attempt_transmit(void)
 {
 	/* is the keyboard transmit is idle */
-	if (keyboard_data.transmit_state == KC_KEYBOARD_TRANSMIT_IDLE)
-	{
+	if (keyboard_data.transmit_state == KC_KEYBOARD_TRANSMIT_IDLE) {
 		/* keycode available? */
-		if (keyboard_data.head!=keyboard_data.tail)
-		{
+		if (keyboard_data.head != keyboard_data.tail) {
 			int code;
 
 			keyboard_data.transmit_state = KC_KEYBOARD_TRANSMIT_ACTIVE;
@@ -1029,17 +983,15 @@ static void kc_keyboard_attempt_transmit(void)
 	}
 }
 
-
 /**
  * Update keyboard
  */
-static void	kc_keyboard_update(int dummy)
+static void kc_keyboard_update(int dummy)
 {
 	int i;
 
 	/* scan all lines (excluding shift) */
-	for (i=0; i<KC_KEYBOARD_NUM_LINES-1; i++)
-	{
+	for (i = 0; i < KC_KEYBOARD_NUM_LINES - 1; i++) {
 		int b;
 		int keyboard_line_data;
 		int changed_keys;
@@ -1053,29 +1005,26 @@ static void	kc_keyboard_update(int dummy)
 		kc_previous_keyboard[i] = keyboard_line_data;
 
 		/* scan through each bit */
-		for (b=0; b<8; b++)
-		{
+		for (b = 0; b < 8; b++) {
 			/* key changed? */
-			if (changed_keys & mask)
-			{
+			if (changed_keys & mask) {
 				/* yes */
 
 				/* new state is pressed? */
-				if ((keyboard_line_data & mask)!=0)
-				{
+				if ((keyboard_line_data & mask) != 0) {
 					/* pressed */
 					int code;
 
 					/* generate fake code */
-					code = (i<<3) | b;
+					code = (i << 3) | b;
 #ifdef KC_KEYBOARD_DEBUG
-					logerror("code: %02x\n",code);
+					logerror("code: %02x\n", code);
 #endif
 					kc_keyboard_queue_scancode(code);
 				}
 			}
 
-			mask = mask<<1;
+			mask = mask << 1;
 		}
 	}
 
@@ -1106,13 +1055,10 @@ static void	kc_keyboard_update(int dummy)
  * bit 0: ACCESS RAM 4
  */
 
-
 /* KC85/4 specific */
 
 static int kc85_84_data;
 static int kc85_86_data;
-
-
 
 /**
  * Port 0x086:
@@ -1128,32 +1074,28 @@ static int kc85_86_data;
  */
 static void kc85_4_update_0x08000(void)
 {
-	unsigned char *ram_page;
+	unsigned char* ram_page;
 
-    if (kc85_pio_data[1] & (1<<5))
-    {
+	if (kc85_pio_data[1] & (1 << 5)) {
 		int ram8_block;
-		unsigned char *mem_ptr;
+		unsigned char* mem_ptr;
 
 		/* ram8 block chosen */
-		ram8_block = ((kc85_84_data)>>4) & 0x01;
+		ram8_block = ((kc85_84_data) >> 4) & 0x01;
 
-		mem_ptr = mess_ram+0x08000+(ram8_block<<14);
+		mem_ptr = mess_ram + 0x08000 + (ram8_block << 14);
 
 		memory_set_bankptr(3, mem_ptr);
-		memory_set_bankptr(4, mem_ptr+0x02800);
+		memory_set_bankptr(4, mem_ptr + 0x02800);
 		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8000, 0xa7ff, 0, 0, MRA8_BANK3);
 		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xa800, 0xbfff, 0, 0, MRA8_BANK4);
 
 		/* write protect RAM8 ? */
-		if ((kc85_pio_data[1] & (1<<6))==0)
-		{
+		if ((kc85_pio_data[1] & (1 << 6)) == 0) {
 			/* ram8 is enabled and write protected */
 			memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8000, 0xa7ff, 0, 0, MWA8_NOP);
 			memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xa800, 0xbfff, 0, 0, MWA8_NOP);
-		}
-		else
-		{
+		} else {
 #ifdef KC_DEBUG
 			logerror("RAM8 write enabled\n");
 #endif
@@ -1161,11 +1103,9 @@ static void kc85_4_update_0x08000(void)
 			memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8000, 0xa7ff, 0, 0, MWA8_BANK9);
 			memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xa800, 0xbfff, 0, 0, MWA8_BANK10);
 			memory_set_bankptr(9, mem_ptr);
-			memory_set_bankptr(10, mem_ptr+0x02800);
+			memory_set_bankptr(10, mem_ptr + 0x02800);
 		}
-    }
-    else
-    {
+	} else {
 #ifdef KC_DEBUG
 		logerror("no memory at ram8\n");
 #endif
@@ -1173,24 +1113,23 @@ static void kc85_4_update_0x08000(void)
 		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xa800, 0xbfff, 0, 0, MRA8_NOP);
 		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8000, 0xa7ff, 0, 0, MWA8_NOP);
 		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xa800, 0xbfff, 0, 0, MWA8_NOP);
-    }
+	}
 
 	/* if IRM is enabled override block 3/9 settings */
-	if (kc85_pio_data[0] & (1<<2))
-	{
+	if (kc85_pio_data[0] & (1 << 2)) {
 		/* IRM enabled - has priority over RAM8 enabled */
 		ram_page = kc85_4_get_video_ram_base((kc85_84_data & 0x04), (kc85_84_data & 0x02));
 
 		memory_set_bankptr(3, ram_page);
 		memory_set_bankptr(9, ram_page);
-		memory_install_read8_handler(0,  ADDRESS_SPACE_PROGRAM, 0x8000, 0xa7ff, 0, 0, MRA8_BANK3);
+		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8000, 0xa7ff, 0, 0, MRA8_BANK3);
 		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8000, 0xa7ff, 0, 0, MWA8_BANK9);
 
 		ram_page = kc85_4_get_video_ram_base(0, 0);
 
-		memory_set_bankptr( 4, ram_page + 0x2800);
+		memory_set_bankptr(4, ram_page + 0x2800);
 		memory_set_bankptr(10, ram_page + 0x2800);
-		memory_install_read8_handler(0,  ADDRESS_SPACE_PROGRAM, 0xa800, 0xbfff, 0, 0, MRA8_BANK4);
+		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xa800, 0xbfff, 0, 0, MRA8_BANK4);
 		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xa800, 0xbfff, 0, 0, MWA8_BANK10);
 	}
 }
@@ -1201,8 +1140,7 @@ static void kc85_4_update_0x08000(void)
 static void kc85_4_update_0x00000(void)
 {
 	/* access ram? */
-	if (kc85_pio_data[0] & (1<<1))
-	{
+	if (kc85_pio_data[0] & (1 << 1)) {
 #ifdef KC_DEBUG
 		logerror("ram0 enabled\n");
 #endif
@@ -1212,8 +1150,7 @@ static void kc85_4_update_0x00000(void)
 		memory_set_bankptr(1, mess_ram);
 
 		/* write protect ram? */
-		if ((kc85_pio_data[0] & (1<<3))==0)
-		{
+		if ((kc85_pio_data[0] & (1 << 3)) == 0) {
 			/* yes */
 #ifdef KC_DEBUG
 			logerror("ram0 write protected\n");
@@ -1221,9 +1158,7 @@ static void kc85_4_update_0x00000(void)
 
 			/* ram is enabled and write protected */
 			memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0000, 0x3fff, 0, 0, MWA8_ROM);
-		}
-		else
-		{
+		} else {
 #ifdef KC_DEBUG
 			logerror("ram0 write enabled\n");
 #endif
@@ -1232,9 +1167,7 @@ static void kc85_4_update_0x00000(void)
 			memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0000, 0x3fff, 0, 0, MWA8_BANK7);
 			memory_set_bankptr(7, mess_ram);
 		}
-	}
-	else
-	{
+	} else {
 #ifdef KC_DEBUG
 		logerror("no memory at ram0!\n");
 #endif
@@ -1254,9 +1187,8 @@ static void kc85_4_update_0x04000(void)
 	write8_handler wh;
 
 	/* access ram? */
-	if (kc85_86_data & (1<<0))
-	{
-		UINT8 *mem_ptr;
+	if (kc85_86_data & (1 << 0)) {
+		UINT8* mem_ptr;
 
 		mem_ptr = mess_ram + 0x04000;
 
@@ -1266,8 +1198,7 @@ static void kc85_4_update_0x04000(void)
 		memory_set_bankptr(2, mem_ptr);
 
 		/* write protect ram? */
-		if ((kc85_86_data & (1<<1))==0)
-		{
+		if ((kc85_86_data & (1 << 1)) == 0) {
 			/* yes */
 #ifdef KC_DEBUG
 			logerror("ram4 write protected\n");
@@ -1275,9 +1206,7 @@ static void kc85_4_update_0x04000(void)
 
 			/* ram is enabled and write protected */
 			wh = MWA8_NOP;
-		}
-		else
-		{
+		} else {
 #ifdef KC_DEBUG
 			logerror("ram4 write enabled\n");
 #endif
@@ -1286,9 +1215,7 @@ static void kc85_4_update_0x04000(void)
 			/* set address of bank */
 			memory_set_bankptr(8, mem_ptr);
 		}
-	}
-	else
-	{
+	} else {
 #ifdef KC_DEBUG
 		logerror("no memory at ram4!\n");
 #endif
@@ -1300,7 +1227,6 @@ static void kc85_4_update_0x04000(void)
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4000, 0x7fff, 0, 0, wh);
 }
 
-
 /**
  * Update memory address 0x0c000-0x0e000
  */
@@ -1308,36 +1234,28 @@ static void kc85_4_update_0x0c000(void)
 {
 	read8_handler rh;
 
-	if (kc85_86_data & (1<<7))
-	{
+	if (kc85_86_data & (1 << 7)) {
 		/* CAOS rom takes priority */
 #ifdef KC_DEBUG
 		logerror("CAOS rom 0x0c000\n");
 #endif
-		memory_set_bankptr(5,memory_region(REGION_CPU1) + 0x012000);
+		memory_set_bankptr(5, memory_region(REGION_CPU1) + 0x012000);
 		rh = MRA8_BANK5;
-	}
-	else if (kc85_pio_data[0] & (1<<7))
-	{
+	} else if (kc85_pio_data[0] & (1 << 7)) {
 #ifdef KC_DEBUG
 		/* BASIC takes next priority */
-        logerror("BASIC rom 0x0c000\n");
+		logerror("BASIC rom 0x0c000\n");
 #endif
 
-        memory_set_bankptr(5, memory_region(REGION_CPU1) + 0x010000);
+		memory_set_bankptr(5, memory_region(REGION_CPU1) + 0x010000);
 		rh = MRA8_BANK5;
-	}
-	else
-	{
-		if (kc85_module_rom)
-		{
+	} else {
+		if (kc85_module_rom) {
 			logerror("module rom at 0xc000\n");
 
 			memory_set_bankptr(5, kc85_module_rom);
 			rh = MRA8_BANK5;
-		}
-		else
-		{
+		} else {
 
 #ifdef KC_DEBUG
 			logerror("No roms 0x0c000\n");
@@ -1355,18 +1273,15 @@ static void kc85_4_update_0x0e000(void)
 {
 	read8_handler rh;
 
-	if (kc85_pio_data[0] & (1<<0))
-	{
+	if (kc85_pio_data[0] & (1 << 0)) {
 		/* enable CAOS rom in memory range 0x0e000-0x0ffff */
 #ifdef KC_DEBUG
 		logerror("CAOS rom 0x0e000\n");
 #endif
 		/* read will access the rom */
-		memory_set_bankptr(6,memory_region(REGION_CPU1) + 0x013000);
+		memory_set_bankptr(6, memory_region(REGION_CPU1) + 0x013000);
 		rh = MRA8_BANK6;
-	}
-	else
-	{
+	} else {
 #ifdef KC_DEBUG
 		logerror("no rom 0x0e000\n");
 #endif
@@ -1399,49 +1314,47 @@ static void kc85_4_update_0x0e000(void)
  * bit 1: TONE 1
  * bit 0: TRUCK
  */
-WRITE8_HANDLER ( kc85_4_pio_data_w )
+WRITE8_HANDLER(kc85_4_pio_data_w)
 {
 	kc85_pio_data[offset] = data;
 	z80pio_d_w(0, offset, data);
 
-	switch (offset)
+	switch (offset) {
+
+	case 0 :
 	{
+		kc85_4_update_0x0c000();
+		kc85_4_update_0x0e000();
+		kc85_4_update_0x08000();
+		kc85_4_update_0x00000();
 
-		case 0:
-		{
-			kc85_4_update_0x0c000();
-			kc85_4_update_0x0e000();
-			kc85_4_update_0x08000();
-			kc85_4_update_0x00000();
+		kc_cassette_set_motor((data >> 6) & 0x01);
+	}
+	break;
 
-			kc_cassette_set_motor((data>>6) & 0x01);
-		}
-		break;
+	case 1 :
+	{
+		int speaker_level;
 
-		case 1:
-		{
-			int speaker_level;
+		kc85_4_update_0x08000();
 
-			kc85_4_update_0x08000();
+		/* 16 speaker levels */
+		speaker_level = (data >> 1) & 0x0f;
 
-			/* 16 speaker levels */
-			speaker_level = (data>>1) & 0x0f;
-
-			/*
+		/*
 			 * this might not be correct, the range might
 			 * be logarithmic and not linear!
 			 */
-			speaker_level_w(0, (speaker_level<<4));
-		}
-		break;
+		speaker_level_w(0, (speaker_level << 4));
+	}
+	break;
 	}
 }
 
-
-WRITE8_HANDLER ( kc85_4_86_w )
+WRITE8_HANDLER(kc85_4_86_w)
 {
 #ifdef KC_DEBUG
-	logerror("0x086 W: %02x\n",data);
+	logerror("0x086 W: %02x\n", data);
 #endif
 
 	kc85_86_data = data;
@@ -1450,16 +1363,15 @@ WRITE8_HANDLER ( kc85_4_86_w )
 	kc85_4_update_0x04000();
 }
 
- READ8_HANDLER ( kc85_4_86_r )
+READ8_HANDLER(kc85_4_86_r)
 {
 	return kc85_86_data;
 }
 
-
-WRITE8_HANDLER ( kc85_4_84_w )
+WRITE8_HANDLER(kc85_4_84_w)
 {
 #ifdef KC_DEBUG
-	logerror("0x084 W: %02x\n",data);
+	logerror("0x084 W: %02x\n", data);
 #endif
 	kc85_84_data = data;
 
@@ -1468,7 +1380,7 @@ WRITE8_HANDLER ( kc85_4_84_w )
 	kc85_4_update_0x08000();
 }
 
- READ8_HANDLER ( kc85_4_84_r )
+READ8_HANDLER(kc85_4_84_r)
 {
 	return kc85_84_data;
 }
@@ -1480,17 +1392,14 @@ static void kc85_3_update_0x0c000(void)
 {
 	read8_handler rh;
 
-	if (kc85_pio_data[0] & (1<<7))
-	{
+	if (kc85_pio_data[0] & (1 << 7)) {
 #ifdef KC_DEBUG
 		/* BASIC takes next priority */
 		logerror("BASIC rom 0x0c000\n");
 #endif
 		memory_set_bankptr(4, memory_region(REGION_CPU1) + 0x010000);
 		rh = MRA8_BANK4;
-	}
-	else
-	{
+	} else {
 #ifdef KC_DEBUG
 		logerror("No roms 0x0c000\n");
 #endif
@@ -1506,17 +1415,14 @@ static void kc85_3_update_0x0e000(void)
 {
 	read8_handler rh;
 
-	if (kc85_pio_data[0] & (1<<0))
-	{
+	if (kc85_pio_data[0] & (1 << 0)) {
 #ifdef KC_DEBUG
 		/* enable CAOS rom in memory range 0x0e000-0x0ffff */
 		logerror("CAOS rom 0x0e000\n");
 #endif
-		memory_set_bankptr(5,memory_region(REGION_CPU1) + 0x012000);
-        rh = MRA8_BANK5;
-	}
-	else
-	{
+		memory_set_bankptr(5, memory_region(REGION_CPU1) + 0x012000);
+		rh = MRA8_BANK5;
+	} else {
 #ifdef KC_DEBUG
 		logerror("no rom 0x0e000\n");
 #endif
@@ -1536,8 +1442,7 @@ static void kc85_3_update_0x00000(void)
 	write8_handler wh;
 
 	/* access ram? */
-	if (kc85_pio_data[0] & (1<<1))
-	{
+	if (kc85_pio_data[0] & (1 << 1)) {
 #ifdef KC_DEBUG
 		logerror("ram0 enabled\n");
 #endif
@@ -1547,8 +1452,7 @@ static void kc85_3_update_0x00000(void)
 		memory_set_bankptr(1, mess_ram);
 
 		/* write protect ram? */
-		if ((kc85_pio_data[0] & (1<<3))==0)
-		{
+		if ((kc85_pio_data[0] & (1 << 3)) == 0) {
 			/* yes */
 #ifdef KC_DEBUG
 			logerror("ram0 write protected\n");
@@ -1556,11 +1460,9 @@ static void kc85_3_update_0x00000(void)
 
 			/* ram is enabled and write protected */
 			wh = MWA8_NOP;
-		}
-		else
-		{
+		} else {
 #ifdef KC_DEBUG
-		logerror("ram0 write enabled\n");
+			logerror("ram0 write enabled\n");
 #endif
 
 			/* ram is enabled and write enabled */
@@ -1568,9 +1470,7 @@ static void kc85_3_update_0x00000(void)
 			/* set address of bank */
 			memory_set_bankptr(6, mess_ram);
 		}
-	}
-	else
-	{
+	} else {
 #ifdef KC_DEBUG
 		logerror("no memory at ram0!\n");
 #endif
@@ -1592,24 +1492,21 @@ static void kc85_3_update_0x08000(void)
 {
 	read8_handler rh;
 	write8_handler wh;
-    unsigned char *ram_page;
+	unsigned char* ram_page;
 
-    if (kc85_pio_data[0] & (1<<2))
-    {
-        /* IRM enabled */
+	if (kc85_pio_data[0] & (1 << 2)) {
+		/* IRM enabled */
 #ifdef KC_DEBUG
-        logerror("IRM enabled\n");
+		logerror("IRM enabled\n");
 #endif
-		ram_page = mess_ram+0x08000;
+		ram_page = mess_ram + 0x08000;
 
 		memory_set_bankptr(3, ram_page);
 		memory_set_bankptr(8, ram_page);
 
 		rh = MRA8_BANK3;
 		wh = MWA8_BANK8;
-    }
-    else if (kc85_pio_data[1] & (1<<5))
-    {
+	} else if (kc85_pio_data[1] & (1 << 5)) {
 		/* RAM8 ACCESS */
 #ifdef KC_DEBUG
 		logerror("RAM8 enabled\n");
@@ -1620,37 +1517,31 @@ static void kc85_3_update_0x08000(void)
 		rh = MRA8_BANK3;
 
 		/* write protect RAM8 ? */
-		if ((kc85_pio_data[1] & (1<<6))==0)
-		{
+		if ((kc85_pio_data[1] & (1 << 6)) == 0) {
 #ifdef KC_DEBUG
 			logerror("RAM8 write protected\n");
 #endif
 			/* ram8 is enabled and write protected */
 			wh = MWA8_NOP;
-		}
-		else
-		{
+		} else {
 #ifdef KC_DEBUG
 			logerror("RAM8 write enabled\n");
 #endif
 			/* ram8 is enabled and write enabled */
 			wh = MWA8_BANK8;
-			memory_set_bankptr(8,ram_page);
+			memory_set_bankptr(8, ram_page);
 		}
-    }
-    else
-    {
+	} else {
 #ifdef KC_DEBUG
 		logerror("no memory at ram8!\n");
 #endif
 		rh = MRA8_NOP;
 		wh = MWA8_NOP;
-    }
+	}
 
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8000, 0xbfff, 0, 0, rh);
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8000, 0xbfff, 0, 0, wh);
 }
-
 
 /*
  * PIO PORT A: port 0x088:
@@ -1676,80 +1567,73 @@ static void kc85_3_update_0x08000(void)
  * bit 1: TONE 1
  * bit 0: TRUCK
  */
-WRITE8_HANDLER ( kc85_3_pio_data_w )
+WRITE8_HANDLER(kc85_3_pio_data_w)
 {
-   kc85_pio_data[offset] = data;
-   z80pio_d_w(0, offset, data);
+	kc85_pio_data[offset] = data;
+	z80pio_d_w(0, offset, data);
 
-   switch (offset)
-   {
+	switch (offset) {
 
-		case 0:
-		{
-			kc85_3_update_0x0c000();
-			kc85_3_update_0x0e000();
-			kc85_3_update_0x00000();
+	case 0 :
+	{
+		kc85_3_update_0x0c000();
+		kc85_3_update_0x0e000();
+		kc85_3_update_0x00000();
 
-			kc_cassette_set_motor((data>>6) & 0x01);
-		}
-		break;
+		kc_cassette_set_motor((data >> 6) & 0x01);
+	}
+	break;
 
-		case 1:
-		{
-			int speaker_level;
+	case 1 :
+	{
+		int speaker_level;
 
-			kc85_3_update_0x08000();
+		kc85_3_update_0x08000();
 
-			/* 16 speaker levels */
-			speaker_level = (data>>1) & 0x0f;
+		/* 16 speaker levels */
+		speaker_level = (data >> 1) & 0x0f;
 
-			/*
+		/*
 			 * this might not be correct, the range might
 			 * be logarithmic and not linear!
 			 */
-			speaker_level_w(0, (speaker_level<<4));
-		}
-		break;
-   }
+		speaker_level_w(0, (speaker_level << 4));
+	}
+	break;
+	}
 }
-
 
 /* used by KC85/4 and KC85/3 */
 static int kc85_50hz_state;
 static int kc85_15khz_state;
 static int kc85_15khz_count;
 
- READ8_HANDLER ( kc85_unmapped_r )
+READ8_HANDLER(kc85_unmapped_r)
 {
 	return 0x0ff;
 }
-
-
 
 static void kc85_reset_timer_callback(int dummy)
 {
 	cpunum_set_reg(0, REG_PC, 0x0f000);
 }
 
- READ8_HANDLER ( kc85_pio_data_r )
+READ8_HANDLER(kc85_pio_data_r)
 {
-	return z80pio_d_r(0,offset);
+	return z80pio_d_r(0, offset);
 }
 
- READ8_HANDLER ( kc85_pio_control_r )
+READ8_HANDLER(kc85_pio_control_r)
 {
-	return z80pio_c_r(0,offset);
+	return z80pio_c_r(0, offset);
 }
 
-
-
-WRITE8_HANDLER ( kc85_pio_control_w )
+WRITE8_HANDLER(kc85_pio_control_w)
 {
-   z80pio_c_w(0, offset, data);
+	z80pio_c_w(0, offset, data);
 }
 
-
- READ8_HANDLER ( kc85_ctc_r )
+READ8_HANDLER(kc85_ctc_r)
 {
 	unsigned char data;
 
@@ -1757,12 +1641,11 @@ WRITE8_HANDLER ( kc85_pio_control_w )
 	return data;
 }
 
-WRITE8_HANDLER ( kc85_ctc_w )
+WRITE8_HANDLER(kc85_ctc_w)
 {
 
-	z80ctc_0_w(offset,data);
+	z80ctc_0_w(offset, data);
 }
-
 
 static void kc85_pio_interrupt(int state)
 {
@@ -1778,12 +1661,11 @@ static void kc85_ctc_interrupt(int state)
 /**
  * Used in KC85/4 & KC85/3 cassette interface
  */
-static void	kc85_pio_ardy_callback(int state)
+static void kc85_pio_ardy_callback(int state)
 {
 	kc_ardy = state & 0x01;
 #ifdef KC_DEBUG
-	if (state)
-	{
+	if (state) {
 		logerror("PIO A Ready\n");
 	}
 #endif
@@ -1798,8 +1680,7 @@ static void kc85_pio_brdy_callback(int state)
 {
 	kc_brdy = state & 0x01;
 #ifdef KC_DEBUG
-	if (state)
-	{
+	if (state) {
 		logerror("PIO B Ready\n");
 	}
 #endif
@@ -1807,9 +1688,9 @@ static void kc85_pio_brdy_callback(int state)
 
 static z80pio_interface kc85_pio_intf =
 {
-	kc85_pio_interrupt,		/* callback when change interrupt status */
-	kc85_pio_ardy_callback,	/* portA ready active callback */
-	kc85_pio_brdy_callback	/* portB ready active callback */
+	kc85_pio_interrupt,     /* callback when change interrupt status */
+	kc85_pio_ardy_callback, /* portA ready active callback */
+	kc85_pio_brdy_callback  /* portB ready active callback */
 };
 
 /**
@@ -1817,7 +1698,6 @@ static z80pio_interface kc85_pio_intf =
  */
 static WRITE8_HANDLER(kc85_zc0_callback)
 {
-
 
 }
 
@@ -1829,28 +1709,26 @@ static WRITE8_HANDLER(kc85_zc1_callback)
 
 }
 
-
 static void kc85_15khz_timer_callback(int dummy)
 {
 	/* toggle state of square wave */
-	kc85_15khz_state^=1;
+	kc85_15khz_state ^= 1;
 
 	/* set clock input for channel 2 and 3 to ctc */
-	z80ctc_0_trg0_w(0,kc85_15khz_state);
-	z80ctc_0_trg1_w(0,kc85_15khz_state);
+	z80ctc_0_trg0_w(0, kc85_15khz_state);
+	z80ctc_0_trg1_w(0, kc85_15khz_state);
 
 	kc85_15khz_count++;
 
-	if (kc85_15khz_count>=312)
-	{
+	if (kc85_15khz_count >= 312) {
 		kc85_15khz_count = 0;
 
 		/* toggle state of square wave */
-		kc85_50hz_state^=1;
+		kc85_50hz_state ^= 1;
 
 		/* set clock input for channel 2 and 3 to ctc */
-		z80ctc_0_trg2_w(0,kc85_50hz_state);
-		z80ctc_0_trg3_w(0,kc85_50hz_state);
+		z80ctc_0_trg2_w(0, kc85_50hz_state);
+		z80ctc_0_trg3_w(0, kc85_50hz_state);
 	}
 }
 
@@ -1860,25 +1738,24 @@ static void kc85_15khz_timer_callback(int dummy)
 static WRITE8_HANDLER(kc85_zc2_callback)
 {
 	/* is blink enabled? */
-	if (kc85_pio_data[1] & (1<<7))
-	{
+	if (kc85_pio_data[1] & (1 << 7)) {
 		/* yes */
 		/* toggle state of blink to video hardware */
 		kc85_video_set_blink_state(data);
 	}
 }
 
-static z80ctc_interface	kc85_ctc_intf =
+static z80ctc_interface kc85_ctc_intf =
 {
 	1379310.344828,
 	0,
-    kc85_ctc_interrupt,
+	kc85_ctc_interrupt,
 	kc85_zc0_callback,
 	kc85_zc1_callback,
-    kc85_zc2_callback
+	kc85_zc2_callback
 };
 
-static void	kc85_common_init(void)
+static void kc85_common_init(void)
 {
 	z80pio_init(0, &kc85_pio_intf);
 	z80ctc_init(0, &kc85_ctc_intf);
@@ -1901,7 +1778,7 @@ static void	kc85_common_init(void)
 	kc85_module_system_init();
 }
 
-MACHINE_RESET( kc85_4 )
+MACHINE_RESET(kc85_4)
 {
 	kc85_84_data = 0x0828;
 	kc85_86_data = 0x063;
@@ -1919,22 +1796,21 @@ MACHINE_RESET( kc85_4 )
 
 	kc85_4_update_0x00000();
 
-
 }
 
-MACHINE_RESET( kc85_4d )
+MACHINE_RESET(kc85_4d)
 {
 	machine_reset_kc85_4();
 	kc_disc_interface_init();
 }
 
-MACHINE_RESET( kc85_3 )
+MACHINE_RESET(kc85_3)
 {
 	kc85_pio_data[0] = 0x0f;
 	kc85_pio_data[1] = 0x0f1;
 
-	memory_set_bankptr(2,mess_ram+0x0c000);
-	memory_set_bankptr(7,mess_ram+0x0c000);
+	memory_set_bankptr(2, mess_ram + 0x0c000);
+	memory_set_bankptr(7, mess_ram + 0x0c000);
 
 	kc85_3_update_0x08000();
 	kc85_3_update_0x0c000();
@@ -1945,3 +1821,4 @@ MACHINE_RESET( kc85_3 )
 	kc85_3_update_0x00000();
 
 }
+

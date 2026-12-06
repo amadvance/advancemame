@@ -11,7 +11,7 @@
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details. 
+ * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
@@ -21,12 +21,13 @@
 #ifndef __TYPES_H
 #define __TYPES_H
 
-#define uint8 unsigned char
+#define uint8  unsigned char
 #define uint16 unsigned short
 #define uint32 unsigned long
 
-#define int8 signed char
+#define int8  signed char
 #define int16 signed short
 #define int32 signed long
 
 #endif
+

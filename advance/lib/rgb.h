@@ -38,9 +38,11 @@
 #include "extra.h"
 #include "fz.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /** \addtogroup Color */
 /*@{*/
@@ -49,9 +51,9 @@ extern "C" {
  * RGB color.
  */
 typedef struct adv_color_rgb_struct {
-	uint8 blue; /**< Blue channel. From 0 to 255. */
+	uint8 blue;  /**< Blue channel. From 0 to 255. */
 	uint8 green; /**< Green channel. From 0 to 255. */
-	uint8 red; /**< Red channel. From 0 to 255. */
+	uint8 red;   /**< Red channel. From 0 to 255. */
 	uint8 alpha; /**< Alpha channel. From 0 to 255. */
 } adv_color_rgb;
 
@@ -59,9 +61,9 @@ typedef struct adv_color_rgb_struct {
  * YUV color.
  */
 typedef struct adv_color_yuv_struct {
-	uint8 y; /**< Y channel. From 0 to 255. */
-	uint8 u; /**< U channel. From 0 to 255. */
-	uint8 v; /**< V channel. From 0 to 255. */
+	uint8 y;     /**< Y channel. From 0 to 255. */
+	uint8 u;     /**< U channel. From 0 to 255. */
+	uint8 v;     /**< V channel. From 0 to 255. */
 	uint8 alpha; /**< Alpha channel. From 0 to 255. */
 } adv_color_yuv;
 
@@ -74,23 +76,23 @@ typedef unsigned adv_pixel;
 typedef enum adv_color_type_enum {
 	adv_color_type_unknown = 0, /**< Unknown. */
 	adv_color_type_palette = 1, /**< Palette. */
-	adv_color_type_rgb = 2, /**< RGB. */
-	adv_color_type_yuy2 = 3, /**< YUY2 (2 sample). */
-	adv_color_type_text = 4, /**< Text. */
-	adv_color_type_gray = 5 /**< Gray. */
+	adv_color_type_rgb = 2,     /**< RGB. */
+	adv_color_type_yuy2 = 3,    /**< YUY2 (2 sample). */
+	adv_color_type_text = 4,    /**< Text. */
+	adv_color_type_gray = 5     /**< Gray. */
 } adv_color_type;
 
 /**
  * Color definition as bit nibble.
  */
 struct adv_color_def_bits {
-	unsigned type : 3; /**< Type bit. */
-	unsigned red_len : 4; /**< Bits for the red channel. */
-	unsigned red_pos : 5; /**< Shift for the red channel. */
-	unsigned green_len : 4; /**< Bits for the green channel. */
-	unsigned green_pos : 5; /**< Shift for the green channel. */
-	unsigned blue_len : 4; /**< Bits for the blue channel. */
-	unsigned blue_pos : 5; /**< Shift for the blue channel. */
+	unsigned type : 3;       /**< Type bit. */
+	unsigned red_len : 4;    /**< Bits for the red channel. */
+	unsigned red_pos : 5;    /**< Shift for the red channel. */
+	unsigned green_len : 4;  /**< Bits for the green channel. */
+	unsigned green_pos : 5;  /**< Shift for the green channel. */
+	unsigned blue_len : 4;   /**< Bits for the blue channel. */
+	unsigned blue_pos : 5;   /**< Shift for the blue channel. */
 	unsigned alpha_size : 2; /**< Extra alpha bytes. */
 	/* 3+5*3+4*3+2 = 32 bit */
 };
@@ -248,9 +250,11 @@ adv_pixel rgb_conv_mask_get(unsigned s_len, unsigned s_pos, unsigned d_len, unsi
 
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

@@ -3,8 +3,7 @@
 #ifndef MUI_TEXT_H
 #define MUI_TEXT_H
 
-enum
-{
+enum {
 	UI_comp1 = UI_last_mame_entry,
 	UI_comp2,
 	UI_keyb1,
@@ -37,9 +36,9 @@ enum
 	UI_configuration,
 	UI_categories,
 	UI_quitfileselector,
-	UI_filespecification,	/* IMPORTANT: be careful to ensure that the following */
-	UI_cartridge,			/* device list matches the order found in device.h    */
-	UI_floppydisk,			/* and is ALWAYS placed after UI_filespecification    */
+	UI_filespecification, /* IMPORTANT: be careful to ensure that the following */
+	UI_cartridge,         /* device list matches the order found in device.h    */
+	UI_floppydisk,        /* and is ALWAYS placed after UI_filespecification    */
 	UI_harddisk,
 	UI_cylinder,
 	UI_cassette,
@@ -55,3 +54,4 @@ enum
 };
 
 #endif /* MUI_TEXT_H */
+

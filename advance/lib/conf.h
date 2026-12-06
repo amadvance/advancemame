@@ -35,9 +35,11 @@
 #ifndef __CONF_H
 #define __CONF_H
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 #include "extra.h"
 
@@ -55,7 +57,7 @@ typedef struct adv_conf_enum_string_struct {
  */
 typedef struct adv_conf_enum_int_struct {
 	const char* value; /**< String to print in the configuration file. */
-	int map; /**< Value to use. */
+	int map;           /**< Value to use. */
 } adv_conf_enum_int;
 
 /**
@@ -119,11 +121,11 @@ struct adv_conf_option_struct {
  * This struct contains a single configuration file.
  */
 struct adv_conf_input_struct {
-	char* file_in; /**< File path for input. [heap] */
+	char* file_in;  /**< File path for input. [heap] */
 	char* file_out; /**< File path for output. [heap]. ==0 for readonly. */
 
 	struct adv_conf_conv_struct* conv_map; /**< Vector of conversion */
-	unsigned conv_mac; /** Number of conversion */
+	unsigned conv_mac;                     /** Number of conversion */
 
 	adv_bool ignore_unknown_flag; /**< If the unknown options must be ignored */
 
@@ -139,11 +141,11 @@ struct adv_conf_input_struct {
  */
 typedef struct adv_conf_value_struct {
 	struct adv_conf_option_struct* option; /**< Registration entry of the value. */
-	struct adv_conf_input_struct* input; /**< File where the value lives. */
+	struct adv_conf_input_struct* input;   /**< File where the value lives. */
 
 	char* section; /**< Section of the value */
 	char* comment; /**< Comment before the value */
-	char* format; /**< Formatted text of the value */
+	char* format;  /**< Formatted text of the value */
 
 	union {
 		adv_bool bool_value;
@@ -164,10 +166,10 @@ typedef struct adv_conf_value_struct {
  */
 typedef struct adv_conf_struct {
 	struct adv_conf_option_struct* option_list; /**< List of option. */
-	struct adv_conf_input_struct* input_list; /**< List of input. */
-	struct adv_conf_value_struct* value_list; /**< List of value. */
+	struct adv_conf_input_struct* input_list;   /**< List of input. */
+	struct adv_conf_value_struct* value_list;   /**< List of value. */
 
-	char** section_map; /**< Vector of section to search. [heap] */
+	char** section_map;   /**< Vector of section to search. [heap] */
 	unsigned section_mac; /**< Size of the vector of sections */
 
 	adv_bool is_modified; /**< If the configuration need to be saved */
@@ -189,7 +191,7 @@ enum conf_callback_error {
 	conf_error_unknown, /**< Unknown option. */
 	conf_error_invalid, /**< Invalid argument. */
 	conf_error_missing, /**< Missing argument. */
-	conf_error_failure /**< Input failure. */
+	conf_error_failure  /**< Input failure. */
 };
 
 /**
@@ -205,9 +207,8 @@ typedef void conf_error_callback (void* context, enum conf_callback_error error,
 
 adv_error conf_save(adv_conf* context, adv_bool force, adv_bool quiet, conf_error_callback* error, void* error_context);
 
-
-#define ADV_CONF_CONV_AUTOREG_NO 0 /**< Conversion without autoregistration. */
-#define ADV_CONF_CONV_AUTOREG_MULTI 1 /**< Conversion with autoregistration in multi mode. */
+#define ADV_CONF_CONV_AUTOREG_NO     0 /**< Conversion without autoregistration. */
+#define ADV_CONF_CONV_AUTOREG_MULTI  1 /**< Conversion with autoregistration in multi mode. */
 #define ADV_CONF_CONV_AUTOREG_SINGLE 2 /**< Conversion with autoregistration in single mode. */
 
 /**
@@ -215,13 +216,13 @@ adv_error conf_save(adv_conf* context, adv_bool force, adv_bool quiet, conf_erro
  * This struct can be used to specify a conversion filter reading the options.
  */
 typedef struct adv_conf_conv_struct {
-	const char* section_glob; /**< Option to recognize. * any char. */
-	const char* tag_glob; /**< Option to recognize. * any char. */
-	const char* value_glob; /**< Value to recognize. * any char. */
+	const char* section_glob;   /**< Option to recognize. * any char. */
+	const char* tag_glob;       /**< Option to recognize. * any char. */
+	const char* value_glob;     /**< Value to recognize. * any char. */
 	const char* section_result; /**< Conversion. %s for the whole original record. */
-	const char* tag_result; /**< Conversion. %s for the whole original record. Setting an empty tag automatically ignore the option. */
-	const char* value_result; /**< Conversion. %s for the whole original record. */
-	int autoreg; /**< Auto registration. One of ADV_CONF_CONF_AUTOREG_*. */
+	const char* tag_result;     /**< Conversion. %s for the whole original record. Setting an empty tag automatically ignore the option. */
+	const char* value_result;   /**< Conversion. %s for the whole original record. */
+	int autoreg;                /**< Auto registration. One of ADV_CONF_CONF_AUTOREG_*. */
 } adv_conf_conv;
 
 adv_error conf_input_file_load(adv_conf* context, int priority, const char* file, conf_error_callback* error, void* error_context);
@@ -251,7 +252,7 @@ void conf_string_register_enum_default(adv_conf* context, const char* tag, adv_c
  * Iterator for multi value options.
  */
 typedef struct adv_conf_iterator_struct {
-	adv_conf* context; /**< Parent context. */
+	adv_conf* context;                   /**< Parent context. */
 	struct adv_conf_value_struct* value; /**< Value. */
 } adv_conf_iterator;
 
@@ -311,9 +312,11 @@ adv_error conf_autoreg_remove(adv_conf* context, const char* section, const char
 
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

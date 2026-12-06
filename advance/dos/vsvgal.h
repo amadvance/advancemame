@@ -37,13 +37,15 @@
 
 #include "videodrv.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 typedef struct svgaline_video_mode_struct {
 	unsigned index; /**< Mode index. */
-	adv_crtc crtc; /**< CRTC values. */
+	adv_crtc crtc;  /**< CRTC values. */
 } svgaline_video_mode;
 
 adv_error svgaline_init(int device_id, adv_output output, unsigned overlay_size, adv_cursor cursor);
@@ -84,9 +86,11 @@ adv_error svgaline_load(adv_conf* context);
  */
 extern adv_video_driver video_svgaline_driver;
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

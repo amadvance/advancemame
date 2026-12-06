@@ -14,21 +14,19 @@
 #include "mame.h"
 
 /* debugging parameters */
-#define LOG_PUT_SAMPLES			0
-#define DUMP_CASSETTES			0
+#define LOG_PUT_SAMPLES 0
+#define DUMP_CASSETTES  0
 
-#define SAMPLES_PER_BLOCK		0x40000
-#define CASSETTE_FLAG_DIRTY		0x10000
+#define SAMPLES_PER_BLOCK   0x40000
+#define CASSETTE_FLAG_DIRTY 0x10000
 
-struct sample_block
-{
-	INT32 *block;
+struct sample_block {
+	INT32* block;
 	size_t sample_count;
 };
 
-struct _cassette_image
-{
-	const struct CassetteFormat *format;
+struct _cassette_image {
+	const struct CassetteFormat* format;
 	struct io_generic io;
 	memory_pool pool;
 
@@ -36,16 +34,13 @@ struct _cassette_image
 	int flags;
 	UINT32 sample_frequency;
 
-	struct sample_block *blocks;
+	struct sample_block* blocks;
 	size_t block_count;
 	size_t sample_count;
 };
 
-
 CASSETTE_FORMATLIST_START(cassette_default_formats)
 CASSETTE_FORMATLIST_END
-
-
 
 static double map_double(double d, UINT64 low, UINT64 high, UINT64 value)
 {
@@ -57,40 +52,34 @@ static double map_double(double d, UINT64 low, UINT64 high, UINT64 value)
 #endif
 }
 
-
-
 static size_t waveform_bytes_per_sample(int waveform_flags)
 {
 	return 1 << ((waveform_flags & 0x06) / 2);
 }
 
-
-
 static INT32 extrapolate8(INT8 value)
 {
-	return ((INT32) value) << 24;
+	return ((INT32)value) << 24;
 }
 
 static INT32 extrapolate16(INT16 value)
 {
-	return ((INT32) value) << 16;
+	return ((INT32)value) << 16;
 }
 
 static INT8 interpolate8(INT32 value)
 {
-	return (INT8) (value >> 24);
+	return (INT8)(value >> 24);
 }
 
 static INT16 interpolate16(INT32 value)
 {
-	return (INT16) (value >> 16);
+	return (INT16)(value >> 16);
 }
 
-
-
-static cassette_image *cassette_init(const struct CassetteFormat *format, void *file, const struct io_procs *procs, int flags)
+static cassette_image* cassette_init(const struct CassetteFormat* format, void* file, const struct io_procs* procs, int flags)
 {
-	cassette_image *cassette;
+	cassette_image* cassette;
 
 	cassette = malloc(sizeof(struct _cassette_image));
 	if (!cassette)
@@ -105,12 +94,9 @@ static cassette_image *cassette_init(const struct CassetteFormat *format, void *
 	return cassette;
 }
 
-
-
-static void cassette_finishinit(casserr_t err, cassette_image *cassette, cassette_image **outcassette)
+static void cassette_finishinit(casserr_t err, cassette_image* cassette, cassette_image** outcassette)
 {
-	if (cassette && (err || !outcassette))
-	{
+	if (cassette && (err || !outcassette)) {
 		cassette_close(cassette);
 		cassette = NULL;
 	}
@@ -118,9 +104,7 @@ static void cassette_finishinit(casserr_t err, cassette_image *cassette, cassett
 		*outcassette = cassette;
 }
 
-
-
-static int good_format(const struct CassetteFormat *format, const char *extension, int flags)
+static int good_format(const struct CassetteFormat* format, const char* extension, int flags)
 {
 	if (extension && !findextension(format->extensions, extension))
 		return FALSE;
@@ -129,15 +113,13 @@ static int good_format(const struct CassetteFormat *format, const char *extensio
 	return TRUE;
 }
 
-
-
-casserr_t cassette_open_choices(void *file, const struct io_procs *procs, const char *extension,
-	const struct CassetteFormat **formats, int flags, cassette_image **outcassette)
+casserr_t cassette_open_choices(void* file, const struct io_procs* procs, const char* extension,
+	const struct CassetteFormat** formats, int flags, cassette_image** outcassette)
 {
 	casserr_t err;
-	cassette_image *cassette;
-	const struct CassetteFormat *format;
-	struct CassetteOptions opts = {0, };
+	cassette_image* cassette;
+	const struct CassetteFormat* format;
+	struct CassetteOptions opts = { 0, };
 	int i;
 
 	/* if not specified, use the dummy arguments */
@@ -146,18 +128,15 @@ casserr_t cassette_open_choices(void *file, const struct io_procs *procs, const 
 
 	/* create the cassette object */
 	cassette = cassette_init(NULL, file, procs, flags);
-	if (!cassette)
-	{
+	if (!cassette) {
 		err = CASSETTE_ERROR_OUTOFMEMORY;
 		goto done;
 	}
 
 	/* identify the image */
 	format = NULL;
-	for (i = 0; !format && formats[i]; i++)
-	{
-		if (good_format(formats[i], extension, flags))
-		{
+	for (i = 0; !format && formats[i]; i++) {
+		if (good_format(formats[i], extension, flags)) {
 			format = formats[i];
 			memset(&opts, 0, sizeof(opts));
 			err = format->identify(cassette, &opts);
@@ -169,8 +148,7 @@ casserr_t cassette_open_choices(void *file, const struct io_procs *procs, const 
 	}
 
 	/* have we found a proper format */
-	if (!format)
-	{
+	if (!format) {
 		err = CASSETTE_ERROR_INVALIDIMAGE;
 		goto done;
 	}
@@ -194,24 +172,20 @@ done:
 	return err;
 }
 
-
-
-casserr_t cassette_open(void *file, const struct io_procs *procs,
-	const struct CassetteFormat *format, int flags, cassette_image **outcassette)
+casserr_t cassette_open(void* file, const struct io_procs* procs,
+	const struct CassetteFormat* format, int flags, cassette_image** outcassette)
 {
-	const struct CassetteFormat *formats[2];
+	const struct CassetteFormat* formats[2];
 	formats[0] = format;
 	formats[1] = NULL;
 	return cassette_open_choices(file, procs, NULL, formats, flags, outcassette);
 }
 
-
-
-casserr_t cassette_create(void *file, const struct io_procs *procs, const struct CassetteFormat *format,
-	const struct CassetteOptions *opts, int flags, cassette_image **outcassette)
+casserr_t cassette_create(void* file, const struct io_procs* procs, const struct CassetteFormat* format,
+	const struct CassetteOptions* opts, int flags, cassette_image** outcassette)
 {
 	casserr_t err;
-	cassette_image *cassette;
+	cassette_image* cassette;
 	static struct CassetteOptions default_options = { 1, 16, 44100 };
 
 	/* cannot create to a read only image */
@@ -228,8 +202,7 @@ casserr_t cassette_create(void *file, const struct io_procs *procs, const struct
 
 	/* create the cassette object */
 	cassette = cassette_init(format, file, procs, flags);
-	if (!cassette)
-	{
+	if (!cassette) {
 		err = CASSETTE_ERROR_OUTOFMEMORY;
 		goto done;
 	}
@@ -245,18 +218,14 @@ done:
 	return err;
 }
 
-
-
-static casserr_t cassette_perform_save(cassette_image *cassette)
+static casserr_t cassette_perform_save(cassette_image* cassette)
 {
 	struct CassetteInfo info;
 	cassette_get_info(cassette, &info);
 	return cassette->format->save(cassette, &info);
 }
 
-
-
-casserr_t cassette_save(cassette_image *cassette)
+casserr_t cassette_save(cassette_image* cassette)
 {
 	casserr_t err;
 
@@ -271,20 +240,16 @@ casserr_t cassette_save(cassette_image *cassette)
 	return CASSETTE_ERROR_SUCCESS;
 }
 
-
-
-void cassette_get_info(cassette_image *cassette, struct CassetteInfo *info)
+void cassette_get_info(cassette_image* cassette, struct CassetteInfo* info)
 {
 	memset(info, 0, sizeof(*info));
 	info->channels = cassette->channels;
 	info->sample_count = cassette->sample_count;
 	info->sample_frequency = cassette->sample_frequency;
-	info->bits_per_sample = (int) waveform_bytes_per_sample(cassette->flags) * 8;
+	info->bits_per_sample = (int)waveform_bytes_per_sample(cassette->flags) * 8;
 }
 
-
-
-void cassette_close(cassette_image *cassette)
+void cassette_close(cassette_image* cassette)
 {
 	if ((cassette->flags & CASSETTE_FLAG_DIRTY) && (cassette->flags & CASSETTE_FLAG_SAVEONEXIT))
 		cassette_save(cassette);
@@ -292,9 +257,7 @@ void cassette_close(cassette_image *cassette)
 	free(cassette);
 }
 
-
-
-void cassette_change(cassette_image *cassette, void *file, const struct io_procs *procs, const struct CassetteFormat *format, int flags)
+void cassette_change(cassette_image* cassette, void* file, const struct io_procs* procs, const struct CassetteFormat* format, int flags)
 {
 	if ((flags & CASSETTE_FLAG_READONLY) == 0)
 		flags |= CASSETTE_FLAG_DIRTY;
@@ -304,59 +267,43 @@ void cassette_change(cassette_image *cassette, void *file, const struct io_procs
 	cassette->flags = flags;
 }
 
-
-
-void cassette_image_read(cassette_image *cassette, void *buffer, UINT64 offset, size_t length)
+void cassette_image_read(cassette_image* cassette, void* buffer, UINT64 offset, size_t length)
 {
 	io_generic_read(&cassette->io, buffer, offset, length);
 }
 
-
-
-void cassette_image_write(cassette_image *cassette, const void *buffer, UINT64 offset, size_t length)
+void cassette_image_write(cassette_image* cassette, const void* buffer, UINT64 offset, size_t length)
 {
 	io_generic_write(&cassette->io, buffer, offset, length);
 }
 
-
-
-UINT64 cassette_image_size(cassette_image *cassette)
+UINT64 cassette_image_size(cassette_image* cassette)
 {
 	return io_generic_size(&cassette->io);
 }
 
-
-
-struct manipulation_ranges
-{
+struct manipulation_ranges {
 	int channel_first;
 	int channel_last;
 	size_t sample_first;
 	size_t sample_last;
 };
 
-
-
 static size_t my_round(double d)
 {
 	size_t result;
 	d += 0.5;
-	result = (size_t) d;
+	result = (size_t)d;
 	return result;
 }
 
-
-
-static casserr_t compute_manipulation_ranges(cassette_image *cassette, int channel,
-	double time_index, double sample_period, struct manipulation_ranges *ranges)
+static casserr_t compute_manipulation_ranges(cassette_image* cassette, int channel,
+	double time_index, double sample_period, struct manipulation_ranges* ranges)
 {
-	if (channel < 0)
-	{
+	if (channel < 0) {
 		ranges->channel_first = 0;
 		ranges->channel_last = cassette->channels - 1;
-	}
-	else
-	{
+	} else {
 		ranges->channel_first = channel;
 		ranges->channel_last = channel;
 	}
@@ -370,18 +317,16 @@ static casserr_t compute_manipulation_ranges(cassette_image *cassette, int chann
 	return CASSETTE_ERROR_SUCCESS;
 }
 
-
-
-static casserr_t lookup_sample(cassette_image *cassette, int channel, size_t sample, int allocate, INT32 **ptr)
+static casserr_t lookup_sample(cassette_image* cassette, int channel, size_t sample, int allocate, INT32** ptr)
 {
 	size_t sample_block;
 	size_t sample_index;
 	size_t sample_size;
 	size_t new_block_count;
 	size_t new_block_sample_count;
-	INT32 *new_block;
-	struct sample_block *new_blocks;
-	struct sample_block *block;
+	INT32* new_block;
+	struct sample_block* new_blocks;
+	struct sample_block* block;
 
 	*ptr = NULL;
 	sample_block = (sample / SAMPLES_PER_BLOCK) * cassette->channels + channel;
@@ -389,8 +334,7 @@ static casserr_t lookup_sample(cassette_image *cassette, int channel, size_t sam
 	sample_size = sizeof(block->block[0]);
 
 	/* is this block beyond the edge of our waveform? */
-	if (sample_block >= cassette->block_count)
-	{
+	if (sample_block >= cassette->block_count) {
 		if (!allocate)
 			return CASSETTE_ERROR_SUCCESS;
 
@@ -408,8 +352,7 @@ static casserr_t lookup_sample(cassette_image *cassette, int channel, size_t sam
 	block = &cassette->blocks[sample_block];
 
 	/* is this sample access off the current block? */
-	if (sample_index >= block->sample_count)
-	{
+	if (sample_index >= block->sample_count) {
 		if (!allocate)
 			return CASSETTE_ERROR_SUCCESS;
 
@@ -428,18 +371,16 @@ static casserr_t lookup_sample(cassette_image *cassette, int channel, size_t sam
 	return CASSETTE_ERROR_SUCCESS;
 }
 
-
-
-casserr_t cassette_get_samples(cassette_image *cassette, int channel,
+casserr_t cassette_get_samples(cassette_image* cassette, int channel,
 	double time_index, double sample_period, size_t sample_count, size_t sample_bytes,
-	void *samples, int waveform_flags)
+	void* samples, int waveform_flags)
 {
 	casserr_t err;
 	struct manipulation_ranges ranges;
 	size_t sample_index;
 	size_t cassette_sample_index;
-	UINT8 *dest_ptr;
-	const INT32 *source_ptr;
+	UINT8* dest_ptr;
+	const INT32* source_ptr;
 	double d;
 	INT16 word;
 	INT32 dword;
@@ -451,16 +392,14 @@ casserr_t cassette_get_samples(cassette_image *cassette, int channel,
 	if (err)
 		return err;
 
-	for (sample_index = 0; sample_index < sample_count; sample_index++)
-	{
+	for (sample_index = 0; sample_index < sample_count; sample_index++) {
 		sum = 0;
 
-		for (channel = ranges.channel_first; channel <= ranges.channel_last; channel++)
-		{
+		for (channel = ranges.channel_first; channel <= ranges.channel_last; channel++) {
 			/* find the sample that we are putting */
 			d = map_double(ranges.sample_last + 1 - ranges.sample_first, 0, sample_count, sample_index) + ranges.sample_first;
-			cassette_sample_index = (size_t) d;
-			err = lookup_sample(cassette, channel, cassette_sample_index, TRUE, (INT32 **) &source_ptr);
+			cassette_sample_index = (size_t)d;
+			err = lookup_sample(cassette, channel, cassette_sample_index, TRUE, (INT32**)&source_ptr);
 			if (err)
 				return err;
 
@@ -473,42 +412,39 @@ casserr_t cassette_get_samples(cassette_image *cassette, int channel,
 		/* and write out the result */
 		dest_ptr = samples;
 		dest_ptr += waveform_bytes_per_sample(waveform_flags) * sample_index;
-		switch(waveform_bytes_per_sample(waveform_flags))
-		{
-			case 1:
-				*((INT8 *) dest_ptr) = interpolate8(sum);
-				break;
-			case 2:
-				word = interpolate16(sum);
-				if (waveform_flags & CASSETTE_WAVEFORM_ENDIAN_FLIP)
-					word = FLIPENDIAN_INT16(word);
-				*((INT16 *) dest_ptr) = word;
-				break;
-			case 4:
-				dword = sum;
-				if (waveform_flags & CASSETTE_WAVEFORM_ENDIAN_FLIP)
-					dword = FLIPENDIAN_INT32(dword);
-				*((INT32 *) dest_ptr) = dword;
-				break;
+		switch (waveform_bytes_per_sample(waveform_flags)) {
+		case 1 :
+			*((INT8*)dest_ptr) = interpolate8(sum);
+			break;
+		case 2 :
+			word = interpolate16(sum);
+			if (waveform_flags & CASSETTE_WAVEFORM_ENDIAN_FLIP)
+				word = FLIPENDIAN_INT16(word);
+			*((INT16*)dest_ptr) = word;
+			break;
+		case 4 :
+			dword = sum;
+			if (waveform_flags & CASSETTE_WAVEFORM_ENDIAN_FLIP)
+				dword = FLIPENDIAN_INT32(dword);
+			*((INT32*)dest_ptr) = dword;
+			break;
 		}
 	}
 	return CASSETTE_ERROR_SUCCESS;
 }
 
-
-
-casserr_t cassette_put_samples(cassette_image *cassette, int channel,
+casserr_t cassette_put_samples(cassette_image* cassette, int channel,
 	double time_index, double sample_period, size_t sample_count, size_t sample_bytes,
-	const void *samples, int waveform_flags)
+	const void* samples, int waveform_flags)
 {
 	casserr_t err;
 	struct manipulation_ranges ranges;
 	size_t sample_index;
-	INT32 *dest_ptr;
+	INT32* dest_ptr;
 	INT32 dest_value;
 	INT16 word;
 	INT32 dword;
-	const UINT8 *source_ptr;
+	const UINT8* source_ptr;
 	double d;
 
 	assert(cassette);
@@ -520,47 +456,44 @@ casserr_t cassette_put_samples(cassette_image *cassette, int channel,
 	if (err)
 		return err;
 
-	if (cassette->sample_count < ranges.sample_last+1)
+	if (cassette->sample_count < ranges.sample_last + 1)
 		cassette->sample_count = ranges.sample_last + 1;
 	cassette->flags |= CASSETTE_FLAG_DIRTY;
 
-	if (LOG_PUT_SAMPLES)
-	{
+	if (LOG_PUT_SAMPLES) {
 		logerror("cassette_put_samples(): Putting samples TIME=[%2.6g..%2.6g] INDEX=[%i..%i]\n",
-			time_index,				time_index + sample_period,
-			(int)ranges.sample_first,	(int)ranges.sample_last);
+			time_index, time_index + sample_period,
+			(int)ranges.sample_first, (int)ranges.sample_last);
 	}
 
-	for (sample_index = ranges.sample_first; sample_index <= ranges.sample_last; sample_index++)
-	{
+	for (sample_index = ranges.sample_first; sample_index <= ranges.sample_last; sample_index++) {
 		/* figure out the source pointer */
 		d = map_double(sample_count, ranges.sample_first, ranges.sample_last + 1, sample_index);
 		source_ptr = samples;
-		source_ptr += ((size_t) d) * sample_bytes;
+		source_ptr += ((size_t)d) * sample_bytes;
 
 		/* compute the value that we are writing */
-		switch(waveform_bytes_per_sample(waveform_flags)) {
-		case 1:
-			dest_value = extrapolate8(*((INT8 *) source_ptr));
+		switch (waveform_bytes_per_sample(waveform_flags)) {
+		case 1 :
+			dest_value = extrapolate8(*((INT8*)source_ptr));
 			break;
-		case 2:
-			word = *((INT16 *) source_ptr);
+		case 2 :
+			word = *((INT16*)source_ptr);
 			if (waveform_flags & CASSETTE_WAVEFORM_ENDIAN_FLIP)
 				word = FLIPENDIAN_INT16(word);
 			dest_value = extrapolate16(word);
 			break;
-		case 4:
-			dword = *((INT32 *) source_ptr);
+		case 4 :
+			dword = *((INT32*)source_ptr);
 			if (waveform_flags & CASSETTE_WAVEFORM_ENDIAN_FLIP)
 				dword = FLIPENDIAN_INT32(dword);
 			dest_value = dword;
 			break;
-		default:
+		default :
 			return CASSETTE_ERROR_INTERNAL;
 		}
 
-		for (channel = ranges.channel_first; channel <= ranges.channel_last; channel++)
-		{
+		for (channel = ranges.channel_first; channel <= ranges.channel_last; channel++) {
 			/* find the sample that we are putting */
 			err = lookup_sample(cassette, channel, sample_index, TRUE, &dest_ptr);
 			if (err)
@@ -571,27 +504,21 @@ casserr_t cassette_put_samples(cassette_image *cassette, int channel,
 	return CASSETTE_ERROR_SUCCESS;
 }
 
-
-
-casserr_t cassette_get_sample(cassette_image *cassette, int channel,
-	double time_index, double sample_period, INT32 *sample)
+casserr_t cassette_get_sample(cassette_image* cassette, int channel,
+	double time_index, double sample_period, INT32* sample)
 {
 	return cassette_get_samples(cassette, channel, time_index,
-		 sample_period, 1, 0, sample, CASSETTE_WAVEFORM_32BIT);
+			sample_period, 1, 0, sample, CASSETTE_WAVEFORM_32BIT);
 }
 
-
-
-casserr_t cassette_put_sample(cassette_image *cassette, int channel,
+casserr_t cassette_put_sample(cassette_image* cassette, int channel,
 	double time_index, double sample_period, INT32 sample)
 {
 	return cassette_put_samples(cassette, channel, time_index,
-		 sample_period, 1, 0, &sample, CASSETTE_WAVEFORM_32BIT);
+			sample_period, 1, 0, &sample, CASSETTE_WAVEFORM_32BIT);
 }
 
-
-
-casserr_t cassette_read_samples(cassette_image *cassette, int channels, double time_index,
+casserr_t cassette_read_samples(cassette_image* cassette, int channels, double time_index,
 	double sample_period, size_t sample_count, UINT64 offset, int waveform_flags)
 {
 	casserr_t err;
@@ -607,18 +534,16 @@ casserr_t cassette_read_samples(cassette_image *cassette, int channels, double t
 	bytes_per_sample = waveform_bytes_per_sample(waveform_flags);
 	sample_bytes = bytes_per_sample * channels;
 
-	while(samples_loaded < sample_count)
-	{
+	while (samples_loaded < sample_count) {
 		chunk_sample_count = MIN(sizeof(buffer) / sample_bytes, (sample_count - samples_loaded));
 		chunk_sample_period = map_double(sample_period, 0, sample_count, chunk_sample_count);
 		chunk_time_index = time_index + map_double(sample_period, 0, sample_count, samples_loaded);
 
 		cassette_image_read(cassette, buffer, offset, chunk_sample_count * sample_bytes);
 
-		for (channel = 0; channel < channels; channel++)
-		{
+		for (channel = 0; channel < channels; channel++) {
 			err = cassette_put_samples(cassette, channel, chunk_time_index, chunk_sample_period,
-				chunk_sample_count, sample_bytes, &buffer[channel * bytes_per_sample], waveform_flags);
+					chunk_sample_count, sample_bytes, &buffer[channel * bytes_per_sample], waveform_flags);
 			if (err)
 				return err;
 		}
@@ -629,9 +554,7 @@ casserr_t cassette_read_samples(cassette_image *cassette, int channels, double t
 	return CASSETTE_ERROR_SUCCESS;
 }
 
-
-
-casserr_t cassette_write_samples(cassette_image *cassette, int channels, double time_index,
+casserr_t cassette_write_samples(cassette_image* cassette, int channels, double time_index,
 	double sample_period, size_t sample_count, UINT64 offset, int waveform_flags)
 {
 	casserr_t err;
@@ -647,16 +570,14 @@ casserr_t cassette_write_samples(cassette_image *cassette, int channels, double 
 	bytes_per_sample = waveform_bytes_per_sample(waveform_flags);
 	sample_bytes = bytes_per_sample * channels;
 
-	while(samples_saved < sample_count)
-	{
+	while (samples_saved < sample_count) {
 		chunk_sample_count = MIN(sizeof(buffer) / sample_bytes, (sample_count - samples_saved));
 		chunk_sample_period = map_double(sample_period, 0, sample_count, chunk_sample_count);
 		chunk_time_index = time_index + map_double(sample_period, 0, sample_count, samples_saved);
 
-		for (channel = 0; channel < channels; channel++)
-		{
+		for (channel = 0; channel < channels; channel++) {
 			err = cassette_get_samples(cassette, channel, chunk_time_index, chunk_sample_period,
-				chunk_sample_count, sample_bytes, &buffer[channel * bytes_per_sample], waveform_flags);
+					chunk_sample_count, sample_bytes, &buffer[channel * bytes_per_sample], waveform_flags);
 			if (err)
 				return err;
 		}
@@ -669,47 +590,38 @@ casserr_t cassette_write_samples(cassette_image *cassette, int channels, double 
 	return CASSETTE_ERROR_SUCCESS;
 }
 
-
-
-static const INT8 *choose_wave(const struct CassetteModulation *modulation, size_t *wave_bytes_length)
+static const INT8* choose_wave(const struct CassetteModulation* modulation, size_t* wave_bytes_length)
 {
 	static const INT8 square_wave[] = { -128, 127 };
 	static const INT8 sine_wave[] = { 0, 48, 89, 117, 127, 117, 89, 48, 0, -48, -89, -117, -127, -117, -89, -48 };
 
-	if (modulation->flags & CASSETTE_MODULATION_SINEWAVE)
-	{
+	if (modulation->flags & CASSETTE_MODULATION_SINEWAVE) {
 		*wave_bytes_length = sizeof(sine_wave) / sizeof(sine_wave[0]);
 		return sine_wave;
-	}
-	else
-	{
+	} else {
 		*wave_bytes_length = sizeof(square_wave) / sizeof(square_wave[0]);
 		return square_wave;
 	}
 }
 
-
-
-casserr_t cassette_modulation_identify(cassette_image *cassette, const struct CassetteModulation *modulation,
-	struct CassetteOptions *opts)
+casserr_t cassette_modulation_identify(cassette_image* cassette, const struct CassetteModulation* modulation,
+	struct CassetteOptions* opts)
 {
 	size_t wave_bytes_length;
 	choose_wave(modulation, &wave_bytes_length);
 	opts->bits_per_sample = 8;
 	opts->channels = 1;
-	opts->sample_frequency = (UINT32) (MAX(modulation->zero_frequency_high, modulation->one_frequency_high) * wave_bytes_length * 2);
+	opts->sample_frequency = (UINT32)(MAX(modulation->zero_frequency_high, modulation->one_frequency_high) * wave_bytes_length * 2);
 	return CASSETTE_ERROR_SUCCESS;
 }
 
-
-
-casserr_t cassette_put_modulated_data(cassette_image *cassette, int channel, double time_index,
-	const void *data, size_t data_length, const struct CassetteModulation *modulation,
-	double *time_displacement)
+casserr_t cassette_put_modulated_data(cassette_image* cassette, int channel, double time_index,
+	const void* data, size_t data_length, const struct CassetteModulation* modulation,
+	double* time_displacement)
 {
 	casserr_t err;
-	const UINT8 *data_bytes = data;
-	const INT8 *wave_bytes;
+	const UINT8* data_bytes = data;
+	const INT8* wave_bytes;
 	size_t wave_bytes_length;
 	double total_displacement = 0.0;
 	double pulse_period;
@@ -719,16 +631,14 @@ casserr_t cassette_put_modulated_data(cassette_image *cassette, int channel, dou
 
 	wave_bytes = choose_wave(modulation, &wave_bytes_length);
 
-	while(data_length--)
-	{
+	while (data_length--) {
 		b = *(data_bytes++);
-		for (i = 0; i < 8; i++)
-		{
+		for (i = 0; i < 8; i++) {
 			pulse_frequency = (b & (1 << i)) ? modulation->one_frequency_cannonical : modulation->zero_frequency_cannonical;
 			pulse_period = 1 / pulse_frequency;
 			err = cassette_put_samples(cassette, 0, time_index, pulse_period, wave_bytes_length, 1, wave_bytes, CASSETTE_WAVEFORM_8BIT);
 			if (err)
-				goto done;	
+				goto done;
 			time_index += pulse_period;
 			total_displacement += pulse_period;
 		}
@@ -741,18 +651,15 @@ done:
 	return err;
 }
 
-
-
-casserr_t cassette_put_modulated_filler(cassette_image *cassette, int channel, double time_index,
-	UINT8 filler, size_t filler_length, const struct CassetteModulation *modulation,
-	double *time_displacement)
+casserr_t cassette_put_modulated_filler(cassette_image* cassette, int channel, double time_index,
+	UINT8 filler, size_t filler_length, const struct CassetteModulation* modulation,
+	double* time_displacement)
 {
 	casserr_t err;
 	double delta;
 	double total_displacement = 0.0;
 
-	while(filler_length--)
-	{
+	while (filler_length--) {
 		err = cassette_put_modulated_data(cassette, channel, time_index, &filler, 1, modulation, &delta);
 		if (err)
 			return err;
@@ -765,41 +672,34 @@ casserr_t cassette_put_modulated_filler(cassette_image *cassette, int channel, d
 	return CASSETTE_ERROR_SUCCESS;
 }
 
-
-
-casserr_t cassette_read_modulated_data(cassette_image *cassette, int channel, double time_index,
-	UINT64 offset, UINT64 length, const struct CassetteModulation *modulation,
-	double *time_displacement)
+casserr_t cassette_read_modulated_data(cassette_image* cassette, int channel, double time_index,
+	UINT64 offset, UINT64 length, const struct CassetteModulation* modulation,
+	double* time_displacement)
 {
 	casserr_t err;
 	UINT8 buffer_stack[1024];
-	UINT8 *buffer;
-	UINT8 *alloc_buffer = NULL;
+	UINT8* buffer;
+	UINT8* alloc_buffer = NULL;
 	double delta;
 	double total_displacement = 0.0;
 	size_t this_length;
 	size_t buffer_length;
 
-	if (length <= sizeof(buffer_stack))
-	{
+	if (length <= sizeof(buffer_stack)) {
 		buffer = buffer_stack;
 		buffer_length = sizeof(buffer_stack);
-	}
-	else
-	{
+	} else {
 		buffer_length = MIN(length, 100000);
 		alloc_buffer = malloc(buffer_length);
-		if (!alloc_buffer)
-		{
+		if (!alloc_buffer) {
 			err = CASSETTE_ERROR_OUTOFMEMORY;
 			goto done;
 		}
 		buffer = alloc_buffer;
 	}
 
-	while(length > 0)
-	{
-		this_length = (size_t) MIN(length, buffer_length);
+	while (length > 0) {
+		this_length = (size_t)MIN(length, buffer_length);
 		cassette_image_read(cassette, buffer, offset, this_length);
 
 		err = cassette_put_modulated_data(cassette, channel, time_index, buffer, this_length, modulation, &delta);
@@ -820,14 +720,12 @@ done:
 	return err;
 }
 
-
-
-casserr_t cassette_put_modulated_data_bit(cassette_image *cassette, int channel, double time_index,
-	UINT8 data, const struct CassetteModulation *modulation,
-	double *time_displacement)
+casserr_t cassette_put_modulated_data_bit(cassette_image* cassette, int channel, double time_index,
+	UINT8 data, const struct CassetteModulation* modulation,
+	double* time_displacement)
 {
 	casserr_t err;
-	const INT8 *wave_bytes;
+	const INT8* wave_bytes;
 	size_t wave_bytes_length;
 	double total_displacement = 0.0;
 	double pulse_period;
@@ -839,7 +737,7 @@ casserr_t cassette_put_modulated_data_bit(cassette_image *cassette, int channel,
 	pulse_period = 1 / pulse_frequency;
 	err = cassette_put_samples(cassette, 0, time_index, pulse_period, wave_bytes_length, 1, wave_bytes, CASSETTE_WAVEFORM_8BIT);
 	if (err)
-		goto done;	
+		goto done;
 	time_index += pulse_period;
 	total_displacement += pulse_period;
 
@@ -851,10 +749,8 @@ done:
 	return err;
 }
 
-
-
-casserr_t cassette_legacy_identify(cassette_image *cassette, struct CassetteOptions *opts,
-	const struct CassetteLegacyWaveFiller *legacy_args)
+casserr_t cassette_legacy_identify(cassette_image* cassette, struct CassetteOptions* opts,
+	const struct CassetteLegacyWaveFiller* legacy_args)
 {
 	opts->channels = 1;
 	opts->bits_per_sample = 16;
@@ -862,17 +758,15 @@ casserr_t cassette_legacy_identify(cassette_image *cassette, struct CassetteOpti
 	return CASSETTE_ERROR_SUCCESS;
 }
 
-
-
-casserr_t cassette_legacy_construct(cassette_image *cassette,
-	const struct CassetteLegacyWaveFiller *legacy_args)
+casserr_t cassette_legacy_construct(cassette_image* cassette,
+	const struct CassetteLegacyWaveFiller* legacy_args)
 {
 	casserr_t err;
 	int length;
 	int sample_count;
-	void *bytes = NULL;
-	void *chunk = NULL;
-	INT16 *samples = NULL;
+	void* bytes = NULL;
+	void* chunk = NULL;
+	INT16* samples = NULL;
 	int pos = 0;
 	UINT64 offset = 0;
 	UINT64 size;
@@ -896,35 +790,29 @@ casserr_t cassette_legacy_construct(cassette_image *cassette,
 
 	/* allocate a buffer for the binary data */
 	chunk = malloc(args.chunk_size);
-	if (!chunk)
-	{
+	if (!chunk) {
 		err = CASSETTE_ERROR_OUTOFMEMORY;
 		goto done;
 	}
 
 	/* determine number of samples */
-	if (args.chunk_sample_calc)
-	{
-		if (size > 0x7FFFFFFF)
-		{
+	if (args.chunk_sample_calc) {
+		if (size > 0x7FFFFFFF) {
 			err = CASSETTE_ERROR_OUTOFMEMORY;
 			goto done;
 		}
 
 		bytes = malloc(size);
-		if (!bytes)
-		{
+		if (!bytes) {
 			err = CASSETTE_ERROR_OUTOFMEMORY;
 			goto done;
 		}
 		cassette_image_read(cassette, bytes, 0, size);
-		sample_count = args.chunk_sample_calc(bytes, (int) size);
+		sample_count = args.chunk_sample_calc(bytes, (int)size);
 
 		if (args.header_samples < 0)
 			args.header_samples = sample_count;
-	}
-	else
-	{
+	} else {
 		sample_count = ((size + args.chunk_size - 1) / args.chunk_size)
 			* args.chunk_samples;
 	}
@@ -932,18 +820,15 @@ casserr_t cassette_legacy_construct(cassette_image *cassette,
 
 	/* allocate a buffer for the completed samples */
 	samples = malloc(sample_count * sizeof(*samples));
-	if (!samples)
-	{
+	if (!samples) {
 		err = CASSETTE_ERROR_OUTOFMEMORY;
 		goto done;
 	}
 
 	/* if there has to be a header */
-	if (args.header_samples > 0)
-	{
+	if (args.header_samples > 0) {
 		length = args.fill_wave(samples + pos, sample_count - pos, CODE_HEADER);
-		if (length < 0)
-		{
+		if (length < 0) {
 			err = CASSETTE_ERROR_INVALIDIMAGE;
 			goto done;
 		}
@@ -951,14 +836,12 @@ casserr_t cassette_legacy_construct(cassette_image *cassette,
 	}
 
 	/* convert the file data to samples */
-	while((pos < sample_count) && (offset < size))
-	{
+	while ((pos < sample_count) && (offset < size)) {
 		cassette_image_read(cassette, chunk, offset, args.chunk_size);
 		offset += args.chunk_size;
 
 		length = args.fill_wave(samples + pos, sample_count - pos, chunk);
-		if (length < 0)
-		{
+		if (length < 0) {
 			err = CASSETTE_ERROR_INVALIDIMAGE;
 			goto done;
 		}
@@ -968,11 +851,9 @@ casserr_t cassette_legacy_construct(cassette_image *cassette,
 	}
 
 	/* if there has to be a trailer */
-	if (args.trailer_samples > 0)
-	{
+	if (args.trailer_samples > 0) {
 		length = args.fill_wave(samples + pos, sample_count - pos, CODE_TRAILER);
-		if (length < 0)
-		{
+		if (length < 0) {
 			err = CASSETTE_ERROR_INVALIDIMAGE;
 			goto done;
 		}
@@ -980,8 +861,8 @@ casserr_t cassette_legacy_construct(cassette_image *cassette,
 	}
 
 	/* specify the wave */
-	err = cassette_put_samples(cassette, 0, 0.0, ((double) pos) / args.sample_frequency,
-		pos, 2, samples, CASSETTE_WAVEFORM_16BIT);
+	err = cassette_put_samples(cassette, 0, 0.0, ((double)pos) / args.sample_frequency,
+			pos, 2, samples, CASSETTE_WAVEFORM_16BIT);
 	if (err)
 		goto done;
 
@@ -1002,18 +883,16 @@ done:
 	return err;
 }
 
-
-
 /**
  * cassette_dump
  *
  * A debugging call to dump a casette image to a disk based wave file
  */
-void cassette_dump(cassette_image *image, const char *filename)
+void cassette_dump(cassette_image* image, const char* filename)
 {
-	FILE *f;
+	FILE* f;
 	struct io_generic saved_io;
-	const struct CassetteFormat *saved_format;
+	const struct CassetteFormat* saved_format;
 
 	memcpy(&saved_io, &image->io, sizeof(saved_io));
 	saved_format = image->format;
@@ -1033,5 +912,4 @@ done:
 	if (f)
 		fclose(f);
 }
-
 

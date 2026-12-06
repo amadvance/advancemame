@@ -61,23 +61,23 @@
 #define USE_ACTLABS_HACK
 
 #ifdef USE_ACTLABS_HACK
-#define ACTLABS_VENDOR 0x061c
-#define ACTLABS_DEVICE_1 0xa800
-#define ACTLABS_DEVICE_2 0xa700
-#define ACTLABS_BUTTON BTN_RIGHT
+#define ACTLABS_VENDOR      0x061c
+#define ACTLABS_DEVICE_1    0xa800
+#define ACTLABS_DEVICE_2    0xa700
+#define ACTLABS_BUTTON      BTN_RIGHT
 #define ACTLABS_FRAME_DELAY 2
 #endif
 
 /***************************************************************************/
 /* Event */
 
-#define EVENT_JOYSTICK_MAX 8
+#define EVENT_JOYSTICK_MAX        8
 #define EVENT_JOYSTICK_DEVICE_MAX 32
 #define EVENT_JOYSTICK_BUTTON_MAX 64
-#define EVENT_JOYSTICK_STICK_MAX 16
-#define EVENT_JOYSTICK_NAME_MAX 128
-#define EVENT_JOYSTICK_AXE_MAX 8
-#define EVENT_JOYSTICK_REL_MAX 8
+#define EVENT_JOYSTICK_STICK_MAX  16
+#define EVENT_JOYSTICK_NAME_MAX   128
+#define EVENT_JOYSTICK_AXE_MAX    8
+#define EVENT_JOYSTICK_REL_MAX    8
 
 struct joystick_button_context {
 	unsigned code;
@@ -121,7 +121,7 @@ struct joystick_item_context {
 	unsigned version;
 	unsigned bus;
 #ifdef USE_ACTLABS_HACK
-	adv_bool actlabs_hack_enable; /**< If the ACT Labs hack is enabled. */
+	adv_bool actlabs_hack_enable;  /**< If the ACT Labs hack is enabled. */
 	unsigned actlabs_hack_counter; /**< Poll counter at the hack start. */
 #endif
 	unsigned char evtype_bitmask[EV_MAX / 8 + 1];

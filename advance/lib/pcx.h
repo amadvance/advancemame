@@ -42,15 +42,19 @@
 #include "video.h"
 #include "fz.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 adv_bitmap* adv_bitmap_load_pcx(adv_color_rgb* rgb, unsigned* rgb_max, adv_fz* f);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 };
 #endif
+/* *INDENT-ON* */
 
 #endif
 

@@ -49,37 +49,37 @@
 /* The DIGITAL values are also saved in the .cfg file. If you change them */
 /* the cfg become invalid. */
 
-#define DIGITAL_TYPE_SPECIAL 0 /* Special codes */
-#define DIGITAL_TYPE_JOY 1 /* Joy digital move - DAAASSSXXXTTT */
-#define DIGITAL_TYPE_JOY_BUTTON 2 /* Joy button - BBBBBBBBXXXTTT */
+#define DIGITAL_TYPE_SPECIAL      0 /* Special codes */
+#define DIGITAL_TYPE_JOY          1 /* Joy digital move - DAAASSSXXXTTT */
+#define DIGITAL_TYPE_JOY_BUTTON   2 /* Joy button - BBBBBBBBXXXTTT */
 #define DIGITAL_TYPE_MOUSE_BUTTON 3 /* Mouse button - BBBBBBBBXXXTTT */
-#define DIGITAL_TYPE_KBD 4 /* Keyboard button - KKKKKKKKKKXXXTTT */
+#define DIGITAL_TYPE_KBD          4 /* Keyboard button - KKKKKKKKKKXXXTTT */
 #define DIGITAL_TYPE_GET(i) ((i) & 0x7)
 
 /**************************************************************************/
 /* Keyboard */
 
 #define DIGITAL_KBD_BOARD_GET(i) (((i) >> 3) & 0x7)
-#define DIGITAL_KBD_KEY_GET(i) (((i) >> 6) & 0x3FF)
-#define DIGITAL_KBD(board, key) (DIGITAL_TYPE_KBD | (board) << 3 | (key) << 6)
+#define DIGITAL_KBD_KEY_GET(i)   (((i) >> 6) & 0x3FF)
+#define DIGITAL_KBD(board, key)  (DIGITAL_TYPE_KBD | (board) << 3 | (key) << 6)
 
 /**************************************************************************/
 /* Joystick/Mouse */
 
 /* Warning! Check the INPUT_*_MAX, they must match with the following macros. */
 
-#define DIGITAL_JOY_DEV_GET(i) (((i) >> 3) & 0x7)
-#define DIGITAL_JOY_STICK_GET(i) (((i) >> 6) & 0x7)
-#define DIGITAL_JOY_AXE_GET(i) (((i) >> 9) & 0x7)
-#define DIGITAL_JOY_DIR_GET(i) (((i) >> 12) & 0x1)
+#define DIGITAL_JOY_DEV_GET(i)            (((i) >> 3) & 0x7)
+#define DIGITAL_JOY_STICK_GET(i)          (((i) >> 6) & 0x7)
+#define DIGITAL_JOY_AXE_GET(i)            (((i) >> 9) & 0x7)
+#define DIGITAL_JOY_DIR_GET(i)            (((i) >> 12) & 0x1)
 #define DIGITAL_JOY(joy, stick, axe, dir) (DIGITAL_TYPE_JOY | (joy) << 3 | (stick) << 6 | (axe) << 9 | (dir) << 12)
 
-#define DIGITAL_JOY_BUTTON_DEV_GET(i) (((i) >> 3) & 0x7)
+#define DIGITAL_JOY_BUTTON_DEV_GET(i)    (((i) >> 3) & 0x7)
 #define DIGITAL_JOY_BUTTON_BUTTON_GET(i) (((i) >> 6) & 0xFF)
-#define DIGITAL_JOY_BUTTON(joy, button) (DIGITAL_TYPE_JOY_BUTTON | (joy) << 3 | (button) << 6)
+#define DIGITAL_JOY_BUTTON(joy, button)  (DIGITAL_TYPE_JOY_BUTTON | (joy) << 3 | (button) << 6)
 
-#define DIGITAL_MOUSE_BUTTON_DEV_GET(i) (((i) >> 3) & 0x7)
-#define DIGITAL_MOUSE_BUTTON_BUTTON_GET(i) (((i) >> 6) & 0xFF)
+#define DIGITAL_MOUSE_BUTTON_DEV_GET(i)     (((i) >> 3) & 0x7)
+#define DIGITAL_MOUSE_BUTTON_BUTTON_GET(i)  (((i) >> 6) & 0xFF)
 #define DIGITAL_MOUSE_BUTTON(mouse, button) (DIGITAL_TYPE_MOUSE_BUTTON | (mouse) << 3 | (button) << 6)
 
 /**************************************************************************/
@@ -87,23 +87,23 @@
 
 /* The ANALOG value can be changed without limitation. */
 #define ANALOG_TYPE_SPECIAL DIGITAL_TYPE_SPECIAL
-#define ANALOG_TYPE_MOUSE 5 /* Mouse - NAAAXXXTTT */
-#define ANALOG_TYPE_JOY 6 /* Joy - PNAAASSSXXXTTT */
-#define ANALOG_TYPE_BALL 7 /* Ball - NAAAXXXTTT */
+#define ANALOG_TYPE_MOUSE   5 /* Mouse - NAAAXXXTTT */
+#define ANALOG_TYPE_JOY     6 /* Joy - PNAAASSSXXXTTT */
+#define ANALOG_TYPE_BALL    7 /* Ball - NAAAXXXTTT */
 #define ANALOG_TYPE_GET(i) DIGITAL_TYPE_GET(i)
 
 /* Analog Mouse */
-#define ANALOG_MOUSE_DEV_GET(i) (((i) >> 3) & 0x7)
-#define ANALOG_MOUSE_AXE_GET(i) (((i) >> 6) & 0x7)
-#define ANALOG_MOUSE_NEGATE_GET(i) (((i) >> 9) & 0x1)
+#define ANALOG_MOUSE_DEV_GET(i)        (((i) >> 3) & 0x7)
+#define ANALOG_MOUSE_AXE_GET(i)        (((i) >> 6) & 0x7)
+#define ANALOG_MOUSE_NEGATE_GET(i)     (((i) >> 9) & 0x1)
 #define ANALOG_MOUSE(dev, axe, negate) (ANALOG_TYPE_MOUSE | (dev) << 3 | (axe) << 6 | (negate) << 9)
 
 /* Analog Joy */
-#define ANALOG_JOY_DEV_GET(i) (((i) >> 3) & 0x7)
-#define ANALOG_JOY_STICK_GET(i) (((i) >> 6) & 0x7)
-#define ANALOG_JOY_AXE_GET(i) (((i) >> 9) & 0x7)
-#define ANALOG_JOY_NEGATE_GET(i) (((i) >> 12) & 0x1)
-#define ANALOG_JOY_PEDAL_GET(i) (((i) >> 13) & 0x1)
+#define ANALOG_JOY_DEV_GET(i)               (((i) >> 3) & 0x7)
+#define ANALOG_JOY_STICK_GET(i)             (((i) >> 6) & 0x7)
+#define ANALOG_JOY_AXE_GET(i)               (((i) >> 9) & 0x7)
+#define ANALOG_JOY_NEGATE_GET(i)            (((i) >> 12) & 0x1)
+#define ANALOG_JOY_PEDAL_GET(i)             (((i) >> 13) & 0x1)
 #define ANALOG_JOY(joy, stick, axe, negate) (ANALOG_TYPE_JOY | (joy) << 3 | (stick) << 6 | (axe) << 9 | (negate) << 12)
 /**
  * Flag of an axe resting at its minimum and increasing when pressed, like a gamepad trigger.
@@ -112,9 +112,9 @@
 #define ANALOG_JOY_PEDAL (1 << 13)
 
 /* Analog Joy/ball */
-#define ANALOG_BALL_DEV_GET(i) (((i) >> 3) & 0x7)
-#define ANALOG_BALL_AXE_GET(i) (((i) >> 6) & 0x7)
-#define ANALOG_BALL_NEGATE_GET(i) (((i) >> 9) & 0x1)
+#define ANALOG_BALL_DEV_GET(i)        (((i) >> 3) & 0x7)
+#define ANALOG_BALL_AXE_GET(i)        (((i) >> 6) & 0x7)
+#define ANALOG_BALL_NEGATE_GET(i)     (((i) >> 9) & 0x1)
 #define ANALOG_BALL(joy, axe, negate) (ANALOG_TYPE_BALL | (joy) << 3 | (axe) << 6 | (negate) << 9)
 
 /**************************************************************************/
@@ -123,8 +123,8 @@
 #define DIGITAL_SPECIAL(code) (DIGITAL_TYPE_SPECIAL | (code) << 3)
 
 #define DIGITAL_SPECIAL_NONE DIGITAL_SPECIAL(1)
-#define DIGITAL_SPECIAL_OR DIGITAL_SPECIAL(2)
-#define DIGITAL_SPECIAL_NOT DIGITAL_SPECIAL(3)
+#define DIGITAL_SPECIAL_OR   DIGITAL_SPECIAL(2)
+#define DIGITAL_SPECIAL_NOT  DIGITAL_SPECIAL(3)
 #define DIGITAL_SPECIAL_AUTO DIGITAL_SPECIAL(4)
 
 #define ANALOG_SPECIAL_NONE DIGITAL_SPECIAL_NONE

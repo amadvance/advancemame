@@ -36,8 +36,8 @@
 /* color equivalence thresholds in the native Advance distance units */
 #define XBRZ_EQUAL_16_565 37
 #define XBRZ_EQUAL_16_555 37
-#define XBRZ_EQUAL_32 300
-#define XBRZ_EQUAL_yuy2 30
+#define XBRZ_EQUAL_32     300
+#define XBRZ_EQUAL_yuy2   30
 
 enum xbrz_blend {
 	XBRZ_NONE,
@@ -85,6 +85,7 @@ struct xbrz_corner {
  * Use unsigned scores: 18 * 8 * 2550 fits in 32 bits, not in 16.
  * R is an output struct xbrz_corner; all pixel arguments are read-only.
  */
+/* *INDENT-OFF* */
 #define XBRZ_PREPROCESS(fmt, B, C, E, F, G, H, I, J, K, L, N, O, R) \
 	do { \
 		(R).tl = (R).tr = (R).bl = (R).br = XBRZ_NONE; \
@@ -106,6 +107,7 @@ struct xbrz_corner {
 			} \
 		} \
 	} while (0)
+/* *INDENT-ON* */
 
 /*
  *       A B C       N0 N1
@@ -117,6 +119,7 @@ struct xbrz_corner {
  * The steep direction threshold is 12/5 (2.4).
  * N1, N2 and N3 are modifiable pixel expressions.
  */
+/* *INDENT-OFF* */
 #define XBRZ2(fmt, B, C, D, E, F, G, H, I, TR, BL, BR, N1, N2, N3) \
 	do { \
 		if ((BR) != XBRZ_NONE) { \
@@ -152,6 +155,7 @@ struct xbrz_corner {
 			} \
 		} \
 	} while (0)
+/* *INDENT-ON* */
 
 /* clamped columns of the scalar edge pixels */
 #define XBRZ_EDGE_COLUMNS(count, x, XM2, XM1, XP1, XP2) \
@@ -229,3 +233,4 @@ void xbrz2x_16_555_neon(interp_uint16* dst0, interp_uint16* dst1, const interp_u
 void xbrz2x_32_neon(interp_uint32* dst0, interp_uint32* dst1, const interp_uint32* src0, const interp_uint32* src1, const interp_uint32* src2, const interp_uint32* src3, const interp_uint32* src4, unsigned count);
 
 #endif
+

@@ -11,7 +11,7 @@
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details. 
+ * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
@@ -24,11 +24,11 @@
 #include <dpmi.h>
 
 /* OEM information */
-#define OEM_VENDOR_STR "Andrea Mazzoleni"
+#define OEM_VENDOR_STR  "Andrea Mazzoleni"
 #define OEM_PRODUCT_STR "AdvanceVBE32"
 #define OEM_VERSION_NUM 0x0102
 #define OEM_VERSION_STR "1.2 " __DATE__
-#define OEM_STR OEM_VENDOR_STR " " OEM_PRODUCT_STR " " OEM_VERSION_STR
+#define OEM_STR         OEM_VENDOR_STR " " OEM_PRODUCT_STR " " OEM_VERSION_STR
 
 #define TSR_RUTACK1 0xAD17
 #define TSR_RUTACK2 0x17BE
@@ -40,3 +40,4 @@ void vbe_service(_go32_dpmi_registers* r);
 void vga_service(_go32_dpmi_registers* r);
 
 #endif
+

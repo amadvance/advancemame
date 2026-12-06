@@ -48,7 +48,7 @@
 static uint32 bgra8888tobgr332_mask[] = {
 	0x000000E0, 0x000000E0, 0x000000E0, 0x000000E0, /* r */
 	0x0000001C, 0x0000001C, 0x0000001C, 0x0000001C, /* g */
-	0x00000003, 0x00000003, 0x00000003, 0x00000003 /* b */
+	0x00000003, 0x00000003, 0x00000003, 0x00000003  /* b */
 };
 
 static inline __attribute__((target("sse2"))) void internal_convbgra8888tobgr332_sse2(void* dst, const void* src, unsigned count)
@@ -224,7 +224,7 @@ static inline void internal_convbgra8888tobgr332_def(void* dst, const void* src,
 static uint32 bgra8888tobgr565_mask[] = {
 	0x00F80000, 0x00F80000, 0x00F80000, 0x00F80000, /* r << 8 */
 	0x000007E0, 0x000007E0, 0x000007E0, 0x000007E0, /* g */
-	0x0000001F, 0x0000001F, 0x0000001F, 0x0000001F /* b */
+	0x0000001F, 0x0000001F, 0x0000001F, 0x0000001F  /* b */
 };
 
 static inline __attribute__((target("sse2"))) void internal_convbgra8888tobgr565_sse2(void* dst, const void* src, unsigned count)
@@ -363,7 +363,7 @@ static inline void internal_convbgra8888tobgr565_def(void* dst, const void* src,
 static uint32 bgra8888tobgra5551_mask[] = {
 	0x00007C00, 0x00007C00, 0x00007C00, 0x00007C00, /* r */
 	0x000003E0, 0x000003E0, 0x000003E0, 0x000003E0, /* g */
-	0x0000001F, 0x0000001F, 0x0000001F, 0x0000001F /* b */
+	0x0000001F, 0x0000001F, 0x0000001F, 0x0000001F  /* b */
 };
 
 static inline __attribute__((target("sse2"))) void internal_convbgra8888tobgra5551_sse2(void* dst, const void* src, unsigned count)
@@ -503,7 +503,7 @@ static inline void internal_convbgra8888tobgra5551_def(void* dst, const void* sr
 static uint32 bgra5551tobgr332_mask[] = {
 	0x00E000E0, 0x00E000E0, 0x00E000E0, 0x00E000E0, /* r */
 	0x001C001C, 0x001C001C, 0x001C001C, 0x001C001C, /* g */
-	0x00030003, 0x00030003, 0x00030003, 0x00030003 /* b */
+	0x00030003, 0x00030003, 0x00030003, 0x00030003  /* b */
 };
 
 static inline __attribute__((target("sse2"))) void internal_convbgra5551tobgr332_sse2(void* dst, const void* src, unsigned count)
@@ -741,7 +741,7 @@ static inline void internal_convbgra5551tobgr565_def(void* dst, const void* src,
 static uint32 bgra5551tobgra8888_mask[] = {
 	0x000000F8, 0x000000F8, 0x000000F8, 0x000000F8, /* r */
 	0x0000F800, 0x0000F800, 0x0000F800, 0x0000F800, /* g */
-	0x00F80000, 0x00F80000, 0x00F80000, 0x00F80000 /* b */
+	0x00F80000, 0x00F80000, 0x00F80000, 0x00F80000  /* b */
 };
 
 static inline __attribute__((target("sse2"))) void internal_convbgra5551tobgra8888_sse2(void* dst, const void* src, unsigned count)

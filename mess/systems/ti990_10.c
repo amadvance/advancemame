@@ -74,7 +74,7 @@
 #include "machine/990_tap.h"
 #include "vidhrdw/911_vdt.h"
 
-static MACHINE_RESET( ti990_10 )
+static MACHINE_RESET(ti990_10)
 {
 	ti990_hold_load();
 
@@ -90,7 +90,6 @@ static void ti990_10_line_interrupt(void)
 
 	ti990_line_interrupt();
 }
-
 
 static void rset_callback(void)
 {
@@ -118,16 +117,16 @@ static int video_start_ti990_10(void)
 	const vdt911_init_params_t params =
 	{
 		char_1920,
-		vdt911_model_US/*vdt911_model_UK*//*vdt911_model_French*//*vdt911_model_French*/
+		vdt911_model_US /*vdt911_model_UK*//*vdt911_model_French*//*vdt911_model_French*/
 		/*vdt911_model_German*//*vdt911_model_Swedish*//*vdt911_model_Norwegian*/
 		/*vdt911_model_Japanese*//*vdt911_model_Arabic*//*vdt911_model_FrenchWP*/,
 		ti990_set_int10
 	};
 
-	return vdt911_init_term(0, & params);
+	return vdt911_init_term(0, &params);
 }
 
-static VIDEO_UPDATE( ti990_10 )
+static VIDEO_UPDATE(ti990_10)
 {
 	vdt911_refresh(bitmap, 0, 0, 0);
 }
@@ -136,16 +135,15 @@ static VIDEO_UPDATE( ti990_10 )
 
 static ADDRESS_MAP_START(ti990_10_memmap, ADDRESS_SPACE_PROGRAM, 16)
 
-	AM_RANGE(0x000000, 0x0fffff) AM_READWRITE(MRA16_RAM, MWA16_RAM)		/* let's say we have 1MB of RAM */
-	AM_RANGE(0x100000, 0x1ff7ff) AM_READWRITE(MRA16_NOP, MWA16_NOP)		/* free TILINE space */
-	AM_RANGE(0x1ff800, 0x1ff81f) AM_READWRITE(ti990_hdc_r, ti990_hdc_w)	/* disk controller TPCS */
-	AM_RANGE(0x1ff820, 0x1ff87f) AM_READWRITE(MRA16_NOP, MWA16_NOP)		/* free TPCS */
-	AM_RANGE(0x1ff880, 0x1ff89f) AM_READWRITE(ti990_tpc_r, ti990_tpc_w)	/* tape controller TPCS */
-	AM_RANGE(0x1ff8a0, 0x1ffbff) AM_READWRITE(MRA16_NOP, MWA16_NOP)		/* free TPCS */
-	AM_RANGE(0x1ffc00, 0x1fffff) AM_READWRITE(MRA16_ROM, MWA16_ROM)		/* LOAD ROM */
+	AM_RANGE(0x000000, 0x0fffff) AM_READWRITE(MRA16_RAM, MWA16_RAM)     /* let's say we have 1MB of RAM */
+	AM_RANGE(0x100000, 0x1ff7ff) AM_READWRITE(MRA16_NOP, MWA16_NOP)     /* free TILINE space */
+	AM_RANGE(0x1ff800, 0x1ff81f) AM_READWRITE(ti990_hdc_r, ti990_hdc_w) /* disk controller TPCS */
+	AM_RANGE(0x1ff820, 0x1ff87f) AM_READWRITE(MRA16_NOP, MWA16_NOP)     /* free TPCS */
+	AM_RANGE(0x1ff880, 0x1ff89f) AM_READWRITE(ti990_tpc_r, ti990_tpc_w) /* tape controller TPCS */
+	AM_RANGE(0x1ff8a0, 0x1ffbff) AM_READWRITE(MRA16_NOP, MWA16_NOP)     /* free TPCS */
+	AM_RANGE(0x1ffc00, 0x1fffff) AM_READWRITE(MRA16_ROM, MWA16_ROM)     /* LOAD ROM */
 
 ADDRESS_MAP_END
-
 
 /* CRU map */
 
@@ -171,15 +169,13 @@ ADDRESS_MAP_END
 
 static ti990_10reset_param reset_params =
 {
-	/*idle_callback*/NULL,
+	/*idle_callback*/ NULL,
 	rset_callback,
 	lrex_callback,
 	ti990_ckon_ckof_callback,
 
 	ti990_set_int2
 };
-
-
 
 static MACHINE_DRIVER_START(ti990_10)
 
@@ -189,17 +185,17 @@ static MACHINE_DRIVER_START(ti990_10)
 	MDRV_CPU_CONFIG(reset_params)
 	MDRV_CPU_PROGRAM_MAP(ti990_10_memmap, 0)
 	MDRV_CPU_IO_MAP(ti990_10_readcru, ti990_10_writecru)
-	MDRV_CPU_PERIODIC_INT(ti990_10_line_interrupt, TIME_IN_HZ(120)/*or TIME_IN_HZ(100) in Europe*/)
+	MDRV_CPU_PERIODIC_INT(ti990_10_line_interrupt, TIME_IN_HZ(120) /*or TIME_IN_HZ(100) in Europe*/)
 
 	/* video hardware - we emulate a single 911 vdt display */
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
-	MDRV_MACHINE_RESET( ti990_10 )
+	MDRV_MACHINE_RESET(ti990_10)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(560, 280)
-	MDRV_VISIBLE_AREA(0, 560-1, 0, /*250*/280-1)
+	MDRV_VISIBLE_AREA(0, 560 - 1, 0, /*250*/ 280 - 1)
 
 	MDRV_GFXDECODE(vdt911_gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(vdt911_palette_size)
@@ -216,21 +212,18 @@ static MACHINE_DRIVER_START(ti990_10)
 
 MACHINE_DRIVER_END
 
-
 /* ROM loading */
 ROM_START(ti990_10)
 
 	/* CPU memory space */
 
-	ROM_REGION16_BE(0x200000, REGION_CPU1,0)
+	ROM_REGION16_BE(0x200000, REGION_CPU1, 0)
 
 	/* TI990/10 : newer "universal" boot ROMs */
 	ROM_LOAD16_BYTE("975383.45", 0x1FFC00, 0x100, CRC(391943c7) SHA1(bbd4da60b221d146542a6b547ae1570024e41b8a))
 	ROM_LOAD16_BYTE("975383.46", 0x1FFC01, 0x100, CRC(f40f7c18) SHA1(03613bbf2263a4335c25dfc63cf2878c06bfe280))
 	ROM_LOAD16_BYTE("975383.47", 0x1FFE00, 0x100, CRC(1ba571d8) SHA1(adaa18f149b643cc842fea8d7107ee868d6ffaf4))
 	ROM_LOAD16_BYTE("975383.48", 0x1FFE01, 0x100, CRC(8852b09e) SHA1(f0df2abb438716832c16ab111e475da3ae612673))
-
-
 
 	/* VDT911 character definitions */
 	ROM_REGION(vdt911_chr_region_len, vdt911_chr_region, 0)
@@ -246,54 +239,53 @@ INPUT_PORTS_START(ti990_10)
 	VDT911_KEY_PORTS
 INPUT_PORTS_END
 
-static void ti990_10_harddisk_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+static void ti990_10_harddisk_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
 	/* harddisk */
-	switch(state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case DEVINFO_INT_TYPE:							info->i = IO_HARDDISK; break;
-		case DEVINFO_INT_READABLE:						info->i = 1; break;
-		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
-		case DEVINFO_INT_CREATABLE:						info->i = 0; break;
-		case DEVINFO_INT_COUNT:							info->i = 4; break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case DEVINFO_INT_TYPE :                                                  info->i = IO_HARDDISK; break;
+	case DEVINFO_INT_READABLE :                                              info->i = 1; break;
+	case DEVINFO_INT_WRITEABLE :                                             info->i = 1; break;
+	case DEVINFO_INT_CREATABLE :                                             info->i = 0; break;
+	case DEVINFO_INT_COUNT :                                                 info->i = 4; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case DEVINFO_PTR_INIT:							info->init = device_init_ti990_hd; break;
-		case DEVINFO_PTR_LOAD:							info->load = device_load_ti990_hd; break;
-		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_ti990_hd; break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case DEVINFO_PTR_INIT :                                                  info->init = device_init_ti990_hd; break;
+	case DEVINFO_PTR_LOAD :                                                  info->load = device_load_ti990_hd; break;
+	case DEVINFO_PTR_UNLOAD :                                                info->unload = device_unload_ti990_hd; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "hd"); break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case DEVINFO_STR_FILE_EXTENSIONS :                               strcpy(info->s = device_temp_str(), "hd"); break;
 	}
 }
 
-static void ti990_10_cassette_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+static void ti990_10_cassette_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
 	/* cassette */
-	switch(state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case DEVINFO_INT_TYPE:							info->i = IO_CASSETTE; break;
-		case DEVINFO_INT_READABLE:						info->i = 1; break;
-		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
-		case DEVINFO_INT_CREATABLE:						info->i = 0; break;
-		case DEVINFO_INT_COUNT:							info->i = 4; break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case DEVINFO_INT_TYPE :                                                  info->i = IO_CASSETTE; break;
+	case DEVINFO_INT_READABLE :                                              info->i = 1; break;
+	case DEVINFO_INT_WRITEABLE :                                             info->i = 1; break;
+	case DEVINFO_INT_CREATABLE :                                             info->i = 0; break;
+	case DEVINFO_INT_COUNT :                                                 info->i = 4; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case DEVINFO_PTR_INIT:							info->init = device_init_ti990_tape; break;
-		case DEVINFO_PTR_LOAD:							info->load = device_load_ti990_tape; break;
-		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_ti990_tape; break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case DEVINFO_PTR_INIT :                                                  info->init = device_init_ti990_tape; break;
+	case DEVINFO_PTR_LOAD :                                                  info->load = device_load_ti990_tape; break;
+	case DEVINFO_PTR_UNLOAD :                                                info->unload = device_unload_ti990_tape; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "tap"); break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case DEVINFO_STR_FILE_EXTENSIONS :                               strcpy(info->s = device_temp_str(), "tap"); break;
 	}
 }
 
 SYSTEM_CONFIG_START(ti990_10)
-	CONFIG_DEVICE(ti990_10_harddisk_getinfo)
-	CONFIG_DEVICE(ti990_10_cassette_getinfo)
+CONFIG_DEVICE(ti990_10_harddisk_getinfo)
+CONFIG_DEVICE(ti990_10_cassette_getinfo)
 SYSTEM_CONFIG_END
 
 /* YEAR	NAME		PARENT	COMPAT	MACHINE		INPUT		INIT		CONFIG		COMPANY					FULLNAME */
-COMP( 1975,	ti990_10,	0,		0,		ti990_10,	ti990_10,	ti990_10,	ti990_10,	"Texas Instruments",	"TI Model 990/10 Minicomputer System" , 0)
+COMP(1975, ti990_10, 0, 0, ti990_10, ti990_10, ti990_10, ti990_10, "Texas Instruments", "TI Model 990/10 Minicomputer System", 0)
+

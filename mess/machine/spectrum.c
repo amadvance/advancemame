@@ -33,23 +33,22 @@
 #include "utils.h"
 
 #ifndef MIN
-#define MIN(x,y) ((x)<(y)?(x):(y))
+#define MIN(x, y) ((x) < (y) ? (x) : (y))
 #endif
 
 static unsigned long TapePosition = 0;
-static void spectrum_setup_sna(unsigned char *pSnapshot, unsigned long SnapshotSize);
-static void spectrum_setup_z80(unsigned char *pSnapshot, unsigned long SnapshotSize);
-static void spectrum_setup_sp(unsigned char *pSnapshot, unsigned long SnapshotSize);
-static int spectrum_setup_tap(offs_t address, UINT8 *snapshot_data, int snapshot_length);
+static void spectrum_setup_sna(unsigned char* pSnapshot, unsigned long SnapshotSize);
+static void spectrum_setup_z80(unsigned char* pSnapshot, unsigned long SnapshotSize);
+static void spectrum_setup_sp(unsigned char* pSnapshot, unsigned long SnapshotSize);
+static int spectrum_setup_tap(offs_t address, UINT8* snapshot_data, int snapshot_length);
 
 TIMEX_CART_TYPE timex_cart_type = TIMEX_CART_NONE;
 UINT8 timex_cart_chunks = 0x00;
-UINT8 * timex_cart_data;
-static UINT8 *cassette_snapshot;
+UINT8* timex_cart_data;
+static UINT8* cassette_snapshot;
 static int cassette_snapshot_size;
 
-typedef enum
-{
+typedef enum {
 	SPECTRUM_SNAPSHOT_NONE,
 	SPECTRUM_SNAPSHOT_SNA,
 	SPECTRUM_SNAPSHOT_Z80,
@@ -64,38 +63,34 @@ static OPBASE_HANDLER(spectrum_opbaseoverride)
 		return spectrum_setup_tap(address, cassette_snapshot, cassette_snapshot_size);
 
 	/* Execute code in spectrum 48k screen memory */
-	if ((spectrum_128_port_7ffd_data == -1) && (spectrum_plus3_port_1ffd_data == -1))
-	{
-		if (address>=0x4000 && address<=0x57ff)
-		{
-			opcode_base = opcode_arg_base = spectrum_characterram-0x4000;
+	if ((spectrum_128_port_7ffd_data == -1) && (spectrum_plus3_port_1ffd_data == -1)) {
+		if (address >= 0x4000 && address <= 0x57ff) {
+			opcode_base = opcode_arg_base = spectrum_characterram - 0x4000;
 			return -1;
 		}
-		if (address>=0x5800 && address<=0x5aff)
-		{
-			opcode_base = opcode_arg_base = spectrum_colorram-0x5800;
+		if (address >= 0x5800 && address <= 0x5aff) {
+			opcode_base = opcode_arg_base = spectrum_colorram - 0x5800;
 			return -1;
 		}
 	}
 
 	/* Hack for correct handling 0xffff interrupt vector */
 	if (address == 0x0001)
-		if (cpunum_get_reg(0, REG_PREVIOUSPC)==0xffff)
-		{
+		if (cpunum_get_reg(0, REG_PREVIOUSPC) == 0xffff) {
 			cpunum_set_reg(0, Z80_PC, 0xfff4);
 			return 0xfff4;
 		}
 	return address;
 }
 
-MACHINE_RESET( spectrum )
+MACHINE_RESET(spectrum)
 {
 	memory_set_opbase_handler(0, spectrum_opbaseoverride);
 }
 
 SNAPSHOT_LOAD(spectrum)
 {
-	UINT8 *snapshot_data = NULL;
+	UINT8* snapshot_data = NULL;
 
 	snapshot_data = malloc(snapshot_size);
 	if (!snapshot_data)
@@ -103,30 +98,23 @@ SNAPSHOT_LOAD(spectrum)
 
 	mame_fread(fp, snapshot_data, snapshot_size);
 
-	if (!mame_stricmp(file_type, "sna"))
-	{
-		if ((snapshot_size != 49179) && (snapshot_size != 131103) && (snapshot_size != 14787))
-		{
+	if (!mame_stricmp(file_type, "sna")) {
+		if ((snapshot_size != 49179) && (snapshot_size != 131103) && (snapshot_size != 14787)) {
 			logerror("Invalid .SNA file size.\n");
 			goto error;
 		}
 		spectrum_setup_sna(snapshot_data, snapshot_size);
-	}
-	else if (!mame_stricmp(file_type, "sp"))
-	{
-		if (snapshot_data[0]!='S' && snapshot_data[1]!='P')
-		{
+	} else if (!mame_stricmp(file_type, "sp")) {
+		if (snapshot_data[0] != 'S' && snapshot_data[1] != 'P') {
 			logerror("Invalid .SP signature.\n");
 			goto error;
 		}
 		spectrum_setup_sp(snapshot_data, snapshot_size);
-	}
-	else
-	{
+	} else {
 		spectrum_setup_z80(snapshot_data, snapshot_size);
 	}
 	free(snapshot_data);
-	logerror("Snapshot loaded - new PC = %04x\n", (unsigned) cpunum_get_reg(0, Z80_PC) & 0x0ffff);
+	logerror("Snapshot loaded - new PC = %04x\n", (unsigned)cpunum_get_reg(0, Z80_PC) & 0x0ffff);
 	return INIT_PASS;
 
 error:
@@ -154,12 +142,12 @@ error:
  * Note: it is not always possible to trap the exact entry to the
  * load routine so things get rather messy!
  */
-static int spectrum_setup_tap(offs_t address, UINT8 *snapshot_data, int snapshot_length)
+static int spectrum_setup_tap(offs_t address, UINT8* snapshot_data, int snapshot_length)
 {
 	int i, tap_block_length, load_length;
 	unsigned char lo, hi, a_reg;
 	unsigned short load_addr, return_addr, af_reg, de_reg, sp_reg;
-	static int data_loaded = 0;			/* Whether any data files (not headers) were loaded */
+	static int data_loaded = 0; /* Whether any data files (not headers) were loaded */
 
 	/*
 	 * It is not always possible to trap the call to the actual load
@@ -167,45 +155,36 @@ static int spectrum_setup_tap(offs_t address, UINT8 *snapshot_data, int snapshot
 	 * check the earphone socket.
 	 */
 
-	if ((spectrum_128_port_7ffd_data == -1) && (spectrum_plus3_port_1ffd_data == -1))
-	{
-		if (address>=0x4000 && address<=0x57ff)
-		{
-			opcode_base = opcode_arg_base = spectrum_characterram-0x4000;
+	if ((spectrum_128_port_7ffd_data == -1) && (spectrum_plus3_port_1ffd_data == -1)) {
+		if (address >= 0x4000 && address <= 0x57ff) {
+			opcode_base = opcode_arg_base = spectrum_characterram - 0x4000;
 			return -1;
 		}
-		if (address>=0x5800 && address<=0x5aff)
-		{
-			opcode_base = opcode_arg_base = spectrum_colorram-0x5800;
+		if (address >= 0x5800 && address <= 0x5aff) {
+			opcode_base = opcode_arg_base = spectrum_colorram - 0x5800;
 			return -1;
 		}
 	}
 	if (address == 0x0001)
-		if (cpunum_get_reg(0, REG_PREVIOUSPC)==0xffff)
-		{
+		if (cpunum_get_reg(0, REG_PREVIOUSPC) == 0xffff) {
 			cpunum_set_reg(0, Z80_PC, 0xfff4);
 			return 0xfff4;
 		}
 
-	if (ts2068_port_f4_data == -1)
-	{
+	if (ts2068_port_f4_data == -1) {
 		if ((address < 0x05e3) || (address > 0x0604))
 			return address;
 
 		/* For Spectrum 128/+2/+3 check which rom is paged */
-		if ((spectrum_128_port_7ffd_data != -1) || (spectrum_plus3_port_1ffd_data != -1))
-		{
-			if (spectrum_plus3_port_1ffd_data != -1)
-			{
+		if ((spectrum_128_port_7ffd_data != -1) || (spectrum_plus3_port_1ffd_data != -1)) {
+			if (spectrum_plus3_port_1ffd_data != -1) {
 				if (!(spectrum_plus3_port_1ffd_data & 0x04))
 					return address;
 			}
 			if (!(spectrum_128_port_7ffd_data & 0x10))
 				return address;
 		}
-	}
-	else
-	{
+	} else {
 		/*
 		 * For TS2068 also check that EXROM is paged into bottom 8K.
 		 * Code is not relocatable so don't need to check EXROM in other pages.
@@ -226,8 +205,7 @@ static int spectrum_setup_tap(offs_t address, UINT8 *snapshot_data, int snapshot
 	af_reg = cpunum_get_reg(0, Z80_AF2);
 	a_reg = (af_reg & 0xff00) >> 8;
 
-	if ((a_reg == snapshot_data[TapePosition + 2]) && (af_reg & 0x0001))
-	{
+	if ((a_reg == snapshot_data[TapePosition + 2]) && (af_reg & 0x0001)) {
 		/* Correct flag byte and carry flag set so try loading */
 		load_addr = cpunum_get_reg(0, Z80_IX);
 		de_reg = cpunum_get_reg(0, Z80_DE);
@@ -243,57 +221,45 @@ static int spectrum_setup_tap(offs_t address, UINT8 *snapshot_data, int snapshot
 			program_write_byte(load_addr + i, snapshot_data[TapePosition + i + 3]);
 		cpunum_set_reg(0, Z80_IX, load_addr + load_length);
 		cpunum_set_reg(0, Z80_DE, de_reg - load_length);
-		if (de_reg == (tap_block_length - 2))
-		{
+		if (de_reg == (tap_block_length - 2)) {
 			/* Successful load - Set carry flag and A to 0 */
 			if ((de_reg != 17) || (a_reg))
-				data_loaded = 1;		/* Non-header file loaded */
+				data_loaded = 1; /* Non-header file loaded */
 			cpunum_set_reg(0, Z80_AF, (af_reg & 0x00ff) | 0x0001);
 			logerror("Loaded %04x bytes from address %04x onwards (type=%02x) using tape block at offset %ld\n", load_length,
-					 load_addr, a_reg, TapePosition);
-		}
-		else
-		{
+				load_addr, a_reg, TapePosition);
+		} else {
 			/* Wrong tape block size - reset carry flag */
 			cpunum_set_reg(0, Z80_AF, af_reg & 0xfffe);
 			logerror("Bad block length %04x bytes wanted starting at address %04x (type=%02x) , Data length of tape block at offset %ld is %04x bytes\n",
-					 de_reg, load_addr, a_reg, TapePosition, tap_block_length - 2);
+				de_reg, load_addr, a_reg, TapePosition, tap_block_length - 2);
 		}
-	}
-	else
-	{
+	} else {
 		/* Wrong flag byte or verify selected so reset carry flag to indicate failure */
 		cpunum_set_reg(0, Z80_AF, af_reg & 0xfffe);
 		if (af_reg & 0x0001)
 			logerror("Failed to load tape block at offset %ld - type wanted %02x, got type %02x\n", TapePosition, a_reg,
-					 snapshot_data[TapePosition + 2]);
+				snapshot_data[TapePosition + 2]);
 		else
 			logerror("Failed to load tape block at offset %ld - verify selected\n", TapePosition);
 	}
 
 	TapePosition += (tap_block_length + 2);
-	if (TapePosition >= snapshot_length)
-	{
+	if (TapePosition >= snapshot_length) {
 		/* End of tape - either rewind or disable op base override */
-		if (readinputport(16) & 0x40)
-		{
-			if (data_loaded)
-			{
+		if (readinputport(16) & 0x40) {
+			if (data_loaded) {
 				TapePosition = 0;
 				data_loaded = 0;
 				logerror("All tape blocks used! - rewinding tape to start\n");
-			}
-			else
-			{
+			} else {
 				/* Disable .TAP support if no files were loaded to avoid getting caught in infinite loop */
 				logerror("No valid data loaded! - disabling .TAP support\n");
 				cassette_snapshot = NULL;
 				cassette_snapshot_size = 0;
 
 			}
-		}
-		else
-		{
+		} else {
 			logerror("All tape blocks used! - disabling .TAP support\n");
 			cassette_snapshot = NULL;
 			cassette_snapshot_size = 0;
@@ -305,21 +271,19 @@ static int spectrum_setup_tap(offs_t address, UINT8 *snapshot_data, int snapshot
 	 * until one outside the load routine is found.
 	 * eg. SA/LD-RET at address 053f (00e5 on TS2068)
 	 */
-	do
-	{
+	do{
 		sp_reg = cpunum_get_reg(0, Z80_SP);
 		return_addr =
-			((UINT16) program_read_byte_8(sp_reg + 0) ) >> 8 |
-			((UINT16) program_read_byte_8(sp_reg + 1) ) >> 0;
+			((UINT16)program_read_byte_8(sp_reg + 0)) >> 8 |
+			((UINT16)program_read_byte_8(sp_reg + 1)) >> 0;
 
 		sp_reg += 2;
 		cpunum_set_reg(0, Z80_SP, (sp_reg & 0x0ffff));
 		cpunum_set_reg(0, Z80_PC, (return_addr & 0x0ffff));
-	}
-	while (((return_addr != 0x053f) && (return_addr < 0x0605) && (ts2068_port_f4_data == -1)) ||
-		   ((return_addr != 0x00e5) && (return_addr < 0x01aa) && (ts2068_port_f4_data != -1)));
+	}while (((return_addr != 0x053f) && (return_addr < 0x0605) && (ts2068_port_f4_data == -1)) ||
+		((return_addr != 0x00e5) && (return_addr < 0x01aa) && (ts2068_port_f4_data != -1)));
 
-       	logerror("Load return address=%04x, SP=%04x\n", return_addr, sp_reg);
+	logerror("Load return address=%04x, SP=%04x\n", return_addr, sp_reg);
 
 	return return_addr;
 }
@@ -342,8 +306,7 @@ static void spectrum_update_paging(void)
 	if (spectrum_plus3_port_1ffd_data == -1)
 		spectrum_128_update_memory();
 
-	else
-	{
+	else {
 		if (spectrum_128_port_7ffd_data & 0x10)
 			/* Page in Spec 48K basic ROM */
 			spectrum_plus3_port_1ffd_data = 0x04;
@@ -396,7 +359,7 @@ static void spectrum_page_basicrom(void)
  * 1   Interrupt Mode (if bit 3 reset): 0=>IM1, 1=>IM2
  * 0   IFF1: 0=DI/1=EI
  */
-void spectrum_setup_sp(unsigned char *pSnapshot, unsigned long SnapshotSize)
+void spectrum_setup_sp(unsigned char* pSnapshot, unsigned long SnapshotSize)
 {
 	int i;
 	UINT8 lo, hi, data;
@@ -406,11 +369,11 @@ void spectrum_setup_sp(unsigned char *pSnapshot, unsigned long SnapshotSize)
 	lo = pSnapshot[2] & 0x0ff;
 	hi = pSnapshot[3] & 0x0ff;
 	size = (hi << 8) | lo;
-	logerror ("Snapshot data size: %d.\n", size);
+	logerror("Snapshot data size: %d.\n", size);
 	lo = pSnapshot[4] & 0x0ff;
 	hi = pSnapshot[5] & 0x0ff;
 	offset = (hi << 8) | lo;
-	logerror ("Snapshot data offset: %d.\n", offset);
+	logerror("Snapshot data offset: %d.\n", offset);
 
 	lo = pSnapshot[6] & 0x0ff;
 	hi = pSnapshot[7] & 0x0ff;
@@ -457,7 +420,7 @@ void spectrum_setup_sp(unsigned char *pSnapshot, unsigned long SnapshotSize)
 
 	lo = pSnapshot[32] & 0x0ff;
 	hi = pSnapshot[33] & 0x0ff;
-	if (((hi << 8) | lo)!=0)
+	if (((hi << 8) | lo) != 0)
 		logerror("Unknown meaning of word on position 32: %04x.\n", (hi << 8) | lo);
 
 	/* Set border colour */
@@ -466,31 +429,30 @@ void spectrum_setup_sp(unsigned char *pSnapshot, unsigned long SnapshotSize)
 	set_last_border_color(pSnapshot[34] & 0x07);
 	force_border_redraw();
 
-	if ((pSnapshot[35]&0x0ff)!=0)
-		logerror("Unknown meaning of byte on position 35: %02x.\n", pSnapshot[35]&0x0ff);
+	if ((pSnapshot[35] & 0x0ff) != 0)
+		logerror("Unknown meaning of byte on position 35: %02x.\n", pSnapshot[35] & 0x0ff);
 
-        lo = pSnapshot[36] & 0x0ff;
+	lo = pSnapshot[36] & 0x0ff;
 	hi = pSnapshot[37] & 0x0ff;
 	status = (hi << 8) | lo;
 
 	data = (status & 0x01);
 	cpunum_set_reg(0, Z80_IFF1, data);
-	data = (status & 0x04)>>2;
+	data = (status & 0x04) >> 2;
 	cpunum_set_reg(0, Z80_IFF2, data);
 
-	data = (status & 0x08)>>3;
+	data = (status & 0x08) >> 3;
 	if (data)
 		cpunum_set_reg(0, Z80_IM, 0);
-	else
-	{
-		data = (status & 0x02)>>1;
+	else {
+		data = (status & 0x02) >> 1;
 		if (data)
 			cpunum_set_reg(0, Z80_IM, 2);
 		else
 			cpunum_set_reg(0, Z80_IM, 1);
 	}
 
-	data = (status & 0x10)>>4;
+	data = (status & 0x10) >> 4;
 	activecpu_set_input_line(0, data);
 	activecpu_set_input_line(INPUT_LINE_NMI, data);
 	cpunum_set_input_line(0, INPUT_LINE_HALT, 0);
@@ -531,15 +493,14 @@ void spectrum_setup_sp(unsigned char *pSnapshot, unsigned long SnapshotSize)
  * The bank in 0xc000 is always included even if it is page 2 or 5
  * in which case it is included twice.
  */
-void spectrum_setup_sna(unsigned char *pSnapshot, unsigned long SnapshotSize)
+void spectrum_setup_sna(unsigned char* pSnapshot, unsigned long SnapshotSize)
 {
 	int i, j, usedbanks[8];
 	long bank_offset;
 	unsigned char lo, hi, data;
 	unsigned short addr;
 
-	if ((SnapshotSize != 49179) && (spectrum_128_port_7ffd_data == -1))
-	{
+	if ((SnapshotSize != 49179) && (spectrum_128_port_7ffd_data == -1)) {
 		logerror("Can't load 128K .SNA file into 48K Machine\n");
 		return;
 	}
@@ -599,48 +560,40 @@ void spectrum_setup_sna(unsigned char *pSnapshot, unsigned long SnapshotSize)
 	if (SnapshotSize == 49179)
 		/* 48K Snapshot */
 		spectrum_page_basicrom();
-	else
-	{
+	else {
 		/* 128K Snapshot */
 		spectrum_128_port_7ffd_data = (pSnapshot[49181] & 0x0ff);
 		spectrum_update_paging();
 	}
 
 	/* memory dump */
-	for (i = 0; i < 49152; i++)
-	{
+	for (i = 0; i < 49152; i++) {
 		program_write_byte(i + 16384, pSnapshot[27 + i]);
 	}
 
-	if (SnapshotSize == 49179)
-	{
+	if (SnapshotSize == 49179) {
 		/* get pc from stack */
 		addr = cpunum_get_reg(0, Z80_SP) & 0xFFFF;
 
 		cpunum_set_reg(0, Z80_PC,
-			((UINT16) program_read_byte_8(addr + 0) ) >> 8 |
-			((UINT16) program_read_byte_8(addr + 1) ) >> 0);
+			((UINT16)program_read_byte_8(addr + 0)) >> 8 |
+			((UINT16)program_read_byte_8(addr + 1)) >> 0);
 
 		addr += 2;
 		cpunum_set_reg(0, Z80_SP, (addr & 0x0ffff));
 
-
-	}
-	else
-	{
+	} else {
 		/* Set up other RAM banks */
 		bank_offset = 49183;
 		for (i = 0; i < 8; i++)
 			usedbanks[i] = 0;
 
-		usedbanks[5] = 1;				/* 0x4000-0x7fff */
-		usedbanks[2] = 1;				/* 0x8000-0xbfff */
-		usedbanks[spectrum_128_port_7ffd_data & 0x07] = 1;	/* Banked memory */
+		usedbanks[5] = 1;                                  /* 0x4000-0x7fff */
+		usedbanks[2] = 1;                                  /* 0x8000-0xbfff */
+		usedbanks[spectrum_128_port_7ffd_data & 0x07] = 1; /* Banked memory */
 
-		for (i = 0; i < 8; i++)
-		{
-			if (!usedbanks[i])
-			{
+		for (i = 0; i < 8; i++) {
+			if (!usedbanks[i]) {
 				logerror("Loading bank %d from offset %ld\n", i, bank_offset);
 				spectrum_128_port_7ffd_data &= 0xf8;
 				spectrum_128_port_7ffd_data += i;
@@ -662,14 +615,12 @@ void spectrum_setup_sna(unsigned char *pSnapshot, unsigned long SnapshotSize)
 	}
 }
 
-
-static void spectrum_z80_decompress_block(unsigned char *pSource, int Dest, int size)
+static void spectrum_z80_decompress_block(unsigned char* pSource, int Dest, int size)
 {
 	unsigned char ch;
 	int i;
 
-	do
-	{
+	do{
 		/* get byte */
 		ch = pSource[0];
 
@@ -677,10 +628,8 @@ static void spectrum_z80_decompress_block(unsigned char *pSource, int Dest, int 
 		 * either start 0f 0x0ed, 0x0ed, xx yy or
 		 * single 0x0ed
 		 */
-		if (ch == (unsigned char) 0x0ed)
-		{
-			if (pSource[1] == (unsigned char) 0x0ed)
-			{
+		if (ch == (unsigned char)0x0ed) {
+			if (pSource[1] == (unsigned char)0x0ed) {
 
 				/* 0x0ed, 0x0ed, xx yy */
 				/* repetition */
@@ -702,14 +651,11 @@ static void spectrum_z80_decompress_block(unsigned char *pSource, int Dest, int 
 
 				size -= count;
 
-				for (i = 0; i < count; i++)
-				{
+				for (i = 0; i < count; i++) {
 					program_write_byte(Dest, data);
 					Dest++;
 				}
-			}
-			else
-			{
+			} else {
 				/* single 0x0ed */
 				program_write_byte(Dest, ch);
 				Dest++;
@@ -717,9 +663,7 @@ static void spectrum_z80_decompress_block(unsigned char *pSource, int Dest, int 
 				size--;
 
 			}
-		}
-		else
-		{
+		} else {
 			/* not 0x0ed */
 			program_write_byte(Dest, ch);
 			Dest++;
@@ -727,8 +671,7 @@ static void spectrum_z80_decompress_block(unsigned char *pSource, int Dest, int 
 			size--;
 		}
 
-	}
-	while (size > 0);
+	}while (size > 0);
 }
 
 typedef enum {
@@ -741,47 +684,43 @@ typedef enum {
 }
 SPECTRUM_Z80_SNAPSHOT_TYPE;
 
-static SPECTRUM_Z80_SNAPSHOT_TYPE spectrum_identify_z80 (unsigned char *pSnapshot, unsigned long SnapshotSize)
+static SPECTRUM_Z80_SNAPSHOT_TYPE spectrum_identify_z80(unsigned char* pSnapshot, unsigned long SnapshotSize)
 {
 	unsigned char lo, hi, data;
 
 	if (SnapshotSize < 30)
-		return SPECTRUM_Z80_SNAPSHOT_INVALID;	/* Invalid file */
+		return SPECTRUM_Z80_SNAPSHOT_INVALID; /* Invalid file */
 
 	lo = pSnapshot[6] & 0x0ff;
 	hi = pSnapshot[7] & 0x0ff;
 	if (hi || lo)
-		return SPECTRUM_Z80_SNAPSHOT_48K_OLD;	/* V1.45 - 48K only */
+		return SPECTRUM_Z80_SNAPSHOT_48K_OLD; /* V1.45 - 48K only */
 
 	lo = pSnapshot[30] & 0x0ff;
 	hi = pSnapshot[31] & 0x0ff;
-	data = pSnapshot[34] & 0x0ff;			/* Hardware mode */
+	data = pSnapshot[34] & 0x0ff; /* Hardware mode */
 
-	if ((hi == 0) && (lo == 23))
-	{						/* V2.01 */							/* V2.01 format */
-		switch (data)
-		{
-			case 0:
-			case 1:	return SPECTRUM_Z80_SNAPSHOT_48K;
-			case 2:	return SPECTRUM_Z80_SNAPSHOT_SAMRAM;
-			case 3:
-			case 4:	return SPECTRUM_Z80_SNAPSHOT_128K;
-			case 128: return SPECTRUM_Z80_SNAPSHOT_TS2068;
+	if ((hi == 0) && (lo == 23)) { /* V2.01 */							/* V2.01 format */
+		switch (data) {
+		case 0 :
+		case 1 : return SPECTRUM_Z80_SNAPSHOT_48K;
+		case 2 : return SPECTRUM_Z80_SNAPSHOT_SAMRAM;
+		case 3 :
+		case 4 : return SPECTRUM_Z80_SNAPSHOT_128K;
+		case 128 : return SPECTRUM_Z80_SNAPSHOT_TS2068;
 		}
 	}
 
-	if ((hi == 0) && (lo == 54))
-	{						/* V3.0x */							/* V2.01 format */
-		switch (data)
-		{
-			case 0:
-			case 1:
-			case 3:	return SPECTRUM_Z80_SNAPSHOT_48K;
-			case 2:	return SPECTRUM_Z80_SNAPSHOT_SAMRAM;
-			case 4:
-			case 5:
-			case 6:	return SPECTRUM_Z80_SNAPSHOT_128K;
-			case 128: return SPECTRUM_Z80_SNAPSHOT_TS2068;
+	if ((hi == 0) && (lo == 54)) { /* V3.0x */							/* V2.01 format */
+		switch (data) {
+		case 0 :
+		case 1 :
+		case 3 : return SPECTRUM_Z80_SNAPSHOT_48K;
+		case 2 : return SPECTRUM_Z80_SNAPSHOT_SAMRAM;
+		case 4 :
+		case 5 :
+		case 6 : return SPECTRUM_Z80_SNAPSHOT_128K;
+		case 128 : return SPECTRUM_Z80_SNAPSHOT_TS2068;
 		}
 	}
 
@@ -791,7 +730,7 @@ static SPECTRUM_Z80_SNAPSHOT_TYPE spectrum_identify_z80 (unsigned char *pSnapsho
 /**
  * Now supports 48k & 128k .Z80 files
  */
-void spectrum_setup_z80(unsigned char *pSnapshot, unsigned long SnapshotSize)
+void spectrum_setup_z80(unsigned char* pSnapshot, unsigned long SnapshotSize)
 {
 	int i;
 	unsigned char lo, hi, data;
@@ -799,38 +738,35 @@ void spectrum_setup_z80(unsigned char *pSnapshot, unsigned long SnapshotSize)
 
 	z80_type = spectrum_identify_z80(pSnapshot, SnapshotSize);
 
-	switch (z80_type)
-	{
-		case SPECTRUM_Z80_SNAPSHOT_INVALID:
-				logerror("Invalid .Z80 file\n");
-				return;
-		case SPECTRUM_Z80_SNAPSHOT_48K_OLD:
-		case SPECTRUM_Z80_SNAPSHOT_48K:
-				logerror("48K .Z80 file\n");
-				if (!strcmp(Machine->gamedrv->name,"ts2068"))
-					logerror("48K .Z80 file in TS2068\n");
-				break;
-		case SPECTRUM_Z80_SNAPSHOT_128K:
-				logerror("128K .Z80 file\n");
-				if (spectrum_128_port_7ffd_data == -1)
-				{
-					logerror("Not a 48K .Z80 file\n");
-					return;
-				}
-				if (!strcmp(Machine->gamedrv->name,"ts2068"))
-				{
-					logerror("Not a TS2068 .Z80 file\n");
-					return;
-				}
-				break;
-		case SPECTRUM_Z80_SNAPSHOT_TS2068:
-				logerror("TS2068 .Z80 file\n");				if (strcmp(Machine->gamedrv->name,"ts2068"))
-				if (strcmp(Machine->gamedrv->name,"ts2068"))
-					logerror("Not a TS2068 machine\n");
-				break;
-		case SPECTRUM_Z80_SNAPSHOT_SAMRAM:
-				logerror("Hardware not supported - .Z80 file\n");
-				return;
+	switch (z80_type) {
+	case SPECTRUM_Z80_SNAPSHOT_INVALID :
+		logerror("Invalid .Z80 file\n");
+		return;
+	case SPECTRUM_Z80_SNAPSHOT_48K_OLD :
+	case SPECTRUM_Z80_SNAPSHOT_48K :
+		logerror("48K .Z80 file\n");
+		if (!strcmp(Machine->gamedrv->name, "ts2068"))
+			logerror("48K .Z80 file in TS2068\n");
+		break;
+	case SPECTRUM_Z80_SNAPSHOT_128K :
+		logerror("128K .Z80 file\n");
+		if (spectrum_128_port_7ffd_data == -1) {
+			logerror("Not a 48K .Z80 file\n");
+			return;
+		}
+		if (!strcmp(Machine->gamedrv->name, "ts2068")) {
+			logerror("Not a TS2068 .Z80 file\n");
+			return;
+		}
+		break;
+	case SPECTRUM_Z80_SNAPSHOT_TS2068 :
+		logerror("TS2068 .Z80 file\n"); if (strcmp(Machine->gamedrv->name, "ts2068"))
+			if (strcmp(Machine->gamedrv->name, "ts2068"))
+				logerror("Not a TS2068 machine\n");
+		break;
+	case SPECTRUM_Z80_SNAPSHOT_SAMRAM :
+		logerror("Hardware not supported - .Z80 file\n");
+		return;
 	}
 
 	/* AF */
@@ -893,12 +829,9 @@ void spectrum_setup_z80(unsigned char *pSnapshot, unsigned long SnapshotSize)
 	cpunum_set_reg(0, Z80_IX, (hi << 8) | lo);
 
 	/* Interrupt Flip/Flop */
-	if (pSnapshot[27] == 0)
-	{
+	if (pSnapshot[27] == 0) {
 		cpunum_set_reg(0, Z80_IFF1, 0);
-	}
-	else
-	{
+	} else {
 		cpunum_set_reg(0, Z80_IFF1, 1);
 	}
 
@@ -907,12 +840,9 @@ void spectrum_setup_z80(unsigned char *pSnapshot, unsigned long SnapshotSize)
 	cpunum_set_input_line(0, INPUT_LINE_HALT, 0);
 
 	/* IFF2 */
-	if (pSnapshot[28] != 0)
-	{
+	if (pSnapshot[28] != 0) {
 		data = 1;
-	}
-	else
-	{
+	} else {
 		data = 0;
 	}
 	cpunum_set_reg(0, Z80_IFF2, data);
@@ -920,29 +850,23 @@ void spectrum_setup_z80(unsigned char *pSnapshot, unsigned long SnapshotSize)
 	/* Interrupt Mode */
 	cpunum_set_reg(0, Z80_IM, (pSnapshot[29] & 0x03));
 
-	if (z80_type == SPECTRUM_Z80_SNAPSHOT_48K_OLD)
-	{
+	if (z80_type == SPECTRUM_Z80_SNAPSHOT_48K_OLD) {
 		lo = pSnapshot[6] & 0x0ff;
 		hi = pSnapshot[7] & 0x0ff;
 		cpunum_set_reg(0, Z80_PC, (hi << 8) | lo);
 
 		spectrum_page_basicrom();
 
-		if ((pSnapshot[12] & 0x020) == 0)
-		{
-			logerror("Not compressed\n");	/* not compressed */
+		if ((pSnapshot[12] & 0x020) == 0) {
+			logerror("Not compressed\n"); /* not compressed */
 			for (i = 0; i < 49152; i++)
 				program_write_byte(i + 16384, pSnapshot[30 + i]);
-		}
-		else
-		{
-			logerror("Compressed\n");	/* compressed */
+		} else {
+			logerror("Compressed\n"); /* compressed */
 			spectrum_z80_decompress_block(pSnapshot + 30, 16384, 49152);
 		}
-	}
-	else
-	{
-		unsigned char *pSource;
+	} else {
+		unsigned char* pSource;
 		int header_size;
 
 		header_size = 30 + 2 + ((pSnapshot[30] & 0x0ff) | ((pSnapshot[31] & 0x0ff) << 8));
@@ -951,11 +875,9 @@ void spectrum_setup_z80(unsigned char *pSnapshot, unsigned long SnapshotSize)
 		hi = pSnapshot[33] & 0x0ff;
 		cpunum_set_reg(0, Z80_PC, (hi << 8) | lo);
 
-		if ((z80_type == SPECTRUM_Z80_SNAPSHOT_128K) || ((z80_type == SPECTRUM_Z80_SNAPSHOT_TS2068) && !strcmp(Machine->gamedrv->name,"ts2068")))
-		{
+		if ((z80_type == SPECTRUM_Z80_SNAPSHOT_128K) || ((z80_type == SPECTRUM_Z80_SNAPSHOT_TS2068) && !strcmp(Machine->gamedrv->name, "ts2068"))) {
 			/* Only set up sound registers for 128K machine or TS2068! */
-			for (i = 0; i < 16; i++)
-			{
+			for (i = 0; i < 16; i++) {
 				AY8910_control_port_0_w(0, i);
 				AY8910_write_port_0_w(0, pSnapshot[39 + i]);
 			}
@@ -968,8 +890,7 @@ void spectrum_setup_z80(unsigned char *pSnapshot, unsigned long SnapshotSize)
 			/* Ensure 48K Basic ROM is used */
 			spectrum_page_basicrom();
 
-		do
-		{
+		do{
 			unsigned short length;
 			unsigned char page;
 			int Dest = 0;
@@ -977,44 +898,34 @@ void spectrum_setup_z80(unsigned char *pSnapshot, unsigned long SnapshotSize)
 			length = (pSource[0] & 0x0ff) | ((pSource[1] & 0x0ff) << 8);
 			page = pSource[2];
 
-			if (z80_type == SPECTRUM_Z80_SNAPSHOT_48K || z80_type == SPECTRUM_Z80_SNAPSHOT_TS2068)
-			{
-				switch (page)
-				{
-					case 4:	Dest = 0x08000;	break;
-					case 5:	Dest = 0x0c000;	break;
-					case 8:	Dest = 0x04000;	break;
-					default: Dest = 0; break;
+			if (z80_type == SPECTRUM_Z80_SNAPSHOT_48K || z80_type == SPECTRUM_Z80_SNAPSHOT_TS2068) {
+				switch (page) {
+				case 4 : Dest = 0x08000; break;
+				case 5 : Dest = 0x0c000; break;
+				case 8 : Dest = 0x04000; break;
+				default : Dest = 0; break;
 				}
-			}
-			else
-			{
+			} else {
 				/* 3 = bank 0, 4 = bank 1 ... 10 = bank 7 */
-				if ((page >= 3) && (page <= 10))
-				{
+				if ((page >= 3) && (page <= 10)) {
 					/* Page the appropriate bank into 0xc000 - 0xfff */
 					spectrum_128_port_7ffd_data = page - 3;
 					spectrum_update_paging();
 					Dest = 0x0c000;
-				}
-				else
+				} else
 					/* Other values correspond to ROM pages */
 					Dest = 0x0;
 			}
 
-			if (Dest != 0)
-			{
-				if (length == 0x0ffff)
-				{
+			if (Dest != 0) {
+				if (length == 0x0ffff) {
 					/* block is uncompressed */
 					logerror("Not compressed\n");
 
 					/* not compressed */
 					for (i = 0; i < 16384; i++)
 						program_write_byte(i + Dest, pSource[i]);
-				}
-				else
-				{
+				} else {
 					logerror("Compressed\n");
 
 					/* block is compressed */
@@ -1024,23 +935,19 @@ void spectrum_setup_z80(unsigned char *pSnapshot, unsigned long SnapshotSize)
 
 			/* go to next block */
 			pSource += (3 + length);
-		}
-		while (((unsigned long) pSource - (unsigned long) pSnapshot) < SnapshotSize);
+		}while (((unsigned long)pSource - (unsigned long)pSnapshot) < SnapshotSize);
 
-		if ((spectrum_128_port_7ffd_data != -1) && (z80_type != SPECTRUM_Z80_SNAPSHOT_48K))
-		{
+		if ((spectrum_128_port_7ffd_data != -1) && (z80_type != SPECTRUM_Z80_SNAPSHOT_48K)) {
 			/* Set up paging */
 			spectrum_128_port_7ffd_data = (pSnapshot[35] & 0x0ff);
 			spectrum_update_paging();
 		}
-		if ((z80_type == SPECTRUM_Z80_SNAPSHOT_48K) && !strcmp(Machine->gamedrv->name,"ts2068"))
-		{
+		if ((z80_type == SPECTRUM_Z80_SNAPSHOT_48K) && !strcmp(Machine->gamedrv->name, "ts2068")) {
 			ts2068_port_f4_data = 0x03;
 			ts2068_port_ff_data = 0x00;
 			ts2068_update_memory();
 		}
-		if (z80_type == SPECTRUM_Z80_SNAPSHOT_TS2068 && !strcmp(Machine->gamedrv->name,"ts2068"))
-		{
+		if (z80_type == SPECTRUM_Z80_SNAPSHOT_TS2068 && !strcmp(Machine->gamedrv->name, "ts2068")) {
 			ts2068_port_f4_data = pSnapshot[35];
 			ts2068_port_ff_data = pSnapshot[36];
 			ts2068_update_memory();
@@ -1061,7 +968,7 @@ QUICKLOAD_LOAD(spectrum)
 	int i;
 	int quick_addr = 0x4000;
 	int quick_length;
-	UINT8 *quick_data;
+	UINT8* quick_data;
 	int read_;
 
 	quick_length = mame_fsize(fp);
@@ -1080,94 +987,85 @@ QUICKLOAD_LOAD(spectrum)
 	return INIT_PASS;
 }
 
-DEVICE_LOAD( timex_cart )
+DEVICE_LOAD(timex_cart)
 {
 	int file_size;
-	UINT8 * file_data;
+	UINT8* file_data;
 
 	int chunks_in_file = 0;
 
 	int i;
 
-	logerror ("Trying to load cart\n");
+	logerror("Trying to load cart\n");
 
 	file_size = mame_fsize(file);
 
-	if (file_size < 0x09)
-	{
-		logerror ("Bad file size\n");
+	if (file_size < 0x09) {
+		logerror("Bad file size\n");
 		return INIT_FAIL;
 	}
 
 	file_data = malloc(file_size);
-	if (file_data == NULL)
-	{
-		logerror ("Memory allocating error\n");
+	if (file_data == NULL) {
+		logerror("Memory allocating error\n");
 		return INIT_FAIL;
 	}
 
 	mame_fread(file, file_data, file_size);
 
-	for (i=0; i<8; i++)
-		if(file_data[i+1]&0x02)	chunks_in_file++;
+	for (i = 0; i < 8; i++)
+		if (file_data[i + 1] & 0x02) chunks_in_file++;
 
-	if (chunks_in_file*0x2000+0x09 != file_size)
-	{
-		free (file_data);
-		logerror ("File corrupted\n");
+	if (chunks_in_file * 0x2000 + 0x09 != file_size) {
+		free(file_data);
+		logerror("File corrupted\n");
 		return INIT_FAIL;
 	}
 
-	switch (file_data[0x00])
-	{
-		case 0x00:	logerror ("DOCK cart\n");
-				timex_cart_type = TIMEX_CART_DOCK;
-				timex_cart_data = (UINT8*) malloc (0x10000);
-				if (!timex_cart_data)
-				{
-					free (file_data);
-					logerror ("Memory allocate error\n");
-					return INIT_FAIL;
-				}
-				chunks_in_file = 0;
-				for (i=0; i<8; i++)
-				{
-					timex_cart_chunks = timex_cart_chunks | ((file_data[i+1]&0x01)<<i);
-					if (file_data[i+1]&0x02)
-					{
-						memcpy (timex_cart_data+i*0x2000, file_data+0x09+chunks_in_file*0x2000, 0x2000);
-						chunks_in_file++;
-					}
-					else
-					{
-						if (file_data[i+1]&0x01)
-							memset (timex_cart_data+i*0x2000, 0x00, 0x2000);
-						else
-							memset (timex_cart_data+i*0x2000, 0xff, 0x2000);
-					}
-				}
-				free (file_data);
-				break;
+	switch (file_data[0x00]) {
+	case 0x00 :      logerror("DOCK cart\n");
+		timex_cart_type = TIMEX_CART_DOCK;
+		timex_cart_data = (UINT8*)malloc(0x10000);
+		if (!timex_cart_data) {
+			free(file_data);
+			logerror("Memory allocate error\n");
+			return INIT_FAIL;
+		}
+		chunks_in_file = 0;
+		for (i = 0; i < 8; i++) {
+			timex_cart_chunks = timex_cart_chunks | ((file_data[i + 1] & 0x01) << i);
+			if (file_data[i + 1] & 0x02) {
+				memcpy(timex_cart_data + i * 0x2000, file_data + 0x09 + chunks_in_file * 0x2000, 0x2000);
+				chunks_in_file++;
+			} else {
+				if (file_data[i + 1] & 0x01)
+					memset(timex_cart_data + i * 0x2000, 0x00, 0x2000);
+				else
+					memset(timex_cart_data + i * 0x2000, 0xff, 0x2000);
+			}
+		}
+		free(file_data);
+		break;
 
-		default:	logerror ("Cart type not supported\n");
-				free (file_data);
-				timex_cart_type = TIMEX_CART_NONE;
-				return INIT_FAIL;
-				break;
+	default :        logerror("Cart type not supported\n");
+		free(file_data);
+		timex_cart_type = TIMEX_CART_NONE;
+		return INIT_FAIL;
+		break;
 	}
 
-	logerror ("Cart loaded\n");
-	logerror ("Chunks %02x\n", timex_cart_chunks);
+	logerror("Cart loaded\n");
+	logerror("Chunks %02x\n", timex_cart_chunks);
 	return INIT_PASS;
 }
 
-DEVICE_UNLOAD( timex_cart )
+DEVICE_UNLOAD(timex_cart)
 {
-	if (timex_cart_data)
-	{
-		free (timex_cart_data);
+	if (timex_cart_data) {
+		free(timex_cart_data);
 		timex_cart_data = NULL;
 	}
 	timex_cart_type = TIMEX_CART_NONE;
 	timex_cart_chunks = 0x00;
 }
+

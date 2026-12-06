@@ -34,10 +34,10 @@
 #include <string.h>
 #include <ctype.h>
 
-#include <stdio.h> /* for vsnprintf */
+#include <stdio.h>  /* for vsnprintf */
 #include <stdarg.h> /* for vsnprintf */
 
-#include <sys/stat.h> /* for mkdir */
+#include <sys/stat.h>  /* for mkdir */
 #include <sys/types.h> /* for mkdir */
 
 #ifdef __WIN32__
@@ -96,26 +96,28 @@ static inline void osd_mkdir(const char* dir)
 #define EOLN "\n" /* LEGACY: Still used in MESS */
 
 #if defined(__MSDOS__) || defined(__WIN32__)
-#define PATH_SEPARATOR '\\' /* LEGACY: Still used in MESS  */
+#define PATH_SEPARATOR     '\\' /* LEGACY: Still used in MESS  */
 #define PATH_SEPARATOR_STR "\\" /* LEGACY: Still used in MESS  */
 #else
-#define PATH_SEPARATOR '/' /* LEGACY: Still used in MESS */
+#define PATH_SEPARATOR     '/' /* LEGACY: Still used in MESS */
 #define PATH_SEPARATOR_STR "/" /* LEGACY: Still used in MESS  */
 #endif
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 #ifdef __MSDOS__
 int rpl_snprintf(char* str, size_t count, const char* fmt, ...);
 int rpl_vsnprintf(char* str, size_t count, const char* fmt, va_list arg);
-#define snprintf rpl_snprintf
+#define snprintf  rpl_snprintf
 #define vsnprintf rpl_vsnprintf
 #endif
 
 #ifdef __WIN32__
-#define snprintf _snprintf
+#define snprintf  _snprintf
 #define vsnprintf _vsnprintf
 #endif
 
@@ -127,17 +129,19 @@ double rpl_acosh(double x);
 double rpl_alogb(double x);
 int rpl_isnan(double x);
 int rpl_isunordered(double x, double y);
-#define asinh rpl_asinh
-#define acosh rpl_acosh
-#define logb rpl_logb
-#define isnan rpl_isnan
+#define asinh       rpl_asinh
+#define acosh       rpl_acosh
+#define logb        rpl_logb
+#define isnan       rpl_isnan
 #define isunordered rpl_isunordered
 #endif
 #endif
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

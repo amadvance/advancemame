@@ -97,9 +97,8 @@
 #define SILLY_INTERRUPT_HACK 0
 
 #if SILLY_INTERRUPT_HACK
-	#define IRQ_MAGIC_LEVEL -2
+#define IRQ_MAGIC_LEVEL -2
 #endif
-
 
 #include "cpuintrf.h"
 #include "timer.h"
@@ -107,83 +106,80 @@
 #include "tms9900.h"
 #include <math.h>
 
-
 #if (TMS99XX_MODEL == TI990_10_ID)
 
-	#define TMS99XX_PREFIX ti990_10
-	#define TMS99XX_CPU_NAME "TI990/10"
+#define TMS99XX_PREFIX   ti990_10
+#define TMS99XX_CPU_NAME "TI990/10"
 
 #elif (TMS99XX_MODEL == TMS9900_ID)
 
-	#define TMS99XX_PREFIX tms9900
-	#define TMS99XX_CPU_NAME "TMS9900"
+#define TMS99XX_PREFIX   tms9900
+#define TMS99XX_CPU_NAME "TMS9900"
 
 #elif (TMS99XX_MODEL == TMS9940_ID)
 
-	#define TMS99XX_PREFIX tms9940
-	#define TMS99XX_CPU_NAME "TMS9940"
+#define TMS99XX_PREFIX   tms9940
+#define TMS99XX_CPU_NAME "TMS9940"
 
-	#error "tms9940 is not yet supported"
+#error "tms9940 is not yet supported"
 
 #elif (TMS99XX_MODEL == TMS9980_ID)
 
-	#define TMS99XX_PREFIX tms9980a
-	#define TMS99XX_CPU_NAME "TMS9980A/TMS9981"
+#define TMS99XX_PREFIX   tms9980a
+#define TMS99XX_CPU_NAME "TMS9980A/TMS9981"
 
 #elif (TMS99XX_MODEL == TMS9985_ID)
 
-	#define TMS99XX_PREFIX tms9985
-	#define TMS99XX_CPU_NAME "TMS9985"
+#define TMS99XX_PREFIX   tms9985
+#define TMS99XX_CPU_NAME "TMS9985"
 
-	#error "tms9985 is not yet supported"
+#error "tms9985 is not yet supported"
 
 #elif (TMS99XX_MODEL == TMS9989_ID)
 
-	#define TMS99XX_PREFIX tms9989
-	#define TMS99XX_CPU_NAME "TMS9989"
+#define TMS99XX_PREFIX   tms9989
+#define TMS99XX_CPU_NAME "TMS9989"
 
-	#error "tms9989 is not yet supported"
+#error "tms9989 is not yet supported"
 
 #elif (TMS99XX_MODEL == TMS9995_ID)
 
-	#define TMS99XX_PREFIX tms9995
-	#define TMS99XX_CPU_NAME "TMS9995"
+#define TMS99XX_PREFIX   tms9995
+#define TMS99XX_CPU_NAME "TMS9995"
 
 #elif (TMS99XX_MODEL == TMS99000_ID)
 
-	#define TMS99XX_PREFIX tms99000
-	#define TMS99XX_CPU_NAME "TMS99000"
+#define TMS99XX_PREFIX   tms99000
+#define TMS99XX_CPU_NAME "TMS99000"
 
-	#error "tms99000 is not yet supported"
+#error "tms99000 is not yet supported"
 
 #elif (TMS99XX_MODEL == TMS99105A_ID)
 
-	#define TMS99XX_PREFIX tms99105a
-	#define TMS99XX_CPU_NAME "TMS99105A"
+#define TMS99XX_PREFIX   tms99105a
+#define TMS99XX_CPU_NAME "TMS99105A"
 
-	#error "tms99105a is not yet supported"
+#error "tms99105a is not yet supported"
 
 #elif (TMS99XX_MODEL == TMS99110A_ID)
 
-	#define TMS99XX_PREFIX tms99110a
-	#define TMS99XX_CPU_NAME "TMS99110A"
+#define TMS99XX_PREFIX   tms99110a
+#define TMS99XX_CPU_NAME "TMS99110A"
 
-	#error "tms99110a is not yet supported"
+#error "tms99110a is not yet supported"
 
 #endif
 
 /* Now for some preprocessor wizardry. */
-#define concat2(a,b) a##b
+#define concat2(a, b) a ## b
 
-#define ICOUNT(prefix)				concat2(prefix,_ICount)
-#define GET_INFO(prefix)			concat2(prefix,_get_info)
-#define RESET_PARAM(prefix)			concat2(prefix,reset_param)
+#define ICOUNT(prefix)      concat2(prefix, _ICount)
+#define GET_INFO(prefix)    concat2(prefix, _get_info)
+#define RESET_PARAM(prefix) concat2(prefix, reset_param)
 
-#define TMS99XX_ICOUNT				ICOUNT(TMS99XX_PREFIX)
-#define TMS99XX_GET_INFO			GET_INFO(TMS99XX_PREFIX)
-#define TMS99XX_RESET_PARAM			RESET_PARAM(TMS99XX_PREFIX)
-
-
+#define TMS99XX_ICOUNT      ICOUNT(TMS99XX_PREFIX)
+#define TMS99XX_GET_INFO    GET_INFO(TMS99XX_PREFIX)
+#define TMS99XX_RESET_PARAM RESET_PARAM(TMS99XX_PREFIX)
 
 /*
  * I include this macro because we may eventually support other 99000 variants such as tms99110,
@@ -240,9 +236,9 @@
  * * 72 opcodes implemented on ti990/12 only (some of which are emulated by tms99105 & tms99110)
  */
 
-#define HAS_MAPPING ((TMS99XX_MODEL == TI990_10_ID) /*|| IS_99000*/)
+#define HAS_MAPPING      ((TMS99XX_MODEL == TI990_10_ID) /*|| IS_99000*/)
 #define HAS_9995_OPCODES ((TMS99XX_MODEL == TMS9989_ID) || (TMS99XX_MODEL == TMS9995_ID) || IS_99000)
-#define HAS_BIND_OPCODE IS_99000
+#define HAS_BIND_OPCODE  IS_99000
 
 #define HAS_OVERFLOW_INTERRUPT ((TMS99XX_MODEL == TMS9995_ID) || IS_99000)
 
@@ -253,7 +249,7 @@
  * Additionally, ti990/12 and tms9995 will generate an illegal error when bits 12-15 are
  * non-zero.
  */
-#define BETTER_0200_DECODING (TMS99XX_MODEL == TI990_10_ID)
+#define BETTER_0200_DECODING   (TMS99XX_MODEL == TI990_10_ID)
 #define COMPLETE_0200_DECODING (TMS99XX_MODEL >= TMS9995_ID)
 
 /*
@@ -267,7 +263,6 @@
  * TMS9940 use 16-bit accessors, too, as it has an internal 16-bit bus, and no external bus.
  */
 #define USE_16_BIT_ACCESSORS ((TMS99XX_MODEL == TI990_10_ID) || (TMS99XX_MODEL == TMS9900_ID) || (TMS99XX_MODEL == TMS9940_ID) || (IS_99000))
-
 
 INLINE void execute(UINT16 opcode);
 
@@ -284,7 +279,6 @@ static void contextswitchX(UINT16 addr);
 #endif
 static void field_interrupt(void);
 
-
 static UINT8 tms9900_reg_layout[] = {
 	TMS9900_PC, TMS9900_WP, TMS9900_STATUS, TMS9900_IR,
 #ifdef MAME_DEBUG
@@ -299,15 +293,14 @@ static UINT8 tms9900_reg_layout[] = {
 
 /* Layout of the debugger windows x,y,w,h */
 static UINT8 tms9900_win_layout[] = {
-	 0, 0,80, 4,	/* register window (top rows) */
-	 0, 5,31,17,	/* disassembler window (left colums) */
-	32, 5,48, 8,	/* memory #1 window (right, upper middle) */
-	32,14,48, 8,	/* memory #2 window (right, lower middle) */
-	 0,23,80, 1,	/* command line window (bottom rows) */
+	0, 0, 80, 4,   /* register window (top rows) */
+	0, 5, 31, 17,  /* disassembler window (left colums) */
+	32, 5, 48, 8,  /* memory #1 window (right, upper middle) */
+	32, 14, 48, 8, /* memory #2 window (right, lower middle) */
+	0, 23, 80, 1,  /* command line window (bottom rows) */
 };
 
 static int TMS99XX_ICOUNT = 0;
-
 
 /* tms9900 ST register bits. */
 
@@ -318,38 +311,38 @@ static int TMS99XX_ICOUNT = 0;
 #define ST_EQ  0x2000 /* Equal */
 
 /* These bits are set by arithmetic operations, when it makes sense to update them. */
-#define ST_C   0x1000 /* Carry */
-#define ST_OV  0x0800 /* OVerflow (overflow with operations on signed integers, */
-                      /* and when the result of a 32bits:16bits division cannot fit in a 16-bit word.) */
+#define ST_C  0x1000 /* Carry */
+#define ST_OV 0x0800 /* OVerflow (overflow with operations on signed integers, */
+                     /* and when the result of a 32bits:16bits division cannot fit in a 16-bit word.) */
 
 /* This bit is set by move and arithmetic operations WHEN THEY USE BYTE OPERANDS. */
-#define ST_OP  0x0400 /* Odd Parity */
+#define ST_OP 0x0400 /* Odd Parity */
 
 #if (TMS99XX_MODEL != TMS9940_ID)
 
 /* This bit is set by the XOP instruction. */
-#define ST_X   0x0200 /* Xop */
+#define ST_X 0x0200 /* Xop */
 
 #endif
 
 #if (TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID)
 
 /* This bit is set by arithmetic operations to support BCD */
-#define ST_DC  0x0100 /* Digit Carry */
+#define ST_DC 0x0100 /* Digit Carry */
 
 #endif
 
 #if HAS_PRIVILEGE
 
 /* This bit is set in user (i.e. non-supervisor) mode */
-#define ST_PR  0x0100 /* PRivilege */
+#define ST_PR 0x0100 /* PRivilege */
 
 #endif
 
 #if HAS_MAPPING
 
 /* This tells which map is currently in use */
-#define ST_MF  0x0080 /* Map File */
+#define ST_MF 0x0080 /* Map File */
 
 #endif
 
@@ -386,36 +379,34 @@ static int TMS99XX_ICOUNT = 0;
  * a ST_MASK
  */
 #if (USE_ST_MASK)
-	#if (TMS99XX_MODEL == TI990_10_ID)
-		#define ST_MASK 0xFF8F
-	#elif (TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID)
+#if (TMS99XX_MODEL == TI990_10_ID)
+#define ST_MASK 0xFF8F
+#elif (TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID)
 #define ST_MASK 0xFD03
-	#else
-		#define ST_MASK 0xFE0F
-	#endif
+#else
+#define ST_MASK 0xFE0F
 #endif
-
+#endif
 
 /* error interrupt register bits */
 
 #if (TMS99XX_MODEL == TI990_10_ID)
 
 /* This bit is set in user (i.e. non-supervisor) mode */
-#define EIR_MAPERR	0x0800	/* memory MAPping ERRor */
-#define EIR_MER		0x1000	/* Memory parity ERRor */
-#define EIR_ILLOP	0x2000	/* ILLegal OPcode */
-#define EIR_PRIVOP	0x4000	/* PRiviledged OPeration */
-#define EIR_TIMEOUT	0x8000	/* TILINE TIMEOUT */
+#define EIR_MAPERR  0x0800 /* memory MAPping ERRor */
+#define EIR_MER     0x1000 /* Memory parity ERRor */
+#define EIR_ILLOP   0x2000 /* ILLegal OPcode */
+#define EIR_PRIVOP  0x4000 /* PRiviledged OPeration */
+#define EIR_TIMEOUT 0x8000 /* TILINE TIMEOUT */
 
 #endif
 
-
 /* Offsets for registers. */
-#define R0   0
-#define R1   2
-#define R2   4
-#define R3   6
-#define R4   8
+#define R0  0
+#define R1  2
+#define R2  4
+#define R3  6
+#define R4  8
 #define R5  10
 #define R6  12
 #define R7  14
@@ -428,25 +419,23 @@ static int TMS99XX_ICOUNT = 0;
 #define R14 28
 #define R15 30
 
-typedef struct map_file_t
-{
-	UINT16 L[3], B[3];			/* actual registers */
-	unsigned limit[3], bias[3];	/* equivalent in a more convenient form */
+typedef struct map_file_t {
+	UINT16 L[3], B[3];          /* actual registers */
+	unsigned limit[3], bias[3]; /* equivalent in a more convenient form */
 } map_file_t;
 
-typedef struct
-{
+typedef struct {
 /* "actual" tms9900 registers : */
-	UINT16 WP;  /* Workspace pointer */
-	UINT16 PC;  /* Program counter */
-	UINT16 STATUS;  /* STatus register */
+	UINT16 WP;     /* Workspace pointer */
+	UINT16 PC;     /* Program counter */
+	UINT16 STATUS; /* STatus register */
 
 /* Now, data used for emulation */
-	UINT16 IR;  /* Instruction register, with the currently parsed opcode */
+	UINT16 IR; /* Instruction register, with the currently parsed opcode */
 
-	int interrupt_pending;  /* true if an interrupt must be honored... */
+	int interrupt_pending; /* true if an interrupt must be honored... */
 
-#if ! ((TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID))
+#if !((TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID))
 	int load_state; /* nonzero if the LOAD* line is active (low) */
 #endif
 
@@ -456,14 +445,14 @@ typedef struct
 	 * On tms9980/9981, we translate the state of IC0-IC2 to the equivalent state for a tms9900,
 	 * and store the result here
 	 */
-	int irq_level;	/* when INTREQ* is active, interrupt level on IC0-IC3 ; else always 16 */
-	int irq_state;	/* nonzero if the INTREQ* line is active (low) */
-					/* with TMS9940, bit 0 means INT1, bit 1 decrementer, bit 2 INT2 */
+	int irq_level; /* when INTREQ* is active, interrupt level on IC0-IC3 ; else always 16 */
+	int irq_state; /* nonzero if the INTREQ* line is active (low) */
+	/* with TMS9940, bit 0 means INT1, bit 1 decrementer, bit 2 INT2 */
 #elif (TMS99XX_MODEL == TMS9995_ID)
 	/* tms9995 is quite different : it latches the interrupt inputs */
-	int irq_level;    /* We store the level of the request with the highest level here */
-	int int_state;    /* interrupt lines state */
-	int int_latch;	  /* interrupt latches state */
+	int irq_level; /* We store the level of the request with the highest level here */
+	int int_state; /* interrupt lines state */
+	int int_latch; /* interrupt latches state */
 #endif
 
 	/* interrupt callback */
@@ -480,29 +469,29 @@ typedef struct
 	 */
 
 #ifdef MAME_DEBUG
-	UINT16 FR[16];  /* contains a copy of the workspace for the needs of the debugger */
+	UINT16 FR[16]; /* contains a copy of the workspace for the needs of the debugger */
 #endif
 
 #if HAS_MAPPING
-	int mapping_on;			/* set by a CRU write */
-	map_file_t map_files[3];	/* internal mapper registers */
-	int cur_map;			/* equivalent to ST_MF status bit */
-	int cur_src_map;		/* set to 2 by LDS */
-	int cur_dst_map;		/* set to 2 by LDD */
+	int mapping_on;          /* set by a CRU write */
+	map_file_t map_files[3]; /* internal mapper registers */
+	int cur_map;             /* equivalent to ST_MF status bit */
+	int cur_src_map;         /* set to 2 by LDS */
+	int cur_dst_map;         /* set to 2 by LDD */
 
 #if (TMS99XX_MODEL == TI990_10_ID)
-	int reset_maperr;		/* reset mapper error flag line (reset flags in 945417-9701 p. 3-90) */
+	int reset_maperr; /* reset mapper error flag line (reset flags in 945417-9701 p. 3-90) */
 
-	UINT32 mapper_address_latch;	/* used to load the map file and for diagnostic purpose */
-	int mapper_cru_read_register;	/* read register select code for mapper cru interface */
-	int diaglat;					/* set when diagnostic address latch is done */
-	int latch_control[3];			/* latch control */
+	UINT32 mapper_address_latch;  /* used to load the map file and for diagnostic purpose */
+	int mapper_cru_read_register; /* read register select code for mapper cru interface */
+	int diaglat;                  /* set when diagnostic address latch is done */
+	int latch_control[3];         /* latch control */
 
 #endif
 #endif
 
 #if (TMS99XX_MODEL == TI990_10_ID)
-	UINT16 error_interrupt_register;	/* one flag for each interrupt condition */
+	UINT16 error_interrupt_register; /* one flag for each interrupt condition */
 	void (*error_interrupt_callback)(int state);
 #endif
 
@@ -514,14 +503,14 @@ typedef struct
 	/* on-chip event counter/timer */
 	int decrementer_enabled;
 	UINT16 decrementer_interval;
-	UINT16 decrementer_count;	/* used in event counter mode*/
-	void *timer;  /* used in timer mode */
+	UINT16 decrementer_count; /* used in event counter mode*/
+	void* timer;              /* used in timer mode */
 #endif
 
 #if (TMS99XX_MODEL == TMS9995_ID)
 	/* additionnal registers */
-	UINT16 flag; 	  /* flag register */
-	int MID_flag;   /* MID flag register */
+	UINT16 flag;  /* flag register */
+	int MID_flag; /* MID flag register */
 
 	/* chip config, which can be set on reset */
 	int memory_wait_states_byte;
@@ -546,14 +535,14 @@ typedef struct
 	void (*ckon_ckof_callback)(int state);
 #endif
 
-}	tms99xx_Regs;
+}       tms99xx_Regs;
 
 static tms99xx_Regs I =
 {
-	0,0,0,0,  /* don't care */
-	0,        /* no pending interrupt */
-	0,        /* LOAD* inactive */
-  16, 0,    /* INTREQ* inactive */
+	0, 0, 0, 0, /* don't care */
+	0,          /* no pending interrupt */
+	0,          /* LOAD* inactive */
+	16, 0,      /* INTREQ* inactive */
 };
 static UINT8 lastparity;
 /*
@@ -567,7 +556,6 @@ static char lds_flag, ldd_flag;
 static void reset_decrementer(void);
 #endif
 
-
 #if (TMS99XX_MODEL == TI990_10_ID)
 
 /**
@@ -575,7 +563,7 @@ static void reset_decrementer(void);
  */
 READ16_HANDLER(ti990_10_internal_r)
 {
-	return program_read_word_16be(0x1ffc00+offset);
+	return program_read_word_16be(0x1ffc00 + offset);
 }
 
 #endif
@@ -592,7 +580,7 @@ READ8_HANDLER(tms9995_internal1_r)
 
 WRITE8_HANDLER(tms9995_internal1_w)
 {
-	I.RAM[offset]=data;
+	I.RAM[offset] = data;
 }
 
 /**
@@ -600,642 +588,545 @@ WRITE8_HANDLER(tms9995_internal1_w)
  */
 READ8_HANDLER(tms9995_internal2_r)
 {
-	return I.RAM[offset+0xfc];
+	return I.RAM[offset + 0xfc];
 }
 
 WRITE8_HANDLER(tms9995_internal2_w)
 {
-	I.RAM[offset+0xfc]=data;
+	I.RAM[offset + 0xfc] = data;
 }
 
 #endif
 
 #if (TMS99XX_MODEL == TI990_10_ID)
 
-	/* on-board ROMs are not emulated (we use a hack) */
+/* on-board ROMs are not emulated (we use a hack) */
 
-	static int write_inhibit;
+static int write_inhibit;
 
-	#define readword(addr) readwordX((addr), I.cur_map)
-	static int readwordX(int addr, int map_file)
-	{
-		if ((map_file == 0) && (addr >= 0xf800))
-		{	/* intercept TPCS and CPU ROM */
-			if (addr < 0xfc00)
-				/* TPCS */
-				return program_read_word_16be(0x1f0000+addr);
-			else
-				/* CPU ROM */
-				return program_read_word_16be(0x1f0000+addr);	/* hack... */
-		}
-		else if (! I.mapping_on)
-		{
+#define readword(addr) readwordX((addr), I.cur_map)
+static int readwordX(int addr, int map_file)
+{
+	if ((map_file == 0) && (addr >= 0xf800)) { /* intercept TPCS and CPU ROM */
+		if (addr < 0xfc00)
+			/* TPCS */
+			return program_read_word_16be(0x1f0000 + addr);
+		else
+			/* CPU ROM */
+			return program_read_word_16be(0x1f0000 + addr); /* hack... */
+	} else if (!I.mapping_on) {
+		return program_read_word_16be(addr);
+	} else {
+		int map_index;
+
+		if (addr <= I.map_files[map_file].limit[0])
+			map_index = 0;
+		else if (addr <= I.map_files[map_file].limit[1])
+			map_index = 1;
+		else if (addr <= I.map_files[map_file].limit[2])
+			map_index = 2;
+		else { /* mapping error */
+			if ((!(I.error_interrupt_register & EIR_MAPERR)) && !(I.diaglat))
+				I.mapper_address_latch = addr;
+			if ((!I.reset_maperr) && !(I.error_interrupt_register & EIR_MAPERR)) {
+				I.error_interrupt_register |= EIR_MAPERR;
+				write_inhibit = 1;
+			}
 			return program_read_word_16be(addr);
 		}
-		else
-		{
-			int map_index;
-
-			if (addr <= I.map_files[map_file].limit[0])
-				map_index = 0;
-			else if (addr <= I.map_files[map_file].limit[1])
-				map_index = 1;
-			else if (addr <= I.map_files[map_file].limit[2])
-				map_index = 2;
-			else
-			{	/* mapping error */
-				if ((! (I.error_interrupt_register & EIR_MAPERR)) && ! (I.diaglat))
-					I.mapper_address_latch = addr;
-				if ((! I.reset_maperr) && ! (I.error_interrupt_register & EIR_MAPERR))
-				{
-					I.error_interrupt_register |= EIR_MAPERR;
-					write_inhibit = 1;
-				}
-				return program_read_word_16be(addr);
-			}
-			if ((! (I.error_interrupt_register & EIR_MAPERR)) && ! (I.diaglat))
-				I.mapper_address_latch = I.map_files[map_file].bias[map_index]+addr;
-			if ((I.latch_control[map_index]) && (! I.reset_maperr))
-				I.diaglat = 1;
-			return program_read_word_16be(I.map_files[map_file].bias[map_index]+addr);
-		}
+		if ((!(I.error_interrupt_register & EIR_MAPERR)) && !(I.diaglat))
+			I.mapper_address_latch = I.map_files[map_file].bias[map_index] + addr;
+		if ((I.latch_control[map_index]) && (!I.reset_maperr))
+			I.diaglat = 1;
+		return program_read_word_16be(I.map_files[map_file].bias[map_index] + addr);
 	}
+}
 
-	#define writeword(addr, data) writewordX((addr), (data), I.cur_map)
-	static void writewordX(int addr, int data, int map_file)
-	{
-		if ((map_file == 0) && (addr >= 0xf800))
-		{	/* intercept TPCS and CPU ROM */
-			if (addr < 0xfc00)
-				/* TPCS */
-				program_write_word_16be(0x1f0000+addr, data);
-			else
-				/* CPU ROM */
-				program_write_word_16be(0x1f0000+addr, data);	/* hack... */
-		}
-		else if (! I.mapping_on)
-		{
-			program_write_word_16be(addr, data);
-		}
+#define writeword(addr, data) writewordX((addr), (data), I.cur_map)
+static void writewordX(int addr, int data, int map_file)
+{
+	if ((map_file == 0) && (addr >= 0xf800)) { /* intercept TPCS and CPU ROM */
+		if (addr < 0xfc00)
+			/* TPCS */
+			program_write_word_16be(0x1f0000 + addr, data);
 		else
-		{
-			int map_index;
+			/* CPU ROM */
+			program_write_word_16be(0x1f0000 + addr, data); /* hack... */
+	} else if (!I.mapping_on) {
+		program_write_word_16be(addr, data);
+	} else {
+		int map_index;
 
-			if (addr <= I.map_files[map_file].limit[0])
-				map_index = 0;
-			else if (addr <= I.map_files[map_file].limit[1])
-				map_index = 1;
-			else if (addr <= I.map_files[map_file].limit[2])
-				map_index = 2;
-			else
-			{	/* mapping error */
-				if ((! (I.error_interrupt_register & EIR_MAPERR)) && ! (I.diaglat))
-					I.mapper_address_latch = addr;
-				if ((! I.reset_maperr) && ! (I.error_interrupt_register & EIR_MAPERR))
-				{
-					I.error_interrupt_register |= EIR_MAPERR;
-					write_inhibit = 1;
-				}
-				if (write_inhibit)
-					(void)program_read_word_16be(addr);
-				else
-					program_write_word_16be(addr, data);
-				return;
+		if (addr <= I.map_files[map_file].limit[0])
+			map_index = 0;
+		else if (addr <= I.map_files[map_file].limit[1])
+			map_index = 1;
+		else if (addr <= I.map_files[map_file].limit[2])
+			map_index = 2;
+		else { /* mapping error */
+			if ((!(I.error_interrupt_register & EIR_MAPERR)) && !(I.diaglat))
+				I.mapper_address_latch = addr;
+			if ((!I.reset_maperr) && !(I.error_interrupt_register & EIR_MAPERR)) {
+				I.error_interrupt_register |= EIR_MAPERR;
+				write_inhibit = 1;
 			}
-			if ((! (I.error_interrupt_register & EIR_MAPERR)) && ! (I.diaglat))
-				I.mapper_address_latch = I.map_files[map_file].bias[map_index]+addr;
-			if ((I.latch_control[map_index]) && (! I.reset_maperr))
-				I.diaglat = 1;
-			program_write_word_16be(I.map_files[map_file].bias[map_index]+addr, data);
-		}
-	}
-
-	#define readbyte(addr) readbyteX((addr), I.cur_map)
-	static int readbyteX(int addr, int map_file)
-	{
-		if ((map_file == 0) && (addr >= 0xf800))
-		{	/* intercept TPCS and CPU ROM */
-			if (addr < 0xfc00)
-				/* TPCS */
-				return program_read_byte_16be(0x1f0000+addr);
+			if (write_inhibit)
+				(void)program_read_word_16be(addr);
 			else
-				/* CPU ROM */
-				return program_read_byte_16be(0x1f0000+addr);	/* hack... */
+				program_write_word_16be(addr, data);
+			return;
 		}
-		else if (! I.mapping_on)
-		{
+		if ((!(I.error_interrupt_register & EIR_MAPERR)) && !(I.diaglat))
+			I.mapper_address_latch = I.map_files[map_file].bias[map_index] + addr;
+		if ((I.latch_control[map_index]) && (!I.reset_maperr))
+			I.diaglat = 1;
+		program_write_word_16be(I.map_files[map_file].bias[map_index] + addr, data);
+	}
+}
+
+#define readbyte(addr) readbyteX((addr), I.cur_map)
+static int readbyteX(int addr, int map_file)
+{
+	if ((map_file == 0) && (addr >= 0xf800)) { /* intercept TPCS and CPU ROM */
+		if (addr < 0xfc00)
+			/* TPCS */
+			return program_read_byte_16be(0x1f0000 + addr);
+		else
+			/* CPU ROM */
+			return program_read_byte_16be(0x1f0000 + addr); /* hack... */
+	} else if (!I.mapping_on) {
+		return program_read_byte_16be(addr);
+	} else {
+		int map_index;
+
+		if (addr <= I.map_files[map_file].limit[0])
+			map_index = 0;
+		else if (addr <= I.map_files[map_file].limit[1])
+			map_index = 1;
+		else if (addr <= I.map_files[map_file].limit[2])
+			map_index = 2;
+		else { /* mapping error */
+			if ((!(I.error_interrupt_register & EIR_MAPERR)) && !(I.diaglat))
+				I.mapper_address_latch = addr;
+			if ((!I.reset_maperr) && !(I.error_interrupt_register & EIR_MAPERR)) {
+				I.error_interrupt_register |= EIR_MAPERR;
+				write_inhibit = 1;
+			}
 			return program_read_byte_16be(addr);
 		}
-		else
-		{
-			int map_index;
-
-			if (addr <= I.map_files[map_file].limit[0])
-				map_index = 0;
-			else if (addr <= I.map_files[map_file].limit[1])
-				map_index = 1;
-			else if (addr <= I.map_files[map_file].limit[2])
-				map_index = 2;
-			else
-			{	/* mapping error */
-				if ((! (I.error_interrupt_register & EIR_MAPERR)) && ! (I.diaglat))
-					I.mapper_address_latch = addr;
-				if ((! I.reset_maperr) && ! (I.error_interrupt_register & EIR_MAPERR))
-				{
-					I.error_interrupt_register |= EIR_MAPERR;
-					write_inhibit = 1;
-				}
-				return program_read_byte_16be(addr);
-			}
-			if ((! (I.error_interrupt_register & EIR_MAPERR)) && ! (I.diaglat))
-				I.mapper_address_latch = I.map_files[map_file].bias[map_index]+addr;
-			if ((I.latch_control[map_index]) && (! I.reset_maperr))
-				I.diaglat = 1;
-			return program_read_byte_16be(I.map_files[map_file].bias[map_index]+addr);
-		}
+		if ((!(I.error_interrupt_register & EIR_MAPERR)) && !(I.diaglat))
+			I.mapper_address_latch = I.map_files[map_file].bias[map_index] + addr;
+		if ((I.latch_control[map_index]) && (!I.reset_maperr))
+			I.diaglat = 1;
+		return program_read_byte_16be(I.map_files[map_file].bias[map_index] + addr);
 	}
+}
 
-	#define writebyte(addr, data) writebyteX((addr), (data), I.cur_map)
-	static void writebyteX(int addr, int data, int map_file)
-	{
-		if ((map_file == 0) && (addr >= 0xf800))
-		{	/* intercept TPCS and CPU ROM */
-			if (addr < 0xfc00)
-				/* TPCS */
-				program_write_byte_16be(0x1f0000+addr, data);
-			else
-				/* CPU ROM */
-				program_write_byte_16be(0x1f0000+addr, data);	/* hack... */
-		}
-		else if (! I.mapping_on)
-		{
-			program_write_byte_16be(addr, data);
-		}
+#define writebyte(addr, data) writebyteX((addr), (data), I.cur_map)
+static void writebyteX(int addr, int data, int map_file)
+{
+	if ((map_file == 0) && (addr >= 0xf800)) { /* intercept TPCS and CPU ROM */
+		if (addr < 0xfc00)
+			/* TPCS */
+			program_write_byte_16be(0x1f0000 + addr, data);
 		else
-		{
-			int map_index;
+			/* CPU ROM */
+			program_write_byte_16be(0x1f0000 + addr, data); /* hack... */
+	} else if (!I.mapping_on) {
+		program_write_byte_16be(addr, data);
+	} else {
+		int map_index;
 
-			if (addr <= I.map_files[map_file].limit[0])
-				map_index = 0;
-			else if (addr <= I.map_files[map_file].limit[1])
-				map_index = 1;
-			else if (addr <= I.map_files[map_file].limit[2])
-				map_index = 2;
-			else
-			{	/* mapping error */
-				if ((! (I.error_interrupt_register & EIR_MAPERR)) && ! (I.diaglat))
-					I.mapper_address_latch = addr;
-				if ((! I.reset_maperr) && ! (I.error_interrupt_register & EIR_MAPERR))
-				{
-					I.error_interrupt_register |= EIR_MAPERR;
-					write_inhibit = 1;
-				}
-				if (write_inhibit)
-					(void)program_read_byte_16be(addr);
-				else
-					program_write_byte_16be(addr, data);
-				return;
+		if (addr <= I.map_files[map_file].limit[0])
+			map_index = 0;
+		else if (addr <= I.map_files[map_file].limit[1])
+			map_index = 1;
+		else if (addr <= I.map_files[map_file].limit[2])
+			map_index = 2;
+		else { /* mapping error */
+			if ((!(I.error_interrupt_register & EIR_MAPERR)) && !(I.diaglat))
+				I.mapper_address_latch = addr;
+			if ((!I.reset_maperr) && !(I.error_interrupt_register & EIR_MAPERR)) {
+				I.error_interrupt_register |= EIR_MAPERR;
+				write_inhibit = 1;
 			}
-			if ((! (I.error_interrupt_register & EIR_MAPERR)) && ! (I.diaglat))
-				I.mapper_address_latch = I.map_files[map_file].bias[map_index]+addr;
-			if ((I.latch_control[map_index]) && (! I.reset_maperr))
-				I.diaglat = 1;
-			program_write_byte_16be(I.map_files[map_file].bias[map_index]+addr, data);
+			if (write_inhibit)
+				(void)program_read_byte_16be(addr);
+			else
+				program_write_byte_16be(addr, data);
+			return;
 		}
+		if ((!(I.error_interrupt_register & EIR_MAPERR)) && !(I.diaglat))
+			I.mapper_address_latch = I.map_files[map_file].bias[map_index] + addr;
+		if ((I.latch_control[map_index]) && (!I.reset_maperr))
+			I.diaglat = 1;
+		program_write_byte_16be(I.map_files[map_file].bias[map_index] + addr, data);
 	}
+}
 
 #ifdef MAME_DEBUG
-	#define dasm_readop program_read_word_16be
+#define dasm_readop program_read_word_16be
 #endif
 
 #elif (TMS99XX_MODEL == TMS9900_ID) || (TMS99XX_MODEL == TMS9940_ID)
-	/* 16-bit data bus, 16-bit address bus (internal bus in the case of TMS9940) */
-	/*
+/* 16-bit data bus, 16-bit address bus (internal bus in the case of TMS9940) */
+/*
 	 * Note that tms9900 actually never accesses a single byte : when performing byte operations,
 	 * it reads a 16-bit word, changes the revelant byte, then write a complete word.  You should
 	 * remember this when writing memory handlers.
 	 */
-	/* This does not apply to tms9995 and tms99xxx, but does apply to tms9980 (see below). */
+/* This does not apply to tms9995 and tms99xxx, but does apply to tms9980 (see below). */
 
-	#define readword(addr)        program_read_word_16be(addr)
-	#define writeword(addr,data)  program_write_word_16be((addr), (data))
+#define readword(addr)        program_read_word_16be(addr)
+#define writeword(addr, data) program_write_word_16be((addr), (data))
 
-	#define readbyte(addr)        program_read_byte_16be(addr)
-	#define writebyte(addr,data)  program_write_byte_16be((addr),(data))
+#define readbyte(addr)        program_read_byte_16be(addr)
+#define writebyte(addr, data) program_write_byte_16be((addr), (data))
 
 #ifdef MAME_DEBUG
-	#define dasm_readop program_read_word_16be
+#define dasm_readop program_read_word_16be
 #endif
 
 #elif (TMS99XX_MODEL == TMS9980_ID)
-	/* 8-bit data bus, 14-bit address */
-	/*
+/* 8-bit data bus, 14-bit address */
+/*
 	 * Note that tms9980 never accesses a single byte (however crazy it may seem).  Although this
 	 * makes memory access slower, I have emulated this feature, because if I did otherwise,
 	 * there would be some implementation problems in some driver sooner or later.
 	 */
 
-	INLINE int readword(int addr)
-	{
-		int val;
+INLINE int readword(int addr)
+{
+	int val;
 
-		TMS99XX_ICOUNT -= 2;
-		val = program_read_byte_8(addr);
-		return (val << 8) | program_read_byte_8(addr+1);
-	}
-	#define writeword(addr,data)  { TMS99XX_ICOUNT -= 2; program_write_byte_8((addr), (data) >> 8); program_write_byte_8((addr) + 1, (data) & 0xff); }
+	TMS99XX_ICOUNT -= 2;
+	val = program_read_byte_8(addr);
+	return (val << 8) | program_read_byte_8(addr + 1);
+}
+#define writeword(addr, data) { TMS99XX_ICOUNT -= 2; program_write_byte_8((addr), (data) >> 8); program_write_byte_8((addr) + 1, (data) & 0xff); }
 
-	/* This is how it really works */
-	/* Note that every writebyte must match a readbyte (which is indeed the case) */
-	static int extra_byte;	/* buffer holding the unused byte in a word read */
+/* This is how it really works */
+/* Note that every writebyte must match a readbyte (which is indeed the case) */
+static int extra_byte; /* buffer holding the unused byte in a word read */
 
-	static int readbyte(int addr)
-	{
-		TMS99XX_ICOUNT -= 2;
-		if (addr & 1)
-		{
-			extra_byte = program_read_byte_8(addr-1);
-			return program_read_byte_8(addr);
-		}
-		else
-		{
-			int val = program_read_byte_8(addr);
-			extra_byte = program_read_byte_8(addr+1);
-			return val;
-		}
+static int readbyte(int addr)
+{
+	TMS99XX_ICOUNT -= 2;
+	if (addr & 1) {
+		extra_byte = program_read_byte_8(addr - 1);
+		return program_read_byte_8(addr);
+	} else {
+		int val = program_read_byte_8(addr);
+		extra_byte = program_read_byte_8(addr + 1);
+		return val;
 	}
-	static void writebyte (int addr, int data)
-	{
-		TMS99XX_ICOUNT -= 2;
-		if (addr & 1)
-		{
-			program_write_byte_8(addr-1, extra_byte);
-			program_write_byte_8(addr, data);
-		}
-		else
-		{
-			program_write_byte_8(addr, data);
-			program_write_byte_8(addr+1, extra_byte);
-		}
+}
+static void writebyte(int addr, int data)
+{
+	TMS99XX_ICOUNT -= 2;
+	if (addr & 1) {
+		program_write_byte_8(addr - 1, extra_byte);
+		program_write_byte_8(addr, data);
+	} else {
+		program_write_byte_8(addr, data);
+		program_write_byte_8(addr + 1, extra_byte);
 	}
+}
 
 #ifdef MAME_DEBUG
-	static UINT16 dasm_readop(offs_t addr)
-	{
-		int val;
+static UINT16 dasm_readop(offs_t addr)
+{
+	int val;
 
-		TMS99XX_ICOUNT -= 2;
-		val = program_read_byte_8(addr);
-		return (val << 8) | program_read_byte_8(addr+1);
-	}
+	TMS99XX_ICOUNT -= 2;
+	val = program_read_byte_8(addr);
+	return (val << 8) | program_read_byte_8(addr + 1);
+}
 #endif
 
 #elif (TMS99XX_MODEL == TMS9985_ID)
-	/* Note that every writebyte must match a readbyte (which is indeed the case) */
-	static int extra_byte;	/* buffer holding the unused byte in a word read */
+/* Note that every writebyte must match a readbyte (which is indeed the case) */
+static int extra_byte; /* buffer holding the unused byte in a word read */
 
-	static int readword(int addr)
-	{
-		if (addr < 0x2000)
-		{
-		}
-		else if ((addr >= 0x8300) && (addr < 0x8400))
-		{
-		}
-		else
-		{
-			TMS99XX_ICOUNT -= 2;
-			return (program_read_byte_8(addr) << 8) + program_read_byte_8(addr + 1);
-		}
+static int readword(int addr)
+{
+	if (addr < 0x2000) {
+	} else if ((addr >= 0x8300) && (addr < 0x8400)) {
+	} else {
+		TMS99XX_ICOUNT -= 2;
+		return (program_read_byte_8(addr) << 8) + program_read_byte_8(addr + 1);
 	}
-	static void writeword(int addr, int data)
-	{
-		if ((addr >= 0x8300) && (addr < 0x8400))
-		{
-		}
-		else if (!(addr < 0x2000))
-		{
-			TMS99XX_ICOUNT -= 2;
-			program_write_byte_8(addr, data >> 8);
-			program_write_byte_8(addr + 1, data & 0xff);
-		}
+}
+static void writeword(int addr, int data)
+{
+	if ((addr >= 0x8300) && (addr < 0x8400)) {
+	} else if (!(addr < 0x2000)) {
+		TMS99XX_ICOUNT -= 2;
+		program_write_byte_8(addr, data >> 8);
+		program_write_byte_8(addr + 1, data & 0xff);
 	}
+}
 
-	static int readbyte(int addr)
-	{
-		if (addr < 0x2000)
-		{
-		}
-		else if ((addr >= 0x8300) && (addr < 0x8400))
-		{
-		}
-		else
-		{
-			TMS99XX_ICOUNT -= 2;
-			if (addr & 1)
-			{
-				extra_byte = program_read_byte_8(addr-1);
-				return program_read_byte_8(addr);
-			}
-			else
-			{
-				int val = program_read_byte_8(addr);
-				extra_byte = program_read_byte_8(addr+1);
-				return val;
-			}
+static int readbyte(int addr)
+{
+	if (addr < 0x2000) {
+	} else if ((addr >= 0x8300) && (addr < 0x8400)) {
+	} else {
+		TMS99XX_ICOUNT -= 2;
+		if (addr & 1) {
+			extra_byte = program_read_byte_8(addr - 1);
+			return program_read_byte_8(addr);
+		} else {
+			int val = program_read_byte_8(addr);
+			extra_byte = program_read_byte_8(addr + 1);
+			return val;
 		}
 	}
-	static void writebyte(int addr, int data)
-	{
-		if ((addr >= 0x8300) && (addr < 0x8400))
-		{
-		}
-		else if (!(addr < 0x2000))
-		{
-			TMS99XX_ICOUNT -= 2;
-			if (addr & 1)
-			{
-				program_write_byte_8(addr-1, extra_byte);
-				program_write_byte_8(addr, data);
-			}
-			else
-			{
-				program_write_byte_8(addr, data);
-				program_write_byte_8(addr+1, extra_byte);
+}
+static void writebyte(int addr, int data)
+{
+	if ((addr >= 0x8300) && (addr < 0x8400)) {
+	} else if (!(addr < 0x2000)) {
+		TMS99XX_ICOUNT -= 2;
+		if (addr & 1) {
+			program_write_byte_8(addr - 1, extra_byte);
+			program_write_byte_8(addr, data);
+		} else {
+			program_write_byte_8(addr, data);
+			program_write_byte_8(addr + 1, extra_byte);
 		}
 	}
-	}
+}
 
 #ifdef MAME_DEBUG
-	static UINT16 dasm_readop(offs_t addr)
-	{
-		return readword(addr);
-	}
+static UINT16 dasm_readop(offs_t addr)
+{
+	return readword(addr);
+}
 #endif
 
 #elif (TMS99XX_MODEL == TMS9995_ID)
-	/* 8-bit external data bus, with on-chip 16-bit RAM, and 16-bit address bus */
-	/* The code is complex, so we use functions rather than macros */
+/* 8-bit external data bus, with on-chip 16-bit RAM, and 16-bit address bus */
+/* The code is complex, so we use functions rather than macros */
 
-	static void decrementer_callback(int ignored);
+static void decrementer_callback(int ignored);
 
-	static int readword(int addr)
-	{
-		if ((addr < 0xf000) || (I.is_mp9537))
-		{
-			int reply;
-			TMS99XX_ICOUNT -= I.memory_wait_states_word;
-			reply = program_read_byte_8(addr);
-			return (reply << 8) | program_read_byte_8(addr + 1);
-		}
-		else if (addr < 0xf0fc)
-		{
-			return *(UINT16 *)(& I.RAM[addr - 0xf000]);
-		}
-		else if (addr < 0xfffa)
-		{
-			int reply;
-			TMS99XX_ICOUNT -= I.memory_wait_states_word;
-			reply = program_read_byte_8(addr);
-			return (reply << 8) | program_read_byte_8(addr + 1);
-		}
-		else if (addr < 0xfffc)
-		{
-			/* read decrementer */
-			if (I.decrementer_enabled && !(I.flag & 1))
-				/* timer mode, timer enabled */
-				return ceil(TIME_TO_CYCLES(cpu_getactivecpu(), timer_timeleft(I.timer)) / 16);
-			else
-				/* event counter mode or timer mode, timer disabled */
-				return I.decrementer_count;
-		}
+static int readword(int addr)
+{
+	if ((addr < 0xf000) || (I.is_mp9537)) {
+		int reply;
+		TMS99XX_ICOUNT -= I.memory_wait_states_word;
+		reply = program_read_byte_8(addr);
+		return (reply << 8) | program_read_byte_8(addr + 1);
+	} else if (addr < 0xf0fc) {
+		return *(UINT16*)(&I.RAM[addr - 0xf000]);
+	} else if (addr < 0xfffa) {
+		int reply;
+		TMS99XX_ICOUNT -= I.memory_wait_states_word;
+		reply = program_read_byte_8(addr);
+		return (reply << 8) | program_read_byte_8(addr + 1);
+	} else if (addr < 0xfffc) {
+		/* read decrementer */
+		if (I.decrementer_enabled && !(I.flag & 1))
+			/* timer mode, timer enabled */
+			return ceil(TIME_TO_CYCLES(cpu_getactivecpu(), timer_timeleft(I.timer)) / 16);
 		else
-		{
-			return *(UINT16 *)(& I.RAM[addr - 0xff00]);
-		}
+			/* event counter mode or timer mode, timer disabled */
+			return I.decrementer_count;
+	} else {
+		return *(UINT16*)(&I.RAM[addr - 0xff00]);
 	}
+}
 
-	static void writeword (int addr, int data)
-	{
-		if ((addr < 0xf000) || (I.is_mp9537))
-		{
-			TMS99XX_ICOUNT -= I.memory_wait_states_word;
-			program_write_byte_8(addr, data >> 8);
-			program_write_byte_8(addr + 1, data & 0xff);
-		}
-		else if (addr < 0xf0fc)
-		{
-			*(UINT16 *)(& I.RAM[addr - 0xf000]) = data;
-		}
-		else if (addr < 0xfffa)
-		{
-			TMS99XX_ICOUNT -= I.memory_wait_states_word;
-			program_write_byte_8(addr, data >> 8);
-			program_write_byte_8(addr + 1, data & 0xff);
-		}
-		else if (addr < 0xfffc)
-		{
-			/* write decrementer */
-			I.decrementer_interval = data;
-			reset_decrementer();
-		}
+static void writeword(int addr, int data)
+{
+	if ((addr < 0xf000) || (I.is_mp9537)) {
+		TMS99XX_ICOUNT -= I.memory_wait_states_word;
+		program_write_byte_8(addr, data >> 8);
+		program_write_byte_8(addr + 1, data & 0xff);
+	} else if (addr < 0xf0fc) {
+		*(UINT16*)(&I.RAM[addr - 0xf000]) = data;
+	} else if (addr < 0xfffa) {
+		TMS99XX_ICOUNT -= I.memory_wait_states_word;
+		program_write_byte_8(addr, data >> 8);
+		program_write_byte_8(addr + 1, data & 0xff);
+	} else if (addr < 0xfffc) {
+		/* write decrementer */
+		I.decrementer_interval = data;
+		reset_decrementer();
+	} else {
+		*(UINT16*)(&I.RAM[addr - 0xff00]) = data;
+	}
+}
+
+static int readbyte(int addr)
+{
+	if ((addr < 0xf000) || (I.is_mp9537)) {
+		TMS99XX_ICOUNT -= I.memory_wait_states_byte;
+		return program_read_byte_8(addr);
+	} else if (addr < 0xf0fc) {
+		return I.RAM[BYTE_XOR_BE(addr - 0xf000)];
+	} else if (addr < 0xfffa) {
+		TMS99XX_ICOUNT -= I.memory_wait_states_byte;
+		return program_read_byte_8(addr);;
+	} else if (addr < 0xfffc) {
+		/* read decrementer */
+		int value;
+
+		if (I.decrementer_enabled && !(I.flag & 1))
+			/* timer mode, timer enabled */
+			value = ceil(TIME_TO_CYCLES(cpu_getactivecpu(), timer_timeleft(I.timer)) / 16);
 		else
-		{
-			*(UINT16 *)(& I.RAM[addr - 0xff00]) = data;
-		}
-	}
+			/* event counter mode or timer mode, timer disabled */
+			value = I.decrementer_count;
 
-	static int readbyte(int addr)
-	{
-		if ((addr < 0xf000) || (I.is_mp9537))
-		{
-			TMS99XX_ICOUNT -= I.memory_wait_states_byte;
-			return program_read_byte_8(addr);
-		}
-		else if (addr < 0xf0fc)
-		{
-			return I.RAM[BYTE_XOR_BE(addr - 0xf000)];
-		}
-		else if (addr < 0xfffa)
-		{
-			TMS99XX_ICOUNT -= I.memory_wait_states_byte;
-			return program_read_byte_8(addr);;
-		}
-		else if (addr < 0xfffc)
-		{
-			/* read decrementer */
-			int value;
-
-			if (I.decrementer_enabled && !(I.flag & 1))
-				/* timer mode, timer enabled */
-				value = ceil(TIME_TO_CYCLES(cpu_getactivecpu(), timer_timeleft(I.timer)) / 16);
-			else
-				/* event counter mode or timer mode, timer disabled */
-				value = I.decrementer_count;
-
-			if (addr & 1)
-				return (value & 0xFF);
-			else
-				return (value >> 8);
-		}
+		if (addr & 1)
+			return value & 0xFF;
 		else
-		{
-			return I.RAM[BYTE_XOR_BE(addr - 0xff00)];
-		}
+			return value >> 8;
+	} else {
+		return I.RAM[BYTE_XOR_BE(addr - 0xff00)];
 	}
+}
 
-	static void writebyte (int addr, int data)
-	{
-		if ((addr < 0xf000) || (I.is_mp9537))
-		{
-			TMS99XX_ICOUNT -= I.memory_wait_states_byte;
-			program_write_byte_8(addr, data);
-		}
-		else if (addr < 0xf0fc)
-		{
-			I.RAM[BYTE_XOR_BE(addr - 0xf000)] = data;
-		}
-		else if (addr < 0xfffa)
-		{
-			TMS99XX_ICOUNT -= I.memory_wait_states_byte;
-			program_write_byte_8(addr, data);
-		}
-		else if (addr < 0xfffc)
-		{
-			/* write decrementer */
-			/* Note that a byte write to tms9995 timer messes everything up. */
-			I.decrementer_interval = (data << 8) | data;
-			reset_decrementer();
-		}
-		else
-		{
-			I.RAM[BYTE_XOR_BE(addr - 0xff00)] = data;
-		}
+static void writebyte(int addr, int data)
+{
+	if ((addr < 0xf000) || (I.is_mp9537)) {
+		TMS99XX_ICOUNT -= I.memory_wait_states_byte;
+		program_write_byte_8(addr, data);
+	} else if (addr < 0xf0fc) {
+		I.RAM[BYTE_XOR_BE(addr - 0xf000)] = data;
+	} else if (addr < 0xfffa) {
+		TMS99XX_ICOUNT -= I.memory_wait_states_byte;
+		program_write_byte_8(addr, data);
+	} else if (addr < 0xfffc) {
+		/* write decrementer */
+		/* Note that a byte write to tms9995 timer messes everything up. */
+		I.decrementer_interval = (data << 8) | data;
+		reset_decrementer();
+	} else {
+		I.RAM[BYTE_XOR_BE(addr - 0xff00)] = data;
 	}
+}
 
 #ifdef MAME_DEBUG
-	static UINT16 dasm_readop(offs_t addr)
-	{
-		return readword(addr);
-	}
+static UINT16 dasm_readop(offs_t addr)
+{
+	return readword(addr);
+}
 #endif
 
 #else
 
-	#error "memory access not implemented"
+#error "memory access not implemented"
 
 #endif
 
 #if !HAS_MAPPING
-	#define readwordX(addr, map_file) readword(addr)
-	#define writewordX(addr, data, map_file) writeword((addr), (data))
-	#define readbyteX(addr, map_file) readbyte(addr)
-	#define writebyteX(addr, data, map_file) writebyte((addr), (data))
+#define readwordX(addr, map_file)        readword(addr)
+#define writewordX(addr, data, map_file) writeword((addr), (data))
+#define readbyteX(addr, map_file)        readbyte(addr)
+#define writebyteX(addr, data, map_file) writebyte((addr), (data))
 #endif
 
-#define READREG(reg)         readword((I.WP+(reg)) & 0xffff)
-#define WRITEREG(reg, data)  writeword((I.WP+(reg)) & 0xffff, (data))
+#define READREG(reg)        readword((I.WP + (reg)) & 0xffff)
+#define WRITEREG(reg, data) writeword((I.WP + (reg)) & 0xffff, (data))
 
 #if (TMS99XX_MODEL == TI990_10_ID)
-	READ8_HANDLER(ti990_10_mapper_cru_r)
-	{
-		int reply = 0;
+READ8_HANDLER(ti990_10_mapper_cru_r)
+{
+	int reply = 0;
 
-		switch(I.mapper_cru_read_register)
-		{
-		case 0xb000:
-			reply = I.map_files[I.cur_map].B[0];
-			break;
-		case 0xb001:
-			reply = I.map_files[I.cur_map].B[1];
-			break;
-		case 0xb010:
-			reply = I.map_files[I.cur_map].B[2];
-			break;
-		case 0xb011:
-			reply = I.map_files[I.cur_map].L[0];
-			break;
-		case 0xb100:
-			reply = I.map_files[I.cur_map].L[1];
-			break;
-		case 0xb101:
-			reply = I.map_files[I.cur_map].L[2];
-			break;
-		case 0xb110:
-			reply = I.mapper_address_latch;
-			break;
-		case 0xb111:
-			reply = I.mapper_address_latch >> 16;
-			break;
-		}
+	switch (I.mapper_cru_read_register) {
+	case 0xb000 :
+		reply = I.map_files[I.cur_map].B[0];
+		break;
+	case 0xb001 :
+		reply = I.map_files[I.cur_map].B[1];
+		break;
+	case 0xb010 :
+		reply = I.map_files[I.cur_map].B[2];
+		break;
+	case 0xb011 :
+		reply = I.map_files[I.cur_map].L[0];
+		break;
+	case 0xb100 :
+		reply = I.map_files[I.cur_map].L[1];
+		break;
+	case 0xb101 :
+		reply = I.map_files[I.cur_map].L[2];
+		break;
+	case 0xb110 :
+		reply = I.mapper_address_latch;
+		break;
+	case 0xb111 :
+		reply = I.mapper_address_latch >> 16;
+		break;
+	}
 
-		if (offset)
-			return (reply >> 8) & 0xff;
+	if (offset)
+		return (reply >> 8) & 0xff;
+	else
+		return reply & 0xff;
+}
+
+WRITE8_HANDLER(ti990_10_mapper_cru_w)
+{
+	switch (offset) {
+	case 0 :
+	case 1 :
+	case 2 :
+		/* read register select */
+		if (data)
+			I.mapper_cru_read_register |= (1 << offset);
 		else
-			return reply & 0xff;
+			I.mapper_cru_read_register &= ~(1 << offset);
+		break;
+	case 3 :
+		/* enable mapping */
+		I.mapping_on = data;
+		break;
+	case 4 :
+		/* reset flags */
+		I.reset_maperr = data;
+		if (data) {
+			I.error_interrupt_register &= ~EIR_MAPERR;
+			I.diaglat = 0;
+		}
+		break;
+	case 5 :
+	case 6 :
+	case 7 :
+		/* latch control */
+		I.latch_control[7 - offset] = data;
+		break;
 	}
+}
 
-	WRITE8_HANDLER(ti990_10_mapper_cru_w)
-	{
-		switch (offset)
-		{
-		case 0:
-		case 1:
-		case 2:
-			/* read register select */
-			if (data)
-				I.mapper_cru_read_register |= (1 << offset);
-			else
-				I.mapper_cru_read_register &= ~ (1 << offset);
-			break;
-		case 3:
-			/* enable mapping */
-			I.mapping_on = data;
-			break;
-		case 4:
-			/* reset flags */
-			I.reset_maperr = data;
-			if (data)
-			{
-				I.error_interrupt_register &= ~ EIR_MAPERR;
-				I.diaglat = 0;
-			}
-			break;
-		case 5:
-		case 6:
-		case 7:
-			/* latch control */
-			I.latch_control[7-offset] = data;
-			break;
-		}
-		}
+INLINE void handle_error_interrupt(void)
+{
+	if (I.error_interrupt_callback)
+		(*I.error_interrupt_callback)(I.error_interrupt_register ? 1 : 0);
+}
 
-	INLINE void handle_error_interrupt(void)
-		{
-		if (I.error_interrupt_callback)
-			(*I.error_interrupt_callback)(I.error_interrupt_register ? 1 : 0);
-		}
+READ8_HANDLER(ti990_10_eir_cru_r)
+{
+	return (offset == 1) ? (I.error_interrupt_register & 0xff) : 0;
+}
 
-	READ8_HANDLER(ti990_10_eir_cru_r)
-		{
-		return (offset == 1) ? (I.error_interrupt_register & 0xff) : 0;
-		}
+WRITE8_HANDLER(ti990_10_eir_cru_w)
+{
+	if (offset < 4) { /* does not work for EIR_MAPERR */
+		I.error_interrupt_register &= ~(1 << offset);
 
-	WRITE8_HANDLER(ti990_10_eir_cru_w)
-		{
-		if (offset < 4)	/* does not work for EIR_MAPERR */
-		{
-			I.error_interrupt_register &= ~ (1 << offset);
-
-			handle_error_interrupt();
-		}
+		handle_error_interrupt();
 	}
-
+}
 
 #endif
 
 /* Interrupt mask */
-#define IMASK       (I.STATUS & ST_IM)
+#define IMASK (I.STATUS & ST_IM)
 
 /*
  * CYCLES macro : you provide timings for tms9900 and tms9995, and the macro chooses for you.
@@ -1243,14 +1134,14 @@ WRITE8_HANDLER(tms9995_internal2_w)
  * BTW, I have no idea what the timings are for tms9989 and tms99xxx...
  */
 #if TMS99XX_MODEL == TI990_10_ID
-	/* Use TI990/10 timings */
-	#define CYCLES(a,b,c) TMS99XX_ICOUNT -= a
+/* Use TI990/10 timings */
+#define CYCLES(a, b, c) TMS99XX_ICOUNT -= a
 #elif TMS99XX_MODEL <= TMS9985_ID
-	/* Use TMS9900/TMS9980 timings */
-	#define CYCLES(a,b,c) TMS99XX_ICOUNT -= b
+/* Use TMS9900/TMS9980 timings */
+#define CYCLES(a, b, c) TMS99XX_ICOUNT -= b
 #else
-	/* Use TMS9995 timings */
-	#define CYCLES(a,b,c) TMS99XX_ICOUNT -= c*4
+/* Use TMS9995 timings */
+#define CYCLES(a, b, c) TMS99XX_ICOUNT -= c * 4
 #endif
 
 #if (TMS99XX_MODEL == TMS9995_ID)
@@ -1262,9 +1153,9 @@ static void set_flag1(int val);
 
 #include "99xxstat.h"
 
-static void tms99xx_init(int index, int clock, const void *config, int (*irqcallback)(int))
+static void tms99xx_init(int index, int clock, const void* config, int (*irqcallback)(int))
 {
-	const TMS99XX_RESET_PARAM *param = (const TMS99XX_RESET_PARAM *) config;
+	const TMS99XX_RESET_PARAM* param = (const TMS99XX_RESET_PARAM*)config;
 
 	I.irq_callback = irqcallback;
 
@@ -1273,27 +1164,24 @@ static void tms99xx_init(int index, int clock, const void *config, int (*irqcall
 #endif
 
 	I.idle_callback = param ? param->idle_callback : NULL;
-	#if (TMS99XX_MODEL == TI990_10_ID)
-		I.rset_callback = param ? param->rset_callback : NULL;
-		I.lrex_callback = param ? param->lrex_callback : NULL;
-		I.ckon_ckof_callback = param ? param->ckon_ckof_callback : NULL;
+#if (TMS99XX_MODEL == TI990_10_ID)
+	I.rset_callback = param ? param->rset_callback : NULL;
+	I.lrex_callback = param ? param->lrex_callback : NULL;
+	I.ckon_ckof_callback = param ? param->ckon_ckof_callback : NULL;
 
-		I.error_interrupt_callback = param ? param->error_interrupt_callback : NULL;
-	#endif
+	I.error_interrupt_callback = param ? param->error_interrupt_callback : NULL;
+#endif
 
 #if (TMS99XX_MODEL == TMS9995_ID)
 	/* we can ask at reset time that the CPU always generates one wait state automatically */
-	if (param == NULL)
-	{	/* if no param, the default is currently "wait state added" */
+	if (param == NULL) { /* if no param, the default is currently "wait state added" */
 		I.memory_wait_states_byte = 4;
 		I.memory_wait_states_word = 12;
-			I.is_mp9537 = 0;
-	}
-	else
-	{
-			I.memory_wait_states_byte = (param->auto_wait_state) ? 4 : 0;
-			I.memory_wait_states_word = (param->auto_wait_state) ? 12 : 4;
-			I.is_mp9537 = param->is_mp9537;
+		I.is_mp9537 = 0;
+	} else {
+		I.memory_wait_states_byte = (param->auto_wait_state) ? 4 : 0;
+		I.memory_wait_states_word = (param->auto_wait_state) ? 12 : 4;
+		I.is_mp9537 = param->is_mp9537;
 	}
 #endif
 
@@ -1307,30 +1195,28 @@ static void tms99xx_reset(void)
 	I.STATUS = 0; /* TMS9980 and TMS9995 Data Books say so */
 	getstat();
 
-	#if HAS_MAPPING
-		I.mapping_on = 0;
-{
-			int i,j;
-
-			for (i=0; i<3; i++)
-				for (j=0; j<3; j++)
-				{
-					I.map_files[i].L[j] = 0;
-					I.map_files[i].limit[j] = 0xffff;
-					I.map_files[i].B[j] = 0;
-					I.map_files[i].bias[j] = 0;
-				}
-		}
-		I.cur_map = 0;			/* equivalent to ST_MF status bit */
-		I.cur_src_map = 0;		/* set to 2 by LDS */
-		I.cur_dst_map = 0;		/* set to 2 by LDD */
-
-		I.reset_maperr = 0;
-	#endif
-
-	if (I.IDLE)
+#if HAS_MAPPING
+	I.mapping_on = 0;
 	{
-	I.IDLE = 0;   /* clear IDLE condition */
+		int i, j;
+
+		for (i = 0; i < 3; i++)
+			for (j = 0; j < 3; j++) {
+				I.map_files[i].L[j] = 0;
+				I.map_files[i].limit[j] = 0xffff;
+				I.map_files[i].B[j] = 0;
+				I.map_files[i].bias[j] = 0;
+			}
+	}
+	I.cur_map = 0;     /* equivalent to ST_MF status bit */
+	I.cur_src_map = 0; /* set to 2 by LDS */
+	I.cur_dst_map = 0; /* set to 2 by LDD */
+
+	I.reset_maperr = 0;
+#endif
+
+	if (I.IDLE) {
+		I.IDLE = 0; /* clear IDLE condition */
 		if (I.idle_callback)
 			(*I.idle_callback)(0);
 	}
@@ -1342,7 +1228,7 @@ static void tms99xx_reset(void)
 	set_flag0(0);
 	set_flag1(0);
 
-		/* Clear internal interrupt latches */
+	/* Clear internal interrupt latches */
 	I.int_latch = 0;
 	I.flag &= 0xFFE3;
 #endif
@@ -1370,119 +1256,102 @@ INLINE UINT16 fetch(void)
 	return value;
 }
 
-
 static int tms99xx_execute(int cycles)
-			{
+{
 	TMS99XX_ICOUNT = cycles;
 
 	lds_flag = 0;
 	ldd_flag = 0;
 
-	do
-					{
+	do{
 		/*
 		 * all TMS9900 chips I know do not honor interrupts after XOP, BLWP or MID (after any
 		 * interrupt-like instruction, actually), and they do not either after LDS and LDD
 		 * (There are good reasons for this).
 		 */
-		if ((I.interrupt_pending) && (! I.disable_interrupt_recognition))
-		{
+		if ((I.interrupt_pending) && (!I.disable_interrupt_recognition)) {
 			int level;
 
 #if SILLY_INTERRUPT_HACK
-			if (I.irq_level == IRQ_MAGIC_LEVEL)
-			{
-				level = (* I.irq_callback)(0);
-				if (I.irq_state)
-				{ /* if callback didn't clear the line */
+			if (I.irq_level == IRQ_MAGIC_LEVEL) {
+				level = (*I.irq_callback)(0);
+				if (I.irq_state) { /* if callback didn't clear the line */
 					I.irq_level = level;
 					if (level > IMASK)
 						I.interrupt_pending = 0;
 				}
-			}
-			else
+			} else
 #endif
 			level = I.irq_level;
 
+			if (I.load_state) { /* LOAD has the highest priority */
 
-			if (I.load_state)
-			{	/* LOAD has the highest priority */
+				contextswitchX(0xFFFC); /* load vector, save PC, WP and ST */
 
-				contextswitchX(0xFFFC);  /* load vector, save PC, WP and ST */
-
-				I.STATUS &= ~ST_IM;     /* clear interrupt mask */
+				I.STATUS &= ~ST_IM; /* clear interrupt mask */
 
 				/* clear IDLE status if necessary */
-				if (I.IDLE)
-				{
-					I.IDLE = 0;		/* clear IDLE condition */
+				if (I.IDLE) {
+					I.IDLE = 0; /* clear IDLE condition */
 					if (I.idle_callback)
 						(*I.idle_callback)(0);
 				}
 
-				CYCLES(6/*to be confirmed*/, 22, 14);
-			}
-			else if (level <= IMASK)
-				{	/* a maskable interrupt is honored only if its level isn't greater than IMASK */
+				CYCLES(6 /*to be confirmed*/, 22, 14);
+			} else if (level <= IMASK) { /* a maskable interrupt is honored only if its level isn't greater than IMASK */
 
-				contextswitchX(level*4); /* load vector, save PC, WP and ST */
+				contextswitchX(level * 4); /* load vector, save PC, WP and ST */
 
-					/* change interrupt mask */
-					if (level)
-					{
-					I.STATUS = (I.STATUS & ~ST_IM) | (level -1);  /* decrement mask */
-						I.interrupt_pending = 0;  /* as a consequence, the interrupt request will be subsequently ignored */
-					}
-					else
+				/* change interrupt mask */
+				if (level) {
+					I.STATUS = (I.STATUS & ~ST_IM) | (level - 1); /* decrement mask */
+					I.interrupt_pending = 0;                      /* as a consequence, the interrupt request will be subsequently ignored */
+				} else
 					I.STATUS &= ~ST_IM; /* clear mask (is this correct???) */
 
 #if (TMS99XX_MODEL == TMS9995_ID)
-					I.STATUS &= 0xFE00;
+				I.STATUS &= 0xFE00;
 #endif
 
-					/* clear IDLE status if necessary */
-				if (I.IDLE)
-				{
-					I.IDLE = 0;		/* clear IDLE condition */
+				/* clear IDLE status if necessary */
+				if (I.IDLE) {
+					I.IDLE = 0; /* clear IDLE condition */
 					if (I.idle_callback)
 						(*I.idle_callback)(0);
 				}
 
 #if (TMS99XX_MODEL == TMS9995_ID)
-					/* Clear bit in latch */
-					/* I think tms9989 does this, too */
-					if (level != 2)
-					{	/* Only do this on level 1, 3, 4 interrupts */
-						int mask = 1 << level;
-						int flag_mask = (level == 1) ? 4 : mask;
+				/* Clear bit in latch */
+				/* I think tms9989 does this, too */
+				if (level != 2) { /* Only do this on level 1, 3, 4 interrupts */
+					int mask = 1 << level;
+					int flag_mask = (level == 1) ? 4 : mask;
 
-						I.int_latch &= ~ mask;
-						I.flag &= ~ flag_mask;
+					I.int_latch &= ~mask;
+					I.flag &= ~flag_mask;
 
-						/* unlike tms9900, we can call the callback */
-						if (level == 1)
-							(* I.irq_callback)(0);
-						else if (level == 4)
-							(* I.irq_callback)(1);
-					}
+					/* unlike tms9900, we can call the callback */
+					if (level == 1)
+						(*I.irq_callback)(0);
+					else if (level == 4)
+						(*I.irq_callback)(1);
+				}
 #endif
 
 				CYCLES(6, 22, 14);
-				}
-				else
+			} else
 #if SILLY_INTERRUPT_HACK
-				if (I.interrupt_pending)  /* we may have just cleared this */
+			if (I.interrupt_pending) /* we may have just cleared this */
 #endif
-				{
-					logerror("tms9900.c : the interrupt_pending flag was set incorrectly\n");
-					I.interrupt_pending = 0;
-				}
-			}
-
-		#ifdef MAME_DEBUG
-		{
-			if (Machine->debug_mode)
 			{
+				logerror("tms9900.c : the interrupt_pending flag was set incorrectly\n");
+				I.interrupt_pending = 0;
+			}
+		}
+
+#ifdef MAME_DEBUG
+		{
+			if (Machine->debug_mode) {
 				int icount_save = TMS99XX_ICOUNT;
 
 				I.FR[ 0] = READREG(R0);
@@ -1502,7 +1371,6 @@ static int tms99xx_execute(int cycles)
 				I.FR[14] = READREG(R14);
 				I.FR[15] = READREG(R15);
 
-
 				TMS99XX_ICOUNT = icount_save;
 
 				mame_debug_hook();
@@ -1510,54 +1378,47 @@ static int tms99xx_execute(int cycles)
 				TMS99XX_ICOUNT = icount_save;
 			}
 		}
-		#endif
+#endif
 
-		if (I.IDLE)
-		{	/* IDLE instruction has halted execution */
-			#if EXTERNAL_INSTRUCTION_DECODING
-				external_instruction_notify(2);
-				CYCLES(Moof!, 2, 2); /* 2 cycles per CRU write */
-			#else
-				TMS99XX_ICOUNT = 0;	/* much simpler... */
-			#endif
-		}
-		else
-		{	/* we execute an instruction */
-			I.disable_interrupt_recognition = 0;  /* default value */
+		if (I.IDLE) { /* IDLE instruction has halted execution */
+#if EXTERNAL_INSTRUCTION_DECODING
+			external_instruction_notify(2);
+			CYCLES(Moof !, 2, 2); /* 2 cycles per CRU write */
+#else
+			TMS99XX_ICOUNT = 0; /* much simpler... */
+#endif
+		} else {                                     /* we execute an instruction */
+			I.disable_interrupt_recognition = 0; /* default value */
 			I.IR = fetch();
 			execute(I.IR);
-			#if HAS_MAPPING
-				if (lds_flag)
-				{
-					lds_flag = 0;
-					I.cur_src_map = 2 /*(I.cur_src_map != 2) ? 2 : I.cur_map*/;
-				}
-				else
-					I.cur_src_map = I.cur_map;
-				if (ldd_flag)
-				{
-					ldd_flag = 0;
-					I.cur_dst_map = 2 /*(I.cur_src_map != 2) ? 2 : I.cur_map*/;
-				}
-				else
-					I.cur_dst_map = I.cur_map;
-				#if (TMS99XX_MODEL == TI990_10_ID)
-					write_inhibit = 0;
-				#endif
-			#endif
+#if HAS_MAPPING
+			if (lds_flag) {
+				lds_flag = 0;
+				I.cur_src_map = 2 /*(I.cur_src_map != 2) ? 2 : I.cur_map*/;
+			} else
+				I.cur_src_map = I.cur_map;
+			if (ldd_flag) {
+				ldd_flag = 0;
+				I.cur_dst_map = 2 /*(I.cur_src_map != 2) ? 2 : I.cur_map*/;
+			} else
+				I.cur_dst_map = I.cur_map;
+#if (TMS99XX_MODEL == TI990_10_ID)
+			write_inhibit = 0;
+#endif
+#endif
 
-			#if (HAS_OVERFLOW_INTERRUPT)
-				#if (TMS99XX_MODEL == TMS9995_ID)
-					/*
+#if (HAS_OVERFLOW_INTERRUPT)
+#if (TMS99XX_MODEL == TMS9995_ID)
+			/*
 					 * Note that TI had some problem implementing this...  I don't know if this feature works on
 					 * a real-world TMS9995.
 					 */
-					if ((I.STATUS & ST_OVIE) && (I.STATUS & ST_OV) && (I.irq_level > 2))
-						I.irq_level = 2;  /* interrupt request */
-				#else
-					#warning "todo..."
-				#endif
-			#endif
+			if ((I.STATUS & ST_OVIE) && (I.STATUS & ST_OV) && (I.irq_level > 2))
+				I.irq_level = 2; /* interrupt request */
+#else
+#warning "todo..."
+#endif
+#endif
 		}
 
 	} while (TMS99XX_ICOUNT > 0);
@@ -1565,38 +1426,37 @@ static int tms99xx_execute(int cycles)
 	return cycles - TMS99XX_ICOUNT;
 }
 
-static void tms99xx_get_context(void *dst)
+static void tms99xx_get_context(void* dst)
 {
 	setstat();
 
-	if( dst )
+	if (dst)
 		*(tms99xx_Regs*)dst = I;
 }
 
-static void tms99xx_set_context(void *src)
+static void tms99xx_set_context(void* src)
 {
-	if( src )
-	{
+	if (src) {
 		I = *(tms99xx_Regs*)src;
 		/*
 		 * We have to make additionnal checks, because Mame debugger can foolishly initialize
 		 * the context to all 0s
 		 */
-		#if (TMS99XX_MODEL == TMS9900_ID) || (TMS99XX_MODEL == TI990_10_ID)
-		if (! I.irq_state)
+#if (TMS99XX_MODEL == TMS9900_ID) || (TMS99XX_MODEL == TI990_10_ID)
+		if (!I.irq_state)
 			I.irq_level = 16;
 #elif ((TMS99XX_MODEL == TMS9980_ID) || (TMS99XX_MODEL == TMS9995_ID))
 		/* Our job is simpler, since there is no level-0 request... */
-		if (! I.irq_level)
+		if (!I.irq_level)
 			I.irq_level = 16;
-		#elif ((TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID))
-			if (! I.irq_level)
-				I.irq_level = 4;
+#elif ((TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID))
+		if (!I.irq_level)
+			I.irq_level = 4;
 #else
-		#warning "You may want to have a look at this problem"
+#warning "You may want to have a look at this problem"
 #endif
 
-		getstat();  /* set last_parity */
+		getstat(); /* set last_parity */
 	}
 }
 
@@ -1604,30 +1464,26 @@ static void tms99xx_set_context(void *src)
 
 static void tms99xx_set_irq_line(int irqline, int state)
 {
-	if (irqline == INPUT_LINE_NMI)
-	{
-		I.load_state = state;   /* save new state */
+	if (irqline == INPUT_LINE_NMI) {
+		I.load_state = state; /* save new state */
 
-		field_interrupt();  /* interrupt status changed */
-	}
-	else
-	{
+		field_interrupt(); /* interrupt status changed */
+	} else {
 
 		I.irq_state = state;
 
 		if (state == CLEAR_LINE)
 			I.irq_level = 16;
-			/* trick : 16 will always be bigger than the IM (0-15), so there will never be interrupts */
-		else
-		{
-			#if SILLY_INTERRUPT_HACK
-				I.irq_level = IRQ_MAGIC_LEVEL;
-			#else
-				I.irq_level = (* I.irq_callback)(0);
-			#endif
+		/* trick : 16 will always be bigger than the IM (0-15), so there will never be interrupts */
+		else {
+#if SILLY_INTERRUPT_HACK
+			I.irq_level = IRQ_MAGIC_LEVEL;
+#else
+			I.irq_level = (*I.irq_callback)(0);
+#endif
 		}
 
-		field_interrupt();  /* interrupt state is likely to have changed */
+		field_interrupt(); /* interrupt state is likely to have changed */
 	}
 }
 
@@ -1704,30 +1560,26 @@ static void tms99xx_set_irq_line(int irqline, int state)
  */
 static void tms99xx_set_irq_line(int irqline, int state)
 {
-	if (irqline == INPUT_LINE_NMI)
-	{
-		I.load_state = state;   /* save new state */
+	if (irqline == INPUT_LINE_NMI) {
+		I.load_state = state; /* save new state */
 
-		field_interrupt();  /* interrupt status changed */
-	}
-	else
-	{
+		field_interrupt(); /* interrupt status changed */
+	} else {
 
 		I.irq_state = state;
 
 		if (state == CLEAR_LINE)
 			I.irq_level = 16;
-			/* trick : 16 will always be bigger than the IM (0-15), so there will never be interrupts */
-		else
-		{
-	#if SILLY_INTERRUPT_HACK
+		/* trick : 16 will always be bigger than the IM (0-15), so there will never be interrupts */
+		else {
+#if SILLY_INTERRUPT_HACK
 			I.irq_level = IRQ_MAGIC_LEVEL;
-	#else
-			I.irq_level = (* I.irq_callback)(0);
-	#endif
+#else
+			I.irq_level = (*I.irq_callback)(0);
+#endif
 		}
 
-		field_interrupt();  /* interrupt state is likely to have changed */
+		field_interrupt(); /* interrupt state is likely to have changed */
 	}
 }
 
@@ -1737,45 +1589,41 @@ static void tms99xx_set_irq_line(int irqline, int state)
  */
 static void tms99xx_set_irq_line(int irqline, int state)
 {
-	if (state == CLEAR_LINE)
-	{
+	if (state == CLEAR_LINE) {
 		I.load_state = 0;
 		I.irq_state = 0;
 		I.irq_level = 16;
 		/* trick : 16 will always be bigger than the IM (0-15), so there will never be interrupts */
-	}
-	else
-	{
+	} else {
 #if SILLY_INTERRUPT_HACK
-		#error "OK, this does not work with tms9980a"
+#error "OK, this does not work with tms9980a"
 #else
 		int level;
 
 		if (irqline == INPUT_LINE_NMI)
-			level = 2;	/* translate MAME's convention to CPU's representation */
+			level = 2; /* translate MAME's convention to CPU's representation */
 		else
-			level = (* I.irq_callback)(0);
+			level = (*I.irq_callback)(0);
 
-		switch (level)
-		{
-		case 0:
-		case 1:
+		switch (level) {
+		case 0 :
+		case 1 :
 			I.load_state = 0;
 			I.irq_state = 0;
 			I.irq_level = 16;
 			tms99xx_reset();
 			break;
-		case 2:
+		case 2 :
 			I.load_state = 1;
 			I.irq_state = 0;
 			I.irq_level = 16;
 			break;
-		case 7:
+		case 7 :
 			I.load_state = 0;
 			I.irq_state = 0;
 			I.irq_level = 16;
 			break;
-		default:  /* external levels 1, 2, 3, 4 */
+		default : /* external levels 1, 2, 3, 4 */
 			I.load_state = 0;
 			I.irq_state = 1;
 			I.irq_level = level - 2;
@@ -1784,7 +1632,7 @@ static void tms99xx_set_irq_line(int irqline, int state)
 #endif
 	}
 
-	field_interrupt();  /* interrupt state is likely to have changed */
+	field_interrupt(); /* interrupt state is likely to have changed */
 }
 
 #elif (TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID)
@@ -1792,7 +1640,7 @@ static void tms99xx_set_irq_line(int irqline, int state)
  * 2 interrupt pins (int1 and int2)
  */
 static void tms99xx_set_irq_line(int irqline, int state)
-	{
+{
 	int mask;
 
 	if (irqline == 0)
@@ -1810,7 +1658,7 @@ static void tms99xx_set_irq_line(int irqline, int state)
 	else
 		I.irq_state &= ~mask;
 
-	field_interrupt();  /* interrupt state is likely to have changed */
+	field_interrupt(); /* interrupt state is likely to have changed */
 }
 
 #elif (TMS99XX_MODEL == TMS9995_ID)
@@ -1825,7 +1673,6 @@ static void decrementer_callback(int ignored)
 
 	field_interrupt();
 }
-
 
 /**
  * Reset and load the timer/decrementer
@@ -1842,8 +1689,7 @@ static void reset_decrementer(void)
 	/* decrementer / timer enabled ? */
 	I.decrementer_enabled = ((I.flag & 2) && (I.decrementer_interval));
 
-	if (I.decrementer_enabled && ! (I.flag & 1))
-		{	/* timer */
+	if (I.decrementer_enabled && !(I.flag & 1)) { /* timer */
 		double period = TIME_IN_CYCLES(I.decrementer_interval * 16L, cpu_getactivecpu());
 		timer_adjust(I.timer, period, 0, period);
 	}
@@ -1859,46 +1705,34 @@ static void reset_decrementer(void)
  */
 static void tms99xx_set_irq_line(int irqline, int state)
 {
-	if (irqline == INPUT_LINE_NMI)
-	{
-		I.load_state = state;   /* save new state */
+	if (irqline == INPUT_LINE_NMI) {
+		I.load_state = state; /* save new state */
 
-		field_interrupt();  /* interrupt status changed */
-	}
-	else
-	{
+		field_interrupt(); /* interrupt status changed */
+	} else {
 		int mask = (irqline == 0) ? 0x2 : 0x10;
 		int flag_mask = (irqline == 0) ? 0x4 : 0x10;
 
-		if (((I.int_state & mask) != 0) ^ (state != 0))
-		{	/* only if state changes */
-			if (state)
-			{
+		if (((I.int_state & mask) != 0) ^ (state != 0)) { /* only if state changes */
+			if (state) {
 				I.int_state |= mask;
 
-				if ((irqline == 1) && (I.flag & 1))
-				{	/* event counter mode : INT4* triggers no interrupt... */
-					if (I.decrementer_enabled)
-					{	/* decrement, then interrupt if reach 0 */
-						if ((-- I.decrementer_count) == 0)
-						{
+				if ((irqline == 1) && (I.flag & 1)) { /* event counter mode : INT4* triggers no interrupt... */
+					if (I.decrementer_enabled) { /* decrement, then interrupt if reach 0 */
+						if ((--I.decrementer_count) == 0) {
 							decrementer_callback(0);
-							I.decrementer_count = I.decrementer_interval;	/* reload */
+							I.decrementer_count = I.decrementer_interval; /* reload */
 						}
 					}
-				}
-				else
-				{	/* plain interrupt mode */
+				} else { /* plain interrupt mode */
 					I.int_latch |= mask;
 					I.flag |= flag_mask;
 				}
-			}
-			else
-			{
-				I.int_state &= ~ mask;
+			} else {
+				I.int_state &= ~mask;
 			}
 
-			field_interrupt();  /* interrupt status changed */
+			field_interrupt(); /* interrupt status changed */
 		}
 	}
 }
@@ -1940,7 +1774,7 @@ static void field_interrupt(void)
 		I.irq_level = 3;
 	else
 		I.irq_level = 4;
-		/* trick : 4 will always be bigger than the IM (0-3), so there will never be interrupts */
+	/* trick : 4 will always be bigger than the IM (0-3), so there will never be interrupts */
 
 	I.interrupt_pending = ((I.irq_level <= IMASK) || (I.load_state));
 }
@@ -1949,12 +1783,9 @@ static void field_interrupt(void)
 
 static void field_interrupt(void)
 {
-	if (I.load_state)
-	{
+	if (I.load_state) {
 		I.interrupt_pending = 1;
-	}
-	else
-	{
+	} else {
 		int current_int;
 		int level;
 
@@ -1968,10 +1799,10 @@ static void field_interrupt(void)
 		if (current_int)
 			/* find first bit to 1 */
 			/* possible values : 1, 3, 4 */
-			for (level=0; ! (current_int & 1); current_int >>= 1, level++)
+			for (level = 0; !(current_int & 1); current_int >>= 1, level++)
 				;
 		else
-			level=16;
+			level = 16;
 
 		I.irq_level = level;
 
@@ -1985,17 +1816,16 @@ static void field_interrupt(void)
 
 #endif
 
-static unsigned tms99xx_dasm(char *buffer, unsigned pc)
+static unsigned tms99xx_dasm(char* buffer, unsigned pc)
 {
 
 #ifdef MAME_DEBUG
 	return Dasm9900(buffer, pc, TMS99XX_MODEL, dasm_readop, dasm_readop);
 #else
-	sprintf( buffer, "$%04X", readword(pc) );
+	sprintf(buffer, "$%04X", readword(pc));
 	return 2;
 #endif
 }
-
 
 /*
  * CRU support code
@@ -2007,8 +1837,7 @@ static unsigned tms99xx_dasm(char *buffer, unsigned pc)
  * this feature is implemented.
  */
 
-enum
-{
+enum {
 #if (TMS99XX_MODEL == TI990_10_ID)
 	/* 3 MSBs do exist, although they are not connected (don't ask...) */
 	CRUAddrBit = 15
@@ -2025,17 +1854,15 @@ enum
 	/* no such problem here : data bus lines D0-D2 provide the external instruction code */
 	CRUAddrBit = 15
 #else
-	#warning "I don't know how your processor handles CRU."
+#warning "I don't know how your processor handles CRU."
 	CRUAddrBit = 15
 #endif
 };
 
-enum
-{
+enum {
 	rCRUAddrMask = (1 << (CRUAddrBit - 3)) - 1,
 	wCRUAddrMask = (1 << CRUAddrBit) - 1
 };
-
 
 #if (TMS99XX_MODEL == TMS9995_ID)
 
@@ -2047,7 +1874,7 @@ static void set_flag0(int val)
 	if (val)
 		I.flag |= 1;
 	else
-		I.flag &= ~ 1;
+		I.flag &= ~1;
 
 	reset_decrementer();
 }
@@ -2060,15 +1887,14 @@ static void set_flag1(int val)
 	if (val)
 		I.flag |= 2;
 	else
-		I.flag &= ~ 2;
+		I.flag &= ~2;
 
 	reset_decrementer();
 }
 
 #endif
 
-typedef enum
-{
+typedef enum {
 	CRU_OK = 0,
 	CRU_PRIVILEGE_VIOLATION = -1
 } cru_error_code;
@@ -2083,66 +1909,58 @@ static void write_single_CRU(int port, int data)
 {
 	int mask;
 
-	if (! (port & 0x100))
-	{
+	if (!(port & 0x100)) {
 		/* if (I.config & CB0) */
-			/* External CRU */
-			WRITEPORT(port, (data & 0x01));
-	}
-	else
-	{
+		/* External CRU */
+		WRITEPORT(port, (data & 0x01));
+	} else {
 		/* internal CRU */
-		switch ((port >> 4) & 0xf)
-		{
-		case 0x8:
-			if (port == 0x181)
-			{
+		switch ((port >> 4) & 0xf) {
+		case 0x8 :
+			if (port == 0x181) {
 				/* clear decrementer interrupt */
 				I.irq_state &= ~2;
 			}
 			if (port >= 0x183) && (port <= 0x186)
-			{
-				/* write configuration register */
-				mask = 1 << (port - 0x183);
-				/* ... */
-			}
-			break;
+				{
+					/* write configuration register */
+					mask = 1 << (port - 0x183);
+					/* ... */
+				}
+				break;
 
-		case 0x9:
-			if (port <= 0x19D)
-			{
+		case 0x9 :
+			if (port <= 0x19D) {
 				/* write decrementer latch */
 				mask = 1 << (port - 0x190);
 				/* ... */
-			}
-			else if (port == 0x19E)
-			{
+			} else if (port == 0x19E) {
 				/* set decrementer as timer (1) or event counter (0) */
 				/* ... */
 			}
 			break;
 
-		case 0xA:
+		case 0xA :
 			/* multiprocessor system interface */
 			mask = 1 << (port - 0x1A0);
 			/* ... */
 			break;
 
-		case 0xB:
+		case 0xB :
 			/* flags */
 			mask = 1 << (port - 0x1B0);
 			/* ... */
 			break;
 
-		case 0xC:
-		case 0xD:
+		case 0xC :
+		case 0xD :
 			/* direction for P0-P31 */
 			mask = 1 << (port - 0x1C0);
 			/* ... */
 			break;
 
-		case 0xE:
-		case 0xF:
+		case 0xE :
+		case 0xF :
 			/* data for P0-P31 */
 			mask = 1 << (port - 0x1E0);
 			/* ... */
@@ -2155,46 +1973,45 @@ static void write_single_CRU(int port, int data)
  * On tms9995, we have to handle internal CRU ports
  */
 static void write_single_CRU(int port, int data)
-	{
+{
 	/* Internal CRU */
-	switch (port)
-	{
-	case 0xF70:
+	switch (port) {
+	case 0xF70 :
 		set_flag0(data & 0x01);
 		break;
-	case 0xF71:
+	case 0xF71 :
 		set_flag1(data & 0x01);
 		break;
-	case 0xF72:
-	case 0xF73:
-	case 0xF74:
-		break;     /* ignored */
-	case 0xF75:
-	case 0xF76:
-	case 0xF77:
-	case 0xF78:
-	case 0xF79:
-	case 0xF7A:
-	case 0xF7B:
-	case 0xF7C:
-	case 0xF7D:
-	case 0xF7E:
-	case 0xF7F:
-		{	/* user defined flags */
-			int mask = 1 << (port - 0xF70);
-			if (data & 0x01)
-				I.flag |= mask;
-			else
-				I.flag &= ~ mask;
-		}
-		break;
+	case 0xF72 :
+	case 0xF73 :
+	case 0xF74 :
+		break; /* ignored */
+	case 0xF75 :
+	case 0xF76 :
+	case 0xF77 :
+	case 0xF78 :
+	case 0xF79 :
+	case 0xF7A :
+	case 0xF7B :
+	case 0xF7C :
+	case 0xF7D :
+	case 0xF7E :
+	case 0xF7F :
+	{ /* user defined flags */
+		int mask = 1 << (port - 0xF70);
+		if (data & 0x01)
+			I.flag |= mask;
+		else
+			I.flag &= ~mask;
+	}
+	break;
 
-	case 0x0FED:
-			/* MID flag */
+	case 0x0FED :
+		/* MID flag */
 		I.MID_flag = data & 0x01;
 		break;
 	}
-			/* External CRU */
+	/* External CRU */
 	/*
 	 * Even though all the registers above are implemented internally, accesses
 	 * are passed to the external bus, too, and an external device might respond
@@ -2214,16 +2031,14 @@ static cru_error_code writeCRU(int CRUAddr, int Number, UINT16 Value)
 {
 	int count;
 
-
 	CRUAddr &= wCRUAddrMask;
 
 	/* Write Number bits from CRUAddr */
 
-	for(count=0; count<Number; count++)
-	{
-		#if HAS_PRIVILEGE
-			if ((I.STATUS & ST_PR) && (CRUAddr >= 0xE00))
-				return CRU_PRIVILEGE_VIOLATION;
+	for (count = 0; count < Number; count++) {
+#if HAS_PRIVILEGE
+		if ((I.STATUS & ST_PR) && (CRUAddr >= 0xE00))
+			return CRU_PRIVILEGE_VIOLATION;
 #endif
 
 		write_single_CRU(CRUAddr, (Value & 0x01));
@@ -2252,39 +2067,38 @@ static void external_instruction_notify(int ext_op_ID)
 #if (TMS99XX_MODEL == TMS9900_ID)
 	WRITEPORT(ext_op_ID << 12, 0); /* or is it 1 ??? */
 #elif (TMS99XX_MODEL == TMS9980_ID)
-		WRITEPORT((ext_op_ID & 3) << 11, (ext_op_ID & 4) ? 1 : 0);
+	WRITEPORT((ext_op_ID & 3) << 11, (ext_op_ID & 4) ? 1 : 0);
 #elif (TMS99XX_MODEL == TMS9995_ID)
-		WRITEPORT(ext_op_ID << 15, 0); /* or is it 1 ??? */
+	WRITEPORT(ext_op_ID << 15, 0); /* or is it 1 ??? */
 #else
-		#warning "I don't know how your processor handles external opcodes (maybe you don't need them, though)."
+#warning "I don't know how your processor handles external opcodes (maybe you don't need them, though)."
 #endif
 
 #else
-	switch (ext_op_ID)
-	{
-		case 2: /* IDLE */
+	switch (ext_op_ID) {
+	case 2 : /* IDLE */
 
-			break;
-		case 3: /* RSET */
+		break;
+	case 3 : /* RSET */
 
-			break;
-		case 5: /* CKON */
+		break;
+	case 5 : /* CKON */
 
-			break;
-		case 6: /* CKOF */
+		break;
+	case 6 : /* CKOF */
 
-			break;
-		case 7: /* LREX */
+		break;
+	case 7 : /* LREX */
 
-			break;
-		case 0:
-			/* normal CRU write !!! */
-			logerror("PC %4.4x : external_instruction_notify : wrong ext_op_ID",I.PC);
-			break;
-		default:
-			/* unknown address */
-			logerror("PC %4.4x : external_instruction_notify : unknown ext_op_ID",I.PC);
-			break;
+		break;
+	case 0 :
+		/* normal CRU write !!! */
+		logerror("PC %4.4x : external_instruction_notify : wrong ext_op_ID", I.PC);
+		break;
+	default :
+		/* unknown address */
+		logerror("PC %4.4x : external_instruction_notify : unknown ext_op_ID", I.PC);
+		break;
 	}
 #endif
 }
@@ -2299,7 +2113,6 @@ static void external_instruction_notify(int ext_op_ID)
  */
 #define READPORT(port) io_read_byte_8(port)
 
-
 #if (TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID)
 /**
  * On tms9940, we have to handle internal CRU ports
@@ -2309,68 +2122,64 @@ static int read_single_CRU(int port)
 	int reply;
 	int shift;
 
-	if (! (port & 0x20))
-	{
+	if (!(port & 0x20)) {
 		/* if (I.config & CB0) */
-			/* External CRU */
-			reply = READPORT(port, (data & 0x01));
-	}
-	else
-	{
+		/* External CRU */
+		reply = READPORT(port, (data & 0x01));
+	} else {
 		/* internal CRU */
-		switch (port)
-		{
-		case 0x10:
+		switch (port) {
+		case 0x10 :
 			/* read interrupt state */
 			reply = I.irq_state;
 			break;
 
-		case 0x12:
+		case 0x12 :
 			/* read decrementer LSB */
 			/* ... */
 			break;
-		case 0x13:
+		case 0x13 :
 			/* read decrementer MSB */
 			/* ... */
 			break;
 
-		case 0x14:
+		case 0x14 :
 			/* read multiprocessor system interface LSB */
 			/* ... */
 			break;
-		case 0x15:
+		case 0x15 :
 			/* read multiprocessor system interface MSB */
 			/* ... */
 			break;
 
-		case 0x16:
+		case 0x16 :
 			/* read flags LSB */
 			/* ... */
 			break;
-		case 0x17:
+		case 0x17 :
 			/* read flags MSB */
 			/* ... */
 			break;
 
-		case 0x18:
-		case 0x19:
-		case 0x1A:
-		case 0x1B:
+		case 0x18 :
+		case 0x19 :
+		case 0x1A :
+		case 0x1B :
 			/* direction for P0-P31 */
 			shift = (port - 0x18) << 3;
 			/* ... */
 			break;
 
-		case 0x1C:
-		case 0x1D:
-		case 0x1E:
-		case 0x1F:
+		case 0x1C :
+		case 0x1D :
+		case 0x1E :
+		case 0x1F :
 			/* data for P0-P31 */
 			shift = (port - 0x1C) << 3;
 			/* ... */
 			break;
 
-		default:
+		default :
 			reply = 0;
 			break;
 		}
@@ -2384,21 +2193,20 @@ static int read_single_CRU(int port)
  */
 static int read_single_CRU(int port)
 {
-	switch (port)
-{
-	case 0x1EE:
+	switch (port) {
+	case 0x1EE :
 		/* flag, bits 0-7 */
 		return I.flag & 0xFF;
-	case 0x1EF:
+	case 0x1EF :
 		/* flag, bits 8-15 */
 		return (I.flag >> 8) & 0xFF;
-	case 0x1FD:
+	case 0x1FD :
 		/* MID flag, and external devices */
 		if (I.MID_flag)
 			return READPORT(port) | 0x10;
 		else
-			return READPORT(port) & ~ 0x10;
-	default:
+			return READPORT(port) & ~0x10;
+	default :
 		/* external devices */
 		return READPORT(port);
 	}
@@ -2412,54 +2220,51 @@ static int readCRU(int CRUAddr, int Number)
 	static int BitMask[] =
 	{
 		0, /* filler - saves a subtract to find mask */
-		0x0001,0x0003,0x0007,0x000F,0x001F,0x003F,0x007F,0x00FF,
-		0x01FF,0x03FF,0x07FF,0x0FFF,0x1FFF,0x3FFF,0x7FFF,0xFFFF
+		0x0001, 0x0003, 0x0007, 0x000F, 0x001F, 0x003F, 0x007F, 0x00FF,
+		0x01FF, 0x03FF, 0x07FF, 0x0FFF, 0x1FFF, 0x3FFF, 0x7FFF, 0xFFFF
 	};
 
-	int Offset,Location,Value;
+	int Offset, Location, Value;
 
-
-	Location = (CRUAddr >> 3)  & rCRUAddrMask;
-	Offset   = CRUAddr & 07;
+	Location = (CRUAddr >> 3) & rCRUAddrMask;
+	Offset = CRUAddr & 07;
 
 	/* Read 8 bits */
-	#if HAS_PRIVILEGE
-		if ((I.STATUS & ST_PR) && (Location >= (0xE00 >> 3)))
-			return CRU_PRIVILEGE_VIOLATION;
-	#endif
+#if HAS_PRIVILEGE
+	if ((I.STATUS & ST_PR) && (Location >= (0xE00 >> 3)))
+		return CRU_PRIVILEGE_VIOLATION;
+#endif
 	Value = read_single_CRU(Location);
 
-	if ((Offset+Number) > 8)
-	{
+	if ((Offset + Number) > 8) {
 		/* Read next 8 bits */
 		Location = (Location + 1) & rCRUAddrMask;
-		#if HAS_PRIVILEGE
-			if ((I.STATUS & ST_PR) && (Location >= (0xE00 >> 3)))
-				return CRU_PRIVILEGE_VIOLATION;
-		#endif
+#if HAS_PRIVILEGE
+		if ((I.STATUS & ST_PR) && (Location >= (0xE00 >> 3)))
+			return CRU_PRIVILEGE_VIOLATION;
+#endif
 		Value |= read_single_CRU(Location) << 8;
 
-		if ((Offset+Number) > 16)
-	{
+		if ((Offset + Number) > 16) {
 			/* Read next 8 bits */
 			Location = (Location + 1) & rCRUAddrMask;
-			#if HAS_PRIVILEGE
-				if ((I.STATUS & ST_PR) && (Location >= (0xE00 >> 3)))
-					return CRU_PRIVILEGE_VIOLATION;
-			#endif
+#if HAS_PRIVILEGE
+			if ((I.STATUS & ST_PR) && (Location >= (0xE00 >> 3)))
+				return CRU_PRIVILEGE_VIOLATION;
+#endif
 			Value |= read_single_CRU(Location) << 16;
 		}
 	}
 
-		/* Allow for Offset */
-		Value >>= Offset;
+	/* Allow for Offset */
+	Value >>= Offset;
 
-		/* Mask out what we want */
+	/* Mask out what we want */
 	Value &= BitMask[Number];
 
-		/* And update */
+	/* And update */
 	return Value;
-	}
+}
 
 #if HAS_MAPPING
 /**
@@ -2469,23 +2274,17 @@ static void load_map_file(UINT16 src_addr, int src_map_file, int dst_file)
 {
 	int i;
 
-
 	/* load mapped address into the memory address register */
-	if ((src_map_file == 0) && (src_addr >= 0xf800))
-	{	/* intercept TPCS and CPU ROM */
+	if ((src_map_file == 0) && (src_addr >= 0xf800)) { /* intercept TPCS and CPU ROM */
 		if (src_addr < 0xfc00)
 			/* TPCS */
-			I.mapper_address_latch = 0x1f0000+src_addr;
+			I.mapper_address_latch = 0x1f0000 + src_addr;
 		else
 			/* CPU ROM */
-			I.mapper_address_latch = 0x1f0000+src_addr;	/* hack... */
-	}
-	else if (! I.mapping_on)
-	{
+			I.mapper_address_latch = 0x1f0000 + src_addr; /* hack... */
+	} else if (!I.mapping_on) {
 		I.mapper_address_latch = src_addr;
-}
-	else
-	{
+	} else {
 		int map_index;
 
 		if (src_addr <= I.map_files[src_map_file].limit[0])
@@ -2494,10 +2293,8 @@ static void load_map_file(UINT16 src_addr, int src_map_file, int dst_file)
 			map_index = 1;
 		else if (src_addr <= I.map_files[src_map_file].limit[2])
 			map_index = 2;
-		else
-		{
-			if ((! I.reset_maperr) && ! (I.error_interrupt_register & EIR_MAPERR))
-			{
+		else {
+			if ((!I.reset_maperr) && !(I.error_interrupt_register & EIR_MAPERR)) {
 				I.error_interrupt_register |= EIR_MAPERR;
 				write_inhibit = 1;
 			}
@@ -2505,18 +2302,16 @@ static void load_map_file(UINT16 src_addr, int src_map_file, int dst_file)
 			map_index = -1;
 		}
 		if (map_index != -1)
-			I.mapper_address_latch = I.map_files[src_map_file].bias[map_index]+src_addr;
+			I.mapper_address_latch = I.map_files[src_map_file].bias[map_index] + src_addr;
 	}
 
-
-	for (i=0; i<3; i++)
-{
+	for (i = 0; i < 3; i++) {
 		I.map_files[dst_file].L[i] = program_read_word_16be(I.mapper_address_latch) & 0xffe0;
 		I.map_files[dst_file].limit[i] = (I.map_files[dst_file].L[i] ^ 0xffe0) | 0x001f;
-		I.mapper_address_latch = (I.mapper_address_latch+2) & 0x1fffff;
+		I.mapper_address_latch = (I.mapper_address_latch + 2) & 0x1fffff;
 		I.map_files[dst_file].B[i] = program_read_word_16be(I.mapper_address_latch);
-		I.map_files[dst_file].bias[i] = ((unsigned int) I.map_files[dst_file].B[i]) << 5;
-		I.mapper_address_latch = (I.mapper_address_latch+2) & 0x1fffff;
+		I.map_files[dst_file].bias[i] = ((unsigned int)I.map_files[dst_file].B[i]) << 5;
+		I.mapper_address_latch = (I.mapper_address_latch + 2) & 0x1fffff;
 	}
 }
 #endif
@@ -2534,7 +2329,7 @@ static void contextswitch(UINT16 addr)
 
 	/* load vector */
 	I.WP = readword(addr) & ~1;
-	I.PC = readword(addr+2) & ~1;
+	I.PC = readword(addr + 2) & ~1;
 
 	/* write old state to regs */
 	WRITEREG(R13, oldWP);
@@ -2564,17 +2359,17 @@ static void contextswitchX(UINT16 addr)
 	oldST = I.STATUS;
 
 	/* enter priviledged mode and select map file 0 */
-	#if HAS_PRIVILEGE
-		I.STATUS &= ~ ST_PR;
-	#endif
-	#if HAS_MAPPING
-		I.STATUS &= ~ ST_MF;
-	#endif
+#if HAS_PRIVILEGE
+	I.STATUS &= ~ST_PR;
+#endif
+#if HAS_MAPPING
+	I.STATUS &= ~ST_MF;
+#endif
 	getstat();
 
 	/* load vector */
 	I.WP = readword(addr) & ~1;
-	I.PC = readword(addr+2) & ~1;
+	I.PC = readword(addr + 2) & ~1;
 
 	/* write old state to regs */
 	WRITEREG(R13, oldWP);
@@ -2599,40 +2394,32 @@ static UINT16 decipheraddr(UINT16 opcode)
 
 	if (ts == 0)
 		/* Rx */
-		return(reg + I.WP);
-	else if (ts == 0x10)
-	{	/* *Rx */
+		return reg + I.WP;
+	else if (ts == 0x10) { /* *Rx */
 		CYCLES(0, 4, 1);
-		return(readword(reg + I.WP));
-	}
-	else if (ts == 0x20)
-	{
+		return readword(reg + I.WP);
+	} else if (ts == 0x20) {
 		register UINT16 imm;
 
 		imm = fetch();
 
-		if (reg)
-		{	/* @>xxxx(Rx) */
+		if (reg) { /* @>xxxx(Rx) */
 			CYCLES(1, 8, 3);
-			return(readword(reg + I.WP) + imm);
-		}
-		else
-		{	/* @>xxxx */
+			return readword(reg + I.WP) + imm;
+		} else { /* @>xxxx */
 			CYCLES(3, 8, 1);
-			return(imm);
+			return imm;
 		}
-	}
-	else
-	{	/* *Rx+ */
+	} else { /* *Rx+ */
 		register UINT16 response;
 
-		reg += I.WP;    /* reg now contains effective address */
+		reg += I.WP; /* reg now contains effective address */
 
 		CYCLES(1, 8, 3);
 
 		response = readword(reg);
-		writeword(reg, response+2); /* we increment register content */
-		return(response);
+		writeword(reg, response + 2); /* we increment register content */
+		return response;
 	}
 }
 
@@ -2648,59 +2435,50 @@ static UINT16 decipheraddrbyte(UINT16 opcode)
 
 	if (ts == 0)
 		/* Rx */
-		return(reg + I.WP);
-	else if (ts == 0x10)
-	{	/* *Rx */
+		return reg + I.WP;
+	else if (ts == 0x10) { /* *Rx */
 		CYCLES(0, 4, 1);
-		return(readword(reg + I.WP));
-	}
-	else if (ts == 0x20)
-	{
+		return readword(reg + I.WP);
+	} else if (ts == 0x20) {
 		register UINT16 imm;
 
 		imm = fetch();
 
-		if (reg)
-		{	/* @>xxxx(Rx) */
+		if (reg) { /* @>xxxx(Rx) */
 			CYCLES(1, 8, 3);
-			return(readword(reg + I.WP) + imm);
-		}
-		else
-		{	/* @>xxxx */
+			return readword(reg + I.WP) + imm;
+		} else { /* @>xxxx */
 			CYCLES(3, 8, 1);
-			return(imm);
+			return imm;
 		}
-	}
-	else
-	{	/* *Rx+ */
+	} else { /* *Rx+ */
 		register UINT16 response;
 
-		reg += I.WP;    /* reg now contains effective address */
+		reg += I.WP; /* reg now contains effective address */
 
 		CYCLES(1, 6, 3);
 
 		response = readword(reg);
-		writeword(reg, response+1); /* we increment register content */
-		return(response);
+		writeword(reg, response + 1); /* we increment register content */
+		return response;
 	}
 }
 
-
 #if (TMS99XX_MODEL == TI990_10_ID)
-	/* TI990/10 generates an error interrupt */
-	/* timings are unknown */
-	#define HANDLE_ILLEGAL													\
-	{																		\
-		I.error_interrupt_register |= EIR_ILLOP;							\
-		if (I.error_interrupt_callback)										\
-			(*I.error_interrupt_callback)(1);								\
+/* TI990/10 generates an error interrupt */
+/* timings are unknown */
+#define HANDLE_ILLEGAL                                                                                                  \
+	{                                                                                                                                               \
+		I.error_interrupt_register |= EIR_ILLOP;                                                        \
+		if (I.error_interrupt_callback)                                                                         \
+		(*I.error_interrupt_callback)(1);                                                               \
 	}
 #elif TMS99XX_MODEL <= TMS9989_ID
-	/* TMS9900/TMS9980 merely ignore the instruction */
-	#define HANDLE_ILLEGAL TMS99XX_ICOUNT -= 6
+/* TMS9900/TMS9980 merely ignore the instruction */
+#define HANDLE_ILLEGAL TMS99XX_ICOUNT -= 6
 #elif TMS99XX_MODEL == TMS9995_ID
-	/* TMS9995 generates a MID interrupt */
-	#define HANDLE_ILLEGAL \
+/* TMS9995 generates a MID interrupt */
+#define HANDLE_ILLEGAL \
 	{ \
 		I.MID_flag = 1; \
 		contextswitchX(0x0008); \
@@ -2713,19 +2491,19 @@ static UINT16 decipheraddrbyte(UINT16 opcode)
 #endif
 
 #if HAS_PRIVILEGE
-	#if (TMS99XX_MODEL == TI990_10_ID)
-		/* TI990/10 generates an error interrupt */
-		/* timings are unknown */
-		#define HANDLE_PRIVILEGE_VIOLATION									\
-		{																	\
-			I.error_interrupt_register |= EIR_PRIVOP;						\
-			if (I.error_interrupt_callback)									\
-				(*I.error_interrupt_callback)(1);							\
-		}
-	#else
-		#define HANDLE_PRIVILEGE_VIOLATION
-		#warning "don't know"
-	#endif
+#if (TMS99XX_MODEL == TI990_10_ID)
+/* TI990/10 generates an error interrupt */
+/* timings are unknown */
+#define HANDLE_PRIVILEGE_VIOLATION                                                                      \
+	{                                                                                                                                       \
+		I.error_interrupt_register |= EIR_PRIVOP;                                               \
+		if (I.error_interrupt_callback)                                                                 \
+		(*I.error_interrupt_callback)(1);                                                       \
+	}
+#else
+#define HANDLE_PRIVILEGE_VIOLATION
+#warning "don't know"
+#endif
 #endif
 
 /**
@@ -2736,9 +2514,6 @@ static void illegal(UINT16 opcode)
 {
 	HANDLE_ILLEGAL;
 }
-
-
-
 
 #if HAS_9995_OPCODES
 /**
@@ -2756,35 +2531,32 @@ static void h0040(UINT16 opcode)
 	addr = opcode & 0xF;
 	addr = ((addr + addr) + I.WP) & ~1;
 
-	switch ((opcode & 0xF0) >> 4)
-	{
-	case 8:   /* LST */
-		/* LST --- Load STatus register */
-		/* ST = *Reg */
-		#if HAS_PRIVILEGE
-			if (I.STATUS & ST_PR)
-				I.STATUS = (I.STATUS & 0x01DF) | (readword(addr) & 0xFE20);
-			else
-				I.STATUS = readword(addr);
-		#else
+	switch ((opcode & 0xF0) >> 4) {
+	case 8 : /* LST */
+		 /* LST --- Load STatus register */
+		 /* ST = *Reg */
+#if HAS_PRIVILEGE
+		if (I.STATUS & ST_PR)
+			I.STATUS = (I.STATUS & 0x01DF) | (readword(addr) & 0xFE20);
+		else
+			I.STATUS = readword(addr);
+#else
 		I.STATUS = readword(addr);
-		#endif
-		getstat();  /* set last_parity */
+#endif
+		getstat(); /* set last_parity */
 		break;
 
-	case 9:   /* LWP */
+	case 9 : /* LWP */
 		/* LWP --- Load Workspace Pointer */
 		/* WP = *Reg */
 		I.WP = readword(addr) & ~1;
 		break;
 
-
-	default:
+	default :
 		HANDLE_ILLEGAL;
 		break;
 	}
 }
-
 
 /**
  *    Additionnal single-operand instructions,                    >0100->01FF
@@ -2804,70 +2576,64 @@ static void h0100(UINT16 opcode)
 
 	src = decipheraddr(opcode) & ~1;
 
-  switch ((opcode & 0xC0) >> 6)
-  {
+	switch ((opcode & 0xC0) >> 6) {
 #if HAS_BIND_OPCODE
-	case 1:   /* BIND */
+	case 1 : /* BIND */
 		/* BIND -- Branch INDirect */
 		I.PC = readwordX(src, src_map) & ~1;
-		CYCLES(Mooof!, Mooof!, 4 /*don't know*/);
+		CYCLES(Mooof !, Mooof !, 4 /*don't know*/);
 		break;
 #endif
 
-  case 2:   /* DIVS */
-		/* DIVS -- DIVide Signed */
-		/* R0 = (R0:R1)/S   R1 = (R0:R1)%S */
-		{
-			INT16 d = readwordX(src, src_map);
-			INT32 divq = (READREG(R0) << 16) | READREG(R1);
-			INT32 q = divq/d;
+	case 2 : /* DIVS */
+		 /* DIVS -- DIVide Signed */
+		 /* R0 = (R0:R1)/S   R1 = (R0:R1)%S */
+	{
+		INT16 d = readwordX(src, src_map);
+		INT32 divq = (READREG(R0) << 16) | READREG(R1);
+		INT32 q = divq / d;
 
-			if ((q < -32768L) || (q > 32767L))
-			{
-				I.STATUS |= ST_OV;
-				CYCLES(Mooof!, Mooof!, 10);
-			}
-			else
-			{
-				I.STATUS &= ~ST_OV;
-				setst_lae(q);
-				WRITEREG(R0, q);
-				WRITEREG(R1, divq%d);
-				/* tms9995 : 33 is the worst case */
-				CYCLES(Mooof!, Mooof!, 33);
-			}
+		if ((q < -32768L) || (q > 32767L)) {
+			I.STATUS |= ST_OV;
+			CYCLES(Mooof !, Mooof !, 10);
+		} else {
+			I.STATUS &= ~ST_OV;
+			setst_lae(q);
+			WRITEREG(R0, q);
+			WRITEREG(R1, divq % d);
+			/* tms9995 : 33 is the worst case */
+			CYCLES(Mooof !, Mooof !, 33);
 		}
+	}
+	break;
+
+	case 3 : /* MPYS */
+		 /* MPYS -- MultiPlY Signed */
+		 /* Results:  R0:R1 = R0*S */
+	{
+		INT32 prod = ((INT32)(INT16)readwordX(src, src_map));
+		prod = prod * ((INT32)(INT16)READREG(R0));
+
+		I.STATUS &= ~(ST_LGT | ST_AGT | ST_EQ);
+		if (prod > 0)
+			I.STATUS |= (ST_LGT | ST_AGT);
+		else if (prod < 0)
+			I.STATUS |= ST_LGT;
+		else
+			I.STATUS |= ST_EQ;
+
+		WRITEREG(R0, prod >> 16);
+		WRITEREG(R1, prod);
+	}
+		CYCLES(Mooof !, Mooof !, 25);
 		break;
 
-  case 3:   /* MPYS */
-		/* MPYS -- MultiPlY Signed */
-		/* Results:  R0:R1 = R0*S */
-		{
-			INT32 prod = ((INT32) (INT16) readwordX(src, src_map));
-			prod = prod*((INT32) (INT16) READREG(R0));
-
-			I.STATUS &= ~ (ST_LGT | ST_AGT | ST_EQ);
-			if (prod > 0)
-				I.STATUS |= (ST_LGT | ST_AGT);
-			else if (prod < 0)
-				I.STATUS |= ST_LGT;
-			else
-				I.STATUS |= ST_EQ;
-
-			WRITEREG(R0, prod >> 16);
-			WRITEREG(R1, prod);
-		}
-		CYCLES(Mooof!, Mooof!, 25);
-		break;
-
-
-	default:
+	default :
 		HANDLE_ILLEGAL;
 		break;
-  }
+	}
 }
 #endif
-
 
 /**
  *    Immediate, Control instructions,                            >0200->03FF
@@ -2881,58 +2647,53 @@ static void h0100(UINT16 opcode)
 static void h0200(UINT16 opcode)
 {
 	register UINT16 addr;
-	register UINT16 value;	/* used for anything */
+	register UINT16 value; /* used for anything */
 
 	addr = opcode & 0xF;
 	addr = ((addr + addr) + I.WP) & ~1;
 
-	#if HAS_MAPPING
-	if ((opcode >= 0x0320) && (opcode < 0x0340))
-	{	/* LMF */
-		/* LMF --- Load memory Map File */
-			/*
+#if HAS_MAPPING
+	if ((opcode >= 0x0320) && (opcode < 0x0340)) { /* LMF */
+		                                       /* LMF --- Load memory Map File */
+		/*
 			 * Used by the memory mapper on ti990/10 with mapping option, ti990/12, and the TIM99610
 			 * mapper chip to be associated with tms99000.
 			 * Syntax: "LMF Rn,m" loads map file m (0 or 1) with six words of memory, starting at address
 			 * specified in workspace register Rn (0 thru 15).
 			 */
-			#if HAS_PRIVILEGE
-				if (I.STATUS & ST_PR)
-				{
-					HANDLE_PRIVILEGE_VIOLATION
-					return;
-				}
-			#endif
+#if HAS_PRIVILEGE
+		if (I.STATUS & ST_PR) {
+			HANDLE_PRIVILEGE_VIOLATION
+			return;
+		}
+#endif
 
-			/* read address pointer */
-			addr = readword(addr);
+		/* read address pointer */
+		addr = readword(addr);
 
-			load_map_file(addr, I.cur_map, (opcode & 0x10) ? 1 : 0);
+		load_map_file(addr, I.cur_map, (opcode & 0x10) ? 1 : 0);
 
-			CYCLES(3, Mooof!, Mooof!);
+		CYCLES(3, Mooof !, Mooof !);
 		return;
 	}
 #endif
 
-	#if BETTER_0200_DECODING
-		/* better instruction decoding on ti990/10 */
-		if (opcode & 0x10)
-		{
-			HANDLE_ILLEGAL;
-			return;
-		}
-	#elif COMPLETE_0200_DECODING
-		/* full instruction decoding on tms9995 */
-	if (((opcode < 0x2E0) && (opcode & 0x10)) || ((opcode >= 0x2E0) && (opcode & 0x1F)))
-	{
+#if BETTER_0200_DECODING
+	/* better instruction decoding on ti990/10 */
+	if (opcode & 0x10) {
+		HANDLE_ILLEGAL;
+		return;
+	}
+#elif COMPLETE_0200_DECODING
+	/* full instruction decoding on tms9995 */
+	if (((opcode < 0x2E0) && (opcode & 0x10)) || ((opcode >= 0x2E0) && (opcode & 0x1F))) {
 		HANDLE_ILLEGAL;
 		return;
 	}
 #endif
 
-	switch ((opcode & 0x1e0) >> 5)
-	{
-	case 0:   /* LI */
+	switch ((opcode & 0x1e0) >> 5) {
+	case 0 : /* LI */
 		/* LI ---- Load Immediate */
 		/* *Reg = *PC+ */
 		value = fetch();
@@ -2941,7 +2702,7 @@ static void h0200(UINT16 opcode)
 		CYCLES(3, 12, 3);
 		break;
 
-	case 1:   /* AI */
+	case 1 : /* AI */
 		/* AI ---- Add Immediate */
 		/* *Reg += *PC+ */
 		value = fetch();
@@ -2950,7 +2711,7 @@ static void h0200(UINT16 opcode)
 		CYCLES(4, 14, 4);
 		break;
 
-	case 2:   /* ANDI */
+	case 2 : /* ANDI */
 		/* ANDI -- AND Immediate */
 		/* *Reg &= *PC+ */
 		value = fetch();
@@ -2960,7 +2721,7 @@ static void h0200(UINT16 opcode)
 		CYCLES(4, 14, 4);
 		break;
 
-	case 3:   /* ORI */
+	case 3 : /* ORI */
 		/* ORI --- OR Immediate */
 		/* *Reg |= *PC+ */
 		value = fetch();
@@ -2970,7 +2731,7 @@ static void h0200(UINT16 opcode)
 		CYCLES(4, 14, 4);
 		break;
 
-	case 4:   /* CI */
+	case 4 : /* CI */
 		/* CI ---- Compare Immediate */
 		/* status = (*Reg-*PC+) */
 		value = fetch();
@@ -2978,14 +2739,14 @@ static void h0200(UINT16 opcode)
 		CYCLES(6, 14, 4);
 		break;
 
-	case 5:   /* STWP */
+	case 5 : /* STWP */
 		/* STWP -- STore Workspace Pointer */
 		/* *Reg = WP */
 		writeword(addr, I.WP);
 		CYCLES(2, 8, 3);
 		break;
 
-	case 6:   /* STST */
+	case 6 : /* STST */
 		/* STST -- STore STatus register */
 		/* *Reg = ST */
 		setstat();
@@ -2993,58 +2754,56 @@ static void h0200(UINT16 opcode)
 		CYCLES(2, 8, 3);
 		break;
 
-	case 7:   /* LWPI */
+	case 7 : /* LWPI */
 		/* LWPI -- Load Workspace Pointer Immediate */
 		/* WP = *PC+ */
 		I.WP = fetch() & ~1;
 		CYCLES(3, 10, 4);
 		break;
 
-	case 8:   /* LIMI */
-		/* LIMI -- Load Interrupt Mask Immediate */
-		/* ST&15 |= (*PC+)&15 */
-		#if HAS_PRIVILEGE
-			if (I.STATUS & ST_PR)
-			{
-				HANDLE_PRIVILEGE_VIOLATION
-				break;
-			}
+	case 8 : /* LIMI */
+		 /* LIMI -- Load Interrupt Mask Immediate */
+		 /* ST&15 |= (*PC+)&15 */
+#if HAS_PRIVILEGE
+		if (I.STATUS & ST_PR) {
+			HANDLE_PRIVILEGE_VIOLATION
+			break;
+		}
 #endif
 
 		value = fetch();
 		I.STATUS = (I.STATUS & ~ST_IM) | (value & ST_IM);
-		field_interrupt();  /*IM has been modified.*/
+		field_interrupt(); /*IM has been modified.*/
 		CYCLES(3, 16, 5);
 		break;
 
-	case 9:   /* LMF is implemented elsewhere - when it is implemented */
+	case 9 : /* LMF is implemented elsewhere - when it is implemented */
 		HANDLE_ILLEGAL;
 		break;
 
-	case 10:  /* IDLE */
-		/* IDLE -- IDLE until a reset, interrupt, load */
-		/*
-		 * The TMS99000 locks until an interrupt happen (like with 68k STOP instruction),
-		 * and continuously performs a special CRU write (code 2).
-		 */
-		#if HAS_PRIVILEGE
-			if (I.STATUS & ST_PR)
-			{
-				HANDLE_PRIVILEGE_VIOLATION
-				break;
-			}
-		#endif
+	case 10 : /* IDLE */
+		  /* IDLE -- IDLE until a reset, interrupt, load */
+		  /*
+		   * The TMS99000 locks until an interrupt happen (like with 68k STOP instruction),
+		   * and continuously performs a special CRU write (code 2).
+		   */
+#if HAS_PRIVILEGE
+		if (I.STATUS & ST_PR) {
+			HANDLE_PRIVILEGE_VIOLATION
+			break;
+		}
+#endif
 		I.IDLE = 1;
-		#if EXTERNAL_INSTRUCTION_DECODING
+#if EXTERNAL_INSTRUCTION_DECODING
 		external_instruction_notify(2);
-		#endif
+#endif
 		if (I.idle_callback)
 			(*I.idle_callback)(1);
 		CYCLES(4, 12, 7);
 		/* we take care of further external_instruction_notify(2); in execute() */
 		break;
 
-	case 12:  /* RTWP */
+	case 12 : /* RTWP */
 		/* RTWP -- Return with Workspace Pointer */
 		/* WP = R13, PC = R14, ST = R15 */
 		addr = (I.WP + R13) & ~1;
@@ -3052,160 +2811,154 @@ static void h0200(UINT16 opcode)
 		addr += 2;
 		I.PC = readword(addr) & ~1;
 		addr += 2;
-		#if HAS_PRIVILEGE
-			if (I.STATUS & ST_PR)
-				I.STATUS = (I.STATUS & 0x01DF) | (readword(addr) & 0xFE20);
-			else
-				I.STATUS = readword(addr);
-		#else
+#if HAS_PRIVILEGE
+		if (I.STATUS & ST_PR)
+			I.STATUS = (I.STATUS & 0x01DF) | (readword(addr) & 0xFE20);
+		else
 			I.STATUS = readword(addr);
-		#endif
-		getstat();  /* set last_parity */
+#else
+		I.STATUS = readword(addr);
+#endif
+		getstat(); /* set last_parity */
 
-		field_interrupt();  /*IM has been modified.*/
+		field_interrupt(); /*IM has been modified.*/
 		CYCLES(3, 14, 6);
 		break;
 
 #if (TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID)
 
-	case 11:  /* RSET */
-	case 13:  /* CKON */
-	case 14:  /* CKOF */
-	case 15:  /* LREX */
-		HANDLE_ILLEGAL;	/* These instruction "have been deleted" on the TMS9940 */
+	case 11 :               /* RSET */
+	case 13 :               /* CKON */
+	case 14 :               /* CKOF */
+	case 15 :               /* LREX */
+		HANDLE_ILLEGAL; /* These instruction "have been deleted" on the TMS9940 */
 		break;
 
 #else
 
-	case 11:  /* RSET */
-		/* RSET -- ReSET */
-		/* Reset the Interrupt Mask, and perform a special CRU write (code 3). */
-		/* The CRU write is supposed to reset external devices. */
-		#if HAS_PRIVILEGE
-			if (I.STATUS & ST_PR)
-			{
-				HANDLE_PRIVILEGE_VIOLATION
-				break;
-			}
-		#endif
+	case 11 : /* RSET */
+		  /* RSET -- ReSET */
+		  /* Reset the Interrupt Mask, and perform a special CRU write (code 3). */
+		  /* The CRU write is supposed to reset external devices. */
+#if HAS_PRIVILEGE
+		if (I.STATUS & ST_PR) {
+			HANDLE_PRIVILEGE_VIOLATION
+			break;
+		}
+#endif
 
 		I.STATUS &= 0xFFF0; /*clear IM.*/
 		field_interrupt();  /*IM has been modified.*/
 
-		#if (TMS99XX_MODEL == TI990_10_ID)
-			I.error_interrupt_register = 0;
-			I.mapping_on = 0;
+#if (TMS99XX_MODEL == TI990_10_ID)
+		I.error_interrupt_register = 0;
+		I.mapping_on = 0;
 
-			I.reset_maperr = 0;
-			I.mapper_cru_read_register = 0;
-			I.latch_control[0] = I.latch_control[1] = I.latch_control[2] = 0;
+		I.reset_maperr = 0;
+		I.mapper_cru_read_register = 0;
+		I.latch_control[0] = I.latch_control[1] = I.latch_control[2] = 0;
 
-			I.diaglat = 0;
-		#endif
+		I.diaglat = 0;
+#endif
 
-		#if EXTERNAL_INSTRUCTION_DECODING
+#if EXTERNAL_INSTRUCTION_DECODING
 		external_instruction_notify(3);
-		#endif
+#endif
 
-		#if EXTERNAL_INSTRUCTION_CALLBACK
-			if (I.rset_callback)
-				(*I.rset_callback)();
-		#endif
+#if EXTERNAL_INSTRUCTION_CALLBACK
+		if (I.rset_callback)
+			(*I.rset_callback)();
+#endif
 
 		CYCLES(5, 12, 7);
 		break;
 
 #if EXTERNAL_INSTRUCTION_DECODING
 
-	case 13:  /* CKON */
-	case 14:  /* CKOF */
-	case 15:  /* LREX */
-		/* CKON -- ClocK ON */
-		/* Perform a special CRU write (code 5). */
-		/* An external circuitery could, for instance, enable the line clock interrupt (100Hz or 120Hz, depending on the electrical alimentation frequency). */
-		/* CKOF -- ClocK OFf */
-		/* Perform a special CRU write (code 6). */
-		/* An external circuitery could, for instance, disable the line clock interrupt. */
-		/* LREX -- Load or REstart eXecution */
-		/* Perform a special CRU write (code 7). */
-		/*
-		 * An external circuitery could, for instance, activate the LOAD* line,
-		 * causing a non-maskable LOAD interrupt (vector -1).
-		 */
-		#if HAS_PRIVILEGE
-			if (I.STATUS & ST_PR)
-			{
-				HANDLE_PRIVILEGE_VIOLATION
-				break;
-			}
-		#endif
+	case 13 : /* CKON */
+	case 14 : /* CKOF */
+	case 15 : /* LREX */
+		  /* CKON -- ClocK ON */
+		  /* Perform a special CRU write (code 5). */
+		  /* An external circuitery could, for instance, enable the line clock interrupt (100Hz or 120Hz, depending on the electrical alimentation frequency). */
+		  /* CKOF -- ClocK OFf */
+		  /* Perform a special CRU write (code 6). */
+		  /* An external circuitery could, for instance, disable the line clock interrupt. */
+		  /* LREX -- Load or REstart eXecution */
+		  /* Perform a special CRU write (code 7). */
+		  /*
+		   * An external circuitery could, for instance, activate the LOAD* line,
+		   * causing a non-maskable LOAD interrupt (vector -1).
+		   */
+#if HAS_PRIVILEGE
+		if (I.STATUS & ST_PR) {
+			HANDLE_PRIVILEGE_VIOLATION
+			break;
+		}
+#endif
 
 		external_instruction_notify((opcode & 0x00e0) >> 5);
 
-		#if EXTERNAL_INSTRUCTION_CALLBACK
-			#warning "todo..."
-		#endif
+#if EXTERNAL_INSTRUCTION_CALLBACK
+#warning "todo..."
+#endif
 
-		CYCLES(Mooof!, 12, 7);
+		CYCLES(Mooof !, 12, 7);
 		break;
 
 #elif EXTERNAL_INSTRUCTION_CALLBACK
 
-	case 13:  /* CKON */
-	case 14:  /* CKOF */
-		/* CKON -- ClocK ON */
-		/* Enable the line clock interrupt (100Hz or 120Hz, depending on the electrical alimentation frequency). */
-		/* CKOF -- ClocK OFf */
-		/* Disable the line clock interrupt. */
-		/*
-		 * We use a callback because the line clock is implemented in machine
-		 * code, not in the CPU core.
-		 */
-		#if HAS_PRIVILEGE
-			if (I.STATUS & ST_PR)
-			{
-				HANDLE_PRIVILEGE_VIOLATION
-				break;
-			}
-		#endif
+	case 13 : /* CKON */
+	case 14 : /* CKOF */
+		  /* CKON -- ClocK ON */
+		  /* Enable the line clock interrupt (100Hz or 120Hz, depending on the electrical alimentation frequency). */
+		  /* CKOF -- ClocK OFf */
+		  /* Disable the line clock interrupt. */
+		  /*
+		   * We use a callback because the line clock is implemented in machine
+		   * code, not in the CPU core.
+		   */
+#if HAS_PRIVILEGE
+		if (I.STATUS & ST_PR) {
+			HANDLE_PRIVILEGE_VIOLATION
+			break;
+		}
+#endif
 
 		if (I.ckon_ckof_callback)
 			(*I.ckon_ckof_callback)((opcode & 0x0020) ? 1 : 0);
 
-
-		CYCLES(5, Mooof!, Mooof!);
+		CYCLES(5, Mooof !, Mooof !);
 		break;
 
-	case 15:  /* LREX */
-		/* LREX -- Load or REstart eXecution */
-		/*
-		 * Trigger a LOAD interrupt (vector -1).  (We use a callback, and I
-		 * have forgotten the reason why.)
-		 */
-		#if HAS_PRIVILEGE
-			if (I.STATUS & ST_PR)
-			{
-				HANDLE_PRIVILEGE_VIOLATION
-				break;
-			}
-		#endif
+	case 15 : /* LREX */
+		  /* LREX -- Load or REstart eXecution */
+		  /*
+		   * Trigger a LOAD interrupt (vector -1).  (We use a callback, and I
+		   * have forgotten the reason why.)
+		   */
+#if HAS_PRIVILEGE
+		if (I.STATUS & ST_PR) {
+			HANDLE_PRIVILEGE_VIOLATION
+			break;
+		}
+#endif
 
 		if (I.lrex_callback)
 			(*I.lrex_callback)();
 
-		CYCLES(6, Mooof!, Mooof!);
+		CYCLES(6, Mooof !, Mooof !);
 		break;
 
 #else
 
-	#warning "Should not happen..."
+#warning "Should not happen..."
 
 #endif
 
 #endif
 	}
 }
-
 
 /**
  *    Single-operand instructions,                                >0400->07FF
@@ -3219,14 +2972,13 @@ static void h0200(UINT16 opcode)
 static void h0400(UINT16 opcode)
 {
 	register UINT16 addr = decipheraddr(opcode) & ~1;
-	register UINT16 value;  /* used for anything */
+	register UINT16 value; /* used for anything */
 #if HAS_MAPPING
 	int src_map = (opcode & 0x0030) ? I.cur_src_map : I.cur_map;
 #endif
 
-	switch ((opcode & 0x3C0) >> 6)
-	{
-	case 0:   /* BLWP */
+	switch ((opcode & 0x3C0) >> 6) {
+	case 0 : /* BLWP */
 		/* BLWP -- Branch and Link with Workspace Pointer */
 		/* Result: WP = *S+, PC = *S */
 		/* New R13=old WP, New R14=Old PC, New R15=Old ST */
@@ -3234,16 +2986,16 @@ static void h0400(UINT16 opcode)
 		CYCLES(3, 26, 11);
 		I.disable_interrupt_recognition = 1;
 		break;
-	case 1:   /* B */
-		/* B ----- Branch */
-		/* PC = S */
+	case 1 : /* B */
+		 /* B ----- Branch */
+		 /* PC = S */
 #if ((TMS99XX_MODEL == TMS9900_ID) || (TMS99XX_MODEL == TMS9980_ID))
-		(void) readwordX(addr, src_map);
+		(void)readwordX(addr, src_map);
 #endif
 		I.PC = addr;
 		CYCLES(2, 8, 3);
 		break;
-	case 2:   /* X */
+	case 2 : /* X */
 		/* X ----- eXecute */
 		/* Executes instruction *S */
 		execute(readwordX(addr, src_map));
@@ -3253,27 +3005,27 @@ static void h0400(UINT16 opcode)
 		 */
 		CYCLES(1, 6, 2);
 		break;
-	case 3:   /* CLR */
-		/* CLR --- CLeaR */
-		/* *S = 0 */
+	case 3 : /* CLR */
+		 /* CLR --- CLeaR */
+		 /* *S = 0 */
 #if ((TMS99XX_MODEL == TMS9900_ID) || (TMS99XX_MODEL == TMS9980_ID))
-		(void) readwordX(addr, src_map);
+		(void)readwordX(addr, src_map);
 #endif
 		writewordX(addr, 0, src_map);
 		CYCLES(2, 10, 3);
 		break;
-	case 4:   /* NEG */
+	case 4 : /* NEG */
 		/* NEG --- NEGate */
 		/* *S = -*S */
-		value = - (INT16) readwordX(addr, src_map);
+		value = -(INT16)readwordX(addr, src_map);
 		if (value)
-			I.STATUS &= ~ ST_C;
+			I.STATUS &= ~ST_C;
 		else
 			I.STATUS |= ST_C;
 
-		#if (TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID)
+#if (TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID)
 		if (value & 0x0FFF)
-			I.STATUS &= ~ ST_DC;
+			I.STATUS &= ~ST_DC;
 		else
 			I.STATUS |= ST_DC;
 #endif
@@ -3282,53 +3034,53 @@ static void h0400(UINT16 opcode)
 		writewordX(addr, value, src_map);
 		CYCLES(3, 12, 3);
 		break;
-	case 5:   /* INV */
+	case 5 : /* INV */
 		/* INV --- INVert */
 		/* *S = ~*S */
-		value = ~ readwordX(addr, src_map);
+		value = ~readwordX(addr, src_map);
 		writewordX(addr, value, src_map);
 		setst_lae(value);
 		CYCLES(2, 10, 3);
 		break;
-	case 6:   /* INC */
+	case 6 : /* INC */
 		/* INC --- INCrement */
 		/* (*S)++ */
 		value = setst_add_laeco(readwordX(addr, src_map), 1);
 		writewordX(addr, value, src_map);
 		CYCLES(2, 10, 3);
 		break;
-	case 7:   /* INCT */
+	case 7 : /* INCT */
 		/* INCT -- INCrement by Two */
 		/* (*S) +=2 */
 		value = setst_add_laeco(readwordX(addr, src_map), 2);
 		writewordX(addr, value, src_map);
 		CYCLES(2, 10, 3);
 		break;
-	case 8:   /* DEC */
+	case 8 : /* DEC */
 		/* DEC --- DECrement */
 		/* (*S)-- */
 		value = setst_sub_laeco(readwordX(addr, src_map), 1);
 		writewordX(addr, value, src_map);
 		CYCLES(2, 10, 3);
 		break;
-	case 9:   /* DECT */
+	case 9 : /* DECT */
 		/* DECT -- DECrement by Two */
 		/* (*S) -= 2 */
 		value = setst_sub_laeco(readwordX(addr, src_map), 2);
 		writewordX(addr, value, src_map);
 		CYCLES(2, 10, 3);
 		break;
-	case 10:  /* BL */
-		/* BL ---- Branch and Link */
-		/* IP=S, R11=old IP */
+	case 10 : /* BL */
+		  /* BL ---- Branch and Link */
+		  /* IP=S, R11=old IP */
 #if ((TMS99XX_MODEL == TMS9900_ID) || (TMS99XX_MODEL == TMS9980_ID))
-		(void) readwordX(addr, src_map);
+		(void)readwordX(addr, src_map);
 #endif
 		WRITEREG(R11, I.PC);
 		I.PC = addr;
 		CYCLES(3, 12, 5);
 		break;
-	case 11:  /* SWPB */
+	case 11 : /* SWPB */
 		/* SWPB -- SWaP Bytes */
 		/* *S = swab(*S) */
 		value = readwordX(addr, src_map);
@@ -3336,50 +3088,48 @@ static void h0400(UINT16 opcode)
 		writewordX(addr, value, src_map);
 		CYCLES(2, 10, 13);
 		break;
-	case 12:  /* SETO */
-		/* SETO -- SET to Ones */
-		/* *S = #$FFFF */
+	case 12 : /* SETO */
+		  /* SETO -- SET to Ones */
+		  /* *S = #$FFFF */
 #if ((TMS99XX_MODEL == TMS9900_ID) || (TMS99XX_MODEL == TMS9980_ID))
-		(void) readwordX(addr, src_map);
+		(void)readwordX(addr, src_map);
 #endif
 		writewordX(addr, 0xFFFF, src_map);
 		CYCLES(2, 10, 3);
 		break;
-	case 13:  /* ABS */
-		/* ABS --- ABSolute value */
-		/* *S = |*S| */
-		/* clearing ST_C seems to be necessary, although ABS will never set it. */
+	case 13 : /* ABS */
+		  /* ABS --- ABSolute value */
+		  /* *S = |*S| */
+		  /* clearing ST_C seems to be necessary, although ABS will never set it. */
 #if (TMS99XX_MODEL <= TMS9985_ID)
 
 		/* ti990/10 and tms9900/tms9980 only write the result if it has changed */
-		I.STATUS &= ~ (ST_LGT | ST_AGT | ST_EQ | ST_C | ST_OV);
+		I.STATUS &= ~(ST_LGT | ST_AGT | ST_EQ | ST_C | ST_OV);
 
-		#if (TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID)
+#if (TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID)
 		/* I guess ST_DC is cleared here, too */
-		I.STATUS &= ~ ST_DC;
+		I.STATUS &= ~ST_DC;
 #endif
 
 		value = readwordX(addr, src_map);
 
-		CYCLES(5, 12, Mooof!);
+		CYCLES(5, 12, Mooof !);
 
-		if (((INT16) value) > 0)
+		if (((INT16)value) > 0)
 			I.STATUS |= ST_LGT | ST_AGT;
-		else if (((INT16) value) < 0)
-		{
+		else if (((INT16)value) < 0) {
 			I.STATUS |= ST_LGT;
 			if (value == 0x8000)
 				I.STATUS |= ST_OV;
 
-			#if (TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID)
-			if (! (value & 0x0FFF))
+#if (TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID)
+			if (!(value & 0x0FFF))
 				I.STATUS |= ST_DC;
 #endif
 
-			writewordX(addr, - ((INT16) value), src_map);
-			CYCLES(0, 2, Mooof!);
-		}
-		else
+			writewordX(addr, -((INT16)value), src_map);
+			CYCLES(0, 2, Mooof !);
+		} else
 			I.STATUS |= ST_EQ;
 
 		break;
@@ -3387,20 +3137,18 @@ static void h0400(UINT16 opcode)
 #else
 
 		/* tms9995 always write the result */
-		I.STATUS &= ~ (ST_LGT | ST_AGT | ST_EQ | ST_C | ST_OV);
+		I.STATUS &= ~(ST_LGT | ST_AGT | ST_EQ | ST_C | ST_OV);
 		value = readwordX(addr, src_map);
 
-		CYCLES(Mooof!, Mooof!, 3);
-		if (((INT16) value) > 0)
+		CYCLES(Mooof !, Mooof !, 3);
+		if (((INT16)value) > 0)
 			I.STATUS |= ST_LGT | ST_AGT;
-		else if (((INT16) value) < 0)
-		{
+		else if (((INT16)value) < 0) {
 			I.STATUS |= ST_LGT;
 			if (value == 0x8000)
 				I.STATUS |= ST_OV;
-			value = - ((INT16) value);
-		}
-		else
+			value = -((INT16)value);
+		} else
 			I.STATUS |= ST_EQ;
 
 		writewordX(addr, value, src_map);
@@ -3408,7 +3156,6 @@ static void h0400(UINT16 opcode)
 		break;
 
 #endif
-
 
 #if HAS_MAPPING
 	/*
@@ -3420,30 +3167,28 @@ static void h0400(UINT16 opcode)
 	 * Note that, if I read the 990/10 schematics correctly, two consecutive LDS or LDD would
 	 * cause some trouble.
 	 */
-	case 14:  /* LDS */
-		/* LDS --- Long Distance Source */
+	case 14 : /* LDS */
+		  /* LDS --- Long Distance Source */
 
-		#if HAS_PRIVILEGE
-			if (I.STATUS & ST_PR)
-			{
-				HANDLE_PRIVILEGE_VIOLATION
-				break;
-			}
-		#endif
+#if HAS_PRIVILEGE
+		if (I.STATUS & ST_PR) {
+			HANDLE_PRIVILEGE_VIOLATION
+			break;
+		}
+#endif
 
 		load_map_file(addr, src_map, 2);
 		lds_flag = 1;
 		I.disable_interrupt_recognition = 1;
 		break;
-	case 15:  /* LDD */
-		/* LDD --- Long Distance Destination */
-		#if HAS_PRIVILEGE
-			if (I.STATUS & ST_PR)
-			{
-				HANDLE_PRIVILEGE_VIOLATION
-				break;
-			}
-		#endif
+	case 15 : /* LDD */
+		  /* LDD --- Long Distance Destination */
+#if HAS_PRIVILEGE
+		if (I.STATUS & ST_PR) {
+			HANDLE_PRIVILEGE_VIOLATION
+			break;
+		}
+#endif
 
 		load_map_file(addr, src_map, 2);
 		ldd_flag = 1;
@@ -3452,7 +3197,7 @@ static void h0400(UINT16 opcode)
 
 #else
 
-	default:
+	default :
 		/* illegal instructions */
 		HANDLE_ILLEGAL;
 		break;
@@ -3460,7 +3205,6 @@ static void h0400(UINT16 opcode)
 #endif
 	}
 }
-
 
 /**
  *  Shift instructions,                                         >0800->0BFF
@@ -3477,12 +3221,11 @@ static void h0800(UINT16 opcode)
 	register UINT16 value;
 
 	addr = (opcode & 0xF);
-	addr = ((addr+addr) + I.WP) & ~1;
+	addr = ((addr + addr) + I.WP) & ~1;
 
 	CYCLES(3, 12, 5);
 
-	if (cnt == 0)
-	{
+	if (cnt == 0) {
 		CYCLES(2, 8, 2);
 
 		cnt = READREG(R0) & 0xF;
@@ -3491,29 +3234,28 @@ static void h0800(UINT16 opcode)
 			cnt = 16;
 	}
 
-	CYCLES(cnt, cnt+cnt, cnt);
+	CYCLES(cnt, cnt + cnt, cnt);
 
-	switch ((opcode & 0x300) >> 8)
-	{
-	case 0:   /* SRA */
+	switch ((opcode & 0x300) >> 8) {
+	case 0 : /* SRA */
 		/* SRA --- Shift Right Arithmetic */
 		/* *W >>= C   (*W is filled on the left with a copy of the sign bit) */
 		value = setst_sra_laec(readword(addr), cnt);
 		writeword(addr, value);
 		break;
-	case 1:   /* SRL */
+	case 1 : /* SRL */
 		/* SRL --- Shift Right Logical */
 		/* *W >>= C   (*W is filled on the left with 0) */
 		value = setst_srl_laec(readword(addr), cnt);
 		writeword(addr, value);
 		break;
-	case 2:   /* SLA */
+	case 2 : /* SLA */
 		/* SLA --- Shift Left Arithmetic */
 		/* *W <<= C */
 		value = setst_sla_laeco(readword(addr), cnt);
 		writeword(addr, value);
 		break;
-	case 3:   /* SRC */
+	case 3 : /* SRC */
 		/* SRC --- Shift Right Circular */
 		/* *W = rightcircularshift(*W, C) */
 		value = setst_src_laec(readword(addr), cnt);
@@ -3521,9 +3263,6 @@ static void h0800(UINT16 opcode)
 		break;
 	}
 }
-
-
-
 
 /**
  *  Jump, CRU bit instructions,                                 >1000->1FFF
@@ -3537,215 +3276,187 @@ static void h0800(UINT16 opcode)
 static void h1000(UINT16 opcode)
 {
 	/* we convert 8 bit signed word offset to a 16 bit effective word offset. */
-	register INT16 offset = ((INT8) opcode);
+	register INT16 offset = ((INT8)opcode);
 
-
-	switch ((opcode & 0xF00) >> 8)
-	{
-	case 0:   /* JMP */
+	switch ((opcode & 0xF00) >> 8) {
+	case 0 : /* JMP */
 		/* JMP --- unconditional JuMP */
 		/* PC += offset */
 		I.PC += (offset + offset);
 		CYCLES(3, 10, 3);
 		break;
-	case 1:   /* JLT */
+	case 1 : /* JLT */
 		/* JLT --- Jump if Less Than (arithmetic) */
 		/* if (A==0 && EQ==0), PC += offset */
-		if (! (I.STATUS & (ST_AGT | ST_EQ)))
-		{
+		if (!(I.STATUS & (ST_AGT | ST_EQ))) {
 			I.PC += (offset + offset);
 			CYCLES(3, 10, 3);
-		}
-		else
+		} else
 			CYCLES(2, 8, 3);
 		break;
-	case 2:   /* JLE */
+	case 2 : /* JLE */
 		/* JLE --- Jump if Lower or Equal (logical) */
 		/* if (L==0 || EQ==1), PC += offset */
-		if ((! (I.STATUS & ST_LGT)) || (I.STATUS & ST_EQ))
-		{
+		if ((!(I.STATUS & ST_LGT)) || (I.STATUS & ST_EQ)) {
 			I.PC += (offset + offset);
 			CYCLES(3, 10, 3);
-		}
-		else
+		} else
 			CYCLES(2, 8, 3);
 		break;
-	case 3:   /* JEQ */
+	case 3 : /* JEQ */
 		/* JEQ --- Jump if EQual */
 		/* if (EQ==1), PC += offset */
-		if (I.STATUS & ST_EQ)
-		{
+		if (I.STATUS & ST_EQ) {
 			I.PC += (offset + offset);
 			CYCLES(3, 10, 3);
-		}
-		else
+		} else
 			CYCLES(2, 8, 3);
 		break;
-	case 4:   /* JHE */
+	case 4 : /* JHE */
 		/* JHE --- Jump if Higher or Equal (logical) */
 		/* if (L==1 || EQ==1), PC += offset */
-		if (I.STATUS & (ST_LGT | ST_EQ))
-		{
+		if (I.STATUS & (ST_LGT | ST_EQ)) {
 			I.PC += (offset + offset);
 			CYCLES(3, 10, 3);
-		}
-		else
+		} else
 			CYCLES(2, 8, 3);
 		break;
-	case 5:   /* JGT */
+	case 5 : /* JGT */
 		/* JGT --- Jump if Greater Than (arithmetic) */
 		/* if (A==1), PC += offset */
-		if (I.STATUS & ST_AGT)
-		{
+		if (I.STATUS & ST_AGT) {
 			I.PC += (offset + offset);
 			CYCLES(3, 10, 3);
-		}
-		else
+		} else
 			CYCLES(2, 8, 3);
 		break;
-	case 6:   /* JNE */
+	case 6 : /* JNE */
 		/* JNE --- Jump if Not Equal */
 		/* if (EQ==0), PC += offset */
-		if (! (I.STATUS & ST_EQ))
-		{
+		if (!(I.STATUS & ST_EQ)) {
 			I.PC += (offset + offset);
 			CYCLES(3, 10, 3);
-		}
-		else
+		} else
 			CYCLES(2, 8, 3);
 		break;
-	case 7:   /* JNC */
+	case 7 : /* JNC */
 		/* JNC --- Jump if No Carry */
 		/* if (C==0), PC += offset */
-		if (! (I.STATUS & ST_C))
-		{
+		if (!(I.STATUS & ST_C)) {
 			I.PC += (offset + offset);
 			CYCLES(3, 10, 3);
-		}
-		else
+		} else
 			CYCLES(2, 8, 3);
 		break;
-	case 8:   /* JOC */
+	case 8 : /* JOC */
 		/* JOC --- Jump On Carry */
 		/* if (C==1), PC += offset */
-		if (I.STATUS & ST_C)
-		{
+		if (I.STATUS & ST_C) {
 			I.PC += (offset + offset);
 			CYCLES(3, 10, 3);
-		}
-		else
+		} else
 			CYCLES(2, 8, 3);
 		break;
-	case 9:   /* JNO */
+	case 9 : /* JNO */
 		/* JNO --- Jump if No Overflow */
 		/* if (OV==0), PC += offset */
-		if (! (I.STATUS & ST_OV))
-		{
+		if (!(I.STATUS & ST_OV)) {
 			I.PC += (offset + offset);
 			CYCLES(3, 10, 3);
-		}
-		else
+		} else
 			CYCLES(2, 8, 3);
 		break;
-	case 10:  /* JL */
+	case 10 : /* JL */
 		/* JL ---- Jump if Lower (logical) */
 		/* if (L==0 && EQ==0), PC += offset */
-		if (! (I.STATUS & (ST_LGT | ST_EQ)))
-		{
+		if (!(I.STATUS & (ST_LGT | ST_EQ))) {
 			I.PC += (offset + offset);
 			CYCLES(3, 10, 3);
-		}
-		else
+		} else
 			CYCLES(2, 8, 3);
 		break;
-	case 11:  /* JH */
+	case 11 : /* JH */
 		/* JH ---- Jump if Higher (logical) */
 		/* if (L==1 && EQ==0), PC += offset */
-		if ((I.STATUS & ST_LGT) && ! (I.STATUS & ST_EQ))
-		{
+		if ((I.STATUS & ST_LGT) && !(I.STATUS & ST_EQ)) {
 			I.PC += (offset + offset);
 			CYCLES(3, 10, 3);
-		}
-		else
+		} else
 			CYCLES(2, 8, 3);
 		break;
-	case 12:  /* JOP */
-		/* JOP --- Jump On (odd) Parity */
-		/* if (P==1), PC += offset */
-		{
-			/* Let's set ST_OP. */
-			int i;
-			UINT8 a;
-				a = lastparity;
-			i = 0;
+	case 12 : /* JOP */
+		  /* JOP --- Jump On (odd) Parity */
+		  /* if (P==1), PC += offset */
+	{
+		/* Let's set ST_OP. */
+		int i;
+		UINT8 a;
+		a = lastparity;
+		i = 0;
 
-			while (a != 0)
-			{
-				if (a & 1)  /* If current bit is set, */
-					i++;      /* increment bit count. */
-				a >>= 1U;   /* Next bit. */
-			}
-
-			/* Set ST_OP bit. */
-
-			/* Jump accordingly. */
-			if (i & 1)  /*(I.STATUS & ST_OP)*/
-			{
-				I.PC += (offset + offset);
-				CYCLES(3, 10, 3);
-			}
-			else
-				CYCLES(2, 8, 3);
+		while (a != 0) {
+			if (a & 1) /* If current bit is set, */
+				i++;  /* increment bit count. */
+			a >>= 1U;     /* Next bit. */
 		}
 
-		break;
-	case 13:  /* SBO */
-		/* SBO --- Set Bit to One */
-		/* CRU Bit = 1 */
-		#if HAS_PRIVILEGE
-			if (writeCRU((READREG(R12) >> 1) + offset, 1, 1) == CRU_PRIVILEGE_VIOLATION)
-				HANDLE_PRIVILEGE_VIOLATION
-		#else
+		/* Set ST_OP bit. */
+
+		/* Jump accordingly. */
+		if (i & 1) { /*(I.STATUS & ST_OP)*/
+			I.PC += (offset + offset);
+			CYCLES(3, 10, 3);
+		} else
+			CYCLES(2, 8, 3);
+	}
+
+	break;
+	case 13 : /* SBO */
+		  /* SBO --- Set Bit to One */
+		  /* CRU Bit = 1 */
+#if HAS_PRIVILEGE
+		if (writeCRU((READREG(R12) >> 1) + offset, 1, 1) == CRU_PRIVILEGE_VIOLATION)
+			HANDLE_PRIVILEGE_VIOLATION
+#else
 		writeCRU((READREG(R12) >> 1) + offset, 1, 1);
-		#endif
+#endif
 
-		CYCLES(4, 12, 8);
+			CYCLES(4, 12, 8);
 		break;
 
-	case 14:  /* SBZ */
-		/* SBZ --- Set Bit to Zero */
-		/* CRU Bit = 0 */
-		#if HAS_PRIVILEGE
-			if (writeCRU((READREG(R12) >> 1) + offset, 1, 0) == CRU_PRIVILEGE_VIOLATION)
-				HANDLE_PRIVILEGE_VIOLATION
-		#else
+	case 14 : /* SBZ */
+		  /* SBZ --- Set Bit to Zero */
+		  /* CRU Bit = 0 */
+#if HAS_PRIVILEGE
+		if (writeCRU((READREG(R12) >> 1) + offset, 1, 0) == CRU_PRIVILEGE_VIOLATION)
+			HANDLE_PRIVILEGE_VIOLATION
+#else
 		writeCRU((READREG(R12) >> 1) + offset, 1, 0);
-		#endif
+#endif
 
-		CYCLES(4, 12, 8);
+			CYCLES(4, 12, 8);
 		break;
 
-	case 15:  /* TB */
-		/* TB ---- Test Bit */
-		/* EQ = (CRU Bit == 1) */
-		#if HAS_PRIVILEGE
-			{
-				int value;
+	case 15 : /* TB */
+		  /* TB ---- Test Bit */
+		  /* EQ = (CRU Bit == 1) */
+#if HAS_PRIVILEGE
+	{
+		int value;
 
-				value = readCRU((READREG(R12)>> 1) + offset, 1);
-				if (value == CRU_PRIVILEGE_VIOLATION)
-					HANDLE_PRIVILEGE_VIOLATION
-				else
-					setst_e(value & 1, 1);
-			}
-		#else
-		setst_e(readCRU((READREG(R12)>> 1) + offset, 1) & 1, 1);
-		#endif
+		value = readCRU((READREG(R12) >> 1) + offset, 1);
+		if (value == CRU_PRIVILEGE_VIOLATION)
+			HANDLE_PRIVILEGE_VIOLATION
+			else
+				setst_e(value & 1, 1);
+	}
+#else
+		setst_e(readCRU((READREG(R12) >> 1) + offset, 1) & 1, 1);
+#endif
 		CYCLES(5, 12, 8);
 		break;
 	}
 }
-
 
 /*
  *    General and One-Register instructions                       >2000->3FFF
@@ -3771,79 +3482,75 @@ static void h2000(UINT16 opcode)
 #endif
 
 	src = decipheraddr(opcode) & ~1;
-	dest = ((dest+dest) + I.WP) & ~1;
+	dest = ((dest + dest) + I.WP) & ~1;
 
-	switch ((opcode & 0x1C00) >> 10)
-	{
-	case 0:   /* COC */
+	switch ((opcode & 0x1C00) >> 10) {
+	case 0 : /* COC */
 		/* COC --- Compare Ones Corresponding */
 		/* status E bit = (S&D == S) */
 		value = readwordX(src, src_map);
 		setst_e(value & readword(dest), value);
 		CYCLES(5, 14, 4);
 		break;
-	case 1:   /* CZC */
+	case 1 : /* CZC */
 		/* CZC --- Compare Zeroes Corresponding */
 		/* status E bit = (S&~D == S) */
 		value = readwordX(src, src_map);
-		setst_e(value & (~ readword(dest)), value);
+		setst_e(value & (~readword(dest)), value);
 		CYCLES(5, 14, 4);
 		break;
-	case 2:   /* XOR */
+	case 2 : /* XOR */
 		/* XOR --- eXclusive OR */
 		/* D ^= S */
 		value = readwordX(src, src_map);
 		value ^= readword(dest);
 		setst_lae(value);
-		writeword(dest,value);
+		writeword(dest, value);
 		CYCLES(3, 14, 4);
 		break;
 	/*case 3:*/   /* XOP is implemented elsewhere */
 	/*case 4:*/   /* LDCR is implemented elsewhere */
 	/*case 5:*/   /* STCR is implemented elsewhere */
-	case 6:   /* MPY */
-		/* MPY --- MultiPlY  (unsigned) */
-		/* Results:  D:D+1 = D*S */
-		/* Note that early TMS9995 reportedly performs an extra dummy read in PC space */
-		{
-			UINT32 prod = ((UINT32) readwordX(src, src_map));
-			prod = prod * ((UINT32) readword(dest));
-			writeword(dest, prod >> 16);
-			writeword((dest+2)&0xffff, prod);
-		}
+	case 6 : /* MPY */
+		 /* MPY --- MultiPlY  (unsigned) */
+		 /* Results:  D:D+1 = D*S */
+		 /* Note that early TMS9995 reportedly performs an extra dummy read in PC space */
+	{
+		UINT32 prod = ((UINT32)readwordX(src, src_map));
+		prod = prod * ((UINT32)readword(dest));
+		writeword(dest, prod >> 16);
+		writeword((dest + 2) & 0xffff, prod);
+	}
 		/* ti990/10 : from 19 to 35, possibly 19 + (number of bits to 1 in one operand) */
 		CYCLES(35, 52, 23);
 		break;
-	case 7:   /* DIV */
-		/* DIV --- DIVide    (unsigned) */
-		/* D = D/S    D+1 = D%S */
-		{
-			UINT16 d = readwordX(src, src_map);
-			UINT16 hi = readword(dest);
-			UINT32 divq = (((UINT32) hi) << 16) | readword((dest+2)&0xffff);
+	case 7 : /* DIV */
+		 /* DIV --- DIVide    (unsigned) */
+		 /* D = D/S    D+1 = D%S */
+	{
+		UINT16 d = readwordX(src, src_map);
+		UINT16 hi = readword(dest);
+		UINT32 divq = (((UINT32)hi) << 16) | readword((dest + 2) & 0xffff);
 
-			if (d <= hi)
-			{
-				I.STATUS |= ST_OV;
-				CYCLES(4, 16, 6);
-			}
-			else
-			{
-				I.STATUS &= ~ST_OV;
-				writeword(dest, divq/d);
-				writeword((dest+2)&0xffff, divq%d);
-				/* tms9900 : from 92 to 124, possibly 92 + 2*(number of bits to 1 (or 0?) in quotient) */
-				/* tms9995 : 28 is the worst case */
-				/* ti990/10 : from 41 to 58, possibly 41 + (number of bits to 1 (or 0?) in quotient) */
-				CYCLES(41, 92, 28);
-			}
+		if (d <= hi) {
+			I.STATUS |= ST_OV;
+			CYCLES(4, 16, 6);
+		} else {
+			I.STATUS &= ~ST_OV;
+			writeword(dest, divq / d);
+			writeword((dest + 2) & 0xffff, divq % d);
+			/* tms9900 : from 92 to 124, possibly 92 + 2*(number of bits to 1 (or 0?) in quotient) */
+			/* tms9995 : 28 is the worst case */
+			/* ti990/10 : from 41 to 58, possibly 41 + (number of bits to 1 (or 0?) in quotient) */
+			CYCLES(41, 92, 28);
 		}
-		break;
+	}
+	break;
 	}
 }
 
 static void xop(UINT16 opcode)
-{	/* XOP */
+{ /* XOP */
 	/* XOP --- eXtended OPeration */
 	/* WP = *(40h+D), PC = *(42h+D) */
 	/* New R13=old WP, New R14=Old IP, New R15=Old ST */
@@ -3853,96 +3560,86 @@ static void xop(UINT16 opcode)
 	register UINT16 immediate = (opcode & 0x3C0) >> 6;
 	register UINT16 operand;
 
-
 #if (TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID)
-		switch (immediate)
+	switch (immediate) {
+	case 0 : /* DCA */
+		 /* DCA --- Decimal Correct Addition */
+		operand = decipheraddrbyte(opcode);
 		{
-		case 0: /* DCA */
-			/* DCA --- Decimal Correct Addition */
-			operand = decipheraddrbyte(opcode);
-			{
 			int value = readbyte(operand);
 			int X = (value >> 4) & 0xf;
 			int Y = value & 0xf;
 
-			if (Y >= 10)
-			{
+			if (Y >= 10) {
 				Y -= 10;
 				I.STATUS |= ST_DC;
 				X++;
-			}
-			else if (I.STATUS & ST_DC)
-			{
+			} else if (I.STATUS & ST_DC) {
 				Y += 6;
 			}
 
-			if (X >= 10)
-			{
+			if (X >= 10) {
 				X -= 10;
 				I.STATUS |= ST_C;
-			}
-			else if (I.STATUS & ST_C)
-			{
+			} else if (I.STATUS & ST_C) {
 				X += 6;
 			}
 
 			writebyte(operand, (X << 4) | Y);
-			}
-			break;
-		case 1:	/* DCS */
-			/* DCS --- Decimal Correct Substraction */
-			operand = decipheraddrbyte(opcode);
-			{
+		}
+		break;
+	case 1 : /* DCS */
+		 /* DCS --- Decimal Correct Substraction */
+		operand = decipheraddrbyte(opcode);
+		{
 			int value = readbyte(operand);
 
-			if (! (I.STATUS & ST_DC))
-			{
+			if (!(I.STATUS & ST_DC)) {
 				value += 10;
 			}
 
-			if (! (I.STATUS & ST_C))
-			{
+			if (!(I.STATUS & ST_C)) {
 				value += 10 << 4;
 			}
 
 			I.STATUS ^= ST_DC;
 
 			writebyte(operand, value);
-			}
-			break;
-		case 2: /* LIIM */
-		case 3: /* LIIM */
-			/* LIIM - Load Immediate Interrupt Mask */
-			/* Does the same job as LIMI, with a different opcode format. */
-			/* Note that, unlike TMS9900, the interrupt mask is only 2-bit long. */
-		(void)decipheraddr(opcode);	/* dummy decode (personnal guess) */
+		}
+		break;
+	case 2 : /* LIIM */
+	case 3 : /* LIIM */
+		 /* LIIM - Load Immediate Interrupt Mask */
+		 /* Does the same job as LIMI, with a different opcode format. */
+		 /* Note that, unlike TMS9900, the interrupt mask is only 2-bit long. */
+		(void)decipheraddr(opcode); /* dummy decode (personnal guess) */
 
 		I.STATUS = (I.STATUS & ~ST_IM) | (opcode & ST_IM);
-			break;
-		default:  /* normal XOP */
+		break;
+	default : /* normal XOP */
 #endif
 
 	/* TODO : emulate 990/10 hardware XOP */
 	operand = decipheraddr(opcode);
 
-	#if ((TMS99XX_MODEL <= TMS9989_ID) && (TMS99XX_MODEL != TI990_10_ID))
-		(void)readword(operand & ~1); /*dummy read (personnal guess)*/
+#if ((TMS99XX_MODEL <= TMS9989_ID) && (TMS99XX_MODEL != TI990_10_ID))
+	(void)readword(operand & ~1); /*dummy read (personnal guess)*/
 #endif
 
 	contextswitchX(0x40 + (immediate << 2));
 
-	#if ! ((TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID))
-		/* The bit is not set on tms9940 */
-		I.STATUS |= ST_X;
+#if !((TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID))
+	/* The bit is not set on tms9940 */
+	I.STATUS |= ST_X;
 #endif
 
-		WRITEREG(R11, operand);
+	WRITEREG(R11, operand);
 	CYCLES(7, 36, 15);
 	I.disable_interrupt_recognition = 1;
 
 #if (TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID)
-			break;
-		}
+	break;
+}
 #endif
 }
 
@@ -3967,115 +3664,103 @@ static void ldcr_stcr(UINT16 opcode)
 	else
 		addr = decipheraddr(opcode) & ~1;
 
-	if (opcode < 0x3400)
-	{	/* LDCR */
-		/* LDCR -- LoaD into CRu */
-		/* CRU R12--CRU R12+D-1 set to S */
-		if (cnt <= 8)
-		{
+	if (opcode < 0x3400) { /* LDCR */
+		               /* LDCR -- LoaD into CRu */
+		               /* CRU R12--CRU R12+D-1 set to S */
+		if (cnt <= 8) {
 #if (TMS99XX_MODEL != TMS9995_ID)
-				value = readbyteX(addr, src_map);
+			value = readbyteX(addr, src_map);
 #else
 			/* just for once, tms9995 behaves like earlier 8-bit tms99xx chips */
 			/* this must be because instruction decoding is too complex */
-				value = readwordX(addr & ~1, src_map);
+			value = readwordX(addr & ~1, src_map);
 			if (addr & 1)
 				value &= 0xFF;
 			else
 				value = (value >> 8) & 0xFF;
 #endif
 
-			(void)READREG(cnt+cnt); /*dummy read (reasonnable guess for TMS9995 & TMS9900, ti990/10)*/
+			(void)READREG(cnt + cnt); /*dummy read (reasonnable guess for TMS9995 & TMS9900, ti990/10)*/
 
 			setst_byte_laep(value);
-		}
-		else
-		{
+		} else {
 			value = readwordX(addr, src_map);
 
-			(void)READREG(cnt+cnt); /*dummy read (reasonnable guess for TMS9995 & TMS9900, ti990/10)*/
+			(void)READREG(cnt + cnt); /*dummy read (reasonnable guess for TMS9995 & TMS9900, ti990/10)*/
 
 			setst_lae(value);
 		}
 
-		#if HAS_PRIVILEGE
-			if (writeCRU((READREG(R12) >> 1), cnt, value) == CRU_PRIVILEGE_VIOLATION)
-				HANDLE_PRIVILEGE_VIOLATION
-		#else
-			writeCRU((READREG(R12) >> 1), cnt, value);
-		#endif
+#if HAS_PRIVILEGE
+		if (writeCRU((READREG(R12) >> 1), cnt, value) == CRU_PRIVILEGE_VIOLATION)
+			HANDLE_PRIVILEGE_VIOLATION
+#else
+		writeCRU((READREG(R12) >> 1), cnt, value);
+#endif
 
-		CYCLES(4+cnt, 20 + cnt+cnt, 9 + cnt+cnt);
-	}
-	else
-	{	/* STCR */
-		/* STCR -- STore from CRu */
-		/* S = CRU R12--CRU R12+D-1 */
-		if (cnt <= 8)
-		{
+			CYCLES(4 + cnt, 20 + cnt + cnt, 9 + cnt + cnt);
+	} else { /* STCR */
+		 /* STCR -- STore from CRu */
+		 /* S = CRU R12--CRU R12+D-1 */
+		if (cnt <= 8) {
 #if (TMS99XX_MODEL != TMS9995_ID)
-				(void)readbyteX(addr, src_map);	/*dummy read*/
+			(void)readbyteX(addr, src_map); /*dummy read*/
 
-				(void)READREG(cnt+cnt); /*dummy read (reasonnable guess for TMS9995 & TMS9900, ti990/10)*/
+			(void)READREG(cnt + cnt); /*dummy read (reasonnable guess for TMS9995 & TMS9900, ti990/10)*/
 
-				#if HAS_PRIVILEGE
-					value = readCRU((READREG(R12) >> 1), cnt);
-					if (value == CRU_PRIVILEGE_VIOLATION)
-						HANDLE_PRIVILEGE_VIOLATION
-					else
-					{
-						setst_byte_laep(value);
-						writebyteX(addr, value, src_map);
-					}
-				#else
+#if HAS_PRIVILEGE
+			value = readCRU((READREG(R12) >> 1), cnt);
+			if (value == CRU_PRIVILEGE_VIOLATION)
+				HANDLE_PRIVILEGE_VIOLATION
+				else {
+					setst_byte_laep(value);
+					writebyteX(addr, value, src_map);
+				}
+#else
 			value = readCRU((READREG(R12) >> 1), cnt);
 			setst_byte_laep(value);
-					writebyteX(addr, value, src_map);
-				#endif
-				CYCLES(18+cnt, (cnt != 8) ? 42 : 44, 19 + cnt);
+			writebyteX(addr, value, src_map);
+#endif
+			CYCLES(18 + cnt, (cnt != 8) ? 42 : 44, 19 + cnt);
 #else
 			/* just for once, tms9995 behaves like earlier 8-bit tms99xx chips */
 			/* this must be because instruction decoding is too complex */
-				int value2 = readwordX(addr & ~1, src_map);
+			int value2 = readwordX(addr & ~1, src_map);
 
-				(void)READREG(cnt+cnt); /*dummy read (reasonnable guess for TMS9995 & TMS9900, ti990/10)*/
+			(void)READREG(cnt + cnt); /*dummy read (reasonnable guess for TMS9995 & TMS9900, ti990/10)*/
 
 			value = readCRU((READREG(R12) >> 1), cnt);
 			setst_byte_laep(value);
 
 			if (addr & 1)
-					writewordX(addr & ~1, (value & 0x00FF) | (value2 & 0xFF00), src_map);
+				writewordX(addr & ~1, (value & 0x00FF) | (value2 & 0xFF00), src_map);
 			else
-					writewordX(addr & ~1, (value2 & 0x00FF) | ((value << 8) & 0xFF00), src_map);
+				writewordX(addr & ~1, (value2 & 0x00FF) | ((value << 8) & 0xFF00), src_map);
 
-				CYCLES(Mooof!, Mooof!, 19 + cnt);
+			CYCLES(Mooof !, Mooof !, 19 + cnt);
 #endif
-		}
-		else
-		{
-			(void)readwordX(addr, src_map);	/*dummy read*/
+		} else {
+			(void)readwordX(addr, src_map); /*dummy read*/
 
-			(void)READREG(cnt+cnt); /*dummy read (reasonnable guess for TMS9995 & TMS9900, ti990/10)*/
+			(void)READREG(cnt + cnt); /*dummy read (reasonnable guess for TMS9995 & TMS9900, ti990/10)*/
 
-			#if HAS_PRIVILEGE
-				value = readCRU((READREG(R12) >> 1), cnt);
-				if (value == CRU_PRIVILEGE_VIOLATION)
-					HANDLE_PRIVILEGE_VIOLATION
-				else
-				{
+#if HAS_PRIVILEGE
+			value = readCRU((READREG(R12) >> 1), cnt);
+			if (value == CRU_PRIVILEGE_VIOLATION)
+				HANDLE_PRIVILEGE_VIOLATION
+				else {
 					setst_lae(value);
 					writewordX(addr, value, src_map);
 				}
-			#else
+#else
 			value = readCRU((READREG(R12) >> 1), cnt);
 			setst_lae(value);
-				writewordX(addr, value, src_map);
-			#endif
-			CYCLES(24+cnt, (cnt != 16) ? 58 : 60, 27 + cnt);
+			writewordX(addr, value, src_map);
+#endif
+			CYCLES(24 + cnt, (cnt != 16) ? 58 : 60, 27 + cnt);
 		}
 	}
 }
-
 
 /*
  *  Two-Operand instructions                                    >4000->FFFF
@@ -4105,48 +3790,47 @@ static void h4000w(UINT16 opcode)
 
 	value = readwordX(src, src_map);
 
-	switch ((opcode >> 13) & 0x0007)    /* ((opcode & 0xE000) >> 13) */
-	{
-	case 2:   /* SZC */
+	switch ((opcode >> 13) & 0x0007) { /* ((opcode & 0xE000) >> 13) */
+	case 2 :                           /* SZC */
 		/* SZC --- Set Zeros Corresponding */
 		/* D &= ~S */
-		value = readwordX(dest, dst_map) & (~ value);
+		value = readwordX(dest, dst_map) & (~value);
 		setst_lae(value);
 		writewordX(dest, value, dst_map);
 		CYCLES(2, 14, 4);
 		break;
-	case 3:   /* S */
+	case 3 : /* S */
 		/* S ----- Subtract */
 		/* D -= S */
 		value = setst_sub_laeco(readwordX(dest, dst_map), value);
 		writewordX(dest, value, dst_map);
 		CYCLES(2, 14, 4);
 		break;
-	case 4:   /* C */
+	case 4 : /* C */
 		/* C ----- Compare */
 		/* ST = (D - S) */
 		setst_c_lae(readwordX(dest, dst_map), value);
 		CYCLES(5, 14, 4);
 		break;
-	case 5:   /* A */
+	case 5 : /* A */
 		/* A ----- Add */
 		/* D += S */
 		value = setst_add_laeco(readwordX(dest, dst_map), value);
 		writewordX(dest, value, dst_map);
 		CYCLES(2, 14, 4);
 		break;
-	case 6:   /* MOV */
+	case 6 : /* MOV */
 		/* MOV --- MOVe */
 		/* D = S */
 		setst_lae(value);
-		#if ((TMS99XX_MODEL >= TMS9900_ID) && (TMS99XX_MODEL <= TMS9985_ID))
-			/* MOV performs a dummy read with tms9900/9980 (but neither ti990/10 nor tms9995) */
-			(void)readwordX(dest, dst_map);
+#if ((TMS99XX_MODEL >= TMS9900_ID) && (TMS99XX_MODEL <= TMS9985_ID))
+		/* MOV performs a dummy read with tms9900/9980 (but neither ti990/10 nor tms9995) */
+		(void)readwordX(dest, dst_map);
 #endif
 		writewordX(dest, value, dst_map);
 		CYCLES(1, 14, 3);
 		break;
-	case 7:   /* SOC */
+	case 7 : /* SOC */
 		/* SOC --- Set Ones Corresponding */
 		/* D |= S */
 		value = value | readwordX(dest, dst_map);
@@ -4176,54 +3860,53 @@ static void h4000b(UINT16 opcode)
 
 	value = readbyteX(src, src_map);
 
-	switch ((opcode >> 13) & 0x0007)    /* ((opcode & 0xE000) >> 13) */
-	{
-	case 2:   /* SZCB */
+	switch ((opcode >> 13) & 0x0007) { /* ((opcode & 0xE000) >> 13) */
+	case 2 :                           /* SZCB */
 		/* SZCB -- Set Zeros Corresponding, Byte */
 		/* D &= ~S */
-		value = readbyteX(dest, dst_map) & (~ value);
+		value = readbyteX(dest, dst_map) & (~value);
 		setst_byte_laep(value);
 		writebyteX(dest, value, dst_map);
 		CYCLES(3, 14, 4);
 		break;
-	case 3:   /* SB */
+	case 3 : /* SB */
 		/* SB ---- Subtract, Byte */
 		/* D -= S */
 		value = setst_subbyte_laecop(readbyteX(dest, dst_map), value);
 		writebyteX(dest, value, dst_map);
 		CYCLES(3, 14, 4);
 		break;
-	case 4:   /* CB */
+	case 4 : /* CB */
 		/* CB ---- Compare Bytes */
 		/* ST = (D - S) */
-		setst_c_lae(readbyteX(dest, dst_map)<<8, value<<8);
+		setst_c_lae(readbyteX(dest, dst_map) << 8, value << 8);
 		lastparity = value;
 		CYCLES(5, 14, 4);
 		break;
-	case 5:   /* AB */
+	case 5 : /* AB */
 		/* AB ---- Add, Byte */
 		/* D += S */
 		value = setst_addbyte_laecop(readbyteX(dest, dst_map), value);
 		writebyteX(dest, value, dst_map);
 		CYCLES(3, 14, 4);
 		break;
-	case 6:   /* MOVB */
+	case 6 : /* MOVB */
 		/* MOVB -- MOVe Bytes */
 		/* D = S */
 		setst_byte_laep(value);
-		#if (TMS99XX_MODEL <= TMS9985_ID)
-			/*
+#if (TMS99XX_MODEL <= TMS9985_ID)
+		/*
 			 * On ti990/10 and tms9900, MOVB needs to read destination, because it cannot actually
 			 * read one single byte.  It reads a word, replaces the revelant byte, then write
 			 * the result.  A tms9980 should not need to do so, but still does, because it is just
 			 * a tms9900 with a 16 to 8 bit multiplexer (instead of a new chip design, like tms9995).
 			 */
-			(void)readbyteX(dest, dst_map);
+		(void)readbyteX(dest, dst_map);
 #endif
 		writebyteX(dest, value, dst_map);
 		CYCLES(3, 14, 3);
 		break;
-	case 7:   /* SOCB */
+	case 7 : /* SOCB */
 		/* SOCB -- Set Ones Corresponding, Byte */
 		/* D |= S */
 		value = value | readbyteX(dest, dst_map);
@@ -4234,333 +3917,325 @@ static void h4000b(UINT16 opcode)
 	}
 }
 
-
 INLINE void execute(UINT16 opcode)
 {
-#if (! HAS_9995_OPCODES)
+#if (!HAS_9995_OPCODES)
 
 	/* tms9900-like instruction set */
 
-	static void (* jumptable[128])(UINT16) =
+	static void (*jumptable[128])(UINT16) =
 	{
-		&illegal,&h0200,&h0400,&h0400,&h0800,&h0800,&illegal,&illegal,
-		&h1000,&h1000,&h1000,&h1000,&h1000,&h1000,&h1000,&h1000,
-		&h2000,&h2000,&h2000,&h2000,&h2000,&h2000,&xop,&xop,
-		&ldcr_stcr,&ldcr_stcr,&ldcr_stcr,&ldcr_stcr,&h2000,&h2000,&h2000,&h2000,
-		&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,
-		&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,
-		&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,
-		&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,
-		&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,
-		&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,
-		&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,
-		&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,
-		&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,
-		&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,
-		&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,
-		&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b
+		&illegal, &h0200, &h0400, &h0400, &h0800, &h0800, &illegal, &illegal,
+		&h1000, &h1000, &h1000, &h1000, &h1000, &h1000, &h1000, &h1000,
+		&h2000, &h2000, &h2000, &h2000, &h2000, &h2000, &xop, &xop,
+		&ldcr_stcr, &ldcr_stcr, &ldcr_stcr, &ldcr_stcr, &h2000, &h2000, &h2000, &h2000,
+		&h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w,
+		&h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b,
+		&h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w,
+		&h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b,
+		&h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w,
+		&h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b,
+		&h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w,
+		&h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b,
+		&h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w,
+		&h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b,
+		&h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w,
+		&h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b
 	};
 
-	(* jumptable[opcode >> 9])(opcode);
+	(*jumptable[opcode >> 9])(opcode);
 
 #else
 
 	/* tms9989 and tms9995 include 4 extra instructions, and one additionnal instruction type */
 	/* tms99000 includes yet another additional instruction */
 
-	static void (* jumptable[256])(UINT16) =
+	static void (*jumptable[256])(UINT16) =
 	{
-		&h0040,&h0100,&h0200,&h0200,&h0400,&h0400,&h0400,&h0400,
-		&h0800,&h0800,&h0800,&h0800,&illegal,&illegal,&illegal,&illegal,
-		&h1000,&h1000,&h1000,&h1000,&h1000,&h1000,&h1000,&h1000,
-		&h1000,&h1000,&h1000,&h1000,&h1000,&h1000,&h1000,&h1000,
-		&h2000,&h2000,&h2000,&h2000,&h2000,&h2000,&h2000,&h2000,
-		&h2000,&h2000,&h2000,&h2000,&xop,&xop,&xop,&xop,
-		&ldcr_stcr,&ldcr_stcr,&ldcr_stcr,&ldcr_stcr,&ldcr_stcr,&ldcr_stcr,&ldcr_stcr,&ldcr_stcr,
-		&h2000,&h2000,&h2000,&h2000,&h2000,&h2000,&h2000,&h2000,
-		&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,
-		&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,
-		&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,
-		&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,
-		&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,
-		&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,
-		&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,
-		&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,
-		&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,
-		&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,
-		&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,
-		&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,
-		&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,
-		&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,
-		&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,
-		&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,
-		&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,
-		&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,
-		&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,
-		&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,
-		&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,
-		&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,&h4000w,
-		&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,
-		&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b,&h4000b
+		&h0040, &h0100, &h0200, &h0200, &h0400, &h0400, &h0400, &h0400,
+		&h0800, &h0800, &h0800, &h0800, &illegal, &illegal, &illegal, &illegal,
+		&h1000, &h1000, &h1000, &h1000, &h1000, &h1000, &h1000, &h1000,
+		&h1000, &h1000, &h1000, &h1000, &h1000, &h1000, &h1000, &h1000,
+		&h2000, &h2000, &h2000, &h2000, &h2000, &h2000, &h2000, &h2000,
+		&h2000, &h2000, &h2000, &h2000, &xop, &xop, &xop, &xop,
+		&ldcr_stcr, &ldcr_stcr, &ldcr_stcr, &ldcr_stcr, &ldcr_stcr, &ldcr_stcr, &ldcr_stcr, &ldcr_stcr,
+		&h2000, &h2000, &h2000, &h2000, &h2000, &h2000, &h2000, &h2000,
+		&h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w,
+		&h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w,
+		&h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b,
+		&h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b,
+		&h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w,
+		&h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w,
+		&h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b,
+		&h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b,
+		&h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w,
+		&h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w,
+		&h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b,
+		&h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b,
+		&h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w,
+		&h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w,
+		&h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b,
+		&h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b,
+		&h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w,
+		&h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w,
+		&h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b,
+		&h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b,
+		&h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w,
+		&h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w, &h4000w,
+		&h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b,
+		&h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b, &h4000b
 	};
 
-	(* jumptable[opcode >> 8])(opcode);
+	(*jumptable[opcode >> 8])(opcode);
 
 #endif
 }
 
-static void tms99xx_set_info(UINT32 state, union cpuinfo *info)
+static void tms99xx_set_info(UINT32 state, union cpuinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are set as 64-bit signed integers */
-		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI:		tms99xx_set_irq_line(INPUT_LINE_NMI, info->i); break;
-		case CPUINFO_INT_INPUT_STATE + 0:					tms99xx_set_irq_line(0, info->i);		break;
-		case CPUINFO_INT_INPUT_STATE + 1:					tms99xx_set_irq_line(1, info->i);		break;
-		case CPUINFO_INT_INPUT_STATE + 2:					tms99xx_set_irq_line(2, info->i);		break;
+	switch (state) {
+	/* the following bits of info are set as 64-bit signed integers */
+	case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI :          tms99xx_set_irq_line(INPUT_LINE_NMI, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + 0 :                                       tms99xx_set_irq_line(0, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + 1 :                                       tms99xx_set_irq_line(1, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + 2 :                                       tms99xx_set_irq_line(2, info->i); break;
 
 #if (TMS99XX_MODEL == TI990_10_ID)
-		case CPUINFO_INT_PC:
-			{
-				const unsigned top = (I.cur_map == 0) ? 0xf800 : 0x10000;
+	case CPUINFO_INT_PC :
+	{
+		const unsigned top = (I.cur_map == 0) ? 0xf800 : 0x10000;
 
-				if ((I.cur_map == 0) && (info->i >= 0x1ff800))
-					/* intercept TPCS and CPU ROM */
-					I.PC = info->i - 0x1f0000;
-				else if (! I.mapping_on)
-					I.PC = (info->i < top) ? info->i : 0;
-				else
-				{
-					if ((info->i >= I.map_files[I.cur_map].bias[0])
-							&& (info->i <= (I.map_files[I.cur_map].bias[0]+I.map_files[I.cur_map].limit[0])))
-						I.PC = info->i - I.map_files[I.cur_map].bias[0];
-					else if ((info->i > (I.map_files[I.cur_map].bias[1]+I.map_files[I.cur_map].limit[0]))
-							&& (info->i <= (I.map_files[I.cur_map].bias[1]+I.map_files[I.cur_map].limit[1])))
-						I.PC = info->i - I.map_files[I.cur_map].bias[1];
-					else if ((info->i > (I.map_files[I.cur_map].bias[2]+I.map_files[I.cur_map].limit[0]))
-							&& (info->i > (I.map_files[I.cur_map].bias[2]+I.map_files[I.cur_map].limit[1]))
-							&& (info->i <= (I.map_files[I.cur_map].bias[2]+I.map_files[I.cur_map].limit[2])))
-						I.PC = info->i - I.map_files[I.cur_map].bias[2];
-					else
-					{
-						I.PC = 0;
-					}
-				}
-				I.PC &= 0xfffe;
+		if ((I.cur_map == 0) && (info->i >= 0x1ff800))
+			/* intercept TPCS and CPU ROM */
+			I.PC = info->i - 0x1f0000;
+		else if (!I.mapping_on)
+			I.PC = (info->i < top) ? info->i : 0;
+		else {
+			if ((info->i >= I.map_files[I.cur_map].bias[0])
+				&& (info->i <= (I.map_files[I.cur_map].bias[0] + I.map_files[I.cur_map].limit[0])))
+				I.PC = info->i - I.map_files[I.cur_map].bias[0];
+			else if ((info->i > (I.map_files[I.cur_map].bias[1] + I.map_files[I.cur_map].limit[0]))
+				&& (info->i <= (I.map_files[I.cur_map].bias[1] + I.map_files[I.cur_map].limit[1])))
+				I.PC = info->i - I.map_files[I.cur_map].bias[1];
+			else if ((info->i > (I.map_files[I.cur_map].bias[2] + I.map_files[I.cur_map].limit[0]))
+				&& (info->i > (I.map_files[I.cur_map].bias[2] + I.map_files[I.cur_map].limit[1]))
+				&& (info->i <= (I.map_files[I.cur_map].bias[2] + I.map_files[I.cur_map].limit[2])))
+				I.PC = info->i - I.map_files[I.cur_map].bias[2];
+			else {
+				I.PC = 0;
 			}
-			break;
+		}
+		I.PC &= 0xfffe;
+	}
+	break;
 #else
-		case CPUINFO_INT_PC:
+	case CPUINFO_INT_PC :
 #endif
-		case CPUINFO_INT_REGISTER + TMS9900_PC:			I.PC = info->i & 0xfffe;				break;
-		case CPUINFO_INT_REGISTER + TMS9900_IR:			I.IR = info->i;							break;
-		case CPUINFO_INT_SP:
-		case CPUINFO_INT_REGISTER + TMS9900_WP:			I.WP = info->i & 0xfffe;				break;
-		case CPUINFO_INT_REGISTER + TMS9900_STATUS:		I.STATUS = info->i; getstat();			break;
+	case CPUINFO_INT_REGISTER + TMS9900_PC :                 I.PC = info->i & 0xfffe; break;
+	case CPUINFO_INT_REGISTER + TMS9900_IR :                 I.IR = info->i; break;
+	case CPUINFO_INT_SP :
+	case CPUINFO_INT_REGISTER + TMS9900_WP :                 I.WP = info->i & 0xfffe; break;
+	case CPUINFO_INT_REGISTER + TMS9900_STATUS :             I.STATUS = info->i; getstat(); break;
 #ifdef MAME_DEBUG
-		case CPUINFO_INT_REGISTER + TMS9900_R0:			I.FR[0]= info->i;						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R1:			I.FR[1]= info->i;						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R2:			I.FR[2]= info->i;						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R3:			I.FR[3]= info->i;						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R4:			I.FR[4]= info->i;						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R5:			I.FR[5]= info->i;						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R6:			I.FR[6]= info->i;						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R7:			I.FR[7]= info->i;						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R8:			I.FR[8]= info->i;						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R9:			I.FR[9]= info->i;						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R10:		I.FR[10]= info->i;						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R11:		I.FR[11]= info->i;						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R12:		I.FR[12]= info->i;						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R13:		I.FR[13]= info->i;						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R14:		I.FR[14]= info->i;						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R15:		I.FR[15]= info->i;						break;
+	case CPUINFO_INT_REGISTER + TMS9900_R0 :                 I.FR[0] = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R1 :                 I.FR[1] = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R2 :                 I.FR[2] = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R3 :                 I.FR[3] = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R4 :                 I.FR[4] = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R5 :                 I.FR[5] = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R6 :                 I.FR[6] = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R7 :                 I.FR[7] = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R8 :                 I.FR[8] = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R9 :                 I.FR[9] = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R10 :                I.FR[10] = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R11 :                I.FR[11] = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R12 :                I.FR[12] = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R13 :                I.FR[13] = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R14 :                I.FR[14] = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R15 :                I.FR[15] = info->i; break;
 #endif
 	}
 }
 
-
-
-void TMS99XX_GET_INFO(UINT32 state, union cpuinfo *info)
+void TMS99XX_GET_INFO(UINT32 state, union cpuinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(I);					break;
-		case CPUINFO_INT_INPUT_LINES:					info->i = 3;							break;
-		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
-		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_BE;					break;
-		case CPUINFO_INT_CLOCK_DIVIDER:					info->i = 1;							break;
-		case CPUINFO_INT_MIN_INSTRUCTION_BYTES:			info->i = 2;							break;
-		case CPUINFO_INT_MAX_INSTRUCTION_BYTES:			info->i = 6;/*8 with 990/12, 99105, 99110*/break;
-		case CPUINFO_INT_MIN_CYCLES:					info->i = 1;							break;
-		case CPUINFO_INT_MAX_CYCLES:					info->i = 10;/*TODO: compute this value*/break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case CPUINFO_INT_CONTEXT_SIZE :                                  info->i = sizeof(I); break;
+	case CPUINFO_INT_INPUT_LINES :                                   info->i = 3; break;
+	case CPUINFO_INT_DEFAULT_IRQ_VECTOR :                    info->i = 0; break;
+	case CPUINFO_INT_ENDIANNESS :                                    info->i = CPU_IS_BE; break;
+	case CPUINFO_INT_CLOCK_DIVIDER :                                 info->i = 1; break;
+	case CPUINFO_INT_MIN_INSTRUCTION_BYTES :                 info->i = 2; break;
+	case CPUINFO_INT_MAX_INSTRUCTION_BYTES :                 info->i = 6; /*8 with 990/12, 99105, 99110*/ break;
+	case CPUINFO_INT_MIN_CYCLES :                                    info->i = 1; break;
+	case CPUINFO_INT_MAX_CYCLES :                                    info->i = 10; /*TODO: compute this value*/ break;
 
 #if (USE_16_BIT_ACCESSORS)
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM:	info->i = 16;					break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 16; break;
 #else
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM:	info->i = 8;					break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 8; break;
 #endif
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM:
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM :
 #if (TMS99XX_MODEL == TI990_10_ID)
-			/* this CPU has a mapper to expand the address space */
-			info->i = 21;
+		/* this CPU has a mapper to expand the address space */
+		info->i = 21;
 #elif (TMS99XX_MODEL == TMS9900_ID) || (TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID) || (TMS99XX_MODEL == TMS9995_ID)
-			/* basic 16-bit address bus */
-			info->i = 16;
+		/* basic 16-bit address bus */
+		info->i = 16;
 #elif (TMS99XX_MODEL == TMS9980_ID)
-			/* 2 address MSBits are unconnected */
-			info->i = 14;
+		/* 2 address MSBits are unconnected */
+		info->i = 14;
 #else
-			#warning "Please check how many address bits your CPU has."
-			info->i = 16;
+#warning "Please check how many address bits your CPU has."
+		info->i = 16;
 #endif
-			break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM: info->i = 0;					break;
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_DATA:	info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_DATA: 	info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_DATA: 	info->i = 0;					break;
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO:		info->i = 8;					break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO:
+		break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM : info->i = 0; break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO :              info->i = 8; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO :
 #if (TMS99XX_MODEL == TI990_10_ID)
-			/* 3 MSBs do exist, although they are not connected (don't ask...) */
-			info->i = 15;
+		/* 3 MSBs do exist, although they are not connected (don't ask...) */
+		info->i = 15;
 #elif (TMS99XX_MODEL == TMS9900_ID)
-			/* 3 MSBs are external instruction code */
-			info->i = 12;
+		/* 3 MSBs are external instruction code */
+		info->i = 12;
 #elif (TMS99XX_MODEL == TMS9980_ID)
-			/* 2 bits unused, and 2 MSBs are external instruction code */
-			info->i = 13;
+		/* 2 bits unused, and 2 MSBs are external instruction code */
+		info->i = 13;
 #elif (TMS99XX_MODEL == TMS9940_ID)
-			/* 9 internal address lines (8 external) */
-			info->i = 9;
+		/* 9 internal address lines (8 external) */
+		info->i = 9;
 #elif (TMS99XX_MODEL == TMS9995_ID)
-			/* 15-bit address and data bus lines D0-D2 provide the external instruction code */
-			info->i = 15+3;
+		/* 15-bit address and data bus lines D0-D2 provide the external instruction code */
+		info->i = 15 + 3;
 #else
-			#warning "I don't know how your processor handles CRU."
-			info->i = 15;
+#warning "I don't know how your processor handles CRU."
+		info->i = 15;
 #endif
-			break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO: 		info->i = 0;					break;
+		break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO :              info->i = 0; break;
 
 /* not implemented */
 
-		case CPUINFO_INT_PREVIOUSPC:					/* not implemented */					break;
+	case CPUINFO_INT_PREVIOUSPC : /* not implemented */ break;
 
 #if (TMS99XX_MODEL == TI990_10_ID)
-		case CPUINFO_INT_PC:
-			if ((I.cur_map == 0) && (I.PC >= 0xf800))
-				/* intercept TPCS and CPU ROM */
-				info->i = 0x1f0000+I.PC;
-			else if (! I.mapping_on)
+	case CPUINFO_INT_PC :
+		if ((I.cur_map == 0) && (I.PC >= 0xf800))
+			/* intercept TPCS and CPU ROM */
+			info->i = 0x1f0000 + I.PC;
+		else if (!I.mapping_on)
+			info->i = I.PC;
+		else {
+			int map_index;
+
+			if (I.PC <= I.map_files[I.cur_map].limit[0])
+				map_index = 0;
+			else if (I.PC <= I.map_files[I.cur_map].limit[1])
+				map_index = 1;
+			else if (I.PC <= I.map_files[I.cur_map].limit[2])
+				map_index = 2;
+			else {
 				info->i = I.PC;
-			else
-			{
-				int map_index;
-
-				if (I.PC <= I.map_files[I.cur_map].limit[0])
-					map_index = 0;
-				else if (I.PC <= I.map_files[I.cur_map].limit[1])
-					map_index = 1;
-				else if (I.PC <= I.map_files[I.cur_map].limit[2])
-					map_index = 2;
-				else
-				{
-					info->i = I.PC;
-					break;
-				}
-
-				info->i = I.map_files[I.cur_map].bias[map_index]+I.PC;
+				break;
 			}
-			break;
+
+			info->i = I.map_files[I.cur_map].bias[map_index] + I.PC;
+		}
+		break;
 #else
-		case CPUINFO_INT_PC:
+	case CPUINFO_INT_PC :
 #endif
-		case CPUINFO_INT_REGISTER + TMS9900_PC:			info->i = I.PC;							break;
-		case CPUINFO_INT_REGISTER + TMS9900_IR:			info->i = I.IR;							break;
-		case CPUINFO_INT_SP:
-		case CPUINFO_INT_REGISTER + TMS9900_WP:			info->i = I.WP;							break;
-		case CPUINFO_INT_REGISTER + TMS9900_STATUS:		setstat(); info->i = I.STATUS;			break;
+	case CPUINFO_INT_REGISTER + TMS9900_PC :                 info->i = I.PC; break;
+	case CPUINFO_INT_REGISTER + TMS9900_IR :                 info->i = I.IR; break;
+	case CPUINFO_INT_SP :
+	case CPUINFO_INT_REGISTER + TMS9900_WP :                 info->i = I.WP; break;
+	case CPUINFO_INT_REGISTER + TMS9900_STATUS :             setstat(); info->i = I.STATUS; break;
 #ifdef MAME_DEBUG
-		case CPUINFO_INT_REGISTER + TMS9900_R0:			info->i = I.FR[0];						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R1:			info->i = I.FR[1];						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R2:			info->i = I.FR[2];						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R3:			info->i = I.FR[3];						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R4:			info->i = I.FR[4];						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R5:			info->i = I.FR[5];						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R6:			info->i = I.FR[6];						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R7:			info->i = I.FR[7];						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R8:			info->i = I.FR[8];						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R9:			info->i = I.FR[9];						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R10:		info->i = I.FR[10];						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R11:		info->i = I.FR[11];						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R12:		info->i = I.FR[12];						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R13:		info->i = I.FR[13];						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R14:		info->i = I.FR[14];						break;
-		case CPUINFO_INT_REGISTER + TMS9900_R15:		info->i = I.FR[15];						break;
+	case CPUINFO_INT_REGISTER + TMS9900_R0 :                 info->i = I.FR[0]; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R1 :                 info->i = I.FR[1]; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R2 :                 info->i = I.FR[2]; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R3 :                 info->i = I.FR[3]; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R4 :                 info->i = I.FR[4]; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R5 :                 info->i = I.FR[5]; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R6 :                 info->i = I.FR[6]; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R7 :                 info->i = I.FR[7]; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R8 :                 info->i = I.FR[8]; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R9 :                 info->i = I.FR[9]; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R10 :                info->i = I.FR[10]; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R11 :                info->i = I.FR[11]; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R12 :                info->i = I.FR[12]; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R13 :                info->i = I.FR[13]; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R14 :                info->i = I.FR[14]; break;
+	case CPUINFO_INT_REGISTER + TMS9900_R15 :                info->i = I.FR[15]; break;
 #endif
-		/* the following bits of info are returned as pointers to data or functions */
-		case CPUINFO_PTR_SET_INFO:						info->setinfo = tms99xx_set_info;		break;
-		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = tms99xx_get_context;	break;
-		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = tms99xx_set_context;	break;
-		case CPUINFO_PTR_INIT:							info->init = tms99xx_init;				break;
-		case CPUINFO_PTR_RESET:							info->reset = tms99xx_reset;			break;
-		case CPUINFO_PTR_EXIT:							info->exit = tms99xx_exit;				break;
-		case CPUINFO_PTR_EXECUTE:						info->execute = tms99xx_execute;		break;
-		case CPUINFO_PTR_BURN:							info->burn = NULL;						break;
-		case CPUINFO_PTR_DISASSEMBLE:					info->disassemble = tms99xx_dasm;		break;
-		case CPUINFO_PTR_INSTRUCTION_COUNTER:			info->icount = &TMS99XX_ICOUNT;			break;
-		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = tms9900_reg_layout;			break;
-		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = tms9900_win_layout;			break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case CPUINFO_PTR_SET_INFO :                                              info->setinfo = tms99xx_set_info; break;
+	case CPUINFO_PTR_GET_CONTEXT :                                   info->getcontext = tms99xx_get_context; break;
+	case CPUINFO_PTR_SET_CONTEXT :                                   info->setcontext = tms99xx_set_context; break;
+	case CPUINFO_PTR_INIT :                                                  info->init = tms99xx_init; break;
+	case CPUINFO_PTR_RESET :                                                 info->reset = tms99xx_reset; break;
+	case CPUINFO_PTR_EXIT :                                                  info->exit = tms99xx_exit; break;
+	case CPUINFO_PTR_EXECUTE :                                               info->execute = tms99xx_execute; break;
+	case CPUINFO_PTR_BURN :                                                  info->burn = NULL; break;
+	case CPUINFO_PTR_DISASSEMBLE :                                   info->disassemble = tms99xx_dasm; break;
+	case CPUINFO_PTR_INSTRUCTION_COUNTER :                   info->icount = &TMS99XX_ICOUNT; break;
+	case CPUINFO_PTR_REGISTER_LAYOUT :                               info->p = tms9900_reg_layout; break;
+	case CPUINFO_PTR_WINDOW_LAYOUT :                                 info->p = tms9900_win_layout; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), TMS99XX_CPU_NAME); break;
-		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Texas Instruments 9900"); break;
-		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "2.0"); break;
-		case CPUINFO_STR_CORE_FILE:						strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
-		case CPUINFO_STR_CORE_CREDITS:					strcpy(info->s = cpuintrf_temp_str(), "C TMS9900 emulator by Edward Swartz, initially converted for Mame by M.Coates, updated by R. Nabet"); break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case CPUINFO_STR_NAME :                                                  strcpy(info->s = cpuintrf_temp_str(), TMS99XX_CPU_NAME); break;
+	case CPUINFO_STR_CORE_FAMILY :                                   strcpy(info->s = cpuintrf_temp_str(), "Texas Instruments 9900"); break;
+	case CPUINFO_STR_CORE_VERSION :                                  strcpy(info->s = cpuintrf_temp_str(), "2.0"); break;
+	case CPUINFO_STR_CORE_FILE :                                             strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
+	case CPUINFO_STR_CORE_CREDITS :                                  strcpy(info->s = cpuintrf_temp_str(), "C TMS9900 emulator by Edward Swartz, initially converted for Mame by M.Coates, updated by R. Nabet"); break;
 
-		case CPUINFO_STR_FLAGS:
-			sprintf(info->s = cpuintrf_temp_str(), "%c%c%c%c%c%c%c%c%c%c%c%c%c%c%c%c",
-				I.WP & 0x8000 ? 'L':'.',
-				I.WP & 0x4000 ? 'A':'.',
-				I.WP & 0x2000 ? 'E':'.',
-				I.WP & 0x1000 ? 'C':'.',
-				I.WP & 0x0800 ? 'V':'.',
-				I.WP & 0x0400 ? 'P':'.',
-				I.WP & 0x0200 ? 'X':'.',
-				I.WP & 0x0100 ? '?':'.',
-				I.WP & 0x0080 ? '?':'.',
-				I.WP & 0x0040 ? '?':'.',
-				I.WP & 0x0020 ? '?':'.',
-				I.WP & 0x0010 ? '?':'.',
-				I.WP & 0x0008 ? 'I':'.',
-				I.WP & 0x0004 ? 'I':'.',
-				I.WP & 0x0002 ? 'I':'.',
-				I.WP & 0x0001 ? 'I':'.');
-			break;
+	case CPUINFO_STR_FLAGS :
+		sprintf(info->s = cpuintrf_temp_str(), "%c%c%c%c%c%c%c%c%c%c%c%c%c%c%c%c",
+			I.WP & 0x8000 ? 'L' : '.',
+			I.WP & 0x4000 ? 'A' : '.',
+			I.WP & 0x2000 ? 'E' : '.',
+			I.WP & 0x1000 ? 'C' : '.',
+			I.WP & 0x0800 ? 'V' : '.',
+			I.WP & 0x0400 ? 'P' : '.',
+			I.WP & 0x0200 ? 'X' : '.',
+			I.WP & 0x0100 ? '?' : '.',
+			I.WP & 0x0080 ? '?' : '.',
+			I.WP & 0x0040 ? '?' : '.',
+			I.WP & 0x0020 ? '?' : '.',
+			I.WP & 0x0010 ? '?' : '.',
+			I.WP & 0x0008 ? 'I' : '.',
+			I.WP & 0x0004 ? 'I' : '.',
+			I.WP & 0x0002 ? 'I' : '.',
+			I.WP & 0x0001 ? 'I' : '.');
+		break;
 
-		case CPUINFO_STR_REGISTER + TMS9900_PC:			sprintf(info->s = cpuintrf_temp_str(), "PC :%04X",  I.PC); break;
-		case CPUINFO_STR_REGISTER + TMS9900_IR:			sprintf(info->s = cpuintrf_temp_str(), "IR :%04X",  I.IR); break;
-		case CPUINFO_STR_REGISTER + TMS9900_WP:			sprintf(info->s = cpuintrf_temp_str(), "WP :%04X",  I.WP); break;
-		case CPUINFO_STR_REGISTER + TMS9900_STATUS:		sprintf(info->s = cpuintrf_temp_str(), "ST :%04X",  I.STATUS); break;
+	case CPUINFO_STR_REGISTER + TMS9900_PC :                 sprintf(info->s = cpuintrf_temp_str(), "PC :%04X", I.PC); break;
+	case CPUINFO_STR_REGISTER + TMS9900_IR :                 sprintf(info->s = cpuintrf_temp_str(), "IR :%04X", I.IR); break;
+	case CPUINFO_STR_REGISTER + TMS9900_WP :                 sprintf(info->s = cpuintrf_temp_str(), "WP :%04X", I.WP); break;
+	case CPUINFO_STR_REGISTER + TMS9900_STATUS :             sprintf(info->s = cpuintrf_temp_str(), "ST :%04X", I.STATUS); break;
 #ifdef MAME_DEBUG
-		case CPUINFO_STR_REGISTER + TMS9900_R0:			sprintf(info->s = cpuintrf_temp_str(), "R0 :%04X",  I.FR[0]); break;
-		case CPUINFO_STR_REGISTER + TMS9900_R1:			sprintf(info->s = cpuintrf_temp_str(), "R1 :%04X",  I.FR[1]); break;
-		case CPUINFO_STR_REGISTER + TMS9900_R2:			sprintf(info->s = cpuintrf_temp_str(), "R2 :%04X",  I.FR[2]); break;
-		case CPUINFO_STR_REGISTER + TMS9900_R3:			sprintf(info->s = cpuintrf_temp_str(), "R3 :%04X",  I.FR[3]); break;
-		case CPUINFO_STR_REGISTER + TMS9900_R4:			sprintf(info->s = cpuintrf_temp_str(), "R4 :%04X",  I.FR[4]); break;
-		case CPUINFO_STR_REGISTER + TMS9900_R5:			sprintf(info->s = cpuintrf_temp_str(), "R5 :%04X",  I.FR[5]); break;
-		case CPUINFO_STR_REGISTER + TMS9900_R6:			sprintf(info->s = cpuintrf_temp_str(), "R6 :%04X",  I.FR[6]); break;
-		case CPUINFO_STR_REGISTER + TMS9900_R7:			sprintf(info->s = cpuintrf_temp_str(), "R7 :%04X",  I.FR[7]); break;
-		case CPUINFO_STR_REGISTER + TMS9900_R8:			sprintf(info->s = cpuintrf_temp_str(), "R8 :%04X",  I.FR[8]); break;
-		case CPUINFO_STR_REGISTER + TMS9900_R9:			sprintf(info->s = cpuintrf_temp_str(), "R9 :%04X",  I.FR[9]); break;
-		case CPUINFO_STR_REGISTER + TMS9900_R10:		sprintf(info->s = cpuintrf_temp_str(), "R10:%04X",  I.FR[10]); break;
-		case CPUINFO_STR_REGISTER + TMS9900_R11:		sprintf(info->s = cpuintrf_temp_str(), "R11:%04X",  I.FR[11]); break;
-		case CPUINFO_STR_REGISTER + TMS9900_R12:		sprintf(info->s = cpuintrf_temp_str(), "R12:%04X",  I.FR[12]); break;
-		case CPUINFO_STR_REGISTER + TMS9900_R13:		sprintf(info->s = cpuintrf_temp_str(), "R13:%04X",  I.FR[13]); break;
-		case CPUINFO_STR_REGISTER + TMS9900_R14:		sprintf(info->s = cpuintrf_temp_str(), "R14:%04X",  I.FR[14]); break;
-		case CPUINFO_STR_REGISTER + TMS9900_R15:		sprintf(info->s = cpuintrf_temp_str(), "R15:%04X",  I.FR[15]); break;
+	case CPUINFO_STR_REGISTER + TMS9900_R0 :                 sprintf(info->s = cpuintrf_temp_str(), "R0 :%04X", I.FR[0]); break;
+	case CPUINFO_STR_REGISTER + TMS9900_R1 :                 sprintf(info->s = cpuintrf_temp_str(), "R1 :%04X", I.FR[1]); break;
+	case CPUINFO_STR_REGISTER + TMS9900_R2 :                 sprintf(info->s = cpuintrf_temp_str(), "R2 :%04X", I.FR[2]); break;
+	case CPUINFO_STR_REGISTER + TMS9900_R3 :                 sprintf(info->s = cpuintrf_temp_str(), "R3 :%04X", I.FR[3]); break;
+	case CPUINFO_STR_REGISTER + TMS9900_R4 :                 sprintf(info->s = cpuintrf_temp_str(), "R4 :%04X", I.FR[4]); break;
+	case CPUINFO_STR_REGISTER + TMS9900_R5 :                 sprintf(info->s = cpuintrf_temp_str(), "R5 :%04X", I.FR[5]); break;
+	case CPUINFO_STR_REGISTER + TMS9900_R6 :                 sprintf(info->s = cpuintrf_temp_str(), "R6 :%04X", I.FR[6]); break;
+	case CPUINFO_STR_REGISTER + TMS9900_R7 :                 sprintf(info->s = cpuintrf_temp_str(), "R7 :%04X", I.FR[7]); break;
+	case CPUINFO_STR_REGISTER + TMS9900_R8 :                 sprintf(info->s = cpuintrf_temp_str(), "R8 :%04X", I.FR[8]); break;
+	case CPUINFO_STR_REGISTER + TMS9900_R9 :                 sprintf(info->s = cpuintrf_temp_str(), "R9 :%04X", I.FR[9]); break;
+	case CPUINFO_STR_REGISTER + TMS9900_R10 :                sprintf(info->s = cpuintrf_temp_str(), "R10:%04X", I.FR[10]); break;
+	case CPUINFO_STR_REGISTER + TMS9900_R11 :                sprintf(info->s = cpuintrf_temp_str(), "R11:%04X", I.FR[11]); break;
+	case CPUINFO_STR_REGISTER + TMS9900_R12 :                sprintf(info->s = cpuintrf_temp_str(), "R12:%04X", I.FR[12]); break;
+	case CPUINFO_STR_REGISTER + TMS9900_R13 :                sprintf(info->s = cpuintrf_temp_str(), "R13:%04X", I.FR[13]); break;
+	case CPUINFO_STR_REGISTER + TMS9900_R14 :                sprintf(info->s = cpuintrf_temp_str(), "R14:%04X", I.FR[14]); break;
+	case CPUINFO_STR_REGISTER + TMS9900_R15 :                sprintf(info->s = cpuintrf_temp_str(), "R15:%04X", I.FR[15]); break;
 #endif
 	}
 }
+

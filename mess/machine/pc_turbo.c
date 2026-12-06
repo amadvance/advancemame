@@ -7,9 +7,7 @@
 #include "driver.h"
 #include "pc_turbo.h"
 
-
-struct pc_turbo_info
-{
+struct pc_turbo_info {
 	int cpunum;
 	int port;
 	int mask;
@@ -18,28 +16,23 @@ struct pc_turbo_info
 	double on_speed;
 };
 
-
-
-static void pc_turbo_callback(void *param)
+static void pc_turbo_callback(void* param)
 {
-	struct pc_turbo_info *ti;
+	struct pc_turbo_info* ti;
 	int val;
-	
+
 	ti = param;
 	val = readinputport(ti->port) & ti->mask;
 
-	if (val != ti->cur_val)
-	{
+	if (val != ti->cur_val) {
 		ti->cur_val = val;
 		cpunum_set_clockscale(ti->cpunum, val ? ti->on_speed : ti->off_speed);
 	}
 }
 
-
-
 int pc_turbo_setup(int cpunum, int port, int mask, double off_speed, double on_speed)
 {
-	struct pc_turbo_info *ti;
+	struct pc_turbo_info* ti;
 
 	ti = auto_malloc(sizeof(struct pc_turbo_info));
 	ti->cpunum = cpunum;
@@ -51,3 +44,4 @@ int pc_turbo_setup(int cpunum, int port, int mask, double off_speed, double on_s
 	timer_pulse_ptr(TIME_IN_SEC(0.1), ti, pc_turbo_callback);
 	return 0;
 }
+

@@ -26,9 +26,9 @@ static void mbee_fdc_callback(int);
 
 static z80pio_interface pio_intf =
 {
-	pio_interrupt,	/* callback when change interrupt status */
-	0,				/* portA ready active callback (do not support yet)*/
-	0				/* portB ready active callback (do not support yet)*/
+	pio_interrupt, /* callback when change interrupt status */
+	0,             /* portA ready active callback (do not support yet)*/
+	0              /* portB ready active callback (do not support yet)*/
 };
 
 static void pio_interrupt(int state)
@@ -36,13 +36,13 @@ static void pio_interrupt(int state)
 	cpunum_set_input_line(0, 0, state ? ASSERT_LINE : CLEAR_LINE);
 }
 
-MACHINE_RESET( mbee )
+MACHINE_RESET(mbee)
 {
 	z80pio_init(0, &pio_intf);
-    wd179x_init(WD_TYPE_179X,mbee_fdc_callback);
+	wd179x_init(WD_TYPE_179X, mbee_fdc_callback);
 }
 
-static mess_image *cassette_device_image(void)
+static mess_image* cassette_device_image(void)
 {
 	return image_from_devtype_and_index(IO_CASSETTE, 0);
 }
@@ -58,28 +58,27 @@ static mess_image *cassette_device_image(void)
  * 6    speaker
  * 7    network interrupt
  */
-READ8_HANDLER ( mbee_pio_r )
+READ8_HANDLER(mbee_pio_r)
 {
-    UINT8 data = (offset & 2) ? z80pio_c_r(0, offset & 1) : z80pio_d_r(0, offset & 1);
-	if( offset != 2 )
+	UINT8 data = (offset & 2) ? z80pio_c_r(0, offset & 1) : z80pio_d_r(0, offset & 1);
+	if (offset != 2)
 		return data;
 
-    data |= 0x01;
+	data |= 0x01;
 	if (cassette_input(cassette_device_image()) > 0.03)
 		data &= ~0x01;
 
-    return data;
+	return data;
 }
 
-WRITE8_HANDLER ( mbee_pio_w )
+WRITE8_HANDLER(mbee_pio_w)
 {
 	if (offset & 2)
 		z80pio_c_w(0, offset & 1, data);
 	else
 		z80pio_d_w(0, offset & 1, data);
 
-	if( offset == 2 )
-	{
+	if (offset == 2) {
 		cassette_output(cassette_device_image(), (data & 0x02) ? -1.0 : +1.0);
 		speaker_level_w(0, (data >> 6) & 1);
 	}
@@ -87,30 +86,29 @@ WRITE8_HANDLER ( mbee_pio_w )
 
 static void mbee_fdc_callback(int param)
 {
-	switch( param )
-	{
-	case WD179X_IRQ_CLR:
+	switch (param) {
+	case WD179X_IRQ_CLR :
 		fdc_status &= ~0x40;
-        break;
-	case WD179X_IRQ_SET:
+		break;
+	case WD179X_IRQ_SET :
 		fdc_status |= 0x40;
-        break;
-	case WD179X_DRQ_CLR:
+		break;
+	case WD179X_DRQ_CLR :
 		fdc_status &= ~0x80;
 		break;
-	case WD179X_DRQ_SET:
+	case WD179X_DRQ_SET :
 		fdc_status |= 0x80;
-        break;
-    }
+		break;
+	}
 }
 
- READ8_HANDLER ( mbee_fdc_status_r )
+READ8_HANDLER(mbee_fdc_status_r)
 {
 	logerror("mbee fdc_motor_r $%02X\n", fdc_status);
 	return fdc_status;
 }
 
-WRITE8_HANDLER ( mbee_fdc_motor_w )
+WRITE8_HANDLER(mbee_fdc_motor_w)
 {
 	logerror("mbee fdc_motor_w $%02X\n", data);
 	/*
@@ -125,36 +123,32 @@ WRITE8_HANDLER ( mbee_fdc_motor_w )
 	fdc_den = (data >> 3) & 1;
 	wd179x_set_drive(fdc_drv);
 	wd179x_set_side(fdc_head);
-	if (data & (1<<3))
-	{
-	   wd179x_set_density(DEN_FM_HI);
-	}
-	else
-	{
-	   wd179x_set_density(DEN_MFM_LO);
+	if (data & (1 << 3)) {
+		wd179x_set_density(DEN_FM_HI);
+	} else {
+		wd179x_set_density(DEN_MFM_LO);
 	}
 
 }
 
 void mbee_interrupt(void)
 {
-    /* once per frame, pulse the PIO B bit 7 */
-    logerror("mbee interrupt\n");
+	/* once per frame, pulse the PIO B bit 7 */
+	logerror("mbee interrupt\n");
 	z80pio_p_w(0, 1, 0x80);
-    z80pio_p_w(0, 1, 0x00);
+	z80pio_p_w(0, 1, 0x00);
 }
 
-DEVICE_LOAD( mbee_cart )
+DEVICE_LOAD(mbee_cart)
 {
 	int size = mame_fsize(file);
-	UINT8 *mem = malloc(size);
-	if( mem )
-	{
-		if( mame_fread(file, mem, size) == size )
-		{
-			memcpy(memory_region(REGION_CPU1)+0x8000, mem, size);
+	UINT8* mem = malloc(size);
+	if (mem) {
+		if (mame_fread(file, mem, size) == size) {
+			memcpy(memory_region(REGION_CPU1) + 0x8000, mem, size);
 		}
 		free(mem);
 	}
 	return INIT_PASS;
 }
+

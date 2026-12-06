@@ -98,13 +98,13 @@ static void init_ti99_2_32(void)
 	ROM_paged = 1;
 }
 
-#define TI99_2_32_ROMPAGE0 (memory_region(REGION_CPU1)+0x4000)
-#define TI99_2_32_ROMPAGE1 (memory_region(REGION_CPU1)+0x10000)
+#define TI99_2_32_ROMPAGE0 (memory_region(REGION_CPU1) + 0x4000)
+#define TI99_2_32_ROMPAGE1 (memory_region(REGION_CPU1) + 0x10000)
 
-static MACHINE_RESET( ti99_2 )
+static MACHINE_RESET(ti99_2)
 {
-	if (! ROM_paged)
-		memory_set_bankptr(1, memory_region(REGION_CPU1)+0x4000);
+	if (!ROM_paged)
+		memory_set_bankptr(1, memory_region(REGION_CPU1) + 0x4000);
 	else
 		memory_set_bankptr(1, TI99_2_32_ROMPAGE0);
 }
@@ -114,7 +114,6 @@ static void ti99_2_vblank_interrupt(void)
 	/* We trigger a level-4 interrupt.  The PULSE_LINE is a mere guess. */
 	cpunum_set_input_line(0, 1, PULSE_LINE);
 }
-
 
 /*
  * TI99/2 vdp emulation.
@@ -139,13 +138,13 @@ static unsigned short ti99_2_colortable[] =
 	0, 1
 };
 
-#define TI99_2_PALETTE_SIZE sizeof(ti99_2_palette)/3
-#define TI99_2_COLORTABLE_SIZE sizeof(ti99_2_colortable)/2
+#define TI99_2_PALETTE_SIZE    sizeof(ti99_2_palette) / 3
+#define TI99_2_COLORTABLE_SIZE sizeof(ti99_2_colortable) / 2
 
 static PALETTE_INIT(ti99_2)
 {
 	palette_set_colors(0, ti99_2_palette, TI99_2_PALETTE_SIZE);
-	memcpy(colortable, & ti99_2_colortable, sizeof(ti99_2_colortable));
+	memcpy(colortable, &ti99_2_colortable, sizeof(ti99_2_colortable));
 }
 
 static VIDEO_START(ti99_2)
@@ -161,23 +160,19 @@ static VIDEO_UPDATE(ti99_2)
 {
 	int i, sx, sy;
 
-
 	sx = sy = 0;
 
-	for (i = 0; i < 768; i++)
-	{
-		if (dirtybuffer[i])
-		{
+	for (i = 0; i < 768; i++) {
+		if (dirtybuffer[i]) {
 			dirtybuffer[i] = 0;
 
 			/* Is the char code masked or not ??? */
 			drawgfx(tmpbitmap, Machine->gfx[0], videoram[i] & 0x7F, 0,
-			          0, 0, sx, sy, &Machine->visible_area, TRANSPARENCY_NONE, 0);
+				0, 0, sx, sy, &Machine->visible_area, TRANSPARENCY_NONE, 0);
 		}
 
 		sx += 8;
-		if (sx == 256)
-		{
+		if (sx == 256) {
 			sx = 0;
 			sy += 8;
 		}
@@ -188,38 +183,36 @@ static VIDEO_UPDATE(ti99_2)
 
 static gfx_layout ti99_2_charlayout =
 {
-	8,8,        /* 8 x 8 characters */
-	128,        /* 128 characters */
-	1,          /* 1 bits per pixel */
-	{ 0 },      /* no bitplanes; 1 bit per pixel */
+	8, 8,  /* 8 x 8 characters */
+	128,   /* 128 characters */
+	1,     /* 1 bits per pixel */
+	{ 0 }, /* no bitplanes; 1 bit per pixel */
 	/* x offsets */
-	{ 0,1,2,3,4,5,6,7 },
+	{ 0, 1, 2, 3, 4, 5, 6, 7 },
 	/* y offsets */
-	{ 0*8, 1*8, 2*8, 3*8, 4*8, 5*8, 6*8, 7*8, },
-	8*8         /* every char takes 8 bytes */
+	{ 0 * 8, 1 * 8, 2 * 8, 3 * 8, 4 * 8, 5 * 8, 6 * 8, 7 * 8, },
+	8 * 8 /* every char takes 8 bytes */
 };
 
 static gfx_decode gfxdecodeinfo[] =
 {
-	{ REGION_CPU1, 0x1c00, & ti99_2_charlayout, 0, 0 },
-	{ -1 }    /* end of array */
+	{ REGION_CPU1, 0x1c00, &ti99_2_charlayout, 0, 0 },
+	{ -1 } /* end of array */
 };
-
 
 /* Memory map - see description above */
 
 static ADDRESS_MAP_START(ti99_2_memmap, ADDRESS_SPACE_PROGRAM, 8)
 
-	AM_RANGE(0x0000, 0x3fff) AM_READWRITE(MRA8_ROM, MWA8_ROM)		/*system ROM*/
-	AM_RANGE(0x4000, 0x5fff) AM_READWRITE(MRA8_BANK1, MWA8_BANK1)	/*system ROM, banked on 32kb ROMs protos*/
-	AM_RANGE(0x6000, 0xdfff) AM_READWRITE(MRA8_NOP, MWA8_NOP)		/*free for expansion*/
-	AM_RANGE(0xe000, 0xebff) AM_READWRITE(MRA8_RAM, MWA8_RAM)		/*system RAM*/
-	AM_RANGE(0xec00, 0xeeff) AM_READWRITE(MRA8_RAM, ti99_2_video_w) AM_BASE(& videoram)	/*system RAM: used for video*/
-	AM_RANGE(0xef00, 0xefff) AM_READWRITE(MRA8_RAM, MWA8_RAM)		/*system RAM*/
-	AM_RANGE(0xf000, 0xffff) AM_READWRITE(MRA8_NOP, MWA8_NOP)		/*free for expansion (and internal processor RAM)*/
+	AM_RANGE(0x0000, 0x3fff) AM_READWRITE(MRA8_ROM, MWA8_ROM)                          /*system ROM*/
+	AM_RANGE(0x4000, 0x5fff) AM_READWRITE(MRA8_BANK1, MWA8_BANK1)                      /*system ROM, banked on 32kb ROMs protos*/
+	AM_RANGE(0x6000, 0xdfff) AM_READWRITE(MRA8_NOP, MWA8_NOP)                          /*free for expansion*/
+	AM_RANGE(0xe000, 0xebff) AM_READWRITE(MRA8_RAM, MWA8_RAM)                          /*system RAM*/
+	AM_RANGE(0xec00, 0xeeff) AM_READWRITE(MRA8_RAM, ti99_2_video_w) AM_BASE(&videoram) /*system RAM: used for video*/
+	AM_RANGE(0xef00, 0xefff) AM_READWRITE(MRA8_RAM, MWA8_RAM)                          /*system RAM*/
+	AM_RANGE(0xf000, 0xffff) AM_READWRITE(MRA8_NOP, MWA8_NOP)                          /*free for expansion (and internal processor RAM)*/
 
 ADDRESS_MAP_END
-
 
 /* CRU map - see description above */
 
@@ -229,47 +222,44 @@ static int KeyRow = 0;
 /**
  * Write the current keyboard row
  */
-static WRITE8_HANDLER ( ti99_2_write_kbd )
+static WRITE8_HANDLER(ti99_2_write_kbd)
 {
-	offset &= 0x7;  /* other address lines are not decoded */
+	offset &= 0x7; /* other address lines are not decoded */
 
-	if (offset <= 2)
-	{
+	if (offset <= 2) {
 		/* this implementation is just a guess */
 		if (data)
 			KeyRow |= 1 << offset;
 		else
-			KeyRow &= ~ (1 << offset);
+			KeyRow &= ~(1 << offset);
 	}
 	/* now, we handle ROM paging */
-	if (ROM_paged)
-	{	/* if we have paged ROMs, page according to S0 keyboard interface line */
+	if (ROM_paged) { /* if we have paged ROMs, page according to S0 keyboard interface line */
 		memory_set_bankptr(1, (KeyRow == 0) ? TI99_2_32_ROMPAGE1 : TI99_2_32_ROMPAGE0);
 	}
 }
 
-static WRITE8_HANDLER ( ti99_2_write_misc_cru )
+static WRITE8_HANDLER(ti99_2_write_misc_cru)
 {
-	offset &= 0x7;  /* other address lines are not decoded */
+	offset &= 0x7; /* other address lines are not decoded */
 
-	switch (offset)
-	{
-	case 0:
-	case 1:
-	case 2:
-	case 3:
+	switch (offset) {
+	case 0 :
+	case 1 :
+	case 2 :
+	case 3 :
 		/* ALC I/O */
 		break;
-	case 4:
+	case 4 :
 		/* ALC HSK */
 		break;
-	case 5:
+	case 5 :
 		/* ALC BAV */
 		break;
-	case 6:
+	case 6 :
 		/* cassette output */
 		break;
-	case 7:
+	case 7 :
 		/* video enable */
 		break;
 	}
@@ -285,12 +275,12 @@ ADDRESS_MAP_END
 /**
  * Read keys in the current row
  */
-static  READ8_HANDLER ( ti99_2_read_kbd )
+static READ8_HANDLER(ti99_2_read_kbd)
 {
 	return readinputport(KeyRow);
 }
 
-static  READ8_HANDLER ( ti99_2_read_misc_cru )
+static READ8_HANDLER(ti99_2_read_misc_cru)
 {
 	return 0;
 }
@@ -302,82 +292,80 @@ static ADDRESS_MAP_START(ti99_2_readcru, ADDRESS_SPACE_IO, 8)
 
 ADDRESS_MAP_END
 
-
 /* ti99/2 : 54-key keyboard */
 INPUT_PORTS_START(ti99_2)
 
-	PORT_START    /* col 0 */
-		PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("1 ! DEL") PORT_CODE(KEYCODE_1)
-		PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("2 @ INS") PORT_CODE(KEYCODE_2)
-		PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("3 #") PORT_CODE(KEYCODE_3)
-		PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("4 $ CLEAR") PORT_CODE(KEYCODE_4)
-		PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("5 % BEGIN") PORT_CODE(KEYCODE_5)
-		PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("6 ^ PROC'D") PORT_CODE(KEYCODE_6)
-		PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("7 & AID") PORT_CODE(KEYCODE_7)
-		PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("8 * REDO") PORT_CODE(KEYCODE_8)
+	PORT_START /* col 0 */
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("1 ! DEL") PORT_CODE(KEYCODE_1)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("2 @ INS") PORT_CODE(KEYCODE_2)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("3 #") PORT_CODE(KEYCODE_3)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("4 $ CLEAR") PORT_CODE(KEYCODE_4)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("5 % BEGIN") PORT_CODE(KEYCODE_5)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("6 ^ PROC'D") PORT_CODE(KEYCODE_6)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("7 & AID") PORT_CODE(KEYCODE_7)
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("8 * REDO") PORT_CODE(KEYCODE_8)
 
-	PORT_START    /* col 1 */
-		PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("q Q") PORT_CODE(KEYCODE_Q)
-		PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("w W ~") PORT_CODE(KEYCODE_W)
-		PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("e E (UP)") PORT_CODE(KEYCODE_E)
-		PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("r R [") PORT_CODE(KEYCODE_R)
-		PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("t T ]") PORT_CODE(KEYCODE_T)
-		PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("y Y") PORT_CODE(KEYCODE_Y)
-		PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("i I ?") PORT_CODE(KEYCODE_I)
-		PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("9 ( BACK") PORT_CODE(KEYCODE_9)
+	PORT_START /* col 1 */
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("q Q") PORT_CODE(KEYCODE_Q)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("w W ~") PORT_CODE(KEYCODE_W)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("e E (UP)") PORT_CODE(KEYCODE_E)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("r R [") PORT_CODE(KEYCODE_R)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("t T ]") PORT_CODE(KEYCODE_T)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("y Y") PORT_CODE(KEYCODE_Y)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("i I ?") PORT_CODE(KEYCODE_I)
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("9 ( BACK") PORT_CODE(KEYCODE_9)
 
-	PORT_START    /* col 2 */
-		PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("a A") PORT_CODE(KEYCODE_A)
-		PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("s S (LEFT)") PORT_CODE(KEYCODE_S)
-		PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("d D (RIGHT)") PORT_CODE(KEYCODE_D)
-		PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("f F {") PORT_CODE(KEYCODE_F)
-		PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("h H") PORT_CODE(KEYCODE_H)
-		PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("u U _") PORT_CODE(KEYCODE_U)
-		PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("o O '") PORT_CODE(KEYCODE_O)
-		PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("0 )") PORT_CODE(KEYCODE_0)
+	PORT_START /* col 2 */
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("a A") PORT_CODE(KEYCODE_A)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("s S (LEFT)") PORT_CODE(KEYCODE_S)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("d D (RIGHT)") PORT_CODE(KEYCODE_D)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("f F {") PORT_CODE(KEYCODE_F)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("h H") PORT_CODE(KEYCODE_H)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("u U _") PORT_CODE(KEYCODE_U)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("o O '") PORT_CODE(KEYCODE_O)
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("0 )") PORT_CODE(KEYCODE_0)
 
-	PORT_START    /* col 3 */
-		PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("z Z \\") PORT_CODE(KEYCODE_Z)
-		PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("x X (DOWN)") PORT_CODE(KEYCODE_X)
-		PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("c C `") PORT_CODE(KEYCODE_C)
-		PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("g G }") PORT_CODE(KEYCODE_G)
-		PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("j J") PORT_CODE(KEYCODE_J)
-		PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("k K") PORT_CODE(KEYCODE_K)
-		PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("p P \"") PORT_CODE(KEYCODE_P)
-		PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("= + QUIT") PORT_CODE(KEYCODE_EQUALS)
+	PORT_START /* col 3 */
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("z Z \\") PORT_CODE(KEYCODE_Z)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("x X (DOWN)") PORT_CODE(KEYCODE_X)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("c C `") PORT_CODE(KEYCODE_C)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("g G }") PORT_CODE(KEYCODE_G)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("j J") PORT_CODE(KEYCODE_J)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("k K") PORT_CODE(KEYCODE_K)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("p P \"") PORT_CODE(KEYCODE_P)
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("= + QUIT") PORT_CODE(KEYCODE_EQUALS)
 
-	PORT_START    /* col 4 */
-		PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("SHIFT") PORT_CODE(KEYCODE_LSHIFT/*KEYCODE_CAPSLOCK*/)
-		PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("CTRL") PORT_CODE(KEYCODE_LCONTROL)
-		PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("v V") PORT_CODE(KEYCODE_V)
-		PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("n N") PORT_CODE(KEYCODE_N)
-		PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME(", <") PORT_CODE(KEYCODE_COMMA)
-		PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("l L") PORT_CODE(KEYCODE_L)
-		PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("; :") PORT_CODE(KEYCODE_COLON)
-		PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("/ -") PORT_CODE(KEYCODE_SLASH)
+	PORT_START /* col 4 */
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("SHIFT") PORT_CODE(KEYCODE_LSHIFT /*KEYCODE_CAPSLOCK*/)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("CTRL") PORT_CODE(KEYCODE_LCONTROL)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("v V") PORT_CODE(KEYCODE_V)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("n N") PORT_CODE(KEYCODE_N)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME(", <") PORT_CODE(KEYCODE_COMMA)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("l L") PORT_CODE(KEYCODE_L)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("; :") PORT_CODE(KEYCODE_COLON)
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("/ -") PORT_CODE(KEYCODE_SLASH)
 
-	PORT_START    /* col 5 */
-		PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("BREAK") PORT_CODE(KEYCODE_ESC)
-		PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("(SPACE)") PORT_CODE(KEYCODE_SPACE)
-		PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("b B") PORT_CODE(KEYCODE_B)
-		PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("m M") PORT_CODE(KEYCODE_M)
-		PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME(". >") PORT_CODE(KEYCODE_STOP)
-		PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("FCTN") PORT_CODE(KEYCODE_LALT)
-		PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("SHIFT") PORT_CODE(KEYCODE_RSHIFT)
-		PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("ENTER") PORT_CODE(KEYCODE_ENTER)
+	PORT_START /* col 5 */
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("BREAK") PORT_CODE(KEYCODE_ESC)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("(SPACE)") PORT_CODE(KEYCODE_SPACE)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("b B") PORT_CODE(KEYCODE_B)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("m M") PORT_CODE(KEYCODE_M)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME(". >") PORT_CODE(KEYCODE_STOP)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("FCTN") PORT_CODE(KEYCODE_LALT)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("SHIFT") PORT_CODE(KEYCODE_RSHIFT)
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("ENTER") PORT_CODE(KEYCODE_ENTER)
 
-	PORT_START    /* col 6 */
-		PORT_BIT(0xFF, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_START /* col 6 */
+	PORT_BIT(0xFF, IP_ACTIVE_LOW, IPT_UNUSED)
 
-	PORT_START    /* col 7 */
-		PORT_BIT(0xFF, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_START /* col 7 */
+	PORT_BIT(0xFF, IP_ACTIVE_LOW, IPT_UNUSED)
 
 INPUT_PORTS_END
 
-
 static struct tms9995reset_param ti99_2_processor_config =
 {
-	1           /* enable automatic wait state generation */
+	1 /* enable automatic wait state generation */
 };
 
 static MACHINE_DRIVER_START(ti99_2)
@@ -393,12 +381,12 @@ static MACHINE_DRIVER_START(ti99_2)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
-	MDRV_MACHINE_RESET( ti99_2 )
+	MDRV_MACHINE_RESET(ti99_2)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(256, 192)
-	MDRV_VISIBLE_AREA(0, 256-1, 0, 192-1)
+	MDRV_VISIBLE_AREA(0, 256 - 1, 0, 192 - 1)
 	MDRV_GFXDECODE(gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(TI99_2_PALETTE_SIZE)
 	MDRV_COLORTABLE_LENGTH(TI99_2_COLORTABLE_SIZE)
@@ -411,29 +399,28 @@ static MACHINE_DRIVER_START(ti99_2)
 
 MACHINE_DRIVER_END
 
-
-
 /* ROM loading */
 ROM_START(ti99_224)
 	/* CPU memory space */
-	ROM_REGION(0x10000,REGION_CPU1,0)
-	ROM_LOAD("992rom.bin", 0x0000, 0x6000, NO_DUMP)      /* system ROMs */
+	ROM_REGION(0x10000, REGION_CPU1, 0)
+	ROM_LOAD("992rom.bin", 0x0000, 0x6000, NO_DUMP) /* system ROMs */
 ROM_END
 
 ROM_START(ti99_232)
 	/* 64kb CPU memory space + 8kb to read the extra ROM page */
-	ROM_REGION(0x12000,REGION_CPU1,0)
-	ROM_LOAD("992rom32.bin", 0x0000, 0x6000, NO_DUMP)    /* system ROM - 32kb */
-	ROM_CONTINUE(0x10000,0x2000)
+	ROM_REGION(0x12000, REGION_CPU1, 0)
+	ROM_LOAD("992rom32.bin", 0x0000, 0x6000, NO_DUMP) /* system ROM - 32kb */
+	ROM_CONTINUE(0x10000, 0x2000)
 ROM_END
 
 SYSTEM_CONFIG_START(ti99_2)
-	/* one expansion/cartridge port on the back */
-	/* one cassette unit port */
-	/* Hex-bus disk controller: supports up to 4 floppy disk drives */
-	/* None of these is supported (tape should be easy to emulate) */
+/* one expansion/cartridge port on the back */
+/* one cassette unit port */
+/* Hex-bus disk controller: supports up to 4 floppy disk drives */
+/* None of these is supported (tape should be easy to emulate) */
 SYSTEM_CONFIG_END
 
 /* YEAR	NAME		PARENT		COMPAT	MACHINE		INPUT	INIT		CONFIG		COMPANY					FULLNAME */
-COMP(	1983,	ti99_224,	0,			0,		ti99_2,		ti99_2,	ti99_2_24,	ti99_2,		"Texas Instruments",	"TI-99/2 BASIC Computer (24kb ROMs)" , 0)
-COMP(	1983,	ti99_232,	ti99_224,	0,		ti99_2,		ti99_2,	ti99_2_32,	ti99_2,		"Texas Instruments",	"TI-99/2 BASIC Computer (32kb ROMs)" , 0)
+COMP(1983, ti99_224, 0, 0, ti99_2, ti99_2, ti99_2_24, ti99_2, "Texas Instruments", "TI-99/2 BASIC Computer (24kb ROMs)", 0)
+COMP(1983, ti99_232, ti99_224, 0, ti99_2, ti99_2, ti99_2_32, ti99_2, "Texas Instruments", "TI-99/2 BASIC Computer (32kb ROMs)", 0)
+

@@ -40,9 +40,11 @@
 
 #include "extra.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /***************************************************************************/
 /* Video mode */
@@ -51,36 +53,36 @@ extern "C" {
  * Flags describing the sync support of a video mode.
  */
 /*@{*/
-#define MODE_FLAGS_RETRACE_WAIT_SYNC  0x0010 /**< The wait syncronous operation is supported. */
-#define MODE_FLAGS_RETRACE_SCROLL_ASYNC  0x0020 /**< The scroll asyncronous (triple buffer irq driven) operation is supported. */
-#define MODE_FLAGS_RETRACE_SCROLL_SYNC   0x0040 /**< The scroll syncronous (double buffer) operation is supported. */
-#define MODE_FLAGS_RETRACE_WRITE_SYNC 0x0080 /**< The write syncronous operation is supported. */
-#define MODE_FLAGS_RETRACE_MASK       0x00F0 /**< Mask. */
+#define MODE_FLAGS_RETRACE_WAIT_SYNC    0x0010 /**< The wait syncronous operation is supported. */
+#define MODE_FLAGS_RETRACE_SCROLL_ASYNC 0x0020 /**< The scroll asyncronous (triple buffer irq driven) operation is supported. */
+#define MODE_FLAGS_RETRACE_SCROLL_SYNC  0x0040 /**< The scroll syncronous (double buffer) operation is supported. */
+#define MODE_FLAGS_RETRACE_WRITE_SYNC   0x0080 /**< The write syncronous operation is supported. */
+#define MODE_FLAGS_RETRACE_MASK         0x00F0 /**< Mask. */
 /*@}*/
 
 /** \name Flags index
  * Flags describing the color index of a video mode.
  */
 /*@{*/
-#define MODE_FLAGS_INDEX_NONE 0x0000 /**< None mode. */
+#define MODE_FLAGS_INDEX_NONE     0x0000 /**< None mode. */
 #define MODE_FLAGS_INDEX_PALETTE8 0x0100 /**< Palette mode. */
-#define MODE_FLAGS_INDEX_BGR8 0x0200 /**< BGR8 mode. */
-#define MODE_FLAGS_INDEX_BGR15 0x0300 /**< BGR15 mode. */
-#define MODE_FLAGS_INDEX_BGR16 0x0400 /**< BGR16 mode. */
-#define MODE_FLAGS_INDEX_BGR24 0x0500 /**< BGR24 mode. */
-#define MODE_FLAGS_INDEX_BGR32 0x0600 /**< BGR32 mode. */
-#define MODE_FLAGS_INDEX_YUY2 0x0700 /**< YUY2 mode. */
-#define MODE_FLAGS_INDEX_TEXT 0x0800 /**< Text mode. */
-#define MODE_FLAGS_INDEX_MASK 0xFF00 /**< Mask. */
+#define MODE_FLAGS_INDEX_BGR8     0x0200 /**< BGR8 mode. */
+#define MODE_FLAGS_INDEX_BGR15    0x0300 /**< BGR15 mode. */
+#define MODE_FLAGS_INDEX_BGR16    0x0400 /**< BGR16 mode. */
+#define MODE_FLAGS_INDEX_BGR24    0x0500 /**< BGR24 mode. */
+#define MODE_FLAGS_INDEX_BGR32    0x0600 /**< BGR32 mode. */
+#define MODE_FLAGS_INDEX_YUY2     0x0700 /**< YUY2 mode. */
+#define MODE_FLAGS_INDEX_TEXT     0x0800 /**< Text mode. */
+#define MODE_FLAGS_INDEX_MASK     0xFF00 /**< Mask. */
 /*@}*/
 
 /** \name Flags internal
  * Flags describing internak info.
  */
 /*@{*/
-#define MODE_FLAGS_INTERNAL_FAKERGB 0x10000 /**< If it's a rgb over a palette. */
+#define MODE_FLAGS_INTERNAL_FAKERGB  0x10000 /**< If it's a rgb over a palette. */
 #define MODE_FLAGS_INTERNAL_FAKETEXT 0x20000 /**< If it's a text mode over a graphics mode. */
-#define MODE_FLAGS_INTERNAL_MASK 0xF0000 /**< Mask. */
+#define MODE_FLAGS_INTERNAL_MASK     0xF0000 /**< Mask. */
 /*@}*/
 
 /** \name Flags user
@@ -107,16 +109,16 @@ struct adv_video_driver_struct;
  * Video mode specification.
  */
 typedef struct vmode_struct {
-	unsigned flags; /**< Flags. */
+	unsigned flags;           /**< Flags. */
 	char name[MODE_NAME_MAX]; /**< Name. */
-	unsigned size_x; /**< Width. */
-	unsigned size_y; /**< Height. */
-	double vclock; /**< Vertical freq, ==0 if not computable. */
-	double hclock; /**< Horiz freq, ==0 if not computable. */
-	int scan; /**< Scan mode. 0=singlescan, 1=doublescan, -1=interlace. */
+	unsigned size_x;          /**< Width. */
+	unsigned size_y;          /**< Height. */
+	double vclock;            /**< Vertical freq, ==0 if not computable. */
+	double hclock;            /**< Horiz freq, ==0 if not computable. */
+	int scan;                 /**< Scan mode. 0=singlescan, 1=doublescan, -1=interlace. */
 
 	unsigned char driver_mode[MODE_DRIVER_MODE_SIZE_MAX]; /**< Driver mode information. */
-	struct adv_video_driver_struct* driver; /**< Video driver of the mode. */
+	struct adv_video_driver_struct* driver;               /**< Video driver of the mode. */
 } adv_mode;
 
 /**
@@ -128,15 +130,15 @@ typedef struct vmode_struct {
 static inline unsigned index_bits_per_pixel(unsigned index)
 {
 	switch (index) {
-	case MODE_FLAGS_INDEX_PALETTE8: return 8;
-	case MODE_FLAGS_INDEX_BGR8: return 8;
-	case MODE_FLAGS_INDEX_BGR15: return 15;
-	case MODE_FLAGS_INDEX_BGR16: return 16;
-	case MODE_FLAGS_INDEX_BGR24: return 24;
-	case MODE_FLAGS_INDEX_BGR32: return 32;
-	case MODE_FLAGS_INDEX_YUY2: return 32;
-	case MODE_FLAGS_INDEX_TEXT: return 16;
-	default: return 0;
+	case MODE_FLAGS_INDEX_PALETTE8 : return 8;
+	case MODE_FLAGS_INDEX_BGR8 : return 8;
+	case MODE_FLAGS_INDEX_BGR15 : return 15;
+	case MODE_FLAGS_INDEX_BGR16 : return 16;
+	case MODE_FLAGS_INDEX_BGR24 : return 24;
+	case MODE_FLAGS_INDEX_BGR32 : return 32;
+	case MODE_FLAGS_INDEX_YUY2 : return 32;
+	case MODE_FLAGS_INDEX_TEXT : return 16;
+	default : return 0;
 	}
 }
 
@@ -149,15 +151,15 @@ static inline unsigned index_bits_per_pixel(unsigned index)
 static inline unsigned index_bytes_per_pixel(unsigned index)
 {
 	switch (index) {
-	case MODE_FLAGS_INDEX_PALETTE8: return 1;
-	case MODE_FLAGS_INDEX_BGR8: return 1;
-	case MODE_FLAGS_INDEX_BGR15: return 2;
-	case MODE_FLAGS_INDEX_BGR16: return 2;
-	case MODE_FLAGS_INDEX_BGR24: return 3;
-	case MODE_FLAGS_INDEX_BGR32: return 4;
-	case MODE_FLAGS_INDEX_YUY2: return 4;
-	case MODE_FLAGS_INDEX_TEXT: return 2;
-	default: return 0;
+	case MODE_FLAGS_INDEX_PALETTE8 : return 1;
+	case MODE_FLAGS_INDEX_BGR8 : return 1;
+	case MODE_FLAGS_INDEX_BGR15 : return 2;
+	case MODE_FLAGS_INDEX_BGR16 : return 2;
+	case MODE_FLAGS_INDEX_BGR24 : return 3;
+	case MODE_FLAGS_INDEX_BGR32 : return 4;
+	case MODE_FLAGS_INDEX_YUY2 : return 4;
+	case MODE_FLAGS_INDEX_TEXT : return 2;
+	default : return 0;
 	}
 }
 
@@ -167,15 +169,15 @@ static inline unsigned index_bytes_per_pixel(unsigned index)
 static inline const char* index_name(unsigned index)
 {
 	switch (index) {
-	case MODE_FLAGS_INDEX_PALETTE8: return "palette8";
-	case MODE_FLAGS_INDEX_BGR8: return "bgr8";
-	case MODE_FLAGS_INDEX_BGR15: return "bgr15";
-	case MODE_FLAGS_INDEX_BGR16: return "bgr16";
-	case MODE_FLAGS_INDEX_BGR24: return "bgr24";
-	case MODE_FLAGS_INDEX_BGR32: return "bgr32";
-	case MODE_FLAGS_INDEX_YUY2: return "yuy2";
-	case MODE_FLAGS_INDEX_TEXT: return "text";
-	default: return "unknown";
+	case MODE_FLAGS_INDEX_PALETTE8 : return "palette8";
+	case MODE_FLAGS_INDEX_BGR8 : return "bgr8";
+	case MODE_FLAGS_INDEX_BGR15 : return "bgr15";
+	case MODE_FLAGS_INDEX_BGR16 : return "bgr16";
+	case MODE_FLAGS_INDEX_BGR24 : return "bgr24";
+	case MODE_FLAGS_INDEX_BGR32 : return "bgr32";
+	case MODE_FLAGS_INDEX_YUY2 : return "yuy2";
+	case MODE_FLAGS_INDEX_TEXT : return "text";
+	default : return "unknown";
 	}
 }
 
@@ -188,13 +190,13 @@ static inline const char* index_name(unsigned index)
 static inline adv_bool index_is_rgb(unsigned index)
 {
 	switch (index & MODE_FLAGS_INDEX_MASK) {
-	case MODE_FLAGS_INDEX_BGR8:
-	case MODE_FLAGS_INDEX_BGR15:
-	case MODE_FLAGS_INDEX_BGR16:
-	case MODE_FLAGS_INDEX_BGR24:
-	case MODE_FLAGS_INDEX_BGR32:
+	case MODE_FLAGS_INDEX_BGR8 :
+	case MODE_FLAGS_INDEX_BGR15 :
+	case MODE_FLAGS_INDEX_BGR16 :
+	case MODE_FLAGS_INDEX_BGR24 :
+	case MODE_FLAGS_INDEX_BGR32 :
 		return 1;
-	default:
+	default :
 		return 0;
 	}
 }
@@ -310,9 +312,11 @@ static inline int mode_scan(const adv_mode* mode)
 
 void mode_reset(adv_mode* mode);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

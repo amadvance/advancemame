@@ -45,77 +45,77 @@
 
 /* 83, 84 contains display variables */
 /* only lower 12 address bits on bus! */
-static ADDRESS_MAP_START(mk2_mem , ADDRESS_SPACE_PROGRAM, 8)
+static ADDRESS_MAP_START(mk2_mem, ADDRESS_SPACE_PROGRAM, 8)
 #ifdef M6504_MEMORY_LAYOUT
-	ADDRESS_MAP_FLAGS( AMEF_ABITS(13) ) /* m6504 */
-	AM_RANGE( 0x0000, 0x01ff) AM_RAM /* 2 2111, should be mirrored */
-	AM_RANGE( 0x0b00, 0x0b0f) AM_READWRITE( rriot_0_r, rriot_0_w )
-	AM_RANGE( 0x0b80, 0x0bbf) AM_RAM /* rriot ram */
-	AM_RANGE( 0x0c00, 0x0fff) AM_ROM /* rriot rom */
-	AM_RANGE( 0x1000, 0x1fff) AM_ROM
+	ADDRESS_MAP_FLAGS(AMEF_ABITS(13)) /* m6504 */
+	AM_RANGE(0x0000, 0x01ff) AM_RAM   /* 2 2111, should be mirrored */
+	AM_RANGE(0x0b00, 0x0b0f) AM_READWRITE(rriot_0_r, rriot_0_w)
+	AM_RANGE(0x0b80, 0x0bbf) AM_RAM /* rriot ram */
+	AM_RANGE(0x0c00, 0x0fff) AM_ROM /* rriot rom */
+	AM_RANGE(0x1000, 0x1fff) AM_ROM
 #else
-	AM_RANGE( 0x0000, 0x01ff) AM_RAM /* 2 2111, should be mirrored */
-	AM_RANGE( 0x8009, 0x8009) AM_NOP /* bit $8009 (ora #$80) causes false accesses */
-	AM_RANGE( 0x8b00, 0x8b0f) AM_READWRITE( rriot_0_r, rriot_0_w )
-	AM_RANGE( 0x8b80, 0x8bbf) AM_RAM /* rriot ram */
-	AM_RANGE( 0x8c00, 0x8fff) AM_ROM /* rriot rom */
-	AM_RANGE( 0xf000, 0xffff) AM_ROM
+	AM_RANGE(0x0000, 0x01ff) AM_RAM /* 2 2111, should be mirrored */
+	AM_RANGE(0x8009, 0x8009) AM_NOP /* bit $8009 (ora #$80) causes false accesses */
+	AM_RANGE(0x8b00, 0x8b0f) AM_READWRITE(rriot_0_r, rriot_0_w)
+	AM_RANGE(0x8b80, 0x8bbf) AM_RAM /* rriot ram */
+	AM_RANGE(0x8c00, 0x8fff) AM_ROM /* rriot rom */
+	AM_RANGE(0xf000, 0xffff) AM_ROM
 #endif
 ADDRESS_MAP_END
 
 #define DIPS_HELPER(bit, name, keycode, r) \
-   PORT_BIT(bit, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME(name) PORT_CODE(keycode) PORT_CODE(r)
+	PORT_BIT(bit, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME(name) PORT_CODE(keycode) PORT_CODE(r)
 
-INPUT_PORTS_START( mk2 )
+INPUT_PORTS_START(mk2)
 	PORT_START
-DIPS_HELPER( 0x001, "NEW GAME", KEYCODE_F3, CODE_NONE) /* seams to be direct wired to reset */
-	DIPS_HELPER( 0x002, "CLEAR", KEYCODE_F1, CODE_NONE)
-	DIPS_HELPER( 0x004, "ENTER", KEYCODE_ENTER, CODE_NONE)
+	DIPS_HELPER(0x001, "NEW GAME", KEYCODE_F3, CODE_NONE) /* seams to be direct wired to reset */
+	DIPS_HELPER(0x002, "CLEAR", KEYCODE_F1, CODE_NONE)
+	DIPS_HELPER(0x004, "ENTER", KEYCODE_ENTER, CODE_NONE)
 	PORT_START
-	DIPS_HELPER( 0x001, "Black A    Black", KEYCODE_A, CODE_NONE)
-	DIPS_HELPER( 0x002, "Black B    Field", KEYCODE_B, CODE_NONE)
-	DIPS_HELPER( 0x004, "Black C    Time?", KEYCODE_C, CODE_NONE)
-	DIPS_HELPER( 0x008, "Black D    Time?", KEYCODE_D, CODE_NONE)
-	DIPS_HELPER( 0x010, "Black E    Time off?", KEYCODE_E, CODE_NONE)
-	DIPS_HELPER( 0x020, "Black F    LEVEL", KEYCODE_F, CODE_NONE)
-	DIPS_HELPER( 0x040, "Black G    Swap", KEYCODE_G, CODE_NONE)
-	DIPS_HELPER( 0x080, "Black H    White", KEYCODE_H, CODE_NONE)
+	DIPS_HELPER(0x001, "Black A    Black", KEYCODE_A, CODE_NONE)
+	DIPS_HELPER(0x002, "Black B    Field", KEYCODE_B, CODE_NONE)
+	DIPS_HELPER(0x004, "Black C    Time?", KEYCODE_C, CODE_NONE)
+	DIPS_HELPER(0x008, "Black D    Time?", KEYCODE_D, CODE_NONE)
+	DIPS_HELPER(0x010, "Black E    Time off?", KEYCODE_E, CODE_NONE)
+	DIPS_HELPER(0x020, "Black F    LEVEL", KEYCODE_F, CODE_NONE)
+	DIPS_HELPER(0x040, "Black G    Swap", KEYCODE_G, CODE_NONE)
+	DIPS_HELPER(0x080, "Black H    White", KEYCODE_H, CODE_NONE)
 	PORT_START
-	DIPS_HELPER( 0x001, "White 1", KEYCODE_1, CODE_NONE)
-	DIPS_HELPER( 0x002, "White 2", KEYCODE_2, CODE_NONE)
-	DIPS_HELPER( 0x004, "White 3", KEYCODE_3, CODE_NONE)
-	DIPS_HELPER( 0x008, "White 4", KEYCODE_4, CODE_NONE)
-	DIPS_HELPER( 0x010, "White 5", KEYCODE_5, CODE_NONE)
-	DIPS_HELPER( 0x020, "White 6", KEYCODE_6, CODE_NONE)
-	DIPS_HELPER( 0x040, "White 7", KEYCODE_7, CODE_NONE)
-	DIPS_HELPER( 0x080, "White 8", KEYCODE_8, CODE_NONE)
+	DIPS_HELPER(0x001, "White 1", KEYCODE_1, CODE_NONE)
+	DIPS_HELPER(0x002, "White 2", KEYCODE_2, CODE_NONE)
+	DIPS_HELPER(0x004, "White 3", KEYCODE_3, CODE_NONE)
+	DIPS_HELPER(0x008, "White 4", KEYCODE_4, CODE_NONE)
+	DIPS_HELPER(0x010, "White 5", KEYCODE_5, CODE_NONE)
+	DIPS_HELPER(0x020, "White 6", KEYCODE_6, CODE_NONE)
+	DIPS_HELPER(0x040, "White 7", KEYCODE_7, CODE_NONE)
+	DIPS_HELPER(0x080, "White 8", KEYCODE_8, CODE_NONE)
 INPUT_PORTS_END
 
-static MACHINE_RESET( mk2 )
+static MACHINE_RESET(mk2)
 {
 	rriot_reset(0);
 }
 
-static MACHINE_DRIVER_START( ccmk2 )
+static MACHINE_DRIVER_START(ccmk2)
 	/* basic machine hardware */
-	MDRV_CPU_ADD(M6502, 1000000)        /* 6504 */
+	MDRV_CPU_ADD(M6502, 1000000) /* 6504 */
 	MDRV_CPU_PROGRAM_MAP(mk2_mem, 0)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(1)
 
-	MDRV_MACHINE_RESET( mk2 )
+	MDRV_MACHINE_RESET(mk2)
 
-    /* video hardware */
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(252, 559)
-	MDRV_VISIBLE_AREA(0, 252-1, 0, 559-1)
+	MDRV_VISIBLE_AREA(0, 252 - 1, 0, 559 - 1)
 	MDRV_PALETTE_LENGTH(242 + 32768)
 	MDRV_COLORTABLE_LENGTH(2)
 	MDRV_PALETTE_INIT(mk2)
 
-	MDRV_VIDEO_START( mk2 )
-	MDRV_VIDEO_UPDATE( mk2 )
+	MDRV_VIDEO_START(mk2)
+	MDRV_VIDEO_UPDATE(mk2)
 
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
@@ -124,9 +124,8 @@ static MACHINE_DRIVER_START( ccmk2 )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.80)
 MACHINE_DRIVER_END
 
-
 ROM_START(ccmk2)
-	ROM_REGION(0x10000,REGION_CPU1,0)
+	ROM_REGION(0x10000, REGION_CPU1, 0)
 #ifdef M6504_MEMORY_LAYOUT
 	ROM_LOAD("024_1879", 0x0c00, 0x0400, CRC(4f28c443) SHA1(e33f8b7f38e54d7a6e0f0763f2328cc12cb0eade))
 	ROM_LOAD("005_2179", 0x1000, 0x1000, CRC(6f10991b) SHA1(90cdc5a15d9ad813ad20410f21081c6e3e481812)) /* chess mate 7.5 */
@@ -152,23 +151,23 @@ ROM_END
  */
 static int mk2_read_a(int chip)
 {
-	int data=0xff;
-	int help=input_port_1_r(0)|input_port_2_r(0); /* looks like white and black keys are the same! */
+	int data = 0xff;
+	int help = input_port_1_r(0) | input_port_2_r(0); /* looks like white and black keys are the same! */
 
-	switch (rriot_0_b_r(0)&0x7) {
-	case 4:
-		if (help&0x20) data&=~0x1; /* F */
-		if (help&0x10) data&=~0x2; /* E */
-		if (help&8) data&=~0x4; /* D */
-		if (help&4) data&=~0x8; /* C */
-		if (help&2) data&=~0x10; /* B */
-		if (help&1) data&=~0x20; /* A */
+	switch (rriot_0_b_r(0) & 0x7) {
+	case 4 :
+		if (help & 0x20) data &= ~0x1;  /* F */
+		if (help & 0x10) data &= ~0x2;  /* E */
+		if (help & 8) data &= ~0x4;     /* D */
+		if (help & 4) data &= ~0x8;     /* C */
+		if (help & 2) data &= ~0x10;    /* B */
+		if (help & 1) data &= ~0x20;    /* A */
 		break;
-	case 5:
-		if (input_port_0_r(0)&4) data&=~0x8; /* Enter */
-		if (input_port_0_r(0)&2) data&=~0x10; /* Clear */
-		if (help&0x80) data&=~0x20; /* H */
-		if (help&0x40) data&=~0x40; /* G */
+	case 5 :
+		if (input_port_0_r(0) & 4) data &= ~0x8;   /* Enter */
+		if (input_port_0_r(0) & 2) data &= ~0x10;  /* Clear */
+		if (help & 0x80) data &= ~0x20;            /* H */
+		if (help & 0x40) data &= ~0x40;            /* G */
 		break;
 	}
 	return data;
@@ -176,25 +175,24 @@ static int mk2_read_a(int chip)
 
 static void mk2_write_a(int chip, int value)
 {
-	int temp=rriot_0_b_r(0);
+	int temp = rriot_0_b_r(0);
 
-
-	switch(temp&0x3) {
-	case 0: case 1: case 2: case 3:
-		mk2_led[temp&3]|=value;
+	switch (temp & 0x3) {
+	case 0 : case 1 : case 2 : case 3 :
+		mk2_led[temp & 3] |= value;
 	}
 }
 
 static int mk2_read_b(int chip)
 {
-	return 0xff&~0x40; /* chip select mapped to pb6 */
+	return 0xff & ~0x40; /* chip select mapped to pb6 */
 }
 
 static void mk2_write_b(int chip, int value)
 {
-	if (value&0x80)
-		DAC_data_w(0,value&1?80:0);
-	mk2_led[4]|=value;
+	if (value & 0x80)
+		DAC_data_w(0, value & 1 ? 80 : 0);
+	mk2_led[4] |= value;
 }
 
 static void mk2_irq(int chip, int level)
@@ -202,7 +200,7 @@ static void mk2_irq(int chip, int level)
 	cpunum_set_input_line(0, M6502_IRQ_LINE, level);
 }
 
-static RRIOT_CONFIG riot={
+static RRIOT_CONFIG riot = {
 	1000000,
 	{ mk2_read_a, mk2_write_a },
 	{ mk2_read_b, mk2_write_b },
@@ -211,9 +209,10 @@ static RRIOT_CONFIG riot={
 
 static void init_mk2(void)
 {
-	rriot_init(0,&riot);
+	rriot_init(0, &riot);
 }
 
 /* YEAR  NAME    PARENT	COMPAT	MACHINE INPUT   INIT    CONFIG    COMPANY   FULLNAME */
-CONS( 1979,	ccmk2,	0,		0,		ccmk2,	mk2,	mk2,	NULL,	  "Quelle International",  "Chess Champion MK II", 0)
+CONS(1979, ccmk2, 0, 0, ccmk2, mk2, mk2, NULL, "Quelle International", "Chess Champion MK II", 0)
 /* second design sold (same computer/program?) */
+

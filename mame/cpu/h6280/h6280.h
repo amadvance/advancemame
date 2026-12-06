@@ -20,35 +20,35 @@ enum {
 	H6280_IRQ_MASK, H6280_TIMER_STATE,
 	H6280_NMI_STATE, H6280_IRQ1_STATE, H6280_IRQ2_STATE, H6280_IRQT_STATE
 #ifdef MAME_DEBUG
-    ,
+	,
 	H6280_M1, H6280_M2, H6280_M3, H6280_M4,
 	H6280_M5, H6280_M6, H6280_M7, H6280_M8
 #endif
 };
 
-#define LAZY_FLAGS  0
+#define LAZY_FLAGS 0
 
-#define H6280_RESET_VEC	0xfffe
-#define H6280_NMI_VEC	0xfffc
-#define H6280_TIMER_VEC	0xfffa
-#define H6280_IRQ1_VEC	0xfff8
-#define H6280_IRQ2_VEC	0xfff6			/* Aka BRK vector */
+#define H6280_RESET_VEC 0xfffe
+#define H6280_NMI_VEC   0xfffc
+#define H6280_TIMER_VEC 0xfffa
+#define H6280_IRQ1_VEC  0xfff8
+#define H6280_IRQ2_VEC  0xfff6 /* Aka BRK vector */
 
-void h6280_get_info(UINT32 state, union cpuinfo *info);
+void h6280_get_info(UINT32 state, union cpuinfo* info);
 
+READ8_HANDLER(H6280_irq_status_r);
+WRITE8_HANDLER(H6280_irq_status_w);
 
-READ8_HANDLER( H6280_irq_status_r );
-WRITE8_HANDLER( H6280_irq_status_w );
-
-READ8_HANDLER( H6280_timer_r );
-WRITE8_HANDLER( H6280_timer_w );
+READ8_HANDLER(H6280_timer_r);
+WRITE8_HANDLER(H6280_timer_w);
 
 /* functions for use by the PSG and joypad port only! */
 UINT8 h6280io_get_buffer(void);
 void h6280io_set_buffer(UINT8);
 
 #ifdef MAME_DEBUG
-extern int Dasm6280(char *buffer, int pc);
+extern int Dasm6280(char* buffer, int pc);
 #endif
 
 #endif /* _H6280_H */
+

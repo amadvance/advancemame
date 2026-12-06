@@ -48,11 +48,11 @@
 #include <sys/ioctl.h>
 #endif
 
-#define EVENT_MOUSE_MAX 8
+#define EVENT_MOUSE_MAX        8
 #define EVENT_MOUSE_DEVICE_MAX 32
-#define EVENT_MOUSE_AXE_MAX 8
+#define EVENT_MOUSE_AXE_MAX    8
 #define EVENT_MOUSE_BUTTON_MAX 16
-#define EVENT_MOUSE_NAME_MAX 128
+#define EVENT_MOUSE_NAME_MAX   128
 
 struct mouse_axe_context {
 	unsigned code;

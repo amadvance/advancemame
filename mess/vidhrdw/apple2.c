@@ -10,51 +10,49 @@
 #include <omp.h>
 #endif
 
-static const UINT8 *a2_videoram;
+static const UINT8* a2_videoram;
 static UINT32 a2_videomask;
 static UINT32 old_a2;
-static tilemap *text_tilemap;
-static tilemap *dbltext_tilemap;
-static tilemap *lores_tilemap;
+static tilemap* text_tilemap;
+static tilemap* dbltext_tilemap;
+static tilemap* lores_tilemap;
 static int text_videobase;
 static int dbltext_videobase;
 static int lores_videobase;
 static int fgcolor, bgcolor, flash;
 static int alt_charset_value;
-static UINT16 *hires_artifact_map;
-static UINT16 *dhires_artifact_map;
-static UINT8 *lores_tiledata;
+static UINT16* hires_artifact_map;
+static UINT16* dhires_artifact_map;
+static UINT8* lores_tiledata;
 
-#define	BLACK	0
-#define DKRED	1
-#define	DKBLUE	2
-#define PURPLE	3
-#define DKGREEN	4
-#define DKGRAY	5
-#define	BLUE	6
-#define LTBLUE	7
-#define BROWN	8
-#define ORANGE	9
-#define	GRAY	10
-#define PINK	11
-#define GREEN	12
-#define YELLOW	13
-#define AQUA	14
-#define	WHITE	15
+#define BLACK   0
+#define DKRED   1
+#define DKBLUE  2
+#define PURPLE  3
+#define DKGREEN 4
+#define DKGRAY  5
+#define BLUE    6
+#define LTBLUE  7
+#define BROWN   8
+#define ORANGE  9
+#define GRAY    10
+#define PINK    11
+#define GREEN   12
+#define YELLOW  13
+#define AQUA    14
+#define WHITE   15
 
-#define ALWAYS_REFRESH			0
-#define FLASH_PERIOD			TIME_IN_SEC(0.25)
-#define PROFILER_VIDEOTOUCH		PROFILER_USER3
+#define ALWAYS_REFRESH      0
+#define FLASH_PERIOD        TIME_IN_SEC(0.25)
+#define PROFILER_VIDEOTOUCH PROFILER_USER3
 
 INLINE UINT32 effective_a2(void)
 {
 	return a2 & a2_videomask;
 }
 
-
-
-static void apple2_draw_tilemap(mame_bitmap *bitmap, const rectangle *cliprect,
-	int beginrow, int endrow, tilemap *tm, int raw_videobase, int *tm_videobase)
+static void apple2_draw_tilemap(mame_bitmap* bitmap, const rectangle* cliprect,
+	int beginrow, int endrow, tilemap* tm, int raw_videobase, int* tm_videobase)
 {
 	rectangle new_cliprect;
 
@@ -67,8 +65,7 @@ static void apple2_draw_tilemap(mame_bitmap *bitmap, const rectangle *cliprect,
 	if (new_cliprect.min_y > new_cliprect.max_y)
 		return;
 
-	if (raw_videobase != *tm_videobase)
-	{
+	if (raw_videobase != *tm_videobase) {
 		*tm_videobase = raw_videobase;
 		tilemap_mark_all_tiles_dirty(tm);
 	}
@@ -81,25 +78,22 @@ static void apple2_generaltext_gettileinfo(int gfxset, int videobase, int memory
 	int current_fgcolor = fgcolor;
 	int current_bgcolor = bgcolor;
 	int i;
-	
+
 	character = a2_videoram[videobase + memory_offset];
 
-	if (effective_a2() & VAR_ALTCHARSET)
-	{
+	if (effective_a2() & VAR_ALTCHARSET) {
 		character |= alt_charset_value;
-	}
-	else if (flash && (character >= 0x40) && (character <= 0x7f))
-	{
+	} else if (flash && (character >= 0x40) && (character <= 0x7f)) {
 		i = current_fgcolor;
 		current_fgcolor = current_bgcolor;
 		current_bgcolor = i;
 	}
 
 	SET_TILE_INFO(
-		gfxset,										/* gfx */
-		character,									/* character */
-		(current_fgcolor * 16) + current_bgcolor,	/* color */
-		0);											/* flags */
+		gfxset,                                   /* gfx */
+		character,                                /* character */
+		(current_fgcolor * 16) + current_bgcolor, /* color */
+		0);                                       /* flags */
 }
 
 static void apple2_text_gettileinfo(int memory_offset)
@@ -115,7 +109,7 @@ static void apple2_dbltext_gettileinfo(int memory_offset)
 static UINT32 apple2_text_getmemoryoffset(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	/* Special Apple II addressing.  Gotta love it. */
-	return (((row & 0x07) << 7) | ((row & 0x18) * 5 + col));
+	return ((row & 0x07) << 7) | ((row & 0x18) * 5 + col);
 }
 
 static UINT32 apple2_dbltext_getmemoryoffset(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
@@ -123,7 +117,7 @@ static UINT32 apple2_dbltext_getmemoryoffset(UINT32 col, UINT32 row, UINT32 num_
 	return apple2_text_getmemoryoffset(col / 2, row, num_cols / 2, num_rows) + ((col % 2) ? 0x00000 : 0x10000);
 }
 
-static void apple2_text_draw(mame_bitmap *bitmap, const rectangle *cliprect, int page, int beginrow, int endrow)
+static void apple2_text_draw(mame_bitmap* bitmap, const rectangle* cliprect, int page, int beginrow, int endrow)
 {
 	if (effective_a2() & VAR_80COL)
 		apple2_draw_tilemap(bitmap, cliprect, beginrow, endrow, dbltext_tilemap, page ? 0x800 : 0x400, &dbltext_videobase);
@@ -133,8 +127,7 @@ static void apple2_text_draw(mame_bitmap *bitmap, const rectangle *cliprect, int
 
 void apple2_set_fgcolor(int color)
 {
-	if (color != fgcolor)
-	{
+	if (color != fgcolor) {
 		tilemap_mark_all_tiles_dirty(text_tilemap);
 		tilemap_mark_all_tiles_dirty(dbltext_tilemap);
 		fgcolor = color;
@@ -143,8 +136,7 @@ void apple2_set_fgcolor(int color)
 
 void apple2_set_bgcolor(int color)
 {
-	if (color != bgcolor)
-	{
+	if (color != bgcolor) {
 		tilemap_mark_all_tiles_dirty(text_tilemap);
 		tilemap_mark_all_tiles_dirty(dbltext_tilemap);
 		bgcolor = color;
@@ -177,7 +169,7 @@ static void apple2_lores_gettileinfo(int memory_offset)
 	pal_data[1] = (ch >> 4) & 0x0f;
 }
 
-static void apple2_lores_draw(mame_bitmap *bitmap, const rectangle *cliprect, int page, int beginrow, int endrow)
+static void apple2_lores_draw(mame_bitmap* bitmap, const rectangle* cliprect, int page, int beginrow, int endrow)
 {
 	apple2_draw_tilemap(bitmap, cliprect, beginrow, endrow, lores_tilemap, page ? 0x800 : 0x400, &lores_videobase);
 }
@@ -188,67 +180,62 @@ static UINT32 apple2_hires_getmemoryoffset(UINT32 col, UINT32 row, UINT32 num_co
 	return apple2_text_getmemoryoffset(col, row / 8, num_cols, num_rows) | ((row & 7) << 10);
 }
 
-static void apple2_hires_draw_rows(mame_bitmap *bitmap, const UINT8 *vram, int beginrow, int endrow, int columns)
+static void apple2_hires_draw_rows(mame_bitmap* bitmap, const UINT8* vram, int beginrow, int endrow, int columns)
 {
 	int row, col, b;
 	int offset;
 	UINT8 vram_row[82];
 	UINT16 v;
-	UINT16 *p;
+	UINT16* p;
 	UINT32 w;
-	UINT16 *artifact_map_ptr;
+	UINT16* artifact_map_ptr;
 
 	vram_row[0] = 0;
 	vram_row[columns + 1] = 0;
 
 	assert((columns == 40) || (columns == 80));
 
-	for (row = beginrow; row <= endrow; row++)
-	{
-		for (col = 0; col < 40; col++)
-		{
+	for (row = beginrow; row <= endrow; row++) {
+		for (col = 0; col < 40; col++) {
 			offset = apple2_hires_getmemoryoffset(col, row, 0, 0);
 
-			switch(columns) {
-			case 40:
-				vram_row[1+col] = vram[offset];
+			switch (columns) {
+			case 40 :
+				vram_row[1 + col] = vram[offset];
 				break;
 
-			case 80:
-				vram_row[1+(col*2)+0] = vram[offset + 0x10000];
-				vram_row[1+(col*2)+1] = vram[offset + 0x00000];
+			case 80 :
+				vram_row[1 + (col * 2) + 0] = vram[offset + 0x10000];
+				vram_row[1 + (col * 2) + 1] = vram[offset + 0x00000];
 				break;
 			}
 		}
 
-		p = (UINT16 *) bitmap->line[row];
+		p = (UINT16*)bitmap->line[row];
 
-		for (col = 0; col < columns; col++)
-		{
-			w =		(((UINT32) vram_row[col+0] & 0x7f) <<  0)
-				|	(((UINT32) vram_row[col+1] & 0x7f) <<  7)
-				|	(((UINT32) vram_row[col+2] & 0x7f) << 14);
-	
-			switch(columns) {
-			case 40:
-				artifact_map_ptr = &hires_artifact_map[((vram_row[col+1] & 0x80) >> 7) * 16];
-				for (b = 0; b < 7; b++)
-				{
-					v = artifact_map_ptr[((w >> (b + 7-1)) & 0x07) | (((b ^ col) & 0x01) << 3)];
+		for (col = 0; col < columns; col++) {
+			w = (((UINT32)vram_row[col + 0] & 0x7f) << 0)
+				| (((UINT32)vram_row[col + 1] & 0x7f) << 7)
+				| (((UINT32)vram_row[col + 2] & 0x7f) << 14);
+
+			switch (columns) {
+			case 40 :
+				artifact_map_ptr = &hires_artifact_map[((vram_row[col + 1] & 0x80) >> 7) * 16];
+				for (b = 0; b < 7; b++) {
+					v = artifact_map_ptr[((w >> (b + 7 - 1)) & 0x07) | (((b ^ col) & 0x01) << 3)];
 					*(p++) = v;
 					*(p++) = v;
 				}
 				break;
 
-			case 80:
-				for (b = 0; b < 7; b++)
-				{
-					v = dhires_artifact_map[((((w >> (b + 7-1)) & 0x0F) * 0x11) >> (((2-(col*7+b))) & 0x03)) & 0x0F];
+			case 80 :
+				for (b = 0; b < 7; b++) {
+					v = dhires_artifact_map[((((w >> (b + 7 - 1)) & 0x0F) * 0x11) >> (((2 - (col * 7 + b))) & 0x03)) & 0x0F];
 					*(p++) = v;
 				}
 				break;
 
-			default:
+			default :
 				assert(0);
 				break;
 			}
@@ -256,9 +243,9 @@ static void apple2_hires_draw_rows(mame_bitmap *bitmap, const UINT8 *vram, int b
 	}
 }
 
-static void apple2_hires_draw(mame_bitmap *bitmap, const rectangle *cliprect, int page, int beginrow, int endrow)
+static void apple2_hires_draw(mame_bitmap* bitmap, const rectangle* cliprect, int page, int beginrow, int endrow)
 {
-	const UINT8 *vram;
+	const UINT8* vram;
 	int columns;
 #ifdef _OPENMP
 	int rowcount;
@@ -273,14 +260,13 @@ static void apple2_hires_draw(mame_bitmap *bitmap, const rectangle *cliprect, in
 		return;
 
 	vram = a2_videoram + (page ? 0x4000 : 0x2000);
-	columns = ((effective_a2() & (VAR_DHIRES|VAR_80COL)) == (VAR_DHIRES|VAR_80COL)) ? 80 : 40;
+	columns = ((effective_a2() & (VAR_DHIRES | VAR_80COL)) == (VAR_DHIRES | VAR_80COL)) ? 80 : 40;
 
 #ifdef _OPENMP
 	rowcount = endrow - beginrow + 1;
 	threads = omp_get_max_threads();
 	threads = MIN(threads, rowcount);
-	if (threads > 1)
-	{
+	if (threads > 1) {
 #pragma omp parallel num_threads(threads)
 		{
 			int thread = omp_get_thread_num();
@@ -296,26 +282,24 @@ static void apple2_hires_draw(mame_bitmap *bitmap, const rectangle *cliprect, in
 	apple2_hires_draw_rows(bitmap, vram, beginrow, endrow, columns);
 }
 
-
-
-int apple2_video_start(const UINT8 *vram, size_t vram_size, UINT32 ignored_softswitches, int hires_modulo)
+int apple2_video_start(const UINT8* vram, size_t vram_size, UINT32 ignored_softswitches, int hires_modulo)
 {
 	int i, j;
 	UINT16 c;
-	UINT8 *apple2_font;
+	UINT8* apple2_font;
 
 	static const UINT8 hires_artifact_color_table[] =
 	{
-		BLACK,	PURPLE,	GREEN,	WHITE,
-		BLACK,	BLUE,	ORANGE,	WHITE
+		BLACK, PURPLE, GREEN, WHITE,
+		BLACK, BLUE, ORANGE, WHITE
 	};
 
 	static const UINT8 dhires_artifact_color_table[] =
 	{
-		BLACK,		DKGREEN,	BROWN,	GREEN,
-		DKRED,		DKGRAY,		ORANGE,	YELLOW,
-		DKBLUE,		BLUE,		GRAY,	AQUA,
-		PURPLE,		LTBLUE,		PINK,	WHITE
+		BLACK, DKGREEN, BROWN, GREEN,
+		DKRED, DKGRAY, ORANGE, YELLOW,
+		DKBLUE, BLUE, GRAY, AQUA,
+		PURPLE, LTBLUE, PINK, WHITE
 	};
 
 	fgcolor = 15;
@@ -329,7 +313,7 @@ int apple2_video_start(const UINT8 *vram, size_t vram_size, UINT32 ignored_softs
 		apple2_text_gettileinfo,
 		apple2_text_getmemoryoffset,
 		TILEMAP_OPAQUE,
-		7*2, 8,
+		7 * 2, 8,
 		40, 24);
 
 	dbltext_tilemap = tilemap_create(
@@ -357,38 +341,32 @@ int apple2_video_start(const UINT8 *vram, size_t vram_size, UINT32 ignored_softs
 
 	if (!text_tilemap || !dbltext_tilemap || !lores_tilemap)
 		return 1;
-	
+
 	/* build lores_tiledata */
-	memset(lores_tiledata + 0*14, 0, 4*14);
-	memset(lores_tiledata + 4*14, 1, 4*14);
+	memset(lores_tiledata + 0 * 14, 0, 4 * 14);
+	memset(lores_tiledata + 4 * 14, 1, 4 * 14);
 
 	/* build hires artifact map */
-	for (i = 0; i < 8; i++)
-	{
-		for (j = 0; j < 2; j++)
-		{
-			if (i & 0x02)
-			{
+	for (i = 0; i < 8; i++) {
+		for (j = 0; j < 2; j++) {
+			if (i & 0x02) {
 				if ((i & 0x05) != 0)
 					c = 3;
 				else
 					c = j ? 2 : 1;
-			}
-			else
-			{
+			} else {
 				if ((i & 0x05) == 0x05)
 					c = j ? 1 : 2;
 				else
 					c = 0;
 			}
-			hires_artifact_map[ 0 + j*8 + i] = hires_artifact_color_table[(c + 0) % hires_modulo];
-			hires_artifact_map[16 + j*8 + i] = hires_artifact_color_table[(c + 4) % hires_modulo];
+			hires_artifact_map[ 0 + j * 8 + i] = hires_artifact_color_table[(c + 0) % hires_modulo];
+			hires_artifact_map[16 + j * 8 + i] = hires_artifact_color_table[(c + 4) % hires_modulo];
 		}
 	}
 
 	/* build double hires artifact map */
-	for (i = 0; i < 16; i++)
-	{
+	for (i = 0; i < 16; i++) {
 		dhires_artifact_map[i] = dhires_artifact_color_table[i];
 	}
 
@@ -398,9 +376,7 @@ int apple2_video_start(const UINT8 *vram, size_t vram_size, UINT32 ignored_softs
 	return 0;
 }
 
-
-
-VIDEO_START( apple2 )
+VIDEO_START(apple2)
 {
 	if (apple2_video_start(mess_ram, mess_ram_size, VAR_80COL | VAR_ALTCHARSET | VAR_DHIRES, 4))
 		return 1;
@@ -411,8 +387,7 @@ VIDEO_START( apple2 )
 	return 0;
 }
 
-
-VIDEO_START( apple2p )
+VIDEO_START(apple2p)
 {
 	if (apple2_video_start(mess_ram, mess_ram_size, VAR_80COL | VAR_ALTCHARSET | VAR_DHIRES, 8))
 		return 1;
@@ -423,22 +398,19 @@ VIDEO_START( apple2p )
 	return 0;
 }
 
-
-VIDEO_START( apple2e )
+VIDEO_START(apple2e)
 {
 	return apple2_video_start(mess_ram, mess_ram_size, 0, 8);
 }
 
-
-VIDEO_UPDATE( apple2 )
+VIDEO_UPDATE(apple2)
 {
 	int page;
 	int new_flash;
 	UINT32 new_a2;
 
-	new_flash = ((int) (timer_get_time() / FLASH_PERIOD)) & 1;
-	if (flash != new_flash)
-	{
+	new_flash = ((int)(timer_get_time() / FLASH_PERIOD)) & 1;
+	if (flash != new_flash) {
 		flash = new_flash;
 		tilemap_mark_all_tiles_dirty(text_tilemap);
 		tilemap_mark_all_tiles_dirty(dbltext_tilemap);
@@ -450,8 +422,7 @@ VIDEO_UPDATE( apple2 )
 		new_a2 &= ~VAR_PAGE2;
 	new_a2 &= VAR_TEXT | VAR_MIXED | VAR_HIRES | VAR_DHIRES | VAR_80COL | VAR_PAGE2 | VAR_ALTCHARSET;
 
-	if (ALWAYS_REFRESH || (new_a2 != old_a2))
-	{
+	if (ALWAYS_REFRESH || (new_a2 != old_a2)) {
 		old_a2 = new_a2;
 		tilemap_mark_all_tiles_dirty(text_tilemap);
 		tilemap_mark_all_tiles_dirty(dbltext_tilemap);
@@ -461,26 +432,17 @@ VIDEO_UPDATE( apple2 )
 	/* choose which page to use */
 	page = (new_a2 & VAR_PAGE2) ? 1 : 0;
 
-	if (effective_a2() & VAR_TEXT)
-	{
+	if (effective_a2() & VAR_TEXT) {
 		apple2_text_draw(bitmap, cliprect, page, 0, 191);
-	}
-	else if ((effective_a2() & VAR_HIRES) && (effective_a2() & VAR_MIXED))
-	{
+	} else if ((effective_a2() & VAR_HIRES) && (effective_a2() & VAR_MIXED)) {
 		apple2_hires_draw(bitmap, cliprect, page, 0, 159);
 		apple2_text_draw(bitmap, cliprect, page, 160, 191);
-	}
-	else if (effective_a2() & VAR_HIRES)
-	{
+	} else if (effective_a2() & VAR_HIRES) {
 		apple2_hires_draw(bitmap, cliprect, page, 0, 191);
-	}
-	else if (effective_a2() & VAR_MIXED)
-	{
+	} else if (effective_a2() & VAR_MIXED) {
 		apple2_lores_draw(bitmap, cliprect, page, 0, 159);
 		apple2_text_draw(bitmap, cliprect, page, 160, 191);
-	}
-	else
-	{
+	} else {
 		apple2_lores_draw(bitmap, cliprect, page, 0, 191);
 	}
 }
@@ -496,3 +458,4 @@ void apple2_video_touch(offs_t offset)
 		tilemap_mark_tile_dirty(lores_tilemap, offset - text_videobase);
 	profiler_mark(PROFILER_END);
 }
+

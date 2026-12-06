@@ -1,6 +1,6 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde
-static void (* sharcdasm_table[256])(UINT32, UINT64) =
+static void (*sharcdasm_table[256])(UINT32, UINT64) =
 {
 	/* 0x00 - 0x0f */
 	dasm_idlenop,
@@ -290,3 +290,4 @@ static void (* sharcdasm_table[256])(UINT32, UINT64) =
 	dasm_indirect_jump_compute_dregdm,
 	dasm_indirect_jump_compute_dregdm,
 };
+

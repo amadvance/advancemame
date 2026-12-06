@@ -35,15 +35,15 @@ size_t snprintfcat(char* buf, size_t size, char const* fmt, ...)
 }
 
 int opt_foreground; /** Run in foreground */
-int opt_stat; /** Print stats */
-int opt_msg; /** Save message */
-int opt_verbose; /** Verbose output */
+int opt_stat;       /** Print stats */
+int opt_msg;        /** Save message */
+int opt_verbose;    /** Verbose output */
 
 /**
  * Backlog
  */
 #define BACKLOG_LINES 256
-#define BACKLOG_MAX 128
+#define BACKLOG_MAX   128
 
 char backlog[BACKLOG_LINES][BACKLOG_MAX];
 int backlog_begin;

@@ -48,28 +48,28 @@
 
 #include "cpuintrf.h"
 
-
 typedef struct {
 	UINT8 (*in)(void);
 } LH5801_CONFIG;
 
 #define LH5801_INT_NONE 0
-#define LH5801_IRQ 1
+#define LH5801_IRQ      1
 
-extern int lh5801_icount;				/* cycle count */
+extern int lh5801_icount; /* cycle count */
 
-    extern void lh5801_init(void);
-extern void lh5801_reset(void *param);
+extern void lh5801_init(void);
+extern void lh5801_reset(void* param);
 extern void lh5801_exit(void);
 extern int lh5801_execute(int cycles);
-extern unsigned lh5801_get_context(void *dst);
-extern void lh5801_set_context(void *src);
+extern unsigned lh5801_get_context(void* dst);
+extern void lh5801_set_context(void* src);
 extern unsigned lh5801_get_reg(int regnum);
 extern void lh5801_set_reg(int regnum, unsigned val);
 extern void lh5801_set_nmi_line(int state);
 extern void lh5801_set_irq_line(int irqline, int state);
 extern void lh5801_set_irq_callback(int (*callback)(int irqline));
-extern const char *lh5801_info(void *context, int regnum);
-extern unsigned lh5801_dasm(char *buffer, unsigned pc);
+extern const char* lh5801_info(void* context, int regnum);
+extern unsigned lh5801_dasm(char* buffer, unsigned pc);
 
 #endif
+

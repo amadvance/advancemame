@@ -67,8 +67,8 @@
 	"MESS - Copyright (C) 1998-2003 by the MESS Team\n" \
 	"MAME - Copyright (C) 1997-2003 by Nicola Salmoria and the MAME Team\n"
 
-#define ADV_TITLE "AdvanceMESS"
-#define ADV_NAME "advmess"
+#define ADV_TITLE       "AdvanceMESS"
+#define ADV_NAME        "advmess"
 #define ADV_NAME_LEGACY "mess"
 
 #else
@@ -77,8 +77,8 @@
 	"AdvanceMAME - Copyright (C) 1999-2018 by Andrea Mazzoleni\n" \
 	"MAME - Copyright (C) 1997-2003 by Nicola Salmoria and the MAME Team\n"
 
-#define ADV_TITLE "AdvanceMAME"
-#define ADV_NAME "advmame"
+#define ADV_TITLE       "AdvanceMAME"
+#define ADV_NAME        "advmame"
 #define ADV_NAME_LEGACY "mame"
 
 #endif
@@ -126,15 +126,15 @@ struct safequit_entry {
 
 struct advance_safequit_config_context {
 	char file_buffer[FILE_MAXPATH]; /**< File safequit.dat to load. */
-	adv_bool debug_flag; /**< Show the debug flag on the screen. */
-	adv_bool safe_exit_flag; /**< Flag for safe exit. */
+	adv_bool debug_flag;            /**< Show the debug flag on the screen. */
+	adv_bool safe_exit_flag;        /**< Flag for safe exit. */
 };
 
 struct advance_safequit_state_context {
 	struct safequit_entry entry_map[SAFEQUIT_ENTRY_MAX];
 	unsigned entry_mac;
 	unsigned status;
-	unsigned coin; /**< Number of coins. */
+	unsigned coin;     /**< Number of coins. */
 	adv_bool coin_set; /**< If the number of coins is valid. */
 };
 
@@ -159,18 +159,18 @@ void advance_safequit_update(struct advance_safequit_context* context);
 /*@{*/
 #define INPUT_PLAYER_MAX 8 /**< Max numer of player. */
 
-#define INPUT_ANALOG_MAX 16 /**< Max number of analog controls for player. */
+#define INPUT_ANALOG_MAX  16    /**< Max number of analog controls for player. */
 #define INPUT_DIGITAL_MAX 16384 /**< Max number of digital ports definition. */
 
 #define INPUT_MAP_MAX 16 /**< Max number of mapping codes. */
 
 #define INPUT_KEYBOARD_MAX 8 /**< Max number of keyboard. */
-#define INPUT_JOY_MAX 8 /**< Max number of joysticks. */
-#define INPUT_MOUSE_MAX 8 /**< Max number of mouses. */
+#define INPUT_JOY_MAX      8 /**< Max number of joysticks. */
+#define INPUT_MOUSE_MAX    8 /**< Max number of mouses. */
 
 #define INPUT_STICK_MAX 8 /**< Max number of sticks for a joystick. */
-#define INPUT_AXE_MAX 8 /**< Max number of axes for a stick or mouse. */
-#define INPUT_DIR_MAX 2 /**< Max number of direction for an axe (up/down or left/right). */
+#define INPUT_AXE_MAX   8 /**< Max number of axes for a stick or mouse. */
+#define INPUT_DIR_MAX   2 /**< Max number of direction for an axe (up/down or left/right). */
 
 #define INPUT_HELP_MAX 512 /**< Max number of help entry. */
 /*@}*/
@@ -188,13 +188,13 @@ struct help_entry {
 
 struct analog_map_entry {
 	unsigned seq[INPUT_MAP_MAX]; /**< Input sequence assigned. */
-	unsigned last; /**< The type of the last input, INPUT_ANALOG_RELATIVE or INPUT_ANALOG_ABSOLUTE.*/
+	unsigned last;               /**< The type of the last input, INPUT_ANALOG_RELATIVE or INPUT_ANALOG_ABSOLUTE.*/
 };
 
 struct advance_input_config_context {
-	int input_idle_limit; /**< Limit of no input to exit. */
-	adv_bool steadykey_flag; /**< Enable the steady-key management. */
-	adv_bool disable_special_flag; /**< Disable the special OS key sequences. */
+	int input_idle_limit;                                                   /**< Limit of no input to exit. */
+	adv_bool steadykey_flag;                                                /**< Enable the steady-key management. */
+	adv_bool disable_special_flag;                                          /**< Disable the special OS key sequences. */
 	struct analog_map_entry analog_map[INPUT_PLAYER_MAX][INPUT_ANALOG_MAX]; /**< Mapping of the analog controls. */
 };
 
@@ -202,24 +202,24 @@ struct advance_input_state_context {
 	adv_bool active_flag; /**< Flag for active input. */
 
 	target_clock_t input_current_clock; /**< Current clock. */
-	target_clock_t input_idle_clock; /**< Clock of last input. */
+	target_clock_t input_idle_clock;    /**< Clock of last input. */
 
-	adv_bool input_forced_exit_flag; /**< Flag to signal the forced exit. */
+	adv_bool input_forced_exit_flag;   /**< Flag to signal the forced exit. */
 	adv_bool input_on_this_frame_flag; /**< Flag used to signal an input on the current frame. */
 
-	unsigned char key_old[INPUT_KEYBOARD_MAX][KEYB_MAX]; /**< Keyboard previous frame state. */
+	unsigned char key_old[INPUT_KEYBOARD_MAX][KEYB_MAX];     /**< Keyboard previous frame state. */
 	unsigned char key_current[INPUT_KEYBOARD_MAX][KEYB_MAX]; /**< Keyboard current frame state. */
 
-	int joystick_button_current[INPUT_JOY_MAX][JOYB_MAX]; /**< Joystick button state. */
-	int joystick_analog_current[INPUT_JOY_MAX][INPUT_STICK_MAX][INPUT_AXE_MAX]; /**< Joystick analog state. */
+	int joystick_button_current[INPUT_JOY_MAX][JOYB_MAX];                                       /**< Joystick button state. */
+	int joystick_analog_current[INPUT_JOY_MAX][INPUT_STICK_MAX][INPUT_AXE_MAX];                 /**< Joystick analog state. */
 	int joystick_digital_current[INPUT_JOY_MAX][INPUT_STICK_MAX][INPUT_AXE_MAX][INPUT_DIR_MAX]; /**< Joystick digital state. */
-	int ball_analog_current[INPUT_JOY_MAX][INPUT_AXE_MAX]; /**< Joystick ball analog state. */
+	int ball_analog_current[INPUT_JOY_MAX][INPUT_AXE_MAX];                                      /**< Joystick ball analog state. */
 
-	int mouse_button_current[INPUT_MOUSE_MAX][MOUSEB_MAX]; /**< Mouse button state. */
+	int mouse_button_current[INPUT_MOUSE_MAX][MOUSEB_MAX];    /**< Mouse button state. */
 	int mouse_analog_current[INPUT_MOUSE_MAX][INPUT_AXE_MAX]; /**< Mouse analog state. */
 
-	int simulate_key0; /**< Key code to simulate. 0 for none. */
-	int simulate_key1; /**< Key code to simulate. 0 for none. */
+	int simulate_key0;    /**< Key code to simulate. 0 for none. */
+	int simulate_key1;    /**< Key code to simulate. 0 for none. */
 	int simulate_counter; /**< Number of frames to simulate the key. */
 };
 
@@ -251,16 +251,16 @@ void advance_input_simulate_key(struct advance_input_context* context, int key0,
 /*@{*/
 #define UI_COLOR_INTERFACE_F 0
 #define UI_COLOR_INTERFACE_B 1
-#define UI_COLOR_TAG_F 2
-#define UI_COLOR_TAG_B 3
-#define UI_COLOR_SELECT_F 4
-#define UI_COLOR_SELECT_B 5
-#define UI_COLOR_HELP_P1 6
-#define UI_COLOR_HELP_P2 7
-#define UI_COLOR_HELP_P3 8
-#define UI_COLOR_HELP_P4 9
-#define UI_COLOR_HELP_OTHER 10
-#define UI_COLOR_MAX 11 /**< Max number of colors. */
+#define UI_COLOR_TAG_F       2
+#define UI_COLOR_TAG_B       3
+#define UI_COLOR_SELECT_F    4
+#define UI_COLOR_SELECT_B    5
+#define UI_COLOR_HELP_P1     6
+#define UI_COLOR_HELP_P2     7
+#define UI_COLOR_HELP_P3     8
+#define UI_COLOR_HELP_P4     9
+#define UI_COLOR_HELP_OTHER  10
+#define UI_COLOR_MAX         11 /**< Max number of colors. */
 /*@}*/
 
 #define UI_ANALOG_MAX 32 /**< Max number of analog controls displayed in the help. */
@@ -276,8 +276,8 @@ struct ui_menu_entry {
 	enum ui_menu_entry_enum type;
 	char text_buffer[128];
 	char option_buffer[128];
-	double* m; /**< DFT modules. */
-	unsigned n; /**< DFT size. */
+	double* m;   /**< DFT modules. */
+	unsigned n;  /**< DFT size. */
 	double cut1; /**< DFT 1st frequency vert line. */
 	double cut2; /**< DFT 2nd frequency vert line. */
 };
@@ -289,52 +289,52 @@ struct ui_menu {
 };
 
 struct ui_color {
-	adv_pixel p; /**< Pixel color in the video format. */
-	adv_pixel f; /**< Pixel foreground color in the RGBA 32 bit format. */
-	adv_pixel b; /**< Pixel background color in the RGBA 32 bit format. */
+	adv_pixel p;     /**< Pixel color in the video format. */
+	adv_pixel f;     /**< Pixel foreground color in the RGBA 32 bit format. */
+	adv_pixel b;     /**< Pixel background color in the RGBA 32 bit format. */
 	adv_color_rgb c; /**< Pixel color. */
 };
 
 struct ui_color_set {
 	adv_color_def def;
-	struct ui_color ui_f; /**< User interface foreground. */
-	struct ui_color ui_b; /**< User interface background. */
-	adv_pixel ui_alpha[256]; /**< Alpha scale for UI. */
-	struct ui_color title_f; /**< Title foreground. */
-	struct ui_color title_b; /**< Title background. */
-	adv_pixel title_alpha[256]; /**< Alpha scale for title. */
-	struct ui_color select_f; /**< Selected menu entry foreground. */
-	struct ui_color select_b; /**< Selected menu entry background. */
+	struct ui_color ui_f;        /**< User interface foreground. */
+	struct ui_color ui_b;        /**< User interface background. */
+	adv_pixel ui_alpha[256];     /**< Alpha scale for UI. */
+	struct ui_color title_f;     /**< Title foreground. */
+	struct ui_color title_b;     /**< Title background. */
+	adv_pixel title_alpha[256];  /**< Alpha scale for title. */
+	struct ui_color select_f;    /**< Selected menu entry foreground. */
+	struct ui_color select_b;    /**< Selected menu entry background. */
 	adv_pixel select_alpha[256]; /**< Alpha scale for selected. */
-	struct ui_color help_p1; /**< Help player 1 foreground. */
-	struct ui_color help_p2; /**< Help player 2 foreground. */
-	struct ui_color help_p3; /**< Help player 3 foreground. */
-	struct ui_color help_p4; /**< Help player 4 foreground. */
-	struct ui_color help_u; /**< Help unassigned foreground. */
+	struct ui_color help_p1;     /**< Help player 1 foreground. */
+	struct ui_color help_p2;     /**< Help player 2 foreground. */
+	struct ui_color help_p3;     /**< Help player 3 foreground. */
+	struct ui_color help_p4;     /**< Help player 4 foreground. */
+	struct ui_color help_u;      /**< Help unassigned foreground. */
 };
 
 struct advance_ui_config_context {
-	unsigned help_mac; /**< Number of help entries. */
+	unsigned help_mac;                          /**< Number of help entries. */
 	struct help_entry help_map[INPUT_HELP_MAX]; /**< Help map. */
-	char help_image_buffer[256]; /**< File name of the help image. */
-	char ui_font_buffer[256]; /**< File name of the font. */
-	unsigned ui_translucency; /**< Translucency factor. */
-	adv_bool ui_speedmark_flag; /**< If display of not the speed mark on screen. */
-	unsigned ui_font_orientation; /**< Orientation for the font. */
-	unsigned ui_font_sizex; /**< X size of the font. */
-	unsigned ui_font_sizey; /**< Y size of the font. */
-	adv_color_rgb ui_color[UI_COLOR_MAX]; /**< Colors. */
+	char help_image_buffer[256];                /**< File name of the help image. */
+	char ui_font_buffer[256];                   /**< File name of the font. */
+	unsigned ui_translucency;                   /**< Translucency factor. */
+	adv_bool ui_speedmark_flag;                 /**< If display of not the speed mark on screen. */
+	unsigned ui_font_orientation;               /**< Orientation for the font. */
+	unsigned ui_font_sizex;                     /**< X size of the font. */
+	unsigned ui_font_sizey;                     /**< Y size of the font. */
+	adv_color_rgb ui_color[UI_COLOR_MAX];       /**< Colors. */
 };
 
 struct advance_ui_state_context {
-	adv_bool ui_extra_flag; /**< Extra frame to be drawn to clear the off game border. */
-	adv_bool ui_message_flag; /**< User interface message display flag. */
+	adv_bool ui_extra_flag;      /**< Extra frame to be drawn to clear the off game border. */
+	adv_bool ui_message_flag;    /**< User interface message display flag. */
 	double ui_message_stop_time; /**< Time to stop thee interface message display. */
 	char ui_message_buffer[256]; /**< User interface message buffer. */
-	adv_bool ui_help_flag; /**< User interface help display flag. */
-	adv_font* ui_font; /**< User interface font. */
-	adv_font* ui_font_oriented; /**< User interface font with blit orientation. */
-	adv_bool ui_menu_flag; /**< Menu display flag. */
+	adv_bool ui_help_flag;       /**< User interface help display flag. */
+	adv_font* ui_font;           /**< User interface font. */
+	adv_font* ui_font_oriented;  /**< User interface font with blit orientation. */
+	adv_bool ui_menu_flag;       /**< Menu display flag. */
 	struct ui_menu_entry* ui_menu_map;
 	unsigned ui_menu_mac;
 	unsigned ui_menu_sel;
@@ -349,16 +349,16 @@ struct advance_ui_state_context {
 	char* ui_scroll_end;
 	unsigned ui_scroll_pos;
 
-	adv_bool ui_direct_text_flag; /**< Direct text on screen flag. */
-	char ui_direct_buffer[256]; /**< Direct text on screen message. */
-	adv_bool ui_direct_slow_flag; /**< Direct slow tag on screen flag. */
+	adv_bool ui_direct_text_flag;      /**< Direct text on screen flag. */
+	char ui_direct_buffer[256];        /**< Direct text on screen message. */
+	adv_bool ui_direct_slow_flag;      /**< Direct slow tag on screen flag. */
 	adv_bool ui_direct_frameskip_flag; /**< Direct frameskip tag on screen flag. */
-	adv_bool ui_direct_fast_flag; /**< Direct fast tag on screen flag. */
+	adv_bool ui_direct_fast_flag;      /**< Direct fast tag on screen flag. */
 
-	adv_bitmap* help_image; /**< Help image. */
+	adv_bitmap* help_image;              /**< Help image. */
 	unsigned analog_hold[UI_ANALOG_MAX]; /**< Frames to keep highlighted each analog control in the help. */
-	adv_color_rgb help_rgb_map[256]; /**< Help image palette. */
-	unsigned help_rgb_max; /**< Help image palette size. */
+	adv_color_rgb help_rgb_map[256];     /**< Help image palette. */
+	unsigned help_rgb_max;               /**< Help image palette size. */
 
 	adv_color_def buffer_def; /**< Color definition of the internal bitmap buffer. */
 
@@ -401,18 +401,18 @@ void advance_ui_changefont(struct advance_ui_context* context, unsigned screen_w
 /* Record */
 
 struct advance_record_config_context {
-	unsigned sound_time; /**< Max recording time in seconds. */
-	unsigned video_time; /**< Max recording time in seconds. */
+	unsigned sound_time;           /**< Max recording time in seconds. */
+	unsigned video_time;           /**< Max recording time in seconds. */
 	char dir_buffer[FILE_MAXPATH]; /**< Directory to store the recording. */
-	adv_bool video_flag; /**< Main activation flag for video recording. */
-	adv_bool sound_flag; /**< Main activation flag for sound recording. */
-	unsigned video_interlace; /**< Interlace factor for the video recording. */
-	unsigned debug_snap_step; /**< Step of frames to snapshot (0 disabled). */
-	unsigned debug_exit; /**< Frame number to automatically exit (0 disabled). */
-	unsigned debug_start; /**< First frame to trace/capture (0 starts immediately). */
-	adv_bool debug_sound; /**< Record audio automatically until exit. */
-	int debug_cpu; /**< CPU number to trace (-1 for all, default -2 disabled). */
-	int debug_watch_cpu; /**< Watched CPU, -1 disables memory logging. */
+	adv_bool video_flag;           /**< Main activation flag for video recording. */
+	adv_bool sound_flag;           /**< Main activation flag for sound recording. */
+	unsigned video_interlace;      /**< Interlace factor for the video recording. */
+	unsigned debug_snap_step;      /**< Step of frames to snapshot (0 disabled). */
+	unsigned debug_exit;           /**< Frame number to automatically exit (0 disabled). */
+	unsigned debug_start;          /**< First frame to trace/capture (0 starts immediately). */
+	adv_bool debug_sound;          /**< Record audio automatically until exit. */
+	int debug_cpu;                 /**< CPU number to trace (-1 for all, default -2 disabled). */
+	int debug_watch_cpu;           /**< Watched CPU, -1 disables memory logging. */
 	unsigned debug_watch_address;
 	unsigned debug_watch_length;
 	int debug_break_cpu; /**< Breakpoint CPU, -1 disables the breakpoint. */
@@ -437,24 +437,24 @@ struct advance_record_state_context {
 
 	struct advance_record_sound_state sound;
 	struct advance_record_sound_state debug_sound;
-	adv_bool debug_sound_failed; /**< Avoid retrying failed debug recordings every frame. */
-	adv_bool video_active_flag; /**< Main activation flag for video recording. */
+	adv_bool debug_sound_failed;   /**< Avoid retrying failed debug recordings every frame. */
+	adv_bool video_active_flag;    /**< Main activation flag for video recording. */
 	adv_bool snapshot_active_flag; /**< Main activatio flag for snapshot recording. */
 
 	double video_frequency;
 	unsigned video_sample_counter;
-	unsigned video_freq_step; /**< Frequency base value. */
-	unsigned video_freq_base; /**< Frequency step value. */
+	unsigned video_freq_step;    /**< Frequency base value. */
+	unsigned video_freq_base;    /**< Frequency step value. */
 	adv_bool video_stopped_flag; /**< If the video recording is stopped. */
 
-	adv_bool debug_break_failed; /**< Failure writing the breakpoint screenshot. */
-	adv_bool debug_break_pending; /**< Capture a frame and exit after a PC match. */
-	unsigned debug_frame_counter; /**< Frame counter for debug features. */
+	adv_bool debug_break_failed;     /**< Failure writing the breakpoint screenshot. */
+	adv_bool debug_break_pending;    /**< Capture a frame and exit after a PC match. */
+	unsigned debug_frame_counter;    /**< Frame counter for debug features. */
 	target_clock_t debug_time_start; /**< Emulation start for frame-limited timing. */
-	target_clock_t debug_time_stop; /**< Time when the frame limit is reached. */
+	target_clock_t debug_time_stop;  /**< Time when the frame limit is reached. */
 
 	char video_file_buffer[FILE_MAXPATH]; /**< Video file */
-	adv_fz* video_f; /**< Video handle */
+	adv_fz* video_f;                      /**< Video handle */
 
 	char snapshot_file_buffer[FILE_MAXPATH]; /**< Shapshot file */
 };
@@ -485,17 +485,17 @@ adv_error advance_record_png_write(adv_fz* f, const void* video_buffer, unsigned
 struct advance_estimate_context {
 	double estimate_mame_full; /**< Estimate time for a MAME full frame */
 	double estimate_mame_skip; /**< Estimate time for a MAME skip frame */
-	double estimate_osd_full; /**< Estimate time for a OSD full frame */
-	double estimate_osd_skip; /**< Estimate time for a OSD skip frame */
+	double estimate_osd_full;  /**< Estimate time for a OSD full frame */
+	double estimate_osd_skip;  /**< Estimate time for a OSD skip frame */
 	double estimate_common_full;
 	double estimate_common_skip;
-	double estimate_frame; /**< Estimate time for a MAME+OSD frame */
-	adv_bool estimate_mame_flag; /**< If last time at point 1 is set */
-	adv_bool estimate_osd_flag; /**< If last time at point 2 is set */
+	double estimate_frame;        /**< Estimate time for a MAME+OSD frame */
+	adv_bool estimate_mame_flag;  /**< If last time at point 1 is set */
+	adv_bool estimate_osd_flag;   /**< If last time at point 2 is set */
 	adv_bool estimate_frame_flag; /**< If last time at point 3 is set */
 	adv_bool estimate_common_flag;
-	double estimate_mame_last; /**< Last time at point 1 */
-	double estimate_osd_last; /**< Last time at point 2 */
+	double estimate_mame_last;  /**< Last time at point 1 */
+	double estimate_osd_last;   /**< Last time at point 2 */
 	double estimate_frame_last; /**< Last time at point 3 */
 	double estimate_common_last;
 };
@@ -515,9 +515,9 @@ void advance_estimate_common_end(struct advance_estimate_context* context, adv_b
 
 /** Sound mode (enumeration). */
 /*@{*/
-#define SOUND_MODE_AUTO -1
-#define SOUND_MODE_MONO 0
-#define SOUND_MODE_STEREO 1
+#define SOUND_MODE_AUTO     -1
+#define SOUND_MODE_MONO     0
+#define SOUND_MODE_STEREO   1
 #define SOUND_MODE_SURROUND 2
 /*@}*/
 
@@ -532,19 +532,19 @@ void advance_estimate_common_end(struct advance_estimate_context* context, adv_b
 #define SOUND_POWER_DB_MAX 120
 
 struct advance_sound_config_context {
-	double latency_time; /**< Requested minimum latency in seconds */
+	double latency_time;           /**< Requested minimum latency in seconds */
 	adv_bool samplerate_auto_flag; /**< Use the preferred sample rate of the sound driver. */
-	int mode; /**< Channel mode. */
-	int attenuation; /**< Sound volume in db (0 == full volume). */
-	int adjust; /**< Sound adjust factor int db for sound normalization. */
-	adv_bool normalize_flag; /**< Adjust the sound volume. */
-	adv_bool mutedemo_flag; /**< Mute on demo. */
-	adv_bool mutestartup_flag; /**< Mute on startup. */
-	int equalizer_low; /**< Equalizer amplification in db for low frequencies. */
-	int equalizer_mid; /**< Equalizer amplification in db for mid frequencies. */
-	int equalizer_high; /**< Equalizer amplification in db for high frequencies. */
-	double eql_cut1; /**< First cut frequency of the equalizer < 0.5. */
-	double eql_cut2; /**< Second cut frequency of the equalizer < 0.5. */
+	int mode;                      /**< Channel mode. */
+	int attenuation;               /**< Sound volume in db (0 == full volume). */
+	int adjust;                    /**< Sound adjust factor int db for sound normalization. */
+	adv_bool normalize_flag;       /**< Adjust the sound volume. */
+	adv_bool mutedemo_flag;        /**< Mute on demo. */
+	adv_bool mutestartup_flag;     /**< Mute on startup. */
+	int equalizer_low;             /**< Equalizer amplification in db for low frequencies. */
+	int equalizer_mid;             /**< Equalizer amplification in db for mid frequencies. */
+	int equalizer_high;            /**< Equalizer amplification in db for high frequencies. */
+	double eql_cut1;               /**< First cut frequency of the equalizer < 0.5. */
+	double eql_cut2;               /**< Second cut frequency of the equalizer < 0.5. */
 };
 
 struct advance_sound_state_context {
@@ -554,26 +554,26 @@ struct advance_sound_state_context {
 
 	unsigned overflow; /**< Overflow in samples. */
 
-	unsigned latency_min; /**< Expected minum latency in samples. */
-	unsigned latency_max; /**< Maximum latency, limitated by the lower driver buffer. */
-	adv_bool fill_flag; /**< Fill the buffer with silence up to the expected latency at the next frame, after a restart of the buffer. */
-	double buffer_time; /**< Buffer size for sample in seconds. */
-	unsigned rate; /**< Current sample rate */
-	int input_mode; /**< Input mode format. */
-	int output_mode; /**< Output mode format. */
-	unsigned input_bytes_per_sample; /**< Input data sample size. */
+	unsigned latency_min;             /**< Expected minum latency in samples. */
+	unsigned latency_max;             /**< Maximum latency, limitated by the lower driver buffer. */
+	adv_bool fill_flag;               /**< Fill the buffer with silence up to the expected latency at the next frame, after a restart of the buffer. */
+	double buffer_time;               /**< Buffer size for sample in seconds. */
+	unsigned rate;                    /**< Current sample rate */
+	int input_mode;                   /**< Input mode format. */
+	int output_mode;                  /**< Output mode format. */
+	unsigned input_bytes_per_sample;  /**< Input data sample size. */
 	unsigned output_bytes_per_sample; /**< Output data sample size. */
-	unsigned snapshot_counter; /**< Current snapshot counter */
+	unsigned snapshot_counter;        /**< Current snapshot counter */
 
 	unsigned sample_mult; /**< Current volume sample multiplicator. */
 
 	unsigned adjust_power_db_map[SOUND_POWER_DB_MAX]; /**< Power normalization table. */
-	unsigned adjust_power_db_counter; /**< Counter of the insertion in the ::adjust_power_db_map table. */
-	unsigned char* adjust_power_history_map; /**< History of the power measures. */
-	unsigned adjust_power_history_max; /**< Size of the history. */
-	unsigned adjust_power_history_mac; /**< Current position in the history. */
+	unsigned adjust_power_db_counter;                 /**< Counter of the insertion in the ::adjust_power_db_map table. */
+	unsigned char* adjust_power_history_map;          /**< History of the power measures. */
+	unsigned adjust_power_history_max;                /**< Size of the history. */
+	unsigned adjust_power_history_mac;                /**< Current position in the history. */
 
-	adv_bool mute_flag; /**< Mute state for demo mode. */
+	adv_bool mute_flag;     /**< Mute state for demo mode. */
 	adv_bool disabled_flag; /**< Mute state for disable mode from OSD. */
 
 	adv_bool equalizer_flag; /**< Main equalizer flag. */
@@ -589,19 +589,19 @@ struct advance_sound_state_context {
 
 	/* Menu state */
 	adv_bool menu_sub_flag; /**< If the sub menu is active. */
-	int menu_sub_selected; /**< Index of the selected sub menu voice. */
+	int menu_sub_selected;  /**< Index of the selected sub menu voice. */
 
-	unsigned dft_size; /**< DFT samples to accumulate. */
-	unsigned dft_padded_size; /**< DFT padded size. */
-	double* dft_window; /**< Window coefficients (dft_size elements). */
+	unsigned dft_size;          /**< DFT samples to accumulate. */
+	unsigned dft_padded_size;   /**< DFT padded size. */
+	double* dft_window;         /**< Window coefficients (dft_size elements). */
 	double* dft_equal_loudness; /**< Equal loudness courve (dft_padded_size elements). */
-	adv_dft dft_plan; /**< DFT plan to execute. */
-	unsigned dft_post_counter; /**< DFT post samples accumulator. */
-	double* dft_post_x; /**< Current post sample data (dft_size elements). */
-	double* dft_post_X; /**< Last post frequency modulo data (dft_padded_size elements). */
-	unsigned dft_pre_counter; /**< DFT post samples accumulator. */
-	double* dft_pre_x; /**< Current post sample data (dft_size elements). */
-	double* dft_pre_X; /**< Last post frequency modulo data (dft_padded_size elements). */
+	adv_dft dft_plan;           /**< DFT plan to execute. */
+	unsigned dft_post_counter;  /**< DFT post samples accumulator. */
+	double* dft_post_x;         /**< Current post sample data (dft_size elements). */
+	double* dft_post_X;         /**< Last post frequency modulo data (dft_padded_size elements). */
+	unsigned dft_pre_counter;   /**< DFT post samples accumulator. */
+	double* dft_pre_x;          /**< Current post sample data (dft_size elements). */
+	double* dft_pre_X;          /**< Last post frequency modulo data (dft_padded_size elements). */
 };
 
 struct advance_sound_context {
@@ -623,51 +623,51 @@ void advance_sound_config_save(struct advance_sound_context* context, const char
 
 /** Software strecth (enumeration). */
 /*@{*/
-#define STRETCH_NONE 0 /**< No stretch. */
-#define STRETCH_INTEGER_XY 1 /**< Only integer strech x2, x3, ... */
+#define STRETCH_NONE                   0 /**< No stretch. */
+#define STRETCH_INTEGER_XY             1 /**< Only integer strech x2, x3, ... */
 #define STRETCH_INTEGER_X_FRACTIONAL_Y 2 /**< Integer stretch on x, fractional on y. */
-#define STRETCH_FRACTIONAL_XY 3 /**< Stretch fractional on x and y. */
+#define STRETCH_FRACTIONAL_XY          3 /**< Stretch fractional on x and y. */
 /*@}*/
 
 /** Hardware stretch (mask). */
 /*@{*/
-#define ADJUST_NONE 0 /**< No mode adjust. */
-#define ADJUST_ADJUST_X 0x1 /**< Adjust the x size. */
-#define ADJUST_ADJUST_CLOCK 0x2 /**< Adjuts the clock. */
-#define ADJUST_GENERATE 0x4 /**< Generate. */
-#define ADJUST_ADJUST_Y 0x8 /**< Adjust the y size. */
+#define ADJUST_NONE                     0    /**< No mode adjust. */
+#define ADJUST_ADJUST_X                 0x1  /**< Adjust the x size. */
+#define ADJUST_ADJUST_CLOCK             0x2  /**< Adjuts the clock. */
+#define ADJUST_GENERATE                 0x4  /**< Generate. */
+#define ADJUST_ADJUST_Y                 0x8  /**< Adjust the y size. */
 #define ADJUST_FAVORITE_SIZE_OVER_CLOCK 0x10 /**< Favorite the size over the clock. */
 /*@}*/
 
 /** Special combine effect (enumeration). */
 /*@{*/
-#define COMBINE_AUTO -1
-#define COMBINE_NONE 0
+#define COMBINE_AUTO   -1
+#define COMBINE_NONE   0
 #define COMBINE_MAXMIN 1
-#define COMBINE_MEAN 2
+#define COMBINE_MEAN   2
 #define COMBINE_FILTER 3
 #define COMBINE_SCALEX 6
 #define COMBINE_SCALEK 7
-#define COMBINE_XBR 8
-#define COMBINE_XBRZ 9
+#define COMBINE_XBR    8
+#define COMBINE_XBRZ   9
 /*@}*/
 
 /** Special additional effect (enumeration). */
 /*@{*/
-#define EFFECT_NONE 0
-#define EFFECT_RGB_TRIAD3PIX 1
-#define EFFECT_RGB_TRIADSTRONG3PIX 2
-#define EFFECT_RGB_TRIAD6PIX 3
-#define EFFECT_RGB_TRIADSTRONG6PIX 4
-#define EFFECT_RGB_TRIAD16PIX 5
+#define EFFECT_NONE                 0
+#define EFFECT_RGB_TRIAD3PIX        1
+#define EFFECT_RGB_TRIADSTRONG3PIX  2
+#define EFFECT_RGB_TRIAD6PIX        3
+#define EFFECT_RGB_TRIADSTRONG6PIX  4
+#define EFFECT_RGB_TRIAD16PIX       5
 #define EFFECT_RGB_TRIADSTRONG16PIX 6
-#define EFFECT_RGB_SCANDOUBLEHORZ 7
-#define EFFECT_RGB_SCANTRIPLEHORZ 8
-#define EFFECT_RGB_SCANDOUBLEVERT 9
-#define EFFECT_RGB_SCANTRIPLEVERT 10
-#define EFFECT_INTERLACE_EVEN 11
-#define EFFECT_INTERLACE_ODD 12
-#define EFFECT_INTERLACE_FILTER 13
+#define EFFECT_RGB_SCANDOUBLEHORZ   7
+#define EFFECT_RGB_SCANTRIPLEHORZ   8
+#define EFFECT_RGB_SCANDOUBLEVERT   9
+#define EFFECT_RGB_SCANTRIPLEVERT   10
+#define EFFECT_INTERLACE_EVEN       11
+#define EFFECT_INTERLACE_ODD        12
+#define EFFECT_INTERLACE_FILTER     13
 /*@}*/
 
 /** Rotate mode (enumeration). */
@@ -691,50 +691,50 @@ void advance_sound_config_save(struct advance_sound_context* context, const char
 
 /** Configuration for the video part. */
 struct advance_video_config_context {
-	adv_bool inlist_combinemax_flag; /**< The game requires the max effect instead of the mean effect for resizing. */
-	adv_bool vsync_flag; /**< If vsync is active. */
-	adv_bool wait_vsync_flag; /**< If wait vsync is active. */
-	adv_bool triplebuf_flag; /**< If triple buffering is active. */
-	int skiplines; /**< Centering value for screen, -1 for auto centering. */
-	int skipcolumns; /**< Centering value for screen, -1 for auto centering. */
-	char resolution_buffer[MODE_NAME_MAX]; /**< Name of the resolution. "auto" for automatic. */
-	adv_bool scanlines_flag; /**< If hardware scanlines are active */
-	int stretch; /**< Type of stretch. One of STRETCH_*. */
-	int adjust; /**< Type of hardware stretch. One of ADJUST_*. */
-	unsigned blit_orientation; /**< Blit orientation mask. Mask of ORIENTATION_*. */
-	unsigned user_orientation; /**< User orientation mask. Mask of ORIENTATION_*. */
-	unsigned game_orientation; /**< Game orientation mask. Mask of ORIENTATION_*. */
-	int combine; /**< Combine effect. Mask of COMBINE_*. */
-	int combine_max; /**< Maximum combine effect. Always starting with COMBINE_XBRZ and then decreasing at runtime. */
-	int combine_write; /**< Combine write effect */
-	int rgb_effect; /**< Special additional effect. Mask of EFFECT_*. */
-	int interlace_effect; /**< Special additional interlace effect. Mask of EFFECT_*. */
-	double turbo_speed_factor; /**< Speed of the turbo function. Multiplicative factor. */
-	double fps_speed_factor; /**< Additional speed factor over the standard value. Multiplicative factor. */
-	double fps_record_speed_factor; /**< Speed factor with native recording. Multiplicative factor. */
-	adv_bool record_speed_flag; /**< If sync_recordspeed is active. */
-	double fps_fixed; /**< Fixed fps. If ==0 use the original fps. */
-	int fastest_time; /**< Time for turbo at the startup [seconds]. */
-	int measure_time; /**< Time for the speed measure [seconds]. */
-	adv_bool restore_flag; /**< Reset the video mode at the exit [boolean]. */
-	unsigned magnify_factor; /**< Magnify factor requested [0=auto,1,2,3,4]. */
-	unsigned magnify_size; /**< Magnify target size. */
-	unsigned index; /**< Index mode. */
-	double frameskip_factor; /**< Current frameskip factor. */
-	adv_bool frameskip_auto_flag; /**< boolean. */
-	double aspect_expansion_factor; /**< Expansion factor of the aspect. */
-	adv_monitor monitor; /**< Monitor specifications. */
+	adv_bool inlist_combinemax_flag;          /**< The game requires the max effect instead of the mean effect for resizing. */
+	adv_bool vsync_flag;                      /**< If vsync is active. */
+	adv_bool wait_vsync_flag;                 /**< If wait vsync is active. */
+	adv_bool triplebuf_flag;                  /**< If triple buffering is active. */
+	int skiplines;                            /**< Centering value for screen, -1 for auto centering. */
+	int skipcolumns;                          /**< Centering value for screen, -1 for auto centering. */
+	char resolution_buffer[MODE_NAME_MAX];    /**< Name of the resolution. "auto" for automatic. */
+	adv_bool scanlines_flag;                  /**< If hardware scanlines are active */
+	int stretch;                              /**< Type of stretch. One of STRETCH_*. */
+	int adjust;                               /**< Type of hardware stretch. One of ADJUST_*. */
+	unsigned blit_orientation;                /**< Blit orientation mask. Mask of ORIENTATION_*. */
+	unsigned user_orientation;                /**< User orientation mask. Mask of ORIENTATION_*. */
+	unsigned game_orientation;                /**< Game orientation mask. Mask of ORIENTATION_*. */
+	int combine;                              /**< Combine effect. Mask of COMBINE_*. */
+	int combine_max;                          /**< Maximum combine effect. Always starting with COMBINE_XBRZ and then decreasing at runtime. */
+	int combine_write;                        /**< Combine write effect */
+	int rgb_effect;                           /**< Special additional effect. Mask of EFFECT_*. */
+	int interlace_effect;                     /**< Special additional interlace effect. Mask of EFFECT_*. */
+	double turbo_speed_factor;                /**< Speed of the turbo function. Multiplicative factor. */
+	double fps_speed_factor;                  /**< Additional speed factor over the standard value. Multiplicative factor. */
+	double fps_record_speed_factor;           /**< Speed factor with native recording. Multiplicative factor. */
+	adv_bool record_speed_flag;               /**< If sync_recordspeed is active. */
+	double fps_fixed;                         /**< Fixed fps. If ==0 use the original fps. */
+	int fastest_time;                         /**< Time for turbo at the startup [seconds]. */
+	int measure_time;                         /**< Time for the speed measure [seconds]. */
+	adv_bool restore_flag;                    /**< Reset the video mode at the exit [boolean]. */
+	unsigned magnify_factor;                  /**< Magnify factor requested [0=auto,1,2,3,4]. */
+	unsigned magnify_size;                    /**< Magnify target size. */
+	unsigned index;                           /**< Index mode. */
+	double frameskip_factor;                  /**< Current frameskip factor. */
+	adv_bool frameskip_auto_flag;             /**< boolean. */
+	double aspect_expansion_factor;           /**< Expansion factor of the aspect. */
+	adv_monitor monitor;                      /**< Monitor specifications. */
 	adv_generate_interpolate_set interpolate; /**< Video mode generator specifications. */
-	adv_crtc_container crtc_bag; /**< All the modelines. */
-	char section_name_buffer[256]; /**< Section used to store the option for the game. */
-	char section_resolution_buffer[256]; /**< Section used to store the option for the resolution. */
+	adv_crtc_container crtc_bag;              /**< All the modelines. */
+	char section_name_buffer[256];            /**< Section used to store the option for the game. */
+	char section_resolution_buffer[256];      /**< Section used to store the option for the resolution. */
 	char section_resolutionclock_buffer[256]; /**< Section used to store the option for the resolution/freq. */
-	char section_orientation_buffer[256]; /**< Section used to store the option for the orientation. */
-	adv_bool smp_flag; /**< Use threads */
-	adv_bool crash_flag; /**< If enable the crash menu entry. */
-	adv_bool rawsound_flag; /**< Force the generation of all the sound samples. */
-	unsigned monitor_aspect_x; /**< Horizontal aspect of the monitor (4 for a standard monitor) */
-	unsigned monitor_aspect_y; /**< Vertical aspect of the monitor (3 for a standard monitor) */
+	char section_orientation_buffer[256];     /**< Section used to store the option for the orientation. */
+	adv_bool smp_flag;                        /**< Use threads */
+	adv_bool crash_flag;                      /**< If enable the crash menu entry. */
+	adv_bool rawsound_flag;                   /**< Force the generation of all the sound samples. */
+	unsigned monitor_aspect_x;                /**< Horizontal aspect of the monitor (4 for a standard monitor) */
+	unsigned monitor_aspect_y;                /**< Vertical aspect of the monitor (3 for a standard monitor) */
 
 	/**
 	 * Use internal sound resampling instead of the changing MAME core sample generation.
@@ -754,36 +754,36 @@ struct advance_video_config_context {
 /** State for the video part. */
 struct advance_video_state_context {
 	int av_sync_map[AUDIOVIDEO_MEASURE_MAX]; /**< Circular buffer of the most recent audio/video syncronization measures. */
-	unsigned av_sync_mac; /**< Current position in the ::av_sync_map buffer. */
+	unsigned av_sync_mac;                    /**< Current position in the ::av_sync_map buffer. */
 
 	/* Game info */
-	adv_bool game_vector_flag; /**< If is a vector game. */
-	double game_fps; /**< Frame rate of the game. */
-	double game_native_fps; /**< Native frame rate of the game without speed factor. */
+	adv_bool game_vector_flag;             /**< If is a vector game. */
+	double game_fps;                       /**< Frame rate of the game. */
+	double game_native_fps;                /**< Native frame rate of the game without speed factor. */
 	unsigned long long game_pixelaspect_x; /**< Pixel aspect of the game */
 	unsigned long long game_pixelaspect_y; /**< Pixel aspect of the game */
-	unsigned game_area_size_x; /**< Max size of the used part. */
-	unsigned game_area_size_y; /**< Max size of the used part. */
-	unsigned game_used_size_x; /**< Current size of the used part. */
-	unsigned game_used_size_y; /**< Current size of the used part. */
-	unsigned game_used_pos_x; /**< Current pos of the used part. */
-	unsigned game_used_pos_y; /**< Current pos of the used part. */
-	int game_bits_per_pixel; /**< Game bits per pixel. */
-	int game_bytes_per_pixel; /**< Game bytes per pixel. */
-	int game_colors; /**< Number of colors used by the game. */
-	adv_bool game_rgb_flag; /**< If the bitmap contains direct RGB colors. */
-	adv_color_def game_color_def; /**< Game color format. */
+	unsigned game_area_size_x;             /**< Max size of the used part. */
+	unsigned game_area_size_y;             /**< Max size of the used part. */
+	unsigned game_used_size_x;             /**< Current size of the used part. */
+	unsigned game_used_size_y;             /**< Current size of the used part. */
+	unsigned game_used_pos_x;              /**< Current pos of the used part. */
+	unsigned game_used_pos_y;              /**< Current pos of the used part. */
+	int game_bits_per_pixel;               /**< Game bits per pixel. */
+	int game_bytes_per_pixel;              /**< Game bytes per pixel. */
+	int game_colors;                       /**< Number of colors used by the game. */
+	adv_bool game_rgb_flag;                /**< If the bitmap contains direct RGB colors. */
+	adv_color_def game_color_def;          /**< Game color format. */
 
 	adv_bool debugger_flag; /**< Debugger show flag. */
 
 	double gamma_effect_factor; /**< Gamma value required by the display effect. */
 
-	adv_mode mode; /**< Video mode. */
-	adv_bool mode_flag; /**< If the mode is set. */
-	unsigned mode_index; /**< Mode index. */
-	double mode_vclock; /**< Vertical clock (normalized). */
-	unsigned long long mode_aspect_factor_x; /**< Video mode size aspect factor. */
-	unsigned long long mode_aspect_factor_y; /**< Video mode size aspect factor. */
+	adv_mode mode;                             /**< Video mode. */
+	adv_bool mode_flag;                        /**< If the mode is set. */
+	unsigned mode_index;                       /**< Mode index. */
+	double mode_vclock;                        /**< Vertical clock (normalized). */
+	unsigned long long mode_aspect_factor_x;   /**< Video mode size aspect factor. */
+	unsigned long long mode_aspect_factor_y;   /**< Video mode size aspect factor. */
 	adv_bool mode_aspect_vertgameinhorzscreen; /**< Video mode for a vertical game in horizontal screen. */
 	unsigned mode_best_size_x;
 	unsigned mode_best_size_y;
@@ -796,37 +796,37 @@ struct advance_video_state_context {
 	double mode_best_vclock;
 
 	/* Palette */
-	unsigned palette_total; /**< Number of entry in the palette. */
-	unsigned palette_dirty_total; /**< Number of entry in the palette dirty. */
-	adv_color_rgb* palette_map; /**< Current palette RGB triplets. */
+	unsigned palette_total;        /**< Number of entry in the palette. */
+	unsigned palette_dirty_total;  /**< Number of entry in the palette dirty. */
+	adv_color_rgb* palette_map;    /**< Current palette RGB triplets. */
 	osd_mask_t* palette_dirty_map; /**< If the palette is dirty this is the list of dirty colors. */
 	osd_mask_t palette_dirty_mask; /**< Mask for the last dirty element. */
-	adv_bool palette_dirty_flag; /**< If the current palette dirty, it need to be updated. */
-	uint32* palette_index32_map; /**< Software palette at 32 bit. */
-	uint16* palette_index16_map; /**< Software palette at 16 bit. */
-	uint8* palette_index8_map; /**< Software palette at 8 bit. */
-	uint32* buffer_index32_map; /**< Software buffer palette at 32 bit. */
-	uint16* buffer_index16_map; /**< Software buffer palette at 16 bit. */
-	uint8* buffer_index8_map; /**< Software buffer palette at 8 bit. */
+	adv_bool palette_dirty_flag;   /**< If the current palette dirty, it need to be updated. */
+	uint32* palette_index32_map;   /**< Software palette at 32 bit. */
+	uint16* palette_index16_map;   /**< Software palette at 16 bit. */
+	uint8* palette_index8_map;     /**< Software palette at 8 bit. */
+	uint32* buffer_index32_map;    /**< Software buffer palette at 32 bit. */
+	uint16* buffer_index16_map;    /**< Software buffer palette at 16 bit. */
+	uint8* buffer_index8_map;      /**< Software buffer palette at 8 bit. */
 
 	/* Syncronization */
 	adv_bool sync_warming_up_flag; /**< Initializing flag. */
-	double sync_pivot; /**< Syncronization error, > 0 if early, < 0 if late. */
-	double sync_last; /**< Time of the last syncronization. */
-	adv_bool sync_throttle_flag; /**< Throttle mode flag. */
-	unsigned sync_skip_counter; /**< Number of frames skipped. */
+	double sync_pivot;             /**< Syncronization error, > 0 if early, < 0 if late. */
+	double sync_last;              /**< Time of the last syncronization. */
+	adv_bool sync_throttle_flag;   /**< Throttle mode flag. */
+	unsigned sync_skip_counter;    /**< Number of frames skipped. */
 
 	/* Frameskip */
-	adv_bool skip_warming_up_flag; /**< Initializing flag. */
-	adv_bool skip_flag; /**< Skip the next frame flag. */
-	double skip_step; /**< Time for one frame. */
-	unsigned skip_level_counter; /**< Current position in the cycle. */
-	unsigned skip_level_full; /**< Number of frames to draw in the cycle. */
-	unsigned skip_level_skip; /**< Number of frames to skip in the cycle. */
-	unsigned skip_level_sum; /**< Total number of frame in the cycle. */
-	adv_bool skip_level_disable_flag; /**< If skipping was disabled for some reasons. */
+	adv_bool skip_warming_up_flag;       /**< Initializing flag. */
+	adv_bool skip_flag;                  /**< Skip the next frame flag. */
+	double skip_step;                    /**< Time for one frame. */
+	unsigned skip_level_counter;         /**< Current position in the cycle. */
+	unsigned skip_level_full;            /**< Number of frames to draw in the cycle. */
+	unsigned skip_level_skip;            /**< Number of frames to skip in the cycle. */
+	unsigned skip_level_sum;             /**< Total number of frame in the cycle. */
+	adv_bool skip_level_disable_flag;    /**< If skipping was disabled for some reasons. */
 	unsigned skip_level_combine_counter; /**< Counter of slow frame before decreasing the combine effect. */
-	unsigned skip_level_combine_total; /**< Total counter of slow frame before decreasing the combine effect. */
+	unsigned skip_level_combine_total;   /**< Total counter of slow frame before decreasing the combine effect. */
 
 	/* Rendering */
 	adv_bool render_fast_flag; /**< If the emulated graphics hardware is using the fast rendering. */
@@ -837,40 +837,40 @@ struct advance_video_state_context {
 	/* Thread */
 	pthread_t thread_id; /**< Thread identifier. */
 #ifdef _OPENMP
-	int thread_omp_budget; /**< OpenMP limit before starting the video thread. */
+	int thread_omp_budget;             /**< OpenMP limit before starting the video thread. */
 	adv_bool thread_emu_omp_preferred; /**< Assign spare OpenMP workers to the emulation thread in SMP mode. */
-	int thread_emu_omp_threads; /**< OpenMP team size for the emulation thread. */
-	int thread_video_omp_threads; /**< OpenMP team size for the video thread. */
+	int thread_emu_omp_threads;        /**< OpenMP team size for the emulation thread. */
+	int thread_video_omp_threads;      /**< OpenMP team size for the video thread. */
 #endif
-	pthread_cond_t thread_video_cond; /**< Thread start/stop condition. */
-	pthread_mutex_t thread_video_mutex; /**< Thread access control. */
-	adv_bool thread_exit_flag; /**< If the thread must exit. */
-	adv_bool thread_state_ready_flag; /**< If the thread data is ready. */
+	pthread_cond_t thread_video_cond;     /**< Thread start/stop condition. */
+	pthread_mutex_t thread_video_mutex;   /**< Thread access control. */
+	adv_bool thread_exit_flag;            /**< If the thread must exit. */
+	adv_bool thread_state_ready_flag;     /**< If the thread data is ready. */
 	struct osd_bitmap* thread_state_game; /**< Thread game bitmap to draw. */
-	short* thread_state_sample_buffer; /**< Thread game sound to play. */
+	short* thread_state_sample_buffer;    /**< Thread game sound to play. */
 	unsigned thread_state_sample_count;
 	unsigned thread_state_sample_recount;
 	unsigned thread_state_sample_max;
-	unsigned thread_state_led; /**< Thread game led to set. */
-	unsigned thread_state_input; /**< Thread input to process. */
+	unsigned thread_state_led;       /**< Thread game led to set. */
+	unsigned thread_state_input;     /**< Thread input to process. */
 	adv_bool thread_state_skip_flag; /**< Thread frame skip_flag to use. */
-	adv_mode* thread_arg_mode; /**< Argument to pass */
-	adv_bool thread_arg_bool; /**< Argument to pass */
-	adv_error thread_arg_result; /**< Argument to pass */
+	adv_mode* thread_arg_mode;       /**< Argument to pass */
+	adv_bool thread_arg_bool;        /**< Argument to pass */
+	adv_error thread_arg_result;     /**< Argument to pass */
 #endif
 
 	unsigned frame_counter; /**< Counter of number of frames. */
 
 	/* Fastest startup */
 	unsigned fastest_limit; /**< Startup frame counter limit. */
-	adv_bool fastest_flag; /**< Fastest active flag. */
+	adv_bool fastest_flag;  /**< Fastest active flag. */
 
 	/* Measure */
-	adv_bool measure_flag; /**< Measure active flag. */
-	double measure_emu_start; /**< Emulated time at the start of the measure. */
-	double measure_emu_elapsed; /**< Emulated seconds at the end of the measure. */
+	adv_bool measure_flag;        /**< Measure active flag. */
+	double measure_emu_start;     /**< Emulated time at the start of the measure. */
+	double measure_emu_elapsed;   /**< Emulated seconds at the end of the measure. */
 	target_clock_t measure_start; /**< Start of the measure. */
-	target_clock_t measure_stop; /**< End of the measure. */
+	target_clock_t measure_stop;  /**< End of the measure. */
 
 	/* Turbo */
 	adv_bool turbo_flag; /**< Turbo speed is active flag. */
@@ -879,31 +879,31 @@ struct advance_video_state_context {
 	adv_bool vsync_flag; /**< Vsync is active flag. */
 
 	/* Info */
-	adv_bool info_flag; /**< Show the on screen information. */
+	adv_bool info_flag;    /**< Show the on screen information. */
 	unsigned info_counter; /**< Back counter for temp info. */
 
 	/* Blit info */
-	int blit_src_dp; /**< Source pixel step of the game bitmap. */
-	int blit_src_dw; /**< Source row step of the game bitmap. */
-	int blit_src_offset; /**< Pointer at the first pixel of the game bitmap. */
-	adv_bool blit_pipeline_flag; /**< !=0 if blit_pipeline is computed. */
+	int blit_src_dp;                            /**< Source pixel step of the game bitmap. */
+	int blit_src_dw;                            /**< Source row step of the game bitmap. */
+	int blit_src_offset;                        /**< Pointer at the first pixel of the game bitmap. */
+	adv_bool blit_pipeline_flag;                /**< !=0 if blit_pipeline is computed. */
 	struct video_pipeline_struct blit_pipeline; /**< Put pipeline to video. */
-	unsigned blit_pipeline_index; /**< Pipeline to use. */
+	unsigned blit_pipeline_index;               /**< Pipeline to use. */
 
 	/* Buffer info */
-	int buffer_src_dp; /**< Source pixel step of the game bitmap. */
-	int buffer_src_dw; /**< Source row step of the game bitmap. */
-	int buffer_src_offset; /**< Pointer at the first pixel of the game bitmap. */
-	unsigned char* buffer_ptr; /**< Buffer used for bufferized output. */
-	unsigned char* buffer_ptr_alloc; /**< Real data allocated. */
-	unsigned buffer_bytes_per_scanline; /**< Byte per scanline in the buffer. */
-	unsigned buffer_size_x; /**< Width of the buffer image. */
-	unsigned buffer_size_y; /**< Height of the buffer image. */
+	int buffer_src_dp;                                  /**< Source pixel step of the game bitmap. */
+	int buffer_src_dw;                                  /**< Source row step of the game bitmap. */
+	int buffer_src_offset;                              /**< Pointer at the first pixel of the game bitmap. */
+	unsigned char* buffer_ptr;                          /**< Buffer used for bufferized output. */
+	unsigned char* buffer_ptr_alloc;                    /**< Real data allocated. */
+	unsigned buffer_bytes_per_scanline;                 /**< Byte per scanline in the buffer. */
+	unsigned buffer_size_x;                             /**< Width of the buffer image. */
+	unsigned buffer_size_y;                             /**< Height of the buffer image. */
 	struct video_pipeline_struct buffer_pipeline_video; /**< Put pipeline to buffer. */
-	adv_color_def buffer_def; /**< Put pipeline to buffer color format. */
+	adv_color_def buffer_def;                           /**< Put pipeline to buffer color format. */
 
-	int combine; /**< One of the COMBINE_ effect. */
-	int rgb_effect; /**< One of the EFFECT_ effect. */
+	int combine;          /**< One of the COMBINE_ effect. */
+	int rgb_effect;       /**< One of the EFFECT_ effect. */
 	int interlace_effect; /**< One of the EFFECT_INTERLACE_ effect. */
 
 	unsigned game_visible_size_x; /**< Size of the visible part of the game. */
@@ -918,15 +918,15 @@ struct advance_video_state_context {
 	unsigned game_visible_pos_x_increment;
 
 	double pipeline_timing_map[PIPELINE_MEASURE_MAX]; /**< Continuous measure of pipeline timing. */
-	unsigned pipeline_timing_i; /**< Index of the measure. */
-	double pipeline_timing_max; /**< Maximum time used to pipeline. */
+	unsigned pipeline_timing_i;                       /**< Index of the measure. */
+	double pipeline_timing_max;                       /**< Maximum time used to pipeline. */
 
 	double update_timing_map[PIPELINE_MEASURE_MAX]; /**< Continuous measure of update timing. */
-	unsigned update_timing_i; /**< Index of the measure. */
-	double update_timing_min; /**< Minimum time used to update. */
+	unsigned update_timing_i;                       /**< Index of the measure. */
+	double update_timing_min;                       /**< Minimum time used to update. */
 
 	const adv_crtc* crtc_selected; /**< Current crtc, pointer in the crtc_vector. */
-	adv_crtc crtc_effective; /**< Current modified crtc. */
+	adv_crtc crtc_effective;       /**< Current modified crtc. */
 	const adv_crtc* crtc_map[VIDEO_CRTC_MAX];
 	unsigned crtc_mac;
 
@@ -937,7 +937,7 @@ struct advance_video_state_context {
 
 	/* Menu state */
 	adv_bool menu_sub_flag; /**< If the sub menu is active. */
-	int menu_sub_selected; /**< Index of the selected sub menu voice. */
+	int menu_sub_selected;  /**< Index of the selected sub menu voice. */
 };
 
 struct advance_video_context {
@@ -981,9 +981,9 @@ adv_error advance_video_mode_init(struct advance_video_context* context, struct 
 void advance_video_mode_done(struct advance_video_context* context);
 adv_error advance_video_mode_update(struct advance_video_context* context);
 
-#define THREAD_FRAME 1
-#define THREAD_INIT 2
-#define THREAD_DONE 3
+#define THREAD_FRAME  1
+#define THREAD_INIT   2
+#define THREAD_DONE   3
 #define THREAD_UPDATE 4
 
 void advance_thread_vidmode_done(struct advance_video_context* context, adv_bool restore);
@@ -1009,19 +1009,19 @@ adv_bool advance_video_is_programmable(const struct advance_video_context* conte
 
 /** Difficult level (enumeration). */
 /*@{*/
-#define DIFFICULTY_NONE -1 /**< Don't change the value stored in the .cfg file. */
+#define DIFFICULTY_NONE    -1 /**< Don't change the value stored in the .cfg file. */
 #define DIFFICULTY_EASIEST 0
-#define DIFFICULTY_EASY 1
-#define DIFFICULTY_MEDIUM 2
-#define DIFFICULTY_HARD 3
+#define DIFFICULTY_EASY    1
+#define DIFFICULTY_MEDIUM  2
+#define DIFFICULTY_HARD    3
 #define DIFFICULTY_HARDEST 4
 /*@}*/
 
 /** Rendering of the emulated graphics hardware (enumeration). */
 /*@{*/
-#define RENDER_FAST 0 /**< Simplify the rendering for the speed. */
+#define RENDER_FAST     0 /**< Simplify the rendering for the speed. */
 #define RENDER_ACCURATE 1 /**< Render as the original hardware. */
-#define RENDER_AUTO 2 /**< Render as the original hardware if there is enough time, otherwise simplify it. */
+#define RENDER_AUTO     2 /**< Render as the original hardware if there is enough time, otherwise simplify it. */
 /*@}*/
 
 /** Language. */
@@ -1030,25 +1030,25 @@ unsigned lang_identify_text(int lang, const char* text);
 /*@}*/
 
 struct advance_global_config_context {
-	int difficulty; /**< Difficulty level. DIFFICULTY_NONE for default. */
-	int lang; /**< Language. -1 for default. */
-	adv_bool autosave; /**< If config should be autosaved. */
-	adv_bool freeplay_flag; /**< Free play switch. */
-	adv_bool cocktail_flag; /**< Cocktail switch. */
-	adv_bool quiet_flag; /**< Be quiet on message printing. */
-	adv_bool mutedemo_flag; /**< Mute demo mode. */
-	adv_bool jit_flag; /**< JIT recompiler switch. */
-	adv_bool slowdown_flag; /**< Authentic hardware slowdown simulation switch. */
-	int render; /**< Rendering of the emulated graphics hardware. RENDER_* value. */
-	double pause_brightness; /**< Display brightness when paused. */
+	int difficulty;              /**< Difficulty level. DIFFICULTY_NONE for default. */
+	int lang;                    /**< Language. -1 for default. */
+	adv_bool autosave;           /**< If config should be autosaved. */
+	adv_bool freeplay_flag;      /**< Free play switch. */
+	adv_bool cocktail_flag;      /**< Cocktail switch. */
+	adv_bool quiet_flag;         /**< Be quiet on message printing. */
+	adv_bool mutedemo_flag;      /**< Mute demo mode. */
+	adv_bool jit_flag;           /**< JIT recompiler switch. */
+	adv_bool slowdown_flag;      /**< Authentic hardware slowdown simulation switch. */
+	int render;                  /**< Rendering of the emulated graphics hardware. RENDER_* value. */
+	double pause_brightness;     /**< Display brightness when paused. */
 	char lcd_server_buffer[256]; /**< Server (address:port) for the LCD output. */
-	int lcd_timeout; /**< LCD timeout in ms. */
-	int lcd_speed; /**< LCD speed. */
+	int lcd_timeout;             /**< LCD timeout in ms. */
+	int lcd_speed;               /**< LCD speed. */
 };
 
 struct advance_global_state_context {
 	adv_bool is_config_writable; /**< Is the configuration file writable ? */
-	char message_buffer[256]; /**< Next message to be displayed. */
+	char message_buffer[256];    /**< Next message to be displayed. */
 #ifdef USE_LCD
 	adv_lcd* lcd; /**< LCD context. */
 #endif
@@ -1074,7 +1074,7 @@ void advance_global_done(struct advance_global_context* context);
 /* Fileio */
 
 struct advance_fileio_state_context {
-	adv_fz* diff_handle; /**< Diff file handle. */
+	adv_fz* diff_handle;                 /**< Diff file handle. */
 	char diff_file_buffer[FILE_MAXPATH]; /**< Diff file path. */
 };
 

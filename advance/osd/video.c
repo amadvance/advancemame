@@ -210,7 +210,7 @@ static void video_command_combine(struct advance_video_context* context, struct 
 {
 	adv_bool decrease = 0;
 
-	if (advance_ui_buffer_active(ui_context) /* if no ui with buffer is active */
+	if (advance_ui_buffer_active(ui_context)   /* if no ui with buffer is active */
 		|| !video_is_normal_speed(context) /* if we are in normal runtime condition */
 	) {
 		/* reset the counter */
@@ -231,7 +231,7 @@ static void video_command_combine(struct advance_video_context* context, struct 
 		context->state.skip_level_combine_total = 0;
 	}
 
-	if (context->config.smp_flag /* we have a dedicated CPU for rendering */
+	if (context->config.smp_flag                             /* we have a dedicated CPU for rendering */
 		&& context->state.skip_level_combine_total > 100 /* some frames have been rendered */
 	) {
 		double frame;
@@ -253,7 +253,7 @@ static void video_command_combine(struct advance_video_context* context, struct 
 		}
 	}
 
-	if (!context->config.smp_flag /* we share the CPU with the game */
+	if (!context->config.smp_flag                  /* we share the CPU with the game */
 		&& context->state.skip_level_skip != 0 /* if we are not 100% full speed */
 	) {
 		/* one more frame too slow */
@@ -1240,19 +1240,19 @@ static adv_bool video_driver_supports_openmp(const char* driver_source)
 
 	/* Apple II and Namco System 22 have their own OpenMP loops. The other drivers use poly_wait(). */
 	return strcmp(driver, "apple2.c") == 0
-	       || strcmp(driver, "apple2gs.c") == 0
-	       || strcmp(driver, "gaelco3d.c") == 0
-	       || strcmp(driver, "gticlub.c") == 0
-	       || strcmp(driver, "hng64.c") == 0
-	       || strcmp(driver, "hornet.c") == 0
-	       || strcmp(driver, "konamim2.c") == 0
-	       || strcmp(driver, "midzeus.c") == 0
-	       || strcmp(driver, "namcos22.c") == 0
-	       || strcmp(driver, "nwk-tr.c") == 0
-	       || strcmp(driver, "seattle.c") == 0
-	       || strcmp(driver, "vegas.c") == 0
-	       || strcmp(driver, "y2.c") == 0
-	       || strcmp(driver, "zr107.c") == 0;
+		|| strcmp(driver, "apple2gs.c") == 0
+		|| strcmp(driver, "gaelco3d.c") == 0
+		|| strcmp(driver, "gticlub.c") == 0
+		|| strcmp(driver, "hng64.c") == 0
+		|| strcmp(driver, "hornet.c") == 0
+		|| strcmp(driver, "konamim2.c") == 0
+		|| strcmp(driver, "midzeus.c") == 0
+		|| strcmp(driver, "namcos22.c") == 0
+		|| strcmp(driver, "nwk-tr.c") == 0
+		|| strcmp(driver, "seattle.c") == 0
+		|| strcmp(driver, "vegas.c") == 0
+		|| strcmp(driver, "y2.c") == 0
+		|| strcmp(driver, "zr107.c") == 0;
 }
 #endif
 

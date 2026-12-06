@@ -11,8 +11,8 @@
 #include "includes/zx.h"
 #include "devices/cassette.h"
 
-#define	DEBUG_ZX81_PORTS	1
-#define DEBUG_ZX81_VSYNC	1
+#define DEBUG_ZX81_PORTS 1
+#define DEBUG_ZX81_VSYNC 1
 
 #define LOG_ZX81_IOR(_comment) { if (DEBUG_ZX81_PORTS) logerror("ZX81 IOR: %04x, Data: %02x, Scanline: %d (%s)\n", offset, data, cpu_getscanline(), _comment); }
 #define LOG_ZX81_IOW(_comment) { if (DEBUG_ZX81_PORTS) logerror("ZX81 IOW: %04x, Data: %02x, Scanline: %d (%s)\n", offset, data, cpu_getscanline(), _comment); }
@@ -20,21 +20,21 @@
 
 static UINT8 zx_tape_bit = 0x80;
 
-DRIVER_INIT ( zx )
+DRIVER_INIT(zx)
 {
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4000, 0x4000 + mess_ram_size - 1, 0, 0x8000, MRA8_BANK1);
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4000, 0x4000 + mess_ram_size - 1, 0, 0x8000, MWA8_BANK1);
 	memory_set_bankptr(1, memory_region(REGION_CPU1) + 0x4000);
 }
 
-static OPBASE_HANDLER ( zx_setopbase )
+static OPBASE_HANDLER(zx_setopbase)
 {
 	if (address & 0x8000)
 		return zx_ula_r(address, REGION_CPU1);
 	return address;
 }
 
-static OPBASE_HANDLER ( pc8300_setopbase )
+static OPBASE_HANDLER(pc8300_setopbase)
 {
 	if (address & 0x8000)
 		return zx_ula_r(address, REGION_GFX1);
@@ -47,69 +47,61 @@ static void common_init_machine(opbase_handler setopbase)
 	zx_tape_bit = 0x80;
 }
 
-MACHINE_RESET ( zx80 )
+MACHINE_RESET(zx80)
 {
 	common_init_machine(zx_setopbase);
 }
 
-MACHINE_RESET ( zx81 )
+MACHINE_RESET(zx81)
 {
 	common_init_machine(zx_setopbase);
 }
 
-MACHINE_RESET ( pc8300 )
+MACHINE_RESET(pc8300)
 {
 	common_init_machine(pc8300_setopbase);
 }
 
-static void zx_tape_pulse (int param)
+static void zx_tape_pulse(int param)
 {
 	zx_tape_bit = 0x80;
 }
 
-WRITE8_HANDLER ( zx_io_w )
+WRITE8_HANDLER(zx_io_w)
 {
-	if ((offset & 2) == 0)
-	{
+	if ((offset & 2) == 0) {
 		timer_reset(ula_nmi, TIME_NEVER);
 
 		LOG_ZX81_IOW("ULA NMIs off");
-	}
-	else if ((offset & 1) == 0)
-	{
+	} else if ((offset & 1) == 0) {
 		timer_adjust(ula_nmi, 0, 0, TIME_IN_CYCLES(207, 0));
 
 		LOG_ZX81_IOW("ULA NMIs on");
 
 		/* remove the IRQ */
 		ula_irq_active = 0;
-	}
-	else
-	{
+	} else {
 		zx_ula_bkgnd(1);
-		if (ula_frame_vsync == 2)
-		{
+		if (ula_frame_vsync == 2) {
 			cpu_spinuntil_time(cpu_getscanlinetime(Machine->drv->screen_height - 1));
 			ula_scanline_count = Machine->drv->screen_height - 1;
-			logerror ("S: %d B: %d\n", cpu_getscanline(), cpu_gethorzbeampos());
+			logerror("S: %d B: %d\n", cpu_getscanline(), cpu_gethorzbeampos());
 		}
 
 		LOG_ZX81_IOW("ULA IRQs on");
 	}
 }
 
-READ8_HANDLER ( zx_io_r )
+READ8_HANDLER(zx_io_r)
 {
 	int data = 0xff;
 
-	if ((offset & 1) == 0)
-	{
+	if ((offset & 1) == 0) {
 		int extra1 = readinputport(9);
 		int extra2 = readinputport(10);
 
 		ula_scancode_count = 0;
-		if ((offset & 0x0100) == 0)
-		{
+		if ((offset & 0x0100) == 0) {
 			data &= readinputport(1);
 			/* SHIFT for extra keys */
 			if (extra1 != 0xff || extra2 != 0xff)
@@ -132,17 +124,13 @@ READ8_HANDLER ( zx_io_r )
 		if (Machine->drv->frames_per_second > 55)
 			data &= ~0x40;
 
-		if (ula_irq_active)
-		{
+		if (ula_irq_active) {
 			zx_ula_bkgnd(0);
 			ula_irq_active = 0;
 
 			LOG_ZX81_IOR("ULA IRQs off");
-		}
-		else
-		{
-			if ((cassette_input(image_from_devtype_and_index(IO_CASSETTE, 0)) < -0.75) && zx_tape_bit)
-			{
+		} else {
+			if ((cassette_input(image_from_devtype_and_index(IO_CASSETTE, 0)) < -0.75) && zx_tape_bit) {
 				zx_tape_bit = 0x00;
 				timer_set(TIME_IN_USEC(362.0), 0, zx_tape_pulse);
 			}
@@ -151,30 +139,26 @@ READ8_HANDLER ( zx_io_r )
 
 			LOG_ZX81_IOR("Tape");
 		}
-		if (ula_frame_vsync == 3)
-		{
+		if (ula_frame_vsync == 3) {
 			ula_frame_vsync = 2;
 			LOG_ZX81_VSYNC;
 		}
-	}
-	else
+	} else
 		LOG_ZX81_IOR("Unmapped port");
 
 	return data;
 }
 
-READ8_HANDLER ( pow3000_io_r )
+READ8_HANDLER(pow3000_io_r)
 {
 	int data = 0xff;
 
-	if ((offset & 1) == 0)
-	{
+	if ((offset & 1) == 0) {
 		int extra1 = readinputport(9);
 		int extra2 = readinputport(10);
 
 		ula_scancode_count = 0;
-		if ((offset & 0x0100) == 0)
-		{
+		if ((offset & 0x0100) == 0) {
 			data &= readinputport(1) & extra1;
 			/* SHIFT for extra keys */
 			if (extra1 != 0xff || extra2 != 0xff)
@@ -197,16 +181,12 @@ READ8_HANDLER ( pow3000_io_r )
 		if (Machine->drv->frames_per_second > 55)
 			data &= ~0x40;
 
-		if (ula_irq_active)
-		{
+		if (ula_irq_active) {
 			zx_ula_bkgnd(0);
 			ula_irq_active = 0;
 			LOG_ZX81_IOR("ULA IRQs off");
-		}
-		else
-		{
-			if ((cassette_input(image_from_devtype_and_index(IO_CASSETTE, 0)) < -0.75) && zx_tape_bit)
-			{
+		} else {
+			if ((cassette_input(image_from_devtype_and_index(IO_CASSETTE, 0)) < -0.75) && zx_tape_bit) {
 				zx_tape_bit = 0x00;
 				timer_set(TIME_IN_USEC(362.0), 0, zx_tape_pulse);
 			}
@@ -215,14 +195,13 @@ READ8_HANDLER ( pow3000_io_r )
 
 			LOG_ZX81_IOR("Tape");
 		}
-		if (ula_frame_vsync == 3)
-		{
+		if (ula_frame_vsync == 3) {
 			ula_frame_vsync = 2;
 			LOG_ZX81_VSYNC;
 		}
-	}
-	else
+	} else
 		LOG_ZX81_IOR("Unknown port");
 
 	return data;
 }
+

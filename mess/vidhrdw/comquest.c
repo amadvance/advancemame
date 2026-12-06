@@ -6,25 +6,26 @@
 
 static struct {
 	UINT8 data[128][8];
-	void *timer;
+	void* timer;
 	int line;
 	int dma_activ;
 	int state;
 	int count;
-} comquest_video={ { {0} } };
+} comquest_video = { { { 0 } } };
 
-VIDEO_START( comquest )
+VIDEO_START(comquest)
 {
-	(void) comquest_video;
-    return 0;
+	(void)comquest_video;
+	return 0;
 }
 
-VIDEO_UPDATE( comquest )
+VIDEO_UPDATE(comquest)
 {
 	int x, y, j;
 
-	for (y=0; y<128;y++) {
-		for (x=0, j=0; j<8;j++,x+=8*4) {
+	for (y = 0; y < 128; y++) {
+		for (x = 0, j = 0; j < 8; j++, x += 8 * 4) {
 		}
 	}
 }
+

@@ -4,33 +4,32 @@
  * Portable 6809 emulator - Inlines and tables
  */
 
-#define m_pc (m6809.pc)
-#define m_ppc (m6809.ppc)
-#define m_d (m6809.d)
-#define m_u (m6809.u)
-#define m_s (m6809.s)
-#define m_x (m6809.x)
-#define m_y (m6809.y)
-#define m_dp (m6809.dp)
-#define m_cc (m6809.cc)
-#define m_temp (m6809.temp)
-#define m_opcode (m6809.opcode)
-#define m_ea (m6809.ea)
+#define m_pc              (m6809.pc)
+#define m_ppc             (m6809.ppc)
+#define m_d               (m6809.d)
+#define m_u               (m6809.u)
+#define m_s               (m6809.s)
+#define m_x               (m6809.x)
+#define m_y               (m6809.y)
+#define m_dp              (m6809.dp)
+#define m_cc              (m6809.cc)
+#define m_temp            (m6809.temp)
+#define m_opcode          (m6809.opcode)
+#define m_ea              (m6809.ea)
 #define m_addressing_mode (m6809.addressing_mode)
-#define m_reg (m6809.reg)
-#define m_cond (m6809.cond)
-#define m_state (m6809.state)
-#define m_nmi_asserted (m6809.nmi_asserted)
-#define m_nmi_line (m6809.nmi_line)
-#define m_firq_line (m6809.firq_line)
-#define m_irq_line (m6809.irq_line)
+#define m_reg             (m6809.reg)
+#define m_cond            (m6809.cond)
+#define m_state           (m6809.state)
+#define m_nmi_asserted    (m6809.nmi_asserted)
+#define m_nmi_line        (m6809.nmi_line)
+#define m_firq_line       (m6809.firq_line)
+#define m_irq_line        (m6809.irq_line)
 #define m_lds_encountered (m6809.lds_encountered)
-#define m_reg8 (m6809.reg8)
-#define m_reg16 (m6809.reg16)
-#define m_icount (m6809_ICount)
+#define m_reg8            (m6809.reg8)
+#define m_reg16           (m6809.reg16)
+#define m_icount          (m6809_ICount)
 
-enum
-{
+enum {
 	CC_C = 0x01,
 	CC_V = 0x02,
 	CC_Z = 0x04,
@@ -48,8 +47,7 @@ enum
 	CC_HNZVC = CC_H | CC_N | CC_Z | CC_V | CC_C
 };
 
-enum
-{
+enum {
 	ADDRESSING_MODE_IMMEDIATE = 0,
 	ADDRESSING_MODE_EA,
 	ADDRESSING_MODE_REGISTER_A,
@@ -57,8 +55,7 @@ enum
 	ADDRESSING_MODE_REGISTER_D
 };
 
-enum
-{
+enum {
 	VECTOR_NEG1          = -1,
 	VECTOR_SWI3          = 0xFFF2,
 	VECTOR_SWI2          = 0xFFF4,
@@ -115,45 +112,41 @@ static inline UINT8 read_opcode_arg_next(void)
 
 static inline UINT8 read_operand(void)
 {
-	switch (m_addressing_mode)
-	{
-		case ADDRESSING_MODE_EA:            return read_memory(m_ea.w);
-		case ADDRESSING_MODE_IMMEDIATE:     return read_opcode_arg_next();
-		case ADDRESSING_MODE_REGISTER_A:    return m_d.b.h;
-		case ADDRESSING_MODE_REGISTER_B:    return m_d.b.l;
-		default:                            fatalerror("Unexpected addressing mode"); return 0x00;
+	switch (m_addressing_mode) {
+	case ADDRESSING_MODE_EA :            return read_memory(m_ea.w);
+	case ADDRESSING_MODE_IMMEDIATE :     return read_opcode_arg_next();
+	case ADDRESSING_MODE_REGISTER_A :    return m_d.b.h;
+	case ADDRESSING_MODE_REGISTER_B :    return m_d.b.l;
+	default :                            fatalerror("Unexpected addressing mode"); return 0x00;
 	}
 }
 
 static inline UINT8 read_operand_ord(int ordinal)
 {
-	switch (m_addressing_mode)
-	{
-		case ADDRESSING_MODE_EA:            return read_memory(m_ea.w + ordinal);
-		case ADDRESSING_MODE_IMMEDIATE:     return read_opcode_arg_next();
-		default:                            fatalerror("Unexpected addressing mode"); return 0x00;
+	switch (m_addressing_mode) {
+	case ADDRESSING_MODE_EA :            return read_memory(m_ea.w + ordinal);
+	case ADDRESSING_MODE_IMMEDIATE :     return read_opcode_arg_next();
+	default :                            fatalerror("Unexpected addressing mode"); return 0x00;
 	}
 }
 
 static inline void write_operand(UINT8 data)
 {
-	switch (m_addressing_mode)
-	{
-		case ADDRESSING_MODE_IMMEDIATE:     /* do nothing */ break;
-		case ADDRESSING_MODE_EA:            write_memory(m_ea.w, data); break;
-		case ADDRESSING_MODE_REGISTER_A:    m_d.b.h = data; break;
-		case ADDRESSING_MODE_REGISTER_B:    m_d.b.l = data; break;
-		default:                            fatalerror("Unexpected addressing mode"); break;
+	switch (m_addressing_mode) {
+	case ADDRESSING_MODE_IMMEDIATE : /* do nothing */ break;
+	case ADDRESSING_MODE_EA :            write_memory(m_ea.w, data); break;
+	case ADDRESSING_MODE_REGISTER_A :    m_d.b.h = data; break;
+	case ADDRESSING_MODE_REGISTER_B :    m_d.b.l = data; break;
+	default :                            fatalerror("Unexpected addressing mode"); break;
 	}
 }
 
 static inline void write_operand_ord(int ordinal, UINT8 data)
 {
-	switch (m_addressing_mode)
-	{
-		case ADDRESSING_MODE_IMMEDIATE:     /* do nothing */ break;
-		case ADDRESSING_MODE_EA:            write_memory(m_ea.w + ordinal, data); break;
-		default:                            fatalerror("Unexpected addressing mode"); break;
+	switch (m_addressing_mode) {
+	case ADDRESSING_MODE_IMMEDIATE : /* do nothing */ break;
+	case ADDRESSING_MODE_EA :            write_memory(m_ea.w + ordinal, data); break;
+	default :                            fatalerror("Unexpected addressing mode"); break;
 	}
 }
 
@@ -162,26 +155,25 @@ static inline void write_operand_ord(int ordinal, UINT8 data)
 #define set_d()   do { m_addressing_mode = ADDRESSING_MODE_REGISTER_D; } while (0)
 #define set_imm() do { m_addressing_mode = ADDRESSING_MODE_IMMEDIATE; } while (0)
 
-#define read_ea()            read_memory(m_ea.w)
-#define write_ea(data)       write_memory(m_ea.w, data)
-#define set_ea(ea)           do { m_ea.w = (ea); m_addressing_mode = ADDRESSING_MODE_EA; } while (0)
-#define set_ea_h(ea_h)       do { m_ea.b.h = (ea_h); } while (0)
-#define set_ea_l(ea_l)       do { m_ea.b.l = (ea_l); m_addressing_mode = ADDRESSING_MODE_EA; } while (0)
+#define read_ea()      read_memory(m_ea.w)
+#define write_ea(data) write_memory(m_ea.w, data)
+#define set_ea(ea)     do { m_ea.w = (ea); m_addressing_mode = ADDRESSING_MODE_EA; } while (0)
+#define set_ea_h(ea_h) do { m_ea.b.h = (ea_h); } while (0)
+#define set_ea_l(ea_l) do { m_ea.b.l = (ea_l); m_addressing_mode = ADDRESSING_MODE_EA; } while (0)
 
-#define set_regop8(r)   do { m_reg8 = &(r); m_reg16 = NULL; } while (0)
-#define set_regop16(r)  do { m_reg16 = &(r); m_reg8 = NULL; } while (0)
-#define regop8()        (*m_reg8)
-#define regop16()       (*m_reg16)
+#define set_regop8(r)  do { m_reg8 = &(r); m_reg16 = NULL; } while (0)
+#define set_regop16(r) do { m_reg16 = &(r); m_reg8 = NULL; } while (0)
+#define regop8()       (*m_reg8)
+#define regop16()      (*m_reg16)
 
-static inline UINT16 *m6809_get_ireg(void)
+static inline UINT16* m6809_get_ireg(void)
 {
-	switch (m_opcode & 0x60)
-	{
-		case 0x00: return &m_x.w;
-		case 0x20: return &m_y.w;
-		case 0x40: return &m_u.w;
-		case 0x60: return &m_s.w;
-		default:   fatalerror("Unexpected ireg"); return &m_x.w;
+	switch (m_opcode & 0x60) {
+	case 0x00 : return &m_x.w;
+	case 0x20 : return &m_y.w;
+	case 0x40 : return &m_u.w;
+	case 0x60 : return &m_s.w;
+	default :   fatalerror("Unexpected ireg"); return &m_x.w;
 	}
 }
 #define ireg() (*m6809_get_ireg())
@@ -250,13 +242,13 @@ static inline UINT32 set_flags32_2(UINT8 mask, UINT32 r)
 }
 
 #define GET_SET_FLAGS_MACRO(_1, _2, _3, _4, NAME, ...) NAME
-#define set_flags8(...)  GET_SET_FLAGS_MACRO(__VA_ARGS__, set_flags8_full,  unused, set_flags8_2)(__VA_ARGS__)
-#define set_flags16(...) GET_SET_FLAGS_MACRO(__VA_ARGS__, set_flags16_full, unused, set_flags16_2)(__VA_ARGS__)
-#define set_flags32(...) GET_SET_FLAGS_MACRO(__VA_ARGS__, set_flags32_full, unused, set_flags32_2)(__VA_ARGS__)
+#define set_flags8(...)                                GET_SET_FLAGS_MACRO(__VA_ARGS__, set_flags8_full, unused, set_flags8_2)(__VA_ARGS__)
+#define set_flags16(...)                               GET_SET_FLAGS_MACRO(__VA_ARGS__, set_flags16_full, unused, set_flags16_2)(__VA_ARGS__)
+#define set_flags32(...)                               GET_SET_FLAGS_MACRO(__VA_ARGS__, set_flags32_full, unused, set_flags32_2)(__VA_ARGS__)
 
-#define set_flags_4(mask, a, b, r) 	(sizeof(a) == 1 ? set_flags8_full((mask), (a), (b), (r)) : 	 sizeof(a) == 2 ? set_flags16_full((mask), (a), (b), (r)) : 	 set_flags32_full((mask), (a), (b), (r)))
+#define set_flags_4(mask, a, b, r) (sizeof(a) == 1 ? set_flags8_full((mask), (a), (b), (r)) : sizeof(a) == 2 ? set_flags16_full((mask), (a), (b), (r)) : set_flags32_full((mask), (a), (b), (r)))
 
-#define set_flags_2(mask, r) 	(sizeof(r) == 1 ? set_flags8_2((mask), (r)) : 	 sizeof(r) == 2 ? set_flags16_2((mask), (r)) : 	 set_flags32_2((mask), (r)))
+#define set_flags_2(mask, r) (sizeof(r) == 1 ? set_flags8_2((mask), (r)) : sizeof(r) == 2 ? set_flags16_2((mask), (r)) : set_flags32_2((mask), (r)))
 
 #define set_flags(...) GET_SET_FLAGS_MACRO(__VA_ARGS__, set_flags_4, unused, set_flags_2)(__VA_ARGS__)
 
@@ -314,7 +306,7 @@ static inline void daa(void)
 	UINT8 lsn = m_d.b.h & 0x0F;
 
 	if (lsn > 0x09 || (m_cc & CC_H)) cf |= 0x06;
-	if (msn > 0x80 && lsn > 0x09)    cf |= 0x60;
+	if (msn > 0x80 && lsn > 0x09) cf |= 0x60;
 	if (msn > 0x90 || (m_cc & CC_C)) cf |= 0x60;
 
 	t = m_d.b.h + cf;
@@ -336,31 +328,31 @@ static inline void mul(void)
 		m_cc &= ~CC_C;
 }
 
-#define cond_hi()   (!((m_cc & CC_ZC)))
-#define cond_cc()   (!(m_cc & CC_C))
-#define cond_ne()   (!(m_cc & CC_Z))
-#define cond_vc()   (!(m_cc & CC_V))
-#define cond_pl()   (!(m_cc & CC_N))
-#define cond_ge()   (((m_cc & CC_N) ? 1 : 0) == ((m_cc & CC_V) ? 1 : 0))
-#define cond_gt()   (cond_ge() && !(m_cc & CC_Z))
-#define set_cond(c) do { m_cond = (c); } while (0)
+#define cond_hi()      (!((m_cc & CC_ZC)))
+#define cond_cc()      (!(m_cc & CC_C))
+#define cond_ne()      (!(m_cc & CC_Z))
+#define cond_vc()      (!(m_cc & CC_V))
+#define cond_pl()      (!(m_cc & CC_N))
+#define cond_ge()      (((m_cc & CC_N) ? 1 : 0) == ((m_cc & CC_V) ? 1 : 0))
+#define cond_gt()      (cond_ge() && !(m_cc & CC_Z))
+#define set_cond(c)    do { m_cond = (c); } while (0)
 #define branch_taken() (m_cond)
 
-#define is_register_addressing_mode() ((m_addressing_mode != ADDRESSING_MODE_IMMEDIATE) && (m_addressing_mode != ADDRESSING_MODE_EA))
-#define nop() do { } while (0)
-#define m_lic_func(x) do { } while (0)
-#define firq_saves_entire_state() 0
-#define entire_state_registers() 0xFF
-#define partial_state_registers() 0x81
-#define add8_sets_h() 1
-#define hd6309_native_mode() 0
+#define is_register_addressing_mode()    ((m_addressing_mode != ADDRESSING_MODE_IMMEDIATE) && (m_addressing_mode != ADDRESSING_MODE_EA))
+#define nop()                            do { } while (0)
+#define m_lic_func(x)                    do { } while (0)
+#define firq_saves_entire_state()        0
+#define entire_state_registers()         0xFF
+#define partial_state_registers()        0x81
+#define add8_sets_h()                    1
+#define hd6309_native_mode()             0
 #define is_register_register_op_16_bit() 0
-#define log_illegal() logerror("illegal opcode at %04x\n", (unsigned)m_pc.w)
+#define log_illegal()                    logerror("illegal opcode at %04x\n", (unsigned)m_pc.w)
 #ifndef UNEXPECTED
 #define UNEXPECTED(x) __builtin_expect((x), 0)
 #endif
 
-#define standard_irq_callback(line) do { if (m6809.irq_callback) (*m6809.irq_callback)(line); } while (0)
+#define standard_irq_callback(line) do { if (m6809.irq_callback)(*m6809.irq_callback)(line); } while (0)
 
 static inline UINT16 get_pending_interrupt(void)
 {
@@ -380,35 +372,34 @@ static inline exgtfr_register read_exgtfr_register(UINT8 reg)
 	result.byte_value = 0xFF;
 	result.word_value = 0x00FF;
 
-	switch (reg & 0x0F)
-	{
-		case  0: result.word_value = m_d.w;     break;  /* D */
-		case  1: result.word_value = m_x.w;     break;  /* X */
-		case  2: result.word_value = m_y.w;     break;  /* Y */
-		case  3: result.word_value = m_u.w;     break;  /* U */
-		case  4: result.word_value = m_s.w;     break;  /* S */
-		case  5: result.word_value = m_pc.w;    break;  /* PC */
-		case  8: result.byte_value = m_d.b.h;   break;  /* A */
-		case  9: result.byte_value = m_d.b.l;   break;  /* B */
-		case 10: result.byte_value = m_cc;      break;  /* CC */
-		case 11: result.byte_value = m_dp;      break;  /* DP */
+	switch (reg & 0x0F) {
+	case  0 : result.word_value = m_d.w; break;   /* D */
+	case  1 : result.word_value = m_x.w; break;   /* X */
+	case  2 : result.word_value = m_y.w; break;   /* Y */
+	case  3 : result.word_value = m_u.w; break;   /* U */
+	case  4 : result.word_value = m_s.w; break;   /* S */
+	case  5 : result.word_value = m_pc.w; break;  /* PC */
+	case  8 : result.byte_value = m_d.b.h; break; /* A */
+	case  9 : result.byte_value = m_d.b.l; break; /* B */
+	case 10 : result.byte_value = m_cc; break;    /* CC */
+	case 11 : result.byte_value = m_dp; break;    /* DP */
 	}
 	return result;
 }
 
 static inline void write_exgtfr_register(UINT8 reg, exgtfr_register value)
 {
-	switch (reg & 0x0F)
-	{
-		case  0: m_d.w   = value.word_value;    break;  /* D */
-		case  1: m_x.w   = value.word_value;    break;  /* X */
-		case  2: m_y.w   = value.word_value;    break;  /* Y */
-		case  3: m_u.w   = value.word_value;    break;  /* U */
-		case  4: m_s.w   = value.word_value;    break;  /* S */
-		case  5: m_pc.w  = value.word_value; change_pc(m_pc.w); break;  /* PC */
-		case  8: m_d.b.h = value.byte_value;    break;  /* A */
-		case  9: m_d.b.l = value.byte_value;    break;  /* B */
-		case 10: m_cc    = value.byte_value;    break;  /* CC */
-		case 11: m_dp    = value.byte_value;    break;  /* DP */
+	switch (reg & 0x0F) {
+	case  0 : m_d.w = value.word_value; break;                     /* D */
+	case  1 : m_x.w = value.word_value; break;                     /* X */
+	case  2 : m_y.w = value.word_value; break;                     /* Y */
+	case  3 : m_u.w = value.word_value; break;                     /* U */
+	case  4 : m_s.w = value.word_value; break;                     /* S */
+	case  5 : m_pc.w = value.word_value; change_pc(m_pc.w); break; /* PC */
+	case  8 : m_d.b.h = value.byte_value; break;                   /* A */
+	case  9 : m_d.b.l = value.byte_value; break;                   /* B */
+	case 10 : m_cc = value.byte_value; break;                      /* CC */
+	case 11 : m_dp = value.byte_value; break;                      /* DP */
 	}
 }
+

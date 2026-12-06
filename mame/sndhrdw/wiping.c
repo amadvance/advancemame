@@ -10,47 +10,40 @@
 #include "streams.h"
 #include "sound/custom.h"
 
-
 /* 8 voices max */
 #define MAX_VOICES 8
-
 
 static const int samplerate = 48000;
 static const int defgain = 48;
 
-
 /* this structure defines the parameters for a channel */
-typedef struct
-{
+typedef struct {
 	int frequency;
 	int counter;
 	int volume;
-	const unsigned char *wave;
+	const unsigned char* wave;
 	int oneshot;
 	int oneshotplaying;
 } sound_channel;
 
-
 /* globals available to everyone */
-unsigned char *wiping_soundregs;
+unsigned char* wiping_soundregs;
 
 /* data about the sound system */
 static sound_channel channel_list[MAX_VOICES];
-static sound_channel *last_channel;
+static sound_channel* last_channel;
 
 /* global sound parameters */
-static const unsigned char *sound_prom,*sound_rom;
+static const unsigned char* sound_prom, * sound_rom;
 static int num_voices;
 static int sound_enable;
-static sound_stream *stream;
+static sound_stream* stream;
 
 /* mixer tables and internal buffers */
-static INT16 *mixer_table;
-static INT16 *mixer_lookup;
-static short *mixer_buffer;
-static short *mixer_buffer_2;
-
-
+static INT16* mixer_table;
+static INT16* mixer_lookup;
+static short* mixer_buffer;
+static short* mixer_buffer_2;
 
 /**
  * Build a table to divide by the number of voices; gain is specified as gain*16
@@ -69,8 +62,7 @@ static int make_mixer_table(int voices, int gain)
 	mixer_lookup = mixer_table + (128 * voices);
 
 	/* fill in the table - 16 bit case */
-	for (i = 0; i < count; i++)
-	{
+	for (i = 0; i < count; i++) {
 		int val = i * gain * 16 / voices;
 		if (val > 32767) val = 32767;
 		mixer_lookup[ i] = val;
@@ -80,20 +72,18 @@ static int make_mixer_table(int voices, int gain)
 	return 0;
 }
 
-
 /**
  * Generate sound to the mix buffer in mono
  */
-static void wiping_update_mono(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int length)
+static void wiping_update_mono(void* param, stream_sample_t** inputs, stream_sample_t** outputs, int length)
 {
-	stream_sample_t *buffer = outputs[0];
-	sound_channel *voice;
-	short *mix;
+	stream_sample_t* buffer = outputs[0];
+	sound_channel* voice;
+	short* mix;
 	int i;
 
 	/* if no sound, we're done */
-	if (sound_enable == 0)
-	{
+	if (sound_enable == 0) {
 		memset(buffer, 0, length * sizeof(*buffer));
 		return;
 	}
@@ -102,55 +92,46 @@ static void wiping_update_mono(void *param, stream_sample_t **inputs, stream_sam
 	memset(mixer_buffer, 0, length * sizeof(short));
 
 	/* loop over each voice and add its contribution */
-	for (voice = channel_list; voice < last_channel; voice++)
-	{
-		int f = 16*voice->frequency;
+	for (voice = channel_list; voice < last_channel; voice++) {
+		int f = 16 * voice->frequency;
 		int v = voice->volume;
 
 		/* only update if we have non-zero volume and frequency */
-		if (v && f)
-		{
-			const unsigned char *w = voice->wave;
+		if (v && f) {
+			const unsigned char* w = voice->wave;
 			int c = voice->counter;
 
 			mix = mixer_buffer;
 
 			/* add our contribution */
-			for (i = 0; i < length; i++)
-			{
+			for (i = 0; i < length; i++) {
 				int offs;
 
 				c += f;
 
-				if (voice->oneshot)
-				{
-					if (voice->oneshotplaying)
-					{
+				if (voice->oneshot) {
+					if (voice->oneshotplaying) {
 						offs = (c >> 15);
-						if (w[offs>>1] == 0xff)
-						{
+						if (w[offs >> 1] == 0xff) {
 							voice->oneshotplaying = 0;
 						}
 
-						if (voice->oneshotplaying)
-						{
+						if (voice->oneshotplaying) {
 							/* use full byte, first the high 4 bits, then the low 4 bits */
 							if (offs & 1)
-								*mix++ += ((w[offs>>1] & 0x0f) - 8) * v;
+								*mix++ += ((w[offs >> 1] & 0x0f) - 8) * v;
 							else
-								*mix++ += (((w[offs>>1]>>4) & 0x0f) - 8) * v;
+								*mix++ += (((w[offs >> 1] >> 4) & 0x0f) - 8) * v;
 						}
 					}
-				}
-				else
-				{
+				} else {
 					offs = (c >> 15) & 0x1f;
 
 					/* use full byte, first the high 4 bits, then the low 4 bits */
 					if (offs & 1)
-						*mix++ += ((w[offs>>1] & 0x0f) - 8) * v;
+						*mix++ += ((w[offs >> 1] & 0x0f) - 8) * v;
 					else
-						*mix++ += (((w[offs>>1]>>4) & 0x0f) - 8) * v;
+						*mix++ += (((w[offs >> 1] >> 4) & 0x0f) - 8) * v;
 				}
 			}
 
@@ -165,11 +146,9 @@ static void wiping_update_mono(void *param, stream_sample_t **inputs, stream_sam
 		*buffer++ = mixer_lookup[*mix++];
 }
 
-
-
-void *wiping_sh_start(int clock, const struct CustomSound_interface *config)
+void* wiping_sh_start(int clock, const struct CustomSound_interface* config)
 {
-	sound_channel *voice;
+	sound_channel* voice;
 
 	/* get stream channels */
 	stream = stream_create(0, 1, samplerate, NULL, wiping_update_mono);
@@ -194,8 +173,7 @@ void *wiping_sh_start(int clock, const struct CustomSound_interface *config)
 	sound_enable = 1;
 
 	/* reset all the voices */
-	for (voice = channel_list; voice < last_channel; voice++)
-	{
+	for (voice = channel_list; voice < last_channel; voice++) {
 		voice->frequency = 0;
 		voice->volume = 0;
 		voice->wave = &sound_prom[0];
@@ -205,11 +183,9 @@ void *wiping_sh_start(int clock, const struct CustomSound_interface *config)
 	return auto_malloc(1);
 }
 
-
-
-WRITE8_HANDLER( wiping_sound_w )
+WRITE8_HANDLER(wiping_sound_w)
 {
-	sound_channel *voice;
+	sound_channel* voice;
 	int base;
 
 	/* update the streams */
@@ -219,36 +195,29 @@ WRITE8_HANDLER( wiping_sound_w )
 	wiping_soundregs[offset] = data;
 
 	/* recompute all the voice parameters */
-	if (offset <= 0x3f)
-	{
-		for (base = 0, voice = channel_list; voice < last_channel; voice++, base += 8)
-		{
+	if (offset <= 0x3f) {
+		for (base = 0, voice = channel_list; voice < last_channel; voice++, base += 8) {
 			voice->frequency = wiping_soundregs[0x02 + base] & 0x0f;
 			voice->frequency = voice->frequency * 16 + ((wiping_soundregs[0x01 + base]) & 0x0f);
 			voice->frequency = voice->frequency * 16 + ((wiping_soundregs[0x00 + base]) & 0x0f);
 
 			voice->volume = wiping_soundregs[0x07 + base] & 0x0f;
-			if (wiping_soundregs[0x5 + base] & 0x0f)
-			{
+			if (wiping_soundregs[0x5 + base] & 0x0f) {
 				voice->wave = &sound_rom[128 * (16 * (wiping_soundregs[0x5 + base] & 0x0f)
 						+ (wiping_soundregs[0x2005 + base] & 0x0f))];
 				voice->oneshot = 1;
-			}
-			else
-			{
+			} else {
 				voice->wave = &sound_rom[16 * (wiping_soundregs[0x3 + base] & 0x0f)];
 				voice->oneshot = 0;
 				voice->oneshotplaying = 0;
 			}
 		}
-	}
-	else if (offset >= 0x2000)
-	{
-		voice = &channel_list[(offset & 0x3f)/8];
-		if (voice->oneshot)
-		{
+	} else if (offset >= 0x2000) {
+		voice = &channel_list[(offset & 0x3f) / 8];
+		if (voice->oneshot) {
 			voice->counter = 0;
 			voice->oneshotplaying = 1;
 		}
 	}
 }
+

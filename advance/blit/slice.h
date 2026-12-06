@@ -38,9 +38,11 @@
 #ifndef __SLICE_H
 #define __SLICE_H
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /**
  * Run-length slice context.
@@ -48,10 +50,10 @@ extern "C" {
  */
 typedef struct adv_slice_struct {
 	unsigned whole; /**< Segment length. */
-	int up; /**< Up step. */
-	int down; /**< Down step. */
+	int up;         /**< Up step. */
+	int down;       /**< Down step. */
 	unsigned count; /**< Number of segment. */
-	int error; /**< Start error. */
+	int error;      /**< Start error. */
 } adv_slice;
 
 /**
@@ -90,9 +92,11 @@ void slice_set(adv_slice* slice, unsigned sd, unsigned dd);
  */
 void slice_vector(unsigned* map, unsigned sd, unsigned dd);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

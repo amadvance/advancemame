@@ -52,7 +52,7 @@
 #include <sys/vt.h>
 #endif
 
-#define EVENT_KEYBOARD_MAX 8
+#define EVENT_KEYBOARD_MAX        8
 #define EVENT_KEYBOARD_DEVICE_MAX 32
 
 struct keyboard_item_context {
@@ -76,14 +76,14 @@ struct keyb_event_context {
 	struct termios old1_kdbtermios;
 	int old0_kdbmode;
 	int old0_terminalmode;
-	int f0; /**< Handle of the local TTY interface. */
-	int f1; /**< Handle of the process TTY interface. It may be the same or different than ::f0. */
+	int f0;                        /**< Handle of the local TTY interface. */
+	int f1;                        /**< Handle of the process TTY interface. It may be the same or different than ::f0. */
 	adv_bool disable_special_flag; /**< Disable special hotkeys. */
 	unsigned map_up_to_low[KEYB_MAX];
 	unsigned mac;
 	struct keyboard_item_context map[EVENT_KEYBOARD_MAX];
 	adv_bool graphics_flag; /**< Set the terminal in graphics mode. */
-	adv_bool passive_flag; /**< Be passive on some actions. Required for compatibility with other libs. */
+	adv_bool passive_flag;  /**< Be passive on some actions. Required for compatibility with other libs. */
 };
 
 static struct keyb_pair {
@@ -990,7 +990,7 @@ err_mode:
 		event_state.old0_kdbmode == K_UNICODE ? "K_UNICODE" :
 		event_state.old0_kdbmode == K_OFF ? "K_OFF" :
 		"other"
-		));
+	));
 	if (ioctl(event_state.f0, KDSKBMODE, event_state.old0_kdbmode) < 0) {
 		/* ignore error */
 		log_std(("keyb:event: ioctl(/dev/tty0, KDSKBMODE, old) failed\n"));
@@ -1026,7 +1026,7 @@ void keyb_event_disable(void)
 			event_state.old0_terminalmode == KD_GRAPHICS ? "KD_GRAPHICS" :
 			event_state.old0_terminalmode == KD_TEXT ? "KD_TEXT" :
 			"other"
-			));
+		));
 
 		if (ioctl(event_state.f0, KDSETMODE, event_state.old0_terminalmode) < 0) {
 			/* ignore error */
@@ -1041,7 +1041,7 @@ void keyb_event_disable(void)
 		event_state.old0_kdbmode == K_UNICODE ? "K_UNICODE" :
 		event_state.old0_kdbmode == K_OFF ? "K_OFF" :
 		"other"
-		));
+	));
 	if (ioctl(event_state.f0, KDSKBMODE, event_state.old0_kdbmode) < 0) {
 		/* ignore error */
 		log_std(("ERROR:keyb:event: ioctl(/dev/tty0, KDSKBMODE, old) failed\n"));
@@ -1145,7 +1145,7 @@ void keyb_event_led_set(unsigned keyboard, unsigned led_mask)
 #define led_update(i, k) \
 	do { \
 		if (((led_mask ^ led_state) & k) != 0) \
-			event_write(f, EV_LED, i, (led_mask & k) != 0); \
+		event_write(f, EV_LED, i, (led_mask & k) != 0); \
 	} while (0)
 
 #ifdef LED_NUML
@@ -1184,11 +1184,11 @@ static void keyb_event_process(unsigned keyboard, unsigned code)
 
 	/* check only if a switch key is pressed/released */
 	switch (code) {
-	case KEY_LEFTCTRL:
-	case KEY_RIGHTCTRL:
-	case KEY_C:
+	case KEY_LEFTCTRL :
+	case KEY_RIGHTCTRL :
+	case KEY_C :
 		break;
-	default:
+	default :
 		return;
 	}
 

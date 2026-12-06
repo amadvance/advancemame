@@ -7,14 +7,14 @@
 #include "driver.h"
 #include "sspeedr.h"
 
-#define SSR_PEDAL NODE_01
+#define SSR_PEDAL     NODE_01
 #define SSR_HIGH_GEAR NODE_02
-#define SSR_LOW_GEAR NODE_03
-#define SSR_BOOM NODE_04
+#define SSR_LOW_GEAR  NODE_03
+#define SSR_BOOM      NODE_04
 #define SSR_ENGINE_ON NODE_05
-#define SSR_SKID NODE_06
-#define SSR_CRASH NODE_07
-#define SSR_SOUND_ON NODE_08
+#define SSR_SKID      NODE_06
+#define SSR_CRASH     NODE_07
+#define SSR_SOUND_ON  NODE_08
 
 /*
  * The CD4006 sections form a 17-stage chain with feedback after 5 and
@@ -32,9 +32,9 @@ static const struct discrete_lfsr_desc sspeedr_noise =
  * Norton VCO thresholds. Keep the three integrator RC pairs distinct.
  */
 #define SSR_VCO_BIAS (4.5 / (4.5 / 470000.0 + 4.0 / 270000.0))
-#define SSR_VCO(r1,r2,c) \
+#define SSR_VCO(r1, r2, c) \
 	{ DISC_OP_AMP_OSCILLATOR_VCO_1 | DISC_OP_AMP_IS_NORTON, \
-		r1, r2, 100000, 270000, SSR_VCO_BIAS, 0, 1, 0, c, 5 }
+	  r1, r2, 100000, 270000, SSR_VCO_BIAS, 0, 1, 0, c, 5 }
 
 static const struct discrete_op_amp_osc_info sspeedr_engine_vco[3] =
 {
@@ -43,7 +43,7 @@ static const struct discrete_op_amp_osc_info sspeedr_engine_vco[3] =
 	SSR_VCO(220000, 100000, 0.01e-6)
 };
 
-DISCRETE_SOUND_START( sspeedr_discrete )
+DISCRETE_SOUND_START(sspeedr_discrete)
 	DISCRETE_INPUTX_DATA(SSR_PEDAL, 0.02, 0, 0)
 	DISCRETE_INPUT_LOGIC(SSR_HIGH_GEAR)
 	DISCRETE_INPUT_LOGIC(SSR_LOW_GEAR)
@@ -96,10 +96,9 @@ DISCRETE_SOUND_START( sspeedr_discrete )
 	DISCRETE_OUTPUT(NODE_43, 6000)
 DISCRETE_SOUND_END
 
-WRITE8_HANDLER( sspeedr_sound_w )
+WRITE8_HANDLER(sspeedr_sound_w)
 {
-	if (offset == 0)
-	{
+	if (offset == 0) {
 		double pedal = 0.5 + 4.5 * 100000 / 470000;
 		static const double resistance[4] = { 2200000, 1000000, 470000, 240000 };
 		int i;
@@ -112,9 +111,7 @@ WRITE8_HANDLER( sspeedr_sound_w )
 		discrete_sound_w(SSR_PEDAL, pedal * 50);
 		discrete_sound_w(SSR_HIGH_GEAR, data & 0x10);
 		discrete_sound_w(SSR_LOW_GEAR, data & 0x20);
-	}
-	else
-	{
+	} else {
 		discrete_sound_w(SSR_BOOM, data & 0x01);
 		discrete_sound_w(SSR_ENGINE_ON, data & 0x02);
 		discrete_sound_w(SSR_SKID, data & 0x04);
@@ -122,3 +119,4 @@ WRITE8_HANDLER( sspeedr_sound_w )
 		discrete_sound_w(SSR_SOUND_ON, data & 0x10);
 	}
 }
+

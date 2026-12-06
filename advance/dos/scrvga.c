@@ -232,54 +232,54 @@ void vga_regs_info_get(struct vga_regs* regs, struct vga_info* info)
 	info->dotclock_master = mask(regs->misc, 2, 2);
 
 	switch (info->dotclock_master) {
-	case 0:
+	case 0 :
 		info->dot_clock = VGA_DOTCLOCK_LOW;
 		break;
-	case 1:
+	case 1 :
 		info->dot_clock = VGA_DOTCLOCK_HIGH;
 		break;
-	default:
+	default :
 		info->dot_clock = 0;
 	}
 
 	switch (mask(regs->seq[0x1], 3, 1)) {
-	case 0:
+	case 0 :
 		info->dotclock_middle = 0;
 		break;
-	case 1:
+	case 1 :
 		info->dot_clock /= 2;
 		info->dotclock_middle = 1;
 		break;
 	}
 
 	switch (mask(regs->seq[0x1], 0, 1)) {
-	case 0:
+	case 0 :
 		info->char_size_x = 9;
 		break;
-	case 1:
+	case 1 :
 		info->char_size_x = 8;
 		break;
-	default:
+	default :
 		info->char_size_x = 0;
 	}
 
 	switch (mask(regs->gracon[0x5], 5, 2)) {
-	case 0:
-		info->bits_per_pixel = 4;         /* might also be COLOR2 !!! */
+	case 0 :
+		info->bits_per_pixel = 4; /* might also be COLOR2 !!! */
 		info->pixels_per_clock = 8;
 		info->bytes_per_clock = 1;
 		break;
-	case 1:
+	case 1 :
 		info->bits_per_pixel = 2;
 		info->pixels_per_clock = 16;
 		info->bytes_per_clock = 2;
 		break;
-	case 2:
+	case 2 :
 		info->bits_per_pixel = 8;
 		info->pixels_per_clock = 4;
 		info->bytes_per_clock = 4;
 		break;
-	default:
+	default :
 		info->bits_per_pixel = 0;
 		info->pixels_per_clock = 0;
 		info->bytes_per_clock = 0;
@@ -287,19 +287,19 @@ void vga_regs_info_get(struct vga_regs* regs, struct vga_info* info)
 	}
 
 	switch (mask(regs->gracon[0x6], 2, 2)) {
-	case 0:
+	case 0 :
 		info->memory_address = 0xa0000;
 		info->memory_size = 0x20000;
 		break;
-	case 1:
+	case 1 :
 		info->memory_address = 0xa0000;
 		info->memory_size = 0x10000;
 		break;
-	case 2:
+	case 2 :
 		info->memory_address = 0xb0000;
 		info->memory_size = 0x8000;
 		break;
-	case 3:
+	case 3 :
 		info->memory_address = 0xb8000;
 		info->memory_size = 0x8000;
 		break;
@@ -397,16 +397,16 @@ void vga_regs_info_get(struct vga_regs* regs, struct vga_info* info)
 unsigned char vga_inb(unsigned port, unsigned index)
 {
 	switch (port) {
-	case VGAREG_ATTRCON_ADDR:
-		inportb(VGAREG_ATTRCON_RESET);         /* flip-flop reset */
+	case VGAREG_ATTRCON_ADDR :
+		inportb(VGAREG_ATTRCON_RESET); /* flip-flop reset */
 		outportb(VGAREG_ATTRCON_ADDR, index | 0x20);
 		return inportb(VGAREG_ATTRCON_READ_DATA);
-	case VGAREG_CRTC_ADDR:
-	case VGAREG_SEQ_ADDR:
-	case VGAREG_GRACON_ADDR:
+	case VGAREG_CRTC_ADDR :
+	case VGAREG_SEQ_ADDR :
+	case VGAREG_GRACON_ADDR :
 		outportb(port, index);
 		return inportb(port + 1);
-	default:
+	default :
 		assert(0);
 		return 0;
 	}
@@ -415,18 +415,18 @@ unsigned char vga_inb(unsigned port, unsigned index)
 void vga_outb(unsigned port, unsigned index, unsigned char value)
 {
 	switch (port) {
-	case VGAREG_ATTRCON_ADDR:
-		inportb(VGAREG_ATTRCON_RESET);         /* flip-flop reset */
+	case VGAREG_ATTRCON_ADDR :
+		inportb(VGAREG_ATTRCON_RESET); /* flip-flop reset */
 		outportb(VGAREG_ATTRCON_ADDR, index | 0x20);
 		outportb(VGAREG_ATTRCON_WRITE_DATA, value);
 		break;
-	case VGAREG_CRTC_ADDR:
-	case VGAREG_SEQ_ADDR:
-	case VGAREG_GRACON_ADDR:
+	case VGAREG_CRTC_ADDR :
+	case VGAREG_SEQ_ADDR :
+	case VGAREG_GRACON_ADDR :
 		outportb(port, index);
 		outportb(port + 1, value);
 		break;
-	default:
+	default :
 		assert(0);
 	}
 }
@@ -667,10 +667,10 @@ void vga_font_copy(unsigned char* font, unsigned row, unsigned slot, adv_bool se
 		}
 	}
 
-	vga_outb(VGAREG_SEQ_ADDR, 0x0, 0x1); /* reset on */
+	vga_outb(VGAREG_SEQ_ADDR, 0x0, 0x1);   /* reset on */
 	vga_outb(VGAREG_SEQ_ADDR, 0x2, seq_2); /* CPU writes to maps 0 and 1 */
 	vga_outb(VGAREG_SEQ_ADDR, 0x4, seq_4); /* odd-even addressing */
-	vga_outb(VGAREG_SEQ_ADDR, 0x0, 0x3); /* reset off */
+	vga_outb(VGAREG_SEQ_ADDR, 0x0, 0x3);   /* reset off */
 
 	vga_outb(VGAREG_GRACON_ADDR, 0x4, gracon_4); /* select map 0 for CPU */
 	vga_outb(VGAREG_GRACON_ADDR, 0x5, gracon_5); /* enable even-odd addressing */

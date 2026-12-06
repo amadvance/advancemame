@@ -39,10 +39,10 @@
 
 struct adv_dft_stage_struct {
 	unsigned n; /**< Size. */
-	int log2n; /**< Computation of log2(n). */
+	int log2n;  /**< Computation of log2(n). */
 
-	double* ss; /**< Sin table. */
-	double* cc; /**< Cos table. */
+	double* ss;     /**< Sin table. */
+	double* cc;     /**< Cos table. */
 	unsigned* brev; /**< Bit reversal table. */
 };
 

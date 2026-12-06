@@ -5,17 +5,16 @@
 
 #include "cpuintrf.h"
 
-#define ARM_IRQ_LINE	0
-#define ARM_FIRQ_LINE	1
+#define ARM_IRQ_LINE  0
+#define ARM_FIRQ_LINE 1
 
-extern void arm_get_info(UINT32 state, union cpuinfo *info);
+extern void arm_get_info(UINT32 state, union cpuinfo* info);
 
 #ifdef MAME_DEBUG
-extern void arm_disasm( char *pBuf, UINT32 pc, UINT32 opcode );
+extern void arm_disasm(char* pBuf, UINT32 pc, UINT32 opcode);
 #endif
 
-enum
-{
+enum {
 	ARM32_PC=0,
 	ARM32_R0, ARM32_R1, ARM32_R2, ARM32_R3, ARM32_R4, ARM32_R5, ARM32_R6, ARM32_R7,
 	ARM32_R8, ARM32_R9, ARM32_R10, ARM32_R11, ARM32_R12, ARM32_R13, ARM32_R14, ARM32_R15,
@@ -24,3 +23,4 @@ enum
 };
 
 #endif /* ARM_H */
+

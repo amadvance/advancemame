@@ -24,16 +24,15 @@
  *      Vss  20  ---|________________|---  21  B DATA
  */
 
-#define CDP1864_CLK_FREQ		1750000
-#define CDP1864_DEFAULT_LATCH	0x35
+#define CDP1864_CLK_FREQ      1750000
+#define CDP1864_DEFAULT_LATCH 0x35
 
-#define CDP1864_SCREEN_WIDTH	14 * 8
-#define CDP1864_SCANLINES		312
+#define CDP1864_SCREEN_WIDTH 14 * 8
+#define CDP1864_SCANLINES    312
 
-#define CDP1864_FPS				(CDP1864_CLK_FREQ / CDP1864_SCREEN_WIDTH) / CDP1864_SCANLINES
+#define CDP1864_FPS (CDP1864_CLK_FREQ / CDP1864_SCREEN_WIDTH) / CDP1864_SCANLINES
 
-typedef struct
-{
+typedef struct {
 	int display;
 	int bgcolor;
 	int bgcolseq[4];
@@ -44,14 +43,14 @@ void cdp1864_audio_output_w(int value);
 void cdp1864_enable_w(int value);
 void cdp1864_reset_w(void);
 
- READ8_HANDLER( cdp1864_audio_enable_r );
- READ8_HANDLER( cdp1864_audio_disable_r );
-WRITE8_HANDLER( cdp1864_step_background_color_w );
-WRITE8_HANDLER( cdp1864_tone_divisor_latch_w );
+READ8_HANDLER(cdp1864_audio_enable_r);
+READ8_HANDLER(cdp1864_audio_disable_r);
+WRITE8_HANDLER(cdp1864_step_background_color_w);
+WRITE8_HANDLER(cdp1864_tone_divisor_latch_w);
 
-PALETTE_INIT( tmc2000 );
-PALETTE_INIT( tmc2000e );
-VIDEO_UPDATE( cdp1864 );
+PALETTE_INIT(tmc2000);
+PALETTE_INIT(tmc2000e);
+VIDEO_UPDATE(cdp1864);
 
 /*
  *                    ________________                                            ________________
@@ -79,28 +78,27 @@ VIDEO_UPDATE( cdp1864 );
  *             * = INTERCHIP CONNECTIONS      ^ = FOR THE RGB BOND-OUT OPTION (CDP1876C)      _ = ACTIVE LOW
  */
 
-#define CDP1869_DOT_CLK_PAL			5626000
-#define CDP1869_DOT_CLK_NTSC		5670000
-#define CDP1869_COLOR_CLK_PAL		8867236
-#define CDP1869_COLOR_CLK_NTSC		7159090
+#define CDP1869_DOT_CLK_PAL    5626000
+#define CDP1869_DOT_CLK_NTSC   5670000
+#define CDP1869_COLOR_CLK_PAL  8867236
+#define CDP1869_COLOR_CLK_NTSC 7159090
 
-#define CDP1869_CPU_CLK_PAL			CDP1869_DOT_CLK_PAL / 2
-#define CDP1869_CPU_CLK_NTSC		CDP1869_DOT_CLK_NTSC / 2
+#define CDP1869_CPU_CLK_PAL  CDP1869_DOT_CLK_PAL / 2
+#define CDP1869_CPU_CLK_NTSC CDP1869_DOT_CLK_NTSC / 2
 
-#define CDP1869_CHAR_WIDTH			6
-#define CDP1869_CHAR_HEIGHT_PAL		9
-#define CDP1869_CHAR_HEIGHT_NTSC	8
+#define CDP1869_CHAR_WIDTH       6
+#define CDP1869_CHAR_HEIGHT_PAL  9
+#define CDP1869_CHAR_HEIGHT_NTSC 8
 
-#define CDP1869_SCREEN_WIDTH		60 * CDP1869_CHAR_WIDTH
-#define CDP1869_SCANLINES_PAL		312
-#define CDP1869_SCANLINES_NTSC		262
+#define CDP1869_SCREEN_WIDTH   60 * CDP1869_CHAR_WIDTH
+#define CDP1869_SCANLINES_PAL  312
+#define CDP1869_SCANLINES_NTSC 262
 
-#define CDP1869_FPS_PAL				(CDP1869_DOT_CLK_PAL / CDP1869_SCREEN_WIDTH) / CDP1869_SCANLINES_PAL
-#define CDP1869_FPS_NTSC			(CDP1869_DOT_CLK_NTSC / CDP1869_SCREEN_WIDTH) / CDP1869_SCANLINES_NTSC
+#define CDP1869_FPS_PAL  (CDP1869_DOT_CLK_PAL / CDP1869_SCREEN_WIDTH) / CDP1869_SCANLINES_PAL
+#define CDP1869_FPS_NTSC (CDP1869_DOT_CLK_NTSC / CDP1869_SCREEN_WIDTH) / CDP1869_SCANLINES_NTSC
 
-typedef struct
-{
-	bool ntsc_pal;	/* 0 = NTSC, 1 = PAL */
+typedef struct {
+	bool ntsc_pal; /* 0 = NTSC, 1 = PAL */
 	bool dispoff, toneoff, wnoff;
 	UINT8 tonediv, tonefreq, toneamp;
 	UINT8 wnfreq, wnamp;
@@ -113,8 +111,9 @@ typedef struct
 
 void cdp1869_instruction_w(int which, int n, int data);
 
-WRITE8_HANDLER( cdp1869_videoram_w );
+WRITE8_HANDLER(cdp1869_videoram_w);
 
-PALETTE_INIT( cdp1869 );
-VIDEO_START( cdp1869 );
-VIDEO_UPDATE( cdp1869 );
+PALETTE_INIT(cdp1869);
+VIDEO_START(cdp1869);
+VIDEO_UPDATE(cdp1869);
+

@@ -11,7 +11,7 @@
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details. 
+ * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
@@ -30,8 +30,8 @@ extern uint16 TSR_RUTACK2;
 /* Return code of tsr */
 #define TSR_SUCCESS 0
 #define TSR_FAILURE 1
-#define TSR_LOAD 2
-#define TSR_UNLOAD 3
+#define TSR_LOAD    2
+#define TSR_UNLOAD  3
 
 /* Main call */
 uint16 _pascal tsr(int (*remote)(void far* arg), char far* args);
@@ -52,3 +52,4 @@ void _pascal tsr_done_0(void);
 void _pascal tsr_done_1(void);
 
 #endif
+

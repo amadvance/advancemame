@@ -36,17 +36,15 @@ static void update_interrupt(void);
 
 #define MAX_TAPE_UNIT 4
 
-typedef struct tape_unit_t
-{
-	mess_image *img;		/* image descriptor */
-	mame_file *fd;			/* file descriptor */
-	unsigned int bot : 1;	/* TRUE if we are at the beginning of tape */
-	unsigned int eot : 1;	/* TRUE if we are at the end of tape */
-	unsigned int wp : 1;	/* TRUE if tape is write-protected */
+typedef struct tape_unit_t {
+	mess_image* img;      /* image descriptor */
+	mame_file* fd;        /* file descriptor */
+	unsigned int bot : 1; /* TRUE if we are at the beginning of tape */
+	unsigned int eot : 1; /* TRUE if we are at the end of tape */
+	unsigned int wp : 1;  /* TRUE if tape is write-protected */
 } tape_unit_t;
 
-typedef struct tpc_t
-{
+typedef struct tpc_t {
 	UINT16 w[8];
 
 	void (*interrupt_callback)(int state);
@@ -54,40 +52,39 @@ typedef struct tpc_t
 	tape_unit_t t[MAX_TAPE_UNIT];
 } tpc_t;
 
-enum
-{
-	w0_offline			= 0x8000,
-	w0_BOT				= 0x4000,
-	w0_EOR				= 0x2000,
-	w0_EOF				= 0x1000,
-	w0_EOT				= 0x0800,
-	w0_write_ring		= 0x0400,
-	w0_tape_rewinding	= 0x0200,
-	w0_command_timeout	= 0x0100,
+enum {
+	w0_offline                      = 0x8000,
+	w0_BOT                          = 0x4000,
+	w0_EOR                          = 0x2000,
+	w0_EOF                          = 0x1000,
+	w0_EOT                          = 0x0800,
+	w0_write_ring           = 0x0400,
+	w0_tape_rewinding       = 0x0200,
+	w0_command_timeout      = 0x0100,
 
-	w0_rewind_status	= 0x00f0,
-	w0_rewind_mask		= 0x000f,
+	w0_rewind_status        = 0x00f0,
+	w0_rewind_mask          = 0x000f,
 
-	w6_unit0_sel		= 0x8000,
-	w6_unit1_sel		= 0x4000,
-	w6_unit2_sel		= 0x2000,
-	w6_unit3_sel		= 0x1000,
-	w6_command			= 0x0f00,
+	w6_unit0_sel            = 0x8000,
+	w6_unit1_sel            = 0x4000,
+	w6_unit2_sel            = 0x2000,
+	w6_unit3_sel            = 0x1000,
+	w6_command                      = 0x0f00,
 
-	w7_idle				= 0x8000,
-	w7_complete			= 0x4000,
-	w7_error			= 0x2000,
-	w7_int_enable		= 0x1000,
-	w7_PE_format		= 0x0200,
-	w7_abnormal_completion	= 0x0100,
-	w7_interface_parity_err	= 0x0080,
-	w7_err_correction_enabled	= 0x0040,
-	w7_hard_error			= 0x0020,
-	w7_tiline_parity_err	= 0x0010,
-	w7_tiline_timing_err	= 0x0008,
-	w7_tiline_timeout_err	= 0x0004,
+	w7_idle                         = 0x8000,
+	w7_complete                     = 0x4000,
+	w7_error                        = 0x2000,
+	w7_int_enable           = 0x1000,
+	w7_PE_format            = 0x0200,
+	w7_abnormal_completion  = 0x0100,
+	w7_interface_parity_err = 0x0080,
+	w7_err_correction_enabled       = 0x0040,
+	w7_hard_error                   = 0x0020,
+	w7_tiline_parity_err    = 0x0010,
+	w7_tiline_timing_err    = 0x0008,
+	w7_tiline_timeout_err   = 0x0004,
 	/* w7_format_error		= 0x0002, */
-	w7_tape_error		= 0x0001
+	w7_tape_error           = 0x0001
 };
 
 static const UINT16 w_mask[8] =
@@ -103,17 +100,15 @@ static const UINT16 w_mask[8] =
 	0xffff,
 	0xffff,
 	0xffff,
-	0xf3ff		/* Don't overwrite reserved bits */
+	0xf3ff /* Don't overwrite reserved bits */
 };
 
 static tpc_t tpc;
 
-
-DEVICE_INIT( ti990_tape )
+DEVICE_INIT(ti990_tape)
 {
-	tape_unit_t *t;
+	tape_unit_t* t;
 	int id = image_index_in_device(image);
-
 
 	if ((id < 0) || (id >= MAX_TAPE_UNIT))
 		return INIT_FAIL;
@@ -130,15 +125,13 @@ DEVICE_INIT( ti990_tape )
 	return INIT_PASS;
 }
 
-
 /**
  * Open a tape image
  */
-DEVICE_LOAD( ti990_tape )
+DEVICE_LOAD(ti990_tape)
 {
-	tape_unit_t *t;
+	tape_unit_t* t;
 	int id = image_index_in_device(image);
-
 
 	if ((id < 0) || (id >= MAX_TAPE_UNIT))
 		return INIT_FAIL;
@@ -149,7 +142,7 @@ DEVICE_LOAD( ti990_tape )
 	/* open file */
 	t->fd = file;
 	/* tell whether the image is writable */
-	t->wp = ! image_is_writable(image);
+	t->wp = !image_is_writable(image);
 
 	t->bot = 1;
 
@@ -159,9 +152,9 @@ DEVICE_LOAD( ti990_tape )
 /**
  * Close a tape image
  */
-DEVICE_UNLOAD( ti990_tape )
+DEVICE_UNLOAD(ti990_tape)
 {
-	tape_unit_t *t;
+	tape_unit_t* t;
 	int id = image_index_in_device(image);
 
 	if ((id < 0) || (id >= MAX_TAPE_UNIT))
@@ -169,8 +162,7 @@ DEVICE_UNLOAD( ti990_tape )
 
 	t = &tpc.t[id];
 
-	if (t->fd)
-	{
+	if (t->fd) {
 		t->fd = NULL;
 		t->wp = 1;
 		t->bot = 0;
@@ -203,7 +195,6 @@ static int cur_tape_unit(void)
 {
 	int reply;
 
-
 	if (tpc.w[6] & w6_unit0_sel)
 		reply = 0;
 	else if (tpc.w[6] & w6_unit1_sel)
@@ -228,8 +219,8 @@ static void update_interrupt(void)
 {
 	if (tpc.interrupt_callback)
 		(*tpc.interrupt_callback)((tpc.w[7] & w7_idle)
-									&& (((tpc.w[7] & w7_int_enable) && (tpc.w[7] & (w7_complete | w7_error)))
-										|| ((tpc.w[0] & ~(tpc.w[0] >> 4)) & w0_rewind_mask)));
+			&& (((tpc.w[7] & w7_int_enable) && (tpc.w[7] & (w7_complete | w7_error)))
+			|| ((tpc.w[0] & ~(tpc.w[0] >> 4)) & w0_rewind_mask)));
 }
 
 /**
@@ -252,15 +243,12 @@ static void cmd_read_binary_forward(void)
 
 	int tap_sel = cur_tape_unit();
 
-	if (tap_sel == -1)
-	{
+	if (tap_sel == -1) {
 		/* No idea what to report... */
 		tpc.w[7] |= w7_idle | w7_error | w7_hard_error;
 		update_interrupt();
 		return;
-	}
-	else if (! tpc.t[tap_sel].fd)
-	{	/* offline */
+	} else if (!tpc.t[tap_sel].fd) { /* offline */
 		tpc.w[0] |= w0_offline;
 		tpc.w[7] |= w7_idle | w7_error | w7_tape_error;
 		update_interrupt();
@@ -269,25 +257,21 @@ static void cmd_read_binary_forward(void)
 
 	tpc.t[tap_sel].bot = 0;
 
-	dma_address = ((((int) tpc.w[6]) << 16) | tpc.w[5]) & 0x1ffffe;
+	dma_address = ((((int)tpc.w[6]) << 16) | tpc.w[5]) & 0x1ffffe;
 	char_count = tpc.w[4];
 	read_offset = tpc.w[3];
 
 	bytes_read = mame_fread(tpc.t[tap_sel].fd, buffer, 4);
-	if (bytes_read != 4)
-	{
-		if (bytes_read == 0)
-		{	/* legitimate EOF */
+	if (bytes_read != 4) {
+		if (bytes_read == 0) { /* legitimate EOF */
 			tpc.t[tap_sel].eot = 1;
-			tpc.w[0] |= w0_EOT;	/* or should it be w0_command_timeout? */
+			tpc.w[0] |= w0_EOT; /* or should it be w0_command_timeout? */
 			tpc.w[7] |= w7_idle | w7_error | w7_tape_error;
 			update_interrupt();
 			goto update_registers;
-		}
-		else
-		{	/* illegitimate EOF */
-			/* No idea what to report... */
-			/* eject tape to avoid catastrophes */
+		} else { /* illegitimate EOF */
+			 /* No idea what to report... */
+			 /* eject tape to avoid catastrophes */
 			logerror("Tape error\n");
 			image_unload(tpc.t[tap_sel].img);
 			tpc.w[0] |= w0_offline;
@@ -296,9 +280,8 @@ static void cmd_read_binary_forward(void)
 			goto update_registers;
 		}
 	}
-	reclen = (((int) buffer[1]) << 8) | buffer[0];
-	if (buffer[2] || buffer[3])
-	{	/* no idea what these bytes mean */
+	reclen = (((int)buffer[1]) << 8) | buffer[0];
+	if (buffer[2] || buffer[3]) { /* no idea what these bytes mean */
 		logerror("Tape error\n");
 		logerror("Tape format looks gooofy\n");
 		/* eject tape to avoid catastrophes */
@@ -310,8 +293,7 @@ static void cmd_read_binary_forward(void)
 	}
 
 	/* test for EOF mark */
-	if (reclen == 0)
-	{
+	if (reclen == 0) {
 		logerror("read binary forward: found EOF, requested %d\n", char_count);
 		tpc.w[0] |= w0_EOF;
 		tpc.w[7] |= w7_idle | w7_error | w7_tape_error;
@@ -326,8 +308,7 @@ static void cmd_read_binary_forward(void)
 	/* skip up to read_offset bytes */
 	chunk_len = (read_offset > rec_count) ? rec_count : read_offset;
 
-	if (mame_fseek(tpc.t[tap_sel].fd, chunk_len, SEEK_CUR))
-	{	/* eject tape */
+	if (mame_fseek(tpc.t[tap_sel].fd, chunk_len, SEEK_CUR)) { /* eject tape */
 		logerror("Tape error\n");
 		image_unload(tpc.t[tap_sel].img);
 		tpc.w[0] |= w0_offline;
@@ -338,8 +319,7 @@ static void cmd_read_binary_forward(void)
 
 	rec_count -= chunk_len;
 	read_offset -= chunk_len;
-	if (read_offset)
-	{
+	if (read_offset) {
 		tpc.w[0] |= w0_EOR;
 		tpc.w[7] |= w7_idle | w7_error | w7_tape_error;
 		update_interrupt();
@@ -349,20 +329,17 @@ static void cmd_read_binary_forward(void)
 	/* read up to char_count bytes */
 	chunk_len = (char_count > rec_count) ? rec_count : char_count;
 
-	for (; chunk_len>0; )
-	{
+	for (; chunk_len > 0; ) {
 		bytes_to_read = (chunk_len < sizeof(buffer)) ? chunk_len : sizeof(buffer);
 		bytes_read = mame_fread(tpc.t[tap_sel].fd, buffer, bytes_to_read);
 
-		if (bytes_read & 1)
-		{
+		if (bytes_read & 1) {
 			buffer[bytes_read] = 0xff;
 		}
 
 		/* DMA */
-		for (i=0; i<bytes_read; i+=2)
-		{
-			program_write_word_16be(dma_address, (((int) buffer[i]) << 8) | buffer[i+1]);
+		for (i = 0; i < bytes_read; i += 2) {
+			program_write_word_16be(dma_address, (((int)buffer[i]) << 8) | buffer[i + 1]);
 			dma_address = (dma_address + 2) & 0x1ffffe;
 		}
 
@@ -370,8 +347,7 @@ static void cmd_read_binary_forward(void)
 		char_count -= bytes_read;
 		chunk_len -= bytes_read;
 
-		if (bytes_read != bytes_to_read)
-		{	/* eject tape */
+		if (bytes_read != bytes_to_read) { /* eject tape */
 			logerror("Tape error\n");
 			image_unload(tpc.t[tap_sel].img);
 			tpc.w[0] |= w0_offline;
@@ -381,18 +357,15 @@ static void cmd_read_binary_forward(void)
 		}
 	}
 
-	if (char_count)
-	{
+	if (char_count) {
 		tpc.w[0] |= w0_EOR;
 		tpc.w[7] |= w7_idle | w7_error | w7_tape_error;
 		update_interrupt();
 		goto skip_trailer;
 	}
 
-	if (rec_count)
-	{	/* skip end of record */
-		if (mame_fseek(tpc.t[tap_sel].fd, rec_count, SEEK_CUR))
-		{	/* eject tape */
+	if (rec_count) { /* skip end of record */
+		if (mame_fseek(tpc.t[tap_sel].fd, rec_count, SEEK_CUR)) { /* eject tape */
 			logerror("Tape error\n");
 			image_unload(tpc.t[tap_sel].img);
 			tpc.w[0] |= w0_offline;
@@ -403,8 +376,7 @@ static void cmd_read_binary_forward(void)
 	}
 
 skip_trailer:
-	if (mame_fread(tpc.t[tap_sel].fd, buffer, 4) != 4)
-	{	/* eject tape */
+	if (mame_fread(tpc.t[tap_sel].fd, buffer, 4) != 4) { /* eject tape */
 		logerror("Tape error\n");
 		image_unload(tpc.t[tap_sel].img);
 		tpc.w[0] |= w0_offline;
@@ -413,8 +385,7 @@ skip_trailer:
 		goto update_registers;
 	}
 
-	if (reclen != ((((int) buffer[1]) << 8) | buffer[0]))
-	{	/* eject tape */
+	if (reclen != ((((int)buffer[1]) << 8) | buffer[0])) { /* eject tape */
 		logerror("Tape error\n");
 		image_unload(tpc.t[tap_sel].img);
 		tpc.w[0] |= w0_offline;
@@ -422,8 +393,7 @@ skip_trailer:
 		update_interrupt();
 		goto update_registers;
 	}
-	if (buffer[2] || buffer[3])
-	{	/* no idea what these bytes mean */
+	if (buffer[2] || buffer[3]) { /* no idea what these bytes mean */
 		logerror("Tape error\n");
 		logerror("Tape format looks gooofy\n");
 		/* eject tape to avoid catastrophes */
@@ -434,8 +404,7 @@ skip_trailer:
 		goto update_registers;
 	}
 
-	if (! (tpc.w[7] & w7_error))
-	{
+	if (!(tpc.w[7] & w7_error)) {
 		tpc.w[7] |= w7_idle | w7_complete;
 		update_interrupt();
 	}
@@ -462,15 +431,12 @@ static void cmd_record_skip_forward(void)
 
 	int tap_sel = cur_tape_unit();
 
-	if (tap_sel == -1)
-	{
+	if (tap_sel == -1) {
 		/* No idea what to report... */
 		tpc.w[7] |= w7_idle | w7_error | w7_hard_error;
 		update_interrupt();
 		return;
-	}
-	else if (! tpc.t[tap_sel].fd)
-	{	/* offline */
+	} else if (!tpc.t[tap_sel].fd) { /* offline */
 		tpc.w[0] |= w0_offline;
 		tpc.w[7] |= w7_idle | w7_error | w7_tape_error;
 		update_interrupt();
@@ -482,23 +448,18 @@ static void cmd_record_skip_forward(void)
 	if (record_count)
 		tpc.t[tap_sel].bot = 0;
 
-	while (record_count > 0)
-	{
+	while (record_count > 0) {
 		bytes_read = mame_fread(tpc.t[tap_sel].fd, buffer, 4);
-		if (bytes_read != 4)
-		{
-			if (bytes_read == 0)
-			{	/* legitimate EOF */
+		if (bytes_read != 4) {
+			if (bytes_read == 0) { /* legitimate EOF */
 				tpc.t[tap_sel].eot = 1;
-				tpc.w[0] |= w0_EOT;	/* or should it be w0_command_timeout? */
+				tpc.w[0] |= w0_EOT; /* or should it be w0_command_timeout? */
 				tpc.w[7] |= w7_idle | w7_error | w7_tape_error;
 				update_interrupt();
 				goto update_registers;
-			}
-			else
-			{	/* illegitimate EOF */
-				/* No idea what to report... */
-				/* eject tape to avoid catastrophes */
+			} else { /* illegitimate EOF */
+				 /* No idea what to report... */
+				 /* eject tape to avoid catastrophes */
 				image_unload(tpc.t[tap_sel].img);
 				tpc.w[0] |= w0_offline;
 				tpc.w[7] |= w7_idle | w7_error | w7_hard_error;
@@ -506,9 +467,8 @@ static void cmd_record_skip_forward(void)
 				goto update_registers;
 			}
 		}
-		reclen = (((int) buffer[1]) << 8) | buffer[0];
-		if (buffer[2] || buffer[3])
-		{	/* no idea what these bytes mean */
+		reclen = (((int)buffer[1]) << 8) | buffer[0];
+		if (buffer[2] || buffer[3]) { /* no idea what these bytes mean */
 			logerror("Tape format looks gooofy\n");
 			/* eject tape to avoid catastrophes */
 			image_unload(tpc.t[tap_sel].img);
@@ -519,8 +479,7 @@ static void cmd_record_skip_forward(void)
 		}
 
 		/* test for EOF mark */
-		if (reclen == 0)
-		{
+		if (reclen == 0) {
 			logerror("record skip forward: found EOF\n");
 			tpc.w[0] |= w0_EOF;
 			tpc.w[7] |= w7_idle | w7_error | w7_tape_error;
@@ -529,8 +488,7 @@ static void cmd_record_skip_forward(void)
 		}
 
 		/* skip record data */
-		if (mame_fseek(tpc.t[tap_sel].fd, reclen, SEEK_CUR))
-		{	/* eject tape */
+		if (mame_fseek(tpc.t[tap_sel].fd, reclen, SEEK_CUR)) { /* eject tape */
 			image_unload(tpc.t[tap_sel].img);
 			tpc.w[0] |= w0_offline;
 			tpc.w[7] |= w7_idle | w7_error | w7_hard_error;
@@ -538,8 +496,7 @@ static void cmd_record_skip_forward(void)
 			goto update_registers;
 		}
 
-		if (mame_fread(tpc.t[tap_sel].fd, buffer, 4) != 4)
-		{	/* eject tape */
+		if (mame_fread(tpc.t[tap_sel].fd, buffer, 4) != 4) { /* eject tape */
 			image_unload(tpc.t[tap_sel].img);
 			tpc.w[0] |= w0_offline;
 			tpc.w[7] |= w7_idle | w7_error | w7_hard_error;
@@ -547,16 +504,14 @@ static void cmd_record_skip_forward(void)
 			goto update_registers;
 		}
 
-		if (reclen != ((((int) buffer[1]) << 8) | buffer[0]))
-		{	/* eject tape */
+		if (reclen != ((((int)buffer[1]) << 8) | buffer[0])) { /* eject tape */
 			image_unload(tpc.t[tap_sel].img);
 			tpc.w[0] |= w0_offline;
 			tpc.w[7] |= w7_idle | w7_error | w7_hard_error;
 			update_interrupt();
 			goto update_registers;
 		}
-		if (buffer[2] || buffer[3])
-		{	/* no idea what these bytes mean */
+		if (buffer[2] || buffer[3]) { /* no idea what these bytes mean */
 			logerror("Tape format looks gooofy\n");
 			/* eject tape to avoid catastrophes */
 			image_unload(tpc.t[tap_sel].img);
@@ -590,15 +545,12 @@ static void cmd_record_skip_reverse(void)
 
 	int tap_sel = cur_tape_unit();
 
-	if (tap_sel == -1)
-	{
+	if (tap_sel == -1) {
 		/* No idea what to report... */
 		tpc.w[7] |= w7_idle | w7_error | w7_hard_error;
 		update_interrupt();
 		return;
-	}
-	else if (! tpc.t[tap_sel].fd)
-	{	/* offline */
+	} else if (!tpc.t[tap_sel].fd) { /* offline */
 		tpc.w[0] |= w0_offline;
 		tpc.w[7] |= w7_idle | w7_error | w7_tape_error;
 		update_interrupt();
@@ -610,18 +562,15 @@ static void cmd_record_skip_reverse(void)
 	if (record_count)
 		tpc.t[tap_sel].eot = 0;
 
-	while (record_count > 0)
-	{
-		if (mame_ftell(tpc.t[tap_sel].fd) == 0)
-		{	/* bot */
+	while (record_count > 0) {
+		if (mame_ftell(tpc.t[tap_sel].fd) == 0) { /* bot */
 			tpc.t[tap_sel].bot = 1;
 			tpc.w[0] |= w0_BOT;
 			tpc.w[7] |= w7_idle | w7_error | w7_tape_error;
 			update_interrupt();
 			goto update_registers;
 		}
-		if (mame_fseek(tpc.t[tap_sel].fd, -4, SEEK_CUR))
-		{	/* eject tape */
+		if (mame_fseek(tpc.t[tap_sel].fd, -4, SEEK_CUR)) { /* eject tape */
 			image_unload(tpc.t[tap_sel].img);
 			tpc.w[0] |= w0_offline;
 			tpc.w[7] |= w7_idle | w7_error | w7_hard_error;
@@ -629,8 +578,7 @@ static void cmd_record_skip_reverse(void)
 			goto update_registers;
 		}
 		bytes_read = mame_fread(tpc.t[tap_sel].fd, buffer, 4);
-		if (bytes_read != 4)
-		{
+		if (bytes_read != 4) {
 			/* illegitimate EOF */
 			/* No idea what to report... */
 			/* eject tape to avoid catastrophes */
@@ -640,9 +588,8 @@ static void cmd_record_skip_reverse(void)
 			update_interrupt();
 			goto update_registers;
 		}
-		reclen = (((int) buffer[1]) << 8) | buffer[0];
-		if (buffer[2] || buffer[3])
-		{	/* no idea what these bytes mean */
+		reclen = (((int)buffer[1]) << 8) | buffer[0];
+		if (buffer[2] || buffer[3]) { /* no idea what these bytes mean */
 			logerror("Tape format looks gooofy\n");
 			/* eject tape to avoid catastrophes */
 			image_unload(tpc.t[tap_sel].img);
@@ -653,11 +600,9 @@ static void cmd_record_skip_reverse(void)
 		}
 
 		/* look for EOF mark */
-		if (reclen == 0)
-		{
+		if (reclen == 0) {
 			logerror("record skip reverse: found EOF\n");
-			if (mame_fseek(tpc.t[tap_sel].fd, -4, SEEK_CUR))
-			{	/* eject tape */
+			if (mame_fseek(tpc.t[tap_sel].fd, -4, SEEK_CUR)) { /* eject tape */
 				image_unload(tpc.t[tap_sel].img);
 				tpc.w[0] |= w0_offline;
 				tpc.w[7] |= w7_idle | w7_error | w7_hard_error;
@@ -670,8 +615,7 @@ static void cmd_record_skip_reverse(void)
 			goto update_registers;
 		}
 
-		if (mame_fseek(tpc.t[tap_sel].fd, -reclen-8, SEEK_CUR))
-		{	/* eject tape */
+		if (mame_fseek(tpc.t[tap_sel].fd, -reclen - 8, SEEK_CUR)) { /* eject tape */
 			image_unload(tpc.t[tap_sel].img);
 			tpc.w[0] |= w0_offline;
 			tpc.w[7] |= w7_idle | w7_error | w7_hard_error;
@@ -679,24 +623,21 @@ static void cmd_record_skip_reverse(void)
 			goto update_registers;
 		}
 
-		if (mame_fread(tpc.t[tap_sel].fd, buffer, 4) != 4)
-		{	/* eject tape */
+		if (mame_fread(tpc.t[tap_sel].fd, buffer, 4) != 4) { /* eject tape */
 			image_unload(tpc.t[tap_sel].img);
 			tpc.w[0] |= w0_offline;
 			tpc.w[7] |= w7_idle | w7_error | w7_hard_error;
 			update_interrupt();
 			goto update_registers;
 		}
-		if (reclen != ((((int) buffer[1]) << 8) | buffer[0]))
-		{	/* eject tape */
+		if (reclen != ((((int)buffer[1]) << 8) | buffer[0])) { /* eject tape */
 			image_unload(tpc.t[tap_sel].img);
 			tpc.w[0] |= w0_offline;
 			tpc.w[7] |= w7_idle | w7_error | w7_hard_error;
 			update_interrupt();
 			goto update_registers;
 		}
-		if (buffer[2] || buffer[3])
-		{	/* no idea what these bytes mean */
+		if (buffer[2] || buffer[3]) { /* no idea what these bytes mean */
 			logerror("Tape format looks gooofy\n");
 			/* eject tape to avoid catastrophes */
 			image_unload(tpc.t[tap_sel].img);
@@ -706,8 +647,7 @@ static void cmd_record_skip_reverse(void)
 			goto update_registers;
 		}
 
-		if (mame_fseek(tpc.t[tap_sel].fd, -4, SEEK_CUR))
-		{	/* eject tape */
+		if (mame_fseek(tpc.t[tap_sel].fd, -4, SEEK_CUR)) { /* eject tape */
 			image_unload(tpc.t[tap_sel].img);
 			tpc.w[0] |= w0_offline;
 			tpc.w[7] |= w7_idle | w7_error | w7_hard_error;
@@ -732,15 +672,12 @@ static void cmd_rewind(void)
 {
 	int tap_sel = cur_tape_unit();
 
-	if (tap_sel == -1)
-	{
+	if (tap_sel == -1) {
 		/* No idea what to report... */
 		tpc.w[7] |= w7_idle | w7_error | w7_hard_error;
 		update_interrupt();
 		return;
-	}
-	else if (! tpc.t[tap_sel].fd)
-	{	/* offline */
+	} else if (!tpc.t[tap_sel].fd) { /* offline */
 		tpc.w[0] |= w0_offline;
 		tpc.w[7] |= w7_idle | w7_error | w7_tape_error;
 		update_interrupt();
@@ -749,8 +686,7 @@ static void cmd_rewind(void)
 
 	tpc.t[tap_sel].eot = 0;
 
-	if (mame_fseek(tpc.t[tap_sel].fd, 0, SEEK_SET))
-	{	/* eject tape */
+	if (mame_fseek(tpc.t[tap_sel].fd, 0, SEEK_SET)) { /* eject tape */
 		image_unload(tpc.t[tap_sel].img);
 		tpc.w[0] |= w0_offline;
 		tpc.w[7] |= w7_idle | w7_error | w7_hard_error;
@@ -770,15 +706,12 @@ static void cmd_rewind_and_offline(void)
 {
 	int tap_sel = cur_tape_unit();
 
-	if (tap_sel == -1)
-	{
+	if (tap_sel == -1) {
 		/* No idea what to report... */
 		tpc.w[7] |= w7_idle | w7_error | w7_hard_error;
 		update_interrupt();
 		return;
-	}
-	else if (! tpc.t[tap_sel].fd)
-	{	/* offline */
+	} else if (!tpc.t[tap_sel].fd) { /* offline */
 		tpc.w[0] |= w0_offline;
 		tpc.w[7] |= w7_idle | w7_error | w7_tape_error;
 		update_interrupt();
@@ -799,20 +732,15 @@ static void read_transport_status(void)
 {
 	int tap_sel = cur_tape_unit();
 
-	if (tap_sel == -1)
-	{
+	if (tap_sel == -1) {
 		/* No idea what to report... */
 		tpc.w[7] |= w7_idle | w7_error | w7_hard_error;
 		update_interrupt();
-	}
-	else if (! tpc.t[tap_sel].fd)
-	{	/* offline */
+	} else if (!tpc.t[tap_sel].fd) { /* offline */
 		tpc.w[0] |= w0_offline;
 		tpc.w[7] |= w7_idle | w7_error | w7_tape_error;
 		update_interrupt();
-	}
-	else
-	{	/* no particular error condition */
+	} else { /* no particular error condition */
 		if (tpc.t[tap_sel].bot)
 			tpc.w[0] |= w0_BOT;
 		if (tpc.t[tap_sel].eot)
@@ -832,75 +760,74 @@ static void execute_command(void)
 	/* hack */
 	tpc.w[0] &= 0xff;
 
-	switch ((tpc.w[6] & w6_command) >> 8)
-	{
-	case 0x00:
-	case 0x0C:
-	case 0x0E:
+	switch ((tpc.w[6] & w6_command) >> 8) {
+	case 0x00 :
+	case 0x0C :
+	case 0x0E :
 		/* NOP */
 		logerror("NOP\n");
 		tpc.w[7] |= w7_idle | w7_complete;
 		update_interrupt();
 		break;
-	case 0x01:
+	case 0x01 :
 		/* buffer sync: means nothing under emulation */
 		logerror("buffer sync\n");
 		tpc.w[7] |= w7_idle | w7_complete;
 		update_interrupt();
 		break;
-	case 0x02:
+	case 0x02 :
 		/* write EOF - not emulated */
 		logerror("write EOF\n");
 		/* ... */
 		tpc.w[7] |= w7_idle | w7_error | w7_hard_error;
 		update_interrupt();
 		break;
-	case 0x03:
+	case 0x03 :
 		/* record skip reverse - not fully tested */
 		logerror("record skip reverse\n");
 		cmd_record_skip_reverse();
 		break;
-	case 0x04:
+	case 0x04 :
 		/* read binary forward */
 		logerror("read binary forward\n");
 		cmd_read_binary_forward();
 		break;
-	case 0x05:
+	case 0x05 :
 		/* record skip forward - not tested */
 		logerror("record skip forward\n");
 		cmd_record_skip_forward();
 		break;
-	case 0x06:
+	case 0x06 :
 		/* write binary forward - not emulated */
 		logerror("write binary forward\n");
 		/* ... */
 		tpc.w[7] |= w7_idle | w7_error | w7_hard_error;
 		update_interrupt();
 		break;
-	case 0x07:
+	case 0x07 :
 		/* erase - not emulated */
 		logerror("erase\n");
 		/* ... */
 		tpc.w[7] |= w7_idle | w7_error | w7_hard_error;
 		update_interrupt();
 		break;
-	case 0x08:
-	case 0x09:
+	case 0x08 :
+	case 0x09 :
 		/* read transport status */
 		logerror("read transport status\n");
 		read_transport_status();
 		break;
-	case 0x0A:
+	case 0x0A :
 		/* rewind - not tested */
 		logerror("rewind\n");
 		cmd_rewind();
 		break;
-	case 0x0B:
+	case 0x0B :
 		/* rewind and offline - not tested */
 		logerror("rewind and offline\n");
 		cmd_rewind_and_offline();
 		break;
-	case 0x0F:
+	case 0x0F :
 		/* extended control and status - not emulated */
 		logerror("extended control and status\n");
 		/* ... */
@@ -909,7 +836,6 @@ static void execute_command(void)
 		break;
 	}
 }
-
 
 /**
  * Read one register in TPCS space
@@ -927,11 +853,9 @@ READ16_HANDLER(ti990_tpc_r)
  */
 WRITE16_HANDLER(ti990_tpc_w)
 {
-	if ((offset >= 0) && (offset < 8))
-	{
+	if ((offset >= 0) && (offset < 8)) {
 		/* write protect if a command is in progress */
-		if (tpc.w[7] & w7_idle)
-		{
+		if (tpc.w[7] & w7_idle) {
 			UINT16 old_data = tpc.w[offset];
 
 			/* Only write writable bits AND honor byte accesses (ha!) */
@@ -940,10 +864,10 @@ WRITE16_HANDLER(ti990_tpc_w)
 			if ((offset == 0) || (offset == 7))
 				update_interrupt();
 
-			if ((offset == 7) && (old_data & w7_idle) && ! (data & w7_idle))
-			{	/* idle has been cleared: start command execution */
+			if ((offset == 7) && (old_data & w7_idle) && !(data & w7_idle)) { /* idle has been cleared: start command execution */
 				execute_command();
 			}
 		}
 	}
 }
+

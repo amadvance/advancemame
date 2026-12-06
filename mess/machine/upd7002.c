@@ -9,25 +9,22 @@
  * mess_bbc@gjeffery.dircon.co.uk
  */
 
-
 #include "ctype.h"
 #include "driver.h"
 #include "includes/upd7002.h"
 
 /* local copy of the uPD7002 external procedure calls */
 static struct uPD7002_interface
-uPD7002_calls={
+	uPD7002_calls = {
 	0,
 	0,
 };
 
-
-void uPD7002_config(const struct uPD7002_interface *intf)
+void uPD7002_config(const struct uPD7002_interface* intf)
 {
-	uPD7002_calls.get_analogue_func=*intf->get_analogue_func;
-	uPD7002_calls.EOC_func=*intf->EOC_func;
+	uPD7002_calls.get_analogue_func = *intf->get_analogue_func;
+	uPD7002_calls.EOC_func = *intf->EOC_func;
 }
-
 
 /*
  * Status Register
@@ -39,13 +36,13 @@ void uPD7002_config(const struct uPD7002_interface *intf)
  *  D6 0 = busy, 1 = not busy    (~busy)
  *  D7 0 = conversion completed, 1 = conversion not completed  (~EOC)
  */
-static int uPD7002_status=0;
+static int uPD7002_status = 0;
 
 /*
  * High data byte
  *  This byte contains the 8 most significant bits of the analogue to digital conversion.
  */
-static int uPD7002_data1=0;
+static int uPD7002_data1 = 0;
 
 /*
  * Low data byte
@@ -53,20 +50,15 @@ static int uPD7002_data1=0;
  *  In  8 bit mode. All bits 7 to 4 are inaccurate.
  *  Bits 3 to 0 are always set to low.
  */
-static int uPD7002_data0=0;
-
+static int uPD7002_data0 = 0;
 
 /* temporary store of the next A to D conversion */
-static int uPD7002_digitalvalue=0;
+static int uPD7002_digitalvalue = 0;
 
-
- READ8_HANDLER ( uPD7002_EOC_r )
+READ8_HANDLER(uPD7002_EOC_r)
 {
-	return (uPD7002_status>>7)&0x01;
+	return (uPD7002_status >> 7) & 0x01;
 }
-
-
-
 
 /*
  * this counter is used to check a full end of conversion has been reached
@@ -74,59 +66,50 @@ static int uPD7002_digitalvalue=0;
  * the counter at the end of the first conversion will not match and not be processed
  * only then at the end of the second conversion will the conversion complete function run
  */
-static int conversion_counter=0;
+static int conversion_counter = 0;
 
 static void uPD7002_conversioncomplete(int counter_value)
 {
-	if (counter_value==conversion_counter)
-	{
+	if (counter_value == conversion_counter) {
 		/* this really always does a 12 bit conversion */
-		uPD7002_data1=uPD7002_digitalvalue>>8;
-		uPD7002_data0=uPD7002_digitalvalue&0xf0;
+		uPD7002_data1 = uPD7002_digitalvalue >> 8;
+		uPD7002_data0 = uPD7002_digitalvalue & 0xf0;
 
 		/* set the status register with top 2 MSB, not busy and conversion complete */
-		uPD7002_status=(uPD7002_status&0x0f)|((uPD7002_data1&0xc0)>>2)|0x40;
+		uPD7002_status = (uPD7002_status & 0x0f) | ((uPD7002_data1 & 0xc0) >> 2) | 0x40;
 
 		/*
 		 * call the EOC function with EOC from status
 		 * uPD7002_EOC_r(0) this has just been set to 0
 		 */
 		if (uPD7002_calls.EOC_func) (uPD7002_calls.EOC_func)(0);
-		conversion_counter=0;
+		conversion_counter = 0;
 	}
 }
 
-
-
-
- READ8_HANDLER ( uPD7002_r )
+READ8_HANDLER(uPD7002_r)
 {
-	switch(offset&0x03)
-	{
-		case 0:
-			return uPD7002_status;
-			break;
+	switch (offset & 0x03) {
+	case 0 :
+		return uPD7002_status;
+		break;
 
-		case 1:
-			return uPD7002_data1;
-			break;
+	case 1 :
+		return uPD7002_data1;
+		break;
 
-		case 2: case 3:
-			return uPD7002_data0;
-			break;
+	case 2 : case 3 :
+		return uPD7002_data0;
+		break;
 	}
 	return 0;
 }
 
-
-
-WRITE8_HANDLER ( uPD7002_w )
+WRITE8_HANDLER(uPD7002_w)
 {
 
-
-	switch(offset&0x03)
-	{
-		case 0:
+	switch (offset & 0x03) {
+	case 0 :
 		/*
 		 * Data Latch/AD start
 		 *     D0 and D1 together define which one of the four input channels is selected
@@ -141,7 +124,7 @@ WRITE8_HANDLER ( uPD7002_w )
 		 */
 
 		/* set D6=0 busy ,D7=1 conversion not complete */
-		uPD7002_status=(data & 0x0f) | 0x80;
+		uPD7002_status = (data & 0x0f) | 0x80;
 
 		/*
 		 * call the EOC function with EOC from status
@@ -155,26 +138,25 @@ WRITE8_HANDLER ( uPD7002_w )
 		 */
 
 		/* this function should return a 16 bit value. */
-		uPD7002_digitalvalue=(uPD7002_calls.get_analogue_func)(uPD7002_status&0x03);
+		uPD7002_digitalvalue = (uPD7002_calls.get_analogue_func)(uPD7002_status & 0x03);
 
-		conversion_counter+=1;
+		conversion_counter += 1;
 
 		/* call a timer to start the conversion */
-		if (uPD7002_status&0x08)
-		{
+		if (uPD7002_status & 0x08) {
 			/* 12 bit conversion takes 10ms */
 			timer_set(TIME_IN_MSEC(10), conversion_counter, uPD7002_conversioncomplete);
 		} else {
 			/* 8 bit conversion takes 4ms */
-			timer_set(TIME_IN_MSEC(4),  conversion_counter, uPD7002_conversioncomplete);
+			timer_set(TIME_IN_MSEC(4), conversion_counter, uPD7002_conversioncomplete);
 		}
 		break;
 
-		case 1: case 2:
+	case 1 : case 2 :
 		/* Nothing */
 		break;
 
-		case 3:
+	case 3 :
 		/*
 		 * Test Mode: Used for inspecting the device, The data input-output terminals assume an input
 		 *    state and are connected to the A/D counter. Therefore, the A/D conversion data
@@ -183,8 +165,4 @@ WRITE8_HANDLER ( uPD7002_w )
 		break;
 	}
 }
-
-
-
-
 

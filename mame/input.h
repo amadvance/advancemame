@@ -10,26 +10,23 @@
 #include "mamecore.h"
 #include "osdepend.h"
 
-
 /* NOTE: If you modify this value you need also to modify the SEQ_DEF declarations */
-#define SEQ_MAX				16
+#define SEQ_MAX 16
 
 /* MIN/MAX values for analog axes */
 /* absolute values should range min..max in its entirety */
-#define ANALOG_VALUE_MIN	-65536
-#define ANALOG_VALUE_MAX	65536
-#define ANALOG_VALUE_INVALID (ANALOG_VALUE_MAX*2)
+#define ANALOG_VALUE_MIN     -65536
+#define ANALOG_VALUE_MAX     65536
+#define ANALOG_VALUE_INVALID (ANALOG_VALUE_MAX * 2)
 
 /* types of analog controls */
-enum
-{
+enum {
 	ANALOG_TYPE_NONE = 0,
 	ANALOG_TYPE_ABSOLUTE = 1,
 	ANALOG_TYPE_RELATIVE = 2
 };
 
-enum
-{
+enum {
 	/* digital keyboard codes */
 	KEYCODE_A,
 	KEYCODE_B,
@@ -434,7 +431,7 @@ enum
 	GUNCODE_7_ANALOG_Y,
 	GUNCODE_8_ANALOG_X,
 	GUNCODE_8_ANALOG_Y,
-#define __code_absolute_analog_end GUNCODE_8_ANALOG_Y
+#define __code_absolute_analog_end   GUNCODE_8_ANALOG_Y
 #define __code_relative_analog_start MOUSECODE_1_ANALOG_X
 	MOUSECODE_1_ANALOG_X,
 	MOUSECODE_1_ANALOG_Y,
@@ -462,45 +459,39 @@ enum
 	MOUSECODE_8_ANALOG_Z,
 #define __code_relative_analog_end MOUSECODE_8_ANALOG_Z
 
-	__code_max,					/* Temination of standard code */
+	__code_max, /* Temination of standard code */
 
 	/* special */
-	CODE_NONE = 0x8000,			/* no code, also marker of sequence end */
-	CODE_OTHER_DIGITAL,			/* OS code not mapped to any other code */
-	CODE_OTHER_ANALOG_ABSOLUTE,	/* OS code not mapped to any other code */
-	CODE_OTHER_ANALOG_RELATIVE,	/* OS code not mapped to any other code */
-	CODE_DEFAULT,				/* special for input port definitions */
-	CODE_NOT,					/* operators for sequences */
-	CODE_OR						/* operators for sequences */
+	CODE_NONE = 0x8000,         /* no code, also marker of sequence end */
+	CODE_OTHER_DIGITAL,         /* OS code not mapped to any other code */
+	CODE_OTHER_ANALOG_ABSOLUTE, /* OS code not mapped to any other code */
+	CODE_OTHER_ANALOG_RELATIVE, /* OS code not mapped to any other code */
+	CODE_DEFAULT,               /* special for input port definitions */
+	CODE_NOT,                   /* operators for sequences */
+	CODE_OR                     /* operators for sequences */
 };
-
 
 /* AdvanceMAME: Remap the F1 key used by some debug code to an unused key. */
 #ifdef MESS
 #define KEYCODE_F1_REAL KEYCODE_F1
 #else
-#define KEYCODE_F1_REAL (KEYCODE_F2-1)
-#define KEYCODE_F1 KEYCODE_NUMLOCK
+#define KEYCODE_F1_REAL (KEYCODE_F2 - 1)
+#define KEYCODE_F1      KEYCODE_NUMLOCK
 #endif
 
-struct _input_seq
-{
+struct _input_seq {
 	input_code code[SEQ_MAX];
 };
 typedef struct _input_seq input_seq;
 
-
-
 /* NOTE: It's very important that this sequence is EXACTLY as long as SEQ_MAX */
-#define SEQ_DEF_6(a,b,c,d,e,f) {{ a, b, c, d, e, f, CODE_NONE, CODE_NONE, CODE_NONE, CODE_NONE, CODE_NONE, CODE_NONE, CODE_NONE, CODE_NONE, CODE_NONE, CODE_NONE }}
-#define SEQ_DEF_5(a,b,c,d,e) SEQ_DEF_6(a,b,c,d,e,CODE_NONE)
-#define SEQ_DEF_4(a,b,c,d) SEQ_DEF_5(a,b,c,d,CODE_NONE)
-#define SEQ_DEF_3(a,b,c) SEQ_DEF_4(a,b,c,CODE_NONE)
-#define SEQ_DEF_2(a,b) SEQ_DEF_3(a,b,CODE_NONE)
-#define SEQ_DEF_1(a) SEQ_DEF_2(a,CODE_NONE)
+#define SEQ_DEF_6(a, b, c, d, e, f) { { a, b, c, d, e, f, CODE_NONE, CODE_NONE, CODE_NONE, CODE_NONE, CODE_NONE, CODE_NONE, CODE_NONE, CODE_NONE, CODE_NONE, CODE_NONE } }
+#define SEQ_DEF_5(a, b, c, d, e)    SEQ_DEF_6(a, b, c, d, e, CODE_NONE)
+#define SEQ_DEF_4(a, b, c, d)       SEQ_DEF_5(a, b, c, d, CODE_NONE)
+#define SEQ_DEF_3(a, b, c)          SEQ_DEF_4(a, b, c, CODE_NONE)
+#define SEQ_DEF_2(a, b)             SEQ_DEF_3(a, b, CODE_NONE)
+#define SEQ_DEF_1(a)                SEQ_DEF_2(a, CODE_NONE)
 #define SEQ_DEF_0 SEQ_DEF_1(CODE_NONE)
-
-
 
 /* single code functions */
 int code_init(void);
@@ -514,27 +505,28 @@ int code_pressed_memory_repeat(input_code code, int speed);
 input_code code_read_async(void);
 
 int code_analog_type(input_code code);
-const char *code_name(input_code code);
-input_code token_to_code(const char *token);
-void code_to_token(input_code code, char *token);
+const char* code_name(input_code code);
+input_code token_to_code(const char* token);
+void code_to_token(input_code code, char* token);
 
 /* Sequence code funtions */
-void seq_set_0(input_seq *seq);
-void seq_set_1(input_seq *seq, input_code code);
-void seq_set_2(input_seq *seq, input_code code1, input_code code2);
-void seq_set_3(input_seq *seq, input_code code1, input_code code2, input_code code3);
-void seq_set_4(input_seq *seq, input_code code1, input_code code2, input_code code3, input_code code4);
-void seq_set_5(input_seq *seq, input_code code1, input_code code2, input_code code3, input_code code4, input_code code5);
-void seq_copy(input_seq *seqdst, const input_seq *seqsrc);
-int seq_cmp(const input_seq *seqa, const input_seq *seqb);
-void seq_name(const input_seq *seq, char *buffer, unsigned max);
-int seq_pressed(const input_seq *seq);
-INT32 seq_analog_value(const input_seq *seq, int *analogtype);
+void seq_set_0(input_seq* seq);
+void seq_set_1(input_seq* seq, input_code code);
+void seq_set_2(input_seq* seq, input_code code1, input_code code2);
+void seq_set_3(input_seq* seq, input_code code1, input_code code2, input_code code3);
+void seq_set_4(input_seq* seq, input_code code1, input_code code2, input_code code3, input_code code4);
+void seq_set_5(input_seq* seq, input_code code1, input_code code2, input_code code3, input_code code4, input_code code5);
+void seq_copy(input_seq* seqdst, const input_seq* seqsrc);
+int seq_cmp(const input_seq* seqa, const input_seq* seqb);
+void seq_name(const input_seq* seq, char* buffer, unsigned max);
+int seq_pressed(const input_seq* seq);
+INT32 seq_analog_value(const input_seq* seq, int* analogtype);
 void seq_read_async_start(int analog);
-int seq_read_async(input_seq *seq, int first);
-int string_to_seq(const char *string, input_seq *seq);
-void seq_to_string(const input_seq *seq, char *string, int maxlen);
+int seq_read_async(input_seq* seq, int first);
+int string_to_seq(const char* string, input_seq* seq);
+void seq_to_string(const input_seq* seq, char* string, int maxlen);
 
-INLINE input_code seq_get_1(const input_seq *seq) { return seq->code[0]; }
+INLINE input_code seq_get_1(const input_seq* seq) { return seq->code[0]; }
 
-#endif	/* __INPUT_H__ */
+#endif  /* __INPUT_H__ */
+

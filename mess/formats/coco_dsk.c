@@ -108,8 +108,8 @@
  *      | +--------------- Not Used. Set to zero.
  *      +----------------- Not Used. Set to zero.
  */
-static int coco_jvc_decode_header(floppy_image *floppy, UINT64 size,
-	struct basicdsk_geometry *geometry)
+static int coco_jvc_decode_header(floppy_image* floppy, UINT64 size,
+	struct basicdsk_geometry* geometry)
 {
 	UINT8 header[256];
 	UINT8 sector_attribute_flag;
@@ -124,10 +124,10 @@ static int coco_jvc_decode_header(floppy_image *floppy, UINT64 size,
 
 	if (size > 0xFFFFFFFF)
 		return -1;
-	file_size = (UINT32) size;
+	file_size = (UINT32)size;
 
 	/* read the header */
-	header_size = (UINT32) file_size % 0x100;
+	header_size = (UINT32)file_size % 0x100;
 	floppy_image_read(floppy, header, 0, header_size);
 	geometry->offset = header_size;
 
@@ -152,7 +152,7 @@ static int coco_jvc_decode_header(floppy_image *floppy, UINT64 size,
 	/* byte offset 4 - sector attribute flag */
 	sector_attribute_flag = (header_size > 4) ? header[4] : 0;
 	if (sector_attribute_flag != 0)
-		return -1;	/* we do not support sector attribute flags */
+		return -1; /* we do not support sector attribute flags */
 
 	physical_bytes_per_sector = geometry->sector_length;
 	if (sector_attribute_flag)
@@ -171,8 +171,6 @@ static int coco_jvc_decode_header(floppy_image *floppy, UINT64 size,
 	return 0;
 }
 
-
-
 static FLOPPY_IDENTIFY(coco_jvc_identify)
 {
 	UINT64 size;
@@ -181,28 +179,25 @@ static FLOPPY_IDENTIFY(coco_jvc_identify)
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-    
 static FLOPPY_CONSTRUCT(coco_jvc_construct)
 {
 	struct basicdsk_geometry geometry;
 	UINT8 header[5];
 	size_t header_size;
 
-	if (params)
-	{
+	if (params) {
 		/* create */
 		memset(&geometry, 0, sizeof(geometry));
-		geometry.heads				= option_resolution_lookup_int(params, PARAM_HEADS);
-		geometry.tracks				= option_resolution_lookup_int(params, PARAM_TRACKS);
-		geometry.sectors			= option_resolution_lookup_int(params, PARAM_SECTORS);
-		geometry.first_sector_id	= option_resolution_lookup_int(params, PARAM_FIRST_SECTOR_ID);
-		geometry.sector_length		= option_resolution_lookup_int(params, PARAM_SECTOR_LENGTH);
+		geometry.heads = option_resolution_lookup_int(params, PARAM_HEADS);
+		geometry.tracks = option_resolution_lookup_int(params, PARAM_TRACKS);
+		geometry.sectors = option_resolution_lookup_int(params, PARAM_SECTORS);
+		geometry.first_sector_id = option_resolution_lookup_int(params, PARAM_FIRST_SECTOR_ID);
+		geometry.sector_length = option_resolution_lookup_int(params, PARAM_SECTOR_LENGTH);
 
-		header[0] = (UINT8) geometry.sectors;
-		header[1] = (UINT8) geometry.heads;
-		header[2] = (UINT8) compute_log2(geometry.sector_length) - 7;
-		header[3] = (UINT8) geometry.first_sector_id;
+		header[0] = (UINT8)geometry.sectors;
+		header[1] = (UINT8)geometry.heads;
+		header[2] = (UINT8)compute_log2(geometry.sector_length) - 7;
+		header[3] = (UINT8)geometry.first_sector_id;
 		header[4] = 0;
 
 		/* now that we have the header computed, figure out the header size */
@@ -217,20 +212,17 @@ static FLOPPY_CONSTRUCT(coco_jvc_construct)
 			header_size = 4;
 		if (header[4] != 0)
 			header_size = 5;
-    
+
 		geometry.offset = header_size;
-    
+
 		floppy_image_write(floppy, header, 0, header_size);
-	}
-	else
-	{
+	} else {
 		/* load */
 		if (coco_jvc_decode_header(floppy, floppy_image_size(floppy), &geometry))
 			return FLOPPY_ERROR_INVALIDIMAGE;
 	}
 	return basicdsk_construct(floppy, &geometry);
 }
-
 
 /**
  * OS-9 file format
@@ -289,7 +281,7 @@ static FLOPPY_CONSTRUCT(coco_jvc_construct)
  * $20      1       value $AE     which is . with $80 added
  * $3F      1       value $02     LSN for start of this directory
  */
-static floperr_t coco_os9_readheader(floppy_image *floppy, struct basicdsk_geometry *geometry)
+static floperr_t coco_os9_readheader(floppy_image* floppy, struct basicdsk_geometry* geometry)
 {
 	UINT8 header[0x20];
 	int total_sectors;
@@ -315,19 +307,17 @@ static floperr_t coco_os9_readheader(floppy_image *floppy, struct basicdsk_geome
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-static floperr_t coco_os9_post_format(floppy_image *floppy, option_resolution *params)
+static floperr_t coco_os9_post_format(floppy_image* floppy, option_resolution* params)
 {
 	UINT8 header[0x0400];
 	floperr_t err;
 	time_t t;
-	struct tm *ltime;
+	struct tm* ltime;
 	int heads, tracks, sectors, total_sectors;
 
-	heads	= option_resolution_lookup_int(params, PARAM_HEADS);
-	tracks	= option_resolution_lookup_int(params, PARAM_TRACKS);
-	sectors	= option_resolution_lookup_int(params, PARAM_SECTORS);
+	heads = option_resolution_lookup_int(params, PARAM_HEADS);
+	tracks = option_resolution_lookup_int(params, PARAM_TRACKS);
+	sectors = option_resolution_lookup_int(params, PARAM_SECTORS);
 	total_sectors = heads * tracks * sectors;
 
 	/* write the initial header */
@@ -335,12 +325,12 @@ static floperr_t coco_os9_post_format(floppy_image *floppy, option_resolution *p
 	ltime = localtime(&t);
 
 	memset(&header, 0, sizeof(header));
-	header[0x0000] = (UINT8) (total_sectors >> 16);
-	header[0x0001] = (UINT8) (total_sectors >>  8);
-	header[0x0002] = (UINT8) (total_sectors >>  0);
-	header[0x0003] = (UINT8) sectors;
-	header[0x0004] = (UINT8) ((total_sectors + 7) / 8) >> 8;
-	header[0x0005] = (UINT8) ((total_sectors + 7) / 8) >> 0;
+	header[0x0000] = (UINT8)(total_sectors >> 16);
+	header[0x0001] = (UINT8)(total_sectors >> 8);
+	header[0x0002] = (UINT8)(total_sectors >> 0);
+	header[0x0003] = (UINT8)sectors;
+	header[0x0004] = (UINT8)((total_sectors + 7) / 8) >> 8;
+	header[0x0005] = (UINT8)((total_sectors + 7) / 8) >> 0;
 	header[0x0006] = 0x00;
 	header[0x0007] = 0x01;
 	header[0x0008] = 0x00;
@@ -349,35 +339,35 @@ static floperr_t coco_os9_post_format(floppy_image *floppy, option_resolution *p
 	header[0x000b] = 0x00;
 	header[0x000c] = 0x00;
 	header[0x000d] = 0xff;
-	header[0x000e] = (UINT8) rand();
-	header[0x000f] = (UINT8) rand();
+	header[0x000e] = (UINT8)rand();
+	header[0x000f] = (UINT8)rand();
 	header[0x0010] = (heads == 2) ? 3 : 2;
-	header[0x0011] = (UINT8) sectors >> 8;
-	header[0x0012] = (UINT8) sectors >> 0;
-	header[0x001A] = (UINT8) ltime->tm_year;
-	header[0x001B] = (UINT8) ltime->tm_mon + 1;
-	header[0x001C] = (UINT8) ltime->tm_mday;
-	header[0x001D] = (UINT8) ltime->tm_hour;
-	header[0x001E] = (UINT8) ltime->tm_min;
+	header[0x0011] = (UINT8)sectors >> 8;
+	header[0x0012] = (UINT8)sectors >> 0;
+	header[0x001A] = (UINT8)ltime->tm_year;
+	header[0x001B] = (UINT8)ltime->tm_mon + 1;
+	header[0x001C] = (UINT8)ltime->tm_mday;
+	header[0x001D] = (UINT8)ltime->tm_hour;
+	header[0x001E] = (UINT8)ltime->tm_min;
 	header[0x001F] = 0xA0;
 	header[0x0100] = 0xFF;
 	header[0x0101] = 0xC0;
 	header[0x0200] = 0xBF;
 	header[0x0201] = 0x00;
 	header[0x0202] = 0x00;
-	header[0x0203] = (UINT8) ltime->tm_year;
-	header[0x0204] = (UINT8) ltime->tm_mon + 1;
-	header[0x0205] = (UINT8) ltime->tm_mday;
-	header[0x0206] = (UINT8) ltime->tm_hour;
-	header[0x0207] = (UINT8) ltime->tm_min;
+	header[0x0203] = (UINT8)ltime->tm_year;
+	header[0x0204] = (UINT8)ltime->tm_mon + 1;
+	header[0x0205] = (UINT8)ltime->tm_mday;
+	header[0x0206] = (UINT8)ltime->tm_hour;
+	header[0x0207] = (UINT8)ltime->tm_min;
 	header[0x0208] = 0x02;
 	header[0x0209] = 0x00;
 	header[0x020A] = 0x00;
 	header[0x020B] = 0x00;
 	header[0x020C] = 0x40;
-	header[0x020D] = (UINT8) (ltime->tm_year % 100);
-	header[0x020E] = (UINT8) ltime->tm_mon;
-	header[0x020F] = (UINT8) ltime->tm_mday;
+	header[0x020D] = (UINT8)(ltime->tm_year % 100);
+	header[0x020E] = (UINT8)ltime->tm_mon;
+	header[0x020F] = (UINT8)ltime->tm_mday;
 	header[0x0210] = 0x00;
 	header[0x0211] = 0x00;
 	header[0x0212] = 0x03;
@@ -411,8 +401,6 @@ static floperr_t coco_os9_post_format(floppy_image *floppy, option_resolution *p
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
 static FLOPPY_IDENTIFY(coco_os9_identify)
 {
 	struct basicdsk_geometry geometry;
@@ -420,25 +408,20 @@ static FLOPPY_IDENTIFY(coco_os9_identify)
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
 static FLOPPY_CONSTRUCT(coco_os9_construct)
 {
 	floperr_t err;
 	struct basicdsk_geometry geometry;
 
-	if (params)
-	{
+	if (params) {
 		/* create */
 		memset(&geometry, 0, sizeof(geometry));
-		geometry.heads				= option_resolution_lookup_int(params, PARAM_HEADS);
-		geometry.tracks				= option_resolution_lookup_int(params, PARAM_TRACKS);
-		geometry.sectors			= option_resolution_lookup_int(params, PARAM_SECTORS);
-		geometry.first_sector_id	= option_resolution_lookup_int(params, PARAM_FIRST_SECTOR_ID);
-		geometry.sector_length		= option_resolution_lookup_int(params, PARAM_SECTOR_LENGTH);
-	}
-	else
-	{
+		geometry.heads = option_resolution_lookup_int(params, PARAM_HEADS);
+		geometry.tracks = option_resolution_lookup_int(params, PARAM_TRACKS);
+		geometry.sectors = option_resolution_lookup_int(params, PARAM_SECTORS);
+		geometry.first_sector_id = option_resolution_lookup_int(params, PARAM_FIRST_SECTOR_ID);
+		geometry.sector_length = option_resolution_lookup_int(params, PARAM_SECTOR_LENGTH);
+	} else {
 		/* open */
 		err = coco_os9_readheader(floppy, &geometry);
 		if (err)
@@ -450,8 +433,6 @@ static FLOPPY_CONSTRUCT(coco_os9_construct)
 	floppy_callbacks(floppy)->post_format = coco_os9_post_format;
 	return err;
 }
-
-
 
 /**
  * VDK file format
@@ -476,7 +457,7 @@ static FLOPPY_CONSTRUCT(coco_os9_construct)
  *                                      bit 3: Disk set
  *      11      1   compression     Compression flags (bits 0-2) and name length
  */
-static int coco_vdk_decode_header(floppy_image *floppy, struct basicdsk_geometry *geometry)
+static int coco_vdk_decode_header(floppy_image* floppy, struct basicdsk_geometry* geometry)
 {
 	UINT8 header[12];
 	int heads, tracks, sectors, sector_length, offset;
@@ -500,13 +481,12 @@ static int coco_vdk_decode_header(floppy_image *floppy, struct basicdsk_geometry
 	sectors = 18;
 	sector_length = 0x100;
 
-	offset = ((int) header[3]) * 0x100 + header[2];
+	offset = ((int)header[3]) * 0x100 + header[2];
 
 	if (size != (heads * tracks * sectors * sector_length + offset))
 		return -1;
 
-	if (geometry)
-	{
+	if (geometry) {
 		memset(geometry, 0, sizeof(*geometry));
 		geometry->heads = heads;
 		geometry->tracks = tracks;
@@ -518,23 +498,18 @@ static int coco_vdk_decode_header(floppy_image *floppy, struct basicdsk_geometry
 	return 0;
 }
 
-
-
 static FLOPPY_IDENTIFY(coco_vdk_identify)
 {
 	*vote = coco_vdk_decode_header(floppy, NULL) ? 0 : 100;
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
 static FLOPPY_CONSTRUCT(coco_vdk_construct)
 {
 	struct basicdsk_geometry geometry;
 	UINT8 header[12];
 
-	if (params)
-	{
+	if (params) {
 		/* create */
 		memset(&geometry, 0, sizeof(geometry));
 		geometry.heads = option_resolution_lookup_int(params, PARAM_HEADS);
@@ -547,25 +522,21 @@ static FLOPPY_CONSTRUCT(coco_vdk_construct)
 		memset(&header, 0, sizeof(header));
 		header[0] = 'd';
 		header[1] = 'k';
-		header[2] = (UINT8) (sizeof(header) >> 0);
-		header[3] = (UINT8) (sizeof(header) >> 8);
+		header[2] = (UINT8)(sizeof(header) >> 0);
+		header[3] = (UINT8)(sizeof(header) >> 8);
 		header[4] = 0x10;
 		header[5] = 0x10;
-		header[8] = (UINT8) geometry.tracks;
-		header[9] = (UINT8) geometry.heads;
+		header[8] = (UINT8)geometry.tracks;
+		header[9] = (UINT8)geometry.heads;
 
 		floppy_image_write(floppy, header, 0, sizeof(header));
-	}
-	else
-	{
+	} else {
 		/* load */
 		if (coco_vdk_decode_header(floppy, &geometry))
 			return FLOPPY_ERROR_INVALIDIMAGE;
 	}
 	return basicdsk_construct(floppy, &geometry);
 }
-
-
 
 /*
  * DMK file format
@@ -602,40 +573,37 @@ static FLOPPY_CONSTRUCT(coco_vdk_construct)
  *      bit 15:     Sector double density (0=SD 1=DD)
  */
 
-struct dmk_tag
-{
+struct dmk_tag {
 	int heads;
 	int tracks;
 	UINT32 track_size;
 };
 
-#define DMK_TAG					"dmktag"
-#define DMK_HEADER_LEN			16
-#define DMK_TOC_LEN				64
-#define DMK_IDAM_LENGTH			7
-#define DMK_DATA_GAP			80
-#define DMK_LEAD_IN				32
-#define DMK_EXTRA_TRACK_LENGTH	156
+#define DMK_TAG                "dmktag"
+#define DMK_HEADER_LEN         16
+#define DMK_TOC_LEN            64
+#define DMK_IDAM_LENGTH        7
+#define DMK_DATA_GAP           80
+#define DMK_LEAD_IN            32
+#define DMK_EXTRA_TRACK_LENGTH 156
 
-#define dmk_idam_type(x)			(x)[0]
-#define dmk_idam_track(x)			(x)[1]
-#define dmk_idam_side(x)			(x)[2]
-#define dmk_idam_sector(x)			(x)[3]
-#define dmk_idam_sectorlength(x)	(x)[4]
-#define dmk_idam_crc(x)				(((x)[5] << 8) + (x)[6])
-#define dmk_idam_set_crc(x, crc)	(x)[5] = ((crc) >> 8); (x)[6] = ((crc) >> 0);
+#define dmk_idam_type(x)         (x)[0]
+#define dmk_idam_track(x)        (x)[1]
+#define dmk_idam_side(x)         (x)[2]
+#define dmk_idam_sector(x)       (x)[3]
+#define dmk_idam_sectorlength(x) (x)[4]
+#define dmk_idam_crc(x)          (((x)[5] << 8) + (x)[6])
+#define dmk_idam_set_crc(x, crc) (x)[5] = ((crc) >> 8); (x)[6] = ((crc) >> 0);
 
-
-static struct dmk_tag *get_dmk_tag(floppy_image *floppy)
+static struct dmk_tag* get_dmk_tag(floppy_image* floppy)
 {
 	return floppy_tag(floppy, DMK_TAG);
 }
 
-
-static floperr_t coco_dmk_get_offset(floppy_image *floppy, int head, int track, UINT64 *offset)
+static floperr_t coco_dmk_get_offset(floppy_image* floppy, int head, int track, UINT64* offset)
 {
-	struct dmk_tag *tag = get_dmk_tag(floppy);
-	
+	struct dmk_tag* tag = get_dmk_tag(floppy);
+
 	if ((head < 0) || (head >= tag->heads) || (track < 0) || (track >= tag->tracks))
 		return FLOPPY_ERROR_SEEKERROR;
 
@@ -646,8 +614,6 @@ static floperr_t coco_dmk_get_offset(floppy_image *floppy, int head, int track, 
 	*offset += DMK_HEADER_LEN;
 	return FLOPPY_ERROR_SUCCESS;
 }
-	
-		
 
 static UINT32 coco_dmk_min_track_size(int sectors, int sector_length)
 {
@@ -656,13 +622,11 @@ static UINT32 coco_dmk_min_track_size(int sectors, int sector_length)
 	return DMK_TOC_LEN * 2 + DMK_LEAD_IN + (sectors * sector_physical_length);
 }
 
-	
-	
-static floperr_t coco_dmk_read_track(floppy_image *floppy, int head, int track, UINT64 offset, void *buffer, size_t buflen)
+static floperr_t coco_dmk_read_track(floppy_image* floppy, int head, int track, UINT64 offset, void* buffer, size_t buflen)
 {
 	floperr_t err;
 	UINT64 track_offset;
-	
+
 	err = coco_dmk_get_offset(floppy, head, track, &track_offset);
 	if (err)
 		return err;
@@ -670,10 +634,8 @@ static floperr_t coco_dmk_read_track(floppy_image *floppy, int head, int track, 
 	floppy_image_read(floppy, buffer, offset + track_offset, buflen);
 	return FLOPPY_ERROR_SUCCESS;
 }
-	
-	
 
-static floperr_t coco_dmk_write_track(floppy_image *floppy, int head, int track, UINT64 offset, const void *buffer, size_t buflen)
+static floperr_t coco_dmk_write_track(floppy_image* floppy, int head, int track, UINT64 offset, const void* buffer, size_t buflen)
 {
 	floperr_t err;
 	UINT64 track_offset;
@@ -681,22 +643,18 @@ static floperr_t coco_dmk_write_track(floppy_image *floppy, int head, int track,
 	err = coco_dmk_get_offset(floppy, head, track, &track_offset);
 	if (err)
 		return err;
-	
+
 	floppy_image_write(floppy, buffer, offset + track_offset, buflen);
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-static floperr_t coco_dmk_get_track_data_offset(floppy_image *floppy, int head, int track, UINT64 *offset)
+static floperr_t coco_dmk_get_track_data_offset(floppy_image* floppy, int head, int track, UINT64* offset)
 {
 	*offset = DMK_TOC_LEN + 1;
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-            
-static floperr_t coco_dmk_format_track(floppy_image *floppy, int head, int track, option_resolution *params)
+static floperr_t coco_dmk_format_track(floppy_image* floppy, int head, int track, option_resolution* params)
 {
 	int sectors;
 	int sector_length;
@@ -708,49 +666,44 @@ static floperr_t coco_dmk_format_track(floppy_image *floppy, int head, int track
 	int track_position;
 	UINT16 idam_offset;
 	UINT16 crc;
-	UINT8 *track_data;
-	void *track_data_v;
+	UINT8* track_data;
+	void* track_data_v;
 	UINT32 max_track_size;
-	int *sector_map = NULL;
-            
-	sectors			= option_resolution_lookup_int(params, PARAM_SECTORS);
-	sector_length	= option_resolution_lookup_int(params, PARAM_SECTOR_LENGTH);
-	interleave		= option_resolution_lookup_int(params, PARAM_INTERLEAVE);
-	first_sector_id	= option_resolution_lookup_int(params, PARAM_FIRST_SECTOR_ID);
+	int* sector_map = NULL;
+
+	sectors = option_resolution_lookup_int(params, PARAM_SECTORS);
+	sector_length = option_resolution_lookup_int(params, PARAM_SECTOR_LENGTH);
+	interleave = option_resolution_lookup_int(params, PARAM_INTERLEAVE);
+	first_sector_id = option_resolution_lookup_int(params, PARAM_FIRST_SECTOR_ID);
 
 	max_track_size = get_dmk_tag(floppy)->track_size;
 
-	if (sectors > DMK_TOC_LEN)
-	{
-        err = FLOPPY_ERROR_INTERNAL;
+	if (sectors > DMK_TOC_LEN) {
+		err = FLOPPY_ERROR_INTERNAL;
 		goto done;
 	}
 
-	if (max_track_size < coco_dmk_min_track_size(sectors, sector_length))
-	{
+	if (max_track_size < coco_dmk_min_track_size(sectors, sector_length)) {
 		err = FLOPPY_ERROR_NOSPACE;
 		goto done;
 	}
-		
+
 	err = floppy_load_track(floppy, head, track, TRUE, &track_data_v, NULL);
 	if (err)
 		goto done;
-	track_data = (UINT8 *) track_data_v;
+	track_data = (UINT8*)track_data_v;
 
 	/* set up sector map */
 	sector_map = malloc(sectors * sizeof(*sector_map));
-	if (!sector_map)
-	{
+	if (!sector_map) {
 		err = FLOPPY_ERROR_OUTOFMEMORY;
 		goto done;
 	}
 	memset(sector_map, 0xFF, sectors * sizeof(*sector_map));
 
 	physical_sector = 0;
-	for (logical_sector = 0; logical_sector < sectors; logical_sector++)
-	{
-		while(sector_map[physical_sector] >= 0)
-		{
+	for (logical_sector = 0; logical_sector < sectors; logical_sector++) {
+		while (sector_map[physical_sector] >= 0) {
 			physical_sector++;
 			physical_sector %= sectors;
 		}
@@ -759,39 +712,35 @@ static floperr_t coco_dmk_format_track(floppy_image *floppy, int head, int track
 		physical_sector += interleave + 1;
 		physical_sector %= sectors;
 	}
-		
+
 	/* set up track table of contents */
 	physical_sector = 0;
 	track_position = DMK_TOC_LEN * 2 + DMK_LEAD_IN;
-	while(physical_sector < DMK_TOC_LEN)
-	{
-		if (physical_sector >= sectors)
-		{
+	while (physical_sector < DMK_TOC_LEN) {
+		if (physical_sector >= sectors) {
 			/* no more sectors */
 			idam_offset = 0;
-		}
-		else
-		{
+		} else {
 			/* this is a sector */
 			logical_sector = sector_map[physical_sector];
-		
+
 			/* write the sector */
 			memset(&track_data[track_position], 0x00, 8);
 			track_position += 8;
-		
+
 			memset(&track_data[track_position + 8], 0xA1, 3);
 			track_position += 3;
 
 			idam_offset = track_position | 0x8000;
-			dmk_idam_type(				&track_data[track_position]) = 0xFE;
-			dmk_idam_track(				&track_data[track_position]) = track;
-			dmk_idam_side(				&track_data[track_position]) = head;
-			dmk_idam_sector(			&track_data[track_position]) = logical_sector;
-			dmk_idam_sectorlength(		&track_data[track_position]) = compute_log2(sector_length / 128);
-			crc = ccitt_crc16(0xcdb4,	&track_data[track_position], DMK_IDAM_LENGTH - 2);
-			dmk_idam_set_crc(			&track_data[track_position], crc);
+			dmk_idam_type(&track_data[track_position]) = 0xFE;
+			dmk_idam_track(&track_data[track_position]) = track;
+			dmk_idam_side(&track_data[track_position]) = head;
+			dmk_idam_sector(&track_data[track_position]) = logical_sector;
+			dmk_idam_sectorlength(&track_data[track_position]) = compute_log2(sector_length / 128);
+			crc = ccitt_crc16(0xcdb4, &track_data[track_position], DMK_IDAM_LENGTH - 2);
+			dmk_idam_set_crc(&track_data[track_position], crc);
 			track_position += DMK_IDAM_LENGTH;
-	
+
 			memset(&track_data[track_position], 0x4E, 22);
 			track_position += 22;
 
@@ -800,30 +749,30 @@ static floperr_t coco_dmk_format_track(floppy_image *floppy, int head, int track
 
 			memset(&track_data[track_position], 0xA1, 3);
 			track_position += 3;
-	
+
 			/* write sector body */
 			track_data[track_position] = 0xFB;
 			memset(&track_data[track_position + 1], floppy_get_filler(floppy), sector_length);
 			crc = ccitt_crc16(0xcdb4, &track_data[track_position], sector_length + 1);
-			track_data[track_position + sector_length + 1] = (UINT8) (crc >> 8);
-			track_data[track_position + sector_length + 2] = (UINT8) (crc >> 0);
+			track_data[track_position + sector_length + 1] = (UINT8)(crc >> 8);
+			track_data[track_position + sector_length + 2] = (UINT8)(crc >> 0);
 			track_position += sector_length + 3;
-		
+
 			/* write sector footer */
 			memset(&track_data[track_position], 0x4E, 24);
 			track_position += 24;
 		}
-	
+
 		/* write the TOC entry */
-		track_data[physical_sector * 2 + 0] = (UINT8) (idam_offset >> 0);
-		track_data[physical_sector * 2 + 1] = (UINT8) (idam_offset >> 8);
-		
+		track_data[physical_sector * 2 + 0] = (UINT8)(idam_offset >> 0);
+		track_data[physical_sector * 2 + 1] = (UINT8)(idam_offset >> 8);
+
 		physical_sector++;
 	}
 
 	/* write track lead in */
 	memset(&track_data[physical_sector * 2], 0x4e, DMK_LEAD_IN);
-	
+
 	/* write track footer */
 	assert(max_track_size >= (UINT32)track_position);
 	memset(&track_data[track_position], 0x4e, max_track_size - track_position);
@@ -834,58 +783,48 @@ done:
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-		
-	
-static int coco_dmk_get_heads_per_disk(floppy_image *floppy)
+static int coco_dmk_get_heads_per_disk(floppy_image* floppy)
 {
 	return get_dmk_tag(floppy)->heads;
 }
-	
 
-
-static int coco_dmk_get_tracks_per_disk(floppy_image *floppy)
+static int coco_dmk_get_tracks_per_disk(floppy_image* floppy)
 {
 	return get_dmk_tag(floppy)->tracks;
 }
 
-
-	
-static UINT32 coco_dmk_get_track_size(floppy_image *floppy, int head, int track)
+static UINT32 coco_dmk_get_track_size(floppy_image* floppy, int head, int track)
 {
 	return get_dmk_tag(floppy)->track_size;
 }
-	
-	
 
-static floperr_t coco_dmk_seek_sector_in_track(floppy_image *floppy, int head, int track, int sector, int sector_is_index, int dirtify, UINT8 **sector_data, UINT32 *sector_length)
+static floperr_t coco_dmk_seek_sector_in_track(floppy_image* floppy, int head, int track, int sector, int sector_is_index, int dirtify, UINT8** sector_data, UINT32* sector_length)
 {
-	struct dmk_tag *tag = get_dmk_tag(floppy);
+	struct dmk_tag* tag = get_dmk_tag(floppy);
 	floperr_t err;
 	UINT32 idam_offset = 0;
 	UINT16 calculated_crc;
 	size_t i;
 	size_t offs;
 	int state;
-	UINT8 *track_data;
-	void *track_data_v;
+	UINT8* track_data;
+	void* track_data_v;
 	size_t track_length;
 	size_t sec_len;
 
 	err = floppy_load_track(floppy, head, track, dirtify, &track_data_v, &track_length);
 	if (err)
 		return err;
-	track_data = (UINT8 *) track_data_v;
-		
+	track_data = (UINT8*)track_data_v;
+
 	/* search for matching IDAM */
-	for (i = 0; i < DMK_TOC_LEN; i++)
-	{
+	for (i = 0; i < DMK_TOC_LEN; i++) {
 		idam_offset = track_data[i * 2 + 1];
 		idam_offset <<= 8;
 		idam_offset |= track_data[i * 2 + 0];
 		idam_offset &= 0x3FFF;
-	
-		if (idam_offset == 0)
-		{
+
+		if (idam_offset == 0) {
 			/* we've reached the end of the road */
 			i = DMK_TOC_LEN;
 			break;
@@ -896,21 +835,17 @@ static floperr_t coco_dmk_seek_sector_in_track(floppy_image *floppy, int head, i
 
 		calculated_crc = ccitt_crc16(0xCDB4, &track_data[idam_offset], DMK_IDAM_LENGTH - 2);
 
-		if (calculated_crc == dmk_idam_crc(&track_data[idam_offset]))
-		{
-			if (sector_is_index)
-			{
+		if (calculated_crc == dmk_idam_crc(&track_data[idam_offset])) {
+			if (sector_is_index) {
 				/* the sector is indexed; decrement the index and go */
 				if (sector-- == 0)
 					break;
-			}
-			else
-			{
+			} else {
 				/* check IDAM integrity and check for matching sector */
 				if ((sector == dmk_idam_sector(&track_data[idam_offset]))
 /* && (track == dmk_idam_track(&track_data[idam_offset])) */
 /* && (head == dmk_idam_side(&track_data[idam_offset])) */
-					)
+				)
 					break;
 			}
 		}
@@ -924,8 +859,7 @@ static floperr_t coco_dmk_seek_sector_in_track(floppy_image *floppy, int head, i
 	offs = idam_offset + DMK_IDAM_LENGTH;
 
 	/* find pattern 0xA1A1FB; this represents the start of a data sector */
-	for (i = 0; i < DMK_DATA_GAP; i++)
-	{
+	for (i = 0; i < DMK_DATA_GAP; i++) {
 		/* overflowing the track? */
 		if ((i + offs) >= tag->track_size)
 			return FLOPPY_ERROR_SEEKERROR;
@@ -939,7 +873,7 @@ static floperr_t coco_dmk_seek_sector_in_track(floppy_image *floppy, int head, i
 	}
 	if (i >= DMK_DATA_GAP)
 		return FLOPPY_ERROR_SEEKERROR;
-	
+
 	offs += i + 1;
 	sec_len = 128 << dmk_idam_sectorlength(&track_data[idam_offset]);
 
@@ -952,30 +886,26 @@ static floperr_t coco_dmk_seek_sector_in_track(floppy_image *floppy, int head, i
 		*sector_length = sec_len;
 	return FLOPPY_ERROR_SUCCESS;
 }
-	
-		
 
-static floperr_t coco_dmk_get_sector_length(floppy_image *floppy, int head, int track, int sector, UINT32 *sector_length)
+static floperr_t coco_dmk_get_sector_length(floppy_image* floppy, int head, int track, int sector, UINT32* sector_length)
 {
 	return coco_dmk_seek_sector_in_track(floppy, head, track, sector, FALSE, FALSE, NULL, sector_length);
 }
 
-
-
-static floperr_t coco_dmk_get_indexed_sector_info(floppy_image *floppy, int head, int track, int sector_index, int *cylinder, int *side, int *sector, UINT32 *sector_length)
+static floperr_t coco_dmk_get_indexed_sector_info(floppy_image* floppy, int head, int track, int sector_index, int* cylinder, int* side, int* sector, UINT32* sector_length)
 {
 	floperr_t err;
 	UINT32 idam_offset;
-	const UINT8 *track_data;
-	void *track_data_v;
+	const UINT8* track_data;
+	void* track_data_v;
 
-	if (sector_index*2 >= DMK_TOC_LEN)
+	if (sector_index * 2 >= DMK_TOC_LEN)
 		return FLOPPY_ERROR_SEEKERROR;
 
 	err = floppy_load_track(floppy, head, track, FALSE, &track_data_v, NULL);
 	if (err)
 		return err;
-	track_data = (UINT8 *) track_data_v;
+	track_data = (UINT8*)track_data_v;
 
 	idam_offset = track_data[sector_index * 2 + 1];
 	idam_offset <<= 8;
@@ -996,16 +926,14 @@ static floperr_t coco_dmk_get_indexed_sector_info(floppy_image *floppy, int head
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-static floperr_t internal_coco_dmk_read_sector(floppy_image *floppy, int head, int track, int sector, int sector_is_index, void *buffer, size_t buflen)
+static floperr_t internal_coco_dmk_read_sector(floppy_image* floppy, int head, int track, int sector, int sector_is_index, void* buffer, size_t buflen)
 {
 	floperr_t err;
 	UINT32 sector_length;
 	UINT16 crc_on_disk;
 	UINT16 calculated_crc;
-	UINT8 *sector_data;
-				
+	UINT8* sector_data;
+
 	err = coco_dmk_seek_sector_in_track(floppy, head, track, sector, sector_is_index, FALSE, &sector_data, &sector_length);
 	if (err)
 		return err;
@@ -1017,89 +945,80 @@ static floperr_t internal_coco_dmk_read_sector(floppy_image *floppy, int head, i
 	calculated_crc = ccitt_crc16(0xE295, sector_data, sector_length);
 	if (calculated_crc != crc_on_disk)
 		return FLOPPY_ERROR_INVALIDIMAGE;
-		
+
 	memcpy(buffer, sector_data, MIN(sector_length, buflen));
 
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-static floperr_t internal_coco_dmk_write_sector(floppy_image *floppy, int head, int track, int sector, int sector_is_index, const void *buffer, size_t buflen)
+static floperr_t internal_coco_dmk_write_sector(floppy_image* floppy, int head, int track, int sector, int sector_is_index, const void* buffer, size_t buflen)
 {
 	floperr_t err;
 	UINT32 sector_length;
-	UINT8 *sector_data;
+	UINT8* sector_data;
 	UINT16 crc;
-		
+
 	err = coco_dmk_seek_sector_in_track(floppy, head, track, sector, sector_is_index, TRUE, &sector_data, &sector_length);
 	if (err)
 		return err;
-		
+
 	if (buflen > sector_length)
 		return FLOPPY_ERROR_INTERNAL;
-		
+
 	memcpy(sector_data, buffer, buflen);
-		
+
 	crc = ccitt_crc16(0xE295, sector_data, sector_length);
 	sector_data[sector_length + 0] = crc >> 8;
 	sector_data[sector_length + 1] = crc >> 0;
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-		
-
-static floperr_t coco_dmk_read_sector(floppy_image *floppy, int head, int track, int sector, void *buffer, size_t buflen)
+static floperr_t coco_dmk_read_sector(floppy_image* floppy, int head, int track, int sector, void* buffer, size_t buflen)
 {
 	return internal_coco_dmk_read_sector(floppy, head, track, sector, FALSE, buffer, buflen);
 }
 
-static floperr_t coco_dmk_write_sector(floppy_image *floppy, int head, int track, int sector, const void *buffer, size_t buflen)
+static floperr_t coco_dmk_write_sector(floppy_image* floppy, int head, int track, int sector, const void* buffer, size_t buflen)
 {
 	return internal_coco_dmk_write_sector(floppy, head, track, sector, FALSE, buffer, buflen);
 }
 
-static floperr_t coco_dmk_read_indexed_sector(floppy_image *floppy, int head, int track, int sector, void *buffer, size_t buflen)
+static floperr_t coco_dmk_read_indexed_sector(floppy_image* floppy, int head, int track, int sector, void* buffer, size_t buflen)
 {
 	return internal_coco_dmk_read_sector(floppy, head, track, sector, TRUE, buffer, buflen);
 }
 
-static floperr_t coco_dmk_write_indexed_sector(floppy_image *floppy, int head, int track, int sector, const void *buffer, size_t buflen)
+static floperr_t coco_dmk_write_indexed_sector(floppy_image* floppy, int head, int track, int sector, const void* buffer, size_t buflen)
 {
 	return internal_coco_dmk_write_sector(floppy, head, track, sector, TRUE, buffer, buflen);
 }
 
-
-
-static void coco_dmk_interpret_header(floppy_image *floppy, int *heads, int *tracks, int *track_size)
+static void coco_dmk_interpret_header(floppy_image* floppy, int* heads, int* tracks, int* track_size)
 {
 	UINT8 header[DMK_HEADER_LEN];
 
 	floppy_image_read(floppy, header, 0, DMK_HEADER_LEN);
-		
+
 	if (tracks)
 		*tracks = header[1];
 	if (heads)
 		*heads = (header[4] & 0x10) ? 1 : 2;
 	if (track_size)
-		*track_size = ((int) header[3]) * 0x100 + header[2];
+		*track_size = ((int)header[3]) * 0x100 + header[2];
 }
-	
-	
-	
+
 FLOPPY_CONSTRUCT(coco_dmk_construct)
 {
-	struct FloppyCallbacks *callbacks;
-	struct dmk_tag *tag;
+	struct FloppyCallbacks* callbacks;
+	struct dmk_tag* tag;
 	UINT8 header[DMK_HEADER_LEN];
 	int heads, tracks, track_size, sectors, sector_length;
 
-	if (params)
-	{
-		heads			= option_resolution_lookup_int(params, PARAM_HEADS);
-		tracks			= option_resolution_lookup_int(params, PARAM_TRACKS);
-		sectors			= option_resolution_lookup_int(params, PARAM_SECTORS);
-		sector_length	= option_resolution_lookup_int(params, PARAM_SECTOR_LENGTH);
+	if (params) {
+		heads = option_resolution_lookup_int(params, PARAM_HEADS);
+		tracks = option_resolution_lookup_int(params, PARAM_TRACKS);
+		sectors = option_resolution_lookup_int(params, PARAM_SECTORS);
+		sector_length = option_resolution_lookup_int(params, PARAM_SECTOR_LENGTH);
 
 		track_size = coco_dmk_min_track_size(sectors, sector_length) + DMK_EXTRA_TRACK_LENGTH;
 
@@ -1110,19 +1029,17 @@ FLOPPY_CONSTRUCT(coco_dmk_construct)
 		header[4] = (heads == 2) ? 0x00 : 0x10;
 
 		floppy_image_write(floppy, header, 0, sizeof(header));
-	}
-	else
-	{
+	} else {
 		coco_dmk_interpret_header(floppy, &heads, &tracks, &track_size);
 	}
-    
+
 	tag = floppy_create_tag(floppy, DMK_TAG, sizeof(struct dmk_tag));
 	if (!tag)
 		return FLOPPY_ERROR_OUTOFMEMORY;
 	tag->heads = heads;
 	tag->track_size = track_size;
 	tag->tracks = tracks;
-    
+
 	callbacks = floppy_callbacks(floppy);
 	callbacks->read_track = coco_dmk_read_track;
 	callbacks->write_track = coco_dmk_write_track;
@@ -1141,46 +1058,43 @@ FLOPPY_CONSTRUCT(coco_dmk_construct)
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-	
-		
 FLOPPY_IDENTIFY(coco_dmk_identify)
 {
 	int heads, tracks, track_size;
 	UINT64 size, expected_size;
-		
+
 	size = floppy_image_size(floppy);
 	coco_dmk_interpret_header(floppy, &heads, &tracks, &track_size);
 	expected_size = DMK_HEADER_LEN + (heads * tracks * track_size);
 	*vote = (size == expected_size) ? 100 : 0;
 	return FLOPPY_ERROR_SUCCESS;
 }
-            
 
-
-FLOPPY_OPTIONS_START( coco )
-	FLOPPY_OPTION( coco_jvc, "dsk\0",			"CoCo JVC disk image",	coco_jvc_identify,	coco_jvc_construct,
-		HEADS([1]-2)
-		TRACKS([35]-255)
-		SECTORS(1-[18]-255)
-		SECTOR_LENGTH(128/[256]/512/1024)
-		FIRST_SECTOR_ID(0-[1]))
-	FLOPPY_OPTION( coco_os9, "os9\0",			"CoCo OS-9 disk image",	coco_os9_identify,	coco_os9_construct,
-		HEADS([1]-2)
-		TRACKS([35]-255)
-		SECTORS(1-[18]-255)
-		SECTOR_LENGTH([256])
-		FIRST_SECTOR_ID([1]))
-	FLOPPY_OPTION( coco_vdk, "vdk\0",			"CoCo VDK disk image",	coco_vdk_identify,	coco_vdk_construct,
-		HEADS([1]-2)
-		TRACKS([35]-255)
-		SECTORS([18])
-		SECTOR_LENGTH([256])
-		FIRST_SECTOR_ID([1]))
-	FLOPPY_OPTION( coco_dmk, "dsk\0dmk\0",	"CoCo DMK disk image",	coco_dmk_identify,	coco_dmk_construct,
-		HEADS([1]-2)
-		TRACKS([35]-255)
-		SECTORS(1-[18])
-		SECTOR_LENGTH(128/[256]/512/1024/2048/4096/8192)
-		INTERLEAVE(0-[6]-17)
-		FIRST_SECTOR_ID(0-[1]))
+FLOPPY_OPTIONS_START(coco)
+FLOPPY_OPTION(coco_jvc, "dsk\0", "CoCo JVC disk image", coco_jvc_identify, coco_jvc_construct,
+	HEADS([1] - 2)
+	TRACKS([35] - 255)
+	SECTORS(1 -[18] - 255)
+	SECTOR_LENGTH(128 /[256] / 512 / 1024)
+	FIRST_SECTOR_ID(0 -[1]))
+FLOPPY_OPTION(coco_os9, "os9\0", "CoCo OS-9 disk image", coco_os9_identify, coco_os9_construct,
+	HEADS([1] - 2)
+	TRACKS([35] - 255)
+	SECTORS(1 -[18] - 255)
+	SECTOR_LENGTH([256])
+	FIRST_SECTOR_ID([1]))
+FLOPPY_OPTION(coco_vdk, "vdk\0", "CoCo VDK disk image", coco_vdk_identify, coco_vdk_construct,
+	HEADS([1] - 2)
+	TRACKS([35] - 255)
+	SECTORS([18])
+	SECTOR_LENGTH([256])
+	FIRST_SECTOR_ID([1]))
+FLOPPY_OPTION(coco_dmk, "dsk\0dmk\0", "CoCo DMK disk image", coco_dmk_identify, coco_dmk_construct,
+	HEADS([1] - 2)
+	TRACKS([35] - 255)
+	SECTORS(1 -[18])
+	SECTOR_LENGTH(128 /[256] / 512 / 1024 / 2048 / 4096 / 8192)
+	INTERLEAVE(0 -[6] - 17)
+	FIRST_SECTOR_ID(0 -[1]))
 FLOPPY_OPTIONS_END
+

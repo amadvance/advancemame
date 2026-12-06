@@ -74,7 +74,7 @@ static struct {
 	UINT8 data[16];
 	UINT8 state;
 	AGA_MODE mode;
-} europc_jim= { { 0 } } ;
+} europc_jim = { { 0 } };
 
 /**
  * 250..253 write only 00 be 00 10
@@ -91,61 +91,61 @@ static struct {
  *     bit 1: joystick on
  * 254..257 r/w memory ? JIM asic? ram behaviour
  */
-extern WRITE8_HANDLER ( europc_jim_w )
+extern WRITE8_HANDLER(europc_jim_w)
 {
 	switch (offset) {
-	case 2:
-		if (!(data&0x80)) {
+	case 2 :
+		if (!(data & 0x80)) {
 			switch (data) {
-			case 0x1f:
-			case 0x0b: europc_jim.mode=AGA_MONO; break;
-			case 0xe: /* 80 columns? */
-			case 0xd: /* 40 columns? */
-			case 0x18:
-			case 0x1a: europc_jim.mode=AGA_COLOR; break;
-			default: europc_jim.mode=AGA_OFF; break;
+			case 0x1f :
+			case 0x0b : europc_jim.mode = AGA_MONO; break;
+			case 0xe : /* 80 columns? */
+			case 0xd : /* 40 columns? */
+			case 0x18 :
+			case 0x1a : europc_jim.mode = AGA_COLOR; break;
+			default : europc_jim.mode = AGA_OFF; break;
 			}
 		}
 		pc_aga_set_mode(europc_jim.mode);
-		if (data&0x80) europc_jim.state=0;
+		if (data & 0x80) europc_jim.state = 0;
 		break;
-	case 4:
-		switch(data&0xc0) {
-		case 0x00: cpunum_set_clockscale(0, 1.0/2);break;
-		case 0x40: cpunum_set_clockscale(0, 3.0/4);break;
-		default: cpunum_set_clockscale(0, 1);break;
+	case 4 :
+		switch (data & 0xc0) {
+		case 0x00 : cpunum_set_clockscale(0, 1.0 / 2); break;
+		case 0x40 : cpunum_set_clockscale(0, 3.0 / 4); break;
+		default : cpunum_set_clockscale(0, 1); break;
 		}
 		break;
-	case 0xa:
+	case 0xa :
 		europc_rtc_w(0, data);
 		return;
 	}
-	logerror("jim write %.2x %.2x\n",offset,data);
-	europc_jim.data[offset]=data;
+	logerror("jim write %.2x %.2x\n", offset, data);
+	europc_jim.data[offset] = data;
 }
 
-extern  READ8_HANDLER ( europc_jim_r )
+extern READ8_HANDLER(europc_jim_r)
 {
-	int data=0;
-	switch(offset) {
-	case 4: case 5: case 6: case 7: data=europc_jim.data[offset];break;
-	case 0: case 1: case 2: case 3: data=0;break;
-	case 0xa: return europc_rtc_r(0);
+	int data = 0;
+	switch (offset) {
+	case 4 : case 5 : case 6 : case 7 : data = europc_jim.data[offset]; break;
+	case 0 : case 1 : case 2 : case 3 : data = 0; break;
+	case 0xa : return europc_rtc_r(0);
 	}
 	return data;
 }
 
-extern  READ8_HANDLER ( europc_jim2_r )
+extern READ8_HANDLER(europc_jim2_r)
 {
 	switch (europc_jim.state) {
-	case 0: europc_jim.state++; return 0;
-	case 1: europc_jim.state++; return 0x80;
-	case 2: 
-		europc_jim.state=0;
+	case 0 : europc_jim.state++; return 0;
+	case 1 : europc_jim.state++; return 0x80;
+	case 2 :
+		europc_jim.state = 0;
 		switch (europc_jim.mode) {
-		case AGA_COLOR: return 0x87; /* for color; */
-		case AGA_MONO: return 0x90; /* for mono */
-		case AGA_OFF: return 0x80; /* for vram */
+		case AGA_COLOR : return 0x87; /* for color; */
+		case AGA_MONO : return 0x90;  /* for mono */
+		case AGA_OFF : return 0x80;   /* for vram */
 /* return 0x97; //for error */
 		}
 	}
@@ -156,35 +156,34 @@ extern  READ8_HANDLER ( europc_jim2_r )
 
 static struct {
 	int port61; /* bit 0,1 must be 0 for startup; reset? */
-} europc_pio= { 0 };
+} europc_pio = { 0 };
 
-WRITE8_HANDLER( europc_pio_w )
+WRITE8_HANDLER(europc_pio_w)
 {
 	switch (offset) {
-	case 1:
-		europc_pio.port61=data;
-		pc_sh_speaker(data&3);
-		pc_keyb_set_clock(data&0x40);
+	case 1 :
+		europc_pio.port61 = data;
+		pc_sh_speaker(data & 3);
+		pc_keyb_set_clock(data & 0x40);
 		break;
 	}
 
-	logerror("europc pio write %.2x %.2x\n",offset,data);
+	logerror("europc pio write %.2x %.2x\n", offset, data);
 }
 
-
- READ8_HANDLER( europc_pio_r )
+READ8_HANDLER(europc_pio_r)
 {
-	int data=0;
+	int data = 0;
 	switch (offset) {
-	case 0:
-		if (!(europc_pio.port61&0x80))
+	case 0 :
+		if (!(europc_pio.port61 & 0x80))
 			data = pc_keyb_read();
 		break;
-	case 1:
-		data=europc_pio.port61;
+	case 1 :
+		data = europc_pio.port61;
 		break;
-	case 2:
-		if (pit8253_get_output(0,2)) data|=0x20;
+	case 2 :
+		if (pit8253_get_output(0, 2)) data |= 0x20;
 		break;
 	}
 	return data;
@@ -218,26 +217,26 @@ static struct {
 	UINT8 data[0x10];
 	int reg;
 	int state;
-	mame_timer *timer;
+	mame_timer* timer;
 } europc_rtc;
 
 void europc_rtc_set_time(void)
 {
 	time_t t;
-	struct tm *tmtime;
+	struct tm* tmtime;
 
-	t=mame_get_time(NULL);
-	if (t==-1) return;
+	t = mame_get_time(NULL);
+	if (t == -1) return;
 
-	tmtime=gmtime(&t);
+	tmtime = gmtime(&t);
 
-	europc_rtc.data[0]=dec_2_bcd(tmtime->tm_sec);
-	europc_rtc.data[1]=dec_2_bcd(tmtime->tm_min);
-	europc_rtc.data[2]=dec_2_bcd(tmtime->tm_hour);
+	europc_rtc.data[0] = dec_2_bcd(tmtime->tm_sec);
+	europc_rtc.data[1] = dec_2_bcd(tmtime->tm_min);
+	europc_rtc.data[2] = dec_2_bcd(tmtime->tm_hour);
 
-	europc_rtc.data[3]=dec_2_bcd(tmtime->tm_mday);
-	europc_rtc.data[4]=dec_2_bcd(tmtime->tm_mon+1);
-	europc_rtc.data[5]=dec_2_bcd(tmtime->tm_year%100);
+	europc_rtc.data[3] = dec_2_bcd(tmtime->tm_mday);
+	europc_rtc.data[4] = dec_2_bcd(tmtime->tm_mon + 1);
+	europc_rtc.data[5] = dec_2_bcd(tmtime->tm_year % 100);
 
 	/* freeing of gmtime?? */
 }
@@ -245,24 +244,24 @@ void europc_rtc_set_time(void)
 static void europc_rtc_timer(int param)
 {
 	int month, year;
-	europc_rtc.data[0]=bcd_adjust(europc_rtc.data[0]+1);
-	if (europc_rtc.data[0]>=0x60) {
-		europc_rtc.data[0]=0;
-		europc_rtc.data[1]=bcd_adjust(europc_rtc.data[1]+1);
-		if (europc_rtc.data[1]>=0x60) {
-			europc_rtc.data[1]=0;
-			europc_rtc.data[2]=bcd_adjust(europc_rtc.data[2]+1);
-			if (europc_rtc.data[2]>=0x24) {
-				europc_rtc.data[2]=0;
-				europc_rtc.data[3]=bcd_adjust(europc_rtc.data[3]+1);
-				month=bcd_2_dec(europc_rtc.data[4]);
-				year=bcd_2_dec(europc_rtc.data[5])+2000; /* save for julian_days_in_month_calculation */
-				if (europc_rtc.data[3]> gregorian_days_in_month(month, year)) {
-					europc_rtc.data[3]=1;
-					europc_rtc.data[4]=bcd_adjust(europc_rtc.data[4]+1);
-					if (europc_rtc.data[4]>0x12) {
-						europc_rtc.data[4]=1;
-						europc_rtc.data[5]=bcd_adjust(europc_rtc.data[5]+1)&0xff;
+	europc_rtc.data[0] = bcd_adjust(europc_rtc.data[0] + 1);
+	if (europc_rtc.data[0] >= 0x60) {
+		europc_rtc.data[0] = 0;
+		europc_rtc.data[1] = bcd_adjust(europc_rtc.data[1] + 1);
+		if (europc_rtc.data[1] >= 0x60) {
+			europc_rtc.data[1] = 0;
+			europc_rtc.data[2] = bcd_adjust(europc_rtc.data[2] + 1);
+			if (europc_rtc.data[2] >= 0x24) {
+				europc_rtc.data[2] = 0;
+				europc_rtc.data[3] = bcd_adjust(europc_rtc.data[3] + 1);
+				month = bcd_2_dec(europc_rtc.data[4]);
+				year = bcd_2_dec(europc_rtc.data[5]) + 2000; /* save for julian_days_in_month_calculation */
+				if (europc_rtc.data[3] > gregorian_days_in_month(month, year)) {
+					europc_rtc.data[3] = 1;
+					europc_rtc.data[4] = bcd_adjust(europc_rtc.data[4] + 1);
+					if (europc_rtc.data[4] > 0x12) {
+						europc_rtc.data[4] = 1;
+						europc_rtc.data[5] = bcd_adjust(europc_rtc.data[5] + 1) & 0xff;
 					}
 				}
 			}
@@ -272,60 +271,60 @@ static void europc_rtc_timer(int param)
 
 void europc_rtc_init(void)
 {
-	memset(&europc_rtc,0,sizeof(europc_rtc));
-	europc_rtc.data[0xf]=1;
+	memset(&europc_rtc, 0, sizeof(europc_rtc));
+	europc_rtc.data[0xf] = 1;
 
 	europc_rtc.timer = timer_alloc(europc_rtc_timer);
 	timer_adjust(europc_rtc.timer, 0, 0, 1.0);
 }
 
- READ8_HANDLER( europc_rtc_r )
+READ8_HANDLER(europc_rtc_r)
 {
-	int data=0;
+	int data = 0;
 	switch (europc_rtc.state) {
-	case 1:
-		data=(europc_rtc.data[europc_rtc.reg]&0xf0)>>4;
+	case 1 :
+		data = (europc_rtc.data[europc_rtc.reg] & 0xf0) >> 4;
 		europc_rtc.state++;
 		break;
-	case 2:
-		data=europc_rtc.data[europc_rtc.reg]&0xf;
-		europc_rtc.state=0;
+	case 2 :
+		data = europc_rtc.data[europc_rtc.reg] & 0xf;
+		europc_rtc.state = 0;
 		break;
 	}
 	return data;
 }
 
-WRITE8_HANDLER( europc_rtc_w )
+WRITE8_HANDLER(europc_rtc_w)
 {
 	switch (europc_rtc.state) {
-	case 0:
-		europc_rtc.reg=data;
-		europc_rtc.state=1;
+	case 0 :
+		europc_rtc.reg = data;
+		europc_rtc.state = 1;
 		break;
-	case 1:
-		europc_rtc.data[europc_rtc.reg]=(europc_rtc.data[europc_rtc.reg]&~0xf0)|((data&0xf)<<4);
+	case 1 :
+		europc_rtc.data[europc_rtc.reg] = (europc_rtc.data[europc_rtc.reg] & ~0xf0) | ((data & 0xf) << 4);
 		europc_rtc.state++;
 		break;
-	case 2:
-		europc_rtc.data[europc_rtc.reg]=(europc_rtc.data[europc_rtc.reg]&~0xf)|(data&0xf);
-		europc_rtc.state=0;
+	case 2 :
+		europc_rtc.data[europc_rtc.reg] = (europc_rtc.data[europc_rtc.reg] & ~0xf) | (data & 0xf);
+		europc_rtc.state = 0;
 		break;
 	}
 }
 
-static void europc_rtc_load_stream(mame_file *file)
+static void europc_rtc_load_stream(mame_file* file)
 {
 	mame_fread(file, europc_rtc.data, sizeof(europc_rtc.data));
 }
 
-static void europc_rtc_save_stream(mame_file *file)
+static void europc_rtc_save_stream(mame_file* file)
 {
 	mame_fwrite(file, europc_rtc.data, sizeof(europc_rtc.data));
 }
 
-NVRAM_HANDLER( europc_rtc )
+NVRAM_HANDLER(europc_rtc)
 {
-	if (file==NULL) {
+	if (file == NULL) {
 		/* init only */
 	} else if (read_or_write) {
 		europc_rtc_save_stream(file);

@@ -11,10 +11,8 @@
 #include "profiler.h"
 #include "sound/wavwrite.h"
 
-
-
-#define VERBOSE			(0)
-#define MAKE_WAVS		(0)
+#define VERBOSE   (0)
+#define MAKE_WAVS (0)
 
 #if VERBOSE
 #define VPRINTF(x) printf x
@@ -22,55 +20,42 @@
 #define VPRINTF(x)
 #endif
 
-
-
-#define MAX_MIXER_CHANNELS		100
-
-
+#define MAX_MIXER_CHANNELS 100
 
 typedef struct _sound_output sound_output;
-struct _sound_output
-{
-	sound_stream *	stream;					/* associated stream */
-	int				output;					/* output number */
+struct _sound_output {
+	sound_stream* stream; /* associated stream */
+	int output;           /* output number */
 };
-
 
 typedef struct _sound_info sound_info;
-struct _sound_info
-{
-	const sound_config *sound;				/* pointer to the sound info */
-	int				outputs;				/* number of outputs from this instance */
-	sound_output *	output;					/* array of output information */
+struct _sound_info {
+	const sound_config* sound; /* pointer to the sound info */
+	int outputs;               /* number of outputs from this instance */
+	sound_output* output;      /* array of output information */
 };
-
 
 typedef struct _speaker_input speaker_input;
-struct _speaker_input
-{
-	float			gain;					/* current gain */
-	float			default_gain;			/* default gain */
-	char *			name;					/* name of this input */
+struct _speaker_input {
+	float gain;         /* current gain */
+	float default_gain; /* default gain */
+	char* name;         /* name of this input */
 };
 
-
 typedef struct _speaker_info speaker_info;
-struct _speaker_info
-{
-	const speaker_config *speaker;			/* pointer to the speaker info */
-	sound_stream *	mixer_stream;			/* mixing stream */
-	int				inputs;					/* number of input streams */
-	speaker_input *	input;					/* array of input information */
+struct _speaker_info {
+	const speaker_config* speaker; /* pointer to the speaker info */
+	sound_stream* mixer_stream;    /* mixing stream */
+	int inputs;                    /* number of input streams */
+	speaker_input* input;          /* array of input information */
 #ifdef MAME_DEBUG
-	INT32			max_sample;				/* largest sample value we've seen */
-	INT32			clipped_samples;		/* total number of clipped samples */
-	INT32			total_samples;			/* total number of samples */
+	INT32 max_sample;      /* largest sample value we've seen */
+	INT32 clipped_samples; /* total number of clipped samples */
+	INT32 total_samples;   /* total number of samples */
 #endif
 };
 
-
-
-static mame_timer *sound_update_timer;
+static mame_timer* sound_update_timer;
 
 static int totalsnd;
 static sound_info sound[MAX_SOUND];
@@ -78,32 +63,28 @@ static sound_info sound[MAX_SOUND];
 static int totalspeakers;
 static speaker_info speaker[MAX_SPEAKER];
 
-static INT16 *finalmix;
-static INT32 *leftmix, *rightmix;
+static INT16* finalmix;
+static INT32* leftmix, * rightmix;
 static int samples_this_frame;
 static int global_sound_enabled;
 static int nosound_mode;
 
-static wav_file *wavfile;
-
-
+static wav_file* wavfile;
 
 static void sound_reset(void);
 static void sound_pause(int pause);
 static void sound_exit(void);
-static void sound_load(int config_type, xml_data_node *parentnode);
-static void sound_save(int config_type, xml_data_node *parentnode);
+static void sound_load(int config_type, xml_data_node* parentnode);
+static void sound_save(int config_type, xml_data_node* parentnode);
 static int start_sound_chips(void);
 static int start_speakers(void);
 static int route_sound(void);
-static void mixer_update(void *param, stream_sample_t **inputs, stream_sample_t **buffer, int length);
-
-
+static void mixer_update(void* param, stream_sample_t** inputs, stream_sample_t** buffer, int length);
 
 /**
  * Find a tagged speaker
  */
-INLINE speaker_info *find_speaker_by_tag(const char *tag)
+INLINE speaker_info* find_speaker_by_tag(const char* tag)
 {
 	int spknum;
 
@@ -114,11 +95,10 @@ INLINE speaker_info *find_speaker_by_tag(const char *tag)
 	return NULL;
 }
 
-
 /**
  * Find a tagged sound chip
  */
-INLINE sound_info *find_sound_by_tag(const char *tag)
+INLINE sound_info* find_sound_by_tag(const char* tag)
 {
 	int sndnum;
 
@@ -128,8 +108,6 @@ INLINE sound_info *find_sound_by_tag(const char *tag)
 			return &sound[sndnum];
 	return NULL;
 }
-
-
 
 /**
  * Start up the sound system
@@ -193,7 +171,6 @@ int sound_init(void)
 	return 0;
 }
 
-
 /**
  * Clean up after ourselves
  */
@@ -205,21 +182,20 @@ static void sound_exit(void)
 		wav_close(wavfile);
 
 #ifdef MAME_DEBUG
-{
-	int spknum;
+	{
+		int spknum;
 
-	/* log the maximum sample values for all speakers */
-	for (spknum = 0; spknum < totalspeakers; spknum++)
-		if (speaker[spknum].max_sample > 0)
-		{
-			speaker_info *spk = &speaker[spknum];
+		/* log the maximum sample values for all speakers */
+		for (spknum = 0; spknum < totalspeakers; spknum++)
+			if (speaker[spknum].max_sample > 0) {
+				speaker_info* spk = &speaker[spknum];
 #ifdef WIN32
-			printf("Speaker \"%s\" - max = %d (gain *= %f) - %d%% samples clipped\n", spk->speaker->tag, spk->max_sample, 32767.0 / (spk->max_sample ? spk->max_sample : 1), (int)((double)spk->clipped_samples * 100.0 / spk->total_samples));
+				printf("Speaker \"%s\" - max = %d (gain *= %f) - %d%% samples clipped\n", spk->speaker->tag, spk->max_sample, 32767.0 / (spk->max_sample ? spk->max_sample : 1), (int)((double)spk->clipped_samples * 100.0 / spk->total_samples));
 #else
-			logerror("Speaker \"%s\" - max = %d (gain *= %f) - %d%% samples clipped\n", spk->speaker->tag, spk->max_sample, 32767.0 / (spk->max_sample ? spk->max_sample : 1), (int)((double)spk->clipped_samples * 100.0 / spk->total_samples));
+				logerror("Speaker \"%s\" - max = %d (gain *= %f) - %d%% samples clipped\n", spk->speaker->tag, spk->max_sample, 32767.0 / (spk->max_sample ? spk->max_sample : 1), (int)((double)spk->clipped_samples * 100.0 / spk->total_samples));
 #endif
-		}
-}
+			}
+	}
 #endif /* MAME_DEBUG */
 
 	/* stop all the sound chips */
@@ -237,8 +213,6 @@ static void sound_exit(void)
 	memset(&sound, 0, sizeof(sound));
 }
 
-
-
 /**
  * Loop over all sound chips and initialize them
  */
@@ -250,10 +224,9 @@ static int start_sound_chips(void)
 	memset(sound, 0, sizeof(sound));
 
 	/* start up all the sound chips */
-	for (sndnum = 0; sndnum < MAX_SOUND; sndnum++)
-	{
-		const sound_config *msound = &Machine->drv->sound[sndnum];
-		sound_info *info;
+	for (sndnum = 0; sndnum < MAX_SOUND; sndnum++) {
+		const sound_config* msound = &Machine->drv->sound[sndnum];
+		sound_info* info;
 		int num_regs;
 		int index;
 
@@ -278,8 +251,7 @@ static int start_sound_chips(void)
 
 		/* if no state registered for saving, we can't save */
 		num_regs = state_save_get_reg_count() - num_regs;
-		if (num_regs == 0)
-		{
+		if (num_regs == 0) {
 			logerror("Sound chip #%d (%s) did not register any state to save!\n", sndnum, sndnum_name(sndnum));
 			if (Machine->gamedrv->flags & GAME_SUPPORTS_SAVE)
 				fatalerror("Sound chip #%d (%s) did not register any state to save!", sndnum, sndnum_name(sndnum));
@@ -287,9 +259,8 @@ static int start_sound_chips(void)
 
 		/* now count the outputs */
 		VPRINTF(("Counting outputs\n"));
-		for (index = 0; ; index++)
-		{
-			sound_stream *stream = stream_find_by_tag(info, index);
+		for (index = 0; ; index++) {
+			sound_stream* stream = stream_find_by_tag(info, index);
 			if (!stream)
 				break;
 			info->outputs += stream_get_outputs(stream);
@@ -297,17 +268,15 @@ static int start_sound_chips(void)
 		}
 
 		/* if we have outputs, examine them */
-		if (info->outputs)
-		{
+		if (info->outputs) {
 			/* allocate an array to hold them */
 			info->output = auto_malloc(info->outputs * sizeof(*info->output));
 			VPRINTF(("  %d outputs total\n", info->outputs));
 
 			/* now fill the array */
 			info->outputs = 0;
-			for (index = 0; ; index++)
-			{
-				sound_stream *stream = stream_find_by_tag(info, index);
+			for (index = 0; ; index++) {
+				sound_stream* stream = stream_find_by_tag(info, index);
 				int outputs, outputnum;
 
 				if (!stream)
@@ -315,8 +284,7 @@ static int start_sound_chips(void)
 				outputs = stream_get_outputs(stream);
 
 				/* fill in an entry for each output */
-				for (outputnum = 0; outputnum < outputs; outputnum++)
-				{
+				for (outputnum = 0; outputnum < outputs; outputnum++) {
 					info->output[info->outputs].stream = stream;
 					info->output[info->outputs].output = outputnum;
 					info->outputs++;
@@ -327,7 +295,6 @@ static int start_sound_chips(void)
 	return 0;
 }
 
-
 /**
  * Loop over all speakers and initialize them
  */
@@ -337,10 +304,9 @@ static int start_speakers(void)
 	memset(speaker, 0, sizeof(speaker));
 
 	/* start up all the speakers */
-	for (totalspeakers = 0; totalspeakers < MAX_SPEAKER; totalspeakers++)
-	{
-		const speaker_config *mspeaker = &Machine->drv->speaker[totalspeakers];
-		speaker_info *info;
+	for (totalspeakers = 0; totalspeakers < MAX_SPEAKER; totalspeakers++) {
+		const speaker_config* mspeaker = &Machine->drv->speaker[totalspeakers];
+		speaker_info* info;
 
 		/* stop when we hit an empty entry */
 		if (!mspeaker->tag)
@@ -358,7 +324,6 @@ static int start_speakers(void)
 	return 0;
 }
 
-
 /**
  * Route sound outputs to target inputs
  */
@@ -367,31 +332,27 @@ static int route_sound(void)
 	int sndnum, spknum, routenum, outputnum;
 
 	/* iterate over all the sound chips */
-	for (sndnum = 0; sndnum < totalsnd; sndnum++)
-	{
-		sound_info *info = &sound[sndnum];
+	for (sndnum = 0; sndnum < totalsnd; sndnum++) {
+		sound_info* info = &sound[sndnum];
 
 		/* iterate over all routes */
-		for (routenum = 0; routenum < info->sound->routes; routenum++)
-		{
-			const sound_route *mroute = &info->sound->route[routenum];
-			speaker_info *speaker;
-			sound_info *sound;
+		for (routenum = 0; routenum < info->sound->routes; routenum++) {
+			const sound_route* mroute = &info->sound->route[routenum];
+			speaker_info* speaker;
+			sound_info* sound;
 
 			/* find the target */
 			speaker = find_speaker_by_tag(mroute->target);
 			sound = find_sound_by_tag(mroute->target);
 
 			/* if neither found, it's fatal */
-			if (!speaker && !sound)
-			{
+			if (!speaker && !sound) {
 				printf("Sound route \"%s\" not found!\n", mroute->target);
 				return 1;
 			}
 
 			/* if we got a speaker, bump its input count */
-			if (speaker)
-			{
+			if (speaker) {
 				if (mroute->output >= 0 && mroute->output < info->outputs)
 					speaker->inputs++;
 				else if (mroute->output == ALL_OUTPUTS)
@@ -402,41 +363,34 @@ static int route_sound(void)
 
 	/* now allocate the mixers and input data */
 	streams_set_tag(NULL);
-	for (spknum = 0; spknum < totalspeakers; spknum++)
-	{
-		speaker_info *info = &speaker[spknum];
-		if (info->inputs)
-		{
+	for (spknum = 0; spknum < totalspeakers; spknum++) {
+		speaker_info* info = &speaker[spknum];
+		if (info->inputs) {
 			info->mixer_stream = stream_create(info->inputs, 1, Machine->sample_rate, info, mixer_update);
 			info->input = auto_malloc(info->inputs * sizeof(*info->input));
 			info->inputs = 0;
-		}
-		else
+		} else
 			logerror("Warning: speaker \"%s\" has no inputs\n", info->speaker->tag);
 	}
 
 	/* iterate again over all the sound chips */
-	for (sndnum = 0; sndnum < totalsnd; sndnum++)
-	{
-		sound_info *info = &sound[sndnum];
+	for (sndnum = 0; sndnum < totalsnd; sndnum++) {
+		sound_info* info = &sound[sndnum];
 
 		/* iterate over all routes */
-		for (routenum = 0; routenum < info->sound->routes; routenum++)
-		{
-			const sound_route *mroute = &info->sound->route[routenum];
-			speaker_info *speaker;
-			sound_info *sound;
+		for (routenum = 0; routenum < info->sound->routes; routenum++) {
+			const sound_route* mroute = &info->sound->route[routenum];
+			speaker_info* speaker;
+			sound_info* sound;
 
 			/* find the target */
 			speaker = find_speaker_by_tag(mroute->target);
 			sound = find_sound_by_tag(mroute->target);
 
 			/* if it's a speaker, set the input */
-			if (speaker)
-			{
+			if (speaker) {
 				for (outputnum = 0; outputnum < info->outputs; outputnum++)
-					if (mroute->output == outputnum || mroute->output == ALL_OUTPUTS)
-					{
+					if (mroute->output == outputnum || mroute->output == ALL_OUTPUTS) {
 						char namebuf[256];
 						int index;
 
@@ -452,10 +406,8 @@ static int route_sound(void)
 						stream_set_input(speaker->mixer_stream, speaker->inputs++, info->output[outputnum].stream, info->output[outputnum].output, mroute->gain);
 					}
 			}
-
 			/* if it's a sound chip, set the input */
-			else
-			{
+			else {
 				for (outputnum = 0; outputnum < info->outputs; outputnum++)
 					if (mroute->output == outputnum || mroute->output == ALL_OUTPUTS)
 						stream_set_input(sound->output[0].stream, 0, info->output[outputnum].stream, info->output[outputnum].output, mroute->gain);
@@ -465,8 +417,6 @@ static int route_sound(void)
 
 	return 0;
 }
-
-
 
 /**
  * Reset all sound chips
@@ -481,7 +431,6 @@ static void sound_reset(void)
 			sndnum_reset(sndnum);
 }
 
-
 /**
  * Pause sound output
  */
@@ -489,7 +438,6 @@ static void sound_pause(int pause)
 {
 	osd_sound_enable(!pause);
 }
-
 
 /**
  * Enable/disable sound globally
@@ -499,14 +447,12 @@ void sound_global_enable(int enable)
 	global_sound_enabled = enable;
 }
 
-
-
 /**
  * Read and apply data from the configuration file
  */
-static void sound_load(int config_type, xml_data_node *parentnode)
+static void sound_load(int config_type, xml_data_node* parentnode)
 {
-	xml_data_node *channelnode;
+	xml_data_node* channelnode;
 	int mixernum;
 
 	/* we only care about game files */
@@ -518,11 +464,9 @@ static void sound_load(int config_type, xml_data_node *parentnode)
 		return;
 
 	/* iterate over channel nodes */
-	for (channelnode = xml_get_sibling(parentnode->child, "channel"); channelnode; channelnode = xml_get_sibling(channelnode->next, "channel"))
-	{
+	for (channelnode = xml_get_sibling(parentnode->child, "channel"); channelnode; channelnode = xml_get_sibling(channelnode->next, "channel")) {
 		mixernum = xml_get_attribute_int(channelnode, "index", -1);
-		if (mixernum >= 0 && mixernum < MAX_MIXER_CHANNELS)
-		{
+		if (mixernum >= 0 && mixernum < MAX_MIXER_CHANNELS) {
 			float defvol = xml_get_attribute_float(channelnode, "defvol", -1000.0);
 			float newvol = xml_get_attribute_float(channelnode, "newvol", -1000.0);
 			if (defvol == sound_get_default_gain(mixernum) && newvol != -1000.0)
@@ -531,11 +475,10 @@ static void sound_load(int config_type, xml_data_node *parentnode)
 	}
 }
 
-
 /**
  * Save data to the configuration file
  */
-static void sound_save(int config_type, xml_data_node *parentnode)
+static void sound_save(int config_type, xml_data_node* parentnode)
 {
 	int mixernum;
 
@@ -545,16 +488,13 @@ static void sound_save(int config_type, xml_data_node *parentnode)
 
 	/* iterate over mixer channels */
 	if (parentnode)
-		for (mixernum = 0; mixernum < MAX_MIXER_CHANNELS; mixernum++)
-		{
+		for (mixernum = 0; mixernum < MAX_MIXER_CHANNELS; mixernum++) {
 			float defvol = sound_get_default_gain(mixernum);
 			float newvol = sound_get_user_gain(mixernum);
 
-			if (defvol != newvol)
-			{
-				xml_data_node *channelnode = xml_add_child(parentnode, "channel", NULL);
-				if (channelnode)
-				{
+			if (defvol != newvol) {
+				xml_data_node* channelnode = xml_add_child(parentnode, "channel", NULL);
+				if (channelnode) {
 					xml_set_attribute_int(channelnode, "index", mixernum);
 					xml_set_attribute_float(channelnode, "defvol", defvol);
 					xml_set_attribute_float(channelnode, "newvol", newvol);
@@ -562,8 +502,6 @@ static void sound_save(int config_type, xml_data_node *parentnode)
 			}
 		}
 }
-
-
 
 /**
  * Mix everything down to its final form and send it to the OSD layer
@@ -581,23 +519,19 @@ void sound_frame_update(void)
 	memset(rightmix, 0, samples_this_frame * sizeof(*rightmix));
 
 	/* if we're not paused, keep the sounds going */
-	if (!mame_is_paused())
-	{
+	if (!mame_is_paused()) {
 		/* force all the speaker streams to generate the proper number of samples */
-		for (spknum = 0; spknum < totalspeakers; spknum++)
-		{
-			speaker_info *spk = &speaker[spknum];
-			stream_sample_t *stream_buf;
+		for (spknum = 0; spknum < totalspeakers; spknum++) {
+			speaker_info* spk = &speaker[spknum];
+			stream_sample_t* stream_buf;
 
 			/* get the output buffer */
-			if (spk->mixer_stream)
-			{
+			if (spk->mixer_stream) {
 				stream_buf = stream_consume_output(spk->mixer_stream, 0, samples_this_frame);
 
 #ifdef MAME_DEBUG
 				/* debug version: keep track of the maximum sample */
-				for (sample = 0; sample < samples_this_frame; sample++)
-				{
+				for (sample = 0; sample < samples_this_frame; sample++) {
 					if (stream_buf[sample] > spk->max_sample)
 						spk->max_sample = stream_buf[sample];
 					else if (-stream_buf[sample] > spk->max_sample)
@@ -609,12 +543,10 @@ void sound_frame_update(void)
 #endif
 
 				/* mix if sound is enabled */
-				if (global_sound_enabled && !nosound_mode)
-				{
+				if (global_sound_enabled && !nosound_mode) {
 					/* if the speaker is centered, send to both left and right */
 					if (spk->speaker->x == 0)
-						for (sample = 0; sample < samples_this_frame; sample++)
-						{
+						for (sample = 0; sample < samples_this_frame; sample++) {
 							leftmix[sample] += stream_buf[sample];
 							rightmix[sample] += stream_buf[sample];
 						}
@@ -634,8 +566,7 @@ void sound_frame_update(void)
 	}
 
 	/* now downmix the final result */
-	for (sample = 0; sample < samples_this_frame; sample++)
-	{
+	for (sample = 0; sample < samples_this_frame; sample++) {
 		INT32 samp;
 
 		/* clamp the left side */
@@ -644,7 +575,7 @@ void sound_frame_update(void)
 			samp = -32768;
 		else if (samp > 32767)
 			samp = 32767;
-		finalmix[sample*2+0] = samp;
+		finalmix[sample * 2 + 0] = samp;
 
 		/* clamp the right side */
 		samp = rightmix[sample];
@@ -652,7 +583,7 @@ void sound_frame_update(void)
 			samp = -32768;
 		else if (samp > 32767)
 			samp = 32767;
-		finalmix[sample*2+1] = samp;
+		finalmix[sample * 2 + 1] = samp;
 	}
 
 	if (wavfile && !mame_is_paused())
@@ -670,21 +601,19 @@ void sound_frame_update(void)
 	profiler_mark(PROFILER_END);
 }
 
-
 /**
  * Mix all inputs to one output
  */
-static void mixer_update(void *param, stream_sample_t **inputs, stream_sample_t **buffer, int length)
+static void mixer_update(void* param, stream_sample_t** inputs, stream_sample_t** buffer, int length)
 {
-	speaker_info *speaker = param;
+	speaker_info* speaker = param;
 	int numinputs = speaker->inputs;
 	int pos;
 
 	VPRINTF(("Mixer_update(%d)\n", length));
 
 	/* loop over samples */
-	for (pos = 0; pos < length; pos++)
-	{
+	for (pos = 0; pos < length; pos++) {
 		INT32 sample = inputs[0][pos];
 		int inp;
 
@@ -694,8 +623,6 @@ static void mixer_update(void *param, stream_sample_t **inputs, stream_sample_t 
 		buffer[0][pos] = sample;
 	}
 }
-
-
 
 /**
  * Compute the fractional part of value based on how far along we are within
@@ -717,7 +644,6 @@ int sound_scalebufferpos(int value)
 		return (result > value) ? result : value;
 }
 
-
 /**
  * Set the gain of a particular output
  */
@@ -725,33 +651,27 @@ void sndti_set_output_gain(int type, int index, int output, float gain)
 {
 	int sndnum = sndti_to_sndnum(type, index);
 
-	if (sndnum < 0)
-	{
+	if (sndnum < 0) {
 		logerror("sndti_set_output_gain called for invalid sound type %d, index %d\n", type, index);
 		return;
 	}
-	if (output >= sound[sndnum].outputs)
-	{
+	if (output >= sound[sndnum].outputs) {
 		logerror("sndti_set_output_gain called for invalid sound output %d (type %d, index %d)\n", output, type, index);
 		return;
 	}
 	stream_set_output_gain(sound[sndnum].output[output].stream, sound[sndnum].output[output].output, gain);
 }
 
-
-
 /**
  * Map an absolute index to a particular input
  */
-INLINE speaker_info *index_to_input(int index, int *input)
+INLINE speaker_info* index_to_input(int index, int* input)
 {
 	int count = 0, speakernum;
 
 	/* scan through the speakers until we find the indexed input */
-	for (speakernum = 0; speakernum < totalspeakers; speakernum++)
-	{
-		if (index < count + speaker[speakernum].inputs)
-		{
+	for (speakernum = 0; speakernum < totalspeakers; speakernum++) {
+		if (index < count + speaker[speakernum].inputs) {
 			*input = index - count;
 			return &speaker[speakernum];
 		}
@@ -761,7 +681,6 @@ INLINE speaker_info *index_to_input(int index, int *input)
 	/* index out of range */
 	return NULL;
 }
-
 
 /**
  * Return the number of user-controllable gain parameters
@@ -776,22 +695,19 @@ int sound_get_user_gain_count(void)
 	return count;
 }
 
-
 /**
  * Set the nth user gain value
  */
 void sound_set_user_gain(int index, float gain)
 {
 	int inputnum;
-	speaker_info *spk = index_to_input(index, &inputnum);
+	speaker_info* spk = index_to_input(index, &inputnum);
 
-	if (spk != NULL)
-	{
+	if (spk != NULL) {
 		spk->input[inputnum].gain = gain;
 		stream_set_input_gain(spk->mixer_stream, inputnum, gain);
 	}
 }
-
 
 /**
  * Get the nth user gain value
@@ -799,11 +715,9 @@ void sound_set_user_gain(int index, float gain)
 float sound_get_user_gain(int index)
 {
 	int inputnum;
-	speaker_info *spk = index_to_input(index, &inputnum);
+	speaker_info* spk = index_to_input(index, &inputnum);
 	return (spk != NULL) ? spk->input[inputnum].gain : 0;
 }
-
-
 
 /**
  * Get the nth user default gain value
@@ -811,18 +725,17 @@ float sound_get_user_gain(int index)
 float sound_get_default_gain(int index)
 {
 	int inputnum;
-	speaker_info *spk = index_to_input(index, &inputnum);
+	speaker_info* spk = index_to_input(index, &inputnum);
 	return (spk != NULL) ? spk->input[inputnum].default_gain : 0;
 }
-
-
 
 /**
  * Get the nth user gain name
  */
-const char *sound_get_user_gain_name(int index)
+const char* sound_get_user_gain_name(int index)
 {
 	int inputnum;
-	speaker_info *spk = index_to_input(index, &inputnum);
+	speaker_info* spk = index_to_input(index, &inputnum);
 	return (spk != NULL) ? spk->input[inputnum].name : NULL;
 }
+

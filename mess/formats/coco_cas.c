@@ -34,29 +34,25 @@
 #include "timer.h"
 #include "mamecore.h"
 
-#define COCO_WAVESAMPLES_HEADER		TIME_IN_SEC(1.0)
-#define COCO_WAVESAMPLES_TRAILER	TIME_IN_SEC(1.0)
-#define COCO_LONGSILENCE			TIME_IN_SEC(5.0)
+#define COCO_WAVESAMPLES_HEADER  TIME_IN_SEC(1.0)
+#define COCO_WAVESAMPLES_TRAILER TIME_IN_SEC(1.0)
+#define COCO_LONGSILENCE         TIME_IN_SEC(5.0)
 
 static int synccount;
 
 const struct CassetteModulation coco_cas_modulation =
 {
 	CASSETTE_MODULATION_SINEWAVE,
-	600.0,	1200.0,	1500.0,
-	1500.0,	2400.0,	3000.0
+	600.0, 1200.0, 1500.0,
+	1500.0, 2400.0, 3000.0
 };
 
-
-
-static casserr_t coco_cas_identify(cassette_image *cassette, struct CassetteOptions *opts)
+static casserr_t coco_cas_identify(cassette_image* cassette, struct CassetteOptions* opts)
 {
 	return cassette_modulation_identify(cassette, &coco_cas_modulation, opts);
 }
 
-
-
-static int get_cas_block(cassette_image *cassette, UINT64 *offset, UINT8 *block, int *block_len)
+static int get_cas_block(cassette_image* cassette, UINT64* offset, UINT8* block, int* block_len)
 {
 	UINT8 block_length = 0;
 	UINT8 block_checksum = 0;
@@ -72,63 +68,49 @@ static int get_cas_block(cassette_image *cassette, UINT64 *offset, UINT8 *block,
 	image_size = cassette_image_size(cassette);
 	current_offset = *offset;
 
-	while(current_offset < image_size)
-	{
+	while (current_offset < image_size) {
 		cassette_image_read(cassette, &p.b.h, current_offset, 1);
 		current_offset++;
 
-		for (i = 0; i < 8; i++)
-		{
+		for (i = 0; i < 8; i++) {
 			p.w.l >>= 1;
-			
-			if (state == 0)
-			{
+
+			if (state == 0) {
 				/* searching for a block */
-				if (p.b.l == 0x3C)
-				{
+				if (p.b.l == 0x3C) {
 					/* found one! */
 					phase = i;
 					state++;
-				}
-				else if (p.b.l == 0x55)
-				{
+				} else if (p.b.l == 0x55) {
 					synccount++;
 				}
-			}
-			else if (i == phase)
-			{
+			} else if (i == phase) {
 				*(block++) = p.b.l;
-				switch(state) {
-				case 1:
+				switch (state) {
+				case 1 :
 					/* found file type */
 					block_checksum = p.b.l;
 					state++;
 					break;
-				case 2:
+				case 2 :
 					/* found file size */
 					block_length = p.b.l;
-					*block_len = ((int) block_length) + 3;
+					*block_len = ((int)block_length) + 3;
 					block_checksum += p.b.l;
 					state++;
 					break;
 
-				case 3:
+				case 3 :
 					/* data byte */
-					if (block_length)
-					{
+					if (block_length) {
 						block_length--;
 						block_checksum += p.b.l;
-					}
-					else
-					{
+					} else {
 						/* end of block */
-						if (p.b.l != block_checksum)
-						{
+						if (p.b.l != block_checksum) {
 							/* checksum failure */
 							return FALSE;
-						}
-						else
-						{
+						} else {
 							/* checksum success */
 							*offset = current_offset;
 							return TRUE;
@@ -143,20 +125,17 @@ static int get_cas_block(cassette_image *cassette, UINT64 *offset, UINT8 *block,
 	return FALSE;
 }
 
-
-
-static casserr_t coco_cas_load(cassette_image *cassette)
+static casserr_t coco_cas_load(cassette_image* cassette)
 {
 	casserr_t err;
 	UINT64 offset;
 	UINT64 image_size;
-	UINT8 block[258];	/* 255 bytes per block + 3 (type, length, checksum) */
+	UINT8 block[258]; /* 255 bytes per block + 3 (type, length, checksum) */
 	int block_length = 0;
 	UINT8 last_blocktype;
 	double time_index = 0.0;
 	double time_displacement;
 	static const UINT8 magic_bytes[2] = { 0x55, 0x3C };
-
 
 	err = cassette_put_sample(cassette, 0, time_index, COCO_WAVESAMPLES_HEADER, 0);
 	if (err)
@@ -168,13 +147,11 @@ static casserr_t coco_cas_load(cassette_image *cassette)
 	image_size = cassette_image_size(cassette);
 
 	/* try to find a block that we can untangle */
-	while(get_cas_block(cassette, &offset, block, &block_length))
-	{
+	while (get_cas_block(cassette, &offset, block, &block_length)) {
 		/* Forcing a silence before a filename block, improves the ability to load some */
 		/* copy protected Dragon games, e.g. Rommel's Revenge */
 		/* was the last block a filename block? */
-		if ((last_blocktype == 0) || (last_blocktype == 0xFF) || (block[0] == 0))
-		{
+		if ((last_blocktype == 0) || (last_blocktype == 0xFF) || (block[0] == 0)) {
 			/* silence */
 			err = cassette_put_sample(cassette, 0, time_index, COCO_WAVESAMPLES_HEADER, 0);
 			if (err)
@@ -186,9 +163,8 @@ static casserr_t coco_cas_load(cassette_image *cassette)
 			if (err)
 				return err;
 			time_index += time_displacement;
-		}
-		else if (synccount != 0)		/* If we have multiple sync bytes in cas file, make sure they */
-		{				/* are passed through */
+		} else if (synccount != 0) { /* If we have multiple sync bytes in cas file, make sure they */
+			/* are passed through */
 			/* sync data */
 			err = cassette_put_modulated_filler(cassette, 0, time_index, 0x55, synccount, &coco_cas_modulation, &time_displacement);
 			if (err)
@@ -226,8 +202,6 @@ static casserr_t coco_cas_load(cassette_image *cassette)
 	return CASSETTE_ERROR_SUCCESS;
 }
 
-
-
 struct CassetteFormat coco_cas_format =
 {
 	"cas\0",
@@ -236,8 +210,7 @@ struct CassetteFormat coco_cas_format =
 	NULL
 };
 
-
-
 CASSETTE_FORMATLIST_START(coco_cassette_formats)
-	CASSETTE_FORMAT(coco_cas_format)
+CASSETTE_FORMAT(coco_cas_format)
 CASSETTE_FORMATLIST_END
+

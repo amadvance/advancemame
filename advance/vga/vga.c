@@ -11,7 +11,7 @@
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details. 
+ * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
@@ -23,45 +23,45 @@
 
 #include "card.h"
 
-extern void far * int_10_old;
+extern void far* int_10_old;
 
 /***************************************************************************/
 /* vga */
 
 /* OEM information */
-#define OEM_VENDOR_STR "Andrea Mazzoleni"
+#define OEM_VENDOR_STR  "Andrea Mazzoleni"
 #define OEM_PRODUCT_STR "AdvanceVGA"
 #define OEM_VERSION_NUM 0x000B
 #define OEM_VERSION_STR "0.11 " __DATE__
-#define OEM_STR OEM_VENDOR_STR " " OEM_PRODUCT_STR " " OEM_VERSION_STR
+#define OEM_STR         OEM_VENDOR_STR " " OEM_PRODUCT_STR " " OEM_VERSION_STR
 
 /* Free mode numbers */
 #define VGA_CUSTOM_MODE 0x20
 
 /* VGA frequencies */
-#define VGA_DOTCLOCK_LOW 25175000
+#define VGA_DOTCLOCK_LOW  25175000
 #define VGA_DOTCLOCK_HIGH 28322000
 
 unsigned long VGA_TEXT_PIXELCLOCK[] = {
 	VGA_DOTCLOCK_HIGH,
 	VGA_DOTCLOCK_LOW,
-	VGA_DOTCLOCK_HIGH/2,
-	VGA_DOTCLOCK_LOW/2,
+	VGA_DOTCLOCK_HIGH / 2,
+	VGA_DOTCLOCK_LOW / 2,
 	0
 };
 
 unsigned long VGA_GRAPH_PIXELCLOCK[] = {
-	VGA_DOTCLOCK_HIGH/2,
-	VGA_DOTCLOCK_LOW/2,
-	VGA_DOTCLOCK_HIGH/4,
-	VGA_DOTCLOCK_LOW/4,
+	VGA_DOTCLOCK_HIGH / 2,
+	VGA_DOTCLOCK_LOW / 2,
+	VGA_DOTCLOCK_HIGH / 4,
+	VGA_DOTCLOCK_LOW / 4,
 	0
 };
 
 /* VGA dotclock pivots */
-#define VGA_DOTCLOCK_PIVOT_0 (VGA_DOTCLOCK_LOW/4 + VGA_DOTCLOCK_HIGH/4)
-#define VGA_DOTCLOCK_PIVOT_1 (VGA_DOTCLOCK_LOW/2 + VGA_DOTCLOCK_HIGH/4)
-#define VGA_DOTCLOCK_PIVOT_2 (VGA_DOTCLOCK_LOW/2 + VGA_DOTCLOCK_HIGH/2)
+#define VGA_DOTCLOCK_PIVOT_0 (VGA_DOTCLOCK_LOW / 4 + VGA_DOTCLOCK_HIGH / 4)
+#define VGA_DOTCLOCK_PIVOT_1 (VGA_DOTCLOCK_LOW / 2 + VGA_DOTCLOCK_HIGH / 4)
+#define VGA_DOTCLOCK_PIVOT_2 (VGA_DOTCLOCK_LOW / 2 + VGA_DOTCLOCK_HIGH / 2)
 
 void vga_mode_set(const card_crtc* param)
 {
@@ -163,8 +163,8 @@ void vga_mode_set(const card_crtc* param)
 		/* enable and adjust the cursor */
 		uint16 start = font_rows - 2;
 		uint16 end = font_rows - 1;
-		card_crtc_set(0xA, start );
-		card_crtc_set(0xB, end );
+		card_crtc_set(0xA, start);
+		card_crtc_set(0xB, end);
 
 		/* DOS cursor shape */
 		*(uint16 far*)MK_FP(0x40, 0x60) = start + (end << 8);
@@ -215,7 +215,7 @@ int is_clock(unsigned long* map, unsigned long clock)
 
 int is_graph_mode(unsigned x, unsigned y, unsigned long clock)
 {
-	if ((unsigned long)x * y > 256*1024UL)
+	if ((unsigned long)x * y > 256 * 1024UL)
 		return 0;
 	if (!is_clock(VGA_GRAPH_PIXELCLOCK, clock))
 		return 0;
@@ -228,12 +228,12 @@ int is_text_mode(unsigned x, unsigned y, unsigned long clock)
 	(void)x;
 
 	switch (y) {
-		case 8*25 :
-		case 14*25 :
-		case 16*25 :
-			break;
-		default:
-			return 0;
+	case 8 * 25 :
+	case 14 * 25 :
+	case 16 * 25 :
+		break;
+	default :
+		return 0;
 	}
 	if (!is_clock(VGA_TEXT_PIXELCLOCK, clock))
 		return 0;
@@ -247,11 +247,11 @@ int is_mode_3(unsigned x, unsigned y, unsigned long clock)
 		return 0;
 
 	switch (x) {
-		case 80*8 :
-		case 80*9 :
-			return 1;
-		default:
-			return 0;
+	case 80 * 8 :
+	case 80 * 9 :
+		return 1;
+	default :
+		return 0;
 	}
 }
 
@@ -261,15 +261,15 @@ int is_mode_1(unsigned x, unsigned y, unsigned long clock)
 		return 0;
 
 	switch (x) {
-		case 40*8 :
-		case 40*9 :
-			return 1;
-		default:
-			return 0;
+	case 40 * 8 :
+	case 40 * 9 :
+		return 1;
+	default :
+		return 0;
 	}
 }
 
-#define VGA_DOTCLOCK_LOW 25175000
+#define VGA_DOTCLOCK_LOW  25175000
 #define VGA_DOTCLOCK_HIGH 28322000
 
 int is_mode_13(unsigned x, unsigned y, unsigned long clock)
@@ -301,7 +301,7 @@ int modeline_load(char far* buffer, mode_info* mode_ptr)
 	s = strtok(buffer, cfg_separator);
 	if (!s) return -1;
 
-	if (strcmp(s, "device_video_modeline")!=0)
+	if (strcmp(s, "device_video_modeline") != 0)
 		return -1;
 
 	/* skip the name */
@@ -310,7 +310,7 @@ int modeline_load(char far* buffer, mode_info* mode_ptr)
 
 	s = strtok(0, cfg_separator);
 	if (!s) return -1;
-	if (!(s[0]>='0' && s[0]<='9'))
+	if (!(s[0] >= '0' && s[0] <= '9'))
 		return -1;
 	mode_ptr->param.dotclockHz = strtold(s, 1000000L);
 	if (!mode_ptr->param.dotclockHz)
@@ -348,16 +348,16 @@ int modeline_load(char far* buffer, mode_info* mode_ptr)
 	if (!s) return -1;
 	mode_ptr->param.VTotal = strtol(s, 10);
 
-	while ((s = strtok(0, cfg_separator))!=0) {
-		if (s[0]=='#')
+	while ((s = strtok(0, cfg_separator)) != 0) {
+		if (s[0] == '#')
 			break;
-		else if (strcmp(s, "doublescan")==0)
+		else if (strcmp(s, "doublescan") == 0)
 			mode_ptr->param.doublescan = 1;
-		else if (strcmp(s, "interlaced")==0 || strcmp(s, "interlace")==0)
+		else if (strcmp(s, "interlaced") == 0 || strcmp(s, "interlace") == 0)
 			mode_ptr->param.interlace = 1;
-		else if (strcmp(s, "-hsync")==0)
+		else if (strcmp(s, "-hsync") == 0)
 			mode_ptr->param.hpolarity = 1;
-		else if (strcmp(s, "-vsync")==0)
+		else if (strcmp(s, "-vsync") == 0)
 			mode_ptr->param.vpolarity = 1;
 	}
 
@@ -420,7 +420,7 @@ int mode_load(const char far* file)
 	while (gets(handle, buffer, sizeof(buffer))) {
 		memset(&info, 0, sizeof(mode_info));
 
-		if (modeline_load(buffer, &info)==0) {
+		if (modeline_load(buffer, &info) == 0) {
 
 			if (is_graph_mode(info.width, info.height, info.param.dotclockHz) && mode_max + 3 < MODE_MAX) {
 				info.effective_mode = 0x13;
@@ -479,7 +479,7 @@ void mode_print(void)
 	unsigned i;
 
 	cputs("\r\nAvailable modes:\r\n");
-	for(i=0;i<mode_max;++i) {
+	for (i = 0; i < mode_max; ++i) {
 		unsigned v;
 		cputs("        ");
 		cputu(mode_map[i].reported_mode, 4, ' ', 16);
@@ -534,14 +534,14 @@ void vga_done(void)
 unsigned vga_service_call_00;
 unsigned vga_service_call_auto;
 
-void vga_service_00(regs_32 far * regs)
+void vga_service_00(regs_32 far* regs)
 {
 	unsigned req_mode;
 	mode_info* mode_ptr;
 
 	req_mode = regs->h.al;
 
-	for(mode_ptr = mode_map;mode_ptr!=mode_map + mode_max;++mode_ptr)
+	for (mode_ptr = mode_map; mode_ptr != mode_map + mode_max; ++mode_ptr)
 		if (mode_ptr->reported_mode == req_mode)
 			break;
 	if (mode_ptr == mode_map + mode_max) {
@@ -561,11 +561,11 @@ void vga_service_00(regs_32 far * regs)
 	++vga_service_call_00;
 }
 /*
---------V-M00400049--------------------------
-MEM 0040h:0049h - VIDEO - CURRENT VIDEO MODE
-Size:	BYTE
-SeeAlso: MEM 0040h:004Ah, INT 10/AH=00h
-*/
+   --------V-M00400049--------------------------
+   MEM 0040h:0049h - VIDEO - CURRENT VIDEO MODE
+   Size:	BYTE
+   SeeAlso: MEM 0040h:004Ah, INT 10/AH=00h
+ */
 void vga_update_mode(void)
 {
 	mode_info* mode_ptr;
@@ -595,11 +595,11 @@ void vga_update_mode(void)
 		/* adjust for char y */
 		vde /= (d0 & 0x1F) + 1;
 
-		for(mode_ptr = mode_map;mode_ptr!=mode_map + mode_max;++mode_ptr)
+		for (mode_ptr = mode_map; mode_ptr != mode_map + mode_max; ++mode_ptr)
 			if (mode_ptr->effective_mode == req_mode && mode_ptr->width == hde && mode_ptr->height == vde)
 				break;
 	} else {
-		for(mode_ptr = mode_map;mode_ptr!=mode_map + mode_max;++mode_ptr)
+		for (mode_ptr = mode_map; mode_ptr != mode_map + mode_max; ++mode_ptr)
 			if (mode_ptr->effective_mode == req_mode)
 				break;
 	}
@@ -631,7 +631,7 @@ extern int vga_disable;
 /* Ensure no double call */
 static vga_trap_in = 0;
 
-void int_10_trap(regs_32 far * int_10_regs)
+void int_10_trap(regs_32 far* int_10_regs)
 {
 	++vga_trap_in;
 	if (vga_trap_in == 1 && int_10_regs->h.ah == 0x00) {
@@ -664,7 +664,7 @@ void int_8_hook(void)
 uint16 TSR_RUTACK1 = 0xAD17;
 uint16 TSR_RUTACK2 = 0x175A;
 
-int far _cdecl tsr_remote(void far * arg)
+int far _cdecl tsr_remote(void far* arg)
 {
 	if (arg) {
 		vga_disable = 0;
@@ -767,23 +767,23 @@ uint16 _pascal tsr(int (*remote)(void far* arg), char far* args)
 			cputs("You can enable/disable video output if " OEM_PRODUCT_STR " isn't loaded\r\n");
 			return TSR_FAILURE;
 		}
-		remote( arg_enable ? MK_FP(0, 1) : 0);
+		remote(arg_enable ? MK_FP(0, 1) : 0);
 		return TSR_SUCCESS;
 	}
 
 	cputs(OEM_PRODUCT_STR " by " OEM_VENDOR_STR " v" OEM_VERSION_STR "\r\n");
 	cputs(
-"Usage:\n\r"
-"    vga [/l] [/u] [/a] [/e] [/d] [/c CONFIG]\n\r"
-"Commands:\n\r"
-"    /l         Load the TSR\n\r"
-"    /u         Unload the TSR\n\r"
-"    /a         Adjust the current video mode\n\r"
-"    /e         Enable text video output\n\r"
-"    /d         Disable text video output\n\r"
-"Options:\n\r"
-"    /c CONFIG  Use this config file instead of vga.rc\n\r"
-);
+		"Usage:\n\r"
+		"    vga [/l] [/u] [/a] [/e] [/d] [/c CONFIG]\n\r"
+		"Commands:\n\r"
+		"    /l         Load the TSR\n\r"
+		"    /u         Unload the TSR\n\r"
+		"    /a         Adjust the current video mode\n\r"
+		"    /e         Enable text video output\n\r"
+		"    /d         Disable text video output\n\r"
+		"Options:\n\r"
+		"    /c CONFIG  Use this config file instead of vga.rc\n\r"
+	);
 
 	return TSR_SUCCESS;
 }
@@ -822,3 +822,4 @@ void _pascal tsr_done_1(void)
 		cputs(" Mode Adjust\r\n");
 	}
 }
+

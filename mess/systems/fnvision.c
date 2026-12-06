@@ -99,10 +99,10 @@
 #include "sound/sn76496.h"
 #include "devices/cartslot.h"
 
-static ADDRESS_MAP_START( fnvision_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(fnvision_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x03ff) AM_RAM AM_MIRROR(0x0c00)
-	AM_RANGE(0x1002, 0x1002) AM_WRITE(SN76496_0_w)		/* HACK */
-	AM_RANGE(0x1003, 0x1003) AM_READ(input_port_0_r)	/* HACK */
+	AM_RANGE(0x1002, 0x1002) AM_WRITE(SN76496_0_w)   /* HACK */
+	AM_RANGE(0x1003, 0x1003) AM_READ(input_port_0_r) /* HACK */
 	AM_RANGE(0x2000, 0x2000) AM_READ(TMS9928A_vram_r)
 	AM_RANGE(0x2001, 0x2001) AM_READ(TMS9928A_register_r)
 	AM_RANGE(0x3000, 0x3000) AM_WRITE(TMS9928A_vram_w)
@@ -112,9 +112,9 @@ static ADDRESS_MAP_START( fnvision_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xc000, 0xc7ff) AM_ROM AM_MIRROR(0x3800)
 ADDRESS_MAP_END
 
-INPUT_PORTS_START( fnvision )
-    PORT_START
-	PORT_BIT( 0xff, IP_ACTIVE_LOW, IPT_UNUSED )
+INPUT_PORTS_START(fnvision)
+	PORT_START
+	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
 
 /*
  * PORT_BIT( 0x0, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("1") PORT_CODE(KEYCODE_1) PORT_CHAR('1')
@@ -194,20 +194,17 @@ INPUT_PORTS_START( fnvision )
  */
 INPUT_PORTS_END
 
-
-
-static INTERRUPT_GEN( fnvision_int )
+static INTERRUPT_GEN(fnvision_int)
 {
-    TMS9928A_interrupt();
+	TMS9928A_interrupt();
 }
 
 static void fnvision_vdp_interrupt(int state)
 {
 	static int last_state;
 
-    /* only if it goes up */
-	if (state && !last_state)
-	{
+	/* only if it goes up */
+	if (state && !last_state) {
 		cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 	}
 	last_state = state;
@@ -222,27 +219,26 @@ static const TMS9928a_interface tms9928a_interface =
 
 static int pa;
 
-static READ8_HANDLER( pia0_portb_r )
+static READ8_HANDLER(pia0_portb_r)
 {
-	switch (pa)
-	{
-	case 0:
+	switch (pa) {
+	case 0 :
 		return readinputport(0);
-	case 1:
+	case 1 :
 		return readinputport(1);
-	case 2:
+	case 2 :
 		return readinputport(2);
-	case 3:
+	case 3 :
 		return readinputport(3);
 	}
 
 	return 0xff;
 }
 
-static WRITE8_HANDLER( pia0_porta_w )
+static WRITE8_HANDLER(pia0_porta_w)
 {
 	pa = ~data;
-	logerror("%u",data);
+	logerror("%u", data);
 }
 
 static const pia6821_interface pia0_intf =
@@ -252,43 +248,43 @@ static const pia6821_interface pia0_intf =
 	/*irqs   : A/B             */ 0, 0,
 };
 
-static MACHINE_START( fnvision )
+static MACHINE_START(fnvision)
 {
 	pia_config(0, PIA_STANDARD_ORDERING, &pia0_intf);
 	return 0;
 }
 
-static MACHINE_RESET( fnvision )
+static MACHINE_RESET(fnvision)
 {
 	pia_reset();
 }
 
-static MACHINE_DRIVER_START( fnvision )
+static MACHINE_DRIVER_START(fnvision)
 	/* basic machine hardware */
-	MDRV_CPU_ADD(M6502, 2000000)	/* ??? */
+	MDRV_CPU_ADD(M6502, 2000000) /* ??? */
 	MDRV_CPU_PROGRAM_MAP(fnvision_map, 0)
 	MDRV_CPU_VBLANK_INT(fnvision_int, 1)
 	MDRV_FRAMES_PER_SECOND(50)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
-	MDRV_MACHINE_START( fnvision )
-	MDRV_MACHINE_RESET( fnvision )
+	MDRV_MACHINE_START(fnvision)
+	MDRV_MACHINE_RESET(fnvision)
 
-    /* video hardware */
+	/* video hardware */
 	MDRV_TMS9928A(&tms9928a_interface)
 
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
-	MDRV_SOUND_ADD(SN76496, 2000000)	/* 2 MHz */
+	MDRV_SOUND_ADD(SN76496, 2000000) /* 2 MHz */
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.00)
 MACHINE_DRIVER_END
 
-ROM_START( fnvision )
-    ROM_REGION( 0x10000, REGION_CPU1, 0 )
-    ROM_LOAD( "funboot.rom", 0xc000, 0x0800, CRC(05602697) SHA1(c280b20c8074ba9abb4be4338b538361dfae517f) )
+ROM_START(fnvision)
+	ROM_REGION(0x10000, REGION_CPU1, 0)
+	ROM_LOAD("funboot.rom", 0xc000, 0x0800, CRC(056026 97) SHA1(c280b20c8074ba9abb4be4338b538361dfae517f))
 ROM_END
 
-int device_load_fnvision_cart(mess_image *image, mame_file *file)
+int device_load_fnvision_cart(mess_image* image, mame_file* file)
 {
 	/*
 	 * Cartridge Image format
@@ -305,30 +301,27 @@ int device_load_fnvision_cart(mess_image *image, mame_file *file)
 	 * replicated 8 times to appear at 4800, 5000, 5800, 6000, 6800, 7000 and 7800.
 	 */
 
-	if (file)
-	{
+	if (file) {
 		int size = mame_fread(file, memory_region(REGION_CPU1) + 0x8000, 0x4000);
 
-		switch (size)
-		{
-		case 0x1000:
+		switch (size) {
+		case 0x1000 :
 			memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8000, 0x8fff, 0, 0x3000, MRA8_ROM);
 			break;
-		case 0x2000:
+		case 0x2000 :
 			memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8000, 0x9fff, 0, 0x2000, MRA8_ROM);
 			break;
-		case 0x4000:
+		case 0x4000 :
 			size = mame_fread(file, memory_region(REGION_CPU1) + 0x4000, 0x4000);
 
-			switch (size)
-			{
-			case 0x0800:
+			switch (size) {
+			case 0x0800 :
 				memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4000, 0x47ff, 0, 0x3800, MRA8_ROM);
 				break;
-			case 0x1000:
+			case 0x1000 :
 				memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4000, 0x4fff, 0, 0x3000, MRA8_ROM);
 				break;
-			case 0x2000:
+			case 0x2000 :
 				memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4000, 0x5fff, 0, 0x2000, MRA8_ROM);
 				break;
 			}
@@ -339,28 +332,28 @@ int device_load_fnvision_cart(mess_image *image, mame_file *file)
 	return 0;
 }
 
-static void fnvision_cartslot_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+static void fnvision_cartslot_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
 	/* cartslot */
-	switch(state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case DEVINFO_INT_COUNT:							info->i = 1; break;
-		case DEVINFO_INT_MUST_BE_LOADED:				info->i = 1; break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case DEVINFO_INT_COUNT :                                                 info->i = 1; break;
+	case DEVINFO_INT_MUST_BE_LOADED :                                info->i = 1; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case DEVINFO_PTR_LOAD:							info->load = device_load_fnvision_cart; break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case DEVINFO_PTR_LOAD :                                                  info->load = device_load_fnvision_cart; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "rom"); break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case DEVINFO_STR_FILE_EXTENSIONS :                               strcpy(info->s = device_temp_str(), "rom"); break;
 
-		default:										cartslot_device_getinfo(devclass, state, info); break;
+	default :                                                                                cartslot_device_getinfo(devclass, state, info); break;
 	}
 }
 
-SYSTEM_CONFIG_START( fnvision )
-	CONFIG_DEVICE(fnvision_cartslot_getinfo)
+SYSTEM_CONFIG_START(fnvision)
+CONFIG_DEVICE(fnvision_cartslot_getinfo)
 SYSTEM_CONFIG_END
 
 /* YEAR	NAME	  PARENT COMPAT MACHINE INPUT INIT COMPANY FULLNAME */
-CONS( 1981, fnvision, 0, 0, fnvision, fnvision, 0, fnvision, "Video Technology", "FunVision", GAME_NOT_WORKING )
+CONS(1981, fnvision, 0, 0, fnvision, fnvision, 0, fnvision, "Video Technology", "FunVision", GAME_NOT_WORKING)
+

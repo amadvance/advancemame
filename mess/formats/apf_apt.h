@@ -7,5 +7,5 @@
 
 CASSETTE_FORMATLIST_EXTERN(apf_cassette_formats);
 
-
 #endif /* APFCAS_H */
+

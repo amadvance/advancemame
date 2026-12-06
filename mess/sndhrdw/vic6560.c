@@ -41,149 +41,132 @@
 
 #define NOISE_BUFFER_SIZE_SEC 5
 
-#define TONE1_ON (vic6560[0xa]&0x80)
-#define TONE2_ON (vic6560[0xb]&0x80)
-#define TONE3_ON (vic6560[0xc]&0x80)
-#define NOISE_ON (vic6560[0xd]&0x80)
-#define VOLUME (vic6560[0xe]&0x0f)
+#define TONE1_ON (vic6560[0xa] & 0x80)
+#define TONE2_ON (vic6560[0xb] & 0x80)
+#define TONE3_ON (vic6560[0xc] & 0x80)
+#define NOISE_ON (vic6560[0xd] & 0x80)
+#define VOLUME   (vic6560[0xe] & 0x0f)
 
-#define TONE_FREQUENCY_MIN  (VIC656X_CLOCK/256/128)
-#define TONE1_VALUE (8*(128-((vic6560[0xa]+1)&0x7f)))
-#define TONE1_FREQUENCY (VIC656X_CLOCK/32/TONE1_VALUE)
-#define TONE2_VALUE (4*(128-((vic6560[0xb]+1)&0x7f)))
-#define TONE2_FREQUENCY (VIC656X_CLOCK/32/TONE2_VALUE)
-#define TONE3_VALUE (2*(128-((vic6560[0xc]+1)&0x7f)))
-#define TONE3_FREQUENCY (VIC656X_CLOCK/32/TONE3_VALUE)
-#define NOISE_VALUE (32*(128-((vic6560[0xd]+1)&0x7f)))
-#define NOISE_FREQUENCY (VIC656X_CLOCK/NOISE_VALUE)
-#define NOISE_FREQUENCY_MAX (VIC656X_CLOCK/32/1)
+#define TONE_FREQUENCY_MIN  (VIC656X_CLOCK / 256 / 128)
+#define TONE1_VALUE         (8 * (128 - ((vic6560[0xa] + 1) & 0x7f)))
+#define TONE1_FREQUENCY     (VIC656X_CLOCK / 32 / TONE1_VALUE)
+#define TONE2_VALUE         (4 * (128 - ((vic6560[0xb] + 1) & 0x7f)))
+#define TONE2_FREQUENCY     (VIC656X_CLOCK / 32 / TONE2_VALUE)
+#define TONE3_VALUE         (2 * (128 - ((vic6560[0xc] + 1) & 0x7f)))
+#define TONE3_FREQUENCY     (VIC656X_CLOCK / 32 / TONE3_VALUE)
+#define NOISE_VALUE         (32 * (128 - ((vic6560[0xd] + 1) & 0x7f)))
+#define NOISE_FREQUENCY     (VIC656X_CLOCK / NOISE_VALUE)
+#define NOISE_FREQUENCY_MAX (VIC656X_CLOCK / 32 / 1)
 
 static int tone1pos = 0, tone2pos = 0, tone3pos = 0,
 	tonesize, tone1samples = 1, tone2samples = 1, tone3samples = 1,
-	noisesize,		  /* number of samples */
-	noisepos = 0,         /* pos of tone */
-	noisesamples = 1;	  /* count of samples to give out per tone */
+	noisesize,        /* number of samples */
+	noisepos = 0,     /* pos of tone */
+	noisesamples = 1; /* count of samples to give out per tone */
 
-static sound_stream *channel;
-static INT16 *tone;
+static sound_stream* channel;
+static INT16* tone;
 
-static INT8 *noise;
+static INT8* noise;
 
-void vic6560_soundport_w (int offset, int data)
+void vic6560_soundport_w(int offset, int data)
 {
-    int old = vic6560[offset];
+	int old = vic6560[offset];
 	stream_update(channel, 0);
 
-	switch (offset)
-	{
-	case 0xa:
+	switch (offset) {
+	case 0xa :
 		vic6560[offset] = data;
-		if (!(old & 0x80) && TONE1_ON)
-		{
+		if (!(old & 0x80) && TONE1_ON) {
 			tone1pos = 0;
 			tone1samples = options.samplerate / TONE1_FREQUENCY;
 			if (tone1samples == 0)
 				tone1samples = 1;
 		}
-		DBG_LOG (1, "vic6560", (errorlog, "tone1 %.2x %d\n", data, TONE1_FREQUENCY));
+		DBG_LOG(1, "vic6560", (errorlog, "tone1 %.2x %d\n", data, TONE1_FREQUENCY));
 		break;
-	case 0xb:
+	case 0xb :
 		vic6560[offset] = data;
-		if (!(old & 0x80) && TONE2_ON)
-		{
+		if (!(old & 0x80) && TONE2_ON) {
 			tone2pos = 0;
 			tone2samples = options.samplerate / TONE2_FREQUENCY;
 			if (tone2samples == 0)
 				tone2samples = 1;
 		}
-		DBG_LOG (1, "vic6560", (errorlog, "tone2 %.2x %d\n", data, TONE2_FREQUENCY));
+		DBG_LOG(1, "vic6560", (errorlog, "tone2 %.2x %d\n", data, TONE2_FREQUENCY));
 		break;
-	case 0xc:
+	case 0xc :
 		vic6560[offset] = data;
-		if (!(old & 0x80) && TONE3_ON)
-		{
+		if (!(old & 0x80) && TONE3_ON) {
 			tone3pos = 0;
 			tone3samples = options.samplerate / TONE3_FREQUENCY;
 			if (tone2samples == 0)
 				tone2samples = 1;
 		}
-		DBG_LOG (1, "vic6560", (errorlog, "tone3 %.2x %d\n", data, TONE3_FREQUENCY));
+		DBG_LOG(1, "vic6560", (errorlog, "tone3 %.2x %d\n", data, TONE3_FREQUENCY));
 		break;
-	case 0xd:
+	case 0xd :
 		vic6560[offset] = data;
-		if (NOISE_ON)
-		{
-			noisesamples = (int) ((double) NOISE_FREQUENCY_MAX * options.samplerate
-								  * NOISE_BUFFER_SIZE_SEC / NOISE_FREQUENCY);
-			DBG_LOG (1, "vic6560", (errorlog, "noise %.2x %d sample:%d\n",
-									data, NOISE_FREQUENCY, noisesamples));
-			if ((double) noisepos / noisesamples >= 1.0)
-			{
+		if (NOISE_ON) {
+			noisesamples = (int)((double)NOISE_FREQUENCY_MAX * options.samplerate
+				* NOISE_BUFFER_SIZE_SEC / NOISE_FREQUENCY);
+			DBG_LOG(1, "vic6560", (errorlog, "noise %.2x %d sample:%d\n",
+				data, NOISE_FREQUENCY, noisesamples));
+			if ((double)noisepos / noisesamples >= 1.0) {
 				noisepos = 0;
 			}
-		}
-		else
-		{
+		} else {
 			noisepos = 0;
 		}
 		break;
-	case 0xe:
+	case 0xe :
 		vic6560[offset] = (old & ~0xf) | (data & 0xf);
-		DBG_LOG (3, "vic6560", (errorlog, "volume %d\n", data & 0xf));
+		DBG_LOG(3, "vic6560", (errorlog, "volume %d\n", data & 0xf));
 		break;
 	}
 }
 
-static void vic6560_update (void *param,stream_sample_t **inputs, stream_sample_t **_buffer,int length)
+static void vic6560_update(void* param, stream_sample_t** inputs, stream_sample_t** _buffer, int length)
 {
 	int i, v;
-	stream_sample_t *buffer = _buffer[0];
+	stream_sample_t* buffer = _buffer[0];
 
-	for (i = 0; i < length; i++)
-	{
+	for (i = 0; i < length; i++) {
 		v = 0;
-		if (TONE1_ON /*||(tone1pos!=0) */ )
-		{
+		if (TONE1_ON /*||(tone1pos!=0) */) {
 			v += tone[tone1pos * tonesize / tone1samples];
 			tone1pos++;
-			if (tone1pos >= tone1samples)
-			{
+			if (tone1pos >= tone1samples) {
 				tone1pos = 0;
 				tone1samples = options.samplerate / TONE1_FREQUENCY;
 				if (tone1samples == 0)
 					tone1samples = 1;
 			}
 		}
-		if (TONE2_ON /*||(tone2pos!=0) */ )
-		{
+		if (TONE2_ON /*||(tone2pos!=0) */) {
 			v += tone[tone2pos * tonesize / tone2samples];
 			tone2pos++;
-			if (tone2pos >= tone2samples)
-			{
+			if (tone2pos >= tone2samples) {
 				tone2pos = 0;
 				tone2samples = options.samplerate / TONE2_FREQUENCY;
 				if (tone2samples == 0)
 					tone2samples = 1;
 			}
 		}
-		if (TONE3_ON /*||(tone3pos!=0) */ )
-		{
+		if (TONE3_ON /*||(tone3pos!=0) */) {
 			v += tone[tone3pos * tonesize / tone3samples];
 			tone3pos++;
-			if (tone3pos >= tone3samples)
-			{
+			if (tone3pos >= tone3samples) {
 				tone3pos = 0;
 				tone3samples = options.samplerate / TONE3_FREQUENCY;
 				if (tone3samples == 0)
 					tone3samples = 1;
 			}
 		}
-		if (NOISE_ON)
-		{
-			v += noise[(int) ((double) noisepos * noisesize / noisesamples)];
+		if (NOISE_ON) {
+			v += noise[(int)((double)noisepos * noisesize / noisesamples)];
 			noisepos++;
-			if ((double) noisepos / noisesamples >= 1.0)
-			{
+			if ((double)noisepos / noisesamples >= 1.0) {
 				noisepos = 0;
 			}
 		}
@@ -195,30 +178,26 @@ static void vic6560_update (void *param,stream_sample_t **inputs, stream_sample_
 		else
 			buffer[i] = v;
 
-
-
 	}
 }
 
-void *vic6560_custom_start(int clock, const struct CustomSound_interface *config)
+void* vic6560_custom_start(int clock, const struct CustomSound_interface* config)
 {
 	int i;
 
 	channel = stream_create(0, 1, options.samplerate, 0, vic6560_update);
-
 
 	/*
 	 * buffer for fastest played sample for 5 second
 	 * so we have enough data for min 5 second
 	 */
 	noisesize = NOISE_FREQUENCY_MAX * NOISE_BUFFER_SIZE_SEC;
-	noise = (INT8*) auto_malloc (noisesize * sizeof (noise[0]));
+	noise = (INT8*)auto_malloc(noisesize * sizeof(noise[0]));
 	{
 		int noiseshift = 0x7ffff8;
 		char data;
 
-		for (i = 0; i < noisesize; i++)
-		{
+		for (i = 0; i < noisesize; i++) {
 			data = 0;
 			if (noiseshift & 0x400000)
 				data |= 0x80;
@@ -245,11 +224,11 @@ void *vic6560_custom_start(int clock, const struct CustomSound_interface *config
 	}
 	tonesize = options.samplerate / TONE_FREQUENCY_MIN;
 
-	tone = (INT16*) auto_malloc (tonesize * sizeof (tone[0]));
+	tone = (INT16*)auto_malloc(tonesize * sizeof(tone[0]));
 
-	for (i = 0; i < tonesize; i++)
-	{
-		tone[i] = (INT16)(sin (2 * M_PI * i / tonesize) * 127 + 0.5);
+	for (i = 0; i < tonesize; i++) {
+		tone[i] = (INT16)(sin(2 * M_PI * i / tonesize) * 127 + 0.5);
 	}
-	return (void *) ~0;
+	return (void*)~0;
 }
+

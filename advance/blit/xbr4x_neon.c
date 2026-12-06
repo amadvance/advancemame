@@ -327,3 +327,4 @@ void xbr4x_32_neon(interp_uint32* restrict dst0, interp_uint32* restrict dst1, i
 }
 
 #endif /* CONFIG_NEON || CONFIG_NEON32 */
+

@@ -35,9 +35,11 @@
 #ifndef __UNZIP_H
 #define __UNZIP_H
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 #include "extra.h"
 
@@ -47,7 +49,7 @@ extern "C" {
 /* Generic flags */
 
 /* If set, indicates that the file is encrypted. */
-#define ZIP_GEN_FLAGS_ENCRYPTED         0x01
+#define ZIP_GEN_FLAGS_ENCRYPTED 0x01
 /* Compression options for deflate */
 #define ZIP_GEN_FLAGS_DEFLATE_NORMAL    0x00
 #define ZIP_GEN_FLAGS_DEFLATE_MAXIMUM   0x02
@@ -58,15 +60,15 @@ extern "C" {
    and uncompressed size are set to zero in the local
    header.  The correct values are put in the data descriptor
    immediately following the compressed data and in the central directory. */
-#define ZIP_GEN_FLAGS_DEFLATE_ZERO      0x08
+#define ZIP_GEN_FLAGS_DEFLATE_ZERO 0x08
 
 /* Compression method */
-#define ZIP_METHOD_STORED               0x00
-#define ZIP_METHOD_DEFLATE              0x08
+#define ZIP_METHOD_STORED  0x00
+#define ZIP_METHOD_DEFLATE 0x08
 
 /* Internal file attributes */
 /* If set, that the file is apparently an ASCII or text file. */
-#define ZIP_INT_ATTR_TEXT               0x01
+#define ZIP_INT_ATTR_TEXT 0x01
 
 /* External attribute */
 /* The mapping of the external attributes is host-system dependent */
@@ -88,40 +90,40 @@ extern "C" {
 /**************************************************************************/
 /* Offsets in central directory entry structure */
 
-#define ZIP_CO_central_file_header_signature    0x00
-#define ZIP_CO_version_made_by                  0x04
-#define ZIP_CO_host_os                          0x05
-#define ZIP_CO_version_needed_to_extract        0x06
-#define ZIP_CO_os_needed_to_extract             0x07
-#define ZIP_CO_general_purpose_bit_flag         0x08
-#define ZIP_CO_compression_method               0x0A
-#define ZIP_CO_last_mod_file_time               0x0C
-#define ZIP_CO_last_mod_file_date               0x0E
-#define ZIP_CO_crc32                            0x10
-#define ZIP_CO_compressed_size                  0x14
-#define ZIP_CO_uncompressed_size                0x18
-#define ZIP_CO_filename_length                  0x1C
-#define ZIP_CO_extra_field_length               0x1E
-#define ZIP_CO_file_comment_length              0x20
-#define ZIP_CO_disk_number_start                0x22
-#define ZIP_CO_internal_file_attributes         0x24
-#define ZIP_CO_external_file_attributes         0x26
-#define ZIP_CO_relative_offset_of_local_header  0x2A
-#define ZIP_CO_FIXED                            0x2E /* size of fixed data structure */
+#define ZIP_CO_central_file_header_signature   0x00
+#define ZIP_CO_version_made_by                 0x04
+#define ZIP_CO_host_os                         0x05
+#define ZIP_CO_version_needed_to_extract       0x06
+#define ZIP_CO_os_needed_to_extract            0x07
+#define ZIP_CO_general_purpose_bit_flag        0x08
+#define ZIP_CO_compression_method              0x0A
+#define ZIP_CO_last_mod_file_time              0x0C
+#define ZIP_CO_last_mod_file_date              0x0E
+#define ZIP_CO_crc32                           0x10
+#define ZIP_CO_compressed_size                 0x14
+#define ZIP_CO_uncompressed_size               0x18
+#define ZIP_CO_filename_length                 0x1C
+#define ZIP_CO_extra_field_length              0x1E
+#define ZIP_CO_file_comment_length             0x20
+#define ZIP_CO_disk_number_start               0x22
+#define ZIP_CO_internal_file_attributes        0x24
+#define ZIP_CO_external_file_attributes        0x26
+#define ZIP_CO_relative_offset_of_local_header 0x2A
+#define ZIP_CO_FIXED                           0x2E /* size of fixed data structure */
 
 /* Offsets in local file header structure */
-#define ZIP_LO_local_file_header_signature      0x00
-#define ZIP_LO_version_needed_to_extract        0x04
-#define ZIP_LO_general_purpose_bit_flag         0x06
-#define ZIP_LO_compression_method               0x08
-#define ZIP_LO_last_mod_file_time               0x0A
-#define ZIP_LO_last_mod_file_date               0x0C
-#define ZIP_LO_crc                              0x0E
-#define ZIP_LO_compressed_size                  0x12
-#define ZIP_LO_uncompressed_size                0x16
-#define ZIP_LO_filename_length                  0x1A
-#define ZIP_LO_extra_field_length               0x1C
-#define ZIP_LO_FIXED                            0x1E /* size of fixed data structure */
+#define ZIP_LO_local_file_header_signature 0x00
+#define ZIP_LO_version_needed_to_extract   0x04
+#define ZIP_LO_general_purpose_bit_flag    0x06
+#define ZIP_LO_compression_method          0x08
+#define ZIP_LO_last_mod_file_time          0x0A
+#define ZIP_LO_last_mod_file_date          0x0C
+#define ZIP_LO_crc                         0x0E
+#define ZIP_LO_compressed_size             0x12
+#define ZIP_LO_uncompressed_size           0x16
+#define ZIP_LO_filename_length             0x1A
+#define ZIP_LO_extra_field_length          0x1C
+#define ZIP_LO_FIXED                       0x1E /* size of fixed data structure */
 
 /**
  * ZIP entry context.
@@ -152,17 +154,17 @@ typedef struct adv_zipent_struct {
  * ZIP file context.
  */
 typedef struct adv_zip_struct {
-	char* zip; /**< Zip name. */
-	FILE* fp; /**< Zip handler. */
+	char* zip;    /**< Zip name. */
+	FILE* fp;     /**< Zip handler. */
 	off_t length; /**< Length of zip file. */
 
-	char* ecd; /**< end_of_cent_dir data. */
+	char* ecd;           /**< end_of_cent_dir data. */
 	unsigned ecd_length; /**< end_of_cent_dir length. */
 
-	char* ecd64; /**< zip64_end_of_cent_dir data. */
+	char* ecd64;           /**< zip64_end_of_cent_dir data. */
 	unsigned ecd64_length; /**< zip64_end_of_cent_dir length. */
 
-	char* cd; /**< cent_dir data. */
+	char* cd;        /**< cent_dir data. */
 	unsigned cd_pos; /** Current position in cent_dir. */
 
 	adv_zipent ent; /**< Buffer for readzip. */
@@ -224,9 +226,11 @@ int zip_read_compress(adv_zip* zip, adv_zipent* ent, char* data);
 
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

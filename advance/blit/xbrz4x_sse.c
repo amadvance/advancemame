@@ -49,8 +49,8 @@
 			__m128i _line, _px, _shallow, _steep, _n10, _n11, _n14, _n15; \
 			XBRZ_LINE_SSE(fmt, w, B, C, D, E, F, G, H, I, DEF, DEH, DEG, DEC, DEI, DGH, DHI, DIF, DFC, TR, BL, BR, BRD, _line, _px, _shallow, _steep); \
 			_n10 = _mm_blendv_epi8((N10), interp_ ## fmt ## _31_sse((N10), _px), _mm_or_si128(_shallow, _steep)); \
-			_n10 = _mm_blendv_epi8(_n10, interp_ ## fmt ## _53_sse((N10), _px), _mm_and_si128(_shallow, _steep)); /* approximation of 1/3 */ \
-			_n15 = _mm_blendv_epi8(interp_ ## fmt ## _53_sse(_px, (N15)), _px, _line); /* approximation of 68/100 */ \
+			_n10 = _mm_blendv_epi8(_n10, interp_ ## fmt ## _53_sse((N10), _px), _mm_and_si128(_shallow, _steep));        /* approximation of 1/3 */ \
+			_n15 = _mm_blendv_epi8(interp_ ## fmt ## _53_sse(_px, (N15)), _px, _line);                                   /* approximation of 68/100 */ \
 			_n14 = _mm_blendv_epi8(interp_ ## fmt ## _71_sse((N14), _px), interp_ ## fmt ## _11_sse((N14), _px), _line); /* approximation of 9/100 */ \
 			_n14 = _mm_blendv_epi8(_n14, interp_ ## fmt ## _31_sse(_px, (N14)), _steep); \
 			_n14 = _mm_blendv_epi8(_n14, _px, _shallow); \

@@ -37,9 +37,11 @@
 
 #include "sounddrv.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /** \addtogroup Sound */
 /*@{*/
@@ -52,9 +54,11 @@ extern soundb_driver soundb_none_driver;
 
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

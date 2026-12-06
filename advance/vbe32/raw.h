@@ -11,7 +11,7 @@
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details. 
+ * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
@@ -23,6 +23,7 @@
 
 #include <dpmi.h>
 
-int _go32_dpmi_allocate_real_mode_callback_raw_with_stack(_go32_dpmi_seginfo *info, __dpmi_regs *regs, unsigned char *stack, unsigned long stack_length);
+int _go32_dpmi_allocate_real_mode_callback_raw_with_stack(_go32_dpmi_seginfo* info, __dpmi_regs* regs, unsigned char* stack, unsigned long stack_length);
 
 #endif
+

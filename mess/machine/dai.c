@@ -16,14 +16,14 @@
 #include "machine/8255ppi.h"
 #include "machine/tms5501.h"
 
-#define DEBUG_DAI_PORTS	0
+#define DEBUG_DAI_PORTS 0
 
 #if DEBUG_DAI_PORTS
-	#define LOG_DAI_PORT_R(_port, _data, _comment) logerror ("DAI port read : %04x, Data: %02x (%s)\n", _port, _data, _comment)
-	#define LOG_DAI_PORT_W(_port, _data, _comment) logerror ("DAI port write: %04x, Data: %02x (%s)\n", _port, _data, _comment)
+#define LOG_DAI_PORT_R(_port, _data, _comment) logerror("DAI port read : %04x, Data: %02x (%s)\n", _port, _data, _comment)
+#define LOG_DAI_PORT_W(_port, _data, _comment) logerror("DAI port write: %04x, Data: %02x (%s)\n", _port, _data, _comment)
 #else
-	#define LOG_DAI_PORT_R(_port, _data, _comment)
-	#define LOG_DAI_PORT_W(_port, _data, _comment)
+#define LOG_DAI_PORT_R(_port, _data, _comment)
+#define LOG_DAI_PORT_W(_port, _data, _comment)
 #endif
 
 /* Discrete I/O devices */
@@ -33,48 +33,46 @@ static UINT8 dai_paddle_select;
 static UINT8 dai_paddle_enable;
 static UINT8 dai_cassette_motor[2];
 
-
 static OPBASE_HANDLER(dai_opbaseoverride)
 {
-	tms5501_set_pio_bit_7 (0, (readinputport(8) & 0x04) ? 1:0);
+	tms5501_set_pio_bit_7(0, (readinputport(8) & 0x04) ? 1 : 0);
 	return address;
 }
 
 /**
  * Memory
  */
-WRITE8_HANDLER( dai_stack_interrupt_circuit_w )
+WRITE8_HANDLER(dai_stack_interrupt_circuit_w)
 {
-	tms5501_sensor (0, 1);
-	tms5501_sensor (0, 0);
+	tms5501_sensor(0, 1);
+	tms5501_sensor(0, 0);
 }
 
-static void dai_update_memory (int dai_rom_bank)
+static void dai_update_memory(int dai_rom_bank)
 {
 	memory_set_bank(2, dai_rom_bank);
 }
 
-static void dai_bootstrap_callback (int param)
+static void dai_bootstrap_callback(int param)
 {
 	cpunum_set_reg(0, I8080_PC, 0xc000);
 }
 
 static UINT8 dai_keyboard_scan_mask = 0;
 
-static UINT8 dai_keyboard_read (void)
+static UINT8 dai_keyboard_read(void)
 {
 	UINT8 data = 0x00;
 	int i;
 
-	for (i = 0; i < 8; i++)
-	{
+	for (i = 0; i < 8; i++) {
 		if (dai_keyboard_scan_mask & (1 << i))
 			data |= readinputport(i);
 	}
 	return data;
 }
 
-static void dai_keyboard_write (UINT8 data)
+static void dai_keyboard_write(UINT8 data)
 {
 	dai_keyboard_scan_mask = data;
 }
@@ -97,10 +95,10 @@ static const tms5501_init_param dai_tms5501_init_param =
 
 static ppi8255_interface dai_ppi82555_intf =
 {
-	1, 			/* 1 chip */
-	{ NULL, NULL },		/* Port A read */
-	{ NULL, NULL },		/* Port B read */
-	{ NULL, NULL },		/* Port C read */
+	1,              /* 1 chip */
+	{ NULL, NULL }, /* Port A read */
+	{ NULL, NULL }, /* Port B read */
+	{ NULL, NULL }, /* Port C read */
 };
 
 static struct pit8253_config dai_pit8253_intf =
@@ -125,7 +123,7 @@ static struct pit8253_config dai_pit8253_intf =
 	}
 };
 
-MACHINE_START( dai )
+MACHINE_START(dai)
 {
 	memory_set_opbase_handler(0, dai_opbaseoverride);
 
@@ -168,75 +166,75 @@ MACHINE_START( dai )
  *             bit 6-7         ROM bank switching
  */
 
- READ8_HANDLER( dai_io_discrete_devices_r )
+READ8_HANDLER(dai_io_discrete_devices_r)
 {
 	UINT8 data = 0x00;
 
-	switch(offset & 0x000f) {
-	case 0x00:
+	switch (offset & 0x000f) {
+	case 0x00 :
 		data = readinputport(8);
-		data |= 0x08;			/* serial ready */
-		if (mame_rand()&0x01)
-			data |= 0x40;		/* random number generator */
+		data |= 0x08; /* serial ready */
+		if (mame_rand() & 0x01)
+			data |= 0x40; /* random number generator */
 		if (cassette_input(image_from_devtype_and_index(IO_CASSETTE, 0)) > 0.01)
-			data |= 0x80;		/* tape input */
+			data |= 0x80; /* tape input */
 		break;
 
-	default:
+	default :
 		data = 0xff;
-		LOG_DAI_PORT_R (offset, data, "discrete devices - unmapped");
+		LOG_DAI_PORT_R(offset, data, "discrete devices - unmapped");
 
 		break;
 	}
 	return data;
 }
 
-WRITE8_HANDLER( dai_io_discrete_devices_w )
+WRITE8_HANDLER(dai_io_discrete_devices_w)
 {
-	switch(offset & 0x000f) {
-	case 0x04:
-		dai_osc_volume[0] = data&0x0f;
-		dai_osc_volume[1] = (data&0xf0)>>4;
-		LOG_DAI_PORT_W (offset, data&0x0f, "discrete devices - osc. 0 volume");
-		LOG_DAI_PORT_W (offset, (data&0xf0)>>4, "discrete devices - osc. 1 volume");
+	switch (offset & 0x000f) {
+	case 0x04 :
+		dai_osc_volume[0] = data & 0x0f;
+		dai_osc_volume[1] = (data & 0xf0) >> 4;
+		LOG_DAI_PORT_W(offset, data & 0x0f, "discrete devices - osc. 0 volume");
+		LOG_DAI_PORT_W(offset, (data & 0xf0) >> 4, "discrete devices - osc. 1 volume");
 		break;
 
-	case 0x05:
-		dai_osc_volume[2] = data&0x0f;
-		dai_noise_volume = (data&0xf0)>>4;
-		LOG_DAI_PORT_W (offset, data&0x0f, "discrete devices - osc. 2 volume");
-		LOG_DAI_PORT_W (offset, (data&0xf0)>>4, "discrete devices - noise volume");
+	case 0x05 :
+		dai_osc_volume[2] = data & 0x0f;
+		dai_noise_volume = (data & 0xf0) >> 4;
+		LOG_DAI_PORT_W(offset, data & 0x0f, "discrete devices - osc. 2 volume");
+		LOG_DAI_PORT_W(offset, (data & 0xf0) >> 4, "discrete devices - noise volume");
 		break;
 
-	case 0x06:
-		dai_paddle_select = (data&0x06)>>2;
-		dai_paddle_enable = (data&0x08)>>3;
-		dai_cassette_motor[0] = (data&0x10)>>4;
-		dai_cassette_motor[1] = (data&0x20)>>5;
-		cassette_change_state(image_from_devtype_and_index(IO_CASSETTE, 0), dai_cassette_motor[0]?CASSETTE_MOTOR_DISABLED:CASSETTE_MOTOR_ENABLED, CASSETTE_MASK_MOTOR);
+	case 0x06 :
+		dai_paddle_select = (data & 0x06) >> 2;
+		dai_paddle_enable = (data & 0x08) >> 3;
+		dai_cassette_motor[0] = (data & 0x10) >> 4;
+		dai_cassette_motor[1] = (data & 0x20) >> 5;
+		cassette_change_state(image_from_devtype_and_index(IO_CASSETTE, 0), dai_cassette_motor[0] ? CASSETTE_MOTOR_DISABLED : CASSETTE_MOTOR_ENABLED, CASSETTE_MASK_MOTOR);
 		cassette_output(image_from_devtype_and_index(IO_CASSETTE, 0), (data & 0x01) ? -1.0 : 1.0);
-		dai_update_memory ((data&0xc0)>>6);
-		LOG_DAI_PORT_W (offset, (data&0x06)>>2, "discrete devices - paddle select");
-		LOG_DAI_PORT_W (offset, (data&0x08)>>3, "discrete devices - paddle enable");
-		LOG_DAI_PORT_W (offset, (data&0x10)>>4, "discrete devices - cassette motor 1");
-		LOG_DAI_PORT_W (offset, (data&0x20)>>5, "discrete devices - cassette motor 2");
-		LOG_DAI_PORT_W (offset, (data&0xc0)>>6, "discrete devices - ROM bank");
+		dai_update_memory((data & 0xc0) >> 6);
+		LOG_DAI_PORT_W(offset, (data & 0x06) >> 2, "discrete devices - paddle select");
+		LOG_DAI_PORT_W(offset, (data & 0x08) >> 3, "discrete devices - paddle enable");
+		LOG_DAI_PORT_W(offset, (data & 0x10) >> 4, "discrete devices - cassette motor 1");
+		LOG_DAI_PORT_W(offset, (data & 0x20) >> 5, "discrete devices - cassette motor 2");
+		LOG_DAI_PORT_W(offset, (data & 0xc0) >> 6, "discrete devices - ROM bank");
 		break;
 
-	default:
-		LOG_DAI_PORT_W (offset, data, "discrete devices - unmapped");
+	default :
+		LOG_DAI_PORT_W(offset, data, "discrete devices - unmapped");
 		break;
 	}
 }
 
- READ8_HANDLER( amd9511_r )
+READ8_HANDLER(amd9511_r)
 {
 	/* optional and no present at this moment */
 	return 0xff;
 }
 
-WRITE8_HANDLER( amd9511_w )
+WRITE8_HANDLER(amd9511_w)
 {
-	logerror ("Writing to AMD9511 math chip, %04x, %02x\n", offset, data);
+	logerror("Writing to AMD9511 math chip, %04x, %02x\n", offset, data);
 }
 

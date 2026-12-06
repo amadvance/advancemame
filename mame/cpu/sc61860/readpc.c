@@ -46,39 +46,37 @@
  * (pure dos needed?)
  */
 
-
-#define outb(v,adr) outportb(adr,v)
-#define inb(adr) inportb(adr)
-
+#define outb(v, adr) outportb(adr, v)
+#define inb(adr)     inportb(adr)
 
 #define PORT_BASE 0x3e0
 
-int main(int argc, char *argv[])
+int main(int argc, char* argv[])
 {
-	unsigned i,v,j,a;
+	unsigned i, v, j, a;
 	char buffer[32768];
-	FILE *out=fopen(argv[1],"wb");
+	FILE* out = fopen(argv[1], "wb");
 
 	asm { cli }
 
-	outb(0x18,PORT_BASE+3); /* VCC ON */
-	outb(0xc0, PORT_BASE+2);
-	outb(7,PORT_BASE+6); /* VPP 12.5, reset off */
+	outb(0x18, PORT_BASE + 3); /* VCC ON */
+	outb(0xc0, PORT_BASE + 2);
+	outb(7, PORT_BASE + 6); /* VPP 12.5, reset off */
 
-	outb(0,PORT_BASE);
-	for(j=0;j<0x8000;j++) {
-		for (i=0,v=0;i<4;i++) {
-			for(;((a=inb(PORT_BASE+4))&2)==0; ) ;
-			v=(v<<1)|(a&1);
-			outb(1,PORT_BASE);
-			for(;((a=inb(PORT_BASE+4))&2)!=0; ) ;
-			v=(v<<1)|(a&1);
-			outb(0,PORT_BASE);
+	outb(0, PORT_BASE);
+	for (j = 0; j < 0x8000; j++) {
+		for (i = 0, v = 0; i < 4; i++) {
+			for (; ((a = inb(PORT_BASE + 4)) & 2) == 0; );
+			v = (v << 1) | (a & 1);
+			outb(1, PORT_BASE);
+			for (; ((a = inb(PORT_BASE + 4)) & 2) != 0; );
+			v = (v << 1) | (a & 1);
+			outb(0, PORT_BASE);
 		}
-		buffer[j]=v;
+		buffer[j] = v;
 	}
 	asm { sti }
-	fwrite(buffer,2,0x4000,out);
+	fwrite(buffer, 2, 0x4000, out);
 	fclose(out);
 
 	return 0;

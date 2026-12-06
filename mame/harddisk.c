@@ -7,38 +7,31 @@
 #include "driver.h"
 #include "harddisk.h"
 
-
-
 /*
  * decompressed hunks kept in memory per disk. Games stream the same data from
  * the disk again and again (CarnEvil rereads thousands of hunks during play),
  * and every hunk missing from the cache must be decompressed again
  */
-#define HARD_DISK_CACHE_BYTES	(8 * 1024 * 1024)
+#define HARD_DISK_CACHE_BYTES (8 * 1024 * 1024)
 
-
-
-struct _hard_disk_file
-{
-	chd_file *			chd;				/* CHD file */
-	chd_write_file *	diff;				/* writable CHD v5 overlay */
-	hard_disk_info 		info;				/* hard disk info */
-	UINT32				hunksectors;		/* sectors per hunk */
-	UINT32				hunkbytes;			/* bytes per hunk */
-	UINT32				cacheslots;			/* hunks in the cache, direct mapped by hunk % cacheslots */
-	UINT32 *			cachetag;			/* hunk held by each slot, ~0 if none */
-	UINT8 *				cache;				/* cacheslots decompressed hunks */
+struct _hard_disk_file {
+	chd_file* chd;        /* CHD file */
+	chd_write_file* diff; /* writable CHD v5 overlay */
+	hard_disk_info info;  /* hard disk info */
+	UINT32 hunksectors;   /* sectors per hunk */
+	UINT32 hunkbytes;     /* bytes per hunk */
+	UINT32 cacheslots;    /* hunks in the cache, direct mapped by hunk % cacheslots */
+	UINT32* cachetag;     /* hunk held by each slot, ~0 if none */
+	UINT8* cache;         /* cacheslots decompressed hunks */
 };
-
-
 
 /**
  * Return the hunk from the cache, reading it first if it isn't there; 0 on a read error
  */
-static UINT8 *cache_hunk(hard_disk_file *file, UINT32 hunknum)
+static UINT8* cache_hunk(hard_disk_file* file, UINT32 hunknum)
 {
 	UINT32 slot = hunknum % file->cacheslots;
-	UINT8 *hunk = file->cache + (size_t)slot * file->hunkbytes;
+	UINT8* hunk = file->cache + (size_t)slot * file->hunkbytes;
 	chd_error err;
 
 	if (file->cachetag[slot] == hunknum)
@@ -49,8 +42,7 @@ static UINT8 *cache_hunk(hard_disk_file *file, UINT32 hunknum)
 		err = chd_diff_read_hunk(file->diff, hunknum, hunk);
 	else
 		err = chd_read(file->chd, hunknum, hunk);
-	if (err != CHDERR_NONE)
-	{
+	if (err != CHDERR_NONE) {
 		/* the slot buffer may be partially overwritten: forget its old hunk */
 		file->cachetag[slot] = ~0;
 		return 0;
@@ -59,16 +51,14 @@ static UINT8 *cache_hunk(hard_disk_file *file, UINT32 hunknum)
 	return hunk;
 }
 
-
-
 /**
  * Open a hard disk
  */
-hard_disk_file *hard_disk_open_diff(chd_file *chd, chd_write_file *diff)
+hard_disk_file* hard_disk_open_diff(chd_file* chd, chd_write_file* diff)
 {
 	int cylinders, heads, sectors, sectorbytes;
-	const chd_header *header;
-	hard_disk_file *file;
+	const chd_header* header;
+	hard_disk_file* file;
 	char metadata[256];
 	UINT32 metatag;
 	UINT32 count;
@@ -124,14 +114,12 @@ hard_disk_file *hard_disk_open_diff(chd_file *chd, chd_write_file *diff)
 	if (file->cacheslots < 1)
 		file->cacheslots = 1;
 	file->cache = malloc((size_t)file->cacheslots * header->hunkbytes);
-	if (!file->cache && file->cacheslots > 1)
-	{
+	if (!file->cache && file->cacheslots > 1) {
 		file->cacheslots = 1;
 		file->cache = malloc(header->hunkbytes);
 	}
 	file->cachetag = malloc(file->cacheslots * sizeof(file->cachetag[0]));
-	if (!file->cache || !file->cachetag)
-	{
+	if (!file->cache || !file->cachetag) {
 		free(file->cache);
 		free(file->cachetag);
 		free(file);
@@ -142,23 +130,20 @@ hard_disk_file *hard_disk_open_diff(chd_file *chd, chd_write_file *diff)
 	return file;
 }
 
-hard_disk_file *hard_disk_open(chd_file *chd)
+hard_disk_file* hard_disk_open(chd_file* chd)
 {
 	if (!chd)
 		return NULL;
 	return hard_disk_open_diff(chd, chd_lookup_writable(chd));
 }
 
-
-
 /**
  * Close a hard disk
  */
-void hard_disk_close(hard_disk_file *file)
+void hard_disk_close(hard_disk_file* file)
 {
 	if (!file)
 		return;
-
 
 	/* free the cache */
 	free(file->cache);
@@ -166,36 +151,30 @@ void hard_disk_close(hard_disk_file *file)
 	free(file);
 }
 
-
-
 /**
  * Return the handle to the CHD
  */
-chd_file *hard_disk_get_chd(hard_disk_file *file)
+chd_file* hard_disk_get_chd(hard_disk_file* file)
 {
 	return file->chd;
 }
 
-
-
 /**
  * Return hard disk specific info
  */
-hard_disk_info *hard_disk_get_info(hard_disk_file *file)
+hard_disk_info* hard_disk_get_info(hard_disk_file* file)
 {
 	return &file->info;
 }
 
-
-
 /**
  * Read from a hard disk
  */
-UINT32 hard_disk_read(hard_disk_file *file, UINT32 lbasector, UINT32 numsectors, void *buffer)
+UINT32 hard_disk_read(hard_disk_file* file, UINT32 lbasector, UINT32 numsectors, void* buffer)
 {
 	UINT32 hunknum;
 	UINT32 sectoroffs;
-	UINT8 *hunk;
+	UINT8* hunk;
 
 	if (!file)
 		return 0;
@@ -204,12 +183,10 @@ UINT32 hard_disk_read(hard_disk_file *file, UINT32 lbasector, UINT32 numsectors,
 	sectoroffs = lbasector % file->hunksectors;
 
 	/* for now, just break down multisector reads into single sectors */
-	if (numsectors > 1)
-	{
+	if (numsectors > 1) {
 		UINT32 total = 0;
-		while (numsectors--)
-		{
-			if (hard_disk_read(file, lbasector++, 1, (UINT8 *)buffer + total * file->info.sectorbytes))
+		while (numsectors--) {
+			if (hard_disk_read(file, lbasector++, 1, (UINT8*)buffer + total * file->info.sectorbytes))
 				total++;
 			else
 				break;
@@ -227,16 +204,14 @@ UINT32 hard_disk_read(hard_disk_file *file, UINT32 lbasector, UINT32 numsectors,
 	return 1;
 }
 
-
-
 /**
  * Write to a hard disk
  */
-UINT32 hard_disk_write(hard_disk_file *file, UINT32 lbasector, UINT32 numsectors, const void *buffer)
+UINT32 hard_disk_write(hard_disk_file* file, UINT32 lbasector, UINT32 numsectors, const void* buffer)
 {
 	UINT32 hunknum;
 	UINT32 sectoroffs;
-	UINT8 *hunk;
+	UINT8* hunk;
 
 	if (!file || !file->diff)
 		return 0;
@@ -245,12 +220,10 @@ UINT32 hard_disk_write(hard_disk_file *file, UINT32 lbasector, UINT32 numsectors
 	sectoroffs = lbasector % file->hunksectors;
 
 	/* for now, just break down multisector writes into single sectors */
-	if (numsectors > 1)
-	{
+	if (numsectors > 1) {
 		UINT32 total = 0;
-		while (numsectors--)
-		{
-			if (hard_disk_write(file, lbasector++, 1, (const UINT8 *)buffer + total * file->info.sectorbytes))
+		while (numsectors--) {
+			if (hard_disk_write(file, lbasector++, 1, (const UINT8*)buffer + total * file->info.sectorbytes))
 				total++;
 			else
 				break;
@@ -267,10 +240,10 @@ UINT32 hard_disk_write(hard_disk_file *file, UINT32 lbasector, UINT32 numsectors
 	memcpy(&hunk[sectoroffs * file->info.sectorbytes], buffer, file->info.sectorbytes);
 
 	/* write it back out; on failure the cached hunk no longer matches the disk */
-	if (chd_diff_write_hunk(file->diff, hunknum, hunk) != CHDERR_NONE)
-	{
+	if (chd_diff_write_hunk(file->diff, hunknum, hunk) != CHDERR_NONE) {
 		file->cachetag[hunknum % file->cacheslots] = ~0;
 		return 0;
 	}
 	return 1;
 }
+

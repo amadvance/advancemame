@@ -7,6 +7,6 @@
 
 #include "driver.h"
 
- READ8_HANDLER(at_mfm_0_r);
+READ8_HANDLER(at_mfm_0_r);
 WRITE8_HANDLER(at_mfm_0_w);
 

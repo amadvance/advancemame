@@ -1,24 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde, Angelo Salese, hap
-#define SET_Z8(r)			(hc11.ccr |= ((UINT8)r == 0) ? CC_Z : 0)
-#define SET_Z16(r)			(hc11.ccr |= ((UINT16)r == 0) ? CC_Z : 0)
-#define SET_N8(r)			(hc11.ccr |= (r & 0x80) ? CC_N : 0)
-#define SET_N16(r)			(hc11.ccr |= (r & 0x80) ? CC_N : 0)
-#define SET_V_ADD8(r,s,d)	(hc11.ccr |= (((r) ^ (s)) & ((r) ^ (d)) & 0x80) ? CC_V : 0)
-#define SET_V_SUB8(r,s,d)	(hc11.ccr |= (((d) ^ (s)) & ((d) ^ (r)) & 0x80) ? CC_V : 0)
-#define SET_V_ADD16(r,s,d)	(hc11.ccr |= (((r) ^ (s)) & ((r) ^ (d)) & 0x8000) ? CC_V : 0)
-#define SET_V_SUB16(r,s,d)	(hc11.ccr |= (((d) ^ (s)) & ((d) ^ (r)) & 0x8000) ? CC_V : 0)
-#define SET_H(r,s,d)		(hc11.ccr |= ((((s) & (d)) | ((d) & (r)) | ((r) & (s))) & 0x10) ? CC_H : 0)
-#define SET_C8(x)			(hc11.ccr |= ((x) & 0x100) ? CC_C : 0)
-#define SET_C16(x)			(hc11.ccr |= ((x) & 0x10000) ? CC_C : 0)
-#define CLEAR_Z()			(hc11.ccr &= ~(CC_Z))
-#define CLEAR_NZV()			(hc11.ccr &= ~(CC_N | CC_Z | CC_V))
-#define CLEAR_NZVC()		(hc11.ccr &= ~(CC_N | CC_Z | CC_V | CC_C))
-#define CLEAR_HNZVC()		(hc11.ccr &= ~(CC_H | CC_N | CC_Z | CC_V | CC_C))
+#define SET_Z8(r)            (hc11.ccr |= ((UINT8)r == 0) ? CC_Z : 0)
+#define SET_Z16(r)           (hc11.ccr |= ((UINT16)r == 0) ? CC_Z : 0)
+#define SET_N8(r)            (hc11.ccr |= (r & 0x80) ? CC_N : 0)
+#define SET_N16(r)           (hc11.ccr |= (r & 0x80) ? CC_N : 0)
+#define SET_V_ADD8(r, s, d)  (hc11.ccr |= (((r) ^ (s)) & ((r) ^ (d)) & 0x80) ? CC_V : 0)
+#define SET_V_SUB8(r, s, d)  (hc11.ccr |= (((d) ^ (s)) & ((d) ^ (r)) & 0x80) ? CC_V : 0)
+#define SET_V_ADD16(r, s, d) (hc11.ccr |= (((r) ^ (s)) & ((r) ^ (d)) & 0x8000) ? CC_V : 0)
+#define SET_V_SUB16(r, s, d) (hc11.ccr |= (((d) ^ (s)) & ((d) ^ (r)) & 0x8000) ? CC_V : 0)
+#define SET_H(r, s, d)       (hc11.ccr |= ((((s) & (d)) | ((d) & (r)) | ((r) & (s))) & 0x10) ? CC_H : 0)
+#define SET_C8(x)            (hc11.ccr |= ((x) & 0x100) ? CC_C : 0)
+#define SET_C16(x)           (hc11.ccr |= ((x) & 0x10000) ? CC_C : 0)
+#define CLEAR_Z()            (hc11.ccr &= ~(CC_Z))
+#define CLEAR_NZV()          (hc11.ccr &= ~(CC_N | CC_Z | CC_V))
+#define CLEAR_NZVC()         (hc11.ccr &= ~(CC_N | CC_Z | CC_V | CC_C))
+#define CLEAR_HNZVC()        (hc11.ccr &= ~(CC_H | CC_N | CC_Z | CC_V | CC_C))
 
-#define SET_ZFLAG()			(hc11.ccr |= CC_Z)
-#define SET_NFLAG()			(hc11.ccr |= CC_N)
-#define SET_VFLAG()			(hc11.ccr |= CC_V)
+#define SET_ZFLAG() (hc11.ccr |= CC_Z)
+#define SET_NFLAG() (hc11.ccr |= CC_N)
+#define SET_VFLAG() (hc11.ccr |= CC_V)
 
 INLINE void CYCLES(int cycles)
 {
@@ -55,8 +55,6 @@ INLINE UINT16 POP16(void)
 	return r;
 }
 
-
-
 /**
  * ABA              0x1B
  */
@@ -73,7 +71,6 @@ static void HC11OP(aba)(void)
 	CYCLES(2);
 }
 
-
 /**
  * ABX              0x3A
  */
@@ -82,7 +79,6 @@ static void HC11OP(abx)(void)
 	hc11.ix += hc11.d.d8.b;
 	CYCLES(3);
 }
-
 
 /**
  * ABY              0x18, 0x3A
@@ -93,7 +89,6 @@ static void HC11OP(aby)(void)
 	CYCLES(4);
 }
 
-
 /**
  * ADCA IMM         0x89
  */
@@ -103,10 +98,10 @@ static void HC11OP(adca_imm)(void)
 	UINT8 i = FETCH();
 	UINT16 r = hc11.d.d8.a + i + c;
 	CLEAR_HNZVC();
-	SET_H(r, i+c, hc11.d.d8.a);
+	SET_H(r, i + c, hc11.d.d8.a);
 	SET_N8(r);
 	SET_Z8(r);
-	SET_V_ADD8(r, i+c, hc11.d.d8.a);
+	SET_V_ADD8(r, i + c, hc11.d.d8.a);
 	SET_C8(r);
 	hc11.d.d8.a = (UINT8)r;
 	CYCLES(2);
@@ -122,10 +117,10 @@ static void HC11OP(adca_dir)(void)
 	UINT8 i = READ8(d);
 	UINT16 r = hc11.d.d8.a + i + c;
 	CLEAR_HNZVC();
-	SET_H(r, i+c, hc11.d.d8.a);
+	SET_H(r, i + c, hc11.d.d8.a);
 	SET_N8(r);
 	SET_Z8(r);
-	SET_V_ADD8(r, i+c, hc11.d.d8.a);
+	SET_V_ADD8(r, i + c, hc11.d.d8.a);
 	SET_C8(r);
 	hc11.d.d8.a = (UINT8)r;
 	CYCLES(3);
@@ -141,10 +136,10 @@ static void HC11OP(adca_ext)(void)
 	UINT8 i = READ8(adr);
 	UINT16 r = hc11.d.d8.a + i + c;
 	CLEAR_HNZVC();
-	SET_H(r, i+c, hc11.d.d8.a);
+	SET_H(r, i + c, hc11.d.d8.a);
 	SET_N8(r);
 	SET_Z8(r);
-	SET_V_ADD8(r, i+c, hc11.d.d8.a);
+	SET_V_ADD8(r, i + c, hc11.d.d8.a);
 	SET_C8(r);
 	hc11.d.d8.a = (UINT8)r;
 	CYCLES(4);
@@ -160,10 +155,10 @@ static void HC11OP(adca_indx)(void)
 	UINT8 i = READ8(hc11.ix + offset);
 	UINT16 r = hc11.d.d8.a + i + c;
 	CLEAR_HNZVC();
-	SET_H(r, i+c, hc11.d.d8.a);
+	SET_H(r, i + c, hc11.d.d8.a);
 	SET_N8(r);
 	SET_Z8(r);
-	SET_V_ADD8(r, i+c, hc11.d.d8.a);
+	SET_V_ADD8(r, i + c, hc11.d.d8.a);
 	SET_C8(r);
 	hc11.d.d8.a = (UINT8)r;
 	CYCLES(4);
@@ -179,15 +174,14 @@ static void HC11OP(adca_indy)(void)
 	UINT8 i = READ8(hc11.iy + offset);
 	UINT16 r = hc11.d.d8.a + i + c;
 	CLEAR_HNZVC();
-	SET_H(r, i+c, hc11.d.d8.a);
+	SET_H(r, i + c, hc11.d.d8.a);
 	SET_N8(r);
 	SET_Z8(r);
-	SET_V_ADD8(r, i+c, hc11.d.d8.a);
+	SET_V_ADD8(r, i + c, hc11.d.d8.a);
 	SET_C8(r);
 	hc11.d.d8.a = (UINT8)r;
 	CYCLES(5);
 }
-
 
 /**
  * ADCB IMM         0xC9
@@ -198,10 +192,10 @@ static void HC11OP(adcb_imm)(void)
 	UINT8 i = FETCH();
 	UINT16 r = hc11.d.d8.b + i + c;
 	CLEAR_HNZVC();
-	SET_H(r, i+c, hc11.d.d8.b);
+	SET_H(r, i + c, hc11.d.d8.b);
 	SET_N8(r);
 	SET_Z8(r);
-	SET_V_ADD8(r, i+c, hc11.d.d8.b);
+	SET_V_ADD8(r, i + c, hc11.d.d8.b);
 	SET_C8(r);
 	hc11.d.d8.b = (UINT8)r;
 	CYCLES(2);
@@ -217,10 +211,10 @@ static void HC11OP(adcb_dir)(void)
 	UINT8 i = READ8(d);
 	UINT16 r = hc11.d.d8.b + i + c;
 	CLEAR_HNZVC();
-	SET_H(r, i+c, hc11.d.d8.b);
+	SET_H(r, i + c, hc11.d.d8.b);
 	SET_N8(r);
 	SET_Z8(r);
-	SET_V_ADD8(r, i+c, hc11.d.d8.b);
+	SET_V_ADD8(r, i + c, hc11.d.d8.b);
 	SET_C8(r);
 	hc11.d.d8.b = (UINT8)r;
 	CYCLES(3);
@@ -236,10 +230,10 @@ static void HC11OP(adcb_ext)(void)
 	UINT8 i = READ8(adr);
 	UINT16 r = hc11.d.d8.b + i + c;
 	CLEAR_HNZVC();
-	SET_H(r, i+c, hc11.d.d8.b);
+	SET_H(r, i + c, hc11.d.d8.b);
 	SET_N8(r);
 	SET_Z8(r);
-	SET_V_ADD8(r, i+c, hc11.d.d8.b);
+	SET_V_ADD8(r, i + c, hc11.d.d8.b);
 	SET_C8(r);
 	hc11.d.d8.b = (UINT8)r;
 	CYCLES(4);
@@ -255,10 +249,10 @@ static void HC11OP(adcb_indx)(void)
 	UINT8 i = READ8(hc11.ix + offset);
 	UINT16 r = hc11.d.d8.b + i + c;
 	CLEAR_HNZVC();
-	SET_H(r, i+c, hc11.d.d8.b);
+	SET_H(r, i + c, hc11.d.d8.b);
 	SET_N8(r);
 	SET_Z8(r);
-	SET_V_ADD8(r, i+c, hc11.d.d8.b);
+	SET_V_ADD8(r, i + c, hc11.d.d8.b);
 	SET_C8(r);
 	hc11.d.d8.b = (UINT8)r;
 	CYCLES(4);
@@ -274,15 +268,14 @@ static void HC11OP(adcb_indy)(void)
 	UINT8 i = READ8(hc11.iy + offset);
 	UINT16 r = hc11.d.d8.b + i + c;
 	CLEAR_HNZVC();
-	SET_H(r, i+c, hc11.d.d8.b);
+	SET_H(r, i + c, hc11.d.d8.b);
 	SET_N8(r);
 	SET_Z8(r);
-	SET_V_ADD8(r, i+c, hc11.d.d8.b);
+	SET_V_ADD8(r, i + c, hc11.d.d8.b);
 	SET_C8(r);
 	hc11.d.d8.b = (UINT8)r;
 	CYCLES(5);
 }
-
 
 /**
  * ADDA IMM         0x8B
@@ -373,7 +366,6 @@ static void HC11OP(adda_indy)(void)
 	CYCLES(5);
 }
 
-
 /**
  * ADDB IMM         0xCB
  */
@@ -463,7 +455,6 @@ static void HC11OP(addb_indy)(void)
 	CYCLES(5);
 }
 
-
 /**
  * ADDD IMM         0xC3
  */
@@ -548,7 +539,6 @@ static void HC11OP(addd_indy)(void)
 	CYCLES(7);
 }
 
-
 /**
  * ANDA IMM         0x84
  */
@@ -617,7 +607,6 @@ static void HC11OP(anda_indy)(void)
 	SET_Z8(hc11.d.d8.a);
 	CYCLES(5);
 }
-
 
 /**
  * ANDB IMM         0xC4
@@ -688,7 +677,6 @@ static void HC11OP(andb_indy)(void)
 	CYCLES(5);
 }
 
-
 /**
  * BITA IMM         0x85
  */
@@ -757,7 +745,6 @@ static void HC11OP(bita_indy)(void)
 	SET_Z8(r);
 	CYCLES(5);
 }
-
 
 /**
  * BITB IMM         0xC5
@@ -828,20 +815,17 @@ static void HC11OP(bitb_indy)(void)
 	CYCLES(5);
 }
 
-
 /**
  * BCS              0x25
  */
 static void HC11OP(bcs)(void)
 {
 	INT8 rel = FETCH();
-	if (hc11.ccr & CC_C)			/* Branch if C flag set */
-	{
+	if (hc11.ccr & CC_C) { /* Branch if C flag set */
 		SET_PC(hc11.ppc + rel + 2);
 	}
 	CYCLES(3);
 }
-
 
 /**
  * BEQ              0x27
@@ -849,13 +833,11 @@ static void HC11OP(bcs)(void)
 static void HC11OP(beq)(void)
 {
 	INT8 rel = FETCH();
-	if (hc11.ccr & CC_Z)			/* Branch if Z flag set */
-	{
+	if (hc11.ccr & CC_Z) { /* Branch if Z flag set */
 		SET_PC(hc11.ppc + rel + 2);
 	}
 	CYCLES(3);
 }
-
 
 /**
  * BNE              0x26
@@ -863,13 +845,11 @@ static void HC11OP(beq)(void)
 static void HC11OP(bne)(void)
 {
 	INT8 rel = FETCH();
-	if ((hc11.ccr & CC_Z) == 0)		/* Branch if Z flag clear */
-	{
+	if ((hc11.ccr & CC_Z) == 0) { /* Branch if Z flag clear */
 		SET_PC(hc11.ppc + rel + 2);
 	}
 	CYCLES(3);
 }
-
 
 /**
  * BPL              0x2A
@@ -877,13 +857,11 @@ static void HC11OP(bne)(void)
 static void HC11OP(bpl)(void)
 {
 	INT8 rel = FETCH();
-	if ((hc11.ccr & CC_N) == 0)		/* Branch if N flag clear */
-	{
+	if ((hc11.ccr & CC_N) == 0) { /* Branch if N flag clear */
 		SET_PC(hc11.ppc + rel + 2);
 	}
 	CYCLES(3);
 }
-
 
 /**
  * BRA              0x20
@@ -894,7 +872,6 @@ static void HC11OP(bra)(void)
 	SET_PC(hc11.ppc + rel + 2);
 	CYCLES(3);
 }
-
 
 /**
  * BSR              0x8D
@@ -908,7 +885,6 @@ static void HC11OP(bsr)(void)
 	CYCLES(6);
 }
 
-
 /**
  * CLI              0x0E
  */
@@ -917,7 +893,6 @@ static void HC11OP(cli)(void)
 	hc11.ccr &= ~CC_I;
 	CYCLES(2);
 }
-
 
 /**
  * CLRA             0x4F
@@ -976,7 +951,6 @@ static void HC11OP(clr_indy)(void)
 	SET_ZFLAG();
 	CYCLES(7);
 }
-
 
 /**
  * CMPA IMM         0x81
@@ -1057,7 +1031,6 @@ static void HC11OP(cmpa_indy)(void)
 	CYCLES(5);
 }
 
-
 /**
  * CMPB IMM         0xC1
  */
@@ -1136,7 +1109,6 @@ static void HC11OP(cmpb_indy)(void)
 	SET_C8(r);
 	CYCLES(5);
 }
-
 
 /**
  * CPD IMM          0x1A, 0x83
@@ -1217,7 +1189,6 @@ static void HC11OP(cpd_indy)(void)
 	CYCLES(7);
 }
 
-
 /**
  * CPX IMM          0x8C
  */
@@ -1297,7 +1268,6 @@ static void HC11OP(cpx_indy)(void)
 	CYCLES(7);
 }
 
-
 /**
  * DEX              0x09
  */
@@ -1309,7 +1279,6 @@ static void HC11OP(dex)(void)
 	CYCLES(3);
 }
 
-
 /**
  * DEY              0x18, 0x09
  */
@@ -1320,7 +1289,6 @@ static void HC11OP(dey)(void)
 	SET_Z16(hc11.iy);
 	CYCLES(4);
 }
-
 
 /**
  * EORA IMM         0x88
@@ -1391,7 +1359,6 @@ static void HC11OP(eora_indy)(void)
 	CYCLES(5);
 }
 
-
 /**
  * EORB IMM         0xC8
  */
@@ -1461,7 +1428,6 @@ static void HC11OP(eorb_indy)(void)
 	CYCLES(5);
 }
 
-
 /**
  * INCA             0x4C
  */
@@ -1476,7 +1442,6 @@ static void HC11OP(inca)(void)
 	CYCLES(2);
 }
 
-
 /**
  * INX              0x08
  */
@@ -1488,7 +1453,6 @@ static void HC11OP(inx)(void)
 	CYCLES(3);
 }
 
-
 /**
  * JMP EXT          0x7E
  */
@@ -1498,7 +1462,6 @@ static void HC11OP(jmp_ext)(void)
 	SET_PC(adr);
 	CYCLES(3);
 }
-
 
 /**
  * JSR DIR          0x9D
@@ -1547,7 +1510,6 @@ static void HC11OP(jsr_indy)(void)
 	SET_PC(hc11.iy + offset);
 	CYCLES(6);
 }
-
 
 /**
  * LDAA IMM         0x86
@@ -1677,7 +1639,6 @@ static void HC11OP(ldab_indy)(void)
 	CYCLES(5);
 }
 
-
 /**
  * LDD IMM          0xCC
  */
@@ -1741,7 +1702,6 @@ static void HC11OP(ldd_indy)(void)
 	SET_Z16(hc11.d.d16);
 	CYCLES(6);
 }
-
 
 /**
  * LDS IMM          0x8E
@@ -1807,7 +1767,6 @@ static void HC11OP(lds_indy)(void)
 	CYCLES(6);
 }
 
-
 /**
  * LDX IMM          0xCE
  */
@@ -1871,7 +1830,6 @@ static void HC11OP(ldx_indy)(void)
 	SET_Z16(hc11.ix);
 	CYCLES(6);
 }
-
 
 /**
  * LDY IMM          0x18, 0xCE
@@ -1937,7 +1895,6 @@ static void HC11OP(ldy_indy)(void)
 	CYCLES(6);
 }
 
-
 /**
  * PSHA             0x36
  */
@@ -1946,7 +1903,6 @@ static void HC11OP(psha)(void)
 	PUSH8(hc11.d.d8.a);
 	CYCLES(3);
 }
-
 
 /**
  * ORAA IMM         0x8A
@@ -2017,7 +1973,6 @@ static void HC11OP(oraa_indy)(void)
 	CYCLES(5);
 }
 
-
 /**
  * ORAB IMM         0xCA
  */
@@ -2087,7 +2042,6 @@ static void HC11OP(orab_indy)(void)
 	CYCLES(5);
 }
 
-
 /**
  * PSHB             0x37
  */
@@ -2096,7 +2050,6 @@ static void HC11OP(pshb)(void)
 	PUSH8(hc11.d.d8.b);
 	CYCLES(3);
 }
-
 
 /**
  * PSHY             0x18, 0x3C
@@ -2107,7 +2060,6 @@ static void HC11OP(pshy)(void)
 	CYCLES(5);
 }
 
-
 /**
  * PULA             0x32
  */
@@ -2116,7 +2068,6 @@ static void HC11OP(pula)(void)
 	hc11.d.d8.a = POP8();
 	CYCLES(4);
 }
-
 
 /**
  * PULB             0x33
@@ -2127,7 +2078,6 @@ static void HC11OP(pulb)(void)
 	CYCLES(4);
 }
 
-
 /**
  * PULY             0x18, 0x38
  */
@@ -2136,7 +2086,6 @@ static void HC11OP(puly)(void)
 	hc11.iy = POP16();
 	CYCLES(6);
 }
-
 
 /**
  * RTS              0x39
@@ -2148,7 +2097,6 @@ static void HC11OP(rts)(void)
 	CYCLES(5);
 }
 
-
 /**
  * SEI              0x0F
  */
@@ -2157,7 +2105,6 @@ static void HC11OP(sei)(void)
 	hc11.ccr |= CC_I;
 	CYCLES(2);
 }
-
 
 /**
  * STAA DIR         0x97
@@ -2263,7 +2210,6 @@ static void HC11OP(stab_indy)(void)
 	CYCLES(5);
 }
 
-
 /**
  * STD DIR          0xDD
  */
@@ -2316,7 +2262,6 @@ static void HC11OP(std_indy)(void)
 	CYCLES(6);
 }
 
-
 /**
  * TAB              0x16
  */
@@ -2329,7 +2274,6 @@ static void HC11OP(tab)(void)
 	CYCLES(2);
 }
 
-
 /**
  * TAP              0x06
  */
@@ -2340,7 +2284,6 @@ static void HC11OP(tap)(void)
 	CYCLES(2);
 }
 
-
 /**
  * TPA              0x07
  */
@@ -2349,7 +2292,6 @@ static void HC11OP(tpa)(void)
 	hc11.d.d8.a = hc11.ccr;
 	CYCLES(2);
 }
-
 
 /**
  * TSTA             0x4D
@@ -2412,7 +2354,6 @@ static void HC11OP(tst_indy)(void)
 	CYCLES(6);
 }
 
-
 /**
  * XGDX             0x8F
  */
@@ -2423,7 +2364,6 @@ static void HC11OP(xgdx)(void)
 	hc11.ix = tmp;
 	CYCLES(3);
 }
-
 
 /**
  * XGDY             0x18, 0x8F
@@ -2456,7 +2396,7 @@ static void HC11OP(page4)(void)
 
 static void HC11OP(invalid)(void)
 {
-	fatalerror("HC11: Invalid opcode 0x%02X at %04X", READ8(hc11.pc-1), hc11.pc-1);
+	fatalerror("HC11: Invalid opcode 0x%02X at %04X", READ8(hc11.pc - 1), hc11.pc - 1);
 }
 
 static void HC11OP(ble)(void)
@@ -2464,8 +2404,7 @@ static void HC11OP(ble)(void)
 	UINT8 n = (hc11.ccr & CC_N) ? 1 : 0;
 	UINT8 v = (hc11.ccr & CC_V) ? 1 : 0;
 	INT8 rel = FETCH();
-	if ((hc11.ccr & CC_Z) || (n ^ v))
-	{
+	if ((hc11.ccr & CC_Z) || (n ^ v)) {
 		SET_PC(hc11.ppc + rel + 2);
 	}
 	CYCLES(3);
@@ -2501,8 +2440,7 @@ static void HC11OP(lsld)(void)
 	SET_Z16(hc11.d.d16);
 
 	if (((hc11.ccr & CC_N) == CC_N && (hc11.ccr & CC_C) == 0) ||
-		((hc11.ccr & CC_N) == 0 && (hc11.ccr & CC_C) == CC_C))
-	{
+		((hc11.ccr & CC_N) == 0 && (hc11.ccr & CC_C) == CC_C)) {
 		hc11.ccr |= CC_V;
 	}
 
@@ -2520,3 +2458,4 @@ static void HC11OP(pulx)(void)
 	hc11.ix = POP16();
 	CYCLES(5);
 }
+

@@ -40,17 +40,21 @@
 
 #include "fz.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 adv_error wave_read(adv_fz* f, unsigned* channel, unsigned* bit, unsigned* size, unsigned* freq);
 adv_error wave_write(FILE* f, unsigned channel, unsigned bit, unsigned size, unsigned freq);
 adv_error wave_write_size(FILE* f, unsigned size);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

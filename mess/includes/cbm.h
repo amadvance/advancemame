@@ -21,21 +21,21 @@
  * c65
  */
 
-void cbmcartslot_device_getinfo(const device_class *devclass, UINT32 state, union devinfo *info);
+void cbmcartslot_device_getinfo(const device_class* devclass, UINT32 state, union devinfo* info);
 
 /*
  * Logging
  * call the XXX_LOG with XXX_LOG("info",(errorlog,"%fmt\n",args));
  * where "info" can also be 0 to append .."%fmt",args to a line.
  */
-#define LOG(LEVEL,N,M,A)  \
-        { \
-	  if(LEVEL>=N) { \
-	    if( M ) \
-              logerror("%11.6f: %-24s",timer_get_time(), (char*)M );\
-	    logerror A; \
-	  } \
-        }
+#define LOG(LEVEL, N, M, A)  \
+	{ \
+		if (LEVEL >= N) { \
+			if (M) \
+			logerror("%11.6f: %-24s", timer_get_time(), (char*)M); \
+			logerror A; \
+		} \
+	}
 
 /* debugging level here for all on or off */
 #if 1
@@ -52,31 +52,30 @@ void cbmcartslot_device_getinfo(const device_class *devclass, UINT32 state, unio
 #endif
 
 #if VERBOSE_DBG
-#define DBG_LOG(n,m,a) LOG(VERBOSE_DBG,n,m,a)
+#define DBG_LOG(n, m, a) LOG(VERBOSE_DBG, n, m, a)
 #else
-#define DBG_LOG(n,m,a)
+#define DBG_LOG(n, m, a)
 #endif
 
-QUICKLOAD_LOAD( cbm_pet1 );
-QUICKLOAD_LOAD( cbm_pet );
-QUICKLOAD_LOAD( cbm_c16 );
-QUICKLOAD_LOAD( cbm_c64 );
-QUICKLOAD_LOAD( cbm_c128 );
-QUICKLOAD_LOAD( cbm_vc20 );
-QUICKLOAD_LOAD( cbmb );
-QUICKLOAD_LOAD( cbm500 );
-QUICKLOAD_LOAD( cbm_c65 );
+QUICKLOAD_LOAD(cbm_pet1);
+QUICKLOAD_LOAD(cbm_pet);
+QUICKLOAD_LOAD(cbm_c16);
+QUICKLOAD_LOAD(cbm_c64);
+QUICKLOAD_LOAD(cbm_c128);
+QUICKLOAD_LOAD(cbm_vc20);
+QUICKLOAD_LOAD(cbmb);
+QUICKLOAD_LOAD(cbm500);
+QUICKLOAD_LOAD(cbm_c65);
 
 #define CBM_QUICKLOAD_DELAY 3.0
 
 typedef struct {
 #define CBM_ROM_ADDR_UNKNOWN 0
-#define CBM_ROM_ADDR_LO -1
-#define CBM_ROM_ADDR_HI -2
+#define CBM_ROM_ADDR_LO      -1
+#define CBM_ROM_ADDR_HI      -2
 	int addr, size;
-	UINT8 *chip;
+	UINT8* chip;
 } CBM_ROM;
-
 
 extern INT8 cbm_c64_game;
 extern INT8 cbm_c64_exrom;
@@ -101,3 +100,4 @@ extern CBM_ROM cbm_rom[0x20];
  */
 
 #endif
+

@@ -50,8 +50,8 @@
 			XBRZ_LINE_NEON(fmt, w, B, C, D, E, F, G, H, I, DEF, DEH, DEG, DEC, DEI, DGH, DHI, DIF, DFC, TR, BL, BR, BRD, _line, _px, _shallow, _steep); \
 			_n10 = xbrz_ ## w ## _sel_neon(xbrz_ ## w ## _or_neon(_shallow, _steep), interp_ ## fmt ## _31_neon((N10), _px), (N10)); \
 			_n10 = xbrz_ ## w ## _sel_neon(xbrz_ ## w ## _and_neon(_shallow, _steep), interp_ ## fmt ## _53_neon((N10), _px), _n10); /* approximation of 1/3 */ \
-			_n15 = xbrz_ ## w ## _sel_neon(_line, _px, interp_ ## fmt ## _53_neon(_px, (N15))); /* approximation of 68/100 */ \
-			_n14 = xbrz_ ## w ## _sel_neon(_line, interp_ ## fmt ## _11_neon((N14), _px), interp_ ## fmt ## _71_neon((N14), _px)); /* approximation of 9/100 */ \
+			_n15 = xbrz_ ## w ## _sel_neon(_line, _px, interp_ ## fmt ## _53_neon(_px, (N15)));                                      /* approximation of 68/100 */ \
+			_n14 = xbrz_ ## w ## _sel_neon(_line, interp_ ## fmt ## _11_neon((N14), _px), interp_ ## fmt ## _71_neon((N14), _px));   /* approximation of 9/100 */ \
 			_n14 = xbrz_ ## w ## _sel_neon(_steep, interp_ ## fmt ## _31_neon(_px, (N14)), _n14); \
 			_n14 = xbrz_ ## w ## _sel_neon(_shallow, _px, _n14); \
 			_n11 = xbrz_ ## w ## _sel_neon(_line, interp_ ## fmt ## _11_neon((N11), _px), interp_ ## fmt ## _71_neon((N11), _px)); /* approximation of 9/100 */ \

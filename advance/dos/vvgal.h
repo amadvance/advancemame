@@ -38,14 +38,16 @@
 #include "scrvga.h"
 #include "videodrv.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 typedef struct vgaline_video_mode_struct {
-	adv_crtc crtc; /**< CRTC values. */
+	adv_crtc crtc;    /**< CRTC values. */
 	adv_bool is_text; /**< Is a text mode. */
-	unsigned font_x; /**< X size of the font, valid only in text mode. */
+	unsigned font_x;  /**< X size of the font, valid only in text mode. */
 	unsigned font_y;  /**< Y size of the font, valid only in text mode. */
 } vgaline_video_mode;
 
@@ -72,9 +74,11 @@ adv_error crtc_import(adv_crtc* crtc, struct vga_info* info, unsigned size_x, un
  */
 extern adv_video_driver video_vgaline_driver;
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

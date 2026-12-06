@@ -43,21 +43,18 @@ enum yytokentype {
 	TEXT = 269
 };
 #endif
-#define OP_LOR 258
+#define OP_LOR  258
 #define OP_LAND 259
-#define OP_GE 260
-#define OP_LE 261
-#define OP_E 262
-#define OP_SR 263
-#define OP_SL 264
-#define WAIT 265
-#define DELAY 266
-#define VAL 267
-#define STRING 268
-#define TEXT 269
-
-
-
+#define OP_GE   260
+#define OP_LE   261
+#define OP_E    262
+#define OP_SR   263
+#define OP_SL   264
+#define WAIT    265
+#define DELAY   266
+#define VAL     267
+#define STRING  268
+#define TEXT    269
 
 #if !defined (YYSTYPE) && !defined (YYSTYPE_IS_DECLARED)
 
@@ -70,9 +67,9 @@ typedef union YYSTYPE {
 } YYSTYPE;
 /* Line 1248 of yacc.c.  */
 
-#define yystype YYSTYPE  /* obsolescent; will be withdrawn */
+#define yystype             YYSTYPE /* obsolescent; will be withdrawn */
 #define YYSTYPE_IS_DECLARED 1
-#define YYSTYPE_IS_TRIVIAL 1
+#define YYSTYPE_IS_TRIVIAL  1
 #endif
 
 extern YYSTYPE yylval;

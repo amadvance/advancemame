@@ -54,7 +54,6 @@
 #define USE_LED
 #endif
 
-
 /**
  * Define to enable the First key hack.
  * This is an HACK to solve a strange problem which happen
@@ -73,17 +72,17 @@ struct keyb_raw_context {
 	struct termios old_kdbtermios;
 	int old_kdbmode;
 	int old_terminalmode;
-	int f; /**< Handle. */
-	adv_bool disable_special_flag; /**< Disable special hotkeys. */
+	int f;                            /**< Handle. */
+	adv_bool disable_special_flag;    /**< Disable special hotkeys. */
 	unsigned map_up_to_low[KEYB_MAX]; /**< Key mapping. */
-	unsigned char state[RAW_MAX]; /**< Key state. */
-	adv_bool graphics_flag; /**< Set the terminal in graphics mode. */
-	adv_bool passive_flag; /**< Be passive on some actions. Required for compatibility with other libs. */
+	unsigned char state[RAW_MAX];     /**< Key state. */
+	adv_bool graphics_flag;           /**< Set the terminal in graphics mode. */
+	adv_bool passive_flag;            /**< Be passive on some actions. Required for compatibility with other libs. */
 #ifdef USE_FIRST_HACK
 	adv_bool first_hack_active; /**< First key hack enabled. */
 #endif
 	unsigned char first_code; /**< First key pressed. */
-	adv_bool first_state; /**< State of processing the first key. */
+	adv_bool first_state;     /**< State of processing the first key. */
 };
 
 static struct keyb_pair {
@@ -348,7 +347,7 @@ err_mode:
 		raw_state.old_kdbmode == K_UNICODE ? "K_UNICODE" :
 		raw_state.old_kdbmode == K_OFF ? "K_OFF" :
 		"other"
-		));
+	));
 	if (ioctl(raw_state.f, KDSKBMODE, raw_state.old_kdbmode) < 0) {
 		/* ignore error */
 		log_std(("keyb:raw: ioctl(KDSKBMODE, old) failed\n"));
@@ -381,7 +380,7 @@ void keyb_raw_disable(void)
 			raw_state.old_terminalmode == KD_GRAPHICS ? "KD_GRAPHICS" :
 			raw_state.old_terminalmode == KD_TEXT ? "KD_TEXT" :
 			"other"
-			));
+		));
 		if (ioctl(raw_state.f, KDSETMODE, raw_state.old_terminalmode) < 0) {
 			/* ignore error */
 			log_std(("ERROR:keyb:raw: ioctl(KDSETMODE, old) failed\n"));
@@ -395,7 +394,7 @@ void keyb_raw_disable(void)
 		raw_state.old_kdbmode == K_UNICODE ? "K_UNICODE" :
 		raw_state.old_kdbmode == K_OFF ? "K_OFF" :
 		"other"
-		));
+	));
 	if (ioctl(raw_state.f, KDSKBMODE, raw_state.old_kdbmode) < 0) {
 		/* ignore error */
 		log_std(("ERROR:keyb:raw: ioctl(KDSKBMODE, old) failed\n"));
@@ -483,19 +482,19 @@ void keyb_raw_led_set(unsigned keyboard, unsigned led_mask)
 
 #define SCANCODE_LCTRL 29
 #define SCANCODE_RCTRL 97
-#define SCANCODE_C 46
-#define SCANCODE_ALT 56
+#define SCANCODE_C     46
+#define SCANCODE_ALT   56
 #define SCANCODE_ALTGR 100
-#define SCANCODE_F1 59
-#define SCANCODE_F2 60
-#define SCANCODE_F3 61
-#define SCANCODE_F4 62
-#define SCANCODE_F5 63
-#define SCANCODE_F6 64
-#define SCANCODE_F7 65
-#define SCANCODE_F8 66
-#define SCANCODE_F9 67
-#define SCANCODE_F10 68
+#define SCANCODE_F1    59
+#define SCANCODE_F2    60
+#define SCANCODE_F3    61
+#define SCANCODE_F4    62
+#define SCANCODE_F5    63
+#define SCANCODE_F6    64
+#define SCANCODE_F7    65
+#define SCANCODE_F8    66
+#define SCANCODE_F9    67
+#define SCANCODE_F10   68
 
 static void keyb_raw_process(unsigned char code)
 {
@@ -509,23 +508,23 @@ static void keyb_raw_process(unsigned char code)
 
 	/* check only if a switch key is pressed/released */
 	switch (code) {
-	case SCANCODE_LCTRL:
-	case SCANCODE_RCTRL:
-	case SCANCODE_C:
-	case SCANCODE_ALT:
-	case SCANCODE_ALTGR:
-	case SCANCODE_F1:
-	case SCANCODE_F2:
-	case SCANCODE_F3:
-	case SCANCODE_F4:
-	case SCANCODE_F5:
-	case SCANCODE_F6:
-	case SCANCODE_F7:
-	case SCANCODE_F8:
-	case SCANCODE_F9:
-	case SCANCODE_F10:
+	case SCANCODE_LCTRL :
+	case SCANCODE_RCTRL :
+	case SCANCODE_C :
+	case SCANCODE_ALT :
+	case SCANCODE_ALTGR :
+	case SCANCODE_F1 :
+	case SCANCODE_F2 :
+	case SCANCODE_F3 :
+	case SCANCODE_F4 :
+	case SCANCODE_F5 :
+	case SCANCODE_F6 :
+	case SCANCODE_F7 :
+	case SCANCODE_F8 :
+	case SCANCODE_F9 :
+	case SCANCODE_F10 :
 		break;
-	default:
+	default :
 		return;
 	}
 
@@ -635,20 +634,20 @@ int keyb_raw_poll(void)
 #ifdef USE_FIRST_HACK
 		if (raw_state.first_hack_active) {
 			switch (raw_state.first_state) {
-			case 0:
+			case 0 :
 				if (pressed) {
 					raw_state.first_code = code;
 					raw_state.first_state = 1;
 				}
 				break;
-			case 1:
+			case 1 :
 				if (code == raw_state.first_code && pressed) {
 					log_std(("keyb:raw: HACK for first key code %d\n", (unsigned)code));
 					pressed = 0;
 					raw_state.first_state = 2;
 				}
 				break;
-			case 2:
+			case 2 :
 				break;
 			}
 		}

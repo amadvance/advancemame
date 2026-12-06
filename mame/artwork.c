@@ -286,7 +286,6 @@
  *                (height of game in artwork pixels)
  */
 
-
 #include "osdepend.h"
 #include "driver.h"
 #include "png.h"
@@ -298,20 +297,18 @@
 #include <ctype.h>
 #include <math.h>
 
-
 /* maxima */
-#define MAX_PIECES				1024
-#define MAX_HINTS_PER_SCANLINE	4
+#define MAX_PIECES             1024
+#define MAX_HINTS_PER_SCANLINE 4
 
 /* fixed-point fraction helpers */
-#define FRAC_BITS				24
-#define FRAC_ONE				(1 << FRAC_BITS)
-#define FRAC_MASK				(FRAC_ONE - 1)
-#define FRAC_HALF				(FRAC_ONE / 2)
+#define FRAC_BITS 24
+#define FRAC_ONE  (1 << FRAC_BITS)
+#define FRAC_MASK (FRAC_ONE - 1)
+#define FRAC_HALF (FRAC_ONE / 2)
 
 /* layer types */
-enum
-{
+enum {
 	LAYER_UNKNOWN,
 	LAYER_BACKDROP,
 	LAYER_OVERLAY,
@@ -323,119 +320,106 @@ enum
 };
 
 /* UI transparency hack */
-#define UI_TRANSPARENT_COLOR16	0xfffe
-#define UI_TRANSPARENT_COLOR32	0xfffffffe
+#define UI_TRANSPARENT_COLOR16 0xfffe
+#define UI_TRANSPARENT_COLOR32 0xfffffffe
 
 /* assemble ARGB components in the platform's preferred format */
-#define ASSEMBLE_ARGB(a,r,g,b)	(((a) << ashift) | ((r) << rshift) | ((g) << gshift) | ((b) << bshift))
+#define ASSEMBLE_ARGB(a, r, g, b) (((a) << ashift) | ((r) << rshift) | ((g) << gshift) | ((b) << bshift))
 
-
-
-struct _artwork_piece
-{
+struct _artwork_piece {
 	/* linkage */
-	struct _artwork_piece *	next;
+	struct _artwork_piece* next;
 
 	/* raw data from the .art file */
-	UINT8					layer;
-	UINT8					has_alpha;
-	int						priority;
-	float					alpha;
-	float					brightness;
-	float					top;
-	float					left;
-	float					bottom;
-	float					right;
-	char *					tag;
-	char *					filename;
-	char *					alpha_filename;
+	UINT8 layer;
+	UINT8 has_alpha;
+	int priority;
+	float alpha;
+	float brightness;
+	float top;
+	float left;
+	float bottom;
+	float right;
+	char* tag;
+	char* filename;
+	char* alpha_filename;
 
 	/* bitmaps */
-	mame_bitmap *	rawbitmap;
-	mame_bitmap *	prebitmap;
-	mame_bitmap *	yrgbbitmap;
-	UINT32 *				scanlinehint;
-	UINT8					blendflags;
+	mame_bitmap* rawbitmap;
+	mame_bitmap* prebitmap;
+	mame_bitmap* yrgbbitmap;
+	UINT32* scanlinehint;
+	UINT8 blendflags;
 
 	/* derived/dynamic data */
-	int						intersects_game;
-	int						visible;
-	rectangle		bounds;
+	int intersects_game;
+	int visible;
+	rectangle bounds;
 };
 typedef struct _artwork_piece artwork_piece;
-
-
 
 static UINT8 rshift, gshift, bshift, ashift;
 static UINT32 nonalpha_mask;
 static UINT32 transparent_color;
 
-static artwork_piece *artwork_list;
+static artwork_piece* artwork_list;
 static int num_underlays, num_overlays, num_bezels;
 static int num_pieces;
 
-static mame_bitmap *underlay, *overlay, *overlay_yrgb, *bezel, *final;
+static mame_bitmap* underlay, * overlay, * overlay_yrgb, * bezel, * final;
 static rectangle underlay_invalid, overlay_invalid, bezel_invalid;
 static rectangle gamerect, screenrect;
 static int gamescale;
 
-static mame_bitmap *uioverlay;
-static UINT32 *uioverlayhint;
+static mame_bitmap* uioverlay;
+static UINT32* uioverlayhint;
 static rectangle uibounds, last_uibounds;
 
-static UINT32 *palette_lookup;
+static UINT32* palette_lookup;
 
 static int original_attributes;
 static UINT8 global_artwork_enable;
 
-static const artwork_overlay_piece *overlay_list;
-static UINT32 *lay_scaled_game;
+static const artwork_overlay_piece* overlay_list;
+static UINT32* lay_scaled_game;
 
-extern mame_bitmap *scrbitmap[];
-
-
+extern mame_bitmap* scrbitmap[];
 
 static int artwork_prep(void);
-static void render_lay_transformed_game(mame_bitmap *, const rgb_t *, mame_display *);
-static int artwork_load(const game_driver *gamename, int width, int height, const artwork_callbacks *callbacks);
+static void render_lay_transformed_game(mame_bitmap*, const rgb_t*, mame_display*);
+static int artwork_load(const game_driver* gamename, int width, int height, const artwork_callbacks* callbacks);
 static int compute_rgb_components(int depth, UINT32 rgb_components[3], UINT32 rgb32_components[3]);
-static int scale_bitmap(artwork_piece *piece, int newwidth, int newheight);
-static void trim_bitmap(artwork_piece *piece);
+static int scale_bitmap(artwork_piece* piece, int newwidth, int newheight);
+static void trim_bitmap(artwork_piece* piece);
 static void sort_pieces(void);
-static void update_palette_lookup(mame_display *display);
+static void update_palette_lookup(mame_display* display);
 static int update_layers(void);
-static void render_game_bitmap(mame_bitmap *bitmap, const rgb_t *palette, mame_display *display);
-static void render_game_bitmap_underlay(mame_bitmap *bitmap, const rgb_t *palette, mame_display *display);
-static void render_game_bitmap_overlay(mame_bitmap *bitmap, const rgb_t *palette, mame_display *display);
-static void render_game_bitmap_underlay_overlay(mame_bitmap *bitmap, const rgb_t *palette, mame_display *display);
-static void render_ui_overlay(mame_bitmap *bitmap, UINT32 *dirty, const rgb_t *palette, mame_display *display);
-static void erase_rect(mame_bitmap *bitmap, const rectangle *bounds, UINT32 color);
-static void alpha_blend_intersecting_rect(mame_bitmap *dstbitmap, const rectangle *dstbounds, mame_bitmap *srcbitmap, const rectangle *srcbounds, const UINT32 *hintlist);
-static void add_intersecting_rect(mame_bitmap *dstbitmap, const rectangle *dstbounds, mame_bitmap *srcbitmap, const rectangle *srcbounds);
-static void cmy_blend_intersecting_rect(mame_bitmap *dstbitmap, mame_bitmap *dstyrgbbitmap, const rectangle *dstbounds, mame_bitmap *srcbitmap, mame_bitmap *srcyrgbbitmap, const rectangle *srcbounds, UINT8 blendflags);
-static int generate_overlay(const artwork_overlay_piece *list, int width, int height);
-static void add_range_to_hint(UINT32 *hintbase, int scanline, int startx, int endx);
-
-
-
+static void render_game_bitmap(mame_bitmap* bitmap, const rgb_t* palette, mame_display* display);
+static void render_game_bitmap_underlay(mame_bitmap* bitmap, const rgb_t* palette, mame_display* display);
+static void render_game_bitmap_overlay(mame_bitmap* bitmap, const rgb_t* palette, mame_display* display);
+static void render_game_bitmap_underlay_overlay(mame_bitmap* bitmap, const rgb_t* palette, mame_display* display);
+static void render_ui_overlay(mame_bitmap* bitmap, UINT32* dirty, const rgb_t* palette, mame_display* display);
+static void erase_rect(mame_bitmap* bitmap, const rectangle* bounds, UINT32 color);
+static void alpha_blend_intersecting_rect(mame_bitmap* dstbitmap, const rectangle* dstbounds, mame_bitmap* srcbitmap, const rectangle* srcbounds, const UINT32* hintlist);
+static void add_intersecting_rect(mame_bitmap* dstbitmap, const rectangle* dstbounds, mame_bitmap* srcbitmap, const rectangle* srcbounds);
+static void cmy_blend_intersecting_rect(mame_bitmap* dstbitmap, mame_bitmap* dstyrgbbitmap, const rectangle* dstbounds, mame_bitmap* srcbitmap, mame_bitmap* srcyrgbbitmap, const rectangle* srcbounds, UINT8 blendflags);
+static int generate_overlay(const artwork_overlay_piece* list, int width, int height);
+static void add_range_to_hint(UINT32* hintbase, int scanline, int startx, int endx);
 
 /**
  * Compute the union of two rects
  */
-INLINE void union_rect(rectangle *dst, const rectangle *src)
+INLINE void union_rect(rectangle* dst, const rectangle* src)
 {
 	if (dst->max_x == 0)
 		*dst = *src;
-	else if (src->max_x != 0)
-	{
+	else if (src->max_x != 0) {
 		dst->min_x = (src->min_x < dst->min_x) ? src->min_x : dst->min_x;
 		dst->max_x = (src->max_x > dst->max_x) ? src->max_x : dst->max_x;
 		dst->min_y = (src->min_y < dst->min_y) ? src->min_y : dst->min_y;
 		dst->max_y = (src->max_y > dst->max_y) ? src->max_y : dst->max_y;
 	}
 }
-
-
 
 /**
  * Compute the effective brightness for an RGB pixel
@@ -444,8 +428,6 @@ INLINE UINT8 compute_brightness(rgb_t rgb)
 {
 	return (RGB_RED(rgb) * 222 + RGB_GREEN(rgb) * 707 + RGB_BLUE(rgb) * 71) / 1000;
 }
-
-
 
 /**
  * Compute a premultiplied pixel
@@ -459,10 +441,8 @@ INLINE UINT32 compute_pre_pixel(UINT8 a, UINT8 r, UINT8 g, UINT8 b)
 
 	/* compute the inverted alpha */
 	a = 0xff - a;
-	return ASSEMBLE_ARGB(a,r,g,b);
+	return ASSEMBLE_ARGB(a, r, g, b);
 }
-
-
 
 /**
  * Compute a YRGB pixel
@@ -474,10 +454,8 @@ INLINE UINT32 compute_yrgb_pixel(UINT8 a, UINT8 r, UINT8 g, UINT8 b)
 	bright = (bright * a) >> 8;
 
 	/* now assemble */
-	return MAKE_ARGB(bright,r,g,b);
+	return MAKE_ARGB(bright, r, g, b);
 }
-
-
 
 /**
  * Add two pixels and clamp each component to the max
@@ -492,29 +470,24 @@ INLINE UINT32 add_and_clamp(UINT32 game, UINT32 underpix)
 		temp1 |= 0xff000000;
 
 	/* handle carry out of next component */
-	if (temp2 & 0x01000000)
-	{
+	if (temp2 & 0x01000000) {
 		temp1 -= 0x01000000;
 		temp1 |= 0x00ff0000;
 	}
 
 	/* handle carry out of next component */
-	if (temp2 & 0x00010000)
-	{
+	if (temp2 & 0x00010000) {
 		temp1 -= 0x00010000;
 		temp1 |= 0x0000ff00;
 	}
 
 	/* handle carry out of final component */
-	if (temp2 & 0x00000100)
-	{
+	if (temp2 & 0x00000100) {
 		temp1 -= 0x00000100;
 		temp1 |= 0x000000ff;
 	}
 	return temp1;
 }
-
-
 
 /**
  * Blend two pixels with overlay
@@ -526,8 +499,7 @@ INLINE UINT32 blend_over(UINT32 game, UINT32 pre, UINT32 yrgb)
 		return pre;
 
 	/* case 2: apply the effect */
-	else
-	{
+	else {
 		UINT8 bright = RGB_GREEN(game);
 		UINT8 r, g, b;
 
@@ -535,12 +507,9 @@ INLINE UINT32 blend_over(UINT32 game, UINT32 pre, UINT32 yrgb)
 		r = (RGB_RED(yrgb) * bright) / 256;
 		g = (RGB_GREEN(yrgb) * bright) / 256;
 		b = (RGB_BLUE(yrgb) * bright) / 256;
-		return pre + ASSEMBLE_ARGB(0,r,g,b);
+		return pre + ASSEMBLE_ARGB(0, r, g, b);
 	}
 }
-
-
-
 
 /**
  * artwork_create_display - tweak the display
@@ -555,14 +524,14 @@ static void artwork_lay_exit(void)
 	}
 }
 
-int artwork_create_display(osd_create_params *params, UINT32 *rgb_components, const artwork_callbacks *callbacks)
+int artwork_create_display(osd_create_params* params, UINT32* rgb_components, const artwork_callbacks* callbacks)
 {
 	int original_width = params->width;
 	int original_height = params->height;
 	int original_depth = params->depth;
 	double min_x, min_y, max_x, max_y;
 	UINT32 rgb32_components[3];
-	artwork_piece *piece;
+	artwork_piece* piece;
 
 	/* reset UI */
 	uioverlay = NULL;
@@ -577,9 +546,9 @@ int artwork_create_display(osd_create_params *params, UINT32 *rgb_components, co
 
 	/* .lay rotation precedes the final OSD monitor orientation. */
 	if (artwork_lay_screen_swapped()) {
-		int t=original_width;
-		original_width=original_height;original_height=t;
-		t=params->aspect_x;params->aspect_x=params->aspect_y;params->aspect_y=t;
+		int t = original_width;
+		original_width = original_height; original_height = t;
+		t = params->aspect_x; params->aspect_x = params->aspect_y; params->aspect_y = t;
 	}
 	/* determine the game bitmap scale factor */
 	gamescale = options.artwork_res;
@@ -591,14 +560,12 @@ int artwork_create_display(osd_create_params *params, UINT32 *rgb_components, co
 	/* compute the extent of all the artwork */
 	min_x = min_y = 0.0;
 	max_x = max_y = 1.0;
-	if (!options.artwork_crop)
-	{
+	if (!options.artwork_crop) {
 		artwork_lay_range range;
 		artwork_lay_extents(&range);
 		min_x = range.left; min_y = range.top;
 		max_x = range.right; max_y = range.bottom;
-		for (piece = artwork_list; piece; piece = piece->next)
-		{
+		for (piece = artwork_list; piece; piece = piece->next) {
 			if (piece->left < min_x) min_x = piece->left;
 			if (piece->right > max_x) max_x = piece->right;
 			if (piece->top < min_y) min_y = piece->top;
@@ -613,16 +580,13 @@ int artwork_create_display(osd_create_params *params, UINT32 *rgb_components, co
 	params->aspect_y = (int)((double)params->aspect_y * 100. * (max_y - min_y));
 
 	/* vector games need to fit inside the original bounds, so scale back down */
-	if (params->video_attributes & VIDEO_TYPE_VECTOR)
-	{
+	if (params->video_attributes & VIDEO_TYPE_VECTOR) {
 		/* shrink the width/height if over */
-		if (params->width > original_width)
-		{
+		if (params->width > original_width) {
 			params->width = original_width;
 			params->height = original_width * params->aspect_y / params->aspect_x;
 		}
-		if (params->height > original_height)
-		{
+		if (params->height > original_height) {
 			params->height = original_height;
 			params->width = original_height * params->aspect_x / params->aspect_y;
 		}
@@ -672,15 +636,13 @@ int artwork_create_display(osd_create_params *params, UINT32 *rgb_components, co
 		return 1;
 
 	/* fill in our own RGB components */
-	if (compute_rgb_components(original_depth, rgb_components, rgb32_components))
-	{
+	if (compute_rgb_components(original_depth, rgb_components, rgb32_components)) {
 		osd_close_display();
 		return 1;
 	}
 
 	/* now compute all the artwork pieces' coordinates */
-	for (piece = artwork_list; piece; piece = piece->next)
-	{
+	for (piece = artwork_list; piece; piece = piece->next) {
 		piece->bounds.min_x = (int)((piece->left - min_x) * (double)(original_width * gamescale) + 0.5);
 		piece->bounds.min_y = (int)((piece->top - min_y) * (double)(original_height * gamescale) + 0.5);
 		piece->bounds.max_x = (int)((piece->right - min_x) * (double)(original_width * gamescale) + 0.5) - 1;
@@ -692,8 +654,6 @@ int artwork_create_display(osd_create_params *params, UINT32 *rgb_components, co
 	return artwork_prep();
 }
 
-
-
 /**
  * Checks to see if the artwork system is currently active
  */
@@ -702,34 +662,30 @@ static int artwork_system_active(void)
 	return artwork_list || artwork_lay_active() || uioverlay;
 }
 
-
-
 /**
  * Resize artwork when the game changes resolution
  */
-void artwork_update_visible_area(mame_display *display)
+void artwork_update_visible_area(mame_display* display)
 {
 	double min_x, min_y, max_x, max_y;
 	int width, height;
-	int original_width = ( display->game_visible_area.max_x - display->game_visible_area.min_x ) + 1;
-	int original_height = ( display->game_visible_area.max_y - display->game_visible_area.min_y ) + 1;
+	int original_width = (display->game_visible_area.max_x - display->game_visible_area.min_x) + 1;
+	int original_height = (display->game_visible_area.max_y - display->game_visible_area.min_y) + 1;
 
-	artwork_piece *piece;
+	artwork_piece* piece;
 	if (artwork_lay_screen_swapped()) {
-		int t=original_width;
-		original_width=original_height;original_height=t;
+		int t = original_width;
+		original_width = original_height; original_height = t;
 	}
 	/* compute the extent of all the artwork */
 	min_x = min_y = 0.0;
 	max_x = max_y = 1.0;
-	if (!options.artwork_crop)
-	{
+	if (!options.artwork_crop) {
 		artwork_lay_range range;
 		artwork_lay_extents(&range);
 		min_x = range.left; min_y = range.top;
 		max_x = range.right; max_y = range.bottom;
-		for (piece = artwork_list; piece; piece = piece->next)
-		{
+		for (piece = artwork_list; piece; piece = piece->next) {
 			if (piece->left < min_x) min_x = piece->left;
 			if (piece->right > max_x) max_x = piece->right;
 			if (piece->top < min_y) min_y = piece->top;
@@ -752,8 +708,7 @@ void artwork_update_visible_area(mame_display *display)
 	gamerect.max_y = gamerect.min_y + original_height * gamescale - 1;
 
 	/* now compute all the artwork pieces' coordinates */
-	for (piece = artwork_list; piece; piece = piece->next)
-	{
+	for (piece = artwork_list; piece; piece = piece->next) {
 		piece->bounds.min_x = (int)((piece->left - min_x) * (double)(original_width * gamescale) + 0.5);
 		piece->bounds.min_y = (int)((piece->top - min_y) * (double)(original_height * gamescale) + 0.5);
 		piece->bounds.max_x = (int)((piece->right - min_x) * (double)(original_width * gamescale) + 0.5) - 1;
@@ -766,20 +721,17 @@ void artwork_update_visible_area(mame_display *display)
 	artwork_prep();
 }
 
-
-
 /**
  * Update the screen, adjusting for artwork
  */
-void artwork_update_video_and_audio(mame_display *display)
+void artwork_update_video_and_audio(mame_display* display)
 {
 	static rectangle ui_changed_bounds;
 	static int ui_changed;
 	int artwork_changed = 0, ui_visible = 0;
 
 	/* do nothing if no artwork */
-	if (!artwork_system_active())
-	{
+	if (!artwork_system_active()) {
 		osd_update_video_and_audio(display);
 		return;
 	}
@@ -795,15 +747,13 @@ void artwork_update_video_and_audio(mame_display *display)
 		update_palette_lookup(display);
 
 	/* process the artwork and UI only if we're not frameskipping */
-	if (display->changed_flags & GAME_BITMAP_CHANGED)
-	{
+	if (display->changed_flags & GAME_BITMAP_CHANGED) {
 		/* see if there's any UI to display this frame */
 		ui_visible = (uibounds.max_x != 0);
 
 		/* if the UI bounds changed, refresh everything */
 		if (last_uibounds.min_x != uibounds.min_x || last_uibounds.min_y != uibounds.min_y ||
-			last_uibounds.max_x != uibounds.max_x || last_uibounds.max_y != uibounds.max_y)
-		{
+			last_uibounds.max_x != uibounds.max_x || last_uibounds.max_y != uibounds.max_y) {
 			/* compute the union of the two rects */
 			ui_changed_bounds = last_uibounds;
 			union_rect(&ui_changed_bounds, &uibounds);
@@ -814,8 +764,7 @@ void artwork_update_video_and_audio(mame_display *display)
 		}
 
 		/* if we have changed pending, mark the artwork dirty */
-		if (ui_changed)
-		{
+		if (ui_changed) {
 			union_rect(&underlay_invalid, &ui_changed_bounds);
 			union_rect(&overlay_invalid, &ui_changed_bounds);
 			union_rect(&bezel_invalid, &ui_changed_bounds);
@@ -823,18 +772,15 @@ void artwork_update_video_and_audio(mame_display *display)
 		}
 
 		/* artwork disabled case */
-		if (!global_artwork_enable)
-		{
-			fillbitmap(final, MAKE_ARGB(0,0,0,0), NULL);
+		if (!global_artwork_enable) {
+			fillbitmap(final, MAKE_ARGB(0, 0, 0, 0), NULL);
 			union_rect(&underlay_invalid, &screenrect);
 			union_rect(&overlay_invalid, &screenrect);
 			union_rect(&bezel_invalid, &screenrect);
 			render_game_bitmap(display->game_bitmap, palette_lookup, display);
 		}
-
 		/* artwork enabled */
-		else
-		{
+		else {
 			/* update the underlay and overlay */
 			artwork_changed = update_layers();
 			/* Reset pixels outside gamerect before repainting the scene. */
@@ -867,9 +813,8 @@ void artwork_update_video_and_audio(mame_display *display)
 			}
 
 			/* apply the bezel */
-			if (num_bezels)
-			{
-				artwork_piece *piece;
+			if (num_bezels) {
+				artwork_piece* piece;
 				for (piece = artwork_list; piece; piece = piece->next)
 					if (piece->layer >= LAYER_BEZEL && piece->intersects_game)
 						alpha_blend_intersecting_rect(final, &gamerect, piece->prebitmap, &piece->bounds, piece->scanlinehint);
@@ -881,8 +826,7 @@ void artwork_update_video_and_audio(mame_display *display)
 			render_ui_overlay(uioverlay, uioverlayhint, palette_lookup, display);
 
 		/* if artwork changed, or there's UI, we can't use dirty pixels */
-		if (artwork_changed || ui_changed || ui_visible)
-		{
+		if (artwork_changed || ui_changed || ui_visible) {
 			display->changed_flags &= ~VECTOR_PIXELS_CHANGED;
 			display->vector_dirty_pixels = NULL;
 		}
@@ -903,15 +847,12 @@ void artwork_update_video_and_audio(mame_display *display)
 		uibounds.max_x = 0;
 }
 
-
-
 /**
  * Override certain parameters when saving a screenshot
  */
-void artwork_override_screenshot_params(mame_bitmap **bitmap, rectangle *rect, UINT32 *rgb_components)
+void artwork_override_screenshot_params(mame_bitmap** bitmap, rectangle* rect, UINT32* rgb_components)
 {
-	if ((*bitmap == scrbitmap[0] || *bitmap == uioverlay) && artwork_system_active())
-	{
+	if ((*bitmap == scrbitmap[0] || *bitmap == uioverlay) && artwork_system_active()) {
 		*rect = screenrect;
 
 		/* snapshots require correct direct_rgb_components */
@@ -922,17 +863,13 @@ void artwork_override_screenshot_params(mame_bitmap **bitmap, rectangle *rect, U
 	}
 }
 
-
-
 /**
  * Get the UI bitmap
  */
-mame_bitmap *artwork_get_ui_bitmap(void)
+mame_bitmap* artwork_get_ui_bitmap(void)
 {
 	return uioverlay ? uioverlay : scrbitmap[0];
 }
-
-
 
 /**
  * Mark a portion of the UI bitmap dirty
@@ -940,8 +877,7 @@ mame_bitmap *artwork_get_ui_bitmap(void)
 void artwork_mark_ui_dirty(int minx, int miny, int maxx, int maxy)
 {
 	/* add to the UI overlay hint if it exists */
-	if (uioverlayhint)
-	{
+	if (uioverlayhint) {
 		rectangle rect;
 		int y;
 
@@ -969,26 +905,19 @@ void artwork_mark_ui_dirty(int minx, int miny, int maxx, int maxy)
 	}
 }
 
-
-
 /**
  * Get the real screen size
  */
-void artwork_get_screensize(int *width, int *height)
+void artwork_get_screensize(int* width, int* height)
 {
-	if (artwork_list || artwork_lay_active())
-	{
+	if (artwork_list || artwork_lay_active()) {
 		*width = screenrect.max_x - screenrect.min_x + 1;
 		*height = screenrect.max_y - screenrect.min_y + 1;
-	}
-	else
-	{
+	} else {
 		*width = Machine->drv->screen_width;
 		*height = Machine->drv->screen_height;
 	}
 }
-
-
 
 /**
  * Globally enable/disable artwork
@@ -998,32 +927,26 @@ void artwork_enable(int enable)
 	global_artwork_enable = enable;
 }
 
-
-
 /**
  * Set the hard-coded overlay for this game
  */
-void artwork_set_overlay(const artwork_overlay_piece *overlist)
+void artwork_set_overlay(const artwork_overlay_piece* overlist)
 {
 	overlay_list = overlist;
 }
 
-
-
 /**
  * Show/hide a tagged piece of art
  */
-void artwork_show(const char *tag, int show)
+void artwork_show(const char* tag, int show)
 {
-	artwork_piece *piece;
+	artwork_piece* piece;
 
 	/* find all the pieces that match the tag */
 	for (piece = artwork_list; piece; piece = piece->next)
-		if (piece->tag && !strcmp(piece->tag, tag))
-		{
+		if (piece->tag && !strcmp(piece->tag, tag)) {
 			/* if the state is changing, invalidate that area */
-			if (piece->visible != show)
-			{
+			if (piece->visible != show) {
 				piece->visible = show;
 
 				/* backdrop */
@@ -1041,21 +964,17 @@ void artwork_show(const char *tag, int show)
 		}
 }
 
-
-
-
 /**
  * Update any dirty areas of the layers
  */
 static int update_layers(void)
 {
-	artwork_piece *piece = artwork_list;
+	artwork_piece* piece = artwork_list;
 	rectangle combined;
 	int changed = 0;
 
 	/* update the underlays */
-	if (underlay_invalid.max_x != 0)
-	{
+	if (underlay_invalid.max_x != 0) {
 		sect_rect(&underlay_invalid, &screenrect);
 		erase_rect(underlay, &underlay_invalid, 0);
 		for (piece = artwork_list; piece; piece = piece->next)
@@ -1064,19 +983,17 @@ static int update_layers(void)
 	}
 
 	/* update the overlays */
-	if (overlay_invalid.max_x != 0)
-	{
+	if (overlay_invalid.max_x != 0) {
 		sect_rect(&overlay_invalid, &screenrect);
 		erase_rect(overlay, &overlay_invalid, transparent_color);
-		erase_rect(overlay_yrgb, &overlay_invalid, ASSEMBLE_ARGB(0,0xff,0xff,0xff));
+		erase_rect(overlay_yrgb, &overlay_invalid, ASSEMBLE_ARGB(0, 0xff, 0xff, 0xff));
 		for (piece = artwork_list; piece; piece = piece->next)
 			if (piece->layer == LAYER_OVERLAY && piece->visible && piece->prebitmap)
 				cmy_blend_intersecting_rect(overlay, overlay_yrgb, &overlay_invalid, piece->prebitmap, piece->yrgbbitmap, &piece->bounds, piece->blendflags);
 	}
 
 	/* update the bezels */
-	if (bezel_invalid.max_x != 0)
-	{
+	if (bezel_invalid.max_x != 0) {
 		sect_rect(&bezel_invalid, &screenrect);
 		erase_rect(bezel, &bezel_invalid, transparent_color);
 		for (piece = artwork_list; piece; piece = piece->next)
@@ -1088,8 +1005,7 @@ static int update_layers(void)
 	combined = underlay_invalid;
 	union_rect(&combined, &overlay_invalid);
 	union_rect(&combined, &bezel_invalid);
-	if (combined.max_x != 0)
-	{
+	if (combined.max_x != 0) {
 		/* blend into the final bitmap */
 		erase_rect(final, &combined, 0);
 		alpha_blend_intersecting_rect(final, &combined, underlay, &screenrect, NULL);
@@ -1105,30 +1021,25 @@ static int update_layers(void)
 	return changed;
 }
 
-
-
 /**
  * Erase the given bounds of a 32bpp bitmap
  */
-static void erase_rect(mame_bitmap *bitmap, const rectangle *bounds, UINT32 color)
+static void erase_rect(mame_bitmap* bitmap, const rectangle* bounds, UINT32 color)
 {
 	int x, y;
 
 	/* loop over rows */
-	for (y = bounds->min_y; y <= bounds->max_y; y++)
-	{
-		UINT32 *dest = (UINT32 *)bitmap->base + y * bitmap->rowpixels;
+	for (y = bounds->min_y; y <= bounds->max_y; y++) {
+		UINT32* dest = (UINT32*)bitmap->base + y * bitmap->rowpixels;
 		for (x = bounds->min_x; x <= bounds->max_x; x++)
 			dest[x] = color;
 	}
 }
 
-
-
 /**
  * Alpha blend an artwork piece into a bitmap
  */
-static void alpha_blend_intersecting_rect(mame_bitmap *dstbitmap, const rectangle *dstbounds, mame_bitmap *srcbitmap, const rectangle *srcbounds, const UINT32 *hintlist)
+static void alpha_blend_intersecting_rect(mame_bitmap* dstbitmap, const rectangle* dstbounds, mame_bitmap* srcbitmap, const rectangle* srcbounds, const UINT32* hintlist)
 {
 	rectangle sect = *srcbounds;
 	UINT32 dummy_range[2];
@@ -1151,15 +1062,13 @@ static void alpha_blend_intersecting_rect(mame_bitmap *dstbitmap, const rectangl
 		hintlist -= srcbounds->min_y * MAX_HINTS_PER_SCANLINE;
 
 	/* loop over rows */
-	for (y = sect.min_y; y <= sect.max_y; y++)
-	{
-		UINT32 *src = (UINT32 *)srcbitmap->base + (y - srcbounds->min_y) * srcbitmap->rowpixels;
-		UINT32 *dest = (UINT32 *)dstbitmap->base + y * dstbitmap->rowpixels + srcbounds->min_x;
-		const UINT32 *hint = hintlist ? &hintlist[y * MAX_HINTS_PER_SCANLINE] : &dummy_range[0];
+	for (y = sect.min_y; y <= sect.max_y; y++) {
+		UINT32* src = (UINT32*)srcbitmap->base + (y - srcbounds->min_y) * srcbitmap->rowpixels;
+		UINT32* dest = (UINT32*)dstbitmap->base + y * dstbitmap->rowpixels + srcbounds->min_x;
+		const UINT32* hint = hintlist ? &hintlist[y * MAX_HINTS_PER_SCANLINE] : &dummy_range[0];
 
 		/* loop over hints */
-		for (h = 0; h < MAX_HINTS_PER_SCANLINE && hint[h] != 0; h++)
-		{
+		for (h = 0; h < MAX_HINTS_PER_SCANLINE && hint[h] != 0; h++) {
 			int start = hint[h] >> 16;
 			int stop = hint[h] & 0xffff;
 
@@ -1174,8 +1083,7 @@ static void alpha_blend_intersecting_rect(mame_bitmap *dstbitmap, const rectangl
 				continue;
 
 			/* loop over columns */
-			for (x = start; x <= stop; x++)
-			{
+			for (x = start; x <= stop; x++) {
 				/* we don't bother optimizing for transparent here because we hope that the */
 				/* hints have removed most of the need */
 				UINT32 pix = src[x];
@@ -1187,8 +1095,7 @@ static void alpha_blend_intersecting_rect(mame_bitmap *dstbitmap, const rectangl
 					dest[x] = pix;
 
 				/* otherwise, we do a proper blend */
-				else
-				{
+				else {
 					int r = ((pix >> rshift) & 0xff) + ((alpha * ((dpix >> rshift) & 0xff)) >> 8);
 					int g = ((pix >> gshift) & 0xff) + ((alpha * ((dpix >> gshift) & 0xff)) >> 8);
 					int b = ((pix >> bshift) & 0xff) + ((alpha * ((dpix >> bshift) & 0xff)) >> 8);
@@ -1196,19 +1103,17 @@ static void alpha_blend_intersecting_rect(mame_bitmap *dstbitmap, const rectangl
 					/* add the alpha values in inverted space (looks weird but is correct) */
 					int a = alpha + ((dpix >> ashift) & 0xff) - 0xff;
 					if (a < 0) a = 0;
-					dest[x] = ASSEMBLE_ARGB(a,r,g,b);
+					dest[x] = ASSEMBLE_ARGB(a, r, g, b);
 				}
 			}
 		}
 	}
 }
 
-
-
 /**
  * Add a artwork piece into a bitmap
  */
-static void add_intersecting_rect(mame_bitmap *dstbitmap, const rectangle *dstbounds, mame_bitmap *srcbitmap, const rectangle *srcbounds)
+static void add_intersecting_rect(mame_bitmap* dstbitmap, const rectangle* dstbounds, mame_bitmap* srcbitmap, const rectangle* srcbounds)
 {
 	rectangle sect = *srcbounds;
 	int x, y, width;
@@ -1218,14 +1123,12 @@ static void add_intersecting_rect(mame_bitmap *dstbitmap, const rectangle *dstbo
 	width = sect.max_x - sect.min_x + 1;
 
 	/* loop over rows */
-	for (y = sect.min_y; y <= sect.max_y; y++)
-	{
-		UINT32 *src = (UINT32 *)srcbitmap->base + (y - srcbounds->min_y) * srcbitmap->rowpixels + (sect.min_x - srcbounds->min_x);
-		UINT32 *dest = (UINT32 *)dstbitmap->base + y * dstbitmap->rowpixels + sect.min_x;
+	for (y = sect.min_y; y <= sect.max_y; y++) {
+		UINT32* src = (UINT32*)srcbitmap->base + (y - srcbounds->min_y) * srcbitmap->rowpixels + (sect.min_x - srcbounds->min_x);
+		UINT32* dest = (UINT32*)dstbitmap->base + y * dstbitmap->rowpixels + sect.min_x;
 
 		/* loop over columns */
-		for (x = 0; x < width; x++)
-		{
+		for (x = 0; x < width; x++) {
 			UINT32 pix = src[x];
 
 			/* just add and clamp */
@@ -1235,14 +1138,12 @@ static void add_intersecting_rect(mame_bitmap *dstbitmap, const rectangle *dstbo
 	}
 }
 
-
-
 /**
  * CMY blend an artwork piece into a bitmap
  */
 static void cmy_blend_intersecting_rect(
-	mame_bitmap *dstprebitmap, mame_bitmap *dstyrgbbitmap, const rectangle *dstbounds,
-	mame_bitmap *srcprebitmap, mame_bitmap *srcyrgbbitmap, const rectangle *srcbounds,
+	mame_bitmap* dstprebitmap, mame_bitmap* dstyrgbbitmap, const rectangle* dstbounds,
+	mame_bitmap* srcprebitmap, mame_bitmap* srcyrgbbitmap, const rectangle* srcbounds,
 	UINT8 blendflags)
 {
 	rectangle sect = *srcbounds;
@@ -1253,39 +1154,31 @@ static void cmy_blend_intersecting_rect(
 	width = sect.max_x - sect.min_x + 1;
 
 	/* loop over rows */
-	for (y = sect.min_y; y <= sect.max_y; y++)
-	{
-		UINT32 *srcpre = (UINT32 *)srcprebitmap->base + (y - srcbounds->min_y) * srcprebitmap->rowpixels + (sect.min_x - srcbounds->min_x);
-		UINT32 *srcyrgb = (UINT32 *)srcyrgbbitmap->base + (y - srcbounds->min_y) * srcyrgbbitmap->rowpixels + (sect.min_x - srcbounds->min_x);
-		UINT32 *destpre = (UINT32 *)dstprebitmap->base + y * dstprebitmap->rowpixels + sect.min_x;
-		UINT32 *destyrgb = (UINT32 *)dstyrgbbitmap->base + y * dstyrgbbitmap->rowpixels + sect.min_x;
+	for (y = sect.min_y; y <= sect.max_y; y++) {
+		UINT32* srcpre = (UINT32*)srcprebitmap->base + (y - srcbounds->min_y) * srcprebitmap->rowpixels + (sect.min_x - srcbounds->min_x);
+		UINT32* srcyrgb = (UINT32*)srcyrgbbitmap->base + (y - srcbounds->min_y) * srcyrgbbitmap->rowpixels + (sect.min_x - srcbounds->min_x);
+		UINT32* destpre = (UINT32*)dstprebitmap->base + y * dstprebitmap->rowpixels + sect.min_x;
+		UINT32* destyrgb = (UINT32*)dstyrgbbitmap->base + y * dstyrgbbitmap->rowpixels + sect.min_x;
 
 		/* loop over columns */
-		for (x = 0; x < width; x++)
-		{
+		for (x = 0; x < width; x++) {
 			UINT32 spre = srcpre[x];
 			UINT32 dpre = destpre[x];
 			UINT32 syrgb = srcyrgb[x];
 			UINT32 dyrgb = destyrgb[x];
 
 			/* handle "non-blending" mode */
-			if (blendflags & OVERLAY_FLAG_NOBLEND)
-			{
-				if ((spre & nonalpha_mask) && spre >= dpre)
-				{
+			if (blendflags & OVERLAY_FLAG_NOBLEND) {
+				if ((spre & nonalpha_mask) && spre >= dpre) {
 					destpre[x] = spre;
 					destyrgb[x] = syrgb;
 				}
 			}
-
 			/* simple copy if nothing at the dest */
-			else if (dpre == transparent_color && dyrgb == 0)
-			{
+			else if (dpre == transparent_color && dyrgb == 0) {
 				destpre[x] = spre;
 				destyrgb[x] = syrgb;
-			}
-			else
-			{
+			} else {
 				/* subtract CMY and alpha from each pixel */
 				int sc = (~syrgb >> rshift) & 0xff;
 				int sm = (~syrgb >> gshift) & 0xff;
@@ -1312,8 +1205,7 @@ static void cmy_blend_intersecting_rect(
 				max = (dy > max) ? dy : max;
 
 				/* if that's out of range, scale by it */
-				if (max > 0xff)
-				{
+				if (max > 0xff) {
 					dc = (dc * 0xff) / max;
 					dm = (dm * 0xff) / max;
 					dy = (dy * 0xff) / max;
@@ -1325,36 +1217,30 @@ static void cmy_blend_intersecting_rect(
 				db = dy ^ 0xff;
 
 				/* recompute the two pixels */
-				destpre[x] = compute_pre_pixel(da,dr,dg,db);
-				destyrgb[x] = compute_yrgb_pixel(da,dr,dg,db);
+				destpre[x] = compute_pre_pixel(da, dr, dg, db);
+				destyrgb[x] = compute_yrgb_pixel(da, dr, dg, db);
 			}
 		}
 	}
 }
 
-
-
-
 /**
  * update_palette - update any dirty palette
  * entries
  */
-static void update_palette_lookup(mame_display *display)
+static void update_palette_lookup(mame_display* display)
 {
 	int i, j;
 
 	/* loop over dirty colors in batches of 32 */
-	for (i = 0; i < display->game_palette_entries; i += 32)
-	{
+	for (i = 0; i < display->game_palette_entries; i += 32) {
 		UINT32 dirtyflags = display->game_palette_dirty[i / 32];
-		if (dirtyflags)
-		{
+		if (dirtyflags) {
 			display->game_palette_dirty[i / 32] = 0;
 
 			/* loop over all 32 bits and update dirty entries */
 			for (j = 0; j < 32; j++, dirtyflags >>= 1)
-				if (dirtyflags & 1)
-				{
+				if (dirtyflags & 1) {
 					/* extract the RGB values */
 					rgb_t rgbvalue = display->game_palette[i + j];
 					int r = RGB_RED(rgbvalue);
@@ -1368,62 +1254,54 @@ static void update_palette_lookup(mame_display *display)
 	}
 }
 
-
-
 /*
  * render_game_bitmap - render the game bitmap
  * raw
  */
 
-#define PIXEL(x,y,srcdstbase,srcdstrpix,bits)	(*((UINT##bits *)srcdstbase##base + (y) * srcdstrpix##rowpixels + (x)))
+#define PIXEL(x, y, srcdstbase, srcdstrpix, bits) (*((UINT ## bits*)srcdstbase ## base + (y) * srcdstrpix ## rowpixels + (x)))
 
-static void render_game_bitmap(mame_bitmap *bitmap, const rgb_t *palette, mame_display *display)
+static void render_game_bitmap(mame_bitmap* bitmap, const rgb_t* palette, mame_display* display)
 {
 	int srcrowpixels = bitmap->rowpixels;
 	int dstrowpixels = final->rowpixels;
-	void *srcbase, *dstbase;
+	void* srcbase, * dstbase;
 	int width, height;
 	int x, y;
 	int src_dx, src_dy, src_dp, src_dw;
-	UINT8 *src_ptr;
+	UINT8* src_ptr;
 	int scaled_dx, scaled_dy, scaled_dp, scaled_dw;
-	UINT8 *scaled_ptr;
+	UINT8* scaled_ptr;
 
 	/* compute common parameters */
 	width = Machine->absolute_visible_area.max_x - Machine->absolute_visible_area.min_x + 1;
 	height = Machine->absolute_visible_area.max_y - Machine->absolute_visible_area.min_y + 1;
-	srcbase = (UINT8 *)bitmap->base + Machine->absolute_visible_area.min_y * bitmap->rowbytes;
-	dstbase = (UINT8 *)final->base + gamerect.min_y * final->rowbytes + gamerect.min_x * sizeof(UINT32);
+	srcbase = (UINT8*)bitmap->base + Machine->absolute_visible_area.min_y * bitmap->rowbytes;
+	dstbase = (UINT8*)final->base + gamerect.min_y * final->rowbytes + gamerect.min_x * sizeof(UINT32);
 
 	/* vector case */
-	if (display->changed_flags & VECTOR_PIXELS_CHANGED)
-	{
+	if (display->changed_flags & VECTOR_PIXELS_CHANGED) {
 		vector_pixel_t offset = VECTOR_PIXEL(gamerect.min_x, gamerect.min_y);
-		vector_pixel_t *list = display->vector_dirty_pixels;
+		vector_pixel_t* list = display->vector_dirty_pixels;
 
 		/* 16/15bpp case */
-		if (bitmap->depth != 32)
-		{
-			while (*list != VECTOR_PIXEL_END)
-			{
+		if (bitmap->depth != 32) {
+			while (*list != VECTOR_PIXEL_END) {
 				vector_pixel_t coords = *list;
 				x = VECTOR_PIXEL_X(coords);
 				y = VECTOR_PIXEL_Y(coords);
 				*list++ = coords + offset;
-				PIXEL(x,y,dst,dst,32) = palette[PIXEL(x,y,src,src,16)];
+				PIXEL(x, y, dst, dst, 32) = palette[PIXEL(x, y, src, src, 16)];
 			}
 		}
-
 		/* 32bpp case */
-		else
-		{
-			while (*list != VECTOR_PIXEL_END)
-			{
+		else {
+			while (*list != VECTOR_PIXEL_END) {
 				vector_pixel_t coords = *list;
 				x = VECTOR_PIXEL_X(coords);
 				y = VECTOR_PIXEL_Y(coords);
 				*list++ = coords + offset;
-				PIXEL(x,y,dst,dst,32) = PIXEL(x,y,src,src,32);
+				PIXEL(x, y, dst, dst, 32) = PIXEL(x, y, src, src, 32);
 			}
 		}
 
@@ -1431,27 +1309,21 @@ static void render_game_bitmap(mame_bitmap *bitmap, const rgb_t *palette, mame_d
 	}
 
 	/* 1x scale */
-	if (gamescale == 1)
-	{
+	if (gamescale == 1) {
 		/* 16/15bpp case */
-		if (bitmap->depth != 32)
-		{
-			for (y = 0; y < height; y++)
-			{
-				UINT16 *src = (UINT16 *)srcbase + y * srcrowpixels + Machine->absolute_visible_area.min_x;
-				UINT32 *dst = (UINT32 *)dstbase + y * dstrowpixels;
+		if (bitmap->depth != 32) {
+			for (y = 0; y < height; y++) {
+				UINT16* src = (UINT16*)srcbase + y * srcrowpixels + Machine->absolute_visible_area.min_x;
+				UINT32* dst = (UINT32*)dstbase + y * dstrowpixels;
 				for (x = 0; x < width; x++)
 					*dst++ = palette[*src++];
 			}
 		}
-
 		/* 32bpp case */
-		else
-		{
-			for (y = 0; y < height; y++)
-			{
-				UINT32 *src = (UINT32 *)srcbase + y * srcrowpixels + Machine->absolute_visible_area.min_x;
-				UINT32 *dst = (UINT32 *)dstbase + y * dstrowpixels;
+		else {
+			for (y = 0; y < height; y++) {
+				UINT32* src = (UINT32*)srcbase + y * srcrowpixels + Machine->absolute_visible_area.min_x;
+				UINT32* dst = (UINT32*)dstbase + y * dstrowpixels;
 				for (x = 0; x < width; x++)
 					*dst++ = *src++;
 			}
@@ -1465,7 +1337,7 @@ static void render_game_bitmap(mame_bitmap *bitmap, const rgb_t *palette, mame_d
 	src_dy = height;
 	src_dp = bitmap->depth != 32 ? 2 : 4;
 	src_dw = bitmap->rowbytes;
-	src_ptr = (UINT8 *)bitmap->base + Machine->absolute_visible_area.min_y * src_dw + Machine->absolute_visible_area.min_x * src_dp;
+	src_ptr = (UINT8*)bitmap->base + Machine->absolute_visible_area.min_y * src_dw + Machine->absolute_visible_area.min_x * src_dp;
 
 	scaled_dx = width * gamescale;
 	scaled_dy = height * gamescale;
@@ -1481,68 +1353,59 @@ static void render_game_bitmap(mame_bitmap *bitmap, const rgb_t *palette, mame_d
 	}
 
 	/* draw the scaled bitmap */
-	for (y = 0; y < scaled_dy; y++)
-	{
-		UINT32 *src = (UINT32*)(scaled_ptr + y * scaled_dw);
-		UINT32 *dst = (UINT32 *)dstbase + y * dstrowpixels;
+	for (y = 0; y < scaled_dy; y++) {
+		UINT32* src = (UINT32*)(scaled_ptr + y * scaled_dw);
+		UINT32* dst = (UINT32*)dstbase + y * dstrowpixels;
 
 		memcpy(dst, src, scaled_dw);
 	}
 }
 
-
-
 /**
  * Render the game bitmap on top of an underlay
  */
-static void render_game_bitmap_underlay(mame_bitmap *bitmap, const rgb_t *palette, mame_display *display)
+static void render_game_bitmap_underlay(mame_bitmap* bitmap, const rgb_t* palette, mame_display* display)
 {
 	int srcrowpixels = bitmap->rowpixels;
 	int dstrowpixels = final->rowpixels;
-	void *srcbase, *dstbase, *undbase;
+	void* srcbase, * dstbase, * undbase;
 	int width, height;
 	int x, y;
 	int src_dx, src_dy, src_dp, src_dw;
-	UINT8 *src_ptr;
+	UINT8* src_ptr;
 	int scaled_dx, scaled_dy, scaled_dp, scaled_dw;
-	UINT8 *scaled_ptr;
+	UINT8* scaled_ptr;
 
 	/* compute common parameters */
 	width = Machine->absolute_visible_area.max_x - Machine->absolute_visible_area.min_x + 1;
 	height = Machine->absolute_visible_area.max_y - Machine->absolute_visible_area.min_y + 1;
-	srcbase = (UINT8 *)bitmap->base + Machine->absolute_visible_area.min_y * bitmap->rowbytes;
-	dstbase = (UINT8 *)final->base + gamerect.min_y * final->rowbytes + gamerect.min_x * sizeof(UINT32);
-	undbase = (UINT8 *)underlay->base + gamerect.min_y * underlay->rowbytes + gamerect.min_x * sizeof(UINT32);
+	srcbase = (UINT8*)bitmap->base + Machine->absolute_visible_area.min_y * bitmap->rowbytes;
+	dstbase = (UINT8*)final->base + gamerect.min_y * final->rowbytes + gamerect.min_x * sizeof(UINT32);
+	undbase = (UINT8*)underlay->base + gamerect.min_y * underlay->rowbytes + gamerect.min_x * sizeof(UINT32);
 
 	/* vector case */
-	if (display->changed_flags & VECTOR_PIXELS_CHANGED)
-	{
+	if (display->changed_flags & VECTOR_PIXELS_CHANGED) {
 		vector_pixel_t offset = VECTOR_PIXEL(gamerect.min_x, gamerect.min_y);
-		vector_pixel_t *list = display->vector_dirty_pixels;
+		vector_pixel_t* list = display->vector_dirty_pixels;
 
 		/* 16/15bpp case */
-		if (bitmap->depth != 32)
-		{
-			while (*list != VECTOR_PIXEL_END)
-			{
+		if (bitmap->depth != 32) {
+			while (*list != VECTOR_PIXEL_END) {
 				vector_pixel_t coords = *list;
 				x = VECTOR_PIXEL_X(coords);
 				y = VECTOR_PIXEL_Y(coords);
 				*list++ = coords + offset;
-				PIXEL(x,y,dst,dst,32) = add_and_clamp(palette[PIXEL(x,y,src,src,16)], PIXEL(x,y,und,dst,32));
+				PIXEL(x, y, dst, dst, 32) = add_and_clamp(palette[PIXEL(x, y, src, src, 16)], PIXEL(x, y, und, dst, 32));
 			}
 		}
-
 		/* 32bpp case */
-		else
-		{
-			while (*list != VECTOR_PIXEL_END)
-			{
+		else {
+			while (*list != VECTOR_PIXEL_END) {
 				vector_pixel_t coords = *list;
 				x = VECTOR_PIXEL_X(coords);
 				y = VECTOR_PIXEL_Y(coords);
 				*list++ = coords + offset;
-				PIXEL(x,y,dst,dst,32) = add_and_clamp(PIXEL(x,y,src,src,32), PIXEL(x,y,und,dst,32));
+				PIXEL(x, y, dst, dst, 32) = add_and_clamp(PIXEL(x, y, src, src, 32), PIXEL(x, y, und, dst, 32));
 			}
 		}
 
@@ -1550,29 +1413,23 @@ static void render_game_bitmap_underlay(mame_bitmap *bitmap, const rgb_t *palett
 	}
 
 	/* 1x scale */
-	if (gamescale == 1)
-	{
+	if (gamescale == 1) {
 		/* 16/15bpp case */
-		if (bitmap->depth != 32)
-		{
-			for (y = 0; y < height; y++)
-			{
-				UINT16 *src = (UINT16 *)srcbase + y * srcrowpixels + Machine->absolute_visible_area.min_x;
-				UINT32 *dst = (UINT32 *)dstbase + y * dstrowpixels;
-				UINT32 *und = (UINT32 *)undbase + y * dstrowpixels;
+		if (bitmap->depth != 32) {
+			for (y = 0; y < height; y++) {
+				UINT16* src = (UINT16*)srcbase + y * srcrowpixels + Machine->absolute_visible_area.min_x;
+				UINT32* dst = (UINT32*)dstbase + y * dstrowpixels;
+				UINT32* und = (UINT32*)undbase + y * dstrowpixels;
 				for (x = 0; x < width; x++)
 					*dst++ = add_and_clamp(palette[*src++], *und++);
 			}
 		}
-
 		/* 32bpp case */
-		else
-		{
-			for (y = 0; y < height; y++)
-			{
-				UINT32 *src = (UINT32 *)srcbase + y * srcrowpixels + Machine->absolute_visible_area.min_x;
-				UINT32 *dst = (UINT32 *)dstbase + y * dstrowpixels;
-				UINT32 *und = (UINT32 *)undbase + y * dstrowpixels;
+		else {
+			for (y = 0; y < height; y++) {
+				UINT32* src = (UINT32*)srcbase + y * srcrowpixels + Machine->absolute_visible_area.min_x;
+				UINT32* dst = (UINT32*)dstbase + y * dstrowpixels;
+				UINT32* und = (UINT32*)undbase + y * dstrowpixels;
 				for (x = 0; x < width; x++)
 					*dst++ = add_and_clamp(*src++, *und++);
 			}
@@ -1586,7 +1443,7 @@ static void render_game_bitmap_underlay(mame_bitmap *bitmap, const rgb_t *palett
 	src_dy = height;
 	src_dp = bitmap->depth != 32 ? 2 : 4;
 	src_dw = bitmap->rowbytes;
-	src_ptr = (UINT8 *)bitmap->base + Machine->absolute_visible_area.min_y * src_dw + Machine->absolute_visible_area.min_x * src_dp;
+	src_ptr = (UINT8*)bitmap->base + Machine->absolute_visible_area.min_y * src_dw + Machine->absolute_visible_area.min_x * src_dp;
 
 	scaled_dx = width * gamescale;
 	scaled_dy = height * gamescale;
@@ -1602,15 +1459,13 @@ static void render_game_bitmap_underlay(mame_bitmap *bitmap, const rgb_t *palett
 	}
 
 	/* draw the scaled bitmap */
-	for (y = 0; y < scaled_dy; y++)
-	{
-		UINT32 *src = (UINT32*)(scaled_ptr + y * scaled_dw);
-		UINT32 *dst = (UINT32 *)dstbase + y * dstrowpixels;
-		UINT32 *und = (UINT32 *)undbase + y * dstrowpixels;
+	for (y = 0; y < scaled_dy; y++) {
+		UINT32* src = (UINT32*)(scaled_ptr + y * scaled_dw);
+		UINT32* dst = (UINT32*)dstbase + y * dstrowpixels;
+		UINT32* und = (UINT32*)undbase + y * dstrowpixels;
 
 		if (gamescale == 2) {
-			for (x = 0; x < width; x++)
-			{
+			for (x = 0; x < width; x++) {
 				dst[0] = add_and_clamp(src[0], und[0]);
 				dst[1] = add_and_clamp(src[1], und[1]);
 				src += 2;
@@ -1618,8 +1473,7 @@ static void render_game_bitmap_underlay(mame_bitmap *bitmap, const rgb_t *palett
 				und += 2;
 			}
 		} else if (gamescale == 3) {
-			for (x = 0; x < width; x++)
-			{
+			for (x = 0; x < width; x++) {
 				dst[0] = add_and_clamp(src[0], und[0]);
 				dst[1] = add_and_clamp(src[1], und[1]);
 				dst[2] = add_and_clamp(src[2], und[2]);
@@ -1628,8 +1482,7 @@ static void render_game_bitmap_underlay(mame_bitmap *bitmap, const rgb_t *palett
 				und += 3;
 			}
 		} else if (gamescale == 4) {
-			for (x = 0; x < width; x++)
-			{
+			for (x = 0; x < width; x++) {
 				dst[0] = add_and_clamp(src[0], und[0]);
 				dst[1] = add_and_clamp(src[1], und[1]);
 				dst[2] = add_and_clamp(src[2], und[2]);
@@ -1642,60 +1495,52 @@ static void render_game_bitmap_underlay(mame_bitmap *bitmap, const rgb_t *palett
 	}
 }
 
-
-
 /**
  * Render the game bitmap blended with an overlay
  */
-static void render_game_bitmap_overlay(mame_bitmap *bitmap, const rgb_t *palette, mame_display *display)
+static void render_game_bitmap_overlay(mame_bitmap* bitmap, const rgb_t* palette, mame_display* display)
 {
 	int srcrowpixels = bitmap->rowpixels;
 	int dstrowpixels = final->rowpixels;
-	void *srcbase, *dstbase, *overbase, *overyrgbbase;
+	void* srcbase, * dstbase, * overbase, * overyrgbbase;
 	int width, height;
 	int x, y;
 	int src_dx, src_dy, src_dp, src_dw;
-	UINT8 *src_ptr;
+	UINT8* src_ptr;
 	int scaled_dx, scaled_dy, scaled_dp, scaled_dw;
-	UINT8 *scaled_ptr;
+	UINT8* scaled_ptr;
 
 	/* compute common parameters */
 	width = Machine->absolute_visible_area.max_x - Machine->absolute_visible_area.min_x + 1;
 	height = Machine->absolute_visible_area.max_y - Machine->absolute_visible_area.min_y + 1;
-	srcbase = (UINT8 *)bitmap->base + Machine->absolute_visible_area.min_y * bitmap->rowbytes;
-	dstbase = (UINT8 *)final->base + gamerect.min_y * final->rowbytes + gamerect.min_x * sizeof(UINT32);
-	overbase = (UINT8 *)overlay->base + gamerect.min_y * overlay->rowbytes + gamerect.min_x * sizeof(UINT32);
-	overyrgbbase = (UINT8 *)overlay_yrgb->base + gamerect.min_y * overlay_yrgb->rowbytes + gamerect.min_x * sizeof(UINT32);
+	srcbase = (UINT8*)bitmap->base + Machine->absolute_visible_area.min_y * bitmap->rowbytes;
+	dstbase = (UINT8*)final->base + gamerect.min_y * final->rowbytes + gamerect.min_x * sizeof(UINT32);
+	overbase = (UINT8*)overlay->base + gamerect.min_y * overlay->rowbytes + gamerect.min_x * sizeof(UINT32);
+	overyrgbbase = (UINT8*)overlay_yrgb->base + gamerect.min_y * overlay_yrgb->rowbytes + gamerect.min_x * sizeof(UINT32);
 
 	/* vector case */
-	if (display->changed_flags & VECTOR_PIXELS_CHANGED)
-	{
+	if (display->changed_flags & VECTOR_PIXELS_CHANGED) {
 		vector_pixel_t offset = VECTOR_PIXEL(gamerect.min_x, gamerect.min_y);
-		vector_pixel_t *list = display->vector_dirty_pixels;
+		vector_pixel_t* list = display->vector_dirty_pixels;
 
 		/* 16/15bpp case */
-		if (bitmap->depth != 32)
-		{
-			while (*list != VECTOR_PIXEL_END)
-			{
+		if (bitmap->depth != 32) {
+			while (*list != VECTOR_PIXEL_END) {
 				vector_pixel_t coords = *list;
 				x = VECTOR_PIXEL_X(coords);
 				y = VECTOR_PIXEL_Y(coords);
 				*list++ = coords + offset;
-				PIXEL(x,y,dst,dst,32) = blend_over(palette[PIXEL(x,y,src,src,16)], PIXEL(x,y,over,dst,32), PIXEL(x,y,overyrgb,dst,32));
+				PIXEL(x, y, dst, dst, 32) = blend_over(palette[PIXEL(x, y, src, src, 16)], PIXEL(x, y, over, dst, 32), PIXEL(x, y, overyrgb, dst, 32));
 			}
 		}
-
 		/* 32bpp case */
-		else
-		{
-			while (*list != VECTOR_PIXEL_END)
-			{
+		else {
+			while (*list != VECTOR_PIXEL_END) {
 				vector_pixel_t coords = *list;
 				x = VECTOR_PIXEL_X(coords);
 				y = VECTOR_PIXEL_Y(coords);
 				*list++ = coords + offset;
-				PIXEL(x,y,dst,dst,32) = blend_over(PIXEL(x,y,src,src,32), PIXEL(x,y,over,dst,32), PIXEL(x,y,overyrgb,dst,32));
+				PIXEL(x, y, dst, dst, 32) = blend_over(PIXEL(x, y, src, src, 32), PIXEL(x, y, over, dst, 32), PIXEL(x, y, overyrgb, dst, 32));
 			}
 		}
 
@@ -1703,31 +1548,25 @@ static void render_game_bitmap_overlay(mame_bitmap *bitmap, const rgb_t *palette
 	}
 
 	/* 1x scale */
-	if (gamescale == 1)
-	{
+	if (gamescale == 1) {
 		/* 16/15bpp case */
-		if (bitmap->depth != 32)
-		{
-			for (y = 0; y < height; y++)
-			{
-				UINT16 *src = (UINT16 *)srcbase + y * srcrowpixels + Machine->absolute_visible_area.min_x;
-				UINT32 *dst = (UINT32 *)dstbase + y * dstrowpixels;
-				UINT32 *over = (UINT32 *)overbase + y * dstrowpixels;
-				UINT32 *overyrgb = (UINT32 *)overyrgbbase + y * dstrowpixels;
+		if (bitmap->depth != 32) {
+			for (y = 0; y < height; y++) {
+				UINT16* src = (UINT16*)srcbase + y * srcrowpixels + Machine->absolute_visible_area.min_x;
+				UINT32* dst = (UINT32*)dstbase + y * dstrowpixels;
+				UINT32* over = (UINT32*)overbase + y * dstrowpixels;
+				UINT32* overyrgb = (UINT32*)overyrgbbase + y * dstrowpixels;
 				for (x = 0; x < width; x++)
 					*dst++ = blend_over(palette[*src++], *over++, *overyrgb++);
 			}
 		}
-
 		/* 32bpp case */
-		else
-		{
-			for (y = 0; y < height; y++)
-			{
-				UINT32 *src = (UINT32 *)srcbase + y * srcrowpixels + Machine->absolute_visible_area.min_x;
-				UINT32 *dst = (UINT32 *)dstbase + y * dstrowpixels;
-				UINT32 *over = (UINT32 *)overbase + y * dstrowpixels;
-				UINT32 *overyrgb = (UINT32 *)overyrgbbase + y * dstrowpixels;
+		else {
+			for (y = 0; y < height; y++) {
+				UINT32* src = (UINT32*)srcbase + y * srcrowpixels + Machine->absolute_visible_area.min_x;
+				UINT32* dst = (UINT32*)dstbase + y * dstrowpixels;
+				UINT32* over = (UINT32*)overbase + y * dstrowpixels;
+				UINT32* overyrgb = (UINT32*)overyrgbbase + y * dstrowpixels;
 				for (x = 0; x < width; x++)
 					*dst++ = blend_over(*src++, *over++, *overyrgb++);
 			}
@@ -1741,7 +1580,7 @@ static void render_game_bitmap_overlay(mame_bitmap *bitmap, const rgb_t *palette
 	src_dy = height;
 	src_dp = bitmap->depth != 32 ? 2 : 4;
 	src_dw = bitmap->rowbytes;
-	src_ptr = (UINT8 *)bitmap->base + Machine->absolute_visible_area.min_y * src_dw + Machine->absolute_visible_area.min_x * src_dp;
+	src_ptr = (UINT8*)bitmap->base + Machine->absolute_visible_area.min_y * src_dw + Machine->absolute_visible_area.min_x * src_dp;
 
 	scaled_dx = width * gamescale;
 	scaled_dy = height * gamescale;
@@ -1757,16 +1596,14 @@ static void render_game_bitmap_overlay(mame_bitmap *bitmap, const rgb_t *palette
 	}
 
 	/* draw the scaled bitmap */
-	for (y = 0; y < scaled_dy; y++)
-	{
-		UINT32 *src = (UINT32*)(scaled_ptr + y * scaled_dw);
-		UINT32 *dst = (UINT32 *)dstbase + y * dstrowpixels;
-		UINT32 *over = (UINT32 *)overbase + y * dstrowpixels;
-		UINT32 *overyrgb = (UINT32 *)overyrgbbase + y * dstrowpixels;
+	for (y = 0; y < scaled_dy; y++) {
+		UINT32* src = (UINT32*)(scaled_ptr + y * scaled_dw);
+		UINT32* dst = (UINT32*)dstbase + y * dstrowpixels;
+		UINT32* over = (UINT32*)overbase + y * dstrowpixels;
+		UINT32* overyrgb = (UINT32*)overyrgbbase + y * dstrowpixels;
 
 		if (gamescale == 2) {
-			for (x = 0; x < width; x++)
-			{
+			for (x = 0; x < width; x++) {
 				dst[0] = blend_over(src[0], over[0], overyrgb[0]);
 				dst[1] = blend_over(src[1], over[1], overyrgb[1]);
 				src += 2;
@@ -1775,8 +1612,7 @@ static void render_game_bitmap_overlay(mame_bitmap *bitmap, const rgb_t *palette
 				overyrgb += 2;
 			}
 		} else if (gamescale == 3) {
-			for (x = 0; x < width; x++)
-			{
+			for (x = 0; x < width; x++) {
 				dst[0] = blend_over(src[0], over[0], overyrgb[0]);
 				dst[1] = blend_over(src[1], over[1], overyrgb[1]);
 				dst[2] = blend_over(src[2], over[2], overyrgb[2]);
@@ -1786,8 +1622,7 @@ static void render_game_bitmap_overlay(mame_bitmap *bitmap, const rgb_t *palette
 				overyrgb += 3;
 			}
 		} else if (gamescale == 4) {
-			for (x = 0; x < width; x++)
-			{
+			for (x = 0; x < width; x++) {
 				dst[0] = blend_over(src[0], over[0], overyrgb[0]);
 				dst[1] = blend_over(src[1], over[1], overyrgb[1]);
 				dst[2] = blend_over(src[2], over[2], overyrgb[2]);
@@ -1801,61 +1636,53 @@ static void render_game_bitmap_overlay(mame_bitmap *bitmap, const rgb_t *palette
 	}
 }
 
-
-
 /**
  * Render the game bitmap blended with an overlay and added to an underlay
  */
-static void render_game_bitmap_underlay_overlay(mame_bitmap *bitmap, const rgb_t *palette, mame_display *display)
+static void render_game_bitmap_underlay_overlay(mame_bitmap* bitmap, const rgb_t* palette, mame_display* display)
 {
 	int srcrowpixels = bitmap->rowpixels;
 	int dstrowpixels = final->rowpixels;
-	void *srcbase, *dstbase, *undbase, *overbase, *overyrgbbase;
+	void* srcbase, * dstbase, * undbase, * overbase, * overyrgbbase;
 	int width, height;
 	int x, y;
 	int src_dx, src_dy, src_dp, src_dw;
-	UINT8 *src_ptr;
+	UINT8* src_ptr;
 	int scaled_dx, scaled_dy, scaled_dp, scaled_dw;
-	UINT8 *scaled_ptr;
+	UINT8* scaled_ptr;
 
 	/* compute common parameters */
 	width = Machine->absolute_visible_area.max_x - Machine->absolute_visible_area.min_x + 1;
 	height = Machine->absolute_visible_area.max_y - Machine->absolute_visible_area.min_y + 1;
-	srcbase = (UINT8 *)bitmap->base + Machine->absolute_visible_area.min_y * bitmap->rowbytes;
-	dstbase = (UINT8 *)final->base + gamerect.min_y * final->rowbytes + gamerect.min_x * sizeof(UINT32);
-	undbase = (UINT8 *)underlay->base + gamerect.min_y * underlay->rowbytes + gamerect.min_x * sizeof(UINT32);
-	overbase = (UINT8 *)overlay->base + gamerect.min_y * overlay->rowbytes + gamerect.min_x * sizeof(UINT32);
-	overyrgbbase = (UINT8 *)overlay_yrgb->base + gamerect.min_y * overlay_yrgb->rowbytes + gamerect.min_x * sizeof(UINT32);
+	srcbase = (UINT8*)bitmap->base + Machine->absolute_visible_area.min_y * bitmap->rowbytes;
+	dstbase = (UINT8*)final->base + gamerect.min_y * final->rowbytes + gamerect.min_x * sizeof(UINT32);
+	undbase = (UINT8*)underlay->base + gamerect.min_y * underlay->rowbytes + gamerect.min_x * sizeof(UINT32);
+	overbase = (UINT8*)overlay->base + gamerect.min_y * overlay->rowbytes + gamerect.min_x * sizeof(UINT32);
+	overyrgbbase = (UINT8*)overlay_yrgb->base + gamerect.min_y * overlay_yrgb->rowbytes + gamerect.min_x * sizeof(UINT32);
 
 	/* vector case */
-	if (display->changed_flags & VECTOR_PIXELS_CHANGED)
-	{
+	if (display->changed_flags & VECTOR_PIXELS_CHANGED) {
 		vector_pixel_t offset = VECTOR_PIXEL(gamerect.min_x, gamerect.min_y);
-		vector_pixel_t *list = display->vector_dirty_pixels;
+		vector_pixel_t* list = display->vector_dirty_pixels;
 
 		/* 16/15bpp case */
-		if (bitmap->depth != 32)
-		{
-			while (*list != VECTOR_PIXEL_END)
-			{
+		if (bitmap->depth != 32) {
+			while (*list != VECTOR_PIXEL_END) {
 				vector_pixel_t coords = *list;
 				x = VECTOR_PIXEL_X(coords);
 				y = VECTOR_PIXEL_Y(coords);
 				*list++ = coords + offset;
-				PIXEL(x,y,dst,dst,32) = add_and_clamp(blend_over(palette[PIXEL(x,y,src,src,16)], PIXEL(x,y,over,dst,32), PIXEL(x,y,overyrgb,dst,32)), PIXEL(x,y,und,dst,32));
+				PIXEL(x, y, dst, dst, 32) = add_and_clamp(blend_over(palette[PIXEL(x, y, src, src, 16)], PIXEL(x, y, over, dst, 32), PIXEL(x, y, overyrgb, dst, 32)), PIXEL(x, y, und, dst, 32));
 			}
 		}
-
 		/* 32bpp case */
-		else
-		{
-			while (*list != VECTOR_PIXEL_END)
-			{
+		else {
+			while (*list != VECTOR_PIXEL_END) {
 				vector_pixel_t coords = *list;
 				x = VECTOR_PIXEL_X(coords);
 				y = VECTOR_PIXEL_Y(coords);
 				*list++ = coords + offset;
-				PIXEL(x,y,dst,dst,32) = add_and_clamp(blend_over(PIXEL(x,y,src,src,32), PIXEL(x,y,over,dst,32), PIXEL(x,y,overyrgb,dst,32)), PIXEL(x,y,und,dst,32));
+				PIXEL(x, y, dst, dst, 32) = add_and_clamp(blend_over(PIXEL(x, y, src, src, 32), PIXEL(x, y, over, dst, 32), PIXEL(x, y, overyrgb, dst, 32)), PIXEL(x, y, und, dst, 32));
 			}
 		}
 
@@ -1863,33 +1690,27 @@ static void render_game_bitmap_underlay_overlay(mame_bitmap *bitmap, const rgb_t
 	}
 
 	/* 1x scale */
-	if (gamescale == 1)
-	{
+	if (gamescale == 1) {
 		/* 16/15bpp case */
-		if (bitmap->depth != 32)
-		{
-			for (y = 0; y < height; y++)
-			{
-				UINT16 *src = (UINT16 *)srcbase + y * srcrowpixels + Machine->absolute_visible_area.min_x;
-				UINT32 *dst = (UINT32 *)dstbase + y * dstrowpixels;
-				UINT32 *und = (UINT32 *)undbase + y * dstrowpixels;
-				UINT32 *over = (UINT32 *)overbase + y * dstrowpixels;
-				UINT32 *overyrgb = (UINT32 *)overyrgbbase + y * dstrowpixels;
+		if (bitmap->depth != 32) {
+			for (y = 0; y < height; y++) {
+				UINT16* src = (UINT16*)srcbase + y * srcrowpixels + Machine->absolute_visible_area.min_x;
+				UINT32* dst = (UINT32*)dstbase + y * dstrowpixels;
+				UINT32* und = (UINT32*)undbase + y * dstrowpixels;
+				UINT32* over = (UINT32*)overbase + y * dstrowpixels;
+				UINT32* overyrgb = (UINT32*)overyrgbbase + y * dstrowpixels;
 				for (x = 0; x < width; x++)
 					*dst++ = add_and_clamp(blend_over(palette[*src++], *over++, *overyrgb++), *und++);
 			}
 		}
-
 		/* 32bpp case */
-		else
-		{
-			for (y = 0; y < height; y++)
-			{
-				UINT32 *src = (UINT32 *)srcbase + y * srcrowpixels + Machine->absolute_visible_area.min_x;
-				UINT32 *dst = (UINT32 *)dstbase + y * dstrowpixels;
-				UINT32 *und = (UINT32 *)undbase + y * dstrowpixels;
-				UINT32 *over = (UINT32 *)overbase + y * dstrowpixels;
-				UINT32 *overyrgb = (UINT32 *)overyrgbbase + y * dstrowpixels;
+		else {
+			for (y = 0; y < height; y++) {
+				UINT32* src = (UINT32*)srcbase + y * srcrowpixels + Machine->absolute_visible_area.min_x;
+				UINT32* dst = (UINT32*)dstbase + y * dstrowpixels;
+				UINT32* und = (UINT32*)undbase + y * dstrowpixels;
+				UINT32* over = (UINT32*)overbase + y * dstrowpixels;
+				UINT32* overyrgb = (UINT32*)overyrgbbase + y * dstrowpixels;
 				for (x = 0; x < width; x++)
 					*dst++ = add_and_clamp(blend_over(*src++, *over++, *overyrgb++), *und++);
 			}
@@ -1903,7 +1724,7 @@ static void render_game_bitmap_underlay_overlay(mame_bitmap *bitmap, const rgb_t
 	src_dy = height;
 	src_dp = bitmap->depth != 32 ? 2 : 4;
 	src_dw = bitmap->rowbytes;
-	src_ptr = (UINT8 *)bitmap->base + Machine->absolute_visible_area.min_y * src_dw + Machine->absolute_visible_area.min_x * src_dp;
+	src_ptr = (UINT8*)bitmap->base + Machine->absolute_visible_area.min_y * src_dw + Machine->absolute_visible_area.min_x * src_dp;
 
 	scaled_dx = width * gamescale;
 	scaled_dy = height * gamescale;
@@ -1919,17 +1740,15 @@ static void render_game_bitmap_underlay_overlay(mame_bitmap *bitmap, const rgb_t
 	}
 
 	/* draw the scaled bitmap */
-	for (y = 0; y < scaled_dy; y++)
-	{
-		UINT32 *src = (UINT32*)(scaled_ptr + y * scaled_dw);
-		UINT32 *dst = (UINT32 *)dstbase + y * dstrowpixels;
-		UINT32 *und = (UINT32 *)undbase + y * dstrowpixels;
-		UINT32 *over = (UINT32 *)overbase + y * dstrowpixels;
-		UINT32 *overyrgb = (UINT32 *)overyrgbbase + y * dstrowpixels;
+	for (y = 0; y < scaled_dy; y++) {
+		UINT32* src = (UINT32*)(scaled_ptr + y * scaled_dw);
+		UINT32* dst = (UINT32*)dstbase + y * dstrowpixels;
+		UINT32* und = (UINT32*)undbase + y * dstrowpixels;
+		UINT32* over = (UINT32*)overbase + y * dstrowpixels;
+		UINT32* overyrgb = (UINT32*)overyrgbbase + y * dstrowpixels;
 
 		if (gamescale == 2) {
-			for (x = 0; x < width; x++)
-			{
+			for (x = 0; x < width; x++) {
 				dst[0] = add_and_clamp(blend_over(src[0], over[0], overyrgb[0]), und[0]);
 				dst[1] = add_and_clamp(blend_over(src[1], over[1], overyrgb[1]), und[1]);
 				src += 2;
@@ -1939,8 +1758,7 @@ static void render_game_bitmap_underlay_overlay(mame_bitmap *bitmap, const rgb_t
 				overyrgb += 2;
 			}
 		} else if (gamescale == 3) {
-			for (x = 0; x < width; x++)
-			{
+			for (x = 0; x < width; x++) {
 				dst[0] = add_and_clamp(blend_over(src[0], over[0], overyrgb[0]), und[0]);
 				dst[1] = add_and_clamp(blend_over(src[1], over[1], overyrgb[1]), und[1]);
 				dst[2] = add_and_clamp(blend_over(src[2], over[2], overyrgb[2]), und[2]);
@@ -1951,8 +1769,7 @@ static void render_game_bitmap_underlay_overlay(mame_bitmap *bitmap, const rgb_t
 				overyrgb += 3;
 			}
 		} else if (gamescale == 4) {
-			for (x = 0; x < width; x++)
-			{
+			for (x = 0; x < width; x++) {
 				dst[0] = add_and_clamp(blend_over(src[0], over[0], overyrgb[0]), und[0]);
 				dst[1] = add_and_clamp(blend_over(src[1], over[1], overyrgb[1]), und[1]);
 				dst[2] = add_and_clamp(blend_over(src[2], over[2], overyrgb[2]), und[2]);
@@ -1969,16 +1786,14 @@ static void render_game_bitmap_underlay_overlay(mame_bitmap *bitmap, const rgb_t
 	free(scaled_ptr);
 }
 
-
-
 /**
  * Render the UI overlay
  */
-static void render_ui_overlay(mame_bitmap *bitmap, UINT32 *dirty, const rgb_t *palette, mame_display *display)
+static void render_ui_overlay(mame_bitmap* bitmap, UINT32* dirty, const rgb_t* palette, mame_display* display)
 {
 	int srcrowpixels = bitmap->rowpixels;
 	int dstrowpixels = final->rowpixels;
-	void *srcbase, *dstbase;
+	void* srcbase, * dstbase;
 	int width, height;
 	int x, y, h;
 
@@ -1989,24 +1804,19 @@ static void render_ui_overlay(mame_bitmap *bitmap, UINT32 *dirty, const rgb_t *p
 	dstbase = final->base;
 
 	/* 16/15bpp case */
-	if (bitmap->depth != 32)
-	{
-		for (y = 0; y < height; y++)
-		{
-			UINT16 *src = (UINT16 *)srcbase + y * srcrowpixels;
-			UINT32 *dst = (UINT32 *)dstbase + y * dstrowpixels;
-			UINT32 *hint = &dirty[y * MAX_HINTS_PER_SCANLINE];
-			for (h = 0; h < MAX_HINTS_PER_SCANLINE && hint[h] != 0; h++)
-			{
+	if (bitmap->depth != 32) {
+		for (y = 0; y < height; y++) {
+			UINT16* src = (UINT16*)srcbase + y * srcrowpixels;
+			UINT32* dst = (UINT32*)dstbase + y * dstrowpixels;
+			UINT32* hint = &dirty[y * MAX_HINTS_PER_SCANLINE];
+			for (h = 0; h < MAX_HINTS_PER_SCANLINE && hint[h] != 0; h++) {
 				int start = hint[h] >> 16;
 				int stop = hint[h] & 0xffff;
 				hint[h] = 0;
 
-				for (x = start; x <= stop; x++)
-				{
+				for (x = start; x <= stop; x++) {
 					int pix = src[x];
-					if (pix != UI_TRANSPARENT_COLOR16)
-					{
+					if (pix != UI_TRANSPARENT_COLOR16) {
 						dst[x] = palette[pix];
 						src[x] = UI_TRANSPARENT_COLOR16;
 					}
@@ -2014,26 +1824,20 @@ static void render_ui_overlay(mame_bitmap *bitmap, UINT32 *dirty, const rgb_t *p
 			}
 		}
 	}
-
 	/* 32bpp case */
-	else
-	{
-		for (y = 0; y < height; y++)
-		{
-			UINT32 *src = (UINT32 *)srcbase + y * srcrowpixels;
-			UINT32 *dst = (UINT32 *)dstbase + y * dstrowpixels;
-			UINT32 *hint = &dirty[y * MAX_HINTS_PER_SCANLINE];
-			for (h = 0; h < MAX_HINTS_PER_SCANLINE && hint[h] != 0; h++)
-			{
+	else {
+		for (y = 0; y < height; y++) {
+			UINT32* src = (UINT32*)srcbase + y * srcrowpixels;
+			UINT32* dst = (UINT32*)dstbase + y * dstrowpixels;
+			UINT32* hint = &dirty[y * MAX_HINTS_PER_SCANLINE];
+			for (h = 0; h < MAX_HINTS_PER_SCANLINE && hint[h] != 0; h++) {
 				int start = hint[h] >> 16;
 				int stop = hint[h] & 0xffff;
 				hint[h] = 0;
 
-				for (x = start; x <= stop; x++)
-				{
+				for (x = start; x <= stop; x++) {
 					int pix = src[x];
-					if (pix != UI_TRANSPARENT_COLOR32)
-					{
+					if (pix != UI_TRANSPARENT_COLOR32) {
 						dst[x] = pix;
 						src[x] = UI_TRANSPARENT_COLOR32;
 					}
@@ -2043,72 +1847,65 @@ static void render_ui_overlay(mame_bitmap *bitmap, UINT32 *dirty, const rgb_t *p
 	}
 }
 
-
-
 /**
  * Default MAME way to locate an artwork file
  */
-mame_file *artwork_load_artwork_file(const game_driver **driver)
+mame_file* artwork_load_artwork_file(const game_driver** driver)
 {
-    /* Retained only for ABI compatibility with the video callback table. */
-    (void)driver;
-    return NULL;
+	/* Retained only for ABI compatibility with the video callback table. */
+	(void)driver;
+	return NULL;
 }
-
-
-
 
 /**
  * Locate the .art file and read all the bitmaps
  */
-static int artwork_load(const game_driver *driver, int width, int height, const artwork_callbacks *callbacks)
+static int artwork_load(const game_driver* driver, int width, int height, const artwork_callbacks* callbacks)
 {
-    const artwork_overlay_piece *built_in = overlay_list;
-    artwork_piece *piece;
-    const char *requested = options.artwork_view ? options.artwork_view : "auto";
-    (void)callbacks;
-    num_pieces = num_underlays = num_overlays = num_bezels = 0;
-    overlay_list = NULL;
-    artwork_list = NULL;
-    artwork_lay_close();
-    if (lay_scaled_game) {
-        free(lay_scaled_game);
-        lay_scaled_game = NULL;
-    }
+	const artwork_overlay_piece* built_in = overlay_list;
+	artwork_piece* piece;
+	const char* requested = options.artwork_view ? options.artwork_view : "auto";
+	(void)callbacks;
+	num_pieces = num_underlays = num_overlays = num_bezels = 0;
+	overlay_list = NULL;
+	artwork_list = NULL;
+	artwork_lay_close();
+	if (lay_scaled_game) {
+		free(lay_scaled_game);
+		lay_scaled_game = NULL;
+	}
 
-    if (!strcmp(requested, "none")) return 1;
-    if (!options.use_artwork) return 1;
+	if (!strcmp(requested, "none")) return 1;
+	if (!options.use_artwork) return 1;
 
-    artwork_lay_open(driver, requested, width, height, options.use_artwork);
-    if (artwork_lay_has_backdrop()) num_underlays = 1;
+	artwork_lay_open(driver, requested, width, height, options.use_artwork);
+	if (artwork_lay_has_backdrop()) num_underlays = 1;
 
-    /* A selected external overlay replaces, never compounds, the built-in one. */
-    if (built_in && (options.use_artwork & ARTWORK_USE_OVERLAYS) &&
-        !artwork_lay_has_overlay() && !artwork_lay_screen_only()) {
-        if (!generate_overlay(built_in, width, height))
-            printf("artwork: unable to generate built-in overlay\n");
-    }
-    /*
-     * Built-in overlays are created in reverse linked-list order. Preserve
-     * the original priority sort and category counts.
-     */
-    sort_pieces();
-    for (piece = artwork_list; piece; piece = piece->next) {
-        if (piece->layer == LAYER_OVERLAY) num_overlays++;
-        else if (piece->layer == LAYER_BACKDROP) num_underlays++;
-        else if (piece->layer >= LAYER_BEZEL) num_bezels++;
-    }
-    return 1;
+	/* A selected external overlay replaces, never compounds, the built-in one. */
+	if (built_in && (options.use_artwork & ARTWORK_USE_OVERLAYS) &&
+		!artwork_lay_has_overlay() && !artwork_lay_screen_only()) {
+		if (!generate_overlay(built_in, width, height))
+			printf("artwork: unable to generate built-in overlay\n");
+	}
+	/*
+	 * Built-in overlays are created in reverse linked-list order. Preserve
+	 * the original priority sort and category counts.
+	 */
+	sort_pieces();
+	for (piece = artwork_list; piece; piece = piece->next) {
+		if (piece->layer == LAYER_OVERLAY) num_overlays++;
+		else if (piece->layer == LAYER_BACKDROP) num_underlays++;
+		else if (piece->layer >= LAYER_BEZEL) num_bezels++;
+	}
+	return 1;
 }
-
-
 
 /**
  * Prepare the artwork
  */
 static int artwork_prep(void)
 {
-	artwork_piece *piece;
+	artwork_piece* piece;
 
 	/* mark everything dirty */
 	underlay_invalid = screenrect;
@@ -2125,21 +1922,20 @@ static int artwork_prep(void)
 		const int sw = in_w * gamescale, sh = in_h * gamescale;
 		if (sw > 0 && sh > 0 && (size_t)sw <= SIZE_MAX / (size_t)sh / sizeof(UINT32)) {
 			size_t bytes = (size_t)sw * sh * sizeof(UINT32);
-			lay_scaled_game = (UINT32 *)malloc(bytes);
+			lay_scaled_game = (UINT32*)malloc(bytes);
 			if (!lay_scaled_game)
 				printf("artwork: cannot allocate transformed game bitmap\n");
 		}
 	}
 
 	if (artwork_lay_active() && !artwork_lay_prepare(screenrect.max_x + 1,
-			screenrect.max_y + 1, &gamerect)) {
+		screenrect.max_y + 1, &gamerect)) {
 		printf("artwork: unable to prepare layout images\n");
 		artwork_lay_close();
 	}
 
 	/* loop through all the pieces, generating the scaled bitmaps */
-	for (piece = artwork_list; piece; piece = piece->next)
-	{
+	for (piece = artwork_list; piece; piece = piece->next) {
 		/* scale to the artwork's intended dimensions */
 		if (!scale_bitmap(piece, piece->bounds.max_x - piece->bounds.min_x + 1, piece->bounds.max_y - piece->bounds.min_y + 1))
 			return 1;
@@ -2156,12 +1952,10 @@ static int artwork_prep(void)
 	return 0;
 }
 
-
-
 /**
  * Scale the bitmap for a given piece of artwork
  */
-static int scale_bitmap(artwork_piece *piece, int newwidth, int newheight)
+static int scale_bitmap(artwork_piece* piece, int newwidth, int newheight)
 {
 	UINT32 global_brightness, global_alpha;
 	UINT64 sumscale;
@@ -2192,22 +1986,19 @@ static int scale_bitmap(artwork_piece *piece, int newwidth, int newheight)
 	sumscale = (UINT64)dx * (UINT64)dy;
 
 	/* loop over the target vertically */
-	for (y = 0; y < newheight; y++)
-	{
+	for (y = 0; y < newheight; y++) {
 		int prevstate = 0, statex = 0;
 		int newstate;
 
 		UINT32 starty = y * dy;
 
 		/* loop over the target horizontally */
-		for (x = 0; x < newwidth; x++)
-		{
+		for (x = 0; x < newwidth; x++) {
 			UINT32 startx = x * dx;
 			UINT32 a, r, g, b;
 
 			/* if the source is higher res than the target, use full averaging */
-			if (dx > 0x1000 || dy > 0x1000)
-			{
+			if (dx > 0x1000 || dy > 0x1000) {
 				UINT64 sumr = 0, sumg = 0, sumb = 0, suma = 0;
 				UINT32 xchunk, ychunk;
 				UINT32 curx, cury;
@@ -2215,8 +2006,7 @@ static int scale_bitmap(artwork_piece *piece, int newwidth, int newheight)
 				UINT32 yremaining = dy;
 
 				/* accumulate all source pixels that contribute to this pixel */
-				for (cury = starty; yremaining; cury += ychunk)
-				{
+				for (cury = starty; yremaining; cury += ychunk) {
 					UINT32 xremaining = dx;
 
 					/* determine the Y contribution, clamping to the amount remaining */
@@ -2226,8 +2016,7 @@ static int scale_bitmap(artwork_piece *piece, int newwidth, int newheight)
 					yremaining -= ychunk;
 
 					/* loop over all source pixels in the X direction */
-					for (curx = startx; xremaining; curx += xchunk)
-					{
+					for (curx = startx; xremaining; curx += xchunk) {
 						UINT32 factor;
 						UINT32 pix;
 
@@ -2241,7 +2030,7 @@ static int scale_bitmap(artwork_piece *piece, int newwidth, int newheight)
 						factor = xchunk * ychunk;
 
 						/* fetch the source pixel */
-						pix = ((UINT32 *)piece->rawbitmap->line[cury >> 12])[curx >> 12];
+						pix = ((UINT32*)piece->rawbitmap->line[cury >> 12])[curx >> 12];
 
 						/* accumulate the RGBA values */
 						sumr += factor * RGB_RED(pix);
@@ -2257,10 +2046,8 @@ static int scale_bitmap(artwork_piece *piece, int newwidth, int newheight)
 				g = sumg / sumscale;
 				b = sumb / sumscale;
 			}
-
 			/* otherwise, use bilinear filtering to scale up */
-			else
-			{
+			else {
 				UINT32 pix0, pix1, pix2, pix3;
 				UINT32 sumr, sumg, sumb, suma;
 				UINT32 nextx, nexty;
@@ -2280,10 +2067,10 @@ static int scale_bitmap(artwork_piece *piece, int newwidth, int newheight)
 				if ((INT32)cury < 0) cury += 0x1000;
 
 				/* fetch the four relevant pixels */
-				pix0 = ((UINT32 *)piece->rawbitmap->line[cury >> 12])[curx >> 12];
-				pix1 = ((UINT32 *)piece->rawbitmap->line[cury >> 12])[nextx >> 12];
-				pix2 = ((UINT32 *)piece->rawbitmap->line[nexty >> 12])[curx >> 12];
-				pix3 = ((UINT32 *)piece->rawbitmap->line[nexty >> 12])[nextx >> 12];
+				pix0 = ((UINT32*)piece->rawbitmap->line[cury >> 12])[curx >> 12];
+				pix1 = ((UINT32*)piece->rawbitmap->line[cury >> 12])[nextx >> 12];
+				pix2 = ((UINT32*)piece->rawbitmap->line[nexty >> 12])[curx >> 12];
+				pix3 = ((UINT32*)piece->rawbitmap->line[nexty >> 12])[nextx >> 12];
 
 				/* compute the x/y scaling factors */
 				curx &= 0xfff;
@@ -2331,13 +2118,12 @@ static int scale_bitmap(artwork_piece *piece, int newwidth, int newheight)
 			b = (b * global_brightness) >> 16;
 
 			/* store to both bitmaps */
-			*((UINT32 *)piece->prebitmap->base + y * piece->prebitmap->rowpixels + x) = compute_pre_pixel(a,r,g,b);
-			*((UINT32 *)piece->yrgbbitmap->base + y * piece->yrgbbitmap->rowpixels + x) = compute_yrgb_pixel(a,r,g,b);
+			*((UINT32*)piece->prebitmap->base + y * piece->prebitmap->rowpixels + x) = compute_pre_pixel(a, r, g, b);
+			*((UINT32*)piece->yrgbbitmap->base + y * piece->yrgbbitmap->rowpixels + x) = compute_yrgb_pixel(a, r, g, b);
 
 			/* look for state changes */
 			newstate = (a != 0);
-			if (newstate != prevstate)
-			{
+			if (newstate != prevstate) {
 				prevstate = newstate;
 
 				/* if starting a new run of non-transparent pixels, remember the start point */
@@ -2359,14 +2145,12 @@ static int scale_bitmap(artwork_piece *piece, int newwidth, int newheight)
 	return 1;
 }
 
-
-
 /**
  * Remove any transparent borders from a scaled image
  */
-static void trim_bitmap(artwork_piece *piece)
+static void trim_bitmap(artwork_piece* piece)
 {
-	UINT32 *hintbase = piece->scanlinehint;
+	UINT32* hintbase = piece->scanlinehint;
 	int top, bottom, left, right;
 	int x, y, height, width;
 
@@ -2393,9 +2177,8 @@ static void trim_bitmap(artwork_piece *piece)
 	/* now find the min/max */
 	left = width - 1;
 	right = 0;
-	for (y = top; y <= bottom; y++)
-	{
-		const UINT32 *hintdata = &hintbase[y * MAX_HINTS_PER_SCANLINE];
+	for (y = top; y <= bottom; y++) {
+		const UINT32* hintdata = &hintbase[y * MAX_HINTS_PER_SCANLINE];
 
 		/* check the minimum against the left */
 		if (hintdata[0] && (hintdata[0] >> 16) < left)
@@ -2408,29 +2191,27 @@ static void trim_bitmap(artwork_piece *piece)
 	}
 
 	logerror("Trimming bitmap from (%d,%d)-(%d,%d) to (%d,%d)-(%d,%d)\n",
-			piece->bounds.min_x, piece->bounds.min_y, piece->bounds.max_x, piece->bounds.max_y,
-			piece->bounds.min_x + left, piece->bounds.min_y + top, piece->bounds.min_x + right, piece->bounds.min_y + bottom);
+		piece->bounds.min_x, piece->bounds.min_y, piece->bounds.max_x, piece->bounds.max_y,
+		piece->bounds.min_x + left, piece->bounds.min_y + top, piece->bounds.min_x + right, piece->bounds.min_y + bottom);
 
 	/* skip if all is normal */
 	if (left == 0 && top == 0 && right == width - 1 && bottom == height - 1)
 		return;
 
 	/* now shift the bitmap data */
-	for (y = top; y <= bottom; y++)
-	{
-		UINT32 *hintsrc = &hintbase[y * MAX_HINTS_PER_SCANLINE];
-		UINT32 *hintdst = &hintbase[(y - top) * MAX_HINTS_PER_SCANLINE];
-		UINT32 *dst1 = (UINT32 *)piece->prebitmap->base + (y - top) * piece->prebitmap->rowpixels;
-		UINT32 *dst2 = (UINT32 *)piece->yrgbbitmap->base + (y - top) * piece->yrgbbitmap->rowpixels;
-		UINT32 *src1 = (UINT32 *)piece->prebitmap->base + y * piece->prebitmap->rowpixels + left;
-		UINT32 *src2 = (UINT32 *)piece->yrgbbitmap->base + y * piece->yrgbbitmap->rowpixels + left;
+	for (y = top; y <= bottom; y++) {
+		UINT32* hintsrc = &hintbase[y * MAX_HINTS_PER_SCANLINE];
+		UINT32* hintdst = &hintbase[(y - top) * MAX_HINTS_PER_SCANLINE];
+		UINT32* dst1 = (UINT32*)piece->prebitmap->base + (y - top) * piece->prebitmap->rowpixels;
+		UINT32* dst2 = (UINT32*)piece->yrgbbitmap->base + (y - top) * piece->yrgbbitmap->rowpixels;
+		UINT32* src1 = (UINT32*)piece->prebitmap->base + y * piece->prebitmap->rowpixels + left;
+		UINT32* src2 = (UINT32*)piece->yrgbbitmap->base + y * piece->yrgbbitmap->rowpixels + left;
 
 		memmove(dst1, src1, (right - left + 1) * sizeof(UINT32));
 		memmove(dst2, src2, (right - left + 1) * sizeof(UINT32));
 
 		/* adjust the hints */
-		for (x = 0; x < MAX_HINTS_PER_SCANLINE; x++)
-		{
+		for (x = 0; x < MAX_HINTS_PER_SCANLINE; x++) {
 			UINT32 data = hintsrc[x];
 			if (data)
 				data -= (left << 16) | left;
@@ -2445,17 +2226,13 @@ static void trim_bitmap(artwork_piece *piece)
 	piece->bounds.min_y += top;
 }
 
-
-
-
-
 /**
  * Allocate a new piece entry
  */
-static artwork_piece *create_new_piece(const char *tag)
+static artwork_piece* create_new_piece(const char* tag)
 {
 	/* allocate a new piece */
-	artwork_piece *newpiece = auto_malloc(sizeof(artwork_piece));
+	artwork_piece* newpiece = auto_malloc(sizeof(artwork_piece));
 	num_pieces++;
 
 	/* initialize to default values */
@@ -2480,15 +2257,13 @@ static artwork_piece *create_new_piece(const char *tag)
 	return newpiece;
 }
 
-
-
 /**
  * Qsort compare function to sort pieces by priority
  */
-static int CLIB_DECL artwork_sort_compare(const void *item1, const void *item2)
+static int CLIB_DECL artwork_sort_compare(const void* item1, const void* item2)
 {
-	const artwork_piece *piece1 = *((const artwork_piece **)item1);
-	const artwork_piece *piece2 = *((const artwork_piece **)item2);
+	const artwork_piece* piece1 = *((const artwork_piece**)item1);
+	const artwork_piece* piece2 = *((const artwork_piece**)item2);
 	if (piece1->layer < piece2->layer)
 		return -1;
 	else if (piece1->layer > piece2->layer)
@@ -2501,41 +2276,36 @@ static int CLIB_DECL artwork_sort_compare(const void *item1, const void *item2)
 		return 0;
 }
 
-
-
 /**
  * Sort the pieces by priority
  */
 static void sort_pieces(void)
 {
-	artwork_piece *array[MAX_PIECES];
-	artwork_piece *piece;
+	artwork_piece* array[MAX_PIECES];
+	artwork_piece* piece;
 	int i = 0;
 
 	/* copy the list into the array, filtering as we go */
-	for (piece = artwork_list; piece; piece = piece->next)
-	{
-		switch (piece->layer)
-		{
-			case LAYER_BACKDROP:
-				if (options.use_artwork & ARTWORK_USE_BACKDROPS)
-					array[i++] = piece;
-				break;
+	for (piece = artwork_list; piece; piece = piece->next) {
+		switch (piece->layer) {
+		case LAYER_BACKDROP :
+			if (options.use_artwork & ARTWORK_USE_BACKDROPS)
+				array[i++] = piece;
+			break;
 
-			case LAYER_OVERLAY:
-				if (options.use_artwork & ARTWORK_USE_OVERLAYS)
-					array[i++] = piece;
-				break;
+		case LAYER_OVERLAY :
+			if (options.use_artwork & ARTWORK_USE_OVERLAYS)
+				array[i++] = piece;
+			break;
 
-			default:
-				if (options.use_artwork & ARTWORK_USE_BEZELS)
-					array[i++] = piece;
-				break;
+		default :
+			if (options.use_artwork & ARTWORK_USE_BEZELS)
+				array[i++] = piece;
+			break;
 		}
 	}
 	num_pieces = i;
-	if (num_pieces == 0)
-	{
+	if (num_pieces == 0) {
 		artwork_list = NULL;
 		return;
 	}
@@ -2546,27 +2316,19 @@ static void sort_pieces(void)
 
 	/* now reassemble the list */
 	artwork_list = piece = array[0];
-	for (i = 1; i < num_pieces; i++)
-	{
+	for (i = 1; i < num_pieces; i++) {
 		piece->next = array[i];
 		piece = piece->next;
 	}
 	piece->next = NULL;
 }
 
-
-
 /* validate_pieces - make sure we got valid data */
-
-
-
-
-
 
 /**
  * Generate a rectangular overlay piece
  */
-static int generate_rect_piece(artwork_piece *piece, const artwork_overlay_piece *data, int width, int height)
+static int generate_rect_piece(artwork_piece* piece, const artwork_overlay_piece* data, int width, int height)
 {
 	int gfxwidth, gfxheight;
 
@@ -2578,8 +2340,7 @@ static int generate_rect_piece(artwork_piece *piece, const artwork_overlay_piece
 
 	/* convert from pixel coordinates if necessary */
 	if (fabs(piece->left) > 4.0 || fabs(piece->right) > 4.0 ||
-		fabs(piece->top) > 4.0 || fabs(piece->bottom) > 4.0)
-	{
+		fabs(piece->top) > 4.0 || fabs(piece->bottom) > 4.0) {
 		piece->left /= (double)width;
 		piece->right /= (double)width;
 		piece->top /= (double)height;
@@ -2600,58 +2361,50 @@ static int generate_rect_piece(artwork_piece *piece, const artwork_overlay_piece
 	return 1;
 }
 
-
-
 /**
  * generate_disk_piece - generate a disk-shaped
  * overlay piece
  */
-static void render_disk(mame_bitmap *bitmap, int r, UINT32 color)
+static void render_disk(mame_bitmap* bitmap, int r, UINT32 color)
 {
 	int xc = bitmap->width / 2, yc = bitmap->height / 2;
 	int x = 0, twox = 0;
 	int y = r;
-	int twoy = r+r;
+	int twoy = r + r;
 	int p = 1 - r;
 	int i;
 
-	while (x < y)
-	{
+	while (x < y) {
 		x++;
-		twox +=2;
+		twox += 2;
 		if (p < 0)
 			p += twox + 1;
-		else
-		{
+		else {
 			y--;
 			twoy -= 2;
 			p += twox - twoy + 1;
 		}
 
-		for (i = 0; i < twox; i++)
-		{
-			plot_pixel(bitmap, xc-x+i, yc-y, color);
-			plot_pixel(bitmap, xc-x+i, yc+y-1, color);
+		for (i = 0; i < twox; i++) {
+			plot_pixel(bitmap, xc - x + i, yc - y, color);
+			plot_pixel(bitmap, xc - x + i, yc + y - 1, color);
 		}
 
-		for (i = 0; i < twoy; i++)
-		{
-			plot_pixel(bitmap, xc-y+i, yc-x, color);
-			plot_pixel(bitmap, xc-y+i, yc+x-1, color);
+		for (i = 0; i < twoy; i++) {
+			plot_pixel(bitmap, xc - y + i, yc - x, color);
+			plot_pixel(bitmap, xc - y + i, yc + x - 1, color);
 		}
 	}
 }
 
-
-static int generate_disk_piece(artwork_piece *piece, const artwork_overlay_piece *data, int width, int height)
+static int generate_disk_piece(artwork_piece* piece, const artwork_overlay_piece* data, int width, int height)
 {
 	double x = data->left, y = data->top, r = data->right;
 	rectangle temprect;
 	int gfxwidth, gfxradius;
 
 	/* convert from pixel coordinates if necessary */
-	if (fabs(x) > 4.0 || fabs(y) > 4.0 || fabs(r) > 4.0)
-	{
+	if (fabs(x) > 4.0 || fabs(y) > 4.0 || fabs(r) > 4.0) {
 		x /= (double)width;
 		y /= (double)height;
 		r /= (double)width;
@@ -2676,26 +2429,23 @@ static int generate_disk_piece(artwork_piece *piece, const artwork_overlay_piece
 	temprect.min_x = temprect.min_y = 0;
 	temprect.max_x = piece->rawbitmap->width - 1;
 	temprect.max_y = piece->rawbitmap->height - 1;
-	erase_rect(piece->rawbitmap, &temprect, MAKE_ARGB(0,0xff,0xff,0xff));
+	erase_rect(piece->rawbitmap, &temprect, MAKE_ARGB(0, 0xff, 0xff, 0xff));
 
 	/* now render the disk */
 	render_disk(piece->rawbitmap, gfxradius, data->color);
 	return 1;
 }
 
-
-
 /**
  * Generate an overlay with the given pieces
  */
-static int generate_overlay(const artwork_overlay_piece *list, int width, int height)
+static int generate_overlay(const artwork_overlay_piece* list, int width, int height)
 {
-	artwork_piece *piece;
+	artwork_piece* piece;
 	int priority = 0;
 
 	/* loop until done */
-	while (list->type != OVERLAY_TYPE_END)
-	{
+	while (list->type != OVERLAY_TYPE_END) {
 		/* first create a new piece to use */
 		piece = create_new_piece(OVERLAY_TAG);
 		if (!piece)
@@ -2708,17 +2458,16 @@ static int generate_overlay(const artwork_overlay_piece *list, int width, int he
 		piece->blendflags = list->type & OVERLAY_FLAG_MASK;
 
 		/* switch off the type */
-		switch (list->type & ~OVERLAY_FLAG_MASK)
-		{
-			case OVERLAY_TYPE_RECTANGLE:
-				if (!generate_rect_piece(piece, list, width, height))
-					return 0;
-				break;
+		switch (list->type & ~OVERLAY_FLAG_MASK) {
+		case OVERLAY_TYPE_RECTANGLE :
+			if (!generate_rect_piece(piece, list, width, height))
+				return 0;
+			break;
 
-			case OVERLAY_TYPE_DISK:
-				if (!generate_disk_piece(piece, list, width, height))
-					return 0;
-				break;
+		case OVERLAY_TYPE_DISK :
+			if (!generate_disk_piece(piece, list, width, height))
+				return 0;
+			break;
 		}
 
 		/* next */
@@ -2727,9 +2476,6 @@ static int generate_overlay(const artwork_overlay_piece *list, int width, int he
 
 	return 1;
 }
-
-
-
 
 /**
  * Compute the RGB components
@@ -2754,51 +2500,47 @@ static int compute_rgb_components(int depth, UINT32 rgb_components[3], UINT32 rg
 		ashift++;
 
 	/* compute a transparent color; this is in the premultiplied space, so alpha is inverted */
-	transparent_color = ASSEMBLE_ARGB(0xff,0x00,0x00,0x00);
+	transparent_color = ASSEMBLE_ARGB(0xff, 0x00, 0x00, 0x00);
 
 	/* allocate a palette lookup */
 	palette_lookup = auto_malloc(65536 * sizeof(palette_lookup[0]));
 
 	/* switch off the depth */
-	switch (depth)
-	{
-		case 16:
-			/* do nothing */
-			break;
+	switch (depth) {
+	case 16 :
+		/* do nothing */
+		break;
 
-		case 32:
-			/* copy original components */
-			memcpy(rgb_components, rgb32_components, sizeof(rgb_components[0])*3);
-			break;
+	case 32 :
+		/* copy original components */
+		memcpy(rgb_components, rgb32_components, sizeof(rgb_components[0]) * 3);
+		break;
 
-		case 15:
-			/* make up components */
-			rgb_components[0] = 0x7c00;
-			rgb_components[1] = 0x03e0;
-			rgb_components[2] = 0x001f;
+	case 15 :
+		/* make up components */
+		rgb_components[0] = 0x7c00;
+		rgb_components[1] = 0x03e0;
+		rgb_components[2] = 0x001f;
 
-			/* now build up the palette */
-			for (r = 0; r < 32; r++)
-				for (g = 0; g < 32; g++)
-					for (b = 0; b < 32; b++)
-					{
-						int rr = (r << 3) | (r >> 2);
-						int gg = (g << 3) | (g >> 2);
-						int bb = (b << 3) | (b >> 2);
-						palette_lookup[(r << 10) | (g << 5) | b] = ASSEMBLE_ARGB(0, rr, gg, bb);
-					}
-			break;
+		/* now build up the palette */
+		for (r = 0; r < 32; r++)
+			for (g = 0; g < 32; g++)
+				for (b = 0; b < 32; b++) {
+					int rr = (r << 3) | (r >> 2);
+					int gg = (g << 3) | (g >> 2);
+					int bb = (b << 3) | (b >> 2);
+					palette_lookup[(r << 10) | (g << 5) | b] = ASSEMBLE_ARGB(0, rr, gg, bb);
+				}
+		break;
 	}
 
 	return 0;
 }
 
-
-
 /**
  * Add a given range to the hint record for the specified scanline
  */
-static void add_range_to_hint(UINT32 *hintbase, int scanline, int startx, int endx)
+static void add_range_to_hint(UINT32* hintbase, int scanline, int startx, int endx)
 {
 	int closestdiff = 100000, closestindex = -1;
 	int i;
@@ -2807,8 +2549,7 @@ static void add_range_to_hint(UINT32 *hintbase, int scanline, int startx, int en
 	hintbase += scanline * MAX_HINTS_PER_SCANLINE;
 
 	/* first, look for an intersection */
-	for (i = 0; i < MAX_HINTS_PER_SCANLINE; i++)
-	{
+	for (i = 0; i < MAX_HINTS_PER_SCANLINE; i++) {
 		UINT32 hint = hintbase[i];
 		int hintstart = hint >> 16;
 		int hintend = hint & 0xffff;
@@ -2819,8 +2560,7 @@ static void add_range_to_hint(UINT32 *hintbase, int scanline, int startx, int en
 			break;
 
 		/* do we intersect? */
-		if (startx <= hintend && endx >= hintstart)
-		{
+		if (startx <= hintend && endx >= hintstart) {
 			closestindex = i;
 			goto intersect;
 		}
@@ -2832,16 +2572,14 @@ static void add_range_to_hint(UINT32 *hintbase, int scanline, int startx, int en
 			diff = hintstart - endx;
 
 		/* if this is the closest, remember it */
-		if (diff < closestdiff)
-		{
+		if (diff < closestdiff) {
 			closestdiff = diff;
 			closestindex = i;
 		}
 	}
 
 	/* okay, we didn't find an intersection; do we have room to add? */
-	if (i < MAX_HINTS_PER_SCANLINE)
-	{
+	if (i < MAX_HINTS_PER_SCANLINE) {
 		UINT32 newhint = (startx << 16) | endx;
 
 		/* if there's nothing there yet, just assign to the first entry */
@@ -2849,8 +2587,7 @@ static void add_range_to_hint(UINT32 *hintbase, int scanline, int startx, int en
 			hintbase[0] = newhint;
 
 		/* otherwise, shuffle the existing entries to make room for us */
-		else
-		{
+		else {
 			/* determine our new index */
 			i = closestindex;
 			if (hintbase[i] < newhint)
@@ -2858,7 +2595,7 @@ static void add_range_to_hint(UINT32 *hintbase, int scanline, int startx, int en
 
 			/* shift things over */
 			if (i < MAX_HINTS_PER_SCANLINE - 1)
-				memmove(&hintbase[i+1], &hintbase[i], (MAX_HINTS_PER_SCANLINE - (i+1)) * sizeof(hintbase[0]));
+				memmove(&hintbase[i + 1], &hintbase[i], (MAX_HINTS_PER_SCANLINE - (i + 1)) * sizeof(hintbase[0]));
 			hintbase[i] = newhint;
 		}
 		return;
@@ -2883,7 +2620,7 @@ intersect:
 /**
  * Export some variables needed by OSD vector code in xmame.
  */
-const rectangle *artwork_get_game_rect(void)
+const rectangle* artwork_get_game_rect(void)
 {
 	if (artwork_list || artwork_lay_active())
 		return &gamerect;
@@ -2901,65 +2638,65 @@ int artwork_overlay_active(void)
  * Uses the existing OSD stretcher for game video effects before applying the
  * layout's orthogonal transform, keeping artwork images out of video filters.
  */
-static void render_lay_transformed_game(mame_bitmap *bitmap,
-                                        const rgb_t *palette,
-                                        mame_display *display)
+static void render_lay_transformed_game(mame_bitmap* bitmap,
+	const rgb_t* palette,
+	mame_display* display)
 {
-    const int in_w=Machine->absolute_visible_area.max_x-
-                   Machine->absolute_visible_area.min_x+1;
-    const int in_h=Machine->absolute_visible_area.max_y-
-                   Machine->absolute_visible_area.min_y+1;
-    const int sw=in_w*gamescale, sh=in_h*gamescale;
-    const int dw=gamerect.max_x-gamerect.min_x+1;
-    const int dh=gamerect.max_y-gamerect.min_y+1;
-    const int depth=(bitmap->depth==32)?4:2;
-    const UINT8 *src=(const UINT8*)bitmap->base+
-        Machine->absolute_visible_area.min_y*bitmap->rowbytes+
-        Machine->absolute_visible_area.min_x*depth;
-    UINT32 *scaled=lay_scaled_game;
-    double m[6],det;
-    int x,y;
-    if(!scaled||in_w<=0||in_h<=0||sw<=0||sh<=0||dw<=0||dh<=0) return;
-    if(depth==2)
-        osd_stretch_palett16to32((UINT8*)scaled,sw,sh,sw*4,
-                                 src,in_w,in_h,bitmap->rowbytes,palette);
-    else
-        osd_stretch_32to32((UINT8*)scaled,sw,sh,sw*4,
-                            src,in_w,in_h,bitmap->rowbytes);
-    artwork_lay_screen_matrix(m);
-    det=m[0]*m[4]-m[1]*m[3];
-    if(fabs(det)<1e-12) return;
-    for(y=0;y<dh;y++){
-        UINT32 *dst=(UINT32*)final->line[gamerect.min_y+y];
-        UINT32 *und=num_underlays?(UINT32*)underlay->line[gamerect.min_y+y]:NULL;
-        for(x=0;x<dw;x++){
-            double nx=(x+0.5)/(double)dw-m[2];
-            double ny=(y+0.5)/(double)dh-m[5];
-            double ux=(m[4]*nx-m[1]*ny)/det;
-            double uy=(-m[3]*nx+m[0]*ny)/det;
-            int sx=(int)(ux*sw),sy=(int)(uy*sh);
-            UINT32 pix;
-            if(sx<0||sx>=sw||sy<0||sy>=sh)continue;
-            pix=scaled[(size_t)sy*sw+sx];
-            if(num_overlays){
-                int ox=(int)(ux*dw),oy=(int)(uy*dh);
-                if(ox>=0&&ox<dw&&oy>=0&&oy<dh){
-                    UINT32 ov=((UINT32*)overlay->line[gamerect.min_y+oy])[gamerect.min_x+ox];
-                    UINT32 oyv=((UINT32*)overlay_yrgb->line[gamerect.min_y+oy])[gamerect.min_x+ox];
-                    pix=blend_over(pix,ov,oyv);
-                }
-            }
-            if(und)pix=add_and_clamp(pix,und[gamerect.min_x+x]);
-            dst[gamerect.min_x+x]=pix;
-        }
-    }
-    /*
-     * A transformed vector screen is fully composed, not incrementally
-     * addressed using the untransformed vector dirty-pixel list.
-     */
-    if(display->changed_flags & VECTOR_PIXELS_CHANGED){
-        display->changed_flags &= ~VECTOR_PIXELS_CHANGED;
-        display->vector_dirty_pixels=NULL;
-    }
+	const int in_w = Machine->absolute_visible_area.max_x -
+		Machine->absolute_visible_area.min_x + 1;
+	const int in_h = Machine->absolute_visible_area.max_y -
+		Machine->absolute_visible_area.min_y + 1;
+	const int sw = in_w * gamescale, sh = in_h * gamescale;
+	const int dw = gamerect.max_x - gamerect.min_x + 1;
+	const int dh = gamerect.max_y - gamerect.min_y + 1;
+	const int depth = (bitmap->depth == 32) ? 4 : 2;
+	const UINT8* src = (const UINT8*)bitmap->base +
+		Machine->absolute_visible_area.min_y * bitmap->rowbytes +
+		Machine->absolute_visible_area.min_x * depth;
+	UINT32* scaled = lay_scaled_game;
+	double m[6], det;
+	int x, y;
+	if (!scaled || in_w <= 0 || in_h <= 0 || sw <= 0 || sh <= 0 || dw <= 0 || dh <= 0) return;
+	if (depth == 2)
+		osd_stretch_palett16to32((UINT8*)scaled, sw, sh, sw * 4,
+			src, in_w, in_h, bitmap->rowbytes, palette);
+	else
+		osd_stretch_32to32((UINT8*)scaled, sw, sh, sw * 4,
+			src, in_w, in_h, bitmap->rowbytes);
+	artwork_lay_screen_matrix(m);
+	det = m[0] * m[4] - m[1] * m[3];
+	if (fabs(det) < 1e-12) return;
+	for (y = 0; y < dh; y++) {
+		UINT32* dst = (UINT32*)final->line[gamerect.min_y + y];
+		UINT32* und = num_underlays ? (UINT32*)underlay->line[gamerect.min_y + y] : NULL;
+		for (x = 0; x < dw; x++) {
+			double nx = (x + 0.5) / (double)dw - m[2];
+			double ny = (y + 0.5) / (double)dh - m[5];
+			double ux = (m[4] * nx - m[1] * ny) / det;
+			double uy = (-m[3] * nx + m[0] * ny) / det;
+			int sx = (int)(ux * sw), sy = (int)(uy * sh);
+			UINT32 pix;
+			if (sx < 0 || sx >= sw || sy < 0 || sy >= sh) continue;
+			pix = scaled[(size_t)sy * sw + sx];
+			if (num_overlays) {
+				int ox = (int)(ux * dw), oy = (int)(uy * dh);
+				if (ox >= 0 && ox < dw && oy >= 0 && oy < dh) {
+					UINT32 ov = ((UINT32*)overlay->line[gamerect.min_y + oy])[gamerect.min_x + ox];
+					UINT32 oyv = ((UINT32*)overlay_yrgb->line[gamerect.min_y + oy])[gamerect.min_x + ox];
+					pix = blend_over(pix, ov, oyv);
+				}
+			}
+			if (und) pix = add_and_clamp(pix, und[gamerect.min_x + x]);
+			dst[gamerect.min_x + x] = pix;
+		}
+	}
+	/*
+	 * A transformed vector screen is fully composed, not incrementally
+	 * addressed using the untransformed vector dirty-pixel list.
+	 */
+	if (display->changed_flags & VECTOR_PIXELS_CHANGED) {
+		display->changed_flags &= ~VECTOR_PIXELS_CHANGED;
+		display->vector_dirty_pixels = NULL;
+	}
 }
 

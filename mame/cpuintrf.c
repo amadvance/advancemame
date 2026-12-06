@@ -6,242 +6,230 @@
 
 #include "driver.h"
 
+void cquestrot_get_info(UINT32 state, union cpuinfo* info);
+void cquestlin_get_info(UINT32 state, union cpuinfo* info);
+void cquestsnd_get_info(UINT32 state, union cpuinfo* info);
 
+void dummy_get_info(UINT32 state, union cpuinfo* info);
+void z80_get_info(UINT32 state, union cpuinfo* info);
+void z180_get_info(UINT32 state, union cpuinfo* info);
+void i8080_get_info(UINT32 state, union cpuinfo* info);
+void i8085_get_info(UINT32 state, union cpuinfo* info);
+void m6502_get_info(UINT32 state, union cpuinfo* info);
+void m65c02_get_info(UINT32 state, union cpuinfo* info);
+void m65sc02_get_info(UINT32 state, union cpuinfo* info);
+void m65ce02_get_info(UINT32 state, union cpuinfo* info);
+void m6509_get_info(UINT32 state, union cpuinfo* info);
+void m6510_get_info(UINT32 state, union cpuinfo* info);
+void m6510t_get_info(UINT32 state, union cpuinfo* info);
+void m7501_get_info(UINT32 state, union cpuinfo* info);
+void m8502_get_info(UINT32 state, union cpuinfo* info);
+void n2a03_get_info(UINT32 state, union cpuinfo* info);
+void deco16_get_info(UINT32 state, union cpuinfo* info);
+void m4510_get_info(UINT32 state, union cpuinfo* info);
+void h6280_get_info(UINT32 state, union cpuinfo* info);
+void i86_get_info(UINT32 state, union cpuinfo* info);
+void i86_16_get_info(UINT32 state, union cpuinfo* info);
+void i88_get_info(UINT32 state, union cpuinfo* info);
+void i186_get_info(UINT32 state, union cpuinfo* info);
+void i188_get_info(UINT32 state, union cpuinfo* info);
+void i286_get_info(UINT32 state, union cpuinfo* info);
+void v20_get_info(UINT32 state, union cpuinfo* info);
+void v30_get_info(UINT32 state, union cpuinfo* info);
+void v33_get_info(UINT32 state, union cpuinfo* info);
+void v25_get_info(UINT32 state, union cpuinfo* info);
+void v60_get_info(UINT32 state, union cpuinfo* info);
+void v70_get_info(UINT32 state, union cpuinfo* info);
+void i8035_get_info(UINT32 state, union cpuinfo* info);
+void i8039_get_info(UINT32 state, union cpuinfo* info);
+void i8048_get_info(UINT32 state, union cpuinfo* info);
+void n7751_get_info(UINT32 state, union cpuinfo* info);
+void i8x41_get_info(UINT32 state, union cpuinfo* info);
+void i8051_get_info(UINT32 state, union cpuinfo* info);
+void i8052_get_info(UINT32 state, union cpuinfo* info);
+void i8751_get_info(UINT32 state, union cpuinfo* info);
+void i8752_get_info(UINT32 state, union cpuinfo* info);
+void ds5002fp_get_info(UINT32 state, union cpuinfo* info);
+void m6800_get_info(UINT32 state, union cpuinfo* info);
+void m6801_get_info(UINT32 state, union cpuinfo* info);
+void m6802_get_info(UINT32 state, union cpuinfo* info);
+void m6803_get_info(UINT32 state, union cpuinfo* info);
+void m6808_get_info(UINT32 state, union cpuinfo* info);
+void hd63701_get_info(UINT32 state, union cpuinfo* info);
+void nsc8105_get_info(UINT32 state, union cpuinfo* info);
+void m6805_get_info(UINT32 state, union cpuinfo* info);
+void m68705_get_info(UINT32 state, union cpuinfo* info);
+void hd63705_get_info(UINT32 state, union cpuinfo* info);
+void hd6309_get_info(UINT32 state, union cpuinfo* info);
+void m6809_get_info(UINT32 state, union cpuinfo* info);
+void m6809e_get_info(UINT32 state, union cpuinfo* info);
+void konami_get_info(UINT32 state, union cpuinfo* info);
+void m68000_get_info(UINT32 state, union cpuinfo* info);
+void m68008_get_info(UINT32 state, union cpuinfo* info);
+void m68010_get_info(UINT32 state, union cpuinfo* info);
+void m68ec020_get_info(UINT32 state, union cpuinfo* info);
+void m68020_get_info(UINT32 state, union cpuinfo* info);
+void m68040_get_info(UINT32 state, union cpuinfo* info);
+void t11_get_info(UINT32 state, union cpuinfo* info);
+void s2650_get_info(UINT32 state, union cpuinfo* info);
+void tms34010_get_info(UINT32 state, union cpuinfo* info);
+void tms34020_get_info(UINT32 state, union cpuinfo* info);
+void ti990_10_get_info(UINT32 state, union cpuinfo* info);
+void tms9900_get_info(UINT32 state, union cpuinfo* info);
+void tms9940_get_info(UINT32 state, union cpuinfo* info);
+void tms9980a_get_info(UINT32 state, union cpuinfo* info);
+void tms9985_get_info(UINT32 state, union cpuinfo* info);
+void tms9989_get_info(UINT32 state, union cpuinfo* info);
+void tms9995_get_info(UINT32 state, union cpuinfo* info);
+void tms99105a_get_info(UINT32 state, union cpuinfo* info);
+void tms99110a_get_info(UINT32 state, union cpuinfo* info);
+void z8000_get_info(UINT32 state, union cpuinfo* info);
+void tms32010_get_info(UINT32 state, union cpuinfo* info);
+void tms32015_get_info(UINT32 state, union cpuinfo* info);
+void tms32025_get_info(UINT32 state, union cpuinfo* info);
+void c71_get_info(UINT32 state, union cpuinfo* info);
+void tms32026_get_info(UINT32 state, union cpuinfo* info);
+void tms32031_get_info(UINT32 state, union cpuinfo* info);
+void tms32032_get_info(UINT32 state, union cpuinfo* info);
+void tms32051_get_info(UINT32 state, union cpuinfo* info);
+void esrip_get_info(UINT32 state, union cpuinfo* info);
+void ccpu_get_info(UINT32 state, union cpuinfo* info);
+void adsp2100_get_info(UINT32 state, union cpuinfo* info);
+void adsp2101_get_info(UINT32 state, union cpuinfo* info);
+void adsp2104_get_info(UINT32 state, union cpuinfo* info);
+void adsp2105_get_info(UINT32 state, union cpuinfo* info);
+void adsp2115_get_info(UINT32 state, union cpuinfo* info);
+void adsp2181_get_info(UINT32 state, union cpuinfo* info);
+void psxcpu_get_info(UINT32 state, union cpuinfo* info);
+void asap_get_info(UINT32 state, union cpuinfo* info);
+void upd7810_get_info(UINT32 state, union cpuinfo* info);
+void upd7807_get_info(UINT32 state, union cpuinfo* info);
+void jaguargpu_get_info(UINT32 state, union cpuinfo* info);
+void jaguardsp_get_info(UINT32 state, union cpuinfo* info);
+void r3000be_get_info(UINT32 state, union cpuinfo* info);
+void r3000le_get_info(UINT32 state, union cpuinfo* info);
+void r4600be_get_info(UINT32 state, union cpuinfo* info);
+void r4600le_get_info(UINT32 state, union cpuinfo* info);
+void r4650be_get_info(UINT32 state, union cpuinfo* info);
+void r4650le_get_info(UINT32 state, union cpuinfo* info);
+void r4700be_get_info(UINT32 state, union cpuinfo* info);
+void r4700le_get_info(UINT32 state, union cpuinfo* info);
+void r5000be_get_info(UINT32 state, union cpuinfo* info);
+void r5000le_get_info(UINT32 state, union cpuinfo* info);
+void vr5500le_get_info(UINT32 state, union cpuinfo* info);
+void qed5271be_get_info(UINT32 state, union cpuinfo* info);
+void qed5271le_get_info(UINT32 state, union cpuinfo* info);
+void rm7000be_get_info(UINT32 state, union cpuinfo* info);
+void rm7000le_get_info(UINT32 state, union cpuinfo* info);
+void arm_get_info(UINT32 state, union cpuinfo* info);
+void arm7_get_info(UINT32 state, union cpuinfo* info);
+void arm920t_get_info(UINT32 state, union cpuinfo* info);
+void igs036_get_info(UINT32 state, union cpuinfo* info);
+void xa_get_info(UINT32 state, union cpuinfo* info);
+void xavix2000_get_info(UINT32 state, union cpuinfo* info);
+void sh3be_get_info(UINT32 state, union cpuinfo* info);
+void sh2_get_info(UINT32 state, union cpuinfo* info);
+void dsp32c_get_info(UINT32 state, union cpuinfo* info);
+void pic16C54_get_info(UINT32 state, union cpuinfo* info);
+void pic16C55_get_info(UINT32 state, union cpuinfo* info);
+void pic16C56_get_info(UINT32 state, union cpuinfo* info);
+void pic16C57_get_info(UINT32 state, union cpuinfo* info);
+void pic16C58_get_info(UINT32 state, union cpuinfo* info);
+void g65816_get_info(UINT32 state, union cpuinfo* info);
+void spc700_get_info(UINT32 state, union cpuinfo* info);
+void e116t_get_info(UINT32 state, union cpuinfo* info);
+void e116xt_get_info(UINT32 state, union cpuinfo* info);
+void e116xs_get_info(UINT32 state, union cpuinfo* info);
+void e116xsr_get_info(UINT32 state, union cpuinfo* info);
+void e132n_get_info(UINT32 state, union cpuinfo* info);
+void e132t_get_info(UINT32 state, union cpuinfo* info);
+void e132xn_get_info(UINT32 state, union cpuinfo* info);
+void e132xt_get_info(UINT32 state, union cpuinfo* info);
+void e132xs_get_info(UINT32 state, union cpuinfo* info);
+void e132xsr_get_info(UINT32 state, union cpuinfo* info);
+void gms30c2116_get_info(UINT32 state, union cpuinfo* info);
+void gms30c2132_get_info(UINT32 state, union cpuinfo* info);
+void gms30c2216_get_info(UINT32 state, union cpuinfo* info);
+void gms30c2232_get_info(UINT32 state, union cpuinfo* info);
+void i386_get_info(UINT32 state, union cpuinfo* info);
+void i486_get_info(UINT32 state, union cpuinfo* info);
+void pentium_get_info(UINT32 state, union cpuinfo* info);
+void mediagx_get_info(UINT32 state, union cpuinfo* info);
+void i960_get_info(UINT32 state, union cpuinfo* info);
+void am29000_get_info(UINT32 state, union cpuinfo* info);
+void h8_3002_get_info(UINT32 state, union cpuinfo* info);
+void mn10200_get_info(UINT32 state, union cpuinfo* info);
+void v810_get_info(UINT32 state, union cpuinfo* info);
+void m37702_get_info(UINT32 state, union cpuinfo* info);
+void m37710_get_info(UINT32 state, union cpuinfo* info);
+void ppc403_get_info(UINT32 state, union cpuinfo* info);
+void ppc602_get_info(UINT32 state, union cpuinfo* info);
+void ppc603_get_info(UINT32 state, union cpuinfo* info);
+void SE3208_get_info(UINT32 state, union cpuinfo* info);
+void mc68hc11_get_info(UINT32 state, union cpuinfo* info);
+void adsp21062_get_info(UINT32 state, union cpuinfo* info);
+void dsp56k_get_info(UINT32 state, union cpuinfo* info);
+void rsp_get_info(UINT32 state, union cpuinfo* info);
+void alpha8201_get_info(UINT32 state, union cpuinfo* info);
+void alpha8301_get_info(UINT32 state, union cpuinfo* info);
+void tmp90840_get_info(UINT32 state, union cpuinfo* info);
+void tmp90841_get_info(UINT32 state, union cpuinfo* info);
+void tmp91640_get_info(UINT32 state, union cpuinfo* info);
+void tmp91641_get_info(UINT32 state, union cpuinfo* info);
+void mb86233_get_info(UINT32 state, union cpuinfo* info);
+void mb86235_get_info(UINT32 state, union cpuinfo* info);
 
-void cquestrot_get_info(UINT32 state, union cpuinfo *info);
-void cquestlin_get_info(UINT32 state, union cpuinfo *info);
-void cquestsnd_get_info(UINT32 state, union cpuinfo *info);
-
-void dummy_get_info(UINT32 state, union cpuinfo *info);
-void z80_get_info(UINT32 state, union cpuinfo *info);
-void z180_get_info(UINT32 state, union cpuinfo *info);
-void i8080_get_info(UINT32 state, union cpuinfo *info);
-void i8085_get_info(UINT32 state, union cpuinfo *info);
-void m6502_get_info(UINT32 state, union cpuinfo *info);
-void m65c02_get_info(UINT32 state, union cpuinfo *info);
-void m65sc02_get_info(UINT32 state, union cpuinfo *info);
-void m65ce02_get_info(UINT32 state, union cpuinfo *info);
-void m6509_get_info(UINT32 state, union cpuinfo *info);
-void m6510_get_info(UINT32 state, union cpuinfo *info);
-void m6510t_get_info(UINT32 state, union cpuinfo *info);
-void m7501_get_info(UINT32 state, union cpuinfo *info);
-void m8502_get_info(UINT32 state, union cpuinfo *info);
-void n2a03_get_info(UINT32 state, union cpuinfo *info);
-void deco16_get_info(UINT32 state, union cpuinfo *info);
-void m4510_get_info(UINT32 state, union cpuinfo *info);
-void h6280_get_info(UINT32 state, union cpuinfo *info);
-void i86_get_info(UINT32 state, union cpuinfo *info);
-void i86_16_get_info(UINT32 state, union cpuinfo *info);
-void i88_get_info(UINT32 state, union cpuinfo *info);
-void i186_get_info(UINT32 state, union cpuinfo *info);
-void i188_get_info(UINT32 state, union cpuinfo *info);
-void i286_get_info(UINT32 state, union cpuinfo *info);
-void v20_get_info(UINT32 state, union cpuinfo *info);
-void v30_get_info(UINT32 state, union cpuinfo *info);
-void v33_get_info(UINT32 state, union cpuinfo *info);
-void v25_get_info(UINT32 state, union cpuinfo *info);
-void v60_get_info(UINT32 state, union cpuinfo *info);
-void v70_get_info(UINT32 state, union cpuinfo *info);
-void i8035_get_info(UINT32 state, union cpuinfo *info);
-void i8039_get_info(UINT32 state, union cpuinfo *info);
-void i8048_get_info(UINT32 state, union cpuinfo *info);
-void n7751_get_info(UINT32 state, union cpuinfo *info);
-void i8x41_get_info(UINT32 state, union cpuinfo *info);
-void i8051_get_info(UINT32 state, union cpuinfo *info);
-void i8052_get_info(UINT32 state, union cpuinfo *info);
-void i8751_get_info(UINT32 state, union cpuinfo *info);
-void i8752_get_info(UINT32 state, union cpuinfo *info);
-void ds5002fp_get_info(UINT32 state, union cpuinfo *info);
-void m6800_get_info(UINT32 state, union cpuinfo *info);
-void m6801_get_info(UINT32 state, union cpuinfo *info);
-void m6802_get_info(UINT32 state, union cpuinfo *info);
-void m6803_get_info(UINT32 state, union cpuinfo *info);
-void m6808_get_info(UINT32 state, union cpuinfo *info);
-void hd63701_get_info(UINT32 state, union cpuinfo *info);
-void nsc8105_get_info(UINT32 state, union cpuinfo *info);
-void m6805_get_info(UINT32 state, union cpuinfo *info);
-void m68705_get_info(UINT32 state, union cpuinfo *info);
-void hd63705_get_info(UINT32 state, union cpuinfo *info);
-void hd6309_get_info(UINT32 state, union cpuinfo *info);
-void m6809_get_info(UINT32 state, union cpuinfo *info);
-void m6809e_get_info(UINT32 state, union cpuinfo *info);
-void konami_get_info(UINT32 state, union cpuinfo *info);
-void m68000_get_info(UINT32 state, union cpuinfo *info);
-void m68008_get_info(UINT32 state, union cpuinfo *info);
-void m68010_get_info(UINT32 state, union cpuinfo *info);
-void m68ec020_get_info(UINT32 state, union cpuinfo *info);
-void m68020_get_info(UINT32 state, union cpuinfo *info);
-void m68040_get_info(UINT32 state, union cpuinfo *info);
-void t11_get_info(UINT32 state, union cpuinfo *info);
-void s2650_get_info(UINT32 state, union cpuinfo *info);
-void tms34010_get_info(UINT32 state, union cpuinfo *info);
-void tms34020_get_info(UINT32 state, union cpuinfo *info);
-void ti990_10_get_info(UINT32 state, union cpuinfo *info);
-void tms9900_get_info(UINT32 state, union cpuinfo *info);
-void tms9940_get_info(UINT32 state, union cpuinfo *info);
-void tms9980a_get_info(UINT32 state, union cpuinfo *info);
-void tms9985_get_info(UINT32 state, union cpuinfo *info);
-void tms9989_get_info(UINT32 state, union cpuinfo *info);
-void tms9995_get_info(UINT32 state, union cpuinfo *info);
-void tms99105a_get_info(UINT32 state, union cpuinfo *info);
-void tms99110a_get_info(UINT32 state, union cpuinfo *info);
-void z8000_get_info(UINT32 state, union cpuinfo *info);
-void tms32010_get_info(UINT32 state, union cpuinfo *info);
-void tms32015_get_info(UINT32 state, union cpuinfo *info);
-void tms32025_get_info(UINT32 state, union cpuinfo *info);
-void c71_get_info(UINT32 state, union cpuinfo *info);
-void tms32026_get_info(UINT32 state, union cpuinfo *info);
-void tms32031_get_info(UINT32 state, union cpuinfo *info);
-void tms32032_get_info(UINT32 state, union cpuinfo *info);
-void tms32051_get_info(UINT32 state, union cpuinfo *info);
-void esrip_get_info(UINT32 state, union cpuinfo *info);
-void ccpu_get_info(UINT32 state, union cpuinfo *info);
-void adsp2100_get_info(UINT32 state, union cpuinfo *info);
-void adsp2101_get_info(UINT32 state, union cpuinfo *info);
-void adsp2104_get_info(UINT32 state, union cpuinfo *info);
-void adsp2105_get_info(UINT32 state, union cpuinfo *info);
-void adsp2115_get_info(UINT32 state, union cpuinfo *info);
-void adsp2181_get_info(UINT32 state, union cpuinfo *info);
-void psxcpu_get_info(UINT32 state, union cpuinfo *info);
-void asap_get_info(UINT32 state, union cpuinfo *info);
-void upd7810_get_info(UINT32 state, union cpuinfo *info);
-void upd7807_get_info(UINT32 state, union cpuinfo *info);
-void jaguargpu_get_info(UINT32 state, union cpuinfo *info);
-void jaguardsp_get_info(UINT32 state, union cpuinfo *info);
-void r3000be_get_info(UINT32 state, union cpuinfo *info);
-void r3000le_get_info(UINT32 state, union cpuinfo *info);
-void r4600be_get_info(UINT32 state, union cpuinfo *info);
-void r4600le_get_info(UINT32 state, union cpuinfo *info);
-void r4650be_get_info(UINT32 state, union cpuinfo *info);
-void r4650le_get_info(UINT32 state, union cpuinfo *info);
-void r4700be_get_info(UINT32 state, union cpuinfo *info);
-void r4700le_get_info(UINT32 state, union cpuinfo *info);
-void r5000be_get_info(UINT32 state, union cpuinfo *info);
-void r5000le_get_info(UINT32 state, union cpuinfo *info);
-void vr5500le_get_info(UINT32 state, union cpuinfo *info);
-void qed5271be_get_info(UINT32 state, union cpuinfo *info);
-void qed5271le_get_info(UINT32 state, union cpuinfo *info);
-void rm7000be_get_info(UINT32 state, union cpuinfo *info);
-void rm7000le_get_info(UINT32 state, union cpuinfo *info);
-void arm_get_info(UINT32 state, union cpuinfo *info);
-void arm7_get_info(UINT32 state, union cpuinfo *info);
-void arm920t_get_info(UINT32 state, union cpuinfo *info);
-void igs036_get_info(UINT32 state, union cpuinfo *info);
-void xa_get_info(UINT32 state, union cpuinfo *info);
-void xavix2000_get_info(UINT32 state, union cpuinfo *info);
-void sh3be_get_info(UINT32 state, union cpuinfo *info);
-void sh2_get_info(UINT32 state, union cpuinfo *info);
-void dsp32c_get_info(UINT32 state, union cpuinfo *info);
-void pic16C54_get_info(UINT32 state, union cpuinfo *info);
-void pic16C55_get_info(UINT32 state, union cpuinfo *info);
-void pic16C56_get_info(UINT32 state, union cpuinfo *info);
-void pic16C57_get_info(UINT32 state, union cpuinfo *info);
-void pic16C58_get_info(UINT32 state, union cpuinfo *info);
-void g65816_get_info(UINT32 state, union cpuinfo *info);
-void spc700_get_info(UINT32 state, union cpuinfo *info);
-void e116t_get_info(UINT32 state, union cpuinfo *info);
-void e116xt_get_info(UINT32 state, union cpuinfo *info);
-void e116xs_get_info(UINT32 state, union cpuinfo *info);
-void e116xsr_get_info(UINT32 state, union cpuinfo *info);
-void e132n_get_info(UINT32 state, union cpuinfo *info);
-void e132t_get_info(UINT32 state, union cpuinfo *info);
-void e132xn_get_info(UINT32 state, union cpuinfo *info);
-void e132xt_get_info(UINT32 state, union cpuinfo *info);
-void e132xs_get_info(UINT32 state, union cpuinfo *info);
-void e132xsr_get_info(UINT32 state, union cpuinfo *info);
-void gms30c2116_get_info(UINT32 state, union cpuinfo *info);
-void gms30c2132_get_info(UINT32 state, union cpuinfo *info);
-void gms30c2216_get_info(UINT32 state, union cpuinfo *info);
-void gms30c2232_get_info(UINT32 state, union cpuinfo *info);
-void i386_get_info(UINT32 state, union cpuinfo *info);
-void i486_get_info(UINT32 state, union cpuinfo *info);
-void pentium_get_info(UINT32 state, union cpuinfo *info);
-void mediagx_get_info(UINT32 state, union cpuinfo *info);
-void i960_get_info(UINT32 state, union cpuinfo *info);
-void am29000_get_info(UINT32 state, union cpuinfo *info);
-void h8_3002_get_info(UINT32 state, union cpuinfo *info);
-void mn10200_get_info(UINT32 state, union cpuinfo *info);
-void v810_get_info(UINT32 state, union cpuinfo *info);
-void m37702_get_info(UINT32 state, union cpuinfo *info);
-void m37710_get_info(UINT32 state, union cpuinfo *info);
-void ppc403_get_info(UINT32 state, union cpuinfo *info);
-void ppc602_get_info(UINT32 state, union cpuinfo *info);
-void ppc603_get_info(UINT32 state, union cpuinfo *info);
-void SE3208_get_info(UINT32 state, union cpuinfo *info);
-void mc68hc11_get_info(UINT32 state, union cpuinfo *info);
-void adsp21062_get_info(UINT32 state, union cpuinfo *info);
-void dsp56k_get_info(UINT32 state, union cpuinfo *info);
-void rsp_get_info(UINT32 state, union cpuinfo *info);
-void alpha8201_get_info(UINT32 state, union cpuinfo *info);
-void alpha8301_get_info(UINT32 state, union cpuinfo *info);
-void tmp90840_get_info(UINT32 state, union cpuinfo *info);
-void tmp90841_get_info(UINT32 state, union cpuinfo *info);
-void tmp91640_get_info(UINT32 state, union cpuinfo *info);
-void tmp91641_get_info(UINT32 state, union cpuinfo *info);
-void mb86233_get_info(UINT32 state, union cpuinfo *info);
-void mb86235_get_info(UINT32 state, union cpuinfo *info);
-
-void cdp1802_get_info(UINT32 state, union cpuinfo *info);
-void cop420_get_info(UINT32 state, union cpuinfo *info);
+void cdp1802_get_info(UINT32 state, union cpuinfo* info);
+void cop420_get_info(UINT32 state, union cpuinfo* info);
 
 #ifdef MESS
-void apexc_get_info(UINT32 state, union cpuinfo *info);
-void cp1610_get_info(UINT32 state, union cpuinfo *info);
-void f8_get_info(UINT32 state, union cpuinfo *info);
-void lh5801_get_info(UINT32 state, union cpuinfo *info);
-void pdp1_get_info(UINT32 state, union cpuinfo *info);
-void saturn_get_info(UINT32 state, union cpuinfo *info);
-void sc61860_get_info(UINT32 state, union cpuinfo *info);
-void tx0_64kw_get_info(UINT32 state, union cpuinfo *info);
-void tx0_8kw_get_info(UINT32 state, union cpuinfo *info);
-void z80gb_get_info(UINT32 state, union cpuinfo *info);
-void tms7000_get_info(UINT32 state, union cpuinfo *info);
-void tms7000_exl_get_info(UINT32 state, union cpuinfo *info);
-void cop411_get_info(UINT32 state, union cpuinfo *info);
-void sm8500_get_info(UINT32 state, union cpuinfo *info);
-void v30mz_get_info(UINT32 state, union cpuinfo *info);
+void apexc_get_info(UINT32 state, union cpuinfo* info);
+void cp1610_get_info(UINT32 state, union cpuinfo* info);
+void f8_get_info(UINT32 state, union cpuinfo* info);
+void lh5801_get_info(UINT32 state, union cpuinfo* info);
+void pdp1_get_info(UINT32 state, union cpuinfo* info);
+void saturn_get_info(UINT32 state, union cpuinfo* info);
+void sc61860_get_info(UINT32 state, union cpuinfo* info);
+void tx0_64kw_get_info(UINT32 state, union cpuinfo* info);
+void tx0_8kw_get_info(UINT32 state, union cpuinfo* info);
+void z80gb_get_info(UINT32 state, union cpuinfo* info);
+void tms7000_get_info(UINT32 state, union cpuinfo* info);
+void tms7000_exl_get_info(UINT32 state, union cpuinfo* info);
+void cop411_get_info(UINT32 state, union cpuinfo* info);
+void sm8500_get_info(UINT32 state, union cpuinfo* info);
+void v30mz_get_info(UINT32 state, union cpuinfo* info);
 #endif /* MESS */
-
-
 
 #define VERBOSE 0
 
 #if VERBOSE
-#define LOG(x)	logerror x
+#define LOG(x) logerror x
 #else
 #define LOG(x)
 #endif
 
-
-
 #define VERIFY_ACTIVECPU(name) \
 	assert_always(activecpu >= 0, #name "() called with no active cpu!")
 
-#define VERIFY_CPUNUM(name)	\
+#define VERIFY_CPUNUM(name)     \
 	assert_always(cpunum >= 0 && cpunum < totalcpu, #name "() called for invalid cpu num!")
 
 #define VERIFY_CPUTYPE(name) \
 	assert_always(cputype >= 0 && cputype < CPU_COUNT, #name "() called for invalid cpu type!")
 
-
-
 typedef struct _cpuintrf_data cpuintrf_data;
-struct _cpuintrf_data
-{
-	cpu_interface intf;		 		/* copy of the interface data */
-	int cputype; 					/* type index of this CPU */
-	int family; 					/* family index of this CPU */
-	void *context;					/* dynamically allocated context buffer */
+struct _cpuintrf_data {
+	cpu_interface intf; /* copy of the interface data */
+	int cputype;        /* type index of this CPU */
+	int family;         /* family index of this CPU */
+	void* context;      /* dynamically allocated context buffer */
 };
-
-
 
 cpu_interface cpuintrf[CPU_COUNT];
 
-static const struct
-{
-	int		cputype;
-	void	(*get_info)(UINT32 state, union cpuinfo *info);
+static const struct {
+	int cputype;
+	void (*get_info)(UINT32 state, union cpuinfo* info);
 } cpuintrf_map[] =
 {
 	{ CPU_DUMMY, dummy_get_info },
@@ -780,22 +768,18 @@ static const struct
 #endif /* MESS */
 };
 
-
-
 UINT8 default_win_layout[] =
 {
-	 0, 0,80, 5,	/* register window (top rows) */
-	 0, 5,24,17,	/* disassembler window (left, middle columns) */
-	25, 5,55, 8,	/* memory #1 window (right, upper middle) */
-	25,14,55, 8,	/* memory #2 window (right, lower middle) */
-	 0,23,80, 1 	/* command line window (bottom row) */
+	0, 0, 80, 5,   /* register window (top rows) */
+	0, 5, 24, 17,  /* disassembler window (left, middle columns) */
+	25, 5, 55, 8,  /* memory #1 window (right, upper middle) */
+	25, 14, 55, 8, /* memory #2 window (right, lower middle) */
+	0, 23, 80, 1   /* command line window (bottom row) */
 };
 
-
-
-int activecpu;		/* index of active CPU (or -1) */
-int executingcpu;	/* index of executing CPU (or -1) */
-int totalcpu;		/* total number of CPUs */
+int activecpu;    /* index of active CPU (or -1) */
+int executingcpu; /* index of executing CPU (or -1) */
+int totalcpu;     /* total number of CPUs */
 
 static cpuintrf_data cpu[MAX_CPU];
 
@@ -803,13 +787,11 @@ static int cpu_active_context[CPU_COUNT];
 static int cpu_context_stack[4];
 static int cpu_context_stack_ptr;
 
-static unsigned (*cpu_dasm_override)(int cpunum, char *buffer, unsigned pc);
+static unsigned (*cpu_dasm_override)(int cpunum, char* buffer, unsigned pc);
 
 #define TEMP_STRING_POOL_ENTRIES 16
 static char temp_string_pool[TEMP_STRING_POOL_ENTRIES][256];
 static int temp_string_pool_index;
-
-
 
 /**
  * Set a new CPU context
@@ -828,14 +810,11 @@ INLINE void set_cpu_context(int cpunum)
 	memory_set_context(cpunum);
 
 	/* if the new CPU's context is not swapped in, do it now */
-	if (oldcontext != cpunum)
-	{
+	if (oldcontext != cpunum) {
 		(*cpu[cpunum].intf.set_context)(cpu[cpunum].context);
 		cpu_active_context[newfamily] = cpunum;
 	}
 }
-
-
 
 void cpuintrf_push_context(int cpunum)
 {
@@ -850,7 +829,6 @@ void cpuintrf_push_context(int cpunum)
 	activecpu = cpunum;
 }
 
-
 void cpuintrf_pop_context(void)
 {
 	/* push the old context onto the stack */
@@ -864,16 +842,12 @@ void cpuintrf_pop_context(void)
 	activecpu = cpunum;
 }
 
-
-
-char *cpuintrf_temp_str(void)
+char* cpuintrf_temp_str(void)
 {
-	char *string = &temp_string_pool[temp_string_pool_index++ % TEMP_STRING_POOL_ENTRIES][0];
+	char* string = &temp_string_pool[temp_string_pool_index++ % TEMP_STRING_POOL_ENTRIES][0];
 	string[0] = 0;
 	return string;
 }
-
-
 
 /**
  * Initialize the global interface
@@ -886,10 +860,9 @@ void cpuintrf_init(void)
 	memset(cpuintrf, 0, sizeof(cpuintrf));
 
 	/* build the cpuintrf array */
-	for (mapindex = 0; mapindex < sizeof(cpuintrf_map) / sizeof(cpuintrf_map[0]); mapindex++)
-	{
+	for (mapindex = 0; mapindex < sizeof(cpuintrf_map) / sizeof(cpuintrf_map[0]); mapindex++) {
 		int cputype = cpuintrf_map[mapindex].cputype;
-		cpu_interface *intf = &cpuintrf[cputype];
+		cpu_interface* intf = &cpuintrf[cputype];
 		union cpuinfo info;
 
 		/* start with the get_info routine */
@@ -941,7 +914,7 @@ void cpuintrf_init(void)
 		intf->translate = info.translate;
 
 		/* get the instruction count pointer */
-		(*intf->get_info)(CPUINFO_PTR_INSTRUCTION_COUNTER, &info);	intf->icount = info.icount;
+		(*intf->get_info)(CPUINFO_PTR_INSTRUCTION_COUNTER, &info); intf->icount = info.icount;
 
 		/* get other miscellaneous stuff */
 		intf->context_size = cputype_context_size(cputype);
@@ -971,11 +944,9 @@ void cpuintrf_init(void)
 	totalcpu = 0;
 
 	/* compute information about the CPUs now if we have a machine */
-	if (Machine != NULL)
-	{
+	if (Machine != NULL) {
 		/* loop over all defined CPUs */
-		for (totalcpu = 0; totalcpu < CPU_COUNT; totalcpu++)
-		{
+		for (totalcpu = 0; totalcpu < CPU_COUNT; totalcpu++) {
 			int cputype = Machine->drv->cpu[totalcpu].cpu_type;
 			char familyname[256];
 			int j;
@@ -991,8 +962,7 @@ void cpuintrf_init(void)
 			/* determine the family index */
 			strcpy(familyname, cputype_core_file(cputype));
 			for (j = 0; j < CPU_COUNT; j++)
-				if (!strcmp(familyname, cputype_core_file(j)))
-				{
+				if (!strcmp(familyname, cputype_core_file(j))) {
 					cpu[totalcpu].family = j;
 					break;
 				}
@@ -1000,22 +970,18 @@ void cpuintrf_init(void)
 	}
 }
 
-
-
 /**
  * Set the disassembly override proc
  */
-void cpuintrf_set_dasm_override(unsigned (*dasm_override)(int cpunum, char *buffer, unsigned pc))
+void cpuintrf_set_dasm_override(unsigned (*dasm_override)(int cpunum, char* buffer, unsigned pc))
 {
 	cpu_dasm_override = dasm_override;
 }
 
-
-
 /**
  * Initialize a single CPU
  */
-int cpuintrf_init_cpu(int cpunum, int cputype, int clock, const void *config, int (*irqcallback)(int))
+int cpuintrf_init_cpu(int cpunum, int cputype, int clock, const void* config, int (*irqcallback)(int))
 {
 	/* allocate a context buffer for the CPU */
 	cpu[cpunum].context = auto_malloc(cpu[cpunum].intf.context_size);
@@ -1032,21 +998,16 @@ int cpuintrf_init_cpu(int cpunum, int cputype, int clock, const void *config, in
 	return 0;
 }
 
-
-
 void cpuintrf_exit_cpu(int cpunum)
 {
 	/* if the CPU core defines an exit function, call it now */
-	if (cpu[cpunum].intf.exit)
-	{
+	if (cpu[cpunum].intf.exit) {
 		/* switch contexts to the CPU during the exit */
 		cpuintrf_push_context(cpunum);
 		(*cpu[cpunum].intf.exit)();
 		cpuintrf_pop_context();
 	}
 }
-
-
 
 /**
  * Get info accessors
@@ -1061,7 +1022,7 @@ INT64 activecpu_get_info_int(UINT32 state)
 	return info.i;
 }
 
-void *activecpu_get_info_ptr(UINT32 state)
+void* activecpu_get_info_ptr(UINT32 state)
 {
 	union cpuinfo info;
 
@@ -1071,7 +1032,7 @@ void *activecpu_get_info_ptr(UINT32 state)
 	return info.p;
 }
 
-genf *activecpu_get_info_fct(UINT32 state)
+genf* activecpu_get_info_fct(UINT32 state)
 {
 	union cpuinfo info;
 
@@ -1081,7 +1042,7 @@ genf *activecpu_get_info_fct(UINT32 state)
 	return info.f;
 }
 
-const char *activecpu_get_info_string(UINT32 state)
+const char* activecpu_get_info_string(UINT32 state)
 {
 	union cpuinfo info;
 
@@ -1090,7 +1051,6 @@ const char *activecpu_get_info_string(UINT32 state)
 	(*cpu[activecpu].intf.get_info)(state, &info);
 	return info.s;
 }
-
 
 /**
  * Set info accessors
@@ -1103,7 +1063,7 @@ void activecpu_set_info_int(UINT32 state, INT64 data)
 	(*cpu[activecpu].intf.set_info)(state, &info);
 }
 
-void activecpu_set_info_ptr(UINT32 state, void *data)
+void activecpu_set_info_ptr(UINT32 state, void* data)
 {
 	union cpuinfo info;
 	VERIFY_ACTIVECPU(activecpu_set_info_ptr);
@@ -1111,7 +1071,7 @@ void activecpu_set_info_ptr(UINT32 state, void *data)
 	(*cpu[activecpu].intf.set_info)(state, &info);
 }
 
-void activecpu_set_info_fct(UINT32 state, genf *data)
+void activecpu_set_info_fct(UINT32 state, genf* data)
 {
 	union cpuinfo info;
 	VERIFY_ACTIVECPU(activecpu_set_info_fct);
@@ -1119,20 +1079,17 @@ void activecpu_set_info_fct(UINT32 state, genf *data)
 	(*cpu[activecpu].intf.set_info)(state, &info);
 }
 
-
 void activecpu_adjust_icount(int delta)
 {
 	VERIFY_ACTIVECPU(activecpu_adjust_icount);
 	*cpu[activecpu].intf.icount += delta;
 }
 
-
 int activecpu_get_icount(void)
 {
 	VERIFY_ACTIVECPU(activecpu_get_icount);
 	return *cpu[activecpu].intf.icount;
 }
-
 
 /**
  * Reset banking pointers
@@ -1143,18 +1100,15 @@ void activecpu_reset_banking(void)
 	memory_set_opbase(activecpu_get_physical_pc_byte());
 }
 
-
 void activecpu_set_input_line(int irqline, int state)
 {
 	VERIFY_ACTIVECPU(activecpu_set_input_line);
-	if (state != INTERNAL_CLEAR_LINE && state != INTERNAL_ASSERT_LINE)
-	{
+	if (state != INTERNAL_CLEAR_LINE && state != INTERNAL_ASSERT_LINE) {
 		logerror("activecpu_set_input_line called when cpu_set_input_line should have been used!\n");
 		return;
 	}
 	activecpu_set_info_int(CPUINFO_INT_INPUT_STATE + irqline, state - INTERNAL_CLEAR_LINE);
 }
-
 
 offs_t activecpu_get_physical_pc_byte(void)
 {
@@ -1173,29 +1127,25 @@ offs_t activecpu_get_physical_pc_byte(void)
 	return pc;
 }
 
-
 void activecpu_set_opbase(unsigned val)
 {
 	VERIFY_ACTIVECPU(activecpu_set_opbase);
 	memory_set_opbase(val);
 }
 
-
-offs_t activecpu_dasm(char *buffer, offs_t pc)
+offs_t activecpu_dasm(char* buffer, offs_t pc)
 {
 	VERIFY_ACTIVECPU(activecpu_dasm);
 
 	/* allow overrides */
-	if (cpu_dasm_override)
-	{
+	if (cpu_dasm_override) {
 		offs_t result = cpu_dasm_override(activecpu, buffer, pc);
 		if (result)
 			return result;
 	}
 
 	/* if there's no old-style assembler, do some work to make this call work with the new one */
-	if (!cpu[activecpu].intf.disassemble)
-	{
+	if (!cpu[activecpu].intf.disassemble) {
 		int dbwidth = activecpu_databus_width(ADDRESS_SPACE_PROGRAM);
 		int maxbytes = activecpu_max_instruction_bytes();
 		int endianness = activecpu_endianness();
@@ -1204,32 +1154,28 @@ offs_t activecpu_dasm(char *buffer, offs_t pc)
 		int numbytes;
 
 		/* determine the XOR to get the bytes in order */
-		switch (dbwidth)
-		{
-			case 8:		xorval = 0;																break;
-			case 16:	xorval = (endianness == CPU_IS_LE) ? BYTE_XOR_LE(0) : BYTE_XOR_BE(0);	break;
-			case 32:	xorval = (endianness == CPU_IS_LE) ? BYTE4_XOR_LE(0) : BYTE4_XOR_BE(0);	break;
-			case 64:	xorval = (endianness == CPU_IS_LE) ? BYTE8_XOR_LE(0) : BYTE8_XOR_BE(0);	break;
+		switch (dbwidth) {
+		case 8 :         xorval = 0; break;
+		case 16 :        xorval = (endianness == CPU_IS_LE) ? BYTE_XOR_LE(0) : BYTE_XOR_BE(0); break;
+		case 32 :        xorval = (endianness == CPU_IS_LE) ? BYTE4_XOR_LE(0) : BYTE4_XOR_BE(0); break;
+		case 64 :        xorval = (endianness == CPU_IS_LE) ? BYTE8_XOR_LE(0) : BYTE8_XOR_BE(0); break;
 		}
 
 		/* fetch the bytes up to the maximum */
 		memset(opbuf, 0xff, sizeof(opbuf));
 		memset(argbuf, 0xff, sizeof(argbuf));
-		for (numbytes = 0; numbytes < maxbytes; numbytes++)
-		{
+		for (numbytes = 0; numbytes < maxbytes; numbytes++) {
 			offs_t physpc = pc + numbytes;
-			const UINT8 *ptr;
+			const UINT8* ptr;
 
 			/* translate the address, set the opcode base, and apply the byte xor */
-			if (!cpu[activecpu].intf.translate || (*cpu[activecpu].intf.translate)(ADDRESS_SPACE_PROGRAM, &physpc))
-			{
+			if (!cpu[activecpu].intf.translate || (*cpu[activecpu].intf.translate)(ADDRESS_SPACE_PROGRAM, &physpc)) {
 				memory_set_opbase(physpc);
 				physpc ^= xorval;
 
 				/* get pointer to data */
 				ptr = memory_get_op_ptr(cpu_getactivecpu(), physpc, 0);
-				if (ptr)
-				{
+				if (ptr) {
 					opbuf[numbytes] = *ptr;
 					ptr = memory_get_op_ptr(cpu_getactivecpu(), physpc, 1);
 					if (ptr)
@@ -1245,72 +1191,59 @@ offs_t activecpu_dasm(char *buffer, offs_t pc)
 	return (*cpu[activecpu].intf.disassemble)(buffer, pc);
 }
 
-
-unsigned activecpu_dasm_new(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, int bytes)
+unsigned activecpu_dasm_new(char* buffer, offs_t pc, UINT8* oprom, UINT8* opram, int bytes)
 {
 	unsigned result;
 
 	VERIFY_ACTIVECPU(activecpu_dasm_new);
 
-	if (cpu[activecpu].intf.disassemble_new)
-	{
+	if (cpu[activecpu].intf.disassemble_new) {
 		result = (*cpu[activecpu].intf.disassemble_new)(buffer, pc, oprom, opram, bytes);
-	}
-	else
-	{
+	} else {
 		/* if no disassembler present, dump vanilla bytes */
-		switch(activecpu_min_instruction_bytes())
-		{
-			case 1:
-			default:
-				sprintf(buffer, "$%02X", (unsigned) *((UINT8 *) oprom));
-				result = 1;
-				break;
+		switch (activecpu_min_instruction_bytes()) {
+		case 1 :
+		default :
+			sprintf(buffer, "$%02X", (unsigned)*((UINT8*)oprom));
+			result = 1;
+			break;
 
-			case 2:
-				sprintf(buffer, "$%04X", (unsigned) *((UINT16 *) oprom));
-				result = 2;
-				break;
+		case 2 :
+			sprintf(buffer, "$%04X", (unsigned)*((UINT16*)oprom));
+			result = 2;
+			break;
 
-			case 4:
-				sprintf(buffer, "$%08X", (unsigned) *((UINT32 *) oprom));
-				result = 4;
-				break;
+		case 4 :
+			sprintf(buffer, "$%08X", (unsigned)*((UINT32*)oprom));
+			result = 4;
+			break;
 		}
 	}
 	return result;
 }
 
-
-
-const char *activecpu_dump_state(void)
+const char* activecpu_dump_state(void)
 {
-	static char buffer[1024+1];
+	static char buffer[1024 + 1];
 	unsigned addr_width = (activecpu_addrbus_width(ADDRESS_SPACE_PROGRAM) + 3) / 4;
-	char *dst = buffer;
-	const char *src;
-	const INT8 *regs;
+	char* dst = buffer;
+	const char* src;
+	const INT8* regs;
 	int width;
 
 	VERIFY_ACTIVECPU(activecpu_dump_state);
 
 	dst += sprintf(dst, "CPU #%d [%s]\n", activecpu, activecpu_name());
 	width = 0;
-	regs = (INT8 *)activecpu_register_layout();
-	while (*regs)
-	{
-		if (*regs == -1)
-		{
+	regs = (INT8*)activecpu_register_layout();
+	while (*regs) {
+		if (*regs == -1) {
 			dst += sprintf(dst, "\n");
 			width = 0;
-		}
-		else
-		{
+		} else {
 			src = activecpu_reg_string(*regs);
-			if (*src)
-			{
-				if (width + strlen(src) + 1 >= 80)
-				{
+			if (*src) {
+				if (width + strlen(src) + 1 >= 80) {
 					dst += sprintf(dst, "\n");
 					width = 0;
 				}
@@ -1327,8 +1260,6 @@ const char *activecpu_dump_state(void)
 	return buffer;
 }
 
-
-
 /**
  * Get info accessors
  */
@@ -1344,7 +1275,7 @@ INT64 cpunum_get_info_int(int cpunum, UINT32 state)
 	return info.i;
 }
 
-void *cpunum_get_info_ptr(int cpunum, UINT32 state)
+void* cpunum_get_info_ptr(int cpunum, UINT32 state)
 {
 	union cpuinfo info;
 
@@ -1356,7 +1287,7 @@ void *cpunum_get_info_ptr(int cpunum, UINT32 state)
 	return info.p;
 }
 
-genf *cpunum_get_info_fct(int cpunum, UINT32 state)
+genf* cpunum_get_info_fct(int cpunum, UINT32 state)
 {
 	union cpuinfo info;
 
@@ -1368,7 +1299,7 @@ genf *cpunum_get_info_fct(int cpunum, UINT32 state)
 	return info.f;
 }
 
-const char *cpunum_get_info_string(int cpunum, UINT32 state)
+const char* cpunum_get_info_string(int cpunum, UINT32 state)
 {
 	union cpuinfo info;
 
@@ -1379,7 +1310,6 @@ const char *cpunum_get_info_string(int cpunum, UINT32 state)
 	cpuintrf_pop_context();
 	return info.s;
 }
-
 
 /**
  * Set info accessors
@@ -1394,7 +1324,7 @@ void cpunum_set_info_int(int cpunum, UINT32 state, INT64 data)
 	cpuintrf_pop_context();
 }
 
-void cpunum_set_info_ptr(int cpunum, UINT32 state, void *data)
+void cpunum_set_info_ptr(int cpunum, UINT32 state, void* data)
 {
 	union cpuinfo info;
 	VERIFY_CPUNUM(cpunum_set_info_ptr);
@@ -1404,7 +1334,7 @@ void cpunum_set_info_ptr(int cpunum, UINT32 state, void *data)
 	cpuintrf_pop_context();
 }
 
-void cpunum_set_info_fct(int cpunum, UINT32 state, genf *data)
+void cpunum_set_info_fct(int cpunum, UINT32 state, genf* data)
 {
 	union cpuinfo info;
 	VERIFY_CPUNUM(cpunum_set_info_ptr);
@@ -1413,7 +1343,6 @@ void cpunum_set_info_fct(int cpunum, UINT32 state, genf *data)
 	(*cpu[cpunum].intf.set_info)(state, &info);
 	cpuintrf_pop_context();
 }
-
 
 /**
  * Execute
@@ -1431,7 +1360,6 @@ int cpunum_execute(int cpunum, int cycles)
 	return ran;
 }
 
-
 /**
  * Reset and set IRQ ack
  */
@@ -1443,7 +1371,6 @@ void cpunum_reset(int cpunum)
 	(*cpu[cpunum].intf.reset)();
 	cpuintrf_pop_context();
 }
-
 
 /**
  * Read a byte
@@ -1458,7 +1385,6 @@ UINT8 cpunum_read_byte(int cpunum, offs_t address)
 	return result;
 }
 
-
 /**
  * Write a byte
  */
@@ -1470,16 +1396,14 @@ void cpunum_write_byte(int cpunum, offs_t address, UINT8 data)
 	cpuintrf_pop_context();
 }
 
-
 /**
  * Get context pointer
  */
-void *cpunum_get_context_ptr(int cpunum)
+void* cpunum_get_context_ptr(int cpunum)
 {
 	VERIFY_CPUNUM(cpunum_get_context_ptr);
 	return (cpu_active_context[cpu[cpunum].family] == cpunum) ? NULL : cpu[cpunum].context;
 }
-
 
 offs_t cpunum_get_physical_pc_byte(int cpunum)
 {
@@ -1500,7 +1424,6 @@ offs_t cpunum_get_physical_pc_byte(int cpunum)
 	return pc;
 }
 
-
 void cpunum_set_opbase(int cpunum, unsigned val)
 {
 	VERIFY_CPUNUM(cpunum_set_opbase);
@@ -1509,8 +1432,7 @@ void cpunum_set_opbase(int cpunum, unsigned val)
 	cpuintrf_pop_context();
 }
 
-
-offs_t cpunum_dasm(int cpunum, char *buffer, unsigned pc)
+offs_t cpunum_dasm(int cpunum, char* buffer, unsigned pc)
 {
 	unsigned result;
 	VERIFY_CPUNUM(cpunum_dasm);
@@ -1520,8 +1442,7 @@ offs_t cpunum_dasm(int cpunum, char *buffer, unsigned pc)
 	return result;
 }
 
-
-offs_t cpunum_dasm_new(int cpunum, char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, int bytes)
+offs_t cpunum_dasm_new(int cpunum, char* buffer, offs_t pc, UINT8* oprom, UINT8* opram, int bytes)
 {
 	unsigned result;
 	VERIFY_CPUNUM(cpunum_dasm_new);
@@ -1531,19 +1452,15 @@ offs_t cpunum_dasm_new(int cpunum, char *buffer, offs_t pc, UINT8 *oprom, UINT8 
 	return result;
 }
 
-
-
-const char *cpunum_dump_state(int cpunum)
+const char* cpunum_dump_state(int cpunum)
 {
-	static char buffer[1024+1];
+	static char buffer[1024 + 1];
 	VERIFY_CPUNUM(cpunum_dump_state);
 	cpuintrf_push_context(cpunum);
 	strcpy(buffer, activecpu_dump_state());
 	cpuintrf_pop_context();
 	return buffer;
 }
-
-
 
 /**
  * Get info accessors
@@ -1558,7 +1475,7 @@ INT64 cputype_get_info_int(int cputype, UINT32 state)
 	return info.i;
 }
 
-void *cputype_get_info_ptr(int cputype, UINT32 state)
+void* cputype_get_info_ptr(int cputype, UINT32 state)
 {
 	union cpuinfo info;
 
@@ -1568,7 +1485,7 @@ void *cputype_get_info_ptr(int cputype, UINT32 state)
 	return info.p;
 }
 
-genf *cputype_get_info_fct(int cputype, UINT32 state)
+genf* cputype_get_info_fct(int cputype, UINT32 state)
 {
 	union cpuinfo info;
 
@@ -1578,7 +1495,7 @@ genf *cputype_get_info_fct(int cputype, UINT32 state)
 	return info.f;
 }
 
-const char *cputype_get_info_string(int cputype, UINT32 state)
+const char* cputype_get_info_string(int cputype, UINT32 state)
 {
 	union cpuinfo info;
 
@@ -1587,8 +1504,6 @@ const char *cputype_get_info_string(int cputype, UINT32 state)
 	(*cpuintrf[cputype].get_info)(state, &info);
 	return info.s;
 }
-
-
 
 void cpu_dump_states(void)
 {
@@ -1599,85 +1514,82 @@ void cpu_dump_states(void)
 	fflush(stdout);
 }
 
-
-
-struct dummy_context
-{
-	UINT32		dummy;
+struct dummy_context {
+	UINT32 dummy;
 };
 
 static struct dummy_context dummy_state;
 static int dummy_icount;
 
-static void dummy_init(int index, int clock, const void *config, int (*irqcallback)(int)) { }
+static void dummy_init(int index, int clock, const void* config, int (*irqcallback)(int)) { }
 static void dummy_reset(void) { }
 static void dummy_exit(void) { }
 static int dummy_execute(int cycles) { return cycles; }
-static void dummy_get_context(void *regs) { }
-static void dummy_set_context(void *regs) { }
+static void dummy_get_context(void* regs) { }
+static void dummy_set_context(void* regs) { }
 
-static offs_t dummy_dasm(char *buffer, offs_t pc)
+static offs_t dummy_dasm(char* buffer, offs_t pc)
 {
 	strcpy(buffer, "???");
 	return 1;
 }
 
-static void dummy_set_info(UINT32 state, union cpuinfo *info)
+static void dummy_set_info(UINT32 state, union cpuinfo* info)
 {
 }
 
-void dummy_get_info(UINT32 state, union cpuinfo *info)
+void dummy_get_info(UINT32 state, union cpuinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(dummy_state); 			break;
-		case CPUINFO_INT_INPUT_LINES:					info->i = 1;							break;
-		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
-		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_LE;					break;
-		case CPUINFO_INT_CLOCK_DIVIDER:					info->i = 1;							break;
-		case CPUINFO_INT_MIN_INSTRUCTION_BYTES:			info->i = 1;							break;
-		case CPUINFO_INT_MAX_INSTRUCTION_BYTES:			info->i = 1;							break;
-		case CPUINFO_INT_MIN_CYCLES:					info->i = 1;							break;
-		case CPUINFO_INT_MAX_CYCLES:					info->i = 1;							break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case CPUINFO_INT_CONTEXT_SIZE :                                  info->i = sizeof(dummy_state); break;
+	case CPUINFO_INT_INPUT_LINES :                                   info->i = 1; break;
+	case CPUINFO_INT_DEFAULT_IRQ_VECTOR :                    info->i = 0; break;
+	case CPUINFO_INT_ENDIANNESS :                                    info->i = CPU_IS_LE; break;
+	case CPUINFO_INT_CLOCK_DIVIDER :                                 info->i = 1; break;
+	case CPUINFO_INT_MIN_INSTRUCTION_BYTES :                 info->i = 1; break;
+	case CPUINFO_INT_MAX_INSTRUCTION_BYTES :                 info->i = 1; break;
+	case CPUINFO_INT_MIN_CYCLES :                                    info->i = 1; break;
+	case CPUINFO_INT_MAX_CYCLES :                                    info->i = 1; break;
 
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM:	info->i = 8;					break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM: info->i = 16;					break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM: info->i = 0;					break;
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_DATA:	info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_DATA: 	info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_DATA: 	info->i = 0;					break;
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO:		info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO: 		info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO: 		info->i = 0;					break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 8; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 16; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM : info->i = 0; break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO :              info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO :              info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO :              info->i = 0; break;
 
-		case CPUINFO_INT_INPUT_STATE + 0:				info->i = 0;							break;
+	case CPUINFO_INT_INPUT_STATE + 0 :                               info->i = 0; break;
 
-		case CPUINFO_INT_PREVIOUSPC:					info->i = 0;							break;
-		case CPUINFO_INT_PC:							info->i = 0;							break;
-		case CPUINFO_INT_SP:							info->i = 0;							break;
+	case CPUINFO_INT_PREVIOUSPC :                                    info->i = 0; break;
+	case CPUINFO_INT_PC :                                                    info->i = 0; break;
+	case CPUINFO_INT_SP :                                                    info->i = 0; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case CPUINFO_PTR_SET_INFO:						info->setinfo = dummy_set_info;			break;
-		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = dummy_get_context;	break;
-		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = dummy_set_context;	break;
-		case CPUINFO_PTR_INIT:							info->init = dummy_init;				break;
-		case CPUINFO_PTR_RESET:							info->reset = dummy_reset;				break;
-		case CPUINFO_PTR_EXIT:							info->exit = dummy_exit;				break;
-		case CPUINFO_PTR_EXECUTE:						info->execute = dummy_execute;			break;
-		case CPUINFO_PTR_BURN:							info->burn = NULL;						break;
-		case CPUINFO_PTR_DISASSEMBLE:					info->disassemble = dummy_dasm;			break;
-		case CPUINFO_PTR_INSTRUCTION_COUNTER:			info->icount = &dummy_icount;			break;
-		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = NULL;							break;
-		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = default_win_layout;			break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case CPUINFO_PTR_SET_INFO :                                              info->setinfo = dummy_set_info; break;
+	case CPUINFO_PTR_GET_CONTEXT :                                   info->getcontext = dummy_get_context; break;
+	case CPUINFO_PTR_SET_CONTEXT :                                   info->setcontext = dummy_set_context; break;
+	case CPUINFO_PTR_INIT :                                                  info->init = dummy_init; break;
+	case CPUINFO_PTR_RESET :                                                 info->reset = dummy_reset; break;
+	case CPUINFO_PTR_EXIT :                                                  info->exit = dummy_exit; break;
+	case CPUINFO_PTR_EXECUTE :                                               info->execute = dummy_execute; break;
+	case CPUINFO_PTR_BURN :                                                  info->burn = NULL; break;
+	case CPUINFO_PTR_DISASSEMBLE :                                   info->disassemble = dummy_dasm; break;
+	case CPUINFO_PTR_INSTRUCTION_COUNTER :                   info->icount = &dummy_icount; break;
+	case CPUINFO_PTR_REGISTER_LAYOUT :                               info->p = NULL; break;
+	case CPUINFO_PTR_WINDOW_LAYOUT :                                 info->p = default_win_layout; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), ""); break;
-		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "no CPU"); break;
-		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "0.0"); break;
-		case CPUINFO_STR_CORE_FILE:						strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
-		case CPUINFO_STR_CORE_CREDITS:					strcpy(info->s = cpuintrf_temp_str(), "The MAME team");	break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case CPUINFO_STR_NAME :                                                  strcpy(info->s = cpuintrf_temp_str(), ""); break;
+	case CPUINFO_STR_CORE_FAMILY :                                   strcpy(info->s = cpuintrf_temp_str(), "no CPU"); break;
+	case CPUINFO_STR_CORE_VERSION :                                  strcpy(info->s = cpuintrf_temp_str(), "0.0"); break;
+	case CPUINFO_STR_CORE_FILE :                                             strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
+	case CPUINFO_STR_CORE_CREDITS :                                  strcpy(info->s = cpuintrf_temp_str(), "The MAME team"); break;
 
-		case CPUINFO_STR_FLAGS:							strcpy(info->s = cpuintrf_temp_str(), "--"); break;
+	case CPUINFO_STR_FLAGS :                                                 strcpy(info->s = cpuintrf_temp_str(), "--"); break;
 	}
 }
+

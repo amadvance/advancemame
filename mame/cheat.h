@@ -15,4 +15,5 @@ int cheat_menu(int selection);
 
 void cheat_display_watches(void);
 
-#endif	/* __CHEAT_H__ */
+#endif  /* __CHEAT_H__ */
+

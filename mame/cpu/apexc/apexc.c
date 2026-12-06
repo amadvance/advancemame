@@ -321,21 +321,20 @@
 #include "apexc.h"
 #include "debugger.h"
 
-typedef struct
-{
-	UINT32 a;	/* accumulator */
-	UINT32 r;	/* register */
-	UINT32 cr;	/* control register (i.e. instruction register) */
+typedef struct {
+	UINT32 a;  /* accumulator */
+	UINT32 r;  /* register */
+	UINT32 cr; /* control register (i.e. instruction register) */
 	int ml;
 	/*
 	 * memory location (current track in working store, and requested
 	 * word position within track) (10 bits)
 	 */
-	int working_store;	/* current working store (group of 16 tracks) (1-15) */
-	int current_word;	/* current word position within track (0-31) */
+	int working_store; /* current working store (group of 16 tracks) (1-15) */
+	int current_word;  /* current word position within track (0-31) */
 
-	int running;	/* 1 flag: */
-				/* running: flag implied by the existence of the stop instruction */
+	int running; /* 1 flag: */
+	/* running: flag implied by the existence of the stop instruction */
 } apexc_regs;
 
 static apexc_regs apexc;
@@ -343,8 +342,7 @@ static apexc_regs apexc;
 int apexc_ICount;
 
 /* decrement ICount by n */
-#define DELAY(n)	{apexc_ICount -= (n); apexc.current_word = (apexc.current_word + (n)) & 0x1f;}
-
+#define DELAY(n) { apexc_ICount -= (n); apexc.current_word = (apexc.current_word + (n)) & 0x1f; }
 
 /*
  * word accessor functions
@@ -366,8 +364,7 @@ int apexc_ICount;
  */
 static int effective_address(int address)
 {
-	if (address & 0x200)
-	{
+	if (address & 0x200) {
 		address = (address & 0x1FF) | (apexc.working_store) << 9;
 	}
 
@@ -384,13 +381,10 @@ static UINT32 word_read(int address, int special)
 	/* compute absolute track address */
 	address = effective_address(address);
 
-	if (special)
-	{
+	if (special) {
 		/* ignore word position in x - use current position instead */
-		address = (address & ~ 0x1f) | apexc.current_word;
-	}
-	else
-	{
+		address = (address & ~0x1f) | apexc.current_word;
+	} else {
 		/* wait for requested word to appear under the heads */
 		DELAY(((address /*& 0x1f*/) - apexc.current_word) & 0x1f);
 	}
@@ -451,11 +445,11 @@ INLINE int load_ml(int address, int vector)
 
 	/* additionnal delay appears if we switch tracks */
 	if (((apexc.ml & 0x3E0) != (address & 0x3E0)) /*|| vector*/)
-		delay = 6;	/* if tracks are different, delay to allow for track switching */
+		delay = 6; /* if tracks are different, delay to allow for track switching */
 	else
-		delay = 0;	/* else, no problem */
+		delay = 0; /* else, no problem */
 
-	apexc.ml = address;	/* save ml */
+	apexc.ml = address; /* save ml */
 
 	return delay;
 }
@@ -477,17 +471,17 @@ INLINE int load_ml(int address, int vector)
  */
 static void execute(void)
 {
-	int x, y, function, c6, vector;	/* instruction fields */
-	int i = 0;			/* misc counter */
-	int has_operand;	/* true if instruction is an AU operation with an X operand */
-	static const char has_operand_table[32] =	/* table for has_operand - one entry for each function code */
+	int x, y, function, c6, vector;           /* instruction fields */
+	int i = 0;                                /* misc counter */
+	int has_operand;                          /* true if instruction is an AU operation with an X operand */
+	static const char has_operand_table[32] = /* table for has_operand - one entry for each function code */
 	{
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 		1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0
 	};
-	int delay1;	/* pre-operand-access delay */
-	int delay2;	/* post-operation delay */
-	int delay3;	/* pre-operand-fetch delay */
+	int delay1; /* pre-operand-access delay */
+	int delay2; /* post-operation delay */
+	int delay3; /* pre-operand-fetch delay */
 
 	/* first isolate the instruction fields */
 	x = (apexc.cr >> 22) & 0x3FF;
@@ -496,29 +490,25 @@ static void execute(void)
 	c6 = (apexc.cr >> 1) & 0x3F;
 	vector = apexc.cr & 1;
 
-	function &= 0x1E;	/* this is a mere guess - the LSBit is reserved for future additions */
+	function &= 0x1E; /* this is a mere guess - the LSBit is reserved for future additions */
 
 	/* determinates if we need to read an operand */
 	has_operand = has_operand_table[function];
 
-	if (has_operand)
-	{
+	if (has_operand) {
 		/* load ml with X */
 		delay1 = load_ml(x, vector);
 		/* burn pre-operand-access delay if needed */
-		if (delay1)
-		{
+		if (delay1) {
 			DELAY(delay1);
 		}
 	}
 
-	delay2 = 0;	/* default */
+	delay2 = 0; /* default */
 
-	do
-	{
-		switch (function)
-		{
-		case 0:
+	do{
+		switch (function) {
+		case 0 :
 			/* stop */
 
 			apexc.running = FALSE;
@@ -529,7 +519,7 @@ static void execute(void)
 			 */
 			break;
 
-		case 2:
+		case 2 :
 			/* I */
 			/*
 			 * I do not know whether the CPU does an OR or whatever, but since docs say that
@@ -543,7 +533,7 @@ static void execute(void)
 			 */
 			break;
 
-		case 4:
+		case 4 :
 			/* P */
 			papertape_punch((apexc.r >> 27) & 0x1f);
 			delay2 = 32;
@@ -553,16 +543,14 @@ static void execute(void)
 			 */
 			break;
 
-		case 6:
+		case 6 :
 			/* B<(x)>=(y) */
 			/* I have no idea what we should do if the vector bit is set */
-			if (apexc.a & 0x80000000UL)
-			{
+			if (apexc.a & 0x80000000UL) {
 				/* load ml with X */
 				delay1 = load_ml(x, vector);
 				/* burn pre-fetch delay if needed */
-				if (delay1)
-				{
+				if (delay1) {
 					DELAY(delay1);
 				}
 				/* and do fetch at X */
@@ -571,13 +559,12 @@ static void execute(void)
 			/* else, the instruction ends with a normal fetch */
 			break;
 
-		case 8:
+		case 8 :
 			/* l_n */
-			delay2 = (c6 & 0x20) ? 1 : 2;	/* if more than 32 shifts, it takes more time */
+			delay2 = (c6 & 0x20) ? 1 : 2; /* if more than 32 shifts, it takes more time */
 
 			/* Yes, this code is inefficient, but this must be the way the APEXC does it ;-) */
-			while (c6 != 0)
-			{
+			while (c6 != 0) {
 				int shifted_bit = 0;
 
 				/* shift and increment c6 */
@@ -589,30 +576,29 @@ static void execute(void)
 				if (shifted_bit)
 					apexc.a |= 0x80000000UL;
 
-				c6 = (c6+1) & 0x3f;
+				c6 = (c6 + 1) & 0x3f;
 			}
 
 			break;
 
-		case 10:
+		case 10 :
 			/* r_n */
-			delay2 = (c6 & 0x20) ? 1 : 2;	/* if more than 32 shifts, it takes more time */
+			delay2 = (c6 & 0x20) ? 1 : 2; /* if more than 32 shifts, it takes more time */
 
 			/* Yes, this code is inefficient, but this must be the way the APEXC does it ;-) */
-			while (c6 != 0)
-			{
+			while (c6 != 0) {
 				/* shift and increment c6 */
 				apexc.r >>= 1;
 				if (apexc.a & 1)
 					apexc.r |= 0x80000000UL;
-				apexc.a = ((INT32) apexc.a) >> 1;
+				apexc.a = ((INT32)apexc.a) >> 1;
 
-				c6 = (c6+1) & 0x3f;
+				c6 = (c6 + 1) & 0x3f;
 			}
 
 			break;
 
-		case 12:
+		case 12 :
 			/*
 			 * unused function code.  I assume this results into a NOP, for lack of any
 			 * specific info...
@@ -620,49 +606,48 @@ static void execute(void)
 
 			break;
 
-		case 14:
+		case 14 :
 			/* X_n(x) */
 
 			/* Yes, this code is inefficient, but this must be the way the APEXC does it ;-) */
 			/* algorithm found in Booth&Booth, p. 45-48 */
-			{
-				int shifted_bit;
+		{
+			int shifted_bit;
 
-				apexc.a = 0;
-				shifted_bit = 0;
-				while (1)
-				{
-					/* note we read word at current word position */
-					if (shifted_bit && ! (apexc.r & 1))
-						apexc.a += word_read(x, 1);
-					else if ((! shifted_bit) && (apexc.r & 1))
-						apexc.a -= word_read(x, 1);
-					else
-						/*
+			apexc.a = 0;
+			shifted_bit = 0;
+			while (1) {
+				/* note we read word at current word position */
+				if (shifted_bit && !(apexc.r & 1))
+					apexc.a += word_read(x, 1);
+				else if ((!shifted_bit) && (apexc.r & 1))
+					apexc.a -= word_read(x, 1);
+				else
+					/*
 						 * Even if we do not read anything, the loop still takes 1 cycle of
 						 * the memory word clock.
 						 */
-						/* Anyway, maybe we still read the data even if we do not use it. */
-						DELAY(1);
+					/* Anyway, maybe we still read the data even if we do not use it. */
+					DELAY(1);
 
-					/*
+				/*
 					 * exit if c6 reached 32 ("c6 & 0x20" is simpler to implement and
 					 * essentially equivalent, so this is most likely the actual implementation)
 					 */
-					if (c6 & 0x20)
-						break;
+				if (c6 & 0x20)
+					break;
 
-					/* else increment c6 and  shift */
-					c6 = (c6+1) & 0x3f;
+				/* else increment c6 and  shift */
+				c6 = (c6 + 1) & 0x3f;
 
-					/* shift */
-					shifted_bit = apexc.r & 1;
-					apexc.r >>= 1;
-					if (apexc.a & 1)
-						apexc.r |= 0x80000000UL;
-					apexc.a = ((INT32) apexc.a) >> 1;
-				}
+				/* shift */
+				shifted_bit = apexc.r & 1;
+				apexc.r >>= 1;
+				if (apexc.a & 1)
+					apexc.r |= 0x80000000UL;
+				apexc.a = ((INT32)apexc.a) >> 1;
 			}
+		}
 
 			/*
 			 * actually, if (n < 32) (which is an untypical case), we do not have 32 wait
@@ -671,70 +656,70 @@ static void execute(void)
 			 */
 			break;
 
-		case 16:
+		case 16 :
 			/* +c(x) */
-			apexc.a = + word_read(apexc.ml, 0);
+			apexc.a = +word_read(apexc.ml, 0);
 			break;
 
-		case 18:
+		case 18 :
 			/* -c(x) */
-			apexc.a = - word_read(apexc.ml, 0);
+			apexc.a = -word_read(apexc.ml, 0);
 			break;
 
-		case 20:
+		case 20 :
 			/* +(x) */
 			apexc.a += word_read(apexc.ml, 0);
 			break;
 
-		case 22:
+		case 22 :
 			/* -(x) */
 			apexc.a -= word_read(apexc.ml, 0);
 			break;
 
-		case 24:
+		case 24 :
 			/* T(x) */
 			apexc.r = word_read(apexc.ml, 0);
 			break;
 
-		case 26:
+		case 26 :
 			/* R_(1-n)(x) & R_(n-32)(x) */
 
-			{
-				UINT32 mask;
+		{
+			UINT32 mask;
 
-				if (c6 & 0x20)
-					mask = 0xFFFFFFFFUL << (64 - c6);
-				else
-					mask = 0xFFFFFFFFUL >> c6;
+			if (c6 & 0x20)
+				mask = 0xFFFFFFFFUL << (64 - c6);
+			else
+				mask = 0xFFFFFFFFUL >> c6;
 
-				word_write(apexc.ml, apexc.r, mask);
-			}
+			word_write(apexc.ml, apexc.r, mask);
+		}
 
 			apexc.r = (apexc.r & 0x80000000UL) ? 0xFFFFFFFFUL : 0;
 
 			delay2 = 1;
 			break;
 
-		case 28:
+		case 28 :
 			/* A_(1-n)(x) & A_(n-32)(x) */
 
-			{
-				UINT32 mask;
+		{
+			UINT32 mask;
 
-				if (c6 & 0x20)
-					mask = 0xFFFFFFFFUL << (64 - c6);
-				else
-					mask = 0xFFFFFFFFUL >> c6;
+			if (c6 & 0x20)
+				mask = 0xFFFFFFFFUL << (64 - c6);
+			else
+				mask = 0xFFFFFFFFUL >> c6;
 
-				word_write(apexc.ml, apexc.a, mask);
-			}
+			word_write(apexc.ml, apexc.a, mask);
+		}
 
 			delay2 = 1;
 			break;
 
-		case 30:
+		case 30 :
 			/* S(x) */
-			apexc.working_store = (x >> 5) & 0xf;	/* or is it (x >> 6)? */
+			apexc.working_store = (x >> 5) & 0xf; /* or is it (x >> 6)? */
 			DELAY(32);
 			/*
 			 * no idea what the value is...  All I know is that it takes much
@@ -745,8 +730,8 @@ static void execute(void)
 		if (vector)
 			/* increment word position in vector operations */
 			apexc.ml = (apexc.ml & 0x3E0) | ((apexc.ml + 1) & 0x1F);
-	} while (vector && has_operand && (++i < 32));	/* iterate 32 times if vector bit is set */
-													/* the has_operand is a mere guess */
+	} while (vector && has_operand && (++i < 32)); /* iterate 32 times if vector bit is set */
+	/* the has_operand is a mere guess */
 
 	/* load ml with Y */
 	delay3 = load_ml(y, 0);
@@ -756,8 +741,7 @@ static void execute(void)
 		delay3 = delay2;
 
 	/* burn pre-fetch delay if needed */
-	if (delay3)
-	{
+	if (delay3) {
 		DELAY(delay3);
 	}
 
@@ -771,8 +755,7 @@ special_fetch:
 	apexc.cr = word_read(apexc.ml, 0);
 }
 
-
-static void apexc_init(int index, int clock, const void *config, int (*irqcallback)(int))
+static void apexc_init(int index, int clock, const void* config, int (*irqcallback)(int))
 {
 }
 
@@ -780,11 +763,11 @@ static void apexc_reset(void)
 {
 	/* mmmh...  I don't know what happens on reset with an actual APEXC. */
 
-	apexc.working_store = 1;	/* mere guess */
-	apexc.current_word = 0;		/* well, we do have to start somewhere... */
+	apexc.working_store = 1; /* mere guess */
+	apexc.current_word = 0;  /* well, we do have to start somewhere... */
 
 	/* next two lines are just the product of my bold fantasy */
-	apexc.cr = 0;				/* first instruction executed will be a stop */
+	apexc.cr = 0; /* first instruction executed will be a stop */
 	apexc.running = TRUE;
 	/*
 	 * this causes the CPU to load the instruction at 0/0,
@@ -792,83 +775,78 @@ static void apexc_reset(void)
 	 */
 }
 
-static void apexc_get_context(void *dst)
+static void apexc_get_context(void* dst)
 {
 	if (dst)
-		* ((apexc_regs*) dst) = apexc;
+		*((apexc_regs*)dst) = apexc;
 }
 
-static void apexc_set_context(void *src)
+static void apexc_set_context(void* src)
 {
 	if (src)
-		apexc = * ((apexc_regs*)src);
+		apexc = *((apexc_regs*)src);
 }
 
 static int apexc_execute(int cycles)
 {
 	apexc_ICount = cycles;
 
-	do
-	{
+	do{
 		CALL_MAME_DEBUG;
 
 		if (apexc.running)
 			execute();
-		else
-		{
-			DELAY(apexc_ICount);	/* burn cycles once for all */
+		else {
+			DELAY(apexc_ICount); /* burn cycles once for all */
 		}
 	} while (apexc_ICount > 0);
 
 	return cycles - apexc_ICount;
 }
 
-static unsigned apexc_dasm(char *buffer, unsigned pc)
+static unsigned apexc_dasm(char* buffer, unsigned pc)
 {
 #ifdef MAME_DEBUG
-	return DasmAPEXC(buffer,pc);
+	return DasmAPEXC(buffer, pc);
 #else
 	sprintf(buffer, "$%08X", cpu_readop(pc));
 	return 1;
 #endif
 }
 
-static void apexc_set_info(UINT32 state, union cpuinfo *info)
+static void apexc_set_info(UINT32 state, union cpuinfo* info)
 {
-	switch (state)
-	{
+	switch (state) {
 	/* the following bits of info are set as 64-bit signed integers */
 	/*case CPUINFO_INT_INPUT_STATE + ...:*/							/* no interrupts */
 
-	case CPUINFO_INT_PC:
+	case CPUINFO_INT_PC :
 		/*
 		 * keep address 9 LSBits - 10th bit depends on whether we are accessing the permanent
 		 * track group or a switchable one
 		 */
 		apexc.ml = info->i & 0x1ff;
-		if (info->i & 0x1e00)
-		{	/* we are accessing a switchable track group */
-			apexc.ml |= 0x200;	/* set 10th bit */
+		if (info->i & 0x1e00) {    /* we are accessing a switchable track group */
+			apexc.ml |= 0x200; /* set 10th bit */
 
-			if (((info->i >> 9) & 0xf) != apexc.working_store)
-			{	/* we need to do a store switch */
+			if (((info->i >> 9) & 0xf) != apexc.working_store) { /* we need to do a store switch */
 				apexc.working_store = ((info->i >> 9) & 0xf);
 			}
 		}
 		break;
 
-	case CPUINFO_INT_SP:						(void) info->i;	/* no SP */					break;
+	case CPUINFO_INT_SP :                                            (void)info->i; /* no SP */ break;
 
-	case CPUINFO_INT_REGISTER + APEXC_CR:		apexc.cr = info->i;							break;
-	case CPUINFO_INT_REGISTER + APEXC_A:		apexc.a = info->i;							break;
-	case CPUINFO_INT_REGISTER + APEXC_R:		apexc.r = info->i;							break;
-	case CPUINFO_INT_REGISTER + APEXC_ML:		apexc.ml = info->i & 0x3ff;					break;
-	case CPUINFO_INT_REGISTER + APEXC_WS:		apexc.working_store = info->i & 0xf;		break;
-	case CPUINFO_INT_REGISTER + APEXC_STATE:	apexc.running = info->i ? TRUE : FALSE;		break;
+	case CPUINFO_INT_REGISTER + APEXC_CR :           apexc.cr = info->i; break;
+	case CPUINFO_INT_REGISTER + APEXC_A :            apexc.a = info->i; break;
+	case CPUINFO_INT_REGISTER + APEXC_R :            apexc.r = info->i; break;
+	case CPUINFO_INT_REGISTER + APEXC_ML :           apexc.ml = info->i & 0x3ff; break;
+	case CPUINFO_INT_REGISTER + APEXC_WS :           apexc.working_store = info->i & 0xf; break;
+	case CPUINFO_INT_REGISTER + APEXC_STATE :        apexc.running = info->i ? TRUE : FALSE; break;
 	}
 }
 
-void apexc_get_info(UINT32 state, union cpuinfo *info)
+void apexc_get_info(UINT32 state, union cpuinfo* info)
 {
 	static /*const*/ UINT8 apexc_reg_layout[] =
 	{
@@ -881,82 +859,82 @@ void apexc_get_info(UINT32 state, union cpuinfo *info)
 	/* OK, I have no idea what would be the best layout */
 	static /*const*/ UINT8 apexc_win_layout[] =
 	{
-		48, 0,32,13,	/* register window (top right) */
-		 0, 0,47,13,	/* disassembler window (top left) */
-		 0,14,47, 8,	/* memory #1 window (left, middle) */
-		48,14,32, 8,	/* memory #2 window (right, middle) */
-		 0,23,80, 1 	/* command line window (bottom rows) */
+		48, 0, 32, 13, /* register window (top right) */
+		0, 0, 47, 13,  /* disassembler window (top left) */
+		0, 14, 47, 8,  /* memory #1 window (left, middle) */
+		48, 14, 32, 8, /* memory #2 window (right, middle) */
+		0, 23, 80, 1   /* command line window (bottom rows) */
 	};
 
-	switch (state)
-	{
-	case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(apexc);				break;
-	case CPUINFO_INT_INPUT_LINES:						info->i = 0;							break;
-	case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
-	case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_BE;	/*don't care*/	break;
-	case CPUINFO_INT_CLOCK_DIVIDER:					info->i = 1;							break;
-	case CPUINFO_INT_MIN_INSTRUCTION_BYTES:			info->i = 4;							break;
-	case CPUINFO_INT_MAX_INSTRUCTION_BYTES:			info->i = 4;							break;
-	case CPUINFO_INT_MIN_CYCLES:					info->i = 2;	/* IIRC */				break;
-	case CPUINFO_INT_MAX_CYCLES:					info->i = 75;	/* IIRC */				break;
+	switch (state) {
+	case CPUINFO_INT_CONTEXT_SIZE :                                  info->i = sizeof(apexc); break;
+	case CPUINFO_INT_INPUT_LINES :                                           info->i = 0; break;
+	case CPUINFO_INT_DEFAULT_IRQ_VECTOR :                    info->i = 0; break;
+	case CPUINFO_INT_ENDIANNESS :                                    info->i = CPU_IS_BE; /*don't care*/ break;
+	case CPUINFO_INT_CLOCK_DIVIDER :                                 info->i = 1; break;
+	case CPUINFO_INT_MIN_INSTRUCTION_BYTES :                 info->i = 4; break;
+	case CPUINFO_INT_MAX_INSTRUCTION_BYTES :                 info->i = 4; break;
+	case CPUINFO_INT_MIN_CYCLES :                                    info->i = 2; /* IIRC */ break;
+	case CPUINFO_INT_MAX_CYCLES :                                    info->i = 75; /* IIRC */ break;
 
-	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM:	info->i = 32;					break;
-	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM: info->i = 15;	/*13+2 ignored bits to make double word address*/	break;
-	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM: info->i = 0;					break;
-	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_DATA:	info->i = 0;					break;
-	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_DATA: 	info->i = 0;					break;
-	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_DATA: 	info->i = 0;					break;
-	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO:		info->i = /*5*/8;	/* no I/O bus, but we use address 0 for punchtape I/O */	break;
-	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO: 		info->i = /*0*/1;	/*0 is quite enough but the MAME core does not understand*/	break;
-	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO: 		info->i = 0;					break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 32; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 15; /*13+2 ignored bits to make double word address*/ break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM : info->i = 0; break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO :              info->i = /*5*/ 8; /* no I/O bus, but we use address 0 for punchtape I/O */ break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO :              info->i = /*0*/ 1; /*0 is quite enough but the MAME core does not understand*/ break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO :              info->i = 0; break;
 
-	case CPUINFO_INT_SP:							info->i = 0;	/* no SP */				break;
-	case CPUINFO_INT_PC:
+	case CPUINFO_INT_SP :                                                    info->i = 0; /* no SP */ break;
+	case CPUINFO_INT_PC :
 		/*
 		 * no PC - return memory location register instead, this should be
 		 * equivalent unless executed in the midst of an instruction
 		 */
 		info->i = effective_address(apexc.ml);
 		break;
-	case CPUINFO_INT_PREVIOUSPC:					info->i = 0;	/* no PC */				break;
+	case CPUINFO_INT_PREVIOUSPC :                                    info->i = 0; /* no PC */ break;
 
 	/*case CPUINFO_INT_INPUT_STATE + ...:*/							/* no interrupts */
 
-	case CPUINFO_INT_REGISTER + APEXC_CR:			info->i = apexc.cr;						break;
-	case CPUINFO_INT_REGISTER + APEXC_A:			info->i = apexc.a;						break;
-	case CPUINFO_INT_REGISTER + APEXC_R:			info->i = apexc.r;						break;
-	case CPUINFO_INT_REGISTER + APEXC_ML:			info->i = apexc.ml;						break;
-	case CPUINFO_INT_REGISTER + APEXC_WS:			info->i = apexc.working_store;			break;
-	case CPUINFO_INT_REGISTER + APEXC_STATE:		info->i = apexc.running;				break;
-	case CPUINFO_INT_REGISTER + APEXC_ML_FULL:		info->i = effective_address(apexc.ml);	break;
+	case CPUINFO_INT_REGISTER + APEXC_CR :                   info->i = apexc.cr; break;
+	case CPUINFO_INT_REGISTER + APEXC_A :                    info->i = apexc.a; break;
+	case CPUINFO_INT_REGISTER + APEXC_R :                    info->i = apexc.r; break;
+	case CPUINFO_INT_REGISTER + APEXC_ML :                   info->i = apexc.ml; break;
+	case CPUINFO_INT_REGISTER + APEXC_WS :                   info->i = apexc.working_store; break;
+	case CPUINFO_INT_REGISTER + APEXC_STATE :                info->i = apexc.running; break;
+	case CPUINFO_INT_REGISTER + APEXC_ML_FULL :              info->i = effective_address(apexc.ml); break;
 
-	case CPUINFO_PTR_SET_INFO:						info->setinfo = apexc_set_info;			break;
-	case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = apexc_get_context;	break;
-	case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = apexc_set_context;	break;
-	case CPUINFO_PTR_INIT:							info->init = apexc_init;				break;
-	case CPUINFO_PTR_RESET:							info->reset = apexc_reset;				break;
-	case CPUINFO_PTR_EXECUTE:						info->execute = apexc_execute;			break;
-	case CPUINFO_PTR_BURN:							info->burn = NULL;						break;
+	case CPUINFO_PTR_SET_INFO :                                              info->setinfo = apexc_set_info; break;
+	case CPUINFO_PTR_GET_CONTEXT :                                   info->getcontext = apexc_get_context; break;
+	case CPUINFO_PTR_SET_CONTEXT :                                   info->setcontext = apexc_set_context; break;
+	case CPUINFO_PTR_INIT :                                                  info->init = apexc_init; break;
+	case CPUINFO_PTR_RESET :                                                 info->reset = apexc_reset; break;
+	case CPUINFO_PTR_EXECUTE :                                               info->execute = apexc_execute; break;
+	case CPUINFO_PTR_BURN :                                                  info->burn = NULL; break;
 
-	case CPUINFO_PTR_DISASSEMBLE:					info->disassemble = apexc_dasm;			break;
-	case CPUINFO_PTR_INSTRUCTION_COUNTER:			info->icount = &apexc_ICount;			break;
-	case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = apexc_reg_layout;				break;
-	case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = apexc_win_layout;				break;
+	case CPUINFO_PTR_DISASSEMBLE :                                   info->disassemble = apexc_dasm; break;
+	case CPUINFO_PTR_INSTRUCTION_COUNTER :                   info->icount = &apexc_ICount; break;
+	case CPUINFO_PTR_REGISTER_LAYOUT :                               info->p = apexc_reg_layout; break;
+	case CPUINFO_PTR_WINDOW_LAYOUT :                                 info->p = apexc_win_layout; break;
 
-	case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "APEXC"); break;
-	case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "APEC"); break;
-	case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;
-	case CPUINFO_STR_CORE_FILE:						strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
-	case CPUINFO_STR_CORE_CREDITS:					strcpy(info->s = cpuintrf_temp_str(), "Raphael Nabet"); break;
+	case CPUINFO_STR_NAME :                                                  strcpy(info->s = cpuintrf_temp_str(), "APEXC"); break;
+	case CPUINFO_STR_CORE_FAMILY :                                   strcpy(info->s = cpuintrf_temp_str(), "APEC"); break;
+	case CPUINFO_STR_CORE_VERSION :                                  strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;
+	case CPUINFO_STR_CORE_FILE :                                             strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
+	case CPUINFO_STR_CORE_CREDITS :                                  strcpy(info->s = cpuintrf_temp_str(), "Raphael Nabet"); break;
 
-	case CPUINFO_STR_FLAGS:							sprintf(info->s = cpuintrf_temp_str(), "%c", (apexc.running) ? 'R' : 'S'); break;
+	case CPUINFO_STR_FLAGS :                                                 sprintf(info->s = cpuintrf_temp_str(), "%c", (apexc.running) ? 'R' : 'S'); break;
 
-	case CPUINFO_STR_REGISTER + APEXC_CR:			sprintf(info->s = cpuintrf_temp_str(), "CR:%08X", apexc.cr); break;
-	case CPUINFO_STR_REGISTER + APEXC_A:			sprintf(info->s = cpuintrf_temp_str(), "A :%08X", apexc.a); break;
-	case CPUINFO_STR_REGISTER + APEXC_R:			sprintf(info->s = cpuintrf_temp_str(), "R :%08X", apexc.r); break;
-	case CPUINFO_STR_REGISTER + APEXC_ML:			sprintf(info->s = cpuintrf_temp_str(), "ML:%03X", apexc.ml); break;
-	case CPUINFO_STR_REGISTER + APEXC_WS:			sprintf(info->s = cpuintrf_temp_str(), "WS:%01X", apexc.working_store); break;
+	case CPUINFO_STR_REGISTER + APEXC_CR :                   sprintf(info->s = cpuintrf_temp_str(), "CR:%08X", apexc.cr); break;
+	case CPUINFO_STR_REGISTER + APEXC_A :                    sprintf(info->s = cpuintrf_temp_str(), "A :%08X", apexc.a); break;
+	case CPUINFO_STR_REGISTER + APEXC_R :                    sprintf(info->s = cpuintrf_temp_str(), "R :%08X", apexc.r); break;
+	case CPUINFO_STR_REGISTER + APEXC_ML :                   sprintf(info->s = cpuintrf_temp_str(), "ML:%03X", apexc.ml); break;
+	case CPUINFO_STR_REGISTER + APEXC_WS :                   sprintf(info->s = cpuintrf_temp_str(), "WS:%01X", apexc.working_store); break;
 
-	case CPUINFO_STR_REGISTER + APEXC_STATE:		sprintf(info->s = cpuintrf_temp_str(), "CPU state:%01X", apexc.running ? TRUE : FALSE); break;
+	case CPUINFO_STR_REGISTER + APEXC_STATE :                sprintf(info->s = cpuintrf_temp_str(), "CPU state:%01X", apexc.running ? TRUE : FALSE); break;
 	}
 }
+

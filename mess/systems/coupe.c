@@ -32,87 +32,81 @@
 #include "sound/saa1099.h"
 #include "sound/speaker.h"
 
-ADDRESS_MAP_START( coupe_mem , ADDRESS_SPACE_PROGRAM, 8)
-	AM_RANGE( 0x0000, 0x3FFF) AM_RAMBANK(1)
-	AM_RANGE( 0x4000, 0x7FFF) AM_RAMBANK(2)
-	AM_RANGE( 0x8000, 0xBFFF) AM_RAMBANK(3)
-	AM_RANGE( 0xC000, 0xFFFF) AM_RAMBANK(4)
+ADDRESS_MAP_START(coupe_mem, ADDRESS_SPACE_PROGRAM, 8)
+	AM_RANGE(0x0000, 0x3FFF) AM_RAMBANK(1)
+	AM_RANGE(0x4000, 0x7FFF) AM_RAMBANK(2)
+	AM_RANGE(0x8000, 0xBFFF) AM_RAMBANK(3)
+	AM_RANGE(0xC000, 0xFFFF) AM_RAMBANK(4)
 ADDRESS_MAP_END
 
-static INTERRUPT_GEN( coupe_line_interrupt )
+static INTERRUPT_GEN(coupe_line_interrupt)
 {
-	mame_bitmap *bitmap = tmpbitmap;
-	int interrupted=0;	/* This is used to allow me to clear the STAT flag (easiest way I can do it!) */
+	mame_bitmap* bitmap = tmpbitmap;
+	int interrupted = 0; /* This is used to allow me to clear the STAT flag (easiest way I can do it!) */
 
 	HPEN = CURLINE;
 
-	if (LINE_INT<192)
-	{
-		if (CURLINE == LINE_INT)
-		{
+	if (LINE_INT < 192) {
+		if (CURLINE == LINE_INT) {
 			/* No other interrupts can occur - NOT CORRECT!!! */
-            STAT=0x1E;
+			STAT = 0x1E;
 			cpunum_set_input_line(0, 0, PULSE_LINE);
-			interrupted=1;
+			interrupted = 1;
 		}
 	}
 
 	/* scan line on screen so draw last scan line (may need to alter this slightly!!) */
-    if (CURLINE && (CURLINE-1) < 192)
-	{
-		switch ((VMPR & 0x60)>>5)
-		{
-		case 0: /* mode 1 */
-			drawMode1_line(bitmap,(CURLINE-1));
+	if (CURLINE && (CURLINE - 1) < 192) {
+		switch ((VMPR & 0x60) >> 5) {
+		case 0 : /* mode 1 */
+			drawMode1_line(bitmap, (CURLINE - 1));
 			break;
-		case 1: /* mode 2 */
-			drawMode2_line(bitmap,(CURLINE-1));
+		case 1 : /* mode 2 */
+			drawMode2_line(bitmap, (CURLINE - 1));
 			break;
-		case 2: /* mode 3 */
-			drawMode3_line(bitmap,(CURLINE-1));
+		case 2 : /* mode 3 */
+			drawMode3_line(bitmap, (CURLINE - 1));
 			break;
-		case 3: /* mode 4 */
-			drawMode4_line(bitmap,(CURLINE-1));
+		case 3 : /* mode 4 */
+			drawMode4_line(bitmap, (CURLINE - 1));
 			break;
 		}
 	}
 
-	CURLINE = (CURLINE + 1) % (192+10);
+	CURLINE = (CURLINE + 1) % (192 + 10);
 
-	if (CURLINE == 193)
-	{
+	if (CURLINE == 193) {
 		if (interrupted)
-			STAT&=~0x08;
+			STAT &= ~0x08;
 		else
-			STAT=0x17;
+			STAT = 0x17;
 
 		cpunum_set_input_line(0, 0, PULSE_LINE);
-		interrupted=1;
+		interrupted = 1;
 	}
 
 	if (!interrupted)
-		STAT=0x1F;
+		STAT = 0x1F;
 }
 
 static unsigned char getSamKey1(unsigned char hi)
 {
 	unsigned char result;
 
-	hi=~hi;
-	result=0xFF;
+	hi = ~hi;
+	result = 0xFF;
 
-	if (hi==0x00)
-		result &=readinputport(8) & 0x1F;
-	else
-	{
-		if (hi&0x80) result &= readinputport(7) & 0x1F;
-		if (hi&0x40) result &= readinputport(6) & 0x1F;
-		if (hi&0x20) result &= readinputport(5) & 0x1F;
-		if (hi&0x10) result &= readinputport(4) & 0x1F;
-		if (hi&0x08) result &= readinputport(3) & 0x1F;
-		if (hi&0x04) result &= readinputport(2) & 0x1F;
-		if (hi&0x02) result &= readinputport(1) & 0x1F;
-		if (hi&0x01) result &= readinputport(0) & 0x1F;
+	if (hi == 0x00)
+		result &= readinputport(8) & 0x1F;
+	else {
+		if (hi & 0x80) result &= readinputport(7) & 0x1F;
+		if (hi & 0x40) result &= readinputport(6) & 0x1F;
+		if (hi & 0x20) result &= readinputport(5) & 0x1F;
+		if (hi & 0x10) result &= readinputport(4) & 0x1F;
+		if (hi & 0x08) result &= readinputport(3) & 0x1F;
+		if (hi & 0x04) result &= readinputport(2) & 0x1F;
+		if (hi & 0x02) result &= readinputport(1) & 0x1F;
+		if (hi & 0x01) result &= readinputport(0) & 0x1F;
 	}
 
 	return result;
@@ -122,70 +116,65 @@ static unsigned char getSamKey2(unsigned char hi)
 {
 	unsigned char result;
 
-	hi=~hi;
-	result=0xFF;
+	hi = ~hi;
+	result = 0xFF;
 
-	if (hi==0x00)
-	{
+	if (hi == 0x00) {
 		/* does not map to any keys? */
-	}
-	else
-	{
-		if (hi&0x80) result &= readinputport(7) & 0xE0;
-		if (hi&0x40) result &= readinputport(6) & 0xE0;
-		if (hi&0x20) result &= readinputport(5) & 0xE0;
-		if (hi&0x10) result &= readinputport(4) & 0xE0;
-		if (hi&0x08) result &= readinputport(3) & 0xE0;
-		if (hi&0x04) result &= readinputport(2) & 0xE0;
-		if (hi&0x02) result &= readinputport(1) & 0xE0;
-		if (hi&0x01) result &= readinputport(0) & 0xE0;
+	} else {
+		if (hi & 0x80) result &= readinputport(7) & 0xE0;
+		if (hi & 0x40) result &= readinputport(6) & 0xE0;
+		if (hi & 0x20) result &= readinputport(5) & 0xE0;
+		if (hi & 0x10) result &= readinputport(4) & 0xE0;
+		if (hi & 0x08) result &= readinputport(3) & 0xE0;
+		if (hi & 0x04) result &= readinputport(2) & 0xE0;
+		if (hi & 0x02) result &= readinputport(1) & 0xE0;
+		if (hi & 0x01) result &= readinputport(0) & 0xE0;
 	}
 
 	return result;
 }
 
-
-static READ8_HANDLER( coupe_port_r )
+static READ8_HANDLER(coupe_port_r)
 {
-    if (offset==SSND_ADDR)  /* Sound address request */
+	if (offset == SSND_ADDR) /* Sound address request */
 		return SOUND_ADDR;
 
-	if (offset==HPEN_PORT)
+	if (offset == HPEN_PORT)
 		return HPEN;
 
-	switch (offset & 0xFF)
-	{
-	case DSK1_PORT+0:	/* This covers the total range of ports for 1 floppy controller */
-    case DSK1_PORT+4:
+	switch (offset & 0xFF) {
+	case DSK1_PORT + 0 : /* This covers the total range of ports for 1 floppy controller */
+	case DSK1_PORT + 4 :
 		wd179x_set_side((offset >> 2) & 1);
 		return wd179x_status_r(0);
-	case DSK1_PORT+1:
-    case DSK1_PORT+5:
+	case DSK1_PORT + 1 :
+	case DSK1_PORT + 5 :
 		wd179x_set_side((offset >> 2) & 1);
-        return wd179x_track_r(0);
-	case DSK1_PORT+2:
-    case DSK1_PORT+6:
+		return wd179x_track_r(0);
+	case DSK1_PORT + 2 :
+	case DSK1_PORT + 6 :
 		wd179x_set_side((offset >> 2) & 1);
-        return wd179x_sector_r(0);
-	case DSK1_PORT+3:
-	case DSK1_PORT+7:
+		return wd179x_sector_r(0);
+	case DSK1_PORT + 3 :
+	case DSK1_PORT + 7 :
 		wd179x_set_side((offset >> 2) & 1);
-        return wd179x_data_r(0);
-	case LPEN_PORT:
+		return wd179x_data_r(0);
+	case LPEN_PORT :
 		return LPEN;
-	case STAT_PORT:
-		return ((getSamKey2((offset >> 8)&0xFF))&0xE0) | STAT;
-	case LMPR_PORT:
+	case STAT_PORT :
+		return ((getSamKey2((offset >> 8) & 0xFF)) & 0xE0) | STAT;
+	case LMPR_PORT :
 		return LMPR;
-	case HMPR_PORT:
+	case HMPR_PORT :
 		return HMPR;
-	case VMPR_PORT:
+	case VMPR_PORT :
 		return VMPR;
-	case KEYB_PORT:
-		return (getSamKey1((offset >> 8)&0xFF)&0x1F) | 0xE0;
-	case SSND_DATA:
+	case KEYB_PORT :
+		return (getSamKey1((offset >> 8) & 0xFF) & 0x1F) | 0xE0;
+	case SSND_DATA :
 		return SOUND_REG[SOUND_ADDR];
-	default:
+	default :
 		logerror("Read Unsupported Port: %04x\n", offset);
 		break;
 	}
@@ -193,82 +182,79 @@ static READ8_HANDLER( coupe_port_r )
 	return 0x0ff;
 }
 
-
-static WRITE8_HANDLER( coupe_port_w )
+static WRITE8_HANDLER(coupe_port_w)
 {
-	if (offset==SSND_ADDR)						/* Set sound address */
-	{
-		SOUND_ADDR=data&0x1F;					/* 32 registers max */
+	if (offset == SSND_ADDR) {        /* Set sound address */
+		SOUND_ADDR = data & 0x1F; /* 32 registers max */
 		saa1099_control_port_0_w(0, SOUND_ADDR);
-        return;
+		return;
 	}
 
-	switch (offset & 0xFF)
-	{
-	case DSK1_PORT+0:							/* This covers the total range of ports for 1 floppy controller */
-    case DSK1_PORT+4:
+	switch (offset & 0xFF) {
+	case DSK1_PORT + 0 : /* This covers the total range of ports for 1 floppy controller */
+	case DSK1_PORT + 4 :
 		wd179x_set_side((offset >> 2) & 1);
-        wd179x_command_w(0, data);
+		wd179x_command_w(0, data);
 		break;
-    case DSK1_PORT+1:
-    case DSK1_PORT+5:
+	case DSK1_PORT + 1 :
+	case DSK1_PORT + 5 :
 		/* Track byte requested on address line */
 		wd179x_set_side((offset >> 2) & 1);
-        wd179x_track_w(0, data);
+		wd179x_track_w(0, data);
 		break;
-    case DSK1_PORT+2:
-    case DSK1_PORT+6:
+	case DSK1_PORT + 2 :
+	case DSK1_PORT + 6 :
 		/* Sector byte requested on address line */
 		wd179x_set_side((offset >> 2) & 1);
-        wd179x_sector_w(0, data);
-        break;
-    case DSK1_PORT+3:
-	case DSK1_PORT+7:
+		wd179x_sector_w(0, data);
+		break;
+	case DSK1_PORT + 3 :
+	case DSK1_PORT + 7 :
 		/* Data byte requested on address line */
 		wd179x_set_side((offset >> 2) & 1);
-        wd179x_data_w(0, data);
+		wd179x_data_w(0, data);
 		break;
-	case CLUT_PORT:
-		CLUT[(offset >> 8)&0x0F]=data&0x7F;		/* set CLUT data */
+	case CLUT_PORT :
+		CLUT[(offset >> 8) & 0x0F] = data & 0x7F; /* set CLUT data */
 		break;
-	case LINE_PORT:
-		LINE_INT=data;						/* Line to generate interrupt on */
+	case LINE_PORT :
+		LINE_INT = data; /* Line to generate interrupt on */
 		break;
-    case LMPR_PORT:
-		LMPR=data;
+	case LMPR_PORT :
+		LMPR = data;
 		coupe_update_memory();
 		break;
-    case HMPR_PORT:
-		HMPR=data;
+	case HMPR_PORT :
+		HMPR = data;
 		coupe_update_memory();
 		break;
-    case VMPR_PORT:
-		VMPR=data;
+	case VMPR_PORT :
+		VMPR = data;
 		coupe_update_memory();
 		break;
-    case BORD_PORT:
+	case BORD_PORT :
 		/* DAC output state */
-		speaker_level_w(0,(data>>4) & 0x01);
+		speaker_level_w(0, (data >> 4) & 0x01);
 		break;
-    case SSND_DATA:
+	case SSND_DATA :
 		saa1099_write_port_0_w(0, data);
 		SOUND_REG[SOUND_ADDR] = data;
 		break;
-    default:
-		logerror("Write Unsupported Port: %04x,%02x\n", offset,data);
+	default :
+		logerror("Write Unsupported Port: %04x,%02x\n", offset, data);
 		break;
 	}
 }
 
-ADDRESS_MAP_START( coupe_io , ADDRESS_SPACE_IO, 8)	
-	AM_RANGE( 0x0000, 0x0ffff) AM_READWRITE( coupe_port_r, coupe_port_w )
+ADDRESS_MAP_START(coupe_io, ADDRESS_SPACE_IO, 8)
+	AM_RANGE(0x0000, 0x0ffff) AM_READWRITE(coupe_port_r, coupe_port_w)
 ADDRESS_MAP_END
 
 static gfx_decode coupe_gfxdecodeinfo[] = {
-	{-1}
-};	 /* end of array */
+	{ -1 }
+}; /* end of array */
 
-INPUT_PORTS_START( coupe )
+INPUT_PORTS_START(coupe)
 	PORT_START /* FE  0 */
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("SHIFT") PORT_CODE(KEYCODE_LSHIFT)
 	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("Z") PORT_CODE(KEYCODE_Z)
@@ -361,14 +347,13 @@ INPUT_PORTS_END
 /**
  * Initialise the palette
  */
-static PALETTE_INIT( coupe )
+static PALETTE_INIT(coupe)
 {
-	unsigned char red,green,blue;
+	unsigned char red, green, blue;
 	int a;
-	unsigned short coupe_colortable[128];		/* 1-1 relationship to palette! */
+	unsigned short coupe_colortable[128]; /* 1-1 relationship to palette! */
 
-	for (a=0;a<128;a++)
-	{
+	for (a = 0; a < 128; a++) {
 		/*
 		 * decode colours for palette as follows :
 		 * bit number       7       6       5       4       3       2       1       0
@@ -378,57 +363,54 @@ static PALETTE_INIT( coupe )
 		 * these values scaled up to 0-255 range would give modifiers of :  +4 = +(4*36), +2 = +(2*36), +1 = *(1*36)
 		 * not quite max of 255 but close enough for me!
 		 */
-		red=green=blue=0;
-		if (a&0x01)
-			blue+=2*36;
-		if (a&0x02)
-			red+=2*36;
-		if (a&0x04)
-			green+=2*36;
-		if (a&0x08)
-		{
-			red+=1*36;
-			green+=1*36;
-			blue+=1*36;
+		red = green = blue = 0;
+		if (a & 0x01)
+			blue += 2 * 36;
+		if (a & 0x02)
+			red += 2 * 36;
+		if (a & 0x04)
+			green += 2 * 36;
+		if (a & 0x08) {
+			red += 1 * 36;
+			green += 1 * 36;
+			blue += 1 * 36;
 		}
-		if (a&0x10)
-			blue+=4*36;
-		if (a&0x20)
-			red+=4*36;
-		if (a&0x40)
-			green+=4*36;
+		if (a & 0x10)
+			blue += 4 * 36;
+		if (a & 0x20)
+			red += 4 * 36;
+		if (a & 0x40)
+			green += 4 * 36;
 
 		palette_set_color(a, red, green, blue);
-		coupe_colortable[a]=a;
+		coupe_colortable[a] = a;
 	}
-	memcpy(colortable,coupe_colortable,sizeof(coupe_colortable));
+	memcpy(colortable, coupe_colortable, sizeof(coupe_colortable));
 }
 
-
-
-static MACHINE_DRIVER_START( coupe )
+static MACHINE_DRIVER_START(coupe)
 	/* basic machine hardware */
-	MDRV_CPU_ADD(Z80, 6000000)        /* 6 Mhz */
+	MDRV_CPU_ADD(Z80, 6000000) /* 6 Mhz */
 	MDRV_CPU_PROGRAM_MAP(coupe_mem, 0)
 	MDRV_CPU_IO_MAP(coupe_io, 0)
-	MDRV_CPU_VBLANK_INT(coupe_line_interrupt, 192 + 10)	/* 192 scanlines + 10 lines of vblank (approx).. */
+	MDRV_CPU_VBLANK_INT(coupe_line_interrupt, 192 + 10) /* 192 scanlines + 10 lines of vblank (approx).. */
 	MDRV_FRAMES_PER_SECOND(50)
 	MDRV_VBLANK_DURATION(0)
 	MDRV_INTERLEAVE(1)
 
-	MDRV_MACHINE_RESET( coupe )
+	MDRV_MACHINE_RESET(coupe)
 
-    /* video hardware */
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	MDRV_SCREEN_SIZE(64*8, 24*8)
-	MDRV_VISIBLE_AREA(0, 64*8-1, 0, 24*8-1)
-	MDRV_GFXDECODE( coupe_gfxdecodeinfo )
+	MDRV_SCREEN_SIZE(64 * 8, 24 * 8)
+	MDRV_VISIBLE_AREA(0, 64 * 8 - 1, 0, 24 * 8 - 1)
+	MDRV_GFXDECODE(coupe_gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(128)
 	MDRV_COLORTABLE_LENGTH(128)
 	MDRV_PALETTE_INIT(coupe)
 
-	MDRV_VIDEO_START( generic_bitmapped )
-	MDRV_VIDEO_UPDATE( generic_bitmapped )
+	MDRV_VIDEO_START(generic_bitmapped)
+	MDRV_VIDEO_UPDATE(generic_bitmapped)
 
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
@@ -439,35 +421,35 @@ static MACHINE_DRIVER_START( coupe )
 MACHINE_DRIVER_END
 
 ROM_START(coupe)
-	ROM_REGION(0x8000,REGION_CPU1,0)
+	ROM_REGION(0x8000, REGION_CPU1, 0)
 	ROM_LOAD("sam_rom0.rom", 0x0000, 0x4000, CRC(9954CF1A) SHA1(d92e3fd2a65dbf439d7050d9cea732a63640d567))
 	ROM_LOAD("sam_rom1.rom", 0x4000, 0x4000, CRC(F031AED4) SHA1(a7f06facc6f0a3713215f4befc307914836706a4))
 ROM_END
 
-static void coupe_floppy_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+static void coupe_floppy_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
 	/* floppy */
-	switch(state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case DEVINFO_INT_COUNT:							info->i = 2; break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case DEVINFO_INT_COUNT :                                                 info->i = 2; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case DEVINFO_PTR_LOAD:							info->load = device_load_coupe_floppy; break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case DEVINFO_PTR_LOAD :                                                  info->load = device_load_coupe_floppy; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "dsk"); break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case DEVINFO_STR_FILE_EXTENSIONS :                               strcpy(info->s = device_temp_str(), "dsk"); break;
 
-		default:										legacybasicdsk_device_getinfo(devclass, state, info); break;
+	default :                                                                                legacybasicdsk_device_getinfo(devclass, state, info); break;
 	}
 }
 
 SYSTEM_CONFIG_START(coupe)
-	CONFIG_RAM_DEFAULT(256 * 1024)
-	CONFIG_RAM(512 * 1024)
+CONFIG_RAM_DEFAULT(256 * 1024)
+CONFIG_RAM(512 * 1024)
 
-	CONFIG_DEVICE(coupe_floppy_getinfo)
+CONFIG_DEVICE(coupe_floppy_getinfo)
 SYSTEM_CONFIG_END
 
 /* YEAR  NAME      PARENT	COMPAT	MACHINE         INPUT     INIT  CONFIG  COMPANY                 		  FULLNAME */
-COMP( 1989, coupe,	  0,		0,		coupe,			coupe,	  0,	coupe,	"Miles Gordon Technology plc",    "Sam Coupe" , 0)
+COMP(1989, coupe, 0, 0, coupe, coupe, 0, coupe, "Miles Gordon Technology plc", "Sam Coupe", 0)
+

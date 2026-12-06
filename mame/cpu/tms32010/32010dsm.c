@@ -1,6 +1,6 @@
 // license:BSD-3-Clause
 // copyright-holders:Tony La Porta
- /*
+/*
  *                Texas Instruments TMS32010 DSP Disassembler
  *
  *                  Copyright (C) 1999-2002+ Tony La Porta
@@ -27,36 +27,33 @@
 #include <string.h>
 #include <ctype.h>
 
-#ifdef MAME_DEBUG					/* Compile interface to MAME */
+#ifdef MAME_DEBUG /* Compile interface to MAME */
 #include "memory.h"
 #include "tms32010.h"
 #include "debugger.h"
 #define READOP16(A)  (cpu_readop16(A))
 #define READARG16(A) (cpu_readop_arg16(A))
-#else								/* Compile interface for standalone */
-extern unsigned char *Buffer;
+#else                                                           /* Compile interface for standalone */
+extern unsigned char* Buffer;
 #ifdef MSB_FIRST
-#define READOP16(A)  ( ((Buffer[A+1]<<8) | Buffer[A]) )
-#define READARG16(A) ( ((Buffer[A+1]<<8) | Buffer[A]) )
+#define READOP16(A)  (((Buffer[A + 1] << 8) | Buffer[A]))
+#define READARG16(A) (((Buffer[A + 1] << 8) | Buffer[A]))
 #else
-#define READOP16(A)  ( ((Buffer[A]<<8) | Buffer[A+1]) )
-#define READARG16(A) ( ((Buffer[A]<<8) | Buffer[A+1]) )
+#define READOP16(A)  (((Buffer[A] << 8) | Buffer[A + 1]))
+#define READARG16(A) (((Buffer[A] << 8) | Buffer[A + 1]))
 #endif
 #endif
-
-
 
 typedef unsigned char byte;
 typedef unsigned short int word;
 
-#define FMT(a,b) a, b
+#define FMT(a, b) a, b
 #define PTRS_PER_FORMAT 2
 
-static const char *arith[4] = { "*" , "*-" , "*+" , "??" } ;
-static const char *nextar[4] = { ",AR0" , ",AR1" , "" , "" } ;
+static const char* arith[4] = { "*", "*-", "*+", "??" };
+static const char* nextar[4] = { ",AR0", ",AR1", "", "" };
 
-
-static const char *TMS32010Formats[] = {
+static const char* TMS32010Formats[] = {
 	FMT("0000ssss0aaaaaaa", "add  %A%S"),
 	FMT("0000ssss10mmn00n", "add  %M%S%N"),
 	FMT("0001ssss0aaaaaaa", "sub  %A%S"),
@@ -71,8 +68,8 @@ static const char *TMS32010Formats[] = {
 	FMT("01000ppp10mmn00n", "in   %M,%P%N"),
 	FMT("01001ppp0aaaaaaa", "out  %A,%P"),
 	FMT("01001ppp10mmn00n", "out  %M,%P%N"),
-	FMT("01010sss0aaaaaaa", "sacl %A"),		/* This instruction has a shift but */
-	FMT("01010sss10mmn00n", "sacl %M%N"),	/* is documented as not performed */
+	FMT("01010sss0aaaaaaa", "sacl %A"),   /* This instruction has a shift but */
+	FMT("01010sss10mmn00n", "sacl %M%N"), /* is documented as not performed */
 	FMT("01011sss0aaaaaaa", "sach %A%S"),
 	FMT("01011sss10mmn00n", "sach %M%S%N"),
 	FMT("011000000aaaaaaa", "addh %A"),
@@ -92,7 +89,7 @@ static const char *TMS32010Formats[] = {
 	FMT("011001110aaaaaaa", "tblr %A"),
 	FMT("0110011110mmn00n", "tblr %M%N"),
 	FMT("011010001000000k", "larp %K"),
-	FMT("011010000aaaaaaa", "mar  %A"),		/* Actually this is executed as a NOP */
+	FMT("011010000aaaaaaa", "mar  %A"), /* Actually this is executed as a NOP */
 /* FMT("0110100010mmn00n", "mar  %M%N"), */
 /* MAR indirect has been expanded out to all its variations because one of */
 /* its opcodes is the same as LARP (actually performs the same function) */
@@ -139,10 +136,10 @@ static const char *TMS32010Formats[] = {
 	FMT("011111010aaaaaaa", "tblw %A"),
 	FMT("0111110110mmn00n", "tblw %M%N"),
 	FMT("01111110dddddddd", "lack %D"),
-	FMT("0111111110000000", "nop"),			/* 7F80 */
+	FMT("0111111110000000", "nop"), /* 7F80 */
 	FMT("0111111110000001", "dint"),
 	FMT("0111111110000010", "eint"),
-	FMT("0111111110001000", "abs"),			/* 7F88 */
+	FMT("0111111110001000", "abs"), /* 7F88 */
 	FMT("0111111110001001", "zac"),
 	FMT("0111111110001010", "rovm"),
 	FMT("0111111110001011", "sovm"),
@@ -152,7 +149,7 @@ static const char *TMS32010Formats[] = {
 	FMT("0111111110001111", "apac"),
 	FMT("0111111110010000", "spac"),
 	FMT("0111111110011100", "push"),
-	FMT("0111111110011101", "pop"),			/* 7F9D */
+	FMT("0111111110011101", "pop"), /* 7F9D */
 	FMT("100wwwwwwwwwwwww", "mpyk %W"),
 	FMT("1111010000000000bbbbbbbbbbbbbbbb", "banz %B"),
 	FMT("1111010100000000bbbbbbbbbbbbbbbb", "bv   %B"),
@@ -171,55 +168,51 @@ static const char *TMS32010Formats[] = {
 #define MAX_OPS (((sizeof(TMS32010Formats) / sizeof(TMS32010Formats[0])) - 1) / PTRS_PER_FORMAT)
 
 typedef struct opcode {
-	word mask;			/* instruction mask */
-	word bits;			/* constant bits */
-	word extcode;		/* value that gets extension code */
-	const char *parse;		/* how to parse bits */
-	const char *fmt;			/* instruction format */
+	word mask;         /* instruction mask */
+	word bits;         /* constant bits */
+	word extcode;      /* value that gets extension code */
+	const char* parse; /* how to parse bits */
+	const char* fmt;   /* instruction format */
 } TMS32010Opcode;
 
-static TMS32010Opcode Op[MAX_OPS+1];
+static TMS32010Opcode Op[MAX_OPS + 1];
 static int OpInizialized = 0;
 
 static void InitDasm32010(void)
 {
-	const char *p, **ops;
+	const char* p, ** ops;
 	word mask, bits;
 	int bit;
 	int i;
 
 	ops = TMS32010Formats; i = 0;
-	while (*ops)
-	{
+	while (*ops) {
 		p = *ops;
 		mask = 0; bits = 0; bit = 15;
-		while (*p && bit >= 0)
-		{
-			switch (*p++)
-			{
-				case '1': mask |= 1<<bit; bits |= 1<<bit; bit--; break;
-				case '0': mask |= 1<<bit; bit--; break;
-				case ' ': break;
-				case 'a':
-				case 'b':
-				case 'd':
-				case 'k':
-				case 'm':
-				case 'n':
-				case 'p':
-				case 'r':
-				case 's':
-				case 'w':
-					bit --;
-					break;
-				default: fatalerror("Invalid instruction encoding '%s %s'",
-					ops[0],ops[1]);
+		while (*p && bit >= 0) {
+			switch (*p++) {
+			case '1' : mask |= 1 << bit; bits |= 1 << bit; bit--; break;
+			case '0' : mask |= 1 << bit; bit--; break;
+			case ' ' : break;
+			case 'a' :
+			case 'b' :
+			case 'd' :
+			case 'k' :
+			case 'm' :
+			case 'n' :
+			case 'p' :
+			case 'r' :
+			case 's' :
+			case 'w' :
+				bit--;
+				break;
+			default : fatalerror("Invalid instruction encoding '%s %s'",
+					ops[0], ops[1]);
 			}
 		}
-		if (bit != -1 )
-		{
+		if (bit != -1) {
 			fatalerror("not enough bits in encoding '%s %s' %d",
-				ops[0],ops[1],bit);
+				ops[0], ops[1], bit);
 		}
 		while (isspace(*p)) p++;
 		if (*p) Op[i].extcode = *p;
@@ -235,48 +228,41 @@ static void InitDasm32010(void)
 	OpInizialized = 1;
 }
 
-unsigned Dasm32010(char *str, unsigned pc)
+unsigned Dasm32010(char* str, unsigned pc)
 {
-	int a, b, d, k, m, n, p, r, s, w;	/* these can all be filled in by parsing an instruction */
+	int a, b, d, k, m, n, p, r, s, w; /* these can all be filled in by parsing an instruction */
 	int i;
 	int op;
 	int cnt = 1;
 	int code;
 	int bit;
-	char *strtmp;
-	const char *cp;				/* character pointer in OpFormats */
+	char* strtmp;
+	const char* cp; /* character pointer in OpFormats */
 
 	if (!OpInizialized) InitDasm32010();
 
-	op = -1;				/* no matching opcode */
-	code = READOP16(2*pc);
-	for ( i = 0; i < MAX_OPS; i++)
-	{
-		if ((code & Op[i].mask) == Op[i].bits)
-		{
-			if (op != -1)
-			{
+	op = -1; /* no matching opcode */
+	code = READOP16(2 * pc);
+	for ( i = 0; i < MAX_OPS; i++) {
+		if ((code & Op[i].mask) == Op[i].bits) {
+			if (op != -1) {
 				printf("Error: opcode %04Xh matches %d (%s) and %d (%s)\n",
-					code,i,Op[i].fmt,op,Op[op].fmt);
+					code, i, Op[i].fmt, op, Op[op].fmt);
 			}
 			op = i;
 		}
 	}
-	if (op == -1)
-	{
-		sprintf(str,"???? dw %04Xh",code);
+	if (op == -1) {
+		sprintf(str, "???? dw %04Xh", code);
 		return cnt;
 	}
 	strtmp = str;
-	if (Op[op].extcode)
-	{
+	if (Op[op].extcode) {
 		bit = 31;
 		code <<= 16;
-		code |= READARG16(2*(pc+cnt));
+		code |= READARG16(2 * (pc + cnt));
 		cnt++;
-	}
-	else
-	{
+	} else {
 		bit = 15;
 	}
 
@@ -284,58 +270,52 @@ unsigned Dasm32010(char *str, unsigned pc)
 	cp = Op[op].parse;
 	a = b = d = k = m = n = p = r = s = w = 0;
 
-	while (bit >= 0)
-	{
-		switch(*cp)
-		{
-			case 'a': a <<=1; a |= ((code & (1<<bit)) ? 1 : 0); bit--; break;
-			case 'b': b <<=1; b |= ((code & (1<<bit)) ? 1 : 0); bit--; break;
-			case 'd': d <<=1; d |= ((code & (1<<bit)) ? 1 : 0); bit--; break;
-			case 'k': k <<=1; k |= ((code & (1<<bit)) ? 1 : 0); bit--; break;
-			case 'm': m <<=1; m |= ((code & (1<<bit)) ? 1 : 0); bit--; break;
-			case 'n': n <<=1; n |= ((code & (1<<bit)) ? 1 : 0); bit--; break;
-			case 'p': p <<=1; p |= ((code & (1<<bit)) ? 1 : 0); bit--; break;
-			case 'r': r <<=1; r |= ((code & (1<<bit)) ? 1 : 0); bit--; break;
-			case 's': s <<=1; s |= ((code & (1<<bit)) ? 1 : 0); bit--; break;
-			case 'w': w <<=1; w |= ((code & (1<<bit)) ? 1 : 0); bit--; break;
-			case ' ': break;
-			case '1': case '0':  bit--; break;
-			case '\0': fatalerror("premature end of parse string, opcode %x, bit = %d",code,bit);
+	while (bit >= 0) {
+		switch (*cp) {
+		case 'a' : a <<= 1; a |= ((code & (1 << bit)) ? 1 : 0); bit--; break;
+		case 'b' : b <<= 1; b |= ((code & (1 << bit)) ? 1 : 0); bit--; break;
+		case 'd' : d <<= 1; d |= ((code & (1 << bit)) ? 1 : 0); bit--; break;
+		case 'k' : k <<= 1; k |= ((code & (1 << bit)) ? 1 : 0); bit--; break;
+		case 'm' : m <<= 1; m |= ((code & (1 << bit)) ? 1 : 0); bit--; break;
+		case 'n' : n <<= 1; n |= ((code & (1 << bit)) ? 1 : 0); bit--; break;
+		case 'p' : p <<= 1; p |= ((code & (1 << bit)) ? 1 : 0); bit--; break;
+		case 'r' : r <<= 1; r |= ((code & (1 << bit)) ? 1 : 0); bit--; break;
+		case 's' : s <<= 1; s |= ((code & (1 << bit)) ? 1 : 0); bit--; break;
+		case 'w' : w <<= 1; w |= ((code & (1 << bit)) ? 1 : 0); bit--; break;
+		case ' ' : break;
+		case '1' : case '0' :  bit--; break;
+		case '\0' : fatalerror("premature end of parse string, opcode %x, bit = %d", code, bit);
 		}
 		cp++;
 	}
 
 	/* now traverse format string */
 	cp = Op[op].fmt;
-	while (*cp)
-	{
-		if (*cp == '%')
-		{
-			char num[20], *q;
+	while (*cp) {
+		if (*cp == '%') {
+			char num[20], * q;
 			cp++;
-			switch (*cp++)
-			{
-				case 'A': sprintf(num,"$%02X",a); break;
-				case 'B': sprintf(num,"$%04X",b); break;
-				case 'D': sprintf(num,"%02Xh",d); break;
-				case 'K': sprintf(num,"%d",k); break;
-				case 'N': sprintf(num,"%s",nextar[n]); break;
-				case 'M': sprintf(num,"%s",arith[m]); break;
-				case 'P': sprintf(num,"PA%d",p); break;
-				case 'R': sprintf(num,"AR%d",r); break;
-				case 'S': sprintf(num,",%d",s); break;
-				case 'W': sprintf(num,"%04Xh",w); break;
-				default:
-					fatalerror("illegal escape character in format '%s'",Op[op].fmt);
+			switch (*cp++) {
+			case 'A' : sprintf(num, "$%02X", a); break;
+			case 'B' : sprintf(num, "$%04X", b); break;
+			case 'D' : sprintf(num, "%02Xh", d); break;
+			case 'K' : sprintf(num, "%d", k); break;
+			case 'N' : sprintf(num, "%s", nextar[n]); break;
+			case 'M' : sprintf(num, "%s", arith[m]); break;
+			case 'P' : sprintf(num, "PA%d", p); break;
+			case 'R' : sprintf(num, "AR%d", r); break;
+			case 'S' : sprintf(num, ",%d", s); break;
+			case 'W' : sprintf(num, "%04Xh", w); break;
+			default :
+				fatalerror("illegal escape character in format '%s'", Op[op].fmt);
 			}
 			q = num; while (*q) *str++ = *q++;
 			*str = '\0';
-		}
-		else
-		{
+		} else {
 			*str++ = *cp++;
 			*str = '\0';
 		}
 	}
 	return cnt;
 }
+

@@ -22,12 +22,12 @@
 
 #include "includes/c65.h"
 
-static int c65_charset_select=0;
+static int c65_charset_select = 0;
 
-static int c64mode=0;
+static int c64mode = 0;
 
-UINT8 *c65_chargen;
-UINT8 *c65_interface;
+UINT8* c65_chargen;
+UINT8* c65_interface;
 
 /* processor has only 1 mega address space !? */
 /* and system 8 megabyte */
@@ -84,88 +84,88 @@ static struct {
  */
 static void c65_dma_port_w(int offset, int value)
 {
-	static int dump=0;
+	static int dump = 0;
 	PAIR pair, src, dst, len;
 	UINT8 cmd, fill;
 	int i;
 
-	switch (offset&3) {
-	case 2:
-	case 1:
-		dma.data[offset&3]=value;
+	switch (offset & 3) {
+	case 2 :
+	case 1 :
+		dma.data[offset & 3] = value;
 		break;
-	case 0:
-		pair.b.h3=0;
-		pair.b.h2=dma.data[2];
-		pair.b.h=dma.data[1];
-		pair.b.l=dma.data[0]=value;
-		cmd=c65_read_mem(pair.d++);
-		len.w.h=0;
-		len.b.l=c65_read_mem(pair.d++);
-		len.b.h=c65_read_mem(pair.d++);
-		src.b.h3=0;
-		fill=src.b.l=c65_read_mem(pair.d++);
-		src.b.h=c65_read_mem(pair.d++);
-		src.b.h2=c65_read_mem(pair.d++);
-		dst.b.h3=0;
-		dst.b.l=c65_read_mem(pair.d++);
-		dst.b.h=c65_read_mem(pair.d++);
-		dst.b.h2=c65_read_mem(pair.d++);
+	case 0 :
+		pair.b.h3 = 0;
+		pair.b.h2 = dma.data[2];
+		pair.b.h = dma.data[1];
+		pair.b.l = dma.data[0] = value;
+		cmd = c65_read_mem(pair.d++);
+		len.w.h = 0;
+		len.b.l = c65_read_mem(pair.d++);
+		len.b.h = c65_read_mem(pair.d++);
+		src.b.h3 = 0;
+		fill = src.b.l = c65_read_mem(pair.d++);
+		src.b.h = c65_read_mem(pair.d++);
+		src.b.h2 = c65_read_mem(pair.d++);
+		dst.b.h3 = 0;
+		dst.b.l = c65_read_mem(pair.d++);
+		dst.b.h = c65_read_mem(pair.d++);
+		dst.b.h2 = c65_read_mem(pair.d++);
 
 		switch (cmd) {
-		case 0:
-			if (src.d==0x3ffff) dump=1;
+		case 0 :
+			if (src.d == 0x3ffff) dump = 1;
 			if (dump)
-				DBG_LOG(1,"dma copy job",
-						("len:%.4x src:%.6x dst:%.6x sub:%.2x modrm:%.2x\n",
-						 len.w.l, src.d, dst.d, c65_read_mem(pair.d),
-						 c65_read_mem(pair.d+1) ) );
-			if ( (dma.version==1)
-				 &&( (src.d&0x400000)||(dst.d&0x400000)) ) {
-				if ( !(src.d&0x400000) ) {
-					dst.d&=~0x400000;
-					for (i=0; i<len.w.l; i++)
-						c65_write_mem(dst.d--,c65_read_mem(src.d++));
-				} else if ( !(dst.d&0x400000) ) {
-					src.d&=~0x400000;
-					for (i=0; i<len.w.l; i++)
-						c65_write_mem(dst.d++,c65_read_mem(src.d--));
+				DBG_LOG(1, "dma copy job",
+					("len:%.4x src:%.6x dst:%.6x sub:%.2x modrm:%.2x\n",
+					len.w.l, src.d, dst.d, c65_read_mem(pair.d),
+					c65_read_mem(pair.d + 1)));
+			if ((dma.version == 1)
+				&& ((src.d & 0x400000) || (dst.d & 0x400000))) {
+				if (!(src.d & 0x400000)) {
+					dst.d &= ~0x400000;
+					for (i = 0; i < len.w.l; i++)
+						c65_write_mem(dst.d--, c65_read_mem(src.d++));
+				} else if (!(dst.d & 0x400000)) {
+					src.d &= ~0x400000;
+					for (i = 0; i < len.w.l; i++)
+						c65_write_mem(dst.d++, c65_read_mem(src.d--));
 				} else {
-					src.d&=~0x400000;
-					dst.d&=~0x400000;
-					for (i=0; i<len.w.l; i++)
-						c65_write_mem(--dst.d,c65_read_mem(--src.d));
+					src.d &= ~0x400000;
+					dst.d &= ~0x400000;
+					for (i = 0; i < len.w.l; i++)
+						c65_write_mem(--dst.d, c65_read_mem(--src.d));
 				}
 			} else {
-				for (i=0; i<len.w.l; i++)
-					c65_write_mem(dst.d++,c65_read_mem(src.d++));
+				for (i = 0; i < len.w.l; i++)
+					c65_write_mem(dst.d++, c65_read_mem(src.d++));
 			}
 			break;
-		case 3:
-			DBG_LOG(3,"dma fill job",
-					("len:%.4x value:%.2x dst:%.6x sub:%.2x modrm:%.2x\n",
-					 len.w.l, fill, dst.d, c65_read_mem(pair.d),
-					 c65_read_mem(pair.d+1)));
-				for (i=0; i<len.w.l; i++)
-					c65_write_mem(dst.d++,fill);
-				break;
-		case 0x30:
-			DBG_LOG(1,"dma copy down",
-					("len:%.4x src:%.6x dst:%.6x sub:%.2x modrm:%.2x\n",
-					 len.w.l, src.d, dst.d, c65_read_mem(pair.d),
-					 c65_read_mem(pair.d+1) ) );
-			for (i=0; i<len.w.l; i++)
-				c65_write_mem(dst.d--,c65_read_mem(src.d--));
+		case 3 :
+			DBG_LOG(3, "dma fill job",
+				("len:%.4x value:%.2x dst:%.6x sub:%.2x modrm:%.2x\n",
+				len.w.l, fill, dst.d, c65_read_mem(pair.d),
+				c65_read_mem(pair.d + 1)));
+			for (i = 0; i < len.w.l; i++)
+				c65_write_mem(dst.d++, fill);
 			break;
-		default:
-			DBG_LOG(1,"dma job",
-					("cmd:%.2x len:%.4x src:%.6x dst:%.6x sub:%.2x modrm:%.2x\n",
-					 cmd,len.w.l, src.d, dst.d, c65_read_mem(pair.d),
-					 c65_read_mem(pair.d+1)));
+		case 0x30 :
+			DBG_LOG(1, "dma copy down",
+				("len:%.4x src:%.6x dst:%.6x sub:%.2x modrm:%.2x\n",
+				len.w.l, src.d, dst.d, c65_read_mem(pair.d),
+				c65_read_mem(pair.d + 1)));
+			for (i = 0; i < len.w.l; i++)
+				c65_write_mem(dst.d--, c65_read_mem(src.d--));
+			break;
+		default :
+			DBG_LOG(1, "dma job",
+				("cmd:%.2x len:%.4x src:%.6x dst:%.6x sub:%.2x modrm:%.2x\n",
+				cmd, len.w.l, src.d, dst.d, c65_read_mem(pair.d),
+				c65_read_mem(pair.d + 1)));
 		}
 		break;
-	default:
-		DBG_LOG (1, "dma chip write", ("%.3x %.2x\n", offset,value));
+	default :
+		DBG_LOG(1, "dma chip write", ("%.3x %.2x\n", offset, value));
 		break;
 	}
 }
@@ -173,25 +173,25 @@ static void c65_dma_port_w(int offset, int value)
 static int c65_dma_port_r(int offset)
 {
 	/* offset 3 bit 7 in progress ? */
-	DBG_LOG (2, "dma chip read", ("%.3x\n", offset));
-    return 0x7f;
+	DBG_LOG(2, "dma chip read", ("%.3x\n", offset));
+	return 0x7f;
 }
 
 static void c65_6511_port_w(int offset, int value)
 {
-	if (offset==7) {
-		c65_6511_port=value;
+	if (offset == 7) {
+		c65_6511_port = value;
 	}
-	DBG_LOG (2, "r6511 write", ("%.2x %.2x\n", offset, value));
+	DBG_LOG(2, "r6511 write", ("%.2x %.2x\n", offset, value));
 }
 
 static int c65_6511_port_r(int offset)
 {
-	int data=0xff;
-	if (offset==7) {
+	int data = 0xff;
+	if (offset == 7) {
 		if (C65_KEY_DIN) data &= ~1;
 	}
-	DBG_LOG (2, "r6511 read", ("%.2x\n", offset));
+	DBG_LOG(2, "r6511 read", ("%.2x\n", offset));
 
 	return data;
 }
@@ -292,102 +292,101 @@ static struct {
 	UINT16 status;
 
 	double time;
-	int head,track,sector;
-} c65_fdc= { 0 };
+	int head, track, sector;
+} c65_fdc = { 0 };
 
 #define FDC_LOST 4
-#define FDC_CRC 8
-#define FDC_RNF 0x10
+#define FDC_CRC  8
+#define FDC_RNF  0x10
 #define FDC_BUSY 0x80
-#define FDC_IRQ 0x200
+#define FDC_IRQ  0x200
 
 #define FDC_CMD_MOTOR_SPIN_UP 0x10
 
-
 static void c65_fdc_w(int offset, int data)
 {
-	DBG_LOG (1, "fdc write", ("%.5x %.2x %.2x\n", activecpu_get_pc(), offset, data));
-	switch (offset&0xf) {
-	case 0:
-		c65_fdc.reg[0]=data;
+	DBG_LOG(1, "fdc write", ("%.5x %.2x %.2x\n", activecpu_get_pc(), offset, data));
+	switch (offset & 0xf) {
+	case 0 :
+		c65_fdc.reg[0] = data;
 		break;
-	case 1:
-		c65_fdc.reg[1]=data;
-		switch (data&0xf9) {
-		case 0x20: /* wait for motor spin up */
-			c65_fdc.status&=~(FDC_IRQ|FDC_LOST|FDC_CRC|FDC_RNF);
-			c65_fdc.status|=FDC_BUSY;
-			c65_fdc.time=timer_get_time();
-			c65_fdc.state=FDC_CMD_MOTOR_SPIN_UP;
+	case 1 :
+		c65_fdc.reg[1] = data;
+		switch (data & 0xf9) {
+		case 0x20 : /* wait for motor spin up */
+			c65_fdc.status &= ~(FDC_IRQ | FDC_LOST | FDC_CRC | FDC_RNF);
+			c65_fdc.status |= FDC_BUSY;
+			c65_fdc.time = timer_get_time();
+			c65_fdc.state = FDC_CMD_MOTOR_SPIN_UP;
 			break;
-		case 0: /* cancel */
-			c65_fdc.status&=~(FDC_BUSY);
-			c65_fdc.state=0;
+		case 0 : /* cancel */
+			c65_fdc.status &= ~(FDC_BUSY);
+			c65_fdc.state = 0;
 			break;
-		case 0x80: /* buffered write */
-		case 0x40: /* buffered read */
-		case 0x81: /* unbuffered write */
-		case 0x41: /* unbuffered read */
-		case 0x30:case 0x31: /* step */
+		case 0x80 :             /* buffered write */
+		case 0x40 :             /* buffered read */
+		case 0x81 :             /* unbuffered write */
+		case 0x41 :             /* unbuffered read */
+		case 0x30 : case 0x31 : /* step */
 			break;
 		}
 		break;
-	case 2: case 3: /* read only */
+	case 2 : case 3 : /* read only */
 		break;
-	case 4:
-		c65_fdc.reg[offset&0xf]=data;
-		c65_fdc.track=data;
+	case 4 :
+		c65_fdc.reg[offset & 0xf] = data;
+		c65_fdc.track = data;
 		break;
-	case 5:
-		c65_fdc.reg[offset&0xf]=data;
-		c65_fdc.sector=data;
+	case 5 :
+		c65_fdc.reg[offset & 0xf] = data;
+		c65_fdc.sector = data;
 		break;
-	case 6:
-		c65_fdc.reg[offset&0xf]=data;
-		c65_fdc.head=data;
+	case 6 :
+		c65_fdc.reg[offset & 0xf] = data;
+		c65_fdc.head = data;
 		break;
-	case 7:
-		c65_fdc.buffer[c65_fdc.cpu_pos++]=data;
+	case 7 :
+		c65_fdc.buffer[c65_fdc.cpu_pos++] = data;
 		break;
-	default:
-		c65_fdc.reg[offset&0xf]=data;
+	default :
+		c65_fdc.reg[offset & 0xf] = data;
 		break;
 	}
 }
 
 static int c65_fdc_r(int offset)
 {
-	UINT8 data=0;
-	switch (offset&0xf) {
-	case 0:
-		data=c65_fdc.reg[0];
+	UINT8 data = 0;
+	switch (offset & 0xf) {
+	case 0 :
+		data = c65_fdc.reg[0];
 		break;
-	case 1:
-		data=c65_fdc.reg[1];
+	case 1 :
+		data = c65_fdc.reg[1];
 		break;
-	case 2:
-		data=c65_fdc.status;
+	case 2 :
+		data = c65_fdc.status;
 		break;
-	case 3:
-		data=c65_fdc.status>>8;
+	case 3 :
+		data = c65_fdc.status >> 8;
 		break;
-	case 4:
-		data=c65_fdc.track;
+	case 4 :
+		data = c65_fdc.track;
 		break;
-	case 5:
-		data=c65_fdc.sector;
+	case 5 :
+		data = c65_fdc.sector;
 		break;
-	case 6:
-		data=c65_fdc.head;
+	case 6 :
+		data = c65_fdc.head;
 		break;
-	case 7:
-		data=c65_fdc.buffer[c65_fdc.cpu_pos++];
+	case 7 :
+		data = c65_fdc.buffer[c65_fdc.cpu_pos++];
 		break;
-	default:
-		data=c65_fdc.reg[offset&0xf];
+	default :
+		data = c65_fdc.reg[offset & 0xf];
 		break;
 	}
-	DBG_LOG (1, "fdc read", ("%.5x %.2x %.2x\n", activecpu_get_pc(), offset, data));
+	DBG_LOG(1, "fdc read", ("%.5x %.2x %.2x\n", activecpu_get_pc(), offset, data));
 	return data;
 }
 
@@ -409,7 +408,7 @@ static int c65_fdc_r(int offset)
  */
 static struct {
 	UINT8 reg;
-} expansion_ram = {0};
+} expansion_ram = { 0 };
 
 static READ8_HANDLER(c65_ram_expansion_r)
 {
@@ -424,12 +423,11 @@ static WRITE8_HANDLER(c65_ram_expansion_w)
 	offs_t expansion_ram_begin;
 	offs_t expansion_ram_end;
 
-	if (mess_ram_size > (128 * 1024))
-	{
+	if (mess_ram_size > (128 * 1024)) {
 		expansion_ram.reg = data;
 
 		expansion_ram_begin = 0x80000;
-		expansion_ram_end = 0x80000 + (mess_ram_size - 128*1024) - 1;
+		expansion_ram_end = 0x80000 + (mess_ram_size - 128 * 1024) - 1;
 
 		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, expansion_ram_begin, expansion_ram_end,
 			0, 0, (data == 0x00) ? MRA8_BANK16 : MRA8_NOP);
@@ -437,119 +435,118 @@ static WRITE8_HANDLER(c65_ram_expansion_w)
 			0, 0, (data == 0x00) ? MWA8_BANK16 : MWA8_NOP);
 
 		if (data == 0x00)
-			memory_set_bankptr(16, mess_ram + 128*1024);
+			memory_set_bankptr(16, mess_ram + 128 * 1024);
 	}
 }
 
-static WRITE8_HANDLER ( c65_write_io )
+static WRITE8_HANDLER(c65_write_io)
 {
-	switch(offset&0xf00) {
-	case 0x000:
+	switch (offset & 0xf00) {
+	case 0x000 :
 		if (offset < 0x80)
-			vic3_port_w (offset & 0x7f, data);
+			vic3_port_w(offset & 0x7f, data);
 		else if (offset < 0xa0) {
-			c65_fdc_w(offset&0x1f,data);
+			c65_fdc_w(offset & 0x1f, data);
 		} else {
-			c65_ram_expansion_w(offset&0x1f, data);
+			c65_ram_expansion_w(offset & 0x1f, data);
 			/* ram expansion crtl optional */
 		}
 		break;
-	case 0x100:case 0x200: case 0x300:
-		vic3_palette_w(offset-0x100,data);
+	case 0x100 : case 0x200 : case 0x300 :
+		vic3_palette_w(offset - 0x100, data);
 		break;
-	case 0x400:
-		if (offset<0x420) /* maybe 0x20 */
-			sid6581_0_port_w (offset & 0x3f, data);
-		else if (offset<0x440)
-			sid6581_1_port_w(offset&0x3f, data);
+	case 0x400 :
+		if (offset < 0x420) /* maybe 0x20 */
+			sid6581_0_port_w(offset & 0x3f, data);
+		else if (offset < 0x440)
+			sid6581_1_port_w(offset & 0x3f, data);
 		else
-			DBG_LOG (1, "io write", ("%.3x %.2x\n", offset, data));
+			DBG_LOG(1, "io write", ("%.3x %.2x\n", offset, data));
 		break;
-	case 0x500:
-		DBG_LOG (1, "io write", ("%.3x %.2x\n", offset, data));
+	case 0x500 :
+		DBG_LOG(1, "io write", ("%.3x %.2x\n", offset, data));
 		break;
-	case 0x600:
-		c65_6511_port_w(offset&0xff,data);
+	case 0x600 :
+		c65_6511_port_w(offset & 0xff, data);
 		break;
-	case 0x700:
-		c65_dma_port_w(offset&0xff, data);
+	case 0x700 :
+		c65_dma_port_w(offset & 0xff, data);
 		break;
 	}
 }
 
-static WRITE8_HANDLER ( c65_write_io_dc00 )
+static WRITE8_HANDLER(c65_write_io_dc00)
 {
-	switch(offset&0xf00) {
-	case 0x000:
+	switch (offset & 0xf00) {
+	case 0x000 :
 		cia_0_w(offset, data);
 		break;
-	case 0x100:
+	case 0x100 :
 		cia_1_w(offset, data);
 		break;
-	case 0x200:
-	case 0x300:
-		DBG_LOG (1, "io write", ("%.3x %.2x\n", offset+0xc00, data));
+	case 0x200 :
+	case 0x300 :
+		DBG_LOG(1, "io write", ("%.3x %.2x\n", offset + 0xc00, data));
 		break;
 	}
 }
 
-static READ8_HANDLER ( c65_read_io )
+static READ8_HANDLER(c65_read_io)
 {
-	switch(offset&0xf00) {
-	case 0x000:
+	switch (offset & 0xf00) {
+	case 0x000 :
 		if (offset < 0x80)
-			return vic3_port_r (offset & 0x7f);
+			return vic3_port_r(offset & 0x7f);
 		if (offset < 0xa0) {
-			return c65_fdc_r(offset&0x1f);
+			return c65_fdc_r(offset & 0x1f);
 		} else {
-			return c65_ram_expansion_r(offset&0x1f);
+			return c65_ram_expansion_r(offset & 0x1f);
 			/* return; ram expansion crtl optional */
 		}
 		break;
-	case 0x100:case 0x200: case 0x300:
-	/* read only !? */
-		DBG_LOG (1, "io read", ("%.3x\n", offset));
+	case 0x100 : case 0x200 : case 0x300 :
+		/* read only !? */
+		DBG_LOG(1, "io read", ("%.3x\n", offset));
 		break;
-	case 0x400:
-		if (offset<0x420)
-			return sid6581_0_port_r (offset & 0x3f);
-		if (offset<0x440)
-			return sid6581_1_port_r(offset&0x3f);
-		DBG_LOG (1, "io read", ("%.3x\n", offset));
+	case 0x400 :
+		if (offset < 0x420)
+			return sid6581_0_port_r(offset & 0x3f);
+		if (offset < 0x440)
+			return sid6581_1_port_r(offset & 0x3f);
+		DBG_LOG(1, "io read", ("%.3x\n", offset));
 		break;
-	case 0x500:
-		DBG_LOG (1, "io read", ("%.3x\n", offset));
+	case 0x500 :
+		DBG_LOG(1, "io read", ("%.3x\n", offset));
 		break;
-	case 0x600:
-		return c65_6511_port_r(offset&0xff);
-	case 0x700:
-		return c65_dma_port_r(offset&0xff);
+	case 0x600 :
+		return c65_6511_port_r(offset & 0xff);
+	case 0x700 :
+		return c65_dma_port_r(offset & 0xff);
 	}
 	return 0xff;
 }
 
-static READ8_HANDLER ( c65_read_io_dc00 )
+static READ8_HANDLER(c65_read_io_dc00)
 {
-	switch(offset&0x300) {
-	case 0x000:
+	switch (offset & 0x300) {
+	case 0x000 :
 		return cia_0_r(offset);
-	case 0x100:
+	case 0x100 :
 		return cia_1_r(offset);
-	case 0x200:
-	case 0x300:
-		DBG_LOG (1, "io read", ("%.3x\n", offset+0xc00));
+	case 0x200 :
+	case 0x300 :
+		DBG_LOG(1, "io read", ("%.3x\n", offset + 0xc00));
 		break;
 	}
 	return 0xff;
 }
-
 
 /*
  * d02f:
  *  init a5 96 written (seems to be switch to c65 or vic3 mode)
  *  go64 0 written
  */
-static int c65_io_on=0, c65_io_dc00_on=0;
+static int c65_io_on = 0, c65_io_dc00_on = 0;
 
 /**
  * Bit 1 external sync enable (genlock)
@@ -558,23 +555,19 @@ static int c65_io_on=0, c65_io_dc00_on=0;
  */
 static void c65_bankswitch_interface(int value)
 {
-	static int old=0;
+	static int old = 0;
 	read8_handler rh;
 	write8_handler wh;
 
-	DBG_LOG (2, "c65 bankswitch", ("%.2x\n",value));
+	DBG_LOG(2, "c65 bankswitch", ("%.2x\n", value));
 
-	if (c65_io_on)
-	{
-		if (value&1)
-		{
-			memory_set_bankptr (8, c64_colorram + 0x400);
-			memory_set_bankptr (9, c64_colorram + 0x400);
+	if (c65_io_on) {
+		if (value & 1) {
+			memory_set_bankptr(8, c64_colorram + 0x400);
+			memory_set_bankptr(9, c64_colorram + 0x400);
 			rh = MRA8_BANK8;
 			wh = MWA8_BANK9;
-		}
-		else
-		{
+		} else {
 			rh = c65_read_io_dc00;
 			wh = c65_write_io_dc00;
 		}
@@ -582,122 +575,102 @@ static void c65_bankswitch_interface(int value)
 		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0dc00, 0x0dfff, 0, 0, wh);
 	}
 
-	c65_io_dc00_on=!(value&1);
-	if ((old^value)&0x20) { /* bankswitching faulty when doing actual page */
-		if (value&0x20) { memory_set_bankptr (3, c65_interface); }
-		else { memory_set_bankptr (3, c64_memory + 0xc000); }
+	c65_io_dc00_on = !(value & 1);
+	if ((old ^ value) & 0x20) { /* bankswitching faulty when doing actual page */
+		if (value & 0x20) {
+			memory_set_bankptr(3, c65_interface);
+		} else {
+			memory_set_bankptr(3, c64_memory + 0xc000);
+		}
 	}
-	c65_charset_select=value&0x40;
-	old=value;
+	c65_charset_select = value & 0x40;
+	old = value;
 }
 
-void c65_bankswitch (void)
+void c65_bankswitch(void)
 {
 	static int old = -1;
 	int data, loram, hiram, charen;
 	read8_handler rh4, rh8;
 	write8_handler wh5, wh9;
 
-	data = (UINT8) cpunum_get_info_int(0, CPUINFO_INT_M6510_PORT);
+	data = (UINT8)cpunum_get_info_int(0, CPUINFO_INT_M6510_PORT);
 	if (data == old)
 		return;
 
-	DBG_LOG (1, "bankswitch", ("%d\n", data & 7));
+	DBG_LOG(1, "bankswitch", ("%d\n", data & 7));
 	loram = (data & 1) ? 1 : 0;
 	hiram = (data & 2) ? 1 : 0;
 	charen = (data & 4) ? 1 : 0;
 
 	if ((!c64_game && c64_exrom)
-		|| (loram && hiram && !c64_exrom))
-	{
-		memory_set_bankptr (1, c64_roml);
-	}
-	else
-	{
-		memory_set_bankptr (1, c64_memory + 0x8000);
+		|| (loram && hiram && !c64_exrom)) {
+		memory_set_bankptr(1, c64_roml);
+	} else {
+		memory_set_bankptr(1, c64_memory + 0x8000);
 	}
 
 	if ((!c64_game && c64_exrom && hiram)
-		|| (!c64_exrom))
-	{
-		memory_set_bankptr (2, c64_romh);
-	}
-	else if (loram && hiram)
-	{
-		memory_set_bankptr (2, c64_basic);
-	}
-	else
-	{
-		memory_set_bankptr (2, c64_memory + 0xa000);
+		|| (!c64_exrom)) {
+		memory_set_bankptr(2, c64_romh);
+	} else if (loram && hiram) {
+		memory_set_bankptr(2, c64_basic);
+	} else {
+		memory_set_bankptr(2, c64_memory + 0xa000);
 	}
 
 	if ((!c64_game && c64_exrom)
-		|| (charen && (loram || hiram)))
-	{
+		|| (charen && (loram || hiram))) {
 		c65_io_on = 1;
 		rh4 = c65_read_io;
 		wh5 = c65_write_io;
-		memory_set_bankptr (6, c64_colorram);
-		memory_set_bankptr (7, c64_colorram);
+		memory_set_bankptr(6, c64_colorram);
+		memory_set_bankptr(7, c64_colorram);
 
-		if (c65_io_dc00_on)
-		{
+		if (c65_io_dc00_on) {
 			rh8 = c65_read_io_dc00;
 			wh9 = c65_write_io_dc00;
-		}
-		else
-		{
+		} else {
 			rh8 = MRA8_BANK8;
 			wh9 = MWA8_BANK9;
-			memory_set_bankptr (8, c64_colorram+0x400);
-			memory_set_bankptr (9, c64_colorram+0x400);
+			memory_set_bankptr(8, c64_colorram + 0x400);
+			memory_set_bankptr(9, c64_colorram + 0x400);
 		}
 		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0dc00, 0x0dfff, 0, 0, rh8);
 		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0dc00, 0x0dfff, 0, 0, wh9);
-	}
-	else
-	{
+	} else {
 		c65_io_on = 0;
 		rh4 = MRA8_BANK4;
 		wh5 = MWA8_BANK5;
-		memory_set_bankptr(5, c64_memory+0xd000);
-		memory_set_bankptr(7, c64_memory+0xd800);
-		memory_set_bankptr(9, c64_memory+0xdc00);
-		if (!charen && (loram || hiram))
-		{
-			memory_set_bankptr (4, c64_chargen);
-			memory_set_bankptr (6, c64_chargen+0x800);
-			memory_set_bankptr (8, c64_chargen+0xc00);
-		}
-		else
-		{
-			memory_set_bankptr (4, c64_memory + 0xd000);
-			memory_set_bankptr (6, c64_memory + 0xd800);
-			memory_set_bankptr (8, c64_memory + 0xdc00);
+		memory_set_bankptr(5, c64_memory + 0xd000);
+		memory_set_bankptr(7, c64_memory + 0xd800);
+		memory_set_bankptr(9, c64_memory + 0xdc00);
+		if (!charen && (loram || hiram)) {
+			memory_set_bankptr(4, c64_chargen);
+			memory_set_bankptr(6, c64_chargen + 0x800);
+			memory_set_bankptr(8, c64_chargen + 0xc00);
+		} else {
+			memory_set_bankptr(4, c64_memory + 0xd000);
+			memory_set_bankptr(6, c64_memory + 0xd800);
+			memory_set_bankptr(8, c64_memory + 0xdc00);
 		}
 	}
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0d000, 0x0d7ff, 0, 0, rh4);
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0d000, 0x0d7ff, 0, 0, wh5);
 
-	if (!c64_game && c64_exrom)
-	{
-		memory_set_bankptr (10, c64_romh);
-	}
-	else
-	{
-		if (hiram)
-		{
-			memory_set_bankptr (10, c64_kernal);
-		}
-		else
-		{
-			memory_set_bankptr (10, c64_memory + 0xe000);
+	if (!c64_game && c64_exrom) {
+		memory_set_bankptr(10, c64_romh);
+	} else {
+		if (hiram) {
+			memory_set_bankptr(10, c64_kernal);
+		} else {
+			memory_set_bankptr(10, c64_memory + 0xe000);
 		}
 	}
 	old = data;
 }
 
-void c65_colorram_write (int offset, int value)
+void c65_colorram_write(int offset, int value)
 {
 	c64_colorram[offset & 0x7ff] = value | 0xf0;
 }
@@ -707,16 +680,14 @@ void c65_colorram_write (int offset, int value)
  * a15 and a14 portlines
  * 0x1000-0x1fff, 0x9000-0x9fff char rom
  */
-static int c65_dma_read (int offset)
+static int c65_dma_read(int offset)
 {
-	if (!c64_game && c64_exrom)
-	{
+	if (!c64_game && c64_exrom) {
 		if (offset < 0x3000)
 			return c64_memory[offset];
 		return c64_romh[offset & 0x1fff];
 	}
-	if ((c64_vicaddr == c64_memory) || (c64_vicaddr == c64_memory + 0x8000))
-	{
+	if ((c64_vicaddr == c64_memory) || (c64_vicaddr == c64_memory + 0x8000)) {
 		if (offset < 0x1000)
 			return c64_vicaddr[offset & 0x3fff];
 		if (offset < 0x2000) {
@@ -730,13 +701,13 @@ static int c65_dma_read (int offset)
 	return c64_vicaddr[offset & 0x3fff];
 }
 
-static int c65_dma_read_color (int offset)
+static int c65_dma_read_color(int offset)
 {
-	if (c64mode) return c64_colorram[offset&0x3ff]&0xf;
+	if (c64mode) return c64_colorram[offset & 0x3ff] & 0xf;
 	return c64_colorram[offset & 0x7ff];
 }
 
-static void c65_common_driver_init (void)
+static void c65_common_driver_init(void)
 {
 	c64_memory = auto_malloc(0x10000);
 	memory_set_bankptr(11, c64_memory + 0x00000);
@@ -758,47 +729,48 @@ static void c65_common_driver_init (void)
 		cia_config(1, &cia_intf[1]);
 	}
 
-	vic4567_init (c64_pal, c65_dma_read, c65_dma_read_color,
-				  c64_vic_interrupt, c65_bankswitch_interface);
+	vic4567_init(c64_pal, c65_dma_read, c65_dma_read_color,
+		c64_vic_interrupt, c65_bankswitch_interface);
 }
 
-void c65_driver_init (void)
+void c65_driver_init(void)
 {
-	dma.version=2;
-	c65_common_driver_init ();
+	dma.version = 2;
+	c65_common_driver_init();
 
 }
 
-void c65_driver_alpha1_init (void)
+void c65_driver_alpha1_init(void)
 {
-	dma.version=1;
-	c65_common_driver_init ();
+	dma.version = 1;
+	c65_common_driver_init();
 }
 
-void c65pal_driver_init (void)
+void c65pal_driver_init(void)
 {
-	dma.version=1;
+	dma.version = 1;
 	c64_pal = 1;
-	c65_common_driver_init ();
+	c65_common_driver_init();
 }
 
-MACHINE_START( c65 )
+MACHINE_START(c65)
 {
 	/* clear upper memory */
-	memset(mess_ram + 128*1024, 0xff, mess_ram_size -  128*1024);
+	memset(mess_ram + 128 * 1024, 0xff, mess_ram_size - 128 * 1024);
 
-	cbm_serial_reset_write (0);
-	cbm_drive_0_config (SERIAL, 10);
-	cbm_drive_1_config (SERIAL, 11);
+	cbm_serial_reset_write(0);
+	cbm_drive_0_config(SERIAL, 10);
+	cbm_drive_1_config(SERIAL, 11);
 	cia_reset();
 	c64_vicaddr = c64_memory;
 
 	c64mode = 0;
 
-	c64_rom_recognition ();
+	c64_rom_recognition();
 	c64_rom_load();
 
 	c65_bankswitch_interface(0xff);
-	c65_bankswitch ();
+	c65_bankswitch();
 	return 0;
 }
+

@@ -39,9 +39,7 @@
 
 #include <stdlib.h>
 
-
-enum option_type
-{
+enum option_type {
 	OPTIONTYPE_END,
 	OPTIONTYPE_INT,
 	OPTIONTYPE_STRING,
@@ -49,42 +47,39 @@ enum option_type
 	OPTIONTYPE_ENUM_VALUE
 };
 
-struct OptionGuide
-{
+struct OptionGuide {
 	enum option_type option_type;
 	int parameter;
-	const char *identifier;
-	const char *display_name;
+	const char* identifier;
+	const char* display_name;
 };
 
-#define OPTION_GUIDE_START(option_guide)									\
-	const struct OptionGuide option_guide[] =								\
-	{																		\
+#define OPTION_GUIDE_START(option_guide)                                                                        \
+	const struct OptionGuide option_guide[] =                                                               \
+	{                                                                                                                                               \
 
-#define OPTION_GUIDE_END													\
-		{ OPTIONTYPE_END }													\
-	};																		\
+#define OPTION_GUIDE_END                                                                                                        \
+	{ OPTIONTYPE_END }                                                                                                      \
+	};                                                                                                                                              \
 
-#define OPTION_GUIDE_EXTERN(option_guide)									\
-	extern const struct OptionGuide option_guide[]							\
+#define OPTION_GUIDE_EXTERN(option_guide)                                                                       \
+	extern const struct OptionGuide option_guide[]                                                  \
 
-#define OPTION_INT(option_char, identifier, display_name)					\
-		{ OPTIONTYPE_INT, (option_char), (identifier), (display_name) },	\
+#define OPTION_INT(option_char, identifier, display_name)                                       \
+	{ OPTIONTYPE_INT, (option_char), (identifier), (display_name) },        \
 
-#define OPTION_STRING(option_char, identifier, display_name)				\
-	{ OPTIONTYPE_STRING, (option_char), (identifier), (display_name) },		\
+#define OPTION_STRING(option_char, identifier, display_name)                            \
+	{ OPTIONTYPE_STRING, (option_char), (identifier), (display_name) },             \
 
-#define OPTION_ENUM_START(option_char, identifier, display_name)			\
-	{ OPTIONTYPE_ENUM_BEGIN, (option_char), (identifier), (display_name) },	\
+#define OPTION_ENUM_START(option_char, identifier, display_name)                        \
+	{ OPTIONTYPE_ENUM_BEGIN, (option_char), (identifier), (display_name) }, \
 
-#define OPTION_ENUM(value, identifier, display_name)						\
-	{ OPTIONTYPE_ENUM_VALUE, (value), (identifier), (display_name) },		\
+#define OPTION_ENUM(value, identifier, display_name)                                            \
+	{ OPTIONTYPE_ENUM_VALUE, (value), (identifier), (display_name) },               \
 
 #define OPTION_ENUM_END
 
-
-typedef enum
-{
+typedef enum {
 	OPTIONRESOLUTION_ERROR_SUCCESS,
 	OPTIONRESOLUTION_ERROR_OUTOFMEMORY,
 	OPTIONRESOLUTION_ERROR_PARAMOUTOFRANGE,
@@ -96,50 +91,42 @@ typedef enum
 	OPTIONRESOLTUION_ERROR_INTERNAL
 } optreserr_t;
 
-
-
-struct OptionResolutionError
-{
-	const struct OptionGuide *option;
+struct OptionResolutionError {
+	const struct OptionGuide* option;
 	optreserr_t error;
 };
 
-
-
 typedef struct _option_resolution option_resolution;
 
-struct OptionRange
-{
+struct OptionRange {
 	int min, max;
 };
 
-
-
 /* processing options with option_resolution objects */
-option_resolution *option_resolution_create(const struct OptionGuide *guide, const char *specification);
-optreserr_t option_resolution_add_param(option_resolution *resolution, const char *param, const char *value);
-optreserr_t option_resolution_finish(option_resolution *resolution);
-void option_resolution_close(option_resolution *resolution);
-int option_resolution_lookup_int(option_resolution *resolution, int option_char);
-const char *option_resolution_lookup_string(option_resolution *resolution, int option_char);
+option_resolution* option_resolution_create(const struct OptionGuide* guide, const char* specification);
+optreserr_t option_resolution_add_param(option_resolution* resolution, const char* param, const char* value);
+optreserr_t option_resolution_finish(option_resolution* resolution);
+void option_resolution_close(option_resolution* resolution);
+int option_resolution_lookup_int(option_resolution* resolution, int option_char);
+const char* option_resolution_lookup_string(option_resolution* resolution, int option_char);
 
 /* option resolution accessors */
-const char *option_resolution_specification(option_resolution *resolution);
-const struct OptionGuide *option_resolution_find_option(option_resolution *resolution, int option_char);
-const struct OptionGuide *option_resolution_index_option(option_resolution *resolution, int indx);
+const char* option_resolution_specification(option_resolution* resolution);
+const struct OptionGuide* option_resolution_find_option(option_resolution* resolution, int option_char);
+const struct OptionGuide* option_resolution_index_option(option_resolution* resolution, int indx);
 
 /* processing option guides */
-int option_resolution_countoptions(const struct OptionGuide *guide, const char *specification);
+int option_resolution_countoptions(const struct OptionGuide* guide, const char* specification);
 
 /* processing option specifications */
-optreserr_t option_resolution_listranges(const char *specification, int option_char,
-	struct OptionRange *range, size_t range_count);
-optreserr_t option_resolution_getdefault(const char *specification, int option_char, int *val);
-optreserr_t option_resolution_isvalidvalue(const char *specification, int option_char, int val);
-int option_resolution_contains(const char *specification, int option_char);
+optreserr_t option_resolution_listranges(const char* specification, int option_char,
+	struct OptionRange* range, size_t range_count);
+optreserr_t option_resolution_getdefault(const char* specification, int option_char, int* val);
+optreserr_t option_resolution_isvalidvalue(const char* specification, int option_char, int val);
+int option_resolution_contains(const char* specification, int option_char);
 
 /* misc */
-const char *option_resolution_error_string(optreserr_t err);
+const char* option_resolution_error_string(optreserr_t err);
 
 #endif /* RANGEOPT_H */
 

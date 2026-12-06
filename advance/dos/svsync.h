@@ -37,9 +37,11 @@
 
 #include "sounddrv.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /**
  * Sound driver "vsync".
@@ -47,9 +49,11 @@ extern "C" {
  */
 extern soundb_driver soundb_vsync_driver;
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

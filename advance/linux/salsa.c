@@ -47,21 +47,21 @@
 #define ALSA_VOLUME_BASE 32768
 
 struct alsa_option_struct {
-	adv_bool initialized; /**< Options initialized. */
+	adv_bool initialized;    /**< Options initialized. */
 	char device_buffer[256]; /**< Output card device. */
-	char mixer_buffer[256]; /**< Mixer card device. */
+	char mixer_buffer[256];  /**< Mixer card device. */
 };
 
 static struct alsa_option_struct alsa_option;
 
 struct soundb_alsa_context {
-	unsigned channel; /**< Number of channels (1 or 2). */
-	unsigned rate; /**< Playing rate in Hz. */
-	snd_pcm_t* handle; /**< Alsa handle. */
-	int volume; /**< Volume adjustement. ALSA_VOLUME_BASE == full volume. */
+	unsigned channel;              /**< Number of channels (1 or 2). */
+	unsigned rate;                 /**< Playing rate in Hz. */
+	snd_pcm_t* handle;             /**< Alsa handle. */
+	int volume;                    /**< Volume adjustement. ALSA_VOLUME_BASE == full volume. */
 	snd_pcm_uframes_t buffer_size; /**< ALSA buffer size in frames. */
 	snd_pcm_uframes_t period_size; /**< ALSA period size in frames. */
-	double latency_time; /**< Last latency requested with soundb_alsa_start(), 0 if unknown. Kept on a restart of the driver. */
+	double latency_time;           /**< Last latency requested with soundb_alsa_start(), 0 if unknown. Kept on a restart of the driver. */
 };
 
 static struct soundb_alsa_context alsa_state;

@@ -41,40 +41,42 @@
 #include "device.h"
 #include "conf.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /***************************************************************************/
 /* Codes */
 
-#define INPUTB_NONE 0
-#define INPUTB_TAB 9
-#define INPUTB_ENTER 13
-#define INPUTB_ESC 27
-#define INPUTB_SPACE 32
-#define INPUTB_UP 256
-#define INPUTB_DOWN 257
-#define INPUTB_LEFT 258
-#define INPUTB_RIGHT 259
-#define INPUTB_HOME 264
-#define INPUTB_END 265
-#define INPUTB_PGUP 266
-#define INPUTB_PGDN 267
-#define INPUTB_F1 268
-#define INPUTB_F2 269
-#define INPUTB_F3 270
-#define INPUTB_F4 271
-#define INPUTB_F5 272
-#define INPUTB_F6 273
-#define INPUTB_F7 274
-#define INPUTB_F8 275
-#define INPUTB_F9 276
-#define INPUTB_F10 277
-#define INPUTB_DEL 278
-#define INPUTB_INS 279
+#define INPUTB_NONE      0
+#define INPUTB_TAB       9
+#define INPUTB_ENTER     13
+#define INPUTB_ESC       27
+#define INPUTB_SPACE     32
+#define INPUTB_UP        256
+#define INPUTB_DOWN      257
+#define INPUTB_LEFT      258
+#define INPUTB_RIGHT     259
+#define INPUTB_HOME      264
+#define INPUTB_END       265
+#define INPUTB_PGUP      266
+#define INPUTB_PGDN      267
+#define INPUTB_F1        268
+#define INPUTB_F2        269
+#define INPUTB_F3        270
+#define INPUTB_F4        271
+#define INPUTB_F5        272
+#define INPUTB_F6        273
+#define INPUTB_F7        274
+#define INPUTB_F8        275
+#define INPUTB_F9        276
+#define INPUTB_F10       277
+#define INPUTB_DEL       278
+#define INPUTB_INS       279
 #define INPUTB_BACKSPACE 280
-#define INPUTB_MAX 512
+#define INPUTB_MAX       512
 
 /***************************************************************************/
 /* Driver */
@@ -87,7 +89,7 @@ extern "C" {
  * This struct abstract all the driver funtionalities.
  */
 typedef struct inputb_driver_struct {
-	const char* name; /**< Name of the driver */
+	const char* name;             /**< Name of the driver */
 	const adv_device* device_map; /**< List of supported devices */
 
 	/** Load the configuration options. Call before init() */
@@ -97,7 +99,7 @@ typedef struct inputb_driver_struct {
 	void (*reg)(adv_conf* context);
 
 	adv_error (*init)(int device_id); /**< Initialize the driver */
-	void (*done)(void); /**< Deinitialize the driver */
+	void (*done)(void);               /**< Deinitialize the driver */
 
 	adv_error (*enable)(adv_bool graphics);
 	void (*disable)(void);
@@ -150,9 +152,11 @@ unsigned inputb_get(void);
  */
 const char* inputb_name(void);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

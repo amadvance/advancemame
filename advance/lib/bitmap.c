@@ -397,12 +397,12 @@ struct color_node {
  */
 #define REDUCE_INDEX_MAX (1U << (3 * REDUCE_COLOR_BIT))
 
-#define REDUCE_INDEX_TO_RED(i) ((i << 4) & 0xF0)
-#define REDUCE_INDEX_TO_GREEN(i) (i & 0xF0)
-#define REDUCE_INDEX_TO_BLUE(i) ((i >> 4) & 0xF0)
-#define REDUCE_RED_TO_INDEX(i) ((i >> 4) & 0xF)
-#define REDUCE_GREEN_TO_INDEX(i) (i & 0xF0)
-#define REDUCE_BLUE_TO_INDEX(i) ((((unsigned)i) << 4) & 0xF00)
+#define REDUCE_INDEX_TO_RED(i)         ((i << 4) & 0xF0)
+#define REDUCE_INDEX_TO_GREEN(i)       (i & 0xF0)
+#define REDUCE_INDEX_TO_BLUE(i)        ((i >> 4) & 0xF0)
+#define REDUCE_RED_TO_INDEX(i)         ((i >> 4) & 0xF)
+#define REDUCE_GREEN_TO_INDEX(i)       (i & 0xF0)
+#define REDUCE_BLUE_TO_INDEX(i)        ((((unsigned)i) << 4) & 0xF00)
 #define REDUCE_COLOR_TO_INDEX(r, g, b) (REDUCE_RED_TO_INDEX(r) | REDUCE_GREEN_TO_INDEX(g) | REDUCE_BLUE_TO_INDEX(b))
 
 #if 0 /* OSDEF Reference code */

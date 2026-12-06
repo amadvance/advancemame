@@ -92,3 +92,4 @@ int vbe3_set(const card_crtc STACK_PTR*, const card_mode STACK_PTR*, const card_
 void vbe3_reset(void);
 
 #endif
+

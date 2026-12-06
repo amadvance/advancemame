@@ -67,17 +67,16 @@
 #include "99_hsgpl.h"
 #include "99_usbsm.h"
 
-#include "sound/tms5220.h"	/* for tms5220_set_variant() */
+#include "sound/tms5220.h" /* for tms5220_set_variant() */
 #include "sound/5220intf.h"
 #include "sound/sn76496.h"
 
-#include "devices/harddriv.h"	/* for device_init_mess_hd() */
-#include "smc92x4.h"	/* for smc92x4_hd_load()/smc92x4_hd_unload() */
-
+#include "devices/harddriv.h" /* for device_init_mess_hd() */
+#include "smc92x4.h"          /* for smc92x4_hd_load()/smc92x4_hd_unload() */
 
 /* prototypes */
-static READ16_HANDLER ( ti99_rspeech_r );
-static WRITE16_HANDLER ( ti99_wspeech_w );
+static READ16_HANDLER(ti99_rspeech_r);
+static WRITE16_HANDLER(ti99_wspeech_w);
 
 static void tms9901_set_int1(int state);
 static void tms9901_interrupt_callback(int intreq, int ic);
@@ -112,12 +111,11 @@ static void ti99_myarcxram_init(void);
 static void ti99_evpc_init(void);
 
 /* pointer to extended RAM area */
-static UINT16 *xRAM_ptr;
+static UINT16* xRAM_ptr;
 
 /* Configuration */
 /* model of ti99 in emulation */
-static enum
-{
+static enum {
 	model_99_4,
 	model_99_4a,
 	model_99_8,
@@ -144,20 +142,19 @@ static char has_mecmouse;
 /* TRUE if usb-sm card present */
 static char has_usb_sm;
 
-
 /* tms9901 setup */
 static const tms9901reset_param tms9901reset_param_ti99_4x =
 {
-	TMS9901_INT1 | TMS9901_INT2 | TMS9901_INTC,	/* only input pins whose state is always known */
+	TMS9901_INT1 | TMS9901_INT2 | TMS9901_INTC, /* only input pins whose state is always known */
 
-	{	/* read handlers */
+	{ /* read handlers */
 		ti99_R9901_0,
 		ti99_R9901_1,
 		ti99_R9901_2,
 		ti99_R9901_3
 	},
 
-	{	/* write handlers */
+	{ /* write handlers */
 		ti99_handset_set_ack,
 		NULL,
 		ti99_KeyC,
@@ -185,16 +182,16 @@ static const tms9901reset_param tms9901reset_param_ti99_4x =
 
 static const tms9901reset_param tms9901reset_param_ti99_8 =
 {
-	TMS9901_INT1 | TMS9901_INT2 | TMS9901_INTC,	/* only input pins whose state is always known */
+	TMS9901_INT1 | TMS9901_INT2 | TMS9901_INTC, /* only input pins whose state is always known */
 
-	{	/* read handlers */
+	{ /* read handlers */
 		ti99_8_R9901_0,
 		ti99_8_R9901_1,
 		ti99_R9901_2,
 		ti99_R9901_3
 	},
 
-	{	/* write handlers */
+	{ /* write handlers */
 		ti99_8_KeyC,
 		ti99_8_KeyC,
 		ti99_8_KeyC,
@@ -217,7 +214,7 @@ static const tms9901reset_param tms9901reset_param_ti99_8 =
 	tms9901_interrupt_callback,
 
 	/* clock rate = 3.58MHz??? 2.68MHz??? */
-	/*3579545.*/2684658.75
+	/*3579545.*/ 2684658.75
 };
 
 /* handset interface */
@@ -225,8 +222,7 @@ static int handset_buf;
 static int handset_buflen;
 static int handset_clock;
 static int handset_ack;
-enum
-{
+enum {
 	max_handsets = 4
 };
 
@@ -317,10 +313,9 @@ static int AlphaLockLine;
  *     as custom data.  Additionally, some hackers used the extra ports to implement "GRAM" devices.
  */
 /* GROM_port_t: descriptor for a port of 8 GROMs */
-typedef struct GROM_port_t
-{
+typedef struct GROM_port_t {
 	/* pointer to GROM data */
-	UINT8 *data_ptr;
+	UINT8* data_ptr;
 	/* current address pointer for the active GROM in port (16 bits) */
 	unsigned int addr;
 	/* GROM data buffer */
@@ -344,8 +339,8 @@ static char hsgpl_crdena;
 
 /* Cartridge support */
 /* pointer on two 8kb cartridge pages */
-static UINT16 *cartridge_pages[2] = {NULL, NULL};
-static UINT8 *cartridge_pages_8[2] = {NULL, NULL};
+static UINT16* cartridge_pages[2] = { NULL, NULL };
+static UINT8* cartridge_pages_8[2] = { NULL, NULL };
 /* flag: TRUE if the cartridge is minimemory (4kb of battery-backed SRAM in 0x5000-0x5fff) */
 static char cartridge_minimemory = FALSE;
 /* flag: TRUE if the cartridge is paged */
@@ -353,42 +348,38 @@ static char cartridge_paged = FALSE;
 /* flag: TRUE if the cartridge is MBX-style */
 static char cartridge_mbx = FALSE;
 /* flag on the data for the current page (cartridge_pages[0] if cartridge is not paged) */
-static UINT16 *current_page_ptr;
-static UINT8 *current_page_ptr_8;
+static UINT16* current_page_ptr;
+static UINT8* current_page_ptr_8;
 /* keep track of cart file types - required for cleanup... */
 typedef enum slot_type_t { SLOT_EMPTY = -1, SLOT_GROM = 0, SLOT_CROM = 1, SLOT_DROM = 2, SLOT_MINIMEM = 3, SLOT_MBX = 4 } slot_type_t;
-static slot_type_t slot_type[3] = { SLOT_EMPTY, SLOT_EMPTY, SLOT_EMPTY};
+static slot_type_t slot_type[3] = { SLOT_EMPTY, SLOT_EMPTY, SLOT_EMPTY };
 
 /* true if 99/4p rom6 is enabled */
 static int ti99_4p_internal_rom6_enable;
 /* pointer to the ROM6 data */
-static UINT16 *ti99_4p_internal_ROM6;
-
+static UINT16* ti99_4p_internal_ROM6;
 
 /* ti99/8 hardware */
 static UINT8 ti99_8_CRUS;
 
 static UINT32 ti99_8_mapper_regs[16];
 static UINT8 ti99_8_mapper_status;
-enum
-{
-	ms_WPE = 0x80,	/* Write-Protect Error */
-	ms_XCE = 0x40,	/* eXeCute Error */
-	ms_RPE = 0x20	/* Read-Protect Error */
+enum {
+	ms_WPE = 0x80, /* Write-Protect Error */
+	ms_XCE = 0x40, /* eXeCute Error */
+	ms_RPE = 0x20  /* Read-Protect Error */
 };
 
-static UINT8 *xRAM_ptr_8;
-static UINT8 *ROM0_ptr_8;
-static UINT8 *ROM1_ptr_8;
-static UINT8 *ROM2_ptr_8;
-static UINT8 *ROM3_ptr_8;
-static UINT8 *sRAM_ptr_8;
+static UINT8* xRAM_ptr_8;
+static UINT8* ROM0_ptr_8;
+static UINT8* ROM1_ptr_8;
+static UINT8* ROM2_ptr_8;
+static UINT8* ROM3_ptr_8;
+static UINT8* sRAM_ptr_8;
 
 /* tms9900_ICount: used to implement memory waitstates (hack) */
 /* tms9995_ICount: used to implement memory waitstates (hack) */
 /* NPW 23-Feb-2004 - externs no longer needed because we now use activecpu_adjust_icount() */
-
-
 
 /**
  * General purpose code:
@@ -398,20 +389,18 @@ void init_ti99_4(void)
 {
 	int i, j;
 
-
 	ti99_model = model_99_4;
 	has_evpc = FALSE;
 
 	/* set up memory pointers */
-	xRAM_ptr = (UINT16 *) (memory_region(REGION_CPU1) + offset_xram);
+	xRAM_ptr = (UINT16*)(memory_region(REGION_CPU1) + offset_xram);
 	console_GROMs.data_ptr = memory_region(region_grom);
 
 	/* Generate missing chunk of each console GROMs */
-	for (i=0; i<2; i++)
-		for (j=0; j<0x800; j++)
-		{
-			console_GROMs.data_ptr[0x2000*i+0x1800+j] = console_GROMs.data_ptr[0x2000*i+0x0800+j]
-															| console_GROMs.data_ptr[0x2000*i+0x1000+j];
+	for (i = 0; i < 2; i++)
+		for (j = 0; j < 0x800; j++) {
+			console_GROMs.data_ptr[0x2000 * i + 0x1800 + j] = console_GROMs.data_ptr[0x2000 * i + 0x0800 + j]
+				| console_GROMs.data_ptr[0x2000 * i + 0x1000 + j];
 		}
 }
 
@@ -421,7 +410,7 @@ void init_ti99_4a(void)
 	has_evpc = FALSE;
 
 	/* set up memory pointers */
-	xRAM_ptr = (UINT16 *) (memory_region(REGION_CPU1) + offset_xram);
+	xRAM_ptr = (UINT16*)(memory_region(REGION_CPU1) + offset_xram);
 	console_GROMs.data_ptr = memory_region(region_grom);
 }
 
@@ -431,9 +420,9 @@ void init_ti99_4ev(void)
 	has_evpc = TRUE;
 
 	/* set up memory pointers */
-	xRAM_ptr = (UINT16 *) (memory_region(REGION_CPU1) + offset_xram);
-	cartridge_pages[0] = (UINT16 *) (memory_region(REGION_CPU1)+offset_cart);
-	cartridge_pages[1] = (UINT16 *) (memory_region(REGION_CPU1)+offset_cart + 0x2000);
+	xRAM_ptr = (UINT16*)(memory_region(REGION_CPU1) + offset_xram);
+	cartridge_pages[0] = (UINT16*)(memory_region(REGION_CPU1) + offset_cart);
+	cartridge_pages[1] = (UINT16*)(memory_region(REGION_CPU1) + offset_cart + 0x2000);
 	console_GROMs.data_ptr = memory_region(region_grom);
 }
 
@@ -450,8 +439,8 @@ void init_ti99_8(void)
 	ROM3_ptr_8 = ROM2_ptr_8 + 0x2000;
 	sRAM_ptr_8 = memory_region(REGION_CPU1) + offset_sram_8;
 
-	cartridge_pages_8[0] = memory_region(REGION_CPU1)+offset_cart_8;
-	cartridge_pages_8[1] = memory_region(REGION_CPU1)+offset_cart_8 + 0x2000;
+	cartridge_pages_8[0] = memory_region(REGION_CPU1) + offset_cart_8;
+	cartridge_pages_8[1] = memory_region(REGION_CPU1) + offset_cart_8 + 0x2000;
 	console_GROMs.data_ptr = memory_region(region_grom);
 }
 
@@ -461,13 +450,13 @@ void init_ti99_4p(void)
 	has_evpc = TRUE;
 
 	/* set up memory pointers */
-	xRAM_ptr = (UINT16 *) (memory_region(REGION_CPU1) + offset_xram_4p);
+	xRAM_ptr = (UINT16*)(memory_region(REGION_CPU1) + offset_xram_4p);
 }
 
-DEVICE_INIT( ti99_cart )
+DEVICE_INIT(ti99_cart)
 {
 	int id = image_index_in_device(image);
-	cartridge_pages[id] = (UINT16 *) (memory_region(REGION_CPU1) + offset_cart + (id * 0x2000));
+	cartridge_pages[id] = (UINT16*)(memory_region(REGION_CPU1) + offset_cart + (id * 0x2000));
 	return INIT_PASS;
 }
 
@@ -479,7 +468,7 @@ DEVICE_INIT( ti99_cart )
  *
  * We don't need to support 99/4p, as it has no cartridge port.
  */
-DEVICE_LOAD( ti99_cart )
+DEVICE_LOAD(ti99_cart)
 {
 	/* Trick - we identify file types according to their extension */
 	/*
@@ -488,10 +477,10 @@ DEVICE_LOAD( ti99_cart )
 	 * (I am dead serious).
 	 */
 	/* Original idea by Norberto Bensa */
-	const char *name = image_filename(image);
-	const char *ch, *ch2;
+	const char* name = image_filename(image);
+	const char* ch, * ch2;
 	int id = image_index_in_device(image);
-	slot_type_t type = (slot_type_t) id;
+	slot_type_t type = (slot_type_t)id;
 
 	/*
 	 * There is a circuitry in TI99/4(a) that resets the console when a
@@ -500,32 +489,22 @@ DEVICE_LOAD( ti99_cart )
 	 */
 
 	ch = strrchr(name, '.');
-	ch2 = (ch-1 >= name) ? ch-1 : "";
+	ch2 = (ch - 1 >= name) ? ch - 1 : "";
 
-	if (ch)
-	{
-		if ((! mame_stricmp(ch2, "g.bin")) || (! mame_stricmp(ch, ".grom")) || (! mame_stricmp(ch, ".g")))
-		{
+	if (ch) {
+		if ((!mame_stricmp(ch2, "g.bin")) || (!mame_stricmp(ch, ".grom")) || (!mame_stricmp(ch, ".g"))) {
 			/* grom */
 			type = SLOT_GROM;
-		}
-		else if ((! mame_stricmp(ch2, "c.bin")) || (! mame_stricmp(ch, ".crom")) || (! mame_stricmp(ch, ".c")))
-		{
+		} else if ((!mame_stricmp(ch2, "c.bin")) || (!mame_stricmp(ch, ".crom")) || (!mame_stricmp(ch, ".c"))) {
 			/* rom first page */
 			type = SLOT_CROM;
-		}
-		else if ((! mame_stricmp(ch2, "d.bin")) || (! mame_stricmp(ch, ".drom")) || (! mame_stricmp(ch, ".d")))
-		{
+		} else if ((!mame_stricmp(ch2, "d.bin")) || (!mame_stricmp(ch, ".drom")) || (!mame_stricmp(ch, ".d"))) {
 			/* rom second page */
 			type = SLOT_DROM;
-		}
-		else if ((! mame_stricmp(ch2, "m.bin")) || (! mame_stricmp(ch, ".mrom")) || (! mame_stricmp(ch, ".m")))
-		{
+		} else if ((!mame_stricmp(ch2, "m.bin")) || (!mame_stricmp(ch, ".mrom")) || (!mame_stricmp(ch, ".m"))) {
 			/* rom minimemory */
 			type = SLOT_MINIMEM;
-		}
-		else if ((! mame_stricmp(ch2, "b.bin")) || (! mame_stricmp(ch, ".brom")) || (! mame_stricmp(ch, ".b")))
-		{
+		} else if ((!mame_stricmp(ch2, "b.bin")) || (!mame_stricmp(ch, ".brom")) || (!mame_stricmp(ch, ".b"))) {
 			/* rom MBX */
 			type = SLOT_MBX;
 		}
@@ -533,42 +512,35 @@ DEVICE_LOAD( ti99_cart )
 
 	slot_type[id] = type;
 
-	switch (type)
-	{
-	case SLOT_EMPTY:
+	switch (type) {
+	case SLOT_EMPTY :
 		break;
 
-	case SLOT_GROM:
+	case SLOT_GROM :
 		mame_fread(file, memory_region(region_grom) + 0x6000, 0xA000);
 		break;
 
-	case SLOT_MINIMEM:
+	case SLOT_MINIMEM :
 		cartridge_minimemory = TRUE;
-	case SLOT_MBX:
+	case SLOT_MBX :
 		if (type == SLOT_MBX)
 			cartridge_mbx = TRUE;
-	case SLOT_CROM:
-		if (ti99_model == model_99_8)
-		{
+	case SLOT_CROM :
+		if (ti99_model == model_99_8) {
 			mame_fread(file, cartridge_pages_8[0], 0x2000);
 			current_page_ptr_8 = cartridge_pages_8[0];
-		}
-		else
-		{
+		} else {
 			mame_fread_msbfirst(file, cartridge_pages[0], 0x2000);
 			current_page_ptr = cartridge_pages[0];
 		}
 		break;
 
-	case SLOT_DROM:
+	case SLOT_DROM :
 		cartridge_paged = TRUE;
-		if (ti99_model == model_99_8)
-		{
+		if (ti99_model == model_99_8) {
 			mame_fread(file, cartridge_pages_8[1], 0x2000);
 			current_page_ptr_8 = cartridge_pages_8[0];
-		}
-		else
-		{
+		} else {
 			mame_fread_msbfirst(file, cartridge_pages[1], 0x2000);
 			current_page_ptr = cartridge_pages[0];
 		}
@@ -578,7 +550,7 @@ DEVICE_LOAD( ti99_cart )
 	return INIT_PASS;
 }
 
-DEVICE_UNLOAD( ti99_cart )
+DEVICE_UNLOAD(ti99_cart)
 {
 	int id = image_index_in_device(image);
 
@@ -588,41 +560,34 @@ DEVICE_UNLOAD( ti99_cart )
 	 * emulator (which is the default in MESS).
 	 */
 
-	switch (slot_type[id])
-	{
-	case SLOT_EMPTY:
+	switch (slot_type[id]) {
+	case SLOT_EMPTY :
 		break;
 
-	case SLOT_GROM:
+	case SLOT_GROM :
 		memset(memory_region(region_grom) + 0x6000, 0, 0xA000);
 		break;
 
-	case SLOT_MINIMEM:
+	case SLOT_MINIMEM :
 		cartridge_minimemory = FALSE;
-		/* we should insert some code to save the minimem contents... */
-	case SLOT_MBX:
+	/* we should insert some code to save the minimem contents... */
+	case SLOT_MBX :
 		if (slot_type[id] == SLOT_MBX)
 			cartridge_mbx = FALSE;
-			/* maybe we should insert some code to save the memory contents... */
-	case SLOT_CROM:
-		if (ti99_model == model_99_8)
-		{
+	/* maybe we should insert some code to save the memory contents... */
+	case SLOT_CROM :
+		if (ti99_model == model_99_8) {
 			memset(cartridge_pages_8[0], 0, 0x2000);
-		}
-		else
-		{
+		} else {
 			memset(cartridge_pages[0], 0, 0x2000);
 		}
 		break;
 
-	case SLOT_DROM:
+	case SLOT_DROM :
 		cartridge_paged = FALSE;
-		if (ti99_model == model_99_8)
-		{
+		if (ti99_model == model_99_8) {
 			current_page_ptr_8 = cartridge_pages_8[0];
-		}
-		else
-		{
+		} else {
 			current_page_ptr = cartridge_pages[0];
 		}
 		break;
@@ -631,13 +596,13 @@ DEVICE_UNLOAD( ti99_cart )
 	slot_type[id] = SLOT_EMPTY;
 }
 
-DEVICE_LOAD( ti99_hd )
+DEVICE_LOAD(ti99_hd)
 {
 	int id = image_index_in_device(image);
 	return smc92x4_hd_load(image, id);
 }
 
-DEVICE_UNLOAD( ti99_hd )
+DEVICE_UNLOAD(ti99_hd)
 {
 	int id = image_index_in_device(image);
 	smc92x4_hd_unload(image, id);
@@ -646,30 +611,24 @@ DEVICE_UNLOAD( ti99_hd )
 /**
  * ti99_init_machine(); called before ti99_load_rom...
  */
-MACHINE_RESET( ti99 )
+MACHINE_RESET(ti99)
 {
 	console_GROMs.addr = 0;
 
-	if (ti99_model == model_99_8)
-	{
+	if (ti99_model == model_99_8) {
 		/* ... */
-		ti99_8_CRUS = 1;		/* ??? maybe there is a pull-up */
-	}
-	else if (ti99_model == model_99_4p)
-	{
+		ti99_8_CRUS = 1; /* ??? maybe there is a pull-up */
+	} else if (ti99_model == model_99_4p) {
 		/* set up system ROM and scratch pad pointers */
-		memory_set_bankptr(1, memory_region(REGION_CPU1) + offset_rom0_4p);	/* system ROM */
-		memory_set_bankptr(2, memory_region(REGION_CPU1) + offset_sram_4p);	/* scratch pad */
-		memory_set_bankptr(11, memory_region(REGION_CPU1) + offset_dram_4p);	/* extra RAM for debugger */
-	}
-	else
-	{
+		memory_set_bankptr(1, memory_region(REGION_CPU1) + offset_rom0_4p);  /* system ROM */
+		memory_set_bankptr(2, memory_region(REGION_CPU1) + offset_sram_4p);  /* scratch pad */
+		memory_set_bankptr(11, memory_region(REGION_CPU1) + offset_dram_4p); /* extra RAM for debugger */
+	} else {
 		/* set up scratch pad pointer */
 		memory_set_bankptr(1, memory_region(REGION_CPU1) + offset_sram);
 	}
 
-	if (ti99_model != model_99_4p)
-	{	/* reset cartridge mapper */
+	if (ti99_model != model_99_4p) { /* reset cartridge mapper */
 		if (ti99_model == model_99_8)
 			current_page_ptr_8 = cartridge_pages_8[0];
 		else
@@ -678,11 +637,11 @@ MACHINE_RESET( ti99 )
 
 	/* init tms9901 */
 	if (ti99_model == model_99_8)
-		tms9901_init(0, & tms9901reset_param_ti99_8);
+		tms9901_init(0, &tms9901reset_param_ti99_8);
 	else
-		tms9901_init(0, & tms9901reset_param_ti99_4x);
+		tms9901_init(0, &tms9901reset_param_ti99_4x);
 
-	if (! has_evpc)
+	if (!has_evpc)
 		TMS9928A_reset();
 	if (has_evpc)
 		v9938_reset();
@@ -700,9 +659,9 @@ MACHINE_RESET( ti99 )
 
 	/* read config */
 	if (ti99_model == model_99_8)
-		xRAM_kind = xRAM_kind_99_8;			/* hack */
+		xRAM_kind = xRAM_kind_99_8; /* hack */
 	else if (ti99_model == model_99_4p)
-		xRAM_kind = xRAM_kind_99_4p_1Mb;	/* hack */
+		xRAM_kind = xRAM_kind_99_4p_1Mb; /* hack */
 	else
 		xRAM_kind = (readinputport(input_port_config) >> config_xRAM_bit) & config_xRAM_mask;
 	if (ti99_model == model_99_8)
@@ -725,81 +684,73 @@ MACHINE_RESET( ti99 )
 	if (ti99_model == model_99_4p)
 		ti99_4p_internal_dsr_init();
 
-	if (has_speech)
-	{
+	if (has_speech) {
 		spchroms_interface speech_intf = { region_speech_rom };
 
-		spchroms_config(& speech_intf);
+		spchroms_config(&speech_intf);
 
-		if (ti99_model != model_99_8)
-		{
+		if (ti99_model != model_99_8) {
 			memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x9000, 0x93ff, 0, 0, ti99_rspeech_r);
 			memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x9400, 0x97ff, 0, 0, ti99_wspeech_w);
 
 			sndti_set_info_int(SOUND_TMS5220, 0, SNDINFO_INT_TMS5220_VARIANT, variant_tms0285);
 		}
-	}
-	else
-	{
-		if (ti99_model != model_99_8)
-		{
+	} else {
+		if (ti99_model != model_99_8) {
 			memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x9000, 0x93ff, 0, 0, ti99_nop_8_r);
 			memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x9400, 0x97ff, 0, 0, ti99_nop_8_w);
 		}
 	}
 
-	switch (xRAM_kind)
-	{
-	case xRAM_kind_none:
-	default:
+	switch (xRAM_kind) {
+	case xRAM_kind_none :
+	default :
 		/* reset mem handler to none */
 		memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x2000, 0x3fff, 0, 0, ti99_nop_8_r);
 		memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x2000, 0x3fff, 0, 0, ti99_nop_8_w);
 		memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0xa000, 0xffff, 0, 0, ti99_nop_8_r);
 		memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0xa000, 0xffff, 0, 0, ti99_nop_8_w);
 		break;
-	case xRAM_kind_TI:
+	case xRAM_kind_TI :
 		ti99_TIxram_init();
 		break;
-	case xRAM_kind_super_AMS:
+	case xRAM_kind_super_AMS :
 		ti99_sAMSxram_init();
 		break;
-	case xRAM_kind_99_4p_1Mb:
+	case xRAM_kind_99_4p_1Mb :
 		ti99_4p_mapper_init();
 		break;
-	case xRAM_kind_foundation_128k:
-	case xRAM_kind_foundation_512k:
-	case xRAM_kind_myarc_128k:
-	case xRAM_kind_myarc_512k:
+	case xRAM_kind_foundation_128k :
+	case xRAM_kind_foundation_512k :
+	case xRAM_kind_myarc_128k :
+	case xRAM_kind_myarc_512k :
 		ti99_myarcxram_init();
 		break;
-	case xRAM_kind_99_8:
+	case xRAM_kind_99_8 :
 		/* nothing needs to be done */
 		break;
 	}
 
-	switch (fdc_kind)
-	{
-	case fdc_kind_TI:
+	switch (fdc_kind) {
+	case fdc_kind_TI :
 		ti99_fdc_init();
 		break;
 #if HAS_99CCFDC
-	case fdc_kind_CC:
+	case fdc_kind_CC :
 		ti99_ccfdc_init();
 		break;
 #endif
-	case fdc_kind_BwG:
+	case fdc_kind_BwG :
 		ti99_bwg_init();
 		break;
-	case fdc_kind_hfdc:
+	case fdc_kind_hfdc :
 		ti99_hfdc_init();
 		break;
-	case fdc_kind_none:
+	case fdc_kind_none :
 		break;
 	}
 
-	if (has_ide)
-	{
+	if (has_ide) {
 		ti99_ide_init(ti99_model == model_99_8);
 		ti99_ide_load_memcard();
 	}
@@ -807,12 +758,10 @@ MACHINE_RESET( ti99 )
 	if (has_rs232)
 		ti99_rs232_init();
 
-	if (has_hsgpl)
-	{
+	if (has_hsgpl) {
 		ti99_hsgpl_init();
 		ti99_hsgpl_load_memcard();
-	}
-	else
+	} else
 		hsgpl_crdena = 0;
 
 	if (has_usb_sm)
@@ -842,13 +791,12 @@ void machine_stop_ti99(void)
 	tms9901_cleanup(0);
 }
 
-
 /**
  * Video initialization.
  */
 int video_start_ti99_4ev(void)
 {
-	return v9938_init(MODEL_V9938, 0x20000, tms9901_set_int2);	/* v38 with 128 kb of video RAM */
+	return v9938_init(MODEL_V9938, 0x20000, tms9901_set_int2); /* v38 with 128 kb of video RAM */
 }
 
 /**
@@ -869,8 +817,7 @@ void ti99_4ev_hblank_interrupt(void)
 {
 	static int line_count;
 	v9938_interrupt();
-	if (++line_count == 262)
-	{
+	if (++line_count == 262) {
 		line_count = 0;
 		has_mecmouse = (readinputport(input_port_config) >> config_mecmouse_bit) & config_mecmouse_mask;
 		if (has_mecmouse)
@@ -899,14 +846,14 @@ void set_hsgpl_crdena(int data)
  * Same as MRA16_NOP, but with an additionnal delay caused by the 16->8 bit
  * bus multiplexer.
  */
-READ16_HANDLER ( ti99_nop_8_r )
+READ16_HANDLER(ti99_nop_8_r)
 {
 	activecpu_adjust_icount(-4);
 
-	return (0);
+	return 0;
 }
 
-WRITE16_HANDLER ( ti99_nop_8_w )
+WRITE16_HANDLER(ti99_nop_8_w)
 {
 	activecpu_adjust_icount(-4);
 }
@@ -924,7 +871,7 @@ WRITE16_HANDLER ( ti99_nop_8_w )
  *
  * HSGPL maps here, too, in order to emulate cartridge ROM/RAM.
  */
-READ16_HANDLER ( ti99_cart_r )
+READ16_HANDLER(ti99_cart_r)
 {
 	activecpu_adjust_icount(-4);
 
@@ -938,7 +885,7 @@ READ16_HANDLER ( ti99_cart_r )
 	return current_page_ptr[offset];
 }
 
-WRITE16_HANDLER ( ti99_cart_w )
+WRITE16_HANDLER(ti99_cart_w)
 {
 	activecpu_adjust_icount(-4);
 
@@ -947,17 +894,15 @@ WRITE16_HANDLER ( ti99_cart_w )
 		ti99_hsgpl_rom6_w(offset, data, mem_mask);
 	else if (cartridge_minimemory && offset >= 0x800)
 		/* handle minimem RAM */
-		COMBINE_DATA(current_page_ptr+offset);
-	else if (cartridge_mbx)
-	{	/* handle MBX cart */
-		/* RAM in 0x6c00-0x6ffd (presumably non-paged) */
-		/* mapper at 0x6ffe */
+		COMBINE_DATA(current_page_ptr + offset);
+	else if (cartridge_mbx) { /* handle MBX cart */
+		                  /* RAM in 0x6c00-0x6ffd (presumably non-paged) */
+		                  /* mapper at 0x6ffe */
 		if ((offset >= 0x0600) && (offset <= 0x07fe))
-			COMBINE_DATA(cartridge_pages[0]+offset);
+			COMBINE_DATA(cartridge_pages[0] + offset);
 		else if ((offset == 0x07ff) && ACCESSING_MSB16)
 			current_page_ptr = cartridge_pages[cartridge_paged ? ((data >> 8) & 1) : 0];
-	}
-	else if (cartridge_paged)
+	} else if (cartridge_paged)
 		/* handle pager */
 		current_page_ptr = cartridge_pages[offset & 1];
 }
@@ -965,7 +910,7 @@ WRITE16_HANDLER ( ti99_cart_w )
 /**
  * 99/4p cartridge space: mapped either to internal ROM6 or to HSGPL.
  */
-READ16_HANDLER ( ti99_4p_cart_r )
+READ16_HANDLER(ti99_4p_cart_r)
 {
 	if (ti99_4p_internal_rom6_enable)
 		return ti99_4p_internal_ROM6[offset];
@@ -979,11 +924,10 @@ READ16_HANDLER ( ti99_4p_cart_r )
 	return 0;
 }
 
-WRITE16_HANDLER ( ti99_4p_cart_w )
+WRITE16_HANDLER(ti99_4p_cart_w)
 {
-	if (ti99_4p_internal_rom6_enable)
-	{
-		ti99_4p_internal_ROM6 = (UINT16 *) (memory_region(REGION_CPU1) + ((offset & 1) ? offset_rom6b_4p : offset_rom6_4p));
+	if (ti99_4p_internal_rom6_enable) {
+		ti99_4p_internal_ROM6 = (UINT16*)(memory_region(REGION_CPU1) + ((offset & 1) ? offset_rom6b_4p : offset_rom6_4p));
 		return;
 	}
 
@@ -1026,7 +970,7 @@ WRITE16_HANDLER ( ti99_4p_cart_w )
 /**
  * TMS9919 sound chip write
  */
-WRITE16_HANDLER ( ti99_wsnd_w )
+WRITE16_HANDLER(ti99_wsnd_w)
 {
 	activecpu_adjust_icount(-4);
 
@@ -1036,33 +980,27 @@ WRITE16_HANDLER ( ti99_wsnd_w )
 /**
  * TMS9918(A)/9928(A)/9929(A) VDP read
  */
-READ16_HANDLER ( ti99_rvdp_r )
+READ16_HANDLER(ti99_rvdp_r)
 {
 	activecpu_adjust_icount(-4);
 
-	if (offset & 1)
-	{	/* read VDP status */
-		return ((int) TMS9928A_register_r(0)) << 8;
-	}
-	else
-	{	/* read VDP RAM */
-		return ((int) TMS9928A_vram_r(0)) << 8;
+	if (offset & 1) { /* read VDP status */
+		return ((int)TMS9928A_register_r(0)) << 8;
+	} else { /* read VDP RAM */
+		return ((int)TMS9928A_vram_r(0)) << 8;
 	}
 }
 
 /**
  * TMS9918(A)/9928(A)/9929(A) vdp write
  */
-WRITE16_HANDLER ( ti99_wvdp_w )
+WRITE16_HANDLER(ti99_wvdp_w)
 {
 	activecpu_adjust_icount(-4);
 
-	if (offset & 1)
-	{	/* write VDP address */
+	if (offset & 1) { /* write VDP address */
 		TMS9928A_register_w(0, (data >> 8) & 0xff);
-	}
-	else
-	{	/* write VDP data */
+	} else { /* write VDP data */
 		TMS9928A_vram_w(0, (data >> 8) & 0xff);
 	}
 }
@@ -1070,42 +1008,38 @@ WRITE16_HANDLER ( ti99_wvdp_w )
 /**
  * V38 VDP read
  */
-READ16_HANDLER ( ti99_rv38_r )
+READ16_HANDLER(ti99_rv38_r)
 {
 	activecpu_adjust_icount(-4);
 
-	if (offset & 1)
-	{	/* read VDP status */
-		return ((int) v9938_status_r(0)) << 8;
-	}
-	else
-	{	/* read VDP RAM */
-		return ((int) v9938_vram_r(0)) << 8;
+	if (offset & 1) { /* read VDP status */
+		return ((int)v9938_status_r(0)) << 8;
+	} else { /* read VDP RAM */
+		return ((int)v9938_vram_r(0)) << 8;
 	}
 }
 
 /**
  * V38 vdp write
  */
-WRITE16_HANDLER ( ti99_wv38_w )
+WRITE16_HANDLER(ti99_wv38_w)
 {
 	activecpu_adjust_icount(-4);
 
-	switch (offset & 3)
-	{
-	case 0:
+	switch (offset & 3) {
+	case 0 :
 		/* write VDP data */
 		v9938_vram_w(0, (data >> 8) & 0xff);
 		break;
-	case 1:
+	case 1 :
 		/* write VDP address */
 		v9938_command_w(0, (data >> 8) & 0xff);
 		break;
-	case 2:
+	case 2 :
 		/* write VDP palette */
 		v9938_palette_w(0, (data >> 8) & 0xff);
 		break;
-	case 3:
+	case 3 :
 		/* write VDP register */
 		v9938_register_w(0, (data >> 8) & 0xff);
 		break;
@@ -1115,20 +1049,19 @@ WRITE16_HANDLER ( ti99_wv38_w )
 /**
  * TMS0285 speech chip read
  */
-static READ16_HANDLER ( ti99_rspeech_r )
+static READ16_HANDLER(ti99_rspeech_r)
 {
-	activecpu_adjust_icount(-(18+3));		/* this is just a minimum, it can be more */
+	activecpu_adjust_icount(-(18 + 3)); /* this is just a minimum, it can be more */
 
-	return ((int) tms5220_status_r(offset)) << 8;
+	return ((int)tms5220_status_r(offset)) << 8;
 }
-
 
 /**
  * TMS0285 speech chip write
  */
-static WRITE16_HANDLER ( ti99_wspeech_w )
+static WRITE16_HANDLER(ti99_wspeech_w)
 {
-	activecpu_adjust_icount(-(54+3));		/* this is just an approx. minimum, it can be much more */
+	activecpu_adjust_icount(-(54 + 3)); /* this is just an approx. minimum, it can be much more */
 
 #if 1
 	/*
@@ -1137,15 +1070,14 @@ static WRITE16_HANDLER ( ti99_wspeech_w )
 	 * case, we would need to store the value on the bus, which would be more
 	 * complex.
 	 */
-	if (! tms5220_ready_r())
-	{
+	if (!tms5220_ready_r()) {
 		double time_to_ready = tms5220_time_to_ready();
 		int cycles_to_ready = ceil(TIME_TO_CYCLES(0, time_to_ready));
 
-		logerror("time to ready: %f -> %d\n", time_to_ready, (int) cycles_to_ready);
+		logerror("time to ready: %f -> %d\n", time_to_ready, (int)cycles_to_ready);
 
 		activecpu_adjust_icount(-cycles_to_ready);
-		timer_set(TIME_NOW, 0, /*speech_kludge_callback*/NULL);
+		timer_set(TIME_NOW, 0, /*speech_kludge_callback*/ NULL);
 	}
 #endif
 
@@ -1155,33 +1087,26 @@ static WRITE16_HANDLER ( ti99_wspeech_w )
 /**
  * GPL read
  */
-READ16_HANDLER ( ti99_rgpl_r )
+READ16_HANDLER(ti99_rgpl_r)
 {
 	int reply;
 
+	activecpu_adjust_icount(-4 /*20+3*/); /* from 4 to 23? */
 
-	activecpu_adjust_icount(-4 /*20+3*/);		/* from 4 to 23? */
+	if (offset & 1) {                        /* read GPL address */
+		                                 /* the console GROMs are always affected */
+		console_GROMs.waddr_LSB = FALSE; /* right??? */
 
-	if (offset & 1)
-	{	/* read GPL address */
-		/* the console GROMs are always affected */
-		console_GROMs.waddr_LSB = FALSE;	/* right??? */
-
-		if (console_GROMs.raddr_LSB)
-		{
+		if (console_GROMs.raddr_LSB) {
 			reply = (console_GROMs.addr << 8) & 0xff00;
 			console_GROMs.raddr_LSB = FALSE;
-		}
-		else
-		{
+		} else {
 			reply = console_GROMs.addr & 0xff00;
 			console_GROMs.raddr_LSB = TRUE;
 		}
-	}
-	else
-	{	/* read GPL data */
-		/* the console GROMs are always affected */
-		reply = ((int) console_GROMs.buf) << 8;	/* retreive buffer */
+	} else { /* read GPL data */
+		 /* the console GROMs are always affected */
+		reply = ((int)console_GROMs.buf) << 8; /* retreive buffer */
 
 		/* read ahead */
 		console_GROMs.buf = console_GROMs.data_ptr[console_GROMs.addr];
@@ -1199,17 +1124,15 @@ READ16_HANDLER ( ti99_rgpl_r )
 /**
  * GPL write
  */
-WRITE16_HANDLER ( ti99_wgpl_w )
+WRITE16_HANDLER(ti99_wgpl_w)
 {
-	activecpu_adjust_icount(-4/*20+3*/);		/* from 4 to 23? */
+	activecpu_adjust_icount(-4 /*20+3*/); /* from 4 to 23? */
 
-	if (offset & 1)
-	{	/* write GPL address */
-		/* the console GROMs are always affected */
+	if (offset & 1) { /* write GPL address */
+		          /* the console GROMs are always affected */
 		console_GROMs.raddr_LSB = FALSE;
 
-		if (console_GROMs.waddr_LSB)
-		{
+		if (console_GROMs.waddr_LSB) {
 			console_GROMs.addr = (console_GROMs.addr & 0xFF00) | ((data >> 8) & 0xFF);
 
 			/* read ahead */
@@ -1217,23 +1140,19 @@ WRITE16_HANDLER ( ti99_wgpl_w )
 			console_GROMs.addr = ((console_GROMs.addr + 1) & 0x1FFF) | (console_GROMs.addr & 0xE000);
 
 			console_GROMs.waddr_LSB = FALSE;
-		}
-		else
-		{
+		} else {
 			console_GROMs.addr = (data & 0xFF00) | (console_GROMs.addr & 0xFF);
 
 			console_GROMs.waddr_LSB = TRUE;
 		}
 
-	}
-	else
-	{	/* write GPL data */
-		/* the console GROMs are always affected */
-		/*
-		 * BTW, console GROMs are never GRAMs, therefore there is no need to
-		 * actually write anything
-		 */
-		/* read ahead */
+	} else { /* write GPL data */
+		 /* the console GROMs are always affected */
+		 /*
+		  * BTW, console GROMs are never GRAMs, therefore there is no need to
+		  * actually write anything
+		  */
+		 /* read ahead */
 		console_GROMs.buf = console_GROMs.data_ptr[console_GROMs.addr];
 		console_GROMs.addr = ((console_GROMs.addr + 1) & 0x1FFF) | (console_GROMs.addr & 0xE000);
 		console_GROMs.raddr_LSB = console_GROMs.waddr_LSB = FALSE;
@@ -1247,9 +1166,9 @@ WRITE16_HANDLER ( ti99_wgpl_w )
 /**
  * GPL read
  */
-READ16_HANDLER ( ti99_4p_rgpl_r )
+READ16_HANDLER(ti99_4p_rgpl_r)
 {
-	activecpu_adjust_icount(-4);		/* HSGPL is located on 8-bit bus? */
+	activecpu_adjust_icount(-4); /* HSGPL is located on 8-bit bus? */
 
 	return /*hsgpl_crdena ?*/ ti99_hsgpl_gpl_r(offset, mem_mask) /*: 0*/;
 }
@@ -1257,51 +1176,44 @@ READ16_HANDLER ( ti99_4p_rgpl_r )
 /**
  * GPL write
  */
-WRITE16_HANDLER ( ti99_4p_wgpl_w )
+WRITE16_HANDLER(ti99_4p_wgpl_w)
 {
-	activecpu_adjust_icount(-4);		/* HSGPL is located on 8-bit bus? */
+	activecpu_adjust_icount(-4); /* HSGPL is located on 8-bit bus? */
 
 	/* if (hsgpl_crdena) */
-		ti99_hsgpl_gpl_w(offset, data, mem_mask);
+	ti99_hsgpl_gpl_w(offset, data, mem_mask);
 }
 
-
-
- READ8_HANDLER ( ti99_8_r )
+READ8_HANDLER(ti99_8_r)
 {
 	int page = offset >> 12;
 	UINT32 mapper_reg;
 	int reply = 0;
 
-	if (ti99_8_CRUS)
-	{
+	if (ti99_8_CRUS) {
 		/* memory mapped ports enabled */
 		if ((offset >= 0x0000) && (offset < 0x2000))
 			/* ROM? */
 			return ROM0_ptr_8[offset & 0x1fff];
-		else if ((offset >= 0x8000) && (offset < 0xa000))
-		{
+		else if ((offset >= 0x8000) && (offset < 0xa000)) {
 			/* ti99 scratch pad and memory-mapped registers */
 			/* 0x8000-0x9fff */
-			switch ((offset - 0x8000) >> 10)
-			{
-			case 0:
+			switch ((offset - 0x8000) >> 10) {
+			case 0 :
 				/* RAM */
 				reply = sRAM_ptr_8[offset & 0x1fff];
 				break;
 
-			case 1:
+			case 1 :
 				/* sound write + RAM */
 				if (offset >= 0x8410)
 					reply = sRAM_ptr_8[offset & 0x1fff];
 				break;
 
-			case 2:
+			case 2 :
 				/* VDP read + mapper status */
-				if (offset < 0x8810)
-				{
-					if (! (offset & 1))
-					{
+				if (offset < 0x8810) {
+					if (!(offset & 1)) {
 						if (offset & 2)
 							/* read VDP status */
 							reply = TMS9928A_register_r(0);
@@ -1309,32 +1221,29 @@ WRITE16_HANDLER ( ti99_4p_wgpl_w )
 							/* read VDP RAM */
 							reply = TMS9928A_vram_r(0);
 					}
-				}
-				else
-				{
+				} else {
 					reply = ti99_8_mapper_status;
 
 					ti99_8_mapper_status = 0;
 				}
 				break;
 
-			case 4:
+			case 4 :
 				/* speech read */
-				if (! (offset & 1))
-				{
-					activecpu_adjust_icount(-16*4);		/* this is just a minimum, it can be more */
+				if (!(offset & 1)) {
+					activecpu_adjust_icount(-16 * 4); /* this is just a minimum, it can be more */
 					reply = tms5220_status_r(0);
 				}
 				break;
 
-			case 6:
+			case 6 :
 				/* GPL read */
-				if (! (offset & 1))
+				if (!(offset & 1))
 					reply = ti99_rgpl_r(offset >> 1, 0) >> 8;
 				break;
 
-			default:
-				logerror("unmapped read offs=%d\n", (int) offset);
+			default :
+				logerror("unmapped read offs=%d\n", (int)offset);
 				break;
 			}
 			return reply;
@@ -1360,29 +1269,27 @@ WRITE16_HANDLER ( ti99_4p_wgpl_w )
 		/* Read RAM */
 		reply = xRAM_ptr_8[offset];
 
-	if (offset >= 0xff0000)
-	{
-		switch ((offset >> 13) & 7)
-		{
-		default:
-			/* should never happen */
-		case 0:
-			/* unassigned??? */
-		case 1:
+	if (offset >= 0xff0000) {
+		switch ((offset >> 13) & 7) {
+		default :
+		/* should never happen */
+		case 0 :
+		/* unassigned??? */
+		case 1 :
+		/* ??? */
+		case 4 :
+		/* internal DSR ROM??? (normally enabled with a write to CRU >2700) */
+		case 7 :
 			/* ??? */
-		case 4:
-			/* internal DSR ROM??? (normally enabled with a write to CRU >2700) */
-		case 7:
-			/* ??? */
-			logerror("unmapped read page=%d offs=%d\n", (int) page, (int) offset);
+			logerror("unmapped read page=%d offs=%d\n", (int)page, (int)offset);
 			break;
 
-		case 2:
+		case 2 :
 			/* DSR space */
 			reply = ti99_8_peb_r(offset & 0x1fff);
 			break;
 
-		case 3:
+		case 3 :
 			/* cartridge space */
 			offset &= 0x1fff;
 
@@ -1392,12 +1299,12 @@ WRITE16_HANDLER ( ti99_4p_wgpl_w )
 				reply = current_page_ptr_8[offset];
 			break;
 
-		case 5:
+		case 5 :
 			/* >2000 ROM (ROM1) */
 			reply = ROM1_ptr_8[offset & 0x1fff];
 			break;
 
-		case 6:
+		case 6 :
 			/* >6000 ROM */
 			reply = ROM3_ptr_8[offset & 0x1fff];
 			break;
@@ -1407,29 +1314,26 @@ WRITE16_HANDLER ( ti99_4p_wgpl_w )
 	return reply;
 }
 
-WRITE8_HANDLER ( ti99_8_w )
+WRITE8_HANDLER(ti99_8_w)
 {
 	int page = offset >> 12;
 	UINT32 mapper_reg;
 
-	if (ti99_8_CRUS)
-	{
+	if (ti99_8_CRUS) {
 		/* memory mapped ports enabled */
 		if ((offset >= 0x0000) && (offset < 0x2000))
 			/* ROM? */
 			return;
-		else if ((offset >= 0x8000) && (offset < 0xa000))
-		{
+		else if ((offset >= 0x8000) && (offset < 0xa000)) {
 			/* ti99 scratch pad and memory-mapped registers */
 			/* 0x8000-0x9fff */
-			switch ((offset - 0x8000) >> 10)
-			{
-			case 0:
+			switch ((offset - 0x8000) >> 10) {
+			case 0 :
 				/* RAM */
 				sRAM_ptr_8[offset & 0x1fff] = data;
 				break;
 
-			case 1:
+			case 1 :
 				/* sound write + RAM */
 				if (offset < 0x8410)
 					SN76496_0_w(offset, data);
@@ -1437,27 +1341,21 @@ WRITE8_HANDLER ( ti99_8_w )
 					sRAM_ptr_8[offset & 0x1fff] = data;
 				break;
 
-			case 2:
+			case 2 :
 				/* VDP read + mapper control */
-				if (offset >= 0x8810)
-				{
+				if (offset >= 0x8810) {
 					int file = (data >> 1) & 3;
 					int i;
 
-					if (data & 1)
-					{	/* load */
-						for (i=0; i<16; i++)
-						{
+					if (data & 1) { /* load */
+						for (i = 0; i < 16; i++) {
 							ti99_8_mapper_regs[i] = (sRAM_ptr_8[(file << 6) + (i << 2)] << 24)
-													| (sRAM_ptr_8[(file << 6) + (i << 2) + 1] << 16)
-													| (sRAM_ptr_8[(file << 6) + (i << 2) + 2] << 8)
-													| sRAM_ptr_8[(file << 6) + (i << 2) + 3];
+								| (sRAM_ptr_8[(file << 6) + (i << 2) + 1] << 16)
+								| (sRAM_ptr_8[(file << 6) + (i << 2) + 2] << 8)
+								| sRAM_ptr_8[(file << 6) + (i << 2) + 3];
 						}
-					}
-					else
-					{	/* save */
-						for (i=0; i<16; i++)
-						{
+					} else { /* save */
+						for (i = 0; i < 16; i++) {
 							sRAM_ptr_8[(file << 6) + (i << 2)] = ti99_8_mapper_regs[i] >> 24;
 							sRAM_ptr_8[(file << 6) + (i << 2) + 1] = ti99_8_mapper_regs[i] >> 16;
 							sRAM_ptr_8[(file << 6) + (i << 2) + 2] = ti99_8_mapper_regs[i] >> 8;
@@ -1467,10 +1365,9 @@ WRITE8_HANDLER ( ti99_8_w )
 				}
 				break;
 
-			case 3:
+			case 3 :
 				/* VDP write */
-				if (! (offset & 1))
-				{
+				if (!(offset & 1)) {
 					if (offset & 2)
 						/* read VDP status */
 						TMS9928A_register_w(0, data);
@@ -1480,11 +1377,10 @@ WRITE8_HANDLER ( ti99_8_w )
 				}
 				break;
 
-			case 5:
+			case 5 :
 				/* speech write */
-				if (! (offset & 1))
-				{
-					activecpu_adjust_icount(-48*4);		/* this is just an approx. minimum, it can be much more */
+				if (!(offset & 1)) {
+					activecpu_adjust_icount(-48 * 4); /* this is just an approx. minimum, it can be much more */
 
 					/*
 					 * the stupid design of the tms5220 core means that ready is cleared when
@@ -1492,30 +1388,29 @@ WRITE8_HANDLER ( ti99_8_w )
 					 * case, we would need to store the value on the bus, which would be more
 					 * complex.
 					 */
-					if (! tms5220_ready_r())
-					{
+					if (!tms5220_ready_r()) {
 						double time_to_ready = tms5220_time_to_ready();
 						double d = ceil(TIME_TO_CYCLES(0, time_to_ready));
-						int cycles_to_ready = ((int) (d + 3)) & ~3;
+						int cycles_to_ready = ((int)(d + 3)) & ~3;
 
-						logerror("time to ready: %f -> %d\n", time_to_ready, (int) cycles_to_ready);
+						logerror("time to ready: %f -> %d\n", time_to_ready, (int)cycles_to_ready);
 
 						activecpu_adjust_icount(-cycles_to_ready);
-						timer_set(TIME_NOW, 0, /*speech_kludge_callback*/NULL);
+						timer_set(TIME_NOW, 0, /*speech_kludge_callback*/ NULL);
 					}
 
 					tms5220_data_w(offset, data);
 				}
 				break;
 
-			case 7:
+			case 7 :
 				/* GPL write */
-				if (! (offset & 1))
+				if (!(offset & 1))
 					ti99_wgpl_w(offset >> 1, data << 8, 0);
 				break;
 
-			default:
-				logerror("unmapped write offs=%d data=%d\n", (int) offset, (int) data);
+			default :
+				logerror("unmapped write offs=%d data=%d\n", (int)offset, (int)data);
 				break;
 			}
 			return;
@@ -1531,62 +1426,55 @@ WRITE8_HANDLER ( ti99_8_w )
 	 *   ;
 	 */
 
-	if (offset < 0x010000)
-	{	/* Write RAM */
+	if (offset < 0x010000) { /* Write RAM */
 		xRAM_ptr_8[offset] = data;
-	}
-	else if (offset >= 0xff0000)
-	{
-		switch ((offset >> 13) & 7)
-		{
-		default:
-			/* should never happen */
-		case 0:
-			/* unassigned??? */
-		case 1:
-			/* ??? */
-		case 4:
-			/* internal DSR ROM??? (normally enabled with a write to CRU >2700) */
-		case 7:
+	} else if (offset >= 0xff0000) {
+		switch ((offset >> 13) & 7) {
+		default :
+		/* should never happen */
+		case 0 :
+		/* unassigned??? */
+		case 1 :
+		/* ??? */
+		case 4 :
+		/* internal DSR ROM??? (normally enabled with a write to CRU >2700) */
+		case 7 :
 			/* ??? */
 			break;
 
-		case 2:
+		case 2 :
 			/* DSR space */
 			ti99_8_peb_w(offset & 0x1fff, data);
 			break;
 
-		case 3:
+		case 3 :
 			/* cartridge space */
 			offset &= 0x1fff;
 			if (cartridge_minimemory && (offset >= 0x1000))
 				/* handle minimem RAM */
 				current_page_ptr_8[offset] = data;
-			else if (cartridge_mbx)
-			{	/* handle MBX cart */
-				/* RAM in 0x6c00-0x6ffd (presumably non-paged) */
-				/* mapper at 0x6ffe */
+			else if (cartridge_mbx) { /* handle MBX cart */
+				                  /* RAM in 0x6c00-0x6ffd (presumably non-paged) */
+				                  /* mapper at 0x6ffe */
 				if ((offset >= 0x0c00) && (offset <= 0x0ffd))
 					(cartridge_pages_8[0])[offset] = data;
 				else if (offset == 0x0ffe)
 					current_page_ptr_8 = cartridge_pages_8[cartridge_paged ? (data & 1) : 0];
-			}
-			else if (cartridge_paged)
+			} else if (cartridge_paged)
 				/* handle pager */
 				current_page_ptr_8 = cartridge_pages_8[(offset & 2) >> 1];
 			break;
 
-		case 5:
+		case 5 :
 			/* >2000 ROM (ROM1) */
 			break;
 
-		case 6:
+		case 6 :
 			/* >6000 ROM */
 			break;
 		}
-	}
-	else
-		logerror("unmapped write page=%d offs=%d\n", (int) page, (int) offset);
+	} else
+		logerror("unmapped write page=%d offs=%d\n", (int)page, (int)offset);
 }
 
 /*
@@ -1628,13 +1516,12 @@ static int ti99_handset_poll_bus(void)
  */
 static void ti99_handset_ack_callback(int dummy)
 {
-	handset_clock = ! handset_clock;
+	handset_clock = !handset_clock;
 	handset_buf >>= 4;
 	handset_buflen--;
 	tms9901_set_single_int(0, 12, 0);
 
-	if (handset_buflen == 1)
-	{
+	if (handset_buflen == 1) {
 		/*
 		 * Unless I am missing something, the third and last nybble of the
 		 * message is not acknowledged by the DSR in any way, and the first nybble
@@ -1657,8 +1544,7 @@ static void ti99_handset_ack_callback(int dummy)
  */
 static void ti99_handset_set_ack(int offset, int data)
 {
-	if (has_handset && handset_buflen && (data != handset_ack))
-	{
+	if (has_handset && handset_buflen && (data != handset_ack)) {
 		handset_ack = data;
 		if (data == handset_clock)
 			/* I don't know what the real delay is, but 30us apears to be enough */
@@ -1679,7 +1565,7 @@ static void ti99_handset_post_message(int message)
 {
 	/* post message and assert interrupt */
 	handset_clock = 1;
-	handset_buf = ~ message;
+	handset_buf = ~message;
 	handset_buflen = 3;
 	tms9901_set_single_int(0, 12, 1);
 }
@@ -1701,52 +1587,44 @@ static int ti99_handset_poll_keyboard(int num)
 	UINT8 current_key;
 	int i;
 
-
 	/* read current key state */
-	key_buf = ( readinputport(input_port_IR_keypads+num)
-					| (readinputport(input_port_IR_keypads+num+1) << 16) ) >> (4*num);
+	key_buf = (readinputport(input_port_IR_keypads + num)
+		| (readinputport(input_port_IR_keypads + num + 1) << 16)) >> (4 * num);
 
 	/*
 	 * If a key was previously pressed, this key was not shift, and this key is
 	 * still down, then don't change the current key press.
 	 */
 	if (previous_key[num] && (previous_key[num] != 0x24)
-			&& (key_buf & (1 << (previous_key[num] & 0x1f))))
-	{
+		&& (key_buf & (1 << (previous_key[num] & 0x1f)))) {
 		/* check the shift modifier state */
 		if (((previous_key[num] & 0x20) != 0) == ((key_buf & 0x0008) != 0))
 			/* the shift modifier state has not changed */
 			return FALSE;
-		else
-		{
+		else {
 			/*
 			 * the shift modifier state has changed: we need to update the
 			 * keyboard state
 			 */
-			if (key_buf & 0x0008)
-			{	/* shift has been pressed down */
+			if (key_buf & 0x0008) { /* shift has been pressed down */
 				previous_key[num] = current_key = previous_key[num] | 0x20;
-			}
-			else
-			{	/* shift has been pressed down */
+			} else { /* shift has been pressed down */
 				previous_key[num] = current_key = previous_key[num] & ~0x20;
 			}
 			/* post message */
-			ti99_handset_post_message((((unsigned) current_key) << 4) | (num << 1));
+			ti99_handset_post_message((((unsigned)current_key) << 4) | (num << 1));
 
 			return TRUE;
 		}
-				
+
 	}
 
-	current_key = 0;	/* default value if no key is down */
-	for (i=0; i<20; i++)
-	{
-		if (key_buf & (1 << i))
-		{
+	current_key = 0; /* default value if no key is down */
+	for (i = 0; i < 20; i++) {
+		if (key_buf & (1 << i)) {
 			current_key = i + 1;
 			if (key_buf & 0x0008)
-				current_key |= 0x20;	/* set shift flag */
+				current_key |= 0x20; /* set shift flag */
 
 			if (current_key != 0x24)
 				/*
@@ -1758,16 +1636,15 @@ static int ti99_handset_poll_keyboard(int num)
 		}
 	}
 
-	if (current_key != previous_key[num])
-	{
+	if (current_key != previous_key[num]) {
 		previous_key[num] = current_key;
 
 		/* post message */
-		ti99_handset_post_message((((unsigned) current_key) << 4) | (num << 1));
+		ti99_handset_post_message((((unsigned)current_key) << 4) | (num << 1));
 
 		return TRUE;
 	}
-		
+
 	return FALSE;
 }
 
@@ -1788,12 +1665,11 @@ static int ti99_handset_poll_joystick(int num)
 	int message;
 
 	/* read joystick position */
-	current_joy_x = readinputport(input_port_IR_joysticks+2*num);
-	current_joy_y = readinputport(input_port_IR_joysticks+2*num+1);
+	current_joy_x = readinputport(input_port_IR_joysticks + 2 * num);
+	current_joy_y = readinputport(input_port_IR_joysticks + 2 * num + 1);
 	/* compare with last saved position */
 	current_joy = current_joy_x | (current_joy_y << 4);
-	if (current_joy != previous_joy[num])
-	{
+	if (current_joy != previous_joy[num]) {
 		/* save position */
 		previous_joy[num] = current_joy;
 
@@ -1808,16 +1684,14 @@ static int ti99_handset_poll_joystick(int num)
 		 * note that we set the sign if the joystick position is 0 to work
 		 * around a bug in the ti99/4 ROMs
 		 */
-		if (current_joy_x <= 0)
-		{
+		if (current_joy_x <= 0) {
 			message |= 0x040;
-			current_joy_x = - current_joy_x;
+			current_joy_x = -current_joy_x;
 		}
 
-		if (current_joy_y <= 0)
-		{
+		if (current_joy_y <= 0) {
 			message |= 0x400;
-			current_joy_y = - current_joy_y;
+			current_joy_y = -current_joy_y;
 		}
 
 		/* convert absolute values to Gray code and insert in message */
@@ -1854,38 +1728,28 @@ static void ti99_handset_task(void)
 {
 	int i;
 
-	if (handset_buflen == 0)
-	{	/* poll every handset */
-		for (i=0; i<max_handsets; i++)
+	if (handset_buflen == 0) { /* poll every handset */
+		for (i = 0; i < max_handsets; i++)
 			if (ti99_handset_poll_joystick(i))
 				return;
-		for (i=0; i<max_handsets; i++)
+		for (i = 0; i < max_handsets; i++)
 			if (ti99_handset_poll_keyboard(i))
 				return;
-	}
-	else if (handset_buflen == 3)
-	{	/* update messages after they have been posted */
-		if (handset_buf & 1)
-		{	/* keyboard */
-			ti99_handset_poll_keyboard((~ (handset_buf >> 1)) & 0x3);
-		}
-		else
-		{	/* joystick */
-			ti99_handset_poll_joystick((~ (handset_buf >> 1)) & 0x3);
+	} else if (handset_buflen == 3) { /* update messages after they have been posted */
+		if (handset_buf & 1) { /* keyboard */
+			ti99_handset_poll_keyboard((~(handset_buf >> 1)) & 0x3);
+		} else { /* joystick */
+			ti99_handset_poll_joystick((~(handset_buf >> 1)) & 0x3);
 		}
 	}
 }
 
-
 static void mecmouse_select(int sel)
 {
-	if (mecmouse_sel != (sel != 0))
-	{
+	if (mecmouse_sel != (sel != 0)) {
 		mecmouse_sel = (sel != 0);
-		if (mecmouse_sel)
-		{
-			if (! mecmouse_read_y)
-			{
+		if (mecmouse_sel) {
+			if (!mecmouse_read_y) {
 				/* sample mouse data for both axes */
 				if (mecmouse_x < -4)
 					mecmouse_x_buf = -4;
@@ -1894,7 +1758,7 @@ static void mecmouse_select(int sel)
 				else
 					mecmouse_x_buf = mecmouse_x;
 				mecmouse_x -= mecmouse_x_buf;
-				mecmouse_x_buf = (mecmouse_x_buf-1) & 7;
+				mecmouse_x_buf = (mecmouse_x_buf - 1) & 7;
 
 				if (mecmouse_y < -4)
 					mecmouse_y_buf = -4;
@@ -1903,11 +1767,10 @@ static void mecmouse_select(int sel)
 				else
 					mecmouse_y_buf = mecmouse_y;
 				mecmouse_y -= mecmouse_y_buf;
-				mecmouse_y_buf = (mecmouse_y_buf-1) & 7;
+				mecmouse_y_buf = (mecmouse_y_buf - 1) & 7;
 			}
-		}
-		else
-			mecmouse_read_y = ! mecmouse_read_y;
+		} else
+			mecmouse_read_y = !mecmouse_read_y;
 	}
 }
 
@@ -1925,9 +1788,9 @@ static void mecmouse_poll(void)
 
 	/* check for wrap */
 	if (delta_x > 0x80)
-		delta_x = 0x100-delta_x;
-	if  (delta_x < -0x80)
-		delta_x = -0x100-delta_x;
+		delta_x = 0x100 - delta_x;
+	if (delta_x < -0x80)
+		delta_x = -0x100 - delta_x;
 
 	last_mx = new_mx;
 
@@ -1936,9 +1799,9 @@ static void mecmouse_poll(void)
 
 	/* check for wrap */
 	if (delta_y > 0x80)
-		delta_y = 0x100-delta_y;
-	if  (delta_y < -0x80)
-		delta_y = -0x100-delta_y;
+		delta_y = 0x100 - delta_y;
+	if (delta_y < -0x80)
+		delta_y = -0x100 - delta_y;
 
 	last_my = new_my;
 
@@ -1946,7 +1809,6 @@ static void mecmouse_poll(void)
 	mecmouse_x += delta_x;
 	mecmouse_y += delta_y;
 }
-
 
 /*
  *     TI99/4x-specific tms9901 I/O handlers
@@ -2016,16 +1878,13 @@ void tms9901_set_int2(int state)
  */
 static void tms9901_interrupt_callback(int intreq, int ic)
 {
-	if (intreq)
-	{
+	if (intreq) {
 		/*
 		 * On TI99, TMS9900 IC0-3 lines are not connected to TMS9901,
 		 * but hard-wired to force level 1 interrupts
 		 */
-		cpunum_set_input_line_and_vector(0, 0, ASSERT_LINE, 1);	/* interrupt it, baby */
-	}
-	else
-	{
+		cpunum_set_input_line_and_vector(0, 0, ASSERT_LINE, 1); /* interrupt it, baby */
+	} else {
 		cpunum_set_input_line(0, 0, CLEAR_LINE);
 	}
 }
@@ -2042,29 +1901,25 @@ static int ti99_R9901_0(int offset)
 {
 	int answer;
 
-
 	if ((ti99_model == model_99_4) && (KeyCol == 7))
 		answer = (ti99_handset_poll_bus() << 3) | 0x80;
-	else if (has_mecmouse && (KeyCol == ((ti99_model == model_99_4) ? 6 : 7)))
-	{
+	else if (has_mecmouse && (KeyCol == ((ti99_model == model_99_4) ? 6 : 7))) {
 		int buttons = readinputport(input_port_mouse_buttons) & 3;
 
 		answer = (mecmouse_read_y ? mecmouse_y_buf : mecmouse_x_buf) << 4;
 
-		if (! (buttons & 1))
+		if (!(buttons & 1))
 			/* action button */
 			answer |= 0x08;
-		if (! (buttons & 2))
+		if (!(buttons & 2))
 			/* home button */
 			answer |= 0x80;
-	}
-	else
+	} else
 		answer = ((readinputport(input_port_keyboard + (KeyCol >> 1)) >> ((KeyCol & 1) * 8)) << 3) & 0xF8;
 
-	if ((ti99_model == model_99_4a) || (ti99_model == model_99_4p))
-	{
-		if (! AlphaLockLine)
-			answer &= ~ (readinputport(input_port_caps_lock) << 3);
+	if ((ti99_model == model_99_4a) || (ti99_model == model_99_4p)) {
+		if (!AlphaLockLine)
+			answer &= ~(readinputport(input_port_caps_lock) << 3);
 	}
 
 	return answer;
@@ -2082,7 +1937,6 @@ static int ti99_R9901_0(int offset)
 static int ti99_R9901_1(int offset)
 {
 	int answer;
-
 
 	if (/*(ti99_model == model_99_4) &&*/ (KeyCol == 7))
 		answer = 0x07;
@@ -2117,7 +1971,7 @@ static int ti99_R9901_3(int offset)
 	if (has_handset && (handset_buflen == 3))
 		answer = 0;
 	else
-		answer = 4;	/* on systems without handset, the pin is pulled up to avoid spurious interrupts */
+		answer = 4; /* on systems without handset, the pin is pulled up to avoid spurious interrupts */
 
 	/* we don't take CS2 into account, as CS2 is a write-only unit */
 	if (cassette_input(image_from_devtype_and_index(IO_CASSETTE, 0)) > 0)
@@ -2126,16 +1980,15 @@ static int ti99_R9901_3(int offset)
 	return answer;
 }
 
-
 /**
  * WRITE key column select (P2-P4)
  */
 static void ti99_KeyC(int offset, int data)
 {
 	if (data)
-		KeyCol |= 1 << (offset-2);
+		KeyCol |= 1 << (offset - 2);
 	else
-		KeyCol &= ~ (1 << (offset-2));
+		KeyCol &= ~(1 << (offset - 2));
 
 	if (has_mecmouse)
 		mecmouse_select(KeyCol == ((ti99_model == model_99_4) ? 6 : 7));
@@ -2164,18 +2017,15 @@ static int ti99_8_R9901_0(int offset)
 {
 	int answer;
 
-
-	if (has_mecmouse && (KeyCol == 15))
-	{
+	if (has_mecmouse && (KeyCol == 15)) {
 		int buttons = readinputport(input_port_mouse_buttons) & 3;
 
 		answer = ((mecmouse_read_y ? mecmouse_y_buf : mecmouse_x_buf) << 7) & 0x80;
 
-		if (! (buttons & 1))
+		if (!(buttons & 1))
 			/* action button */
 			answer |= 0x40;
-	}
-	else
+	} else
 		answer = (readinputport(input_port_keyboard + KeyCol) << 6) & 0xC0;
 
 	return answer;
@@ -2194,18 +2044,15 @@ static int ti99_8_R9901_1(int offset)
 {
 	int answer;
 
-
-	if (has_mecmouse && (KeyCol == 15))
-	{
+	if (has_mecmouse && (KeyCol == 15)) {
 		int buttons = readinputport(input_port_mouse_buttons) & 3;
 
 		answer = ((mecmouse_read_y ? mecmouse_y_buf : mecmouse_x_buf) << 1) & 0x03;
 
-		if (! (buttons & 2))
+		if (!(buttons & 2))
 			/* home button */
 			answer |= 0x04;
-	}
-	else
+	} else
 		answer = (readinputport(input_port_keyboard + KeyCol) >> 2) & 0x07;
 
 	/* we don't take CS2 into account, as CS2 is a write-only unit */
@@ -2221,7 +2068,7 @@ static void ti99_8_KeyC(int offset, int data)
 	if (data)
 		KeyCol |= 1 << offset;
 	else
-		KeyCol &= ~ (1 << offset);
+		KeyCol &= ~(1 << offset);
 
 	if (has_mecmouse)
 		mecmouse_select(KeyCol == 15);
@@ -2242,7 +2089,7 @@ static void ti99_8_PTGEN(int offset, int data)
  */
 static void ti99_CS_motor(int offset, int data)
 {
-	mess_image *img = image_from_devtype_and_index(IO_CASSETTE, offset-6);
+	mess_image* img = image_from_devtype_and_index(IO_CASSETTE, offset - 6);
 	cassette_change_state(img, data ? CASSETTE_MOTOR_ENABLED : CASSETTE_MOTOR_DISABLED, CASSETTE_MASK_MOTOR);
 }
 
@@ -2266,11 +2113,9 @@ static void ti99_audio_gate(int offset, int data)
 static void ti99_CS_output(int offset, int data)
 {
 	cassette_output(image_from_devtype_and_index(IO_CASSETTE, 0), data ? +1 : -1);
-	if (ti99_model != model_99_8)	/* 99/8 only has one tape port!!! */
+	if (ti99_model != model_99_8) /* 99/8 only has one tape port!!! */
 		cassette_output(image_from_devtype_and_index(IO_CASSETTE, 1), data ? +1 : -1);
 }
-
-
 
 /*
  * TI 99/8 internal DSR support.
@@ -2280,8 +2125,7 @@ static void ti99_CS_output(int offset, int data)
 
 /* prototypes */
 static void ti99_8_internal_dsr_cru_w(int offset, int data);
-static  READ8_HANDLER(ti99_8_internal_dsr_r);
-
+static READ8_HANDLER(ti99_8_internal_dsr_r);
 
 static const ti99_peb_card_handlers_t ti99_8_internal_dsr_handlers =
 {
@@ -2292,8 +2136,7 @@ static const ti99_peb_card_handlers_t ti99_8_internal_dsr_handlers =
 };
 
 /* pointer to the internal DSR ROM data */
-static UINT8 *ti99_8_internal_DSR;
-
+static UINT8* ti99_8_internal_DSR;
 
 /**
  * Set up handlers, and set initial state
@@ -2302,7 +2145,7 @@ static void ti99_8_internal_dsr_init(void)
 {
 	ti99_8_internal_DSR = memory_region(REGION_CPU1) + offset_rom0_8 + 0x4000;
 
-	ti99_peb_set_card_handlers(0x2700, & ti99_8_internal_dsr_handlers);
+	ti99_peb_set_card_handlers(0x2700, &ti99_8_internal_dsr_handlers);
 }
 
 /**
@@ -2312,9 +2155,8 @@ static void ti99_8_internal_dsr_init(void)
  */
 static void ti99_8_internal_dsr_cru_w(int offset, int data)
 {
-	switch (offset)
-	{
-	case 1:
+	switch (offset) {
+	case 1 :
 		/* hard reset -- not emulated */
 		break;
 	}
@@ -2323,12 +2165,10 @@ static void ti99_8_internal_dsr_cru_w(int offset, int data)
 /**
  * Read internal DSR ROM
  */
-static  READ8_HANDLER(ti99_8_internal_dsr_r)
+static READ8_HANDLER(ti99_8_internal_dsr_r)
 {
 	return ti99_8_internal_DSR[offset];
 }
-
-
 
 /*
  * SNUG SGCPU (a.k.a. 99/4p) internal DSR support.
@@ -2340,7 +2180,6 @@ static  READ8_HANDLER(ti99_8_internal_dsr_r)
 static void ti99_4p_internal_dsr_cru_w(int offset, int data);
 static READ16_HANDLER(ti99_4p_internal_dsr_r);
 
-
 static const ti99_peb_16bit_card_handlers_t ti99_4p_internal_dsr_handlers =
 {
 	NULL,
@@ -2350,18 +2189,17 @@ static const ti99_peb_16bit_card_handlers_t ti99_4p_internal_dsr_handlers =
 };
 
 /* pointer to the internal DSR ROM data */
-static UINT16 *ti99_4p_internal_DSR;
-
+static UINT16* ti99_4p_internal_DSR;
 
 /**
  * Set up handlers, and set initial state
  */
 static void ti99_4p_internal_dsr_init(void)
 {
-	ti99_4p_internal_DSR = (UINT16 *) (memory_region(REGION_CPU1) + offset_rom4_4p);
-	ti99_4p_internal_ROM6 = (UINT16 *) (memory_region(REGION_CPU1) + offset_rom6_4p);
+	ti99_4p_internal_DSR = (UINT16*)(memory_region(REGION_CPU1) + offset_rom4_4p);
+	ti99_4p_internal_ROM6 = (UINT16*)(memory_region(REGION_CPU1) + offset_rom6_4p);
 
-	ti99_peb_set_16bit_card_handlers(0x0f00, & ti99_4p_internal_dsr_handlers);
+	ti99_peb_set_16bit_card_handlers(0x0f00, &ti99_4p_internal_dsr_handlers);
 
 	ti99_4p_internal_rom6_enable = 0;
 	ti99_4p_peb_set_senila(0);
@@ -2377,22 +2215,21 @@ static void ti99_4p_internal_dsr_init(void)
  */
 static void ti99_4p_internal_dsr_cru_w(int offset, int data)
 {
-	switch (offset)
-	{
-	case 1:
+	switch (offset) {
+	case 1 :
 		ti99_4p_internal_rom6_enable = data;
 		break;
-	case 2:
+	case 2 :
 		ti99_4p_peb_set_senila(data);
 		break;
-	case 3:
+	case 3 :
 		ti99_4p_peb_set_senilb(data);
 		break;
-	case 4:
+	case 4 :
 		/* 0: 16-bit (fast) memory timings */
 		/* 1: 8-bit memory timings */
 		break;
-	case 5:
+	case 5 :
 		/* if 0: "KBENA" mode (enable keyboard?) */
 		/* if 1: "KBINH" mode (inhibit keyboard?) */
 		break;
@@ -2407,8 +2244,6 @@ static READ16_HANDLER(ti99_4p_internal_dsr_r)
 	return ti99_4p_internal_DSR[offset];
 }
 
-
-
 /*
  * TI memory extension support.
  *
@@ -2416,10 +2251,10 @@ static READ16_HANDLER(ti99_4p_internal_dsr_r)
  * Since the RAM is on the 8-bit bus, there is an additionnal delay.
  */
 
-static READ16_HANDLER ( ti99_TIxramlow_r );
-static WRITE16_HANDLER ( ti99_TIxramlow_w );
-static READ16_HANDLER ( ti99_TIxramhigh_r );
-static WRITE16_HANDLER ( ti99_TIxramhigh_w );
+static READ16_HANDLER(ti99_TIxramlow_r);
+static WRITE16_HANDLER(ti99_TIxramlow_w);
+static READ16_HANDLER(ti99_TIxramhigh_r);
+static WRITE16_HANDLER(ti99_TIxramhigh_w);
 
 static void ti99_TIxram_init(void)
 {
@@ -2432,14 +2267,14 @@ static void ti99_TIxram_init(void)
 /**
  * Low 8 kb: 0x2000-0x3fff
  */
-static READ16_HANDLER ( ti99_TIxramlow_r )
+static READ16_HANDLER(ti99_TIxramlow_r)
 {
 	activecpu_adjust_icount(-4);
 
 	return xRAM_ptr[offset];
 }
 
-static WRITE16_HANDLER ( ti99_TIxramlow_w )
+static WRITE16_HANDLER(ti99_TIxramlow_w)
 {
 	activecpu_adjust_icount(-4);
 
@@ -2449,20 +2284,19 @@ static WRITE16_HANDLER ( ti99_TIxramlow_w )
 /**
  * High 24 kb: 0xa000-0xffff
  */
-static READ16_HANDLER ( ti99_TIxramhigh_r )
+static READ16_HANDLER(ti99_TIxramhigh_r)
 {
 	activecpu_adjust_icount(-4);
 
-	return xRAM_ptr[offset+0x1000];
+	return xRAM_ptr[offset + 0x1000];
 }
 
-static WRITE16_HANDLER ( ti99_TIxramhigh_w )
+static WRITE16_HANDLER(ti99_TIxramhigh_w)
 {
 	activecpu_adjust_icount(-4);
 
-	COMBINE_DATA(xRAM_ptr + offset+0x1000);
+	COMBINE_DATA(xRAM_ptr + offset + 0x1000);
 }
-
 
 /*
  * Super AMS memory extension support.
@@ -2473,14 +2307,13 @@ static WRITE16_HANDLER ( ti99_TIxramhigh_w )
 
 /* prototypes */
 static void sAMS_cru_w(int offset, int data);
-static  READ8_HANDLER(sAMS_mapper_r);
+static READ8_HANDLER(sAMS_mapper_r);
 static WRITE8_HANDLER(sAMS_mapper_w);
 
-static READ16_HANDLER ( ti99_sAMSxramlow_r );
-static WRITE16_HANDLER ( ti99_sAMSxramlow_w );
-static READ16_HANDLER ( ti99_sAMSxramhigh_r );
-static WRITE16_HANDLER ( ti99_sAMSxramhigh_w );
-
+static READ16_HANDLER(ti99_sAMSxramlow_r);
+static WRITE16_HANDLER(ti99_sAMSxramlow_w);
+static READ16_HANDLER(ti99_sAMSxramhigh_r);
+static WRITE16_HANDLER(ti99_sAMSxramhigh_w);
 
 static const ti99_peb_card_handlers_t sAMS_expansion_handlers =
 {
@@ -2490,10 +2323,8 @@ static const ti99_peb_card_handlers_t sAMS_expansion_handlers =
 	sAMS_mapper_w
 };
 
-
 static int sAMS_mapper_on;
 static int sAMSlookup[16];
-
 
 /**
  * Set up super AMS handlers, and set initial state
@@ -2502,17 +2333,16 @@ static void ti99_sAMSxram_init(void)
 {
 	int i;
 
-
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x2000, 0x3fff, 0, 0, ti99_sAMSxramlow_r);
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x2000, 0x3fff, 0, 0, ti99_sAMSxramlow_w);
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0xa000, 0xffff, 0, 0, ti99_sAMSxramhigh_r);
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0xa000, 0xffff, 0, 0, ti99_sAMSxramhigh_w);
 
-	ti99_peb_set_card_handlers(0x1e00, & sAMS_expansion_handlers);
+	ti99_peb_set_card_handlers(0x1e00, &sAMS_expansion_handlers);
 
 	sAMS_mapper_on = 0;
 
-	for (i=0; i<16; i++)
+	for (i = 0; i < 16; i++)
 		sAMSlookup[i] = i << 11;
 }
 
@@ -2530,9 +2360,9 @@ static void sAMS_cru_w(int offset, int data)
 /**
  * Read a mapper register
  */
-static  READ8_HANDLER(sAMS_mapper_r)
+static READ8_HANDLER(sAMS_mapper_r)
 {
-	return (sAMSlookup[(offset >> 1) & 0xf] >> 11);
+	return sAMSlookup[(offset >> 1) & 0xf] >> 11;
 }
 
 /**
@@ -2540,55 +2370,54 @@ static  READ8_HANDLER(sAMS_mapper_r)
  */
 static WRITE8_HANDLER(sAMS_mapper_w)
 {
-	sAMSlookup[(offset >> 1) & 0xf] = ((int) data) << 11;
+	sAMSlookup[(offset >> 1) & 0xf] = ((int)data) << 11;
 }
 
 /**
  * Low 8 kb: 0x2000-0x3fff
  */
-static READ16_HANDLER ( ti99_sAMSxramlow_r )
+static READ16_HANDLER(ti99_sAMSxramlow_r)
 {
 	activecpu_adjust_icount(-4);
 
 	if (sAMS_mapper_on)
-		return xRAM_ptr[(offset&0x7ff)+sAMSlookup[(0x1000+offset)>>11]];
+		return xRAM_ptr[(offset & 0x7ff) + sAMSlookup[(0x1000 + offset) >> 11]];
 	else
-		return xRAM_ptr[offset+0x1000];
+		return xRAM_ptr[offset + 0x1000];
 }
 
-static WRITE16_HANDLER ( ti99_sAMSxramlow_w )
+static WRITE16_HANDLER(ti99_sAMSxramlow_w)
 {
 	activecpu_adjust_icount(-4);
 
 	if (sAMS_mapper_on)
-		COMBINE_DATA(xRAM_ptr + (offset&0x7ff)+sAMSlookup[(0x1000+offset)>>11]);
+		COMBINE_DATA(xRAM_ptr + (offset & 0x7ff) + sAMSlookup[(0x1000 + offset) >> 11]);
 	else
-		COMBINE_DATA(xRAM_ptr + offset+0x1000);
+		COMBINE_DATA(xRAM_ptr + offset + 0x1000);
 }
 
 /**
  * High 24 kb: 0xa000-0xffff
  */
-static READ16_HANDLER ( ti99_sAMSxramhigh_r )
+static READ16_HANDLER(ti99_sAMSxramhigh_r)
 {
 	activecpu_adjust_icount(-4);
 
 	if (sAMS_mapper_on)
-		return xRAM_ptr[(offset&0x7ff)+sAMSlookup[(0x5000+offset)>>11]];
+		return xRAM_ptr[(offset & 0x7ff) + sAMSlookup[(0x5000 + offset) >> 11]];
 	else
-		return xRAM_ptr[offset+0x5000];
+		return xRAM_ptr[offset + 0x5000];
 }
 
-static WRITE16_HANDLER ( ti99_sAMSxramhigh_w )
+static WRITE16_HANDLER(ti99_sAMSxramhigh_w)
 {
 	activecpu_adjust_icount(-4);
 
 	if (sAMS_mapper_on)
-		COMBINE_DATA(xRAM_ptr + (offset&0x7ff)+sAMSlookup[(0x5000+offset)>>11]);
+		COMBINE_DATA(xRAM_ptr + (offset & 0x7ff) + sAMSlookup[(0x5000 + offset) >> 11]);
 	else
-		COMBINE_DATA(xRAM_ptr + offset+0x5000);
+		COMBINE_DATA(xRAM_ptr + offset + 0x5000);
 }
-
 
 /*
  * SNUG SGCPU (a.k.a. 99/4p) Super AMS clone support.
@@ -2602,7 +2431,6 @@ static void ti99_4p_mapper_cru_w(int offset, int data);
 static READ16_HANDLER(ti99_4p_mapper_r);
 static WRITE16_HANDLER(ti99_4p_mapper_w);
 
-
 static const ti99_peb_16bit_card_handlers_t ti99_4p_mapper_handlers =
 {
 	NULL,
@@ -2611,10 +2439,8 @@ static const ti99_peb_16bit_card_handlers_t ti99_4p_mapper_handlers =
 	ti99_4p_mapper_w
 };
 
-
 static int ti99_4p_mapper_on;
 static int ti99_4p_mapper_lookup[16];
-
 
 /**
  * Set up handlers, and set initial state
@@ -2625,29 +2451,27 @@ static void ti99_4p_mapper_init(void)
 
 	/* Not required at run-time */
 
-	ti99_peb_set_16bit_card_handlers(0x1e00, & ti99_4p_mapper_handlers);
+	ti99_peb_set_16bit_card_handlers(0x1e00, &ti99_4p_mapper_handlers);
 
 	ti99_4p_mapper_on = 0;
 
-	for (i=0; i<16; i++)
-	{
+	for (i = 0; i < 16; i++) {
 		ti99_4p_mapper_lookup[i] = i << 11;
 
 		/* update bank base */
-		switch (i)
-		{
-		case 2:
-		case 3:
-			memory_set_bankptr(3+(i-2), xRAM_ptr + (i<<11));
+		switch (i) {
+		case 2 :
+		case 3 :
+			memory_set_bankptr(3 + (i - 2), xRAM_ptr + (i << 11));
 			break;
 
-		case 10:
-		case 11:
-		case 12:
-		case 13:
-		case 14:
-		case 15:
-			memory_set_bankptr(5+(i-10), xRAM_ptr + (i<<11));
+		case 10 :
+		case 11 :
+		case 12 :
+		case 13 :
+		case 14 :
+		case 15 :
+			memory_set_bankptr(5 + (i - 10), xRAM_ptr + (i << 11));
 			break;
 		}
 	}
@@ -2662,29 +2486,25 @@ static void ti99_4p_mapper_cru_w(int offset, int data)
 {
 	int i;
 
-	if (offset == 1)
-	{
-		if (ti99_4p_mapper_on != data)
-		{
+	if (offset == 1) {
+		if (ti99_4p_mapper_on != data) {
 			ti99_4p_mapper_on = data;
 
-			for (i=0; i<16; i++)
-			{
+			for (i = 0; i < 16; i++) {
 				/* update bank base */
-				switch (i)
-				{
-				case 2:
-				case 3:
-					memory_set_bankptr(3+(i-2), xRAM_ptr + (ti99_4p_mapper_on ? (ti99_4p_mapper_lookup[i]) : (i<<11)));
+				switch (i) {
+				case 2 :
+				case 3 :
+					memory_set_bankptr(3 + (i - 2), xRAM_ptr + (ti99_4p_mapper_on ? (ti99_4p_mapper_lookup[i]) : (i << 11)));
 					break;
 
-				case 10:
-				case 11:
-				case 12:
-				case 13:
-				case 14:
-				case 15:
-					memory_set_bankptr(5+(i-10), xRAM_ptr + (ti99_4p_mapper_on ? (ti99_4p_mapper_lookup[i]) : (i<<11)));
+				case 10 :
+				case 11 :
+				case 12 :
+				case 13 :
+				case 14 :
+				case 15 :
+					memory_set_bankptr(5 + (i - 10), xRAM_ptr + (ti99_4p_mapper_on ? (ti99_4p_mapper_lookup[i]) : (i << 11)));
 					break;
 				}
 			}
@@ -2698,7 +2518,7 @@ static void ti99_4p_mapper_cru_w(int offset, int data)
  */
 static READ16_HANDLER(ti99_4p_mapper_r)
 {
-	return (ti99_4p_mapper_lookup[offset & 0xf] >> 3);
+	return ti99_4p_mapper_lookup[offset & 0xf] >> 3;
 }
 
 /**
@@ -2710,28 +2530,25 @@ static WRITE16_HANDLER(ti99_4p_mapper_w)
 
 	ti99_4p_mapper_lookup[page] = (data & 0xff00) << 3;
 
-	if (ti99_4p_mapper_on)
-	{
+	if (ti99_4p_mapper_on) {
 		/* update bank base */
-		switch (page)
-		{
-		case 2:
-		case 3:
-			memory_set_bankptr(3+(page-2), xRAM_ptr+ti99_4p_mapper_lookup[page]);
+		switch (page) {
+		case 2 :
+		case 3 :
+			memory_set_bankptr(3 + (page - 2), xRAM_ptr + ti99_4p_mapper_lookup[page]);
 			break;
 
-		case 10:
-		case 11:
-		case 12:
-		case 13:
-		case 14:
-		case 15:
-			memory_set_bankptr(5+(page-10), xRAM_ptr+ti99_4p_mapper_lookup[page]);
+		case 10 :
+		case 11 :
+		case 12 :
+		case 13 :
+		case 14 :
+		case 15 :
+			memory_set_bankptr(5 + (page - 10), xRAM_ptr + ti99_4p_mapper_lookup[page]);
 			break;
 		}
 	}
 }
-
 
 /*
  * myarc-ish memory extension support (foundation, and myarc clones).
@@ -2742,11 +2559,10 @@ static WRITE16_HANDLER(ti99_4p_mapper_w)
 static int myarc_cru_r(int offset);
 static void myarc_cru_w(int offset, int data);
 
-static READ16_HANDLER ( ti99_myarcxramlow_r );
-static WRITE16_HANDLER ( ti99_myarcxramlow_w );
-static READ16_HANDLER ( ti99_myarcxramhigh_r );
-static WRITE16_HANDLER ( ti99_myarcxramhigh_w );
-
+static READ16_HANDLER(ti99_myarcxramlow_r);
+static WRITE16_HANDLER(ti99_myarcxramlow_w);
+static READ16_HANDLER(ti99_myarcxramhigh_r);
+static WRITE16_HANDLER(ti99_myarcxramhigh_w);
 
 static const ti99_peb_card_handlers_t myarc_expansion_handlers =
 {
@@ -2756,10 +2572,8 @@ static const ti99_peb_card_handlers_t myarc_expansion_handlers =
 	NULL
 };
 
-
 static int myarc_cur_page_offset;
 static int myarc_page_offset_mask;
-
 
 /**
  * Set up myarc handlers, and set initial state
@@ -2771,33 +2585,31 @@ static void ti99_myarcxram_init(void)
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0xa000, 0xffff, 0, 0, ti99_myarcxramhigh_r);
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0xa000, 0xffff, 0, 0, ti99_myarcxramhigh_w);
 
-	switch (xRAM_kind)
-	{
-	case xRAM_kind_foundation_128k:	/* 128kb foundation */
-	case xRAM_kind_myarc_128k:		/* 128kb myarc clone */
+	switch (xRAM_kind) {
+	case xRAM_kind_foundation_128k : /* 128kb foundation */
+	case xRAM_kind_myarc_128k :      /* 128kb myarc clone */
 		myarc_page_offset_mask = 0x0c000;
 		break;
-	case xRAM_kind_foundation_512k:	/* 512kb foundation */
-	case xRAM_kind_myarc_512k:		/* 512kb myarc clone */
+	case xRAM_kind_foundation_512k : /* 512kb foundation */
+	case xRAM_kind_myarc_512k :      /* 512kb myarc clone */
 		myarc_page_offset_mask = 0x3c000;
 		break;
-	default:
-		break;	/* let's just keep GCC's big mouth shut */
+	default :
+		break; /* let's just keep GCC's big mouth shut */
 	}
 
-	switch (xRAM_kind)
-	{
-	case xRAM_kind_foundation_128k:	/* 128kb foundation */
-	case xRAM_kind_foundation_512k:	/* 512kb foundation */
-		ti99_peb_set_card_handlers(0x1e00, & myarc_expansion_handlers);
+	switch (xRAM_kind) {
+	case xRAM_kind_foundation_128k : /* 128kb foundation */
+	case xRAM_kind_foundation_512k : /* 512kb foundation */
+		ti99_peb_set_card_handlers(0x1e00, &myarc_expansion_handlers);
 		break;
-	case xRAM_kind_myarc_128k:		/* 128kb myarc clone */
-	case xRAM_kind_myarc_512k:		/* 512kb myarc clone */
-		ti99_peb_set_card_handlers(0x1000, & myarc_expansion_handlers);
-		ti99_peb_set_card_handlers(0x1900, & myarc_expansion_handlers);
+	case xRAM_kind_myarc_128k : /* 128kb myarc clone */
+	case xRAM_kind_myarc_512k : /* 512kb myarc clone */
+		ti99_peb_set_card_handlers(0x1000, &myarc_expansion_handlers);
+		ti99_peb_set_card_handlers(0x1900, &myarc_expansion_handlers);
 		break;
-	default:
-		break;	/* let's just keep GCC's big mouth shut */
+	default :
+		break; /* let's just keep GCC's big mouth shut */
 	}
 
 	myarc_cur_page_offset = 0;
@@ -2811,7 +2623,7 @@ static int myarc_cru_r(int offset)
 {
 	/*if (offset == 0)*/	/* right??? */
 	{
-		return (myarc_cur_page_offset >> 14);
+		return myarc_cur_page_offset >> 14;
 	}
 }
 
@@ -2821,10 +2633,9 @@ static int myarc_cru_r(int offset)
  */
 static void myarc_cru_w(int offset, int data)
 {
-	offset &= 0x7;	/* right??? */
-	if (offset >= 1)
-	{
-		int mask = 1 << (offset-1+14);
+	offset &= 0x7; /* right??? */
+	if (offset >= 1) {
+		int mask = 1 << (offset - 1 + 14);
 
 		if (data)
 			myarc_cur_page_offset |= mask;
@@ -2838,14 +2649,14 @@ static void myarc_cru_w(int offset, int data)
 /**
  * Low 8 kb: 0x2000-0x3fff
  */
-static READ16_HANDLER ( ti99_myarcxramlow_r )
+static READ16_HANDLER(ti99_myarcxramlow_r)
 {
 	activecpu_adjust_icount(-4);
 
 	return xRAM_ptr[myarc_cur_page_offset + offset];
 }
 
-static WRITE16_HANDLER ( ti99_myarcxramlow_w )
+static WRITE16_HANDLER(ti99_myarcxramlow_w)
 {
 	activecpu_adjust_icount(-4);
 
@@ -2855,31 +2666,30 @@ static WRITE16_HANDLER ( ti99_myarcxramlow_w )
 /**
  * High 24 kb: 0xa000-0xffff
  */
-static READ16_HANDLER ( ti99_myarcxramhigh_r )
+static READ16_HANDLER(ti99_myarcxramhigh_r)
 {
 	activecpu_adjust_icount(-4);
 
-	return xRAM_ptr[myarc_cur_page_offset + offset+0x1000];
+	return xRAM_ptr[myarc_cur_page_offset + offset + 0x1000];
 }
 
-static WRITE16_HANDLER ( ti99_myarcxramhigh_w )
+static WRITE16_HANDLER(ti99_myarcxramhigh_w)
 {
 	activecpu_adjust_icount(-4);
 
-	COMBINE_DATA(xRAM_ptr + myarc_cur_page_offset + offset+0x1000);
+	COMBINE_DATA(xRAM_ptr + myarc_cur_page_offset + offset + 0x1000);
 }
-
 
 /* SNUG's EVPC emulation */
 
 /* prototypes */
 static int evpc_cru_r(int offset);
 static void evpc_cru_w(int offset, int data);
-static  READ8_HANDLER(evpc_mem_r);
+static READ8_HANDLER(evpc_mem_r);
 static WRITE8_HANDLER(evpc_mem_w);
 
 /* pointer to the evpc DSR area */
-static UINT8 *ti99_evpc_DSR;
+static UINT8* ti99_evpc_DSR;
 
 /* pointer to the evpc novram area */
 
@@ -2895,7 +2705,6 @@ static const ti99_peb_card_handlers_t evpc_handlers =
 	evpc_mem_w
 };
 
-
 /**
  * Reset evpc card, set up handlers
  */
@@ -2906,7 +2715,7 @@ static void ti99_evpc_init(void)
 	RAMEN = 0;
 	evpc_dsr_page = 0;
 
-	ti99_peb_set_card_handlers(0x1400, & evpc_handlers);
+	ti99_peb_set_card_handlers(0x1400, &evpc_handlers);
 }
 
 /**
@@ -2914,7 +2723,7 @@ static void ti99_evpc_init(void)
  */
 static int evpc_cru_r(int offset)
 {
-	return 0;	/* dip-switch value */
+	return 0; /* dip-switch value */
 }
 
 /**
@@ -2922,50 +2731,47 @@ static int evpc_cru_r(int offset)
  */
 static void evpc_cru_w(int offset, int data)
 {
-	switch (offset)
-	{
-	case 0:
+	switch (offset) {
+	case 0 :
 		break;
 
-	case 1:
+	case 1 :
 		if (data)
 			evpc_dsr_page |= 1;
 		else
 			evpc_dsr_page &= ~1;
 		break;
 
-	case 2:
+	case 2 :
 		break;
 
-	case 3:
+	case 3 :
 		RAMEN = data;
 		break;
 
-	case 4:
+	case 4 :
 		if (data)
 			evpc_dsr_page |= 4;
 		else
 			evpc_dsr_page &= ~4;
 		break;
 
-	case 5:
+	case 5 :
 		if (data)
 			evpc_dsr_page |= 2;
 		else
 			evpc_dsr_page &= ~2;
 		break;
 
-	case 6:
+	case 6 :
 		break;
 
-	case 7:
+	case 7 :
 		break;
 	}
 }
 
-
-static struct
-{
+static struct {
 	UINT8 read_index, write_index, mask;
 	bool read;
 	int state;
@@ -2975,69 +2781,56 @@ static struct
 /**
  * Read a byte in evpc DSR space
  */
-static  READ8_HANDLER(evpc_mem_r)
+static READ8_HANDLER(evpc_mem_r)
 {
 	UINT8 reply = 0;
 
-
-	if (offset < 0x1f00)
-	{
-		reply = ti99_evpc_DSR[offset+evpc_dsr_page*0x2000];
-	}
-	else if (offset < 0x1ff0)
-	{
-		if (RAMEN)
-		{	/* NOVRAM */
+	if (offset < 0x1f00) {
+		reply = ti99_evpc_DSR[offset + evpc_dsr_page * 0x2000];
+	} else if (offset < 0x1ff0) {
+		if (RAMEN) { /* NOVRAM */
 			reply = 0;
+		} else {
+			reply = ti99_evpc_DSR[offset + evpc_dsr_page * 0x2000];
 		}
-		else
-		{
-			reply = ti99_evpc_DSR[offset+evpc_dsr_page*0x2000];
-		}
-	}
-	else
-	{	/* PALETTE */
-		logerror("palette read, offset=%d\n", offset-0x1ff0);
-		switch (offset - 0x1ff0)
-		{
-		case 0:
+	} else { /* PALETTE */
+		logerror("palette read, offset=%d\n", offset - 0x1ff0);
+		switch (offset - 0x1ff0) {
+		case 0 :
 			/* Palette Read Address Register */
 			logerror("EVPC palette address read\n");
 			reply = evpc_palette.write_index;
 			break;
 
-		case 2:
+		case 2 :
 			/* Palette Read Color Value */
 			logerror("EVPC palette color read\n");
-			if (evpc_palette.read)
-			{
-				switch (evpc_palette.state)
-				{
-				case 0:
+			if (evpc_palette.read) {
+				switch (evpc_palette.state) {
+				case 0 :
 					reply = evpc_palette.color[evpc_palette.read_index].red;
 					break;
-				case 1:
+				case 1 :
 					reply = evpc_palette.color[evpc_palette.read_index].green;
 					break;
-				case 2:
+				case 2 :
 					reply = evpc_palette.color[evpc_palette.read_index].blue;
 					break;
 				}
 				evpc_palette.state++;
-				if (evpc_palette.state == 3)
-				{
+				if (evpc_palette.state == 3) {
 					evpc_palette.state = 0;
 					evpc_palette.read_index++;
 				}
 			}
 			break;
 
-		case 4:
+		case 4 :
 			/* Palette Read Pixel Mask */
 			logerror("EVPC palette mask read\n");
 			reply = evpc_palette.mask;
 			break;
-		case 6:
+		case 6 :
 			/* Palette Read Address Register for Color Value */
 			logerror("EVPC palette status read\n");
 			if (evpc_palette.read)
@@ -3056,15 +2849,11 @@ static  READ8_HANDLER(evpc_mem_r)
  */
 static WRITE8_HANDLER(evpc_mem_w)
 {
-	if ((offset >= 0x1f00) && (offset < 0x1ff0) && RAMEN)
-	{	/* NOVRAM */
-	}
-	else if (offset >= 0x1ff0)
-	{	/* PALETTE */
-		logerror("palette write, offset=%d\n, data=%d", offset-0x1ff0, data);
-		switch (offset - 0x1ff0)
-		{
-		case 8:
+	if ((offset >= 0x1f00) && (offset < 0x1ff0) && RAMEN) { /* NOVRAM */
+	} else if (offset >= 0x1ff0) {                          /* PALETTE */
+		logerror("palette write, offset=%d\n, data=%d", offset - 0x1ff0, data);
+		switch (offset - 0x1ff0) {
+		case 8 :
 			/* Palette Write Address Register */
 			logerror("EVPC palette address write (for write access)\n");
 			evpc_palette.write_index = data;
@@ -3072,45 +2861,43 @@ static WRITE8_HANDLER(evpc_mem_w)
 			evpc_palette.read = 0;
 			break;
 
-		case 10:
+		case 10 :
 			/* Palette Write Color Value */
 			logerror("EVPC palette color write\n");
-			if (! evpc_palette.read)
-			{
-				switch (evpc_palette.state)
-				{
-				case 0:
+			if (!evpc_palette.read) {
+				switch (evpc_palette.state) {
+				case 0 :
 					evpc_palette.color[evpc_palette.write_index].red = data;
 					break;
-				case 1:
+				case 1 :
 					evpc_palette.color[evpc_palette.write_index].green = data;
 					break;
-				case 2:
+				case 2 :
 					evpc_palette.color[evpc_palette.write_index].blue = data;
 					break;
 				}
 				evpc_palette.state++;
-				if (evpc_palette.state == 3)
-				{
+				if (evpc_palette.state == 3) {
 					evpc_palette.state = 0;
 					evpc_palette.write_index++;
 				}
 			}
 			break;
 
-		case 12:
+		case 12 :
 			/* Palette Write Pixel Mask */
 			logerror("EVPC palette mask write\n");
 			evpc_palette.mask = data;
 			break;
 
-		case 14:
+		case 14 :
 			/* Palette Write Address Register for Color Value */
 			logerror("EVPC palette address write (for read access)\n");
-			evpc_palette.read_index=data;
-			evpc_palette.state=0;
-			evpc_palette.read=1;
+			evpc_palette.read_index = data;
+			evpc_palette.state = 0;
+			evpc_palette.read = 1;
 			break;
 		}
 	}
 }
+

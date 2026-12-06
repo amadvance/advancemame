@@ -11,9 +11,7 @@
 
 #include "driver.h"
 
-
-
-#define VERBOSE			(0)
+#define VERBOSE (0)
 
 #if VERBOSE
 #define VPRINTF(x) printf x
@@ -21,132 +19,122 @@
 #define VPRINTF(x)
 #endif
 
-
-
 typedef struct _sound_interface sound_interface;
-struct _sound_interface
-{
+struct _sound_interface {
 	/* table of core functions */
-	void		(*get_info)(void *token, UINT32 state, sndinfo *info);
-	void		(*set_info)(void *token, UINT32 state, sndinfo *info);
-	void * 		(*start)(int index, int clock, const void *config);
-	void		(*stop)(void *token);
-	void		(*reset)(void *token);
+	void (*get_info)(void* token, UINT32 state, sndinfo* info);
+	void (*set_info)(void* token, UINT32 state, sndinfo* info);
+	void*          (*start)(int index, int clock, const void* config);
+	void (*stop)(void* token);
+	void (*reset)(void* token);
 };
-
 
 typedef struct _sndintrf_data sndintrf_data;
-struct _sndintrf_data
-{
-	sound_interface	intf;	 		/* copy of the interface data */
-	int				sndtype; 		/* type index of this sound chip */
-	int				index; 			/* index of this sound chip */
-	int				clock; 			/* clock for this sound chip */
-	void *			token;			/* dynamically allocated token data */
+struct _sndintrf_data {
+	sound_interface intf; /* copy of the interface data */
+	int sndtype;          /* type index of this sound chip */
+	int index;            /* index of this sound chip */
+	int clock;            /* clock for this sound chip */
+	void* token;          /* dynamically allocated token data */
 };
 
-
-
-void dummy_sound_get_info(void *token, UINT32 state, sndinfo *info);
-void custom_get_info(void *token, UINT32 state, sndinfo *info);
-void samples_get_info(void *token, UINT32 state, sndinfo *info);
-void dac_get_info(void *token, UINT32 state, sndinfo *info);
-void dmadac_get_info(void *token, UINT32 state, sndinfo *info);
-void discrete_get_info(void *token, UINT32 state, sndinfo *info);
-void cdp1869_get_info(void *token, UINT32 state, sndinfo *info);
-void ay8910_get_info(void *token, UINT32 state, sndinfo *info);
-void ym2203_get_info(void *token, UINT32 state, sndinfo *info);
-void ym2151_get_info(void *token, UINT32 state, sndinfo *info);
-void ym2608_get_info(void *token, UINT32 state, sndinfo *info);
-void ym2610_get_info(void *token, UINT32 state, sndinfo *info);
-void ym2610b_get_info(void *token, UINT32 state, sndinfo *info);
-void ym2612_get_info(void *token, UINT32 state, sndinfo *info);
-void ym3438_get_info(void *token, UINT32 state, sndinfo *info);
-void ym2413_get_info(void *token, UINT32 state, sndinfo *info);
-void ym3812_get_info(void *token, UINT32 state, sndinfo *info);
-void ym3526_get_info(void *token, UINT32 state, sndinfo *info);
-void ymz280b_get_info(void *token, UINT32 state, sndinfo *info);
-void y8950_get_info(void *token, UINT32 state, sndinfo *info);
-void sn76477_get_info(void *token, UINT32 state, sndinfo *info);
-void sn76496_get_info(void *token, UINT32 state, sndinfo *info);
-void pokey_get_info(void *token, UINT32 state, sndinfo *info);
-void nesapu_get_info(void *token, UINT32 state, sndinfo *info);
-void astrocade_get_info(void *token, UINT32 state, sndinfo *info);
-void namco_get_info(void *token, UINT32 state, sndinfo *info);
-void namco_15xx_get_info(void *token, UINT32 state, sndinfo *info);
-void namco_cus30_get_info(void *token, UINT32 state, sndinfo *info);
-void namco_52xx_get_info(void *token, UINT32 state, sndinfo *info);
-void namco_54xx_get_info(void *token, UINT32 state, sndinfo *info);
-void namco_63701x_get_info(void *token, UINT32 state, sndinfo *info);
-void namcona_get_info(void *token, UINT32 state, sndinfo *info);
-void tms36xx_get_info(void *token, UINT32 state, sndinfo *info);
-void tms5110_get_info(void *token, UINT32 state, sndinfo *info);
-void tms5220_get_info(void *token, UINT32 state, sndinfo *info);
-void vlm5030_get_info(void *token, UINT32 state, sndinfo *info);
-void adpcm_get_info(void *token, UINT32 state, sndinfo *info);
-void okim6295_get_info(void *token, UINT32 state, sndinfo *info);
-void okim9810_get_info(void *token, UINT32 state, sndinfo *info);
-void msm5205_get_info(void *token, UINT32 state, sndinfo *info);
-void msm5232_get_info(void *token, UINT32 state, sndinfo *info);
-void upd7759_get_info(void *token, UINT32 state, sndinfo *info);
-void hc55516_get_info(void *token, UINT32 state, sndinfo *info);
-void k005289_get_info(void *token, UINT32 state, sndinfo *info);
-void k007232_get_info(void *token, UINT32 state, sndinfo *info);
-void k051649_get_info(void *token, UINT32 state, sndinfo *info);
-void k053260_get_info(void *token, UINT32 state, sndinfo *info);
-void k054539_get_info(void *token, UINT32 state, sndinfo *info);
-void segapcm_get_info(void *token, UINT32 state, sndinfo *info);
-void rf5c68_get_info(void *token, UINT32 state, sndinfo *info);
-void cem3394_get_info(void *token, UINT32 state, sndinfo *info);
-void c140_get_info(void *token, UINT32 state, sndinfo *info);
-void qsound_get_info(void *token, UINT32 state, sndinfo *info);
-void saa1099_get_info(void *token, UINT32 state, sndinfo *info);
-void iremga20_get_info(void *token, UINT32 state, sndinfo *info);
-void es5503_get_info(void *token, UINT32 state, sndinfo *info);
-void es5505_get_info(void *token, UINT32 state, sndinfo *info);
-void es5506_get_info(void *token, UINT32 state, sndinfo *info);
-void bsmt2000_get_info(void *token, UINT32 state, sndinfo *info);
-void ymf262_get_info(void *token, UINT32 state, sndinfo *info);
-void ymf278b_get_info(void *token, UINT32 state, sndinfo *info);
-void gaelco_cg1v_get_info(void *token, UINT32 state, sndinfo *info);
-void gaelco_gae1_get_info(void *token, UINT32 state, sndinfo *info);
-void x1_010_get_info(void *token, UINT32 state, sndinfo *info);
-void multipcm_get_info(void *token, UINT32 state, sndinfo *info);
-void c6280_get_info(void *token, UINT32 state, sndinfo *info);
-void tia_get_info(void *token, UINT32 state, sndinfo *info);
-void sp0250_get_info(void *token, UINT32 state, sndinfo *info);
-void scsp_get_info(void *token, UINT32 state, sndinfo *info);
-void psxspu_get_info(void *token, UINT32 state, sndinfo *info);
-void ymf271_get_info(void *token, UINT32 state, sndinfo *info);
-void cdda_get_info(void *token, UINT32 state, sndinfo *info);
-void ics2115_get_info(void *token, UINT32 state, sndinfo *info);
-void st0016_get_info(void *token, UINT32 state, sndinfo *info);
-void c352_get_info(void *token, UINT32 state, sndinfo *info);
-void vrender0_get_info(void *token, UINT32 state, sndinfo *info);
-void votrax_get_info(void *token, UINT32 state, sndinfo *info);
-void es8712_get_info(void *token, UINT32 state, sndinfo *info);
-void rf5c400_get_info(void *token, UINT32 state, sndinfo *info);
-void i5000_get_info(void *token, UINT32 state, sndinfo *info);
+void dummy_sound_get_info(void* token, UINT32 state, sndinfo* info);
+void custom_get_info(void* token, UINT32 state, sndinfo* info);
+void samples_get_info(void* token, UINT32 state, sndinfo* info);
+void dac_get_info(void* token, UINT32 state, sndinfo* info);
+void dmadac_get_info(void* token, UINT32 state, sndinfo* info);
+void discrete_get_info(void* token, UINT32 state, sndinfo* info);
+void cdp1869_get_info(void* token, UINT32 state, sndinfo* info);
+void ay8910_get_info(void* token, UINT32 state, sndinfo* info);
+void ym2203_get_info(void* token, UINT32 state, sndinfo* info);
+void ym2151_get_info(void* token, UINT32 state, sndinfo* info);
+void ym2608_get_info(void* token, UINT32 state, sndinfo* info);
+void ym2610_get_info(void* token, UINT32 state, sndinfo* info);
+void ym2610b_get_info(void* token, UINT32 state, sndinfo* info);
+void ym2612_get_info(void* token, UINT32 state, sndinfo* info);
+void ym3438_get_info(void* token, UINT32 state, sndinfo* info);
+void ym2413_get_info(void* token, UINT32 state, sndinfo* info);
+void ym3812_get_info(void* token, UINT32 state, sndinfo* info);
+void ym3526_get_info(void* token, UINT32 state, sndinfo* info);
+void ymz280b_get_info(void* token, UINT32 state, sndinfo* info);
+void y8950_get_info(void* token, UINT32 state, sndinfo* info);
+void sn76477_get_info(void* token, UINT32 state, sndinfo* info);
+void sn76496_get_info(void* token, UINT32 state, sndinfo* info);
+void pokey_get_info(void* token, UINT32 state, sndinfo* info);
+void nesapu_get_info(void* token, UINT32 state, sndinfo* info);
+void astrocade_get_info(void* token, UINT32 state, sndinfo* info);
+void namco_get_info(void* token, UINT32 state, sndinfo* info);
+void namco_15xx_get_info(void* token, UINT32 state, sndinfo* info);
+void namco_cus30_get_info(void* token, UINT32 state, sndinfo* info);
+void namco_52xx_get_info(void* token, UINT32 state, sndinfo* info);
+void namco_54xx_get_info(void* token, UINT32 state, sndinfo* info);
+void namco_63701x_get_info(void* token, UINT32 state, sndinfo* info);
+void namcona_get_info(void* token, UINT32 state, sndinfo* info);
+void tms36xx_get_info(void* token, UINT32 state, sndinfo* info);
+void tms5110_get_info(void* token, UINT32 state, sndinfo* info);
+void tms5220_get_info(void* token, UINT32 state, sndinfo* info);
+void vlm5030_get_info(void* token, UINT32 state, sndinfo* info);
+void adpcm_get_info(void* token, UINT32 state, sndinfo* info);
+void okim6295_get_info(void* token, UINT32 state, sndinfo* info);
+void okim9810_get_info(void* token, UINT32 state, sndinfo* info);
+void msm5205_get_info(void* token, UINT32 state, sndinfo* info);
+void msm5232_get_info(void* token, UINT32 state, sndinfo* info);
+void upd7759_get_info(void* token, UINT32 state, sndinfo* info);
+void hc55516_get_info(void* token, UINT32 state, sndinfo* info);
+void k005289_get_info(void* token, UINT32 state, sndinfo* info);
+void k007232_get_info(void* token, UINT32 state, sndinfo* info);
+void k051649_get_info(void* token, UINT32 state, sndinfo* info);
+void k053260_get_info(void* token, UINT32 state, sndinfo* info);
+void k054539_get_info(void* token, UINT32 state, sndinfo* info);
+void segapcm_get_info(void* token, UINT32 state, sndinfo* info);
+void rf5c68_get_info(void* token, UINT32 state, sndinfo* info);
+void cem3394_get_info(void* token, UINT32 state, sndinfo* info);
+void c140_get_info(void* token, UINT32 state, sndinfo* info);
+void qsound_get_info(void* token, UINT32 state, sndinfo* info);
+void saa1099_get_info(void* token, UINT32 state, sndinfo* info);
+void iremga20_get_info(void* token, UINT32 state, sndinfo* info);
+void es5503_get_info(void* token, UINT32 state, sndinfo* info);
+void es5505_get_info(void* token, UINT32 state, sndinfo* info);
+void es5506_get_info(void* token, UINT32 state, sndinfo* info);
+void bsmt2000_get_info(void* token, UINT32 state, sndinfo* info);
+void ymf262_get_info(void* token, UINT32 state, sndinfo* info);
+void ymf278b_get_info(void* token, UINT32 state, sndinfo* info);
+void gaelco_cg1v_get_info(void* token, UINT32 state, sndinfo* info);
+void gaelco_gae1_get_info(void* token, UINT32 state, sndinfo* info);
+void x1_010_get_info(void* token, UINT32 state, sndinfo* info);
+void multipcm_get_info(void* token, UINT32 state, sndinfo* info);
+void c6280_get_info(void* token, UINT32 state, sndinfo* info);
+void tia_get_info(void* token, UINT32 state, sndinfo* info);
+void sp0250_get_info(void* token, UINT32 state, sndinfo* info);
+void scsp_get_info(void* token, UINT32 state, sndinfo* info);
+void psxspu_get_info(void* token, UINT32 state, sndinfo* info);
+void ymf271_get_info(void* token, UINT32 state, sndinfo* info);
+void cdda_get_info(void* token, UINT32 state, sndinfo* info);
+void ics2115_get_info(void* token, UINT32 state, sndinfo* info);
+void st0016_get_info(void* token, UINT32 state, sndinfo* info);
+void c352_get_info(void* token, UINT32 state, sndinfo* info);
+void vrender0_get_info(void* token, UINT32 state, sndinfo* info);
+void votrax_get_info(void* token, UINT32 state, sndinfo* info);
+void es8712_get_info(void* token, UINT32 state, sndinfo* info);
+void rf5c400_get_info(void* token, UINT32 state, sndinfo* info);
+void i5000_get_info(void* token, UINT32 state, sndinfo* info);
 
 #ifdef MESS
-void beep_get_info(void *token, UINT32 state, sndinfo *info);
-void speaker_get_info(void *token, UINT32 state, sndinfo *info);
-void wave_get_info(void *token, UINT32 state, sndinfo *info);
-void sid6581_get_info(void *token, UINT32 state, sndinfo *info);
-void sid8580_get_info(void *token, UINT32 state, sndinfo *info);
+void beep_get_info(void* token, UINT32 state, sndinfo* info);
+void speaker_get_info(void* token, UINT32 state, sndinfo* info);
+void wave_get_info(void* token, UINT32 state, sndinfo* info);
+void sid6581_get_info(void* token, UINT32 state, sndinfo* info);
+void sid8580_get_info(void* token, UINT32 state, sndinfo* info);
 #endif
 
-void filter_volume_get_info(void *token, UINT32 state, sndinfo *info);
-void filter_rc_get_info(void *token, UINT32 state, sndinfo *info);
-
-
+void filter_volume_get_info(void* token, UINT32 state, sndinfo* info);
+void filter_rc_get_info(void* token, UINT32 state, sndinfo* info);
 
 static sound_interface sndintrf[SOUND_COUNT];
 
-static const struct
-{
-	int		sndtype;
-	void	(*get_info)(void *token, UINT32 state, sndinfo *info);
+static const struct {
+	int sndtype;
+	void (*get_info)(void* token, UINT32 state, sndinfo* info);
 } sndintrf_map[] =
 {
 	{ SOUND_DUMMY, dummy_sound_get_info },
@@ -407,8 +395,6 @@ static const struct
 	{ SOUND_FILTER_RC, filter_rc_get_info },
 };
 
-
-
 #define VERIFY_SNDNUM(name) \
 	assert_always(sndnum >= 0 && sndnum < totalsnd, #name "() called with invalid sound num!")
 
@@ -419,14 +405,10 @@ static const struct
 #define VERIFY_SNDTYPE(name) \
 	assert_always(sndtype >= 0 && sndtype < SOUND_COUNT, #name "() called with invalid sound type!")
 
-
-
 static sndintrf_data sound[MAX_SOUND];
-static sndintrf_data *current_sound_start;
+static sndintrf_data* current_sound_start;
 static UINT8 sound_matrix[SOUND_COUNT][MAX_SOUND];
 static int totalsnd;
-
-
 
 /**
  * Discover all linked sound systems and build a matrix for sound (type,index)
@@ -440,10 +422,9 @@ void sndintrf_init(void)
 	memset(sndintrf, 0, sizeof(sndintrf));
 
 	/* build the sndintrf array */
-	for (mapindex = 0; mapindex < sizeof(sndintrf_map) / sizeof(sndintrf_map[0]); mapindex++)
-	{
+	for (mapindex = 0; mapindex < sizeof(sndintrf_map) / sizeof(sndintrf_map[0]); mapindex++) {
 		int sndtype = sndintrf_map[mapindex].sndtype;
-		sound_interface *intf = &sndintrf[sndtype];
+		sound_interface* intf = &sndintrf[sndtype];
 		sndinfo info;
 
 		/* start with the get_info routine */
@@ -480,13 +461,12 @@ void sndintrf_init(void)
 	memset(sound_matrix, 0, sizeof(sound_matrix));
 }
 
-
 /**
  * Initialize data for a particular sndnum
  */
-int sndintrf_init_sound(int sndnum, int sndtype, int clock, const void *config)
+int sndintrf_init_sound(int sndnum, int sndtype, int clock, const void* config)
 {
-	sndintrf_data *info = &sound[sndnum];
+	sndintrf_data* info = &sound[sndnum];
 	int index;
 
 	/* fill in the type and interface */
@@ -497,8 +477,7 @@ int sndintrf_init_sound(int sndnum, int sndtype, int clock, const void *config)
 	/* find an empty slot in the matrix and add it */
 	totalsnd++;
 	for (index = 0; index < MAX_SOUND; index++)
-		if (sound_matrix[sndtype][index] == 0)
-		{
+		if (sound_matrix[sndtype][index] == 0) {
 			sound_matrix[sndtype][index] = totalsnd;
 			break;
 		}
@@ -517,7 +496,6 @@ int sndintrf_init_sound(int sndnum, int sndtype, int clock, const void *config)
 	return 0;
 }
 
-
 /**
  * Tear down data for a particular sndnum
  */
@@ -528,26 +506,22 @@ void sndintrf_exit_sound(int sndnum)
 		(*sound[sndnum].intf.stop)(sound[sndnum].token);
 }
 
-
-
 /**
  * Register a token from within the sound_start routine
  */
-void sndintrf_register_token(void *token)
+void sndintrf_register_token(void* token)
 {
 	if (current_sound_start)
 		current_sound_start->token = token;
 }
-
 
 /**
  * Return TRUE if a (type,index) pair describes an existing chip
  */
 int sndti_exists(int type, int index)
 {
-	return (sound_matrix[type][index] != 0);
+	return sound_matrix[type][index] != 0;
 }
-
 
 /**
  * Map a (type,index) pair to a sound number
@@ -557,18 +531,15 @@ int sndti_to_sndnum(int type, int index)
 	return sound_matrix[type][index] - 1;
 }
 
-
 /**
  * Map a sound number to a (type,index) pair
  */
-int sndnum_to_sndti(int sndnum, int *index)
+int sndnum_to_sndti(int sndnum, int* index)
 {
 	if (index != NULL)
 		*index = sound[sndnum].index;
 	return sound[sndnum].sndtype;
 }
-
-
 
 /**
  * Get info accessors
@@ -583,7 +554,7 @@ INT64 sndnum_get_info_int(int sndnum, UINT32 state)
 	return info.i;
 }
 
-void *sndnum_get_info_ptr(int sndnum, UINT32 state)
+void* sndnum_get_info_ptr(int sndnum, UINT32 state)
 {
 	sndinfo info;
 
@@ -593,7 +564,7 @@ void *sndnum_get_info_ptr(int sndnum, UINT32 state)
 	return info.p;
 }
 
-genf *sndnum_get_info_fct(int sndnum, UINT32 state)
+genf* sndnum_get_info_fct(int sndnum, UINT32 state)
 {
 	sndinfo info;
 
@@ -603,7 +574,7 @@ genf *sndnum_get_info_fct(int sndnum, UINT32 state)
 	return info.f;
 }
 
-const char *sndnum_get_info_string(int sndnum, UINT32 state)
+const char* sndnum_get_info_string(int sndnum, UINT32 state)
 {
 	sndinfo info;
 
@@ -612,7 +583,6 @@ const char *sndnum_get_info_string(int sndnum, UINT32 state)
 	(*sound[sndnum].intf.get_info)(sound[sndnum].token, state, &info);
 	return info.s;
 }
-
 
 /**
  * Set info accessors
@@ -625,7 +595,7 @@ void sndnum_set_info_int(int sndnum, UINT32 state, INT64 data)
 	(*sound[sndnum].intf.set_info)(sound[sndnum].token, state, &info);
 }
 
-void sndnum_set_info_ptr(int sndnum, UINT32 state, void *data)
+void sndnum_set_info_ptr(int sndnum, UINT32 state, void* data)
 {
 	sndinfo info;
 	VERIFY_SNDNUM(sndnum_set_info_ptr);
@@ -633,14 +603,13 @@ void sndnum_set_info_ptr(int sndnum, UINT32 state, void *data)
 	(*sound[sndnum].intf.set_info)(sound[sndnum].token, state, &info);
 }
 
-void sndnum_set_info_fct(int sndnum, UINT32 state, genf *data)
+void sndnum_set_info_fct(int sndnum, UINT32 state, genf* data)
 {
 	sndinfo info;
 	VERIFY_SNDNUM(sndnum_set_info_ptr);
 	info.f = data;
 	(*sound[sndnum].intf.set_info)(sound[sndnum].token, state, &info);
 }
-
 
 void sndnum_reset(int sndnum)
 {
@@ -655,13 +624,11 @@ int sndnum_clock(int sndnum)
 	return sound[sndnum].clock;
 }
 
-void *sndnum_token(int sndnum)
+void* sndnum_token(int sndnum)
 {
 	VERIFY_SNDNUM(sndnum_token);
 	return sound[sndnum].token;
 }
-
-
 
 /**
  * Get info accessors
@@ -678,7 +645,7 @@ INT64 sndti_get_info_int(int sndtype, int sndindex, UINT32 state)
 	return info.i;
 }
 
-void *sndti_get_info_ptr(int sndtype, int sndindex, UINT32 state)
+void* sndti_get_info_ptr(int sndtype, int sndindex, UINT32 state)
 {
 	sndinfo info;
 	int sndnum;
@@ -690,7 +657,7 @@ void *sndti_get_info_ptr(int sndtype, int sndindex, UINT32 state)
 	return info.p;
 }
 
-genf *sndti_get_info_fct(int sndtype, int sndindex, UINT32 state)
+genf* sndti_get_info_fct(int sndtype, int sndindex, UINT32 state)
 {
 	sndinfo info;
 	int sndnum;
@@ -702,7 +669,7 @@ genf *sndti_get_info_fct(int sndtype, int sndindex, UINT32 state)
 	return info.f;
 }
 
-const char *sndti_get_info_string(int sndtype, int sndindex, UINT32 state)
+const char* sndti_get_info_string(int sndtype, int sndindex, UINT32 state)
 {
 	sndinfo info;
 	int sndnum;
@@ -713,7 +680,6 @@ const char *sndti_get_info_string(int sndtype, int sndindex, UINT32 state)
 	(*sound[sndnum].intf.get_info)(sound[sndnum].token, state, &info);
 	return info.s;
 }
-
 
 /**
  * Set info accessors
@@ -729,7 +695,7 @@ void sndti_set_info_int(int sndtype, int sndindex, UINT32 state, INT64 data)
 	(*sound[sndnum].intf.set_info)(sound[sndnum].token, state, &info);
 }
 
-void sndti_set_info_ptr(int sndtype, int sndindex, UINT32 state, void *data)
+void sndti_set_info_ptr(int sndtype, int sndindex, UINT32 state, void* data)
 {
 	sndinfo info;
 	int sndnum;
@@ -740,7 +706,7 @@ void sndti_set_info_ptr(int sndtype, int sndindex, UINT32 state, void *data)
 	(*sound[sndnum].intf.set_info)(sound[sndnum].token, state, &info);
 }
 
-void sndti_set_info_fct(int sndtype, int sndindex, UINT32 state, genf *data)
+void sndti_set_info_fct(int sndtype, int sndindex, UINT32 state, genf* data)
 {
 	sndinfo info;
 	int sndnum;
@@ -750,7 +716,6 @@ void sndti_set_info_fct(int sndtype, int sndindex, UINT32 state, genf *data)
 	info.f = data;
 	(*sound[sndnum].intf.set_info)(sound[sndnum].token, state, &info);
 }
-
 
 void sndti_reset(int sndtype, int sndindex)
 {
@@ -770,15 +735,13 @@ int sndti_clock(int sndtype, int sndindex)
 	return sound[sndnum].clock;
 }
 
-void *sndti_token(int sndtype, int sndindex)
+void* sndti_token(int sndtype, int sndindex)
 {
 	int sndnum;
 	VERIFY_SNDTI(sndti_token);
 	sndnum = sound_matrix[sndtype][sndindex] - 1;
 	return sound[sndnum].token;
 }
-
-
 
 /**
  * Get info accessors
@@ -793,7 +756,7 @@ INT64 sndtype_get_info_int(int sndtype, UINT32 state)
 	return info.i;
 }
 
-void *sndtype_get_info_ptr(int sndtype, UINT32 state)
+void* sndtype_get_info_ptr(int sndtype, UINT32 state)
 {
 	sndinfo info;
 
@@ -803,7 +766,7 @@ void *sndtype_get_info_ptr(int sndtype, UINT32 state)
 	return info.p;
 }
 
-genf *sndtype_get_info_fct(int sndtype, UINT32 state)
+genf* sndtype_get_info_fct(int sndtype, UINT32 state)
 {
 	sndinfo info;
 
@@ -813,7 +776,7 @@ genf *sndtype_get_info_fct(int sndtype, UINT32 state)
 	return info.f;
 }
 
-const char *sndtype_get_info_string(int sndtype, UINT32 state)
+const char* sndtype_get_info_string(int sndtype, UINT32 state)
 {
 	sndinfo info;
 
@@ -823,41 +786,36 @@ const char *sndtype_get_info_string(int sndtype, UINT32 state)
 	return info.s;
 }
 
-
-
-static void *dummy_sound_start(int index, int clock, const void *config)
+static void* dummy_sound_start(int index, int clock, const void* config)
 {
 	logerror("Warning: starting a dummy sound core -- you are missing a hookup in sndintrf.c!\n");
 	return auto_malloc(1);
 }
 
-
-static void dummy_sound_set_info(void *token, UINT32 state, sndinfo *info)
+static void dummy_sound_set_info(void* token, UINT32 state, sndinfo* info)
 {
-	switch (state)
-	{
-		/* no parameters to set */
+	switch (state) {
+	/* no parameters to set */
 	}
 }
 
-
-void dummy_sound_get_info(void *token, UINT32 state, sndinfo *info)
+void dummy_sound_get_info(void* token, UINT32 state, sndinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case SNDINFO_PTR_SET_INFO:						info->set_info = dummy_sound_set_info;	break;
-		case SNDINFO_PTR_START:							info->start = dummy_sound_start;		break;
-		case SNDINFO_PTR_STOP:							/* Nothing */							break;
-		case SNDINFO_PTR_RESET:							/* Nothing */							break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case SNDINFO_PTR_SET_INFO :                                              info->set_info = dummy_sound_set_info; break;
+	case SNDINFO_PTR_START :                                                 info->start = dummy_sound_start; break;
+	case SNDINFO_PTR_STOP : /* Nothing */ break;
+	case SNDINFO_PTR_RESET : /* Nothing */ break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case SNDINFO_STR_NAME:							info->s = "Dummy";						break;
-		case SNDINFO_STR_CORE_FAMILY:					info->s = "Dummy";						break;
-		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;
-		case SNDINFO_STR_CORE_FILE:						info->s = __FILE__;						break;
-		case SNDINFO_STR_CORE_CREDITS:					info->s = "Copyright (c) 2004, The MAME Team"; break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case SNDINFO_STR_NAME :                                                  info->s = "Dummy"; break;
+	case SNDINFO_STR_CORE_FAMILY :                                   info->s = "Dummy"; break;
+	case SNDINFO_STR_CORE_VERSION :                                  info->s = "1.0"; break;
+	case SNDINFO_STR_CORE_FILE :                                             info->s = __FILE__; break;
+	case SNDINFO_STR_CORE_CREDITS :                                  info->s = "Copyright (c) 2004, The MAME Team"; break;
 	}
 }
+

@@ -35,9 +35,11 @@
 #ifndef __COMPLEX_H
 #define __COMPLEX_H
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /** \addtogroup Complex */
 /*@{*/
@@ -61,9 +63,11 @@ adv_complex adv_cimag(double x);
 
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

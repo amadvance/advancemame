@@ -131,8 +131,8 @@
 #define C2 32
 
 /* debug option */
-#define TRACE_PC 0
-#define SHOW_ENTRY_POINT 0
+#define TRACE_PC             0
+#define SHOW_ENTRY_POINT     0
 #define SHOW_MESSAGE_CONSOLE 0
 
 /* MAME is unnecessary */
@@ -153,45 +153,44 @@ static UINT8 ALPHA8201_reg_layout[] =
 	ALPHA8201_LP2,
 	ALPHA8201_A,
 	ALPHA8201_B,
-	ALPHA8201_R0,ALPHA8201_R1,ALPHA8201_R2,ALPHA8201_R3,
-	ALPHA8201_R4,ALPHA8201_R5,ALPHA8201_R6,ALPHA8201_R7,
+	ALPHA8201_R0, ALPHA8201_R1, ALPHA8201_R2, ALPHA8201_R3,
+	ALPHA8201_R4, ALPHA8201_R5, ALPHA8201_R6, ALPHA8201_R7,
 	0
 };
 
 /* Layout of the debugger windows x,y,w,h */
 static UINT8 ALPHA8201_win_layout[] = {
-	 0, 0,80, 2,	/* register window (top rows) */
-	 0, 3,24,19,	/* disassembler window (left colums) */
-	25, 3,55, 9,	/* memory #1 window (right, upper middle) */
-	25,13,55, 9,	/* memory #2 window (right, lower middle) */
-	 0,23,80, 1,	/* command line window (bottom rows) */
+	0, 0, 80, 2,   /* register window (top rows) */
+	0, 3, 24, 19,  /* disassembler window (left colums) */
+	25, 3, 55, 9,  /* memory #1 window (right, upper middle) */
+	25, 13, 55, 9, /* memory #2 window (right, lower middle) */
+	0, 23, 80, 1,  /* command line window (bottom rows) */
 };
 
-#define M_RDMEM(A)		ALPHA8201_RDMEM(A)
-#define M_WRMEM(A,V)	ALPHA8201_WRMEM(A,V)
-#define M_RDOP(A)		ALPHA8201_RDOP(A)
-#define M_RDOP_ARG(A)	ALPHA8201_RDOP_ARG(A)
+#define M_RDMEM(A)    ALPHA8201_RDMEM(A)
+#define M_WRMEM(A, V) ALPHA8201_WRMEM(A, V)
+#define M_RDOP(A)     ALPHA8201_RDOP(A)
+#define M_RDOP_ARG(A) ALPHA8201_RDOP_ARG(A)
 
-typedef struct
-{
-	UINT8 RAM[8*8];  /* internal GP register 8 * 8bank       */
+typedef struct {
+	UINT8 RAM[8 * 8]; /* internal GP register 8 * 8bank       */
 	unsigned PREVPC;
-	PAIR  retptr;   /* for 8301, return address stack of CALL */
-	PAIR  pc;       /* 2bit+8bit program counter              */
-	UINT8 regPtr;   /* RB register base                       */
-	UINT8 mb;       /* MB memory bank reg. latch after Branch */
-	UINT8 cf;       /* C flag                                 */
-	UINT8 zf;       /* Z flag                                 */
-	PAIR ix0;		/* 8bit memory read index reg. */
-	PAIR ix1;		/* 8bitmemory read index reg.  */
-	PAIR ix2;		/* 8bitmemory write index reg. */
-	UINT8 lp0;       /* 8bit loop reg.             */
-	UINT8 lp1;       /* 8bit loop reg.             */
-	UINT8 lp2;       /* 8bit loop reg.             */
-	UINT8 A;         /* 8bit accumerator           */
-	UINT8 B;         /* 8bit regiser               */
+	PAIR retptr;  /* for 8301, return address stack of CALL */
+	PAIR pc;      /* 2bit+8bit program counter              */
+	UINT8 regPtr; /* RB register base                       */
+	UINT8 mb;     /* MB memory bank reg. latch after Branch */
+	UINT8 cf;     /* C flag                                 */
+	UINT8 zf;     /* Z flag                                 */
+	PAIR ix0;     /* 8bit memory read index reg. */
+	PAIR ix1;     /* 8bitmemory read index reg.  */
+	PAIR ix2;     /* 8bitmemory write index reg. */
+	UINT8 lp0;    /* 8bit loop reg.             */
+	UINT8 lp1;    /* 8bit loop reg.             */
+	UINT8 lp2;    /* 8bit loop reg.             */
+	UINT8 A;      /* 8bit accumerator           */
+	UINT8 B;      /* 8bit regiser               */
 #if HANDLE_HALT_LINE
-	UINT8 halt;     /* halt input line                        */
+	UINT8 halt; /* halt input line                        */
 #endif
 } ALPHA8201_Regs;
 
@@ -199,43 +198,43 @@ typedef struct
 typedef struct {
 	unsigned cycles;
 	void (*function) (void);
-}	s_opcode;
+}       s_opcode;
 
 static ALPHA8201_Regs R;
-int	   ALPHA8201_ICount;
-static int    inst_cycles;
+int ALPHA8201_ICount;
+static int inst_cycles;
 
-#define regRAM	R.RAM
-#define regPTR	R.regPtr
+#define regRAM R.RAM
+#define regPTR R.regPtr
 
-#define PC	R.pc.w.l
-#define PCL	 R.pc.b.l
-#define RD_REG(x)	regRAM[regPTR+(x)]
-#define WR_REG(x,d)	regRAM[regPTR+(x)]=(d)
-#define R0 RD_REG(0)
-#define R1 RD_REG(1)
-#define R2 RD_REG(2)
-#define R3 RD_REG(3)
-#define R4 RD_REG(4)
-#define R5 RD_REG(5)
-#define R6 RD_REG(6)
-#define R7 RD_REG(7)
-#define ZF	R.zf
-#define CF	R.cf
-#define IX0	R.ix0.b.l
-#define IX1	R.ix1.b.l
-#define IX2	R.ix2.b.l
-#define BIX0	R.ix0.w.l
-#define BIX1	R.ix1.w.l
-#define BIX2	R.ix2.w.l
-#define LP0	R.lp0
-#define LP1	R.lp1
-#define LP2	R.lp2
+#define PC  R.pc.w.l
+#define PCL R.pc.b.l
+#define RD_REG(x)    regRAM[regPTR + (x)]
+#define WR_REG(x, d) regRAM[regPTR + (x)] = (d)
+#define R0   RD_REG(0)
+#define R1   RD_REG(1)
+#define R2   RD_REG(2)
+#define R3   RD_REG(3)
+#define R4   RD_REG(4)
+#define R5   RD_REG(5)
+#define R6   RD_REG(6)
+#define R7   RD_REG(7)
+#define ZF   R.zf
+#define CF   R.cf
+#define IX0  R.ix0.b.l
+#define IX1  R.ix1.b.l
+#define IX2  R.ix2.b.l
+#define BIX0 R.ix0.w.l
+#define BIX1 R.ix1.w.l
+#define BIX2 R.ix2.w.l
+#define LP0  R.lp0
+#define LP1  R.lp1
+#define LP2  R.lp2
 
-INLINE unsigned M_RDMEM_OPCODE (void)
+INLINE unsigned M_RDMEM_OPCODE(void)
 {
 	unsigned retval;
-	retval=M_RDOP_ARG(PC);
+	retval = M_RDOP_ARG(PC);
 	PCL++;
 	return retval;
 }
@@ -244,41 +243,41 @@ INLINE void M_ADD(UINT8 dat)
 {
 	UINT16 temp = R.A + dat;
 	R.A = temp & 0xff;
-	ZF = (R.A==0);
-	CF = temp>>8;
+	ZF = (R.A == 0);
+	CF = temp >> 8;
 }
 
 INLINE void M_ADDB(UINT8 dat)
 {
 	UINT16 temp = R.B + dat;
 	R.B = temp & 0xff;
-	ZF = (R.B==0);
-	CF = temp>>8;
+	ZF = (R.B == 0);
+	CF = temp >> 8;
 }
 
 INLINE void M_SUB(UINT8 dat)
 {
-	CF = (R.A>=dat);
+	CF = (R.A >= dat);
 	R.A -= dat;
-	ZF = (R.A==0);
+	ZF = (R.A == 0);
 }
 
 INLINE void M_AND(UINT8 dat)
 {
 	R.A &= dat;
-	ZF = (R.A==0);
+	ZF = (R.A == 0);
 }
 
 INLINE void M_OR(UINT8 dat)
 {
 	R.A |= dat;
-	ZF = (R.A==0);
+	ZF = (R.A == 0);
 }
 
 INLINE void M_XOR(UINT8 dat)
 {
 	R.A ^= dat;
-	ZF = (R.A==0);
+	ZF = (R.A == 0);
 
 }
 
@@ -286,15 +285,15 @@ INLINE void M_JMP(UINT8 dat)
 {
 	PCL = dat;
 
-	R.pc.b.h  = R.ix0.b.h = R.ix1.b.h = R.ix2.b.h = R.mb & 3;
+	R.pc.b.h = R.ix0.b.h = R.ix1.b.h = R.ix2.b.h = R.mb & 3;
 	change_pc(PC);
 }
 
 INLINE void M_UNDEFINED(void)
 {
-	logerror("ALPHA8201:  PC = %03x,  Unimplemented opcode = %02x\n", PC-1, M_RDMEM(PC-1));
+	logerror("ALPHA8201:  PC = %03x,  Unimplemented opcode = %02x\n", PC - 1, M_RDMEM(PC - 1));
 #if SHOW_MESSAGE_CONSOLE
-	printf("ALPHA8201:  PC = %03x,  Unimplemented opcode = %02x\n", PC-1, M_RDMEM(PC-1));
+	printf("ALPHA8201:  PC = %03x,  Unimplemented opcode = %02x\n", PC - 1, M_RDMEM(PC - 1));
 #endif
 #if BREAK_ON_UNKNOWN_OPCODE
 	DEBUGGER_BREAK;
@@ -303,279 +302,278 @@ INLINE void M_UNDEFINED(void)
 
 INLINE void M_UNDEFINED2(void)
 {
-	UINT8 op  = M_RDOP(PC-1);
+	UINT8 op = M_RDOP(PC - 1);
 	UINT8 imm = M_RDMEM_OPCODE();
-	logerror("ALPHA8201:  PC = %03x,  Unimplemented opcode = %02x,%02x\n", PC-2, op,imm);
+	logerror("ALPHA8201:  PC = %03x,  Unimplemented opcode = %02x,%02x\n", PC - 2, op, imm);
 #if SHOW_MESSAGE_CONSOLE
-	printf("ALPHA8201:  PC = %03x,  Unimplemented opcode = %02x,%02x\n", PC-2, op,imm);
+	printf("ALPHA8201:  PC = %03x,  Unimplemented opcode = %02x,%02x\n", PC - 2, op, imm);
 #endif
 #if BREAK_ON_UNKNOWN_OPCODE
 	DEBUGGER_BREAK;
 #endif
 }
 
-static void undefined(void)	{ M_UNDEFINED(); }
-static void undefined2(void)	{ M_UNDEFINED2(); }
+static void undefined(void)     { M_UNDEFINED(); }
+static void undefined2(void)    { M_UNDEFINED2(); }
 
-static void need_verify(const char *s)
+static void need_verify(const char* s)
 {
-	UINT8 op  = M_RDOP(PC-1);
-	logerror("ALPHA8201:  PC = %03x, unknown opcode = %02x is '%s' ??\n",PC-1, op,s);
+	UINT8 op = M_RDOP(PC - 1);
+	logerror("ALPHA8201:  PC = %03x, unknown opcode = %02x is '%s' ??\n", PC - 1, op, s);
 #if SHOW_MESSAGE_CONSOLE
-	printf("ALPHA8201:  PC = %03x, unknown opcode = %02x is '%s' ??\n",PC-1, op,s);
+	printf("ALPHA8201:  PC = %03x, unknown opcode = %02x is '%s' ??\n", PC - 1, op, s);
 #endif
 #if BREAK_ON_UNCERTAIN_OPCODE
 	DEBUGGER_BREAK;
 #endif
 }
 
+static void nop(void)            { }
+static void rora(void)           { CF = R.A & 1; R.A = (R.A >> 1) | (R.A << 7); }
+static void rola(void)           { CF = (R.A >> 7) & 1; R.A = (R.A << 1) | (R.A >> 7); }
+static void inc_b(void)          { M_ADDB(0x02); }
+static void dec_b(void)          { M_ADDB(0xfe); }
+static void inc_a(void)          { M_ADD(0x01); }
+static void dec_a(void)          { M_ADD(0xff); }
+static void cpl(void)            { R.A ^= 0xff; };
 
-static void nop(void)		 { }
-static void rora(void)		 { CF = R.A &1;     R.A = (R.A>>1) | (R.A<<7); }
-static void rola(void)		 { CF = (R.A>>7)&1; R.A = (R.A<<1) | (R.A>>7); }
-static void inc_b(void)	 	 { M_ADDB(0x02); }
-static void dec_b(void)	 	 { M_ADDB(0xfe); }
-static void inc_a(void)		 { M_ADD(0x01); }
-static void dec_a(void)		 { M_ADD(0xff); }
-static void cpl(void)		 { R.A ^= 0xff; };
+static void ld_a_ix0_0(void) { R.A = M_RDMEM(BIX0 + 0); }
+static void ld_a_ix0_1(void) { R.A = M_RDMEM(BIX0 + 1); }
+static void ld_a_ix0_2(void) { R.A = M_RDMEM(BIX0 + 2); }
+static void ld_a_ix0_3(void) { R.A = M_RDMEM(BIX0 + 3); }
+static void ld_a_ix0_4(void) { R.A = M_RDMEM(BIX0 + 4); }
+static void ld_a_ix0_5(void) { R.A = M_RDMEM(BIX0 + 5); }
+static void ld_a_ix0_6(void) { R.A = M_RDMEM(BIX0 + 6); }
+static void ld_a_ix0_7(void) { R.A = M_RDMEM(BIX0 + 7); }
 
-static void ld_a_ix0_0(void) { R.A = M_RDMEM(BIX0+0); }
-static void ld_a_ix0_1(void) { R.A = M_RDMEM(BIX0+1); }
-static void ld_a_ix0_2(void) { R.A = M_RDMEM(BIX0+2); }
-static void ld_a_ix0_3(void) { R.A = M_RDMEM(BIX0+3); }
-static void ld_a_ix0_4(void) { R.A = M_RDMEM(BIX0+4); }
-static void ld_a_ix0_5(void) { R.A = M_RDMEM(BIX0+5); }
-static void ld_a_ix0_6(void) { R.A = M_RDMEM(BIX0+6); }
-static void ld_a_ix0_7(void) { R.A = M_RDMEM(BIX0+7); }
+static void ld_a_ix1_0(void) { R.A = M_RDMEM(BIX1 + 0); }
+static void ld_a_ix1_1(void) { R.A = M_RDMEM(BIX1 + 1); }
+static void ld_a_ix1_2(void) { R.A = M_RDMEM(BIX1 + 2); }
+static void ld_a_ix1_3(void) { R.A = M_RDMEM(BIX1 + 3); }
+static void ld_a_ix1_4(void) { R.A = M_RDMEM(BIX1 + 4); }
+static void ld_a_ix1_5(void) { R.A = M_RDMEM(BIX1 + 5); }
+static void ld_a_ix1_6(void) { R.A = M_RDMEM(BIX1 + 6); }
+static void ld_a_ix1_7(void) { R.A = M_RDMEM(BIX1 + 7); }
 
-static void ld_a_ix1_0(void) { R.A = M_RDMEM(BIX1+0); }
-static void ld_a_ix1_1(void) { R.A = M_RDMEM(BIX1+1); }
-static void ld_a_ix1_2(void) { R.A = M_RDMEM(BIX1+2); }
-static void ld_a_ix1_3(void) { R.A = M_RDMEM(BIX1+3); }
-static void ld_a_ix1_4(void) { R.A = M_RDMEM(BIX1+4); }
-static void ld_a_ix1_5(void) { R.A = M_RDMEM(BIX1+5); }
-static void ld_a_ix1_6(void) { R.A = M_RDMEM(BIX1+6); }
-static void ld_a_ix1_7(void) { R.A = M_RDMEM(BIX1+7); }
+static void ld_ix2_0_a(void) { M_WRMEM(BIX2 + 0, R.A); }
+static void ld_ix2_1_a(void) { M_WRMEM(BIX2 + 1, R.A); }
+static void ld_ix2_2_a(void) { M_WRMEM(BIX2 + 2, R.A); }
+static void ld_ix2_3_a(void) { M_WRMEM(BIX2 + 3, R.A); }
+static void ld_ix2_4_a(void) { M_WRMEM(BIX2 + 4, R.A); }
+static void ld_ix2_5_a(void) { M_WRMEM(BIX2 + 5, R.A); }
+static void ld_ix2_6_a(void) { M_WRMEM(BIX2 + 6, R.A); }
+static void ld_ix2_7_a(void) { M_WRMEM(BIX2 + 7, R.A); }
 
-static void ld_ix2_0_a(void) { M_WRMEM(BIX2+0,R.A); }
-static void ld_ix2_1_a(void) { M_WRMEM(BIX2+1,R.A); }
-static void ld_ix2_2_a(void) { M_WRMEM(BIX2+2,R.A); }
-static void ld_ix2_3_a(void) { M_WRMEM(BIX2+3,R.A); }
-static void ld_ix2_4_a(void) { M_WRMEM(BIX2+4,R.A); }
-static void ld_ix2_5_a(void) { M_WRMEM(BIX2+5,R.A); }
-static void ld_ix2_6_a(void) { M_WRMEM(BIX2+6,R.A); }
-static void ld_ix2_7_a(void) { M_WRMEM(BIX2+7,R.A); }
+static void ld_ix0_0_b(void) { regRAM[(R.B >> 1) & 0x3f] = M_RDMEM(BIX0 + 0); }
+static void ld_ix0_1_b(void) { regRAM[(R.B >> 1) & 0x3f] = M_RDMEM(BIX0 + 1); }
+static void ld_ix0_2_b(void) { regRAM[(R.B >> 1) & 0x3f] = M_RDMEM(BIX0 + 2); }
+static void ld_ix0_3_b(void) { regRAM[(R.B >> 1) & 0x3f] = M_RDMEM(BIX0 + 3); }
+static void ld_ix0_4_b(void) { regRAM[(R.B >> 1) & 0x3f] = M_RDMEM(BIX0 + 4); }
+static void ld_ix0_5_b(void) { regRAM[(R.B >> 1) & 0x3f] = M_RDMEM(BIX0 + 5); }
+static void ld_ix0_6_b(void) { regRAM[(R.B >> 1) & 0x3f] = M_RDMEM(BIX0 + 6); }
+static void ld_ix0_7_b(void) { regRAM[(R.B >> 1) & 0x3f] = M_RDMEM(BIX0 + 7); }
 
-static void ld_ix0_0_b(void) { regRAM[(R.B>>1)&0x3f] = M_RDMEM(BIX0+0); }
-static void ld_ix0_1_b(void) { regRAM[(R.B>>1)&0x3f] = M_RDMEM(BIX0+1); }
-static void ld_ix0_2_b(void) { regRAM[(R.B>>1)&0x3f] = M_RDMEM(BIX0+2); }
-static void ld_ix0_3_b(void) { regRAM[(R.B>>1)&0x3f] = M_RDMEM(BIX0+3); }
-static void ld_ix0_4_b(void) { regRAM[(R.B>>1)&0x3f] = M_RDMEM(BIX0+4); }
-static void ld_ix0_5_b(void) { regRAM[(R.B>>1)&0x3f] = M_RDMEM(BIX0+5); }
-static void ld_ix0_6_b(void) { regRAM[(R.B>>1)&0x3f] = M_RDMEM(BIX0+6); }
-static void ld_ix0_7_b(void) { regRAM[(R.B>>1)&0x3f] = M_RDMEM(BIX0+7); }
+static void bit_r0_0(void)       { ZF = RD_REG(0) & (1 << 0) ? 0 : 1; }
+static void bit_r0_1(void)       { ZF = RD_REG(0) & (1 << 1) ? 0 : 1; }
+static void bit_r0_2(void)       { ZF = RD_REG(0) & (1 << 2) ? 0 : 1; }
+static void bit_r0_3(void)       { ZF = RD_REG(0) & (1 << 3) ? 0 : 1; }
+static void bit_r0_4(void)       { ZF = RD_REG(0) & (1 << 4) ? 0 : 1; }
+static void bit_r0_5(void)       { ZF = RD_REG(0) & (1 << 5) ? 0 : 1; }
+static void bit_r0_6(void)       { ZF = RD_REG(0) & (1 << 6) ? 0 : 1; }
+static void bit_r0_7(void)       { ZF = RD_REG(0) & (1 << 7) ? 0 : 1; }
 
-static void bit_r0_0(void)	 { ZF = RD_REG(0)&(1<<0)?0:1; }
-static void bit_r0_1(void)	 { ZF = RD_REG(0)&(1<<1)?0:1; }
-static void bit_r0_2(void)	 { ZF = RD_REG(0)&(1<<2)?0:1; }
-static void bit_r0_3(void)	 { ZF = RD_REG(0)&(1<<3)?0:1; }
-static void bit_r0_4(void)	 { ZF = RD_REG(0)&(1<<4)?0:1; }
-static void bit_r0_5(void)	 { ZF = RD_REG(0)&(1<<5)?0:1; }
-static void bit_r0_6(void)	 { ZF = RD_REG(0)&(1<<6)?0:1; }
-static void bit_r0_7(void)	 { ZF = RD_REG(0)&(1<<7)?0:1; }
+static void ld_a_n(void)         { R.A = M_RDMEM_OPCODE(); }
 
-static void ld_a_n(void)	 { R.A = M_RDMEM_OPCODE(); }
+static void ld_a_r0(void)        { R.A = RD_REG(0); ZF = (R.A == 0); }
+static void ld_a_r1(void)        { R.A = RD_REG(1); ZF = (R.A == 0); }
+static void ld_a_r2(void)        { R.A = RD_REG(2); ZF = (R.A == 0); }
+static void ld_a_r3(void)        { R.A = RD_REG(3); ZF = (R.A == 0); }
+static void ld_a_r4(void)        { R.A = RD_REG(4); ZF = (R.A == 0); }
+static void ld_a_r5(void)        { R.A = RD_REG(5); ZF = (R.A == 0); }
+static void ld_a_r6(void)        { R.A = RD_REG(6); ZF = (R.A == 0); }
+static void ld_a_r7(void)        { R.A = RD_REG(7); ZF = (R.A == 0); }
 
-static void ld_a_r0(void)	 { R.A = RD_REG(0); ZF = (R.A==0); }
-static void ld_a_r1(void)	 { R.A = RD_REG(1); ZF = (R.A==0); }
-static void ld_a_r2(void)	 { R.A = RD_REG(2); ZF = (R.A==0); }
-static void ld_a_r3(void)	 { R.A = RD_REG(3); ZF = (R.A==0); }
-static void ld_a_r4(void)	 { R.A = RD_REG(4); ZF = (R.A==0); }
-static void ld_a_r5(void)	 { R.A = RD_REG(5); ZF = (R.A==0); }
-static void ld_a_r6(void)	 { R.A = RD_REG(6); ZF = (R.A==0); }
-static void ld_a_r7(void)	 { R.A = RD_REG(7); ZF = (R.A==0); }
+static void ld_r0_a(void)        { WR_REG(0, R.A); }
+static void ld_r1_a(void)        { WR_REG(1, R.A); }
+static void ld_r2_a(void)        { WR_REG(2, R.A); }
+static void ld_r3_a(void)        { WR_REG(3, R.A); }
+static void ld_r4_a(void)        { WR_REG(4, R.A); }
+static void ld_r5_a(void)        { WR_REG(5, R.A); }
+static void ld_r6_a(void)        { WR_REG(6, R.A); }
+static void ld_r7_a(void)        { WR_REG(7, R.A); }
 
-static void ld_r0_a(void)	 { WR_REG(0,R.A); }
-static void ld_r1_a(void)	 { WR_REG(1,R.A); }
-static void ld_r2_a(void)	 { WR_REG(2,R.A); }
-static void ld_r3_a(void)	 { WR_REG(3,R.A); }
-static void ld_r4_a(void)	 { WR_REG(4,R.A); }
-static void ld_r5_a(void)	 { WR_REG(5,R.A); }
-static void ld_r6_a(void)	 { WR_REG(6,R.A); }
-static void ld_r7_a(void)	 { WR_REG(7,R.A); }
+static void add_a_n(void)        { M_ADD(M_RDMEM_OPCODE()); }
 
-static void add_a_n(void)	 { M_ADD(M_RDMEM_OPCODE()); }
+static void add_a_r0(void)       { M_ADD(RD_REG(0)); }
+static void add_a_r1(void)       { M_ADD(RD_REG(1)); }
+static void add_a_r2(void)       { M_ADD(RD_REG(2)); }
+static void add_a_r3(void)       { M_ADD(RD_REG(3)); }
+static void add_a_r4(void)       { M_ADD(RD_REG(4)); }
+static void add_a_r5(void)       { M_ADD(RD_REG(5)); }
+static void add_a_r6(void)       { M_ADD(RD_REG(6)); }
+static void add_a_r7(void)       { M_ADD(RD_REG(7)); }
 
-static void add_a_r0(void)	 { M_ADD(RD_REG(0)); }
-static void add_a_r1(void)	 { M_ADD(RD_REG(1)); }
-static void add_a_r2(void)	 { M_ADD(RD_REG(2)); }
-static void add_a_r3(void)	 { M_ADD(RD_REG(3)); }
-static void add_a_r4(void)	 { M_ADD(RD_REG(4)); }
-static void add_a_r5(void)	 { M_ADD(RD_REG(5)); }
-static void add_a_r6(void)	 { M_ADD(RD_REG(6)); }
-static void add_a_r7(void)	 { M_ADD(RD_REG(7)); }
+static void sub_a_n(void)        { M_SUB(M_RDMEM_OPCODE()); }
 
-static void sub_a_n(void)	 { M_SUB(M_RDMEM_OPCODE()); }
+static void sub_a_r0(void)       { M_SUB(RD_REG(0)); }
+static void sub_a_r1(void)       { M_SUB(RD_REG(1)); }
+static void sub_a_r2(void)       { M_SUB(RD_REG(2)); }
+static void sub_a_r3(void)       { M_SUB(RD_REG(3)); }
+static void sub_a_r4(void)       { M_SUB(RD_REG(4)); }
+static void sub_a_r5(void)       { M_SUB(RD_REG(5)); }
+static void sub_a_r6(void)       { M_SUB(RD_REG(6)); }
+static void sub_a_r7(void)       { M_SUB(RD_REG(7)); }
 
-static void sub_a_r0(void)	 { M_SUB(RD_REG(0)); }
-static void sub_a_r1(void)	 { M_SUB(RD_REG(1)); }
-static void sub_a_r2(void)	 { M_SUB(RD_REG(2)); }
-static void sub_a_r3(void)	 { M_SUB(RD_REG(3)); }
-static void sub_a_r4(void)	 { M_SUB(RD_REG(4)); }
-static void sub_a_r5(void)	 { M_SUB(RD_REG(5)); }
-static void sub_a_r6(void)	 { M_SUB(RD_REG(6)); }
-static void sub_a_r7(void)	 { M_SUB(RD_REG(7)); }
+static void and_a_n(void)        { M_AND(M_RDMEM_OPCODE()); }
 
-static void and_a_n(void)	 { M_AND(M_RDMEM_OPCODE()); }
+static void and_a_r0(void)       { M_AND(RD_REG(0)); }
+static void and_a_r1(void)       { M_AND(RD_REG(1)); }
+static void and_a_r2(void)       { M_AND(RD_REG(2)); }
+static void and_a_r3(void)       { M_AND(RD_REG(3)); }
+static void and_a_r4(void)       { M_AND(RD_REG(4)); }
+static void and_a_r5(void)       { M_AND(RD_REG(5)); }
+static void and_a_r6(void)       { M_AND(RD_REG(6)); }
+static void and_a_r7(void)       { M_AND(RD_REG(7)); }
 
-static void and_a_r0(void)	 { M_AND(RD_REG(0)); }
-static void and_a_r1(void)	 { M_AND(RD_REG(1)); }
-static void and_a_r2(void)	 { M_AND(RD_REG(2)); }
-static void and_a_r3(void)	 { M_AND(RD_REG(3)); }
-static void and_a_r4(void)	 { M_AND(RD_REG(4)); }
-static void and_a_r5(void)	 { M_AND(RD_REG(5)); }
-static void and_a_r6(void)	 { M_AND(RD_REG(6)); }
-static void and_a_r7(void)	 { M_AND(RD_REG(7)); }
+static void or_a_n(void)         { M_OR(M_RDMEM_OPCODE()); }
 
-static void or_a_n(void)	 { M_OR(M_RDMEM_OPCODE()); }
+static void or_a_r0(void)        { M_OR(RD_REG(0)); }
+static void or_a_r1(void)        { M_OR(RD_REG(1)); }
+static void or_a_r2(void)        { M_OR(RD_REG(2)); }
+static void or_a_r3(void)        { M_OR(RD_REG(3)); }
+static void or_a_r4(void)        { M_OR(RD_REG(4)); }
+static void or_a_r5(void)        { M_OR(RD_REG(5)); }
+static void or_a_r6(void)        { M_OR(RD_REG(6)); }
+static void or_a_r7(void)        { M_OR(RD_REG(7)); }
 
-static void or_a_r0(void)	 { M_OR(RD_REG(0)); }
-static void or_a_r1(void)	 { M_OR(RD_REG(1)); }
-static void or_a_r2(void)	 { M_OR(RD_REG(2)); }
-static void or_a_r3(void)	 { M_OR(RD_REG(3)); }
-static void or_a_r4(void)	 { M_OR(RD_REG(4)); }
-static void or_a_r5(void)	 { M_OR(RD_REG(5)); }
-static void or_a_r6(void)	 { M_OR(RD_REG(6)); }
-static void or_a_r7(void)	 { M_OR(RD_REG(7)); }
+static void add_ix0_0(void)      { }
+static void add_ix0_1(void)      { IX0 += 1; }
+static void add_ix0_2(void)      { IX0 += 2; }
+static void add_ix0_3(void)      { IX0 += 3; }
+static void add_ix0_4(void)      { IX0 += 4; }
+static void add_ix0_5(void)      { IX0 += 5; }
+static void add_ix0_6(void)      { IX0 += 6; }
+static void add_ix0_7(void)      { IX0 += 7; }
+static void add_ix0_8(void)      { IX0 += 8; }
+static void add_ix0_9(void)      { IX0 += 9; }
+static void add_ix0_a(void)      { IX0 += 10; }
+static void add_ix0_b(void)      { IX0 += 11; }
+static void add_ix0_c(void)      { IX0 += 12; }
+static void add_ix0_d(void)      { IX0 += 13; }
+static void add_ix0_e(void)      { IX0 += 14; }
+static void add_ix0_f(void)      { IX0 += 15; }
 
-static void add_ix0_0(void)	 { }
-static void add_ix0_1(void)	 { IX0 += 1; }
-static void add_ix0_2(void)	 { IX0 += 2; }
-static void add_ix0_3(void)	 { IX0 += 3; }
-static void add_ix0_4(void)	 { IX0 += 4; }
-static void add_ix0_5(void)	 { IX0 += 5; }
-static void add_ix0_6(void)	 { IX0 += 6; }
-static void add_ix0_7(void)	 { IX0 += 7; }
-static void add_ix0_8(void)	 { IX0 += 8; }
-static void add_ix0_9(void)	 { IX0 += 9; }
-static void add_ix0_a(void)	 { IX0 += 10; }
-static void add_ix0_b(void)	 { IX0 += 11; }
-static void add_ix0_c(void)	 { IX0 += 12; }
-static void add_ix0_d(void)	 { IX0 += 13; }
-static void add_ix0_e(void)	 { IX0 += 14; }
-static void add_ix0_f(void)	 { IX0 += 15; }
+static void add_ix1_0(void)      { }
+static void add_ix1_1(void)      { IX1 += 1; }
+static void add_ix1_2(void)      { IX1 += 2; }
+static void add_ix1_3(void)      { IX1 += 3; }
+static void add_ix1_4(void)      { IX1 += 4; }
+static void add_ix1_5(void)      { IX1 += 5; }
+static void add_ix1_6(void)      { IX1 += 6; }
+static void add_ix1_7(void)      { IX1 += 7; }
+static void add_ix1_8(void)      { IX1 += 8; }
+static void add_ix1_9(void)      { IX1 += 9; }
+static void add_ix1_a(void)      { IX1 += 10; }
+static void add_ix1_b(void)      { IX1 += 11; }
+static void add_ix1_c(void)      { IX1 += 12; }
+static void add_ix1_d(void)      { IX1 += 13; }
+static void add_ix1_e(void)      { IX1 += 14; }
+static void add_ix1_f(void)      { IX1 += 15; }
 
-static void add_ix1_0(void)	 { }
-static void add_ix1_1(void)	 { IX1 += 1; }
-static void add_ix1_2(void)	 { IX1 += 2; }
-static void add_ix1_3(void)	 { IX1 += 3; }
-static void add_ix1_4(void)	 { IX1 += 4; }
-static void add_ix1_5(void)	 { IX1 += 5; }
-static void add_ix1_6(void)	 { IX1 += 6; }
-static void add_ix1_7(void)	 { IX1 += 7; }
-static void add_ix1_8(void)	 { IX1 += 8; }
-static void add_ix1_9(void)	 { IX1 += 9; }
-static void add_ix1_a(void)	 { IX1 += 10; }
-static void add_ix1_b(void)	 { IX1 += 11; }
-static void add_ix1_c(void)	 { IX1 += 12; }
-static void add_ix1_d(void)	 { IX1 += 13; }
-static void add_ix1_e(void)	 { IX1 += 14; }
-static void add_ix1_f(void)	 { IX1 += 15; }
+static void add_ix2_0(void)      { }
+static void add_ix2_1(void)      { IX2 += 1; }
+static void add_ix2_2(void)      { IX2 += 2; }
+static void add_ix2_3(void)      { IX2 += 3; }
+static void add_ix2_4(void)      { IX2 += 4; }
+static void add_ix2_5(void)      { IX2 += 5; }
+static void add_ix2_6(void)      { IX2 += 6; }
+static void add_ix2_7(void)      { IX2 += 7; }
+static void add_ix2_8(void)      { IX2 += 8; }
+static void add_ix2_9(void)      { IX2 += 9; }
+static void add_ix2_a(void)      { IX2 += 10; }
+static void add_ix2_b(void)      { IX2 += 11; }
+static void add_ix2_c(void)      { IX2 += 12; }
+static void add_ix2_d(void)      { IX2 += 13; }
+static void add_ix2_e(void)      { IX2 += 14; }
+static void add_ix2_f(void)      { IX2 += 15; }
 
-static void add_ix2_0(void)	 { }
-static void add_ix2_1(void)	 { IX2 += 1; }
-static void add_ix2_2(void)	 { IX2 += 2; }
-static void add_ix2_3(void)	 { IX2 += 3; }
-static void add_ix2_4(void)	 { IX2 += 4; }
-static void add_ix2_5(void)	 { IX2 += 5; }
-static void add_ix2_6(void)	 { IX2 += 6; }
-static void add_ix2_7(void)	 { IX2 += 7; }
-static void add_ix2_8(void)	 { IX2 += 8; }
-static void add_ix2_9(void)	 { IX2 += 9; }
-static void add_ix2_a(void)	 { IX2 += 10; }
-static void add_ix2_b(void)	 { IX2 += 11; }
-static void add_ix2_c(void)	 { IX2 += 12; }
-static void add_ix2_d(void)	 { IX2 += 13; }
-static void add_ix2_e(void)	 { IX2 += 14; }
-static void add_ix2_f(void)	 { IX2 += 15; }
+static void ld_base_0(void)      { regPTR = 0 << 3; }
+static void ld_base_1(void)      { regPTR = 1 << 3; }
+static void ld_base_2(void)      { regPTR = 2 << 3; }
+static void ld_base_3(void)      { regPTR = 3 << 3; }
+static void ld_base_4(void)      { regPTR = 4 << 3; }
+static void ld_base_5(void)      { regPTR = 5 << 3; }
+static void ld_base_6(void)      { regPTR = 6 << 3; }
+static void ld_base_7(void)      { regPTR = 7 << 3; }
 
-static void ld_base_0(void)	 { regPTR = 0<<3; }
-static void ld_base_1(void)	 { regPTR = 1<<3; }
-static void ld_base_2(void)	 { regPTR = 2<<3; }
-static void ld_base_3(void)	 { regPTR = 3<<3; }
-static void ld_base_4(void)	 { regPTR = 4<<3; }
-static void ld_base_5(void)	 { regPTR = 5<<3; }
-static void ld_base_6(void)	 { regPTR = 6<<3; }
-static void ld_base_7(void)	 { regPTR = 7<<3; }
-
-static void ld_bank_0(void)	 { R.mb = 0; }
-static void ld_bank_1(void)	 { R.mb = 1; }
-static void ld_bank_2(void)	 { R.mb = 2; }
-static void ld_bank_3(void)	 { R.mb = 3; }
+static void ld_bank_0(void)      { R.mb = 0; }
+static void ld_bank_1(void)      { R.mb = 1; }
+static void ld_bank_2(void)      { R.mb = 2; }
+static void ld_bank_3(void)      { R.mb = 3; }
 
 static void stop(void)
 {
 	UINT8 pcptr = M_RDMEM(0x001) & 0x1f;
-	M_WRMEM(pcptr,(M_RDMEM(pcptr)&0xf)+0x08);
+	M_WRMEM(pcptr, (M_RDMEM(pcptr) & 0xf) + 0x08);
 	R.mb |= 0x08;
 }
 
-static void ld_ix0_n(void)	 { IX0 = M_RDMEM_OPCODE(); }
-static void ld_ix1_n(void)	 { IX1 = M_RDMEM_OPCODE(); }
-static void ld_ix2_n(void)	 { IX2 = M_RDMEM_OPCODE(); }
-static void ld_lp0_n(void)	 { LP0 = M_RDMEM_OPCODE(); }
-static void ld_lp1_n(void)	 { LP1 = M_RDMEM_OPCODE(); }
-static void ld_lp2_n(void)	 { LP2 = M_RDMEM_OPCODE(); }
-static void ld_b_n(void)	 { R.B = M_RDMEM_OPCODE(); }
+static void ld_ix0_n(void)       { IX0 = M_RDMEM_OPCODE(); }
+static void ld_ix1_n(void)       { IX1 = M_RDMEM_OPCODE(); }
+static void ld_ix2_n(void)       { IX2 = M_RDMEM_OPCODE(); }
+static void ld_lp0_n(void)       { LP0 = M_RDMEM_OPCODE(); }
+static void ld_lp1_n(void)       { LP1 = M_RDMEM_OPCODE(); }
+static void ld_lp2_n(void)       { LP2 = M_RDMEM_OPCODE(); }
+static void ld_b_n(void)         { R.B = M_RDMEM_OPCODE(); }
 
-static void djnz_lp0(void)	{ UINT8 i=M_RDMEM_OPCODE(); LP0--; if (LP0 != 0) M_JMP(i); }
-static void djnz_lp1(void)	{ UINT8 i=M_RDMEM_OPCODE(); LP1--; if (LP1 != 0) M_JMP(i); }
-static void djnz_lp2(void)	{ UINT8 i=M_RDMEM_OPCODE(); LP2--; if (LP2 != 0) M_JMP(i); }
-static void jnz(void)	{ UINT8 i=M_RDMEM_OPCODE(); if (!ZF) M_JMP(i); }
-static void jnc(void)	{ UINT8 i=M_RDMEM_OPCODE(); if (!CF) M_JMP(i);}
-static void jz(void)	{ UINT8 i=M_RDMEM_OPCODE(); if ( ZF) M_JMP(i); }
-static void jmp(void)	{ M_JMP( M_RDMEM_OPCODE() ); }
+static void djnz_lp0(void)      { UINT8 i = M_RDMEM_OPCODE(); LP0--; if (LP0 != 0) M_JMP(i); }
+static void djnz_lp1(void)      { UINT8 i = M_RDMEM_OPCODE(); LP1--; if (LP1 != 0) M_JMP(i); }
+static void djnz_lp2(void)      { UINT8 i = M_RDMEM_OPCODE(); LP2--; if (LP2 != 0) M_JMP(i); }
+static void jnz(void)   { UINT8 i = M_RDMEM_OPCODE(); if (!ZF) M_JMP(i); }
+static void jnc(void)   { UINT8 i = M_RDMEM_OPCODE(); if (!CF) M_JMP(i); }
+static void jz(void)    { UINT8 i = M_RDMEM_OPCODE(); if (ZF) M_JMP(i); }
+static void jmp(void)   { M_JMP(M_RDMEM_OPCODE()); }
 
 #if (HAS_ALPHA8201)
-static const s_opcode opcode_8201[256]=
+static const s_opcode opcode_8201[256] =
 {
-	{C1, nop        },{C1,rora      },{C1, rola      },{C1,inc_b     },{C1,dec_b     },{C1, inc_a    },{C1, dec_a    },{C1, cpl      },
-	{C2,ld_a_ix0_0  },{C2,ld_a_ix0_1},{C2, ld_a_ix0_2},{C2,ld_a_ix0_3},{C2,ld_a_ix0_4},{C2,ld_a_ix0_5},{C2,ld_a_ix0_6},{C2,ld_a_ix0_7},
-	{C2,ld_a_ix1_0  },{C2,ld_a_ix1_1},{C2, ld_a_ix1_2},{C2,ld_a_ix1_3},{C2,ld_a_ix1_4},{C2,ld_a_ix1_5},{C2,ld_a_ix1_6},{C2,ld_a_ix1_7},
-	{C2,ld_ix2_0_a  },{C2,ld_ix2_1_a},{C2, ld_ix2_2_a},{C2,ld_ix2_3_a},{C2,ld_ix2_4_a},{C2,ld_ix2_5_a},{C2,ld_ix2_6_a},{C2,ld_ix2_7_a},
+	{ C1, nop }, { C1, rora }, { C1, rola }, { C1, inc_b }, { C1, dec_b }, { C1, inc_a }, { C1, dec_a }, { C1, cpl },
+	{ C2, ld_a_ix0_0 }, { C2, ld_a_ix0_1 }, { C2, ld_a_ix0_2 }, { C2, ld_a_ix0_3 }, { C2, ld_a_ix0_4 }, { C2, ld_a_ix0_5 }, { C2, ld_a_ix0_6 }, { C2, ld_a_ix0_7 },
+	{ C2, ld_a_ix1_0 }, { C2, ld_a_ix1_1 }, { C2, ld_a_ix1_2 }, { C2, ld_a_ix1_3 }, { C2, ld_a_ix1_4 }, { C2, ld_a_ix1_5 }, { C2, ld_a_ix1_6 }, { C2, ld_a_ix1_7 },
+	{ C2, ld_ix2_0_a }, { C2, ld_ix2_1_a }, { C2, ld_ix2_2_a }, { C2, ld_ix2_3_a }, { C2, ld_ix2_4_a }, { C2, ld_ix2_5_a }, { C2, ld_ix2_6_a }, { C2, ld_ix2_7_a },
 
-	{C2,ld_ix0_0_b  },{C2,ld_ix0_1_b},{C2, ld_ix0_2_b},{C2,ld_ix0_3_b},{C2,ld_ix0_4_b},{C2,ld_ix0_5_b},{C2,ld_ix0_6_b},{C2,ld_ix0_7_b},
-	{C2,undefined   },{C2,undefined },{C2, undefined },{C2,undefined },{C2,undefined },{C2,undefined },{C2,undefined },{C2,undefined },
-	{C2,undefined   },{C2,undefined },{C2, undefined },{C2,undefined },{C2,undefined },{C2,undefined },{C2,undefined },{C2,undefined },
-	{C2,bit_r0_0    },{C2,bit_r0_1  },{C2, bit_r0_2 },{C2, bit_r0_3 },{C2, bit_r0_4 },{C2, bit_r0_5 },{C2, bit_r0_6 },{C2, bit_r0_7 },
+	{ C2, ld_ix0_0_b }, { C2, ld_ix0_1_b }, { C2, ld_ix0_2_b }, { C2, ld_ix0_3_b }, { C2, ld_ix0_4_b }, { C2, ld_ix0_5_b }, { C2, ld_ix0_6_b }, { C2, ld_ix0_7_b },
+	{ C2, undefined }, { C2, undefined }, { C2, undefined }, { C2, undefined }, { C2, undefined }, { C2, undefined }, { C2, undefined }, { C2, undefined },
+	{ C2, undefined }, { C2, undefined }, { C2, undefined }, { C2, undefined }, { C2, undefined }, { C2, undefined }, { C2, undefined }, { C2, undefined },
+	{ C2, bit_r0_0 }, { C2, bit_r0_1 }, { C2, bit_r0_2 }, { C2, bit_r0_3 }, { C2, bit_r0_4 }, { C2, bit_r0_5 }, { C2, bit_r0_6 }, { C2, bit_r0_7 },
 
-	{C2, ld_a_r0    },{C2, ld_r0_a	},{C2, ld_a_r1	},{C2, ld_r1_a	},{C2, ld_a_r2	},{C2, ld_r2_a	},{C2, ld_a_r3	},{C2, ld_r3_a	},
-	{C2, ld_a_r4    },{C2, ld_r4_a	},{C2, ld_a_r5	},{C2, ld_r5_a	},{C2, ld_a_r6	},{C2, ld_r6_a	},{C2, ld_a_r7	},{C2, ld_r7_a	},
-	{C1, add_a_r0   },{C1, sub_a_r0	},{C1, add_a_r1	},{C1, sub_a_r1	},{C1, add_a_r2	},{C1, sub_a_r2	},{C1, add_a_r3	},{C1, sub_a_r3	},
-	{C1, add_a_r4   },{C1, sub_a_r4	},{C1, add_a_r5	},{C1, sub_a_r5	},{C1, add_a_r6	},{C1, sub_a_r6	},{C1, add_a_r7	},{C1, sub_a_r7	},
-	{C1, and_a_r0   },{C1, or_a_r0	},{C1, and_a_r1	},{C1, or_a_r1	},{C1, and_a_r2	},{C1, or_a_r2	},{C1, and_a_r3	},{C1, or_a_r3	},
-	{C1, and_a_r4	},{C1, or_a_r4	},{C1, and_a_r5	},{C1, or_a_r5	},{C1, and_a_r6	},{C1, or_a_r6	},{C1, and_a_r7	},{C1, or_a_r7	},
-	{C1, add_ix0_0	},{C1, add_ix0_1},{C1, add_ix0_2},{C1, add_ix0_3},{C1, add_ix0_4},{C1, add_ix0_5},{C1, add_ix0_6},{C1, add_ix0_7},
-	{C1, add_ix0_8	},{C1, add_ix0_9},{C1, add_ix0_a},{C1, add_ix0_b},{C1, add_ix0_c},{C1, add_ix0_d},{C1, add_ix0_e},{C1, add_ix0_f},
+	{ C2, ld_a_r0 }, { C2, ld_r0_a }, { C2, ld_a_r1 }, { C2, ld_r1_a }, { C2, ld_a_r2 }, { C2, ld_r2_a }, { C2, ld_a_r3 }, { C2, ld_r3_a },
+	{ C2, ld_a_r4 }, { C2, ld_r4_a }, { C2, ld_a_r5 }, { C2, ld_r5_a }, { C2, ld_a_r6 }, { C2, ld_r6_a }, { C2, ld_a_r7 }, { C2, ld_r7_a },
+	{ C1, add_a_r0 }, { C1, sub_a_r0 }, { C1, add_a_r1 }, { C1, sub_a_r1 }, { C1, add_a_r2 }, { C1, sub_a_r2 }, { C1, add_a_r3 }, { C1, sub_a_r3 },
+	{ C1, add_a_r4 }, { C1, sub_a_r4 }, { C1, add_a_r5 }, { C1, sub_a_r5 }, { C1, add_a_r6 }, { C1, sub_a_r6 }, { C1, add_a_r7 }, { C1, sub_a_r7 },
+	{ C1, and_a_r0 }, { C1, or_a_r0 }, { C1, and_a_r1 }, { C1, or_a_r1 }, { C1, and_a_r2 }, { C1, or_a_r2 }, { C1, and_a_r3 }, { C1, or_a_r3 },
+	{ C1, and_a_r4 }, { C1, or_a_r4 }, { C1, and_a_r5 }, { C1, or_a_r5 }, { C1, and_a_r6 }, { C1, or_a_r6 }, { C1, and_a_r7 }, { C1, or_a_r7 },
+	{ C1, add_ix0_0 }, { C1, add_ix0_1 }, { C1, add_ix0_2 }, { C1, add_ix0_3 }, { C1, add_ix0_4 }, { C1, add_ix0_5 }, { C1, add_ix0_6 }, { C1, add_ix0_7 },
+	{ C1, add_ix0_8 }, { C1, add_ix0_9 }, { C1, add_ix0_a }, { C1, add_ix0_b }, { C1, add_ix0_c }, { C1, add_ix0_d }, { C1, add_ix0_e }, { C1, add_ix0_f },
 
-	{C1, add_ix1_0	},{C1, add_ix1_1},{C1, add_ix1_2},{C1, add_ix1_3},{C1, add_ix1_4},{C1, add_ix1_5},{C1, add_ix1_6},{C1, add_ix1_7},
-	{C1, add_ix1_8	},{C1, add_ix1_9},{C1, add_ix1_a},{C1, add_ix1_b},{C1, add_ix1_c},{C1, add_ix1_d},{C1, add_ix1_e},{C1, add_ix1_f},
-	{C1, add_ix2_0	},{C1, add_ix2_1},{C1, add_ix2_2},{C1, add_ix2_3},{C1, add_ix2_4},{C1, add_ix2_5},{C1, add_ix2_6},{C1, add_ix2_7},
-	{C1, add_ix2_8	},{C1, add_ix2_9},{C1, add_ix2_a},{C1, add_ix2_b},{C1, add_ix2_c},{C1, add_ix2_d},{C1, add_ix2_e},{C1, add_ix2_f},
-	{C1, ld_base_0	},{C1, ld_base_1},{C1, ld_base_2},{C1, ld_base_3},{C1, ld_base_4},{C1, ld_base_5},{C1, ld_base_6},{C1, ld_base_7},
-	{C1, undefined	},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},
-	{C1, ld_bank_0	},{C1, ld_bank_1},{C1, ld_bank_2},{C1, ld_bank_3},{C2, stop     },{C1, undefined},{C1, undefined},{C1, undefined},
-	{C1, undefined	},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},
+	{ C1, add_ix1_0 }, { C1, add_ix1_1 }, { C1, add_ix1_2 }, { C1, add_ix1_3 }, { C1, add_ix1_4 }, { C1, add_ix1_5 }, { C1, add_ix1_6 }, { C1, add_ix1_7 },
+	{ C1, add_ix1_8 }, { C1, add_ix1_9 }, { C1, add_ix1_a }, { C1, add_ix1_b }, { C1, add_ix1_c }, { C1, add_ix1_d }, { C1, add_ix1_e }, { C1, add_ix1_f },
+	{ C1, add_ix2_0 }, { C1, add_ix2_1 }, { C1, add_ix2_2 }, { C1, add_ix2_3 }, { C1, add_ix2_4 }, { C1, add_ix2_5 }, { C1, add_ix2_6 }, { C1, add_ix2_7 },
+	{ C1, add_ix2_8 }, { C1, add_ix2_9 }, { C1, add_ix2_a }, { C1, add_ix2_b }, { C1, add_ix2_c }, { C1, add_ix2_d }, { C1, add_ix2_e }, { C1, add_ix2_f },
+	{ C1, ld_base_0 }, { C1, ld_base_1 }, { C1, ld_base_2 }, { C1, ld_base_3 }, { C1, ld_base_4 }, { C1, ld_base_5 }, { C1, ld_base_6 }, { C1, ld_base_7 },
+	{ C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined },
+	{ C1, ld_bank_0 }, { C1, ld_bank_1 }, { C1, ld_bank_2 }, { C1, ld_bank_3 }, { C2, stop }, { C1, undefined }, { C1, undefined }, { C1, undefined },
+	{ C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined },
 
-	{C2, ld_ix0_n	},{C2, ld_ix1_n	},{C2, ld_ix2_n	},{C2, ld_a_n	},{C2, ld_lp0_n	},{C2, ld_lp1_n	},{C2, ld_lp2_n	},{C2, ld_b_n	},
-	{C2, add_a_n	},{C2, sub_a_n	},{C2, and_a_n	},{C2, or_a_n	},{C2, djnz_lp0	},{C2, djnz_lp1	},{C2, djnz_lp2	},{C2, jnz		},
-	{C2, jnc	    	},{C2, jz		},{C2, jmp		},{C2,undefined2},{C2,undefined2},{C2,undefined2},{C2,undefined2},{C2, undefined2},
-	{C2, undefined2	},{C2,undefined2},{C2,undefined2},{C2,undefined2},{C2,undefined2},{C2,undefined2},{C2,undefined2},{C2, undefined2},
+	{ C2, ld_ix0_n }, { C2, ld_ix1_n }, { C2, ld_ix2_n }, { C2, ld_a_n }, { C2, ld_lp0_n }, { C2, ld_lp1_n }, { C2, ld_lp2_n }, { C2, ld_b_n },
+	{ C2, add_a_n }, { C2, sub_a_n }, { C2, and_a_n }, { C2, or_a_n }, { C2, djnz_lp0 }, { C2, djnz_lp1 }, { C2, djnz_lp2 }, { C2, jnz },
+	{ C2, jnc }, { C2, jz }, { C2, jmp }, { C2, undefined2 }, { C2, undefined2 }, { C2, undefined2 }, { C2, undefined2 }, { C2, undefined2 },
+	{ C2, undefined2 }, { C2, undefined2 }, { C2, undefined2 }, { C2, undefined2 }, { C2, undefined2 }, { C2, undefined2 }, { C2, undefined2 }, { C2, undefined2 },
 
-	{C1, undefined	},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},
-	{C1, undefined	},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},
-	{C1, undefined	},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},
-	{C1, undefined	},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined }
+	{ C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined },
+	{ C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined },
+	{ C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined },
+	{ C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }
 };
 #endif
 
@@ -587,83 +585,82 @@ static void ld_a_x(void)  { R.A = R.B; need_verify("LD   A,unk"); }
 static void ld_x_a(void)  { R.B = R.A; need_verify("LD   unk,A"); }
 static void ld_a_b(void)  { R.A = R.B; }
 static void ld_b_a(void)  { R.B = R.A; }
-static void exg_a_lp0(void)  { UINT8 t=R.A; R.A = LP0; LP0 = t; }
+static void exg_a_lp0(void)  { UINT8 t = R.A; R.A = LP0; LP0 = t; }
 static void ld_lp0_a(void)  { LP0 = R.A; }
 
 static void ld_ix0_a(void)    { IX0 = R.A; }
 static void ld_ix1_a(void)    { IX1 = R.A; need_verify("LD   IX1,A"); }
 static void ld_ix2_a(void)    { IX2 = R.A; }
 
-static void exg_ix0_ix2(void)  { UINT8 t=IX2; IX2 = IX0; IX0 = t; }
+static void exg_ix0_ix2(void)  { UINT8 t = IX2; IX2 = IX0; IX0 = t; }
 
-static void op_d4(void) { R.A = M_RDMEM( ((RD_REG(7) & 3) << 8) | M_RDMEM_OPCODE() ); }
-static void op_d5(void) { M_WRMEM( ((RD_REG(7) & 3) << 8) | M_RDMEM_OPCODE(), R.A ); }
-static void op_d6(void) { LP0 = M_RDMEM( ((RD_REG(7) & 3) << 8) | M_RDMEM_OPCODE() ); }
-static void op_d7(void) { M_WRMEM( ((RD_REG(7) & 3) << 8) | M_RDMEM_OPCODE(), LP0 ); }
-static void ld_a_abs(void) { R.A = M_RDMEM( ((R.mb & 3) << 8) | M_RDMEM_OPCODE() ); }
-static void ld_abs_a(void) { M_WRMEM( ((R.mb & 3) << 8) | M_RDMEM_OPCODE(), R.A ); }
+static void op_d4(void) { R.A = M_RDMEM(((RD_REG(7) & 3) << 8) | M_RDMEM_OPCODE()); }
+static void op_d5(void) { M_WRMEM(((RD_REG(7) & 3) << 8) | M_RDMEM_OPCODE(), R.A); }
+static void op_d6(void) { LP0 = M_RDMEM(((RD_REG(7) & 3) << 8) | M_RDMEM_OPCODE()); }
+static void op_d7(void) { M_WRMEM(((RD_REG(7) & 3) << 8) | M_RDMEM_OPCODE(), LP0); }
+static void ld_a_abs(void) { R.A = M_RDMEM(((R.mb & 3) << 8) | M_RDMEM_OPCODE()); }
+static void ld_abs_a(void) { M_WRMEM(((R.mb & 3) << 8) | M_RDMEM_OPCODE(), R.A); }
 
-static void op_dd(void) { regRAM[(M_RDMEM_OPCODE()>>1)&0x3f] = R.A; }
-static void op_ldir(void) { M_WRMEM(BIX2+0, regRAM[(R.B>>1)&0x3f]); IX2++; R.B+=2; LP0--; if (LP0 != 0) PCL--; }
-static void op_f6(void) { regRAM[(R.B>>1)&0x3f] = R.A; }
-static void op_f8(void) { M_SUB( regRAM[(R.B>>1)&0x3f] );  need_verify("SUB/CMP  A,(RXB)"); }
-static void op_f9(void) { M_XOR( regRAM[(R.B>>1)&0x3f] ); }
+static void op_dd(void) { regRAM[(M_RDMEM_OPCODE() >> 1) & 0x3f] = R.A; }
+static void op_ldir(void) { M_WRMEM(BIX2 + 0, regRAM[(R.B >> 1) & 0x3f]); IX2++; R.B += 2; LP0--; if (LP0 != 0) PCL--; }
+static void op_f6(void) { regRAM[(R.B >> 1) & 0x3f] = R.A; }
+static void op_f8(void) { M_SUB(regRAM[(R.B >> 1) & 0x3f]); need_verify("SUB/CMP  A,(RXB)"); }
+static void op_f9(void) { M_XOR(regRAM[(R.B >> 1) & 0x3f]); }
 
-static void add_a_cf(void) { R.A += CF; CF = 0; ZF = (R.A==0); }
-static void tst_a(void)	 { ZF = (R.A==0); }
-static void clr_a(void)	 { R.A = 0; ZF = (R.A==0); }
-static void cmp_a_n(void)	{ UINT8 i=M_RDMEM_OPCODE();  ZF = (R.A==i); CF = (R.A>=i); }
-static void xor_a_n(void)	{ M_XOR( M_RDMEM_OPCODE() ); }
-static void call(void) { UINT8 i=M_RDMEM_OPCODE(); R.retptr.w.l = PC; M_JMP(i); };
-static void ld_a_ix0_a(void) { R.A = M_RDMEM(BIX0+R.A); }
-static void ret(void) { R.mb = R.retptr.b.h; M_JMP( R.retptr.b.l ); };
+static void add_a_cf(void) { R.A += CF; CF = 0; ZF = (R.A == 0); }
+static void tst_a(void)  { ZF = (R.A == 0); }
+static void clr_a(void)  { R.A = 0; ZF = (R.A == 0); }
+static void cmp_a_n(void)       { UINT8 i = M_RDMEM_OPCODE(); ZF = (R.A == i); CF = (R.A >= i); }
+static void xor_a_n(void)       { M_XOR(M_RDMEM_OPCODE()); }
+static void call(void) { UINT8 i = M_RDMEM_OPCODE(); R.retptr.w.l = PC; M_JMP(i); };
+static void ld_a_ix0_a(void) { R.A = M_RDMEM(BIX0 + R.A); }
+static void ret(void) { R.mb = R.retptr.b.h; M_JMP(R.retptr.b.l); };
 
-static const s_opcode opcode_8301[256]=
+static const s_opcode opcode_8301[256] =
 {
-	{C1, nop        },{C1,rora      },{C1, rola      },{C1,inc_b     },{C1,dec_b     },{C1, inc_a    },{C1, dec_a    },{C1, cpl      },
-	{C2,ld_a_ix0_0  },{C2,ld_a_ix0_1},{C2, ld_a_ix0_2},{C2,ld_a_ix0_3},{C2,ld_a_ix0_4},{C2,ld_a_ix0_5},{C2,ld_a_ix0_6},{C2,ld_a_ix0_7},
-	{C2,ld_a_ix1_0  },{C2,ld_a_ix1_1},{C2, ld_a_ix1_2},{C2,ld_a_ix1_3},{C2,ld_a_ix1_4},{C2,ld_a_ix1_5},{C2,ld_a_ix1_6},{C2,ld_a_ix1_7},
-	{C2,ld_ix2_0_a  },{C2,ld_ix2_1_a},{C2, ld_ix2_2_a},{C2,ld_ix2_3_a},{C2,ld_ix2_4_a},{C2,ld_ix2_5_a},{C2,ld_ix2_6_a},{C2,ld_ix2_7_a},
+	{ C1, nop }, { C1, rora }, { C1, rola }, { C1, inc_b }, { C1, dec_b }, { C1, inc_a }, { C1, dec_a }, { C1, cpl },
+	{ C2, ld_a_ix0_0 }, { C2, ld_a_ix0_1 }, { C2, ld_a_ix0_2 }, { C2, ld_a_ix0_3 }, { C2, ld_a_ix0_4 }, { C2, ld_a_ix0_5 }, { C2, ld_a_ix0_6 }, { C2, ld_a_ix0_7 },
+	{ C2, ld_a_ix1_0 }, { C2, ld_a_ix1_1 }, { C2, ld_a_ix1_2 }, { C2, ld_a_ix1_3 }, { C2, ld_a_ix1_4 }, { C2, ld_a_ix1_5 }, { C2, ld_a_ix1_6 }, { C2, ld_a_ix1_7 },
+	{ C2, ld_ix2_0_a }, { C2, ld_ix2_1_a }, { C2, ld_ix2_2_a }, { C2, ld_ix2_3_a }, { C2, ld_ix2_4_a }, { C2, ld_ix2_5_a }, { C2, ld_ix2_6_a }, { C2, ld_ix2_7_a },
 
-	{C2,ld_ix0_0_b  },{C2,ld_ix0_1_b},{C2, ld_ix0_2_b},{C2,ld_ix0_3_b},{C2,ld_ix0_4_b},{C2,ld_ix0_5_b},{C2,ld_ix0_6_b},{C2,ld_ix0_7_b},
-	{C2,undefined   },{C2,undefined },{C2, undefined },{C2,undefined },{C2,undefined },{C2,undefined },{C2,undefined },{C2,undefined },
-	{C2,undefined   },{C2,undefined },{C2, undefined },{C2,undefined },{C2,undefined },{C2,undefined },{C2,undefined },{C2,undefined },
-	{C2,bit_r0_0    },{C2,bit_r0_1  },{C2, bit_r0_2 },{C2, bit_r0_3 },{C2, bit_r0_4 },{C2, bit_r0_5 },{C2, bit_r0_6 },{C2, bit_r0_7 },
+	{ C2, ld_ix0_0_b }, { C2, ld_ix0_1_b }, { C2, ld_ix0_2_b }, { C2, ld_ix0_3_b }, { C2, ld_ix0_4_b }, { C2, ld_ix0_5_b }, { C2, ld_ix0_6_b }, { C2, ld_ix0_7_b },
+	{ C2, undefined }, { C2, undefined }, { C2, undefined }, { C2, undefined }, { C2, undefined }, { C2, undefined }, { C2, undefined }, { C2, undefined },
+	{ C2, undefined }, { C2, undefined }, { C2, undefined }, { C2, undefined }, { C2, undefined }, { C2, undefined }, { C2, undefined }, { C2, undefined },
+	{ C2, bit_r0_0 }, { C2, bit_r0_1 }, { C2, bit_r0_2 }, { C2, bit_r0_3 }, { C2, bit_r0_4 }, { C2, bit_r0_5 }, { C2, bit_r0_6 }, { C2, bit_r0_7 },
 
-	{C2, ld_a_r0    },{C2, ld_r0_a	},{C2, ld_a_r1	},{C2, ld_r1_a	},{C2, ld_a_r2	},{C2, ld_r2_a	},{C2, ld_a_r3	},{C2, ld_r3_a	},
-	{C2, ld_a_r4    },{C2, ld_r4_a	},{C2, ld_a_r5	},{C2, ld_r5_a	},{C2, ld_a_r6	},{C2, ld_r6_a	},{C2, ld_a_r7	},{C2, ld_r7_a	},
-	{C1, add_a_r0   },{C1, sub_a_r0	},{C1, add_a_r1	},{C1, sub_a_r1	},{C1, add_a_r2	},{C1, sub_a_r2	},{C1, add_a_r3	},{C1, sub_a_r3	},
-	{C1, add_a_r4   },{C1, sub_a_r4	},{C1, add_a_r5	},{C1, sub_a_r5	},{C1, add_a_r6	},{C1, sub_a_r6	},{C1, add_a_r7	},{C1, sub_a_r7	},
+	{ C2, ld_a_r0 }, { C2, ld_r0_a }, { C2, ld_a_r1 }, { C2, ld_r1_a }, { C2, ld_a_r2 }, { C2, ld_r2_a }, { C2, ld_a_r3 }, { C2, ld_r3_a },
+	{ C2, ld_a_r4 }, { C2, ld_r4_a }, { C2, ld_a_r5 }, { C2, ld_r5_a }, { C2, ld_a_r6 }, { C2, ld_r6_a }, { C2, ld_a_r7 }, { C2, ld_r7_a },
+	{ C1, add_a_r0 }, { C1, sub_a_r0 }, { C1, add_a_r1 }, { C1, sub_a_r1 }, { C1, add_a_r2 }, { C1, sub_a_r2 }, { C1, add_a_r3 }, { C1, sub_a_r3 },
+	{ C1, add_a_r4 }, { C1, sub_a_r4 }, { C1, add_a_r5 }, { C1, sub_a_r5 }, { C1, add_a_r6 }, { C1, sub_a_r6 }, { C1, add_a_r7 }, { C1, sub_a_r7 },
 
-	{C1, and_a_r0   },{C1, or_a_r0	},{C1, and_a_r1	},{C1, or_a_r1	},{C1, and_a_r2	},{C1, or_a_r2	},{C1, and_a_r3	},{C1, or_a_r3	},
-	{C1, and_a_r4	},{C1, or_a_r4	},{C1, and_a_r5	},{C1, or_a_r5	},{C1, and_a_r6	},{C1, or_a_r6	},{C1, and_a_r7	},{C1, or_a_r7	},
-	{C1, add_ix0_0	},{C1, add_ix0_1},{C1, add_ix0_2},{C1, add_ix0_3},{C1, add_ix0_4},{C1, add_ix0_5},{C1, add_ix0_6},{C1, add_ix0_7},
-	{C1, add_ix0_8	},{C1, add_ix0_9},{C1, add_ix0_a},{C1, add_ix0_b},{C1, add_ix0_c},{C1, add_ix0_d},{C1, add_ix0_e},{C1, add_ix0_f},
+	{ C1, and_a_r0 }, { C1, or_a_r0 }, { C1, and_a_r1 }, { C1, or_a_r1 }, { C1, and_a_r2 }, { C1, or_a_r2 }, { C1, and_a_r3 }, { C1, or_a_r3 },
+	{ C1, and_a_r4 }, { C1, or_a_r4 }, { C1, and_a_r5 }, { C1, or_a_r5 }, { C1, and_a_r6 }, { C1, or_a_r6 }, { C1, and_a_r7 }, { C1, or_a_r7 },
+	{ C1, add_ix0_0 }, { C1, add_ix0_1 }, { C1, add_ix0_2 }, { C1, add_ix0_3 }, { C1, add_ix0_4 }, { C1, add_ix0_5 }, { C1, add_ix0_6 }, { C1, add_ix0_7 },
+	{ C1, add_ix0_8 }, { C1, add_ix0_9 }, { C1, add_ix0_a }, { C1, add_ix0_b }, { C1, add_ix0_c }, { C1, add_ix0_d }, { C1, add_ix0_e }, { C1, add_ix0_f },
 
-	{C1, add_ix1_0	},{C1, add_ix1_1},{C1, add_ix1_2},{C1, add_ix1_3},{C1, add_ix1_4},{C1, add_ix1_5},{C1, add_ix1_6},{C1, add_ix1_7},
-	{C1, add_ix1_8	},{C1, add_ix1_9},{C1, add_ix1_a},{C1, add_ix1_b},{C1, add_ix1_c},{C1, add_ix1_d},{C1, add_ix1_e},{C1, add_ix1_f},
-	{C1, add_ix2_0	},{C1, add_ix2_1},{C1, add_ix2_2},{C1, add_ix2_3},{C1, add_ix2_4},{C1, add_ix2_5},{C1, add_ix2_6},{C1, add_ix2_7},
-	{C1, add_ix2_8	},{C1, add_ix2_9},{C1, add_ix2_a},{C1, add_ix2_b},{C1, add_ix2_c},{C1, add_ix2_d},{C1, add_ix2_e},{C1, add_ix2_f},
+	{ C1, add_ix1_0 }, { C1, add_ix1_1 }, { C1, add_ix1_2 }, { C1, add_ix1_3 }, { C1, add_ix1_4 }, { C1, add_ix1_5 }, { C1, add_ix1_6 }, { C1, add_ix1_7 },
+	{ C1, add_ix1_8 }, { C1, add_ix1_9 }, { C1, add_ix1_a }, { C1, add_ix1_b }, { C1, add_ix1_c }, { C1, add_ix1_d }, { C1, add_ix1_e }, { C1, add_ix1_f },
+	{ C1, add_ix2_0 }, { C1, add_ix2_1 }, { C1, add_ix2_2 }, { C1, add_ix2_3 }, { C1, add_ix2_4 }, { C1, add_ix2_5 }, { C1, add_ix2_6 }, { C1, add_ix2_7 },
+	{ C1, add_ix2_8 }, { C1, add_ix2_9 }, { C1, add_ix2_a }, { C1, add_ix2_b }, { C1, add_ix2_c }, { C1, add_ix2_d }, { C1, add_ix2_e }, { C1, add_ix2_f },
 
-	{C1, ld_base_0	},{C1, ld_base_1},{C1, ld_base_2},{C1, ld_base_3},{C1, ld_base_4},{C1, ld_base_5},{C1, ld_base_6},{C1, ld_base_7},
-	{C1, undefined	},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},
-	{C1, ld_bank_0	},{C1, ld_bank_1},{C1, ld_bank_2},{C1, ld_bank_3},{C2, stop     },{C1, undefined},{C1, undefined},{C1, undefined},
-	{C1, undefined	},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},{C1, undefined},
+	{ C1, ld_base_0 }, { C1, ld_base_1 }, { C1, ld_base_2 }, { C1, ld_base_3 }, { C1, ld_base_4 }, { C1, ld_base_5 }, { C1, ld_base_6 }, { C1, ld_base_7 },
+	{ C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined },
+	{ C1, ld_bank_0 }, { C1, ld_bank_1 }, { C1, ld_bank_2 }, { C1, ld_bank_3 }, { C2, stop }, { C1, undefined }, { C1, undefined }, { C1, undefined },
+	{ C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, undefined },
 
-	{C2, ld_ix0_n	},{C2, ld_ix1_n},{C2, ld_ix2_n	},{C2, ld_a_n	},{C2, ld_lp0_n	},{C2, ld_lp1_n	},{C2, ld_lp2_n	},{C2, ld_b_n	},
-	{C2, add_a_n	},{C2, sub_a_n	},{C2, and_a_n	},{C2, or_a_n	},{C2, djnz_lp0	},{C2, djnz_lp1	},{C2, djnz_lp2	},{C2, jnz		},
-	{C2, jnc			},{C2, jz		},{C2, jmp		},{C2,undefined2},{C2, op_d4    },{C2, op_d5    },{C2, op_d6    },{C2, op_d7    },
-	{C2, ld_a_abs  },{C2, ld_abs_a},{C2,cmp_a_n	},{C2,xor_a_n   },{C2,undefined2},{C2, op_dd    },{C2,undefined2},{C2, call},
+	{ C2, ld_ix0_n }, { C2, ld_ix1_n }, { C2, ld_ix2_n }, { C2, ld_a_n }, { C2, ld_lp0_n }, { C2, ld_lp1_n }, { C2, ld_lp2_n }, { C2, ld_b_n },
+	{ C2, add_a_n }, { C2, sub_a_n }, { C2, and_a_n }, { C2, or_a_n }, { C2, djnz_lp0 }, { C2, djnz_lp1 }, { C2, djnz_lp2 }, { C2, jnz },
+	{ C2, jnc }, { C2, jz }, { C2, jmp }, { C2, undefined2 }, { C2, op_d4 }, { C2, op_d5 }, { C2, op_d6 }, { C2, op_d7 },
+	{ C2, ld_a_abs }, { C2, ld_abs_a }, { C2, cmp_a_n }, { C2, xor_a_n }, { C2, undefined2 }, { C2, op_dd }, { C2, undefined2 }, { C2, call },
 
-	{C1, dec_ix0	},{C1, undefined},{C1, undefined},{C1, ld_a_x   },{C1, undefined},{C1, ld_a_b   },{C1, exg_a_lp0   },{C1, undefined},
-	{C1, ld_ix0_a	},{C1, ld_ix1_a },{C1, ld_ix2_a },{C1, ld_x_a   },{C1, undefined},{C1, ld_b_a   },{C1, ld_lp0_a   },{C1, undefined},
-	{C1, undefined	},{C1,exg_ix0_ix2},{C1,op_ldir  },{C1, undefined},{C1, undefined},{C1, undefined},{C1, op_f6    },{C1, undefined},
-	{C1, op_f8		},{C1, op_f9    },{C1, add_a_cf },{C1, undefined},{C1, tst_a    },{C1, clr_a	},{C1,ld_a_ix0_a},{C1, ret }
+	{ C1, dec_ix0 }, { C1, undefined }, { C1, undefined }, { C1, ld_a_x }, { C1, undefined }, { C1, ld_a_b }, { C1, exg_a_lp0 }, { C1, undefined },
+	{ C1, ld_ix0_a }, { C1, ld_ix1_a }, { C1, ld_ix2_a }, { C1, ld_x_a }, { C1, undefined }, { C1, ld_b_a }, { C1, ld_lp0_a }, { C1, undefined },
+	{ C1, undefined }, { C1, exg_ix0_ix2 }, { C1, op_ldir }, { C1, undefined }, { C1, undefined }, { C1, undefined }, { C1, op_f6 }, { C1, undefined },
+	{ C1, op_f8 }, { C1, op_f9 }, { C1, add_a_cf }, { C1, undefined }, { C1, tst_a }, { C1, clr_a }, { C1, ld_a_ix0_a }, { C1, ret }
 };
 #endif
 
-
-static void ALPHA8201_init (int index, int clock, const void *config, int (*irqcallback)(int))
+static void ALPHA8201_init(int index, int clock, const void* config, int (*irqcallback)(int))
 {
 	state_save_register_item_array("ALPHA8201", index, R.RAM);
 	state_save_register_item("ALPHA8201", index, R.PREVPC);
@@ -687,21 +684,21 @@ static void ALPHA8201_init (int index, int clock, const void *config, int (*irqc
 /**
  * Reset registers to their initial values
  */
-static void ALPHA8201_reset (void)
+static void ALPHA8201_reset(void)
 {
-	PC     = 0;
+	PC = 0;
 	regPTR = 0;
-	ZF     = 0;
-	CF     = 0;
-	R.mb   = 0;
-	BIX0   = 0;
-	BIX1   = 0;
-	BIX2   = 0;
-	LP0    = 0;
-	LP1    = 0;
-	LP2    = 0;
-	R.A    = 0;
-	R.B   = 0;
+	ZF = 0;
+	CF = 0;
+	R.mb = 0;
+	BIX0 = 0;
+	BIX1 = 0;
+	BIX2 = 0;
+	LP0 = 0;
+	LP1 = 0;
+	LP2 = 0;
+	R.A = 0;
+	R.B = 0;
 #if HANDLE_HALT_LINE
 	R.halt = 0;
 #endif
@@ -710,7 +707,7 @@ static void ALPHA8201_reset (void)
 /**
  * Shut down CPU emulation
  */
-static void ALPHA8201_exit (void)
+static void ALPHA8201_exit(void)
 {
 	/* nothing to do ? */
 }
@@ -718,7 +715,7 @@ static void ALPHA8201_exit (void)
 /**
  * Execute cycles CPU cycles. Return number of cycles really executed
  */
-static int alpha8xxx_execute(const s_opcode *op_map,int cycles)
+static int alpha8xxx_execute(const s_opcode* op_map, int cycles)
 {
 	unsigned opcode;
 	UINT8 pcptr;
@@ -726,48 +723,44 @@ static int alpha8xxx_execute(const s_opcode *op_map,int cycles)
 	ALPHA8201_ICount = cycles;
 
 #if HANDLE_HALT_LINE
-	if(R.halt)
+	if (R.halt)
 		return cycles;
 #endif
 
 	/* setup address bank & fall safe */
 	R.ix0.b.h =
-	R.ix1.b.h =
-	R.ix2.b.h = (R.pc.b.h &= 3);
+		R.ix1.b.h =
+		R.ix2.b.h = (R.pc.b.h &= 3);
 
 	/* reset start hack */
-	if(PC<0x20)
+	if (PC < 0x20)
 		R.mb |= 0x08;
 
-	do
-	{
-		if(R.mb & 0x08)
-		{
+	do{
+		if (R.mb & 0x08) {
 			pcptr = M_RDMEM(0x001) & 0x1f; /* pointer of entry point */
 			ALPHA8201_ICount -= C1;
 
 			/* entry point scan phase */
-			if( (pcptr&1) == 0)
-			{
+			if ((pcptr & 1) == 0) {
 				/* EVEN , get PC low */
 				R.pc.b.l = M_RDMEM(pcptr);
 				ALPHA8201_ICount -= C1;
-				M_WRMEM(0x001,pcptr+1);
+				M_WRMEM(0x001, pcptr + 1);
 				continue;
 			}
 
 			/* ODD , check HALT flag */
-			R.mb   = M_RDMEM(pcptr) & (0x08|0x03);
+			R.mb = M_RDMEM(pcptr) & (0x08 | 0x03);
 			ALPHA8201_ICount -= C1;
 
 			/* not entryaddress 000,001 */
-			if(pcptr<2) R.mb |= 0x08;
+			if (pcptr < 2) R.mb |= 0x08;
 
-			if(R.mb & 0x08)
-			{
+			if (R.mb & 0x08) {
 				/* HALTED current entry point . next one */
-				pcptr = (pcptr+1)&0x1f;
-				M_WRMEM(0x001,pcptr);
+				pcptr = (pcptr + 1) & 0x1f;
+				M_WRMEM(0x001, pcptr);
 				ALPHA8201_ICount -= C1;
 				continue;
 			}
@@ -776,59 +769,59 @@ static int alpha8xxx_execute(const s_opcode *op_map,int cycles)
 			M_JMP(R.pc.b.l);
 
 #if SHOW_ENTRY_POINT
-logerror("ALPHA8201 START ENTRY=%02X PC=%03X\n",pcptr,PC);
-printf("ALPHA8201 START ENTRY=%02X PC=%03X\n",pcptr,PC);
+			logerror("ALPHA8201 START ENTRY=%02X PC=%03X\n", pcptr, PC);
+			printf("ALPHA8201 START ENTRY=%02X PC=%03X\n", pcptr, PC);
 #endif
 		}
 
 		/* run */
 		R.PREVPC = PC;
 		CALL_MAME_DEBUG;
-		opcode =M_RDOP(PC);
+		opcode = M_RDOP(PC);
 #if TRACE_PC
-printf("ALPHA8201:  PC = %03x,  opcode = %02x\n", PC, opcode);
+		printf("ALPHA8201:  PC = %03x,  opcode = %02x\n", PC, opcode);
 #endif
 		PCL++;
 		inst_cycles = op_map[opcode].cycles;
 		(*(op_map[opcode].function))();
 		ALPHA8201_ICount -= inst_cycles;
-	} while (ALPHA8201_ICount>0);
+	} while (ALPHA8201_ICount > 0);
 
 	return cycles - ALPHA8201_ICount;
 }
 
 #if (HAS_ALPHA8201)
-static int ALPHA8201_execute(int cycles) { return alpha8xxx_execute(opcode_8201,cycles); }
+static int ALPHA8201_execute(int cycles) { return alpha8xxx_execute(opcode_8201, cycles); }
 #endif
 
 #if (HAS_ALPHA8301)
-static int ALPHA8301_execute(int cycles) { return alpha8xxx_execute(opcode_8301,cycles); }
+static int ALPHA8301_execute(int cycles) { return alpha8xxx_execute(opcode_8301, cycles); }
 #endif
 
 /**
  * Get all registers in given buffer
  */
-static void ALPHA8201_get_context (void *dst)
+static void ALPHA8201_get_context(void* dst)
 {
-	if( dst )
+	if (dst)
 		*(ALPHA8201_Regs*)dst = R;
 }
 
 /**
  * Set all registers to given values
  */
-static void ALPHA8201_set_context (void *src)
+static void ALPHA8201_set_context(void* src)
 {
-	if( src )
+	if (src)
 		R = *(ALPHA8201_Regs*)src;
 }
 
-static offs_t ALPHA8201_dasm(char *buffer, offs_t pc)
+static offs_t ALPHA8201_dasm(char* buffer, offs_t pc)
 {
-#ifdef	MAME_DEBUG
-	return Dasm8201(buffer,pc);
+#ifdef  MAME_DEBUG
+	return Dasm8201(buffer, pc);
 #else
-	sprintf( buffer, "$%02X", cpu_readop(pc) );
+	sprintf(buffer, "$%02X", cpu_readop(pc));
 	return 1;
 #endif
 }
@@ -839,170 +832,164 @@ static offs_t ALPHA8201_dasm(char *buffer, offs_t pc)
 static void set_irq_line(int irqline, int state)
 {
 #if HANDLE_HALT_LINE
-	if(irqline == INPUT_LINE_HALT)
-	{
-		R.halt = (state==ASSERT_LINE) ? 1 : 0;
+	if (irqline == INPUT_LINE_HALT) {
+		R.halt = (state == ASSERT_LINE) ? 1 : 0;
 		change_pc(PC);
 	}
 #endif
 }
 
-static void ALPHA8201_set_info(UINT32 state, union cpuinfo *info)
+static void ALPHA8201_set_info(UINT32 state, union cpuinfo* info)
 {
-	switch (state)
-	{
+	switch (state) {
 #if HANDLE_HALT_LINE
-		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_HALT:	set_irq_line(INPUT_LINE_HALT, info->i);	break;
+	case CPUINFO_INT_INPUT_STATE + INPUT_LINE_HALT : set_irq_line(INPUT_LINE_HALT, info->i); break;
 #endif
-		case CPUINFO_INT_PC:
-		case CPUINFO_INT_REGISTER + ALPHA8201_PC:			PC = info->i;							break;
-		case CPUINFO_INT_SP:
-		case CPUINFO_INT_REGISTER + ALPHA8201_SP:			M_WRMEM(0x001,info->i);					break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_RB:			regPTR = (info->i & 7)<<3;				break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_MB:			R.mb = info->i & 0x03;					break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_IX0:			IX0 = info->i;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_IX1:			IX1 = info->i;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_IX2:			IX2 = info->i;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_LP0:			LP0 = info->i;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_LP1:			LP1 = info->i;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_LP2:			LP2 = info->i;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_A:			R.A = info->i;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_B:			R.B = info->i;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_R0:			R0 = info->i;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_R1:			R1 = info->i;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_R2:			R2 = info->i;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_R3:			R3 = info->i;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_R4:			R4 = info->i;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_R5:			R5 = info->i;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_R6:			R6 = info->i;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_R7:			R7 = info->i;							break;
+	case CPUINFO_INT_PC :
+	case CPUINFO_INT_REGISTER + ALPHA8201_PC :                       PC = info->i; break;
+	case CPUINFO_INT_SP :
+	case CPUINFO_INT_REGISTER + ALPHA8201_SP :                       M_WRMEM(0x001, info->i); break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_RB :                       regPTR = (info->i & 7) << 3; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_MB :                       R.mb = info->i & 0x03; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_IX0 :                      IX0 = info->i; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_IX1 :                      IX1 = info->i; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_IX2 :                      IX2 = info->i; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_LP0 :                      LP0 = info->i; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_LP1 :                      LP1 = info->i; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_LP2 :                      LP2 = info->i; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_A :                        R.A = info->i; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_B :                        R.B = info->i; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_R0 :                       R0 = info->i; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_R1 :                       R1 = info->i; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_R2 :                       R2 = info->i; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_R3 :                       R3 = info->i; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_R4 :                       R4 = info->i; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_R5 :                       R5 = info->i; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_R6 :                       R6 = info->i; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_R7 :                       R7 = info->i; break;
 	}
 }
-
-
 
 /**
  * 8201 and 8301
  */
-static void alpha8xxx_get_info(UINT32 state, union cpuinfo *info)
+static void alpha8xxx_get_info(UINT32 state, union cpuinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(R);					break;
-		case CPUINFO_INT_INPUT_LINES:					info->i = 0;							break;
-		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
-		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_LE;					break;
-		case CPUINFO_INT_CLOCK_DIVIDER:					info->i = 1;							break;
-		case CPUINFO_INT_MIN_INSTRUCTION_BYTES:			info->i = 1;							break;
-		case CPUINFO_INT_MAX_INSTRUCTION_BYTES:			info->i = 2;							break;
-		case CPUINFO_INT_MIN_CYCLES:					info->i = 1;							break;
-		case CPUINFO_INT_MAX_CYCLES:					info->i = 16;							break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case CPUINFO_INT_CONTEXT_SIZE :                                  info->i = sizeof(R); break;
+	case CPUINFO_INT_INPUT_LINES :                                   info->i = 0; break;
+	case CPUINFO_INT_DEFAULT_IRQ_VECTOR :                    info->i = 0; break;
+	case CPUINFO_INT_ENDIANNESS :                                    info->i = CPU_IS_LE; break;
+	case CPUINFO_INT_CLOCK_DIVIDER :                                 info->i = 1; break;
+	case CPUINFO_INT_MIN_INSTRUCTION_BYTES :                 info->i = 1; break;
+	case CPUINFO_INT_MAX_INSTRUCTION_BYTES :                 info->i = 2; break;
+	case CPUINFO_INT_MIN_CYCLES :                                    info->i = 1; break;
+	case CPUINFO_INT_MAX_CYCLES :                                    info->i = 16; break;
 
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM:	info->i = 8;					break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM: info->i = 10;					break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM: info->i = 0;					break;
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_DATA:	info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_DATA: 	info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_DATA: 	info->i = 0;					break;
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO:		info->i = 8;					break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO: 		info->i = 6;					break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO: 		info->i = 0;					break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 8; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 10; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM : info->i = 0; break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO :              info->i = 8; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO :              info->i = 6; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO :              info->i = 0; break;
 #if HANDLE_HALT_LINE
-		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_HALT:		info->i = R.halt ? ASSERT_LINE : CLEAR_LINE; break;
+	case CPUINFO_INT_INPUT_STATE + INPUT_LINE_HALT :         info->i = R.halt ? ASSERT_LINE : CLEAR_LINE; break;
 #endif
-		case CPUINFO_INT_PREVIOUSPC:						info->i = R.PREVPC;						break;
-		case CPUINFO_INT_PC:
-		case CPUINFO_INT_REGISTER + ALPHA8201_PC:			info->i = PC & 0x3ff;					break;
-		case CPUINFO_INT_SP:
-		case CPUINFO_INT_REGISTER + ALPHA8201_SP:			info->i = M_RDMEM(0x001);				break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_RB:			info->i = regPTR;						break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_MB:			info->i = R.mb;						break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_ZF:			info->i = ZF;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_CF:			info->i = CF;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_IX0:			info->i = IX0;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_IX1:			info->i = IX1;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_IX2:			info->i = IX2;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_LP0:			info->i = LP0;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_LP1:			info->i = LP1;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_LP2:			info->i = LP2;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_A:			info->i = R.A;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_B:			info->i = R.B;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_R0:			info->i = R0;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_R1:			info->i = R1;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_R2:			info->i = R2;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_R3:			info->i = R3;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_R4:			info->i = R4;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_R5:			info->i = R5;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_R6:			info->i = R6;							break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_R7:			info->i = R7;							break;
+	case CPUINFO_INT_PREVIOUSPC :                                            info->i = R.PREVPC; break;
+	case CPUINFO_INT_PC :
+	case CPUINFO_INT_REGISTER + ALPHA8201_PC :                       info->i = PC & 0x3ff; break;
+	case CPUINFO_INT_SP :
+	case CPUINFO_INT_REGISTER + ALPHA8201_SP :                       info->i = M_RDMEM(0x001); break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_RB :                       info->i = regPTR; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_MB :                       info->i = R.mb; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_ZF :                       info->i = ZF; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_CF :                       info->i = CF; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_IX0 :                      info->i = IX0; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_IX1 :                      info->i = IX1; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_IX2 :                      info->i = IX2; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_LP0 :                      info->i = LP0; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_LP1 :                      info->i = LP1; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_LP2 :                      info->i = LP2; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_A :                        info->i = R.A; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_B :                        info->i = R.B; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_R0 :                       info->i = R0; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_R1 :                       info->i = R1; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_R2 :                       info->i = R2; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_R3 :                       info->i = R3; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_R4 :                       info->i = R4; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_R5 :                       info->i = R5; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_R6 :                       info->i = R6; break;
+	case CPUINFO_INT_REGISTER + ALPHA8201_R7 :                       info->i = R7; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case CPUINFO_PTR_SET_INFO:						info->setinfo = ALPHA8201_set_info;		break;
-		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = ALPHA8201_get_context;	break;
-		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = ALPHA8201_set_context;	break;
-		case CPUINFO_PTR_INIT:							info->init = ALPHA8201_init;				break;
-		case CPUINFO_PTR_RESET:							info->reset = ALPHA8201_reset;				break;
-		case CPUINFO_PTR_EXIT:							info->exit = ALPHA8201_exit;				break;
-		case CPUINFO_PTR_EXECUTE:						info->execute = ALPHA8201_execute;			break;
-		case CPUINFO_PTR_BURN:							info->burn = NULL;						break;
-		case CPUINFO_PTR_DISASSEMBLE:					info->disassemble = ALPHA8201_dasm;			break;
-		case CPUINFO_PTR_INSTRUCTION_COUNTER:			info->icount = &ALPHA8201_ICount;			break;
-		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = ALPHA8201_reg_layout;				break;
-		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = ALPHA8201_win_layout;				break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case CPUINFO_PTR_SET_INFO :                                              info->setinfo = ALPHA8201_set_info; break;
+	case CPUINFO_PTR_GET_CONTEXT :                                   info->getcontext = ALPHA8201_get_context; break;
+	case CPUINFO_PTR_SET_CONTEXT :                                   info->setcontext = ALPHA8201_set_context; break;
+	case CPUINFO_PTR_INIT :                                                  info->init = ALPHA8201_init; break;
+	case CPUINFO_PTR_RESET :                                                 info->reset = ALPHA8201_reset; break;
+	case CPUINFO_PTR_EXIT :                                                  info->exit = ALPHA8201_exit; break;
+	case CPUINFO_PTR_EXECUTE :                                               info->execute = ALPHA8201_execute; break;
+	case CPUINFO_PTR_BURN :                                                  info->burn = NULL; break;
+	case CPUINFO_PTR_DISASSEMBLE :                                   info->disassemble = ALPHA8201_dasm; break;
+	case CPUINFO_PTR_INSTRUCTION_COUNTER :                   info->icount = &ALPHA8201_ICount; break;
+	case CPUINFO_PTR_REGISTER_LAYOUT :                               info->p = ALPHA8201_reg_layout; break;
+	case CPUINFO_PTR_WINDOW_LAYOUT :                                 info->p = ALPHA8201_win_layout; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "AlphaDenshi MCU"); break;
-		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "0.1"); break;
-		case CPUINFO_STR_CORE_FILE:						strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
-		case CPUINFO_STR_CORE_CREDITS:					strcpy(info->s = cpuintrf_temp_str(), "Copyright (C) 2006 by Tatsuyuki Satoh"); break;
-		case CPUINFO_STR_FLAGS:							sprintf(info->s = cpuintrf_temp_str(), "%c%c", CF?'C':'.',ZF?'Z':'.'); break;
-		case CPUINFO_STR_REGISTER + ALPHA8201_PC:		sprintf(info->s = cpuintrf_temp_str(), "PC:%03X", PC); break;
-		case CPUINFO_STR_REGISTER + ALPHA8201_SP:		sprintf(info->s = cpuintrf_temp_str(), "SP:%02X", M_RDMEM(0x001) ); break;
-		case CPUINFO_STR_REGISTER + ALPHA8201_RB:		sprintf(info->s = cpuintrf_temp_str(), "RB:%02X", regPTR>>3); break;
-		case CPUINFO_STR_REGISTER + ALPHA8201_MB:		sprintf(info->s = cpuintrf_temp_str(), "MB:%X", R.mb); break;
-		case CPUINFO_STR_REGISTER + ALPHA8201_IX0:		sprintf(info->s = cpuintrf_temp_str(), "IX0:%02X", IX0); break;
-		case CPUINFO_STR_REGISTER + ALPHA8201_IX1:		sprintf(info->s = cpuintrf_temp_str(), "IX1:%02X", IX1); break;
-		case CPUINFO_STR_REGISTER + ALPHA8201_IX2:		sprintf(info->s = cpuintrf_temp_str(), "IX2:%02X", IX2); break;
-		case CPUINFO_STR_REGISTER + ALPHA8201_LP0:		sprintf(info->s = cpuintrf_temp_str(), "LP0:%02X", LP0); break;
-		case CPUINFO_STR_REGISTER + ALPHA8201_LP1:		sprintf(info->s = cpuintrf_temp_str(), "LP1:%02X", LP1); break;
-		case CPUINFO_STR_REGISTER + ALPHA8201_LP2:		sprintf(info->s = cpuintrf_temp_str(), "LP2:%02X", LP2); break;
-		case CPUINFO_STR_REGISTER + ALPHA8201_A:		sprintf(info->s = cpuintrf_temp_str(), "A:%02X", R.A); break;
-		case CPUINFO_STR_REGISTER + ALPHA8201_B:		sprintf(info->s = cpuintrf_temp_str(), "B:%02X", R.B); break;
-		case CPUINFO_STR_REGISTER + ALPHA8201_R0:		sprintf(info->s = cpuintrf_temp_str(), "R0:%02X", R0); break;
-		case CPUINFO_STR_REGISTER + ALPHA8201_R1:		sprintf(info->s = cpuintrf_temp_str(), "R1:%02X", R1); break;
-		case CPUINFO_STR_REGISTER + ALPHA8201_R2:		sprintf(info->s = cpuintrf_temp_str(), "R2:%02X", R2); break;
-		case CPUINFO_STR_REGISTER + ALPHA8201_R3:		sprintf(info->s = cpuintrf_temp_str(), "R3:%02X", R3); break;
-		case CPUINFO_STR_REGISTER + ALPHA8201_R4:		sprintf(info->s = cpuintrf_temp_str(), "R4:%02X", R4); break;
-		case CPUINFO_STR_REGISTER + ALPHA8201_R5:		sprintf(info->s = cpuintrf_temp_str(), "R5:%02X", R5); break;
-		case CPUINFO_STR_REGISTER + ALPHA8201_R6:		sprintf(info->s = cpuintrf_temp_str(), "R6:%02X", R6); break;
-		case CPUINFO_STR_REGISTER + ALPHA8201_R7:		sprintf(info->s = cpuintrf_temp_str(), "R7:%02X", R7); break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case CPUINFO_STR_CORE_FAMILY :                                   strcpy(info->s = cpuintrf_temp_str(), "AlphaDenshi MCU"); break;
+	case CPUINFO_STR_CORE_VERSION :                                  strcpy(info->s = cpuintrf_temp_str(), "0.1"); break;
+	case CPUINFO_STR_CORE_FILE :                                             strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
+	case CPUINFO_STR_CORE_CREDITS :                                  strcpy(info->s = cpuintrf_temp_str(), "Copyright (C) 2006 by Tatsuyuki Satoh"); break;
+	case CPUINFO_STR_FLAGS :                                                 sprintf(info->s = cpuintrf_temp_str(), "%c%c", CF ? 'C' : '.', ZF ? 'Z' : '.'); break;
+	case CPUINFO_STR_REGISTER + ALPHA8201_PC :               sprintf(info->s = cpuintrf_temp_str(), "PC:%03X", PC); break;
+	case CPUINFO_STR_REGISTER + ALPHA8201_SP :               sprintf(info->s = cpuintrf_temp_str(), "SP:%02X", M_RDMEM(0x001)); break;
+	case CPUINFO_STR_REGISTER + ALPHA8201_RB :               sprintf(info->s = cpuintrf_temp_str(), "RB:%02X", regPTR >> 3); break;
+	case CPUINFO_STR_REGISTER + ALPHA8201_MB :               sprintf(info->s = cpuintrf_temp_str(), "MB:%X", R.mb); break;
+	case CPUINFO_STR_REGISTER + ALPHA8201_IX0 :              sprintf(info->s = cpuintrf_temp_str(), "IX0:%02X", IX0); break;
+	case CPUINFO_STR_REGISTER + ALPHA8201_IX1 :              sprintf(info->s = cpuintrf_temp_str(), "IX1:%02X", IX1); break;
+	case CPUINFO_STR_REGISTER + ALPHA8201_IX2 :              sprintf(info->s = cpuintrf_temp_str(), "IX2:%02X", IX2); break;
+	case CPUINFO_STR_REGISTER + ALPHA8201_LP0 :              sprintf(info->s = cpuintrf_temp_str(), "LP0:%02X", LP0); break;
+	case CPUINFO_STR_REGISTER + ALPHA8201_LP1 :              sprintf(info->s = cpuintrf_temp_str(), "LP1:%02X", LP1); break;
+	case CPUINFO_STR_REGISTER + ALPHA8201_LP2 :              sprintf(info->s = cpuintrf_temp_str(), "LP2:%02X", LP2); break;
+	case CPUINFO_STR_REGISTER + ALPHA8201_A :                sprintf(info->s = cpuintrf_temp_str(), "A:%02X", R.A); break;
+	case CPUINFO_STR_REGISTER + ALPHA8201_B :                sprintf(info->s = cpuintrf_temp_str(), "B:%02X", R.B); break;
+	case CPUINFO_STR_REGISTER + ALPHA8201_R0 :               sprintf(info->s = cpuintrf_temp_str(), "R0:%02X", R0); break;
+	case CPUINFO_STR_REGISTER + ALPHA8201_R1 :               sprintf(info->s = cpuintrf_temp_str(), "R1:%02X", R1); break;
+	case CPUINFO_STR_REGISTER + ALPHA8201_R2 :               sprintf(info->s = cpuintrf_temp_str(), "R2:%02X", R2); break;
+	case CPUINFO_STR_REGISTER + ALPHA8201_R3 :               sprintf(info->s = cpuintrf_temp_str(), "R3:%02X", R3); break;
+	case CPUINFO_STR_REGISTER + ALPHA8201_R4 :               sprintf(info->s = cpuintrf_temp_str(), "R4:%02X", R4); break;
+	case CPUINFO_STR_REGISTER + ALPHA8201_R5 :               sprintf(info->s = cpuintrf_temp_str(), "R5:%02X", R5); break;
+	case CPUINFO_STR_REGISTER + ALPHA8201_R6 :               sprintf(info->s = cpuintrf_temp_str(), "R6:%02X", R6); break;
+	case CPUINFO_STR_REGISTER + ALPHA8201_R7 :               sprintf(info->s = cpuintrf_temp_str(), "R7:%02X", R7); break;
 	}
 }
 #if (HAS_ALPHA8201)
-void alpha8201_get_info(UINT32 state, union cpuinfo *info)
+void alpha8201_get_info(UINT32 state, union cpuinfo* info)
 {
-	switch (state)
-	{
-	case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "ALPHA-8201");	break;
-	case CPUINFO_PTR_EXECUTE:						info->execute = ALPHA8201_execute;						break;
-	default:
+	switch (state) {
+	case CPUINFO_STR_NAME :                                                  strcpy(info->s = cpuintrf_temp_str(), "ALPHA-8201"); break;
+	case CPUINFO_PTR_EXECUTE :                                               info->execute = ALPHA8201_execute; break;
+	default :
 		/* 8201 / 8301 */
-		alpha8xxx_get_info(state,info);
+		alpha8xxx_get_info(state, info);
 	}
 }
 #endif
 
 #if (HAS_ALPHA8301)
-void alpha8301_get_info(UINT32 state, union cpuinfo *info)
+void alpha8301_get_info(UINT32 state, union cpuinfo* info)
 {
-	switch (state)
-	{
-	case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "ALPHA-8301");	break;
-	case CPUINFO_PTR_EXECUTE:						info->execute = ALPHA8301_execute;						break;
-	default:
+	switch (state) {
+	case CPUINFO_STR_NAME :                                                  strcpy(info->s = cpuintrf_temp_str(), "ALPHA-8301"); break;
+	case CPUINFO_PTR_EXECUTE :                                               info->execute = ALPHA8301_execute; break;
+	default :
 		/* 8201 / 8301 */
-		alpha8xxx_get_info(state,info);
+		alpha8xxx_get_info(state, info);
 	}
 }
 #endif
+

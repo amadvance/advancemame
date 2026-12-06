@@ -77,11 +77,9 @@
 #include "utils.h"
 #include "mamecore.h"
 
-
 #define APPLE35_TAG "a35_tag"
 
-struct apple35_tag
-{
+struct apple35_tag {
 	UINT32 data_offset;
 	UINT32 data_size;
 	UINT8 format_byte;
@@ -93,66 +91,64 @@ struct apple35_tag
 	UINT32 tag_size;
 };
 
-
-
 /* normal number of sector for each track */
 static const UINT8 apple35_tracklen_800kb[80] =
 {
 	12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12,
 	11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11,
 	10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10,
-	 9,  9,  9,  9,  9,  9,  9,  9,  9,  9,  9,  9,  9,  9,  9,  9,
-	 8,  8,  8,  8,  8,  8,  8,  8,  8,  8,  8,  8,  8,  8,  8,  8
+	9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9,
+	8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8
 };
 
 /* blocks of data used to nibblize tracks */
 static const UINT8 diskbytes[] =
 {
-	0x96, 0x97, 0x9A, 0x9B,  0x9D, 0x9E, 0x9F, 0xA6, /* 0x00 */
-	0xA7, 0xAB, 0xAC, 0xAD,  0xAE, 0xAF, 0xB2, 0xB3,
-	0xB4, 0xB5, 0xB6, 0xB7,  0xB9, 0xBA, 0xBB, 0xBC, /* 0x10 */
-	0xBD, 0xBE, 0xBF, 0xCB,  0xCD, 0xCE, 0xCF, 0xD3,
-	0xD6, 0xD7, 0xD9, 0xDA,  0xDB, 0xDC, 0xDD, 0xDE, /* 0x20 */
-	0xDF, 0xE5, 0xE6, 0xE7,  0xE9, 0xEA, 0xEB, 0xEC,
-	0xED, 0xEE, 0xEF, 0xF2,  0xF3, 0xF4, 0xF5, 0xF6, /* 0x30 */
-	0xF7, 0xF9, 0xFA, 0xFB,  0xFC, 0xFD, 0xFE, 0xFF
+	0x96, 0x97, 0x9A, 0x9B, 0x9D, 0x9E, 0x9F, 0xA6, /* 0x00 */
+	0xA7, 0xAB, 0xAC, 0xAD, 0xAE, 0xAF, 0xB2, 0xB3,
+	0xB4, 0xB5, 0xB6, 0xB7, 0xB9, 0xBA, 0xBB, 0xBC, /* 0x10 */
+	0xBD, 0xBE, 0xBF, 0xCB, 0xCD, 0xCE, 0xCF, 0xD3,
+	0xD6, 0xD7, 0xD9, 0xDA, 0xDB, 0xDC, 0xDD, 0xDE, /* 0x20 */
+	0xDF, 0xE5, 0xE6, 0xE7, 0xE9, 0xEA, 0xEB, 0xEC,
+	0xED, 0xEE, 0xEF, 0xF2, 0xF3, 0xF4, 0xF5, 0xF6, /* 0x30 */
+	0xF7, 0xF9, 0xFA, 0xFB, 0xFC, 0xFD, 0xFE, 0xFF
 };
 
 /* reverse lookup of diskbytes */
 static const INT16 rev_diskbytes[] =
 {
-	-1,   -1,   -1,   -1,    -1,   -1,   -1,   -1,   /* 0x00 */
-	-1,   -1,   -1,   -1,    -1,   -1,   -1,   -1,
-	-1,   -1,   -1,   -1,    -1,   -1,   -1,   -1,   /* 0x10 */
-	-1,   -1,   -1,   -1,    -1,   -1,   -1,   -1,
-	-1,   -1,   -1,   -1,    -1,   -1,   -1,   -1,   /* 0x20 */
-	-1,   -1,   -1,   -1,    -1,   -1,   -1,   -1,
-	-1,   -1,   -1,   -1,    -1,   -1,   -1,   -1,   /* 0x30 */
-	-1,   -1,   -1,   -1,    -1,   -1,   -1,   -1,
-	-1,   -1,   -1,   -1,    -1,   -1,   -1,   -1,   /* 0x40 */
-	-1,   -1,   -1,   -1,    -1,   -1,   -1,   -1,
-	-1,   -1,   -1,   -1,    -1,   -1,   -1,   -1,   /* 0x50 */
-	-1,   -1,   -1,   -1,    -1,   -1,   -1,   -1,
-	-1,   -1,   -1,   -1,    -1,   -1,   -1,   -1,   /* 0x60 */
-	-1,   -1,   -1,   -1,    -1,   -1,   -1,   -1,
-	-1,   -1,   -1,   -1,    -1,   -1,   -1,   -1,   /* 0x70 */
-	-1,   -1,   -1,   -1,    -1,   -1,   -1,   -1,
-	-1,   -1,   -1,   -1,    -1,   -1,   -1,   -1,   /* 0x80 */
-	-1,   -1,   -1,   -1,    -1,   -1,   -1,   -1,
-	-1,   -1,   -1,   -1,    -1,   -1,   0x00, 0x01, /* 0x90 */
-	-1,   -1,   0x02, 0x03,  -1,   0x04, 0x05, 0x06,
-	-1,   -1,   -1,   -1,    -1,   -1,   0x07, 0x08, /* 0xA0 */
-	-1,   -1,   -1,   0x09,  0x0A, 0x0B, 0x0C, 0x0D,
-	-1,   -1,   0x0E, 0x0F,  0x10, 0x11, 0x12, 0x13, /* 0xB0 */
-	-1,   0x14, 0x15, 0x16,  0x17, 0x18, 0x19, 0x1A,
-	-1,   -1,   -1,   -1,    -1,   -1,   -1,   -1,   /* 0xC0 */
-	-1,   -1,   -1,   0x1B,  -1,   0x1C, 0x1D, 0x1E,
-	-1,   -1,   -1,   0x1F,  -1,   -1,   0x20, 0x21, /* 0xD0 */
-	-1,   0x22, 0x23, 0x24,  0x25, 0x26, 0x27, 0x28,
-	-1,   -1,   -1,   -1,    -1,   0x29, 0x2A, 0x2B, /* 0xE0 */
-	-1,   0x2C, 0x2D, 0x2E,  0x2F, 0x30, 0x31, 0x32,
-	-1,   -1,   0x33, 0x34,  0x35, 0x36, 0x37, 0x38, /* 0xF0 */
-	-1,   0x39, 0x3A, 0x3B,  0x3C, 0x3D, 0x3E, 0x3F
+	-1, -1, -1, -1, -1, -1, -1, -1, /* 0x00 */
+	-1, -1, -1, -1, -1, -1, -1, -1,
+	-1, -1, -1, -1, -1, -1, -1, -1, /* 0x10 */
+	-1, -1, -1, -1, -1, -1, -1, -1,
+	-1, -1, -1, -1, -1, -1, -1, -1, /* 0x20 */
+	-1, -1, -1, -1, -1, -1, -1, -1,
+	-1, -1, -1, -1, -1, -1, -1, -1, /* 0x30 */
+	-1, -1, -1, -1, -1, -1, -1, -1,
+	-1, -1, -1, -1, -1, -1, -1, -1, /* 0x40 */
+	-1, -1, -1, -1, -1, -1, -1, -1,
+	-1, -1, -1, -1, -1, -1, -1, -1, /* 0x50 */
+	-1, -1, -1, -1, -1, -1, -1, -1,
+	-1, -1, -1, -1, -1, -1, -1, -1, /* 0x60 */
+	-1, -1, -1, -1, -1, -1, -1, -1,
+	-1, -1, -1, -1, -1, -1, -1, -1, /* 0x70 */
+	-1, -1, -1, -1, -1, -1, -1, -1,
+	-1, -1, -1, -1, -1, -1, -1, -1, /* 0x80 */
+	-1, -1, -1, -1, -1, -1, -1, -1,
+	-1, -1, -1, -1, -1, -1, 0x00, 0x01, /* 0x90 */
+	-1, -1, 0x02, 0x03, -1, 0x04, 0x05, 0x06,
+	-1, -1, -1, -1, -1, -1, 0x07, 0x08, /* 0xA0 */
+	-1, -1, -1, 0x09, 0x0A, 0x0B, 0x0C, 0x0D,
+	-1, -1, 0x0E, 0x0F, 0x10, 0x11, 0x12, 0x13, /* 0xB0 */
+	-1, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1A,
+	-1, -1, -1, -1, -1, -1, -1, -1, /* 0xC0 */
+	-1, -1, -1, 0x1B, -1, 0x1C, 0x1D, 0x1E,
+	-1, -1, -1, 0x1F, -1, -1, 0x20, 0x21, /* 0xD0 */
+	-1, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28,
+	-1, -1, -1, -1, -1, 0x29, 0x2A, 0x2B, /* 0xE0 */
+	-1, 0x2C, 0x2D, 0x2E, 0x2F, 0x30, 0x31, 0x32,
+	-1, -1, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, /* 0xF0 */
+	-1, 0x39, 0x3A, 0x3B, 0x3C, 0x3D, 0x3E, 0x3F
 };
 
 static const UINT8 blk1[] =
@@ -187,18 +183,14 @@ static const UINT8 blk3[] =
 	0xDE, 0xAA, 0xFF
 };
 
-
-
-static struct apple35_tag *get_apple35_tag(floppy_image *floppy)
+static struct apple35_tag* get_apple35_tag(floppy_image* floppy)
 {
-	struct apple35_tag *tag;
-	tag = (struct apple35_tag *) floppy_tag(floppy, APPLE35_TAG);
+	struct apple35_tag* tag;
+	tag = (struct apple35_tag*)floppy_tag(floppy, APPLE35_TAG);
 	return tag;
 }
 
-
-
-int apple35_sectors_per_track(floppy_image *image, int track)
+int apple35_sectors_per_track(floppy_image* image, int track)
 {
 	int sectors;
 
@@ -212,8 +204,6 @@ int apple35_sectors_per_track(floppy_image *image, int track)
 	return sectors;
 }
 
-
-
 /**
  * Converts data to its nibblized representation, and generate checksum
  *
@@ -221,9 +211,9 @@ int apple35_sectors_per_track(floppy_image *image, int track)
  *
  * tag data IS important, since it allows data recovery when the catalog is trashed
  */
-static void sony_nibblize35(const UINT8 *in, UINT8 *nib_ptr, UINT8 *csum)
+static void sony_nibblize35(const UINT8* in, UINT8* nib_ptr, UINT8* csum)
 {
-	int	i, j;
+	int i, j;
 	UINT32 c1, c2, c3, c4;
 	UINT8 val;
 	UINT8 w1, w2, w3, w4;
@@ -239,16 +229,14 @@ static void sony_nibblize35(const UINT8 *in, UINT8 *nib_ptr, UINT8 *csum)
 	c1 = 0;
 	c2 = 0;
 	c3 = 0;
-	while (1)
-	{
+	while (1) {
 		c1 = (c1 & 0xFF) << 1;
 		if (c1 & 0x0100)
 			c1++;
 
 		val = in[i++];
 		c3 += val;
-		if (c1 & 0x0100)
-		{
+		if (c1 & 0x0100) {
 			c3++;
 			c1 &= 0xFF;
 		}
@@ -256,8 +244,7 @@ static void sony_nibblize35(const UINT8 *in, UINT8 *nib_ptr, UINT8 *csum)
 
 		val = in[i++];
 		c2 += val;
-		if (c3 > 0xFF)
-		{
+		if (c3 > 0xFF) {
 			c2++;
 			c3 &= 0xFF;
 		}
@@ -267,24 +254,22 @@ static void sony_nibblize35(const UINT8 *in, UINT8 *nib_ptr, UINT8 *csum)
 
 		val = in[i++];
 		c1 += val;
-		if (c2 > 0xFF)
-		{
+		if (c2 > 0xFF) {
 			c1++;
 			c2 &= 0xFF;
 		}
 		b3[j] = (val ^ c2) & 0xFF;
 		j++;
 	}
-	c4 =  ((c1 & 0xC0) >> 6) | ((c2 & 0xC0) >> 4) | ((c3 & 0xC0) >> 2);
+	c4 = ((c1 & 0xC0) >> 6) | ((c2 & 0xC0) >> 4) | ((c3 & 0xC0) >> 2);
 	b3[174] = 0;
 
 	j = 0;
-	for (i = 0; i <= 174; i++)
-	{
+	for (i = 0; i <= 174; i++) {
 		w1 = b1[i] & 0x3F;
 		w2 = b2[i] & 0x3F;
 		w3 = b3[i] & 0x3F;
-		w4 =  ((b1[i] & 0xC0) >> 2);
+		w4 = ((b1[i] & 0xC0) >> 2);
 		w4 |= ((b2[i] & 0xC0) >> 4);
 		w4 |= ((b3[i] & 0xC0) >> 6);
 
@@ -301,22 +286,19 @@ static void sony_nibblize35(const UINT8 *in, UINT8 *nib_ptr, UINT8 *csum)
 	csum[3] = c4 & 0x3F;
 }
 
-
-
 /**
  * Does the reverse process of sony_nibblize35
  */
-static void sony_denibblize35(UINT8 *out, const UINT8 *nib_ptr, UINT8 *checksum)
+static void sony_denibblize35(UINT8* out, const UINT8* nib_ptr, UINT8* checksum)
 {
-	int	i, j;
-	UINT32 c1,c2,c3,c4;
+	int i, j;
+	UINT32 c1, c2, c3, c4;
 	UINT8 val;
-	UINT8 w1,w2,w3=0,w4;
-	UINT8 b1[175],b2[175],b3[175];
+	UINT8 w1, w2, w3 = 0, w4;
+	UINT8 b1[175], b2[175], b3[175];
 
 	j = 0;
-	for (i=0; i<=174; i++)
-	{
+	for (i = 0; i <= 174; i++) {
 		w4 = nib_ptr[j++];
 		w1 = nib_ptr[j++];
 		w2 = nib_ptr[j++];
@@ -338,16 +320,14 @@ static void sony_denibblize35(UINT8 *out, const UINT8 *nib_ptr, UINT8 *checksum)
 	c1 = 0;
 	c2 = 0;
 	c3 = 0;
-	while (1)
-	{
+	while (1) {
 		c1 = (c1 & 0xFF) << 1;
 		if (c1 & 0x0100)
 			c1++;
 
 		val = (b1[j] ^ c1) & 0xFF;
 		c3 += val;
-		if (c1 & 0x0100)
-		{
+		if (c1 & 0x0100) {
 			c3++;
 			c1 &= 0xFF;
 		}
@@ -355,8 +335,7 @@ static void sony_denibblize35(UINT8 *out, const UINT8 *nib_ptr, UINT8 *checksum)
 
 		val = (b2[j] ^ c3) & 0xFF;
 		c2 += val;
-		if (c3 > 0xFF)
-		{
+		if (c3 > 0xFF) {
 			c2++;
 			c3 &= 0xFF;
 		}
@@ -366,15 +345,14 @@ static void sony_denibblize35(UINT8 *out, const UINT8 *nib_ptr, UINT8 *checksum)
 
 		val = (b3[j] ^ c2) & 0xFF;
 		c1 += val;
-		if (c2 > 0xFF)
-		{
+		if (c2 > 0xFF) {
 			c1++;
 			c2 &= 0xFF;
 		}
 		out[i++] = val;
 		j++;
 	}
-	c4 =  ((c1 & 0xC0) >> 6) | ((c2 & 0xC0) >> 4) | ((c3 & 0xC0) >> 2);
+	c4 = ((c1 & 0xC0) >> 6) | ((c2 & 0xC0) >> 4) | ((c3 & 0xC0) >> 2);
 	b3[174] = 0;
 
 	checksum[0] = c1 & 0x3F;
@@ -383,9 +361,7 @@ static void sony_denibblize35(UINT8 *out, const UINT8 *nib_ptr, UINT8 *checksum)
 	checksum[3] = c4 & 0x3F;
 }
 
-
-
-void sony_filltrack(UINT8 *buffer, size_t buffer_len, size_t *pos, UINT8 data)
+void sony_filltrack(UINT8* buffer, size_t buffer_len, size_t* pos, UINT8 data)
 {
 	buffer[*pos / 8] &= 0xFF << (8 - (*pos % 8));
 	buffer[*pos / 8] |= data >> (*pos % 8);
@@ -397,9 +373,7 @@ void sony_filltrack(UINT8 *buffer, size_t buffer_len, size_t *pos, UINT8 data)
 	buffer[*pos / 8] |= data << (8 - (*pos % 8));
 }
 
-
-
-UINT8 sony_fetchtrack(const UINT8 *buffer, size_t buffer_len, size_t *pos)
+UINT8 sony_fetchtrack(const UINT8* buffer, size_t buffer_len, size_t* pos)
 {
 	UINT8 data;
 
@@ -408,8 +382,7 @@ UINT8 sony_fetchtrack(const UINT8 *buffer, size_t buffer_len, size_t *pos)
 	*pos %= (buffer_len * 8);
 	data |= buffer[*pos / 8] >> (8 - (*pos % 8));
 
-	while ((data & 0x80) == 0)
-	{
+	while ((data & 0x80) == 0) {
 		/*
 		 * this code looks weird because it isn't simply rotating the new bit
 		 * in, but for some reason it won't work if I rotate the bit in; I
@@ -423,13 +396,11 @@ UINT8 sony_fetchtrack(const UINT8 *buffer, size_t buffer_len, size_t *pos)
 	return data;
 }
 
-
-
-static UINT32 apple35_get_offset(floppy_image *floppy, int head, int track, int sector, UINT32 *tag_offset)
+static UINT32 apple35_get_offset(floppy_image* floppy, int head, int track, int sector, UINT32* tag_offset)
 {
 	int i;
 	UINT32 sector_index = 0;
-	struct apple35_tag *tag;
+	struct apple35_tag* tag;
 
 	tag = get_apple35_tag(floppy);
 
@@ -447,8 +418,7 @@ static UINT32 apple35_get_offset(floppy_image *floppy, int head, int track, int 
 		sector_index += apple35_sectors_per_track(floppy, i);
 	sector_index += sector;
 
-	if (tag_offset)
-	{
+	if (tag_offset) {
 		*tag_offset = sector_index * 12 + tag->tag_offset;
 		if (*tag_offset >= tag->tag_size)
 			*tag_offset = ~0;
@@ -456,9 +426,7 @@ static UINT32 apple35_get_offset(floppy_image *floppy, int head, int track, int 
 	return sector_index * 0x200 + tag->data_offset;
 }
 
-
-
-static floperr_t apple35_read_sector(floppy_image *floppy, int head, int track, int sector, void *buffer, size_t buflen)
+static floperr_t apple35_read_sector(floppy_image* floppy, int head, int track, int sector, void* buffer, size_t buflen)
 {
 	UINT32 data_offset;
 	data_offset = apple35_get_offset(floppy, head, track, sector, NULL);
@@ -468,9 +436,7 @@ static floperr_t apple35_read_sector(floppy_image *floppy, int head, int track, 
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-static floperr_t apple35_write_sector(floppy_image *floppy, int head, int track, int sector, const void *buffer, size_t buflen)
+static floperr_t apple35_write_sector(floppy_image* floppy, int head, int track, int sector, const void* buffer, size_t buflen)
 {
 	UINT32 data_offset;
 
@@ -481,9 +447,7 @@ static floperr_t apple35_write_sector(floppy_image *floppy, int head, int track,
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-static floperr_t apple35_read_sector_td(floppy_image *floppy, int head, int track, int sector, void *buffer, size_t buflen)
+static floperr_t apple35_read_sector_td(floppy_image* floppy, int head, int track, int sector, void* buffer, size_t buflen)
 {
 	floperr_t err;
 	UINT32 tag_offset;
@@ -491,7 +455,7 @@ static floperr_t apple35_read_sector_td(floppy_image *floppy, int head, int trac
 	assert(buflen == 524);
 
 	/* first read the sector */
-	err = apple35_read_sector(floppy, head, track, sector, ((UINT8 *) buffer) + 12, 512);
+	err = apple35_read_sector(floppy, head, track, sector, ((UINT8*)buffer) + 12, 512);
 	if (err)
 		return err;
 
@@ -504,9 +468,7 @@ static floperr_t apple35_read_sector_td(floppy_image *floppy, int head, int trac
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-static floperr_t apple35_write_sector_td(floppy_image *floppy, int head, int track, int sector, const void *buffer, size_t buflen)
+static floperr_t apple35_write_sector_td(floppy_image* floppy, int head, int track, int sector, const void* buffer, size_t buflen)
 {
 	floperr_t err;
 	UINT32 tag_offset;
@@ -514,7 +476,7 @@ static floperr_t apple35_write_sector_td(floppy_image *floppy, int head, int tra
 	assert(buflen == 524);
 
 	/* first write the sector */
-	err = apple35_write_sector(floppy, head, track, sector, ((const UINT8 *) buffer) + 12, 512);
+	err = apple35_write_sector(floppy, head, track, sector, ((const UINT8*)buffer) + 12, 512);
 	if (err)
 		return err;
 
@@ -526,38 +488,28 @@ static floperr_t apple35_write_sector_td(floppy_image *floppy, int head, int tra
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-static floperr_t apple35_get_sector_length(floppy_image *floppy, int head, int track, int sector, UINT32 *sector_length)
+static floperr_t apple35_get_sector_length(floppy_image* floppy, int head, int track, int sector, UINT32* sector_length)
 {
 	*sector_length = 512;
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-static int apple35_get_heads_per_disk(floppy_image *floppy)
+static int apple35_get_heads_per_disk(floppy_image* floppy)
 {
 	return get_apple35_tag(floppy)->sides;
 }
 
-
-
-static int apple35_get_tracks_per_disk(floppy_image *floppy)
+static int apple35_get_tracks_per_disk(floppy_image* floppy)
 {
 	return 80;
 }
 
-
-
-UINT32 apple35_get_track_size(floppy_image *floppy, int head, int track)
+UINT32 apple35_get_track_size(floppy_image* floppy, int head, int track)
 {
 	if ((track < 0) || (track >= 80))
 		return 0;
 	return apple35_sectors_per_track(floppy, track) * 800;
 }
-
-
 
 static UINT8 calculate_side(int head, int track)
 {
@@ -568,15 +520,13 @@ static UINT8 calculate_side(int head, int track)
 	return side;
 }
 
-
-
-static floperr_t apple35_read_track(floppy_image *floppy, int head, int track, UINT64 offset, void *buffer, size_t buflen)
+static floperr_t apple35_read_track(floppy_image* floppy, int head, int track, UINT64 offset, void* buffer, size_t buflen)
 {
 	floperr_t err;
 	size_t pos = 0;
 	int sector_count, sector, i;
 	UINT8 sum, side;
-	struct apple35_tag *tag;
+	struct apple35_tag* tag;
 	UINT8 sector_data[524];
 	UINT8 nibble_data[699];
 	UINT8 checksum[4];
@@ -592,8 +542,7 @@ static floperr_t apple35_read_track(floppy_image *floppy, int head, int track, U
 	sector_count = apple35_sectors_per_track(floppy, track);
 	side = calculate_side(head, track);
 
-	for (sector = 0; sector < sector_count; sector++)
-	{
+	for (sector = 0; sector < sector_count; sector++) {
 		/* read the sector */
 		err = apple35_read_sector_td(floppy, head, track, sector, sector_data, sizeof(sector_data) / sizeof(sector_data[0]));
 		if (err)
@@ -628,14 +577,12 @@ static floperr_t apple35_read_track(floppy_image *floppy, int head, int track, U
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-static floperr_t apple35_write_track(floppy_image *floppy, int head, int track, UINT64 offset, const void *buffer, size_t buflen)
+static floperr_t apple35_write_track(floppy_image* floppy, int head, int track, UINT64 offset, const void* buffer, size_t buflen)
 {
 	floperr_t err;
 	size_t pos = 0;
 	int sector_count, sector, i, j;
-	struct apple35_tag *tag;
+	struct apple35_tag* tag;
 	UINT8 sum, format_byte, val, side;
 	UINT32 found_sectors = 0;
 	UINT8 sector_data[524];
@@ -653,8 +600,7 @@ static floperr_t apple35_write_track(floppy_image *floppy, int head, int track, 
 	side = calculate_side(head, track);
 
 	/* do 2 rotations, in case the bit slip stuff prevent us to read the first sector */
-	for (j = 0; j < (buflen * 2); j++)
-	{
+	for (j = 0; j < (buflen * 2); j++) {
 		if (sony_fetchtrack(buffer, buflen, &pos) != 0xD5)
 			continue;
 		j++;
@@ -681,8 +627,7 @@ static floperr_t apple35_write_track(floppy_image *floppy, int head, int track, 
 		j++;
 
 		format_byte = rev_diskbytes[sony_fetchtrack(buffer, buflen, &pos)];
-		if (format_byte != tag->format_byte)
-		{
+		if (format_byte != tag->format_byte) {
 			/* this is an error, but not THAT critical, I guess */
 		}
 		j++;
@@ -700,10 +645,10 @@ static floperr_t apple35_write_track(floppy_image *floppy, int head, int track, 
 			continue;
 		j++;
 
-		while((val = sony_fetchtrack(buffer, buflen, &pos)) == 0xFF)
+		while ((val = sony_fetchtrack(buffer, buflen, &pos)) == 0xFF)
 			j++;
 		if (val != 0xD5)
-			continue;	/* lost bit slip mark! */
+			continue; /* lost bit slip mark! */
 		j++;
 
 		if (sony_fetchtrack(buffer, buflen, &pos) != 0xAA)
@@ -719,27 +664,24 @@ static floperr_t apple35_write_track(floppy_image *floppy, int head, int track, 
 			continue;
 		j++;
 
-		for (i = 0; i < (sizeof(nibble_data) / sizeof(nibble_data[0])); i++)
-		{
+		for (i = 0; i < (sizeof(nibble_data) / sizeof(nibble_data[0])); i++) {
 			nibble_data[i] = rev_diskbytes[sony_fetchtrack(buffer, buflen, &pos)];
 			j++;
 		}
 
-		for (i = 3; i >= 0; i--)
-		{
+		for (i = 3; i >= 0; i--) {
 			/* should be checking checksum */
 			sony_fetchtrack(buffer, buflen, &pos);
 		}
 
-		sony_fetchtrack(buffer, buflen, &pos);	/* should get 0xDE */
-		sony_fetchtrack(buffer, buflen, &pos);	/* should get 0xAA */
-		sony_fetchtrack(buffer, buflen, &pos);	/* should get 0xFF */
+		sony_fetchtrack(buffer, buflen, &pos); /* should get 0xDE */
+		sony_fetchtrack(buffer, buflen, &pos); /* should get 0xAA */
+		sony_fetchtrack(buffer, buflen, &pos); /* should get 0xFF */
 
 		/* did we already write this sector? */
-		if ((found_sectors & (1 << sector)) == 0)
-		{
+		if ((found_sectors & (1 << sector)) == 0) {
 			sony_denibblize35(sector_data, nibble_data, checksum);
-	
+
 			/* write the sector */
 			err = apple35_write_sector_td(floppy, head, track, sector, sector_data, sizeof(sector_data) / sizeof(sector_data[0]));
 			if (err)
@@ -751,39 +693,35 @@ static floperr_t apple35_write_track(floppy_image *floppy, int head, int track, 
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-static floperr_t apple35_construct(floppy_image *floppy, UINT32 data_offset, UINT32 data_size,
+static floperr_t apple35_construct(floppy_image* floppy, UINT32 data_offset, UINT32 data_size,
 	UINT32 tag_offset, UINT32 tag_size, INT16 format_byte, UINT8 sides, int is_1440k)
 {
-	struct apple35_tag *tag;
-	struct FloppyCallbacks *format;
+	struct apple35_tag* tag;
+	struct FloppyCallbacks* format;
 
 	/* figure out format byte if not specified */
-	if (format_byte < 0)
-	{
-		switch(sides)
-		{
-			case 1:
-				format_byte = 0x02;
-				break;
-			case 2:
-				format_byte = 0x22;
-				break;
-			default:
-				return FLOPPY_ERROR_INVALIDIMAGE;
+	if (format_byte < 0) {
+		switch (sides) {
+		case 1 :
+			format_byte = 0x02;
+			break;
+		case 2 :
+			format_byte = 0x22;
+			break;
+		default :
+			return FLOPPY_ERROR_INVALIDIMAGE;
 		}
 	}
 
 	/* create tag */
-	tag = (struct apple35_tag *) floppy_create_tag(floppy, APPLE35_TAG, sizeof(struct apple35_tag));
+	tag = (struct apple35_tag*)floppy_create_tag(floppy, APPLE35_TAG, sizeof(struct apple35_tag));
 	if (!tag)
 		return FLOPPY_ERROR_OUTOFMEMORY;
 	tag->data_offset = data_offset;
 	tag->data_size = data_size;
 	tag->tag_offset = tag_offset;
 	tag->tag_size = tag_size;
-	tag->format_byte = (UINT8) format_byte;
+	tag->format_byte = (UINT8)format_byte;
 	tag->sides = sides;
 	tag->is_1440k = is_1440k ? 1 : 0;
 
@@ -800,19 +738,14 @@ static floperr_t apple35_construct(floppy_image *floppy, UINT32 data_offset, UIN
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
 static FLOPPY_IDENTIFY(apple35_raw_identify)
 {
 	UINT64 size;
 	size = floppy_image_size(floppy);
-	*vote = ((size == 80*1*10*512) || (size == 80*2*10*512)
-		|| (size == 80*2*18*512)) ? 100 : 0;
+	*vote = ((size == 80 * 1 * 10 * 512) || (size == 80 * 2 * 10 * 512)
+		|| (size == 80 * 2 * 18 * 512)) ? 100 : 0;
 	return FLOPPY_ERROR_SUCCESS;
 }
-
-
-
 
 static FLOPPY_CONSTRUCT(apple35_raw_construct)
 {
@@ -820,57 +753,45 @@ static FLOPPY_CONSTRUCT(apple35_raw_construct)
 	UINT8 sides;
 	int is_1440k;
 
-	if (params)
-	{
+	if (params) {
 		/* create */
 		sides = option_resolution_lookup_int(params, PARAM_HEADS);
-		size = 80*sides*10*512;
+		size = 80 * sides * 10 * 512;
 		is_1440k = FALSE;
-	}
-	else
-	{
+	} else {
 		/* load */
 		size = floppy_image_size(floppy);
-		if (size == 80*1*10*512)
-		{
+		if (size == 80 * 1 * 10 * 512) {
 			sides = 1;
 			is_1440k = FALSE;
-		}
-		else if ((size == 80*2*10*512) || (size == 80*2*18*512)) 
-		{
+		} else if ((size == 80 * 2 * 10 * 512) || (size == 80 * 2 * 18 * 512)) {
 			sides = 2;
-			is_1440k = (size == 80*2*18*512);
-		}
-		else
+			is_1440k = (size == 80 * 2 * 18 * 512);
+		} else
 			return FLOPPY_ERROR_INVALIDIMAGE;
 	}
 
-	return apple35_construct(floppy, 0, (UINT32) size, 0, 0, -1, sides, is_1440k);
+	return apple35_construct(floppy, 0, (UINT32)size, 0, 0, -1, sides, is_1440k);
 }
 
-
-
-struct header_diskcopy
-{
-	UINT8 disk_name[64];	/* name of the disk */
-	UINT32 data_size;		/* total size of data for all sectors (512*number_of_sectors) */
-	UINT32 tag_size;		/* total size of tag data for all sectors (12*number_of_sectors for GCR 3.5" floppies, 20*number_of_sectors for HD20, 0 otherwise) */
-	UINT32 data_checksum;	/* CRC32 checksum of all sector data */
-	UINT32 tag_checksum;	/* CRC32 checksum of all tag data */
-	UINT8 disk_format;		/* 0 = 400K, 1 = 800K, 2 = 720K, 3 = 1440K  (other values reserved) */
-	UINT8 format_byte;		/* should be $00 Apple II, $01 Lisa, $02 Mac MFS ??? */
-							/*
+struct header_diskcopy {
+	UINT8 disk_name[64];  /* name of the disk */
+	UINT32 data_size;     /* total size of data for all sectors (512*number_of_sectors) */
+	UINT32 tag_size;      /* total size of tag data for all sectors (12*number_of_sectors for GCR 3.5" floppies, 20*number_of_sectors for HD20, 0 otherwise) */
+	UINT32 data_checksum; /* CRC32 checksum of all sector data */
+	UINT32 tag_checksum;  /* CRC32 checksum of all tag data */
+	UINT8 disk_format;    /* 0 = 400K, 1 = 800K, 2 = 720K, 3 = 1440K  (other values reserved) */
+	UINT8 format_byte;    /* should be $00 Apple II, $01 Lisa, $02 Mac MFS ??? */
+	/*
 							 * $12 = 400K, $22 = >400K Macintosh (DiskCopy uses this value for
 							 * all Apple II disks not 800K in size, and even for some of those),
 							 * $24 = 800K Apple II disk
 							 */
-	UINT16 magic;			/* always $0100 (otherwise, the file may be in a different format. */
+	UINT16 magic; /* always $0100 (otherwise, the file may be in a different format. */
 };
 
-
-
-static floperr_t apple35_diskcopy_headerdecode(floppy_image *floppy, UINT32 *data_offset,
-	UINT32 *data_size, UINT32 *tag_offset, UINT32 *tag_size, UINT8 *format_byte, UINT8 *sides)
+static floperr_t apple35_diskcopy_headerdecode(floppy_image* floppy, UINT32* data_offset,
+	UINT32* data_size, UINT32* tag_offset, UINT32* tag_size, UINT8* format_byte, UINT8* sides)
 {
 	UINT64 size;
 	struct header_diskcopy header;
@@ -907,17 +828,13 @@ static floperr_t apple35_diskcopy_headerdecode(floppy_image *floppy, UINT32 *dat
 	if (size != (header.data_size + header.tag_size + sizeof(header)))
 		return FLOPPY_ERROR_INVALIDIMAGE;
 
-	if (header.data_size == 80*1*10*512)
-	{
+	if (header.data_size == 80 * 1 * 10 * 512) {
 		if (sides)
 			*sides = 1;
-	}
-	else if (header.data_size == 80*2*10*512)
-	{
+	} else if (header.data_size == 80 * 2 * 10 * 512) {
 		if (sides)
 			*sides = 2;
-	}
-	else
+	} else
 		return FLOPPY_ERROR_INVALIDIMAGE;
 
 	if (data_offset)
@@ -933,16 +850,11 @@ static floperr_t apple35_diskcopy_headerdecode(floppy_image *floppy, UINT32 *dat
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
 static FLOPPY_IDENTIFY(apple35_diskcopy_identify)
 {
 	*vote = apple35_diskcopy_headerdecode(floppy, NULL, NULL, NULL, NULL, NULL, NULL) ? 0 : 100;
 	return FLOPPY_ERROR_SUCCESS;
 }
-
-
-
 
 static FLOPPY_CONSTRUCT(apple35_diskcopy_construct)
 {
@@ -953,13 +865,12 @@ static FLOPPY_CONSTRUCT(apple35_diskcopy_construct)
 	INT16 format_byte_param = -1;
 	struct header_diskcopy header;
 
-	if (params)
-	{
+	if (params) {
 		/* create */
 		sides = option_resolution_lookup_int(params, PARAM_HEADS);
 
-		data_size = 80*sides*10*512;
-		tag_size = 80*sides*10*12;
+		data_size = 80 * sides * 10 * 512;
+		tag_size = 80 * sides * 10 * 12;
 
 		memset(&header, 0, sizeof(header));
 		header.data_size = BIG_ENDIANIZE_INT32(data_size);
@@ -968,27 +879,24 @@ static FLOPPY_CONSTRUCT(apple35_diskcopy_construct)
 		header.magic = BIG_ENDIANIZE_INT16(0x100);
 
 		floppy_image_write(floppy, &header, 0, sizeof(header));
-		floppy_image_write_filler(floppy, 0, sizeof(header), data_size + tag_size); 
+		floppy_image_write_filler(floppy, 0, sizeof(header), data_size + tag_size);
 	}
 
 	/* load */
 	err = apple35_diskcopy_headerdecode(floppy, &data_offset, &data_size,
-		&tag_offset, &tag_size, &format_byte, &sides);
+			&tag_offset, &tag_size, &format_byte, &sides);
 	if (err)
 		return err;
 
 	format_byte_param = format_byte;
 
 	return apple35_construct(floppy, data_offset, data_size,
-		tag_offset, tag_size, format_byte_param, sides, FALSE);
+			tag_offset, tag_size, format_byte_param, sides, FALSE);
 }
 
-
-
-struct header_2img
-{
-	char magic[4];			/* '2IMG' */
-	char creator[4];		/* signature; 'MESS' for MESS */
+struct header_2img {
+	char magic[4];   /* '2IMG' */
+	char creator[4]; /* signature; 'MESS' for MESS */
 	UINT16 header_length;
 	UINT16 version;
 	UINT32 image_format;
@@ -1003,15 +911,13 @@ struct header_2img
 	UINT32 padding[4];
 };
 
-#define IMAGE_FORMAT_DO		0
-#define IMAGE_FORMAT_PO		1
-#define IMAGE_FORMAT_NIB	2
-#define IMAGE_FLAGS_LOCKED	0x80000000
+#define IMAGE_FORMAT_DO    0
+#define IMAGE_FORMAT_PO    1
+#define IMAGE_FORMAT_NIB   2
+#define IMAGE_FLAGS_LOCKED 0x80000000
 
-
-
-static floperr_t apple35_2img_decode(floppy_image *floppy, UINT32 *image_format,
-	UINT32 *data_offset, UINT32 *data_length)
+static floperr_t apple35_2img_decode(floppy_image* floppy, UINT32* image_format,
+	UINT32* data_offset, UINT32* data_length)
 {
 	struct header_2img header;
 	UINT64 size;
@@ -1032,27 +938,27 @@ static floperr_t apple35_2img_decode(floppy_image *floppy, UINT32 *image_format,
 	if (memcmp(header.magic, "2IMG", 4))
 		return FLOPPY_ERROR_INVALIDIMAGE;
 
-	header.header_length	= LITTLE_ENDIANIZE_INT16(header.header_length);
-	header.version			= LITTLE_ENDIANIZE_INT16(header.version);
-	header.image_format		= LITTLE_ENDIANIZE_INT32(header.image_format);
-	header.flags			= LITTLE_ENDIANIZE_INT32(header.flags);
-	header.block_count		= LITTLE_ENDIANIZE_INT32(header.block_count);
-	header.data_offset		= LITTLE_ENDIANIZE_INT32(header.data_offset);
-	header.data_length		= LITTLE_ENDIANIZE_INT32(header.data_length);
-	header.comment_offset	= LITTLE_ENDIANIZE_INT32(header.comment_offset);
-	header.comment_length	= LITTLE_ENDIANIZE_INT32(header.comment_length);
-	header.creator_offset	= LITTLE_ENDIANIZE_INT32(header.creator_offset);
-	header.creator_length	= LITTLE_ENDIANIZE_INT32(header.creator_length);
+	header.header_length = LITTLE_ENDIANIZE_INT16(header.header_length);
+	header.version = LITTLE_ENDIANIZE_INT16(header.version);
+	header.image_format = LITTLE_ENDIANIZE_INT32(header.image_format);
+	header.flags = LITTLE_ENDIANIZE_INT32(header.flags);
+	header.block_count = LITTLE_ENDIANIZE_INT32(header.block_count);
+	header.data_offset = LITTLE_ENDIANIZE_INT32(header.data_offset);
+	header.data_length = LITTLE_ENDIANIZE_INT32(header.data_length);
+	header.comment_offset = LITTLE_ENDIANIZE_INT32(header.comment_offset);
+	header.comment_length = LITTLE_ENDIANIZE_INT32(header.comment_length);
+	header.creator_offset = LITTLE_ENDIANIZE_INT32(header.creator_offset);
+	header.creator_length = LITTLE_ENDIANIZE_INT32(header.creator_length);
 
-	if ((((UINT64) header.data_offset) + header.data_length) > size)
+	if ((((UINT64)header.data_offset) + header.data_length) > size)
 		return FLOPPY_ERROR_INVALIDIMAGE;
-	if ((((UINT64) header.comment_offset) + header.comment_length) > size)
+	if ((((UINT64)header.comment_offset) + header.comment_length) > size)
 		return FLOPPY_ERROR_INVALIDIMAGE;
-	if ((((UINT64) header.creator_offset) + header.creator_length) > size)
+	if ((((UINT64)header.creator_offset) + header.creator_length) > size)
 		return FLOPPY_ERROR_INVALIDIMAGE;
 	if ((header.image_format != IMAGE_FORMAT_DO) &&
-			(header.image_format != IMAGE_FORMAT_PO) &&
-			(header.image_format != IMAGE_FORMAT_NIB))
+		(header.image_format != IMAGE_FORMAT_PO) &&
+		(header.image_format != IMAGE_FORMAT_NIB))
 		return FLOPPY_ERROR_INVALIDIMAGE;
 
 	if (image_format)
@@ -1064,15 +970,11 @@ static floperr_t apple35_2img_decode(floppy_image *floppy, UINT32 *image_format,
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
 static FLOPPY_IDENTIFY(apple35_2img_identify)
 {
 	*vote = apple35_2img_decode(floppy, NULL, NULL, NULL) ? 0 : 100;
 	return FLOPPY_ERROR_SUCCESS;
 }
-
-
 
 static FLOPPY_CONSTRUCT(apple35_2img_construct)
 {
@@ -1083,71 +985,67 @@ static FLOPPY_CONSTRUCT(apple35_2img_construct)
 	UINT8 sides = 2;
 	struct header_2img header;
 
-	if (params)
-	{
+	if (params) {
 		/* create */
 		sides = option_resolution_lookup_int(params, PARAM_HEADS);
 
 		data_offset = sizeof(header);
-		data_size = 80*sides*10*512;
+		data_size = 80 * sides * 10 * 512;
 
 		memset(&header, 0, sizeof(header));
-		header.header_length	= LITTLE_ENDIANIZE_INT16(sizeof(header));
-		header.block_count		= LITTLE_ENDIANIZE_INT32(80*sides*10);
-		header.data_offset		= LITTLE_ENDIANIZE_INT32(data_offset);
-		header.data_length		= LITTLE_ENDIANIZE_INT32(data_size);
+		header.header_length = LITTLE_ENDIANIZE_INT16(sizeof(header));
+		header.block_count = LITTLE_ENDIANIZE_INT32(80 * sides * 10);
+		header.data_offset = LITTLE_ENDIANIZE_INT32(data_offset);
+		header.data_length = LITTLE_ENDIANIZE_INT32(data_size);
 
 		floppy_image_write(floppy, &header, 0, sizeof(header));
 		floppy_image_write_filler(floppy, 0, sizeof(header), data_size);
-	}
-	else
-	{
+	} else {
 		/* load */
 		err = apple35_2img_decode(floppy, &image_format, &data_offset, &data_size);
 		if (err)
 			return err;
 
-		if (data_size == 80*1*10*512)
-			sides = 1;	/* single sided */
-		else if (data_size == 80*2*10*512)
-			sides = 2;	/* double sided */
+		if (data_size == 80 * 1 * 10 * 512)
+			sides = 1; /* single sided */
+		else if (data_size == 80 * 2 * 10 * 512)
+			sides = 2; /* double sided */
 		else
-			sides = 2;	/* unknown... what to do... */
+			sides = 2; /* unknown... what to do... */
 	}
 
 	return apple35_construct(floppy, data_offset, data_size,
-		0, 0, -1, sides, FALSE);
+			0, 0, -1, sides, FALSE);
 }
 
-
-
-FLOPPY_OPTIONS_START( apple35_mac )
-	FLOPPY_OPTION( apple35_raw, "dsk\0img\0image\0",	"Apple raw 3.5\" disk image",	apple35_raw_identify,		apple35_raw_construct,
-		HEADS([1]-2)
-		TRACKS([80])
-		SECTOR_LENGTH([512])
-		FIRST_SECTOR_ID([0]))
-	FLOPPY_OPTION( apple35_dc, "dc\0dsk\0img\0image\0",	"Apple DiskCopy disk image",	apple35_diskcopy_identify,	apple35_diskcopy_construct,
-		HEADS([1]-2)
-		TRACKS([80])
-		SECTOR_LENGTH([512])
-		FIRST_SECTOR_ID([0]))
+FLOPPY_OPTIONS_START(apple35_mac)
+FLOPPY_OPTION(apple35_raw, "dsk\0img\0image\0", "Apple raw 3.5\" disk image", apple35_raw_identify, apple35_raw_construct,
+	HEADS([1] - 2)
+	TRACKS([80])
+	SECTOR_LENGTH([512])
+	FIRST_SECTOR_ID([0]))
+FLOPPY_OPTION(apple35_dc, "dc\0dsk\0img\0image\0", "Apple DiskCopy disk image", apple35_diskcopy_identify, apple35_diskcopy_construct,
+	HEADS([1] - 2)
+	TRACKS([80])
+	SECTOR_LENGTH([512])
+	FIRST_SECTOR_ID([0]))
 FLOPPY_OPTIONS_END
 
-FLOPPY_OPTIONS_START( apple35_iigs )
-	FLOPPY_OPTION( apple35_raw, "dsk\0img\0image\0",	"Apple raw 3.5\" disk image",	apple35_raw_identify,		apple35_raw_construct,
-		HEADS([1]-2)
-		TRACKS([80])
-		SECTOR_LENGTH([512])
-		FIRST_SECTOR_ID([0]))
-	FLOPPY_OPTION( apple35_dc, "dc\0dsk\0img\0image\0",	"Apple DiskCopy disk image",	apple35_diskcopy_identify,	apple35_diskcopy_construct,	
-		HEADS([1]-2)
-		TRACKS([80])
-		SECTOR_LENGTH([512])
-		FIRST_SECTOR_ID([0]))
-	FLOPPY_OPTION( apple35_2img, "2img\0002mg\0",		"Apple ][gs 2IMG disk image",	apple35_2img_identify,		apple35_2img_construct,
-		HEADS([1]-2)
-		TRACKS([80])
-		SECTOR_LENGTH([512])
-		FIRST_SECTOR_ID([0]))
+FLOPPY_OPTIONS_START(apple35_iigs)
+FLOPPY_OPTION(apple35_raw, "dsk\0img\0image\0", "Apple raw 3.5\" disk image", apple35_raw_identify, apple35_raw_construct,
+	HEADS([1] - 2)
+	TRACKS([80])
+	SECTOR_LENGTH([512])
+	FIRST_SECTOR_ID([0]))
+FLOPPY_OPTION(apple35_dc, "dc\0dsk\0img\0image\0", "Apple DiskCopy disk image", apple35_diskcopy_identify, apple35_diskcopy_construct,
+	HEADS([1] - 2)
+	TRACKS([80])
+	SECTOR_LENGTH([512])
+	FIRST_SECTOR_ID([0]))
+FLOPPY_OPTION(apple35_2img, "2img\0002mg\0", "Apple ][gs 2IMG disk image", apple35_2img_identify, apple35_2img_construct,
+	HEADS([1] - 2)
+	TRACKS([80])
+	SECTOR_LENGTH([512])
+	FIRST_SECTOR_ID([0]))
 FLOPPY_OPTIONS_END
+

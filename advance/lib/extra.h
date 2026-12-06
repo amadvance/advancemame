@@ -29,7 +29,7 @@
  */
 
 /** \file
- * Extra types.
+ * Extra types and helpers.
  */
 
 #ifndef __EXTRA_H
@@ -37,9 +37,11 @@
 
 #include <stdint.h>
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /***************************************************************************/
 /* Types */
@@ -63,22 +65,22 @@ typedef int adv_error;
 typedef int adv_bool;
 
 typedef unsigned char uint8; /**< Unsigned 8 bit integer. */
-typedef signed char int8; /**< Signed 8 bit integer. */
-typedef uint16_t uint16; /**< Unsigned 16 bit integer. */
-typedef int16_t int16; /**< Signed 16 bit integer. */
-typedef uint32_t uint32; /**< Unsigned 32 bit integer. */
-typedef int32_t int32; /**< Signed 32 bit integer. */
-typedef uint64_t uint64; /**< Unsigned 64 bit integer. */
-typedef int64_t int64; /**< Signed 64 bit integer. */
-typedef uintptr_t uintptr; /**< Unsigned integer with pointer size. */
+typedef signed char int8;    /**< Signed 8 bit integer. */
+typedef uint16_t uint16;     /**< Unsigned 16 bit integer. */
+typedef int16_t int16;       /**< Signed 16 bit integer. */
+typedef uint32_t uint32;     /**< Unsigned 32 bit integer. */
+typedef int32_t int32;       /**< Signed 32 bit integer. */
+typedef uint64_t uint64;     /**< Unsigned 64 bit integer. */
+typedef int64_t int64;       /**< Signed 64 bit integer. */
+typedef uintptr_t uintptr;   /**< Unsigned integer with pointer size. */
 
 /** \name Align
  * Alignment.
  */
 /*@{*/
-#define ALIGN_BIT 4 /**< Number of bit of alignment required for SSE2. */
-#define ALIGN (1U << ALIGN_BIT) /**< Alignment multiplicator. */
-#define ALIGN_MASK (ALIGN - 1U) /**< Alignment mask. */
+#define ALIGN_BIT  4                 /**< Number of bit of alignment required for SSE2. */
+#define ALIGN      (1U << ALIGN_BIT) /**< Alignment multiplicator. */
+#define ALIGN_MASK (ALIGN - 1U)      /**< Alignment mask. */
 
 /**
  * Align a unsigned integer at the specified byte size.
@@ -101,9 +103,25 @@ static inline void* ALIGN_PTR(void* v, unsigned a)
 
 /*@}*/
 
+/**
+ * Return from the caller when two values differ.
+ * The operands may be evaluated twice.
+ */
+#define ADV_COMPARE_RETURN(a, b) \
+	do { \
+		if ((a) < (b)) { \
+			return -1; \
+		} \
+		if ((a) > (b)) { \
+			return 1; \
+		} \
+	} while (0)
+
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

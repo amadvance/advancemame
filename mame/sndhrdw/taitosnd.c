@@ -4,7 +4,6 @@
 #include "cpu/z80/z80.h"
 #include "taitosnd.h"
 
-
 /*
  * It seems like 1 nibble commands are only for control purposes.
  * 2 nibble commands are the real messages passed from one board to the other.
@@ -12,27 +11,22 @@
 
 /* Some logging defines */
 
+#define TC0140SYT_PORT01_FULL        (0x01)
+#define TC0140SYT_PORT23_FULL        (0x02)
+#define TC0140SYT_PORT01_FULL_MASTER (0x04)
+#define TC0140SYT_PORT23_FULL_MASTER (0x08)
 
-
-
-#define TC0140SYT_PORT01_FULL         (0x01)
-#define TC0140SYT_PORT23_FULL         (0x02)
-#define TC0140SYT_PORT01_FULL_MASTER  (0x04)
-#define TC0140SYT_PORT23_FULL_MASTER  (0x08)
-
-typedef struct TC0140SYT
-{
-	unsigned char slavedata[4];	/* Data on master->slave port (4 nibbles) */
-	unsigned char masterdata[4];/* Data on slave->master port (4 nibbles) */
-	unsigned char mainmode;		/* Access mode on master cpu side */
-	unsigned char submode;		/* Access mode on slave cpu side */
-	unsigned char status;		/* Status data */
-	unsigned char nmi_enabled;	/* 1 if slave cpu has nmi's enabled */
-	unsigned char nmi_req;		/* 1 if slave cpu has a pending nmi */
+typedef struct TC0140SYT {
+	unsigned char slavedata[4];  /* Data on master->slave port (4 nibbles) */
+	unsigned char masterdata[4]; /* Data on slave->master port (4 nibbles) */
+	unsigned char mainmode;      /* Access mode on master cpu side */
+	unsigned char submode;       /* Access mode on slave cpu side */
+	unsigned char status;        /* Status data */
+	unsigned char nmi_enabled;   /* 1 if slave cpu has nmi's enabled */
+	unsigned char nmi_req;       /* 1 if slave cpu has a pending nmi */
 } TC0140SYT;
 
 static struct TC0140SYT tc0140syt;
-
 
 void taitosound_reset(void)
 {
@@ -52,104 +46,99 @@ void taitosound_state_register(void)
 
 static void Interrupt_Controller(void)
 {
-	if ( tc0140syt.nmi_req && tc0140syt.nmi_enabled )
-	{
-		cpunum_set_input_line( 1, INPUT_LINE_NMI, PULSE_LINE );
+	if (tc0140syt.nmi_req && tc0140syt.nmi_enabled) {
+		cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
 		tc0140syt.nmi_req = 0;
 	}
 }
 
-WRITE8_HANDLER( taitosound_port_w )
+WRITE8_HANDLER(taitosound_port_w)
 {
 	data &= 0x0f;
 
 	tc0140syt.mainmode = data;
-	if (data > 4)
-	{
+	if (data > 4) {
 		logerror("tc0140syt : error Master entering unknown mode[%02x]\n", data);
 	}
 }
 
-WRITE8_HANDLER( taitosound_comm_w )
+WRITE8_HANDLER(taitosound_comm_w)
 {
 
-	data &= 0x0f;	/*this is important, otherwise ballbros won't work*/
+	data &= 0x0f; /*this is important, otherwise ballbros won't work*/
 
-	switch( tc0140syt.mainmode )
-	{
-		case 0x00:		/* mode #0 */
-			tc0140syt.slavedata[tc0140syt.mainmode ++] = data;
-			break;
+	switch (tc0140syt.mainmode) {
+	case 0x00 : /* mode #0 */
+		tc0140syt.slavedata[tc0140syt.mainmode++] = data;
+		break;
 
-		case 0x01:		/* mode #1 */
-			tc0140syt.slavedata[tc0140syt.mainmode ++] = data;
-			tc0140syt.status |= TC0140SYT_PORT01_FULL;
-			tc0140syt.nmi_req = 1;
-        	break;
+	case 0x01 : /* mode #1 */
+		tc0140syt.slavedata[tc0140syt.mainmode++] = data;
+		tc0140syt.status |= TC0140SYT_PORT01_FULL;
+		tc0140syt.nmi_req = 1;
+		break;
 
-		case 0x02:		/* mode #2 */
-			tc0140syt.slavedata[tc0140syt.mainmode ++] = data;
-			break;
+	case 0x02 : /* mode #2 */
+		tc0140syt.slavedata[tc0140syt.mainmode++] = data;
+		break;
 
-		case 0x03:		/* mode #3 */
-			tc0140syt.slavedata[tc0140syt.mainmode ++] = data;
-			tc0140syt.status |= TC0140SYT_PORT23_FULL;
-			tc0140syt.nmi_req = 1;
-			break;
+	case 0x03 : /* mode #3 */
+		tc0140syt.slavedata[tc0140syt.mainmode++] = data;
+		tc0140syt.status |= TC0140SYT_PORT23_FULL;
+		tc0140syt.nmi_req = 1;
+		break;
 
-		case 0x04:		/* port status */
-			/* this does a hi-lo transition to reset the sound cpu */
-			if (data)
-				cpunum_set_input_line(1, INPUT_LINE_RESET, ASSERT_LINE);
-			else
-			{
-				cpunum_set_input_line(1, INPUT_LINE_RESET, CLEAR_LINE);
-                cpu_spin(); /* otherwise no sound in driftout */
-            }
-			break;
+	case 0x04 : /* port status */
+		/* this does a hi-lo transition to reset the sound cpu */
+		if (data)
+			cpunum_set_input_line(1, INPUT_LINE_RESET, ASSERT_LINE);
+		else {
+			cpunum_set_input_line(1, INPUT_LINE_RESET, CLEAR_LINE);
+			cpu_spin(); /* otherwise no sound in driftout */
+		}
+		break;
 
-		default:
-			logerror("taitosnd: Master cpu written in mode [%02x] data[%02x]\n",tc0140syt.mainmode, data);
+	default :
+		logerror("taitosnd: Master cpu written in mode [%02x] data[%02x]\n", tc0140syt.mainmode, data);
 	}
 
 }
 
-READ8_HANDLER( taitosound_comm_r )
+READ8_HANDLER(taitosound_comm_r)
 {
-	switch( tc0140syt.mainmode )
-	{
-		case 0x00:		/* mode #0 */
-			return tc0140syt.masterdata[tc0140syt.mainmode ++];
-			break;
+	switch (tc0140syt.mainmode) {
+	case 0x00 : /* mode #0 */
+		return tc0140syt.masterdata[tc0140syt.mainmode++];
+		break;
 
-		case 0x01:		/* mode #1 */
-			tc0140syt.status &= ~TC0140SYT_PORT01_FULL_MASTER;
-			return tc0140syt.masterdata[tc0140syt.mainmode ++];
-			break;
+	case 0x01 : /* mode #1 */
+		tc0140syt.status &= ~TC0140SYT_PORT01_FULL_MASTER;
+		return tc0140syt.masterdata[tc0140syt.mainmode++];
+		break;
 
-		case 0x02:		/* mode #2 */
-			return tc0140syt.masterdata[tc0140syt.mainmode ++];
-			break;
+	case 0x02 : /* mode #2 */
+		return tc0140syt.masterdata[tc0140syt.mainmode++];
+		break;
 
-		case 0x03:		/* mode #3 */
-			tc0140syt.status &= ~TC0140SYT_PORT23_FULL_MASTER;
-			return tc0140syt.masterdata[tc0140syt.mainmode ++];
-			break;
+	case 0x03 : /* mode #3 */
+		tc0140syt.status &= ~TC0140SYT_PORT23_FULL_MASTER;
+		return tc0140syt.masterdata[tc0140syt.mainmode++];
+		break;
 
-		case 0x04:		/* port status */
-			return tc0140syt.status;
-			break;
+	case 0x04 : /* port status */
+		return tc0140syt.status;
+		break;
 
-		default:
-			logerror("tc0140syt : Master cpu read in mode [%02x]\n", tc0140syt.mainmode);
-			return 0;
+	default :
+		logerror("tc0140syt : Master cpu read in mode [%02x]\n", tc0140syt.mainmode);
+		return 0;
 	}
 }
 
 /**
  * SLAVE SIDE
  */
-WRITE8_HANDLER( taitosound_slave_port_w )
+WRITE8_HANDLER(taitosound_slave_port_w)
 {
 	data &= 0x0f;
 	tc0140syt.submode = data;
@@ -157,125 +146,116 @@ WRITE8_HANDLER( taitosound_slave_port_w )
 		logerror("tc0140syt error : Slave cpu unknown mode[%02x]\n", data);
 }
 
-WRITE8_HANDLER( taitosound_slave_comm_w )
+WRITE8_HANDLER(taitosound_slave_comm_w)
 {
 	data &= 0x0f;
 
-	switch ( tc0140syt.submode )
-	{
-		case 0x00:		/* mode #0 */
-			tc0140syt.masterdata[tc0140syt.submode ++] = data;
-			break;
+	switch (tc0140syt.submode) {
+	case 0x00 : /* mode #0 */
+		tc0140syt.masterdata[tc0140syt.submode++] = data;
+		break;
 
-		case 0x01:		/* mode #1 */
-			tc0140syt.masterdata[tc0140syt.submode ++] = data;
-			tc0140syt.status |= TC0140SYT_PORT01_FULL_MASTER;
-			cpu_spin(); /* writing should take longer than emulated, so spin */
-			break;
+	case 0x01 : /* mode #1 */
+		tc0140syt.masterdata[tc0140syt.submode++] = data;
+		tc0140syt.status |= TC0140SYT_PORT01_FULL_MASTER;
+		cpu_spin(); /* writing should take longer than emulated, so spin */
+		break;
 
-		case 0x02:		/* mode #2 */
-			tc0140syt.masterdata[tc0140syt.submode ++] = data;
-			break;
+	case 0x02 : /* mode #2 */
+		tc0140syt.masterdata[tc0140syt.submode++] = data;
+		break;
 
-		case 0x03:		/* mode #3 */
-			tc0140syt.masterdata[tc0140syt.submode ++] = data;
-			tc0140syt.status |= TC0140SYT_PORT23_FULL_MASTER;
-			cpu_spin(); /* writing should take longer than emulated, so spin */
-			break;
+	case 0x03 : /* mode #3 */
+		tc0140syt.masterdata[tc0140syt.submode++] = data;
+		tc0140syt.status |= TC0140SYT_PORT23_FULL_MASTER;
+		cpu_spin(); /* writing should take longer than emulated, so spin */
+		break;
 
-		case 0x04:
-			break;
+	case 0x04 :
+		break;
 
-		case 0x05:		/* nmi disable */
-			tc0140syt.nmi_enabled = 0;
-			break;
+	case 0x05 : /* nmi disable */
+		tc0140syt.nmi_enabled = 0;
+		break;
 
-		case 0x06:		/* nmi enable */
-			tc0140syt.nmi_enabled = 1;
-			break;
+	case 0x06 : /* nmi enable */
+		tc0140syt.nmi_enabled = 1;
+		break;
 
-		default:
-			logerror("tc0140syt: Slave cpu written in mode [%02x] data[%02x]\n",tc0140syt.submode, data & 0xff);
+	default :
+		logerror("tc0140syt: Slave cpu written in mode [%02x] data[%02x]\n", tc0140syt.submode, data & 0xff);
 	}
 
 	Interrupt_Controller();
 
 }
 
-READ8_HANDLER( taitosound_slave_comm_r )
+READ8_HANDLER(taitosound_slave_comm_r)
 {
 	unsigned char res = 0;
 
-	switch ( tc0140syt.submode )
-	{
-		case 0x00:		/* mode #0 */
-			res = tc0140syt.slavedata[tc0140syt.submode ++];
-			break;
+	switch (tc0140syt.submode) {
+	case 0x00 : /* mode #0 */
+		res = tc0140syt.slavedata[tc0140syt.submode++];
+		break;
 
-		case 0x01:		/* mode #1 */
-			tc0140syt.status &= ~TC0140SYT_PORT01_FULL;
-			res = tc0140syt.slavedata[tc0140syt.submode ++];
-			break;
+	case 0x01 : /* mode #1 */
+		tc0140syt.status &= ~TC0140SYT_PORT01_FULL;
+		res = tc0140syt.slavedata[tc0140syt.submode++];
+		break;
 
-		case 0x02:		/* mode #2 */
-			res = tc0140syt.slavedata[tc0140syt.submode ++];
-			break;
+	case 0x02 : /* mode #2 */
+		res = tc0140syt.slavedata[tc0140syt.submode++];
+		break;
 
-		case 0x03:		/* mode #3 */
-			tc0140syt.status &= ~TC0140SYT_PORT23_FULL;
-			res = tc0140syt.slavedata[tc0140syt.submode ++];
-			break;
+	case 0x03 : /* mode #3 */
+		tc0140syt.status &= ~TC0140SYT_PORT23_FULL;
+		res = tc0140syt.slavedata[tc0140syt.submode++];
+		break;
 
-		case 0x04:		/* port status */
-			res = tc0140syt.status;
-			break;
+	case 0x04 : /* port status */
+		res = tc0140syt.status;
+		break;
 
-		default:
-			logerror("tc0140syt : Slave cpu read in mode [%02x]\n", tc0140syt.submode);
-			res = 0;
+	default :
+		logerror("tc0140syt : Slave cpu read in mode [%02x]\n", tc0140syt.submode);
+		res = 0;
 	}
 
 	Interrupt_Controller();
 
-    return res;
+	return res;
 }
-
-
-
-
-
-
 
 /**
  * Wrapper functions for 16bit handlers
  */
-WRITE16_HANDLER( taitosound_port16_lsb_w )
+WRITE16_HANDLER(taitosound_port16_lsb_w)
 {
 	if (ACCESSING_LSB)
-		taitosound_port_w(0,data & 0xff);
+		taitosound_port_w(0, data & 0xff);
 }
-WRITE16_HANDLER( taitosound_comm16_lsb_w )
+WRITE16_HANDLER(taitosound_comm16_lsb_w)
 {
 	if (ACCESSING_LSB)
-		taitosound_comm_w(0,data & 0xff);
+		taitosound_comm_w(0, data & 0xff);
 }
-READ16_HANDLER( taitosound_comm16_lsb_r )
+READ16_HANDLER(taitosound_comm16_lsb_r)
 {
 	return taitosound_comm_r(0);
 }
 
-
-WRITE16_HANDLER( taitosound_port16_msb_w )
+WRITE16_HANDLER(taitosound_port16_msb_w)
 {
 	if (ACCESSING_MSB)
-		taitosound_port_w(0,data >> 8);
+		taitosound_port_w(0, data >> 8);
 }
-WRITE16_HANDLER( taitosound_comm16_msb_w )
+WRITE16_HANDLER(taitosound_comm16_msb_w)
 {
 	if (ACCESSING_MSB)
-		taitosound_comm_w(0,data >> 8);
+		taitosound_comm_w(0, data >> 8);
 }
-READ16_HANDLER( taitosound_comm16_msb_r )
+READ16_HANDLER(taitosound_comm16_msb_r)
 {
 	return taitosound_comm_r(0) << 8;
 }

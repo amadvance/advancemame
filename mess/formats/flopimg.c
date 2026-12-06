@@ -16,22 +16,20 @@
 #include "pool.h"
 #include "utils.h"
 
-#define TRACK_LOADED		0x01
-#define TRACK_DIRTY			0x02
+#define TRACK_LOADED 0x01
+#define TRACK_DIRTY  0x02
 
-
-struct _floppy_image
-{
+struct _floppy_image {
 	struct io_generic io;
 
-	const struct FloppyFormat *floppy_option;
+	const struct FloppyFormat* floppy_option;
 	struct FloppyCallbacks format;
 
 	/* loaded track stuff */
 	int loaded_track_head;
 	int loaded_track_index;
 	UINT32 loaded_track_size;
-	void *loaded_track_data;
+	void* loaded_track_data;
 	UINT8 loaded_track_status;
 	UINT8 flags;
 
@@ -39,36 +37,30 @@ struct _floppy_image
 	tag_pool tags;
 };
 
-
-
-struct _floppy_params
-{
+struct _floppy_params {
 	int param;
 	int value;
 };
 
-
-
-static floperr_t floppy_track_unload(floppy_image *floppy);
+static floperr_t floppy_track_unload(floppy_image* floppy);
 
 OPTION_GUIDE_START(floppy_option_guide)
-	OPTION_INT('H', "heads",			"Heads")
-	OPTION_INT('T', "tracks",			"Tracks")
-	OPTION_INT('S', "sectors",			"Sectors")
-	OPTION_INT('L', "sectorlength",		"Sector Bytes")
-	OPTION_INT('I', "interleave",		"Interleave")
-	OPTION_INT('F', "firstsectorid",	"First Sector")
+OPTION_INT('H', "heads", "Heads")
+OPTION_INT('T', "tracks", "Tracks")
+OPTION_INT('S', "sectors", "Sectors")
+OPTION_INT('L', "sectorlength", "Sector Bytes")
+OPTION_INT('I', "interleave", "Interleave")
+OPTION_INT('F', "firstsectorid", "First Sector")
 OPTION_GUIDE_END
 
-
-static void floppy_close_internal(floppy_image *floppy, int close_file);
+static void floppy_close_internal(floppy_image* floppy, int close_file);
 
 /**
  * Basic floppy_image initialization common to floppy_open() and floppy_create()
  */
-static floppy_image *floppy_init(void *fp, const struct io_procs *procs, int flags)
+static floppy_image* floppy_init(void* fp, const struct io_procs* procs, int flags)
 {
-	floppy_image *floppy;
+	floppy_image* floppy;
 
 	floppy = malloc(sizeof(struct _floppy_image));
 	if (!floppy)
@@ -79,54 +71,45 @@ static floppy_image *floppy_init(void *fp, const struct io_procs *procs, int fla
 	floppy->io.file = fp;
 	floppy->io.procs = procs;
 	floppy->io.filler = 0xFF;
-	floppy->flags = (UINT8) flags;
+	floppy->flags = (UINT8)flags;
 	return floppy;
 }
-
-
 
 /**
  * Main code for identifying and maybe opening a disk image; not exposed
  * directly because this function is big and hideous
  */
-static floperr_t floppy_open_internal(void *fp, const struct io_procs *procs, const char *extension,
-	const struct FloppyFormat *floppy_options, int max_options, int flags, floppy_image **outfloppy,
-	int *outoption)
+static floperr_t floppy_open_internal(void* fp, const struct io_procs* procs, const char* extension,
+	const struct FloppyFormat* floppy_options, int max_options, int flags, floppy_image** outfloppy,
+	int* outoption)
 {
 	floperr_t err;
-	floppy_image *floppy;
+	floppy_image* floppy;
 	int best_option = -1;
 	int best_vote = 0;
 	int vote;
 	size_t i;
 
 	floppy = floppy_init(fp, procs, flags);
-	if (!floppy)
-	{
+	if (!floppy) {
 		err = FLOPPY_ERROR_OUTOFMEMORY;
 		goto done;
 	}
 
 	/* vote on the best format */
-	for (i = 0; (i < max_options) && floppy_options[i].construct; i++)
-	{
-		if (!extension || !floppy_options[i].extensions || findextension(floppy_options[i].extensions, extension))
-		{
-			if (floppy_options[i].identify)
-			{
+	for (i = 0; (i < max_options) && floppy_options[i].construct; i++) {
+		if (!extension || !floppy_options[i].extensions || findextension(floppy_options[i].extensions, extension)) {
+			if (floppy_options[i].identify) {
 				vote = 0;
 				err = floppy_options[i].identify(floppy, &floppy_options[i], &vote);
 				if (err)
 					goto done;
-			}
-			else
-			{
+			} else {
 				vote = 1;
 			}
 
 			/* is this option a better one? */
-			if (vote > best_vote)
-			{
+			if (vote > best_vote) {
 				best_vote = vote;
 				best_option = i;
 			}
@@ -134,14 +117,12 @@ static floperr_t floppy_open_internal(void *fp, const struct io_procs *procs, co
 	}
 
 	/* did we find a format? */
-	if (best_option == -1)
-	{
+	if (best_option == -1) {
 		err = FLOPPY_ERROR_INVALIDIMAGE;
 		goto done;
 	}
 
-	if (outfloppy)
-	{
+	if (outfloppy) {
 		/* call the format constructor */
 		err = floppy_options[best_option].construct(floppy, &floppy_options[best_option], NULL);
 		if (err)
@@ -154,8 +135,7 @@ static floperr_t floppy_open_internal(void *fp, const struct io_procs *procs, co
 
 done:
 	/* if we have a floppy disk and we either errored or are not keeping it, close it */
-	if (floppy && (!outfloppy || err))
-	{
+	if (floppy && (!outfloppy || err)) {
 		floppy_close_internal(floppy, FALSE);
 		floppy = NULL;
 	}
@@ -167,81 +147,69 @@ done:
 	return err;
 }
 
-
-
-floperr_t floppy_identify(void *fp, const struct io_procs *procs, const char *extension,
-	const struct FloppyFormat *formats, int *identified_format)
+floperr_t floppy_identify(void* fp, const struct io_procs* procs, const char* extension,
+	const struct FloppyFormat* formats, int* identified_format)
 {
 	return floppy_open_internal(fp, procs, extension, formats, INT_MAX, FLOPPY_FLAGS_READONLY, NULL, identified_format);
 }
 
-
-
-floperr_t floppy_open(void *fp, const struct io_procs *procs, const char *extension,
-	const struct FloppyFormat *format, int flags, floppy_image **outfloppy)
+floperr_t floppy_open(void* fp, const struct io_procs* procs, const char* extension,
+	const struct FloppyFormat* format, int flags, floppy_image** outfloppy)
 {
 	return floppy_open_internal(fp, procs, extension, format, 1, flags, outfloppy, NULL);
 }
 
-
-
-floperr_t floppy_open_choices(void *fp, const struct io_procs *procs, const char *extension,
-	const struct FloppyFormat *formats, int flags, floppy_image **outfloppy)
+floperr_t floppy_open_choices(void* fp, const struct io_procs* procs, const char* extension,
+	const struct FloppyFormat* formats, int flags, floppy_image** outfloppy)
 {
 	return floppy_open_internal(fp, procs, extension, formats, INT_MAX, flags, outfloppy, NULL);
 }
 
-
-
 static floperr_t option_to_floppy_error(optreserr_t oerr)
 {
 	floperr_t err;
-	switch(oerr) {
-	case OPTIONRESOLUTION_ERROR_SUCCESS:
+	switch (oerr) {
+	case OPTIONRESOLUTION_ERROR_SUCCESS :
 		err = FLOPPY_ERROR_SUCCESS;
 		break;
-	case OPTIONRESOLUTION_ERROR_OUTOFMEMORY:
+	case OPTIONRESOLUTION_ERROR_OUTOFMEMORY :
 		err = FLOPPY_ERROR_OUTOFMEMORY;
 		break;
-	case OPTIONRESOLUTION_ERROR_PARAMOUTOFRANGE:
-	case OPTIONRESOLUTION_ERROR_PARAMNOTSPECIFIED:
-	case OPTIONRESOLUTION_ERROR_PARAMNOTFOUND:
-	case OPTIONRESOLUTION_ERROR_PARAMALREADYSPECIFIED:
-	case OPTIONRESOLUTION_ERROR_BADPARAM:
-	case OPTIONRESOLUTION_ERROR_SYNTAX:
-	default:
+	case OPTIONRESOLUTION_ERROR_PARAMOUTOFRANGE :
+	case OPTIONRESOLUTION_ERROR_PARAMNOTSPECIFIED :
+	case OPTIONRESOLUTION_ERROR_PARAMNOTFOUND :
+	case OPTIONRESOLUTION_ERROR_PARAMALREADYSPECIFIED :
+	case OPTIONRESOLUTION_ERROR_BADPARAM :
+	case OPTIONRESOLUTION_ERROR_SYNTAX :
+	default :
 		err = FLOPPY_ERROR_INTERNAL;
 		break;
-	};
+	}
+	;
 	return err;
 }
 
-
-
-floperr_t floppy_create(void *fp, const struct io_procs *procs, const struct FloppyFormat *format, option_resolution *parameters, floppy_image **outfloppy)
+floperr_t floppy_create(void* fp, const struct io_procs* procs, const struct FloppyFormat* format, option_resolution* parameters, floppy_image** outfloppy)
 {
-	floppy_image *floppy = NULL;
+	floppy_image* floppy = NULL;
 	optreserr_t oerr;
 	floperr_t err;
 	int heads, tracks, h, t;
-	option_resolution *alloc_resolution = NULL;
+	option_resolution* alloc_resolution = NULL;
 
 	assert(format);
 
 	/* create the new image */
 	floppy = floppy_init(fp, procs, 0);
-	if (!floppy)
-	{
+	if (!floppy) {
 		err = FLOPPY_ERROR_OUTOFMEMORY;
 		goto done;
 	}
 
 	/* if this format expects creation parameters and none were specified, create some */
-	if (!parameters && format->param_guidelines)
-	{
+	if (!parameters && format->param_guidelines) {
 		alloc_resolution = option_resolution_create(floppy_option_guide, format->param_guidelines);
-		if (!alloc_resolution)
-		{
+		if (!alloc_resolution) {
 			err = FLOPPY_ERROR_OUTOFMEMORY;
 			goto done;
 		}
@@ -249,11 +217,9 @@ floperr_t floppy_create(void *fp, const struct io_procs *procs, const struct Flo
 	}
 
 	/* finish the parameters, if specified */
-	if (parameters)
-	{
+	if (parameters) {
 		oerr = option_resolution_finish(parameters);
-		if (oerr)
-		{
+		if (oerr) {
 			err = option_to_floppy_error(oerr);
 			goto done;
 		}
@@ -265,15 +231,12 @@ floperr_t floppy_create(void *fp, const struct io_procs *procs, const struct Flo
 		goto done;
 
 	/* format the disk, ignoring if formatting not implemented */
-	if (floppy->format.format_track)
-	{
+	if (floppy->format.format_track) {
 		heads = floppy_get_heads_per_disk(floppy);
 		tracks = floppy_get_tracks_per_disk(floppy);
 
-		for (h = 0; h < heads; h++)
-		{
-			for (t = 0; t < tracks; t++)
-			{
+		for (h = 0; h < heads; h++) {
+			for (t = 0; t < tracks; t++) {
 				err = floppy->format.format_track(floppy, h, t, parameters);
 				if (err)
 					goto done;
@@ -282,8 +245,7 @@ floperr_t floppy_create(void *fp, const struct io_procs *procs, const struct Flo
 	}
 
 	/* call the post_format function, if present */
-	if (floppy->format.post_format)
-	{
+	if (floppy->format.post_format) {
 		err = floppy->format.post_format(floppy, parameters);
 		if (err)
 			goto done;
@@ -293,8 +255,7 @@ floperr_t floppy_create(void *fp, const struct io_procs *procs, const struct Flo
 	err = FLOPPY_ERROR_SUCCESS;
 
 done:
-	if (err && floppy)
-	{
+	if (err && floppy) {
 		floppy_close_internal(floppy, FALSE);
 		floppy = NULL;
 	}
@@ -309,9 +270,7 @@ done:
 	return err;
 }
 
-
-
-static void floppy_close_internal(floppy_image *floppy, int close_file)
+static void floppy_close_internal(floppy_image* floppy, int close_file)
 {
 	assert(floppy);
 
@@ -325,127 +284,98 @@ static void floppy_close_internal(floppy_image *floppy, int close_file)
 	free(floppy);
 }
 
-
-
-void floppy_close(floppy_image *floppy)
+void floppy_close(floppy_image* floppy)
 {
 	floppy_close_internal(floppy, TRUE);
 }
 
-
-
-struct FloppyCallbacks *floppy_callbacks(floppy_image *floppy)
+struct FloppyCallbacks* floppy_callbacks(floppy_image* floppy)
 {
 	assert(floppy);
 	return &floppy->format;
 }
 
-
-
-void *floppy_tag(floppy_image *floppy, const char *tagname)
+void* floppy_tag(floppy_image* floppy, const char* tagname)
 {
 	assert(floppy);
 	return tagpool_lookup(&floppy->tags, tagname);
 }
 
-
-
-void *floppy_create_tag(floppy_image *floppy, const char *tagname, size_t tagsize)
+void* floppy_create_tag(floppy_image* floppy, const char* tagname, size_t tagsize)
 {
 	return tagpool_alloc(&floppy->tags, tagname, tagsize);
 }
 
-
-
-UINT8 floppy_get_filler(floppy_image *floppy)
+UINT8 floppy_get_filler(floppy_image* floppy)
 {
 	return floppy->io.filler;
 }
 
-
-
-void floppy_set_filler(floppy_image *floppy, UINT8 filler)
+void floppy_set_filler(floppy_image* floppy, UINT8 filler)
 {
 	floppy->io.filler = filler;
 }
 
-
-
-void floppy_image_read(floppy_image *floppy, void *buffer, UINT64 offset, size_t length)
+void floppy_image_read(floppy_image* floppy, void* buffer, UINT64 offset, size_t length)
 {
 	io_generic_read(&floppy->io, buffer, offset, length);
 }
 
-
-
-void floppy_image_write(floppy_image *floppy, const void *buffer, UINT64 offset, size_t length)
+void floppy_image_write(floppy_image* floppy, const void* buffer, UINT64 offset, size_t length)
 {
 	io_generic_write(&floppy->io, buffer, offset, length);
 }
 
-
-
-void floppy_image_write_filler(floppy_image *floppy, UINT8 filler, UINT64 offset, size_t length)
+void floppy_image_write_filler(floppy_image* floppy, UINT8 filler, UINT64 offset, size_t length)
 {
 	io_generic_write_filler(&floppy->io, filler, offset, length);
 }
 
-
-
-UINT64 floppy_image_size(floppy_image *floppy)
+UINT64 floppy_image_size(floppy_image* floppy)
 {
 	return io_generic_size(&floppy->io);
 }
 
-
-
-static floperr_t floppy_readwrite_sector(floppy_image *floppy, int head, int track, int sector, int offset,
-	void *buffer, size_t buffer_len, int writing, int indexed)
+static floperr_t floppy_readwrite_sector(floppy_image* floppy, int head, int track, int sector, int offset,
+	void* buffer, size_t buffer_len, int writing, int indexed)
 {
 	floperr_t err;
-	const struct FloppyCallbacks *fmt;
+	const struct FloppyCallbacks* fmt;
 	size_t this_buffer_len;
-	UINT8 *alloc_buf = NULL;
-	UINT8 *new_alloc_buf;
+	UINT8* alloc_buf = NULL;
+	UINT8* new_alloc_buf;
 	UINT32 sector_length;
-	UINT8 *buffer_ptr = buffer;
-	floperr_t (*read_sector)(floppy_image *floppy, int head, int track, int sector, void *buffer, size_t buflen);
-	floperr_t (*write_sector)(floppy_image *floppy, int head, int track, int sector, const void *buffer, size_t buflen);
+	UINT8* buffer_ptr = buffer;
+	floperr_t (*read_sector)(floppy_image* floppy, int head, int track, int sector, void* buffer, size_t buflen);
+	floperr_t (*write_sector)(floppy_image* floppy, int head, int track, int sector, const void* buffer, size_t buflen);
 
 	fmt = floppy_callbacks(floppy);
 
 	/* choose proper calls for indexed vs non-indexed */
-	if (indexed)
-	{
+	if (indexed) {
 		read_sector = fmt->read_indexed_sector;
 		write_sector = fmt->write_indexed_sector;
-		if (!fmt->get_indexed_sector_info)
-		{
+		if (!fmt->get_indexed_sector_info) {
 			err = FLOPPY_ERROR_UNSUPPORTED;
 			goto done;
 		}
-	}
-	else
-	{
+	} else {
 		read_sector = fmt->read_sector;
 		write_sector = fmt->write_sector;
-		if (!fmt->get_sector_length)
-		{
+		if (!fmt->get_sector_length) {
 			err = FLOPPY_ERROR_UNSUPPORTED;
 			goto done;
 		}
 	}
 
 	/* check to make sure that the operation is supported */
-	if (!read_sector || (writing && !write_sector))
-	{
+	if (!read_sector || (writing && !write_sector)) {
 		err = FLOPPY_ERROR_UNSUPPORTED;
 		goto done;
 	}
 
 	/* main loop */
-	while(buffer_len > 0)
-	{
+	while (buffer_len > 0) {
 		/* find out the size of this sector */
 		if (indexed)
 			err = fmt->get_indexed_sector_info(floppy, head, track, sector, NULL, NULL, NULL, &sector_length);
@@ -455,18 +385,15 @@ static floperr_t floppy_readwrite_sector(floppy_image *floppy, int head, int tra
 			goto done;
 
 		/* do we even do anything with this sector? */
-		if (offset < sector_length)
-		{
+		if (offset < sector_length) {
 			/* ok we will be doing something */
-			if ((offset > 0) || (buffer_len < sector_length))
-			{
+			if ((offset > 0) || (buffer_len < sector_length)) {
 				/*
 				 * we will be doing an partial read/write; in other words we
 				 * will not be reading/writing a full sector
 				 */
 				new_alloc_buf = realloc(alloc_buf, sector_length);
-				if (!new_alloc_buf)
-				{
+				if (!new_alloc_buf) {
 					err = FLOPPY_ERROR_OUTOFMEMORY;
 					goto done;
 				}
@@ -479,23 +406,18 @@ static floperr_t floppy_readwrite_sector(floppy_image *floppy, int head, int tra
 
 				this_buffer_len = MIN(buffer_len, sector_length - offset);
 
-				if (writing)
-				{
+				if (writing) {
 					memcpy(alloc_buf + offset, buffer_ptr, this_buffer_len);
 
 					err = write_sector(floppy, head, track, sector, alloc_buf, sector_length);
 					if (err)
 						goto done;
-				}
-				else
-				{
+				} else {
 					memcpy(buffer_ptr, alloc_buf + offset, this_buffer_len);
 				}
 				offset += this_buffer_len;
 				offset %= sector_length;
-			}
-			else
-			{
+			} else {
 				this_buffer_len = sector_length;
 
 				if (writing)
@@ -505,9 +427,7 @@ static floperr_t floppy_readwrite_sector(floppy_image *floppy, int head, int tra
 				if (err)
 					goto done;
 			}
-		}
-		else
-		{
+		} else {
 			/* skip this sector */
 			offset -= sector_length;
 			this_buffer_len = 0;
@@ -526,56 +446,45 @@ done:
 	return err;
 }
 
-
-
-floperr_t floppy_read_sector(floppy_image *floppy, int head, int track, int sector, int offset,	void *buffer, size_t buffer_len)
+floperr_t floppy_read_sector(floppy_image* floppy, int head, int track, int sector, int offset, void* buffer, size_t buffer_len)
 {
 	return floppy_readwrite_sector(floppy, head, track, sector, offset, buffer, buffer_len, FALSE, FALSE);
 }
 
-
-
-floperr_t floppy_write_sector(floppy_image *floppy, int head, int track, int sector, int offset, const void *buffer, size_t buffer_len)
+floperr_t floppy_write_sector(floppy_image* floppy, int head, int track, int sector, int offset, const void* buffer, size_t buffer_len)
 {
-	return floppy_readwrite_sector(floppy, head, track, sector, offset, (void *) buffer, buffer_len, TRUE, FALSE);
+	return floppy_readwrite_sector(floppy, head, track, sector, offset, (void*)buffer, buffer_len, TRUE, FALSE);
 }
 
-
-
-floperr_t floppy_read_indexed_sector(floppy_image *floppy, int head, int track, int sector_index, int offset,	void *buffer, size_t buffer_len)
+floperr_t floppy_read_indexed_sector(floppy_image* floppy, int head, int track, int sector_index, int offset, void* buffer, size_t buffer_len)
 {
 	return floppy_readwrite_sector(floppy, head, track, sector_index, offset, buffer, buffer_len, FALSE, TRUE);
 }
 
-
-
-floperr_t floppy_write_indexed_sector(floppy_image *floppy, int head, int track, int sector_index, int offset, const void *buffer, size_t buffer_len)
+floperr_t floppy_write_indexed_sector(floppy_image* floppy, int head, int track, int sector_index, int offset, const void* buffer, size_t buffer_len)
 {
-	return floppy_readwrite_sector(floppy, head, track, sector_index, offset, (void *) buffer, buffer_len, TRUE, TRUE);
+	return floppy_readwrite_sector(floppy, head, track, sector_index, offset, (void*)buffer, buffer_len, TRUE, TRUE);
 }
 
-
-
-floperr_t floppy_clear_sector(floppy_image *floppy, int head, int track, int sector, UINT8 data)
+floperr_t floppy_clear_sector(floppy_image* floppy, int head, int track, int sector, UINT8 data)
 {
 	floperr_t err;
 	UINT32 length;
-	UINT8 *buffer = NULL;
+	UINT8* buffer = NULL;
 
 	err = floppy_get_sector_length(floppy, head, track, sector, &length);
 	if (err)
 		goto done;
 
 	buffer = malloc(length);
-	if (err)
-	{
+	if (err) {
 		err = FLOPPY_ERROR_OUTOFMEMORY;
 		goto done;
 	}
 
 	memset(buffer, data, length);
 
-	err = floppy_write_sector(floppy, head, track, sector, 0, buffer, length); 
+	err = floppy_write_sector(floppy, head, track, sector, 0, buffer, length);
 	if (err)
 		goto done;
 
@@ -585,17 +494,14 @@ done:
 	return err;
 }
 
-
-
-static floperr_t floppy_get_track_data_offset(floppy_image *floppy, int head, int track, UINT64 *offset)
+static floperr_t floppy_get_track_data_offset(floppy_image* floppy, int head, int track, UINT64* offset)
 {
 	floperr_t err;
-	const struct FloppyCallbacks *callbacks;
+	const struct FloppyCallbacks* callbacks;
 
 	*offset = 0;
 	callbacks = floppy_callbacks(floppy);
-	if (callbacks->get_track_data_offset)
-	{
+	if (callbacks->get_track_data_offset) {
 		err = callbacks->get_track_data_offset(floppy, head, track, offset);
 		if (err)
 			return err;
@@ -603,12 +509,10 @@ static floperr_t floppy_get_track_data_offset(floppy_image *floppy, int head, in
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-static floperr_t floppy_read_track_offset(floppy_image *floppy, int head, int track, UINT64 offset, void *buffer, size_t buffer_len)
+static floperr_t floppy_read_track_offset(floppy_image* floppy, int head, int track, UINT64 offset, void* buffer, size_t buffer_len)
 {
 	floperr_t err;
-	const struct FloppyCallbacks *format;
+	const struct FloppyCallbacks* format;
 
 	format = floppy_callbacks(floppy);
 
@@ -626,16 +530,12 @@ static floperr_t floppy_read_track_offset(floppy_image *floppy, int head, int tr
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-floperr_t floppy_read_track(floppy_image *floppy, int head, int track, void *buffer, size_t buffer_len)
+floperr_t floppy_read_track(floppy_image* floppy, int head, int track, void* buffer, size_t buffer_len)
 {
 	return floppy_read_track_offset(floppy, head, track, 0, buffer, buffer_len);
 }
 
-
-
-floperr_t floppy_read_track_data(floppy_image *floppy, int head, int track, void *buffer, size_t buffer_len)
+floperr_t floppy_read_track_data(floppy_image* floppy, int head, int track, void* buffer, size_t buffer_len)
 {
 	floperr_t err;
 	UINT64 offset;
@@ -647,9 +547,7 @@ floperr_t floppy_read_track_data(floppy_image *floppy, int head, int track, void
 	return floppy_read_track_offset(floppy, head, track, offset, buffer, buffer_len);
 }
 
-
-
-static floperr_t floppy_write_track_offset(floppy_image *floppy, int head, int track, UINT64 offset, const void *buffer, size_t buffer_len)
+static floperr_t floppy_write_track_offset(floppy_image* floppy, int head, int track, UINT64 offset, const void* buffer, size_t buffer_len)
 {
 	floperr_t err;
 
@@ -672,16 +570,12 @@ static floperr_t floppy_write_track_offset(floppy_image *floppy, int head, int t
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-floperr_t floppy_write_track(floppy_image *floppy, int head, int track, const void *buffer, size_t buffer_len)
+floperr_t floppy_write_track(floppy_image* floppy, int head, int track, const void* buffer, size_t buffer_len)
 {
 	return floppy_write_track_offset(floppy, head, track, 0, buffer, buffer_len);
 }
 
-
-
-floperr_t floppy_write_track_data(floppy_image *floppy, int head, int track, const void *buffer, size_t buffer_len)
+floperr_t floppy_write_track_data(floppy_image* floppy, int head, int track, const void* buffer, size_t buffer_len)
 {
 	floperr_t err;
 	UINT64 offset;
@@ -693,29 +587,24 @@ floperr_t floppy_write_track_data(floppy_image *floppy, int head, int track, con
 	return floppy_write_track_offset(floppy, head, track, offset, buffer, buffer_len);
 }
 
-
-
-floperr_t floppy_format_track(floppy_image *floppy, int head, int track, option_resolution *parameters)
+floperr_t floppy_format_track(floppy_image* floppy, int head, int track, option_resolution* parameters)
 {
 	floperr_t err;
-	struct FloppyCallbacks *format;
-	option_resolution *alloc_resolution = NULL;
+	struct FloppyCallbacks* format;
+	option_resolution* alloc_resolution = NULL;
 	optreserr_t oerr;
 
 	/* supported? */
 	format = floppy_callbacks(floppy);
-	if (!format->format_track)
-	{
+	if (!format->format_track) {
 		err = FLOPPY_ERROR_UNSUPPORTED;
 		goto done;
 	}
 
 	/* create a dummy resolution; if no parameters were specified */
-	if (!parameters)
-	{
+	if (!parameters) {
 		alloc_resolution = option_resolution_create(floppy_option_guide, floppy->floppy_option->param_guidelines);
-		if (!alloc_resolution)
-		{
+		if (!alloc_resolution) {
 			err = FLOPPY_ERROR_OUTOFMEMORY;
 			goto done;
 		}
@@ -723,8 +612,7 @@ floperr_t floppy_format_track(floppy_image *floppy, int head, int track, option_
 	}
 
 	oerr = option_resolution_finish(parameters);
-	if (oerr)
-	{
+	if (oerr) {
 		err = option_to_floppy_error(oerr);
 		goto done;
 	}
@@ -739,32 +627,24 @@ done:
 	return err;
 }
 
-
-
-int floppy_get_tracks_per_disk(floppy_image *floppy)
+int floppy_get_tracks_per_disk(floppy_image* floppy)
 {
 	return floppy_callbacks(floppy)->get_tracks_per_disk(floppy);
 }
 
-
-
-int floppy_get_heads_per_disk(floppy_image *floppy)
+int floppy_get_heads_per_disk(floppy_image* floppy)
 {
 	return floppy_callbacks(floppy)->get_heads_per_disk(floppy);
 }
 
-
-
-UINT32 floppy_get_track_size(floppy_image *floppy, int head, int track)
+UINT32 floppy_get_track_size(floppy_image* floppy, int head, int track)
 {
 	return floppy_callbacks(floppy)->get_track_size(floppy, head, track);
 }
 
-
-
-floperr_t floppy_get_sector_length(floppy_image *floppy, int head, int track, int sector, UINT32 *sector_length)
+floperr_t floppy_get_sector_length(floppy_image* floppy, int head, int track, int sector, UINT32* sector_length)
 {
-	const struct FloppyCallbacks *fmt;
+	const struct FloppyCallbacks* fmt;
 
 	fmt = floppy_callbacks(floppy);
 	if (!fmt->get_sector_length)
@@ -773,11 +653,9 @@ floperr_t floppy_get_sector_length(floppy_image *floppy, int head, int track, in
 	return fmt->get_sector_length(floppy, head, track, sector, sector_length);
 }
 
-
-
-floperr_t floppy_get_indexed_sector_info(floppy_image *floppy, int head, int track, int sector_index, int *cylinder, int *side, int *sector, UINT32 *sector_length)
+floperr_t floppy_get_indexed_sector_info(floppy_image* floppy, int head, int track, int sector_index, int* cylinder, int* side, int* sector, UINT32* sector_length)
 {
-	const struct FloppyCallbacks *fmt;
+	const struct FloppyCallbacks* fmt;
 
 	fmt = floppy_callbacks(floppy);
 	if (!fmt->get_indexed_sector_info)
@@ -786,20 +664,16 @@ floperr_t floppy_get_indexed_sector_info(floppy_image *floppy, int head, int tra
 	return fmt->get_indexed_sector_info(floppy, head, track, sector_index, cylinder, side, sector, sector_length);
 }
 
-
-
-floperr_t floppy_get_sector_count(floppy_image *floppy, int head, int track, int *sector_count)
+floperr_t floppy_get_sector_count(floppy_image* floppy, int head, int track, int* sector_count)
 {
 	floperr_t err;
 	int sector_index = 0;
 
-	do
-	{
+	do{
 		err = floppy_get_indexed_sector_info(floppy, head, track, sector_index, NULL, NULL, NULL, NULL);
 		if (!err)
 			sector_index++;
-	}
-	while(!err);
+	}while (!err);
 
 	if (sector_index && (err == FLOPPY_ERROR_SEEKERROR))
 		err = FLOPPY_ERROR_SUCCESS;
@@ -808,24 +682,19 @@ floperr_t floppy_get_sector_count(floppy_image *floppy, int head, int track, int
 	return err;
 }
 
-
-
-int floppy_is_read_only(floppy_image *floppy)
+int floppy_is_read_only(floppy_image* floppy)
 {
 	return floppy->flags & FLOPPY_FLAGS_READONLY;
 }
 
-
-
-floperr_t floppy_load_track(floppy_image *floppy, int head, int track, int dirtify, void **track_data, size_t *track_length)
+floperr_t floppy_load_track(floppy_image* floppy, int head, int track, int dirtify, void** track_data, size_t* track_length)
 {
 	floperr_t err;
-	void *new_loaded_track_data;
+	void* new_loaded_track_data;
 	UINT32 track_size;
 
 	/* have we already loaded this track? */
-	if (((floppy->loaded_track_status & TRACK_LOADED) == 0) || (head != floppy->loaded_track_head) || (track != floppy->loaded_track_index))
-	{
+	if (((floppy->loaded_track_status & TRACK_LOADED) == 0) || (head != floppy->loaded_track_head) || (track != floppy->loaded_track_index)) {
 		err = floppy_track_unload(floppy);
 		if (err)
 			goto error;
@@ -833,8 +702,7 @@ floperr_t floppy_load_track(floppy_image *floppy, int head, int track, int dirti
 		track_size = floppy_callbacks(floppy)->get_track_size(floppy, head, track);
 
 		new_loaded_track_data = realloc(floppy->loaded_track_data, track_size);
-		if (!new_loaded_track_data)
-		{
+		if (!new_loaded_track_data) {
 			err = FLOPPY_ERROR_OUTOFMEMORY;
 			goto error;
 		}
@@ -849,8 +717,7 @@ floperr_t floppy_load_track(floppy_image *floppy, int head, int track, int dirti
 			goto error;
 
 		floppy->loaded_track_status |= TRACK_LOADED | (dirtify ? TRACK_DIRTY : 0);
-	}
-	else
+	} else
 		floppy->loaded_track_status |= (dirtify ? TRACK_DIRTY : 0);
 
 	if (track_data)
@@ -867,14 +734,11 @@ error:
 	return err;
 }
 
-
-
-static floperr_t floppy_track_unload(floppy_image *floppy)
+static floperr_t floppy_track_unload(floppy_image* floppy)
 {
 	int err;
 
-	if (floppy->loaded_track_status & TRACK_DIRTY)
-	{
+	if (floppy->loaded_track_status & TRACK_DIRTY) {
 		err = floppy_callbacks(floppy)->write_track(floppy, floppy->loaded_track_head, floppy->loaded_track_index, 0, floppy->loaded_track_data, floppy->loaded_track_size);
 		if (err)
 			return err;
@@ -884,18 +748,14 @@ static floperr_t floppy_track_unload(floppy_image *floppy)
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-const char *floppy_format_description(floppy_image *floppy)
+const char* floppy_format_description(floppy_image* floppy)
 {
 	return floppy->floppy_option->description;
 }
 
-
-
-const char *floppy_error(floperr_t err)
+const char* floppy_error(floperr_t err)
 {
-	const char *error_messages[] =
+	const char* error_messages[] =
 	{
 		"The operation completed successfully",
 		"Fatal internal error",
@@ -913,6 +773,4 @@ const char *floppy_error(floperr_t err)
 		return NULL;
 	return error_messages[err];
 }
-
-
 

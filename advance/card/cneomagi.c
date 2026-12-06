@@ -41,7 +41,7 @@ struct neomagic_id {
 	int div_max;
 	int p_min;
 	int p_max;
-	long ref; /* kHz */
+	long ref;     /* kHz */
 	long vco_min; /* kHz */
 	long vco_max; /* kHz */
 	int clock_type;
@@ -53,21 +53,21 @@ struct neomagic_id {
 
 /* Configuration */
 #define NEOMAGIC_CONF_UNSUPPORTED 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-#define NEOMAGIC_CONF_NM207X 1, 1, 128, 1, 32, 0, 1, 14318, 11000, 65000, NEOMAGIC_CLOCK_128
-#define NEOMAGIC_CONF_NM209X 1, 1, 128, 1, 32, 0, 1, 14318, 11000, 80000, NEOMAGIC_CLOCK_128
-#define NEOMAGIC_CONF_NM21XX 1, 1, 128, 1, 32, 0, 1, 14318, 11000, 90000, NEOMAGIC_CLOCK_128
-#define NEOMAGIC_CONF_256 1, 1, 128, 1, 32, 0, 1, 14318, 11000, 110000, NEOMAGIC_CLOCK_256
+#define NEOMAGIC_CONF_NM207X      1, 1, 128, 1, 32, 0, 1, 14318, 11000, 65000, NEOMAGIC_CLOCK_128
+#define NEOMAGIC_CONF_NM209X      1, 1, 128, 1, 32, 0, 1, 14318, 11000, 80000, NEOMAGIC_CLOCK_128
+#define NEOMAGIC_CONF_NM21XX      1, 1, 128, 1, 32, 0, 1, 14318, 11000, 90000, NEOMAGIC_CLOCK_128
+#define NEOMAGIC_CONF_256         1, 1, 128, 1, 32, 0, 1, 14318, 11000, 110000, NEOMAGIC_CLOCK_256
 
 static struct neomagic_id neomagic_id_list[] = {
-{ 0x0001, "NeoMagic MagicGraph 128 (NM2070)", NEOMAGIC_CONF_NM207X },
-{ 0x0002, "NeoMagic MagicGraph 128V (NM2090)", NEOMAGIC_CONF_NM209X },
-{ 0x0003, "NeoMagic MagicGraph 128ZV (NM2093)", NEOMAGIC_CONF_NM209X },
-{ 0x0083, "NeoMagic MagicGraph 128ZV+ (NM2097)", NEOMAGIC_CONF_NM209X },
-{ 0x0004, "NeoMagic MagicGraph 128XD (NM2160)", NEOMAGIC_CONF_NM21XX },
-{ 0x0005, "NeoMagic MagicMedia 256AV (NM2200)", NEOMAGIC_CONF_256 },
-{ 0x0006, "NeoMagic MagicMedia 256ZX (NM2360)", NEOMAGIC_CONF_256 },
-{ 0x0016, "NeoMagic MagicMedia 256XL+ (NM2380)", NEOMAGIC_CONF_256 },
-{ 0, 0, NEOMAGIC_CONF_UNSUPPORTED }
+	{ 0x0001, "NeoMagic MagicGraph 128 (NM2070)", NEOMAGIC_CONF_NM207X },
+	{ 0x0002, "NeoMagic MagicGraph 128V (NM2090)", NEOMAGIC_CONF_NM209X },
+	{ 0x0003, "NeoMagic MagicGraph 128ZV (NM2093)", NEOMAGIC_CONF_NM209X },
+	{ 0x0083, "NeoMagic MagicGraph 128ZV+ (NM2097)", NEOMAGIC_CONF_NM209X },
+	{ 0x0004, "NeoMagic MagicGraph 128XD (NM2160)", NEOMAGIC_CONF_NM21XX },
+	{ 0x0005, "NeoMagic MagicMedia 256AV (NM2200)", NEOMAGIC_CONF_256 },
+	{ 0x0006, "NeoMagic MagicMedia 256ZX (NM2360)", NEOMAGIC_CONF_256 },
+	{ 0x0016, "NeoMagic MagicMedia 256XL+ (NM2380)", NEOMAGIC_CONF_256 },
+	{ 0, 0, NEOMAGIC_CONF_UNSUPPORTED }
 };
 
 static unsigned neomagic_bus_device_func;
@@ -137,17 +137,17 @@ int neomagic_detect(void)
 {
 	int i;
 
-	if (pci_detect()!=0) {
+	if (pci_detect() != 0) {
 		CARD_LOG(("neomagic: PCI BIOS not Installed.\n"));
 		return 0;
 	}
 
-	for(i=0;neomagic_id_list[i].name;++i) {
-		if (pci_find_device(0x000010c8, neomagic_id_list[i].value, 0, &neomagic_bus_device_func)==0)
+	for (i = 0; neomagic_id_list[i].name; ++i) {
+		if (pci_find_device(0x000010c8, neomagic_id_list[i].value, 0, &neomagic_bus_device_func) == 0)
 			break;
 	}
 
-	if(!neomagic_id_list[i].name) {
+	if (!neomagic_id_list[i].name) {
 		return 0;
 	}
 
@@ -182,7 +182,7 @@ int neomagic_set(const card_crtc STACK_PTR* _cp, const card_mode STACK_PTR* cm, 
 		return 0;
 	}
 
-	cp.dotclockHz = card_clock_compute(cp.dotclockHz, neomagic_card->mul_min,  neomagic_card->mul_max, neomagic_card->div_min,  neomagic_card->div_max, neomagic_card->p_min,  neomagic_card->p_max, neomagic_card->ref, neomagic_card->vco_min,  neomagic_card->vco_max, &pll_mul, &pll_div, &pll_p, 0);
+	cp.dotclockHz = card_clock_compute(cp.dotclockHz, neomagic_card->mul_min, neomagic_card->mul_max, neomagic_card->div_min, neomagic_card->div_max, neomagic_card->p_min, neomagic_card->p_max, neomagic_card->ref, neomagic_card->vco_min, neomagic_card->vco_max, &pll_mul, &pll_div, &pll_p, 0);
 	if (cp.dotclockHz < 0)
 		return 0;
 

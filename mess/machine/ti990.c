@@ -19,19 +19,16 @@ void ti990_set_int_line(int line, int state)
 {
 	int level;
 
-
 	if (state)
 		intlines |= (1 << line);
 	else
-		intlines &= ~ (1 << line);
+		intlines &= ~(1 << line);
 
-	if (intlines)
-	{
-		for (level = 0; ! (intlines & (1 << level)); level++)
+	if (intlines) {
+		for (level = 0; !(intlines & (1 << level)); level++)
 			;
-		cpunum_set_input_line_and_vector(0, 0, ASSERT_LINE, level);	/* interrupt it, baby */
-	}
-	else
+		cpunum_set_input_line_and_vector(0, 0, ASSERT_LINE, level); /* interrupt it, baby */
+	} else
 		cpunum_set_input_line(0, 0, CLEAR_LINE);
 }
 
@@ -101,11 +98,9 @@ void ti990_line_interrupt(void)
 void ti990_ckon_ckof_callback(int state)
 {
 	ckon_state = state;
-	if (! ckon_state)
+	if (!ckon_state)
 		ti990_set_int_line(5, 0);
 }
-
-
 
 /*
  * Control panel emulation
@@ -152,7 +147,7 @@ void ti990_ckon_ckof_callback(int state)
  * F: flag (according to 990 handbook)
  */
 
- READ8_HANDLER ( ti990_panel_read )
+READ8_HANDLER(ti990_panel_read)
 {
 	if (offset == 1)
 		return 0x48;
@@ -160,10 +155,9 @@ void ti990_ckon_ckof_callback(int state)
 	return 0;
 }
 
-WRITE8_HANDLER ( ti990_panel_write )
+WRITE8_HANDLER(ti990_panel_write)
 {
 }
-
 
 /**
  * CPU board soft reset (RSET instruction)
@@ -172,3 +166,4 @@ void ti990_cpuboard_reset(void)
 {
 	ckon_state = 0;
 }
+

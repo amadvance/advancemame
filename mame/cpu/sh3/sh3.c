@@ -28,7 +28,7 @@
 #include "sh3.h"
 
 #ifdef MAME_DEBUG
-extern unsigned DasmSH3(char *buffer, unsigned pc);
+extern unsigned DasmSH3(char* buffer, unsigned pc);
 #endif
 
 #ifndef LOGPRE
@@ -36,12 +36,12 @@ extern unsigned DasmSH3(char *buffer, unsigned pc);
 #endif
 #define log_cb(level, ...) logerror(__VA_ARGS__)
 
-#define cpu_readmem32bedw(a)            program_read_byte_32be(a)
-#define cpu_readmem32bedw_word(a)       program_read_word_32be(a)
-#define cpu_readmem32bedw_dword(a)      program_read_dword_32be(a)
-#define cpu_writemem32bedw(a, d)        program_write_byte_32be(a, d)
-#define cpu_writemem32bedw_word(a, d)   program_write_word_32be(a, d)
-#define cpu_writemem32bedw_dword(a, d)  program_write_dword_32be(a, d)
+#define cpu_readmem32bedw(a)           program_read_byte_32be(a)
+#define cpu_readmem32bedw_word(a)      program_read_word_32be(a)
+#define cpu_readmem32bedw_dword(a)     program_read_dword_32be(a)
+#define cpu_writemem32bedw(a, d)       program_write_byte_32be(a, d)
+#define cpu_writemem32bedw_word(a, d)  program_write_word_32be(a, d)
+#define cpu_writemem32bedw_dword(a, d) program_write_dword_32be(a, d)
 
 #define state_save_register_UINT32(mod, inst, name, val, count) state_save_register_memory(mod, inst, name, val, 4, count)
 #define state_save_register_UINT8(mod, inst, name, val, count)  state_save_register_memory(mod, inst, name, val, 1, count)
@@ -51,25 +51,24 @@ extern unsigned DasmSH3(char *buffer, unsigned pc);
 #define INLINE inline
 
 /* SR bits */
-#define SR_T		0x00000001
-#define SR_S		0x00000002
-#define SR_I		0x000000f0
-#define SR_Q		0x00000100
-#define SR_M		0x00000200
-#define SR_FD		0x00008000
-#define SR_BL		0x10000000
-#define SR_RB		0x20000000
-#define SR_MD		0x40000000
-#define SR_FLAGS	(SR_MD | SR_RB | SR_BL | SR_FD | SR_M | SR_Q | SR_I | SR_S | SR_T)
+#define SR_T     0x00000001
+#define SR_S     0x00000002
+#define SR_I     0x000000f0
+#define SR_Q     0x00000100
+#define SR_M     0x00000200
+#define SR_FD    0x00008000
+#define SR_BL    0x10000000
+#define SR_RB    0x20000000
+#define SR_MD    0x40000000
+#define SR_FLAGS (SR_MD | SR_RB | SR_BL | SR_FD | SR_M | SR_Q | SR_I | SR_S | SR_T)
 
-#define AM			0x1fffffff
+#define AM 0x1fffffff
 
-#define Rn			((opcode >> 8) & 15)
-#define Rm			((opcode >> 4) & 15)
+#define Rn ((opcode >> 8) & 15)
+#define Rm ((opcode >> 4) & 15)
 
 /* the exceptions and interrupts, as numbered in current MAME */
-enum
-{
+enum {
 	INTC_TRAP = 21,
 	INTC_NMI = 23,
 	INTC_IRLn0,
@@ -87,65 +86,64 @@ enum
 	INTC_COUNT
 };
 
-#define EXPPRI(pl, po, p, n)	(((4 - (pl)) << 24) | ((15 - (po)) << 16) | ((p) << 8) | (255 - (n)))
-#define INTPRI(p, n)			EXPPRI(4, 2, p, n)
+#define EXPPRI(pl, po, p, n) (((4 - (pl)) << 24) | ((15 - (po)) << 16) | ((p) << 8) | (255 - (n)))
+#define INTPRI(p, n)         EXPPRI(4, 2, p, n)
 
 /* the SH7709S cache */
-#define CACHE_LINE_SIZE		16
-#define CACHE_ASSOC			4
-#define CACHE_BLOCKS		((0x4000 / CACHE_LINE_SIZE) / CACHE_ASSOC)
+#define CACHE_LINE_SIZE 16
+#define CACHE_ASSOC     4
+#define CACHE_BLOCKS    ((0x4000 / CACHE_LINE_SIZE) / CACHE_ASSOC)
 
-typedef struct
-{
-	UINT32	ppc, pc, pr, sr, gbr, vbr, mach, macl;
-	UINT32	r[16];
-	UINT32	rbnk[2][8];
-	UINT32	ssr, spc, sgr, dbr, fpscr, fpul;
-	UINT32	ea;
-	UINT32	sleep_mode;
+typedef struct {
+	UINT32 ppc, pc, pr, sr, gbr, vbr, mach, macl;
+	UINT32 r[16];
+	UINT32 rbnk[2][8];
+	UINT32 ssr, spc, sgr, dbr, fpscr, fpul;
+	UINT32 ea;
+	UINT32 sleep_mode;
 
 	/* bus timing (first: the fields of every access near the start) */
-	int		cache_timing;
-	UINT32	cache_port_free;
-	UINT32	burst_continuation_remaining_cycles;
-	UINT32	last_access_address;
-	INT32	last_op_rel;		/* see last_op_cycles() */
-	UINT32	wb_address;
-	UINT32	last_area_accessed;
-	UINT32	last_area_accessed_was_write;
-	UINT32	wb_active_cycles;
-	UINT32	last_op_cycles_lo, last_op_cycles_hi;	/* 64-bit cycle counts, saved */
-	UINT32	total_cycles_lo, total_cycles_hi;
+	int cache_timing;
+	UINT32 cache_port_free;
+	UINT32 burst_continuation_remaining_cycles;
+	UINT32 last_access_address;
+	INT32 last_op_rel; /* see last_op_cycles() */
+	UINT32 wb_address;
+	UINT32 last_area_accessed;
+	UINT32 last_area_accessed_was_write;
+	UINT32 wb_active_cycles;
+	UINT32 last_op_cycles_lo, last_op_cycles_hi; /* 64-bit cycle counts, saved */
+	UINT32 total_cycles_lo, total_cycles_hi;
 
 	/* interrupts */
-	UINT32	pending_irq;
-	UINT32	test_irq;
-	UINT8	exception_requesting[INTC_COUNT];
-	UINT32	exception_priority[INTC_COUNT];
-	INT32	irq_line_state[4];
-	int		(*irq_callback)(int irqline);
+	UINT32 pending_irq;
+	UINT32 test_irq;
+	UINT8 exception_requesting[INTC_COUNT];
+	UINT32 exception_priority[INTC_COUNT];
+	INT32 irq_line_state[4];
+	int (*irq_callback)(int irqline);
 
 	/*
 	 * the internal registers, big endian: 0xfffffe80-0xffffffff and
 	 * 0x04000000-0x040002ff (physical)
 	 */
-	UINT8	regp4[0x180];
-	UINT8	rega1[0x300];
+	UINT8 regp4[0x180];
+	UINT8 rega1[0x300];
 
 	/* timer unit */
-	UINT32	tcor[3], tcnt[3], tcr[3];
-	UINT8	tstr;
-	void	*timer[3];
+	UINT32 tcor[3], tcnt[3], tcr[3];
+	UINT8 tstr;
+	void* timer[3];
 
 	/* DMA controller */
-	UINT8	dma_timer_active[4];
-	void	*dma_timer[4];
+	UINT8 dma_timer_active[4];
+	void* dma_timer[4];
 
 	/* configuration */
-	int		cpunum;
-	int		pm_clock;
-	UINT8	(*port_r)(int port);
-	void	(*port_w)(int port, UINT8 data);
+	int cpunum;
+	int pm_clock;
+	UINT8 (*port_r)(int port);
+	void (*port_w)(int port, UINT8 data);
 
 	/*
 	 * the cache: the most recently used way of each block (the one with
@@ -153,11 +151,11 @@ typedef struct
 	 * of 0); kept with cache_lru and cache_tag, rebuilt from them when
 	 * the cache is cleared or comes from a state
 	 */
-	UINT32	cache_mru_tag[CACHE_BLOCKS];
-	UINT8	cache_mru[CACHE_BLOCKS];
-	UINT32	cache_tag[CACHE_BLOCKS][CACHE_ASSOC];
-	UINT8	cache_lru[CACHE_BLOCKS][CACHE_ASSOC];
-	UINT8	cache_dirty[CACHE_BLOCKS][CACHE_ASSOC];
+	UINT32 cache_mru_tag[CACHE_BLOCKS];
+	UINT8 cache_mru[CACHE_BLOCKS];
+	UINT32 cache_tag[CACHE_BLOCKS][CACHE_ASSOC];
+	UINT8 cache_lru[CACHE_BLOCKS][CACHE_ASSOC];
+	UINT8 cache_dirty[CACHE_BLOCKS][CACHE_ASSOC];
 } SH3;
 
 int sh3_ICount;
@@ -168,11 +166,10 @@ static UINT64 sh3_exec_base;
 static int sh3_exec_cycles;
 
 /* fast memory */
-typedef struct
-{
+typedef struct {
 	UINT32 start, end;
 	int readonly;
-	UINT8 *base;
+	UINT8* base;
 } sh3_fastram;
 
 static sh3_fastram fastram[SH3_FASTRAM_MAX];
@@ -182,15 +179,15 @@ static int fastram_count;
  * the region of each 64 KB page of the physical space: its index, -1 for
  * none, -2 for a page that is not all in one region (looked for one by one)
  */
-#define FASTRAM_PAGE_SHIFT	16
+#define FASTRAM_PAGE_SHIFT 16
 static INT8 fastram_page[(AM + 1) >> FASTRAM_PAGE_SHIFT];
 
 /*
  * the recompiler (sh3jit.c): where its code comes from in RAM, one byte
  * per 4-byte granule of the physical address; a write there flushes it
  */
-#define JIT_CODEMAP_SIZE	(1 << 22)
-static UINT8 *jit_codemap;
+#define JIT_CODEMAP_SIZE (1 << 22)
+static UINT8* jit_codemap;
 static int jit_code_present;
 static int jit_flush_pending;
 
@@ -202,7 +199,6 @@ static INLINE void jit_check_write(UINT32 a)
 
 static void sh3_timer_callback(int which);
 static void sh3_cache_invalidate_penalty(void);
-
 
 static INLINE UINT64 total_cycles(void)
 {
@@ -217,8 +213,8 @@ static INLINE UINT64 total_cycles(void)
  * 64-bit value is in sh3.last_op_cycles_lo/hi for the save states, and
  * while far.
  */
-#define LAST_OP_NEAR		(1 << 30)
-#define LAST_OP_FAR			((INT32)0x80000000)
+#define LAST_OP_NEAR (1 << 30)
+#define LAST_OP_FAR  ((INT32)0x80000000)
 
 /**
  * The cycles from the last bus access to 'now' (sh3_exec_cycles -
@@ -245,8 +241,7 @@ static void set_last_op_cycles(UINT64 c)
 	sh3.last_op_rel = (d < -LAST_OP_NEAR || d > LAST_OP_NEAR) ? LAST_OP_FAR : (INT32)d;
 }
 
-
-static INLINE UINT8 *reg_ptr(UINT32 a)
+static INLINE UINT8* reg_ptr(UINT32 a)
 {
 	if (a >= 0xfffffe80)
 		return &sh3.regp4[a - 0xfffffe80];
@@ -257,45 +252,44 @@ static INLINE UINT8 *reg_ptr(UINT32 a)
 
 static INLINE UINT32 reg32(UINT32 a)
 {
-	UINT8 *p = reg_ptr(a);
+	UINT8* p = reg_ptr(a);
 	return (p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
 }
 
 static INLINE UINT16 reg16(UINT32 a)
 {
-	UINT8 *p = reg_ptr(a);
+	UINT8* p = reg_ptr(a);
 	return (p[0] << 8) | p[1];
 }
 
 static INLINE void set_reg32(UINT32 a, UINT32 d)
 {
-	UINT8 *p = reg_ptr(a);
+	UINT8* p = reg_ptr(a);
 	p[0] = d >> 24; p[1] = d >> 16; p[2] = d >> 8; p[3] = d;
 }
 
 static INLINE void set_reg16(UINT32 a, UINT16 d)
 {
-	UINT8 *p = reg_ptr(a);
+	UINT8* p = reg_ptr(a);
 	p[0] = d >> 8; p[1] = d;
 }
 
 /* registers used by the core */
-#define REG_TRA			0xffffffd0
-#define REG_EXPEVT		0xffffffd4
-#define REG_INTEVT		0xffffffd8
-#define REG_CCR			0xffffffec
-#define REG_BCR2		0xffffff62
-#define REG_WCR1		0xffffff64
-#define REG_WCR2		0xffffff66
-#define REG_MCR			0xffffff68
-#define REG_WTCNT		0xffffff84
-#define REG_WTCSR		0xffffff86
-#define REG_IPRA		0xfffffee2
-#define REG_INTEVT2		0x04000000
-#define REG_IRR0		0x04000004
-#define REG_IPRC		0x04000016
-#define REG_SCSSR		0xfffffe88
-
+#define REG_TRA     0xffffffd0
+#define REG_EXPEVT  0xffffffd4
+#define REG_INTEVT  0xffffffd8
+#define REG_CCR     0xffffffec
+#define REG_BCR2    0xffffff62
+#define REG_WCR1    0xffffff64
+#define REG_WCR2    0xffffff66
+#define REG_MCR     0xffffff68
+#define REG_WTCNT   0xffffff84
+#define REG_WTCSR   0xffffff86
+#define REG_IPRA    0xfffffee2
+#define REG_INTEVT2 0x04000000
+#define REG_IRR0    0x04000004
+#define REG_IPRC    0x04000016
+#define REG_SCSSR   0xfffffe88
 
 static const int exception_codes[INTC_COUNT] =
 {
@@ -333,18 +327,13 @@ static void change_register_bank(int to)
 {
 	int s;
 
-	if (to)
-	{
-		for (s = 0; s < 8; s++)
-		{
+	if (to) {
+		for (s = 0; s < 8; s++) {
 			sh3.rbnk[0][s] = sh3.r[s];
 			sh3.r[s] = sh3.rbnk[1][s];
 		}
-	}
-	else
-	{
-		for (s = 0; s < 8; s++)
-		{
+	} else {
+		for (s = 0; s < 8; s++) {
 			sh3.rbnk[1][s] = sh3.r[s];
 			sh3.r[s] = sh3.rbnk[0][s];
 		}
@@ -385,13 +374,10 @@ static void exception_recompute(void)
 	if (!sh3.pending_irq || ((sh3.sr & SR_BL) && sh3.exception_requesting[INTC_NMI] == 0))
 		return;
 	z = (sh3.sr >> 4) & 15;
-	for (a = 0; a < INTC_COUNT; a++)
-	{
-		if (sh3.exception_requesting[a])
-		{
+	for (a = 0; a < INTC_COUNT; a++) {
+		if (sh3.exception_requesting[a]) {
 			int pri = ((int)sh3.exception_priority[a] >> 8) & 255;
-			if (pri > z)
-			{
+			if (pri > z) {
 				sh3.test_irq = 1;
 				break;
 			}
@@ -401,8 +387,7 @@ static void exception_recompute(void)
 
 static void exception_request(int exception)
 {
-	if (!sh3.exception_requesting[exception])
-	{
+	if (!sh3.exception_requesting[exception]) {
 		sh3.exception_requesting[exception] = 1;
 		sh3.pending_irq++;
 		exception_recompute();
@@ -411,8 +396,7 @@ static void exception_request(int exception)
 
 static void exception_unrequest(int exception)
 {
-	if (sh3.exception_requesting[exception])
-	{
+	if (sh3.exception_requesting[exception]) {
 		sh3.exception_requesting[exception] = 0;
 		sh3.pending_irq--;
 		exception_recompute();
@@ -456,16 +440,13 @@ static void sh3_exception(int exception)
 	if (((sh3.exception_priority[exception] >> 8) & 255) <= ((sh3.sr >> 4) & 15))
 		return;
 
-	if (exception >= INTC_IRL0 && exception <= INTC_IRL3)
-	{
+	if (exception >= INTC_IRL0 && exception <= INTC_IRL3) {
 		if (sh3.irq_callback)
 			(*sh3.irq_callback)(exception - INTC_IRL0);
-	}
-	else if (sh3.irq_callback)
+	} else if (sh3.irq_callback)
 		(*sh3.irq_callback)(SH3_IRL3 + 1);
 
-	if (sh3_intevt2_exception_codes[exception] == -1)
-	{
+	if (sh3_intevt2_exception_codes[exception] == -1) {
 		log_cb(RETRO_LOG_ERROR, LOGPRE "SH-3: interrupt %d has no INTEVT2 code\n", exception);
 		return;
 	}
@@ -487,12 +468,9 @@ static void check_pending_irq(void)
 	int z = -1;
 	int a;
 
-	for (a = 0; a < INTC_COUNT; a++)
-	{
-		if (sh3.exception_requesting[a])
-		{
-			if ((int)sh3.exception_priority[a] > z)
-			{
+	for (a = 0; a < INTC_COUNT; a++) {
+		if (sh3.exception_requesting[a]) {
+			if ((int)sh3.exception_priority[a] > z) {
 				z = sh3.exception_priority[a];
 				irq = a;
 			}
@@ -501,7 +479,6 @@ static void check_pending_irq(void)
 	if (z >= 0)
 		sh3_exception(irq);
 }
-
 
 static INLINE int is_cacheable(UINT32 address)
 {
@@ -522,7 +499,7 @@ static INLINE int is_sdram_region(UINT32 address)
 	return get_area(address) == 3;
 }
 
-#define CACHE_NO_TAG		0xffffffff
+#define CACHE_NO_TAG 0xffffffff
 
 static INLINE void cache_set_mru(UINT32 block, UINT32 way)
 {
@@ -534,8 +511,7 @@ static INLINE void cache_set_mru(UINT32 block, UINT32 way)
 static void cache_mru_rebuild(void)
 {
 	UINT32 b, i;
-	for (b = 0; b < CACHE_BLOCKS; b++)
-	{
+	for (b = 0; b < CACHE_BLOCKS; b++) {
 		sh3.cache_mru[b] = CACHE_ASSOC;
 		sh3.cache_mru_tag[b] = CACHE_NO_TAG;
 		for (i = 0; i < CACHE_ASSOC; i++)
@@ -556,14 +532,11 @@ static int cache_access(UINT32 address, int write)
 	cache_address = address / CACHE_LINE_SIZE;
 	cache_block = cache_address % CACHE_BLOCKS;
 
-	for (i = 0; i < CACHE_ASSOC; i++)
-	{
-		if (sh3.cache_tag[cache_block][i] == cache_address)
-		{
+	for (i = 0; i < CACHE_ASSOC; i++) {
+		if (sh3.cache_tag[cache_block][i] == cache_address) {
 			if (write)
 				sh3.cache_dirty[cache_block][i] = 1;
-			if (sh3.cache_lru[cache_block][i] != CACHE_ASSOC - 1)
-			{
+			if (sh3.cache_lru[cache_block][i] != CACHE_ASSOC - 1) {
 				for (j = 0; j < CACHE_ASSOC; j++)
 					if (sh3.cache_lru[cache_block][j] > sh3.cache_lru[cache_block][i])
 						sh3.cache_lru[cache_block][j]--;
@@ -575,10 +548,8 @@ static int cache_access(UINT32 address, int write)
 	}
 
 	/* a miss: evict the least recently used line */
-	for (i = 0; i < CACHE_ASSOC; i++)
-	{
-		if (sh3.cache_lru[cache_block][i] == 0)
-		{
+	for (i = 0; i < CACHE_ASSOC; i++) {
+		if (sh3.cache_lru[cache_block][i] == 0) {
 			if (sh3.cache_dirty[cache_block][i])
 				sh3.wb_address = sh3.cache_tag[cache_block][i] * CACHE_LINE_SIZE;
 			sh3.cache_tag[cache_block][i] = cache_address;
@@ -619,8 +590,7 @@ static UINT32 get_wcr2_timing(UINT32 address)
 
 	if (area == 0)
 		area_val = wcr2 & 0x7;
-	else if (area == 2 || area == 3)
-	{
+	else if (area == 2 || area == 3) {
 		wcr2 >>= 3;
 		if (area == 3)
 			wcr2 >>= 2;
@@ -628,18 +598,16 @@ static UINT32 get_wcr2_timing(UINT32 address)
 		if (area_val == 0)
 			return 1;
 		return area_val;
-	}
-	else
-	{
+	} else {
 		wcr2 >>= 7 + ((area - 4) * 3);
 		area_val = wcr2 & 0x7;
 	}
 	return waits[area_val];
 }
 
-#define MCR_TPC()	(((reg16(REG_MCR) >> 14) & 0x3) + 1)
-#define MCR_RCD()	(((reg16(REG_MCR) >> 12) & 0x3) + 1)
-#define MCR_TRWL()	(((reg16(REG_MCR) >> 10) & 0x3) + 1)
+#define MCR_TPC()  (((reg16(REG_MCR) >> 14) & 0x3) + 1)
+#define MCR_RCD()  (((reg16(REG_MCR) >> 12) & 0x3) + 1)
+#define MCR_TRWL() (((reg16(REG_MCR) >> 10) & 0x3) + 1)
 
 static UINT32 cache_line_fetch_count(UINT32 address)
 {
@@ -665,8 +633,7 @@ static UINT32 bsc_wcr1[8], bsc_wcr2[8], bsc_fetch[8], bsc_rcd, bsc_trwl, bsc_tpc
 static void bsc_decode(void)
 {
 	UINT32 a;
-	for (a = 0; a < 8; a++)
-	{
+	for (a = 0; a < 8; a++) {
 		bsc_wcr1[a] = get_wcr1_timing(a);
 		bsc_wcr2[a] = get_wcr2_timing(a << 26);
 		bsc_fetch[a] = cache_line_fetch_count(a << 26);
@@ -698,11 +665,9 @@ static UINT32 access_penalty(UINT32 address, int write, INT32 now)
 		cpu_penalty++;
 	sh3.cache_port_free = !sh3.cache_port_free;
 
-	if (is_in_cache)
-	{
+	if (is_in_cache) {
 		/* a fill in the background: wait for the words still to come */
-		if (elapsed_cycles < 6 && sh3.burst_continuation_remaining_cycles >= 6)
-		{
+		if (elapsed_cycles < 6 && sh3.burst_continuation_remaining_cycles >= 6) {
 			UINT32 stall_fetch = sh3.burst_continuation_remaining_cycles - (UINT32)elapsed_cycles;
 			sh3.burst_continuation_remaining_cycles -= 6;
 			return stall_fetch + cpu_penalty;
@@ -713,23 +678,19 @@ static UINT32 access_penalty(UINT32 address, int write, INT32 now)
 	area = get_area(address);
 	cpu_penalty += is_cacheable(address) ? 1 : 0;
 
-	if (is_sdram_region(address))
-	{
+	if (is_sdram_region(address)) {
 		if (is_cacheable(address) || !write)
 			bus_penalty += 1 + bsc_rcd + bsc_wcr2[area];
 		else
 			bus_penalty += 1 + bsc_rcd + bsc_trwl;
-	}
-	else
-	{
+	} else {
 		if (is_cacheable(address))
 			bus_penalty += (2 + bsc_wcr2[area]) * bsc_fetch[area];
 		else
 			bus_penalty += 2 + bsc_wcr2[area];
 	}
 
-	if (area != sh3.last_area_accessed || (!sh3.last_area_accessed_was_write && !is_cacheable(address) && write))
-	{
+	if (area != sh3.last_area_accessed || (!sh3.last_area_accessed_was_write && !is_cacheable(address) && write)) {
 		UINT32 wcr1_idle_cycles = bsc_wcr1[area] * 2;
 		UINT32 wcr1_idle_cycles_left = remaining_cycles(elapsed_cycles, wcr1_idle_cycles);
 		cpu_penalty += (UINT32)wcr1_idle_cycles_left;
@@ -739,40 +700,33 @@ static UINT32 access_penalty(UINT32 address, int write, INT32 now)
 	sh3.last_area_accessed = area;
 	sh3.last_area_accessed_was_write = (!is_cacheable(address) && write);
 
-	if (sh3.burst_continuation_remaining_cycles > 0)
-	{
+	if (sh3.burst_continuation_remaining_cycles > 0) {
 		UINT32 burst_cycles_left = remaining_cycles(elapsed_cycles, sh3.burst_continuation_remaining_cycles);
 		cpu_penalty += (UINT32)burst_cycles_left;
 		elapsed_cycles -= (elapsed_cycles < sh3.burst_continuation_remaining_cycles) ? elapsed_cycles : sh3.burst_continuation_remaining_cycles;
 		sh3.burst_continuation_remaining_cycles = 0;
 	}
 
-	if (sh3.wb_active_cycles > 0)
-	{
+	if (sh3.wb_active_cycles > 0) {
 		UINT32 wb_cycles_left = remaining_cycles(elapsed_cycles, sh3.wb_active_cycles);
 		cpu_penalty += (UINT32)wb_cycles_left;
 		elapsed_cycles -= (elapsed_cycles < sh3.wb_active_cycles) ? elapsed_cycles : sh3.wb_active_cycles;
 		sh3.wb_active_cycles = 0;
 	}
 
-	if (sh3.wb_address != 0)
-	{
-		if (is_sdram_region(sh3.wb_address))
-		{
+	if (sh3.wb_address != 0) {
+		if (is_sdram_region(sh3.wb_address)) {
 			sh3.wb_active_cycles += bsc_tpc * 2;
 			sh3.wb_active_cycles += 3 * 2;
 			sh3.burst_continuation_remaining_cycles = 0;
 			sh3.wb_active_cycles += (1 + bsc_rcd + 4 + bsc_trwl + bsc_wcr1[area] + bsc_tpc) * 2;
-		}
-		else
-		{
+		} else {
 			sh3.wb_active_cycles += bsc_wcr1[area] * 2;
 			sh3.wb_active_cycles += ((2 + bsc_wcr2[get_area(sh3.wb_address)]) * bsc_fetch[get_area(sh3.wb_address)]) * 2;
 		}
 		sh3.wb_address = 0;
 		sh3.last_area_accessed_was_write = 1;
-	}
-	else if (is_sdram_region(address) && is_cacheable(address))
+	} else if (is_sdram_region(address) && is_cacheable(address))
 		sh3.burst_continuation_remaining_cycles = (3 + bsc_tpc) * 2;
 
 	return cpu_penalty + (bus_penalty * 2);
@@ -787,20 +741,17 @@ static UINT32 access_penalty(UINT32 address, int write, INT32 now)
  */
 static INLINE UINT32 access_penalty_fast(UINT32 address, int write, INT32 now)
 {
-	if (is_cacheable(address))
-	{
+	if (is_cacheable(address)) {
 		UINT32 cache_address = (address & AM) / CACHE_LINE_SIZE;
 		UINT32 cache_block = cache_address % CACHE_BLOCKS;
-		if (sh3.cache_mru_tag[cache_block] == cache_address)
-		{
+		if (sh3.cache_mru_tag[cache_block] == cache_address) {
 			UINT32 elapsed_cycles = elapsed_since_last_op(now);
 			UINT32 cpu_penalty = sh3.cache_port_free ? 0 : 1;
 
 			if (write)
 				sh3.cache_dirty[cache_block][sh3.cache_mru[cache_block]] = 1;
 			sh3.cache_port_free = !sh3.cache_port_free;
-			if (elapsed_cycles < 6 && sh3.burst_continuation_remaining_cycles >= 6)
-			{
+			if (elapsed_cycles < 6 && sh3.burst_continuation_remaining_cycles >= 6) {
 				UINT32 stall_fetch = sh3.burst_continuation_remaining_cycles - (UINT32)elapsed_cycles;
 				sh3.burst_continuation_remaining_cycles -= 6;
 				return stall_fetch + cpu_penalty;
@@ -820,8 +771,7 @@ static INLINE void update_access_cycles(UINT32 address, int write)
 	INT32 icount = sh3_ICount;
 	INT32 now = sh3_exec_cycles - icount;
 	UINT32 penalty;
-	if (is_cacheable(sh3.pc))
-	{
+	if (is_cacheable(sh3.pc)) {
 		penalty = access_penalty_fast(sh3.pc, 0, now);
 		icount -= penalty;
 		now += penalty;
@@ -862,8 +812,7 @@ static void sh3_cache_invalidate_penalty(void)
 	memset(sh3.cache_lru, 0, sizeof(sh3.cache_lru));
 	memset(sh3.cache_dirty, 0, sizeof(sh3.cache_dirty));
 	cache_mru_rebuild();
-	if (sh3.cache_timing)
-	{
+	if (sh3.cache_timing) {
 		/* the uncached fetches of the flush loop, as current MAME */
 		sh3_ICount -= (2 * 2 * 1024) * (1 + MCR_RCD() + get_wcr2_timing(sh3.pc) + MCR_TPC());
 	}
@@ -884,12 +833,10 @@ static void cache_address_array_w(UINT32 offset, UINT32 data)
 	UINT32 cache_entry_index = offset / 4;
 
 	/* only the U bit: 0 writes the line back */
-	if (!(data & 2))
-	{
+	if (!(data & 2)) {
 		UINT32 entry_block = cache_entry_index % CACHE_BLOCKS;
 		UINT32 way = (cache_entry_index / CACHE_BLOCKS) & (CACHE_ASSOC - 1);
-		if (sh3.cache_dirty[entry_block][way])
-		{
+		if (sh3.cache_dirty[entry_block][way]) {
 			UINT32 wb_address = sh3.cache_tag[entry_block][way] * CACHE_LINE_SIZE;
 			sh3.cache_dirty[entry_block][way] = 0;
 			if (sh3.cache_timing)
@@ -898,7 +845,6 @@ static void cache_address_array_w(UINT32 offset, UINT32 data)
 		}
 	}
 }
-
 
 static const int tcnt_div[8] = { 4, 16, 64, 256, 1024, 1, 1, 1 };
 
@@ -950,16 +896,12 @@ static void tstr_w(UINT8 data)
 	int which;
 
 	sh3.tstr = data;
-	for (which = 0; which < 3; which++)
-	{
-		if (chg & (1 << which))
-		{
-			if ((sh3.tstr & (1 << which)) == 0)
-			{
+	for (which = 0; which < 3; which++) {
+		if (chg & (1 << which)) {
+			if ((sh3.tstr & (1 << which)) == 0) {
 				sh3.tcnt[which] = compute_ticks_timer(which);
 				timer_adjust(sh3.timer[which], TIME_NEVER, which, 0);
-			}
-			else
+			} else
 				timer_recompute(which);
 		}
 	}
@@ -984,8 +926,7 @@ static void tcr_w(int which, UINT16 data)
 	UINT32 old = sh3.tcr[which];
 
 	sh3.tcr[which] = data;
-	if (sh3.tstr & (1 << which))
-	{
+	if (sh3.tstr & (1 << which)) {
 		sh3.tcnt[which] = ticks_left(which, old);
 		timer_recompute(which);
 	}
@@ -993,30 +934,28 @@ static void tcr_w(int which, UINT16 data)
 		exception_unrequest(INTC_TUNI0 + which);
 }
 
-
-
 /*
  * DMA controller (sh4dmac.cpp): the transfer is done at once, the end
  * comes after 2 cycles per unit
  */
 
-#define CHCR_DM		0x0000c000
-#define CHCR_SM		0x00003000
-#define CHCR_RS		0x00000f00
-#define CHCR_IE		0x00000004
-#define CHCR_TE		0x00000002
-#define DMAOR_DDT	0x8000
-#define DMAOR_AE	0x0004
-#define DMAOR_NMIF	0x0002
-#define DMAOR_DME	0x0001
+#define CHCR_DM    0x0000c000
+#define CHCR_SM    0x00003000
+#define CHCR_RS    0x00000f00
+#define CHCR_IE    0x00000004
+#define CHCR_TE    0x00000002
+#define DMAOR_DDT  0x8000
+#define DMAOR_AE   0x0004
+#define DMAOR_NMIF 0x0002
+#define DMAOR_DME  0x0001
 
-#define REG_SAR(ch)		(0x04000020 + (ch) * 0x10)
-#define REG_DAR(ch)		(0x04000024 + (ch) * 0x10)
-#define REG_DMATCR(ch)	(0x04000028 + (ch) * 0x10)
-#define REG_CHCR(ch)	(0x0400002c + (ch) * 0x10)
-#define REG_DMAOR		0x04000060
+#define REG_SAR(ch)    (0x04000020 + (ch) * 0x10)
+#define REG_DAR(ch)    (0x04000024 + (ch) * 0x10)
+#define REG_DMATCR(ch) (0x04000028 + (ch) * 0x10)
+#define REG_CHCR(ch)   (0x0400002c + (ch) * 0x10)
+#define REG_DMAOR 0x04000060
 
-static INLINE sh3_fastram *find_fastram(UINT32 a);
+static INLINE sh3_fastram* find_fastram(UINT32 a);
 static INLINE UINT8 read_byte(UINT32 a);
 static INLINE UINT16 read_word(UINT32 a);
 static INLINE UINT32 read_long(UINT32 a);
@@ -1053,63 +992,56 @@ static void dma_transfer(int channel, UINT32 chcr, UINT32 src, UINT32 dst, UINT3
 	dst &= AM;
 
 	/* MAME doesn't do the 16-byte transfers on the SH-3 */
-	switch (size)
-	{
-		case 1:
-			/*
+	switch (size) {
+	case 1 :
+		/*
 			 * to fast RAM, forward (the NAND page reads): the same stores
 			 * without looking for the region of each byte
 			 */
-			if (incd == 1 && incs != 2)
-			{
-				sh3_fastram *fd = find_fastram(dst);
-				if (fd && !fd->readonly && dst + (count - 1) >= dst && dst + (count - 1) <= fd->end)
-				{
-					UINT8 *base = fd->base;
-					UINT32 start = fd->start;
-					for (; count > 0; count--)
-					{
-						base[BYTE4_XOR_BE(dst - start)] = read_byte(src & AM);
-						jit_check_write(dst);
-						if (incs == 1) src++;
-						dst++;
-					}
-					break;
+		if (incd == 1 && incs != 2) {
+			sh3_fastram* fd = find_fastram(dst);
+			if (fd && !fd->readonly && dst + (count - 1) >= dst && dst + (count - 1) <= fd->end) {
+				UINT8* base = fd->base;
+				UINT32 start = fd->start;
+				for (; count > 0; count--) {
+					base[BYTE4_XOR_BE(dst - start)] = read_byte(src & AM);
+					jit_check_write(dst);
+					if (incs == 1) src++;
+					dst++;
 				}
+				break;
 			}
-			for (; count > 0; count--)
-			{
-				if (incs == 2) src--;
-				if (incd == 2) dst--;
-				write_byte(dst & AM, read_byte(src & AM));
-				if (incs == 1) src++;
-				if (incd == 1) dst++;
-			}
-			break;
-		case 2:
-			src &= ~1;
-			dst &= ~1;
-			for (; count > 0; count--)
-			{
-				if (incs == 2) src -= 2;
-				if (incd == 2) dst -= 2;
-				write_word(dst & AM, read_word(src & AM));
-				if (incs == 1) src += 2;
-				if (incd == 1) dst += 2;
-			}
-			break;
-		case 4:
-			src &= ~3;
-			dst &= ~3;
-			for (; count > 0; count--)
-			{
-				if (incs == 2) src -= 4;
-				if (incd == 2) dst -= 4;
-				write_long(dst & AM, read_long(src & AM));
-				if (incs == 1) src += 4;
-				if (incd == 1) dst += 4;
-			}
-			break;
+		}
+		for (; count > 0; count--) {
+			if (incs == 2) src--;
+			if (incd == 2) dst--;
+			write_byte(dst & AM, read_byte(src & AM));
+			if (incs == 1) src++;
+			if (incd == 1) dst++;
+		}
+		break;
+	case 2 :
+		src &= ~1;
+		dst &= ~1;
+		for (; count > 0; count--) {
+			if (incs == 2) src -= 2;
+			if (incd == 2) dst -= 2;
+			write_word(dst & AM, read_word(src & AM));
+			if (incs == 1) src += 2;
+			if (incd == 1) dst += 2;
+		}
+		break;
+	case 4 :
+		src &= ~3;
+		dst &= ~3;
+		for (; count > 0; count--) {
+			if (incs == 2) src -= 4;
+			if (incd == 2) dst -= 4;
+			write_long(dst & AM, read_long(src & AM));
+			if (incs == 1) src += 4;
+			if (incd == 1) dst += 4;
+		}
+		break;
 	}
 	/*
 	 * MAME works on copies: SAR, DAR and DMATCR keep their values until
@@ -1122,26 +1054,21 @@ static void dmac_check(int channel)
 	UINT32 chcr = reg32(REG_CHCR(channel));
 	UINT32 dmaor = reg16(REG_DMAOR);
 
-	if (chcr & dmaor & DMAOR_DME)
-	{
+	if (chcr & dmaor & DMAOR_DME) {
 		int rs = (chcr & CHCR_RS) >> 8;
 		if (rs < 2 || rs > 6)
 			return;
-		if (!sh3.dma_timer_active[channel] && !(chcr & CHCR_TE) && !(dmaor & (DMAOR_AE | DMAOR_NMIF)))
-		{
+		if (!sh3.dma_timer_active[channel] && !(chcr & CHCR_TE) && !(dmaor & (DMAOR_AE | DMAOR_NMIF))) {
 			if (rs > 3)
 				dma_transfer(channel, chcr, reg32(REG_SAR(channel)), reg32(REG_DAR(channel)), reg32(REG_DMATCR(channel)));
 			else if ((dmaor & DMAOR_DDT) == 0)
 				log_cb(RETRO_LOG_ERROR, LOGPRE "SH-3: DMA %d from a device, not done\n", channel);
 		}
-	}
-	else if (sh3.dma_timer_active[channel])
-	{
+	} else if (sh3.dma_timer_active[channel]) {
 		timer_adjust(sh3.dma_timer[channel], TIME_NEVER, channel, 0);
 		sh3.dma_timer_active[channel] = 0;
 	}
 }
-
 
 /*
  * the registers with a behaviour, at the width current MAME maps them;
@@ -1149,8 +1076,7 @@ static void dmac_check(int channel)
  * the registers it covers, a part of a register is merged into it, as the
  * memory system of MAME does
  */
-enum
-{
+enum {
 	SPR_CCR, SPR_WTCNT, SPR_WTCSR, SPR_IPRA, SPR_IPRC, SPR_IRR0, SPR_SCSSR,
 	SPR_TSTR, SPR_TCOR0, SPR_TCNT0, SPR_TCR0, SPR_TCOR1, SPR_TCNT1, SPR_TCR1,
 	SPR_TCOR2, SPR_TCNT2, SPR_TCR2, SPR_CHCR0, SPR_CHCR1, SPR_CHCR2, SPR_CHCR3, SPR_DMAOR,
@@ -1181,8 +1107,7 @@ static void build_special_tables(void)
 	memset(special_p4, -1, sizeof(special_p4));
 	memset(special_a1, -1, sizeof(special_a1));
 	for (i = 0; i < SPR_COUNT; i++)
-		for (a = specials[i].addr; a < specials[i].addr + specials[i].size; a++)
-		{
+		for (a = specials[i].addr; a < specials[i].addr + specials[i].size; a++) {
 			if (a >= 0xfffffe80)
 				special_p4[a - 0xfffffe80] = i;
 			else
@@ -1201,20 +1126,19 @@ static INLINE int find_special(UINT32 a)
 
 static UINT32 special_read(int r)
 {
-	switch (r)
-	{
-		case SPR_TCNT0: return tcnt_r(0);
-		case SPR_TCNT1: return tcnt_r(1);
-		case SPR_TCNT2: return tcnt_r(2);
-		case SPR_TCOR0: return sh3.tcor[0];
-		case SPR_TCOR1: return sh3.tcor[1];
-		case SPR_TCOR2: return sh3.tcor[2];
-		case SPR_TCR0: return sh3.tcr[0] & 0xffff;
-		case SPR_TCR1: return sh3.tcr[1] & 0xffff;
-		case SPR_TCR2: return sh3.tcr[2] & 0xffff;
-		case SPR_TSTR: return sh3.tstr;
-		case SPR_WTCNT: return sh3.regp4[REG_WTCNT - 0xfffffe80] << 8;	/* 8-bit, the other byte unmapped */
-		case SPR_WTCSR: return sh3.regp4[REG_WTCSR - 0xfffffe80] << 8;
+	switch (r) {
+	case SPR_TCNT0 : return tcnt_r(0);
+	case SPR_TCNT1 : return tcnt_r(1);
+	case SPR_TCNT2 : return tcnt_r(2);
+	case SPR_TCOR0 : return sh3.tcor[0];
+	case SPR_TCOR1 : return sh3.tcor[1];
+	case SPR_TCOR2 : return sh3.tcor[2];
+	case SPR_TCR0 : return sh3.tcr[0] & 0xffff;
+	case SPR_TCR1 : return sh3.tcr[1] & 0xffff;
+	case SPR_TCR2 : return sh3.tcr[2] & 0xffff;
+	case SPR_TSTR : return sh3.tstr;
+	case SPR_WTCNT : return sh3.regp4[REG_WTCNT - 0xfffffe80] << 8; /* 8-bit, the other byte unmapped */
+	case SPR_WTCSR : return sh3.regp4[REG_WTCSR - 0xfffffe80] << 8;
 	}
 	if (r >= SPR_PORT_A)
 		return sh3.port_r ? (*sh3.port_r)(r - SPR_PORT_A) : 0;
@@ -1227,104 +1151,102 @@ static UINT32 special_read(int r)
 
 static void special_write(int r, UINT32 data)
 {
-	switch (r)
+	switch (r) {
+	case SPR_CCR :
+		if (data & 0x8)
+			sh3_cache_invalidate_penalty();
+		set_reg32(REG_CCR, (reg32(REG_CCR) & 0x8) | (data & ~0x8));
+		return;
+
+	case SPR_WTCNT :
+		if ((data & 0xff00) == 0x5a00)
+			sh3.regp4[REG_WTCNT - 0xfffffe80] = data;
+		return;
+
+	case SPR_WTCSR :
+		if ((data & 0xff00) == 0xa500)
+			sh3.regp4[REG_WTCSR - 0xfffffe80] = data;
+		return;
+
+	case SPR_IPRA :
 	{
-		case SPR_CCR:
-			if (data & 0x8)
-				sh3_cache_invalidate_penalty();
-			set_reg32(REG_CCR, (reg32(REG_CCR) & 0x8) | (data & ~0x8));
-			return;
-
-		case SPR_WTCNT:
-			if ((data & 0xff00) == 0x5a00)
-				sh3.regp4[REG_WTCNT - 0xfffffe80] = data;
-			return;
-
-		case SPR_WTCSR:
-			if ((data & 0xff00) == 0xa500)
-				sh3.regp4[REG_WTCSR - 0xfffffe80] = data;
-			return;
-
-		case SPR_IPRA:
-		{
-			UINT16 ipra = data;
-			set_reg16(REG_IPRA, ipra);
-			sh3.exception_priority[INTC_ATI] = INTPRI(ipra & 0x000f, INTC_ATI);
-			sh3.exception_priority[INTC_PRI] = INTPRI(ipra & 0x000f, INTC_PRI);
-			sh3.exception_priority[INTC_CUI] = INTPRI(ipra & 0x000f, INTC_CUI);
-			sh3.exception_priority[INTC_TUNI2] = INTPRI((ipra & 0x00f0) >> 4, INTC_TUNI2);
-			sh3.exception_priority[INTC_TICPI2] = INTPRI((ipra & 0x00f0) >> 4, INTC_TICPI2);
-			sh3.exception_priority[INTC_TUNI1] = INTPRI((ipra & 0x0f00) >> 8, INTC_TUNI1);
-			sh3.exception_priority[INTC_TUNI0] = INTPRI((ipra & 0xf000) >> 12, INTC_TUNI0);
-			exception_recompute();
-			return;
-		}
-
-		case SPR_IPRC:
-		{
-			UINT16 iprc = data;
-			set_reg16(REG_IPRC, iprc);
-			sh3.exception_priority[INTC_IRL0] = INTPRI((iprc & 0x000f) >> 0, INTC_IRL0);
-			sh3.exception_priority[INTC_IRL1] = INTPRI((iprc & 0x00f0) >> 4, INTC_IRL1);
-			sh3.exception_priority[INTC_IRL2] = INTPRI((iprc & 0x0f00) >> 8, INTC_IRL2);
-			sh3.exception_priority[INTC_IRL3] = INTPRI((iprc & 0xf000) >> 12, INTC_IRL3);
-			exception_recompute();
-			return;
-		}
-
-		case SPR_IRR0:
-			sh3.rega1[REG_IRR0 - 0x04000000] = data;
-			if (!(data & 0x01)) sh3_set_irq_line(0, CLEAR_LINE);
-			if (!(data & 0x02)) sh3_set_irq_line(1, CLEAR_LINE);
-			if (!(data & 0x04)) sh3_set_irq_line(2, CLEAR_LINE);
-			if (!(data & 0x08)) sh3_set_irq_line(3, CLEAR_LINE);
-			return;
-
-		case SPR_SCSSR:
-		{
-			UINT8 st = sh3.regp4[REG_SCSSR - 0xfffffe80];
-			st = (st | (data & 1)) & (data | 6);
-			if (!(st & 0x80))
-				st |= 0x80;
-			sh3.regp4[REG_SCSSR - 0xfffffe80] = st;
-			return;
-		}
-
-		case SPR_TSTR: tstr_w(data); return;
-		case SPR_TCOR0: sh3.tcor[0] = data; return;
-		case SPR_TCOR1: sh3.tcor[1] = data; return;
-		case SPR_TCOR2: sh3.tcor[2] = data; return;
-		case SPR_TCNT0: tcnt_w(0, data); return;
-		case SPR_TCNT1: tcnt_w(1, data); return;
-		case SPR_TCNT2: tcnt_w(2, data); return;
-		case SPR_TCR0: tcr_w(0, data); return;
-		case SPR_TCR1: tcr_w(1, data); return;
-		case SPR_TCR2: tcr_w(2, data); return;
-
-		case SPR_CHCR0: case SPR_CHCR1: case SPR_CHCR2: case SPR_CHCR3:
-			set_reg32(specials[r].addr, data);
-			dmac_check(r - SPR_CHCR0);
-			return;
-
-		case SPR_DMAOR:
-		{
-			UINT16 old = reg16(REG_DMAOR);
-			UINT16 d = data;
-			if ((d & DMAOR_AE) && (~old & DMAOR_AE))
-				d &= ~DMAOR_AE;
-			if ((d & DMAOR_NMIF) && (~old & DMAOR_NMIF))
-				d &= ~DMAOR_NMIF;
-			set_reg16(REG_DMAOR, d);
-			dmac_check(0);
-			dmac_check(1);
-			dmac_check(2);
-			dmac_check(3);
-			return;
-		}
+		UINT16 ipra = data;
+		set_reg16(REG_IPRA, ipra);
+		sh3.exception_priority[INTC_ATI] = INTPRI(ipra & 0x000f, INTC_ATI);
+		sh3.exception_priority[INTC_PRI] = INTPRI(ipra & 0x000f, INTC_PRI);
+		sh3.exception_priority[INTC_CUI] = INTPRI(ipra & 0x000f, INTC_CUI);
+		sh3.exception_priority[INTC_TUNI2] = INTPRI((ipra & 0x00f0) >> 4, INTC_TUNI2);
+		sh3.exception_priority[INTC_TICPI2] = INTPRI((ipra & 0x00f0) >> 4, INTC_TICPI2);
+		sh3.exception_priority[INTC_TUNI1] = INTPRI((ipra & 0x0f00) >> 8, INTC_TUNI1);
+		sh3.exception_priority[INTC_TUNI0] = INTPRI((ipra & 0xf000) >> 12, INTC_TUNI0);
+		exception_recompute();
+		return;
 	}
 
-	if (r >= SPR_PORT_A)
+	case SPR_IPRC :
 	{
+		UINT16 iprc = data;
+		set_reg16(REG_IPRC, iprc);
+		sh3.exception_priority[INTC_IRL0] = INTPRI((iprc & 0x000f) >> 0, INTC_IRL0);
+		sh3.exception_priority[INTC_IRL1] = INTPRI((iprc & 0x00f0) >> 4, INTC_IRL1);
+		sh3.exception_priority[INTC_IRL2] = INTPRI((iprc & 0x0f00) >> 8, INTC_IRL2);
+		sh3.exception_priority[INTC_IRL3] = INTPRI((iprc & 0xf000) >> 12, INTC_IRL3);
+		exception_recompute();
+		return;
+	}
+
+	case SPR_IRR0 :
+		sh3.rega1[REG_IRR0 - 0x04000000] = data;
+		if (!(data & 0x01)) sh3_set_irq_line(0, CLEAR_LINE);
+		if (!(data & 0x02)) sh3_set_irq_line(1, CLEAR_LINE);
+		if (!(data & 0x04)) sh3_set_irq_line(2, CLEAR_LINE);
+		if (!(data & 0x08)) sh3_set_irq_line(3, CLEAR_LINE);
+		return;
+
+	case SPR_SCSSR :
+	{
+		UINT8 st = sh3.regp4[REG_SCSSR - 0xfffffe80];
+		st = (st | (data & 1)) & (data | 6);
+		if (!(st & 0x80))
+			st |= 0x80;
+		sh3.regp4[REG_SCSSR - 0xfffffe80] = st;
+		return;
+	}
+
+	case SPR_TSTR : tstr_w(data); return;
+	case SPR_TCOR0 : sh3.tcor[0] = data; return;
+	case SPR_TCOR1 : sh3.tcor[1] = data; return;
+	case SPR_TCOR2 : sh3.tcor[2] = data; return;
+	case SPR_TCNT0 : tcnt_w(0, data); return;
+	case SPR_TCNT1 : tcnt_w(1, data); return;
+	case SPR_TCNT2 : tcnt_w(2, data); return;
+	case SPR_TCR0 : tcr_w(0, data); return;
+	case SPR_TCR1 : tcr_w(1, data); return;
+	case SPR_TCR2 : tcr_w(2, data); return;
+
+	case SPR_CHCR0 : case SPR_CHCR1 : case SPR_CHCR2 : case SPR_CHCR3 :
+		set_reg32(specials[r].addr, data);
+		dmac_check(r - SPR_CHCR0);
+		return;
+
+	case SPR_DMAOR :
+	{
+		UINT16 old = reg16(REG_DMAOR);
+		UINT16 d = data;
+		if ((d & DMAOR_AE) && (~old & DMAOR_AE))
+			d &= ~DMAOR_AE;
+		if ((d & DMAOR_NMIF) && (~old & DMAOR_NMIF))
+			d &= ~DMAOR_NMIF;
+		set_reg16(REG_DMAOR, d);
+		dmac_check(0);
+		dmac_check(1);
+		dmac_check(2);
+		dmac_check(3);
+		return;
+	}
+	}
+
+	if (r >= SPR_PORT_A) {
 		sh3.rega1[specials[r].addr - 0x04000000] = data;
 		if (sh3.port_w)
 			(*sh3.port_w)(r - SPR_PORT_A, data);
@@ -1337,13 +1259,12 @@ static void special_write(int r, UINT32 data)
  */
 static UINT32 special_stored(int r)
 {
-	switch (r)
-	{
-		case SPR_TCNT0: return sh3.tcnt[0];
-		case SPR_TCNT1: return sh3.tcnt[1];
-		case SPR_TCNT2: return sh3.tcnt[2];
-		case SPR_WTCNT: return sh3.regp4[REG_WTCNT - 0xfffffe80];
-		case SPR_WTCSR: return sh3.regp4[REG_WTCSR - 0xfffffe80];
+	switch (r) {
+	case SPR_TCNT0 : return sh3.tcnt[0];
+	case SPR_TCNT1 : return sh3.tcnt[1];
+	case SPR_TCNT2 : return sh3.tcnt[2];
+	case SPR_WTCNT : return sh3.regp4[REG_WTCNT - 0xfffffe80];
+	case SPR_WTCSR : return sh3.regp4[REG_WTCSR - 0xfffffe80];
 	}
 	if (r >= SPR_PORT_A)
 		return sh3.rega1[specials[r].addr - 0x04000000];
@@ -1356,16 +1277,14 @@ static UINT32 internal_read(UINT32 a, int size)
 	int i;
 
 	/* cache address array */
-	if (a >= 0xf0000000 && a <= 0xf0ffffff)
-	{
+	if (a >= 0xf0000000 && a <= 0xf0ffffff) {
 		UINT32 d = cache_address_array_r((a & 0x00ffffff) & ~3);
 		if (size == 4) return d;
 		if (size == 2) return (d >> ((~a & 2) * 8)) & 0xffff;
 		return (d >> ((~a & 3) * 8)) & 0xff;
 	}
 
-	if (!reg_ptr(a) || !reg_ptr(a + size - 1))
-	{
+	if (!reg_ptr(a) || !reg_ptr(a + size - 1)) {
 		/* outside the registers (SDMR, unmapped) */
 		if (a >= 0xe0000000)
 			return 0;
@@ -1374,21 +1293,17 @@ static UINT32 internal_read(UINT32 a, int size)
 		return cpu_readmem32bedw_dword(a);
 	}
 
-	for (i = 0; i < size; )
-	{
+	for (i = 0; i < size; ) {
 		UINT32 b = a + i;
 		int r = find_special(b);
-		if (r >= 0)
-		{
+		if (r >= 0) {
 			UINT32 v = special_read(r);
 			int rs = specials[r].size;
 			int k;
 			/* the bytes of the register inside this access */
 			for (k = b - specials[r].addr; k < rs && i < size; k++, i++)
 				result = (result << 8) | ((v >> ((rs - 1 - k) * 8)) & 0xff);
-		}
-		else
-		{
+		} else {
 			result = (result << 8) | *reg_ptr(b);
 			i++;
 		}
@@ -1401,8 +1316,7 @@ static void internal_write(UINT32 a, UINT32 data, int size)
 	int i;
 
 	/* cache address array */
-	if (a >= 0xf0000000 && a <= 0xf0ffffff)
-	{
+	if (a >= 0xf0000000 && a <= 0xf0ffffff) {
 		if (size == 4)
 			cache_address_array_w((a & 0x00ffffff) & ~3, data);
 		else if (size == 2)
@@ -1412,8 +1326,7 @@ static void internal_write(UINT32 a, UINT32 data, int size)
 		return;
 	}
 
-	if (!reg_ptr(a) || !reg_ptr(a + size - 1))
-	{
+	if (!reg_ptr(a) || !reg_ptr(a + size - 1)) {
 		if (a >= 0xe0000000)
 			return;
 		if (size == 1) cpu_writemem32bedw(a, data);
@@ -1422,30 +1335,23 @@ static void internal_write(UINT32 a, UINT32 data, int size)
 		return;
 	}
 
-	for (i = 0; i < size; )
-	{
+	for (i = 0; i < size; ) {
 		UINT32 b = a + i;
 		int r = find_special(b);
-		if (r >= 0)
-		{
+		if (r >= 0) {
 			int rs = specials[r].size;
 			UINT32 v = (rs == size && b == specials[r].addr) ? data : special_stored(r);
 			int k;
-			if (!(rs == size && b == specials[r].addr))
-			{
-				for (k = b - specials[r].addr; k < rs && i < size; k++, i++)
-				{
+			if (!(rs == size && b == specials[r].addr)) {
+				for (k = b - specials[r].addr; k < rs && i < size; k++, i++) {
 					UINT32 byte = (data >> ((size - 1 - i) * 8)) & 0xff;
 					UINT32 shift = (rs - 1 - k) * 8;
 					v = (v & ~(0xff << shift)) | (byte << shift);
 				}
-			}
-			else
+			} else
 				i += rs;
 			special_write(r, v);
-		}
-		else
-		{
+		} else {
 			*reg_ptr(b) = (data >> ((size - 1 - i) * 8)) & 0xff;
 			if (b >= 0xffffff60 && b < 0xffffff70)
 				bsc_valid = 0;
@@ -1454,17 +1360,14 @@ static void internal_write(UINT32 a, UINT32 data, int size)
 	}
 }
 
-
 static void fastram_build_pages(void)
 {
 	UINT32 p;
 	int i;
-	for (p = 0; p < sizeof(fastram_page); ++p)
-	{
+	for (p = 0; p < sizeof(fastram_page); ++p) {
 		UINT32 first = p << FASTRAM_PAGE_SHIFT, last = first + (1 << FASTRAM_PAGE_SHIFT) - 1;
 		INT8 v = -1;
-		for (i = 0; i < fastram_count; ++i)
-		{
+		for (i = 0; i < fastram_count; ++i) {
 			if (fastram[i].end < first || fastram[i].start > last)
 				continue;
 			if (v == -1 && fastram[i].start <= first && fastram[i].end >= last)
@@ -1476,14 +1379,13 @@ static void fastram_build_pages(void)
 	}
 }
 
-void sh3_set_fastram(UINT32 start, UINT32 end, int readonly, UINT32 *base)
+void sh3_set_fastram(UINT32 start, UINT32 end, int readonly, UINT32* base)
 {
-	if (fastram_count < SH3_FASTRAM_MAX)
-	{
+	if (fastram_count < SH3_FASTRAM_MAX) {
 		fastram[fastram_count].start = start;
 		fastram[fastram_count].end = end;
 		fastram[fastram_count].readonly = readonly;
-		fastram[fastram_count].base = (UINT8 *)base;
+		fastram[fastram_count].base = (UINT8*)base;
 		fastram_count++;
 	}
 	fastram_build_pages();
@@ -1492,11 +1394,10 @@ void sh3_set_fastram(UINT32 start, UINT32 end, int readonly, UINT32 *base)
 /* the regions don't overlap: the one of the previous access first */
 static int fastram_last;
 
-static INLINE sh3_fastram *find_fastram(UINT32 a)
+static INLINE sh3_fastram* find_fastram(UINT32 a)
 {
 	int i;
-	if (a <= AM)
-	{
+	if (a <= AM) {
 		i = fastram_page[a >> FASTRAM_PAGE_SHIFT];
 		if (i >= 0)
 			return &fastram[i];
@@ -1506,8 +1407,7 @@ static INLINE sh3_fastram *find_fastram(UINT32 a)
 	if (fastram_last < fastram_count && a >= fastram[fastram_last].start && a <= fastram[fastram_last].end)
 		return &fastram[fastram_last];
 	for (i = 0; i < fastram_count; i++)
-		if (a >= fastram[i].start && a <= fastram[i].end)
-		{
+		if (a >= fastram[i].start && a <= fastram[i].end) {
 			fastram_last = i;
 			return &fastram[i];
 		}
@@ -1519,7 +1419,7 @@ static INLINE sh3_fastram *find_fastram(UINT32 a)
  */
 static INLINE UINT8 read_byte(UINT32 a)
 {
-	sh3_fastram *f;
+	sh3_fastram* f;
 	if (a >= 0xe0000000)
 		return internal_read(a, 1);
 	a &= AM;
@@ -1533,14 +1433,14 @@ static INLINE UINT8 read_byte(UINT32 a)
 
 static INLINE UINT16 read_word(UINT32 a)
 {
-	sh3_fastram *f;
+	sh3_fastram* f;
 	a &= ~1;
 	if (a >= 0xe0000000)
 		return internal_read(a, 2);
 	a &= AM;
 	f = find_fastram(a);
 	if (f)
-		return *(UINT16 *)&f->base[WORD_XOR_BE(a - f->start)];
+		return *(UINT16*)&f->base[WORD_XOR_BE(a - f->start)];
 	if ((a >> 24) == 0x04)
 		return internal_read(a, 2);
 	return cpu_readmem32bedw_word(a);
@@ -1548,14 +1448,14 @@ static INLINE UINT16 read_word(UINT32 a)
 
 static INLINE UINT32 read_long(UINT32 a)
 {
-	sh3_fastram *f;
+	sh3_fastram* f;
 	a &= ~3;
 	if (a >= 0xe0000000)
 		return internal_read(a, 4);
 	a &= AM;
 	f = find_fastram(a);
 	if (f)
-		return *(UINT32 *)&f->base[a - f->start];
+		return *(UINT32*)&f->base[a - f->start];
 	if ((a >> 24) == 0x04)
 		return internal_read(a, 4);
 	return cpu_readmem32bedw_dword(a);
@@ -1563,18 +1463,15 @@ static INLINE UINT32 read_long(UINT32 a)
 
 static INLINE void write_byte(UINT32 a, UINT8 d)
 {
-	sh3_fastram *f;
-	if (a >= 0xe0000000)
-	{
+	sh3_fastram* f;
+	if (a >= 0xe0000000) {
 		internal_write(a, d, 1);
 		return;
 	}
 	a &= AM;
 	f = find_fastram(a);
-	if (f)
-	{
-		if (!f->readonly)
-		{
+	if (f) {
+		if (!f->readonly) {
 			f->base[BYTE4_XOR_BE(a - f->start)] = d;
 			jit_check_write(a);
 		}
@@ -1588,20 +1485,17 @@ static INLINE void write_byte(UINT32 a, UINT8 d)
 
 static INLINE void write_word(UINT32 a, UINT16 d)
 {
-	sh3_fastram *f;
+	sh3_fastram* f;
 	a &= ~1;
-	if (a >= 0xe0000000)
-	{
+	if (a >= 0xe0000000) {
 		internal_write(a, d, 2);
 		return;
 	}
 	a &= AM;
 	f = find_fastram(a);
-	if (f)
-	{
-		if (!f->readonly)
-		{
-			*(UINT16 *)&f->base[WORD_XOR_BE(a - f->start)] = d;
+	if (f) {
+		if (!f->readonly) {
+			*(UINT16*)&f->base[WORD_XOR_BE(a - f->start)] = d;
 			jit_check_write(a);
 		}
 		return;
@@ -1614,20 +1508,17 @@ static INLINE void write_word(UINT32 a, UINT16 d)
 
 static INLINE void write_long(UINT32 a, UINT32 d)
 {
-	sh3_fastram *f;
+	sh3_fastram* f;
 	a &= ~3;
-	if (a >= 0xe0000000)
-	{
+	if (a >= 0xe0000000) {
 		internal_write(a, d, 4);
 		return;
 	}
 	a &= AM;
 	f = find_fastram(a);
-	if (f)
-	{
-		if (!f->readonly)
-		{
-			*(UINT32 *)&f->base[a - f->start] = d;
+	if (f) {
+		if (!f->readonly) {
+			*(UINT32*)&f->base[a - f->start] = d;
 			jit_check_write(a);
 		}
 		return;
@@ -1681,7 +1572,7 @@ static INLINE void WL(UINT32 a, UINT32 d)
 }
 
 /* opcode fetch */
-static sh3_fastram *fetch_region;
+static sh3_fastram* fetch_region;
 
 static INLINE UINT16 fetch(UINT32 pc)
 {
@@ -1689,14 +1580,13 @@ static INLINE UINT16 fetch(UINT32 pc)
 	if (!fetch_region || a < fetch_region->start || a > fetch_region->end)
 		fetch_region = find_fastram(a);
 	if (fetch_region)
-		return *(UINT16 *)&fetch_region->base[WORD_XOR_BE(a - fetch_region->start)];
+		return *(UINT16*)&fetch_region->base[WORD_XOR_BE(a - fetch_region->start)];
 	return read_word(pc);
 }
 
-
-#define SEXT8(x)	((INT32)(INT8)(x))
-#define SEXT12(x)	(((INT32)((x) << 20)) >> 20)
-#define SEXT16(x)	((INT32)(INT16)(x))
+#define SEXT8(x)  ((INT32)(INT8)(x))
+#define SEXT12(x) (((INT32)((x) << 20)) >> 20)
+#define SEXT16(x) ((INT32)(INT16)(x))
 
 /* the delay slot of a branch */
 static UINT32 sh3_delay;
@@ -1725,14 +1615,12 @@ static INLINE void ADDV(UINT32 m, UINT32 n)
 	INT32 ans;
 	sh3.r[n] += sh3.r[m];
 	ans = ((sh3.r[n] >> 31) & 1) + dest;
-	if (src != 1)
-	{
+	if (src != 1) {
 		if (ans == 1)
 			sh3.sr |= SR_T;
 		else
 			sh3.sr &= ~SR_T;
-	}
-	else
+	} else
 		sh3.sr &= ~SR_T;
 }
 
@@ -1750,8 +1638,7 @@ static INLINE void ANDM(UINT32 i)
 
 static INLINE void BF(UINT32 d)
 {
-	if ((sh3.sr & SR_T) == 0)
-	{
+	if ((sh3.sr & SR_T) == 0) {
 		sh3.pc = sh3.ea = sh3.pc + SEXT8(d) * 2 + 2;
 		sh3_ICount -= 2;
 	}
@@ -1759,8 +1646,7 @@ static INLINE void BF(UINT32 d)
 
 static INLINE void BFS(UINT32 d)
 {
-	if ((sh3.sr & SR_T) == 0)
-	{
+	if ((sh3.sr & SR_T) == 0) {
 		sh3_delay = sh3.ea = sh3.pc + SEXT8(d) * 2 + 2;
 		sh3_ICount--;
 	}
@@ -1794,8 +1680,7 @@ static INLINE void BSRF(UINT32 m)
 
 static INLINE void BT(UINT32 d)
 {
-	if ((sh3.sr & SR_T) != 0)
-	{
+	if ((sh3.sr & SR_T) != 0) {
 		sh3.pc = sh3.ea = sh3.pc + SEXT8(d) * 2 + 2;
 		sh3_ICount -= 2;
 	}
@@ -1803,8 +1688,7 @@ static INLINE void BT(UINT32 d)
 
 static INLINE void BTS(UINT32 d)
 {
-	if ((sh3.sr & SR_T) != 0)
-	{
+	if ((sh3.sr & SR_T) != 0) {
 		sh3_delay = sh3.ea = sh3.pc + SEXT8(d) * 2 + 2;
 		sh3_ICount--;
 	}
@@ -1813,7 +1697,7 @@ static INLINE void BTS(UINT32 d)
 static INLINE void CLRMAC(void) { sh3.mach = 0; sh3.macl = 0; }
 static INLINE void CLRT(void) { sh3.sr &= ~SR_T; }
 
-#define SETT_IF(cond)	do { if (cond) sh3.sr |= SR_T; else sh3.sr &= ~SR_T; } while (0)
+#define SETT_IF(cond) do { if (cond) sh3.sr |= SR_T; else sh3.sr &= ~SR_T; } while (0)
 
 static INLINE void CMPEQ(UINT32 m, UINT32 n) { SETT_IF(sh3.r[n] == sh3.r[m]); }
 static INLINE void CMPGE(UINT32 m, UINT32 n) { SETT_IF((INT32)sh3.r[n] >= (INT32)sh3.r[m]); }
@@ -1861,60 +1745,39 @@ static INLINE void DIV1(UINT32 m, UINT32 n)
 
 	sh3.r[n] = (sh3.r[n] << 1) | (sh3.sr & SR_T);
 
-	if (!old_q)
-	{
-		if (!(sh3.sr & SR_M))
-		{
+	if (!old_q) {
+		if (!(sh3.sr & SR_M)) {
 			tmp = sh3.r[n];
 			sh3.r[n] -= sh3.r[m];
-			if (!(sh3.sr & SR_Q))
-			{
+			if (!(sh3.sr & SR_Q)) {
 				if (sh3.r[n] > tmp) sh3.sr |= SR_Q; else sh3.sr &= ~SR_Q;
-			}
-			else
-			{
+			} else {
 				if (sh3.r[n] > tmp) sh3.sr &= ~SR_Q; else sh3.sr |= SR_Q;
 			}
-		}
-		else
-		{
+		} else {
 			tmp = sh3.r[n];
 			sh3.r[n] += sh3.r[m];
-			if (!(sh3.sr & SR_Q))
-			{
+			if (!(sh3.sr & SR_Q)) {
 				if (sh3.r[n] < tmp) sh3.sr &= ~SR_Q; else sh3.sr |= SR_Q;
-			}
-			else
-			{
+			} else {
 				if (sh3.r[n] < tmp) sh3.sr |= SR_Q; else sh3.sr &= ~SR_Q;
 			}
 		}
-	}
-	else
-	{
-		if (!(sh3.sr & SR_M))
-		{
+	} else {
+		if (!(sh3.sr & SR_M)) {
 			tmp = sh3.r[n];
 			sh3.r[n] += sh3.r[m];
-			if (!(sh3.sr & SR_Q))
-			{
+			if (!(sh3.sr & SR_Q)) {
 				if (sh3.r[n] < tmp) sh3.sr |= SR_Q; else sh3.sr &= ~SR_Q;
-			}
-			else
-			{
+			} else {
 				if (sh3.r[n] < tmp) sh3.sr &= ~SR_Q; else sh3.sr |= SR_Q;
 			}
-		}
-		else
-		{
+		} else {
 			tmp = sh3.r[n];
 			sh3.r[n] -= sh3.r[m];
-			if (!(sh3.sr & SR_Q))
-			{
+			if (!(sh3.sr & SR_Q)) {
 				if (sh3.r[n] > tmp) sh3.sr &= ~SR_Q; else sh3.sr |= SR_Q;
-			}
-			else
-			{
+			} else {
 				if (sh3.r[n] > tmp) sh3.sr |= SR_Q; else sh3.sr &= ~SR_Q;
 			}
 		}
@@ -1927,7 +1790,7 @@ static INLINE void DIV1(UINT32 m, UINT32 n)
 /**
  * The 32 x 32 -> 64 multiply of DMULS/DMULU/MAC.L, as MAME does it
  */
-static void mul64(UINT32 tempn, UINT32 tempm, UINT32 *hi, UINT32 *lo)
+static void mul64(UINT32 tempn, UINT32 tempm, UINT32* hi, UINT32* lo)
 {
 	UINT32 rn_l = tempn & 0x0000ffff;
 	UINT32 rn_h = tempn >> 16;
@@ -1961,8 +1824,7 @@ static INLINE void DMULS(UINT32 m, UINT32 n)
 	if (tempn < 0) tempn = 0 - tempn;
 	if (tempm < 0) tempm = 0 - tempm;
 	mul64((UINT32)tempn, (UINT32)tempm, &res2, &res0);
-	if (fnlml)
-	{
+	if (fnlml) {
 		res2 = ~res2;
 		if (res0 == 0)
 			res2++;
@@ -2066,8 +1928,7 @@ static void MAC_L(UINT32 m, UINT32 n)
 	if (tempn < 0) tempn = 0 - tempn;
 	if (tempm < 0) tempm = 0 - tempm;
 	mul64((UINT32)tempn, (UINT32)tempm, &res2, &res0);
-	if (fnlml)
-	{
+	if (fnlml) {
 		res2 = ~res2;
 		if (res0 == 0)
 			res2++;
@@ -2075,8 +1936,7 @@ static void MAC_L(UINT32 m, UINT32 n)
 			res0 = (~res0) + 1;
 	}
 
-	if (sh3.sr & SR_S)
-	{
+	if (sh3.sr & SR_S) {
 		/* full 64-bit accumulate, saturated to 48 bits with the sign of the product */
 		UINT64 sum = (((UINT64)sh3.mach << 32) | sh3.macl) + (((UINT64)res2 << 32) | res0);
 		UINT64 maxpos = ((UINT64)0x00007fff << 32) | 0xffffffff;
@@ -2085,9 +1945,7 @@ static void MAC_L(UINT32 m, UINT32 n)
 			sum = fnlml ? maxneg : maxpos;
 		sh3.mach = (UINT32)(sum >> 32);
 		sh3.macl = (UINT32)sum;
-	}
-	else
-	{
+	} else {
 		res0 = sh3.macl + res0;
 		if (sh3.macl > res0)
 			res2++;
@@ -2121,24 +1979,17 @@ static void MAC_W(UINT32 m, UINT32 n)
 	sh3.macl += tempm;
 	ans = ((sh3.macl >> 31) & 1) + dest;
 
-	if (sh3.sr & SR_S)
-	{
-		if (ans == 1)
-		{
-			if (src == 0)
-			{
+	if (sh3.sr & SR_S) {
+		if (ans == 1) {
+			if (src == 0) {
 				sh3.macl = 0x7fffffff;
 				sh3.mach |= 1;
-			}
-			else if (src == 2)
-			{
+			} else if (src == 2) {
 				sh3.macl = 0x80000000;
 				sh3.mach |= 1;
 			}
 		}
-	}
-	else
-	{
+	} else {
 		sh3.mach += tempn;
 		if (templ > sh3.macl)
 			sh3.mach += 1;
@@ -2505,7 +2356,7 @@ static INLINE void TRAPA(UINT32 i)
 	sh3_ICount -= 7;
 }
 
-#define BANK_INDEX	((sh3.sr & SR_RB) ? 0 : 1)
+#define BANK_INDEX ((sh3.sr & SR_RB) ? 0 : 1)
 
 static INLINE void STCRBANK(UINT32 opcode) { sh3.r[Rn] = sh3.rbnk[BANK_INDEX][Rm & 7]; }
 
@@ -2567,146 +2418,141 @@ static INLINE UINT32 LOAD_M(UINT32 opcode)
 	return value;
 }
 
-
 static void op0000(UINT16 opcode)
 {
-	switch (opcode & 0xff)
-	{
-		/* SH-3/SH-4 */
-		case 0x52: case 0x62: case 0x43: case 0x63: case 0xe3:
-		case 0x68: case 0xe8: case 0x4a: case 0xca:
-			return;								/* illegal */
-		case 0x93: case 0xa3: case 0xb3:
-			return;								/* not done */
-		case 0x82: case 0x92: case 0xa2: case 0xb2:
-		case 0xc2: case 0xd2: case 0xe2: case 0xf2:
-			STCRBANK(opcode); return;
-		case 0x32: sh3.r[Rn] = sh3.ssr; return;		/* STC SSR,Rn */
-		case 0x42: sh3.r[Rn] = sh3.spc; return;		/* STC SPC,Rn */
-		case 0x83: return;							/* PREF @Rn */
-		case 0xc3: sh3.ea = sh3.r[Rn]; WL(sh3.ea, sh3.r[0]); return;	/* MOVCA.L */
-		case 0x38: case 0xb8: return;				/* LDTLB */
-		case 0x48: case 0xc8: sh3.sr &= ~SR_S; return;	/* CLRS */
-		case 0x58: case 0xd8: sh3.sr |= SR_S; return;	/* SETS */
-		case 0x3a: case 0xba: sh3.r[Rn] = sh3.sgr; return;
-		case 0x5a: case 0xda: sh3.r[Rn] = sh3.fpul; return;
-		case 0x6a: case 0xea: sh3.r[Rn] = sh3.fpscr & 0x003fffff; return;
-		case 0x7a: case 0xfa: sh3.r[Rn] = sh3.dbr; return;
+	switch (opcode & 0xff) {
+	/* SH-3/SH-4 */
+	case 0x52 : case 0x62 : case 0x43 : case 0x63 : case 0xe3 :
+	case 0x68 : case 0xe8 : case 0x4a : case 0xca :
+		return; /* illegal */
+	case 0x93 : case 0xa3 : case 0xb3 :
+		return; /* not done */
+	case 0x82 : case 0x92 : case 0xa2 : case 0xb2 :
+	case 0xc2 : case 0xd2 : case 0xe2 : case 0xf2 :
+		STCRBANK(opcode); return;
+	case 0x32 : sh3.r[Rn] = sh3.ssr; return;                      /* STC SSR,Rn */
+	case 0x42 : sh3.r[Rn] = sh3.spc; return;                      /* STC SPC,Rn */
+	case 0x83 : return;                                           /* PREF @Rn */
+	case 0xc3 : sh3.ea = sh3.r[Rn]; WL(sh3.ea, sh3.r[0]); return; /* MOVCA.L */
+	case 0x38 : case 0xb8 : return;                               /* LDTLB */
+	case 0x48 : case 0xc8 : sh3.sr &= ~SR_S; return;              /* CLRS */
+	case 0x58 : case 0xd8 : sh3.sr |= SR_S; return;               /* SETS */
+	case 0x3a : case 0xba : sh3.r[Rn] = sh3.sgr; return;
+	case 0x5a : case 0xda : sh3.r[Rn] = sh3.fpul; return;
+	case 0x6a : case 0xea : sh3.r[Rn] = sh3.fpscr & 0x003fffff; return;
+	case 0x7a : case 0xfa : sh3.r[Rn] = sh3.dbr; return;
 	}
 
-	switch (opcode & 0x3f)
-	{
-		case 0x02: STCSR(Rn); break;
-		case 0x03: BSRF(Rn); break;
-		case 0x04: case 0x14: case 0x24: case 0x34: MOVBS0(Rm, Rn); break;
-		case 0x05: case 0x15: case 0x25: case 0x35: MOVWS0(Rm, Rn); break;
-		case 0x06: case 0x16: case 0x26: case 0x36: MOVLS0(Rm, Rn); break;
-		case 0x07: case 0x17: case 0x27: case 0x37: MULL(Rm, Rn); break;
-		case 0x08: CLRT(); break;
-		case 0x0a: STSMACH(Rn); break;
-		case 0x0b: RTS(); break;
-		case 0x0c: case 0x1c: case 0x2c: case 0x3c: MOVBL0(Rm, Rn); break;
-		case 0x0d: case 0x1d: case 0x2d: case 0x3d: MOVWL0(Rm, Rn); break;
-		case 0x0e: case 0x1e: case 0x2e: case 0x3e: MOVLL0(Rm, Rn); break;
-		case 0x0f: case 0x1f: case 0x2f: case 0x3f: MAC_L(Rm, Rn); break;
-		case 0x12: STCGBR(Rn); break;
-		case 0x18: SETT(); break;
-		case 0x19: DIV0U(); break;
-		case 0x1a: STSMACL(Rn); break;
-		case 0x1b: SLEEP(); break;
-		case 0x22: STCVBR(Rn); break;
-		case 0x23: BRAF(Rn); break;
-		case 0x28: CLRMAC(); break;
-		case 0x29: MOVT(Rn); break;
-		case 0x2a: STSPR(Rn); break;
-		case 0x2b: RTE(); break;
-		default: break;							/* NOP, illegal */
+	switch (opcode & 0x3f) {
+	case 0x02 : STCSR(Rn); break;
+	case 0x03 : BSRF(Rn); break;
+	case 0x04 : case 0x14 : case 0x24 : case 0x34 : MOVBS0(Rm, Rn); break;
+	case 0x05 : case 0x15 : case 0x25 : case 0x35 : MOVWS0(Rm, Rn); break;
+	case 0x06 : case 0x16 : case 0x26 : case 0x36 : MOVLS0(Rm, Rn); break;
+	case 0x07 : case 0x17 : case 0x27 : case 0x37 : MULL(Rm, Rn); break;
+	case 0x08 : CLRT(); break;
+	case 0x0a : STSMACH(Rn); break;
+	case 0x0b : RTS(); break;
+	case 0x0c : case 0x1c : case 0x2c : case 0x3c : MOVBL0(Rm, Rn); break;
+	case 0x0d : case 0x1d : case 0x2d : case 0x3d : MOVWL0(Rm, Rn); break;
+	case 0x0e : case 0x1e : case 0x2e : case 0x3e : MOVLL0(Rm, Rn); break;
+	case 0x0f : case 0x1f : case 0x2f : case 0x3f : MAC_L(Rm, Rn); break;
+	case 0x12 : STCGBR(Rn); break;
+	case 0x18 : SETT(); break;
+	case 0x19 : DIV0U(); break;
+	case 0x1a : STSMACL(Rn); break;
+	case 0x1b : SLEEP(); break;
+	case 0x22 : STCVBR(Rn); break;
+	case 0x23 : BRAF(Rn); break;
+	case 0x28 : CLRMAC(); break;
+	case 0x29 : MOVT(Rn); break;
+	case 0x2a : STSPR(Rn); break;
+	case 0x2b : RTE(); break;
+	default : break; /* NOP, illegal */
 	}
 }
 
 static void op0100(UINT16 opcode)
 {
-	switch (opcode & 0xff)
-	{
-		/* SH-3/SH-4 */
-		case 0x42: case 0x46: case 0x4a: case 0x53: case 0x57: case 0x5e:
-		case 0x63: case 0x67: case 0x6e: case 0x82: case 0x86: case 0x8a:
-		case 0x92: case 0x96: case 0x9a: case 0xa2: case 0xa6: case 0xaa:
-		case 0xc2: case 0xc6: case 0xca: case 0xd2: case 0xd6: case 0xda:
-		case 0xe2: case 0xe6: case 0xea:
-			return;								/* illegal */
-		case 0x0c: case 0x1c: case 0x2c: case 0x3c: case 0x4c: case 0x5c: case 0x6c: case 0x7c:
-		case 0x8c: case 0x9c: case 0xac: case 0xbc: case 0xcc: case 0xdc: case 0xec: case 0xfc:
-			SHAD(opcode); return;
-		case 0x0d: case 0x1d: case 0x2d: case 0x3d: case 0x4d: case 0x5d: case 0x6d: case 0x7d:
-		case 0x8d: case 0x9d: case 0xad: case 0xbd: case 0xcd: case 0xdd: case 0xed: case 0xfd:
-			SHLD(opcode); return;
-		case 0x8e: case 0x9e: case 0xae: case 0xbe: case 0xce: case 0xde: case 0xee: case 0xfe:
-			LDCRBANK(opcode); return;
-		case 0x83: case 0x93: case 0xa3: case 0xb3: case 0xc3: case 0xd3: case 0xe3: case 0xf3:
-			STCMRBANK(opcode); return;
-		case 0x87: case 0x97: case 0xa7: case 0xb7: case 0xc7: case 0xd7: case 0xe7: case 0xf7:
-			LDCMRBANK(opcode); return;
-		case 0x32: STORE_M(opcode, sh3.sgr); return;
-		case 0x33: STORE_M(opcode, sh3.ssr); return;
-		case 0x37: sh3.ssr = LOAD_M(opcode); return;
-		case 0x3e: sh3.ssr = sh3.r[Rn]; return;
-		case 0x43: STORE_M(opcode, sh3.spc); return;
-		case 0x47: sh3.spc = LOAD_M(opcode); return;
-		case 0x4e: sh3.spc = sh3.r[Rn]; return;
-		case 0x52: STORE_M(opcode, sh3.fpul); return;
-		case 0x56: sh3.fpul = LOAD_M(opcode); return;
-		case 0x5a: sh3.fpul = sh3.r[Rn]; return;
-		case 0x62: STORE_M(opcode, sh3.fpscr & 0x003fffff); return;
-		case 0x66: sh3.fpscr = LOAD_M(opcode) & 0x003fffff; return;
-		case 0x6a: sh3.fpscr = sh3.r[Rn] & 0x003fffff; return;
-		case 0xf2: STORE_M(opcode, sh3.dbr); return;
-		case 0xf6: sh3.dbr = LOAD_M(opcode); return;
-		case 0xfa: sh3.dbr = sh3.r[Rn]; return;
+	switch (opcode & 0xff) {
+	/* SH-3/SH-4 */
+	case 0x42 : case 0x46 : case 0x4a : case 0x53 : case 0x57 : case 0x5e :
+	case 0x63 : case 0x67 : case 0x6e : case 0x82 : case 0x86 : case 0x8a :
+	case 0x92 : case 0x96 : case 0x9a : case 0xa2 : case 0xa6 : case 0xaa :
+	case 0xc2 : case 0xc6 : case 0xca : case 0xd2 : case 0xd6 : case 0xda :
+	case 0xe2 : case 0xe6 : case 0xea :
+		return; /* illegal */
+	case 0x0c : case 0x1c : case 0x2c : case 0x3c : case 0x4c : case 0x5c : case 0x6c : case 0x7c :
+	case 0x8c : case 0x9c : case 0xac : case 0xbc : case 0xcc : case 0xdc : case 0xec : case 0xfc :
+		SHAD(opcode); return;
+	case 0x0d : case 0x1d : case 0x2d : case 0x3d : case 0x4d : case 0x5d : case 0x6d : case 0x7d :
+	case 0x8d : case 0x9d : case 0xad : case 0xbd : case 0xcd : case 0xdd : case 0xed : case 0xfd :
+		SHLD(opcode); return;
+	case 0x8e : case 0x9e : case 0xae : case 0xbe : case 0xce : case 0xde : case 0xee : case 0xfe :
+		LDCRBANK(opcode); return;
+	case 0x83 : case 0x93 : case 0xa3 : case 0xb3 : case 0xc3 : case 0xd3 : case 0xe3 : case 0xf3 :
+		STCMRBANK(opcode); return;
+	case 0x87 : case 0x97 : case 0xa7 : case 0xb7 : case 0xc7 : case 0xd7 : case 0xe7 : case 0xf7 :
+		LDCMRBANK(opcode); return;
+	case 0x32 : STORE_M(opcode, sh3.sgr); return;
+	case 0x33 : STORE_M(opcode, sh3.ssr); return;
+	case 0x37 : sh3.ssr = LOAD_M(opcode); return;
+	case 0x3e : sh3.ssr = sh3.r[Rn]; return;
+	case 0x43 : STORE_M(opcode, sh3.spc); return;
+	case 0x47 : sh3.spc = LOAD_M(opcode); return;
+	case 0x4e : sh3.spc = sh3.r[Rn]; return;
+	case 0x52 : STORE_M(opcode, sh3.fpul); return;
+	case 0x56 : sh3.fpul = LOAD_M(opcode); return;
+	case 0x5a : sh3.fpul = sh3.r[Rn]; return;
+	case 0x62 : STORE_M(opcode, sh3.fpscr & 0x003fffff); return;
+	case 0x66 : sh3.fpscr = LOAD_M(opcode) & 0x003fffff; return;
+	case 0x6a : sh3.fpscr = sh3.r[Rn] & 0x003fffff; return;
+	case 0xf2 : STORE_M(opcode, sh3.dbr); return;
+	case 0xf6 : sh3.dbr = LOAD_M(opcode); return;
+	case 0xfa : sh3.dbr = sh3.r[Rn]; return;
 	}
 
-	switch (opcode & 0x3f)
-	{
-		case 0x00: SHLL(Rn); break;
-		case 0x01: SHLR(Rn); break;
-		case 0x02: STSMMACH(Rn); break;
-		case 0x03: STCMSR(Rn); break;
-		case 0x04: ROTL(Rn); break;
-		case 0x05: ROTR(Rn); break;
-		case 0x06: LDSMMACH(Rn); break;
-		case 0x07: LDCMSR(opcode); break;
-		case 0x08: SHLL2(Rn); break;
-		case 0x09: SHLR2(Rn); break;
-		case 0x0a: LDSMACH(Rn); break;
-		case 0x0b: JSR(Rn); break;
-		case 0x0e: LDCSR(opcode); break;
-		case 0x0f: case 0x1f: case 0x2f: case 0x3f: MAC_W(Rm, Rn); break;
-		case 0x10: DT(Rn); break;
-		case 0x11: CMPPZ(Rn); break;
-		case 0x12: STSMMACL(Rn); break;
-		case 0x13: STCMGBR(Rn); break;
-		case 0x15: CMPPL(Rn); break;
-		case 0x16: LDSMMACL(Rn); break;
-		case 0x17: LDCMGBR(Rn); break;
-		case 0x18: SHLL8(Rn); break;
-		case 0x19: SHLR8(Rn); break;
-		case 0x1a: LDSMACL(Rn); break;
-		case 0x1b: TAS(Rn); break;
-		case 0x1e: LDCGBR(Rn); break;
-		case 0x20: SHAL(Rn); break;
-		case 0x21: SHAR(Rn); break;
-		case 0x22: STSMPR(Rn); break;
-		case 0x23: STCMVBR(Rn); break;
-		case 0x24: ROTCL(Rn); break;
-		case 0x25: ROTCR(Rn); break;
-		case 0x26: LDSMPR(Rn); break;
-		case 0x27: LDCMVBR(Rn); break;
-		case 0x28: SHLL16(Rn); break;
-		case 0x29: SHLR16(Rn); break;
-		case 0x2a: LDSPR(Rn); break;
-		case 0x2b: JMP(Rn); break;
-		case 0x2e: LDCVBR(Rn); break;
-		default: break;
+	switch (opcode & 0x3f) {
+	case 0x00 : SHLL(Rn); break;
+	case 0x01 : SHLR(Rn); break;
+	case 0x02 : STSMMACH(Rn); break;
+	case 0x03 : STCMSR(Rn); break;
+	case 0x04 : ROTL(Rn); break;
+	case 0x05 : ROTR(Rn); break;
+	case 0x06 : LDSMMACH(Rn); break;
+	case 0x07 : LDCMSR(opcode); break;
+	case 0x08 : SHLL2(Rn); break;
+	case 0x09 : SHLR2(Rn); break;
+	case 0x0a : LDSMACH(Rn); break;
+	case 0x0b : JSR(Rn); break;
+	case 0x0e : LDCSR(opcode); break;
+	case 0x0f : case 0x1f : case 0x2f : case 0x3f : MAC_W(Rm, Rn); break;
+	case 0x10 : DT(Rn); break;
+	case 0x11 : CMPPZ(Rn); break;
+	case 0x12 : STSMMACL(Rn); break;
+	case 0x13 : STCMGBR(Rn); break;
+	case 0x15 : CMPPL(Rn); break;
+	case 0x16 : LDSMMACL(Rn); break;
+	case 0x17 : LDCMGBR(Rn); break;
+	case 0x18 : SHLL8(Rn); break;
+	case 0x19 : SHLR8(Rn); break;
+	case 0x1a : LDSMACL(Rn); break;
+	case 0x1b : TAS(Rn); break;
+	case 0x1e : LDCGBR(Rn); break;
+	case 0x20 : SHAL(Rn); break;
+	case 0x21 : SHAR(Rn); break;
+	case 0x22 : STSMPR(Rn); break;
+	case 0x23 : STCMVBR(Rn); break;
+	case 0x24 : ROTCL(Rn); break;
+	case 0x25 : ROTCR(Rn); break;
+	case 0x26 : LDSMPR(Rn); break;
+	case 0x27 : LDCMVBR(Rn); break;
+	case 0x28 : SHLL16(Rn); break;
+	case 0x29 : SHLR16(Rn); break;
+	case 0x2a : LDSPR(Rn); break;
+	case 0x2b : JMP(Rn); break;
+	case 0x2e : LDCVBR(Rn); break;
+	default : break;
 	}
 }
 
@@ -2716,163 +2562,153 @@ static void op0100(UINT16 opcode)
  */
 static void execute_one(UINT16 opcode)
 {
-	switch (opcode >> 12)
-	{
-		case 0:
-			op0000(opcode);
-			switch (opcode & 0x3f)
-			{
-				case 0x07: case 0x17: case 0x27: case 0x37:	/* MUL.L: 2, charged */
-				case 0x03: case 0x23: case 0x0b:			/* BSRF, BRAF, RTS: 2, charged */
-					break;
-				case 0x0f: case 0x1f: case 0x2f: case 0x3f:	/* MAC.L: 3 + 2 */
-					sh3_ICount -= 2;
-					break;
-				case 0x1b:									/* SLEEP: 3 */
-					break;
-				case 0x2b:									/* RTE: 4 + 1 */
-					sh3_ICount -= 3;
-					break;
-			}
+	switch (opcode >> 12) {
+	case 0 :
+		op0000(opcode);
+		switch (opcode & 0x3f) {
+		case 0x07 : case 0x17 : case 0x27 : case 0x37 : /* MUL.L: 2, charged */
+		case 0x03 : case 0x23 : case 0x0b :             /* BSRF, BRAF, RTS: 2, charged */
 			break;
-
-		case 1: MOVLS4(Rm, opcode & 0x0f, Rn); break;
-
-		case 2:
-			switch (opcode & 15)
-			{
-				case  0: MOVBS(Rm, Rn); break;
-				case  1: MOVWS(Rm, Rn); break;
-				case  2: MOVLS(Rm, Rn); break;
-				case  4: MOVBM(Rm, Rn); break;
-				case  5: MOVWM(Rm, Rn); break;
-				case  6: MOVLM(Rm, Rn); break;
-				case  7: DIV0S(Rm, Rn); break;
-				case  8: TST(Rm, Rn); break;
-				case  9: AND(Rm, Rn); break;
-				case 10: XOR(Rm, Rn); break;
-				case 11: OR(Rm, Rn); break;
-				case 12: CMPSTR(Rm, Rn); break;
-				case 13: XTRCT(Rm, Rn); break;
-				case 14: MULU(Rm, Rn); break;
-				case 15: MULS(Rm, Rn); break;
-			}
+		case 0x0f : case 0x1f : case 0x2f : case 0x3f : /* MAC.L: 3 + 2 */
+			sh3_ICount -= 2;
 			break;
-
-		case 3:
-			switch (opcode & 15)
-			{
-				case  0: CMPEQ(Rm, Rn); break;
-				case  2: CMPHS(Rm, Rn); break;
-				case  3: CMPGE(Rm, Rn); break;
-				case  4: DIV1(Rm, Rn); break;
-				case  5: DMULU(Rm, Rn); break;
-				case  6: CMPHI(Rm, Rn); break;
-				case  7: CMPGT(Rm, Rn); break;
-				case  8: SUB(Rm, Rn); break;
-				case 10: SUBC(Rm, Rn); break;
-				case 11: SUBV(Rm, Rn); break;
-				case 12: ADD(Rm, Rn); break;
-				case 13: DMULS(Rm, Rn); break;
-				case 14: ADDC(Rm, Rn); break;
-				case 15: ADDV(Rm, Rn); break;
-			}
+		case 0x1b : /* SLEEP: 3 */
 			break;
-
-		case 4:
-			op0100(opcode);
-			switch (opcode & 0xff)
-			{
-				case 0x07: case 0x17: case 0x27:		/* LDC.L @Rm+: 3 (+ 2 for SR) */
-					if ((opcode & 0xff) != 0x07)
-						break;
-					sh3_ICount -= 2;
-					break;
-				case 0x0f: case 0x1f: case 0x2f: case 0x3f:	/* MAC.W: 3 + 2 */
-					sh3_ICount -= 2;
-					break;
-			}
+		case 0x2b : /* RTE: 4 + 1 */
+			sh3_ICount -= 3;
 			break;
+		}
+		break;
 
-		case 5: MOVLL4(Rm, opcode & 0x0f, Rn); break;
+	case 1 : MOVLS4(Rm, opcode & 0x0f, Rn); break;
 
-		case 6:
-			switch (opcode & 15)
-			{
-				case  0: MOVBL(Rm, Rn); break;
-				case  1: MOVWL(Rm, Rn); break;
-				case  2: MOVLL(Rm, Rn); break;
-				case  3: MOV(Rm, Rn); break;
-				case  4: MOVBP(Rm, Rn); break;
-				case  5: MOVWP(Rm, Rn); break;
-				case  6: MOVLP(Rm, Rn); break;
-				case  7: NOT(Rm, Rn); break;
-				case  8: SWAPB(Rm, Rn); break;
-				case  9: SWAPW(Rm, Rn); break;
-				case 10: NEGC(Rm, Rn); break;
-				case 11: NEG(Rm, Rn); break;
-				case 12: EXTUB(Rm, Rn); break;
-				case 13: EXTUW(Rm, Rn); break;
-				case 14: EXTSB(Rm, Rn); break;
-				case 15: EXTSW(Rm, Rn); break;
-			}
+	case 2 :
+		switch (opcode & 15) {
+		case  0 : MOVBS(Rm, Rn); break;
+		case  1 : MOVWS(Rm, Rn); break;
+		case  2 : MOVLS(Rm, Rn); break;
+		case  4 : MOVBM(Rm, Rn); break;
+		case  5 : MOVWM(Rm, Rn); break;
+		case  6 : MOVLM(Rm, Rn); break;
+		case  7 : DIV0S(Rm, Rn); break;
+		case  8 : TST(Rm, Rn); break;
+		case  9 : AND(Rm, Rn); break;
+		case 10 : XOR(Rm, Rn); break;
+		case 11 : OR(Rm, Rn); break;
+		case 12 : CMPSTR(Rm, Rn); break;
+		case 13 : XTRCT(Rm, Rn); break;
+		case 14 : MULU(Rm, Rn); break;
+		case 15 : MULS(Rm, Rn); break;
+		}
+		break;
+
+	case 3 :
+		switch (opcode & 15) {
+		case  0 : CMPEQ(Rm, Rn); break;
+		case  2 : CMPHS(Rm, Rn); break;
+		case  3 : CMPGE(Rm, Rn); break;
+		case  4 : DIV1(Rm, Rn); break;
+		case  5 : DMULU(Rm, Rn); break;
+		case  6 : CMPHI(Rm, Rn); break;
+		case  7 : CMPGT(Rm, Rn); break;
+		case  8 : SUB(Rm, Rn); break;
+		case 10 : SUBC(Rm, Rn); break;
+		case 11 : SUBV(Rm, Rn); break;
+		case 12 : ADD(Rm, Rn); break;
+		case 13 : DMULS(Rm, Rn); break;
+		case 14 : ADDC(Rm, Rn); break;
+		case 15 : ADDV(Rm, Rn); break;
+		}
+		break;
+
+	case 4 :
+		op0100(opcode);
+		switch (opcode & 0xff) {
+		case 0x07 : case 0x17 : case 0x27 : /* LDC.L @Rm+: 3 (+ 2 for SR) */
+			if ((opcode & 0xff) != 0x07)
+				break;
+			sh3_ICount -= 2;
 			break;
-
-		case 7: ADDI(opcode & 0xff, Rn); break;
-
-		case 8:
-			switch ((opcode >> 8) & 15)
-			{
-				case  0: MOVBS4(opcode & 0x0f, Rm); break;
-				case  1: MOVWS4(opcode & 0x0f, Rm); break;
-				case  4: MOVBL4(Rm, opcode & 0x0f); break;
-				case  5: MOVWL4(Rm, opcode & 0x0f); break;
-				case  8: CMPIM(opcode & 0xff); break;
-				case  9: BT(opcode & 0xff); break;
-				case 11: BF(opcode & 0xff); break;
-				case 13: BTS(opcode & 0xff); break;
-				case 15: BFS(opcode & 0xff); break;
-				default: break;
-			}
+		case 0x0f : case 0x1f : case 0x2f : case 0x3f : /* MAC.W: 3 + 2 */
+			sh3_ICount -= 2;
 			break;
+		}
+		break;
 
-		case 9: MOVWI(opcode & 0xff, Rn); break;
-		case 10: BRA(opcode & 0xfff); break;
-		case 11: BSR(opcode & 0xfff); break;
+	case 5 : MOVLL4(Rm, opcode & 0x0f, Rn); break;
 
-		case 12:
-			switch ((opcode >> 8) & 15)
-			{
-				case  0: MOVBSG(opcode & 0xff); break;
-				case  1: MOVWSG(opcode & 0xff); break;
-				case  2: MOVLSG(opcode & 0xff); break;
-				case  3: TRAPA(opcode & 0xff); break;	/* 8 + 7 */
-				case  4: MOVBLG(opcode & 0xff); break;
-				case  5: MOVWLG(opcode & 0xff); break;
-				case  6: MOVLLG(opcode & 0xff); break;
-				case  7: MOVA(opcode & 0xff); break;
-				case  8: TSTI(opcode & 0xff); break;
-				case  9: ANDI(opcode & 0xff); break;
-				case 10: XORI(opcode & 0xff); break;
-				case 11: ORI(opcode & 0xff); break;
-				case 12: TSTM(opcode & 0xff); break;
-				case 13: ANDM(opcode & 0xff); break;
-				case 14: XORM(opcode & 0xff); break;
-				case 15: ORM(opcode & 0xff); break;
-			}
-			if (((opcode >> 8) & 15) == 3)
-				sh3_ICount -= 7;
-			break;
+	case 6 :
+		switch (opcode & 15) {
+		case  0 : MOVBL(Rm, Rn); break;
+		case  1 : MOVWL(Rm, Rn); break;
+		case  2 : MOVLL(Rm, Rn); break;
+		case  3 : MOV(Rm, Rn); break;
+		case  4 : MOVBP(Rm, Rn); break;
+		case  5 : MOVWP(Rm, Rn); break;
+		case  6 : MOVLP(Rm, Rn); break;
+		case  7 : NOT(Rm, Rn); break;
+		case  8 : SWAPB(Rm, Rn); break;
+		case  9 : SWAPW(Rm, Rn); break;
+		case 10 : NEGC(Rm, Rn); break;
+		case 11 : NEG(Rm, Rn); break;
+		case 12 : EXTUB(Rm, Rn); break;
+		case 13 : EXTUW(Rm, Rn); break;
+		case 14 : EXTSB(Rm, Rn); break;
+		case 15 : EXTSW(Rm, Rn); break;
+		}
+		break;
 
-		case 13: MOVLI(opcode & 0xff, Rn); break;
-		case 14: MOVI(opcode & 0xff, Rn); break;
-		case 15: break;								/* FPU: none on the SH7709S */
+	case 7 : ADDI(opcode & 0xff, Rn); break;
+
+	case 8 :
+		switch ((opcode >> 8) & 15) {
+		case  0 : MOVBS4(opcode & 0x0f, Rm); break;
+		case  1 : MOVWS4(opcode & 0x0f, Rm); break;
+		case  4 : MOVBL4(Rm, opcode & 0x0f); break;
+		case  5 : MOVWL4(Rm, opcode & 0x0f); break;
+		case  8 : CMPIM(opcode & 0xff); break;
+		case  9 : BT(opcode & 0xff); break;
+		case 11 : BF(opcode & 0xff); break;
+		case 13 : BTS(opcode & 0xff); break;
+		case 15 : BFS(opcode & 0xff); break;
+		default : break;
+		}
+		break;
+
+	case 9 : MOVWI(opcode & 0xff, Rn); break;
+	case 10 : BRA(opcode & 0xfff); break;
+	case 11 : BSR(opcode & 0xfff); break;
+
+	case 12 :
+		switch ((opcode >> 8) & 15) {
+		case  0 : MOVBSG(opcode & 0xff); break;
+		case  1 : MOVWSG(opcode & 0xff); break;
+		case  2 : MOVLSG(opcode & 0xff); break;
+		case  3 : TRAPA(opcode & 0xff); break; /* 8 + 7 */
+		case  4 : MOVBLG(opcode & 0xff); break;
+		case  5 : MOVWLG(opcode & 0xff); break;
+		case  6 : MOVLLG(opcode & 0xff); break;
+		case  7 : MOVA(opcode & 0xff); break;
+		case  8 : TSTI(opcode & 0xff); break;
+		case  9 : ANDI(opcode & 0xff); break;
+		case 10 : XORI(opcode & 0xff); break;
+		case 11 : ORI(opcode & 0xff); break;
+		case 12 : TSTM(opcode & 0xff); break;
+		case 13 : ANDM(opcode & 0xff); break;
+		case 14 : XORM(opcode & 0xff); break;
+		case 15 : ORM(opcode & 0xff); break;
+		}
+		if (((opcode >> 8) & 15) == 3)
+			sh3_ICount -= 7;
+		break;
+
+	case 13 : MOVLI(opcode & 0xff, Rn); break;
+	case 14 : MOVI(opcode & 0xff, Rn); break;
+	case 15 : break; /* FPU: none on the SH7709S */
 	}
 }
 
-
 #include "sh3jit.c"
-
 
 int sh3_execute(int cycles)
 {
@@ -2888,8 +2724,7 @@ int sh3_execute(int cycles)
 	if (sh3.sleep_mode == 1 && !sh3.test_irq)
 		sh3_ICount = 0;
 
-	while (sh3_ICount > 0)
-	{
+	while (sh3_ICount > 0) {
 		UINT16 opcode;
 
 		if (jit_enabled && jit_run())
@@ -2903,8 +2738,7 @@ int sh3_execute(int cycles)
 		execute_one(opcode);
 
 		/* the delay slot, with its own PC; a branch there doesn't branch */
-		if (sh3_delay)
-		{
+		if (sh3_delay) {
 			UINT32 target = sh3_delay;
 			sh3.ppc = sh3.pc;
 			opcode = fetch(sh3.pc);
@@ -2947,7 +2781,6 @@ UINT32 sh3_total_cycles_lo(void)
  * sleep: when asleep the CPU stops at the SLEEP and burns its cycles; the
  * interrupt that wakes it is taken in the next call
  */
-
 
 void sh3_set_irq_line(int irqline, int state)
 {
@@ -3052,22 +2885,20 @@ void sh3_init(void)
 	state_save_register_func_postload(sh3_postload);
 }
 
-void sh3_reset(void *param)
+void sh3_reset(void* param)
 {
-	struct sh3_config *conf = param;
-	void *timer[3], *dma_timer[4];
+	struct sh3_config* conf = param;
+	void* timer[3], * dma_timer[4];
 	int (*irq_callback)(int irqline);
 	UINT32 total_lo = sh3.total_cycles_lo, total_hi = sh3.total_cycles_hi;
 	int cpunum = sh3.cpunum;
 	int i;
 
-	for (i = 0; i < 3; i++)
-	{
+	for (i = 0; i < 3; i++) {
 		timer[i] = sh3.timer[i];
 		timer_adjust(timer[i], TIME_NEVER, i, 0);
 	}
-	for (i = 0; i < 4; i++)
-	{
+	for (i = 0; i < 4; i++) {
 		dma_timer[i] = sh3.dma_timer[i];
 		timer_adjust(dma_timer[i], TIME_NEVER, i, 0);
 	}
@@ -3085,8 +2916,7 @@ void sh3_reset(void *param)
 	sh3.total_cycles_hi = total_hi;
 	set_last_op_cycles(0);
 
-	if (conf)
-	{
+	if (conf) {
 		sh3.cache_timing = conf->cache_timing;
 		sh3.pm_clock = conf->pm_clock;
 		sh3.port_r = conf->port_r;
@@ -3096,29 +2926,28 @@ void sh3_reset(void *param)
 		sh3.pm_clock = 25600000;
 
 	/* TMU */
-	for (i = 0; i < 3; i++)
-	{
+	for (i = 0; i < 3; i++) {
 		sh3.tcor[i] = 0xffffffff;
 		sh3.tcnt[i] = 0xffffffff;
 	}
 
 	/* SCI, CMT, AD, DA, ports, IRDA, UDI: the reset values of current MAME */
-	sh3.regp4[0xfffffe82 - 0xfffffe80] = 0xff;		/* SCBRR */
-	sh3.regp4[0xfffffe86 - 0xfffffe80] = 0xff;		/* SCTDR */
+	sh3.regp4[0xfffffe82 - 0xfffffe80] = 0xff; /* SCBRR */
+	sh3.regp4[0xfffffe86 - 0xfffffe80] = 0xff; /* SCTDR */
 	sh3.regp4[REG_SCSSR - 0xfffffe80] = 0x84;
-	set_reg16(0x04000076, 0xffff);					/* CMCOR */
-	sh3.rega1[0x92] = 0x07;							/* ADCR */
-	sh3.rega1[0xa4] = 0x1f;							/* DADCR */
-	set_reg16(0x04000104, 0xaaaa);					/* PCCR */
-	set_reg16(0x04000106, 0xaa8a);					/* PDCR */
-	set_reg16(0x04000108, 0xaaaa);					/* PECR */
-	set_reg16(0x0400010a, 0xaaaa);					/* PFCR */
-	set_reg16(0x0400010c, 0xaaaa);					/* PGCR */
-	set_reg16(0x0400010e, 0xaaaa);					/* PHCR */
-	set_reg16(0x04000116, 0xa888);					/* SCPCR */
-	sh3.rega1[0x142] = 0xff;						/* SCBRR1 */
-	set_reg16(0x04000148, 0x0060);					/* SCSSR1 */
-	set_reg16(0x04000200, 0xffff);					/* SDIR */
+	set_reg16(0x04000076, 0xffff); /* CMCOR */
+	sh3.rega1[0x92] = 0x07;        /* ADCR */
+	sh3.rega1[0xa4] = 0x1f;        /* DADCR */
+	set_reg16(0x04000104, 0xaaaa); /* PCCR */
+	set_reg16(0x04000106, 0xaa8a); /* PDCR */
+	set_reg16(0x04000108, 0xaaaa); /* PECR */
+	set_reg16(0x0400010a, 0xaaaa); /* PFCR */
+	set_reg16(0x0400010c, 0xaaaa); /* PGCR */
+	set_reg16(0x0400010e, 0xaaaa); /* PHCR */
+	set_reg16(0x04000116, 0xa888); /* SCPCR */
+	sh3.rega1[0x142] = 0xff;       /* SCBRR1 */
+	set_reg16(0x04000148, 0x0060); /* SCSSR1 */
+	set_reg16(0x04000200, 0xffff); /* SDIR */
 
 	default_exception_priorities();
 
@@ -3138,13 +2967,13 @@ void sh3_exit(void)
 	jit_exit();
 }
 
-void sh3_get_context(void *dst)
+void sh3_get_context(void* dst)
 {
 	if (dst)
 		memcpy(dst, &sh3, sizeof(sh3));
 }
 
-void sh3_set_context(void *src)
+void sh3_set_context(void* src)
 {
 	if (src)
 		memcpy(&sh3, src, sizeof(sh3));
@@ -3153,7 +2982,7 @@ void sh3_set_context(void *src)
 	cache_mru_rebuild();
 }
 
-offs_t sh3_dasm(char *buffer, offs_t pc)
+offs_t sh3_dasm(char* buffer, offs_t pc)
 {
 #ifdef MAME_DEBUG
 	return DasmSH3(buffer, pc);
@@ -3163,11 +2992,11 @@ offs_t sh3_dasm(char *buffer, offs_t pc)
 #endif
 }
 
-static const struct sh3_config *sh3_saved_config = NULL;
+static const struct sh3_config* sh3_saved_config = NULL;
 
-static void sh3be_init(int index, int clock, const void *config, int (*irqcallback)(int))
+static void sh3be_init(int index, int clock, const void* config, int (*irqcallback)(int))
 {
-	sh3_saved_config = (const struct sh3_config *)config;
+	sh3_saved_config = (const struct sh3_config*)config;
 	sh3_init();
 	sh3.cpunum = index;
 	sh3.irq_callback = irqcallback;
@@ -3175,7 +3004,7 @@ static void sh3be_init(int index, int clock, const void *config, int (*irqcallba
 
 static void sh3be_reset(void)
 {
-	sh3_reset((void *)sh3_saved_config);
+	sh3_reset((void*)sh3_saved_config);
 	if (!options.slowdown)
 		sh3.cache_timing = 0;
 	sh3_set_jit(options.jit);
@@ -3185,133 +3014,129 @@ void cv1k_sh3_install(void)
 {
 }
 
-static void sh3_set_info(UINT32 state, union cpuinfo *info)
+static void sh3_set_info(UINT32 state, union cpuinfo* info)
 {
 	if (state >= CPUINFO_INT_INPUT_STATE && state < CPUINFO_INT_INPUT_STATE + 4)
 		sh3_set_irq_line(state - CPUINFO_INT_INPUT_STATE, info->i);
 	else if (state >= CPUINFO_INT_REGISTER + SH3_R0 && state <= CPUINFO_INT_REGISTER + SH3_R15)
 		sh3.r[state - CPUINFO_INT_REGISTER - SH3_R0] = info->i;
-	else switch (state)
-	{
-		case CPUINFO_INT_PC:
-		case CPUINFO_INT_REGISTER + SH3_PC:
+	else switch (state) {
+		case CPUINFO_INT_PC :
+		case CPUINFO_INT_REGISTER + SH3_PC :
 			sh3.pc = info->i; fetch_region = NULL; break;
-		case CPUINFO_INT_SP:
+		case CPUINFO_INT_SP :
 			sh3.r[15] = info->i; break;
-		case CPUINFO_INT_REGISTER + SH3_SR:
+		case CPUINFO_INT_REGISTER + SH3_SR :
 			sh3.sr = info->i; exception_recompute(); break;
-		case CPUINFO_INT_REGISTER + SH3_PR:
+		case CPUINFO_INT_REGISTER + SH3_PR :
 			sh3.pr = info->i; break;
-		case CPUINFO_INT_REGISTER + SH3_GBR:
+		case CPUINFO_INT_REGISTER + SH3_GBR :
 			sh3.gbr = info->i; break;
-		case CPUINFO_INT_REGISTER + SH3_VBR:
+		case CPUINFO_INT_REGISTER + SH3_VBR :
 			sh3.vbr = info->i; break;
-		case CPUINFO_INT_REGISTER + SH3_MACH:
+		case CPUINFO_INT_REGISTER + SH3_MACH :
 			sh3.mach = info->i; break;
-		case CPUINFO_INT_REGISTER + SH3_MACL:
+		case CPUINFO_INT_REGISTER + SH3_MACL :
 			sh3.macl = info->i; break;
-		case CPUINFO_INT_REGISTER + SH3_SSR:
+		case CPUINFO_INT_REGISTER + SH3_SSR :
 			sh3.ssr = info->i; break;
-		case CPUINFO_INT_REGISTER + SH3_SPC:
+		case CPUINFO_INT_REGISTER + SH3_SPC :
 			sh3.spc = info->i; break;
-		case CPUINFO_INT_REGISTER + SH3_EA:
+		case CPUINFO_INT_REGISTER + SH3_EA :
 			sh3.ea = info->i; break;
-	}
+		}
 }
 
-void sh3be_get_info(UINT32 state, union cpuinfo *info)
+void sh3be_get_info(UINT32 state, union cpuinfo* info)
 {
-	if (state >= CPUINFO_STR_REGISTER + SH3_R0 && state <= CPUINFO_STR_REGISTER + SH3_R15)
-	{
+	if (state >= CPUINFO_STR_REGISTER + SH3_R0 && state <= CPUINFO_STR_REGISTER + SH3_R15) {
 		int reg = state - CPUINFO_STR_REGISTER - SH3_R0;
 		sprintf(info->s = cpuintrf_temp_str(), "R%-2d :%08X", reg, sh3.r[reg]);
 		return;
 	}
-	if (state >= CPUINFO_INT_INPUT_STATE && state < CPUINFO_INT_INPUT_STATE + 4)
-	{
+	if (state >= CPUINFO_INT_INPUT_STATE && state < CPUINFO_INT_INPUT_STATE + 4) {
 		info->i = sh3.irq_line_state[state - CPUINFO_INT_INPUT_STATE];
 		return;
 	}
-	if (state >= CPUINFO_INT_REGISTER + SH3_R0 && state <= CPUINFO_INT_REGISTER + SH3_R15)
-	{
+	if (state >= CPUINFO_INT_REGISTER + SH3_R0 && state <= CPUINFO_INT_REGISTER + SH3_R15) {
 		info->i = sh3.r[state - CPUINFO_INT_REGISTER - SH3_R0];
 		return;
 	}
 
-	switch (state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(sh3);					break;
-		case CPUINFO_INT_INPUT_LINES:					info->i = 4;							break;
-		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
-		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_BE;					break;
-		case CPUINFO_INT_CLOCK_DIVIDER:					info->i = 1;							break;
-		case CPUINFO_INT_MIN_INSTRUCTION_BYTES:			info->i = 2;							break;
-		case CPUINFO_INT_MAX_INSTRUCTION_BYTES:			info->i = 2;							break;
-		case CPUINFO_INT_MIN_CYCLES:					info->i = 1;							break;
-		case CPUINFO_INT_MAX_CYCLES:					info->i = 4;							break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case CPUINFO_INT_CONTEXT_SIZE :                                  info->i = sizeof(sh3); break;
+	case CPUINFO_INT_INPUT_LINES :                                   info->i = 4; break;
+	case CPUINFO_INT_DEFAULT_IRQ_VECTOR :                    info->i = 0; break;
+	case CPUINFO_INT_ENDIANNESS :                                    info->i = CPU_IS_BE; break;
+	case CPUINFO_INT_CLOCK_DIVIDER :                                 info->i = 1; break;
+	case CPUINFO_INT_MIN_INSTRUCTION_BYTES :                 info->i = 2; break;
+	case CPUINFO_INT_MAX_INSTRUCTION_BYTES :                 info->i = 2; break;
+	case CPUINFO_INT_MIN_CYCLES :                                    info->i = 1; break;
+	case CPUINFO_INT_MAX_CYCLES :                                    info->i = 4; break;
 
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM:	info->i = 32;					break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM: info->i = 32;					break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM: info->i = 0;					break;
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_DATA:	info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_DATA: 	info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_DATA: 	info->i = 0;					break;
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO:		info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO: 		info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO: 		info->i = 0;					break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 32; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 32; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM : info->i = 0; break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO :              info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO :              info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO :              info->i = 0; break;
 
-		case CPUINFO_INT_PREVIOUSPC:					info->i = sh3.ppc;						break;
-		case CPUINFO_INT_PC:
-		case CPUINFO_INT_REGISTER + SH3_PC:				info->i = sh3.pc;						break;
-		case CPUINFO_INT_SP:							info->i = sh3.r[15];					break;
-		case CPUINFO_INT_REGISTER + SH3_PR:				info->i = sh3.pr;						break;
-		case CPUINFO_INT_REGISTER + SH3_SR:				info->i = sh3.sr;						break;
-		case CPUINFO_INT_REGISTER + SH3_GBR:			info->i = sh3.gbr;						break;
-		case CPUINFO_INT_REGISTER + SH3_VBR:			info->i = sh3.vbr;						break;
-		case CPUINFO_INT_REGISTER + SH3_MACH:			info->i = sh3.mach;						break;
-		case CPUINFO_INT_REGISTER + SH3_MACL:			info->i = sh3.macl;						break;
-		case CPUINFO_INT_REGISTER + SH3_SSR:			info->i = sh3.ssr;						break;
-		case CPUINFO_INT_REGISTER + SH3_SPC:			info->i = sh3.spc;						break;
-		case CPUINFO_INT_REGISTER + SH3_EA:				info->i = sh3.ea;						break;
+	case CPUINFO_INT_PREVIOUSPC :                                    info->i = sh3.ppc; break;
+	case CPUINFO_INT_PC :
+	case CPUINFO_INT_REGISTER + SH3_PC :                             info->i = sh3.pc; break;
+	case CPUINFO_INT_SP :                                                    info->i = sh3.r[15]; break;
+	case CPUINFO_INT_REGISTER + SH3_PR :                             info->i = sh3.pr; break;
+	case CPUINFO_INT_REGISTER + SH3_SR :                             info->i = sh3.sr; break;
+	case CPUINFO_INT_REGISTER + SH3_GBR :                    info->i = sh3.gbr; break;
+	case CPUINFO_INT_REGISTER + SH3_VBR :                    info->i = sh3.vbr; break;
+	case CPUINFO_INT_REGISTER + SH3_MACH :                   info->i = sh3.mach; break;
+	case CPUINFO_INT_REGISTER + SH3_MACL :                   info->i = sh3.macl; break;
+	case CPUINFO_INT_REGISTER + SH3_SSR :                    info->i = sh3.ssr; break;
+	case CPUINFO_INT_REGISTER + SH3_SPC :                    info->i = sh3.spc; break;
+	case CPUINFO_INT_REGISTER + SH3_EA :                             info->i = sh3.ea; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case CPUINFO_PTR_INIT:							info->init = sh3be_init;				break;
-		case CPUINFO_PTR_RESET:							info->reset = sh3be_reset;				break;
-		case CPUINFO_PTR_EXIT:							info->exit = sh3_exit;					break;
-		case CPUINFO_PTR_EXECUTE:						info->execute = sh3_execute;			break;
-		case CPUINFO_PTR_BURN:							info->burn = NULL;						break;
-		case CPUINFO_PTR_DISASSEMBLE:					info->disassemble = sh3_dasm;			break;
-		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = sh3_get_context;		break;
-		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = sh3_set_context;		break;
-		case CPUINFO_PTR_SET_INFO:						info->setinfo = sh3_set_info;			break;
-		case CPUINFO_PTR_INSTRUCTION_COUNTER:			info->icount = &sh3_ICount;				break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case CPUINFO_PTR_INIT :                                                  info->init = sh3be_init; break;
+	case CPUINFO_PTR_RESET :                                                 info->reset = sh3be_reset; break;
+	case CPUINFO_PTR_EXIT :                                                  info->exit = sh3_exit; break;
+	case CPUINFO_PTR_EXECUTE :                                               info->execute = sh3_execute; break;
+	case CPUINFO_PTR_BURN :                                                  info->burn = NULL; break;
+	case CPUINFO_PTR_DISASSEMBLE :                                   info->disassemble = sh3_dasm; break;
+	case CPUINFO_PTR_GET_CONTEXT :                                   info->getcontext = sh3_get_context; break;
+	case CPUINFO_PTR_SET_CONTEXT :                                   info->setcontext = sh3_set_context; break;
+	case CPUINFO_PTR_SET_INFO :                                              info->setinfo = sh3_set_info; break;
+	case CPUINFO_PTR_INSTRUCTION_COUNTER :                   info->icount = &sh3_ICount; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "SH-3 (big endian)"); break;
-		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Hitachi SH-3"); break;
-		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;
-		case CPUINFO_STR_CORE_FILE:						strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
-		case CPUINFO_STR_CORE_CREDITS:					strcpy(info->s = cpuintrf_temp_str(), "Current MAME (R. Belmont, David Haywood, Jesus Ramos and others)"); break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case CPUINFO_STR_NAME :                                                  strcpy(info->s = cpuintrf_temp_str(), "SH-3 (big endian)"); break;
+	case CPUINFO_STR_CORE_FAMILY :                                   strcpy(info->s = cpuintrf_temp_str(), "Hitachi SH-3"); break;
+	case CPUINFO_STR_CORE_VERSION :                                  strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;
+	case CPUINFO_STR_CORE_FILE :                                             strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
+	case CPUINFO_STR_CORE_CREDITS :                                  strcpy(info->s = cpuintrf_temp_str(), "Current MAME (R. Belmont, David Haywood, Jesus Ramos and others)"); break;
 
-		case CPUINFO_STR_FLAGS:
-			sprintf(info->s = cpuintrf_temp_str(), "%c%c%d%c%c",
-					sh3.sr & SR_M ? 'M':'.',
-					sh3.sr & SR_Q ? 'Q':'.',
-					(sh3.sr & SR_I) >> 4,
-					sh3.sr & SR_S ? 'S':'.',
-					sh3.sr & SR_T ? 'T':'.');
-			break;
+	case CPUINFO_STR_FLAGS :
+		sprintf(info->s = cpuintrf_temp_str(), "%c%c%d%c%c",
+			sh3.sr & SR_M ? 'M' : '.',
+			sh3.sr & SR_Q ? 'Q' : '.',
+			(sh3.sr & SR_I) >> 4,
+			sh3.sr & SR_S ? 'S' : '.',
+			sh3.sr & SR_T ? 'T' : '.');
+		break;
 
-		case CPUINFO_STR_REGISTER + SH3_PC:				sprintf(info->s = cpuintrf_temp_str(), "PC  :%08X", sh3.pc); break;
-		case CPUINFO_STR_REGISTER + SH3_SR:				sprintf(info->s = cpuintrf_temp_str(), "SR  :%08X", sh3.sr); break;
-		case CPUINFO_STR_REGISTER + SH3_PR:				sprintf(info->s = cpuintrf_temp_str(), "PR  :%08X", sh3.pr); break;
-		case CPUINFO_STR_REGISTER + SH3_GBR:			sprintf(info->s = cpuintrf_temp_str(), "GBR :%08X", sh3.gbr); break;
-		case CPUINFO_STR_REGISTER + SH3_VBR:			sprintf(info->s = cpuintrf_temp_str(), "VBR :%08X", sh3.vbr); break;
-		case CPUINFO_STR_REGISTER + SH3_MACH:			sprintf(info->s = cpuintrf_temp_str(), "MACH:%08X", sh3.mach); break;
-		case CPUINFO_STR_REGISTER + SH3_MACL:			sprintf(info->s = cpuintrf_temp_str(), "MACL:%08X", sh3.macl); break;
-		case CPUINFO_STR_REGISTER + SH3_SSR:			sprintf(info->s = cpuintrf_temp_str(), "SSR :%08X", sh3.ssr); break;
-		case CPUINFO_STR_REGISTER + SH3_SPC:			sprintf(info->s = cpuintrf_temp_str(), "SPC :%08X", sh3.spc); break;
-		case CPUINFO_STR_REGISTER + SH3_EA:				sprintf(info->s = cpuintrf_temp_str(), "EA  :%08X", sh3.ea); break;
+	case CPUINFO_STR_REGISTER + SH3_PC :                             sprintf(info->s = cpuintrf_temp_str(), "PC  :%08X", sh3.pc); break;
+	case CPUINFO_STR_REGISTER + SH3_SR :                             sprintf(info->s = cpuintrf_temp_str(), "SR  :%08X", sh3.sr); break;
+	case CPUINFO_STR_REGISTER + SH3_PR :                             sprintf(info->s = cpuintrf_temp_str(), "PR  :%08X", sh3.pr); break;
+	case CPUINFO_STR_REGISTER + SH3_GBR :                    sprintf(info->s = cpuintrf_temp_str(), "GBR :%08X", sh3.gbr); break;
+	case CPUINFO_STR_REGISTER + SH3_VBR :                    sprintf(info->s = cpuintrf_temp_str(), "VBR :%08X", sh3.vbr); break;
+	case CPUINFO_STR_REGISTER + SH3_MACH :                   sprintf(info->s = cpuintrf_temp_str(), "MACH:%08X", sh3.mach); break;
+	case CPUINFO_STR_REGISTER + SH3_MACL :                   sprintf(info->s = cpuintrf_temp_str(), "MACL:%08X", sh3.macl); break;
+	case CPUINFO_STR_REGISTER + SH3_SSR :                    sprintf(info->s = cpuintrf_temp_str(), "SSR :%08X", sh3.ssr); break;
+	case CPUINFO_STR_REGISTER + SH3_SPC :                    sprintf(info->s = cpuintrf_temp_str(), "SPC :%08X", sh3.spc); break;
+	case CPUINFO_STR_REGISTER + SH3_EA :                             sprintf(info->s = cpuintrf_temp_str(), "EA  :%08X", sh3.ea); break;
 	}
 }
+

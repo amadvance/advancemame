@@ -9,42 +9,34 @@
 #include "profiler.h"
 #include <math.h>
 
-
 #define VERBOSE 0
 
 #if VERBOSE
-#define LOG(x)			do { logerror x; } while (0)
+#define LOG(x) do { logerror x; } while (0)
 #else
 #define LOG(x)
 #endif
 
+#define MAX_TIMERS 256
 
-
-#define MAX_TIMERS		256
-
-
-
-struct _mame_timer
-{
-	mame_timer *	next;
-	mame_timer *	prev;
-	void 			(*callback)(int);
-	void			(*callback_ptr)(void *);
-	int 			callback_param;
-	void *			callback_ptr_param;
-	int 			tag;
-	const char *	file;
-	int 			line;
-	const char *	func;
-	UINT8 			enabled;
-	UINT8 			temporary;
-	UINT8			ptr;
-	mame_time 		period;
-	mame_time 		start;
-	mame_time 		expire;
+struct _mame_timer {
+	mame_timer* next;
+	mame_timer* prev;
+	void (*callback)(int);
+	void (*callback_ptr)(void*);
+	int callback_param;
+	void* callback_ptr_param;
+	int tag;
+	const char* file;
+	int line;
+	const char* func;
+	UINT8 enabled;
+	UINT8 temporary;
+	UINT8 ptr;
+	mame_time period;
+	mame_time start;
+	mame_time expire;
 };
-
-
 
 /* conversion constants */
 subseconds_t subseconds_per_cycle[MAX_CPU];
@@ -54,13 +46,13 @@ double sec_to_cycles[MAX_CPU];
 
 /* list of active timers */
 static mame_timer timers[MAX_TIMERS];
-static mame_timer *timer_head;
-static mame_timer *timer_free_head;
-static mame_timer *timer_free_tail;
+static mame_timer* timer_head;
+static mame_timer* timer_free_head;
+static mame_timer* timer_free_tail;
 
 /* other internal states */
 static mame_time global_basetime;
-static mame_timer *callback_timer;
+static mame_timer* callback_timer;
 static int callback_timer_modified;
 static mame_time callback_timer_expire_time;
 
@@ -68,13 +60,9 @@ static mame_time callback_timer_expire_time;
 mame_time time_zero;
 mame_time time_never;
 
-
-
 static void timer_postload(void);
 static void timer_logtimers(void);
-static void mame_timer_remove(mame_timer *which);
-
-
+static void mame_timer_remove(mame_timer* which);
 
 /**
  * Return the current time
@@ -96,17 +84,15 @@ INLINE mame_time get_current_time(void)
 	return global_basetime;
 }
 
-
 /**
  * Allocate a new timer
  */
-INLINE mame_timer *timer_new(void)
+INLINE mame_timer* timer_new(void)
 {
-	mame_timer *timer;
+	mame_timer* timer;
 
 	/* remove an empty entry */
-	if (!timer_free_head)
-	{
+	if (!timer_free_head) {
 		timer_logtimers();
 		fatalerror("Out of timers!");
 		return NULL;
@@ -119,37 +105,33 @@ INLINE mame_timer *timer_new(void)
 	return timer;
 }
 
-
 /**
  * Insert a new timer into the list at the appropriate location
  */
-INLINE void timer_list_insert(mame_timer *timer)
+INLINE void timer_list_insert(mame_timer* timer)
 {
 	mame_time expire = timer->enabled ? timer->expire : time_never;
-	mame_timer *t, *lt = NULL;
+	mame_timer* t, * lt = NULL;
 
 	/* sanity checks for the debug build */
-	#ifdef MAME_DEBUG
+#ifdef MAME_DEBUG
 	{
 		int tnum = 0;
 
 		/* loop over the timer list */
-		for (t = timer_head; t; t = t->next, tnum++)
-		{
+		for (t = timer_head; t; t = t->next, tnum++) {
 			if (t == timer)
 				fatalerror("This timer is already inserted in the list!");
-			if (tnum == MAX_TIMERS-1)
+			if (tnum == MAX_TIMERS - 1)
 				fatalerror("Timer list is full!");
 		}
 	}
-	#endif
+#endif
 
 	/* loop over the timer list */
-	for (t = timer_head; t; lt = t, t = t->next)
-	{
+	for (t = timer_head; t; lt = t, t = t->next) {
 		/* if the current list entry expires after us, we should be inserted before it */
-		if (compare_mame_times(t->expire, expire) > 0)
-		{
+		if (compare_mame_times(t->expire, expire) > 0) {
 			/* link the new guy in before the current list entry */
 			timer->prev = t->prev;
 			timer->next = t;
@@ -172,23 +154,22 @@ INLINE void timer_list_insert(mame_timer *timer)
 	timer->next = NULL;
 }
 
-
 /**
  * Remove a timer from the linked list
  */
-INLINE void timer_list_remove(mame_timer *timer)
+INLINE void timer_list_remove(mame_timer* timer)
 {
 	/* sanity checks for the debug build */
-	#ifdef MAME_DEBUG
+#ifdef MAME_DEBUG
 	{
-		mame_timer *t;
+		mame_timer* t;
 
 		/* loop over the timer list */
 		for (t = timer_head; t && t != timer; t = t->next) ;
 		if (t == NULL)
 			fatalerror("timer (%s from %s:%d) not found in list", timer->func, timer->file, timer->line);
 	}
-	#endif
+#endif
 
 	/* remove it from the list */
 	if (timer->prev)
@@ -198,8 +179,6 @@ INLINE void timer_list_remove(mame_timer *timer)
 	if (timer->next)
 		timer->next->prev = timer->prev;
 }
-
-
 
 /**
  * Initialize the timer system
@@ -231,15 +210,13 @@ void timer_init(void)
 	/* initialize the lists */
 	timer_head = NULL;
 	timer_free_head = &timers[0];
-	for (i = 0; i < MAX_TIMERS-1; i++)
-	{
+	for (i = 0; i < MAX_TIMERS - 1; i++) {
 		timers[i].tag = -1;
-		timers[i].next = &timers[i+1];
+		timers[i].next = &timers[i + 1];
 	}
-	timers[MAX_TIMERS-1].next = NULL;
-	timer_free_tail = &timers[MAX_TIMERS-1];
+	timers[MAX_TIMERS - 1].next = NULL;
+	timer_free_tail = &timers[MAX_TIMERS - 1];
 }
-
 
 /**
  * Remove all timers on the current resource tag
@@ -247,11 +224,10 @@ void timer_init(void)
 void timer_free(void)
 {
 	int tag = get_resource_tag();
-	mame_timer *timer, *next;
+	mame_timer* timer, * next;
 
 	/* scan the list */
-	for (timer = timer_head; timer != NULL; timer = next)
-	{
+	for (timer = timer_head; timer != NULL; timer = next) {
 		/* prefetch the next timer in case we remove this one */
 		next = timer->next;
 
@@ -261,8 +237,6 @@ void timer_free(void)
 	}
 }
 
-
-
 /**
  * Return the time when the next timer will fire
  */
@@ -271,14 +245,13 @@ mame_time mame_timer_next_fire_time(void)
 	return timer_head->expire;
 }
 
-
 /**
  * timer_adjust_global_time - adjust the global
  * time; this is also where we fire the timers
  */
 void mame_timer_set_global_time(mame_time newbase)
 {
-	mame_timer *timer;
+	mame_timer* timer;
 
 	/* set the new global offset */
 	global_basetime = newbase;
@@ -286,8 +259,7 @@ void mame_timer_set_global_time(mame_time newbase)
 	LOG(("mame_timer_set_global_time: new=%.9f head->expire=%.9f\n", mame_time_to_double(newbase), mame_time_to_double(timer_head->expire)));
 
 	/* now process any timers that are overdue */
-	while (compare_mame_times(timer_head->expire, global_basetime) <= 0)
-	{
+	while (compare_mame_times(timer_head->expire, global_basetime) <= 0) {
 		int was_enabled = timer_head->enabled;
 
 		/* if this is a one-shot timer, disable it now */
@@ -301,17 +273,13 @@ void mame_timer_set_global_time(mame_time newbase)
 		callback_timer_expire_time = timer->expire;
 
 		/* call the callback */
-		if (was_enabled)
-		{
-			if (!timer->ptr && timer->callback)
-			{
+		if (was_enabled) {
+			if (!timer->ptr && timer->callback) {
 				LOG(("Timer %s:%d[%s] fired (expire=%.9f)\n", timer->file, timer->line, timer->func, mame_time_to_double(timer->expire)));
 				profiler_mark(PROFILER_TIMER_CALLBACK);
 				(*timer->callback)(timer->callback_param);
 				profiler_mark(PROFILER_END);
-			}
-			else if (timer->ptr && timer->callback_ptr)
-			{
+			} else if (timer->ptr && timer->callback_ptr) {
 				LOG(("Timer %s:%d[%s] fired (expire=%.9f)\n", timer->file, timer->line, timer->func, mame_time_to_double(timer->expire)));
 				profiler_mark(PROFILER_TIMER_CALLBACK);
 				(*timer->callback_ptr)(timer->callback_ptr_param);
@@ -323,15 +291,13 @@ void mame_timer_set_global_time(mame_time newbase)
 		callback_timer = NULL;
 
 		/* reset or remove the timer, but only if it wasn't modified during the callback */
-		if (!callback_timer_modified)
-		{
+		if (!callback_timer_modified) {
 			/* if the timer is temporary, remove it now */
 			if (timer->temporary)
 				mame_timer_remove(timer);
 
 			/* otherwise, reschedule it */
-			else
-			{
+			else {
 				timer->start = timer->expire;
 				timer->expire = add_mame_times(timer->expire, timer->period);
 
@@ -342,16 +308,14 @@ void mame_timer_set_global_time(mame_time newbase)
 	}
 }
 
-
-
 /**
  * Register ourself with the save state system
  */
-static void timer_register_save(mame_timer *timer)
+static void timer_register_save(mame_timer* timer)
 {
 	char buf[256];
 	int count = 0;
-	mame_timer *t;
+	mame_timer* t;
 
 	/* find other timers that match our func name */
 	for (t = timer_head; t; t = t->next)
@@ -374,18 +338,16 @@ static void timer_register_save(mame_timer *timer)
 	state_save_pop_tag();
 }
 
-
 /**
  * After loading a save state
  */
 static void timer_postload(void)
 {
-	mame_timer *privlist = NULL;
-	mame_timer *t;
+	mame_timer* privlist = NULL;
+	mame_timer* t;
 
 	/* remove all timers and make a private list */
-	while (timer_head)
-	{
+	while (timer_head) {
 		t = timer_head;
 
 		/* temporary timers go away entirely */
@@ -393,8 +355,7 @@ static void timer_postload(void)
 			mame_timer_remove(t);
 
 		/* permanent ones get added to our private list */
-		else
-		{
+		else {
 			timer_list_remove(t);
 			t->next = privlist;
 			privlist = t;
@@ -402,45 +363,40 @@ static void timer_postload(void)
 	}
 
 	/* now add them all back in; this effectively re-sorts them by time */
-	while (privlist)
-	{
+	while (privlist) {
 		t = privlist;
 		privlist = t->next;
 		timer_list_insert(t);
 	}
 }
 
-
 /**
  * Count the number of anonymous (non-saveable) timers
  */
 int timer_count_anonymous(void)
 {
-	mame_timer *t;
+	mame_timer* t;
 	int count = 0;
 
 	logerror("timer_count_anonymous:\n");
 	for (t = timer_head; t; t = t->next)
-		if (t->temporary && t != callback_timer)
-		{
+		if (t->temporary && t != callback_timer) {
 			count++;
-			logerror("  Temp. timer %p, file %s:%d[%s]\n", (void *) t, t->file, t->line, t->func);
+			logerror("  Temp. timer %p, file %s:%d[%s]\n", (void*)t, t->file, t->line, t->func);
 		}
 	logerror("%d temporary timers found\n", count);
 
 	return count;
 }
 
-
-
 /**
  * timer_alloc - allocate a permament timer that
  * isn't primed yet
  */
-INLINE mame_timer *_mame_timer_alloc_common(void (*callback)(int), void (*callback_ptr)(void *), void *param, const char *file, int line, const char *func, int temp)
+INLINE mame_timer* _mame_timer_alloc_common(void (*callback)(int), void (*callback_ptr)(void*), void* param, const char* file, int line, const char* func, int temp)
 {
 	mame_time time = get_current_time();
-	mame_timer *timer = timer_new();
+	mame_timer* timer = timer_new();
 
 	/* fail if we can't allocate a new entry */
 	if (!timer)
@@ -473,25 +429,23 @@ INLINE mame_timer *_mame_timer_alloc_common(void (*callback)(int), void (*callba
 	return timer;
 }
 
-mame_timer *_mame_timer_alloc(void (*callback)(int), const char *file, int line, const char *func)
+mame_timer* _mame_timer_alloc(void (*callback)(int), const char* file, int line, const char* func)
 {
 	return _mame_timer_alloc_common(callback, NULL, NULL, file, line, func, FALSE);
 }
 
-mame_timer *_mame_timer_alloc_ptr(void (*callback_ptr)(void *), void *param, const char *file, int line, const char *func)
+mame_timer* _mame_timer_alloc_ptr(void (*callback_ptr)(void*), void* param, const char* file, int line, const char* func)
 {
 	return _mame_timer_alloc_common(NULL, callback_ptr, param, file, line, func, FALSE);
 }
 
-
 /**
  * Remove a timer from the system
  */
-static void mame_timer_remove(mame_timer *which)
+static void mame_timer_remove(mame_timer* which)
 {
 	/* error if this is an inactive timer */
-	if (which->tag == -1)
-	{
+	if (which->tag == -1) {
 		printf("timer_remove: removing an inactive timer! (%s from %s:%d)\n", which->func, which->file, which->line);
 		logerror("timer_remove: removed an inactive timer!\n");
 		return;
@@ -516,20 +470,17 @@ static void mame_timer_remove(mame_timer *which)
 	timer_free_tail = which;
 }
 
-
-
 /**
  * timer_adjust - adjust the time when this
  * timer will fire, and whether or not it will
  * fire periodically
  */
-INLINE void mame_timer_adjust_common(mame_timer *which, mame_time duration, INT32 param, mame_time period)
+INLINE void mame_timer_adjust_common(mame_timer* which, mame_time duration, INT32 param, mame_time period)
 {
 	mame_time time = get_current_time();
 
 	/* error if this is an inactive timer */
-	if (which->tag == -1)
-	{
+	if (which->tag == -1) {
 		printf("mame_timer_adjust: adjusting an inactive timer!\n");
 		logerror("mame_timer_adjust: adjusting an inactive timer!\n");
 		return;
@@ -562,30 +513,28 @@ INLINE void mame_timer_adjust_common(mame_timer *which, mame_time duration, INT3
 		activecpu_abort_timeslice();
 }
 
-void mame_timer_adjust(mame_timer *which, mame_time duration, INT32 param, mame_time period)
+void mame_timer_adjust(mame_timer* which, mame_time duration, INT32 param, mame_time period)
 {
 	if (which->ptr)
 		fatalerror("mame_timer_adjust called on a ptr timer!");
 	mame_timer_adjust_common(which, duration, param, period);
 }
 
-void mame_timer_adjust_ptr(mame_timer *which, mame_time duration, mame_time period)
+void mame_timer_adjust_ptr(mame_timer* which, mame_time duration, mame_time period)
 {
 	if (!which->ptr)
 		fatalerror("mame_timer_adjust_ptr called on a non-ptr timer!");
 	mame_timer_adjust_common(which, duration, 0, period);
 }
 
-
-
 /**
  * timer_pulse - allocate a pulse timer, which
  * repeatedly calls the callback using the given
  * period
  */
-void _mame_timer_pulse(mame_time period, INT32 param, void (*callback)(int), const char *file, int line, const char *func)
+void _mame_timer_pulse(mame_time period, INT32 param, void (*callback)(int), const char* file, int line, const char* func)
 {
-	mame_timer *timer = _mame_timer_alloc_common(callback, NULL, NULL, file, line, func, FALSE);
+	mame_timer* timer = _mame_timer_alloc_common(callback, NULL, NULL, file, line, func, FALSE);
 
 	/* fail if we can't allocate */
 	if (!timer)
@@ -595,9 +544,9 @@ void _mame_timer_pulse(mame_time period, INT32 param, void (*callback)(int), con
 	mame_timer_adjust(timer, period, param, period);
 }
 
-void _mame_timer_pulse_ptr(mame_time period, void *param, void (*callback)(void *), const char *file, int line, const char *func)
+void _mame_timer_pulse_ptr(mame_time period, void* param, void (*callback)(void*), const char* file, int line, const char* func)
 {
-	mame_timer *timer = _mame_timer_alloc_common(NULL, callback, param, file, line, func, FALSE);
+	mame_timer* timer = _mame_timer_alloc_common(NULL, callback, param, file, line, func, FALSE);
 
 	/* fail if we can't allocate */
 	if (!timer)
@@ -607,14 +556,13 @@ void _mame_timer_pulse_ptr(mame_time period, void *param, void (*callback)(void 
 	mame_timer_adjust_ptr(timer, period, period);
 }
 
-
 /**
  * timer_set - allocate a one-shot timer, which
  * calls the callback after the given duration
  */
-void _mame_timer_set(mame_time duration, INT32 param, void (*callback)(int), const char *file, int line, const char *func)
+void _mame_timer_set(mame_time duration, INT32 param, void (*callback)(int), const char* file, int line, const char* func)
 {
-	mame_timer *timer = _mame_timer_alloc_common(callback, NULL, NULL, file, line, func, TRUE);
+	mame_timer* timer = _mame_timer_alloc_common(callback, NULL, NULL, file, line, func, TRUE);
 
 	/* fail if we can't allocate */
 	if (!timer)
@@ -624,9 +572,9 @@ void _mame_timer_set(mame_time duration, INT32 param, void (*callback)(int), con
 	mame_timer_adjust(timer, duration, param, time_zero);
 }
 
-void _mame_timer_set_ptr(mame_time duration, void *param, void (*callback)(void *), const char *file, int line, const char *func)
+void _mame_timer_set_ptr(mame_time duration, void* param, void (*callback)(void*), const char* file, int line, const char* func)
 {
-	mame_timer *timer = _mame_timer_alloc_common(NULL, callback, param, file, line, func, TRUE);
+	mame_timer* timer = _mame_timer_alloc_common(NULL, callback, param, file, line, func, TRUE);
 
 	/* fail if we can't allocate */
 	if (!timer)
@@ -636,16 +584,13 @@ void _mame_timer_set_ptr(mame_time duration, void *param, void (*callback)(void 
 	mame_timer_adjust_ptr(timer, duration, time_zero);
 }
 
-
-
 /**
  * timer_reset - reset the timing on a timer
  */
-void mame_timer_reset(mame_timer *which, mame_time duration)
+void mame_timer_reset(mame_timer* which, mame_time duration)
 {
 	/* error if this is an inactive timer */
-	if (which->tag == -1)
-	{
+	if (which->tag == -1) {
 		printf("mame_timer_reset: resetting an inactive timer!\n");
 		logerror("mame_timer_reset: resetting an inactive timer!\n");
 		return;
@@ -658,11 +603,10 @@ void mame_timer_reset(mame_timer *which, mame_time duration)
 		mame_timer_adjust_ptr(which, duration, which->period);
 }
 
-
 /**
  * timer_enable - enable/disable a timer
  */
-int mame_timer_enable(mame_timer *which, int enable)
+int mame_timer_enable(mame_timer* which, int enable)
 {
 	int old;
 
@@ -677,27 +621,23 @@ int mame_timer_enable(mame_timer *which, int enable)
 	return old;
 }
 
-
-
 /**
  * timer_timeelapsed - return the time since the
  * last trigger
  */
-mame_time mame_timer_timeelapsed(mame_timer *which)
+mame_time mame_timer_timeelapsed(mame_timer* which)
 {
 	return sub_mame_times(get_current_time(), which->start);
 }
-
 
 /**
  * timer_timeleft - return the time until the
  * next trigger
  */
-mame_time mame_timer_timeleft(mame_timer *which)
+mame_time mame_timer_timeleft(mame_timer* which)
 {
 	return sub_mame_times(which->expire, get_current_time());
 }
-
 
 /**
  * timer_get_time - return the current time
@@ -707,34 +647,30 @@ mame_time mame_timer_get_time(void)
 	return get_current_time();
 }
 
-
 /**
  * timer_starttime - return the time when this
  * timer started counting
  */
-mame_time mame_timer_starttime(mame_timer *which)
+mame_time mame_timer_starttime(mame_timer* which)
 {
 	return which->start;
 }
-
 
 /**
  * timer_firetime - return the time when this
  * timer will fire next
  */
-mame_time mame_timer_firetime(mame_timer *which)
+mame_time mame_timer_firetime(mame_timer* which)
 {
 	return which->expire;
 }
-
-
 
 /**
  * Log all the timers
  */
 static void timer_logtimers(void)
 {
-	mame_timer *t;
+	mame_timer* t;
 
 	logerror("===============\n");
 	logerror("TIMER LOG START\n");
@@ -754,3 +690,4 @@ static void timer_logtimers(void)
 	logerror("TIMER LOG STOP\n");
 	logerror("==============\n");
 }
+

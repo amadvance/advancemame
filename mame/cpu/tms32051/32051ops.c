@@ -2,8 +2,7 @@
 // copyright-holders:Ville Linde
 INLINE void PUSH_STACK(UINT16 pc)
 {
-	if (tms.pcstack_ptr >= 8)
-	{
+	if (tms.pcstack_ptr >= 8) {
 		fatalerror("32051: stack overflow at %04X!\n", tms.pc);
 	}
 
@@ -15,8 +14,7 @@ INLINE UINT16 POP_STACK(void)
 {
 	UINT16 pc;
 	tms.pcstack_ptr--;
-	if (tms.pcstack_ptr < 0)
-	{
+	if (tms.pcstack_ptr < 0) {
 		fatalerror("32051: stack underflow at %04X!\n", tms.pc);
 	}
 
@@ -27,43 +25,29 @@ INLINE UINT16 POP_STACK(void)
 INLINE INT32 SUB(INT32 a, INT32 b, int shift16)
 {
 	INT64 res = a - b;
-	if (tms.st0.ovm)
-	{
-		if ((res & 0x80000000) && ((UINT32)(res >> 32) & 0xffffffff) != 0xffffffff)
-		{
+	if (tms.st0.ovm) {
+		if ((res & 0x80000000) && ((UINT32)(res >> 32) & 0xffffffff) != 0xffffffff) {
 			res = 0x80000000;
-		}
-		else if (((res & 0x80000000) == 0) && ((UINT32)(res >> 32) & 0xffffffff) != 0)
-		{
+		} else if (((res & 0x80000000) == 0) && ((UINT32)(res >> 32) & 0xffffffff) != 0) {
 			res = 0x7fffffff;
 		}
-	}
-	else
-	{
+	} else {
 
-		if (((a) ^ (b)) & ((a) ^ ((INT32)res)) & 0x80000000)
-		{
+		if (((a) ^ (b)) & ((a) ^ ((INT32)res)) & 0x80000000) {
 			tms.st0.ov = 1;
 		}
 	}
 
-	if (!shift16)
-	{
+	if (!shift16) {
 
-		if (((UINT64)(a) + (UINT64)(~b)) & U64(0x100000000))
-		{
+		if (((UINT64)(a) + (UINT64)(~b)) & U64(0x100000000)) {
 			tms.st1.c = 0;
-		}
-		else
-		{
+		} else {
 			tms.st1.c = 1;
 		}
-	}
-	else
-	{
+	} else {
 
-		if (((UINT64)(a) + (UINT64)(~b)) & U64(0x100000000))
-		{
+		if (((UINT64)(a) + (UINT64)(~b)) & U64(0x100000000)) {
 			tms.st1.c = 0;
 		}
 	}
@@ -74,43 +58,29 @@ INLINE INT32 SUB(INT32 a, INT32 b, int shift16)
 INLINE INT32 ADD(INT32 a, INT32 b, int shift16)
 {
 	INT64 res = a + b;
-	if (tms.st0.ovm)
-	{
-		if ((res & 0x80000000) && ((UINT32)(res >> 32) & 0xffffffff) != 0xffffffff)
-		{
+	if (tms.st0.ovm) {
+		if ((res & 0x80000000) && ((UINT32)(res >> 32) & 0xffffffff) != 0xffffffff) {
 			res = 0x80000000;
-		}
-		else if (((res & 0x80000000) == 0) && ((UINT32)(res >> 32) & 0xffffffff) != 0)
-		{
+		} else if (((res & 0x80000000) == 0) && ((UINT32)(res >> 32) & 0xffffffff) != 0) {
 			res = 0x7fffffff;
 		}
-	}
-	else
-	{
+	} else {
 
-		if (((res) ^ (b)) & ((res) ^ (a)) & 0x80000000)
-		{
+		if (((res) ^ (b)) & ((res) ^ (a)) & 0x80000000) {
 			tms.st0.ov = 1;
 		}
 	}
 
-	if (!shift16)
-	{
+	if (!shift16) {
 
-		if (res & U64(0x100000000))
-		{
+		if (res & U64(0x100000000)) {
 			tms.st1.c = 1;
-		}
-		else
-		{
+		} else {
 			tms.st1.c = 0;
 		}
-	}
-	else
-	{
+	} else {
 
-		if (res & U64(0x100000000))
-		{
+		if (res & U64(0x100000000)) {
 			tms.st1.c = 1;
 		}
 	}
@@ -125,32 +95,21 @@ INLINE void UPDATE_AR(int ar, int step)
 	int cenb2 = (tms.cbcr >> 7) & 0x1;
 	int car2 = (tms.cbcr >> 4) & 0x7;
 
-	if (cenb1 && ar == car1)
-	{
+	if (cenb1 && ar == car1) {
 
-		if (tms.ar[ar] == tms.cber1)
-		{
+		if (tms.ar[ar] == tms.cber1) {
 			tms.ar[ar] = tms.cbsr1;
-		}
-		else
-		{
+		} else {
 			tms.ar[ar] += step;
 		}
-	}
-	else if (cenb2 && ar == car2)
-	{
+	} else if (cenb2 && ar == car2) {
 
-		if (tms.ar[ar] == tms.cber2)
-		{
+		if (tms.ar[ar] == tms.cber2) {
 			tms.ar[ar] = tms.cbsr2;
-		}
-		else
-		{
+		} else {
 			tms.ar[ar] += step;
 		}
-	}
-	else
-	{
+	} else {
 		tms.ar[ar] += step;
 	}
 }
@@ -163,77 +122,73 @@ INLINE void UPDATE_ARP(int nar)
 
 static UINT16 GET_ADDRESS(void)
 {
-	if (tms.op & 0x80)
-	{
+	if (tms.op & 0x80) {
 		UINT16 ea;
 		int arp = tms.st0.arp;
 		int nar = tms.op & 0x7;
 
 		ea = tms.ar[arp];
 
-		switch ((tms.op >> 3) & 0xf)
+		switch ((tms.op >> 3) & 0xf) {
+		case 0x0 :
 		{
-			case 0x0:
-			{
-				break;
-			}
-			case 0x1:
-			{
-				UPDATE_ARP(nar);
-				break;
-			}
-			case 0x2:
-			{
-				UPDATE_AR(arp, -1);
-				break;
-			}
-			case 0x3:
-			{
-				UPDATE_AR(arp, -1);
-				UPDATE_ARP(nar);
-				break;
-			}
-			case 0x4:
-			{
-				UPDATE_AR(arp, 1);
-				break;
-			}
-			case 0x5:
-			{
-				UPDATE_AR(arp, 1);
-				UPDATE_ARP(nar);
-				break;
-			}
-			case 0xa:
-			{
-				UPDATE_AR(arp, -tms.indx);
-				break;
-			}
-			case 0xb:
-			{
-				UPDATE_AR(arp, -tms.indx);
-				UPDATE_ARP(nar);
-				break;
-			}
-			case 0xc:
-			{
-				UPDATE_AR(arp, tms.indx);
-				break;
-			}
-			case 0xd:
-			{
-				UPDATE_AR(arp, tms.indx);
-				UPDATE_ARP(nar);
-				break;
-			}
+			break;
+		}
+		case 0x1 :
+		{
+			UPDATE_ARP(nar);
+			break;
+		}
+		case 0x2 :
+		{
+			UPDATE_AR(arp, -1);
+			break;
+		}
+		case 0x3 :
+		{
+			UPDATE_AR(arp, -1);
+			UPDATE_ARP(nar);
+			break;
+		}
+		case 0x4 :
+		{
+			UPDATE_AR(arp, 1);
+			break;
+		}
+		case 0x5 :
+		{
+			UPDATE_AR(arp, 1);
+			UPDATE_ARP(nar);
+			break;
+		}
+		case 0xa :
+		{
+			UPDATE_AR(arp, -tms.indx);
+			break;
+		}
+		case 0xb :
+		{
+			UPDATE_AR(arp, -tms.indx);
+			UPDATE_ARP(nar);
+			break;
+		}
+		case 0xc :
+		{
+			UPDATE_AR(arp, tms.indx);
+			break;
+		}
+		case 0xd :
+		{
+			UPDATE_AR(arp, tms.indx);
+			UPDATE_ARP(nar);
+			break;
+		}
 
-			default:	fatalerror("32051: GET_ADDRESS: unimplemented indirect addressing mode %d at %04X (%04X)\n", (tms.op >> 3) & 0xf, tms.pc, tms.op);
+		default :        fatalerror("32051: GET_ADDRESS: unimplemented indirect addressing mode %d at %04X (%04X)\n", (tms.op >> 3) & 0xf, tms.pc, tms.op);
 		}
 
 		return ea;
-	}
-	else
-	{
+	} else {
 		return tms.st0.dp | (tms.op & 0x7f);
 	}
 }
@@ -242,47 +197,31 @@ static int GET_ZLVC_CONDITION(int zlvc, int zlvc_mask)
 {
 	int condition = 0;
 
-	if (zlvc_mask & 0x8)
-	{
-		if ((zlvc & 0x8) && (INT32)(tms.acc) == 0)
-		{
+	if (zlvc_mask & 0x8) {
+		if ((zlvc & 0x8) && (INT32)(tms.acc) == 0) {
 			condition = 1;
-		}
-		else if ((zlvc & 0x8) == 0 && (INT32)(tms.acc) != 0)
-		{
+		} else if ((zlvc & 0x8) == 0 && (INT32)(tms.acc) != 0) {
 			condition = 1;
 		}
 	}
-	if (zlvc_mask & 0x4)
-	{
-		if ((zlvc & 0x4) && (INT32)(tms.acc) < 0)
-		{
+	if (zlvc_mask & 0x4) {
+		if ((zlvc & 0x4) && (INT32)(tms.acc) < 0) {
 			condition = 1;
-		}
-		else if ((zlvc & 0x4) == 0 && (INT32)(tms.acc) > 0)
-		{
+		} else if ((zlvc & 0x4) == 0 && (INT32)(tms.acc) > 0) {
 			condition = 1;
 		}
 	}
-	if (zlvc_mask & 0x2)
-	{
-		if ((zlvc & 0x2) && tms.st0.ov)
-		{
+	if (zlvc_mask & 0x2) {
+		if ((zlvc & 0x2) && tms.st0.ov) {
 			condition = 1;
-		}
-		else if ((zlvc & 0x2) == 0 && tms.st0.ov == 0)
-		{
+		} else if ((zlvc & 0x2) == 0 && tms.st0.ov == 0) {
 			condition = 1;
 		}
 	}
-	if (zlvc_mask & 0x1)
-	{
-		if ((zlvc & 0x1) && tms.st1.c)
-		{
+	if (zlvc_mask & 0x1) {
+		if ((zlvc & 0x1) && tms.st1.c) {
 			condition = 1;
-		}
-		else if ((zlvc & 0x1) == 0 && tms.st1.c == 0)
-		{
+		} else if ((zlvc & 0x1) == 0 && tms.st1.c == 0) {
 			condition = 1;
 		}
 	}
@@ -292,56 +231,54 @@ static int GET_ZLVC_CONDITION(int zlvc, int zlvc_mask)
 
 static int GET_TP_CONDITION(int tp)
 {
-	switch (tp)
+	switch (tp) {
+	case 0 :
 	{
-		case 0:
-		{
 
-			return 0;
-		}
-		case 1:
-		{
-			return (tms.st1.tc == 1) ? 1 : 0;
-		}
-		case 2:
-		{
-			return (tms.st1.tc == 0) ? 1 : 0;
-		}
-		case 3:
-		{
-			return 0;
-		}
+		return 0;
+	}
+	case 1 :
+	{
+		return (tms.st1.tc == 1) ? 1 : 0;
+	}
+	case 2 :
+	{
+		return (tms.st1.tc == 0) ? 1 : 0;
+	}
+	case 3 :
+	{
+		return 0;
+	}
 	}
 	return 0;
 }
 
 INLINE INT32 PREG_PSCALER(INT32 preg)
 {
-	switch (tms.st1.pm & 3)
+	switch (tms.st1.pm & 3) {
+	case 0 :
 	{
-		case 0:
-		{
-			return preg;
-		}
-		case 1:
-		{
-			return preg << 1;
-		}
-		case 2:
-		{
-			return preg << 4;
-		}
-		case 3:
-		{
-			return (INT32)(preg >> 6);
-		}
+		return preg;
+	}
+	case 1 :
+	{
+		return preg << 1;
+	}
+	case 2 :
+	{
+		return preg << 4;
+	}
+	case 3 :
+	{
+		return (INT32)(preg >> 6);
+	}
 	}
 	return 0;
 }
 
 static void op_invalid(void)
 {
-	fatalerror("32051: invalid op at %08X", tms.pc-1);
+	fatalerror("32051: invalid op at %08X", tms.pc - 1);
 }
 
 static void op_group_be(void);
@@ -349,12 +286,12 @@ static void op_group_bf(void);
 
 static void op_abs(void)
 {
-	fatalerror("32051: unimplemented op abs at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op abs at %08X", tms.pc - 1);
 }
 
 static void op_adcb(void)
 {
-	fatalerror("32051: unimplemented op adcb at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op adcb at %08X", tms.pc - 1);
 }
 
 static void op_add_mem(void)
@@ -364,12 +301,9 @@ static void op_add_mem(void)
 	UINT16 data = DM_READ16(ea);
 	int shift = (tms.op >> 8) & 0xf;
 
-	if (tms.st1.sxm)
-	{
+	if (tms.st1.sxm) {
 		d = (INT32)(INT16)(data) << shift;
-	}
-	else
-	{
+	} else {
 		d = (UINT32)(UINT16)(data) << shift;
 	}
 
@@ -393,12 +327,9 @@ static void op_add_limm(void)
 	UINT16 imm = ROPCODE();
 	int shift = tms.op & 0xf;
 
-	if (tms.st1.sxm)
-	{
+	if (tms.st1.sxm) {
 		d = (INT32)(INT16)(imm) << shift;
-	}
-	else
-	{
+	} else {
 		d = (UINT32)(UINT16)(imm) << shift;
 	}
 
@@ -409,7 +340,7 @@ static void op_add_limm(void)
 
 static void op_add_s16_mem(void)
 {
-	fatalerror("32051: unimplemented op add s16 mem at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op add s16 mem at %08X", tms.pc - 1);
 }
 
 static void op_addb(void)
@@ -421,22 +352,22 @@ static void op_addb(void)
 
 static void op_addc(void)
 {
-	fatalerror("32051: unimplemented op addc at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op addc at %08X", tms.pc - 1);
 }
 
 static void op_adds(void)
 {
-	fatalerror("32051: unimplemented op adds at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op adds at %08X", tms.pc - 1);
 }
 
 static void op_addt(void)
 {
-	fatalerror("32051: unimplemented op addt at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op addt at %08X", tms.pc - 1);
 }
 
 static void op_and_mem(void)
 {
-	fatalerror("32051: unimplemented op and mem at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op and mem at %08X", tms.pc - 1);
 }
 
 static void op_and_limm(void)
@@ -451,24 +382,21 @@ static void op_and_limm(void)
 
 static void op_and_s16_limm(void)
 {
-	fatalerror("32051: unimplemented op and s16 limm at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op and s16 limm at %08X", tms.pc - 1);
 }
 
 static void op_andb(void)
 {
-	fatalerror("32051: unimplemented op andb at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op andb at %08X", tms.pc - 1);
 }
 
 static void op_bsar(void)
 {
 	int shift = (tms.op & 0xf) + 1;
 
-	if (tms.st1.sxm)
-	{
+	if (tms.st1.sxm) {
 		tms.acc = (INT32)(tms.acc) >> shift;
-	}
-	else
-	{
+	} else {
 		tms.acc = (UINT32)(tms.acc) >> shift;
 	}
 
@@ -484,18 +412,13 @@ static void op_cmpl(void)
 
 static void op_crgt(void)
 {
-	if (tms.acc > tms.accb)
-	{
+	if (tms.acc > tms.accb) {
 		tms.accb = tms.acc;
 		tms.st1.c = 1;
-	}
-	else if (tms.acc < tms.accb)
-	{
+	} else if (tms.acc < tms.accb) {
 		tms.acc = tms.accb;
 		tms.st1.c = 0;
-	}
-	else
-	{
+	} else {
 		tms.st1.c = 1;
 	}
 
@@ -504,18 +427,13 @@ static void op_crgt(void)
 
 static void op_crlt(void)
 {
-	if (tms.acc < tms.accb)
-	{
+	if (tms.acc < tms.accb) {
 		tms.accb = tms.acc;
 		tms.st1.c = 1;
-	}
-	else if (tms.acc > tms.accb)
-	{
+	} else if (tms.acc > tms.accb) {
 		tms.acc = tms.accb;
 		tms.st1.c = 0;
-	}
-	else
-	{
+	} else {
 		tms.st1.c = 0;
 	}
 
@@ -544,12 +462,9 @@ static void op_lacc_mem(void)
 	UINT16 ea = GET_ADDRESS();
 	UINT16 data = DM_READ16(ea);
 
-	if (tms.st1.sxm)
-	{
+	if (tms.st1.sxm) {
 		tms.acc = (INT32)(INT16)(data) << shift;
-	}
-	else
-	{
+	} else {
 		tms.acc = (UINT32)(UINT16)(data) << shift;
 	}
 
@@ -561,12 +476,9 @@ static void op_lacc_limm(void)
 	UINT16 imm = ROPCODE();
 	int shift = tms.op & 0xf;
 
-	if (tms.st1.sxm)
-	{
+	if (tms.st1.sxm) {
 		tms.acc = (INT32)(INT16)(imm) << shift;
-	}
-	else
-	{
+	} else {
 		tms.acc = (UINT32)(UINT16)(imm) << shift;
 	}
 
@@ -577,12 +489,9 @@ static void op_lacc_s16_mem(void)
 {
 	UINT16 ea = GET_ADDRESS();
 
-	if (tms.st1.sxm)
-	{
+	if (tms.st1.sxm) {
 		tms.acc = (INT32)(INT16)(DM_READ16(ea)) << 16;
-	}
-	else
-	{
+	} else {
 		tms.acc = (UINT32)(DM_READ16(ea)) << 16;
 	}
 
@@ -606,7 +515,7 @@ static void op_lacl_mem(void)
 
 static void op_lact(void)
 {
-	fatalerror("32051: unimplemented op lact at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op lact at %08X", tms.pc - 1);
 }
 
 static void op_lamm(void)
@@ -620,28 +529,19 @@ static void op_lamm(void)
 
 static void op_neg(void)
 {
-	if ((UINT32)(tms.acc) == 0x80000000)
-	{
+	if ((UINT32)(tms.acc) == 0x80000000) {
 		tms.st0.ov = 1;
-		if (tms.st0.ovm)
-		{
+		if (tms.st0.ovm) {
 			tms.acc = 0x7fffffff;
-		}
-		else
-		{
+		} else {
 			tms.acc = 0x80000000;
 		}
-	}
-	else
-	{
+	} else {
 		tms.acc = 0 - (UINT32)(tms.acc);
 
-		if (tms.acc == 0)
-		{
+		if (tms.acc == 0) {
 			tms.st1.c = 1;
-		}
-		else
-		{
+		} else {
 			tms.st1.c = 0;
 		}
 	}
@@ -651,7 +551,7 @@ static void op_neg(void)
 
 static void op_norm(void)
 {
-	fatalerror("32051: unimplemented op norm at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op norm at %08X", tms.pc - 1);
 }
 
 static void op_or_mem(void)
@@ -676,7 +576,7 @@ static void op_or_limm(void)
 
 static void op_or_s16_limm(void)
 {
-	fatalerror("32051: unimplemented op or s16 limm at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op or s16 limm at %08X", tms.pc - 1);
 }
 
 static void op_orb(void)
@@ -688,7 +588,7 @@ static void op_orb(void)
 
 static void op_rol(void)
 {
-	fatalerror("32051: unimplemented op rol at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op rol at %08X", tms.pc - 1);
 }
 
 static void op_rolb(void)
@@ -706,12 +606,12 @@ static void op_rolb(void)
 
 static void op_ror(void)
 {
-	fatalerror("32051: unimplemented op ror at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op ror at %08X", tms.pc - 1);
 }
 
 static void op_rorb(void)
 {
-	fatalerror("32051: unimplemented op rorb at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op rorb at %08X", tms.pc - 1);
 }
 
 static void op_sacb(void)
@@ -750,12 +650,12 @@ static void op_samm(void)
 
 static void op_sath(void)
 {
-	fatalerror("32051: unimplemented op sath at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op sath at %08X", tms.pc - 1);
 }
 
 static void op_satl(void)
 {
-	fatalerror("32051: unimplemented op satl at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op satl at %08X", tms.pc - 1);
 }
 
 static void op_sbb(void)
@@ -767,7 +667,7 @@ static void op_sbb(void)
 
 static void op_sbbb(void)
 {
-	fatalerror("32051: unimplemented op sbbb at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op sbbb at %08X", tms.pc - 1);
 }
 
 static void op_sfl(void)
@@ -794,12 +694,9 @@ static void op_sfr(void)
 {
 	tms.st1.c = tms.acc & 1;
 
-	if (tms.st1.sxm)
-	{
+	if (tms.st1.sxm) {
 		tms.acc = (INT32)(tms.acc) >> 1;
-	}
-	else
-	{
+	} else {
 		tms.acc = (UINT32)(tms.acc) >> 1;
 	}
 
@@ -808,7 +705,7 @@ static void op_sfr(void)
 
 static void op_sfrb(void)
 {
-	fatalerror("32051: unimplemented op sfrb at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op sfrb at %08X", tms.pc - 1);
 }
 
 static void op_sub_mem(void)
@@ -818,12 +715,9 @@ static void op_sub_mem(void)
 	UINT16 data = DM_READ16(ea);
 	int shift = (tms.op >> 8) & 0xf;
 
-	if (tms.st1.sxm)
-	{
+	if (tms.st1.sxm) {
 		d = (INT32)(INT16)(data) << shift;
-	}
-	else
-	{
+	} else {
 		d = (UINT32)(UINT16)(data) << shift;
 	}
 
@@ -834,7 +728,7 @@ static void op_sub_mem(void)
 
 static void op_sub_s16_mem(void)
 {
-	fatalerror("32051: unimplemented op sub s16 mem at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op sub s16 mem at %08X", tms.pc - 1);
 }
 
 static void op_sub_simm(void)
@@ -852,12 +746,9 @@ static void op_sub_limm(void)
 	UINT16 imm = ROPCODE();
 	int shift = tms.op & 0xf;
 
-	if (tms.st1.sxm)
-	{
+	if (tms.st1.sxm) {
 		d = (INT32)(INT16)(imm) << shift;
-	}
-	else
-	{
+	} else {
 		d = (UINT32)(UINT16)(imm) << shift;
 	}
 
@@ -868,22 +759,22 @@ static void op_sub_limm(void)
 
 static void op_subb(void)
 {
-	fatalerror("32051: unimplemented op subb at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op subb at %08X", tms.pc - 1);
 }
 
 static void op_subc(void)
 {
-	fatalerror("32051: unimplemented op subc at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op subc at %08X", tms.pc - 1);
 }
 
 static void op_subs(void)
 {
-	fatalerror("32051: unimplemented op subs at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op subs at %08X", tms.pc - 1);
 }
 
 static void op_subt(void)
 {
-	fatalerror("32051: unimplemented op subt at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op subt at %08X", tms.pc - 1);
 }
 
 static void op_xor_mem(void)
@@ -908,17 +799,17 @@ static void op_xor_limm(void)
 
 static void op_xor_s16_limm(void)
 {
-	fatalerror("32051: unimplemented op xor s16 limm at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op xor s16 limm at %08X", tms.pc - 1);
 }
 
 static void op_xorb(void)
 {
-	fatalerror("32051: unimplemented op xorb at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op xorb at %08X", tms.pc - 1);
 }
 
 static void op_zalr(void)
 {
-	fatalerror("32051: unimplemented op zalr at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op zalr at %08X", tms.pc - 1);
 }
 
 static void op_zap(void)
@@ -941,40 +832,35 @@ static void op_cmpr(void)
 {
 	tms.st1.tc = 0;
 
-	switch (tms.op & 0x3)
+	switch (tms.op & 0x3) {
+	case 0 :
 	{
-		case 0:
-		{
-			if (tms.ar[tms.st0.arp] == tms.arcr)
-			{
-				tms.st1.tc = 1;
-			}
-			break;
+		if (tms.ar[tms.st0.arp] == tms.arcr) {
+			tms.st1.tc = 1;
 		}
-		case 1:
-		{
-			if (tms.ar[tms.st0.arp] < tms.arcr)
-			{
-				tms.st1.tc = 1;
-			}
-			break;
+		break;
+	}
+	case 1 :
+	{
+		if (tms.ar[tms.st0.arp] < tms.arcr) {
+			tms.st1.tc = 1;
 		}
-		case 2:
-		{
-			if (tms.ar[tms.st0.arp] > tms.arcr)
-			{
-				tms.st1.tc = 1;
-			}
-			break;
+		break;
+	}
+	case 2 :
+	{
+		if (tms.ar[tms.st0.arp] > tms.arcr) {
+			tms.st1.tc = 1;
 		}
-		case 3:
-		{
-			if (tms.ar[tms.st0.arp] != tms.arcr)
-			{
-				tms.st1.tc = 1;
-			}
-			break;
+		break;
+	}
+	case 3 :
+	{
+		if (tms.ar[tms.st0.arp] != tms.arcr) {
+			tms.st1.tc = 1;
 		}
+		break;
+	}
 	}
 
 	CYCLES(1);
@@ -1010,7 +896,7 @@ static void op_lar_limm(void)
 
 static void op_ldp_mem(void)
 {
-	fatalerror("32051: unimplemented op ldp mem at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op ldp mem at %08X", tms.pc - 1);
 }
 
 static void op_ldp_imm(void)
@@ -1022,8 +908,7 @@ static void op_ldp_imm(void)
 static void op_mar(void)
 {
 
-	if (tms.op & 0x80)
-	{
+	if (tms.op & 0x80) {
 		GET_ADDRESS();
 	}
 	CYCLES(1);
@@ -1077,13 +962,10 @@ static void op_banz(void)
 {
 	UINT16 pma = ROPCODE();
 
-	if (tms.ar[tms.st0.arp] != 0)
-	{
+	if (tms.ar[tms.st0.arp] != 0) {
 		CHANGE_PC(pma);
 		CYCLES(4);
-	}
-	else
-	{
+	} else {
 		CYCLES(2);
 	}
 
@@ -1092,7 +974,7 @@ static void op_banz(void)
 
 static void op_banzd(void)
 {
-	fatalerror("32051: unimplemented op banzd at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op banzd at %08X", tms.pc - 1);
 }
 
 static void op_bcnd(void)
@@ -1102,13 +984,10 @@ static void op_bcnd(void)
 	int zlvc_condition = GET_ZLVC_CONDITION((tms.op >> 4) & 0xf, tms.op & 0xf);
 	int tp_condition = GET_TP_CONDITION((tms.op >> 8) & 0x3);
 
-	if (zlvc_condition || tp_condition)
-	{
+	if (zlvc_condition || tp_condition) {
 		CHANGE_PC(pma);
 		CYCLES(4);
-	}
-	else
-	{
+	} else {
 		CYCLES(2);
 	}
 }
@@ -1120,14 +999,11 @@ static void op_bcndd(void)
 	int zlvc_condition = GET_ZLVC_CONDITION((tms.op >> 4) & 0xf, tms.op & 0xf);
 	int tp_condition = GET_TP_CONDITION((tms.op >> 8) & 0x3);
 
-	if (zlvc_condition || tp_condition)
-	{
+	if (zlvc_condition || tp_condition) {
 		delay_slot(tms.pc);
 		CHANGE_PC(pma);
 		CYCLES(4);
-	}
-	else
-	{
+	} else {
 		CYCLES(2);
 	}
 }
@@ -1154,7 +1030,7 @@ static void op_cala(void)
 static void op_calad(void)
 {
 	UINT16 pma = tms.acc;
-	PUSH_STACK(tms.pc+2);
+	PUSH_STACK(tms.pc + 2);
 
 	delay_slot(tms.pc);
 	CHANGE_PC(pma);
@@ -1177,7 +1053,7 @@ static void op_calld(void)
 {
 	UINT16 pma = ROPCODE();
 	GET_ADDRESS();
-	PUSH_STACK(tms.pc+2);
+	PUSH_STACK(tms.pc + 2);
 
 	delay_slot(tms.pc);
 	CHANGE_PC(pma);
@@ -1187,7 +1063,7 @@ static void op_calld(void)
 
 static void op_cc(void)
 {
-	fatalerror("32051: unimplemented op cc at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op cc at %08X", tms.pc - 1);
 }
 
 static void op_ccd(void)
@@ -1196,9 +1072,8 @@ static void op_ccd(void)
 	int zlvc_condition = GET_ZLVC_CONDITION((tms.op >> 4) & 0xf, tms.op & 0xf);
 	int tp_condition = GET_TP_CONDITION((tms.op >> 8) & 0x3);
 
-	if (zlvc_condition || tp_condition)
-	{
-		PUSH_STACK(tms.pc+2);
+	if (zlvc_condition || tp_condition) {
+		PUSH_STACK(tms.pc + 2);
 
 		delay_slot(tms.pc);
 		CHANGE_PC(pma);
@@ -1209,37 +1084,31 @@ static void op_ccd(void)
 
 static void op_intr(void)
 {
-	fatalerror("32051: unimplemented op intr at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op intr at %08X", tms.pc - 1);
 }
 
 static void op_nmi(void)
 {
-	fatalerror("32051: unimplemented op nmi at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op nmi at %08X", tms.pc - 1);
 }
 
 static void op_retc(void)
 {
 	int condition = 0;
 
-	if ((tms.op & 0x3ff) == 0x300)
-	{
+	if ((tms.op & 0x3ff) == 0x300) {
 		condition = 1;
-	}
-	else
-	{
+	} else {
 		int zlvc_condition = GET_ZLVC_CONDITION((tms.op >> 4) & 0xf, tms.op & 0xf);
 		int tp_condition = GET_TP_CONDITION((tms.op >> 8) & 0x3);
 		condition = zlvc_condition || tp_condition;
 	}
 
-	if (condition)
-	{
+	if (condition) {
 		UINT16 pc = POP_STACK();
 		CHANGE_PC(pc);
 		CYCLES(4);
-	}
-	else
-	{
+	} else {
 		CYCLES(2);
 	}
 }
@@ -1248,26 +1117,20 @@ static void op_retcd(void)
 {
 	int condition = 0;
 
-	if ((tms.op & 0x3ff) == 0x300)
-	{
+	if ((tms.op & 0x3ff) == 0x300) {
 		condition = 1;
-	}
-	else
-	{
+	} else {
 		int zlvc_condition = GET_ZLVC_CONDITION((tms.op >> 4) & 0xf, tms.op & 0xf);
 		int tp_condition = GET_TP_CONDITION((tms.op >> 8) & 0x3);
 		condition = zlvc_condition || tp_condition;
 	}
 
-	if (condition)
-	{
+	if (condition) {
 		UINT16 pc = POP_STACK();
 		delay_slot(tms.pc);
 		CHANGE_PC(pc);
 		CYCLES(4);
-	}
-	else
-	{
+	} else {
 		CYCLES(2);
 	}
 }
@@ -1286,12 +1149,12 @@ static void op_rete(void)
 
 static void op_reti(void)
 {
-	fatalerror("32051: unimplemented op reti at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op reti at %08X", tms.pc - 1);
 }
 
 static void op_trap(void)
 {
-	fatalerror("32051: unimplemented op trap at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op trap at %08X", tms.pc - 1);
 }
 
 static void op_xc(void)
@@ -1300,12 +1163,9 @@ static void op_xc(void)
 	int zlvc_condition = GET_ZLVC_CONDITION((tms.op >> 4) & 0xf, tms.op & 0xf);
 	int tp_condition = GET_TP_CONDITION((tms.op >> 8) & 0x3);
 
-	if (zlvc_condition || tp_condition)
-	{
+	if (zlvc_condition || tp_condition) {
 		CYCLES(1);
-	}
-	else
-	{
+	} else {
 		CHANGE_PC(tms.pc + n);
 		CYCLES(1 + n);
 	}
@@ -1315,8 +1175,7 @@ static void op_bldd_slimm(void)
 {
 	UINT16 pfc = ROPCODE();
 
-	while (tms.rptc > -1)
-	{
+	while (tms.rptc > -1) {
 		UINT16 ea = GET_ADDRESS();
 		UINT16 data = DM_READ16(pfc);
 		DM_WRITE16(ea, data);
@@ -1324,15 +1183,15 @@ static void op_bldd_slimm(void)
 		CYCLES(2);
 
 		tms.rptc--;
-	};
+	}
+	;
 }
 
 static void op_bldd_dlimm(void)
 {
 	UINT16 pfc = ROPCODE();
 
-	while (tms.rptc > -1)
-	{
+	while (tms.rptc > -1) {
 		UINT16 ea = GET_ADDRESS();
 		UINT16 data = DM_READ16(ea);
 		DM_WRITE16(pfc, data);
@@ -1340,20 +1199,20 @@ static void op_bldd_dlimm(void)
 		CYCLES(2);
 
 		tms.rptc--;
-	};
+	}
+	;
 }
 
 static void op_bldd_sbmar(void)
 {
-	fatalerror("32051: unimplemented op bldd sbmar at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op bldd sbmar at %08X", tms.pc - 1);
 }
 
 static void op_bldd_dbmar(void)
 {
 	UINT16 pfc = tms.bmar;
 
-	while (tms.rptc > -1)
-	{
+	while (tms.rptc > -1) {
 		UINT16 ea = GET_ADDRESS();
 		UINT16 data = DM_READ16(ea);
 		DM_WRITE16(pfc, data);
@@ -1361,15 +1220,15 @@ static void op_bldd_dbmar(void)
 		CYCLES(2);
 
 		tms.rptc--;
-	};
+	}
+	;
 }
 
 static void op_bldp(void)
 {
 	UINT16 pfc = tms.bmar;
 
-	while (tms.rptc > -1)
-	{
+	while (tms.rptc > -1) {
 		UINT16 ea = GET_ADDRESS();
 		UINT16 data = DM_READ16(ea);
 		PM_WRITE16(pfc, data);
@@ -1377,20 +1236,20 @@ static void op_bldp(void)
 		CYCLES(1);
 
 		tms.rptc--;
-	};
+	}
+	;
 }
 
 static void op_blpd_bmar(void)
 {
-	fatalerror("32051: unimplemented op bpld bmar at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op bpld bmar at %08X", tms.pc - 1);
 }
 
 static void op_blpd_imm(void)
 {
 	UINT16 pfc = ROPCODE();
 
-	while (tms.rptc > -1)
-	{
+	while (tms.rptc > -1) {
 		UINT16 ea = GET_ADDRESS();
 		UINT16 data = PM_READ16(pfc);
 		DM_WRITE16(ea, data);
@@ -1398,25 +1257,25 @@ static void op_blpd_imm(void)
 		CYCLES(2);
 
 		tms.rptc--;
-	};
+	}
+	;
 }
 
 static void op_dmov(void)
 {
-	fatalerror("32051: unimplemented op dmov at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op dmov at %08X", tms.pc - 1);
 }
 
 static void op_in(void)
 {
-	fatalerror("32051: unimplemented op in at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op in at %08X", tms.pc - 1);
 }
 
 static void op_lmmr(void)
 {
 	UINT16 pfc = ROPCODE();
 
-	while (tms.rptc > -1)
-	{
+	while (tms.rptc > -1) {
 		UINT16 ea = GET_ADDRESS();
 		UINT16 data = DM_READ16(pfc);
 		DM_WRITE16(ea & 0x7f, data);
@@ -1424,20 +1283,20 @@ static void op_lmmr(void)
 		CYCLES(2);
 
 		tms.rptc--;
-	};
+	}
+	;
 }
 
 static void op_out(void)
 {
-	fatalerror("32051: unimplemented op out at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op out at %08X", tms.pc - 1);
 }
 
 static void op_smmr(void)
 {
 	UINT16 pfc = ROPCODE();
 
-	while (tms.rptc > -1)
-	{
+	while (tms.rptc > -1) {
 		UINT16 ea = GET_ADDRESS();
 		UINT16 data = DM_READ16(ea & 0x7f);
 		DM_WRITE16(pfc, data);
@@ -1445,15 +1304,15 @@ static void op_smmr(void)
 		CYCLES(2);
 
 		tms.rptc--;
-	};
+	}
+	;
 }
 
 static void op_tblr(void)
 {
 	UINT16 pfc = (UINT16)(tms.acc);
 
-	while (tms.rptc > -1)
-	{
+	while (tms.rptc > -1) {
 		UINT16 ea = GET_ADDRESS();
 		UINT16 data = PM_READ16(pfc);
 		DM_WRITE16(ea, data);
@@ -1461,15 +1320,15 @@ static void op_tblr(void)
 		CYCLES(2);
 
 		tms.rptc--;
-	};
+	}
+	;
 }
 
 static void op_tblw(void)
 {
 	UINT16 pfc = (UINT16)(tms.acc);
 
-	while (tms.rptc > -1)
-	{
+	while (tms.rptc > -1) {
 		UINT16 ea = GET_ADDRESS();
 		UINT16 data = DM_READ16(ea);
 		PM_WRITE16(pfc, data);
@@ -1477,7 +1336,8 @@ static void op_tblw(void)
 		CYCLES(2);
 
 		tms.rptc--;
-	};
+	}
+	;
 }
 
 static void op_apl_dbmr(void)
@@ -1501,7 +1361,7 @@ static void op_apl_imm(void)
 
 static void op_cpl_dbmr(void)
 {
-	fatalerror("32051: unimplemented op cpl dbmr at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op cpl dbmr at %08X", tms.pc - 1);
 }
 
 static void op_cpl_imm(void)
@@ -1510,12 +1370,9 @@ static void op_cpl_imm(void)
 	UINT16 ea = GET_ADDRESS();
 	UINT16 data = DM_READ16(ea);
 
-	if (data == imm)
-	{
+	if (data == imm) {
 		tms.st1.tc = 1;
-	}
-	else
-	{
+	} else {
 		tms.st1.tc = 0;
 	}
 
@@ -1553,12 +1410,12 @@ static void op_splk(void)
 
 static void op_xpl_dbmr(void)
 {
-	fatalerror("32051: unimplemented op xpl dbmr at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op xpl dbmr at %08X", tms.pc - 1);
 }
 
 static void op_xpl_imm(void)
 {
-	fatalerror("32051: unimplemented op xpl imm at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op xpl imm at %08X", tms.pc - 1);
 }
 
 static void op_apac(void)
@@ -1571,7 +1428,7 @@ static void op_apac(void)
 
 static void op_lph(void)
 {
-	fatalerror("32051: unimplemented op lph at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op lph at %08X", tms.pc - 1);
 }
 
 static void op_lt(void)
@@ -1599,37 +1456,37 @@ static void op_lta(void)
 
 static void op_ltd(void)
 {
-	fatalerror("32051: unimplemented op ltd at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op ltd at %08X", tms.pc - 1);
 }
 
 static void op_ltp(void)
 {
-	fatalerror("32051: unimplemented op ltp at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op ltp at %08X", tms.pc - 1);
 }
 
 static void op_lts(void)
 {
-	fatalerror("32051: unimplemented op lts at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op lts at %08X", tms.pc - 1);
 }
 
 static void op_mac(void)
 {
-	fatalerror("32051: unimplemented op mac at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op mac at %08X", tms.pc - 1);
 }
 
 static void op_macd(void)
 {
-	fatalerror("32051: unimplemented op macd at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op macd at %08X", tms.pc - 1);
 }
 
 static void op_madd(void)
 {
-	fatalerror("32051: unimplemented op madd at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op madd at %08X", tms.pc - 1);
 }
 
 static void op_mads(void)
 {
-	fatalerror("32051: unimplemented op mads at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op mads at %08X", tms.pc - 1);
 }
 
 static void op_mpy_mem(void)
@@ -1644,37 +1501,37 @@ static void op_mpy_mem(void)
 
 static void op_mpy_simm(void)
 {
-	fatalerror("32051: unimplemented op mpy simm at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op mpy simm at %08X", tms.pc - 1);
 }
 
 static void op_mpy_limm(void)
 {
-	fatalerror("32051: unimplemented op mpy limm at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op mpy limm at %08X", tms.pc - 1);
 }
 
 static void op_mpya(void)
 {
-	fatalerror("32051: unimplemented op mpya at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op mpya at %08X", tms.pc - 1);
 }
 
 static void op_mpys(void)
 {
-	fatalerror("32051: unimplemented op mpys at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op mpys at %08X", tms.pc - 1);
 }
 
 static void op_mpyu(void)
 {
-	fatalerror("32051: unimplemented op mpyu at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op mpyu at %08X", tms.pc - 1);
 }
 
 static void op_pac(void)
 {
-	fatalerror("32051: unimplemented op pac at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op pac at %08X", tms.pc - 1);
 }
 
 static void op_spac(void)
 {
-	fatalerror("32051: unimplemented op spac at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op spac at %08X", tms.pc - 1);
 }
 
 static void op_sph(void)
@@ -1688,7 +1545,7 @@ static void op_sph(void)
 
 static void op_spl(void)
 {
-	fatalerror("32051: unimplemented op spl at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op spl at %08X", tms.pc - 1);
 }
 
 static void op_spm(void)
@@ -1700,17 +1557,17 @@ static void op_spm(void)
 
 static void op_sqra(void)
 {
-	fatalerror("32051: unimplemented op sqra at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op sqra at %08X", tms.pc - 1);
 }
 
 static void op_sqrs(void)
 {
-	fatalerror("32051: unimplemented op sqrs at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op sqrs at %08X", tms.pc - 1);
 }
 
 static void op_zpr(void)
 {
-	fatalerror("32051: unimplemented op zpr at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op zpr at %08X", tms.pc - 1);
 }
 
 static void op_bit(void)
@@ -1719,12 +1576,9 @@ static void op_bit(void)
 	UINT16 data = DM_READ16(ea);
 	int bit = 15 - ((tms.op >> 8) & 0xf);
 
-	if (data & (1 << bit))
-	{
+	if (data & (1 << bit)) {
 		tms.st1.tc = 1;
-	}
-	else
-	{
+	} else {
 		tms.st1.tc = 0;
 	}
 
@@ -1737,12 +1591,9 @@ static void op_bitt(void)
 	UINT16 data = DM_READ16(ea);
 	int bit = 15 - (tms.treg2 & 0xf);
 
-	if (data & (1 << bit))
-	{
+	if (data & (1 << bit)) {
 		tms.st1.tc = 1;
-	}
-	else
-	{
+	} else {
 		tms.st1.tc = 0;
 	}
 
@@ -1765,17 +1616,17 @@ static void op_clrc_ext(void)
 
 static void op_clrc_hold(void)
 {
-	fatalerror("32051: unimplemented op clrc hold at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op clrc hold at %08X", tms.pc - 1);
 }
 
 static void op_clrc_tc(void)
 {
-	fatalerror("32051: unimplemented op clrc tc at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op clrc tc at %08X", tms.pc - 1);
 }
 
 static void op_clrc_carry(void)
 {
-	fatalerror("32051: unimplemented op clrc carry at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op clrc carry at %08X", tms.pc - 1);
 }
 
 static void op_clrc_cnf(void)
@@ -1796,27 +1647,27 @@ static void op_clrc_intm(void)
 
 static void op_clrc_xf(void)
 {
-	fatalerror("32051: unimplemented op clrc xf at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op clrc xf at %08X", tms.pc - 1);
 }
 
 static void op_idle(void)
 {
-	fatalerror("32051: unimplemented op idle at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op idle at %08X", tms.pc - 1);
 }
 
 static void op_idle2(void)
 {
-	fatalerror("32051: unimplemented op idle2 at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op idle2 at %08X", tms.pc - 1);
 }
 
 static void op_lst_st0(void)
 {
-	fatalerror("32051: unimplemented op lst st0 at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op lst st0 at %08X", tms.pc - 1);
 }
 
 static void op_lst_st1(void)
 {
-	fatalerror("32051: unimplemented op lst st1 at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op lst st1 at %08X", tms.pc - 1);
 }
 
 static void op_pop(void)
@@ -1828,17 +1679,17 @@ static void op_pop(void)
 
 static void op_popd(void)
 {
-	fatalerror("32051: unimplemented op popd at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op popd at %08X", tms.pc - 1);
 }
 
 static void op_pshd(void)
 {
-	fatalerror("32051: unimplemented op pshd at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op pshd at %08X", tms.pc - 1);
 }
 
 static void op_push(void)
 {
-	fatalerror("32051: unimplemented op push at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op push at %08X", tms.pc - 1);
 }
 
 static void op_rpt_mem(void)
@@ -1882,7 +1733,7 @@ static void op_rptb(void)
 
 static void op_rptz(void)
 {
-	fatalerror("32051: unimplemented op rptz at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op rptz at %08X", tms.pc - 1);
 }
 
 static void op_setc_ov(void)
@@ -1901,22 +1752,22 @@ static void op_setc_ext(void)
 
 static void op_setc_hold(void)
 {
-	fatalerror("32051: unimplemented op setc hold at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op setc hold at %08X", tms.pc - 1);
 }
 
 static void op_setc_tc(void)
 {
-	fatalerror("32051: unimplemented op setc tc at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op setc tc at %08X", tms.pc - 1);
 }
 
 static void op_setc_carry(void)
 {
-	fatalerror("32051: unimplemented op setc carry at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op setc carry at %08X", tms.pc - 1);
 }
 
 static void op_setc_xf(void)
 {
-	fatalerror("32051: unimplemented op setc xf at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op setc xf at %08X", tms.pc - 1);
 }
 
 static void op_setc_cnf(void)
@@ -1937,10 +1788,11 @@ static void op_setc_intm(void)
 
 static void op_sst_st0(void)
 {
-	fatalerror("32051: unimplemented op sst st0 at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op sst st0 at %08X", tms.pc - 1);
 }
 
 static void op_sst_st1(void)
 {
-	fatalerror("32051: unimplemented op sst st1 at %08X", tms.pc-1);
+	fatalerror("32051: unimplemented op sst st1 at %08X", tms.pc - 1);
 }
+

@@ -177,8 +177,8 @@ typedef struct {
 /* All versions except lite */
 typedef struct {
 	UINT8 writeprotect;
-	char disk_directory[66];	/* Or could be a pcd_info1 */
-	char disk_name[4][32];		/* Or could be a pcd_info2 */
+	char disk_directory[66]; /* Or could be a pcd_info1 */
+	char disk_name[4][32];   /* Or could be a pcd_info2 */
 	char pak_directory[66];
 	UINT8 crlf;
 	UINT8 keyboard_mode;
@@ -215,24 +215,24 @@ typedef struct {
 	UINT8 io_ff03;
 } pak_trailer13;
 
-#define PAK_V12_SIZE	(sizeof(pak_trailer1) + sizeof(pak_trailer2) + \
+#define PAK_V12_SIZE (sizeof(pak_trailer1) + sizeof(pak_trailer2) + \
 	sizeof(pak_trailer3) + sizeof(pak_trailer4) + sizeof(pak_trailer5) + \
 	sizeof(pak_trailer6) + sizeof(pak_trailer7) + sizeof(pak_trailer9) + \
 	sizeof(pak_trailer10) + sizeof(pak_trailer11) + sizeof(pak_trailer13))
 
-#define PAK_V14_SIZE	(sizeof(pak_trailer1) + sizeof(pak_trailer3) + \
+#define PAK_V14_SIZE (sizeof(pak_trailer1) + sizeof(pak_trailer3) + \
 	sizeof(pak_trailer4) + sizeof(pak_trailer10) + sizeof(pak_trailer6) + \
 	sizeof(pak_trailer8) + sizeof(pak_trailer9) + sizeof(pak_trailer11) + \
 	sizeof(pak_trailer12))
 
-#define PAK_VOTHER_SIZE	(sizeof(pak_trailer1) + sizeof(pak_trailer3) + \
+#define PAK_VOTHER_SIZE (sizeof(pak_trailer1) + sizeof(pak_trailer3) + \
 	sizeof(pak_trailer4) + sizeof(pak_trailer6) + sizeof(pak_trailer7) + \
 	sizeof(pak_trailer9) + sizeof(pak_trailer10) + sizeof(pak_trailer11) + \
 	sizeof(pak_trailer13))
 
 #define PAK_VLITE_SIZE (sizeof(pak_trailer1) + sizeof(pak_trailer3))
 
-static UINT16 calculate_sam_video(pak_trailer9 *p9)
+static UINT16 calculate_sam_video(pak_trailer9* p9)
 {
 	UINT16 sam;
 	UINT16 video_base;
@@ -243,22 +243,22 @@ static UINT16 calculate_sam_video(pak_trailer9 *p9)
 
 	sam = (video_base >> 6) & 0x3f8;
 
-	switch(video_end - video_base) {
-	case 512:
+	switch (video_end - video_base) {
+	case 512 :
 		sam |= 0;
 		break;
-	case 1024:
+	case 1024 :
 		sam |= 1;
 		break;
-	case 1536:
-	case 2048:
+	case 1536 :
+	case 2048 :
 		sam |= 2;
 		break;
-	case 3072:
+	case 3072 :
 		sam |= 4;
 		break;
-	case 6144:
-	default:
+	case 6144 :
+	default :
 		sam |= 6;
 		break;
 	}
@@ -266,15 +266,15 @@ static UINT16 calculate_sam_video(pak_trailer9 *p9)
 	return sam;
 }
 
-int pak_decode_trailer(UINT8 *rawtrailer, int rawtrailerlen, pak_decodedtrailer *trailer)
+int pak_decode_trailer(UINT8* rawtrailer, int rawtrailerlen, pak_decodedtrailer* trailer)
 {
 	pak_trailer3 p3;
 	pak_trailer4 p4;
 	pak_trailer6 p6;
 	pak_trailer9 p9;
 	pak_trailer11 p11;
-	pcd_info1 *pcd1 = NULL;
-	pcd_info2 *pcd2 = NULL;
+	pcd_info1* pcd1 = NULL;
+	pcd_info2* pcd2 = NULL;
 
 	union {
 		pak_trailer8 p8;
@@ -284,13 +284,13 @@ int pak_decode_trailer(UINT8 *rawtrailer, int rawtrailerlen, pak_decodedtrailer 
 		} s;
 	} u1;
 
-	switch(rawtrailerlen) {
-	case PAK_V12_SIZE:
-	case PAK_V14_SIZE:
-	case PAK_VOTHER_SIZE:
-	case PAK_VLITE_SIZE:
+	switch (rawtrailerlen) {
+	case PAK_V12_SIZE :
+	case PAK_V14_SIZE :
+	case PAK_VOTHER_SIZE :
+	case PAK_VLITE_SIZE :
 		break;
-	default:
+	default :
 		return 1;
 	}
 
@@ -316,8 +316,7 @@ int pak_decode_trailer(UINT8 *rawtrailer, int rawtrailerlen, pak_decodedtrailer 
 
 	if (rawtrailerlen == PAK_V14_SIZE) {
 		rawtrailer += sizeof(pak_trailer10);
-	}
-	else if (rawtrailerlen == PAK_V12_SIZE) {
+	} else if (rawtrailerlen == PAK_V12_SIZE) {
 		rawtrailer += sizeof(pak_trailer5);
 	}
 
@@ -329,8 +328,7 @@ int pak_decode_trailer(UINT8 *rawtrailer, int rawtrailerlen, pak_decodedtrailer 
 	if (rawtrailerlen == PAK_V14_SIZE) {
 		memcpy(&u1.p8, rawtrailer, sizeof(pak_trailer8));
 		rawtrailer += sizeof(pak_trailer8);
-	}
-	else if (rawtrailerlen != PAK_VLITE_SIZE) {
+	} else if (rawtrailerlen != PAK_VLITE_SIZE) {
 		memcpy(&u1.s.p7, rawtrailer, sizeof(pak_trailer7));
 		rawtrailer += sizeof(pak_trailer7);
 	}
@@ -349,13 +347,12 @@ int pak_decode_trailer(UINT8 *rawtrailer, int rawtrailerlen, pak_decodedtrailer 
 		rawtrailer += sizeof(pak_trailer11);
 
 		/* Is this a fancy image with PC-Dragon Info in it? */
-		pcd1 = (pcd_info1 *) p11.disk_directory;
+		pcd1 = (pcd_info1*)p11.disk_directory;
 		if ((pcd1->magic1[0] == 0xAB) && (pcd1->magic1[1] == 0xBA)) {
 			/* Yes it is! */
 			/* Note! I should be checking the checksum */
-			pcd2 = (pcd_info2 *) p11.disk_name;
-		}
-		else {
+			pcd2 = (pcd_info2*)p11.disk_name;
+		} else {
 			/* No it is not */
 			pcd1 = NULL;
 		}
@@ -363,8 +360,7 @@ int pak_decode_trailer(UINT8 *rawtrailer, int rawtrailerlen, pak_decodedtrailer 
 
 	if (rawtrailerlen == PAK_V14_SIZE) {
 		rawtrailer += sizeof(pak_trailer12);
-	}
-	else if (rawtrailerlen != PAK_VLITE_SIZE) {
+	} else if (rawtrailerlen != PAK_VLITE_SIZE) {
 		memcpy(&u1.s.p13, rawtrailer, sizeof(pak_trailer13));
 		rawtrailer += sizeof(pak_trailer13);
 	}
@@ -385,8 +381,8 @@ int pak_decode_trailer(UINT8 *rawtrailer, int rawtrailerlen, pak_decodedtrailer 
 	trailer->pia[5] = 0x34;
 	trailer->pia[7] = 0x3c;
 
-	switch(rawtrailerlen) {
-	case PAK_V14_SIZE:
+	switch (rawtrailerlen) {
+	case PAK_V14_SIZE :
 		trailer->pia[2] = u1.p8.io_ff02;
 		trailer->pia[3] = u1.p8.io_ff03;
 		trailer->pia[6] = u1.p8.io_ff22;
@@ -394,7 +390,7 @@ int pak_decode_trailer(UINT8 *rawtrailer, int rawtrailerlen, pak_decodedtrailer 
 		trailer->sam |= calculate_sam_video(&p9);
 		break;
 
-	case PAK_VLITE_SIZE:
+	case PAK_VLITE_SIZE :
 		/*
 		 * This is a "lite" format that gives no trailer information except
 		 * for the program counter... I have to set everything up as default
@@ -407,7 +403,7 @@ int pak_decode_trailer(UINT8 *rawtrailer, int rawtrailerlen, pak_decodedtrailer 
 		trailer->reg_s = 0x3d7;
 		break;
 
-	default:
+	default :
 		trailer->pia[2] = u1.s.p13.io_ff02;
 		trailer->pia[3] = u1.s.p13.io_ff03;
 		trailer->pia[6] = u1.s.p13.io_ff22;

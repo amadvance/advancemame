@@ -81,10 +81,9 @@
  *     manufacturer.
  */
 
-static struct
-{
-	UINT8 *GRAM_ptr;
-	UINT8 *RAM6_ptr;
+static struct {
+	UINT8* GRAM_ptr;
+	UINT8* RAM6_ptr;
 
 	UINT16 addr;
 	char raddr_LSB, waddr_LSB;
@@ -98,15 +97,14 @@ static struct
 	int is_image_writable;
 } hsgpl;
 
-enum
-{
+enum {
 	cr_grmena  = 0x0002,
 	cr_bnkinh  = 0x0004,
 	cr_pg      = 0x01f8,
-		cr_pg_mask = 0x3f,
-		cr_pg_shift= 3,
+	cr_pg_mask = 0x3f,
+	cr_pg_shift= 3,
 	cr_crdena  = 0x0200,
-		cr_crdena_bit = 9,
+	cr_crdena_bit = 9,
 	cr_wriena  = 0x0400,
 	cr_scena   = 0x0800,
 	cr_ledena  = 0x1000,
@@ -116,7 +114,7 @@ enum
 };
 
 static void hsgpl_cru_w(int offset, int data);
-static  READ8_HANDLER(hsgpl_dsr_r);
+static READ8_HANDLER(hsgpl_dsr_r);
 
 static const ti99_peb_card_handlers_t hsgpl_handlers =
 {
@@ -126,22 +124,19 @@ static const ti99_peb_card_handlers_t hsgpl_handlers =
 	NULL
 };
 
-enum
-{
+enum {
 	feeprom_grom0 = 0,
 	feeprom_grom1 = 1,
 	feeprom_rom6  = 2,
 	feeprom_dsr   = 3
 };
 
-
-static int ti99_hsgpl_file_load(mame_file *file)
+static int ti99_hsgpl_file_load(mame_file* file)
 {
 	UINT8 version;
 
-
 	/* version flag */
-	if (mame_fread(file, & version, 1) != 1)
+	if (mame_fread(file, &version, 1) != 1)
 		return 1;
 	if (version != 0)
 		return 1;
@@ -169,14 +164,13 @@ static int ti99_hsgpl_file_load(mame_file *file)
 	return 0;
 }
 
-static int ti99_hsgpl_file_save(mame_file *file)
+static int ti99_hsgpl_file_save(mame_file* file)
 {
 	UINT8 version;
 
-
 	/* version flag */
 	version = 0;
-	if (mame_fwrite(file, & version, 1) != 1)
+	if (mame_fwrite(file, &version, 1) != 1)
 		return 1;
 
 	/* save DSR */
@@ -201,23 +195,19 @@ static int ti99_hsgpl_file_save(mame_file *file)
 static int ti99_hsgpl_get_dirty_flag(void)
 {
 	return at29c040a_get_dirty_flag(feeprom_dsr)
-			|| at29c040a_get_dirty_flag(feeprom_grom0)
-			|| at29c040a_get_dirty_flag(feeprom_grom1)
-			|| at29c040a_get_dirty_flag(feeprom_rom6);
+		|| at29c040a_get_dirty_flag(feeprom_grom0)
+		|| at29c040a_get_dirty_flag(feeprom_grom1)
+		|| at29c040a_get_dirty_flag(feeprom_rom6);
 }
-
-
 
 int ti99_hsgpl_load_memcard(void)
 {
-	mame_file *file;
-
+	mame_file* file;
 
 	file = mame_fopen(Machine->gamedrv->name, "hsgpl", FILETYPE_MEMCARD, OSD_FOPEN_READ);
-	if (! file)
-		return /*1*/0;
-	if (ti99_hsgpl_file_load(file))
-	{
+	if (!file)
+		return /*1*/ 0;
+	if (ti99_hsgpl_file_load(file)) {
 		mame_fclose(file);
 		return 1;
 	}
@@ -228,15 +218,13 @@ int ti99_hsgpl_load_memcard(void)
 
 int ti99_hsgpl_save_memcard(void)
 {
-	mame_file *file;
+	mame_file* file;
 
-	if (ti99_hsgpl_get_dirty_flag())
-	{
+	if (ti99_hsgpl_get_dirty_flag()) {
 		file = mame_fopen(Machine->gamedrv->name, "hsgpl", FILETYPE_MEMCARD, OSD_FOPEN_WRITE);
-		if (! file)
+		if (!file)
 			return 1;
-		if (ti99_hsgpl_file_save(file))
-		{
+		if (ti99_hsgpl_file_save(file)) {
 			mame_fclose(file);
 			return 1;
 		}
@@ -260,7 +248,7 @@ void ti99_hsgpl_init(void)
 	hsgpl.cur_port = 0;
 	hsgpl.cur_bank = 0;
 	hsgpl.cru_reg = 0;
-	set_hsgpl_crdena(/*0*/1);
+	set_hsgpl_crdena(/*0*/ 1);
 
 	at29c040a_init_data_ptr(feeprom_grom0, memory_region(region_hsgpl) + offset_hsgpl_grom);
 	at29c040a_init(feeprom_grom0);
@@ -271,9 +259,8 @@ void ti99_hsgpl_init(void)
 	at29c040a_init_data_ptr(feeprom_dsr, memory_region(region_hsgpl) + offset_hsgpl_dsr);
 	at29c040a_init(feeprom_dsr);
 
-	ti99_peb_set_card_handlers(0x1b00, & hsgpl_handlers);
+	ti99_peb_set_card_handlers(0x1b00, &hsgpl_handlers);
 }
-
 
 /**
  * Write hsgpl CRU interface
@@ -285,7 +272,7 @@ static void hsgpl_cru_w(int offset, int data)
 	if (data)
 		hsgpl.cru_reg |= 1 << offset;
 	else
-		hsgpl.cru_reg &= ~ (1 << offset);
+		hsgpl.cru_reg &= ~(1 << offset);
 
 	if (offset == cr_crdena_bit)
 		set_hsgpl_crdena(data);
@@ -294,7 +281,7 @@ static void hsgpl_cru_w(int offset, int data)
 /**
  * Read a byte in hsgpl DSR space
  */
-static  READ8_HANDLER(hsgpl_dsr_r)
+static READ8_HANDLER(hsgpl_dsr_r)
 {
 	int dsr_page = (hsgpl.cru_reg >> cr_pg_shift) & cr_pg_mask;
 
@@ -304,105 +291,94 @@ static  READ8_HANDLER(hsgpl_dsr_r)
 /**
  * GPL read
  */
-READ16_HANDLER ( ti99_hsgpl_gpl_r )
+READ16_HANDLER(ti99_hsgpl_gpl_r)
 {
 	int port;
 	int reply;
 
-
-
 	port = hsgpl.cur_port = (offset & 0x1FE) >> 1;
 
-	if (offset & 1)
-	{	/* read GPL address */
-		hsgpl.waddr_LSB = FALSE;	/* right??? */
+	if (offset & 1) {                /* read GPL address */
+		hsgpl.waddr_LSB = FALSE; /* right??? */
 
-		if (hsgpl.raddr_LSB)
-		{
+		if (hsgpl.raddr_LSB) {
 			reply = ((hsgpl.addr + 1) << 8) & 0xff00;
 			hsgpl.raddr_LSB = FALSE;
-		}
-		else
-		{
+		} else {
 			reply = (hsgpl.addr + 1) & 0xff00;
 			hsgpl.raddr_LSB = TRUE;
 		}
-	}
-	else
-	{	/* read GPL data */
+	} else { /* read GPL data */
 
-		switch (port)
-		{
-		case 0:
-		case 1:
-			if (hsgpl.cru_reg & cr_grmena)
-			{
-				reply = hsgpl.GRAM_ptr[hsgpl.addr + 0x10000*port];
+		switch (port) {
+		case 0 :
+		case 1 :
+			if (hsgpl.cru_reg & cr_grmena) {
+				reply = hsgpl.GRAM_ptr[hsgpl.addr + 0x10000 * port];
 				break;
 			}
-		case 2:
-		case 3:
-		case 4:
-		case 5:
-		case 6:
-		case 7:
-			reply = at29c040a_r(feeprom_grom0, hsgpl.addr + 0x10000*port);
+		case 2 :
+		case 3 :
+		case 4 :
+		case 5 :
+		case 6 :
+		case 7 :
+			reply = at29c040a_r(feeprom_grom0, hsgpl.addr + 0x10000 * port);
 			break;
 
-		case 8:
-		case 9:
-		case 10:
-		case 11:
-		case 12:
-		case 13:
-		case 14:
-		case 15:
-			reply = at29c040a_r(feeprom_grom1, hsgpl.addr + 0x10000*(port-8));
+		case 8 :
+		case 9 :
+		case 10 :
+		case 11 :
+		case 12 :
+		case 13 :
+		case 14 :
+		case 15 :
+			reply = at29c040a_r(feeprom_grom1, hsgpl.addr + 0x10000 * (port - 8));
 			break;
 
-		case 16:
-		case 17:
-		case 18:
-		case 19:
-		case 20:
-		case 21:
-		case 22:
-		case 23:
-			reply = at29c040a_r(feeprom_dsr, hsgpl.addr + 0x10000*(port-16));
+		case 16 :
+		case 17 :
+		case 18 :
+		case 19 :
+		case 20 :
+		case 21 :
+		case 22 :
+		case 23 :
+			reply = at29c040a_r(feeprom_dsr, hsgpl.addr + 0x10000 * (port - 16));
 			break;
 
-		case 24:
-		case 25:
-		case 26:
-		case 27:
-		case 28:
-		case 29:
-		case 30:
-		case 31:
+		case 24 :
+		case 25 :
+		case 26 :
+		case 27 :
+		case 28 :
+		case 29 :
+		case 30 :
+		case 31 :
 			/* The HSGPL software manual says 32-47, but this is incorrect */
-			reply = at29c040a_r(feeprom_rom6, hsgpl.addr + 0x10000*(port-24));
+			reply = at29c040a_r(feeprom_rom6, hsgpl.addr + 0x10000 * (port - 24));
 			break;
 
-		case 32:
-		case 33:
+		case 32 :
+		case 33 :
 			/* This has been verified */
-			reply = hsgpl.GRAM_ptr[hsgpl.addr + 0x10000*(port-32)];
+			reply = hsgpl.GRAM_ptr[hsgpl.addr + 0x10000 * (port - 32)];
 			break;
 
-		case 48:
-		case 49:		/* this mirror is mistakenly used by the hsgpl DSR */
+		case 48 :
+		case 49 : /* this mirror is mistakenly used by the hsgpl DSR */
 			/* This has been verified. */
 			reply = hsgpl.RAM6_ptr[hsgpl.addr];
 			break;
 
-		default:
+		default :
 			logerror("unknown GPL port\n");
 			reply = 0;
 			break;
 		}
 
 		reply <<= 8;
-
 
 		/* increment address */
 		hsgpl.addr++;
@@ -415,102 +391,91 @@ READ16_HANDLER ( ti99_hsgpl_gpl_r )
 /**
  * GPL write
  */
-WRITE16_HANDLER ( ti99_hsgpl_gpl_w )
+WRITE16_HANDLER(ti99_hsgpl_gpl_w)
 {
 	int port;
 
-
-
 	port = hsgpl.cur_port = (offset & 0x1FE) >> 1;
 
-	if (offset & 1)
-	{	/* write GPL address */
+	if (offset & 1) { /* write GPL address */
 		hsgpl.raddr_LSB = FALSE;
 
-		if (hsgpl.waddr_LSB)
-		{
+		if (hsgpl.waddr_LSB) {
 			hsgpl.addr = (hsgpl.addr & 0xFF00) | ((data >> 8) & 0xFF);
 
 			hsgpl.waddr_LSB = FALSE;
-		}
-		else
-		{
+		} else {
 			hsgpl.addr = (data & 0xFF00) | (hsgpl.addr & 0xFF);
 
 			hsgpl.waddr_LSB = TRUE;
 		}
-	}
-	else
-	{	/* write GPL data */
+	} else { /* write GPL data */
 		data = (data >> 8) & 0xFF;
 
-		if (hsgpl.cru_reg & cr_wriena)
-		{
-			switch (port)
-			{
-			case 0:
-			case 1:
-				if (hsgpl.cru_reg & cr_grmena)
-				{
-					hsgpl.GRAM_ptr[hsgpl.addr + 0x10000*port] = data;
+		if (hsgpl.cru_reg & cr_wriena) {
+			switch (port) {
+			case 0 :
+			case 1 :
+				if (hsgpl.cru_reg & cr_grmena) {
+					hsgpl.GRAM_ptr[hsgpl.addr + 0x10000 * port] = data;
 					break;
 				}
-			case 2:
-			case 3:
-			case 4:
-			case 5:
-			case 6:
-			case 7:
-				at29c040a_w(feeprom_grom0, hsgpl.addr + 0x10000*port, data);
+			case 2 :
+			case 3 :
+			case 4 :
+			case 5 :
+			case 6 :
+			case 7 :
+				at29c040a_w(feeprom_grom0, hsgpl.addr + 0x10000 * port, data);
 				break;
 
-			case 8:
-			case 9:
-			case 10:
-			case 11:
-			case 12:
-			case 13:
-			case 14:
-			case 15:
-				at29c040a_w(feeprom_grom1, hsgpl.addr + 0x10000*(port-8), data);
+			case 8 :
+			case 9 :
+			case 10 :
+			case 11 :
+			case 12 :
+			case 13 :
+			case 14 :
+			case 15 :
+				at29c040a_w(feeprom_grom1, hsgpl.addr + 0x10000 * (port - 8), data);
 				break;
 
-			case 16:
-			case 17:
-			case 18:
-			case 19:
-			case 20:
-			case 21:
-			case 22:
-			case 23:
-				at29c040a_w(feeprom_dsr, hsgpl.addr + 0x10000*(port-16), data);
+			case 16 :
+			case 17 :
+			case 18 :
+			case 19 :
+			case 20 :
+			case 21 :
+			case 22 :
+			case 23 :
+				at29c040a_w(feeprom_dsr, hsgpl.addr + 0x10000 * (port - 16), data);
 				break;
 
-			case 24:
-			case 25:
-			case 26:
-			case 27:
-			case 28:
-			case 29:
-			case 30:
-			case 31:
+			case 24 :
+			case 25 :
+			case 26 :
+			case 27 :
+			case 28 :
+			case 29 :
+			case 30 :
+			case 31 :
 				/* The HSGPL manual says 32-47, but this is incorrect */
-				at29c040a_w(feeprom_rom6, hsgpl.addr + 0x10000*(port-24), data);
+				at29c040a_w(feeprom_rom6, hsgpl.addr + 0x10000 * (port - 24), data);
 				break;
 
-			case 32:
-			case 33:
+			case 32 :
+			case 33 :
 				/* This has been verified */
-				hsgpl.GRAM_ptr[hsgpl.addr + 0x10000*(port-32)] = data;
+				hsgpl.GRAM_ptr[hsgpl.addr + 0x10000 * (port - 32)] = data;
 				break;
 
-			case 48:
-			case 49:		/* this mirror is mistakenly used by the hsgpl DSR */
+			case 48 :
+			case 49 : /* this mirror is mistakenly used by the hsgpl DSR */
 				/* This has been verified. */
 				hsgpl.RAM6_ptr[hsgpl.addr] = data;
 				break;
 
-			default:
+			default :
 				logerror("unknown GPL port\n");
 				break;
 			}
@@ -524,46 +489,44 @@ WRITE16_HANDLER ( ti99_hsgpl_gpl_w )
 /**
  * Cartridge space read
  */
-READ16_HANDLER ( ti99_hsgpl_rom6_r )
+READ16_HANDLER(ti99_hsgpl_rom6_r)
 {
 	int port = hsgpl.cur_port;
 	int reply;
 
-	switch (port)
-	{
-	case 0:
-	case 1:
-		if (hsgpl.cru_reg & cr_ramena)
-		{
-			reply = hsgpl.RAM6_ptr[1 + 2*offset + 0x2000*hsgpl.cur_bank + 0x8000*port];
-			reply |= hsgpl.RAM6_ptr[2*offset + 0x2000*hsgpl.cur_bank + 0x8000*port] << 8;
+	switch (port) {
+	case 0 :
+	case 1 :
+		if (hsgpl.cru_reg & cr_ramena) {
+			reply = hsgpl.RAM6_ptr[1 + 2 * offset + 0x2000 * hsgpl.cur_bank + 0x8000 * port];
+			reply |= hsgpl.RAM6_ptr[2 * offset + 0x2000 * hsgpl.cur_bank + 0x8000 * port] << 8;
 			break;
 		}
-	case 2:
-	case 3:
-	case 4:
-	case 5:
-	case 6:
-	case 7:
-	case 8:
-	case 9:
-	case 10:
-	case 11:
-	case 12:
-	case 13:
-	case 14:
-	case 15:
-		reply = at29c040a_r(feeprom_rom6, 1 + 2*offset + 0x2000*hsgpl.cur_bank + 0x8000*port);
-		reply |= at29c040a_r(feeprom_rom6, 2*offset + 0x2000*hsgpl.cur_bank + 0x8000*port) << 8;
+	case 2 :
+	case 3 :
+	case 4 :
+	case 5 :
+	case 6 :
+	case 7 :
+	case 8 :
+	case 9 :
+	case 10 :
+	case 11 :
+	case 12 :
+	case 13 :
+	case 14 :
+	case 15 :
+		reply = at29c040a_r(feeprom_rom6, 1 + 2 * offset + 0x2000 * hsgpl.cur_bank + 0x8000 * port);
+		reply |= at29c040a_r(feeprom_rom6, 2 * offset + 0x2000 * hsgpl.cur_bank + 0x8000 * port) << 8;
 		break;
 
-	case 32:
-	case 33:
-		reply = hsgpl.RAM6_ptr[1 + 2*offset + 0x2000*hsgpl.cur_bank + 0x8000*(port-32)];
-		reply |= hsgpl.RAM6_ptr[2*offset + 0x2000*hsgpl.cur_bank + 0x8000*(port-32)] << 8;
+	case 32 :
+	case 33 :
+		reply = hsgpl.RAM6_ptr[1 + 2 * offset + 0x2000 * hsgpl.cur_bank + 0x8000 * (port - 32)];
+		reply |= hsgpl.RAM6_ptr[2 * offset + 0x2000 * hsgpl.cur_bank + 0x8000 * (port - 32)] << 8;
 		break;
 
-	default:
+	default :
 		logerror("unknown >6000 port\n");
 		reply = 0;
 		break;
@@ -575,18 +538,16 @@ READ16_HANDLER ( ti99_hsgpl_rom6_r )
 /**
  * Cartridge space write
  */
-WRITE16_HANDLER ( ti99_hsgpl_rom6_w )
+WRITE16_HANDLER(ti99_hsgpl_rom6_w)
 {
 	int port = hsgpl.cur_port;
 
-	if (! (hsgpl.cru_reg & cr_bnkinh))
-	{
+	if (!(hsgpl.cru_reg & cr_bnkinh)) {
 		hsgpl.cur_bank = offset & 3;
-		return;		/* right??? */
+		return; /* right??? */
 	}
 
-	if ((hsgpl.cru_reg & cr_mbxena) && (offset == 0x07ff) && ACCESSING_MSB16)
-	{	/* MBX: mapper at 0x6ffe */
+	if ((hsgpl.cru_reg & cr_mbxena) && (offset == 0x07ff) && ACCESSING_MSB16) { /* MBX: mapper at 0x6ffe */
 		hsgpl.cur_bank = (data >> 8) & 0x3;
 		return;
 	}
@@ -596,51 +557,49 @@ WRITE16_HANDLER ( ti99_hsgpl_rom6_w )
 	 * enabled/disabled by the wriena bit).  I guess RAM is unpaged, but it is
 	 * not implemented
 	 */
-	if ((hsgpl.cru_reg & cr_wriena) || ((hsgpl.cru_reg & cr_mbxena) && (offset >= 0x0600) && (offset <= 0x07fe)))
-	{
-		switch (port)
-		{
-		case 0:
-		case 1:
-			if (hsgpl.cru_reg & cr_ramena)
-			{
+	if ((hsgpl.cru_reg & cr_wriena) || ((hsgpl.cru_reg & cr_mbxena) && (offset >= 0x0600) && (offset <= 0x07fe))) {
+		switch (port) {
+		case 0 :
+		case 1 :
+			if (hsgpl.cru_reg & cr_ramena) {
 				if (ACCESSING_LSB16)
-					hsgpl.RAM6_ptr[1 + 2*offset + 0x2000*hsgpl.cur_bank + 0x8000*port] = data;
+					hsgpl.RAM6_ptr[1 + 2 * offset + 0x2000 * hsgpl.cur_bank + 0x8000 * port] = data;
 				if (ACCESSING_MSB16)
-					hsgpl.RAM6_ptr[2*offset + 0x2000*hsgpl.cur_bank + 0x8000*port] = data >> 8;
+					hsgpl.RAM6_ptr[2 * offset + 0x2000 * hsgpl.cur_bank + 0x8000 * port] = data >> 8;
 				break;
 			}
-		case 2:
-		case 3:
-		case 4:
-		case 5:
-		case 6:
-		case 7:
-		case 8:
-		case 9:
-		case 10:
-		case 11:
-		case 12:
-		case 13:
-		case 14:
-		case 15:
+		case 2 :
+		case 3 :
+		case 4 :
+		case 5 :
+		case 6 :
+		case 7 :
+		case 8 :
+		case 9 :
+		case 10 :
+		case 11 :
+		case 12 :
+		case 13 :
+		case 14 :
+		case 15 :
 			/*
 			 * feeprom is normally written to using GPL ports, and I don't know
 			 * writing through >6000 page is enabled
 			 */
 			break;
 
-		case 32:
-		case 33:
+		case 32 :
+		case 33 :
 			if (ACCESSING_LSB16)
-				hsgpl.RAM6_ptr[1 + 2*offset + 0x2000*hsgpl.cur_bank + 0x8000*(port-32)] = data;
+				hsgpl.RAM6_ptr[1 + 2 * offset + 0x2000 * hsgpl.cur_bank + 0x8000 * (port - 32)] = data;
 			if (ACCESSING_MSB16)
-				hsgpl.RAM6_ptr[2*offset + 0x2000*hsgpl.cur_bank + 0x8000*(port-32)] = data >> 8;
+				hsgpl.RAM6_ptr[2 * offset + 0x2000 * hsgpl.cur_bank + 0x8000 * (port - 32)] = data >> 8;
 			break;
 
-		default:
+		default :
 			logerror("unknown >6000 port\n");
 			break;
 		}
 	}
 }
+

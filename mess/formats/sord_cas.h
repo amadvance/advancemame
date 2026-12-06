@@ -12,3 +12,4 @@
 CASSETTE_FORMATLIST_EXTERN(sordm5_cassette_formats);
 
 #endif /* SORD_CAS_H */
+

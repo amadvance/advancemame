@@ -35,9 +35,11 @@
 #ifndef __LCD_H
 #define __LCD_H
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 #include "extra.h"
 
@@ -48,7 +50,7 @@ extern "C" {
 typedef struct adv_lcd_struct {
 	int f; /**< Socket. */
 
-	unsigned width; /**< Display width. */
+	unsigned width;  /**< Display width. */
 	unsigned height; /**< Display height. */
 
 	adv_bool mute_flag; /**< Disable any output. */
@@ -63,9 +65,11 @@ adv_error adv_lcd_display(adv_lcd* context, unsigned row, const char* text, int 
 
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

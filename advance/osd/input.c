@@ -232,7 +232,6 @@ int mame_mousecode(int mouse, int button)
 	return mouse_map[mouse] + button;
 }
 
-
 /**************************************************************************/
 /* MAME input map */
 
@@ -254,22 +253,22 @@ static char input_name_map[INPUT_DIGITAL_MAX][INPUT_NAME_MAX];
 
 /** Analog inputs. */
 /*@{*/
-#define INPUT_ANALOG_PADDLE_X 0
-#define INPUT_ANALOG_PADDLE_Y 1
-#define INPUT_ANALOG_STICK_X 2
-#define INPUT_ANALOG_STICK_Y 3
-#define INPUT_ANALOG_STICK_Z 4
-#define INPUT_ANALOG_LIGHTGUN_X 5
-#define INPUT_ANALOG_LIGHTGUN_Y 6
-#define INPUT_ANALOG_PEDAL 7
-#define INPUT_ANALOG_PEDAL2 8
-#define INPUT_ANALOG_PEDAL3 9
-#define INPUT_ANALOG_DIAL_X 10
-#define INPUT_ANALOG_DIAL_Y 11
+#define INPUT_ANALOG_PADDLE_X    0
+#define INPUT_ANALOG_PADDLE_Y    1
+#define INPUT_ANALOG_STICK_X     2
+#define INPUT_ANALOG_STICK_Y     3
+#define INPUT_ANALOG_STICK_Z     4
+#define INPUT_ANALOG_LIGHTGUN_X  5
+#define INPUT_ANALOG_LIGHTGUN_Y  6
+#define INPUT_ANALOG_PEDAL       7
+#define INPUT_ANALOG_PEDAL2      8
+#define INPUT_ANALOG_PEDAL3      9
+#define INPUT_ANALOG_DIAL_X      10
+#define INPUT_ANALOG_DIAL_Y      11
 #define INPUT_ANALOG_TRACKBALL_X 12
 #define INPUT_ANALOG_TRACKBALL_Y 13
-#define INPUT_ANALOG_MOUSE_X 14
-#define INPUT_ANALOG_MOUSE_Y 15
+#define INPUT_ANALOG_MOUSE_X     14
+#define INPUT_ANALOG_MOUSE_Y     15
 /*@}*/
 
 struct analog_axe_info {
@@ -937,7 +936,7 @@ static adv_error validate_digital(unsigned* map)
 	i = 0;
 	while (i < INPUT_MAP_MAX && map[i] != DIGITAL_SPECIAL_NONE) {
 		switch (map[i]) {
-		case DIGITAL_SPECIAL_OR:
+		case DIGITAL_SPECIAL_OR :
 			/* allow concatenation with the previous mapping */
 			if ((!operand || !positive) && i > 0)
 				return -1;
@@ -945,13 +944,13 @@ static adv_error validate_digital(unsigned* map)
 			positive = 0;
 			operand = 0;
 			break;
-		case DIGITAL_SPECIAL_NOT:
+		case DIGITAL_SPECIAL_NOT :
 			if (pred_not)
 				return 0;
 			pred_not = !pred_not;
 			operand = 0;
 			break;
-		default:
+		default :
 			if (!pred_not)
 				positive = 1;
 			pred_not = 0;
@@ -1260,31 +1259,31 @@ void advance_input_print_digital(char* buffer, unsigned buffer_size, unsigned* s
 		} else {
 			char name[DEVICE_NAME_MAX];
 			switch (DIGITAL_TYPE_GET(v)) {
-			case DIGITAL_TYPE_KBD:
+			case DIGITAL_TYPE_KBD :
 				if (buffer[0] != 0)
 					sncat(buffer, buffer_size, " ");
 				output_keyboard_name(DIGITAL_KBD_BOARD_GET(v), name);
 				sncatf(buffer, buffer_size, "keyboard[%s,%s]", name, key_name(DIGITAL_KBD_KEY_GET(v)));
 				break;
-			case DIGITAL_TYPE_JOY:
+			case DIGITAL_TYPE_JOY :
 				if (buffer[0] != 0)
 					sncat(buffer, buffer_size, " ");
 				output_joystick_name(DIGITAL_JOY_DEV_GET(v), name);
 				sncatf(buffer, buffer_size, "joystick_digital[%s,%d,%d,%d]", name, DIGITAL_JOY_STICK_GET(v), DIGITAL_JOY_AXE_GET(v), DIGITAL_JOY_DIR_GET(v));
 				break;
-			case DIGITAL_TYPE_JOY_BUTTON:
+			case DIGITAL_TYPE_JOY_BUTTON :
 				if (buffer[0] != 0)
 					sncat(buffer, buffer_size, " ");
 				output_joystick_name(DIGITAL_JOY_BUTTON_DEV_GET(v), name);
 				sncatf(buffer, buffer_size, "joystick_button[%s,%s]", name, joy_button_name(DIGITAL_JOY_BUTTON_BUTTON_GET(v)));
 				break;
-			case DIGITAL_TYPE_MOUSE_BUTTON:
+			case DIGITAL_TYPE_MOUSE_BUTTON :
 				if (buffer[0] != 0)
 					sncat(buffer, buffer_size, " ");
 				output_mouse_name(DIGITAL_MOUSE_BUTTON_DEV_GET(v), name);
 				sncatf(buffer, buffer_size, "mouse_button[%s,%s]", name, mouse_button_name(DIGITAL_MOUSE_BUTTON_BUTTON_GET(v)));
 				break;
-			default:
+			default :
 				log_std(("ERROR:input: unknown input type %d (type:%d) in digital\n", v, DIGITAL_TYPE_GET(v)));
 				break;
 			}
@@ -1516,11 +1515,11 @@ adv_error advance_input_parse_analogvalue(int* keydelta, int* sensitivity, int* 
 		if (c == 0) { /* LEGACY for 0.84 */
 			value = tag;
 			switch (n) {
-			case 0: tag = "keydelta"; break;
-			case 1: tag = "sensitivity"; break;
-			case 2: tag = "reverse"; break;
-			case 3: tag = "centerdelta"; break;
-			default: tag = "none"; break;
+			case 0 : tag = "keydelta"; break;
+			case 1 : tag = "sensitivity"; break;
+			case 2 : tag = "reverse"; break;
+			case 3 : tag = "centerdelta"; break;
+			default : tag = "none"; break;
 			}
 		} else {
 			value = stoken(&c, &q, token, "", "");
@@ -2562,7 +2561,7 @@ adv_bool advance_input_digital_pressed(struct advance_input_context* context, un
 	type = DIGITAL_TYPE_GET(code);
 
 	switch (type) {
-	case DIGITAL_TYPE_KBD: {
+	case DIGITAL_TYPE_KBD : {
 		unsigned b = DIGITAL_KBD_BOARD_GET(code);
 		unsigned k = DIGITAL_KBD_KEY_GET(code);
 		if (b < INPUT_KEYBOARD_MAX && k < KEYB_MAX) {
@@ -2576,7 +2575,7 @@ adv_bool advance_input_digital_pressed(struct advance_input_context* context, un
 		}
 		break;
 	}
-	case DIGITAL_TYPE_JOY: {
+	case DIGITAL_TYPE_JOY : {
 		unsigned j = DIGITAL_JOY_DEV_GET(code);
 		unsigned s = DIGITAL_JOY_STICK_GET(code);
 		unsigned a = DIGITAL_JOY_AXE_GET(code);
@@ -2585,14 +2584,14 @@ adv_bool advance_input_digital_pressed(struct advance_input_context* context, un
 			return context->state.joystick_digital_current[j][s][a][d];
 		break;
 	}
-	case DIGITAL_TYPE_JOY_BUTTON: {
+	case DIGITAL_TYPE_JOY_BUTTON : {
 		unsigned j = DIGITAL_JOY_BUTTON_DEV_GET(code);
 		unsigned b = DIGITAL_JOY_BUTTON_BUTTON_GET(code);
 		if (j < INPUT_JOY_MAX && b < JOYB_MAX)
 			return context->state.joystick_button_current[j][b];
 		break;
 	}
-	case DIGITAL_TYPE_MOUSE_BUTTON: {
+	case DIGITAL_TYPE_MOUSE_BUTTON : {
 		unsigned m = DIGITAL_MOUSE_BUTTON_DEV_GET(code);
 		unsigned b = DIGITAL_MOUSE_BUTTON_BUTTON_GET(code);
 		if (m < INPUT_MOUSE_MAX && b < MOUSEB_MAX)
@@ -2765,7 +2764,7 @@ static int advance_input_analog_read(struct advance_input_context* context, unsi
 /**
  * Return a list of all available input codes.
  */
-const os_code_info *osd_get_code_list(void)
+const os_code_info* osd_get_code_list(void)
 {
 	struct advance_input_context* context = &CONTEXT.input;
 
@@ -2799,55 +2798,55 @@ INT32 osd_get_analog_value(unsigned type, unsigned player, int* analog_type)
 	log_debug(("emu:input: osd_get_analog_value(type:%d, player:%d)\n", type, player));
 
 	switch (type) {
-	case IPT_PADDLE:
+	case IPT_PADDLE :
 		value_type = advance_input_analog_read(context, player, INPUT_ANALOG_PADDLE_X, INPUT_ANALOG_RELATIVE, &value);
 		break;
-	case IPT_PADDLE_V:
+	case IPT_PADDLE_V :
 		value_type = advance_input_analog_read(context, player, INPUT_ANALOG_PADDLE_Y, INPUT_ANALOG_RELATIVE, &value);
 		break;
-	case IPT_AD_STICK_X:
+	case IPT_AD_STICK_X :
 		value_type = advance_input_analog_read(context, player, INPUT_ANALOG_STICK_X, INPUT_ANALOG_ABSOLUTE, &value);
 		break;
-	case IPT_AD_STICK_Y:
+	case IPT_AD_STICK_Y :
 		value_type = advance_input_analog_read(context, player, INPUT_ANALOG_STICK_Y, INPUT_ANALOG_ABSOLUTE, &value);
 		break;
-	case IPT_AD_STICK_Z:
+	case IPT_AD_STICK_Z :
 		value_type = advance_input_analog_read(context, player, INPUT_ANALOG_STICK_Z, INPUT_ANALOG_ABSOLUTE, &value);
 		break;
-	case IPT_LIGHTGUN_X:
+	case IPT_LIGHTGUN_X :
 		value_type = advance_input_analog_read(context, player, INPUT_ANALOG_LIGHTGUN_X, INPUT_ANALOG_RELATIVE, &value);
 		break;
-	case IPT_LIGHTGUN_Y:
+	case IPT_LIGHTGUN_Y :
 		value_type = advance_input_analog_read(context, player, INPUT_ANALOG_LIGHTGUN_Y, INPUT_ANALOG_RELATIVE, &value);
 		break;
-	case IPT_PEDAL:
+	case IPT_PEDAL :
 		value_type = advance_input_analog_read(context, player, INPUT_ANALOG_PEDAL, INPUT_ANALOG_ABSOLUTE, &value);
 		break;
-	case IPT_PEDAL2:
+	case IPT_PEDAL2 :
 		value_type = advance_input_analog_read(context, player, INPUT_ANALOG_PEDAL2, INPUT_ANALOG_ABSOLUTE, &value);
 		break;
-	case IPT_PEDAL3:
+	case IPT_PEDAL3 :
 		value_type = advance_input_analog_read(context, player, INPUT_ANALOG_PEDAL3, INPUT_ANALOG_ABSOLUTE, &value);
 		break;
-	case IPT_DIAL:
+	case IPT_DIAL :
 		value_type = advance_input_analog_read(context, player, INPUT_ANALOG_DIAL_X, INPUT_ANALOG_RELATIVE, &value);
 		break;
-	case IPT_DIAL_V:
+	case IPT_DIAL_V :
 		value_type = advance_input_analog_read(context, player, INPUT_ANALOG_DIAL_Y, INPUT_ANALOG_RELATIVE, &value);
 		break;
-	case IPT_TRACKBALL_X:
+	case IPT_TRACKBALL_X :
 		value_type = advance_input_analog_read(context, player, INPUT_ANALOG_TRACKBALL_X, INPUT_ANALOG_RELATIVE, &value);
 		break;
-	case IPT_TRACKBALL_Y:
+	case IPT_TRACKBALL_Y :
 		value_type = advance_input_analog_read(context, player, INPUT_ANALOG_TRACKBALL_Y, INPUT_ANALOG_RELATIVE, &value);
 		break;
-	case IPT_MOUSE_X:
+	case IPT_MOUSE_X :
 		value_type = advance_input_analog_read(context, player, INPUT_ANALOG_MOUSE_X, INPUT_ANALOG_RELATIVE, &value);
 		break;
-	case IPT_MOUSE_Y:
+	case IPT_MOUSE_Y :
 		value_type = advance_input_analog_read(context, player, INPUT_ANALOG_MOUSE_Y, INPUT_ANALOG_RELATIVE, &value);
 		break;
-	default:
+	default :
 		log_std(("ERROR:input: invalid port type %d\n", type));
 		value_type = ANALOG_TYPE_NONE;
 		value = 0;

@@ -239,7 +239,7 @@ adv_lcd* adv_lcd_init(const char* address, unsigned timeout)
 	memset(&server_addr, 0, sizeof(server_addr));
 	server_addr.sin_family = AF_INET;
 	server_addr.sin_port = htons(port);
-	server_addr.sin_addr = *(struct in_addr *)host->h_addr;
+	server_addr.sin_addr = *(struct in_addr*)host->h_addr;
 
 	context = malloc(sizeof(adv_lcd));
 	if (!context)

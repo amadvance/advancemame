@@ -5,27 +5,25 @@
 #include "driver.h"
 #include "destroyr.h"
 
-struct destroyr_noise_context
-{
+struct destroyr_noise_context {
 	UINT16 shift;
 	double hphase, vphase;
 	int clock;
 };
 
-static void destroyr_noise_reset(struct node_description *node)
+static void destroyr_noise_reset(struct node_description* node)
 {
 	memset(node->context, 0, sizeof(struct destroyr_noise_context));
 	node->output = 0;
 }
 
-static void destroyr_noise_step(struct node_description *node)
+static void destroyr_noise_step(struct node_description* node)
 {
-	struct destroyr_noise_context *state = node->context;
+	struct destroyr_noise_context* state = node->context;
 	double dt = 1.0 / (8 * Machine->sample_rate);
 	double result = 0;
 	int i;
-	for (i = 0; i < 8; i++)
-	{
+	for (i = 0; i < 8; i++) {
 		int clock;
 		state->hphase += 15750 * dt;
 		state->vphase += 984.375 * dt;
@@ -35,8 +33,7 @@ static void destroyr_noise_step(struct node_description *node)
 			(state->vphase < 0.5 && !*node->input[2]);
 		if (!*node->input[0])
 			state->shift = 0;
-		else if (clock && !state->clock)
-		{
+		else if (clock && !state->clock) {
 			int feedback = ((state->shift >> 13) ^ (state->shift >> 14) ^ 1) & 1;
 			state->shift = (state->shift << 1) | feedback;
 		}
@@ -83,10 +80,11 @@ DISCRETE_SOUND_START(destroyr_sound)
 	DISCRETE_CRFILTER(NODE_13, 1, NODE_11, RES_K(68), CAP_U(0.1))
 	DISCRETE_MULTIPLY(NODE_14, 1, NODE_13, NODE_12)
 	DISCRETE_GAIN(NODE_15, NODE_14, 0.25)
-
-	{ NODE_20, DST_CUSTOM, 3,
+	{
+		NODE_20, DST_CUSTOM, 3,
 		{ DESTROYR_NOISE, DESTROYR_EXPLO, DESTROYR_SONLAT },
-		{ 0, 0, 0 }, &destroyr_noise_module, "Destroyer noise" },
+		{ 0, 0, 0 }, &destroyr_noise_module, "Destroyer noise"
+	},
 	DISCRETE_MULTIPLY(NODE_21, 1, NODE_20, DESTROYR_LAUNCH)
 	DISCRETE_FILTER2(NODE_22, 1, NODE_21, 1.0 / (2 * M_PI * RES_K(3.9) * CAP_U(0.022)), 2, DISC_FILTER_BANDPASS)
 
@@ -104,3 +102,4 @@ DISCRETE_SOUND_START(destroyr_sound)
 	DISCRETE_MIXER5(NODE_90, DESTROYR_ATTRACT, NODE_15, NODE_22, NODE_34, NODE_35, NODE_36, &destroyr_mixer)
 	DISCRETE_OUTPUT(NODE_90, 8000)
 DISCRETE_SOUND_END
+

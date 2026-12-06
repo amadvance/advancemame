@@ -10,3 +10,4 @@
 void intel82439tx_init(void);
 
 #endif /* I82439TX_H */
+

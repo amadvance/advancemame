@@ -41,9 +41,9 @@
 #define CALIBRATION_NONE 0
 #define CALIBRATION_AUTO 1
 
-#define FILTER_NONE 0
-#define FILTER_AUTO 1
-#define FILTER_TIME 2
+#define FILTER_NONE  0
+#define FILTER_AUTO  1
+#define FILTER_TIME  2
 #define FILTER_VALUE 3
 
 struct lgallegro_option_struct {
@@ -53,9 +53,9 @@ struct lgallegro_option_struct {
 
 static struct lgallegro_option_struct lgallegro_option;
 
-#define LG_MAX 8
+#define LG_MAX       8
 #define LG_STICK_MAX 8
-#define LG_AXE_MAX 8
+#define LG_AXE_MAX   8
 
 struct joystick_axe_context {
 	int v;
@@ -70,7 +70,7 @@ struct joystick_item_context {
 };
 
 struct joystickb_lgallegro_context {
-	int id; /**< Joystick identifier. */
+	int id;              /**< Joystick identifier. */
 	target_clock_t last; /**< Time of the last poll. */
 	struct joystick_item_context map[LG_MAX];
 };

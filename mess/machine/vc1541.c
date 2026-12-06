@@ -116,8 +116,7 @@
 #define WRITEPROTECTED 0
 
 /* 0 summarized, 1 computer, 2 vc1541 */
-static struct
-{
+static struct {
 	int atn[3], data[3], clock[3];
 }
 serial;
@@ -128,8 +127,7 @@ serial;
  */
 typedef enum { TypeVC1541, TypeC1551, Type2031 } CBM_Drive_Emu_type;
 
-typedef struct
-{
+typedef struct {
 	int cpunumber;
 	CBM_Drive_Emu_type type;
 	union {
@@ -143,7 +141,7 @@ typedef struct
 		} ieee488;
 		struct {
 			UINT8 cpu_ddr, cpu_port;
-			void *timer;
+			void* timer;
 		} c1551;
 	} drive;
 
@@ -154,10 +152,10 @@ typedef struct
 	double track;
 	int clock;
 
-	void *timer;
+	void* timer;
 
 	struct {
-		UINT8 data[(1+2+2+1+256/4+4)*5];
+		UINT8 data[(1 + 2 + 2 + 1 + 256 / 4 + 4) * 5];
 		int sync;
 		int ready;
 		int ffcount;
@@ -166,15 +164,15 @@ typedef struct
 	struct {
 		int pos; /* position  in sector */
 		int sector;
-		UINT8 *data;
+		UINT8* data;
 	} d64;
 } CBM_Drive_Emu;
 
-CBM_Drive_Emu vc1541_static= { 0 }, *vc1541 = &vc1541_static;
+CBM_Drive_Emu vc1541_static = { 0 }, * vc1541 = &vc1541_static;
 
 /* four different frequencies for the 4 different zones on the disk */
-static double vc1541_times[4]= {
-	13/16e6, 14/16e6, 15/16e6, 16/16e6
+static double vc1541_times[4] = {
+	13 / 16e6, 14 / 16e6, 15 / 16e6, 16 / 16e6
 };
 
 /*
@@ -208,23 +206,22 @@ static int bin_2_gcr[] =
 	9, 0x19, 0x1a, 0x1b, 0xd, 0x1d, 0x1e, 0x15
 };
 
-
-static void gcr_double_2_gcr(UINT8 a, UINT8 b, UINT8 c, UINT8 d, UINT8 *dest)
+static void gcr_double_2_gcr(UINT8 a, UINT8 b, UINT8 c, UINT8 d, UINT8* dest)
 {
 	UINT8 gcr[8];
-	gcr[0]=bin_2_gcr[a>>4];
-	gcr[1]=bin_2_gcr[a&0xf];
-	gcr[2]=bin_2_gcr[b>>4];
-	gcr[3]=bin_2_gcr[b&0xf];
-	gcr[4]=bin_2_gcr[c>>4];
-	gcr[5]=bin_2_gcr[c&0xf];
-	gcr[6]=bin_2_gcr[d>>4];
-	gcr[7]=bin_2_gcr[d&0xf];
-	dest[0]=(gcr[0]<<3)|(gcr[1]>>2);
-	dest[1]=(gcr[1]<<6)|(gcr[2]<<1)|(gcr[3]>>4);
-	dest[2]=(gcr[3]<<4)|(gcr[4]>>1);
-	dest[3]=(gcr[4]<<7)|(gcr[5]<<2)|(gcr[6]>>3);
-	dest[4]=(gcr[6]<<5)|gcr[7];
+	gcr[0] = bin_2_gcr[a >> 4];
+	gcr[1] = bin_2_gcr[a & 0xf];
+	gcr[2] = bin_2_gcr[b >> 4];
+	gcr[3] = bin_2_gcr[b & 0xf];
+	gcr[4] = bin_2_gcr[c >> 4];
+	gcr[5] = bin_2_gcr[c & 0xf];
+	gcr[6] = bin_2_gcr[d >> 4];
+	gcr[7] = bin_2_gcr[d & 0xf];
+	dest[0] = (gcr[0] << 3) | (gcr[1] >> 2);
+	dest[1] = (gcr[1] << 6) | (gcr[2] << 1) | (gcr[3] >> 4);
+	dest[2] = (gcr[3] << 4) | (gcr[4] >> 1);
+	dest[3] = (gcr[4] << 7) | (gcr[5] << 2) | (gcr[6] >> 3);
+	dest[4] = (gcr[6] << 5) | gcr[7];
 }
 
 static struct {
@@ -234,41 +231,41 @@ static struct {
 
 static void vc1541_sector_start(void)
 {
-	gcr_helper.count=0;
+	gcr_helper.count = 0;
 }
 
-static void vc1541_sector_data(UINT8 data, int *pos)
+static void vc1541_sector_data(UINT8 data, int* pos)
 {
-	gcr_helper.data[gcr_helper.count++]=data;
-	if (gcr_helper.count==4) {
+	gcr_helper.data[gcr_helper.count++] = data;
+	if (gcr_helper.count == 4) {
 		gcr_double_2_gcr(gcr_helper.data[0], gcr_helper.data[1],
-						 gcr_helper.data[2], gcr_helper.data[3],
-						 vc1541->head.data+*pos);
-		*pos=*pos+5;
-		gcr_helper.count=0;
+			gcr_helper.data[2], gcr_helper.data[3],
+			vc1541->head.data + *pos);
+		*pos = *pos + 5;
+		gcr_helper.count = 0;
 	}
 }
 
-static void vc1541_sector_end(int *pos)
+static void vc1541_sector_end(int* pos)
 {
-	assert(gcr_helper.count==0);
+	assert(gcr_helper.count == 0);
 }
 
 static void vc1541_sector_to_gcr(int track, int sector)
 {
-	int i=0, j, offset, chksum=0;
+	int i = 0, j, offset, chksum = 0;
 
-	if (vc1541->d64.data==NULL) return;
-	vc1541->head.data[i++]=0xff;
-	vc1541->head.data[i++]=0xff;
-	vc1541->head.data[i++]=0xff;
-	vc1541->head.data[i++]=0xff;
-	vc1541->head.data[i++]=0xff;
+	if (vc1541->d64.data == NULL) return;
+	vc1541->head.data[i++] = 0xff;
+	vc1541->head.data[i++] = 0xff;
+	vc1541->head.data[i++] = 0xff;
+	vc1541->head.data[i++] = 0xff;
+	vc1541->head.data[i++] = 0xff;
 	vc1541_sector_start();
 
 	vc1541_sector_data(8, &i);
-	chksum= sector^track
-		^vc1541->d64.data[D64_TRACK_ID1]^vc1541->d64.data[D64_TRACK_ID2];
+	chksum = sector ^ track
+		^ vc1541->d64.data[D64_TRACK_ID1] ^ vc1541->d64.data[D64_TRACK_ID2];
 	vc1541_sector_data(chksum, &i);
 	vc1541_sector_data(sector, &i);
 	vc1541_sector_data(track, &i);
@@ -279,96 +276,95 @@ static void vc1541_sector_to_gcr(int track, int sector)
 	vc1541_sector_end(&i);
 
 	/* 5 - 10 gcr bytes cap */
-	gcr_double_2_gcr(0, 0, 0, 0, vc1541->head.data+i);i+=5;
-	gcr_double_2_gcr(0, 0, 0, 0, vc1541->head.data+i);i+=5;
-	vc1541->head.data[i++]=0xff;
-	vc1541->head.data[i++]=0xff;
-	vc1541->head.data[i++]=0xff;
-	vc1541->head.data[i++]=0xff;
-	vc1541->head.data[i++]=0xff;
+	gcr_double_2_gcr(0, 0, 0, 0, vc1541->head.data + i); i += 5;
+	gcr_double_2_gcr(0, 0, 0, 0, vc1541->head.data + i); i += 5;
+	vc1541->head.data[i++] = 0xff;
+	vc1541->head.data[i++] = 0xff;
+	vc1541->head.data[i++] = 0xff;
+	vc1541->head.data[i++] = 0xff;
+	vc1541->head.data[i++] = 0xff;
 	vc1541_sector_data(0x7, &i);
 
-	chksum=0;
-	for (offset=d64_tracksector2offset(track,sector), j=0; j<256; j++) {
-		chksum^=vc1541->d64.data[offset];
+	chksum = 0;
+	for (offset = d64_tracksector2offset(track, sector), j = 0; j < 256; j++) {
+		chksum ^= vc1541->d64.data[offset];
 		vc1541_sector_data(vc1541->d64.data[offset++], &i);
 	}
 	vc1541_sector_data(chksum, &i);
 	vc1541_sector_data(0, &i); /* padding up */
 	vc1541_sector_data(0, &i);
 	vc1541_sector_end(&i);
-	gcr_double_2_gcr(0, 0, 0, 0, vc1541->head.data+i);i+=5;
-	gcr_double_2_gcr(0, 0, 0, 0, vc1541->head.data+i);i+=5;
+	gcr_double_2_gcr(0, 0, 0, 0, vc1541->head.data + i); i += 5;
+	gcr_double_2_gcr(0, 0, 0, 0, vc1541->head.data + i); i += 5;
 }
 
-ADDRESS_MAP_START( vc1541_readmem , ADDRESS_SPACE_PROGRAM, 8)
-	AM_RANGE(0x0000, 0x07ff) AM_READ( MRA8_RAM)
-	AM_RANGE(0x1800, 0x180f) AM_READ( via_2_r)		   /* 0 and 1 used in vc20 */
-	AM_RANGE(0x1810, 0x189f) AM_READ( MRA8_NOP) /* for debugger */
-	AM_RANGE(0x1c00, 0x1c0f) AM_READ( via_3_r)
-	AM_RANGE(0x1c10, 0x1c9f) AM_READ( MRA8_NOP) /* for debugger */
-	AM_RANGE(0xc000, 0xffff) AM_READ( MRA8_ROM)
+ADDRESS_MAP_START(vc1541_readmem, ADDRESS_SPACE_PROGRAM, 8)
+	AM_RANGE(0x0000, 0x07ff) AM_READ(MRA8_RAM)
+	AM_RANGE(0x1800, 0x180f) AM_READ(via_2_r)  /* 0 and 1 used in vc20 */
+	AM_RANGE(0x1810, 0x189f) AM_READ(MRA8_NOP) /* for debugger */
+	AM_RANGE(0x1c00, 0x1c0f) AM_READ(via_3_r)
+	AM_RANGE(0x1c10, 0x1c9f) AM_READ(MRA8_NOP) /* for debugger */
+	AM_RANGE(0xc000, 0xffff) AM_READ(MRA8_ROM)
 ADDRESS_MAP_END
 
-ADDRESS_MAP_START( vc1541_writemem , ADDRESS_SPACE_PROGRAM, 8)
-	AM_RANGE(0x0000, 0x07ff) AM_WRITE( MWA8_RAM)
-	AM_RANGE(0x1800, 0x180f) AM_WRITE( via_2_w)
-	AM_RANGE(0x1c00, 0x1c0f) AM_WRITE( via_3_w)
-	AM_RANGE(0xc000, 0xffff) AM_WRITE( MWA8_ROM)
+ADDRESS_MAP_START(vc1541_writemem, ADDRESS_SPACE_PROGRAM, 8)
+	AM_RANGE(0x0000, 0x07ff) AM_WRITE(MWA8_RAM)
+	AM_RANGE(0x1800, 0x180f) AM_WRITE(via_2_w)
+	AM_RANGE(0x1c00, 0x1c0f) AM_WRITE(via_3_w)
+	AM_RANGE(0xc000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
 
-ADDRESS_MAP_START( dolphin_readmem , ADDRESS_SPACE_PROGRAM, 8)
-	AM_RANGE(0x0000, 0x07ff) AM_READ( MRA8_RAM)
-	AM_RANGE(0x1800, 0x180f) AM_READ( via_2_r)		   /* 0 and 1 used in vc20 */
-	AM_RANGE(0x1c00, 0x1c0f) AM_READ( via_3_r)
-	AM_RANGE(0x8000, 0x9fff) AM_READ( MRA8_RAM)
-	AM_RANGE(0xa000, 0xffff) AM_READ( MRA8_ROM)
+ADDRESS_MAP_START(dolphin_readmem, ADDRESS_SPACE_PROGRAM, 8)
+	AM_RANGE(0x0000, 0x07ff) AM_READ(MRA8_RAM)
+	AM_RANGE(0x1800, 0x180f) AM_READ(via_2_r) /* 0 and 1 used in vc20 */
+	AM_RANGE(0x1c00, 0x1c0f) AM_READ(via_3_r)
+	AM_RANGE(0x8000, 0x9fff) AM_READ(MRA8_RAM)
+	AM_RANGE(0xa000, 0xffff) AM_READ(MRA8_ROM)
 ADDRESS_MAP_END
 
-ADDRESS_MAP_START( dolphin_writemem , ADDRESS_SPACE_PROGRAM, 8)
-	AM_RANGE(0x0000, 0x07ff) AM_WRITE( MWA8_RAM)
-	AM_RANGE(0x1800, 0x180f) AM_WRITE( via_2_w)
-	AM_RANGE(0x1c00, 0x1c0f) AM_WRITE( via_3_w)
-	AM_RANGE(0x8000, 0x9fff) AM_WRITE( MWA8_RAM)
-	AM_RANGE(0xa000, 0xffff) AM_WRITE( MWA8_ROM)
+ADDRESS_MAP_START(dolphin_writemem, ADDRESS_SPACE_PROGRAM, 8)
+	AM_RANGE(0x0000, 0x07ff) AM_WRITE(MWA8_RAM)
+	AM_RANGE(0x1800, 0x180f) AM_WRITE(via_2_w)
+	AM_RANGE(0x1c00, 0x1c0f) AM_WRITE(via_3_w)
+	AM_RANGE(0x8000, 0x9fff) AM_WRITE(MWA8_RAM)
+	AM_RANGE(0xa000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
-
 
 static void vc1541_timer(int param)
 {
-	if (vc1541->clock==0) {
-		vc1541->clock=1;
-		vc1541->head.ready=0;
-		vc1541->head.sync=0;
-		if (vc1541->type==TypeVC1541) {
+	if (vc1541->clock == 0) {
+		vc1541->clock = 1;
+		vc1541->head.ready = 0;
+		vc1541->head.sync = 0;
+		if (vc1541->type == TypeVC1541) {
 			cpunum_set_input_line(vc1541->cpunumber, M6502_SET_OVERFLOW, 1);
-			via_3_ca1_w(0,1);
+			via_3_ca1_w(0, 1);
 		}
 		return;
 	}
-	if (++(vc1541->d64.pos)>=sizeof(vc1541->head.data)) {
-		if (++(vc1541->d64.sector)>=
-			d64_sectors_per_track[(int)vc1541->track-1]) {
-			vc1541->d64.sector=0;
+	if (++(vc1541->d64.pos) >= sizeof(vc1541->head.data)) {
+		if (++(vc1541->d64.sector) >=
+			d64_sectors_per_track[(int)vc1541->track - 1]) {
+			vc1541->d64.sector = 0;
 		}
-		vc1541_sector_to_gcr((int)vc1541->track,vc1541->d64.sector);
-		vc1541->d64.pos=0;
+		vc1541_sector_to_gcr((int)vc1541->track, vc1541->d64.sector);
+		vc1541->d64.pos = 0;
 	}
-	vc1541->head.ready=1;
-	if (vc1541->head.data[vc1541->d64.pos]==0xff) {
+	vc1541->head.ready = 1;
+	if (vc1541->head.data[vc1541->d64.pos] == 0xff) {
 		vc1541->head.ffcount++;
-		if (vc1541->head.ffcount==5) {
-			vc1541->head.sync=1;
+		if (vc1541->head.ffcount == 5) {
+			vc1541->head.sync = 1;
 		}
 	} else {
-		vc1541->head.ffcount=0;
-		vc1541->head.sync=0;
+		vc1541->head.ffcount = 0;
+		vc1541->head.sync = 0;
 	}
-	if (vc1541->type==TypeVC1541) {
+	if (vc1541->type == TypeVC1541) {
 		cpunum_set_input_line(vc1541->cpunumber, M6502_SET_OVERFLOW, 0);
-		via_3_ca1_w(0,0);
+		via_3_ca1_w(0, 0);
 	}
-	vc1541->clock=0;
+	vc1541->clock = 0;
 }
 
 /**
@@ -386,17 +382,17 @@ static void vc1541_timer(int param)
  * also ca1 (books says cb2)
  * irq to m6502 irq connected (or with second via irq)
  */
-static void vc1541_via0_irq (int level)
+static void vc1541_via0_irq(int level)
 {
 	vc1541->via0irq = level;
-	DBG_LOG(2, "vc1541 via0 irq",("level %d %d\n",vc1541->via0irq,vc1541->via1irq));
-	cpunum_set_input_line (vc1541->cpunumber,
-					  M6502_IRQ_LINE, vc1541->via1irq || vc1541->via0irq);
+	DBG_LOG(2, "vc1541 via0 irq", ("level %d %d\n", vc1541->via0irq, vc1541->via1irq));
+	cpunum_set_input_line(vc1541->cpunumber,
+		M6502_IRQ_LINE, vc1541->via1irq || vc1541->via0irq);
 }
 
-static  READ8_HANDLER( vc1541_via0_read_portb )
+static READ8_HANDLER(vc1541_via0_read_portb)
 {
-	static int old=-1;
+	static int old = -1;
 	int value = 0x7a;
 
 	if (!vc1541->drive.serial.serial_data || !serial.data[0])
@@ -405,57 +401,54 @@ static  READ8_HANDLER( vc1541_via0_read_portb )
 		value |= 4;
 	if (!serial.atn[0]) value |= 0x80;
 
-	switch (vc1541->drive.serial.deviceid)
-	{
-	case 8:
+	switch (vc1541->drive.serial.deviceid) {
+	case 8 :
 		value &= ~0x60;
 		break;
-	case 9:
+	case 9 :
 		value &= ~0x40;
 		break;
-	case 10:
+	case 10 :
 		value &= ~0x20;
 		break;
-	case 11:
+	case 11 :
 		break;
 	}
-	if (value!=old) {
+	if (value != old) {
 
-		DBG_LOG(2, "vc1541 serial read",("%s %s %s\n",
-										 serial.atn[0]?"ATN":"atn",
-										 serial.clock[0]?"CLOCK":"clock",
-										 serial.data[0]?"DATA":"data"));
+		DBG_LOG(2, "vc1541 serial read", ("%s %s %s\n",
+			serial.atn[0] ? "ATN" : "atn",
+			serial.clock[0] ? "CLOCK" : "clock",
+			serial.data[0] ? "DATA" : "data"));
 
-		DBG_LOG(2, "vc1541 serial read",("%s %s %s\n",
-										 value&0x80?"ATN":"atn",
-										 value&4?"CLOCK":"clock",
-										 value&1?"DATA":"data"));
-		old=value;
+		DBG_LOG(2, "vc1541 serial read", ("%s %s %s\n",
+			value & 0x80 ? "ATN" : "atn",
+			value & 4 ? "CLOCK" : "clock",
+			value & 1 ? "DATA" : "data"));
+		old = value;
 	}
 
 	return value;
 }
 
-static WRITE8_HANDLER( vc1541_via0_write_portb )
+static WRITE8_HANDLER(vc1541_via0_write_portb)
 {
-	DBG_LOG(2, "vc1541 serial write",("%s %s %s\n",
-									 data&0x10?"ATN":"atn",
-									 data&8?"CLOCK":"clock",
-									 data&2?"DATA":"data"));
+	DBG_LOG(2, "vc1541 serial write", ("%s %s %s\n",
+		data & 0x10 ? "ATN" : "atn",
+		data & 8 ? "CLOCK" : "clock",
+		data & 2 ? "DATA" : "data"));
 
-	vc1541->drive.serial.data=data&2?0:1;
-	vc1541->drive.serial.acka=(data&0x10)?1:0;
+	vc1541->drive.serial.data = data & 2 ? 0 : 1;
+	vc1541->drive.serial.acka = (data & 0x10) ? 1 : 0;
 
-	if ((!(data & 2)) != vc1541->drive.serial.serial_data)
-	{
-		vc1541_serial_data_write (1, vc1541->drive.serial.serial_data = !(data & 2));
+	if ((!(data & 2)) != vc1541->drive.serial.serial_data) {
+		vc1541_serial_data_write(1, vc1541->drive.serial.serial_data = !(data & 2));
 	}
 
-	if ((!(data & 8)) != vc1541->drive.serial.serial_clock)
-	{
-		vc1541_serial_clock_write (1, vc1541->drive.serial.serial_clock = !(data & 8));
+	if ((!(data & 8)) != vc1541->drive.serial.serial_clock) {
+		vc1541_serial_clock_write(1, vc1541->drive.serial.serial_clock = !(data & 8));
 	}
-	vc1541_serial_atn_write (1, vc1541->drive.serial.serial_atn = 1);
+	vc1541_serial_atn_write(1, vc1541->drive.serial.serial_atn = 1);
 }
 
 /**
@@ -485,116 +478,112 @@ static WRITE8_HANDLER( vc1541_via0_write_portb )
  *
  * irq to m6502 irq connected
  */
-static void vc1541_via1_irq (int level)
+static void vc1541_via1_irq(int level)
 {
 	vc1541->via1irq = level;
-	DBG_LOG(2, "vc1541 via1 irq",("level %d %d\n",vc1541->via0irq,vc1541->via1irq));
-	cpunum_set_input_line (vc1541->cpunumber,
-					  M6502_IRQ_LINE, vc1541->via1irq || vc1541->via0irq);
+	DBG_LOG(2, "vc1541 via1 irq", ("level %d %d\n", vc1541->via0irq, vc1541->via1irq));
+	cpunum_set_input_line(vc1541->cpunumber,
+		M6502_IRQ_LINE, vc1541->via1irq || vc1541->via0irq);
 }
 
-static  READ8_HANDLER( vc1541_via1_read_porta )
+static READ8_HANDLER(vc1541_via1_read_porta)
 {
-	int data=vc1541->head.data[vc1541->d64.pos];
-	DBG_LOG(2, "vc1541 drive",("port a read %.2x\n", data));
+	int data = vc1541->head.data[vc1541->d64.pos];
+	DBG_LOG(2, "vc1541 drive", ("port a read %.2x\n", data));
 	return data;
 }
 
-static WRITE8_HANDLER( vc1541_via1_write_porta )
+static WRITE8_HANDLER(vc1541_via1_write_porta)
 {
-	DBG_LOG(1, "vc1541 drive",("port a write %.2x\n", data));
+	DBG_LOG(1, "vc1541 drive", ("port a write %.2x\n", data));
 }
 
-static  READ8_HANDLER( vc1541_via1_read_portb )
+static READ8_HANDLER(vc1541_via1_read_portb)
 {
 	UINT8 value = 0xff;
 
 	if (vc1541->head.sync) {
-		value&=~0x80;
+		value &= ~0x80;
 	}
 
 	return value;
 }
 
-static WRITE8_HANDLER( vc1541_via1_write_portb )
+static WRITE8_HANDLER(vc1541_via1_write_portb)
 {
-	static int old=0;
-	if (data!=old) {
-		DBG_LOG(1, "vc1541 drive",("%.2x\n", data));
-		if ((old&3)!=(data&3)) {
-			switch (old&3) {
-			case 0:
-				if ((data&3)==1) vc1541->track+=0.5;
-				else if ((data&3)==3) vc1541->track-=0.5;
+	static int old = 0;
+	if (data != old) {
+		DBG_LOG(1, "vc1541 drive", ("%.2x\n", data));
+		if ((old & 3) != (data & 3)) {
+			switch (old & 3) {
+			case 0 :
+				if ((data & 3) == 1) vc1541->track += 0.5;
+				else if ((data & 3) == 3) vc1541->track -= 0.5;
 				break;
-			case 1:
-				if ((data&3)==2) vc1541->track+=0.5;
-				else if ((data&3)==0) vc1541->track-=0.5;
+			case 1 :
+				if ((data & 3) == 2) vc1541->track += 0.5;
+				else if ((data & 3) == 0) vc1541->track -= 0.5;
 				break;
-			case 2:
-				if ((data&3)==3) vc1541->track+=0.5;
-				else if ((data&3)==1) vc1541->track-=0.5;
+			case 2 :
+				if ((data & 3) == 3) vc1541->track += 0.5;
+				else if ((data & 3) == 1) vc1541->track -= 0.5;
 				break;
-			case 3:
-				if ((data&3)==0) vc1541->track+=0.5;
-				else if ((data&3)==2) vc1541->track-=0.5;
+			case 3 :
+				if ((data & 3) == 0) vc1541->track += 0.5;
+				else if ((data & 3) == 2) vc1541->track -= 0.5;
 				break;
 			}
-			if (vc1541->track<1) vc1541->track=1.0;
-			if (vc1541->track>35) vc1541->track=35;
+			if (vc1541->track < 1) vc1541->track = 1.0;
+			if (vc1541->track > 35) vc1541->track = 35;
 		}
-		if ( (vc1541->motor!=(data&4))||(vc1541->frequency!=(data&0x60)) )
-		{
+		if ((vc1541->motor != (data & 4)) || (vc1541->frequency != (data & 0x60))) {
 			double tme;
 			vc1541->motor = data & 4;
 			vc1541->frequency = data & 0x60;
-			tme=vc1541_times[vc1541->frequency>>5]*8*2;
-			if (vc1541->motor)
-			{
+			tme = vc1541_times[vc1541->frequency >> 5] * 8 * 2;
+			if (vc1541->motor) {
 				if (timer_timeelapsed(vc1541->timer) > 1.0e29)
 					timer_reset(vc1541->timer, TIME_NEVER);
 				else
 					timer_adjust(vc1541->timer, 0, 0, tme);
-			}
-			else
-			{
+			} else {
 				timer_reset(vc1541->timer, TIME_NEVER);
 			}
 		}
-		old=data;
+		old = data;
 	}
 	vc1541->led = data & 8;
 }
 
 static struct via6522_interface via2 =
 {
-	0,								   /*vc1541_via0_read_porta, */
+	0, /*vc1541_via0_read_porta, */
 	vc1541_via0_read_portb,
-	0,								   /*via2_read_ca1, */
-	0,								   /*via2_read_cb1, */
-	0,								   /*via2_read_ca2, */
-	0,								   /*via2_read_cb2, */
-	0,								   /*via2_write_porta, */
+	0, /*via2_read_ca1, */
+	0, /*via2_read_cb1, */
+	0, /*via2_read_ca2, */
+	0, /*via2_read_cb2, */
+	0, /*via2_write_porta, */
 	vc1541_via0_write_portb,
-	0,                                 /*via2_write_ca1, */
-	0,                                 /*via2_write_cb1, */
-	0,								   /*via2_write_ca2, */
-	0,								   /*via2_write_cb2, */
+	0, /*via2_write_ca1, */
+	0, /*via2_write_cb1, */
+	0, /*via2_write_ca2, */
+	0, /*via2_write_cb2, */
 	vc1541_via0_irq
 }, via3 =
 {
 	vc1541_via1_read_porta,
 	vc1541_via1_read_portb,
-	0,								   /*via3_read_ca1, */
-	0,								   /*via3_read_cb1, */
-	0,								   /*via3_read_ca2, */
-	0,								   /*via3_read_cb2, */
+	0, /*via3_read_ca1, */
+	0, /*via3_read_cb1, */
+	0, /*via3_read_ca2, */
+	0, /*via3_read_cb2, */
 	vc1541_via1_write_porta,
 	vc1541_via1_write_portb,
-	0,                                 /*via3_write_ca1, */
-	0,                                 /*via3_write_cb1, */
-	0,								   /*via3_write_ca2, */
-	0,								   /*via3_write_cb2, */
+	0, /*via3_write_ca1, */
+	0, /*via3_write_cb1, */
+	0, /*via3_write_ca2, */
+	0, /*via3_write_cb2, */
 	vc1541_via1_irq
 };
 
@@ -602,11 +591,11 @@ DEVICE_LOAD(vc1541)
 {
 	int size;
 
-	size = mame_fsize (file);
-	if (!(vc1541->d64.data = (UINT8*) image_malloc(image, size)))
+	size = mame_fsize(file);
+	if (!(vc1541->d64.data = (UINT8*)image_malloc(image, size)))
 		return INIT_FAIL;
 
-	if (size != mame_fread (file, vc1541->d64.data, size))
+	if (size != mame_fread(file, vc1541->d64.data, size))
 		return INIT_FAIL;
 
 	logerror("floppy image %s loaded\n", image_filename(image));
@@ -619,34 +608,33 @@ DEVICE_UNLOAD(vc1541)
 {
 	/* writeback of image data */
 	vc1541->d64.data = NULL;
-	timer_reset(vc1541->timer, TIME_NEVER);	/* FIXME - timers should only be allocated once */
+	timer_reset(vc1541->timer, TIME_NEVER); /* FIXME - timers should only be allocated once */
 }
 
-int vc1541_config (int id, int mode, VC1541_CONFIG *config)
+int vc1541_config(int id, int mode, VC1541_CONFIG* config)
 {
-	via_config (2, &via2);
-	via_config (3, &via3);
-	vc1541->type=TypeVC1541;
+	via_config(2, &via2);
+	via_config(3, &via3);
+	vc1541->type = TypeVC1541;
 	vc1541->cpunumber = config->cpunr;
 	vc1541->drive.serial.deviceid = config->devicenr;
 	return 0;
 }
 
-void vc1541_reset (void)
+void vc1541_reset(void)
 {
 	int i;
 
-	if (vc1541->type==TypeVC1541) {
-		for (i = 0; i < sizeof (serial.atn) / sizeof (serial.atn[0]); i++)
-		{
+	if (vc1541->type == TypeVC1541) {
+		for (i = 0; i < sizeof(serial.atn) / sizeof(serial.atn[0]); i++) {
 			serial.atn[i] = serial.data[i] = serial.clock[i] = 1;
 		}
 	}
-	vc1541->track=1.0;
-	if ((vc1541->type==TypeVC1541)||(vc1541->type==Type2031)) {
-		via_reset ();
+	vc1541->track = 1.0;
+	if ((vc1541->type == TypeVC1541) || (vc1541->type == Type2031)) {
+		via_reset();
 	}
-	if ((vc1541->type==TypeC1551)) {
+	if ((vc1541->type == TypeC1551)) {
 		tpi6525_0_reset();
 	}
 }
@@ -654,24 +642,24 @@ void vc1541_reset (void)
 /**
  * Delivers status for displaying
  */
-extern void vc1541_drive_status (char *text, int size)
+extern void vc1541_drive_status(char* text, int size)
 {
-#if 1||VERBOSE_DBG
-	if (vc1541->type==TypeVC1541) {
-		snprintf (text, size, "%s %4.1f %s %.2x %s %s %s",
-				  vc1541->led ? "LED" : "led",
-				  vc1541->track,
-				  vc1541->motor ? "MOTOR" : "motor",
-				  vc1541->frequency,
-				  serial.atn[0]?"ATN":"atn",
-				  serial.clock[0]?"CLOCK":"clock",
-				  serial.data[0]?"DATA":"data");
-	} else if (vc1541->type==TypeC1551) {
-		snprintf (text, size, "%s %4.1f %s %.2x",
-				  vc1541->led ? "LED" : "led",
-				  vc1541->track,
-				  vc1541->motor ? "MOTOR" : "motor",
-				  vc1541->frequency);
+#if 1 || VERBOSE_DBG
+	if (vc1541->type == TypeVC1541) {
+		snprintf(text, size, "%s %4.1f %s %.2x %s %s %s",
+			vc1541->led ? "LED" : "led",
+			vc1541->track,
+			vc1541->motor ? "MOTOR" : "motor",
+			vc1541->frequency,
+			serial.atn[0] ? "ATN" : "atn",
+			serial.clock[0] ? "CLOCK" : "clock",
+			serial.data[0] ? "DATA" : "data");
+	} else if (vc1541->type == TypeC1551) {
+		snprintf(text, size, "%s %4.1f %s %.2x",
+			vc1541->led ? "LED" : "led",
+			vc1541->track,
+			vc1541->motor ? "MOTOR" : "motor",
+			vc1541->frequency);
 	}
 #else
 	text[0] = 0;
@@ -679,107 +667,98 @@ extern void vc1541_drive_status (char *text, int size)
 	return;
 }
 
-void vc1541_serial_reset_write (int which, int level)
+void vc1541_serial_reset_write(int which, int level)
 {
 }
 
-int vc1541_serial_atn_read (int which)
+int vc1541_serial_atn_read(int which)
 {
 #ifdef CPU_SYNC
-		if (cpu_getactivecpu()==0) cpu_sync();
+	if (cpu_getactivecpu() == 0) cpu_sync();
 #endif
 	return serial.atn[0];
 }
 
-void vc1541_serial_atn_write (int which, int level)
+void vc1541_serial_atn_write(int which, int level)
 {
-	if (serial.atn[1 + which] != level)
-	{
+	if (serial.atn[1 + which] != level) {
 #ifdef CPU_SYNC
-		if (cpu_getactivecpu()==0) cpu_sync();
+		if (cpu_getactivecpu() == 0) cpu_sync();
 #endif
 		serial.atn[1 + which] = level;
-		if (serial.atn[0] != level)
-		{
+		if (serial.atn[0] != level) {
 			serial.atn[0] = serial.atn[1] && serial.atn[2];
-			if (serial.atn[0] == level)
-			{
-				DBG_LOG(1, "vc1541",("%d:%.4x atn %s\n",
-									 cpu_getactivecpu (),
-									 activecpu_get_pc(),
-									 serial.atn[0]?"ATN":"atn"));
-				via_set_input_ca1 (2, !level);
+			if (serial.atn[0] == level) {
+				DBG_LOG(1, "vc1541", ("%d:%.4x atn %s\n",
+					cpu_getactivecpu(),
+					activecpu_get_pc(),
+					serial.atn[0] ? "ATN" : "atn"));
+				via_set_input_ca1(2, !level);
 			}
 		}
 	}
 }
 
-int vc1541_serial_data_read (int which)
+int vc1541_serial_data_read(int which)
 {
 #ifdef CPU_SYNC
-		if (cpu_getactivecpu()==0) cpu_sync();
+	if (cpu_getactivecpu() == 0) cpu_sync();
 #endif
 	return serial.data[0];
 }
 
-void vc1541_serial_data_write (int which, int level)
+void vc1541_serial_data_write(int which, int level)
 {
-	if (serial.data[1 + which] != level)
-	{
+	if (serial.data[1 + which] != level) {
 #ifdef CPU_SYNC
-		if (cpu_getactivecpu()==0) cpu_sync();
+		if (cpu_getactivecpu() == 0) cpu_sync();
 #endif
 		serial.data[1 + which] = level;
-		if (serial.data[0] != level)
-		{
+		if (serial.data[0] != level) {
 			serial.data[0] = serial.data[1] && serial.data[2];
-			if (serial.data[0] == level)
-			{
-				DBG_LOG(1, "vc1541",("%d:%.4x data %s\n",
-									 cpu_getactivecpu (),
-									 activecpu_get_pc(),
-									 serial.data[0]?"DATA":"data"));
+			if (serial.data[0] == level) {
+				DBG_LOG(1, "vc1541", ("%d:%.4x data %s\n",
+					cpu_getactivecpu(),
+					activecpu_get_pc(),
+					serial.data[0] ? "DATA" : "data"));
 			}
 		}
 	}
 }
 
-int vc1541_serial_clock_read (int which)
+int vc1541_serial_clock_read(int which)
 {
 #ifdef CPU_SYNC
-		if (cpu_getactivecpu()==0) cpu_sync();
+	if (cpu_getactivecpu() == 0) cpu_sync();
 #endif
 	return serial.clock[0];
 }
 
-void vc1541_serial_clock_write (int which, int level)
+void vc1541_serial_clock_write(int which, int level)
 {
-	if (serial.clock[1 + which] != level)
-	{
+	if (serial.clock[1 + which] != level) {
 #ifdef CPU_SYNC
-		if (cpu_getactivecpu()==0) cpu_sync();
+		if (cpu_getactivecpu() == 0) cpu_sync();
 #endif
 		serial.clock[1 + which] = level;
-		if (serial.clock[0] != level)
-		{
+		if (serial.clock[0] != level) {
 			serial.clock[0] = serial.clock[1] && serial.clock[2];
-			if (serial.clock[0] == level)
-			{
-				DBG_LOG(1, "vc1541",("%d:%.4x clock %s\n",
-									 cpu_getactivecpu (),
-									 activecpu_get_pc(),
-									 serial.clock[0]?"CLOCK":"clock"));
+			if (serial.clock[0] == level) {
+				DBG_LOG(1, "vc1541", ("%d:%.4x clock %s\n",
+					cpu_getactivecpu(),
+					activecpu_get_pc(),
+					serial.clock[0] ? "CLOCK" : "clock"));
 			}
 		}
 	}
 }
 
-int vc1541_serial_request_read (int which)
+int vc1541_serial_request_read(int which)
 {
 	return 1;
 }
 
-void vc1541_serial_request_write (int which, int level)
+void vc1541_serial_request_write(int which, int level)
 {
 }
 
@@ -801,79 +780,76 @@ static void c1551_timer(int param)
  * 5,6: output frequency select
  * 7: input byte ready
  */
-static WRITE8_HANDLER ( c1551_port_w )
+static WRITE8_HANDLER(c1551_port_w)
 {
-	static int old=0;
+	static int old = 0;
 	if (offset) {
-		DBG_LOG(1, "c1551 port",("write %.2x\n",data));
-		vc1541->drive.c1551.cpu_port=data;
+		DBG_LOG(1, "c1551 port", ("write %.2x\n", data));
+		vc1541->drive.c1551.cpu_port = data;
 
-		if (data!=old) {
-			DBG_LOG(1, "vc1541 drive",("%.2x\n", data));
-			if ((old&3)!=(data&3)) {
-				switch (old&3) {
-				case 0:
-					if ((data&3)==1) vc1541->track+=0.5;
-					else if ((data&3)==3) vc1541->track-=0.5;
+		if (data != old) {
+			DBG_LOG(1, "vc1541 drive", ("%.2x\n", data));
+			if ((old & 3) != (data & 3)) {
+				switch (old & 3) {
+				case 0 :
+					if ((data & 3) == 1) vc1541->track += 0.5;
+					else if ((data & 3) == 3) vc1541->track -= 0.5;
 					break;
-				case 1:
-					if ((data&3)==2) vc1541->track+=0.5;
-					else if ((data&3)==0) vc1541->track-=0.5;
+				case 1 :
+					if ((data & 3) == 2) vc1541->track += 0.5;
+					else if ((data & 3) == 0) vc1541->track -= 0.5;
 					break;
-				case 2:
-					if ((data&3)==3) vc1541->track+=0.5;
-					else if ((data&3)==1) vc1541->track-=0.5;
+				case 2 :
+					if ((data & 3) == 3) vc1541->track += 0.5;
+					else if ((data & 3) == 1) vc1541->track -= 0.5;
 					break;
-				case 3:
-					if ((data&3)==0) vc1541->track+=0.5;
-					else if ((data&3)==2) vc1541->track-=0.5;
+				case 3 :
+					if ((data & 3) == 0) vc1541->track += 0.5;
+					else if ((data & 3) == 2) vc1541->track -= 0.5;
 					break;
 				}
-				if (vc1541->track<1) vc1541->track=1.0;
-				if (vc1541->track>35) vc1541->track=35;
+				if (vc1541->track < 1) vc1541->track = 1.0;
+				if (vc1541->track > 35) vc1541->track = 35;
 			}
-			if ( (vc1541->motor!=(data&4))||(vc1541->frequency!=(data&0x60)) ) {
+			if ((vc1541->motor != (data & 4)) || (vc1541->frequency != (data & 0x60))) {
 				double tme;
 				vc1541->motor = data & 4;
 				vc1541->frequency = data & 0x60;
-				tme=vc1541_times[vc1541->frequency>>5]*8*2;
-				if (vc1541->motor)
-				{
+				tme = vc1541_times[vc1541->frequency >> 5] * 8 * 2;
+				if (vc1541->motor) {
 					if (timer_timeelapsed(vc1541->timer) > 1.0e29)
 						timer_reset(vc1541->timer, TIME_NEVER);
 					else
 						timer_adjust(vc1541->timer, 0, 0, tme);
-				}
-				else
-				{
+				} else {
 					timer_reset(vc1541->timer, TIME_NEVER);
 				}
 			}
-			old=data;
+			old = data;
 		}
 		vc1541->led = data & 8;
 	} else {
-		vc1541->drive.c1551.cpu_ddr=data;
-		DBG_LOG(1, "c1551 ddr",("write %.2x\n",data));
+		vc1541->drive.c1551.cpu_ddr = data;
+		DBG_LOG(1, "c1551 ddr", ("write %.2x\n", data));
 	}
 }
 
-static  READ8_HANDLER ( c1551_port_r )
+static READ8_HANDLER(c1551_port_r)
 {
 	int data;
 
 	if (offset) {
-		data=0x7f;
+		data = 0x7f;
 		if (vc1541->head.ready) {
-			data|=0x80;
-			vc1541->head.ready=0;
+			data |= 0x80;
+			vc1541->head.ready = 0;
 		}
-		data&=~vc1541->drive.c1551.cpu_ddr;
-		data|=vc1541->drive.c1551.cpu_ddr&vc1541->drive.c1551.cpu_port;
-		DBG_LOG(3, "c1551 port",("read %.2x\n", data));
+		data &= ~vc1541->drive.c1551.cpu_ddr;
+		data |= vc1541->drive.c1551.cpu_ddr & vc1541->drive.c1551.cpu_port;
+		DBG_LOG(3, "c1551 port", ("read %.2x\n", data));
 	} else {
-		data=vc1541->drive.c1551.cpu_ddr;
-		DBG_LOG(3, "c1551 ddr",("read %.2x\n", data));
+		data = vc1541->drive.c1551.cpu_ddr;
+		DBG_LOG(3, "c1551 ddr", ("read %.2x\n", data));
 	}
 	return data;
 }
@@ -896,203 +872,195 @@ static  READ8_HANDLER ( c1551_port_r )
  */
 static int c1551_port_c_r(void)
 {
-	int data=0xff;
-	data&=~0x20;
-	if (vc1541->head.sync) data&=~0x40;
+	int data = 0xff;
+	data &= ~0x20;
+	if (vc1541->head.sync) data &= ~0x40;
 	return data;
 }
 
-static int c1551_port_b_r (void)
+static int c1551_port_b_r(void)
 {
-	int data=vc1541->head.data[vc1541->d64.pos];
-	DBG_LOG(2, "c1551 drive",("port a read %.2x\n", data));
+	int data = vc1541->head.data[vc1541->d64.pos];
+	DBG_LOG(2, "c1551 drive", ("port a read %.2x\n", data));
 	return data;
 }
 
-int c1551_config (int id, int mode, C1551_CONFIG *config)
+int c1551_config(int id, int mode, C1551_CONFIG* config)
 {
 	vc1541->cpunumber = config->cpunr;
-	vc1541->type=TypeC1551;
-	tpi6525[0].c.read=c1551_port_c_r;
-	tpi6525[0].b.read=c1551_port_b_r;
+	vc1541->type = TypeC1551;
+	tpi6525[0].c.read = c1551_port_c_r;
+	tpi6525[0].b.read = c1551_port_b_r;
 
 	/*
 	 * time should be small enough to allow quitting of the irq
 	 * line before the next interrupt is triggered
 	 */
 	vc1541->drive.c1551.timer = timer_alloc(c1551_timer);
-	timer_adjust(vc1541->drive.c1551.timer, 0, 0, 1.0/60);
+	timer_adjust(vc1541->drive.c1551.timer, 0, 0, 1.0 / 60);
 	return 0;
 }
 
-ADDRESS_MAP_START( c1551_readmem , ADDRESS_SPACE_PROGRAM, 8)
-    AM_RANGE(0x0000, 0x0001) AM_READ( c1551_port_r)
-	AM_RANGE(0x0002, 0x07ff) AM_READ( MRA8_RAM)
-    AM_RANGE(0x4000, 0x4007) AM_READ( tpi6525_0_port_r)
-	AM_RANGE(0xc000, 0xffff) AM_READ( MRA8_ROM)
+ADDRESS_MAP_START(c1551_readmem, ADDRESS_SPACE_PROGRAM, 8)
+	AM_RANGE(0x0000, 0x0001) AM_READ(c1551_port_r)
+	AM_RANGE(0x0002, 0x07ff) AM_READ(MRA8_RAM)
+	AM_RANGE(0x4000, 0x4007) AM_READ(tpi6525_0_port_r)
+	AM_RANGE(0xc000, 0xffff) AM_READ(MRA8_ROM)
 ADDRESS_MAP_END
 
-ADDRESS_MAP_START( c1551_writemem , ADDRESS_SPACE_PROGRAM, 8)
-    AM_RANGE(0x0000, 0x0001) AM_WRITE( c1551_port_w)
-	AM_RANGE(0x0002, 0x07ff) AM_WRITE( MWA8_RAM)
-    AM_RANGE(0x4000, 0x4007) AM_WRITE( tpi6525_0_port_w)
-	AM_RANGE(0xc000, 0xffff) AM_WRITE( MWA8_ROM)
+ADDRESS_MAP_START(c1551_writemem, ADDRESS_SPACE_PROGRAM, 8)
+	AM_RANGE(0x0000, 0x0001) AM_WRITE(c1551_port_w)
+	AM_RANGE(0x0002, 0x07ff) AM_WRITE(MWA8_RAM)
+	AM_RANGE(0x4000, 0x4007) AM_WRITE(tpi6525_0_port_w)
+	AM_RANGE(0xc000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
 
-static void c1551x_write_data (TPI6525 *This, int data)
+static void c1551x_write_data(TPI6525* This, int data)
 {
 	DBG_LOG(1, "c1551 cpu", ("%d write data %.2x\n",
-						 cpu_getactivecpu (), data));
+		cpu_getactivecpu(), data));
 #ifdef CPU_SYNC
 	cpu_sync();
 #endif
-	tpi6525_0_port_a_w(0,data);
+	tpi6525_0_port_a_w(0, data);
 }
 
-static int c1551x_read_data (TPI6525 *This)
+static int c1551x_read_data(TPI6525* This)
 {
-	int data=0xff;
+	int data = 0xff;
 #ifdef CPU_SYNC
-	cpu_sync ();
+	cpu_sync();
 #endif
-	data=tpi6525_0_port_a_r(0);
-	DBG_LOG(2, "c1551 cpu",("%d read data %.2x\n",
-						 cpu_getactivecpu (), data));
+	data = tpi6525_0_port_a_r(0);
+	DBG_LOG(2, "c1551 cpu", ("%d read data %.2x\n",
+		cpu_getactivecpu(), data));
 	return data;
 }
 
-static void c1551x_write_handshake (TPI6525 *This, int data)
+static void c1551x_write_handshake(TPI6525* This, int data)
 {
-	DBG_LOG(1, "c1551 cpu",("%d write handshake %.2x\n",
-						 cpu_getactivecpu (), data));
+	DBG_LOG(1, "c1551 cpu", ("%d write handshake %.2x\n",
+		cpu_getactivecpu(), data));
 #ifdef CPU_SYNC
 	cpu_sync();
 #endif
-	tpi6525_0_port_c_w(0,data&0x40?0xff:0x7f);
+	tpi6525_0_port_c_w(0, data & 0x40 ? 0xff : 0x7f);
 }
 
-static int c1551x_read_handshake (TPI6525 *This)
+static int c1551x_read_handshake(TPI6525* This)
 {
-	int data=0xff;
+	int data = 0xff;
 #ifdef CPU_SYNC
 	cpu_sync();
 #endif
-	data=tpi6525_0_port_c_r(0)&8?0x80:0;
-	DBG_LOG(2, "c1551 cpu",("%d read handshake %.2x\n",
-						 cpu_getactivecpu (), data));
+	data = tpi6525_0_port_c_r(0) & 8 ? 0x80 : 0;
+	DBG_LOG(2, "c1551 cpu", ("%d read handshake %.2x\n",
+		cpu_getactivecpu(), data));
 	return data;
 }
 
-static int c1551x_read_status (TPI6525 *This)
+static int c1551x_read_status(TPI6525* This)
 {
-	int data=0xff;
+	int data = 0xff;
 #ifdef CPU_SYNC
 	cpu_sync();
 #endif
-	data=tpi6525_0_port_c_r(0)&3;
-	DBG_LOG(1, "c1551 cpu",("%d read status %.2x\n",
-						 cpu_getactivecpu (), data));
+	data = tpi6525_0_port_c_r(0) & 3;
+	DBG_LOG(1, "c1551 cpu", ("%d read status %.2x\n",
+		cpu_getactivecpu(), data));
 	return data;
 }
 
-void c1551x_0_write_data (int data)
+void c1551x_0_write_data(int data)
 {
 	c1551x_write_data(tpi6525, data);
 }
 
-int c1551x_0_read_data (void)
+int c1551x_0_read_data(void)
 {
 	return c1551x_read_data(tpi6525);
 }
 
-void c1551x_0_write_handshake (int data)
+void c1551x_0_write_handshake(int data)
 {
 	c1551x_write_handshake(tpi6525, data);
 }
 
-int c1551x_0_read_handshake (void)
+int c1551x_0_read_handshake(void)
 {
 	return c1551x_read_handshake(tpi6525);
 }
 
-int c1551x_0_read_status (void)
+int c1551x_0_read_status(void)
 {
 	return c1551x_read_status(tpi6525);
 }
 
-MACHINE_DRIVER_START( cpu_vc1540 )
+MACHINE_DRIVER_START(cpu_vc1540)
 	MDRV_CPU_ADD_TAG("cpu_vc1540", M6502, 1000000)
-	MDRV_CPU_PROGRAM_MAP(vc1541_readmem,vc1541_writemem)
+	MDRV_CPU_PROGRAM_MAP(vc1541_readmem, vc1541_writemem)
 MACHINE_DRIVER_END
 
-MACHINE_DRIVER_START( cpu_vc1541 )
-	MDRV_IMPORT_FROM( cpu_vc1540 )
+MACHINE_DRIVER_START(cpu_vc1541)
+	MDRV_IMPORT_FROM(cpu_vc1540)
 MACHINE_DRIVER_END
 
-MACHINE_DRIVER_START( cpu_c2031 )
-	MDRV_IMPORT_FROM( cpu_vc1540 )
+MACHINE_DRIVER_START(cpu_c2031)
+	MDRV_IMPORT_FROM(cpu_vc1540)
 MACHINE_DRIVER_END
 
-MACHINE_DRIVER_START( cpu_dolphin )
+MACHINE_DRIVER_START(cpu_dolphin)
 	MDRV_CPU_ADD_TAG("cpu_dolphin", M6502, 1000000)
-	MDRV_CPU_PROGRAM_MAP(dolphin_readmem,dolphin_writemem)
+	MDRV_CPU_PROGRAM_MAP(dolphin_readmem, dolphin_writemem)
 MACHINE_DRIVER_END
 
-MACHINE_DRIVER_START( cpu_c1551 )
+MACHINE_DRIVER_START(cpu_c1551)
 	MDRV_CPU_ADD_TAG("cpu_c1551", M6510T, 2000000)
-	MDRV_CPU_PROGRAM_MAP(c1551_readmem,c1551_writemem)
+	MDRV_CPU_PROGRAM_MAP(c1551_readmem, c1551_writemem)
 MACHINE_DRIVER_END
 
-MACHINE_DRIVER_START( cpu_c1571 )
-	MDRV_IMPORT_FROM( cpu_vc1541 )
+MACHINE_DRIVER_START(cpu_c1571)
+	MDRV_IMPORT_FROM(cpu_vc1541)
 MACHINE_DRIVER_END
 
-
-void vc1541_device_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+void vc1541_device_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
-	switch(state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case DEVINFO_INT_TYPE:					info->i = IO_FLOPPY; break;
-		case DEVINFO_INT_COUNT:					info->i = 1; break;
-		case DEVINFO_INT_READABLE:				info->i = 1; break;
-		case DEVINFO_INT_WRITEABLE:				info->i = 0; break;
-		case DEVINFO_INT_CREATABLE:				info->i = 0; break;
-		case DEVINFO_INT_RESET_ON_LOAD:			info->i = 1; break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case DEVINFO_INT_TYPE :                                  info->i = IO_FLOPPY; break;
+	case DEVINFO_INT_COUNT :                                 info->i = 1; break;
+	case DEVINFO_INT_READABLE :                              info->i = 1; break;
+	case DEVINFO_INT_WRITEABLE :                             info->i = 0; break;
+	case DEVINFO_INT_CREATABLE :                             info->i = 0; break;
+	case DEVINFO_INT_RESET_ON_LOAD :                 info->i = 1; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case DEVINFO_PTR_LOAD:					info->load = device_load_vc1541; break;
-		case DEVINFO_PTR_UNLOAD:				info->unload = device_unload_vc1541; break;
-		case DEVINFO_PTR_VC1541_CONFIG:			info->f = (genf *) vc1541_config; break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case DEVINFO_PTR_LOAD :                                  info->load = device_load_vc1541; break;
+	case DEVINFO_PTR_UNLOAD :                                info->unload = device_unload_vc1541; break;
+	case DEVINFO_PTR_VC1541_CONFIG :                 info->f = (genf*)vc1541_config; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case DEVINFO_STR_FILE_EXTENSIONS:		strcpy(info->s = device_temp_str(), "d64"); break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case DEVINFO_STR_FILE_EXTENSIONS :               strcpy(info->s = device_temp_str(), "d64"); break;
 	}
 }
 
-
-
-void c2031_device_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+void c2031_device_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
 	vc1541_device_getinfo(devclass, state, info);
 }
 
-
-
-void c1551_device_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+void c1551_device_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
-	switch(state)
-	{
-		/* the following bits of info are returned as pointers to data or functions */
-		case DEVINFO_PTR_VC1541_CONFIG:			info->f = (genf *) c1551_config; break;
+	switch (state) {
+	/* the following bits of info are returned as pointers to data or functions */
+	case DEVINFO_PTR_VC1541_CONFIG :                 info->f = (genf*)c1551_config; break;
 
-		default: vc1541_device_getinfo(devclass, state, info); break;
+	default : vc1541_device_getinfo(devclass, state, info); break;
 	}
 }
 
-
-
-void c1571_device_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+void c1571_device_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
 	vc1541_device_getinfo(devclass, state, info);
 }
+

@@ -19,83 +19,70 @@
 #include "hash.h"
 
 /* Globals */
-const char *mess_path;
+const char* mess_path;
 
 UINT32 mess_ram_size;
-UINT8 *mess_ram;
+UINT8* mess_ram;
 UINT8 mess_ram_default_value = 0xCD;
 
-static int devices_initialload(const game_driver *gamedrv);
+static int devices_initialload(const game_driver* gamedrv);
 static void devices_exit(void);
 
-
-static int ram_init(const game_driver *gamedrv)
+static int ram_init(const game_driver* gamedrv)
 {
 	int i;
 
 	/* validate RAM option */
-	if (options.ram != 0)
-	{
-		if (!ram_is_valid_option(gamedrv, options.ram))
-		{
+	if (options.ram != 0) {
+		if (!ram_is_valid_option(gamedrv, options.ram)) {
 			char buffer[RAM_STRING_BUFLEN];
 			int opt_count;
 
 			opt_count = ram_option_count(gamedrv);
-			if (opt_count == 0)
-			{
+			if (opt_count == 0) {
 				/* this driver doesn't support RAM configurations */
 				printf("Driver '%s' does not support RAM configurations\n", gamedrv->name);
-			}
-			else
-			{
+			} else {
 				printf("%s is not a valid RAM option for driver '%s' (valid choices are ",
 					ram_string(buffer, options.ram), gamedrv->name);
 				for (i = 0; i < opt_count; i++)
-					printf("%s%s",  i ? " or " : "", ram_string(buffer, ram_option(gamedrv, i)));
+					printf("%s%s", i ? " or " : "", ram_string(buffer, ram_option(gamedrv, i)));
 				printf(")\n");
 			}
 			return 1;
 		}
 		mess_ram_size = options.ram;
-	}
-	else
-	{
+	} else {
 		/* none specified; chose default */
 		mess_ram_size = ram_default(gamedrv);
 	}
 	/* if we have RAM, allocate it */
-	if (mess_ram_size > 0)
-	{
-		mess_ram = (UINT8 *) auto_malloc(mess_ram_size);
+	if (mess_ram_size > 0) {
+		mess_ram = (UINT8*)auto_malloc(mess_ram_size);
 		memset(mess_ram, mess_ram_default_value, mess_ram_size);
 
 		state_save_register_item("mess", 0, mess_ram_size);
 		state_save_register_item_pointer("mess", 0, mess_ram, mess_ram_size);
-	}
-	else
-	{
+	} else {
 		mess_ram = NULL;
 	}
 	return 0;
 }
-
-
 
 /**
  * --Initialise Devices--
  * Call the init() functions for all devices of a driver
  * ith all user specified image names.
  */
-int devices_init(const game_driver *gamedrv)
+int devices_init(const game_driver* gamedrv)
 {
 	int i;
-	const struct IODevice *dev;
+	const struct IODevice* dev;
 
 	/* convienient place to call this */
 	{
-		const char *cwd;
-		char *s;
+		const char* cwd;
+		char* s;
 
 		cwd = osd_get_cwd();
 		s = auto_malloc(strlen(cwd) + 1);
@@ -112,15 +99,13 @@ int devices_init(const game_driver *gamedrv)
 		return 1;
 
 	/* Check that the driver supports all devices requested (options struct) */
-	for( i = 0; i < options.image_count; i++ )
-	{
+	for ( i = 0; i < options.image_count; i++ ) {
 		if (options.image_files[i].device_tag)
 			dev = device_find_tag(Machine->devices, options.image_files[i].device_tag);
 		else
 			dev = device_find(Machine->devices, options.image_files[i].device_type);
 
-		if (!dev)
-		{
+		if (!dev) {
 			printf(" ERROR: Device [%s] is not supported by this system\n", device_typename(options.image_files[i].device_type));
 			return 1;
 		}
@@ -136,41 +121,35 @@ int devices_init(const game_driver *gamedrv)
 	return devices_initialload(gamedrv);
 }
 
-
-
-static int devices_initialload(const game_driver *gamedrv)
+static int devices_initialload(const game_driver* gamedrv)
 {
 	int i;
 	int id;
 	int result = INIT_FAIL;
 	int devcount;
-	int *allocated_slots;
-	const struct IODevice *dev;
-	const char *image_name;
-	mess_image *image;
+	int* allocated_slots;
+	const struct IODevice* dev;
+	const char* image_name;
+	mess_image* image;
 	iodevice_t devtype;
-	const char *devtag;
+	const char* devtag;
 	int devindex;
 
 	/* count number of devices, and record a list of allocated slots */
 	devcount = 0;
 	for (dev = Machine->devices; dev->type < IO_COUNT; dev++)
 		devcount++;
-	if (devcount > 0)
-	{
+	if (devcount > 0) {
 		allocated_slots = malloc(devcount * sizeof(*allocated_slots));
 		if (!allocated_slots)
 			goto error;
 		memset(allocated_slots, 0, devcount * sizeof(*allocated_slots));
-	}
-	else
-	{
+	} else {
 		allocated_slots = NULL;
 	}
 
 	/* distribute images to appropriate devices */
-	for (i = 0; i < options.image_count; i++)
-	{
+	for (i = 0; i < options.image_count; i++) {
 		/* get the image type and filename */
 		image_name = options.image_files[i].name;
 		image_name = (image_name && image_name[0]) ? image_name : NULL;
@@ -183,10 +162,8 @@ static int devices_initialload(const game_driver *gamedrv)
 
 		image = NULL;
 
-		for (dev = Machine->devices; dev->type < IO_COUNT; dev++)
-		{
-			if ((dev->type == devtype) && (!devtag || !strcmp(dev->tag, devtag)))
-			{
+		for (dev = Machine->devices; dev->type < IO_COUNT; dev++) {
+			if ((dev->type == devtype) && (!devtag || !strcmp(dev->tag, devtag))) {
 				if (devindex >= 0)
 					id = devindex;
 				else
@@ -198,17 +175,13 @@ static int devices_initialload(const game_driver *gamedrv)
 				break;
 			}
 		}
-		if (dev->type >= IO_COUNT)
-		{
-			if (image)
-			{
+		if (dev->type >= IO_COUNT) {
+			if (image) {
 				printf("Device %s load (%s) failed: %s\n",
 					device_typename(devtype),
-					osd_basename((char *) image_name),
+					osd_basename((char*)image_name),
 					image_error(image));
-			}
-			else
-			{
+			} else {
 				printf("Too many devices of type %d\n", devtype);
 			}
 			goto error;
@@ -216,15 +189,11 @@ static int devices_initialload(const game_driver *gamedrv)
 	}
 
 	/* make sure that any required devices have been allocated */
-	for (dev = Machine->devices; dev->type < IO_COUNT; dev++)
-	{
-		if (dev->must_be_loaded)
-		{
-			for (id = 0; id < dev->count; id++)
-			{
+	for (dev = Machine->devices; dev->type < IO_COUNT; dev++) {
+		if (dev->must_be_loaded) {
+			for (id = 0; id < dev->count; id++) {
 				image = image_from_device_and_index(dev, id);
-				if (!image_exists(image))
-				{
+				if (!image_exists(image)) {
 					printf("Driver requires that device %s must have an image to load\n", device_typename(dev->type));
 					goto error;
 				}
@@ -239,8 +208,6 @@ error:
 		free(allocated_slots);
 	return 1;
 }
-
-
 
 /**
  * Call the exit() functions for all devices of a
@@ -257,8 +224,6 @@ static void devices_exit(void)
 	Machine->devices = NULL;
 }
 
-
-
 void showmessdisclaimer(void)
 {
 	printf(
@@ -272,8 +237,6 @@ void showmessdisclaimer(void)
 		"with these files is a violation of copyright law and should be promptly\n"
 		"reported to the authors so that appropriate legal action can be taken.\n\n");
 }
-
-
 
 void showmessinfo(void)
 {
@@ -294,18 +257,15 @@ void showmessinfo(void)
 		"See mess.txt for help, readme.txt for options.\n");
 }
 
-
-
-void ram_dump(const char *filename)
+void ram_dump(const char* filename)
 {
-	mame_file *file;
+	mame_file* file;
 
 	if (!filename)
 		filename = "ram.bin";
 
 	file = mame_fopen(Machine->gamedrv->name, filename, FILETYPE_NVRAM, OSD_FOPEN_WRITE);
-	if (file)
-	{
+	if (file) {
 		mame_fwrite(file, mess_ram, mess_ram_size);
 
 		/* close file */
@@ -313,15 +273,11 @@ void ram_dump(const char *filename)
 	}
 }
 
-
-
 void mess_config_init(void)
 {
 }
 
-
-
-const game_driver *mess_next_compatible_driver(const game_driver *drv)
+const game_driver* mess_next_compatible_driver(const game_driver* drv)
 {
 	if (driver_get_clone(drv))
 		drv = driver_get_clone(drv);
@@ -332,37 +288,40 @@ const game_driver *mess_next_compatible_driver(const game_driver *drv)
 	return drv;
 }
 
-
-
-int mess_count_compatible_drivers(const game_driver *drv)
+int mess_count_compatible_drivers(const game_driver* drv)
 {
 	int count = 0;
-	while(drv)
-	{
+	while (drv) {
 		count++;
 		drv = mess_next_compatible_driver(drv);
 	}
 	return count;
 }
 
-
-
-UINT32 hash_data_extract_crc32(const char *d)
+UINT32 hash_data_extract_crc32(const char* d)
 {
 	UINT32 crc = 0;
 	UINT8 crc_bytes[4];
 
-	if (hash_data_extract_binary_checksum(d, HASH_CRC, crc_bytes) == 1)
-	{
-		crc = (((UINT32) crc_bytes[0]) << 24)
-			| (((UINT32) crc_bytes[1]) << 16)
-			| (((UINT32) crc_bytes[2]) << 8)
-			| (((UINT32) crc_bytes[3]) << 0);
+	if (hash_data_extract_binary_checksum(d, HASH_CRC, crc_bytes) == 1) {
+		crc = (((UINT32)crc_bytes[0]) << 24)
+			| (((UINT32)crc_bytes[1]) << 16)
+			| (((UINT32)crc_bytes[2]) << 8)
+			| (((UINT32)crc_bytes[3]) << 0);
 	}
 	return crc;
 }
 
+READ8_HANDLER(return8_00)
+{
+	return 0x00;
+}
+READ8_HANDLER(return8_FE)
+{
+	return 0xFE;
+}
+READ8_HANDLER(return8_FF)
+{
+	return 0xFF;
+}
 
-READ8_HANDLER( return8_00 )	{ return 0x00; }
-READ8_HANDLER( return8_FE )	{ return 0xFE; }
-READ8_HANDLER( return8_FF )	{ return 0xFF; }

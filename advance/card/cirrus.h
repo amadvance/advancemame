@@ -39,3 +39,4 @@ void cirrus_reset(void);
 int cirrus_set(const card_crtc STACK_PTR*, const card_mode STACK_PTR*, const card_mode STACK_PTR*);
 
 #endif
+

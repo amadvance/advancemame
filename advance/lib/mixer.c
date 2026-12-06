@@ -37,7 +37,7 @@
 #include "log.h"
 
 #define MIXER_BUFFER_MAX 131072 /**< Max samples in the buffer */
-#define MIXER_PAGE_SIZE 4096 /**< Size of the buffer read from disk */
+#define MIXER_PAGE_SIZE  4096   /**< Size of the buffer read from disk */
 
 /**
  * Mixer stream.
@@ -55,17 +55,17 @@ enum mixer_enum {
 struct mixer_channel_struct {
 	enum mixer_enum type; /**< Type of the stream. */
 
-	unsigned rate; /**< Sample rate. */
+	unsigned rate;     /**< Sample rate. */
 	unsigned nchannel; /**< Number of channel. */
-	unsigned bit; /**< Number of bits. */
-	adv_bool loop; /**< Looping flag. */
+	unsigned bit;      /**< Number of bits. */
+	adv_bool loop;     /**< Looping flag. */
 
-	adv_fz* file; /**< File buffer. */
+	adv_fz* file;              /**< File buffer. */
 	const unsigned char* data; /**< Memory buffer. */
 
 	off_t start; /**< Start position in the file buffer. */
-	off_t end; /**< End position in the file buffer. */
-	off_t pos; /**< Current position in the file buffer. */
+	off_t end;   /**< End position in the file buffer. */
+	off_t pos;   /**< Current position in the file buffer. */
 
 	/**
 	 * Set when the input stream is empty.
@@ -74,26 +74,26 @@ struct mixer_channel_struct {
 	 */
 	adv_bool empty;
 
-	unsigned count; /**< Current samples in the mixer buffer. */
+	unsigned count;         /**< Current samples in the mixer buffer. */
 	unsigned silence_count; /**< Current silence samples in the mixer buffer. */
 
 	int pivot; /**< Pivot for resampling. */
-	int up; /**< Resampling pivot increment step. */
-	int down; /**< Resampling pivot decrement step. */
+	int up;    /**< Resampling pivot increment step. */
+	int down;  /**< Resampling pivot decrement step. */
 
 	struct mp3_mpstr mp3; /**< MP3 state. */
 };
 
 struct mixer_channel_struct mixer_map[MIXER_CHANNEL_MAX];
 
-static short mixer_raw_buffer[MIXER_BUFFER_MAX * 2]; /**< Buffer used to call sound_play() (*2 for stereo). */
+static short mixer_raw_buffer[MIXER_BUFFER_MAX * 2];              /**< Buffer used to call sound_play() (*2 for stereo). */
 static int mixer_buffer[MIXER_CHANNEL_MAX][MIXER_BUFFER_MAX * 2]; /**< Buffer for the mixed samples (*2 for stereo). */
-static unsigned mixer_buffer_pos; /**< Position to play in the buffer in samples. */
-static unsigned mixer_latency_size; /**< Required latency in samples. */
-static unsigned mixer_buffer_size; /**< Required buffer in samples. */
-static unsigned mixer_rate; /**< Current sample rate. */
-static unsigned mixer_nchannel; /**< Number of active channels. */
-static int mixer_ndivider; /**< Divider of the channel value. */
+static unsigned mixer_buffer_pos;                                 /**< Position to play in the buffer in samples. */
+static unsigned mixer_latency_size;                               /**< Required latency in samples. */
+static unsigned mixer_buffer_size;                                /**< Required buffer in samples. */
+static unsigned mixer_rate;                                       /**< Current sample rate. */
+static unsigned mixer_nchannel;                                   /**< Number of active channels. */
+static int mixer_ndivider;                                        /**< Divider of the channel value. */
 
 /****************************************************************************/
 /* Mixing */
@@ -128,14 +128,14 @@ static void mixer_channel_set(unsigned channel, unsigned rate, unsigned nchannel
 static void mixer_channel_free(unsigned channel)
 {
 	switch (mixer_map[channel].type) {
-	case mixer_raw_file:
+	case mixer_raw_file :
 		fzclose(mixer_map[channel].file);
 		break;
-	case mixer_mp3_file:
+	case mixer_mp3_file :
 		fzclose(mixer_map[channel].file);
 		mp3_done(&mixer_map[channel].mp3);
 		break;
-	default:
+	default :
 		break;
 	}
 
@@ -157,7 +157,7 @@ static inline void mixer_channel_abort(unsigned channel)
 static adv_bool mixer_channel_input_is_empty(unsigned channel)
 {
 	return mixer_map[channel].type == mixer_none
-	       || mixer_map[channel].empty != 0;
+		|| mixer_map[channel].empty != 0;
 }
 
 /**
@@ -168,7 +168,7 @@ static adv_bool mixer_channel_input_is_empty(unsigned channel)
 static adv_bool mixer_channel_output_is_empty(unsigned channel)
 {
 	return mixer_map[channel].type == mixer_none
-	       || (mixer_map[channel].count == 0 && mixer_map[channel].silence_count > mixer_latency_size);
+		|| (mixer_map[channel].count == 0 && mixer_map[channel].silence_count > mixer_latency_size);
 }
 
 /**
@@ -177,7 +177,7 @@ static adv_bool mixer_channel_output_is_empty(unsigned channel)
 static adv_bool mixer_channel_data_is_empty(unsigned channel)
 {
 	return mixer_map[channel].type == mixer_none
-	       || (mixer_map[channel].count == 0);
+		|| (mixer_map[channel].count == 0);
 }
 
 /**
@@ -186,7 +186,7 @@ static adv_bool mixer_channel_data_is_empty(unsigned channel)
 static adv_bool mixer_channel_is_active(unsigned channel)
 {
 	return mixer_map[channel].type != mixer_none
-	       && (!mixer_channel_input_is_empty(channel) || !mixer_channel_output_is_empty(channel));
+		&& (!mixer_channel_input_is_empty(channel) || !mixer_channel_output_is_empty(channel));
 }
 
 static void mixer_pump(unsigned buffered)
@@ -832,15 +832,15 @@ static void mixer_channel_pump(unsigned channel)
 	adv_error r;
 
 	switch (mixer_map[channel].type) {
-	case mixer_none:
+	case mixer_none :
 		break;
-	case mixer_raw_file:
-	case mixer_raw_memory:
+	case mixer_raw_file :
+	case mixer_raw_memory :
 		do {
 			r = mixer_raw_pump(channel);
 		} while (r == 0);
 		break;
-	case mixer_mp3_file:
+	case mixer_mp3_file :
 		do {
 			r = mixer_mp3_pump(channel);
 		} while (r == 0);
@@ -867,7 +867,7 @@ adv_bool mixer_is_playing(unsigned channel)
 adv_bool mixer_is_pushing(unsigned channel)
 {
 	return mixer_map[channel].type != mixer_none
-	       && (!mixer_channel_input_is_empty(channel) || !mixer_channel_data_is_empty(channel));
+		&& (!mixer_channel_input_is_empty(channel) || !mixer_channel_data_is_empty(channel));
 }
 
 /**

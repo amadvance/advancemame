@@ -42,10 +42,10 @@
 #include "error.h"
 #include "snstring.h"
 
-#define RAW_MOUSE_MAX 8
-#define RAW_MOUSE_NAME_MAX 128
+#define RAW_MOUSE_MAX        8
+#define RAW_MOUSE_NAME_MAX   128
 #define RAW_MOUSE_BUTTON_MAX 8
-#define RAW_MOUSE_AXE_MAX 8
+#define RAW_MOUSE_AXE_MAX    8
 
 struct mouse_button_context {
 	unsigned code;
@@ -84,10 +84,10 @@ struct mouseb_rawinput_context {
 
 static struct mouseb_rawinput_context raw_state;
 
-typedef INT (WINAPI * GetRawInputDeviceList_type)(RAWINPUTDEVICELIST* pRawInputDeviceList, PINT puiNumDevices, UINT cbSize);
-typedef INT (WINAPI * GetRawInputData_type)(HRAWINPUT hRawInput, UINT uiCommand, VOID* pData, INT* pcbSize, UINT cbSizeHeader);
-typedef INT (WINAPI * GetRawInputDeviceInfoA_type)(HANDLE hDevice, UINT uiCommand, VOID* pData, INT* pcbSize);
-typedef BOOL (WINAPI * RegisterRawInputDevices_type)(const RAWINPUTDEVICE* pRawInputDevices, UINT uiNumDevices, UINT cbSize);
+typedef INT (WINAPI* GetRawInputDeviceList_type)(RAWINPUTDEVICELIST* pRawInputDeviceList, PINT puiNumDevices, UINT cbSize);
+typedef INT (WINAPI* GetRawInputData_type)(HRAWINPUT hRawInput, UINT uiCommand, VOID* pData, INT* pcbSize, UINT cbSizeHeader);
+typedef INT (WINAPI* GetRawInputDeviceInfoA_type)(HANDLE hDevice, UINT uiCommand, VOID* pData, INT* pcbSize);
+typedef BOOL (WINAPI* RegisterRawInputDevices_type)(const RAWINPUTDEVICE* pRawInputDevices, UINT uiNumDevices, UINT cbSize);
 
 GetRawInputDeviceList_type GetRawInputDeviceList_ptr;
 GetRawInputData_type GetRawInputData_ptr;
@@ -139,9 +139,9 @@ static void mouseb_setup(struct mouse_item_context* item, unsigned nbutton)
 		if (item->axe_mac < RAW_MOUSE_AXE_MAX) {
 			item->axe_map[item->axe_mac].code = axe_map[i].code;
 			switch (axe_map[i].code) {
-			case 0: item->axe_map[item->axe_mac].pvalue = &item->context.x; break;
-			case 1: item->axe_map[item->axe_mac].pvalue = &item->context.y; break;
-			case 2: item->axe_map[item->axe_mac].pvalue = &item->context.z; break;
+			case 0 : item->axe_map[item->axe_mac].pvalue = &item->context.x; break;
+			case 1 : item->axe_map[item->axe_mac].pvalue = &item->context.y; break;
+			case 2 : item->axe_map[item->axe_mac].pvalue = &item->context.z; break;
 			}
 			sncpy(item->axe_map[item->axe_mac].name, sizeof(item->axe_map[item->axe_mac].name), axe_map[i].name);
 			++item->axe_mac;
@@ -298,7 +298,8 @@ void mouseb_rawinput_done(void)
 	raw_state.mac = 0;
 }
 
-static LRESULT __stdcall mouseb_rawinput_proc(HWND h, UINT msg, WPARAM w, LPARAM l){
+static LRESULT __stdcall mouseb_rawinput_proc(HWND h, UINT msg, WPARAM w, LPARAM l)
+{
 	/* catch all the messages */
 	mouseb_rawinput_event_msg(msg, w, l);
 

@@ -1,26 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
+static void PREFIXV30(_0fpre)(void) /* Opcode 0x0f */
 {
 	unsigned Opcode = FETCH;
 	unsigned ModRM;
 	unsigned tmp;
 	unsigned tmp2;
 
-	switch (Opcode)
-	{
-	case 0x10:							/* 0F 10 47 30 - TEST1 [bx+30h],cl */
+	switch (Opcode) {
+	case 0x10 : /* 0F 10 47 30 - TEST1 [bx+30h],cl */
 		ModRM = FETCH;
-		if (ModRM >= 0xc0)
-		{
+		if (ModRM >= 0xc0) {
 			tmp = I.regs.b[Mod_RM.RM.b[ModRM]];
 			nec_ICount -= 3;
-		}
-		else
-		{
+		} else {
 			int old = nec_ICount;
 
-			(*GetEA[ModRM]) ();;
+			(*GetEA[ModRM])();;
 			tmp = ReadByte(EA);
 			nec_ICount = old - 12;
 			/*
@@ -32,18 +28,15 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		I.ZeroVal = tmp & bytes[tmp2] ? 1 : 0;
 		break;
 
-	case 0x11:							/* 0F 11 47 30 - TEST1 [bx+30h],cl */
+	case 0x11 : /* 0F 11 47 30 - TEST1 [bx+30h],cl */
 		ModRM = FETCH;
-		if (ModRM >= 0xc0)
-		{
+		if (ModRM >= 0xc0) {
 			tmp = I.regs.w[Mod_RM.RM.w[ModRM]];
 			nec_ICount -= 3;
-		}
-		else
-		{
+		} else {
 			int old = nec_ICount;
 
-			(*GetEA[ModRM]) ();;
+			(*GetEA[ModRM])();;
 			tmp = ReadWord(EA);
 			nec_ICount = old - 12;
 			/*
@@ -55,19 +48,16 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		I.ZeroVal = tmp & bytes[tmp2] ? 1 : 0;
 		break;
 
-	case 0x12:							/* 0F 12 [mod:000:r/m] - CLR1 reg/m8,cl */
+	case 0x12 : /* 0F 12 [mod:000:r/m] - CLR1 reg/m8,cl */
 		ModRM = FETCH;
 		/* need the long if due to correct cycles OB[19.07.99] */
-		if (ModRM >= 0xc0)
-		{
+		if (ModRM >= 0xc0) {
 			tmp = I.regs.b[Mod_RM.RM.b[ModRM]];
 			nec_ICount -= 5;
-		}
-		else
-		{
+		} else {
 			int old = nec_ICount;
 
-			(*GetEA[ModRM]) ();;
+			(*GetEA[ModRM])();;
 			tmp = ReadByte(EA);
 			nec_ICount = old - 14;
 			/*
@@ -75,23 +65,20 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 			 * ModRM-dependent like GetEA[] does..hmmm
 			 */
 		}
-		tmp2 = I.regs.b[CL] & 0x7;		/* hey its a Byte so &07 NOT &0f */
+		tmp2 = I.regs.b[CL] & 0x7; /* hey its a Byte so &07 NOT &0f */
 		tmp &= ~(bytes[tmp2]);
 		PutbackRMByte(ModRM, tmp);
 		break;
 
-	case 0x13:							/* 0F 13 [mod:000:r/m] - CLR1 reg/m16,cl */
+	case 0x13 : /* 0F 13 [mod:000:r/m] - CLR1 reg/m16,cl */
 		ModRM = FETCH;
-		if (ModRM >= 0xc0)
-		{
+		if (ModRM >= 0xc0) {
 			tmp = I.regs.w[Mod_RM.RM.w[ModRM]];
 			nec_ICount -= 5;
-		}
-		else
-		{
+		} else {
 			int old = nec_ICount;
 
-			(*GetEA[ModRM]) ();;
+			(*GetEA[ModRM])();;
 			tmp = ReadWord(EA);
 			nec_ICount = old - 14;
 			/*
@@ -99,23 +86,20 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 			 * ModRM-dependent like GetEA[] does..hmmm
 			 */
 		}
-		tmp2 = I.regs.b[CL] & 0xF;		/* this time its a word */
+		tmp2 = I.regs.b[CL] & 0xF; /* this time its a word */
 		tmp &= ~(bytes[tmp2]);
 		PutbackRMWord(ModRM, tmp);
 		break;
 
-	case 0x14:							/* 0F 14 47 30 - SET1 [bx+30h],cl */
+	case 0x14 : /* 0F 14 47 30 - SET1 [bx+30h],cl */
 		ModRM = FETCH;
-		if (ModRM >= 0xc0)
-		{
+		if (ModRM >= 0xc0) {
 			tmp = I.regs.b[Mod_RM.RM.b[ModRM]];
 			nec_ICount -= 4;
-		}
-		else
-		{
+		} else {
 			int old = nec_ICount;
 
-			(*GetEA[ModRM]) ();;
+			(*GetEA[ModRM])();;
 			tmp = ReadByte(EA);
 			nec_ICount = old - 13;
 		}
@@ -124,18 +108,15 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		PutbackRMByte(ModRM, tmp);
 		break;
 
-	case 0x15:							/* 0F 15 C6 - SET1 si,cl */
+	case 0x15 : /* 0F 15 C6 - SET1 si,cl */
 		ModRM = FETCH;
-		if (ModRM >= 0xc0)
-		{
+		if (ModRM >= 0xc0) {
 			tmp = I.regs.w[Mod_RM.RM.w[ModRM]];
 			nec_ICount -= 4;
-		}
-		else
-		{
+		} else {
 			int old = nec_ICount;
 
-			(*GetEA[ModRM]) ();;
+			(*GetEA[ModRM])();;
 			tmp = ReadWord(EA);
 			nec_ICount = old - 13;
 		}
@@ -144,19 +125,16 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		PutbackRMWord(ModRM, tmp);
 		break;
 
-	case 0x16:							/* 0F 16 C6 - NOT1 si,cl */
+	case 0x16 : /* 0F 16 C6 - NOT1 si,cl */
 		ModRM = FETCH;
 		/* need the long if due to correct cycles OB[19.07.99] */
-		if (ModRM >= 0xc0)
-		{
+		if (ModRM >= 0xc0) {
 			tmp = I.regs.b[Mod_RM.RM.b[ModRM]];
 			nec_ICount -= 4;
-		}
-		else
-		{
+		} else {
 			int old = nec_ICount;
 
-			(*GetEA[ModRM]) ();;
+			(*GetEA[ModRM])();;
 			tmp = ReadByte(EA);
 			nec_ICount = old - 18;
 			/*
@@ -164,7 +142,7 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 			 * ModRM-dependent like GetEA[] does..hmmm
 			 */
 		}
-		tmp2 = I.regs.b[CL] & 0x7;		/* hey its a Byte so &07 NOT &0f */
+		tmp2 = I.regs.b[CL] & 0x7; /* hey its a Byte so &07 NOT &0f */
 		if (tmp & bytes[tmp2])
 			tmp &= ~(bytes[tmp2]);
 		else
@@ -172,18 +150,15 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		PutbackRMByte(ModRM, tmp);
 		break;
 
-	case 0x17:							/* 0F 17 C6 - NOT1 si,cl */
+	case 0x17 : /* 0F 17 C6 - NOT1 si,cl */
 		ModRM = FETCH;
-		if (ModRM >= 0xc0)
-		{
+		if (ModRM >= 0xc0) {
 			tmp = I.regs.w[Mod_RM.RM.w[ModRM]];
 			nec_ICount -= 4;
-		}
-		else
-		{
+		} else {
 			int old = nec_ICount;
 
-			(*GetEA[ModRM]) ();;
+			(*GetEA[ModRM])();;
 			tmp = ReadWord(EA);
 			nec_ICount = old - 18;
 			/*
@@ -191,7 +166,7 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 			 * ModRM-dependent like GetEA[] does..hmmm
 			 */
 		}
-		tmp2 = I.regs.b[CL] & 0xF;		/* this time its a word */
+		tmp2 = I.regs.b[CL] & 0xF; /* this time its a word */
 		if (tmp & bytes[tmp2])
 			tmp &= ~(bytes[tmp2]);
 		else
@@ -199,18 +174,15 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		PutbackRMWord(ModRM, tmp);
 		break;
 
-	case 0x18:							/* 0F 18 XX - TEST1 [bx+30h],07 */
+	case 0x18 : /* 0F 18 XX - TEST1 [bx+30h],07 */
 		ModRM = FETCH;
-		if (ModRM >= 0xc0)
-		{
+		if (ModRM >= 0xc0) {
 			tmp = I.regs.b[Mod_RM.RM.b[ModRM]];
 			nec_ICount -= 4;
-		}
-		else
-		{
+		} else {
 			int old = nec_ICount;
 
-			(*GetEA[ModRM]) ();;
+			(*GetEA[ModRM])();;
 			tmp = ReadByte(EA);
 			nec_ICount = old - 13;
 			/*
@@ -223,18 +195,15 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		I.ZeroVal = tmp & (bytes[tmp2]) ? 1 : 0;
 		break;
 
-	case 0x19:							/* 0F 19 XX - TEST1 [bx+30h],07 */
+	case 0x19 : /* 0F 19 XX - TEST1 [bx+30h],07 */
 		ModRM = FETCH;
-		if (ModRM >= 0xc0)
-		{
+		if (ModRM >= 0xc0) {
 			tmp = I.regs.w[Mod_RM.RM.w[ModRM]];
 			nec_ICount -= 4;
-		}
-		else
-		{
+		} else {
 			int old = nec_ICount;
 
-			(*GetEA[ModRM]) ();;
+			(*GetEA[ModRM])();;
 			tmp = ReadWord(EA);
 			nec_ICount = old - 13;
 			/*
@@ -247,18 +216,15 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		I.ZeroVal = tmp & (bytes[tmp2]) ? 1 : 0;
 		break;
 
-	case 0x1a:							/* 0F 1A 06 - CLR1 si,cl */
+	case 0x1a : /* 0F 1A 06 - CLR1 si,cl */
 		ModRM = FETCH;
-		if (ModRM >= 0xc0)
-		{
+		if (ModRM >= 0xc0) {
 			tmp = I.regs.b[Mod_RM.RM.b[ModRM]];
 			nec_ICount -= 6;
-		}
-		else
-		{
+		} else {
 			int old = nec_ICount;
 
-			(*GetEA[ModRM]) ();;
+			(*GetEA[ModRM])();;
 			tmp = ReadByte(EA);
 			nec_ICount = old - 15;
 			/*
@@ -272,18 +238,15 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		PutbackRMByte(ModRM, tmp);
 		break;
 
-	case 0x1B:							/* 0F 1B 06 - CLR1 si,cl */
+	case 0x1B : /* 0F 1B 06 - CLR1 si,cl */
 		ModRM = FETCH;
-		if (ModRM >= 0xc0)
-		{
+		if (ModRM >= 0xc0) {
 			tmp = I.regs.w[Mod_RM.RM.w[ModRM]];
 			nec_ICount -= 6;
-		}
-		else
-		{
+		} else {
 			int old = nec_ICount;
 
-			(*GetEA[ModRM]) ();;
+			(*GetEA[ModRM])();;
 			tmp = ReadWord(EA);
 			nec_ICount = old - 15;
 			/*
@@ -297,18 +260,15 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		PutbackRMWord(ModRM, tmp);
 		break;
 
-	case 0x1C:							/* 0F 1C 47 30 - SET1 [bx+30h],cl */
+	case 0x1C : /* 0F 1C 47 30 - SET1 [bx+30h],cl */
 		ModRM = FETCH;
-		if (ModRM >= 0xc0)
-		{
+		if (ModRM >= 0xc0) {
 			tmp = I.regs.b[Mod_RM.RM.b[ModRM]];
 			nec_ICount -= 5;
-		}
-		else
-		{
+		} else {
 			int old = nec_ICount;
 
-			(*GetEA[ModRM]) ();;
+			(*GetEA[ModRM])();;
 			tmp = ReadByte(EA);
 			nec_ICount = old - 14;
 			/*
@@ -322,19 +282,16 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		PutbackRMByte(ModRM, tmp);
 		break;
 
-	case 0x1D:							/* 0F 1D C6 - SET1 si,cl */
+	case 0x1D : /* 0F 1D C6 - SET1 si,cl */
 		ModRM = FETCH;
-		if (ModRM >= 0xc0)
-		{
+		if (ModRM >= 0xc0) {
 			tmp = I.regs.w[Mod_RM.RM.w[ModRM]];
 			nec_ICount -= 5;
-		}
-		else
-		{
+		} else {
 			int old = nec_ICount;
 
-			(*GetEA[ModRM]) ();			/* calculate EA */
-			tmp = ReadWord(EA);			/* read from EA */
+			(*GetEA[ModRM])();  /* calculate EA */
+			tmp = ReadWord(EA); /* read from EA */
 			nec_ICount = old - 14;
 		}
 		tmp2 = FETCH;
@@ -343,18 +300,15 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		PutbackRMWord(ModRM, tmp);
 		break;
 
-	case 0x1e:							/* 0F 1e C6 - NOT1 si,07 */
+	case 0x1e : /* 0F 1e C6 - NOT1 si,07 */
 		ModRM = FETCH;
-		if (ModRM >= 0xc0)
-		{
+		if (ModRM >= 0xc0) {
 			tmp = I.regs.b[Mod_RM.RM.b[ModRM]];
 			nec_ICount -= 5;
-		}
-		else
-		{
+		} else {
 			int old = nec_ICount;
 
-			(*GetEA[ModRM]) ();;
+			(*GetEA[ModRM])();;
 			tmp = ReadByte(EA);
 			nec_ICount = old - 19;
 		}
@@ -367,18 +321,15 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		PutbackRMByte(ModRM, tmp);
 		break;
 
-	case 0x1f:							/* 0F 1f C6 - NOT1 si,07 */
+	case 0x1f : /* 0F 1f C6 - NOT1 si,07 */
 		ModRM = FETCH;
-		if (ModRM >= 0xc0)
-		{
+		if (ModRM >= 0xc0) {
 			tmp = I.regs.w[Mod_RM.RM.w[ModRM]];
 			nec_ICount -= 5;
-		}
-		else
-		{
+		} else {
 			int old = nec_ICount;
 
-			(*GetEA[ModRM]) ();;
+			(*GetEA[ModRM])();;
 			tmp = ReadWord(EA);
 			nec_ICount = old - 19;
 			/*
@@ -395,84 +346,79 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		PutbackRMWord(ModRM, tmp);
 		break;
 
-	case 0x20:							/* 0F 20 59 - add4s */
-		{
-			/* length in words ! */
-			int count = (I.regs.b[CL] + 1) / 2;
-			int i;
-			unsigned di = I.regs.w[DI];
-			unsigned si = I.regs.w[SI];
+	case 0x20 : /* 0F 20 59 - add4s */
+	{
+		/* length in words ! */
+		int count = (I.regs.b[CL] + 1) / 2;
+		int i;
+		unsigned di = I.regs.w[DI];
+		unsigned si = I.regs.w[SI];
 
-			I.ZeroVal = 1;
-			I.CarryVal = 0;				/* NOT ADC */
-			for (i = 0; i < count; i++)
-			{
-				int v1, v2;
-				int result;
+		I.ZeroVal = 1;
+		I.CarryVal = 0; /* NOT ADC */
+		for (i = 0; i < count; i++) {
+			int v1, v2;
+			int result;
 
-				tmp = GetMemB(DS, si);
-				tmp2 = GetMemB(ES, di);
+			tmp = GetMemB(DS, si);
+			tmp2 = GetMemB(ES, di);
 
-				v1 = (tmp >> 4) * 10 + (tmp & 0xf);
-				v2 = (tmp2 >> 4) * 10 + (tmp2 & 0xf);
-				result = v1 + v2 + I.CarryVal;
-				I.CarryVal = result > 99 ? 1 : 0;
-				result = result % 100;
-				v1 = ((result / 10) << 4) | (result % 10);
-				PutMemB(ES, di, v1);
-				if (v1)
-					I.ZeroVal = 0;
-				si++;
-				di++;
-			}
-			I.OverVal = I.CarryVal;
-			nec_ICount -= 7 + 19 * count;	/* 7+19n, n #operand words */
+			v1 = (tmp >> 4) * 10 + (tmp & 0xf);
+			v2 = (tmp2 >> 4) * 10 + (tmp2 & 0xf);
+			result = v1 + v2 + I.CarryVal;
+			I.CarryVal = result > 99 ? 1 : 0;
+			result = result % 100;
+			v1 = ((result / 10) << 4) | (result % 10);
+			PutMemB(ES, di, v1);
+			if (v1)
+				I.ZeroVal = 0;
+			si++;
+			di++;
 		}
-		break;
+		I.OverVal = I.CarryVal;
+		nec_ICount -= 7 + 19 * count; /* 7+19n, n #operand words */
+	}
+	break;
 
-	case 0x22:							/* 0F 22 59 - sub4s */
-		{
-			int count = (I.regs.b[CL] + 1) / 2;
-			int i;
-			unsigned di = I.regs.w[DI];
-			unsigned si = I.regs.w[SI];
+	case 0x22 : /* 0F 22 59 - sub4s */
+	{
+		int count = (I.regs.b[CL] + 1) / 2;
+		int i;
+		unsigned di = I.regs.w[DI];
+		unsigned si = I.regs.w[SI];
 
-			I.ZeroVal = 1;
-			I.CarryVal = 0;				/* NOT ADC */
-			for (i = 0; i < count; i++)
-			{
-				int v1, v2;
-				int result;
+		I.ZeroVal = 1;
+		I.CarryVal = 0; /* NOT ADC */
+		for (i = 0; i < count; i++) {
+			int v1, v2;
+			int result;
 
-				tmp = GetMemB(ES, di);
-				tmp2 = GetMemB(DS, si);
+			tmp = GetMemB(ES, di);
+			tmp2 = GetMemB(DS, si);
 
-				v1 = (tmp >> 4) * 10 + (tmp & 0xf);
-				v2 = (tmp2 >> 4) * 10 + (tmp2 & 0xf);
-				if (v1 < (v2 + I.CarryVal))
-				{
-					v1 += 100;
-					result = v1 - (v2 + I.CarryVal);
-					I.CarryVal = 1;
-				}
-				else
-				{
-					result = v1 - (v2 + I.CarryVal);
-					I.CarryVal = 0;
-				}
-				v1 = ((result / 10) << 4) | (result % 10);
-				PutMemB(ES, di, v1);
-				if (v1)
-					I.ZeroVal = 0;
-				si++;
-				di++;
+			v1 = (tmp >> 4) * 10 + (tmp & 0xf);
+			v2 = (tmp2 >> 4) * 10 + (tmp2 & 0xf);
+			if (v1 < (v2 + I.CarryVal)) {
+				v1 += 100;
+				result = v1 - (v2 + I.CarryVal);
+				I.CarryVal = 1;
+			} else {
+				result = v1 - (v2 + I.CarryVal);
+				I.CarryVal = 0;
 			}
-			I.OverVal = I.CarryVal;
-			nec_ICount -= 7 + 19 * count;
+			v1 = ((result / 10) << 4) | (result % 10);
+			PutMemB(ES, di, v1);
+			if (v1)
+				I.ZeroVal = 0;
+			si++;
+			di++;
 		}
-		break;
+		I.OverVal = I.CarryVal;
+		nec_ICount -= 7 + 19 * count;
+	}
+	break;
 
-	case 0x25:
+	case 0x25 :
 		/*
 		 * ----------O-MOVSPA---------------------------------
 		 * OPCODE MOVSPA     -  Move Stack Pointer After Bank Switched
@@ -499,59 +445,52 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		logerror("PC=%06x : MOVSPA\n", activecpu_get_pc() - 2);
 		nec_ICount -= 16;
 		break;
-	case 0x26:							/* 0F 22 59 - cmp4s */
-		{
-			int count = (I.regs.b[CL] + 1) / 2;
-			int i;
-			unsigned di = I.regs.w[DI];
-			unsigned si = I.regs.w[SI];
+	case 0x26 : /* 0F 22 59 - cmp4s */
+	{
+		int count = (I.regs.b[CL] + 1) / 2;
+		int i;
+		unsigned di = I.regs.w[DI];
+		unsigned si = I.regs.w[SI];
 
-			I.ZeroVal = 1;
-			I.CarryVal = 0;				/* NOT ADC */
-			for (i = 0; i < count; i++)
-			{
-				int v1, v2;
-				int result;
+		I.ZeroVal = 1;
+		I.CarryVal = 0; /* NOT ADC */
+		for (i = 0; i < count; i++) {
+			int v1, v2;
+			int result;
 
-				tmp = GetMemB(ES, di);
-				tmp2 = GetMemB(DS, si);
+			tmp = GetMemB(ES, di);
+			tmp2 = GetMemB(DS, si);
 
-				v1 = (tmp >> 4) * 10 + (tmp & 0xf);
-				v2 = (tmp2 >> 4) * 10 + (tmp2 & 0xf);
-				if (v1 < (v2 + I.CarryVal))
-				{
-					v1 += 100;
-					result = v1 - (v2 + I.CarryVal);
-					I.CarryVal = 1;
-				}
-				else
-				{
-					result = v1 - (v2 + I.CarryVal);
-					I.CarryVal = 0;
-				}
-				v1 = ((result / 10) << 4) | (result % 10);
-	/* no store, only compare */
-				if (v1)
-					I.ZeroVal = 0;
-				si++;
-				di++;
+			v1 = (tmp >> 4) * 10 + (tmp & 0xf);
+			v2 = (tmp2 >> 4) * 10 + (tmp2 & 0xf);
+			if (v1 < (v2 + I.CarryVal)) {
+				v1 += 100;
+				result = v1 - (v2 + I.CarryVal);
+				I.CarryVal = 1;
+			} else {
+				result = v1 - (v2 + I.CarryVal);
+				I.CarryVal = 0;
 			}
-			I.OverVal = I.CarryVal;
-			nec_ICount -= 7 + 19 * (I.regs.b[CL] + 1);	/* 7+19n, n #operand bytes */
+			v1 = ((result / 10) << 4) | (result % 10);
+			/* no store, only compare */
+			if (v1)
+				I.ZeroVal = 0;
+			si++;
+			di++;
 		}
-		break;
-	case 0x28:							/* 0F 28 C7 - ROL4 bh */
+		I.OverVal = I.CarryVal;
+		nec_ICount -= 7 + 19 * (I.regs.b[CL] + 1); /* 7+19n, n #operand bytes */
+	}
+	break;
+	case 0x28 : /* 0F 28 C7 - ROL4 bh */
 		ModRM = FETCH;
-		if (ModRM >= 0xc0)
-		{
+		if (ModRM >= 0xc0) {
 			tmp = I.regs.b[Mod_RM.RM.b[ModRM]];
 			nec_ICount -= 25;
-		}
-		else
-		{
+		} else {
 			int old = nec_ICount;
 
-			(*GetEA[ModRM]) ();;
+			(*GetEA[ModRM])();;
 			tmp = ReadByte(EA);
 			nec_ICount = old - 28;
 		}
@@ -562,25 +501,22 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		PutbackRMByte(ModRM, tmp);
 		break;
 
-        /* Is this a REAL instruction?? */
-	case 0x29:							/* 0F 29 C7 - ROL4 bx */
+	/* Is this a REAL instruction?? */
+	case 0x29 : /* 0F 29 C7 - ROL4 bx */
 
 		ModRM = FETCH;
 		logerror("PC=%06x : ROL4 %02x\n", activecpu_get_pc() - 3, ModRM);
 		break;
 
-	case 0x2A:							/* 0F 2a c2 - ROR4 bh */
+	case 0x2A : /* 0F 2a c2 - ROR4 bh */
 		ModRM = FETCH;
-		if (ModRM >= 0xc0)
-		{
+		if (ModRM >= 0xc0) {
 			tmp = I.regs.b[Mod_RM.RM.b[ModRM]];
 			nec_ICount -= 29;
-		}
-		else
-		{
+		} else {
 			int old = nec_ICount;
 
-			(*GetEA[ModRM]) ();;
+			(*GetEA[ModRM])();;
 			tmp = ReadByte(EA);
 			nec_ICount = old - 33;
 		}
@@ -590,12 +526,12 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		PutbackRMByte(ModRM, tmp);
 		break;
 
-	case 0x2B:							/* 0F 2b c2 - ROR4 bx */
+	case 0x2B : /* 0F 2b c2 - ROR4 bx */
 		ModRM = FETCH;
 		logerror("PC=%06x : ROR4 %02x\n", activecpu_get_pc() - 3, ModRM);
 		break;
 
-	case 0x2D:							/* 0Fh 2Dh <1111 1RRR> */
+	case 0x2D : /* 0Fh 2Dh <1111 1RRR> */
 		/*
 		 * OPCODE BRKCS  -   Break with Contex Switch
 		 * CPU:  NEC V25,V35,V25 Plus,V35 Plus,V25 Software Guard
@@ -659,28 +595,24 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		 */
 		ModRM = FETCH;
 		logerror("PC=%06x : BRKCS %02x\n", activecpu_get_pc() - 3, ModRM);
-		nec_ICount -= 15;				/* checked ! */
+		nec_ICount -= 15; /* checked ! */
 		break;
 
-	case 0x31:							/* 0F 31 [mod:reg:r/m] - INS reg8,reg8 or INS reg8,imm4 */
+	case 0x31 : /* 0F 31 [mod:reg:r/m] - INS reg8,reg8 or INS reg8,imm4 */
 		ModRM = FETCH;
 		logerror("PC=%06x : INS ", activecpu_get_pc() - 2);
-		if (ModRM >= 0xc0)
-		{
+		if (ModRM >= 0xc0) {
 			tmp = I.regs.b[Mod_RM.RM.b[ModRM]];
 			logerror("ModRM=%04x \n", ModRM);
 			nec_ICount -= 29;
-		}
-		else
-		{
+		} else {
 			int old = nec_ICount;
 
-			(*GetEA[ModRM]) ();;
+			(*GetEA[ModRM])();;
 			tmp = ReadByte(EA);
 			logerror("ModRM=%04x  Byte=%04x\n", EA, tmp);
 			nec_ICount = old - 33;
 		}
-
 
 		/*
 		 * 2do: the rest is silence....yet
@@ -714,20 +646,17 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		/* 31 -117 clocks ....*/
 		break;
 
-    case 0x33:                          /* 0F 33 [mod:reg:r/m] - EXT reg8,reg8 or EXT reg8,imm4 */
+	case 0x33 : /* 0F 33 [mod:reg:r/m] - EXT reg8,reg8 or EXT reg8,imm4 */
 		ModRM = FETCH;
 		logerror("PC=%06x : EXT ", activecpu_get_pc() - 2);
-		if (ModRM >= 0xc0)
-		{
+		if (ModRM >= 0xc0) {
 			tmp = I.regs.b[Mod_RM.RM.b[ModRM]];
 			logerror("ModRM=%04x \n", ModRM);
 			nec_ICount -= 29;
-		}
-		else
-		{
+		} else {
 			int old = nec_ICount;
 
-			(*GetEA[ModRM]) ();
+			(*GetEA[ModRM])();
 			tmp = ReadByte(EA);
 			logerror("ModRM=%04x  Byte=%04x\n", EA, tmp);
 			nec_ICount = old - 33;
@@ -767,7 +696,7 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		/* 26 -55 clocks ....*/
 		break;
 
-    case 0x91:
+	case 0x91 :
 		/*
 		 * ----------O-RETRBI---------------------------------
 		 * OPCODE RETRBI     -  Return from Register Bank Context
@@ -797,7 +726,7 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		nec_ICount -= 12;
 		break;
 
-	case 0x94:
+	case 0x94 :
 		/*
 		 * ----------O-TSKSW----------------------------------
 		 * OPCODE TSKSW  -    Task Switch
@@ -830,7 +759,7 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		nec_ICount -= 11;
 		break;
 
-    case 0x95:
+	case 0x95 :
 		/*
 		 * ----------O-MOVSPB---------------------------------
 		 * OPCODE MOVSPB     -  Move Stack Pointer Before Bamk Switching
@@ -863,7 +792,7 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		nec_ICount -= 11;
 		break;
 
-    case 0xbe:
+	case 0xbe :
 		/*
 		 * ----------O-STOP-----------------------------------
 		 * OPCODE STOP    -  Stop CPU
@@ -888,10 +817,10 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		 * Clocks:   N/A
 		 */
 		logerror("PC=%06x : STOP\n", activecpu_get_pc() - 2);
-		nec_ICount -= 2;				/* of course this is crap */
+		nec_ICount -= 2; /* of course this is crap */
 		break;
 
-    case 0xe0:
+	case 0xe0 :
 		/*
 		 * ----------O-BRKXA----------------------------------
 		 * OPCODE BRKXA   -  Break to Expansion Address
@@ -964,7 +893,7 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		nec_ICount -= 12;
 		break;
 
-    case 0xf0:
+	case 0xf0 :
 		/*
 		 * ----------O-RETXA----------------------------------
 		 * OPCODE RETXA   -  Return from  Expansion Address
@@ -1001,7 +930,7 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		nec_ICount -= 12;
 		break;
 
-    case 0xff:                          /* 0F ff imm8 - BRKEM */
+	case 0xff : /* 0F ff imm8 - BRKEM */
 		/*
 		 * OPCODE BRKEM  -   Break for Emulation
 		 *
@@ -1029,14 +958,13 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		ModRM = FETCH;
 		nec_ICount -= 38;
 		logerror("PC=%06x : BRKEM %02x\n", activecpu_get_pc() - 3, ModRM);
-		PREFIXV30(_interrupt) (ModRM, 1);
+		PREFIXV30(_interrupt)(ModRM, 1);
 		break;
 	}
 }
 
-static void PREFIXV30(_brkn) (void)		/* Opcode 0x63 BRKN -  Break to Native Mode */
-{
-	/*
+static void PREFIXV30(_brkn)(void) /* Opcode 0x63 BRKN -  Break to Native Mode */
+/*
 	 * CPU:  NEC (V25/V35) Software Guard only
 	 * Instruction:  BRKN int_vector
 	 *
@@ -1065,13 +993,14 @@ static void PREFIXV30(_brkn) (void)		/* Opcode 0x63 BRKN -  Break to Native Mode
 	 *
 	 * Clocks:   56+10T [44+10T]
 	 */
+{
 	unsigned int_vector;
 
 	int_vector = FETCH;
 	logerror("PC=%06x : BRKN %02x\n", activecpu_get_pc() - 2, int_vector);
 }
 
-static void PREFIXV30(repc) (int flagval)
+static void PREFIXV30(repc)(int flagval)
 {
 	/*
 	 * Handles repc- and repnc- prefixes. flagval is the value of ZF
@@ -1081,134 +1010,132 @@ static void PREFIXV30(repc) (int flagval)
 	unsigned next = FETCHOP;
 	unsigned count = I.regs.w[CX];
 
-	switch (next)
-	{
-	case 0x26:							/* ES: */
+	switch (next) {
+	case 0x26 : /* ES: */
 		seg_prefix = TRUE;
 		prefix_base = I.base[ES];
 		nec_ICount -= 2;
-		PREFIXV30(repc) (flagval);
+		PREFIXV30(repc)(flagval);
 		break;
-	case 0x2e:							/* CS: */
+	case 0x2e : /* CS: */
 		seg_prefix = TRUE;
 		prefix_base = I.base[CS];
 		nec_ICount -= 2;
-		PREFIXV30(repc) (flagval);
+		PREFIXV30(repc)(flagval);
 		break;
-	case 0x36:							/* SS: */
+	case 0x36 : /* SS: */
 		seg_prefix = TRUE;
 		prefix_base = I.base[SS];
 		nec_ICount -= 2;
-		PREFIXV30(repc) (flagval);
+		PREFIXV30(repc)(flagval);
 		break;
-	case 0x3e:							/* DS: */
+	case 0x3e : /* DS: */
 		seg_prefix = TRUE;
 		prefix_base = I.base[DS];
 		nec_ICount -= 2;
-		PREFIXV30(repc) (flagval);
+		PREFIXV30(repc)(flagval);
 		break;
-	case 0x6c:							/* REP INSB */
+	case 0x6c : /* REP INSB */
 		nec_ICount -= 9 - count;
 		for (; (CF == flagval) && (count > 0); count--)
-			PREFIX186(_insb) ();
+			PREFIX186(_insb)();
 		I.regs.w[CX] = count;
 		break;
-	case 0x6d:							/* REP INSW */
+	case 0x6d : /* REP INSW */
 		nec_ICount -= 9 - count;
 		for (; (CF == flagval) && (count > 0); count--)
-			PREFIX186(_insw) ();
+			PREFIX186(_insw)();
 		I.regs.w[CX] = count;
 		break;
-	case 0x6e:							/* REP OUTSB */
+	case 0x6e : /* REP OUTSB */
 		nec_ICount -= 9 - count;
 		for (; (CF == flagval) && (count > 0); count--)
-			PREFIX186(_outsb) ();
+			PREFIX186(_outsb)();
 		I.regs.w[CX] = count;
 		break;
-	case 0x6f:							/* REP OUTSW */
+	case 0x6f : /* REP OUTSW */
 		nec_ICount -= 9 - count;
 		for (; (CF == flagval) && (count > 0); count--)
-			PREFIX186(_outsw) ();
+			PREFIX186(_outsw)();
 		I.regs.w[CX] = count;
 		break;
-	case 0xa4:							/* REP MOVSB */
+	case 0xa4 : /* REP MOVSB */
 		nec_ICount -= 9 - count;
 		for (; (CF == flagval) && (count > 0); count--)
-			PREFIX86(_movsb) ();
+			PREFIX86(_movsb)();
 		I.regs.w[CX] = count;
 		break;
-	case 0xa5:							/* REP MOVSW */
+	case 0xa5 : /* REP MOVSW */
 		nec_ICount -= 9 - count;
 		for (; (CF == flagval) && (count > 0); count--)
-			PREFIX86(_movsw) ();
+			PREFIX86(_movsw)();
 		I.regs.w[CX] = count;
 		break;
-	case 0xa6:							/* REP(N)E CMPSB */
+	case 0xa6 : /* REP(N)E CMPSB */
 		nec_ICount -= 9;
 		for (I.ZeroVal = !flagval; (ZF == flagval) && (CF == flagval) && (count > 0); count--)
-			PREFIX86(_cmpsb) ();
+			PREFIX86(_cmpsb)();
 		I.regs.w[CX] = count;
 		break;
-	case 0xa7:							/* REP(N)E CMPSW */
+	case 0xa7 : /* REP(N)E CMPSW */
 		nec_ICount -= 9;
 		for (I.ZeroVal = !flagval; (ZF == flagval) && (CF == flagval) && (count > 0); count--)
-			PREFIX86(_cmpsw) ();
+			PREFIX86(_cmpsw)();
 		I.regs.w[CX] = count;
 		break;
-	case 0xaa:							/* REP STOSB */
+	case 0xaa : /* REP STOSB */
 		nec_ICount -= 9 - count;
 		for (; (CF == flagval) && (count > 0); count--)
-			PREFIX86(_stosb) ();
+			PREFIX86(_stosb)();
 		I.regs.w[CX] = count;
 		break;
-	case 0xab:							/* REP STOSW */
+	case 0xab : /* REP STOSW */
 		nec_ICount -= 9 - count;
 		for (; (CF == flagval) && (count > 0); count--)
-			PREFIX86(_stosw) ();
+			PREFIX86(_stosw)();
 		I.regs.w[CX] = count;
 		break;
-	case 0xac:							/* REP LODSB */
+	case 0xac : /* REP LODSB */
 		nec_ICount -= 9;
 		for (; (CF == flagval) && (count > 0); count--)
-			PREFIX86(_lodsb) ();
+			PREFIX86(_lodsb)();
 		I.regs.w[CX] = count;
 		break;
-	case 0xad:							/* REP LODSW */
+	case 0xad : /* REP LODSW */
 		nec_ICount -= 9;
 		for (; (CF == flagval) && (count > 0); count--)
-			PREFIX86(_lodsw) ();
+			PREFIX86(_lodsw)();
 		I.regs.w[CX] = count;
 		break;
-	case 0xae:							/* REP(N)E SCASB */
+	case 0xae : /* REP(N)E SCASB */
 		nec_ICount -= 9;
 		for (I.ZeroVal = !flagval; (ZF == flagval) && (CF == flagval) && (count > 0); count--)
-			PREFIX86(_scasb) ();
+			PREFIX86(_scasb)();
 		I.regs.w[CX] = count;
 		break;
-	case 0xaf:							/* REP(N)E SCASW */
+	case 0xaf : /* REP(N)E SCASW */
 		nec_ICount -= 9;
 		for (I.ZeroVal = !flagval; (ZF == flagval) && (CF == flagval) && (count > 0); count--)
-			PREFIX86(_scasw) ();
+			PREFIX86(_scasw)();
 		I.regs.w[CX] = count;
 		break;
-	default:
+	default :
 		PREFIXV30(_instruction)[next] ();
 	}
 }
 
-static void PREFIXV30(_repnc) (void)	/* Opcode 0x64 */
+static void PREFIXV30(_repnc)(void) /* Opcode 0x64 */
 {
-	PREFIXV30(repc) (0);
+	PREFIXV30(repc)(0);
 }
 
-static void PREFIXV30(_repc) (void)		/* Opcode 0x65 */
+static void PREFIXV30(_repc)(void) /* Opcode 0x65 */
 {
-	PREFIXV30(repc) (1);
+	PREFIXV30(repc)(1);
 }
 
-static void PREFIXV30(_setalc) (void)	/* Opcode 0xd6 */
-{
-	/*
+static void PREFIXV30(_setalc)(void) /* Opcode 0xd6 */
+/*
 	 * ----------O-SETALC---------------------------------
 	 * OPCODE SETALC  - Set AL to Carry Flag
 	 *
@@ -1236,8 +1163,9 @@ static void PREFIXV30(_setalc) (void)	/* Opcode 0xd6 */
 	 * Note: n/a is Time that Intel etc not say.
 	 * [3] is real time it executed.
 	 */
+{
 	I.regs.b[AL] = (CF) ? 0xff : 0x00;
-	nec_ICount -= 3;					/* V30 */
+	nec_ICount -= 3; /* V30 */
 	logerror("PC=%06x : SETALC\n", activecpu_get_pc() - 1);
 }
 

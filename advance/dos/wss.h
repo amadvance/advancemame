@@ -48,13 +48,12 @@ typedef int BOOL;
 #endif
 
 #ifndef FALSE
-#define FALSE   0
+#define FALSE 0
 #endif
 
 #ifndef TRUE
-#define TRUE    !FALSE
+#define TRUE !FALSE
 #endif
-
 
 int w_sound_device_init(int device_no, int rate_no);
 void w_sound_device_exit(void);
@@ -84,24 +83,15 @@ DWORD w_get_requested_sample_count(void);
 DWORD w_get_latency(void);
 DWORD w_adjust_latency_for_vsync(void);
 
-
 DWORD w_get_nominal_sample_rate(void);
 DWORD w_get_actual_sample_rate(void);
 float w_calc_samples_per_vsync(void (*__vsync)(void), int vsync_count);
 
-char *w_get_device_name(void);
-char *w_get_error_message(void);
-
-
-
-
-
-
+char* w_get_device_name(void);
+char* w_get_error_message(void);
 
 DWORD w_get_current_req(void);
 DWORD w_get_next_req(void);
-
-
 
 void w_lock_mixing_buffer(int currentsamplecount);
 void w_unlock_mixing_buffer(void);
@@ -110,14 +100,8 @@ void w_mixing_stereo(short data[], DWORD length, int leftvol, int rightvol);
 void w_mixing8(char data[], DWORD length, int leftvol, int rightvol);
 void w_mixing_zero(void);
 
-
-
-
-
-
 void w_enter_critial(void);
 void w_exit_critial(void);
-
 
 void vga_vsync(void);
 

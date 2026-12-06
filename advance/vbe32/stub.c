@@ -11,7 +11,7 @@
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details. 
+ * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
@@ -116,7 +116,7 @@ static int install(void)
 
 int optionmatch(const char* arg, const char* opt)
 {
-	return (arg[0] == '-' || arg[0] == '/') && strcasecmp(arg+1, opt) == 0;
+	return (arg[0] == '-' || arg[0] == '/') && strcasecmp(arg + 1, opt) == 0;
 }
 
 int main(int argc, char* argv[])
@@ -130,7 +130,7 @@ int main(int argc, char* argv[])
 	strcpy(config, "vbe.rc");
 
 	arg_load = 0;
-	for(i=1;i<argc;++i) {
+	for (i = 1; i < argc; ++i) {
 		const char* tok = argv[i];
 		if (optionmatch(tok, "l")) {
 			arg_load = 1;
@@ -149,12 +149,12 @@ int main(int argc, char* argv[])
 
 	if (!arg_load) {
 		printf(
-		"Usage:\n"
-		"    vbe32 [/l] [/c CONFIG]\n"
-		"Commands:\n"
-		"    /l         Load the TSR\n"
-		"Options:\n"
-		"    /c CONFIG  Use this config file instead of vbe.rc\n"
+			"Usage:\n"
+			"    vbe32 [/l] [/c CONFIG]\n"
+			"Commands:\n"
+			"    /l         Load the TSR\n"
+			"Options:\n"
+			"    /c CONFIG  Use this config file instead of vbe.rc\n"
 		);
 
 		return EXIT_SUCCESS;
@@ -187,3 +187,4 @@ int main(int argc, char* argv[])
 
 	return EXIT_SUCCESS;
 }
+

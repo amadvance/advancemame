@@ -10,27 +10,27 @@
 #include "image.h"
 
 #define d88image_MAX_DRIVES 4
-#define VERBOSE 1
-static d88image     d88image_drives[d88image_MAX_DRIVES];
+#define VERBOSE             1
+static d88image d88image_drives[d88image_MAX_DRIVES];
 
-static void d88image_seek_callback(mess_image *img,int);
-static int d88image_get_sectors_per_track(mess_image *img,int);
-static void d88image_get_id_callback(mess_image *img, chrn_id *, int, int);
-static void d88image_read_sector_data_into_buffer(mess_image *img, int side, int index1, char *ptr, int length);
-static void d88image_write_sector_data_from_buffer(mess_image *img, int side, int index1, const char *ptr, int length,int ddam);
+static void d88image_seek_callback(mess_image* img, int);
+static int d88image_get_sectors_per_track(mess_image* img, int);
+static void d88image_get_id_callback(mess_image* img, chrn_id*, int, int);
+static void d88image_read_sector_data_into_buffer(mess_image* img, int side, int index1, char* ptr, int length);
+static void d88image_write_sector_data_from_buffer(mess_image* img, int side, int index1, const char* ptr, int length, int ddam);
 
-static floppy_interface d88image_floppy_interface=
+static floppy_interface d88image_floppy_interface =
 {
 	d88image_seek_callback,
-	d88image_get_sectors_per_track,             /* done */
-	d88image_get_id_callback,                   /* done */
-	d88image_read_sector_data_into_buffer,      /* done */
+	d88image_get_sectors_per_track,         /* done */
+	d88image_get_id_callback,               /* done */
+	d88image_read_sector_data_into_buffer,  /* done */
 	d88image_write_sector_data_from_buffer, /* done */
 	NULL,
 	NULL
 };
 
-static d88image *get_d88image(mess_image *img)
+static d88image* get_d88image(mess_image* img)
 {
 	return &d88image_drives[image_index_in_device(img)];
 }
@@ -48,9 +48,9 @@ DEVICE_LOAD(d88image_floppy)
 	UINT8 tmp8;
 	UINT16 tmp16;
 	UINT32 tmp32;
-	int i,j,k;
+	int i, j, k;
 	unsigned long toffset;
-	d88image *w;
+	d88image* w;
 	int id = image_index_in_device(image);
 
 	assert(id < d88image_MAX_DRIVES);
@@ -67,107 +67,96 @@ DEVICE_LOAD(d88image_floppy)
 	w->track = 0;
 
 	mame_fread(w->image_file, w->disk_name, 17);
-	for(i=0;i<9;i++) mame_fread(w->image_file, &tmp8, 1);
+	for (i = 0; i < 9; i++) mame_fread(w->image_file, &tmp8, 1);
 	mame_fread(w->image_file, &tmp8, 1);
-	w->write_protected = (tmp8&0x10 || !w->mode);
+	w->write_protected = (tmp8 & 0x10 || !w->mode);
 	mame_fread(w->image_file, &tmp8, 1);
 	w->disktype = tmp8 >> 4;
 	mame_fread_lsbfirst(w->image_file, &tmp32, 4);
-	w->image_size=tmp32;
+	w->image_size = tmp32;
 
-	for(i = 0; i<D88_NUM_TRACK; i++)
-	{
-		mame_fseek(w->image_file, 0x20 + i*4, SEEK_SET);
+	for (i = 0; i < D88_NUM_TRACK; i++) {
+		mame_fseek(w->image_file, 0x20 + i * 4, SEEK_SET);
 		mame_fread_lsbfirst(w->image_file, &tmp32, 4);
 		toffset = tmp32;
-		if(toffset)
-		{
+		if (toffset) {
 			mame_fseek(w->image_file, toffset + 4, SEEK_SET);
 			mame_fread_lsbfirst(w->image_file, &tmp16, 2);
 			w->num_sects[i] = tmp16;
-			w->sects[i] = image_malloc(image, sizeof(d88sect)*w->num_sects[i]);
+			w->sects[i] = image_malloc(image, sizeof(d88sect) * w->num_sects[i]);
 			mame_fseek(w->image_file, toffset, SEEK_SET);
 
-			for(j=0;j<w->num_sects[i];j++)
-			{
+			for (j = 0; j < w->num_sects[i]; j++) {
 				mame_fread(w->image_file, &(w->sects[i][j].C), 1);
 				mame_fread(w->image_file, &(w->sects[i][j].H), 1);
 				mame_fread(w->image_file, &(w->sects[i][j].R), 1);
 				mame_fread(w->image_file, &(w->sects[i][j].N), 1);
 				mame_fread_lsbfirst(w->image_file, &tmp16, 2);
 				mame_fread(w->image_file, &tmp8, 1);
-					w->sects[i][j].den=tmp8&0x40 ?
-					(w->disktype==2 ? DEN_FM_HI : DEN_FM_LO) :
-					(w->disktype==2 ? DEN_MFM_HI : DEN_MFM_LO);
+				w->sects[i][j].den = tmp8 & 0x40 ?
+					(w->disktype == 2 ? DEN_FM_HI : DEN_FM_LO) :
+					(w->disktype == 2 ? DEN_MFM_HI : DEN_MFM_LO);
 				mame_fread(w->image_file, &tmp8, 1);
-				w->sects[i][j].flags=tmp8&0x10 ? ID_FLAG_DELETED_DATA : 0;
+				w->sects[i][j].flags = tmp8 & 0x10 ? ID_FLAG_DELETED_DATA : 0;
 				mame_fread(w->image_file, &tmp8, 1);
 
-				switch(tmp8 & 0xf0) {
-				case 0xa0:
-					w->sects[i][j].flags|=ID_FLAG_CRC_ERROR_IN_ID_FIELD;
+				switch (tmp8 & 0xf0) {
+				case 0xa0 :
+					w->sects[i][j].flags |= ID_FLAG_CRC_ERROR_IN_ID_FIELD;
 					break;
-				case 0xb0:
-					w->sects[i][j].flags|=ID_FLAG_CRC_ERROR_IN_DATA_FIELD;
+				case 0xb0 :
+					w->sects[i][j].flags |= ID_FLAG_CRC_ERROR_IN_DATA_FIELD;
 					break;
 				}
-				for(k=0;k<5;k++)
+				for (k = 0; k < 5; k++)
 					mame_fread(w->image_file, &tmp8, 1);
 				mame_fread_lsbfirst(w->image_file, &tmp16, 2);
 				w->sects[i][j].offset = osd_ftell(w->image_file);
 				mame_fseek(w->image_file, tmp16, SEEK_CUR);
 			}
-		}
-		else
-		{
+		} else {
 			w->num_sects[i] = 0;
-			w->sects[i]=NULL;
+			w->sects[i] = NULL;
 		}
 	}
-	return  INIT_PASS;
+	return INIT_PASS;
 }
 
 /**
  * Seek to track/head/sector relative position in image file
  */
-static int d88image_seek(d88image * w, UINT8 t, UINT8 h, UINT8 s)
+static int d88image_seek(d88image* w, UINT8 t, UINT8 h, UINT8 s)
 {
 	unsigned long offset;
 	/* allow two additional tracks */
-    if (t >= D88_NUM_TRACK/2)
-	{
-		logerror("d88image track %d >= %d\n", t, D88_NUM_TRACK/2);
+	if (t >= D88_NUM_TRACK / 2) {
+		logerror("d88image track %d >= %d\n", t, D88_NUM_TRACK / 2);
 		return 0;
 	}
 
-    if (h >= 2)
-    {
+	if (h >= 2) {
 		logerror("d88image head %d >= %d\n", h, 2);
 		return 0;
 	}
 
-    if (s >= w->num_sects[t*2+h])
-	{
-		logerror("d88image sector %d\n", w->num_sects[t*2+h]);
+	if (s >= w->num_sects[t * 2 + h]) {
+		logerror("d88image sector %d\n", w->num_sects[t * 2 + h]);
 		return 0;
 	}
 
-	offset = w->sects[t*2+h][s].offset;
-
+	offset = w->sects[t * 2 + h][s].offset;
 
 #if VERBOSE
-    logerror("d88image seek track:%d head:%d sector:%d-> offset #0x%08lX\n",
-             t, h, s, offset);
+	logerror("d88image seek track:%d head:%d sector:%d-> offset #0x%08lX\n",
+		t, h, s, offset);
 #endif
 
-	if (offset > w->image_size)
-	{
+	if (offset > w->image_size) {
 		logerror("d88image seek offset %ld >= %ld\n", offset, w->image_size);
 		return 0;
 	}
 
-	if (mame_fseek(w->image_file, offset, SEEK_SET) < 0)
-	{
+	if (mame_fseek(w->image_file, offset, SEEK_SET) < 0) {
 		logerror("d88image seek failed\n");
 		return 0;
 	}
@@ -175,10 +164,10 @@ static int d88image_seek(d88image * w, UINT8 t, UINT8 h, UINT8 s)
 	return 1;
 }
 
-static void d88image_get_id_callback(mess_image *img, chrn_id *id, int id_index, int side)
+static void d88image_get_id_callback(mess_image* img, chrn_id* id, int id_index, int side)
 {
-	d88image *w = get_d88image(img);
-	d88sect *s = &(w->sects[w->track*2+side][id_index]);
+	d88image* w = get_d88image(img);
+	d88sect* s = &(w->sects[w->track * 2 + side][id_index]);
 
 	/* construct a id value */
 	id->C = s->C;
@@ -189,47 +178,43 @@ static void d88image_get_id_callback(mess_image *img, chrn_id *id, int id_index,
 	id->flags = s->flags;
 }
 
-static int d88image_get_sectors_per_track(mess_image *img, int side)
+static int d88image_get_sectors_per_track(mess_image* img, int side)
 {
-	d88image *w = get_d88image(img);
+	d88image* w = get_d88image(img);
 
 	/* attempting to access an invalid side or track? */
-	if ((side>=2) || (w->track>=D88_NUM_TRACK/2))
-	{
+	if ((side >= 2) || (w->track >= D88_NUM_TRACK / 2)) {
 		/* no sectors */
 		return 0;
 	}
 	/* return number of sectors per track */
-	return w->num_sects[w->track*2+side];
+	return w->num_sects[w->track * 2 + side];
 }
 
-static void d88image_seek_callback(mess_image *img, int physical_track)
+static void d88image_seek_callback(mess_image* img, int physical_track)
 {
-	d88image *w = get_d88image(img);
+	d88image* w = get_d88image(img);
 	w->track = physical_track;
 }
 
-static void d88image_write_sector_data_from_buffer(mess_image *img, int side, int index1, const char *ptr, int length, int ddam)
+static void d88image_write_sector_data_from_buffer(mess_image* img, int side, int index1, const char* ptr, int length, int ddam)
 {
-	d88image *w = get_d88image(img);
-	d88sect *s = &(w->sects[w->track*2+side][index1]);
+	d88image* w = get_d88image(img);
+	d88sect* s = &(w->sects[w->track * 2 + side][index1]);
 
-	if (d88image_seek(w, w->track, side, index1))
-	{
+	if (d88image_seek(w, w->track, side, index1)) {
 		mame_fwrite(w->image_file, ptr, length);
 	}
 
 	s->flags = ddam ? ID_FLAG_DELETED_DATA : 0;
 }
 
-static void d88image_read_sector_data_into_buffer(mess_image *img, int side, int index1, char *ptr, int length)
+static void d88image_read_sector_data_into_buffer(mess_image* img, int side, int index1, char* ptr, int length)
 {
-	d88image *w = get_d88image(img);
+	d88image* w = get_d88image(img);
 
-	if (d88image_seek(w, w->track, side, index1))
-	{
+	if (d88image_seek(w, w->track, side, index1)) {
 		mame_fread(w->image_file, ptr, length);
 	}
 }
-
 

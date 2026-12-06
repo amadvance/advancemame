@@ -35,11 +35,11 @@ class category;
 #include <stdio.h>
 
 enum merge_t {
-	merge_no, // All required roms in every set
+	merge_no,           // All required roms in every set
 	merge_differential, // Only the unique roms in every set
-	merge_parent, // All roms in the parent set
-	merge_any, // Any merge allowed
-	merge_disable // Check disabled
+	merge_parent,       // All roms in the parent set
+	merge_any,          // Any merge allowed
+	merge_disable       // Check disabled
 };
 
 enum difficulty_t {
@@ -58,7 +58,7 @@ typedef std::list<std::string> machinedevice_ext_container;
 
 struct machinedevice {
 	machinedevice_ext_container ext_bag; ///< List of extension of the device.
-	std::string name; ///< Name of the device option.
+	std::string name;                    ///< Name of the device option.
 };
 
 typedef std::list<machinedevice> machinedevice_container;
@@ -69,8 +69,8 @@ typedef std::list<machinedevice> machinedevice_container;
 std::string game_name_adjust(const std::string& name);
 
 enum play_t {
-	play_perfect, ///< Perfect
-	play_imperfect, ///< Minor problems
+	play_perfect,    ///< Perfect
+	play_imperfect,  ///< Minor problems
 	play_preliminary ///< Not usable.
 };
 
@@ -95,7 +95,7 @@ class game {
 
 	mutable unsigned flag;
 
-	play_t play; /// Playlability of the game
+	play_t play;              /// Playlability of the game
 	mutable play_t play_best; /// Playlability of the best clone or the game. It's a derived value.
 
 	// game information
@@ -123,10 +123,10 @@ class game {
 
 	mutable path_container rzs; // set of rom zip for the game
 
-	mutable string_bag alt_name_bag; // alternate/rename names for dupe matching
-	mutable string_bag disk_bag; // disks required by the game and not shared with the parent
+	mutable string_bag alt_name_bag;   // alternate/rename names for dupe matching
+	mutable string_bag disk_bag;       // disks required by the game and not shared with the parent
 	mutable pgame_container clone_bag; // clones
-	mutable const game* parent; // parent
+	mutable const game* parent;        // parent
 
 	mutable machinedevice_container machinedevice_bag; //< Set of devices supported (MESS)
 
@@ -142,8 +142,8 @@ class game {
 
 	emulator* emu;
 
-	bool preview_find_down(resource& path, const resource& (game::*preview_get)() const, const std::string& exclude) const;
-	bool preview_find_up(resource& path, const resource& (game::*preview_get)() const, const std::string& exclude) const;
+	bool preview_find_down(resource& path, const resource& (game::* preview_get)() const, const std::string& exclude) const;
+	bool preview_find_up(resource& path, const resource& (game::* preview_get)() const, const std::string& exclude) const;
 
 public:
 	game();
@@ -258,7 +258,7 @@ public:
 	bool preview_list_set(const std::string & list, void (game::*preview_set)(const resource& s) const, const std::string & ext0, const std::string & ext1) const;
 	bool preview_software_list_set(const std::string & list, void (game::*preview_set)(const resource& s) const, const std::string & ext0, const std::string & ext1) const;
 
-	bool preview_find(resource& path, const resource& (game::*preview_get)() const) const;
+	bool preview_find(resource& path, const resource& (game::* preview_get)() const) const;
 
 	void parent_set(const game* A) const { parent = A; }
 	unsigned clone_get() const { return clone_bag.size(); }
@@ -373,7 +373,6 @@ inline bool pgame_combine_less(const game* A, const game* B, bool (*FA)(const ga
 	if (FC(B, A)) return false;
 	return FD(A, B);
 }
-
 
 inline bool pgame_by_desc_less(const game* A, const game* B)
 {

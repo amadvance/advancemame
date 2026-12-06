@@ -22,14 +22,14 @@ enum {
  * enabled and the vectors in the ROM must be used.
  * which is 0 for NMI and 1 for IRQ, half is 0 for the high byte and 1 for the low byte
  */
-struct xavix_config
-{
+struct xavix_config {
 	int (*get_vector)(int which, int half);
 };
 
-extern void xavix2000_get_info(UINT32 state, union cpuinfo *info);
+extern void xavix2000_get_info(UINT32 state, union cpuinfo* info);
 
 extern UINT8 xavix_read_full_data(UINT32 addr);
 extern void xavix_write_full_data(UINT32 addr, UINT8 data);
 
 #endif
+

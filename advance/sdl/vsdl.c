@@ -35,6 +35,7 @@
 #include "portable.h"
 
 #include "vsdl.h"
+#include "extra.h"
 #include "video.h"
 #include "log.h"
 #include "ossdl.h"
@@ -64,25 +65,25 @@
 /* Options */
 
 typedef struct sdl_internal_struct {
-	adv_bool active; /**< !=0 if present. */
+	adv_bool active;      /**< !=0 if present. */
 	adv_bool mode_active; /**< !=0 if mode set. */
 	adv_bool lock_active; /**< !=0 if lock active. */
-	unsigned flags; /**< Precomputed driver flags. */
+	unsigned flags;       /**< Precomputed driver flags. */
 	/* use a streaming texture for both output modes */
-	SDL_Window* window; /**< Window. */
+	SDL_Window* window;     /**< Window. */
 	unsigned window_size_x; /**< Window size. */
 	unsigned window_size_y;
 	SDL_Renderer* renderer; /**< Render. */
-	SDL_Texture* texture; /**< Texture */
+	SDL_Texture* texture;   /**< Texture */
 #ifdef USE_SMP
 	pthread_t thread; /**< Main thread for renderer and texture */
 #endif
-	void* overlay_ptr; /**< Overlay data pointer. */
-	void* overlay_alloc; /**< Overlay allocated data. */
+	void* overlay_ptr;      /**< Overlay data pointer. */
+	void* overlay_alloc;    /**< Overlay allocated data. */
 	unsigned overlay_pitch; /**< Pitch of the overlay. */
 	adv_bool overlay_vsync; /**< Update happens in the vsync. */
-	adv_output output; /**< Output mode. */
-	adv_cursor cursor; /**< Cursor mode. */
+	adv_output output;      /**< Output mode. */
+	adv_cursor cursor;      /**< Cursor mode. */
 	unsigned overlay_size_x;
 	unsigned overlay_size_y;
 	unsigned index; /**< Screen index. */
@@ -560,7 +561,7 @@ static adv_error sdl_overlay_set(void)
 		goto err;
 
 	switch (sdl_state.index) {
-	case MODE_FLAGS_INDEX_BGR32:
+	case MODE_FLAGS_INDEX_BGR32 :
 		/* BGR32 leaves the high byte unused, so the texture must not interpret it as alpha */
 #if SDL_MAJOR_VERSION == 3
 		format = SDL_PIXELFORMAT_XRGB8888;
@@ -569,7 +570,7 @@ static adv_error sdl_overlay_set(void)
 #endif
 		width = sdl_state.overlay_size_x;
 		break;
-	case MODE_FLAGS_INDEX_YUY2:
+	case MODE_FLAGS_INDEX_YUY2 :
 		format = SDL_PIXELFORMAT_YUY2;
 		/*
 		 * The SDL YUY2 format uses 16 bits pixel with alternate U and V,
@@ -577,7 +578,7 @@ static adv_error sdl_overlay_set(void)
 		 */
 		width = sdl_state.overlay_size_x * 2;
 		break;
-	default:
+	default :
 		log_std(("ERROR:video:sdl: Invalid index\n"));
 		goto err;
 	}
@@ -669,11 +670,11 @@ adv_error sdl_mode_set(const sdl_video_mode* mode)
 #endif
 
 	switch (mode->index) {
-	case MODE_FLAGS_INDEX_BGR32:
-	case MODE_FLAGS_INDEX_YUY2:
+	case MODE_FLAGS_INDEX_BGR32 :
+	case MODE_FLAGS_INDEX_YUY2 :
 		sdl_state.index = mode->index;
 		break;
-	default:
+	default :
 		error_set("Color mode not supported.");
 		goto err_quit;
 	}
@@ -986,10 +987,10 @@ adv_error sdl_mode_generate(sdl_video_mode* mode, const adv_crtc* crtc, unsigned
 	}
 
 	switch (flags & MODE_FLAGS_INDEX_MASK) {
-	case MODE_FLAGS_INDEX_BGR32:
-	case MODE_FLAGS_INDEX_YUY2:
+	case MODE_FLAGS_INDEX_BGR32 :
+	case MODE_FLAGS_INDEX_YUY2 :
 		break;
-	default:
+	default :
 		error_nolog_set("Index mode not supported.\n");
 		return -1;
 	}
@@ -1001,17 +1002,11 @@ adv_error sdl_mode_generate(sdl_video_mode* mode, const adv_crtc* crtc, unsigned
 	return 0;
 }
 
-#define COMPARE(a, b) \
-	if (a < b) \
-		return -1; \
-	if (a > b) \
-		return 1;
-
 int sdl_mode_compare(const sdl_video_mode* a, const sdl_video_mode* b)
 {
-	COMPARE(a->index, b->index)
-	COMPARE(a->size_y, b->size_y)
-	COMPARE(a->size_x, b->size_x)
+	ADV_COMPARE_RETURN(a->index, b->index);
+	ADV_COMPARE_RETURN(a->size_y, b->size_y);
+	ADV_COMPARE_RETURN(a->size_x, b->size_x);
 	return 0;
 }
 

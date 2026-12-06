@@ -51,9 +51,9 @@ AL_FUNC(void, _remove_irq, (int num));
 
 #define SOUND_TIMERS_PER_SECOND 1193181
 #define SOUND_SECS_TO_TIMER(x) ((x) * SOUND_TIMERS_PER_SECOND)
-#define SOUND_BPS_TO_TIMER(x) (SOUND_TIMERS_PER_SECOND / (x))
+#define SOUND_BPS_TO_TIMER(x)  (SOUND_TIMERS_PER_SECOND / (x))
 #define SOUND_INT_BPS 100
-#define SOUND_INT 0x8
+#define SOUND_INT     0x8
 
 static void set_timer_rate(unsigned tick)
 {
@@ -364,7 +364,7 @@ void soundb_seal_play(const adv_sample* sample_map, unsigned sample_count)
 	log_debug(("sound:seal: delay from last update %g, samples %g\n",
 		(current - seal_state.last) / (double)TARGET_CLOCKS_PER_SEC,
 		(current - seal_state.last) / (double)TARGET_CLOCKS_PER_SEC * seal_state.rate
-		));
+	));
 
 	seal_state.last = current;
 

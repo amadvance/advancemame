@@ -7,13 +7,13 @@
 #include "includes/eolith.h"
 
 /* QS1000 synthesis algorithms by Philip Bennett and R. Belmont. */
-#define QS_KEYON 1
-#define QS_PLAYING 2
-#define QS_ADPCM 4
+#define QS_KEYON     1
+#define QS_PLAYING   2
+#define QS_ADPCM     4
 #define QS_FRAC_BITS 26
 
-static sound_stream *qs_stream;
-static const UINT8 *sample_rom;
+static sound_stream* qs_stream;
+static const UINT8* sample_rom;
 static UINT8 wave_regs[18], serial_data, qs_p2;
 struct qs_adpcm {
 	INT32 signal, step, loop_signal, loop_step;
@@ -36,18 +36,18 @@ static UINT8 sample_byte(UINT32 address)
 	return sample_rom[address & 0xffffff];
 }
 
-static INT16 qs_adpcm_clock(struct qs_adpcm *a, UINT8 nibble)
+static INT16 qs_adpcm_clock(struct qs_adpcm* a, UINT8 nibble)
 {
 	static const int steps[89] = {
-		7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,
-		34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,
-		157,173,190,209,230,253,279,307,337,371,408,449,494,544,
-		598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,
-		2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,
-		6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,
-		18500,20350,22385,24623,27086,29794,32767
+		7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31,
+		34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143,
+		157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544,
+		598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878,
+		2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894,
+		6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818,
+		18500, 20350, 22385, 24623, 27086, 29794, 32767
 	};
-	static const int shift[8] = { -1,-1,-1,-1,2,4,6,8 };
+	static const int shift[8] = { -1, -1, -1, -1, 2, 4, 6, 8 };
 	int step = steps[a->step];
 	int delta = (step >> 3) + ((nibble & 1) ? step >> 2 : 0)
 		+ ((nibble & 2) ? step >> 1 : 0) + ((nibble & 4) ? step : 0);
@@ -60,28 +60,25 @@ static INT16 qs_adpcm_clock(struct qs_adpcm *a, UINT8 nibble)
 	return a->signal;
 }
 
-static void set_envelope_target(struct qs_voice *v, UINT8 target, UINT32 period)
+static void set_envelope_target(struct qs_voice* v, UINT8 target, UINT32 period)
 {
 	v->env_target = target;
 	v->env_remaining = period;
 	v->env_step = (((INT32)target << 16) - (INT32)v->env_level) / (INT32)period;
 }
 
-static void advance_envelope(struct qs_voice *v, UINT32 samples)
+static void advance_envelope(struct qs_voice* v, UINT32 samples)
 {
-	while (samples && (v->flags & QS_PLAYING))
-	{
+	while (samples && (v->flags & QS_PLAYING)) {
 		UINT32 count = samples < v->env_remaining ? samples : v->env_remaining;
 		v->env_level = (INT32)v->env_level + v->env_step * (INT32)count;
 		v->env_remaining -= count;
 		samples -= count;
-		if (!v->env_remaining)
-		{
+		if (!v->env_remaining) {
 			v->env_level = (UINT32)v->env_target << 16;
 			if (!v->env_target || !(v->flags & QS_KEYON))
 				v->flags &= ~QS_PLAYING;
-			else
-			{
+			else {
 				++v->env_addr;
 				set_envelope_target(v, sample_byte(v->env_addr), v->env_period);
 			}
@@ -89,7 +86,7 @@ static void advance_envelope(struct qs_voice *v, UINT32 samples)
 	}
 }
 
-static void start_voice(struct qs_voice *v)
+static void start_voice(struct qs_voice* v)
 {
 	UINT32 table = (v->regs[1] << 16) | (v->regs[2] << 8) | v->regs[3];
 	UINT16 base = (sample_byte(table + 4) << 8) | sample_byte(table + 5);
@@ -106,8 +103,7 @@ static void start_voice(struct qs_voice *v)
 	v->freq = (sample_byte(table) << 8) | sample_byte(table + 1);
 	if (!v->freq)
 		return;
-	if (adpcm)
-	{
+	if (adpcm) {
 		start <<= 1;
 		loop = (loop << 1) | (format & 1);
 		end = (end << 1) | ((format >> 1) & 1);
@@ -128,8 +124,7 @@ static void start_voice(struct qs_voice *v)
 	if (target == sample_byte(base + 11))
 		target = sample_byte(++v->env_addr);
 	set_envelope_target(v, target, v->env_period);
-	if (adpcm)
-	{
+	if (adpcm) {
 		memset(&v->adpcm, 0, sizeof(v->adpcm));
 		v->adpcm_addr = start - 1;
 		v->adpcm_signal = 0;
@@ -137,79 +132,65 @@ static void start_voice(struct qs_voice *v)
 	}
 }
 
-WRITE8_HANDLER( eolith_qs_wave_w )
+WRITE8_HANDLER(eolith_qs_wave_w)
 {
-	struct qs_voice *v = &voices[wave_regs[14] & 31];
+	struct qs_voice* v = &voices[wave_regs[14] & 31];
 	int voice_page = wave_regs[17] == 3;
 	stream_update(qs_stream, 0);
-	if (offset == 0)
-	{
+	if (offset == 0) {
 		if (!voice_page)
 			return;
 		if (data == 0)
 			v->flags = 0;
-		else if (data == 2 && (v->flags & QS_KEYON))
-		{
+		else if (data == 2 && (v->flags & QS_KEYON)) {
 			UINT32 period = (UINT64)v->env_level * v->release_period / (255 << 16);
 			v->flags &= ~QS_KEYON;
 			set_envelope_target(v, 0, period ? period : 1);
 		}
-	}
-	else if (offset == 14)
-	{
+	} else if (offset == 14) {
 		wave_regs[offset] = data;
-		if (!voice_page)
-		{
+		if (!voice_page) {
 			v = &voices[data & 31];
 			memcpy(v->regs, wave_regs, sizeof(v->regs));
 			start_voice(v);
 		}
-	}
-	else if (offset == 17 || !voice_page)
+	} else if (offset == 17 || !voice_page)
 		wave_regs[offset] = data;
 	else
 		v->regs[offset] = data;
 }
 
-static void qs_update(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int samples)
+static void qs_update(void* param, stream_sample_t** inputs, stream_sample_t** outputs, int samples)
 {
 	int ch, i;
 	memset(outputs[0], 0, samples * sizeof(*outputs[0]));
 	memset(outputs[1], 0, samples * sizeof(*outputs[1]));
-	for (ch = 0; ch < 32; ++ch)
-	{
-		struct qs_voice *v = &voices[ch];
+	for (ch = 0; ch < 32; ++ch) {
+		struct qs_voice* v = &voices[ch];
 		float gain = (float)v->regs[8] * v->regs[13] / (127.0f * 4096.0f);
 		float left = v->regs[7] * gain, right = v->regs[6] * gain;
 		UINT8 pitch = v->regs[4];
 		UINT32 freq = v->freq * ((pitch & 0x80) ? 256 + 2 * (pitch & 127) : 256 - pitch);
-		for (i = 0; i < samples && (v->flags & QS_PLAYING); ++i)
-		{
+		for (i = 0; i < samples && (v->flags & QS_PLAYING); ++i) {
 			float value, fraction, interpolated, envelope;
 			UINT32 count;
-			if (v->addr > v->loop_end)
-			{
-				if (v->loop_start > v->loop_end)
-				{
+			if (v->addr > v->loop_end) {
+				if (v->loop_start > v->loop_end) {
 					v->flags &= ~QS_PLAYING;
 					break;
 				}
 				v->addr = v->loop_start + (v->addr - v->loop_end - 1) % (v->loop_end - v->loop_start + 1);
-				if (v->flags & QS_ADPCM)
-				{
+				if (v->flags & QS_ADPCM) {
 					v->adpcm.signal = v->adpcm.loop_signal;
 					v->adpcm.step = v->adpcm.loop_step;
 					v->adpcm_addr = v->loop_start - 1;
 				}
 			}
-			if (v->flags & QS_ADPCM)
-			{
-				while (v->adpcm_addr != v->addr)
-				{
+			if (v->flags & QS_ADPCM) {
+				while (v->adpcm_addr != v->addr) {
 					UINT8 packed, nibble;
 					++v->adpcm_addr;
-					if (v->adpcm_addr == v->loop_start && !v->adpcm.saved)
-					{
+					if (v->adpcm_addr == v->loop_start && !v->adpcm.saved) {
 						v->adpcm.loop_signal = v->adpcm.signal;
 						v->adpcm.loop_step = v->adpcm.step;
 						v->adpcm.saved = 1;
@@ -219,8 +200,7 @@ static void qs_update(void *param, stream_sample_t **inputs, stream_sample_t **o
 					v->adpcm_signal = qs_adpcm_clock(&v->adpcm, nibble);
 				}
 				value = v->adpcm_signal / 64.0f;
-			}
-			else
+			} else
 				value = sample_byte(v->addr) - 128;
 			fraction = (float)v->acc / (1U << QS_FRAC_BITS);
 			interpolated = v->previous_sample + (value - v->previous_sample) * fraction;
@@ -238,7 +218,7 @@ static void qs_update(void *param, stream_sample_t **inputs, stream_sample_t **o
 	}
 }
 
-static void *qs_start(int clock, const struct CustomSound_interface *config)
+static void* qs_start(int clock, const struct CustomSound_interface* config)
 {
 	sample_rom = memory_region(REGION_SOUND2);
 	qs_stream = stream_create(0, 2, clock / 32, 0, qs_update);
@@ -247,25 +227,24 @@ static void *qs_start(int clock, const struct CustomSound_interface *config)
 
 struct CustomSound_interface eolith_sound_interface = { qs_start, 0, 0, 0 };
 
-WRITE32_HANDLER( eolith_sound_w )
+WRITE32_HANDLER(eolith_sound_w)
 {
-	if (!(mem_mask & 0xff))
-	{
+	if (!(mem_mask & 0xff)) {
 		soundlatch_w(0, data & 0xff);
 		cpunum_set_input_line(1, I8051_INT0_LINE, ASSERT_LINE);
 		cpu_boost_interleave(0, TIME_IN_USEC(250));
 	}
 }
-READ8_HANDLER( eolith_sound_cmd_r )
+READ8_HANDLER(eolith_sound_cmd_r)
 {
 	cpunum_set_input_line(1, I8051_INT0_LINE, CLEAR_LINE);
 	return soundlatch_r(0);
 }
-WRITE8_HANDLER( eolith_sound_bank_w )
+WRITE8_HANDLER(eolith_sound_bank_w)
 {
 	memory_set_bankptr(1, memory_region(REGION_SOUND1) + (data & 15) * 0x8000);
 }
-READ8_HANDLER( eolith_qs_port_r )
+READ8_HANDLER(eolith_qs_port_r)
 {
 	return 1;
 }
@@ -282,11 +261,11 @@ static void serial_tx(int data)
 	cpu_boost_interleave(0, TIME_IN_USEC(250));
 }
 
-WRITE8_HANDLER( eolith_qs_p2_w )
+WRITE8_HANDLER(eolith_qs_p2_w)
 {
 	qs_p2 = data;
 }
-static READ32_HANDLER( qs_external_address )
+static READ32_HANDLER(qs_external_address)
 {
 	return mem_mask == 0xff ? (qs_p2 << 8) | offset : offset;
 }
@@ -325,3 +304,4 @@ void eolith_sound_reset(void)
 	memory_set_bankptr(1, memory_region(REGION_SOUND1));
 	timer_set(TIME_NOW, 0, configure_cpus);
 }
+

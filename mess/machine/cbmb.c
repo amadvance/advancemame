@@ -28,12 +28,12 @@
 static UINT8 cbmb_keyline[12] = { 0 };
 static int cbmb_keyline_a, cbmb_keyline_b, cbmb_keyline_c;
 
-static int cbm500=0;
-UINT8 *cbmb_basic;
-UINT8 *cbmb_kernal;
-static UINT8 *cbmb_chargen;
-UINT8 *cbmb_videoram;
-UINT8 *cbmb_colorram;
+static int cbm500 = 0;
+UINT8* cbmb_basic;
+UINT8* cbmb_kernal;
+static UINT8* cbmb_chargen;
+UINT8* cbmb_videoram;
+UINT8* cbmb_colorram;
 
 /**
  * Tpi at 0xfde00
@@ -59,23 +59,23 @@ UINT8 *cbmb_colorram;
  */
 static int cbmb_tpi0_port_a_r(void)
 {
-	int data=0;
-	if (cbm_ieee_nrfd_r()) data|=0x80;
-	if (cbm_ieee_ndac_r()) data|=0x40;
-	if (cbm_ieee_eoi_r()) data|=0x20;
-	if (cbm_ieee_dav_r()) data|=0x10;
-	if (cbm_ieee_atn_r()) data|=8;
+	int data = 0;
+	if (cbm_ieee_nrfd_r()) data |= 0x80;
+	if (cbm_ieee_ndac_r()) data |= 0x40;
+	if (cbm_ieee_eoi_r()) data |= 0x20;
+	if (cbm_ieee_dav_r()) data |= 0x10;
+	if (cbm_ieee_atn_r()) data |= 8;
 	return data;
 }
 
 static void cbmb_tpi0_port_a_w(int data)
 {
-	cbm_ieee_nrfd_w(0,data&0x80);
-	cbm_ieee_ndac_w(0,data&0x40);
-	cbm_ieee_eoi_w(0,data&0x20);
-	cbm_ieee_dav_w(0,data&0x10);
-	cbm_ieee_atn_w(0,data&8);
-	logerror("cbm ieee %d %d\n",data&2, data&1);
+	cbm_ieee_nrfd_w(0, data & 0x80);
+	cbm_ieee_ndac_w(0, data & 0x40);
+	cbm_ieee_eoi_w(0, data & 0x20);
+	cbm_ieee_dav_w(0, data & 0x10);
+	cbm_ieee_atn_w(0, data & 8);
+	logerror("cbm ieee %d %d\n", data & 2, data & 1);
 }
 
 /**
@@ -94,77 +94,76 @@ static void cbmb_tpi0_port_a_w(int data)
  */
 static void cbmb_keyboard_line_select_a(int line)
 {
-	cbmb_keyline_a=line;
+	cbmb_keyline_a = line;
 }
 
 static void cbmb_keyboard_line_select_b(int line)
 {
-	cbmb_keyline_b=line;
+	cbmb_keyline_b = line;
 }
 
 static void cbmb_keyboard_line_select_c(int line)
 {
-	cbmb_keyline_c=line;
+	cbmb_keyline_c = line;
 }
 
 static int cbmb_keyboard_line_a(void)
 {
-	int data=0;
-	if (!(cbmb_keyline_c&1)) data|=cbmb_keyline[0];
-	if (!(cbmb_keyline_c&2)) data|=cbmb_keyline[2];
-	if (!(cbmb_keyline_c&4)) data|=cbmb_keyline[4];
-	if (!(cbmb_keyline_c&8)) data|=cbmb_keyline[6];
-	if (!(cbmb_keyline_c&0x10)) data|=cbmb_keyline[8];
-	if (!(cbmb_keyline_c&0x20)) data|=cbmb_keyline[10];
+	int data = 0;
+	if (!(cbmb_keyline_c & 1)) data |= cbmb_keyline[0];
+	if (!(cbmb_keyline_c & 2)) data |= cbmb_keyline[2];
+	if (!(cbmb_keyline_c & 4)) data |= cbmb_keyline[4];
+	if (!(cbmb_keyline_c & 8)) data |= cbmb_keyline[6];
+	if (!(cbmb_keyline_c & 0x10)) data |= cbmb_keyline[8];
+	if (!(cbmb_keyline_c & 0x20)) data |= cbmb_keyline[10];
 
-	return data^0xff;
+	return data ^ 0xff;
 }
 
 static int cbmb_keyboard_line_b(void)
 {
-	int data=0;
-	if (!(cbmb_keyline_c&1)) data|=cbmb_keyline[1];
-	if (!(cbmb_keyline_c&2)) data|=cbmb_keyline[3];
-	if (!(cbmb_keyline_c&4)) data|=cbmb_keyline[5];
-	if (!(cbmb_keyline_c&8)) data|=cbmb_keyline[7];
-	if (!(cbmb_keyline_c&0x10)) data|=cbmb_keyline[9];
-	if (!(cbmb_keyline_c&0x20)) data|=cbmb_keyline[11];
+	int data = 0;
+	if (!(cbmb_keyline_c & 1)) data |= cbmb_keyline[1];
+	if (!(cbmb_keyline_c & 2)) data |= cbmb_keyline[3];
+	if (!(cbmb_keyline_c & 4)) data |= cbmb_keyline[5];
+	if (!(cbmb_keyline_c & 8)) data |= cbmb_keyline[7];
+	if (!(cbmb_keyline_c & 0x10)) data |= cbmb_keyline[9];
+	if (!(cbmb_keyline_c & 0x20)) data |= cbmb_keyline[11];
 
-	return data^0xff;
+	return data ^ 0xff;
 }
 
 static int cbmb_keyboard_line_c(void)
 {
-	int data=0;
+	int data = 0;
 
-	if ( (cbmb_keyline[0]&~cbmb_keyline_a)||
-		 (cbmb_keyline[1]&~cbmb_keyline_b)) data|=1;
-	if ( (cbmb_keyline[2]&~cbmb_keyline_a)||
-		 (cbmb_keyline[3]&~cbmb_keyline_b)) data|=2;
-	if ( (cbmb_keyline[4]&~cbmb_keyline_a)||
-		 (cbmb_keyline[5]&~cbmb_keyline_b)) data|=4;
-	if ( (cbmb_keyline[6]&~cbmb_keyline_a)||
-		 (cbmb_keyline[7]&~cbmb_keyline_b)) data|=8;
-	if ( (cbmb_keyline[8]&~cbmb_keyline_a)||
-		 (cbmb_keyline[9]&~cbmb_keyline_b)) data|=0x10;
-	if ( (cbmb_keyline[10]&~cbmb_keyline_a)||
-		 (cbmb_keyline[11]&~cbmb_keyline_b)) data|=0x20;
+	if ((cbmb_keyline[0] & ~cbmb_keyline_a) ||
+		(cbmb_keyline[1] & ~cbmb_keyline_b)) data |= 1;
+	if ((cbmb_keyline[2] & ~cbmb_keyline_a) ||
+		(cbmb_keyline[3] & ~cbmb_keyline_b)) data |= 2;
+	if ((cbmb_keyline[4] & ~cbmb_keyline_a) ||
+		(cbmb_keyline[5] & ~cbmb_keyline_b)) data |= 4;
+	if ((cbmb_keyline[6] & ~cbmb_keyline_a) ||
+		(cbmb_keyline[7] & ~cbmb_keyline_b)) data |= 8;
+	if ((cbmb_keyline[8] & ~cbmb_keyline_a) ||
+		(cbmb_keyline[9] & ~cbmb_keyline_b)) data |= 0x10;
+	if ((cbmb_keyline[10] & ~cbmb_keyline_a) ||
+		(cbmb_keyline[11] & ~cbmb_keyline_b)) data |= 0x20;
 
 	if (!cbm500) {
-		if (!VIDEO_NTSC) data|=0x40;
-		if (!MODELL_700) data|=0x80;
+		if (!VIDEO_NTSC) data |= 0x40;
+		if (!MODELL_700) data |= 0x80;
 	}
-	return data^0xff;
+	return data ^ 0xff;
 }
 
-static void cbmb_irq (int level)
+static void cbmb_irq(int level)
 {
 	static int old_level = 0;
 
-	if (level != old_level)
-	{
-		DBG_LOG (3, "mos6509", ("irq %s\n", level ? "start" : "end"));
-		cpunum_set_input_line (0, M6502_IRQ_LINE, level);
+	if (level != old_level) {
+		DBG_LOG(3, "mos6509", ("irq %s\n", level ? "start" : "end"));
+		cpunum_set_input_line(0, M6502_IRQ_LINE, level);
 		old_level = level;
 	}
 }
@@ -200,22 +199,22 @@ const cia6526_interface cbmb_cia =
 	}
 };
 
-WRITE8_HANDLER ( cbmb_colorram_w )
+WRITE8_HANDLER(cbmb_colorram_w)
 {
-	cbmb_colorram[offset]=data|0xf0;
+	cbmb_colorram[offset] = data | 0xf0;
 }
 
 static int cbmb_dma_read(int offset)
 {
-	if (offset>=0x1000)
-		return cbmb_videoram[offset&0x3ff];
+	if (offset >= 0x1000)
+		return cbmb_videoram[offset & 0x3ff];
 	else
-		return cbmb_chargen[offset&0xfff];
+		return cbmb_chargen[offset & 0xfff];
 }
 
 static int cbmb_dma_read_color(int offset)
 {
-	return cbmb_colorram[offset&0x3ff];
+	return cbmb_colorram[offset & 0x3ff];
 }
 
 static void cbmb_change_font(int level)
@@ -223,74 +222,74 @@ static void cbmb_change_font(int level)
 	cbmb_vh_set_font(level);
 }
 
-static void cbmb_common_driver_init (void)
+static void cbmb_common_driver_init(void)
 {
-	cbmb_chargen=memory_region(REGION_CPU1)+0x100000;
+	cbmb_chargen = memory_region(REGION_CPU1) + 0x100000;
 
 	cia_config(0, &cbmb_cia);
 
-	tpi6525[0].a.read=cbmb_tpi0_port_a_r;
-	tpi6525[0].a.output=cbmb_tpi0_port_a_w;
-	tpi6525[0].ca.output=cbmb_change_font;
-	tpi6525[0].interrupt.output=cbmb_irq;
-	tpi6525[1].a.read=cbmb_keyboard_line_a;
-	tpi6525[1].b.read=cbmb_keyboard_line_b;
-	tpi6525[1].c.read=cbmb_keyboard_line_c;
-	tpi6525[1].a.output=cbmb_keyboard_line_select_a;
-	tpi6525[1].b.output=cbmb_keyboard_line_select_b;
-	tpi6525[1].c.output=cbmb_keyboard_line_select_c;
+	tpi6525[0].a.read = cbmb_tpi0_port_a_r;
+	tpi6525[0].a.output = cbmb_tpi0_port_a_w;
+	tpi6525[0].ca.output = cbmb_change_font;
+	tpi6525[0].interrupt.output = cbmb_irq;
+	tpi6525[1].a.read = cbmb_keyboard_line_a;
+	tpi6525[1].b.read = cbmb_keyboard_line_b;
+	tpi6525[1].c.read = cbmb_keyboard_line_c;
+	tpi6525[1].a.output = cbmb_keyboard_line_select_a;
+	tpi6525[1].b.output = cbmb_keyboard_line_select_b;
+	tpi6525[1].c.output = cbmb_keyboard_line_select_c;
 	timer_pulse(0.01, 0, cbmb_frame_interrupt);
 
 	cbm_ieee_open();
 }
 
-static struct crtc6845_config cbm600_crtc= { 1600000 /*?*/, cbmb_vh_cursor };
+static struct crtc6845_config cbm600_crtc = { 1600000 /*?*/, cbmb_vh_cursor };
 
-void cbm600_driver_init (void)
+void cbm600_driver_init(void)
 {
-	cbmb_common_driver_init ();
+	cbmb_common_driver_init();
 	cbm600_vh_init();
 	crtc6845_init(&cbm600_crtc);
 }
 
-void cbm600pal_driver_init (void)
+void cbm600pal_driver_init(void)
 {
-	cbmb_common_driver_init ();
+	cbmb_common_driver_init();
 	cbm600_vh_init();
 	crtc6845_init(&cbm600_crtc);
 }
 
-void cbm600hu_driver_init (void)
+void cbm600hu_driver_init(void)
 {
-	cbmb_common_driver_init ();
+	cbmb_common_driver_init();
 	crtc6845_init(&cbm600_crtc);
 }
 
-static struct crtc6845_config cbm700_crtc= { 2000000 /*?*/, cbmb_vh_cursor };
+static struct crtc6845_config cbm700_crtc = { 2000000 /*?*/, cbmb_vh_cursor };
 
-void cbm700_driver_init (void)
+void cbm700_driver_init(void)
 {
-	cbmb_common_driver_init ();
+	cbmb_common_driver_init();
 	cbm700_vh_init();
 	crtc6845_init(&cbm700_crtc);
 }
 
-void cbm500_driver_init (void)
+void cbm500_driver_init(void)
 {
-	cbmb_common_driver_init ();
-	cbm500=1;
-	vic6567_init (0, 0, cbmb_dma_read, cbmb_dma_read_color, NULL);
+	cbmb_common_driver_init();
+	cbm500 = 1;
+	vic6567_init(0, 0, cbmb_dma_read, cbmb_dma_read_color, NULL);
 }
 
-MACHINE_RESET( cbmb )
+MACHINE_RESET(cbmb)
 {
 	sndti_reset(SOUND_SID6581, 0);
 	cia_reset();
 	tpi6525_0_reset();
 	tpi6525_1_reset();
 
-	cbm_drive_0_config (IEEE8ON ? IEEE : 0, 8);
-	cbm_drive_1_config (IEEE9ON ? IEEE : 0, 9);
+	cbm_drive_0_config(IEEE8ON ? IEEE : 0, 8);
+	cbm_drive_1_config(IEEE9ON ? IEEE : 0, 9);
 	cbmb_rom_load();
 }
 
@@ -298,20 +297,20 @@ void cbmb_rom_load(void)
 {
 	int i;
 
-	for (i=0; (i<sizeof(cbm_rom)/sizeof(cbm_rom[0]))
-			 &&(cbm_rom[i].size!=0); i++) {
-		memcpy(cbmb_memory+cbm_rom[i].addr+0xf0000, cbm_rom[i].chip, cbm_rom[i].size);
+	for (i = 0; (i < sizeof(cbm_rom) / sizeof(cbm_rom[0]))
+		&& (cbm_rom[i].size != 0); i++) {
+		memcpy(cbmb_memory + cbm_rom[i].addr + 0xf0000, cbm_rom[i].chip, cbm_rom[i].size);
 	}
 }
 
-void cbmb_frame_interrupt (int param)
+void cbmb_frame_interrupt(int param)
 {
 	static int level = 0;
 	int value;
 
 	tpi6525_0_irq0_level(level);
-	level=!level;
-	if (level) return ;
+	level = !level;
+	if (level) return;
 
 	value = 0;
 	if (KEY_STOP)
@@ -533,8 +532,8 @@ void cbmb_frame_interrupt (int param)
 		value |= 1;
 	cbmb_keyline[11] = value;
 
+	vic2_frame_interrupt();
 
-	vic2_frame_interrupt ();
-
-	set_led_status (1 /*KB_CAPSLOCK_FLAG */ , KEY_SHIFTLOCK ? 1 : 0);
+	set_led_status(1 /*KB_CAPSLOCK_FLAG */, KEY_SHIFTLOCK ? 1 : 0);
 }
+

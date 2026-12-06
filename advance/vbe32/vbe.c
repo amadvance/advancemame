@@ -11,7 +11,7 @@
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details. 
+ * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
@@ -30,7 +30,7 @@
 /****************************************************************************/
 /* Types */
 
-#define uint8 unsigned char
+#define uint8  unsigned char
 #define uint16 unsigned short
 #define uint32 unsigned long
 
@@ -50,73 +50,73 @@ typedef struct realptr_struct {
 
 struct vbe_VbeInfoBlock_struct {
 	uint8 VESASignature[4] __attribute__ ((packed)); /* 'VESA' 4 byte signature */
-	uint16 VESAVersion __attribute__ ((packed)); /* VBE version number */
-	realptr OemStringPtr __attribute__ ((packed)); /* Pointer to OEM string */
-	uint32 Capabilities __attribute__ ((packed)); /* Capabilities of video card */
-	realptr VideoModePtr __attribute__ ((packed)); /* Pointer to supported modes */
-	uint16 TotalMemory __attribute__ ((packed));  /* Number of 64kb memory blocks */
+	uint16 VESAVersion __attribute__ ((packed));     /* VBE version number */
+	realptr OemStringPtr __attribute__ ((packed));   /* Pointer to OEM string */
+	uint32 Capabilities __attribute__ ((packed));    /* Capabilities of video card */
+	realptr VideoModePtr __attribute__ ((packed));   /* Pointer to supported modes */
+	uint16 TotalMemory __attribute__ ((packed));     /* Number of 64kb memory blocks */
 
 	/* VBE 2.0 extension information */
-	uint16 OemSoftwareRev __attribute__ ((packed)); /* OEM Software revision number */
-	realptr OemVendorNamePtr __attribute__ ((packed)); /* Pointer to Vendor Name string */
+	uint16 OemSoftwareRev __attribute__ ((packed));     /* OEM Software revision number */
+	realptr OemVendorNamePtr __attribute__ ((packed));  /* Pointer to Vendor Name string */
 	realptr OemProductNamePtr __attribute__ ((packed)); /* Pointer to Product Name string */
-	realptr OemProductRevPtr __attribute__ ((packed)); /* Pointer to Product Revision str */
-	uint8 Reserved[222] __attribute__ ((packed)); /* Pad to 256 byte block size */
-	uint8 OemDATA[256] __attribute__ ((packed)); /* Scratch pad for OEM data */
+	realptr OemProductRevPtr __attribute__ ((packed));  /* Pointer to Product Revision str */
+	uint8 Reserved[222] __attribute__ ((packed));       /* Pad to 256 byte block size */
+	uint8 OemDATA[256] __attribute__ ((packed));        /* Scratch pad for OEM data */
 }  __attribute__ ((packed));
 
 typedef struct vbe_VbeInfoBlock_struct vbe_VbeInfoBlock;
 
 /* Mode information block */
 struct vbe_ModeInfoBlock_struct {
-	uint16 ModeAttributes __attribute__ ((packed)); /* Mode attributes */
-	uint8 WinAAttributes __attribute__ ((packed)); /* Window A attributes */
-	uint8 WinBAttributes __attribute__ ((packed)); /* Window B attributes */
-	uint16 WinGranularity __attribute__ ((packed)); /* Window granularity in k */
-	uint16 WinSize __attribute__ ((packed)); /* Window size in k */
-	uint16 WinASegment __attribute__ ((packed)); /* Window A segment */
-	uint16 WinBSegment __attribute__ ((packed)); /* Window B segment */
-	realptr WinFuncPtr __attribute__ ((packed)); /* Pointer to window function */
-	uint16 BytesPerScanLine __attribute__ ((packed)); /* Bytes per scanline */
-	uint16 XResolution __attribute__ ((packed)); /* Horizontal resolution */
-	uint16 YResolution __attribute__ ((packed)); /* Vertical resolution */
-	uint8 XCharSize __attribute__ ((packed)); /* Character cell width */
-	uint8 YCharSize __attribute__ ((packed)); /* Character cell height */
-	uint8 NumberOfPlanes __attribute__ ((packed)); /* Number of memory planes */
-	uint8 BitsPerPixel __attribute__ ((packed)); /* Bits per pixel */
-	uint8 NumberOfBanks __attribute__ ((packed)); /* Number of CGA style banks */
-	uint8 MemoryModel __attribute__ ((packed)); /* Memory model type */
-	uint8 BankSize __attribute__ ((packed)); /* Size of CGA style banks */
-	uint8 NumberOfImagePages __attribute__ ((packed)); /* Number of images pages */
-	uint8 ReservedPage __attribute__ ((packed)); /* Reserved */
-	uint8 RedMaskSize __attribute__ ((packed)); /* Size of direct color red mask */
-	uint8 RedFieldPosition __attribute__ ((packed)); /* Bit posn of lsb of red mask */
-	uint8 GreenMaskSize __attribute__ ((packed)); /* Size of direct color green mask */
-	uint8 GreenFieldPosition __attribute__ ((packed)); /* Bit posn of lsb of green mask */
-	uint8 BlueMaskSize __attribute__ ((packed)); /* Size of direct color blue mask */
-	uint8 BlueFieldPosition __attribute__ ((packed)); /* Bit posn of lsb of blue mask */
-	uint8 RsvdMaskSize __attribute__ ((packed)); /* Size of direct color res mask */
-	uint8 RsvdFieldPosition __attribute__ ((packed)); /* Bit posn of lsb of res mask */
+	uint16 ModeAttributes __attribute__ ((packed));     /* Mode attributes */
+	uint8 WinAAttributes __attribute__ ((packed));      /* Window A attributes */
+	uint8 WinBAttributes __attribute__ ((packed));      /* Window B attributes */
+	uint16 WinGranularity __attribute__ ((packed));     /* Window granularity in k */
+	uint16 WinSize __attribute__ ((packed));            /* Window size in k */
+	uint16 WinASegment __attribute__ ((packed));        /* Window A segment */
+	uint16 WinBSegment __attribute__ ((packed));        /* Window B segment */
+	realptr WinFuncPtr __attribute__ ((packed));        /* Pointer to window function */
+	uint16 BytesPerScanLine __attribute__ ((packed));   /* Bytes per scanline */
+	uint16 XResolution __attribute__ ((packed));        /* Horizontal resolution */
+	uint16 YResolution __attribute__ ((packed));        /* Vertical resolution */
+	uint8 XCharSize __attribute__ ((packed));           /* Character cell width */
+	uint8 YCharSize __attribute__ ((packed));           /* Character cell height */
+	uint8 NumberOfPlanes __attribute__ ((packed));      /* Number of memory planes */
+	uint8 BitsPerPixel __attribute__ ((packed));        /* Bits per pixel */
+	uint8 NumberOfBanks __attribute__ ((packed));       /* Number of CGA style banks */
+	uint8 MemoryModel __attribute__ ((packed));         /* Memory model type */
+	uint8 BankSize __attribute__ ((packed));            /* Size of CGA style banks */
+	uint8 NumberOfImagePages __attribute__ ((packed));  /* Number of images pages */
+	uint8 ReservedPage __attribute__ ((packed));        /* Reserved */
+	uint8 RedMaskSize __attribute__ ((packed));         /* Size of direct color red mask */
+	uint8 RedFieldPosition __attribute__ ((packed));    /* Bit posn of lsb of red mask */
+	uint8 GreenMaskSize __attribute__ ((packed));       /* Size of direct color green mask */
+	uint8 GreenFieldPosition __attribute__ ((packed));  /* Bit posn of lsb of green mask */
+	uint8 BlueMaskSize __attribute__ ((packed));        /* Size of direct color blue mask */
+	uint8 BlueFieldPosition __attribute__ ((packed));   /* Bit posn of lsb of blue mask */
+	uint8 RsvdMaskSize __attribute__ ((packed));        /* Size of direct color res mask */
+	uint8 RsvdFieldPosition __attribute__ ((packed));   /* Bit posn of lsb of res mask */
 	uint8 DirectColorModeInfo __attribute__ ((packed)); /* Direct color mode attributes */
 
 	/* VBE 2.0 extensions information */
-	uint32 PhysBasePtr __attribute__ ((packed)); /* Physical address for linear buf */
+	uint32 PhysBasePtr __attribute__ ((packed));        /* Physical address for linear buf */
 	uint32 OffScreenMemOffset __attribute__ ((packed)); /* Pointer to start of offscreen mem */
-	uint16 OffScreenMemSize __attribute__ ((packed)); /* Amount of offscreen mem in 1K's */
+	uint16 OffScreenMemSize __attribute__ ((packed));   /* Amount of offscreen mem in 1K's */
 
 	/* VBE 3.0 extensions */
-	uint16 LinBytesPerScanLine __attribute__ ((packed)); /* Bytes per scanline */
-	uint8 BnkNumberOfPages __attribute__ ((packed)); /* Number of images pages (banked) */
-	uint8 LinNumberOfPages __attribute__ ((packed)); /* Number of images pages (linear) */
-	uint8 LinRedMaskSize __attribute__ ((packed)); /* Size of direct color red mask */
-	uint8 LinRedFieldPosition __attribute__ ((packed)); /* Bit posn of lsb of red mask */
-	uint8 LinGreenMaskSize __attribute__ ((packed)); /* Size of direct color green mask */
+	uint16 LinBytesPerScanLine __attribute__ ((packed));  /* Bytes per scanline */
+	uint8 BnkNumberOfPages __attribute__ ((packed));      /* Number of images pages (banked) */
+	uint8 LinNumberOfPages __attribute__ ((packed));      /* Number of images pages (linear) */
+	uint8 LinRedMaskSize __attribute__ ((packed));        /* Size of direct color red mask */
+	uint8 LinRedFieldPosition __attribute__ ((packed));   /* Bit posn of lsb of red mask */
+	uint8 LinGreenMaskSize __attribute__ ((packed));      /* Size of direct color green mask */
 	uint8 LinGreenFieldPosition __attribute__ ((packed)); /* Bit posn of lsb of green mask */
-	uint8 LinBlueMaskSize __attribute__ ((packed)); /* Size of direct color blue mask */
-	uint8 LinBlueFieldPosition __attribute__ ((packed));    /* Bit posn of lsb of blue mask */
-	uint8 LinRsvdMaskSize __attribute__ ((packed)); /* Size of direct color res mask */
-	uint8 LinRsvdFieldPosition __attribute__ ((packed));    /* Bit posn of lsb of res mask */
-	uint32 MaxPixelClock __attribute__ ((packed)); /* Maximum pixel clock */
+	uint8 LinBlueMaskSize __attribute__ ((packed));       /* Size of direct color blue mask */
+	uint8 LinBlueFieldPosition __attribute__ ((packed));  /* Bit posn of lsb of blue mask */
+	uint8 LinRsvdMaskSize __attribute__ ((packed));       /* Size of direct color res mask */
+	uint8 LinRsvdFieldPosition __attribute__ ((packed));  /* Bit posn of lsb of res mask */
+	uint32 MaxPixelClock __attribute__ ((packed));        /* Maximum pixel clock */
 
 	uint8 Reserved[190] __attribute__ ((packed)); /* Pad to 256 byte block size */
 } __attribute__ ((packed));
@@ -127,56 +127,56 @@ typedef struct vbe_ModeInfoBlock_struct vbe_ModeInfoBlock;
 #define vbeMemTXT 0 /* Text mode memory model */
 #define vbeMemCGA 1 /* CGA style mode */
 #define vbeMemHGC 2 /* Hercules graphics style mode */
-#define vbeMemPL 3 /* 16 color VGA style planar mode */
-#define vbeMemPK 4 /* Packed pixel mode */
-#define vbeMemX 5 /* Non-chain 4, 256 color (ModeX) */
+#define vbeMemPL  3 /* 16 color VGA style planar mode */
+#define vbeMemPK  4 /* Packed pixel mode */
+#define vbeMemX   5 /* Non-chain 4, 256 color (ModeX) */
 #define vbeMemRGB 6 /* Direct color RGB mode */
 #define vbeMemYUV 7 /* Direct color YUV mode */
 
 /* Flags for combining with video modes during mode set */
-#define vbeDontClear 0x8000 /* Dont clear display memory */
+#define vbeDontClear    0x8000 /* Dont clear display memory */
 #define vbeLinearBuffer 0x4000 /* Enable linear framebuffer mode */
-#define vbeRefreshCtrl 0x0800 /* Use refresh rate control */
-#define vbeModeMask 0x01FF /* Mask for VBE mode numbers */
+#define vbeRefreshCtrl  0x0800 /* Use refresh rate control */
+#define vbeModeMask     0x01FF /* Mask for VBE mode numbers */
 
 /* Flags for the mode attributes returned by VBE_getModeInfo. If */
 /* vbeMdNonBanked is set to 1 and vbeMdLinear is also set to 1, then only */
 /* the linear framebuffer mode is available. */
-#define vbeMdAvailable 0x0001 /* Video mode is available */
-#define vbeMdTTYOutput 0x0004 /* TTY BIOS output is supported */
-#define vbeMdColorMode 0x0008 /* Mode is a color video mode */
-#define vbeMdGraphMode 0x0010 /* Mode is a graphics mode */
-#define vbeMdNonVGA 0x0020 /* Mode is not VGA compatible */
-#define vbeMdNonBanked 0x0040 /* Banked mode is not supported */
-#define vbeMdLinear 0x0080 /* Linear mode supported */
-#define vbeMdDoubleScan 0x0100 /* Double scan mode supported */
-#define vbeMdInterlace 0x0200 /* Iterlaced mode supported */
+#define vbeMdAvailable    0x0001 /* Video mode is available */
+#define vbeMdTTYOutput    0x0004 /* TTY BIOS output is supported */
+#define vbeMdColorMode    0x0008 /* Mode is a color video mode */
+#define vbeMdGraphMode    0x0010 /* Mode is a graphics mode */
+#define vbeMdNonVGA       0x0020 /* Mode is not VGA compatible */
+#define vbeMdNonBanked    0x0040 /* Banked mode is not supported */
+#define vbeMdLinear       0x0080 /* Linear mode supported */
+#define vbeMdDoubleScan   0x0100 /* Double scan mode supported */
+#define vbeMdInterlace    0x0200 /* Iterlaced mode supported */
 #define vbeMdTripleBuffer 0x0400 /* Hardware triple buffering support */
 #define vbeMdStereoscopic 0x0800 /* Hardware stereoscopic display support */
 
 /* Flags for the DirecColorInfo returned by VBE_getModeInfo. */
 #define vbeDcRampProgrammable 0x0001
-#define vbeDcRsvdUsable 0x0002
+#define vbeDcRsvdUsable       0x0002
 
 /* VBE 3.0 CRTC Info Block */
 typedef struct vbe_CRTCInfoBlock_struct {
-	uint16 HorizontalTotal __attribute__ ((packed)); /* Horizontal total in pixels */
+	uint16 HorizontalTotal __attribute__ ((packed));     /* Horizontal total in pixels */
 	uint16 HorizontalSyncStart __attribute__ ((packed)); /* Horizontal sync start in pixels */
-	uint16 HorizontalSyncEnd __attribute__ ((packed)); /* Horizontal sync end in pixels */
-	uint16 VerticalTotal __attribute__ ((packed)); /* Vertical total in lines */
-	uint16 VerticalSyncStart __attribute__ ((packed)); /* Vertical sync start in lines */
-	uint16 VerticalSyncEnd __attribute__ ((packed)); /* Vertical sync end in lines */
-	uint8 Flags __attribute__ ((packed)); /* Flags (Interlaced, Double Scan etc) */
-	uint32 PixelClock __attribute__ ((packed)); /* Pixel clock in units of Hz */
-	uint16 RefreshRate __attribute__ ((packed)); /* Refresh rate in units of 0.01 Hz */
-	uint8 Reserved[40] __attribute__ ((packed)); /* Remainder of ModeInfoBlock */
+	uint16 HorizontalSyncEnd __attribute__ ((packed));   /* Horizontal sync end in pixels */
+	uint16 VerticalTotal __attribute__ ((packed));       /* Vertical total in lines */
+	uint16 VerticalSyncStart __attribute__ ((packed));   /* Vertical sync start in lines */
+	uint16 VerticalSyncEnd __attribute__ ((packed));     /* Vertical sync end in lines */
+	uint8 Flags __attribute__ ((packed));                /* Flags (Interlaced, Double Scan etc) */
+	uint32 PixelClock __attribute__ ((packed));          /* Pixel clock in units of Hz */
+	uint16 RefreshRate __attribute__ ((packed));         /* Refresh rate in units of 0.01 Hz */
+	uint8 Reserved[40] __attribute__ ((packed));         /* Remainder of ModeInfoBlock */
 } vbe_CRTCInfoBlock;
 
 /* Flags for CRTC Flags */
-#define vbeCRTCDoubleScan 0x01 /* Enable double scanned mode */
-#define vbeCRTCInterlaced 0x02 /* Enable interlaced mode */
+#define vbeCRTCDoubleScan             0x01 /* Enable double scanned mode */
+#define vbeCRTCInterlaced             0x02 /* Enable interlaced mode */
 #define vbeCRTCHorizontalSyncNegative 0x04 /* Horizontal sync is negative */
-#define vbeCRTCVerticalSyncNegative 0x08 /* Vertical sync is negative */
+#define vbeCRTCVerticalSyncNegative   0x08 /* Vertical sync is negative */
 
 /***************************************************************************/
 /* ADVVBE */
@@ -206,7 +206,7 @@ struct state_context {
 	unsigned mode_max;
 
 	/** VBE video mode number list. */
-	uint16 mode_list[MODE_MAX+1];
+	uint16 mode_list[MODE_MAX + 1];
 
 	/** Active video mode. */
 	mode_info* mode;
@@ -236,43 +236,43 @@ struct mode_number_struct {
 
 /** VESA 1.2 default numbering. */
 static struct mode_number_struct mode_number_map[] = {
-{ 0x100, 640, 400, 8 },
-{ 0x101, 640, 480, 8 },
-{ 0x103, 800, 600, 8 },
-{ 0x105, 1024, 768, 8 },
-{ 0x107, 1280, 1024, 8 },
-{ 0x10D, 320, 200, 15 },
-{ 0x10E, 320, 200, 16 },
-{ 0x10F, 320, 200, 24 },
-{ 0x110, 640, 480, 15 },
-{ 0x111, 640, 480, 16 },
-{ 0x112, 640, 480, 24 },
-{ 0x113, 800, 600, 15 },
-{ 0x114, 800, 600, 16 },
-{ 0x115, 800, 600, 24 },
-{ 0x116, 1024, 768, 15 },
-{ 0x117, 1024, 768, 16 },
-{ 0x118, 1024, 768, 24 },
-{ 0x119, 1280, 1024, 15 },
-{ 0x11A, 1280, 1024, 16 },
-{ 0x11B, 1280, 1024, 24 },
-{0, 0, 0, 0}
+	{ 0x100, 640, 400, 8 },
+	{ 0x101, 640, 480, 8 },
+	{ 0x103, 800, 600, 8 },
+	{ 0x105, 1024, 768, 8 },
+	{ 0x107, 1280, 1024, 8 },
+	{ 0x10D, 320, 200, 15 },
+	{ 0x10E, 320, 200, 16 },
+	{ 0x10F, 320, 200, 24 },
+	{ 0x110, 640, 480, 15 },
+	{ 0x111, 640, 480, 16 },
+	{ 0x112, 640, 480, 24 },
+	{ 0x113, 800, 600, 15 },
+	{ 0x114, 800, 600, 16 },
+	{ 0x115, 800, 600, 24 },
+	{ 0x116, 1024, 768, 15 },
+	{ 0x117, 1024, 768, 16 },
+	{ 0x118, 1024, 768, 24 },
+	{ 0x119, 1280, 1024, 15 },
+	{ 0x11A, 1280, 1024, 16 },
+	{ 0x11B, 1280, 1024, 24 },
+	{ 0, 0, 0, 0 }
 };
 
 unsigned mode_find_number(unsigned x, unsigned y, unsigned bits)
 {
 	unsigned i;
 	unsigned number;
-	for(i=0;mode_number_map[i].number;++i)
-		if (mode_number_map[i].x==x && mode_number_map[i].y==y && mode_number_map[i].bits==bits)
+	for (i = 0; mode_number_map[i].number; ++i)
+		if (mode_number_map[i].x == x && mode_number_map[i].y == y && mode_number_map[i].bits == bits)
 			break;
 	if (!mode_number_map[i].number)
 		return state.mode_number_generator++;
 	number = mode_number_map[i].number;
-	for(i=0;i<state.mode_max;++i)
+	for (i = 0; i < state.mode_max; ++i)
 		if (state.mode_map[i].number == number)
 			break;
-	if (i<state.mode_max)
+	if (i < state.mode_max)
 		return state.mode_number_generator++;
 	return number;
 }
@@ -368,16 +368,16 @@ int modeline_load(mode_info* mode_ptr)
 	mode_ptr->nhsync = 0;
 	mode_ptr->nvsync = 0;
 
-	while ((s = strtok(0, " \t\r\n"))!=0) {
-		if (s[0]=='#')
+	while ((s = strtok(0, " \t\r\n")) != 0) {
+		if (s[0] == '#')
 			break;
-		else if (strcmp(s, "doublescan")==0)
+		else if (strcmp(s, "doublescan") == 0)
 			mode_ptr->doublescan = 1;
-		else if (strcmp(s, "interlaced")==0 || strcmp(s, "interlace")==0)
+		else if (strcmp(s, "interlaced") == 0 || strcmp(s, "interlace") == 0)
 			mode_ptr->interlace = 1;
-		else if (strcmp(s, "-hsync")==0)
+		else if (strcmp(s, "-hsync") == 0)
 			mode_ptr->nhsync = 1;
-		else if (strcmp(s, "-vsync")==0)
+		else if (strcmp(s, "-vsync") == 0)
 			mode_ptr->nvsync = 1;
 	}
 
@@ -408,9 +408,9 @@ static int mode_load(const char* file)
 	while (fgets(buffer, sizeof(buffer), f)) {
 		char* s = strtok(buffer, " \t\r\n");
 
-		if (s && strcmp(s, "device_video_modeline")==0) {
+		if (s && strcmp(s, "device_video_modeline") == 0) {
 			mode_info info;
-			if (modeline_load(&info)!=0) {
+			if (modeline_load(&info) != 0) {
 				fclose(f);
 				return -1;
 			}
@@ -446,12 +446,12 @@ static int mode_load(const char* file)
 	}
 
 	/* sort of mode_list */
-	for(i=1;i<state.mode_max;++i) {
+	for (i = 1; i < state.mode_max; ++i) {
 		unsigned j;
-		for(j=state.mode_max-1;j>=i;--j) {
-			if (state.mode_list[j-1]>state.mode_list[j]) {
-				unsigned t = state.mode_list[j-1];
-				state.mode_list[j-1] = state.mode_list[j];
+		for (j = state.mode_max - 1; j >= i; --j) {
+			if (state.mode_list[j - 1] > state.mode_list[j]) {
+				unsigned t = state.mode_list[j - 1];
+				state.mode_list[j - 1] = state.mode_list[j];
 				state.mode_list[j] = t;
 			}
 		}
@@ -470,7 +470,7 @@ static int probe_callback(unsigned bus_device_func, unsigned vendor, unsigned de
 	unsigned subsys_card;
 	unsigned subsys_vendor;
 
-	if (adv_svgalib_pci_read_dword(bus_device_func, 0x8, &dw)!=0)
+	if (adv_svgalib_pci_read_dword(bus_device_func, 0x8, &dw) != 0)
 		return 0;
 
 	base_class = (dw >> 24) & 0xFF;
@@ -479,7 +479,7 @@ static int probe_callback(unsigned bus_device_func, unsigned vendor, unsigned de
 
 	*(int*)_arg = 1;
 
-	if (adv_svgalib_pci_read_dword(bus_device_func, 0x2c, &dw)!=0)
+	if (adv_svgalib_pci_read_dword(bus_device_func, 0x2c, &dw) != 0)
 		return 0;
 
 	subsys_vendor = dw & 0xFFFF;
@@ -512,7 +512,7 @@ static int driver_init(void)
 	if (!found)
 		printf("ISA (?)\n");
 	printf("\n");
-	
+
 	printf("Driver\n");
 	printf("Name : %s\n", adv_svgalib_driver_get());
 
@@ -527,7 +527,7 @@ static int driver_init(void)
 		printf("Interlace : yes\n");
 	else
 		printf("Interlace : no\n");
-	printf("Linear memory : %08x, %d Mbyte\n", adv_svgalib_linear_base_get(), adv_svgalib_linear_size_get() / (1024*1024));
+	printf("Linear memory : %08x, %d Mbyte\n", adv_svgalib_linear_base_get(), adv_svgalib_linear_size_get() / (1024 * 1024));
 	if (adv_svgalib_mmio_size_get()) {
 		printf("MMIO memory : %08x, %d byte\n", adv_svgalib_mmio_base_get(), adv_svgalib_mmio_size_get());
 	}
@@ -570,7 +570,7 @@ void vbe_done(void)
 	adv_svgalib_done();
 }
 
-void adv_svgalib_log_va(const char *text, va_list arg)
+void adv_svgalib_log_va(const char* text, va_list arg)
 {
 }
 
@@ -630,14 +630,14 @@ static void vbe_service_4f00(_go32_dpmi_registers* r)
 
 	dosmemget(info_addr.seg * 16 + info_addr.off, 4, info.VESASignature);
 
-	is_vbe2 = memcmp(info.VESASignature, "VBE2", 4)==0;
+	is_vbe2 = memcmp(info.VESASignature, "VBE2", 4) == 0;
 
 	if (is_vbe2) {
 #ifdef VBE_LOW_DATA
 		reserved_addr.seg = dos_buffer.seg;
 		reserved_addr.off = dos_buffer.off;
 #else
-		if (state.mode_max <= sizeof(info.Reserved)/2 - 1) {
+		if (state.mode_max <= sizeof(info.Reserved) / 2 - 1) {
 			reserved_addr.seg = info_addr.seg;
 			reserved_addr.off = info_addr.off + 34;
 		} else {
@@ -657,16 +657,16 @@ static void vbe_service_4f00(_go32_dpmi_registers* r)
 
 	memcpy(info.VESASignature, "VESA", 4);
 	info.VESAVersion = state.version;
-	info.OemStringPtr = oem_alloc(&oem_addr, OEM_STR, strlen(OEM_STR)+1);
+	info.OemStringPtr = oem_alloc(&oem_addr, OEM_STR, strlen(OEM_STR) + 1);
 	info.Capabilities = 0;
-	info.VideoModePtr = oem_alloc(&reserved_addr, &state.mode_list, 2*(state.mode_max+1));
+	info.VideoModePtr = oem_alloc(&reserved_addr, &state.mode_list, 2 * (state.mode_max + 1));
 	info.TotalMemory = adv_svgalib_linear_size_get() / (1 << 16);
 
 	if (state.version >= 0x200) {
 		info.OemSoftwareRev = OEM_VERSION_NUM;
-		info.OemVendorNamePtr = oem_alloc(&oem_addr, OEM_VENDOR_STR, strlen(OEM_VENDOR_STR)+1);
-		info.OemProductNamePtr = oem_alloc(&oem_addr, OEM_PRODUCT_STR, strlen(OEM_PRODUCT_STR)+1);
-		info.OemProductRevPtr = oem_alloc(&oem_addr, OEM_VERSION_STR, strlen(OEM_VERSION_STR)+1);
+		info.OemVendorNamePtr = oem_alloc(&oem_addr, OEM_VENDOR_STR, strlen(OEM_VENDOR_STR) + 1);
+		info.OemProductNamePtr = oem_alloc(&oem_addr, OEM_PRODUCT_STR, strlen(OEM_PRODUCT_STR) + 1);
+		info.OemProductRevPtr = oem_alloc(&oem_addr, OEM_VERSION_STR, strlen(OEM_VERSION_STR) + 1);
 	}
 
 	dosmemput(&info, size, info_addr.seg * 16 + info_addr.off);
@@ -682,7 +682,7 @@ static void vbe_service_4f01(_go32_dpmi_registers* r)
             ES:DI   =         Pointer to ModeInfoBlock structure
 
      Output:   AX   =         VBE Return Status
-*/
+ */
 
 	unsigned i;
 	unsigned number;
@@ -691,7 +691,7 @@ static void vbe_service_4f01(_go32_dpmi_registers* r)
 	mode_info* mode;
 
 	number = r->x.cx;
-	for(i=0;i<state.mode_max;++i) {
+	for (i = 0; i < state.mode_max; ++i) {
 		if (state.mode_map[i].number == number)
 			break;
 	}
@@ -729,56 +729,56 @@ static void vbe_service_4f01(_go32_dpmi_registers* r)
 	info.NumberOfImagePages = adv_svgalib_linear_size_get() / (info.YResolution * (unsigned)info.BytesPerScanLine) - 1;
 	info.ReservedPage = 1;
 	switch (info.BitsPerPixel) {
-		case 15 :
-			info.RedMaskSize = 5;
-			info.RedFieldPosition = 10;
-			info.GreenMaskSize = 5;
-			info.GreenFieldPosition = 5;
-			info.BlueMaskSize = 5;
-			info.BlueFieldPosition = 0;
-			info.RsvdMaskSize = 1;
-			info.RsvdFieldPosition = 15;
-			break;
-		case 16 :
-			info.RedMaskSize = 5;
-			info.RedFieldPosition = 11;
-			info.GreenMaskSize = 6;
-			info.GreenFieldPosition = 5;
-			info.BlueMaskSize = 5;
-			info.BlueFieldPosition = 0;
-			info.RsvdMaskSize = 0;
-			info.RsvdFieldPosition = 0;
-			break;
-		case 24 :
-			info.RedMaskSize = 8;
-			info.RedFieldPosition = 16;
-			info.GreenMaskSize = 8;
-			info.GreenFieldPosition = 8;
-			info.BlueMaskSize = 8;
-			info.BlueFieldPosition = 0;
-			info.RsvdMaskSize = 0;
-			info.RsvdFieldPosition = 0;
-			break;
-		case 32 :
-			info.RedMaskSize = 8;
-			info.RedFieldPosition = 16;
-			info.GreenMaskSize = 8;
-			info.GreenFieldPosition = 8;
-			info.BlueMaskSize = 8;
-			info.BlueFieldPosition = 0;
-			info.RsvdMaskSize = 8;
-			info.RsvdFieldPosition = 24;
-			break;
-		default:
-			info.RedMaskSize = 0;
-			info.RedFieldPosition = 0;
-			info.GreenMaskSize = 0;
-			info.GreenFieldPosition = 0;
-			info.BlueMaskSize = 0;
-			info.BlueFieldPosition = 0;
-			info.RsvdMaskSize = 0;
-			info.RsvdFieldPosition = 0;
-			break;
+	case 15 :
+		info.RedMaskSize = 5;
+		info.RedFieldPosition = 10;
+		info.GreenMaskSize = 5;
+		info.GreenFieldPosition = 5;
+		info.BlueMaskSize = 5;
+		info.BlueFieldPosition = 0;
+		info.RsvdMaskSize = 1;
+		info.RsvdFieldPosition = 15;
+		break;
+	case 16 :
+		info.RedMaskSize = 5;
+		info.RedFieldPosition = 11;
+		info.GreenMaskSize = 6;
+		info.GreenFieldPosition = 5;
+		info.BlueMaskSize = 5;
+		info.BlueFieldPosition = 0;
+		info.RsvdMaskSize = 0;
+		info.RsvdFieldPosition = 0;
+		break;
+	case 24 :
+		info.RedMaskSize = 8;
+		info.RedFieldPosition = 16;
+		info.GreenMaskSize = 8;
+		info.GreenFieldPosition = 8;
+		info.BlueMaskSize = 8;
+		info.BlueFieldPosition = 0;
+		info.RsvdMaskSize = 0;
+		info.RsvdFieldPosition = 0;
+		break;
+	case 32 :
+		info.RedMaskSize = 8;
+		info.RedFieldPosition = 16;
+		info.GreenMaskSize = 8;
+		info.GreenFieldPosition = 8;
+		info.BlueMaskSize = 8;
+		info.BlueFieldPosition = 0;
+		info.RsvdMaskSize = 8;
+		info.RsvdFieldPosition = 24;
+		break;
+	default :
+		info.RedMaskSize = 0;
+		info.RedFieldPosition = 0;
+		info.GreenMaskSize = 0;
+		info.GreenFieldPosition = 0;
+		info.BlueMaskSize = 0;
+		info.BlueFieldPosition = 0;
+		info.RsvdMaskSize = 0;
+		info.RsvdFieldPosition = 0;
+		break;
 	}
 	info.DirectColorModeInfo = vbeDcRsvdUsable;
 
@@ -806,14 +806,14 @@ static void vbe_service_4f02(_go32_dpmi_registers* r)
                            = 1  Don't clear display memory
 
      Output:   AX   =           VBE Return Status
-*/
+ */
 
 	unsigned i;
 	unsigned number;
 	mode_info* mode;
 
 	number = r->x.bx & vbeModeMask;
-	for(i=0;i<state.mode_max;++i) {
+	for (i = 0; i < state.mode_max; ++i) {
 		if (state.mode_map[i].number == number)
 			break;
 	}
@@ -856,7 +856,7 @@ static void vbe_service_4f03(_go32_dpmi_registers* r)
                          = 1  Linear/flat frame buffer model
                     D15  = 0  Memory cleared at last mode set
                          = 1  Memory not cleared at last mode set
-*/
+ */
 
 	if (!state.mode) {
 		r->x.ax = 0x014f; /* error */
@@ -886,7 +886,7 @@ static void vbe_service_4f04(_go32_dpmi_registers* r)
                BX   =         Number of 64-byte blocks to hold the state
                               buffer  (if DL=00h)
 
-*/
+ */
 	if (r->h.dl == 0) {
 		r->x.bx = ADV_SVGALIB_STATE_SIZE;
 		r->x.ax = 0x004f; /* success */
@@ -934,7 +934,7 @@ static void vbe_service_4f05(_go32_dpmi_registers* r)
      Output:   AX   =         VBE Return Status
                DX   =         Window number in window granularity units
                                    (Get Memory Window only)
-*/
+ */
 	r->x.ax = 0x024f; /* invalid in this mode */
 }
 
@@ -955,7 +955,7 @@ static void vbe_service_4f06(_go32_dpmi_registers* r)
                CX   =         Actual Pixels Per Scan Line
                               (truncated to nearest complete pixel)
                DX   =         Maximum Number of Scan Lines
-*/
+ */
 	if (!state.mode) {
 		r->x.ax = 0x014f; /* error */
 		return;
@@ -1019,7 +1019,7 @@ static void vbe_service_4f07(_go32_dpmi_registers* r)
                               Start only)
                DX   =         First Displayed Scan Line (Get Display
                               Start only)
-*/
+ */
 	if (!state.mode) {
 		r->x.ax = 0x014f; /* error */
 		return;
@@ -1060,7 +1060,7 @@ static void vbe_service_4f08(_go32_dpmi_registers* r)
 
      Output:   AX   =         VBE Return Status
                BH   =         Current number of bits of color per primary
-*/
+ */
 	if (!state.mode) {
 		r->x.ax = 0x014f; /* error */
 		return;
@@ -1103,7 +1103,7 @@ static void vbe_service_4f09(_go32_dpmi_registers* r)
      format)
 
      Output:   AX   =         VBE Return Status
-*/
+ */
 	if (!state.mode) {
 		r->x.ax = 0x014f; /* error */
 		return;
@@ -1124,7 +1124,7 @@ static void vbe_service_4f09(_go32_dpmi_registers* r)
 		dosmemget(r->x.es * 16 + r->x.di, r->x.cx * 3, state.palette + r->x.dx * 3);
 
 		rgb = state.palette + r->x.dx * 3;
-		for(i=0;i<r->x.cx;++i) {
+		for (i = 0; i < r->x.cx; ++i) {
 			adv_svgalib_palette_set(r->x.dx + i, rgb[0] << 2, rgb[1] << 2, rgb[2] << 2);
 			rgb += 3;
 		}
@@ -1164,7 +1164,7 @@ static void vbe_service_4f0A(_go32_dpmi_registers* r)
                DI   =         Offset of Table
                CX   =         Length of Table including protected mode code
                               (for copying purposes)
-*/
+ */
 
 	r->x.ax = 0x0100; /* not supported */
 }
@@ -1183,7 +1183,7 @@ void vbe_service(_go32_dpmi_registers* r)
 	case 0x4f08 : vbe_service_4f08(r); break;
 	case 0x4f09 : vbe_service_4f09(r); break;
 	case 0x4f0A : vbe_service_4f0A(r); break;
-	default:
+	default :
 		r->x.ax = 0x0100; /* not supported */
 		break;
 	}

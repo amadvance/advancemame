@@ -21,147 +21,136 @@
  *      (e.g. unformatted disc)
  */
 
-
 #include "driver.h"
 #include "machine/wd17xx.h"
 #include "devices/flopdrv.h"
 
+#define VERBOSE      0 /* General logging */
+#define VERBOSE_DATA 0 /* Logging of each byte during read and write */
 
-#define VERBOSE			0	/* General logging */
-#define VERBOSE_DATA	0	/* Logging of each byte during read and write */
+#define DELAY_ERROR    3
+#define DELAY_NOTREADY 1
+#define DELAY_DATADONE 3
 
-#define DELAY_ERROR		3
-#define DELAY_NOTREADY	1
-#define DELAY_DATADONE	3
+#define TYPE_I   1
+#define TYPE_II  2
+#define TYPE_III 3
+#define TYPE_IV  4
 
+#define FDC_STEP_RATE   0x03 /* Type I additional flags */
+#define FDC_STEP_VERIFY 0x04 /* verify track number */
+#define FDC_STEP_HDLOAD 0x08 /* load head */
+#define FDC_STEP_UPDATE 0x10 /* update track register */
 
+#define FDC_RESTORE  0x00 /* Type I commands */
+#define FDC_SEEK     0x10
+#define FDC_STEP     0x20
+#define FDC_STEP_IN  0x40
+#define FDC_STEP_OUT 0x60
 
-#define TYPE_I			1
-#define TYPE_II 		2
-#define TYPE_III		3
-#define TYPE_IV 		4
-
-#define FDC_STEP_RATE   0x03    /* Type I additional flags */
-#define FDC_STEP_VERIFY 0x04	/* verify track number */
-#define FDC_STEP_HDLOAD 0x08	/* load head */
-#define FDC_STEP_UPDATE 0x10	/* update track register */
-
-#define FDC_RESTORE 	0x00	/* Type I commands */
-#define FDC_SEEK		0x10
-#define FDC_STEP		0x20
-#define FDC_STEP_IN 	0x40
-#define FDC_STEP_OUT	0x60
-
-#define FDC_MASK_TYPE_I 		(FDC_STEP_HDLOAD|FDC_STEP_VERIFY|FDC_STEP_RATE)
+#define FDC_MASK_TYPE_I (FDC_STEP_HDLOAD | FDC_STEP_VERIFY | FDC_STEP_RATE)
 
 /* Type I commands status */
-#define STA_1_BUSY		0x01	/* controller is busy */
-#define STA_1_IPL		0x02	/* index pulse */
-#define STA_1_TRACK0	0x04	/* track 0 detected */
-#define STA_1_CRC_ERR	0x08	/* CRC error */
-#define STA_1_SEEK_ERR	0x10	/* seek error */
-#define STA_1_HD_LOADED 0x20	/* head loaded */
-#define STA_1_WRITE_PRO 0x40	/* floppy is write protected */
-#define STA_1_NOT_READY 0x80	/* controller not ready */
+#define STA_1_BUSY      0x01 /* controller is busy */
+#define STA_1_IPL       0x02 /* index pulse */
+#define STA_1_TRACK0    0x04 /* track 0 detected */
+#define STA_1_CRC_ERR   0x08 /* CRC error */
+#define STA_1_SEEK_ERR  0x10 /* seek error */
+#define STA_1_HD_LOADED 0x20 /* head loaded */
+#define STA_1_WRITE_PRO 0x40 /* floppy is write protected */
+#define STA_1_NOT_READY 0x80 /* controller not ready */
 
 /* Type II and III additional flags */
-#define FDC_DELETED_AM	0x01	/* read/write deleted address mark */
-#define FDC_SIDE_CMP_T	0x02	/* side compare track data */
-#define FDC_15MS_DELAY	0x04	/* delay 15ms before command */
-#define FDC_SIDE_CMP_S	0x08	/* side compare sector data */
-#define FDC_MULTI_REC	0x10	/* only for type II commands */
+#define FDC_DELETED_AM 0x01 /* read/write deleted address mark */
+#define FDC_SIDE_CMP_T 0x02 /* side compare track data */
+#define FDC_15MS_DELAY 0x04 /* delay 15ms before command */
+#define FDC_SIDE_CMP_S 0x08 /* side compare sector data */
+#define FDC_MULTI_REC  0x10 /* only for type II commands */
 
 /* Type II commands */
-#define FDC_READ_SEC	0x80	/* read sector */
-#define FDC_WRITE_SEC	0xA0	/* write sector */
+#define FDC_READ_SEC  0x80 /* read sector */
+#define FDC_WRITE_SEC 0xA0 /* write sector */
 
-#define FDC_MASK_TYPE_II		(FDC_MULTI_REC|FDC_SIDE_CMP_S|FDC_15MS_DELAY|FDC_SIDE_CMP_T|FDC_DELETED_AM)
+#define FDC_MASK_TYPE_II (FDC_MULTI_REC | FDC_SIDE_CMP_S | FDC_15MS_DELAY | FDC_SIDE_CMP_T | FDC_DELETED_AM)
 
 /* Type II commands status */
-#define STA_2_BUSY		0x01
-#define STA_2_DRQ		0x02
-#define STA_2_LOST_DAT	0x04
-#define STA_2_CRC_ERR	0x08
+#define STA_2_BUSY      0x01
+#define STA_2_DRQ       0x02
+#define STA_2_LOST_DAT  0x04
+#define STA_2_CRC_ERR   0x08
 #define STA_2_REC_N_FND 0x10
-#define STA_2_REC_TYPE	0x20
+#define STA_2_REC_TYPE  0x20
 #define STA_2_WRITE_PRO 0x40
 #define STA_2_NOT_READY 0x80
 
-#define FDC_MASK_TYPE_III		(FDC_SIDE_CMP_S|FDC_15MS_DELAY|FDC_SIDE_CMP_T|FDC_DELETED_AM)
+#define FDC_MASK_TYPE_III (FDC_SIDE_CMP_S | FDC_15MS_DELAY | FDC_SIDE_CMP_T | FDC_DELETED_AM)
 
 /* Type III commands */
-#define FDC_READ_DAM	0xc0	/* read data address mark */
-#define FDC_READ_TRK	0xe0	/* read track */
-#define FDC_WRITE_TRK	0xf0	/* write track (format) */
+#define FDC_READ_DAM  0xc0 /* read data address mark */
+#define FDC_READ_TRK  0xe0 /* read track */
+#define FDC_WRITE_TRK 0xf0 /* write track (format) */
 
 /* Type IV additional flags */
-#define FDC_IM0 		0x01	/* interrupt mode 0 */
-#define FDC_IM1 		0x02	/* interrupt mode 1 */
-#define FDC_IM2 		0x04	/* interrupt mode 2 */
-#define FDC_IM3 		0x08	/* interrupt mode 3 */
+#define FDC_IM0 0x01 /* interrupt mode 0 */
+#define FDC_IM1 0x02 /* interrupt mode 1 */
+#define FDC_IM2 0x04 /* interrupt mode 2 */
+#define FDC_IM3 0x08 /* interrupt mode 3 */
 
-#define FDC_MASK_TYPE_IV		(FDC_IM3|FDC_IM2|FDC_IM1|FDC_IM0)
+#define FDC_MASK_TYPE_IV (FDC_IM3 | FDC_IM2 | FDC_IM1 | FDC_IM0)
 
 /* Type IV commands */
-#define FDC_FORCE_INT	0xd0	/* force interrupt */
+#define FDC_FORCE_INT 0xd0 /* force interrupt */
 
-
-
-typedef struct
-{
-	void   (*callback)(int event);   /* callback for IRQ status */
-	DENSITY   density;				/* FM/MFM, single / double density */
+typedef struct {
+	void (*callback)(int event); /* callback for IRQ status */
+	DENSITY density;             /* FM/MFM, single / double density */
 	wd179x_type_t type;
-	UINT8	track_reg;				/* value of track register */
-	UINT8	data;					/* value of data register */
-	UINT8	command;				/* last command written */
-	UINT8	command_type;			/* last command type */
-	UINT8	sector; 				/* current sector # */
-	UINT8	head;					/* current head # */
+	UINT8 track_reg;    /* value of track register */
+	UINT8 data;         /* value of data register */
+	UINT8 command;      /* last command written */
+	UINT8 command_type; /* last command type */
+	UINT8 sector;       /* current sector # */
+	UINT8 head;         /* current head # */
 
-	UINT8	read_cmd;				/* last read command issued */
-	UINT8	write_cmd;				/* last write command issued */
-	INT8	direction;				/* last step direction */
+	UINT8 read_cmd;  /* last read command issued */
+	UINT8 write_cmd; /* last write command issued */
+	INT8 direction;  /* last step direction */
 
-	UINT8	status; 				/* status register */
-	UINT8	status_drq; 			/* status register data request bit */
-	UINT8	status_ipl; 			/* status register toggle index pulse bit */
-	UINT8	busy_count; 			/* how long to keep busy bit set */
+	UINT8 status;     /* status register */
+	UINT8 status_drq; /* status register data request bit */
+	UINT8 status_ipl; /* status register toggle index pulse bit */
+	UINT8 busy_count; /* how long to keep busy bit set */
 
-	UINT8	buffer[6144];			/* I/O buffer (holds up to a whole track) */
-	UINT32	data_offset;			/* offset into I/O buffer */
-	INT32	data_count; 			/* transfer count from/into I/O buffer */
+	UINT8 buffer[6144]; /* I/O buffer (holds up to a whole track) */
+	UINT32 data_offset; /* offset into I/O buffer */
+	INT32 data_count;   /* transfer count from/into I/O buffer */
 
-	UINT8	*fmt_sector_data[256];	/* pointer to data after formatting a track */
+	UINT8* fmt_sector_data[256]; /* pointer to data after formatting a track */
 
-	UINT8	dam_list[256][4];		/* list of data address marks while formatting */
-	int 	dam_data[256];			/* offset to data inside buffer while formatting */
-	int 	dam_cnt;				/* valid number of entries in the dam_list */
-	UINT16	sector_length;			/* sector length (byte) */
+	UINT8 dam_list[256][4]; /* list of data address marks while formatting */
+	int dam_data[256];      /* offset to data inside buffer while formatting */
+	int dam_cnt;            /* valid number of entries in the dam_list */
+	UINT16 sector_length;   /* sector length (byte) */
 
-	UINT8	ddam;					/* ddam of sector found - used when reading */
-	UINT8	sector_data_id;
-	mame_timer	*timer, *timer_rs, *timer_ws;
-	int		data_direction;
-}	WD179X;
-
-
+	UINT8 ddam; /* ddam of sector found - used when reading */
+	UINT8 sector_data_id;
+	mame_timer* timer, * timer_rs, * timer_ws;
+	int data_direction;
+}       WD179X;
 
 /* Read track stuff */
 
 /* structure describing a double density track */
-#define TRKSIZE_DD		6144
+#define TRKSIZE_DD 6144
 /* structure describing a single density track */
-#define TRKSIZE_SD		3172
+#define TRKSIZE_SD 3172
 
-
-
-static void wd179x_complete_command(WD179X *, int delay);
+static void wd179x_complete_command(WD179X*, int delay);
 static void wd179x_clear_data_request(void);
 static void wd179x_set_data_request(void);
 static void wd179x_timed_data_request(void);
-static void wd179x_set_irq(WD179X *);
-static mame_timer *busy_timer = NULL;
+static void wd179x_set_irq(WD179X*);
+static mame_timer* busy_timer = NULL;
 
 /* one wd controlling multiple drives */
 static WD179X wd;
@@ -172,12 +161,10 @@ static UINT8 current_drive;
 /* this is the head currently selected */
 static UINT8 hd = 0;
 
-static mess_image *wd179x_current_image(void)
+static mess_image* wd179x_current_image(void)
 {
 	return image_from_devtype_and_index(IO_FLOPPY, current_drive);
 }
-
-
 
 /**
  * Use this to determine which drive is controlled by WD
@@ -187,26 +174,20 @@ void wd179x_set_drive(UINT8 drive)
 	current_drive = drive;
 }
 
-
-
 void wd179x_set_side(UINT8 head)
 {
-	if (VERBOSE)
-	{
+	if (VERBOSE) {
 		if (head != hd)
 			logerror("wd179x_set_side: $%02x\n", head);
 	}
 	hd = head;
 }
 
-
-
 void wd179x_set_density(DENSITY density)
 {
-	WD179X *w = &wd;
+	WD179X* w = &wd;
 
-	if (VERBOSE)
-	{
+	if (VERBOSE) {
 		if (w->density != density)
 			logerror("wd179x_set_density: $%02x\n", density);
 	}
@@ -214,39 +195,32 @@ void wd179x_set_density(DENSITY density)
 	w->density = density;
 }
 
-
-
-static void	wd179x_busy_callback(int dummy)
+static void wd179x_busy_callback(int dummy)
 {
 	/* there is a single controller instance, so no pointer needs to go through the int timer parameter */
-	WD179X *w = &wd;
+	WD179X* w = &wd;
 
-	wd179x_set_irq(w);			
+	wd179x_set_irq(w);
 	timer_reset(busy_timer, TIME_NEVER);
 }
 
-
-
-static void wd179x_set_busy(WD179X *w, double milliseconds)
+static void wd179x_set_busy(WD179X* w, double milliseconds)
 {
 	w->status |= STA_1_BUSY;
 	timer_adjust(busy_timer, TIME_IN_MSEC(milliseconds), 0, 0);
 }
 
-
-
 /**
  * BUSY COUNT DOESN'T WORK PROPERLY!
  */
-static void wd179x_restore(WD179X *w)
+static void wd179x_restore(WD179X* w)
 {
 	UINT8 step_counter;
-	
+
 	if (current_drive >= device_count(IO_FLOPPY))
 		return;
 
 	step_counter = 255;
-		
 
 	/* setup step direction */
 	w->direction = -1;
@@ -256,11 +230,9 @@ static void wd179x_restore(WD179X *w)
 	/* reset busy count */
 	w->busy_count = 0;
 
-	if (image_slotexists(wd179x_current_image()))
-	{
+	if (image_slotexists(wd179x_current_image())) {
 		/* keep stepping until track 0 is received or 255 steps have been done */
-		while (!(floppy_drive_get_flag_state(wd179x_current_image(), FLOPPY_DRIVE_HEAD_AT_TRACK_0)) && (step_counter!=0))
-		{
+		while (!(floppy_drive_get_flag_state(wd179x_current_image(), FLOPPY_DRIVE_HEAD_AT_TRACK_0)) && (step_counter != 0)) {
 			/* update time to simulate seek time busy signal */
 			w->busy_count++;
 			floppy_drive_seek(wd179x_current_image(), w->direction);
@@ -270,22 +242,18 @@ static void wd179x_restore(WD179X *w)
 
 	/* update track reg */
 	w->track_reg = 0;
-	wd179x_set_busy(w,0.1);
+	wd179x_set_busy(w, 0.1);
 }
-
-
 
 void wd179x_reset(void)
 {
 	wd179x_restore(&wd);
 }
 
-
-
-static void	wd179x_busy_callback(int dummy);
-static void	wd179x_misc_timer_callback(int code);
-static void	wd179x_read_sector_callback(int code);
-static void	wd179x_write_sector_callback(int code);
+static void wd179x_busy_callback(int dummy);
+static void wd179x_misc_timer_callback(int code);
+static void wd179x_read_sector_callback(int code);
+static void wd179x_write_sector_callback(int code);
 
 void wd179x_init(wd179x_type_t type, void (*callback)(int))
 {
@@ -302,24 +270,20 @@ void wd179x_init(wd179x_type_t type, void (*callback)(int))
 	wd179x_reset();
 }
 
-
-
-static void write_track(WD179X * w)
+static void write_track(WD179X* w)
 {
 }
-
-
 
 /**
  * Read an entire track
  */
-static void read_track(WD179X * w)
+static void read_track(WD179X* w)
 {
 
 	w->data_count = (w->density) ? TRKSIZE_DD : TRKSIZE_SD;
 
-	floppy_drive_read_track_data_info_buffer( wd179x_current_image(), hd, (char *)w->buffer, &(w->data_count) );
-	
+	floppy_drive_read_track_data_info_buffer(wd179x_current_image(), hd, (char*)w->buffer, &(w->data_count));
+
 	w->data_offset = 0;
 
 	wd179x_set_data_request();
@@ -327,12 +291,10 @@ static void read_track(WD179X * w)
 	w->busy_count = 0;
 }
 
-
-
 /**
  * Calculate CRC for data address marks or sector data
  */
-static void calc_crc(UINT16 * crc, UINT8 value)
+static void calc_crc(UINT16* crc, UINT8 value)
 {
 	UINT8 l, h;
 
@@ -354,20 +316,17 @@ static void calc_crc(UINT16 * crc, UINT8 value)
 	*crc = *crc ^ l;
 }
 
-
-
 /**
  * Read the next data address mark
  */
-static void wd179x_read_id(WD179X * w)
+static void wd179x_read_id(WD179X* w)
 {
 	chrn_id id;
 
 	w->status &= ~(STA_2_CRC_ERR | STA_2_REC_N_FND);
 
 	/* get next id from disc */
-	if (floppy_drive_get_next_id(wd179x_current_image(), hd, &id))
-	{
+	if (floppy_drive_get_next_id(wd179x_current_image(), hd, &id)) {
 		UINT16 crc = 0xffff;
 
 		w->data_offset = 0;
@@ -375,10 +334,10 @@ static void wd179x_read_id(WD179X * w)
 
 		/* for MFM */
 		/* crc includes 3x0x0a1, and 1x0x0fe (id mark) */
-		calc_crc(&crc,0x0a1);
-		calc_crc(&crc,0x0a1);
-		calc_crc(&crc,0x0a1);
-		calc_crc(&crc,0x0fe);
+		calc_crc(&crc, 0x0a1);
+		calc_crc(&crc, 0x0a1);
+		calc_crc(&crc, 0x0a1);
+		calc_crc(&crc, 0x0fe);
 
 		w->buffer[0] = id.C;
 		w->buffer[1] = id.H;
@@ -389,9 +348,8 @@ static void wd179x_read_id(WD179X * w)
 		calc_crc(&crc, w->buffer[2]);
 		calc_crc(&crc, w->buffer[3]);
 		/* crc is stored hi-byte followed by lo-byte */
-		w->buffer[4] = crc>>8;
+		w->buffer[4] = crc >> 8;
 		w->buffer[5] = crc & 255;
-		
 
 		w->sector = id.C;
 		w->status |= STA_2_BUSY;
@@ -399,9 +357,7 @@ static void wd179x_read_id(WD179X * w)
 
 		wd179x_set_data_request();
 		logerror("read id succeeded.\n");
-	}
-	else
-	{
+	} else {
 		/* record not found */
 		w->status |= STA_2_REC_N_FND;
 		logerror("read id failed\n");
@@ -410,16 +366,12 @@ static void wd179x_read_id(WD179X * w)
 	}
 }
 
-
-
 static int wd179x_has_side_select(void)
 {
 	return (wd.type == WD_TYPE_1773) || (wd.type == WD_TYPE_1793) || (wd.type == WD_TYPE_2793);
 }
 
-
-
-static int wd179x_find_sector(WD179X *w)
+static int wd179x_find_sector(WD179X* w)
 {
 	UINT8 revolution_count;
 	chrn_id id;
@@ -428,20 +380,15 @@ static int wd179x_find_sector(WD179X *w)
 
 	w->status &= ~STA_2_REC_N_FND;
 
-	while (revolution_count!=4)
-	{
-		if (floppy_drive_get_next_id(wd179x_current_image(), hd, &id))
-		{
+	while (revolution_count != 4) {
+		if (floppy_drive_get_next_id(wd179x_current_image(), hd, &id)) {
 			/* compare track */
-			if (id.C == w->track_reg)
-			{
+			if (id.C == w->track_reg) {
 				/* compare head, if we were asked to */
-				if (!wd179x_has_side_select() || (id.H == w->head) || (w->head == (UINT8) ~0))
-				{
+				if (!wd179x_has_side_select() || (id.H == w->head) || (w->head == (UINT8) ~0)) {
 					/* compare id */
-					if (id.R == w->sector)
-					{
-						w->sector_length = 1<<(id.N+7);
+					if (id.R == w->sector) {
+						w->sector_length = 1 << (id.N + 7);
 						w->sector_data_id = id.data_id;
 						/* get ddam status */
 						w->ddam = id.flags & ID_FLAG_DELETED_DATA;
@@ -454,9 +401,8 @@ static int wd179x_find_sector(WD179X *w)
 			}
 		}
 
-		 /* index set? */
-		if (floppy_drive_get_flag_state(wd179x_current_image(), FLOPPY_DRIVE_INDEX))
-		{
+		/* index set? */
+		if (floppy_drive_get_flag_state(wd179x_current_image(), FLOPPY_DRIVE_INDEX)) {
 			/* update revolution count */
 			revolution_count++;
 		}
@@ -473,12 +419,10 @@ static int wd179x_find_sector(WD179X *w)
 	return 0;
 }
 
-
-
 /**
  * Read a sector
  */
-static void wd179x_read_sector(WD179X *w)
+static void wd179x_read_sector(WD179X* w)
 {
 	w->data_offset = 0;
 
@@ -488,12 +432,11 @@ static void wd179x_read_sector(WD179X *w)
 	else
 		w->head = ~0;
 
-	if (wd179x_find_sector(w))
-	{
+	if (wd179x_find_sector(w)) {
 		w->data_count = w->sector_length;
 
 		/* read data */
-		floppy_drive_read_sector_data(wd179x_current_image(), hd, w->sector_data_id, (char *)w->buffer, w->sector_length);
+		floppy_drive_read_sector_data(wd179x_current_image(), hd, w->sector_data_id, (char*)w->buffer, w->sector_length);
 
 		wd179x_timed_data_request();
 
@@ -502,38 +445,31 @@ static void wd179x_read_sector(WD179X *w)
 	}
 }
 
-
-
-static void	wd179x_set_irq(WD179X *w)
+static void wd179x_set_irq(WD179X* w)
 {
 	w->status &= ~STA_2_BUSY;
 	/* generate an IRQ */
 	if (w->callback)
-		(*w->callback) (WD179X_IRQ_SET);
+		(*w->callback)(WD179X_IRQ_SET);
 }
 
-
-
 /* 0=command callback; 1=data callback */
-enum
-{
+enum {
 	MISCCALLBACK_COMMAND,
 	MISCCALLBACK_DATA
 };
 
-
-
 static void wd179x_misc_timer_callback(int callback_type)
 {
-	WD179X *w = &wd;
+	WD179X* w = &wd;
 
-	switch(callback_type) {
-	case MISCCALLBACK_COMMAND:
+	switch (callback_type) {
+	case MISCCALLBACK_COMMAND :
 		/* command callback */
 		wd179x_set_irq(w);
 		break;
 
-	case MISCCALLBACK_DATA:
+	case MISCCALLBACK_DATA :
 		/* data callback */
 		/* ok, trigger data request now */
 		wd179x_set_data_request();
@@ -541,10 +477,8 @@ static void wd179x_misc_timer_callback(int callback_type)
 	}
 
 	/* stop it, but don't allow it to be free'd */
-	timer_reset(w->timer, TIME_NEVER); 
+	timer_reset(w->timer, TIME_NEVER);
 }
-
-
 
 /* called on error, or when command is actually completed */
 /*
@@ -556,7 +490,7 @@ static void wd179x_misc_timer_callback(int callback_type)
 /**
  * TJL - I have add a parameter to allow the emulation to specify the delay
  */
-static void wd179x_complete_command(WD179X *w, int delay)
+static void wd179x_complete_command(WD179X* w, int delay)
 {
 	int usecs;
 
@@ -572,9 +506,7 @@ static void wd179x_complete_command(WD179X *w, int delay)
 	timer_adjust(w->timer, TIME_IN_USEC(usecs), MISCCALLBACK_COMMAND, 0);
 }
 
-
-
-static void wd179x_write_sector(WD179X *w)
+static void wd179x_write_sector(WD179X* w)
 {
 	/*
 	 * at this point, the disc is write enabled, and data
@@ -589,21 +521,18 @@ static void wd179x_write_sector(WD179X *w)
 		w->head = ~0;
 
 	/* find sector */
-	if (wd179x_find_sector(w))
-	{
+	if (wd179x_find_sector(w)) {
 		w->data_count = w->sector_length;
 
 		/* write data */
-		floppy_drive_write_sector_data(wd179x_current_image(), hd, w->sector_data_id, (char *)w->buffer, w->sector_length,w->write_cmd & 0x01);
+		floppy_drive_write_sector_data(wd179x_current_image(), hd, w->sector_data_id, (char*)w->buffer, w->sector_length, w->write_cmd & 0x01);
 	}
 }
-
-
 
 /**
  * Verify the seek operation by looking for a id that has a matching track value
  */
-static void wd179x_verify_seek(WD179X *w)
+static void wd179x_verify_seek(WD179X* w)
 {
 	UINT8 revolution_count;
 	chrn_id id;
@@ -615,21 +544,17 @@ static void wd179x_verify_seek(WD179X *w)
 	w->status &= ~STA_1_SEEK_ERR;
 
 	/* must be found within 5 revolutions otherwise error */
-	while (revolution_count!=5)
-	{
-		if (floppy_drive_get_next_id(wd179x_current_image(), hd, &id))
-		{
+	while (revolution_count != 5) {
+		if (floppy_drive_get_next_id(wd179x_current_image(), hd, &id)) {
 			/* compare track */
-			if (id.C == w->track_reg)
-			{
+			if (id.C == w->track_reg) {
 				logerror("seek verify succeeded!\n");
 				return;
 			}
 		}
 
-		 /* index set? */
-		if (floppy_drive_get_flag_state(wd179x_current_image(), FLOPPY_DRIVE_INDEX))
-		{
+		/* index set? */
+		if (floppy_drive_get_flag_state(wd179x_current_image(), FLOPPY_DRIVE_INDEX)) {
 			/* update revolution count */
 			revolution_count++;
 		}
@@ -640,48 +565,41 @@ static void wd179x_verify_seek(WD179X *w)
 	logerror("failed seek verify!");
 }
 
-
-
 /**
  * Clear a data request
  */
 static void wd179x_clear_data_request(void)
 {
-	WD179X *w = &wd;
+	WD179X* w = &wd;
 
 	if (w->callback)
-		(*w->callback) (WD179X_DRQ_CLR);
+		(*w->callback)(WD179X_DRQ_CLR);
 	w->status &= ~STA_2_DRQ;
 }
-
-
 
 /**
  * Set data request
  */
 static void wd179x_set_data_request(void)
 {
-	WD179X *w = &wd;
+	WD179X* w = &wd;
 
-	if (w->status & STA_2_DRQ)
-	{
+	if (w->status & STA_2_DRQ) {
 		w->status |= STA_2_LOST_DAT;
 	}
 
 	/* set drq */
 	if (w->callback)
-		(*w->callback) (WD179X_DRQ_SET);
+		(*w->callback)(WD179X_DRQ_SET);
 	w->status |= STA_2_DRQ;
 }
-
-
 
 /**
  * Callback to initiate read sector
  */
-static void	wd179x_read_sector_callback(int code)
+static void wd179x_read_sector_callback(int code)
 {
-	WD179X *w = &wd;
+	WD179X* w = &wd;
 
 	/* ok, start that read! */
 
@@ -694,17 +612,15 @@ static void	wd179x_read_sector_callback(int code)
 		wd179x_read_sector(w);
 
 	/* stop it, but don't allow it to be free'd */
-	timer_reset(w->timer_rs, TIME_NEVER); 
+	timer_reset(w->timer_rs, TIME_NEVER);
 }
-
-
 
 /**
  * Callback to initiate write sector
  */
-static void	wd179x_write_sector_callback(int code)
+static void wd179x_write_sector_callback(int code)
 {
-	WD179X *w = &wd;
+	WD179X* w = &wd;
 
 	/* ok, start that write! */
 
@@ -713,18 +629,14 @@ static void	wd179x_write_sector_callback(int code)
 
 	if (!floppy_drive_get_flag_state(wd179x_current_image(), FLOPPY_DRIVE_READY))
 		wd179x_complete_command(w, DELAY_NOTREADY);
-	else
-	{
+	else {
 
 		/* drive write protected? */
-		if (floppy_drive_get_flag_state(wd179x_current_image(),FLOPPY_DRIVE_DISK_WRITE_PROTECTED))
-		{
+		if (floppy_drive_get_flag_state(wd179x_current_image(), FLOPPY_DRIVE_DISK_WRITE_PROTECTED)) {
 			w->status |= STA_2_WRITE_PRO;
 
 			wd179x_complete_command(w, DELAY_ERROR);
-		}
-		else
-		{
+		} else {
 			/* side compare? */
 			if (w->write_cmd & 0x02)
 				w->head = (w->write_cmd & 0x08) ? 1 : 0;
@@ -732,8 +644,7 @@ static void	wd179x_write_sector_callback(int code)
 				w->head = ~0;
 
 			/* attempt to find it first before getting data from cpu */
-			if (wd179x_find_sector(w))
-			{
+			if (wd179x_find_sector(w)) {
 				/* request data */
 				w->data_offset = 0;
 				w->data_count = w->sector_length;
@@ -747,10 +658,8 @@ static void	wd179x_write_sector_callback(int code)
 	}
 
 	/* stop it, but don't allow it to be free'd */
-	timer_reset(w->timer_ws, TIME_NEVER); 
+	timer_reset(w->timer_ws, TIME_NEVER);
 }
-
-
 
 /**
  * Setup a timed data request - data request will be triggered in a few usecs time
@@ -758,7 +667,7 @@ static void	wd179x_write_sector_callback(int code)
 static void wd179x_timed_data_request(void)
 {
 	int usecs;
-	WD179X *w = &wd;
+	WD179X* w = &wd;
 
 	usecs = floppy_drive_get_datarate_in_us(w->density);
 
@@ -766,15 +675,13 @@ static void wd179x_timed_data_request(void)
 	timer_adjust(w->timer, TIME_IN_USEC(usecs), MISCCALLBACK_DATA, 0);
 }
 
-
-
 /**
  * Setup a timed read sector - read sector will be triggered in a few usecs time
  */
 static void wd179x_timed_read_sector_request(void)
 {
 	int usecs;
-	WD179X *w = &wd;
+	WD179X* w = &wd;
 
 	usecs = 40; /* How long should we wait? How about 40 micro seconds? */
 
@@ -782,15 +689,13 @@ static void wd179x_timed_read_sector_request(void)
 	timer_reset(w->timer_rs, TIME_IN_USEC(usecs));
 }
 
-
-
 /**
  * Setup a timed write sector - write sector will be triggered in a few usecs time
  */
 static void wd179x_timed_write_sector_request(void)
 {
 	int usecs;
-	WD179X *w = &wd;
+	WD179X* w = &wd;
 
 	usecs = 40; /* How long should we wait? How about 40 micro seconds? */
 
@@ -798,52 +703,44 @@ static void wd179x_timed_write_sector_request(void)
 	timer_reset(w->timer_ws, TIME_IN_USEC(usecs));
 }
 
-
-
 /* read the FDC status register. This clears IRQ line too */
- READ8_HANDLER ( wd179x_status_r )
+READ8_HANDLER(wd179x_status_r)
 {
-	WD179X *w = &wd;
+	WD179X* w = &wd;
 	int result = w->status;
 
 	if (w->callback)
-		(*w->callback) (WD179X_IRQ_CLR);
+		(*w->callback)(WD179X_IRQ_CLR);
 
 	/* type 1 command or force int command? */
-	if ((w->command_type==TYPE_I) || (w->command_type==TYPE_IV))
-	{
+	if ((w->command_type == TYPE_I) || (w->command_type == TYPE_IV)) {
 
 		/* if disc present toggle index pulse */
-		if (image_exists(wd179x_current_image()))
-		{
+		if (image_exists(wd179x_current_image())) {
 			/* eventually toggle index pulse bit */
 			w->status ^= STA_1_IPL;
 		}
 
 		/* set track 0 state */
-		result &=~STA_1_TRACK0;
+		result &= ~STA_1_TRACK0;
 		if (floppy_drive_get_flag_state(wd179x_current_image(), FLOPPY_DRIVE_HEAD_AT_TRACK_0))
 			result |= STA_1_TRACK0;
 
 		w->status &= ~STA_1_NOT_READY;
-		
+
 		/* TODO: What is this?  We need some more info on this */
-		if ((w->type == WD_TYPE_179X) || (w->type == WD_TYPE_1773))
-		{
+		if ((w->type == WD_TYPE_179X) || (w->type == WD_TYPE_1773)) {
 			if (!floppy_drive_get_flag_state(wd179x_current_image(), FLOPPY_DRIVE_READY))
 				w->status |= STA_1_NOT_READY;
-		}
-		else
-		{
+		} else {
 			if (floppy_drive_get_flag_state(wd179x_current_image(), FLOPPY_DRIVE_READY))
 				w->status |= STA_1_NOT_READY;
 		}
 	}
-	
+
 	/* eventually set data request bit */
 
-	if (VERBOSE)
-	{
+	if (VERBOSE) {
 		if (w->data_count < 4)
 			logerror("wd179x_status_r: $%02X (data_count %d)\n", result, w->data_count);
 	}
@@ -851,14 +748,12 @@ static void wd179x_timed_write_sector_request(void)
 	return result;
 }
 
-
-
 /**
  * Read the FDC track register
  */
-READ8_HANDLER ( wd179x_track_r )
+READ8_HANDLER(wd179x_track_r)
 {
-	WD179X *w = &wd;
+	WD179X* w = &wd;
 
 	if (VERBOSE)
 		logerror("wd179x_track_r: $%02X\n", w->track_reg);
@@ -866,14 +761,12 @@ READ8_HANDLER ( wd179x_track_r )
 	return w->track_reg;
 }
 
-
-
 /**
  * Read the FDC sector register
  */
-READ8_HANDLER ( wd179x_sector_r )
+READ8_HANDLER(wd179x_sector_r)
 {
-	WD179X *w = &wd;
+	WD179X* w = &wd;
 
 	if (VERBOSE)
 		logerror("wd179x_sector_r: $%02X\n", w->sector);
@@ -881,15 +774,12 @@ READ8_HANDLER ( wd179x_sector_r )
 	return w->sector;
 }
 
-
-
 /* read the FDC data register */
- READ8_HANDLER ( wd179x_data_r )
+READ8_HANDLER(wd179x_data_r)
 {
-	WD179X *w = &wd;
+	WD179X* w = &wd;
 
-	if (w->data_count >= 1)
-	{
+	if (w->data_count >= 1) {
 		/* clear data request */
 		wd179x_clear_data_request();
 
@@ -900,16 +790,14 @@ READ8_HANDLER ( wd179x_sector_r )
 			logerror("wd179x_data_r: $%02X (data_count %d)\n", w->data, w->data_count);
 
 		/* any bytes remaining? */
-		if (--w->data_count < 1)
-		{
+		if (--w->data_count < 1) {
 			/* no */
 			w->data_offset = 0;
 
 			/* clear ddam type */
-			w->status &=~STA_2_REC_TYPE;
+			w->status &= ~STA_2_REC_TYPE;
 			/* read a sector with ddam set? */
-			if (w->command_type == TYPE_II && w->ddam != 0)
-			{
+			if (w->command_type == TYPE_II && w->ddam != 0) {
 				/* set it */
 				w->status |= STA_2_REC_TYPE;
 			}
@@ -926,68 +814,54 @@ READ8_HANDLER ( wd179x_sector_r )
 
 			if (VERBOSE)
 				logerror("wd179x_data_r(): data read completed\n");
-		}
-		else
-		{
+		} else {
 			/* issue a timed data request */
-			wd179x_timed_data_request();		
+			wd179x_timed_data_request();
 		}
-	}
-	else
-	{
+	} else {
 		logerror("wd179x_data_r: (no new data) $%02X (data_count %d)\n", w->data, w->data_count);
 	}
 	return w->data;
 }
 
-
-
 /**
  * Write the FDC command register
  */
-WRITE8_HANDLER ( wd179x_command_w )
+WRITE8_HANDLER(wd179x_command_w)
 {
-	WD179X *w = &wd;
-	
+	WD179X* w = &wd;
+
 	floppy_drive_set_motor_state(wd179x_current_image(), 1);
-	floppy_drive_set_ready_state(wd179x_current_image(), 1,0);
+	floppy_drive_set_ready_state(wd179x_current_image(), 1, 0);
 	/* also cleared by writing command */
 	if (w->callback)
-		(*w->callback) (WD179X_IRQ_CLR);
+		(*w->callback)(WD179X_IRQ_CLR);
 
 	/* clear write protected. On read sector, read track and read dam, write protected bit is clear */
-	w->status &= ~((1<<6) | (1<<5) | (1<<4));
+	w->status &= ~((1 << 6) | (1 << 5) | (1 << 4));
 
-	if ((data & ~FDC_MASK_TYPE_IV) == FDC_FORCE_INT)
-	{
+	if ((data & ~FDC_MASK_TYPE_IV) == FDC_FORCE_INT) {
 		if (VERBOSE)
 			logerror("wd179x_command_w $%02X FORCE_INT (data_count %d)\n", data, w->data_count);
 
 		w->data_count = 0;
 		w->data_offset = 0;
 		w->status &= ~(STA_2_BUSY);
-		
+
 		wd179x_clear_data_request();
 
-		if (data & 0x0f)
-		{
-
-
+		if (data & 0x0f) {
 
 		}
 
-
-		
 		w->busy_count = 0;
 		w->command_type = TYPE_IV;
-        return;
+		return;
 	}
 
-	if (data & 0x80)
-	{
+	if (data & 0x80) {
 
-		if ((data & ~FDC_MASK_TYPE_II) == FDC_READ_SEC)
-		{
+		if ((data & ~FDC_MASK_TYPE_II) == FDC_READ_SEC) {
 			if (VERBOSE)
 				logerror("wd179x_command_w $%02X READ_SEC\n", data);
 
@@ -1002,8 +876,7 @@ WRITE8_HANDLER ( wd179x_command_w )
 			return;
 		}
 
-		if ((data & ~FDC_MASK_TYPE_II) == FDC_WRITE_SEC)
-		{
+		if ((data & ~FDC_MASK_TYPE_II) == FDC_WRITE_SEC) {
 			if (VERBOSE)
 				logerror("wd179x_command_w $%02X WRITE_SEC\n", data);
 
@@ -1018,8 +891,7 @@ WRITE8_HANDLER ( wd179x_command_w )
 			return;
 		}
 
-		if ((data & ~FDC_MASK_TYPE_III) == FDC_READ_TRK)
-		{
+		if ((data & ~FDC_MASK_TYPE_III) == FDC_READ_TRK) {
 			if (VERBOSE)
 				logerror("wd179x_command_w $%02X READ_TRK\n", data);
 
@@ -1034,8 +906,7 @@ WRITE8_HANDLER ( wd179x_command_w )
 			return;
 		}
 
-		if ((data & ~FDC_MASK_TYPE_III) == FDC_WRITE_TRK)
-		{
+		if ((data & ~FDC_MASK_TYPE_III) == FDC_WRITE_TRK) {
 			if (VERBOSE)
 				logerror("wd179x_command_w $%02X WRITE_TRK\n", data);
 
@@ -1043,52 +914,42 @@ WRITE8_HANDLER ( wd179x_command_w )
 			w->status &= ~STA_2_LOST_DAT;
 			wd179x_clear_data_request();
 
-			if (!floppy_drive_get_flag_state(wd179x_current_image(), FLOPPY_DRIVE_READY))
-            {
+			if (!floppy_drive_get_flag_state(wd179x_current_image(), FLOPPY_DRIVE_READY)) {
 				wd179x_complete_command(w, DELAY_NOTREADY);
-            }
-            else
-            {
-    
-                /* drive write protected? */
-                if (floppy_drive_get_flag_state(wd179x_current_image(),FLOPPY_DRIVE_DISK_WRITE_PROTECTED))
-                {
-                    /* yes */
-                    w->status |= STA_2_WRITE_PRO;
-                    /* quit command */
-                    wd179x_complete_command(w, DELAY_ERROR);
-                }
-                else
-                {
-                    w->command = data & ~FDC_MASK_TYPE_III;
-                    w->data_offset = 0;
-                    w->data_count = (w->density) ? TRKSIZE_DD : TRKSIZE_SD;
-                    wd179x_set_data_request();
+			} else {
 
-                    w->status |= STA_2_BUSY;
-                    w->busy_count = 0;
-                }
-            }
-            return;
+				/* drive write protected? */
+				if (floppy_drive_get_flag_state(wd179x_current_image(), FLOPPY_DRIVE_DISK_WRITE_PROTECTED)) {
+					/* yes */
+					w->status |= STA_2_WRITE_PRO;
+					/* quit command */
+					wd179x_complete_command(w, DELAY_ERROR);
+				} else {
+					w->command = data & ~FDC_MASK_TYPE_III;
+					w->data_offset = 0;
+					w->data_count = (w->density) ? TRKSIZE_DD : TRKSIZE_SD;
+					wd179x_set_data_request();
+
+					w->status |= STA_2_BUSY;
+					w->busy_count = 0;
+				}
+			}
+			return;
 		}
 
-		if ((data & ~FDC_MASK_TYPE_III) == FDC_READ_DAM)
-		{
+		if ((data & ~FDC_MASK_TYPE_III) == FDC_READ_DAM) {
 			if (VERBOSE)
 				logerror("wd179x_command_w $%02X READ_DAM\n", data);
 
 			w->command_type = TYPE_III;
 			w->status &= ~STA_2_LOST_DAT;
-  			wd179x_clear_data_request();
+			wd179x_clear_data_request();
 
-			if (!floppy_drive_get_flag_state(wd179x_current_image(), FLOPPY_DRIVE_READY))
-            {
+			if (!floppy_drive_get_flag_state(wd179x_current_image(), FLOPPY_DRIVE_READY)) {
 				wd179x_complete_command(w, DELAY_NOTREADY);
-            }
-            else
-            {
-                wd179x_read_id(w);
-            }
+			} else {
+				wd179x_read_id(w);
+			}
 			return;
 		}
 
@@ -1099,35 +960,30 @@ WRITE8_HANDLER ( wd179x_command_w )
 	}
 
 	w->status |= STA_1_BUSY;
-	
-	/* clear CRC error */
-	w->status &=~STA_1_CRC_ERR;
 
-	if ((data & ~FDC_MASK_TYPE_I) == FDC_RESTORE)
-	{
+	/* clear CRC error */
+	w->status &= ~STA_1_CRC_ERR;
+
+	if ((data & ~FDC_MASK_TYPE_I) == FDC_RESTORE) {
 		if (VERBOSE)
 			logerror("wd179x_command_w $%02X RESTORE\n", data);
 
 		wd179x_restore(w);
 	}
 
-	if ((data & ~FDC_MASK_TYPE_I) == FDC_SEEK)
-	{
+	if ((data & ~FDC_MASK_TYPE_I) == FDC_SEEK) {
 		UINT8 newtrack;
 
 		logerror("old track: $%02x new track: $%02x\n", w->track_reg, w->data);
 		w->command_type = TYPE_I;
 
 		/* setup step direction */
-		if (w->track_reg < w->data)
-		{
+		if (w->track_reg < w->data) {
 			if (VERBOSE)
 				logerror("direction: +1\n");
 
 			w->direction = 1;
-		}
-		else if (w->track_reg > w->data)
-        {
+		} else if (w->track_reg > w->data) {
 			if (VERBOSE)
 				logerror("direction: -1\n");
 
@@ -1142,8 +998,7 @@ WRITE8_HANDLER ( wd179x_command_w )
 		w->busy_count = 0;
 
 		/* keep stepping until reached track programmed */
-		while (w->track_reg != newtrack)
-		{
+		while (w->track_reg != newtrack) {
 			/* update time to simulate seek time busy signal */
 			w->busy_count++;
 
@@ -1155,17 +1010,16 @@ WRITE8_HANDLER ( wd179x_command_w )
 
 		/* simulate seek time busy signal */
 		w->busy_count = 0;
-		wd179x_set_busy(w,0.1);
+		wd179x_set_busy(w, 0.1);
 
 	}
 
-	if ((data & ~(FDC_STEP_UPDATE | FDC_MASK_TYPE_I)) == FDC_STEP)
-	{
+	if ((data & ~(FDC_STEP_UPDATE | FDC_MASK_TYPE_I)) == FDC_STEP) {
 		if (VERBOSE)
 			logerror("wd179x_command_w $%02X STEP dir %+d\n", data, w->direction);
 
 		w->command_type = TYPE_I;
-        /* if it is a real floppy, issue a step command */
+		/* if it is a real floppy, issue a step command */
 		/* simulate seek time busy signal */
 		w->busy_count = 0;
 
@@ -1174,18 +1028,16 @@ WRITE8_HANDLER ( wd179x_command_w )
 		if (data & FDC_STEP_UPDATE)
 			w->track_reg += w->direction;
 
-		wd179x_set_busy(w,0.1);
-
+		wd179x_set_busy(w, 0.1);
 
 	}
 
-	if ((data & ~(FDC_STEP_UPDATE | FDC_MASK_TYPE_I)) == FDC_STEP_IN)
-	{
+	if ((data & ~(FDC_STEP_UPDATE | FDC_MASK_TYPE_I)) == FDC_STEP_IN) {
 		if (VERBOSE)
 			logerror("wd179x_command_w $%02X STEP_IN\n", data);
 
 		w->command_type = TYPE_I;
-        w->direction = +1;
+		w->direction = +1;
 		/* simulate seek time busy signal */
 		w->busy_count = 0;
 
@@ -1193,17 +1045,16 @@ WRITE8_HANDLER ( wd179x_command_w )
 
 		if (data & FDC_STEP_UPDATE)
 			w->track_reg += w->direction;
-		wd179x_set_busy(w,0.1);
+		wd179x_set_busy(w, 0.1);
 
 	}
 
-	if ((data & ~(FDC_STEP_UPDATE | FDC_MASK_TYPE_I)) == FDC_STEP_OUT)
-	{
+	if ((data & ~(FDC_STEP_UPDATE | FDC_MASK_TYPE_I)) == FDC_STEP_OUT) {
 		if (VERBOSE)
 			logerror("wd179x_command_w $%02X STEP_OUT\n", data);
 
 		w->command_type = TYPE_I;
-        w->direction = -1;
+		w->direction = -1;
 		/* simulate seek time busy signal */
 		w->busy_count = 0;
 
@@ -1213,7 +1064,7 @@ WRITE8_HANDLER ( wd179x_command_w )
 		if (data & FDC_STEP_UPDATE)
 			w->track_reg += w->direction;
 
-		wd179x_set_busy(w,0.1);
+		wd179x_set_busy(w, 0.1);
 	}
 
 /*
@@ -1222,65 +1073,56 @@ WRITE8_HANDLER ( wd179x_command_w )
  */
 
 	/* 0 is enable spin up sequence, 1 is disable spin up sequence */
-	if ((data & FDC_STEP_HDLOAD)==0)
+	if ((data & FDC_STEP_HDLOAD) == 0)
 		w->status |= STA_1_HD_LOADED;
 
-	if (data & FDC_STEP_VERIFY)
-	{
+	if (data & FDC_STEP_VERIFY) {
 		/* verify seek */
 		wd179x_verify_seek(w);
 	}
 }
 
-
-
 /**
  * Write the FDC track register
  */
-WRITE8_HANDLER ( wd179x_track_w )
+WRITE8_HANDLER(wd179x_track_w)
 {
-	WD179X *w = &wd;
+	WD179X* w = &wd;
 	w->track_reg = data;
 
 	if (VERBOSE)
 		logerror("wd179x_track_w $%02X\n", data);
 }
 
-
-
 /**
  * Write the FDC sector register
  */
-WRITE8_HANDLER ( wd179x_sector_w )
+WRITE8_HANDLER(wd179x_sector_w)
 {
-	WD179X *w = &wd;
+	WD179X* w = &wd;
 	w->sector = data;
 	if (VERBOSE)
 		logerror("wd179x_sector_w $%02X\n", data);
 }
 
-
-
 /**
  * Write the FDC data register
  */
-WRITE8_HANDLER ( wd179x_data_w )
+WRITE8_HANDLER(wd179x_data_w)
 {
-	WD179X *w = &wd;
+	WD179X* w = &wd;
 
-	if (w->data_count > 0)
-	{
+	if (w->data_count > 0) {
 		/* clear data request */
 		wd179x_clear_data_request();
 
 		/* put byte into buffer */
 		if (VERBOSE_DATA)
 			logerror("WD179X buffered data: $%02X at offset %d.\n", data, w->data_offset);
-	
+
 		w->buffer[w->data_offset++] = data;
-		
-		if (--w->data_count < 1)
-		{
+
+		if (--w->data_count < 1) {
 			w->data_offset = 0;
 
 			if (w->command == FDC_WRITE_TRK)
@@ -1289,60 +1131,52 @@ WRITE8_HANDLER ( wd179x_data_w )
 				wd179x_write_sector(w);
 
 			wd179x_complete_command(w, DELAY_DATADONE);
-		}
-		else
-		{
+		} else {
 			/* yes... setup a timed data request */
 			wd179x_timed_data_request();
 		}
 
-	}
-	else
-	{
+	} else {
 		if (VERBOSE)
 			logerror("wd179x_data_w $%02X\n", data);
 	}
 	w->data = data;
 }
 
-
-
- READ8_HANDLER( wd179x_r )
+READ8_HANDLER(wd179x_r)
 {
 	UINT8 result = 0;
 
-	switch(offset % 4) {
-	case 0: 
+	switch (offset % 4) {
+	case 0 :
 		result = wd179x_status_r(0);
 		break;
-	case 1: 
+	case 1 :
 		result = wd179x_track_r(0);
 		break;
-	case 2: 
+	case 2 :
 		result = wd179x_sector_r(0);
 		break;
-	case 3: 
+	case 3 :
 		result = wd179x_data_r(0);
 		break;
 	}
 	return result;
 }
 
-
-
-WRITE8_HANDLER( wd179x_w )
+WRITE8_HANDLER(wd179x_w)
 {
-	switch(offset % 4) {
-	case 0:
+	switch (offset % 4) {
+	case 0 :
 		wd179x_command_w(0, data);
 		break;
-	case 1:
+	case 1 :
 		wd179x_track_w(0, data);
 		break;
-	case 2:
+	case 2 :
 		wd179x_sector_w(0, data);
 		break;
-	case 3:
+	case 3 :
 		wd179x_data_w(0, data);
 		break;
 	}

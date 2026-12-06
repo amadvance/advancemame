@@ -43,7 +43,7 @@ void card_lock(void)
 	card_crtc_set(0x11, card_crtc_get(0x11) | 0x80);
 }
 
-void card_crtc_all_set(card_crtc STACK_PTR *cp)
+void card_crtc_all_set(card_crtc STACK_PTR* cp)
 {
 	int d0;
 	int d1;
@@ -51,7 +51,7 @@ void card_crtc_all_set(card_crtc STACK_PTR *cp)
 	int HSyncDelay;
 
 	HSyncDelay = 0 & 0x03;
-	HDispSkew  = 0 & 0x03;
+	HDispSkew = 0 & 0x03;
 
 	/* Unlock */
 	card_unlock();
@@ -80,9 +80,9 @@ void card_crtc_all_set(card_crtc STACK_PTR *cp)
 	d1 = card_bitmov(d1, 2, d0, 2);
 	d1 = card_bitmov(d1, 3, d0, 3);
 	d1 = card_bitmov(d1, 4, d0, 4);
-	d1 = card_bitmov(d1, 5, HDispSkew, 0);       /* horizontal disp skew */
-	d1 = card_bitmov(d1, 6, HDispSkew, 1);       /* horizontal disp skew */
-	d1 = card_bitmov(d1, 7, 1, 0);                       /* compatible read */
+	d1 = card_bitmov(d1, 5, HDispSkew, 0); /* horizontal disp skew */
+	d1 = card_bitmov(d1, 6, HDispSkew, 1); /* horizontal disp skew */
+	d1 = card_bitmov(d1, 7, 1, 0);         /* compatible read */
 	card_crtc_set(0x03, d1);
 	card_crtc_set(0x05, card_bitmov(card_crtc_get(0x05), 7, d0, 5));
 
@@ -132,8 +132,8 @@ void card_crtc_all_set(card_crtc STACK_PTR *cp)
 	d0 = cp->VSStart;
 	card_crtc_set(0x10, d0 & 0xFF);
 	d1 = card_crtc_get(0x07);
-	d1 = card_bitmov(d1, 2, d0,  8);  /* bit 8 */
-	d1 = card_bitmov(d1, 7, d0,  9);  /* bit 9 */
+	d1 = card_bitmov(d1, 2, d0, 8); /* bit 8 */
+	d1 = card_bitmov(d1, 7, d0, 9); /* bit 9 */
 	card_crtc_set(0x07, d1);
 
 	/* VSyncEnd */
@@ -144,7 +144,7 @@ void card_crtc_all_set(card_crtc STACK_PTR *cp)
 	card_crtc_set(0x11, d1);
 }
 
-void card_generic_all_set(card_crtc STACK_PTR *cp)
+void card_generic_all_set(card_crtc STACK_PTR* cp)
 {
 	card_crtc_all_set(cp);
 
@@ -156,8 +156,8 @@ void card_polarity_set(int HPolar, int VPolar)
 {
 	BYTE d0;
 
-	if(HPolar != 0) HPolar = 1;
-	if(VPolar != 0) VPolar = 1;
+	if (HPolar != 0) HPolar = 1;
+	if (VPolar != 0) VPolar = 1;
 
 	d0 = card_in(0x3CC);
 	d0 = d0 & 0x3F;
@@ -209,7 +209,7 @@ void card_attr_set(BYTE __idx, BYTE data)
 
 int card_crtc_address_get(void)
 {
-	if((card_in(0x3CC) & 0x01) == 0)
+	if ((card_in(0x3CC) & 0x01) == 0)
 		return 0x3B4;
 	else
 		return 0x3D4;
@@ -217,7 +217,7 @@ int card_crtc_address_get(void)
 
 void card_crtc_set(BYTE __idx, BYTE data)
 {
-	card_out(card_crtc_address_get(),    __idx);
+	card_out(card_crtc_address_get(), __idx);
 	card_out(card_crtc_address_get() + 1, data);
 }
 
@@ -231,7 +231,7 @@ BYTE card_crtc_get(BYTE __idx)
 
 void card_graph_set(BYTE __idx, BYTE data)
 {
-	card_out(0x3CE,  __idx);
+	card_out(0x3CE, __idx);
 	card_out(0x3CE + 1, data);
 }
 
@@ -246,14 +246,14 @@ BYTE card_graph_get(BYTE __idx)
 int card_divider_get(void)
 {
 	int d0;
-	d0 = (card_seq_get(0x01) & 0x08) >>3;
+	d0 = (card_seq_get(0x01) & 0x08) >> 3;
 	d0 = d0 + 1;
 	return d0;
 }
 
 void card_divider_set(BYTE d0)
 {
-	assert( d0 == 1 || d0 == 2 );
+	assert(d0 == 1 || d0 == 2);
 	d0 -= 1;
 	card_seq_set(0x01, (card_seq_get(0x01) & ~0x08) | (d0 << 3));
 }
@@ -311,7 +311,7 @@ void card_char_size_x_set(unsigned x)
 void card_char_size_y_set(unsigned y)
 {
 	BYTE d0;
-	assert(y>=1 && y<=32);
+	assert(y >= 1 && y <= 32);
 	d0 = card_crtc_get(0x9) & ~0x1F;
 	d0 |= y - 1;
 	card_crtc_set(0x9, d0);
@@ -363,8 +363,8 @@ long card_clock_compute(long dotclock, int mul_min, int mul_max, int div_min, in
 	long best_clock, best_vco;
 	int pll_mul, pll_div, pll_p;
 
-	CARD_LOG(("card: clock requested %.2f MHz\n", (double)dotclock / 1E6 ));
-	CARD_LOG(("card: clock range is %.2f - %.2f MHz\n", (double)vco_min / 1000 / (1 << p_max), (double)vco_max / 1000 / (1 << p_min) ));
+	CARD_LOG(("card: clock requested %.2f MHz\n", (double)dotclock / 1E6));
+	CARD_LOG(("card: clock range is %.2f - %.2f MHz\n", (double)vco_min / 1000 / (1 << p_max), (double)vco_max / 1000 / (1 << p_min)));
 
 	best_clock = -1;
 	best_mul = 0;
@@ -372,34 +372,34 @@ long card_clock_compute(long dotclock, int mul_min, int mul_max, int div_min, in
 	best_p = 0;
 	best_vco = 0;
 
-	for(pll_div=div_min;pll_div<=div_max;++pll_div)
-	for(pll_p=p_min;pll_p<=p_max;++pll_p)
-	for(pll_mul=mul_min;pll_mul<=mul_max;++pll_mul) {
-		long vco = ref * 1000L * pll_mul / pll_div;
-		long new_clock = vco / (1 << pll_p);
+	for (pll_div = div_min; pll_div <= div_max; ++pll_div)
+		for (pll_p = p_min; pll_p <= p_max; ++pll_p)
+			for (pll_mul = mul_min; pll_mul <= mul_max; ++pll_mul) {
+				long vco = ref * 1000L * pll_mul / pll_div;
+				long new_clock = vco / (1 << pll_p);
 
-		if (vco < vco_min*1000L && pll_p!=p_max)
-			continue;
-		if (vco > vco_max*1000L)
-			continue;
-		if (validate && validate(pll_mul, pll_div, pll_p)!=0)
-			continue;
+				if (vco < vco_min * 1000L && pll_p != p_max)
+					continue;
+				if (vco > vco_max * 1000L)
+					continue;
+				if (validate && validate(pll_mul, pll_div, pll_p) != 0)
+					continue;
 
-		if (best_clock < 0 || labs(new_clock - dotclock) < labs(best_clock - dotclock)) {
-			best_mul = pll_mul;
-			best_div = pll_div;
-			best_p = pll_p;
-			best_clock = new_clock;
-			best_vco = vco;
-		}
-	}
+				if (best_clock < 0 || labs(new_clock - dotclock) < labs(best_clock - dotclock)) {
+					best_mul = pll_mul;
+					best_div = pll_div;
+					best_p = pll_p;
+					best_clock = new_clock;
+					best_vco = vco;
+				}
+			}
 
 	if (best_clock < 0) {
 		CARD_LOG(("card: clock out of range\n"));
 		return -1;
 	}
 
-	if (best_vco < vco_min*1000)
+	if (best_vco < vco_min * 1000)
 		CARD_LOG(("card: VCO clock %.2f is OUT of range %.2f - %.2f MHz\n", (double)best_vco / 1000000, (double)vco_min / 1000, (double)vco_max / 1000));
 	else
 		CARD_LOG(("card: VCO clock %.2f is in range %.2f - %.2f MHz\n", (double)best_vco / 1000000, (double)vco_min / 1000, (double)vco_max / 1000));
@@ -409,7 +409,7 @@ long card_clock_compute(long dotclock, int mul_min, int mul_max, int div_min, in
 	*s_p = best_p;
 
 	CARD_LOG(("card: ref:%.2f MHz, mul:%d, div:%d, shift:%d\n", (double)ref / 1000, best_mul, best_div, best_p));
-	CARD_LOG(("card: clock selected: %.2f MHz\n", (double)best_clock / 1E6 ));
+	CARD_LOG(("card: clock selected: %.2f MHz\n", (double)best_clock / 1E6));
 
 	return best_clock;
 }

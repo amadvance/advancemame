@@ -54,7 +54,7 @@
 #include <windows.h>
 
 struct os_context {
-	int is_quit; /**< Is termination requested. */
+	int is_quit;            /**< Is termination requested. */
 	char title_buffer[256]; /**< Title of the window. */
 	HHOOK g_hKeyboardHook;
 	STICKYKEYS g_StartupStickyKeys;
@@ -464,7 +464,7 @@ int os_inner_init(const char* title)
 	/* print the compiler version */
 #if defined(__GNUC__) && defined(__GNUC_MINOR__) && defined(__GNUC_PATCHLEVEL__)
 #define COMPILER_RESOLVE(a) #a
-#define COMPILER(a, b, c) COMPILER_RESOLVE(a) "." COMPILER_RESOLVE(b) "." COMPILER_RESOLVE(c)
+#define COMPILER(a, b, c)   COMPILER_RESOLVE(a) "." COMPILER_RESOLVE(b) "." COMPILER_RESOLVE(c)
 	log_std(("os: compiler GNU %s\n", COMPILER(__GNUC__, __GNUC_MINOR__, __GNUC_PATCHLEVEL__)));
 #else
 	log_std(("os: compiler unknown\n"));
@@ -519,12 +519,12 @@ int os_inner_init(const char* title)
 	sncpy(OS.title_buffer, sizeof(OS.title_buffer), title);
 
 	/* set some signal handlers */
-	signal(SIGABRT, (void (*)(int))os_signal);
-	signal(SIGFPE, (void (*)(int))os_signal);
-	signal(SIGILL, (void (*)(int))os_signal);
-	signal(SIGINT, (void (*)(int))os_signal);
-	signal(SIGSEGV, (void (*)(int))os_signal);
-	signal(SIGTERM, (void (*)(int))os_signal);
+	signal(SIGABRT, (void (*)(int)) os_signal);
+	signal(SIGFPE, (void (*)(int)) os_signal);
+	signal(SIGILL, (void (*)(int)) os_signal);
+	signal(SIGINT, (void (*)(int)) os_signal);
+	signal(SIGSEGV, (void (*)(int)) os_signal);
+	signal(SIGTERM, (void (*)(int)) os_signal);
 
 	return 0;
 }
@@ -554,7 +554,7 @@ void os_poll(void)
 			inputb_sdl_event_press(event.key.key);
 #endif
 #else
-		case SDL_KEYDOWN:
+		case SDL_KEYDOWN :
 #ifdef USE_KEYBOARD_SDL
 			keyb_sdl_event_press(event.key.keysym.scancode);
 #endif
@@ -572,7 +572,7 @@ void os_poll(void)
 			inputb_sdl_event_release(event.key.key);
 #endif
 #else
-		case SDL_KEYUP:
+		case SDL_KEYUP :
 #ifdef USE_KEYBOARD_SDL
 			keyb_sdl_event_release(event.key.keysym.scancode);
 #endif
@@ -584,7 +584,7 @@ void os_poll(void)
 #if SDL_MAJOR_VERSION == 3
 		case SDL_EVENT_MOUSE_MOTION :
 #else
-		case SDL_MOUSEMOTION:
+		case SDL_MOUSEMOTION :
 #endif
 #ifdef USE_MOUSE_SDL
 			mouseb_sdl_event_move(event.motion.xrel, event.motion.yrel);
@@ -593,7 +593,7 @@ void os_poll(void)
 #if SDL_MAJOR_VERSION == 3
 		case SDL_EVENT_MOUSE_BUTTON_DOWN :
 #else
-		case SDL_MOUSEBUTTONDOWN:
+		case SDL_MOUSEBUTTONDOWN :
 #endif
 #ifdef USE_MOUSE_SDL
 			if (event.button.button > 0)
@@ -603,7 +603,7 @@ void os_poll(void)
 #if SDL_MAJOR_VERSION == 3
 		case SDL_EVENT_MOUSE_BUTTON_UP :
 #else
-		case SDL_MOUSEBUTTONUP:
+		case SDL_MOUSEBUTTONUP :
 #endif
 #ifdef USE_MOUSE_SDL
 			if (event.button.button > 0)
@@ -613,7 +613,7 @@ void os_poll(void)
 #if SDL_MAJOR_VERSION == 3
 		case SDL_EVENT_QUIT :
 #else
-		case SDL_QUIT:
+		case SDL_QUIT :
 #endif
 			OS.is_quit = 1;
 			break;
@@ -692,7 +692,7 @@ void os_default_signal(int signum, void* info, void* context)
 /***************************************************************************/
 /* Extension */
 
-typedef BOOLEAN (WINAPI * HidD_GetAttributes_type)(HANDLE HidDeviceObject, PHIDD_ATTRIBUTES Attributes);
+typedef BOOLEAN (WINAPI* HidD_GetAttributes_type)(HANDLE HidDeviceObject, PHIDD_ATTRIBUTES Attributes);
 
 int GetRawInputDeviceHIDInfo(const char* name, unsigned* vid, unsigned* pid, unsigned* rev)
 {

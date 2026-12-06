@@ -37,11 +37,11 @@
 #include "pci.h"
 
 #define SiS6326 1
-#define SiS620 2
-#define SiS530 3
-#define SiS300 4
-#define SiS630 5
-#define SiS540 6
+#define SiS620  2
+#define SiS530  3
+#define SiS300  4
+#define SiS630  5
+#define SiS540  6
 
 static DWORD sis_device;
 
@@ -70,7 +70,7 @@ static void sis_clock_register_internal_set(void)
 	card_out(0x3C2, d0);
 }
 
-static BYTE post_scalar_table[]={ 0, 0x00, 0x01, 0x02, 0x03, 0, 0x02, 0, 0x03};
+static BYTE post_scalar_table[] = { 0, 0x00, 0x01, 0x02, 0x03, 0, 0x02, 0, 0x03 };
 
 static int sis_6326_clock_set(BYTE Numerator, BYTE Divider, BYTE DeNumerator, BYTE PostScalar, BYTE SeqDivider)
 {
@@ -164,50 +164,50 @@ static int sis_300_clock_set(BYTE Numerator, BYTE Divider, BYTE DeNumerator, BYT
 	return 0;
 }
 
-static void sis_6326_ext_register_set(card_crtc STACK_PTR *cp)
+static void sis_6326_ext_register_set(card_crtc STACK_PTR* cp)
 {
 	int d0;
 
 	d0 = card_seq_get(0x0A);
 	d0 = card_bitmov(d0, 0, cp->VTotal - 2, 10);
-	d0 = card_bitmov(d0, 1, cp->VDisp - 1 , 10);
-	d0 = card_bitmov(d0, 2, cp->VBStart , 10);
-	d0 = card_bitmov(d0, 3, cp->VSStart , 10);
+	d0 = card_bitmov(d0, 1, cp->VDisp - 1, 10);
+	d0 = card_bitmov(d0, 2, cp->VBStart, 10);
+	d0 = card_bitmov(d0, 3, cp->VSStart, 10);
 	card_seq_set(0x0A, d0);
 
 	d0 = card_bitmov(d0, 0, (cp->HTotal >> 3) - 5, 8);
 	d0 = card_bitmov(d0, 1, (cp->HDisp >> 3) - 1, 8);
-	d0 = card_bitmov(d0, 2, (cp->HBStart >> 3) , 8);
-	d0 = card_bitmov(d0, 3, (cp->HSStart >> 3) , 8);
-	d0 = card_bitmov(d0, 4, (cp->HBEnd >> 3) , 6);
+	d0 = card_bitmov(d0, 2, (cp->HBStart >> 3), 8);
+	d0 = card_bitmov(d0, 3, (cp->HSStart >> 3), 8);
+	d0 = card_bitmov(d0, 4, (cp->HBEnd >> 3), 6);
 	d0 = card_bitmov(d0, 5, cp->HSStart, 0);
 	d0 = card_bitmov(d0, 6, cp->HSStart, 1);
 	d0 = card_bitmov(d0, 7, cp->HSStart, 2);
 	card_seq_set(0x12, d0);
 }
 
-static void sis_300_ext_register_set(card_crtc STACK_PTR *cp)
+static void sis_300_ext_register_set(card_crtc STACK_PTR* cp)
 {
 	int d0;
 
 	d0 = (
-		(((cp->VSEnd) & 0x10 ) << 1) |/* D5 */
-		(((cp->VBEnd) & 0x100) >> 4) |/* D4 */
-		(((cp->VSStart) & 0x400) >> 7) |/* D3 */
-		(((cp->VBStart) & 0x400) >> 8) |/* D2 */
-		(((cp->VDisp-1) & 0x400) >> 9) |/* D1 */
-		(((cp->VTotal-2) & 0x400) >> 10));/* D0 */
+		(((cp->VSEnd) & 0x10) << 1) |        /* D5 */
+		(((cp->VBEnd) & 0x100) >> 4) |       /* D4 */
+		(((cp->VSStart) & 0x400) >> 7) |     /* D3 */
+		(((cp->VBStart) & 0x400) >> 8) |     /* D2 */
+		(((cp->VDisp - 1) & 0x400) >> 9) |   /* D1 */
+		(((cp->VTotal - 2) & 0x400) >> 10)); /* D0 */
 	card_seq_set(0x0A, d0);
 
 	d0 = (
-		(( (cp->HSStart >> 3) & 0x300) >> 2) | /* D76 */
-		(( (cp->HBStart >> 3) & 0x300) >> 4) | /* D54 */
-		((((cp->HDisp >> 3) - 1) & 0x300) >> 6) | /* D32 */
+		(((cp->HSStart >> 3) & 0x300) >> 2) |      /* D76 */
+		(((cp->HBStart >> 3) & 0x300) >> 4) |      /* D54 */
+		((((cp->HDisp >> 3) - 1) & 0x300) >> 6) |  /* D32 */
 		((((cp->HTotal >> 3) - 5) & 0x300) >> 8)); /* D10 */
 	card_seq_set(0x0B, d0);
 
 	d0 = card_seq_get(0x0C) & 0xF8;
-	d0 |= (((cp->HSEnd >> 3) & 0x20) >> 3) | /* D2 */
+	d0 |= (((cp->HSEnd >> 3) & 0x20) >> 3) |  /* D2 */
 		(((cp->HBEnd >> 3) & 0xC0) >> 6); /* D10 */
 	card_seq_set(0x0C, d0);
 }
@@ -252,14 +252,14 @@ static void sis_6326_interlace_set(int flag)
 		if ((d1 & (1 << 5)) != 0) {
 			d1 = d1 & ~(1 << 5); /* interlace Disable */
 			card_seq_set(0x06, d1);
-			sis_6326_bytes_per_line_set( sis_6326_bytes_per_line_get() / 2);
+			sis_6326_bytes_per_line_set(sis_6326_bytes_per_line_get() / 2);
 		}
 	} else {
 		d1 = card_seq_get(0x06);
 		if ((d1 & (1 << 5)) == 0) {
 			d1 = d1 | (1 << 5); /* interlace Enable */
 			card_seq_set(0x06, d1);
-			sis_6326_bytes_per_line_set( sis_6326_bytes_per_line_get() * 2);
+			sis_6326_bytes_per_line_set(sis_6326_bytes_per_line_get() * 2);
 		}
 	}
 }
@@ -295,22 +295,22 @@ static void sis_300_interlace_set(int flag)
 		if ((d1 & (1 << 5)) != 0) {
 			d1 = d1 & ~(1 << 5); /* interlace Disable */
 			card_seq_set(0x06, d1);
-			sis_300_bytes_per_line_set( sis_300_bytes_per_line_get() / 2);
+			sis_300_bytes_per_line_set(sis_300_bytes_per_line_get() / 2);
 		}
 	} else {
 		d1 = card_seq_get(0x06);
 		if ((d1 & (1 << 5)) == 0) {
 			d1 = d1 | (1 << 5); /* interlace Enable */
 			card_seq_set(0x06, d1);
-			sis_300_bytes_per_line_set( sis_300_bytes_per_line_get() * 2);
+			sis_300_bytes_per_line_set(sis_300_bytes_per_line_get() * 2);
 		}
 	}
 }
 
-#define MAX_VCO 135000000
+#define MAX_VCO   135000000
 #define BASE_FREQ 14318000
 
-static long sis_clock_get(long vclk, int STACK_PTR *Num, int STACK_PTR *Div, int STACK_PTR *DeN, int STACK_PTR *PS, int STACK_PTR *SeqDiv)
+static long sis_clock_get(long vclk, int STACK_PTR* Num, int STACK_PTR* Div, int STACK_PTR* DeN, int STACK_PTR* PS, int STACK_PTR* SeqDiv)
 {
 	double desfreq;
 	double temp;
@@ -361,10 +361,10 @@ static long sis_clock_get(long vclk, int STACK_PTR *Num, int STACK_PTR *Div, int
 	idx = 0;
 	while (idx < 2) {
 		desfreq = vclk;
-		for(d0 = 2; d0 <= 128*2; d0 += 1) {
+		for (d0 = 2; d0 <= 128 * 2; d0 += 1) {
 			if ((128 <= d0) && (d0 % 2 == 1))
 				continue;
-			for(d1 = 3; d1 <= 32; d1 += 1) {
+			for (d1 = 3; d1 <= 32; d1 += 1) {
 				temp = BASE_FREQ * (double)d0 / d1;
 				if (temp > MAX_VCO)
 					continue;
@@ -399,10 +399,10 @@ static long sis_clock_get(long vclk, int STACK_PTR *Num, int STACK_PTR *Div, int
 		*PS = PD / 2;
 	}
 
-	vclk = (long)((double)BASE_FREQ * (*Num * *Div)/(*DeN * *PS * *SeqDiv));
+	vclk = (long)((double)BASE_FREQ * (*Num * *Div) / (*DeN * *PS * *SeqDiv));
 
 	CARD_LOG(("sis: Num %3d, DeN %3d, Div %1d, PS %1d, SeqDiv %1d\n", *Num, *DeN, *Div, *PS, *SeqDiv));
-	CARD_LOG(("sis: 14.318 * (Num/DeN) : %g\n", (double)(BASE_FREQ/1000000)*(*Num)/(*DeN)));
+	CARD_LOG(("sis: 14.318 * (Num/DeN) : %g\n", (double)(BASE_FREQ / 1000000) * (*Num) / (*DeN)));
 	CARD_LOG(("sis: vclk : %f\n", (double)vclk / 1000000.0));
 
 	return vclk;
@@ -411,12 +411,12 @@ static long sis_clock_get(long vclk, int STACK_PTR *Num, int STACK_PTR *Div, int
 const char* sis_driver(void)
 {
 	switch (sis_device) {
-		case SiS6326 : return "Sis6326";
-		case SiS620 : return "Sis620";
-		case SiS530 : return "Sis530";
-		case SiS300 : return "Sis300";
-		case SiS630 : return "Sis630";
-		case SiS540 : return "Sis540";
+	case SiS6326 : return "Sis6326";
+	case SiS620 : return "Sis620";
+	case SiS530 : return "Sis530";
+	case SiS300 : return "Sis300";
+	case SiS630 : return "Sis630";
+	case SiS540 : return "Sis540";
 	}
 	return 0;
 }
@@ -425,37 +425,37 @@ int sis_detect(void)
 {
 	unsigned SiS6326BusDeviceFunc;
 
-	if (pci_detect()!=0) {
+	if (pci_detect() != 0) {
 		CARD_LOG(("matrox: PCI BIOS not Installed.\n"));
 		return 0;
 	}
 
 	while (1) {
-		if (pci_find_device(0x00001039, 0x00006306, 0, &SiS6326BusDeviceFunc)==0) {
+		if (pci_find_device(0x00001039, 0x00006306, 0, &SiS6326BusDeviceFunc) == 0) {
 			CARD_LOG(("sis: Sis530/SiS620 found\n"));
 			sis_device = SiS620;
 			break;
 		}
 
-		if (pci_find_device(0x00001039, 0x00006326, 0, &SiS6326BusDeviceFunc)==0) {
+		if (pci_find_device(0x00001039, 0x00006326, 0, &SiS6326BusDeviceFunc) == 0) {
 			CARD_LOG(("sis: SiS6326 found\n"));
 			sis_device = SiS6326;
 			break;
 		}
 
-		if (pci_find_device(0x00001039, 0x00000300, 0, &SiS6326BusDeviceFunc)==0) {
+		if (pci_find_device(0x00001039, 0x00000300, 0, &SiS6326BusDeviceFunc) == 0) {
 			CARD_LOG(("sis: SiS300 found\n"));
 			sis_device = SiS300;
 			break;
 		}
 
-		if (pci_find_device(0x00001039, 0x00006300, 0, &SiS6326BusDeviceFunc)==0) {
+		if (pci_find_device(0x00001039, 0x00006300, 0, &SiS6326BusDeviceFunc) == 0) {
 			CARD_LOG(("sis: SiS630 found\n"));
 			sis_device = SiS630;
 			break;
 		}
 
-		if (pci_find_device(0x00001039, 0x0005300, 0, &SiS6326BusDeviceFunc)==0) {
+		if (pci_find_device(0x00001039, 0x0005300, 0, &SiS6326BusDeviceFunc) == 0) {
 			CARD_LOG(("sis: SiS540 found\n"));
 			sis_device = SiS540;
 			break;
@@ -492,27 +492,27 @@ int sis_set(const card_crtc STACK_PTR* _cp, const card_mode STACK_PTR* cm, const
 	card_signal_disable();
 
 	switch (sis_device) {
-		case SiS6326:
-		case SiS620:
-		case SiS530:
-			sis_6326_clock_set(Num, Div, DeN, PS, SeqDiv);
-			card_generic_all_set(&cp);
-			sis_6326_ext_register_set(&cp);
-			sis_doublescan_set(cp.doublescan);
-			sis_6326_interlace_set(cp.interlace);
-			card_polarity_set(cp.hpolarity, cp.vpolarity);
-			break;
+	case SiS6326 :
+	case SiS620 :
+	case SiS530 :
+		sis_6326_clock_set(Num, Div, DeN, PS, SeqDiv);
+		card_generic_all_set(&cp);
+		sis_6326_ext_register_set(&cp);
+		sis_doublescan_set(cp.doublescan);
+		sis_6326_interlace_set(cp.interlace);
+		card_polarity_set(cp.hpolarity, cp.vpolarity);
+		break;
 
-		case SiS300:
-		case SiS630:
-		case SiS540:
-			sis_300_clock_set(Num, Div, DeN, PS, SeqDiv);
-			card_generic_all_set(&cp);
-			sis_300_ext_register_set(&cp);
-			sis_doublescan_set(cp.doublescan);
-			sis_300_interlace_set(cp.interlace);
-			card_polarity_set(cp.hpolarity, cp.vpolarity);
-			break;
+	case SiS300 :
+	case SiS630 :
+	case SiS540 :
+		sis_300_clock_set(Num, Div, DeN, PS, SeqDiv);
+		card_generic_all_set(&cp);
+		sis_300_ext_register_set(&cp);
+		sis_doublescan_set(cp.doublescan);
+		sis_300_interlace_set(cp.interlace);
+		card_polarity_set(cp.hpolarity, cp.vpolarity);
+		break;
 	}
 
 	card_signal_enable();
@@ -522,3 +522,4 @@ int sis_set(const card_crtc STACK_PTR* _cp, const card_mode STACK_PTR* cm, const
 void sis_reset(void)
 {
 }
+

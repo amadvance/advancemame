@@ -11,7 +11,7 @@
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details. 
+ * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
@@ -24,7 +24,7 @@
 #include "lib.h"
 
 /* SS != DS */
-#define STACK_PTR far
+#define STACK_PTR  far
 #define STACK_DECL static
 
 typedef uint8 BYTE;
@@ -36,3 +36,4 @@ typedef uint32 DWORD;
 void _pascal int_10_call(regs_32 far* regs);
 
 #endif
+

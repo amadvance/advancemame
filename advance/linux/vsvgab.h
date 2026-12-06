@@ -37,13 +37,15 @@
 
 #include "videodrv.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 typedef struct svgalib_video_mode_struct {
 	unsigned index; /**< Mode index. */
-	adv_crtc crtc; /**< CRTC values */
+	adv_crtc crtc;  /**< CRTC values */
 } svgalib_video_mode;
 
 /**
@@ -52,9 +54,11 @@ typedef struct svgalib_video_mode_struct {
  */
 extern adv_video_driver video_svgalib_driver;
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

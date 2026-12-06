@@ -57,12 +57,12 @@
 #include "debugger.h"
 #include "m37710cm.h"
 
-#define M37710_DEBUG	(0)	/* enables verbose logging for peripherals, etc. */
+#define M37710_DEBUG (0) /* enables verbose logging for peripherals, etc. */
 
 extern void m37710_set_irq_line(int line, int state);
 
 /* Our CPU structure */
-m37710i_cpu_struct m37710i_cpu = {0};
+m37710i_cpu_struct m37710i_cpu = { 0 };
 
 int m37710_ICount = 0, m37710_fullCount = 0;
 
@@ -75,29 +75,29 @@ uint m37710i_destination;
 int m37710_irq_levels[M37710_LINE_MAX] =
 {
 	/* maskable */
-	0x70,	/* ADC */
-	0x73,	/* UART 1 XMIT */
-	0x74,	/* UART 1 RECV */
-	0x71,	/* UART 0 XMIT */
-	0x72,	/* UART 0 RECV */
-	0x7c,	/* Timer B2 */
-	0x7b,	/* Timer B1 */
-	0x7a,	/* Timer B0 */
-	0x79,	/* Timer A4 */
-	0x78,	/* Timer A3 */
-	0x77,	/* Timer A2 */
-	0x76,	/* Timer A1 */
-	0x75,	/* Timer A0 */
-	0x7f,	/* IRQ 2 */
-	0x7e,	/* IRQ 1 */
-	0x7d,	/* IRQ 0 */
+	0x70, /* ADC */
+	0x73, /* UART 1 XMIT */
+	0x74, /* UART 1 RECV */
+	0x71, /* UART 0 XMIT */
+	0x72, /* UART 0 RECV */
+	0x7c, /* Timer B2 */
+	0x7b, /* Timer B1 */
+	0x7a, /* Timer B0 */
+	0x79, /* Timer A4 */
+	0x78, /* Timer A3 */
+	0x77, /* Timer A2 */
+	0x76, /* Timer A1 */
+	0x75, /* Timer A0 */
+	0x7f, /* IRQ 2 */
+	0x7e, /* IRQ 1 */
+	0x7d, /* IRQ 0 */
 
 	/* non-maskable */
-	0,	/* watchdog */
-	0,	/* debugger control */
-	0,	/* BRK */
-	0,	/* divide by zero */
-	0,	/* reset */
+	0, /* watchdog */
+	0, /* debugger control */
+	0, /* BRK */
+	0, /* divide by zero */
+	0, /* reset */
 };
 
 static int m37710_irq_vectors[M37710_LINE_MAX] =
@@ -107,7 +107,7 @@ static int m37710_irq_vectors[M37710_LINE_MAX] =
 	0xffd8, /* UART1 transmit    c68e */
 	0xffda, /* UART1 receive     c691 */
 	0xffdc, /* UART0 transmit    c694 */
-	0xffde,	/* UART0 receive     c697 */
+	0xffde, /* UART0 receive     c697 */
 	0xffe0, /* Timer B2      c69a */
 	0xffe2, /* Timer B1      c69d */
 	0xffe4, /* Timer B0      c6a0 */
@@ -122,10 +122,10 @@ static int m37710_irq_vectors[M37710_LINE_MAX] =
 
 	/* non-maskable */
 	0xfff6, /* watchdog timer */
-	0xfff8,	/* debugger control (not used in shipping ICs?) */
+	0xfff8, /* debugger control (not used in shipping ICs?) */
 	0xfffa, /* BRK */
 	0xfffc, /* divide by zero */
-	0xfffe,	/* RESET */
+	0xfffe, /* RESET */
 };
 
 /* Layout of the registers in the MAME debugger */
@@ -137,17 +137,17 @@ static unsigned char m37710i_register_layout[] =
 
 /* Layout of the MAME debugger windows x,y,w,h */
 static unsigned char m37710i_window_layout[] = {
-	 0, 0,80, 4,	/* register window (top rows) */
-	 0, 5,29,16,	/* disassembler window (left colums) */
-	30, 5,50, 7,	/* memory #1 window (right, upper middle) */
-	30,14,50, 8,	/* memory #2 window (right, lower middle) */
-	 0,23,80, 1,	/* command line window (bottom rows) */
+	0, 0, 80, 4,   /* register window (top rows) */
+	0, 5, 29, 16,  /* disassembler window (left colums) */
+	30, 5, 50, 7,  /* memory #1 window (right, upper middle) */
+	30, 14, 50, 8, /* memory #2 window (right, lower middle) */
+	0, 23, 80, 1,  /* command line window (bottom rows) */
 };
 
 /* M37710 internal peripherals */
 
 #if M37710_DEBUG
-static const char *m37710_rnames[128] =
+static const char* m37710_rnames[128] =
 {
 	"",
 	"",
@@ -165,7 +165,7 @@ static const char *m37710_rnames[128] =
 	"Port P5 dir reg",
 	"Port P6 reg",
 	"Port P7 reg",
-	"Port P6 dir reg",	/* 16 */
+	"Port P6 dir reg", /* 16 */
 	"Port P7 dir reg",
 	"Port P8 reg",
 	"",
@@ -181,7 +181,7 @@ static const char *m37710_rnames[128] =
 	"",
 	"A/D control reg",
 	"A/D sweep pin select",
-	"A/D 0",		/* 32 (0x20) */
+	"A/D 0", /* 32 (0x20) */
 	"",
 	"A/D 1",
 	"",
@@ -197,15 +197,15 @@ static const char *m37710_rnames[128] =
 	"",
 	"A/D 7",
 	"",
-	"UART0 transmit/recv mode", 	/* 48 (0x30) */
-	"UART0 baud rate",	     	/* 0x31 */
-	"UART0 transmit buf L",		/* 0x32 */
-	"UART0 transmit buf H",		/* 0x33 */
-	"UART0 transmit/recv ctrl 0",	/* 0x34 */
-	"UART0 transmit/recv ctrl 1",	/* 0x35 */
-	"UART0 recv buf L",		/* 0x36 */
-	"UART0 recv buf H",		/* 0x37 */
-	"UART1 transmit/recv mode",	/* 0x38 */
+	"UART0 transmit/recv mode",   /* 48 (0x30) */
+	"UART0 baud rate",            /* 0x31 */
+	"UART0 transmit buf L",       /* 0x32 */
+	"UART0 transmit buf H",       /* 0x33 */
+	"UART0 transmit/recv ctrl 0", /* 0x34 */
+	"UART0 transmit/recv ctrl 1", /* 0x35 */
+	"UART0 recv buf L",           /* 0x36 */
+	"UART0 recv buf H",           /* 0x37 */
+	"UART1 transmit/recv mode",   /* 0x38 */
 	"UART1 baud rate",
 	"UART1 transmit buf L",
 	"UART1 transmit buf H",
@@ -279,7 +279,7 @@ static const char *m37710_rnames[128] =
 	"INT2 IRQ ctrl",
 };
 
-static const char *m37710_tnames[8] =
+static const char* m37710_tnames[8] =
 {
 	"A0", "A1", "A2", "A3", "A4", "B0", "B1", "B2"
 };
@@ -368,35 +368,29 @@ static void m37710_timer_b2_cb(int cpunum)
 static void m37710_external_tick(int timer, int state)
 {
 	/* we only care if the state is "on" */
-	if (!state)
-	{
+	if (!state) {
 		return;
 	}
 
 	/* check if enabled */
-	if (m37710i_cpu.m37710_regs[0x40] & (1<<timer))
-	{
-		if ((m37710i_cpu.m37710_regs[0x56+timer] & 0x3) == 1)
-		{
+	if (m37710i_cpu.m37710_regs[0x40] & (1 << timer)) {
+		if ((m37710i_cpu.m37710_regs[0x56 + timer] & 0x3) == 1) {
 			/*
 			 * Timer B counts down; timer A follows its output pin or the
 			 * up/down register, required by the pedal and trackball encoders.
 			 */
 			int upcount = 0;
-			UINT16 count = m37710i_cpu.m37710_regs[0x46+timer*2] | (m37710i_cpu.m37710_regs[0x47+timer*2] << 8);
-			if (timer <= 4)
-			{
-				if (m37710i_cpu.m37710_regs[0x56+timer] & 0x10)
+			UINT16 count = m37710i_cpu.m37710_regs[0x46 + timer * 2] | (m37710i_cpu.m37710_regs[0x47 + timer * 2] << 8);
+			if (timer <= 4) {
+				if (m37710i_cpu.m37710_regs[0x56 + timer] & 0x10)
 					upcount = m37710i_cpu.timer_out[timer];
 				else
 					upcount = (m37710i_cpu.m37710_regs[0x44] >> timer) & 1;
 			}
 			count = upcount ? count + 1 : count - 1;
-			m37710i_cpu.m37710_regs[0x46+timer*2] = count & 0xff;
-			m37710i_cpu.m37710_regs[0x47+timer*2] = count >> 8;
-		}
-		else
-		{
+			m37710i_cpu.m37710_regs[0x46 + timer * 2] = count & 0xff;
+			m37710i_cpu.m37710_regs[0x47 + timer * 2] = count >> 8;
+		} else {
 			logerror("M37710: external tick for timer %d, not in event counter mode!\n", timer);
 		}
 	}
@@ -411,87 +405,81 @@ static void m37710_recalc_timer(int timer)
 	static const double tscales[4] = { 2.0, 16.0, 64.0, 512.0 };
 
 	/* check if enabled */
-	if (m37710i_cpu.m37710_regs[0x40] & (1<<timer))
-	{
-		#if M37710_DEBUG
+	if (m37710i_cpu.m37710_regs[0x40] & (1 << timer)) {
+#if M37710_DEBUG
 		printf("Timer %d (%s) is enabled\n", timer, m37710_tnames[timer]);
-		#endif
+#endif
 
 		/* set the timer's value */
-		tval = m37710i_cpu.m37710_regs[0x46+(timer*2)] | (m37710i_cpu.m37710_regs[0x47+(timer*2)]<<8);
+		tval = m37710i_cpu.m37710_regs[0x46 + (timer * 2)] | (m37710i_cpu.m37710_regs[0x47 + (timer * 2)] << 8);
 
 		/*
 		 * check timer's mode
 		 * modes are slightly different between timer groups A and B
 		 */
-		if (timer < 5)
-		{
-			switch (m37710i_cpu.m37710_regs[0x56+timer] & 0x3)
-			{
-				case 0:	      	/* timer mode */
-					time = (double)(Machine->drv->cpu[cpunum].cpu_clock * 2) / tscales[m37710i_cpu.m37710_regs[tcr[timer]]>>6];
-					time /= ((double)tval+1.0);
+		if (timer < 5) {
+			switch (m37710i_cpu.m37710_regs[0x56 + timer] & 0x3) {
+			case 0 : /* timer mode */
+				time = (double)(Machine->drv->cpu[cpunum].cpu_clock * 2) / tscales[m37710i_cpu.m37710_regs[tcr[timer]] >> 6];
+				time /= ((double)tval + 1.0);
 
-					#if M37710_DEBUG
-					printf("Timer %d in timer mode, %f Hz\n", timer, time);
-					#endif
+#if M37710_DEBUG
+				printf("Timer %d in timer mode, %f Hz\n", timer, time);
+#endif
 
-					timer_adjust(m37710i_cpu.timers[timer], TIME_IN_HZ(time), cpunum, 0);
-					m37710i_cpu.reload[timer] = time;
-					break;
+				timer_adjust(m37710i_cpu.timers[timer], TIME_IN_HZ(time), cpunum, 0);
+				m37710i_cpu.reload[timer] = time;
+				break;
 
-				case 1:	      	/* event counter mode */
-					#if M37710_DEBUG
-					printf("Timer %d in event counter mode\n", timer);
-					#endif
-					break;
+			case 1 : /* event counter mode */
+#if M37710_DEBUG
+				printf("Timer %d in event counter mode\n", timer);
+#endif
+				break;
 
-				case 2:		/* one-shot pulse mode */
-					#if M37710_DEBUG
-					printf("Timer %d in one-shot mode\n", timer);
-					#endif
-					break;
+			case 2 : /* one-shot pulse mode */
+#if M37710_DEBUG
+				printf("Timer %d in one-shot mode\n", timer);
+#endif
+				break;
 
-				case 3:	      	/* PWM mode */
-					#if M37710_DEBUG
-					printf("Timer %d in PWM mode\n", timer);
-					#endif
-					break;
+			case 3 : /* PWM mode */
+#if M37710_DEBUG
+				printf("Timer %d in PWM mode\n", timer);
+#endif
+				break;
 			}
-		}
-		else
-		{
-			switch (m37710i_cpu.m37710_regs[0x56+timer] & 0x3)
-			{
-				case 0:	      	/* timer mode */
-					time = (double)(Machine->drv->cpu[cpunum].cpu_clock * 2) / tscales[m37710i_cpu.m37710_regs[tcr[timer]]>>6];
-					time /= ((double)tval+1.0);
+		} else {
+			switch (m37710i_cpu.m37710_regs[0x56 + timer] & 0x3) {
+			case 0 : /* timer mode */
+				time = (double)(Machine->drv->cpu[cpunum].cpu_clock * 2) / tscales[m37710i_cpu.m37710_regs[tcr[timer]] >> 6];
+				time /= ((double)tval + 1.0);
 
-					#if M37710_DEBUG
-					printf("Timer %d in timer mode, %f Hz\n", timer, time);
-					#endif
+#if M37710_DEBUG
+				printf("Timer %d in timer mode, %f Hz\n", timer, time);
+#endif
 
-					timer_adjust(m37710i_cpu.timers[timer], TIME_IN_HZ(time), cpunum, 0);
-					m37710i_cpu.reload[timer] = time;
-					break;
+				timer_adjust(m37710i_cpu.timers[timer], TIME_IN_HZ(time), cpunum, 0);
+				m37710i_cpu.reload[timer] = time;
+				break;
 
-				case 1:	      	/* event counter mode */
-					#if M37710_DEBUG
-					printf("Timer %d in event counter mode\n", timer);
-					#endif
-					break;
+			case 1 : /* event counter mode */
+#if M37710_DEBUG
+				printf("Timer %d in event counter mode\n", timer);
+#endif
+				break;
 
-				case 2:		/* pulse period/pulse width measurement mode */
-					#if M37710_DEBUG
-					printf("Timer %d in pulse period/width measurement mode\n", timer);
-					#endif
-					break;
+			case 2 : /* pulse period/pulse width measurement mode */
+#if M37710_DEBUG
+				printf("Timer %d in pulse period/width measurement mode\n", timer);
+#endif
+				break;
 
-				case 3:
-					#if M37710_DEBUG
-					printf("Timer %d in unknown mode!\n", timer);
-					#endif
-					break;
+			case 3 :
+#if M37710_DEBUG
+				printf("Timer %d in unknown mode!\n", timer);
+#endif
+				break;
 			}
 		}
 	}
@@ -509,92 +497,91 @@ static UINT8 m37710_port_r(int offset, int port)
 
 static UINT8 m37710_internal_r(int offset)
 {
-	#if M37710_DEBUG
+#if M37710_DEBUG
 	if (offset > 1)
-	logerror("m37710_internal_r from %02x: %s (PC=%x)\n", (int)offset, m37710_rnames[(int)offset], REG_PB<<16 | REG_PC);
-	#endif
+		logerror("m37710_internal_r from %02x: %s (PC=%x)\n", (int)offset, m37710_rnames[(int)offset], REG_PB << 16 | REG_PC);
+#endif
 
-	switch (offset)
-	{
-		case 2: /* p0 */
-			return m37710_port_r(2, M37710_PORT0);
-			break;
-		case 3: /* p1 */
-			return m37710_port_r(3, M37710_PORT1);
-			break;
-		case 6: /* p2 */
-			return m37710_port_r(6, M37710_PORT2);
-			break;
-		case 7: /* p3 */
-			return m37710_port_r(7, M37710_PORT3);
-			break;
-		case 0xa: /* p4 */
-			return m37710_port_r(10, M37710_PORT4);
-			break;
-		case 0xb: /* p5 */
-			return m37710_port_r(11, M37710_PORT5);
-			break;
-		case 0xe: /* p6 */
-			return m37710_port_r(14, M37710_PORT6);
-			break;
-		case 0xf: /* p7 */
-			return m37710_port_r(15, M37710_PORT7);
-			break;
-		case 0x12: /* p8 */
-			return m37710_port_r(18, M37710_PORT8);
-			break;
+	switch (offset) {
+	case 2 : /* p0 */
+		return m37710_port_r(2, M37710_PORT0);
+		break;
+	case 3 : /* p1 */
+		return m37710_port_r(3, M37710_PORT1);
+		break;
+	case 6 : /* p2 */
+		return m37710_port_r(6, M37710_PORT2);
+		break;
+	case 7 : /* p3 */
+		return m37710_port_r(7, M37710_PORT3);
+		break;
+	case 0xa : /* p4 */
+		return m37710_port_r(10, M37710_PORT4);
+		break;
+	case 0xb : /* p5 */
+		return m37710_port_r(11, M37710_PORT5);
+		break;
+	case 0xe : /* p6 */
+		return m37710_port_r(14, M37710_PORT6);
+		break;
+	case 0xf : /* p7 */
+		return m37710_port_r(15, M37710_PORT7);
+		break;
+	case 0x12 : /* p8 */
+		return m37710_port_r(18, M37710_PORT8);
+		break;
 
-		case 0x20:
-			return io_read_byte_8(M37710_ADC0_L);
-			break;
-		case 0x21:
-			return io_read_byte_8(M37710_ADC0_H);
-			break;
-		case 0x22:
-			return io_read_byte_8(M37710_ADC1_L);
-			break;
-		case 0x23:
-			return io_read_byte_8(M37710_ADC1_H);
-			break;
-		case 0x24:
-			return io_read_byte_8(M37710_ADC2_L);
-			break;
-		case 0x25:
-			return io_read_byte_8(M37710_ADC2_H);
-			break;
-		case 0x26:
-			return io_read_byte_8(M37710_ADC3_L);
-			break;
-		case 0x27:
-			return io_read_byte_8(M37710_ADC3_H);
-			break;
-		case 0x28:
-			return io_read_byte_8(M37710_ADC4_L);
-			break;
-		case 0x29:
-			return io_read_byte_8(M37710_ADC4_H);
-			break;
-		case 0x2a:
-			return io_read_byte_8(M37710_ADC5_L);
-			break;
-		case 0x2b:
-			return io_read_byte_8(M37710_ADC5_H);
-			break;
-		case 0x2c:
-			return io_read_byte_8(M37710_ADC6_L);
-			break;
-		case 0x2d:
-			return io_read_byte_8(M37710_ADC6_H);
-			break;
-		case 0x2e:
-			return io_read_byte_8(M37710_ADC7_L);
-			break;
-		case 0x2f:
-			return io_read_byte_8(M37710_ADC7_H);
-			break;
-		case 0x35:
-			return 0xff;	/* UART control */
-			break;
+	case 0x20 :
+		return io_read_byte_8(M37710_ADC0_L);
+		break;
+	case 0x21 :
+		return io_read_byte_8(M37710_ADC0_H);
+		break;
+	case 0x22 :
+		return io_read_byte_8(M37710_ADC1_L);
+		break;
+	case 0x23 :
+		return io_read_byte_8(M37710_ADC1_H);
+		break;
+	case 0x24 :
+		return io_read_byte_8(M37710_ADC2_L);
+		break;
+	case 0x25 :
+		return io_read_byte_8(M37710_ADC2_H);
+		break;
+	case 0x26 :
+		return io_read_byte_8(M37710_ADC3_L);
+		break;
+	case 0x27 :
+		return io_read_byte_8(M37710_ADC3_H);
+		break;
+	case 0x28 :
+		return io_read_byte_8(M37710_ADC4_L);
+		break;
+	case 0x29 :
+		return io_read_byte_8(M37710_ADC4_H);
+		break;
+	case 0x2a :
+		return io_read_byte_8(M37710_ADC5_L);
+		break;
+	case 0x2b :
+		return io_read_byte_8(M37710_ADC5_H);
+		break;
+	case 0x2c :
+		return io_read_byte_8(M37710_ADC6_L);
+		break;
+	case 0x2d :
+		return io_read_byte_8(M37710_ADC6_H);
+		break;
+	case 0x2e :
+		return io_read_byte_8(M37710_ADC7_L);
+		break;
+	case 0x2f :
+		return io_read_byte_8(M37710_ADC7_H);
+		break;
+	case 0x35 :
+		return 0xff; /* UART control */
+		break;
 
 	}
 
@@ -605,110 +592,101 @@ static void m37710_internal_w(int offset, UINT8 data)
 {
 	int i;
 
-	switch(offset)
-	{
-		case 2: /* p0 */
-			m37710i_cpu.m37710_regs[offset] = data;
-			io_write_byte_8(M37710_PORT0, data);
-			return;
-			break;
-		case 3: /* p1 */
-			m37710i_cpu.m37710_regs[offset] = data;
-			io_write_byte_8(M37710_PORT1, data);
-			return;
-			break;
-		case 6: /* p2 */
-			m37710i_cpu.m37710_regs[offset] = data;
-			io_write_byte_8(M37710_PORT2, data);
-			return;
-			break;
-		case 7: /* p3 */
-			m37710i_cpu.m37710_regs[offset] = data;
-			io_write_byte_8(M37710_PORT3, data);
-			return;
-			break;
-		case 0xa: /* p4 */
-			m37710i_cpu.m37710_regs[offset] = data;
-			io_write_byte_8(M37710_PORT4, data);
-			return;
-			break;
-		case 0xb: /* p5 */
-			m37710i_cpu.m37710_regs[offset] = data;
-			io_write_byte_8(M37710_PORT5, data);
-			return;
-			break;
-		case 0xe: /* p6 */
-			m37710i_cpu.m37710_regs[offset] = data;
-			io_write_byte_8(M37710_PORT6, data);
-			return;
-			break;
-		case 0xf: /* p7 */
-			m37710i_cpu.m37710_regs[offset] = data;
-			io_write_byte_8(M37710_PORT7, data);
-			return;
-			break;
-		case 0x12: /* p8 */
-			m37710i_cpu.m37710_regs[offset] = data;
-			io_write_byte_8(M37710_PORT8, data);
-			return;
-			break;
+	switch (offset) {
+	case 2 : /* p0 */
+		m37710i_cpu.m37710_regs[offset] = data;
+		io_write_byte_8(M37710_PORT0, data);
+		return;
+		break;
+	case 3 : /* p1 */
+		m37710i_cpu.m37710_regs[offset] = data;
+		io_write_byte_8(M37710_PORT1, data);
+		return;
+		break;
+	case 6 : /* p2 */
+		m37710i_cpu.m37710_regs[offset] = data;
+		io_write_byte_8(M37710_PORT2, data);
+		return;
+		break;
+	case 7 : /* p3 */
+		m37710i_cpu.m37710_regs[offset] = data;
+		io_write_byte_8(M37710_PORT3, data);
+		return;
+		break;
+	case 0xa : /* p4 */
+		m37710i_cpu.m37710_regs[offset] = data;
+		io_write_byte_8(M37710_PORT4, data);
+		return;
+		break;
+	case 0xb : /* p5 */
+		m37710i_cpu.m37710_regs[offset] = data;
+		io_write_byte_8(M37710_PORT5, data);
+		return;
+		break;
+	case 0xe : /* p6 */
+		m37710i_cpu.m37710_regs[offset] = data;
+		io_write_byte_8(M37710_PORT6, data);
+		return;
+		break;
+	case 0xf : /* p7 */
+		m37710i_cpu.m37710_regs[offset] = data;
+		io_write_byte_8(M37710_PORT7, data);
+		return;
+		break;
+	case 0x12 : /* p8 */
+		m37710i_cpu.m37710_regs[offset] = data;
+		io_write_byte_8(M37710_PORT8, data);
+		return;
+		break;
 
-		case 0x40:	/* count start */
-			for (i = 0; i < 8; i++)
-			{
-				if ((data & (1<<i)) && !(m37710i_cpu.m37710_regs[offset] & (1<<i)))
-				{
-					m37710i_cpu.m37710_regs[offset] |= (1<<i);
-					m37710_recalc_timer(i);
-				}
+	case 0x40 : /* count start */
+		for (i = 0; i < 8; i++) {
+			if ((data & (1 << i)) && !(m37710i_cpu.m37710_regs[offset] & (1 << i))) {
+				m37710i_cpu.m37710_regs[offset] |= (1 << i);
+				m37710_recalc_timer(i);
 			}
+		}
 
-			m37710i_cpu.m37710_regs[offset] = data;
+		m37710i_cpu.m37710_regs[offset] = data;
 
+		return;
+		break;
+
+	case 0x60 : /* watchdog reset */
+		return;
+		break;
+	case 0x1e : /* A/D conversions complete immediately, then request the IRQ. */
+		if ((data & 0x40) && !(data & 0x08)) {
+			m37710i_cpu.m37710_regs[offset] = data & ~0x40;
+			m37710_set_irq_line(M37710_LINE_ADC, ASSERT_LINE);
 			return;
-			break;
-
-		case 0x60:     	/* watchdog reset */
-			return;
-			break;
-		case 0x1e: /* A/D conversions complete immediately, then request the IRQ. */
-			if ((data & 0x40) && !(data & 0x08))
-			{
-				m37710i_cpu.m37710_regs[offset] = data & ~0x40;
-				m37710_set_irq_line(M37710_LINE_ADC, ASSERT_LINE);
-				return;
-			}
-			break;
+		}
+		break;
 	}
 
 	m37710i_cpu.m37710_regs[offset] = data;
 	if (offset >= 0x70 && offset <= 0x7f) m37710i_update_irqs();
 
-	#if M37710_DEBUG
+#if M37710_DEBUG
 	if (offset >= 0x1e && offset <= 0x40)
-	logerror("m37710_internal_w %x to %02x: %s = %x\n", data, (int)offset, m37710_rnames[(int)offset], m37710i_cpu.m37710_regs[offset]);
-	#endif
+		logerror("m37710_internal_w %x to %02x: %s = %x\n", data, (int)offset, m37710_rnames[(int)offset], m37710i_cpu.m37710_regs[offset]);
+#endif
 }
 
-static READ16_HANDLER( m37710_internal_word_r )
+static READ16_HANDLER(m37710_internal_word_r)
 {
-	return (m37710_internal_r(offset*2) | m37710_internal_r((offset*2)+1)<<8);
+	return m37710_internal_r(offset * 2) | m37710_internal_r((offset * 2) + 1) << 8;
 }
 
-static WRITE16_HANDLER( m37710_internal_word_w )
+static WRITE16_HANDLER(m37710_internal_word_w)
 {
-	if (mem_mask == 0)
-	{
-		m37710_internal_w((offset*2), data & 0xff);
-		m37710_internal_w((offset*2)+1, data>>8);
-	}
-	else if (mem_mask == 0xff)
-	{
-		m37710_internal_w((offset*2)+1, data>>8);
-	}
-	else if (mem_mask == 0xff00)
-	{
-		m37710_internal_w((offset*2), data & 0xff);
+	if (mem_mask == 0) {
+		m37710_internal_w((offset * 2), data & 0xff);
+		m37710_internal_w((offset * 2) + 1, data >> 8);
+	} else if (mem_mask == 0xff) {
+		m37710_internal_w((offset * 2) + 1, data >> 8);
+	} else if (mem_mask == 0xff00) {
+		m37710_internal_w((offset * 2), data & 0xff);
 	}
 }
 
@@ -718,7 +696,7 @@ extern void (*m37710i_opcodes89_M0X0[])(void);
 extern uint m37710i_get_reg_M0X0(int regnum);
 extern void m37710i_set_reg_M0X0(int regnum, uint val);
 extern void m37710i_set_line_M0X0(int line, int state);
-extern int  m37710i_execute_M0X0(int cycles);
+extern int m37710i_execute_M0X0(int cycles);
 
 extern void (*m37710i_opcodes_M0X1[])(void);
 extern void (*m37710i_opcodes42_M0X1[])(void);
@@ -726,7 +704,7 @@ extern void (*m37710i_opcodes89_M0X1[])(void);
 extern uint m37710i_get_reg_M0X1(int regnum);
 extern void m37710i_set_reg_M0X1(int regnum, uint val);
 extern void m37710i_set_line_M0X1(int line, int state);
-extern int  m37710i_execute_M0X1(int cycles);
+extern int m37710i_execute_M0X1(int cycles);
 
 extern void (*m37710i_opcodes_M1X0[])(void);
 extern void (*m37710i_opcodes42_M1X0[])(void);
@@ -734,7 +712,7 @@ extern void (*m37710i_opcodes89_M1X0[])(void);
 extern uint m37710i_get_reg_M1X0(int regnum);
 extern void m37710i_set_reg_M1X0(int regnum, uint val);
 extern void m37710i_set_line_M1X0(int line, int state);
-extern int  m37710i_execute_M1X0(int cycles);
+extern int m37710i_execute_M1X0(int cycles);
 
 extern void (*m37710i_opcodes_M1X1[])(void);
 extern void (*m37710i_opcodes42_M1X1[])(void);
@@ -742,9 +720,9 @@ extern void (*m37710i_opcodes89_M1X1[])(void);
 extern uint m37710i_get_reg_M1X1(int regnum);
 extern void m37710i_set_reg_M1X1(int regnum, uint val);
 extern void m37710i_set_line_M1X1(int line, int state);
-extern int  m37710i_execute_M1X1(int cycles);
+extern int m37710i_execute_M1X1(int cycles);
 
-void (**m37710i_opcodes[4])(void) =
+void(**m37710i_opcodes[4])(void) =
 {
 	m37710i_opcodes_M0X0,
 	m37710i_opcodes_M0X1,
@@ -752,7 +730,7 @@ void (**m37710i_opcodes[4])(void) =
 	m37710i_opcodes_M1X1,
 };
 
-void (**m37710i_opcodes2[4])(void) =
+void(**m37710i_opcodes2[4])(void) =
 {
 	m37710i_opcodes42_M0X0,
 	m37710i_opcodes42_M0X1,
@@ -760,7 +738,7 @@ void (**m37710i_opcodes2[4])(void) =
 	m37710i_opcodes42_M1X1,
 };
 
-void (**m37710i_opcodes3[4])(void) =
+void(**m37710i_opcodes3[4])(void) =
 {
 	m37710i_opcodes89_M0X0,
 	m37710i_opcodes89_M0X1,
@@ -806,25 +784,25 @@ int (*m37710i_execute[4])(int cycles) =
 INLINE void m37710i_push_8(uint value)
 {
 	m37710_write_8(REG_S, value);
-	REG_S = MAKE_UINT_16(REG_S-1);
+	REG_S = MAKE_UINT_16(REG_S - 1);
 }
 
 INLINE void m37710i_push_16(uint value)
 {
-	m37710i_push_8(value>>8);
-	m37710i_push_8(value&0xff);
+	m37710i_push_8(value >> 8);
+	m37710i_push_8(value & 0xff);
 }
 
 INLINE uint m37710i_get_reg_p(void)
 {
-	return	(FLAG_N&0x80)		|
-			((FLAG_V>>1)&0x40)	|
-			FLAG_M				|
-			FLAG_X				|
-			FLAG_D				|
-			FLAG_I				|
-			((!FLAG_Z)<<1)		|
-			((FLAG_C>>8)&1);
+	return (FLAG_N & 0x80) |
+		((FLAG_V >> 1) & 0x40) |
+		FLAG_M |
+		FLAG_X |
+		FLAG_D |
+		FLAG_I |
+		((!FLAG_Z) << 1) |
+		((FLAG_C >> 8) & 1);
 }
 
 void m37710i_update_irqs(void)
@@ -834,34 +812,27 @@ void m37710i_update_irqs(void)
 	int wantedIRQ = -1;
 	int curpri = 0;
 
-	for (curirq = M37710_LINE_RESET; curirq >= 0; curirq--)
-	{
-		if ((pending & (1 << curirq)))
-		{
+	for (curirq = M37710_LINE_RESET; curirq >= 0; curirq--) {
+		if ((pending & (1 << curirq))) {
 			/* this IRQ is set */
-			if (m37710_irq_levels[curirq])
-			{
+			if (m37710_irq_levels[curirq]) {
 				int thispri = m37710i_cpu.m37710_regs[m37710_irq_levels[curirq]] & 7;
 				/* it's maskable, check if the level works, also make sure it's acceptable for the current CPU level */
-				if (!FLAG_I && thispri > curpri && thispri > (int)m37710i_cpu.ipl)
-				{
+				if (!FLAG_I && thispri > curpri && thispri > (int)m37710i_cpu.ipl) {
 					/* mark us as the best candidate */
 					wantedIRQ = curirq;
 					curpri = thispri;
 				}
-			}
-			else
-			{
+			} else {
 				/* non-maskable */
 				wantedIRQ = curirq;
 				curpri = 7;
-				break;	/* no more processing, NMIs always win */
+				break; /* no more processing, NMIs always win */
 			}
 		}
 	}
 
-	if (wantedIRQ != -1)
-	{
+	if (wantedIRQ != -1) {
 		if (INT_ACK) INT_ACK(wantedIRQ);
 
 		/* make sure we're running to service the interrupt */
@@ -873,7 +844,7 @@ void m37710i_update_irqs(void)
 		/* let's do it... */
 		/* push PB, then PC, then status */
 		CLK(13);
-		m37710i_push_8(REG_PB>>16);
+		m37710i_push_8(REG_PB >> 16);
 		m37710i_push_16(REG_PC);
 		m37710i_push_8(m37710i_cpu.ipl);
 		m37710i_push_8(m37710i_get_reg_p());
@@ -884,7 +855,7 @@ void m37710i_update_irqs(void)
 		/* then PB=0, PC=(vector) */
 		REG_PB = 0;
 		REG_PC = m37710_read_8(m37710_irq_vectors[wantedIRQ]) |
-			 m37710_read_8(m37710_irq_vectors[wantedIRQ]+1)<<8;
+			m37710_read_8(m37710_irq_vectors[wantedIRQ] + 1) << 8;
 		m37710i_jumping(REG_PB | REG_PC);
 	}
 }
@@ -900,8 +871,7 @@ void m37710_reset(void)
 	 * can reset the sound MCU after it has already enabled its timers.
 	 */
 	memset(m37710i_cpu.m37710_regs, 0, sizeof(m37710i_cpu.m37710_regs));
-	for (i = 0; i < 8; i++)
-	{
+	for (i = 0; i < 8; i++) {
 		m37710i_cpu.reload[i] = 0;
 		timer_adjust(m37710i_cpu.timers[i], TIME_NEVER, 0, 0);
 		timer_enable(m37710i_cpu.timers[i], 0);
@@ -942,7 +912,7 @@ void m37710_reset(void)
 	REG_S = 0x1ff;
 
 	/* Fetch the reset vector */
-	REG_PC = m37710_read_8(0xfffe) | (m37710_read_8(0xffff)<<8);
+	REG_PC = m37710_read_8(0xfffe) | (m37710_read_8(0xffff) << 8);
 	m37710i_jumping(REG_PB | REG_PC);
 }
 
@@ -959,7 +929,7 @@ void m37710_exit(void)
  */
 int m37710_getcycles(void)
 {
-	return (m37710_fullCount - m37710_ICount);
+	return m37710_fullCount - m37710_ICount;
 }
 
 /**
@@ -1000,11 +970,10 @@ int m37710_execute(int cycles)
 	return FTABLE_EXECUTE(cycles);
 }
 
-
 /**
  * Get the current CPU context
  */
-static void m37710_get_context(void *dst_context)
+static void m37710_get_context(void* dst_context)
 {
 	*(m37710i_cpu_struct*)dst_context = m37710i_cpu;
 }
@@ -1012,7 +981,7 @@ static void m37710_get_context(void *dst_context)
 /**
  * Set the current CPU context
  */
-void m37710_set_context(void *src_context)
+void m37710_set_context(void* src_context)
 {
 	m37710i_cpu = *(m37710i_cpu_struct*)src_context;
 	m37710i_jumping(REG_PB | REG_PC);
@@ -1070,14 +1039,14 @@ void m37710_set_reg(int regnum, unsigned value)
 /**
  * Load a CPU state
  */
-void m37710_state_load(void *file)
+void m37710_state_load(void* file)
 {
 }
 
 /**
  * Save the current CPU state
  */
-void m37710_state_save(void *file)
+void m37710_state_save(void* file)
 {
 }
 
@@ -1101,10 +1070,10 @@ void m37710_set_irq_callback(int (*callback)(int))
 #ifdef MAME_DEBUG
 #include "m7700ds.h"
 #endif
-unsigned m37710_dasm(char *buffer, unsigned pc)
+unsigned m37710_dasm(char* buffer, unsigned pc)
 {
 #ifdef MAME_DEBUG
-	return m7700_disassemble(buffer, (pc&0xffff), pc>>16, FLAG_M, FLAG_X);
+	return m7700_disassemble(buffer, (pc & 0xffff), pc >> 16, FLAG_M, FLAG_X);
 #else
 	sprintf(buffer, "$%02X", m37710_read_8_immediate(pc));
 	return 1;
@@ -1114,13 +1083,13 @@ unsigned m37710_dasm(char *buffer, unsigned pc)
 static void m37710_restore_state(void)
 {
 	/* restore proper function pointers */
-	m37710i_set_execution_mode((FLAG_M>>4) | (FLAG_X>>4));
+	m37710i_set_execution_mode((FLAG_M >> 4) | (FLAG_X >> 4));
 
 	/* make sure the memory system can keep up */
 	m37710i_jumping(REG_PB | REG_PC);
 }
 
-void m37710_init(int index, int clock, const void *config, int (*irqcallback)(int))
+void m37710_init(int index, int clock, const void* config, int (*irqcallback)(int))
 {
 	INT_ACK = irqcallback;
 	m37710i_cpu.idle_pc = 0;
@@ -1173,164 +1142,161 @@ void m37710_init(int index, int clock, const void *config, int (*irqcallback)(in
 	state_save_register_func_postload(m37710_restore_state);
 }
 
-static void m37710_set_info(UINT32 state, union cpuinfo *info)
+static void m37710_set_info(UINT32 state, union cpuinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are set as 64-bit signed integers */
-		case CPUINFO_INT_INPUT_STATE + M37710_LINE_ADC: 	m37710_set_irq_line(M37710_LINE_ADC, info->i); break;
-		case CPUINFO_INT_INPUT_STATE + M37710_LINE_IRQ0: 	m37710_set_irq_line(M37710_LINE_IRQ0, info->i); break;
-		case CPUINFO_INT_INPUT_STATE + M37710_LINE_IRQ1: 	m37710_set_irq_line(M37710_LINE_IRQ1, info->i); break;
-		case CPUINFO_INT_INPUT_STATE + M37710_LINE_IRQ2: 	m37710_set_irq_line(M37710_LINE_IRQ2, info->i); break;
+	switch (state) {
+	/* the following bits of info are set as 64-bit signed integers */
+	case CPUINFO_INT_INPUT_STATE + M37710_LINE_ADC :         m37710_set_irq_line(M37710_LINE_ADC, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + M37710_LINE_IRQ0 :        m37710_set_irq_line(M37710_LINE_IRQ0, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + M37710_LINE_IRQ1 :        m37710_set_irq_line(M37710_LINE_IRQ1, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + M37710_LINE_IRQ2 :        m37710_set_irq_line(M37710_LINE_IRQ2, info->i); break;
 
-		case CPUINFO_INT_INPUT_STATE + M37710_LINE_TIMERA0TICK: m37710_external_tick(state - CPUINFO_INT_INPUT_STATE - M37710_LINE_TIMERA0TICK, info->i); break;
-		case CPUINFO_INT_INPUT_STATE + M37710_LINE_TIMERA1TICK: m37710_external_tick(state - CPUINFO_INT_INPUT_STATE - M37710_LINE_TIMERA0TICK, info->i); break;
-		case CPUINFO_INT_INPUT_STATE + M37710_LINE_TIMERA2TICK: m37710_external_tick(state - CPUINFO_INT_INPUT_STATE - M37710_LINE_TIMERA0TICK, info->i); break;
-		case CPUINFO_INT_INPUT_STATE + M37710_LINE_TIMERA3TICK: m37710_external_tick(state - CPUINFO_INT_INPUT_STATE - M37710_LINE_TIMERA0TICK, info->i); break;
-		case CPUINFO_INT_INPUT_STATE + M37710_LINE_TIMERA4TICK: m37710_external_tick(state - CPUINFO_INT_INPUT_STATE - M37710_LINE_TIMERA0TICK, info->i); break;
-		case CPUINFO_INT_INPUT_STATE + M37710_LINE_TIMERB0TICK: m37710_external_tick(state - CPUINFO_INT_INPUT_STATE - M37710_LINE_TIMERA0TICK, info->i); break;
-		case CPUINFO_INT_INPUT_STATE + M37710_LINE_TIMERB1TICK: m37710_external_tick(state - CPUINFO_INT_INPUT_STATE - M37710_LINE_TIMERA0TICK, info->i); break;
-		case CPUINFO_INT_INPUT_STATE + M37710_LINE_TIMERB2TICK: m37710_external_tick(state - CPUINFO_INT_INPUT_STATE - M37710_LINE_TIMERA0TICK, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + M37710_LINE_TIMERA0TICK : m37710_external_tick(state - CPUINFO_INT_INPUT_STATE - M37710_LINE_TIMERA0TICK, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + M37710_LINE_TIMERA1TICK : m37710_external_tick(state - CPUINFO_INT_INPUT_STATE - M37710_LINE_TIMERA0TICK, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + M37710_LINE_TIMERA2TICK : m37710_external_tick(state - CPUINFO_INT_INPUT_STATE - M37710_LINE_TIMERA0TICK, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + M37710_LINE_TIMERA3TICK : m37710_external_tick(state - CPUINFO_INT_INPUT_STATE - M37710_LINE_TIMERA0TICK, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + M37710_LINE_TIMERA4TICK : m37710_external_tick(state - CPUINFO_INT_INPUT_STATE - M37710_LINE_TIMERA0TICK, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + M37710_LINE_TIMERB0TICK : m37710_external_tick(state - CPUINFO_INT_INPUT_STATE - M37710_LINE_TIMERA0TICK, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + M37710_LINE_TIMERB1TICK : m37710_external_tick(state - CPUINFO_INT_INPUT_STATE - M37710_LINE_TIMERA0TICK, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + M37710_LINE_TIMERB2TICK : m37710_external_tick(state - CPUINFO_INT_INPUT_STATE - M37710_LINE_TIMERA0TICK, info->i); break;
 
-		case CPUINFO_INT_PC:					REG_PB = info->i & 0xff0000; m37710_set_pc(info->i & 0xffff);	break;
-		case CPUINFO_INT_SP:					m37710_set_sp(info->i);	     			break;
+	case CPUINFO_INT_PC :                                    REG_PB = info->i & 0xff0000; m37710_set_pc(info->i & 0xffff); break;
+	case CPUINFO_INT_SP :                                    m37710_set_sp(info->i); break;
 
-		case CPUINFO_INT_REGISTER + M37710_PC:			m37710_set_reg(M37710_PC, info->i);		break;
-		case CPUINFO_INT_REGISTER + M37710_S:			m37710_set_reg(M37710_S, info->i);		break;
-		case CPUINFO_INT_REGISTER + M37710_P:			m37710_set_reg(M37710_P, info->i&0xff);	m37710i_cpu.ipl = (info->i>>8)&0xff;	break;
-		case CPUINFO_INT_REGISTER + M37710_A:			m37710_set_reg(M37710_A, info->i);		break;
-		case CPUINFO_INT_REGISTER + M37710_X:			m37710_set_reg(M37710_X, info->i);		break;
-		case CPUINFO_INT_REGISTER + M37710_Y:			m37710_set_reg(M37710_Y, info->i);		break;
-		case CPUINFO_INT_REGISTER + M37710_PB:			m37710_set_reg(M37710_PB, info->i);		break;
-		case CPUINFO_INT_REGISTER + M37710_DB:			m37710_set_reg(M37710_DB, info->i);		break;
-		case CPUINFO_INT_REGISTER + M37710_D:			m37710_set_reg(M37710_D, info->i);		break;
-		case CPUINFO_INT_REGISTER + M37710_E:			m37710_set_reg(M37710_E, info->i);		break;
-		case CPUINFO_INT_REGISTER + M37710_NMI_STATE:		m37710_set_reg(M37710_NMI_STATE, info->i); break;
-		case CPUINFO_INT_REGISTER + M37710_IRQ_STATE:		m37710_set_reg(M37710_IRQ_STATE, info->i); break;
+	case CPUINFO_INT_REGISTER + M37710_PC :                  m37710_set_reg(M37710_PC, info->i); break;
+	case CPUINFO_INT_REGISTER + M37710_S :                   m37710_set_reg(M37710_S, info->i); break;
+	case CPUINFO_INT_REGISTER + M37710_P :                   m37710_set_reg(M37710_P, info->i & 0xff); m37710i_cpu.ipl = (info->i >> 8) & 0xff; break;
+	case CPUINFO_INT_REGISTER + M37710_A :                   m37710_set_reg(M37710_A, info->i); break;
+	case CPUINFO_INT_REGISTER + M37710_X :                   m37710_set_reg(M37710_X, info->i); break;
+	case CPUINFO_INT_REGISTER + M37710_Y :                   m37710_set_reg(M37710_Y, info->i); break;
+	case CPUINFO_INT_REGISTER + M37710_PB :                  m37710_set_reg(M37710_PB, info->i); break;
+	case CPUINFO_INT_REGISTER + M37710_DB :                  m37710_set_reg(M37710_DB, info->i); break;
+	case CPUINFO_INT_REGISTER + M37710_D :                   m37710_set_reg(M37710_D, info->i); break;
+	case CPUINFO_INT_REGISTER + M37710_E :                   m37710_set_reg(M37710_E, info->i); break;
+	case CPUINFO_INT_REGISTER + M37710_NMI_STATE :           m37710_set_reg(M37710_NMI_STATE, info->i); break;
+	case CPUINFO_INT_REGISTER + M37710_IRQ_STATE :           m37710_set_reg(M37710_IRQ_STATE, info->i); break;
 	}
 }
 
 /* On-board RAM and peripherals */
-static ADDRESS_MAP_START( m37710_internal_map, ADDRESS_SPACE_PROGRAM, 16 )
+static ADDRESS_MAP_START(m37710_internal_map, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x00007f) AM_READWRITE(m37710_internal_word_r, m37710_internal_word_w)
 	AM_RANGE(0x000080, 0x00027f) AM_RAM
 ADDRESS_MAP_END
 
-void m37710_get_info(UINT32 state, union cpuinfo *info)
+void m37710_get_info(UINT32 state, union cpuinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(m37710i_cpu);			break;
-		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:				info->i = 0;					break;
-		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_LE;				break;
-		case CPUINFO_INT_CLOCK_DIVIDER:					info->i = 1;					break;
-		case CPUINFO_INT_MIN_INSTRUCTION_BYTES:				info->i = 1;					break;
-		case CPUINFO_INT_MAX_INSTRUCTION_BYTES:				info->i = 5;					break;
-		case CPUINFO_INT_MIN_CYCLES:					info->i = 1;					break;
-		case CPUINFO_INT_MAX_CYCLES:					info->i = 20; /* rough guess */			break;
-		case CPUINFO_INT_INPUT_LINES:        				info->i = M37710_LINE_MAX;                      break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case CPUINFO_INT_CONTEXT_SIZE :                                  info->i = sizeof(m37710i_cpu); break;
+	case CPUINFO_INT_DEFAULT_IRQ_VECTOR :                            info->i = 0; break;
+	case CPUINFO_INT_ENDIANNESS :                                    info->i = CPU_IS_LE; break;
+	case CPUINFO_INT_CLOCK_DIVIDER :                                 info->i = 1; break;
+	case CPUINFO_INT_MIN_INSTRUCTION_BYTES :                         info->i = 1; break;
+	case CPUINFO_INT_MAX_INSTRUCTION_BYTES :                         info->i = 5; break;
+	case CPUINFO_INT_MIN_CYCLES :                                    info->i = 1; break;
+	case CPUINFO_INT_MAX_CYCLES :                                    info->i = 20; /* rough guess */ break;
+	case CPUINFO_INT_INPUT_LINES :                                   info->i = M37710_LINE_MAX; break;
 
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM:	info->i = 16;				break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM: info->i = 24;				break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM: info->i = 0;				break;
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_DATA:	info->i = 0;				break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_DATA: 	info->i = 0;				break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_DATA: 	info->i = 0;				break;
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO:	info->i = 8;				break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO: 	info->i = 16;				break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO: 	info->i = 0;				break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 16; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 24; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM : info->i = 0; break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO :      info->i = 8; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO :      info->i = 16; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO :      info->i = 0; break;
 
-		case CPUINFO_INT_INPUT_STATE + M37710_LINE_IRQ0: 	info->i = 0;				break;
-		case CPUINFO_INT_INPUT_STATE + M37710_LINE_IRQ1: 	info->i = 0;				break;
-		case CPUINFO_INT_INPUT_STATE + M37710_LINE_IRQ2: 	info->i = 0;				break;
-		case CPUINFO_INT_INPUT_STATE + M37710_LINE_RESET:	info->i = 0;				break;
+	case CPUINFO_INT_INPUT_STATE + M37710_LINE_IRQ0 :        info->i = 0; break;
+	case CPUINFO_INT_INPUT_STATE + M37710_LINE_IRQ1 :        info->i = 0; break;
+	case CPUINFO_INT_INPUT_STATE + M37710_LINE_IRQ2 :        info->i = 0; break;
+	case CPUINFO_INT_INPUT_STATE + M37710_LINE_RESET :       info->i = 0; break;
 
-		case CPUINFO_INT_PREVIOUSPC:				info->i = REG_PPC;			break;
-		case CPUINFO_INT_PC:	 				info->i = (REG_PB | REG_PC);		break;
-		case CPUINFO_INT_SP:					info->i = m37710_get_sp();		break;
+	case CPUINFO_INT_PREVIOUSPC :                            info->i = REG_PPC; break;
+	case CPUINFO_INT_PC :                                    info->i = (REG_PB | REG_PC); break;
+	case CPUINFO_INT_SP :                                    info->i = m37710_get_sp(); break;
 
-		case CPUINFO_INT_REGISTER + M37710_PC:			info->i = m37710_get_reg(M37710_PC);	break;
-		case CPUINFO_INT_REGISTER + M37710_S:			info->i = m37710_get_reg(M37710_S);	break;
-		case CPUINFO_INT_REGISTER + M37710_P:			info->i = m37710_get_reg(M37710_P) | (m37710i_cpu.ipl<<8);	break;
-		case CPUINFO_INT_REGISTER + M37710_A:			info->i = m37710_get_reg(M37710_A);	break;
-		case CPUINFO_INT_REGISTER + M37710_B:			info->i = m37710_get_reg(M37710_B);	break;
-		case CPUINFO_INT_REGISTER + M37710_X:			info->i = m37710_get_reg(M37710_X);	break;
-		case CPUINFO_INT_REGISTER + M37710_Y:			info->i = m37710_get_reg(M37710_Y);	break;
-		case CPUINFO_INT_REGISTER + M37710_PB:			info->i = m37710_get_reg(M37710_PB);	break;
-		case CPUINFO_INT_REGISTER + M37710_DB:			info->i = m37710_get_reg(M37710_DB);	break;
-		case CPUINFO_INT_REGISTER + M37710_D:			info->i = m37710_get_reg(M37710_D);	break;
-		case CPUINFO_INT_REGISTER + M37710_E:			info->i = m37710_get_reg(M37710_E);	break;
-		case CPUINFO_INT_REGISTER + M37710_NMI_STATE:	info->i = m37710_get_reg(M37710_NMI_STATE); 	break;
-		case CPUINFO_INT_REGISTER + M37710_IRQ_STATE:	info->i = m37710_get_reg(M37710_IRQ_STATE); 	break;
+	case CPUINFO_INT_REGISTER + M37710_PC :                  info->i = m37710_get_reg(M37710_PC); break;
+	case CPUINFO_INT_REGISTER + M37710_S :                   info->i = m37710_get_reg(M37710_S); break;
+	case CPUINFO_INT_REGISTER + M37710_P :                   info->i = m37710_get_reg(M37710_P) | (m37710i_cpu.ipl << 8); break;
+	case CPUINFO_INT_REGISTER + M37710_A :                   info->i = m37710_get_reg(M37710_A); break;
+	case CPUINFO_INT_REGISTER + M37710_B :                   info->i = m37710_get_reg(M37710_B); break;
+	case CPUINFO_INT_REGISTER + M37710_X :                   info->i = m37710_get_reg(M37710_X); break;
+	case CPUINFO_INT_REGISTER + M37710_Y :                   info->i = m37710_get_reg(M37710_Y); break;
+	case CPUINFO_INT_REGISTER + M37710_PB :                  info->i = m37710_get_reg(M37710_PB); break;
+	case CPUINFO_INT_REGISTER + M37710_DB :                  info->i = m37710_get_reg(M37710_DB); break;
+	case CPUINFO_INT_REGISTER + M37710_D :                   info->i = m37710_get_reg(M37710_D); break;
+	case CPUINFO_INT_REGISTER + M37710_E :                   info->i = m37710_get_reg(M37710_E); break;
+	case CPUINFO_INT_REGISTER + M37710_NMI_STATE :   info->i = m37710_get_reg(M37710_NMI_STATE); break;
+	case CPUINFO_INT_REGISTER + M37710_IRQ_STATE :   info->i = m37710_get_reg(M37710_IRQ_STATE); break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case CPUINFO_PTR_SET_INFO:						info->setinfo = m37710_set_info;		break;
-		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = m37710_get_context;	break;
-		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = m37710_set_context;	break;
-		case CPUINFO_PTR_INIT:							info->init = m37710_init;				break;
-		case CPUINFO_PTR_RESET:							info->reset = m37710_reset;				break;
-		case CPUINFO_PTR_EXIT:							info->exit = m37710_exit;				break;
-		case CPUINFO_PTR_EXECUTE:						info->execute = m37710_execute;			break;
-		case CPUINFO_PTR_BURN:							info->burn = NULL;						break;
-		case CPUINFO_PTR_DISASSEMBLE:					info->disassemble = m37710_dasm;		break;
-		case CPUINFO_PTR_INSTRUCTION_COUNTER:			info->icount = &m37710_ICount;			break;
-		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = m37710i_register_layout;		break;
-		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = m37710i_window_layout;		break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case CPUINFO_PTR_SET_INFO :                                              info->setinfo = m37710_set_info; break;
+	case CPUINFO_PTR_GET_CONTEXT :                                   info->getcontext = m37710_get_context; break;
+	case CPUINFO_PTR_SET_CONTEXT :                                   info->setcontext = m37710_set_context; break;
+	case CPUINFO_PTR_INIT :                                                  info->init = m37710_init; break;
+	case CPUINFO_PTR_RESET :                                                 info->reset = m37710_reset; break;
+	case CPUINFO_PTR_EXIT :                                                  info->exit = m37710_exit; break;
+	case CPUINFO_PTR_EXECUTE :                                               info->execute = m37710_execute; break;
+	case CPUINFO_PTR_BURN :                                                  info->burn = NULL; break;
+	case CPUINFO_PTR_DISASSEMBLE :                                   info->disassemble = m37710_dasm; break;
+	case CPUINFO_PTR_INSTRUCTION_COUNTER :                   info->icount = &m37710_ICount; break;
+	case CPUINFO_PTR_REGISTER_LAYOUT :                               info->p = m37710i_register_layout; break;
+	case CPUINFO_PTR_WINDOW_LAYOUT :                                 info->p = m37710i_window_layout; break;
 
-		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM: info->internal_map = &construct_map_m37710_internal_map; break;
-		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_DATA:    info->internal_map = 0; break;
-		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_IO:      info->internal_map = 0; break;
+	case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM : info->internal_map = &construct_map_m37710_internal_map; break;
+	case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_DATA :    info->internal_map = 0; break;
+	case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_IO :      info->internal_map = 0; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case CPUINFO_STR_NAME:						strcpy(info->s = cpuintrf_temp_str(), "M37710"); break;
-		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "M7700"); break;
-		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.2"); break;
-		case CPUINFO_STR_CORE_FILE:					strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
-		case CPUINFO_STR_CORE_CREDITS:					strcpy(info->s = cpuintrf_temp_str(), "Copyright (c) 2004-2006 R. Belmont, based on G65816 by Karl Stenerud"); break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case CPUINFO_STR_NAME :                                          strcpy(info->s = cpuintrf_temp_str(), "M37710"); break;
+	case CPUINFO_STR_CORE_FAMILY :                                   strcpy(info->s = cpuintrf_temp_str(), "M7700"); break;
+	case CPUINFO_STR_CORE_VERSION :                                  strcpy(info->s = cpuintrf_temp_str(), "1.2"); break;
+	case CPUINFO_STR_CORE_FILE :                                     strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
+	case CPUINFO_STR_CORE_CREDITS :                                  strcpy(info->s = cpuintrf_temp_str(), "Copyright (c) 2004-2006 R. Belmont, based on G65816 by Karl Stenerud"); break;
 
-		case CPUINFO_STR_FLAGS:
-			sprintf(info->s = cpuintrf_temp_str(), "%c%c%c%c%c%c%c%c",
-				m37710i_cpu.flag_n & NFLAG_SET ? 'N':'.',
-				m37710i_cpu.flag_v & VFLAG_SET ? 'V':'.',
-				m37710i_cpu.flag_m & MFLAG_SET ? 'M':'.',
-				m37710i_cpu.flag_x & XFLAG_SET ? 'X':'.',
-				m37710i_cpu.flag_d & DFLAG_SET ? 'D':'.',
-				m37710i_cpu.flag_i & IFLAG_SET ? 'I':'.',
-				m37710i_cpu.flag_z == 0        ? 'Z':'.',
-				m37710i_cpu.flag_c & CFLAG_SET ? 'C':'.');
-			break;
+	case CPUINFO_STR_FLAGS :
+		sprintf(info->s = cpuintrf_temp_str(), "%c%c%c%c%c%c%c%c",
+			m37710i_cpu.flag_n & NFLAG_SET ? 'N' : '.',
+			m37710i_cpu.flag_v & VFLAG_SET ? 'V' : '.',
+			m37710i_cpu.flag_m & MFLAG_SET ? 'M' : '.',
+			m37710i_cpu.flag_x & XFLAG_SET ? 'X' : '.',
+			m37710i_cpu.flag_d & DFLAG_SET ? 'D' : '.',
+			m37710i_cpu.flag_i & IFLAG_SET ? 'I' : '.',
+			m37710i_cpu.flag_z == 0 ? 'Z' : '.',
+			m37710i_cpu.flag_c & CFLAG_SET ? 'C' : '.');
+		break;
 
-		case CPUINFO_STR_REGISTER + M37710_PC:			sprintf(info->s = cpuintrf_temp_str(), "PC:%04X", m37710i_cpu.pc); break;
-		case CPUINFO_STR_REGISTER + M37710_PB:			sprintf(info->s = cpuintrf_temp_str(), "PB:%02X", m37710i_cpu.pb>>16); break;
-		case CPUINFO_STR_REGISTER + M37710_DB:			sprintf(info->s = cpuintrf_temp_str(), "DB:%02X", m37710i_cpu.db>>16); break;
-		case CPUINFO_STR_REGISTER + M37710_D:			sprintf(info->s = cpuintrf_temp_str(), "D:%04X", m37710i_cpu.d); break;
-		case CPUINFO_STR_REGISTER + M37710_S:			sprintf(info->s = cpuintrf_temp_str(), "S:%04X", m37710i_cpu.s); break;
-		case CPUINFO_STR_REGISTER + M37710_P:			sprintf(info->s = cpuintrf_temp_str(), "P:%04X",
-																 (m37710i_cpu.flag_n&0x80)		|
-																((m37710i_cpu.flag_v>>1)&0x40)	|
-																m37710i_cpu.flag_m				|
-																m37710i_cpu.flag_x				|
-																m37710i_cpu.flag_d				|
-																m37710i_cpu.flag_i				|
-																((!m37710i_cpu.flag_z)<<1)		|
-																((m37710i_cpu.flag_c>>8)&1) | (m37710i_cpu.ipl<<8)); break;
-		case CPUINFO_STR_REGISTER + M37710_E:			sprintf(info->s = cpuintrf_temp_str(), "E:%d", m37710i_cpu.flag_e); break;
-		case CPUINFO_STR_REGISTER + M37710_A:			sprintf(info->s = cpuintrf_temp_str(), "A:%04X", m37710i_cpu.a | m37710i_cpu.b); break;
-		case CPUINFO_STR_REGISTER + M37710_B:			sprintf(info->s = cpuintrf_temp_str(), "B:%04X", m37710i_cpu.ba | m37710i_cpu.bb); break;
-		case CPUINFO_STR_REGISTER + M37710_X:			sprintf(info->s = cpuintrf_temp_str(), "X:%04X", m37710i_cpu.x); break;
-		case CPUINFO_STR_REGISTER + M37710_Y:			sprintf(info->s = cpuintrf_temp_str(), "Y:%04X", m37710i_cpu.y); break;
-		case CPUINFO_STR_REGISTER + M37710_IRQ_STATE:	sprintf(info->s = cpuintrf_temp_str(), "IRQ:%X", m37710i_cpu.line_irq); break;
+	case CPUINFO_STR_REGISTER + M37710_PC :                  sprintf(info->s = cpuintrf_temp_str(), "PC:%04X", m37710i_cpu.pc); break;
+	case CPUINFO_STR_REGISTER + M37710_PB :                  sprintf(info->s = cpuintrf_temp_str(), "PB:%02X", m37710i_cpu.pb >> 16); break;
+	case CPUINFO_STR_REGISTER + M37710_DB :                  sprintf(info->s = cpuintrf_temp_str(), "DB:%02X", m37710i_cpu.db >> 16); break;
+	case CPUINFO_STR_REGISTER + M37710_D :                   sprintf(info->s = cpuintrf_temp_str(), "D:%04X", m37710i_cpu.d); break;
+	case CPUINFO_STR_REGISTER + M37710_S :                   sprintf(info->s = cpuintrf_temp_str(), "S:%04X", m37710i_cpu.s); break;
+	case CPUINFO_STR_REGISTER + M37710_P :                   sprintf(info->s = cpuintrf_temp_str(), "P:%04X",
+			(m37710i_cpu.flag_n & 0x80) |
+			((m37710i_cpu.flag_v >> 1) & 0x40) |
+			m37710i_cpu.flag_m |
+			m37710i_cpu.flag_x |
+			m37710i_cpu.flag_d |
+			m37710i_cpu.flag_i |
+			((!m37710i_cpu.flag_z) << 1) |
+			((m37710i_cpu.flag_c >> 8) & 1) | (m37710i_cpu.ipl << 8)); break;
+	case CPUINFO_STR_REGISTER + M37710_E :                   sprintf(info->s = cpuintrf_temp_str(), "E:%d", m37710i_cpu.flag_e); break;
+	case CPUINFO_STR_REGISTER + M37710_A :                   sprintf(info->s = cpuintrf_temp_str(), "A:%04X", m37710i_cpu.a | m37710i_cpu.b); break;
+	case CPUINFO_STR_REGISTER + M37710_B :                   sprintf(info->s = cpuintrf_temp_str(), "B:%04X", m37710i_cpu.ba | m37710i_cpu.bb); break;
+	case CPUINFO_STR_REGISTER + M37710_X :                   sprintf(info->s = cpuintrf_temp_str(), "X:%04X", m37710i_cpu.x); break;
+	case CPUINFO_STR_REGISTER + M37710_Y :                   sprintf(info->s = cpuintrf_temp_str(), "Y:%04X", m37710i_cpu.y); break;
+	case CPUINFO_STR_REGISTER + M37710_IRQ_STATE :   sprintf(info->s = cpuintrf_temp_str(), "IRQ:%X", m37710i_cpu.line_irq); break;
 	}
 }
 
 /**
  * 37702 is identical except with an internal ROM, so just change the name
  */
-void m37702_get_info(UINT32 state, union cpuinfo *info)
+void m37702_get_info(UINT32 state, union cpuinfo* info)
 {
-	if (state == CPUINFO_STR_NAME)
-	{
+	if (state == CPUINFO_STR_NAME) {
 		strcpy(info->s = cpuintrf_temp_str(), "M37702");
 		return;
 	}

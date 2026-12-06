@@ -34,9 +34,9 @@
 #include "endianrw.h"
 #include "log.h"
 
-#define WAVE_FORMAT_PCM 0x0001 /* Microsoft Pulse Code Modulation (PCM) format */
+#define WAVE_FORMAT_PCM  0x0001 /* Microsoft Pulse Code Modulation (PCM) format */
 #define IBM_FORMAT_MULAW 0x0101 /* IBM mu-law format */
-#define IBM_FORMAT_ALAW 0x0102 /* IBM a-law format */
+#define IBM_FORMAT_ALAW  0x0102 /* IBM a-law format */
 #define IBM_FORMAT_ADPCM 0x0103 /* IBM AVC Adaptive Differential Pulse Code Modulation format */
 
 static adv_error le_uint16_fwrite(FILE* f, unsigned v)

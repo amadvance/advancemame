@@ -54,9 +54,9 @@
 static void apple1_kbd_poll(int dummy);
 static void apple1_kbd_strobe_end(int dummy);
 
-static READ8_HANDLER( apple1_pia0_kbdin );
-static WRITE8_HANDLER( apple1_pia0_dspout );
-static WRITE8_HANDLER( apple1_pia0_dsp_write_signal );
+static READ8_HANDLER(apple1_pia0_kbdin);
+static WRITE8_HANDLER(apple1_pia0_dspout);
+static WRITE8_HANDLER(apple1_pia0_dsp_write_signal);
 
 static void apple1_dsp_ready_start(int dummy);
 static void apple1_dsp_ready_end(int dummy);
@@ -70,18 +70,18 @@ static void apple1_dsp_ready_end(int dummy);
 
 static const pia6821_interface apple1_pia0 =
 {
-	apple1_pia0_kbdin,				/* Port A input (keyboard) */
-	0,								/* Port B input (display status) */
-	0,								/* CA1 input (key pressed) */
-	0,								/* CB1 input (display ready) */
-	0,								/* CA2 not used as input */
-	0,								/* CB2 not used as input */
-	0,								/* Port A not used as output */
-	apple1_pia0_dspout,				/* Port B output (display) */
-	0,								/* CA2 not used as output */
-	apple1_pia0_dsp_write_signal,	/* CB2 output (display write) */
-	0,								/* IRQA not connected */
-	0								/* IRQB not connected */
+	apple1_pia0_kbdin,            /* Port A input (keyboard) */
+	0,                            /* Port B input (display status) */
+	0,                            /* CA1 input (key pressed) */
+	0,                            /* CB1 input (display ready) */
+	0,                            /* CA2 not used as input */
+	0,                            /* CB2 not used as input */
+	0,                            /* Port A not used as output */
+	apple1_pia0_dspout,           /* Port B output (display) */
+	0,                            /* CA2 not used as output */
+	apple1_pia0_dsp_write_signal, /* CB2 output (display write) */
+	0,                            /* IRQA not connected */
+	0                             /* IRQB not connected */
 };
 
 /*
@@ -96,7 +96,7 @@ static const pia6821_interface apple1_pia0 =
  * form of the underscore.
  */
 
-#define ESCAPE	'\x1b'
+#define ESCAPE '\x1b'
 
 static const UINT8 apple1_unshifted_keymap[] =
 {
@@ -139,17 +139,16 @@ static const UINT8 apple1_control_keymap[] =
 
 static int apple1_kbd_data = 0;
 
-
 /**
  * *  DRIVER_INIT:  driver-specific setup, executed once at MESS startup.
  */
-DRIVER_INIT( apple1 )
+DRIVER_INIT(apple1)
 {
 	/* Set up the handlers for MESS's dynamically-sized RAM. */
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM,
-								 0x0000, mess_ram_size - 1, 0, 0, MRA8_BANK1);
+		0x0000, mess_ram_size - 1, 0, 0, MRA8_BANK1);
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM,
-								  0x0000, mess_ram_size - 1, 0, 0, MWA8_BANK1);
+		0x0000, mess_ram_size - 1, 0, 0, MWA8_BANK1);
 	memory_set_bankptr(1, mess_ram);
 
 	pia_config(0, PIA_8BIT | PIA_AUTOSENSE, &apple1_pia0);
@@ -169,19 +168,17 @@ DRIVER_INIT( apple1 )
 	timer_pulse(TIME_IN_HZ(120), 0, apple1_kbd_poll);
 }
 
-
 /**
  * *  MACHINE_RESET:  actions to perform on each cold boot.
  */
-MACHINE_RESET( apple1 )
+MACHINE_RESET(apple1)
 {
 	/* Reset the PIA and the display hardware. */
 	pia_reset();
 	apple1_vh_dsp_clr();
 }
 
-
-static int apple1_verify_header (UINT8 *data)
+static int apple1_verify_header(UINT8* data)
 {
 	/* Verify the format for the snapshot */
 	if ((data[0] == 'L') &&
@@ -192,18 +189,15 @@ static int apple1_verify_header (UINT8 *data)
 		(data[7] == 'D') &&
 		(data[8] == 'A') &&
 		(data[9] == 'T') &&
-		(data[10]== 'A') &&
-		(data[11]== ':'))
-	{
-		return(IMAGE_VERIFY_PASS);
-	}
-	else
-	{
-		return(IMAGE_VERIFY_FAIL);
+		(data[10] == 'A') &&
+		(data[11] == ':')) {
+		return IMAGE_VERIFY_PASS;
+	} else {
+		return IMAGE_VERIFY_FAIL;
 	}
 }
 
-#define SNAP_HEADER_LEN			12
+#define SNAP_HEADER_LEN 12
 
 /**
  * *  snapshot_load_apple1
@@ -221,7 +215,7 @@ static int apple1_verify_header (UINT8 *data)
 SNAPSHOT_LOAD(apple1)
 {
 	UINT64 filesize, datasize;
-	UINT8 *snapbuf, *snapptr;
+	UINT8* snapbuf, * snapptr;
 	UINT16 start_addr, end_addr, addr;
 
 	filesize = mame_fsize(fp);
@@ -233,8 +227,7 @@ SNAPSHOT_LOAD(apple1)
 		return INIT_FAIL;
 
 	/* Verify the snapshot header */
-	if (apple1_verify_header(snapbuf) == IMAGE_VERIFY_FAIL)
-	{
+	if (apple1_verify_header(snapbuf) == IMAGE_VERIFY_FAIL) {
 		printf("apple1 - Snapshot Header is in incorrect format - needs to be LOAD:xxyyDATA:\n");
 		return INIT_FAIL;
 	}
@@ -248,22 +241,20 @@ SNAPSHOT_LOAD(apple1)
 	end_addr = start_addr + datasize - 1;
 
 	if ((start_addr < 0xE000 && end_addr > mess_ram_size - 1)
-		|| end_addr > 0xEFFF)
-	{
+		|| end_addr > 0xEFFF) {
 		printf("apple1 - Snapshot won't fit in this memory configuration;\n"
-			   "needs memory from $%04X to $%04X.\n", start_addr, end_addr);
+			"needs memory from $%04X to $%04X.\n", start_addr, end_addr);
 		return INIT_FAIL;
 	}
 
 	/* Copy the data into memory space. */
 	for (addr = start_addr, snapptr = snapbuf + SNAP_HEADER_LEN;
-		 addr <= end_addr;
-		 addr++, snapptr++)
+		addr <= end_addr;
+		addr++, snapptr++)
 		program_write_byte(addr, *snapptr);
 
 	return INIT_PASS;
 }
-
 
 /**
  * *  apple1_kbd_poll
@@ -297,33 +288,27 @@ static void apple1_kbd_poll(int dummy)
 	/* First we check the RESET and CLEAR SCREEN pushbutton switches. */
 
 	/* The RESET switch resets the CPU and the 6820 PIA. */
-	if (readinputport(5) & 0x0001)
-	{
+	if (readinputport(5) & 0x0001) {
 		if (!reset_flag) {
 			reset_flag = 1;
 			/* using PULSE_LINE does not allow us to press and hold key */
 			cpunum_set_input_line(0, INPUT_LINE_RESET, ASSERT_LINE);
 			pia_reset();
 		}
-	}
-	else if (reset_flag) {
+	} else if (reset_flag) {
 		/* RESET released--allow the processor to continue. */
 		reset_flag = 0;
 		cpunum_set_input_line(0, INPUT_LINE_RESET, CLEAR_LINE);
 	}
 
 	/* The CLEAR SCREEN switch clears the video hardware. */
-	if (readinputport(5) & 0x0002)
-	{
-		if (!apple1_vh_clrscrn_pressed)
-		{
+	if (readinputport(5) & 0x0002) {
+		if (!apple1_vh_clrscrn_pressed) {
 			/* Ignore further video writes, and clear the screen. */
 			apple1_vh_clrscrn_pressed = 1;
 			apple1_vh_dsp_clr();
 		}
-	}
-	else if (apple1_vh_clrscrn_pressed)
-	{
+	} else if (apple1_vh_clrscrn_pressed) {
 		/* CLEAR SCREEN released--pay attention to video writes again. */
 		apple1_vh_clrscrn_pressed = 0;
 	}
@@ -343,22 +328,19 @@ static void apple1_kbd_poll(int dummy)
 	shiftkeys = readinputport(4) & 0x0003;
 	ctrlkeys = readinputport(4) & 0x000c;
 
-	for (port = 0; port < 4; port++)
-	{
+	for (port = 0; port < 4; port++) {
 		UINT32 portval = readinputport(port);
 		UINT32 newkeys = portval & ~(kbd_last_scan[port]);
 
-		if (newkeys)
-		{
+		if (newkeys) {
 			key_pressed = 1;
 			for (bit = 0; bit < 16; bit++) {
-				if (newkeys & 1)
-				{
+				if (newkeys & 1) {
 					apple1_kbd_data = (ctrlkeys)
-					  ? apple1_control_keymap[port*16 + bit]
+					  ? apple1_control_keymap[port * 16 + bit]
 					  : (shiftkeys)
-					  ? apple1_shifted_keymap[port*16 + bit]
-					  : apple1_unshifted_keymap[port*16 + bit];
+					  ? apple1_shifted_keymap[port * 16 + bit]
+					  : apple1_unshifted_keymap[port * 16 + bit];
 				}
 				newkeys >>= 1;
 			}
@@ -366,8 +348,7 @@ static void apple1_kbd_poll(int dummy)
 		kbd_last_scan[port] = portval;
 	}
 
-	if (key_pressed)
-	{
+	if (key_pressed) {
 		/*
 		 * The keyboard will pulse its strobe line when a key is
 		 * pressed.  A 10-usec pulse is typical.
@@ -383,8 +364,7 @@ static void apple1_kbd_strobe_end(int dummy)
 	pia_set_input_ca1(0, 0);
 }
 
-
-static READ8_HANDLER( apple1_pia0_kbdin )
+static READ8_HANDLER(apple1_pia0_kbdin)
 {
 	/*
 	 * Bit 7 of the keyboard input is permanently wired high.  This is
@@ -393,13 +373,13 @@ static READ8_HANDLER( apple1_pia0_kbdin )
 	return apple1_kbd_data | 0x80;
 }
 
-static WRITE8_HANDLER( apple1_pia0_dspout )
+static WRITE8_HANDLER(apple1_pia0_dspout)
 {
 	/* Send an ASCII character to the video hardware. */
 	apple1_vh_dsp_w(data);
 }
 
-static WRITE8_HANDLER( apple1_pia0_dsp_write_signal )
+static WRITE8_HANDLER(apple1_pia0_dsp_write_signal)
 {
 	/*
 	 * PIA output CB2 is inverted to become the DA signal, used to
@@ -444,7 +424,6 @@ static void apple1_dsp_ready_end(int dummy)
 	 */
 	pia_set_input_cb1(0, 1);
 }
-
 
 /**
  * *  Cassette interface I/O
@@ -497,7 +476,7 @@ static void apple1_dsp_ready_end(int dummy)
  * *  addresses.  No error detection was provided.  Multiple records
  * *  could be placed on a single tape.
  */
-static mess_image *cassette_device_image(void)
+static mess_image* cassette_device_image(void)
 {
 	return image_from_devtype_and_index(IO_CASSETTE, 0);
 }
@@ -514,15 +493,14 @@ static void cassette_toggle_output(void)
 
 	cassette_output_flipflop = !cassette_output_flipflop;
 	cassette_output(cassette_device_image(),
-					cassette_output_flipflop ? 1.0 : -1.0);
+		cassette_output_flipflop ? 1.0 : -1.0);
 }
 
-READ8_HANDLER( apple1_cassette_r )
+READ8_HANDLER(apple1_cassette_r)
 {
 	cassette_toggle_output();
 
-	if (offset <= 0x7f)
-	{
+	if (offset <= 0x7f) {
 		/*
 		 * If the access is to address range $C000-$C07F, the cassette
 		 * input signal is ignored .  In this case the value read
@@ -531,9 +509,7 @@ READ8_HANDLER( apple1_cassette_r )
 		 */
 
 		return program_read_byte(0xc100 + offset);
-	}
-    else
-	{
+	} else {
 		/*
 		 * For accesses to address range $C080-$C0FF, the cassette
 		 * input signal is enabled.  If the signal is low, the value
@@ -558,7 +534,7 @@ READ8_HANDLER( apple1_cassette_r )
 	}
 }
 
-WRITE8_HANDLER( apple1_cassette_w )
+WRITE8_HANDLER(apple1_cassette_w)
 {
 	/*
 	 * Writes toggle the output flip-flop in the same way that reads
@@ -571,3 +547,4 @@ WRITE8_HANDLER( apple1_cassette_w )
 
 	cassette_toggle_output();
 }
+

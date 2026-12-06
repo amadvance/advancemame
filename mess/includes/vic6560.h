@@ -45,7 +45,6 @@
  * pixel ratio seems to be different on pal and ntsc
  */
 
-
 /*
  * commodore vic20 notes
  * 6560 adress line 13 is connected inverted to address line 15 of the board
@@ -56,76 +55,75 @@
 /* call to init videodriver */
 /* pal version */
 /* dma_read: videochip fetched 12 bit data from system bus */
-extern void vic6560_init (int (*dma_read) (int), int (*dma_read_color) (int));
-extern void vic6561_init (int (*dma_read) (int), int (*dma_read_color) (int));
+extern void vic6560_init(int (*dma_read)(int), int (*dma_read_color) (int));
+extern void vic6561_init(int (*dma_read)(int), int (*dma_read_color) (int));
 
 /* internal */
 extern bool vic6560_pal;
 
 /* to be inserted in MachineDriver-Structure */
 
-
 #define VIC6560_VRETRACERATE 60
 #define VIC6561_VRETRACERATE 50
-#define VIC656X_VRETRACERATE (vic6560_pal?VIC6561_VRETRACERATE:VIC6560_VRETRACERATE)
+#define VIC656X_VRETRACERATE (vic6560_pal ? VIC6561_VRETRACERATE : VIC6560_VRETRACERATE)
 #define VIC656X_HRETRACERATE 15625
 
-#define VIC6560_MAME_XPOS  4		   /* xleft not displayed */
-#define VIC6560_MAME_YPOS  10		   /* y up not displayed */
+#define VIC6560_MAME_XPOS  4  /* xleft not displayed */
+#define VIC6560_MAME_YPOS  10 /* y up not displayed */
 #define VIC6561_MAME_XPOS  20
 #define VIC6561_MAME_YPOS  10
-#define VIC656X_MAME_XPOS   (vic6560_pal?VIC6561_MAME_XPOS:VIC6560_MAME_XPOS)
-#define VIC656X_MAME_YPOS   (vic6560_pal?VIC6561_MAME_YPOS:VIC6560_MAME_YPOS)
-#define VIC6560_MAME_XSIZE	200
-#define VIC6560_MAME_YSIZE	248
-#define VIC6561_MAME_XSIZE	224
-#define VIC6561_MAME_YSIZE	296
-#define VIC656X_MAME_XSIZE   (vic6560_pal?VIC6561_MAME_XSIZE:VIC6560_MAME_XSIZE)
-#define VIC656X_MAME_YSIZE   (vic6560_pal?VIC6561_MAME_YSIZE:VIC6560_MAME_YSIZE)
+#define VIC656X_MAME_XPOS  (vic6560_pal ? VIC6561_MAME_XPOS : VIC6560_MAME_XPOS)
+#define VIC656X_MAME_YPOS  (vic6560_pal ? VIC6561_MAME_YPOS : VIC6560_MAME_YPOS)
+#define VIC6560_MAME_XSIZE 200
+#define VIC6560_MAME_YSIZE 248
+#define VIC6561_MAME_XSIZE 224
+#define VIC6561_MAME_YSIZE 296
+#define VIC656X_MAME_XSIZE (vic6560_pal ? VIC6561_MAME_XSIZE : VIC6560_MAME_XSIZE)
+#define VIC656X_MAME_YSIZE (vic6560_pal ? VIC6561_MAME_YSIZE : VIC6560_MAME_YSIZE)
 /* real values */
 #define VIC6560_LINES 261
 #define VIC6561_LINES 312
-#define VIC656X_LINES (vic6560_pal?VIC6561_LINES:VIC6560_LINES)
+#define VIC656X_LINES (vic6560_pal ? VIC6561_LINES : VIC6560_LINES)
 /* #define VREFRESHINLINES 9 */
-#define VIC6560_XSIZE	(4+201)		   /* 4 left not visible */
-#define VIC6560_YSIZE	(10+251)	   /* 10 not visible */
+#define VIC6560_XSIZE (4 + 201)  /* 4 left not visible */
+#define VIC6560_YSIZE (10 + 251) /* 10 not visible */
 /* cycles 65 */
-#define VIC6561_XSIZE	(20+229)	   /* 20 left not visible */
-#define VIC6561_YSIZE	(10+302)	   /* 10 not visible */
+#define VIC6561_XSIZE (20 + 229) /* 20 left not visible */
+#define VIC6561_YSIZE (10 + 302) /* 10 not visible */
 /* cycles 71 */
-#define VIC656X_XSIZE (vic6560_pal?VIC6561_XSIZE:VIC6560_XSIZE)
-#define VIC656X_YSIZE (vic6560_pal?VIC6561_YSIZE:VIC6560_YSIZE)
+#define VIC656X_XSIZE (vic6560_pal ? VIC6561_XSIZE : VIC6560_XSIZE)
+#define VIC656X_YSIZE (vic6560_pal ? VIC6561_YSIZE : VIC6560_YSIZE)
 
 /*
  * the following values depend on the VIC clock,
  * but to achieve TV-frequency the clock must have a fix frequency
  */
-#define VIC6560_CLOCK	(14318181/14)
-#define VIC6561_CLOCK	(4433618/4)
-#define VIC656X_CLOCK	(vic6560_pal?VIC6561_CLOCK:VIC6560_CLOCK)
+#define VIC6560_CLOCK (14318181 / 14)
+#define VIC6561_CLOCK (4433618 / 4)
+#define VIC656X_CLOCK (vic6560_pal ? VIC6561_CLOCK : VIC6560_CLOCK)
 
-
-extern VIDEO_START( vic6560 );
-extern VIDEO_UPDATE( vic6560 );
+extern VIDEO_START(vic6560);
+extern VIDEO_UPDATE(vic6560);
 extern unsigned char vic6560_palette[16 * 3];
 
 /* to be inserted in GameDriver-Structure */
 extern struct CustomSound_interface vic6560_sound_interface;
 
-extern INTERRUPT_GEN( vic656x_raster_interrupt );
+extern INTERRUPT_GEN(vic656x_raster_interrupt);
 
 /* to be called when writting to port */
-extern WRITE8_HANDLER ( vic6560_port_w );
+extern WRITE8_HANDLER(vic6560_port_w);
 
 /* to be called when reading from port */
-extern  READ8_HANDLER ( vic6560_port_r );
+extern READ8_HANDLER(vic6560_port_r);
 
 /* private area */
 
 /* from sndhrdw/pc.c */
-void *vic6560_custom_start(int clock, const struct CustomSound_interface *config);
-void vic6560_soundport_w (int mode, int data);
+void* vic6560_custom_start(int clock, const struct CustomSound_interface* config);
+void vic6560_soundport_w(int mode, int data);
 
 extern UINT8 vic6560[16];
 
 #endif
+

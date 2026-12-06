@@ -114,8 +114,8 @@ adv_bool advance_video_is_programmable(const struct advance_video_context* conte
 static adv_bool video_is_generable(const struct advance_video_context* context)
 {
 	return (context->config.adjust & ADJUST_GENERATE) != 0
-	       && advance_video_is_programmable(context)
-	       && context->config.interpolate.mac > 0;
+		&& advance_video_is_programmable(context)
+		&& context->config.interpolate.mac > 0;
 }
 
 /**
@@ -1144,7 +1144,7 @@ static adv_error video_init_state(struct advance_video_context* context, struct 
 	context->state.frame_counter = 0;
 
 	context->state.fastest_limit = 0; /* initialize the fastest frame counter */
-	context->state.fastest_flag = 0; /* not active until the first reset call */
+	context->state.fastest_flag = 0;  /* not active until the first reset call */
 
 	context->state.measure_flag = 0; /* not active until the first reset call */
 

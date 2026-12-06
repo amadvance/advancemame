@@ -2,10 +2,8 @@
 // copyright-holders:Raphael Nabet
 #include "driver.h"
 
-
 /* register ids for tx0_get_reg/tx0_set_reg */
-enum
-{
+enum {
 	TX0_MBR=1, TX0_AC, TX0_MAR, TX0_PC, TX0_IR, TX0_LR, TX0_XR, TX0_PF,
 	TX0_TBR, TX0_TAC,
 	TX0_TSS00, TX0_TSS01, TX0_TSS02, TX0_TSS03, TX0_TSS04, TX0_TSS05, TX0_TSS06, TX0_TSS07,
@@ -14,15 +12,14 @@ enum
 	TX0_STOP_CYC0, TX0_STOP_CYC1,
 	TX0_RUN, TX0_RIM,
 	TX0_CYCLE, TX0_IOH, TX0_IOS,
-	TX0_RESET,			/* hack, do not use directly, use tx0_pulse_reset instead */
-	TX0_IO_COMPLETE		/* hack, do not use directly, use tx0_pulse_io_complete instead */
+	TX0_RESET,      /* hack, do not use directly, use tx0_pulse_reset instead */
+	TX0_IO_COMPLETE /* hack, do not use directly, use tx0_pulse_io_complete instead */
 };
 
-#define tx0_pulse_reset()		cpunum_set_reg(0, TX0_RESET, 0)
-#define tx0_pulse_io_complete()	cpunum_set_reg(0, TX0_IO_COMPLETE, 0)
+#define tx0_pulse_reset()       cpunum_set_reg(0, TX0_RESET, 0)
+#define tx0_pulse_io_complete() cpunum_set_reg(0, TX0_IO_COMPLETE, 0)
 
-typedef struct tx0_reset_param_t
-{
+typedef struct tx0_reset_param_t {
 	/*
 	 * 8 standard I/O handlers:
 	 *  0: cpy (8kW only)
@@ -42,13 +39,14 @@ typedef struct tx0_reset_param_t
 } tx0_reset_param_t;
 
 /* PUBLIC FUNCTIONS */
-void tx0_64kw_get_info(UINT32 state, union cpuinfo *info);
-void tx0_8kw_get_info(UINT32 state, union cpuinfo *info);
+void tx0_64kw_get_info(UINT32 state, union cpuinfo* info);
+void tx0_8kw_get_info(UINT32 state, union cpuinfo* info);
 
-#define READ_TX0_18BIT(A) ((signed)program_read_dword_32be((A)<<2))
-#define WRITE_TX0_18BIT(A,V) (program_write_dword_32be((A)<<2,(V)))
+#define READ_TX0_18BIT(A)     ((signed)program_read_dword_32be((A) << 2))
+#define WRITE_TX0_18BIT(A, V) (program_write_dword_32be((A) << 2, (V)))
 
 #ifdef MAME_DEBUG
-extern unsigned dasmtx0_64kw(char *buffer, unsigned pc);
-extern unsigned dasmtx0_8kw(char *buffer, unsigned pc);
+extern unsigned dasmtx0_64kw(char* buffer, unsigned pc);
+extern unsigned dasmtx0_8kw(char* buffer, unsigned pc);
 #endif
+

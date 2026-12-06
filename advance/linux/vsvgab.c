@@ -31,6 +31,7 @@
 #include "portable.h"
 
 #include "vsvgab.h"
+#include "extra.h"
 #include "video.h"
 #include "log.h"
 #include "oslinux.h"
@@ -143,26 +144,26 @@ adv_error svgalib_init(int device_id, adv_output output, unsigned overlay_size, 
 
 	/* allow only a subset of drivers */
 	switch (chipset) {
-	case NV3:
-	case TRIDENT:
-	case RENDITION:
-	case G400:
-	case SAVAGE:
-	case MILLENNIUM:
-	case R128:
-	case BANSHEE:
-	case SIS:
-	case I740:
+	case NV3 :
+	case TRIDENT :
+	case RENDITION :
+	case G400 :
+	case SAVAGE :
+	case MILLENNIUM :
+	case R128 :
+	case BANSHEE :
+	case SIS :
+	case I740 :
 /*	case I810 : */ /* Version 1.9.17 doesn't work with most recent Intel boards */
-	case LAGUNA:
-	case RAGE:
-	case MX:
-	case ET6000:
-	case S3:
-	case ARK:
-	case APM:
+	case LAGUNA :
+	case RAGE :
+	case MX :
+	case ET6000 :
+	case S3 :
+	case ARK :
+	case APM :
 		break;
-	default:
+	default :
 		error_set("Video board unsupported.\n");
 		return -1;
 	}
@@ -173,7 +174,7 @@ adv_error svgalib_init(int device_id, adv_output output, unsigned overlay_size, 
 		| VIDEO_DRIVER_FLAGS_INTERNAL_DANGEROUSCHANGE;
 
 	switch (chipset) {
-	case BANSHEE:
+	case BANSHEE :
 		/* the banshee driver doesn't work in 16 bit mode, only with the 15 bit (at version 1.9.17) */
 		log_std(("video:svgalib: disable 16 bit modes not supported by this driver\n"));
 		svgalib_state.flags &= ~VIDEO_DRIVER_FLAGS_MODE_BGR16;
@@ -181,12 +182,12 @@ adv_error svgalib_init(int device_id, adv_output output, unsigned overlay_size, 
 	}
 
 	switch (chipset) {
-	case NV3:  /* TNT support interlace, but GeForce not */
-	case RENDITION:
-	case PM2:
-	case I740:
-	case I810:
-	case APM:
+	case NV3 : /* TNT support interlace, but GeForce not */
+	case RENDITION :
+	case PM2 :
+	case I740 :
+	case I810 :
+	case APM :
 		log_std(("video:svgalib: disable interlace modes not supported by this driver\n"));
 		svgalib_state.flags &= ~VIDEO_DRIVER_FLAGS_PROGRAMMABLE_INTERLACE;
 		break;
@@ -207,16 +208,16 @@ void svgalib_done(void)
 }
 
 /* Flags copied from svgalib/src/timings.h */
-#define SVGALIB_PHSYNC 0x1 /* Positive hsync polarity. */
-#define SVGALIB_NHSYNC 0x2 /* Negative hsync polarity. */
-#define SVGALIB_PVSYNC 0x4 /* Positive vsync polarity. */
-#define SVGALIB_NVSYNC 0x8 /* Negative vsync polarity. */
-#define SVGALIB_INTERLACED 0x10 /* Mode has interlaced timing. */
-#define SVGALIB_DOUBLESCAN 0x20 /* Mode uses doublescan. */
-#define SVGALIB_TVMODE 0x200 /* Enable the TV output. */
-#define SVGALIB_TVPAL 0x400 /* Use the PAL format. */
-#define SVGALIB_TVNTSC 0x800 /* Use the NTSC format. */
-#define SVGALIB_FORCE 0x1000 /* Force the use of this modeline. */
+#define SVGALIB_PHSYNC     0x1    /* Positive hsync polarity. */
+#define SVGALIB_NHSYNC     0x2    /* Negative hsync polarity. */
+#define SVGALIB_PVSYNC     0x4    /* Positive vsync polarity. */
+#define SVGALIB_NVSYNC     0x8    /* Negative vsync polarity. */
+#define SVGALIB_INTERLACED 0x10   /* Mode has interlaced timing. */
+#define SVGALIB_DOUBLESCAN 0x20   /* Mode uses doublescan. */
+#define SVGALIB_TVMODE     0x200  /* Enable the TV output. */
+#define SVGALIB_TVPAL      0x400  /* Use the PAL format. */
+#define SVGALIB_TVNTSC     0x800  /* Use the NTSC format. */
+#define SVGALIB_FORCE      0x1000 /* Force the use of this modeline. */
 
 adv_error svgalib_mode_set(const svgalib_video_mode* mode)
 {
@@ -253,31 +254,31 @@ adv_error svgalib_mode_set(const svgalib_video_mode* mode)
 
 	log_std(("video:svgalib: vga_addtiming(%d, %d, %d, %d, %d, %d, %d, %d, %d, %d)\n",
 		mode->crtc.pixelclock / 1000, mode->crtc.hde, mode->crtc.hrs, mode->crtc.hre, mode->crtc.ht, mode->crtc.vde, mode->crtc.vrs, mode->crtc.vre, mode->crtc.vt, flags
-		));
+	));
 
 	svgalib_state.index = mode->index;
 	switch (mode->index) {
-	case MODE_FLAGS_INDEX_PALETTE8:
+	case MODE_FLAGS_INDEX_PALETTE8 :
 		bytes_per_pixel = 1;
 		colors = 1 << 8;
 		break;
-	case MODE_FLAGS_INDEX_BGR15:
+	case MODE_FLAGS_INDEX_BGR15 :
 		bytes_per_pixel = 2;
 		colors = 1 << 15;
 		break;
-	case MODE_FLAGS_INDEX_BGR16:
+	case MODE_FLAGS_INDEX_BGR16 :
 		bytes_per_pixel = 2;
 		colors = 1 << 16;
 		break;
-	case MODE_FLAGS_INDEX_BGR24:
+	case MODE_FLAGS_INDEX_BGR24 :
 		bytes_per_pixel = 3;
 		colors = 1 << 24;
 		break;
-	case MODE_FLAGS_INDEX_BGR32:
+	case MODE_FLAGS_INDEX_BGR32 :
 		bytes_per_pixel = 4;
 		colors = 1 << 24;
 		break;
-	default:
+	default :
 		error_set("Invalid index mode.\n");
 		return -1;
 	}
@@ -346,7 +347,7 @@ adv_error svgalib_mode_set(const svgalib_video_mode* mode)
 	svgalib_state.bytes_per_pixel = modeinfo->bytesperpixel;
 	svgalib_state.bytes_per_scanline = modeinfo->linewidth;
 	switch (modeinfo->colors) {
-	case 1 << 8:
+	case 1 << 8 :
 			svgalib_state.red_len = 0;
 		svgalib_state.red_pos = 0;
 		svgalib_state.green_len = 0;
@@ -354,7 +355,7 @@ adv_error svgalib_mode_set(const svgalib_video_mode* mode)
 		svgalib_state.blue_len = 0;
 		svgalib_state.blue_pos = 0;
 		break;
-	case 1 << 15:
+	case 1 << 15 :
 			if ((modeinfo->flags & RGB_MISORDERED) == 0) {
 			svgalib_state.red_len = 5;
 			svgalib_state.red_pos = 10;
@@ -371,7 +372,7 @@ adv_error svgalib_mode_set(const svgalib_video_mode* mode)
 			svgalib_state.blue_pos = 10;
 			}
 			break;
-	case 1 << 16:
+	case 1 << 16 :
 			svgalib_state.red_len = 5;
 		svgalib_state.red_pos = 11;
 		svgalib_state.green_len = 6;
@@ -379,7 +380,7 @@ adv_error svgalib_mode_set(const svgalib_video_mode* mode)
 		svgalib_state.blue_len = 5;
 		svgalib_state.blue_pos = 0;
 		break;
-	case 1 << 24:
+	case 1 << 24 :
 			svgalib_state.red_len = 8;
 		svgalib_state.red_pos = 16;
 		svgalib_state.green_len = 8;
@@ -577,15 +578,9 @@ adv_error svgalib_mode_generate(svgalib_video_mode* mode, const adv_crtc* crtc, 
 	return 0;
 }
 
-#define COMPARE(a, b) \
-	if (a < b) \
-		return -1; \
-	if (a > b) \
-		return 1
-
 int svgalib_mode_compare(const svgalib_video_mode* a, const svgalib_video_mode* b)
 {
-	COMPARE(a->index, b->index);
+	ADV_COMPARE_RETURN(a->index, b->index);
 	return crtc_compare(&a->crtc, &b->crtc);
 }
 

@@ -11,46 +11,39 @@
 #include "mamecore.h"
 #include "basicdsk.h"
 
-static floperr_t basicdsk_read_sector(floppy_image *floppy, int head, int track, int sector, void *buffer, size_t buflen);
-static floperr_t basicdsk_write_sector(floppy_image *floppy, int head, int track, int sector, const void *buffer, size_t buflen);
-static floperr_t basicdsk_read_indexed_sector(floppy_image *floppy, int head, int track, int sector, void *buffer, size_t buflen);
-static floperr_t basicdsk_write_indexed_sector(floppy_image *floppy, int head, int track, int sector, const void *buffer, size_t buflen);
-static floperr_t basicdsk_get_sector_length(floppy_image *floppy, int head, int track, int sector, UINT32 *sector_length);
-static floperr_t basicdsk_get_indexed_sector_info(floppy_image *floppy, int head, int track, int sector_index, int *cylinder, int *side, int *sector, UINT32 *sector_length);
-static int basicdsk_get_heads_per_disk(floppy_image *floppy);
-static int basicdsk_get_tracks_per_disk(floppy_image *floppy);
-static floperr_t basicdsk_format_track(floppy_image *floppy, int head, int track, option_resolution *params);
+static floperr_t basicdsk_read_sector(floppy_image* floppy, int head, int track, int sector, void* buffer, size_t buflen);
+static floperr_t basicdsk_write_sector(floppy_image* floppy, int head, int track, int sector, const void* buffer, size_t buflen);
+static floperr_t basicdsk_read_indexed_sector(floppy_image* floppy, int head, int track, int sector, void* buffer, size_t buflen);
+static floperr_t basicdsk_write_indexed_sector(floppy_image* floppy, int head, int track, int sector, const void* buffer, size_t buflen);
+static floperr_t basicdsk_get_sector_length(floppy_image* floppy, int head, int track, int sector, UINT32* sector_length);
+static floperr_t basicdsk_get_indexed_sector_info(floppy_image* floppy, int head, int track, int sector_index, int* cylinder, int* side, int* sector, UINT32* sector_length);
+static int basicdsk_get_heads_per_disk(floppy_image* floppy);
+static int basicdsk_get_tracks_per_disk(floppy_image* floppy);
+static floperr_t basicdsk_format_track(floppy_image* floppy, int head, int track, option_resolution* params);
 
+#define BASICDSK_TAG "basicdsktag"
 
-
-#define BASICDSK_TAG	"basicdsktag"
-
-struct basicdsk_tag
-{
+struct basicdsk_tag {
 	struct basicdsk_geometry geometry;
 };
 
-
-
-static const struct basicdsk_geometry *get_geometry(floppy_image *floppy)
+static const struct basicdsk_geometry* get_geometry(floppy_image* floppy)
 {
-	const struct basicdsk_tag *tag;
+	const struct basicdsk_tag* tag;
 	tag = floppy_tag(floppy, BASICDSK_TAG);
 	return &tag->geometry;
 }
 
-
-
-floperr_t basicdsk_construct(floppy_image *floppy, const struct basicdsk_geometry *geometry)
+floperr_t basicdsk_construct(floppy_image* floppy, const struct basicdsk_geometry* geometry)
 {
-	struct basicdsk_tag *tag;
-	struct FloppyCallbacks *format;
+	struct basicdsk_tag* tag;
+	struct FloppyCallbacks* format;
 
 	assert(geometry->heads);
 	assert(geometry->tracks);
 	assert(geometry->sectors);
 
-	tag = (struct basicdsk_tag *) floppy_create_tag(floppy, BASICDSK_TAG, sizeof(struct basicdsk_tag));
+	tag = (struct basicdsk_tag*)floppy_create_tag(floppy, BASICDSK_TAG, sizeof(struct basicdsk_tag));
 	if (!tag)
 		return FLOPPY_ERROR_OUTOFMEMORY;
 	tag->geometry = *geometry;
@@ -70,18 +63,15 @@ floperr_t basicdsk_construct(floppy_image *floppy, const struct basicdsk_geometr
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-static floperr_t get_offset(floppy_image *floppy, int head, int track, int sector, int sector_is_index, UINT64 *offset)
+static floperr_t get_offset(floppy_image* floppy, int head, int track, int sector, int sector_is_index, UINT64* offset)
 {
-	const struct basicdsk_geometry *geom;
+	const struct basicdsk_geometry* geom;
 	UINT64 offs;
 
 	geom = get_geometry(floppy);
 
 	/* translate the sector to a raw sector */
-	if (!sector_is_index)
-	{
+	if (!sector_is_index) {
 		if (geom->translate_sector)
 			sector = geom->translate_sector(floppy, sector);
 		sector -= geom->first_sector_id;
@@ -89,13 +79,12 @@ static floperr_t get_offset(floppy_image *floppy, int head, int track, int secto
 
 	/* check to see if we are out of range */
 	if ((head < 0) || (head >= geom->heads) || (track < 0) || (track >= geom->tracks)
-			|| (sector < 0) || (sector >= geom->sectors))
+		|| (sector < 0) || (sector >= geom->sectors))
 		return FLOPPY_ERROR_SEEKERROR;
 
 	if (geom->translate_offset)
 		offs = geom->translate_offset(floppy, geom, track, head, sector);
-	else
-	{
+	else {
 		offs = 0;
 		offs += track;
 		offs *= geom->heads;
@@ -105,15 +94,13 @@ static floperr_t get_offset(floppy_image *floppy, int head, int track, int secto
 	}
 	offs *= geom->sector_length;
 	offs += geom->offset;
-	
+
 	if (offset)
 		*offset = offs;
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-static floperr_t internal_basicdsk_read_sector(floppy_image *floppy, int head, int track, int sector, int sector_is_index, void *buffer, size_t buflen)
+static floperr_t internal_basicdsk_read_sector(floppy_image* floppy, int head, int track, int sector, int sector_is_index, void* buffer, size_t buflen)
 {
 	UINT64 offset;
 	floperr_t err;
@@ -126,9 +113,7 @@ static floperr_t internal_basicdsk_read_sector(floppy_image *floppy, int head, i
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-static floperr_t internal_basicdsk_write_sector(floppy_image *floppy, int head, int track, int sector, int sector_is_index, const void *buffer, size_t buflen)
+static floperr_t internal_basicdsk_write_sector(floppy_image* floppy, int head, int track, int sector, int sector_is_index, const void* buffer, size_t buflen)
 {
 	UINT64 offset;
 	floperr_t err;
@@ -141,64 +126,55 @@ static floperr_t internal_basicdsk_write_sector(floppy_image *floppy, int head, 
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-static floperr_t basicdsk_read_sector(floppy_image *floppy, int head, int track, int sector, void *buffer, size_t buflen)
+static floperr_t basicdsk_read_sector(floppy_image* floppy, int head, int track, int sector, void* buffer, size_t buflen)
 {
 	return internal_basicdsk_read_sector(floppy, head, track, sector, FALSE, buffer, buflen);
 }
 
-static floperr_t basicdsk_write_sector(floppy_image *floppy, int head, int track, int sector, const void *buffer, size_t buflen)
+static floperr_t basicdsk_write_sector(floppy_image* floppy, int head, int track, int sector, const void* buffer, size_t buflen)
 {
 	return internal_basicdsk_write_sector(floppy, head, track, sector, FALSE, buffer, buflen);
 }
 
-static floperr_t basicdsk_read_indexed_sector(floppy_image *floppy, int head, int track, int sector, void *buffer, size_t buflen)
+static floperr_t basicdsk_read_indexed_sector(floppy_image* floppy, int head, int track, int sector, void* buffer, size_t buflen)
 {
 	return internal_basicdsk_read_sector(floppy, head, track, sector, TRUE, buffer, buflen);
 }
 
-static floperr_t basicdsk_write_indexed_sector(floppy_image *floppy, int head, int track, int sector, const void *buffer, size_t buflen)
+static floperr_t basicdsk_write_indexed_sector(floppy_image* floppy, int head, int track, int sector, const void* buffer, size_t buflen)
 {
 	return internal_basicdsk_write_sector(floppy, head, track, sector, TRUE, buffer, buflen);
 }
 
-
-
-static floperr_t basicdsk_format_track(floppy_image *floppy, int head, int track, option_resolution *params)
+static floperr_t basicdsk_format_track(floppy_image* floppy, int head, int track, option_resolution* params)
 {
 	floperr_t err = FLOPPY_ERROR_SUCCESS;
 	UINT8 local_buffer[512];
-	void *alloc_buffer = NULL;
-	void *buffer;
+	void* alloc_buffer = NULL;
+	void* buffer;
 	UINT32 sector_length;
 	int sector;
-	const struct basicdsk_geometry *geometry;
+	const struct basicdsk_geometry* geometry;
 
 	geometry = get_geometry(floppy);
 
 	sector_length = geometry->sector_length;
 
-	if (sector_length > sizeof(local_buffer))
-	{
+	if (sector_length > sizeof(local_buffer)) {
 		alloc_buffer = malloc(sector_length);
-		if (!alloc_buffer)
-		{
+		if (!alloc_buffer) {
 			err = FLOPPY_ERROR_OUTOFMEMORY;
 			goto done;
 		}
 		buffer = alloc_buffer;
-	}
-	else
-	{
+	} else {
 		alloc_buffer = NULL;
 		buffer = local_buffer;
 	}
 
 	memset(buffer, floppy_get_filler(floppy), sector_length);
-	
-	for (sector = 0; sector < geometry->sectors; sector++)
-	{
+
+	for (sector = 0; sector < geometry->sectors; sector++) {
 		err = basicdsk_write_sector(floppy, head, track, sector + geometry->first_sector_id, buffer, sector_length);
 		if (err)
 			goto done;
@@ -210,23 +186,17 @@ done:
 	return err;
 }
 
-
-
-static int basicdsk_get_heads_per_disk(floppy_image *floppy)
+static int basicdsk_get_heads_per_disk(floppy_image* floppy)
 {
 	return get_geometry(floppy)->heads;
 }
 
-
-
-static int basicdsk_get_tracks_per_disk(floppy_image *floppy)
+static int basicdsk_get_tracks_per_disk(floppy_image* floppy)
 {
 	return get_geometry(floppy)->tracks;
 }
 
-
-
-static floperr_t basicdsk_get_sector_length(floppy_image *floppy, int head, int track, int sector, UINT32 *sector_length)
+static floperr_t basicdsk_get_sector_length(floppy_image* floppy, int head, int track, int sector, UINT32* sector_length)
 {
 	floperr_t err;
 
@@ -239,9 +209,7 @@ static floperr_t basicdsk_get_sector_length(floppy_image *floppy, int head, int 
 	return FLOPPY_ERROR_SUCCESS;
 }
 
-
-
-static floperr_t basicdsk_get_indexed_sector_info(floppy_image *floppy, int head, int track, int sector_index, int *cylinder, int *side, int *sector, UINT32 *sector_length)
+static floperr_t basicdsk_get_indexed_sector_info(floppy_image* floppy, int head, int track, int sector_index, int* cylinder, int* side, int* sector, UINT32* sector_length)
 {
 	sector_index += get_geometry(floppy)->first_sector_id;
 	if (cylinder)
@@ -253,28 +221,24 @@ static floperr_t basicdsk_get_indexed_sector_info(floppy_image *floppy, int head
 	return basicdsk_get_sector_length(floppy, head, track, sector_index, sector_length);
 }
 
-
-
-static void basicdsk_default_geometry(const struct FloppyFormat *format, struct basicdsk_geometry *geometry)
+static void basicdsk_default_geometry(const struct FloppyFormat* format, struct basicdsk_geometry* geometry)
 {
 	optreserr_t err;
 	int sector_length;
 	memset(geometry, 0, sizeof(*geometry));
 
-	err = option_resolution_getdefault(format->param_guidelines, PARAM_HEADS,			&geometry->heads);
+	err = option_resolution_getdefault(format->param_guidelines, PARAM_HEADS, &geometry->heads);
 	assert(!err);
-	err = option_resolution_getdefault(format->param_guidelines, PARAM_TRACKS,			&geometry->tracks);
+	err = option_resolution_getdefault(format->param_guidelines, PARAM_TRACKS, &geometry->tracks);
 	assert(!err);
-	err = option_resolution_getdefault(format->param_guidelines, PARAM_SECTORS,			&geometry->sectors);
+	err = option_resolution_getdefault(format->param_guidelines, PARAM_SECTORS, &geometry->sectors);
 	assert(!err);
-	err = option_resolution_getdefault(format->param_guidelines, PARAM_FIRST_SECTOR_ID,	&geometry->first_sector_id);
+	err = option_resolution_getdefault(format->param_guidelines, PARAM_FIRST_SECTOR_ID, &geometry->first_sector_id);
 	assert(!err);
-	err = option_resolution_getdefault(format->param_guidelines, PARAM_SECTOR_LENGTH,	&sector_length);
+	err = option_resolution_getdefault(format->param_guidelines, PARAM_SECTOR_LENGTH, &sector_length);
 	assert(!err);
 	geometry->sector_length = sector_length;
 }
-
-
 
 FLOPPY_CONSTRUCT(basicdsk_construct_default)
 {
@@ -282,8 +246,6 @@ FLOPPY_CONSTRUCT(basicdsk_construct_default)
 	basicdsk_default_geometry(format, &geometry);
 	return basicdsk_construct(floppy, &geometry);
 }
-
-
 
 FLOPPY_IDENTIFY(basicdsk_identify_default)
 {

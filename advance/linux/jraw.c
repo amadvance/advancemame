@@ -42,11 +42,11 @@
 #include <sys/ioctl.h>
 #endif
 
-#define RAW_JOYSTICK_MAX 4
+#define RAW_JOYSTICK_MAX        4
 #define RAW_JOYSTICK_DEVICE_MAX 4
 #define RAW_JOYSTICK_BUTTON_MAX 64
-#define RAW_JOYSTICK_STICK_MAX 4
-#define RAW_JOYSTICK_AXE_MAX 2
+#define RAW_JOYSTICK_STICK_MAX  4
+#define RAW_JOYSTICK_AXE_MAX    2
 
 struct joystick_button_context {
 	unsigned code;

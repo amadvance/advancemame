@@ -1,7 +1,6 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Tormod Tjaberg, Mirko Buffoni,Lee Taylor, Valerio Verrando, Zsolt Vasvari,Derrick Renaud
 
-
 #include "driver.h"
 #include "sound/mw_discrete.h"
 #include "sound/custom.h"
@@ -25,12 +24,12 @@ void mw_audio_latches_reset(void)
 	port_1_last = port_2_last = 0;
 }
 
-#define MIDWAY_TONE_EN                          NODE_100
-#define MIDWAY_TONE_DATA_L                      NODE_101
-#define MIDWAY_TONE_DATA_H                      NODE_102
-#define MIDWAY_TONE_SND                         NODE_103
-#define MIDWAY_TONE_TRASFORM_OUT        NODE_104
-#define MIDWAY_TONE_BEFORE_AMP_SND      NODE_105
+#define MIDWAY_TONE_EN             NODE_100
+#define MIDWAY_TONE_DATA_L         NODE_101
+#define MIDWAY_TONE_DATA_H         NODE_102
+#define MIDWAY_TONE_SND            NODE_103
+#define MIDWAY_TONE_TRASFORM_OUT   NODE_104
+#define MIDWAY_TONE_BEFORE_AMP_SND NODE_105
 
 #define MIDWAY_TONE_GENERATOR(mw_discrete_op_amp_tvca_info) \
                  \
@@ -42,7 +41,7 @@ void mw_audio_latches_reset(void)
 	MW_DISCRETE_NOTE(MIDWAY_TONE_BEFORE_AMP_SND, 1, (double)MW8080BW_MASTER_CLOCK / 10 / 2, MIDWAY_TONE_TRASFORM_OUT, 0xfff, 1, MW_DISC_CLK_IS_FREQ) \
 	MW_DISCRETE_OP_AMP_TRIG_VCA(MIDWAY_TONE_SND, MIDWAY_TONE_BEFORE_AMP_SND, MIDWAY_TONE_EN, 0, 12, 0, &mw_discrete_op_amp_tvca_info)
 
-WRITE8_HANDLER( mw_midway_tone_generator_lo_w )
+WRITE8_HANDLER(mw_midway_tone_generator_lo_w)
 {
 	discrete_sound_w(MIDWAY_TONE_EN, (data >> 0) & 0x01);
 
@@ -50,7 +49,7 @@ WRITE8_HANDLER( mw_midway_tone_generator_lo_w )
 
 }
 
-WRITE8_HANDLER( mw_midway_tone_generator_hi_w )
+WRITE8_HANDLER(mw_midway_tone_generator_hi_w)
 {
 	discrete_sound_w(MIDWAY_TONE_DATA_H, data & 0x3f);
 
@@ -72,7 +71,7 @@ static const mw_discrete_lfsr_desc midway_lfsr =
 	12
 };
 
-static const char *seawolf_sample_names[] =
+static const char* seawolf_sample_names[] =
 {
 	"*seawolf",
 	"shiphit.wav",
@@ -97,7 +96,7 @@ MACHINE_DRIVER_START(mw_seawolf_audio)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.6)
 MACHINE_DRIVER_END
 
-WRITE8_HANDLER( mw_seawolf_audio_w )
+WRITE8_HANDLER(mw_seawolf_audio_w)
 {
 	UINT8 rising_bits = data & ~port_1_last;
 
@@ -116,7 +115,7 @@ WRITE8_HANDLER( mw_seawolf_audio_w )
 	port_1_last = data;
 }
 
-static const char *gunfight_sample_names[] =
+static const char* gunfight_sample_names[] =
 {
 	"*gunfight",
 	"gunshot.wav",
@@ -138,54 +137,54 @@ MACHINE_DRIVER_START(mw_gunfight_audio)
 	MDRV_SOUND_ROUTE(1, "right", 0.5)
 MACHINE_DRIVER_END
 
-WRITE8_HANDLER( mw_gunfight_audio_w )
+WRITE8_HANDLER(mw_gunfight_audio_w)
 {
 
 	coin_counter_w(0, (data >> 2) & 0x01);
 
 	switch ((~data >> 4) & 0x0f) {
-	case 0x00:
+	case 0x00 :
 		break;
 
-	case 0x01:
+	case 0x01 :
 
 		mw_sample_start(0, 0, 0, 0);
 		break;
 
-	case 0x02:
+	case 0x02 :
 
 		mw_sample_start(1, 0, 0, 0);
 		break;
 
-	case 0x03:
+	case 0x03 :
 
 		mw_sample_start(0, 0, 1, 0);
 		break;
 
-	case 0x04:
+	case 0x04 :
 
 		mw_sample_start(1, 0, 1, 0);
 		break;
 
-	default:
+	default :
 		logerror("%04x:  Unknown sh port write %02x\n", activecpu_get_pc(), data);
 		break;
 	}
 }
 
-#define TORNBASE_SQUAREW_240            NODE_01
-#define TORNBASE_SQUAREW_960            NODE_02
-#define TORNBASE_SQUAREW_120            NODE_03
+#define TORNBASE_SQUAREW_240 NODE_01
+#define TORNBASE_SQUAREW_960 NODE_02
+#define TORNBASE_SQUAREW_120 NODE_03
 
-#define TORNBASE_TONE_240_EN            NODE_04
-#define TORNBASE_TONE_960_EN            NODE_05
-#define TORNBASE_TONE_120_EN            NODE_06
+#define TORNBASE_TONE_240_EN NODE_04
+#define TORNBASE_TONE_960_EN NODE_05
+#define TORNBASE_TONE_120_EN NODE_06
 
-#define TORNBASE_TONE_240_SND           NODE_07
-#define TORNBASE_TONE_960_SND           NODE_08
-#define TORNBASE_TONE_120_SND           NODE_09
-#define TORNBASE_TONE_SND                       NODE_10
-#define TORNBASE_TONE_SND_FILT          NODE_11
+#define TORNBASE_TONE_240_SND  NODE_07
+#define TORNBASE_TONE_960_SND  NODE_08
+#define TORNBASE_TONE_120_SND  NODE_09
+#define TORNBASE_TONE_SND      NODE_10
+#define TORNBASE_TONE_SND_FILT NODE_11
 
 MW_DISCRETE_SOUND_START(mw_tornbase)
 
@@ -215,7 +214,7 @@ MACHINE_DRIVER_START(mw_tornbase_audio)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1)
 MACHINE_DRIVER_END
 
-WRITE8_HANDLER( mw_tornbase_audio_w )
+WRITE8_HANDLER(mw_tornbase_audio_w)
 {
 	discrete_sound_w(TORNBASE_TONE_240_EN, (data >> 0) & 0x01);
 
@@ -234,12 +233,12 @@ WRITE8_HANDLER( mw_tornbase_audio_w )
 
 #include "streams.h"
 #include <math.h>
-static sound_stream *mw_engine_stream;
+static sound_stream* mw_engine_stream;
 static UINT8 mw_engine_p1, mw_engine_p2;
 static double mw_engine_speed, mw_engine_gear, mw_engine_phase[3];
 static double mw_engine_noise_low, mw_engine_noise_band, mw_engine_crash, mw_engine_dc;
 static UINT32 mw_engine_noise = 0x1ffff;
-static void mw_engine_update(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int samples)
+static void mw_engine_update(void* param, stream_sample_t** inputs, stream_sample_t** outputs, int samples)
 {
 	int i, j;
 	double rate = Machine->sample_rate ? Machine->sample_rate : 44100;
@@ -278,7 +277,7 @@ static void mw_engine_update(void *param, stream_sample_t **inputs, stream_sampl
 		outputs[0][i] = (sound - mw_engine_dc) * 11000;
 	}
 }
-static void mw_engine_reset(void *token)
+static void mw_engine_reset(void* token)
 {
 	mw_engine_p1 = mw_engine_p2 = 0;
 	mw_engine_speed = mw_engine_gear = 0;
@@ -286,7 +285,7 @@ static void mw_engine_reset(void *token)
 	mw_engine_noise_low = mw_engine_noise_band = mw_engine_crash = mw_engine_dc = 0;
 	mw_engine_noise = 0x1ffff;
 }
-static void *mw_engine_start(int clock, const struct CustomSound_interface *config)
+static void* mw_engine_start(int clock, const struct CustomSound_interface* config)
 {
 	mw_engine_reset(NULL);
 	mw_engine_stream = stream_create(0, 1, Machine->sample_rate ? Machine->sample_rate : 44100, NULL, mw_engine_update);
@@ -301,33 +300,33 @@ MACHINE_DRIVER_START(mw_zzzap_audio)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-WRITE8_HANDLER( mw_zzzap_audio_1_w )
+WRITE8_HANDLER(mw_zzzap_audio_1_w)
 {
 	stream_update(mw_engine_stream, 0);
 	mw_engine_p1 = data;
 }
 
-WRITE8_HANDLER( mw_zzzap_audio_2_w )
+WRITE8_HANDLER(mw_zzzap_audio_2_w)
 {
 	stream_update(mw_engine_stream, 0);
 	mw_engine_p2 = data;
 	coin_counter_w(0, (data >> 5) & 1);
 }
 
-#define MAZE_P1_DATA                    NODE_01
-#define MAZE_P2_DATA                    NODE_02
-#define MAZE_TONE_TIMING                NODE_03
-#define MAZE_COIN                               NODE_04
+#define MAZE_P1_DATA     NODE_01
+#define MAZE_P2_DATA     NODE_02
+#define MAZE_TONE_TIMING NODE_03
+#define MAZE_COIN        NODE_04
 
-#define MAZE_JOYSTICK_IN_USE    NODE_11
-#define MAZE_AUDIO_ENABLE               NODE_12
-#define MAZE_TONE_ENABLE                NODE_13
-#define MAZE_GAME_OVER                  NODE_14
-#define MAZE_R305_306_308               NODE_15
-#define MAZE_R303_309                   NODE_16
-#define MAZE_PLAYER_SEL                 NODE_17
+#define MAZE_JOYSTICK_IN_USE NODE_11
+#define MAZE_AUDIO_ENABLE    NODE_12
+#define MAZE_TONE_ENABLE     NODE_13
+#define MAZE_GAME_OVER       NODE_14
+#define MAZE_R305_306_308    NODE_15
+#define MAZE_R303_309        NODE_16
+#define MAZE_PLAYER_SEL      NODE_17
 
-#define MAZE_SND                                NODE_18
+#define MAZE_SND NODE_18
 
 static const mw_discrete_555_desc maze_555_F2 =
 {
@@ -483,19 +482,19 @@ void maze_write_discrete(UINT8 maze_tone_timing_state)
 	discrete_sound_w(MAZE_COIN, (~readinputport(1) >> 3) & 0x01);
 }
 
-#define BOOTHILL_GAME_ON_EN                     NODE_01
-#define BOOTHILL_LEFT_SHOT_EN           NODE_02
-#define BOOTHILL_RIGHT_SHOT_EN          NODE_03
-#define BOOTHILL_LEFT_HIT_EN            NODE_04
-#define BOOTHILL_RIGHT_HIT_EN           NODE_05
+#define BOOTHILL_GAME_ON_EN    NODE_01
+#define BOOTHILL_LEFT_SHOT_EN  NODE_02
+#define BOOTHILL_RIGHT_SHOT_EN NODE_03
+#define BOOTHILL_LEFT_HIT_EN   NODE_04
+#define BOOTHILL_RIGHT_HIT_EN  NODE_05
 
-#define BOOTHILL_NOISE                          NODE_06
-#define BOOTHILL_L_SHOT_SND                     NODE_07
-#define BOOTHILL_R_SHOT_SND                     NODE_08
-#define BOOTHILL_L_HIT_SND                      NODE_09
-#define BOOTHILL_R_HIT_SND                      NODE_10
+#define BOOTHILL_NOISE      NODE_06
+#define BOOTHILL_L_SHOT_SND NODE_07
+#define BOOTHILL_R_SHOT_SND NODE_08
+#define BOOTHILL_L_HIT_SND  NODE_09
+#define BOOTHILL_R_HIT_SND  NODE_10
 
-#define BOOTHILL_MUSIC_ADJ                      NODE_11
+#define BOOTHILL_MUSIC_ADJ NODE_11
 
 static const mw_discrete_op_amp_tvca_info boothill_tone_tvca_info =
 {
@@ -660,7 +659,7 @@ MACHINE_DRIVER_START(mw_boothill_audio)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
 
-WRITE8_HANDLER( mw_boothill_audio_w )
+WRITE8_HANDLER(mw_boothill_audio_w)
 {
 
 	coin_counter_w(0, (data >> 2) & 0x01);
@@ -676,20 +675,20 @@ WRITE8_HANDLER( mw_boothill_audio_w )
 	discrete_sound_w(BOOTHILL_RIGHT_HIT_EN, (data >> 7) & 0x01);
 }
 
-#define CHECKMAT_BOOM_EN                        NODE_01
-#define CHECKMAT_TONE_EN                        NODE_02
-#define CHECKMAT_TONE_DATA_45           NODE_03
-#define CHECKMAT_TONE_DATA_67           NODE_04
+#define CHECKMAT_BOOM_EN      NODE_01
+#define CHECKMAT_TONE_EN      NODE_02
+#define CHECKMAT_TONE_DATA_45 NODE_03
+#define CHECKMAT_TONE_DATA_67 NODE_04
 
-#define CHECKMAT_R401_402_400           NODE_06
-#define CHECKMAT_R407_406_410           NODE_07
+#define CHECKMAT_R401_402_400 NODE_06
+#define CHECKMAT_R407_406_410 NODE_07
 
-#define CHECKMAT_BOOM_SND                       NODE_10
-#define CHECKMAT_TONE_SND                       NODE_11
-#define CHECKMAT_FINAL_SND                      NODE_12
+#define CHECKMAT_BOOM_SND  NODE_10
+#define CHECKMAT_TONE_SND  NODE_11
+#define CHECKMAT_FINAL_SND NODE_12
 
-#define CHECKMAT_R309                           NODE_15
-#define CHECKMAT_R411                           NODE_16
+#define CHECKMAT_R309 NODE_15
+#define CHECKMAT_R411 NODE_16
 
 static const mw_discrete_comp_adder_table checkmat_r401_402_400 =
 {
@@ -855,7 +854,7 @@ MACHINE_DRIVER_START(mw_checkmat_audio)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-WRITE8_HANDLER( mw_checkmat_audio_w )
+WRITE8_HANDLER(mw_checkmat_audio_w)
 {
 	discrete_sound_w(CHECKMAT_TONE_EN, data & 0x01);
 
@@ -869,23 +868,23 @@ WRITE8_HANDLER( mw_checkmat_audio_w )
 	discrete_sound_w(CHECKMAT_TONE_DATA_67, (data >> 6) & 0x03);
 }
 
-#define DESERTGU_GAME_ON_EN                                     NODE_01
-#define DESERTGU_RIFLE_SHOT_EN                          NODE_02
-#define DESERTGU_BOTTLE_HIT_EN                          NODE_03
-#define DESERTGU_ROAD_RUNNER_HIT_EN                     NODE_04
-#define DESERTGU_CREATURE_HIT_EN                        NODE_05
-#define DESERTGU_ROADRUNNER_BEEP_BEEP_EN        NODE_06
-#define DESERTGU_TRIGGER_CLICK_EN                       NODE_07
+#define DESERTGU_GAME_ON_EN              NODE_01
+#define DESERTGU_RIFLE_SHOT_EN           NODE_02
+#define DESERTGU_BOTTLE_HIT_EN           NODE_03
+#define DESERTGU_ROAD_RUNNER_HIT_EN      NODE_04
+#define DESERTGU_CREATURE_HIT_EN         NODE_05
+#define DESERTGU_ROADRUNNER_BEEP_BEEP_EN NODE_06
+#define DESERTGU_TRIGGER_CLICK_EN        NODE_07
 
-#define DESERTGU_NOISE                                          NODE_08
-#define DESERTGU_RIFLE_SHOT_SND                         NODE_09
-#define DESERTGU_BOTTLE_HIT_SND                         NODE_10
-#define DESERTGU_ROAD_RUNNER_HIT_SND            NODE_11
-#define DESERTGU_CREATURE_HIT_SND                       NODE_12
-#define DESERTGU_ROADRUNNER_BEEP_BEEP_SND       NODE_13
-#define DESERTGU_TRIGGER_CLICK_SND                      DESERTGU_TRIGGER_CLICK_EN
+#define DESERTGU_NOISE                    NODE_08
+#define DESERTGU_RIFLE_SHOT_SND           NODE_09
+#define DESERTGU_BOTTLE_HIT_SND           NODE_10
+#define DESERTGU_ROAD_RUNNER_HIT_SND      NODE_11
+#define DESERTGU_CREATURE_HIT_SND         NODE_12
+#define DESERTGU_ROADRUNNER_BEEP_BEEP_SND NODE_13
+#define DESERTGU_TRIGGER_CLICK_SND        DESERTGU_TRIGGER_CLICK_EN
 
-#define DESERTGU_MUSIC_ADJ                                      NODE_15
+#define DESERTGU_MUSIC_ADJ NODE_15
 
 static const mw_discrete_op_amp_tvca_info desertgu_tone_music_info =
 {
@@ -1042,7 +1041,7 @@ MACHINE_DRIVER_START(mw_desertgu_audio)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.8)
 MACHINE_DRIVER_END
 
-WRITE8_HANDLER( mw_desertgu_audio_1_w )
+WRITE8_HANDLER(mw_desertgu_audio_1_w)
 {
 
 	coin_counter_w(0, (data >> 2) & 0x01);
@@ -1058,7 +1057,7 @@ WRITE8_HANDLER( mw_desertgu_audio_1_w )
 	discrete_sound_w(DESERTGU_CREATURE_HIT_EN, (data >> 7) & 0x01);
 }
 
-WRITE8_HANDLER( mw_desertgu_audio_2_w )
+WRITE8_HANDLER(mw_desertgu_audio_2_w)
 {
 	discrete_sound_w(DESERTGU_ROADRUNNER_BEEP_BEEP_EN, (data >> 0) & 0x01);
 
@@ -1068,19 +1067,19 @@ WRITE8_HANDLER( mw_desertgu_audio_2_w )
 
 }
 
-#define DPLAY_GAME_ON_EN        NODE_01
-#define DPLAY_TONE_ON_EN        NODE_02
-#define DPLAY_SIREN_EN          NODE_03
-#define DPLAY_WHISTLE_EN        NODE_04
-#define DPLAY_CHEER_EN          NODE_05
+#define DPLAY_GAME_ON_EN NODE_01
+#define DPLAY_TONE_ON_EN NODE_02
+#define DPLAY_SIREN_EN   NODE_03
+#define DPLAY_WHISTLE_EN NODE_04
+#define DPLAY_CHEER_EN   NODE_05
 
-#define DPLAY_NOISE                     NODE_06
-#define DPLAY_TONE_SND          NODE_07
-#define DPLAY_SIREN_SND         NODE_08
-#define DPLAY_WHISTLE_SND       NODE_09
-#define DPLAY_CHEER_SND         NODE_10
+#define DPLAY_NOISE       NODE_06
+#define DPLAY_TONE_SND    NODE_07
+#define DPLAY_SIREN_SND   NODE_08
+#define DPLAY_WHISTLE_SND NODE_09
+#define DPLAY_CHEER_SND   NODE_10
 
-#define DPLAY_MUSIC_ADJ         NODE_11
+#define DPLAY_MUSIC_ADJ NODE_11
 
 static const mw_discrete_lfsr_desc dplay_lfsr =
 {
@@ -1286,7 +1285,7 @@ MACHINE_DRIVER_START(mw_dplay_audio)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.8)
 MACHINE_DRIVER_END
 
-WRITE8_HANDLER( mw_dplay_audio_w )
+WRITE8_HANDLER(mw_dplay_audio_w)
 {
 	discrete_sound_w(DPLAY_TONE_ON_EN, (data >> 0) & 0x01);
 
@@ -1302,7 +1301,7 @@ WRITE8_HANDLER( mw_dplay_audio_w )
 
 }
 
-static const char *gmissile_sample_names[] =
+static const char* gmissile_sample_names[] =
 {
 	"*gmissile",
 	"1.wav",
@@ -1324,7 +1323,7 @@ MACHINE_DRIVER_START(mw_gmissile_audio)
 	MDRV_SOUND_ROUTE(1, "right", 0.5)
 MACHINE_DRIVER_END
 
-WRITE8_HANDLER( mw_gmissile_audio_1_w )
+WRITE8_HANDLER(mw_gmissile_audio_1_w)
 {
 
 	UINT8 rising_bits = data & ~port_1_last;
@@ -1344,17 +1343,17 @@ WRITE8_HANDLER( mw_gmissile_audio_1_w )
 	port_1_last = data;
 }
 
-WRITE8_HANDLER( mw_gmissile_audio_2_w )
+WRITE8_HANDLER(mw_gmissile_audio_2_w)
 {
 
 }
 
-WRITE8_HANDLER( mw_gmissile_audio_3_w )
+WRITE8_HANDLER(mw_gmissile_audio_3_w)
 {
 
 }
 
-static const char *m4_sample_names[] =
+static const char* m4_sample_names[] =
 {
 	"*m4",
 	"1.wav",
@@ -1378,7 +1377,7 @@ MACHINE_DRIVER_START(mw_m4_audio)
 	MDRV_SOUND_ROUTE(3, "right", 0.5)
 MACHINE_DRIVER_END
 
-WRITE8_HANDLER( mw_m4_audio_1_w )
+WRITE8_HANDLER(mw_m4_audio_1_w)
 {
 	UINT8 rising_bits = data & ~port_1_last;
 
@@ -1397,7 +1396,7 @@ WRITE8_HANDLER( mw_m4_audio_1_w )
 	port_1_last = data;
 }
 
-WRITE8_HANDLER( mw_m4_audio_2_w )
+WRITE8_HANDLER(mw_m4_audio_2_w)
 {
 	UINT8 rising_bits = data & ~port_2_last;
 
@@ -1408,18 +1407,18 @@ WRITE8_HANDLER( mw_m4_audio_2_w )
 	port_2_last = data;
 }
 
-#define CLOWNS_POP_BOTTOM_EN            NODE_01
-#define CLOWNS_POP_MIDDLE_EN            NODE_02
-#define CLOWNS_POP_TOP_EN                       NODE_03
-#define CLOWNS_SPRINGBOARD_HIT_EN       NODE_04
-#define CLOWNS_SPRINGBOARD_MISS_EN      NODE_05
+#define CLOWNS_POP_BOTTOM_EN       NODE_01
+#define CLOWNS_POP_MIDDLE_EN       NODE_02
+#define CLOWNS_POP_TOP_EN          NODE_03
+#define CLOWNS_SPRINGBOARD_HIT_EN  NODE_04
+#define CLOWNS_SPRINGBOARD_MISS_EN NODE_05
 
-#define CLOWNS_NOISE                            NODE_06
-#define CLOWNS_POP_SND                          NODE_07
-#define CLOWNS_SB_HIT_SND                       NODE_08
-#define CLOWNS_SB_MISS_SND                      NODE_09
+#define CLOWNS_NOISE       NODE_06
+#define CLOWNS_POP_SND     NODE_07
+#define CLOWNS_SB_HIT_SND  NODE_08
+#define CLOWNS_SB_MISS_SND NODE_09
 
-#define CLOWNS_MUSIC_ADJ                        NODE_11
+#define CLOWNS_MUSIC_ADJ NODE_11
 
 static const mw_discrete_op_amp_tvca_info clowns_music_tvca_info =
 {
@@ -1573,7 +1572,7 @@ MW_DISCRETE_SOUND_START(mw_clowns)
 	MW_DISCRETE_OUTPUT(NODE_91, 11000)
 MW_DISCRETE_SOUND_END
 
-static const char *clowns_sample_names[] =
+static const char* clowns_sample_names[] =
 {
 	"*clowns",
 	"miss.wav",
@@ -1599,14 +1598,14 @@ MACHINE_DRIVER_START(mw_clowns_audio)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
 MACHINE_DRIVER_END
 
-WRITE8_HANDLER( mw_clowns_audio_1_w )
+WRITE8_HANDLER(mw_clowns_audio_1_w)
 {
 	mw_controller_select((data >> 1) & 1);
 	coin_counter_w(0, (data >> 0) & 0x01);
 
 }
 
-WRITE8_HANDLER( mw_clowns_audio_2_w )
+WRITE8_HANDLER(mw_clowns_audio_2_w)
 {
 	UINT8 rising_bits = data & ~port_2_last;
 
@@ -1630,22 +1629,22 @@ static struct SN76477interface spcenctr_sn76477_interface =
 	0, 0, 0, 0, 0, RES_K(100), RES_K(56), RES_K(10), 0, CAP_U(0.047), RES_K(56), 5.0, RES_K(150), CAP_U(1.0), 0, 0
 };
 
-#define SPCENCTR_ENEMY_SHIP_SHOT_EN             NODE_01
-#define SPCENCTR_PLAYER_SHOT_EN                 NODE_02
-#define SPCENCTR_SCREECH_EN                             NODE_03
-#define SPCENCTR_CRASH_EN                               NODE_04
-#define SPCENCTR_EXPLOSION_EN                   NODE_05
-#define SPCENCTR_BONUS_EN                               NODE_06
-#define SPCENCTR_WIND_DATA                              NODE_07
+#define SPCENCTR_ENEMY_SHIP_SHOT_EN NODE_01
+#define SPCENCTR_PLAYER_SHOT_EN     NODE_02
+#define SPCENCTR_SCREECH_EN         NODE_03
+#define SPCENCTR_CRASH_EN           NODE_04
+#define SPCENCTR_EXPLOSION_EN       NODE_05
+#define SPCENCTR_BONUS_EN           NODE_06
+#define SPCENCTR_WIND_DATA          NODE_07
 
-#define SPCENCTR_NOISE                                  NODE_10
-#define SPCENCTR_ENEMY_SHIP_SHOT_SND    NODE_11
-#define SPCENCTR_PLAYER_SHOT_SND                NODE_12
-#define SPCENCTR_SCREECH_SND                    NODE_13
-#define SPCENCTR_CRASH_SND                              NODE_14
-#define SPCENCTR_EXPLOSION_SND                  NODE_15
-#define SPCENCTR_BONUS_SND                              NODE_16
-#define SPCENCTR_WIND_SND                               NODE_17
+#define SPCENCTR_NOISE               NODE_10
+#define SPCENCTR_ENEMY_SHIP_SHOT_SND NODE_11
+#define SPCENCTR_PLAYER_SHOT_SND     NODE_12
+#define SPCENCTR_SCREECH_SND         NODE_13
+#define SPCENCTR_CRASH_SND           NODE_14
+#define SPCENCTR_EXPLOSION_SND       NODE_15
+#define SPCENCTR_BONUS_SND           NODE_16
+#define SPCENCTR_WIND_SND            NODE_17
 
 static const mw_discrete_op_amp_info spcenctr_enemy_ship_shot_op_amp_E1 =
 {
@@ -2063,7 +2062,7 @@ MACHINE_DRIVER_START(mw_spcenctr_audio)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1)
 MACHINE_DRIVER_END
 
-WRITE8_HANDLER( mw_spcenctr_audio_1_w )
+WRITE8_HANDLER(mw_spcenctr_audio_1_w)
 {
 	sound_global_enable((data >> 0) & 0x01);
 
@@ -2071,7 +2070,7 @@ WRITE8_HANDLER( mw_spcenctr_audio_1_w )
 
 }
 
-WRITE8_HANDLER( mw_spcenctr_audio_2_w )
+WRITE8_HANDLER(mw_spcenctr_audio_2_w)
 {
 
 	discrete_sound_w(SPCENCTR_EXPLOSION_EN, (data >> 4) & 0x01);
@@ -2081,7 +2080,7 @@ WRITE8_HANDLER( mw_spcenctr_audio_2_w )
 	port_2_last = data;
 }
 
-WRITE8_HANDLER( mw_spcenctr_audio_3_w )
+WRITE8_HANDLER(mw_spcenctr_audio_3_w)
 {
 
 	discrete_sound_w(SPCENCTR_ENEMY_SHIP_SHOT_EN, (data >> 1) & 0x01);
@@ -2092,7 +2091,7 @@ WRITE8_HANDLER( mw_spcenctr_audio_3_w )
 
 }
 
-static const char *phantom2_sample_names[] =
+static const char* phantom2_sample_names[] =
 {
 	"*phantom2",
 	"1.wav",
@@ -2114,7 +2113,7 @@ MACHINE_DRIVER_START(mw_phantom2_audio)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1)
 MACHINE_DRIVER_END
 
-WRITE8_HANDLER( mw_phantom2_audio_1_w )
+WRITE8_HANDLER(mw_phantom2_audio_1_w)
 {
 	UINT8 rising_bits = data & ~port_1_last;
 
@@ -2127,7 +2126,7 @@ WRITE8_HANDLER( mw_phantom2_audio_1_w )
 	port_1_last = data;
 }
 
-WRITE8_HANDLER( mw_phantom2_audio_2_w )
+WRITE8_HANDLER(mw_phantom2_audio_2_w)
 {
 	UINT8 rising_bits = data & ~port_2_last;
 
@@ -2136,9 +2135,9 @@ WRITE8_HANDLER( mw_phantom2_audio_2_w )
 	port_2_last = data;
 }
 
-#define BOWLER_FOWL_EN                  NODE_01
+#define BOWLER_FOWL_EN NODE_01
 
-#define BOWLER_FOWL_SND                 NODE_10
+#define BOWLER_FOWL_SND NODE_10
 
 static const mw_discrete_op_amp_tvca_info bowler_fowl_tvca =
 {
@@ -2203,7 +2202,7 @@ MACHINE_DRIVER_START(mw_bowler_audio)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1)
 MACHINE_DRIVER_END
 
-WRITE8_HANDLER( mw_bowler_audio_1_w )
+WRITE8_HANDLER(mw_bowler_audio_1_w)
 {
 
 	coin_counter_w(0, (data >> 1) & 0x01);
@@ -2214,27 +2213,27 @@ WRITE8_HANDLER( mw_bowler_audio_1_w )
 
 }
 
-WRITE8_HANDLER( mw_bowler_audio_2_w )
+WRITE8_HANDLER(mw_bowler_audio_2_w)
 {
 
 }
 
-WRITE8_HANDLER( mw_bowler_audio_3_w )
+WRITE8_HANDLER(mw_bowler_audio_3_w)
 {
 
 }
 
-WRITE8_HANDLER( mw_bowler_audio_4_w )
+WRITE8_HANDLER(mw_bowler_audio_4_w)
 {
 
 }
 
-WRITE8_HANDLER( mw_bowler_audio_5_w )
+WRITE8_HANDLER(mw_bowler_audio_5_w)
 {
 
 }
 
-WRITE8_HANDLER( mw_bowler_audio_6_w )
+WRITE8_HANDLER(mw_bowler_audio_6_w)
 {
 
 }
@@ -2266,83 +2265,83 @@ static const mw_discrete_op_amp_tvca_info midway_music_tvca_info =
 	MW_DISC_OP_AMP_TRIGGER_FUNCTION_NONE
 };
 
-#define SPACWALK_TARGET_HIT_BOTTOM_EN         NODE_01
-#define SPACWALK_TARGET_HIT_MIDDLE_EN         NODE_02
-#define SPACWALK_TARGET_HIT_TOP_EN            NODE_03
-#define SPACWALK_SPRINGBOARD_HIT1_EN          NODE_04
-#define SPACWALK_SPRINGBOARD_HIT2_EN          NODE_05
-#define SPACWALK_SPRINGBOARD_MISS_EN          NODE_06
-#define SPACWALK_SPACE_SHIP_EN                NODE_07
+#define SPACWALK_TARGET_HIT_BOTTOM_EN NODE_01
+#define SPACWALK_TARGET_HIT_MIDDLE_EN NODE_02
+#define SPACWALK_TARGET_HIT_TOP_EN    NODE_03
+#define SPACWALK_SPRINGBOARD_HIT1_EN  NODE_04
+#define SPACWALK_SPRINGBOARD_HIT2_EN  NODE_05
+#define SPACWALK_SPRINGBOARD_MISS_EN  NODE_06
+#define SPACWALK_SPACE_SHIP_EN        NODE_07
 
-#define SPACWALK_NOISE                        NODE_10
-#define SPACWALK_TARGET_HIT_SND               NODE_11
-#define SPACWALK_SPRINGBOARD_HIT1_SND         NODE_12
-#define SPACWALK_SPRINGBOARD_HIT2_SND         NODE_13
-#define SPACWALK_SPRINGBOARD_MISS_SND         NODE_14
-#define SPACWALK_SPACE_SHIP_SND               NODE_15
+#define SPACWALK_NOISE                NODE_10
+#define SPACWALK_TARGET_HIT_SND       NODE_11
+#define SPACWALK_SPRINGBOARD_HIT1_SND NODE_12
+#define SPACWALK_SPRINGBOARD_HIT2_SND NODE_13
+#define SPACWALK_SPRINGBOARD_MISS_SND NODE_14
+#define SPACWALK_SPACE_SHIP_SND       NODE_15
 
-#define SPACWALK_R507_POT                     NODE_19
+#define SPACWALK_R507_POT NODE_19
 
-#define SPACWALK_R200       RES_K(820)
-#define SPACWALK_R201       RES_K(150)
-#define SPACWALK_R202       RES_M(1)
-#define SPACWALK_R203       RES_K(82)
-#define SPACWALK_R204       RES_K(240)
-#define SPACWALK_R205       RES_K(220)
-#define SPACWALK_R206       RES_K(120)
-#define SPACWALK_R207       RES_M(1)
-#define SPACWALK_R208       RES_K(300)
-#define SPACWALK_R210       RES_K(56)
-#define SPACWALK_R211       RES_K(100)
-#define SPACWALK_R213       RES_K(300)
-#define SPACWALK_R214       RES_K(27)
-#define SPACWALK_R215       RES_K(51)
-#define SPACWALK_R216       RES_K(30)
-#define SPACWALK_R300       RES_K(270)
-#define SPACWALK_R301       RES_K(300)
-#define SPACWALK_R302       RES_K(330)
-#define SPACWALK_R303       RES_K(680)
-#define SPACWALK_R304       RES_M(1)
-#define SPACWALK_R305       RES_K(3680)
-#define SPACWALK_R307       RES_K(20)
-#define SPACWALK_R308       RES_K(20)
-#define SPACWALK_R400       RES_K(1)
-#define SPACWALK_R401       RES_K(200)
-#define SPACWALK_R403       RES_K(51)
-#define SPACWALK_R404       RES_K(220)
-#define SPACWALK_R406       RES_M(1)
-#define SPACWALK_R407       RES_K(820)
-#define SPACWALK_R410       RES_K(47)
-#define SPACWALK_R411       RES_K(300)
-#define SPACWALK_R412       RES_K(330)
-#define SPACWALK_R413       RES_M(1)
-#define SPACWALK_R414       RES_M(1)
-#define SPACWALK_R416       RES_M(4.7)
-#define SPACWALK_R417       RES_K(10)
-#define SPACWALK_R418       RES_K(100)
-#define SPACWALK_R419       RES_K(2.7)
-#define SPACWALK_R420       RES_K(20)
-#define SPACWALK_R421       RES_K(11)
-#define SPACWALK_R422       RES_K(75)
-#define SPACWALK_R507       RES_M(1)
-#define SPACWALK_RJ3        RES_K(1)
+#define SPACWALK_R200 RES_K(820)
+#define SPACWALK_R201 RES_K(150)
+#define SPACWALK_R202 RES_M(1)
+#define SPACWALK_R203 RES_K(82)
+#define SPACWALK_R204 RES_K(240)
+#define SPACWALK_R205 RES_K(220)
+#define SPACWALK_R206 RES_K(120)
+#define SPACWALK_R207 RES_M(1)
+#define SPACWALK_R208 RES_K(300)
+#define SPACWALK_R210 RES_K(56)
+#define SPACWALK_R211 RES_K(100)
+#define SPACWALK_R213 RES_K(300)
+#define SPACWALK_R214 RES_K(27)
+#define SPACWALK_R215 RES_K(51)
+#define SPACWALK_R216 RES_K(30)
+#define SPACWALK_R300 RES_K(270)
+#define SPACWALK_R301 RES_K(300)
+#define SPACWALK_R302 RES_K(330)
+#define SPACWALK_R303 RES_K(680)
+#define SPACWALK_R304 RES_M(1)
+#define SPACWALK_R305 RES_K(3680)
+#define SPACWALK_R307 RES_K(20)
+#define SPACWALK_R308 RES_K(20)
+#define SPACWALK_R400 RES_K(1)
+#define SPACWALK_R401 RES_K(200)
+#define SPACWALK_R403 RES_K(51)
+#define SPACWALK_R404 RES_K(220)
+#define SPACWALK_R406 RES_M(1)
+#define SPACWALK_R407 RES_K(820)
+#define SPACWALK_R410 RES_K(47)
+#define SPACWALK_R411 RES_K(300)
+#define SPACWALK_R412 RES_K(330)
+#define SPACWALK_R413 RES_M(1)
+#define SPACWALK_R414 RES_M(1)
+#define SPACWALK_R416 RES_M(4.7)
+#define SPACWALK_R417 RES_K(10)
+#define SPACWALK_R418 RES_K(100)
+#define SPACWALK_R419 RES_K(2.7)
+#define SPACWALK_R420 RES_K(20)
+#define SPACWALK_R421 RES_K(11)
+#define SPACWALK_R422 RES_K(75)
+#define SPACWALK_R507 RES_M(1)
+#define SPACWALK_RJ3  RES_K(1)
 
-#define SPACWALK_C200       CAP_U(0.0022)
-#define SPACWALK_C201       CAP_U(3.3)
-#define SPACWALK_C203       CAP_U(0.0033)
-#define SPACWALK_C204       CAP_U(0.0033)
-#define SPACWALK_C300       CAP_U(2.2)
-#define SPACWALK_C301       CAP_U(2.2)
-#define SPACWALK_C302       CAP_U(2.2)
-#define SPACWALK_C303       CAP_U(0.0047)
-#define SPACWALK_C304       CAP_U(0.0047)
-#define SPACWALK_C401       CAP_U(1)
-#define SPACWALK_C402       CAP_U(0.68)
-#define SPACWALK_C403       CAP_U(0.0022)
-#define SPACWALK_C451       CAP_U(0.001)
-#define SPACWALK_C452       CAP_U(0.001)
-#define SPACWALK_C453       CAP_U(0.001)
-#define SPACWALK_C602       CAP_U(1)
+#define SPACWALK_C200 CAP_U(0.0022)
+#define SPACWALK_C201 CAP_U(3.3)
+#define SPACWALK_C203 CAP_U(0.0033)
+#define SPACWALK_C204 CAP_U(0.0033)
+#define SPACWALK_C300 CAP_U(2.2)
+#define SPACWALK_C301 CAP_U(2.2)
+#define SPACWALK_C302 CAP_U(2.2)
+#define SPACWALK_C303 CAP_U(0.0047)
+#define SPACWALK_C304 CAP_U(0.0047)
+#define SPACWALK_C401 CAP_U(1)
+#define SPACWALK_C402 CAP_U(0.68)
+#define SPACWALK_C403 CAP_U(0.0022)
+#define SPACWALK_C451 CAP_U(0.001)
+#define SPACWALK_C452 CAP_U(0.001)
+#define SPACWALK_C453 CAP_U(0.001)
+#define SPACWALK_C602 CAP_U(1)
 
 static const mw_discrete_op_amp_tvca_info spacwalk_hit_tvca_info =
 {
@@ -2535,7 +2534,7 @@ MACHINE_DRIVER_START(mw_spacwalk_audio)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-WRITE8_HANDLER( mw_spacwalk_audio_1_w )
+WRITE8_HANDLER(mw_spacwalk_audio_1_w)
 {
 	coin_counter_w(0, (data >> 0) & 0x01);
 
@@ -2546,7 +2545,7 @@ WRITE8_HANDLER( mw_spacwalk_audio_1_w )
 	discrete_sound_w(SPACWALK_SPACE_SHIP_EN, (data >> 3) & 0x01);
 }
 
-WRITE8_HANDLER( mw_spacwalk_audio_2_w )
+WRITE8_HANDLER(mw_spacwalk_audio_2_w)
 {
 	discrete_sound_w(SPACWALK_TARGET_HIT_BOTTOM_EN, (data >> 0) & 0x01);
 
@@ -2561,61 +2560,61 @@ WRITE8_HANDLER( mw_spacwalk_audio_2_w )
 	discrete_sound_w(SPACWALK_SPRINGBOARD_MISS_EN, (data >> 5) & 0x01);
 }
 
-#define SHUFFLE_ROLLING_1_EN        NODE_01
-#define SHUFFLE_ROLLING_2_EN        NODE_02
-#define SHUFFLE_ROLLING_3_EN        NODE_03
-#define SHUFFLE_FOUL_EN             NODE_04
-#define SHUFFLE_ROLLOVER_EN         NODE_05
-#define SHUFFLE_CLICK_EN            NODE_06
+#define SHUFFLE_ROLLING_1_EN NODE_01
+#define SHUFFLE_ROLLING_2_EN NODE_02
+#define SHUFFLE_ROLLING_3_EN NODE_03
+#define SHUFFLE_FOUL_EN      NODE_04
+#define SHUFFLE_ROLLOVER_EN  NODE_05
+#define SHUFFLE_CLICK_EN     NODE_06
 
-#define SHUFFLE_NOISE               NODE_10
-#define SHUFFLE_ROLLING_SND         NODE_11
-#define SHUFFLE_FOUL_SND            NODE_12
-#define SHUFFLE_ROLLOVER_SND        NODE_13
-#define SHUFFLE_CLICK_SND           NODE_14
+#define SHUFFLE_NOISE        NODE_10
+#define SHUFFLE_ROLLING_SND  NODE_11
+#define SHUFFLE_FOUL_SND     NODE_12
+#define SHUFFLE_ROLLOVER_SND NODE_13
+#define SHUFFLE_CLICK_SND    NODE_14
 
-#define SHUFFLE_R300    RES_K(33)
-#define SHUFFLE_R400    RES_K(200)
-#define SHUFFLE_R401    RES_K(3)
-#define SHUFFLE_R402    RES_K(5.6)
-#define SHUFFLE_R403    RES_K(5.6)
-#define SHUFFLE_R404    RES_M(1)
-#define SHUFFLE_R406    RES_K(300)
-#define SHUFFLE_R407    RES_K(680)
-#define SHUFFLE_R408    RES_K(680)
-#define SHUFFLE_R409    RES_K(680)
-#define SHUFFLE_R410    RES_K(680)
-#define SHUFFLE_R411    RES_K(680)
-#define SHUFFLE_R412    RES_M(2.7)
-#define SHUFFLE_R500    RES_K(300)
-#define SHUFFLE_R503    RES_M(2.7)
-#define SHUFFLE_R504    RES_K(680)
-#define SHUFFLE_R505    RES_K(680)
-#define SHUFFLE_R506    RES_K(100)
-#define SHUFFLE_R507    RES_K(47)
-#define SHUFFLE_R508    RES_K(47)
-#define SHUFFLE_R509    RES_K(100)
-#define SHUFFLE_R511    RES_M(2)
-#define SHUFFLE_R512    RES_M(5.6)
-#define SHUFFLE_R513    RES_K(680)
-#define SHUFFLE_R514    RES_M(1.5)
-#define SHUFFLE_R515    RES_M(1)
-#define SHUFFLE_R516    RES_K(510)
+#define SHUFFLE_R300 RES_K(33)
+#define SHUFFLE_R400 RES_K(200)
+#define SHUFFLE_R401 RES_K(3)
+#define SHUFFLE_R402 RES_K(5.6)
+#define SHUFFLE_R403 RES_K(5.6)
+#define SHUFFLE_R404 RES_M(1)
+#define SHUFFLE_R406 RES_K(300)
+#define SHUFFLE_R407 RES_K(680)
+#define SHUFFLE_R408 RES_K(680)
+#define SHUFFLE_R409 RES_K(680)
+#define SHUFFLE_R410 RES_K(680)
+#define SHUFFLE_R411 RES_K(680)
+#define SHUFFLE_R412 RES_M(2.7)
+#define SHUFFLE_R500 RES_K(300)
+#define SHUFFLE_R503 RES_M(2.7)
+#define SHUFFLE_R504 RES_K(680)
+#define SHUFFLE_R505 RES_K(680)
+#define SHUFFLE_R506 RES_K(100)
+#define SHUFFLE_R507 RES_K(47)
+#define SHUFFLE_R508 RES_K(47)
+#define SHUFFLE_R509 RES_K(100)
+#define SHUFFLE_R511 RES_M(2)
+#define SHUFFLE_R512 RES_M(5.6)
+#define SHUFFLE_R513 RES_K(680)
+#define SHUFFLE_R514 RES_M(1.5)
+#define SHUFFLE_R515 RES_M(1)
+#define SHUFFLE_R516 RES_K(510)
 
-#define SHUFFLE_C300    CAP_U(0.1)
-#define SHUFFLE_C400    CAP_U(0.1)
-#define SHUFFLE_C401    CAP_U(1)
-#define SHUFFLE_C402    CAP_U(1)
-#define SHUFFLE_C403    CAP_U(1)
-#define SHUFFLE_C404    CAP_U(0.1)
-#define SHUFFLE_C405    CAP_U(0.1)
-#define SHUFFLE_C500    CAP_U(0.1)
-#define SHUFFLE_C503    CAP_U(0.0022)
-#define SHUFFLE_C504    CAP_U(0.0022)
-#define SHUFFLE_C505    CAP_U(0.33)
-#define SHUFFLE_C506    CAP_U(1)
-#define SHUFFLE_C507    CAP_U(1)
-#define SHUFFLE_C508    CAP_U(1)
+#define SHUFFLE_C300 CAP_U(0.1)
+#define SHUFFLE_C400 CAP_U(0.1)
+#define SHUFFLE_C401 CAP_U(1)
+#define SHUFFLE_C402 CAP_U(1)
+#define SHUFFLE_C403 CAP_U(1)
+#define SHUFFLE_C404 CAP_U(0.1)
+#define SHUFFLE_C405 CAP_U(0.1)
+#define SHUFFLE_C500 CAP_U(0.1)
+#define SHUFFLE_C503 CAP_U(0.0022)
+#define SHUFFLE_C504 CAP_U(0.0022)
+#define SHUFFLE_C505 CAP_U(0.33)
+#define SHUFFLE_C506 CAP_U(1)
+#define SHUFFLE_C507 CAP_U(1)
+#define SHUFFLE_C508 CAP_U(1)
 
 static const mw_discrete_op_amp_tvca_info shuffle_rolling_tvca =
 {
@@ -2756,7 +2755,7 @@ MACHINE_DRIVER_START(mw_shuffle_audio)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-WRITE8_HANDLER( mw_shuffle_audio_1_w )
+WRITE8_HANDLER(mw_shuffle_audio_1_w)
 {
 	discrete_sound_w(SHUFFLE_CLICK_EN, (data >> 0) & 0x01);
 
@@ -2772,7 +2771,7 @@ WRITE8_HANDLER( mw_shuffle_audio_1_w )
 
 }
 
-WRITE8_HANDLER( mw_shuffle_audio_2_w )
+WRITE8_HANDLER(mw_shuffle_audio_2_w)
 {
 	discrete_sound_w(SHUFFLE_FOUL_EN, (data >> 0) & 0x01);
 
@@ -2780,18 +2779,18 @@ WRITE8_HANDLER( mw_shuffle_audio_2_w )
 
 }
 
-#define DOGPATCH_GAME_ON_EN         NODE_01
-#define DOGPATCH_LEFT_SHOT_EN       NODE_02
-#define DOGPATCH_RIGHT_SHOT_EN      NODE_03
-#define DOGPATCH_HIT_EN             NODE_04
-#define DOGPATCH_PAN_DATA           NODE_05
+#define DOGPATCH_GAME_ON_EN    NODE_01
+#define DOGPATCH_LEFT_SHOT_EN  NODE_02
+#define DOGPATCH_RIGHT_SHOT_EN NODE_03
+#define DOGPATCH_HIT_EN        NODE_04
+#define DOGPATCH_PAN_DATA      NODE_05
 
-#define DOGPATCH_NOISE              NODE_06
-#define DOGPATCH_L_SHOT_SND         NODE_07
-#define DOGPATCH_R_SHOT_SND         NODE_08
-#define DOGPATCH_HIT_SND            NODE_09
-#define DOGPATCH_L_HIT_SND          NODE_10
-#define DOGPATCH_R_HIT_SND          NODE_11
+#define DOGPATCH_NOISE      NODE_06
+#define DOGPATCH_L_SHOT_SND NODE_07
+#define DOGPATCH_R_SHOT_SND NODE_08
+#define DOGPATCH_HIT_SND    NODE_09
+#define DOGPATCH_L_HIT_SND  NODE_10
+#define DOGPATCH_R_HIT_SND  NODE_11
 
 static const mw_discrete_op_amp_tvca_info dogpatch_shot_tvca_info =
 {
@@ -2891,7 +2890,7 @@ MACHINE_DRIVER_START(mw_dogpatch_audio)
 	MDRV_SOUND_ROUTE(1, "rspeaker", 1.0)
 MACHINE_DRIVER_END
 
-WRITE8_HANDLER( mw_dogpatch_audio_w )
+WRITE8_HANDLER(mw_dogpatch_audio_w)
 {
 
 	coin_counter_w(0, (data >> 2) & 0x01);
@@ -2906,104 +2905,104 @@ WRITE8_HANDLER( mw_dogpatch_audio_w )
 	discrete_sound_w(DOGPATCH_HIT_EN, (data >> 6) & 0x01);
 }
 
-#define BLUESHRK_OCTOPUS_EN         NODE_01
-#define BLUESHRK_HIT_EN             NODE_02
-#define BLUESHRK_SHARK_EN           NODE_03
-#define BLUESHRK_SHOT_EN            NODE_04
-#define BLUESHRK_GAME_ON_EN         NODE_05
+#define BLUESHRK_OCTOPUS_EN NODE_01
+#define BLUESHRK_HIT_EN     NODE_02
+#define BLUESHRK_SHARK_EN   NODE_03
+#define BLUESHRK_SHOT_EN    NODE_04
+#define BLUESHRK_GAME_ON_EN NODE_05
 
-#define BLUESHRK_NOISE_1            NODE_11
-#define BLUESHRK_NOISE_2            NODE_12
-#define BLUESHRK_OCTOPUS_SND        NODE_13
-#define BLUESHRK_HIT_SND            NODE_14
-#define BLUESHRK_SHARK_SND          NODE_15
-#define BLUESHRK_SHOT_SND           NODE_16
+#define BLUESHRK_NOISE_1     NODE_11
+#define BLUESHRK_NOISE_2     NODE_12
+#define BLUESHRK_OCTOPUS_SND NODE_13
+#define BLUESHRK_HIT_SND     NODE_14
+#define BLUESHRK_SHARK_SND   NODE_15
+#define BLUESHRK_SHOT_SND    NODE_16
 
-#define BLUESHRK_R300   RES_M(1)
-#define BLUESHRK_R301   RES_K(100)
-#define BLUESHRK_R302   RES_M(1)
-#define BLUESHRK_R303   RES_K(33)
-#define BLUESHRK_R304   RES_K(120)
-#define BLUESHRK_R305   RES_M(1)
-#define BLUESHRK_R306   RES_K(470)
-#define BLUESHRK_R307   RES_K(680)
-#define BLUESHRK_R308   RES_M(1)
-#define BLUESHRK_R309   RES_M(1)
-#define BLUESHRK_R310   RES_K(680)
-#define BLUESHRK_R311   RES_K(1)
-#define BLUESHRK_R312   RES_K(100)
-#define BLUESHRK_R313   RES_M(1)
-#define BLUESHRK_R314   RES_M(1)
-#define BLUESHRK_R315   RES_M(4.7)
-#define BLUESHRK_R316   RES_M(2.2)
-#define BLUESHRK_R317   RES_K(10)
-#define BLUESHRK_R318   RES_M(1)
-#define BLUESHRK_R319   RES_K(680)
-#define BLUESHRK_R320   RES_M(2.7)
-#define BLUESHRK_R321   RES_K(680)
-#define BLUESHRK_R324   RES_K(750)
-#define BLUESHRK_R520   RES_K(510)
-#define BLUESHRK_R521   RES_K(22)
-#define BLUESHRK_R529   RES_K(33)
-#define BLUESHRK_R601   RES_K(47)
-#define BLUESHRK_R602   RES_K(22)
-#define BLUESHRK_R603   RES_K(39)
-#define BLUESHRK_R604   RES_K(1)
-#define BLUESHRK_R605   RES_M(1)
-#define BLUESHRK_R700   RES_K(68)
-#define BLUESHRK_R701   RES_K(470)
-#define BLUESHRK_R702   RES_M(1.2)
-#define BLUESHRK_R703   RES_M(1.5)
-#define BLUESHRK_R704   RES_K(22)
-#define BLUESHRK_R705   RES_K(100)
-#define BLUESHRK_R706   RES_K(470)
-#define BLUESHRK_R707   RES_M(1.2)
-#define BLUESHRK_R708   RES_M(1.5)
-#define BLUESHRK_R709   RES_K(22)
-#define BLUESHRK_R710   RES_K(470)
-#define BLUESHRK_R711   RES_K(39)
-#define BLUESHRK_R712   RES_M(1.2)
-#define BLUESHRK_R713   RES_M(1.5)
-#define BLUESHRK_R714   RES_K(22)
-#define BLUESHRK_R715   RES_K(47)
-#define BLUESHRK_R716   RES_K(75)
-#define BLUESHRK_R717   RES_M(1.5)
-#define BLUESHRK_R718   RES_M(2.2)
-#define BLUESHRK_R719   RES_K(560)
-#define BLUESHRK_R720   RES_M(1.5)
-#define BLUESHRK_R721   RES_M(2.2)
-#define BLUESHRK_R722   RES_M(2.2)
-#define BLUESHRK_R723   RES_K(560)
-#define BLUESHRK_R724   RES_K(12)
-#define BLUESHRK_R725   RES_K(68)
-#define BLUESHRK_R726   RES_K(330)
-#define BLUESHRK_R727   RES_M(2.2)
-#define BLUESHRK_R728   RES_M(1)
-#define BLUESHRK_R730   RES_K(56)
-#define BLUESHRK_R1000  RES_K(1)
+#define BLUESHRK_R300  RES_M(1)
+#define BLUESHRK_R301  RES_K(100)
+#define BLUESHRK_R302  RES_M(1)
+#define BLUESHRK_R303  RES_K(33)
+#define BLUESHRK_R304  RES_K(120)
+#define BLUESHRK_R305  RES_M(1)
+#define BLUESHRK_R306  RES_K(470)
+#define BLUESHRK_R307  RES_K(680)
+#define BLUESHRK_R308  RES_M(1)
+#define BLUESHRK_R309  RES_M(1)
+#define BLUESHRK_R310  RES_K(680)
+#define BLUESHRK_R311  RES_K(1)
+#define BLUESHRK_R312  RES_K(100)
+#define BLUESHRK_R313  RES_M(1)
+#define BLUESHRK_R314  RES_M(1)
+#define BLUESHRK_R315  RES_M(4.7)
+#define BLUESHRK_R316  RES_M(2.2)
+#define BLUESHRK_R317  RES_K(10)
+#define BLUESHRK_R318  RES_M(1)
+#define BLUESHRK_R319  RES_K(680)
+#define BLUESHRK_R320  RES_M(2.7)
+#define BLUESHRK_R321  RES_K(680)
+#define BLUESHRK_R324  RES_K(750)
+#define BLUESHRK_R520  RES_K(510)
+#define BLUESHRK_R521  RES_K(22)
+#define BLUESHRK_R529  RES_K(33)
+#define BLUESHRK_R601  RES_K(47)
+#define BLUESHRK_R602  RES_K(22)
+#define BLUESHRK_R603  RES_K(39)
+#define BLUESHRK_R604  RES_K(1)
+#define BLUESHRK_R605  RES_M(1)
+#define BLUESHRK_R700  RES_K(68)
+#define BLUESHRK_R701  RES_K(470)
+#define BLUESHRK_R702  RES_M(1.2)
+#define BLUESHRK_R703  RES_M(1.5)
+#define BLUESHRK_R704  RES_K(22)
+#define BLUESHRK_R705  RES_K(100)
+#define BLUESHRK_R706  RES_K(470)
+#define BLUESHRK_R707  RES_M(1.2)
+#define BLUESHRK_R708  RES_M(1.5)
+#define BLUESHRK_R709  RES_K(22)
+#define BLUESHRK_R710  RES_K(470)
+#define BLUESHRK_R711  RES_K(39)
+#define BLUESHRK_R712  RES_M(1.2)
+#define BLUESHRK_R713  RES_M(1.5)
+#define BLUESHRK_R714  RES_K(22)
+#define BLUESHRK_R715  RES_K(47)
+#define BLUESHRK_R716  RES_K(75)
+#define BLUESHRK_R717  RES_M(1.5)
+#define BLUESHRK_R718  RES_M(2.2)
+#define BLUESHRK_R719  RES_K(560)
+#define BLUESHRK_R720  RES_M(1.5)
+#define BLUESHRK_R721  RES_M(2.2)
+#define BLUESHRK_R722  RES_M(2.2)
+#define BLUESHRK_R723  RES_K(560)
+#define BLUESHRK_R724  RES_K(12)
+#define BLUESHRK_R725  RES_K(68)
+#define BLUESHRK_R726  RES_K(330)
+#define BLUESHRK_R727  RES_M(2.2)
+#define BLUESHRK_R728  RES_M(1)
+#define BLUESHRK_R730  RES_K(56)
+#define BLUESHRK_R1000 RES_K(1)
 
-#define BLUESHRK_C300   CAP_U(0.1)
-#define BLUESHRK_C301   CAP_P(470)
-#define BLUESHRK_C302   CAP_P(470)
-#define BLUESHRK_C303   CAP_U(0.47)
-#define BLUESHRK_C304   CAP_U(1)
-#define BLUESHRK_C305   CAP_U(1)
-#define BLUESHRK_C508   CAP_U(1)
-#define BLUESHRK_C600   CAP_U(2.2)
-#define BLUESHRK_C602   CAP_U(0.022)
-#define BLUESHRK_C603   CAP_U(0.01)
-#define BLUESHRK_C604   CAP_U(0.015)
-#define BLUESHRK_C606   CAP_U(1)
-#define BLUESHRK_C700   CAP_U(22)
-#define BLUESHRK_C701   CAP_U(22)
-#define BLUESHRK_C702   CAP_U(10)
-#define BLUESHRK_C703   CAP_U(0.033)
-#define BLUESHRK_C704   CAP_U(0.015)
-#define BLUESHRK_C705   CAP_U(0.015)
-#define BLUESHRK_C706   CAP_U(0.033)
-#define BLUESHRK_C707   CAP_U(2.2)
-#define BLUESHRK_C708   CAP_U(1)
-#define BLUESHRK_C900   CAP_U(10)
+#define BLUESHRK_C300 CAP_U(0.1)
+#define BLUESHRK_C301 CAP_P(470)
+#define BLUESHRK_C302 CAP_P(470)
+#define BLUESHRK_C303 CAP_U(0.47)
+#define BLUESHRK_C304 CAP_U(1)
+#define BLUESHRK_C305 CAP_U(1)
+#define BLUESHRK_C508 CAP_U(1)
+#define BLUESHRK_C600 CAP_U(2.2)
+#define BLUESHRK_C602 CAP_U(0.022)
+#define BLUESHRK_C603 CAP_U(0.01)
+#define BLUESHRK_C604 CAP_U(0.015)
+#define BLUESHRK_C606 CAP_U(1)
+#define BLUESHRK_C700 CAP_U(22)
+#define BLUESHRK_C701 CAP_U(22)
+#define BLUESHRK_C702 CAP_U(10)
+#define BLUESHRK_C703 CAP_U(0.033)
+#define BLUESHRK_C704 CAP_U(0.015)
+#define BLUESHRK_C705 CAP_U(0.015)
+#define BLUESHRK_C706 CAP_U(0.033)
+#define BLUESHRK_C707 CAP_U(2.2)
+#define BLUESHRK_C708 CAP_U(1)
+#define BLUESHRK_C900 CAP_U(10)
 
 static const mw_discrete_op_amp_osc_info blueshrk_octopus_osc =
 {
@@ -3189,7 +3188,7 @@ MACHINE_DRIVER_START(mw_blueshrk_audio)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
 MACHINE_DRIVER_END
 
-WRITE8_HANDLER( mw_blueshrk_audio_w )
+WRITE8_HANDLER(mw_blueshrk_audio_w)
 {
 	discrete_sound_w(BLUESHRK_GAME_ON_EN, (data >> 0) & 0x01);
 
@@ -3202,3 +3201,4 @@ WRITE8_HANDLER( mw_blueshrk_audio_w )
 	discrete_sound_w(BLUESHRK_OCTOPUS_EN, (data >> 5) & 0x01);
 
 }
+

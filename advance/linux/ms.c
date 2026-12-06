@@ -37,54 +37,54 @@
 /* Advance glue code */
 
 /* Mouse types */
-#define MOUSE_MICROSOFT 0
-#define MOUSE_MOUSESYSTEMS 1
-#define MOUSE_MMSERIES 2
-#define MOUSE_LOGITECH 3
-#define MOUSE_BUSMOUSE 4
-#define MOUSE_PS2 5
-#define MOUSE_LOGIMAN 6
-#define MOUSE_GPM 7
-#define MOUSE_SPACEBALL 8
-#define MOUSE_NONE 9 /* Some special number for a non supported/existing mouse */
-#define MOUSE_INTELLIMOUSE 10
-#define MOUSE_IMPS2 11
-#define MOUSE_PNP 12
+#define MOUSE_MICROSOFT      0
+#define MOUSE_MOUSESYSTEMS   1
+#define MOUSE_MMSERIES       2
+#define MOUSE_LOGITECH       3
+#define MOUSE_BUSMOUSE       4
+#define MOUSE_PS2            5
+#define MOUSE_LOGIMAN        6
+#define MOUSE_GPM            7
+#define MOUSE_SPACEBALL      8
+#define MOUSE_NONE           9 /* Some special number for a non supported/existing mouse */
+#define MOUSE_INTELLIMOUSE   10
+#define MOUSE_IMPS2          11
+#define MOUSE_PNP            12
 #define MOUSE_WACOM_GRAPHIRE 13
-#define MOUSE_DRMOUSE4DS 14
-#define MOUSE_EXPPS2 15
+#define MOUSE_DRMOUSE4DS     14
+#define MOUSE_EXPPS2         15
 
 /* MS IntelliMouse has 18 steps, Logitech FirstMouse+ has 24 */
 #define DEFAULT_WHEEL_STEPS 18
 #define DEFAULT_WHEEL_DELTA (360 / DEFAULT_WHEEL_STEPS)
 
-#define MOUSE_ORIENTATION_VERTICAL 0
+#define MOUSE_ORIENTATION_VERTICAL   0
 #define MOUSE_ORIENTATION_HORIZONTAL 1
 
-#define MOUSE_LEFTBUTTON 4
+#define MOUSE_LEFTBUTTON   4
 #define MOUSE_MIDDLEBUTTON 2
-#define MOUSE_RIGHTBUTTON 1
+#define MOUSE_RIGHTBUTTON  1
 #define MOUSE_FOURTHBUTTON 8
-#define MOUSE_FIFTHBUTTON 16
-#define MOUSE_SIXTHBUTTON 32
-#define MOUSE_RESETBUTTON 64
+#define MOUSE_FIFTHBUTTON  16
+#define MOUSE_SIXTHBUTTON  32
+#define MOUSE_RESETBUTTON  64
 
-#define MOUSE_XDIM 1
-#define MOUSE_YDIM 2
-#define MOUSE_ZDIM 4
+#define MOUSE_XDIM  1
+#define MOUSE_YDIM  2
+#define MOUSE_ZDIM  4
 #define MOUSE_RXDIM 8
 #define MOUSE_RYDIM 16
 #define MOUSE_RZDIM 32
-#define MOUSE_2DIM 3
-#define MOUSE_3DIM 7
-#define MOUSE_6DIM 63
+#define MOUSE_2DIM  3
+#define MOUSE_3DIM  7
+#define MOUSE_6DIM  63
 
 #define MOUSE_DEFAULTSAMPLERATE 150
 
 #define MOUSE_HAS_WHEEL 1 /* The mouse has a wheel */
 
 #define MOUSEBUFFERSIZE 256
-#define MOUSEDEVSIZE 256
+#define MOUSEDEVSIZE    256
 
 struct raw_mouse_context {
 	int button;
@@ -174,49 +174,49 @@ static void raw_mouse_handler(struct raw_mouse_context* context, int button, int
 /* #define DEBUG_WHEEL */
 
 static const unsigned short cflag[] = {
-	(CS7 | CREAD | CLOCAL | HUPCL),                 /* MicroSoft */
-	(CS8 | CSTOPB | CREAD | CLOCAL | HUPCL),        /* MouseSystems */
+	(CS7 | CREAD | CLOCAL | HUPCL),                   /* MicroSoft */
+	(CS8 | CSTOPB | CREAD | CLOCAL | HUPCL),          /* MouseSystems */
 	(CS8 | PARENB | PARODD | CREAD | CLOCAL | HUPCL), /* MMSeries */
-	(CS8 | CSTOPB | CREAD | CLOCAL | HUPCL),        /* Logitech */
-	0,                                              /* BusMouse */
-	0,                                              /* PS/2 */
-	(CS7 | CREAD | CLOCAL | HUPCL),                 /* MouseMan */
-	(CS8 | CSTOPB | CREAD | CLOCAL | HUPCL),        /* GPM (MouseSystems) */
-	(CS8 | CLOCAL | CREAD | IXON | IXOFF),          /* Spaceball */
-	0,                                              /* Dummy entry for MOUSE_NONE */
-	(CS7 | CREAD | CLOCAL | HUPCL),                 /* IntelliMouse (Serial) */
-	CS7,                                            /* IntelliMouse (PS/2) */
-	(CS7 | CREAD | CLOCAL | HUPCL),                 /* plug'n'pray */
-	(CS8 | CREAD | CLOCAL | HUPCL),                 /* Wacom Graphire tablet/mouse */
-	0,                                              /* DRMOUSE4DS */
-	0,                                              /* IntelliMouse Explorer (PS/2) */
+	(CS8 | CSTOPB | CREAD | CLOCAL | HUPCL),          /* Logitech */
+	0,                                                /* BusMouse */
+	0,                                                /* PS/2 */
+	(CS7 | CREAD | CLOCAL | HUPCL),                   /* MouseMan */
+	(CS8 | CSTOPB | CREAD | CLOCAL | HUPCL),          /* GPM (MouseSystems) */
+	(CS8 | CLOCAL | CREAD | IXON | IXOFF),            /* Spaceball */
+	0,                                                /* Dummy entry for MOUSE_NONE */
+	(CS7 | CREAD | CLOCAL | HUPCL),                   /* IntelliMouse (Serial) */
+	CS7,                                              /* IntelliMouse (PS/2) */
+	(CS7 | CREAD | CLOCAL | HUPCL),                   /* plug'n'pray */
+	(CS8 | CREAD | CLOCAL | HUPCL),                   /* Wacom Graphire tablet/mouse */
+	0,                                                /* DRMOUSE4DS */
+	0,                                                /* IntelliMouse Explorer (PS/2) */
 };
 
 static const unsigned char proto[][5] =
 {
 	/*  hd_mask hd_id   dp_mask dp_id   nobytes */
-	{ 0x40, 0x40, 0x40, 0x00, 3 },    /* MicroSoft */
-	{ 0xf8, 0x80, 0x00, 0x00, 5 },    /* MouseSystems */
-	{ 0xe0, 0x80, 0x80, 0x00, 3 },    /* MMSeries */
-	{ 0xe0, 0x80, 0x00, 0x00, 3 },    /* Logitech */
-	{ 0xf8, 0x80, 0x00, 0x00, 5 },    /* BusMouse */
-	{ 0xc0, 0x00, 0x00, 0x00, 3 },    /* PS/2 mouse */
-	{ 0x40, 0x40, 0x40, 0x00, 3 },    /* Mouseman */
-	{ 0xf8, 0x80, 0x00, 0x00, 5 },    /* gpm (MouseSystems) */
-	{ 0xe0, 0x40, 0x00, 0x00, 6 },    /* Spaceball */
-	{ 0, 0, 0, 0, 0 },                /* Dummy entry for MOUSE_NONE */
-	{ 0xc0, 0x40, 0xc0, 0x00, 4 },    /* IntelliMouse (Serial) */
-	{ 0xc8, 0x08, 0x00, 0x00, 4 },    /* IntelliMouse (PS/2) */
-	{ 0x40, 0x40, 0x40, 0x00, 3 },    /* pnp */
-	{ 0x80, 0x80, 0x80, 0x00, 7 },    /* Wacom Graphire */
-	{ 0xc8, 0x08, 0x00, 0x00, 4 },    /* DRMOUSE4DS (Digital Research 2-wheel PS/2) */
-	{ 0xc8, 0x08, 0x00, 0x00, 4 },    /* IntelliMouse Explorer (PS/2) */
+	{ 0x40, 0x40, 0x40, 0x00, 3 }, /* MicroSoft */
+	{ 0xf8, 0x80, 0x00, 0x00, 5 }, /* MouseSystems */
+	{ 0xe0, 0x80, 0x80, 0x00, 3 }, /* MMSeries */
+	{ 0xe0, 0x80, 0x00, 0x00, 3 }, /* Logitech */
+	{ 0xf8, 0x80, 0x00, 0x00, 5 }, /* BusMouse */
+	{ 0xc0, 0x00, 0x00, 0x00, 3 }, /* PS/2 mouse */
+	{ 0x40, 0x40, 0x40, 0x00, 3 }, /* Mouseman */
+	{ 0xf8, 0x80, 0x00, 0x00, 5 }, /* gpm (MouseSystems) */
+	{ 0xe0, 0x40, 0x00, 0x00, 6 }, /* Spaceball */
+	{ 0, 0, 0, 0, 0 },             /* Dummy entry for MOUSE_NONE */
+	{ 0xc0, 0x40, 0xc0, 0x00, 4 }, /* IntelliMouse (Serial) */
+	{ 0xc8, 0x08, 0x00, 0x00, 4 }, /* IntelliMouse (PS/2) */
+	{ 0x40, 0x40, 0x40, 0x00, 3 }, /* pnp */
+	{ 0x80, 0x80, 0x80, 0x00, 7 }, /* Wacom Graphire */
+	{ 0xc8, 0x08, 0x00, 0x00, 4 }, /* DRMOUSE4DS (Digital Research 2-wheel PS/2) */
+	{ 0xc8, 0x08, 0x00, 0x00, 4 }, /* IntelliMouse Explorer (PS/2) */
 };
 
 static void raw_mouse_setspeed(struct raw_mouse_context* context, const int old, const int new, const unsigned short c_cflag)
 {
 	struct termios tty;
-	char *c;
+	char* c;
 
 	tcgetattr(context->m_fd, &tty);
 
@@ -230,17 +230,17 @@ static void raw_mouse_setspeed(struct raw_mouse_context* context, const int old,
 	tty.c_cc[VMIN] = 1;
 
 	switch (old) {
-	case 9600:
+	case 9600 :
 		tty.c_cflag = c_cflag | B9600;
 		break;
-	case 4800:
+	case 4800 :
 		tty.c_cflag = c_cflag | B4800;
 		break;
-	case 2400:
+	case 2400 :
 		tty.c_cflag = c_cflag | B2400;
 		break;
-	case 1200:
-	default:
+	case 1200 :
+	default :
 		tty.c_cflag = c_cflag | B1200;
 		break;
 	}
@@ -248,20 +248,20 @@ static void raw_mouse_setspeed(struct raw_mouse_context* context, const int old,
 	tcsetattr(context->m_fd, TCSAFLUSH, &tty);
 
 	switch (new) {
-	case 9600:
+	case 9600 :
 		c = "*q";
 		tty.c_cflag = c_cflag | B9600;
 		break;
-	case 4800:
+	case 4800 :
 		c = "*p";
 		tty.c_cflag = c_cflag | B4800;
 		break;
-	case 2400:
+	case 2400 :
 		c = "*o";
 		tty.c_cflag = c_cflag | B2400;
 		break;
-	case 1200:
-	default:
+	case 1200 :
+	default :
 		c = "*n";
 		tty.c_cflag = c_cflag | B1200;
 		break;
@@ -405,7 +405,7 @@ static int raw_mouse_init(struct raw_mouse_context* context)
 	context->info_cap = 0;
 
 	switch (context->type) {
-	case MOUSE_SPACEBALL:
+	case MOUSE_SPACEBALL :
 		/* 6 axes, many buttons */
 		context->info_button =
 			MOUSE_LEFTBUTTON | MOUSE_MIDDLEBUTTON | MOUSE_RIGHTBUTTON |
@@ -414,14 +414,14 @@ static int raw_mouse_init(struct raw_mouse_context* context)
 		context->info_dim = MOUSE_6DIM;
 		break;
 
-	case MOUSE_DRMOUSE4DS:
+	case MOUSE_DRMOUSE4DS :
 		/* X, Y, RX and RY (two wheels), 3 buttons */
 		context->info_dim = MOUSE_2DIM | MOUSE_RXDIM | MOUSE_RYDIM;
 		context->info_button = MOUSE_LEFTBUTTON | MOUSE_RIGHTBUTTON | MOUSE_MIDDLEBUTTON;
 		context->info_cap = MOUSE_HAS_WHEEL;
 		break;
 
-	case MOUSE_EXPPS2:
+	case MOUSE_EXPPS2 :
 		context->info_dim = MOUSE_2DIM | MOUSE_RXDIM;
 		context->info_button =
 			MOUSE_LEFTBUTTON | MOUSE_MIDDLEBUTTON | MOUSE_RIGHTBUTTON |
@@ -429,33 +429,33 @@ static int raw_mouse_init(struct raw_mouse_context* context)
 		context->info_cap = MOUSE_HAS_WHEEL;
 		break;
 
-	case MOUSE_INTELLIMOUSE:
-	case MOUSE_IMPS2:
-	case MOUSE_WACOM_GRAPHIRE:
+	case MOUSE_INTELLIMOUSE :
+	case MOUSE_IMPS2 :
+	case MOUSE_WACOM_GRAPHIRE :
 		/* X, Y, RX (wheel), 3 buttons, wheel */
 		context->info_dim = MOUSE_2DIM | MOUSE_RXDIM;
 		context->info_button = MOUSE_LEFTBUTTON | MOUSE_MIDDLEBUTTON | MOUSE_RIGHTBUTTON;
 		context->info_cap = MOUSE_HAS_WHEEL;
 		break;
 
-	case MOUSE_LOGIMAN:     /* Some TrackMen have 4 buttons */
+	case MOUSE_LOGIMAN : /* Some TrackMen have 4 buttons */
 		context->info_button = MOUSE_FOURTHBUTTON;
 
-	case MOUSE_MOUSESYSTEMS:
-	case MOUSE_MMSERIES:
-	case MOUSE_LOGITECH:
-	case MOUSE_BUSMOUSE:
-	case MOUSE_PS2:
-	case MOUSE_GPM:
-	case MOUSE_PNP:
+	case MOUSE_MOUSESYSTEMS :
+	case MOUSE_MMSERIES :
+	case MOUSE_LOGITECH :
+	case MOUSE_BUSMOUSE :
+	case MOUSE_PS2 :
+	case MOUSE_GPM :
+	case MOUSE_PNP :
 #ifdef MS3B
-	case MOUSE_MICROSOFT: /* Two buttons only */
+	case MOUSE_MICROSOFT : /* Two buttons only */
 #endif
 		/* Any of these _can_ have 3 buttons, but may not */
 		context->info_button |= MOUSE_MIDDLEBUTTON;
 
 #ifndef MS3B
-	case MOUSE_MICROSOFT: /* Two buttons only */
+	case MOUSE_MICROSOFT : /* Two buttons only */
 #endif
 		context->info_button |= MOUSE_LEFTBUTTON | MOUSE_RIGHTBUTTON;
 		context->info_dim |= MOUSE_2DIM;
@@ -535,7 +535,7 @@ handle_packets:
 	if ((context->type == MOUSE_LOGIMAN) &&
 		((context->e_nu_bytes - i) >= 1) &&
 		((context->e_buf[i] & proto[context->type][0]) != proto[context->type][1]) &&
-		((char)(context->e_buf[i] & ~0x33) == 0)) {  /* s/23/33/, for 4-but trackman */
+		((char)(context->e_buf[i] & ~0x33) == 0)) { /* s/23/33/, for 4-but trackman */
 		/* Hack-o-matic, stolen from xf86_Mouse.c */
 		context->e_but = ((context->e_buf[i] & 0x20) >> 4) | ((context->e_buf[i] & 0x10) >> 1) | (context->e_but & 0x05);
 		raw_mouse_handler(context, context->e_but, 0, 0, 0, 0, 0, 0);
@@ -563,7 +563,7 @@ handle_packets:
 				context->e_nu_bytes -= i;
 			}
 			return event_handled;
-		} else {        /* (wait == 1 && !event_handled) */
+		} else { /* (wait == 1 && !event_handled) */
 			if (i >= context->e_nu_bytes) {
 				context->e_nu_bytes = 0;
 				i = 0;
@@ -606,7 +606,7 @@ handle_packets:
 	/* Construct the event. */
 	switch (context->type) {
 #ifdef MS3B
-	case MOUSE_MICROSOFT:   /* Microsoft */
+	case MOUSE_MICROSOFT : /* Microsoft */
 		context->e_but = (context->e_but & 8) | ((context->e_buf[i] & 0x20) >> 3) | ((context->e_buf[i] & 0x10) >> 4);
 		dx = (char)(((context->e_buf[i] & 0x03) << 6) | (context->e_buf[i + 1] & 0x3F));
 		dy = (char)(((context->e_buf[i] & 0x0C) << 4) | (context->e_buf[i + 2] & 0x3F));
@@ -616,16 +616,16 @@ handle_packets:
 		context->e_prev = context->e_but;
 		break;
 #else
-	case MOUSE_MICROSOFT:   /* Microsoft */
+	case MOUSE_MICROSOFT : /* Microsoft */
 #endif
-	case MOUSE_LOGIMAN: /* MouseMan / TrackMan */
-	case MOUSE_PNP:
-	default:
+	case MOUSE_LOGIMAN : /* MouseMan / TrackMan */
+	case MOUSE_PNP :
+	default :
 		context->e_but = (context->e_but & 0x0A) | ((context->e_buf[i] & 0x20) >> 3) | ((context->e_buf[i] & 0x10) >> 4);
 		dx = (char)(((context->e_buf[i] & 0x03) << 6) | (context->e_buf[i + 1] & 0x3F));
 		dy = (char)(((context->e_buf[i] & 0x0C) << 4) | (context->e_buf[i + 2] & 0x3F));
 		break;
-	case MOUSE_WACOM_GRAPHIRE: /* Wacom Graphire Tablet */
+	case MOUSE_WACOM_GRAPHIRE : /* Wacom Graphire Tablet */
 		if (!(context->e_buf[i] & 0x40)) { /* no device on tablet */
 			context->e_nodev = 1;
 			break;
@@ -680,11 +680,11 @@ handle_packets:
 		}
 		break;
 
-	case MOUSE_INTELLIMOUSE: /* Serial IntelliMouse */
+	case MOUSE_INTELLIMOUSE : /* Serial IntelliMouse */
 		/* This bit modified from gpm 1.13 */
 		context->e_but = ((context->e_buf[i] & 0x20) >> 3) /* left */
-			| ((context->e_buf[i + 3] & 0x10) >> 3) /* middle */
-			| ((context->e_buf[i] & 0x10) >> 4); /* right */
+			| ((context->e_buf[i + 3] & 0x10) >> 3)    /* middle */
+			| ((context->e_buf[i] & 0x10) >> 4);       /* right */
 		dx = (char)(((context->e_buf[i] & 0x03) << 6) | (context->e_buf[i + 1] & 0x3F));
 		dy = (char)(((context->e_buf[i] & 0x0C) << 4) | (context->e_buf[i + 2] & 0x3F));
 
@@ -702,38 +702,38 @@ handle_packets:
 			}
 		}
 		break;
-	case MOUSE_MOUSESYSTEMS: /* Mouse Systems Corp */
-	case MOUSE_GPM:
+	case MOUSE_MOUSESYSTEMS : /* Mouse Systems Corp */
+	case MOUSE_GPM :
 		context->e_but = (~context->e_buf[i]) & 0x07;
 		dx = (char)(context->e_buf[i + 1]);
 		dx += (char)(context->e_buf[i + 3]);
 		dy = -((char)(context->e_buf[i + 2]));
 		dy -= (char)(context->e_buf[i + 4]);
 		break;
-	case MOUSE_MMSERIES:    /* MM Series */
-	case MOUSE_LOGITECH:    /* Logitech */
+	case MOUSE_MMSERIES : /* MM Series */
+	case MOUSE_LOGITECH : /* Logitech */
 		context->e_but = context->e_buf[i] & 0x07;
 		dx = (context->e_buf[i] & 0x10) ? context->e_buf[i + 1] : -context->e_buf[i + 1];
 		dy = (context->e_buf[i] & 0x08) ? -context->e_buf[i + 2] : context->e_buf[i + 2];
 		break;
-	case MOUSE_BUSMOUSE:    /* BusMouse */
+	case MOUSE_BUSMOUSE : /* BusMouse */
 		context->e_but = (~context->e_buf[i]) & 0x07;
 		dx = (char)context->e_buf[i + 1];
 		dy = -(char)context->e_buf[i + 2];
 		break;
-	case MOUSE_PS2:         /* PS/2 mouse */
+	case MOUSE_PS2 :                                           /* PS/2 mouse */
 		context->e_but = (context->e_buf[i] & 0x04) >> 1 | /* Middle */
-			(context->e_buf[i] & 0x02) >> 1 | /* Right */
-			(context->e_buf[i] & 0x01) << 2; /* Left */
+			(context->e_buf[i] & 0x02) >> 1 |          /* Right */
+			(context->e_buf[i] & 0x01) << 2;           /* Left */
 		dx = (context->e_buf[i] & 0x10) ? context->e_buf[i + 1] - 256 : context->e_buf[i + 1];
 		dy = (context->e_buf[i] & 0x20) ? -(context->e_buf[i + 2] - 256) : -context->e_buf[i + 2];
 		break;
-	case MOUSE_DRMOUSE4DS:
+	case MOUSE_DRMOUSE4DS :
 		/* Digital Research 4-Axis mouse - like the PS/2 IntelliMouse, context->e_but
 		   has two wheels.  */
 		/* This bit modified from the gpm 1.13 imps2 patch by Tim Goodwin */
 		context->e_but = ((context->e_buf[i] & 1) << 2) /* left */
-			| ((context->e_buf[i] & 6) >> 1); /* middle and right */
+			| ((context->e_buf[i] & 6) >> 1);       /* middle and right */
 		dx = (context->e_buf[i] & 0x10) ? context->e_buf[i + 1] - 256 : context->e_buf[i + 1];
 		dy = (context->e_buf[i] & 0x20) ? -(context->e_buf[i + 2] - 256) : -context->e_buf[i + 2];
 
@@ -746,10 +746,10 @@ handle_packets:
 			/* both never report at the same time, which makes life easier */
 			if (context->m_wheel_delta) {
 				switch (wheel & 0x0F) {
-				case 1:         drx = context->m_wheel_delta; break;
-				case 15:        drx = -context->m_wheel_delta; break;
-				case 2:         dry = -context->m_wheel_delta; break;
-				case 14:        dry = context->m_wheel_delta; break;
+				case 1 :         drx = context->m_wheel_delta; break;
+				case 15 :        drx = -context->m_wheel_delta; break;
+				case 2 :         dry = -context->m_wheel_delta; break;
+				case 14 :        dry = context->m_wheel_delta; break;
 				}
 				;
 #ifdef DEBUG_WHEEL
@@ -763,10 +763,10 @@ handle_packets:
 		}
 		break;
 
-	case MOUSE_IMPS2:       /* PS/2 IntelliMouse */
+	case MOUSE_IMPS2 : /* PS/2 IntelliMouse */
 		/* This bit modified from the gpm 1.13 imps2 patch by Tim Goodwin */
 		context->e_but = ((context->e_buf[i] & 1) << 2) /* left */
-			| ((context->e_buf[i] & 6) >> 1); /* middle and right */
+			| ((context->e_buf[i] & 6) >> 1);       /* middle and right */
 		dx = (context->e_buf[i] & 0x10) ? context->e_buf[i + 1] - 256 : context->e_buf[i + 1];
 		dy = (context->e_buf[i] & 0x20) ? -(context->e_buf[i + 2] - 256) : -context->e_buf[i + 2];
 
@@ -788,10 +788,10 @@ handle_packets:
 		}
 		break;
 
-	case MOUSE_EXPPS2:       /* PS/2 IntelliMouse Explorer */
+	case MOUSE_EXPPS2 : /* PS/2 IntelliMouse Explorer */
 		/* This bit modified from the gpm 1.13 imps2 patch by Tim Goodwin */
 		context->e_but = ((context->e_buf[i] & 1) << 2) /* left */
-			| ((context->e_buf[i] & 6) >> 1) /* middle and right */
+			| ((context->e_buf[i] & 6) >> 1)        /* middle and right */
 			| ((context->e_buf[i + 3] & 48) >> 1);
 		dx = (context->e_buf[i] & 0x10) ? context->e_buf[i + 1] - 256 : context->e_buf[i + 1];
 		dy = (context->e_buf[i] & 0x20) ? -(context->e_buf[i + 2] - 256) : -context->e_buf[i + 2];
@@ -814,16 +814,16 @@ handle_packets:
 		}
 		break;
 
-	case MOUSE_SPACEBALL:
+	case MOUSE_SPACEBALL :
 
 		switch (context->e_buf[i]) {
-		case 'D':
+		case 'D' :
 
 			context->e_but = 0177 & context->e_buf[i + 1];
 
 			/* Strip the MSB, which is a parity bit */
 			for (j = 2; j < 11; ++j) {
-				context->e_buf[i + j] &= 0177; /* Make sure everything is 7bit */
+				context->e_buf[i + j] &= 0177;             /* Make sure everything is 7bit */
 				context->e_buf[i + j] ^= SpaceWare[j - 2]; /* What's this doing in the data? */
 			}
 
@@ -866,7 +866,7 @@ handle_packets:
 				context->e_but, dx, dy, dz, drx, dry, drz);
 #endif
 			break;
-		case 'K':
+		case 'K' :
 			/* Button press/release w/out motion */
 			context->e_but = 0177 & context->e_buf[i + 2];
 			if (context->e_but == MOUSE_RESETBUTTON)
@@ -877,7 +877,7 @@ handle_packets:
 #endif
 			i += 6;
 			break;
-		case 'R':
+		case 'R' :
 #ifdef DEBUG
 			fprintf(stderr, "Got init string!\n");
 #endif
@@ -886,7 +886,7 @@ handle_packets:
 			fprintf(stderr, "\n\n");
 			i = j + 1;
 			break;
-		default:
+		default :
 #ifdef DEBUG
 			fprintf(stderr, "Got unknown packet!\n");
 #endif

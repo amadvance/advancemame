@@ -27,23 +27,25 @@ DEFINE_GUID(GUID_CLASS_MOUSE_CPNTOOLS, 0xdb4bbc1e, 0xcac8, 0x47e9, 0x84, 0x14, 0
 typedef struct {
 	HANDLE handle;
 	HANDLE suspend;
-	char *devicename;
+	char* devicename;
 } MouseData;
 
 callback theCallback = NULL;
-MouseData *mice = NULL;
+MouseData* mice = NULL;
 int maxmouse = 1;
 int maxused = 0;
 HANDLE hMutex = NULL;
 
-void __cdecl lRegisterCallback(callback c) {
+void __cdecl lRegisterCallback(callback c)
+{
 	if (hMutex == NULL) {
 		hMutex = CreateMutex(NULL, FALSE, NULL);
 	}
 	theCallback = c;
 }
 
-void __cdecl lUnRegisterCallback(void) {
+void __cdecl lUnRegisterCallback(void)
+{
 	theCallback = NULL;
 	CloseHandle(hMutex); hMutex = NULL;
 }
@@ -61,7 +63,8 @@ void ApcCallback(PVOID NormalContext, PVOID SystemArgument1, PVOID SystemArgumen
 	}
 }
 
-int __cdecl lGetMice(int count) {
+int __cdecl lGetMice(int count)
+{
 	int number = 0;
 	HANDLE new = INVALID_HANDLE_VALUE;
 	HDEVINFO hardwareDeviceInfo;
@@ -75,27 +78,27 @@ int __cdecl lGetMice(int count) {
 
 	hardwareDeviceInfo = SetupDiGetClassDevs(
 		(LPGUID)&GUID_CLASS_MOUSE_CPNTOOLS,
-		NULL,         // Define no enumerator (global)
-		NULL,         // Define no
+		NULL,                    // Define no enumerator (global)
+		NULL,                    // Define no
 		(DIGCF_PRESENT |         // Only Devices present
-		DIGCF_DEVICEINTERFACE));          // Function class devices
+		DIGCF_DEVICEINTERFACE)); // Function class devices
 
 	deviceInfoData.cbSize = sizeof(SP_INTERFACE_DEVICE_DATA);
 
 	while ((number < count) || (count == 0)) {
 		if (SetupDiEnumDeviceInterfaces(
 				hardwareDeviceInfo,
-				0,         // Don't care about specific PDOs
+				0, // Don't care about specific PDOs
 				(LPGUID)&GUID_CLASS_MOUSE_CPNTOOLS,
 				i,
 				&deviceInfoData)) {
 			SetupDiGetInterfaceDeviceDetail(
 				hardwareDeviceInfo,
 				&deviceInfoData,
-				NULL,         // probe, no output buffer,
-				0,         // probe, output buffer of length 0
+				NULL, // probe, no output buffer,
+				0,    // probe, output buffer of length 0
 				&requiredLength,
-				NULL);         // not interested in specific dev-node
+				NULL); // not interested in specific dev-node
 
 			functionClassDeviceData = (PSP_INTERFACE_DEVICE_DETAIL_DATA)malloc(requiredLength);
 			functionClassDeviceData->cbSize = sizeof(SP_INTERFACE_DEVICE_DETAIL_DATA);
@@ -117,11 +120,11 @@ int __cdecl lGetMice(int count) {
 				new = CreateFile(
 					c,
 					0,
-					FILE_SHARE_READ | FILE_SHARE_WRITE,         // Don't want to share access
-					NULL,         // no SECURITY_ATTRIBUTES structure
-					OPEN_EXISTING,         // No special create flags
-					0,         // No special attributes
-					NULL);         // No template file
+					FILE_SHARE_READ | FILE_SHARE_WRITE, // Don't want to share access
+					NULL,                               // no SECURITY_ATTRIBUTES structure
+					OPEN_EXISTING,                      // No special create flags
+					0,                                  // No special attributes
+					NULL);                              // No template file
 
 				sprintf(c, "%s", functionClassDeviceData->DevicePath);
 
@@ -149,14 +152,16 @@ int __cdecl lGetMice(int count) {
 	return number;
 }
 
-int __cdecl lHasMouse(int number) {
+int __cdecl lHasMouse(int number)
+{
 	if ((number <= maxused) && (number > 0)) {
 		return mice[number].handle != 0;
 	}
 	return 0;
 }
 
-void __cdecl lUnGetMouse(int number) {
+void __cdecl lUnGetMouse(int number)
+{
 	if (lHasMouse(number)) {
 		lUnSuspendMouse(number);
 		CloseHandle(mice[number].handle);
@@ -167,31 +172,34 @@ void __cdecl lUnGetMouse(int number) {
 	}
 }
 
-void __cdecl lUnGetAllMice(void) {
+void __cdecl lUnGetAllMice(void)
+{
 	int i;
 	for (i = 1; i <= maxused; ++i) {
 		lUnGetMouse(i);
 	}
 }
 
-void __cdecl lSuspendMouse(int number) {
+void __cdecl lSuspendMouse(int number)
+{
 	if (lHasMouse(number)) {
 		if (mice[number].suspend == NULL) {
 			char c[MAXLENGTH];
 			sprintf(c, "%s\\execute\\suspend", mice[number].devicename);
 			mice[number].suspend = CreateFile(
-				c,         // Filename
-				0,         // Access
-				FILE_SHARE_READ | FILE_SHARE_WRITE,         // Share
-				NULL,         // No SECURITY_ATTRIBUTES
+				c,                                  // Filename
+				0,                                  // Access
+				FILE_SHARE_READ | FILE_SHARE_WRITE, // Share
+				NULL,                               // No SECURITY_ATTRIBUTES
 				OPEN_EXISTING,
-				0,         // No special attributes
-				NULL);         // No template file
+				0,     // No special attributes
+				NULL); // No template file
 		}
 	}
 }
 
-void __cdecl lUnSuspendMouse(int number) {
+void __cdecl lUnSuspendMouse(int number)
+{
 	if (lHasMouse(number)) {
 		if (mice[number].suspend) {
 			CloseHandle(mice[number].suspend);
@@ -200,7 +208,8 @@ void __cdecl lUnSuspendMouse(int number) {
 	}
 }
 
-const char *__cdecl lGetDevicePath(int number) {
+const char* __cdecl lGetDevicePath(int number)
+{
 	if (lHasMouse(number))
 		return mice[number].devicename;
 	return 0;

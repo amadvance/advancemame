@@ -36,7 +36,7 @@
 
 #if ADSP2100_JIT_SUPPORTED
 
-#define ADSP_JIT_MAX_BLOCK	32
+#define ADSP_JIT_MAX_BLOCK 32
 
 static int adsp_jit_enabled;
 /* adsp_jit_code (declared in adsp2100.c): translation of the block at each PC, or NULL */
@@ -56,8 +56,7 @@ static void adsp_jit_cover_block(UINT32 pc, UINT32 length)
 	/* A block has at most 32 words, so it spans at most two bitmap entries. */
 	if ((pc >> 5) == (end >> 5))
 		adsp_jit_pgm_covered[pc >> 5] |= first_mask & last_mask;
-	else
-	{
+	else {
 		adsp_jit_pgm_covered[pc >> 5] |= first_mask;
 		adsp_jit_pgm_covered[end >> 5] |= last_mask;
 	}
@@ -86,10 +85,9 @@ static void adsp_jit_scan_loops(void)
 {
 	int a;
 	memset(adsp_jit_loopend, 0, sizeof(adsp_jit_loopend));
-	for (a = 0; a < 0x4000; a++)
-	{
+	for (a = 0; a < 0x4000; a++) {
 		UINT32 op = adsp_jit_readop(a);
-		if ((op >> 18) == 0x05)		/* 0x14-0x17: DO */
+		if ((op >> 18) == 0x05) /* 0x14-0x17: DO */
 			adsp_jit_loopend[(op >> 4) & 0x3fff] = 1;
 	}
 	for (a = 0; a < LOOP_STACK_DEPTH; a++)
@@ -123,25 +121,23 @@ static void adsp_jit_build_dm(void)
 	int cpunum = cpu_getactivecpu();
 	UINT32 a;
 
-	for (a = 0; a < 0x4000; a++)
-	{
-		UINT8 *r, *w;
-		if (adsp_dm_banked[a])
-		{
+	for (a = 0; a < 0x4000; a++) {
+		UINT8* r, * w;
+		if (adsp_dm_banked[a]) {
 			adsp_dm_rptr[a] = adsp_dm_wptr[a] = NULL;
 			continue;
 		}
-		r = (UINT8 *)memory_get_read_ptr(cpunum, ADDRESS_SPACE_DATA, a << 1);
-		w = (UINT8 *)memory_get_write_ptr(cpunum, ADDRESS_SPACE_DATA, a << 1);
-		adsp_dm_rptr[a] = (r && w && r == w && !((size_t)r & 1)) ? (UINT16 *)r : NULL;
-		adsp_dm_wptr[a] = (r && w && r == w && !((size_t)w & 1)) ? (UINT16 *)w : NULL;
+		r = (UINT8*)memory_get_read_ptr(cpunum, ADDRESS_SPACE_DATA, a << 1);
+		w = (UINT8*)memory_get_write_ptr(cpunum, ADDRESS_SPACE_DATA, a << 1);
+		adsp_dm_rptr[a] = (r && w && r == w && !((size_t)r & 1)) ? (UINT16*)r : NULL;
+		adsp_dm_wptr[a] = (r && w && r == w && !((size_t)w & 1)) ? (UINT16*)w : NULL;
 	}
 	adsp_dm_built = 1;
 }
 
 /* translations dropped while a block may be running: freed by the dispatcher */
-#define ADSP_JIT_MAX_DEAD	64
-static void *adsp_jit_dead[ADSP_JIT_MAX_DEAD];
+#define ADSP_JIT_MAX_DEAD 64
+static void* adsp_jit_dead[ADSP_JIT_MAX_DEAD];
 static int adsp_jit_ndead;
 
 static void adsp_jit_free_dead(void)
@@ -158,8 +154,7 @@ static void adsp_jit_free_all(void)
 	int i;
 	adsp_jit_free_dead();
 	for (i = 0; i < 0x4000; i++)
-		if (adsp_jit_code[i])
-		{
+		if (adsp_jit_code[i]) {
 			sljit_free_code(adsp_jit_code[i], NULL);
 			adsp_jit_code[i] = NULL;
 		}
@@ -200,8 +195,7 @@ static void adsp_jit_pgm_write(UINT32 addr, UINT32 data)
 	int s;
 	addr &= 0x3fff;
 	/* a new DO: its loop end needs the check, so the blocks over it go too */
-	if (((data >> 18) & 0x3f) == 0x05 && !adsp_jit_loopend[(data >> 4) & 0x3fff])
-	{
+	if (((data >> 18) & 0x3f) == 0x05 && !adsp_jit_loopend[(data >> 4) & 0x3fff]) {
 		adsp_jit_loopend[(data >> 4) & 0x3fff] = 1;
 		adsp_jit_pgm_write((data >> 4) & 0x3fff, 0);
 	}
@@ -212,11 +206,9 @@ static void adsp_jit_pgm_write(UINT32 addr, UINT32 data)
 	if (!(adsp_jit_pgm_covered[addr >> 5] & (1U << (addr & 31))))
 		return;
 	for (s = (int)addr - (ADSP_JIT_MAX_BLOCK - 1); s <= (int)addr; s++)
-		if (s >= 0 && adsp_jit_code[s])
-		{
-			if (adsp_jit_ndead == ADSP_JIT_MAX_DEAD)
-			{
-				adsp_jit_flush_all = 1;		/* too many: drop everything at the next stop */
+		if (s >= 0 && adsp_jit_code[s]) {
+			if (adsp_jit_ndead == ADSP_JIT_MAX_DEAD) {
+				adsp_jit_flush_all = 1; /* too many: drop everything at the next stop */
 				adsp2100_pgm_dirty = 1;
 				return;
 			}
@@ -227,7 +219,7 @@ static void adsp_jit_pgm_write(UINT32 addr, UINT32 data)
 }
 
 /* one instruction class each: adsp2100_execute_op with a constant class */
-#define ADSP_JIT_OP(k)	static void adsp_jit_op_##k(sljit_u32 op) { adsp2100_execute_op(op, 0x##k, 1); }
+#define ADSP_JIT_OP(k) static void adsp_jit_op_ ## k(sljit_u32 op) { adsp2100_execute_op(op, 0x ## k, 1); }
 ADSP_JIT_OP(00)
 ADSP_JIT_OP(01)
 ADSP_JIT_OP(02)
@@ -486,7 +478,7 @@ ADSP_JIT_OP(fe)
 ADSP_JIT_OP(ff)
 #undef ADSP_JIT_OP
 
-static void (*const adsp_jit_ops[256])(sljit_u32) =
+static void(*const adsp_jit_ops[256])(sljit_u32) =
 {
 	adsp_jit_op_00, adsp_jit_op_01, adsp_jit_op_02, adsp_jit_op_03, adsp_jit_op_04, adsp_jit_op_05, adsp_jit_op_06, adsp_jit_op_07,
 	adsp_jit_op_08, adsp_jit_op_09, adsp_jit_op_0a, adsp_jit_op_0b, adsp_jit_op_0c, adsp_jit_op_0d, adsp_jit_op_0e, adsp_jit_op_0f,
@@ -546,8 +538,7 @@ static sljit_sw adsp_jit_loop_ce(sljit_u32 a, sljit_u32 t)
 	if (adsp2100.loop_condition != 14 || (t != ~0U && top != t) || top == a)
 		return -1;
 	adsp2100.ppc = a;
-	if ((INT32)--adsp2100.cntr > 0)
-	{
+	if ((INT32)-- adsp2100.cntr > 0) {
 		adsp2100.pc = top;
 		return 1;
 	}
@@ -571,7 +562,7 @@ static void adsp_jit_step(void)
 	adsp2100_icount--;
 }
 
-#define AJ_MEM(field)	SLJIT_MEM1(SLJIT_S0), offsetof(adsp2100_Regs, field)
+#define AJ_MEM(field) SLJIT_MEM1(SLJIT_S0), offsetof(adsp2100_Regs, field)
 
 /**
  * Instructions that only work on registers (ALU, MAC, shifter, data and
@@ -591,20 +582,20 @@ static int adsp_jit_pure(UINT32 op)
 	 */
 	if (chip_type >= CHIP_TYPE_ADSP2181 &&
 		((k >= 0x38 && k <= 0x3b && (op & 15) == 15) ||
-		 (k == 0x0d && ((op >> 10) & 3) == 2 && ((op >> 4) & 15) == 15)))
+		(k == 0x0d && ((op >> 10) & 3) == 2 && ((op >> 4) & 15) == 15)))
 		return 0;
 	if (k == 0x00 || k == 0x05 || k == 0x06 || k == 0x07 || k == 0x0e || k == 0x0f || k == 0x10)
 		return 1;
-	if (k >= 0x20 && k <= 0x3b)		/* ... and loads of data and DAG registers */
+	if (k >= 0x20 && k <= 0x3b) /* ... and loads of data and DAG registers */
 		return 1;
 	if (k >= 0x40 && k <= 0x4f)
 		return 1;
-	if (k == 0x0d && ((op >> 10) & 3) <= 2 && ((op >> 8) & 3) <= 2)		/* data and DAG registers */
+	if (k == 0x0d && ((op >> 10) & 3) <= 2 && ((op >> 8) & 3) <= 2) /* data and DAG registers */
 		return 1;
 	return 0;
 }
 
-static UINT8 adsp_jit_len[0x4000];		/* instructions in the block at each PC */
+static UINT8 adsp_jit_len[0x4000]; /* instructions in the block at each PC */
 
 /**
  * Data memory instructions through a DAG: when the address register
@@ -613,21 +604,28 @@ static UINT8 adsp_jit_len[0x4000];		/* instructions in the block at each PC */
  * the call (and otherwise runs it as the interpreter, in its state).
  * Returns 0 (not one), or the DAG (1, 2) with *write set.
  */
-static int adsp_jit_dmop(UINT32 op, int *write)
+static int adsp_jit_dmop(UINT32 op, int* write)
 {
 	UINT32 k = op >> 16;
 	*write = 0;
-	if (k == 0x12 || k == 0x13)
-	{
+	if (k == 0x12 || k == 0x13) {
 		*write = (op & 0x8000) != 0;
 		return (k == 0x12) ? 1 : 2;
 	}
 	if (k >= 0x60 && k <= 0x67) return 1;
-	if (k >= 0x68 && k <= 0x6f) { *write = 1; return 1; }
+	if (k >= 0x68 && k <= 0x6f) {
+		*write = 1; return 1;
+	}
 	if (k >= 0x70 && k <= 0x77) return 2;
-	if (k >= 0x78 && k <= 0x7f) { *write = 1; return 2; }
-	if (k >= 0xa0 && k <= 0xaf) { *write = 1; return 1; }
-	if (k >= 0xb0 && k <= 0xbf) { *write = 1; return 2; }
+	if (k >= 0x78 && k <= 0x7f) {
+		*write = 1; return 2;
+	}
+	if (k >= 0xa0 && k <= 0xaf) {
+		*write = 1; return 1;
+	}
+	if (k >= 0xb0 && k <= 0xbf) {
+		*write = 1; return 2;
+	}
 	if (k >= 0xc0) return 1;
 	return 0;
 }
@@ -661,9 +659,9 @@ static int adsp_jit_kind(UINT32 op)
 /**
  * DAG1 in bit-reversed mode (MSTAT): the address in R0 through reverse_table, as the accessors
  */
-static void adsp_jit_emit_reverse(struct sljit_compiler *C)
+static void adsp_jit_emit_reverse(struct sljit_compiler* C)
 {
-	struct sljit_jump *plain;
+	struct sljit_jump* plain;
 	sljit_emit_op2u(C, SLJIT_AND32 | SLJIT_SET_Z, AJ_MEM(mstat), SLJIT_IMM, MSTAT_REVERSE);
 	plain = sljit_emit_jump(C, SLJIT_ZERO);
 	sljit_emit_op2(C, SLJIT_AND32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_IMM, 0x3fff);
@@ -691,7 +689,7 @@ void adsp2100_jit_pure_read(UINT32 start, UINT32 end)
 /**
  * When not (to *purecall, when not NULL, for a read through a pure handler)
  */
-static int adsp_jit_emit_dmcheck_p(struct sljit_compiler *C, UINT32 op, struct sljit_jump **slow, struct sljit_jump **purecall)
+static int adsp_jit_emit_dmcheck_p(struct sljit_compiler* C, UINT32 op, struct sljit_jump** slow, struct sljit_jump** purecall)
 {
 	int write, dag = adsp_jit_dmop(op, &write), n = 0;
 	int ireg = ((dag == 1) ? 0 : 4) + ((op >> 2) & 3);
@@ -700,17 +698,14 @@ static int adsp_jit_emit_dmcheck_p(struct sljit_compiler *C, UINT32 op, struct s
 		adsp_jit_emit_reverse(C);
 	slow[n++] = sljit_emit_cmp(C, SLJIT_GREATER, SLJIT_R0, 0, SLJIT_IMM, 0x3fff);
 	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_R1, 0, SLJIT_MEM2(write ? SLJIT_S4 : SLJIT_S3, SLJIT_R0), SLJIT_WORD_SHIFT);
-	if (purecall && !write)
-	{
-		struct sljit_jump *ram = sljit_emit_cmp(C, SLJIT_NOT_EQUAL, SLJIT_R1, 0, SLJIT_IMM, 0);
+	if (purecall && !write) {
+		struct sljit_jump* ram = sljit_emit_cmp(C, SLJIT_NOT_EQUAL, SLJIT_R1, 0, SLJIT_IMM, 0);
 		sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_R2, 0, SLJIT_IMM, (sljit_sw)adsp_dm_rpure);
 		sljit_emit_op1(C, SLJIT_MOV_U8, SLJIT_R2, 0, SLJIT_MEM2(SLJIT_R2, SLJIT_R0), 0);
 		slow[n++] = sljit_emit_cmp(C, SLJIT_EQUAL, SLJIT_R2, 0, SLJIT_IMM, 0);
 		*purecall = sljit_emit_jump(C, SLJIT_JUMP);
 		sljit_set_label(ram, sljit_emit_label(C));
-	}
-	else
-	{
+	} else {
 		if (purecall)
 			*purecall = NULL;
 		slow[n++] = sljit_emit_cmp(C, SLJIT_EQUAL, SLJIT_R1, 0, SLJIT_IMM, 0);
@@ -718,7 +713,7 @@ static int adsp_jit_emit_dmcheck_p(struct sljit_compiler *C, UINT32 op, struct s
 	return n;
 }
 
-static int adsp_jit_emit_dmcheck(struct sljit_compiler *C, UINT32 op, struct sljit_jump **slow)
+static int adsp_jit_emit_dmcheck(struct sljit_compiler* C, UINT32 op, struct sljit_jump** slow)
 {
 	return adsp_jit_emit_dmcheck_p(C, op, slow, NULL);
 }
@@ -740,12 +735,11 @@ static const sljit_sw adsp_jit_dreg_off[16] =
 /**
  * READ_REG(grp, reg) into 'dst' (INT32)
  */
-static void adsp_jit_emit_rdreg(struct sljit_compiler *C, int grp, int reg, sljit_s32 dst)
+static void adsp_jit_emit_rdreg(struct sljit_compiler* C, int grp, int reg, sljit_s32 dst)
 {
 	if (grp == 0)
 		sljit_emit_op1(C, SLJIT_MOV_S16, dst, 0, SLJIT_MEM1(SLJIT_S0), adsp_jit_dreg_off[reg]);
-	else
-	{
+	else {
 		sljit_emit_icall(C, SLJIT_CALL, SLJIT_ARGS0(32), SLJIT_IMM, SLJIT_FUNC_ADDR(rd_reg[grp][reg]));
 		if (dst != SLJIT_R0)
 			sljit_emit_op1(C, SLJIT_MOV32, dst, 0, SLJIT_R0, 0);
@@ -755,39 +749,37 @@ static void adsp_jit_emit_rdreg(struct sljit_compiler *C, int grp, int reg, slji
 /**
  * WRITE_REG(grp, reg, src) (src a register other than R1-R3, or an immediate)
  */
-static void adsp_jit_emit_wrreg(struct sljit_compiler *C, int grp, int reg, sljit_s32 src, sljit_sw srcw)
+static void adsp_jit_emit_wrreg(struct sljit_compiler* C, int grp, int reg, sljit_s32 src, sljit_sw srcw)
 {
-	if (grp != 0)
-	{
+	if (grp != 0) {
 		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, src, srcw);
 		sljit_emit_icall(C, SLJIT_CALL, SLJIT_ARGS1V(32), SLJIT_IMM, SLJIT_FUNC_ADDR(wr_reg[grp][reg]));
 		return;
 	}
-	switch (reg)
-	{
-		case 9:		/* SE: (INT8)val */
-		case 13:	/* MR2: (INT8)val */
-			sljit_emit_op1(C, SLJIT_MOV_S8, SLJIT_R2, 0, src, srcw);
-			sljit_emit_op1(C, SLJIT_MOV_U16, SLJIT_MEM1(SLJIT_S0), adsp_jit_dreg_off[reg], SLJIT_R2, 0);
-			break;
-		case 12:	/* MR1, and MR2 = (INT16)val >> 15 */
-			sljit_emit_op1(C, SLJIT_MOV_S16, SLJIT_R2, 0, src, srcw);
-			sljit_emit_op1(C, SLJIT_MOV_U16, SLJIT_MEM1(SLJIT_S0), adsp_jit_dreg_off[12], SLJIT_R2, 0);
-			sljit_emit_op2(C, SLJIT_ASHR32, SLJIT_R2, 0, SLJIT_R2, 0, SLJIT_IMM, 15);
-			sljit_emit_op1(C, SLJIT_MOV_U16, SLJIT_MEM1(SLJIT_S0), adsp_jit_dreg_off[13], SLJIT_R2, 0);
-			break;
-		default:
-			sljit_emit_op1(C, SLJIT_MOV_U16, SLJIT_MEM1(SLJIT_S0), adsp_jit_dreg_off[reg], src, srcw);
-			break;
+	switch (reg) {
+	case 9 :  /* SE: (INT8)val */
+	case 13 : /* MR2: (INT8)val */
+		sljit_emit_op1(C, SLJIT_MOV_S8, SLJIT_R2, 0, src, srcw);
+		sljit_emit_op1(C, SLJIT_MOV_U16, SLJIT_MEM1(SLJIT_S0), adsp_jit_dreg_off[reg], SLJIT_R2, 0);
+		break;
+	case 12 : /* MR1, and MR2 = (INT16)val >> 15 */
+		sljit_emit_op1(C, SLJIT_MOV_S16, SLJIT_R2, 0, src, srcw);
+		sljit_emit_op1(C, SLJIT_MOV_U16, SLJIT_MEM1(SLJIT_S0), adsp_jit_dreg_off[12], SLJIT_R2, 0);
+		sljit_emit_op2(C, SLJIT_ASHR32, SLJIT_R2, 0, SLJIT_R2, 0, SLJIT_IMM, 15);
+		sljit_emit_op1(C, SLJIT_MOV_U16, SLJIT_MEM1(SLJIT_S0), adsp_jit_dreg_off[13], SLJIT_R2, 0);
+		break;
+	default :
+		sljit_emit_op1(C, SLJIT_MOV_U16, SLJIT_MEM1(SLJIT_S0), adsp_jit_dreg_off[reg], src, srcw);
+		break;
 	}
 }
 
 /**
  * i[ireg] += m[mreg], kept in its circular buffer (as the DAG accessors)
  */
-static void adsp_jit_emit_dag_step(struct sljit_compiler *C, int ireg, int mreg)
+static void adsp_jit_emit_dag_step(struct sljit_compiler* C, int ireg, int mreg)
 {
-	struct sljit_jump *above, *done, *inside;
+	struct sljit_jump* above, * done, * inside;
 	sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R2, 0, SLJIT_MEM1(SLJIT_S0), offsetof(adsp2100_Regs, i) + ireg * 4);
 	sljit_emit_op2(C, SLJIT_ADD32, SLJIT_R2, 0, SLJIT_R2, 0, SLJIT_MEM1(SLJIT_S0), offsetof(adsp2100_Regs, m) + mreg * 4);
 	sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R3, 0, SLJIT_MEM1(SLJIT_S0), offsetof(adsp2100_Regs, base) + ireg * 4);
@@ -807,11 +799,11 @@ static void adsp_jit_emit_dag_step(struct sljit_compiler *C, int ireg, int mreg)
  * Common ALU operations, with their operation and register offsets decoded
  * once. Destination 0 is AR, 1 is AF, 2 updates flags only (2181).
  */
-static int adsp_jit_emit_alu(struct sljit_compiler *C, UINT32 op, int destination, int constant_y)
+static int adsp_jit_emit_alu(struct sljit_compiler* C, UINT32 op, int destination, int constant_y)
 {
 	int operation = (op >> 13) & 15;
-	sljit_sw xoff = (const UINT8 *)alu_xregs[(op >> 8) & 7] - (const UINT8 *)&adsp2100;
-	sljit_sw yoff = (const UINT8 *)alu_yregs[(op >> 11) & 3] - (const UINT8 *)&adsp2100;
+	sljit_sw xoff = (const UINT8*)alu_xregs[(op >> 8) & 7] - (const UINT8*)&adsp2100;
+	sljit_sw yoff = (const UINT8*)alu_yregs[(op >> 11) & 3] - (const UINT8*)&adsp2100;
 
 	/* Carry-input, increment/decrement, negate and ABS retain their C forms. */
 	if (operation == 1 || operation == 2 || operation == 5 || operation == 6 ||
@@ -819,24 +811,22 @@ static int adsp_jit_emit_alu(struct sljit_compiler *C, UINT32 op, int destinatio
 		return 0;
 	if (operation != 0 && operation != 4)
 		sljit_emit_op1(C, SLJIT_MOV_U16, SLJIT_R0, 0, SLJIT_MEM1(SLJIT_S0), xoff);
-	if (operation != 11)
-	{
+	if (operation != 11) {
 		if (constant_y)
 			sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R1, 0, SLJIT_IMM, constants[((op >> 5) & 7) | ((op >> 8) & 0x18)]);
 		else
 			sljit_emit_op1(C, SLJIT_MOV_U16, SLJIT_R1, 0, SLJIT_MEM1(SLJIT_S0), yoff);
 	}
-	switch (operation)
-	{
-		case 0: sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R2, 0, SLJIT_R1, 0); break;
-		case 3: sljit_emit_op2(C, SLJIT_ADD32, SLJIT_R2, 0, SLJIT_R0, 0, SLJIT_R1, 0); break;
-		case 4: sljit_emit_op2(C, SLJIT_XOR32, SLJIT_R2, 0, SLJIT_R1, 0, SLJIT_IMM, 0xffff); break;
-		case 7: sljit_emit_op2(C, SLJIT_SUB32, SLJIT_R2, 0, SLJIT_R0, 0, SLJIT_R1, 0); break;
-		case 9: sljit_emit_op2(C, SLJIT_SUB32, SLJIT_R2, 0, SLJIT_R1, 0, SLJIT_R0, 0); break;
-		case 11: sljit_emit_op2(C, SLJIT_XOR32, SLJIT_R2, 0, SLJIT_R0, 0, SLJIT_IMM, 0xffff); break;
-		case 12: sljit_emit_op2(C, SLJIT_AND32, SLJIT_R2, 0, SLJIT_R0, 0, SLJIT_R1, 0); break;
-		case 13: sljit_emit_op2(C, SLJIT_OR32, SLJIT_R2, 0, SLJIT_R0, 0, SLJIT_R1, 0); break;
-		case 14: sljit_emit_op2(C, SLJIT_XOR32, SLJIT_R2, 0, SLJIT_R0, 0, SLJIT_R1, 0); break;
+	switch (operation) {
+	case 0 : sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R2, 0, SLJIT_R1, 0); break;
+	case 3 : sljit_emit_op2(C, SLJIT_ADD32, SLJIT_R2, 0, SLJIT_R0, 0, SLJIT_R1, 0); break;
+	case 4 : sljit_emit_op2(C, SLJIT_XOR32, SLJIT_R2, 0, SLJIT_R1, 0, SLJIT_IMM, 0xffff); break;
+	case 7 : sljit_emit_op2(C, SLJIT_SUB32, SLJIT_R2, 0, SLJIT_R0, 0, SLJIT_R1, 0); break;
+	case 9 : sljit_emit_op2(C, SLJIT_SUB32, SLJIT_R2, 0, SLJIT_R1, 0, SLJIT_R0, 0); break;
+	case 11 : sljit_emit_op2(C, SLJIT_XOR32, SLJIT_R2, 0, SLJIT_R0, 0, SLJIT_IMM, 0xffff); break;
+	case 12 : sljit_emit_op2(C, SLJIT_AND32, SLJIT_R2, 0, SLJIT_R0, 0, SLJIT_R1, 0); break;
+	case 13 : sljit_emit_op2(C, SLJIT_OR32, SLJIT_R2, 0, SLJIT_R0, 0, SLJIT_R1, 0); break;
+	case 14 : sljit_emit_op2(C, SLJIT_XOR32, SLJIT_R2, 0, SLJIT_R0, 0, SLJIT_R1, 0); break;
 	}
 
 	/*
@@ -844,8 +834,7 @@ static int adsp_jit_emit_alu(struct sljit_compiler *C, UINT32 op, int destinatio
 	 * current clear mask. Flags use the untruncated result, before AR saturation.
 	 */
 	sljit_emit_op2(C, SLJIT_AND32, SLJIT_R3, 0, AJ_MEM(astat), AJ_MEM(astat_clear));
-	if (operation == 3 || operation == 7 || operation == 9)
-	{
+	if (operation == 3 || operation == 7 || operation == 9) {
 		/* CALC_V: ((x ^ y ^ result ^ (result >> 1)) >> 13) & VFLAG. */
 		sljit_emit_op2(C, SLJIT_XOR32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_R1, 0);
 		sljit_emit_op2(C, SLJIT_XOR32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_R2, 0);
@@ -866,9 +855,8 @@ static int adsp_jit_emit_alu(struct sljit_compiler *C, UINT32 op, int destinatio
 	sljit_emit_op2u(C, SLJIT_AND32 | SLJIT_SET_Z, SLJIT_R2, 0, SLJIT_IMM, 0xffff);
 	sljit_emit_op_flags(C, SLJIT_OR32, SLJIT_R3, 0, SLJIT_ZERO);
 	sljit_emit_op1(C, SLJIT_MOV32, AJ_MEM(astat), SLJIT_R3, 0);
-	if (destination == 0)
-	{
-		struct sljit_jump *plain, *no_overflow;
+	if (destination == 0) {
+		struct sljit_jump* plain, * no_overflow;
 		sljit_emit_op2u(C, SLJIT_AND32 | SLJIT_SET_Z, AJ_MEM(mstat), SLJIT_IMM, MSTAT_SATURATE);
 		plain = sljit_emit_jump(C, SLJIT_ZERO);
 		sljit_emit_op2u(C, SLJIT_AND32 | SLJIT_SET_Z, SLJIT_R3, 0, SLJIT_IMM, VFLAG);
@@ -888,9 +876,9 @@ static int adsp_jit_emit_alu(struct sljit_compiler *C, UINT32 op, int destinatio
 /**
  * The ALU/MAC operation of classes 0x60-0x7f by its two low class bits
  */
-static void adsp_jit_emit_aluop(struct sljit_compiler *C, UINT32 op, int which)
+static void adsp_jit_emit_aluop(struct sljit_compiler* C, UINT32 op, int which)
 {
-	static void (*const fn[4])(int) = { mac_op_mr, alu_op_ar, mac_op_mf, alu_op_af };
+	static void(*const fn[4])(int) = { mac_op_mr, alu_op_ar, mac_op_mf, alu_op_af };
 	if ((which & 1) && adsp_jit_emit_alu(C, op, (which & 3) >> 1, 0))
 		return;
 	sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SLJIT_IMM, op);
@@ -902,15 +890,14 @@ static void adsp_jit_emit_aluop(struct sljit_compiler *C, UINT32 op, int which)
  * for the DAG classes 0x60-0x7f and 0xa0-0xbf. Returns 0 when it has no
  * native form (the caller then calls its C).
  */
-static int adsp_jit_emit_native_dm(struct sljit_compiler *C, UINT32 op)
+static int adsp_jit_emit_native_dm(struct sljit_compiler* C, UINT32 op)
 {
 	UINT32 k = op >> 16;
 	int dag2 = (k >= 0x70 && k <= 0x7f) || (k >= 0xb0 && k <= 0xbf);
 	int ireg = (dag2 ? 4 : 0) + ((op >> 2) & 3), mreg = (dag2 ? 4 : 0) + (op & 3);
 	int reg = (op >> 4) & 15;
 
-	if ((k >= 0x60 && k <= 0x67) || (k >= 0x70 && k <= 0x77))
-	{
+	if ((k >= 0x60 && k <= 0x67) || (k >= 0x70 && k <= 0x77)) {
 		/* ALU/MAC, then the register from RAM (read now: the operation does not touch memory) */
 		sljit_emit_op1(C, SLJIT_MOV_U16, SLJIT_S5, 0, SLJIT_MEM1(SLJIT_R1), 0);
 		adsp_jit_emit_aluop(C, op, (k >> 1) & 3);
@@ -918,8 +905,7 @@ static int adsp_jit_emit_native_dm(struct sljit_compiler *C, UINT32 op)
 		adsp_jit_emit_dag_step(C, ireg, mreg);
 		return 1;
 	}
-	if ((k >= 0x68 && k <= 0x6f) || (k >= 0x78 && k <= 0x7f))
-	{
+	if ((k >= 0x68 && k <= 0x6f) || (k >= 0x78 && k <= 0x7f)) {
 		/* the register to RAM, then ALU/MAC */
 		adsp_jit_emit_rdreg(C, 0, reg, SLJIT_R0);
 		sljit_emit_op1(C, SLJIT_MOV_U16, SLJIT_MEM1(SLJIT_R1), 0, SLJIT_R0, 0);
@@ -927,8 +913,7 @@ static int adsp_jit_emit_native_dm(struct sljit_compiler *C, UINT32 op)
 		adsp_jit_emit_aluop(C, op, (k >> 1) & 3);
 		return 1;
 	}
-	if (k >= 0xa0 && k <= 0xbf)
-	{
+	if (k >= 0xa0 && k <= 0xbf) {
 		/* an immediate to RAM */
 		sljit_emit_op1(C, SLJIT_MOV_U16, SLJIT_MEM1(SLJIT_R1), 0, SLJIT_IMM, (op >> 4) & 0xffff);
 		adsp_jit_emit_dag_step(C, ireg, mreg);
@@ -940,25 +925,22 @@ static int adsp_jit_emit_native_dm(struct sljit_compiler *C, UINT32 op)
 /**
  * A pure instruction natively; 0 when it has no native form
  */
-static int adsp_jit_emit_native(struct sljit_compiler *C, UINT32 op)
+static int adsp_jit_emit_native(struct sljit_compiler* C, UINT32 op)
 {
 	UINT32 k = op >> 16;
 
-	if (k >= 0x40 && k <= 0x4f)			/* data register = immediate */
-	{
+	if (k >= 0x40 && k <= 0x4f) { /* data register = immediate */
 		adsp_jit_emit_wrreg(C, 0, op & 15, SLJIT_IMM, (op >> 4) & 0xffff);
 		return 1;
 	}
-	if (k == 0x0d)						/* register move (groups 0-2) */
-	{
+	if (k == 0x0d) { /* register move (groups 0-2) */
 		adsp_jit_emit_rdreg(C, (op >> 8) & 3, op & 15, SLJIT_S5);
 		adsp_jit_emit_wrreg(C, (op >> 10) & 3, (op >> 4) & 15, SLJIT_S5, 0);
 		return 1;
 	}
-	if (k >= 0x20 && k <= 0x27 && (op & 15) == 15)		/* unconditional ALU/MAC */
-	{
-		static void (*const fn[4])(int) = { mac_op_mr, alu_op_ar, mac_op_mf, alu_op_af };
-		static void (*const extended[4])(int) = { mac_op_mr_xop, alu_op_ar_const, mac_op_mf_xop, alu_op_af_const };
+	if (k >= 0x20 && k <= 0x27 && (op & 15) == 15) { /* unconditional ALU/MAC */
+		static void(*const fn[4])(int) = { mac_op_mr, alu_op_ar, mac_op_mf, alu_op_af };
+		static void(*const extended[4])(int) = { mac_op_mr_xop, alu_op_ar_const, mac_op_mf_xop, alu_op_af_const };
 		int which = (k >> 1) & 3;
 		void (*operation)(int) = fn[which];
 		if ((which & 1) && adsp_jit_emit_alu(C, op, which >> 1,
@@ -971,10 +953,8 @@ static int adsp_jit_emit_native(struct sljit_compiler *C, UINT32 op)
 		sljit_emit_icall(C, SLJIT_CALL, SLJIT_ARGS1V(32), SLJIT_IMM, SLJIT_FUNC_ADDR(operation));
 		return 1;
 	}
-	if (k >= 0x28 && k <= 0x2f)			/* ALU/MAC with a data register move */
-	{
-		if (chip_type >= CHIP_TYPE_ADSP2181 && (k == 0x2a || k == 0x2b) && (op & 0xff) == 0xaa)
-		{
+	if (k >= 0x28 && k <= 0x2f) { /* ALU/MAC with a data register move */
+		if (chip_type >= CHIP_TYPE_ADSP2181 && (k == 0x2a || k == 0x2b) && (op & 0xff) == 0xaa) {
 			/* The 2181 flag-only form does not write AR or move a register. */
 			if (adsp_jit_emit_alu(C, op, 2, 0))
 				return 1;
@@ -987,16 +967,14 @@ static int adsp_jit_emit_native(struct sljit_compiler *C, UINT32 op)
 		adsp_jit_emit_wrreg(C, 0, (op >> 4) & 15, SLJIT_S5, 0);
 		return 1;
 	}
-	if (k >= 0x80 && k <= 0x8b)			/* register (groups 0-2) from RAM at a fixed address */
-	{
-		UINT16 *p = adsp_dm_rptr[(op >> 4) & 0x3fff];
+	if (k >= 0x80 && k <= 0x8b) { /* register (groups 0-2) from RAM at a fixed address */
+		UINT16* p = adsp_dm_rptr[(op >> 4) & 0x3fff];
 		sljit_emit_op1(C, SLJIT_MOV_U16, SLJIT_S5, 0, SLJIT_MEM0(), (sljit_sw)p);
 		adsp_jit_emit_wrreg(C, (k >> 2) & 3, op & 15, SLJIT_S5, 0);
 		return 1;
 	}
-	if (k >= 0x90 && k <= 0x9b)			/* register (groups 0-2) to RAM at a fixed address */
-	{
-		UINT16 *p = adsp_dm_wptr[(op >> 4) & 0x3fff];
+	if (k >= 0x90 && k <= 0x9b) { /* register (groups 0-2) to RAM at a fixed address */
+		UINT16* p = adsp_dm_wptr[(op >> 4) & 0x3fff];
 		adsp_jit_emit_rdreg(C, (k >> 2) & 3, op & 15, SLJIT_R0);
 		sljit_emit_op1(C, SLJIT_MOV_U16, SLJIT_MEM0(), (sljit_sw)p, SLJIT_R0, 0);
 		return 1;
@@ -1007,7 +985,7 @@ static int adsp_jit_emit_native(struct sljit_compiler *C, UINT32 op)
 /**
  * The RAM pointer again (R1), once the check passed and nothing it looks at changed
  */
-static void adsp_jit_emit_dmptr(struct sljit_compiler *C, UINT32 op)
+static void adsp_jit_emit_dmptr(struct sljit_compiler* C, UINT32 op)
 {
 	int write, dag = adsp_jit_dmop(op, &write);
 	int ireg = ((dag == 1) ? 0 : 4) + ((op >> 2) & 3);
@@ -1017,7 +995,7 @@ static void adsp_jit_emit_dmptr(struct sljit_compiler *C, UINT32 op)
 	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_R1, 0, SLJIT_MEM2(write ? SLJIT_S4 : SLJIT_S3, SLJIT_R0), SLJIT_WORD_SHIFT);
 }
 
-static void adsp_jit_emit_call(struct sljit_compiler *C, UINT32 op)
+static void adsp_jit_emit_call(struct sljit_compiler* C, UINT32 op)
 {
 	sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SLJIT_IMM, op);
 	sljit_emit_icall(C, SLJIT_CALL, SLJIT_ARGS1V(32), SLJIT_IMM, SLJIT_FUNC_ADDR(adsp_jit_ops[op >> 16]));
@@ -1032,16 +1010,15 @@ static void adsp_jit_change_pc(void)
  * Immediate conditional jumps outside an active DO loop. PC, PPC and the
  * preceding cycles are already current, as for the generic instruction.
  */
-static int adsp_jit_emit_jump(struct sljit_compiler *C, UINT32 op, UINT32 pc)
+static int adsp_jit_emit_jump(struct sljit_compiler* C, UINT32 op, UINT32 pc)
 {
 	UINT32 condition = op & 15, target = (op >> 4) & 0x3fff;
-	struct sljit_jump *not_taken = NULL;
+	struct sljit_jump* not_taken = NULL;
 
 	/* CE decrements CNTR and may pop its stack; keep that case in C. */
 	if ((op >> 18) != 0x06 || condition == 14)
 		return 0;
-	if (condition != 15)
-	{
+	if (condition != 15) {
 		sljit_emit_op1(C, SLJIT_MOV_U32, SLJIT_R0, 0, AJ_MEM(astat));
 		sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_R1, 0, SLJIT_IMM, (sljit_sw)(condition_table + (condition << 8)));
 		sljit_emit_op1(C, SLJIT_MOV_U8, SLJIT_R0, 0, SLJIT_MEM2(SLJIT_R1, SLJIT_R0), 0);
@@ -1060,20 +1037,20 @@ static int adsp_jit_emit_jump(struct sljit_compiler *C, UINT32 op, UINT32 pc)
 	return 1;
 }
 
-#define AJ_SUBCOUNT(c)	do { if (c) sljit_emit_op2(C, SLJIT_SUB32, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_IMM, (c)); } while (0)
-#define AJ_ADDCOUNT(c)	do { if (c) sljit_emit_op2(C, SLJIT_ADD32, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_IMM, (c)); } while (0)
+#define AJ_SUBCOUNT(c) do { if (c) sljit_emit_op2(C, SLJIT_SUB32, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_IMM, (c)); } while (0)
+#define AJ_ADDCOUNT(c) do { if (c) sljit_emit_op2(C, SLJIT_ADD32, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_IMM, (c)); } while (0)
 
-static void *adsp_jit_compile(UINT32 pc)
+static void* adsp_jit_compile(UINT32 pc)
 {
-	struct sljit_compiler *C = sljit_create_compiler(NULL);
-	struct sljit_jump *exits[ADSP_JIT_MAX_BLOCK * 4], *loops[ADSP_JIT_MAX_BLOCK][4];
-	struct sljit_jump *backs[ADSP_JIT_MAX_BLOCK];
-	struct sljit_label *labels[ADSP_JIT_MAX_BLOCK];
+	struct sljit_compiler* C = sljit_create_compiler(NULL);
+	struct sljit_jump* exits[ADSP_JIT_MAX_BLOCK * 4], *loops[ADSP_JIT_MAX_BLOCK][4];
+	struct sljit_jump* backs[ADSP_JIT_MAX_BLOCK];
+	struct sljit_label* labels[ADSP_JIT_MAX_BLOCK];
 	UINT32 ops[ADSP_JIT_MAX_BLOCK];
-	INT32 body[ADSP_JIT_MAX_BLOCK];			/* the loop body start of a DO ending here, in the block (index), or -1 */
+	INT32 body[ADSP_JIT_MAX_BLOCK]; /* the loop body start of a DO ending here, in the block (index), or -1 */
 	UINT8 islabel[ADSP_JIT_MAX_BLOCK], kind[ADSP_JIT_MAX_BLOCK], nloops[ADSP_JIT_MAX_BLOCK];
 	int n, i, nexits = 0, pending = 0;
-	void *code;
+	void* code;
 
 	if (!C)
 		return NULL;
@@ -1085,8 +1062,7 @@ static void *adsp_jit_compile(UINT32 pc)
 	/* the DO loops whose body and end are both in the block: their end can */
 	/* jump back to the body's start inside the block */
 	memset(islabel, 0, sizeof(islabel));
-	for (i = 0; i < n; i++)
-	{
+	for (i = 0; i < n; i++) {
 		UINT32 a = pc + i;
 		INT32 x;
 		ops[i] = adsp_jit_readop(a);
@@ -1094,13 +1070,10 @@ static void *adsp_jit_compile(UINT32 pc)
 		body[i] = -1;
 		if (!adsp_jit_loopend[a] || kind[i] == AJ_OTHER)
 			continue;
-		for (x = (INT32)a - 1; x >= (INT32)pc - 1 && x >= 0; x--)
-		{
+		for (x = (INT32)a - 1; x >= (INT32)pc - 1 && x >= 0; x--) {
 			UINT32 o = adsp_jit_readop(x);
-			if ((o >> 18) == 0x05 && ((o >> 4) & 0x3fff) == a)
-			{
-				if (x + 1 >= (INT32)pc && x + 1 < (INT32)a)
-				{
+			if ((o >> 18) == 0x05 && ((o >> 4) & 0x3fff) == a) {
+				if (x + 1 >= (INT32)pc && x + 1 < (INT32)a) {
 					body[i] = x + 1 - pc;
 					islabel[body[i]] = 1;
 				}
@@ -1110,13 +1083,12 @@ static void *adsp_jit_compile(UINT32 pc)
 	}
 
 	sljit_emit_enter(C, 0, SLJIT_ARGS0V(), 4, 6, 0);
-	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_S0, 0, SLJIT_IMM, (sljit_sw)&adsp2100);
-	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_S1, 0, SLJIT_IMM, (sljit_sw)&adsp2100_icount);
+	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_S0, 0, SLJIT_IMM, (sljit_sw) & adsp2100);
+	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_S1, 0, SLJIT_IMM, (sljit_sw) & adsp2100_icount);
 	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_S3, 0, SLJIT_IMM, (sljit_sw)adsp_dm_rptr);
 	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_S4, 0, SLJIT_IMM, (sljit_sw)adsp_dm_wptr);
 
-	for (i = 0; i < n; i++)
-	{
+	for (i = 0; i < n; i++) {
 		UINT32 a = pc + i;
 		UINT32 op = ops[i];
 		int last = (i == n - 1);
@@ -1125,21 +1097,18 @@ static void *adsp_jit_compile(UINT32 pc)
 		backs[i] = NULL;
 
 		/* a loop body start: everything accounted, so jumps from its end land here */
-		if (islabel[i])
-		{
+		if (islabel[i]) {
 			AJ_SUBCOUNT(pending);
 			pending = 0;
 			labels[i] = sljit_emit_label(C);
 		}
 
-		if (adsp_jit_loopend[a])
-		{
-			if (kind[i] != AJ_OTHER)
-			{
+		if (adsp_jit_loopend[a]) {
+			if (kind[i] != AJ_OTHER) {
 				/* counted by CNTR, the common case: the loop step here, then the */
 				/* instruction, then back to the body (in the block when it fits); */
 				/* any other case goes through the interpreter's code (the stub) */
-				struct sljit_jump *noloop, *done;
+				struct sljit_jump* noloop, * done;
 				AJ_SUBCOUNT(pending);
 				pending = 0;
 				noloop = sljit_emit_cmp(C, SLJIT_NOT_EQUAL | SLJIT_32, AJ_MEM(loop), SLJIT_IMM, a);
@@ -1150,24 +1119,21 @@ static void *adsp_jit_compile(UINT32 pc)
 				sljit_emit_icall(C, SLJIT_CALL, SLJIT_ARGS2(W, 32, 32), SLJIT_IMM, SLJIT_FUNC_ADDR(adsp_jit_loop_ce));
 				loops[i][nloops[i]++] = sljit_emit_cmp(C, SLJIT_SIG_LESS, SLJIT_R0, 0, SLJIT_IMM, 0);
 				sljit_emit_op1(C, SLJIT_MOV, SLJIT_S2, 0, SLJIT_R0, 0);
-				if (kind[i] == AJ_DM)
-				{
+				if (kind[i] == AJ_DM) {
 					adsp_jit_emit_dmptr(C, op);
 					if (!adsp_jit_emit_native_dm(C, op))
 						adsp_jit_emit_call(C, op);
-				}
-				else if (!adsp_jit_emit_native(C, op))
+				} else if (!adsp_jit_emit_native(C, op))
 					adsp_jit_emit_call(C, op);
 				done = sljit_emit_cmp(C, SLJIT_EQUAL, SLJIT_S2, 0, SLJIT_IMM, 0);
 				/* back to the body: its cycle now, then the body when the rest of the block fits */
 				AJ_SUBCOUNT(1);
 				if (body[i] >= 0)
 					backs[i] = sljit_emit_cmp(C, SLJIT_SIG_GREATER_EQUAL | SLJIT_32, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_IMM, n - body[i]);
-				sljit_emit_return_void(C);		/* PC and PPC set by the loop step */
+				sljit_emit_return_void(C); /* PC and PPC set by the loop step */
 				sljit_set_label(noloop, sljit_emit_label(C));
 				/* the instruction as anywhere else, below; 'done' joins after it */
-				if (kind[i] == AJ_PURE)
-				{
+				if (kind[i] == AJ_PURE) {
 					if (!adsp_jit_emit_native(C, op))
 						adsp_jit_emit_call(C, op);
 					sljit_set_label(done, sljit_emit_label(C));
@@ -1176,7 +1142,7 @@ static void *adsp_jit_compile(UINT32 pc)
 				}
 				/* data memory: 'done' (RAM, checked) joins the fast path's end */
 				{
-					struct sljit_jump *slow[4], *conv;
+					struct sljit_jump* slow[4], * conv;
 					int nslow = adsp_jit_emit_dmcheck(C, op, slow), k;
 					if (!adsp_jit_emit_native_dm(C, op))
 						adsp_jit_emit_call(C, op);
@@ -1188,13 +1154,12 @@ static void *adsp_jit_compile(UINT32 pc)
 					sljit_emit_op1(C, SLJIT_MOV32, AJ_MEM(pc), SLJIT_IMM, a + 1);
 					adsp_jit_emit_call(C, op);
 					AJ_SUBCOUNT(1);
-					if (!last)
-					{
+					if (!last) {
 						exits[nexits++] = sljit_emit_cmp(C, SLJIT_NOT_EQUAL | SLJIT_32, AJ_MEM(pc), SLJIT_IMM, a + 1);
-						exits[nexits++] = sljit_emit_cmp(C, SLJIT_NOT_EQUAL | SLJIT_32, SLJIT_MEM0(), (sljit_sw)&adsp2100_pgm_dirty, SLJIT_IMM, 0);
+						exits[nexits++] = sljit_emit_cmp(C, SLJIT_NOT_EQUAL | SLJIT_32, SLJIT_MEM0(), (sljit_sw) & adsp2100_pgm_dirty, SLJIT_IMM, 0);
 						exits[nexits++] = sljit_emit_cmp(C, SLJIT_SIG_LESS | SLJIT_32, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_IMM, n - 1 - i);
 					}
-					AJ_ADDCOUNT(1);		/* counted with the others, as on the fast path */
+					AJ_ADDCOUNT(1); /* counted with the others, as on the fast path */
 					sljit_set_label(conv, sljit_emit_label(C));
 					pending++;
 					continue;
@@ -1207,25 +1172,22 @@ static void *adsp_jit_compile(UINT32 pc)
 			loops[i][0] = sljit_emit_cmp(C, SLJIT_EQUAL | SLJIT_32, AJ_MEM(loop), SLJIT_IMM, a);
 		}
 
-		if (kind[i] == AJ_PURE)
-		{
+		if (kind[i] == AJ_PURE) {
 			if (!adsp_jit_emit_native(C, op))
 				adsp_jit_emit_call(C, op);
 			pending++;
 			continue;
 		}
 
-		if (kind[i] == AJ_DM)
-		{
+		if (kind[i] == AJ_DM) {
 			/* RAM: as a pure one; else as the interpreter, with the cycles so far */
 			/* taken, then given back so the fast and slow paths join */
-			struct sljit_jump *slow[4], *conv, *purecall, *conv2 = NULL;
+			struct sljit_jump* slow[4], * conv, * purecall, * conv2 = NULL;
 			int nslow = adsp_jit_emit_dmcheck_p(C, op, slow, &purecall), k;
 			if (!adsp_jit_emit_native_dm(C, op))
 				adsp_jit_emit_call(C, op);
 			conv = sljit_emit_jump(C, SLJIT_JUMP);
-			if (purecall)
-			{
+			if (purecall) {
 				sljit_set_label(purecall, sljit_emit_label(C));
 				adsp_jit_emit_call(C, op);
 				conv2 = sljit_emit_jump(C, SLJIT_JUMP);
@@ -1237,15 +1199,14 @@ static void *adsp_jit_compile(UINT32 pc)
 			sljit_emit_op1(C, SLJIT_MOV32, AJ_MEM(pc), SLJIT_IMM, a + 1);
 			adsp_jit_emit_call(C, op);
 			AJ_SUBCOUNT(1);
-			if (!last)
-			{
+			if (!last) {
 				exits[nexits++] = sljit_emit_cmp(C, SLJIT_NOT_EQUAL | SLJIT_32, AJ_MEM(pc), SLJIT_IMM, a + 1);
-				exits[nexits++] = sljit_emit_cmp(C, SLJIT_NOT_EQUAL | SLJIT_32, SLJIT_MEM0(), (sljit_sw)&adsp2100_pgm_dirty, SLJIT_IMM, 0);
+				exits[nexits++] = sljit_emit_cmp(C, SLJIT_NOT_EQUAL | SLJIT_32, SLJIT_MEM0(), (sljit_sw) & adsp2100_pgm_dirty, SLJIT_IMM, 0);
 				exits[nexits++] = sljit_emit_cmp(C, SLJIT_SIG_LESS | SLJIT_32, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_IMM, n - 1 - i);
 			}
 			AJ_ADDCOUNT(pending + 1);
 			{
-				struct sljit_label *cl = sljit_emit_label(C);
+				struct sljit_label* cl = sljit_emit_label(C);
 				sljit_set_label(conv, cl);
 				if (conv2)
 					sljit_set_label(conv2, cl);
@@ -1266,23 +1227,21 @@ static void *adsp_jit_compile(UINT32 pc)
 		/* leave when the PC changed, program memory was written, or the */
 		/* rest of the block no longer fits in the timeslice (the interpreter */
 		/* stops as soon as the count reaches 0) */
-		if (!last)
-		{
+		if (!last) {
 			exits[nexits++] = sljit_emit_cmp(C, SLJIT_NOT_EQUAL | SLJIT_32, AJ_MEM(pc), SLJIT_IMM, a + 1);
-			exits[nexits++] = sljit_emit_cmp(C, SLJIT_NOT_EQUAL | SLJIT_32, SLJIT_MEM0(), (sljit_sw)&adsp2100_pgm_dirty, SLJIT_IMM, 0);
+			exits[nexits++] = sljit_emit_cmp(C, SLJIT_NOT_EQUAL | SLJIT_32, SLJIT_MEM0(), (sljit_sw) & adsp2100_pgm_dirty, SLJIT_IMM, 0);
 			exits[nexits++] = sljit_emit_cmp(C, SLJIT_SIG_LESS | SLJIT_32, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_IMM, n - 1 - i);
 		}
 	}
 
 	/* the end of the block */
-	if (pending)
-	{
+	if (pending) {
 		AJ_SUBCOUNT(pending);
 		sljit_emit_op1(C, SLJIT_MOV32, AJ_MEM(ppc), SLJIT_IMM, pc + n - 1);
 		sljit_emit_op1(C, SLJIT_MOV32, AJ_MEM(pc), SLJIT_IMM, pc + n);
 	}
 	{
-		struct sljit_label *out = sljit_emit_label(C);
+		struct sljit_label* out = sljit_emit_label(C);
 		for (i = 0; i < nexits; i++)
 			sljit_set_label(exits[i], out);
 		sljit_emit_return_void(C);
@@ -1291,10 +1250,9 @@ static void *adsp_jit_compile(UINT32 pc)
 	/* the ends of DO loops through the interpreter's own steps (PPC, the loop, */
 	/* the instruction, the cycle); the cycles before are all taken there */
 	for (i = 0; i < n; i++)
-		if (nloops[i])
-		{
+		if (nloops[i]) {
 			int k;
-			struct sljit_label *l = sljit_emit_label(C);
+			struct sljit_label* l = sljit_emit_label(C);
 			for (k = 0; k < nloops[i]; k++)
 				sljit_set_label(loops[i][k], l);
 			sljit_emit_op1(C, SLJIT_MOV32, AJ_MEM(pc), SLJIT_IMM, pc + i);
@@ -1309,28 +1267,25 @@ static void *adsp_jit_compile(UINT32 pc)
 
 	code = sljit_generate_code(C, 0, NULL);
 	sljit_free_compiler(C);
-	if (code)
-	{
+	if (code) {
 		adsp_jit_len[pc] = n;
 		adsp_jit_cover_block(pc, n);
 	}
 	return code;
 }
 
-typedef void (SLJIT_FUNC *adsp_jit_func)(void);
+typedef void (SLJIT_FUNC* adsp_jit_func)(void);
 
 /**
  * The execution loop with the recompiler: as the interpreter's, a block at a time
  */
 static void adsp_jit_run(void)
 {
-	do
-	{
+	do{
 		UINT32 pc = adsp2100.pc;
-		void *code;
+		void* code;
 
-		if (adsp2100_pgm_dirty)
-		{
+		if (adsp2100_pgm_dirty) {
 			/* a boot load, a reset or too many writes: everything; else what was dropped */
 			if (adsp_jit_flush_all)
 				adsp_jit_flush();
@@ -1343,8 +1298,7 @@ static void adsp_jit_run(void)
 		 */
 		if (!adsp_dm_built)
 			adsp_jit_build_dm();
-		if (pc > 0x3fff)
-		{
+		if (pc > 0x3fff) {
 			adsp_jit_step();
 			continue;
 		}
@@ -1375,7 +1329,7 @@ static void adsp_jit_exit(void)
 	adsp_jit_enabled = 0;
 }
 
-#else	/* !ADSP2100_JIT_SUPPORTED */
+#else   /* !ADSP2100_JIT_SUPPORTED */
 
 static const int adsp_jit_enabled = 0;
 static void adsp_jit_pgm_write(UINT32 addr, UINT32 data) { }
@@ -1384,8 +1338,7 @@ void adsp2100_jit_banked_data(UINT32 start, UINT32 end) { }
 static void adsp_jit_run(void) { }
 static void adsp_jit_exit(void) { }
 
-#endif	/* ADSP2100_JIT_SUPPORTED */
-
+#endif  /* ADSP2100_JIT_SUPPORTED */
 
 int adsp2100_jit_available(void)
 {
@@ -1395,24 +1348,22 @@ int adsp2100_jit_available(void)
 void adsp2100_set_jit(int enable)
 {
 #if ADSP2100_JIT_SUPPORTED
-	if (enable && !adsp_jit_code)
-	{
+	if (enable && !adsp_jit_code) {
 		adsp_jit_code = calloc(0x4000, sizeof(adsp_jit_code[0]));
 		adsp_dm_rptr = calloc(0x4000, sizeof(adsp_dm_rptr[0]));
 		adsp_dm_wptr = calloc(0x4000, sizeof(adsp_dm_wptr[0]));
 		adsp_dm_built = 0;
-		if (!adsp_jit_code || !adsp_dm_rptr || !adsp_dm_wptr)
-		{
+		if (!adsp_jit_code || !adsp_dm_rptr || !adsp_dm_wptr) {
 			free(adsp_jit_code); free(adsp_dm_rptr); free(adsp_dm_wptr);
 			adsp_jit_code = NULL; adsp_dm_rptr = adsp_dm_wptr = NULL;
 		}
 		adsp_jit_enabled = (adsp_jit_code != NULL);
-		adsp_jit_flush_all = adsp2100_pgm_dirty = 1;		/* scans program memory first */
+		adsp_jit_flush_all = adsp2100_pgm_dirty = 1; /* scans program memory first */
 		/* a loaded state rewrites program memory behind our back */
 		if (adsp_jit_enabled)
 			state_save_register_func_postload(adsp_jit_postload);
-	}
-	else if (!enable && adsp_jit_code)
+	} else if (!enable && adsp_jit_code)
 		adsp_jit_exit();
 #endif
 }
+

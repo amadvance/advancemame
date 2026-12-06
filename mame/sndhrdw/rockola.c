@@ -13,7 +13,6 @@
  * - support HD38880 speech by samples
  */
 
-
 #include "driver.h"
 #include "streams.h"
 #include "sound/custom.h"
@@ -21,40 +20,39 @@
 #include "sound/samples.h"
 
 #ifndef M_LN2
-#define M_LN2		0.69314718055994530942
+#define M_LN2 0.69314718055994530942
 #endif
 
-extern WRITE8_HANDLER( rockola_flipscreen_w );
+extern WRITE8_HANDLER(rockola_flipscreen_w);
 
-#define TONE_VOLUME	50
-#define CHANNELS	3
+#define TONE_VOLUME 50
+#define CHANNELS    3
 
-#define SAMPLE_RATE	(Machine->sample_rate)
-#define FRAC_BITS	16
-#define FRAC_ONE	(1 << FRAC_BITS)
-#define FRAC_MASK	(FRAC_ONE - 1)
+#define SAMPLE_RATE (Machine->sample_rate)
+#define FRAC_BITS   16
+#define FRAC_ONE    (1 << FRAC_BITS)
+#define FRAC_MASK   (FRAC_ONE - 1)
 
-typedef struct tone
-{
-	int	mute;
-	int	offset;
-	int	base;
-	int	mask;
-	INT32	sample_rate;
-	INT32	sample_step;
-	INT32	sample_cur;
-	INT16	form[16];
+typedef struct tone {
+	int mute;
+	int offset;
+	int base;
+	int mask;
+	INT32 sample_rate;
+	INT32 sample_step;
+	INT32 sample_cur;
+	INT16 form[16];
 } TONE;
 
 static TONE tone_channels[CHANNELS];
 static INT32 tone_clock_expire;
 static INT32 tone_clock;
-static sound_stream * tone_stream;
+static sound_stream* tone_stream;
 
 static int Sound0StopOnRollover;
 static UINT8 LastPort1;
 
-const char *sasuke_sample_names[] =
+const char* sasuke_sample_names[] =
 {
 	"*sasuke",
 
@@ -67,7 +65,7 @@ const char *sasuke_sample_names[] =
 	0
 };
 
-const char *vanguard_sample_names[] =
+const char* vanguard_sample_names[] =
 {
 	"*vanguard",
 
@@ -96,7 +94,7 @@ const char *vanguard_sample_names[] =
 	0
 };
 
-const char *fantasy_sample_names[] =
+const char* fantasy_sample_names[] =
 {
 	"*fantasy",
 
@@ -117,12 +115,10 @@ const char *fantasy_sample_names[] =
 	0
 };
 
-
 INLINE void validate_tone_channel(int channel)
 {
-	if (!tone_channels[channel].mute)
-	{
-		UINT8 *ROM = memory_region(REGION_SOUND1);
+	if (!tone_channels[channel].mute) {
+		UINT8* ROM = memory_region(REGION_SOUND1);
 		UINT8 romdata = ROM[tone_channels[channel].base + tone_channels[channel].offset];
 
 		if (romdata != 0xff)
@@ -132,32 +128,29 @@ INLINE void validate_tone_channel(int channel)
 	}
 }
 
-static void rockola_tone_update(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int len)
+static void rockola_tone_update(void* param, stream_sample_t** inputs, stream_sample_t** outputs, int len)
 {
-	stream_sample_t *buffer = outputs[0];
+	stream_sample_t* buffer = outputs[0];
 	int i;
 
 	for (i = 0; i < CHANNELS; i++)
 		validate_tone_channel(i);
 
-	while (len-- > 0)
-	{
+	while (len-- > 0) {
 		INT32 data = 0;
 
-		for (i = 0; i < CHANNELS; i++)
-		{
-			TONE *voice = &tone_channels[i];
-			INT16 *form = voice->form;
+		for (i = 0; i < CHANNELS; i++) {
+			TONE* voice = &tone_channels[i];
+			INT16* form = voice->form;
 
-			if (!voice->mute && voice->sample_step)
-			{
+			if (!voice->mute && voice->sample_step) {
 				int cur_pos = voice->sample_cur + voice->sample_step;
 				int prev = form[(voice->sample_cur >> FRAC_BITS) & 15];
 				int cur = form[(cur_pos >> FRAC_BITS) & 15];
 
 				/* interpolate */
 				data += ((INT32)prev * (FRAC_ONE - (cur_pos & FRAC_MASK))
-				        + (INT32)cur * (cur_pos & FRAC_MASK)) >> FRAC_BITS;
+					+ (INT32)cur * (cur_pos & FRAC_MASK)) >> FRAC_BITS;
 
 				voice->sample_cur = cur_pos;
 			}
@@ -166,10 +159,8 @@ static void rockola_tone_update(void *param, stream_sample_t **inputs, stream_sa
 		*buffer++ = data;
 
 		tone_clock += FRAC_ONE;
-		if (tone_clock >= tone_clock_expire)
-		{
-			for (i = 0; i < CHANNELS; i++)
-			{
+		if (tone_clock >= tone_clock_expire) {
+			for (i = 0; i < CHANNELS; i++) {
 				tone_channels[i].offset++;
 				tone_channels[i].offset &= tone_channels[i].mask;
 
@@ -184,7 +175,6 @@ static void rockola_tone_update(void *param, stream_sample_t **inputs, stream_sa
 
 	}
 }
-
 
 static void sasuke_build_waveform(int mask)
 {
@@ -206,8 +196,7 @@ static void sasuke_build_waveform(int mask)
 
 	base = (bit0 + bit1 + bit2 + bit3 + 1) / 2;
 
-	for (i = 0; i < 16; i++)
-	{
+	for (i = 0; i < 16; i++) {
 		int data = 0;
 
 		if (i & 1)
@@ -242,8 +231,7 @@ static void satansat_build_waveform(int mask)
 
 	base = (bit0 + bit1 + bit2 + bit3 + 1) / 2;
 
-	for (i = 0; i < 16; i++)
-	{
+	for (i = 0; i < 16; i++) {
 		int data = 0;
 
 		if (i & 1)
@@ -297,8 +285,7 @@ static void build_waveform(int channel, int mask)
 	/* bit 0 */
 	bit0 = bit1 / 2;
 
-	if (bit0 + bit1 + bit2 + bit3 < 16)
-	{
+	if (bit0 + bit1 + bit2 + bit3 < 16) {
 		bit0 *= 2;
 		bit1 *= 2;
 		bit2 *= 2;
@@ -307,15 +294,11 @@ static void build_waveform(int channel, int mask)
 
 	base = (bit0 + bit1 + bit2 + bit3 + 1) / 2;
 
-	for (i = 0; i < 16; i++)
-	{
+	for (i = 0; i < 16; i++) {
 		/* special channel for fantasy */
-		if (channel == 2)
-		{
+		if (channel == 2) {
 			tone_channels[channel].form[i] = (i & 8) ? 7 : -8;
-		}
-		else
-		{
+		} else {
 			int data = 0;
 
 			if (i & 1)
@@ -339,8 +322,7 @@ void rockola_set_music_freq(int freq)
 {
 	int i;
 
-	for (i = 0; i < CHANNELS; i++)
-	{
+	for (i = 0; i < CHANNELS; i++) {
 		tone_channels[i].mute = 1;
 		tone_channels[i].offset = 0;
 		tone_channels[i].base = i * 0x800;
@@ -359,7 +341,7 @@ void rockola_set_music_clock(double clock_time)
 	tone_clock = 0;
 }
 
-void *rockola_sh_start(int clock, const struct CustomSound_interface *config)
+void* rockola_sh_start(int clock, const struct CustomSound_interface* config)
 {
 	/* adjusted */
 	rockola_set_music_freq(43000);
@@ -377,12 +359,10 @@ int rockola_music0_playing(void)
 	return tone_channels[0].mute;
 }
 
-
-WRITE8_HANDLER( sasuke_sound_w )
+WRITE8_HANDLER(sasuke_sound_w)
 {
-	switch (offset)
-	{
-	case 0:
+	switch (offset) {
+	case 0 :
 		/*
 		 * bit description
 		 *
@@ -405,8 +385,7 @@ WRITE8_HANDLER( sasuke_sound_w )
 		if ((~data & 0x08) && (LastPort1 & 0x08))
 			sample_start(3, 3, 0);
 
-		if ((data & 0x80) && (~LastPort1 & 0x80))
-		{
+		if ((data & 0x80) && (~LastPort1 & 0x80)) {
 			tone_channels[0].offset = 0;
 			tone_channels[0].mute = 0;
 		}
@@ -417,7 +396,7 @@ WRITE8_HANDLER( sasuke_sound_w )
 		LastPort1 = data;
 		break;
 
-	case 1:
+	case 1 :
 		/*
 		 * bit description
 		 *
@@ -443,11 +422,10 @@ WRITE8_HANDLER( sasuke_sound_w )
 	}
 }
 
-WRITE8_HANDLER( satansat_sound_w )
+WRITE8_HANDLER(satansat_sound_w)
 {
-	switch (offset)
-	{
-	case 0:
+	switch (offset) {
+	case 0 :
 		/* bit description */
 
 		/* bit 0 = analog sound trigger */
@@ -458,8 +436,7 @@ WRITE8_HANDLER( satansat_sound_w )
 		if (data & 0x04 && !(LastPort1 & 0x04))
 			sample_start(0, 1, 0);
 
-		if (data & 0x08)
-		{
+		if (data & 0x08) {
 			tone_channels[0].mute = 1;
 			tone_channels[0].offset = 0;
 		}
@@ -472,7 +449,7 @@ WRITE8_HANDLER( satansat_sound_w )
 
 		LastPort1 = data;
 		break;
-	case 1:
+	case 1 :
 		/* bit description */
 
 		/* select tune in ROM based on sound command byte */
@@ -488,8 +465,7 @@ WRITE8_HANDLER( satansat_sound_w )
 
 		if (data & 0x10)
 			tone_channels[1].mute = 0;
-		else
-		{
+		else {
 			tone_channels[1].mute = 1;
 			tone_channels[1].offset = 0;
 		}
@@ -499,11 +475,10 @@ WRITE8_HANDLER( satansat_sound_w )
 	}
 }
 
-WRITE8_HANDLER( vanguard_sound_w )
+WRITE8_HANDLER(vanguard_sound_w)
 {
-	switch (offset)
-	{
-	case 0:
+	switch (offset) {
+	case 0 :
 		/*
 		 * bit description
 		 *
@@ -534,14 +509,12 @@ WRITE8_HANDLER( vanguard_sound_w )
 		if (data & 0x80 && !(LastPort1 & 0x80))
 			sample_start(2, 1, 0);
 
-		if (data & 0x08)
-		{
+		if (data & 0x08) {
 			tone_channels[0].mute = 1;
 			tone_channels[0].offset = 0;
 		}
 
-		if (data & 0x10)
-		{
+		if (data & 0x10) {
 			tone_channels[0].mute = 0;
 		}
 
@@ -550,7 +523,7 @@ WRITE8_HANDLER( vanguard_sound_w )
 
 		LastPort1 = data;
 		break;
-	case 1:
+	case 1 :
 		/*
 		 * bit description
 		 *
@@ -570,13 +543,12 @@ WRITE8_HANDLER( vanguard_sound_w )
 
 		if (data & 0x08)
 			tone_channels[1].mute = 0;
-		else
-		{
+		else {
 			tone_channels[1].mute = 1;
 			tone_channels[1].offset = 0;
 		}
 		break;
-	case 2:
+	case 2 :
 		/*
 		 * bit description
 		 *
@@ -595,11 +567,10 @@ WRITE8_HANDLER( vanguard_sound_w )
 	}
 }
 
-WRITE8_HANDLER( fantasy_sound_w )
+WRITE8_HANDLER(fantasy_sound_w)
 {
-	switch (offset)
-	{
-	case 0:
+	switch (offset) {
+	case 0 :
 		/*
 		 * bit description
 		 *
@@ -621,16 +592,14 @@ WRITE8_HANDLER( fantasy_sound_w )
 
 		if (data & 0x08)
 			tone_channels[0].mute = 0;
-		else
-		{
+		else {
 			tone_channels[0].offset = tone_channels[0].base;
 			tone_channels[0].mute = 1;
 		}
 
 		if (data & 0x10)
 			tone_channels[2].mute = 0;
-		else
-		{
+		else {
 			tone_channels[2].offset = 0;
 			tone_channels[2].mute = 1;
 		}
@@ -644,7 +613,7 @@ WRITE8_HANDLER( fantasy_sound_w )
 
 		LastPort1 = data;
 		break;
-	case 1:
+	case 1 :
 		/*
 		 * bit description
 		 *
@@ -664,13 +633,12 @@ WRITE8_HANDLER( fantasy_sound_w )
 
 		if (data & 0x08)
 			tone_channels[1].mute = 0;
-		else
-		{
+		else {
 			tone_channels[1].mute = 1;
 			tone_channels[1].offset = 0;
 		}
 		break;
-	case 2:
+	case 2 :
 		/*
 		 * bit description
 		 *
@@ -687,7 +655,7 @@ WRITE8_HANDLER( fantasy_sound_w )
 		build_waveform(0, (data & 0x9) | ((data & 2) << 1) | ((data & 4) >> 1));
 		build_waveform(1, data >> 4);
 		break;
-	case 3:
+	case 3 :
 		/*
 		 * bit description
 		 *
@@ -710,7 +678,6 @@ WRITE8_HANDLER( fantasy_sound_w )
 	}
 }
 
-
 /*
  * Hitachi HD38880 speech synthesizer chip
  *
@@ -718,30 +685,28 @@ WRITE8_HANDLER( fantasy_sound_w )
  *   How do I generate samples?
  */
 
-
 /* HD38880 command */
-#define	HD38880_ADSET	2
-#define	HD38880_READ	3
-#define	HD38880_INT1	4
-#define	HD38880_INT2	6
-#define	HD38880_SYSPD	8
-#define	HD38880_STOP	10
-#define	HD38880_CONDT	11
-#define	HD38880_START	12
-#define	HD38880_SSTART	14
+#define HD38880_ADSET  2
+#define HD38880_READ   3
+#define HD38880_INT1   4
+#define HD38880_INT2   6
+#define HD38880_SYSPD  8
+#define HD38880_STOP   10
+#define HD38880_CONDT  11
+#define HD38880_START  12
+#define HD38880_SSTART 14
 
 /* HD38880 control bits */
-#define HD38880_CTP	0x10
-#define HD38880_CMV	0x20
-#define HD68880_SYBS	0x0f
+#define HD38880_CTP  0x10
+#define HD38880_CMV  0x20
+#define HD68880_SYBS 0x0f
 
-int	hd38880_cmd;
-UINT32	hd38880_addr;
-int	hd38880_data_bytes;
-double	hd38880_speed;
+int hd38880_cmd;
+UINT32 hd38880_addr;
+int hd38880_data_bytes;
+double hd38880_speed;
 
-
-static void rockola_speech_w(UINT8 data, UINT16 *table, int start)
+static void rockola_speech_w(UINT8 data, UINT16* table, int start)
 {
 	/*
 	 * bit description
@@ -755,26 +720,20 @@ static void rockola_speech_w(UINT8 data, UINT16 *table, int start)
 	 * 7
 	 */
 
-	if ((data & HD38880_CTP) && (data & HD38880_CMV))
-	{
+	if ((data & HD38880_CTP) && (data & HD38880_CMV)) {
 		data &= HD68880_SYBS;
 
-		switch (hd38880_cmd)
-		{
-		case 0:
-			switch (data)
-			{
-			case HD38880_START:
+		switch (hd38880_cmd) {
+		case 0 :
+			switch (data) {
+			case HD38880_START :
 				logerror("speech: START\n");
 
-				if (hd38880_data_bytes == 5 && !sample_playing(0))
-				{
+				if (hd38880_data_bytes == 5 && !sample_playing(0)) {
 					int i;
 
-					for (i = 0; i < 16; i++)
-					{
-						if (table[i] && table[i] == hd38880_addr)
-						{
+					for (i = 0; i < 16; i++) {
+						if (table[i] && table[i] == hd38880_addr) {
 							sample_start(0, start + i, 0);
 							break;
 						}
@@ -782,51 +741,51 @@ static void rockola_speech_w(UINT8 data, UINT16 *table, int start)
 				}
 				break;
 
-			case HD38880_SSTART:
+			case HD38880_SSTART :
 				logerror("speech: SSTART\n");
 				break;
 
-			case HD38880_STOP:
+			case HD38880_STOP :
 				sample_stop(0);
 				logerror("speech: STOP\n");
 				break;
 
-			case HD38880_SYSPD:
+			case HD38880_SYSPD :
 				hd38880_cmd = data;
 				break;
 
-			case HD38880_CONDT:
+			case HD38880_CONDT :
 				logerror("speech: CONDT\n");
 				break;
 
-			case HD38880_ADSET:
+			case HD38880_ADSET :
 				hd38880_cmd = data;
 				hd38880_addr = 0;
 				hd38880_data_bytes = 0;
 				break;
 
-			case HD38880_READ:
+			case HD38880_READ :
 				logerror("speech: READ\n");
 				break;
 
-			case HD38880_INT1:
+			case HD38880_INT1 :
 				hd38880_cmd = data;
 				break;
 
-			case HD38880_INT2:
+			case HD38880_INT2 :
 				hd38880_cmd = data;
 				break;
 
-			case 0:
+			case 0 :
 				/* ignore it */
 				break;
 
-			default:
+			default :
 				logerror("speech: unknown command: 0x%x\n", data);
 			}
 			break;
 
-		case HD38880_INT1:
+		case HD38880_INT1 :
 			logerror("speech: INT1: 0x%x\n", data);
 
 			if (data & 8)
@@ -842,7 +801,7 @@ static void rockola_speech_w(UINT8 data, UINT16 *table, int start)
 			hd38880_cmd = 0;
 			break;
 
-		case HD38880_INT2:
+		case HD38880_INT2 :
 			logerror("speech: INT2: 0x%x\n", data);
 
 			logerror("speech:   %d bits / frame\n", data & 8 ? 48 : 96);
@@ -853,16 +812,15 @@ static void rockola_speech_w(UINT8 data, UINT16 *table, int start)
 			hd38880_cmd = 0;
 			break;
 
-		case HD38880_SYSPD:
+		case HD38880_SYSPD :
 			hd38880_speed = ((double)(data + 1)) / 10.0;
 			logerror("speech: SYSPD: %1.1f\n", hd38880_speed);
 			hd38880_cmd = 0;
 			break;
 
-		case HD38880_ADSET:
+		case HD38880_ADSET :
 			hd38880_addr |= (data << (hd38880_data_bytes++ * 4));
-			if (hd38880_data_bytes == 5)
-			{
+			if (hd38880_data_bytes == 5) {
 				logerror("speech: ADSET: 0x%05x\n", hd38880_addr);
 				hd38880_cmd = 0;
 			}
@@ -870,7 +828,6 @@ static void rockola_speech_w(UINT8 data, UINT16 *table, int start)
 		}
 	}
 }
-
 
 /**
  * vanguard/fantasy speech
@@ -881,7 +838,7 @@ static void rockola_speech_w(UINT8 data, UINT16 *table, int start)
  *  enable repeat
  *  10 operations
  */
-WRITE8_HANDLER( vanguard_speech_w )
+WRITE8_HANDLER(vanguard_speech_w)
 {
 	static UINT16 vanguard_table[16] =
 	{
@@ -906,7 +863,7 @@ WRITE8_HANDLER( vanguard_speech_w )
 	rockola_speech_w(data, vanguard_table, 2);
 }
 
-WRITE8_HANDLER( fantasy_speech_w )
+WRITE8_HANDLER(fantasy_speech_w)
 {
 	static UINT16 fantasy_table[16] =
 	{
@@ -930,3 +887,4 @@ WRITE8_HANDLER( fantasy_speech_w )
 
 	rockola_speech_w(data, fantasy_table, 0);
 }
+

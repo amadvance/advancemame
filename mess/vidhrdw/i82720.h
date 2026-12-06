@@ -13,8 +13,8 @@
 #define COMPIS_PALETTE_SIZE 16
 
 /* I/O functions */
-READ8_HANDLER( compis_gdc_r );
-WRITE8_HANDLER( compis_gdc_w );
+READ8_HANDLER(compis_gdc_r);
+WRITE8_HANDLER(compis_gdc_w);
 
 UINT8 i82720_r(int offset);
 void i82720_w(int offset, UINT8 data);
@@ -22,24 +22,23 @@ void i82720_w(int offset, UINT8 data);
 void compis_gdc_vblank_int(void);
 void compis_gdc_reset(void);
 
-PALETTE_INIT( compis_gdc );
-VIDEO_START( compis_gdc );
-VIDEO_UPDATE( compis_gdc );
+PALETTE_INIT(compis_gdc);
+VIDEO_START(compis_gdc);
+VIDEO_UPDATE(compis_gdc);
 
-typedef enum
-{
+typedef enum {
 	GDC_MODE_HRG,
 	GDC_MODE_UHRG
 } compis_gdc_modes;
 
-typedef struct compis_gdc_interface
-{
+typedef struct compis_gdc_interface {
 	compis_gdc_modes mode;
 	UINT32 vramsize;
 } compis_gdc_interface;
 
-extern void mdrv_compisgdc(machine_config *machine, const compis_gdc_interface *intf);
+extern void mdrv_compisgdc(machine_config* machine, const compis_gdc_interface* intf);
 
 #define MDRV_COMPISGDC(intf) mdrv_compisgdc(machine, (intf));
 
 #endif
+

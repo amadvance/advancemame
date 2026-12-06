@@ -11,83 +11,74 @@
 #include "debugger.h"
 #include "asap.h"
 
+#define PS_CFLAG 0x00000001
+#define PS_VFLAG 0x00000002
+#define PS_ZFLAG 0x00000004
+#define PS_NFLAG 0x00000008
+#define PS_IFLAG 0x00000010
+#define PS_PFLAG 0x00000020
 
-#define PS_CFLAG			0x00000001
-#define PS_VFLAG			0x00000002
-#define PS_ZFLAG			0x00000004
-#define PS_NFLAG			0x00000008
-#define PS_IFLAG			0x00000010
-#define PS_PFLAG			0x00000020
+#define EXCEPTION_RESET     0
+#define EXCEPTION_TRAP0     1
+#define EXCEPTION_TRAPF     2
+#define EXCEPTION_INTERRUPT 3
 
-#define EXCEPTION_RESET		0
-#define EXCEPTION_TRAP0		1
-#define EXCEPTION_TRAPF		2
-#define EXCEPTION_INTERRUPT	3
+#define REGBASE 0xffe0
 
+#define SET_C_ADD(a, b)       (asap.cflag = (UINT32)(b) > (UINT32)(~(a)))
+#define SET_C_SUB(a, b)       (asap.cflag = (UINT32)(b) <= (UINT32)(a))
+#define SET_V_ADD(r, a, b)    (asap.vflag = ~((a) ^ (b)) & ((a) ^ (r)))
+#define SET_V_SUB(r, a, b)    (asap.vflag = ((a) ^ (b)) & ((a) ^ (r)))
+#define SET_ZN(r)             (asap.znflag = (r))
+#define SET_ZNCV_ADD(r, a, b) SET_ZN(r); SET_C_ADD(a, b); SET_V_ADD(r, a, b)
+#define SET_ZNCV_SUB(r, a, b) SET_ZN(r); SET_C_SUB(a, b); SET_V_SUB(r, a, b)
 
-#define REGBASE				0xffe0
+#define SET_VFLAG(val) (asap.vflag = (val) << 31)
+#define SET_CFLAG(val) (asap.cflag = (val))
 
+#define GET_FLAGS(r) ((r)->cflag | \
+	(((r)->vflag >> 30) & PS_VFLAG) | \
+	(((r)->znflag == 0) << 2) | \
+	(((r)->znflag >> 28) & PS_NFLAG) | \
+	((r)->iflag << 4) | \
+	((r)->pflag << 5))
 
-#define SET_C_ADD(a,b)		(asap.cflag = (UINT32)(b) > (UINT32)(~(a)))
-#define SET_C_SUB(a,b)		(asap.cflag = (UINT32)(b) <= (UINT32)(a))
-#define SET_V_ADD(r,a,b)	(asap.vflag = ~((a) ^ (b)) & ((a) ^ (r)))
-#define SET_V_SUB(r,a,b)	(asap.vflag =  ((a) ^ (b)) & ((a) ^ (r)))
-#define SET_ZN(r)			(asap.znflag = (r))
-#define SET_ZNCV_ADD(r,a,b)	SET_ZN(r); SET_C_ADD(a,b); SET_V_ADD(r,a,b)
-#define SET_ZNCV_SUB(r,a,b)	SET_ZN(r); SET_C_SUB(a,b); SET_V_SUB(r,a,b)
-
-#define SET_VFLAG(val)		(asap.vflag = (val) << 31)
-#define SET_CFLAG(val)		(asap.cflag = (val))
-
-#define GET_FLAGS(r)		((r)->cflag | \
-							 (((r)->vflag >> 30) & PS_VFLAG) | \
-							 (((r)->znflag == 0) << 2) | \
-							 (((r)->znflag >> 28) & PS_NFLAG) | \
-							 ((r)->iflag << 4) | \
-							 ((r)->pflag << 5))
-
-#define SET_FLAGS(r,v)		do { \
-								(r)->cflag = (v) & PS_CFLAG; \
-								(r)->vflag = ((v) & PS_VFLAG) << 30; \
-								(r)->znflag = ((v) & PS_ZFLAG) ? 0 : ((v) & PS_NFLAG) ? -1 : 1; \
-								(r)->iflag = ((v) & PS_IFLAG) >> 4; \
-								(r)->pflag = ((v) & PS_PFLAG) >> 5; \
-							} while (0);
-
+#define SET_FLAGS(r, v) do { \
+		(r)->cflag = (v) & PS_CFLAG; \
+		(r)->vflag = ((v) & PS_VFLAG) << 30; \
+		(r)->znflag = ((v) & PS_ZFLAG) ? 0 : ((v) & PS_NFLAG) ? -1 : 1; \
+		(r)->iflag = ((v) & PS_IFLAG) >> 4; \
+		(r)->pflag = ((v) & PS_PFLAG) >> 5; \
+} while (0);
 
 /* ASAP Registers */
-typedef struct
-{
+typedef struct {
 	/* core registers */
-	UINT32		r[32];
-	UINT32		pc;
+	UINT32 r[32];
+	UINT32 pc;
 
 	/* expanded flags */
-	UINT32		pflag;
-	UINT32		iflag;
-	UINT32		cflag;
-	UINT32		vflag;
-	UINT32		znflag;
+	UINT32 pflag;
+	UINT32 iflag;
+	UINT32 cflag;
+	UINT32 vflag;
+	UINT32 znflag;
 
 	/* internal stuff */
-	PAIR		op;
-	UINT32		ppc;
-	UINT32		nextpc;
-	UINT8		irq_state;
-	int			interrupt_cycles;
-	int 		(*irq_callback)(int irqline);
+	PAIR op;
+	UINT32 ppc;
+	UINT32 nextpc;
+	UINT8 irq_state;
+	int interrupt_cycles;
+	int (*irq_callback)(int irqline);
 } asap_regs;
-
-
 
 static asap_regs asap;
 
-static void (**opcode)(void);
-static UINT32 *src2val;
+static void(**opcode)(void);
+static UINT32* src2val;
 
 static int asap_icount;
-
-
 
 static void noop(void);
 static void trap0(void);
@@ -202,38 +193,38 @@ static void trapf(void);
 
 static void (*opcodetable[32][4])(void) =
 {
-	{	trap0,		trap0,		trap0,		trap0		},
-	{	NULL,		NULL,		NULL,		NULL		},
-	{	bsr,		bsr_0,		bsr,		bsr_0		},
-	{	lea,		noop,		lea_c,		lea_c0		},
-	{	leah,		noop,		leah_c,		leah_c0		},
-	{	subr,		noop,		subr_c,		subr_c0		},
-	{	xor,		noop,		xor_c,		xor_c0		},
-	{	xorn,		noop,		xorn_c,		xorn_c0		},
-	{	add,		noop,		add_c,		add_c0		},
-	{	sub,		noop,		sub_c,		sub_c0		},
-	{	addc,		noop,		addc_c,		addc_c0		},
-	{	subc,		noop,		subc_c,		subc_c0		},
-	{	and,		noop,		and_c,		and_c0		},
-	{	andn,		noop,		andn_c,		andn_c0		},
-	{	or,			noop,		or_c,		or_c0		},
-	{	orn,		noop,		orn_c,		orn_c0		},
-	{	ld,			ld_0,		ld_c,		ld_c0		},
-	{	ldh,		ldh_0,		ldh_c,		ldh_c0		},
-	{	lduh,		lduh_0,		lduh_c,		lduh_c0		},
-	{	sth,		sth_0,		sth_c,		sth_c0		},
-	{	st,			st_0,		st_c,		st_c0		},
-	{	ldb,		ldb_0,		ldb_c,		ldb_c0		},
-	{	ldub,		ldub_0,		ldub_c,		ldub_c0		},
-	{	stb,		stb_0,		stb_c,		stb_c0		},
-	{	ashr,		noop,		ashr_c,		ashr_c0		},
-	{	lshr,		noop,		lshr_c,		lshr_c0		},
-	{	ashl,		noop,		ashl_c,		ashl_c0		},
-	{	rotl,		noop,		rotl_c,		rotl_c0		},
-	{	getps,		noop,		getps,		noop		},
-	{	putps,		putps,		putps,		putps		},
-	{	jsr,		jsr_0,		jsr_c,		jsr_c0		},
-	{	trapf,		trapf,		trapf,		trapf		}
+	{ trap0, trap0, trap0, trap0 },
+	{ NULL, NULL, NULL, NULL },
+	{ bsr, bsr_0, bsr, bsr_0 },
+	{ lea, noop, lea_c, lea_c0 },
+	{ leah, noop, leah_c, leah_c0 },
+	{ subr, noop, subr_c, subr_c0 },
+	{ xor, noop, xor_c, xor_c0 },
+	{ xorn, noop, xorn_c, xorn_c0 },
+	{ add, noop, add_c, add_c0 },
+	{ sub, noop, sub_c, sub_c0 },
+	{ addc, noop, addc_c, addc_c0 },
+	{ subc, noop, subc_c, subc_c0 },
+	{ and, noop, and_c, and_c0 },
+	{ andn, noop, andn_c, andn_c0 },
+	{ or, noop, or_c, or_c0 },
+	{ orn, noop, orn_c, orn_c0 },
+	{ ld, ld_0, ld_c, ld_c0 },
+	{ ldh, ldh_0, ldh_c, ldh_c0 },
+	{ lduh, lduh_0, lduh_c, lduh_c0 },
+	{ sth, sth_0, sth_c, sth_c0 },
+	{ st, st_0, st_c, st_c0 },
+	{ ldb, ldb_0, ldb_c, ldb_c0 },
+	{ ldub, ldub_0, ldub_c, ldub_c0 },
+	{ stb, stb_0, stb_c, stb_c0 },
+	{ ashr, noop, ashr_c, ashr_c0 },
+	{ lshr, noop, lshr_c, lshr_c0 },
+	{ ashl, noop, ashl_c, ashl_c0 },
+	{ rotl, noop, rotl_c, rotl_c0 },
+	{ getps, noop, getps, noop },
+	{ putps, putps, putps, putps },
+	{ jsr, jsr_0, jsr_c, jsr_c0 },
+	{ trapf, trapf, trapf, trapf }
 };
 
 static void (*conditiontable[16])(void) =
@@ -242,11 +233,8 @@ static void (*conditiontable[16])(void) =
 	bcc, bcs, bpl, bmi, bne, beq, bvc, bvs
 };
 
-
-
-#define ROPCODE(pc)		cpu_readop32(pc)
-#define UPDATEPC()		change_pc(asap.pc)
-
+#define ROPCODE(pc) cpu_readop32(pc)
+#define UPDATEPC()  change_pc(asap.pc)
 
 INLINE UINT8 READBYTE(offs_t address)
 {
@@ -283,48 +271,41 @@ INLINE void WRITEBYTE(offs_t address, UINT8 data)
 INLINE void WRITEWORD(offs_t address, UINT16 data)
 {
 	/* aligned writes are easy */
-	if (!(address & 1))
-	{
+	if (!(address & 1)) {
 		program_write_word_32le(address, data);
 		return;
 	}
 
 	/* misaligned writes are tricky */
-	if (!(address & 2))
-	{
+	if (!(address & 2)) {
 		program_write_byte_32le(address + 1, data);
 		program_write_byte_32le(address + 2, data >> 8);
-	}
-	else
+	} else
 		program_write_byte_32le(address + 1, data);
 }
 
 INLINE void WRITELONG(offs_t address, UINT32 data)
 {
 	/* aligned writes are easy */
-	if (!(address & 3))
-	{
+	if (!(address & 3)) {
 		program_write_dword_32le(address, data);
 		return;
 	}
 
 	/* misaligned writes are tricky */
-	switch (address & 3)
-	{
-		case 1:
-			program_write_byte_32le(address, data);
-			program_write_word_32le(address + 1, data >> 8);
-			break;
-		case 2:
-			program_write_word_32le(address, data);
-			break;
-		case 3:
-			program_write_byte_32le(address, data);
-			break;
+	switch (address & 3) {
+	case 1 :
+		program_write_byte_32le(address, data);
+		program_write_word_32le(address + 1, data >> 8);
+		break;
+	case 2 :
+		program_write_word_32le(address, data);
+		break;
+	case 3 :
+		program_write_byte_32le(address, data);
+		break;
 	}
 }
-
-
 
 INLINE void generate_exception(int exception)
 {
@@ -341,18 +322,14 @@ INLINE void generate_exception(int exception)
 	asap.interrupt_cycles++;
 }
 
-
-
 INLINE void check_irqs(void)
 {
-	if (asap.irq_state && asap.iflag)
-	{
+	if (asap.irq_state && asap.iflag) {
 		generate_exception(EXCEPTION_INTERRUPT);
 		if (asap.irq_callback)
 			(*asap.irq_callback)(ASAP_IRQ0);
 	}
 }
-
 
 static void set_irq_line(int irqline, int state)
 {
@@ -360,26 +337,21 @@ static void set_irq_line(int irqline, int state)
 	check_irqs();
 }
 
-
-
-static void asap_get_context(void *dst)
+static void asap_get_context(void* dst)
 {
 	/* copy the context */
-	if (dst)
-	{
+	if (dst) {
 		if (src2val)
 			memcpy(&asap.r[0], &src2val[REGBASE], 32 * sizeof(UINT32));
-		*(asap_regs *)dst = asap;
+		*(asap_regs*)dst = asap;
 	}
 }
 
-
-static void asap_set_context(void *src)
+static void asap_set_context(void* src)
 {
 	/* copy the context */
-	if (src)
-	{
-		asap = *(asap_regs *)src;
+	if (src) {
+		asap = *(asap_regs*)src;
 		if (src2val)
 			memcpy(&src2val[REGBASE], &asap.r[0], 32 * sizeof(UINT32));
 		UPDATEPC();
@@ -389,17 +361,14 @@ static void asap_set_context(void *src)
 	}
 }
 
-
-
 static void init_tables(void)
 {
 	/* allocate opcode table */
 	if (!opcode)
-		opcode = auto_malloc(32 * 32 * 2 * sizeof(void *));
+		opcode = auto_malloc(32 * 32 * 2 * sizeof(void*));
 
 	/* fill opcode table */
-	if (opcode)
-	{
+	if (opcode) {
 		int op, dst, cond;
 
 		for (op = 0; op < 32; op++)
@@ -422,8 +391,7 @@ static void init_tables(void)
 		src2val = auto_malloc(65536 * sizeof(UINT32));
 
 	/* fill scr2 table */
-	if (src2val)
-	{
+	if (src2val) {
 		int i;
 
 		for (i = 0; i < REGBASE; i++)
@@ -432,7 +400,7 @@ static void init_tables(void)
 	}
 }
 
-static void asap_init(int index, int clock, const void *config, int (*irqcallback)(int))
+static void asap_init(int index, int clock, const void* config, int (*irqcallback)(int))
 {
 	init_tables();
 	asap.irq_callback = irqcallback;
@@ -454,14 +422,11 @@ static void asap_reset(void)
 	UPDATEPC();
 }
 
-
 static void asap_exit(void)
 {
 	opcode = NULL;
 	src2val = NULL;
 }
-
-
 
 INLINE void fetch_instruction(void)
 {
@@ -489,8 +454,7 @@ static int asap_execute(int cycles)
 	UPDATEPC();
 
 	/* core execution loop */
-	do
-	{
+	do{
 		/* fetch and execute the next instruction */
 		fetch_instruction();
 		execute_instruction();
@@ -517,61 +481,53 @@ static int asap_execute(int cycles)
 	return cycles - asap_icount;
 }
 
-
-
 static UINT8 asap_reg_layout[] =
 {
-	ASAP_PC,		ASAP_PS,		-1,
-	ASAP_R0,	 	ASAP_R16,		-1,
-	ASAP_R1, 		ASAP_R17,		-1,
-	ASAP_R2, 		ASAP_R18,		-1,
-	ASAP_R3, 		ASAP_R19,		-1,
-	ASAP_R4, 		ASAP_R20,		-1,
-	ASAP_R5, 		ASAP_R21,		-1,
-	ASAP_R6, 		ASAP_R22,		-1,
-	ASAP_R7, 		ASAP_R23,		-1,
-	ASAP_R8,		ASAP_R24,		-1,
-	ASAP_R9,		ASAP_R25,		-1,
-	ASAP_R10,		ASAP_R26,		-1,
-	ASAP_R11,		ASAP_R27,		-1,
-	ASAP_R12,		ASAP_R28,		-1,
-	ASAP_R13,		ASAP_R29,		-1,
-	ASAP_R14,		ASAP_R30,		-1,
-	ASAP_R15,		ASAP_R31,		0
+	ASAP_PC, ASAP_PS, -1,
+	ASAP_R0, ASAP_R16, -1,
+	ASAP_R1, ASAP_R17, -1,
+	ASAP_R2, ASAP_R18, -1,
+	ASAP_R3, ASAP_R19, -1,
+	ASAP_R4, ASAP_R20, -1,
+	ASAP_R5, ASAP_R21, -1,
+	ASAP_R6, ASAP_R22, -1,
+	ASAP_R7, ASAP_R23, -1,
+	ASAP_R8, ASAP_R24, -1,
+	ASAP_R9, ASAP_R25, -1,
+	ASAP_R10, ASAP_R26, -1,
+	ASAP_R11, ASAP_R27, -1,
+	ASAP_R12, ASAP_R28, -1,
+	ASAP_R13, ASAP_R29, -1,
+	ASAP_R14, ASAP_R30, -1,
+	ASAP_R15, ASAP_R31, 0
 };
 
 static UINT8 asap_win_layout[] =
 {
-	 0, 0,30,17,	/* register window (top rows) */
-	31, 0,48,14,	/* disassembler window (left colums) */
-	 0,18,30, 4,	/* memory #1 window (right, upper middle) */
-	31,15,48, 7,	/* memory #2 window (right, lower middle) */
-	 0,23,80, 1,	/* command line window (bottom rows) */
+	0, 0, 30, 17,  /* register window (top rows) */
+	31, 0, 48, 14, /* disassembler window (left colums) */
+	0, 18, 30, 4,  /* memory #1 window (right, upper middle) */
+	31, 15, 48, 7, /* memory #2 window (right, lower middle) */
+	0, 23, 80, 1,  /* command line window (bottom rows) */
 };
 
-
-
-static offs_t asap_dasm(char *buffer, offs_t pc)
+static offs_t asap_dasm(char* buffer, offs_t pc)
 {
 #ifdef MAME_DEBUG
-	extern unsigned dasmasap(char *, unsigned);
-    return dasmasap(buffer, pc);
+	extern unsigned dasmasap(char*, unsigned);
+	return dasmasap(buffer, pc);
 #else
 	sprintf(buffer, "$%04X", ROPCODE(pc));
 	return 2;
 #endif
 }
 
-
-
-#define OPCODE		(asap.op.d >> 27)
-#define DSTREG		((asap.op.d >> 22) & 31)
-#define DSTVAL		src2val[REGBASE + DSTREG]
-#define SRC1REG		((asap.op.d >> 16) & 31)
-#define SRC1VAL		src2val[REGBASE + SRC1REG]
-#define SRC2VAL		src2val[asap.op.w.l]
-
-
+#define OPCODE  (asap.op.d >> 27)
+#define DSTREG  ((asap.op.d >> 22) & 31)
+#define DSTVAL  src2val[REGBASE + DSTREG]
+#define SRC1REG ((asap.op.d >> 16) & 31)
+#define SRC1VAL src2val[REGBASE + SRC1REG]
+#define SRC2VAL src2val[asap.op.w.l]
 
 static void noop(void)
 {
@@ -584,8 +540,7 @@ static void trap0(void)
 
 static void bsp(void)
 {
-	if ((INT32)asap.znflag > 0)
-	{
+	if ((INT32)asap.znflag > 0) {
 		asap.nextpc = asap.ppc + ((INT32)(asap.op.d << 10) >> 8);
 
 		fetch_instruction();
@@ -599,8 +554,7 @@ static void bsp(void)
 
 static void bmz(void)
 {
-	if ((INT32)asap.znflag <= 0)
-	{
+	if ((INT32)asap.znflag <= 0) {
 		asap.nextpc = asap.ppc + ((INT32)(asap.op.d << 10) >> 8);
 
 		fetch_instruction();
@@ -614,8 +568,7 @@ static void bmz(void)
 
 static void bgt(void)
 {
-	if (asap.znflag != 0 && (INT32)(asap.znflag ^ asap.vflag) >= 0)
-	{
+	if (asap.znflag != 0 && (INT32)(asap.znflag ^ asap.vflag) >= 0) {
 		asap.nextpc = asap.ppc + ((INT32)(asap.op.d << 10) >> 8);
 
 		fetch_instruction();
@@ -629,8 +582,7 @@ static void bgt(void)
 
 static void ble(void)
 {
-	if (asap.znflag == 0 || (INT32)(asap.znflag ^ asap.vflag) < 0)
-	{
+	if (asap.znflag == 0 || (INT32)(asap.znflag ^ asap.vflag) < 0) {
 		asap.nextpc = asap.ppc + ((INT32)(asap.op.d << 10) >> 8);
 
 		fetch_instruction();
@@ -644,8 +596,7 @@ static void ble(void)
 
 static void bge(void)
 {
-	if ((INT32)(asap.znflag ^ asap.vflag) >= 0)
-	{
+	if ((INT32)(asap.znflag ^ asap.vflag) >= 0) {
 		asap.nextpc = asap.ppc + ((INT32)(asap.op.d << 10) >> 8);
 
 		fetch_instruction();
@@ -659,8 +610,7 @@ static void bge(void)
 
 static void blt(void)
 {
-	if ((INT32)(asap.znflag ^ asap.vflag) < 0)
-	{
+	if ((INT32)(asap.znflag ^ asap.vflag) < 0) {
 		asap.nextpc = asap.ppc + ((INT32)(asap.op.d << 10) >> 8);
 
 		fetch_instruction();
@@ -674,8 +624,7 @@ static void blt(void)
 
 static void bhi(void)
 {
-	if (asap.znflag != 0 && asap.cflag)
-	{
+	if (asap.znflag != 0 && asap.cflag) {
 		asap.nextpc = asap.ppc + ((INT32)(asap.op.d << 10) >> 8);
 
 		fetch_instruction();
@@ -689,8 +638,7 @@ static void bhi(void)
 
 static void bls(void)
 {
-	if (asap.znflag == 0 || !asap.cflag)
-	{
+	if (asap.znflag == 0 || !asap.cflag) {
 		asap.nextpc = asap.ppc + ((INT32)(asap.op.d << 10) >> 8);
 
 		fetch_instruction();
@@ -704,8 +652,7 @@ static void bls(void)
 
 static void bcc(void)
 {
-	if (!asap.cflag)
-	{
+	if (!asap.cflag) {
 		asap.nextpc = asap.ppc + ((INT32)(asap.op.d << 10) >> 8);
 
 		fetch_instruction();
@@ -719,8 +666,7 @@ static void bcc(void)
 
 static void bcs(void)
 {
-	if (asap.cflag)
-	{
+	if (asap.cflag) {
 		asap.nextpc = asap.ppc + ((INT32)(asap.op.d << 10) >> 8);
 
 		fetch_instruction();
@@ -734,8 +680,7 @@ static void bcs(void)
 
 static void bpl(void)
 {
-	if ((INT32)asap.znflag >= 0)
-	{
+	if ((INT32)asap.znflag >= 0) {
 		asap.nextpc = asap.ppc + ((INT32)(asap.op.d << 10) >> 8);
 
 		fetch_instruction();
@@ -749,8 +694,7 @@ static void bpl(void)
 
 static void bmi(void)
 {
-	if ((INT32)asap.znflag < 0)
-	{
+	if ((INT32)asap.znflag < 0) {
 		asap.nextpc = asap.ppc + ((INT32)(asap.op.d << 10) >> 8);
 
 		fetch_instruction();
@@ -764,8 +708,7 @@ static void bmi(void)
 
 static void bne(void)
 {
-	if (asap.znflag != 0)
-	{
+	if (asap.znflag != 0) {
 		asap.nextpc = asap.ppc + ((INT32)(asap.op.d << 10) >> 8);
 
 		fetch_instruction();
@@ -779,8 +722,7 @@ static void bne(void)
 
 static void beq(void)
 {
-	if (asap.znflag == 0)
-	{
+	if (asap.znflag == 0) {
 		asap.nextpc = asap.ppc + ((INT32)(asap.op.d << 10) >> 8);
 
 		fetch_instruction();
@@ -794,8 +736,7 @@ static void beq(void)
 
 static void bvc(void)
 {
-	if ((INT32)asap.vflag >= 0)
-	{
+	if ((INT32)asap.vflag >= 0) {
 		asap.nextpc = asap.ppc + ((INT32)(asap.op.d << 10) >> 8);
 
 		fetch_instruction();
@@ -809,8 +750,7 @@ static void bvc(void)
 
 static void bvs(void)
 {
-	if ((INT32)asap.vflag < 0)
-	{
+	if ((INT32)asap.vflag < 0) {
 		asap.nextpc = asap.ppc + ((INT32)(asap.op.d << 10) >> 8);
 
 		fetch_instruction();
@@ -1339,20 +1279,16 @@ static void ashr_c(void)
 {
 	UINT32 src2 = SRC2VAL;
 	asap.cflag = 0;
-	if (src2 < 32)
-	{
+	if (src2 < 32) {
 		UINT32 src1 = SRC1VAL;
 		UINT32 dst = (INT32)src1 >> src2;
 		SET_ZN(dst);
-		if (src2 != 0)
-		{
+		if (src2 != 0) {
 			src1 = src1 << (32 - src2);
 			asap.cflag = src1 >> 31;
 		}
 		DSTVAL = dst;
-	}
-	else
-	{
+	} else {
 		UINT32 dst = (INT32)SRC1VAL >> 31;
 		SET_ZN(dst);
 		DSTVAL = dst;
@@ -1363,19 +1299,15 @@ static void ashr_c0(void)
 {
 	UINT32 src2 = SRC2VAL;
 	asap.cflag = 0;
-	if (src2 < 32)
-	{
+	if (src2 < 32) {
 		UINT32 src1 = SRC1VAL;
 		UINT32 dst = (INT32)src1 >> src2;
 		SET_ZN(dst);
-		if (src2 != 0)
-		{
+		if (src2 != 0) {
 			src1 = src1 << (32 - src2);
 			asap.cflag = src1 >> 31;
 		}
-	}
-	else
-	{
+	} else {
 		UINT32 dst = (INT32)SRC1VAL >> 31;
 		SET_ZN(dst);
 	}
@@ -1391,20 +1323,16 @@ static void lshr_c(void)
 {
 	UINT32 src2 = SRC2VAL;
 	asap.cflag = 0;
-	if (src2 < 32)
-	{
+	if (src2 < 32) {
 		UINT32 src1 = SRC1VAL;
 		UINT32 dst = src1 >> src2;
 		SET_ZN(dst);
-		if (src2 != 0)
-		{
+		if (src2 != 0) {
 			src1 = src1 << (32 - src2);
 			asap.cflag = src1 >> 31;
 		}
 		DSTVAL = dst;
-	}
-	else
-	{
+	} else {
 		UINT32 dst = SRC1VAL >> 31;
 		SET_ZN(dst);
 		DSTVAL = dst;
@@ -1415,19 +1343,15 @@ static void lshr_c0(void)
 {
 	UINT32 src2 = SRC2VAL;
 	asap.cflag = 0;
-	if (src2 < 32)
-	{
+	if (src2 < 32) {
 		UINT32 src1 = SRC1VAL;
 		UINT32 dst = src1 >> src2;
 		SET_ZN(dst);
-		if (src2 != 0)
-		{
+		if (src2 != 0) {
 			src1 = src1 << (32 - src2);
 			asap.cflag = src1 >> 31;
 		}
-	}
-	else
-	{
+	} else {
 		SET_ZN(0);
 		DSTVAL = 0;
 	}
@@ -1443,21 +1367,17 @@ static void ashl_c(void)
 {
 	UINT32 src2 = SRC2VAL;
 	asap.cflag = asap.vflag = 0;
-	if (src2 < 32)
-	{
+	if (src2 < 32) {
 		UINT32 src1 = SRC1VAL;
 		UINT32 dst = src1 << src2;
 		SET_ZN(dst);
-		if (src2 != 0)
-		{
+		if (src2 != 0) {
 			src1 = (INT32)src1 >> (32 - src2);
 			asap.cflag = src1 & PS_CFLAG;
 			asap.vflag = (src1 != ((INT32)dst >> 31)) << 31;
 		}
 		DSTVAL = dst;
-	}
-	else
-	{
+	} else {
 		SET_ZN(0);
 		DSTVAL = 0;
 	}
@@ -1467,19 +1387,16 @@ static void ashl_c0(void)
 {
 	UINT32 src2 = SRC2VAL;
 	asap.cflag = asap.vflag = 0;
-	if (src2 < 32)
-	{
+	if (src2 < 32) {
 		UINT32 src1 = SRC1VAL;
 		UINT32 dst = src1 << src2;
 		SET_ZN(dst);
-		if (src2 != 0)
-		{
+		if (src2 != 0) {
 			src1 = (INT32)src1 >> (32 - src2);
 			asap.cflag = src1 & PS_CFLAG;
 			asap.vflag = (src1 != ((INT32)dst >> 31)) << 31;
 		}
-	}
-	else
+	} else
 		SET_ZN(0);
 }
 
@@ -1582,179 +1499,175 @@ static void trapf(void)
 	generate_exception(EXCEPTION_TRAPF);
 }
 
-
-static void asap_set_info(UINT32 state, union cpuinfo *info)
+static void asap_set_info(UINT32 state, union cpuinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are set as 64-bit signed integers */
-		case CPUINFO_INT_INPUT_STATE + ASAP_IRQ0:	set_irq_line(ASAP_IRQ0, info->i);				break;
+	switch (state) {
+	/* the following bits of info are set as 64-bit signed integers */
+	case CPUINFO_INT_INPUT_STATE + ASAP_IRQ0 :       set_irq_line(ASAP_IRQ0, info->i); break;
 
-		case CPUINFO_INT_PC:
-		case CPUINFO_INT_REGISTER + ASAP_PC:	asap.pc = info->i;								break;
-		case CPUINFO_INT_REGISTER + ASAP_PS:	SET_FLAGS(&asap, info->i); 						break;
+	case CPUINFO_INT_PC :
+	case CPUINFO_INT_REGISTER + ASAP_PC :    asap.pc = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_PS :    SET_FLAGS(&asap, info->i); break;
 
-		case CPUINFO_INT_REGISTER + ASAP_R0:	src2val[REGBASE + 0] = info->i;					break;
-		case CPUINFO_INT_REGISTER + ASAP_R1:	src2val[REGBASE + 1] = info->i;					break;
-		case CPUINFO_INT_REGISTER + ASAP_R2:	src2val[REGBASE + 2] = info->i;					break;
-		case CPUINFO_INT_REGISTER + ASAP_R3:	src2val[REGBASE + 3] = info->i;					break;
-		case CPUINFO_INT_REGISTER + ASAP_R4:	src2val[REGBASE + 4] = info->i;					break;
-		case CPUINFO_INT_REGISTER + ASAP_R5:	src2val[REGBASE + 5] = info->i;					break;
-		case CPUINFO_INT_REGISTER + ASAP_R6:	src2val[REGBASE + 6] = info->i;					break;
-		case CPUINFO_INT_REGISTER + ASAP_R7:	src2val[REGBASE + 7] = info->i;					break;
-		case CPUINFO_INT_REGISTER + ASAP_R8:	src2val[REGBASE + 8] = info->i;					break;
-		case CPUINFO_INT_REGISTER + ASAP_R9:	src2val[REGBASE + 9] = info->i;					break;
-		case CPUINFO_INT_REGISTER + ASAP_R10:	src2val[REGBASE + 10] = info->i;				break;
-		case CPUINFO_INT_REGISTER + ASAP_R11:	src2val[REGBASE + 11] = info->i;				break;
-		case CPUINFO_INT_REGISTER + ASAP_R12:	src2val[REGBASE + 12] = info->i;				break;
-		case CPUINFO_INT_REGISTER + ASAP_R13:	src2val[REGBASE + 13] = info->i;				break;
-		case CPUINFO_INT_REGISTER + ASAP_R14:	src2val[REGBASE + 14] = info->i;				break;
-		case CPUINFO_INT_REGISTER + ASAP_R15:	src2val[REGBASE + 15] = info->i;				break;
-		case CPUINFO_INT_REGISTER + ASAP_R16:	src2val[REGBASE + 16] = info->i;				break;
-		case CPUINFO_INT_REGISTER + ASAP_R17:	src2val[REGBASE + 17] = info->i;				break;
-		case CPUINFO_INT_REGISTER + ASAP_R18:	src2val[REGBASE + 18] = info->i;				break;
-		case CPUINFO_INT_REGISTER + ASAP_R19:	src2val[REGBASE + 19] = info->i;				break;
-		case CPUINFO_INT_REGISTER + ASAP_R20:	src2val[REGBASE + 20] = info->i;				break;
-		case CPUINFO_INT_REGISTER + ASAP_R21:	src2val[REGBASE + 21] = info->i;				break;
-		case CPUINFO_INT_REGISTER + ASAP_R22:	src2val[REGBASE + 22] = info->i;				break;
-		case CPUINFO_INT_REGISTER + ASAP_R23:	src2val[REGBASE + 23] = info->i;				break;
-		case CPUINFO_INT_REGISTER + ASAP_R24:	src2val[REGBASE + 24] = info->i;				break;
-		case CPUINFO_INT_REGISTER + ASAP_R25:	src2val[REGBASE + 25] = info->i;				break;
-		case CPUINFO_INT_REGISTER + ASAP_R26:	src2val[REGBASE + 26] = info->i;				break;
-		case CPUINFO_INT_REGISTER + ASAP_R27:	src2val[REGBASE + 27] = info->i;				break;
-		case CPUINFO_INT_REGISTER + ASAP_R28:	src2val[REGBASE + 28] = info->i;				break;
-		case CPUINFO_INT_REGISTER + ASAP_R29:	src2val[REGBASE + 29] = info->i;				break;
-		case CPUINFO_INT_REGISTER + ASAP_R30:	src2val[REGBASE + 30] = info->i;				break;
-		case CPUINFO_INT_SP:
-		case CPUINFO_INT_REGISTER + ASAP_R31:	src2val[REGBASE + 31] = info->i;				break;
+	case CPUINFO_INT_REGISTER + ASAP_R0 :    src2val[REGBASE + 0] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R1 :    src2val[REGBASE + 1] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R2 :    src2val[REGBASE + 2] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R3 :    src2val[REGBASE + 3] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R4 :    src2val[REGBASE + 4] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R5 :    src2val[REGBASE + 5] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R6 :    src2val[REGBASE + 6] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R7 :    src2val[REGBASE + 7] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R8 :    src2val[REGBASE + 8] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R9 :    src2val[REGBASE + 9] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R10 :   src2val[REGBASE + 10] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R11 :   src2val[REGBASE + 11] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R12 :   src2val[REGBASE + 12] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R13 :   src2val[REGBASE + 13] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R14 :   src2val[REGBASE + 14] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R15 :   src2val[REGBASE + 15] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R16 :   src2val[REGBASE + 16] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R17 :   src2val[REGBASE + 17] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R18 :   src2val[REGBASE + 18] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R19 :   src2val[REGBASE + 19] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R20 :   src2val[REGBASE + 20] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R21 :   src2val[REGBASE + 21] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R22 :   src2val[REGBASE + 22] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R23 :   src2val[REGBASE + 23] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R24 :   src2val[REGBASE + 24] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R25 :   src2val[REGBASE + 25] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R26 :   src2val[REGBASE + 26] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R27 :   src2val[REGBASE + 27] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R28 :   src2val[REGBASE + 28] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R29 :   src2val[REGBASE + 29] = info->i; break;
+	case CPUINFO_INT_REGISTER + ASAP_R30 :   src2val[REGBASE + 30] = info->i; break;
+	case CPUINFO_INT_SP :
+	case CPUINFO_INT_REGISTER + ASAP_R31 :   src2val[REGBASE + 31] = info->i; break;
 	}
 }
 
-
-
-void asap_get_info(UINT32 state, union cpuinfo *info)
+void asap_get_info(UINT32 state, union cpuinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(asap);					break;
-		case CPUINFO_INT_INPUT_LINES:					info->i = 1;							break;
-		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
-		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_LE;					break;
-		case CPUINFO_INT_CLOCK_DIVIDER:					info->i = 1;							break;
-		case CPUINFO_INT_MIN_INSTRUCTION_BYTES:			info->i = 4;							break;
-		case CPUINFO_INT_MAX_INSTRUCTION_BYTES:			info->i = 4;							break;
-		case CPUINFO_INT_MIN_CYCLES:					info->i = 1;							break;
-		case CPUINFO_INT_MAX_CYCLES:					info->i = 2;							break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case CPUINFO_INT_CONTEXT_SIZE :                                  info->i = sizeof(asap); break;
+	case CPUINFO_INT_INPUT_LINES :                                   info->i = 1; break;
+	case CPUINFO_INT_DEFAULT_IRQ_VECTOR :                    info->i = 0; break;
+	case CPUINFO_INT_ENDIANNESS :                                    info->i = CPU_IS_LE; break;
+	case CPUINFO_INT_CLOCK_DIVIDER :                                 info->i = 1; break;
+	case CPUINFO_INT_MIN_INSTRUCTION_BYTES :                 info->i = 4; break;
+	case CPUINFO_INT_MAX_INSTRUCTION_BYTES :                 info->i = 4; break;
+	case CPUINFO_INT_MIN_CYCLES :                                    info->i = 1; break;
+	case CPUINFO_INT_MAX_CYCLES :                                    info->i = 2; break;
 
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM:	info->i = 32;					break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM: info->i = 32;					break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM: info->i = 0;					break;
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_DATA:	info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_DATA: 	info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_DATA: 	info->i = 0;					break;
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO:		info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO: 		info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO: 		info->i = 0;					break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 32; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 32; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM : info->i = 0; break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO :              info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO :              info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO :              info->i = 0; break;
 
-		case CPUINFO_INT_INPUT_STATE + ASAP_IRQ0:		info->i = asap.irq_state;				break;
+	case CPUINFO_INT_INPUT_STATE + ASAP_IRQ0 :               info->i = asap.irq_state; break;
 
-		case CPUINFO_INT_PREVIOUSPC:					info->i = asap.ppc;						break;
+	case CPUINFO_INT_PREVIOUSPC :                                    info->i = asap.ppc; break;
 
-		case CPUINFO_INT_PC:
-		case CPUINFO_INT_REGISTER + ASAP_PC:			info->i = asap.pc;						break;
-		case CPUINFO_INT_REGISTER + ASAP_PS:			info->i = GET_FLAGS(&asap);				break;
+	case CPUINFO_INT_PC :
+	case CPUINFO_INT_REGISTER + ASAP_PC :                    info->i = asap.pc; break;
+	case CPUINFO_INT_REGISTER + ASAP_PS :                    info->i = GET_FLAGS(&asap); break;
 
-		case CPUINFO_INT_REGISTER + ASAP_R0:			info->i = src2val[REGBASE + 0];			break;
-		case CPUINFO_INT_REGISTER + ASAP_R1:			info->i = src2val[REGBASE + 1];			break;
-		case CPUINFO_INT_REGISTER + ASAP_R2:			info->i = src2val[REGBASE + 2];			break;
-		case CPUINFO_INT_REGISTER + ASAP_R3:			info->i = src2val[REGBASE + 3];			break;
-		case CPUINFO_INT_REGISTER + ASAP_R4:			info->i = src2val[REGBASE + 4];			break;
-		case CPUINFO_INT_REGISTER + ASAP_R5:			info->i = src2val[REGBASE + 5];			break;
-		case CPUINFO_INT_REGISTER + ASAP_R6:			info->i = src2val[REGBASE + 6];			break;
-		case CPUINFO_INT_REGISTER + ASAP_R7:			info->i = src2val[REGBASE + 7];			break;
-		case CPUINFO_INT_REGISTER + ASAP_R8:			info->i = src2val[REGBASE + 8];			break;
-		case CPUINFO_INT_REGISTER + ASAP_R9:			info->i = src2val[REGBASE + 9];			break;
-		case CPUINFO_INT_REGISTER + ASAP_R10:			info->i = src2val[REGBASE + 10];		break;
-		case CPUINFO_INT_REGISTER + ASAP_R11:			info->i = src2val[REGBASE + 11];		break;
-		case CPUINFO_INT_REGISTER + ASAP_R12:			info->i = src2val[REGBASE + 12];		break;
-		case CPUINFO_INT_REGISTER + ASAP_R13:			info->i = src2val[REGBASE + 13];		break;
-		case CPUINFO_INT_REGISTER + ASAP_R14:			info->i = src2val[REGBASE + 14];		break;
-		case CPUINFO_INT_REGISTER + ASAP_R15:			info->i = src2val[REGBASE + 15];		break;
-		case CPUINFO_INT_REGISTER + ASAP_R16:			info->i = src2val[REGBASE + 16];		break;
-		case CPUINFO_INT_REGISTER + ASAP_R17:			info->i = src2val[REGBASE + 17];		break;
-		case CPUINFO_INT_REGISTER + ASAP_R18:			info->i = src2val[REGBASE + 18];		break;
-		case CPUINFO_INT_REGISTER + ASAP_R19:			info->i = src2val[REGBASE + 19];		break;
-		case CPUINFO_INT_REGISTER + ASAP_R20:			info->i = src2val[REGBASE + 20];		break;
-		case CPUINFO_INT_REGISTER + ASAP_R21:			info->i = src2val[REGBASE + 21];		break;
-		case CPUINFO_INT_REGISTER + ASAP_R22:			info->i = src2val[REGBASE + 22];		break;
-		case CPUINFO_INT_REGISTER + ASAP_R23:			info->i = src2val[REGBASE + 23];		break;
-		case CPUINFO_INT_REGISTER + ASAP_R24:			info->i = src2val[REGBASE + 24];		break;
-		case CPUINFO_INT_REGISTER + ASAP_R25:			info->i = src2val[REGBASE + 25];		break;
-		case CPUINFO_INT_REGISTER + ASAP_R26:			info->i = src2val[REGBASE + 26];		break;
-		case CPUINFO_INT_REGISTER + ASAP_R27:			info->i = src2val[REGBASE + 27];		break;
-		case CPUINFO_INT_REGISTER + ASAP_R28:			info->i = src2val[REGBASE + 28];		break;
-		case CPUINFO_INT_REGISTER + ASAP_R29:			info->i = src2val[REGBASE + 29];		break;
-		case CPUINFO_INT_REGISTER + ASAP_R30:			info->i = src2val[REGBASE + 30];		break;
-		case CPUINFO_INT_REGISTER + ASAP_R31:			info->i = src2val[REGBASE + 31];		break;
+	case CPUINFO_INT_REGISTER + ASAP_R0 :                    info->i = src2val[REGBASE + 0]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R1 :                    info->i = src2val[REGBASE + 1]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R2 :                    info->i = src2val[REGBASE + 2]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R3 :                    info->i = src2val[REGBASE + 3]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R4 :                    info->i = src2val[REGBASE + 4]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R5 :                    info->i = src2val[REGBASE + 5]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R6 :                    info->i = src2val[REGBASE + 6]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R7 :                    info->i = src2val[REGBASE + 7]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R8 :                    info->i = src2val[REGBASE + 8]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R9 :                    info->i = src2val[REGBASE + 9]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R10 :                   info->i = src2val[REGBASE + 10]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R11 :                   info->i = src2val[REGBASE + 11]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R12 :                   info->i = src2val[REGBASE + 12]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R13 :                   info->i = src2val[REGBASE + 13]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R14 :                   info->i = src2val[REGBASE + 14]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R15 :                   info->i = src2val[REGBASE + 15]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R16 :                   info->i = src2val[REGBASE + 16]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R17 :                   info->i = src2val[REGBASE + 17]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R18 :                   info->i = src2val[REGBASE + 18]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R19 :                   info->i = src2val[REGBASE + 19]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R20 :                   info->i = src2val[REGBASE + 20]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R21 :                   info->i = src2val[REGBASE + 21]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R22 :                   info->i = src2val[REGBASE + 22]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R23 :                   info->i = src2val[REGBASE + 23]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R24 :                   info->i = src2val[REGBASE + 24]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R25 :                   info->i = src2val[REGBASE + 25]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R26 :                   info->i = src2val[REGBASE + 26]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R27 :                   info->i = src2val[REGBASE + 27]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R28 :                   info->i = src2val[REGBASE + 28]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R29 :                   info->i = src2val[REGBASE + 29]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R30 :                   info->i = src2val[REGBASE + 30]; break;
+	case CPUINFO_INT_REGISTER + ASAP_R31 :                   info->i = src2val[REGBASE + 31]; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case CPUINFO_PTR_SET_INFO:						info->setinfo = asap_set_info;			break;
-		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = asap_get_context;	break;
-		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = asap_set_context;	break;
-		case CPUINFO_PTR_INIT:							info->init = asap_init;					break;
-		case CPUINFO_PTR_RESET:							info->reset = asap_reset;				break;
-		case CPUINFO_PTR_EXIT:							info->exit = asap_exit;					break;
-		case CPUINFO_PTR_EXECUTE:						info->execute = asap_execute;			break;
-		case CPUINFO_PTR_BURN:							info->burn = NULL;						break;
-		case CPUINFO_PTR_DISASSEMBLE:					info->disassemble = asap_dasm;			break;
-		case CPUINFO_PTR_INSTRUCTION_COUNTER:			info->icount = &asap_icount;			break;
-		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = asap_reg_layout;				break;
-		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = asap_win_layout;				break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case CPUINFO_PTR_SET_INFO :                                              info->setinfo = asap_set_info; break;
+	case CPUINFO_PTR_GET_CONTEXT :                                   info->getcontext = asap_get_context; break;
+	case CPUINFO_PTR_SET_CONTEXT :                                   info->setcontext = asap_set_context; break;
+	case CPUINFO_PTR_INIT :                                                  info->init = asap_init; break;
+	case CPUINFO_PTR_RESET :                                                 info->reset = asap_reset; break;
+	case CPUINFO_PTR_EXIT :                                                  info->exit = asap_exit; break;
+	case CPUINFO_PTR_EXECUTE :                                               info->execute = asap_execute; break;
+	case CPUINFO_PTR_BURN :                                                  info->burn = NULL; break;
+	case CPUINFO_PTR_DISASSEMBLE :                                   info->disassemble = asap_dasm; break;
+	case CPUINFO_PTR_INSTRUCTION_COUNTER :                   info->icount = &asap_icount; break;
+	case CPUINFO_PTR_REGISTER_LAYOUT :                               info->p = asap_reg_layout; break;
+	case CPUINFO_PTR_WINDOW_LAYOUT :                                 info->p = asap_win_layout; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "ASAP"); break;
-		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Atari ASAP"); break;
-		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;
-		case CPUINFO_STR_CORE_FILE:						strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
-		case CPUINFO_STR_CORE_CREDITS:					strcpy(info->s = cpuintrf_temp_str(), "Copyright (C) Aaron Giles 2000-2004"); break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case CPUINFO_STR_NAME :                                                  strcpy(info->s = cpuintrf_temp_str(), "ASAP"); break;
+	case CPUINFO_STR_CORE_FAMILY :                                   strcpy(info->s = cpuintrf_temp_str(), "Atari ASAP"); break;
+	case CPUINFO_STR_CORE_VERSION :                                  strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;
+	case CPUINFO_STR_CORE_FILE :                                             strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
+	case CPUINFO_STR_CORE_CREDITS :                                  strcpy(info->s = cpuintrf_temp_str(), "Copyright (C) Aaron Giles 2000-2004"); break;
 
-		case CPUINFO_STR_FLAGS:							strcpy(info->s = cpuintrf_temp_str(), " "); break;
+	case CPUINFO_STR_FLAGS :                                                 strcpy(info->s = cpuintrf_temp_str(), " "); break;
 
-		case CPUINFO_STR_REGISTER + ASAP_PC:  			sprintf(info->s = cpuintrf_temp_str(), "PC: %08X", asap.pc); break;
-		case CPUINFO_STR_REGISTER + ASAP_PS:  			sprintf(info->s = cpuintrf_temp_str(), "PS: %08X", GET_FLAGS(&asap)); break;
+	case CPUINFO_STR_REGISTER + ASAP_PC :                    sprintf(info->s = cpuintrf_temp_str(), "PC: %08X", asap.pc); break;
+	case CPUINFO_STR_REGISTER + ASAP_PS :                    sprintf(info->s = cpuintrf_temp_str(), "PS: %08X", GET_FLAGS(&asap)); break;
 
-		case CPUINFO_STR_REGISTER + ASAP_R0:			sprintf(info->s = cpuintrf_temp_str(), "R0: %08X", asap.r[0]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R1:			sprintf(info->s = cpuintrf_temp_str(), "R1: %08X", asap.r[1]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R2:			sprintf(info->s = cpuintrf_temp_str(), "R2: %08X", asap.r[2]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R3:			sprintf(info->s = cpuintrf_temp_str(), "R3: %08X", asap.r[3]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R4:			sprintf(info->s = cpuintrf_temp_str(), "R4: %08X", asap.r[4]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R5:			sprintf(info->s = cpuintrf_temp_str(), "R5: %08X", asap.r[5]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R6:			sprintf(info->s = cpuintrf_temp_str(), "R6: %08X", asap.r[6]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R7:			sprintf(info->s = cpuintrf_temp_str(), "R7: %08X", asap.r[7]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R8:			sprintf(info->s = cpuintrf_temp_str(), "R8: %08X", asap.r[8]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R9:			sprintf(info->s = cpuintrf_temp_str(), "R9: %08X", asap.r[9]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R10:			sprintf(info->s = cpuintrf_temp_str(), "R10:%08X", asap.r[10]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R11:			sprintf(info->s = cpuintrf_temp_str(), "R11:%08X", asap.r[11]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R12:			sprintf(info->s = cpuintrf_temp_str(), "R12:%08X", asap.r[12]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R13:			sprintf(info->s = cpuintrf_temp_str(), "R13:%08X", asap.r[13]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R14:			sprintf(info->s = cpuintrf_temp_str(), "R14:%08X", asap.r[14]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R15:			sprintf(info->s = cpuintrf_temp_str(), "R15:%08X", asap.r[15]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R16:			sprintf(info->s = cpuintrf_temp_str(), "R16:%08X", asap.r[16]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R17:			sprintf(info->s = cpuintrf_temp_str(), "R17:%08X", asap.r[17]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R18:			sprintf(info->s = cpuintrf_temp_str(), "R18:%08X", asap.r[18]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R19:			sprintf(info->s = cpuintrf_temp_str(), "R19:%08X", asap.r[19]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R20:			sprintf(info->s = cpuintrf_temp_str(), "R20:%08X", asap.r[20]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R21:			sprintf(info->s = cpuintrf_temp_str(), "R21:%08X", asap.r[21]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R22:			sprintf(info->s = cpuintrf_temp_str(), "R22:%08X", asap.r[22]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R23:			sprintf(info->s = cpuintrf_temp_str(), "R23:%08X", asap.r[23]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R24:			sprintf(info->s = cpuintrf_temp_str(), "R24:%08X", asap.r[24]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R25:			sprintf(info->s = cpuintrf_temp_str(), "R25:%08X", asap.r[25]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R26:			sprintf(info->s = cpuintrf_temp_str(), "R26:%08X", asap.r[26]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R27:			sprintf(info->s = cpuintrf_temp_str(), "R27:%08X", asap.r[27]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R28:			sprintf(info->s = cpuintrf_temp_str(), "R28:%08X", asap.r[28]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R29:			sprintf(info->s = cpuintrf_temp_str(), "R29:%08X", asap.r[29]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R30:			sprintf(info->s = cpuintrf_temp_str(), "R30:%08X", asap.r[30]); break;
-		case CPUINFO_STR_REGISTER + ASAP_R31:			sprintf(info->s = cpuintrf_temp_str(), "R31:%08X", asap.r[31]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R0 :                    sprintf(info->s = cpuintrf_temp_str(), "R0: %08X", asap.r[0]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R1 :                    sprintf(info->s = cpuintrf_temp_str(), "R1: %08X", asap.r[1]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R2 :                    sprintf(info->s = cpuintrf_temp_str(), "R2: %08X", asap.r[2]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R3 :                    sprintf(info->s = cpuintrf_temp_str(), "R3: %08X", asap.r[3]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R4 :                    sprintf(info->s = cpuintrf_temp_str(), "R4: %08X", asap.r[4]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R5 :                    sprintf(info->s = cpuintrf_temp_str(), "R5: %08X", asap.r[5]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R6 :                    sprintf(info->s = cpuintrf_temp_str(), "R6: %08X", asap.r[6]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R7 :                    sprintf(info->s = cpuintrf_temp_str(), "R7: %08X", asap.r[7]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R8 :                    sprintf(info->s = cpuintrf_temp_str(), "R8: %08X", asap.r[8]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R9 :                    sprintf(info->s = cpuintrf_temp_str(), "R9: %08X", asap.r[9]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R10 :                   sprintf(info->s = cpuintrf_temp_str(), "R10:%08X", asap.r[10]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R11 :                   sprintf(info->s = cpuintrf_temp_str(), "R11:%08X", asap.r[11]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R12 :                   sprintf(info->s = cpuintrf_temp_str(), "R12:%08X", asap.r[12]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R13 :                   sprintf(info->s = cpuintrf_temp_str(), "R13:%08X", asap.r[13]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R14 :                   sprintf(info->s = cpuintrf_temp_str(), "R14:%08X", asap.r[14]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R15 :                   sprintf(info->s = cpuintrf_temp_str(), "R15:%08X", asap.r[15]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R16 :                   sprintf(info->s = cpuintrf_temp_str(), "R16:%08X", asap.r[16]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R17 :                   sprintf(info->s = cpuintrf_temp_str(), "R17:%08X", asap.r[17]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R18 :                   sprintf(info->s = cpuintrf_temp_str(), "R18:%08X", asap.r[18]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R19 :                   sprintf(info->s = cpuintrf_temp_str(), "R19:%08X", asap.r[19]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R20 :                   sprintf(info->s = cpuintrf_temp_str(), "R20:%08X", asap.r[20]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R21 :                   sprintf(info->s = cpuintrf_temp_str(), "R21:%08X", asap.r[21]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R22 :                   sprintf(info->s = cpuintrf_temp_str(), "R22:%08X", asap.r[22]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R23 :                   sprintf(info->s = cpuintrf_temp_str(), "R23:%08X", asap.r[23]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R24 :                   sprintf(info->s = cpuintrf_temp_str(), "R24:%08X", asap.r[24]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R25 :                   sprintf(info->s = cpuintrf_temp_str(), "R25:%08X", asap.r[25]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R26 :                   sprintf(info->s = cpuintrf_temp_str(), "R26:%08X", asap.r[26]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R27 :                   sprintf(info->s = cpuintrf_temp_str(), "R27:%08X", asap.r[27]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R28 :                   sprintf(info->s = cpuintrf_temp_str(), "R28:%08X", asap.r[28]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R29 :                   sprintf(info->s = cpuintrf_temp_str(), "R29:%08X", asap.r[29]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R30 :                   sprintf(info->s = cpuintrf_temp_str(), "R30:%08X", asap.r[30]); break;
+	case CPUINFO_STR_REGISTER + ASAP_R31 :                   sprintf(info->s = cpuintrf_temp_str(), "R31:%08X", asap.r[31]); break;
 	}
 }
+

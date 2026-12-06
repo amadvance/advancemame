@@ -140,11 +140,11 @@ adv_pixel pixel_make_from_def(unsigned r, unsigned g, unsigned b, adv_color_def 
 	def.ordinal = def_ordinal;
 
 	switch (def.nibble.type) {
-	case adv_color_type_rgb:
+	case adv_color_type_rgb :
 		return rgb_nibble_insert(r, rgb_shift_make_from_def(def.nibble.red_len, def.nibble.red_pos), rgb_mask_make_from_def(def.nibble.red_len, def.nibble.red_pos))
-		       | rgb_nibble_insert(g, rgb_shift_make_from_def(def.nibble.green_len, def.nibble.green_pos), rgb_mask_make_from_def(def.nibble.green_len, def.nibble.green_pos))
-		       | rgb_nibble_insert(b, rgb_shift_make_from_def(def.nibble.blue_len, def.nibble.blue_pos), rgb_mask_make_from_def(def.nibble.blue_len, def.nibble.blue_pos));
-	case adv_color_type_yuy2: {
+			| rgb_nibble_insert(g, rgb_shift_make_from_def(def.nibble.green_len, def.nibble.green_pos), rgb_mask_make_from_def(def.nibble.green_len, def.nibble.green_pos))
+			| rgb_nibble_insert(b, rgb_shift_make_from_def(def.nibble.blue_len, def.nibble.blue_pos), rgb_mask_make_from_def(def.nibble.blue_len, def.nibble.blue_pos));
+	case adv_color_type_yuy2 : {
 /*
       Y =  0.299  R + 0.587  G + 0.114  B
       U = -0.1687 R - 0.3313 G + 0.5    B + 128
@@ -156,7 +156,7 @@ adv_pixel pixel_make_from_def(unsigned r, unsigned g, unsigned b, adv_color_def 
 
 		return cpu_uint32_make_uint8(y, u, y, v);
 	}
-	default:
+	default :
 		/* return always 0 if the pixel is not computable, */
 		/* for example in palettized modes */
 		return 0;
@@ -178,7 +178,7 @@ adv_pixel alpha_make_from_def(unsigned r, unsigned g, unsigned b, unsigned a, ad
 	alpha_shiftmask_get(&alpha_shift, &alpha_mask, def_ordinal);
 
 	return pixel_make_from_def(r, g, b, def_ordinal)
-	       | rgb_nibble_insert(a, alpha_shift, alpha_mask);
+		| rgb_nibble_insert(a, alpha_shift, alpha_mask);
 }
 
 /**
@@ -210,10 +210,10 @@ const char* color_def_name_get(adv_color_def def_ordinal)
 	def.ordinal = def_ordinal;
 
 	switch (def.nibble.type) {
-	case adv_color_type_palette:
+	case adv_color_type_palette :
 		snprintf(color_name_buffer, sizeof(color_name_buffer), "palette %d", color_def_bytes_per_pixel_get(def_ordinal) * 8);
 		return color_name_buffer;
-	case adv_color_type_rgb:
+	case adv_color_type_rgb :
 		snprintf(color_name_buffer, sizeof(color_name_buffer), "rgb %d-%d/%d,%d/%d,%d/%d",
 			color_def_bytes_per_pixel_get(def_ordinal) * 8,
 			def.nibble.red_len, def.nibble.red_pos,
@@ -221,13 +221,13 @@ const char* color_def_name_get(adv_color_def def_ordinal)
 			def.nibble.blue_len, def.nibble.blue_pos
 		);
 		return color_name_buffer;
-	case adv_color_type_yuy2:
+	case adv_color_type_yuy2 :
 		snprintf(color_name_buffer, sizeof(color_name_buffer), "%s", "yuy2");
 		return color_name_buffer;
-	case adv_color_type_text:
+	case adv_color_type_text :
 		snprintf(color_name_buffer, sizeof(color_name_buffer), "text %d", color_def_bytes_per_pixel_get(def_ordinal) * 8);
 		return color_name_buffer;
-	default:
+	default :
 		snprintf(color_name_buffer, sizeof(color_name_buffer), "%s", "unknown");
 		return color_name_buffer;
 	}
@@ -242,15 +242,15 @@ unsigned color_def_bytes_per_pixel_get(adv_color_def def_ordinal)
 	def.ordinal = def_ordinal;
 
 	switch (def.nibble.type) {
-	case adv_color_type_palette:
+	case adv_color_type_palette :
 		return 1 + def.nibble.alpha_size;
-	case adv_color_type_rgb:
+	case adv_color_type_rgb :
 		return (def.nibble.red_len + def.nibble.green_len + def.nibble.blue_len + 7) / 8 + def.nibble.alpha_size;
-	case adv_color_type_yuy2:
+	case adv_color_type_yuy2 :
 		return 4;
-	case adv_color_type_text:
+	case adv_color_type_text :
 		return 2;
-	default:
+	default :
 		return 0;
 	}
 }
@@ -301,21 +301,21 @@ adv_color_def color_def_make(adv_color_type type)
 adv_color_def color_def_make_from_index(unsigned index)
 {
 	switch (index) {
-	case MODE_FLAGS_INDEX_PALETTE8:
+	case MODE_FLAGS_INDEX_PALETTE8 :
 		return color_def_make_palette_from_size(1);
-	case MODE_FLAGS_INDEX_BGR8:
+	case MODE_FLAGS_INDEX_BGR8 :
 		return color_def_make_rgb_from_sizelenpos(1, 3, 5, 3, 2, 2, 0);
-	case MODE_FLAGS_INDEX_BGR15:
+	case MODE_FLAGS_INDEX_BGR15 :
 		return color_def_make_rgb_from_sizelenpos(2, 5, 10, 5, 5, 5, 0);
-	case MODE_FLAGS_INDEX_BGR16:
+	case MODE_FLAGS_INDEX_BGR16 :
 		return color_def_make_rgb_from_sizelenpos(2, 5, 11, 6, 5, 5, 0);
-	case MODE_FLAGS_INDEX_BGR24:
+	case MODE_FLAGS_INDEX_BGR24 :
 		return color_def_make_rgb_from_sizelenpos(3, 8, 16, 8, 8, 8, 0);
-	case MODE_FLAGS_INDEX_BGR32:
+	case MODE_FLAGS_INDEX_BGR32 :
 		return color_def_make_rgb_from_sizelenpos(4, 8, 16, 8, 8, 8, 0);
-	case MODE_FLAGS_INDEX_YUY2:
+	case MODE_FLAGS_INDEX_YUY2 :
 		return color_def_make(adv_color_type_yuy2);
-	default:
+	default :
 		return color_def_make(adv_color_type_unknown);
 	}
 }

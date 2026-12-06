@@ -316,7 +316,6 @@
  * 7807 doesn't have STOP instruction.
  */
 
-
 #include "debugger.h"
 #include "upd7810.h"
 
@@ -330,134 +329,134 @@ static UINT8 upd7810_reg_layout[] = {
 	UPD7810_TMM, UPD7810_CNT0, UPD7810_TM0, UPD7810_CNT1, UPD7810_TM1, -1,
 	UPD7810_ETMM, UPD7810_ECNT, UPD7810_ECPT, UPD7810_ETM0, UPD7810_ETM1, -1,
 	UPD7810_TXB, UPD7810_RXB, UPD7810_CR0, UPD7810_CR1, UPD7810_CR2, UPD7810_CR3, -1,
-    UPD7810_TXD, UPD7810_RXD, UPD7810_SCK, UPD7810_TI, UPD7810_TO, UPD7810_CI, UPD7810_CO0, UPD7810_CO1, 0
+	UPD7810_TXD, UPD7810_RXD, UPD7810_SCK, UPD7810_TI, UPD7810_TO, UPD7810_CI, UPD7810_CO0, UPD7810_CO1, 0
 };
 
 /* Layout of the debugger windows x,y,w,h */
 static UINT8 upd7810_win_layout[] = {
-	 0, 0,80, 6,	/* register window (top rows) */
-	 0, 7,24,15,	/* disassembler window (left colums) */
-	25, 7,55, 7,	/* memory #1 window (right, upper middle) */
-	25,15,55, 7,	/* memory #2 window (right, lower middle) */
-	 0,23,80, 1,	/* command line window (bottom rows) */
+	0, 0, 80, 6,   /* register window (top rows) */
+	0, 7, 24, 15,  /* disassembler window (left colums) */
+	25, 7, 55, 7,  /* memory #1 window (right, upper middle) */
+	25, 15, 55, 7, /* memory #2 window (right, lower middle) */
+	0, 23, 80, 1,  /* command line window (bottom rows) */
 };
 
-#define CY	0x01
-#define F1	0x02
-#define L0	0x04
-#define L1	0x08
-#define HC	0x10
-#define SK	0x20
-#define Z	0x40
-#define F7	0x80
+#define CY 0x01
+#define F1 0x02
+#define L0 0x04
+#define L1 0x08
+#define HC 0x10
+#define SK 0x20
+#define Z  0x40
+#define F7 0x80
 
 /* IRR flags */
-#define INTNMI	0x0001
-#define INTFT0	0x0002
-#define INTFT1	0x0004
-#define INTF1	0x0008
-#define INTF2	0x0010
-#define INTFE0	0x0020
-#define INTFE1	0x0040
+#define INTNMI  0x0001
+#define INTFT0  0x0002
+#define INTFT1  0x0004
+#define INTF1   0x0008
+#define INTF2   0x0010
+#define INTFE0  0x0020
+#define INTFE1  0x0040
 #define INTFEIN 0x0080
-#define INTFAD	0x0100
-#define INTFSR	0x0200
-#define INTFST	0x0400
-#define INTER	0x0800
-#define INTOV	0x1000
+#define INTFAD  0x0100
+#define INTFSR  0x0200
+#define INTFST  0x0400
+#define INTER   0x0800
+#define INTOV   0x1000
 
 /* ITF flags */
-#define INTAN4	0x0001
-#define INTAN5	0x0002
-#define INTAN6	0x0004
-#define INTAN7	0x0008
-#define INTSB	0x0010
+#define INTAN4 0x0001
+#define INTAN5 0x0002
+#define INTAN6 0x0004
+#define INTAN7 0x0008
+#define INTSB  0x0010
 
-#define PPC 	upd7810.ppc.w.l
-#define PC		upd7810.pc.w.l
-#define PCL 	upd7810.pc.b.l
-#define PCH 	upd7810.pc.b.h
-#define PCD 	upd7810.pc.d
-#define SP		upd7810.sp.w.l
-#define SPL 	upd7810.sp.b.l
-#define SPH 	upd7810.sp.b.h
-#define SPD 	upd7810.sp.d
-#define PSW 	upd7810.psw
-#define OP		upd7810.op
-#define OP2 	upd7810.op2
-#define IFF 	upd7810.iff
-#define EA		upd7810.ea.w.l
-#define EAL 	upd7810.ea.b.l
-#define EAH 	upd7810.ea.b.h
-#define VA		upd7810.va.w.l
-#define V		upd7810.va.b.h
-#define A		upd7810.va.b.l
-#define VAD 	upd7810.va.d
-#define BC		upd7810.bc.w.l
-#define B		upd7810.bc.b.h
-#define C		upd7810.bc.b.l
-#define DE		upd7810.de.w.l
-#define D		upd7810.de.b.h
-#define E		upd7810.de.b.l
-#define HL		upd7810.hl.w.l
-#define H		upd7810.hl.b.h
-#define L		upd7810.hl.b.l
-#define EA2 	upd7810.ea2.w.l
-#define VA2 	upd7810.va2.w.l
-#define BC2 	upd7810.bc2.w.l
-#define DE2 	upd7810.de2.w.l
-#define HL2 	upd7810.hl2.w.l
+#define PPC upd7810.ppc.w.l
+#define PC  upd7810.pc.w.l
+#define PCL upd7810.pc.b.l
+#define PCH upd7810.pc.b.h
+#define PCD upd7810.pc.d
+#define SP  upd7810.sp.w.l
+#define SPL upd7810.sp.b.l
+#define SPH upd7810.sp.b.h
+#define SPD upd7810.sp.d
+#define PSW upd7810.psw
+#define OP  upd7810.op
+#define OP2 upd7810.op2
+#define IFF upd7810.iff
+#define EA  upd7810.ea.w.l
+#define EAL upd7810.ea.b.l
+#define EAH upd7810.ea.b.h
+#define VA  upd7810.va.w.l
+#define V   upd7810.va.b.h
+#define A   upd7810.va.b.l
+#define VAD upd7810.va.d
+#define BC  upd7810.bc.w.l
+#define B   upd7810.bc.b.h
+#define C   upd7810.bc.b.l
+#define DE  upd7810.de.w.l
+#define D   upd7810.de.b.h
+#define E   upd7810.de.b.l
+#define HL  upd7810.hl.w.l
+#define H   upd7810.hl.b.h
+#define L   upd7810.hl.b.l
+#define EA2 upd7810.ea2.w.l
+#define VA2 upd7810.va2.w.l
+#define BC2 upd7810.bc2.w.l
+#define DE2 upd7810.de2.w.l
+#define HL2 upd7810.hl2.w.l
 
-#define OVC0	upd7810.ovc0
-#define OVC1	upd7810.ovc1
-#define OVCE	upd7810.ovce
-#define OVCF	upd7810.ovcf
-#define OVCS	upd7810.ovcs
-#define EDGES	upd7810.edges
+#define OVC0  upd7810.ovc0
+#define OVC1  upd7810.ovc1
+#define OVCE  upd7810.ovce
+#define OVCF  upd7810.ovcf
+#define OVCS  upd7810.ovcs
+#define EDGES upd7810.edges
 
-#define CNT0	upd7810.cnt.b.l
-#define CNT1	upd7810.cnt.b.h
-#define TM0 	upd7810.tm.b.l
-#define TM1 	upd7810.tm.b.h
-#define ECNT	upd7810.ecnt.w.l
-#define ECPT	upd7810.ecnt.w.h
-#define ETM0	upd7810.etm.w.l
-#define ETM1	upd7810.etm.w.h
+#define CNT0 upd7810.cnt.b.l
+#define CNT1 upd7810.cnt.b.h
+#define TM0  upd7810.tm.b.l
+#define TM1  upd7810.tm.b.h
+#define ECNT upd7810.ecnt.w.l
+#define ECPT upd7810.ecnt.w.h
+#define ETM0 upd7810.etm.w.l
+#define ETM1 upd7810.etm.w.h
 
-#define MA		upd7810.ma
-#define MB		upd7810.mb
-#define MCC 	upd7810.mcc
-#define MC		upd7810.mc
-#define MM		upd7810.mm
-#define MF		upd7810.mf
-#define TMM 	upd7810.tmm
-#define ETMM	upd7810.etmm
-#define EOM 	upd7810.eom
-#define SML 	upd7810.sml
-#define SMH 	upd7810.smh
-#define ANM 	upd7810.anm
-#define MKL 	upd7810.mkl
-#define MKH 	upd7810.mkh
-#define ZCM 	upd7810.zcm
+#define MA   upd7810.ma
+#define MB   upd7810.mb
+#define MCC  upd7810.mcc
+#define MC   upd7810.mc
+#define MM   upd7810.mm
+#define MF   upd7810.mf
+#define TMM  upd7810.tmm
+#define ETMM upd7810.etmm
+#define EOM  upd7810.eom
+#define SML  upd7810.sml
+#define SMH  upd7810.smh
+#define ANM  upd7810.anm
+#define MKL  upd7810.mkl
+#define MKH  upd7810.mkh
+#define ZCM  upd7810.zcm
 
-#define CR0 	upd7810.cr0
-#define CR1 	upd7810.cr1
-#define CR2 	upd7810.cr2
-#define CR3 	upd7810.cr3
-#define RXB 	upd7810.rxb
-#define TXB 	upd7810.txb
+#define CR0 upd7810.cr0
+#define CR1 upd7810.cr1
+#define CR2 upd7810.cr2
+#define CR3 upd7810.cr3
+#define RXB upd7810.rxb
+#define TXB upd7810.txb
 
-#define RXD 	upd7810.rxd
-#define TXD 	upd7810.txd
-#define SCK 	upd7810.sck
-#define TI		upd7810.ti
-#define TO		upd7810.to
-#define CI		upd7810.ci
-#define CO0 	upd7810.co0
-#define CO1 	upd7810.co1
+#define RXD upd7810.rxd
+#define TXD upd7810.txd
+#define SCK upd7810.sck
+#define TI  upd7810.ti
+#define TO  upd7810.to
+#define CI  upd7810.ci
+#define CO0 upd7810.co0
+#define CO1 upd7810.co1
 
-#define IRR 	upd7810.irr
-#define ITF 	upd7810.itf
+#define IRR upd7810.irr
+#define ITF upd7810.itf
 
 struct opcode_s {
 	void (*opfunc)(void);
@@ -467,118 +466,115 @@ struct opcode_s {
 	UINT8 mask_l0_l1;
 };
 
-#define RDOP(O) 	O = cpu_readop(PCD); PC++
-#define RDOPARG(A)	A = cpu_readop_arg(PCD); PC++
-#define RM(A)		program_read_byte_8(A)
-#define WM(A,V) 	program_write_byte_8(A,V)
+#define RDOP(O)    O = cpu_readop(PCD); PC++
+#define RDOPARG(A) A = cpu_readop_arg(PCD); PC++
+#define RM(A)      program_read_byte_8(A)
+#define WM(A, V)   program_write_byte_8(A, V)
 
-#define ZHC_ADD(after,before,carry) 	\
+#define ZHC_ADD(after, before, carry)     \
 	if (after == 0) PSW |= Z; else PSW &= ~Z; \
 	if (after == before) \
-		PSW = (PSW&~CY) | (carry); \
-	else if (after < before)			\
-		PSW |= CY;			\
-	else								\
-		PSW &= ~CY;				\
-	if ((after & 15) < (before & 15))	\
-		PSW |= HC;						\
-	else								\
-		PSW &= ~HC; 					\
+	PSW = (PSW & ~CY) | (carry); \
+	else if (after < before)                        \
+	PSW |= CY;                      \
+	else                                                            \
+	PSW &= ~CY;                             \
+	if ((after & 15) < (before & 15))       \
+	PSW |= HC;                                              \
+	else                                                            \
+	PSW &= ~HC;                                     \
 
-#define ZHC_SUB(after,before,carry) 	\
+#define ZHC_SUB(after, before, carry)     \
 	if (after == 0) PSW |= Z; else PSW &= ~Z; \
-	if (before == after) 					\
-		PSW = (PSW & ~CY) | (carry);	\
-	else if (after > before)			\
-		PSW |= CY;			\
-	else								\
-		PSW &= ~CY;				\
-	if ((after & 15) > (before & 15))	\
-		PSW |= HC;						\
-	else								\
-		PSW &= ~HC; 					\
+	if (before == after)                                    \
+	PSW = (PSW & ~CY) | (carry);    \
+	else if (after > before)                        \
+	PSW |= CY;                      \
+	else                                                            \
+	PSW &= ~CY;                             \
+	if ((after & 15) > (before & 15))       \
+	PSW |= HC;                                              \
+	else                                                            \
+	PSW &= ~HC;                                     \
 
-#define SKIP_CY 	if (CY == (PSW & CY)) PSW |= SK
-#define SKIP_NC 	if (0 == (PSW & CY)) PSW |= SK
-#define SKIP_Z		if (Z == (PSW & Z)) PSW |= SK
-#define SKIP_NZ 	if (0 == (PSW & Z)) PSW |= SK
-#define SET_Z(n)	if (n) PSW &= ~Z; else PSW |= Z
+#define SKIP_CY if (CY == (PSW & CY)) PSW |= SK
+#define SKIP_NC if (0 == (PSW & CY)) PSW |= SK
+#define SKIP_Z  if (Z == (PSW & Z)) PSW |= SK
+#define SKIP_NZ if (0 == (PSW & Z)) PSW |= SK
+#define SET_Z(n) if (n) PSW &= ~Z; else PSW |= Z
 
 static UINT8 RP(offs_t port)
 {
 	UINT8 data = 0xff;
-	switch (port)
-	{
-	case UPD7810_PORTA:
-		if (upd7810.ma)	/* NS20031301 no need to read if the port is set as output */
+	switch (port) {
+	case UPD7810_PORTA :
+		if (upd7810.ma) /* NS20031301 no need to read if the port is set as output */
 			upd7810.pa_in = io_read_byte_8(port);
 		data = (upd7810.pa_in & upd7810.ma) | (upd7810.pa_out & ~upd7810.ma);
 		break;
-	case UPD7810_PORTB:
-		if (upd7810.mb)	/* NS20031301 no need to read if the port is set as output */
+	case UPD7810_PORTB :
+		if (upd7810.mb) /* NS20031301 no need to read if the port is set as output */
 			upd7810.pb_in = io_read_byte_8(port);
 		data = (upd7810.pb_in & upd7810.mb) | (upd7810.pb_out & ~upd7810.mb);
 		break;
-	case UPD7810_PORTC:
-		if (upd7810.mc)	/* NS20031301 no need to read if the port is set as output */
+	case UPD7810_PORTC :
+		if (upd7810.mc) /* NS20031301 no need to read if the port is set as output */
 			upd7810.pc_in = io_read_byte_8(port);
 		data = (upd7810.pc_in & upd7810.mc) | (upd7810.pc_out & ~upd7810.mc);
-		if (upd7810.mcc & 0x01) 	/* PC0 = TxD output */
+		if (upd7810.mcc & 0x01) /* PC0 = TxD output */
 			data = (data & ~0x01) | (upd7810.txd & 1 ? 0x01 : 0x00);
-		if (upd7810.mcc & 0x02) 	/* PC1 = RxD input */
+		if (upd7810.mcc & 0x02) /* PC1 = RxD input */
 			data = (data & ~0x02) | (upd7810.rxd & 1 ? 0x02 : 0x00);
-		if (upd7810.mcc & 0x04) 	/* PC2 = SCK input/output */
+		if (upd7810.mcc & 0x04) /* PC2 = SCK input/output */
 			data = (data & ~0x04) | (upd7810.sck & 1 ? 0x04 : 0x00);
-		if (upd7810.mcc & 0x08) 	/* PC3 = TI input */
+		if (upd7810.mcc & 0x08) /* PC3 = TI input */
 			data = (data & ~0x08) | (upd7810.ti & 1 ? 0x08 : 0x00);
-		if (upd7810.mcc & 0x10) 	/* PC4 = TO output */
+		if (upd7810.mcc & 0x10) /* PC4 = TO output */
 			data = (data & ~0x10) | (upd7810.to & 1 ? 0x10 : 0x00);
-		if (upd7810.mcc & 0x20) 	/* PC5 = CI input */
+		if (upd7810.mcc & 0x20) /* PC5 = CI input */
 			data = (data & ~0x20) | (upd7810.ci & 1 ? 0x20 : 0x00);
-		if (upd7810.mcc & 0x40) 	/* PC6 = CO0 output */
+		if (upd7810.mcc & 0x40) /* PC6 = CO0 output */
 			data = (data & ~0x40) | (upd7810.co0 & 1 ? 0x40 : 0x00);
-		if (upd7810.mcc & 0x80) 	/* PC7 = CO1 output */
+		if (upd7810.mcc & 0x80) /* PC7 = CO1 output */
 			data = (data & ~0x80) | (upd7810.co1 & 1 ? 0x80 : 0x00);
 		break;
-	case UPD7810_PORTD:
+	case UPD7810_PORTD :
 		upd7810.pd_in = io_read_byte_8(port);
-		switch (upd7810.mm & 0x07)
-		{
-		case 0x00:			/* PD input mode, PF port mode */
+		switch (upd7810.mm & 0x07) {
+		case 0x00 : /* PD input mode, PF port mode */
 			data = upd7810.pd_in;
 			break;
-		case 0x01:			/* PD output mode, PF port mode */
+		case 0x01 : /* PD output mode, PF port mode */
 			data = upd7810.pd_out;
 			break;
-		default:			/* PD extension mode, PF port/extension mode */
-			data = 0xff;	/* what do we see on the port here? */
+		default :            /* PD extension mode, PF port/extension mode */
+			data = 0xff; /* what do we see on the port here? */
 			break;
 		}
 		break;
-	case UPD7810_PORTF:
+	case UPD7810_PORTF :
 		upd7810.pf_in = io_read_byte_8(port);
-		switch (upd7810.mm & 0x06)
-		{
-		case 0x00:			/* PD input/output mode, PF port mode */
+		switch (upd7810.mm & 0x06) {
+		case 0x00 : /* PD input/output mode, PF port mode */
 			data = (upd7810.pf_in & upd7810.mf) | (upd7810.pf_out & ~upd7810.mf);
 			break;
-		case 0x02:			/* PD extension mode, PF0-3 extension mode, PF4-7 port mode */
+		case 0x02 : /* PD extension mode, PF0-3 extension mode, PF4-7 port mode */
 			data = (upd7810.pf_in & upd7810.mf) | (upd7810.pf_out & ~upd7810.mf);
-			data |= 0x0f;	/* what would we see on the lower bits here? */
+			data |= 0x0f; /* what would we see on the lower bits here? */
 			break;
-		case 0x04:			/* PD extension mode, PF0-5 extension mode, PF6-7 port mode */
+		case 0x04 : /* PD extension mode, PF0-5 extension mode, PF6-7 port mode */
 			data = (upd7810.pf_in & upd7810.mf) | (upd7810.pf_out & ~upd7810.mf);
-			data |= 0x3f;	/* what would we see on the lower bits here? */
+			data |= 0x3f; /* what would we see on the lower bits here? */
 			break;
-		case 0x06:
-			data = 0xff;	/* what would we see on the lower bits here? */
+		case 0x06 :
+			data = 0xff; /* what would we see on the lower bits here? */
 			break;
 		}
 		break;
-	case UPD7807_PORTT:	/* NS20031301 partial implementation */
+	case UPD7807_PORTT : /* NS20031301 partial implementation */
 		data = io_read_byte_8(port);
 		break;
-	default:
+	default :
 		logerror("uPD7810 internal error: RP() called with invalid port number\n");
 	}
 	return data;
@@ -586,74 +582,71 @@ static UINT8 RP(offs_t port)
 
 static void WP(offs_t port, UINT8 data)
 {
-	switch (port)
-	{
-	case UPD7810_PORTA:
+	switch (port) {
+	case UPD7810_PORTA :
 		upd7810.pa_out = data;
-		data = (data & ~upd7810.ma) | (upd7810.ma);	/* NS20031401 */
+		data = (data & ~upd7810.ma) | (upd7810.ma); /* NS20031401 */
 		io_write_byte_8(port, data);
 		break;
-	case UPD7810_PORTB:
+	case UPD7810_PORTB :
 		upd7810.pb_out = data;
-		data = (data & ~upd7810.mb) | (upd7810.mb);	/* NS20031401 */
+		data = (data & ~upd7810.mb) | (upd7810.mb); /* NS20031401 */
 		io_write_byte_8(port, data);
 		break;
-	case UPD7810_PORTC:
+	case UPD7810_PORTC :
 		upd7810.pc_out = data;
-		data = (data & ~upd7810.mc) | (upd7810.mc);	/* NS20031401 */
-		if (upd7810.mcc & 0x01) 	/* PC0 = TxD output */
+		data = (data & ~upd7810.mc) | (upd7810.mc); /* NS20031401 */
+		if (upd7810.mcc & 0x01) /* PC0 = TxD output */
 			data = (data & ~0x01) | (upd7810.txd & 1 ? 0x01 : 0x00);
-		if (upd7810.mcc & 0x02) 	/* PC1 = RxD input */
+		if (upd7810.mcc & 0x02) /* PC1 = RxD input */
 			data = (data & ~0x02) | (upd7810.rxd & 1 ? 0x02 : 0x00);
-		if (upd7810.mcc & 0x04) 	/* PC2 = SCK input/output */
+		if (upd7810.mcc & 0x04) /* PC2 = SCK input/output */
 			data = (data & ~0x04) | (upd7810.sck & 1 ? 0x04 : 0x00);
-		if (upd7810.mcc & 0x08) 	/* PC3 = TI input */
+		if (upd7810.mcc & 0x08) /* PC3 = TI input */
 			data = (data & ~0x08) | (upd7810.ti & 1 ? 0x08 : 0x00);
-		if (upd7810.mcc & 0x10) 	/* PC4 = TO output */
+		if (upd7810.mcc & 0x10) /* PC4 = TO output */
 			data = (data & ~0x10) | (upd7810.to & 1 ? 0x10 : 0x00);
-		if (upd7810.mcc & 0x20) 	/* PC5 = CI input */
+		if (upd7810.mcc & 0x20) /* PC5 = CI input */
 			data = (data & ~0x20) | (upd7810.ci & 1 ? 0x20 : 0x00);
-		if (upd7810.mcc & 0x40) 	/* PC6 = CO0 output */
+		if (upd7810.mcc & 0x40) /* PC6 = CO0 output */
 			data = (data & ~0x40) | (upd7810.co0 & 1 ? 0x40 : 0x00);
-		if (upd7810.mcc & 0x80) 	/* PC7 = CO1 output */
+		if (upd7810.mcc & 0x80) /* PC7 = CO1 output */
 			data = (data & ~0x80) | (upd7810.co1 & 1 ? 0x80 : 0x00);
 		io_write_byte_8(port, data);
 		break;
-	case UPD7810_PORTD:
+	case UPD7810_PORTD :
 		upd7810.pd_out = data;
-		switch (upd7810.mm & 0x07)
-		{
-		case 0x00:			/* PD input mode, PF port mode */
+		switch (upd7810.mm & 0x07) {
+		case 0x00 : /* PD input mode, PF port mode */
 			data = upd7810.pd_in;
 			break;
-		case 0x01:			/* PD output mode, PF port mode */
+		case 0x01 : /* PD output mode, PF port mode */
 			data = upd7810.pd_out;
 			break;
-		default:			/* PD extension mode, PF port/extension mode */
+		default : /* PD extension mode, PF port/extension mode */
 			return;
 		}
 		io_write_byte_8(port, data);
 		break;
-	case UPD7810_PORTF:
+	case UPD7810_PORTF :
 		upd7810.pf_out = data;
 		data = (data & ~upd7810.mf) | (upd7810.pf_in & upd7810.mf);
-		switch (upd7810.mm & 0x06)
-		{
-		case 0x00:			/* PD input/output mode, PF port mode */
+		switch (upd7810.mm & 0x06) {
+		case 0x00 : /* PD input/output mode, PF port mode */
 			break;
-		case 0x02:			/* PD extension mode, PF0-3 extension mode, PF4-7 port mode */
-			data |= 0x0f;	/* what would come out for the lower bits here? */
+		case 0x02 :           /* PD extension mode, PF0-3 extension mode, PF4-7 port mode */
+			data |= 0x0f; /* what would come out for the lower bits here? */
 			break;
-		case 0x04:			/* PD extension mode, PF0-5 extension mode, PF6-7 port mode */
-			data |= 0x3f;	/* what would come out for the lower bits here? */
+		case 0x04 :           /* PD extension mode, PF0-5 extension mode, PF6-7 port mode */
+			data |= 0x3f; /* what would come out for the lower bits here? */
 			break;
-		case 0x06:
-			data |= 0xff;	/* what would come out for the lower bits here? */
+		case 0x06 :
+			data |= 0xff; /* what would come out for the lower bits here? */
 			break;
 		}
 		io_write_byte_8(port, data);
 		break;
-	default:
+	default :
 		logerror("uPD7810 internal error: RP() called with invalid port number\n");
 	}
 }
@@ -668,142 +661,105 @@ static void upd7810_take_irq(void)
 		return;
 
 	/* check the interrupts in priority sequence */
-	if ((IRR & INTFT0)	&& 0 == (MKL & 0x02))
-	{
-	    switch (upd7810.config.type)
-		{
-			case TYPE_7810_GAMEMASTER:
-				vector = 0xff2a;
-				break;
-			default:
-				vector = 0x0008;
+	if ((IRR & INTFT0) && 0 == (MKL & 0x02)) {
+		switch (upd7810.config.type) {
+		case TYPE_7810_GAMEMASTER :
+			vector = 0xff2a;
+			break;
+		default :
+			vector = 0x0008;
 		}
-	    if (!((IRR & INTFT1)	&& 0 == (MKL & 0x04)))
-		IRR&=~INTFT0;
-	}
-	else
-	if ((IRR & INTFT1)	&& 0 == (MKL & 0x04))
-	{
-	    switch (upd7810.config.type)
-		{
-			case TYPE_7810_GAMEMASTER:
-				vector = 0xff2a;
-				break;
-			default:
-				vector = 0x0008;
+		if (!((IRR & INTFT1) && 0 == (MKL & 0x04)))
+			IRR &= ~INTFT0;
+	} else if ((IRR & INTFT1) && 0 == (MKL & 0x04)) {
+		switch (upd7810.config.type) {
+		case TYPE_7810_GAMEMASTER :
+			vector = 0xff2a;
+			break;
+		default :
+			vector = 0x0008;
 		}
-	    IRR&=~INTFT1;
-	}
-	else
-	if ((IRR & INTF1)	&& 0 == (MKL & 0x08))
-	{
+		IRR &= ~INTFT1;
+	} else if ((IRR & INTF1) && 0 == (MKL & 0x08)) {
 		irqline = UPD7810_INTF1;
 		vector = 0x0010;
-		if (!((IRR & INTF2)	&& 0 == (MKL & 0x10)))
-		    IRR&=~INTF1;
-	}
-	else
-	if ((IRR & INTF2)	&& 0 == (MKL & 0x10))
-	{
+		if (!((IRR & INTF2) && 0 == (MKL & 0x10)))
+			IRR &= ~INTF1;
+	} else if ((IRR & INTF2) && 0 == (MKL & 0x10)) {
 		irqline = UPD7810_INTF2;
 		vector = 0x0010;
-		IRR&=~INTF2;
-	}
-	else
-	if ((IRR & INTFE0)	&& 0 == (MKL & 0x20))
-	{
-	    switch (upd7810.config.type)
-		{
-			case TYPE_7810_GAMEMASTER:
-				vector = 0xff2d;
-				break;
-			default:
-				vector = 0x0018;
+		IRR &= ~INTF2;
+	} else if ((IRR & INTFE0) && 0 == (MKL & 0x20)) {
+		switch (upd7810.config.type) {
+		case TYPE_7810_GAMEMASTER :
+			vector = 0xff2d;
+			break;
+		default :
+			vector = 0x0018;
 		}
-	    if (!((IRR & INTFE1)	&& 0 == (MKL & 0x40)))
-		IRR&=~INTFE0;
-	}
-	else
-	if ((IRR & INTFE1)	&& 0 == (MKL & 0x40))
-	{
-	    switch (upd7810.config.type)
-		{
-		    case TYPE_7810_GAMEMASTER:
-				vector = 0xff2d;
-				break;
-		    default:
-				vector = 0x0018;
+		if (!((IRR & INTFE1) && 0 == (MKL & 0x40)))
+			IRR &= ~INTFE0;
+	} else if ((IRR & INTFE1) && 0 == (MKL & 0x40)) {
+		switch (upd7810.config.type) {
+		case TYPE_7810_GAMEMASTER :
+			vector = 0xff2d;
+			break;
+		default :
+			vector = 0x0018;
 		}
-	    IRR&=~INTFE1;
-	}
-	else
-	if ((IRR & INTFEIN) && 0 == (MKL & 0x80))
-	{
+		IRR &= ~INTFE1;
+	} else if ((IRR & INTFEIN) && 0 == (MKL & 0x80)) {
 		vector = 0x0020;
-	}
-	else
-	if ((IRR & INTFAD)	&& 0 == (MKH & 0x01))
-	{
+	} else if ((IRR & INTFAD) && 0 == (MKH & 0x01)) {
 		vector = 0x0020;
-	}
-	else
-	if ((IRR & INTFSR)	&& 0 == (MKH & 0x02))
-	{
+	} else if ((IRR & INTFSR) && 0 == (MKH & 0x02)) {
 		vector = 0x0028;
-	    IRR&=~INTFSR;
-	}
-	else
-	if ((IRR & INTFST)	&& 0 == (MKH & 0x04))
-	{
+		IRR &= ~INTFSR;
+	} else if ((IRR & INTFST) && 0 == (MKH & 0x04)) {
 		vector = 0x0028;
-	    IRR&=~INTFST;
+		IRR &= ~INTFST;
 	}
-	if (vector)
-	{
+	if (vector) {
 		/* acknowledge external IRQ */
 		if (irqline)
 			(*upd7810.irq_callback)(irqline);
 		SP--;
-		WM( SP, PSW );
+		WM(SP, PSW);
 		SP--;
-		WM( SP, PCH );
+		WM(SP, PCH);
 		SP--;
-		WM( SP, PCL );
+		WM(SP, PCL);
 		IFF = 0;
-		PSW &= ~(SK|L0|L1);
+		PSW &= ~(SK | L0 | L1);
 		PC = vector;
-		change_pc( PCD );
+		change_pc(PCD);
 	}
 }
 
 static void upd7810_write_EOM(void)
 {
-	if (EOM & 0x01) /* output LV0 content ? */
-	{
-		switch (EOM & 0x0e)
-		{
-		case 0x02:	/* toggle CO0 */
+	if (EOM & 0x01) { /* output LV0 content ? */
+		switch (EOM & 0x0e) {
+		case 0x02 : /* toggle CO0 */
 			CO0 = (CO0 >> 1) | ((CO0 ^ 2) & 2);
 			break;
-		case 0x04:	/* reset CO0 */
+		case 0x04 : /* reset CO0 */
 			CO0 = 0;
 			break;
-		case 0x08:	/* set CO0 */
+		case 0x08 : /* set CO0 */
 			CO0 = 1;
 			break;
 		}
 	}
-	if (EOM & 0x10) /* output LV0 content ? */
-	{
-		switch (EOM & 0xe0)
-		{
-		case 0x20:	/* toggle CO1 */
+	if (EOM & 0x10) { /* output LV0 content ? */
+		switch (EOM & 0xe0) {
+		case 0x20 : /* toggle CO1 */
 			CO1 = (CO1 >> 1) | ((CO1 ^ 2) & 2);
 			break;
-		case 0x40:	/* reset CO1 */
+		case 0x40 : /* reset CO1 */
 			CO1 = 0;
 			break;
-		case 0x80:	/* set CO1 */
+		case 0x80 : /* set CO1 */
 			CO1 = 1;
 			break;
 		}
@@ -815,102 +771,94 @@ static void upd7810_write_TXB(void)
 	upd7810.txbuf = 1;
 }
 
-#define PAR7(n) ((((n)>>6)^((n)>>5)^((n)>>4)^((n)>>3)^((n)>>2)^((n)>>1)^((n)))&1)
-#define PAR8(n) ((((n)>>7)^((n)>>6)^((n)>>5)^((n)>>4)^((n)>>3)^((n)>>2)^((n)>>1)^((n)))&1)
+#define PAR7(n) ((((n) >> 6) ^ ((n) >> 5) ^ ((n) >> 4) ^ ((n) >> 3) ^ ((n) >> 2) ^ ((n) >> 1) ^ ((n))) & 1)
+#define PAR8(n) ((((n) >> 7) ^ ((n) >> 6) ^ ((n) >> 5) ^ ((n) >> 4) ^ ((n) >> 3) ^ ((n) >> 2) ^ ((n) >> 1) ^ ((n))) & 1)
 
 static void upd7810_sio_output(void)
 {
 	/* shift out more bits? */
-	if (upd7810.txcnt > 0)
-	{
+	if (upd7810.txcnt > 0) {
 		TXD = upd7810.txs & 1;
 		if (upd7810.config.io_callback)
-			(*upd7810.config.io_callback)(UPD7810_TXD,TXD);
+			(*upd7810.config.io_callback)(UPD7810_TXD, TXD);
 		upd7810.txs >>= 1;
 		upd7810.txcnt--;
 		if (0 == upd7810.txcnt)
-			IRR |= INTFST;		/* serial transfer completed */
-	}
-	else
-	if (SMH & 0x04) /* send enable ? */
-	{
+			IRR |= INTFST;  /* serial transfer completed */
+	} else if (SMH & 0x04) {        /* send enable ? */
 		/* nothing written into the transmitter buffer ? */
-        if (0 == upd7810.txbuf)
+		if (0 == upd7810.txbuf)
 			return;
-        upd7810.txbuf = 0;
+		upd7810.txbuf = 0;
 
-        if (SML & 0x03)         /* asynchronous mode ? */
-		{
-			switch (SML & 0xfc)
-			{
-			case 0x48:	/* 7bits, no parity, 1 stop bit */
-			case 0x68:	/* 7bits, no parity, 1 stop bit (parity select = 1 but parity is off) */
+		if (SML & 0x03) { /* asynchronous mode ? */
+			switch (SML & 0xfc) {
+			case 0x48 : /* 7bits, no parity, 1 stop bit */
+			case 0x68 : /* 7bits, no parity, 1 stop bit (parity select = 1 but parity is off) */
 				/* insert start bit in bit0, stop bit int bit8 */
 				upd7810.txs = (TXB << 1) | (1 << 8);
 				upd7810.txcnt = 9;
 				break;
-			case 0x4c:	/* 8bits, no parity, 1 stop bit */
-			case 0x6c:	/* 8bits, no parity, 1 stop bit (parity select = 1 but parity is off) */
+			case 0x4c : /* 8bits, no parity, 1 stop bit */
+			case 0x6c : /* 8bits, no parity, 1 stop bit (parity select = 1 but parity is off) */
 				/* insert start bit in bit0, stop bit int bit9 */
 				upd7810.txs = (TXB << 1) | (1 << 9);
 				upd7810.txcnt = 10;
 				break;
-			case 0x58:	/* 7bits, odd parity, 1 stop bit */
+			case 0x58 : /* 7bits, odd parity, 1 stop bit */
 				/* insert start bit in bit0, parity in bit 8, stop bit in bit9 */
 				upd7810.txs = (TXB << 1) | (PAR7(TXB) << 8) | (1 << 9);
 				upd7810.txcnt = 10;
 				break;
-			case 0x5c:	/* 8bits, odd parity, 1 stop bit */
+			case 0x5c : /* 8bits, odd parity, 1 stop bit */
 				/* insert start bit in bit0, parity in bit 9, stop bit int bit10 */
 				upd7810.txs = (TXB << 1) | (PAR8(TXB) << 9) | (1 << 10);
 				upd7810.txcnt = 11;
 				break;
-			case 0x78:	/* 7bits, even parity, 1 stop bit */
+			case 0x78 : /* 7bits, even parity, 1 stop bit */
 				/* insert start bit in bit0, parity in bit 8, stop bit in bit9 */
 				upd7810.txs = (TXB << 1) | ((PAR7(TXB) ^ 1) << 8) | (1 << 9);
 				upd7810.txcnt = 10;
 				break;
-			case 0x7c:	/* 8bits, even parity, 1 stop bit */
+			case 0x7c : /* 8bits, even parity, 1 stop bit */
 				/* insert start bit in bit0, parity in bit 9, stop bit int bit10 */
 				upd7810.txs = (TXB << 1) | ((PAR8(TXB) ^ 1) << 9) | (1 << 10);
 				upd7810.txcnt = 11;
 				break;
-			case 0xc8:	/* 7bits, no parity, 2 stop bits */
-			case 0xe8:	/* 7bits, no parity, 2 stop bits (parity select = 1 but parity is off) */
+			case 0xc8 : /* 7bits, no parity, 2 stop bits */
+			case 0xe8 : /* 7bits, no parity, 2 stop bits (parity select = 1 but parity is off) */
 				/* insert start bit in bit0, stop bits int bit8+9 */
 				upd7810.txs = (TXB << 1) | (3 << 8);
 				upd7810.txcnt = 10;
 				break;
-			case 0xcc:	/* 8bits, no parity, 2 stop bits */
-			case 0xec:	/* 8bits, no parity, 2 stop bits (parity select = 1 but parity is off) */
+			case 0xcc : /* 8bits, no parity, 2 stop bits */
+			case 0xec : /* 8bits, no parity, 2 stop bits (parity select = 1 but parity is off) */
 				/* insert start bit in bit0, stop bits in bits9+10 */
 				upd7810.txs = (TXB << 1) | (3 << 9);
 				upd7810.txcnt = 11;
 				break;
-			case 0xd8:	/* 7bits, odd parity, 2 stop bits */
+			case 0xd8 : /* 7bits, odd parity, 2 stop bits */
 				/* insert start bit in bit0, parity in bit 8, stop bits in bits9+10 */
 				upd7810.txs = (TXB << 1) | (PAR7(TXB) << 8) | (3 << 9);
 				upd7810.txcnt = 11;
 				break;
-			case 0xdc:	/* 8bits, odd parity, 2 stop bits */
+			case 0xdc : /* 8bits, odd parity, 2 stop bits */
 				/* insert start bit in bit0, parity in bit 9, stop bits int bit10+11 */
 				upd7810.txs = (TXB << 1) | (PAR8(TXB) << 9) | (3 << 10);
 				upd7810.txcnt = 12;
 				break;
-			case 0xf8:	/* 7bits, even parity, 2 stop bits */
+			case 0xf8 : /* 7bits, even parity, 2 stop bits */
 				/* insert start bit in bit0, parity in bit 8, stop bits in bit9+10 */
 				upd7810.txs = (TXB << 1) | ((PAR7(TXB) ^ 1) << 8) | (3 << 9);
 				upd7810.txcnt = 11;
 				break;
-			case 0xfc:	/* 8bits, even parity, 2 stop bits */
+			case 0xfc : /* 8bits, even parity, 2 stop bits */
 				/* insert start bit in bit0, parity in bit 9, stop bits int bits10+10 */
 				upd7810.txs = (TXB << 1) | ((PAR8(TXB) ^ 1) << 9) | (1 << 10);
 				upd7810.txcnt = 12;
 				break;
 			}
-		}
-		else
-		{
+		} else {
 			/* synchronous mode */
 			upd7810.txs = TXB;
 			upd7810.txcnt = 8;
@@ -921,181 +869,168 @@ static void upd7810_sio_output(void)
 static void upd7810_sio_input(void)
 {
 	/* sample next bit? */
-	if (upd7810.rxcnt > 0)
-	{
+	if (upd7810.rxcnt > 0) {
 		if (upd7810.config.io_callback)
-			RXD = (*upd7810.config.io_callback)(UPD7810_RXD,RXD);
+			RXD = (*upd7810.config.io_callback)(UPD7810_RXD, RXD);
 		upd7810.rxs = (upd7810.rxs >> 1) | ((UINT16)RXD << 15);
 		upd7810.rxcnt--;
-		if (0 == upd7810.rxcnt)
-		{
+		if (0 == upd7810.rxcnt) {
 			/* reset the TSK bit */
 			SMH &= ~0x40;
 			/* serial receive completed interrupt */
 			IRR |= INTFSR;
 			/* now extract the data from the shift register */
-			if (SML & 0x03) 	/* asynchronous mode ? */
-			{
-				switch (SML & 0xfc)
-				{
-				case 0x48:	/* 7bits, no parity, 1 stop bit */
-				case 0x68:	/* 7bits, no parity, 1 stop bit (parity select = 1 but parity is off) */
+			if (SML & 0x03) { /* asynchronous mode ? */
+				switch (SML & 0xfc) {
+				case 0x48 : /* 7bits, no parity, 1 stop bit */
+				case 0x68 : /* 7bits, no parity, 1 stop bit (parity select = 1 but parity is off) */
 					upd7810.rxs >>= 16 - 9;
 					RXB = (upd7810.rxs >> 1) & 0x7f;
 					if ((1 << 8) != (upd7810.rxs & (1 | (1 << 8))))
-						IRR |= INTER;	/* framing error */
+						IRR |= INTER; /* framing error */
 					break;
-				case 0x4c:	/* 8bits, no parity, 1 stop bit */
-				case 0x6c:	/* 8bits, no parity, 1 stop bit (parity select = 1 but parity is off) */
+				case 0x4c : /* 8bits, no parity, 1 stop bit */
+				case 0x6c : /* 8bits, no parity, 1 stop bit (parity select = 1 but parity is off) */
 					upd7810.rxs >>= 16 - 10;
 					RXB = (upd7810.rxs >> 1) & 0xff;
 					if ((1 << 9) != (upd7810.rxs & (1 | (1 << 9))))
-						IRR |= INTER;	/* framing error */
+						IRR |= INTER; /* framing error */
 					break;
-				case 0x58:	/* 7bits, odd parity, 1 stop bit */
-					upd7810.rxs >>= 16 - 10;
-					RXB = (upd7810.rxs >> 1) & 0x7f;
-					if ((1 << 9) != (upd7810.rxs & (1 | (1 << 9))))
-						IRR |= INTER;	/* framing error */
-					if (PAR7(RXB) != ((upd7810.rxs >> 8) & 1))
-						IRR |= INTER;	/* parity error */
-					break;
-				case 0x5c:	/* 8bits, odd parity, 1 stop bit */
-					upd7810.rxs >>= 16 - 11;
-					RXB = (upd7810.rxs >> 1) & 0xff;
-					if ((1 << 10) != (upd7810.rxs & (1 | (1 << 10))))
-						IRR |= INTER;	/* framing error */
-					if (PAR8(RXB) != ((upd7810.rxs >> 9) & 1))
-						IRR |= INTER;	/* parity error */
-					break;
-				case 0x78:	/* 7bits, even parity, 1 stop bit */
+				case 0x58 : /* 7bits, odd parity, 1 stop bit */
 					upd7810.rxs >>= 16 - 10;
 					RXB = (upd7810.rxs >> 1) & 0x7f;
 					if ((1 << 9) != (upd7810.rxs & (1 | (1 << 9))))
-						IRR |= INTER;	/* framing error */
+						IRR |= INTER; /* framing error */
 					if (PAR7(RXB) != ((upd7810.rxs >> 8) & 1))
-						IRR |= INTER;	/* parity error */
+						IRR |= INTER; /* parity error */
 					break;
-				case 0x7c:	/* 8bits, even parity, 1 stop bit */
+				case 0x5c : /* 8bits, odd parity, 1 stop bit */
 					upd7810.rxs >>= 16 - 11;
 					RXB = (upd7810.rxs >> 1) & 0xff;
 					if ((1 << 10) != (upd7810.rxs & (1 | (1 << 10))))
-						IRR |= INTER;	/* framing error */
+						IRR |= INTER; /* framing error */
 					if (PAR8(RXB) != ((upd7810.rxs >> 9) & 1))
-						IRR |= INTER;	/* parity error */
+						IRR |= INTER; /* parity error */
 					break;
-				case 0xc8:	/* 7bits, no parity, 2 stop bits */
-				case 0xe8:	/* 7bits, no parity, 2 stop bits (parity select = 1 but parity is off) */
+				case 0x78 : /* 7bits, even parity, 1 stop bit */
+					upd7810.rxs >>= 16 - 10;
+					RXB = (upd7810.rxs >> 1) & 0x7f;
+					if ((1 << 9) != (upd7810.rxs & (1 | (1 << 9))))
+						IRR |= INTER; /* framing error */
+					if (PAR7(RXB) != ((upd7810.rxs >> 8) & 1))
+						IRR |= INTER; /* parity error */
+					break;
+				case 0x7c : /* 8bits, even parity, 1 stop bit */
+					upd7810.rxs >>= 16 - 11;
+					RXB = (upd7810.rxs >> 1) & 0xff;
+					if ((1 << 10) != (upd7810.rxs & (1 | (1 << 10))))
+						IRR |= INTER; /* framing error */
+					if (PAR8(RXB) != ((upd7810.rxs >> 9) & 1))
+						IRR |= INTER; /* parity error */
+					break;
+				case 0xc8 : /* 7bits, no parity, 2 stop bits */
+				case 0xe8 : /* 7bits, no parity, 2 stop bits (parity select = 1 but parity is off) */
 					upd7810.rxs >>= 16 - 10;
 					RXB = (upd7810.rxs >> 1) & 0x7f;
 					if ((3 << 9) != (upd7810.rxs & (1 | (3 << 9))))
-						IRR |= INTER;	/* framing error */
+						IRR |= INTER; /* framing error */
 					if (PAR7(RXB) != ((upd7810.rxs >> 8) & 1))
-						IRR |= INTER;	/* parity error */
+						IRR |= INTER; /* parity error */
 					break;
-				case 0xcc:	/* 8bits, no parity, 2 stop bits */
-				case 0xec:	/* 8bits, no parity, 2 stop bits (parity select = 1 but parity is off) */
+				case 0xcc : /* 8bits, no parity, 2 stop bits */
+				case 0xec : /* 8bits, no parity, 2 stop bits (parity select = 1 but parity is off) */
 					upd7810.rxs >>= 16 - 11;
 					RXB = (upd7810.rxs >> 1) & 0xff;
 					if ((3 << 10) != (upd7810.rxs & (1 | (3 << 10))))
-						IRR |= INTER;	/* framing error */
+						IRR |= INTER; /* framing error */
 					if (PAR8(RXB) != ((upd7810.rxs >> 9) & 1))
-						IRR |= INTER;	/* parity error */
+						IRR |= INTER; /* parity error */
 					break;
-				case 0xd8:	/* 7bits, odd parity, 2 stop bits */
-					upd7810.rxs >>= 16 - 11;
-					RXB = (upd7810.rxs >> 1) & 0x7f;
-					if ((3 << 10) != (upd7810.rxs & (1 | (3 << 10))))
-						IRR |= INTER;	/* framing error */
-					if (PAR7(RXB) != ((upd7810.rxs >> 8) & 1))
-						IRR |= INTER;	/* parity error */
-					break;
-				case 0xdc:	/* 8bits, odd parity, 2 stop bits */
-					upd7810.rxs >>= 16 - 12;
-					RXB = (upd7810.rxs >> 1) & 0xff;
-					if ((3 << 11) != (upd7810.rxs & (1 | (3 << 11))))
-						IRR |= INTER;	/* framing error */
-					if (PAR8(RXB) != ((upd7810.rxs >> 9) & 1))
-						IRR |= INTER;	/* parity error */
-					break;
-				case 0xf8:	/* 7bits, even parity, 2 stop bits */
+				case 0xd8 : /* 7bits, odd parity, 2 stop bits */
 					upd7810.rxs >>= 16 - 11;
 					RXB = (upd7810.rxs >> 1) & 0x7f;
 					if ((3 << 10) != (upd7810.rxs & (1 | (3 << 10))))
-						IRR |= INTER;	/* framing error */
+						IRR |= INTER; /* framing error */
 					if (PAR7(RXB) != ((upd7810.rxs >> 8) & 1))
-						IRR |= INTER;	/* parity error */
+						IRR |= INTER; /* parity error */
 					break;
-				case 0xfc:	/* 8bits, even parity, 2 stop bits */
+				case 0xdc : /* 8bits, odd parity, 2 stop bits */
 					upd7810.rxs >>= 16 - 12;
 					RXB = (upd7810.rxs >> 1) & 0xff;
 					if ((3 << 11) != (upd7810.rxs & (1 | (3 << 11))))
-						IRR |= INTER;	/* framing error */
+						IRR |= INTER; /* framing error */
 					if (PAR8(RXB) != ((upd7810.rxs >> 9) & 1))
-						IRR |= INTER;	/* parity error */
+						IRR |= INTER; /* parity error */
+					break;
+				case 0xf8 : /* 7bits, even parity, 2 stop bits */
+					upd7810.rxs >>= 16 - 11;
+					RXB = (upd7810.rxs >> 1) & 0x7f;
+					if ((3 << 10) != (upd7810.rxs & (1 | (3 << 10))))
+						IRR |= INTER; /* framing error */
+					if (PAR7(RXB) != ((upd7810.rxs >> 8) & 1))
+						IRR |= INTER; /* parity error */
+					break;
+				case 0xfc : /* 8bits, even parity, 2 stop bits */
+					upd7810.rxs >>= 16 - 12;
+					RXB = (upd7810.rxs >> 1) & 0xff;
+					if ((3 << 11) != (upd7810.rxs & (1 | (3 << 11))))
+						IRR |= INTER; /* framing error */
+					if (PAR8(RXB) != ((upd7810.rxs >> 9) & 1))
+						IRR |= INTER; /* parity error */
 					break;
 				}
-			}
-			else
-			{
+			} else {
 				upd7810.rxs >>= 16 - 8;
 				RXB = upd7810.rxs;
 			}
 		}
-	}
-	else
-	if (SMH & 0x08) /* receive enable ? */
-	{
-		if (SML & 0x03) 	/* asynchronous mode ? */
-		{
-			switch (SML & 0xfc)
-			{
-			case 0x48:	/* 7bits, no parity, 1 stop bit */
-			case 0x68:	/* 7bits, no parity, 1 stop bit (parity select = 1 but parity is off) */
+	} else if (SMH & 0x08) { /* receive enable ? */
+		if (SML & 0x03) { /* asynchronous mode ? */
+			switch (SML & 0xfc) {
+			case 0x48 : /* 7bits, no parity, 1 stop bit */
+			case 0x68 : /* 7bits, no parity, 1 stop bit (parity select = 1 but parity is off) */
 				upd7810.rxcnt = 9;
 				break;
-			case 0x4c:	/* 8bits, no parity, 1 stop bit */
-			case 0x6c:	/* 8bits, no parity, 1 stop bit (parity select = 1 but parity is off) */
+			case 0x4c : /* 8bits, no parity, 1 stop bit */
+			case 0x6c : /* 8bits, no parity, 1 stop bit (parity select = 1 but parity is off) */
 				upd7810.rxcnt = 10;
 				break;
-			case 0x58:	/* 7bits, odd parity, 1 stop bit */
+			case 0x58 : /* 7bits, odd parity, 1 stop bit */
 				upd7810.rxcnt = 10;
 				break;
-			case 0x5c:	/* 8bits, odd parity, 1 stop bit */
+			case 0x5c : /* 8bits, odd parity, 1 stop bit */
 				upd7810.rxcnt = 11;
 				break;
-			case 0x78:	/* 7bits, even parity, 1 stop bit */
+			case 0x78 : /* 7bits, even parity, 1 stop bit */
 				upd7810.rxcnt = 10;
 				break;
-			case 0x7c:	/* 8bits, even parity, 1 stop bit */
+			case 0x7c : /* 8bits, even parity, 1 stop bit */
 				upd7810.rxcnt = 11;
 				break;
-			case 0xc8:	/* 7bits, no parity, 2 stop bits */
-			case 0xe8:	/* 7bits, no parity, 2 stop bits (parity select = 1 but parity is off) */
+			case 0xc8 : /* 7bits, no parity, 2 stop bits */
+			case 0xe8 : /* 7bits, no parity, 2 stop bits (parity select = 1 but parity is off) */
 				upd7810.rxcnt = 10;
 				break;
-			case 0xcc:	/* 8bits, no parity, 2 stop bits */
-			case 0xec:	/* 8bits, no parity, 2 stop bits (parity select = 1 but parity is off) */
+			case 0xcc : /* 8bits, no parity, 2 stop bits */
+			case 0xec : /* 8bits, no parity, 2 stop bits (parity select = 1 but parity is off) */
 				upd7810.rxcnt = 11;
 				break;
-			case 0xd8:	/* 7bits, odd parity, 2 stop bits */
+			case 0xd8 : /* 7bits, odd parity, 2 stop bits */
 				upd7810.rxcnt = 11;
 				break;
-			case 0xdc:	/* 8bits, odd parity, 2 stop bits */
+			case 0xdc : /* 8bits, odd parity, 2 stop bits */
 				upd7810.rxcnt = 12;
 				break;
-			case 0xf8:	/* 7bits, even parity, 2 stop bits */
+			case 0xf8 : /* 7bits, even parity, 2 stop bits */
 				upd7810.rxcnt = 11;
 				break;
-			case 0xfc:	/* 8bits, even parity, 2 stop bits */
+			case 0xfc : /* 8bits, even parity, 2 stop bits */
 				upd7810.rxcnt = 12;
 				break;
 			}
-		}
-		else
+		} else
 		/* TSK bit set ? */
-		if (SMH & 0x40)
-		{
+		if (SMH & 0x40) {
 			upd7810.rxcnt = 8;
 		}
 	}
@@ -1104,157 +1039,133 @@ static void upd7810_sio_input(void)
 static void upd7810_timers(int cycles)
 {
 	/* TIMER 0 */
-	if (TMM & 0x10) 		/* timer 0 upcounter reset ? */
+	if (TMM & 0x10) /* timer 0 upcounter reset ? */
 		CNT0 = 0;
-	else
-	{
-		switch (TMM & 0x0c) /* timer 0 clock source */
-		{
-		case 0x00:	/* clock divided by 12 */
+	else {
+		switch (TMM & 0x0c) { /* timer 0 clock source */
+		case 0x00 :           /* clock divided by 12 */
 			OVC0 += cycles;
-			while (OVC0 >= 12)
-			{
+			while (OVC0 >= 12) {
 				OVC0 -= 12;
 				CNT0++;
-				if (CNT0 == TM0)
-				{
+				if (CNT0 == TM0) {
 					CNT0 = 0;
 					IRR |= INTFT0;
 					/* timer F/F source is timer 0 ? */
-					if (0x00 == (TMM & 0x03))
-					{
+					if (0x00 == (TMM & 0x03)) {
 						TO ^= 1;
 						if (upd7810.config.io_callback)
-							(*upd7810.config.io_callback)(UPD7810_TO,TO);
+							(*upd7810.config.io_callback)(UPD7810_TO, TO);
 					}
 					/* timer 1 chained with timer 0 ? */
-					if ((TMM & 0xe0) == 0x60)
-					{
+					if ((TMM & 0xe0) == 0x60) {
 						CNT1++;
-						if (CNT1 == TM1)
-						{
+						if (CNT1 == TM1) {
 							IRR |= INTFT1;
 							CNT1 = 0;
 							/* timer F/F source is timer 1 ? */
-							if (0x01 == (TMM & 0x03))
-							{
+							if (0x01 == (TMM & 0x03)) {
 								TO ^= 1;
 								if (upd7810.config.io_callback)
-									(*upd7810.config.io_callback)(UPD7810_TO,TO);
+									(*upd7810.config.io_callback)(UPD7810_TO, TO);
 							}
 						}
 					}
 				}
 			}
 			break;
-		case 0x04:	/* clock divided by 384 */
+		case 0x04 : /* clock divided by 384 */
 			OVC0 += cycles;
-			while (OVC0 >= 384)
-			{
+			while (OVC0 >= 384) {
 				OVC0 -= 384;
 				CNT0++;
-				if (CNT0 == TM0)
-				{
+				if (CNT0 == TM0) {
 					CNT0 = 0;
 					IRR |= INTFT0;
 					/* timer F/F source is timer 0 ? */
-					if (0x00 == (TMM & 0x03))
-					{
+					if (0x00 == (TMM & 0x03)) {
 						TO ^= 1;
 						if (upd7810.config.io_callback)
-							(*upd7810.config.io_callback)(UPD7810_TO,TO);
+							(*upd7810.config.io_callback)(UPD7810_TO, TO);
 					}
 					/* timer 1 chained with timer 0 ? */
-					if ((TMM & 0xe0) == 0x60)
-					{
+					if ((TMM & 0xe0) == 0x60) {
 						CNT1++;
-						if (CNT1 == TM1)
-						{
+						if (CNT1 == TM1) {
 							CNT1 = 0;
 							IRR |= INTFT1;
 							/* timer F/F source is timer 1 ? */
-							if (0x01 == (TMM & 0x03))
-							{
+							if (0x01 == (TMM & 0x03)) {
 								TO ^= 1;
 								if (upd7810.config.io_callback)
-									(*upd7810.config.io_callback)(UPD7810_TO,TO);
+									(*upd7810.config.io_callback)(UPD7810_TO, TO);
 							}
 						}
 					}
 				}
 			}
 			break;
-		case 0x08:	/* external signal at TI */
+		case 0x08 : /* external signal at TI */
 			break;
-		case 0x0c:	/* disabled */
+		case 0x0c : /* disabled */
 			break;
 		}
 	}
 
 	/* TIMER 1 */
-	if (TMM & 0x80) 		/* timer 1 upcounter reset ? */
+	if (TMM & 0x80) /* timer 1 upcounter reset ? */
 		CNT1 = 0;
-	else
-	{
-		switch (TMM & 0x60) /* timer 1 clock source */
-		{
-		case 0x00:	/* clock divided by 12 */
+	else {
+		switch (TMM & 0x60) { /* timer 1 clock source */
+		case 0x00 :           /* clock divided by 12 */
 			OVC1 += cycles;
-			while (OVC1 >= 12)
-			{
+			while (OVC1 >= 12) {
 				OVC1 -= 12;
 				CNT1++;
-				if (CNT1 == TM1)
-				{
+				if (CNT1 == TM1) {
 					CNT1 = 0;
 					IRR |= INTFT1;
 					/* timer F/F source is timer 1 ? */
-					if (0x01 == (TMM & 0x03))
-					{
+					if (0x01 == (TMM & 0x03)) {
 						TO ^= 1;
 						if (upd7810.config.io_callback)
-							(*upd7810.config.io_callback)(UPD7810_TO,TO);
+							(*upd7810.config.io_callback)(UPD7810_TO, TO);
 					}
 				}
 			}
 			break;
-		case 0x20:	/* clock divided by 384 */
+		case 0x20 : /* clock divided by 384 */
 			OVC1 += cycles;
-			while (OVC1 >= 384)
-			{
+			while (OVC1 >= 384) {
 				OVC1 -= 384;
 				CNT1++;
-				if (CNT1 == TM1)
-				{
+				if (CNT1 == TM1) {
 					CNT1 = 0;
 					IRR |= INTFT1;
 					/* timer F/F source is timer 1 ? */
-					if (0x01 == (TMM & 0x03))
-					{
+					if (0x01 == (TMM & 0x03)) {
 						TO ^= 1;
 						if (upd7810.config.io_callback)
-							(*upd7810.config.io_callback)(UPD7810_TO,TO);
+							(*upd7810.config.io_callback)(UPD7810_TO, TO);
 					}
 				}
 			}
 			break;
-		case 0x40:	/* external signal at TI */
+		case 0x40 : /* external signal at TI */
 			break;
-		case 0x60:	/* clocked with timer 0 */
+		case 0x60 : /* clocked with timer 0 */
 			break;
 		}
 	}
 
 	/* TIMER F/F */
 	/* timer F/F source is clock divided by 3 ? */
-	if (0x02 == (TMM & 0x03))
-	{
+	if (0x02 == (TMM & 0x03)) {
 		OVCF += cycles;
-		while (OVCF >= 3)
-		{
+		while (OVCF >= 3) {
 			TO ^= 1;
 			if (upd7810.config.io_callback)
-				(*upd7810.config.io_callback)(UPD7810_TO,TO);
+				(*upd7810.config.io_callback)(UPD7810_TO, TO);
 			OVCF -= 3;
 		}
 	}
@@ -1263,136 +1174,118 @@ static void upd7810_timers(int cycles)
 	/* ECNT clear */
 	if (0x00 == (ETMM & 0x0c))
 		ECNT = 0;
-	else
-	if (0x00 == (ETMM & 0x03) || (0x01 == (ETMM & 0x03) && CI))
-	{
+	else if (0x00 == (ETMM & 0x03) || (0x01 == (ETMM & 0x03) && CI)) {
 		OVCE += cycles;
 		/* clock divided by 12 */
-		while (OVCE >= 12)
-		{
+		while (OVCE >= 12) {
 			OVCE -= 12;
 			ECNT++;
-			switch (ETMM & 0x0c)
-			{
-			case 0x00:				/* clear ECNT */
+			switch (ETMM & 0x0c) {
+			case 0x00 : /* clear ECNT */
 				break;
-			case 0x04:				/* free running */
+			case 0x04 : /* free running */
 				if (0 == ECNT)
-					ITF |= INTOV;	/* set overflow flag if counter wrapped */
+					ITF |= INTOV; /* set overflow flag if counter wrapped */
 				break;
-			case 0x08:				/* reset at falling edge of CI or TO */
+			case 0x08 : /* reset at falling edge of CI or TO */
 				break;
-			case 0x0c:				/* reset if ECNT == ETM1 */
+			case 0x0c : /* reset if ECNT == ETM1 */
 				if (ETM1 == ECNT)
 					ECNT = 0;
 				break;
 			}
-			switch (ETMM & 0x30)
-			{
-			case 0x00:	/* set CO0 if ECNT == ETM0 */
-				if (ETM0 == ECNT)
-				{
-					switch (EOM & 0x0e)
-					{
-					case 0x02:	/* toggle CO0 */
+			switch (ETMM & 0x30) {
+			case 0x00 : /* set CO0 if ECNT == ETM0 */
+				if (ETM0 == ECNT) {
+					switch (EOM & 0x0e) {
+					case 0x02 : /* toggle CO0 */
 						CO0 = (CO0 >> 1) | ((CO0 ^ 2) & 2);
 						break;
-					case 0x04:	/* reset CO0 */
+					case 0x04 : /* reset CO0 */
 						CO0 = 0;
 						break;
-					case 0x08:	/* set CO0 */
+					case 0x08 : /* set CO0 */
 						CO0 = 1;
 						break;
 					}
 				}
 				break;
-			case 0x10:	/* prohibited */
+			case 0x10 : /* prohibited */
 				break;
-			case 0x20:	/* set CO0 if ECNT == ETM0 or at falling CI input */
-				if (ETM0 == ECNT)
-				{
-					switch (EOM & 0x0e)
-					{
-					case 0x02:	/* toggle CO0 */
+			case 0x20 : /* set CO0 if ECNT == ETM0 or at falling CI input */
+				if (ETM0 == ECNT) {
+					switch (EOM & 0x0e) {
+					case 0x02 : /* toggle CO0 */
 						CO0 = (CO0 >> 1) | ((CO0 ^ 2) & 2);
 						break;
-					case 0x04:	/* reset CO0 */
+					case 0x04 : /* reset CO0 */
 						CO0 = 0;
 						break;
-					case 0x08:	/* set CO0 */
+					case 0x08 : /* set CO0 */
 						CO0 = 1;
 						break;
 					}
 				}
 				break;
-			case 0x30:	/* latch CO0 if ECNT == ETM0 or ECNT == ETM1 */
-				if (ETM0 == ECNT || ETM1 == ECNT)
-				{
-					switch (EOM & 0x0e)
-					{
-					case 0x02:	/* toggle CO0 */
+			case 0x30 : /* latch CO0 if ECNT == ETM0 or ECNT == ETM1 */
+				if (ETM0 == ECNT || ETM1 == ECNT) {
+					switch (EOM & 0x0e) {
+					case 0x02 : /* toggle CO0 */
 						CO0 = (CO0 >> 1) | ((CO0 ^ 2) & 2);
 						break;
-					case 0x04:	/* reset CO0 */
+					case 0x04 : /* reset CO0 */
 						CO0 = 0;
 						break;
-					case 0x08:	/* set CO0 */
+					case 0x08 : /* set CO0 */
 						CO0 = 1;
 						break;
 					}
 				}
 				break;
 			}
-			switch (ETMM & 0xc0)
-			{
-			case 0x00:	/* lacth CO1 if ECNT == ETM1 */
-				if (ETM1 == ECNT)
-				{
-					switch (EOM & 0xe0)
-					{
-					case 0x20:	/* toggle CO1 */
+			switch (ETMM & 0xc0) {
+			case 0x00 : /* lacth CO1 if ECNT == ETM1 */
+				if (ETM1 == ECNT) {
+					switch (EOM & 0xe0) {
+					case 0x20 : /* toggle CO1 */
 						CO1 = (CO1 >> 1) | ((CO1 ^ 2) & 2);
 						break;
-					case 0x40:	/* reset CO1 */
+					case 0x40 : /* reset CO1 */
 						CO1 = 0;
 						break;
-					case 0x80:	/* set CO1 */
+					case 0x80 : /* set CO1 */
 						CO1 = 1;
 						break;
 					}
 				}
 				break;
-			case 0x40:	/* prohibited */
+			case 0x40 : /* prohibited */
 				break;
-			case 0x80:	/* latch CO1 if ECNT == ETM1 or falling edge of CI input */
-				if (ETM1 == ECNT)
-				{
-					switch (EOM & 0xe0)
-					{
-					case 0x20:	/* toggle CO1 */
+			case 0x80 : /* latch CO1 if ECNT == ETM1 or falling edge of CI input */
+				if (ETM1 == ECNT) {
+					switch (EOM & 0xe0) {
+					case 0x20 : /* toggle CO1 */
 						CO1 = (CO1 >> 1) | ((CO1 ^ 2) & 2);
 						break;
-					case 0x40:	/* reset CO1 */
+					case 0x40 : /* reset CO1 */
 						CO1 = 0;
 						break;
-					case 0x80:	/* set CO1 */
+					case 0x80 : /* set CO1 */
 						CO1 = 1;
 						break;
 					}
 				}
 				break;
-			case 0xc0:	/* latch CO1 if ECNT == ETM0 or ECNT == ETM1 */
-				if (ETM0 == ECNT || ETM1 == ECNT)
-				{
-					switch (EOM & 0xe0)
-					{
-					case 0x20:	/* toggle CO1 */
+			case 0xc0 : /* latch CO1 if ECNT == ETM0 or ECNT == ETM1 */
+				if (ETM0 == ECNT || ETM1 == ECNT) {
+					switch (EOM & 0xe0) {
+					case 0x20 : /* toggle CO1 */
 						CO1 = (CO1 >> 1) | ((CO1 ^ 2) & 2);
 						break;
-					case 0x40:	/* reset CO1 */
+					case 0x40 : /* reset CO1 */
 						CO1 = 0;
 						break;
-					case 0x80:	/* set CO1 */
+					case 0x80 : /* set CO1 */
 						CO1 = 1;
 						break;
 					}
@@ -1403,14 +1296,12 @@ static void upd7810_timers(int cycles)
 	}
 
 	/* SIO */
-	switch (SMH & 0x03)
-	{
-	case 0x00:		/* interval timer F/F */
+	switch (SMH & 0x03) {
+	case 0x00 : /* interval timer F/F */
 		break;
-	case 0x01:		/* internal clock divided by 384 */
+	case 0x01 : /* internal clock divided by 384 */
 		OVCS += cycles;
-		while (OVCS >= 384)
-		{
+		while (OVCS >= 384) {
 			OVCS -= 384;
 			if (0 == (EDGES ^= 1))
 				upd7810_sio_input();
@@ -1418,10 +1309,9 @@ static void upd7810_timers(int cycles)
 				upd7810_sio_output();
 		}
 		break;
-	case 0x02:		/* internal clock divided by 24 */
+	case 0x02 : /* internal clock divided by 24 */
 		OVCS += cycles;
-		while (OVCS >= 24)
-		{
+		while (OVCS >= 24) {
 			OVCS -= 24;
 			if (0 == (EDGES ^= 1))
 				upd7810_sio_input();
@@ -1432,9 +1322,9 @@ static void upd7810_timers(int cycles)
 	}
 }
 
-void upd7810_init(int index, int clock, const void *config, int (*irqcallback)(int))
+void upd7810_init(int index, int clock, const void* config, int (*irqcallback)(int))
 {
-	upd7810.config = *(const UPD7810_CONFIG*) config;
+	upd7810.config = *(const UPD7810_CONFIG*)config;
 	upd7810.irq_callback = irqcallback;
 
 	state_save_register_item("upd7810", index, upd7810.ppc.w.l);
@@ -1504,7 +1394,7 @@ void upd7810_init(int index, int clock, const void *config, int (*irqcallback)(i
 #include "7810tbl.c"
 #include "7810ops.c"
 
-static void upd7810_reset (void)
+static void upd7810_reset(void)
 {
 	UPD7810_CONFIG save_config;
 	int (*save_irqcallback)(int);
@@ -1520,16 +1410,15 @@ static void upd7810_reset (void)
 	TMM = 0xff;
 	MA = 0xff;
 	MB = 0xff;
-	switch (upd7810.config.type)
-	{
-		case TYPE_7810_GAMEMASTER:
-		    /* needed for lcd screen/ram selection; might be internal in cpu and therefor not needed; 0x10 written in some games */
-			MC = 0xff&~0x7;
-			WP( UPD7810_PORTC, 1 ); /* hyper space */
-			PCD=0x8000;
-			break;
-		default:
-			MC = 0xff;
+	switch (upd7810.config.type) {
+	case TYPE_7810_GAMEMASTER :
+		/* needed for lcd screen/ram selection; might be internal in cpu and therefor not needed; 0x10 written in some games */
+		MC = 0xff & ~0x7;
+		WP(UPD7810_PORTC, 1); /* hyper space */
+		PCD = 0x8000;
+		break;
+	default :
+		MC = 0xff;
 	}
 	MF = 0xff;
 	/* gamemaster falling block "and"s to enable interrupts */
@@ -1537,24 +1426,23 @@ static void upd7810_reset (void)
 	MKH = 0xff; /* ? */
 }
 
-static void upd7807_reset (void)
+static void upd7807_reset(void)
 {
 	upd7810_reset();
 	upd7810.opXX = opXX_7807;
 }
 
-static void upd7810_exit (void)
+static void upd7810_exit(void)
 {
 }
 
-static int upd7810_execute (int cycles)
+static int upd7810_execute(int cycles)
 {
-	const struct opcode_s *opXX = upd7810.opXX;
+	const struct opcode_s* opXX = upd7810.opXX;
 
 	upd7810_icount = cycles;
 
-	do
-	{
+	do{
 		int cc = 0;
 
 		CALL_MAME_DEBUG;
@@ -1570,58 +1458,51 @@ static int upd7810_execute (int cycles)
 		PSW &= ~opXX[OP].mask_l0_l1;
 
 		/* skip flag set and not SOFTI opcode? */
-		if ((PSW & SK) && (OP != 0x72))
-		{
-			if (opXX[OP].cycles)
-			{
+		if ((PSW & SK) && (OP != 0x72)) {
+			if (opXX[OP].cycles) {
 				cc = opXX[OP].cycles_skip;
 				PC += opXX[OP].oplen - 1;
-			}
-			else
-			{
+			} else {
 				RDOP(OP2);
-				switch (OP)
-				{
-				case 0x48:
+				switch (OP) {
+				case 0x48 :
 					cc = op48[OP2].cycles_skip;
 					PC += op48[OP2].oplen - 2;
 					break;
-				case 0x4c:
+				case 0x4c :
 					cc = op4C[OP2].cycles_skip;
 					PC += op4C[OP2].oplen - 2;
 					break;
-				case 0x4d:
+				case 0x4d :
 					cc = op4D[OP2].cycles_skip;
 					PC += op4D[OP2].oplen - 2;
 					break;
-				case 0x60:
+				case 0x60 :
 					cc = op60[OP2].cycles_skip;
 					PC += op60[OP2].oplen - 2;
 					break;
-				case 0x64:
+				case 0x64 :
 					cc = op64[OP2].cycles_skip;
 					PC += op64[OP2].oplen - 2;
 					break;
-				case 0x70:
+				case 0x70 :
 					cc = op70[OP2].cycles_skip;
 					PC += op70[OP2].oplen - 2;
 					break;
-				case 0x74:
+				case 0x74 :
 					cc = op74[OP2].cycles_skip;
 					PC += op74[OP2].oplen - 2;
 					break;
-				default:
+				default :
 					fatalerror("uPD7810 internal error: check cycle counts for main");
 				}
 			}
 			PSW &= ~SK;
-			upd7810_timers( cc );
-			change_pc( PCD );
-		}
-		else
-		{
+			upd7810_timers(cc);
+			change_pc(PCD);
+		} else {
 			cc = opXX[OP].cycles;
-			upd7810_timers( cc );
+			upd7810_timers(cc);
 			(*opXX[OP].opfunc)();
 		}
 		upd7810_icount -= cc;
@@ -1632,13 +1513,13 @@ static int upd7810_execute (int cycles)
 	return cycles - upd7810_icount;
 }
 
-static void upd7810_get_context (void *dst)
+static void upd7810_get_context(void* dst)
 {
 	if (dst)
 		memcpy(dst, &upd7810, sizeof(upd7810));
 }
 
-static void upd7810_set_context (void *src)
+static void upd7810_set_context(void* src)
 {
 	if (src)
 		memcpy(&upd7810, src, sizeof(upd7810));
@@ -1646,33 +1527,27 @@ static void upd7810_set_context (void *src)
 
 static void set_irq_line(int irqline, int state)
 {
-	if (state != CLEAR_LINE)
-	{
-		if (irqline == INPUT_LINE_NMI)
-		{
+	if (state != CLEAR_LINE) {
+		if (irqline == INPUT_LINE_NMI) {
 			{
-	            IRR |= INTNMI;
+				IRR |= INTNMI;
 				SP--;
-				WM( SP, PSW );
+				WM(SP, PSW);
 				SP--;
-				WM( SP, PCH );
+				WM(SP, PCH);
 				SP--;
-				WM( SP, PCL );
+				WM(SP, PCL);
 				IFF = 0;
-				PSW &= ~(SK|L0|L1);
+				PSW &= ~(SK | L0 | L1);
 				PC = 0x0004;
-				change_pc( PCD );
+				change_pc(PCD);
 			}
-		}
-		else
-		if (irqline == UPD7810_INTF1)
+		} else if (irqline == UPD7810_INTF1)
 			IRR |= INTF1;
-		else
-		if (irqline == UPD7810_INTF2)
+		else if (irqline == UPD7810_INTF2)
 			IRR |= INTF2;
 		/* gamemaster hack */
-		else
-		if (irqline == UPD7810_INTFE1)
+		else if (irqline == UPD7810_INTFE1)
 			IRR |= INTFE1;
 		else
 			logerror("upd7810_set_irq_line invalid irq line #%d\n", irqline);
@@ -1680,285 +1555,277 @@ static void set_irq_line(int irqline, int state)
 	/* resetting interrupt requests is done with the SKIT/SKNIT opcodes only! */
 }
 
-
-static offs_t upd7810_dasm(char *buffer, offs_t pc)
+static offs_t upd7810_dasm(char* buffer, offs_t pc)
 {
 #ifdef MAME_DEBUG
-	return Dasm7810( buffer, pc );
+	return Dasm7810(buffer, pc);
 #else
 	UINT8 op = cpu_readop(pc);
-	sprintf( buffer, "$%02X", op );
+	sprintf(buffer, "$%02X", op);
 	return 1;
 #endif
 }
 
-
-static offs_t upd7807_dasm(char *buffer, offs_t pc)
+static offs_t upd7807_dasm(char* buffer, offs_t pc)
 {
 #ifdef MAME_DEBUG
-	return Dasm7807( buffer, pc );
+	return Dasm7807(buffer, pc);
 #else
 	UINT8 op = cpu_readop(pc);
-	sprintf( buffer, "$%02X", op );
+	sprintf(buffer, "$%02X", op);
 	return 1;
 #endif
 }
 
-
-static void upd7810_set_info(UINT32 state, union cpuinfo *info)
+static void upd7810_set_info(UINT32 state, union cpuinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are set as 64-bit signed integers */
-		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI:	set_irq_line(INPUT_LINE_NMI, info->i);	break;
-		case CPUINFO_INT_INPUT_STATE + UPD7810_INTF1:	set_irq_line(UPD7810_INTF1, info->i);	break;
-		case CPUINFO_INT_INPUT_STATE + UPD7810_INTF2:	set_irq_line(UPD7810_INTF2, info->i);	break;
-		case CPUINFO_INT_INPUT_STATE + UPD7810_INTFE1:	set_irq_line(UPD7810_INTFE1, info->i);	break;
+	switch (state) {
+	/* the following bits of info are set as 64-bit signed integers */
+	case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI :  set_irq_line(INPUT_LINE_NMI, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + UPD7810_INTF1 :   set_irq_line(UPD7810_INTF1, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + UPD7810_INTF2 :   set_irq_line(UPD7810_INTF2, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + UPD7810_INTFE1 :  set_irq_line(UPD7810_INTFE1, info->i); break;
 
-		case CPUINFO_INT_PC:							PC = info->i; change_pc(PCD);			break;
-		case CPUINFO_INT_REGISTER + UPD7810_PC:			PC = info->i; 							break;
-		case CPUINFO_INT_SP:
-		case CPUINFO_INT_REGISTER + UPD7810_SP:			SP = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_PSW:		PSW = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_A:			A = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_V:			V = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_EA:			EA = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_VA:			VA = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_BC:			BC = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_DE:			DE = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_HL:			HL = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_EA2:		EA2 = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_VA2:		VA2 = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_BC2:		BC2 = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_DE2:		DE2 = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_HL2:		HL2 = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_CNT0:		CNT0 = info->i; 						break;
-		case CPUINFO_INT_REGISTER + UPD7810_CNT1:		CNT1 = info->i; 						break;
-		case CPUINFO_INT_REGISTER + UPD7810_TM0:		TM0 = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_TM1:		TM1 = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_ECNT:		ECNT = info->i; 						break;
-		case CPUINFO_INT_REGISTER + UPD7810_ECPT:		ECPT = info->i; 						break;
-		case CPUINFO_INT_REGISTER + UPD7810_ETM0:		ETM0 = info->i; 						break;
-		case CPUINFO_INT_REGISTER + UPD7810_ETM1:		ETM1 = info->i; 						break;
-		case CPUINFO_INT_REGISTER + UPD7810_MA:			MA = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_MB:			MB = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_MCC:		MCC = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_MC:			MC = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_MM:			MM = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_MF:			MF = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_TMM:		TMM = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_ETMM:		ETMM = info->i; 						break;
-		case CPUINFO_INT_REGISTER + UPD7810_EOM:		EOM = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_SML:		SML = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_SMH:		SMH = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_ANM:		ANM = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_MKL:		MKL = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_MKH:		MKH = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_ZCM:		ZCM = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_TXB:		TXB = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_RXB:		RXB = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_CR0:		CR0 = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_CR1:		CR1 = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_CR2:		CR2 = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_CR3:		CR3 = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_TXD:		TXD = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_RXD:		RXD = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_SCK:		SCK = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_TI:			TI	= info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_TO:			TO	= info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_CI:			CI	= info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_CO0:		CO0 = info->i; 							break;
-		case CPUINFO_INT_REGISTER + UPD7810_CO1:		CO1 = info->i; 							break;
+	case CPUINFO_INT_PC :                                                    PC = info->i; change_pc(PCD); break;
+	case CPUINFO_INT_REGISTER + UPD7810_PC :                 PC = info->i; break;
+	case CPUINFO_INT_SP :
+	case CPUINFO_INT_REGISTER + UPD7810_SP :                 SP = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_PSW :                PSW = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_A :                  A = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_V :                  V = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_EA :                 EA = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_VA :                 VA = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_BC :                 BC = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_DE :                 DE = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_HL :                 HL = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_EA2 :                EA2 = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_VA2 :                VA2 = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_BC2 :                BC2 = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_DE2 :                DE2 = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_HL2 :                HL2 = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_CNT0 :               CNT0 = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_CNT1 :               CNT1 = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_TM0 :                TM0 = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_TM1 :                TM1 = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_ECNT :               ECNT = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_ECPT :               ECPT = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_ETM0 :               ETM0 = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_ETM1 :               ETM1 = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_MA :                 MA = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_MB :                 MB = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_MCC :                MCC = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_MC :                 MC = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_MM :                 MM = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_MF :                 MF = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_TMM :                TMM = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_ETMM :               ETMM = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_EOM :                EOM = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_SML :                SML = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_SMH :                SMH = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_ANM :                ANM = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_MKL :                MKL = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_MKH :                MKH = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_ZCM :                ZCM = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_TXB :                TXB = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_RXB :                RXB = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_CR0 :                CR0 = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_CR1 :                CR1 = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_CR2 :                CR2 = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_CR3 :                CR3 = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_TXD :                TXD = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_RXD :                RXD = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_SCK :                SCK = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_TI :                 TI = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_TO :                 TO = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_CI :                 CI = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_CO0 :                CO0 = info->i; break;
+	case CPUINFO_INT_REGISTER + UPD7810_CO1 :                CO1 = info->i; break;
 	}
 }
 
-
-
-void upd7810_get_info(UINT32 state, union cpuinfo *info)
+void upd7810_get_info(UINT32 state, union cpuinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(upd7810);				break;
-		case CPUINFO_INT_INPUT_LINES:					info->i = 2;							break;
-		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
-		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_LE;					break;
-		case CPUINFO_INT_CLOCK_DIVIDER:					info->i = 1;							break;
-		case CPUINFO_INT_MIN_INSTRUCTION_BYTES:			info->i = 1;							break;
-		case CPUINFO_INT_MAX_INSTRUCTION_BYTES:			info->i = 4;							break;
-		case CPUINFO_INT_MIN_CYCLES:					info->i = 1;							break;
-		case CPUINFO_INT_MAX_CYCLES:					info->i = 40;							break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case CPUINFO_INT_CONTEXT_SIZE :                                  info->i = sizeof(upd7810); break;
+	case CPUINFO_INT_INPUT_LINES :                                   info->i = 2; break;
+	case CPUINFO_INT_DEFAULT_IRQ_VECTOR :                    info->i = 0; break;
+	case CPUINFO_INT_ENDIANNESS :                                    info->i = CPU_IS_LE; break;
+	case CPUINFO_INT_CLOCK_DIVIDER :                                 info->i = 1; break;
+	case CPUINFO_INT_MIN_INSTRUCTION_BYTES :                 info->i = 1; break;
+	case CPUINFO_INT_MAX_INSTRUCTION_BYTES :                 info->i = 4; break;
+	case CPUINFO_INT_MIN_CYCLES :                                    info->i = 1; break;
+	case CPUINFO_INT_MAX_CYCLES :                                    info->i = 40; break;
 
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM:	info->i = 8;					break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM: info->i = 16;					break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM: info->i = 0;					break;
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_DATA:	info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_DATA: 	info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_DATA: 	info->i = 0;					break;
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO:		info->i = 8;					break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO: 		info->i = 8;					break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO: 		info->i = 0;					break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 8; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 16; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM : info->i = 0; break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO :              info->i = 8; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO :              info->i = 8; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO :              info->i = 0; break;
 
-		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI:	info->i = (IRR & INTNMI) ? ASSERT_LINE : CLEAR_LINE; break;
-		case CPUINFO_INT_INPUT_STATE + UPD7810_INTF1:	info->i = (IRR & INTF1) ? ASSERT_LINE : CLEAR_LINE; break;
-		case CPUINFO_INT_INPUT_STATE + UPD7810_INTF2:	info->i = (IRR & INTF2) ? ASSERT_LINE : CLEAR_LINE; break;
-		case CPUINFO_INT_INPUT_STATE + UPD7810_INTFE1:	info->i = (IRR & INTFE1) ? ASSERT_LINE : CLEAR_LINE; break;
+	case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI :  info->i = (IRR & INTNMI) ? ASSERT_LINE : CLEAR_LINE; break;
+	case CPUINFO_INT_INPUT_STATE + UPD7810_INTF1 :   info->i = (IRR & INTF1) ? ASSERT_LINE : CLEAR_LINE; break;
+	case CPUINFO_INT_INPUT_STATE + UPD7810_INTF2 :   info->i = (IRR & INTF2) ? ASSERT_LINE : CLEAR_LINE; break;
+	case CPUINFO_INT_INPUT_STATE + UPD7810_INTFE1 :  info->i = (IRR & INTFE1) ? ASSERT_LINE : CLEAR_LINE; break;
 
-		case CPUINFO_INT_PREVIOUSPC:					info->i = PPC;							break;
+	case CPUINFO_INT_PREVIOUSPC :                                    info->i = PPC; break;
 
-		case CPUINFO_INT_PC:
-		case CPUINFO_INT_REGISTER + UPD7810_PC:			info->i = PC;							break;
-		case CPUINFO_INT_SP:
-		case CPUINFO_INT_REGISTER + UPD7810_SP:			info->i = SP;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_PSW:		info->i = PSW;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_EA:			info->i = EA;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_VA:			info->i = VA;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_BC:			info->i = BC;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_DE:			info->i = DE;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_HL:			info->i = HL;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_EA2:		info->i = EA2;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_VA2:		info->i = VA2;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_BC2:		info->i = BC2;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_DE2:		info->i = DE2;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_HL2:		info->i = HL2;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_CNT0:		info->i = CNT0;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_CNT1:		info->i = CNT1;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_TM0:		info->i = TM0;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_TM1:		info->i = TM1;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_ECNT:		info->i = ECNT;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_ECPT:		info->i = ECPT;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_ETM0:		info->i = ETM0;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_ETM1:		info->i = ETM1;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_MA:			info->i = MA;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_MB:			info->i = MB;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_MCC:		info->i = MCC;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_MC:			info->i = MC;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_MM:			info->i = MM;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_MF:			info->i = MF;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_TMM:		info->i = TMM;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_ETMM:		info->i = ETMM;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_EOM:		info->i = EOM;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_SML:		info->i = SML;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_SMH:		info->i = SMH;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_ANM:		info->i = ANM;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_MKL:		info->i = MKL;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_MKH:		info->i = MKH;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_ZCM:		info->i = ZCM;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_TXB:		info->i = TXB;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_RXB:		info->i = RXB;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_CR0:		info->i = CR0;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_CR1:		info->i = CR1;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_CR2:		info->i = CR2;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_CR3:		info->i = CR3;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_TXD:		info->i = TXD;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_RXD:		info->i = RXD;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_SCK:		info->i = SCK;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_TI:			info->i = TI;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_TO:			info->i = TO;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_CI:			info->i = CI;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_CO0:		info->i = CO0;							break;
-		case CPUINFO_INT_REGISTER + UPD7810_CO1:		info->i = CO1;							break;
+	case CPUINFO_INT_PC :
+	case CPUINFO_INT_REGISTER + UPD7810_PC :                 info->i = PC; break;
+	case CPUINFO_INT_SP :
+	case CPUINFO_INT_REGISTER + UPD7810_SP :                 info->i = SP; break;
+	case CPUINFO_INT_REGISTER + UPD7810_PSW :                info->i = PSW; break;
+	case CPUINFO_INT_REGISTER + UPD7810_EA :                 info->i = EA; break;
+	case CPUINFO_INT_REGISTER + UPD7810_VA :                 info->i = VA; break;
+	case CPUINFO_INT_REGISTER + UPD7810_BC :                 info->i = BC; break;
+	case CPUINFO_INT_REGISTER + UPD7810_DE :                 info->i = DE; break;
+	case CPUINFO_INT_REGISTER + UPD7810_HL :                 info->i = HL; break;
+	case CPUINFO_INT_REGISTER + UPD7810_EA2 :                info->i = EA2; break;
+	case CPUINFO_INT_REGISTER + UPD7810_VA2 :                info->i = VA2; break;
+	case CPUINFO_INT_REGISTER + UPD7810_BC2 :                info->i = BC2; break;
+	case CPUINFO_INT_REGISTER + UPD7810_DE2 :                info->i = DE2; break;
+	case CPUINFO_INT_REGISTER + UPD7810_HL2 :                info->i = HL2; break;
+	case CPUINFO_INT_REGISTER + UPD7810_CNT0 :               info->i = CNT0; break;
+	case CPUINFO_INT_REGISTER + UPD7810_CNT1 :               info->i = CNT1; break;
+	case CPUINFO_INT_REGISTER + UPD7810_TM0 :                info->i = TM0; break;
+	case CPUINFO_INT_REGISTER + UPD7810_TM1 :                info->i = TM1; break;
+	case CPUINFO_INT_REGISTER + UPD7810_ECNT :               info->i = ECNT; break;
+	case CPUINFO_INT_REGISTER + UPD7810_ECPT :               info->i = ECPT; break;
+	case CPUINFO_INT_REGISTER + UPD7810_ETM0 :               info->i = ETM0; break;
+	case CPUINFO_INT_REGISTER + UPD7810_ETM1 :               info->i = ETM1; break;
+	case CPUINFO_INT_REGISTER + UPD7810_MA :                 info->i = MA; break;
+	case CPUINFO_INT_REGISTER + UPD7810_MB :                 info->i = MB; break;
+	case CPUINFO_INT_REGISTER + UPD7810_MCC :                info->i = MCC; break;
+	case CPUINFO_INT_REGISTER + UPD7810_MC :                 info->i = MC; break;
+	case CPUINFO_INT_REGISTER + UPD7810_MM :                 info->i = MM; break;
+	case CPUINFO_INT_REGISTER + UPD7810_MF :                 info->i = MF; break;
+	case CPUINFO_INT_REGISTER + UPD7810_TMM :                info->i = TMM; break;
+	case CPUINFO_INT_REGISTER + UPD7810_ETMM :               info->i = ETMM; break;
+	case CPUINFO_INT_REGISTER + UPD7810_EOM :                info->i = EOM; break;
+	case CPUINFO_INT_REGISTER + UPD7810_SML :                info->i = SML; break;
+	case CPUINFO_INT_REGISTER + UPD7810_SMH :                info->i = SMH; break;
+	case CPUINFO_INT_REGISTER + UPD7810_ANM :                info->i = ANM; break;
+	case CPUINFO_INT_REGISTER + UPD7810_MKL :                info->i = MKL; break;
+	case CPUINFO_INT_REGISTER + UPD7810_MKH :                info->i = MKH; break;
+	case CPUINFO_INT_REGISTER + UPD7810_ZCM :                info->i = ZCM; break;
+	case CPUINFO_INT_REGISTER + UPD7810_TXB :                info->i = TXB; break;
+	case CPUINFO_INT_REGISTER + UPD7810_RXB :                info->i = RXB; break;
+	case CPUINFO_INT_REGISTER + UPD7810_CR0 :                info->i = CR0; break;
+	case CPUINFO_INT_REGISTER + UPD7810_CR1 :                info->i = CR1; break;
+	case CPUINFO_INT_REGISTER + UPD7810_CR2 :                info->i = CR2; break;
+	case CPUINFO_INT_REGISTER + UPD7810_CR3 :                info->i = CR3; break;
+	case CPUINFO_INT_REGISTER + UPD7810_TXD :                info->i = TXD; break;
+	case CPUINFO_INT_REGISTER + UPD7810_RXD :                info->i = RXD; break;
+	case CPUINFO_INT_REGISTER + UPD7810_SCK :                info->i = SCK; break;
+	case CPUINFO_INT_REGISTER + UPD7810_TI :                 info->i = TI; break;
+	case CPUINFO_INT_REGISTER + UPD7810_TO :                 info->i = TO; break;
+	case CPUINFO_INT_REGISTER + UPD7810_CI :                 info->i = CI; break;
+	case CPUINFO_INT_REGISTER + UPD7810_CO0 :                info->i = CO0; break;
+	case CPUINFO_INT_REGISTER + UPD7810_CO1 :                info->i = CO1; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case CPUINFO_PTR_SET_INFO:						info->setinfo = upd7810_set_info;		break;
-		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = upd7810_get_context;	break;
-		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = upd7810_set_context;	break;
-		case CPUINFO_PTR_INIT:							info->init = upd7810_init;				break;
-		case CPUINFO_PTR_RESET:							info->reset = upd7810_reset;			break;
-		case CPUINFO_PTR_EXIT:							info->exit = upd7810_exit;				break;
-		case CPUINFO_PTR_EXECUTE:						info->execute = upd7810_execute;		break;
-		case CPUINFO_PTR_BURN:							info->burn = NULL;						break;
-		case CPUINFO_PTR_DISASSEMBLE:					info->disassemble = upd7810_dasm;		break;
-		case CPUINFO_PTR_INSTRUCTION_COUNTER:			info->icount = &upd7810_icount;			break;
-		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = upd7810_reg_layout;			break;
-		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = upd7810_win_layout;			break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case CPUINFO_PTR_SET_INFO :                                              info->setinfo = upd7810_set_info; break;
+	case CPUINFO_PTR_GET_CONTEXT :                                   info->getcontext = upd7810_get_context; break;
+	case CPUINFO_PTR_SET_CONTEXT :                                   info->setcontext = upd7810_set_context; break;
+	case CPUINFO_PTR_INIT :                                                  info->init = upd7810_init; break;
+	case CPUINFO_PTR_RESET :                                                 info->reset = upd7810_reset; break;
+	case CPUINFO_PTR_EXIT :                                                  info->exit = upd7810_exit; break;
+	case CPUINFO_PTR_EXECUTE :                                               info->execute = upd7810_execute; break;
+	case CPUINFO_PTR_BURN :                                                  info->burn = NULL; break;
+	case CPUINFO_PTR_DISASSEMBLE :                                   info->disassemble = upd7810_dasm; break;
+	case CPUINFO_PTR_INSTRUCTION_COUNTER :                   info->icount = &upd7810_icount; break;
+	case CPUINFO_PTR_REGISTER_LAYOUT :                               info->p = upd7810_reg_layout; break;
+	case CPUINFO_PTR_WINDOW_LAYOUT :                                 info->p = upd7810_win_layout; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "uPD7810"); break;
-		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "NEC uPD7810"); break;
-		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "0.3"); break;
-		case CPUINFO_STR_CORE_FILE:						strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
-		case CPUINFO_STR_CORE_CREDITS:					strcpy(info->s = cpuintrf_temp_str(), "Copyright (c) 2001 Juergen Buchmueller, all rights reserved."); break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case CPUINFO_STR_NAME :                                                  strcpy(info->s = cpuintrf_temp_str(), "uPD7810"); break;
+	case CPUINFO_STR_CORE_FAMILY :                                   strcpy(info->s = cpuintrf_temp_str(), "NEC uPD7810"); break;
+	case CPUINFO_STR_CORE_VERSION :                                  strcpy(info->s = cpuintrf_temp_str(), "0.3"); break;
+	case CPUINFO_STR_CORE_FILE :                                             strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
+	case CPUINFO_STR_CORE_CREDITS :                                  strcpy(info->s = cpuintrf_temp_str(), "Copyright (c) 2001 Juergen Buchmueller, all rights reserved."); break;
 
-		case CPUINFO_STR_FLAGS:
-			sprintf(info->s = cpuintrf_temp_str(), "%s:%s:%s:%s:%s:%s",
-				upd7810.psw & 0x40 ? "ZF":"--",
-				upd7810.psw & 0x20 ? "SK":"--",
-				upd7810.psw & 0x10 ? "HC":"--",
-				upd7810.psw & 0x08 ? "L1":"--",
-				upd7810.psw & 0x04 ? "L0":"--",
-				upd7810.psw & 0x01 ? "CY":"--");
-			break;
+	case CPUINFO_STR_FLAGS :
+		sprintf(info->s = cpuintrf_temp_str(), "%s:%s:%s:%s:%s:%s",
+			upd7810.psw & 0x40 ? "ZF" : "--",
+			upd7810.psw & 0x20 ? "SK" : "--",
+			upd7810.psw & 0x10 ? "HC" : "--",
+			upd7810.psw & 0x08 ? "L1" : "--",
+			upd7810.psw & 0x04 ? "L0" : "--",
+			upd7810.psw & 0x01 ? "CY" : "--");
+		break;
 
-		case CPUINFO_STR_REGISTER + UPD7810_PC:			sprintf(info->s = cpuintrf_temp_str(), "PC  :%04X", upd7810.pc.w.l); break;
-		case CPUINFO_STR_REGISTER + UPD7810_SP:			sprintf(info->s = cpuintrf_temp_str(), "SP  :%04X", upd7810.sp.w.l); break;
-		case CPUINFO_STR_REGISTER + UPD7810_PSW:		sprintf(info->s = cpuintrf_temp_str(), "PSW :%02X", upd7810.psw); break;
-		case CPUINFO_STR_REGISTER + UPD7810_A:			sprintf(info->s = cpuintrf_temp_str(), "A   :%02X", upd7810.va.b.l); break;
-		case CPUINFO_STR_REGISTER + UPD7810_V:			sprintf(info->s = cpuintrf_temp_str(), "V   :%02X", upd7810.va.b.h); break;
-		case CPUINFO_STR_REGISTER + UPD7810_EA:			sprintf(info->s = cpuintrf_temp_str(), "EA  :%04X", upd7810.ea.w.l); break;
-		case CPUINFO_STR_REGISTER + UPD7810_BC:			sprintf(info->s = cpuintrf_temp_str(), "BC  :%04X", upd7810.bc.w.l); break;
-		case CPUINFO_STR_REGISTER + UPD7810_DE:			sprintf(info->s = cpuintrf_temp_str(), "DE  :%04X", upd7810.de.w.l); break;
-		case CPUINFO_STR_REGISTER + UPD7810_HL:			sprintf(info->s = cpuintrf_temp_str(), "HL  :%04X", upd7810.hl.w.l); break;
-		case CPUINFO_STR_REGISTER + UPD7810_A2:			sprintf(info->s = cpuintrf_temp_str(), "A'  :%02X", upd7810.va2.b.l); break;
-		case CPUINFO_STR_REGISTER + UPD7810_V2:			sprintf(info->s = cpuintrf_temp_str(), "V'  :%02X", upd7810.va2.b.h); break;
-		case CPUINFO_STR_REGISTER + UPD7810_EA2:		sprintf(info->s = cpuintrf_temp_str(), "EA' :%04X", upd7810.ea2.w.l); break;
-		case CPUINFO_STR_REGISTER + UPD7810_BC2:		sprintf(info->s = cpuintrf_temp_str(), "BC' :%04X", upd7810.bc2.w.l); break;
-		case CPUINFO_STR_REGISTER + UPD7810_DE2:		sprintf(info->s = cpuintrf_temp_str(), "DE' :%04X", upd7810.de2.w.l); break;
-		case CPUINFO_STR_REGISTER + UPD7810_HL2:		sprintf(info->s = cpuintrf_temp_str(), "HL' :%04X", upd7810.hl2.w.l); break;
-		case CPUINFO_STR_REGISTER + UPD7810_CNT0:		sprintf(info->s = cpuintrf_temp_str(), "CNT0:%02X", upd7810.cnt.b.l); break;
-		case CPUINFO_STR_REGISTER + UPD7810_CNT1:		sprintf(info->s = cpuintrf_temp_str(), "CNT1:%02X", upd7810.cnt.b.h); break;
-		case CPUINFO_STR_REGISTER + UPD7810_TM0:		sprintf(info->s = cpuintrf_temp_str(), "TM0 :%02X", upd7810.tm.b.l); break;
-		case CPUINFO_STR_REGISTER + UPD7810_TM1:		sprintf(info->s = cpuintrf_temp_str(), "TM1 :%02X", upd7810.tm.b.h); break;
-		case CPUINFO_STR_REGISTER + UPD7810_ECNT:		sprintf(info->s = cpuintrf_temp_str(), "ECNT:%04X", upd7810.ecnt.w.l); break;
-		case CPUINFO_STR_REGISTER + UPD7810_ECPT:		sprintf(info->s = cpuintrf_temp_str(), "ECPT:%04X", upd7810.ecnt.w.h); break;
-		case CPUINFO_STR_REGISTER + UPD7810_ETM0:		sprintf(info->s = cpuintrf_temp_str(), "ETM0:%04X", upd7810.etm.w.l); break;
-		case CPUINFO_STR_REGISTER + UPD7810_ETM1:		sprintf(info->s = cpuintrf_temp_str(), "ETM1:%04X", upd7810.etm.w.h); break;
-		case CPUINFO_STR_REGISTER + UPD7810_MA:			sprintf(info->s = cpuintrf_temp_str(), "MA  :%02X", upd7810.ma); break;
-		case CPUINFO_STR_REGISTER + UPD7810_MB:			sprintf(info->s = cpuintrf_temp_str(), "MB  :%02X", upd7810.mb); break;
-		case CPUINFO_STR_REGISTER + UPD7810_MCC:		sprintf(info->s = cpuintrf_temp_str(), "MCC :%02X", upd7810.mcc); break;
-		case CPUINFO_STR_REGISTER + UPD7810_MC:			sprintf(info->s = cpuintrf_temp_str(), "MC  :%02X", upd7810.mc); break;
-		case CPUINFO_STR_REGISTER + UPD7810_MM:			sprintf(info->s = cpuintrf_temp_str(), "MM  :%02X", upd7810.mm); break;
-		case CPUINFO_STR_REGISTER + UPD7810_MF:			sprintf(info->s = cpuintrf_temp_str(), "MF  :%02X", upd7810.mf); break;
-		case CPUINFO_STR_REGISTER + UPD7810_TMM:		sprintf(info->s = cpuintrf_temp_str(), "TMM :%02X", upd7810.tmm); break;
-		case CPUINFO_STR_REGISTER + UPD7810_ETMM:		sprintf(info->s = cpuintrf_temp_str(), "ETMM:%02X", upd7810.etmm); break;
-		case CPUINFO_STR_REGISTER + UPD7810_EOM:		sprintf(info->s = cpuintrf_temp_str(), "EOM :%02X", upd7810.eom); break;
-		case CPUINFO_STR_REGISTER + UPD7810_SML:		sprintf(info->s = cpuintrf_temp_str(), "SML :%02X", upd7810.sml); break;
-		case CPUINFO_STR_REGISTER + UPD7810_SMH:		sprintf(info->s = cpuintrf_temp_str(), "SMH :%02X", upd7810.smh); break;
-		case CPUINFO_STR_REGISTER + UPD7810_ANM:		sprintf(info->s = cpuintrf_temp_str(), "ANM :%02X", upd7810.anm); break;
-		case CPUINFO_STR_REGISTER + UPD7810_MKL:		sprintf(info->s = cpuintrf_temp_str(), "MKL :%02X", upd7810.mkl); break;
-		case CPUINFO_STR_REGISTER + UPD7810_MKH:		sprintf(info->s = cpuintrf_temp_str(), "MKH :%02X", upd7810.mkh); break;
-		case CPUINFO_STR_REGISTER + UPD7810_ZCM:		sprintf(info->s = cpuintrf_temp_str(), "ZCM :%02X", upd7810.zcm); break;
-		case CPUINFO_STR_REGISTER + UPD7810_CR0:		sprintf(info->s = cpuintrf_temp_str(), "CR0 :%02X", upd7810.cr0); break;
-		case CPUINFO_STR_REGISTER + UPD7810_CR1:		sprintf(info->s = cpuintrf_temp_str(), "CR1 :%02X", upd7810.cr1); break;
-		case CPUINFO_STR_REGISTER + UPD7810_CR2:		sprintf(info->s = cpuintrf_temp_str(), "CR2 :%02X", upd7810.cr2); break;
-		case CPUINFO_STR_REGISTER + UPD7810_CR3:		sprintf(info->s = cpuintrf_temp_str(), "CR3 :%02X", upd7810.cr3); break;
-		case CPUINFO_STR_REGISTER + UPD7810_RXB:		sprintf(info->s = cpuintrf_temp_str(), "RXB :%02X", upd7810.rxb); break;
-		case CPUINFO_STR_REGISTER + UPD7810_TXB:		sprintf(info->s = cpuintrf_temp_str(), "TXB :%02X", upd7810.txb); break;
-		case CPUINFO_STR_REGISTER + UPD7810_TXD:		sprintf(info->s = cpuintrf_temp_str(), "TXD :%d", upd7810.txd); break;
-		case CPUINFO_STR_REGISTER + UPD7810_RXD:		sprintf(info->s = cpuintrf_temp_str(), "RXD :%d", upd7810.rxd); break;
-		case CPUINFO_STR_REGISTER + UPD7810_SCK:		sprintf(info->s = cpuintrf_temp_str(), "SCK :%d", upd7810.sck); break;
-		case CPUINFO_STR_REGISTER + UPD7810_TI:			sprintf(info->s = cpuintrf_temp_str(), "TI  :%d", upd7810.ti); break;
-		case CPUINFO_STR_REGISTER + UPD7810_TO:			sprintf(info->s = cpuintrf_temp_str(), "TO  :%d", upd7810.to); break;
-		case CPUINFO_STR_REGISTER + UPD7810_CI:			sprintf(info->s = cpuintrf_temp_str(), "CI  :%d", upd7810.ci); break;
-		case CPUINFO_STR_REGISTER + UPD7810_CO0:		sprintf(info->s = cpuintrf_temp_str(), "CO0 :%d", upd7810.co0 & 1); break;
-		case CPUINFO_STR_REGISTER + UPD7810_CO1:		sprintf(info->s = cpuintrf_temp_str(), "CO1 :%d", upd7810.co1 & 1); break;
+	case CPUINFO_STR_REGISTER + UPD7810_PC :                 sprintf(info->s = cpuintrf_temp_str(), "PC  :%04X", upd7810.pc.w.l); break;
+	case CPUINFO_STR_REGISTER + UPD7810_SP :                 sprintf(info->s = cpuintrf_temp_str(), "SP  :%04X", upd7810.sp.w.l); break;
+	case CPUINFO_STR_REGISTER + UPD7810_PSW :                sprintf(info->s = cpuintrf_temp_str(), "PSW :%02X", upd7810.psw); break;
+	case CPUINFO_STR_REGISTER + UPD7810_A :                  sprintf(info->s = cpuintrf_temp_str(), "A   :%02X", upd7810.va.b.l); break;
+	case CPUINFO_STR_REGISTER + UPD7810_V :                  sprintf(info->s = cpuintrf_temp_str(), "V   :%02X", upd7810.va.b.h); break;
+	case CPUINFO_STR_REGISTER + UPD7810_EA :                 sprintf(info->s = cpuintrf_temp_str(), "EA  :%04X", upd7810.ea.w.l); break;
+	case CPUINFO_STR_REGISTER + UPD7810_BC :                 sprintf(info->s = cpuintrf_temp_str(), "BC  :%04X", upd7810.bc.w.l); break;
+	case CPUINFO_STR_REGISTER + UPD7810_DE :                 sprintf(info->s = cpuintrf_temp_str(), "DE  :%04X", upd7810.de.w.l); break;
+	case CPUINFO_STR_REGISTER + UPD7810_HL :                 sprintf(info->s = cpuintrf_temp_str(), "HL  :%04X", upd7810.hl.w.l); break;
+	case CPUINFO_STR_REGISTER + UPD7810_A2 :                 sprintf(info->s = cpuintrf_temp_str(), "A'  :%02X", upd7810.va2.b.l); break;
+	case CPUINFO_STR_REGISTER + UPD7810_V2 :                 sprintf(info->s = cpuintrf_temp_str(), "V'  :%02X", upd7810.va2.b.h); break;
+	case CPUINFO_STR_REGISTER + UPD7810_EA2 :                sprintf(info->s = cpuintrf_temp_str(), "EA' :%04X", upd7810.ea2.w.l); break;
+	case CPUINFO_STR_REGISTER + UPD7810_BC2 :                sprintf(info->s = cpuintrf_temp_str(), "BC' :%04X", upd7810.bc2.w.l); break;
+	case CPUINFO_STR_REGISTER + UPD7810_DE2 :                sprintf(info->s = cpuintrf_temp_str(), "DE' :%04X", upd7810.de2.w.l); break;
+	case CPUINFO_STR_REGISTER + UPD7810_HL2 :                sprintf(info->s = cpuintrf_temp_str(), "HL' :%04X", upd7810.hl2.w.l); break;
+	case CPUINFO_STR_REGISTER + UPD7810_CNT0 :               sprintf(info->s = cpuintrf_temp_str(), "CNT0:%02X", upd7810.cnt.b.l); break;
+	case CPUINFO_STR_REGISTER + UPD7810_CNT1 :               sprintf(info->s = cpuintrf_temp_str(), "CNT1:%02X", upd7810.cnt.b.h); break;
+	case CPUINFO_STR_REGISTER + UPD7810_TM0 :                sprintf(info->s = cpuintrf_temp_str(), "TM0 :%02X", upd7810.tm.b.l); break;
+	case CPUINFO_STR_REGISTER + UPD7810_TM1 :                sprintf(info->s = cpuintrf_temp_str(), "TM1 :%02X", upd7810.tm.b.h); break;
+	case CPUINFO_STR_REGISTER + UPD7810_ECNT :               sprintf(info->s = cpuintrf_temp_str(), "ECNT:%04X", upd7810.ecnt.w.l); break;
+	case CPUINFO_STR_REGISTER + UPD7810_ECPT :               sprintf(info->s = cpuintrf_temp_str(), "ECPT:%04X", upd7810.ecnt.w.h); break;
+	case CPUINFO_STR_REGISTER + UPD7810_ETM0 :               sprintf(info->s = cpuintrf_temp_str(), "ETM0:%04X", upd7810.etm.w.l); break;
+	case CPUINFO_STR_REGISTER + UPD7810_ETM1 :               sprintf(info->s = cpuintrf_temp_str(), "ETM1:%04X", upd7810.etm.w.h); break;
+	case CPUINFO_STR_REGISTER + UPD7810_MA :                 sprintf(info->s = cpuintrf_temp_str(), "MA  :%02X", upd7810.ma); break;
+	case CPUINFO_STR_REGISTER + UPD7810_MB :                 sprintf(info->s = cpuintrf_temp_str(), "MB  :%02X", upd7810.mb); break;
+	case CPUINFO_STR_REGISTER + UPD7810_MCC :                sprintf(info->s = cpuintrf_temp_str(), "MCC :%02X", upd7810.mcc); break;
+	case CPUINFO_STR_REGISTER + UPD7810_MC :                 sprintf(info->s = cpuintrf_temp_str(), "MC  :%02X", upd7810.mc); break;
+	case CPUINFO_STR_REGISTER + UPD7810_MM :                 sprintf(info->s = cpuintrf_temp_str(), "MM  :%02X", upd7810.mm); break;
+	case CPUINFO_STR_REGISTER + UPD7810_MF :                 sprintf(info->s = cpuintrf_temp_str(), "MF  :%02X", upd7810.mf); break;
+	case CPUINFO_STR_REGISTER + UPD7810_TMM :                sprintf(info->s = cpuintrf_temp_str(), "TMM :%02X", upd7810.tmm); break;
+	case CPUINFO_STR_REGISTER + UPD7810_ETMM :               sprintf(info->s = cpuintrf_temp_str(), "ETMM:%02X", upd7810.etmm); break;
+	case CPUINFO_STR_REGISTER + UPD7810_EOM :                sprintf(info->s = cpuintrf_temp_str(), "EOM :%02X", upd7810.eom); break;
+	case CPUINFO_STR_REGISTER + UPD7810_SML :                sprintf(info->s = cpuintrf_temp_str(), "SML :%02X", upd7810.sml); break;
+	case CPUINFO_STR_REGISTER + UPD7810_SMH :                sprintf(info->s = cpuintrf_temp_str(), "SMH :%02X", upd7810.smh); break;
+	case CPUINFO_STR_REGISTER + UPD7810_ANM :                sprintf(info->s = cpuintrf_temp_str(), "ANM :%02X", upd7810.anm); break;
+	case CPUINFO_STR_REGISTER + UPD7810_MKL :                sprintf(info->s = cpuintrf_temp_str(), "MKL :%02X", upd7810.mkl); break;
+	case CPUINFO_STR_REGISTER + UPD7810_MKH :                sprintf(info->s = cpuintrf_temp_str(), "MKH :%02X", upd7810.mkh); break;
+	case CPUINFO_STR_REGISTER + UPD7810_ZCM :                sprintf(info->s = cpuintrf_temp_str(), "ZCM :%02X", upd7810.zcm); break;
+	case CPUINFO_STR_REGISTER + UPD7810_CR0 :                sprintf(info->s = cpuintrf_temp_str(), "CR0 :%02X", upd7810.cr0); break;
+	case CPUINFO_STR_REGISTER + UPD7810_CR1 :                sprintf(info->s = cpuintrf_temp_str(), "CR1 :%02X", upd7810.cr1); break;
+	case CPUINFO_STR_REGISTER + UPD7810_CR2 :                sprintf(info->s = cpuintrf_temp_str(), "CR2 :%02X", upd7810.cr2); break;
+	case CPUINFO_STR_REGISTER + UPD7810_CR3 :                sprintf(info->s = cpuintrf_temp_str(), "CR3 :%02X", upd7810.cr3); break;
+	case CPUINFO_STR_REGISTER + UPD7810_RXB :                sprintf(info->s = cpuintrf_temp_str(), "RXB :%02X", upd7810.rxb); break;
+	case CPUINFO_STR_REGISTER + UPD7810_TXB :                sprintf(info->s = cpuintrf_temp_str(), "TXB :%02X", upd7810.txb); break;
+	case CPUINFO_STR_REGISTER + UPD7810_TXD :                sprintf(info->s = cpuintrf_temp_str(), "TXD :%d", upd7810.txd); break;
+	case CPUINFO_STR_REGISTER + UPD7810_RXD :                sprintf(info->s = cpuintrf_temp_str(), "RXD :%d", upd7810.rxd); break;
+	case CPUINFO_STR_REGISTER + UPD7810_SCK :                sprintf(info->s = cpuintrf_temp_str(), "SCK :%d", upd7810.sck); break;
+	case CPUINFO_STR_REGISTER + UPD7810_TI :                 sprintf(info->s = cpuintrf_temp_str(), "TI  :%d", upd7810.ti); break;
+	case CPUINFO_STR_REGISTER + UPD7810_TO :                 sprintf(info->s = cpuintrf_temp_str(), "TO  :%d", upd7810.to); break;
+	case CPUINFO_STR_REGISTER + UPD7810_CI :                 sprintf(info->s = cpuintrf_temp_str(), "CI  :%d", upd7810.ci); break;
+	case CPUINFO_STR_REGISTER + UPD7810_CO0 :                sprintf(info->s = cpuintrf_temp_str(), "CO0 :%d", upd7810.co0 & 1); break;
+	case CPUINFO_STR_REGISTER + UPD7810_CO1 :                sprintf(info->s = cpuintrf_temp_str(), "CO1 :%d", upd7810.co1 & 1); break;
 	}
 }
 
-
-void upd7807_get_info(UINT32 state, union cpuinfo *info)
+void upd7807_get_info(UINT32 state, union cpuinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are returned as pointers to data or functions */
-		case CPUINFO_PTR_RESET:							info->reset = upd7807_reset;			break;
-		case CPUINFO_PTR_DISASSEMBLE:					info->disassemble = upd7807_dasm;		break;
+	switch (state) {
+	/* the following bits of info are returned as pointers to data or functions */
+	case CPUINFO_PTR_RESET :                                                 info->reset = upd7807_reset; break;
+	case CPUINFO_PTR_DISASSEMBLE :                                   info->disassemble = upd7807_dasm; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "uPD7807"); break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case CPUINFO_STR_NAME :                                                  strcpy(info->s = cpuintrf_temp_str(), "uPD7807"); break;
 
-		default:
-			upd7810_get_info(state, info);
-			break;
+	default :
+		upd7810_get_info(state, info);
+		break;
 	}
 }
+

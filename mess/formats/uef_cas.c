@@ -16,10 +16,10 @@
 #include "zlib.h"
 #include "osdepend.h"
 
-#define UEF_WAV_FREQUENCY	4800
-#define WAVE_LOW	-32768
-#define WAVE_HIGH	32767
-#define WAVE_NULL	0
+#define UEF_WAV_FREQUENCY 4800
+#define WAVE_LOW          -32768
+#define WAVE_HIGH         32767
+#define WAVE_NULL         0
 
 static const UINT8 UEF_HEADER[10] = { 0x55, 0x45, 0x46, 0x20, 0x46, 0x69, 0x6c, 0x65, 0x21, 0x00 };
 
@@ -31,138 +31,140 @@ static const UINT8 UEF_HEADER[10] = { 0x55, 0x45, 0x46, 0x20, 0x46, 0x69, 0x6c, 
  */
 
 /* gzip flag byte */
-#define ASCII_FLAG	0x01 /* bit 0 set: file probably ascii text */
-#define HEAD_CRC	0x02 /* bit 1 set: header CRC present */
-#define EXTRA_FIELD	0x04 /* bit 2 set: extra field present */
-#define ORIG_NAME	0x08 /* bit 3 set: original file name present */
-#define COMMENT		0x10 /* bit 4 set: file comment present */
-#define RESERVED	0xE0 /* bits 5..7: reserved */
+#define ASCII_FLAG  0x01 /* bit 0 set: file probably ascii text */
+#define HEAD_CRC    0x02 /* bit 1 set: header CRC present */
+#define EXTRA_FIELD 0x04 /* bit 2 set: extra field present */
+#define ORIG_NAME   0x08 /* bit 3 set: original file name present */
+#define COMMENT     0x10 /* bit 4 set: file comment present */
+#define RESERVED    0xE0 /* bits 5..7: reserved */
 
-static const UINT8* skip_gz_header( const UINT8 *p ) {
+static const UINT8* skip_gz_header(const UINT8* p)
+{
 	UINT8 method, flags;
 	/* skip initial 1f 8b header */
 	p += 2;
 	/* get method and flags */
 	method = *p; p++;
 	flags = *p; p++;
-	if ( method != Z_DEFLATED || ( flags & RESERVED ) != 0 ) {
+	if (method != Z_DEFLATED || (flags & RESERVED) != 0) {
 		return NULL;
 	}
 	/* Skip time, xflags and OS code */
 	p += 6;
 
 	/* Skip the extra field */
-	if ( ( flags & EXTRA_FIELD ) != 0 ) {
-		int len = ( p[1] << 8 ) | p[0];
+	if ((flags & EXTRA_FIELD) != 0) {
+		int len = (p[1] << 8) | p[0];
 		p += 2 + len;
 	}
 	/* Skip the original file name */
-	if ( ( flags & ORIG_NAME ) != 0 ) {
+	if ((flags & ORIG_NAME) != 0) {
 		for ( ; *p; p++ );
 	}
 	/* Skip the .gz file comment */
-	if ( ( flags & COMMENT ) != 0 ) {
-		for( ; *p; p++ );
+	if ((flags & COMMENT) != 0) {
+		for ( ; *p; p++ );
 	}
 	/* Skip the header crc */
-	if ( ( flags & HEAD_CRC ) != 0 ) {
+	if ((flags & HEAD_CRC) != 0) {
 		p += 2;
 	}
 	return p;
 }
 
-UINT8 *gz_ptr = NULL;
+UINT8* gz_ptr = NULL;
 
-static int uef_cas_to_wav_size( const UINT8 *casdata, int caslen ) {
-	int	pos, size;
+static int uef_cas_to_wav_size(const UINT8* casdata, int caslen)
+{
+	int pos, size;
 
-	if ( casdata[0] == 0x1f && casdata[1] == 0x8b ) {
+	if (casdata[0] == 0x1f && casdata[1] == 0x8b) {
 		int err;
 		z_stream d_stream;
-		int inflate_size = ( casdata[ caslen - 1 ] << 24 ) | ( casdata[ caslen - 2 ] << 16 ) | ( casdata[ caslen - 3 ] << 8 ) | casdata[ caslen - 4 ];
-		const UINT8 *in_ptr = skip_gz_header( casdata );
+		int inflate_size = (casdata[ caslen - 1 ] << 24) | (casdata[ caslen - 2 ] << 16) | (casdata[ caslen - 3 ] << 8) | casdata[ caslen - 4 ];
+		const UINT8* in_ptr = skip_gz_header(casdata);
 
-		if ( in_ptr == NULL ) {
+		if (in_ptr == NULL) {
 			goto cleanup;
 		}
-		gz_ptr = (UINT8*) auto_malloc( inflate_size );
+		gz_ptr = (UINT8*)auto_malloc(inflate_size);
 
 		d_stream.zalloc = 0;
 		d_stream.zfree = 0;
 		d_stream.opaque = 0;
-		d_stream.next_in = (unsigned char *)in_ptr;
-		d_stream.avail_in = caslen - ( in_ptr - casdata );
+		d_stream.next_in = (unsigned char*)in_ptr;
+		d_stream.avail_in = caslen - (in_ptr - casdata);
 		d_stream.next_out = gz_ptr;
 		d_stream.avail_out = inflate_size;
 
-		err = inflateInit2( &d_stream, -MAX_WBITS );
-		if ( err != Z_OK ) {
-			logerror( "inflateInit2 error: %d\n", err );
+		err = inflateInit2(&d_stream, -MAX_WBITS);
+		if (err != Z_OK) {
+			logerror("inflateInit2 error: %d\n", err);
 			goto cleanup;
 		}
-		err = inflate( &d_stream, Z_NO_FLUSH );
-		if ( err != Z_STREAM_END && err != Z_OK ) {
-			logerror( "inflate error: %d\n", err );
+		err = inflate(&d_stream, Z_NO_FLUSH);
+		if (err != Z_STREAM_END && err != Z_OK) {
+			logerror("inflate error: %d\n", err);
 			goto cleanup;
 		}
-		err = inflateEnd( &d_stream );
-		if ( err != Z_OK ) {
-			logerror( "inflateEnd error: %d\n", err );
+		err = inflateEnd(&d_stream);
+		if (err != Z_OK) {
+			logerror("inflateEnd error: %d\n", err);
 			goto cleanup;
 		}
 		caslen = inflate_size;
 		casdata = gz_ptr;
 	}
 
-	if ( caslen < 18 ) {
-		logerror( "uef_cas_to_wav_size: cassette image too small\n" );
+	if (caslen < 18) {
+		logerror("uef_cas_to_wav_size: cassette image too small\n");
 		goto cleanup;
 	}
-	if ( memcmp( casdata, UEF_HEADER, sizeof(UEF_HEADER) ) ) {
-		logerror( "uef_cas_to_wav_size: cassette image has incompatible header\n" );
+	if (memcmp(casdata, UEF_HEADER, sizeof(UEF_HEADER))) {
+		logerror("uef_cas_to_wav_size: cassette image has incompatible header\n");
 		goto cleanup;
 	}
 
-	logerror( "UEF: Determinig tape size\n" );
+	logerror("UEF: Determinig tape size\n");
 	size = 0;
 	pos = sizeof(UEF_HEADER) + 2;
-	while( pos < caslen ) {
-		int chunk_type = ( casdata[pos+1] << 8 ) | casdata[pos];
-		int chunk_length = ( casdata[pos+5] << 24 ) | ( casdata[pos+4] << 16 ) | ( casdata[pos+3] << 8 ) | casdata[pos+2];
+	while (pos < caslen) {
+		int chunk_type = (casdata[pos + 1] << 8) | casdata[pos];
+		int chunk_length = (casdata[pos + 5] << 24) | (casdata[pos + 4] << 16) | (casdata[pos + 3] << 8) | casdata[pos + 2];
 		int baud_length;
 
 		pos += 6;
-		switch( chunk_type ) {
-		case 0x0100:	/* implicit start/stop bit data block */
-			size += ( chunk_length * 10 ) * 4;
+		switch (chunk_type) {
+		case 0x0100 : /* implicit start/stop bit data block */
+			size += (chunk_length * 10) * 4;
 			break;
-		case 0x0101:	/* multiplexed data block */
-		case 0x0103:
-			logerror( "Unsupported chunk type: %04x\n", chunk_type );
+		case 0x0101 : /* multiplexed data block */
+		case 0x0103 :
+			logerror("Unsupported chunk type: %04x\n", chunk_type);
 			break;
-		case 0x0102:	/* explicit tape data block */
-			size += ( ( chunk_length * 10 ) - casdata[pos] ) * 4;
+		case 0x0102 : /* explicit tape data block */
+			size += ((chunk_length * 10) - casdata[pos]) * 4;
 			break;
-		case 0x0104:
-			logerror( "Unsupported chunk type: %04x\n", chunk_type );
+		case 0x0104 :
+			logerror("Unsupported chunk type: %04x\n", chunk_type);
 			break;
-		case 0x0110:
-			baud_length = ( casdata[pos+1] << 8 ) | casdata[pos];
+		case 0x0110 :
+			baud_length = (casdata[pos + 1] << 8) | casdata[pos];
 			size += baud_length * 2;
 			break;
-		case 0x0111:
-			logerror( "Unsupported chunk type: %04x\n", chunk_type );
+		case 0x0111 :
+			logerror("Unsupported chunk type: %04x\n", chunk_type);
 			break;
-		case 0x0112:
-			baud_length = ( casdata[pos+1] << 8 ) | casdata[pos];
-			size += baud_length * 2 ;
+		case 0x0112 :
+			baud_length = (casdata[pos + 1] << 8) | casdata[pos];
+			size += baud_length * 2;
 			break;
-		case 0x0113:
-		case 0x0114:
-		case 0x0115:
-		case 0x0116:
-		case 0x0120:
-			logerror( "Unsupported chunk type: %04x\n", chunk_type );
+		case 0x0113 :
+		case 0x0114 :
+		case 0x0115 :
+		case 0x0116 :
+		case 0x0120 :
+			logerror("Unsupported chunk type: %04x\n", chunk_type);
 			break;
 		}
 		pos += chunk_length;
@@ -171,21 +173,23 @@ static int uef_cas_to_wav_size( const UINT8 *casdata, int caslen ) {
 	return size;
 
 cleanup:
-	if ( gz_ptr ) {
-		free( gz_ptr );
+	if (gz_ptr) {
+		free(gz_ptr);
 		gz_ptr = NULL;
 	}
 	return -1;
 }
 
-static INT16* uef_cas_fill_null( INT16 *buffer ) {
+static INT16* uef_cas_fill_null(INT16* buffer)
+{
 	*buffer = WAVE_NULL; *buffer++;
 	*buffer = WAVE_NULL; *buffer++;
 	return buffer;
 }
 
-static INT16* uef_cas_fill_bit( INT16 *buffer, int bit ) {
-	if ( bit ) {
+static INT16* uef_cas_fill_bit(INT16* buffer, int bit)
+{
+	if (bit) {
 		*buffer = WAVE_LOW; buffer++;
 		*buffer = WAVE_HIGH; buffer++;
 		*buffer = WAVE_LOW; buffer++;
@@ -199,12 +203,13 @@ static INT16* uef_cas_fill_bit( INT16 *buffer, int bit ) {
 	return buffer;
 }
 
-static int uef_cas_fill_wave( INT16 *buffer, int length, UINT8 *bytes ) {
+static int uef_cas_fill_wave(INT16* buffer, int length, UINT8* bytes)
+{
 	int pos;
-	INT16 *p = buffer;
+	INT16* p = buffer;
 
-        if ( bytes[0] == 0x1f && bytes[1] == 0x8b ) {
-		if ( gz_ptr == NULL ) {
+	if (bytes[0] == 0x1f && bytes[1] == 0x8b) {
+		if (gz_ptr == NULL) {
 			return 1;
 		}
 		bytes = gz_ptr;
@@ -212,52 +217,52 @@ static int uef_cas_fill_wave( INT16 *buffer, int length, UINT8 *bytes ) {
 
 	pos = sizeof(UEF_HEADER) + 2;
 	length = length / 2;
-	while( length > 0 ) {
-		int chunk_type = ( bytes[pos+1] << 8 ) | bytes[pos];
-		int chunk_length = ( bytes[pos+5] << 24 ) | ( bytes[pos+4] << 16 ) | ( bytes[pos+3] << 8 ) | bytes[pos+2];
+	while (length > 0) {
+		int chunk_type = (bytes[pos + 1] << 8) | bytes[pos];
+		int chunk_length = (bytes[pos + 5] << 24) | (bytes[pos + 4] << 16) | (bytes[pos + 3] << 8) | bytes[pos + 2];
 
 		int baud_length, i, j;
-		UINT8 *c;
+		UINT8* c;
 		pos += 6;
-		switch( chunk_type ) {
-		case 0x0100:    /* implicit start/stop bit data block */
-			for( j = 0; j < chunk_length; j++ ) {
-				UINT8 byte = bytes[pos+j];
-				p = uef_cas_fill_bit( p, 0 );
-				for( i = 0; i < 8; i++ ) {
-					p = uef_cas_fill_bit( p, byte & 1 );
+		switch (chunk_type) {
+		case 0x0100 : /* implicit start/stop bit data block */
+			for ( j = 0; j < chunk_length; j++ ) {
+				UINT8 byte = bytes[pos + j];
+				p = uef_cas_fill_bit(p, 0);
+				for ( i = 0; i < 8; i++ ) {
+					p = uef_cas_fill_bit(p, byte & 1);
 					byte = byte >> 1;
 				}
-				p = uef_cas_fill_bit( p, 1 );
-				length -= ( 10 * 4 );
+				p = uef_cas_fill_bit(p, 1);
+				length -= (10 * 4);
 			}
 			break;
-		case 0x0101:    /* multiplexed data block */
-		case 0x0103:
-			logerror( "Unsupported chunk type: %04x\n", chunk_type );
+		case 0x0101 : /* multiplexed data block */
+		case 0x0103 :
+			logerror("Unsupported chunk type: %04x\n", chunk_type);
 			break;
-		case 0x0102:    /* explicit tape data block */
-			j = ( chunk_length * 10 ) - bytes[pos];
+		case 0x0102 : /* explicit tape data block */
+			j = (chunk_length * 10) - bytes[pos];
 			c = bytes + pos;
-			while( j ) {
+			while (j) {
 				UINT8 byte = *c;
-				for( i = 0; i < 8 && i < j; i++ ) {
-					p = uef_cas_fill_bit( p, byte & 1 );
+				for ( i = 0; i < 8 && i < j; i++ ) {
+					p = uef_cas_fill_bit(p, byte & 1);
 					byte = byte >> 1;
 					j--;
 				}
 				c++;
 			}
 			break;
-		case 0x0110:
-			for( baud_length = ( ( bytes[pos+1] << 8 ) | bytes[pos] ) ; baud_length; baud_length-- ) {
+		case 0x0110 :
+			for ( baud_length = ((bytes[pos + 1] << 8) | bytes[pos]) ; baud_length; baud_length-- ) {
 				*p = WAVE_LOW; p++;
 				*p = WAVE_HIGH; p++;
 				length -= 2;
 			}
 			break;
-		case 0x0112:
-			for( baud_length = ( ( bytes[pos+1] << 8 ) | bytes[pos] ) ; baud_length; baud_length-- ) {
+		case 0x0112 :
+			for ( baud_length = ((bytes[pos + 1] << 8) | bytes[pos]) ; baud_length; baud_length-- ) {
 				*p = WAVE_NULL; p++;
 				*p = WAVE_NULL; p++;
 				length -= 2;
@@ -270,21 +275,23 @@ static int uef_cas_fill_wave( INT16 *buffer, int length, UINT8 *bytes ) {
 }
 
 static struct CassetteLegacyWaveFiller uef_legacy_fill_wave = {
-	uef_cas_fill_wave,				/* fill_wave */
-	-1,						/* chunk_size */
-	0,						/* chunk_samples */
-	uef_cas_to_wav_size,				/* chunk_sample_calc */
-	UEF_WAV_FREQUENCY,				/* sample_frequency */
-	0,						/* header_samples */
-	0						/* trailer_samples */
+	uef_cas_fill_wave,   /* fill_wave */
+	-1,                  /* chunk_size */
+	0,                   /* chunk_samples */
+	uef_cas_to_wav_size, /* chunk_sample_calc */
+	UEF_WAV_FREQUENCY,   /* sample_frequency */
+	0,                   /* header_samples */
+	0                    /* trailer_samples */
 };
 
-static casserr_t uef_cassette_identify( cassette_image *cassette, struct CassetteOptions *opts ) {
-	return cassette_legacy_identify( cassette, opts, &uef_legacy_fill_wave );
+static casserr_t uef_cassette_identify(cassette_image* cassette, struct CassetteOptions* opts)
+{
+	return cassette_legacy_identify(cassette, opts, &uef_legacy_fill_wave);
 }
 
-static casserr_t uef_cassette_load( cassette_image *cassette ) {
-	return cassette_legacy_construct( cassette, &uef_legacy_fill_wave );
+static casserr_t uef_cassette_load(cassette_image* cassette)
+{
+	return cassette_legacy_construct(cassette, &uef_legacy_fill_wave);
 }
 
 struct CassetteFormat uef_cassette_format = {
@@ -295,6 +302,6 @@ struct CassetteFormat uef_cassette_format = {
 };
 
 CASSETTE_FORMATLIST_START(uef_cassette_formats)
-	CASSETTE_FORMAT(uef_cassette_format)
+CASSETTE_FORMAT(uef_cassette_format)
 CASSETTE_FORMATLIST_END
 

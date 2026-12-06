@@ -41,6 +41,7 @@
  * The steep direction threshold is 12/5 (2.4).
  * Blending coefficients and order follow xBRZ 1.9.
  */
+/* *INDENT-OFF* */
 #define XBRZ4(fmt, B, C, D, E, F, G, H, I, TR, BL, BR, N3, N7, N10, N11, N12, N13, N14, N15) \
 	do { \
 		if ((BR) != XBRZ_NONE) { \
@@ -96,6 +97,7 @@
 			} \
 		} \
 	} while (0)
+/* *INDENT-ON* */
 
 void xbrz4x_16_565_def(interp_uint16* dst0, interp_uint16* dst1, interp_uint16* dst2, interp_uint16* dst3, const interp_uint16* src0, const interp_uint16* src1, const interp_uint16* src2, const interp_uint16* src3, const interp_uint16* src4, unsigned count);
 void xbrz4x_16_555_def(interp_uint16* dst0, interp_uint16* dst1, interp_uint16* dst2, interp_uint16* dst3, const interp_uint16* src0, const interp_uint16* src1, const interp_uint16* src2, const interp_uint16* src3, const interp_uint16* src4, unsigned count);
@@ -109,3 +111,4 @@ void xbrz4x_16_555_neon(interp_uint16* dst0, interp_uint16* dst1, interp_uint16*
 void xbrz4x_32_neon(interp_uint32* dst0, interp_uint32* dst1, interp_uint32* dst2, interp_uint32* dst3, const interp_uint32* src0, const interp_uint32* src1, const interp_uint32* src2, const interp_uint32* src3, const interp_uint32* src4, unsigned count);
 
 #endif
+

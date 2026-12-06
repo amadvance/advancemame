@@ -12,12 +12,11 @@
 #include "sound/speaker.h"
 #include "image.h"
 
-#define	JUPITER_NONE	0
-#define	JUPITER_ACE	1
-#define	JUPITER_TAP	2
+#define JUPITER_NONE 0
+#define JUPITER_ACE  1
+#define JUPITER_TAP  2
 
-static struct
-{
+static struct {
 	UINT8 hdr_type;
 	UINT8 hdr_name[10];
 	UINT16 hdr_len;
@@ -29,7 +28,7 @@ static struct
 }
 jupiter_tape;
 
-static UINT8 *jupiter_data = NULL;
+static UINT8* jupiter_data = NULL;
 static int jupiter_data_type = JUPITER_NONE;
 
 static void jupiter_machine_stop(void);
@@ -37,20 +36,16 @@ static void jupiter_machine_stop(void);
 /**
  * Only gets called at the start of a cpu time slice
  */
-OPBASE_HANDLER( jupiter_opbaseoverride )
+OPBASE_HANDLER(jupiter_opbaseoverride)
 {
 	int loop;
 	unsigned short tmpword;
 
-	if (address == 0x059d)
-	{
-		if (jupiter_data_type == JUPITER_ACE)
-		{
+	if (address == 0x059d) {
+		if (jupiter_data_type == JUPITER_ACE) {
 			for (loop = 0; loop < 0x6000; loop++)
 				program_write_byte(loop + 0x2000, jupiter_data[loop]);
-		}
-		else if (jupiter_data_type == JUPITER_TAP)
-		{
+		} else if (jupiter_data_type == JUPITER_TAP) {
 
 			for (loop = 0; loop < jupiter_tape.dat_len; loop++)
 				program_write_byte(loop + jupiter_tape.hdr_addr, jupiter_data[loop]);
@@ -67,59 +62,55 @@ OPBASE_HANDLER( jupiter_opbaseoverride )
 			program_write_byte(0x3c3b, tmpword & 0xff);
 			program_write_byte(0x3c3c, (tmpword >> 8) & 0xff);
 
-			program_write_byte(0x3c45, 0x0c);	/* ? */
+			program_write_byte(0x3c45, 0x0c); /* ? */
 
 			program_write_byte(0x3c4c, jupiter_tape.hdr_3c4c);
 			program_write_byte(0x3c4d, jupiter_tape.hdr_3c4d);
 
-			if (!program_read_byte(0x3c57) && !program_read_byte(0x3c58))
-			{
+			if (!program_read_byte(0x3c57) && !program_read_byte(0x3c58)) {
 				program_write_byte(0x3c57, 0x49);
 				program_write_byte(0x3c58, 0x3c);
 			}
 		}
 	}
-	return (-1);
+	return -1;
 }
 
-static	int	jupiter_ramsize = 2;
+static int jupiter_ramsize = 2;
 
-MACHINE_START( jupiter )
+MACHINE_START(jupiter)
 {
 	logerror("jupiter_init\r\n");
-	logerror("data: %08lX\n", (long) jupiter_data);
+	logerror("data: %08lX\n", (long)jupiter_data);
 
-	if (readinputport(8) != jupiter_ramsize)
-	{
+	if (readinputport(8) != jupiter_ramsize) {
 		jupiter_ramsize = readinputport(8);
-		switch (jupiter_ramsize)
-		{
-			case 03:
-			case 02:
-				memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8800, 0xffff, 0, 0, MWA8_RAM);
-				memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8800, 0xffff, 0, 0, MRA8_RAM);
-				memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4800, 0x87ff, 0, 0, MWA8_RAM);
-				memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4800, 0x87ff, 0, 0, MRA8_RAM);
-				break;
-			case 01:
-				memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8800, 0xffff, 0, 0, MWA8_NOP);
-				memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8800, 0xffff, 0, 0, MRA8_NOP);
-				memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4800, 0x87ff, 0, 0, MWA8_RAM);
-				memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4800, 0x87ff, 0, 0, MRA8_RAM);
-				break;
-			case 00:
-				memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8800, 0xffff, 0, 0, MWA8_NOP);
-				memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8800, 0xffff, 0, 0, MRA8_NOP);
-				memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4800, 0x87ff, 0, 0, MWA8_NOP);
-				memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4800, 0x87ff, 0, 0, MRA8_NOP);
-				break;
+		switch (jupiter_ramsize) {
+		case 03 :
+		case 02 :
+			memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8800, 0xffff, 0, 0, MWA8_RAM);
+			memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8800, 0xffff, 0, 0, MRA8_RAM);
+			memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4800, 0x87ff, 0, 0, MWA8_RAM);
+			memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4800, 0x87ff, 0, 0, MRA8_RAM);
+			break;
+		case 01 :
+			memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8800, 0xffff, 0, 0, MWA8_NOP);
+			memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8800, 0xffff, 0, 0, MRA8_NOP);
+			memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4800, 0x87ff, 0, 0, MWA8_RAM);
+			memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4800, 0x87ff, 0, 0, MRA8_RAM);
+			break;
+		case 00 :
+			memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8800, 0xffff, 0, 0, MWA8_NOP);
+			memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8800, 0xffff, 0, 0, MRA8_NOP);
+			memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4800, 0x87ff, 0, 0, MWA8_NOP);
+			memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4800, 0x87ff, 0, 0, MRA8_NOP);
+			break;
 		}
 
 	}
-	if (jupiter_data)
-	{
-		logerror("data: %p. type: %d.\n", (void *)jupiter_data,
-											(int) jupiter_data_type);
+	if (jupiter_data) {
+		logerror("data: %p. type: %d.\n", (void*)jupiter_data,
+			(int)jupiter_data_type);
 		memory_set_opbase_handler(0, jupiter_opbaseoverride);
 	}
 
@@ -129,8 +120,7 @@ MACHINE_START( jupiter )
 
 static void jupiter_machine_stop(void)
 {
-	if (jupiter_data)
-	{
+	if (jupiter_data) {
 		free(jupiter_data);
 		jupiter_data = NULL;
 		jupiter_data_type = JUPITER_NONE;
@@ -146,75 +136,69 @@ static void jupiter_machine_stop(void)
  * ED <cnt> <byt>   : repeat <byt> count <cnt:3-240> times
  * <byt>        : <byt>
  */
-DEVICE_LOAD( jupiter_ace )
+DEVICE_LOAD(jupiter_ace)
 {
 	unsigned char jupiter_repeat, jupiter_byte, loop;
 	int done, jupiter_index;
 
 	if (jupiter_data_type != JUPITER_NONE)
-		return (0);
+		return 0;
 
 	done = 0;
 	jupiter_index = 0;
 
-	if ((jupiter_data = malloc(0x6000)))
-	{
+	if ((jupiter_data = malloc(0x6000))) {
 		logerror("Loading file %s.\r\n", image_filename(image));
-		while (!done && (jupiter_index < 0x6001))
-		{
+		while (!done && (jupiter_index < 0x6001)) {
 			mame_fread(file, &jupiter_byte, 1);
-			if (jupiter_byte == 0xed)
-			{
+			if (jupiter_byte == 0xed) {
 				mame_fread(file, &jupiter_byte, 1);
-				switch (jupiter_byte)
-				{
-				case 0x00:
+				switch (jupiter_byte) {
+				case 0x00 :
 					logerror("File loaded!\r\n");
 					done = 1;
 					break;
-				case 0x01:
+				case 0x01 :
 					mame_fread(file, &jupiter_byte, 1);
 					jupiter_data[jupiter_index++] = jupiter_byte;
 					break;
-				case 0x02:
+				case 0x02 :
 					logerror("Sequence 0xED 0x02 found in .ace file\r\n");
 					break;
-				default:
+				default :
 					mame_fread(file, &jupiter_repeat, 1);
 					for (loop = 0; loop < jupiter_byte; loop++)
 						jupiter_data[jupiter_index++] = jupiter_repeat;
 					break;
 				}
-			}
-			else
+			} else
 				jupiter_data[jupiter_index++] = jupiter_byte;
 		}
 	}
-	if (!done)
-	{
+	if (!done) {
 		logerror("file not loaded\r\n");
-		return (1);
+		return 1;
 	}
 
 	logerror("Decoded %d bytes.\r\n", jupiter_index);
 	jupiter_data_type = JUPITER_ACE;
 
-	logerror("data: %p\n", (void *)jupiter_data);
-	return (0);
+	logerror("data: %p\n", (void*)jupiter_data);
+	return 0;
 }
 
-DEVICE_LOAD( jupiter_tap )
+DEVICE_LOAD(jupiter_tap)
 {
 	UINT8 inpbyt;
 	int loop;
 	UINT16 hdr_len;
 
 	if (jupiter_data_type != JUPITER_NONE)
-		return (0);
+		return 0;
 
 	logerror("Loading file %s.\r\n", image_filename(image));
 
-    mame_fread(file, &inpbyt, 1);
+	mame_fread(file, &inpbyt, 1);
 	hdr_len = inpbyt;
 	mame_fread(file, &inpbyt, 1);
 	hdr_len += (inpbyt * 256);
@@ -245,77 +229,74 @@ DEVICE_LOAD( jupiter_tap )
 	mame_fread(file, &inpbyt, 1);
 	jupiter_tape.dat_len += (inpbyt * 256);
 
-	if ((jupiter_data = malloc(jupiter_tape.dat_len)))
-	{
+	if ((jupiter_data = malloc(jupiter_tape.dat_len))) {
 		mame_fread(file, jupiter_data, jupiter_tape.dat_len);
 		jupiter_data_type = JUPITER_TAP;
 		logerror("File loaded\r\n");
 	}
 
-	if (!jupiter_data)
-	{
+	if (!jupiter_data) {
 		logerror("file not loaded\r\n");
-		return (1);
+		return 1;
 	}
 
-	return (0);
+	return 0;
 
 }
 
-DEVICE_UNLOAD( jupiter_tap )
+DEVICE_UNLOAD(jupiter_tap)
 {
 	logerror("jupiter_tap_unload\n");
-	if (jupiter_data)
-	{
+	if (jupiter_data) {
 		free(jupiter_data);
 		jupiter_data = NULL;
 		jupiter_data_type = JUPITER_NONE;
 	}
 }
 
- READ8_HANDLER ( jupiter_port_fefe_r )
+READ8_HANDLER(jupiter_port_fefe_r)
 {
-	return (readinputport (0));
+	return readinputport(0);
 }
 
- READ8_HANDLER ( jupiter_port_fdfe_r )
+READ8_HANDLER(jupiter_port_fdfe_r)
 {
-	return (readinputport (1));
+	return readinputport(1);
 }
 
- READ8_HANDLER ( jupiter_port_fbfe_r )
+READ8_HANDLER(jupiter_port_fbfe_r)
 {
-	return (readinputport (2));
+	return readinputport(2);
 }
 
- READ8_HANDLER ( jupiter_port_f7fe_r )
+READ8_HANDLER(jupiter_port_f7fe_r)
 {
-	return (readinputport (3));
+	return readinputport(3);
 }
 
- READ8_HANDLER ( jupiter_port_effe_r )
+READ8_HANDLER(jupiter_port_effe_r)
 {
-	return (readinputport (4));
+	return readinputport(4);
 }
 
- READ8_HANDLER ( jupiter_port_dffe_r )
+READ8_HANDLER(jupiter_port_dffe_r)
 {
-	return (readinputport (5));
+	return readinputport(5);
 }
 
- READ8_HANDLER ( jupiter_port_bffe_r )
+READ8_HANDLER(jupiter_port_bffe_r)
 {
-	return (readinputport (6));
+	return readinputport(6);
 }
 
- READ8_HANDLER ( jupiter_port_7ffe_r )
+READ8_HANDLER(jupiter_port_7ffe_r)
 {
-	speaker_level_w(0,0);
-	return (readinputport (7));
+	speaker_level_w(0, 0);
+	return readinputport(7);
 }
 
-WRITE8_HANDLER ( jupiter_port_fe_w )
+WRITE8_HANDLER(jupiter_port_fe_w)
 {
-	speaker_level_w(0,1);
+	speaker_level_w(0, 1);
 }
 

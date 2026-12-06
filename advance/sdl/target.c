@@ -40,8 +40,8 @@
 #include "SDL.h"
 
 struct target_context {
-	unsigned size_x; /**< Screen size. 0 if not detectable. */
-	unsigned size_y; /**< Screen size. 0 if not detectable. */
+	unsigned size_x;   /**< Screen size. 0 if not detectable. */
+	unsigned size_y;   /**< Screen size. 0 if not detectable. */
 	unsigned aspect_x; /**< Screen aspect. 0 if not detectable. */
 	unsigned aspect_y; /**< Screen aspect. 0 if not detectable. */
 };
@@ -279,17 +279,17 @@ void target_out_va(const char* text, va_list arg)
 	vfprintf(stdout, text, arg);
 }
 
-void target_err_va(const char *text, va_list arg)
+void target_err_va(const char* text, va_list arg)
 {
 	vfprintf(stderr, text, arg);
 }
 
-void target_nfo_va(const char *text, va_list arg)
+void target_nfo_va(const char* text, va_list arg)
 {
 	vfprintf(stderr, text, arg);
 }
 
-void target_out(const char *text, ...)
+void target_out(const char* text, ...)
 {
 	va_list arg;
 	va_start(arg, text);
@@ -297,7 +297,7 @@ void target_out(const char *text, ...)
 	va_end(arg);
 }
 
-void target_err(const char *text, ...)
+void target_err(const char* text, ...)
 {
 	va_list arg;
 	va_start(arg, text);
@@ -305,7 +305,7 @@ void target_err(const char *text, ...)
 	va_end(arg);
 }
 
-void target_nfo(const char *text, ...)
+void target_nfo(const char* text, ...)
 {
 	va_list arg;
 	va_start(arg, text);

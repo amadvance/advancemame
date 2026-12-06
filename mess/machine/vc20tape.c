@@ -24,8 +24,7 @@
 #define TAPE_WAV 1
 #define TAPE_PRG 2
 
-static struct
-{
+static struct {
 	int on, noise;
 	int play, record;
 
@@ -33,46 +32,44 @@ static struct
 	int motor;
 	void (*read_callback) (UINT32, UINT8);
 
-	int type;						   /* 0 nothing */
+	int type; /* 0 nothing */
 }
 tape;
 
 /* these are the values for wav files */
-struct
-{
+struct {
 	int state;
-	void *timer;
+	void* timer;
 	int pos;
-	struct GameSample *sample;
-	mess_image *img;
+	struct GameSample* sample;
+	mess_image* img;
 } wav;
 
 /* these are the values for prg files */
-struct
-{
+struct {
 	int state;
-	void *prg_timer;
-	void *timer;
+	void* prg_timer;
+	void* timer;
 	int pos;
 
-#define VC20_SHORT		(176e-6)
-#define VC20_MIDDLE		(256e-6)
-#define VC20_LONG		(336e-6)
-#define C16_SHORT	(246e-6)		   /* messured */
-#define C16_MIDDLE	(483e-6)
-#define C16_LONG	(965e-6)
-#define PCM_SHORT	(prg.c16?C16_SHORT:VC20_SHORT)
-#define PCM_MIDDLE	(prg.c16?C16_MIDDLE:VC20_MIDDLE)
-#define PCM_LONG	(prg.c16?C16_LONG:VC20_LONG)
+#define VC20_SHORT  (176e-6)
+#define VC20_MIDDLE (256e-6)
+#define VC20_LONG   (336e-6)
+#define C16_SHORT   (246e-6) /* messured */
+#define C16_MIDDLE  (483e-6)
+#define C16_LONG    (965e-6)
+#define PCM_SHORT   (prg.c16 ? C16_SHORT : VC20_SHORT)
+#define PCM_MIDDLE  (prg.c16 ? C16_MIDDLE : VC20_MIDDLE)
+#define PCM_LONG    (prg.c16 ? C16_LONG : VC20_LONG)
 	int c16;
-	UINT8 *prg;
+	UINT8* prg;
 	int length;
 	int stateblock, stateheader, statebyte, statebit;
 	int prgdata;
-	char name[16];					   /*name for cbm */
+	char name[16]; /*name for cbm */
 	UINT8 chksum;
 	double lasttime;
-	mess_image *img;
+	mess_image* img;
 } prg;
 
 /* from sound/samples.c no changes (static declared) */
@@ -80,22 +77,21 @@ struct
 /**
  * And doesn't search the rompath
  */
-static struct GameSample *vc20_read_wav_sample (mame_file *f)
+static struct GameSample* vc20_read_wav_sample(mame_file* f)
 {
 	/* NPW 28-Feb-2005 - this code sucks */
 	return NULL;
 }
 
-static void vc20_wav_timer (int data);
-static void vc20_wav_state (void)
+static void vc20_wav_timer(int data);
+static void vc20_wav_state(void)
 {
 	/* NPW 28-Feb-2005 - this code sucks */
 }
 
-static void vc20_wav_open(mess_image *img, mame_file *fp)
+static void vc20_wav_open(mess_image* img, mame_file* fp)
 {
-	if ((wav.sample = vc20_read_wav_sample (fp)) == NULL)
-	{
+	if ((wav.sample = vc20_read_wav_sample(fp)) == NULL) {
 		logerror("tape %s could not be loaded\n", image_filename(img));
 		return;
 	}
@@ -108,106 +104,96 @@ static void vc20_wav_open(mess_image *img, mame_file *fp)
 	wav.state = 2;
 }
 
-static void vc20_wav_write (int data)
+static void vc20_wav_write(int data)
 {
 	if (tape.noise)
-		DAC_data_w (0, data);
+		DAC_data_w(0, data);
 }
 
-static void vc20_wav_timer (int data)
+static void vc20_wav_timer(int data)
 {
 	/* NPW 28-Feb-2005 - this code sucks */
 }
 
-static void vc20_prg_timer (int data);
-static void vc20_prg_state (void)
+static void vc20_prg_timer(int data);
+static void vc20_prg_state(void)
 {
-	switch (prg.state)
-	{
-	case 0:
-		break;						   /* not inited */
-	case 1:						   /* off */
-		if (tape.on)
-		{
+	switch (prg.state) {
+	case 0 :
+		break; /* not inited */
+	case 1 :       /* off */
+		if (tape.on) {
 			prg.state = 2;
 			break;
 		}
 		break;
-	case 2:						   /* on */
-		if (!tape.on)
-		{
+	case 2 : /* on */
+		if (!tape.on) {
 			prg.state = 1;
 			tape.play = 0;
 			tape.record = 0;
-			DAC_data_w (0, 0);
+			DAC_data_w(0, 0);
 			break;
 		}
-		if (tape.motor && tape.play)
-		{
+		if (tape.motor && tape.play) {
 			prg.state = 3;
 			timer_reset(prg.timer, 0.0);
 			break;
 		}
-		if (tape.motor && tape.record)
-		{
+		if (tape.motor && tape.record) {
 			prg.state = 4;
 			break;
 		}
 		break;
-	case 3:						   /* reading */
-		if (!tape.on)
-		{
+	case 3 : /* reading */
+		if (!tape.on) {
 			prg.state = 1;
 			tape.play = 0;
 			tape.record = 0;
-			DAC_data_w (0, 0);
+			DAC_data_w(0, 0);
 			timer_reset(prg.timer, TIME_NEVER);
 			break;
 		}
-		if (!tape.motor || !tape.play)
-		{
+		if (!tape.motor || !tape.play) {
 			prg.state = 2;
 			timer_reset(prg.timer, TIME_NEVER);
-			DAC_data_w (0, 0);
+			DAC_data_w(0, 0);
 			break;
 		}
 		break;
-	case 4:						   /* saving */
-		if (!tape.on)
-		{
+	case 4 : /* saving */
+		if (!tape.on) {
 			prg.state = 1;
 			tape.play = 0;
 			tape.record = 0;
-			DAC_data_w (0, 0);
+			DAC_data_w(0, 0);
 			break;
 		}
-		if (!tape.motor || !tape.record)
-		{
+		if (!tape.motor || !tape.record) {
 			prg.state = 2;
-			DAC_data_w (0, 0);
+			DAC_data_w(0, 0);
 			break;
 		}
 		break;
 	}
 }
 
-static void vc20_prg_open(mess_image *img, mame_file *fp)
+static void vc20_prg_open(mess_image* img, mame_file* fp)
 {
-	const char *name;
+	const char* name;
 	int i;
 
-	prg.length = mame_fsize (fp);
-	if ((prg.prg = (UINT8 *) malloc (prg.length)) == NULL)
-	{
+	prg.length = mame_fsize(fp);
+	if ((prg.prg = (UINT8*)malloc(prg.length)) == NULL) {
 		logerror("tape %s could not be loaded\n", image_filename(img));
 		return;
 	}
-	mame_fread (fp, prg.prg, prg.length);
+	mame_fread(fp, prg.prg, prg.length);
 	logerror("tape %s loaded\n", image_filename(img));
 
 	name = image_filename(img);
-    for (i = 0; name[i] != 0; i++)
-		prg.name[i] = toupper (name[i]);
+	for (i = 0; name[i] != 0; i++)
+		prg.name[i] = toupper(name[i]);
 	for (; i < 16; i++)
 		prg.name[i] = ' ';
 
@@ -223,40 +209,36 @@ static void vc20_prg_open(mess_image *img, mame_file *fp)
 	prg.timer = prg.prg_timer;
 }
 
-static void vc20_prg_write (int data)
+static void vc20_prg_write(int data)
 {
 	if (tape.noise)
-		DAC_data_w (0, data ? TONE_ON_VALUE : 0);
+		DAC_data_w(0, data ? TONE_ON_VALUE : 0);
 }
 
-static void vc20_tape_bit (int bit)
+static void vc20_tape_bit(int bit)
 {
-	switch (prg.statebit)
-	{
-	case 0:
-		if (bit)
-		{
-			timer_reset (prg.timer, prg.lasttime = PCM_MIDDLE);
+	switch (prg.statebit) {
+	case 0 :
+		if (bit) {
+			timer_reset(prg.timer, prg.lasttime = PCM_MIDDLE);
 			prg.statebit = 2;
-		}
-		else
-		{
+		} else {
 			prg.statebit++;
-			timer_reset (prg.timer, prg.lasttime = PCM_SHORT);
+			timer_reset(prg.timer, prg.lasttime = PCM_SHORT);
 		}
 		break;
-	case 1:
-		timer_reset (prg.timer, prg.lasttime = PCM_MIDDLE);
+	case 1 :
+		timer_reset(prg.timer, prg.lasttime = PCM_MIDDLE);
 		prg.statebit = 0;
 		break;
-	case 2:
-		timer_reset (prg.timer, prg.lasttime = PCM_SHORT);
+	case 2 :
+		timer_reset(prg.timer, prg.lasttime = PCM_SHORT);
 		prg.statebit = 0;
 		break;
 	}
 }
 
-static void vc20_tape_byte (void)
+static void vc20_tape_byte(void)
 {
 	static int bit = 0, parity = 0;
 
@@ -271,34 +253,33 @@ static void vc20_tape_byte (void)
 	 * 0 coded as KM, 1 as MK
 	 * gives 8.96 milliseconds for 1 byte
 	 */
-	switch (prg.statebyte)
-	{
-	case 0:
-		timer_reset (prg.timer, prg.lasttime = PCM_LONG);
+	switch (prg.statebyte) {
+	case 0 :
+		timer_reset(prg.timer, prg.lasttime = PCM_LONG);
 		prg.statebyte++;
 		break;
-	case 1:
-		timer_reset (prg.timer, prg.lasttime = PCM_MIDDLE);
+	case 1 :
+		timer_reset(prg.timer, prg.lasttime = PCM_MIDDLE);
 		prg.statebyte++;
 		bit = 1;
 		parity = 0;
 		break;
-	case 2:
-	case 3:
-	case 4:
-	case 5:
-	case 6:
-	case 7:
-	case 8:
-	case 9:
-		vc20_tape_bit (prg.prgdata & bit);
+	case 2 :
+	case 3 :
+	case 4 :
+	case 5 :
+	case 6 :
+	case 7 :
+	case 8 :
+	case 9 :
+		vc20_tape_bit(prg.prgdata & bit);
 		if (prg.prgdata & bit)
 			parity = !parity;
 		bit <<= 1;
 		prg.statebyte++;
 		break;
-	case 10:
-		vc20_tape_bit (!parity);
+	case 10 :
+		vc20_tape_bit(!parity);
 		prg.chksum ^= prg.prgdata;
 		prg.statebyte = 0;
 		prg.pos--;
@@ -313,232 +294,216 @@ static void vc20_tape_byte (void)
  * 192-5-1 bytes: filename (filled with 0x20)
  * xor chksum
  */
-static void vc20_tape_prgheader (void)
+static void vc20_tape_prgheader(void)
 {
 	static int i = 0;
 
-	switch (prg.stateheader)
-	{
-	case 0:
+	switch (prg.stateheader) {
+	case 0 :
 		prg.chksum = 0;
 		prg.prgdata = 1;
 		prg.stateheader++;
-		vc20_tape_byte ();
+		vc20_tape_byte();
 		break;
-	case 1:
+	case 1 :
 		prg.prgdata = prg.prg[0];
 		prg.stateheader++;
-		vc20_tape_byte ();
+		vc20_tape_byte();
 		break;
-	case 2:
+	case 2 :
 		prg.prgdata = prg.prg[1];
 		prg.stateheader++;
-		vc20_tape_byte ();
+		vc20_tape_byte();
 		break;
-	case 3:
+	case 3 :
 		prg.prgdata = (prg.prg[0] + prg.length - 2) & 0xff;
 		prg.stateheader++;
-		vc20_tape_byte ();
+		vc20_tape_byte();
 		break;
-	case 4:
+	case 4 :
 		prg.prgdata = ((prg.prg[0] + (prg.prg[1] << 8)) + prg.length - 2) >> 8;
 		prg.stateheader++;
 		i = 0;
-		vc20_tape_byte ();
+		vc20_tape_byte();
 		break;
-	case 5:
-		if ((i != 16) && (prg.name[i] != 0))
-		{
+	case 5 :
+		if ((i != 16) && (prg.name[i] != 0)) {
 			prg.prgdata = prg.name[i];
 			i++;
-			vc20_tape_byte ();
+			vc20_tape_byte();
 			break;
 		}
 		prg.prgdata = 0x20;
 		prg.stateheader++;
-		vc20_tape_byte ();
+		vc20_tape_byte();
 		break;
-	case 6:
-		if (i != 192 - 5 - 1)
-		{
-			vc20_tape_byte ();
+	case 6 :
+		if (i != 192 - 5 - 1) {
+			vc20_tape_byte();
 			i++;
 			break;
 		}
 		prg.prgdata = prg.chksum;
-		vc20_tape_byte ();
+		vc20_tape_byte();
 		prg.stateheader = 0;
 		break;
 	}
 }
 
-static void vc20_tape_program (void)
+static void vc20_tape_program(void)
 {
 	static int i = 0;
 
-	switch (prg.stateblock)
-	{
-	case 0:
+	switch (prg.stateblock) {
+	case 0 :
 		prg.pos = (9 + 192 + 1) * 2 + (9 + prg.length - 2 + 1) * 2;
 		i = 0;
 		prg.stateblock++;
-		timer_reset (prg.timer, prg.lasttime = PCM_SHORT);
+		timer_reset(prg.timer, prg.lasttime = PCM_SHORT);
 		break;
-	case 1:
+	case 1 :
 		i++;
-		if (i < 12000 /*27136 */ )
-		{							   /* this time is not so important */
-			timer_reset (prg.timer, prg.lasttime = PCM_SHORT);
+		if (i < 12000 /*27136 */) { /* this time is not so important */
+			timer_reset(prg.timer, prg.lasttime = PCM_SHORT);
 			break;
 		}
 		/* writing countdown $89 ... $80 */
 		prg.stateblock++;
 		prg.prgdata = 0x89;
-		vc20_tape_byte ();
+		vc20_tape_byte();
 		break;
-	case 2:
-		if (prg.prgdata != 0x81)
-		{
+	case 2 :
+		if (prg.prgdata != 0x81) {
 			prg.prgdata--;
-			vc20_tape_byte ();
+			vc20_tape_byte();
 			break;
 		}
 		prg.stateblock++;
-		vc20_tape_prgheader ();
+		vc20_tape_prgheader();
 		break;
-	case 3:
-		timer_reset (prg.timer, prg.lasttime = PCM_LONG);
+	case 3 :
+		timer_reset(prg.timer, prg.lasttime = PCM_LONG);
 		prg.stateblock++;
 		i = 0;
 		break;
-	case 4:
-		if (i < 80)
-		{
+	case 4 :
+		if (i < 80) {
 			i++;
-			timer_reset (prg.timer, prg.lasttime = PCM_SHORT);
+			timer_reset(prg.timer, prg.lasttime = PCM_SHORT);
 			break;
 		}
 		/* writing countdown $09 ... $00 */
 		prg.prgdata = 9;
 		prg.stateblock++;
-		vc20_tape_byte ();
+		vc20_tape_byte();
 		break;
-	case 5:
-		if (prg.prgdata != 1)
-		{
+	case 5 :
+		if (prg.prgdata != 1) {
 			prg.prgdata--;
-			vc20_tape_byte ();
+			vc20_tape_byte();
 			break;
 		}
 		prg.stateblock++;
-		vc20_tape_prgheader ();
+		vc20_tape_prgheader();
 		break;
-	case 6:
-		timer_reset (prg.timer, prg.lasttime = PCM_LONG);
+	case 6 :
+		timer_reset(prg.timer, prg.lasttime = PCM_LONG);
 		prg.stateblock++;
 		i = 0;
 		break;
-	case 7:
-		if (i < 80)
-		{
+	case 7 :
+		if (i < 80) {
 			i++;
-			timer_reset (prg.timer, prg.lasttime = PCM_SHORT);
+			timer_reset(prg.timer, prg.lasttime = PCM_SHORT);
 			break;
 		}
 		i = 0;
 		prg.stateblock++;
-		timer_reset (prg.timer, prg.lasttime = PCM_SHORT);
+		timer_reset(prg.timer, prg.lasttime = PCM_SHORT);
 		break;
-	case 8:
-		if (i < 3000 /*5376 */ )
-		{
+	case 8 :
+		if (i < 3000 /*5376 */) {
 			i++;
-			timer_reset (prg.timer, prg.lasttime = PCM_SHORT);
+			timer_reset(prg.timer, prg.lasttime = PCM_SHORT);
 			break;
 		}
 		prg.prgdata = 0x89;
 		prg.stateblock++;
-		vc20_tape_byte ();
+		vc20_tape_byte();
 		break;
-	case 9:
-		if (prg.prgdata != 0x81)
-		{
+	case 9 :
+		if (prg.prgdata != 0x81) {
 			prg.prgdata--;
-			vc20_tape_byte ();
+			vc20_tape_byte();
 			break;
 		}
 		i = 2;
 		prg.chksum = 0;
 		prg.prgdata = prg.prg[i];
 		i++;
-		vc20_tape_byte ();
+		vc20_tape_byte();
 		prg.stateblock++;
 		break;
-	case 10:
-		if (i < prg.length)
-		{
+	case 10 :
+		if (i < prg.length) {
 			prg.prgdata = prg.prg[i];
 			i++;
-			vc20_tape_byte ();
+			vc20_tape_byte();
 			break;
 		}
 		prg.prgdata = prg.chksum;
-		vc20_tape_byte ();
+		vc20_tape_byte();
 		prg.stateblock++;
 		break;
-	case 11:
-		timer_reset (prg.timer, prg.lasttime = PCM_LONG);
+	case 11 :
+		timer_reset(prg.timer, prg.lasttime = PCM_LONG);
 		prg.stateblock++;
 		i = 0;
 		break;
-	case 12:
-		if (i < 80)
-		{
+	case 12 :
+		if (i < 80) {
 			i++;
-			timer_reset (prg.timer, prg.lasttime = PCM_SHORT);
+			timer_reset(prg.timer, prg.lasttime = PCM_SHORT);
 			break;
 		}
 		/* writing countdown $09 ... $00 */
 		prg.prgdata = 9;
 		prg.stateblock++;
-		vc20_tape_byte ();
+		vc20_tape_byte();
 		break;
-	case 13:
-		if (prg.prgdata != 1)
-		{
+	case 13 :
+		if (prg.prgdata != 1) {
 			prg.prgdata--;
-			vc20_tape_byte ();
+			vc20_tape_byte();
 			break;
 		}
 		prg.chksum = 0;
 		i = 2;
 		prg.prgdata = prg.prg[i];
 		i++;
-		vc20_tape_byte ();
+		vc20_tape_byte();
 		prg.stateblock++;
 		break;
-	case 14:
-		if (i < prg.length)
-		{
+	case 14 :
+		if (i < prg.length) {
 			prg.prgdata = prg.prg[i];
 			i++;
-			vc20_tape_byte ();
+			vc20_tape_byte();
 			break;
 		}
 		prg.prgdata = prg.chksum;
-		vc20_tape_byte ();
+		vc20_tape_byte();
 		prg.stateblock++;
 		break;
-	case 15:
-		timer_reset (prg.timer, prg.lasttime = PCM_LONG);
+	case 15 :
+		timer_reset(prg.timer, prg.lasttime = PCM_LONG);
 		prg.stateblock++;
 		i = 0;
 		break;
-	case 16:
-		if (i < 80)
-		{
+	case 16 :
+		if (i < 80) {
 			i++;
-			timer_reset (prg.timer, prg.lasttime = PCM_SHORT);
+			timer_reset(prg.timer, prg.lasttime = PCM_SHORT);
 			break;
 		}
 		prg.stateblock = 0;
@@ -547,47 +512,36 @@ static void vc20_tape_program (void)
 
 }
 
-static void vc20_prg_timer (int data)
+static void vc20_prg_timer(int data)
 {
-	if (!tape.data)
-	{								   /* send the same low phase */
+	if (!tape.data) { /* send the same low phase */
 		if (tape.noise)
-			DAC_data_w (0, 0);
+			DAC_data_w(0, 0);
 		tape.data = 1;
-		timer_reset (prg.timer, prg.lasttime);
-	}
-	else
-	{
+		timer_reset(prg.timer, prg.lasttime);
+	} else {
 		if (tape.noise)
-			DAC_data_w (0, TONE_ON_VALUE);
+			DAC_data_w(0, TONE_ON_VALUE);
 		tape.data = 0;
-		if (prg.statebit)
-		{
-			vc20_tape_bit (0);
-		}
-		else if (prg.statebyte)
-		{							   /* send the rest of the byte */
-			vc20_tape_byte ();
-		}
-		else if (prg.stateheader)
-		{
-			vc20_tape_prgheader ();
-		}
-		else
-		{
-			vc20_tape_program ();
-			if (!prg.stateblock)
-			{
+		if (prg.statebit) {
+			vc20_tape_bit(0);
+		} else if (prg.statebyte) { /* send the rest of the byte */
+			vc20_tape_byte();
+		} else if (prg.stateheader) {
+			vc20_tape_prgheader();
+		} else {
+			vc20_tape_program();
+			if (!prg.stateblock) {
 				tape.play = 0;
 			}
 		}
 	}
 	if (tape.read_callback)
-		tape.read_callback (0, tape.data);
-	vc20_prg_state ();
+		tape.read_callback(0, tape.data);
+	vc20_prg_state();
 }
 
-void vc20_tape_open (void (*read_callback) (UINT32, UINT8))
+void vc20_tape_open(void (*read_callback)(UINT32, UINT8))
 {
 	tape.read_callback = read_callback;
 #ifndef NEW_GAMEDRIVER
@@ -604,15 +558,15 @@ void vc20_tape_open (void (*read_callback) (UINT32, UINT8))
 	prg.prg_timer = timer_alloc(vc20_prg_timer);
 }
 
-void c16_tape_open (void)
+void c16_tape_open(void)
 {
-	vc20_tape_open (NULL);
+	vc20_tape_open(NULL);
 	prg.c16 = 1;
 }
 
-static int device_load_vc20_tape(mess_image *image, mame_file *file)
+static int device_load_vc20_tape(mess_image* image, mame_file* file)
 {
-	const char *cp;
+	const char* cp;
 
 	tape.type = 0;
 	tape.on = 0;
@@ -629,73 +583,69 @@ static int device_load_vc20_tape(mess_image *image, mame_file *file)
 	if (!cp)
 		return INIT_FAIL;
 
-	if (mame_stricmp (cp, "wav") == 0)
+	if (mame_stricmp(cp, "wav") == 0)
 		vc20_wav_open(image, file);
-	else if (mame_stricmp (cp, "prg") == 0)
+	else if (mame_stricmp(cp, "prg") == 0)
 		vc20_prg_open(image, file);
 	else
 		return INIT_FAIL;
 	return INIT_PASS;
 }
 
-static void device_unload_vc20_tape(mess_image *image)
+static void device_unload_vc20_tape(mess_image* image)
 {
 	vc20_tape_close();
 }
 
-void vc20_tape_close (void)
+void vc20_tape_close(void)
 {
-	switch (tape.type)
-	{
-	case TAPE_WAV:
-		free (wav.sample);
+	switch (tape.type) {
+	case TAPE_WAV :
+		free(wav.sample);
 		break;
-	case TAPE_PRG:
-		free (prg.prg);
+	case TAPE_PRG :
+		free(prg.prg);
 		break;
 	}
 	/* HJB reset so vc20_tape_close() can be called multiple times!? */
-    tape.type = 0;
+	tape.type = 0;
 }
 
-static void vc20_state (void)
+static void vc20_state(void)
 {
-	switch (tape.type)
-	{
-	case TAPE_WAV:
-		vc20_wav_state ();
+	switch (tape.type) {
+	case TAPE_WAV :
+		vc20_wav_state();
 		break;
-	case TAPE_PRG:
-		vc20_prg_state ();
+	case TAPE_PRG :
+		vc20_prg_state();
 		break;
 	}
 }
 
-int vc20_tape_switch (void)
+int vc20_tape_switch(void)
 {
 	int data = 1;
 
-	switch (tape.type)
-	{
-	case TAPE_WAV:
+	switch (tape.type) {
+	case TAPE_WAV :
 		data = !((wav.state > 1) && (tape.play || tape.record));
 		break;
-	case TAPE_PRG:
+	case TAPE_PRG :
 		data = !((prg.state > 1) && (tape.play || tape.record));
 		break;
 	}
 	return data;
 }
 
-int vc20_tape_read (void)
+int vc20_tape_read(void)
 {
-	switch (tape.type)
-	{
-	case TAPE_WAV:
+	switch (tape.type) {
+	case TAPE_WAV :
 		if (wav.state == 3)
 			return tape.data;
 		break;
-	case TAPE_PRG:
+	case TAPE_PRG :
 		if (prg.state == 3)
 			return tape.data;
 		break;
@@ -706,83 +656,73 @@ int vc20_tape_read (void)
 /**
  * Here for decoding tape formats
  */
-void vc20_tape_write (int data)
+void vc20_tape_write(int data)
 {
-	switch (tape.type)
-	{
-	case TAPE_WAV:
+	switch (tape.type) {
+	case TAPE_WAV :
 		if (wav.state == 4)
-			vc20_wav_write (data);
+			vc20_wav_write(data);
 		break;
-	case TAPE_PRG:
+	case TAPE_PRG :
 		if (prg.state == 4)
-			vc20_prg_write (data);
+			vc20_prg_write(data);
 		break;
 	}
 }
 
-void vc20_tape_config (int on, int noise)
+void vc20_tape_config(int on, int noise)
 {
-	switch (tape.type)
-	{
-	case TAPE_WAV:
+	switch (tape.type) {
+	case TAPE_WAV :
 		tape.on = (wav.state != 0) && on;
 		break;
-	case TAPE_PRG:
+	case TAPE_PRG :
 		tape.on = (prg.state != 0) && on;
 		break;
 	}
 	tape.noise = tape.on && noise;
-	vc20_state ();
+	vc20_state();
 }
 
-void vc20_tape_buttons (int play, int record, int stop)
+void vc20_tape_buttons(int play, int record, int stop)
 {
-	if (stop)
-	{
+	if (stop) {
 		tape.play = 0, tape.record = 0;
-	}
-	else if (play && !tape.record)
-	{
+	} else if (play && !tape.record) {
 		tape.play = tape.on;
-	}
-	else if (record && !tape.play)
-	{
+	} else if (record && !tape.play) {
 		tape.record = tape.on;
 	}
-	vc20_state ();
+	vc20_state();
 }
 
-void vc20_tape_motor (int data)
+void vc20_tape_motor(int data)
 {
 	tape.motor = !data;
-	vc20_state ();
+	vc20_state();
 }
 
-void vc20_tape_status (char *text, int size)
+void vc20_tape_status(char* text, int size)
 {
 	text[0] = 0;
-	switch (tape.type)
-	{
-	case TAPE_WAV:
-		switch (wav.state)
-		{
-		case 4:
-			snprintf (text, size, "Tape saving");
+	switch (tape.type) {
+	case TAPE_WAV :
+		switch (wav.state) {
+		case 4 :
+			snprintf(text, size, "Tape saving");
 			break;
-		case 3:
+		case 3 :
 			/* NPW 28-Feb-2005 - this code sucks */
 			break;
 		}
 		break;
-	case TAPE_PRG:
-		switch (prg.state)
-		{
-		case 4:
-			snprintf (text, size, "Tape saving");
+	case TAPE_PRG :
+		switch (prg.state) {
+		case 4 :
+			snprintf(text, size, "Tape saving");
 			break;
-		case 3:
-			snprintf (text, size, "Tape (%s) loading %d",
+		case 3 :
+			snprintf(text, size, "Tape (%s) loading %d",
 				image_filename(prg.img), prg.pos);
 			break;
 		}
@@ -790,22 +730,19 @@ void vc20_tape_status (char *text, int size)
 	}
 }
 
-
-
-void vc20tape_device_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+void vc20tape_device_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
-	switch(state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case DEVINFO_INT_TYPE:							info->i = IO_CASSETTE; break;
-		case DEVINFO_INT_COUNT:							info->i = 1; break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case DEVINFO_INT_TYPE :                                                  info->i = IO_CASSETTE; break;
+	case DEVINFO_INT_COUNT :                                                 info->i = 1; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case DEVINFO_PTR_LOAD:							info->load = device_load_vc20_tape; break;
-		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_vc20_tape; break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case DEVINFO_PTR_LOAD :                                                  info->load = device_load_vc20_tape; break;
+	case DEVINFO_PTR_UNLOAD :                                                info->unload = device_unload_vc20_tape; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "wav"); break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case DEVINFO_STR_FILE_EXTENSIONS :                               strcpy(info->s = device_temp_str(), "wav"); break;
 	}
 }
 

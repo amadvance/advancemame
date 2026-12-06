@@ -47,8 +47,7 @@ static void update_interrupt(void);
 /* We can use MAME's harddisk.c image format instead. */
 
 /* machine-independant big-endian 32-bit integer */
-typedef struct UINT32BE
-{
+typedef struct UINT32BE {
 	UINT8 bytes[4];
 } UINT32BE;
 
@@ -57,38 +56,33 @@ INLINE UINT32 get_UINT32BE(UINT32BE word)
 	return (word.bytes[0] << 24) | (word.bytes[1] << 16) | (word.bytes[2] << 8) | word.bytes[3];
 }
 
-
 /* disk image header */
-typedef struct disk_image_header
-{
-	UINT32BE cylinders;			/* number of cylinders on hard disk (big-endian) */
-	UINT32BE heads;				/* number of heads on hard disk (big-endian) */
-	UINT32BE sectors_per_track;	/* number of sectors per track on hard disk (big-endian) */
-	UINT32BE bytes_per_sector;	/* number of bytes of data per sector on hard disk (big-endian) */
+typedef struct disk_image_header {
+	UINT32BE cylinders;         /* number of cylinders on hard disk (big-endian) */
+	UINT32BE heads;             /* number of heads on hard disk (big-endian) */
+	UINT32BE sectors_per_track; /* number of sectors per track on hard disk (big-endian) */
+	UINT32BE bytes_per_sector;  /* number of bytes of data per sector on hard disk (big-endian) */
 } disk_image_header;
 
-enum
-{
+enum {
 	header_len = sizeof(disk_image_header)
 };
 
 /* disk drive unit descriptor */
-typedef struct hd_unit_t
-{
-	mess_image *img;						/* image descriptor */
+typedef struct hd_unit_t {
+	mess_image* img; /* image descriptor */
 	enum { format_mame, format_old } format;
-	hard_disk_file *hd_handle;		/* mame hard disk descriptor - only if format == format_mame */
-	mame_file *fd;							/* file descriptor - only if format == format_old */
-	unsigned int wp : 1;					/* TRUE if disk is write-protected */
-	unsigned int unsafe : 1;				/* TRUE when a disk has just been connected */
+	hard_disk_file* hd_handle; /* mame hard disk descriptor - only if format == format_mame */
+	mame_file* fd;             /* file descriptor - only if format == format_old */
+	unsigned int wp : 1;       /* TRUE if disk is write-protected */
+	unsigned int unsafe : 1;   /* TRUE when a disk has just been connected */
 
 	/* disk geometry */
 	unsigned int cylinders, heads, sectors_per_track, bytes_per_sector;
 } hd_unit_t;
 
 /* disk controller */
-typedef struct hdc_t
-{
+typedef struct hdc_t {
 	UINT16 w[8];
 
 	void (*interrupt_callback)(int state);
@@ -97,52 +91,51 @@ typedef struct hdc_t
 } hdc_t;
 
 /* masks for individual bits controller registers */
-enum
-{
-	w0_offline			= 0x8000,
-	w0_not_ready		= 0x4000,
-	w0_write_protect	= 0x2000,
-	w0_unsafe			= 0x1000,
-	w0_end_of_cylinder	= 0x0800,
-	w0_seek_incomplete	= 0x0400,
+enum {
+	w0_offline                      = 0x8000,
+	w0_not_ready            = 0x4000,
+	w0_write_protect        = 0x2000,
+	w0_unsafe                       = 0x1000,
+	w0_end_of_cylinder      = 0x0800,
+	w0_seek_incomplete      = 0x0400,
 	/* w0_offset_active	= 0x0200, */
-	w0_pack_change		= 0x0100,
+	w0_pack_change          = 0x0100,
 
-	w0_attn_lines		= 0x00f0,
-	w0_attn_mask		= 0x000f,
+	w0_attn_lines           = 0x00f0,
+	w0_attn_mask            = 0x000f,
 
-	w1_extended_command	= 0xc000,
+	w1_extended_command     = 0xc000,
 	/*
 	 * w1_strobe_early       = 0x2000,
 	 * w1_strobe_late      = 0x1000,
 	 */
-	w1_transfer_inhibit	= 0x0800,
-	w1_command			= 0x0700,
-	w1_offset			= 0x0080,
-	w1_offset_forward	= 0x0040,
-	w1_head_address		= 0x003f,
+	w1_transfer_inhibit     = 0x0800,
+	w1_command                      = 0x0700,
+	w1_offset                       = 0x0080,
+	w1_offset_forward       = 0x0040,
+	w1_head_address         = 0x003f,
 
-	w6_unit0_sel		= 0x0800,
-	w6_unit1_sel		= 0x0400,
-	w6_unit2_sel		= 0x0200,
-	w6_unit3_sel		= 0x0100,
+	w6_unit0_sel            = 0x0800,
+	w6_unit1_sel            = 0x0400,
+	w6_unit2_sel            = 0x0200,
+	w6_unit3_sel            = 0x0100,
 
-	w7_idle				= 0x8000,
-	w7_complete			= 0x4000,
-	w7_error			= 0x2000,
-	w7_int_enable		= 0x1000,
+	w7_idle                         = 0x8000,
+	w7_complete                     = 0x4000,
+	w7_error                        = 0x2000,
+	w7_int_enable           = 0x1000,
 	/* w7_lock_out			= 0x0800, */
-	w7_retry			= 0x0400,
-	w7_ecc				= 0x0200,
-	w7_abnormal_completion	= 0x0100,
-	w7_memory_error			= 0x0080,
-	w7_data_error			= 0x0040,
-	w7_tiline_timeout_err	= 0x0020,
-	w7_header_err			= 0x0010,
-	w7_rate_err				= 0x0008,
-	w7_command_time_out_err	= 0x0004,
-	w7_search_err			= 0x0002,
-	w7_unit_err				= 0x0001
+	w7_retry                        = 0x0400,
+	w7_ecc                          = 0x0200,
+	w7_abnormal_completion  = 0x0100,
+	w7_memory_error                 = 0x0080,
+	w7_data_error                   = 0x0040,
+	w7_tiline_timeout_err   = 0x0020,
+	w7_header_err                   = 0x0010,
+	w7_rate_err                             = 0x0008,
+	w7_command_time_out_err = 0x0004,
+	w7_search_err                   = 0x0002,
+	w7_unit_err                             = 0x0001
 };
 
 /* masks for computer-controlled bit in each controller register */
@@ -159,20 +152,18 @@ static const UINT16 w_mask[8] =
 	0xffff,
 	0xffff,
 	0xffff,
-	0xf7ff		/* Don't overwrite reserved bits */
+	0xf7ff /* Don't overwrite reserved bits */
 };
 
 static hdc_t hdc;
 
-
 /**
  * Initialize hard disk unit
  */
-DEVICE_INIT( ti990_hd )
+DEVICE_INIT(ti990_hd)
 {
-	hd_unit_t *d;
+	hd_unit_t* d;
 	int id = image_index_in_device(image);
-
 
 	if ((id < 0) || (id >= MAX_DISK_UNIT))
 		return INIT_FAIL;
@@ -181,7 +172,7 @@ DEVICE_INIT( ti990_hd )
 	memset(d, 0, sizeof(*d));
 
 	d->img = image;
-	d->format = format_mame;	/* don't care */
+	d->format = format_mame; /* don't care */
 	d->hd_handle = NULL;
 	d->fd = NULL;
 	d->wp = 1;
@@ -192,19 +183,17 @@ DEVICE_INIT( ti990_hd )
 	return device_init_mess_hd(image);
 }
 
-
 /**
  * Initialize hard disk unit and open a hard disk image
  */
-DEVICE_LOAD( ti990_hd )
+DEVICE_LOAD(ti990_hd)
 {
 	int id = image_index_in_device(image);
-	hd_unit_t *d;
+	hd_unit_t* d;
 	char tag[8];
-	const hard_disk_info *standard_header;
+	const hard_disk_info* standard_header;
 	disk_image_header custom_header;
 	int bytes_read;
-
 
 	if ((id < 0) || (id >= MAX_DISK_UNIT))
 		return INIT_FAIL;
@@ -213,9 +202,8 @@ DEVICE_LOAD( ti990_hd )
 
 	bytes_read = mame_fread(file, tag, sizeof(tag));
 	if (bytes_read != sizeof(tag))
-		return INIT_FAIL;;
-	if (! strncmp(tag, "MComprHD", 8))
-	{
+		return INIT_FAIL; ;
+	if (!strncmp(tag, "MComprHD", 8)) {
 		/* standard hard disk format */
 
 		/* open image */
@@ -228,9 +216,7 @@ DEVICE_LOAD( ti990_hd )
 		d->fd = NULL;
 		/* tell whether the image is writable */
 		d->wp = !image_is_writable(image);
-	}
-	else
-	{
+	} else {
 		/* older, custom format */
 
 		/* set file descriptor */
@@ -238,7 +224,7 @@ DEVICE_LOAD( ti990_hd )
 		d->hd_handle = NULL;
 		d->fd = file;
 		/* tell whether the image is writable */
-		d->wp = ! image_is_writable(image);
+		d->wp = !image_is_writable(image);
 	}
 
 	d->unsafe = 1;
@@ -246,9 +232,8 @@ DEVICE_LOAD( ti990_hd )
 	hdc.w[0] |= (0x80 >> id);
 
 	/* read geometry */
-	switch (d->format)
-	{
-	case format_mame:
+	switch (d->format) {
+	case format_mame :
 		/* use standard hard disk image header. */
 		standard_header = hard_disk_get_info(d->hd_handle);
 
@@ -258,7 +243,7 @@ DEVICE_LOAD( ti990_hd )
 		d->bytes_per_sector = standard_header->sectorbytes;
 		break;
 
-	case format_old:
+	case format_old :
 		/* use custom image header. */
 		/*
 		 * to convert old header-less images to this format, insert a 16-byte
@@ -266,8 +251,7 @@ DEVICE_LOAD( ti990_hd )
 		 */
 		mame_fseek(d->fd, 0, SEEK_SET);
 		bytes_read = mame_fread(d->fd, &custom_header, sizeof(custom_header));
-		if (bytes_read != sizeof(custom_header))
-		{
+		if (bytes_read != sizeof(custom_header)) {
 			device_unload_ti990_hd(image);
 			return INIT_FAIL;
 		}
@@ -279,8 +263,7 @@ DEVICE_LOAD( ti990_hd )
 		break;
 	}
 
-	if (d->bytes_per_sector > MAX_SECTOR_SIZE)
-	{
+	if (d->bytes_per_sector > MAX_SECTOR_SIZE) {
 		device_unload_ti990_hd(image);
 		return INIT_FAIL;
 	}
@@ -291,35 +274,34 @@ DEVICE_LOAD( ti990_hd )
 /**
  * Close a hard disk image
  */
-DEVICE_UNLOAD( ti990_hd )
+DEVICE_UNLOAD(ti990_hd)
 {
 	int id = image_index_in_device(image);
-	hd_unit_t *d;
+	hd_unit_t* d;
 
 	if ((id < 0) || (id >= MAX_DISK_UNIT))
 		return;
 
 	d = &hdc.d[id];
 
-	switch (d->format)
-	{
-	case format_mame:
+	switch (d->format) {
+	case format_mame :
 		device_unload_mess_hd(image);
 		break;
 
-	case format_old:
+	case format_old :
 		/* no additional clean up is needed */
 		break;
 	}
 
-	d->format = format_mame;	/* don't care */
+	d->format = format_mame; /* don't care */
 	d->hd_handle = NULL;
 	d->fd = NULL;
 	d->wp = 1;
 	d->unsafe = 1;
 
 	/* clear attention line */
-	hdc.w[0] &= ~ (0x80 >> id);
+	hdc.w[0] &= ~(0x80 >> id);
 }
 
 /**
@@ -329,13 +311,12 @@ INLINE int is_unit_loaded(int unit)
 {
 	int reply = 0;
 
-	switch (hdc.d[unit].format)
-	{
-	case format_mame:
+	switch (hdc.d[unit].format) {
+	case format_mame :
 		reply = (hdc.d[unit].hd_handle != NULL);
 		break;
 
-	case format_old:
+	case format_old :
 		reply = (hdc.d[unit].fd != NULL);
 		break;
 	}
@@ -350,11 +331,10 @@ void ti990_hdc_init(void (*interrupt_callback)(int state))
 {
 	int i;
 
-
 	memset(hdc.w, 0, sizeof(hdc.w));
 	hdc.w[7] = w7_idle;
 	/* set attention lines */
-	for (i=0; i<MAX_DISK_UNIT; i++)
+	for (i = 0; i < MAX_DISK_UNIT; i++)
 		if (is_unit_loaded(i))
 			hdc.w[0] |= (0x80 >> i);
 
@@ -370,7 +350,6 @@ void ti990_hdc_init(void (*interrupt_callback)(int state))
 static int cur_disk_unit(void)
 {
 	int reply;
-
 
 	if (hdc.w[6] & w6_unit0_sel)
 		reply = 0;
@@ -396,8 +375,8 @@ static void update_interrupt(void)
 {
 	if (hdc.interrupt_callback)
 		(*hdc.interrupt_callback)((hdc.w[7] & w7_idle)
-									&& (((hdc.w[7] & w7_int_enable) && (hdc.w[7] & (w7_complete | w7_error)))
-										|| ((hdc.w[0] & (hdc.w[0] >> 4)) & w0_attn_mask)));
+			&& (((hdc.w[7] & w7_int_enable) && (hdc.w[7] & (w7_complete | w7_error)))
+			|| ((hdc.w[0] & (hdc.w[0] >> 4)) & w0_attn_mask)));
 }
 
 /**
@@ -407,19 +386,14 @@ static void update_interrupt(void)
  */
 static int check_sector_address(int unit, unsigned int cylinder, unsigned int head, unsigned int sector)
 {
-	if ((cylinder > hdc.d[unit].cylinders) || (head > hdc.d[unit].heads) || (sector > hdc.d[unit].sectors_per_track))
-	{	/* invalid address */
-		if (cylinder > hdc.d[unit].cylinders)
-		{
+	if ((cylinder > hdc.d[unit].cylinders) || (head > hdc.d[unit].heads) || (sector > hdc.d[unit].sectors_per_track)) { /* invalid address */
+		if (cylinder > hdc.d[unit].cylinders) {
 			hdc.w[0] |= w0_seek_incomplete;
 			hdc.w[7] |= w7_idle | w7_error | w7_unit_err;
-		}
-		else if (head > hdc.d[unit].heads)
-		{
+		} else if (head > hdc.d[unit].heads) {
 			hdc.w[0] |= w0_end_of_cylinder;
 			hdc.w[7] |= w7_idle | w7_error | w7_unit_err;
-		}
-		else if (sector > hdc.d[unit].sectors_per_track)
+		} else if (sector > hdc.d[unit].sectors_per_track)
 			hdc.w[7] |= w7_idle | w7_error | w7_command_time_out_err;
 		update_interrupt();
 		return 1;
@@ -431,12 +405,12 @@ static int check_sector_address(int unit, unsigned int cylinder, unsigned int he
 /**
  * Seek to sector whose address is given
  */
-static int sector_to_lba(int unit, unsigned int cylinder, unsigned int head, unsigned int sector, unsigned int *lba)
+static int sector_to_lba(int unit, unsigned int cylinder, unsigned int head, unsigned int sector, unsigned int* lba)
 {
 	if (check_sector_address(unit, cylinder, head, sector))
 		return 1;
 
-	* lba = (cylinder*hdc.d[unit].heads + head)*hdc.d[unit].sectors_per_track + sector;
+	*lba = (cylinder * hdc.d[unit].heads + head) * hdc.d[unit].sectors_per_track + sector;
 
 	return 0;
 }
@@ -444,26 +418,25 @@ static int sector_to_lba(int unit, unsigned int cylinder, unsigned int head, uns
 /**
  * Read one given sector
  */
-static int read_sector(int unit, unsigned int lba, void *buffer, unsigned int bytes_to_read)
+static int read_sector(int unit, unsigned int lba, void* buffer, unsigned int bytes_to_read)
 {
 	unsigned long byte_position;
 	unsigned int bytes_read;
 
-	switch (hdc.d[unit].format)
-	{
-	case format_mame:
+	switch (hdc.d[unit].format) {
+	case format_mame :
 		bytes_read = hdc.d[unit].bytes_per_sector * hard_disk_read(hdc.d[unit].hd_handle, lba, 1, buffer);
 		if (bytes_read > bytes_to_read)
 			bytes_read = bytes_to_read;
 		break;
 
-	case format_old:
-		byte_position = lba*hdc.d[unit].bytes_per_sector + header_len;
+	case format_old :
+		byte_position = lba * hdc.d[unit].bytes_per_sector + header_len;
 		mame_fseek(hdc.d[unit].fd, byte_position, SEEK_SET);
 		bytes_read = mame_fread(hdc.d[unit].fd, buffer, bytes_to_read);
 		break;
 
-	default:
+	default :
 		bytes_read = 0;
 		break;
 	}
@@ -474,26 +447,25 @@ static int read_sector(int unit, unsigned int lba, void *buffer, unsigned int by
 /**
  * Write one given sector
  */
-static int write_sector(int unit, unsigned int lba, const void *buffer, unsigned int bytes_to_write)
+static int write_sector(int unit, unsigned int lba, const void* buffer, unsigned int bytes_to_write)
 {
 	unsigned long byte_position;
 	unsigned int bytes_written;
 
-	switch (hdc.d[unit].format)
-	{
-	case format_mame:
+	switch (hdc.d[unit].format) {
+	case format_mame :
 		bytes_written = hdc.d[unit].bytes_per_sector * hard_disk_write(hdc.d[unit].hd_handle, lba, 1, buffer);
 		if (bytes_written > bytes_to_write)
 			bytes_written = bytes_to_write;
 		break;
 
-	case format_old:
-		byte_position = lba*hdc.d[unit].bytes_per_sector + header_len;
+	case format_old :
+		byte_position = lba * hdc.d[unit].bytes_per_sector + header_len;
 		mame_fseek(hdc.d[unit].fd, byte_position, SEEK_SET);
 		bytes_written = mame_fwrite(hdc.d[unit].fd, buffer, bytes_to_write);
 		break;
 
-	default:
+	default :
 		bytes_written = 0;
 		break;
 	}
@@ -514,29 +486,25 @@ static void store_registers(void)
 
 	int dsk_sel = cur_disk_unit();
 
-
-	if (dsk_sel == -1)
-	{
+	if (dsk_sel == -1) {
 		/* No idea what to report... */
 		hdc.w[7] |= w7_idle | w7_error | w7_abnormal_completion;
 		update_interrupt();
 		return;
-	}
-	else if (! is_unit_loaded(dsk_sel))
-	{	/* offline */
+	} else if (!is_unit_loaded(dsk_sel)) { /* offline */
 		hdc.w[0] |= w0_offline | w0_not_ready;
 		hdc.w[7] |= w7_idle | w7_error | w7_unit_err;
 		update_interrupt();
 		return;
 	}
 
-	hdc.d[dsk_sel].unsafe = 0;		/* I think */
+	hdc.d[dsk_sel].unsafe = 0; /* I think */
 
-	dma_address = ((((int) hdc.w[6]) << 16) | hdc.w[5]) & 0x1ffffe;
+	dma_address = ((((int)hdc.w[6]) << 16) | hdc.w[5]) & 0x1ffffe;
 	byte_count = hdc.w[4] & 0xfffe;
 
 	/* formatted words per track */
-	buffer[0] = (hdc.d[dsk_sel].sectors_per_track*hdc.d[dsk_sel].bytes_per_sector) >> 1;
+	buffer[0] = (hdc.d[dsk_sel].sectors_per_track * hdc.d[dsk_sel].bytes_per_sector) >> 1;
 	/* MSByte: sectors per track; LSByte: bytes of overhead per sector */
 	buffer[1] = (hdc.d[dsk_sel].sectors_per_track << 8) | 0;
 	/* bits 0-4: heads; bits 5-15: cylinders */
@@ -547,9 +515,8 @@ static void store_registers(void)
 		real_word_count = 3;
 
 	/* DMA */
-	if (! (hdc.w[1] & w1_transfer_inhibit))
-		for (i=0; i<real_word_count; i++)
-		{
+	if (!(hdc.w[1] & w1_transfer_inhibit))
+		for (i = 0; i < real_word_count; i++) {
 			program_write_word_16be(dma_address, buffer[i]);
 			dma_address = (dma_address + 2) & 0x1ffffe;
 		}
@@ -573,30 +540,22 @@ static void write_format(void)
 
 	int dsk_sel = cur_disk_unit();
 
-
-	if (dsk_sel == -1)
-	{
+	if (dsk_sel == -1) {
 		/* No idea what to report... */
 		hdc.w[7] |= w7_idle | w7_error | w7_abnormal_completion;
 		update_interrupt();
 		return;
-	}
-	else if (! is_unit_loaded(dsk_sel))
-	{	/* offline */
+	} else if (!is_unit_loaded(dsk_sel)) { /* offline */
 		hdc.w[0] |= w0_offline | w0_not_ready;
 		hdc.w[7] |= w7_idle | w7_error | w7_unit_err;
 		update_interrupt();
 		return;
-	}
-	else if (hdc.d[dsk_sel].unsafe)
-	{	/* disk in unsafe condition */
+	} else if (hdc.d[dsk_sel].unsafe) { /* disk in unsafe condition */
 		hdc.w[0] |= w0_unsafe | w0_pack_change;
 		hdc.w[7] |= w7_idle | w7_error | w7_unit_err;
 		update_interrupt();
 		return;
-	}
-	else if (hdc.d[dsk_sel].wp)
-	{	/* disk write-protected */
+	} else if (hdc.d[dsk_sel].wp) { /* disk write-protected */
 		hdc.w[0] |= w0_write_protect;
 		hdc.w[7] |= w7_idle | w7_error | w7_unit_err;
 		update_interrupt();
@@ -611,12 +570,10 @@ static void write_format(void)
 
 	memset(buffer, 0, hdc.d[dsk_sel].bytes_per_sector);
 
-	for (sector=0; sector<hdc.d[dsk_sel].sectors_per_track; sector++)
-	{
+	for (sector = 0; sector < hdc.d[dsk_sel].sectors_per_track; sector++) {
 		bytes_written = write_sector(dsk_sel, lba, buffer, hdc.d[dsk_sel].bytes_per_sector);
 
-		if (bytes_written != hdc.d[dsk_sel].bytes_per_sector)
-		{
+		if (bytes_written != hdc.d[dsk_sel].bytes_per_sector) {
 			hdc.w[0] |= w0_offline | w0_not_ready;
 			hdc.w[7] |= w7_idle | w7_error | w7_unit_err;
 			update_interrupt();
@@ -648,30 +605,24 @@ static void read_data(void)
 
 	int dsk_sel = cur_disk_unit();
 
-
-	if (dsk_sel == -1)
-	{
+	if (dsk_sel == -1) {
 		/* No idea what to report... */
 		hdc.w[7] |= w7_idle | w7_error | w7_abnormal_completion;
 		update_interrupt();
 		return;
-	}
-	else if (! is_unit_loaded(dsk_sel))
-	{	/* offline */
+	} else if (!is_unit_loaded(dsk_sel)) { /* offline */
 		hdc.w[0] |= w0_offline | w0_not_ready;
 		hdc.w[7] |= w7_idle | w7_error | w7_unit_err;
 		update_interrupt();
 		return;
-	}
-	else if (hdc.d[dsk_sel].unsafe)
-	{	/* disk in unsafe condition */
+	} else if (hdc.d[dsk_sel].unsafe) { /* disk in unsafe condition */
 		hdc.w[0] |= w0_unsafe | w0_pack_change;
 		hdc.w[7] |= w7_idle | w7_error | w7_unit_err;
 		update_interrupt();
 		return;
 	}
 
-	dma_address = ((((int) hdc.w[6]) << 16) | hdc.w[5]) & 0x1ffffe;
+	dma_address = ((((int)hdc.w[6]) << 16) | hdc.w[5]) & 0x1ffffe;
 	byte_count = hdc.w[4] & 0xfffe;
 
 	cylinder = hdc.w[3];
@@ -681,10 +632,8 @@ static void read_data(void)
 	if (sector_to_lba(dsk_sel, cylinder, head, sector, &lba))
 		return;
 
-	while (byte_count)
-	{	/* read data sector per sector */
-		if (cylinder > hdc.d[dsk_sel].cylinders)
-		{
+	while (byte_count) { /* read data sector per sector */
+		if (cylinder > hdc.d[dsk_sel].cylinders) {
 			hdc.w[0] |= w0_seek_incomplete;
 			hdc.w[7] |= w7_idle | w7_error | w7_unit_err;
 			update_interrupt();
@@ -694,18 +643,16 @@ static void read_data(void)
 		bytes_to_read = (byte_count < hdc.d[dsk_sel].bytes_per_sector) ? byte_count : hdc.d[dsk_sel].bytes_per_sector;
 		bytes_read = read_sector(dsk_sel, lba, buffer, bytes_to_read);
 
-		if (bytes_read != bytes_to_read)
-		{	/* behave as if the controller could not found the sector ID mark */
+		if (bytes_read != bytes_to_read) { /* behave as if the controller could not found the sector ID mark */
 			hdc.w[7] |= w7_idle | w7_error | w7_command_time_out_err;
 			update_interrupt();
 			return;
 		}
 
 		/* DMA */
-		if (! (hdc.w[1] & w1_transfer_inhibit))
-			for (i=0; i<bytes_read; i+=2)
-			{
-				program_write_word_16be(dma_address, (((int) buffer[i]) << 8) | buffer[i+1]);
+		if (!(hdc.w[1] & w1_transfer_inhibit))
+			for (i = 0; i < bytes_read; i += 2) {
+				program_write_word_16be(dma_address, (((int)buffer[i]) << 8) | buffer[i + 1]);
 				dma_address = (dma_address + 2) & 0x1ffffe;
 			}
 
@@ -714,12 +661,10 @@ static void read_data(void)
 		/* update sector address to point to next sector */
 		lba++;
 		sector++;
-		if (sector == hdc.d[dsk_sel].sectors_per_track)
-		{
+		if (sector == hdc.d[dsk_sel].sectors_per_track) {
 			sector = 0;
 			head++;
-			if (head == hdc.d[dsk_sel].heads)
-			{
+			if (head == hdc.d[dsk_sel].heads) {
 				head = 0;
 				cylinder++;
 			}
@@ -748,37 +693,29 @@ static void write_data(void)
 
 	int dsk_sel = cur_disk_unit();
 
-
-	if (dsk_sel == -1)
-	{
+	if (dsk_sel == -1) {
 		/* No idea what to report... */
 		hdc.w[7] |= w7_idle | w7_error | w7_abnormal_completion;
 		update_interrupt();
 		return;
-	}
-	else if (! is_unit_loaded(dsk_sel))
-	{	/* offline */
+	} else if (!is_unit_loaded(dsk_sel)) { /* offline */
 		hdc.w[0] |= w0_offline | w0_not_ready;
 		hdc.w[7] |= w7_idle | w7_error | w7_unit_err;
 		update_interrupt();
 		return;
-	}
-	else if (hdc.d[dsk_sel].unsafe)
-	{	/* disk in unsafe condition */
+	} else if (hdc.d[dsk_sel].unsafe) { /* disk in unsafe condition */
 		hdc.w[0] |= w0_unsafe | w0_pack_change;
 		hdc.w[7] |= w7_idle | w7_error | w7_unit_err;
 		update_interrupt();
 		return;
-	}
-	else if (hdc.d[dsk_sel].wp)
-	{	/* disk write-protected */
+	} else if (hdc.d[dsk_sel].wp) { /* disk write-protected */
 		hdc.w[0] |= w0_write_protect;
 		hdc.w[7] |= w7_idle | w7_error | w7_unit_err;
 		update_interrupt();
 		return;
 	}
 
-	dma_address = ((((int) hdc.w[6]) << 16) | hdc.w[5]) & 0x1ffffe;
+	dma_address = ((((int)hdc.w[6]) << 16) | hdc.w[5]) & 0x1ffffe;
 	byte_count = hdc.w[4] & 0xfffe;
 
 	cylinder = hdc.w[3];
@@ -788,10 +725,8 @@ static void write_data(void)
 	if (sector_to_lba(dsk_sel, cylinder, head, sector, &lba))
 		return;
 
-	while (byte_count > 0)
-	{	/* write data sector per sector */
-		if (cylinder > hdc.d[dsk_sel].cylinders)
-		{
+	while (byte_count > 0) { /* write data sector per sector */
+		if (cylinder > hdc.d[dsk_sel].cylinders) {
 			hdc.w[0] |= w0_seek_incomplete;
 			hdc.w[7] |= w7_idle | w7_error | w7_unit_err;
 			update_interrupt();
@@ -799,22 +734,20 @@ static void write_data(void)
 		}
 
 		/* DMA */
-		for (i=0; (i<byte_count) && (i<hdc.d[dsk_sel].bytes_per_sector); i+=2)
-		{
+		for (i = 0; (i < byte_count) && (i < hdc.d[dsk_sel].bytes_per_sector); i += 2) {
 			word = program_read_word_16be(dma_address);
 			buffer[i] = word >> 8;
-			buffer[i+1] = word & 0xff;
+			buffer[i + 1] = word & 0xff;
 
 			dma_address = (dma_address + 2) & 0x1ffffe;
 		}
 		/* fill with 0s if we did not reach sector end */
-		for (; i<hdc.d[dsk_sel].bytes_per_sector; i+=2)
-			buffer[i] = buffer[i+1] = 0;
+		for (; i < hdc.d[dsk_sel].bytes_per_sector; i += 2)
+			buffer[i] = buffer[i + 1] = 0;
 
 		bytes_written = write_sector(dsk_sel, lba, buffer, hdc.d[dsk_sel].bytes_per_sector);
 
-		if (bytes_written != hdc.d[dsk_sel].bytes_per_sector)
-		{
+		if (bytes_written != hdc.d[dsk_sel].bytes_per_sector) {
 			hdc.w[0] |= w0_offline | w0_not_ready;
 			hdc.w[7] |= w7_idle | w7_error | w7_unit_err;
 			update_interrupt();
@@ -826,12 +759,10 @@ static void write_data(void)
 		/* update sector address to point to next sector */
 		lba++;
 		sector++;
-		if (sector == hdc.d[dsk_sel].sectors_per_track)
-		{
+		if (sector == hdc.d[dsk_sel].sectors_per_track) {
 			sector = 0;
 			head++;
-			if (head == hdc.d[dsk_sel].heads)
-			{
+			if (head == hdc.d[dsk_sel].heads) {
 				head = 0;
 				cylinder++;
 			}
@@ -857,30 +788,24 @@ static void unformatted_read(void)
 
 	int dsk_sel = cur_disk_unit();
 
-
-	if (dsk_sel == -1)
-	{
+	if (dsk_sel == -1) {
 		/* No idea what to report... */
 		hdc.w[7] |= w7_idle | w7_error | w7_abnormal_completion;
 		update_interrupt();
 		return;
-	}
-	else if (! is_unit_loaded(dsk_sel))
-	{	/* offline */
+	} else if (!is_unit_loaded(dsk_sel)) { /* offline */
 		hdc.w[0] |= w0_offline | w0_not_ready;
 		hdc.w[7] |= w7_idle | w7_error | w7_unit_err;
 		update_interrupt();
 		return;
-	}
-	else if (hdc.d[dsk_sel].unsafe)
-	{	/* disk in unsafe condition */
+	} else if (hdc.d[dsk_sel].unsafe) { /* disk in unsafe condition */
 		hdc.w[0] |= w0_unsafe | w0_pack_change;
 		hdc.w[7] |= w7_idle | w7_error | w7_unit_err;
 		update_interrupt();
 		return;
 	}
 
-	dma_address = ((((int) hdc.w[6]) << 16) | hdc.w[5]) & 0x1ffffe;
+	dma_address = ((((int)hdc.w[6]) << 16) | hdc.w[5]) & 0x1ffffe;
 	byte_count = hdc.w[4] & 0xfffe;
 
 	cylinder = hdc.w[3];
@@ -890,7 +815,7 @@ static void unformatted_read(void)
 	if (check_sector_address(dsk_sel, cylinder, head, sector))
 		return;
 
-	dma_address = ((((int) hdc.w[6]) << 16) | hdc.w[5]) & 0x1ffffe;
+	dma_address = ((((int)hdc.w[6]) << 16) | hdc.w[5]) & 0x1ffffe;
 	byte_count = hdc.w[4] & 0xfffe;
 
 	/* bits 0-4: head address; bits 5-15: cylinder address */
@@ -905,9 +830,8 @@ static void unformatted_read(void)
 		real_word_count = 3;
 
 	/* DMA */
-	if (! (hdc.w[1] & w1_transfer_inhibit))
-		for (i=0; i<real_word_count; i++)
-		{
+	if (!(hdc.w[1] & w1_transfer_inhibit))
+		for (i = 0; i < real_word_count; i++) {
 			program_write_word_16be(dma_address, buffer[i]);
 			dma_address = (dma_address + 2) & 0x1ffffe;
 		}
@@ -923,23 +847,19 @@ static void restore(void)
 {
 	int dsk_sel = cur_disk_unit();
 
-
-	if (dsk_sel == -1)
-	{
+	if (dsk_sel == -1) {
 		/* No idea what to report... */
 		hdc.w[7] |= w7_idle | w7_error | w7_abnormal_completion;
 		update_interrupt();
 		return;
-	}
-	else if (! is_unit_loaded(dsk_sel))
-	{	/* offline */
+	} else if (!is_unit_loaded(dsk_sel)) { /* offline */
 		hdc.w[0] |= w0_offline | w0_not_ready;
 		hdc.w[7] |= w7_idle | w7_error | w7_unit_err;
 		update_interrupt();
 		return;
 	}
 
-	hdc.d[dsk_sel].unsafe = 0;		/* I think */
+	hdc.d[dsk_sel].unsafe = 0; /* I think */
 
 	hdc.w[7] |= w7_idle | w7_complete;
 	update_interrupt();
@@ -956,48 +876,47 @@ static void execute_command(void)
 	if (hdc.w[1] & w1_extended_command)
 		logerror("extended commands not supported\n");
 
-	switch (/*((hdc.w[1] & w1_extended_command) >> 11) |*/ ((hdc.w[1] & w1_command) >> 8))
-	{
-	case 0x00: /* 0b000: */
+	switch (/*((hdc.w[1] & w1_extended_command) >> 11) |*/ ((hdc.w[1] & w1_command) >> 8)) {
+	case 0x00 : /* 0b000: */
 		/* store registers */
 		logerror("store registers\n");
 		store_registers();
 		break;
-	case 0x01: /* 0b001: */
+	case 0x01 : /* 0b001: */
 		/* write format */
 		logerror("write format\n");
 		write_format();
 		break;
-	case 0x02: /* 0b010: */
+	case 0x02 : /* 0b010: */
 		/* read data */
 		logerror("read data\n");
 		read_data();
 		break;
-	case 0x03: /* 0b011: */
+	case 0x03 : /* 0b011: */
 		/* write data */
 		logerror("write data\n");
 		write_data();
 		break;
-	case 0x04: /* 0b100: */
+	case 0x04 : /* 0b100: */
 		/* unformatted read */
 		logerror("unformatted read\n");
 		unformatted_read();
 		break;
-	case 0x05: /* 0b101: */
+	case 0x05 : /* 0b101: */
 		/* unformatted write */
 		logerror("unformatted write\n");
 		/* ... */
 		hdc.w[7] |= w7_idle | w7_error | w7_abnormal_completion;
 		update_interrupt();
 		break;
-	case 0x06: /* 0b110: */
+	case 0x06 : /* 0b110: */
 		/* seek */
 		logerror("seek\n");
 		/* This command can (almost) safely be ignored */
 		hdc.w[7] |= w7_idle | w7_complete;
 		update_interrupt();
 		break;
-	case 0x07: /* 0b111: */
+	case 0x07 : /* 0b111: */
 		/* restore */
 		logerror("restore\n");
 		restore();
@@ -1021,11 +940,9 @@ READ16_HANDLER(ti990_hdc_r)
  */
 WRITE16_HANDLER(ti990_hdc_w)
 {
-	if ((offset >= 0) && (offset < 8))
-	{
+	if ((offset >= 0) && (offset < 8)) {
 		/* write protect if a command is in progress */
-		if (hdc.w[7] & w7_idle)
-		{
+		if (hdc.w[7] & w7_idle) {
 			UINT16 old_data = hdc.w[offset];
 
 			/* Only write writable bits AND honor byte accesses (ha!) */
@@ -1034,10 +951,10 @@ WRITE16_HANDLER(ti990_hdc_w)
 			if ((offset == 0) || (offset == 7))
 				update_interrupt();
 
-			if ((offset == 7) && (old_data & w7_idle) && ! (data & w7_idle))
-			{	/* idle has been cleared: start command execution */
+			if ((offset == 7) && (old_data & w7_idle) && !(data & w7_idle)) { /* idle has been cleared: start command execution */
 				execute_command();
 			}
 		}
 	}
 }
+

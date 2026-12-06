@@ -21,21 +21,21 @@ static struct {
 	uint32_t tlb_tag[64], tlb_address[64];
 } cpu;
 static int m_icount;
-#define m_archRev 5
-#define m_archFlags (ARCHFLAG_T | ARCHFLAG_E)
-#define m_r cpu.r
-#define m_control cpu.control
-#define m_vectorbase cpu.vectorbase
-#define m_pendingIrq cpu.pendingIrq
-#define m_pendingFiq cpu.pendingFiq
-#define m_pendingAbtD cpu.pendingAbtD
-#define m_pendingAbtP cpu.pendingAbtP
-#define m_pendingUnd cpu.pendingUnd
-#define m_pendingSwi cpu.pendingSwi
+#define m_archRev           5
+#define m_archFlags         (ARCHFLAG_T | ARCHFLAG_E)
+#define m_r                 cpu.r
+#define m_control           cpu.control
+#define m_vectorbase        cpu.vectorbase
+#define m_pendingIrq        cpu.pendingIrq
+#define m_pendingFiq        cpu.pendingFiq
+#define m_pendingAbtD       cpu.pendingAbtD
+#define m_pendingAbtP       cpu.pendingAbtP
+#define m_pendingUnd        cpu.pendingUnd
+#define m_pendingSwi        cpu.pendingSwi
 #define m_pending_interrupt cpu.pending_interrupt
-#define cp15_control cpu.cp15_control
-static uint32_t rotr_32(uint32_t v, int n) { n &= 31; return n ? (v >> n) | (v << (32-n)) : v; }
-static int32_t sign_extend(uint32_t v, int bits) { return (int32_t)(v << (32-bits)) >> (32-bits); }
+#define cp15_control        cpu.cp15_control
+static uint32_t rotr_32(uint32_t v, int n) { n &= 31; return n ? (v >> n) | (v << (32 - n)) : v; }
+static int32_t sign_extend(uint32_t v, int bits) { return (int32_t)(v << (32 - bits)) >> (32 - bits); }
 static int count_leading_zeros_32(uint32_t v) { return v ? __builtin_clz(v) : 32; }
 static int population_count_32(uint32_t v) { return __builtin_popcount(v); }
 static int64_t mul_32x32(int32_t a, int32_t b) { return (int64_t)a * b; }
@@ -46,11 +46,11 @@ static void irq_callback(int line) { if (cpu.irq_callback) cpu.irq_callback(line
 
 static void update_irq_state(void);
 static void arm7_do_callback(uint32_t insn) { cpu.pendingUnd = 1; update_irq_state(); }
-static void arm7_dt_r_callback(uint32_t insn, uint32_t *prn) { cpu.pendingUnd = 1; update_irq_state(); }
-static void arm7_dt_w_callback(uint32_t insn, uint32_t *prn) { cpu.pendingUnd = 1; update_irq_state(); }
+static void arm7_dt_r_callback(uint32_t insn, uint32_t* prn) { cpu.pendingUnd = 1; update_irq_state(); }
+static void arm7_dt_w_callback(uint32_t insn, uint32_t* prn) { cpu.pendingUnd = 1; update_irq_state(); }
 static int64_t saturate_qbit_overflow(int64_t res);
 static void SwitchMode(uint32_t cpsr_mode_val);
-static uint32_t decodeShift(uint32_t insn, uint32_t *pCarry);
+static uint32_t decodeShift(uint32_t insn, uint32_t* pCarry);
 static int loadInc(uint32_t pat, uint32_t rbv, uint32_t s, int mode);
 static int loadDec(uint32_t pat, uint32_t rbv, uint32_t s, int mode);
 static int storeInc(uint32_t pat, uint32_t rbv, int mode);
@@ -186,14 +186,13 @@ static void update_irq_state();
 static void arm7_check_irq_state();
 static uint32_t arm7_rt_r_callback(offs_t opcode)
 {
-	switch ((opcode >> 16) & 15)
-	{
-	case 0: return ((opcode >> 5) & 7) ? 0x0d172172 : 0x41129200;
-	case 1: return cp15_control | 0x70;
-	case 2: return cpu.cp15_ttb;
-	case 3: return cpu.cp15_domain;
-	case 13: return cpu.cp15_pid;
-	default: return 0;
+	switch ((opcode >> 16) & 15) {
+	case 0 : return ((opcode >> 5) & 7) ? 0x0d172172 : 0x41129200;
+	case 1 : return cp15_control | 0x70;
+	case 2 : return cpu.cp15_ttb;
+	case 3 : return cpu.cp15_domain;
+	case 13 : return cpu.cp15_pid;
+	default : return 0;
 	}
 }
 
@@ -203,15 +202,14 @@ static void arm7_rt_w_callback(offs_t opcode, uint32_t data)
 	int reg = (opcode >> 16) & 15;
 	if (reg == 1 || reg == 2 || reg == 3 || reg == 8 || reg == 13)
 		memset(cpu.tlb_tag, 0, sizeof(cpu.tlb_tag));
-	switch ((opcode >> 16) & 15)
-	{
-	case 1:
+	switch ((opcode >> 16) & 15) {
+	case 1 :
 		cp15_control = data;
 		m_vectorbase = (data & 0x2000) ? 0xffff0000 : 0;
 		break;
-	case 2: cpu.cp15_ttb = data & 0xffffc000; break;
-	case 3: cpu.cp15_domain = data; break;
-	case 13: cpu.cp15_pid = data & 0xfe000000; break;
+	case 2 : cpu.cp15_ttb = data & 0xffffc000; break;
+	case 3 : cpu.cp15_domain = data; break;
+	case 13 : cpu.cp15_pid = data & 0xfe000000; break;
 	}
 }
 
@@ -229,12 +227,11 @@ static offs_t translate_address_slow(offs_t address)
 		second = program_read_dword_32le((first & 0xfffff000) | ((address >> 8) & 0xffc));
 	else
 		fatalerror("ARM920T unmapped section at %08x (PC %08x)", address, R15);
-	switch (second & 3)
-	{
-	case 1: return (second & 0xffff0000) | (address & 0xffff);
-	case 2: return (second & 0xfffff000) | (address & 0xfff);
-	case 3: return (second & 0xfffffc00) | (address & 0x3ff);
-	default: fatalerror("ARM920T unmapped page at %08x (PC %08x)", address, R15); return 0;
+	switch (second & 3) {
+	case 1 : return (second & 0xffff0000) | (address & 0xffff);
+	case 2 : return (second & 0xfffff000) | (address & 0xfff);
+	case 3 : return (second & 0xfffffc00) | (address & 0x3ff);
+	default : fatalerror("ARM920T unmapped page at %08x (PC %08x)", address, R15); return 0;
 	}
 }
 
@@ -252,7 +249,7 @@ static offs_t translate_address(offs_t address)
 	return physical;
 }
 
-static int arm920t_translate(int space, offs_t *address)
+static int arm920t_translate(int space, offs_t* address)
 {
 	if (space == ADDRESS_SPACE_PROGRAM) *address = translate_address(*address);
 	return 1;
@@ -303,72 +300,54 @@ static int arm920t_execute(int cycles)
 			insn = arm7_cpu_read32(pc & ~3U);
 			int op_offset = 0;
 
-			if ((insn >> INSN_COND_SHIFT) != COND_AL)
-			{
-				switch (insn >> INSN_COND_SHIFT)
-				{
-					case COND_EQ:
-						if (Z_IS_CLEAR(m_r[eCPSR]))
-							{ { R15 += 4; m_icount += 2; }  goto skip_exec; }
-						break;
-					case COND_NE:
-						if (Z_IS_SET(m_r[eCPSR]))
-							{ { R15 += 4; m_icount += 2; }  goto skip_exec; }
-						break;
-					case COND_CS:
-						if (C_IS_CLEAR(m_r[eCPSR]))
-							{ { R15 += 4; m_icount += 2; }  goto skip_exec; }
-						break;
-					case COND_CC:
-						if (C_IS_SET(m_r[eCPSR]))
-							{ { R15 += 4; m_icount += 2; }  goto skip_exec; }
-						break;
-					case COND_MI:
-						if (N_IS_CLEAR(m_r[eCPSR]))
-							{ { R15 += 4; m_icount += 2; }  goto skip_exec; }
-						break;
-					case COND_PL:
-						if (N_IS_SET(m_r[eCPSR]))
-							{ { R15 += 4; m_icount += 2; }  goto skip_exec; }
-						break;
-					case COND_VS:
-						if (V_IS_CLEAR(m_r[eCPSR]))
-							{ { R15 += 4; m_icount += 2; }  goto skip_exec; }
-						break;
-					case COND_VC:
-						if (V_IS_SET(m_r[eCPSR]))
-							{ { R15 += 4; m_icount += 2; }  goto skip_exec; }
-						break;
-					case COND_HI:
-						if (C_IS_CLEAR(m_r[eCPSR]) || Z_IS_SET(m_r[eCPSR]))
-							{ { R15 += 4; m_icount += 2; }  goto skip_exec; }
-						break;
-					case COND_LS:
-						if (C_IS_SET(m_r[eCPSR]) && Z_IS_CLEAR(m_r[eCPSR]))
-							{ { R15 += 4; m_icount += 2; }  goto skip_exec; }
-						break;
-					case COND_GE:
-						if (!(m_r[eCPSR] & N_MASK) != !(m_r[eCPSR] & V_MASK))
-							{ { R15 += 4; m_icount += 2; }  goto skip_exec; }
-						break;
-					case COND_LT:
-						if (!(m_r[eCPSR] & N_MASK) == !(m_r[eCPSR] & V_MASK))
-							{ { R15 += 4; m_icount += 2; }  goto skip_exec; }
-						break;
-					case COND_GT:
-						if (Z_IS_SET(m_r[eCPSR]) || (!(m_r[eCPSR] & N_MASK) != !(m_r[eCPSR] & V_MASK)))
-							{ { R15 += 4; m_icount += 2; }  goto skip_exec; }
-						break;
-					case COND_LE:
-						if (Z_IS_CLEAR(m_r[eCPSR]) && (!(m_r[eCPSR] & N_MASK) == !(m_r[eCPSR] & V_MASK)))
-							{ { R15 += 4; m_icount += 2; }  goto skip_exec; }
-						break;
-					case COND_NV:
-						if (m_archRev < 5)
-						  { { R15 += 4; m_icount += 2; }  goto skip_exec; }
-						else
-							op_offset = 0x10;
-						break;
+			if ((insn >> INSN_COND_SHIFT) != COND_AL) {
+				switch (insn >> INSN_COND_SHIFT) {
+				case COND_EQ :
+					if (Z_IS_CLEAR(m_r[eCPSR])) { { R15 += 4; m_icount += 2; }  goto skip_exec; }
+					break;
+				case COND_NE :
+					if (Z_IS_SET(m_r[eCPSR])) { { R15 += 4; m_icount += 2; }  goto skip_exec; }
+					break;
+				case COND_CS :
+					if (C_IS_CLEAR(m_r[eCPSR])) { { R15 += 4; m_icount += 2; }  goto skip_exec; }
+					break;
+				case COND_CC :
+					if (C_IS_SET(m_r[eCPSR])) { { R15 += 4; m_icount += 2; }  goto skip_exec; }
+					break;
+				case COND_MI :
+					if (N_IS_CLEAR(m_r[eCPSR])) { { R15 += 4; m_icount += 2; }  goto skip_exec; }
+					break;
+				case COND_PL :
+					if (N_IS_SET(m_r[eCPSR])) { { R15 += 4; m_icount += 2; }  goto skip_exec; }
+					break;
+				case COND_VS :
+					if (V_IS_CLEAR(m_r[eCPSR])) { { R15 += 4; m_icount += 2; }  goto skip_exec; }
+					break;
+				case COND_VC :
+					if (V_IS_SET(m_r[eCPSR])) { { R15 += 4; m_icount += 2; }  goto skip_exec; }
+					break;
+				case COND_HI :
+					if (C_IS_CLEAR(m_r[eCPSR]) || Z_IS_SET(m_r[eCPSR])) { { R15 += 4; m_icount += 2; }  goto skip_exec; }
+					break;
+				case COND_LS :
+					if (C_IS_SET(m_r[eCPSR]) && Z_IS_CLEAR(m_r[eCPSR])) { { R15 += 4; m_icount += 2; }  goto skip_exec; }
+					break;
+				case COND_GE :
+					if (!(m_r[eCPSR] & N_MASK) != !(m_r[eCPSR] & V_MASK)) { { R15 += 4; m_icount += 2; }  goto skip_exec; }
+					break;
+				case COND_LT :
+					if (!(m_r[eCPSR] & N_MASK) == !(m_r[eCPSR] & V_MASK)) { { R15 += 4; m_icount += 2; }  goto skip_exec; }
+					break;
+				case COND_GT :
+					if (Z_IS_SET(m_r[eCPSR]) || (!(m_r[eCPSR] & N_MASK) != !(m_r[eCPSR] & V_MASK))) { { R15 += 4; m_icount += 2; }  goto skip_exec; }
+					break;
+				case COND_LE :
+					if (Z_IS_CLEAR(m_r[eCPSR]) && (!(m_r[eCPSR] & N_MASK) == !(m_r[eCPSR] & V_MASK))) { { R15 += 4; m_icount += 2; }  goto skip_exec; }
+					break;
+				case COND_NV :
+					if (m_archRev < 5) { { R15 += 4; m_icount += 2; }  goto skip_exec; } else
+						op_offset = 0x10;
+					break;
 				}
 			}
 
@@ -390,7 +369,7 @@ static void arm920t_reset(void)
 
 }
 static void arm920t_postload(void) { memset(cpu.tlb_tag, 0, sizeof(cpu.tlb_tag)); update_irq_state(); }
-static void arm920t_init(int index, int clock, const void *config, int (*cb)(int))
+static void arm920t_init(int index, int clock, const void* config, int (*cb)(int))
 {
 	cpu.irq_callback = cb;
 	state_save_register_item_array("arm920t", index, cpu.r);
@@ -410,28 +389,30 @@ static void arm920t_init(int index, int clock, const void *config, int (*cb)(int
 	state_save_register_item("arm920t", index, cpu.cp15_pid);
 	state_save_register_func_postload(arm920t_postload);
 }
-static void arm920t_get_context(void *dst) { if (dst) memcpy(dst, &cpu, sizeof(cpu)); }
-static void arm920t_set_context(void *src) { if (src) memcpy(&cpu, src, sizeof(cpu)); }
-static void arm920t_set_info(UINT32 state, union cpuinfo *info)
+static void arm920t_get_context(void* dst) { if (dst) memcpy(dst, &cpu, sizeof(cpu)); }
+static void arm920t_set_context(void* src) { if (src) memcpy(&cpu, src, sizeof(cpu)); }
+static void arm920t_set_info(UINT32 state, union cpuinfo* info)
 {
 	if (state >= CPUINFO_INT_REGISTER + ARM920T_R0 && state <= CPUINFO_INT_REGISTER + ARM920T_R15) {
 		SetRegister(state - CPUINFO_INT_REGISTER - ARM920T_R0, info->i);
 	} else switch (state) {
-	case CPUINFO_INT_PC: case CPUINFO_INT_REGISTER + ARM920T_PC: R15 = info->i; break;
-	case CPUINFO_INT_SP: SetRegister(13, info->i); break;
-	case CPUINFO_INT_REGISTER + ARM920T_CPSR: set_cpsr(info->i); break;
-	case CPUINFO_INT_INPUT_STATE + 0: cpu.pendingIrq = info->i != 0; break;
-	case CPUINFO_INT_INPUT_STATE + 1: cpu.pendingFiq = info->i != 0; break;
-	}
+		case CPUINFO_INT_PC : case CPUINFO_INT_REGISTER + ARM920T_PC : R15 = info->i; break;
+		case CPUINFO_INT_SP : SetRegister(13, info->i); break;
+		case CPUINFO_INT_REGISTER + ARM920T_CPSR : set_cpsr(info->i); break;
+		case CPUINFO_INT_INPUT_STATE + 0 : cpu.pendingIrq = info->i != 0; break;
+		case CPUINFO_INT_INPUT_STATE + 1 : cpu.pendingFiq = info->i != 0; break;
+		}
 	update_irq_state();
 	arm7_check_irq_state();
 }
-static offs_t arm920t_dasm(char *buffer, offs_t pc)
+static offs_t arm920t_dasm(char* buffer, offs_t pc)
 {
 #ifdef MAME_DEBUG
-	extern void arm7_disasm(char *, unsigned int, unsigned int);
-	extern void thumb_disasm(char *, unsigned int, unsigned short);
-	if (T_IS_SET(GET_CPSR)) { thumb_disasm(buffer, pc, arm7_cpu_read16(pc)); return 2; }
+	extern void arm7_disasm(char*, unsigned int, unsigned int);
+	extern void thumb_disasm(char*, unsigned int, unsigned short);
+	if (T_IS_SET(GET_CPSR)) {
+		thumb_disasm(buffer, pc, arm7_cpu_read16(pc)); return 2;
+	}
 	arm7_disasm(buffer, pc, arm7_cpu_read32(pc));
 #else
 	sprintf(buffer, "$%08x", arm7_cpu_read32(pc));
@@ -439,11 +420,11 @@ static offs_t arm920t_dasm(char *buffer, offs_t pc)
 	return 4;
 }
 static UINT8 arm920t_reg_layout[] = {
- ARM920T_R0, ARM920T_R1, ARM920T_R2, ARM920T_R3, ARM920T_R4, ARM920T_R5, ARM920T_R6, ARM920T_R7, (UINT8)-1,
- ARM920T_R8, ARM920T_R9, ARM920T_R10, ARM920T_R11, ARM920T_R12, ARM920T_R13, ARM920T_R14, ARM920T_R15, (UINT8)-1,
- ARM920T_CPSR, 0
+	ARM920T_R0, ARM920T_R1, ARM920T_R2, ARM920T_R3, ARM920T_R4, ARM920T_R5, ARM920T_R6, ARM920T_R7, (UINT8)-1,
+	ARM920T_R8, ARM920T_R9, ARM920T_R10, ARM920T_R11, ARM920T_R12, ARM920T_R13, ARM920T_R14, ARM920T_R15, (UINT8)-1,
+	ARM920T_CPSR, 0
 };
-void arm920t_get_info(UINT32 state, union cpuinfo *info)
+void arm920t_get_info(UINT32 state, union cpuinfo* info)
 {
 	if (state >= CPUINFO_INT_REGISTER + ARM920T_R0 && state <= CPUINFO_INT_REGISTER + ARM920T_R15) {
 		info->i = GetRegister(state - CPUINFO_INT_REGISTER - ARM920T_R0); return;
@@ -453,39 +434,40 @@ void arm920t_get_info(UINT32 state, union cpuinfo *info)
 		sprintf(info->s = cpuintrf_temp_str(), "R%-2d :%08x", r, GetRegister(r)); return;
 	}
 	switch (state) {
-	case CPUINFO_INT_CONTEXT_SIZE: info->i = sizeof(cpu); break;
-	case CPUINFO_INT_INPUT_STATE + 0: info->i = cpu.pendingIrq; break;
-	case CPUINFO_INT_INPUT_STATE + 1: info->i = cpu.pendingFiq; break;
-	case CPUINFO_INT_INPUT_LINES: info->i = 2; break;
-	case CPUINFO_INT_ENDIANNESS: info->i = CPU_IS_LE; break;
-	case CPUINFO_INT_CLOCK_DIVIDER: info->i = 1; break;
-	case CPUINFO_INT_MIN_INSTRUCTION_BYTES: info->i = 2; break;
-	case CPUINFO_INT_MAX_INSTRUCTION_BYTES: info->i = 4; break;
-	case CPUINFO_INT_MIN_CYCLES: info->i = 1; break;
-	case CPUINFO_INT_MAX_CYCLES: info->i = 40; break;
-	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM: info->i = 32; break;
-	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM: info->i = 32; break;
-	case CPUINFO_INT_PC: case CPUINFO_INT_REGISTER + ARM920T_PC: info->i = R15; break;
-	case CPUINFO_INT_PREVIOUSPC: info->i = cpu.previouspc; break;
-	case CPUINFO_INT_SP: info->i = GetRegister(13); break;
-	case CPUINFO_INT_REGISTER + ARM920T_CPSR: info->i = GET_CPSR; break;
-	case CPUINFO_PTR_REGISTER_LAYOUT: info->p = arm920t_reg_layout; break;
-	case CPUINFO_PTR_TRANSLATE: info->translate = arm920t_translate; break;
-	case CPUINFO_PTR_SET_INFO: info->setinfo = arm920t_set_info; break;
-	case CPUINFO_PTR_GET_CONTEXT: info->getcontext = arm920t_get_context; break;
-	case CPUINFO_PTR_SET_CONTEXT: info->setcontext = arm920t_set_context; break;
-	case CPUINFO_PTR_INIT: info->init = arm920t_init; break;
-	case CPUINFO_PTR_RESET: info->reset = arm920t_reset; break;
-	case CPUINFO_PTR_EXECUTE: info->execute = arm920t_execute; break;
-	case CPUINFO_PTR_DISASSEMBLE: info->disassemble = arm920t_dasm; break;
-	case CPUINFO_PTR_INSTRUCTION_COUNTER: info->icount = &m_icount; break;
-	case CPUINFO_STR_NAME: strcpy(info->s = cpuintrf_temp_str(), "ARM920T"); break;
-	case CPUINFO_STR_CORE_FAMILY: strcpy(info->s = cpuintrf_temp_str(), "ARM920T"); break;
-	case CPUINFO_STR_CORE_VERSION: strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;
-	case CPUINFO_STR_CORE_FILE: strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
-	case CPUINFO_STR_CORE_CREDITS: strcpy(info->s = cpuintrf_temp_str(), "Steve Ellenoff, R. Belmont, Ryan Holtz"); break;
-	case CPUINFO_STR_FLAGS: sprintf(info->s = cpuintrf_temp_str(), "%08X %s", GET_CPSR, GetModeText(GET_CPSR)); break;
-	case CPUINFO_STR_REGISTER + ARM920T_PC: sprintf(info->s = cpuintrf_temp_str(), "PC  :%08X", R15); break;
-	case CPUINFO_STR_REGISTER + ARM920T_CPSR: sprintf(info->s = cpuintrf_temp_str(), "CPSR:%08X", GET_CPSR); break;
+	case CPUINFO_INT_CONTEXT_SIZE : info->i = sizeof(cpu); break;
+	case CPUINFO_INT_INPUT_STATE + 0 : info->i = cpu.pendingIrq; break;
+	case CPUINFO_INT_INPUT_STATE + 1 : info->i = cpu.pendingFiq; break;
+	case CPUINFO_INT_INPUT_LINES : info->i = 2; break;
+	case CPUINFO_INT_ENDIANNESS : info->i = CPU_IS_LE; break;
+	case CPUINFO_INT_CLOCK_DIVIDER : info->i = 1; break;
+	case CPUINFO_INT_MIN_INSTRUCTION_BYTES : info->i = 2; break;
+	case CPUINFO_INT_MAX_INSTRUCTION_BYTES : info->i = 4; break;
+	case CPUINFO_INT_MIN_CYCLES : info->i = 1; break;
+	case CPUINFO_INT_MAX_CYCLES : info->i = 40; break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 32; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 32; break;
+	case CPUINFO_INT_PC : case CPUINFO_INT_REGISTER + ARM920T_PC : info->i = R15; break;
+	case CPUINFO_INT_PREVIOUSPC : info->i = cpu.previouspc; break;
+	case CPUINFO_INT_SP : info->i = GetRegister(13); break;
+	case CPUINFO_INT_REGISTER + ARM920T_CPSR : info->i = GET_CPSR; break;
+	case CPUINFO_PTR_REGISTER_LAYOUT : info->p = arm920t_reg_layout; break;
+	case CPUINFO_PTR_TRANSLATE : info->translate = arm920t_translate; break;
+	case CPUINFO_PTR_SET_INFO : info->setinfo = arm920t_set_info; break;
+	case CPUINFO_PTR_GET_CONTEXT : info->getcontext = arm920t_get_context; break;
+	case CPUINFO_PTR_SET_CONTEXT : info->setcontext = arm920t_set_context; break;
+	case CPUINFO_PTR_INIT : info->init = arm920t_init; break;
+	case CPUINFO_PTR_RESET : info->reset = arm920t_reset; break;
+	case CPUINFO_PTR_EXECUTE : info->execute = arm920t_execute; break;
+	case CPUINFO_PTR_DISASSEMBLE : info->disassemble = arm920t_dasm; break;
+	case CPUINFO_PTR_INSTRUCTION_COUNTER : info->icount = &m_icount; break;
+	case CPUINFO_STR_NAME : strcpy(info->s = cpuintrf_temp_str(), "ARM920T"); break;
+	case CPUINFO_STR_CORE_FAMILY : strcpy(info->s = cpuintrf_temp_str(), "ARM920T"); break;
+	case CPUINFO_STR_CORE_VERSION : strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;
+	case CPUINFO_STR_CORE_FILE : strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
+	case CPUINFO_STR_CORE_CREDITS : strcpy(info->s = cpuintrf_temp_str(), "Steve Ellenoff, R. Belmont, Ryan Holtz"); break;
+	case CPUINFO_STR_FLAGS : sprintf(info->s = cpuintrf_temp_str(), "%08X %s", GET_CPSR, GetModeText(GET_CPSR)); break;
+	case CPUINFO_STR_REGISTER + ARM920T_PC : sprintf(info->s = cpuintrf_temp_str(), "PC  :%08X", R15); break;
+	case CPUINFO_STR_REGISTER + ARM920T_CPSR : sprintf(info->s = cpuintrf_temp_str(), "CPSR:%08X", GET_CPSR); break;
 	}
 }
+

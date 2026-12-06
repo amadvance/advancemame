@@ -37,9 +37,11 @@
 
 #include "complex.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /** Max filter order. */
 #define FILTER_ORDER_IIR_MAX 10
@@ -57,14 +59,14 @@ typedef enum adv_filter_type_enum {
 	adv_filter_lp, /**< Low Pass. */
 	adv_filter_hp, /** < High Pass. */
 	adv_filter_bp, /**< Band Pass. */
-	adv_filter_bs /**< Band Stop. */
+	adv_filter_bs  /**< Band Stop. */
 } adv_filter_type;
 
 typedef enum adv_filter_model_enum {
 	adv_filter_fir_windowedsinc, /**< FIR filter. */
-	adv_filter_iir_bessel, /**< IIR Bessel filter. */
-	adv_filter_iir_butterworth, /**< IIR Butterworth filter. */
-	adv_filter_iir_chebyshev /**< IIR Chebyshev filter. */
+	adv_filter_iir_bessel,       /**< IIR Bessel filter. */
+	adv_filter_iir_butterworth,  /**< IIR Butterworth filter. */
+	adv_filter_iir_chebyshev     /**< IIR Chebyshev filter. */
 } adv_filter_model;
 
 struct adv_filter_struct;
@@ -118,10 +120,10 @@ typedef struct adv_filter_struct {
 	adv_filter_insert_proc insert;
 	adv_filter_extract_proc extract;
 	adv_filter_reset_proc reset;
-	adv_filter_type type; /**< Filter type. */
+	adv_filter_type type;   /**< Filter type. */
 	adv_filter_model model; /**< Filter model. */
-	unsigned order; /**< Order of the filter. */
-	unsigned delay; /**< Delay of the filter. */
+	unsigned order;         /**< Order of the filter. */
+	unsigned delay;         /**< Delay of the filter. */
 } adv_filter;
 
 #define FILTER_STATE_MAX (FILTER_ORDER_FIR_MAX + 1)
@@ -130,8 +132,8 @@ typedef struct adv_filter_struct {
  * Filter state.
  */
 typedef struct adv_filter_state_struct {
-	unsigned x_mac; /**< Position of the last X value inserted. */
-	unsigned y_mac; /**< Position of the last Y value inserted. */
+	unsigned x_mac;                          /**< Position of the last X value inserted. */
+	unsigned y_mac;                          /**< Position of the last Y value inserted. */
 	adv_filter_real x_map[FILTER_STATE_MAX]; /**< Previous X values. */
 	adv_filter_real y_map[FILTER_STATE_MAX]; /**< Previous Y values. */
 } adv_filter_state;
@@ -220,9 +222,11 @@ static inline adv_filter_real adv_filter_extract(adv_filter* f, adv_filter_state
 
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

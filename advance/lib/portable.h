@@ -43,12 +43,12 @@
 /* Config */
 
 #if defined(__i386__)
-#define CONFIG_X86 1
+#define CONFIG_X86    1
 #define CONFIG_X86_32 1
 #endif
 
 #if defined(__x86_64__)
-#define CONFIG_X86 1
+#define CONFIG_X86    1
 #define CONFIG_X86_64 1
 #endif
 
@@ -70,24 +70,24 @@
 /* Customize for MSDOS DJGPP */
 #ifdef __MSDOS__
 #define TIME_WITH_SYS_TIME 1
-#define HAVE_SYS_TIME_H 1
-#define HAVE_SYS_TYPES_H 1
-#define HAVE_SYS_STAT_H 1
-#define HAVE_UNISTD_H 1
-#define HAVE_DIRENT_H 1
-#define HAVE_SYS_WAIT_H 1
-#define restrict __restrict
+#define HAVE_SYS_TIME_H    1
+#define HAVE_SYS_TYPES_H   1
+#define HAVE_SYS_STAT_H    1
+#define HAVE_UNISTD_H      1
+#define HAVE_DIRENT_H      1
+#define HAVE_SYS_WAIT_H    1
+#define restrict           __restrict
 #endif
 
 /* Customize for Windows MINGW */
 #ifdef __WIN32__
 #define TIME_WITH_SYS_TIME 1
-#define HAVE_SYS_TIME_H 1
-#define HAVE_SYS_TYPES_H 1
-#define HAVE_SYS_STAT_H 1
-#define HAVE_UNISTD_H 1
-#define HAVE_DIRENT_H 1
-#define restrict __restrict
+#define HAVE_SYS_TIME_H    1
+#define HAVE_SYS_TYPES_H   1
+#define HAVE_SYS_STAT_H    1
+#define HAVE_UNISTD_H      1
+#define HAVE_DIRENT_H      1
+#define restrict           __restrict
 #endif
 
 /* older C++ library headers require this to expose the printf format macros */
@@ -178,19 +178,21 @@
 #define WSTOPSIG(r) 0
 #endif
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 #ifdef __MSDOS__
 int rpl_snprintf(char* str, size_t count, const char* fmt, ...);
 int rpl_vsnprintf(char* str, size_t count, const char* fmt, va_list arg);
-#define snprintf rpl_snprintf
+#define snprintf  rpl_snprintf
 #define vsnprintf rpl_vsnprintf
 #endif
 
 #ifdef __WIN32__
-#define snprintf _snprintf
+#define snprintf  _snprintf
 #define vsnprintf _vsnprintf
 #endif
 
@@ -199,7 +201,7 @@ int rpl_vsnprintf(char* str, size_t count, const char* fmt, va_list arg);
 /* math functions for gcc for Windows */
 int rpl_isnan(double x);
 int rpl_isunordered(double x, double y);
-#define isnan rpl_isnan
+#define isnan       rpl_isnan
 #define isunordered rpl_isunordered
 #endif
 
@@ -210,7 +212,7 @@ double rpl_acosh(double x);
 double rpl_alogb(double x);
 #define asinh rpl_asinh
 #define acosh rpl_acosh
-#define logb rpl_logb
+#define logb  rpl_logb
 #endif
 #endif
 
@@ -257,9 +259,11 @@ int rpl_fseeko(FILE* f, off64_t offset, int origin);
 #define ftello ftell
 #endif
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

@@ -7,17 +7,15 @@
  */
 
 /* this enum matches the possible values for bits 3-2 of the select register */
-typedef enum select_mode_t
-{
-	sm_undefined = -1,		/* value after reset and drive deselect(right?) */
-	sm_at_harddisk = 0,		/* hard disk in PC-AT compatible harddisk format */
-	sm_harddisk,			/* hard disk */
-	sm_floppy_slow,			/* 8" drive (and 5.25" and 3.5" HD disks?) */
-	sm_floppy_fast			/* 5.25" and 3.5" drive */
+typedef enum select_mode_t {
+	sm_undefined = -1,  /* value after reset and drive deselect(right?) */
+	sm_at_harddisk = 0, /* hard disk in PC-AT compatible harddisk format */
+	sm_harddisk,        /* hard disk */
+	sm_floppy_slow,     /* 8" drive (and 5.25" and 3.5" HD disks?) */
+	sm_floppy_fast      /* 5.25" and 3.5" drive */
 } select_mode_t;
 
-typedef struct smc92x4_intf
-{
+typedef struct smc92x4_intf {
 	/*
 	 * select_callback serves 2 purposes:
 	 * a) the emulated system may use other lines than the normal smc92x4 select
@@ -51,12 +49,13 @@ typedef struct smc92x4_intf
 	void (*int_callback)(int which, int state);
 } smc92x4_intf;
 
-int smc92x4_hd_load(mess_image *image, int disk_unit);
-void smc92x4_hd_unload(mess_image *image, int disk_unit);
+int smc92x4_hd_load(mess_image* image, int disk_unit);
+void smc92x4_hd_unload(mess_image* image, int disk_unit);
 
-void smc92x4_init(int which, const smc92x4_intf *intf);
+void smc92x4_init(int which, const smc92x4_intf* intf);
 void smc92x4_reset(int which);
 int smc92x4_r(int which, int offset);
 void smc92x4_w(int which, int offset, int data);
- READ8_HANDLER(smc92x4_0_r);
+READ8_HANDLER(smc92x4_0_r);
 WRITE8_HANDLER(smc92x4_0_w);
+

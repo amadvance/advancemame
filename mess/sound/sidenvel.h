@@ -7,13 +7,11 @@
 #ifndef ENVELOPE_H
 #define ENVELOPE_H
 
-
 extern void enveEmuInit(UINT32 updateFreq, bool measuredValues);
 void enveEmuResetOperator(sidOperator* pVoice);
 
-
 extern ptr2sidUwordFunc enveModeTable[];   /* -> envelope.cpp */
-extern const UINT8 masterVolumeLevels[16];  /* -> envelope.cpp */
+extern const UINT8 masterVolumeLevels[16]; /* -> envelope.cpp */
 
 static const UINT8 ENVE_STARTATTACK = 0;
 static const UINT8 ENVE_STARTRELEASE = 2;
@@ -30,5 +28,5 @@ static const UINT8 ENVE_SHORTATTACK = 16;
 
 static const UINT8 ENVE_ALTER = 32;
 
-
 #endif
+

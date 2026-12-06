@@ -42,7 +42,7 @@ struct advance_context CONTEXT;
 /***************************************************************************/
 /* Log */
 
-void adv_svgalib_log_va(const char *text, va_list arg)
+void adv_svgalib_log_va(const char* text, va_list arg)
 {
 	log_va(text, arg);
 }
@@ -182,7 +182,7 @@ static void version(void)
 	target_out("%s %s\n", ADV_TITLE, ADV_VERSION);
 #if defined(__GNUC__) && defined(__GNUC_MINOR__) && defined(__GNUC_PATCHLEVEL__) /* OSDEF Detect compiler version */
 #define COMPILER_RESOLVE(a) #a
-#define COMPILER(a, b, c) COMPILER_RESOLVE(a) "." COMPILER_RESOLVE(b) "." COMPILER_RESOLVE(c)
+#define COMPILER(a, b, c)   COMPILER_RESOLVE(a) "." COMPILER_RESOLVE(b) "." COMPILER_RESOLVE(c)
 	target_out("Compiled %s with gcc-%s\n", __DATE__, COMPILER(__GNUC__, __GNUC_MINOR__, __GNUC_PATCHLEVEL__));
 #endif
 	target_out("\n");
@@ -266,73 +266,73 @@ static adv_conf_conv STANDARD[] = {
 #endif
 
 /* 0.57.1 */
-	{ "*", "misc_mameinfofile", "*", "%s", "misc_infofile", "%s", 0 }, /* rename */
+	{ "*", "misc_mameinfofile", "*", "%s", "misc_infofile", "%s", 0 },    /* rename */
 	{ "*", "sound_recordtime", "*", "%s", "record_sound_time", "%s", 0 }, /* rename */
 /* 0.61.0 */
 	{ "*", "input_analog[*]", "*", "", "", "", 0 }, /* ignore */
-	{ "*", "input_track[*]", "*", "", "", "", 0 }, /* ignore */
+	{ "*", "input_track[*]", "*", "", "", "", 0 },  /* ignore */
 /* 0.61.1 */
 	{ "*", "input_map[*,track]", "*", "", "", "", 0 }, /* ignore */
 /* 0.61.2 */
-	{ "*", "misc_language", "*", "%s", "misc_languagefile", "%s", 0 }, /* rename */
-	{ "*", "input_safeexit", "*", "%s", "misc_safequit", "%s", 0 }, /* rename */
-	{ "*", "device_joystick", "standard", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "dual", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "4button", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "6button", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "8button", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "fspro", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "wingex", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "sidewinder", "%s", "%s", "allegro/%s", 0 }, /* rename */
+	{ "*", "misc_language", "*", "%s", "misc_languagefile", "%s", 0 },       /* rename */
+	{ "*", "input_safeexit", "*", "%s", "misc_safequit", "%s", 0 },          /* rename */
+	{ "*", "device_joystick", "standard", "%s", "%s", "allegro/%s", 0 },     /* rename */
+	{ "*", "device_joystick", "dual", "%s", "%s", "allegro/%s", 0 },         /* rename */
+	{ "*", "device_joystick", "4button", "%s", "%s", "allegro/%s", 0 },      /* rename */
+	{ "*", "device_joystick", "6button", "%s", "%s", "allegro/%s", 0 },      /* rename */
+	{ "*", "device_joystick", "8button", "%s", "%s", "allegro/%s", 0 },      /* rename */
+	{ "*", "device_joystick", "fspro", "%s", "%s", "allegro/%s", 0 },        /* rename */
+	{ "*", "device_joystick", "wingex", "%s", "%s", "allegro/%s", 0 },       /* rename */
+	{ "*", "device_joystick", "sidewinder", "%s", "%s", "allegro/%s", 0 },   /* rename */
 	{ "*", "device_joystick", "sidewinderag", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "gamepadpro", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "grip", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "grip4", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "sneslpt1", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "sneslpt2", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "sneslpt3", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "psxlpt1", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "psxlpt2", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "psxlpt3", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "n64lpt1", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "n64lpt2", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "n64lpt3", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "db9lpt1", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "db9lp2", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "db9lp3", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "tgxlpt1", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "tgxlpt2", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "tgxlpt3", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "segaisa", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "segapci", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "segapcifast", "%s", "%s", "allegro/%s", 0 }, /* rename */
-	{ "*", "device_joystick", "wingwarrior", "%s", "%s", "allegro/%s", 0 }, /* rename */
+	{ "*", "device_joystick", "gamepadpro", "%s", "%s", "allegro/%s", 0 },   /* rename */
+	{ "*", "device_joystick", "grip", "%s", "%s", "allegro/%s", 0 },         /* rename */
+	{ "*", "device_joystick", "grip4", "%s", "%s", "allegro/%s", 0 },        /* rename */
+	{ "*", "device_joystick", "sneslpt1", "%s", "%s", "allegro/%s", 0 },     /* rename */
+	{ "*", "device_joystick", "sneslpt2", "%s", "%s", "allegro/%s", 0 },     /* rename */
+	{ "*", "device_joystick", "sneslpt3", "%s", "%s", "allegro/%s", 0 },     /* rename */
+	{ "*", "device_joystick", "psxlpt1", "%s", "%s", "allegro/%s", 0 },      /* rename */
+	{ "*", "device_joystick", "psxlpt2", "%s", "%s", "allegro/%s", 0 },      /* rename */
+	{ "*", "device_joystick", "psxlpt3", "%s", "%s", "allegro/%s", 0 },      /* rename */
+	{ "*", "device_joystick", "n64lpt1", "%s", "%s", "allegro/%s", 0 },      /* rename */
+	{ "*", "device_joystick", "n64lpt2", "%s", "%s", "allegro/%s", 0 },      /* rename */
+	{ "*", "device_joystick", "n64lpt3", "%s", "%s", "allegro/%s", 0 },      /* rename */
+	{ "*", "device_joystick", "db9lpt1", "%s", "%s", "allegro/%s", 0 },      /* rename */
+	{ "*", "device_joystick", "db9lp2", "%s", "%s", "allegro/%s", 0 },       /* rename */
+	{ "*", "device_joystick", "db9lp3", "%s", "%s", "allegro/%s", 0 },       /* rename */
+	{ "*", "device_joystick", "tgxlpt1", "%s", "%s", "allegro/%s", 0 },      /* rename */
+	{ "*", "device_joystick", "tgxlpt2", "%s", "%s", "allegro/%s", 0 },      /* rename */
+	{ "*", "device_joystick", "tgxlpt3", "%s", "%s", "allegro/%s", 0 },      /* rename */
+	{ "*", "device_joystick", "segaisa", "%s", "%s", "allegro/%s", 0 },      /* rename */
+	{ "*", "device_joystick", "segapci", "%s", "%s", "allegro/%s", 0 },      /* rename */
+	{ "*", "device_joystick", "segapcifast", "%s", "%s", "allegro/%s", 0 },  /* rename */
+	{ "*", "device_joystick", "wingwarrior", "%s", "%s", "allegro/%s", 0 },  /* rename */
 /* 0.61.3 */
 	{ "*", "display_waitvsync", "*", "", "", "", 0 }, /* ignore */
 /* 0.61.4 */
 	{ "*", "device_svgaline_divide_clock", "*", "%s", "device_svgaline_divideclock", "%s", 0 }, /* rename */
 /* 0.62.1 */
-	{ "*", "dir_imager", "*", "", "", "", 0 }, /* ignore */
-	{ "*", "dir_imagerw", "*", "", "", "", 0 }, /* ignore */
+	{ "*", "dir_imager", "*", "", "", "", 0 },    /* ignore */
+	{ "*", "dir_imagerw", "*", "", "", "", 0 },   /* ignore */
 	{ "*", "dir_imagediff", "*", "", "", "", 0 }, /* ignore */
 /* 0.62.2 */
-	{ "*", "sound_stereo", "*", "", "", "", 0 }, /* ignore */
-	{ "*", "display_rgb", "*", "", "", "", 0 }, /* ignore */
-	{ "*", "display_depth", "auto", "%s", "display_color", "auto", 0 }, /* rename */
-	{ "*", "display_depth", "8", "%s", "display_color", "palette8", 0 }, /* rename */
-	{ "*", "display_depth", "15", "%s", "display_color", "bgr15", 0 }, /* rename */
-	{ "*", "display_depth", "16", "%s", "display_color", "bgr16", 0 }, /* rename */
-	{ "*", "display_depth", "32", "%s", "display_color", "bgr32", 0 }, /* rename */
+	{ "*", "sound_stereo", "*", "", "", "", 0 },                                           /* ignore */
+	{ "*", "display_rgb", "*", "", "", "", 0 },                                            /* ignore */
+	{ "*", "display_depth", "auto", "%s", "display_color", "auto", 0 },                    /* rename */
+	{ "*", "display_depth", "8", "%s", "display_color", "palette8", 0 },                   /* rename */
+	{ "*", "display_depth", "15", "%s", "display_color", "bgr15", 0 },                     /* rename */
+	{ "*", "display_depth", "16", "%s", "display_color", "bgr16", 0 },                     /* rename */
+	{ "*", "display_depth", "32", "%s", "display_color", "bgr32", 0 },                     /* rename */
 	{ "*", "device_sdl_fullscreen", "yes", "%s", "device_video_output", "fullscreen", 0 }, /* rename */
-	{ "*", "device_sdl_fullscreen", "no", "%s", "device_video_output", "window", 0 }, /* rename */
-	{ "*", "device_video_8bit", "*", "%s", "device_color_palette8", "%s", 0 }, /* rename */
-	{ "*", "device_video_15bit", "*", "%s", "device_color_bgr15", "%s", 0 }, /* rename */
-	{ "*", "device_video_16bit", "*", "%s", "device_color_bgr16", "%s", 0 }, /* rename */
-	{ "*", "device_video_24bit", "*", "%s", "device_color_bgr24", "%s", 0 }, /* rename */
-	{ "*", "device_video_32bit", "*", "%s", "device_color_bgr32", "%s", 0 }, /* rename */
+	{ "*", "device_sdl_fullscreen", "no", "%s", "device_video_output", "window", 0 },      /* rename */
+	{ "*", "device_video_8bit", "*", "%s", "device_color_palette8", "%s", 0 },             /* rename */
+	{ "*", "device_video_15bit", "*", "%s", "device_color_bgr15", "%s", 0 },               /* rename */
+	{ "*", "device_video_16bit", "*", "%s", "device_color_bgr16", "%s", 0 },               /* rename */
+	{ "*", "device_video_24bit", "*", "%s", "device_color_bgr24", "%s", 0 },               /* rename */
+	{ "*", "device_video_32bit", "*", "%s", "device_color_bgr32", "%s", 0 },               /* rename */
 /* 0.68.0 */
-	{ "*", "display_magnify", "yes", "%s", "%s", "2", 0 }, /* rename */
-	{ "*", "display_magnify", "no", "%s", "%s", "1", 0 }, /* rename */
+	{ "*", "display_magnify", "yes", "%s", "%s", "2", 0 },                   /* rename */
+	{ "*", "display_magnify", "no", "%s", "%s", "1", 0 },                    /* rename */
 	{ "*", "display_adjust", "generate", "%s", "%s", "generate_yclock", 0 }, /* rename */
 /* 0.72.0 */
 	{ "*", "input_map[0,trakx]", "*", "%s", "input_map[p1_trakx]", "%s", 0 }, /* rename */
@@ -343,159 +343,159 @@ static adv_conf_conv STANDARD[] = {
 	{ "*", "input_map[1,traky]", "*", "%s", "input_map[p2_traky]", "%s", 0 }, /* rename */
 	{ "*", "input_map[2,traky]", "*", "%s", "input_map[p3_traky]", "%s", 0 }, /* rename */
 	{ "*", "input_map[3,traky]", "*", "%s", "input_map[p4_traky]", "%s", 0 }, /* rename */
-	{ "*", "input_map[0,x]", "*", "%s", "input_map[p1_x]", "%s", 0 }, /* rename */
-	{ "*", "input_map[1,x]", "*", "%s", "input_map[p2_x]", "%s", 0 }, /* rename */
-	{ "*", "input_map[2,x]", "*", "%s", "input_map[p3_x]", "%s", 0 }, /* rename */
-	{ "*", "input_map[3,x]", "*", "%s", "input_map[p4_x]", "%s", 0 }, /* rename */
-	{ "*", "input_map[0,y]", "*", "%s", "input_map[p1_y]", "%s", 0 }, /* rename */
-	{ "*", "input_map[1,y]", "*", "%s", "input_map[p2_y]", "%s", 0 }, /* rename */
-	{ "*", "input_map[2,y]", "*", "%s", "input_map[p3_y]", "%s", 0 }, /* rename */
-	{ "*", "input_map[3,y]", "*", "%s", "input_map[p4_y]", "%s", 0 }, /* rename */
-	{ "*", "input_map[0,z]", "*", "%s", "input_map[p1_z]", "%s", 0 }, /* rename */
-	{ "*", "input_map[1,z]", "*", "%s", "input_map[p2_z]", "%s", 0 }, /* rename */
-	{ "*", "input_map[2,z]", "*", "%s", "input_map[p3_z]", "%s", 0 }, /* rename */
-	{ "*", "input_map[3,z]", "*", "%s", "input_map[p4_z]", "%s", 0 }, /* rename */
+	{ "*", "input_map[0,x]", "*", "%s", "input_map[p1_x]", "%s", 0 },         /* rename */
+	{ "*", "input_map[1,x]", "*", "%s", "input_map[p2_x]", "%s", 0 },         /* rename */
+	{ "*", "input_map[2,x]", "*", "%s", "input_map[p3_x]", "%s", 0 },         /* rename */
+	{ "*", "input_map[3,x]", "*", "%s", "input_map[p4_x]", "%s", 0 },         /* rename */
+	{ "*", "input_map[0,y]", "*", "%s", "input_map[p1_y]", "%s", 0 },         /* rename */
+	{ "*", "input_map[1,y]", "*", "%s", "input_map[p2_y]", "%s", 0 },         /* rename */
+	{ "*", "input_map[2,y]", "*", "%s", "input_map[p3_y]", "%s", 0 },         /* rename */
+	{ "*", "input_map[3,y]", "*", "%s", "input_map[p4_y]", "%s", 0 },         /* rename */
+	{ "*", "input_map[0,z]", "*", "%s", "input_map[p1_z]", "%s", 0 },         /* rename */
+	{ "*", "input_map[1,z]", "*", "%s", "input_map[p2_z]", "%s", 0 },         /* rename */
+	{ "*", "input_map[2,z]", "*", "%s", "input_map[p3_z]", "%s", 0 },         /* rename */
+	{ "*", "input_map[3,z]", "*", "%s", "input_map[p4_z]", "%s", 0 },         /* rename */
 	{ "*", "input_map[0,pedal]", "*", "%s", "input_map[p1_pedal]", "%s", 0 }, /* rename */
 	{ "*", "input_map[1,pedal]", "*", "%s", "input_map[p2_pedal]", "%s", 0 }, /* rename */
 	{ "*", "input_map[2,pedal]", "*", "%s", "input_map[p3_pedal]", "%s", 0 }, /* rename */
 	{ "*", "input_map[3,pedal]", "*", "%s", "input_map[p4_pedal]", "%s", 0 }, /* rename */
-	{ "*", "script_led[1]", "*", "%s", "script_led1", "%s", 0 }, /* rename */
-	{ "*", "script_led[2]", "*", "%s", "script_led2", "%s", 0 }, /* rename */
-	{ "*", "script_led[3]", "*", "%s", "script_led3", "%s", 0 }, /* rename */
-	{ "*", "script_coin[1]", "*", "%s", "script_coin1", "%s", 0 }, /* rename */
-	{ "*", "script_coin[2]", "*", "%s", "script_coin2", "%s", 0 }, /* rename */
-	{ "*", "script_coin[3]", "*", "%s", "script_coin3", "%s", 0 }, /* rename */
-	{ "*", "script_coin[4]", "*", "%s", "script_coin4", "%s", 0 }, /* rename */
-	{ "*", "script_start[1]", "*", "%s", "script_start1", "%s", 0 }, /* rename */
-	{ "*", "script_start[2]", "*", "%s", "script_start2", "%s", 0 }, /* rename */
-	{ "*", "script_start[3]", "*", "%s", "script_start3", "%s", 0 }, /* rename */
-	{ "*", "script_start[4]", "*", "%s", "script_start4", "%s", 0 }, /* rename */
-	{ "*", "misc_safequitdebug", "*", "%s", "misc_eventdebug", "%s", 0 }, /* rename */
-	{ "*", "misc_safequitfile", "*", "%s", "misc_eventfile", "%s", 0 }, /* rename */
+	{ "*", "script_led[1]", "*", "%s", "script_led1", "%s", 0 },              /* rename */
+	{ "*", "script_led[2]", "*", "%s", "script_led2", "%s", 0 },              /* rename */
+	{ "*", "script_led[3]", "*", "%s", "script_led3", "%s", 0 },              /* rename */
+	{ "*", "script_coin[1]", "*", "%s", "script_coin1", "%s", 0 },            /* rename */
+	{ "*", "script_coin[2]", "*", "%s", "script_coin2", "%s", 0 },            /* rename */
+	{ "*", "script_coin[3]", "*", "%s", "script_coin3", "%s", 0 },            /* rename */
+	{ "*", "script_coin[4]", "*", "%s", "script_coin4", "%s", 0 },            /* rename */
+	{ "*", "script_start[1]", "*", "%s", "script_start1", "%s", 0 },          /* rename */
+	{ "*", "script_start[2]", "*", "%s", "script_start2", "%s", 0 },          /* rename */
+	{ "*", "script_start[3]", "*", "%s", "script_start3", "%s", 0 },          /* rename */
+	{ "*", "script_start[4]", "*", "%s", "script_start4", "%s", 0 },          /* rename */
+	{ "*", "misc_safequitdebug", "*", "%s", "misc_eventdebug", "%s", 0 },     /* rename */
+	{ "*", "misc_safequitfile", "*", "%s", "misc_eventfile", "%s", 0 },       /* rename */
 /* 0.74.0 */
 	{ "*", "display_rotate", "*", "", "", "", 0 }, /* ignore */
 /* 0.74.1 */
 	{ "*", "display_resizeeffect", "scale2x", "%s", "display_resizeeffect", "scale", 0 }, /* rename */
 	{ "*", "display_resizeeffect", "scale3x", "%s", "display_resizeeffect", "scale", 0 }, /* rename */
 	{ "*", "display_resizeeffect", "scale4x", "%s", "display_resizeeffect", "scale", 0 }, /* rename */
-	{ "*", "display_resizeeffect", "lq2x", "%s", "display_resizeeffect", "hq", 0 }, /* rename */
-	{ "*", "display_resizeeffect", "lq3x", "%s", "display_resizeeffect", "hq", 0 }, /* rename */
-	{ "*", "display_resizeeffect", "hq2x", "%s", "display_resizeeffect", "hq", 0 }, /* rename */
-	{ "*", "display_resizeeffect", "hq3x", "%s", "display_resizeeffect", "hq", 0 }, /* rename */
+	{ "*", "display_resizeeffect", "lq2x", "%s", "display_resizeeffect", "hq", 0 },       /* rename */
+	{ "*", "display_resizeeffect", "lq3x", "%s", "display_resizeeffect", "hq", 0 },       /* rename */
+	{ "*", "display_resizeeffect", "hq2x", "%s", "display_resizeeffect", "hq", 0 },       /* rename */
+	{ "*", "display_resizeeffect", "hq3x", "%s", "display_resizeeffect", "hq", 0 },       /* rename */
 /* 0.74.2 */
-	{ "*", "input_map[p1_pedal_up]", "*", "", "", "", 0 }, /* ignore */
+	{ "*", "input_map[p1_pedal_up]", "*", "", "", "", 0 },   /* ignore */
 	{ "*", "input_map[p1_pedal_down]", "*", "", "", "", 0 }, /* ignore */
-	{ "*", "input_map[p2_pedal_up]", "*", "", "", "", 0 }, /* ignore */
+	{ "*", "input_map[p2_pedal_up]", "*", "", "", "", 0 },   /* ignore */
 	{ "*", "input_map[p2_pedal_down]", "*", "", "", "", 0 }, /* ignore */
-	{ "*", "input_map[p3_pedal_up]", "*", "", "", "", 0 }, /* ignore */
+	{ "*", "input_map[p3_pedal_up]", "*", "", "", "", 0 },   /* ignore */
 	{ "*", "input_map[p3_pedal_down]", "*", "", "", "", 0 }, /* ignore */
-	{ "*", "input_map[p4_pedal_up]", "*", "", "", "", 0 }, /* ignore */
+	{ "*", "input_map[p4_pedal_up]", "*", "", "", "", 0 },   /* ignore */
 	{ "*", "input_map[p4_pedal_down]", "*", "", "", "", 0 }, /* ignore */
 /* 0.77.0 */
 	{ "*", "display_resizeeffect", "filterx", "%s", "%s", "filter", 0 }, /* rename */
 	{ "*", "display_resizeeffect", "filtery", "%s", "%s", "filter", 0 }, /* rename */
 /* 0.77.1 */
-	{ "*", "device_video_output", "zoom", "%s", "%s", "overlay", 0 }, /* rename */
+	{ "*", "device_video_output", "zoom", "%s", "%s", "overlay", 0 },         /* rename */
 	{ "*", "device_video_zoom", "*", "%s", "device_video_overlay", "%s", 0 }, /* rename */
 /* 0.78.0 */
 	{ "*", "device_video_overlay", "*", "%s", "device_video_overlaysize", "%s", 0 }, /* rename */
-	{ "*", "dir_cfg", "*", "", "", "", 0 }, /* ignore */
+	{ "*", "dir_cfg", "*", "", "", "", 0 },                                          /* ignore */
 /* 0.78.1 */
-	{ "*", "misc_fps", "*", "%s", "sync_fps", "%s", 0 }, /* rename */
-	{ "*", "misc_speed", "*", "%s", "sync_speed", "%s", 0 }, /* rename */
-	{ "*", "misc_turbospeed", "*", "%s", "sync_turbospeed", "%s", 0 }, /* rename */
+	{ "*", "misc_fps", "*", "%s", "sync_fps", "%s", 0 },                 /* rename */
+	{ "*", "misc_speed", "*", "%s", "sync_speed", "%s", 0 },             /* rename */
+	{ "*", "misc_turbospeed", "*", "%s", "sync_turbospeed", "%s", 0 },   /* rename */
 	{ "*", "misc_startuptime", "*", "%s", "sync_startuptime", "%s", 0 }, /* rename */
 /* 0.80.0 */
-	{ "*", "input_map[doubleright_up]", "*", "%s", "input_map[p1_doubleright_up]", "%s", 0 }, /* rename */
-	{ "*", "input_map[doubleright_down]", "*", "%s", "input_map[p1_doubleright_down]", "%s", 0 }, /* rename */
-	{ "*", "input_map[doubleright_left]", "*", "%s", "input_map[p1_doubleright_left]", "%s", 0 }, /* rename */
+	{ "*", "input_map[doubleright_up]", "*", "%s", "input_map[p1_doubleright_up]", "%s", 0 },       /* rename */
+	{ "*", "input_map[doubleright_down]", "*", "%s", "input_map[p1_doubleright_down]", "%s", 0 },   /* rename */
+	{ "*", "input_map[doubleright_left]", "*", "%s", "input_map[p1_doubleright_left]", "%s", 0 },   /* rename */
 	{ "*", "input_map[doubleright_right]", "*", "%s", "input_map[p1_doubleright_right]", "%s", 0 }, /* rename */
-	{ "*", "input_map[doubleleft_up]", "*", "%s", "input_map[p1_doubleleft_up]", "%s", 0 }, /* rename */
-	{ "*", "input_map[doubleleft_down]", "*", "%s", "input_map[p1_doubleleft_down]", "%s", 0 }, /* rename */
-	{ "*", "input_map[doubleleft_left]", "*", "%s", "input_map[p1_doubleleft_left]", "%s", 0 }, /* rename */
-	{ "*", "input_map[doubleleft_right]", "*", "%s", "input_map[p1_doubleleft_right]", "%s", 0 }, /* rename */
+	{ "*", "input_map[doubleleft_up]", "*", "%s", "input_map[p1_doubleleft_up]", "%s", 0 },         /* rename */
+	{ "*", "input_map[doubleleft_down]", "*", "%s", "input_map[p1_doubleleft_down]", "%s", 0 },     /* rename */
+	{ "*", "input_map[doubleleft_left]", "*", "%s", "input_map[p1_doubleleft_left]", "%s", 0 },     /* rename */
+	{ "*", "input_map[doubleleft_right]", "*", "%s", "input_map[p1_doubleleft_right]", "%s", 0 },   /* rename */
 /* 0.85.0 */
-	{ "*", "input_map[p1_trakx]", "*", "%s", "input_map[p1_trackballx]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p1_traky]", "*", "%s", "input_map[p1_trackbally]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p2_trakx]", "*", "%s", "input_map[p2_trackballx]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p2_traky]", "*", "%s", "input_map[p2_trackbally]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p3_trakx]", "*", "%s", "input_map[p3_trackballx]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p3_traky]", "*", "%s", "input_map[p3_trackbally]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p4_trakx]", "*", "%s", "input_map[p4_trackballx]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p4_traky]", "*", "%s", "input_map[p4_trackbally]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p1_x]", "*", "%s", "input_map[p1_stickx]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p1_y]", "*", "%s", "input_map[p1_sticky]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p1_z]", "*", "%s", "input_map[p1_stickz]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p2_x]", "*", "%s", "input_map[p2_stickx]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p2_y]", "*", "%s", "input_map[p2_sticky]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p2_z]", "*", "%s", "input_map[p2_stickz]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p3_x]", "*", "%s", "input_map[p3_stickx]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p3_y]", "*", "%s", "input_map[p3_sticky]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p3_z]", "*", "%s", "input_map[p3_stickz]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p4_x]", "*", "%s", "input_map[p4_stickx]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p4_y]", "*", "%s", "input_map[p4_sticky]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p4_z]", "*", "%s", "input_map[p4_stickz]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p1_pedal]", "*", "%s", "input_map[p1_pedalgas]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p2_pedal]", "*", "%s", "input_map[p2_pedalgas]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p3_pedal]", "*", "%s", "input_map[p3_pedalgas]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p4_pedal]", "*", "%s", "input_map[p4_pedalgas]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p1_pedal1]", "*", "%s", "input_map[p1_pedalgas_push]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p1_pedal2]", "*", "%s", "input_map[p1_pedalbrake_push]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p2_pedal1]", "*", "%s", "input_map[p2_pedalgas_push]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p2_pedal2]", "*", "%s", "input_map[p2_pedalbrake_push]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p3_pedal1]", "*", "%s", "input_map[p3_pedalgas_push]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p3_pedal2]", "*", "%s", "input_map[p3_pedalbrake_push]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p4_pedal1]", "*", "%s", "input_map[p4_pedalgas_push]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p4_pedal2]", "*", "%s", "input_map[p4_pedalbrake_push]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p1_pedal1_autorelease]", "*", "%s", "input_map[p1_pedalgas_release]", "%s", 0 }, /* rename */
+	{ "*", "input_map[p1_trakx]", "*", "%s", "input_map[p1_trackballx]", "%s", 0 },                      /* rename */
+	{ "*", "input_map[p1_traky]", "*", "%s", "input_map[p1_trackbally]", "%s", 0 },                      /* rename */
+	{ "*", "input_map[p2_trakx]", "*", "%s", "input_map[p2_trackballx]", "%s", 0 },                      /* rename */
+	{ "*", "input_map[p2_traky]", "*", "%s", "input_map[p2_trackbally]", "%s", 0 },                      /* rename */
+	{ "*", "input_map[p3_trakx]", "*", "%s", "input_map[p3_trackballx]", "%s", 0 },                      /* rename */
+	{ "*", "input_map[p3_traky]", "*", "%s", "input_map[p3_trackbally]", "%s", 0 },                      /* rename */
+	{ "*", "input_map[p4_trakx]", "*", "%s", "input_map[p4_trackballx]", "%s", 0 },                      /* rename */
+	{ "*", "input_map[p4_traky]", "*", "%s", "input_map[p4_trackbally]", "%s", 0 },                      /* rename */
+	{ "*", "input_map[p1_x]", "*", "%s", "input_map[p1_stickx]", "%s", 0 },                              /* rename */
+	{ "*", "input_map[p1_y]", "*", "%s", "input_map[p1_sticky]", "%s", 0 },                              /* rename */
+	{ "*", "input_map[p1_z]", "*", "%s", "input_map[p1_stickz]", "%s", 0 },                              /* rename */
+	{ "*", "input_map[p2_x]", "*", "%s", "input_map[p2_stickx]", "%s", 0 },                              /* rename */
+	{ "*", "input_map[p2_y]", "*", "%s", "input_map[p2_sticky]", "%s", 0 },                              /* rename */
+	{ "*", "input_map[p2_z]", "*", "%s", "input_map[p2_stickz]", "%s", 0 },                              /* rename */
+	{ "*", "input_map[p3_x]", "*", "%s", "input_map[p3_stickx]", "%s", 0 },                              /* rename */
+	{ "*", "input_map[p3_y]", "*", "%s", "input_map[p3_sticky]", "%s", 0 },                              /* rename */
+	{ "*", "input_map[p3_z]", "*", "%s", "input_map[p3_stickz]", "%s", 0 },                              /* rename */
+	{ "*", "input_map[p4_x]", "*", "%s", "input_map[p4_stickx]", "%s", 0 },                              /* rename */
+	{ "*", "input_map[p4_y]", "*", "%s", "input_map[p4_sticky]", "%s", 0 },                              /* rename */
+	{ "*", "input_map[p4_z]", "*", "%s", "input_map[p4_stickz]", "%s", 0 },                              /* rename */
+	{ "*", "input_map[p1_pedal]", "*", "%s", "input_map[p1_pedalgas]", "%s", 0 },                        /* rename */
+	{ "*", "input_map[p2_pedal]", "*", "%s", "input_map[p2_pedalgas]", "%s", 0 },                        /* rename */
+	{ "*", "input_map[p3_pedal]", "*", "%s", "input_map[p3_pedalgas]", "%s", 0 },                        /* rename */
+	{ "*", "input_map[p4_pedal]", "*", "%s", "input_map[p4_pedalgas]", "%s", 0 },                        /* rename */
+	{ "*", "input_map[p1_pedal1]", "*", "%s", "input_map[p1_pedalgas_push]", "%s", 0 },                  /* rename */
+	{ "*", "input_map[p1_pedal2]", "*", "%s", "input_map[p1_pedalbrake_push]", "%s", 0 },                /* rename */
+	{ "*", "input_map[p2_pedal1]", "*", "%s", "input_map[p2_pedalgas_push]", "%s", 0 },                  /* rename */
+	{ "*", "input_map[p2_pedal2]", "*", "%s", "input_map[p2_pedalbrake_push]", "%s", 0 },                /* rename */
+	{ "*", "input_map[p3_pedal1]", "*", "%s", "input_map[p3_pedalgas_push]", "%s", 0 },                  /* rename */
+	{ "*", "input_map[p3_pedal2]", "*", "%s", "input_map[p3_pedalbrake_push]", "%s", 0 },                /* rename */
+	{ "*", "input_map[p4_pedal1]", "*", "%s", "input_map[p4_pedalgas_push]", "%s", 0 },                  /* rename */
+	{ "*", "input_map[p4_pedal2]", "*", "%s", "input_map[p4_pedalbrake_push]", "%s", 0 },                /* rename */
+	{ "*", "input_map[p1_pedal1_autorelease]", "*", "%s", "input_map[p1_pedalgas_release]", "%s", 0 },   /* rename */
 	{ "*", "input_map[p1_pedal2_autorelease]", "*", "%s", "input_map[p1_pedalbrake_release]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p2_pedal1_autorelease]", "*", "%s", "input_map[p2_pedalgas_release]", "%s", 0 }, /* rename */
+	{ "*", "input_map[p2_pedal1_autorelease]", "*", "%s", "input_map[p2_pedalgas_release]", "%s", 0 },   /* rename */
 	{ "*", "input_map[p2_pedal2_autorelease]", "*", "%s", "input_map[p2_pedalbrake_release]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p3_pedal1_autorelease]", "*", "%s", "input_map[p3_pedalgas_release]", "%s", 0 }, /* rename */
+	{ "*", "input_map[p3_pedal1_autorelease]", "*", "%s", "input_map[p3_pedalgas_release]", "%s", 0 },   /* rename */
 	{ "*", "input_map[p3_pedal2_autorelease]", "*", "%s", "input_map[p3_pedalbrake_release]", "%s", 0 }, /* rename */
-	{ "*", "input_map[p4_pedal1_autorelease]", "*", "%s", "input_map[p4_pedalgas_release]", "%s", 0 }, /* rename */
+	{ "*", "input_map[p4_pedal1_autorelease]", "*", "%s", "input_map[p4_pedalgas_release]", "%s", 0 },   /* rename */
 	{ "*", "input_map[p4_pedal2_autorelease]", "*", "%s", "input_map[p4_pedalbrake_release]", "%s", 0 }, /* rename */
 /* 0.86.0 */
-	{ "*", "misc_crash", "*", "%s", "debug_crash", "%s", 0 }, /* rename */
-	{ "*", "misc_rawsound", "*", "%s", "debug_rawsound", "%s", 0 }, /* rename */
+	{ "*", "misc_crash", "*", "%s", "debug_crash", "%s", 0 },                 /* rename */
+	{ "*", "misc_rawsound", "*", "%s", "debug_rawsound", "%s", 0 },           /* rename */
 	{ "*", "misc_internaldepth", "*", "%s", "debug_internaldepth", "%s", 0 }, /* rename */
 /* 0.86.1 */
-	{ "*", "input_setting[p1_paddle_x]", "*", "%s", "input_setting[p1_paddlex]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p2_paddle_x]", "*", "%s", "input_setting[p2_paddlex]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p3_paddle_x]", "*", "%s", "input_setting[p3_paddlex]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p4_paddle_x]", "*", "%s", "input_setting[p4_paddlex]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p1_paddle_y]", "*", "%s", "input_setting[p1_paddley]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p2_paddle_y]", "*", "%s", "input_setting[p2_paddley]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p3_paddle_y]", "*", "%s", "input_setting[p3_paddley]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p4_paddle_y]", "*", "%s", "input_setting[p4_paddley]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p1_stick_x]", "*", "%s", "input_setting[p1_stickx]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p2_stick_x]", "*", "%s", "input_setting[p2_stickx]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p3_stick_x]", "*", "%s", "input_setting[p3_stickx]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p4_stick_x]", "*", "%s", "input_setting[p4_stickx]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p1_stick_y]", "*", "%s", "input_setting[p1_sticky]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p2_stick_y]", "*", "%s", "input_setting[p2_sticky]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p3_stick_y]", "*", "%s", "input_setting[p3_sticky]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p4_stick_y]", "*", "%s", "input_setting[p4_sticky]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p1_stick_z]", "*", "%s", "input_setting[p1_stickz]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p2_stick_z]", "*", "%s", "input_setting[p2_stickz]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p3_stick_z]", "*", "%s", "input_setting[p3_stickz]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p4_stick_z]", "*", "%s", "input_setting[p4_stickz]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p1_lightgun_x]", "*", "%s", "input_setting[p1_lightgunx]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p2_lightgun_x]", "*", "%s", "input_setting[p2_lightgunx]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p3_lightgun_x]", "*", "%s", "input_setting[p3_lightgunx]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p4_lightgun_x]", "*", "%s", "input_setting[p4_lightgunx]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p1_lightgun_y]", "*", "%s", "input_setting[p1_lightguny]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p2_lightgun_y]", "*", "%s", "input_setting[p2_lightguny]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p3_lightgun_y]", "*", "%s", "input_setting[p3_lightguny]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p4_lightgun_y]", "*", "%s", "input_setting[p4_lightguny]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p1_dial_x]", "*", "%s", "input_setting[p1_dialx]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p2_dial_x]", "*", "%s", "input_setting[p2_dialx]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p3_dial_x]", "*", "%s", "input_setting[p3_dialx]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p4_dial_x]", "*", "%s", "input_setting[p4_dialx]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p1_dial_y]", "*", "%s", "input_setting[p1_dialy]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p2_dial_y]", "*", "%s", "input_setting[p2_dialy]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p3_dial_y]", "*", "%s", "input_setting[p3_dialy]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p4_dial_y]", "*", "%s", "input_setting[p4_dialy]", "%s", 0 }, /* rename */
+	{ "*", "input_setting[p1_paddle_x]", "*", "%s", "input_setting[p1_paddlex]", "%s", 0 },       /* rename */
+	{ "*", "input_setting[p2_paddle_x]", "*", "%s", "input_setting[p2_paddlex]", "%s", 0 },       /* rename */
+	{ "*", "input_setting[p3_paddle_x]", "*", "%s", "input_setting[p3_paddlex]", "%s", 0 },       /* rename */
+	{ "*", "input_setting[p4_paddle_x]", "*", "%s", "input_setting[p4_paddlex]", "%s", 0 },       /* rename */
+	{ "*", "input_setting[p1_paddle_y]", "*", "%s", "input_setting[p1_paddley]", "%s", 0 },       /* rename */
+	{ "*", "input_setting[p2_paddle_y]", "*", "%s", "input_setting[p2_paddley]", "%s", 0 },       /* rename */
+	{ "*", "input_setting[p3_paddle_y]", "*", "%s", "input_setting[p3_paddley]", "%s", 0 },       /* rename */
+	{ "*", "input_setting[p4_paddle_y]", "*", "%s", "input_setting[p4_paddley]", "%s", 0 },       /* rename */
+	{ "*", "input_setting[p1_stick_x]", "*", "%s", "input_setting[p1_stickx]", "%s", 0 },         /* rename */
+	{ "*", "input_setting[p2_stick_x]", "*", "%s", "input_setting[p2_stickx]", "%s", 0 },         /* rename */
+	{ "*", "input_setting[p3_stick_x]", "*", "%s", "input_setting[p3_stickx]", "%s", 0 },         /* rename */
+	{ "*", "input_setting[p4_stick_x]", "*", "%s", "input_setting[p4_stickx]", "%s", 0 },         /* rename */
+	{ "*", "input_setting[p1_stick_y]", "*", "%s", "input_setting[p1_sticky]", "%s", 0 },         /* rename */
+	{ "*", "input_setting[p2_stick_y]", "*", "%s", "input_setting[p2_sticky]", "%s", 0 },         /* rename */
+	{ "*", "input_setting[p3_stick_y]", "*", "%s", "input_setting[p3_sticky]", "%s", 0 },         /* rename */
+	{ "*", "input_setting[p4_stick_y]", "*", "%s", "input_setting[p4_sticky]", "%s", 0 },         /* rename */
+	{ "*", "input_setting[p1_stick_z]", "*", "%s", "input_setting[p1_stickz]", "%s", 0 },         /* rename */
+	{ "*", "input_setting[p2_stick_z]", "*", "%s", "input_setting[p2_stickz]", "%s", 0 },         /* rename */
+	{ "*", "input_setting[p3_stick_z]", "*", "%s", "input_setting[p3_stickz]", "%s", 0 },         /* rename */
+	{ "*", "input_setting[p4_stick_z]", "*", "%s", "input_setting[p4_stickz]", "%s", 0 },         /* rename */
+	{ "*", "input_setting[p1_lightgun_x]", "*", "%s", "input_setting[p1_lightgunx]", "%s", 0 },   /* rename */
+	{ "*", "input_setting[p2_lightgun_x]", "*", "%s", "input_setting[p2_lightgunx]", "%s", 0 },   /* rename */
+	{ "*", "input_setting[p3_lightgun_x]", "*", "%s", "input_setting[p3_lightgunx]", "%s", 0 },   /* rename */
+	{ "*", "input_setting[p4_lightgun_x]", "*", "%s", "input_setting[p4_lightgunx]", "%s", 0 },   /* rename */
+	{ "*", "input_setting[p1_lightgun_y]", "*", "%s", "input_setting[p1_lightguny]", "%s", 0 },   /* rename */
+	{ "*", "input_setting[p2_lightgun_y]", "*", "%s", "input_setting[p2_lightguny]", "%s", 0 },   /* rename */
+	{ "*", "input_setting[p3_lightgun_y]", "*", "%s", "input_setting[p3_lightguny]", "%s", 0 },   /* rename */
+	{ "*", "input_setting[p4_lightgun_y]", "*", "%s", "input_setting[p4_lightguny]", "%s", 0 },   /* rename */
+	{ "*", "input_setting[p1_dial_x]", "*", "%s", "input_setting[p1_dialx]", "%s", 0 },           /* rename */
+	{ "*", "input_setting[p2_dial_x]", "*", "%s", "input_setting[p2_dialx]", "%s", 0 },           /* rename */
+	{ "*", "input_setting[p3_dial_x]", "*", "%s", "input_setting[p3_dialx]", "%s", 0 },           /* rename */
+	{ "*", "input_setting[p4_dial_x]", "*", "%s", "input_setting[p4_dialx]", "%s", 0 },           /* rename */
+	{ "*", "input_setting[p1_dial_y]", "*", "%s", "input_setting[p1_dialy]", "%s", 0 },           /* rename */
+	{ "*", "input_setting[p2_dial_y]", "*", "%s", "input_setting[p2_dialy]", "%s", 0 },           /* rename */
+	{ "*", "input_setting[p3_dial_y]", "*", "%s", "input_setting[p3_dialy]", "%s", 0 },           /* rename */
+	{ "*", "input_setting[p4_dial_y]", "*", "%s", "input_setting[p4_dialy]", "%s", 0 },           /* rename */
 	{ "*", "input_setting[p1_trackball_x]", "*", "%s", "input_setting[p1_trackballx]", "%s", 0 }, /* rename */
 	{ "*", "input_setting[p2_trackball_x]", "*", "%s", "input_setting[p2_trackballx]", "%s", 0 }, /* rename */
 	{ "*", "input_setting[p3_trackball_x]", "*", "%s", "input_setting[p3_trackballx]", "%s", 0 }, /* rename */
@@ -504,20 +504,20 @@ static adv_conf_conv STANDARD[] = {
 	{ "*", "input_setting[p2_trackball_y]", "*", "%s", "input_setting[p2_trackbally]", "%s", 0 }, /* rename */
 	{ "*", "input_setting[p3_trackball_y]", "*", "%s", "input_setting[p3_trackbally]", "%s", 0 }, /* rename */
 	{ "*", "input_setting[p4_trackball_y]", "*", "%s", "input_setting[p4_trackbally]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p1_mouse_x]", "*", "%s", "input_setting[p1_mousex]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p2_mouse_x]", "*", "%s", "input_setting[p2_mousex]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p3_mouse_x]", "*", "%s", "input_setting[p3_mousex]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p4_mouse_x]", "*", "%s", "input_setting[p4_mousex]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p1_mouse_y]", "*", "%s", "input_setting[p1_mousey]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p2_mouse_y]", "*", "%s", "input_setting[p2_mousey]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p3_mouse_y]", "*", "%s", "input_setting[p3_mousey]", "%s", 0 }, /* rename */
-	{ "*", "input_setting[p4_mouse_y]", "*", "%s", "input_setting[p4_mousey]", "%s", 0 }, /* rename */
-	{ "*", "ui_speedmark", "*", "%s", "debug_speedmark", "%s", 0 }, /* rename */
+	{ "*", "input_setting[p1_mouse_x]", "*", "%s", "input_setting[p1_mousex]", "%s", 0 },         /* rename */
+	{ "*", "input_setting[p2_mouse_x]", "*", "%s", "input_setting[p2_mousex]", "%s", 0 },         /* rename */
+	{ "*", "input_setting[p3_mouse_x]", "*", "%s", "input_setting[p3_mousex]", "%s", 0 },         /* rename */
+	{ "*", "input_setting[p4_mouse_x]", "*", "%s", "input_setting[p4_mousex]", "%s", 0 },         /* rename */
+	{ "*", "input_setting[p1_mouse_y]", "*", "%s", "input_setting[p1_mousey]", "%s", 0 },         /* rename */
+	{ "*", "input_setting[p2_mouse_y]", "*", "%s", "input_setting[p2_mousey]", "%s", 0 },         /* rename */
+	{ "*", "input_setting[p3_mouse_y]", "*", "%s", "input_setting[p3_mousey]", "%s", 0 },         /* rename */
+	{ "*", "input_setting[p4_mouse_y]", "*", "%s", "input_setting[p4_mousey]", "%s", 0 },         /* rename */
+	{ "*", "ui_speedmark", "*", "%s", "debug_speedmark", "%s", 0 },                               /* rename */
 /* 0.88.0 */
 	{ "*", "debug_internaldepth", "*", "", "", "", 0 }, /* ignore */
 /* 0.100.0 */
-	{ "*", "misc_historyfile", "*", "", "", "", 0 }, /* ignore */
-	{ "*", "misc_infofile", "*", "", "", "", 0 }, /* ignore */
+	{ "*", "misc_historyfile", "*", "", "", "", 0 },     /* ignore */
+	{ "*", "misc_infofile", "*", "", "", "", 0 },        /* ignore */
 	{ "*", "sound_resamplefilter", "*", "", "", "", 0 }, /* ignore */
 /* 1.2 */
 	{ "*", "display_resizeeffect", "scale", "%s", "%s", "scalex", 0 }, /* rename */
@@ -533,7 +533,7 @@ static adv_conf_conv STANDARD[] = {
 #endif
 #ifndef USE_SOUND_SDL
 	{ "*", "device_sdl_samples", "*", "", "", "", 0 }, /* ignore */
-	{ "*", "device_sound", "sdl", "", "", "", 0 }, /* ignore */
+	{ "*", "device_sound", "sdl", "", "", "", 0 },     /* ignore */
 #endif
 #ifndef USE_JOYSTICK_SDL
 	{ "*", "device_joystick", "sdl", "", "", "", 0 }, /* ignore */

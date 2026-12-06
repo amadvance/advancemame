@@ -72,6 +72,7 @@
  */
 
 #include "vdga.h"
+#include "extra.h"
 #include "video.h"
 #include "log.h"
 #include "osint.h"
@@ -83,7 +84,7 @@
 #include <X11/extensions/xf86dga.h>
 
 #define DGA_Display ((Display*)os_internal_dga_get())
-#define DGA_Screen DefaultScreen(DGA_Display)
+#define DGA_Screen  DefaultScreen(DGA_Display)
 
 /***************************************************************************/
 /* State */
@@ -444,8 +445,8 @@ adv_error dga_mode_import(adv_mode* mode, const dga_video_mode* dga_mode)
 		| VIDEO_FLAGS_MEMORY_LINEAR
 		| (mode->flags & VIDEO_FLAGS_USER_MASK);
 	switch (dga_mode->bits_per_pixel) {
-	case 8: mode->flags |= VIDEO_FLAGS_INDEX_PACKED | VIDEO_FLAGS_TYPE_GRAPHICS; break;
-	default: mode->flags |= VIDEO_FLAGS_INDEX_RGB | VIDEO_FLAGS_TYPE_GRAPHICS; break;
+	case 8 : mode->flags |= VIDEO_FLAGS_INDEX_PACKED | VIDEO_FLAGS_TYPE_GRAPHICS; break;
+	default : mode->flags |= VIDEO_FLAGS_INDEX_RGB | VIDEO_FLAGS_TYPE_GRAPHICS; break;
 	}
 
 	mode->size_x = DRIVER(mode)->crtc.hde;
@@ -471,15 +472,9 @@ adv_error dga_mode_generate(dga_video_mode* mode, const adv_crtc* crtc, unsigned
 	return 0;
 }
 
-#define COMPARE(a, b) \
-	if (a < b) \
-		return -1; \
-	if (a > b) \
-		return 1
-
 int dga_mode_compare(const dga_video_mode* a, const dga_video_mode* b)
 {
-	COMPARE(a->bits_per_pixel, b->bits_per_pixel);
+	ADV_COMPARE_RETURN(a->bits_per_pixel, b->bits_per_pixel);
 	return video_crtc_compare(&a->crtc, &b->crtc);
 }
 

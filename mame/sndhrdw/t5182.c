@@ -119,12 +119,9 @@
 #include "t5182.h"
 #include "sound/2151intf.h"
 
+UINT8* t5182_sharedram;
 
-UINT8 *t5182_sharedram;
-
-
-enum
-{
+enum {
 	VECTOR_INIT,
 	YM2151_ASSERT,
 	YM2151_CLEAR,
@@ -139,27 +136,26 @@ static void setirq_callback(int param)
 {
 	int cpunum;
 
-	switch(param)
-	{
-		case YM2151_ASSERT:
-			irqstate |= 1|4;
-			break;
+	switch (param) {
+	case YM2151_ASSERT :
+		irqstate |= 1 | 4;
+		break;
 
-		case YM2151_CLEAR:
-			irqstate &= ~1;
-			break;
+	case YM2151_CLEAR :
+		irqstate &= ~1;
+		break;
 
-		case YM2151_ACK:
-			irqstate &= ~4;
-			break;
+	case YM2151_ACK :
+		irqstate &= ~4;
+		break;
 
-		case CPU_ASSERT:
-			irqstate |= 2;	/* also used by t5182_sharedram_semaphore_main_r */
-			break;
+	case CPU_ASSERT :
+		irqstate |= 2; /* also used by t5182_sharedram_semaphore_main_r */
+		break;
 
-		case CPU_CLEAR:
-			irqstate &= ~2;
-			break;
+	case CPU_CLEAR :
+		irqstate &= ~2;
+		break;
 	}
 
 	cpunum = mame_find_cpu_index(CPUTAG_T5182);
@@ -167,38 +163,34 @@ static void setirq_callback(int param)
 	if (cpunum == -1)
 		return;
 
-	if (irqstate == 0)	/* no IRQs pending */
-		cpunum_set_input_line(cpunum,0,CLEAR_LINE);
-	else	/* IRQ pending */
-		cpunum_set_input_line(cpunum,0,ASSERT_LINE);
+	if (irqstate == 0) /* no IRQs pending */
+		cpunum_set_input_line(cpunum, 0, CLEAR_LINE);
+	else /* IRQ pending */
+		cpunum_set_input_line(cpunum, 0, ASSERT_LINE);
 }
 
-
-
-WRITE8_HANDLER( t5182_sound_irq_w )
+WRITE8_HANDLER(t5182_sound_irq_w)
 {
-	timer_set(TIME_NOW,CPU_ASSERT,setirq_callback);
+	timer_set(TIME_NOW, CPU_ASSERT, setirq_callback);
 }
 
-static WRITE8_HANDLER( t5182_ym2151_irq_ack_w )
+static WRITE8_HANDLER(t5182_ym2151_irq_ack_w)
 {
-	timer_set(TIME_NOW,YM2151_ACK,setirq_callback);
+	timer_set(TIME_NOW, YM2151_ACK, setirq_callback);
 }
 
-static WRITE8_HANDLER( t5182_cpu_irq_ack_w )
+static WRITE8_HANDLER(t5182_cpu_irq_ack_w)
 {
-	timer_set(TIME_NOW,CPU_CLEAR,setirq_callback);
+	timer_set(TIME_NOW, CPU_CLEAR, setirq_callback);
 }
 
 static void t5182_ym2151_irq_handler(int irq)
 {
 	if (irq)
-		timer_set(TIME_NOW,YM2151_ASSERT,setirq_callback);
+		timer_set(TIME_NOW, YM2151_ASSERT, setirq_callback);
 	else
-		timer_set(TIME_NOW,YM2151_CLEAR,setirq_callback);
+		timer_set(TIME_NOW, YM2151_CLEAR, setirq_callback);
 }
-
-
 
 int semaphore_main, semaphore_snd;
 
@@ -232,16 +224,12 @@ static READ8_HANDLER(t5182_sharedram_semaphore_main_r)
 	return semaphore_main | (irqstate & 2);
 }
 
-
 struct YM2151interface t5182_ym2151_interface =
 {
 	t5182_ym2151_irq_handler
 };
 
-
-
-
-	/*
+/*
 	 * 4000-407F    RAM shared with main CPU
 	 * 4000 output queue length
 	 * 4001-4020 output queue
@@ -260,15 +248,14 @@ struct YM2151interface t5182_ym2151_interface =
 	 *  A0XX
 	 * rest unused
 	 */
-ADDRESS_MAP_START( t5182_map, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x1fff) AM_ROM	/* internal ROM */
-	AM_RANGE(0x2000, 0x27ff) AM_RAM	/* internal RAM */
+ADDRESS_MAP_START(t5182_map, ADDRESS_SPACE_PROGRAM, 8)
+	AM_RANGE(0x0000, 0x1fff) AM_ROM /* internal ROM */
+	AM_RANGE(0x2000, 0x27ff) AM_RAM /* internal RAM */
 	AM_RANGE(0x4000, 0x40ff) AM_RAM AM_BASE(&t5182_sharedram)
-	AM_RANGE(0x8000, 0xffff) AM_ROM	/* external ROM */
+	AM_RANGE(0x8000, 0xffff) AM_ROM /* external ROM */
 ADDRESS_MAP_END
 
-
-	/*
+/*
 	 * 00  W YM2151 address
 	 * 01 RW YM2151 data
 	 * 10  W semaphore for shared RAM: set as in use
@@ -286,8 +273,8 @@ static READ8_HANDLER(t5182_coin_r)
 	return readinputportbytag_safe(T5182COINPORT, 0);
 }
 
-ADDRESS_MAP_START( t5182_io, ADDRESS_SPACE_IO, 8 )
-	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
+ADDRESS_MAP_START(t5182_io, ADDRESS_SPACE_IO, 8)
+	ADDRESS_MAP_FLAGS(AMEF_ABITS(8))
 	AM_RANGE(0x00, 0x00) AM_WRITE(YM2151_register_port_0_w)
 	AM_RANGE(0x01, 0x01) AM_READWRITE(YM2151_status_port_0_r, YM2151_data_port_0_w)
 	AM_RANGE(0x10, 0x10) AM_WRITE(t5182_sharedram_semaphore_snd_acquire_w)
@@ -297,3 +284,4 @@ ADDRESS_MAP_START( t5182_io, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x20, 0x20) AM_READ(t5182_sharedram_semaphore_main_r)
 	AM_RANGE(0x30, 0x30) AM_READ(t5182_coin_r)
 ADDRESS_MAP_END
+

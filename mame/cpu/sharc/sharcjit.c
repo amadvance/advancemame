@@ -42,13 +42,13 @@
 
 #if SHARC_JIT_SUPPORTED
 
-#define SHARC_JIT_MAX_BLOCK		32
-#define SHARC_JIT_PM_BASE		0x20000
-#define SHARC_JIT_PM_SIZE		0x20000
+#define SHARC_JIT_MAX_BLOCK 32
+#define SHARC_JIT_PM_BASE   0x20000
+#define SHARC_JIT_PM_SIZE   0x20000
 
 static int sharc_jit_enabled;
 
-typedef void (SLJIT_FUNC *sharc_jit_func)(void);
+typedef void (SLJIT_FUNC* sharc_jit_func)(void);
 
 /**
  * Internal program memory addresses with a translation (pm_internal)
@@ -58,15 +58,14 @@ static int sharc_jit_pm_valid(UINT32 a)
 	return a >= SHARC_JIT_PM_BASE && a < SHARC_JIT_PM_BASE + SHARC_JIT_PM_SIZE && (a & 0x7fff) < 0x5000;
 }
 
-static void sharc_jit_free(sharc_instance *inst)
+static void sharc_jit_free(sharc_instance* inst)
 {
 	UINT32 i;
 
 	if (!inst->jit_code)
 		return;
 	for (i = 0; i < SHARC_JIT_PM_SIZE; ++i)
-		if (inst->jit_code[i])
-		{
+		if (inst->jit_code[i]) {
 			sljit_free_code(inst->jit_code[i], NULL);
 			inst->jit_code[i] = NULL;
 		}
@@ -89,8 +88,8 @@ static void sharc_jit_mark(UINT32 a)
 {
 	UINT32 base = 0;
 	int odd = 0;
-	UINT32 *blk = pm_internal(a, &base, &odd);
-	UINT8 *map = sharc_cur->jit_codemap + ((blk == sharc_block[1]) ? 0x8000 : 0);
+	UINT32* blk = pm_internal(a, &base, &odd);
+	UINT8* map = sharc_cur->jit_codemap + ((blk == sharc_block[1]) ? 0x8000 : 0);
 
 	map[base + 0x1000] = 1;
 	map[odd ? base + 0x2000 : base] = 1;
@@ -105,11 +104,10 @@ static int sharc_jit_ureg_ok(int ureg)
 	return g <= 4 || g == 0xd;
 }
 
-enum
-{
-	SJ_FULL,		/* ends the block, with the whole state up to date */
-	SJ_PURE,		/* registers only */
-	SJ_PURE_MEM		/* registers and memory: it may reach a driver handler, stall or write code */
+enum {
+	SJ_FULL,    /* ends the block, with the whole state up to date */
+	SJ_PURE,    /* registers only */
+	SJ_PURE_MEM /* registers and memory: it may reach a driver handler, stall or write code */
 };
 
 static int sharc_jit_kind(UINT64 op)
@@ -154,21 +152,18 @@ static sljit_sw sharc_jit_full(void)
 	m_core->pf_rvalid = 0;
 	m_core->pf_wvalid = 0;
 
-	if (m_core->stalled)
-	{
+	if (m_core->stalled) {
 		m_core->stalled = 0;
 		return 1;
 	}
 
-	if (m_core->systemreg_latency_cycles > 0)
-	{
+	if (m_core->systemreg_latency_cycles > 0) {
 		--m_core->systemreg_latency_cycles;
 		if (m_core->systemreg_latency_cycles <= 0)
 			systemreg_write_latency_effect();
 	}
 
-	if (!m_core->write_stalled && (m_core->dma_status & ((1 << 6) | (1 << 7))))
-	{
+	if (!m_core->write_stalled && (m_core->dma_status & ((1 << 6) | (1 << 7)))) {
 		dma_stalled = dma_run_cycle(6);
 		dma_stalled |= dma_run_cycle(7);
 	}
@@ -178,10 +173,8 @@ static sljit_sw sharc_jit_full(void)
 	if (dma_stalled)
 		sharc_icount = 0;
 
-	if (flag_wait && sharc_icount > 0)
-	{
-		while (sharc_icount > 0 && (m_core->dma_status & ((1 << 6) | (1 << 7))) && !m_core->write_stalled)
-		{
+	if (flag_wait && sharc_icount > 0) {
+		while (sharc_icount > 0 && (m_core->dma_status & ((1 << 6) | (1 << 7))) && !m_core->write_stalled) {
 			dma_stalled = dma_run_cycle(6);
 			dma_stalled |= dma_run_cycle(7);
 			if (dma_stalled)
@@ -194,18 +187,18 @@ static sljit_sw sharc_jit_full(void)
 	return 0;
 }
 
-#define SJ_REG(field)		SLJIT_MEM1(SLJIT_S0), offsetof(sharc_regs, field)
-#define SJ_R(x)				SLJIT_MEM1(SLJIT_S0), (sljit_sw)(offsetof(sharc_regs, r) + (x) * sizeof(SHARC_REG))
-#define SJ_DAG(pm, f, x)	SLJIT_MEM1(SLJIT_S0), (sljit_sw)((pm ? offsetof(sharc_regs, dag2) : offsetof(sharc_regs, dag1)) + offsetof(SHARC_DAG, f) + (x) * sizeof(UINT32))
+#define SJ_REG(field)    SLJIT_MEM1(SLJIT_S0), offsetof(sharc_regs, field)
+#define SJ_R(x)          SLJIT_MEM1(SLJIT_S0), (sljit_sw)(offsetof(sharc_regs, r) + (x) * sizeof(SHARC_REG))
+#define SJ_DAG(pm, f, x) SLJIT_MEM1(SLJIT_S0), (sljit_sw)((pm ? offsetof(sharc_regs, dag2) : offsetof(sharc_regs, dag1)) + offsetof(SHARC_DAG, f) + (x) * sizeof(UINT32))
 
 /* the locals: the PC before the first instruction (for its rewind) and the cycle count before an instruction reaching a handler */
-#define SJ_LOCAL_PC			SLJIT_MEM1(SLJIT_SP), 0
-#define SJ_LOCAL_ICOUNT		SLJIT_MEM1(SLJIT_SP), sizeof(sljit_sw)
+#define SJ_LOCAL_PC     SLJIT_MEM1(SLJIT_SP), 0
+#define SJ_LOCAL_ICOUNT SLJIT_MEM1(SLJIT_SP), sizeof(sljit_sw)
 
 /**
  * The cycles of 'count' instructions
  */
-static void sharc_jit_emit_cycles(struct sljit_compiler *C, int count)
+static void sharc_jit_emit_cycles(struct sljit_compiler* C, int count)
 {
 	if (count)
 		sljit_emit_op2(C, SLJIT_SUB32, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_IMM, count);
@@ -214,14 +207,12 @@ static void sharc_jit_emit_cycles(struct sljit_compiler *C, int count)
 /**
  * PC = pc (an immediate, or the PC at the block start when pc is ~0) and the linear fetch addresses after it
  */
-static void sharc_jit_emit_pipeline(struct sljit_compiler *C, UINT32 pc, UINT32 next)
+static void sharc_jit_emit_pipeline(struct sljit_compiler* C, UINT32 pc, UINT32 next)
 {
-	if (pc == 0xffffffff)
-	{
+	if (pc == 0xffffffff) {
 		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SJ_LOCAL_PC);
 		sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(pc), SLJIT_R0, 0);
-	}
-	else
+	} else
 		sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(pc), SLJIT_IMM, pc);
 	sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(daddr), SLJIT_IMM, next);
 	sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(faddr), SLJIT_IMM, next + 1);
@@ -231,7 +222,7 @@ static void sharc_jit_emit_pipeline(struct sljit_compiler *C, UINT32 pc, UINT32 
 /**
  * The ASTAT history after an instruction, S2 holding ASTAT before it
  */
-static void sharc_jit_emit_history(struct sljit_compiler *C)
+static void sharc_jit_emit_history(struct sljit_compiler* C)
 {
 	sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SJ_REG(astat_old_old));
 	sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(astat_old_old_old), SLJIT_R0, 0);
@@ -240,7 +231,7 @@ static void sharc_jit_emit_history(struct sljit_compiler *C)
 	sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(astat_old), SLJIT_S2, 0);
 }
 
-static void sharc_jit_emit_opcode(struct sljit_compiler *C, UINT64 op)
+static void sharc_jit_emit_opcode(struct sljit_compiler* C, UINT64 op)
 {
 	/* the hosts with a recompiler are little-endian */
 	sljit_emit_op1(C, SLJIT_MOV32, SLJIT_MEM1(SLJIT_S0), offsetof(sharc_regs, opcode), SLJIT_IMM, (sljit_s32)(UINT32)op);
@@ -256,27 +247,26 @@ static void sharc_jit_emit_opcode(struct sljit_compiler *C, UINT64 op)
  * run in C (an access outside the internal memory, or a write over
  * translated code), and to 'skip' when its condition is false.
  */
-typedef struct
-{
-	struct sljit_compiler *C;
-	sharc_instance *inst;
-	struct sljit_jump *slow[4];
+typedef struct {
+	struct sljit_compiler* C;
+	sharc_instance* inst;
+	struct sljit_jump* slow[4];
 	int nslow;
-	struct sljit_jump *skip;
+	struct sljit_jump* skip;
 } sharc_jit_ctx;
 
-static void sharc_jit_emit_cond(sharc_jit_ctx *x, int cond)
+static void sharc_jit_emit_cond(sharc_jit_ctx* x, int cond)
 {
-	struct sljit_compiler *C = x->C;
+	struct sljit_compiler* C = x->C;
 
-	if (cond == 0x1f)		/* TRUE */
+	if (cond == 0x1f) /* TRUE */
 		return;
 	sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SLJIT_IMM, cond);
 	sljit_emit_icall(C, SLJIT_CALL, SLJIT_ARGS1(32, 32), SLJIT_IMM, SLJIT_FUNC_ADDR(IF_CONDITION_CODE));
 	x->skip = sljit_emit_cmp(C, SLJIT_EQUAL | SLJIT_32, SLJIT_R0, 0, SLJIT_IMM, 0);
 }
 
-static void sharc_jit_emit_compute(sharc_jit_ctx *x, UINT32 compute)
+static void sharc_jit_emit_compute(sharc_jit_ctx* x, UINT32 compute)
 {
 	if (!compute)
 		return;
@@ -287,17 +277,16 @@ static void sharc_jit_emit_compute(sharc_jit_ctx *x, UINT32 compute)
 /**
  * GET_UREG(ureg) into dst
  */
-static void sharc_jit_emit_get_ureg(sharc_jit_ctx *x, int ureg, sljit_s32 dst)
+static void sharc_jit_emit_get_ureg(sharc_jit_ctx* x, int ureg, sljit_s32 dst)
 {
-	struct sljit_compiler *C = x->C;
+	struct sljit_compiler* C = x->C;
 	int g = (ureg >> 4) & 0xf, reg = ureg & 0xf;
 
 	if (g == 0)
 		sljit_emit_op1(C, SLJIT_MOV32, dst, 0, SJ_R(reg));
 	else if (g == 1)
 		sljit_emit_op1(C, SLJIT_MOV32, dst, 0, SJ_DAG(reg & 8, i, reg & 7));
-	else
-	{
+	else {
 		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SLJIT_IMM, ureg);
 		sljit_emit_icall(C, SLJIT_CALL, SLJIT_ARGS1(32, 32), SLJIT_IMM, SLJIT_FUNC_ADDR(GET_UREG));
 		if (dst != SLJIT_R0)
@@ -308,17 +297,16 @@ static void sharc_jit_emit_get_ureg(sharc_jit_ctx *x, int ureg, sljit_s32 dst)
 /**
  * SET_UREG(ureg, src): src a saved register, R0 or an immediate
  */
-static void sharc_jit_emit_set_ureg(sharc_jit_ctx *x, int ureg, sljit_s32 src, sljit_sw srcw)
+static void sharc_jit_emit_set_ureg(sharc_jit_ctx* x, int ureg, sljit_s32 src, sljit_sw srcw)
 {
-	struct sljit_compiler *C = x->C;
+	struct sljit_compiler* C = x->C;
 	int g = (ureg >> 4) & 0xf, reg = ureg & 0xf;
 
 	if (g == 0)
 		sljit_emit_op1(C, SLJIT_MOV32, SJ_R(reg), src, srcw);
 	else if (g == 1)
 		sljit_emit_op1(C, SLJIT_MOV32, SJ_DAG(reg & 8, i, reg & 7), src, srcw);
-	else
-	{
+	else {
 		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R1, 0, src, srcw);
 		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SLJIT_IMM, ureg);
 		sljit_emit_icall(C, SLJIT_CALL, SLJIT_ARGS2V(32, 32), SLJIT_IMM, SLJIT_FUNC_ADDR(SET_UREG));
@@ -330,9 +318,9 @@ static void sharc_jit_emit_set_ureg(sharc_jit_ctx *x, int ureg, sljit_s32 src, s
  * block in bit 15, as data_2m maps it), or a jump to the slow path when
  * it is outside 0x20000-0x3ffff, or, for a write, over translated code.
  */
-static void sharc_jit_emit_dm_word(sharc_jit_ctx *x, int write)
+static void sharc_jit_emit_dm_word(sharc_jit_ctx* x, int write)
 {
-	struct sljit_compiler *C = x->C;
+	struct sljit_compiler* C = x->C;
 
 	sljit_emit_op2(C, SLJIT_SUB32, SLJIT_R1, 0, SLJIT_R0, 0, SLJIT_IMM, 0x20000);
 	x->slow[x->nslow++] = sljit_emit_cmp(C, SLJIT_GREATER_EQUAL | SLJIT_32, SLJIT_R1, 0, SLJIT_IMM, 0x20000);
@@ -342,23 +330,22 @@ static void sharc_jit_emit_dm_word(sharc_jit_ctx *x, int write)
 	sljit_emit_op2(C, SLJIT_AND32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_IMM, 0x7fff);
 	sljit_emit_op2(C, SLJIT_OR32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_R1, 0);
 	sljit_emit_op1(C, SLJIT_MOV_U32, SLJIT_S3, 0, SLJIT_R0, 0);
-	if (write)
-	{
+	if (write) {
 		sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_R1, 0, SLJIT_IMM, (sljit_sw)x->inst->jit_codemap);
 		sljit_emit_op1(C, SLJIT_MOV_U8, SLJIT_R1, 0, SLJIT_MEM2(SLJIT_R1, SLJIT_S3), 0);
 		x->slow[x->nslow++] = sljit_emit_cmp(C, SLJIT_NOT_EQUAL | SLJIT_32, SLJIT_R1, 0, SLJIT_IMM, 0);
 	}
 }
 
-#define SJ_MEM_WORD		SLJIT_MEM2(SLJIT_S5, SLJIT_S3), 2
+#define SJ_MEM_WORD SLJIT_MEM2(SLJIT_S5, SLJIT_S3), 2
 
 /**
  * I += modifier (the M register 'mreg', or 'imm' when mreg < 0), kept in its circular buffer
  */
-static void sharc_jit_emit_modify(sharc_jit_ctx *x, int pm, int i, int mreg, INT32 imm)
+static void sharc_jit_emit_modify(sharc_jit_ctx* x, int pm, int i, int mreg, INT32 imm)
 {
-	struct sljit_compiler *C = x->C;
-	struct sljit_jump *linear, *above, *inside, *wrap;
+	struct sljit_compiler* C = x->C;
+	struct sljit_jump* linear, * above, * inside, * wrap;
 
 	sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SJ_DAG(pm, i, i));
 	if (mreg >= 0)
@@ -381,7 +368,7 @@ static void sharc_jit_emit_modify(sharc_jit_ctx *x, int pm, int i, int mreg, INT
 	sljit_set_label(wrap, sljit_emit_label(C));
 	sljit_emit_op1(C, SLJIT_MOV32, SJ_DAG(pm, i, i), SLJIT_R0, 0);
 	{
-		struct sljit_label *done = sljit_emit_label(C);
+		struct sljit_label* done = sljit_emit_label(C);
 		sljit_set_label(linear, done);
 		sljit_set_label(inside, done);
 	}
@@ -390,28 +377,25 @@ static void sharc_jit_emit_modify(sharc_jit_ctx *x, int pm, int i, int mreg, INT
 /**
  * The native form of an instruction; 0 when it has none (it then runs in C)
  */
-static int sharc_jit_emit_native(sharc_jit_ctx *x, UINT64 op)
+static int sharc_jit_emit_native(sharc_jit_ctx* x, UINT64 op)
 {
-	struct sljit_compiler *C = x->C;
+	struct sljit_compiler* C = x->C;
 	void (*h)(void) = sharc_op[(op >> 39) & 0x1ff];
 
 	if (h == sharcop_nop)
 		return 1;
 
-	if (h == sharcop_compute)
-	{
+	if (h == sharcop_compute) {
 		UINT32 compute = op_get_compute(op);
 		/* with no operation the condition has no effect */
-		if (compute)
-		{
+		if (compute) {
 			sharc_jit_emit_cond(x, op_get_cond(op));
 			sharc_jit_emit_compute(x, compute);
 		}
 		return 1;
 	}
 
-	if (h == sharcop_compute_dm_to_dreg_immmod || h == sharcop_compute_dreg_to_dm_immmod)
-	{
+	if (h == sharcop_compute_dm_to_dreg_immmod || h == sharcop_compute_dreg_to_dm_immmod) {
 		int write = (h == sharcop_compute_dreg_to_dm_immmod);
 		int u = (int)((op >> 38) & 0x1);
 		int dreg = (int)((op >> 23) & 0xf);
@@ -429,8 +413,7 @@ static int sharc_jit_emit_native(sharc_jit_ctx *x, UINT64 op)
 		sharc_jit_emit_compute(x, op_get_compute(op));
 		if (write)
 			sljit_emit_op1(C, SLJIT_MOV32, SJ_MEM_WORD, SLJIT_S4, 0);
-		else
-		{
+		else {
 			sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SJ_MEM_WORD);
 			sljit_emit_op1(C, SLJIT_MOV32, SJ_R(dreg), SLJIT_R0, 0);
 		}
@@ -439,8 +422,7 @@ static int sharc_jit_emit_native(sharc_jit_ctx *x, UINT64 op)
 		return 1;
 	}
 
-	if (h == sharcop_compute_ureg_dmpm_postmod || h == sharcop_compute_ureg_dmpm_premod)
-	{
+	if (h == sharcop_compute_ureg_dmpm_postmod || h == sharcop_compute_ureg_dmpm_premod) {
 		int post = (h == sharcop_compute_ureg_dmpm_postmod);
 		int i = (int)((op >> 41) & 0x7);
 		int m = (int)((op >> 38) & 0x7);
@@ -461,8 +443,7 @@ static int sharc_jit_emit_native(sharc_jit_ctx *x, UINT64 op)
 		sharc_jit_emit_compute(x, op_get_compute(op));
 		if (d)
 			sljit_emit_op1(C, SLJIT_MOV32, SJ_MEM_WORD, SLJIT_S4, 0);
-		else
-		{
+		else {
 			sljit_emit_op1(C, SLJIT_MOV32, SLJIT_S4, 0, SJ_MEM_WORD);
 			sharc_jit_emit_set_ureg(x, ureg, SLJIT_S4, 0);
 		}
@@ -471,8 +452,7 @@ static int sharc_jit_emit_native(sharc_jit_ctx *x, UINT64 op)
 		return 1;
 	}
 
-	if (h == sharcop_compute_ureg_to_ureg)
-	{
+	if (h == sharcop_compute_ureg_to_ureg) {
 		sharc_jit_emit_cond(x, op_get_cond_ureg(op));
 		sharc_jit_emit_get_ureg(x, op_get_ureg_src(op), SLJIT_S4);
 		sharc_jit_emit_compute(x, op_get_compute(op));
@@ -480,14 +460,12 @@ static int sharc_jit_emit_native(sharc_jit_ctx *x, UINT64 op)
 		return 1;
 	}
 
-	if (h == sharcop_imm_to_ureg)
-	{
+	if (h == sharcop_imm_to_ureg) {
 		sharc_jit_emit_set_ureg(x, (int)((op >> 32) & 0xff), SLJIT_IMM, (sljit_s32)(UINT32)op);
 		return 1;
 	}
 
-	if (h == sharcop_dm_to_ureg_direct || h == sharcop_ureg_to_dm_direct)
-	{
+	if (h == sharcop_dm_to_ureg_direct || h == sharcop_ureg_to_dm_direct) {
 		int write = (h == sharcop_ureg_to_dm_direct);
 		int ureg = (int)((op >> 32) & 0xff);
 		UINT32 address = (UINT32)op;
@@ -497,23 +475,19 @@ static int sharc_jit_emit_native(sharc_jit_ctx *x, UINT64 op)
 		if (address < 0x20000 || address >= 0x40000)
 			return 0;
 		word = ((address & 0x18000) ? 0x8000 : 0) | (address & 0x7fff);
-		if (write)
-		{
-			sljit_emit_op1(C, SLJIT_MOV_U8, SLJIT_R0, 0, SLJIT_MEM0(), (sljit_sw)&x->inst->jit_codemap[word]);
+		if (write) {
+			sljit_emit_op1(C, SLJIT_MOV_U8, SLJIT_R0, 0, SLJIT_MEM0(), (sljit_sw) & x->inst->jit_codemap[word]);
 			x->slow[x->nslow++] = sljit_emit_cmp(C, SLJIT_NOT_EQUAL | SLJIT_32, SLJIT_R0, 0, SLJIT_IMM, 0);
 			sharc_jit_emit_get_ureg(x, ureg, SLJIT_R0);
 			sljit_emit_op1(C, SLJIT_MOV32, SLJIT_MEM1(SLJIT_S5), word * 4, SLJIT_R0, 0);
-		}
-		else
-		{
+		} else {
 			sljit_emit_op1(C, SLJIT_MOV32, SLJIT_S4, 0, SLJIT_MEM1(SLJIT_S5), word * 4);
 			sharc_jit_emit_set_ureg(x, ureg, SLJIT_S4, 0);
 		}
 		return 1;
 	}
 
-	if (h == sharcop_dm_to_ureg_indirect || h == sharcop_ureg_to_dm_indirect)
-	{
+	if (h == sharcop_dm_to_ureg_indirect || h == sharcop_ureg_to_dm_indirect) {
 		int write = (h == sharcop_ureg_to_dm_indirect);
 		int ureg = (int)((op >> 32) & 0xff);
 		int i = (int)((op >> 41) & 0x7);
@@ -521,35 +495,29 @@ static int sharc_jit_emit_native(sharc_jit_ctx *x, UINT64 op)
 		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SJ_DAG(0, i, i));
 		sljit_emit_op2(C, SLJIT_ADD32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_IMM, (sljit_s32)(UINT32)op);
 		sharc_jit_emit_dm_word(x, write);
-		if (write)
-		{
+		if (write) {
 			sharc_jit_emit_get_ureg(x, ureg, SLJIT_R0);
 			sljit_emit_op1(C, SLJIT_MOV32, SJ_MEM_WORD, SLJIT_R0, 0);
-		}
-		else
-		{
+		} else {
 			sljit_emit_op1(C, SLJIT_MOV32, SLJIT_S4, 0, SJ_MEM_WORD);
 			sharc_jit_emit_set_ureg(x, ureg, SLJIT_S4, 0);
 		}
 		return 1;
 	}
 
-	if (h == sharcop_compute_modify)
-	{
+	if (h == sharcop_compute_modify) {
 		sharc_jit_emit_cond(x, op_get_cond(op));
 		sharc_jit_emit_compute(x, op_get_compute(op));
 		sharc_jit_emit_modify(x, (int)((op >> 38) & 0x1), (int)((op >> 30) & 0x7), (int)((op >> 27) & 0x7), 0);
 		return 1;
 	}
 
-	if (h == sharcop_modify)
-	{
+	if (h == sharcop_modify) {
 		sharc_jit_emit_modify(x, (int)((op >> 38) & 0x1), (int)((op >> 32) & 0x7), -1, (INT32)(UINT32)op);
 		return 1;
 	}
 
-	if (h == sharcop_imm_shift)
-	{
+	if (h == sharcop_imm_shift) {
 		sharc_jit_emit_cond(x, op_get_cond(op));
 		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SLJIT_IMM, (int)((op >> 16) & 0x3f));
 		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R1, 0, SLJIT_IMM, (int)(((op >> 8) & 0xff) | ((op >> 19) & 0xf00)));
@@ -566,11 +534,10 @@ static int sharc_jit_emit_native(sharc_jit_ctx *x, UINT64 op)
  * The instruction through its C, as the interpreter runs it; a stall
  * (nothing committed) jumps to *stall.
  */
-static void sharc_jit_emit_c(struct sljit_compiler *C, UINT32 a, UINT64 op, int kind, struct sljit_jump **stall)
+static void sharc_jit_emit_c(struct sljit_compiler* C, UINT32 a, UINT64 op, int kind, struct sljit_jump** stall)
 {
 	sharc_jit_emit_opcode(C, op);
-	if (kind == SJ_PURE_MEM)
-	{
+	if (kind == SJ_PURE_MEM) {
 		/* a driver handler may look at the PC */
 		sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(pc), SLJIT_IMM, a);
 		sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(stalled), SLJIT_IMM, 0);
@@ -578,32 +545,29 @@ static void sharc_jit_emit_c(struct sljit_compiler *C, UINT32 a, UINT64 op, int 
 
 	sljit_emit_icall(C, SLJIT_CALL, SLJIT_ARGS0V(), SLJIT_IMM, SLJIT_FUNC_ADDR(sharc_op[(op >> 39) & 0x1ff]));
 
-	if (kind == SJ_PURE_MEM)
-	{
+	if (kind == SJ_PURE_MEM) {
 		sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(pf_rvalid), SLJIT_IMM, 0);
 		sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(pf_wvalid), SLJIT_IMM, 0);
 		*stall = sljit_emit_cmp(C, SLJIT_NOT_EQUAL | SLJIT_32, SJ_REG(stalled), SLJIT_IMM, 0);
 	}
 }
 
-static void *sharc_jit_compile(UINT32 pc)
+static void* sharc_jit_compile(UINT32 pc)
 {
-	sharc_instance *inst = sharc_cur;
-	struct sljit_compiler *C;
-	struct sljit_jump *before[SHARC_JIT_MAX_BLOCK], *after[SHARC_JIT_MAX_BLOCK][3], *stall[SHARC_JIT_MAX_BLOCK];
+	sharc_instance* inst = sharc_cur;
+	struct sljit_compiler* C;
+	struct sljit_jump* before[SHARC_JIT_MAX_BLOCK], *after[SHARC_JIT_MAX_BLOCK][3], * stall[SHARC_JIT_MAX_BLOCK];
 	UINT64 ops[SHARC_JIT_MAX_BLOCK];
 	UINT8 kind[SHARC_JIT_MAX_BLOCK];
 	int synced_before[SHARC_JIT_MAX_BLOCK];
 	int n, i, synced = 0;
-	void *code;
+	void* code;
 
 	/* the instructions of the block: the registers and memory ones, and at most one other at the end */
-	for (n = 0; n < SHARC_JIT_MAX_BLOCK && sharc_jit_pm_valid(pc + n); ++n)
-	{
+	for (n = 0; n < SHARC_JIT_MAX_BLOCK && sharc_jit_pm_valid(pc + n); ++n) {
 		ops[n] = pm_read48(pc + n);
 		kind[n] = sharc_jit_kind(ops[n]);
-		if (kind[n] == SJ_FULL)
-		{
+		if (kind[n] == SJ_FULL) {
 			++n;
 			break;
 		}
@@ -616,14 +580,13 @@ static void *sharc_jit_compile(UINT32 pc)
 		return NULL;
 
 	sljit_emit_enter(C, 0, SLJIT_ARGS0V(), 4, 6, 2 * sizeof(sljit_sw));
-	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_S0, 0, SLJIT_IMM, (sljit_sw)&inst->regs);
-	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_S1, 0, SLJIT_IMM, (sljit_sw)&sharc_icount);
-	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_S5, 0, SLJIT_IMM, (sljit_sw)&inst->block[0][0]);
+	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_S0, 0, SLJIT_IMM, (sljit_sw) & inst->regs);
+	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_S1, 0, SLJIT_IMM, (sljit_sw) & sharc_icount);
+	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_S5, 0, SLJIT_IMM, (sljit_sw) & inst->block[0][0]);
 	sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SJ_REG(pc));
 	sljit_emit_op1(C, SLJIT_MOV32, SJ_LOCAL_PC, SLJIT_R0, 0);
 
-	for (i = 0; i < n; ++i)
-	{
+	for (i = 0; i < n; ++i) {
 		UINT32 a = pc + i;
 		UINT64 op = ops[i];
 
@@ -634,13 +597,12 @@ static void *sharc_jit_compile(UINT32 pc)
 
 		/* the end of the current loop: the interpreter runs the loop step (the dispatcher checks the first) */
 		if (i > 0)
-			before[i] = sljit_emit_cmp(C, SLJIT_EQUAL | SLJIT_32, SLJIT_MEM0(), (sljit_sw)&inst->jit_lend, SLJIT_IMM, a);
+			before[i] = sljit_emit_cmp(C, SLJIT_EQUAL | SLJIT_32, SLJIT_MEM0(), (sljit_sw) & inst->jit_lend, SLJIT_IMM, a);
 
 		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_S2, 0, SJ_REG(astat));
 
-		if (kind[i] == SJ_FULL)
-		{
-			struct sljit_jump *ok;
+		if (kind[i] == SJ_FULL) {
+			struct sljit_jump* ok;
 
 			sharc_jit_emit_opcode(C, op);
 			sharc_jit_emit_cycles(C, i - synced);
@@ -657,8 +619,7 @@ static void *sharc_jit_compile(UINT32 pc)
 			break;
 		}
 
-		if (kind[i] == SJ_PURE_MEM)
-		{
+		if (kind[i] == SJ_PURE_MEM) {
 			/*
 			 * A driver handler may look at the time, and end the timeslice:
 			 * the cycle count is brought up to date, and kept to see a change.
@@ -676,36 +637,31 @@ static void *sharc_jit_compile(UINT32 pc)
 			x.nslow = 0;
 			x.skip = NULL;
 
-			if (sharc_jit_emit_native(&x, op))
-			{
-				struct sljit_label *join;
+			if (sharc_jit_emit_native(&x, op)) {
+				struct sljit_label* join;
 
-				if (x.nslow)
-				{
-					struct sljit_jump *done = sljit_emit_jump(C, SLJIT_JUMP);
-					struct sljit_label *slow = sljit_emit_label(C);
+				if (x.nslow) {
+					struct sljit_jump* done = sljit_emit_jump(C, SLJIT_JUMP);
+					struct sljit_label* slow = sljit_emit_label(C);
 					int k;
 					for (k = 0; k < x.nslow; ++k)
 						sljit_set_label(x.slow[k], slow);
 					sharc_jit_emit_c(C, a, op, kind[i], &stall[i]);
 					join = sljit_emit_label(C);
 					sljit_set_label(done, join);
-				}
-				else
+				} else
 					join = sljit_emit_label(C);
 				if (x.skip)
 					sljit_set_label(x.skip, join);
-			}
-			else
+			} else
 				sharc_jit_emit_c(C, a, op, kind[i], &stall[i]);
 		}
 
 		sharc_jit_emit_history(C);
 
 		/* code written, an external write stalled the bus or a handler ended the timeslice: the rest is the dispatcher's */
-		if (kind[i] == SJ_PURE_MEM && i < n - 1)
-		{
-			after[i][0] = sljit_emit_cmp(C, SLJIT_NOT_EQUAL | SLJIT_32, SLJIT_MEM0(), (sljit_sw)&inst->jit_dirty, SLJIT_IMM, 0);
+		if (kind[i] == SJ_PURE_MEM && i < n - 1) {
+			after[i][0] = sljit_emit_cmp(C, SLJIT_NOT_EQUAL | SLJIT_32, SLJIT_MEM0(), (sljit_sw) & inst->jit_dirty, SLJIT_IMM, 0);
 			after[i][1] = sljit_emit_cmp(C, SLJIT_NOT_EQUAL | SLJIT_32, SJ_REG(write_stalled), SLJIT_IMM, 0);
 			sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SJ_LOCAL_ICOUNT);
 			after[i][2] = sljit_emit_cmp(C, SLJIT_NOT_EQUAL | SLJIT_32, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_R0, 0);
@@ -713,28 +669,24 @@ static void *sharc_jit_compile(UINT32 pc)
 	}
 
 	/* the end of a block of registers and memory instructions */
-	if (kind[n - 1] != SJ_FULL)
-	{
+	if (kind[n - 1] != SJ_FULL) {
 		sharc_jit_emit_cycles(C, n - synced);
 		sharc_jit_emit_pipeline(C, pc + n - 1, pc + n);
 		sljit_emit_return_void(C);
 	}
 
 	/* the exits: before an instruction, after one, and the rewind of a stalled one */
-	for (i = 0; i < n; ++i)
-	{
+	for (i = 0; i < n; ++i) {
 		UINT32 a = pc + i;
 
-		if (before[i])
-		{
+		if (before[i]) {
 			sljit_set_label(before[i], sljit_emit_label(C));
 			sharc_jit_emit_cycles(C, i - synced_before[i]);
 			sharc_jit_emit_pipeline(C, a - 1, a);
 			sljit_emit_return_void(C);
 		}
-		if (after[i][0])
-		{
-			struct sljit_label *l = sljit_emit_label(C);
+		if (after[i][0]) {
+			struct sljit_label* l = sljit_emit_label(C);
 			sljit_set_label(after[i][0], l);
 			sljit_set_label(after[i][1], l);
 			sljit_set_label(after[i][2], l);
@@ -743,8 +695,7 @@ static void *sharc_jit_compile(UINT32 pc)
 			sharc_jit_emit_pipeline(C, a, a + 1);
 			sljit_emit_return_void(C);
 		}
-		if (stall[i])
-		{
+		if (stall[i]) {
 			sljit_set_label(stall[i], sljit_emit_label(C));
 			sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(stalled), SLJIT_IMM, 0);
 			sharc_jit_emit_pipeline(C, (i == 0) ? 0xffffffff : a - 1, a);
@@ -756,8 +707,7 @@ static void *sharc_jit_compile(UINT32 pc)
 	code = sljit_generate_code(C, 0, NULL);
 	sljit_free_compiler(C);
 
-	if (code)
-	{
+	if (code) {
 		inst->jit_len[pc - SHARC_JIT_PM_BASE] = n;
 		for (i = 0; i < n; ++i)
 			sharc_jit_mark(pc + i);
@@ -771,9 +721,9 @@ static void *sharc_jit_compile(UINT32 pc)
  */
 static int sharc_jit_run(void)
 {
-	sharc_instance *inst = sharc_cur;
+	sharc_instance* inst = sharc_cur;
 	UINT32 a = m_core->daddr;
-	void *code;
+	void* code;
 
 	if (inst->jit_dirty)
 		sharc_jit_free(inst);
@@ -791,8 +741,7 @@ static int sharc_jit_run(void)
 		return 0;
 
 	code = inst->jit_code[a - SHARC_JIT_PM_BASE];
-	if (!code)
-	{
+	if (!code) {
 		code = sharc_jit_compile(a);
 		if (!code)
 			return 0;
@@ -817,7 +766,7 @@ static void sharc_jit_postload(void)
 			sharc_instances[i]->jit_dirty = 1;
 }
 
-static void sharc_jit_init(sharc_instance *inst)
+static void sharc_jit_init(sharc_instance* inst)
 {
 	static int postload_registered;
 
@@ -827,8 +776,7 @@ static void sharc_jit_init(sharc_instance *inst)
 	inst->jit_code = calloc(SHARC_JIT_PM_SIZE, sizeof(inst->jit_code[0]));
 	inst->jit_len = calloc(SHARC_JIT_PM_SIZE, sizeof(inst->jit_len[0]));
 	inst->jit_codemap = calloc(2 * 0x8000, sizeof(inst->jit_codemap[0]));
-	if (!inst->jit_code || !inst->jit_len || !inst->jit_codemap)
-	{
+	if (!inst->jit_code || !inst->jit_len || !inst->jit_codemap) {
 		free(inst->jit_code);
 		free(inst->jit_len);
 		free(inst->jit_codemap);
@@ -839,8 +787,7 @@ static void sharc_jit_init(sharc_instance *inst)
 	}
 
 	sharc_jit_enabled = 1;
-	if (!postload_registered)
-	{
+	if (!postload_registered) {
 		postload_registered = 1;
 		state_save_register_func_postload(sharc_jit_postload);
 	}
@@ -849,11 +796,9 @@ static void sharc_jit_init(sharc_instance *inst)
 static void sharc_jit_exit(void)
 {
 	int i;
-	for (i = 0; i < SHARC_MAX_INSTANCES; ++i)
-	{
-		sharc_instance *inst = sharc_instances[i];
-		if (inst && inst->jit_code)
-		{
+	for (i = 0; i < SHARC_MAX_INSTANCES; ++i) {
+		sharc_instance* inst = sharc_instances[i];
+		if (inst && inst->jit_code) {
 			sharc_jit_free(inst);
 			free(inst->jit_code);
 			free(inst->jit_len);
@@ -866,8 +811,9 @@ static void sharc_jit_exit(void)
 	sharc_jit_enabled = 0;
 }
 
-#else	/* !SHARC_JIT_SUPPORTED */
+#else   /* !SHARC_JIT_SUPPORTED */
 
 static void sharc_jit_code_written(void) { }
 
-#endif	/* SHARC_JIT_SUPPORTED */
+#endif  /* SHARC_JIT_SUPPORTED */
+

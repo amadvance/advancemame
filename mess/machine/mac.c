@@ -36,7 +36,6 @@
  *     - What on earth are 0x700000-0x7fffff mapped to ?
  */
 
-
 #include "driver.h"
 #include "state.h"
 #include "machine/6522via.h"
@@ -51,19 +50,19 @@
 #include <time.h>
 
 #ifdef MAME_DEBUG
-#define LOG_VIA			0
-#define LOG_RTC			0
-#define LOG_MAC_IWM		0
-#define LOG_GENERAL		0
-#define LOG_KEYBOARD	0
-#define LOG_MEMORY		0
+#define LOG_VIA      0
+#define LOG_RTC      0
+#define LOG_MAC_IWM  0
+#define LOG_GENERAL  0
+#define LOG_KEYBOARD 0
+#define LOG_MEMORY   0
 #else
-#define LOG_VIA			0
-#define LOG_RTC			0
-#define LOG_MAC_IWM		0
-#define LOG_GENERAL		0
-#define LOG_KEYBOARD	0
-#define LOG_MEMORY		0
+#define LOG_VIA      0
+#define LOG_RTC      0
+#define LOG_MAC_IWM  0
+#define LOG_GENERAL  0
+#define LOG_KEYBOARD 0
+#define LOG_MEMORY   0
 #endif
 
 static int scan_keyboard(void);
@@ -76,7 +75,7 @@ static WRITE8_HANDLER(mac_via_out_a);
 static WRITE8_HANDLER(mac_via_out_b);
 static WRITE8_HANDLER(mac_via_out_cb2);
 static void mac_via_irq(int state);
-static unsigned mac_dasm_override(int cpunum, char *buffer, unsigned pc);
+static unsigned mac_dasm_override(int cpunum, char* buffer, unsigned pc);
 
 static struct via6522_interface mac_via6522_intf =
 {
@@ -90,8 +89,7 @@ static struct via6522_interface mac_via6522_intf =
 };
 
 /* tells which model is being emulated (set by macxxx_init) */
-typedef enum
-{
+typedef enum {
 	MODEL_MAC_128K512K,
 	MODEL_MAC_512KE,
 	MODEL_MAC_PLUS,
@@ -101,10 +99,8 @@ typedef enum
 static UINT32 mac_overlay = 0;
 static mac_model_t mac_model;
 
-
-
 static void mac_install_memory(offs_t memory_begin, offs_t memory_end,
-	offs_t memory_size, void *memory_data, int is_rom, int bank)
+	offs_t memory_size, void* memory_data, int is_rom, int bank)
 {
 	offs_t memory_mask;
 	read16_handler rh;
@@ -123,14 +119,11 @@ static void mac_install_memory(offs_t memory_begin, offs_t memory_end,
 
 	memory_set_bankptr(bank, memory_data);
 
-	if (LOG_MEMORY)
-	{
+	if (LOG_MEMORY) {
 		logerror("mac_install_memory(): bank=%d range=[0x%06x...0x%06x] mask=0x%06x ptr=0x%p\n",
 			bank, memory_begin, memory_end, memory_mask, memory_data);
 	}
 }
-
-
 
 /* Interrupt handling */
 
@@ -161,8 +154,7 @@ static void set_via_interrupt(int value)
 	mac_field_interrupts();
 }
 
-
-WRITE16_HANDLER ( mac_autovector_w )
+WRITE16_HANDLER(mac_autovector_w)
 {
 	if (LOG_GENERAL)
 		logerror("mac_autovector_w: offset=0x%08x data=0x%04x\n", offset, data);
@@ -172,7 +164,7 @@ WRITE16_HANDLER ( mac_autovector_w )
 	/* Not yet implemented */
 }
 
-READ16_HANDLER ( mac_autovector_r )
+READ16_HANDLER(mac_autovector_r)
 {
 	if (LOG_GENERAL)
 		logerror("mac_autovector_r: offset=0x%08x\n", offset);
@@ -191,22 +183,18 @@ static void set_scc_waitrequest(int waitrequest)
 	/* Not Yet Implemented */
 }
 
-
-
 static void set_memory_overlay(int overlay)
 {
 	offs_t memory_size;
-	UINT8 *memory_data;
+	UINT8* memory_data;
 	int is_rom;
 
 	/* normalize overlay */
 	overlay = overlay ? TRUE : FALSE;
 
-	if (overlay != mac_overlay)
-	{
+	if (overlay != mac_overlay) {
 		/* set up either main RAM area or ROM mirror at 0x000000-0x3fffff */
-		if (overlay)
-		{
+		if (overlay) {
 			/* ROM mirror */
 			memory_size = memory_region_length(REGION_USER1);
 			memory_data = memory_region(REGION_USER1);
@@ -214,9 +202,7 @@ static void set_memory_overlay(int overlay)
 
 			/* HACK! - copy in the initial reset/stack */
 			memcpy(mess_ram, memory_data, 8);
-		}
-		else
-		{
+		} else {
 			/* RAM */
 			memory_size = mess_ram_size;
 			memory_data = mess_ram;
@@ -232,8 +218,6 @@ static void set_memory_overlay(int overlay)
 			logerror("set_memory_overlay: overlay=%i\n", overlay);
 	}
 }
-
-
 
 /* R Nabet 000531 : added keyboard code */
 
@@ -263,7 +247,7 @@ static int keyboard_reply;
 static int kbd_comm;
 static int kbd_receive;
 /* timer which is used to time out inquiry */
-static mame_timer *inquiry_timeout;
+static mame_timer* inquiry_timeout;
 
 static int kbd_shift_reg;
 static int kbd_shift_count;
@@ -287,87 +271,68 @@ static int scan_keyboard()
 	int keybuf;
 	int keycode;
 
-	if (keycode_buf_index)
-	{
+	if (keycode_buf_index) {
 		return keycode_buf[--keycode_buf_index];
 	}
 
-	for (i=0; i<7; i++)
-	{
-		keybuf = readinputport(i+3);
+	for (i = 0; i < 7; i++) {
+		keybuf = readinputport(i + 3);
 
-		if (keybuf != key_matrix[i])
-		{
+		if (keybuf != key_matrix[i]) {
 			/* if state has changed, find first bit which has changed */
 			if (LOG_KEYBOARD)
 				logerror("keyboard state changed, %d %X\n", i, keybuf);
 
-			for (j=0; j<16; j++)
-			{
-				if (((keybuf ^ key_matrix[i]) >> j) & 1)
-				{
+			for (j = 0; j < 16; j++) {
+				if (((keybuf ^ key_matrix[i]) >> j) & 1) {
 					/* update key_matrix */
-					key_matrix[i] = (key_matrix[i] & ~ (1 << j)) | (keybuf & (1 << j));
+					key_matrix[i] = (key_matrix[i] & ~(1 << j)) | (keybuf & (1 << j));
 
-					if (i < 4)
-					{
+					if (i < 4) {
 						/* create key code */
 						keycode = (i << 5) | (j << 1) | 0x01;
-						if (! (keybuf & (1 << j)))
-						{
+						if (!(keybuf & (1 << j))) {
 							/* key up */
 							keycode |= 0x80;
 						}
 						return keycode;
-					}
-					else if (i < 6)
-					{
+					} else if (i < 6) {
 						/* create key code */
 						keycode = ((i & 3) << 5) | (j << 1) | 0x01;
 
-						if ((keycode == 0x05) || (keycode == 0x0d) || (keycode == 0x11) || (keycode == 0x1b))
-						{
+						if ((keycode == 0x05) || (keycode == 0x0d) || (keycode == 0x11) || (keycode == 0x1b)) {
 							/* these keys cause shift to be pressed (for compatibility with mac 128/512) */
-							if (keybuf & (1 << j))
-							{
+							if (keybuf & (1 << j)) {
 								/* key down */
-								if (! (key_matrix[3] & 0x0100))
-								{
+								if (!(key_matrix[3] & 0x0100)) {
 									/* shift key is really up */
 									keycode_buf[0] = keycode;
 									keycode_buf[1] = 0x79;
 									keycode_buf_index = 2;
-									return 0x71;	/* "presses" shift down */
+									return 0x71; /* "presses" shift down */
 								}
-							}
-							else
-							{	/* key up */
-								if (! (key_matrix[3] & 0x0100))
-								{
+							} else { /* key up */
+								if (!(key_matrix[3] & 0x0100)) {
 									/* shift key is really up */
 									keycode_buf[0] = keycode | 0x80;;
 									keycode_buf[1] = 0x79;
 									keycode_buf_index = 2;
-									return 0xF1;	/* "releases" shift */
+									return 0xF1; /* "releases" shift */
 								}
 							}
 						}
 
-						if (! (keybuf & (1 << j)))
-						{
+						if (!(keybuf & (1 << j))) {
 							/* key up */
 							keycode |= 0x80;
 						}
 						keycode_buf[0] = keycode;
 						keycode_buf_index = 1;
 						return 0x79;
-					}
-					else /* i == 6 */
-					{
+					} else { /* i == 6 */
 						/* create key code */
 						keycode = (j << 1) | 0x01;
-						if (! (keybuf & (1 << j)))
-						{
+						if (!(keybuf & (1 << j))) {
 							/* key up */
 							keycode |= 0x80;
 						}
@@ -380,7 +345,7 @@ static int scan_keyboard()
 		}
 	}
 
-	return 0x7B;	/* return NULL */
+	return 0x7B; /* return NULL */
 }
 
 /**
@@ -393,12 +358,11 @@ static void keyboard_init(void)
 	/* init flag */
 	kbd_comm = FALSE;
 	kbd_receive = FALSE;
-	kbd_shift_reg=0;
-	kbd_shift_count=0;
+	kbd_shift_reg = 0;
+	kbd_shift_count = 0;
 
 	/* clear key matrix */
-	for (i=0; i<7; i++)
-	{
+	for (i = 0; i < 7; i++) {
 		key_matrix[i] = 0;
 	}
 
@@ -409,26 +373,21 @@ static void keyboard_init(void)
 static void kbd_clock(int param)
 {
 	int i;
-	if (kbd_comm == TRUE)
-	{
-		for (i=0; i<8; i++)
-		{
+	if (kbd_comm == TRUE) {
+		for (i = 0; i < 8; i++) {
 			/* Put data on CB2 if we are sending */
 			if (kbd_receive == FALSE)
-				via_set_input_cb2(0, kbd_shift_reg&0x80?1:0);
+				via_set_input_cb2(0, kbd_shift_reg & 0x80 ? 1 : 0);
 			kbd_shift_reg <<= 1;
 			via_set_input_cb1(0, 0);
 			via_set_input_cb1(0, 1);
 		}
-		if (kbd_receive == TRUE)
-		{
+		if (kbd_receive == TRUE) {
 			kbd_receive = FALSE;
 			/* Process the command received from mac */
 			keyboard_receive(kbd_shift_reg & 0xff);
-		}
-		else
-		{
-			/* Communication is over */ 
+		} else {
+			/* Communication is over */
 			kbd_comm = FALSE;
 		}
 	}
@@ -436,8 +395,7 @@ static void kbd_clock(int param)
 
 static void kbd_shift_out(int data)
 {
-	if (kbd_comm == TRUE)
-	{
+	if (kbd_comm == TRUE) {
 		kbd_shift_reg = data;
 		timer_set(1e-3, 0, kbd_clock);
 	}
@@ -445,15 +403,13 @@ static void kbd_shift_out(int data)
 
 static WRITE8_HANDLER(mac_via_out_cb2)
 {
-	if (kbd_comm == FALSE && data == 0)
-	{
+	if (kbd_comm == FALSE && data == 0) {
 		/* Mac pulls CB2 down to initiate communication */
 		kbd_comm = TRUE;
 		kbd_receive = TRUE;
 		timer_set(1e-4, 0, kbd_clock);
 	}
-	if (kbd_comm == TRUE && kbd_receive == TRUE)
-	{
+	if (kbd_comm == TRUE && kbd_receive == TRUE) {
 		/* Shift in what mac is sending */
 		kbd_shift_reg = (kbd_shift_reg & ~1) | data;
 	}
@@ -466,7 +422,7 @@ static void inquiry_timeout_func(int unused)
 {
 	if (LOG_KEYBOARD)
 		logerror("keyboard enquiry timeout\n");
-	kbd_shift_out(0x7B);	/* always send NULL */
+	kbd_shift_out(0x7B); /* always send NULL */
 }
 
 /**
@@ -474,16 +430,14 @@ static void inquiry_timeout_func(int unused)
  */
 static void keyboard_receive(int val)
 {
-	switch (val)
-	{
-	case 0x10:
+	switch (val) {
+	case 0x10 :
 		/* inquiry - returns key transition code, or NULL ($7B) if time out (1/4s) */
 		if (LOG_KEYBOARD)
 			logerror("keyboard command : inquiry\n");
 
 		keyboard_reply = scan_keyboard();
-		if (keyboard_reply == 0x7B)
-		{	
+		if (keyboard_reply == 0x7B) {
 			/* if NULL, wait until key pressed or timeout */
 			mame_timer_adjust(inquiry_timeout,
 				make_mame_time(0, DOUBLE_TO_SUBSECONDS(0.25)),
@@ -491,7 +445,7 @@ static void keyboard_receive(int val)
 		}
 		break;
 
-	case 0x14:
+	case 0x14 :
 		/* instant - returns key transition code, or NULL ($7B) */
 		if (LOG_KEYBOARD)
 			logerror("keyboard command : instant\n");
@@ -499,17 +453,16 @@ static void keyboard_receive(int val)
 		kbd_shift_out(scan_keyboard());
 		break;
 
-	case 0x16:
+	case 0x16 :
 		/* model number - resets keyboard, return model number */
 		if (LOG_KEYBOARD)
 			logerror("keyboard command : model number\n");
 
-		{	/* reset */
+		{ /* reset */
 			int i;
 
 			/* clear key matrix */
-			for (i=0; i<7; i++)
-			{
+			for (i = 0; i < 7; i++) {
 				key_matrix[i] = 0;
 			}
 
@@ -530,18 +483,18 @@ static void keyboard_receive(int val)
 		 * keypads :
 		 *  ??? : standard keypad (always available on Mac Plus) ???
 		 */
-		kbd_shift_out(0x17);	/* probably wrong */
+		kbd_shift_out(0x17); /* probably wrong */
 		break;
 
-	case 0x36:
+	case 0x36 :
 		/* test - resets keyboard, return ACK ($7D) or NAK ($77) */
 		if (LOG_KEYBOARD)
 			logerror("keyboard command : test\n");
 
-		kbd_shift_out(0x7D);	/* ACK */
+		kbd_shift_out(0x7D); /* ACK */
 		break;
 
-	default:
+	default :
 		if (LOG_KEYBOARD)
 			logerror("unknown keyboard command 0x%X\n", val);
 
@@ -554,40 +507,38 @@ static int mouse_bit_x = 0, mouse_bit_y = 0;
 
 static void mouse_callback(void)
 {
-	static int	last_mx = 0, last_my = 0;
-	static int	count_x = 0, count_y = 0;
+	static int last_mx = 0, last_my = 0;
+	static int count_x = 0, count_y = 0;
 
-	int			new_mx, new_my;
-	int			x_needs_update = 0, y_needs_update = 0;
+	int new_mx, new_my;
+	int x_needs_update = 0, y_needs_update = 0;
 
 	new_mx = readinputport(1);
 	new_my = readinputport(2);
 
 	/* see if it moved in the x coord */
-	if (new_mx != last_mx)
-	{
-		int		diff = new_mx - last_mx;
+	if (new_mx != last_mx) {
+		int diff = new_mx - last_mx;
 
 		/* check for wrap */
 		if (diff > 0x80)
-			diff = 0x100-diff;
-		if  (diff < -0x80)
-			diff = -0x100-diff;
+			diff = 0x100 - diff;
+		if (diff < -0x80)
+			diff = -0x100 - diff;
 
 		count_x += diff;
 
 		last_mx = new_mx;
 	}
 	/* see if it moved in the y coord */
-	if (new_my != last_my)
-	{
-		int		diff = new_my - last_my;
+	if (new_my != last_my) {
+		int diff = new_my - last_my;
 
 		/* check for wrap */
 		if (diff > 0x80)
-			diff = 0x100-diff;
-		if  (diff < -0x80)
-			diff = -0x100-diff;
+			diff = 0x100 - diff;
+		if (diff < -0x80)
+			diff = -0x100 - diff;
 
 		count_y += diff;
 
@@ -595,29 +546,20 @@ static void mouse_callback(void)
 	}
 
 	/* update any remaining count and then return */
-	if (count_x)
-	{
-		if (count_x < 0)
-		{
+	if (count_x) {
+		if (count_x < 0) {
 			count_x++;
 			mouse_bit_x = 0;
-		}
-		else
-		{
+		} else {
 			count_x--;
 			mouse_bit_x = 1;
 		}
 		x_needs_update = 1;
-	}
-	else if (count_y)
-	{
-		if (count_y < 0)
-		{
+	} else if (count_y) {
+		if (count_y < 0) {
 			count_y++;
 			mouse_bit_y = 1;
-		}
-		else
-		{
+		} else {
 			count_y--;
 			mouse_bit_y = 0;
 		}
@@ -626,7 +568,7 @@ static void mouse_callback(void)
 
 	if (x_needs_update || y_needs_update)
 		/* assert Port B External Interrupt on the SCC */
-		mac_scc_mouse_irq( x_needs_update, y_needs_update );
+		mac_scc_mouse_irq(x_needs_update, y_needs_update);
 }
 
 /**
@@ -672,24 +614,22 @@ static void mouse_callback(void)
  *   scsiRd+sIDR         $580060    Input Data Register
  *   scsiRd+sRESET       $580070    Reset Parity/Interrupt
  */
-READ16_HANDLER ( macplus_scsi_r )
+READ16_HANDLER(macplus_scsi_r)
 {
-	int reg = (offset>>3) & 0xf;
+	int reg = (offset >> 3) & 0xf;
 
-	if ((reg == 6) && (offset == 0x130))
-	{
+	if ((reg == 6) && (offset == 0x130)) {
 		reg = R5380_CURDATA_DTACK;
 	}
 
-	return ncr5380_r(reg)<<8;
+	return ncr5380_r(reg) << 8;
 }
 
-WRITE16_HANDLER ( macplus_scsi_w )
+WRITE16_HANDLER(macplus_scsi_w)
 {
-	int reg = (offset>>3) & 0xf;
+	int reg = (offset >> 3) & 0xf;
 
-	if ((reg == 0) && (offset == 0x100))
-	{
+	if ((reg == 0) && (offset == 0x100)) {
 		reg = R5380_OUTDATA_DTACK;
 	}
 
@@ -706,23 +646,18 @@ static void mac_scc_ack(void)
 	set_scc_interrupt(0);
 }
 
-
-
-void mac_scc_mouse_irq( int x, int y)
+void mac_scc_mouse_irq(int x, int y)
 {
 	static int last_was_x = 0;
 
-	if (x && y)
-	{
+	if (x && y) {
 		if (last_was_x)
 			scc_set_status(0x0a);
 		else
 			scc_set_status(0x02);
 
 		last_was_x ^= 1;
-	}
-	else
-	{
+	} else {
 		if (x)
 			scc_set_status(0x0a);
 		else
@@ -732,30 +667,22 @@ void mac_scc_mouse_irq( int x, int y)
 	set_scc_interrupt(1);
 }
 
-
-
-READ16_HANDLER ( mac_scc_r )
+READ16_HANDLER(mac_scc_r)
 {
 	UINT16 result;
 	result = scc_r(offset);
 	return (result << 8) | result;
 }
 
-
-
-WRITE16_HANDLER ( mac_scc_w )
+WRITE16_HANDLER(mac_scc_w)
 {
-	scc_w(offset, (UINT8) data);
+	scc_w(offset, (UINT8)data);
 }
-
-
 
 static const struct scc8530_interface mac_scc8530_interface =
 {
 	mac_scc_ack
 };
-
-
 
 /*
  * RTC
@@ -784,7 +711,7 @@ static unsigned char rtc_cmd;
 static unsigned char rtc_write_protect;
 
 /* internal seconds register */
-static unsigned char rtc_seconds[/*8*/4];
+static unsigned char rtc_seconds[/*8*/ 4];
 /* 20-byte long PRAM, or 256-byte long XPRAM */
 static unsigned char rtc_ram[256];
 /* current extended address and RTC state */
@@ -794,8 +721,7 @@ static unsigned char rtc_xpaddr, rtc_state;
 static void rtc_write_rTCEnb(int data);
 static void rtc_execute_cmd(int data);
 
-enum
-{
+enum {
 	RTC_STATE_NORMAL,
 	RTC_STATE_WRITE,
 	RTC_STATE_XPCOMMAND,
@@ -809,7 +735,7 @@ static void rtc_init(void)
 {
 	rtc_rTCClk = 0;
 
-	rtc_write_protect = TRUE;	/* Mmmmh... Should be saved with the NVRAM, actually... */
+	rtc_write_protect = TRUE; /* Mmmmh... Should be saved with the NVRAM, actually... */
 	rtc_rTCEnb = 0;
 	rtc_write_rTCEnb(1);
 	rtc_state = RTC_STATE_NORMAL;
@@ -820,16 +746,13 @@ static void rtc_init(void)
  */
 static void rtc_write_rTCEnb(int val)
 {
-	if (val && (! rtc_rTCEnb))
-	{
+	if (val && (!rtc_rTCEnb)) {
 		/* rTCEnb goes high (inactive) */
 		rtc_rTCEnb = 1;
 		/* abort current transmission */
 		rtc_data_byte = rtc_bit_count = rtc_data_dir = rtc_data_out = 0;
 		rtc_state = RTC_STATE_NORMAL;
-	}
-	else if ((! val) && rtc_rTCEnb)
-	{
+	} else if ((!val) && rtc_rTCEnb) {
 		/* rTCEnb goes low (active) */
 		rtc_rTCEnb = 0;
 		/* abort current transmission */
@@ -847,18 +770,14 @@ static void rtc_shift_data(int data)
 		/* if enable line inactive (high), do nothing */
 		return;
 
-	if (rtc_data_dir)
-	{	/* RTC -> VIA transmission */
+	if (rtc_data_dir) { /* RTC -> VIA transmission */
 		rtc_data_out = (rtc_data_byte >> --rtc_bit_count) & 0x01;
 		if (LOG_RTC)
 			logerror("RTC shifted new data %d\n", rtc_data_out);
-	}
-	else
-	{	/* VIA -> RTC transmission */
+	} else { /* VIA -> RTC transmission */
 		rtc_data_byte = (rtc_data_byte << 1) | (data ? 1 : 0);
 
-		if (++rtc_bit_count == 8)
-		{	/* if one byte received, send to command interpreter */
+		if (++rtc_bit_count == 8) { /* if one byte received, send to command interpreter */
 			rtc_execute_cmd(rtc_data_byte);
 		}
 	}
@@ -891,11 +810,9 @@ static void rtc_execute_cmd(int data)
 	if (LOG_RTC)
 		logerror("rtc_execute_cmd: data=%x, state=%x\n", data, rtc_state);
 
-	if (rtc_state == RTC_STATE_XPCOMMAND)
-	{
-		rtc_xpaddr = ((rtc_cmd & 7)<<5) | ((data&0x7c)>>2);
-		if ((rtc_cmd & 0x80) != 0)	
-		{
+	if (rtc_state == RTC_STATE_XPCOMMAND) {
+		rtc_xpaddr = ((rtc_cmd & 7) << 5) | ((data & 0x7c) >> 2);
+		if ((rtc_cmd & 0x80) != 0) {
 			/* read command */
 			if (LOG_RTC)
 				logerror("RTC: Reading extended address %x\n", rtc_xpaddr);
@@ -903,24 +820,18 @@ static void rtc_execute_cmd(int data)
 			rtc_data_dir = 1;
 			rtc_data_byte = rtc_ram[rtc_xpaddr];
 			rtc_state = RTC_STATE_NORMAL;
-		}
-		else
-		{
+		} else {
 			/* write command */
 			rtc_state = RTC_STATE_XPWRITE;
 			rtc_data_byte = 0;
 			rtc_bit_count = 0;
 		}
-	}
-	else if (rtc_state == RTC_STATE_XPWRITE)
-	{
+	} else if (rtc_state == RTC_STATE_XPWRITE) {
 		if (LOG_RTC)
 			logerror("RTC: writing %x to extended address %x\n", data, rtc_xpaddr);
 		rtc_ram[rtc_xpaddr] = data;
 		rtc_state = RTC_STATE_NORMAL;
-	}
-	else if (rtc_state == RTC_STATE_WRITE)
-	{
+	} else if (rtc_state == RTC_STATE_WRITE) {
 		rtc_state = RTC_STATE_NORMAL;
 
 		/* Writing an RTC register */
@@ -928,106 +839,96 @@ static void rtc_execute_cmd(int data)
 		if (rtc_write_protect && (i != 13))
 			/* write-protection : only write-protect can be written again */
 			return;
-		switch(i)
-		{
-		case 0: case 1: case 2: case 3:	/* seconds register */
-		case 4: case 5: case 6: case 7:	/* ??? (not described in IM III) */
+		switch (i) {
+		case 0 : case 1 : case 2 : case 3 : /* seconds register */
+		case 4 : case 5 : case 6 : case 7 : /* ??? (not described in IM III) */
 			/* after various tries, I assumed rtc_seconds[4+i] is mapped to rtc_seconds[i] */
 			if (LOG_RTC)
-				logerror("RTC clock write, address = %X, data = %X\n", i, (int) rtc_data_byte);
+				logerror("RTC clock write, address = %X, data = %X\n", i, (int)rtc_data_byte);
 			rtc_seconds[i & 3] = rtc_data_byte;
 			break;
 
-		case 8: case 9: case 10: case 11:	/* RAM address $10-$13 */
+		case 8 : case 9 : case 10 : case 11 : /* RAM address $10-$13 */
 			if (LOG_RTC)
-				logerror("RTC RAM write, address = %X, data = %X\n", (i & 3) + 0x10, (int) rtc_data_byte);
+				logerror("RTC RAM write, address = %X, data = %X\n", (i & 3) + 0x10, (int)rtc_data_byte);
 			rtc_ram[(i & 3) + 0x10] = rtc_data_byte;
 			break;
 
-		case 12:
+		case 12 :
 			/* Test register - do nothing */
 			if (LOG_RTC)
-				logerror("RTC write to test register, data = %X\n", (int) rtc_data_byte);
+				logerror("RTC write to test register, data = %X\n", (int)rtc_data_byte);
 			break;
 
-		case 13:
+		case 13 :
 			/* Write-protect register */
 			if (LOG_RTC)
-				logerror("RTC write to write-protect register, data = %X\n", (int) rtc_data_byte);
+				logerror("RTC write to write-protect register, data = %X\n", (int)rtc_data_byte);
 			rtc_write_protect = (rtc_data_byte & 0x80) ? TRUE : FALSE;
 			break;
 
-		case 16: case 17: case 18: case 19:	/* RAM address $00-$0f */
-		case 20: case 21: case 22: case 23:
-		case 24: case 25: case 26: case 27:
-		case 28: case 29: case 30: case 31:
+		case 16 : case 17 : case 18 : case 19 : /* RAM address $00-$0f */
+		case 20 : case 21 : case 22 : case 23 :
+		case 24 : case 25 : case 26 : case 27 :
+		case 28 : case 29 : case 30 : case 31 :
 			if (LOG_RTC)
-				logerror("RTC RAM write, address = %X, data = %X\n", i & 15, (int) rtc_data_byte);
+				logerror("RTC RAM write, address = %X, data = %X\n", i & 15, (int)rtc_data_byte);
 			rtc_ram[i & 15] = rtc_data_byte;
 			break;
 
-		default:
-			logerror("Unknown RTC write command : %X, data = %d\n", (int) rtc_cmd, (int) rtc_data_byte);
+		default :
+			logerror("Unknown RTC write command : %X, data = %d\n", (int)rtc_cmd, (int)rtc_data_byte);
 			break;
 		}
-	}
-	else
-	{
+	} else {
 		/* always save this byte to rtc_cmd */
 		rtc_cmd = rtc_data_byte;
 
-		if ((rtc_cmd & 0x78) == 0x38)	/* extended command */
-		{
+		if ((rtc_cmd & 0x78) == 0x38) { /* extended command */
 			rtc_state = RTC_STATE_XPCOMMAND;
 			rtc_data_byte = 0;
 			rtc_bit_count = 0;
-		}
-		else
-		{
-			if (rtc_cmd & 0x80)
-			{
+		} else {
+			if (rtc_cmd & 0x80) {
 				rtc_state = RTC_STATE_NORMAL;
 
 				/* Reading an RTC register */
 				rtc_data_dir = 1;
 				i = (rtc_cmd >> 2) & 0x1f;
-				switch(i)
-				{
-					case 0: case 1: case 2: case 3:
-					case 4: case 5: case 6: case 7:
-						rtc_data_byte = rtc_seconds[i & 3];
-						if (LOG_RTC)
-							logerror("RTC clock read, address = %X -> data = %X\n", i, rtc_data_byte);
-						break;
+				switch (i) {
+				case 0 : case 1 : case 2 : case 3 :
+				case 4 : case 5 : case 6 : case 7 :
+					rtc_data_byte = rtc_seconds[i & 3];
+					if (LOG_RTC)
+						logerror("RTC clock read, address = %X -> data = %X\n", i, rtc_data_byte);
+					break;
 
-					case 8: case 9: case 10: case 11:
-						if (LOG_RTC)
-							logerror("RTC RAM read, address = %X\n", (i & 3) + 0x10);
-						rtc_data_byte = rtc_ram[(i & 3) + 0x10];
-						break;
+				case 8 : case 9 : case 10 : case 11 :
+					if (LOG_RTC)
+						logerror("RTC RAM read, address = %X\n", (i & 3) + 0x10);
+					rtc_data_byte = rtc_ram[(i & 3) + 0x10];
+					break;
 
-					case 16: case 17: case 18: case 19:
-					case 20: case 21: case 22: case 23:
-					case 24: case 25: case 26: case 27:
-					case 28: case 29: case 30: case 31:
-						if (LOG_RTC)
-							logerror("RTC RAM read, address = %X\n", i & 15);
-						rtc_data_byte = rtc_ram[i & 15];
-						break;
+				case 16 : case 17 : case 18 : case 19 :
+				case 20 : case 21 : case 22 : case 23 :
+				case 24 : case 25 : case 26 : case 27 :
+				case 28 : case 29 : case 30 : case 31 :
+					if (LOG_RTC)
+						logerror("RTC RAM read, address = %X\n", i & 15);
+					rtc_data_byte = rtc_ram[i & 15];
+					break;
 
-					default:
-						if (LOG_RTC)
-							logerror("Unknown RTC read command : %X\n", (int) rtc_cmd);
-						rtc_data_byte = 0;
-						break;
+				default :
+					if (LOG_RTC)
+						logerror("Unknown RTC read command : %X\n", (int)rtc_cmd);
+					rtc_data_byte = 0;
+					break;
 				}
-			}
-			else
-			{
+			} else {
 				/* Writing an RTC register */
 				/* wait for extra data byte */
 				if (LOG_RTC)
-					logerror("RTC write, waiting for data byte : %X\n", (int) rtc_cmd);
+					logerror("RTC write, waiting for data byte : %X\n", (int)rtc_cmd);
 				rtc_state = RTC_STATE_WRITE;
 				rtc_data_byte = 0;
 				rtc_bit_count = 0;
@@ -1040,24 +941,18 @@ static void rtc_execute_cmd(int data)
 /**
  * TODO : save write_protect flag, save time difference with host clock
  */
-NVRAM_HANDLER( mac )
+NVRAM_HANDLER(mac)
 {
-	if (read_or_write)
-	{
+	if (read_or_write) {
 		if (LOG_RTC)
 			logerror("Writing PRAM to file\n");
 		mame_fwrite(file, rtc_ram, sizeof(rtc_ram));
-	}
-	else
-	{
-		if (file)
-		{
+	} else {
+		if (file) {
 			if (LOG_RTC)
 				logerror("Reading PRAM from file\n");
 			mame_fread(file, rtc_ram, sizeof(rtc_ram));
-		}
-		else
-		{
+		} else {
 			if (LOG_RTC)
 				logerror("trashing PRAM\n");
 		}
@@ -1078,10 +973,10 @@ NVRAM_HANDLER( mac )
 			mac_reference.tm_year = 4;
 			mac_reference.tm_isdst = 0;
 
-			seconds = difftime(mame_get_time(NULL), mame_get_mktime(& mac_reference));
+			seconds = difftime(mame_get_time(NULL), mame_get_mktime(&mac_reference));
 
 			if (LOG_RTC)
-				logerror("second count 0x%lX\n", (unsigned long) seconds);
+				logerror("second count 0x%lX\n", (unsigned long)seconds);
 
 			rtc_seconds[0] = seconds & 0xff;
 			rtc_seconds[1] = (seconds >> 8) & 0xff;
@@ -1091,7 +986,7 @@ NVRAM_HANDLER( mac )
 	}
 }
 
-READ16_HANDLER ( mac_iwm_r )
+READ16_HANDLER(mac_iwm_r)
 {
 	/*
 	 * The first time this is called is in a floppy test, which goes from
@@ -1111,7 +1006,7 @@ READ16_HANDLER ( mac_iwm_r )
 	return (result << 8) | result;
 }
 
-WRITE16_HANDLER ( mac_iwm_w )
+WRITE16_HANDLER(mac_iwm_w)
 {
 	if (LOG_MAC_IWM)
 		logerror("mac_iwm_w: offset=0x%08x data=0x%04x\n", offset, data);
@@ -1127,14 +1022,10 @@ static int has_adb(void)
 	return mac_model >= MODEL_MAC_SE;
 }
 
-
-
 static void mac_adb_newaction(int state)
 {
 	adb_via_b3 = 1;
 }
-
-
 
 /**
  * VIA
@@ -1175,16 +1066,13 @@ static READ8_HANDLER(mac_via_in_b)
 	if (cpu_getvblank())
 		val |= 0x40;
 
-	if (has_adb())
-	{
+	if (has_adb()) {
 		if (adb_via_b3)
 			val |= 0x08;
-	}
-	else
-	{
-		if (mouse_bit_y)	/* Mouse Y2 */
+	} else {
+		if (mouse_bit_y) /* Mouse Y2 */
 			val |= 0x20;
-		if (mouse_bit_x)	/* Mouse X2 */
+		if (mouse_bit_x) /* Mouse X2 */
 			val |= 0x10;
 		if ((readinputport(0) & 0x01) == 0)
 			val |= 0x08;
@@ -1219,7 +1107,7 @@ static WRITE8_HANDLER(mac_via_out_b)
 	mac_enable_sound((data & 0x80) == 0);
 	rtc_write_rTCEnb(data & 0x04);
 	new_rtc_rTCClk = (data >> 1) & 0x01;
-	if ((! new_rtc_rTCClk) && (rtc_rTCClk))
+	if ((!new_rtc_rTCClk) && (rtc_rTCClk))
 		rtc_shift_data(data & 0x01);
 	rtc_rTCClk = new_rtc_rTCClk;
 
@@ -1233,7 +1121,7 @@ static void mac_via_irq(int state)
 	set_via_interrupt(state);
 }
 
-READ16_HANDLER ( mac_via_r )
+READ16_HANDLER(mac_via_r)
 {
 	int data;
 
@@ -1247,7 +1135,7 @@ READ16_HANDLER ( mac_via_r )
 	return (data & 0xff) | (data << 8);
 }
 
-WRITE16_HANDLER ( mac_via_w )
+WRITE16_HANDLER(mac_via_w)
 {
 	offset >>= 8;
 	offset &= 0x0f;
@@ -1258,8 +1146,6 @@ WRITE16_HANDLER ( mac_via_w )
 	if (ACCESSING_MSB)
 		via_0_w(offset, (data >> 8) & 0xff);
 }
-
-
 
 MACHINE_RESET(mac)
 {
@@ -1301,16 +1187,12 @@ MACHINE_RESET(mac)
 		timer_set(0.0, 0, set_memory_overlay);
 }
 
-
-
 static void mac_state_load(void)
 {
 	int overlay = mac_overlay;
 	mac_overlay = -1;
 	set_memory_overlay(overlay);
 }
-
-
 
 static void mac_driver_init(mac_model_t model)
 {
@@ -1328,7 +1210,7 @@ static void mac_driver_init(mac_model_t model)
 
 	/* configure via */
 	via_config(0, &mac_via6522_intf);
-	via_set_clock(0, 1000000);	/* 6522 = 1 Mhz, 6522a = 2 Mhz */
+	via_set_clock(0, 1000000); /* 6522 = 1 Mhz, 6522a = 2 Mhz */
 
 	/* setup keyboard */
 	keyboard_init();
@@ -1342,8 +1224,6 @@ static void mac_driver_init(mac_model_t model)
 	state_save_register_func_postload(mac_state_load);
 }
 
-
-
 DRIVER_INIT(mac128k512k)
 {
 	mac_driver_init(MODEL_MAC_128K512K);
@@ -1356,14 +1236,14 @@ DRIVER_INIT(mac512ke)
 
 static SCSIConfigTable dev_table =
 {
-	1,                                      /* 1 SCSI device */
+	1, /* 1 SCSI device */
 	{ { SCSI_ID_6, 0, SCSI_DEVICE_HARDDISK } } /* SCSI ID 6, using CHD 0, and it's a harddisk */
 };
 
 static struct NCR5380interface macplus_5380intf =
 {
-	&dev_table,	/* SCSI device table */
-	NULL		/* IRQ (unconnected on the Mac Plus) */
+	&dev_table, /* SCSI device table */
+	NULL        /* IRQ (unconnected on the Mac Plus) */
 };
 
 DRIVER_INIT(macplus)
@@ -1380,18 +1260,15 @@ DRIVER_INIT(macse)
 	ncr5380_init(&macplus_5380intf);
 }
 
-
 static void mac_vblank_irq(void)
 {
 	static int irq_count = 0, ca1_data = 0, ca2_data = 0;
 
 	/* handle keyboard */
-	if (kbd_comm == TRUE)
-	{
+	if (kbd_comm == TRUE) {
 		int keycode = scan_keyboard();
 
-		if (keycode != 0x7B)
-		{
+		if (keycode != 0x7B) {
 			/* if key pressed, send the code */
 
 			logerror("keyboard enquiry successful, keycode %X\n", keycode);
@@ -1405,8 +1282,7 @@ static void mac_vblank_irq(void)
 	ca1_data ^= 1;
 	via_set_input_ca1(0, ca1_data);
 
-	if (++irq_count == 60)
-	{
+	if (++irq_count == 60) {
 		irq_count = 0;
 
 		ca2_data ^= 1;
@@ -1417,9 +1293,7 @@ static void mac_vblank_irq(void)
 	}
 }
 
-
-
-INTERRUPT_GEN( mac_interrupt )
+INTERRUPT_GEN(mac_interrupt)
 {
 	int scanline;
 
@@ -1434,19 +1308,16 @@ INTERRUPT_GEN( mac_interrupt )
 		mouse_callback();
 }
 
-
-
 /**
  * Trap Tracing
  *
  * This is debug code that will output diagnostics regarding OS traps called
  */
-static const char *lookup_trap(UINT16 opcode)
+static const char* lookup_trap(UINT16 opcode)
 {
-	static const struct
-	{
+	static const struct {
 		UINT16 trap;
-		const char *name;
+		const char* name;
 	} traps[] =
 	{
 		{ 0xA000, "_Open" },
@@ -2251,28 +2122,23 @@ static const char *lookup_trap(UINT16 opcode)
 
 	int i;
 
-	for (i = 0; i < (sizeof(traps) / sizeof(traps[0])); i++)
-	{
+	for (i = 0; i < (sizeof(traps) / sizeof(traps[0])); i++) {
 		if (traps[i].trap == opcode)
 			return traps[i].name;
 	}
 	return NULL;
 }
 
-
-
-static unsigned mac_dasm_override(int cpunum, char *buffer, unsigned pc)
+static unsigned mac_dasm_override(int cpunum, char* buffer, unsigned pc)
 {
 	UINT16 opcode;
 	unsigned result = 0;
-	const char *trap;
+	const char* trap;
 
 	opcode = cpu_readop16(pc);
-	if ((opcode & 0xF000) == 0xA000)
-	{
+	if ((opcode & 0xF000) == 0xA000) {
 		trap = lookup_trap(opcode);
-		if (trap)
-		{
+		if (trap) {
 			strcpy(buffer, trap);
 			result = 1;
 		}
@@ -2280,15 +2146,12 @@ static unsigned mac_dasm_override(int cpunum, char *buffer, unsigned pc)
 	return result;
 }
 
-
-
 #ifdef MAC_TRACETRAP
-static void mac_tracetrap(const char *cpu_name_local, int addr, int trap)
+static void mac_tracetrap(const char* cpu_name_local, int addr, int trap)
 {
-	typedef struct
-	{
+	typedef struct {
 		int csCode;
-		const char *name;
+		const char* name;
 	} sonycscodeentry;
 
 	static const sonycscodeentry cscodes[] =
@@ -2302,30 +2165,30 @@ static void mac_tracetrap(const char *cpu_name_local, int addr, int trap)
 		{ 23, "ReturnDriveInfo" }
 	};
 
-	static const char *scsisels[] =
+	static const char* scsisels[] =
 	{
-		"SCSIReset",	/* $00 */
-		"SCSIGet",		/* $01 */
-		"SCSISelect",	/* $02 */
-		"SCSICmd",		/* $03 */
-		"SCSIComplete",	/* $04 */
-		"SCSIRead",		/* $05 */
-		"SCSIWrite",	/* $06 */
-		NULL,			/* $07 */
-		"SCSIRBlind",	/* $08 */
-		"SCSIWBlind",	/* $09 */
-		"SCSIStat",		/* $0A */
-		"SCSISelAtn",	/* $0B */
-		"SCSIMsgIn",	/* $0C */
-		"SCSIMsgOut",	/* $0D */
+		"SCSIReset",    /* $00 */
+		"SCSIGet",      /* $01 */
+		"SCSISelect",   /* $02 */
+		"SCSICmd",      /* $03 */
+		"SCSIComplete", /* $04 */
+		"SCSIRead",     /* $05 */
+		"SCSIWrite",    /* $06 */
+		NULL,           /* $07 */
+		"SCSIRBlind",   /* $08 */
+		"SCSIWBlind",   /* $09 */
+		"SCSIStat",     /* $0A */
+		"SCSISelAtn",   /* $0B */
+		"SCSIMsgIn",    /* $0C */
+		"SCSIMsgOut",   /* $0D */
 	};
 
 	int i, a0, a7, d0, d1;
 	int csCode, ioVRefNum, ioRefNum, ioCRefNum, ioCompletion, ioBuffer, ioReqCount, ioPosOffset;
-	char *s;
-	unsigned char *mem;
+	char* s;
+	unsigned char* mem;
 	char buf[256];
-	const char *trapstr;
+	const char* trapstr;
 
 	trapstr = lookup_trap(trap);
 	if (trapstr)
@@ -2340,18 +2203,15 @@ static void mac_tracetrap(const char *cpu_name_local, int addr, int trap)
 	d0 = cpu_get_reg(M68K_D0);
 	d1 = cpu_get_reg(M68K_D1);
 
-	switch(trap)
-	{
-	case 0xa004:	/* _Control */
-		ioVRefNum = *((INT16*) (mem + a0 + 22));
-		ioCRefNum = *((INT16*) (mem + a0 + 24));
-		csCode = *((UINT16*) (mem + a0 + 26));
+	switch (trap) {
+	case 0xa004 : /* _Control */
+		ioVRefNum = *((INT16*)(mem + a0 + 22));
+		ioCRefNum = *((INT16*)(mem + a0 + 24));
+		csCode = *((UINT16*)(mem + a0 + 26));
 		sprintf(s, " ioVRefNum=%i ioCRefNum=%i csCode=%i", ioVRefNum, ioCRefNum, csCode);
 
-		for (i = 0; i < (sizeof(cscodes) / sizeof(cscodes[0])); i++)
-		{
-			if (cscodes[i].csCode == csCode)
-			{
+		for (i = 0; i < (sizeof(cscodes) / sizeof(cscodes[0])); i++) {
+			if (cscodes[i].csCode == csCode) {
 				strcat(s, "=");
 				strcat(s, cscodes[i].name);
 				break;
@@ -2359,41 +2219,39 @@ static void mac_tracetrap(const char *cpu_name_local, int addr, int trap)
 		}
 		break;
 
-	case 0xa002:	/* _Read */
-		ioCompletion = (*((INT16*) (mem + a0 + 12)) << 16) + *((INT16*) (mem + a0 + 14));
-		ioVRefNum = *((INT16*) (mem + a0 + 22));
-		ioRefNum = *((INT16*) (mem + a0 + 24));
-		ioBuffer = (*((INT16*) (mem + a0 + 32)) << 16) + *((INT16*) (mem + a0 + 34));
-		ioReqCount = (*((INT16*) (mem + a0 + 36)) << 16) + *((INT16*) (mem + a0 + 38));
-		ioPosOffset = (*((INT16*) (mem + a0 + 46)) << 16) + *((INT16*) (mem + a0 + 48));
+	case 0xa002 : /* _Read */
+		ioCompletion = (*((INT16*)(mem + a0 + 12)) << 16) + *((INT16*)(mem + a0 + 14));
+		ioVRefNum = *((INT16*)(mem + a0 + 22));
+		ioRefNum = *((INT16*)(mem + a0 + 24));
+		ioBuffer = (*((INT16*)(mem + a0 + 32)) << 16) + *((INT16*)(mem + a0 + 34));
+		ioReqCount = (*((INT16*)(mem + a0 + 36)) << 16) + *((INT16*)(mem + a0 + 38));
+		ioPosOffset = (*((INT16*)(mem + a0 + 46)) << 16) + *((INT16*)(mem + a0 + 48));
 		sprintf(s, " ioCompletion=0x%08x ioVRefNum=%i ioRefNum=%i ioBuffer=0x%08x ioReqCount=%i ioPosOffset=%i",
 			ioCompletion, ioVRefNum, ioRefNum, ioBuffer, ioReqCount, ioPosOffset);
 		break;
 
-	case 0xa04e:	/* _AddDrive */
-		sprintf(s, " drvrRefNum=%i drvNum=%i qEl=0x%08x", (int) (INT16) d0, (int) (INT16) d1, a0);
+	case 0xa04e : /* _AddDrive */
+		sprintf(s, " drvrRefNum=%i drvNum=%i qEl=0x%08x", (int)(INT16)d0, (int)(INT16)d1, a0);
 		break;
 
-	case 0xa9a0:	/* _GetResource */
+	case 0xa9a0 : /* _GetResource */
 		/*
 		 * HACKHACK - the 'type' output assumes that the host is little endian
 		 * since this is just trace code it isn't much of an issue
 		 */
-		sprintf(s, " type='%c%c%c%c' id=%i", (char) mem[a7+3], (char) mem[a7+2],
-			(char) mem[a7+5], (char) mem[a7+4], *((INT16*) (mem + a7)));
+		sprintf(s, " type='%c%c%c%c' id=%i", (char)mem[a7 + 3], (char)mem[a7 + 2],
+			(char)mem[a7 + 5], (char)mem[a7 + 4], *((INT16*)(mem + a7)));
 		break;
 
-	case 0xa815:	/* _SCSIDispatch */
-		i = *((UINT16*) (mem + a7));
+	case 0xa815 : /* _SCSIDispatch */
+		i = *((UINT16*)(mem + a7));
 		if (i < (sizeof(scsisels) / sizeof(scsisels[0])))
 			if (scsisels[i])
 				sprintf(s, " (%s)", scsisels[i]);
 		break;
 	}
 
-	logerror("mac_trace_trap: %s at 0x%08x: %s\n",cpu_name_local, addr, buf);
+	logerror("mac_trace_trap: %s at 0x%08x: %s\n", cpu_name_local, addr, buf);
 }
 #endif
-
-
 

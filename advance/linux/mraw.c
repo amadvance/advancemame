@@ -44,10 +44,10 @@
 /* include the mouse driver */
 #include "ms.c"
 
-#define RAW_MOUSE_MAX 4
-#define RAW_MOUSE_NAME_MAX 128
+#define RAW_MOUSE_MAX        4
+#define RAW_MOUSE_NAME_MAX   128
 #define RAW_MOUSE_BUTTON_MAX 8
-#define RAW_MOUSE_AXE_MAX 8
+#define RAW_MOUSE_AXE_MAX    8
 
 struct mouse_button_context {
 	unsigned code;
@@ -127,12 +127,12 @@ static void mouseb_setup(struct mouse_item_context* item)
 			if (item->axe_mac < RAW_MOUSE_AXE_MAX) {
 				item->axe_map[item->axe_mac].code = axe_map[i].code;
 				switch (axe_map[i].code) {
-				case MOUSE_XDIM: item->axe_map[item->axe_mac].pvalue = &item->context.x; break;
-				case MOUSE_YDIM: item->axe_map[item->axe_mac].pvalue = &item->context.y; break;
-				case MOUSE_ZDIM: item->axe_map[item->axe_mac].pvalue = &item->context.z; break;
-				case MOUSE_RXDIM: item->axe_map[item->axe_mac].pvalue = &item->context.rx; break;
-				case MOUSE_RYDIM: item->axe_map[item->axe_mac].pvalue = &item->context.ry; break;
-				case MOUSE_RZDIM: item->axe_map[item->axe_mac].pvalue = &item->context.rz; break;
+				case MOUSE_XDIM : item->axe_map[item->axe_mac].pvalue = &item->context.x; break;
+				case MOUSE_YDIM : item->axe_map[item->axe_mac].pvalue = &item->context.y; break;
+				case MOUSE_ZDIM : item->axe_map[item->axe_mac].pvalue = &item->context.z; break;
+				case MOUSE_RXDIM : item->axe_map[item->axe_mac].pvalue = &item->context.rx; break;
+				case MOUSE_RYDIM : item->axe_map[item->axe_mac].pvalue = &item->context.ry; break;
+				case MOUSE_RZDIM : item->axe_map[item->axe_mac].pvalue = &item->context.rz; break;
 				}
 				sncpy(item->axe_map[item->axe_mac].name, sizeof(item->axe_map[item->axe_mac].name), axe_map[i].name);
 				++item->axe_mac;
@@ -296,12 +296,12 @@ adv_error mouseb_raw_load(adv_conf* context)
 			} else {
 				snprintf(raw_state.map[i].context.dev, sizeof(raw_state.map[i].context.dev), "/dev/input/mouse%d", i);
 				switch (raw_state.map[i].context.type) {
-				case MOUSE_PS2:
-				case MOUSE_IMPS2:
-				case MOUSE_EXPPS2:
+				case MOUSE_PS2 :
+				case MOUSE_IMPS2 :
+				case MOUSE_EXPPS2 :
 					/* the /dev/input/mouse interfaces is compatible only with these three protocols */
 					break;
-				default:
+				default :
 					raw_state.map[i].context.type = MOUSE_IMPS2;
 					break;
 				}

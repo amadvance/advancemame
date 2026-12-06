@@ -1,27 +1,26 @@
 // license:BSD-3-Clause
 // copyright-holders:Farfetch'd, R. Belmont
 
-
-#define if2    if12
-#define f2Op1  f12Op1
-#define f2Op2  f12Op2
+#define if2     if12
+#define f2Op1   f12Op1
+#define f2Op2   f12Op2
 #define f2Flag1 f12Flag1
 #define f2Flag2 f12Flag2
 
 #define F2END() \
-	return 2+amLength1+amLength2;
+	return 2 + amLength1 + amLength2;
 
 #define F2LOADOPFLOAT(num) \
-	if (f2Flag##num)								\
-		appf = u2f(v60.reg[f2Op##num]);  \
-	else	\
-		appf = u2f(MemRead32(f2Op##num));
+	if (f2Flag ## num)                                                                \
+	appf = u2f(v60.reg[f2Op ## num]);  \
+	else    \
+	appf = u2f(MemRead32(f2Op ## num));
 
 #define F2STOREOPFLOAT(num) \
-	if (f2Flag##num)		\
-		v60.reg[f2Op##num] = f2u(appf);  \
-	else	\
-		MemWrite32(f2Op##num, f2u(appf));
+	if (f2Flag ## num)                \
+	v60.reg[f2Op ## num] = f2u(appf);  \
+	else    \
+	MemWrite32(f2Op ## num, f2u(appf));
 
 static void F2DecodeFirstOperand(UINT32 (*DecodeOp1)(void), UINT8 dim1)
 {
@@ -55,16 +54,16 @@ static UINT32 opCVTWS(void)
 {
 	float val;
 
-	F2DecodeFirstOperand(ReadAM,2);
+	F2DecodeFirstOperand(ReadAM, 2);
 
 	/* Convert to float */
 	val = (float)(INT32)f2Op1;
 	modWriteValW = f2u(val);
 
-	_OV=0;
-	_CY=(val < 0.0f);
-	_S=((modWriteValW & 0x80000000)!=0);
-	_Z=(val == 0.0f);
+	_OV = 0;
+	_CY = (val < 0.0f);
+	_S = ((modWriteValW & 0x80000000) != 0);
+	_Z = (val == 0.0f);
 
 	F2WriteSecondOperand(2);
 	F2END();
@@ -74,16 +73,15 @@ static UINT32 opCVTSW(void)
 {
 	float val;
 
-	F2DecodeFirstOperand(ReadAM,2);
+	F2DecodeFirstOperand(ReadAM, 2);
 
 	/* Apply RDI rounding control */
 	val = u2f(f2Op1);
-	switch (TKCW & 7)
-	{
-	case 0: val = roundf(val); break;
-	case 1: val = floorf(val); break;
-	case 2: val = ceilf(val); break;
-	default: val = truncf(val); break;
+	switch (TKCW & 7) {
+	case 0 : val = roundf(val); break;
+	case 1 : val = floorf(val); break;
+	case 2 : val = ceilf(val); break;
+	default : val = truncf(val); break;
 	}
 
 	/* Convert to uint32_t */
@@ -91,14 +89,14 @@ static UINT32 opCVTSW(void)
 
 	_S = ((modWriteValW & 0x80000000) != 0);
 	_OV = (_S && val >= 0.0f) || (!_S && val <= -1.0f);
-	_Z = (modWriteValW  == 0);
+	_Z = (modWriteValW == 0);
 	F2WriteSecondOperand(2);
 	F2END();
 }
 
 static UINT32 opMOVFS(void)
 {
-	F2DecodeFirstOperand(ReadAM,2);
+	F2DecodeFirstOperand(ReadAM, 2);
 	modWriteValW = f2Op1;
 	F2WriteSecondOperand(2);
 	F2END();
@@ -113,10 +111,10 @@ static UINT32 opNEGFS(void)
 
 	appf = -u2f(f2Op1);
 
-	_OV=0;
-	_CY=(appf < 0.0f);
-	_S=((f2u(appf) & 0x80000000)!=0);
-	_Z=(appf == 0.0f);
+	_OV = 0;
+	_CY = (appf < 0.0f);
+	_S = ((f2u(appf) & 0x80000000) != 0);
+	_Z = (appf == 0.0f);
 
 	F2STOREOPFLOAT(2);
 	F2END()
@@ -131,13 +129,13 @@ static UINT32 opABSFS(void)
 
 	appf = u2f(f2Op1);
 
-	if(appf < 0)
+	if (appf < 0)
 		appf = -appf;
 
-	_OV=0;
-	_CY=0;
-	_S=((f2u(appf) & 0x80000000)!=0);
-	_Z=(appf == 0.0f);
+	_OV = 0;
+	_CY = 0;
+	_S = ((f2u(appf) & 0x80000000) != 0);
+	_Z = (appf == 0.0f);
 
 	F2STOREOPFLOAT(2);
 	F2END()
@@ -157,7 +155,7 @@ static UINT32 opADDFS(void)
 
 	appw = f2u(appf);
 	_OV = _CY = 0;
-	_S = ((appw & 0x80000000)!=0);
+	_S = ((appw & 0x80000000) != 0);
 	_Z = (appw == 0);
 
 	F2STOREOPFLOAT(2);
@@ -178,7 +176,7 @@ static UINT32 opSUBFS(void)
 
 	appw = f2u(appf);
 	_OV = _CY = 0;
-	_S = ((appw & 0x80000000)!=0);
+	_S = ((appw & 0x80000000) != 0);
 	_Z = (appw == 0);
 
 	F2STOREOPFLOAT(2);
@@ -199,7 +197,7 @@ static UINT32 opMULFS(void)
 
 	appw = f2u(appf);
 	_OV = _CY = 0;
-	_S = ((appw & 0x80000000)!=0);
+	_S = ((appw & 0x80000000) != 0);
 	_Z = (appw == 0);
 
 	F2STOREOPFLOAT(2);
@@ -220,7 +218,7 @@ static UINT32 opDIVFS(void)
 
 	appw = f2u(appf);
 	_OV = _CY = 0;
-	_S = ((appw & 0x80000000)!=0);
+	_S = ((appw & 0x80000000) != 0);
 	_Z = (appw == 0);
 
 	F2STOREOPFLOAT(2);
@@ -244,7 +242,7 @@ static UINT32 opSCLFS(void)
 
 	appw = f2u(appf);
 	_OV = _CY = 0;
-	_S = ((appw & 0x80000000)!=0);
+	_S = ((appw & 0x80000000) != 0);
 	_Z = (appw == 0);
 
 	F2STOREOPFLOAT(2);
@@ -280,7 +278,7 @@ static UINT32 op5CUNHANDLED(void)
 	return 0; /* never reached, fatalerror won't return */
 }
 
-static UINT32 (*const Op5FTable[32])(void) =
+static UINT32(*const Op5FTable[32])(void) =
 {
 	opCVTWS,
 	opCVTSW,
@@ -316,7 +314,7 @@ static UINT32 (*const Op5FTable[32])(void) =
 	op5FUNHANDLED
 };
 
-static UINT32 (*const Op5CTable[32])(void) =
+static UINT32(*const Op5CTable[32])(void) =
 {
 	opCMPF,
 	op5CUNHANDLED,
@@ -353,17 +351,15 @@ static UINT32 (*const Op5CTable[32])(void) =
 	op5CUNHANDLED
 };
 
-
 static UINT32 op5F(void)
 {
 	if2 = OpRead8(PC + 1);
-	return Op5FTable[if2&0x1F]();
+	return Op5FTable[if2 & 0x1F]();
 }
-
 
 static UINT32 op5C(void)
 {
 	if2 = OpRead8(PC + 1);
-	return Op5CTable[if2&0x1F]();
+	return Op5CTable[if2 & 0x1F]();
 }
 

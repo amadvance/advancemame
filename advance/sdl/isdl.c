@@ -45,7 +45,7 @@
 #define SDL_KEY_NONE (~0U)
 
 struct inputb_sdl_context {
-	unsigned last; /**< Last key pressed. */
+	unsigned last;  /**< Last key pressed. */
 	unsigned shift; /**< Shift state counter. If >0 the state is shifted. */
 };
 
@@ -119,27 +119,27 @@ unsigned inputb_sdl_get(void)
 	/* US keyboard mapping */
 	if (sdl_state.shift) {
 		switch (r) {
-		case SDLK_COMMA: r = SDLK_LESS; break;
-		case SDLK_PERIOD: r = SDLK_GREATER; break;
-		case SDLK_SLASH: r = SDLK_QUESTION; break;
-		case SDLK_MINUS: r = SDLK_UNDERSCORE; break;
-		case SDLK_EQUALS: r = SDLK_PLUS; break;
+		case SDLK_COMMA : r = SDLK_LESS; break;
+		case SDLK_PERIOD : r = SDLK_GREATER; break;
+		case SDLK_SLASH : r = SDLK_QUESTION; break;
+		case SDLK_MINUS : r = SDLK_UNDERSCORE; break;
+		case SDLK_EQUALS : r = SDLK_PLUS; break;
 		case '`' : r = '~'; break;
 		case SDLK_BACKSLASH : r = '|'; break;
-		case SDLK_SEMICOLON: r = SDLK_COLON; break;
+		case SDLK_SEMICOLON : r = SDLK_COLON; break;
 		case '\'' : r = '"'; break;
 		case SDLK_LEFTBRACKET : r = '{'; break;
 		case SDLK_RIGHTBRACKET : r = '}'; break;
-		case SDLK_0: r = SDLK_RIGHTPAREN; break;
-		case SDLK_1: r = SDLK_EXCLAIM; break;
-		case SDLK_2: r = SDLK_AT; break;
-		case SDLK_3: r = SDLK_HASH; break;
-		case SDLK_4: r = SDLK_DOLLAR; break;
+		case SDLK_0 : r = SDLK_RIGHTPAREN; break;
+		case SDLK_1 : r = SDLK_EXCLAIM; break;
+		case SDLK_2 : r = SDLK_AT; break;
+		case SDLK_3 : r = SDLK_HASH; break;
+		case SDLK_4 : r = SDLK_DOLLAR; break;
 		case SDLK_5 : r = '%'; break;
-		case SDLK_6: r = SDLK_CARET; break;
-		case SDLK_7: r = SDLK_AMPERSAND; break;
-		case SDLK_8: r = SDLK_ASTERISK; break;
-		case SDLK_9: r = SDLK_LEFTPAREN; break;
+		case SDLK_6 : r = SDLK_CARET; break;
+		case SDLK_7 : r = SDLK_AMPERSAND; break;
+		case SDLK_8 : r = SDLK_ASTERISK; break;
+		case SDLK_9 : r = SDLK_LEFTPAREN; break;
 		}
 	}
 
@@ -152,48 +152,48 @@ unsigned inputb_sdl_get(void)
 	case '}' : return '}';
 	case '~' : return '~';
 
-	case SDLK_BACKSPACE: return INPUTB_BACKSPACE;
-	case SDLK_TAB: return INPUTB_TAB;
-	case SDLK_RETURN: return INPUTB_ENTER;
-	case SDLK_ESCAPE: return INPUTB_ESC;
-	case SDLK_SPACE: return INPUTB_SPACE;
-	case SDLK_EXCLAIM: return '!';
+	case SDLK_BACKSPACE : return INPUTB_BACKSPACE;
+	case SDLK_TAB : return INPUTB_TAB;
+	case SDLK_RETURN : return INPUTB_ENTER;
+	case SDLK_ESCAPE : return INPUTB_ESC;
+	case SDLK_SPACE : return INPUTB_SPACE;
+	case SDLK_EXCLAIM : return '!';
 	case '"' : return '"';
-	case SDLK_HASH: return '#';
-	case SDLK_DOLLAR: return '$';
-	case SDLK_AMPERSAND: return '&';
+	case SDLK_HASH : return '#';
+	case SDLK_DOLLAR : return '$';
+	case SDLK_AMPERSAND : return '&';
 	case '\'' : return '\'';
-	case SDLK_LEFTPAREN: return '(';
-	case SDLK_RIGHTPAREN: return ')';
-	case SDLK_ASTERISK: return '*';
-	case SDLK_PLUS: return '+';
-	case SDLK_COMMA: return ',';
-	case SDLK_MINUS: return '-';
-	case SDLK_PERIOD: return '.';
-	case SDLK_SLASH: return '/';
-	case SDLK_0: return '0';
-	case SDLK_1: return '1';
-	case SDLK_2: return '2';
-	case SDLK_3: return '3';
-	case SDLK_4: return '4';
-	case SDLK_5: return '5';
-	case SDLK_6: return '6';
-	case SDLK_7: return '7';
-	case SDLK_8: return '8';
-	case SDLK_9: return '9';
-	case SDLK_COLON: return ':';
-	case SDLK_SEMICOLON: return ';';
-	case SDLK_LESS: return '<';
-	case SDLK_EQUALS: return '=';
-	case SDLK_GREATER: return '>';
-	case SDLK_QUESTION: return '?';
-	case SDLK_AT: return '@';
+	case SDLK_LEFTPAREN : return '(';
+	case SDLK_RIGHTPAREN : return ')';
+	case SDLK_ASTERISK : return '*';
+	case SDLK_PLUS : return '+';
+	case SDLK_COMMA : return ',';
+	case SDLK_MINUS : return '-';
+	case SDLK_PERIOD : return '.';
+	case SDLK_SLASH : return '/';
+	case SDLK_0 : return '0';
+	case SDLK_1 : return '1';
+	case SDLK_2 : return '2';
+	case SDLK_3 : return '3';
+	case SDLK_4 : return '4';
+	case SDLK_5 : return '5';
+	case SDLK_6 : return '6';
+	case SDLK_7 : return '7';
+	case SDLK_8 : return '8';
+	case SDLK_9 : return '9';
+	case SDLK_COLON : return ':';
+	case SDLK_SEMICOLON : return ';';
+	case SDLK_LESS : return '<';
+	case SDLK_EQUALS : return '=';
+	case SDLK_GREATER : return '>';
+	case SDLK_QUESTION : return '?';
+	case SDLK_AT : return '@';
 	case SDLK_LEFTBRACKET : return '[';
-	case SDLK_BACKSLASH: return '\\';
+	case SDLK_BACKSLASH : return '\\';
 	case SDLK_RIGHTBRACKET : return ']';
-	case SDLK_CARET: return '^';
-	case SDLK_UNDERSCORE: return '_';
-	case '`': return '`';
+	case SDLK_CARET : return '^';
+	case SDLK_UNDERSCORE : return '_';
+	case '`' : return '`';
 	case 'a' : return SHIFT('a', 'A');
 	case 'b' : return SHIFT('b', 'B');
 	case 'c' : return SHIFT('c', 'C');
@@ -220,33 +220,33 @@ unsigned inputb_sdl_get(void)
 	case 'x' : return SHIFT('x', 'X');
 	case 'y' : return SHIFT('y', 'Y');
 	case 'z' : return SHIFT('z', 'Z');
-	case SDLK_DELETE: return INPUTB_DEL;
-	case SDLK_KP_PERIOD: return '.';
-	case SDLK_KP_DIVIDE: return '/';
-	case SDLK_KP_MULTIPLY: return '*';
-	case SDLK_KP_MINUS: return '-';
-	case SDLK_KP_PLUS: return '+';
-	case SDLK_KP_ENTER: return INPUTB_ENTER;
-	case SDLK_KP_EQUALS: return '=';
-	case SDLK_UP: return INPUTB_UP;
-	case SDLK_DOWN: return INPUTB_DOWN;
-	case SDLK_RIGHT: return INPUTB_RIGHT;
-	case SDLK_LEFT: return INPUTB_LEFT;
-	case SDLK_INSERT: return INPUTB_INS;
-	case SDLK_HOME: return INPUTB_HOME;
-	case SDLK_END: return INPUTB_END;
-	case SDLK_PAGEUP: return INPUTB_PGUP;
-	case SDLK_PAGEDOWN: return INPUTB_PGDN;
-	case SDLK_F1: return INPUTB_F1;
-	case SDLK_F2: return INPUTB_F2;
-	case SDLK_F3: return INPUTB_F3;
-	case SDLK_F4: return INPUTB_F4;
-	case SDLK_F5: return INPUTB_F5;
-	case SDLK_F6: return INPUTB_F6;
-	case SDLK_F7: return INPUTB_F7;
-	case SDLK_F8: return INPUTB_F8;
-	case SDLK_F9: return INPUTB_F9;
-	case SDLK_F10: return INPUTB_F10;
+	case SDLK_DELETE : return INPUTB_DEL;
+	case SDLK_KP_PERIOD : return '.';
+	case SDLK_KP_DIVIDE : return '/';
+	case SDLK_KP_MULTIPLY : return '*';
+	case SDLK_KP_MINUS : return '-';
+	case SDLK_KP_PLUS : return '+';
+	case SDLK_KP_ENTER : return INPUTB_ENTER;
+	case SDLK_KP_EQUALS : return '=';
+	case SDLK_UP : return INPUTB_UP;
+	case SDLK_DOWN : return INPUTB_DOWN;
+	case SDLK_RIGHT : return INPUTB_RIGHT;
+	case SDLK_LEFT : return INPUTB_LEFT;
+	case SDLK_INSERT : return INPUTB_INS;
+	case SDLK_HOME : return INPUTB_HOME;
+	case SDLK_END : return INPUTB_END;
+	case SDLK_PAGEUP : return INPUTB_PGUP;
+	case SDLK_PAGEDOWN : return INPUTB_PGDN;
+	case SDLK_F1 : return INPUTB_F1;
+	case SDLK_F2 : return INPUTB_F2;
+	case SDLK_F3 : return INPUTB_F3;
+	case SDLK_F4 : return INPUTB_F4;
+	case SDLK_F5 : return INPUTB_F5;
+	case SDLK_F6 : return INPUTB_F6;
+	case SDLK_F7 : return INPUTB_F7;
+	case SDLK_F8 : return INPUTB_F8;
+	case SDLK_F9 : return INPUTB_F9;
+	case SDLK_F10 : return INPUTB_F10;
 	}
 
 	return INPUTB_NONE;

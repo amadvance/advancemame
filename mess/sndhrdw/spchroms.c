@@ -16,25 +16,22 @@
 #include "spchroms.h"
 #include "driver.h"
 
-static UINT8 *speechrom_data = NULL;	/* pointer to speech ROM data */
-static unsigned long speechROMlen = 0;	/* length of data pointed by speechrom_data, from 0 to 2^18 */
-static unsigned long speechROMaddr;		/* 18 bit pointer in ROM */
-#define TMS5220_ADDRESS_MASK 0x3FFFFUL	/* 18-bit mask for tms5220 address */
-static int load_pointer = 0;			/* which 4-bit nibble will be affected by load address */
-static int ROM_bits_count;				/* current bit position in ROM */
+static UINT8* speechrom_data = NULL;   /* pointer to speech ROM data */
+static unsigned long speechROMlen = 0; /* length of data pointed by speechrom_data, from 0 to 2^18 */
+static unsigned long speechROMaddr;    /* 18 bit pointer in ROM */
+#define TMS5220_ADDRESS_MASK 0x3FFFFUL /* 18-bit mask for tms5220 address */
+static int load_pointer = 0; /* which 4-bit nibble will be affected by load address */
+static int ROM_bits_count;   /* current bit position in ROM */
 
 /**
  * Set the speech ROMs
  */
-void spchroms_config(const spchroms_interface *intf)
+void spchroms_config(const spchroms_interface* intf)
 {
-	if (intf->memory_region == -1)
-	{	/* no speech ROM */
+	if (intf->memory_region == -1) { /* no speech ROM */
 		speechrom_data = NULL;
 		speechROMlen = 0;
-	}
-	else
-	{	/* speech ROM */
+	} else { /* speech ROM */
 		speechrom_data = memory_region(intf->memory_region);
 		/* take region length */
 		speechROMlen = memory_region_length(intf->memory_region);
@@ -48,21 +45,17 @@ int spchroms_read(int count)
 {
 	int val;
 
-	if (load_pointer)
-	{	/* first read after load address is ignored */
+	if (load_pointer) { /* first read after load address is ignored */
 		load_pointer = 0;
 		count--;
 	}
 
 	if (speechROMaddr < speechROMlen)
-		if (count < ROM_bits_count)
-		{
+		if (count < ROM_bits_count) {
 			ROM_bits_count -= count;
 			val = (speechrom_data[speechROMaddr] >> ROM_bits_count) & (0xFF >> (8 - count));
-		}
-		else
-		{
-			val = ((int) speechrom_data[speechROMaddr]) << 8;
+		} else {
+			val = ((int)speechrom_data[speechROMaddr]) << 8;
 
 			speechROMaddr = (speechROMaddr + 1) & TMS5220_ADDRESS_MASK;
 
@@ -88,8 +81,8 @@ void spchroms_load_address(int data)
 	 * tms5220 data sheet says that if we load only one 4-bit nibble, it won't work.
 	 * This code does not care about this.
 	 */
-	speechROMaddr = ( (speechROMaddr & ~(0xf << load_pointer))
-		| (((unsigned long) (data & 0xf)) << load_pointer) ) & TMS5220_ADDRESS_MASK;
+	speechROMaddr = ((speechROMaddr & ~(0xf << load_pointer))
+		| (((unsigned long)(data & 0xf)) << load_pointer)) & TMS5220_ADDRESS_MASK;
 	load_pointer += 4;
 	ROM_bits_count = 8;
 }
@@ -103,15 +96,16 @@ void spchroms_read_and_branch(void)
 	 * tms5220 data sheet says that if more than one speech ROM (tms6100) is present,
 	 * there is a bus contention.  This code does not care about this.
 	 */
-	if (speechROMaddr < speechROMlen-1)
+	if (speechROMaddr < speechROMlen - 1)
 		speechROMaddr = (speechROMaddr & 0x3c000UL)
-			| (((((unsigned long) speechrom_data[speechROMaddr]) << 8)
-			| speechrom_data[speechROMaddr+1]) & 0x3fffUL);
-	else if (speechROMaddr == speechROMlen-1)
+			| (((((unsigned long)speechrom_data[speechROMaddr]) << 8)
+			| speechrom_data[speechROMaddr + 1]) & 0x3fffUL);
+	else if (speechROMaddr == speechROMlen - 1)
 		speechROMaddr = (speechROMaddr & 0x3c000UL)
-			| ((((unsigned long) speechrom_data[speechROMaddr]) << 8) & 0x3fffUL);
+			| ((((unsigned long)speechrom_data[speechROMaddr]) << 8) & 0x3fffUL);
 	else
 		speechROMaddr = (speechROMaddr & 0x3c000UL);
 
 	ROM_bits_count = 8;
 }
+

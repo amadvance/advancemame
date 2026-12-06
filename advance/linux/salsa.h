@@ -37,9 +37,11 @@
 
 #include "sounddrv.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /**
  * Sound driver "alsa".
@@ -49,9 +51,11 @@ extern soundb_driver soundb_alsa_driver;
 
 void soundb_alsa_default(void);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

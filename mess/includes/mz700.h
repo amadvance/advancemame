@@ -20,11 +20,11 @@
 DRIVER_INIT(mz700);
 MACHINE_RESET(mz700);
 
-DEVICE_LOAD( mz700_cassette );
+DEVICE_LOAD(mz700_cassette);
 
- READ8_HANDLER ( mz700_mmio_r );
-WRITE8_HANDLER ( mz700_mmio_w );
-WRITE8_HANDLER ( mz700_bank_w );
+READ8_HANDLER(mz700_mmio_r);
+WRITE8_HANDLER(mz700_mmio_w);
+WRITE8_HANDLER(mz700_bank_w);
 
 /* from mess/vidhrdw/mz700.c */
 
@@ -34,25 +34,26 @@ extern PALETTE_INIT(mz700);
 extern VIDEO_START(mz700);
 extern VIDEO_UPDATE(mz700);
 
-extern  READ8_HANDLER( mz800_crtc_r );
-extern  READ8_HANDLER( mz800_mmio_r );
-extern  READ8_HANDLER( mz800_bank_r );
-extern  READ8_HANDLER( mz800_ramdisk_r );
+extern READ8_HANDLER(mz800_crtc_r);
+extern READ8_HANDLER(mz800_mmio_r);
+extern READ8_HANDLER(mz800_bank_r);
+extern READ8_HANDLER(mz800_ramdisk_r);
 
-extern WRITE8_HANDLER( mz800_write_format_w );
-extern WRITE8_HANDLER( mz800_read_format_w );
-extern WRITE8_HANDLER( mz800_display_mode_w );
-extern WRITE8_HANDLER( mz800_scroll_border_w );
-extern WRITE8_HANDLER( mz800_mmio_w );
-extern WRITE8_HANDLER ( mz800_bank_w );
-extern WRITE8_HANDLER( mz800_ramdisk_w );
-extern WRITE8_HANDLER( mz800_ramaddr_w );
-extern WRITE8_HANDLER( mz800_palette_w );
+extern WRITE8_HANDLER(mz800_write_format_w);
+extern WRITE8_HANDLER(mz800_read_format_w);
+extern WRITE8_HANDLER(mz800_display_mode_w);
+extern WRITE8_HANDLER(mz800_scroll_border_w);
+extern WRITE8_HANDLER(mz800_mmio_w);
+extern WRITE8_HANDLER(mz800_bank_w);
+extern WRITE8_HANDLER(mz800_ramdisk_w);
+extern WRITE8_HANDLER(mz800_ramaddr_w);
+extern WRITE8_HANDLER(mz800_palette_w);
 
-extern WRITE8_HANDLER( videoram0_w );
-extern WRITE8_HANDLER( videoram1_w );
-extern WRITE8_HANDLER( videoram2_w );
-extern WRITE8_HANDLER( videoram3_w );
-extern WRITE8_HANDLER( pcgram_w );
+extern WRITE8_HANDLER(videoram0_w);
+extern WRITE8_HANDLER(videoram1_w);
+extern WRITE8_HANDLER(videoram2_w);
+extern WRITE8_HANDLER(videoram3_w);
+extern WRITE8_HANDLER(pcgram_w);
 
 extern void init_mz800(void);
+

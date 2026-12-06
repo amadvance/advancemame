@@ -16,18 +16,18 @@
 /**
  * INLINE void illegal( void )
  */
-static void illegal( void )
+static void illegal(void)
 {
-	logerror("M6808: illegal opcode: address %04X, op %02X\n",PC,(int) M_RDOP_ARG(PC)&0xFF);
+	logerror("M6808: illegal opcode: address %04X, op %02X\n", PC, (int)M_RDOP_ARG(PC) & 0xFF);
 }
 
 /* HD63701 only */
 /**
  * INLINE void trap( void )
  */
-static void trap( void )
+static void trap(void)
 {
-	logerror("M6808: illegal opcode: address %04X, op %02X\n",PC,(int) M_RDOP_ARG(PC)&0xFF);
+	logerror("M6808: illegal opcode: address %04X, op %02X\n", PC, (int)M_RDOP_ARG(PC) & 0xFF);
 	TAKE_TRAP;
 }
 
@@ -40,7 +40,7 @@ static void trap( void )
 /**
  * $01 NOP
  */
-INLINE void nop( void )
+INLINE void nop(void)
 {
 }
 
@@ -51,44 +51,44 @@ INLINE void nop( void )
 /**
  * $04 LSRD inherent -0*-*
  */
-INLINE void lsrd (void)
+INLINE void lsrd(void)
 {
 	UINT16 t;
-	CLR_NZC; t = D; CC|=(t&0x0001);
-	t>>=1; SET_Z16(t); D=t;
+	CLR_NZC; t = D; CC |= (t & 0x0001);
+	t >>= 1; SET_Z16(t); D = t;
 }
 
 /**
  * $05 ASLD inherent ?****
  */
-INLINE void asld (void)
+INLINE void asld(void)
 {
 	int r;
 	UINT16 t;
-	t = D; r=t<<1;
-	CLR_NZVC; SET_FLAGS16(t,t,r);
-	D=r;
+	t = D; r = t << 1;
+	CLR_NZVC; SET_FLAGS16(t, t, r);
+	D = r;
 }
 
-INLINE void tap (void)
+INLINE void tap(void)
 {
-	CC=A;
+	CC = A;
 	ONE_MORE_INSN();
 	CHECK_IRQ_LINES(); /* HJB 990417 */
 }
 
-INLINE void tpa (void)
+INLINE void tpa(void)
 {
-	A=CC;
+	A = CC;
 }
 
-INLINE void inx (void)
+INLINE void inx(void)
 {
 	++X;
 	CLR_Z; SET_Z16(X);
 }
 
-INLINE void dex (void)
+INLINE void dex(void)
 {
 	--X;
 	CLR_Z; SET_Z16(X);
@@ -97,7 +97,7 @@ INLINE void dex (void)
 /**
  * $0a CLV
  */
-INLINE void clv (void)
+INLINE void clv(void)
 {
 	CLV;
 }
@@ -105,7 +105,7 @@ INLINE void clv (void)
 /**
  * $0b SEV
  */
-INLINE void sev (void)
+INLINE void sev(void)
 {
 	SEV;
 }
@@ -113,7 +113,7 @@ INLINE void sev (void)
 /**
  * $0c CLC
  */
-INLINE void clc (void)
+INLINE void clc(void)
 {
 	CLC;
 }
@@ -121,7 +121,7 @@ INLINE void clc (void)
 /**
  * $0d SEC
  */
-INLINE void sec (void)
+INLINE void sec(void)
 {
 	SEC;
 }
@@ -129,7 +129,7 @@ INLINE void sec (void)
 /**
  * $0e CLI
  */
-INLINE void cli (void)
+INLINE void cli(void)
 {
 	CLI;
 	ONE_MORE_INSN();
@@ -139,7 +139,7 @@ INLINE void cli (void)
 /**
  * $0f SEI
  */
-INLINE void sei (void)
+INLINE void sei(void)
 {
 	SEI;
 	ONE_MORE_INSN();
@@ -150,37 +150,36 @@ INLINE void sei (void)
 #pragma mark ____1x____
 #endif
 
-INLINE void sba (void)
+INLINE void sba(void)
 {
 	UINT16 t;
-	t=A-B;
-	CLR_NZVC; SET_FLAGS8(A,B,t);
-	A=t;
+	t = A - B;
+	CLR_NZVC; SET_FLAGS8(A, B, t);
+	A = t;
 }
 
-INLINE void cba (void)
+INLINE void cba(void)
 {
 	UINT16 t;
-	t=A-B;
-	CLR_NZVC; SET_FLAGS8(A,B,t);
+	t = A - B;
+	CLR_NZVC; SET_FLAGS8(A, B, t);
 }
 
 /**
  * $12 ILLEGAL
  */
-INLINE void undoc1 (void)
+INLINE void undoc1(void)
 {
-	X += RM( S + 1 );
+	X += RM(S + 1);
 }
 
 /**
  * $13 ILLEGAL
  */
-INLINE void undoc2 (void)
+INLINE void undoc2(void)
 {
-	X += RM( S + 1 );
+	X += RM(S + 1);
 }
-
 
 /* $14 ILLEGAL */
 
@@ -189,40 +188,40 @@ INLINE void undoc2 (void)
 /**
  * $16 TAB inherent -**0-
  */
-INLINE void tab (void)
+INLINE void tab(void)
 {
-	B=A;
+	B = A;
 	CLR_NZV; SET_NZ8(B);
 }
 
 /**
  * $17 TBA inherent -**0-
  */
-INLINE void tba (void)
+INLINE void tba(void)
 {
-	A=B;
+	A = B;
 	CLR_NZV; SET_NZ8(A);
 }
 
 /* $18 XGDX inherent */ /* HD63701YO only */
-INLINE void xgdx( void )
+INLINE void xgdx(void)
 {
 	UINT16 t = X;
 	X = D;
-	D=t;
+	D = t;
 }
 
 /**
  * $19 DAA inherent (A) -**0*
  */
-INLINE void daa( void )
+INLINE void daa(void)
 {
 	UINT8 msn, lsn;
 	UINT16 t, cf = 0;
-	msn=A & 0xf0; lsn=A & 0x0f;
-	if( lsn>0x09 || CC&0x20 ) cf |= 0x06;
-	if( msn>0x80 && lsn>0x09 ) cf |= 0x60;
-	if( msn>0x90 || CC&0x01 ) cf |= 0x60;
+	msn = A & 0xf0; lsn = A & 0x0f;
+	if (lsn > 0x09 || CC & 0x20) cf |= 0x06;
+	if (msn > 0x80 && lsn > 0x09) cf |= 0x60;
+	if (msn > 0x90 || CC & 0x01) cf |= 0x60;
 	t = cf + A;
 	CLR_NZV; /* keep carry from previous operation */
 	SET_NZ8((UINT8)t); SET_C8(t);
@@ -233,7 +232,7 @@ INLINE void daa( void )
 
 #if (HAS_HD63701)
 /* $1a SLP */ /* HD63701YO only */
-INLINE void slp (void)
+INLINE void slp(void)
 {
 	/* wait for next IRQ (same as waiting of wai) */
 	m6808.wai_state |= HD63701_SLP;
@@ -241,12 +240,12 @@ INLINE void slp (void)
 }
 #endif
 
-INLINE void aba (void)
+INLINE void aba(void)
 {
 	UINT16 t;
-	t=A+B;
-	CLR_HNZVC; SET_FLAGS8(A,B,t); SET_H(A,B,t);
-	A=t;
+	t = A + B;
+	CLR_HNZVC; SET_FLAGS8(A, B, t); SET_H(A, B, t);
+	A = t;
 }
 
 /* $1c ILLEGAL */
@@ -261,166 +260,165 @@ INLINE void aba (void)
 #pragma mark ____2x____
 #endif
 
-INLINE void bra( void )
+INLINE void bra(void)
 {
 	UINT8 t;
-	IMMBYTE(t);PC+=SIGNED(t);CHANGE_PC();
+	IMMBYTE(t); PC += SIGNED(t); CHANGE_PC();
 	/* speed up busy loops */
-	if (t==0xfe) EAT_CYCLES;
+	if (t == 0xfe) EAT_CYCLES;
 }
 
-INLINE void brn( void )
+INLINE void brn(void)
 {
 	UINT8 t;
 	IMMBYTE(t);
 }
 
-INLINE void bhi( void )
+INLINE void bhi(void)
 {
 	UINT8 t;
-	BRANCH(!(CC&0x05));
+	BRANCH(!(CC & 0x05));
 }
 
-INLINE void bls( void )
+INLINE void bls(void)
 {
 	UINT8 t;
-	BRANCH(CC&0x05);
+	BRANCH(CC & 0x05);
 }
 
-INLINE void bcc( void )
+INLINE void bcc(void)
 {
 	UINT8 t;
-	BRANCH(!(CC&0x01));
+	BRANCH(!(CC & 0x01));
 }
 
-INLINE void bcs( void )
+INLINE void bcs(void)
 {
 	UINT8 t;
-	BRANCH(CC&0x01);
+	BRANCH(CC & 0x01);
 }
 
-INLINE void bne( void )
+INLINE void bne(void)
 {
 	UINT8 t;
-	BRANCH(!(CC&0x04));
+	BRANCH(!(CC & 0x04));
 }
 
-INLINE void beq( void )
+INLINE void beq(void)
 {
 	UINT8 t;
-	BRANCH(CC&0x04);
+	BRANCH(CC & 0x04);
 }
 
-INLINE void bvc( void )
+INLINE void bvc(void)
 {
 	UINT8 t;
-	BRANCH(!(CC&0x02));
+	BRANCH(!(CC & 0x02));
 }
 
-INLINE void bvs( void )
+INLINE void bvs(void)
 {
 	UINT8 t;
-	BRANCH(CC&0x02);
+	BRANCH(CC & 0x02);
 }
 
-INLINE void bpl( void )
+INLINE void bpl(void)
 {
 	UINT8 t;
-	BRANCH(!(CC&0x08));
+	BRANCH(!(CC & 0x08));
 }
 
-INLINE void bmi( void )
+INLINE void bmi(void)
 {
 	UINT8 t;
-	BRANCH(CC&0x08);
+	BRANCH(CC & 0x08);
 }
 
-INLINE void bge( void )
+INLINE void bge(void)
 {
 	UINT8 t;
 	BRANCH(!NXORV);
 }
 
-INLINE void blt( void )
+INLINE void blt(void)
 {
 	UINT8 t;
 	BRANCH(NXORV);
 }
 
-INLINE void bgt( void )
+INLINE void bgt(void)
 {
 	UINT8 t;
-	BRANCH(!(NXORV||CC&0x04));
+	BRANCH(!(NXORV || CC & 0x04));
 }
 
-INLINE void ble( void )
+INLINE void ble(void)
 {
 	UINT8 t;
-	BRANCH(NXORV||CC&0x04);
+	BRANCH(NXORV || CC & 0x04);
 }
-
 
 #ifdef macintosh
 #pragma mark ____3x____
 #endif
 
-INLINE void tsx (void)
+INLINE void tsx(void)
 {
-	X = ( S + 1 );
+	X = (S + 1);
 }
 
-INLINE void ins (void)
+INLINE void ins(void)
 {
 	++S;
 }
 
-INLINE void pula (void)
+INLINE void pula(void)
 {
 	PULLBYTE(m6808.d.b.h);
 }
 
-INLINE void pulb (void)
+INLINE void pulb(void)
 {
 	PULLBYTE(m6808.d.b.l);
 }
 
-INLINE void des (void)
+INLINE void des(void)
 {
 	--S;
 }
 
-INLINE void txs (void)
+INLINE void txs(void)
 {
-	S = ( X - 1 );
+	S = (X - 1);
 }
 
-INLINE void psha (void)
+INLINE void psha(void)
 {
 	PUSHBYTE(m6808.d.b.h);
 }
 
-INLINE void pshb (void)
+INLINE void pshb(void)
 {
 	PUSHBYTE(m6808.d.b.l);
 }
 
-INLINE void pulx (void)
+INLINE void pulx(void)
 {
 	PULLWORD(pX);
 }
 
-INLINE void rts( void )
+INLINE void rts(void)
 {
 	PULLWORD(pPC);
 	CHANGE_PC();
 }
 
-INLINE void abx( void )
+INLINE void abx(void)
 {
 	X += B;
 }
 
-INLINE void rti( void )
+INLINE void rti(void)
 {
 	PULLBYTE(CC);
 	PULLBYTE(B);
@@ -431,7 +429,7 @@ INLINE void rti( void )
 	CHECK_IRQ_LINES(); /* HJB 990417 */
 }
 
-INLINE void pshx (void)
+INLINE void pshx(void)
 {
 	PUSHWORD(pX);
 }
@@ -439,15 +437,15 @@ INLINE void pshx (void)
 /**
  * $3d MUL inherent --*-@
  */
-INLINE void mul( void )
+INLINE void mul(void)
 {
 	UINT16 t;
-	t=A*B;
-	CLR_C; if(t&0x80) SEC;
-	D=t;
+	t = A * B;
+	CLR_C; if (t & 0x80) SEC;
+	D = t;
 }
 
-INLINE void wai( void )
+INLINE void wai(void)
 {
 	/*
 	 * WAI stacks the entire machine state on the
@@ -463,14 +461,14 @@ INLINE void wai( void )
 	if (m6808.wai_state & M6800_WAI) EAT_CYCLES;
 }
 
-INLINE void swi( void )
+INLINE void swi(void)
 {
 	PUSHWORD(pPC);
 	PUSHWORD(pX);
 	PUSHBYTE(A);
 	PUSHBYTE(B);
-    PUSHBYTE(CC);
-    SEI;
+	PUSHBYTE(CC);
+	SEI;
 	PCD = RM16(0xfffa);
 	CHANGE_PC();
 }
@@ -482,12 +480,12 @@ INLINE void swi( void )
 /**
  * $40 NEGA inherent ?****
  */
-INLINE void nega( void )
+INLINE void nega(void)
 {
 	UINT16 r;
-	r=-A;
-	CLR_NZVC; SET_FLAGS8(0,A,r);
-	A=r;
+	r = -A;
+	CLR_NZVC; SET_FLAGS8(0, A, r);
+	A = r;
 }
 
 /* $41 ILLEGAL */
@@ -497,7 +495,7 @@ INLINE void nega( void )
 /**
  * $43 COMA inherent -**01
  */
-INLINE void coma( void )
+INLINE void coma(void)
 {
 	A = ~A;
 	CLR_NZV; SET_NZ8(A); SEC;
@@ -506,53 +504,53 @@ INLINE void coma( void )
 /**
  * $44 LSRA inherent -0*-*
  */
-INLINE void lsra( void )
+INLINE void lsra(void)
 {
-	CLR_NZC; CC|=(A&0x01);
-	A>>=1; SET_Z8(A);
+	CLR_NZC; CC |= (A & 0x01);
+	A >>= 1; SET_Z8(A);
 }
 
 /* $45 ILLEGAL */
 
-INLINE void rora( void )
+INLINE void rora(void)
 {
 	UINT8 r;
-	r=(CC&0x01)<<7;
-	CLR_NZC; CC|=(A&0x01);
-	r |= A>>1; SET_NZ8(r);
-	A=r;
+	r = (CC & 0x01) << 7;
+	CLR_NZC; CC |= (A & 0x01);
+	r |= A >> 1; SET_NZ8(r);
+	A = r;
 }
 
 /**
  * $47 ASRA inherent ?**-*
  */
-INLINE void asra( void )
+INLINE void asra(void)
 {
-	CLR_NZC; CC|=(A&0x01);
-	A>>=1; A|=((A&0x40)<<1);
+	CLR_NZC; CC |= (A & 0x01);
+	A >>= 1; A |= ((A & 0x40) << 1);
 	SET_NZ8(A);
 }
 
 /**
  * $48 ASLA inherent ?****
  */
-INLINE void asla( void )
+INLINE void asla(void)
 {
 	UINT16 r;
-	r=A<<1;
-	CLR_NZVC; SET_FLAGS8(A,A,r);
-	A=r;
+	r = A << 1;
+	CLR_NZVC; SET_FLAGS8(A, A, r);
+	A = r;
 }
 
-INLINE void rola( void )
+INLINE void rola(void)
 {
-	UINT16 t,r;
-	t = A; r = CC&0x01; r |= t<<1;
-	CLR_NZVC; SET_FLAGS8(t,t,r);
-	A=r;
+	UINT16 t, r;
+	t = A; r = CC & 0x01; r |= t << 1;
+	CLR_NZVC; SET_FLAGS8(t, t, r);
+	A = r;
 }
 
-INLINE void deca( void )
+INLINE void deca(void)
 {
 	--A;
 	CLR_NZV; SET_FLAGS8D(A);
@@ -560,7 +558,7 @@ INLINE void deca( void )
 
 /* $4b ILLEGAL */
 
-INLINE void inca( void )
+INLINE void inca(void)
 {
 	++A;
 	CLR_NZV; SET_FLAGS8I(A);
@@ -569,7 +567,7 @@ INLINE void inca( void )
 /**
  * $4d TSTA inherent -**0-
  */
-INLINE void tsta( void )
+INLINE void tsta(void)
 {
 	CLR_NZVC; SET_NZ8(A);
 }
@@ -579,27 +577,25 @@ INLINE void tsta( void )
 /**
  * $4f CLRA inherent -0100
  */
-INLINE void clra( void )
+INLINE void clra(void)
 {
-	A=0;
+	A = 0;
 	CLR_NZVC; SEZ;
 }
-
 
 #ifdef macintosh
 #pragma mark ____5x____
 #endif
 
-
 /**
  * $50 NEGB inherent ?****
  */
-INLINE void negb( void )
+INLINE void negb(void)
 {
 	UINT16 r;
-	r=-B;
-	CLR_NZVC; SET_FLAGS8(0,B,r);
-	B=r;
+	r = -B;
+	CLR_NZVC; SET_FLAGS8(0, B, r);
+	B = r;
 }
 
 /* $51 ILLEGAL */
@@ -609,7 +605,7 @@ INLINE void negb( void )
 /**
  * $53 COMB inherent -**01
  */
-INLINE void comb( void )
+INLINE void comb(void)
 {
 	B = ~B;
 	CLR_NZV; SET_NZ8(B); SEC;
@@ -618,53 +614,53 @@ INLINE void comb( void )
 /**
  * $54 LSRB inherent -0*-*
  */
-INLINE void lsrb( void )
+INLINE void lsrb(void)
 {
-	CLR_NZC; CC|=(B&0x01);
-	B>>=1; SET_Z8(B);
+	CLR_NZC; CC |= (B & 0x01);
+	B >>= 1; SET_Z8(B);
 }
 
 /* $55 ILLEGAL */
 
-INLINE void rorb( void )
+INLINE void rorb(void)
 {
 	UINT8 r;
-	r=(CC&0x01)<<7;
-	CLR_NZC; CC|=(B&0x01);
-	r |= B>>1; SET_NZ8(r);
-	B=r;
+	r = (CC & 0x01) << 7;
+	CLR_NZC; CC |= (B & 0x01);
+	r |= B >> 1; SET_NZ8(r);
+	B = r;
 }
 
 /**
  * $57 ASRB inherent ?**-*
  */
-INLINE void asrb( void )
+INLINE void asrb(void)
 {
-	CLR_NZC; CC|=(B&0x01);
-	B>>=1; B|=((B&0x40)<<1);
+	CLR_NZC; CC |= (B & 0x01);
+	B >>= 1; B |= ((B & 0x40) << 1);
 	SET_NZ8(B);
 }
 
 /**
  * $58 ASLB inherent ?****
  */
-INLINE void aslb( void )
+INLINE void aslb(void)
 {
 	UINT16 r;
-	r=B<<1;
-	CLR_NZVC; SET_FLAGS8(B,B,r);
-	B=r;
+	r = B << 1;
+	CLR_NZVC; SET_FLAGS8(B, B, r);
+	B = r;
 }
 
-INLINE void rolb( void )
+INLINE void rolb(void)
 {
-	UINT16 t,r;
-	t = B; r = CC&0x01; r |= t<<1;
-	CLR_NZVC; SET_FLAGS8(t,t,r);
-	B=r;
+	UINT16 t, r;
+	t = B; r = CC & 0x01; r |= t << 1;
+	CLR_NZVC; SET_FLAGS8(t, t, r);
+	B = r;
 }
 
-INLINE void decb( void )
+INLINE void decb(void)
 {
 	--B;
 	CLR_NZV; SET_FLAGS8D(B);
@@ -672,7 +668,7 @@ INLINE void decb( void )
 
 /* $5b ILLEGAL */
 
-INLINE void incb( void )
+INLINE void incb(void)
 {
 	++B;
 	CLR_NZV; SET_FLAGS8I(B);
@@ -681,7 +677,7 @@ INLINE void incb( void )
 /**
  * $5d TSTB inherent -**0-
  */
-INLINE void tstb( void )
+INLINE void tstb(void)
 {
 	CLR_NZVC; SET_NZ8(B);
 }
@@ -691,9 +687,9 @@ INLINE void tstb( void )
 /**
  * $5f CLRB inherent -0100
  */
-INLINE void clrb( void )
+INLINE void clrb(void)
 {
-	B=0;
+	B = 0;
 	CLR_NZVC; SEZ;
 }
 
@@ -704,119 +700,119 @@ INLINE void clrb( void )
 /**
  * $60 NEG indexed ?****
  */
-INLINE void neg_ix( void )
+INLINE void neg_ix(void)
 {
-	UINT16 r,t;
-	IDXBYTE(t); r=-t;
-	CLR_NZVC; SET_FLAGS8(0,t,r);
-	WM(EAD,r);
+	UINT16 r, t;
+	IDXBYTE(t); r = -t;
+	CLR_NZVC; SET_FLAGS8(0, t, r);
+	WM(EAD, r);
 }
 
 /* $61 AIM --**0- */ /* HD63701YO only */
-INLINE void aim_ix( void )
+INLINE void aim_ix(void)
 {
 	UINT8 t, r;
 	IMMBYTE(t);
 	IDXBYTE(r);
 	r &= t;
 	CLR_NZV; SET_NZ8(r);
-	WM(EAD,r);
+	WM(EAD, r);
 }
 
 /* $62 OIM --**0- */ /* HD63701YO only */
-INLINE void oim_ix( void )
+INLINE void oim_ix(void)
 {
 	UINT8 t, r;
 	IMMBYTE(t);
 	IDXBYTE(r);
 	r |= t;
 	CLR_NZV; SET_NZ8(r);
-	WM(EAD,r);
+	WM(EAD, r);
 }
 
 /**
  * $63 COM indexed -**01
  */
-INLINE void com_ix( void )
+INLINE void com_ix(void)
 {
 	UINT8 t;
 	IDXBYTE(t); t = ~t;
 	CLR_NZV; SET_NZ8(t); SEC;
-	WM(EAD,t);
+	WM(EAD, t);
 }
 
 /**
  * $64 LSR indexed -0*-*
  */
-INLINE void lsr_ix( void )
+INLINE void lsr_ix(void)
 {
 	UINT8 t;
-	IDXBYTE(t); CLR_NZC; CC|=(t&0x01);
-	t>>=1; SET_Z8(t);
-	WM(EAD,t);
+	IDXBYTE(t); CLR_NZC; CC |= (t & 0x01);
+	t >>= 1; SET_Z8(t);
+	WM(EAD, t);
 }
 
 /* $65 EIM --**0- */ /* HD63701YO only */
-INLINE void eim_ix( void )
+INLINE void eim_ix(void)
 {
 	UINT8 t, r;
 	IMMBYTE(t);
 	IDXBYTE(r);
 	r ^= t;
 	CLR_NZV; SET_NZ8(r);
-	WM(EAD,r);
+	WM(EAD, r);
 }
 
-INLINE void ror_ix( void )
+INLINE void ror_ix(void)
 {
-	UINT8 t,r;
-	IDXBYTE(t); r=(CC&0x01)<<7;
-	CLR_NZC; CC|=(t&0x01);
-	r |= t>>1; SET_NZ8(r);
-	WM(EAD,r);
+	UINT8 t, r;
+	IDXBYTE(t); r = (CC & 0x01) << 7;
+	CLR_NZC; CC |= (t & 0x01);
+	r |= t >> 1; SET_NZ8(r);
+	WM(EAD, r);
 }
 
 /**
  * $67 ASR indexed ?**-*
  */
-INLINE void asr_ix( void )
+INLINE void asr_ix(void)
 {
 	UINT8 t;
-	IDXBYTE(t); CLR_NZC; CC|=(t&0x01);
-	t>>=1; t|=((t&0x40)<<1);
+	IDXBYTE(t); CLR_NZC; CC |= (t & 0x01);
+	t >>= 1; t |= ((t & 0x40) << 1);
 	SET_NZ8(t);
-	WM(EAD,t);
+	WM(EAD, t);
 }
 
 /**
  * $68 ASL indexed ?****
  */
-INLINE void asl_ix( void )
+INLINE void asl_ix(void)
 {
-	UINT16 t,r;
-	IDXBYTE(t); r=t<<1;
-	CLR_NZVC; SET_FLAGS8(t,t,r);
-	WM(EAD,r);
+	UINT16 t, r;
+	IDXBYTE(t); r = t << 1;
+	CLR_NZVC; SET_FLAGS8(t, t, r);
+	WM(EAD, r);
 }
 
-INLINE void rol_ix( void )
+INLINE void rol_ix(void)
 {
-	UINT16 t,r;
-	IDXBYTE(t); r = CC&0x01; r |= t<<1;
-	CLR_NZVC; SET_FLAGS8(t,t,r);
-	WM(EAD,r);
+	UINT16 t, r;
+	IDXBYTE(t); r = CC & 0x01; r |= t << 1;
+	CLR_NZVC; SET_FLAGS8(t, t, r);
+	WM(EAD, r);
 }
 
-INLINE void dec_ix( void )
+INLINE void dec_ix(void)
 {
 	UINT8 t;
 	IDXBYTE(t); --t;
 	CLR_NZV; SET_FLAGS8D(t);
-	WM(EAD,t);
+	WM(EAD, t);
 }
 
 /* $6b TIM --**0- */ /* HD63701YO only */
-INLINE void tim_ix( void )
+INLINE void tim_ix(void)
 {
 	UINT8 t, r;
 	IMMBYTE(t);
@@ -825,34 +821,34 @@ INLINE void tim_ix( void )
 	CLR_NZV; SET_NZ8(r);
 }
 
-INLINE void inc_ix( void )
+INLINE void inc_ix(void)
 {
 	UINT8 t;
 	IDXBYTE(t); ++t;
 	CLR_NZV; SET_FLAGS8I(t);
-	WM(EAD,t);
+	WM(EAD, t);
 }
 
 /**
  * $6d TST indexed -**0-
  */
-INLINE void tst_ix( void )
+INLINE void tst_ix(void)
 {
 	UINT8 t;
 	IDXBYTE(t); CLR_NZVC; SET_NZ8(t);
 }
 
-INLINE void jmp_ix( void )
+INLINE void jmp_ix(void)
 {
-	INDEXED; PC=EA; CHANGE_PC();
+	INDEXED; PC = EA; CHANGE_PC();
 }
 
 /**
  * $6f CLR indexed -0100
  */
-INLINE void clr_ix( void )
+INLINE void clr_ix(void)
 {
-	INDEXED; WM(EAD,0);
+	INDEXED; WM(EAD, 0);
 	CLR_NZVC; SEZ;
 }
 
@@ -863,122 +859,122 @@ INLINE void clr_ix( void )
 /**
  * $70 NEG extended ?****
  */
-INLINE void neg_ex( void )
+INLINE void neg_ex(void)
 {
-	UINT16 r,t;
-	EXTBYTE(t); r=-t;
-	CLR_NZVC; SET_FLAGS8(0,t,r);
-	WM(EAD,r);
+	UINT16 r, t;
+	EXTBYTE(t); r = -t;
+	CLR_NZVC; SET_FLAGS8(0, t, r);
+	WM(EAD, r);
 }
 
 /* $71 AIM --**0- */ /* HD63701YO only */
-INLINE void aim_di( void )
+INLINE void aim_di(void)
 {
 	UINT8 t, r;
 	IMMBYTE(t);
 	DIRBYTE(r);
 	r &= t;
 	CLR_NZV; SET_NZ8(r);
-	WM(EAD,r);
+	WM(EAD, r);
 }
 
 /* $72 OIM --**0- */ /* HD63701YO only */
-INLINE void oim_di( void )
+INLINE void oim_di(void)
 {
 	UINT8 t, r;
 	IMMBYTE(t);
 	DIRBYTE(r);
 	r |= t;
 	CLR_NZV; SET_NZ8(r);
-	WM(EAD,r);
+	WM(EAD, r);
 }
 
 /**
  * $73 COM extended -**01
  */
-INLINE void com_ex( void )
+INLINE void com_ex(void)
 {
 	UINT8 t;
 	EXTBYTE(t); t = ~t;
 	CLR_NZV; SET_NZ8(t); SEC;
-	WM(EAD,t);
+	WM(EAD, t);
 }
 
 /**
  * $74 LSR extended -0*-*
  */
-INLINE void lsr_ex( void )
+INLINE void lsr_ex(void)
 {
 	UINT8 t;
 	EXTBYTE(t);
 	CLR_NZC;
-	CC|=(t&0x01);
-	t>>=1;
+	CC |= (t & 0x01);
+	t >>= 1;
 	SET_Z8(t);
-	WM(EAD,t);
+	WM(EAD, t);
 }
 
 /* $75 EIM --**0- */ /* HD63701YO only */
-INLINE void eim_di( void )
+INLINE void eim_di(void)
 {
 	UINT8 t, r;
 	IMMBYTE(t);
 	DIRBYTE(r);
 	r ^= t;
 	CLR_NZV; SET_NZ8(r);
-	WM(EAD,r);
+	WM(EAD, r);
 }
 
-INLINE void ror_ex( void )
+INLINE void ror_ex(void)
 {
-	UINT8 t,r;
-	EXTBYTE(t); r=(CC&0x01)<<7;
-	CLR_NZC; CC|=(t&0x01);
-	r |= t>>1; SET_NZ8(r);
-	WM(EAD,r);
+	UINT8 t, r;
+	EXTBYTE(t); r = (CC & 0x01) << 7;
+	CLR_NZC; CC |= (t & 0x01);
+	r |= t >> 1; SET_NZ8(r);
+	WM(EAD, r);
 }
 
 /**
  * $77 ASR extended ?**-*
  */
-INLINE void asr_ex( void )
+INLINE void asr_ex(void)
 {
 	UINT8 t;
-	EXTBYTE(t); CLR_NZC; CC|=(t&0x01);
-	t>>=1; t|=((t&0x40)<<1);
+	EXTBYTE(t); CLR_NZC; CC |= (t & 0x01);
+	t >>= 1; t |= ((t & 0x40) << 1);
 	SET_NZ8(t);
-	WM(EAD,t);
+	WM(EAD, t);
 }
 
 /**
  * $78 ASL extended ?****
  */
-INLINE void asl_ex( void )
+INLINE void asl_ex(void)
 {
-	UINT16 t,r;
-	EXTBYTE(t); r=t<<1;
-	CLR_NZVC; SET_FLAGS8(t,t,r);
-	WM(EAD,r);
+	UINT16 t, r;
+	EXTBYTE(t); r = t << 1;
+	CLR_NZVC; SET_FLAGS8(t, t, r);
+	WM(EAD, r);
 }
 
-INLINE void rol_ex( void )
+INLINE void rol_ex(void)
 {
-	UINT16 t,r;
-	EXTBYTE(t); r = CC&0x01; r |= t<<1;
-	CLR_NZVC; SET_FLAGS8(t,t,r);
-	WM(EAD,r);
+	UINT16 t, r;
+	EXTBYTE(t); r = CC & 0x01; r |= t << 1;
+	CLR_NZVC; SET_FLAGS8(t, t, r);
+	WM(EAD, r);
 }
 
-INLINE void dec_ex( void )
+INLINE void dec_ex(void)
 {
 	UINT8 t;
 	EXTBYTE(t); --t;
 	CLR_NZV; SET_FLAGS8D(t);
-	WM(EAD,t);
+	WM(EAD, t);
 }
 
 /* $7b TIM --**0- */ /* HD63701YO only */
-INLINE void tim_di( void )
+INLINE void tim_di(void)
 {
 	UINT8 t, r;
 	IMMBYTE(t);
@@ -987,37 +983,36 @@ INLINE void tim_di( void )
 	CLR_NZV; SET_NZ8(r);
 }
 
-INLINE void inc_ex( void )
+INLINE void inc_ex(void)
 {
 	UINT8 t;
 	EXTBYTE(t); ++t;
 	CLR_NZV; SET_FLAGS8I(t);
-	WM(EAD,t);
+	WM(EAD, t);
 }
 
 /**
  * $7d TST extended -**0-
  */
-INLINE void tst_ex( void )
+INLINE void tst_ex(void)
 {
 	UINT8 t;
 	EXTBYTE(t); CLR_NZVC; SET_NZ8(t);
 }
 
-INLINE void jmp_ex( void )
+INLINE void jmp_ex(void)
 {
-	EXTENDED; PC=EA; CHANGE_PC(); /* TS 971002 */
+	EXTENDED; PC = EA; CHANGE_PC(); /* TS 971002 */
 }
 
 /**
  * $7f CLR extended -0100
  */
-INLINE void clr_ex( void )
+INLINE void clr_ex(void)
 {
-	EXTENDED; WM(EAD,0);
+	EXTENDED; WM(EAD, 0);
 	CLR_NZVC; SEZ;
 }
-
 
 #ifdef macintosh
 #pragma mark ____8x____
@@ -1026,51 +1021,51 @@ INLINE void clr_ex( void )
 /**
  * $80 SUBA immediate ?****
  */
-INLINE void suba_im( void )
+INLINE void suba_im(void)
 {
-	UINT16	  t,r;
-	IMMBYTE(t); r = A-t;
-	CLR_NZVC; SET_FLAGS8(A,t,r);
+	UINT16 t, r;
+	IMMBYTE(t); r = A - t;
+	CLR_NZVC; SET_FLAGS8(A, t, r);
 	A = r;
 }
 
 /**
  * $81 CMPA immediate ?****
  */
-INLINE void cmpa_im( void )
+INLINE void cmpa_im(void)
 {
-	UINT16	  t,r;
-	IMMBYTE(t); r = A-t;
-	CLR_NZVC; SET_FLAGS8(A,t,r);
+	UINT16 t, r;
+	IMMBYTE(t); r = A - t;
+	CLR_NZVC; SET_FLAGS8(A, t, r);
 }
 
 /**
  * $82 SBCA immediate ?****
  */
-INLINE void sbca_im( void )
+INLINE void sbca_im(void)
 {
-	UINT16	  t,r;
-	IMMBYTE(t); r = A-t-(CC&0x01);
-	CLR_NZVC; SET_FLAGS8(A,t,r);
+	UINT16 t, r;
+	IMMBYTE(t); r = A - t - (CC & 0x01);
+	CLR_NZVC; SET_FLAGS8(A, t, r);
 	A = r;
 }
 
-INLINE void subd_im( void )
+INLINE void subd_im(void)
 {
-	UINT32 r,d;
+	UINT32 r, d;
 	PAIR b;
 	IMMWORD(b);
 	d = D;
 	r = d - b.d;
 	CLR_NZVC;
-	SET_FLAGS16(d,b.d,r);
+	SET_FLAGS16(d, b.d, r);
 	D = r;
 }
 
 /**
  * $84 ANDA immediate -**0-
  */
-INLINE void anda_im( void )
+INLINE void anda_im(void)
 {
 	UINT8 t;
 	IMMBYTE(t); A &= t;
@@ -1080,17 +1075,17 @@ INLINE void anda_im( void )
 /**
  * $85 BITA immediate -**0-
  */
-INLINE void bita_im( void )
+INLINE void bita_im(void)
 {
-	UINT8 t,r;
-	IMMBYTE(t); r = A&t;
+	UINT8 t, r;
+	IMMBYTE(t); r = A & t;
 	CLR_NZV; SET_NZ8(r);
 }
 
 /**
  * $86 LDA immediate -**0-
  */
-INLINE void lda_im( void )
+INLINE void lda_im(void)
 {
 	IMMBYTE(A);
 	CLR_NZV; SET_NZ8(A);
@@ -1100,86 +1095,85 @@ INLINE void lda_im( void )
 /**
  * $87 STA immediate -**0-
  */
-INLINE void sta_im( void )
+INLINE void sta_im(void)
 {
 	CLR_NZV; SET_NZ8(A);
-	IMM8; WM(EAD,A);
+	IMM8; WM(EAD, A);
 }
 
 /**
  * $88 EORA immediate -**0-
  */
-INLINE void eora_im( void )
+INLINE void eora_im(void)
 {
 	UINT8 t;
 	IMMBYTE(t); A ^= t;
 	CLR_NZV; SET_NZ8(A);
 }
 
-INLINE void adca_im( void )
+INLINE void adca_im(void)
 {
-	UINT16 t,r;
-	IMMBYTE(t); r = A+t+(CC&0x01);
-	CLR_HNZVC; SET_FLAGS8(A,t,r); SET_H(A,t,r);
+	UINT16 t, r;
+	IMMBYTE(t); r = A + t + (CC & 0x01);
+	CLR_HNZVC; SET_FLAGS8(A, t, r); SET_H(A, t, r);
 	A = r;
 }
 
 /**
  * $8a ORA immediate -**0-
  */
-INLINE void ora_im( void )
+INLINE void ora_im(void)
 {
 	UINT8 t;
 	IMMBYTE(t); A |= t;
 	CLR_NZV; SET_NZ8(A);
 }
 
-INLINE void adda_im( void )
+INLINE void adda_im(void)
 {
-	UINT16 t,r;
-	IMMBYTE(t); r = A+t;
-	CLR_HNZVC; SET_FLAGS8(A,t,r); SET_H(A,t,r);
+	UINT16 t, r;
+	IMMBYTE(t); r = A + t;
+	CLR_HNZVC; SET_FLAGS8(A, t, r); SET_H(A, t, r);
 	A = r;
 }
 
-INLINE void cmpx_im( void )
+INLINE void cmpx_im(void)
 {
-	UINT32 r,d;
+	UINT32 r, d;
 	PAIR b;
 	IMMWORD(b);
 	d = X;
 	r = d - b.d;
 	CLR_NZV;
-	SET_NZ16(r); SET_V16(d,b.d,r);
+	SET_NZ16(r); SET_V16(d, b.d, r);
 }
 
 /**
  * $8c CPX immediate -**** (6803)
  */
-INLINE void cpx_im( void )
+INLINE void cpx_im(void)
 {
-	UINT32 r,d;
+	UINT32 r, d;
 	PAIR b;
 	IMMWORD(b);
 	d = X;
 	r = d - b.d;
-	CLR_NZVC; SET_FLAGS16(d,b.d,r);
+	CLR_NZVC; SET_FLAGS16(d, b.d, r);
 }
 
-
-INLINE void bsr( void )
+INLINE void bsr(void)
 {
 	UINT8 t;
 	IMMBYTE(t);
 	PUSHWORD(pPC);
 	PC += SIGNED(t);
-	CHANGE_PC();	 /* TS 971002 */
+	CHANGE_PC(); /* TS 971002 */
 }
 
 /**
  * $8e LDS immediate -**0-
  */
-INLINE void lds_im( void )
+INLINE void lds_im(void)
 {
 	IMMWORD(m6808.s);
 	CLR_NZV;
@@ -1189,12 +1183,12 @@ INLINE void lds_im( void )
 /**
  * $8f STS immediate -**0-
  */
-INLINE void sts_im( void )
+INLINE void sts_im(void)
 {
 	CLR_NZV;
 	SET_NZ16(S);
 	IMM16;
-	WM16(EAD,&m6808.s);
+	WM16(EAD, &m6808.s);
 }
 
 #ifdef macintosh
@@ -1204,51 +1198,51 @@ INLINE void sts_im( void )
 /**
  * $90 SUBA direct ?****
  */
-INLINE void suba_di( void )
+INLINE void suba_di(void)
 {
-	UINT16	  t,r;
-	DIRBYTE(t); r = A-t;
-	CLR_NZVC; SET_FLAGS8(A,t,r);
+	UINT16 t, r;
+	DIRBYTE(t); r = A - t;
+	CLR_NZVC; SET_FLAGS8(A, t, r);
 	A = r;
 }
 
 /**
  * $91 CMPA direct ?****
  */
-INLINE void cmpa_di( void )
+INLINE void cmpa_di(void)
 {
-	UINT16	  t,r;
-	DIRBYTE(t); r = A-t;
-	CLR_NZVC; SET_FLAGS8(A,t,r);
+	UINT16 t, r;
+	DIRBYTE(t); r = A - t;
+	CLR_NZVC; SET_FLAGS8(A, t, r);
 }
 
 /**
  * $92 SBCA direct ?****
  */
-INLINE void sbca_di( void )
+INLINE void sbca_di(void)
 {
-	UINT16	  t,r;
-	DIRBYTE(t); r = A-t-(CC&0x01);
-	CLR_NZVC; SET_FLAGS8(A,t,r);
+	UINT16 t, r;
+	DIRBYTE(t); r = A - t - (CC & 0x01);
+	CLR_NZVC; SET_FLAGS8(A, t, r);
 	A = r;
 }
 
-INLINE void subd_di( void )
+INLINE void subd_di(void)
 {
-	UINT32 r,d;
+	UINT32 r, d;
 	PAIR b;
 	DIRWORD(b);
 	d = D;
 	r = d - b.d;
 	CLR_NZVC;
-	SET_FLAGS16(d,b.d,r);
-	D=r;
+	SET_FLAGS16(d, b.d, r);
+	D = r;
 }
 
 /**
  * $94 ANDA direct -**0-
  */
-INLINE void anda_di( void )
+INLINE void anda_di(void)
 {
 	UINT8 t;
 	DIRBYTE(t); A &= t;
@@ -1258,17 +1252,17 @@ INLINE void anda_di( void )
 /**
  * $95 BITA direct -**0-
  */
-INLINE void bita_di( void )
+INLINE void bita_di(void)
 {
-	UINT8 t,r;
-	DIRBYTE(t); r = A&t;
+	UINT8 t, r;
+	DIRBYTE(t); r = A & t;
 	CLR_NZV; SET_NZ8(r);
 }
 
 /**
  * $96 LDA direct -**0-
  */
-INLINE void lda_di( void )
+INLINE void lda_di(void)
 {
 	DIRBYTE(A);
 	CLR_NZV; SET_NZ8(A);
@@ -1277,84 +1271,84 @@ INLINE void lda_di( void )
 /**
  * $97 STA direct -**0-
  */
-INLINE void sta_di( void )
+INLINE void sta_di(void)
 {
 	CLR_NZV; SET_NZ8(A);
-	DIRECT; WM(EAD,A);
+	DIRECT; WM(EAD, A);
 }
 
 /**
  * $98 EORA direct -**0-
  */
-INLINE void eora_di( void )
+INLINE void eora_di(void)
 {
 	UINT8 t;
 	DIRBYTE(t); A ^= t;
 	CLR_NZV; SET_NZ8(A);
 }
 
-INLINE void adca_di( void )
+INLINE void adca_di(void)
 {
-	UINT16 t,r;
-	DIRBYTE(t); r = A+t+(CC&0x01);
-	CLR_HNZVC; SET_FLAGS8(A,t,r); SET_H(A,t,r);
+	UINT16 t, r;
+	DIRBYTE(t); r = A + t + (CC & 0x01);
+	CLR_HNZVC; SET_FLAGS8(A, t, r); SET_H(A, t, r);
 	A = r;
 }
 
 /**
  * $9a ORA direct -**0-
  */
-INLINE void ora_di( void )
+INLINE void ora_di(void)
 {
 	UINT8 t;
 	DIRBYTE(t); A |= t;
 	CLR_NZV; SET_NZ8(A);
 }
 
-INLINE void adda_di( void )
+INLINE void adda_di(void)
 {
-	UINT16 t,r;
-	DIRBYTE(t); r = A+t;
-	CLR_HNZVC; SET_FLAGS8(A,t,r); SET_H(A,t,r);
+	UINT16 t, r;
+	DIRBYTE(t); r = A + t;
+	CLR_HNZVC; SET_FLAGS8(A, t, r); SET_H(A, t, r);
 	A = r;
 }
 
-INLINE void cmpx_di( void )
+INLINE void cmpx_di(void)
 {
-	UINT32 r,d;
+	UINT32 r, d;
 	PAIR b;
 	DIRWORD(b);
 	d = X;
 	r = d - b.d;
 	CLR_NZV;
-	SET_NZ16(r); SET_V16(d,b.d,r);
+	SET_NZ16(r); SET_V16(d, b.d, r);
 }
 
 /**
  * $9c CPX direct -**** (6803)
  */
-INLINE void cpx_di( void )
+INLINE void cpx_di(void)
 {
-	UINT32 r,d;
+	UINT32 r, d;
 	PAIR b;
 	DIRWORD(b);
 	d = X;
 	r = d - b.d;
-	CLR_NZVC; SET_FLAGS16(d,b.d,r);
+	CLR_NZVC; SET_FLAGS16(d, b.d, r);
 }
 
-INLINE void jsr_di( void )
+INLINE void jsr_di(void)
 {
 	DIRECT;
 	PUSHWORD(pPC);
-    PC = EA;
+	PC = EA;
 	CHANGE_PC();
 }
 
 /**
  * $9e LDS direct -**0-
  */
-INLINE void lds_di( void )
+INLINE void lds_di(void)
 {
 	DIRWORD(m6808.s);
 	CLR_NZV;
@@ -1364,67 +1358,66 @@ INLINE void lds_di( void )
 /**
  * $9f STS direct -**0-
  */
-INLINE void sts_di( void )
+INLINE void sts_di(void)
 {
 	CLR_NZV;
 	SET_NZ16(S);
 	DIRECT;
-	WM16(EAD,&m6808.s);
+	WM16(EAD, &m6808.s);
 }
 
 #ifdef macintosh
 #pragma mark ____Ax____
 #endif
 
-
 /**
  * $a0 SUBA indexed ?****
  */
-INLINE void suba_ix( void )
+INLINE void suba_ix(void)
 {
-	UINT16	  t,r;
-	IDXBYTE(t); r = A-t;
-	CLR_NZVC; SET_FLAGS8(A,t,r);
+	UINT16 t, r;
+	IDXBYTE(t); r = A - t;
+	CLR_NZVC; SET_FLAGS8(A, t, r);
 	A = r;
 }
 
 /**
  * $a1 CMPA indexed ?****
  */
-INLINE void cmpa_ix( void )
+INLINE void cmpa_ix(void)
 {
-	UINT16	  t,r;
-	IDXBYTE(t); r = A-t;
-	CLR_NZVC; SET_FLAGS8(A,t,r);
+	UINT16 t, r;
+	IDXBYTE(t); r = A - t;
+	CLR_NZVC; SET_FLAGS8(A, t, r);
 }
 
 /**
  * $a2 SBCA indexed ?****
  */
-INLINE void sbca_ix( void )
+INLINE void sbca_ix(void)
 {
-	UINT16	  t,r;
-	IDXBYTE(t); r = A-t-(CC&0x01);
-	CLR_NZVC; SET_FLAGS8(A,t,r);
+	UINT16 t, r;
+	IDXBYTE(t); r = A - t - (CC & 0x01);
+	CLR_NZVC; SET_FLAGS8(A, t, r);
 	A = r;
 }
 
-INLINE void subd_ix( void )
+INLINE void subd_ix(void)
 {
-	UINT32 r,d;
+	UINT32 r, d;
 	PAIR b;
 	IDXWORD(b);
 	d = D;
 	r = d - b.d;
 	CLR_NZVC;
-	SET_FLAGS16(d,b.d,r);
+	SET_FLAGS16(d, b.d, r);
 	D = r;
 }
 
 /**
  * $a4 ANDA indexed -**0-
  */
-INLINE void anda_ix( void )
+INLINE void anda_ix(void)
 {
 	UINT8 t;
 	IDXBYTE(t); A &= t;
@@ -1434,17 +1427,17 @@ INLINE void anda_ix( void )
 /**
  * $a5 BITA indexed -**0-
  */
-INLINE void bita_ix( void )
+INLINE void bita_ix(void)
 {
-	UINT8 t,r;
-	IDXBYTE(t); r = A&t;
+	UINT8 t, r;
+	IDXBYTE(t); r = A & t;
 	CLR_NZV; SET_NZ8(r);
 }
 
 /**
  * $a6 LDA indexed -**0-
  */
-INLINE void lda_ix( void )
+INLINE void lda_ix(void)
 {
 	IDXBYTE(A);
 	CLR_NZV; SET_NZ8(A);
@@ -1453,84 +1446,84 @@ INLINE void lda_ix( void )
 /**
  * $a7 STA indexed -**0-
  */
-INLINE void sta_ix( void )
+INLINE void sta_ix(void)
 {
 	CLR_NZV; SET_NZ8(A);
-	INDEXED; WM(EAD,A);
+	INDEXED; WM(EAD, A);
 }
 
 /**
  * $a8 EORA indexed -**0-
  */
-INLINE void eora_ix( void )
+INLINE void eora_ix(void)
 {
 	UINT8 t;
 	IDXBYTE(t); A ^= t;
 	CLR_NZV; SET_NZ8(A);
 }
 
-INLINE void adca_ix( void )
+INLINE void adca_ix(void)
 {
-	UINT16 t,r;
-	IDXBYTE(t); r = A+t+(CC&0x01);
-	CLR_HNZVC; SET_FLAGS8(A,t,r); SET_H(A,t,r);
+	UINT16 t, r;
+	IDXBYTE(t); r = A + t + (CC & 0x01);
+	CLR_HNZVC; SET_FLAGS8(A, t, r); SET_H(A, t, r);
 	A = r;
 }
 
 /**
  * $aa ORA indexed -**0-
  */
-INLINE void ora_ix( void )
+INLINE void ora_ix(void)
 {
 	UINT8 t;
 	IDXBYTE(t); A |= t;
 	CLR_NZV; SET_NZ8(A);
 }
 
-INLINE void adda_ix( void )
+INLINE void adda_ix(void)
 {
-	UINT16 t,r;
-	IDXBYTE(t); r = A+t;
-	CLR_HNZVC; SET_FLAGS8(A,t,r); SET_H(A,t,r);
+	UINT16 t, r;
+	IDXBYTE(t); r = A + t;
+	CLR_HNZVC; SET_FLAGS8(A, t, r); SET_H(A, t, r);
 	A = r;
 }
 
-INLINE void cmpx_ix( void )
+INLINE void cmpx_ix(void)
 {
-	UINT32 r,d;
+	UINT32 r, d;
 	PAIR b;
 	IDXWORD(b);
 	d = X;
 	r = d - b.d;
 	CLR_NZV;
-	SET_NZ16(r); SET_V16(d,b.d,r);
+	SET_NZ16(r); SET_V16(d, b.d, r);
 }
 
 /**
  * $ac CPX indexed -**** (6803)
  */
-INLINE void cpx_ix( void )
+INLINE void cpx_ix(void)
 {
-	UINT32 r,d;
+	UINT32 r, d;
 	PAIR b;
 	IDXWORD(b);
 	d = X;
 	r = d - b.d;
-	CLR_NZVC; SET_FLAGS16(d,b.d,r);
+	CLR_NZVC; SET_FLAGS16(d, b.d, r);
 }
 
-INLINE void jsr_ix( void )
+INLINE void jsr_ix(void)
 {
 	INDEXED;
 	PUSHWORD(pPC);
-    PC = EA;
+	PC = EA;
 	CHANGE_PC();
 }
 
 /**
  * $ae LDS indexed -**0-
  */
-INLINE void lds_ix( void )
+INLINE void lds_ix(void)
 {
 	IDXWORD(m6808.s);
 	CLR_NZV;
@@ -1540,12 +1533,12 @@ INLINE void lds_ix( void )
 /**
  * $af STS indexed -**0-
  */
-INLINE void sts_ix( void )
+INLINE void sts_ix(void)
 {
 	CLR_NZV;
 	SET_NZ16(S);
 	INDEXED;
-	WM16(EAD,&m6808.s);
+	WM16(EAD, &m6808.s);
 }
 
 #ifdef macintosh
@@ -1555,51 +1548,51 @@ INLINE void sts_ix( void )
 /**
  * $b0 SUBA extended ?****
  */
-INLINE void suba_ex( void )
+INLINE void suba_ex(void)
 {
-	UINT16	  t,r;
-	EXTBYTE(t); r = A-t;
-	CLR_NZVC; SET_FLAGS8(A,t,r);
+	UINT16 t, r;
+	EXTBYTE(t); r = A - t;
+	CLR_NZVC; SET_FLAGS8(A, t, r);
 	A = r;
 }
 
 /**
  * $b1 CMPA extended ?****
  */
-INLINE void cmpa_ex( void )
+INLINE void cmpa_ex(void)
 {
-	UINT16	  t,r;
-	EXTBYTE(t); r = A-t;
-	CLR_NZVC; SET_FLAGS8(A,t,r);
+	UINT16 t, r;
+	EXTBYTE(t); r = A - t;
+	CLR_NZVC; SET_FLAGS8(A, t, r);
 }
 
 /**
  * $b2 SBCA extended ?****
  */
-INLINE void sbca_ex( void )
+INLINE void sbca_ex(void)
 {
-	UINT16	  t,r;
-	EXTBYTE(t); r = A-t-(CC&0x01);
-	CLR_NZVC; SET_FLAGS8(A,t,r);
+	UINT16 t, r;
+	EXTBYTE(t); r = A - t - (CC & 0x01);
+	CLR_NZVC; SET_FLAGS8(A, t, r);
 	A = r;
 }
 
-INLINE void subd_ex( void )
+INLINE void subd_ex(void)
 {
-	UINT32 r,d;
+	UINT32 r, d;
 	PAIR b;
 	EXTWORD(b);
 	d = D;
 	r = d - b.d;
 	CLR_NZVC;
-	SET_FLAGS16(d,b.d,r);
-	D=r;
+	SET_FLAGS16(d, b.d, r);
+	D = r;
 }
 
 /**
  * $b4 ANDA extended -**0-
  */
-INLINE void anda_ex( void )
+INLINE void anda_ex(void)
 {
 	UINT8 t;
 	EXTBYTE(t); A &= t;
@@ -1609,17 +1602,17 @@ INLINE void anda_ex( void )
 /**
  * $b5 BITA extended -**0-
  */
-INLINE void bita_ex( void )
+INLINE void bita_ex(void)
 {
-	UINT8 t,r;
-	EXTBYTE(t); r = A&t;
+	UINT8 t, r;
+	EXTBYTE(t); r = A & t;
 	CLR_NZV; SET_NZ8(r);
 }
 
 /**
  * $b6 LDA extended -**0-
  */
-INLINE void lda_ex( void )
+INLINE void lda_ex(void)
 {
 	EXTBYTE(A);
 	CLR_NZV; SET_NZ8(A);
@@ -1628,84 +1621,84 @@ INLINE void lda_ex( void )
 /**
  * $b7 STA extended -**0-
  */
-INLINE void sta_ex( void )
+INLINE void sta_ex(void)
 {
 	CLR_NZV; SET_NZ8(A);
-	EXTENDED; WM(EAD,A);
+	EXTENDED; WM(EAD, A);
 }
 
 /**
  * $b8 EORA extended -**0-
  */
-INLINE void eora_ex( void )
+INLINE void eora_ex(void)
 {
 	UINT8 t;
 	EXTBYTE(t); A ^= t;
 	CLR_NZV; SET_NZ8(A);
 }
 
-INLINE void adca_ex( void )
+INLINE void adca_ex(void)
 {
-	UINT16 t,r;
-	EXTBYTE(t); r = A+t+(CC&0x01);
-	CLR_HNZVC; SET_FLAGS8(A,t,r); SET_H(A,t,r);
+	UINT16 t, r;
+	EXTBYTE(t); r = A + t + (CC & 0x01);
+	CLR_HNZVC; SET_FLAGS8(A, t, r); SET_H(A, t, r);
 	A = r;
 }
 
 /**
  * $ba ORA extended -**0-
  */
-INLINE void ora_ex( void )
+INLINE void ora_ex(void)
 {
 	UINT8 t;
 	EXTBYTE(t); A |= t;
 	CLR_NZV; SET_NZ8(A);
 }
 
-INLINE void adda_ex( void )
+INLINE void adda_ex(void)
 {
-	UINT16 t,r;
-	EXTBYTE(t); r = A+t;
-	CLR_HNZVC; SET_FLAGS8(A,t,r); SET_H(A,t,r);
+	UINT16 t, r;
+	EXTBYTE(t); r = A + t;
+	CLR_HNZVC; SET_FLAGS8(A, t, r); SET_H(A, t, r);
 	A = r;
 }
 
-INLINE void cmpx_ex( void )
+INLINE void cmpx_ex(void)
 {
-	UINT32 r,d;
+	UINT32 r, d;
 	PAIR b;
 	EXTWORD(b);
 	d = X;
 	r = d - b.d;
 	CLR_NZV;
-	SET_NZ16(r); SET_V16(d,b.d,r);
+	SET_NZ16(r); SET_V16(d, b.d, r);
 }
 
 /**
  * $bc CPX extended -**** (6803)
  */
-INLINE void cpx_ex( void )
+INLINE void cpx_ex(void)
 {
-	UINT32 r,d;
+	UINT32 r, d;
 	PAIR b;
 	EXTWORD(b);
 	d = X;
 	r = d - b.d;
-	CLR_NZVC; SET_FLAGS16(d,b.d,r);
+	CLR_NZVC; SET_FLAGS16(d, b.d, r);
 }
 
-INLINE void jsr_ex( void )
+INLINE void jsr_ex(void)
 {
 	EXTENDED;
 	PUSHWORD(pPC);
-    PC = EA;
+	PC = EA;
 	CHANGE_PC();
 }
 
 /**
  * $be LDS extended -**0-
  */
-INLINE void lds_ex( void )
+INLINE void lds_ex(void)
 {
 	EXTWORD(m6808.s);
 	CLR_NZV;
@@ -1715,14 +1708,13 @@ INLINE void lds_ex( void )
 /**
  * $bf STS extended -**0-
  */
-INLINE void sts_ex( void )
+INLINE void sts_ex(void)
 {
 	CLR_NZV;
 	SET_NZ16(S);
 	EXTENDED;
-	WM16(EAD,&m6808.s);
+	WM16(EAD, &m6808.s);
 }
-
 
 #ifdef macintosh
 #pragma mark ____Cx____
@@ -1731,51 +1723,51 @@ INLINE void sts_ex( void )
 /**
  * $c0 SUBB immediate ?****
  */
-INLINE void subb_im( void )
+INLINE void subb_im(void)
 {
-	UINT16	  t,r;
-	IMMBYTE(t); r = B-t;
-	CLR_NZVC; SET_FLAGS8(B,t,r);
+	UINT16 t, r;
+	IMMBYTE(t); r = B - t;
+	CLR_NZVC; SET_FLAGS8(B, t, r);
 	B = r;
 }
 
 /**
  * $c1 CMPB immediate ?****
  */
-INLINE void cmpb_im( void )
+INLINE void cmpb_im(void)
 {
-	UINT16	  t,r;
-	IMMBYTE(t); r = B-t;
-	CLR_NZVC; SET_FLAGS8(B,t,r);
+	UINT16 t, r;
+	IMMBYTE(t); r = B - t;
+	CLR_NZVC; SET_FLAGS8(B, t, r);
 }
 
 /**
  * $c2 SBCB immediate ?****
  */
-INLINE void sbcb_im( void )
+INLINE void sbcb_im(void)
 {
-	UINT16	  t,r;
-	IMMBYTE(t); r = B-t-(CC&0x01);
-	CLR_NZVC; SET_FLAGS8(B,t,r);
+	UINT16 t, r;
+	IMMBYTE(t); r = B - t - (CC & 0x01);
+	CLR_NZVC; SET_FLAGS8(B, t, r);
 	B = r;
 }
 
-INLINE void addd_im( void )
+INLINE void addd_im(void)
 {
-	UINT32 r,d;
+	UINT32 r, d;
 	PAIR b;
 	IMMWORD(b);
 	d = D;
 	r = d + b.d;
 	CLR_NZVC;
-	SET_FLAGS16(d,b.d,r);
+	SET_FLAGS16(d, b.d, r);
 	D = r;
 }
 
 /**
  * $c4 ANDB immediate -**0-
  */
-INLINE void andb_im( void )
+INLINE void andb_im(void)
 {
 	UINT8 t;
 	IMMBYTE(t); B &= t;
@@ -1785,17 +1777,17 @@ INLINE void andb_im( void )
 /**
  * $c5 BITB immediate -**0-
  */
-INLINE void bitb_im( void )
+INLINE void bitb_im(void)
 {
-	UINT8 t,r;
-	IMMBYTE(t); r = B&t;
+	UINT8 t, r;
+	IMMBYTE(t); r = B & t;
 	CLR_NZV; SET_NZ8(r);
 }
 
 /**
  * $c6 LDB immediate -**0-
  */
-INLINE void ldb_im( void )
+INLINE void ldb_im(void)
 {
 	IMMBYTE(B);
 	CLR_NZV; SET_NZ8(B);
@@ -1805,52 +1797,52 @@ INLINE void ldb_im( void )
 /**
  * $c7 STB immediate -**0-
  */
-INLINE void stb_im( void )
+INLINE void stb_im(void)
 {
 	CLR_NZV; SET_NZ8(B);
-	IMM8; WM(EAD,B);
+	IMM8; WM(EAD, B);
 }
 
 /**
  * $c8 EORB immediate -**0-
  */
-INLINE void eorb_im( void )
+INLINE void eorb_im(void)
 {
 	UINT8 t;
 	IMMBYTE(t); B ^= t;
 	CLR_NZV; SET_NZ8(B);
 }
 
-INLINE void adcb_im( void )
+INLINE void adcb_im(void)
 {
-	UINT16 t,r;
-	IMMBYTE(t); r = B+t+(CC&0x01);
-	CLR_HNZVC; SET_FLAGS8(B,t,r); SET_H(B,t,r);
+	UINT16 t, r;
+	IMMBYTE(t); r = B + t + (CC & 0x01);
+	CLR_HNZVC; SET_FLAGS8(B, t, r); SET_H(B, t, r);
 	B = r;
 }
 
 /**
  * $ca ORB immediate -**0-
  */
-INLINE void orb_im( void )
+INLINE void orb_im(void)
 {
 	UINT8 t;
 	IMMBYTE(t); B |= t;
 	CLR_NZV; SET_NZ8(B);
 }
 
-INLINE void addb_im( void )
+INLINE void addb_im(void)
 {
-	UINT16 t,r;
-	IMMBYTE(t); r = B+t;
-	CLR_HNZVC; SET_FLAGS8(B,t,r); SET_H(B,t,r);
+	UINT16 t, r;
+	IMMBYTE(t); r = B + t;
+	CLR_HNZVC; SET_FLAGS8(B, t, r); SET_H(B, t, r);
 	B = r;
 }
 
 /**
  * $CC LDD immediate -**0-
  */
-INLINE void ldd_im( void )
+INLINE void ldd_im(void)
 {
 	IMMWORD(m6808.d);
 	CLR_NZV;
@@ -1861,18 +1853,18 @@ INLINE void ldd_im( void )
 /**
  * $cd STD immediate -**0-
  */
-INLINE void std_im( void )
+INLINE void std_im(void)
 {
 	IMM16;
 	CLR_NZV;
 	SET_NZ16(D);
-	WM16(EAD,&m6808.d);
+	WM16(EAD, &m6808.d);
 }
 
 /**
  * $ce LDX immediate -**0-
  */
-INLINE void ldx_im( void )
+INLINE void ldx_im(void)
 {
 	IMMWORD(m6808.x);
 	CLR_NZV;
@@ -1882,14 +1874,13 @@ INLINE void ldx_im( void )
 /**
  * $cf STX immediate -**0-
  */
-INLINE void stx_im( void )
+INLINE void stx_im(void)
 {
 	CLR_NZV;
 	SET_NZ16(X);
 	IMM16;
-	WM16(EAD,&m6808.x);
+	WM16(EAD, &m6808.x);
 }
-
 
 #ifdef macintosh
 #pragma mark ____Dx____
@@ -1898,51 +1889,51 @@ INLINE void stx_im( void )
 /**
  * $d0 SUBB direct ?****
  */
-INLINE void subb_di( void )
+INLINE void subb_di(void)
 {
-	UINT16	  t,r;
-	DIRBYTE(t); r = B-t;
-	CLR_NZVC; SET_FLAGS8(B,t,r);
+	UINT16 t, r;
+	DIRBYTE(t); r = B - t;
+	CLR_NZVC; SET_FLAGS8(B, t, r);
 	B = r;
 }
 
 /**
  * $d1 CMPB direct ?****
  */
-INLINE void cmpb_di( void )
+INLINE void cmpb_di(void)
 {
-	UINT16	  t,r;
-	DIRBYTE(t); r = B-t;
-	CLR_NZVC; SET_FLAGS8(B,t,r);
+	UINT16 t, r;
+	DIRBYTE(t); r = B - t;
+	CLR_NZVC; SET_FLAGS8(B, t, r);
 }
 
 /**
  * $d2 SBCB direct ?****
  */
-INLINE void sbcb_di( void )
+INLINE void sbcb_di(void)
 {
-	UINT16	  t,r;
-	DIRBYTE(t); r = B-t-(CC&0x01);
-	CLR_NZVC; SET_FLAGS8(B,t,r);
+	UINT16 t, r;
+	DIRBYTE(t); r = B - t - (CC & 0x01);
+	CLR_NZVC; SET_FLAGS8(B, t, r);
 	B = r;
 }
 
-INLINE void addd_di( void )
+INLINE void addd_di(void)
 {
-	UINT32 r,d;
+	UINT32 r, d;
 	PAIR b;
 	DIRWORD(b);
 	d = D;
 	r = d + b.d;
 	CLR_NZVC;
-	SET_FLAGS16(d,b.d,r);
+	SET_FLAGS16(d, b.d, r);
 	D = r;
 }
 
 /**
  * $d4 ANDB direct -**0-
  */
-INLINE void andb_di( void )
+INLINE void andb_di(void)
 {
 	UINT8 t;
 	DIRBYTE(t); B &= t;
@@ -1952,17 +1943,17 @@ INLINE void andb_di( void )
 /**
  * $d5 BITB direct -**0-
  */
-INLINE void bitb_di( void )
+INLINE void bitb_di(void)
 {
-	UINT8 t,r;
-	DIRBYTE(t); r = B&t;
+	UINT8 t, r;
+	DIRBYTE(t); r = B & t;
 	CLR_NZV; SET_NZ8(r);
 }
 
 /**
  * $d6 LDB direct -**0-
  */
-INLINE void ldb_di( void )
+INLINE void ldb_di(void)
 {
 	DIRBYTE(B);
 	CLR_NZV; SET_NZ8(B);
@@ -1971,52 +1962,52 @@ INLINE void ldb_di( void )
 /**
  * $d7 STB direct -**0-
  */
-INLINE void stb_di( void )
+INLINE void stb_di(void)
 {
 	CLR_NZV; SET_NZ8(B);
-	DIRECT; WM(EAD,B);
+	DIRECT; WM(EAD, B);
 }
 
 /**
  * $d8 EORB direct -**0-
  */
-INLINE void eorb_di( void )
+INLINE void eorb_di(void)
 {
 	UINT8 t;
 	DIRBYTE(t); B ^= t;
 	CLR_NZV; SET_NZ8(B);
 }
 
-INLINE void adcb_di( void )
+INLINE void adcb_di(void)
 {
-	UINT16 t,r;
-	DIRBYTE(t); r = B+t+(CC&0x01);
-	CLR_HNZVC; SET_FLAGS8(B,t,r); SET_H(B,t,r);
+	UINT16 t, r;
+	DIRBYTE(t); r = B + t + (CC & 0x01);
+	CLR_HNZVC; SET_FLAGS8(B, t, r); SET_H(B, t, r);
 	B = r;
 }
 
 /**
  * $da ORB direct -**0-
  */
-INLINE void orb_di( void )
+INLINE void orb_di(void)
 {
 	UINT8 t;
 	DIRBYTE(t); B |= t;
 	CLR_NZV; SET_NZ8(B);
 }
 
-INLINE void addb_di( void )
+INLINE void addb_di(void)
 {
-	UINT16 t,r;
-	DIRBYTE(t); r = B+t;
-	CLR_HNZVC; SET_FLAGS8(B,t,r); SET_H(B,t,r);
+	UINT16 t, r;
+	DIRBYTE(t); r = B + t;
+	CLR_HNZVC; SET_FLAGS8(B, t, r); SET_H(B, t, r);
 	B = r;
 }
 
 /**
  * $dc LDD direct -**0-
  */
-INLINE void ldd_di( void )
+INLINE void ldd_di(void)
 {
 	DIRWORD(m6808.d);
 	CLR_NZV;
@@ -2026,18 +2017,18 @@ INLINE void ldd_di( void )
 /**
  * $dd STD direct -**0-
  */
-INLINE void std_di( void )
+INLINE void std_di(void)
 {
 	DIRECT;
 	CLR_NZV;
 	SET_NZ16(D);
-	WM16(EAD,&m6808.d);
+	WM16(EAD, &m6808.d);
 }
 
 /**
  * $de LDX direct -**0-
  */
-INLINE void ldx_di( void )
+INLINE void ldx_di(void)
 {
 	DIRWORD(m6808.x);
 	CLR_NZV;
@@ -2047,67 +2038,66 @@ INLINE void ldx_di( void )
 /**
  * $dF STX direct -**0-
  */
-INLINE void stx_di( void )
+INLINE void stx_di(void)
 {
 	CLR_NZV;
 	SET_NZ16(X);
 	DIRECT;
-	WM16(EAD,&m6808.x);
+	WM16(EAD, &m6808.x);
 }
 
 #ifdef macintosh
 #pragma mark ____Ex____
 #endif
 
-
 /**
  * $e0 SUBB indexed ?****
  */
-INLINE void subb_ix( void )
+INLINE void subb_ix(void)
 {
-	UINT16	  t,r;
-	IDXBYTE(t); r = B-t;
-	CLR_NZVC; SET_FLAGS8(B,t,r);
+	UINT16 t, r;
+	IDXBYTE(t); r = B - t;
+	CLR_NZVC; SET_FLAGS8(B, t, r);
 	B = r;
 }
 
 /**
  * $e1 CMPB indexed ?****
  */
-INLINE void cmpb_ix( void )
+INLINE void cmpb_ix(void)
 {
-	UINT16	  t,r;
-	IDXBYTE(t); r = B-t;
-	CLR_NZVC; SET_FLAGS8(B,t,r);
+	UINT16 t, r;
+	IDXBYTE(t); r = B - t;
+	CLR_NZVC; SET_FLAGS8(B, t, r);
 }
 
 /**
  * $e2 SBCB indexed ?****
  */
-INLINE void sbcb_ix( void )
+INLINE void sbcb_ix(void)
 {
-	UINT16	  t,r;
-	IDXBYTE(t); r = B-t-(CC&0x01);
-	CLR_NZVC; SET_FLAGS8(B,t,r);
+	UINT16 t, r;
+	IDXBYTE(t); r = B - t - (CC & 0x01);
+	CLR_NZVC; SET_FLAGS8(B, t, r);
 	B = r;
 }
 
-INLINE void addd_ix( void )
+INLINE void addd_ix(void)
 {
-	UINT32 r,d;
+	UINT32 r, d;
 	PAIR b;
 	IDXWORD(b);
 	d = D;
 	r = d + b.d;
 	CLR_NZVC;
-	SET_FLAGS16(d,b.d,r);
+	SET_FLAGS16(d, b.d, r);
 	D = r;
 }
 
 /**
  * $e4 ANDB indexed -**0-
  */
-INLINE void andb_ix( void )
+INLINE void andb_ix(void)
 {
 	UINT8 t;
 	IDXBYTE(t); B &= t;
@@ -2117,17 +2107,17 @@ INLINE void andb_ix( void )
 /**
  * $e5 BITB indexed -**0-
  */
-INLINE void bitb_ix( void )
+INLINE void bitb_ix(void)
 {
-	UINT8 t,r;
-	IDXBYTE(t); r = B&t;
+	UINT8 t, r;
+	IDXBYTE(t); r = B & t;
 	CLR_NZV; SET_NZ8(r);
 }
 
 /**
  * $e6 LDB indexed -**0-
  */
-INLINE void ldb_ix( void )
+INLINE void ldb_ix(void)
 {
 	IDXBYTE(B);
 	CLR_NZV; SET_NZ8(B);
@@ -2136,52 +2126,52 @@ INLINE void ldb_ix( void )
 /**
  * $e7 STB indexed -**0-
  */
-INLINE void stb_ix( void )
+INLINE void stb_ix(void)
 {
 	CLR_NZV; SET_NZ8(B);
-	INDEXED; WM(EAD,B);
+	INDEXED; WM(EAD, B);
 }
 
 /**
  * $e8 EORB indexed -**0-
  */
-INLINE void eorb_ix( void )
+INLINE void eorb_ix(void)
 {
 	UINT8 t;
 	IDXBYTE(t); B ^= t;
 	CLR_NZV; SET_NZ8(B);
 }
 
-INLINE void adcb_ix( void )
+INLINE void adcb_ix(void)
 {
-	UINT16 t,r;
-	IDXBYTE(t); r = B+t+(CC&0x01);
-	CLR_HNZVC; SET_FLAGS8(B,t,r); SET_H(B,t,r);
+	UINT16 t, r;
+	IDXBYTE(t); r = B + t + (CC & 0x01);
+	CLR_HNZVC; SET_FLAGS8(B, t, r); SET_H(B, t, r);
 	B = r;
 }
 
 /**
  * $ea ORB indexed -**0-
  */
-INLINE void orb_ix( void )
+INLINE void orb_ix(void)
 {
 	UINT8 t;
 	IDXBYTE(t); B |= t;
 	CLR_NZV; SET_NZ8(B);
 }
 
-INLINE void addb_ix( void )
+INLINE void addb_ix(void)
 {
-	UINT16 t,r;
-	IDXBYTE(t); r = B+t;
-	CLR_HNZVC; SET_FLAGS8(B,t,r); SET_H(B,t,r);
+	UINT16 t, r;
+	IDXBYTE(t); r = B + t;
+	CLR_HNZVC; SET_FLAGS8(B, t, r); SET_H(B, t, r);
 	B = r;
 }
 
 /**
  * $ec LDD indexed -**0-
  */
-INLINE void ldd_ix( void )
+INLINE void ldd_ix(void)
 {
 	IDXWORD(m6808.d);
 	CLR_NZV;
@@ -2191,29 +2181,29 @@ INLINE void ldd_ix( void )
 /**
  * $ec ADCX immediate -****    NSC8105 only.  Flags are a guess - copied from addb_im()
  */
-INLINE void adcx_im( void )
+INLINE void adcx_im(void)
 {
-	UINT16 t,r;
-	IMMBYTE(t); r = X+t+(CC&0x01);
-	CLR_HNZVC; SET_FLAGS8(X,t,r); SET_H(X,t,r);
+	UINT16 t, r;
+	IMMBYTE(t); r = X + t + (CC & 0x01);
+	CLR_HNZVC; SET_FLAGS8(X, t, r); SET_H(X, t, r);
 	X = r;
 }
 
 /**
  * $ed STD indexed -**0-
  */
-INLINE void std_ix( void )
+INLINE void std_ix(void)
 {
 	INDEXED;
 	CLR_NZV;
 	SET_NZ16(D);
-	WM16(EAD,&m6808.d);
+	WM16(EAD, &m6808.d);
 }
 
 /**
  * $ee LDX indexed -**0-
  */
-INLINE void ldx_ix( void )
+INLINE void ldx_ix(void)
 {
 	IDXWORD(m6808.x);
 	CLR_NZV;
@@ -2223,12 +2213,12 @@ INLINE void ldx_ix( void )
 /**
  * $ef STX indexed -**0-
  */
-INLINE void stx_ix( void )
+INLINE void stx_ix(void)
 {
 	CLR_NZV;
 	SET_NZ16(X);
 	INDEXED;
-	WM16(EAD,&m6808.x);
+	WM16(EAD, &m6808.x);
 }
 
 #ifdef macintosh
@@ -2238,51 +2228,51 @@ INLINE void stx_ix( void )
 /**
  * $f0 SUBB extended ?****
  */
-INLINE void subb_ex( void )
+INLINE void subb_ex(void)
 {
-	UINT16	  t,r;
-	EXTBYTE(t); r = B-t;
-	CLR_NZVC; SET_FLAGS8(B,t,r);
+	UINT16 t, r;
+	EXTBYTE(t); r = B - t;
+	CLR_NZVC; SET_FLAGS8(B, t, r);
 	B = r;
 }
 
 /**
  * $f1 CMPB extended ?****
  */
-INLINE void cmpb_ex( void )
+INLINE void cmpb_ex(void)
 {
-	UINT16	  t,r;
-	EXTBYTE(t); r = B-t;
-	CLR_NZVC; SET_FLAGS8(B,t,r);
+	UINT16 t, r;
+	EXTBYTE(t); r = B - t;
+	CLR_NZVC; SET_FLAGS8(B, t, r);
 }
 
 /**
  * $f2 SBCB extended ?****
  */
-INLINE void sbcb_ex( void )
+INLINE void sbcb_ex(void)
 {
-	UINT16	  t,r;
-	EXTBYTE(t); r = B-t-(CC&0x01);
-	CLR_NZVC; SET_FLAGS8(B,t,r);
+	UINT16 t, r;
+	EXTBYTE(t); r = B - t - (CC & 0x01);
+	CLR_NZVC; SET_FLAGS8(B, t, r);
 	B = r;
 }
 
-INLINE void addd_ex( void )
+INLINE void addd_ex(void)
 {
-	UINT32 r,d;
+	UINT32 r, d;
 	PAIR b;
 	EXTWORD(b);
 	d = D;
 	r = d + b.d;
 	CLR_NZVC;
-	SET_FLAGS16(d,b.d,r);
+	SET_FLAGS16(d, b.d, r);
 	D = r;
 }
 
 /**
  * $f4 ANDB extended -**0-
  */
-INLINE void andb_ex( void )
+INLINE void andb_ex(void)
 {
 	UINT8 t;
 	EXTBYTE(t);
@@ -2294,9 +2284,9 @@ INLINE void andb_ex( void )
 /**
  * $f5 BITB extended -**0-
  */
-INLINE void bitb_ex( void )
+INLINE void bitb_ex(void)
 {
-	UINT8 t,r;
+	UINT8 t, r;
 	EXTBYTE(t);
 	r = B & t;
 	CLR_NZV;
@@ -2306,7 +2296,7 @@ INLINE void bitb_ex( void )
 /**
  * $f6 LDB extended -**0-
  */
-INLINE void ldb_ex( void )
+INLINE void ldb_ex(void)
 {
 	EXTBYTE(B);
 	CLR_NZV;
@@ -2316,52 +2306,52 @@ INLINE void ldb_ex( void )
 /**
  * $f7 STB extended -**0-
  */
-INLINE void stb_ex( void )
+INLINE void stb_ex(void)
 {
 	CLR_NZV; SET_NZ8(B);
-	EXTENDED; WM(EAD,B);
+	EXTENDED; WM(EAD, B);
 }
 
 /**
  * $f8 EORB extended -**0-
  */
-INLINE void eorb_ex( void )
+INLINE void eorb_ex(void)
 {
 	UINT8 t;
 	EXTBYTE(t); B ^= t;
 	CLR_NZV; SET_NZ8(B);
 }
 
-INLINE void adcb_ex( void )
+INLINE void adcb_ex(void)
 {
-	UINT16 t,r;
-	EXTBYTE(t); r = B+t+(CC&0x01);
-	CLR_HNZVC; SET_FLAGS8(B,t,r); SET_H(B,t,r);
+	UINT16 t, r;
+	EXTBYTE(t); r = B + t + (CC & 0x01);
+	CLR_HNZVC; SET_FLAGS8(B, t, r); SET_H(B, t, r);
 	B = r;
 }
 
 /**
  * $fa ORB extended -**0-
  */
-INLINE void orb_ex( void )
+INLINE void orb_ex(void)
 {
 	UINT8 t;
 	EXTBYTE(t); B |= t;
 	CLR_NZV; SET_NZ8(B);
 }
 
-INLINE void addb_ex( void )
+INLINE void addb_ex(void)
 {
-	UINT16 t,r;
-	EXTBYTE(t); r = B+t;
-	CLR_HNZVC; SET_FLAGS8(B,t,r); SET_H(B,t,r);
+	UINT16 t, r;
+	EXTBYTE(t); r = B + t;
+	CLR_HNZVC; SET_FLAGS8(B, t, r); SET_H(B, t, r);
 	B = r;
 }
 
 /**
  * $fc LDD extended -**0-
  */
-INLINE void ldd_ex( void )
+INLINE void ldd_ex(void)
 {
 	EXTWORD(m6808.d);
 	CLR_NZV;
@@ -2371,33 +2361,33 @@ INLINE void ldd_ex( void )
 /**
  * $fc ADDX extended -****    NSC8105 only.  Flags are a guess
  */
-INLINE void addx_ex( void )
+INLINE void addx_ex(void)
 {
-	UINT32 r,d;
+	UINT32 r, d;
 	PAIR b;
 	EXTWORD(b);
 	d = X;
 	r = d + b.d;
 	CLR_NZVC;
-	SET_FLAGS16(d,b.d,r);
+	SET_FLAGS16(d, b.d, r);
 	X = r;
 }
 
 /**
  * $fd STD extended -**0-
  */
-INLINE void std_ex( void )
+INLINE void std_ex(void)
 {
 	EXTENDED;
 	CLR_NZV;
 	SET_NZ16(D);
-	WM16(EAD,&m6808.d);
+	WM16(EAD, &m6808.d);
 }
 
 /**
  * $fe LDX extended -**0-
  */
-INLINE void ldx_ex( void )
+INLINE void ldx_ex(void)
 {
 	EXTWORD(m6808.x);
 	CLR_NZV;
@@ -2407,10 +2397,11 @@ INLINE void ldx_ex( void )
 /**
  * $ff STX extended -**0-
  */
-INLINE void stx_ex( void )
+INLINE void stx_ex(void)
 {
 	CLR_NZV;
 	SET_NZ16(X);
 	EXTENDED;
-	WM16(EAD,&m6808.x);
+	WM16(EAD, &m6808.x);
 }
+

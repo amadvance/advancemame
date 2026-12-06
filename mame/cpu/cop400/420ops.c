@@ -4,15 +4,15 @@
  * National Semiconductor COP400
  */
 
-#define SC				R.SC
-#define IL				R.IL
+#define SC R.SC
+#define IL R.IL
 
-#define PUSH(addr) 		{ SC = SB; SB = SA; SA = addr; }
-#define POP() 			{ PC = SA; SA = SB; SB = SC; }
+#define PUSH(addr) { SC = SB; SB = SA; SA = addr; }
+#define POP()      { PC = SA; SA = SB; SB = SC; }
 
 #include "410ops.c"
 
-#define IN_IN()			IN(COP400_PORT_IN)
+#define IN_IN() IN(COP400_PORT_IN)
 
 INSTRUCTION(adt)
 {
@@ -23,14 +23,11 @@ INSTRUCTION(casc)
 {
 	A = (A ^ 0xF) + RAM_R(B) + C;
 
-	if (A > 0xF)
-	{
+	if (A > 0xF) {
 		C = 1;
 		skip = 1;
 		A &= 0xF;
-	}
-	else
-	{
+	} else {
 		C = 0;
 	}
 }
@@ -65,8 +62,7 @@ INSTRUCTION(xabr)
 
 INSTRUCTION(skt)
 {
-	if (R.timerlatch)
-	{
+	if (R.timerlatch) {
 		R.timerlatch = 0;
 		skip = 1;
 	}
@@ -98,3 +94,4 @@ INSTRUCTION(ogi)
 
 	WRITE_G(y);
 }
+

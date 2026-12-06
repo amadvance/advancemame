@@ -218,19 +218,19 @@ static void filter_normalize(struct adv_filter_struct_iir* f, double raw_alpha1,
 	w2 = adv_creal(2.0 * M_PI * warped_alpha2);
 
 	switch (type) {
-	case adv_filter_lp:
+	case adv_filter_lp :
 		for (i = 0; i < f->spoles_mac; ++i)
 			f->spoles_map[i] = adv_cmul(f->spoles_map[i], w1);
 		f->szeros_mac = 0;
 		break;
-	case adv_filter_hp:
+	case adv_filter_hp :
 		for (i = 0; i < f->spoles_mac; ++i)
 			f->spoles_map[i] = adv_cdiv(w1, f->spoles_map[i]);
 		f->szeros_mac = f->spoles_mac;
 		for (i = 0; i < f->spoles_mac; ++i)
 			f->szeros_map[i] = czero;
 		break;
-	case adv_filter_bp:
+	case adv_filter_bp :
 		w0 = adv_csqrt(adv_cmul(w1, w2));
 		bw = adv_csub(w2, w1);
 		for (i = 0; i < f->spoles_mac; ++i) {
@@ -245,7 +245,7 @@ static void filter_normalize(struct adv_filter_struct_iir* f, double raw_alpha1,
 			f->szeros_map[i] = czero;
 		f->spoles_mac *= 2;
 		break;
-	case adv_filter_bs:
+	case adv_filter_bs :
 		w0 = adv_csqrt(adv_cmul(w1, w2));
 		bw = adv_csub(w2, w1);
 		for (i = 0; i < f->spoles_mac; ++i) {
@@ -358,19 +358,19 @@ static void filter_expand_poly(struct adv_filter_struct_iir* f, double raw_alpha
 		f->ycoeffs[i] = -(botcoeffs[i].re / botcoeffs[f->zpoles_mac].re);
 
 	switch (type) {
-	case adv_filter_lp:
+	case adv_filter_lp :
 		gain = dc_gain;
 		break;
-	case adv_filter_hp:
+	case adv_filter_hp :
 		gain = hf_gain;
 		break;
-	case adv_filter_bp:
+	case adv_filter_bp :
 		gain = fc_gain;
 		break;
-	case adv_filter_bs:
+	case adv_filter_bs :
 		gain = adv_csqrt(adv_cmul(dc_gain, hf_gain));
 		break;
-	default:
+	default :
 		gain = czero;
 		break;
 	}

@@ -310,12 +310,10 @@
  *   sir        676      Shift IO right                                     5
  */
 
-
 /*
  * TODO:
  * * support other extensions as time permits
  */
-
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -323,7 +321,7 @@
 #include "debugger.h"
 #include "pdp1.h"
 
-#define LOG 0
+#define LOG       0
 #define LOG_EXTRA 0
 
 #ifndef LOG_IOT_EXTRA
@@ -341,73 +339,71 @@ static UINT8 pdp1_reg_layout[] =
 /* Layout of the debugger windows x,y,w,h */
 static UINT8 pdp1_win_layout[] =
 {
-	 0,  0, 80,  4, /* register window (top rows) */
-	 0,  5, 24, 17, /* disassembler window (left colums) */
-	25,  5, 55,  8, /* memory #1 window (right, upper middle) */
-	25, 14, 55,  8, /* memory #2 window (right, lower middle) */
-	0,	23, 80,  1, /* command line window (bottom rows) */
+	0, 0, 80, 4,   /* register window (top rows) */
+	0, 5, 24, 17,  /* disassembler window (left colums) */
+	25, 5, 55, 8,  /* memory #1 window (right, upper middle) */
+	25, 14, 55, 8, /* memory #2 window (right, lower middle) */
+	0, 23, 80, 1,  /* command line window (bottom rows) */
 };
 
 static void execute_instruction(void);
-static void null_iot (int op2, int nac, int mb, int *io, int ac);
-static void lem_eem_iot(int op2, int nac, int mb, int *io, int ac);
-static void sbs_iot(int op2, int nac, int mb, int *io, int ac);
-static void type_20_sbs_iot(int op2, int nac, int mb, int *io, int ac);
+static void null_iot(int op2, int nac, int mb, int* io, int ac);
+static void lem_eem_iot(int op2, int nac, int mb, int* io, int ac);
+static void sbs_iot(int op2, int nac, int mb, int* io, int ac);
+static void type_20_sbs_iot(int op2, int nac, int mb, int* io, int ac);
 static void pulse_start_clear(void);
 
-
 /* PDP1 Registers */
-typedef struct
-{
+typedef struct {
 	/* processor registers */
-	UINT32 pc;		/* program counter (12, 15 or 16 bits) */
-	int ir;			/* basic operation code of current instruction (5 bits) */
-	int mb;			/* memory buffer (used for holding the current instruction only) (18 bits) */
-	int ma;			/* memory address (12, 15 or 16 bits) */
-	int ac;			/* accumulator (18 bits) */
-	int io;			/* i/o register (18 bits) */
-	int pf;			/* program flag register (6 bits) */
+	UINT32 pc; /* program counter (12, 15 or 16 bits) */
+	int ir;    /* basic operation code of current instruction (5 bits) */
+	int mb;    /* memory buffer (used for holding the current instruction only) (18 bits) */
+	int ma;    /* memory address (12, 15 or 16 bits) */
+	int ac;    /* accumulator (18 bits) */
+	int io;    /* i/o register (18 bits) */
+	int pf;    /* program flag register (6 bits) */
 
 	/* operator panel switches */
-	int ta;			/* current state of the 12 or 16 address switches */
-	int tw;			/* current state of the 18 test word switches */
-	int ss;			/* current state of the 6 sense switches on the operator panel (6 bits) */
-	unsigned int sngl_step : 1;	/* stop every memory cycle */
-	unsigned int sngl_inst : 1;	/* stop every instruction */
-	unsigned int extend_sw : 1;	/* extend switch (loaded into the extend flip-flop on start/read-in) */
+	int ta;                     /* current state of the 12 or 16 address switches */
+	int tw;                     /* current state of the 18 test word switches */
+	int ss;                     /* current state of the 6 sense switches on the operator panel (6 bits) */
+	unsigned int sngl_step : 1; /* stop every memory cycle */
+	unsigned int sngl_inst : 1; /* stop every instruction */
+	unsigned int extend_sw : 1; /* extend switch (loaded into the extend flip-flop on start/read-in) */
 
 	/* processor state flip-flops */
-	unsigned int run : 1;		/* processor is running */
-	unsigned int cycle : 1;		/* processor is in the midst of an instruction */
-	unsigned int defer : 1;		/* processor is handling deferred (i.e. indirect) addressing */
-	unsigned int brk_ctr : 2;	/* break counter */
-	unsigned int ov;			/* overflow flip-flop */
-	unsigned int rim : 1;		/* processor is in read-in mode */
+	unsigned int run : 1;     /* processor is running */
+	unsigned int cycle : 1;   /* processor is in the midst of an instruction */
+	unsigned int defer : 1;   /* processor is handling deferred (i.e. indirect) addressing */
+	unsigned int brk_ctr : 2; /* break counter */
+	unsigned int ov;          /* overflow flip-flop */
+	unsigned int rim : 1;     /* processor is in read-in mode */
 
-	unsigned int sbm : 1;		/* processor is in sequence break mode (i.e. interrupts are enabled) */
+	unsigned int sbm : 1; /* processor is in sequence break mode (i.e. interrupts are enabled) */
 
-	unsigned int exd : 1;		/* extend mode: processor is in extend mode */
-	unsigned int exc : 1;		/* extend-mode cycle: current instruction cycle is done in extend mode */
-	unsigned int ioc : 1;		/* i-o commands: seems to be equivalent to (! ioh) */
-	unsigned int ioh : 1;		/* i-o halt: processor is executing an Input-Output Transfer wait */
-	unsigned int ios : 1;		/* i-o synchronizer: set on i-o operation completion */
+	unsigned int exd : 1; /* extend mode: processor is in extend mode */
+	unsigned int exc : 1; /* extend-mode cycle: current instruction cycle is done in extend mode */
+	unsigned int ioc : 1; /* i-o commands: seems to be equivalent to (! ioh) */
+	unsigned int ioh : 1; /* i-o halt: processor is executing an Input-Output Transfer wait */
+	unsigned int ios : 1; /* i-o synchronizer: set on i-o operation completion */
 
 	/* sequence break system */
-	unsigned int irq_state : 16;	/* mirrors the state of the interrupt pins */
-	unsigned int b1 : 16;			/* interrupt enable */
-	unsigned int b2 : 16;			/* interrupt pulse request pending - asynchronous with computer operation (set by pulses on irq_state, cleared when interrupt is taken) */
+	unsigned int irq_state : 16; /* mirrors the state of the interrupt pins */
+	unsigned int b1 : 16;        /* interrupt enable */
+	unsigned int b2 : 16;        /* interrupt pulse request pending - asynchronous with computer operation (set by pulses on irq_state, cleared when interrupt is taken) */
 	/* interrupt request pending - synchronous with computer operation (logical or of irq_state and b2???) */
-	unsigned int b4 : 16;			/* interrupt in progress */
+	unsigned int b4 : 16; /* interrupt in progress */
 
 	/* additional emulator state variables */
-	int rim_step;			/* current step in rim execution */
-	int sbs_request;		/* interrupt request (i.e. (b3 & (~ b4)) && (! sbm)) */
-	int sbs_level;			/* interrupt request level (first bit in (b3 & (~ b4)) */
-	int sbs_restore;		/* set when a jump instruction is an interrupt return */
-	int no_sequence_break;	/* disable sequence break recognition for one cycle */
+	int rim_step;          /* current step in rim execution */
+	int sbs_request;       /* interrupt request (i.e. (b3 & (~ b4)) && (! sbm)) */
+	int sbs_level;         /* interrupt request level (first bit in (b3 & (~ b4)) */
+	int sbs_restore;       /* set when a jump instruction is an interrupt return */
+	int no_sequence_break; /* disable sequence break recognition for one cycle */
 
 	/* callback for the iot instruction */
-	void (*extern_iot[64])(int op2, int nac, int mb, int *io, int ac);
+	void (*extern_iot[64])(int op2, int nac, int mb, int* io, int ac);
 	/* read a word from the perforated tape reader */
 	void (*read_binary_word)(void);
 	/* called when sc is pulsed: IO devices should reset */
@@ -416,8 +412,8 @@ typedef struct
 	/* 0: no extend support, 1: extend with 15-bit address, 2: extend with 16-bit address */
 	int extend_support;
 
-	int extended_address_mask;	/* 07777 with no extend support, 077777 or 0177777 with extend support */
-	int address_extension_mask;	/* 00000 with no extend support, 070000 or 0170000 with extend support */
+	int extended_address_mask;  /* 07777 with no extend support, 077777 or 0177777 with extend support */
+	int address_extension_mask; /* 00000 with no extend support, 070000 or 0170000 with extend support */
 
 	/* 1 to use hardware multiply/divide (MUL, DIV) instead of MUS, DIS */
 	int hw_mul_div;
@@ -427,38 +423,35 @@ typedef struct
 }
 pdp1_Regs;
 
-
 static pdp1_Regs pdp1;
 
-#define PC		pdp1.pc
-#define IR		pdp1.ir
-#define MB		pdp1.mb
-#define MA		pdp1.ma
-#define AC		pdp1.ac
-#define IO		pdp1.io
-#define OV		pdp1.ov
-#define EXD		pdp1.exd
+#define PC  pdp1.pc
+#define IR  pdp1.ir
+#define MB  pdp1.mb
+#define MA  pdp1.ma
+#define AC  pdp1.ac
+#define IO  pdp1.io
+#define OV  pdp1.ov
+#define EXD pdp1.exd
 /* note that we start counting flags/sense switches at 1, therefore n is in [1,6] */
-#define FLAGS	pdp1.pf
-#define READFLAG(n)	((pdp1.pf >> (6-(n))) & 1)
-#define WRITEFLAG(n, data)	(pdp1.pf = (pdp1.pf & ~(1 << (6-(n)))) | (((data) & 1) << (6-(n))))
-#define SENSE_SW	pdp1.ss
-#define READSENSE(n)	((pdp1.ss >> (6-(n))) & 1)
-#define WRITESENSE(n, data)	(pdp1.ss = (pdp1.ss & ~(1 << (6-(n)))) | (((data) & 1) << (6-(n))))
+#define FLAGS pdp1.pf
+#define READFLAG(n)        ((pdp1.pf >> (6 - (n))) & 1)
+#define WRITEFLAG(n, data) (pdp1.pf = (pdp1.pf & ~(1 << (6 - (n)))) | (((data) & 1) << (6 - (n))))
+#define SENSE_SW pdp1.ss
+#define READSENSE(n)        ((pdp1.ss >> (6 - (n))) & 1)
+#define WRITESENSE(n, data) (pdp1.ss = (pdp1.ss & ~(1 << (6 - (n)))) | (((data) & 1) << (6 - (n))))
 
-#define EXTENDED_ADDRESS_MASK	pdp1.extended_address_mask
-#define ADDRESS_EXTENSION_MASK	pdp1.address_extension_mask
-#define BASE_ADDRESS_MASK		0007777
+#define EXTENDED_ADDRESS_MASK  pdp1.extended_address_mask
+#define ADDRESS_EXTENSION_MASK pdp1.address_extension_mask
+#define BASE_ADDRESS_MASK      0007777
 
-#define INCREMENT_PC	(PC = (PC & ADDRESS_EXTENSION_MASK) | ((PC+1) & BASE_ADDRESS_MASK))
-#define DECREMENT_PC	(PC = (PC & ADDRESS_EXTENSION_MASK) | ((PC-1) & BASE_ADDRESS_MASK))
-#define INCREMENT_MA	(MA = (MA & ADDRESS_EXTENSION_MASK) | ((MA+1) & BASE_ADDRESS_MASK))
-#define PREVIOUS_PC		((PC & ADDRESS_EXTENSION_MASK) | ((PC-1) & BASE_ADDRESS_MASK))
+#define INCREMENT_PC (PC = (PC & ADDRESS_EXTENSION_MASK) | ((PC + 1) & BASE_ADDRESS_MASK))
+#define DECREMENT_PC (PC = (PC & ADDRESS_EXTENSION_MASK) | ((PC - 1) & BASE_ADDRESS_MASK))
+#define INCREMENT_MA (MA = (MA & ADDRESS_EXTENSION_MASK) | ((MA + 1) & BASE_ADDRESS_MASK))
+#define PREVIOUS_PC  ((PC & ADDRESS_EXTENSION_MASK) | ((PC - 1) & BASE_ADDRESS_MASK))
 
 /* public globals */
 static signed int pdp1_ICount;
-
-
 
 /*
  * Interrupts are called "sequence break" in pdp1, but the general idea is the same.
@@ -492,55 +485,46 @@ static void field_interrupt(void)
 	 * b4|-b4:1111111111000
 	 * Neat, uh?
 	 */
-	int current_irq = ((pdp1.irq_state & pdp1.b1) | pdp1.b2) & ~ (pdp1.b4 | (- pdp1.b4));
+	int current_irq = ((pdp1.irq_state & pdp1.b1) | pdp1.b2) & ~(pdp1.b4 | (-pdp1.b4));
 	int i;
 
-	if (pdp1.sbm && current_irq)
-	{
+	if (pdp1.sbm && current_irq) {
 		pdp1.sbs_request = 1;
-		for (i=0; /*i<16 &&*/ (! ((current_irq >> i) & 1)); i++)
+		for (i = 0; /*i<16 &&*/ (!((current_irq >> i) & 1)); i++)
 			;
 		pdp1.sbs_level = i;
-	}
-	else
+	} else
 		pdp1.sbs_request = 0;
 }
 
-static void pdp1_set_irq_line (int irqline, int state)
+static void pdp1_set_irq_line(int irqline, int state)
 {
-	if (irqline == INPUT_LINE_NMI)
-	{
+	if (irqline == INPUT_LINE_NMI) {
 		/* no specific NMI line */
-	}
-	else if ((irqline >= 0) && (irqline < (pdp1.type_20_sbs ? 1 : 16)))
-	{
+	} else if ((irqline >= 0) && (irqline < (pdp1.type_20_sbs ? 1 : 16))) {
 		unsigned int new_state = state ? 1 : 0;
 
-		if (((pdp1.irq_state >> irqline) & 1) != new_state)
-		{
-			pdp1.irq_state = (pdp1.irq_state & ~ (1 << irqline)) | (new_state << irqline);
+		if (((pdp1.irq_state >> irqline) & 1) != new_state) {
+			pdp1.irq_state = (pdp1.irq_state & ~(1 << irqline)) | (new_state << irqline);
 
 			if ((new_state) && ((pdp1.b1 >> irqline) & 1))
 				pdp1.b2 |= (new_state << irqline);
 
-
-			field_interrupt();  /* interrupt state has changed */
+			field_interrupt(); /* interrupt state has changed */
 		}
 	}
 }
 
-
-static void pdp1_init(int index, int clock, const void *config, int (*irqcallback)(int))
+static void pdp1_init(int index, int clock, const void* config, int (*irqcallback)(int))
 {
-	const pdp1_reset_param_t *param = config;
+	const pdp1_reset_param_t* param = config;
 	int i;
 
 	/* clean-up */
-	memset (&pdp1, 0, sizeof (pdp1));
+	memset(&pdp1, 0, sizeof(pdp1));
 
 	/* set up params and callbacks */
-	for (i=0; i<64; i++)
-	{
+	for (i = 0; i < 64; i++) {
 		pdp1.extern_iot[i] = (param && param->extern_iot[i])
 										? param->extern_iot[i]
 										: null_iot;
@@ -551,31 +535,28 @@ static void pdp1_init(int index, int clock, const void *config, int (*irqcallbac
 	pdp1.hw_mul_div = (param) ? param->hw_mul_div : 0;
 	pdp1.type_20_sbs = (param) ? param->type_20_sbs : 0;
 
-	switch (pdp1.extend_support)
-	{
-	default:
+	switch (pdp1.extend_support) {
+	default :
 		pdp1.extend_support = 0;
-	case 0:		/* no extension */
+	case 0 : /* no extension */
 		pdp1.extended_address_mask = 07777;
 		pdp1.address_extension_mask = 00000;
 		break;
-	case 1:		/* 15-bit extension */
+	case 1 : /* 15-bit extension */
 		pdp1.extended_address_mask = 077777;
 		pdp1.address_extension_mask = 070000;
 		break;
-	case 2:		/* 16-bit extension */
+	case 2 : /* 16-bit extension */
 		pdp1.extended_address_mask = 0177777;
 		pdp1.address_extension_mask = 0170000;
 		break;
 	}
 
-	if (pdp1.extend_support)
-	{
+	if (pdp1.extend_support) {
 		pdp1.extern_iot[074] = lem_eem_iot;
 	}
 	pdp1.extern_iot[054] = pdp1.extern_iot[055] = pdp1.extern_iot[056] = sbs_iot;
-	if (pdp1.type_20_sbs)
-	{
+	if (pdp1.type_20_sbs) {
 		pdp1.extern_iot[050] = pdp1.extern_iot[051] = pdp1.extern_iot[052] = pdp1.extern_iot[053]
 				= type_20_sbs_iot;
 	}
@@ -584,23 +565,22 @@ static void pdp1_init(int index, int clock, const void *config, int (*irqcallbac
 	pulse_start_clear();
 }
 
-static void pdp1_reset (void)
+static void pdp1_reset(void)
 {
 	/* nothing to do */
 }
 
-static void pdp1_get_context (void *dst)
+static void pdp1_get_context(void* dst)
 {
 	if (dst)
-		*(pdp1_Regs *) dst = pdp1;
+		*(pdp1_Regs*)dst = pdp1;
 }
 
-static void pdp1_set_context (void *src)
+static void pdp1_set_context(void* src)
 {
 	if (src)
-		pdp1 = *(pdp1_Regs *) src;
+		pdp1 = *(pdp1_Regs*)src;
 }
-
 
 /*
  * flags:
@@ -611,15 +591,14 @@ static void pdp1_set_context (void *src)
 static const char instruction_kind[32] =
 {
 /* and	ior	xor	xct			cal/jda */
-	0,	3,	3,	3,	3,	0,	0,	2,
+	0, 3, 3, 3, 3, 0, 0, 2,
 /* lac	lio	dac	dap	dip	dio	dzm */
-	3,	3,	3,	3,	3,	3,	3,	0,
+	3, 3, 3, 3, 3, 3, 3, 0,
 /* add	sub	idx	isp	sad	sas	mus	dis */
-	3,	3,	3,	3,	3,	3,	3,	3,
+	3, 3, 3, 3, 3, 3, 3, 3,
 /* jmp	jsp	skp	sft	law	iot		opr */
-	1,	1,	0,	0,	0,	0,	0,	0
+	1, 1, 0, 0, 0, 0, 0, 0
 };
-
 
 /**
  * Execute instructions on this CPU until icount expires
@@ -628,91 +607,74 @@ static int pdp1_execute(int cycles)
 {
 	pdp1_ICount = cycles;
 
-	do
-	{
+	do{
 		CALL_MAME_DEBUG;
-
 
 		/*
 		 * ioh should be cleared at the end of the instruction cycle, and ios at the
 		 * start of next instruction cycle, but who cares?
 		 */
-		if (pdp1.ioh && pdp1.ios)
-		{
+		if (pdp1.ioh && pdp1.ios) {
 			pdp1.ioh = 0;
 			pdp1.ios = 0;
 		}
 
-
-		if ((! pdp1.run) && (! pdp1.rim))
-			pdp1_ICount = 0;	/* if processor is stopped, just burn cycles */
-		else if (pdp1.rim)
-		{
-			switch (pdp1.rim_step)
-			{
-			case 0:
+		if ((!pdp1.run) && (!pdp1.rim))
+			pdp1_ICount = 0; /* if processor is stopped, just burn cycles */
+		else if (pdp1.rim) {
+			switch (pdp1.rim_step) {
+			case 0 :
 				/* read first word as instruction */
 				if (pdp1.read_binary_word)
-					(*pdp1.read_binary_word)();		/* data will be transferred to IO register */
+					(*pdp1.read_binary_word)(); /* data will be transferred to IO register */
 				pdp1.rim_step = 1;
 				break;
 
-			case 1:
-				if (! pdp1.ios)
-				{	/* transfer incomplete: wait some more */
+			case 1 :
+				if (!pdp1.ios) { /* transfer incomplete: wait some more */
 					pdp1_ICount = 0;
-				}
-				else
-				{	/* data transfer complete */
+				} else { /* data transfer complete */
 					pdp1.ios = 0;
 
 					MB = IO;
-					IR = MB >> 13;		/* basic opcode */
-					if (IR == JMP)		/* jmp instruction ? */
-					{
+					IR = MB >> 13; /* basic opcode */
+					if (IR == JMP) { /* jmp instruction ? */
 						PC = (MA & ADDRESS_EXTENSION_MASK) | (MB & BASE_ADDRESS_MASK);
-						pdp1.rim = 0;	/* exit read-in mode */
+						pdp1.rim = 0; /* exit read-in mode */
 						pdp1.run = 1;
 						pdp1.rim_step = 0;
-					}
-					else if ((IR == DIO) || (IR == DAC))	/* dio or dac instruction ? */
-					{
-					/*
-					 * there is a discrepancy: the pdp1 handbook tells that only dio should be used,
-					 * but the lisp tape uses the dac instruction instead
-					 */
+					} else if ((IR == DIO) || (IR == DAC)) { /* dio or dac instruction ? */
+						/*
+						 * there is a discrepancy: the pdp1 handbook tells that only dio should be used,
+						 * but the lisp tape uses the dac instruction instead
+						 */
 						/*
 						 * Yet maintainance manual p. 6-25 states clearly that the data is located
 						 * in IO and transfered to MB, so DAC is likely to be a mistake.
 						 */
 						pdp1.rim_step = 2;
-					}
-					else
-					{
+					} else {
 						/* what the heck? */
 						if (LOG)
 							logerror("It seems this tape should not be operated in read-in mode\n");
 
-						pdp1.rim = 0;		/* exit read-in mode (right???) */
+						pdp1.rim = 0; /* exit read-in mode (right???) */
 						pdp1.rim_step = 0;
 					}
 				}
 				break;
 
-			case 2:
+			case 2 :
 				/* read second word as data */
 				if (pdp1.read_binary_word)
-					(*pdp1.read_binary_word)();		/* data will be transferred to IO register */
+					(*pdp1.read_binary_word)(); /* data will be transferred to IO register */
 				pdp1.rim_step = 3;
 				break;
 
-			case 3:
-				if (! pdp1.ios)
-				{	/* transfer incomplete: wait some more */
+			case 3 :
+				if (!pdp1.ios) { /* transfer incomplete: wait some more */
 					pdp1_ICount = 0;
-				}
-				else
-				{	/* data transfer complete */
+				} else { /* data transfer complete */
 					pdp1.ios = 0;
 
 					MA = (PC & ADDRESS_EXTENSION_MASK) | (MB & BASE_ADDRESS_MASK);
@@ -724,123 +686,104 @@ static int pdp1_execute(int cycles)
 				}
 				break;
 			}
-		}
-		else
-		{
+		} else {
 			/* yes, interrupt can occur in the midst of an instruction (impressing, huh?) */
 			/*
 			 * Note that break cannot occur during a one-cycle jump that is deferred only once,
 			 * or another break cycle.  Also, it cannot interrupt the long cycle 1 of automatic
 			 * multiply/divide.  (maintainance manual 6-19)
 			 */
-			if (pdp1.sbs_request && (! pdp1.no_sequence_break) && (! pdp1.brk_ctr))
-			{	/* begin sequence break */
+			if (pdp1.sbs_request && (!pdp1.no_sequence_break) && (!pdp1.brk_ctr)) { /* begin sequence break */
 				pdp1.brk_ctr = 1;
 			}
-			if (pdp1.brk_ctr)
-			{	/* sequence break in progress */
-				switch (pdp1.brk_ctr)
-				{
-				case 1:
+			if (pdp1.brk_ctr) { /* sequence break in progress */
+				switch (pdp1.brk_ctr) {
+				case 1 :
 					if (pdp1.cycle)
-						DECREMENT_PC;	/* set PC to point to aborted instruction, so that it can be re-run */
+						DECREMENT_PC; /* set PC to point to aborted instruction, so that it can be re-run */
 
-					pdp1.b4 |= (1 << pdp1.sbs_level);	/* set "interrupt in progress" flag */
-					pdp1.b2 &= ~(1 << pdp1.sbs_level);	/* clear interrupt request */
+					pdp1.b4 |= (1 << pdp1.sbs_level);  /* set "interrupt in progress" flag */
+					pdp1.b2 &= ~(1 << pdp1.sbs_level); /* clear interrupt request */
 					field_interrupt();
-					MA = pdp1.sbs_level << 2;	/* always 0 with standard sequence break system */
-					MB = AC;			/* save AC to MB */
-					AC = (OV << 17) | (EXD << 16) | PC;	/* save OV/EXD/PC to AC */
-					EXD = OV = 0;		/* according to maintainance manual p. 8-17 and ?-?? */
-					pdp1.cycle = pdp1.defer = pdp1.exc = 0;	/* mere guess */
-					WRITE_PDP_18BIT(MA, MB);	/* save former AC to memory */
+					MA = pdp1.sbs_level << 2;               /* always 0 with standard sequence break system */
+					MB = AC;                                /* save AC to MB */
+					AC = (OV << 17) | (EXD << 16) | PC;     /* save OV/EXD/PC to AC */
+					EXD = OV = 0;                           /* according to maintainance manual p. 8-17 and ?-?? */
+					pdp1.cycle = pdp1.defer = pdp1.exc = 0; /* mere guess */
+					WRITE_PDP_18BIT(MA, MB);                /* save former AC to memory */
 					INCREMENT_MA;
 					pdp1_ICount -= 5;
 					pdp1.brk_ctr++;
 					break;
 
-				case 2:
-					WRITE_PDP_18BIT(MA, MB = AC);	/* save former OV/EXD/PC to memory */
+				case 2 :
+					WRITE_PDP_18BIT(MA, MB = AC); /* save former OV/EXD/PC to memory */
 					INCREMENT_MA;
 					pdp1_ICount -= 5;
 					pdp1.brk_ctr++;
 					break;
 
-				case 3:
-					WRITE_PDP_18BIT(MA, MB = IO);	/* save IO to memory */
+				case 3 :
+					WRITE_PDP_18BIT(MA, MB = IO); /* save IO to memory */
 					INCREMENT_MA;
 					PC = MA;
 					pdp1_ICount -= 5;
 					pdp1.brk_ctr = 0;
 					break;
 				}
-			}
-			else
-			{
+			} else {
 				if (pdp1.no_sequence_break)
 					pdp1.no_sequence_break = 0;
 
-				if (! pdp1.cycle)
-				{	/* no instruction in progress: time to fetch a new instruction, I guess */
+				if (!pdp1.cycle) { /* no instruction in progress: time to fetch a new instruction, I guess */
 					MB = READ_PDP_18BIT(MA = PC);
 					INCREMENT_PC;
-					IR = MB >> 13;		/* basic opcode */
+					IR = MB >> 13; /* basic opcode */
 
-					if ((instruction_kind[IR] & 1) && (MB & 010000))
-					{
+					if ((instruction_kind[IR] & 1) && (MB & 010000)) {
 						pdp1.defer = 1;
-						pdp1.cycle = 1;			/* instruction shall be executed later */
+						pdp1.cycle = 1; /* instruction shall be executed later */
 
 						/* detect deferred one-cycle jumps */
-						if ((IR == JMP) || (IR == JSP))
-						{
+						if ((IR == JMP) || (IR == JSP)) {
 							pdp1.no_sequence_break = 1;
 							/* detect JMP *(4*n+1) to memory module 0 if in sequence break mode */
-							if (((MB & 0777703) == 0610001) && (pdp1.sbm) && ! (MA & 0170000))
-							{
+							if (((MB & 0777703) == 0610001) && (pdp1.sbm) && !(MA & 0170000)) {
 								int level = (MB & 0000074) >> 2;
 
-								if ((pdp1.type_20_sbs) || (level == 0))
-								{
+								if ((pdp1.type_20_sbs) || (level == 0)) {
 									pdp1.b4 &= ~(1 << level);
 									field_interrupt();
 									if (pdp1.extend_support)
-										EXD = 1;	/* according to maintainance manual p. 6-33 */
+										EXD = 1; /* according to maintainance manual p. 6-33 */
 									pdp1.sbs_restore = 1;
 								}
 							}
 						}
-					}
-					else if (instruction_kind[IR] & 2)
-						pdp1.cycle = 1;			/* instruction shall be executed later */
+					} else if (instruction_kind[IR] & 2)
+						pdp1.cycle = 1; /* instruction shall be executed later */
 					else
-						execute_instruction();	/* execute instruction at once */
+						execute_instruction(); /* execute instruction at once */
 
 					pdp1_ICount -= 5;
-				}
-				else if (pdp1.defer)
-				{	/* defer cycle : handle indirect addressing */
+				} else if (pdp1.defer) { /* defer cycle : handle indirect addressing */
 					MA = (PC & ADDRESS_EXTENSION_MASK) | (MB & BASE_ADDRESS_MASK);
 
 					MB = READ_PDP_18BIT(MA);
 
 					/* determinate new value of pdp1.defer */
-					if (EXD)
-					{
+					if (EXD) {
 						pdp1.defer = 0;
 						pdp1.exc = 1;
-					}
-					else
+					} else
 						pdp1.defer = (MB & 010000) ? 1 : 0;
 
 					/* execute JMP and JSP immediately if applicable */
-					if ((! pdp1.defer) && (! (instruction_kind[IR] & 2)))
-					{
-						execute_instruction();	/* execute instruction at once */
+					if ((!pdp1.defer) && (!(instruction_kind[IR] & 2))) {
+						execute_instruction(); /* execute instruction at once */
 						pdp1.exc = 0;
 
-						if (pdp1.sbs_restore)
-						{	/* interrupt return: according to maintainance manual p. 6-33 */
+						if (pdp1.sbs_restore) { /* interrupt return: according to maintainance manual p. 6-33 */
 							if (pdp1.extend_support)
 								EXD = (MB >> 16) & 1;
 							OV = (MB >> 17) & 1;
@@ -849,316 +792,299 @@ static int pdp1_execute(int cycles)
 					}
 
 					pdp1_ICount -= 5;
-				}
-				else
-				{	/* memory reference instruction in cycle 1 */
-					if (pdp1.exc)
-					{
+				} else { /* memory reference instruction in cycle 1 */
+					if (pdp1.exc) {
 						MA = MB & EXTENDED_ADDRESS_MASK;
 						pdp1.exc = 0;
-					}
-					else
+					} else
 						MA = (PC & ADDRESS_EXTENSION_MASK) | (MB & BASE_ADDRESS_MASK);
 
-					execute_instruction();	/* execute instruction */
+					execute_instruction(); /* execute instruction */
 
 					pdp1_ICount -= 5;
 				}
 
-				if ((pdp1.sngl_inst) && (! pdp1.cycle))
+				if ((pdp1.sngl_inst) && (!pdp1.cycle))
 					pdp1.run = 0;
 			}
 			if (pdp1.sngl_step)
 				pdp1.run = 0;
 		}
-	}
-	while (pdp1_ICount > 0);
+	}while (pdp1_ICount > 0);
 
 	return cycles - pdp1_ICount;
 }
 
-
-static unsigned pdp1_dasm (char *buffer, unsigned pc)
+static unsigned pdp1_dasm(char* buffer, unsigned pc)
 {
 #ifdef MAME_DEBUG
-	return dasmpdp1 (buffer, pc);
+	return dasmpdp1(buffer, pc);
 #else
-	sprintf (buffer, "0%06o", READ_PDP_18BIT (pc));
+	sprintf(buffer, "0%06o", READ_PDP_18BIT(pc));
 	return 1;
 #endif
 }
 
-
-static void pdp1_set_info(UINT32 state, union cpuinfo *info)
+static void pdp1_set_info(UINT32 state, union cpuinfo* info)
 {
-	switch (state)
-	{
+	switch (state) {
 	/* the following bits of info are set as 64-bit signed integers */
-	case CPUINFO_INT_INPUT_STATE + 0:
-	case CPUINFO_INT_INPUT_STATE + 1:
-	case CPUINFO_INT_INPUT_STATE + 2:
-	case CPUINFO_INT_INPUT_STATE + 3:
-	case CPUINFO_INT_INPUT_STATE + 4:
-	case CPUINFO_INT_INPUT_STATE + 5:
-	case CPUINFO_INT_INPUT_STATE + 6:
-	case CPUINFO_INT_INPUT_STATE + 7:
-	case CPUINFO_INT_INPUT_STATE + 8:
-	case CPUINFO_INT_INPUT_STATE + 9:
-	case CPUINFO_INT_INPUT_STATE + 10:
-	case CPUINFO_INT_INPUT_STATE + 11:
-	case CPUINFO_INT_INPUT_STATE + 12:
-	case CPUINFO_INT_INPUT_STATE + 13:
-	case CPUINFO_INT_INPUT_STATE + 14:
-	case CPUINFO_INT_INPUT_STATE + 15:			pdp1_set_irq_line(state-CPUINFO_INT_INPUT_STATE, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + 0 :
+	case CPUINFO_INT_INPUT_STATE + 1 :
+	case CPUINFO_INT_INPUT_STATE + 2 :
+	case CPUINFO_INT_INPUT_STATE + 3 :
+	case CPUINFO_INT_INPUT_STATE + 4 :
+	case CPUINFO_INT_INPUT_STATE + 5 :
+	case CPUINFO_INT_INPUT_STATE + 6 :
+	case CPUINFO_INT_INPUT_STATE + 7 :
+	case CPUINFO_INT_INPUT_STATE + 8 :
+	case CPUINFO_INT_INPUT_STATE + 9 :
+	case CPUINFO_INT_INPUT_STATE + 10 :
+	case CPUINFO_INT_INPUT_STATE + 11 :
+	case CPUINFO_INT_INPUT_STATE + 12 :
+	case CPUINFO_INT_INPUT_STATE + 13 :
+	case CPUINFO_INT_INPUT_STATE + 14 :
+	case CPUINFO_INT_INPUT_STATE + 15 :                      pdp1_set_irq_line(state - CPUINFO_INT_INPUT_STATE, info->i); break;
 
-	case CPUINFO_INT_SP:						(void) info->i;	/* no SP */					break;
-	case CPUINFO_INT_PC:
-	case CPUINFO_INT_REGISTER + PDP1_PC:		PC = info->i & EXTENDED_ADDRESS_MASK;		break;
-	case CPUINFO_INT_REGISTER + PDP1_IR:		IR = info->i & 037; /* weird idea */		break;
-	case CPUINFO_INT_REGISTER + PDP1_MB:		MB = info->i & 0777777;						break;
-	case CPUINFO_INT_REGISTER + PDP1_MA:		MA = info->i & EXTENDED_ADDRESS_MASK;		break;
-	case CPUINFO_INT_REGISTER + PDP1_AC:		AC = info->i & 0777777;						break;
-	case CPUINFO_INT_REGISTER + PDP1_IO:		IO = info->i & 0777777;						break;
-	case CPUINFO_INT_REGISTER + PDP1_OV:		OV = info->i ? 1 : 0;						break;
-	case CPUINFO_INT_REGISTER + PDP1_PF:		FLAGS = info->i & 077;						break;
-	case CPUINFO_INT_REGISTER + PDP1_PF1:		WRITEFLAG(1, info->i ? 1 : 0);				break;
-	case CPUINFO_INT_REGISTER + PDP1_PF2:		WRITEFLAG(2, info->i ? 1 : 0);				break;
-	case CPUINFO_INT_REGISTER + PDP1_PF3:		WRITEFLAG(3, info->i ? 1 : 0);				break;
-	case CPUINFO_INT_REGISTER + PDP1_PF4:		WRITEFLAG(4, info->i ? 1 : 0);				break;
-	case CPUINFO_INT_REGISTER + PDP1_PF5:		WRITEFLAG(5, info->i ? 1 : 0);				break;
-	case CPUINFO_INT_REGISTER + PDP1_PF6:		WRITEFLAG(6, info->i ? 1 : 0);				break;
-	case CPUINFO_INT_REGISTER + PDP1_TA:		pdp1.ta = info->i & 0177777 /*07777 with simpler control panel*/; break;
-	case CPUINFO_INT_REGISTER + PDP1_TW:		pdp1.tw = info->i & 0777777;				break;
-	case CPUINFO_INT_REGISTER + PDP1_SS:		SENSE_SW = info->i & 077;					break;
-	case CPUINFO_INT_REGISTER + PDP1_SS1:		WRITESENSE(1, info->i ? 1 : 0);				break;
-	case CPUINFO_INT_REGISTER + PDP1_SS2:		WRITESENSE(2, info->i ? 1 : 0);				break;
-	case CPUINFO_INT_REGISTER + PDP1_SS3:		WRITESENSE(3, info->i ? 1 : 0);				break;
-	case CPUINFO_INT_REGISTER + PDP1_SS4:		WRITESENSE(4, info->i ? 1 : 0);				break;
-	case CPUINFO_INT_REGISTER + PDP1_SS5:		WRITESENSE(5, info->i ? 1 : 0);				break;
-	case CPUINFO_INT_REGISTER + PDP1_SS6:		WRITESENSE(6, info->i ? 1 : 0);				break;
-	case CPUINFO_INT_REGISTER + PDP1_SNGL_STEP:	pdp1.sngl_step = info->i ? 1 : 0;			break;
-	case CPUINFO_INT_REGISTER + PDP1_SNGL_INST:	pdp1.sngl_inst = info->i ? 1 : 0;			break;
-	case CPUINFO_INT_REGISTER + PDP1_EXTEND_SW:	pdp1.extend_sw = info->i ? 1 : 0;			break;
-	case CPUINFO_INT_REGISTER + PDP1_RUN:		pdp1.run = info->i ? 1 : 0;					break;
+	case CPUINFO_INT_SP :                                            (void)info->i; /* no SP */ break;
+	case CPUINFO_INT_PC :
+	case CPUINFO_INT_REGISTER + PDP1_PC :            PC = info->i & EXTENDED_ADDRESS_MASK; break;
+	case CPUINFO_INT_REGISTER + PDP1_IR :            IR = info->i & 037; /* weird idea */ break;
+	case CPUINFO_INT_REGISTER + PDP1_MB :            MB = info->i & 0777777; break;
+	case CPUINFO_INT_REGISTER + PDP1_MA :            MA = info->i & EXTENDED_ADDRESS_MASK; break;
+	case CPUINFO_INT_REGISTER + PDP1_AC :            AC = info->i & 0777777; break;
+	case CPUINFO_INT_REGISTER + PDP1_IO :            IO = info->i & 0777777; break;
+	case CPUINFO_INT_REGISTER + PDP1_OV :            OV = info->i ? 1 : 0; break;
+	case CPUINFO_INT_REGISTER + PDP1_PF :            FLAGS = info->i & 077; break;
+	case CPUINFO_INT_REGISTER + PDP1_PF1 :           WRITEFLAG(1, info->i ? 1 : 0); break;
+	case CPUINFO_INT_REGISTER + PDP1_PF2 :           WRITEFLAG(2, info->i ? 1 : 0); break;
+	case CPUINFO_INT_REGISTER + PDP1_PF3 :           WRITEFLAG(3, info->i ? 1 : 0); break;
+	case CPUINFO_INT_REGISTER + PDP1_PF4 :           WRITEFLAG(4, info->i ? 1 : 0); break;
+	case CPUINFO_INT_REGISTER + PDP1_PF5 :           WRITEFLAG(5, info->i ? 1 : 0); break;
+	case CPUINFO_INT_REGISTER + PDP1_PF6 :           WRITEFLAG(6, info->i ? 1 : 0); break;
+	case CPUINFO_INT_REGISTER + PDP1_TA :            pdp1.ta = info->i & 0177777 /*07777 with simpler control panel*/; break;
+	case CPUINFO_INT_REGISTER + PDP1_TW :            pdp1.tw = info->i & 0777777; break;
+	case CPUINFO_INT_REGISTER + PDP1_SS :            SENSE_SW = info->i & 077; break;
+	case CPUINFO_INT_REGISTER + PDP1_SS1 :           WRITESENSE(1, info->i ? 1 : 0); break;
+	case CPUINFO_INT_REGISTER + PDP1_SS2 :           WRITESENSE(2, info->i ? 1 : 0); break;
+	case CPUINFO_INT_REGISTER + PDP1_SS3 :           WRITESENSE(3, info->i ? 1 : 0); break;
+	case CPUINFO_INT_REGISTER + PDP1_SS4 :           WRITESENSE(4, info->i ? 1 : 0); break;
+	case CPUINFO_INT_REGISTER + PDP1_SS5 :           WRITESENSE(5, info->i ? 1 : 0); break;
+	case CPUINFO_INT_REGISTER + PDP1_SS6 :           WRITESENSE(6, info->i ? 1 : 0); break;
+	case CPUINFO_INT_REGISTER + PDP1_SNGL_STEP :     pdp1.sngl_step = info->i ? 1 : 0; break;
+	case CPUINFO_INT_REGISTER + PDP1_SNGL_INST :     pdp1.sngl_inst = info->i ? 1 : 0; break;
+	case CPUINFO_INT_REGISTER + PDP1_EXTEND_SW :     pdp1.extend_sw = info->i ? 1 : 0; break;
+	case CPUINFO_INT_REGISTER + PDP1_RUN :           pdp1.run = info->i ? 1 : 0; break;
 #if LOG
-	case CPUINFO_INT_REGISTER + PDP1_CYC:		logerror("pdp1_set_reg to cycle flip-flop ignored\n");/* no way!*/ break;
-	case CPUINFO_INT_REGISTER + PDP1_DEFER:		logerror("pdp1_set_reg to defer flip-flop ignored\n");/* no way!*/ break;
-	case CPUINFO_INT_REGISTER + PDP1_BRK_CTR:	logerror("pdp1_set_reg to break counter ignored\n");/* no way!*/ break;
+	case CPUINFO_INT_REGISTER + PDP1_CYC :           logerror("pdp1_set_reg to cycle flip-flop ignored\n"); /* no way!*/ break;
+	case CPUINFO_INT_REGISTER + PDP1_DEFER :         logerror("pdp1_set_reg to defer flip-flop ignored\n"); /* no way!*/ break;
+	case CPUINFO_INT_REGISTER + PDP1_BRK_CTR :       logerror("pdp1_set_reg to break counter ignored\n"); /* no way!*/ break;
 #endif
-	case CPUINFO_INT_REGISTER + PDP1_RIM:		pdp1.rim = info->i ? 1 : 0;					break;
-	case CPUINFO_INT_REGISTER + PDP1_SBM:		pdp1.sbm = info->i ? 1 : 0;					break;
-	case CPUINFO_INT_REGISTER + PDP1_EXD:		EXD = (pdp1.extend_support && info->i) ? 1 : 0; break;
+	case CPUINFO_INT_REGISTER + PDP1_RIM :           pdp1.rim = info->i ? 1 : 0; break;
+	case CPUINFO_INT_REGISTER + PDP1_SBM :           pdp1.sbm = info->i ? 1 : 0; break;
+	case CPUINFO_INT_REGISTER + PDP1_EXD :           EXD = (pdp1.extend_support && info->i) ? 1 : 0; break;
 #if LOG
-	case CPUINFO_INT_REGISTER + PDP1_IOC:		logerror("pdp1_set_reg to ioc flip-flop ignored\n");/* no way!*/ break;
-	case CPUINFO_INT_REGISTER + PDP1_IOH:		logerror("pdp1_set_reg to ioh flip-flop ignored\n");/* no way!*/ break;
-	case CPUINFO_INT_REGISTER + PDP1_IOS:		logerror("pdp1_set_reg to ios flip-flop ignored\n");/* no way!*/ break;
+	case CPUINFO_INT_REGISTER + PDP1_IOC :           logerror("pdp1_set_reg to ioc flip-flop ignored\n"); /* no way!*/ break;
+	case CPUINFO_INT_REGISTER + PDP1_IOH :           logerror("pdp1_set_reg to ioh flip-flop ignored\n"); /* no way!*/ break;
+	case CPUINFO_INT_REGISTER + PDP1_IOS :           logerror("pdp1_set_reg to ios flip-flop ignored\n"); /* no way!*/ break;
 #endif
-	case CPUINFO_INT_REGISTER + PDP1_START_CLEAR:	pulse_start_clear();					break;
-	case CPUINFO_INT_REGISTER + PDP1_IO_COMPLETE:	pdp1.ios = 1;							break;
+	case CPUINFO_INT_REGISTER + PDP1_START_CLEAR :   pulse_start_clear(); break;
+	case CPUINFO_INT_REGISTER + PDP1_IO_COMPLETE :   pdp1.ios = 1; break;
 	}
 }
 
-
-void pdp1_get_info(UINT32 state, union cpuinfo *info)
+void pdp1_get_info(UINT32 state, union cpuinfo* info)
 {
-	switch (state)
-	{
+	switch (state) {
 	/* the following bits of info are returned as 64-bit signed integers */
-	case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(pdp1);					break;
-	case CPUINFO_INT_INPUT_LINES:						info->i = 16;							break;
-	case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
-	case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_BE;	/*don't care*/	break;
-	case CPUINFO_INT_CLOCK_DIVIDER:					info->i = 1;							break;
-	case CPUINFO_INT_MIN_INSTRUCTION_BYTES:			info->i = 4;							break;
-	case CPUINFO_INT_MAX_INSTRUCTION_BYTES:			info->i = 4;							break;
-	case CPUINFO_INT_MIN_CYCLES:					info->i = 5;	/* 5us cycle time */	break;
-	case CPUINFO_INT_MAX_CYCLES:					info->i = 31;	/* we emulate individual 5us cycle, but MUL/DIV have longer timings */	break;
+	case CPUINFO_INT_CONTEXT_SIZE :                                  info->i = sizeof(pdp1); break;
+	case CPUINFO_INT_INPUT_LINES :                                           info->i = 16; break;
+	case CPUINFO_INT_DEFAULT_IRQ_VECTOR :                    info->i = 0; break;
+	case CPUINFO_INT_ENDIANNESS :                                    info->i = CPU_IS_BE; /*don't care*/ break;
+	case CPUINFO_INT_CLOCK_DIVIDER :                                 info->i = 1; break;
+	case CPUINFO_INT_MIN_INSTRUCTION_BYTES :                 info->i = 4; break;
+	case CPUINFO_INT_MAX_INSTRUCTION_BYTES :                 info->i = 4; break;
+	case CPUINFO_INT_MIN_CYCLES :                                    info->i = 5; /* 5us cycle time */ break;
+	case CPUINFO_INT_MAX_CYCLES :                                    info->i = 31; /* we emulate individual 5us cycle, but MUL/DIV have longer timings */ break;
 
-	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM:	info->i = 32;					break;
-	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM: info->i = 18;	/*16+2 ignored bits to make double word address*/	break;
-	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM: info->i = 0;					break;
-	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_DATA:	info->i = 0;					break;
-	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_DATA: 	info->i = 0;					break;
-	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_DATA: 	info->i = 0;					break;
-	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO:		info->i = 0;					break;
-	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO: 		info->i = 0;					break;
-	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO: 		info->i = 0;					break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 32; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 18; /*16+2 ignored bits to make double word address*/ break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM : info->i = 0; break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO :              info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO :              info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO :              info->i = 0; break;
 
-	case CPUINFO_INT_SP:							info->i = 0;	/* no SP */				break;
-	case CPUINFO_INT_PC:							info->i = PC;							break;
-	case CPUINFO_INT_PREVIOUSPC:					info->i = 0;	/* TODO??? */			break;
+	case CPUINFO_INT_SP :                                                    info->i = 0; /* no SP */ break;
+	case CPUINFO_INT_PC :                                                    info->i = PC; break;
+	case CPUINFO_INT_PREVIOUSPC :                                    info->i = 0; /* TODO??? */ break;
 
-	case CPUINFO_INT_INPUT_STATE + 0:
-	case CPUINFO_INT_INPUT_STATE + 1:
-	case CPUINFO_INT_INPUT_STATE + 2:
-	case CPUINFO_INT_INPUT_STATE + 3:
-	case CPUINFO_INT_INPUT_STATE + 4:
-	case CPUINFO_INT_INPUT_STATE + 5:
-	case CPUINFO_INT_INPUT_STATE + 6:
-	case CPUINFO_INT_INPUT_STATE + 7:
-	case CPUINFO_INT_INPUT_STATE + 8:
-	case CPUINFO_INT_INPUT_STATE + 9:
-	case CPUINFO_INT_INPUT_STATE + 10:
-	case CPUINFO_INT_INPUT_STATE + 11:
-	case CPUINFO_INT_INPUT_STATE + 12:
-	case CPUINFO_INT_INPUT_STATE + 13:
-	case CPUINFO_INT_INPUT_STATE + 14:
-	case CPUINFO_INT_INPUT_STATE + 15:				info->i = (pdp1.irq_state >> (state-CPUINFO_INT_INPUT_STATE)) & 1;	break;
+	case CPUINFO_INT_INPUT_STATE + 0 :
+	case CPUINFO_INT_INPUT_STATE + 1 :
+	case CPUINFO_INT_INPUT_STATE + 2 :
+	case CPUINFO_INT_INPUT_STATE + 3 :
+	case CPUINFO_INT_INPUT_STATE + 4 :
+	case CPUINFO_INT_INPUT_STATE + 5 :
+	case CPUINFO_INT_INPUT_STATE + 6 :
+	case CPUINFO_INT_INPUT_STATE + 7 :
+	case CPUINFO_INT_INPUT_STATE + 8 :
+	case CPUINFO_INT_INPUT_STATE + 9 :
+	case CPUINFO_INT_INPUT_STATE + 10 :
+	case CPUINFO_INT_INPUT_STATE + 11 :
+	case CPUINFO_INT_INPUT_STATE + 12 :
+	case CPUINFO_INT_INPUT_STATE + 13 :
+	case CPUINFO_INT_INPUT_STATE + 14 :
+	case CPUINFO_INT_INPUT_STATE + 15 :                              info->i = (pdp1.irq_state >> (state - CPUINFO_INT_INPUT_STATE)) & 1; break;
 
-	case CPUINFO_INT_REGISTER + PDP1_PC:			info->i = PC;							break;
-	case CPUINFO_INT_REGISTER + PDP1_IR:			info->i = IR;							break;
-	case CPUINFO_INT_REGISTER + PDP1_MB:			info->i = MB;							break;
-	case CPUINFO_INT_REGISTER + PDP1_MA:			info->i = MA;							break;
-	case CPUINFO_INT_REGISTER + PDP1_AC:			info->i = AC;							break;
-	case CPUINFO_INT_REGISTER + PDP1_IO:			info->i = IO;							break;
-	case CPUINFO_INT_REGISTER + PDP1_OV:			info->i = OV;							break;
-	case CPUINFO_INT_REGISTER + PDP1_PF:			info->i = FLAGS;						break;
-	case CPUINFO_INT_REGISTER + PDP1_PF1:			info->i = READFLAG(1);					break;
-	case CPUINFO_INT_REGISTER + PDP1_PF2:			info->i = READFLAG(2);					break;
-	case CPUINFO_INT_REGISTER + PDP1_PF3:			info->i = READFLAG(3);					break;
-	case CPUINFO_INT_REGISTER + PDP1_PF4:			info->i = READFLAG(4);					break;
-	case CPUINFO_INT_REGISTER + PDP1_PF5:			info->i = READFLAG(5);					break;
-	case CPUINFO_INT_REGISTER + PDP1_PF6:			info->i = READFLAG(6);					break;
-	case CPUINFO_INT_REGISTER + PDP1_TA:			info->i = pdp1.ta;						break;
-	case CPUINFO_INT_REGISTER + PDP1_TW:			info->i = pdp1.tw;						break;
-	case CPUINFO_INT_REGISTER + PDP1_SS:			info->i = SENSE_SW;						break;
-	case CPUINFO_INT_REGISTER + PDP1_SS1:			info->i = READSENSE(1);					break;
-	case CPUINFO_INT_REGISTER + PDP1_SS2:			info->i = READSENSE(2);					break;
-	case CPUINFO_INT_REGISTER + PDP1_SS3:			info->i = READSENSE(3);					break;
-	case CPUINFO_INT_REGISTER + PDP1_SS4:			info->i = READSENSE(4);					break;
-	case CPUINFO_INT_REGISTER + PDP1_SS5:			info->i = READSENSE(5);					break;
-	case CPUINFO_INT_REGISTER + PDP1_SS6:			info->i = READSENSE(6);					break;
-	case CPUINFO_INT_REGISTER + PDP1_SNGL_STEP:		info->i = pdp1.sngl_step;				break;
-	case CPUINFO_INT_REGISTER + PDP1_SNGL_INST:		info->i = pdp1.sngl_inst;				break;
-	case CPUINFO_INT_REGISTER + PDP1_EXTEND_SW:		info->i = pdp1.extend_sw;				break;
-	case CPUINFO_INT_REGISTER + PDP1_RUN:			info->i = pdp1.run;						break;
-	case CPUINFO_INT_REGISTER + PDP1_CYC:			info->i = pdp1.cycle;					break;
-	case CPUINFO_INT_REGISTER + PDP1_DEFER:			info->i = pdp1.defer;					break;
-	case CPUINFO_INT_REGISTER + PDP1_BRK_CTR:		info->i = pdp1.brk_ctr;					break;
-	case CPUINFO_INT_REGISTER + PDP1_RIM:			info->i = pdp1.rim;						break;
-	case CPUINFO_INT_REGISTER + PDP1_SBM:			info->i = pdp1.sbm;						break;
-	case CPUINFO_INT_REGISTER + PDP1_EXD:			info->i = EXD;							break;
-	case CPUINFO_INT_REGISTER + PDP1_IOC:			info->i = pdp1.ioc;						break;
-	case CPUINFO_INT_REGISTER + PDP1_IOH:			info->i = pdp1.ioh;						break;
-	case CPUINFO_INT_REGISTER + PDP1_IOS:			info->i = pdp1.ios;						break;
+	case CPUINFO_INT_REGISTER + PDP1_PC :                    info->i = PC; break;
+	case CPUINFO_INT_REGISTER + PDP1_IR :                    info->i = IR; break;
+	case CPUINFO_INT_REGISTER + PDP1_MB :                    info->i = MB; break;
+	case CPUINFO_INT_REGISTER + PDP1_MA :                    info->i = MA; break;
+	case CPUINFO_INT_REGISTER + PDP1_AC :                    info->i = AC; break;
+	case CPUINFO_INT_REGISTER + PDP1_IO :                    info->i = IO; break;
+	case CPUINFO_INT_REGISTER + PDP1_OV :                    info->i = OV; break;
+	case CPUINFO_INT_REGISTER + PDP1_PF :                    info->i = FLAGS; break;
+	case CPUINFO_INT_REGISTER + PDP1_PF1 :                   info->i = READFLAG(1); break;
+	case CPUINFO_INT_REGISTER + PDP1_PF2 :                   info->i = READFLAG(2); break;
+	case CPUINFO_INT_REGISTER + PDP1_PF3 :                   info->i = READFLAG(3); break;
+	case CPUINFO_INT_REGISTER + PDP1_PF4 :                   info->i = READFLAG(4); break;
+	case CPUINFO_INT_REGISTER + PDP1_PF5 :                   info->i = READFLAG(5); break;
+	case CPUINFO_INT_REGISTER + PDP1_PF6 :                   info->i = READFLAG(6); break;
+	case CPUINFO_INT_REGISTER + PDP1_TA :                    info->i = pdp1.ta; break;
+	case CPUINFO_INT_REGISTER + PDP1_TW :                    info->i = pdp1.tw; break;
+	case CPUINFO_INT_REGISTER + PDP1_SS :                    info->i = SENSE_SW; break;
+	case CPUINFO_INT_REGISTER + PDP1_SS1 :                   info->i = READSENSE(1); break;
+	case CPUINFO_INT_REGISTER + PDP1_SS2 :                   info->i = READSENSE(2); break;
+	case CPUINFO_INT_REGISTER + PDP1_SS3 :                   info->i = READSENSE(3); break;
+	case CPUINFO_INT_REGISTER + PDP1_SS4 :                   info->i = READSENSE(4); break;
+	case CPUINFO_INT_REGISTER + PDP1_SS5 :                   info->i = READSENSE(5); break;
+	case CPUINFO_INT_REGISTER + PDP1_SS6 :                   info->i = READSENSE(6); break;
+	case CPUINFO_INT_REGISTER + PDP1_SNGL_STEP :             info->i = pdp1.sngl_step; break;
+	case CPUINFO_INT_REGISTER + PDP1_SNGL_INST :             info->i = pdp1.sngl_inst; break;
+	case CPUINFO_INT_REGISTER + PDP1_EXTEND_SW :             info->i = pdp1.extend_sw; break;
+	case CPUINFO_INT_REGISTER + PDP1_RUN :                   info->i = pdp1.run; break;
+	case CPUINFO_INT_REGISTER + PDP1_CYC :                   info->i = pdp1.cycle; break;
+	case CPUINFO_INT_REGISTER + PDP1_DEFER :                 info->i = pdp1.defer; break;
+	case CPUINFO_INT_REGISTER + PDP1_BRK_CTR :               info->i = pdp1.brk_ctr; break;
+	case CPUINFO_INT_REGISTER + PDP1_RIM :                   info->i = pdp1.rim; break;
+	case CPUINFO_INT_REGISTER + PDP1_SBM :                   info->i = pdp1.sbm; break;
+	case CPUINFO_INT_REGISTER + PDP1_EXD :                   info->i = EXD; break;
+	case CPUINFO_INT_REGISTER + PDP1_IOC :                   info->i = pdp1.ioc; break;
+	case CPUINFO_INT_REGISTER + PDP1_IOH :                   info->i = pdp1.ioh; break;
+	case CPUINFO_INT_REGISTER + PDP1_IOS :                   info->i = pdp1.ios; break;
 
 	/* the following bits of info are returned as pointers to data or functions */
-	case CPUINFO_PTR_SET_INFO:						info->setinfo = pdp1_set_info;			break;
-	case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = pdp1_get_context;	break;
-	case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = pdp1_set_context;	break;
-	case CPUINFO_PTR_INIT:							info->init = pdp1_init;					break;
-	case CPUINFO_PTR_RESET:							info->reset = pdp1_reset;				break;
-	case CPUINFO_PTR_EXECUTE:						info->execute = pdp1_execute;			break;
-	case CPUINFO_PTR_BURN:							info->burn = NULL;						break;
+	case CPUINFO_PTR_SET_INFO :                                              info->setinfo = pdp1_set_info; break;
+	case CPUINFO_PTR_GET_CONTEXT :                                   info->getcontext = pdp1_get_context; break;
+	case CPUINFO_PTR_SET_CONTEXT :                                   info->setcontext = pdp1_set_context; break;
+	case CPUINFO_PTR_INIT :                                                  info->init = pdp1_init; break;
+	case CPUINFO_PTR_RESET :                                                 info->reset = pdp1_reset; break;
+	case CPUINFO_PTR_EXECUTE :                                               info->execute = pdp1_execute; break;
+	case CPUINFO_PTR_BURN :                                                  info->burn = NULL; break;
 
-	case CPUINFO_PTR_DISASSEMBLE:					info->disassemble = pdp1_dasm;			break;
-	case CPUINFO_PTR_INSTRUCTION_COUNTER:			info->icount = &pdp1_ICount;			break;
-	case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = pdp1_reg_layout;				break;
-	case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = pdp1_win_layout;				break;
+	case CPUINFO_PTR_DISASSEMBLE :                                   info->disassemble = pdp1_dasm; break;
+	case CPUINFO_PTR_INSTRUCTION_COUNTER :                   info->icount = &pdp1_ICount; break;
+	case CPUINFO_PTR_REGISTER_LAYOUT :                               info->p = pdp1_reg_layout; break;
+	case CPUINFO_PTR_WINDOW_LAYOUT :                                 info->p = pdp1_win_layout; break;
 
 	/* the following bits of info are returned as NULL-terminated strings */
-	case CPUINFO_STR_NAME: 							strcpy(info->s = cpuintrf_temp_str(), "PDP1");	break;
-	case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "DEC PDP-1");	break;
-	case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "2.0");	break;
-	case CPUINFO_STR_CORE_FILE:						strcpy(info->s = cpuintrf_temp_str(), __FILE__);	break;
-	case CPUINFO_STR_CORE_CREDITS:					strcpy(info->s = cpuintrf_temp_str(),
-															"Brian Silverman (original Java Source)\n"
-															"Vadim Gerasimov (original Java Source)\n"
-															"Chris Salomon (MESS driver)\n"
-															"Raphael Nabet (MESS driver)\n");
-													break;
-
-    case CPUINFO_STR_FLAGS:
-		sprintf(info->s = cpuintrf_temp_str(), "%c%c%c%c%c%c-%c%c%c%c%c%c",
-				 (FLAGS & 040) ? '1' : '.',
-				 (FLAGS & 020) ? '2' : '.',
-				 (FLAGS & 010) ? '3' : '.',
-				 (FLAGS & 004) ? '4' : '.',
-				 (FLAGS & 002) ? '5' : '.',
-				 (FLAGS & 001) ? '6' : '.',
-				 (SENSE_SW & 040) ? '1' : '.',
-				 (SENSE_SW & 020) ? '2' : '.',
-				 (SENSE_SW & 010) ? '3' : '.',
-				 (SENSE_SW & 004) ? '4' : '.',
-				 (SENSE_SW & 002) ? '5' : '.',
-				 (SENSE_SW & 001) ? '6' : '.');
+	case CPUINFO_STR_NAME :                                                  strcpy(info->s = cpuintrf_temp_str(), "PDP1"); break;
+	case CPUINFO_STR_CORE_FAMILY :                                   strcpy(info->s = cpuintrf_temp_str(), "DEC PDP-1"); break;
+	case CPUINFO_STR_CORE_VERSION :                                  strcpy(info->s = cpuintrf_temp_str(), "2.0"); break;
+	case CPUINFO_STR_CORE_FILE :                                             strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
+	case CPUINFO_STR_CORE_CREDITS :                                  strcpy(info->s = cpuintrf_temp_str(),
+			"Brian Silverman (original Java Source)\n"
+			"Vadim Gerasimov (original Java Source)\n"
+			"Chris Salomon (MESS driver)\n"
+			"Raphael Nabet (MESS driver)\n");
 		break;
 
+	case CPUINFO_STR_FLAGS :
+		sprintf(info->s = cpuintrf_temp_str(), "%c%c%c%c%c%c-%c%c%c%c%c%c",
+			(FLAGS & 040) ? '1' : '.',
+			(FLAGS & 020) ? '2' : '.',
+			(FLAGS & 010) ? '3' : '.',
+			(FLAGS & 004) ? '4' : '.',
+			(FLAGS & 002) ? '5' : '.',
+			(FLAGS & 001) ? '6' : '.',
+			(SENSE_SW & 040) ? '1' : '.',
+			(SENSE_SW & 020) ? '2' : '.',
+			(SENSE_SW & 010) ? '3' : '.',
+			(SENSE_SW & 004) ? '4' : '.',
+			(SENSE_SW & 002) ? '5' : '.',
+			(SENSE_SW & 001) ? '6' : '.');
+		break;
 
-	case CPUINFO_STR_REGISTER + PDP1_PC:			sprintf(info->s = cpuintrf_temp_str(), "PC:0%06o", PC); break;
-	case CPUINFO_STR_REGISTER + PDP1_IR:			sprintf(info->s = cpuintrf_temp_str(), "IR:0%02o", IR); break;
-	case CPUINFO_STR_REGISTER + PDP1_MB:			sprintf(info->s = cpuintrf_temp_str(), "MB:0%06o", MB); break;
-	case CPUINFO_STR_REGISTER + PDP1_MA:			sprintf(info->s = cpuintrf_temp_str(), "MA:0%06o", MA); break;
-	case CPUINFO_STR_REGISTER + PDP1_AC:			sprintf(info->s = cpuintrf_temp_str(), "AC:0%06o", AC); break;
-	case CPUINFO_STR_REGISTER + PDP1_IO:			sprintf(info->s = cpuintrf_temp_str(), "IO:0%06o", IO); break;
-	case CPUINFO_STR_REGISTER + PDP1_OV:			sprintf(info->s = cpuintrf_temp_str(), "OV:%X", OV); break;
-	case CPUINFO_STR_REGISTER + PDP1_PF:			sprintf(info->s = cpuintrf_temp_str(), "FLAGS:0%02o", FLAGS); break;
-	case CPUINFO_STR_REGISTER + PDP1_PF1:			sprintf(info->s = cpuintrf_temp_str(), "FLAG1:%X", READFLAG(1)); break;
-	case CPUINFO_STR_REGISTER + PDP1_PF2:			sprintf(info->s = cpuintrf_temp_str(), "FLAG2:%X", READFLAG(2)); break;
-	case CPUINFO_STR_REGISTER + PDP1_PF3:			sprintf(info->s = cpuintrf_temp_str(), "FLAG3:%X", READFLAG(3)); break;
-	case CPUINFO_STR_REGISTER + PDP1_PF4:			sprintf(info->s = cpuintrf_temp_str(), "FLAG4:%X", READFLAG(4)); break;
-	case CPUINFO_STR_REGISTER + PDP1_PF5:			sprintf(info->s = cpuintrf_temp_str(), "FLAG5:%X", READFLAG(5)); break;
-	case CPUINFO_STR_REGISTER + PDP1_PF6:			sprintf(info->s = cpuintrf_temp_str(), "FLAG6:%X", READFLAG(6)); break;
-	case CPUINFO_STR_REGISTER + PDP1_TA:			sprintf(info->s = cpuintrf_temp_str(), "TA:0%06o", pdp1.ta); break;
-	case CPUINFO_STR_REGISTER + PDP1_TW:			sprintf(info->s = cpuintrf_temp_str(), "TW:0%06o", pdp1.tw); break;
-	case CPUINFO_STR_REGISTER + PDP1_SS:			sprintf(info->s = cpuintrf_temp_str(), "SS:0%02o", SENSE_SW); break;
-	case CPUINFO_STR_REGISTER + PDP1_SS1:			sprintf(info->s = cpuintrf_temp_str(), "SENSE1:%X", READSENSE(1)); break;
-	case CPUINFO_STR_REGISTER + PDP1_SS2:			sprintf(info->s = cpuintrf_temp_str(), "SENSE2:%X", READSENSE(2)); break;
-	case CPUINFO_STR_REGISTER + PDP1_SS3:			sprintf(info->s = cpuintrf_temp_str(), "SENSE3:%X", READSENSE(3)); break;
-	case CPUINFO_STR_REGISTER + PDP1_SS4:			sprintf(info->s = cpuintrf_temp_str(), "SENSE4:%X", READSENSE(4)); break;
-	case CPUINFO_STR_REGISTER + PDP1_SS5:			sprintf(info->s = cpuintrf_temp_str(), "SENSE5:%X", READSENSE(5)); break;
-	case CPUINFO_STR_REGISTER + PDP1_SS6:			sprintf(info->s = cpuintrf_temp_str(), "SENSE6:%X", READSENSE(6)); break;
-	case CPUINFO_STR_REGISTER + PDP1_SNGL_STEP:		sprintf(info->s = cpuintrf_temp_str(), "SNGLSTEP:%X", pdp1.sngl_step); break;
-	case CPUINFO_STR_REGISTER + PDP1_SNGL_INST:		sprintf(info->s = cpuintrf_temp_str(), "SNGLINST:%X", pdp1.sngl_inst); break;
-	case CPUINFO_STR_REGISTER + PDP1_EXTEND_SW:		sprintf(info->s = cpuintrf_temp_str(), "EXS:%X", pdp1.extend_sw); break;
-	case CPUINFO_STR_REGISTER + PDP1_RUN:			sprintf(info->s = cpuintrf_temp_str(), "RUN:%X", pdp1.run); break;
-	case CPUINFO_STR_REGISTER + PDP1_CYC:			sprintf(info->s = cpuintrf_temp_str(), "CYC:%X", pdp1.cycle); break;
-	case CPUINFO_STR_REGISTER + PDP1_DEFER:			sprintf(info->s = cpuintrf_temp_str(), "DF:%X", pdp1.defer); break;
-	case CPUINFO_STR_REGISTER + PDP1_BRK_CTR:		sprintf(info->s = cpuintrf_temp_str(), "BRKCTR:%X", pdp1.brk_ctr); break;
-	case CPUINFO_STR_REGISTER + PDP1_RIM:			sprintf(info->s = cpuintrf_temp_str(), "RIM:%X", pdp1.rim); break;
-	case CPUINFO_STR_REGISTER + PDP1_SBM:			sprintf(info->s = cpuintrf_temp_str(), "SBM:%X", pdp1.sbm); break;
-	case CPUINFO_STR_REGISTER + PDP1_EXD:			sprintf(info->s = cpuintrf_temp_str(), "EXD:%X", EXD); break;
-	case CPUINFO_STR_REGISTER + PDP1_IOC:			sprintf(info->s = cpuintrf_temp_str(), "IOC:%X", pdp1.ioc); break;
-	case CPUINFO_STR_REGISTER + PDP1_IOH:			sprintf(info->s = cpuintrf_temp_str(), "IOH:%X", pdp1.ioh); break;
-	case CPUINFO_STR_REGISTER + PDP1_IOS:			sprintf(info->s = cpuintrf_temp_str(), "IOS:%X", pdp1.ios); break;
+	case CPUINFO_STR_REGISTER + PDP1_PC :                    sprintf(info->s = cpuintrf_temp_str(), "PC:0%06o", PC); break;
+	case CPUINFO_STR_REGISTER + PDP1_IR :                    sprintf(info->s = cpuintrf_temp_str(), "IR:0%02o", IR); break;
+	case CPUINFO_STR_REGISTER + PDP1_MB :                    sprintf(info->s = cpuintrf_temp_str(), "MB:0%06o", MB); break;
+	case CPUINFO_STR_REGISTER + PDP1_MA :                    sprintf(info->s = cpuintrf_temp_str(), "MA:0%06o", MA); break;
+	case CPUINFO_STR_REGISTER + PDP1_AC :                    sprintf(info->s = cpuintrf_temp_str(), "AC:0%06o", AC); break;
+	case CPUINFO_STR_REGISTER + PDP1_IO :                    sprintf(info->s = cpuintrf_temp_str(), "IO:0%06o", IO); break;
+	case CPUINFO_STR_REGISTER + PDP1_OV :                    sprintf(info->s = cpuintrf_temp_str(), "OV:%X", OV); break;
+	case CPUINFO_STR_REGISTER + PDP1_PF :                    sprintf(info->s = cpuintrf_temp_str(), "FLAGS:0%02o", FLAGS); break;
+	case CPUINFO_STR_REGISTER + PDP1_PF1 :                   sprintf(info->s = cpuintrf_temp_str(), "FLAG1:%X", READFLAG(1)); break;
+	case CPUINFO_STR_REGISTER + PDP1_PF2 :                   sprintf(info->s = cpuintrf_temp_str(), "FLAG2:%X", READFLAG(2)); break;
+	case CPUINFO_STR_REGISTER + PDP1_PF3 :                   sprintf(info->s = cpuintrf_temp_str(), "FLAG3:%X", READFLAG(3)); break;
+	case CPUINFO_STR_REGISTER + PDP1_PF4 :                   sprintf(info->s = cpuintrf_temp_str(), "FLAG4:%X", READFLAG(4)); break;
+	case CPUINFO_STR_REGISTER + PDP1_PF5 :                   sprintf(info->s = cpuintrf_temp_str(), "FLAG5:%X", READFLAG(5)); break;
+	case CPUINFO_STR_REGISTER + PDP1_PF6 :                   sprintf(info->s = cpuintrf_temp_str(), "FLAG6:%X", READFLAG(6)); break;
+	case CPUINFO_STR_REGISTER + PDP1_TA :                    sprintf(info->s = cpuintrf_temp_str(), "TA:0%06o", pdp1.ta); break;
+	case CPUINFO_STR_REGISTER + PDP1_TW :                    sprintf(info->s = cpuintrf_temp_str(), "TW:0%06o", pdp1.tw); break;
+	case CPUINFO_STR_REGISTER + PDP1_SS :                    sprintf(info->s = cpuintrf_temp_str(), "SS:0%02o", SENSE_SW); break;
+	case CPUINFO_STR_REGISTER + PDP1_SS1 :                   sprintf(info->s = cpuintrf_temp_str(), "SENSE1:%X", READSENSE(1)); break;
+	case CPUINFO_STR_REGISTER + PDP1_SS2 :                   sprintf(info->s = cpuintrf_temp_str(), "SENSE2:%X", READSENSE(2)); break;
+	case CPUINFO_STR_REGISTER + PDP1_SS3 :                   sprintf(info->s = cpuintrf_temp_str(), "SENSE3:%X", READSENSE(3)); break;
+	case CPUINFO_STR_REGISTER + PDP1_SS4 :                   sprintf(info->s = cpuintrf_temp_str(), "SENSE4:%X", READSENSE(4)); break;
+	case CPUINFO_STR_REGISTER + PDP1_SS5 :                   sprintf(info->s = cpuintrf_temp_str(), "SENSE5:%X", READSENSE(5)); break;
+	case CPUINFO_STR_REGISTER + PDP1_SS6 :                   sprintf(info->s = cpuintrf_temp_str(), "SENSE6:%X", READSENSE(6)); break;
+	case CPUINFO_STR_REGISTER + PDP1_SNGL_STEP :             sprintf(info->s = cpuintrf_temp_str(), "SNGLSTEP:%X", pdp1.sngl_step); break;
+	case CPUINFO_STR_REGISTER + PDP1_SNGL_INST :             sprintf(info->s = cpuintrf_temp_str(), "SNGLINST:%X", pdp1.sngl_inst); break;
+	case CPUINFO_STR_REGISTER + PDP1_EXTEND_SW :             sprintf(info->s = cpuintrf_temp_str(), "EXS:%X", pdp1.extend_sw); break;
+	case CPUINFO_STR_REGISTER + PDP1_RUN :                   sprintf(info->s = cpuintrf_temp_str(), "RUN:%X", pdp1.run); break;
+	case CPUINFO_STR_REGISTER + PDP1_CYC :                   sprintf(info->s = cpuintrf_temp_str(), "CYC:%X", pdp1.cycle); break;
+	case CPUINFO_STR_REGISTER + PDP1_DEFER :                 sprintf(info->s = cpuintrf_temp_str(), "DF:%X", pdp1.defer); break;
+	case CPUINFO_STR_REGISTER + PDP1_BRK_CTR :               sprintf(info->s = cpuintrf_temp_str(), "BRKCTR:%X", pdp1.brk_ctr); break;
+	case CPUINFO_STR_REGISTER + PDP1_RIM :                   sprintf(info->s = cpuintrf_temp_str(), "RIM:%X", pdp1.rim); break;
+	case CPUINFO_STR_REGISTER + PDP1_SBM :                   sprintf(info->s = cpuintrf_temp_str(), "SBM:%X", pdp1.sbm); break;
+	case CPUINFO_STR_REGISTER + PDP1_EXD :                   sprintf(info->s = cpuintrf_temp_str(), "EXD:%X", EXD); break;
+	case CPUINFO_STR_REGISTER + PDP1_IOC :                   sprintf(info->s = cpuintrf_temp_str(), "IOC:%X", pdp1.ioc); break;
+	case CPUINFO_STR_REGISTER + PDP1_IOH :                   sprintf(info->s = cpuintrf_temp_str(), "IOH:%X", pdp1.ioh); break;
+	case CPUINFO_STR_REGISTER + PDP1_IOS :                   sprintf(info->s = cpuintrf_temp_str(), "IOS:%X", pdp1.ios); break;
 	}
 }
-
 
 /**
  * Execute one instruction
  */
 static void execute_instruction(void)
 {
-	switch (IR)
-	{
-	case AND:		/* Logical And */
+	switch (IR) {
+	case AND : /* Logical And */
 		AC &= (MB = READ_PDP_18BIT(MA));
 		break;
-	case IOR:		/* Inclusive Or */
+	case IOR : /* Inclusive Or */
 		AC |= (MB = READ_PDP_18BIT(MA));
 		break;
-	case XOR:		/* Exclusive Or */
+	case XOR : /* Exclusive Or */
 		AC ^= (MB = READ_PDP_18BIT(MA));
 		break;
-	case XCT:		/* Execute */
+	case XCT : /* Execute */
 		MB = READ_PDP_18BIT(MA);
-		IR = MB >> 13;		/* basic opcode */
-		if ((instruction_kind[IR] & 1) && (MB & 010000))
-		{
+		IR = MB >> 13; /* basic opcode */
+		if ((instruction_kind[IR] & 1) && (MB & 010000)) {
 			pdp1.defer = 1;
 			/* instruction shall be executed later */
-			goto no_fetch;			/* fall through to next instruction */
-		}
-		else if (instruction_kind[IR] & 2)
-		{
+			goto no_fetch; /* fall through to next instruction */
+		} else if (instruction_kind[IR] & 2) {
 			/* instruction shall be executed later */
-			goto no_fetch;			/* fall through to next instruction */
-		}
-		else
-			execute_instruction();	/* execute instruction at once */
+			goto no_fetch; /* fall through to next instruction */
+		} else
+			execute_instruction(); /* execute instruction at once */
 		break;
-	case CALJDA:	/* Call subroutine and Jump and Deposit Accumulator instructions */
+	case CALJDA : /* Call subroutine and Jump and Deposit Accumulator instructions */
 		if (MB & 010000)
 			/* JDA */
 			MA = (PC & ADDRESS_EXTENSION_MASK) | (MB & BASE_ADDRESS_MASK);
@@ -1177,256 +1103,236 @@ static void execute_instruction(void)
 		AC = (OV << 17) | (EXD << 16) | PC;
 		PC = MA;
 		break;
-	case LAC:		/* Load Accumulator */
+	case LAC : /* Load Accumulator */
 		AC = (MB = READ_PDP_18BIT(MA));
 		break;
-	case LIO:		/* Load i/o register */
+	case LIO : /* Load i/o register */
 		IO = (MB = READ_PDP_18BIT(MA));
 		break;
-	case DAC:		/* Deposit Accumulator */
+	case DAC : /* Deposit Accumulator */
 		WRITE_PDP_18BIT(MA, (MB = AC));
 		break;
-	case DAP:		/* Deposit Address Part */
+	case DAP : /* Deposit Address Part */
 		WRITE_PDP_18BIT(MA, (MB = ((READ_PDP_18BIT(MA) & 0770000) | (AC & 0007777))));
 		break;
-	case DIP:		/* Deposit Instruction Part */
+	case DIP : /* Deposit Instruction Part */
 		WRITE_PDP_18BIT(MA, (MB = ((READ_PDP_18BIT(MA) & 0007777) | (AC & 0770000))));
 		break;
-	case DIO:		/* Deposit I/O Register */
+	case DIO : /* Deposit I/O Register */
 		WRITE_PDP_18BIT(MA, (MB = IO));
 		break;
-	case DZM:		/* Deposit Zero in Memory */
+	case DZM : /* Deposit Zero in Memory */
 		WRITE_PDP_18BIT(MA, (MB = 0));
 		break;
-	case ADD:		/* Add */
-		{
-			/* overflow is set if the 2 operands have the same sign and the final result has another */
-			int ov2;	/* 1 if the operands have the same sign*/
+	case ADD : /* Add */
+	{
+		/* overflow is set if the 2 operands have the same sign and the final result has another */
+		int ov2; /* 1 if the operands have the same sign*/
 
-			MB = READ_PDP_18BIT(MA);
+		MB = READ_PDP_18BIT(MA);
 
-			ov2 = ((AC & 0400000) == (MB & 0400000));
+		ov2 = ((AC & 0400000) == (MB & 0400000));
 
-			AC = AC + MB;
-			AC = (AC + (AC >> 18)) & 0777777;	/* propagate carry around */
+		AC = AC + MB;
+		AC = (AC + (AC >> 18)) & 0777777; /* propagate carry around */
 
-			/*
+		/*
 			 * I think we need to check for overflow before checking for -0,
 			 * because the sum -0+-0 = -0 = +0 would generate an overflow
 			 * otherwise.
 			 */
-			if (ov2 && ((AC & 0400000) != (MB & 0400000)))
-				OV = 1;
+		if (ov2 && ((AC & 0400000) != (MB & 0400000)))
+			OV = 1;
 
-			if (AC == 0777777)		/* check for -0 */
-				AC = 0;
+		if (AC == 0777777) /* check for -0 */
+			AC = 0;
 
-			break;
-		}
-	case SUB:		/* Subtract */
-		{
+		break;
+	}
+	case SUB : /* Subtract */
+	{
 		/*
 		 * maintainance manual 7-14 seems to imply that substract does not test for -0.
 		 * The sim 2.3 source says so explicitely, though they do not give a reference.
 		 * It sounds a bit weird, but the reason is probably that doing so would
 		 * require additionnal logic that does not exist.
 		 */
-			/* overflow is set if the 2 operands have the same sign and the final result has another */
-			int ov2;	/* 1 if the operands have the same sign*/
+		/* overflow is set if the 2 operands have the same sign and the final result has another */
+		int ov2; /* 1 if the operands have the same sign*/
 
-			AC ^= 0777777;
+		AC ^= 0777777;
 
-			MB = READ_PDP_18BIT(MA);
+		MB = READ_PDP_18BIT(MA);
 
-			ov2 = ((AC & 0400000) == (MB & 0400000));
+		ov2 = ((AC & 0400000) == (MB & 0400000));
 
-			AC = AC + MB;
-			AC = (AC + (AC >> 18)) & 0777777;	/* propagate carry around */
+		AC = AC + MB;
+		AC = (AC + (AC >> 18)) & 0777777; /* propagate carry around */
 
-			if (ov2 && ((AC & 0400000) != (MB & 0400000)))
-				OV = 1;
+		if (ov2 && ((AC & 0400000) != (MB & 0400000)))
+			OV = 1;
 
-			AC ^= 0777777;
+		AC ^= 0777777;
 
-			break;
-		}
-	case IDX:		/* Index */
+		break;
+	}
+	case IDX : /* Index */
 		AC = READ_PDP_18BIT(MA) + 1;
 
-			if (AC >= 0777777)
-				AC = (AC + 1) & 0777777;
+		if (AC >= 0777777)
+			AC = (AC + 1) & 0777777;
 
 		WRITE_PDP_18BIT(MA, (MB = AC));
 		break;
-	case ISP:		/* Index and Skip if Positive */
+	case ISP : /* Index and Skip if Positive */
 		AC = READ_PDP_18BIT(MA) + 1;
 
-			if (AC >= 0777777)
-				AC = (AC + 1) & 0777777;
+		if (AC >= 0777777)
+			AC = (AC + 1) & 0777777;
 
 		WRITE_PDP_18BIT(MA, (MB = AC));
 		if ((AC & 0400000) == 0)
 			INCREMENT_PC;
 		break;
-	case SAD:		/* Skip if Accumulator and Y differ */
+	case SAD : /* Skip if Accumulator and Y differ */
 		if (AC != (MB = READ_PDP_18BIT(MA)))
 			INCREMENT_PC;
 		break;
-	case SAS:		/* Skip if Accumulator and Y are the same */
+	case SAS : /* Skip if Accumulator and Y are the same */
 		if (AC == (MB = READ_PDP_18BIT(MA)))
 			INCREMENT_PC;
 		break;
-	case MUS_MUL:	/* Multiply Step or Multiply */
-		if (pdp1.hw_mul_div)
-		{	/* MUL */
+	case MUS_MUL : /* Multiply Step or Multiply */
+		if (pdp1.hw_mul_div) { /* MUL */
 			int scr;
 			int smb, srm;
-			double etime = 4.;		/* approximative */
+			double etime = 4.; /* approximative */
 
 			IO = MB = AC;
 			MB = READ_PDP_18BIT(MA);
 			scr = 0;
-			if (MB & 0400000)
-			{
+			if (MB & 0400000) {
 				smb = 1;
 				MB = MB ^ 0777777;
-			}
-			else
+			} else
 				smb = 0;
-			if (IO & 0400000)
-			{
+			if (IO & 0400000) {
 				srm = 1;
 				IO = IO ^ 0777777;
-			}
-			else
+			} else
 				srm = 0;
 			AC = 0;
 			scr++;
-			while (scr < 022)
-			{
-				if (IO & 1)
-				{
+			while (scr < 022) {
+				if (IO & 1) {
 					AC = AC + MB;
 					/* we can save carry around since both numbers are positive */
-					etime += .65;		/* approximative */
+					etime += .65; /* approximative */
 				}
 				IO = (IO >> 1) | ((AC & 1) << 17);
 				AC = AC >> 1;
 				scr++;
 			}
-			if (smb ^ srm)
-			{
+			if (smb ^ srm) {
 				AC = AC ^ 0777777;
 				IO = IO ^ 0777777;
 			}
 
-			pdp1_ICount -= etime+.5;	/* round to closest */
-		}
-		else
-		{	/* MUS */
+			pdp1_ICount -= etime + .5; /* round to closest */
+		} else {                           /* MUS */
 			/*
-			 * should we check for -0??? (Maintainance manual 7-14 seems to imply we should not:
-			 * as a matter of fact, since the MUS instruction is supposed to have positive operands,
-			 * there is no need to check for -0, therefore such a simplification does not sound
-			 * absurd.)
-			 */
-			if ((IO & 1) == 1)
-			{
+			  * should we check for -0??? (Maintainance manual 7-14 seems to imply we should not:
+			  * as a matter of fact, since the MUS instruction is supposed to have positive operands,
+			  * there is no need to check for -0, therefore such a simplification does not sound
+			  * absurd.)
+			  */
+			if ((IO & 1) == 1) {
 				AC = AC + (MB = READ_PDP_18BIT(MA));
-				AC = (AC + (AC >> 18)) & 0777777;	/* propagate carry around */
+				AC = (AC + (AC >> 18)) & 0777777; /* propagate carry around */
 			}
 			IO = (IO >> 1 | AC << 17) & 0777777;
 			AC >>= 1;
 		}
 		break;
-	case DIS_DIV:	/* Divide Step or Divide */
-		if (pdp1.hw_mul_div)
-		{	/* DIV */
-			/*
-			 * As a side note, the order of -0 detection and overflow checking does not matter,
-			 * because the sum of two positive number cannot give 0777777 (since positive
-			 * numbers are 0377777 at most, their sum is 0777776 at most).
-			 * Additionnally, we cannot have carry set and a result equal to 0777777  (since numbers
-			 * are 0777777 at most, their sum is 01777776 at most): this is nice, because it makes
-			 * the sequence:
-			 *     AC = (AC + (AC >> 18)) & 0777777;   // propagate carry around
-			 *     if (AC == 0777777)          // check for -0
-			 *         AC = 0;
-			 * equivalent to:
-			 *     if (AC >= 0777777)
-			 *         AC = (AC + 1) & 0777777;
-			 * which is a bit more efficient.
-			 */
+	case DIS_DIV : /* Divide Step or Divide */
+		if (pdp1.hw_mul_div) { /* DIV */
+			               /*
+			                * As a side note, the order of -0 detection and overflow checking does not matter,
+			                * because the sum of two positive number cannot give 0777777 (since positive
+			                * numbers are 0377777 at most, their sum is 0777776 at most).
+			                * Additionnally, we cannot have carry set and a result equal to 0777777  (since numbers
+			                * are 0777777 at most, their sum is 01777776 at most): this is nice, because it makes
+			                * the sequence:
+			                *     AC = (AC + (AC >> 18)) & 0777777;   // propagate carry around
+			                *     if (AC == 0777777)          // check for -0
+			                *         AC = 0;
+			                * equivalent to:
+			                *     if (AC >= 0777777)
+			                *         AC = (AC + 1) & 0777777;
+			                * which is a bit more efficient.
+			                */
 			int acl;
 			int scr;
 			int smb, srm;
-			double etime = 0;		/* approximative */
+			double etime = 0; /* approximative */
 
 			MB = READ_PDP_18BIT(MA);
 			scr = 0;
-			if (MB & 0400000)
-			{
+			if (MB & 0400000) {
 				smb = 1;
-			}
-			else
-			{
+			} else {
 				smb = 0;
 				MB = MB ^ 0777777;
 			}
-			if (AC & 0400000)
-			{
+			if (AC & 0400000) {
 				srm = 1;
 				AC = AC ^ 0777777;
 				IO = IO ^ 0777777;
-			}
-			else
+			} else
 				srm = 0;
-			while (1)
-			{
+			while (1) {
 				AC = (AC + MB);
-				#if 1
-					AC = (AC + (AC >> 18)) & 0777777;	/* propagate carry around */
-					if (AC == 0777777)		/* check for -0 */
-						AC = 0;
-				#else
-					if (AC >= 0777777)
-						AC = (AC + 1) & 0777777;
-				#endif
+#if 1
+				AC = (AC + (AC >> 18)) & 0777777; /* propagate carry around */
+				if (AC == 0777777) /* check for -0 */
+					AC = 0;
+#else
+				if (AC >= 0777777)
+					AC = (AC + 1) & 0777777;
+#endif
 				if (MB & 0400000)
 					MB = MB ^ 0777777;
 
-				if (((scr == 0) && ! (AC & 0400000))
+				if (((scr == 0) && !(AC & 0400000))
 					|| (scr == 022))
 					break;
 
 				scr++;
 
-				if (! (AC & 0400000))
+				if (!(AC & 0400000))
 					MB = MB ^ 0777777;
 
 				acl = AC >> 17;
 				AC = (AC << 1 | IO >> 17) & 0777777;
 				IO = ((IO << 1 | acl) & 0777777) ^ 1;
-				if (acl)
-				{
+				if (acl) {
 					AC++;
 					AC = (AC + (AC >> 18)) & 0777777;
-					etime += .6;		/* approximative */
+					etime += .6; /* approximative */
 				}
 			}
 
 			AC = (AC + MB);
-			#if 1
-				AC = (AC + (AC >> 18)) & 0777777;	/* propagate carry around */
-				if (AC == 0777777)		/* check for -0 */
-					AC = 0;
-			#else
-				if (AC >= 0777777)
-					AC = (AC + 1) & 0777777;
-			#endif
+#if 1
+			AC = (AC + (AC >> 18)) & 0777777; /* propagate carry around */
+			if (AC == 0777777) /* check for -0 */
+				AC = 0;
+#else
+			if (AC >= 0777777)
+				AC = (AC + 1) & 0777777;
+#endif
 
-			if (scr)
-			{
+			if (scr) {
 				INCREMENT_PC;
 				AC = AC >> 1;
 			}
@@ -1434,25 +1340,22 @@ static void execute_instruction(void)
 			if (srm && (AC != 0))
 				AC = AC ^ 0777777;
 
-			if (((! scr) && (srm))
-					|| (scr && (srm ^ smb) && (IO != 0)))
+			if (((!scr) && (srm))
+				|| (scr && (srm ^ smb) && (IO != 0)))
 				IO = IO ^ 0777777;
 
-			if (scr)
-			{
+			if (scr) {
 				MB = AC;
 				AC = IO;
 				IO = MB;
 			}
 			if (scr)
-				etime += 20;		/* approximative */
+				etime += 20; /* approximative */
 			else
-				etime += 2;			/* approximative */
+				etime += 2; /* approximative */
 
-			pdp1_ICount -= etime+.5;	/* round to closest */
-		}
-		else
-		{	/* DIS */
+			pdp1_ICount -= etime + .5; /* round to closest */
+		} else {                           /* DIS */
 			int acl;
 
 			acl = AC >> 17;
@@ -1467,148 +1370,139 @@ static void execute_instruction(void)
 				 * know how a real PDP-1 behaves in this case.
 				 */
 				AC += MB + 1;
-			AC = (AC + (AC >> 18)) & 0777777;	/* propagate carry around */
-			if (AC == 0777777)		/* check for -0 */
+			AC = (AC + (AC >> 18)) & 0777777; /* propagate carry around */
+			if (AC == 0777777) /* check for -0 */
 				AC = 0;
 		}
 		break;
-	case JMP:		/* Jump */
+	case JMP : /* Jump */
 		if (pdp1.exc)
 			PC = MB & EXTENDED_ADDRESS_MASK;
 		else
 			PC = (MA & ADDRESS_EXTENSION_MASK) | (MB & BASE_ADDRESS_MASK);
 		break;
-	case JSP:		/* Jump and Save Program Counter */
+	case JSP : /* Jump and Save Program Counter */
 		AC = (OV << 17) | (EXD << 16) | PC;
 		if (pdp1.exc)
 			PC = MB & EXTENDED_ADDRESS_MASK;
 		else
 			PC = (MA & ADDRESS_EXTENSION_MASK) | (MB & BASE_ADDRESS_MASK);
 		break;
-	case SKP:		/* Skip Instruction Group */
-		{
-			int cond = ((MB & 0100) && (AC == 0))	/* ZERO Accumulator */
-				|| ((MB & 0200) && (AC >> 17 == 0))	/* Plus Accumulator */
-				|| ((MB & 0400) && (AC >> 17 == 1))	/* Minus Accumulator */
-				|| ((MB & 01000) && (OV == 0))		/* ZERO Overflow */
-				|| ((MB & 02000) && (IO >> 17 == 0))	/* Plus I/O Register */
-				|| (((MB & 7) != 0) && (((MB & 7) == 7) ? ! FLAGS : ! READFLAG(MB & 7)))	/* ZERO Flag (deleted by mistake in PDP-1 handbook) */
-				|| (((MB & 070) != 0) && (((MB & 070) == 070) ? ! SENSE_SW : ! READSENSE((MB & 070) >> 3)));	/* ZERO Switch */
+	case SKP : /* Skip Instruction Group */
+	{
+		int cond = ((MB & 0100) && (AC == 0))                                                              /* ZERO Accumulator */
+			|| ((MB & 0200) && (AC >> 17 == 0))                                                        /* Plus Accumulator */
+			|| ((MB & 0400) && (AC >> 17 == 1))                                                        /* Minus Accumulator */
+			|| ((MB & 01000) && (OV == 0))                                                             /* ZERO Overflow */
+			|| ((MB & 02000) && (IO >> 17 == 0))                                                       /* Plus I/O Register */
+			|| (((MB & 7) != 0) && (((MB & 7) == 7) ? !FLAGS : !READFLAG(MB & 7)))                     /* ZERO Flag (deleted by mistake in PDP-1 handbook) */
+			|| (((MB & 070) != 0) && (((MB & 070) == 070) ? !SENSE_SW : !READSENSE((MB & 070) >> 3))); /* ZERO Switch */
 
-			if (! (MB & 010000))
-			{
-				if (cond)
-					INCREMENT_PC;
-			}
-			else
-			{
-				if (!cond)
-					INCREMENT_PC;
-			}
-			if (MB & 01000)
-				OV = 0;
-			break;
+		if (!(MB & 010000)) {
+			if (cond)
+				INCREMENT_PC;
+		} else {
+			if (!cond)
+				INCREMENT_PC;
 		}
-	case SFT:		/* Shift Instruction Group */
-		{
-			/*
+		if (MB & 01000)
+			OV = 0;
+		break;
+	}
+	case SFT : /* Shift Instruction Group */
+	{
+		/*
 			 * Bit 5 specifies direction of shift, Bit 6 specifies the character of the shift
 			 * (arithmetic or logical), Bits 7 and 8 enable the registers (01 = AC, 10 = IO,
 			 * and 11 = both) and Bits 9 through 17 specify the number of steps.
 			 */
-			int nshift = 0;
-			int mask = MB & 0777;
+		int nshift = 0;
+		int mask = MB & 0777;
 
-			while (mask != 0)
-			{
-				nshift += mask & 1;
-				mask >>= 1;
-			}
-			switch ((MB >> 9) & 017)
-			{
-				int i;
+		while (mask != 0) {
+			nshift += mask & 1;
+			mask >>= 1;
+		}
+		switch ((MB >> 9) & 017) {
+		int i;
 
-			case 1:		/* ral rotate accumulator left */
-				for (i = 0; i < nshift; i++)
-					AC = (AC << 1 | AC >> 17) & 0777777;
-				break;
-			case 2:		/* ril rotate i/o register left */
-				for (i = 0; i < nshift; i++)
-					IO = (IO << 1 | IO >> 17) & 0777777;
-				break;
-			case 3:		/* rcl rotate AC and IO left */
-				for (i = 0; i < nshift; i++)
-				{
-					int tmp = AC;
+		case 1 : /* ral rotate accumulator left */
+			for (i = 0; i < nshift; i++)
+				AC = (AC << 1 | AC >> 17) & 0777777;
+			break;
+		case 2 : /* ril rotate i/o register left */
+			for (i = 0; i < nshift; i++)
+				IO = (IO << 1 | IO >> 17) & 0777777;
+			break;
+		case 3 : /* rcl rotate AC and IO left */
+			for (i = 0; i < nshift; i++) {
+				int tmp = AC;
 
-					AC = (AC << 1 | IO >> 17) & 0777777;
-					IO = (IO << 1 | tmp >> 17) & 0777777;
-				}
-				break;
-			case 5:		/* sal shift accumulator left */
-				for (i = 0; i < nshift; i++)
-					AC = ((AC << 1 | AC >> 17) & 0377777) + (AC & 0400000);
-				break;
-			case 6:		/* sil shift i/o register left */
-				for (i = 0; i < nshift; i++)
-					IO = ((IO << 1 | IO >> 17) & 0377777) + (IO & 0400000);
-				break;
-			case 7:		/* scl shift AC and IO left */
-				for (i = 0; i < nshift; i++)
-				{
-					int tmp = AC;
-
-					AC = ((AC << 1 | IO >> 17) & 0377777) + (AC & 0400000);		/* shouldn't that be IO?, no it is the sign! */
-					IO = (IO << 1 | tmp >> 17) & 0777777;
-				}
-				break;
-			case 9:		/* rar rotate accumulator right */
-				for (i = 0; i < nshift; i++)
-					AC = (AC >> 1 | AC << 17) & 0777777;
-				break;
-			case 10:	/* rir rotate i/o register right */
-				for (i = 0; i < nshift; i++)
-					IO = (IO >> 1 | IO << 17) & 0777777;
-				break;
-			case 11:	/* rcr rotate AC and IO right */
-				for (i = 0; i < nshift; i++)
-				{
-					int tmp = AC;
-
-					AC = (AC >> 1 | IO << 17) & 0777777;
-					IO = (IO >> 1 | tmp << 17) & 0777777;
-				}
-				break;
-			case 13:	/* sar shift accumulator right */
-				for (i = 0; i < nshift; i++)
-					AC = (AC >> 1) + (AC & 0400000);
-				break;
-			case 14:	/* sir shift i/o register right */
-				for (i = 0; i < nshift; i++)
-					IO = (IO >> 1) + (IO & 0400000);
-				break;
-			case 15:	/* scr shift AC and IO right */
-				for (i = 0; i < nshift; i++)
-				{
-					int tmp = AC;
-
-					AC = (AC >> 1) + (AC & 0400000);	/* shouldn't that be IO, no it is the sign */
-					IO = (IO >> 1 | tmp << 17) & 0777777;
-				}
-				break;
-			default:
-				if (LOG)
-					logerror("Undefined shift: 0%06o at 0%06o\n", MB, PREVIOUS_PC);
-				break;
+				AC = (AC << 1 | IO >> 17) & 0777777;
+				IO = (IO << 1 | tmp >> 17) & 0777777;
 			}
 			break;
+		case 5 : /* sal shift accumulator left */
+			for (i = 0; i < nshift; i++)
+				AC = ((AC << 1 | AC >> 17) & 0377777) + (AC & 0400000);
+			break;
+		case 6 : /* sil shift i/o register left */
+			for (i = 0; i < nshift; i++)
+				IO = ((IO << 1 | IO >> 17) & 0377777) + (IO & 0400000);
+			break;
+		case 7 : /* scl shift AC and IO left */
+			for (i = 0; i < nshift; i++) {
+				int tmp = AC;
+
+				AC = ((AC << 1 | IO >> 17) & 0377777) + (AC & 0400000); /* shouldn't that be IO?, no it is the sign! */
+				IO = (IO << 1 | tmp >> 17) & 0777777;
+			}
+			break;
+		case 9 : /* rar rotate accumulator right */
+			for (i = 0; i < nshift; i++)
+				AC = (AC >> 1 | AC << 17) & 0777777;
+			break;
+		case 10 : /* rir rotate i/o register right */
+			for (i = 0; i < nshift; i++)
+				IO = (IO >> 1 | IO << 17) & 0777777;
+			break;
+		case 11 : /* rcr rotate AC and IO right */
+			for (i = 0; i < nshift; i++) {
+				int tmp = AC;
+
+				AC = (AC >> 1 | IO << 17) & 0777777;
+				IO = (IO >> 1 | tmp << 17) & 0777777;
+			}
+			break;
+		case 13 : /* sar shift accumulator right */
+			for (i = 0; i < nshift; i++)
+				AC = (AC >> 1) + (AC & 0400000);
+			break;
+		case 14 : /* sir shift i/o register right */
+			for (i = 0; i < nshift; i++)
+				IO = (IO >> 1) + (IO & 0400000);
+			break;
+		case 15 : /* scr shift AC and IO right */
+			for (i = 0; i < nshift; i++) {
+				int tmp = AC;
+
+				AC = (AC >> 1) + (AC & 0400000); /* shouldn't that be IO, no it is the sign */
+				IO = (IO >> 1 | tmp << 17) & 0777777;
+			}
+			break;
+		default :
+			if (LOG)
+				logerror("Undefined shift: 0%06o at 0%06o\n", MB, PREVIOUS_PC);
+			break;
 		}
-	case LAW:		/* Load Accumulator with N */
+		break;
+	}
+	case LAW : /* Load Accumulator with N */
 		AC = MB & 07777;
 		if (MB & 010000)
 			AC ^= 0777777;
 		break;
-	case IOT:		/* In-Out Transfer Instruction Group */
+	case IOT : /* In-Out Transfer Instruction Group */
 		/*
 		 * The variations within this group of instructions perform all the in-out control
 		 * and information transfer functions.  If Bit 5 (normally the Indirect Address bit)
@@ -1653,19 +1547,16 @@ static void execute_instruction(void)
 		 *   we perform an IOT command pulse and IO wait again, which is completely WRONG.
 		 * Therefore ioc is cleared only after a IOT with wait is executed.
 		 */
-		if (MB & 010000)
-		{	/* IOT with IO wait */
-			if (pdp1.ioc)
-			{	/* the iot command line is pulsed only if ioc is asserted */
+		if (MB & 010000) { /* IOT with IO wait */
+			if (pdp1.ioc) { /* the iot command line is pulsed only if ioc is asserted */
 				(*pdp1.extern_iot[MB & 0000077])(MB & 0000077, (MB & 0004000) == 0, MB, &IO, AC);
 
-				pdp1.ioh = 1;	/* enable io wait */
+				pdp1.ioh = 1; /* enable io wait */
 
-				pdp1.ioc = 0;	/* actually happens at the start of next memory cycle */
+				pdp1.ioc = 0; /* actually happens at the start of next memory cycle */
 
 				/* test ios now in case the IOT callback has sent a completion pulse immediately */
-				if (pdp1.ioh && pdp1.ios)
-				{
+				if (pdp1.ioh && pdp1.ios) {
 					/*
 					 * ioh should be cleared at the end of the instruction cycle, and ios at the
 					 * start of next instruction cycle, but who cares?
@@ -1678,45 +1569,41 @@ static void execute_instruction(void)
 			if (pdp1.ioh)
 				DECREMENT_PC;
 			else
-				pdp1.ioc = 1;	/* actually happens at the start of next memory cycle */
-		}
-		else
-		{	/* IOT with no IO wait */
+				pdp1.ioc = 1;  /* actually happens at the start of next memory cycle */
+		} else {                       /* IOT with no IO wait */
 			(*pdp1.extern_iot[MB & 0000077])(MB & 0000077, (MB & 0004000) != 0, MB, &IO, AC);
 		}
 		break;
-	case OPR:		/* Operate Instruction Group */
-		{
-			int nflag;
+	case OPR : /* Operate Instruction Group */
+	{
+		int nflag;
 
-			if (MB & 00200)		/* clear AC */
-				AC = 0;
-			if (MB & 04000)		/* clear I/O register */
-				IO = 0;
-			if (MB & 02000)		/* load Accumulator from Test Word */
-				AC |= pdp1.tw;
-			if (MB & 00100)		/* load Accumulator with Program Counter */
-				AC |= (OV << 17) | (EXD << 16) | PC;
-			nflag = MB & 7;
-			if (nflag)
-			{
-				if (nflag == 7)
-					FLAGS = (MB & 010) ? 077 : 000;
-				else
-					WRITEFLAG(nflag, (MB & 010) ? 1 : 0);
-			}
-			if (MB & 01000)		/* Complement AC */
-				AC ^= 0777777;
-			if (MB & 00400)		/* Halt */
-			{
-				if (LOG_EXTRA)
-					logerror("PDP1 Program executed HALT: at 0%06o\n", PREVIOUS_PC);
-
-				pdp1.run = 0;
-			}
-			break;
+		if (MB & 00200) /* clear AC */
+			AC = 0;
+		if (MB & 04000) /* clear I/O register */
+			IO = 0;
+		if (MB & 02000) /* load Accumulator from Test Word */
+			AC |= pdp1.tw;
+		if (MB & 00100) /* load Accumulator with Program Counter */
+			AC |= (OV << 17) | (EXD << 16) | PC;
+		nflag = MB & 7;
+		if (nflag) {
+			if (nflag == 7)
+				FLAGS = (MB & 010) ? 077 : 000;
+			else
+				WRITEFLAG(nflag, (MB & 010) ? 1 : 0);
 		}
-	default:
+		if (MB & 01000) /* Complement AC */
+			AC ^= 0777777;
+		if (MB & 00400) { /* Halt */
+			if (LOG_EXTRA)
+				logerror("PDP1 Program executed HALT: at 0%06o\n", PREVIOUS_PC);
+
+			pdp1.run = 0;
+		}
+		break;
+	}
+	default :
 		if (LOG)
 			logerror("Illegal instruction: 0%06o at 0%06o\n", MB, PREVIOUS_PC);
 
@@ -1730,49 +1617,42 @@ no_fetch:
 	;
 }
 
-
 /**
  * Handle unimplemented IOT
  */
-static void null_iot(int op2, int nac, int mb, int *io, int ac)
+static void null_iot(int op2, int nac, int mb, int* io, int ac)
 {
 	/*
 	 * Note that the dummy IOT 0 is used to wait for the completion pulse
 	 * generated by the a pending IOT (IOT with completion pulse but no IO wait)
 	 */
-	if (LOG_IOT_EXTRA)
-	{
+	if (LOG_IOT_EXTRA) {
 		if (op2 == 000)
-			logerror("IOT sync instruction: mb=0%06o, pc=0%06o\n", (unsigned) mb, (unsigned) cpunum_get_reg(0, PDP1_PC));
+			logerror("IOT sync instruction: mb=0%06o, pc=0%06o\n", (unsigned)mb, (unsigned)cpunum_get_reg(0, PDP1_PC));
 	}
-	if (LOG)
-	{
+	if (LOG) {
 		if (op2 != 000)
 			logerror("Not supported IOT command (no external IOT function given) 0%06o at 0%06o\n", mb, PREVIOUS_PC);
 	}
 }
-
 
 /**
  * Memory expansion control (type 15)
  *
  * IOT 74: LEM/EEM
  */
-static void lem_eem_iot(int op2, int nac, int mb, int *io, int ac)
+static void lem_eem_iot(int op2, int nac, int mb, int* io, int ac)
 {
-	if (! pdp1.extend_support)	/* extend mode supported? */
-	{
+	if (!pdp1.extend_support) { /* extend mode supported? */
 		if (LOG)
 			logerror("Ignoring internal error in file " __FILE__ " line %d.\n", __LINE__);
 		return;
 	}
-	if (LOG_EXTRA)
-	{
+	if (LOG_EXTRA) {
 		logerror("EEM/LEM instruction: mb=0%06o, pc=0%06o\n", mb, pdp1.pc);
 	}
 	EXD = (mb & 0004000) ? 1 : 0;
 }
-
 
 /**
  * Standard sequence break system
@@ -1781,39 +1661,37 @@ static void lem_eem_iot(int op2, int nac, int mb, int *io, int ac)
  * IOT 55: esm
  * IOT 56: cbs
  */
-static void sbs_iot(int op2, int nac, int mb, int *io, int ac)
+static void sbs_iot(int op2, int nac, int mb, int* io, int ac)
 {
-	switch (op2)
-	{
-	case 054:	/* LSM */
+	switch (op2) {
+	case 054 : /* LSM */
 		if (LOG_EXTRA)
 			logerror("LSM instruction: mb=0%06o, pc=0%06o\n", mb, pdp1.pc);
 
 		pdp1.sbm = 0;
 		field_interrupt();
 		break;
-	case 055:	/* ESM */
+	case 055 : /* ESM */
 		if (LOG_EXTRA)
 			logerror("ESM instruction: mb=0%06o, pc=0%06o\n", mb, pdp1.pc);
 
 		pdp1.sbm = 1;
 		field_interrupt();
 		break;
-	case 056:	/* CBS */
+	case 056 : /* CBS */
 		if (LOG_EXTRA)
 			logerror("CBS instruction: mb=0%06o, pc=0%06o\n", mb, pdp1.pc);
 
 		pdp1.b4 = 0;
 		field_interrupt();
 		break;
-	default:
+	default :
 		if (LOG)
 			logerror("Ignoring internal error in file " __FILE__ " line %d.\n", __LINE__);
 
 		break;
 	}
 }
-
 
 /**
  * Type 20 sequence break system
@@ -1823,48 +1701,46 @@ static void sbs_iot(int op2, int nac, int mb, int *io, int ac)
  * IOT 52: isb
  * IOT 53: cac
  */
-static void type_20_sbs_iot(int op2, int nac, int mb, int *io, int ac)
+static void type_20_sbs_iot(int op2, int nac, int mb, int* io, int ac)
 {
 	int channel, mask;
-	if (! pdp1.type_20_sbs)	/* type 20 sequence break system supported? */
-	{
+	if (!pdp1.type_20_sbs) { /* type 20 sequence break system supported? */
 		if (LOG)
 			logerror("Ignoring internal error in file " __FILE__ " line %d.\n", __LINE__);
 		return;
 	}
 	channel = (mb >> 6) & 017;
 	mask = 1 << channel;
-	switch (op2)
-	{
-	case 050:	/* DSC */
+	switch (op2) {
+	case 050 : /* DSC */
 		if (LOG_EXTRA)
 			logerror("DSC instruction: mb=0%06o, pc=0%06o\n", mb, pdp1.pc);
 
 		pdp1.b1 &= ~mask;
 		field_interrupt();
 		break;
-	case 051:	/* ASC */
+	case 051 : /* ASC */
 		if (LOG_EXTRA)
 			logerror("ASC instruction: mb=0%06o, pc=0%06o\n", mb, pdp1.pc);
 
 		pdp1.b1 |= mask;
 		field_interrupt();
 		break;
-	case 052:	/* ISB */
+	case 052 : /* ISB */
 		if (LOG_EXTRA)
 			logerror("ISB instruction: mb=0%06o, pc=0%06o\n", mb, pdp1.pc);
 
 		pdp1.b2 |= mask;
 		field_interrupt();
 		break;
-	case 053:	/* CAC */
+	case 053 : /* CAC */
 		if (LOG_EXTRA)
 			logerror("CAC instruction: mb=0%06o, pc=0%06o\n", mb, pdp1.pc);
 
 		pdp1.b1 = 0;
 		field_interrupt();
 		break;
-	default:
+	default :
 		if (LOG)
 			logerror("Ignoring internal error in file " __FILE__ " line %d.\n", __LINE__);
 
@@ -1872,7 +1748,6 @@ static void type_20_sbs_iot(int op2, int nac, int mb, int *io, int ac)
 	}
 
 }
-
 
 /**
  * Simulate a pulse on start/clear line:
@@ -1882,36 +1757,35 @@ static void type_20_sbs_iot(int op2, int nac, int mb, int *io, int ac)
 static void pulse_start_clear(void)
 {
 	/* processor registers */
-	PC = 0;			/* according to maintainance manual p. 6-17 */
-	IR = 0;			/* according to maintainance manual p. 6-13 */
-		/* ??? */
-		/* ??? */
-		/* ??? */
-		/* ??? */
-		/* ??? */
+	PC = 0; /* according to maintainance manual p. 6-17 */
+	IR = 0; /* according to maintainance manual p. 6-13 */
+	/* ??? */
+	/* ??? */
+	/* ??? */
+	/* ??? */
+	/* ??? */
 
 	/* processor state flip-flops */
-	pdp1.run = 0;		/* ??? */
-	pdp1.cycle = 0;		/* mere guess */
-	pdp1.defer = 0;		/* mere guess */
-	pdp1.brk_ctr = 0;	/* mere guess */
-	pdp1.ov = 0;		/* according to maintainance manual p. 7-18 */
-	pdp1.rim = 0;		/* ??? */
-	pdp1.sbm = 0;		/* ??? */
-	EXD = 0;			/* according to maintainance manual p. 8-16 */
-	pdp1.exc = 0;		/* according to maintainance manual p. 8-16 */
-	pdp1.ioc = 1;		/* according to maintainance manual p. 6-10 */
-	pdp1.ioh = 0;		/* according to maintainance manual p. 6-10 */
-	pdp1.ios = 0;		/* according to maintainance manual p. 6-10 */
+	pdp1.run = 0;     /* ??? */
+	pdp1.cycle = 0;   /* mere guess */
+	pdp1.defer = 0;   /* mere guess */
+	pdp1.brk_ctr = 0; /* mere guess */
+	pdp1.ov = 0;      /* according to maintainance manual p. 7-18 */
+	pdp1.rim = 0;     /* ??? */
+	pdp1.sbm = 0;     /* ??? */
+	EXD = 0;          /* according to maintainance manual p. 8-16 */
+	pdp1.exc = 0;     /* according to maintainance manual p. 8-16 */
+	pdp1.ioc = 1;     /* according to maintainance manual p. 6-10 */
+	pdp1.ioh = 0;     /* according to maintainance manual p. 6-10 */
+	pdp1.ios = 0;     /* according to maintainance manual p. 6-10 */
 
-	pdp1.b1 = pdp1.type_20_sbs ? 0 : 1;	/* mere guess */
-	pdp1.b2 = 0;		/* mere guess */
-	pdp1.b4 = 0;		/* mere guess */
-
+	pdp1.b1 = pdp1.type_20_sbs ? 0 : 1; /* mere guess */
+	pdp1.b2 = 0;                        /* mere guess */
+	pdp1.b4 = 0;                        /* mere guess */
 
 	pdp1.rim_step = 0;
-	pdp1.sbs_restore = 0;		/* mere guess */
-	pdp1.no_sequence_break = 0;	/* mere guess */
+	pdp1.sbs_restore = 0;       /* mere guess */
+	pdp1.no_sequence_break = 0; /* mere guess */
 
 	field_interrupt();
 
@@ -1919,3 +1793,4 @@ static void pulse_start_clear(void)
 	if (pdp1.io_sc_callback)
 		(*pdp1.io_sc_callback)();
 }
+

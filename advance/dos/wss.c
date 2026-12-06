@@ -43,10 +43,10 @@
 #include "target.h"
 
 #define cycles_t target_clock_t
-#define osd_cycles() target_clock()
+#define osd_cycles()            target_clock()
 #define osd_cycles_per_second() TARGET_CLOCKS_PER_SEC
 
-__attribute__((format(printf, 1, 0))) static void logerror_(const char *text, ...)
+__attribute__((format(printf, 1, 0))) static void logerror_(const char* text, ...)
 {
 	va_list arg;
 	va_start(arg, text);
@@ -55,12 +55,12 @@ __attribute__((format(printf, 1, 0))) static void logerror_(const char *text, ..
 }
 
 /* unused */
-#define W_WATERMARK_UNDERRUN 0
-#define W_WATERMARK_FULL 0
-#define W_WATERMARK_GOOD 0
-#define W_WATERMARK_OK 0
+#define W_WATERMARK_UNDERRUN    0
+#define W_WATERMARK_FULL        0
+#define W_WATERMARK_GOOD        0
+#define W_WATERMARK_OK          0
 #define W_WATERMARK_ON_THE_EDGE 0
-#define W_WATERMARK_UNDERRUN 0
+#define W_WATERMARK_UNDERRUN    0
 
 /*****************************************************************************/
 /* wss.c from the VSyncMAME source */
@@ -80,11 +80,9 @@ __attribute__((format(printf, 1, 0))) static void logerror_(const char *text, ..
 
 /***********************  COMMON  *************************/
 
-
-#define _8BITMONO               1
-#define _8BITSTEREO     2
-#define _16BITSTEREO    3
-
+#define _8BITMONO    1
+#define _8BITSTEREO  2
+#define _16BITSTEREO 3
 
 typedef struct {
 	int initialized;
@@ -93,7 +91,7 @@ typedef struct {
 	DWORD (*get_current_pos)(void);
 	DWORD playback_rate;
 	int pcm_format;
-	char    *device_name;
+	char* device_name;
 	int irq;
 	int isa_port;
 	int isa_dma;
@@ -117,23 +115,19 @@ static void wavedevice_struct_init(void)
 	wd.isa_hdma = -1;
 }
 
-
 static void common_pcm_upload_func(void);
 static DWORD common_dma_current_pos(void);
 
-
-
-static BOOL _dma_allocate_mem4k(int *sel, unsigned long *phys);
-static int _dma_allocate_mem(int *sel, unsigned long *phys);
+static BOOL _dma_allocate_mem4k(int* sel, unsigned long* phys);
+static int _dma_allocate_mem(int* sel, unsigned long* phys);
 static void _dma_start(int channel, unsigned long addr, int size, int auto_init, int input);
 static void _dma_stop(int channel);
 static DWORD _dma_todo(int channel);
 static int _dma_count;
 static DWORD _dma_counter(void);
 
-#define SAMPLECNT         16384                 // the buffer size has to be smaller than 64KBytes, for compatibility sake.
-#define SAMPLECNTMASK 0x3FFF            // 16bitPCM * stereo * 16384 = 64KBytes
-
+#define SAMPLECNT     16384  // the buffer size has to be smaller than 64KBytes, for compatibility sake.
+#define SAMPLECNTMASK 0x3FFF // 16bitPCM * stereo * 16384 = 64KBytes
 
 static DWORD g_prev_play_cursor = 0;
 static DWORD g_write_cursor = 0;
@@ -144,8 +138,8 @@ static int g_dma_dt = 0;
 static int g_dma_overflow = 0;
 static int g_dma_underflow = 0;
 
-#define DMA_AVERAGE                     256
-#define DMA_AVERAGE_MASK                0xFF
+#define DMA_AVERAGE             256
+#define DMA_AVERAGE_MASK        0xFF
 #define DMA_AVERAGE_SHIFT_COUNT 8
 
 static DWORD g_dma_remainder = 0;
@@ -154,8 +148,6 @@ static DWORD g_current_req = 0;
 static DWORD g_next_req = 0;
 static int g_master_volume = 256;
 static DWORD g_samples_per_frame = 0;
-
-
 
 /* dos memory 4k bytes for work area */
 static BOOL allocate_dosmem4k(void);
@@ -177,34 +169,28 @@ static int g_dma_buff_size;
 static int g_dmacnt_shift_count;
 static __dpmi_meminfo info64k;
 
-
-
 static _go32_dpmi_seginfo old_handler, new_handler;
 static int old_handler_irq_vector = -1;
 
 static int tick = 0;
 
 static DWORD actual_sample_rate = 0;
-static int sound_device_master_volume = -1;     // 0:max - 31:min, or -1(default)
+static int sound_device_master_volume = -1; // 0:max - 31:min, or -1(default)
 
 static int stereo_reverse_flag = FALSE;
-
-
-
 
 /*	function  */
 
 static DWORD get_played_sample_count(void);
 static void calc_next_req(void);
 
-
 /* error message func */
 
-#define ERROR_MESSAGE_BUFFER_SIZE       1024
+#define ERROR_MESSAGE_BUFFER_SIZE 1024
 static int error_message_pointer = 0;
 static char error_message[ERROR_MESSAGE_BUFFER_SIZE] = "\n";
 
-static void set_error_message(char *message)
+static void set_error_message(char* message)
 {
 	logerror_("wss:error %s", message);
 
@@ -227,27 +213,13 @@ static void clear_error_message(void)
 	error_message_pointer = 0;
 }
 
-
 /***********************  COMMON END  *********************/
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /********************************************************************
         PCI BIOS helper funtions
 ********************************************************************/
 
-#define PCI_ANY_ID      ((WORD)(~0))
+#define PCI_ANY_ID ((WORD)(~0))
 
 typedef struct {
 	WORD vender_id;
@@ -265,13 +237,12 @@ typedef struct {
 
 static PCI_DEV g_pci;
 
-
-static BOOL pci_read_config_byte(PCI_DEV *pci, int idx, BYTE *data)
+static BOOL pci_read_config_byte(PCI_DEV* pci, int idx, BYTE* data)
 {
 	__dpmi_regs r;
 	BOOL result = TRUE;
 
-	r.d.eax = 0x0000B108;                                           /* read config byte */
+	r.d.eax = 0x0000B108; /* read config byte */
 	r.d.ebx = (DWORD)pci->device_bus_number;
 	r.d.edi = (DWORD)idx;
 	__dpmi_int(0x1a, &r);
@@ -284,12 +255,12 @@ static BOOL pci_read_config_byte(PCI_DEV *pci, int idx, BYTE *data)
 	return result;
 }
 
-static BOOL pci_read_config_word(PCI_DEV *pci, int idx, WORD *data)
+static BOOL pci_read_config_word(PCI_DEV* pci, int idx, WORD* data)
 {
 	__dpmi_regs r;
 	BOOL result = TRUE;
 
-	r.d.eax = 0x0000B109;                                           /* read config word */
+	r.d.eax = 0x0000B109; /* read config word */
 	r.d.ebx = (DWORD)pci->device_bus_number;
 	r.d.edi = (DWORD)idx;
 	__dpmi_int(0x1a, &r);
@@ -302,12 +273,12 @@ static BOOL pci_read_config_word(PCI_DEV *pci, int idx, WORD *data)
 	return result;
 }
 
-static BOOL pci_read_config_dword(PCI_DEV *pci, int idx, DWORD *data)
+static BOOL pci_read_config_dword(PCI_DEV* pci, int idx, DWORD* data)
 {
 	__dpmi_regs r;
 	BOOL result = TRUE;
 
-	r.d.eax = 0x0000B10A;                                           /* read config dword */
+	r.d.eax = 0x0000B10A; /* read config dword */
 	r.d.ebx = (DWORD)pci->device_bus_number;
 	r.d.edi = (DWORD)idx;
 	__dpmi_int(0x1a, &r);
@@ -320,12 +291,12 @@ static BOOL pci_read_config_dword(PCI_DEV *pci, int idx, DWORD *data)
 	return result;
 }
 
-static BOOL pci_write_config_byte(PCI_DEV *pci, int idx, BYTE data)
+static BOOL pci_write_config_byte(PCI_DEV* pci, int idx, BYTE data)
 {
 	__dpmi_regs r;
 	BOOL result = TRUE;
 
-	r.d.eax = 0x0000B10B;                                           /* write config byte */
+	r.d.eax = 0x0000B10B; /* write config byte */
 	r.d.ebx = (DWORD)pci->device_bus_number;
 	r.d.ecx = (DWORD)data;
 	r.d.edi = (DWORD)idx;
@@ -337,12 +308,12 @@ static BOOL pci_write_config_byte(PCI_DEV *pci, int idx, BYTE data)
 	return result;
 }
 
-static BOOL pci_write_config_word(PCI_DEV *pci, int idx, WORD data)
+static BOOL pci_write_config_word(PCI_DEV* pci, int idx, WORD data)
 {
 	__dpmi_regs r;
 	BOOL result = TRUE;
 
-	r.d.eax = 0x0000B10C;                                           /* write config word */
+	r.d.eax = 0x0000B10C; /* write config word */
 	r.d.ebx = (DWORD)pci->device_bus_number;
 	r.d.ecx = (DWORD)data;
 	r.d.edi = (DWORD)idx;
@@ -354,12 +325,12 @@ static BOOL pci_write_config_word(PCI_DEV *pci, int idx, WORD data)
 	return result;
 }
 
-static BOOL pci_write_config_dword(PCI_DEV *pci, int idx, DWORD data)
+static BOOL pci_write_config_dword(PCI_DEV* pci, int idx, DWORD data)
 {
 	__dpmi_regs r;
 	BOOL result = TRUE;
 
-	r.d.eax = 0x0000B10D;                                           /* write config dword */
+	r.d.eax = 0x0000B10D; /* write config dword */
 	r.d.ebx = (DWORD)pci->device_bus_number;
 	r.d.ecx = (DWORD)data;
 	r.d.edi = (DWORD)idx;
@@ -371,12 +342,12 @@ static BOOL pci_write_config_dword(PCI_DEV *pci, int idx, DWORD data)
 	return result;
 }
 
-static BOOL set_pci_hardware_interrupt(PCI_DEV *pci, BYTE int_pin, BYTE irq)
+static BOOL set_pci_hardware_interrupt(PCI_DEV* pci, BYTE int_pin, BYTE irq)
 {
 	__dpmi_regs r;
 	BOOL result = TRUE;
 
-	r.d.eax = 0x0000B10F;                                           /* set pci hardware interrupt */
+	r.d.eax = 0x0000B10F; /* set pci hardware interrupt */
 	r.d.ebx = (DWORD)pci->device_bus_number;
 	r.h.cl = int_pin;
 	r.h.ch = irq;
@@ -390,36 +361,34 @@ static BOOL set_pci_hardware_interrupt(PCI_DEV *pci, BYTE int_pin, BYTE irq)
 	return result;
 }
 
-
 static BOOL check_pci_bios(void)
 {
 	__dpmi_regs r;
 	BOOL result = TRUE;
 
-	r.d.eax = 0x0000B101;                                   // PCI BIOS - INSTALLATION CHECK
+	r.d.eax = 0x0000B101; // PCI BIOS - INSTALLATION CHECK
 	r.d.edi = 0x00000000;
 	__dpmi_int(0x1a, &r);
-	if (r.d.edx != 0x20494350) {                    // ' ICP'
+	if (r.d.edx != 0x20494350) { // ' ICP'
 		result = FALSE;
 	}
 	return result;
 }
 
-
-static BOOL find_pci_device(PCI_DEV *pci)
+static BOOL find_pci_device(PCI_DEV* pci)
 {
 	__dpmi_regs r;
 	WORD wdata;
 
-	r.d.eax = 0x0000B102;                                   // PCI BIOS - FIND PCI DEVICE
-	r.d.ecx = pci->device_id;                               // device ID
-	r.d.edx = pci->vender_id;                               // vendor ID
-	r.d.esi = 0x00000000;                                   // device index
+	r.d.eax = 0x0000B102;     // PCI BIOS - FIND PCI DEVICE
+	r.d.ecx = pci->device_id; // device ID
+	r.d.edx = pci->vender_id; // vendor ID
+	r.d.esi = 0x00000000;     // device index
 	__dpmi_int(0x1a, &r);
 	if (r.h.ah != 0) {
-		return FALSE;                                           // no specified device found
+		return FALSE; // no specified device found
 	}
-	pci->device_bus_number = r.x.bx;                // save the device & bus number
+	pci->device_bus_number = r.x.bx; // save the device & bus number
 	if (pci->sub_vender_id != PCI_ANY_ID) {
 		/* get subsystem vender id */
 		if (pci_read_config_word(pci, 0x2C, &wdata) == FALSE) return FALSE;
@@ -434,8 +403,7 @@ static BOOL find_pci_device(PCI_DEV *pci)
 	return TRUE;
 }
 
-
-static void enable_pci_io_access(PCI_DEV *pci)
+static void enable_pci_io_access(PCI_DEV* pci)
 {
 	WORD wdata;
 
@@ -445,8 +413,7 @@ static void enable_pci_io_access(PCI_DEV *pci)
 	pci_write_config_word(pci, 0x04, wdata);
 }
 
-
-static void enable_pci_memory_access(PCI_DEV *pci)
+static void enable_pci_memory_access(PCI_DEV* pci)
 {
 	WORD wdata;
 
@@ -456,7 +423,7 @@ static void enable_pci_memory_access(PCI_DEV *pci)
 	pci_write_config_word(pci, 0x04, wdata);
 }
 
-static void enable_pci_bus_master(PCI_DEV *pci)
+static void enable_pci_bus_master(PCI_DEV* pci)
 {
 	WORD wdata;
 
@@ -465,7 +432,6 @@ static void enable_pci_bus_master(PCI_DEV *pci)
 	wdata |= 0x0004;
 	pci_write_config_word(pci, 0x04, wdata);
 }
-
 
 /********************************************************************
 *	Windows detection
@@ -486,7 +452,6 @@ static BOOL detect_windows(void)
 	}
 	return FALSE;
 }
-
 
 /********************************************************************
         Interrupt and others helper functions
@@ -552,8 +517,7 @@ static void mask_irq(int irq)
 	}
 }
 
-
-static int install_irq_handler(int irq, void *my_handler)
+static int install_irq_handler(int irq, void* my_handler)
 {
 	int bl = TRUE;
 	int irq_vector = 0;
@@ -588,7 +552,6 @@ static void restore_irq_handler(void)
 	}
 }
 
-
 static void udelay(int usec)
 {
 	cycles_t prev;
@@ -602,13 +565,11 @@ static void udelay(int usec)
 	}
 }
 
-
-
 /********************************************************************
         DOS memory allocation helper funtions
 ********************************************************************/
 
-static void copy_to_dos_memory(DWORD dos_address, BYTE *src, DWORD length)
+static void copy_to_dos_memory(DWORD dos_address, BYTE* src, DWORD length)
 {
 	int d0;
 
@@ -620,7 +581,7 @@ static void copy_to_dos_memory(DWORD dos_address, BYTE *src, DWORD length)
 	}
 }
 
-static void copy_from_dos_memory(DWORD dos_address, BYTE *dest, DWORD length)
+static void copy_from_dos_memory(DWORD dos_address, BYTE* dest, DWORD length)
 {
 	int d0;
 
@@ -631,7 +592,6 @@ static void copy_from_dos_memory(DWORD dos_address, BYTE *dest, DWORD length)
 		d0 += 1;
 	}
 }
-
 
 static BOOL allocate_dosmem4k(void)
 {
@@ -665,28 +625,27 @@ static DWORD get_address_dosmem4k(void)
 	return g_dosmem4k_addr;
 }
 
-
 static BOOL allocate_dosmem64k_for_dma(int format)
 {
-	BYTE *a0;
+	BYTE* a0;
 	int d0;
 	BOOL lockflag = FALSE;
 
 	g_dma_buff_size = SAMPLECNT;
 	switch (format) {
-	case _8BITMONO:
+	case _8BITMONO :
 		g_dma_buff_size *= 1;
 		g_dmacnt_shift_count = 0;
 		break;
-	case _8BITSTEREO:
+	case _8BITSTEREO :
 		g_dma_buff_size *= 2;
 		g_dmacnt_shift_count = 1;
 		break;
-	case _16BITSTEREO:
+	case _16BITSTEREO :
 		g_dma_buff_size *= 4;
 		g_dmacnt_shift_count = 2;
 		break;
-	default:
+	default :
 		g_dma_buff_size = 0;
 	}
 	if (g_dma_buff_size == 0) return FALSE;
@@ -731,10 +690,6 @@ static DWORD get_address_dosmem64k_for_dma(void)
 	return g_wss_dma_addr;
 }
 
-
-
-
-
 /********************************************************************
         VDS helper functions
 ********************************************************************/
@@ -746,7 +701,6 @@ typedef struct {
 	WORD Buffer_ID                 __attribute__ ((packed));
 	DWORD Physical_Address  __attribute__ ((packed));
 } DDS;
-
 
 static BOOL is_vds_available(void)
 {
@@ -761,7 +715,7 @@ static BOOL is_vds_available(void)
 		r.x.ax = 0x8102;
 		r.x.dx = 0x0000;
 		__dpmi_int(0x4B, &r);
-		if ((r.x.flags & 0x01) == 0) {            // carry is clear if successful
+		if ((r.x.flags & 0x01) == 0) { // carry is clear if successful
 			if (r.x.ax != 0x8102) {
 				flag = TRUE;
 			}
@@ -771,8 +725,7 @@ static BOOL is_vds_available(void)
 	return flag;
 }
 
-
-static BOOL vds_helper_lock(DWORD buffer_addr, DWORD *physical_addr_table, int pages)
+static BOOL vds_helper_lock(DWORD buffer_addr, DWORD* physical_addr_table, int pages)
 {
 	__dpmi_regs r;
 	DWORD temp;
@@ -805,7 +758,7 @@ static BOOL vds_helper_lock(DWORD buffer_addr, DWORD *physical_addr_table, int p
 
 			// copy DDS struct to dos memory to call VDS service
 			copy_to_dos_memory(dos_addr, (BYTE*)&dds, sizeof(dds));
-			r.x.ax = 0x8103;                        // LOCK DMA BUFFER REGION
+			r.x.ax = 0x8103; // LOCK DMA BUFFER REGION
 			r.x.dx = 0x0000;
 			r.x.di = dos_addr & 0xF;
 			r.x.es = dos_addr >> 4;
@@ -841,7 +794,7 @@ static BOOL vds_helper_lock(DWORD buffer_addr, DWORD *physical_addr_table, int p
 	return TRUE;
 }
 
-static BOOL vds_helper_unlock(DWORD buffer_addr, DWORD *physical_addr_table, int pages)
+static BOOL vds_helper_unlock(DWORD buffer_addr, DWORD* physical_addr_table, int pages)
 {
 	__dpmi_regs r;
 	DWORD temp;
@@ -871,7 +824,7 @@ static BOOL vds_helper_unlock(DWORD buffer_addr, DWORD *physical_addr_table, int
 			dds.Physical_Address = physical_addr_table[d0];
 //			printf("%08x : %08x : %08x\n", temp, dds.Offset, dds.Seg_or_Select);
 			copy_to_dos_memory(dos_addr, (BYTE*)&dds, sizeof(dds));
-			r.x.ax = 0x8104;                        // UNLOCK DMA BUFFER REGION
+			r.x.ax = 0x8104; // UNLOCK DMA BUFFER REGION
 			r.x.dx = 0x0000;
 			r.x.di = dos_addr & 0xF;
 			r.x.es = dos_addr >> 4;
@@ -890,61 +843,58 @@ static BOOL vds_helper_unlock(DWORD buffer_addr, DWORD *physical_addr_table, int
 	return TRUE;
 }
 
-
 /********************************************************************
         DMA helper functions
         This is based on Allegro liblary.
 ********************************************************************/
 
 // 8bit DMAC
-#define DMA1_STAT               0x08
-#define DMA1_WCMD               0x08
-#define DMA1_WREQ               0x09
-#define DMA1_SNGL               0x0A
-#define DMA1_MODE               0x0B
-#define DMA1_CLRFF              0x0C
-#define DMA1_MCLR               0x0D
-#define DMA1_CLRM               0x0E
-#define DMA1_WRTALL     0x0F
+#define DMA1_STAT   0x08
+#define DMA1_WCMD   0x08
+#define DMA1_WREQ   0x09
+#define DMA1_SNGL   0x0A
+#define DMA1_MODE   0x0B
+#define DMA1_CLRFF  0x0C
+#define DMA1_MCLR   0x0D
+#define DMA1_CLRM   0x0E
+#define DMA1_WRTALL 0x0F
 
 // 16bit DMAC
-#define DMA2_STAT               0xD0
-#define DMA2_WCMD               0xD0
-#define DMA2_WREQ               0xD2
-#define DMA2_SNGL               0xD4
-#define DMA2_MODE               0xD6
-#define DMA2_CLRFF              0xD8
-#define DMA2_MCLR               0xDA
-#define DMA2_CLRM               0xDC
-#define DMA2_WRTALL     0xDE
+#define DMA2_STAT   0xD0
+#define DMA2_WCMD   0xD0
+#define DMA2_WREQ   0xD2
+#define DMA2_SNGL   0xD4
+#define DMA2_MODE   0xD6
+#define DMA2_CLRFF  0xD8
+#define DMA2_MCLR   0xDA
+#define DMA2_CLRM   0xDC
+#define DMA2_WRTALL 0xDE
 
+#define DMA0_ADDR 0x00
+#define DMA0_CNT  0x01
+#define DMA1_ADDR 0x02
+#define DMA1_CNT  0x03
+#define DMA2_ADDR 0x04
+#define DMA2_CNT  0x05
+#define DMA3_ADDR 0x06
+#define DMA3_CNT  0x07
+#define DMA4_ADDR 0xC0
+#define DMA4_CNT  0xC2
+#define DMA5_ADDR 0xC4
+#define DMA5_CNT  0xC6
+#define DMA6_ADDR 0xC8
+#define DMA6_CNT  0xCA
+#define DMA7_ADDR 0xCC
+#define DMA7_CNT  0xCE
 
-#define DMA0_ADDR               0x00
-#define DMA0_CNT                0x01
-#define DMA1_ADDR               0x02
-#define DMA1_CNT                0x03
-#define DMA2_ADDR               0x04
-#define DMA2_CNT                0x05
-#define DMA3_ADDR               0x06
-#define DMA3_CNT                0x07
-#define DMA4_ADDR               0xC0
-#define DMA4_CNT                0xC2
-#define DMA5_ADDR               0xC4
-#define DMA5_CNT                0xC6
-#define DMA6_ADDR               0xC8
-#define DMA6_CNT                0xCA
-#define DMA7_ADDR               0xCC
-#define DMA7_CNT                0xCE
-
-#define DMA0_PAGE               0x87
-#define DMA1_PAGE               0x83
-#define DMA2_PAGE               0x81
-#define DMA3_PAGE               0x82
-#define DMA4_PAGE               0x8F
-#define DMA5_PAGE               0x8B
-#define DMA6_PAGE               0x89
-#define DMA7_PAGE               0x8A
-
+#define DMA0_PAGE 0x87
+#define DMA1_PAGE 0x83
+#define DMA2_PAGE 0x81
+#define DMA3_PAGE 0x82
+#define DMA4_PAGE 0x8F
+#define DMA5_PAGE 0x8B
+#define DMA6_PAGE 0x89
+#define DMA7_PAGE 0x8A
 
 typedef struct {
 	BYTE dma_disable;
@@ -958,8 +908,6 @@ typedef struct {
 	BYTE write;
 	BYTE read;
 } DMA_S;
-
-
 
 static DMA_S mydma[] =
 {
@@ -996,8 +944,6 @@ static DMA_S mydma[] =
 	  DMA2_SNGL, DMA2_MODE, DMA2_CLRFF, 0x4B, 0x47 }
 };
 
-
-
 inline BYTE get_8bit_pcm_value(long value)
 {
 	BYTE d0;
@@ -1011,7 +957,7 @@ inline BYTE get_8bit_pcm_value(long value)
 
 #if 0
 
-static int _dma_allocate_mem(int bytes, int *sel, unsigned long *phys)
+static int _dma_allocate_mem(int bytes, int* sel, unsigned long* phys)
 {
 	int seg;
 
@@ -1035,12 +981,12 @@ static int _dma_allocate_mem(int bytes, int *sel, unsigned long *phys)
 
 #endif
 
-static int _dma_allocate_mem(int *sel, unsigned long *phys)
+static int _dma_allocate_mem(int* sel, unsigned long* phys)
 {
 	int seg;
 
 	/* allocate twice as much memory as we really need */
-	seg = __dpmi_allocate_dos_memory(131072 >> 4, sel);     // 128K
+	seg = __dpmi_allocate_dos_memory(131072 >> 4, sel); // 128K
 
 	if (seg < 0) {
 		*sel = 0;
@@ -1050,17 +996,17 @@ static int _dma_allocate_mem(int *sel, unsigned long *phys)
 
 	*phys = seg << 4;
 
-	*phys = (*phys + 65535) & ~0xFFFF;                                      // 64K boundary
+	*phys = (*phys + 65535) & ~0xFFFF; // 64K boundary
 
 	return TRUE;
 }
 
-static BOOL _dma_allocate_mem4k(int *sel, unsigned long *phys)
+static BOOL _dma_allocate_mem4k(int* sel, unsigned long* phys)
 {
 	int seg;
 
 	/* allocate twice as much memory as we really need */
-	seg = __dpmi_allocate_dos_memory(8192 >> 4, sel);         // 8K
+	seg = __dpmi_allocate_dos_memory(8192 >> 4, sel); // 8K
 
 	if (seg < 0) {
 		*sel = 0;
@@ -1070,16 +1016,14 @@ static BOOL _dma_allocate_mem4k(int *sel, unsigned long *phys)
 
 	*phys = seg << 4;
 
-	*phys = (*phys + 4095) & ~0x0FFF;                                  // 4K boundary
+	*phys = (*phys + 4095) & ~0x0FFF; // 4K boundary
 
 	return TRUE;
 }
-
-
 
 static void _dma_start(int channel, unsigned long addr, int size, int auto_init, int input)
 {
-	DMA_S *tdma;
+	DMA_S* tdma;
 	unsigned long page, offset;
 	int mode;
 
@@ -1112,23 +1056,16 @@ static void _dma_start(int channel, unsigned long addr, int size, int auto_init,
 	outportb(tdma->single, tdma->dma_enable);
 }
 
-
 static void _dma_stop(int channel)
 {
-	DMA_S *tdma = &mydma[channel];
+	DMA_S* tdma = &mydma[channel];
 	outportb(tdma->single, tdma->dma_disable);
 }
-
-
-
-
-
-
 
 static DWORD _dma_todo(int channel)
 {
 	int val1, val2 = 0;
-	DMA_S *tdma = &mydma[channel];
+	DMA_S* tdma = &mydma[channel];
 	int _dma_todo_limit = 0;
 
 	outportb(tdma->clear_ff, 0xff);
@@ -1146,23 +1083,20 @@ static DWORD _dma_todo(int channel)
 	return val2;
 }
 
-
-
 /********************************************************************
         AC'97 drivers
         This is based on ALSA drivers
 ********************************************************************/
 
-#define AC97_RESET                              0x00    /* Reset */
-#define AC97_MASTER                     0x02    /* Master Volume */
-#define AC97_HEADPHONE                  0x04    /* Headphone Volume (optional) */
-#define AC97_PCM                                0x18    /* PCM Volume */
-#define AC97_EXTENDED_ID                0x28    /* Extended Audio ID */
-#define AC97_EXTENDED_STATUS    0x2a    /* Extended Audio Status */
-#define AC97_PCM_FRONT_DAC_RATE 0x2c    /* PCM Front DAC Rate */
+#define AC97_RESET              0x00 /* Reset */
+#define AC97_MASTER             0x02 /* Master Volume */
+#define AC97_HEADPHONE          0x04 /* Headphone Volume (optional) */
+#define AC97_PCM                0x18 /* PCM Volume */
+#define AC97_EXTENDED_ID        0x28 /* Extended Audio ID */
+#define AC97_EXTENDED_STATUS    0x2a /* Extended Audio Status */
+#define AC97_PCM_FRONT_DAC_RATE 0x2c /* PCM Front DAC Rate */
 
-#define AC97_EA_VRA     0x0001  /* Variable bit rate enable bit */
-
+#define AC97_EA_VRA 0x0001 /* Variable bit rate enable bit */
 
 typedef struct {
 	WORD vender_id;
@@ -1170,9 +1104,8 @@ typedef struct {
 	WORD sub_vender_id;
 	WORD sub_device_id;
 	int type;
-	char *string;
+	char* string;
 } AC97_DEVICE_LIST;
-
 
 /********************************************************************
         VIA 686/8233 driver
@@ -1181,49 +1114,47 @@ typedef struct {
         This driver works with 8233 perhaps.
 ********************************************************************/
 
+#define VIA686_AC97ControllerCommand 0x80
 
-#define VIA686_AC97ControllerCommand   0x80
+#define VIA686_AC97ControllerBusy    (1 << 24)
+#define VIA686_PrimaryCodecDataValid (1 << 25)
 
-#define VIA686_AC97ControllerBusy          (1 << 24)
-#define VIA686_PrimaryCodecDataValid   (1 << 25)
+#define VIA686_CodecRead  (1 << 23)
+#define VIA686_CodecWrite 0
+#define VIA686_INDEX_MASK 0x7F
 
-#define VIA686_CodecRead   (1 << 23)
-#define VIA686_CodecWrite  0
-#define VIA686_INDEX_MASK  0x7F
+#define VIA686_PrimaryCodec 0x00000000
 
-#define VIA686_PrimaryCodec    0x00000000
+#define VIA_REG_OFFSET_STATUS       0x00 /* byte - channel status */
+#define VIA_REG_OFFSET_TYPE         0x02 /* byte - channel type */
+#define VIA_REG_OFFSET_CURR_PTR     0x04 /* dword - channel current pointer */
+#define VIA_REG_PLAYBACK_CURR_COUNT 0x0C /* dword - channel current count */
 
-#define VIA_REG_OFFSET_STATUS                   0x00    /* byte - channel status */
-#define VIA_REG_OFFSET_TYPE                     0x02    /* byte - channel type */
-#define VIA_REG_OFFSET_CURR_PTR                 0x04    /* dword - channel current pointer */
-#define VIA_REG_PLAYBACK_CURR_COUNT     0x0C    /* dword - channel current count */
-
-#define VIA_REG_OFFSET_CONTROL                  0x01    /* byte - channel control */
-#define   VIA_REG_CTRL_START                    0x80    /* WO */
-#define   VIA_REG_CTRL_TERMINATE                0x40    /* WO */
-#define   VIA_REG_CTRL_PAUSE                    0x08    /* RW */
-#define   VIA_REG_CTRL_RESET                    0x01    /* RW - probably reset? undocumented */
+#define VIA_REG_OFFSET_CONTROL   0x01 /* byte - channel control */
+#define   VIA_REG_CTRL_START     0x80 /* WO */
+#define   VIA_REG_CTRL_TERMINATE 0x40 /* WO */
+#define   VIA_REG_CTRL_PAUSE     0x08 /* RW */
+#define   VIA_REG_CTRL_RESET     0x01 /* RW - probably reset? undocumented */
 // VT8233
-#define   VIA_REG_CTRL_AUTOSTART                0x20
+#define   VIA_REG_CTRL_AUTOSTART 0x20
 
 // VT8233
 /* multi-channel playback */
-#define VIA_REG_MULTPLAY_STATUS                 0x40    /* byte - channel status */
-#define VIA_REG_MULTPLAY_CONTROL                0x41    /* byte - channel control */
-#define VIA_REG_MULTPLAY_FORMAT                 0x42    /* byte - format and channels */
-#define VIA_REG_MULTPLAY_FMT_8BIT               0x00
-#define VIA_REG_MULTPLAY_FMT_16BIT              0x80
-#define VIA_REG_MULTPLAY_FMT_CH_MASK    0x70    /* # channels << 4 (valid = 1,2,4,6) */
-#define VIA_REG_MULTPLAY_SCRATCH                0x43    /* byte - nop */
-#define VIA_REG_MULTPLAY_TABLE_PTR              0x44    /* dword - channel table pointer */
-#define VIA_REG_MULTPLAY_CURR_PTR               0x44    /* dword - channel current pointer */
-#define VIA_REG_MULTPLAY_STOP_IDX               0x48    /* dword - stop index, slots */
-#define VIA_REG_MULTPLAY_CURR_COUNT     0x4c    /* dword - channel current count (24 bit) */
-#define VIA_REG_MULTIPLAY_CURR_INDEX    0x4f    /* byte - channel current index */
+#define VIA_REG_MULTPLAY_STATUS      0x40 /* byte - channel status */
+#define VIA_REG_MULTPLAY_CONTROL     0x41 /* byte - channel control */
+#define VIA_REG_MULTPLAY_FORMAT      0x42 /* byte - format and channels */
+#define VIA_REG_MULTPLAY_FMT_8BIT    0x00
+#define VIA_REG_MULTPLAY_FMT_16BIT   0x80
+#define VIA_REG_MULTPLAY_FMT_CH_MASK 0x70 /* # channels << 4 (valid = 1,2,4,6) */
+#define VIA_REG_MULTPLAY_SCRATCH     0x43 /* byte - nop */
+#define VIA_REG_MULTPLAY_TABLE_PTR   0x44 /* dword - channel table pointer */
+#define VIA_REG_MULTPLAY_CURR_PTR    0x44 /* dword - channel current pointer */
+#define VIA_REG_MULTPLAY_STOP_IDX    0x48 /* dword - stop index, slots */
+#define VIA_REG_MULTPLAY_CURR_COUNT  0x4c /* dword - channel current count (24 bit) */
+#define VIA_REG_MULTIPLAY_CURR_INDEX 0x4f /* byte - channel current index */
 
-
-#define DEVICE_VT82C686    0
-#define DEVICE_VT8233      1
+#define DEVICE_VT82C686 0
+#define DEVICE_VT8233   1
 
 static AC97_DEVICE_LIST via686_dev_list[] = {
 	{ 0x1106, 0x3058, PCI_ANY_ID, PCI_ANY_ID, DEVICE_VT82C686, "VIA VT82C686 integrated AC97 audio" },
@@ -1233,7 +1164,6 @@ static AC97_DEVICE_LIST via686_dev_list[] = {
 };
 
 static int via686_device_type = DEVICE_VT82C686;
-
 
 static DWORD via686_ReadAC97Codec_sub(void)
 {
@@ -1252,7 +1182,6 @@ static DWORD via686_ReadAC97Codec_sub(void)
 	d0 = inportl(g_pci.base0 + VIA686_AC97ControllerCommand);
 	return d0;
 }
-
 
 static void via686_WriteAC97Codec_sub(DWORD value_to_write)
 {
@@ -1347,7 +1276,6 @@ static DWORD via686_current_pos(void)
 	}
 	w_exit_critical();
 
-
 	// g_dosmem4k_phys_table[0] is top address of lookup table of physical addresses for 4096 bytes blocks.
 	//
 	// *(g_dosmem4k_phys_table[0] +  0) physical address of 1st 4096 bytes block
@@ -1359,11 +1287,11 @@ static DWORD via686_current_pos(void)
 	//									.
 
 	// compute playback cursor position
-	d0 = d0 - g_dosmem4k_phys_table[0];     // d0 is address of lookup table of playing cursor
-	d0 = d0 >> 3;                                                   // current block number of playing cursor
+	d0 = d0 - g_dosmem4k_phys_table[0]; // d0 is address of lookup table of playing cursor
+	d0 = d0 >> 3;                       // current block number of playing cursor
 	d0 = d0 - 1;
-	d0 = (15 - d0) & 0x0F;                                  // the number of buffers is 16, for the cyclic buffer
-	d0 = (d0 * 4096) + (d1 & 0x00FFFFFF);   // d1 is byte offset of 4096 bytes block.
+	d0 = (15 - d0) & 0x0F;                // the number of buffers is 16, for the cyclic buffer
+	d0 = (d0 * 4096) + (d1 & 0x00FFFFFF); // d1 is byte offset of 4096 bytes block.
 	d0 = d0 & 0x0000FFFF;
 
 	return d0;
@@ -1388,7 +1316,7 @@ static void via686_set_volume(void)
 	BYTE vol;
 
 	if (sound_device_master_volume == -1) {
-		vol = 0x08;    // default, -12dB
+		vol = 0x08; // default, -12dB
 	} else {
 		vol = sound_device_master_volume;
 	}
@@ -1396,9 +1324,9 @@ static void via686_set_volume(void)
 	via686_WriteAC97Codec(AC97_RESET, 0x00);
 	udelay(100);
 
-	via686_WriteAC97Codec(AC97_MASTER, vol * 0x0101);                       /* Master Volume */
+	via686_WriteAC97Codec(AC97_MASTER, vol * 0x0101); /* Master Volume */
 //	via686_WriteAC97Codec(AC97_HEADPHONE, vol * 0x0101);		/* Headphone Volume (optional) */
-	via686_WriteAC97Codec(AC97_PCM, 0x0808);                                        /* PCM OUT	0dB */
+	via686_WriteAC97Codec(AC97_PCM, 0x0808); /* PCM OUT	0dB */
 }
 
 static void via686_chip_init(BOOL initialize)
@@ -1439,10 +1367,9 @@ static void via686_chip_init(BOOL initialize)
 	}
 }
 
-
 static BOOL via686_start(int rate, BOOL initialize)
 {
-	static char *device_name_via686 = NULL;
+	static char* device_name_via686 = NULL;
 	DWORD data;
 	int d0;
 	DWORD a0;
@@ -1525,9 +1452,9 @@ static BOOL via686_start(int rate, BOOL initialize)
 	d0 = 0;
 	while (d0 < 16) {
 		_farnspokel(a0, g_dosmem64k_phys_table[d0]);
-		_farnspokel(a0 + 4, 0x00001000);                // 4096 bytes = 1 buffer
+		_farnspokel(a0 + 4, 0x00001000); // 4096 bytes = 1 buffer
 		if (d0 == 15) {
-			_farnspokel(a0 + 4, 0x80001000);        // set end point
+			_farnspokel(a0 + 4, 0x80001000); // set end point
 		}
 		a0 += 8;
 		d0 += 1;
@@ -1595,9 +1522,6 @@ static BOOL via686_start_no_chip_init(int rate)
 	return via686_start(rate, FALSE);
 }
 
-
-
-
 /********************************************************************
         Intel810 and derivations driver
 
@@ -1605,80 +1529,78 @@ static BOOL via686_start_no_chip_init(int rate)
         This driver was tested with i810(ICH), SiS7012, VIA686.
 ********************************************************************/
 
-
 /* capture block */
-#define ICH_REG_PI_BDBAR                0x00    /* dword - buffer descriptor list base address */
-#define ICH_REG_PI_CIV                  0x04    /* byte - current index value */
-#define ICH_REG_PI_LVI                  0x05    /* byte - last valid index */
-#define   ICH_REG_LVI_MASK              0x1f
-#define ICH_REG_PI_SR                   0x06    /* byte - status register */
-#define   ICH_FIFOE             0x10    /* FIFO error */
-#define   ICH_BCIS                      0x08    /* buffer completion interrupt status */
-#define   ICH_LVBCI             0x04    /* last valid buffer completion interrupt */
-#define   ICH_CELV                      0x02    /* current equals last valid */
-#define   ICH_DCH                       0x01    /* DMA controller halted */
-#define ICH_REG_PI_PICB                 0x08    /* word - position in current buffer */
-#define ICH_REG_PI_PIV                  0x0a    /* byte - prefetched index value */
-#define   ICH_REG_PIV_MASK              0x1f    /* mask */
-#define ICH_REG_PI_CR                   0x0b    /* byte - control register */
-#define   ICH_IOCE                      0x10    /* interrupt on completion enable */
-#define   ICH_FEIE                      0x08    /* fifo error interrupt enable */
-#define   ICH_LVBIE             0x04    /* last valid buffer interrupt enable */
-#define   ICH_RESETREGS                 0x02    /* reset busmaster registers */
-#define   ICH_STARTBM                   0x01    /* start busmaster operation */
+#define ICH_REG_PI_BDBAR   0x00 /* dword - buffer descriptor list base address */
+#define ICH_REG_PI_CIV     0x04 /* byte - current index value */
+#define ICH_REG_PI_LVI     0x05 /* byte - last valid index */
+#define   ICH_REG_LVI_MASK 0x1f
+#define ICH_REG_PI_SR      0x06 /* byte - status register */
+#define   ICH_FIFOE        0x10 /* FIFO error */
+#define   ICH_BCIS         0x08 /* buffer completion interrupt status */
+#define   ICH_LVBCI        0x04 /* last valid buffer completion interrupt */
+#define   ICH_CELV         0x02 /* current equals last valid */
+#define   ICH_DCH          0x01 /* DMA controller halted */
+#define ICH_REG_PI_PICB    0x08 /* word - position in current buffer */
+#define ICH_REG_PI_PIV     0x0a /* byte - prefetched index value */
+#define   ICH_REG_PIV_MASK 0x1f /* mask */
+#define ICH_REG_PI_CR      0x0b /* byte - control register */
+#define   ICH_IOCE         0x10 /* interrupt on completion enable */
+#define   ICH_FEIE         0x08 /* fifo error interrupt enable */
+#define   ICH_LVBIE        0x04 /* last valid buffer interrupt enable */
+#define   ICH_RESETREGS    0x02 /* reset busmaster registers */
+#define   ICH_STARTBM      0x01 /* start busmaster operation */
 /* playback block */
-#define ICH_REG_PO_BDBAR                0x10    /* dword - buffer descriptor list base address */
-#define ICH_REG_PO_CIV                  0x14    /* byte - current index value */
-#define ICH_REG_PO_LVI                  0x15    /* byte - last valid command */
-#define ICH_REG_PO_SR                   0x16    /* byte - status register */
-#define ICH_REG_PO_PICB                 0x18    /* word - position in current buffer */
-#define ICH_REG_PO_PIV                  0x1a    /* byte - prefetched index value */
-#define ICH_REG_PO_CR                   0x1b    /* byte - control register */
+#define ICH_REG_PO_BDBAR 0x10 /* dword - buffer descriptor list base address */
+#define ICH_REG_PO_CIV   0x14 /* byte - current index value */
+#define ICH_REG_PO_LVI   0x15 /* byte - last valid command */
+#define ICH_REG_PO_SR    0x16 /* byte - status register */
+#define ICH_REG_PO_PICB  0x18 /* word - position in current buffer */
+#define ICH_REG_PO_PIV   0x1a /* byte - prefetched index value */
+#define ICH_REG_PO_CR    0x1b /* byte - control register */
 /* mic capture block */
-#define ICH_REG_MC_BDBAR                0x20    /* dword - buffer descriptor list base address */
-#define ICH_REG_MC_CIV                  0x24    /* byte - current index value */
-#define ICH_REG_MC_LVI                  0x25    /* byte - last valid command */
-#define ICH_REG_MC_SR                   0x26    /* byte - status register */
-#define ICH_REG_MC_PICB                 0x28    /* word - position in current buffer */
-#define ICH_REG_MC_PIV                  0x2a    /* byte - prefetched index value */
-#define ICH_REG_MC_CR                   0x2b    /* byte - control register */
+#define ICH_REG_MC_BDBAR 0x20 /* dword - buffer descriptor list base address */
+#define ICH_REG_MC_CIV   0x24 /* byte - current index value */
+#define ICH_REG_MC_LVI   0x25 /* byte - last valid command */
+#define ICH_REG_MC_SR    0x26 /* byte - status register */
+#define ICH_REG_MC_PICB  0x28 /* word - position in current buffer */
+#define ICH_REG_MC_PIV   0x2a /* byte - prefetched index value */
+#define ICH_REG_MC_CR    0x2b /* byte - control register */
 /* global block */
-#define ICH_REG_GLOB_CNT                0x2c    /* dword - global control */
-#define   ICH_PCM_246_MASK      0x00300000      /* 6 channels (not all chips) */
-#define   ICH_PCM_6     0x00200000      /* 6 channels (not all chips) */
-#define   ICH_PCM_4     0x00100000      /* 4 channels (not all chips) */
-#define   ICH_PCM_2     0x00000000      /* 2 channels (stereo) */
-#define   ICH_SRIE              0x00000020      /* secondary resume interrupt enable */
-#define   ICH_PRIE              0x00000010      /* primary resume interrupt enable */
-#define   ICH_ACLINK            0x00000008      /* AClink shut off */
-#define   ICH_AC97WARM          0x00000004      /* AC'97 warm reset */
-#define   ICH_AC97COLD          0x00000002      /* AC'97 cold reset */
-#define   ICH_GIE               0x00000001      /* GPI interrupt enable */
-#define ICH_REG_GLOB_STA                0x30    /* dword - global status */
-#define   ICH_MD3               0x00020000      /* modem power down semaphore */
-#define   ICH_AD3               0x00010000      /* audio power down semaphore */
-#define   ICH_RCS               0x00008000      /* read completion status */
-#define   ICH_BIT3              0x00004000      /* bit 3 slot 12 */
-#define   ICH_BIT2              0x00002000      /* bit 2 slot 12 */
-#define   ICH_BIT1              0x00001000      /* bit 1 slot 12 */
-#define   ICH_SRI               0x00000800      /* secondary resume interrupt */
-#define   ICH_PRI               0x00000400      /* primary resume interrupt */
-#define   ICH_SCR               0x00000200      /* secondary codec ready */
-#define   ICH_PCR               0x00000100      /* primary codec ready */
-#define   ICH_MCINT     0x00000080      /* MIC capture interrupt */
-#define   ICH_POINT     0x00000040      /* playback interrupt */
-#define   ICH_PIINT     0x00000020      /* capture interrupt */
-#define   ICH_MOINT     0x00000004      /* modem playback interrupt */
-#define   ICH_MIINT     0x00000002      /* modem capture interrupt */
-#define   ICH_GSCI              0x00000001      /* GPI status change interrupt */
-#define ICH_REG_ACC_SEMA                0x34    /* byte - codec write semaphore */
-#define   ICH_CAS                       0x01    /* codec access semaphore */
+#define ICH_REG_GLOB_CNT   0x2c       /* dword - global control */
+#define   ICH_PCM_246_MASK 0x00300000 /* 6 channels (not all chips) */
+#define   ICH_PCM_6        0x00200000 /* 6 channels (not all chips) */
+#define   ICH_PCM_4        0x00100000 /* 4 channels (not all chips) */
+#define   ICH_PCM_2        0x00000000 /* 2 channels (stereo) */
+#define   ICH_SRIE         0x00000020 /* secondary resume interrupt enable */
+#define   ICH_PRIE         0x00000010 /* primary resume interrupt enable */
+#define   ICH_ACLINK       0x00000008 /* AClink shut off */
+#define   ICH_AC97WARM     0x00000004 /* AC'97 warm reset */
+#define   ICH_AC97COLD     0x00000002 /* AC'97 cold reset */
+#define   ICH_GIE          0x00000001 /* GPI interrupt enable */
+#define ICH_REG_GLOB_STA   0x30       /* dword - global status */
+#define   ICH_MD3          0x00020000 /* modem power down semaphore */
+#define   ICH_AD3          0x00010000 /* audio power down semaphore */
+#define   ICH_RCS          0x00008000 /* read completion status */
+#define   ICH_BIT3         0x00004000 /* bit 3 slot 12 */
+#define   ICH_BIT2         0x00002000 /* bit 2 slot 12 */
+#define   ICH_BIT1         0x00001000 /* bit 1 slot 12 */
+#define   ICH_SRI          0x00000800 /* secondary resume interrupt */
+#define   ICH_PRI          0x00000400 /* primary resume interrupt */
+#define   ICH_SCR          0x00000200 /* secondary codec ready */
+#define   ICH_PCR          0x00000100 /* primary codec ready */
+#define   ICH_MCINT        0x00000080 /* MIC capture interrupt */
+#define   ICH_POINT        0x00000040 /* playback interrupt */
+#define   ICH_PIINT        0x00000020 /* capture interrupt */
+#define   ICH_MOINT        0x00000004 /* modem playback interrupt */
+#define   ICH_MIINT        0x00000002 /* modem capture interrupt */
+#define   ICH_GSCI         0x00000001 /* GPI status change interrupt */
+#define ICH_REG_ACC_SEMA   0x34       /* byte - codec write semaphore */
+#define   ICH_CAS          0x01       /* codec access semaphore */
 
-#define ICH_MAX_FRAGS           32              /* max hw frags */
+#define ICH_MAX_FRAGS 32 /* max hw frags */
 
-
-#define DEVICE_INTEL    0
-#define DEVICE_SIS              1
+#define DEVICE_INTEL 0
+#define DEVICE_SIS   1
 
 static AC97_DEVICE_LIST intel_ich_dev_list[] = {
 	{ 0x8086, 0x2415, PCI_ANY_ID, PCI_ANY_ID, DEVICE_INTEL, "Intel 82801AA integrated AC97 audio" },
@@ -1696,7 +1618,6 @@ static AC97_DEVICE_LIST intel_ich_dev_list[] = {
 };
 
 static int intel_ich_device_type = DEVICE_INTEL;
-
 
 static BOOL intel_ich_codec_semaphore(void)
 {
@@ -1745,19 +1666,16 @@ static void intel_ich_set_volume(void)
 	BYTE vol;
 
 	if (sound_device_master_volume == -1) {
-		vol = 0;        // default, 0dB
+		vol = 0; // default, 0dB
 	} else {
 		vol = sound_device_master_volume;
 	}
 	intel_ich_WriteAC97Codec(AC97_RESET, 0x00);
 
-	intel_ich_WriteAC97Codec(AC97_MASTER, vol * 0x0101);            /* Master Volume */
+	intel_ich_WriteAC97Codec(AC97_MASTER, vol * 0x0101); /* Master Volume */
 //	intel_ich_WriteAC97Codec(AC97_HEADPHONE, vol * 0x0101);         /* Headphone Volume (optional) */
-	intel_ich_WriteAC97Codec(AC97_PCM, 0x0808);                             /* PCM OUT	0dB */
+	intel_ich_WriteAC97Codec(AC97_PCM, 0x0808); /* PCM OUT	0dB */
 }
-
-
-
 
 static void intel_ich_init(void)
 {
@@ -1792,7 +1710,7 @@ static void intel_ich_init(void)
 		udelay(1000);
 	} while (limit-- > 0);
 
-	inportw(g_pci.base0);    /* clear semaphore flag */
+	inportw(g_pci.base0); /* clear semaphore flag */
 
 	/* disable interrupts */
 	outportb(g_pci.base1 + ICH_REG_PI_CR, 0x00);
@@ -1805,8 +1723,6 @@ static void intel_ich_init(void)
 
 	intel_ich_set_volume();
 }
-
-
 
 static void intel_ich_exit(void)
 {
@@ -1862,10 +1778,9 @@ static DWORD intel_ich_current_pos(void)
 	return d3;
 }
 
-
 static BOOL intel_ich_start(int rate, BOOL initialize)
 {
-	static char *device_name_intel_ich = NULL;
+	static char* device_name_intel_ich = NULL;
 	DWORD data;
 	int d0;
 	DWORD a0;
@@ -1960,9 +1875,9 @@ static BOOL intel_ich_start(int rate, BOOL initialize)
 	while (d0 < 32) {
 		_farnspokel(a0, g_dosmem64k_phys_table[d0 & 0x0F]);
 		if (intel_ich_device_type == DEVICE_SIS) {
-			_farnspokel(a0 + 4, 0x00001000);                // in bytes   (4096 bytes = 1 buffer)
+			_farnspokel(a0 + 4, 0x00001000); // in bytes   (4096 bytes = 1 buffer)
 		} else {
-			_farnspokel(a0 + 4, 0x00000800);                // in samples (16bit pcm)
+			_farnspokel(a0 + 4, 0x00000800); // in samples (16bit pcm)
 		}
 		a0 += 8;
 		d0 += 1;
@@ -2001,7 +1916,6 @@ static BOOL intel_ich_start(int rate, BOOL initialize)
 	return TRUE;
 }
 
-
 static BOOL intel_ich_start_chip_init(int rate)
 {
 	return intel_ich_start(rate, TRUE);
@@ -2011,7 +1925,6 @@ static BOOL intel_ich_start_no_chip_init(int rate)
 {
 	return intel_ich_start(rate, FALSE);
 }
-
 
 /********************************************************************
         AC97 auto-detection
@@ -2030,15 +1943,13 @@ static BOOL ac97_auto_detect_start(int rate, BOOL initialize)
 	return FALSE;
 }
 
-
-
 /********************************************************************
         SoundBlaster and derivations drivers
         This driver is based on Allegro liblary.
 ********************************************************************/
 
-static int sb_16bit = FALSE;                       /* in 16 bit mode? */
-static int sb_stereo = FALSE;                      /* in stereo mode? */
+static int sb_16bit = FALSE;  /* in 16 bit mode? */
+static int sb_stereo = FALSE; /* in stereo mode? */
 static int sb_type = 0;
 
 static volatile DWORD sb_interrupt_driven_dma_position = 0;
@@ -2046,11 +1957,10 @@ static DWORD sb_cursor_offset = 0;
 static int sb_samples_per_interrupt = 64;
 static int sb_current_address = 0;
 
-
-#define SBTYPE_SB100   0x100
-#define SBTYPE_SB201   0x201
-#define SBTYPE_SBPRO   0x300
-#define SBTYPE_SB16    0x400
+#define SBTYPE_SB100 0x100
+#define SBTYPE_SB201 0x201
+#define SBTYPE_SBPRO 0x300
+#define SBTYPE_SB16  0x400
 
 static void _sbpro_master_volume(int d0);
 static void _sb_voice(int state);
@@ -2069,7 +1979,6 @@ static void _sb16_dac_level(BYTE);
 static void sb16_get_dma_and_irq(void);
 static void wdm_sbpro_interrupt(void);
 
-
 static int wdm_sbpro_start(int rate_no);
 static int sb201_start(int rate_no);
 static int sbpro_start(int rate_no);
@@ -2080,12 +1989,9 @@ static int sb_auto_detect_start(int rate_no);
 static int sb201_interrupt_driven_start(int rate_no);
 static int sb100_interrupt_driven_start(int rate_no);
 
-
-
 /********************************************************************
         SoundBlaster helper funtions
 ********************************************************************/
-
 
 /*	from Allegro sb.c  */
 static int sb_read_dsp_version()
@@ -2116,7 +2022,6 @@ static void _sbpro_master_volume(int d0)
 	outportb(wd.isa_port + 5, (BYTE)d0);
 }
 
-
 static void _sb_dac_level(BYTE d0)
 {
 	outportb(wd.isa_port + 4, 4);
@@ -2125,13 +2030,11 @@ static void _sb_dac_level(BYTE d0)
 
 static void _sb16_dac_level(BYTE d0)
 {
-	outportb(wd.isa_port + 4, 0x32);                 // DAC level left
+	outportb(wd.isa_port + 4, 0x32); // DAC level left
 	outportb(wd.isa_port + 5, d0 & 0xFF);
-	outportb(wd.isa_port + 4, 0x33);                 // DAC level right
+	outportb(wd.isa_port + 4, 0x33); // DAC level right
 	outportb(wd.isa_port + 5, d0 & 0xFF);
 }
-
-
 
 static void _sb_voice(int state)
 {
@@ -2142,13 +2045,9 @@ static void _sb_voice(int state)
 	}
 }
 
-
-
-
-
 static int get_blaster(void)
 {
-	char *wsscfg = getenv("BLASTER");
+	char* wsscfg = getenv("BLASTER");
 	if (wsscfg != NULL) {
 		while (*wsscfg) {
 			while ((*wsscfg == ' ') || (*wsscfg == '\t')) {
@@ -2156,20 +2055,20 @@ static int get_blaster(void)
 			}
 			if (*wsscfg) {
 				switch (*wsscfg) {
-				case 'a': case 'A':
+				case 'a' : case 'A' :
 					wd.isa_port = strtol(wsscfg + 1, NULL, 16);
 					break;
 
-				case 'i': case 'I':
+				case 'i' : case 'I' :
 					wd.irq = strtol(wsscfg + 1, NULL, 10);
 					if (wd.irq == 2) wd.irq = 9;
 					break;
 
-				case 'd': case 'D':
+				case 'd' : case 'D' :
 					wd.isa_dma = strtol(wsscfg + 1, NULL, 10);
 					break;
 
-				case 'h': case 'H':
+				case 'h' : case 'H' :
 					wd.isa_hdma = strtol(wsscfg + 1, NULL, 10);
 					break;
 				}
@@ -2178,7 +2077,6 @@ static int get_blaster(void)
 			}
 		}
 	}
-
 
 	if ((wd.isa_port < 0) || (wd.irq < 0) || (wd.isa_dma < 0))
 		return FALSE;
@@ -2201,10 +2099,9 @@ static int sb_write_dsp(unsigned char byte)
 	return -1;
 }
 
-
 static void sb_play_buffer(int size)
 {
-	if (sb_type == SBTYPE_SB201 || sb_type == SBTYPE_SBPRO) {        /* 8 bit high-speed auto-initialised */
+	if (sb_type == SBTYPE_SB201 || sb_type == SBTYPE_SBPRO) { /* 8 bit high-speed auto-initialised */
 		sb_write_dsp(0x48);
 		sb_write_dsp((size - 1) & 0xFF);
 		sb_write_dsp((size - 1) >> 8);
@@ -2213,7 +2110,7 @@ static void sb_play_buffer(int size)
 		sb_write_dsp(0x14);
 		sb_write_dsp((size - 1) & 0xFF);
 		sb_write_dsp((size - 1) >> 8);
-	} else if (sb_type == SBTYPE_SB16) {                                                /* 16 bit */
+	} else if (sb_type == SBTYPE_SB16) { /* 16 bit */
 		size /= 2;
 		sb_write_dsp(0xB6);
 		sb_write_dsp(0x30);
@@ -2227,8 +2124,8 @@ static void sb_stereo_mode(int enable)
 	BYTE d0;
 
 	outportb(wd.isa_port + 0x04, 0x0E);
-	d0 = (enable == TRUE) ? 2 : 0;     // stereo or mono
-	d0 = d0 | 0x20;                                         // sbpro output filter off
+	d0 = (enable == TRUE) ? 2 : 0; // stereo or mono
+	d0 = d0 | 0x20;                // sbpro output filter off
 	outportb(wd.isa_port + 0x05, d0);
 }
 
@@ -2246,15 +2143,14 @@ static void sb_set_sample_rate(unsigned int rate)
 	}
 }
 
-
 static int sb_interrupt(void)
 {
-	if (sb_16bit == TRUE)                                                    /* acknowledge SB */
+	if (sb_16bit == TRUE) /* acknowledge SB */
 		inportb(wd.isa_port + 0x0F);
 	else
 		inportb(wd.isa_port + 0x0E);
 
-	eoi(wd.irq);                                            /* acknowledge interrupt */
+	eoi(wd.irq); /* acknowledge interrupt */
 	return 0;
 }
 
@@ -2269,7 +2165,6 @@ static void sb_exit(void)
 	wavedevice_struct_init();
 }
 
-
 static void sb_stop(void)
 {
 	/* halt sound output */
@@ -2283,7 +2178,6 @@ static void sb_stop(void)
 
 	_sb_reset_dsp(1);
 }
-
 
 static int _sb_reset_dsp(int d0)
 {
@@ -2330,7 +2224,6 @@ static int sb_read_dsp(void)
 	return -1;
 }
 
-
 static void sb16_get_dma_and_irq(void)
 {
 	int d0;
@@ -2354,10 +2247,6 @@ static void sb16_get_dma_and_irq(void)
 	if (d0 & 0x08) wd.irq = 10;
 }
 
-
-
-
-
 /********************************************************************
         SB1.0 interrupt driven driver
 ********************************************************************/
@@ -2376,7 +2265,7 @@ static unsigned long sb100_get_next_addr(void)
 static int sb100_interrupt_driven_interrupt(void)
 {
 	inportb(wd.isa_port + 0x0E);
-	eoi(wd.irq);                                             /* acknowledge interrupt */
+	eoi(wd.irq); /* acknowledge interrupt */
 
 	_dma_start(wd.isa_dma, sb100_get_next_addr(), sb_samples_per_interrupt, FALSE, FALSE);
 	sb_interrupt_driven_dma_position = SAMPLECNT - sb_current_address - 1;
@@ -2384,7 +2273,6 @@ static int sb100_interrupt_driven_interrupt(void)
 	sb_interrupt_driven_dma_position &= SAMPLECNTMASK;
 
 	sb_play_buffer(sb_samples_per_interrupt);
-
 
 	return 0;
 }
@@ -2419,7 +2307,6 @@ static DWORD sb100irq_current_pos(void)
 	}
 	return d0;
 }
-
 
 static int sb100_interrupt_driven_start(int rate)
 {
@@ -2464,7 +2351,6 @@ static int sb100_interrupt_driven_start(int rate)
 //	  sb_stereo_mode(sb_stereo);
 	sb_set_sample_rate(rate);
 
-
 	sb_current_address = 0;
 	_dma_start(wd.isa_dma, sb100_get_next_addr(), sb_samples_per_interrupt, FALSE, FALSE);
 	sb_interrupt_driven_dma_position = SAMPLECNT - sb_current_address - 1;
@@ -2487,7 +2373,6 @@ static int sb100_interrupt_driven_start(int rate)
 	return TRUE;
 }
 
-
 /********************************************************************
         SB2.01 interrupt driven driver
 ********************************************************************/
@@ -2503,7 +2388,7 @@ static int sb201_interrupt_driven_interrupt(void)
 	sb_interrupt_driven_dma_position &= (SAMPLECNT - 1);
 
 	inportb(wd.isa_port + 0x0E);
-	eoi(wd.irq);                                             /* acknowledge interrupt */
+	eoi(wd.irq); /* acknowledge interrupt */
 	return 0;
 }
 
@@ -2580,8 +2465,6 @@ static int sb201_interrupt_driven_start(int rate)
 	return TRUE;
 }
 
-
-
 /********************************************************************
         SBPro interrupt driven driver
 ********************************************************************/
@@ -2592,7 +2475,7 @@ static int sbpro_interrupt_driven_interrupt(void)
 	sb_interrupt_driven_dma_position &= ((SAMPLECNT * 2) - 1);
 
 	inportb(wd.isa_port + 0x0E);
-	eoi(wd.irq);                                             /* acknowledge interrupt */
+	eoi(wd.irq); /* acknowledge interrupt */
 	return 0;
 }
 
@@ -2666,7 +2549,6 @@ static int sbpro_interrupt_driven_start(int rate)
 	return TRUE;
 }
 
-
 /********************************************************************
         SBPro interrupt driven driver for WDM SBPro emulation device
 ********************************************************************/
@@ -2683,7 +2565,7 @@ static volatile cycles_t wdm_sbpro_tick_correction;
 static volatile DWORD wdm_sbpro_virtual_dma_position = 0;
 static volatile int wdm_sbpro_delta = 0;
 
-#define WDM_SBPRO_SAMPLES_PER_INTERRUPT         1024
+#define WDM_SBPRO_SAMPLES_PER_INTERRUPT 1024
 
 static DWORD sbprowdm_current_pos(void)
 {
@@ -2700,7 +2582,6 @@ static DWORD sbprowdm_current_pos(void)
 
 	return d0;
 }
-
 
 static void wdm_sbpro_interrupt(void)
 {
@@ -2735,7 +2616,7 @@ static void wdm_sbpro_interrupt(void)
 					wdm_sbpro_average_tick_per_interrupt = 1;
 				wdm_sbpro_virtual_dma_position = sb_interrupt_driven_dma_position;
 				wdm_sbpro_delta = 0;
-				wdm_sbpro_init_flag = 0;                 // finished
+				wdm_sbpro_init_flag = 0; // finished
 			} else {
 				wdm_sbpro_init_flag += 1;
 			}
@@ -2767,10 +2648,9 @@ static void wdm_sbpro_interrupt(void)
 	}
 
 	inportb(wd.isa_port + 0x0E);
-	eoi(wd.irq);                                             /* acknowledge interrupt */
+	eoi(wd.irq); /* acknowledge interrupt */
 	return;
 }
-
 
 static int wdm_sbpro_start(int rate)
 {
@@ -2845,10 +2725,8 @@ static int wdm_sbpro_start(int rate)
 	wd.get_current_pos = sbprowdm_current_pos;
 	wd.initialized = TRUE;
 
-
 	return TRUE;
 }
-
 
 /********************************************************************
         SB2.01 driver
@@ -2920,8 +2798,6 @@ static int sb201_start(int rate)
 
 	return TRUE;
 }
-
-
 
 /********************************************************************
         SBPro driver
@@ -3001,7 +2877,6 @@ static int sbpro_ex_start(int rate)
 	return sbpro_start(rate | 0x10000);
 }
 
-
 /********************************************************************
         SB16 driver
 ********************************************************************/
@@ -3031,7 +2906,7 @@ static int sb16_start(int rate)
 
 	wd.isa_dma = wd.isa_hdma;
 
-	sb_16bit = TRUE;                  // cmd Bxh
+	sb_16bit = TRUE; // cmd Bxh
 	sb_stereo = TRUE;
 	sb_type = SBTYPE_SB16;
 
@@ -3071,7 +2946,6 @@ static int sb16_ex_start(int rate)
 	return sb16_start(rate | 0x10000);
 }
 
-
 /********************************************************************
         SoundBlaster auto-detection
 ********************************************************************/
@@ -3106,7 +2980,6 @@ static int sb_auto_detect_start(int rate_no)
 	return result;
 }
 
-
 #if 0
 
 /*
@@ -3127,56 +3000,56 @@ static int detectCMI8x38(void)
 {
 	__dpmi_regs r;
 
-	r.d.eax = 0x0000b101;                                           // PCI BIOS - INSTALLATION CHECK
+	r.d.eax = 0x0000b101; // PCI BIOS - INSTALLATION CHECK
 	r.d.edi = 0x00000000;
 	__dpmi_int(0x1a, &r);
-	if (r.d.edx != 0x20494350) {                            // ' ICP'
+	if (r.d.edx != 0x20494350) { // ' ICP'
 		return FALSE;
 	}
 
 	while (1) {
-		r.d.eax = 0x0000b102;                                           // PCI BIOS - FIND PCI DEVICE
-		r.d.ecx = 0x00000100;                                           // device ID
-		r.d.edx = 0x000013F6;                                           // vendor ID
-		r.d.esi = 0x00000000;                                           // device index
+		r.d.eax = 0x0000b102; // PCI BIOS - FIND PCI DEVICE
+		r.d.ecx = 0x00000100; // device ID
+		r.d.edx = 0x000013F6; // vendor ID
+		r.d.esi = 0x00000000; // device index
 		__dpmi_int(0x1a, &r);
 		if (r.h.ah == 0) break;
 
-		r.d.eax = 0x0000b102;                                           // PCI BIOS - FIND PCI DEVICE
-		r.d.ecx = 0x00000101;                                           // device ID
-		r.d.edx = 0x000013F6;                                           // vendor ID
-		r.d.esi = 0x00000000;                                           // device index
+		r.d.eax = 0x0000b102; // PCI BIOS - FIND PCI DEVICE
+		r.d.ecx = 0x00000101; // device ID
+		r.d.edx = 0x000013F6; // vendor ID
+		r.d.esi = 0x00000000; // device index
 		__dpmi_int(0x1a, &r);
 		if (r.h.ah == 0) break;
 
-		r.d.eax = 0x0000b102;                                           // PCI BIOS - FIND PCI DEVICE
-		r.d.ecx = 0x00000111;                                           // device ID
-		r.d.edx = 0x000013F6;                                           // vendor ID
-		r.d.esi = 0x00000000;                                           // device index
+		r.d.eax = 0x0000b102; // PCI BIOS - FIND PCI DEVICE
+		r.d.ecx = 0x00000111; // device ID
+		r.d.edx = 0x000013F6; // vendor ID
+		r.d.esi = 0x00000000; // device index
 		__dpmi_int(0x1a, &r);
 		if (r.h.ah == 0) break;
 
-		r.d.eax = 0x0000b102;                                           // PCI BIOS - FIND PCI DEVICE
-		r.d.ecx = 0x00000101;                                           // device ID
-		r.d.edx = 0x000010B9;                                           // vendor ID
-		r.d.esi = 0x00000000;                                           // device index
+		r.d.eax = 0x0000b102; // PCI BIOS - FIND PCI DEVICE
+		r.d.ecx = 0x00000101; // device ID
+		r.d.edx = 0x000010B9; // vendor ID
+		r.d.esi = 0x00000000; // device index
 		__dpmi_int(0x1a, &r);
 
 		if (r.h.ah == 0) break;
-		r.d.eax = 0x0000b102;                                           // PCI BIOS - FIND PCI DEVICE
-		r.d.ecx = 0x00000111;                                           // device ID
-		r.d.edx = 0x000010B9;                                           // vendor ID
-		r.d.esi = 0x00000000;                                           // device index
+		r.d.eax = 0x0000b102; // PCI BIOS - FIND PCI DEVICE
+		r.d.ecx = 0x00000111; // device ID
+		r.d.edx = 0x000010B9; // vendor ID
+		r.d.esi = 0x00000000; // device index
 		__dpmi_int(0x1a, &r);
 		if (r.h.ah == 0) break;
 
 		return FALSE;
 	}
 
-	r.d.eax = 0x0000b10a;                                           // READ CONFIGURATION DWORD
+	r.d.eax = 0x0000b10a; // READ CONFIGURATION DWORD
 	// BH = bus number
 	// BL = device/function number
-	r.d.edi = 0x00000010;                                           // register number
+	r.d.edi = 0x00000010; // register number
 	__dpmi_int(0x1a, &r);
 	if (r.h.ah != 0) {
 		return FALSE;
@@ -3185,7 +3058,6 @@ static int detectCMI8x38(void)
 
 	return TRUE;
 }
-
 
 static DWORD cmi8x38_current_pos(void)
 {
@@ -3240,7 +3112,6 @@ static int cmi8x38_as_sb16_start(int rate)
 
 #endif
 
-
 /********************************************************************
         Trident 4DWave(SB16) driver (for safety DMA Counter reading)
         This Driver needs WAVEINIT.EXE for SB16 function.
@@ -3272,47 +3143,46 @@ static int SetSBDelta(DWORD iobase, int sbdelta)
 	return TRUE;
 }
 
-
 static int detectTrid4DWave(void)
 {
 	__dpmi_regs r;
 
-	r.d.eax = 0x0000b101;                                           // PCI BIOS - INSTALLATION CHECK
+	r.d.eax = 0x0000b101; // PCI BIOS - INSTALLATION CHECK
 	r.d.edi = 0x00000000;
 	__dpmi_int(0x1a, &r);
-	if (r.d.edx != 0x20494350) {                            // ' ICP'
+	if (r.d.edx != 0x20494350) { // ' ICP'
 		return FALSE;
 	}
 
 	do {
-		r.d.eax = 0x0000b102;                                           // PCI BIOS - FIND PCI DEVICE
-		r.d.ecx = 0x00002000;                                           // device ID
-		r.d.edx = 0x00001023;                                           // vendor ID
-		r.d.esi = 0x00000000;                                           // device index
+		r.d.eax = 0x0000b102; // PCI BIOS - FIND PCI DEVICE
+		r.d.ecx = 0x00002000; // device ID
+		r.d.edx = 0x00001023; // vendor ID
+		r.d.esi = 0x00000000; // device index
 		__dpmi_int(0x1a, &r);
-		if (r.h.ah == 0) break;                                         // DX found
+		if (r.h.ah == 0) break; // DX found
 
-		r.d.eax = 0x0000b102;                                           // PCI BIOS - FIND PCI DEVICE
-		r.d.ecx = 0x00002001;                                           // device ID
-		r.d.edx = 0x00001023;                                           // vendor ID
-		r.d.esi = 0x00000000;                                           // device index
+		r.d.eax = 0x0000b102; // PCI BIOS - FIND PCI DEVICE
+		r.d.ecx = 0x00002001; // device ID
+		r.d.edx = 0x00001023; // vendor ID
+		r.d.esi = 0x00000000; // device index
 		__dpmi_int(0x1a, &r);
-		if (r.h.ah == 0) break;                                         // NX found
+		if (r.h.ah == 0) break; // NX found
 
-		r.d.eax = 0x0000B102;                                           // PCI BIOS - FIND PCI DEVICE
-		r.d.ecx = 0x00007018;                                           // device ID
-		r.d.edx = 0x00001039;                                           // vendor ID
-		r.d.esi = 0x00000000;                                           // device index
+		r.d.eax = 0x0000B102; // PCI BIOS - FIND PCI DEVICE
+		r.d.ecx = 0x00007018; // device ID
+		r.d.edx = 0x00001039; // vendor ID
+		r.d.esi = 0x00000000; // device index
 		__dpmi_int(0x1a, &r);
-		if (r.h.ah == 0) break;                                         // SiS Audio 7018 found
+		if (r.h.ah == 0) break; // SiS Audio 7018 found
 
 		return FALSE;
 	} while (0);
 
-	r.d.eax = 0x0000b10a;                                           // READ CONFIGURATION DWORD
+	r.d.eax = 0x0000b10a; // READ CONFIGURATION DWORD
 	// BH = bus number
 	// BL = device/function number
-	r.d.edi = 0x00000010;                                           // register number
+	r.d.edi = 0x00000010; // register number
 	__dpmi_int(0x1a, &r);
 	if (r.h.ah != 0) {
 		return FALSE;
@@ -3321,8 +3191,6 @@ static int detectTrid4DWave(void)
 	trid4dwave_iobase = r.d.ecx & ~0xFF;
 	return TRUE;
 }
-
-
 
 static DWORD trid4dwave_current_pos(void)
 {
@@ -3387,13 +3255,6 @@ static int trid4dwave_as_sb16_start(int rate)
 	return TRUE;
 }
 
-
-
-
-
-
-
-
 /********************************************************************
         Window Sound System driver
         This driver is based on Allegro liblary.
@@ -3414,10 +3275,10 @@ struct codec_rate_struct {
 
 static struct codec_rate_struct codec_rates[] =
 {
-	{ 5512, 0x01 },         //	0
-	{ 6620, 0x0F },         //	1
-	{ 8000, 0x00 },         //	2
-	{ 9600, 0x0E },         //	3
+	{ 5512, 0x01 },  //	0
+	{ 6620, 0x0F },  //	1
+	{ 8000, 0x00 },  //	2
+	{ 9600, 0x0E },  //	3
 	{ 11025, 0x03 }, //	4
 	{ 16000, 0x02 }, //	5
 	{ 18900, 0x05 }, //	6
@@ -3429,28 +3290,27 @@ static struct codec_rate_struct codec_rates[] =
 	{ 44100, 0x0B }, //	12
 	{ 48000, 0x0C }, //	13
 	{ 54857, 0x08 }, //	14
-	{ 64000, 0x0A }         //	15
+	{ 64000, 0x0A } //	15
 };
 
-
 /* CODEC ports */
-#define IADDR   (wd.isa_port + 4)
-#define IDATA   (wd.isa_port + 5)
-#define STATUS  (wd.isa_port + 6)
-#define PIO     (wd.isa_port + 7)
+#define IADDR  (wd.isa_port + 4)
+#define IDATA  (wd.isa_port + 5)
+#define STATUS (wd.isa_port + 6)
+#define PIO    (wd.isa_port + 7)
 
-#define INIT    0x80
-#define MCE     0x40
-#define TRD     0x20
+#define INIT 0x80
+#define MCE  0x40
+#define TRD  0x20
 
-#define INT     0x01
-#define PRDY    0x02
-#define PLR     0x04
-#define PUL     0x08
-#define SER     0x10
-#define CRDY    0x20
-#define CLR     0x40
-#define CUL     0x80
+#define INT  0x01
+#define PRDY 0x02
+#define PLR  0x04
+#define PUL  0x08
+#define SER  0x10
+#define CRDY 0x20
+#define CLR  0x40
+#define CUL  0x80
 
 #define LADC    0x00
 #define RADC    0x01
@@ -3460,7 +3320,7 @@ static struct codec_rate_struct codec_rates[] =
 #define RAUX2   0x05
 #define LDAC    0x06
 #define RDAC    0x07
-#define FS              0x08
+#define FS      0x08
 #define INTCON  0x09
 #define PINCON  0x0A
 #define ERRSTAT 0x0B
@@ -3469,10 +3329,9 @@ static struct codec_rate_struct codec_rates[] =
 #define PB_UCNT 0x0E
 #define PB_LCNT 0x0F
 
-
 static int get_wsscfg(void)
 {
-	char *wsscfg = getenv("WSSCFG");
+	char* wsscfg = getenv("WSSCFG");
 	if (wsscfg != NULL) {
 		while (*wsscfg) {
 			while ((*wsscfg == ' ') || (*wsscfg == '\t')) {
@@ -3480,15 +3339,15 @@ static int get_wsscfg(void)
 			}
 			if (*wsscfg) {
 				switch (*wsscfg) {
-				case 'a': case 'A':
+				case 'a' : case 'A' :
 					wd.isa_port = strtol(wsscfg + 1, NULL, 16);
 					break;
 
-				case 'i': case 'I':
+				case 'i' : case 'I' :
 					wd.irq = strtol(wsscfg + 1, NULL, 10);
 					break;
 
-				case 'd': case 'D':
+				case 'd' : case 'D' :
 					wd.isa_dma = strtol(wsscfg + 1, NULL, 10);
 					break;
 				}
@@ -3522,8 +3381,6 @@ static int wss_irq_handler(void)
 	return 0;
 }
 #endif
-
-
 
 static int wss_start(int rate)
 {
@@ -3668,7 +3525,6 @@ static void wss_exit(void)
 	wavedevice_struct_init();
 }
 
-
 /********************************************************************
         Ultrasound MAX (CS4231 codec) driver
 ********************************************************************/
@@ -3682,7 +3538,7 @@ static int get_ultra16(void)
 	int max_irq = -1;
 	int max_type = -1;
 	int max_cdrom = -1;
-	char *wsscfg = getenv("ULTRA16");
+	char* wsscfg = getenv("ULTRA16");
 
 	if (get_ultrasnd() == FALSE) return FALSE;
 
@@ -3715,17 +3571,16 @@ static int ultramax_start(int rate_no)
 	return TRUE;
 }
 
-
 /********************************************************************
         Ensoniq Soundscape driver
         This driver is based on Allegro liblary.
 ********************************************************************/
 
-static int get_ini_config_entry(char *entry, char *dest, FILE *fp)
+static int get_ini_config_entry(char* entry, char* dest, FILE* fp)
 {
 	char str[83];
 	char tokstr[33];
-	char *p;
+	char* p;
 
 	/* make a local copy of the entry, upper-case it */
 	strcpy(tokstr, entry);
@@ -3773,9 +3628,9 @@ static int get_ini_config_entry(char *entry, char *dest, FILE *fp)
 
 static int soundscape_get_init_config()
 {
-	FILE *fp = NULL;
+	FILE* fp = NULL;
 	char str[78];
-	char *ep;
+	char* ep;
 
 	/* get the environment var and build the filename, then open it */
 	if (!(ep = getenv("SNDSCAPE"))) {
@@ -3855,7 +3710,6 @@ static int soundscape_get_init_config()
 	return TRUE;
 }
 
-
 static int soundscape_start(int rate_no)
 {
 	if (soundscape_get_init_config() == FALSE) return FALSE;
@@ -3863,7 +3717,6 @@ static int soundscape_start(int rate_no)
 	wd.device_name = device_name_soundscape;
 	return TRUE;
 }
-
 
 /********************************************************************
         Ultrasound (GF1) driver
@@ -3876,7 +3729,6 @@ static volatile int u_dma_upload(DWORD addr, WORD count, DWORD gusaddr,
 static void u_start_dma_upload(DWORD addr, WORD count, DWORD gusaddr);
 static DWORD convert_to_16bit(DWORD address);
 static void u_abort_dma_upload(void);
-
 
 static int u_prim_voice = 0;
 static int u_base = -1;
@@ -3892,7 +3744,6 @@ static volatile int u_twoflag = FALSE;
 static DWORD u_nextaddr;
 static WORD u_nextcount;
 static DWORD u_nextgusaddr;
-
 
 static void u_delay(void)
 {
@@ -3932,7 +3783,6 @@ static WORD u_cmdrw(BYTE _index)
 	outportb(u_cmd, _index);
 	return inportw(u_datal);
 }
-
 
 static BYTE u_irq_status(void)
 {
@@ -4045,14 +3895,12 @@ static void u_16bit_stereo_voice_start(DWORD length, WORD volume)
 	w_exit_critical();
 }
 
-
 static void u_voice_stop(BYTE voice)
 {
 	u_set_volume(voice, 0);
 	u_voice_no(voice);
-	u_cmdwb(0x00, 0x03);            // turn voice off
+	u_cmdwb(0x00, 0x03); // turn voice off
 }
-
 
 static DWORD u_get_current_position(BYTE voice)
 {
@@ -4092,7 +3940,6 @@ static void u_set_dma_address(DWORD addr)
 	u_cmdww(0x42, (addr >> 4) & 0xFFFF);
 }
 
-
 /*	from GUSDK ROCK.C  */
 static DWORD convert_to_16bit(DWORD address)
 {
@@ -4111,7 +3958,6 @@ static DWORD convert_to_16bit(DWORD address)
 
 	return address;
 }
-
 
 static volatile int u_dma_upload(DWORD addr, WORD count, DWORD gusaddr,
 	int flag, DWORD addr2, WORD count2, DWORD gusaddr2)
@@ -4170,7 +4016,6 @@ static void u_abort_dma_upload(void)
 	u_cmdrb(0x41);
 }
 
-
 static int u_gf1_irq_handler(void)
 {
 	BYTE d0;
@@ -4198,9 +4043,6 @@ static int u_gf1_irq_handler(void)
 	return 0;
 }
 
-
-
-
 static void u_init(int base, DWORD freq)
 {
 	int voice_no;
@@ -4215,22 +4057,22 @@ static void u_init(int base, DWORD freq)
 	u_status = u_base + 0x006;
 	u_dram = u_base + 0x107;
 
-	u_cmdwb(0x4C, 0);                               // reset
+	u_cmdwb(0x4C, 0); // reset
 	u_delay();
 	u_delay();
-	u_cmdwb(0x4C, 1);                               // enable
+	u_cmdwb(0x4C, 1); // enable
 	u_delay();
 	u_delay();
 
-	u_cmdwb(0x41, 0);                               // DMA off
-	u_cmdwb(0x45, 0);                               // disable TIMER irq
-	u_cmdwb(0x49, 0);                               // sampling control reg.
+	u_cmdwb(0x41, 0); // DMA off
+	u_cmdwb(0x45, 0); // disable TIMER irq
+	u_cmdwb(0x49, 0); // sampling control reg.
 
 	if (freq == 44100) {
-		u_cmdwb(0x0E, (14 - 1) | 0xC0);     // active voice 14 44100Hz
+		u_cmdwb(0x0E, (14 - 1) | 0xC0); // active voice 14 44100Hz
 		u_freq_value = 44100;
 	} else {
-		u_cmdwb(0x0E, (28 - 1) | 0xC0);     // active voice 28 22050Hz
+		u_cmdwb(0x0E, (28 - 1) | 0xC0); // active voice 28 22050Hz
 		u_freq_value = 22050;
 	}
 	u_irq_status();
@@ -4243,7 +4085,7 @@ static void u_init(int base, DWORD freq)
 	while (voice_no < 32) {
 		u_voice_stop(voice_no);
 		u_voice_no(voice_no);
-		u_cmdwb(0x0D, 0x03);            // turn ramp off
+		u_cmdwb(0x0D, 0x03); // turn ramp off
 		voice_no += 1;
 	}
 
@@ -4268,7 +4110,7 @@ static int get_ultrasnd(void)
 {
 	int midiirq;
 
-	char *wsscfg = getenv("ULTRASND");
+	char* wsscfg = getenv("ULTRASND");
 	if (wsscfg != NULL) {
 		sscanf(wsscfg, "%x, %d, %d, %d, %d",
 			&wd.isa_port, &wd.isa_dma, &wd.isa_hdma, &wd.irq, &midiirq);
@@ -4277,7 +4119,6 @@ static int get_ultrasnd(void)
 
 	return TRUE;
 }
-
 
 static DWORD ultrasound_current_pos(void)
 {
@@ -4289,7 +4130,6 @@ static DWORD ultrasound_current_pos(void)
 
 	return d0;
 }
-
 
 static void ultrasound_pcm_upload_func(void)
 {
@@ -4377,7 +4217,6 @@ static void ultrasound_exit(void)
 	wavedevice_struct_init();
 }
 
-
 static int ultrasound_start(int rate)
 {
 	static char device_name_ultrasound[] = "Ultrasound";
@@ -4421,7 +4260,6 @@ static int ultrasound_start(int rate)
 
 	return TRUE;
 }
-
 
 /********************************************************************
         ESS AudioDrive driver
@@ -4477,7 +4315,6 @@ static void ess_set_sample_rate(unsigned int rate)
 	ess_write_dsp(divider);
 }
 
-
 static int ess_read_dsp_version(void)
 {
 	int ess_hw_ver;
@@ -4513,7 +4350,6 @@ static int ess_read_dsp_version(void)
 	return -1;
 }
 
-
 static void ess_play_buffer(int size)
 {
 	int value;
@@ -4541,7 +4377,6 @@ static void ess_exit(void)
 	free_dosmem64k_for_dma();
 	wavedevice_struct_init();
 }
-
 
 static int ess_start(int rate)
 {
@@ -4634,7 +4469,6 @@ static int ess_start(int rate)
 	return TRUE;
 }
 
-
 /********************************************************************
         ETERNAL SILENCE (timer device) driver
 ********************************************************************/
@@ -4677,7 +4511,6 @@ static void eternal_silence_exit(void)
 	wavedevice_struct_init();
 }
 
-
 static DWORD eternal_silence_current_pos(void)
 {
 	cycles_t curr;
@@ -4690,14 +4523,8 @@ static DWORD eternal_silence_current_pos(void)
 		es_count -= 1;
 	}
 	es_count = es_count & SAMPLECNTMASK;
-	return es_count << 2;                                           // assume _16BITSTEREO
+	return es_count << 2; // assume _16BITSTEREO
 }
-
-
-
-
-
-
 
 /********************************************************************
         "w_" sound system funtions
@@ -4717,14 +4544,10 @@ void w_set_watermark(float latency, DWORD samples_per_frame)
 	w_clear_buffer();
 }
 
-
 void w_set_master_volume(int volume)
 {
 	g_master_volume = volume;
 }
-
-
-
 
 DWORD w_get_current_req(void)
 {
@@ -4737,7 +4560,6 @@ DWORD w_get_next_req(void)
 	if (wd.initialized == FALSE) return 0;
 	return g_next_req;
 }
-
 
 static void calc_next_req(void)
 {
@@ -4754,12 +4576,10 @@ static void calc_next_req(void)
 	if (g_next_req == 0 || g_next_req > SAMPLECNT) g_next_req = 1;
 }
 
-
 void w_reverse_stereo(int flag)
 {
 	stereo_reverse_flag = (flag) ? TRUE : FALSE;
 }
-
 
 void w_lock_mixing_buffer(int currentsamplecount)
 {
@@ -4783,7 +4603,6 @@ void w_lock_mixing_buffer(int currentsamplecount)
 	}
 }
 
-
 void w_mixing_zero(void)
 {
 	int d1;
@@ -4805,7 +4624,6 @@ void w_mixing_zero(void)
 		d1 += 1;
 	}
 }
-
 
 void w_mixing8(char data[], DWORD length, int leftvol, int rightvol)
 {
@@ -4897,7 +4715,6 @@ void w_mixing_stereo(short data[], DWORD length, int leftvol, int rightvol)
 	}
 }
 
-
 static void common_pcm_upload_func(void)
 {
 	int d0;
@@ -4942,8 +4759,6 @@ static void common_pcm_upload_func(void)
 	end = g_write_cursor;
 }
 
-
-
 void w_unlock_mixing_buffer(void)
 {
 	if (wd.pcm_upload != NULL) {
@@ -4951,12 +4766,10 @@ void w_unlock_mixing_buffer(void)
 	}
 }
 
-
 void w_set_sb_cursor_offset(int offset)
 {
 	sb_cursor_offset = offset & SAMPLECNTMASK;
 }
-
 
 static DWORD common_dma_current_pos(void)
 {
@@ -4968,9 +4781,6 @@ static DWORD common_dma_current_pos(void)
 	return d0;
 }
 
-
-
-
 static DWORD _dma_counter(void)
 {
 	DWORD d0 = 0;
@@ -4980,8 +4790,6 @@ static DWORD _dma_counter(void)
 	}
 	return d0;
 }
-
-
 
 static DWORD get_played_sample_count(void)
 {
@@ -4997,15 +4805,10 @@ static DWORD get_played_sample_count(void)
 	return d0;
 }
 
-
-
-
-
 DWORD w_get_buffer_size(void)
 {
 	return SAMPLECNT;
 }
-
 
 DWORD w_get_play_cursor(void)
 {
@@ -5021,8 +4824,6 @@ void w_set_write_cursor(DWORD position)
 {
 	g_write_cursor = w_calc_position(position, 0);
 }
-
-
 
 void w_reset_watermark(void)
 {
@@ -5056,7 +4857,6 @@ void w_reset_write_cursor(DWORD samplecount)
 	calc_next_req();
 }
 
-
 DWORD w_calc_distance(DWORD cursor1, DWORD cursor2)
 {
 	return (cursor1 - cursor2) & SAMPLECNTMASK;
@@ -5066,7 +4866,6 @@ DWORD w_calc_position(DWORD cursor1, DWORD cursor2)
 {
 	return (cursor1 + cursor2) & SAMPLECNTMASK;
 }
-
 
 DWORD w_get_requested_sample_count(void)
 {
@@ -5080,7 +4879,6 @@ DWORD w_get_requested_sample_count(void)
 	if (d0 >= g_latency) return 0;
 	return g_latency - d0;
 }
-
 
 DWORD w_get_latency(void)
 {
@@ -5104,7 +4902,7 @@ int w_get_watermark_status(void)
 	d0 = w_get_latency();
 
 	if (d0 >= (DWORD)(g_latency * 2.5)) {
-		result = W_WATERMARK_UNDERRUN;                          // underrun or overrun
+		result = W_WATERMARK_UNDERRUN; // underrun or overrun
 	} else if (d0 >= (DWORD)(g_latency * 1.5)) {
 		result = W_WATERMARK_FULL;
 	} else if (d0 >= (DWORD)g_latency) {
@@ -5119,7 +4917,6 @@ int w_get_watermark_status(void)
 
 	return result;
 }
-
 
 static DWORD ofdt = 0;
 static DWORD ufdt = 0;
@@ -5156,15 +4953,12 @@ DWORD w_adjust_latency_for_vsync(void)
 		ufdt = (wd.playback_rate >> 5);
 
 	g_dma_dt = ufdt - ofdt;
-	dma_dt = g_dma_dt;                      // for debug
+	dma_dt = g_dma_dt; // for debug
 
 	calc_next_req();
 
 	return d0;
 }
-
-
-
 
 float w_calc_samples_per_vsync(void (*__vsync)(void), int vsync_count)
 {
@@ -5222,9 +5016,6 @@ float w_calc_samples_per_vsync(void (*__vsync)(void), int vsync_count)
 	return (float)d0 / 256;
 }
 
-
-
-
 void w_clear_buffer(void)
 {
 #if 0
@@ -5269,22 +5060,17 @@ void w_clear_buffer(void)
 #endif
 }
 
-
-
-
-
 DWORD w_get_nominal_sample_rate(void)
 {
 	if (wd.initialized == FALSE) return 0;
 	return wd.playback_rate;
 }
 
-char *w_get_device_name(void)
+char* w_get_device_name(void)
 {
 	if (wd.initialized == FALSE) return NULL;
 	return wd.device_name;
 }
-
 
 void vga_vsync(void)
 {
@@ -5293,7 +5079,6 @@ void vga_vsync(void)
 	while ((inportb(0x3da) & 0x08) == 0) ;
 	w_exit_critical();
 }
-
 
 DWORD w_get_actual_sample_rate(void)
 {
@@ -5347,8 +5132,7 @@ DWORD w_get_actual_sample_rate(void)
 	return actual_sample_rate;
 }
 
-
-char *w_get_error_message(void)
+char* w_get_error_message(void)
 {
 	return get_error_message();
 }
@@ -5365,7 +5149,6 @@ void w_set_device_master_volume(int volume)
 	}
 }
 
-
 void w_sound_device_exit(void)
 {
 	w_clear_buffer();
@@ -5374,7 +5157,6 @@ void w_sound_device_exit(void)
 	}
 	wd.initialized = FALSE;
 }
-
 
 int w_sound_device_init(int device_no, int rate)
 {
@@ -5389,58 +5171,58 @@ int w_sound_device_init(int device_no, int rate)
 	if (rate > 64000) rate = 64000;
 
 	switch (device_no) {
-	case 0:
+	case 0 :
 		result = eternal_silence_start(rate);
 		break;
-	case 1:
+	case 1 :
 		result = sb_auto_detect_start(rate);
 		break;
-	case 2:
+	case 2 :
 		result = ac97_auto_detect_start(rate, FALSE);
 		break;
-	case 3:
+	case 3 :
 		result = ac97_auto_detect_start(rate, TRUE);
 		break;
-	case 4:
+	case 4 :
 		result = ultramax_start(rate);
 		break;
-	case 5:
+	case 5 :
 		result = ultrasound_start(rate);
 		break;
-	case 6:
+	case 6 :
 		result = wss_start(rate);
 		break;
-	case 7:
+	case 7 :
 		result = soundscape_start(rate);
 		break;
-	case 8:
+	case 8 :
 		result = ess_start(rate);
 		break;
-	case 9:
+	case 9 :
 		result = wdm_sbpro_start(rate);
 		break;
-	case 10:
+	case 10 :
 		result = sb201_interrupt_driven_start(rate);
 		break;
-	case 11:
+	case 11 :
 		result = sb100_interrupt_driven_start(rate);
 		break;
-	case 12:
+	case 12 :
 		result = sb201_start(rate);
 		break;
-	case 13:
+	case 13 :
 		result = sbpro_start(rate);
 		break;
-	case 14:
+	case 14 :
 		result = sb16_start(rate);
 		break;
-	case 15:
+	case 15 :
 		result = sbpro_ex_start(rate);
 		break;
-	case 16:
+	case 16 :
 		result = sb16_ex_start(rate);
 		break;
-	case 17:
+	case 17 :
 /*
                           // Use SB interrupt-driven driver instead.
                         result = cmi8x38_as_sb16_start(rate);
@@ -5448,26 +5230,26 @@ int w_sound_device_init(int device_no, int rate)
 		result = FALSE;
 		set_error_message("invalid sound device number.\n");
 		break;
-	case 21:
+	case 21 :
 		result = trid4dwave_as_sb16_start(rate);
 		break;
-	case 23:
+	case 23 :
 		result = sbpro_interrupt_driven_start(rate);
 		break;
-	case 24:
+	case 24 :
 		result = via686_start_chip_init(rate);
 		break;
-	case 25:
+	case 25 :
 		result = via686_start_no_chip_init(rate);
 		break;
-	case 26:
+	case 26 :
 		result = intel_ich_start_chip_init(rate);
 		break;
-	case 27:
+	case 27 :
 		result = intel_ich_start_no_chip_init(rate);
 		break;
 
-	default:
+	default :
 		result = FALSE;
 		set_error_message("invalid sound device number.\n");
 	}
@@ -5477,16 +5259,10 @@ int w_sound_device_init(int device_no, int rate)
 	return result;
 }
 
-
-
-
 //////////////////////////////////////////////////////////////////////
 // main() for debug
 
-
-
 #ifdef _WSS_DEBUG
-
 
 static double sin1dt;
 static double sin2ldt;
@@ -5495,7 +5271,6 @@ static double sin1t;
 static double sin1t2;
 static double sin2lt;
 static double sin2rt;
-
 
 static void sin_stream_init(int rate)
 {
@@ -5534,11 +5309,10 @@ static short sin_stream2r(void)
 	return d0;
 }
 
+#define NORMAL 1
+#define VSYNC  2
 
-#define NORMAL                                                   1
-#define VSYNC                                                    2
-
-#define FRAMES_PER_SEC  60
+#define FRAMES_PER_SEC 60
 
 int main()
 {
@@ -5615,11 +5389,9 @@ int main()
 			samples_this_frame = w_get_next_req();
 		}
 
-
 		/* do something here. start */
 
 		/* do something here. end */
-
 
 		for (d0 = 0; d0 < samples_this_frame; d0 += 1) {
 			a0[d0] = sin_stream1();
@@ -5678,7 +5450,6 @@ int main()
 
 	return 0;
 }
-
 
 #endif
 

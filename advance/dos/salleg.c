@@ -70,9 +70,9 @@ static adv_device DEVICE[] = {
 
 static int allegro_freq;
 
-int __real__mixer_init(int bufsize, int freq, int stereo, int is16bit, int *voices);
+int __real__mixer_init(int bufsize, int freq, int stereo, int is16bit, int* voices);
 
-int __wrap__mixer_init(int bufsize, int freq, int stereo, int is16bit, int *voices)
+int __wrap__mixer_init(int bufsize, int freq, int stereo, int is16bit, int* voices)
 {
 	log_std(("sound:allegro: sound bufsize %d, freq %d, stereo %d, is16bit %d\n", bufsize, freq, stereo, is16bit));
 	allegro_freq = freq;
@@ -218,7 +218,7 @@ void soundb_allegro_play(const adv_sample* sample_map, unsigned sample_count)
 	log_debug(("sound:allegro: delay from last update %g, samples %g\n",
 		(current - allegro_state.last) / (double)TARGET_CLOCKS_PER_SEC,
 		(current - allegro_state.last) / (double)TARGET_CLOCKS_PER_SEC * allegro_state.rate
-		));
+	));
 
 	allegro_state.last = current;
 

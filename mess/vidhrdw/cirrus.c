@@ -59,108 +59,89 @@
 #include "cirrus.h"
 #include "memconv.h"
 
-#define LOG_PCIACCESS	0
+#define LOG_PCIACCESS 0
 
-
-
-static void cirrus_update_8bpp(mame_bitmap *bitmap, struct crtc6845 *crtc)
+static void cirrus_update_8bpp(mame_bitmap* bitmap, struct crtc6845* crtc)
 {
-	UINT16 *line;
-	const UINT8 *vram;
+	UINT16* line;
+	const UINT8* vram;
 	int y, x;
 
-	vram = (const UINT8 *) pc_vga_memory();
+	vram = (const UINT8*)pc_vga_memory();
 
-	for (y = 0; y < 480; y++)
-	{
-		line = (UINT16 *) bitmap->line[y];
+	for (y = 0; y < 480; y++) {
+		line = (UINT16*)bitmap->line[y];
 
 		for (x = 0; x < 640; x++)
 			*line++ = *vram++;
 	}
 }
 
-
-
-static void cirrus_update_16bpp(mame_bitmap *bitmap, struct crtc6845 *crtc)
+static void cirrus_update_16bpp(mame_bitmap* bitmap, struct crtc6845* crtc)
 {
 	fatalerror("NYI");
 }
 
-
-
-static void cirrus_update_24bpp(mame_bitmap *bitmap, struct crtc6845 *crtc)
+static void cirrus_update_24bpp(mame_bitmap* bitmap, struct crtc6845* crtc)
 {
 	fatalerror("NYI");
 }
 
-
-
-static void cirrus_update_32bpp(mame_bitmap *bitmap, struct crtc6845 *crtc)
+static void cirrus_update_32bpp(mame_bitmap* bitmap, struct crtc6845* crtc)
 {
 	fatalerror("NYI");
 }
 
-
-
-static pc_video_update_proc cirrus_choosevideomode(const UINT8 *sequencer,
-	const UINT8 *crtc, const UINT8 *gc, int *width, int *height)
+static pc_video_update_proc cirrus_choosevideomode(const UINT8* sequencer,
+	const UINT8* crtc, const UINT8* gc, int* width, int* height)
 {
 	pc_video_update_proc proc = NULL;
 
-	if ((sequencer[0x06] == 0x12) && (sequencer[0x07] & 0x01))
-	{
+	if ((sequencer[0x06] == 0x12) && (sequencer[0x07] & 0x01)) {
 		*width = 640;
 		*height = 480;
 
-		switch(sequencer[0x07] & 0x0E)
-		{
-			case 0x00:	proc = cirrus_update_8bpp; break;
-			case 0x02:	proc = cirrus_update_16bpp; break;
-			case 0x04:	proc = cirrus_update_24bpp; break;
-			case 0x06:	proc = cirrus_update_16bpp; break;
-			case 0x08:	proc = cirrus_update_32bpp; break;
+		switch (sequencer[0x07] & 0x0E) {
+		case 0x00 :      proc = cirrus_update_8bpp; break;
+		case 0x02 :      proc = cirrus_update_16bpp; break;
+		case 0x04 :      proc = cirrus_update_24bpp; break;
+		case 0x06 :      proc = cirrus_update_16bpp; break;
+		case 0x08 :      proc = cirrus_update_32bpp; break;
 		}
 	}
 	return proc;
 }
 
-
-
 const struct pc_svga_interface cirrus_svga_interface =
 {
-	2 * 1024 * 1024,	/* 2 megs vram */
-	8,					/* 8 sequencer registers */
-	10,					/* 10 gc registers */
-	25,					/* 25 crtc registers */
+	2 * 1024 * 1024, /* 2 megs vram */
+	8,               /* 8 sequencer registers */
+	10,              /* 10 gc registers */
+	25,              /* 25 crtc registers */
 	cirrus_choosevideomode
 };
-
-
 
 static UINT32 cirrus5430_pci_read(int function, int offset, UINT32 mem_mask)
 {
 	UINT32 result = 0;
 
-	if (function == 0)
-	{
-		switch(offset)
-		{
-			case 0x00:	/* vendor/device ID */
-				result = 0x00A01013;
-				break;
+	if (function == 0) {
+		switch (offset) {
+		case 0x00 : /* vendor/device ID */
+			result = 0x00A01013;
+			break;
 
-			case 0x08:
-				result = 0x03000000;
-				break;
+		case 0x08 :
+			result = 0x03000000;
+			break;
 
-			case 0x10:
-				result = 0xD0000000;
-				break;
+		case 0x10 :
+			result = 0xD0000000;
+			break;
 
-			default:
-				result = 0;
-				break;
+		default :
+			result = 0;
+			break;
 		}
 	}
 
@@ -169,15 +150,11 @@ static UINT32 cirrus5430_pci_read(int function, int offset, UINT32 mem_mask)
 	return result;
 }
 
-
-
 static void cirrus5430_pci_write(int function, int offset, UINT32 data, UINT32 mem_mask)
 {
 	if (LOG_PCIACCESS)
 		logerror("cirrus5430_pci_write(): function=%d offset=0x%02X data=0x%04X\n", function, offset, data);
 }
-
-
 
 const struct pci_device_info cirrus5430_callbacks =
 {
@@ -185,15 +162,14 @@ const struct pci_device_info cirrus5430_callbacks =
 	cirrus5430_pci_write
 };
 
-
-
-WRITE8_HANDLER( cirrus_42E8_w )
+WRITE8_HANDLER(cirrus_42E8_w)
 {
 	if (data & 0x80)
 		pc_vga_reset();
 }
 
-
-
-WRITE64_HANDLER( cirrus_64be_42E8_w ) { write64be_with_write8_handler(cirrus_42E8_w, offset, data, mem_mask); }
+WRITE64_HANDLER(cirrus_64be_42E8_w)
+{
+	write64be_with_write8_handler(cirrus_42E8_w, offset, data, mem_mask);
+}
 

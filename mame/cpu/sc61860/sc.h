@@ -1,21 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner
-#define I 0
-#define J 1
-#define A 2
-#define B 3
+#define I  0
+#define J  1
+#define A  2
+#define B  3
 #define XL 4
 #define XH 5
 #define YL 6
 #define YH 7
-#define K 8
-#define L 9
-#define V 10 /* some docus m */
-#define W 11 /* some docus n */
+#define K  8
+#define L  9
+#define V  10 /* some docus m */
+#define W  11 /* some docus n */
 #define IA 92
 #define IB 93
 #define F0 94
-#define C 95
+#define C  95
 
 enum {
 	SC61860_PC=1, SC61860_DP,
@@ -34,5 +34,6 @@ enum {
  */
 };
 
-#define PEEK_OP(pc) cpu_readop(pc)
+#define PEEK_OP(pc)      cpu_readop(pc)
 #define PEEK_NIBBLE(adr) cpu_readmem_16(adr)
+

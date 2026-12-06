@@ -33,13 +33,15 @@
 
 #include "videodrv.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 typedef struct dga_video_mode_struct {
 	unsigned bits_per_pixel; /**< bits per pixel (8 bit modes are always palettized) */
-	adv_crtc crtc; /**< CRTC values */
+	adv_crtc crtc;           /**< CRTC values */
 } dga_video_mode;
 
 adv_error dga_init(int device_id);
@@ -77,9 +79,11 @@ adv_error dga_load(adv_conf* context);
 
 extern adv_video_driver video_dga_driver;
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

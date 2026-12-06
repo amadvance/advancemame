@@ -45,8 +45,6 @@
 /* Using locations.  */
 #define YYLSP_NEEDED 0
 
-
-
 /* Tokens.  */
 #ifndef YYTOKENTYPE
 #define YYTOKENTYPE
@@ -67,24 +65,20 @@ enum yytokentype {
 	TEXT = 269
 };
 #endif
-#define OP_LOR 258
+#define OP_LOR  258
 #define OP_LAND 259
-#define OP_GE 260
-#define OP_LE 261
-#define OP_E 262
-#define OP_SR 263
-#define OP_SL 264
-#define WAIT 265
-#define DELAY 266
-#define VAL 267
-#define STRING 268
-#define TEXT 269
-
-
-
+#define OP_GE   260
+#define OP_LE   261
+#define OP_E    262
+#define OP_SR   263
+#define OP_SL   264
+#define WAIT    265
+#define DELAY   266
+#define VAL     267
+#define STRING  268
+#define TEXT    269
 
 /* Copy the first part of user declarations.  */
-
 
 /*
  * This file is part of the Advance project.
@@ -133,8 +127,6 @@ void yyerror(const char* s)
 
 static struct script_cmd* script_result;
 
-
-
 /* Enabling traces.  */
 #ifndef YYDEBUG
 #define YYDEBUG 0
@@ -159,18 +151,14 @@ typedef union YYSTYPE {
 } YYSTYPE;
 /* Line 191 of yacc.c.  */
 
-#define yystype YYSTYPE  /* obsolescent; will be withdrawn */
+#define yystype             YYSTYPE /* obsolescent; will be withdrawn */
 #define YYSTYPE_IS_DECLARED 1
-#define YYSTYPE_IS_TRIVIAL 1
+#define YYSTYPE_IS_TRIVIAL  1
 #endif
-
-
 
 /* Copy the second part of user declarations.  */
 
-
 /* Line 214 of yacc.c.  */
-
 
 #if !defined (yyoverflow) || YYERROR_VERBOSE
 
@@ -195,14 +183,13 @@ typedef union YYSTYPE {
 #define YYSTACK_FREE(Ptr) do { /* empty */; } while (0)
 #else
 #if defined (__STDC__) || defined (__cplusplus)
-#include <stdlib.h>    /* INFRINGES ON USER NAME SPACE */
+#include <stdlib.h> /* INFRINGES ON USER NAME SPACE */
 #define YYSIZE_T size_t
 #endif
 #define YYSTACK_ALLOC malloc
-#define YYSTACK_FREE free
+#define YYSTACK_FREE  free
 #endif
 #endif /* ! defined (yyoverflow) || YYERROR_VERBOSE */
-
 
 #if (!defined (yyoverflow) \
 	&& (!defined (__cplusplus) \
@@ -235,7 +222,7 @@ union yyalloc {
 	{                                       \
 		register YYSIZE_T yyi;                \
 		for (yyi = 0; yyi < (Count); yyi++)   \
-			(To)[yyi] = (From)[yyi];            \
+		(To)[yyi] = (From)[yyi];            \
 	}                                       \
 	while (0)
 #endif
@@ -266,22 +253,22 @@ typedef short yysigned_char;
 #endif
 
 /* YYFINAL -- State number of the termination state. */
-#define YYFINAL  23
+#define YYFINAL 23
 /* YYLAST -- Last index in YYTABLE.  */
-#define YYLAST   285
+#define YYLAST 285
 
 /* YYNTOKENS -- Number of terminals. */
-#define YYNTOKENS  30
+#define YYNTOKENS 30
 /* YYNNTS -- Number of nonterminals. */
-#define YYNNTS  5
+#define YYNNTS 5
 /* YYNRULES -- Number of rules. */
-#define YYNRULES  33
+#define YYNRULES 33
 /* YYNRULES -- Number of states. */
-#define YYNSTATES  76
+#define YYNSTATES 76
 
 /* YYTRANSLATE(YYLEX) -- Bison symbol number corresponding to YYLEX.  */
-#define YYUNDEFTOK  2
-#define YYMAXUTOK   269
+#define YYUNDEFTOK 2
+#define YYMAXUTOK  269
 
 #define YYTRANSLATE(YYX)                                                \
 	((unsigned int)(YYX) <= YYMAXUTOK ? yytranslate[YYX] : YYUNDEFTOK)
@@ -360,7 +347,7 @@ static const unsigned char yyrline[] =
 #if YYDEBUG || YYERROR_VERBOSE
 /* YYTNME[SYMBOL-NUM] -- String name of the symbol SYMBOL-NUM.
    First, the terminals, then, starting at YYNTOKENS, nonterminals. */
-static const char *const yytname[] =
+static const char* const yytname[] =
 {
 	"$end", "error", "$undefined", "OP_LOR", "OP_LAND", "'&'", "'|'", "'^'",
 	"'<'", "'>'", "OP_GE", "OP_LE", "OP_E", "OP_SR", "OP_SL", "'+'", "'-'",
@@ -534,7 +521,7 @@ static const unsigned char yystos[] =
 #endif
 #if !defined (YYSIZE_T)
 #if defined (__STDC__) || defined (__cplusplus)
-#include <stddef.h>   /* INFRINGES ON USER NAME SPACE */
+#include <stddef.h> /* INFRINGES ON USER NAME SPACE */
 #define YYSIZE_T size_t
 #endif
 #endif
@@ -542,42 +529,42 @@ static const unsigned char yystos[] =
 #define YYSIZE_T unsigned int
 #endif
 
-#define yyerrok         (yyerrstatus = 0)
-#define yyclearin       (yychar = YYEMPTY)
-#define YYEMPTY         (-2)
-#define YYEOF           0
+#define yyerrok   (yyerrstatus = 0)
+#define yyclearin (yychar = YYEMPTY)
+#define YYEMPTY   (-2)
+#define YYEOF     0
 
-#define YYACCEPT        goto yyacceptlab
-#define YYABORT         goto yyabortlab
-#define YYERROR         goto yyerrlab1
+#define YYACCEPT goto yyacceptlab
+#define YYABORT  goto yyabortlab
+#define YYERROR  goto yyerrlab1
 
 /* Like YYERROR except do call yyerror.  This remains here temporarily
    to ease the transition to the new meaning of YYERROR, for GCC.
    Once GCC version 2 has supplanted version 1, this can go.  */
 
-#define YYFAIL          goto yyerrlab
+#define YYFAIL goto yyerrlab
 
-#define YYRECOVERING()  (!!yyerrstatus)
+#define YYRECOVERING() (!!yyerrstatus)
 
 #define YYBACKUP(Token, Value)                                  \
 	do                                                              \
-		if (yychar == YYEMPTY && yylen == 1)                          \
-		{                                                           \
-			yychar = (Token);                                         \
-			yylval = (Value);                                         \
-			yytoken = YYTRANSLATE(yychar);                           \
-			YYPOPSTACK;                                               \
-			goto yybackup;                                            \
-		}                                                           \
-		else                                                          \
-		{                                                           \
-			yyerror("syntax error: cannot back up"); \
-			YYERROR;                                                  \
-		}                                                           \
+	if (yychar == YYEMPTY && yylen == 1)                          \
+	{                                                           \
+		yychar = (Token);                                         \
+		yylval = (Value);                                         \
+		yytoken = YYTRANSLATE(yychar);                           \
+		YYPOPSTACK;                                               \
+		goto yybackup;                                            \
+	}                                                           \
+	else                                                          \
+	{                                                           \
+		yyerror("syntax error: cannot back up"); \
+		YYERROR;                                                  \
+	}                                                           \
 	while (0)
 
-#define YYTERROR        1
-#define YYERRCODE       256
+#define YYTERROR  1
+#define YYERRCODE 256
 
 /* YYLLOC_DEFAULT -- Compute the default location (before the actions
    are run).  */
@@ -602,20 +589,20 @@ static const unsigned char yystos[] =
 #if YYDEBUG
 
 #ifndef YYFPRINTF
-#include <stdio.h>   /* INFRINGES ON USER NAME SPACE */
+#include <stdio.h> /* INFRINGES ON USER NAME SPACE */
 #define YYFPRINTF fprintf
 #endif
 
 #define YYDPRINTF(Args)                        \
 	do {                                            \
 		if (yydebug)                                  \
-			YYFPRINTF Args;                             \
+		YYFPRINTF Args;                             \
 	} while (0)
 
 #define YYDSYMPRINT(Args)                      \
 	do {                                            \
 		if (yydebug)                                  \
-			yysymprint Args;                            \
+		yysymprint Args;                            \
 	} while (0)
 
 #define YYDSYMPRINTF(Title, Token, Value, Location)            \
@@ -636,12 +623,12 @@ static const unsigned char yystos[] =
 
 #if defined (__STDC__) || defined (__cplusplus)
 static void
-yy_stack_print(short *bottom, short *top)
+yy_stack_print(short* bottom, short* top)
 #else
 static void
 yy_stack_print(bottom, top)
-short *bottom;
-short *top;
+short* bottom;
+short* top;
 #endif
 {
 	YYFPRINTF(stderr, "Stack now");
@@ -653,9 +640,8 @@ short *top;
 #define YY_STACK_PRINT(Bottom, Top)                            \
 	do {                                                            \
 		if (yydebug)                                                  \
-			yy_stack_print((Bottom), (Top));                           \
+		yy_stack_print((Bottom), (Top));                           \
 	} while (0)
-
 
 /*------------------------------------------------.
 | Report that the YYRULE is going to be reduced.  |
@@ -683,7 +669,7 @@ int yyrule;
 #define YY_REDUCE_PRINT(Rule)          \
 	do {                                    \
 		if (yydebug)                          \
-			yy_reduce_print(Rule);             \
+		yy_reduce_print(Rule);             \
 	} while (0)
 
 /* Nonzero means print parse trace.  It is left uninitialized so that
@@ -696,7 +682,6 @@ int yydebug;
 #define YY_STACK_PRINT(Bottom, Top)
 #define YY_REDUCE_PRINT(Rule)
 #endif /* !YYDEBUG */
-
 
 /* YYINITDEPTH -- initial size of the parser's stacks.  */
 #ifndef YYINITDEPTH
@@ -718,8 +703,6 @@ int yydebug;
 #define YYMAXDEPTH 10000
 #endif
 
-
-
 #if YYERROR_VERBOSE
 
 #ifndef yystrlen
@@ -729,13 +712,13 @@ int yydebug;
 /* Return the length of YYSTR.  */
 static YYSIZE_T
 #if defined (__STDC__) || defined (__cplusplus)
-yystrlen(const char *yystr)
+yystrlen(const char* yystr)
 #else
 yystrlen(yystr)
-const char *yystr;
+const char* yystr;
 #endif
 {
-	register const char *yys = yystr;
+	register const char* yys = yystr;
 
 	while (*yys++ != '\0')
 		continue;
@@ -751,17 +734,17 @@ const char *yystr;
 #else
 /* Copy YYSRC to YYDEST, returning the address of the terminating '\0' in
    YYDEST.  */
-static char *
+static char*
 #if defined (__STDC__) || defined (__cplusplus)
-yystpcpy(char *yydest, const char *yysrc)
+yystpcpy(char* yydest, const char* yysrc)
 #else
 yystpcpy(yydest, yysrc)
-char *yydest;
-const char *yysrc;
+char* yydest;
+const char* yysrc;
 #endif
 {
-	register char *yyd = yydest;
-	register const char *yys = yysrc;
+	register char* yyd = yydest;
+	register const char* yys = yysrc;
 
 	while ((*yyd++ = *yys++) != '\0')
 		continue;
@@ -773,8 +756,6 @@ const char *yysrc;
 
 #endif /* !YYERROR_VERBOSE */
 
-
-
 #if YYDEBUG
 /*--------------------------------.
 | Print this symbol on YYOUTPUT.  |
@@ -782,13 +763,13 @@ const char *yysrc;
 
 #if defined (__STDC__) || defined (__cplusplus)
 static void
-yysymprint(FILE *yyoutput, int yytype, YYSTYPE *yyvaluep)
+yysymprint(FILE* yyoutput, int yytype, YYSTYPE* yyvaluep)
 #else
 static void
 yysymprint(yyoutput, yytype, yyvaluep)
-FILE * yyoutput;
+FILE* yyoutput;
 int yytype;
-YYSTYPE *yyvaluep;
+YYSTYPE* yyvaluep;
 #endif
 {
 	/* Pacify ``unused variable'' warnings.  */
@@ -803,7 +784,7 @@ YYSTYPE *yyvaluep;
 		YYFPRINTF(yyoutput, "nterm %s (", yytname[yytype]);
 
 	switch (yytype) {
-	default:
+	default :
 		break;
 	}
 	YYFPRINTF(yyoutput, ")");
@@ -816,12 +797,12 @@ YYSTYPE *yyvaluep;
 
 #if defined (__STDC__) || defined (__cplusplus)
 static void
-yydestruct(int yytype, YYSTYPE *yyvaluep)
+yydestruct(int yytype, YYSTYPE* yyvaluep)
 #else
 static void
 yydestruct(yytype, yyvaluep)
 int yytype;
-YYSTYPE *yyvaluep;
+YYSTYPE* yyvaluep;
 #endif
 {
 	/* Pacify ``unused variable'' warnings.  */
@@ -829,17 +810,16 @@ YYSTYPE *yyvaluep;
 
 	switch (yytype) {
 
-	default:
+	default :
 		break;
 	}
 }
-
 
 /* Prevent warnings from -Wmissing-prototypes.  */
 
 #ifdef YYPARSE_PARAM
 #if defined (__STDC__) || defined (__cplusplus)
-int yyparse(void *YYPARSE_PARAM);
+int yyparse(void* YYPARSE_PARAM);
 #else
 int yyparse();
 #endif
@@ -851,8 +831,6 @@ int yyparse();
 #endif
 #endif /* ! YYPARSE_PARAM */
 
-
-
 /* The lookahead symbol.  */
 int yychar;
 
@@ -862,18 +840,16 @@ YYSTYPE yylval;
 /* Number of syntax errors so far.  */
 int yynerrs;
 
-
-
 /*----------.
 | yyparse.  |
    `----------*/
 
 #ifdef YYPARSE_PARAM
 #if defined (__STDC__) || defined (__cplusplus)
-int yyparse(void *YYPARSE_PARAM)
+int yyparse(void* YYPARSE_PARAM)
 #else
 int yyparse(YYPARSE_PARAM)
-void *YYPARSE_PARAM;
+void* YYPARSE_PARAM;
 #endif
 #else /* ! YYPARSE_PARAM */
 #if defined (__STDC__) || defined (__cplusplus)
@@ -905,24 +881,21 @@ yyparse()
 
 	/* The state stack.  */
 	short yyssa[YYINITDEPTH];
-	short *yyss = yyssa;
-	register short *yyssp;
+	short* yyss = yyssa;
+	register short* yyssp;
 
 	/* The semantic value stack.  */
 	YYSTYPE yyvsa[YYINITDEPTH];
-	YYSTYPE *yyvs = yyvsa;
-	register YYSTYPE *yyvsp;
+	YYSTYPE* yyvs = yyvsa;
+	register YYSTYPE* yyvsp;
 
-
-
-#define YYPOPSTACK   (yyvsp--, yyssp--)
+#define YYPOPSTACK (yyvsp--, yyssp--)
 
 	YYSIZE_T yystacksize = YYINITDEPTH;
 
 	/* The variables used to return semantic value and location from the
 	   action routines.  */
 	YYSTYPE yyval;
-
 
 	/* When reducing, the number of symbols on the RHS of the reduced
 	   rule.  */
@@ -933,7 +906,7 @@ yyparse()
 	yystate = 0;
 	yyerrstatus = 0;
 	yynerrs = 0;
-	yychar = YYEMPTY;       /* Cause a token to be read.  */
+	yychar = YYEMPTY; /* Cause a token to be read.  */
 
 	/* Initialize stack pointers.
 	   Waste one element of value and location stack
@@ -966,9 +939,8 @@ yysetstate:
 			/* Give user a chance to reallocate the stack. Use copies of
 			   these so that the &'s don't force the real ones into
 			   memory.  */
-			YYSTYPE *yyvs1 = yyvs;
-			short *yyss1 = yyss;
-
+			YYSTYPE* yyvs1 = yyvs;
+			short* yyss1 = yyss;
 
 			/* Each stack pointer address is followed by the size of the
 			   data in use in that stack, in bytes.  This used to be a
@@ -995,9 +967,9 @@ yysetstate:
 			yystacksize = YYMAXDEPTH;
 
 		{
-			short *yyss1 = yyss;
-			union yyalloc *yyptr =
-				(union yyalloc *)YYSTACK_ALLOC(YYSTACK_BYTES(yystacksize));
+			short* yyss1 = yyss;
+			union yyalloc* yyptr =
+				(union yyalloc*)YYSTACK_ALLOC(YYSTACK_BYTES(yystacksize));
 			if (!yyptr)
 				goto yyoverflowlab;
 			YYSTACK_RELOCATE(yyss);
@@ -1012,7 +984,6 @@ yysetstate:
 
 		yyssp = yyss + yysize - 1;
 		yyvsp = yyvs + yysize - 1;
-
 
 		YYDPRINTF((stderr, "Stack size increased to %lu\n",
 			(unsigned long int)yystacksize));
@@ -1081,7 +1052,6 @@ yybackup:
 
 	*++yyvsp = yylval;
 
-
 	/* Count tokens shifted since error; after three, turn off error
 	   status.  */
 	if (yyerrstatus)
@@ -1089,7 +1059,6 @@ yybackup:
 
 	yystate = yyn;
 	goto yynewstate;
-
 
 /*-----------------------------------------------------------.
 | yydefault -- do the default action for the current state.  |
@@ -1099,7 +1068,6 @@ yydefault:
 	if (yyn == 0)
 		goto yyerrlab;
 	goto yyreduce;
-
 
 /*-----------------------------.
 | yyreduce -- Do a reduction.  |
@@ -1118,10 +1086,9 @@ yyreduce:
 	   GCC warning that YYVAL may be used uninitialized.  */
 	yyval = yyvsp[1 - yylen];
 
-
 	YY_REDUCE_PRINT(yyn);
 	switch (yyn) {
-	case 2:
+	case 2 :
 
 	{
 		script_result = yyvsp[0].cmd;
@@ -1130,7 +1097,7 @@ yyreduce:
 	}
 	break;
 
-	case 3:
+	case 3 :
 
 	{
 		yyval.cmd = script_cmd_make_op2cc(yyvsp[-1].cmd, yyvsp[0].cmd);
@@ -1140,7 +1107,7 @@ yyreduce:
 	}
 	break;
 
-	case 4:
+	case 4 :
 
 	{
 		yyval.cmd = yyvsp[0].cmd;
@@ -1148,7 +1115,7 @@ yyreduce:
 	}
 	break;
 
-	case 5:
+	case 5 :
 
 	{
 		yyval.exp = script_exp_make_op1v(SCRIPT_EXP_VALUE, yyvsp[0].val);
@@ -1157,7 +1124,7 @@ yyreduce:
 	}
 	break;
 
-	case 6:
+	case 6 :
 
 	{
 		yyval.exp = script_exp_make_op1s(SCRIPT_EXP_VARIABLE, yyvsp[0].str);
@@ -1167,7 +1134,7 @@ yyreduce:
 	}
 	break;
 
-	case 7:
+	case 7 :
 
 	{
 		yyval.exp = script_exp_make_op1t(SCRIPT_EXP_TEXT, yyvsp[0].text);
@@ -1177,7 +1144,7 @@ yyreduce:
 	}
 	break;
 
-	case 8:
+	case 8 :
 
 	{
 		yyval.exp = yyvsp[-1].exp;
@@ -1185,7 +1152,7 @@ yyreduce:
 	}
 	break;
 
-	case 9:
+	case 9 :
 
 	{
 		yyval.exp = script_exp_make_op2ee(SCRIPT_EXP_ADD, yyvsp[-2].exp, yyvsp[0].exp);
@@ -1194,7 +1161,7 @@ yyreduce:
 	}
 	break;
 
-	case 10:
+	case 10 :
 
 	{
 		yyval.exp = script_exp_make_op2ee(SCRIPT_EXP_SUB, yyvsp[-2].exp, yyvsp[0].exp);
@@ -1203,7 +1170,7 @@ yyreduce:
 	}
 	break;
 
-	case 11:
+	case 11 :
 
 	{
 		yyval.exp = script_exp_make_op2ee(SCRIPT_EXP_AND, yyvsp[-2].exp, yyvsp[0].exp);
@@ -1212,7 +1179,7 @@ yyreduce:
 	}
 	break;
 
-	case 12:
+	case 12 :
 
 	{
 		yyval.exp = script_exp_make_op2ee(SCRIPT_EXP_OR, yyvsp[-2].exp, yyvsp[0].exp);
@@ -1221,7 +1188,7 @@ yyreduce:
 	}
 	break;
 
-	case 13:
+	case 13 :
 
 	{
 		yyval.exp = script_exp_make_op2ee(SCRIPT_EXP_XOR, yyvsp[-2].exp, yyvsp[0].exp);
@@ -1230,7 +1197,7 @@ yyreduce:
 	}
 	break;
 
-	case 14:
+	case 14 :
 
 	{
 		yyval.exp = script_exp_make_op2ee(SCRIPT_EXP_L, yyvsp[-2].exp, yyvsp[0].exp);
@@ -1239,7 +1206,7 @@ yyreduce:
 	}
 	break;
 
-	case 15:
+	case 15 :
 
 	{
 		yyval.exp = script_exp_make_op2ee(SCRIPT_EXP_G, yyvsp[-2].exp, yyvsp[0].exp);
@@ -1248,7 +1215,7 @@ yyreduce:
 	}
 	break;
 
-	case 16:
+	case 16 :
 
 	{
 		yyval.exp = script_exp_make_op2ee(SCRIPT_EXP_E, yyvsp[-2].exp, yyvsp[0].exp);
@@ -1257,7 +1224,7 @@ yyreduce:
 	}
 	break;
 
-	case 17:
+	case 17 :
 
 	{
 		yyval.exp = script_exp_make_op2ee(SCRIPT_EXP_LE, yyvsp[-2].exp, yyvsp[0].exp);
@@ -1266,7 +1233,7 @@ yyreduce:
 	}
 	break;
 
-	case 18:
+	case 18 :
 
 	{
 		yyval.exp = script_exp_make_op2ee(SCRIPT_EXP_GE, yyvsp[-2].exp, yyvsp[0].exp);
@@ -1275,7 +1242,7 @@ yyreduce:
 	}
 	break;
 
-	case 19:
+	case 19 :
 
 	{
 		yyval.exp = script_exp_make_op2ee(SCRIPT_EXP_SL, yyvsp[-2].exp, yyvsp[0].exp);
@@ -1284,7 +1251,7 @@ yyreduce:
 	}
 	break;
 
-	case 20:
+	case 20 :
 
 	{
 		yyval.exp = script_exp_make_op2ee(SCRIPT_EXP_SR, yyvsp[-2].exp, yyvsp[0].exp);
@@ -1293,7 +1260,7 @@ yyreduce:
 	}
 	break;
 
-	case 21:
+	case 21 :
 
 	{
 		yyval.exp = script_exp_make_op2ee(SCRIPT_EXP_LAND, yyvsp[-2].exp, yyvsp[0].exp);
@@ -1302,7 +1269,7 @@ yyreduce:
 	}
 	break;
 
-	case 22:
+	case 22 :
 
 	{
 		yyval.exp = script_exp_make_op2ee(SCRIPT_EXP_LOR, yyvsp[-2].exp, yyvsp[0].exp);
@@ -1311,7 +1278,7 @@ yyreduce:
 	}
 	break;
 
-	case 23:
+	case 23 :
 
 	{
 		yyval.exp = script_exp_make_op1e(SCRIPT_EXP_LNOT, yyvsp[0].exp);
@@ -1320,7 +1287,7 @@ yyreduce:
 	}
 	break;
 
-	case 24:
+	case 24 :
 
 	{
 		yyval.exp = script_exp_make_op1e(SCRIPT_EXP_NOT, yyvsp[0].exp);
@@ -1329,7 +1296,7 @@ yyreduce:
 	}
 	break;
 
-	case 25:
+	case 25 :
 
 	{
 		yyval.exp = script_exp_make_op1f(SCRIPT_EXP_F0, yyvsp[-2].str);
@@ -1339,7 +1306,7 @@ yyreduce:
 	}
 	break;
 
-	case 26:
+	case 26 :
 
 	{
 		yyval.exp = script_exp_make_op2fe(SCRIPT_EXP_F1, yyvsp[-3].str, yyvsp[-1].exp);
@@ -1349,7 +1316,7 @@ yyreduce:
 	}
 	break;
 
-	case 27:
+	case 27 :
 
 	{
 		yyval.exp = script_exp_make_op3fee(SCRIPT_EXP_F2, yyvsp[-5].str, yyvsp[-3].exp, yyvsp[-1].exp);
@@ -1359,7 +1326,7 @@ yyreduce:
 	}
 	break;
 
-	case 28:
+	case 28 :
 
 	{
 		yyval.cmd = script_cmd_make_op2sc("inner", yyvsp[-1].cmd);
@@ -1368,7 +1335,7 @@ yyreduce:
 	}
 	break;
 
-	case 29:
+	case 29 :
 
 	{
 		yyval.cmd = script_cmd_make_op3sec(yyvsp[-6].str, yyvsp[-4].exp, yyvsp[-1].cmd);
@@ -1378,7 +1345,7 @@ yyreduce:
 	}
 	break;
 
-	case 30:
+	case 30 :
 
 	{
 		yyval.cmd = script_cmd_make_op2sc(yyvsp[-3].str, yyvsp[-1].cmd);
@@ -1388,7 +1355,7 @@ yyreduce:
 	}
 	break;
 
-	case 31:
+	case 31 :
 
 	{
 		yyval.cmd = script_cmd_make_op2se("wait", yyvsp[-2].exp);
@@ -1397,7 +1364,7 @@ yyreduce:
 	}
 	break;
 
-	case 32:
+	case 32 :
 
 	{
 		yyval.cmd = script_cmd_make_op2se("delay", yyvsp[-2].exp);
@@ -1406,7 +1373,7 @@ yyreduce:
 	}
 	break;
 
-	case 33:
+	case 33 :
 
 	{
 		yyval.cmd = script_cmd_make_op2se("evaluate", yyvsp[-1].exp);
@@ -1415,20 +1382,16 @@ yyreduce:
 	}
 	break;
 
-
 	}
 
 /* Line 991 of yacc.c.  */
 
-
 	yyvsp -= yylen;
 	yyssp -= yylen;
-
 
 	YY_STACK_PRINT(yyss, yyssp);
 
 	*++yyvsp = yyval;
-
 
 	/* Now `shift' the result of the reduction.  Determine what state
 	   that goes to, based on the state we popped back to and the rule
@@ -1444,7 +1407,6 @@ yyreduce:
 
 	goto yynewstate;
 
-
 /*------------------------------------.
 | yyerrlab -- here on detecting error |
    `------------------------------------*/
@@ -1458,30 +1420,30 @@ yyerrlab:
 		if (YYPACT_NINF < yyn && yyn < YYLAST) {
 			YYSIZE_T yysize = 0;
 			int yytype = YYTRANSLATE(yychar);
-			char *yymsg;
+			char* yymsg;
 			int yyx, yycount;
 
 			yycount = 0;
 			/* Start YYX at -YYN if negative to avoid negative indexes in
 			   YYCHECK.  */
 			for (yyx = yyn < 0 ? -yyn : 0;
-				yyx < (int)(sizeof(yytname) / sizeof(char *)); yyx++)
+				yyx < (int)(sizeof(yytname) / sizeof(char*)); yyx++)
 				if (yycheck[yyx + yyn] == yyx && yyx != YYTERROR)
 					yysize += yystrlen(yytname[yyx]) + 15, yycount++;
 			yysize += yystrlen("syntax error, unexpected ") + 1;
 			yysize += yystrlen(yytname[yytype]);
 			yymsg = (char*)YYSTACK_ALLOC(yysize);
 			if (yymsg != 0) {
-				char *yyp = yystpcpy(yymsg, "syntax error, unexpected ");
+				char* yyp = yystpcpy(yymsg, "syntax error, unexpected ");
 				yyp = yystpcpy(yyp, yytname[yytype]);
 
 				if (yycount < 5) {
 					yycount = 0;
 					for (yyx = yyn < 0 ? -yyn : 0;
-						yyx < (int)(sizeof(yytname) / sizeof(char *));
+						yyx < (int)(sizeof(yytname) / sizeof(char*));
 						yyx++)
 						if (yycheck[yyx + yyn] == yyx && yyx != YYTERROR) {
-							const char *yyq = !yycount ? ", expecting " : " or ";
+							const char* yyq = !yycount ? ", expecting " : " or ";
 							yyp = yystpcpy(yyp, yyq);
 							yyp = yystpcpy(yyp, yytname[yyx]);
 							yycount++;
@@ -1495,8 +1457,6 @@ yyerrlab:
 #endif /* YYERROR_VERBOSE */
 		yyerror("syntax error");
 	}
-
-
 
 	if (yyerrstatus == 3) {
 		/* If just tried and failed to reuse lookahead token after an
@@ -1525,7 +1485,6 @@ yyerrlab:
 	   token.  */
 	goto yyerrlab2;
 
-
 /*----------------------------------------------------.
 | yyerrlab1 -- error raised explicitly by an action.  |
    `----------------------------------------------------*/
@@ -1537,9 +1496,7 @@ yyerrlab1:
 	__attribute__ ((__unused__))
 #endif
 
-
 	goto yyerrlab2;
-
 
 /*---------------------------------------------------------------.
 | yyerrlab2 -- pop states until the error token can be shifted.  |
@@ -1577,10 +1534,8 @@ yyerrlab2:
 
 	*++yyvsp = yylval;
 
-
 	yystate = yyn;
 	goto yynewstate;
-
 
 /*-------------------------------------.
 | yyacceptlab -- YYACCEPT comes here.  |
@@ -1613,10 +1568,6 @@ yyreturn:
 #endif
 	return yyresult;
 }
-
-
-
-
 
 const char* script_input_begin;
 const char* script_input_end;

@@ -11,7 +11,7 @@
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details. 
+ * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
@@ -27,10 +27,10 @@
 /* TSR */
 
 struct tsr_type {
-	uint16 seg; /* TSR segment CS==DS */
-	uint16 psp; /* TSR psp segment, ==0 for device driver */
-	int far _cdecl (far* unload)(void); /* deinstallation call */
-	int far _cdecl (far* remote)(void far* arg);
+	uint16 seg;                        /* TSR segment CS==DS */
+	uint16 psp;                        /* TSR psp segment, ==0 for device driver */
+	int far _cdecl(far* unload)(void); /* deinstallation call */
+	int far _cdecl(far* remote)(void far* arg);
 };
 
 /* Local TSR info */
@@ -46,7 +46,7 @@ extern int tsr_sys;
 /* RUThere */
 
 /* Old interrupt */
-extern void far * int_2f_old;
+extern void far* int_2f_old;
 
 /* ID used for the interrupt trap */
 extern uint8 int_2f_id;
@@ -54,12 +54,12 @@ extern uint8 int_2f_id;
 /* New 2f interrupt */
 void int_2f(void);
 
-void int_2f_trap(regs_32 far * r)
+void int_2f_trap(regs_32 far* r)
 {
 	r->x.cx = TSR_RUTACK1;
 	r->x.dx = TSR_RUTACK2;
 	r->x.es = _DS;
-	r->x.bx = FP_OFF( &tsr_data );
+	r->x.bx = FP_OFF(&tsr_data);
 	r->h.al = 0xFF;
 }
 
@@ -96,7 +96,7 @@ static int rut_search(void)
 {
 	unsigned i;
 	int_2f_id = 0;
-	for(i=0xC0;i<=0xFF;++i) {
+	for (i = 0xC0; i <= 0xFF; ++i) {
 		if (rut_free_code(i)) {
 			int_2f_id = i;
 			return 1;
@@ -112,7 +112,7 @@ static int rut_search(void)
 //   cx    RUT_ACK1
 //   dx    RUT_ACK2
 //   es:bx &tsr_type
-static struct tsr_type far * rut_is_installed_code(uint8 code)
+static struct tsr_type far* rut_is_installed_code(uint8 code)
 {
 	asm mov ah, [code]
 	asm xor al, al
@@ -143,7 +143,7 @@ notinst:
 static struct tsr_type far* tsr_is_installed(void)
 {
 	unsigned i;
-	for(i=0xC0;i<=0xFF;++i) {
+	for (i = 0xC0; i <= 0xFF; ++i) {
 		struct tsr_type far* p = rut_is_installed_code(i);
 		if (p)
 			return p;
@@ -154,10 +154,10 @@ static struct tsr_type far* tsr_is_installed(void)
 /***************************************************************************/
 /* INT */
 
-extern void far * int_10_old;
+extern void far* int_10_old;
 #ifdef __RUN__
-extern void far * int_21_old;
-extern void far * int_8_old;
+extern void far* int_21_old;
+extern void far* int_8_old;
 #endif
 
 void int_10(void);
@@ -187,7 +187,7 @@ static int far _cdecl unload(void)
 	if (tsr_sys)
 		return 0;
 
-	if ( (int_10 == getvect(0x10))
+	if ((int_10 == getvect(0x10))
 #ifdef __RUN__
 		&& (int_21 == getvect(0x21))
 		&& (int_8 == getvect(0x8))
@@ -213,8 +213,8 @@ static int far _cdecl unload(void)
 /* Load the TSR */
 static int load(void)
 {
-	(void far*)tsr_data.unload = MK_FP( _CS, FP_OFF( unload ));
-	(void far*)tsr_data.remote = MK_FP( _CS, FP_OFF( tsr_remote ));
+	(void far*)tsr_data.unload = MK_FP(_CS, FP_OFF(unload));
+	(void far*)tsr_data.remote = MK_FP(_CS, FP_OFF(tsr_remote));
 	tsr_data.seg = _DS;
 	if (tsr_sys)
 		tsr_data.psp = 0;
@@ -254,7 +254,7 @@ static int load(void)
 /* Unload the TSR in memory */
 static int mem_unload(void)
 {
-	int far _cdecl (far* func)(void);
+	int far _cdecl(far* func)(void);
 	func = tsr_loaded->unload;
 	_AX = tsr_loaded->seg;
 	asm push ds
@@ -267,7 +267,7 @@ static int mem_unload(void)
 /* Unload the TSR in memory */
 static int mem_remote(void far* arg)
 {
-	int far _cdecl (far* func)(void far* arg);
+	int far _cdecl(far* func)(void far* arg);
 	func = tsr_loaded->remote;
 	_AX = tsr_loaded->seg;
 	asm push ds
@@ -329,3 +329,4 @@ int main(unsigned argl, const char far* args)
 	else
 		return EXIT_FAILURE;
 }
+

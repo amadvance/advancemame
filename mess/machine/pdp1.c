@@ -18,7 +18,6 @@
 #include "cpu/pdp1/pdp1.h"
 #include "includes/pdp1.h"
 
-
 /*
  * This flag makes the emulated pdp-1 trigger a sequence break request when a character has been
  * typed on the typewriter keyboard.  It is useful in order to test sequence break, but we need
@@ -28,7 +27,7 @@
  */
 #define USE_SBS 0
 
-#define LOG_IOT 0
+#define LOG_IOT       0
 #define LOG_IOT_EXTRA 0
 
 /*
@@ -40,18 +39,15 @@
  */
 #define LOG_IOT_OVERLAP 0
 
-
-static int tape_read(UINT8 *reply);
+static int tape_read(UINT8* reply);
 static void reader_callback(int dummy);
 static void puncher_callback(int nac);
 static void tyo_callback(int nac);
 static void dpy_callback(int dummy);
 static void pdp1_machine_stop(void);
 
-
 /* pointer to pdp-1 RAM */
-int *pdp1_memory;
-
+int* pdp1_memory;
 
 /*
  * devices which are known to generate a completion pulse (source: maintainance manual 9-??,
@@ -72,94 +68,83 @@ int *pdp1_memory;
 static int io_status;
 
 /* defines for io_status bits */
-enum
-{
-	io_st_pen = 0400000,	/* light pen: light has hit the pen */
-	io_st_ptr = 0200000,	/* perforated tape reader: reader buffer full */
-	io_st_tyo = 0100000,	/* typewriter out: device ready */
-	io_st_tyi = 0040000,	/* typewriter in: new character in buffer */
-	io_st_ptp = 0020000		/* perforated tape punch: device ready */
+enum {
+	io_st_pen = 0400000, /* light pen: light has hit the pen */
+	io_st_ptr = 0200000, /* perforated tape reader: reader buffer full */
+	io_st_tyo = 0100000, /* typewriter out: device ready */
+	io_st_tyi = 0040000, /* typewriter in: new character in buffer */
+	io_st_ptp = 0020000  /* perforated tape punch: device ready */
 };
 
 /* tape reader registers */
-typedef struct tape_reader_t
-{
-	mame_file *fd;	/* file descriptor of tape image */
+typedef struct tape_reader_t {
+	mame_file* fd; /* file descriptor of tape image */
 
-	int motor_on;	/* 1-bit reader motor on */
+	int motor_on; /* 1-bit reader motor on */
 
-	int rb;			/* 18-bit reader buffer */
-	int rcl;		/* 1-bit reader clutch */
-	int rc;			/* 2-bit reader counter */
-	int rby;		/* 1-bit reader binary mode flip-flop */
-	int rcp;		/* 1-bit reader "need a completion pulse" flip-flop */
+	int rb;  /* 18-bit reader buffer */
+	int rcl; /* 1-bit reader clutch */
+	int rc;  /* 2-bit reader counter */
+	int rby; /* 1-bit reader binary mode flip-flop */
+	int rcp; /* 1-bit reader "need a completion pulse" flip-flop */
 
-	mame_timer *timer;	/* timer to simulate reader timing */
+	mame_timer* timer; /* timer to simulate reader timing */
 } tape_reader_t;
 
 static tape_reader_t tape_reader;
 
-
 /* tape puncher registers */
-typedef struct tape_puncher_t
-{
-	mame_file *fd;	/* file descriptor of tape image */
+typedef struct tape_puncher_t {
+	mame_file* fd; /* file descriptor of tape image */
 
-	mame_timer *timer;	/* timer to generate completion pulses */
+	mame_timer* timer; /* timer to generate completion pulses */
 } tape_puncher_t;
 
 static tape_puncher_t tape_puncher;
 
-
 /* typewriter registers */
-typedef struct typewriter_t
-{
-	mame_file *fd;	/* file descriptor of output image */
+typedef struct typewriter_t {
+	mame_file* fd; /* file descriptor of output image */
 
-	int tb;			/* typewriter buffer */
+	int tb; /* typewriter buffer */
 
-	mame_timer *tyo_timer;/* timer to generate completion pulses */
+	mame_timer* tyo_timer; /* timer to generate completion pulses */
 } typewriter_t;
 
 static typewriter_t typewriter;
 
-
 /* crt display timer */
-static mame_timer *dpy_timer;
+static mame_timer* dpy_timer;
 
 /* light pen config */
 static lightpen_t lightpen;
 
-
 /* MIT parallel drum (mostly similar to type 23) */
-typedef struct parallel_drum_t
-{
-	mame_file *fd;	/* file descriptor of drum image */
+typedef struct parallel_drum_t {
+	mame_file* fd; /* file descriptor of drum image */
 
-	int il;			/* initial location (12-bit) */
-	int wc;			/* word counter (12-bit) */
-	int wcl;		/* word core location counter (16-bit) */
-	int rfb;		/* read field buffer (5-bit) */
-	int wfb;		/* write field buffer (5-bit) */
+	int il;  /* initial location (12-bit) */
+	int wc;  /* word counter (12-bit) */
+	int wcl; /* word core location counter (16-bit) */
+	int rfb; /* read field buffer (5-bit) */
+	int wfb; /* write field buffer (5-bit) */
 
 	int dba;
 
-	mame_timer *rotation_timer;	/* timer called each time dc is 0 */
-	mame_timer *il_timer;		/* timer called each time dc is il */
+	mame_timer* rotation_timer; /* timer called each time dc is 0 */
+	mame_timer* il_timer;       /* timer called each time dc is il */
 } parallel_drum_t;
 
 static parallel_drum_t parallel_drum;
 
-#define PARALLEL_DRUM_WORD_TIME TIME_IN_USEC(8.5)
-#define PARALLEL_DRUM_ROTATION_TIME TIME_IN_USEC(8.5*4096)
-
+#define PARALLEL_DRUM_WORD_TIME     TIME_IN_USEC(8.5)
+#define PARALLEL_DRUM_ROTATION_TIME TIME_IN_USEC(8.5 * 4096)
 
 static OPBASE_HANDLER(setOPbasefunc)
 {
 	/* just to get rid of the warnings */
 	return -1;
 }
-
 
 static void pdp1_machine_reset(void)
 {
@@ -180,10 +165,9 @@ static void pdp1_machine_reset(void)
 	io_status = io_st_tyo | io_st_ptp;
 	lightpen.active = lightpen.down = 0;
 	lightpen.x = lightpen.y = 0;
-	lightpen.radius = 10;	/* ??? */
+	lightpen.radius = 10; /* ??? */
 	pdp1_update_lightpen_state(&lightpen);
 }
-
 
 static void pdp1_machine_stop(void)
 {
@@ -194,67 +178,66 @@ static void pdp1_machine_stop(void)
 	tape_reader.timer = tape_puncher.timer = typewriter.tyo_timer = dpy_timer = NULL;
 }
 
-
 /**
  * Driver init function
  *
  * Set up the pdp1_memory pointer, and generate font data.
  */
-MACHINE_START( pdp1 )
+MACHINE_START(pdp1)
 {
-	UINT8 *dst;
+	UINT8* dst;
 
 	static const unsigned char fontdata6x8[pdp1_fontdata_size] =
-	{	/* ASCII characters */
-		0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x20,0x20,0x20,0x20,0x20,0x00,0x20,0x00,
-		0x50,0x50,0x50,0x00,0x00,0x00,0x00,0x00,0x00,0x50,0xf8,0x50,0xf8,0x50,0x00,0x00,
-		0x20,0x70,0xc0,0x70,0x18,0xf0,0x20,0x00,0x40,0xa4,0x48,0x10,0x20,0x48,0x94,0x08,
-		0x60,0x90,0xa0,0x40,0xa8,0x90,0x68,0x00,0x10,0x20,0x40,0x00,0x00,0x00,0x00,0x00,
-		0x20,0x40,0x40,0x40,0x40,0x40,0x20,0x00,0x10,0x08,0x08,0x08,0x08,0x08,0x10,0x00,
-		0x20,0xa8,0x70,0xf8,0x70,0xa8,0x20,0x00,0x00,0x20,0x20,0xf8,0x20,0x20,0x00,0x00,
-		0x00,0x00,0x00,0x00,0x00,0x30,0x30,0x60,0x00,0x00,0x00,0xf8,0x00,0x00,0x00,0x00,
-		0x00,0x00,0x00,0x00,0x00,0x30,0x30,0x00,0x00,0x08,0x10,0x20,0x40,0x80,0x00,0x00,
-		0x70,0x88,0x88,0x88,0x88,0x88,0x70,0x00,0x10,0x30,0x10,0x10,0x10,0x10,0x10,0x00,
-		0x70,0x88,0x08,0x10,0x20,0x40,0xf8,0x00,0x70,0x88,0x08,0x30,0x08,0x88,0x70,0x00,
-		0x10,0x30,0x50,0x90,0xf8,0x10,0x10,0x00,0xf8,0x80,0xf0,0x08,0x08,0x88,0x70,0x00,
-		0x70,0x80,0xf0,0x88,0x88,0x88,0x70,0x00,0xf8,0x08,0x08,0x10,0x20,0x20,0x20,0x00,
-		0x70,0x88,0x88,0x70,0x88,0x88,0x70,0x00,0x70,0x88,0x88,0x88,0x78,0x08,0x70,0x00,
-		0x00,0x00,0x30,0x30,0x00,0x30,0x30,0x00,0x00,0x00,0x30,0x30,0x00,0x30,0x30,0x60,
-		0x10,0x20,0x40,0x80,0x40,0x20,0x10,0x00,0x00,0x00,0xf8,0x00,0xf8,0x00,0x00,0x00,
-		0x40,0x20,0x10,0x08,0x10,0x20,0x40,0x00,0x70,0x88,0x08,0x10,0x20,0x00,0x20,0x00,
-		0x70,0x88,0xb8,0xa8,0xb8,0x80,0x70,0x00,0x70,0x88,0x88,0xf8,0x88,0x88,0x88,0x00,
-		0xf0,0x88,0x88,0xf0,0x88,0x88,0xf0,0x00,0x70,0x88,0x80,0x80,0x80,0x88,0x70,0x00,
-		0xf0,0x88,0x88,0x88,0x88,0x88,0xf0,0x00,0xf8,0x80,0x80,0xf0,0x80,0x80,0xf8,0x00,
-		0xf8,0x80,0x80,0xf0,0x80,0x80,0x80,0x00,0x70,0x88,0x80,0x98,0x88,0x88,0x70,0x00,
-		0x88,0x88,0x88,0xf8,0x88,0x88,0x88,0x00,0x20,0x20,0x20,0x20,0x20,0x20,0x20,0x00,
-		0x08,0x08,0x08,0x08,0x88,0x88,0x70,0x00,0x88,0x90,0xa0,0xc0,0xa0,0x90,0x88,0x00,
-		0x80,0x80,0x80,0x80,0x80,0x80,0xf8,0x00,0x88,0xd8,0xa8,0x88,0x88,0x88,0x88,0x00,
-		0x88,0xc8,0xa8,0x98,0x88,0x88,0x88,0x00,0x70,0x88,0x88,0x88,0x88,0x88,0x70,0x00,
-		0xf0,0x88,0x88,0xf0,0x80,0x80,0x80,0x00,0x70,0x88,0x88,0x88,0x88,0x88,0x70,0x08,
-		0xf0,0x88,0x88,0xf0,0x88,0x88,0x88,0x00,0x70,0x88,0x80,0x70,0x08,0x88,0x70,0x00,
-		0xf8,0x20,0x20,0x20,0x20,0x20,0x20,0x00,0x88,0x88,0x88,0x88,0x88,0x88,0x70,0x00,
-		0x88,0x88,0x88,0x88,0x88,0x50,0x20,0x00,0x88,0x88,0x88,0x88,0xa8,0xd8,0x88,0x00,
-		0x88,0x50,0x20,0x20,0x20,0x50,0x88,0x00,0x88,0x88,0x88,0x50,0x20,0x20,0x20,0x00,
-		0xf8,0x08,0x10,0x20,0x40,0x80,0xf8,0x00,0x30,0x20,0x20,0x20,0x20,0x20,0x30,0x00,
-		0x40,0x40,0x20,0x20,0x10,0x10,0x08,0x08,0x30,0x10,0x10,0x10,0x10,0x10,0x30,0x00,
-		0x20,0x50,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xfc,
-		0x40,0x20,0x10,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x70,0x08,0x78,0x88,0x78,0x00,
-		0x80,0x80,0xf0,0x88,0x88,0x88,0xf0,0x00,0x00,0x00,0x70,0x88,0x80,0x80,0x78,0x00,
-		0x08,0x08,0x78,0x88,0x88,0x88,0x78,0x00,0x00,0x00,0x70,0x88,0xf8,0x80,0x78,0x00,
-		0x18,0x20,0x70,0x20,0x20,0x20,0x20,0x00,0x00,0x00,0x78,0x88,0x88,0x78,0x08,0x70,
-		0x80,0x80,0xf0,0x88,0x88,0x88,0x88,0x00,0x20,0x00,0x20,0x20,0x20,0x20,0x20,0x00,
-		0x20,0x00,0x20,0x20,0x20,0x20,0x20,0xc0,0x80,0x80,0x90,0xa0,0xe0,0x90,0x88,0x00,
-		0x20,0x20,0x20,0x20,0x20,0x20,0x20,0x00,0x00,0x00,0xf0,0xa8,0xa8,0xa8,0xa8,0x00,
-		0x00,0x00,0xb0,0xc8,0x88,0x88,0x88,0x00,0x00,0x00,0x70,0x88,0x88,0x88,0x70,0x00,
-		0x00,0x00,0xf0,0x88,0x88,0xf0,0x80,0x80,0x00,0x00,0x78,0x88,0x88,0x78,0x08,0x08,
-		0x00,0x00,0xb0,0xc8,0x80,0x80,0x80,0x00,0x00,0x00,0x78,0x80,0x70,0x08,0xf0,0x00,
-		0x20,0x20,0x70,0x20,0x20,0x20,0x18,0x00,0x00,0x00,0x88,0x88,0x88,0x98,0x68,0x00,
-		0x00,0x00,0x88,0x88,0x88,0x50,0x20,0x00,0x00,0x00,0xa8,0xa8,0xa8,0xa8,0x50,0x00,
-		0x00,0x00,0x88,0x50,0x20,0x50,0x88,0x00,0x00,0x00,0x88,0x88,0x88,0x78,0x08,0x70,
-		0x00,0x00,0xf8,0x10,0x20,0x40,0xf8,0x00,0x08,0x10,0x10,0x20,0x10,0x10,0x08,0x00,
-		0x20,0x20,0x20,0x20,0x20,0x20,0x20,0x20,0x40,0x20,0x20,0x10,0x20,0x20,0x40,0x00,
-		0x00,0x68,0xb0,0x00,0x00,0x00,0x00,0x00,0x20,0x50,0x20,0x50,0xa8,0x50,0x00,0x00,
-		
+	{ /* ASCII characters */
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x20, 0x20, 0x20, 0x20, 0x20, 0x00, 0x20, 0x00,
+		0x50, 0x50, 0x50, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x50, 0xf8, 0x50, 0xf8, 0x50, 0x00, 0x00,
+		0x20, 0x70, 0xc0, 0x70, 0x18, 0xf0, 0x20, 0x00, 0x40, 0xa4, 0x48, 0x10, 0x20, 0x48, 0x94, 0x08,
+		0x60, 0x90, 0xa0, 0x40, 0xa8, 0x90, 0x68, 0x00, 0x10, 0x20, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00,
+		0x20, 0x40, 0x40, 0x40, 0x40, 0x40, 0x20, 0x00, 0x10, 0x08, 0x08, 0x08, 0x08, 0x08, 0x10, 0x00,
+		0x20, 0xa8, 0x70, 0xf8, 0x70, 0xa8, 0x20, 0x00, 0x00, 0x20, 0x20, 0xf8, 0x20, 0x20, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x30, 0x30, 0x60, 0x00, 0x00, 0x00, 0xf8, 0x00, 0x00, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x30, 0x30, 0x00, 0x00, 0x08, 0x10, 0x20, 0x40, 0x80, 0x00, 0x00,
+		0x70, 0x88, 0x88, 0x88, 0x88, 0x88, 0x70, 0x00, 0x10, 0x30, 0x10, 0x10, 0x10, 0x10, 0x10, 0x00,
+		0x70, 0x88, 0x08, 0x10, 0x20, 0x40, 0xf8, 0x00, 0x70, 0x88, 0x08, 0x30, 0x08, 0x88, 0x70, 0x00,
+		0x10, 0x30, 0x50, 0x90, 0xf8, 0x10, 0x10, 0x00, 0xf8, 0x80, 0xf0, 0x08, 0x08, 0x88, 0x70, 0x00,
+		0x70, 0x80, 0xf0, 0x88, 0x88, 0x88, 0x70, 0x00, 0xf8, 0x08, 0x08, 0x10, 0x20, 0x20, 0x20, 0x00,
+		0x70, 0x88, 0x88, 0x70, 0x88, 0x88, 0x70, 0x00, 0x70, 0x88, 0x88, 0x88, 0x78, 0x08, 0x70, 0x00,
+		0x00, 0x00, 0x30, 0x30, 0x00, 0x30, 0x30, 0x00, 0x00, 0x00, 0x30, 0x30, 0x00, 0x30, 0x30, 0x60,
+		0x10, 0x20, 0x40, 0x80, 0x40, 0x20, 0x10, 0x00, 0x00, 0x00, 0xf8, 0x00, 0xf8, 0x00, 0x00, 0x00,
+		0x40, 0x20, 0x10, 0x08, 0x10, 0x20, 0x40, 0x00, 0x70, 0x88, 0x08, 0x10, 0x20, 0x00, 0x20, 0x00,
+		0x70, 0x88, 0xb8, 0xa8, 0xb8, 0x80, 0x70, 0x00, 0x70, 0x88, 0x88, 0xf8, 0x88, 0x88, 0x88, 0x00,
+		0xf0, 0x88, 0x88, 0xf0, 0x88, 0x88, 0xf0, 0x00, 0x70, 0x88, 0x80, 0x80, 0x80, 0x88, 0x70, 0x00,
+		0xf0, 0x88, 0x88, 0x88, 0x88, 0x88, 0xf0, 0x00, 0xf8, 0x80, 0x80, 0xf0, 0x80, 0x80, 0xf8, 0x00,
+		0xf8, 0x80, 0x80, 0xf0, 0x80, 0x80, 0x80, 0x00, 0x70, 0x88, 0x80, 0x98, 0x88, 0x88, 0x70, 0x00,
+		0x88, 0x88, 0x88, 0xf8, 0x88, 0x88, 0x88, 0x00, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x00,
+		0x08, 0x08, 0x08, 0x08, 0x88, 0x88, 0x70, 0x00, 0x88, 0x90, 0xa0, 0xc0, 0xa0, 0x90, 0x88, 0x00,
+		0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0xf8, 0x00, 0x88, 0xd8, 0xa8, 0x88, 0x88, 0x88, 0x88, 0x00,
+		0x88, 0xc8, 0xa8, 0x98, 0x88, 0x88, 0x88, 0x00, 0x70, 0x88, 0x88, 0x88, 0x88, 0x88, 0x70, 0x00,
+		0xf0, 0x88, 0x88, 0xf0, 0x80, 0x80, 0x80, 0x00, 0x70, 0x88, 0x88, 0x88, 0x88, 0x88, 0x70, 0x08,
+		0xf0, 0x88, 0x88, 0xf0, 0x88, 0x88, 0x88, 0x00, 0x70, 0x88, 0x80, 0x70, 0x08, 0x88, 0x70, 0x00,
+		0xf8, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x00, 0x88, 0x88, 0x88, 0x88, 0x88, 0x88, 0x70, 0x00,
+		0x88, 0x88, 0x88, 0x88, 0x88, 0x50, 0x20, 0x00, 0x88, 0x88, 0x88, 0x88, 0xa8, 0xd8, 0x88, 0x00,
+		0x88, 0x50, 0x20, 0x20, 0x20, 0x50, 0x88, 0x00, 0x88, 0x88, 0x88, 0x50, 0x20, 0x20, 0x20, 0x00,
+		0xf8, 0x08, 0x10, 0x20, 0x40, 0x80, 0xf8, 0x00, 0x30, 0x20, 0x20, 0x20, 0x20, 0x20, 0x30, 0x00,
+		0x40, 0x40, 0x20, 0x20, 0x10, 0x10, 0x08, 0x08, 0x30, 0x10, 0x10, 0x10, 0x10, 0x10, 0x30, 0x00,
+		0x20, 0x50, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xfc,
+		0x40, 0x20, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x70, 0x08, 0x78, 0x88, 0x78, 0x00,
+		0x80, 0x80, 0xf0, 0x88, 0x88, 0x88, 0xf0, 0x00, 0x00, 0x00, 0x70, 0x88, 0x80, 0x80, 0x78, 0x00,
+		0x08, 0x08, 0x78, 0x88, 0x88, 0x88, 0x78, 0x00, 0x00, 0x00, 0x70, 0x88, 0xf8, 0x80, 0x78, 0x00,
+		0x18, 0x20, 0x70, 0x20, 0x20, 0x20, 0x20, 0x00, 0x00, 0x00, 0x78, 0x88, 0x88, 0x78, 0x08, 0x70,
+		0x80, 0x80, 0xf0, 0x88, 0x88, 0x88, 0x88, 0x00, 0x20, 0x00, 0x20, 0x20, 0x20, 0x20, 0x20, 0x00,
+		0x20, 0x00, 0x20, 0x20, 0x20, 0x20, 0x20, 0xc0, 0x80, 0x80, 0x90, 0xa0, 0xe0, 0x90, 0x88, 0x00,
+		0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x00, 0x00, 0x00, 0xf0, 0xa8, 0xa8, 0xa8, 0xa8, 0x00,
+		0x00, 0x00, 0xb0, 0xc8, 0x88, 0x88, 0x88, 0x00, 0x00, 0x00, 0x70, 0x88, 0x88, 0x88, 0x70, 0x00,
+		0x00, 0x00, 0xf0, 0x88, 0x88, 0xf0, 0x80, 0x80, 0x00, 0x00, 0x78, 0x88, 0x88, 0x78, 0x08, 0x08,
+		0x00, 0x00, 0xb0, 0xc8, 0x80, 0x80, 0x80, 0x00, 0x00, 0x00, 0x78, 0x80, 0x70, 0x08, 0xf0, 0x00,
+		0x20, 0x20, 0x70, 0x20, 0x20, 0x20, 0x18, 0x00, 0x00, 0x00, 0x88, 0x88, 0x88, 0x98, 0x68, 0x00,
+		0x00, 0x00, 0x88, 0x88, 0x88, 0x50, 0x20, 0x00, 0x00, 0x00, 0xa8, 0xa8, 0xa8, 0xa8, 0x50, 0x00,
+		0x00, 0x00, 0x88, 0x50, 0x20, 0x50, 0x88, 0x00, 0x00, 0x00, 0x88, 0x88, 0x88, 0x78, 0x08, 0x70,
+		0x00, 0x00, 0xf8, 0x10, 0x20, 0x40, 0xf8, 0x00, 0x08, 0x10, 0x10, 0x20, 0x10, 0x10, 0x08, 0x00,
+		0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x40, 0x20, 0x20, 0x10, 0x20, 0x20, 0x40, 0x00,
+		0x00, 0x68, 0xb0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x20, 0x50, 0x20, 0x50, 0xa8, 0x50, 0x00, 0x00,
+
 		/* non-spacing middle dot */
 		0x00,
 		0x00,
@@ -343,12 +326,10 @@ MACHINE_START( pdp1 )
 	return 0;
 }
 
-
 READ18_HANDLER(pdp1_read_mem)
 {
 	return pdp1_memory ? pdp1_memory[offset] : 0;
 }
-
 
 WRITE18_HANDLER(pdp1_write_mem)
 {
@@ -356,49 +337,40 @@ WRITE18_HANDLER(pdp1_write_mem)
 		pdp1_memory[offset] = data;
 }
 
-
 /**
  * Perforated tape handling
  */
-void pdp1_get_open_mode(const struct IODevice *dev, int id,
-	unsigned int *readable, unsigned int *writeable, unsigned int *creatable)
+void pdp1_get_open_mode(const struct IODevice* dev, int id,
+	unsigned int* readable, unsigned int* writeable, unsigned int* creatable)
 {
 	/* unit 0 is read-only, unit 1 is write-only */
-	if (id)
-	{
+	if (id) {
 		*readable = 0;
 		*writeable = 1;
 		*creatable = 1;
-	}
-	else
-	{
+	} else {
 		*readable = 1;
 		*writeable = 1;
 		*creatable = 1;
 	}
 }
 
-
-
-DEVICE_INIT( pdp1_tape )
+DEVICE_INIT(pdp1_tape)
 {
 	return INIT_PASS;
 }
-
-
 
 /**
  * Open a perforated tape image
  *
  * unit 0 is reader (read-only), unit 1 is puncher (write-only)
  */
-DEVICE_LOAD( pdp1_tape )
+DEVICE_LOAD(pdp1_tape)
 {
 	int id = image_index_in_device(image);
 
-	switch (id)
-	{
-	case 0:
+	switch (id) {
+	case 0 :
 		/* reader unit */
 		tape_reader.fd = file;
 
@@ -411,21 +383,17 @@ DEVICE_LOAD( pdp1_tape )
 		 * before tape_reader.timer is allocated.  It does not matter, as the clutch is never
 		 * down at power-up, but we must not call timer_enable with a NULL parameter!
 		 */
-		if (tape_reader.timer)
-		{
-			if (tape_reader.motor_on && tape_reader.rcl)
-			{
+		if (tape_reader.timer) {
+			if (tape_reader.motor_on && tape_reader.rcl) {
 				/* delay is approximately 1/400s */
 				timer_adjust(tape_reader.timer, TIME_IN_MSEC(2.5), 0, 0.);
-			}
-			else
-			{
+			} else {
 				timer_enable(tape_reader.timer, 0);
 			}
 		}
 		break;
 
-	case 1:
+	case 1 :
 		/* punch unit */
 		tape_puncher.fd = file;
 		break;
@@ -434,13 +402,12 @@ DEVICE_LOAD( pdp1_tape )
 	return INIT_PASS;
 }
 
-DEVICE_UNLOAD( pdp1_tape )
+DEVICE_UNLOAD(pdp1_tape)
 {
 	int id = image_index_in_device(image);
 
-	switch (id)
-	{
-	case 0:
+	switch (id) {
+	case 0 :
 		/* reader unit */
 		tape_reader.fd = NULL;
 
@@ -451,7 +418,7 @@ DEVICE_UNLOAD( pdp1_tape )
 			timer_enable(tape_reader.timer, 0);
 		break;
 
-	case 1:
+	case 1 :
 		/* punch unit */
 		tape_puncher.fd = NULL;
 		break;
@@ -461,12 +428,12 @@ DEVICE_UNLOAD( pdp1_tape )
 /**
  * Read a byte from perforated tape
  */
-static int tape_read(UINT8 *reply)
+static int tape_read(UINT8* reply)
 {
 	if (tape_reader.fd && (mame_fread(tape_reader.fd, reply, 1) == 1))
-		return 0;	/* unit OK */
+		return 0; /* unit OK */
 	else
-		return 1;	/* unit not ready */
+		return 1; /* unit not ready */
 }
 
 /**
@@ -475,7 +442,7 @@ static int tape_read(UINT8 *reply)
 static void tape_write(UINT8 data)
 {
 	if (tape_puncher.fd)
-		mame_fwrite(tape_puncher.fd, & data, 1);
+		mame_fwrite(tape_puncher.fd, &data, 1);
 }
 
 /**
@@ -489,19 +456,15 @@ static void begin_tape_read(int binary, int nac)
 	tape_reader.rby = (binary) ? 1 : 0;
 	tape_reader.rcp = nac;
 
-	if (LOG_IOT_OVERLAP)
-	{
+	if (LOG_IOT_OVERLAP) {
 		if (timer_enable(tape_reader.timer, 0))
 			logerror("Error: overlapped perforated tape reads (Read-in mode, RPA/RPB instruction)\n");
 	}
 	/* set up delay if tape is advancing */
-	if (tape_reader.motor_on && tape_reader.rcl)
-	{
+	if (tape_reader.motor_on && tape_reader.rcl) {
 		/* delay is approximately 1/400s */
 		timer_adjust(tape_reader.timer, TIME_IN_MSEC(2.5), 0, 0.);
-	}
-	else
-	{
+	} else {
 		timer_enable(tape_reader.timer, 0);
 	}
 }
@@ -514,38 +477,28 @@ static void reader_callback(int dummy)
 	int not_ready;
 	UINT8 data;
 
+	(void)dummy;
 
-	(void) dummy;
-
-	if (tape_reader.rc)
-	{
-		not_ready = tape_read(& data);
-		if (not_ready)
-		{
-			tape_reader.motor_on = 0;	/* let us stop the motor */
-		}
-		else
-		{
-			if ((! tape_reader.rby) || (data & 0200))
-			{
+	if (tape_reader.rc) {
+		not_ready = tape_read(&data);
+		if (not_ready) {
+			tape_reader.motor_on = 0; /* let us stop the motor */
+		} else {
+			if ((!tape_reader.rby) || (data & 0200)) {
 				tape_reader.rb |= (tape_reader.rby) ? (data & 077) : data;
 
-				if (tape_reader.rc != 3)
-				{
+				if (tape_reader.rc != 3) {
 					tape_reader.rb <<= 6;
 				}
 
-				tape_reader.rc = (tape_reader.rc+1) & 3;
+				tape_reader.rc = (tape_reader.rc + 1) & 3;
 
-				if (tape_reader.rc == 0)
-				{	/* IO complete */
+				if (tape_reader.rc == 0) { /* IO complete */
 					tape_reader.rcl = 0;
-					if (tape_reader.rcp)
-					{
-						cpunum_set_reg(0, PDP1_IO, tape_reader.rb);	/* transfer reader buffer to IO */
+					if (tape_reader.rcp) {
+						cpunum_set_reg(0, PDP1_IO, tape_reader.rb); /* transfer reader buffer to IO */
 						pdp1_pulse_iot_done();
-					}
-					else
+					} else
 						io_status |= io_st_ptr;
 				}
 			}
@@ -565,8 +518,7 @@ static void reader_callback(int dummy)
 static void puncher_callback(int nac)
 {
 	io_status |= io_st_ptp;
-	if (nac)
-	{
+	if (nac) {
 		pdp1_pulse_iot_done();
 	}
 }
@@ -604,10 +556,10 @@ void pdp1_tape_read_binary(void)
  * IO Bits        10 11 12 13 14 15 16 17
  * TAPE CHANNELS  8  7  6  5  4  3  2  1
  */
-void iot_rpa(int op2, int nac, int mb, int *io, int ac)
+void iot_rpa(int op2, int nac, int mb, int* io, int ac)
 {
 	if (LOG_IOT_EXTRA)
-		logerror("Warning, RPA instruction not fully emulated: mb=0%06o, pc=0%06o\n", (unsigned) mb, (unsigned) cpunum_get_reg(0, PDP1_PC));
+		logerror("Warning, RPA instruction not fully emulated: mb=0%06o, pc=0%06o\n", (unsigned)mb, (unsigned)cpunum_get_reg(0, PDP1_PC));
 
 	begin_tape_read(0, nac);
 }
@@ -639,10 +591,10 @@ void iot_rpa(int op2, int nac, int mb, int *io, int ac)
  * different (730002 or 724002) the 18-bit word read from tape is automatically
  * transferred to the IO Register via the Reader Buffer.
  */
-void iot_rpb(int op2, int nac, int mb, int *io, int ac)
+void iot_rpb(int op2, int nac, int mb, int* io, int ac)
 {
 	if (LOG_IOT_EXTRA)
-		logerror("Warning, RPB instruction not fully emulated: mb=0%06o, pc=0%06o\n", (unsigned) mb, (unsigned) cpunum_get_reg(0, PDP1_PC));
+		logerror("Warning, RPB instruction not fully emulated: mb=0%06o, pc=0%06o\n", (unsigned)mb, (unsigned)cpunum_get_reg(0, PDP1_PC));
 
 	begin_tape_read(1, nac);
 }
@@ -650,10 +602,10 @@ void iot_rpb(int op2, int nac, int mb, int *io, int ac)
 /**
  * Rrb iot callback
  */
-void iot_rrb(int op2, int nac, int mb, int *io, int ac)
+void iot_rrb(int op2, int nac, int mb, int* io, int ac)
 {
 	if (LOG_IOT_EXTRA)
-		logerror("RRB instruction: mb=0%06o, pc=0%06o\n", (unsigned) mb, (unsigned) cpunum_get_reg(0, PDP1_PC));
+		logerror("RRB instruction: mb=0%06o, pc=0%06o\n", (unsigned)mb, (unsigned)cpunum_get_reg(0, PDP1_PC));
 
 	*io = tape_reader.rb;
 	io_status &= ~io_st_ptr;
@@ -669,18 +621,17 @@ void iot_rrb(int op2, int nac, int mb, int *io, int ac)
  * For each In-Out Transfer instruction one line of tape is punched. In-Out Register
  * Bit 17 conditions Hole 1. Bit 16 conditions Hole 2, etc. Bit 10 conditions Hole 8
  */
-void iot_ppa(int op2, int nac, int mb, int *io, int ac)
+void iot_ppa(int op2, int nac, int mb, int* io, int ac)
 {
 	if (LOG_IOT_EXTRA)
-		logerror("PPA instruction: mb=0%06o, pc=0%06o\n", (unsigned) mb, (unsigned) cpunum_get_reg(0, PDP1_PC));
+		logerror("PPA instruction: mb=0%06o, pc=0%06o\n", (unsigned)mb, (unsigned)cpunum_get_reg(0, PDP1_PC));
 
 	tape_write(*io & 0377);
 	io_status &= ~io_st_ptp;
 	/* delay is approximately 1/63.3 second */
-	if (LOG_IOT_OVERLAP)
-	{
+	if (LOG_IOT_OVERLAP) {
 		if (timer_enable(tape_puncher.timer, 0))
-			logerror("Error: overlapped PPA/PPB instructions: mb=0%06o, pc=0%06o\n", (unsigned) mb, (unsigned) cpunum_get_reg(0, PDP1_PC));
+			logerror("Error: overlapped PPA/PPB instructions: mb=0%06o, pc=0%06o\n", (unsigned)mb, (unsigned)cpunum_get_reg(0, PDP1_PC));
 	}
 
 	timer_adjust(tape_puncher.timer, TIME_IN_MSEC(15.8), nac, 0.);
@@ -695,22 +646,20 @@ void iot_ppa(int op2, int nac, int mb, int *io, int ac)
  * Bit 5 conditions Hole 1. Bit 4 conditions Hole 2, etc. Bit 0 conditions Hole 6.
  * Hole 7 is left blank. Hole 8 is always punched in this mode.
  */
-void iot_ppb(int op2, int nac, int mb, int *io, int ac)
+void iot_ppb(int op2, int nac, int mb, int* io, int ac)
 {
 	if (LOG_IOT_EXTRA)
-		logerror("PPB instruction: mb=0%06o, pc=0%06o\n", (unsigned) mb, (unsigned) cpunum_get_reg(0, PDP1_PC));
+		logerror("PPB instruction: mb=0%06o, pc=0%06o\n", (unsigned)mb, (unsigned)cpunum_get_reg(0, PDP1_PC));
 
 	tape_write((*io >> 12) | 0200);
 	io_status &= ~io_st_ptp;
 	/* delay is approximately 1/63.3 second */
-	if (LOG_IOT_OVERLAP)
-	{
+	if (LOG_IOT_OVERLAP) {
 		if (timer_enable(tape_puncher.timer, 0))
-			logerror("Error: overlapped PPA/PPB instructions: mb=0%06o, pc=0%06o\n", (unsigned) mb, (unsigned) cpunum_get_reg(0, PDP1_PC));
+			logerror("Error: overlapped PPA/PPB instructions: mb=0%06o, pc=0%06o\n", (unsigned)mb, (unsigned)cpunum_get_reg(0, PDP1_PC));
 	}
 	timer_adjust(tape_puncher.timer, TIME_IN_MSEC(15.8), nac, 0.);
 }
-
 
 /*
  * Typewriter handling
@@ -748,94 +697,93 @@ static void typewriter_out(UINT8 data)
 	pdp1_typewriter_drawchar(data);
 	if (typewriter.fd)
 #if 1
-		mame_fwrite(typewriter.fd, & data, 1);
+		mame_fwrite(typewriter.fd, &data, 1);
 #else
 	{
 		static const char ascii_table[2][64] =
-		{	/* n-s = non-spacing */
-			{	/* lower case */
-				' ',				'1',				'2',				'3',
-				'4',				'5',				'6',				'7',
-				'8',				'9',				'*',				'*',
-				'*',				'*',				'*',				'*',
-				'0',				'/',				's',				't',
-				'u',				'v',				'w',				'x',
-				'y',				'z',				'*',				',',
-				'*',/*black*/		'*',/*red*/			'*',/*Tab*/			'*',
-				'\200',/*n-s middle dot*/'j',			'k',				'l',
-				'm',				'n',				'o',				'p',
-				'q',				'r',				'*',				'*',
-				'-',				')',				'\201',/*n-s overstrike*/'(',
-				'*',				'a',				'b',				'c',
-				'd',				'e',				'f',				'g',
-				'h',				'i',				'*',/*Lower Case*/	'.',
-				'*',/*Upper Case*/	'*',/*Backspace*/	'*',				'*'/*Carriage Return*/
+		{ /* n-s = non-spacing */
+			{ /* lower case */
+				' ', '1', '2', '3',
+				'4', '5', '6', '7',
+				'8', '9', '*', '*',
+				'*', '*', '*', '*',
+				'0', '/', 's', 't',
+				'u', 'v', 'w', 'x',
+				'y', 'z', '*', ',',
+				'*', /*black*/ '*', /*red*/ '*', /*Tab*/ '*',
+				'\200', /*n-s middle dot*/ 'j', 'k', 'l',
+				'm', 'n', 'o', 'p',
+				'q', 'r', '*', '*',
+				'-', ')', '\201', /*n-s overstrike*/ '(',
+				'*', 'a', 'b', 'c',
+				'd', 'e', 'f', 'g',
+				'h', 'i', '*', /*Lower Case*/ '.',
+				'*', /*Upper Case*/ '*', /*Backspace*/ '*', '*' /*Carriage Return*/
 			},
-			{	/* upper case */
-				' ',				'"',				'\'',				'~',
-				'\202',/*implies*/	'\203',/*or*/		'\204',/*and*/		'<',
-				'>',				'\205',/*up arrow*/	'*',				'*',
-				'*',				'*',				'*',				'*',
-				'\206',/*right arrow*/'?',				'S',				'T',
-				'U',				'V',				'W',				'X',
-				'Y',				'Z',				'*',				'=',
-				'*',/*black*/		'*',/*red*/			'\t',/*Tab*/		'*',
-				'_',/*n-s???*/		'J',				'K',				'L',
-				'M',				'N',				'O',				'P',
-				'Q',				'R',				'*',				'*',
-				'+',				']',				'|',/*n-s???*/		'[',
-				'*',				'A',				'B',				'C',
-				'D',				'E',				'F',				'G',
-				'H',				'I',				'*',/*Lower Case*/	'\207',/*multiply*/
-				'*',/*Upper Case*/	'\b',/*Backspace*/	'*',				'*'/*Carriage Return*/
+			{ /* upper case */
+				' ', '"', '\'', '~',
+				'\202', /*implies*/ '\203', /*or*/ '\204', /*and*/ '<',
+				'>', '\205', /*up arrow*/ '*', '*',
+				'*', '*', '*', '*',
+				'\206', /*right arrow*/ '?', 'S', 'T',
+				'U', 'V', 'W', 'X',
+				'Y', 'Z', '*', '=',
+				'*', /*black*/ '*', /*red*/ '\t', /*Tab*/ '*',
+				'_', /*n-s???*/ 'J', 'K', 'L',
+				'M', 'N', 'O', 'P',
+				'Q', 'R', '*', '*',
+				'+', ']', '|', /*n-s???*/ '[',
+				'*', 'A', 'B', 'C',
+				'D', 'E', 'F', 'G',
+				'H', 'I', '*', /*Lower Case*/ '\207',            /*multiply*/
+				'*', /*Upper Case*/ '\b', /*Backspace*/ '*', '*' /*Carriage Return*/
 			}
 		};
 		static int case_shift;
 
 		data &= 0x3f;
 
-		switch (data)
-		{
-		case 034:
+		switch (data) {
+		case 034 :
 			/* Black: ignore */
-			{
-				static char black[5] = { '\033', '[', '3', '0', 'm' };
-				mame_fwrite(typewriter.fd, black, sizeof(black));
-			}
-			break;
+		{
+			static char black[5] = { '\033', '[', '3', '0', 'm' };
+			mame_fwrite(typewriter.fd, black, sizeof(black));
+		}
+		break;
 
-		case 035:
+		case 035 :
 			/* Red: ignore */
-			{
-				static char red[5] = { '\033', '[', '3', '1', 'm' };
-				mame_fwrite(typewriter.fd, red, sizeof(red));
-			}
-			break;
+		{
+			static char red[5] = { '\033', '[', '3', '1', 'm' };
+			mame_fwrite(typewriter.fd, red, sizeof(red));
+		}
+		break;
 
-		case 072:
+		case 072 :
 			/* Lower case */
 			case_shift = 0;
 			break;
 
-		case 074:
+		case 074 :
 			/* Upper case */
 			case_shift = 1;
 			break;
 
-		case 077:
+		case 077 :
 			/* Carriage Return */
-			{
-				static char line_end[2] = { '\r', '\n' };
-				mame_fwrite(typewriter.fd, line_end, sizeof(line_end));
-			}
-			break;
+		{
+			static char line_end[2] = { '\r', '\n' };
+			mame_fwrite(typewriter.fd, line_end, sizeof(line_end));
+		}
+		break;
 
-		default:
+		default :
 			/* Any printable character... */
 
-			if ((data != 040) && (data != 056))	/* 040 and 056 are non-spacing characters: don't try to print right now */
+			if ((data != 040) && (data != 056)) /* 040 and 056 are non-spacing characters: don't try to print right now */
 				/* print character (lookup ASCII equivalent in table) */
-				mame_fwrite(typewriter.fd, & ascii_table[case_shift][data], 1);
+				mame_fwrite(typewriter.fd, &ascii_table[case_shift][data], 1);
 
 			break;
 		}
@@ -849,8 +797,7 @@ static void typewriter_out(UINT8 data)
 static void tyo_callback(int nac)
 {
 	io_status |= io_st_tyo;
-	if (nac)
-	{
+	if (nac) {
 		pdp1_pulse_iot_done();
 	}
 }
@@ -858,12 +805,12 @@ static void tyo_callback(int nac)
 /**
  * Tyo iot callback
  */
-void iot_tyo(int op2, int nac, int mb, int *io, int ac)
+void iot_tyo(int op2, int nac, int mb, int* io, int ac)
 {
 	int ch, delay;
 
 	if (LOG_IOT_EXTRA)
-		logerror("Warning, TYO instruction not fully emulated: mb=0%06o, pc=0%06o\n", (unsigned) mb, (unsigned) cpunum_get_reg(0, PDP1_PC));
+		logerror("Warning, TYO instruction not fully emulated: mb=0%06o, pc=0%06o\n", (unsigned)mb, (unsigned)cpunum_get_reg(0, PDP1_PC));
 
 	ch = (*io) & 077;
 
@@ -871,27 +818,25 @@ void iot_tyo(int op2, int nac, int mb, int *io, int ac)
 	io_status &= ~io_st_tyo;
 
 	/* compute completion delay (source: maintainance manual 9-12, 9-13 and 9-14) */
-	switch (ch)
-	{
-	case 072:	/* lower-case */
-	case 074:	/* upper-case */
-	case 034:	/* black */
-	case 035:	/* red */
-		delay = 175;	/* approximately 175ms (?) */
+	switch (ch) {
+	case 072 :           /* lower-case */
+	case 074 :           /* upper-case */
+	case 034 :           /* black */
+	case 035 :           /* red */
+		delay = 175; /* approximately 175ms (?) */
 		break;
 
-	case 077:	/* carriage return */
-		delay = 205;	/* approximately 205ms (?) */
+	case 077 :           /* carriage return */
+		delay = 205; /* approximately 205ms (?) */
 		break;
 
-	default:
-		delay = 105;	/* approximately 105ms */
+	default :
+		delay = 105; /* approximately 105ms */
 		break;
 	}
-	if (LOG_IOT_OVERLAP)
-	{
+	if (LOG_IOT_OVERLAP) {
 		if (timer_enable(typewriter.tyo_timer, 0))
-			logerror("Error: overlapped TYO instruction: mb=0%06o, pc=0%06o\n", (unsigned) mb, (unsigned) cpunum_get_reg(0, PDP1_PC));
+			logerror("Error: overlapped TYO instruction: mb=0%06o, pc=0%06o\n", (unsigned)mb, (unsigned)cpunum_get_reg(0, PDP1_PC));
 	}
 
 	timer_adjust(typewriter.tyo_timer, TIME_IN_MSEC(delay), nac, 0.);
@@ -910,22 +855,20 @@ void iot_tyo(int op2, int nac, int mb, int *io, int ac)
  * clears the In-Out Register before transferring the information and also clears
  * the type-in status bit.
  */
-void iot_tyi(int op2, int nac, int mb, int *io, int ac)
+void iot_tyi(int op2, int nac, int mb, int* io, int ac)
 {
 	if (LOG_IOT_EXTRA)
-		logerror("Warning, TYI instruction not fully emulated: mb=0%06o, pc=0%06o\n", (unsigned) mb, (unsigned) cpunum_get_reg(0, PDP1_PC));
+		logerror("Warning, TYI instruction not fully emulated: mb=0%06o, pc=0%06o\n", (unsigned)mb, (unsigned)cpunum_get_reg(0, PDP1_PC));
 
 	*io = typewriter.tb;
-	if (! (io_status & io_st_tyi))
+	if (!(io_status & io_st_tyi))
 		*io |= 0100;
-	else
-	{
+	else {
 		io_status &= ~io_st_tyi;
 		if (USE_SBS)
-			cpunum_set_input_line_and_vector(0, 0, CLEAR_LINE, 0);	/* interrupt it, baby */
+			cpunum_set_input_line_and_vector(0, 0, CLEAR_LINE, 0); /* interrupt it, baby */
 	}
 }
-
 
 /*
  * PRECISION CRT DISPLAY (TYPE 30)
@@ -960,59 +903,51 @@ void iot_tyi(int op2, int nac, int mb, int *io, int ac)
  * curve generation.
  */
 
-
 /**
  * Timer callback to generate crt completion pulse
  */
 static void dpy_callback(int dummy)
 {
-	(void) dummy;
+	(void)dummy;
 	pdp1_pulse_iot_done();
 }
-
 
 /**
  * Dpy iot callback
  *
  * Light on one pixel on CRT
  */
-void iot_dpy(int op2, int nac, int mb, int *io, int ac)
+void iot_dpy(int op2, int nac, int mb, int* io, int ac)
 {
 	int x;
 	int y;
 
-
-	x = ((ac+0400000) & 0777777) >> 8;
-	y = (((*io)+0400000) & 0777777) >> 8;
+	x = ((ac + 0400000) & 0777777) >> 8;
+	y = (((*io) + 0400000) & 0777777) >> 8;
 	pdp1_plot(x, y);
 
 	/* light pen 32 support */
 	io_status &= ~io_st_pen;
 
-	if (lightpen.down && ((x-lightpen.x)*(x-lightpen.x)+(y-lightpen.y)*(y-lightpen.y) < lightpen.radius*lightpen.radius))
-	{
+	if (lightpen.down && ((x - lightpen.x) * (x - lightpen.x) + (y - lightpen.y) * (y - lightpen.y) < lightpen.radius * lightpen.radius)) {
 		io_status |= io_st_pen;
 
 		cpunum_set_reg(0, PDP1_PF3, 1);
 	}
 
-	if (nac)
-	{
+	if (nac) {
 		/* 50us delay */
-		if (LOG_IOT_OVERLAP)
-		{
+		if (LOG_IOT_OVERLAP) {
 			/*
 			 * note that overlap detection is incomplete: it will only work if both DPY
 			 * instructions require a completion pulse
 			 */
 			if (timer_enable(dpy_timer, 0))
-				logerror("Error: overlapped DPY instruction: mb=0%06o, pc=0%06o\n", (unsigned) mb, (unsigned) cpunum_get_reg(0, PDP1_PC));
+				logerror("Error: overlapped DPY instruction: mb=0%06o, pc=0%06o\n", (unsigned)mb, (unsigned)cpunum_get_reg(0, PDP1_PC));
 		}
 		timer_adjust(dpy_timer, TIME_IN_USEC(50), 0, 0.);
 	}
 }
-
-
 
 /**
  * MIT parallel drum (variant of type 23)
@@ -1031,10 +966,9 @@ static void parallel_drum_set_il(int il)
 
 static void il_timer_callback(int dummy)
 {
-	(void) dummy;
+	(void)dummy;
 
-	if (parallel_drum.dba)
-	{
+	if (parallel_drum.dba) {
 		/* set break request and status bit 5 */
 		/* ... */
 	}
@@ -1065,15 +999,15 @@ DEVICE_UNLOAD(pdp1_drum)
 	parallel_drum.fd = NULL;
 }
 
-void iot_dia(int op2, int nac, int mb, int *io, int ac)
+void iot_dia(int op2, int nac, int mb, int* io, int ac)
 {
 	parallel_drum.wfb = ((*io) & 0370000) >> 12;
 	parallel_drum_set_il((*io) & 0007777);
 
-	parallel_drum.dba = 0;	/* right? */
+	parallel_drum.dba = 0; /* right? */
 }
 
-void iot_dba(int op2, int nac, int mb, int *io, int ac)
+void iot_dba(int op2, int nac, int mb, int* io, int ac)
 {
 	parallel_drum.wfb = ((*io) & 0370000) >> 12;
 	parallel_drum_set_il((*io) & 0007777);
@@ -1086,7 +1020,7 @@ void iot_dba(int op2, int nac, int mb, int *io, int ac)
  */
 static UINT32 drum_read(int field, int position)
 {
-	int offset = (field*4096+position)*3;
+	int offset = (field * 4096 + position) * 3;
 	UINT8 buf[3];
 
 	if (parallel_drum.fd && (!mame_fseek(parallel_drum.fd, offset, SEEK_SET)) && (mame_fread(parallel_drum.fd, buf, 3) == 3))
@@ -1100,11 +1034,10 @@ static UINT32 drum_read(int field, int position)
  */
 static void drum_write(int field, int position, UINT32 data)
 {
-	int offset = (field*4096+position)*3;
+	int offset = (field * 4096 + position) * 3;
 	UINT8 buf[3];
 
-	if (parallel_drum.fd)
-	{
+	if (parallel_drum.fd) {
 		buf[0] = data >> 16;
 		buf[1] = data >> 8;
 		buf[2] = data;
@@ -1114,53 +1047,48 @@ static void drum_write(int field, int position, UINT32 data)
 	}
 }
 
-void iot_dcc(int op2, int nac, int mb, int *io, int ac)
+void iot_dcc(int op2, int nac, int mb, int* io, int ac)
 {
 	double delay;
 	int dc;
 
 	parallel_drum.rfb = ((*io) & 0370000) >> 12;
-	parallel_drum.wc = - ((*io) & 0007777);
+	parallel_drum.wc = -((*io) & 0007777);
 
-	parallel_drum.wcl = ac & 0177777/*0007777???*/;
+	parallel_drum.wcl = ac & 0177777 /*0007777???*/;
 
-	parallel_drum.dba = 0;	/* right? */
+	parallel_drum.dba = 0; /* right? */
 	/* clear status bit 5... */
 
 	/* do transfer */
 	delay = timer_timeleft(parallel_drum.il_timer);
 	dc = parallel_drum.il;
-	do
-	{
-		if ((parallel_drum.wfb >= 1) && (parallel_drum.wfb <= 22))
-		{
-			drum_write(parallel_drum.wfb-1, dc, READ_PDP_18BIT(parallel_drum.wcl));
+	do{
+		if ((parallel_drum.wfb >= 1) && (parallel_drum.wfb <= 22)) {
+			drum_write(parallel_drum.wfb - 1, dc, READ_PDP_18BIT(parallel_drum.wcl));
 		}
 
-		if ((parallel_drum.rfb >= 1) && (parallel_drum.rfb <= 22))
-		{
-			WRITE_PDP_18BIT(parallel_drum.wcl, drum_read(parallel_drum.rfb-1, dc));
+		if ((parallel_drum.rfb >= 1) && (parallel_drum.rfb <= 22)) {
+			WRITE_PDP_18BIT(parallel_drum.wcl, drum_read(parallel_drum.rfb - 1, dc));
 		}
 
-		parallel_drum.wc = (parallel_drum.wc+1) & 07777;
-		parallel_drum.wcl = (parallel_drum.wcl+1) & 0177777/*0007777???*/;
-		dc = (dc+1) & 07777;
+		parallel_drum.wc = (parallel_drum.wc + 1) & 07777;
+		parallel_drum.wcl = (parallel_drum.wcl + 1) & 0177777 /*0007777???*/;
+		dc = (dc + 1) & 07777;
 		if (parallel_drum.wc)
 			delay += PARALLEL_DRUM_WORD_TIME;
 	} while (parallel_drum.wc);
 	activecpu_adjust_icount(-TIME_TO_CYCLES(0, delay));
 	/* if no error, skip */
-	cpunum_set_reg(0, PDP1_PC, cpunum_get_reg(0, PDP1_PC)+1);
+	cpunum_set_reg(0, PDP1_PC, cpunum_get_reg(0, PDP1_PC) + 1);
 }
 
-void iot_dra(int op2, int nac, int mb, int *io, int ac)
+void iot_dra(int op2, int nac, int mb, int* io, int ac)
 {
-	(*io) = (int) (timer_timeelapsed(parallel_drum.rotation_timer)/PARALLEL_DRUM_WORD_TIME) & 0007777;
+	(*io) = (int)(timer_timeelapsed(parallel_drum.rotation_timer) / PARALLEL_DRUM_WORD_TIME) & 0007777;
 
 	/* set parity error and timing error... */
 }
-
-
 
 /**
  * Iot 11 callback
@@ -1173,11 +1101,10 @@ void iot_dra(int op2, int nac, int mb, int *io, int ac)
  *     fire rocket, and fire torpedo. low order 4 bits, same for
  *     other ship. routine is entered by jsp cwg.
  */
-void iot_011(int op2, int nac, int mb, int *io, int ac)
+void iot_011(int op2, int nac, int mb, int* io, int ac)
 {
 	int key_state = readinputport(pdp1_spacewar_controllers);
 	int reply;
-
 
 	reply = 0;
 
@@ -1206,20 +1133,18 @@ void iot_011(int op2, int nac, int mb, int *io, int ac)
 	*io = reply;
 }
 
-
 /**
  * Cks iot callback
  *
  * check IO status
  */
-void iot_cks(int op2, int nac, int mb, int *io, int ac)
+void iot_cks(int op2, int nac, int mb, int* io, int ac)
 {
 	if (LOG_IOT_EXTRA)
-		logerror("CKS instruction: mb=0%06o, pc=0%06o\n", (unsigned) mb, (unsigned) cpunum_get_reg(0, PDP1_PC));
+		logerror("CKS instruction: mb=0%06o, pc=0%06o\n", (unsigned)mb, (unsigned)cpunum_get_reg(0, PDP1_PC));
 
 	*io = io_status;
 }
-
 
 /**
  * Callback which is called when Start Clear is pulsed
@@ -1244,7 +1169,6 @@ void pdp1_io_sc_callback(void)
 	io_status = io_st_tyo | io_st_ptp;
 }
 
-
 /**
  * Typewriter keyboard handler
  */
@@ -1258,29 +1182,26 @@ static void pdp1_keyboard(void)
 
 	int typewriter_transitions;
 
-
-	for (i=0; i<4; i++)
+	for (i = 0; i < 4; i++)
 		typewriter_keys[i] = readinputport(pdp1_typewriter + i);
 
-	for (i=0; i<4; i++)
-	{
-		typewriter_transitions = typewriter_keys[i] & (~ old_typewriter_keys[i]);
-		if (typewriter_transitions)
-		{
-			for (j=0; (((typewriter_transitions >> j) & 1) == 0) /*&& (j<16)*/; j++)
+	for (i = 0; i < 4; i++) {
+		typewriter_transitions = typewriter_keys[i] & (~old_typewriter_keys[i]);
+		if (typewriter_transitions) {
+			for (j = 0; (((typewriter_transitions >> j) & 1) == 0) /*&& (j<16)*/; j++)
 				;
 			typewriter.tb = (i << 4) + j;
 			io_status |= io_st_tyi;
-			#if USE_SBS
-				cpunum_set_input_line_and_vector(0, 0, ASSERT_LINE, 0);	/* interrupt it, baby */
-			#endif
+#if USE_SBS
+			cpunum_set_input_line_and_vector(0, 0, ASSERT_LINE, 0); /* interrupt it, baby */
+#endif
 			cpunum_set_reg(0, PDP1_PF1, 1);
-			pdp1_typewriter_drawchar(typewriter.tb);	/* we want to echo input */
+			pdp1_typewriter_drawchar(typewriter.tb); /* we want to echo input */
 			break;
 		}
 	}
 
-	for (i=0; i<4; i++)
+	for (i = 0; i < 4; i++)
 		old_typewriter_keys[i] = typewriter_keys[i];
 }
 
@@ -1298,15 +1219,13 @@ static void pdp1_lightpen(void)
 	lightpen.down = lightpen.active && (current_state & pdp1_lightpen_down);
 
 	/* update size of pen tip hole */
-	if ((current_state & ~previous_state) & pdp1_lightpen_smaller)
-	{
-		lightpen.radius --;
+	if ((current_state & ~previous_state) & pdp1_lightpen_smaller) {
+		lightpen.radius--;
 		if (lightpen.radius < 0)
 			lightpen.radius = 0;
 	}
-	if ((current_state & ~previous_state) & pdp1_lightpen_larger)
-	{
-		lightpen.radius ++;
+	if ((current_state & ~previous_state) & pdp1_lightpen_larger) {
+		lightpen.radius++;
 		if (lightpen.radius > 32)
 			lightpen.radius = 32;
 	}
@@ -1340,7 +1259,7 @@ static void pdp1_lightpen(void)
 /**
  * Not a real interrupt - just handle keyboard input
  */
-INTERRUPT_GEN( pdp1_interrupt )
+INTERRUPT_GEN(pdp1_interrupt)
 {
 	int control_keys;
 	int tw_keys;
@@ -1354,41 +1273,35 @@ INTERRUPT_GEN( pdp1_interrupt )
 	int tw_transitions;
 	int ta_transitions;
 
-
 	cpunum_set_reg(0, PDP1_SS, readinputport(pdp1_sense_switches));
 
 	/* read new state of control keys */
 	control_keys = readinputport(pdp1_control_switches);
 
-	if (control_keys & pdp1_control)
-	{
+	if (control_keys & pdp1_control) {
 		/* compute transitions */
-		control_transitions = control_keys & (~ old_control_keys);
+		control_transitions = control_keys & (~old_control_keys);
 
-		if (control_transitions & pdp1_extend)
-		{
-			cpunum_set_reg(0, PDP1_EXTEND_SW, ! cpunum_get_reg(0, PDP1_EXTEND_SW));
+		if (control_transitions & pdp1_extend) {
+			cpunum_set_reg(0, PDP1_EXTEND_SW, !cpunum_get_reg(0, PDP1_EXTEND_SW));
 		}
-		if (control_transitions & pdp1_start_nobrk)
-		{
-			pdp1_pulse_start_clear();	/* pulse Start Clear line */
+		if (control_transitions & pdp1_start_nobrk) {
+			pdp1_pulse_start_clear(); /* pulse Start Clear line */
 			cpunum_set_reg(0, PDP1_EXD, cpunum_get_reg(0, PDP1_EXTEND_SW));
 			cpunum_set_reg(0, PDP1_SBM, 0);
 			cpunum_set_reg(0, PDP1_OV, 0);
 			cpunum_set_reg(0, PDP1_PC, cpunum_get_reg(0, PDP1_TA));
 			cpunum_set_reg(0, PDP1_RUN, 1);
 		}
-		if (control_transitions & pdp1_start_brk)
-		{
-			pdp1_pulse_start_clear();	/* pulse Start Clear line */
+		if (control_transitions & pdp1_start_brk) {
+			pdp1_pulse_start_clear(); /* pulse Start Clear line */
 			cpunum_set_reg(0, PDP1_EXD, cpunum_get_reg(0, PDP1_EXTEND_SW));
 			cpunum_set_reg(0, PDP1_SBM, 1);
 			cpunum_set_reg(0, PDP1_OV, 0);
 			cpunum_set_reg(0, PDP1_PC, cpunum_get_reg(0, PDP1_TA));
 			cpunum_set_reg(0, PDP1_RUN, 1);
 		}
-		if (control_transitions & pdp1_stop)
-		{
+		if (control_transitions & pdp1_stop) {
 			cpunum_set_reg(0, PDP1_RUN, 0);
 			cpunum_set_reg(0, PDP1_RIM, 0);
 			/*
@@ -1397,65 +1310,56 @@ INTERRUPT_GEN( pdp1_interrupt )
 			 * an odd-numbered word (i.e. dio instruciton)
 			 */
 		}
-		if (control_transitions & pdp1_continue)
-		{
+		if (control_transitions & pdp1_continue) {
 			cpunum_set_reg(0, PDP1_RUN, 1);
 		}
-		if (control_transitions & pdp1_examine)
-		{
-			pdp1_pulse_start_clear();	/* pulse Start Clear line */
+		if (control_transitions & pdp1_examine) {
+			pdp1_pulse_start_clear(); /* pulse Start Clear line */
 			cpunum_set_reg(0, PDP1_PC, cpunum_get_reg(0, PDP1_TA));
 			cpunum_set_reg(0, PDP1_MA, cpunum_get_reg(0, PDP1_PC));
-			cpunum_set_reg(0, PDP1_IR, LAC);	/* this instruction is actually executed */
+			cpunum_set_reg(0, PDP1_IR, LAC); /* this instruction is actually executed */
 
 			cpunum_set_reg(0, PDP1_MB, READ_PDP_18BIT(cpunum_get_reg(0, PDP1_MA)));
 			cpunum_set_reg(0, PDP1_AC, cpunum_get_reg(0, PDP1_MB));
 		}
-		if (control_transitions & pdp1_deposit)
-		{
-			pdp1_pulse_start_clear();	/* pulse Start Clear line */
+		if (control_transitions & pdp1_deposit) {
+			pdp1_pulse_start_clear(); /* pulse Start Clear line */
 			cpunum_set_reg(0, PDP1_PC, cpunum_get_reg(0, PDP1_TA));
 			cpunum_set_reg(0, PDP1_MA, cpunum_get_reg(0, PDP1_PC));
 			cpunum_set_reg(0, PDP1_AC, cpunum_get_reg(0, PDP1_TW));
-			cpunum_set_reg(0, PDP1_IR, DAC);	/* this instruction is actually executed */
+			cpunum_set_reg(0, PDP1_IR, DAC); /* this instruction is actually executed */
 
 			cpunum_set_reg(0, PDP1_MB, cpunum_get_reg(0, PDP1_AC));
 			WRITE_PDP_18BIT(cpunum_get_reg(0, PDP1_MA), cpunum_get_reg(0, PDP1_MB));
 		}
-		if (control_transitions & pdp1_read_in)
-		{	/* set cpu to read instructions from perforated tape */
-			pdp1_pulse_start_clear();	/* pulse Start Clear line */
+		if (control_transitions & pdp1_read_in) { /* set cpu to read instructions from perforated tape */
+			pdp1_pulse_start_clear();         /* pulse Start Clear line */
 			cpunum_set_reg(0, PDP1_PC, (cpunum_get_reg(0, PDP1_TA) & 0170000)
-										|  (cpunum_get_reg(0, PDP1_PC) & 0007777));	/* transfer ETA to EPC */
+				| (cpunum_get_reg(0, PDP1_PC) & 0007777)); /* transfer ETA to EPC */
 			cpunum_set_reg(0, PDP1_EXD, cpunum_get_reg(0, PDP1_EXTEND_SW));
-			cpunum_set_reg(0, PDP1_OV, 0);		/* right??? */
+			cpunum_set_reg(0, PDP1_OV, 0); /* right??? */
 			cpunum_set_reg(0, PDP1_RUN, 0);
 			cpunum_set_reg(0, PDP1_RIM, 1);
 		}
-		if (control_transitions & pdp1_reader)
-		{
+		if (control_transitions & pdp1_reader) {
 		}
-		if (control_transitions & pdp1_tape_feed)
-		{
+		if (control_transitions & pdp1_tape_feed) {
 		}
-		if (control_transitions & pdp1_single_step)
-		{
-			cpunum_set_reg(0, PDP1_SNGL_STEP, ! cpunum_get_reg(0, PDP1_SNGL_STEP));
+		if (control_transitions & pdp1_single_step) {
+			cpunum_set_reg(0, PDP1_SNGL_STEP, !cpunum_get_reg(0, PDP1_SNGL_STEP));
 		}
-		if (control_transitions & pdp1_single_inst)
-		{
-			cpunum_set_reg(0, PDP1_SNGL_INST, ! cpunum_get_reg(0, PDP1_SNGL_INST));
+		if (control_transitions & pdp1_single_inst) {
+			cpunum_set_reg(0, PDP1_SNGL_INST, !cpunum_get_reg(0, PDP1_SNGL_INST));
 		}
 
 		/* remember new state of control keys */
 		old_control_keys = control_keys;
 
-
 		/* handle test word keys */
 		tw_keys = (readinputport(pdp1_tw_switches_MSB) << 16) | readinputport(pdp1_tw_switches_LSB);
 
 		/* compute transitions */
-		tw_transitions = tw_keys & (~ old_tw_keys);
+		tw_transitions = tw_keys & (~old_tw_keys);
 
 		if (tw_transitions)
 			cpunum_set_reg(0, PDP1_TW, cpunum_get_reg(0, PDP1_TW) ^ tw_transitions);
@@ -1463,12 +1367,11 @@ INTERRUPT_GEN( pdp1_interrupt )
 		/* remember new state of test word keys */
 		old_tw_keys = tw_keys;
 
-
 		/* handle address keys */
 		ta_keys = readinputport(pdp1_ta_switches);
 
 		/* compute transitions */
-		ta_transitions = ta_keys & (~ old_ta_keys);
+		ta_transitions = ta_keys & (~old_ta_keys);
 
 		if (ta_transitions)
 			cpunum_set_reg(0, PDP1_TA, cpunum_get_reg(0, PDP1_TA) ^ ta_transitions);
@@ -1476,9 +1379,7 @@ INTERRUPT_GEN( pdp1_interrupt )
 		/* remember new state of test word keys */
 		old_ta_keys = ta_keys;
 
-	}
-	else
-	{
+	} else {
 		old_control_keys = 0;
 		old_tw_keys = 0;
 		old_ta_keys = 0;
@@ -1488,3 +1389,4 @@ INTERRUPT_GEN( pdp1_interrupt )
 
 	pdp1_lightpen();
 }
+

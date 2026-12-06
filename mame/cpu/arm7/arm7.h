@@ -19,6 +19,7 @@
 
 #include "cpuintrf.h"
 
-extern void arm7_get_info(UINT32 state, union cpuinfo *info);
+extern void arm7_get_info(UINT32 state, union cpuinfo* info);
 
 #endif /* ARM7_H */
+

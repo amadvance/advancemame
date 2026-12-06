@@ -48,12 +48,11 @@
 
 #include <time.h>
 
-
 /* pointers with RAM & ROM location */
 
 /* up to 2MB of 68k RAM (normally 1MB or 512kb), generally 16kb of ROM */
-UINT8 *lisa_ram_ptr;
-UINT8 *lisa_rom_ptr;
+UINT8* lisa_ram_ptr;
+UINT8* lisa_rom_ptr;
 
 /* offsets in REGION_CPU1 */
 #define RAM_OFFSET 0x004000
@@ -64,37 +63,33 @@ UINT8 *lisa_rom_ptr;
  * ROM (8kb on some boards, but then only one 4kb bank is selected, according to
  * the drive type (TWIGGY or 3.5''))
  */
-UINT8 *lisa_fdc_ram;
-UINT8 *lisa_fdc_rom;
+UINT8* lisa_fdc_ram;
+UINT8* lisa_fdc_rom;
 
 /* special ROM (includes S/N) */
-UINT8 *videoROM_ptr;
-
+UINT8* videoROM_ptr;
 
 /* MMU regs */
 
-static int setup;	/* MMU setup mode : allows to edit the MMU regs */
+static int setup; /* MMU setup mode : allows to edit the MMU regs */
 
-static int seg;		/* current SEG0-1 state (-> MMU register bank) */
+static int seg; /* current SEG0-1 state (-> MMU register bank) */
 
 /* lisa MMU segment regs */
-typedef struct real_mmu_entry
-{
+typedef struct real_mmu_entry {
 	UINT16 sorg;
 	UINT16 slim;
 } real_mmu_entry;
 
 /* MMU regs translated into a more efficient format */
-typedef struct mmu_entry
-{
-	offs_t sorg;	/* (real_sorg & 0x0fff) << 9 */
-	enum { RAM_stack_r, RAM_r, RAM_stack_rw, RAM_rw, IO, invalid, special_IO } type;	/* <-> (real_slim & 0x0f00) */
-	int slim;	/* (~ ((real_slim & 0x00ff) << 9)) & 0x01ffff */
+typedef struct mmu_entry {
+	offs_t sorg;                                                                     /* (real_sorg & 0x0fff) << 9 */
+	enum { RAM_stack_r, RAM_r, RAM_stack_rw, RAM_rw, IO, invalid, special_IO } type; /* <-> (real_slim & 0x0f00) */
+	int slim;                                                                        /* (~ ((real_slim & 0x00ff) << 9)) & 0x01ffff */
 } mmu_entry;
 
-static real_mmu_entry real_mmu_regs[4][128];	/* 4 banks of 128 regs */
+static real_mmu_entry real_mmu_regs[4][128]; /* 4 banks of 128 regs */
 static mmu_entry mmu_regs[4][128];
-
 
 /*
  * parity logic - only hard errors are emulated for now, since
@@ -104,40 +99,38 @@ static mmu_entry mmu_regs[4][128];
  *   fix errors)
  */
 
-static int diag2;			/* -> writes wrong parity data into RAM */
-static int test_parity;		/* detect parity hard errors */
-static UINT16 mem_err_addr_latch;	/* address when parity error occured */
-static int parity_error_pending;	/* parity error interrupt pending */
+static int diag2;                 /* -> writes wrong parity data into RAM */
+static int test_parity;           /* detect parity hard errors */
+static UINT16 mem_err_addr_latch; /* address when parity error occured */
+static int parity_error_pending;  /* parity error interrupt pending */
 
-static int bad_parity_count;	/* total number of bytes in RAM which have wrong parity */
-static UINT8 *bad_parity_table;	/* array : 1 bit set for each byte in RAM with wrong parity */
-
+static int bad_parity_count;    /* total number of bytes in RAM which have wrong parity */
+static UINT8* bad_parity_table; /* array : 1 bit set for each byte in RAM with wrong parity */
 
 /* video */
-static int VTMSK;				/* VBI enable */
-static int VTIR;				/* VBI pending */
-static UINT16 video_address_latch;	/* register : MSBs of screen bitmap address (LSBs are 0s) */
-static UINT16 *videoram_ptr;		/* screen bitmap base address (derived from video_address_latch) */
-
+static int VTMSK;                  /* VBI enable */
+static int VTIR;                   /* VBI pending */
+static UINT16 video_address_latch; /* register : MSBs of screen bitmap address (LSBs are 0s) */
+static UINT16* videoram_ptr;       /* screen bitmap base address (derived from video_address_latch) */
 
 /*
  * 2 vias : one is used for communication with COPS ; the other may be used to interface
  * a hard disk
  */
 
-static  READ8_HANDLER(COPS_via_in_b);
+static READ8_HANDLER(COPS_via_in_b);
 static WRITE8_HANDLER(COPS_via_out_a);
 static WRITE8_HANDLER(COPS_via_out_b);
 static WRITE8_HANDLER(COPS_via_out_ca2);
 static WRITE8_HANDLER(COPS_via_out_cb2);
 static void COPS_via_irq_func(int val);
-static  READ8_HANDLER(parallel_via_in_b);
+static READ8_HANDLER(parallel_via_in_b);
 
-static int KBIR;	/* COPS VIA interrupt pending */
+static int KBIR; /* COPS VIA interrupt pending */
 
 static struct via6522_interface lisa_via6522_intf[2] =
 {
-	{	/* COPS via */
+	{ /* COPS via */
 		NULL, COPS_via_in_b,
 		NULL, NULL,
 		NULL, NULL,
@@ -146,7 +139,7 @@ static struct via6522_interface lisa_via6522_intf[2] =
 		NULL, NULL,
 		COPS_via_irq_func,
 	},
-	{	/* parallel interface via - incomplete */
+	{ /* parallel interface via - incomplete */
 		NULL, parallel_via_in_b,
 		NULL, NULL,
 		NULL, NULL,
@@ -166,18 +159,16 @@ static int MT1;
 static int PWM_floppy_motor_speed;
 
 /* lisa model identification */
-enum
-{
+enum {
 	/*lisa1,*/		/* twiggy floppy drive */
-	lisa2,		/* 3.5'' Sony floppy drive */
-	lisa210,	/* modified I/O board, and internal 10Meg drive */
-	mac_xl		/* same as above with modified video */
+	lisa2,   /* 3.5'' Sony floppy drive */
+	lisa210, /* modified I/O board, and internal 10Meg drive */
+	mac_xl   /* same as above with modified video */
 } lisa_model;
 
-struct
-{
-	unsigned int has_fast_timers : 1;	/* I/O board VIAs are clocked at 1.25 MHz (?) instead of .5 MHz (?) (Lisa 2/10, Mac XL) */
-										/*
+struct {
+	unsigned int has_fast_timers : 1; /* I/O board VIAs are clocked at 1.25 MHz (?) instead of .5 MHz (?) (Lisa 2/10, Mac XL) */
+	/*
 										 * Note that the beep routine in boot ROMs implies that
 										 * VIA clock is 1.25 times faster with fast timers than with
 										 * slow timers.  I read the schematics again and again, and
@@ -191,21 +182,19 @@ struct
 										 * Maybe the board uses a 6522 variant with different
 										 * timings.
 										 */
-	enum
-	{
-		twiggy,			/* twiggy drives (Lisa 1) */
-		sony_lisa2,		/* 3.5'' drive with LisaLite adapter (Lisa 2) */
-		sony_lisa210	/* 3.5'' drive with modified fdc hardware (Lisa 2/10, Mac XL) */
+	enum {
+		twiggy,      /* twiggy drives (Lisa 1) */
+		sony_lisa2,  /* 3.5'' drive with LisaLite adapter (Lisa 2) */
+		sony_lisa210 /* 3.5'' drive with modified fdc hardware (Lisa 2/10, Mac XL) */
 	} floppy_hardware;
-	unsigned int has_double_sided_floppy : 1;	/* true on lisa 1 and *hacked* lisa 2/10 / Mac XL */
-	unsigned int has_mac_xl_video : 1;	/* modified video for MacXL */
+	unsigned int has_double_sided_floppy : 1; /* true on lisa 1 and *hacked* lisa 2/10 / Mac XL */
+	unsigned int has_mac_xl_video : 1;        /* modified video for MacXL */
 } lisa_features;
 
 /* protos */
 
-static READ16_HANDLER ( lisa_IO_r );
-static WRITE16_HANDLER ( lisa_IO_w );
-
+static READ16_HANDLER(lisa_IO_r);
+static WRITE16_HANDLER(lisa_IO_w);
 
 /**
  * Interrupt handling
@@ -213,7 +202,7 @@ static WRITE16_HANDLER ( lisa_IO_w );
 static void lisa_field_interrupts(void)
 {
 	if (parity_error_pending)
-		return;	/* don't touch anything... */
+		return; /* don't touch anything... */
 
 	/*if (RSIR)
 		// serial interrupt
@@ -227,7 +216,7 @@ static void lisa_field_interrupts(void)
 	else if (int2)
 		// external interrupt
 		cpunum_set_input_line_and_vector(0, M68K_IRQ_3, ASSERT_LINE, M68K_INT_ACK_AUTOVECTOR);
-	else*/ if (KBIR)
+	else*/if (KBIR)
 		/* COPS VIA interrupt */
 		cpunum_set_input_line_and_vector(0, M68K_IRQ_2, ASSERT_LINE, M68K_INT_ACK_AUTOVECTOR);
 	else if (FDIR || VTIR)
@@ -241,13 +230,10 @@ static void lisa_field_interrupts(void)
 static void set_parity_error_pending(int value)
 {
 	/* work-around... */
-	if ((! parity_error_pending) && value)
-	{
+	if ((!parity_error_pending) && value) {
 		parity_error_pending = TRUE;
 		cpunum_set_input_line_and_vector(0, M68K_IRQ_7, PULSE_LINE, M68K_INT_ACK_AUTOVECTOR);
-	}
-	else if (parity_error_pending && (! value))
-	{
+	} else if (parity_error_pending && (!value)) {
 		parity_error_pending = FALSE;
 		lisa_field_interrupts();
 	}
@@ -255,98 +241,88 @@ static void set_parity_error_pending(int value)
 
 INLINE void set_VTIR(int value)
 {
-	if (VTIR != value)
-	{
+	if (VTIR != value) {
 		VTIR = value;
 		lisa_field_interrupts();
 	}
 }
 
-
-
 /* keyboard interface */
 
-static int COPS_Ready;		/* COPS is about to read a command from VIA port A */
+static int COPS_Ready; /* COPS is about to read a command from VIA port A */
 
-static int COPS_command;	/* keeps the data sent by the VIA to the COPS */
+static int COPS_command; /* keeps the data sent by the VIA to the COPS */
 
-static int fifo_data[8];	/* 8-byte FIFO used by COPS to buffer data sent to VIA */
-static int fifo_size;			/* current data in FIFO */
+static int fifo_data[8]; /* 8-byte FIFO used by COPS to buffer data sent to VIA */
+static int fifo_size;    /* current data in FIFO */
 static int fifo_head;
 static int fifo_tail;
-static int mouse_data_offset;	/* current offset for mouse data in FIFO (!) */
+static int mouse_data_offset; /* current offset for mouse data in FIFO (!) */
 
-static int COPS_force_unplug;		/* force unplug keyboard/mouse line for COPS (comes from VIA) */
+static int COPS_force_unplug; /* force unplug keyboard/mouse line for COPS (comes from VIA) */
 
-static void *mouse_timer = NULL;	/* timer called for mouse setup */
+static void* mouse_timer = NULL; /* timer called for mouse setup */
 
-static int hold_COPS_data;	/* mirrors the state of CA2 - COPS does not send data until it is low */
+static int hold_COPS_data; /* mirrors the state of CA2 - COPS does not send data until it is low */
 
 static int NMIcode;
 
 /* clock registers */
-static struct
-{
-	long alarm;		/* alarm (20-bit binary) */
-	int years;		/* years (4-bit binary ) */
-	int days1;		/* days (BCD : 1-366) */
+static struct {
+	long alarm; /* alarm (20-bit binary) */
+	int years;  /* years (4-bit binary ) */
+	int days1;  /* days (BCD : 1-366) */
 	int days2;
 	int days3;
-	int hours1;		/* hours (BCD : 0-23) */
+	int hours1; /* hours (BCD : 0-23) */
 	int hours2;
-	int minutes1;	/* minutes (BCD : 0-59) */
+	int minutes1; /* minutes (BCD : 0-59) */
 	int minutes2;
-	int seconds1;	/* seconds (BCD : 0-59) */
+	int seconds1; /* seconds (BCD : 0-59) */
 	int seconds2;
-	int tenths;		/* tenths of second (BCD : 0-9) */
+	int tenths; /* tenths of second (BCD : 0-9) */
 
-	int clock_write_ptr;	/* clock byte to be written next (-1 if clock write disabled) */
-	enum
-	{
+	int clock_write_ptr; /* clock byte to be written next (-1 if clock write disabled) */
+	enum {
 		clock_timer_disable = 0,
 		timer_disable = 1,
-		timer_interrupt = 2,	/* timer underflow generates interrupt */
-		timer_power_on = 3		/* timer underflow turns system on if it is off and gens interrupt */
-	} clock_mode;			/* clock mode */
+		timer_interrupt = 2, /* timer underflow generates interrupt */
+		timer_power_on = 3   /* timer underflow turns system on if it is off and gens interrupt */
+	} clock_mode; /* clock mode */
 } clock_regs;
-
-
 
 INLINE void COPS_send_data_if_possible(void)
 {
-	if ((! hold_COPS_data) && fifo_size && (! COPS_Ready))
-	{
+	if ((!hold_COPS_data) && fifo_size && (!COPS_Ready)) {
 
-		via_set_input_a(0, fifo_data[fifo_head]);	/* output data */
+		via_set_input_a(0, fifo_data[fifo_head]); /* output data */
 		if (fifo_head == mouse_data_offset)
-			mouse_data_offset = -1;	/* we just phased out the mouse data in buffer */
-		fifo_head = (fifo_head+1) & 0x7;
+			mouse_data_offset = -1; /* we just phased out the mouse data in buffer */
+		fifo_head = (fifo_head + 1) & 0x7;
 		fifo_size--;
-		via_set_input_ca1(0, 1);		/* pulse ca1 so that VIA reads it */
-		via_set_input_ca1(0, 0);		/* BTW, I have no idea how a real COPS does it ! */
+		via_set_input_ca1(0, 1); /* pulse ca1 so that VIA reads it */
+		via_set_input_ca1(0, 0); /* BTW, I have no idea how a real COPS does it ! */
 	}
 }
 
 /**
  * Send data (queue it into the FIFO if needed)
  */
-static void COPS_queue_data(UINT8 *data, int len)
+static void COPS_queue_data(UINT8* data, int len)
 {
 	/* trash old data */
-	while (fifo_size > 8 - len)
-	{
+	while (fifo_size > 8 - len) {
 		if (fifo_head == mouse_data_offset)
-			mouse_data_offset = -1;	/* we just phased out the mouse data in buffer */
-		fifo_head = (fifo_head+1) & 0x7;
+			mouse_data_offset = -1; /* we just phased out the mouse data in buffer */
+		fifo_head = (fifo_head + 1) & 0x7;
 		fifo_size--;
 	}
 
 	{
 
-		while (len--)
-		{
-			fifo_data[fifo_tail] = * (data++);
-			fifo_tail = (fifo_tail+1) & 0x7;
+		while (len--) {
+			fifo_data[fifo_tail] = *(data++);
+			fifo_tail = (fifo_tail + 1) & 0x7;
 			fifo_size++;
 		}
 
@@ -364,34 +340,29 @@ static void COPS_queue_data(UINT8 *data, int len)
 /* keyboard matrix to detect transition */
 static int key_matrix[8];
 
-static void scan_keyboard( void )
+static void scan_keyboard(void)
 {
 	int i, j;
 	int keybuf;
 	UINT8 keycode;
 
-	if (! COPS_force_unplug)
-		for (i=0; i<8; i++)
-		{
-			keybuf = readinputport(i+2);
+	if (!COPS_force_unplug)
+		for (i = 0; i < 8; i++) {
+			keybuf = readinputport(i + 2);
 
-			if (keybuf != key_matrix[i])
-			{	/* if state has changed, find first bit which has changed */
+			if (keybuf != key_matrix[i]) { /* if state has changed, find first bit which has changed */
 
-				for (j=0; j<16; j++)
-				{
-					if (((keybuf ^ key_matrix[i]) >> j) & 1)
-					{
+				for (j = 0; j < 16; j++) {
+					if (((keybuf ^ key_matrix[i]) >> j) & 1) {
 						/* update key_matrix */
-						key_matrix[i] = (key_matrix[i] & ~ (1 << j)) | (keybuf & (1 << j));
+						key_matrix[i] = (key_matrix[i] & ~(1 << j)) | (keybuf & (1 << j));
 
 						/* create key code */
 						keycode = (i << 4) | j;
-						if (keybuf & (1 << j))
-						{	/* key down */
+						if (keybuf & (1 << j)) { /* key down */
 							keycode |= 0x80;
 						}
-						COPS_queue_data(& keycode, 1);
+						COPS_queue_data(&keycode, 1);
 					}
 				}
 			}
@@ -415,57 +386,50 @@ static void handle_mouse(int unused)
 	new_my = readinputport(1);
 
 	/* see if it moved in the x coord */
-	if (new_mx != last_mx)
-	{
+	if (new_mx != last_mx) {
 		diff_x = new_mx - last_mx;
 
 		/* check for wrap */
 		if (diff_x > 0x80)
-			diff_x = 0x100-diff_x;
-		if  (diff_x < -0x80)
-			diff_x = -0x100-diff_x;
+			diff_x = 0x100 - diff_x;
+		if (diff_x < -0x80)
+			diff_x = -0x100 - diff_x;
 
 		last_mx = new_mx;
 	}
 	/* see if it moved in the y coord */
-	if (new_my != last_my)
-	{
+	if (new_my != last_my) {
 		diff_y = new_my - last_my;
 
 		/* check for wrap */
 		if (diff_y > 0x80)
-			diff_y = 0x100-diff_y;
-		if  (diff_y < -0x80)
-			diff_y = -0x100-diff_y;
+			diff_y = 0x100 - diff_y;
+		if (diff_y < -0x80)
+			diff_y = -0x100 - diff_y;
 
 		last_my = new_my;
 	}
 
 	/* update any remaining count and then return */
-	if (diff_x || diff_y)
-	{
-		if (mouse_data_offset != -1)
-		{
+	if (diff_x || diff_y) {
+		if (mouse_data_offset != -1) {
 			fifo_data[mouse_data_offset] += diff_x;
-			fifo_data[(mouse_data_offset+1) & 0x7] += diff_y;
-		}
-		else
-		{
+			fifo_data[(mouse_data_offset + 1) & 0x7] += diff_y;
+		} else {
 			/* trash old data */
-			while (fifo_size > 5)
-			{
-				fifo_head = (fifo_head+1) & 0x7;
+			while (fifo_size > 5) {
+				fifo_head = (fifo_head + 1) & 0x7;
 				fifo_size--;
 			}
 
 			{
 
 				fifo_data[fifo_tail] = 0;
-				mouse_data_offset = fifo_tail = (fifo_tail+1) & 0x7;
+				mouse_data_offset = fifo_tail = (fifo_tail + 1) & 0x7;
 				fifo_data[fifo_tail] = diff_x;
-				fifo_tail = (fifo_tail+1) & 0x7;
+				fifo_tail = (fifo_tail + 1) & 0x7;
 				fifo_data[fifo_tail] = diff_y;
-				fifo_tail = (fifo_tail+1) & 0x7;
+				fifo_tail = (fifo_tail + 1) & 0x7;
 				fifo_size += 3;
 
 				COPS_send_data_if_possible();
@@ -487,72 +451,68 @@ static void read_COPS_command(int unused)
 	COPS_send_data_if_possible();
 
 	/* some pull-ups allow the COPS to read 1s when the VIA port is not set as output */
-	command = (COPS_command | (~ via_read(0, VIA_DDRA))) & 0xff;
+	command = (COPS_command | (~via_read(0, VIA_DDRA))) & 0xff;
 
 	if (command & 0x80)
-		return;	/* NOP */
+		return; /* NOP */
 
-	if (command & 0xF0)
-	{	/* commands with 4-bit immediate operand */
+	if (command & 0xF0) { /* commands with 4-bit immediate operand */
 		int immediate = command & 0xf;
 
-		switch ((command & 0xF0) >> 4)
-		{
-		case 0x1:	/* write clock data */
-			if (clock_regs.clock_write_ptr != -1)
-			{
-				switch (clock_regs.clock_write_ptr)
-				{
-				case 0:
-				case 1:
-				case 2:
-				case 3:
-				case 4:
+		switch ((command & 0xF0) >> 4) {
+		case 0x1 : /* write clock data */
+			if (clock_regs.clock_write_ptr != -1) {
+				switch (clock_regs.clock_write_ptr) {
+				case 0 :
+				case 1 :
+				case 2 :
+				case 3 :
+				case 4 :
 					/* alarm */
-					clock_regs.alarm &= ~ (0xf << (4 * (4 - clock_regs.clock_write_ptr)));
+					clock_regs.alarm &= ~(0xf << (4 * (4 - clock_regs.clock_write_ptr)));
 					clock_regs.alarm |= immediate << (4 * (4 - clock_regs.clock_write_ptr));
 					break;
-				case 5:
+				case 5 :
 					/* year */
 					clock_regs.years = immediate;
 					break;
-				case 6:
+				case 6 :
 					/* day */
 					clock_regs.days1 = immediate;
 					break;
-				case 7:
+				case 7 :
 					/* day */
 					clock_regs.days2 = immediate;
 					break;
-				case 8:
+				case 8 :
 					/* day */
 					clock_regs.days3 = immediate;
 					break;
-				case 9:
+				case 9 :
 					/* hours */
 					clock_regs.hours1 = immediate;
 					break;
-				case 10:
+				case 10 :
 					/* hours */
 					clock_regs.hours2 = immediate;
 					break;
-				case 11:
+				case 11 :
 					/* minutes */
 					clock_regs.minutes1 = immediate;
 					break;
-				case 12:
+				case 12 :
 					/* minutes */
 					clock_regs.minutes1 = immediate;
 					break;
-				case 13:
+				case 13 :
 					/* seconds */
 					clock_regs.seconds1 = immediate;
 					break;
-				case 14:
+				case 14 :
 					/* seconds */
 					clock_regs.seconds2 = immediate;
 					break;
-				case 15:
+				case 15 :
 					/* tenth */
 					clock_regs.tenths = immediate;
 					break;
@@ -564,74 +524,64 @@ static void read_COPS_command(int unused)
 
 			break;
 
-		case 0x2:	/* set clock mode */
-			if (immediate & 0x8)
-			{	/* start setting the clock */
+		case 0x2 : /* set clock mode */
+			if (immediate & 0x8) { /* start setting the clock */
 				clock_regs.clock_write_ptr = 0;
-			}
-			else
-			{	/* clock write disabled */
+			} else { /* clock write disabled */
 				clock_regs.clock_write_ptr = -1;
 			}
 
-			if (! (immediate & 0x4))
-			{	/* enter sleep mode */
-				/* ... */
-			}
-			else
-			{	/* wake up */
+			if (!(immediate & 0x4)) { /* enter sleep mode */
+				                  /* ... */
+			} else {                  /* wake up */
 				/* should never happen */
 			}
 
 			clock_regs.clock_mode = immediate & 0x3;
 			break;
 
-
-		case 0x5:	/* set high nibble of NMI character to nnnn */
+		case 0x5 : /* set high nibble of NMI character to nnnn */
 			NMIcode = (NMIcode & 0x0f) | (immediate << 4);
 			break;
 
-		case 0x6:	/* set low nibble of NMI character to nnnn */
+		case 0x6 : /* set low nibble of NMI character to nnnn */
 			NMIcode = (NMIcode & 0xf0) | immediate;
 			break;
 
-		case 0x7:	/* send mouse command */
+		case 0x7 : /* send mouse command */
 			if (immediate & 0x8)
-				timer_adjust(mouse_timer, 0, 0, TIME_IN_MSEC((immediate & 0x7)*4)); /* enable mouse */
+				timer_adjust(mouse_timer, 0, 0, TIME_IN_MSEC((immediate & 0x7) * 4)); /* enable mouse */
 			else
 				timer_reset(mouse_timer, TIME_NEVER);
 			break;
 		}
-	}
-	else
-	{	/* operand-less commands */
-		switch (command)
+	} else { /* operand-less commands */
+		switch (command) {
+		case 0x0 : /*Turn I/O port on (???) */
+
+			break;
+
+		case 0x1 : /*Turn I/O port off (???) */
+
+			break;
+
+		case 0x2 : /* Read clock data */
 		{
-		case 0x0:	/*Turn I/O port on (???) */
+			/* format and send reply */
 
-			break;
+			UINT8 reply[7];
 
-		case 0x1:	/*Turn I/O port off (???) */
+			reply[0] = 0x80;
+			reply[1] = 0xE0 | clock_regs.years;
+			reply[2] = (clock_regs.days1 << 4) | clock_regs.days2;
+			reply[3] = (clock_regs.days3 << 4) | clock_regs.hours1;
+			reply[4] = (clock_regs.hours2 << 4) | clock_regs.minutes1;
+			reply[5] = (clock_regs.minutes2 << 4) | clock_regs.seconds1;
+			reply[6] = (clock_regs.seconds2 << 4) | clock_regs.tenths;
 
-			break;
-
-		case 0x2:	/* Read clock data */
-			{
-				/* format and send reply */
-
-				UINT8 reply[7];
-
-				reply[0] = 0x80;
-				reply[1] = 0xE0 | clock_regs.years;
-				reply[2] = (clock_regs.days1 << 4) | clock_regs.days2;
-				reply[3] = (clock_regs.days3 << 4) | clock_regs.hours1;
-				reply[4] = (clock_regs.hours2 << 4) | clock_regs.minutes1;
-				reply[5] = (clock_regs.minutes2 << 4) | clock_regs.seconds1;
-				reply[6] = (clock_regs.seconds2 << 4) | clock_regs.tenths;
-
-				COPS_queue_data(reply, 7);
-			}
-			break;
+			COPS_queue_data(reply, 7);
+		}
+		break;
 		}
 	}
 }
@@ -656,7 +606,7 @@ static void reset_COPS(void)
 	fifo_tail = 0;
 	mouse_data_offset = -1;
 
-	for (i=0; i<8; i++)
+	for (i = 0; i < 8; i++)
 		key_matrix[i] = 0;
 
 	timer_reset(mouse_timer, TIME_NEVER);
@@ -666,13 +616,12 @@ static void unplug_keyboard(void)
 {
 	UINT8 cmd[2] =
 	{
-		0x80,	/* RESET code */
-		0xFD	/* keyboard unplugged */
+		0x80, /* RESET code */
+		0xFD  /* keyboard unplugged */
 	};
 
 	COPS_queue_data(cmd, 2);
 }
-
 
 static void plug_keyboard(void)
 {
@@ -694,13 +643,12 @@ static void plug_keyboard(void)
 
 	UINT8 cmd[2] =
 	{
-		0x80,	/* RESET code */
-		0x3f	/* keyboard ID - US for now */
+		0x80, /* RESET code */
+		0x3f  /* keyboard ID - US for now */
 	};
 
 	COPS_queue_data(cmd, 2);
 }
-
 
 /**
  * Called at power-up
@@ -714,8 +662,6 @@ static void init_COPS(void)
 
 	reset_COPS();
 }
-
-
 
 /* VIA1 accessors (COPS, sound, and 2 hard disk lines) */
 
@@ -732,7 +678,6 @@ static WRITE8_HANDLER(COPS_via_out_a)
 static WRITE8_HANDLER(COPS_via_out_ca2)
 {
 	hold_COPS_data = data;
-
 
 	COPS_send_data_if_possible();
 }
@@ -751,11 +696,11 @@ static WRITE8_HANDLER(COPS_via_out_ca2)
  * CB1 : not used
  * CB2 (O) : sound output
  */
-static  READ8_HANDLER(COPS_via_in_b)
+static READ8_HANDLER(COPS_via_in_b)
 {
 	int val = 0;
 
-	if (! COPS_Ready)
+	if (!COPS_Ready)
 		val |= 0x40;
 
 	if (FDIR)
@@ -767,20 +712,15 @@ static  READ8_HANDLER(COPS_via_in_b)
 static WRITE8_HANDLER(COPS_via_out_b)
 {
 	/* pull-up */
-	data |= (~ via_read(0, VIA_DDRA)) & 0x01;
+	data |= (~via_read(0, VIA_DDRA)) & 0x01;
 
-	if (data & 0x01)
-	{
-		if (COPS_force_unplug)
-		{
+	if (data & 0x01) {
+		if (COPS_force_unplug) {
 			COPS_force_unplug = FALSE;
 			plug_keyboard();
 		}
-	}
-	else
-	{
-		if (! COPS_force_unplug)
-		{
+	} else {
+		if (!COPS_force_unplug) {
 			COPS_force_unplug = TRUE;
 			unplug_keyboard();
 		}
@@ -794,8 +734,7 @@ static WRITE8_HANDLER(COPS_via_out_cb2)
 
 static void COPS_via_irq_func(int val)
 {
-	if (KBIR != val)
-	{
+	if (KBIR != val) {
 		KBIR = val;
 		lisa_field_interrupts();
 	}
@@ -821,7 +760,7 @@ static void COPS_via_irq_func(int val)
  * CB1 : not used
  * CB2 (I) : current parity latch value
  */
-static  READ8_HANDLER(parallel_via_in_b)
+static READ8_HANDLER(parallel_via_in_b)
 {
 	int val = 0;
 
@@ -836,15 +775,10 @@ static  READ8_HANDLER(parallel_via_in_b)
 	return val;
 }
 
-
-
-
-
-
 /**
  * LISA video emulation
  */
-VIDEO_START( lisa )
+VIDEO_START(lisa)
 {
 	return 0;
 }
@@ -852,28 +786,26 @@ VIDEO_START( lisa )
 /**
  * Video update
  */
-VIDEO_UPDATE( lisa )
+VIDEO_UPDATE(lisa)
 {
-	UINT16 *v;
+	UINT16* v;
 	int x, y;
 	/* resolution is 720*364 on lisa, vs 608*431 on mac XL */
-	int resx = (lisa_features.has_mac_xl_video) ? 608 : 720;	/* width */
-	int resy = (lisa_features.has_mac_xl_video) ? 431 : 364;	/* height */
+	int resx = (lisa_features.has_mac_xl_video) ? 608 : 720; /* width */
+	int resy = (lisa_features.has_mac_xl_video) ? 431 : 364; /* height */
 
 	UINT8 line_buffer[720];
 
 	v = videoram_ptr;
 
-	for (y = 0; y < resy; y++)
-	{
+	for (y = 0; y < resy; y++) {
 		for (x = 0; x < resx; x++)
-			line_buffer[x] = (v[(x+y*resx)>>4] & (0x8000 >> ((x+y*resx) & 0xf))) ? 1 : 0;
+			line_buffer[x] = (v[(x + y * resx) >> 4] & (0x8000 >> ((x + y * resx) & 0xf))) ? 1 : 0;
 		draw_scanline8(bitmap, 0, y, resx, line_buffer, Machine->pens, -1);
 	}
 }
 
-
-static OPBASE_HANDLER (lisa_OPbaseoverride)
+static OPBASE_HANDLER(lisa_OPbaseoverride)
 {
 	/* upper 7 bits -> segment # */
 	int segment = (address >> 17) & 0x7f;
@@ -882,21 +814,13 @@ static OPBASE_HANDLER (lisa_OPbaseoverride)
 
 	address &= 0xffffff;
 
-
-	if (setup)
-	{
-		if (address & 0x004000)
-		{
-			the_seg = 0;	/* correct ??? */
-		}
-		else
-		{
-			if (address & 0x008000)
-			{	/* MMU register : BUS error ??? */
-				logerror("illegal opbase address%lX\n", (long) address);
-			}
-			else
-			{	/* system ROMs */
+	if (setup) {
+		if (address & 0x004000) {
+			the_seg = 0; /* correct ??? */
+		} else {
+			if (address & 0x008000) { /* MMU register : BUS error ??? */
+				logerror("illegal opbase address%lX\n", (long)address);
+			} else { /* system ROMs */
 				opcode_mask = 0xffffff;
 				opcode_base = opcode_arg_base = lisa_rom_ptr - (address & 0xffc000);
 				opcode_memory_min = (address & 0xffc000);
@@ -918,15 +842,13 @@ static OPBASE_HANDLER (lisa_OPbaseoverride)
 		/* add revelant origin -> address */
 		offs_t mapped_address = (mmu_regs[the_seg][segment].sorg + seg_offset) & 0x1fffff;
 
-		switch (mmu_regs[the_seg][segment].type)
-		{
+		switch (mmu_regs[the_seg][segment].type) {
 
-		case RAM_r:
-		case RAM_rw:
-			if (seg_offset > mmu_regs[the_seg][segment].slim)
-			{
+		case RAM_r :
+		case RAM_rw :
+			if (seg_offset > mmu_regs[the_seg][segment].slim) {
 				/* out of segment limits : bus error */
-				logerror("illegal opbase address%lX\n", (long) address);
+				logerror("illegal opbase address%lX\n", (long)address);
 			}
 			opcode_mask = 0xffffff;
 			opcode_base = opcode_arg_base = lisa_ram_ptr + mapped_address - address;
@@ -934,15 +856,15 @@ static OPBASE_HANDLER (lisa_OPbaseoverride)
 			opcode_memory_max = (address & 0xffc000) + 0x003fff;
 			break;
 
-		case RAM_stack_r:
-		case RAM_stack_rw:	/* stack : bus error ??? */
-		case IO:			/* I/O : bus error ??? */
-		case invalid:		/* unmapped segment */
+		case RAM_stack_r :
+		case RAM_stack_rw : /* stack : bus error ??? */
+		case IO :           /* I/O : bus error ??? */
+		case invalid :      /* unmapped segment */
 			/* bus error */
-			logerror("illegal opbase address%lX\n", (long) address);
+			logerror("illegal opbase address%lX\n", (long)address);
 			break;
 
-		case special_IO:
+		case special_IO :
 			opcode_mask = 0xffffff;
 			opcode_base = opcode_arg_base = lisa_rom_ptr + (mapped_address & 0x003fff) - address;
 			opcode_memory_min = (address & 0xffc000);
@@ -951,17 +873,14 @@ static OPBASE_HANDLER (lisa_OPbaseoverride)
 		}
 	}
 
-
-
 	return -1;
 }
 
-static OPBASE_HANDLER (lisa_fdc_OPbaseoverride)
+static OPBASE_HANDLER(lisa_fdc_OPbaseoverride)
 {
 	/* 8kb of address space -> wraparound */
-	return (address & 0x1fff);
+	return address & 0x1fff;
 }
-
 
 /* should save PRAM to file */
 /**
@@ -969,12 +888,9 @@ static OPBASE_HANDLER (lisa_fdc_OPbaseoverride)
  */
 NVRAM_HANDLER(lisa)
 {
-	if (read_or_write)
-	{
+	if (read_or_write) {
 		mame_fwrite(file, lisa_fdc_ram, 1024);
-	}
-	else
-	{
+	} else {
 		if (file)
 			mame_fread(file, lisa_fdc_ram, 1024);
 		else
@@ -984,7 +900,7 @@ NVRAM_HANDLER(lisa)
 			/* Now we copy the host clock into the Lisa clock */
 			/* All these functions should be ANSI */
 			time_t cur_time = mame_get_time(NULL);
-			struct tm expanded_time = *mame_get_localtime(& cur_time);
+			struct tm expanded_time = *mame_get_localtime(&cur_time);
 
 			clock_regs.alarm = 0xfffffL;
 			/* The clock count starts on 1st January 1980 */
@@ -1004,9 +920,7 @@ NVRAM_HANDLER(lisa)
 		clock_regs.clock_write_ptr = -1;
 	}
 
-
 }
-
 
 void init_lisa2(void)
 {
@@ -1047,7 +961,7 @@ static void lisa210_set_iwm_enable_lines(int enable_mask)
 	sony_set_enable_lines(enable_mask >> 1);
 }
 
-MACHINE_RESET( lisa )
+MACHINE_RESET(lisa)
 {
 	mouse_timer = timer_alloc(handle_mouse);
 
@@ -1059,7 +973,7 @@ MACHINE_RESET( lisa )
 	memory_set_opbase_handler(0, lisa_OPbaseoverride);
 	memory_set_opbase_handler(1, lisa_fdc_OPbaseoverride);
 
-	cpunum_set_info_fct(0, CPUINFO_PTR_M68K_RESET_CALLBACK, (genf *)/*lisa_reset_instr_callback*/NULL);
+	cpunum_set_info_fct(0, CPUINFO_PTR_M68K_RESET_CALLBACK, (genf*)/*lisa_reset_instr_callback*/ NULL);
 
 	/* init MMU */
 
@@ -1075,7 +989,7 @@ MACHINE_RESET( lisa )
 
 	bad_parity_count = 0;
 	bad_parity_table = memory_region(REGION_USER1);
-	memset(bad_parity_table, 0, memory_region_length(REGION_USER1));	/* Clear */
+	memset(bad_parity_table, 0, memory_region_length(REGION_USER1)); /* Clear */
 
 	/* init video */
 
@@ -1083,19 +997,19 @@ MACHINE_RESET( lisa )
 	set_VTIR(FALSE);
 
 	video_address_latch = 0;
-	videoram_ptr = (UINT16 *) lisa_ram_ptr;
+	videoram_ptr = (UINT16*)lisa_ram_ptr;
 
 	/* reset COPS keyboard/mouse controller */
 	init_COPS();
 
 	/* configure vias */
-	via_config(0, & lisa_via6522_intf[0]);
-	via_set_clock(0, lisa_features.has_fast_timers ? 1250000 : 500000);	/* one of these values must be wrong : see note after description of the has_fast_timers field */
-	via_config(1, & lisa_via6522_intf[1]);
-	via_set_clock(1, lisa_features.has_fast_timers ? 1250000 : 500000);	/* one of these values must be wrong : see note after description of the has_fast_timers field */
+	via_config(0, &lisa_via6522_intf[0]);
+	via_set_clock(0, lisa_features.has_fast_timers ? 1250000 : 500000); /* one of these values must be wrong : see note after description of the has_fast_timers field */
+	via_config(1, &lisa_via6522_intf[1]);
+	via_set_clock(1, lisa_features.has_fast_timers ? 1250000 : 500000); /* one of these values must be wrong : see note after description of the has_fast_timers field */
 
 	via_reset();
-	COPS_via_out_ca2(0, 0);	/* VIA core forgets to do so */
+	COPS_via_out_ca2(0, 0); /* VIA core forgets to do so */
 
 	/* initialize floppy */
 	{
@@ -1110,19 +1024,17 @@ MACHINE_RESET( lisa )
 			sony_read_status
 		};
 
-		if (lisa_features.floppy_hardware == sony_lisa2)
-		{
+		if (lisa_features.floppy_hardware == sony_lisa2) {
 			intf.set_enable_lines = lisa2_set_iwm_enable_lines;
 		}
-		if (lisa_features.floppy_hardware == sony_lisa210)
-		{
+		if (lisa_features.floppy_hardware == sony_lisa210) {
 			intf.set_enable_lines = lisa210_set_iwm_enable_lines;
 		}
 
-		applefdc_init(& intf);
+		applefdc_init(&intf);
 
 		if (lisa_features.floppy_hardware == sony_lisa2)
-			sony_set_enable_lines(1);	/* on lisa2, drive unit 1 is always selected (?) */
+			sony_set_enable_lines(1); /* on lisa2, drive unit 1 is always selected (?) */
 	}
 }
 
@@ -1130,78 +1042,62 @@ void lisa_interrupt(void)
 {
 	static int frame_count = 0;
 
-	if ((++frame_count) == 6)
-	{	/* increment clock every 1/10s */
+	if ((++frame_count) == 6) { /* increment clock every 1/10s */
 		frame_count = 0;
 
-		if (clock_regs.clock_mode != clock_timer_disable)
-		{
-			if ((++clock_regs.tenths) == 10)
-			{
+		if (clock_regs.clock_mode != clock_timer_disable) {
+			if ((++clock_regs.tenths) == 10) {
 				clock_regs.tenths = 0;
 
-				if (clock_regs.clock_mode != timer_disable)
-				{
-					if (clock_regs.alarm == 0)
-					{
+				if (clock_regs.clock_mode != timer_disable) {
+					if (clock_regs.alarm == 0) {
 						/* generate reset (should cause a VIA interrupt...) */
 						UINT8 cmd[2] =
 						{
-							0x80,	/* RESET code */
-							0xFC	/* timer time-out */
+							0x80, /* RESET code */
+							0xFC  /* timer time-out */
 						};
 						COPS_queue_data(cmd, 2);
 
 						clock_regs.alarm = 0xfffffL;
-					}
-					else
-					{
+					} else {
 						clock_regs.alarm--;
 					}
 				}
 
-				if ((++clock_regs.seconds2) == 10)
-				{
+				if ((++clock_regs.seconds2) == 10) {
 					clock_regs.seconds2 = 0;
 
-					if ((++clock_regs.seconds1) == 6)
-					{
+					if ((++clock_regs.seconds1) == 6) {
 						clock_regs.seconds1 = 0;
 
-						if ((++clock_regs.minutes2) == 10)
-						{
+						if ((++clock_regs.minutes2) == 10) {
 							clock_regs.minutes2 = 0;
 
-							if ((++clock_regs.minutes1) == 6)
-							{
+							if ((++clock_regs.minutes1) == 6) {
 								clock_regs.minutes1 = 0;
 
-								if ((++clock_regs.hours2) == 10)
-								{
+								if ((++clock_regs.hours2) == 10) {
 									clock_regs.hours2 = 0;
 
 									clock_regs.hours1++;
 								}
 
-								if ((clock_regs.hours1*10 + clock_regs.hours2) == 24)
-								{
+								if ((clock_regs.hours1 * 10 + clock_regs.hours2) == 24) {
 									clock_regs.hours1 = clock_regs.hours2 = 0;
 
-									if ((++clock_regs.days3) == 10)
-									{
+									if ((++clock_regs.days3) == 10) {
 										clock_regs.days3 = 0;
 
-										if ((++clock_regs.days2) == 10)
-										{
+										if ((++clock_regs.days2) == 10) {
 											clock_regs.days2 = 0;
 
 											clock_regs.days1++;
 										}
 									}
 
-									if ((clock_regs.days1*100 + clock_regs.days2*10 + clock_regs.days3) ==
-										((clock_regs.years % 4) ? 366 : 367))
-									{
+									if ((clock_regs.days1 * 100 + clock_regs.days2 * 10 + clock_regs.days3) ==
+										((clock_regs.years % 4) ? 366 : 367)) {
 										clock_regs.days1 = clock_regs.days2 = clock_regs.days3 = 0;
 
 										clock_regs.years = (clock_regs.years + 1) & 0xf;
@@ -1231,138 +1127,127 @@ void lisa_interrupt(void)
  */
 INLINE void lisa_fdc_ttl_glue_access(offs_t offset)
 {
-	switch ((offset & 0x000E) >> 1)
-	{
-	case 0:
-	/* stop/run motor pulse generation */
+	switch ((offset & 0x000E) >> 1) {
+	case 0 :
+		/* stop/run motor pulse generation */
 		break;
-	case 2:
-	/* ???? */
+	case 2 :
+		/* ???? */
 		break;
-	case 3:
+	case 3 :
 		/* enable/disable the motor on Lisa 1 */
 		/* can disable the motor on Lisa 2/10, too (although it is not useful) */
 		/* On lisa 2, commands the loading of the speed register on lisalite board */
-		if (lisa_features.floppy_hardware == sony_lisa2)
-		{
+		if (lisa_features.floppy_hardware == sony_lisa2) {
 			int oldMT1 = MT1;
 			MT1 = offset & 1;
-			if (MT1 && ! oldMT1)
-			{
+			if (MT1 && !oldMT1) {
 				PWM_floppy_motor_speed = (PWM_floppy_motor_speed << 1) & 0xff;
 				if (applefdc_get_lines() & APPLEFDC_PH0)
 					PWM_floppy_motor_speed |= 1;
-				sony_set_speed(((256-PWM_floppy_motor_speed) * 1.3) + 237);
+				sony_set_speed(((256 - PWM_floppy_motor_speed) * 1.3) + 237);
 			}
 		}
 		break;
-	case 4:
-	/* forbids access from the 68000 to our RAM */
+	case 4 :
+		/* forbids access from the 68000 to our RAM */
 		break;
-	case 5:
+	case 5 :
 		/* head select (-> disk side) on twiggy */
 		if (lisa_features.floppy_hardware == sony_lisa210)
 			sony_set_sel_line(offset & 1);
 		break;
-	case 6:
+	case 6 :
 		DISK_DIAG = offset & 1;
 		break;
-	case 7:
-		FDIR = offset & 1;	/* Interrupt request to 68k */
+	case 7 :
+		FDIR = offset & 1; /* Interrupt request to 68k */
 		lisa_field_interrupts();
 		break;
 	}
 }
 
- READ8_HANDLER ( lisa_fdc_io_r )
+READ8_HANDLER(lisa_fdc_io_r)
 {
-	int answer=0;
+	int answer = 0;
 
-	switch ((offset & 0x0030) >> 4)
-	{
-	case 0:	/* IWM */
-		answer = /*iwm_lisa_r*/applefdc_r(offset);
+	switch ((offset & 0x0030) >> 4) {
+	case 0 : /* IWM */
+		answer = /*iwm_lisa_r*/ applefdc_r(offset);
 		break;
 
-	case 1:	/* TTL glue */
+	case 1 : /* TTL glue */
 		lisa_fdc_ttl_glue_access(offset);
-		answer = 0;	/* ??? */
+		answer = 0; /* ??? */
 		break;
 
-	case 2:	/* pulses the PWM LOAD line (bug!) */
-		answer = 0;	/* ??? */
+	case 2 :            /* pulses the PWM LOAD line (bug!) */
+		answer = 0; /* ??? */
 		break;
 
-	case 3:	/* not used */
-		answer = 0;	/* ??? */
+	case 3 :            /* not used */
+		answer = 0; /* ??? */
 		break;
 	}
 
 	return answer;
 }
 
-WRITE8_HANDLER ( lisa_fdc_io_w )
+WRITE8_HANDLER(lisa_fdc_io_w)
 {
-	switch ((offset & 0x0030) >> 4)
-	{
-	case 0:	/* IWM */
-		/*iwm_lisa_w*/applefdc_w(offset, data);
+	switch ((offset & 0x0030) >> 4) {
+	case 0 : /* IWM */
+		 /*iwm_lisa_w*/ applefdc_w(offset, data);
 		break;
 
-	case 1:	/* TTL glue */
+	case 1 : /* TTL glue */
 		lisa_fdc_ttl_glue_access(offset);
 		break;
 
-	case 2:	/* writes the PWM register */
-		/* the written value is used to generate the motor speed control signal */
+	case 2 : /* writes the PWM register */
+		 /* the written value is used to generate the motor speed control signal */
 		if (lisa_features.floppy_hardware == sony_lisa210)
-			sony_set_speed(((256-data) * 1.3) + 237);
+			sony_set_speed(((256 - data) * 1.3) + 237);
 		break;
 
-	case 3:	/* not used */
+	case 3 : /* not used */
 		break;
 	}
 }
 
-READ8_HANDLER ( lisa_fdc_r )
+READ8_HANDLER(lisa_fdc_r)
 {
-	if (! (offset & 0x1000))
-	{
-		if (! (offset & 0x0800))
-			if (! (offset & 0x0400))
+	if (!(offset & 0x1000)) {
+		if (!(offset & 0x0800))
+			if (!(offset & 0x0400))
 				return lisa_fdc_ram[offset & 0x03ff];
 			else
 				return lisa_fdc_io_r(offset & 0x03ff);
 		else
-			return 0;	/* ??? */
-	}
-	else
+			return 0; /* ??? */
+	} else
 		return lisa_fdc_rom[offset & 0x0fff];
 }
 
-READ8_HANDLER ( lisa210_fdc_r )
+READ8_HANDLER(lisa210_fdc_r)
 {
-	if (! (offset & 0x1000))
-	{
-		if (! (offset & 0x0400))
-			if (! (offset & 0x0800))
+	if (!(offset & 0x1000)) {
+		if (!(offset & 0x0400))
+			if (!(offset & 0x0800))
 				return lisa_fdc_ram[offset & 0x03ff];
 			else
 				return lisa_fdc_io_r(offset & 0x03ff);
 		else
-			return 0;	/* ??? */
-	}
-	else
+			return 0; /* ??? */
+	} else
 		return lisa_fdc_rom[offset & 0x0fff];
 }
 
-WRITE8_HANDLER ( lisa_fdc_w )
+WRITE8_HANDLER(lisa_fdc_w)
 {
-	if (! (offset & 0x1000))
-	{
-		if (! (offset & 0x0800))
-		{
-			if (! (offset & 0x0400))
+	if (!(offset & 0x1000)) {
+		if (!(offset & 0x0800)) {
+			if (!(offset & 0x0400))
 				lisa_fdc_ram[offset & 0x03ff] = data;
 			else
 				lisa_fdc_io_w(offset & 0x03ff, data);
@@ -1370,13 +1255,11 @@ WRITE8_HANDLER ( lisa_fdc_w )
 	}
 }
 
-WRITE8_HANDLER ( lisa210_fdc_w )
+WRITE8_HANDLER(lisa210_fdc_w)
 {
-	if (! (offset & 0x1000))
-	{
-		if (! (offset & 0x0400))
-		{
-			if (! (offset & 0x0800))
+	if (!(offset & 0x1000)) {
+		if (!(offset & 0x0400)) {
+			if (!(offset & 0x0800))
 				lisa_fdc_ram[offset & 0x03ff] = data;
 			else
 				lisa_fdc_io_w(offset & 0x03ff, data);
@@ -1384,9 +1267,9 @@ WRITE8_HANDLER ( lisa210_fdc_w )
 	}
 }
 
-READ16_HANDLER ( lisa_r )
+READ16_HANDLER(lisa_r)
 {
-	int answer=0;
+	int answer = 0;
 
 	/* segment register set */
 	int the_seg = seg;
@@ -1394,29 +1277,17 @@ READ16_HANDLER ( lisa_r )
 	/* upper 7 bits -> segment # */
 	int segment = (offset >> 16) & 0x7f;
 
-
-
-	if (setup)
-	{	/* special setup mode */
-		if (offset & 0x002000)
-		{
-			the_seg = 0;	/* correct ??? */
-		}
-		else
-		{
-			if (offset & 0x004000)
-			{	/* read MMU register */
-				if (offset & 0x000004)
-				{	/* sorg register */
+	if (setup) { /* special setup mode */
+		if (offset & 0x002000) {
+			the_seg = 0; /* correct ??? */
+		} else {
+			if (offset & 0x004000) { /* read MMU register */
+				if (offset & 0x000004) { /* sorg register */
 					answer = real_mmu_regs[the_seg][segment].sorg;
-				}
-				else
-				{	/* slim register */
+				} else { /* slim register */
 					answer = real_mmu_regs[the_seg][segment].slim;
 				}
-			}
-			else
-			{	/* system ROMs */
+			} else { /* system ROMs */
 				answer = ((UINT16*)lisa_rom_ptr)[offset & 0x001fff];
 
 			}
@@ -1436,59 +1307,52 @@ READ16_HANDLER ( lisa_r )
 		/* add revelant origin -> address */
 		offs_t address = (mmu_regs[the_seg][segment].sorg + seg_offset) & 0x1fffff;
 
+		switch (mmu_regs[the_seg][segment].type) {
 
-		switch (mmu_regs[the_seg][segment].type)
-		{
-
-		case RAM_stack_r:
-		case RAM_stack_rw:
-			if (address <= mmu_regs[the_seg][segment].slim)
-			{
+		case RAM_stack_r :
+		case RAM_stack_rw :
+			if (address <= mmu_regs[the_seg][segment].slim) {
 				/* out of segment limits : bus error */
 
 			}
-			answer = *(UINT16 *)(lisa_ram_ptr + address);
+			answer = *(UINT16*)(lisa_ram_ptr + address);
 
 			if (bad_parity_count && test_parity
-					&& (bad_parity_table[address >> 3] & (0x3 << (address & 0x7))))
-			{
+				&& (bad_parity_table[address >> 3] & (0x3 << (address & 0x7)))) {
 				mem_err_addr_latch = address >> 5;
 				set_parity_error_pending(TRUE);
 			}
 			break;
 
-		case RAM_r:
-		case RAM_rw:
-			if (address > mmu_regs[the_seg][segment].slim)
-			{
+		case RAM_r :
+		case RAM_rw :
+			if (address > mmu_regs[the_seg][segment].slim) {
 				/* out of segment limits : bus error */
 
 			}
-			answer = *(UINT16 *)(lisa_ram_ptr + address);
+			answer = *(UINT16*)(lisa_ram_ptr + address);
 
 			if (bad_parity_count && test_parity
-					&& (bad_parity_table[address >> 3] & (0x3 << (address & 0x7))))
-			{
+				&& (bad_parity_table[address >> 3] & (0x3 << (address & 0x7)))) {
 				mem_err_addr_latch = address >> 5;
 				set_parity_error_pending(TRUE);
 			}
 			break;
 
-		case IO:
+		case IO :
 			answer = lisa_IO_r((address & 0x00ffff) >> 1, mem_mask);
 			break;
 
-		case invalid:		/* unmapped segment */
+		case invalid : /* unmapped segment */
 			/* bus error */
 
 			answer = 0;
 			break;
 
-		case special_IO:
-			if (! (address & 0x008000))
-				answer = *(UINT16 *)(lisa_rom_ptr + (address & 0x003fff));
-			else
-			{	/* read serial number from ROM */
+		case special_IO :
+			if (!(address & 0x008000))
+				answer = *(UINT16*)(lisa_rom_ptr + (address & 0x003fff));
+			else { /* read serial number from ROM */
 				/* this has to be be the least efficient way to read a ROM :-) */
 				/* this emulation is not guaranteed accurate */
 
@@ -1516,7 +1380,7 @@ READ16_HANDLER ( lisa_r )
 				 * The values are different on the Mac XL, and I don't know the correct values
 				 * for sure.
 				 */
-				if (videoROM_address == ((lisa_features.has_mac_xl_video) ? 48/* ??? */ : 55))
+				if (videoROM_address == ((lisa_features.has_mac_xl_video) ? 48 /* ??? */ : 55))
 					videoROM_address = 0;
 
 				/*
@@ -1526,21 +1390,17 @@ READ16_HANDLER ( lisa_r )
 				 * This is caused by the fact that 68k timings are wrong (memory accesses are
 				 * interlaced with the video hardware, which is not emulated).
 				 */
-				if (lisa_features.has_mac_xl_video)
-				{
-					if ((time_in_frame >= 374) && (time_in_frame <= 392))	/* these values have not been tested */
-					{	/* if VSyncing, read ROM 2nd half ? */
+				if (lisa_features.has_mac_xl_video) {
+					if ((time_in_frame >= 374) && (time_in_frame <= 392)) { /* these values have not been tested */
+						/* if VSyncing, read ROM 2nd half ? */
+						videoROM_address |= 0x80;
+					}
+				} else {
+					if ((time_in_frame >= 319) && (time_in_frame <= 338)) { /* these values are approximative */
+						/* if VSyncing, read ROM 2nd half ? */
 						videoROM_address |= 0x80;
 					}
 				}
-				else
-				{
-					if ((time_in_frame >= 319) && (time_in_frame <= 338))	/* these values are approximative */
-					{	/* if VSyncing, read ROM 2nd half ? */
-						videoROM_address |= 0x80;
-					}
-				}
-
 
 				answer = videoROM_ptr[videoROM_address] << 8;
 
@@ -1549,11 +1409,10 @@ READ16_HANDLER ( lisa_r )
 		}
 	}
 
-
 	return answer;
 }
 
-WRITE16_HANDLER ( lisa_w )
+WRITE16_HANDLER(lisa_w)
 {
 	/* segment register set */
 	int the_seg = seg;
@@ -1561,59 +1420,47 @@ WRITE16_HANDLER ( lisa_w )
 	/* upper 7 bits -> segment # */
 	int segment = (offset >> 16) & 0x7f;
 
-
-	if (setup)
-	{
-		if (offset & 0x002000)
-		{
-			the_seg = 0;	/* correct ??? */
-		}
-		else
-		{
-			if (offset & 0x004000)
-			{	/* write to MMU register */
-				if (offset & 0x000004)
-				{	/* sorg register */
+	if (setup) {
+		if (offset & 0x002000) {
+			the_seg = 0; /* correct ??? */
+		} else {
+			if (offset & 0x004000) { /* write to MMU register */
+				if (offset & 0x000004) { /* sorg register */
 					real_mmu_regs[the_seg][segment].sorg = data;
 					mmu_regs[the_seg][segment].sorg = (data & 0x0fff) << 9;
-				}
-				else
-				{	/* slim register */
+				} else { /* slim register */
 					real_mmu_regs[the_seg][segment].slim = data;
-					mmu_regs[the_seg][segment].slim = (~ (data << 9)) & 0x01ffff;
-					switch ((data & 0x0f00) >> 8)
-					{
-					case 0x4:
-						mmu_regs[the_seg][segment].type = RAM_stack_r;
-						break;
-					case 0x5:
-						mmu_regs[the_seg][segment].type = RAM_r;
-						break;
-					case 0x6:
-						mmu_regs[the_seg][segment].type = RAM_stack_rw;
-						break;
-					case 0x7:
-						mmu_regs[the_seg][segment].type = RAM_rw;
-						break;
-					case 0x8:
-					case 0x9:	/* not documented, but used by ROMs (?) */
-						mmu_regs[the_seg][segment].type = IO;
-						break;
-					case 0xC:
-						mmu_regs[the_seg][segment].type = invalid;
-						break;
-					case 0xF:
-						mmu_regs[the_seg][segment].type = special_IO;
-						break;
-					default:	/* "unpredictable results" */
-						mmu_regs[the_seg][segment].type = invalid;
-						break;
+					mmu_regs[the_seg][segment].slim = (~(data << 9)) & 0x01ffff;
+					switch ((data & 0x0f00) >> 8) {
+						case 0x4 :
+							mmu_regs[the_seg][segment].type = RAM_stack_r;
+							break;
+						case 0x5 :
+							mmu_regs[the_seg][segment].type = RAM_r;
+							break;
+						case 0x6 :
+							mmu_regs[the_seg][segment].type = RAM_stack_rw;
+							break;
+						case 0x7 :
+							mmu_regs[the_seg][segment].type = RAM_rw;
+							break;
+						case 0x8 :
+						case 0x9 : /* not documented, but used by ROMs (?) */
+							mmu_regs[the_seg][segment].type = IO;
+							break;
+						case 0xC :
+							mmu_regs[the_seg][segment].type = invalid;
+							break;
+						case 0xF :
+							mmu_regs[the_seg][segment].type = special_IO;
+							break;
+						default : /* "unpredictable results" */
+							mmu_regs[the_seg][segment].type = invalid;
+							break;
 					}
 				}
-			}
-			else
-			{	/* system ROMs : read-only ??? */
-				/* bus error ??? */
+			} else { /* system ROMs : read-only ??? */
+				 /* bus error ??? */
 			}
 			return;
 		}
@@ -1630,102 +1477,84 @@ WRITE16_HANDLER ( lisa_w )
 		/* add revelant origin -> address */
 		offs_t address = (mmu_regs[the_seg][segment].sorg + seg_offset) & 0x1fffff;
 
-		switch (mmu_regs[the_seg][segment].type)
-		{
+		switch (mmu_regs[the_seg][segment].type) {
 
-		case RAM_stack_rw:
-			if (address <= mmu_regs[the_seg][segment].slim)
-			{
-				/* out of segment limits : bus error */
+			case RAM_stack_rw :
+				if (address <= mmu_regs[the_seg][segment].slim) {
+					/* out of segment limits : bus error */
 
-			}
-			COMBINE_DATA((UINT16 *) (lisa_ram_ptr + address));
-			if (diag2)
-			{
-				if ((ACCESSING_LSB)
-					&& ! (bad_parity_table[address >> 3] & (0x1 << (address & 0x7))))
-				{
-					bad_parity_table[address >> 3] |= 0x1 << (address & 0x7);
-					bad_parity_count++;
 				}
-				if ((ACCESSING_MSB)
-					&& ! (bad_parity_table[address >> 3] & (0x2 << (address & 0x7))))
-				{
-					bad_parity_table[address >> 3] |= 0x2 << (address & 0x7);
-					bad_parity_count++;
+				COMBINE_DATA((UINT16*)(lisa_ram_ptr + address));
+				if (diag2) {
+					if ((ACCESSING_LSB)
+						&& !(bad_parity_table[address >> 3] & (0x1 << (address & 0x7)))) {
+						bad_parity_table[address >> 3] |= 0x1 << (address & 0x7);
+						bad_parity_count++;
+					}
+					if ((ACCESSING_MSB)
+						&& !(bad_parity_table[address >> 3] & (0x2 << (address & 0x7)))) {
+						bad_parity_table[address >> 3] |= 0x2 << (address & 0x7);
+						bad_parity_count++;
+					}
+				} else if (bad_parity_table[address >> 3] & (0x3 << (address & 0x7))) {
+					if ((ACCESSING_LSB)
+						&& (bad_parity_table[address >> 3] & (0x1 << (address & 0x7)))) {
+						bad_parity_table[address >> 3] &= ~(0x1 << (address & 0x7));
+						bad_parity_count--;
+					}
+					if ((ACCESSING_MSB)
+						&& (bad_parity_table[address >> 3] & (0x2 << (address & 0x7)))) {
+						bad_parity_table[address >> 3] &= ~(0x2 << (address & 0x7));
+						bad_parity_count--;
+					}
 				}
-			}
-			else if (bad_parity_table[address >> 3] & (0x3 << (address & 0x7)))
-			{
-				if ((ACCESSING_LSB)
-					&& (bad_parity_table[address >> 3] & (0x1 << (address & 0x7))))
-				{
-					bad_parity_table[address >> 3] &= ~ (0x1 << (address & 0x7));
-					bad_parity_count--;
-				}
-				if ((ACCESSING_MSB)
-					&& (bad_parity_table[address >> 3] & (0x2 << (address & 0x7))))
-				{
-					bad_parity_table[address >> 3] &= ~ (0x2 << (address & 0x7));
-					bad_parity_count--;
-				}
-			}
-			break;
+				break;
 
-		case RAM_rw:
-			if (address > mmu_regs[the_seg][segment].slim)
-			{
-				/* out of segment limits : bus error */
+			case RAM_rw :
+				if (address > mmu_regs[the_seg][segment].slim) {
+					/* out of segment limits : bus error */
 
-			}
-			COMBINE_DATA((UINT16 *) (lisa_ram_ptr + address));
-			if (diag2)
-			{
-				if ((ACCESSING_LSB)
-					&& ! (bad_parity_table[address >> 3] & (0x1 << (address & 0x7))))
-				{
-					bad_parity_table[address >> 3] |= 0x1 << (address & 0x7);
-					bad_parity_count++;
 				}
-				if ((ACCESSING_MSB)
-					&& ! (bad_parity_table[address >> 3] & (0x2 << (address & 0x7))))
-				{
-					bad_parity_table[address >> 3] |= 0x2 << (address & 0x7);
-					bad_parity_count++;
+				COMBINE_DATA((UINT16*)(lisa_ram_ptr + address));
+				if (diag2) {
+					if ((ACCESSING_LSB)
+						&& !(bad_parity_table[address >> 3] & (0x1 << (address & 0x7)))) {
+						bad_parity_table[address >> 3] |= 0x1 << (address & 0x7);
+						bad_parity_count++;
+					}
+					if ((ACCESSING_MSB)
+						&& !(bad_parity_table[address >> 3] & (0x2 << (address & 0x7)))) {
+						bad_parity_table[address >> 3] |= 0x2 << (address & 0x7);
+						bad_parity_count++;
+					}
+				} else if (bad_parity_table[address >> 3] & (0x3 << (address & 0x7))) {
+					if ((ACCESSING_LSB)
+						&& (bad_parity_table[address >> 3] & (0x1 << (address & 0x7)))) {
+						bad_parity_table[address >> 3] &= ~(0x1 << (address & 0x7));
+						bad_parity_count--;
+					}
+					if ((ACCESSING_MSB)
+						&& (bad_parity_table[address >> 3] & (0x2 << (address & 0x7)))) {
+						bad_parity_table[address >> 3] &= ~(0x2 << (address & 0x7));
+						bad_parity_count--;
+					}
 				}
-			}
-			else if (bad_parity_table[address >> 3] & (0x3 << (address & 0x7)))
-			{
-				if ((ACCESSING_LSB)
-					&& (bad_parity_table[address >> 3] & (0x1 << (address & 0x7))))
-				{
-					bad_parity_table[address >> 3] &= ~ (0x1 << (address & 0x7));
-					bad_parity_count--;
-				}
-				if ((ACCESSING_MSB)
-					&& (bad_parity_table[address >> 3] & (0x2 << (address & 0x7))))
-				{
-					bad_parity_table[address >> 3] &= ~ (0x2 << (address & 0x7));
-					bad_parity_count--;
-				}
-			}
-			break;
+				break;
 
-		case IO:
-			lisa_IO_w((address & 0x00ffff) >> 1, data, mem_mask);
-			break;
+			case IO :
+				lisa_IO_w((address & 0x00ffff) >> 1, data, mem_mask);
+				break;
 
-		case RAM_stack_r:	/* read-only */
-		case RAM_r:			/* read-only */
-		case special_IO:	/* system ROMs : read-only ??? */
-		case invalid:		/* unmapped segment */
-			/* bus error */
+			case RAM_stack_r : /* read-only */
+			case RAM_r :       /* read-only */
+			case special_IO :  /* system ROMs : read-only ??? */
+			case invalid :     /* unmapped segment */
+				/* bus error */
 
-			break;
+				break;
 		}
 	}
 }
-
 
 /**
  * I/O Slot Memory
@@ -1751,231 +1580,215 @@ WRITE16_HANDLER ( lisa_w )
  */
 INLINE void cpu_board_control_access(offs_t offset)
 {
-	switch ((offset & 0x03ff) << 1)
-	{
-	case 0x0002:	/* Set DIAG1 Latch */
-	case 0x0000:	/* Reset DIAG1 Latch */
-		break;
-	case 0x0006:	/* Set Diag2 Latch */
-		diag2 = TRUE;
-		break;
-	case 0x0004:	/* ReSet Diag2 Latch */
-		diag2 = FALSE;
-		break;
-	case 0x000A:	/* SEG1 Context Selection bit SET */
-		seg |= 1;
-		break;
-	case 0x0008:	/* SEG1 Context Selection bit RESET */
-		seg &= ~1;
-		break;
-	case 0x000E:	/* SEG2 Context Selection bit SET */
-		seg |= 2;
-		break;
-	case 0x000C:	/* SEG2 Context Selection bit RESET */
-		seg &= ~2;
-		break;
-	case 0x0010:	/* SETUP register SET */
-		setup = TRUE;
-		break;
-	case 0x0012:	/* SETUP register RESET */
-		setup = FALSE;
-		break;
-	case 0x001A:	/* Enable Vertical Retrace Interrupt */
-		VTMSK = TRUE;
-		break;
-	case 0x0018:	/* Disable Vertical Retrace Interrupt */
-		VTMSK = FALSE;
-		set_VTIR(FALSE);
-		break;
-	case 0x0016:	/* Enable Soft Error Detect. */
-	case 0x0014:	/* Disable Soft Error Detect. */
-		break;
-	case 0x001E:	/* Enable Hard Error Detect */
-		test_parity = TRUE;
-		break;
-	case 0x001C:	/* Disable Hard Error Detect */
-		test_parity = FALSE;
-		set_parity_error_pending(FALSE);
-		break;
+	switch ((offset & 0x03ff) << 1) {
+		case 0x0002 : /* Set DIAG1 Latch */
+		case 0x0000 : /* Reset DIAG1 Latch */
+			break;
+		case 0x0006 : /* Set Diag2 Latch */
+			diag2 = TRUE;
+			break;
+		case 0x0004 : /* ReSet Diag2 Latch */
+			diag2 = FALSE;
+			break;
+		case 0x000A : /* SEG1 Context Selection bit SET */
+			seg |= 1;
+			break;
+		case 0x0008 : /* SEG1 Context Selection bit RESET */
+			seg &= ~1;
+			break;
+		case 0x000E : /* SEG2 Context Selection bit SET */
+			seg |= 2;
+			break;
+		case 0x000C : /* SEG2 Context Selection bit RESET */
+			seg &= ~2;
+			break;
+		case 0x0010 : /* SETUP register SET */
+			setup = TRUE;
+			break;
+		case 0x0012 : /* SETUP register RESET */
+			setup = FALSE;
+			break;
+		case 0x001A : /* Enable Vertical Retrace Interrupt */
+			VTMSK = TRUE;
+			break;
+		case 0x0018 : /* Disable Vertical Retrace Interrupt */
+			VTMSK = FALSE;
+			set_VTIR(FALSE);
+			break;
+		case 0x0016 : /* Enable Soft Error Detect. */
+		case 0x0014 : /* Disable Soft Error Detect. */
+			break;
+		case 0x001E : /* Enable Hard Error Detect */
+			test_parity = TRUE;
+			break;
+		case 0x001C : /* Disable Hard Error Detect */
+			test_parity = FALSE;
+			set_parity_error_pending(FALSE);
+			break;
 	}
 }
 
-static READ16_HANDLER ( lisa_IO_r )
+static READ16_HANDLER(lisa_IO_r)
 {
-	int answer=0;
+	int answer = 0;
 
-	switch ((offset & 0x7000) >> 12)
-	{
-	case 0x0:
-		/* Slot 0 Low */
-		break;
+	switch ((offset & 0x7000) >> 12) {
+		case 0x0 :
+			/* Slot 0 Low */
+			break;
 
-	case 0x1:
-		/* Slot 0 High */
-		break;
+		case 0x1 :
+			/* Slot 0 High */
+			break;
 
-	case 0x2:
-		/* Slot 1 Low */
-		break;
+		case 0x2 :
+			/* Slot 1 Low */
+			break;
 
-	case 0x3:
-		/* Slot 1 High */
-		break;
+		case 0x3 :
+			/* Slot 1 High */
+			break;
 
-	case 0x4:
-		/* Slot 2 Low */
-		break;
+		case 0x4 :
+			/* Slot 2 Low */
+			break;
 
-	case 0x5:
-		/* Slot 2 High */
-		break;
+		case 0x5 :
+			/* Slot 2 High */
+			break;
 
-	case 0x6:
-		if (! (offset & 0x800))
-		{
-			if (! (offset & 0x400))
-			{
-				/*if (ACCESSING_LSB)*/	/* Geez, who cares ? */
-					answer = lisa_fdc_ram[offset & 0x03ff] & 0xff;	/* right ??? */
+		case 0x6 :
+			if (!(offset & 0x800)) {
+				if (!(offset & 0x400)) {
+					/*if (ACCESSING_LSB)*/	/* Geez, who cares ? */
+					answer = lisa_fdc_ram[offset & 0x03ff] & 0xff; /* right ??? */
+				}
+			} else {
+				/* I/O Board Devices */
+				switch ((offset & 0x0600) >> 9) {
+					case 0 : /* serial ports control */
+						 /*
+						  * SCCBCTL           .EQU    $FCD241         ;SCC channel B control
+						  * ACTL            .EQU    2           ;offset to SCC channel A control
+						  * SCCDATA         .EQU    4           ;offset to SCC data regs
+						  */
+						break;
+
+					case 2 : /* parallel port */
+						 /* 1 VIA located at 0xD901 */
+						if (ACCESSING_LSB)
+							return via_read(1, (offset >> 2) & 0xf);
+						break;
+
+					case 3 : /* keyboard/mouse cops via */
+						 /* 1 VIA located at 0xDD81 */
+						if (ACCESSING_LSB)
+							return via_read(0, offset & 0xf);
+						break;
+				}
 			}
-		}
-		else
-		{
-			/* I/O Board Devices */
-			switch ((offset & 0x0600) >> 9)
-			{
-			case 0:	/* serial ports control */
-				/*
-				 * SCCBCTL           .EQU    $FCD241         ;SCC channel B control
-				 * ACTL            .EQU    2           ;offset to SCC channel A control
-				 * SCCDATA         .EQU    4           ;offset to SCC data regs
-				 */
-				break;
+			break;
 
-			case 2:	/* parallel port */
-				/* 1 VIA located at 0xD901 */
-				if (ACCESSING_LSB)
-					return via_read(1, (offset >> 2) & 0xf);
-				break;
+		case 0x7 :
+			/* CPU Board Devices */
+			switch ((offset & 0x0C00) >> 10) {
+				case 0x0 : /* cpu board control */
+					cpu_board_control_access(offset & 0x03ff);
+					break;
 
-			case 3:	/* keyboard/mouse cops via */
-				/* 1 VIA located at 0xDD81 */
-				if (ACCESSING_LSB)
-					return via_read(0, offset & 0xf);
-				break;
+				case 0x1 : /* Video Address Latch */
+					answer = video_address_latch;
+					break;
+
+				case 0x2 : /* Memory Error Address Latch */
+					answer = mem_err_addr_latch;
+					break;
+
+				case 0x3 : /* Status Register */
+					answer = 0;
+					if (!parity_error_pending)
+						answer |= 0x02;
+					if (!VTIR)
+						answer |= 0x04;
+					/* huh... we need to emulate some other bits */
+					break;
 			}
-		}
-		break;
-
-	case 0x7:
-		/* CPU Board Devices */
-		switch ((offset & 0x0C00) >> 10)
-		{
-		case 0x0:	/* cpu board control */
-			cpu_board_control_access(offset & 0x03ff);
 			break;
-
-		case 0x1:	/* Video Address Latch */
-			answer = video_address_latch;
-			break;
-
-		case 0x2:	/* Memory Error Address Latch */
-			answer = mem_err_addr_latch;
-			break;
-
-		case 0x3:	/* Status Register */
-			answer = 0;
-			if (! parity_error_pending)
-				answer |= 0x02;
-			if (! VTIR)
-				answer |= 0x04;
-			/* huh... we need to emulate some other bits */
-			break;
-		}
-		break;
 	}
 
 	return answer;
 }
 
-static WRITE16_HANDLER ( lisa_IO_w )
+static WRITE16_HANDLER(lisa_IO_w)
 {
-	switch ((offset & 0x7000) >> 12)
-	{
-	case 0x0:
-		/* Slot 0 Low */
-		break;
-
-	case 0x1:
-		/* Slot 0 High */
-		break;
-
-	case 0x2:
-		/* Slot 1 Low */
-		break;
-
-	case 0x3:
-		/* Slot 1 High */
-		break;
-
-	case 0x4:
-		/* Slot 2 Low */
-		break;
-
-	case 0x5:
-		/* Slot 2 High */
-		break;
-
-	case 0x6:
-		if (! (offset & 0x0800))
-		{
-			/* Floppy Disk Controller shared RAM */
-			if (! (offset & 0x0400))
-			{
-				if (ACCESSING_LSB)
-					lisa_fdc_ram[offset & 0x03ff] = data & 0xff;
-			}
-		}
-		else
-		{
-			/* I/O Board Devices */
-			switch ((offset & 0x0600) >> 9)
-			{
-			case 0:	/* serial ports control */
-				break;
-
-			case 2:	/* paralel port */
-				if (ACCESSING_LSB)
-					via_write(1, (offset >> 2) & 0xf, data & 0xff);
-				break;
-
-			case 3:	/* keyboard/mouse cops via */
-				if (ACCESSING_LSB)
-					via_write(0, offset & 0xf, data & 0xff);
-				break;
-			}
-		}
-		break;
-
-	case 0x7:
-		/* CPU Board Devices */
-		switch ((offset & 0x0C00) >> 10)
-		{
-		case 0x0:	/* cpu board control */
-			cpu_board_control_access(offset & 0x03ff);
+	switch ((offset & 0x7000) >> 12) {
+		case 0x0 :
+			/* Slot 0 Low */
 			break;
 
-		case 0x1:	/* Video Address Latch */
-			COMBINE_DATA(& video_address_latch);
-			videoram_ptr = ((UINT16 *)lisa_ram_ptr) + ((video_address_latch << 6) & 0xfc000);
-			/*
-			 * logerror("video address latch %X -> base address %X\n", video_address_latch,
-			 *               (video_address_latch << 7) & 0x1f8000);
-			 */
+		case 0x1 :
+			/* Slot 0 High */
 			break;
-		}
-		break;
+
+		case 0x2 :
+			/* Slot 1 Low */
+			break;
+
+		case 0x3 :
+			/* Slot 1 High */
+			break;
+
+		case 0x4 :
+			/* Slot 2 Low */
+			break;
+
+		case 0x5 :
+			/* Slot 2 High */
+			break;
+
+		case 0x6 :
+			if (!(offset & 0x0800)) {
+				/* Floppy Disk Controller shared RAM */
+				if (!(offset & 0x0400)) {
+					if (ACCESSING_LSB)
+						lisa_fdc_ram[offset & 0x03ff] = data & 0xff;
+				}
+			} else {
+				/* I/O Board Devices */
+				switch ((offset & 0x0600) >> 9) {
+					case 0 : /* serial ports control */
+						break;
+
+					case 2 : /* paralel port */
+						if (ACCESSING_LSB)
+							via_write(1, (offset >> 2) & 0xf, data & 0xff);
+						break;
+
+					case 3 : /* keyboard/mouse cops via */
+						if (ACCESSING_LSB)
+							via_write(0, offset & 0xf, data & 0xff);
+						break;
+				}
+			}
+			break;
+
+		case 0x7 :
+			/* CPU Board Devices */
+			switch ((offset & 0x0C00) >> 10) {
+				case 0x0 : /* cpu board control */
+					cpu_board_control_access(offset & 0x03ff);
+					break;
+
+				case 0x1 : /* Video Address Latch */
+					COMBINE_DATA(&video_address_latch);
+					videoram_ptr = ((UINT16*)lisa_ram_ptr) + ((video_address_latch << 6) & 0xfc000);
+					/*
+					 * logerror("video address latch %X -> base address %X\n", video_address_latch,
+					 *               (video_address_latch << 7) & 0x1f8000);
+					 */
+					break;
+			}
+			break;
 	}
 }
-
 

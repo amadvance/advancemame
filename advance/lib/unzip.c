@@ -173,7 +173,6 @@ static int ecd_read(adv_zip* zip)
 				zip->ecd64 = 0;
 			}
 
-
 			free(buf);
 			return 0;
 		}

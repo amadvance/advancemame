@@ -31,6 +31,7 @@
 #include "portable.h"
 
 #include "video.h"
+#include "extra.h"
 
 #include "log.h"
 #include "target.h"
@@ -47,21 +48,21 @@
 struct video_state_struct video_state;
 
 struct video_option_struct {
-	adv_bool initialized; /**< Initialized flag. */
-	adv_bool scan_single; /**< Allow singlescan modes. */
-	adv_bool scan_double; /**< Allow doublescan modes. */
-	adv_bool scan_interlace; /**< Allow interlace modes. */
-	adv_bool fast_change; /**< Allow the fast change. */
-	adv_bool mode_palette8; /**< Allow palette8 modes. */
-	adv_bool mode_bgr8; /**< Allow bgr8 modes. */
-	adv_bool mode_bgr15; /**< Allow bgr15 modes. */
-	adv_bool mode_bgr16; /**< Allow bgr16 modes. */
-	adv_bool mode_bgr24; /**< Allow bgr24 modes. */
-	adv_bool mode_bgr32; /**< Allow bgr32 modes. */
-	adv_bool mode_yuy2; /**< Allow yuy2 modes. */
-	adv_output output; /**< Output mode. */
-	adv_cursor cursor; /**< Cursor mode. */
-	unsigned overlay_size; /**< Overlay size. 0 for auto selection. */
+	adv_bool initialized;       /**< Initialized flag. */
+	adv_bool scan_single;       /**< Allow singlescan modes. */
+	adv_bool scan_double;       /**< Allow doublescan modes. */
+	adv_bool scan_interlace;    /**< Allow interlace modes. */
+	adv_bool fast_change;       /**< Allow the fast change. */
+	adv_bool mode_palette8;     /**< Allow palette8 modes. */
+	adv_bool mode_bgr8;         /**< Allow bgr8 modes. */
+	adv_bool mode_bgr15;        /**< Allow bgr15 modes. */
+	adv_bool mode_bgr16;        /**< Allow bgr16 modes. */
+	adv_bool mode_bgr24;        /**< Allow bgr24 modes. */
+	adv_bool mode_bgr32;        /**< Allow bgr32 modes. */
+	adv_bool mode_yuy2;         /**< Allow yuy2 modes. */
+	adv_output output;          /**< Output mode. */
+	adv_cursor cursor;          /**< Cursor mode. */
+	unsigned overlay_size;      /**< Overlay size. 0 for auto selection. */
 	char name[DEVICE_NAME_MAX]; /**< Name of the device. */
 };
 
@@ -616,27 +617,27 @@ unsigned video_capability_flags(unsigned flags)
 
 	/* clear default mode if it cannot be selected */
 	switch (flags & VIDEO_DRIVER_FLAGS_DEFAULT_MASK) {
-	case VIDEO_DRIVER_FLAGS_DEFAULT_PALETTE8:
+	case VIDEO_DRIVER_FLAGS_DEFAULT_PALETTE8 :
 		if ((flags & VIDEO_DRIVER_FLAGS_MODE_PALETTE8) == 0)
 			flags &= ~VIDEO_DRIVER_FLAGS_DEFAULT_MASK;
 		break;
-	case VIDEO_DRIVER_FLAGS_DEFAULT_BGR8:
+	case VIDEO_DRIVER_FLAGS_DEFAULT_BGR8 :
 		if ((flags & VIDEO_DRIVER_FLAGS_MODE_BGR8) == 0)
 			flags &= ~VIDEO_DRIVER_FLAGS_DEFAULT_MASK;
 		break;
-	case VIDEO_DRIVER_FLAGS_DEFAULT_BGR15:
+	case VIDEO_DRIVER_FLAGS_DEFAULT_BGR15 :
 		if ((flags & VIDEO_DRIVER_FLAGS_MODE_BGR15) == 0)
 			flags &= ~VIDEO_DRIVER_FLAGS_DEFAULT_MASK;
 		break;
-	case VIDEO_DRIVER_FLAGS_DEFAULT_BGR16:
+	case VIDEO_DRIVER_FLAGS_DEFAULT_BGR16 :
 		if ((flags & VIDEO_DRIVER_FLAGS_MODE_BGR16) == 0)
 			flags &= ~VIDEO_DRIVER_FLAGS_DEFAULT_MASK;
 		break;
-	case VIDEO_DRIVER_FLAGS_DEFAULT_BGR24:
+	case VIDEO_DRIVER_FLAGS_DEFAULT_BGR24 :
 		if ((flags & VIDEO_DRIVER_FLAGS_MODE_BGR24) == 0)
 			flags &= ~VIDEO_DRIVER_FLAGS_DEFAULT_MASK;
 		break;
-	case VIDEO_DRIVER_FLAGS_DEFAULT_BGR32:
+	case VIDEO_DRIVER_FLAGS_DEFAULT_BGR32 :
 		if ((flags & VIDEO_DRIVER_FLAGS_MODE_BGR32) == 0)
 			flags &= ~VIDEO_DRIVER_FLAGS_DEFAULT_MASK;
 		break;
@@ -661,12 +662,6 @@ unsigned video_fake_flags(unsigned flags)
 	return flags;
 }
 
-#define COMPARE(a, b) \
-	if (a < b) \
-		return -1; \
-	if (a > b) \
-		return 1
-
 /**
  * Compare two video mode.
  * \return Like strcmp.
@@ -676,8 +671,8 @@ int video_mode_compare(const adv_mode* a, const adv_mode* b)
 	/* we need to compare also the fake rgb flags not present in the driver data */
 	unsigned flags_a = mode_flags(a) & MODE_FLAGS_INTERNAL_MASK;
 	unsigned flags_b = mode_flags(b) & MODE_FLAGS_INTERNAL_MASK;
-	COMPARE(mode_driver(a), mode_driver(b));
-	COMPARE(flags_a, flags_b);
+	ADV_COMPARE_RETURN(mode_driver(a), mode_driver(b));
+	ADV_COMPARE_RETURN(flags_a, flags_b);
 	return mode_driver(a)->mode_compare(a->driver_mode, b->driver_mode);
 }
 
@@ -931,55 +926,55 @@ adv_error video_mode_generate_check(const char* driver, unsigned driver_flags, u
 	}
 
 	switch (flags & MODE_FLAGS_INDEX_MASK) {
-	case MODE_FLAGS_INDEX_PALETTE8:
+	case MODE_FLAGS_INDEX_PALETTE8 :
 		if ((driver_flags & VIDEO_DRIVER_FLAGS_MODE_PALETTE8) == 0) {
 			error_nolog_set("Mode palette8 not supported.\n");
 			return -1;
 		}
 		break;
-	case MODE_FLAGS_INDEX_BGR8:
+	case MODE_FLAGS_INDEX_BGR8 :
 		if ((driver_flags & VIDEO_DRIVER_FLAGS_MODE_BGR8) == 0) {
 			error_nolog_set("Mode bgr8 not supported.\n");
 			return -1;
 		}
 		break;
-	case MODE_FLAGS_INDEX_BGR15:
+	case MODE_FLAGS_INDEX_BGR15 :
 		if ((driver_flags & VIDEO_DRIVER_FLAGS_MODE_BGR15) == 0) {
 			error_nolog_set("Mode bgr15 not supported.\n");
 			return -1;
 		}
 		break;
-	case MODE_FLAGS_INDEX_BGR16:
+	case MODE_FLAGS_INDEX_BGR16 :
 		if ((driver_flags & VIDEO_DRIVER_FLAGS_MODE_BGR16) == 0) {
 			error_nolog_set("Mode bgr16 not supported.\n");
 			return -1;
 		}
 		break;
-	case MODE_FLAGS_INDEX_BGR24:
+	case MODE_FLAGS_INDEX_BGR24 :
 		if ((driver_flags & VIDEO_DRIVER_FLAGS_MODE_BGR24) == 0) {
 			error_nolog_set("Mode bgr24 not supported.\n");
 			return -1;
 		}
 		break;
-	case MODE_FLAGS_INDEX_BGR32:
+	case MODE_FLAGS_INDEX_BGR32 :
 		if ((driver_flags & VIDEO_DRIVER_FLAGS_MODE_BGR32) == 0) {
 			error_nolog_set("Mode bgr32 not supported.\n");
 			return -1;
 		}
 		break;
-	case MODE_FLAGS_INDEX_YUY2:
+	case MODE_FLAGS_INDEX_YUY2 :
 		if ((driver_flags & VIDEO_DRIVER_FLAGS_MODE_YUY2) == 0) {
 			error_nolog_set("Mode yuy2 not supported.\n");
 			return -1;
 		}
 		break;
-	case MODE_FLAGS_INDEX_TEXT:
+	case MODE_FLAGS_INDEX_TEXT :
 		if ((driver_flags & VIDEO_DRIVER_FLAGS_MODE_TEXT) == 0) {
 			error_nolog_set("Mode text not supported.\n");
 			return -1;
 		}
 		break;
-	default:
+	default :
 		error_nolog_set("Unknown index mode.\n");
 		return -1;
 	}
@@ -1177,21 +1172,21 @@ static inline void video_put_pixel_noclip(unsigned x, unsigned y, unsigned color
 {
 	unsigned char* line = video_write_line(y);
 	switch (video_bytes_per_pixel()) {
-	case 1:
+	case 1 :
 		line[x] = color & 0xFF;
 		break;
-	case 2:
+	case 2 :
 		line += 2 * x;
 		line[0] = color & 0xFF;
 		line[1] = (color >> 8) & 0xFF;
 		break;
-	case 3:
+	case 3 :
 		line += 3 * x;
 		line[0] = color & 0xFF;
 		line[1] = (color >> 8) & 0xFF;
 		line[2] = (color >> 16) & 0xFF;
 		break;
-	case 4:
+	case 4 :
 		line += 4 * x;
 		line[0] = color & 0xFF;
 		line[1] = (color >> 8) & 0xFF;

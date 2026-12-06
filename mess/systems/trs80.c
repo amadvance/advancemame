@@ -29,22 +29,22 @@
 #include "devices/basicdsk.h"
 #include "sound/speaker.h"
 
-#define FW	TRS80_FONT_W
-#define FH	TRS80_FONT_H
+#define FW TRS80_FONT_W
+#define FH TRS80_FONT_H
 
-static ADDRESS_MAP_START( mem_level1, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(mem_level1, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x0fff) AM_ROM
 	AM_RANGE(0x3800, 0x38ff) AM_READ(trs80_keyboard_r)
 	AM_RANGE(0x3c00, 0x3fff) AM_READWRITE(MRA8_RAM, trs80_videoram_w) AM_BASE(&videoram) AM_SIZE(&videoram_size)
 	AM_RANGE(0x4000, 0x7fff) AM_RAM
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( io_level1, ADDRESS_SPACE_IO, 8 )
+static ADDRESS_MAP_START(io_level1, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0xfe, 0xfe) AM_READ(trs80_port_xx_r)
 	AM_RANGE(0xff, 0xff) AM_READWRITE(trs80_port_ff_r, trs80_port_ff_w)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( mem_model1, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(mem_model1, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x2fff) AM_ROM
 	AM_RANGE(0x3000, 0x37df) AM_NOP
 	AM_RANGE(0x37e0, 0x37e3) AM_READWRITE(trs80_irq_status_r, trs80_motor_w)
@@ -61,29 +61,27 @@ static ADDRESS_MAP_START( mem_model1, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x4000, 0xffff) AM_RAM
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( io_model1, ADDRESS_SPACE_IO, 8 )
+static ADDRESS_MAP_START(io_model1, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0xfe, 0xfe) AM_READ(trs80_port_xx_r)
 	AM_RANGE(0xff, 0xff) AM_READWRITE(trs80_port_ff_r, trs80_port_ff_w)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( mem_model3, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(mem_model3, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x37ff) AM_ROM
 	AM_RANGE(0x3800, 0x38ff) AM_READ(trs80_keyboard_r)
 	AM_RANGE(0x3c00, 0x3fff) AM_READWRITE(MRA8_RAM, trs80_videoram_w) AM_BASE(&videoram) AM_SIZE(&videoram_size)
 	AM_RANGE(0x4000, 0xffff) AM_RAM
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( io_model3, ADDRESS_SPACE_IO, 8 )
+static ADDRESS_MAP_START(io_model3, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0xe0, 0xe3) AM_READWRITE(trs80_irq_status_r, trs80_irq_mask_w)
-	AM_RANGE(0xe4, 0xe4)	AM_WRITE(trs80_motor_w)
+	AM_RANGE(0xe4, 0xe4)    AM_WRITE(trs80_motor_w)
 	AM_RANGE(0xf0, 0xf0) AM_READWRITE(wd179x_status_r, wd179x_command_w)
 	AM_RANGE(0xf1, 0xf1) AM_READWRITE(wd179x_track_r, wd179x_track_w)
 	AM_RANGE(0xf2, 0xf2) AM_READWRITE(wd179x_sector_r, wd179x_sector_w)
 	AM_RANGE(0xf3, 0xf3) AM_READWRITE(wd179x_data_r, wd179x_data_w)
 	AM_RANGE(0xff, 0xff) AM_READWRITE(trs80_port_ff_r, trs80_port_ff_w)
 ADDRESS_MAP_END
-
-
 
 /*
  *    w/o SHIFT                             with SHIFT
@@ -110,21 +108,21 @@ ADDRESS_MAP_END
  *     only the shift bit was there in the TRS80
  */
 
-INPUT_PORTS_START( trs80 )
+INPUT_PORTS_START(trs80)
 	PORT_START /* IN0 */
-	PORT_DIPNAME(	  0x80, 0x80,	"Floppy Disc Drives")
-	PORT_DIPSETTING(	0x00, DEF_STR( Off ) )
-	PORT_DIPSETTING(	0x80, DEF_STR( On ) )
-	PORT_DIPNAME(	  0x40, 0x40,	"Video RAM") PORT_CODE(KEYCODE_F1)
-	PORT_DIPSETTING(	0x40, "7 bit" )
-	PORT_DIPSETTING(	0x00, "8 bit" )
-	PORT_DIPNAME(	  0x20, 0x00,	"Virtual Tape") PORT_CODE(KEYCODE_F2)
-	PORT_DIPSETTING(	0x00, DEF_STR( Off ) )
-	PORT_DIPSETTING(	0x20, DEF_STR( On ) )
-	PORT_BIT(	  0x08, 0x00, IPT_KEYBOARD) PORT_NAME("NMI") PORT_CODE(KEYCODE_F4)
-	PORT_BIT(	  0x04, 0x00, IPT_KEYBOARD) PORT_NAME("Tape start") PORT_CODE(KEYCODE_F5)
-	PORT_BIT(	  0x02, 0x00, IPT_KEYBOARD) PORT_NAME("Tape stop") PORT_CODE(KEYCODE_F6)
-	PORT_BIT(	  0x01, 0x00, IPT_KEYBOARD) PORT_NAME("Tape rewind") PORT_CODE(KEYCODE_F7)
+	PORT_DIPNAME(0x80, 0x80, "Floppy Disc Drives")
+	PORT_DIPSETTING(0x00, DEF_STR(Off))
+	PORT_DIPSETTING(0x80, DEF_STR(On))
+	PORT_DIPNAME(0x40, 0x40, "Video RAM") PORT_CODE(KEYCODE_F1)
+	PORT_DIPSETTING(0x40, "7 bit")
+	PORT_DIPSETTING(0x00, "8 bit")
+	PORT_DIPNAME(0x20, 0x00, "Virtual Tape") PORT_CODE(KEYCODE_F2)
+	PORT_DIPSETTING(0x00, DEF_STR(Off))
+	PORT_DIPSETTING(0x20, DEF_STR(On))
+	PORT_BIT(0x08, 0x00, IPT_KEYBOARD) PORT_NAME("NMI") PORT_CODE(KEYCODE_F4)
+	PORT_BIT(0x04, 0x00, IPT_KEYBOARD) PORT_NAME("Tape start") PORT_CODE(KEYCODE_F5)
+	PORT_BIT(0x02, 0x00, IPT_KEYBOARD) PORT_NAME("Tape stop") PORT_CODE(KEYCODE_F6)
+	PORT_BIT(0x01, 0x00, IPT_KEYBOARD) PORT_NAME("Tape rewind") PORT_CODE(KEYCODE_F7)
 
 	PORT_START /* KEY ROW 0 */
 	PORT_BIT(0x01, 0x00, IPT_KEYBOARD) PORT_NAME("0.0: @") PORT_CODE(KEYCODE_ASTERISK)
@@ -212,30 +210,30 @@ INPUT_PORTS_END
 
 static gfx_layout trs80_charlayout_normal_width =
 {
-	FW,FH,			/* 6 x 12 characters */
-	256,			/* 256 characters */
-	1,				/* 1 bits per pixel */
-	{ 0 },			/* no bitplanes; 1 bit per pixel */
+	FW, FH, /* 6 x 12 characters */
+	256,    /* 256 characters */
+	1,      /* 1 bits per pixel */
+	{ 0 },  /* no bitplanes; 1 bit per pixel */
 	/* x offsets */
 	{ 0, 1, 2, 3, 4, 5 },
 	/* y offsets */
-	{  0*8, 1*8, 2*8, 3*8, 4*8, 5*8,
-	   6*8, 7*8, 8*8, 9*8,10*8,11*8 },
-	8*FH		   /* every char takes FH bytes */
+	{ 0 * 8, 1 * 8, 2 * 8, 3 * 8, 4 * 8, 5 * 8,
+	  6 * 8, 7 * 8, 8 * 8, 9 * 8, 10 * 8, 11 * 8 },
+	8 * FH /* every char takes FH bytes */
 };
 
 static gfx_layout trs80_charlayout_double_width =
 {
-	FW*2,FH,	   /* FW*2 x FH*3 characters */
-	256,		   /* 256 characters */
-	1,			   /* 1 bits per pixel */
-	{ 0 },		   /* no bitplanes; 1 bit per pixel */
+	FW * 2, FH, /* FW*2 x FH*3 characters */
+	256,        /* 256 characters */
+	1,          /* 1 bits per pixel */
+	{ 0 },      /* no bitplanes; 1 bit per pixel */
 	/* x offsets double width: use each bit twice */
 	{ 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5 },
 	/* y offsets */
-	{  0*8, 1*8, 2*8, 3*8, 4*8, 5*8,
-	   6*8, 7*8, 8*8, 9*8,10*8,11*8 },
-	8*FH		   /* every char takes FH bytes */
+	{ 0 * 8, 1 * 8, 2 * 8, 3 * 8, 4 * 8, 5 * 8,
+	  6 * 8, 7 * 8, 8 * 8, 9 * 8, 10 * 8, 11 * 8 },
+	8 * FH /* every char takes FH bytes */
 };
 
 static gfx_decode trs80_gfxdecodeinfo[] =
@@ -247,38 +245,35 @@ static gfx_decode trs80_gfxdecodeinfo[] =
 
 static unsigned char trs80_palette[] =
 {
-   0x00,0x00,0x00,
-   0xff,0xff,0xff
+	0x00, 0x00, 0x00,
+	0xff, 0xff, 0xff
 };
 
 static unsigned short trs80_colortable[] =
 {
-	0,1 	/* white on black */
+	0, 1 /* white on black */
 };
-
-
 
 /**
  * Initialise the palette
  */
-static PALETTE_INIT( trs80 )
+static PALETTE_INIT(trs80)
 {
-	palette_set_colors(0, trs80_palette, sizeof(trs80_palette)/3);
-	memcpy(colortable,trs80_colortable,sizeof(trs80_colortable));
+	palette_set_colors(0, trs80_palette, sizeof(trs80_palette) / 3);
+	memcpy(colortable, trs80_colortable, sizeof(trs80_colortable));
 }
 
-static INT16 speaker_levels[3] = {0.0*32767,0.46*32767,0.85*32767};
+static INT16 speaker_levels[3] = { 0.0 * 32767, 0.46 * 32767, 0.85 * 32767 };
 
 static struct Speaker_interface speaker_interface =
 {
-	3,				/* optional: number of different levels */
-	speaker_levels	/* optional: level lookup table */
+	3,             /* optional: number of different levels */
+	speaker_levels /* optional: level lookup table */
 };
 
-
-static MACHINE_DRIVER_START( level1 )
+static MACHINE_DRIVER_START(level1)
 	/* basic machine hardware */
-	MDRV_CPU_ADD_TAG("main", Z80, 1796000)        /* 1.796 Mhz */
+	MDRV_CPU_ADD_TAG("main", Z80, 1796000) /* 1.796 Mhz */
 	MDRV_CPU_PROGRAM_MAP(mem_level1, 0)
 	MDRV_CPU_IO_MAP(io_level1, 0)
 	MDRV_CPU_VBLANK_INT(trs80_frame_interrupt, 1)
@@ -287,19 +282,19 @@ static MACHINE_DRIVER_START( level1 )
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(1)
 
-	MDRV_MACHINE_START( trs80 )
+	MDRV_MACHINE_START(trs80)
 
-    /* video hardware */
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	MDRV_SCREEN_SIZE(64*FW, 16*FH)
-	MDRV_VISIBLE_AREA(0*FW,64*FW-1,0*FH,16*FH-1)
-	MDRV_GFXDECODE( trs80_gfxdecodeinfo )
-	MDRV_PALETTE_LENGTH(sizeof(trs80_palette)/sizeof(trs80_palette[0])/3)
-	MDRV_COLORTABLE_LENGTH(sizeof(trs80_colortable)/sizeof(trs80_colortable[0]))
-	MDRV_PALETTE_INIT( trs80 )
+	MDRV_SCREEN_SIZE(64 * FW, 16 * FH)
+	MDRV_VISIBLE_AREA(0 * FW, 64 * FW - 1, 0 * FH, 16 * FH - 1)
+	MDRV_GFXDECODE(trs80_gfxdecodeinfo)
+	MDRV_PALETTE_LENGTH(sizeof(trs80_palette) / sizeof(trs80_palette[0]) / 3)
+	MDRV_COLORTABLE_LENGTH(sizeof(trs80_colortable) / sizeof(trs80_colortable[0]))
+	MDRV_PALETTE_INIT(trs80)
 
-	MDRV_VIDEO_START( trs80 )
-	MDRV_VIDEO_UPDATE( trs80 )
+	MDRV_VIDEO_START(trs80)
+	MDRV_VIDEO_UPDATE(trs80)
 
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
@@ -308,159 +303,149 @@ static MACHINE_DRIVER_START( level1 )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.00)
 MACHINE_DRIVER_END
 
-
-static MACHINE_DRIVER_START( model1 )
-	MDRV_IMPORT_FROM( level1 )
-	MDRV_CPU_MODIFY( "main" )
-	MDRV_CPU_PROGRAM_MAP( mem_model1, 0 )
-	MDRV_CPU_IO_MAP( io_model1, 0 )
+static MACHINE_DRIVER_START(model1)
+	MDRV_IMPORT_FROM(level1)
+	MDRV_CPU_MODIFY("main")
+	MDRV_CPU_PROGRAM_MAP(mem_model1, 0)
+	MDRV_CPU_IO_MAP(io_model1, 0)
 MACHINE_DRIVER_END
 
-
-static MACHINE_DRIVER_START( model3 )
-	MDRV_IMPORT_FROM( level1 )
-	MDRV_CPU_MODIFY( "main" )
-	MDRV_CPU_PROGRAM_MAP( mem_model3, 0 )
-	MDRV_CPU_IO_MAP( io_model3, 0 )
+static MACHINE_DRIVER_START(model3)
+	MDRV_IMPORT_FROM(level1)
+	MDRV_CPU_MODIFY("main")
+	MDRV_CPU_PROGRAM_MAP(mem_model3, 0)
+	MDRV_CPU_IO_MAP(io_model3, 0)
 	MDRV_CPU_VBLANK_INT(trs80_frame_interrupt, 2)
 MACHINE_DRIVER_END
 
 ROM_START(trs80)
-	ROM_REGION(0x10000, REGION_CPU1,0)
-	ROM_LOAD("level1.rom",  0x0000, 0x1000, CRC(70d06dff) SHA1(20d75478fbf42214381e05b14f57072f3970f765))
+	ROM_REGION(0x10000, REGION_CPU1, 0)
+	ROM_LOAD("level1.rom", 0x0000, 0x1000, CRC(70d06dff) SHA1(20d75478fbf42214381e05b14f57072f3970f765))
 
-	ROM_REGION(0x00c00, REGION_GFX1,0)
+	ROM_REGION(0x00c00, REGION_GFX1, 0)
 	ROM_LOAD("trs80m1.chr", 0x0800, 0x0400, CRC(0033f2b9) SHA1(0d2cd4197d54e2e872b515bbfdaa98efe502eda7))
 ROM_END
-
 
 ROM_START(trs80l2)
-	ROM_REGION(0x10000, REGION_CPU1,0)
-	ROM_LOAD("trs80.z33",   0x0000, 0x1000, CRC(83dbbbe2) SHA1(b013edb75b934693128baf105f75f47a359c47ae))
-	ROM_LOAD("trs80.z34",   0x1000, 0x1000, CRC(05818718) SHA1(43c538ca77623af6417474ca5b95fb94205500c1))
-	ROM_LOAD("trs80.zl2",   0x2000, 0x1000, CRC(306e5d66) SHA1(1e1abcfb5b02d4567cf6a81ffc35318723442369))
+	ROM_REGION(0x10000, REGION_CPU1, 0)
+	ROM_LOAD("trs80.z33", 0x0000, 0x1000, CRC(83dbbbe2) SHA1(b013edb75b934693128baf105f75f47a359c47ae))
+	ROM_LOAD("trs80.z34", 0x1000, 0x1000, CRC(058 18718) SHA1(43c538ca77623af6417474ca5b95fb94205500c1))
+	ROM_LOAD("trs80.zl2", 0x2000, 0x1000, CRC(306e5d66) SHA1(1e1abcfb5b02d4567cf6a81ffc35318723442369))
 
-	ROM_REGION(0x00c00, REGION_GFX1,0)
+	ROM_REGION(0x00c00, REGION_GFX1, 0)
 	ROM_LOAD("trs80m1.chr", 0x0800, 0x0400, CRC(0033f2b9) SHA1(0d2cd4197d54e2e872b515bbfdaa98efe502eda7))
 ROM_END
-
 
 ROM_START(trs80l2a)
-	ROM_REGION(0x10000, REGION_CPU1,0)
-	ROM_LOAD("trs80alt.z33",0x0000, 0x1000, CRC(be46faf5) SHA1(0e63fc11e207bfd5288118be5d263e7428cc128b))
-	ROM_LOAD("trs80alt.z34",0x1000, 0x1000, CRC(6c791c2d) SHA1(2a38e0a248f6619d38f1a108eea7b95761cf2aee))
-	ROM_LOAD("trs80alt.zl2",0x2000, 0x1000, CRC(55b3ad13) SHA1(6279f6a68f927ea8628458b278616736f0b3c339))
+	ROM_REGION(0x10000, REGION_CPU1, 0)
+	ROM_LOAD("trs80alt.z33", 0x0000, 0x1000, CRC(be46faf5) SHA1(0e63fc11e207bfd5288118be5d263e7428cc128b))
+	ROM_LOAD("trs80alt.z34", 0x1000, 0x1000, CRC(6c791c2d) SHA1(2a38e0a248f6619d38f1a108eea7b95761cf2aee))
+	ROM_LOAD("trs80alt.zl2", 0x2000, 0x1000, CRC(55b3ad13) SHA1(6279f6a68f927ea8628458b278616736f0b3c339))
 
-	ROM_REGION(0x00c00, REGION_GFX1,0)
+	ROM_REGION(0x00c00, REGION_GFX1, 0)
 	ROM_LOAD("trs80m1.chr", 0x0800, 0x0400, CRC(0033f2b9) SHA1(0d2cd4197d54e2e872b515bbfdaa98efe502eda7))
 ROM_END
 
-
 ROM_START(sys80)
-	ROM_REGION(0x10000, REGION_CPU1,0)
-	ROM_LOAD("sys80rom.1",  0x0000, 0x1000, CRC(8f5214de) SHA1(d8c052be5a2d0ec74433043684791d0554bf203b))
-	ROM_LOAD("sys80rom.2",  0x1000, 0x1000, CRC(46e88fbf) SHA1(a3ca32757f269e09316e1e91ba1502774e2f5155))
-	ROM_LOAD("trs80.zl2",  0x2000, 0x1000, CRC(306e5d66) SHA1(1e1abcfb5b02d4567cf6a81ffc35318723442369))
+	ROM_REGION(0x10000, REGION_CPU1, 0)
+	ROM_LOAD("sys80rom.1", 0x0000, 0x1000, CRC(8f5214de) SHA1(d8c052be5a2d0ec74433043684791d0554bf203b))
+	ROM_LOAD("sys80rom.2", 0x1000, 0x1000, CRC(46e88fbf) SHA1(a3ca32757f269e09316e1e91ba1502774e2f5155))
+	ROM_LOAD("trs80.zl2", 0x2000, 0x1000, CRC(306e5d66) SHA1(1e1abcfb5b02d4567cf6a81ffc35318723442369))
 
-	ROM_REGION(0x00c00, REGION_GFX1,0)
+	ROM_REGION(0x00c00, REGION_GFX1, 0)
 	ROM_LOAD("trs80m1.chr", 0x0800, 0x0400, CRC(0033f2b9) SHA1(0d2cd4197d54e2e872b515bbfdaa98efe502eda7))
 ROM_END
 
 ROM_START(lnw80)
-	ROM_REGION(0x10000, REGION_CPU1,0)
-	ROM_LOAD("lnw_a.bin",  0x0000, 0x0800, CRC(e09f7e91) SHA1(cd28e72efcfebde6cf1c7dbec4a4880a69e683da))
+	ROM_REGION(0x10000, REGION_CPU1, 0)
+	ROM_LOAD("lnw_a.bin", 0x0000, 0x0800, CRC(e09f7e91) SHA1(cd28e72efcfebde6cf1c7dbec4a4880a69e683da))
 	ROM_LOAD("lnw_a1.bin", 0x0800, 0x0800, CRC(ac297d99) SHA1(ccf31d3f9d02c3b68a0ee3be4984424df0e83ab0))
-	ROM_LOAD("lnw_b.bin",  0x1000, 0x0800, CRC(c4303568) SHA1(13e3d81c6f0de0e93956fa58c465b5368ea51682))
+	ROM_LOAD("lnw_b.bin", 0x1000, 0x0800, CRC(c4303568) SHA1(13e3d81c6f0de0e93956fa58c465b5368ea51682))
 	ROM_LOAD("lnw_b1.bin", 0x1800, 0x0800, CRC(3a5ea239) SHA1(8c489670977892d7f2bfb098f5df0b4dfa8fbba6))
-	ROM_LOAD("lnw_c.bin",  0x2000, 0x0800, CRC(2ba025d7) SHA1(232efbe23c3f5c2c6655466ebc0a51cf3697be9b))
+	ROM_LOAD("lnw_c.bin", 0x2000, 0x0800, CRC(2ba025d7) SHA1(232efbe23c3f5c2c6655466ebc0a51cf3697be9b))
 	ROM_LOAD("lnw_c1.bin", 0x2800, 0x0800, CRC(ed547445) SHA1(20102de89a3ee4a65366bc2d62be94da984a156b))
 
-	ROM_REGION(0x01000, REGION_GFX1,0)
-	ROM_LOAD("lnw_chr.bin",0x0800, 0x0800, CRC(c89b27df) SHA1(be2a009a07e4378d070002a558705e9a0de59389))
+	ROM_REGION(0x01000, REGION_GFX1, 0)
+	ROM_LOAD("lnw_chr.bin", 0x0800, 0x0800, CRC(c89b27df) SHA1(be2a009a07e4378d070002a558705e9a0de59389))
 ROM_END
 
 ROM_START(trs80m3)
-	ROM_REGION(0x10000, REGION_CPU1,0)
+	ROM_REGION(0x10000, REGION_CPU1, 0)
 	ROM_LOAD("trs80m3.rom", 0x0000, 0x3800, CRC(bddbf843))
 
-	ROM_REGION(0x00c00, REGION_GFX1,0)
+	ROM_REGION(0x00c00, REGION_GFX1, 0)
 	ROM_LOAD("trs80m1.chr", 0x0800, 0x0400, CRC(0033f2b9) SHA1(0d2cd4197d54e2e872b515bbfdaa98efe502eda7))
 ROM_END
 
-
-static void trs80_cassette_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+static void trs80_cassette_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
 	/* cassette */
-	switch(state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case DEVINFO_INT_TYPE:							info->i = IO_CASSETTE; break;
-		case DEVINFO_INT_READABLE:						info->i = 1; break;
-		case DEVINFO_INT_WRITEABLE:						info->i = 0; break;
-		case DEVINFO_INT_CREATABLE:						info->i = 0; break;
-		case DEVINFO_INT_COUNT:							info->i = 1; break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case DEVINFO_INT_TYPE :                                                  info->i = IO_CASSETTE; break;
+	case DEVINFO_INT_READABLE :                                              info->i = 1; break;
+	case DEVINFO_INT_WRITEABLE :                                             info->i = 0; break;
+	case DEVINFO_INT_CREATABLE :                                             info->i = 0; break;
+	case DEVINFO_INT_COUNT :                                                 info->i = 1; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case DEVINFO_PTR_LOAD:							info->load = device_load_trs80_cas; break;
-		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_trs80_cas; break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case DEVINFO_PTR_LOAD :                                                  info->load = device_load_trs80_cas; break;
+	case DEVINFO_PTR_UNLOAD :                                                info->unload = device_unload_trs80_cas; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "cas"); break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case DEVINFO_STR_FILE_EXTENSIONS :                               strcpy(info->s = device_temp_str(), "cas"); break;
 	}
 }
 
-static void trs80_quickload_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+static void trs80_quickload_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
 	/* quickload */
-	switch(state)
-	{
-		/* the following bits of info are returned as NULL-terminated strings */
-		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "cmd"); break;
+	switch (state) {
+	/* the following bits of info are returned as NULL-terminated strings */
+	case DEVINFO_STR_FILE_EXTENSIONS :                               strcpy(info->s = device_temp_str(), "cmd"); break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case DEVINFO_PTR_QUICKLOAD_LOAD:				info->f = (genf *) quickload_load_trs80_cmd; break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case DEVINFO_PTR_QUICKLOAD_LOAD :                                info->f = (genf*)quickload_load_trs80_cmd; break;
 
-		/* the following bits of info are returned as doubles */
-		case DEVINFO_FLOAT_QUICKLOAD_DELAY:				info->d = 0.5; break;
+	/* the following bits of info are returned as doubles */
+	case DEVINFO_FLOAT_QUICKLOAD_DELAY :                             info->d = 0.5; break;
 
-		default:										quickload_device_getinfo(devclass, state, info); break;
+	default :                                                                                quickload_device_getinfo(devclass, state, info); break;
 	}
 }
 
 SYSTEM_CONFIG_START(trs80)
-	CONFIG_DEVICE(trs80_quickload_getinfo)
-	CONFIG_DEVICE(trs80_cassette_getinfo)
+CONFIG_DEVICE(trs80_quickload_getinfo)
+CONFIG_DEVICE(trs80_cassette_getinfo)
 SYSTEM_CONFIG_END
 
-
-static void trs8012_floppy_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+static void trs8012_floppy_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
 	/* floppy */
-	switch(state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case DEVINFO_INT_COUNT:							info->i = 4; break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case DEVINFO_INT_COUNT :                                                 info->i = 4; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case DEVINFO_PTR_LOAD:							info->load = device_load_trs80_floppy; break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case DEVINFO_PTR_LOAD :                                                  info->load = device_load_trs80_floppy; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "dsk"); break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case DEVINFO_STR_FILE_EXTENSIONS :                               strcpy(info->s = device_temp_str(), "dsk"); break;
 
-		default:										legacybasicdsk_device_getinfo(devclass, state, info); break;
+	default :                                                                                legacybasicdsk_device_getinfo(devclass, state, info); break;
 	}
 }
 
 SYSTEM_CONFIG_START(trs8012)
-	CONFIG_IMPORT_FROM(trs80)
-	CONFIG_DEVICE(trs8012_floppy_getinfo)
+CONFIG_IMPORT_FROM(trs80)
+CONFIG_DEVICE(trs8012_floppy_getinfo)
 SYSTEM_CONFIG_END
 
-
 /* YEAR  NAME	  PARENT	 COMPAT	MACHINE   INPUT	 INIT  CONFIG	COMPANY	 FULLNAME */
-COMP( 1977, trs80,    0,		 0,		level1,   trs80, 0,    trs80,	"Tandy Radio Shack",  "TRS-80 Model I (Level I Basic)" , 0)
-COMP( 1978, trs80l2,  trs80,	 0,		model1,   trs80, 0,    trs8012,	"Tandy Radio Shack",  "TRS-80 Model I (Radio Shack Level II Basic)" , 0)
-COMP( 1978, trs80l2a, trs80,	 0,		model1,   trs80, 0,    trs8012,	"Tandy Radio Shack",  "TRS-80 Model I (R/S L2 Basic)" , 0)
-COMP( 1980, sys80,    trs80,	 0,		model1,   trs80, 0,    trs8012,	"EACA Computers Ltd.","System-80" , 0)
-COMP( 1981, lnw80,    trs80,	 0,		model1,   trs80, 0,    trs8012,	"LNW Research","LNW-80", GAME_NOT_WORKING )
-COMP( 1980, trs80m3,  trs80,	 0,		model3,   trs80, 0,    trs8012,	"Tandy Radio Shack",  "TRS-80 Model III", GAME_NOT_WORKING )
+COMP(1977, trs80, 0, 0, level1, trs80, 0, trs80, "Tandy Radio Shack", "TRS-80 Model I (Level I Basic)", 0)
+COMP(1978, trs80l2, trs80, 0, model1, trs80, 0, trs8012, "Tandy Radio Shack", "TRS-80 Model I (Radio Shack Level II Basic)", 0)
+COMP(1978, trs80l2a, trs80, 0, model1, trs80, 0, trs8012, "Tandy Radio Shack", "TRS-80 Model I (R/S L2 Basic)", 0)
+COMP(1980, sys80, trs80, 0, model1, trs80, 0, trs8012, "EACA Computers Ltd.", "System-80", 0)
+COMP(1981, lnw80, trs80, 0, model1, trs80, 0, trs8012, "LNW Research", "LNW-80", GAME_NOT_WORKING)
+COMP(1980, trs80m3, trs80, 0, model3, trs80, 0, trs8012, "Tandy Radio Shack", "TRS-80 Model III", GAME_NOT_WORKING)
+

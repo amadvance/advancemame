@@ -18,8 +18,7 @@
 #define VFLAG  0x02
 #define CFLAG  0x01
 
-enum
-{
+enum {
 	H8_E0 = 1,
 	H8_E1,
 	H8_E2,
@@ -34,8 +33,7 @@ enum
 };
 
 /* external interrupt lines */
-enum
-{
+enum {
 	H8_IRQ0 = 0,
 	H8_IRQ1,
 	H8_IRQ2,
@@ -45,16 +43,15 @@ enum
 };
 
 /* I/O ports */
-enum
-{
+enum {
 	/* digital I/O ports */
-	H8_PORT4 = 0,	/* 0 */
-	H8_PORT6,	/* 1 */
-	H8_PORT7,	/* 2 */
-	H8_PORT8,	/* 3 */
-	H8_PORT9,	/* 4 */
-	H8_PORTA,	/* 5 */
-	H8_PORTB,	/* 6 */
+	H8_PORT4 = 0, /* 0 */
+	H8_PORT6,     /* 1 */
+	H8_PORT7,     /* 2 */
+	H8_PORT8,     /* 3 */
+	H8_PORT9,     /* 4 */
+	H8_PORTA,     /* 5 */
+	H8_PORTB,     /* 6 */
 
 	/* analog inputs */
 	H8_ADC_0_H = 0x10,
@@ -71,9 +68,10 @@ enum
 	H8_SERIAL_B
 };
 
-void h8_3002_get_info(UINT32 state, union cpuinfo *info);
+void h8_3002_get_info(UINT32 state, union cpuinfo* info);
 
 void h8_3002_InterruptRequest(UINT8 source);
 void h8_3002_adc_trigger(void);
 
 #endif
+

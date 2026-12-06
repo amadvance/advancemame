@@ -62,10 +62,10 @@ static struct {
 	int input_state;
 	int output_state;
 
-	void *timer;
-} blaster={ {0} } ;
+	void* timer;
+} blaster = { { 0 } };
 
-void soundblaster_config(const SOUNDBLASTER_CONFIG *config)
+void soundblaster_config(const SOUNDBLASTER_CONFIG* config)
 {
 	blaster.config = *config;
 }
@@ -74,41 +74,40 @@ void soundblaster_reset(void)
 {
 	if (blaster.timer)
 		blaster.timer = NULL;
-	blaster.on=0;
-	blaster.mode=OFF;
-	blaster.input_state=0;
-	blaster.output_state=0;
-	blaster.frequency=0;
+	blaster.on = 0;
+	blaster.mode = OFF;
+	blaster.input_state = 0;
+	blaster.output_state = 0;
+	blaster.frequency = 0;
 }
 
-
- READ8_HANDLER( soundblaster_r )
+READ8_HANDLER(soundblaster_r)
 {
-	int data=0;
+	int data = 0;
 	switch (offset) {
-	case 0xa: /* data input */
+	case 0xa : /* data input */
 		switch (blaster.input_state) {
-		case 0:
-			data=0xaa;
+		case 0 :
+			data = 0xaa;
 			break;
-		case 1: /* version high */
-			data=blaster.config.version.major;
+		case 1 : /* version high */
+			data = blaster.config.version.major;
 			blaster.input_state++;
 			break;
-		case 2: /* version low */
-			data=blaster.config.version.minor;
-			blaster.input_state=0;
+		case 2 : /* version low */
+			data = blaster.config.version.minor;
+			blaster.input_state = 0;
 			break;
-		case 3: /* speaker state */
-			data=blaster.on?0xff:0;
-			blaster.input_state=0;
+		case 3 : /* speaker state */
+			data = blaster.on ? 0xff : 0;
+			blaster.input_state = 0;
 			break;
 		}
 		break;
-	case 0xc: /* status */
+	case 0xc : /* status */
 		break;
-	case 0xe: /* busy */
-		data=0x80;
+	case 0xe : /* busy */
+		data = 0x80;
 		break;
 	}
 	return data;
@@ -117,39 +116,39 @@ void soundblaster_reset(void)
 static int soundblaster_operation(int data)
 {
 	switch (data) {
-	case 0x10: /*play*/ return 1;
-	case 0x40: /* set samplerate */ return 1;
+	case 0x10 : /*play*/ return 1;
+	case 0x40 : /* set samplerate */ return 1;
 
-	case 0xd0: /* dma break */ break;
-	case 0xd4: /* dma continue */ break;
-	case 0xd1: blaster.on=1; break;
-	case 0xd3: blaster.on=0; break;
-	case 0xd8: /* read speaker */ blaster.input_state=3; break;
-	case 0xe1: /* read version */ blaster.input_state=1; break;
+	case 0xd0 : /* dma break */ break;
+	case 0xd4 : /* dma continue */ break;
+	case 0xd1 : blaster.on = 1; break;
+	case 0xd3 : blaster.on = 0; break;
+	case 0xd8 : /* read speaker */ blaster.input_state = 3; break;
+	case 0xe1 : /* read version */ blaster.input_state = 1; break;
 	}
 	return 0;
 }
-	
-WRITE8_HANDLER( soundblaster_w )
+
+WRITE8_HANDLER(soundblaster_w)
 {
 	switch (offset) {
-	case 6: 
-		if (data!=0) { /* reset */
-		} else { /* reset off */
+	case 6 :
+		if (data != 0) { /* reset */
+		} else {         /* reset off */
 		}
 		break;
-	case 0xc: /* operation, data */
+	case 0xc : /* operation, data */
 		switch (blaster.output_state) {
-		case 0:
-			blaster.output_state=soundblaster_operation(data);
+		case 0 :
+			blaster.output_state = soundblaster_operation(data);
 			break;
-		case 1:
-			blaster.frequency=(int)(1000000.0/(256-data));
-			blaster.output_state=0;
+		case 1 :
+			blaster.frequency = (int)(1000000.0 / (256 - data));
+			blaster.output_state = 0;
 			break;
-		case 10:
+		case 10 :
 			DAC_data_w(0, data);
-			blaster.output_state=0;
+			blaster.output_state = 0;
 			break;
 		}
 		break;

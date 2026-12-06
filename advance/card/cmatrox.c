@@ -48,33 +48,33 @@ struct matrox_id {
 	int div_max;
 	int p_min;
 	int p_max;
-	long ref; /* kHz */
+	long ref;     /* kHz */
 	long vco_min; /* kHz */
 	long vco_max; /* kHz */
 };
 
 /* Configuration */
-#define MATROX_CONF_UNSUPPORTED 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+#define MATROX_CONF_UNSUPPORTED  0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 #define MATROX_CONF_MYSTIQUE_ID1 1, 101, 128, 2, 32, 0, 3, 14318, 50000, 135000
 #define MATROX_CONF_MYSTIQUE_ID2 1, 101, 128, 2, 32, 0, 3, 14318, 50000, 175000
 #define MATROX_CONF_MYSTIQUE_ID3 1, 101, 128, 2, 32, 0, 3, 14318, 50000, 220000
-#define MATROX_CONF_G100 1, 8, 128, 2, 7, 0, 3, 27050, 50000, 135000
-#define MATROX_CONF_G200 1, 8, 128, 2, 7, 0, 3, 27050, 50000, 230000
-#define MATROX_CONF_G400 1, 8, 128, 2, 32, 0, 3, 27050, 50000, 300000
+#define MATROX_CONF_G100         1, 8, 128, 2, 7, 0, 3, 27050, 50000, 135000
+#define MATROX_CONF_G200         1, 8, 128, 2, 7, 0, 3, 27050, 50000, 230000
+#define MATROX_CONF_G400         1, 8, 128, 2, 32, 0, 3, 27050, 50000, 300000
 
 static struct matrox_id matrox_id_list[] = {
-{ 0x0518, "Matrox MGA 2085PX", MATROX_CONF_UNSUPPORTED },
-{ 0x0519, "Matrox Millenium 2064W", MATROX_CONF_UNSUPPORTED },
-{ 0x051A, "Matrox Mystique 1064SG", MATROX_CONF_MYSTIQUE_ID1 },
-{ 0x051B, "Matrox Millenium 2 2164W", MATROX_CONF_UNSUPPORTED },
-{ 0x051F, "Matrox Millenium 2 AGP 2164W", MATROX_CONF_UNSUPPORTED },
-{ 0x0D10, "Matrox Impression", MATROX_CONF_UNSUPPORTED },
-{ 0x0520, "Matrox G200 PCI", MATROX_CONF_G200 },
-{ 0x0521, "Matrox G200 AGP", MATROX_CONF_G200 }, /* TESTED */
-{ 0x0525, "Matrox G400 AGP", MATROX_CONF_G400 }, /* TESTED */ /* the G450 has the same PCI id */
-{ 0x1000, "Matrox G100 PCI", MATROX_CONF_G100 },
-{ 0x1001, "Matrox G100 AGP", MATROX_CONF_G100 },
-{ 0, 0, MATROX_CONF_UNSUPPORTED }
+	{ 0x0518, "Matrox MGA 2085PX", MATROX_CONF_UNSUPPORTED },
+	{ 0x0519, "Matrox Millenium 2064W", MATROX_CONF_UNSUPPORTED },
+	{ 0x051A, "Matrox Mystique 1064SG", MATROX_CONF_MYSTIQUE_ID1 },
+	{ 0x051B, "Matrox Millenium 2 2164W", MATROX_CONF_UNSUPPORTED },
+	{ 0x051F, "Matrox Millenium 2 AGP 2164W", MATROX_CONF_UNSUPPORTED },
+	{ 0x0D10, "Matrox Impression", MATROX_CONF_UNSUPPORTED },
+	{ 0x0520, "Matrox G200 PCI", MATROX_CONF_G200 },
+	{ 0x0521, "Matrox G200 AGP", MATROX_CONF_G200 }, /* TESTED */
+	{ 0x0525, "Matrox G400 AGP", MATROX_CONF_G400 }, /* TESTED */ /* the G450 has the same PCI id */
+	{ 0x1000, "Matrox G100 PCI", MATROX_CONF_G100 },
+	{ 0x1001, "Matrox G100 AGP", MATROX_CONF_G100 },
+	{ 0, 0, MATROX_CONF_UNSUPPORTED }
 };
 
 static unsigned matrox_bus_device_func;
@@ -152,15 +152,15 @@ static void matrox_crtc_adjust(card_crtc STACK_PTR* cp, int hzoom)
 	cp->VBStart = cp->VDisp - 1;
 	cp->VBEnd = cp->VTotal - 1;
 
-	if ( (cp->HBEnd - cp->HBStart) > (0x7F << 3) ) {
+	if ((cp->HBEnd - cp->HBStart) > (0x7F << 3)) {
 		cp->HBEnd = cp->HBStart + (0x7F << 3);
 	}
-	if ( (cp->HSEnd - cp->HSStart) > (0x1F << 3) ) {
+	if ((cp->HSEnd - cp->HSStart) > (0x1F << 3)) {
 		cp->HSEnd = cp->HSStart + (0x1F << 3);
 	}
 
 	if (cp->interlace != 0) {
-		if ( (cp->VTotal % 2) != 0 ) {
+		if ((cp->VTotal % 2) != 0) {
 			cp->VTotal += 1;
 			cp->VBEnd = cp->VTotal - 1;
 		}
@@ -174,7 +174,7 @@ static void matrox_interlace_set(int flag, int HSyncStart, int HSyncEnd, int HTo
 	if (flag != 0) {
 		d1 = matrox_crtc_get(0x00);
 		if ((d1 & 0x80) == 0) {
-			d1 = (HSyncStart/8) + (HSyncEnd/8) - (HTotal/8);
+			d1 = (HSyncStart / 8) + (HSyncEnd / 8) - (HTotal / 8);
 			d1 = (d1 * ratio) / 100;
 			d1 = (d1 / 2) - 1;
 			if (d1 < 0) d1 = 0;
@@ -199,19 +199,19 @@ static void matrox_ext_set(card_crtc STACK_PTR* cp)
 
 	d0 = 0;
 	d0 = card_bitmov(d0, 0, (cp->HTotal >> 3) - 5, 8);
-	d0 = card_bitmov(d0, 1, (cp->HBStart >> 3) , 8);
-	d0 = card_bitmov(d0, 2, (cp->HSStart >> 3) , 8);
-	d0 = card_bitmov(d0, 6, (cp->HBEnd >> 3) , 6);
+	d0 = card_bitmov(d0, 1, (cp->HBStart >> 3), 8);
+	d0 = card_bitmov(d0, 2, (cp->HSStart >> 3), 8);
+	d0 = card_bitmov(d0, 6, (cp->HBEnd >> 3), 6);
 	matrox_crtc_set(0x01, d0);
 
 	d0 = 0;
 	d0 = card_bitmov(d0, 0, cp->VTotal - 2, 10);
 	d0 = card_bitmov(d0, 1, cp->VTotal - 2, 11);
 	d0 = card_bitmov(d0, 2, cp->VDisp - 1, 10);
-	d0 = card_bitmov(d0, 3, cp->VBStart , 10);
-	d0 = card_bitmov(d0, 4, cp->VBStart , 11);
-	d0 = card_bitmov(d0, 5, cp->VSStart , 10);
-	d0 = card_bitmov(d0, 6, cp->VSStart , 11);
+	d0 = card_bitmov(d0, 3, cp->VBStart, 10);
+	d0 = card_bitmov(d0, 4, cp->VBStart, 11);
+	d0 = card_bitmov(d0, 5, cp->VSStart, 10);
+	d0 = card_bitmov(d0, 6, cp->VSStart, 11);
 	matrox_crtc_set(0x02, d0);
 
 	matrox_interlace_set(cp->interlace, cp->HSStart, cp->HSEnd, cp->HTotal, cp->interlaceratio);
@@ -222,11 +222,11 @@ static void matrox_pll_s_compute(int pll_mul, int pll_div, int STACK_PTR* s_s)
 	long vco = matrox_card->ref * 1000L * pll_mul / pll_div;
 
 	/* From XFree 4.0.0 */
-	if (vco/1000 < 100000)
+	if (vco / 1000 < 100000)
 		*s_s = 0;
-	else if (vco/1000 < 140000)
+	else if (vco / 1000 < 140000)
 		*s_s = 1;
-	else if (vco/1000 < 180000)
+	else if (vco / 1000 < 180000)
 		*s_s = 2;
 	else
 		*s_s = 3;
@@ -292,13 +292,13 @@ int matrox_detect(void)
 {
 	int i;
 
-	if (pci_detect()!=0) {
+	if (pci_detect() != 0) {
 		CARD_LOG(("matrox: PCI BIOS not Installed.\n"));
 		return 0;
 	}
 
-	for(i=0;matrox_id_list[i].name;++i) {
-		if (pci_find_device(0x0000102B, matrox_id_list[i].value, 0, &matrox_bus_device_func)==0)
+	for (i = 0; matrox_id_list[i].name; ++i) {
+		if (pci_find_device(0x0000102B, matrox_id_list[i].value, 0, &matrox_bus_device_func) == 0)
 			break;
 	}
 
@@ -315,8 +315,8 @@ int matrox_detect(void)
 
 	matrox_card = matrox_id_list + i;
 
-	if (pci_MMIO_address_map(matrox_bus_device_func, 0x14, 0xFFFFC000)!=0) {
-		CARD_LOG(( "matrox: pci_address_map error\n"));
+	if (pci_MMIO_address_map(matrox_bus_device_func, 0x14, 0xFFFFC000) != 0) {
+		CARD_LOG(("matrox: pci_address_map error\n"));
 		return 0;
 	}
 

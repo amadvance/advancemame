@@ -53,12 +53,11 @@
 
 #include "machine/6883sam.h"
 
-#define LOG_VIDEO_POSITION	0
+#define LOG_VIDEO_POSITION 0
 
 typedef struct _sam6883 sam6883;
-struct _sam6883
-{
-	const sam6883_interface *intf;
+struct _sam6883 {
+	const sam6883_interface* intf;
 	UINT16 state;
 	UINT16 old_state;
 	UINT16 video_position;
@@ -69,26 +68,26 @@ static sam6883 sam;
 
 static const UINT8 sam_video_mode_row_heights[] =
 {
-	12,	/* 0 - Text */
-	3,	/* 1 - G1C/G1R */
-	3,	/* 2 - G2C */
-	2,	/* 3 - G2R */
-	2,	/* 4 - G3C */
-	1,	/* 5 - G3R */
-	1,	/* 6 - G4C/G4R */
-	1	/* 7 - Reserved/Invalid */
+	12, /* 0 - Text */
+	3,  /* 1 - G1C/G1R */
+	3,  /* 2 - G2C */
+	2,  /* 3 - G2R */
+	2,  /* 4 - G3C */
+	1,  /* 5 - G3R */
+	1,  /* 6 - G4C/G4R */
+	1   /* 7 - Reserved/Invalid */
 };
 
 static const UINT8 sam_video_mode_row_pitches[] =
 {
-	32,	/* 0 - Text */
-	16,	/* 1 - Graphics CG1/RG1 */
-	32,	/* 2 - Graphics CG2 */
-	16,	/* 3 - Graphics RG2 */
-	32,	/* 4 - Graphics CG3 */
-	16,	/* 5 - Graphics RG3 */
-	32,	/* 6 - Graphics CG6/RG6 */
-	32	/* 7 - Reserved/Invalid */
+	32, /* 0 - Text */
+	16, /* 1 - Graphics CG1/RG1 */
+	32, /* 2 - Graphics CG2 */
+	16, /* 3 - Graphics RG2 */
+	32, /* 4 - Graphics CG3 */
+	16, /* 5 - Graphics RG3 */
+	32, /* 6 - Graphics CG6/RG6 */
+	32  /* 7 - Reserved/Invalid */
 };
 
 static void sam_reset(void);
@@ -117,9 +116,7 @@ static void update_sam(void)
 		sam.intf->set_maptype((sam.state & 0x8000) / 0x8000);
 }
 
-
-
-void sam_init(const sam6883_interface *intf)
+void sam_init(const sam6883_interface* intf)
 {
 	sam.state = 0;
 	sam.old_state = ~0;
@@ -133,16 +130,12 @@ void sam_init(const sam6883_interface *intf)
 	state_save_register_func_postload(update_sam);
 }
 
-
-
 static void sam_reset(void)
 {
 	sam.state = 0;
 	sam.old_state = ~0;
 	update_sam();
 }
-
-
 
 void sam_set_state(UINT16 state, UINT16 mask)
 {
@@ -151,14 +144,11 @@ void sam_set_state(UINT16 state, UINT16 mask)
 	update_sam();
 }
 
-
-
 WRITE8_HANDLER(sam_w)
 {
 	UINT16 mask;
 
-	if (offset < 32)
-	{
+	if (offset < 32) {
 		mask = 1 << (offset / 2);
 		if (offset & 1)
 			sam.state |= mask;
@@ -168,23 +158,17 @@ WRITE8_HANDLER(sam_w)
 	}
 }
 
-
-
-const UINT8 *sam_m6847_get_video_ram(int scanline)
+const UINT8* sam_m6847_get_video_ram(int scanline)
 {
-	const UINT8 *ram_base;
+	const UINT8* ram_base;
 	UINT16 video_position;
 
-	if (scanline != sam.last_scanline)
-	{
+	if (scanline != sam.last_scanline) {
 		/* first scanline? */
-		if (scanline == 0)
-		{
+		if (scanline == 0) {
 			/* reset video position */
 			sam.video_position = (sam.state & 0x03F8) << 6;
-		}
-		else
-		{
+		} else {
 			/* time to advance a row? */
 			if ((scanline % sam_video_mode_row_heights[sam.state & 0x0007]) == 0)
 				sam.video_position += sam_video_mode_row_pitches[sam.state & 0x0007];
@@ -194,14 +178,12 @@ const UINT8 *sam_m6847_get_video_ram(int scanline)
 
 	video_position = sam.video_position;
 
-	if (sam.intf->type != SAM6883_GIME)
-	{
+	if (sam.intf->type != SAM6883_GIME) {
 		/* mask the video position according to the SAM's settings */
-		switch(sam.state & 0x6000)
-		{
-			case 0x0000:	video_position &= 0x0FFF;	break;	/* 4k */
-			case 0x2000:	video_position &= 0x3FFF;	break;	/* 16k */
-			default:		video_position &= 0xFFFF;	break;	/* 64k/static RAM */
+		switch (sam.state & 0x6000) {
+		case 0x0000 :    video_position &= 0x0FFF; break;         /* 4k */
+		case 0x2000 :    video_position &= 0x3FFF; break;         /* 16k */
+		default :                video_position &= 0xFFFF; break; /* 64k/static RAM */
 		}
 	}
 
@@ -212,3 +194,4 @@ const UINT8 *sam_m6847_get_video_ram(int scanline)
 	ram_base = sam.intf->get_rambase ? sam.intf->get_rambase() : mess_ram;
 	return &ram_base[video_position];
 }
+

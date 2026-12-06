@@ -71,31 +71,31 @@ static const char* DEVICES[] = {
 #endif
 
 struct advance_glue_context {
-	machine_config machine; /**< Session configuration with the learned initial area. */
+	machine_config machine;          /**< Session configuration with the learned initial area. */
 	rectangle visible_area_original; /**< Unmodified source area for removing obsolete overrides. */
-	rectangle visible_area_last; /**< Last area, excluding the synthetic startup notification. */
+	rectangle visible_area_last;     /**< Last area, excluding the synthetic startup notification. */
 	mame_bitmap* bitmap;
 	mame_bitmap* bitmap_alt;
 	struct osd_video_option option;
 
 	int video_flag; /** If the video initialization completed with success. */
 
-	int sound_flag; /**< Sound main active flag. */
-	unsigned sound_step; /**< Number of sound samples for a single frame. This is the ideal value. */
+	int sound_flag;            /**< Sound main active flag. */
+	unsigned sound_step;       /**< Number of sound samples for a single frame. This is the ideal value. */
 	unsigned sound_last_count; /** Number of sound samples for the last frame. */
-	int sound_latency; /**< Current samples in excess. Updated at every frame. */
-	double sound_speed; /**< Current speed adjustment. */
-	double sound_fps; /**< Current fps speed. */
+	int sound_latency;         /**< Current samples in excess. Updated at every frame. */
+	double sound_speed;        /**< Current speed adjustment. */
+	double sound_fps;          /**< Current fps speed. */
 
-	short* sound_silence_buffer; /**< Buffer filled of silence. */
+	short* sound_silence_buffer;  /**< Buffer filled of silence. */
 	unsigned sound_silence_count; /**< Number of samples for the silence buffer. */
 
 	const short* sound_current_buffer; /**< Last buffer of samples to play. */
-	unsigned sound_current_count; /**< Number of samples in the last buffer. */
+	unsigned sound_current_count;      /**< Number of samples in the last buffer. */
 
-	char resolution_buffer[32]; /**< Buffer used by mame_resolution(). */
+	char resolution_buffer[32];      /**< Buffer used by mame_resolution(). */
 	char resolutionclock_buffer[32]; /**< Buffer used by mame_resolutionclock(). */
-	char software_buffer[256]; /**< Buffer for software name. */
+	char software_buffer[256];       /**< Buffer for software name. */
 
 	unsigned input; /**< Last user interface input. */
 };
@@ -932,7 +932,7 @@ int mame_game_run(struct advance_context* context, const struct mame_option* adv
 	options.jit = context->global.config.jit_flag;
 	options.slowdown = context->global.config.slowdown_flag;
 	options.render_accurate = context->global.config.render != RENDER_FAST; /* the auto rendering starts accurate */
-	options.render_supported = 0; /* set by the emulated graphics hardware when started */
+	options.render_supported = 0;                                           /* set by the emulated graphics hardware when started */
 #ifdef MAME_DEBUG
 	if (options.mame_debug || debug_cpu_active >= -1 || debug_break_active)
 		options.jit = 0;
@@ -975,8 +975,8 @@ int mame_game_run(struct advance_context* context, const struct mame_option* adv
 	if (advance->savegame_file_buffer[0] != 0)
 		options.savegame = advance->savegame_file_buffer;
 	else
-		options.savegame = 0; /* no savegame file to load */
-	options.auto_save = 0; /* 1 to automatically save/restore at startup/quitting time */
+		options.savegame = 0;  /* no savegame file to load */
+	options.auto_save = 0;         /* 1 to automatically save/restore at startup/quitting time */
 	options.debug_width = advance->debug_width;
 	options.debug_height = advance->debug_height;
 	options.debug_depth = 8;
@@ -1334,7 +1334,8 @@ static struct glue_port_name GLUE_KEYBOARD_STD[] = {
 	K("f21")
 	K("f22")
 	K("f23")
-	K("f24"){
+	K("f24")
+	{
 		0
 	}
 };
@@ -1472,7 +1473,8 @@ static struct glue_port_name GLUE_OTHER_STD[] = {
 	O2("v", "v", "v / shield")
 	O4("b", "b", "game?b", "skill?b", "b / silver wheat")
 	O2("n", "n", "n / staff")
-	O2("m", "m", "m / spell of understanding"){
+	O2("m", "m", "m / spell of understanding")
+	{
 		0
 	}
 };
@@ -1666,7 +1668,8 @@ static struct mame_port GLUE_PORT_STD[] = {
 	SU("event11", MAME_PORT_EVENT11)
 	SU("event12", MAME_PORT_EVENT12)
 	SU("event13", MAME_PORT_EVENT13)
-	SU("event14", MAME_PORT_EVENT14){
+	SU("event14", MAME_PORT_EVENT14)
+	{
 		0, 0, 0
 	}
 };
@@ -2111,7 +2114,7 @@ adv_bool glue_is_portplayer(unsigned type)
 		|| (type >= IPT_BUTTON1 && type <= IPT_BUTTON10)
 		|| (type >= IPT_MAHJONG_A && type <= IPT_MAHJONG_SMALL)
 		|| (type == IPT_SELECT) /* MESS specific */
-		|| (type == IPT_START) /* MESS specific */
+		|| (type == IPT_START)  /* MESS specific */
 	) {
 		return 1;
 	} else {
@@ -2145,7 +2148,7 @@ unsigned glue_port_convert(unsigned type, unsigned player, unsigned seqtype, con
 	if (port_type_is_pedal(type)) {
 		/* the "push" sequence of a pedal is the decrement one, see port_type_is_pedal() */
 		switch (seqtype) {
-		case SEQ_TYPE_STANDARD :  /* used for the mame_analog port */
+		case SEQ_TYPE_STANDARD : /* used for the mame_analog port */
 		case SEQ_TYPE_DECREMENT :
 			index = 0;
 			break;
@@ -2158,7 +2161,7 @@ unsigned glue_port_convert(unsigned type, unsigned player, unsigned seqtype, con
 		}
 	} else if (port_type_is_analog(type)) {
 		switch (seqtype) {
-		case SEQ_TYPE_STANDARD :  /* used for the mame_analog port */
+		case SEQ_TYPE_STANDARD : /* used for the mame_analog port */
 		case SEQ_TYPE_INCREMENT :
 			index = 0;
 			break;
@@ -2749,7 +2752,8 @@ static struct mame_analog ANALOG[] = {
 	A("trackballx", TRACKBALL_X)
 	A("trackbally", TRACKBALL_Y)
 	A("mousex", MOUSE_X)
-	A("mousey", MOUSE_Y){
+	A("mousey", MOUSE_Y)
+	{
 		0, 0
 	}
 };
@@ -2876,7 +2880,7 @@ void osd2_exit(void)
 static adv_bool visible_area_equal(const rectangle* a, const rectangle* b)
 {
 	return a->min_x == b->min_x && a->max_x == b->max_x
-	       && a->min_y == b->min_y && a->max_y == b->max_y;
+		&& a->min_y == b->min_y && a->max_y == b->max_y;
 }
 
 /**

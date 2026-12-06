@@ -40,18 +40,20 @@
 
 #include "monitor.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /** \name Flags
  * CRTC flags.
  */
 /*@{*/
-#define CRTC_FLAGS_NHSYNC 0x1 /**< Negative horizontal sync. */
-#define CRTC_FLAGS_NVSYNC 0x2 /**< Negative vertical sync. */
+#define CRTC_FLAGS_NHSYNC     0x1 /**< Negative horizontal sync. */
+#define CRTC_FLAGS_NVSYNC     0x2 /**< Negative vertical sync. */
 #define CRTC_FLAGS_DOUBLESCAN 0x4 /**< Double Scan. */
-#define CRTC_FLAGS_INTERLACE 0x8 /**< Interlaced. */
+#define CRTC_FLAGS_INTERLACE  0x8 /**< Interlaced. */
 /*@}*/
 
 #define CRTC_NAME_MAX 128
@@ -98,7 +100,7 @@ unsigned crtc_step(double v, unsigned st);
 adv_error crtc_adjust_clock(adv_crtc* crtc, const adv_monitor* monitor);
 adv_error crtc_adjust_size(adv_crtc* crtc, const adv_monitor* monitor);
 
-#define CRTC_ADJUST_EXACT 0x0001 /**< Find the exact modes */
+#define CRTC_ADJUST_EXACT  0x0001 /**< Find the exact modes */
 #define CRTC_ADJUST_VCLOCK 0x0002 /**< Find also modes with different vclock */
 #define CRTC_ADJUST_VTOTAL 0x0004 /**< Find also modes with different vtotal */
 adv_error crtc_find(unsigned* req_vtotal, double* req_vclock, double* req_factor, const adv_monitor* monitor, unsigned cap, unsigned adjust);
@@ -242,9 +244,11 @@ void crtc_fake_set(adv_crtc* crtc, unsigned size_x, unsigned size_y);
 adv_bool crtc_is_fake(const adv_crtc* crtc);
 adv_bool crtc_is_valid(const adv_crtc* crtc);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

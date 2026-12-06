@@ -65,41 +65,34 @@
 
 #include "memory.h"
 
+#define PALETTE_DEFAULT_SHADOW_FACTOR    (0.6)
+#define PALETTE_DEFAULT_HIGHLIGHT_FACTOR (1 / PALETTE_DEFAULT_SHADOW_FACTOR)
 
-#define PALETTE_DEFAULT_SHADOW_FACTOR (0.6)
-#define PALETTE_DEFAULT_HIGHLIGHT_FACTOR (1/PALETTE_DEFAULT_SHADOW_FACTOR)
+#define PALETTE_DEFAULT_SHADOW_FACTOR32    (0.6)
+#define PALETTE_DEFAULT_HIGHLIGHT_FACTOR32 (1 / PALETTE_DEFAULT_SHADOW_FACTOR32)
 
-#define PALETTE_DEFAULT_SHADOW_FACTOR32 (0.6)
-#define PALETTE_DEFAULT_HIGHLIGHT_FACTOR32 (1/PALETTE_DEFAULT_SHADOW_FACTOR32)
+#define MAKE_RGB(r, g, b)     ((((r) & 0xff) << 16) | (((g) & 0xff) << 8) | ((b) & 0xff))
+#define MAKE_ARGB(a, r, g, b) (MAKE_RGB(r, g, b) | (((a) & 0xff) << 24))
+#define RGB_ALPHA(rgb)        (((rgb) >> 24) & 0xff)
+#define RGB_RED(rgb)          (((rgb) >> 16) & 0xff)
+#define RGB_GREEN(rgb)        (((rgb) >> 8) & 0xff)
+#define RGB_BLUE(rgb)         ((rgb) & 0xff)
 
-
-
-#define MAKE_RGB(r,g,b) 	((((r) & 0xff) << 16) | (((g) & 0xff) << 8) | ((b) & 0xff))
-#define MAKE_ARGB(a,r,g,b)	(MAKE_RGB(r,g,b) | (((a) & 0xff) << 24))
-#define RGB_ALPHA(rgb)		(((rgb) >> 24) & 0xff)
-#define RGB_RED(rgb)		(((rgb) >> 16) & 0xff)
-#define RGB_GREEN(rgb)		(((rgb) >> 8) & 0xff)
-#define RGB_BLUE(rgb)		((rgb) & 0xff)
-
-#define RGB_BLACK			(MAKE_RGB(0,0,0))
-#define RGB_WHITE			(MAKE_RGB(255,255,255))
-
-
+#define RGB_BLACK (MAKE_RGB(0, 0, 0))
+#define RGB_WHITE (MAKE_RGB(255, 255, 255))
 
 extern UINT32 direct_rgb_components[3];
-extern UINT16 *palette_shadow_table;
-
-
+extern UINT16* palette_shadow_table;
 
 int palette_start(void);
 int palette_init(void);
 int palette_get_total_colors_with_ui(void);
 
-void palette_update_display(mame_display *display);
+void palette_update_display(mame_display* display);
 
 void palette_set_color(pen_t pen, UINT8 r, UINT8 g, UINT8 b);
-void palette_get_color(pen_t pen, UINT8 *r, UINT8 *g, UINT8 *b);
-void palette_set_colors(pen_t color_base, const UINT8 *colors, int color_count);
+void palette_get_color(pen_t pen, UINT8* r, UINT8* g, UINT8* b);
+void palette_set_colors(pen_t color_base, const UINT8* colors, int color_count);
 
 void palette_set_brightness(pen_t pen, double bright);
 void palette_set_shadow_factor(double factor);
@@ -139,8 +132,6 @@ double palette_get_global_brightness(void);
 pen_t get_black_pen(void);
 pen_t get_white_pen(void);
 
-
-
 /**
  * Convert a 1-bit value to 8 bits
  */
@@ -148,7 +139,6 @@ INLINE UINT8 pal1bit(UINT8 bits)
 {
 	return (bits & 1) ? 0xff : 0x00;
 }
-
 
 /**
  * Convert a 2-bit value to 8 bits
@@ -159,7 +149,6 @@ INLINE UINT8 pal2bit(UINT8 bits)
 	return (bits << 6) | (bits << 4) | (bits << 2) | bits;
 }
 
-
 /**
  * Convert a 3-bit value to 8 bits
  */
@@ -168,7 +157,6 @@ INLINE UINT8 pal3bit(UINT8 bits)
 	bits &= 7;
 	return (bits << 5) | (bits << 2) | (bits >> 1);
 }
-
 
 /**
  * Convert a 4-bit value to 8 bits
@@ -179,7 +167,6 @@ INLINE UINT8 pal4bit(UINT8 bits)
 	return (bits << 4) | bits;
 }
 
-
 /**
  * Convert a 5-bit value to 8 bits
  */
@@ -188,7 +175,6 @@ INLINE UINT8 pal5bit(UINT8 bits)
 	bits &= 0x1f;
 	return (bits << 3) | (bits >> 2);
 }
-
 
 /**
  * Convert a 6-bit value to 8 bits
@@ -199,7 +185,6 @@ INLINE UINT8 pal6bit(UINT8 bits)
 	return (bits << 2) | (bits >> 4);
 }
 
-
 /**
  * Convert a 7-bit value to 8 bits
  */
@@ -209,5 +194,5 @@ INLINE UINT8 pal7bit(UINT8 bits)
 	return (bits << 1) | (bits >> 6);
 }
 
+#endif  /* __PALETTE_H__ */
 
-#endif	/* __PALETTE_H__ */

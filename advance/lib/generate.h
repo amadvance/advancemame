@@ -41,9 +41,11 @@
 #include "video.h"
 #include "crtc.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 typedef struct adv_generate_struct {
 	double hactive;
@@ -77,7 +79,7 @@ void generate_pixel_clock(adv_crtc* crtc, double clock);
 void generate_horz_clock(adv_crtc* crtc, double clock);
 void generate_vert_clock(adv_crtc* crtc, double clock);
 
-#define GENERATE_ADJUST_EXACT CRTC_ADJUST_EXACT
+#define GENERATE_ADJUST_EXACT  CRTC_ADJUST_EXACT
 #define GENERATE_ADJUST_VCLOCK CRTC_ADJUST_VCLOCK
 #define GENERATE_ADJUST_VTOTAL CRTC_ADJUST_VTOTAL
 adv_error generate_find(adv_crtc* crtc, unsigned hsize, unsigned vsize, double vclock, const adv_monitor* monitor, const adv_generate* generate, unsigned capability, unsigned adjust);
@@ -109,9 +111,11 @@ void generate_interpolate_save(adv_conf* context, const adv_generate_interpolate
 void generate_interpolate_clear(adv_conf* context);
 void generate_interpolate_register(adv_conf* context);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

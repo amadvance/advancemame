@@ -8,8 +8,8 @@
 #include "konami.h"
 
 #ifndef TRUE
-#define TRUE	-1
-#define FALSE	0
+#define TRUE  -1
+#define FALSE 0
 #endif
 
 /*
@@ -285,9 +285,10 @@ static unsigned byte_count;
 static unsigned local_pc;
 static unsigned flags;
 
-static unsigned char *opram_ptr;
+static unsigned char* opram_ptr;
 
-static unsigned char get_next_byte( void ) {
+static unsigned char get_next_byte(void)
+{
 	return opram_ptr[byte_count++];
 }
 
@@ -339,190 +340,193 @@ static char stack_reg_u[8][3] = {
 	"pc"
 };
 
-static void calc_indexed( unsigned char mode, char *buf ) {
+static void calc_indexed(unsigned char mode, char* buf)
+{
 	char buf2[30];
 	int idx, type;
 
-	idx = ( mode >> 4 ) & 7;
+	idx = (mode >> 4) & 7;
 	type = mode & 0x0f;
 
 	/* special modes */
-	if ( mode & 0x80 ) {
-		if ( type & 8 ) { /* indirect */
-			switch ( type & 7 ) {
-				case 0x00: /* register a */
-					sprintf( buf2, "[a,%s]", index_reg[idx] );
+	if (mode & 0x80) {
+		if (type & 8) { /* indirect */
+			switch (type & 7) {
+			case 0x00 : /* register a */
+				sprintf(buf2, "[a,%s]", index_reg[idx]);
 				break;
 
-				case 0x01: /* register b */
-					sprintf( buf2, "[b,%s]", index_reg[idx] );
+			case 0x01 : /* register b */
+				sprintf(buf2, "[b,%s]", index_reg[idx]);
 				break;
 
-				case 0x04: /* direct - mode */
-					sprintf( buf2, "[$%02x]", get_next_byte() );
+			case 0x04 : /* direct - mode */
+				sprintf(buf2, "[$%02x]", get_next_byte());
 				break;
 
-				case 0x07: /* register d */
-					sprintf( buf2, "[d,%s]", index_reg[idx] );
+			case 0x07 : /* register d */
+				sprintf(buf2, "[d,%s]", index_reg[idx]);
 				break;
 
-				default:
-					sprintf( buf2, "[?,%s]", index_reg[idx] );
+			default :
+				sprintf(buf2, "[?,%s]", index_reg[idx]);
 				break;
 			}
 		} else {
-			switch ( type & 7 ) {
-				case 0x00: /* register a */
-					sprintf( buf2, "a,%s", index_reg[idx] );
+			switch (type & 7) {
+			case 0x00 : /* register a */
+				sprintf(buf2, "a,%s", index_reg[idx]);
 				break;
 
-				case 0x01: /* register b */
-					sprintf( buf2, "b,%s", index_reg[idx] );
+			case 0x01 : /* register b */
+				sprintf(buf2, "b,%s", index_reg[idx]);
 				break;
 
-				case 0x04: /* direct - mode */
-					sprintf( buf2, "$%02x", get_next_byte() );
+			case 0x04 : /* direct - mode */
+				sprintf(buf2, "$%02x", get_next_byte());
 				break;
 
-				case 0x07: /* register d */
-					sprintf( buf2, "d,%s", index_reg[idx] );
+			case 0x07 : /* register d */
+				sprintf(buf2, "d,%s", index_reg[idx]);
 				break;
 
-				default:
-					sprintf( buf2, "????,%s", index_reg[idx] );
+			default :
+				sprintf(buf2, "????,%s", index_reg[idx]);
 				break;
 			}
 		}
 	} else {
-		if ( type & 8 ) { /* indirect */
-			switch ( type & 7 ) {
-				case 0: /* auto increment */
-					sprintf( buf2, "[,%s+]", index_reg[idx] );
+		if (type & 8) { /* indirect */
+			switch (type & 7) {
+			case 0 : /* auto increment */
+				sprintf(buf2, "[,%s+]", index_reg[idx]);
 				break;
 
-				case 1: /* auto increment double */
-					sprintf( buf2, "[,%s++]", index_reg[idx] );
+			case 1 : /* auto increment double */
+				sprintf(buf2, "[,%s++]", index_reg[idx]);
 				break;
 
-				case 2: /* auto decrement */
-					sprintf( buf2, "[,-%s]", index_reg[idx] );
+			case 2 : /* auto decrement */
+				sprintf(buf2, "[,-%s]", index_reg[idx]);
 				break;
 
-				case 3: /* auto decrement double */
-					sprintf( buf2, "[,--%s]", index_reg[idx] );
+			case 3 : /* auto decrement double */
+				sprintf(buf2, "[,--%s]", index_reg[idx]);
 				break;
 
-				case 4: /* post byte offset */
-					{
-						int val = get_next_byte();
+			case 4 : /* post byte offset */
+			{
+				int val = get_next_byte();
 
-						if ( val & 0x80 )
-							sprintf( buf2, "[#$-%02x,%s]", 0x100 - val, index_reg[idx] );
-						else
-							sprintf( buf2, "[#$%02x,%s]", val, index_reg[idx] );
-					}
+				if (val & 0x80)
+					sprintf(buf2, "[#$-%02x,%s]", 0x100 - val, index_reg[idx]);
+				else
+					sprintf(buf2, "[#$%02x,%s]", val, index_reg[idx]);
+			}
+			break;
+
+			case 5 : /* post word offset */
+			{
+				int val = get_next_byte() << 8;
+
+				val |= get_next_byte();
+
+				if (val & 0x8000)
+					sprintf(buf2, "[#$-%04x,%s]", 0x10000 - val, index_reg[idx]);
+				else
+					sprintf(buf2, "[#$%04x,%s]", val, index_reg[idx]);
+			}
+			break;
+
+			case 6 : /* simple */
+				sprintf(buf2, "[,%s]", index_reg[idx]);
 				break;
 
-				case 5: /* post word offset */
-					{
-						int val = get_next_byte() << 8;
+			case 7 : /* extended */
+			{
+				int val = get_next_byte() << 8;
 
-						val |= get_next_byte();
+				val |= get_next_byte();
 
-						if ( val & 0x8000 )
-							sprintf( buf2, "[#$-%04x,%s]", 0x10000 - val, index_reg[idx] );
-						else
-							sprintf( buf2, "[#$%04x,%s]", val, index_reg[idx] );
-					}
-				break;
-
-				case 6: /* simple */
-					sprintf( buf2, "[,%s]", index_reg[idx] );
-				break;
-
-				case 7: /* extended */
-					{
-						int val = get_next_byte() << 8;
-
-						val |= get_next_byte();
-
-						sprintf( buf2, "[$%04x]", val );
-					}
-				break;
+				sprintf(buf2, "[$%04x]", val);
+			}
+			break;
 			}
 		} else {
-			switch ( type & 7 ) {
-				case 0: /* auto increment */
-					sprintf( buf2, ",%s+", index_reg[idx] );
+			switch (type & 7) {
+			case 0 : /* auto increment */
+				sprintf(buf2, ",%s+", index_reg[idx]);
 				break;
 
-				case 1: /* auto increment double */
-					sprintf( buf2, ",%s++", index_reg[idx] );
+			case 1 : /* auto increment double */
+				sprintf(buf2, ",%s++", index_reg[idx]);
 				break;
 
-				case 2: /* auto decrement */
-					sprintf( buf2, ",-%s", index_reg[idx] );
+			case 2 : /* auto decrement */
+				sprintf(buf2, ",-%s", index_reg[idx]);
 				break;
 
-				case 3: /* auto decrement double */
-					sprintf( buf2, ",--%s", index_reg[idx] );
+			case 3 : /* auto decrement double */
+				sprintf(buf2, ",--%s", index_reg[idx]);
 				break;
 
-				case 4: /* post byte offset */
-					{
-						int val = get_next_byte();
+			case 4 : /* post byte offset */
+			{
+				int val = get_next_byte();
 
-						if ( val & 0x80 )
-							sprintf( buf2, "#$-%02x,%s", 0x100 - val , index_reg[idx] );
-						else
-							sprintf( buf2, "#$%02x,%s", val, index_reg[idx] );
-					}
+				if (val & 0x80)
+					sprintf(buf2, "#$-%02x,%s", 0x100 - val, index_reg[idx]);
+				else
+					sprintf(buf2, "#$%02x,%s", val, index_reg[idx]);
+			}
+			break;
+
+			case 5 : /* post word offset */
+			{
+				int val = get_next_byte() << 8;
+
+				val |= get_next_byte();
+
+				if (val & 0x8000)
+					sprintf(buf2, "#$-%04x,%s", 0x10000 - val, index_reg[idx]);
+				else
+					sprintf(buf2, "#$%04x,%s", val, index_reg[idx]);
+			}
+			break;
+
+			case 6 : /* simple */
+				sprintf(buf2, ",%s", index_reg[idx]);
 				break;
 
-				case 5: /* post word offset */
-					{
-						int val = get_next_byte() << 8;
+			case 7 : /* extended */
+			{
+				int val = get_next_byte() << 8;
 
-						val |= get_next_byte();
+				val |= get_next_byte();
 
-						if ( val & 0x8000 )
-							sprintf( buf2, "#$-%04x,%s", 0x10000 - val, index_reg[idx] );
-						else
-							sprintf( buf2, "#$%04x,%s", val, index_reg[idx] );
-					}
-				break;
-
-				case 6: /* simple */
-					sprintf( buf2, ",%s", index_reg[idx] );
-				break;
-
-				case 7: /* extended */
-					{
-						int val = get_next_byte() << 8;
-
-						val |= get_next_byte();
-
-						sprintf( buf2, "$%04x", val );
-					}
-				break;
+				sprintf(buf2, "$%04x", val);
+			}
+			break;
 
 			}
 		}
 	}
 
-	strcat( buf, buf2 );
+	strcat(buf, buf2);
 }
 
-static void do_relative( char *buf ) {
+static void do_relative(char* buf)
+{
 	char buf2[30];
 	signed char offs = ( signed char )get_next_byte();
 
-	sprintf( buf2, "$%04x (%d)", local_pc + byte_count + offs, (int)offs );
+	sprintf(buf2, "$%04x (%d)", local_pc + byte_count + offs, (int)offs);
 
-	strcat( buf, buf2 );
+	strcat(buf, buf2);
 }
 
-static void do_relative_word( char *buf ) {
+static void do_relative_word(char* buf)
+{
 	char buf2[30];
 	signed short offs;
 	int val = get_next_byte() << 8;
@@ -531,1319 +535,1518 @@ static void do_relative_word( char *buf ) {
 
 	offs = ( signed short )val;
 
-	sprintf( buf2, "$%04x (%d)", local_pc + byte_count + offs, (int)offs );
+	sprintf(buf2, "$%04x (%d)", local_pc + byte_count + offs, (int)offs);
 
-	strcat( buf, buf2 );
+	strcat(buf, buf2);
 }
 
-static void do_addressing( char *buf ) {
+static void do_addressing(char* buf)
+{
 	unsigned char mode = get_next_byte();
 
-	calc_indexed( mode, buf );
+	calc_indexed(mode, buf);
 }
 
-static void illegal( char *buf ) {
-	sprintf( buf, "illegal/unknown " );
+static void illegal(char* buf)
+{
+	sprintf(buf, "illegal/unknown ");
 
 }
 
-static void leax( char *buf ) {
-	sprintf( buf, "leax  " );
-	do_addressing( buf );
+static void leax(char* buf)
+{
+	sprintf(buf, "leax  ");
+	do_addressing(buf);
 }
 
-static void leay( char *buf ) {
-	sprintf( buf, "leay  " );
-	do_addressing( buf );
+static void leay(char* buf)
+{
+	sprintf(buf, "leay  ");
+	do_addressing(buf);
 }
 
-static void leau( char *buf ) {
-	sprintf( buf, "leau  " );
-	do_addressing( buf );
+static void leau(char* buf)
+{
+	sprintf(buf, "leau  ");
+	do_addressing(buf);
 }
 
-static void leas( char *buf ) {
-	sprintf( buf, "leas  " );
-	do_addressing( buf );
+static void leas(char* buf)
+{
+	sprintf(buf, "leas  ");
+	do_addressing(buf);
 }
 
-static void lda( char *buf ) {
-	sprintf( buf, "lda   #$%02x", get_next_byte() );
+static void lda(char* buf)
+{
+	sprintf(buf, "lda   #$%02x", get_next_byte());
 }
 
-static void ldb( char *buf ) {
-	sprintf( buf, "ldb   #$%02x", get_next_byte() );
+static void ldb(char* buf)
+{
+	sprintf(buf, "ldb   #$%02x", get_next_byte());
 }
 
-static void lda2( char *buf ) {
-	sprintf( buf, "lda   " );
-	do_addressing( buf );
+static void lda2(char* buf)
+{
+	sprintf(buf, "lda   ");
+	do_addressing(buf);
 }
 
-static void ldb2( char *buf ) {
-	sprintf( buf, "ldb   " );
-	do_addressing( buf );
+static void ldb2(char* buf)
+{
+	sprintf(buf, "ldb   ");
+	do_addressing(buf);
 }
 
-static void adda( char *buf ) {
-	sprintf( buf, "adda  #$%02x", get_next_byte() );
+static void adda(char* buf)
+{
+	sprintf(buf, "adda  #$%02x", get_next_byte());
 }
 
-static void addb( char *buf ) {
-	sprintf( buf, "addb  #$%02x", get_next_byte() );
+static void addb(char* buf)
+{
+	sprintf(buf, "addb  #$%02x", get_next_byte());
 }
 
-static void adda2( char *buf ) {
-	sprintf( buf, "adda  " );
-	do_addressing( buf );
+static void adda2(char* buf)
+{
+	sprintf(buf, "adda  ");
+	do_addressing(buf);
 }
 
-static void addb2( char *buf ) {
-	sprintf( buf, "addb  " );
-	do_addressing( buf );
+static void addb2(char* buf)
+{
+	sprintf(buf, "addb  ");
+	do_addressing(buf);
 }
 
-static void suba( char *buf ) {
-	sprintf( buf, "suba  #$%02x", get_next_byte() );
+static void suba(char* buf)
+{
+	sprintf(buf, "suba  #$%02x", get_next_byte());
 }
 
-static void subb( char *buf ) {
-	sprintf( buf, "subb  #$%02x", get_next_byte() );
+static void subb(char* buf)
+{
+	sprintf(buf, "subb  #$%02x", get_next_byte());
 }
 
-static void suba2( char *buf ) {
-	sprintf( buf, "suba  " );
-	do_addressing( buf );
+static void suba2(char* buf)
+{
+	sprintf(buf, "suba  ");
+	do_addressing(buf);
 }
 
-static void subb2( char *buf ) {
-	sprintf( buf, "subb  " );
-	do_addressing( buf );
+static void subb2(char* buf)
+{
+	sprintf(buf, "subb  ");
+	do_addressing(buf);
 }
 
-static void sbca( char *buf ) {
-	sprintf( buf, "sbca  #$%02x", get_next_byte() );
+static void sbca(char* buf)
+{
+	sprintf(buf, "sbca  #$%02x", get_next_byte());
 }
 
-static void sbcb( char *buf ) {
-	sprintf( buf, "sbcb  #$%02x", get_next_byte() );
+static void sbcb(char* buf)
+{
+	sprintf(buf, "sbcb  #$%02x", get_next_byte());
 }
 
-static void sbca2( char *buf ) {
-	sprintf( buf, "sbca  " );
-	do_addressing( buf );
+static void sbca2(char* buf)
+{
+	sprintf(buf, "sbca  ");
+	do_addressing(buf);
 }
 
-static void sbcb2( char *buf ) {
-	sprintf( buf, "sbcb  " );
-	do_addressing( buf );
+static void sbcb2(char* buf)
+{
+	sprintf(buf, "sbcb  ");
+	do_addressing(buf);
 }
 
-static void adca( char *buf ) {
-	sprintf( buf, "adca  #$%02x", get_next_byte() );
+static void adca(char* buf)
+{
+	sprintf(buf, "adca  #$%02x", get_next_byte());
 }
 
-static void adca2( char *buf ) {
-	sprintf( buf, "adca  " );
-	do_addressing( buf );
+static void adca2(char* buf)
+{
+	sprintf(buf, "adca  ");
+	do_addressing(buf);
 }
 
-static void adcb2( char *buf ) {
-	sprintf( buf, "adcb  " );
-	do_addressing( buf );
+static void adcb2(char* buf)
+{
+	sprintf(buf, "adcb  ");
+	do_addressing(buf);
 }
 
-static void adcb( char *buf ) {
-	sprintf( buf, "adcb  #$%02x", get_next_byte() );
+static void adcb(char* buf)
+{
+	sprintf(buf, "adcb  #$%02x", get_next_byte());
 }
 
-static void anda( char *buf ) {
-	sprintf( buf, "anda  #$%02x", get_next_byte() );
+static void anda(char* buf)
+{
+	sprintf(buf, "anda  #$%02x", get_next_byte());
 }
 
-static void andb( char *buf ) {
-	sprintf( buf, "andb  #$%02x", get_next_byte() );
+static void andb(char* buf)
+{
+	sprintf(buf, "andb  #$%02x", get_next_byte());
 }
 
-static void anda2( char *buf ) {
-	sprintf( buf, "anda  " );
-	do_addressing( buf );
+static void anda2(char* buf)
+{
+	sprintf(buf, "anda  ");
+	do_addressing(buf);
 }
 
-static void andb2( char *buf ) {
-	sprintf( buf, "andb  " );
-	do_addressing( buf );
+static void andb2(char* buf)
+{
+	sprintf(buf, "andb  ");
+	do_addressing(buf);
 }
 
-static void bita( char *buf ) {
-	sprintf( buf, "bita  #$%02x", get_next_byte() );
+static void bita(char* buf)
+{
+	sprintf(buf, "bita  #$%02x", get_next_byte());
 }
 
-static void bitb( char *buf ) {
-	sprintf( buf, "bitb  #$%02x", get_next_byte() );
+static void bitb(char* buf)
+{
+	sprintf(buf, "bitb  #$%02x", get_next_byte());
 }
 
-static void bita2( char *buf ) {
-	sprintf( buf, "bita  " );
-	do_addressing( buf );
+static void bita2(char* buf)
+{
+	sprintf(buf, "bita  ");
+	do_addressing(buf);
 }
 
-static void bitb2( char *buf ) {
-	sprintf( buf, "bitb  " );
-	do_addressing( buf );
+static void bitb2(char* buf)
+{
+	sprintf(buf, "bitb  ");
+	do_addressing(buf);
 }
 
-static void eora( char *buf ) {
-	sprintf( buf, "eora  #$%02x", get_next_byte() );
+static void eora(char* buf)
+{
+	sprintf(buf, "eora  #$%02x", get_next_byte());
 }
 
-static void eorb( char *buf ) {
-	sprintf( buf, "eorb  #$%02x", get_next_byte() );
+static void eorb(char* buf)
+{
+	sprintf(buf, "eorb  #$%02x", get_next_byte());
 }
 
-static void eora2( char *buf ) {
-	sprintf( buf, "eora  " );
-	do_addressing( buf );
+static void eora2(char* buf)
+{
+	sprintf(buf, "eora  ");
+	do_addressing(buf);
 }
 
-static void eorb2( char *buf ) {
-	sprintf( buf, "eorb  " );
-	do_addressing( buf );
+static void eorb2(char* buf)
+{
+	sprintf(buf, "eorb  ");
+	do_addressing(buf);
 }
 
-static void ora( char *buf ) {
-	sprintf( buf, "ora   #$%02x", get_next_byte() );
+static void ora(char* buf)
+{
+	sprintf(buf, "ora   #$%02x", get_next_byte());
 }
 
-static void orb( char *buf ) {
-	sprintf( buf, "orb   #$%02x", get_next_byte() );
+static void orb(char* buf)
+{
+	sprintf(buf, "orb   #$%02x", get_next_byte());
 }
 
-static void ora2( char *buf ) {
-	sprintf( buf, "ora   " );
-	do_addressing( buf );
+static void ora2(char* buf)
+{
+	sprintf(buf, "ora   ");
+	do_addressing(buf);
 }
 
-static void orb2( char *buf ) {
-	sprintf( buf, "orb   " );
-	do_addressing( buf );
+static void orb2(char* buf)
+{
+	sprintf(buf, "orb   ");
+	do_addressing(buf);
 }
 
-static void cmpa( char *buf ) {
-	sprintf( buf, "cmpa  #$%02x", get_next_byte() );
+static void cmpa(char* buf)
+{
+	sprintf(buf, "cmpa  #$%02x", get_next_byte());
 }
 
-static void cmpb( char *buf ) {
-	sprintf( buf, "cmpb  #$%02x", get_next_byte() );
+static void cmpb(char* buf)
+{
+	sprintf(buf, "cmpb  #$%02x", get_next_byte());
 }
 
-static void cmpa2( char *buf ) {
-	sprintf( buf, "cmpa  " );
-	do_addressing( buf );
+static void cmpa2(char* buf)
+{
+	sprintf(buf, "cmpa  ");
+	do_addressing(buf);
 }
 
-static void cmpb2( char *buf ) {
-	sprintf( buf, "cmpb  " );
-	do_addressing( buf );
+static void cmpb2(char* buf)
+{
+	sprintf(buf, "cmpb  ");
+	do_addressing(buf);
 }
 
-static void setlines( char *buf ) {
-	sprintf( buf, "setlines #$%02x", get_next_byte() );
+static void setlines(char* buf)
+{
+	sprintf(buf, "setlines #$%02x", get_next_byte());
 }
 
-static void setlines2( char *buf ) {
-	sprintf( buf, "setlines " );
-	do_addressing( buf );
+static void setlines2(char* buf)
+{
+	sprintf(buf, "setlines ");
+	do_addressing(buf);
 }
 
-static void sta2( char *buf ) {
-	sprintf( buf, "sta   " );
-	do_addressing( buf );
+static void sta2(char* buf)
+{
+	sprintf(buf, "sta   ");
+	do_addressing(buf);
 }
 
-static void stb2( char *buf ) {
-	sprintf( buf, "stb   " );
-	do_addressing( buf );
+static void stb2(char* buf)
+{
+	sprintf(buf, "stb   ");
+	do_addressing(buf);
 }
 
-static void ldd( char *buf ) {
+static void ldd(char* buf)
+{
 	int val = get_next_byte() << 8;
 
 	val |= get_next_byte();
 
-	sprintf( buf, "ldd   #$%04x", val );
+	sprintf(buf, "ldd   #$%04x", val);
 }
 
-static void ldd2( char *buf ) {
-	sprintf( buf, "ldd   " );
-	do_addressing( buf );
+static void ldd2(char* buf)
+{
+	sprintf(buf, "ldd   ");
+	do_addressing(buf);
 }
 
-static void ldx( char *buf ) {
+static void ldx(char* buf)
+{
 	int val = get_next_byte() << 8;
 
 	val |= get_next_byte();
 
-	sprintf( buf, "ldx   #$%04x", val );
+	sprintf(buf, "ldx   #$%04x", val);
 }
 
-static void ldx2( char *buf ) {
-	sprintf( buf, "ldx   " );
-	do_addressing( buf );
+static void ldx2(char* buf)
+{
+	sprintf(buf, "ldx   ");
+	do_addressing(buf);
 }
 
-static void ldy( char *buf ) {
+static void ldy(char* buf)
+{
 	int val = get_next_byte() << 8;
 
 	val |= get_next_byte();
 
-	sprintf( buf, "ldy   #$%04x", val );
+	sprintf(buf, "ldy   #$%04x", val);
 }
 
-static void ldy2( char *buf ) {
-	sprintf( buf, "ldy   " );
-	do_addressing( buf );
+static void ldy2(char* buf)
+{
+	sprintf(buf, "ldy   ");
+	do_addressing(buf);
 }
 
-static void ldu( char *buf ) {
+static void ldu(char* buf)
+{
 	int val = get_next_byte() << 8;
 
 	val |= get_next_byte();
 
-	sprintf( buf, "ldu   #$%04x", val );
+	sprintf(buf, "ldu   #$%04x", val);
 }
 
-static void ldu2( char *buf ) {
-	sprintf( buf, "ldu   " );
-	do_addressing( buf );
+static void ldu2(char* buf)
+{
+	sprintf(buf, "ldu   ");
+	do_addressing(buf);
 }
 
-static void lds( char *buf ) {
+static void lds(char* buf)
+{
 	int val = get_next_byte() << 8;
 
 	val |= get_next_byte();
 
-	sprintf( buf, "lds   #$%04x", val );
+	sprintf(buf, "lds   #$%04x", val);
 }
 
-static void lds2( char *buf ) {
-	sprintf( buf, "lds   " );
-	do_addressing( buf );
+static void lds2(char* buf)
+{
+	sprintf(buf, "lds   ");
+	do_addressing(buf);
 }
 
-static void cmpd( char *buf ) {
+static void cmpd(char* buf)
+{
 	int val = get_next_byte() << 8;
 
 	val |= get_next_byte();
 
-	sprintf( buf, "cmpd  #$%04x", val );
+	sprintf(buf, "cmpd  #$%04x", val);
 }
 
-static void cmpd2( char *buf ) {
-	sprintf( buf, "cmpd  " );
-	do_addressing( buf );
+static void cmpd2(char* buf)
+{
+	sprintf(buf, "cmpd  ");
+	do_addressing(buf);
 }
 
-static void cmpx( char *buf ) {
+static void cmpx(char* buf)
+{
 	int val = get_next_byte() << 8;
 
 	val |= get_next_byte();
 
-	sprintf( buf, "cmpx  #$%04x", val );
+	sprintf(buf, "cmpx  #$%04x", val);
 }
 
-static void cmpx2( char *buf ) {
-	sprintf( buf, "cmpx  " );
-	do_addressing( buf );
+static void cmpx2(char* buf)
+{
+	sprintf(buf, "cmpx  ");
+	do_addressing(buf);
 }
 
-static void cmpy( char *buf ) {
+static void cmpy(char* buf)
+{
 	int val = get_next_byte() << 8;
 
 	val |= get_next_byte();
 
-	sprintf( buf, "cmpy  #$%04x", val );
+	sprintf(buf, "cmpy  #$%04x", val);
 }
 
-static void cmpy2( char *buf ) {
-	sprintf( buf, "cmpy  " );
-	do_addressing( buf );
+static void cmpy2(char* buf)
+{
+	sprintf(buf, "cmpy  ");
+	do_addressing(buf);
 }
 
-static void cmpu( char *buf ) {
+static void cmpu(char* buf)
+{
 	int val = get_next_byte() << 8;
 
 	val |= get_next_byte();
 
-	sprintf( buf, "cmpu  #$%04x", val );
+	sprintf(buf, "cmpu  #$%04x", val);
 }
 
-static void cmpu2( char *buf ) {
-	sprintf( buf, "cmpu  " );
-	do_addressing( buf );
+static void cmpu2(char* buf)
+{
+	sprintf(buf, "cmpu  ");
+	do_addressing(buf);
 }
 
-static void cmps( char *buf ) {
+static void cmps(char* buf)
+{
 	int val = get_next_byte() << 8;
 
 	val |= get_next_byte();
 
-	sprintf( buf, "cmps  #$%04x", val );
+	sprintf(buf, "cmps  #$%04x", val);
 }
 
-static void cmps2( char *buf ) {
-	sprintf( buf, "cmps  " );
-	do_addressing( buf );
+static void cmps2(char* buf)
+{
+	sprintf(buf, "cmps  ");
+	do_addressing(buf);
 }
 
-static void addd2( char *buf ) {
-	sprintf( buf, "addd  " );
-	do_addressing( buf );
+static void addd2(char* buf)
+{
+	sprintf(buf, "addd  ");
+	do_addressing(buf);
 }
 
-static void subd2( char *buf ) {
-	sprintf( buf, "subd  " );
-	do_addressing( buf );
+static void subd2(char* buf)
+{
+	sprintf(buf, "subd  ");
+	do_addressing(buf);
 }
 
-static void std2( char *buf ) {
-	sprintf( buf, "std   " );
-	do_addressing( buf );
+static void std2(char* buf)
+{
+	sprintf(buf, "std   ");
+	do_addressing(buf);
 }
 
-static void stx2( char *buf ) {
-	sprintf( buf, "stx   " );
-	do_addressing( buf );
+static void stx2(char* buf)
+{
+	sprintf(buf, "stx   ");
+	do_addressing(buf);
 }
 
-static void sty2( char *buf ) {
-	sprintf( buf, "sty   " );
-	do_addressing( buf );
+static void sty2(char* buf)
+{
+	sprintf(buf, "sty   ");
+	do_addressing(buf);
 }
 
-static void stu2( char *buf ) {
-	sprintf( buf, "stu   " );
-	do_addressing( buf );
+static void stu2(char* buf)
+{
+	sprintf(buf, "stu   ");
+	do_addressing(buf);
 }
 
-static void sts2( char *buf ) {
-	sprintf( buf, "sts   " );
-	do_addressing( buf );
+static void sts2(char* buf)
+{
+	sprintf(buf, "sts   ");
+	do_addressing(buf);
 }
 
-static void bra( char *buf ) {
-	sprintf( buf, "bra   " );
-	do_relative( buf );
+static void bra(char* buf)
+{
+	sprintf(buf, "bra   ");
+	do_relative(buf);
 }
 
-static void lbra( char *buf ) {
-	sprintf( buf, "lbra  " );
-	do_relative_word( buf );
+static void lbra(char* buf)
+{
+	sprintf(buf, "lbra  ");
+	do_relative_word(buf);
 }
 
-static void brn( char *buf ) {
-	sprintf( buf, "brn   " );
-	do_relative( buf );
+static void brn(char* buf)
+{
+	sprintf(buf, "brn   ");
+	do_relative(buf);
 }
 
-static void lbrn( char *buf ) {
-	sprintf( buf, "lbrn  " );
-	do_relative_word( buf );
+static void lbrn(char* buf)
+{
+	sprintf(buf, "lbrn  ");
+	do_relative_word(buf);
 }
 
-static void bhi( char *buf ) {
-	sprintf( buf, "bhi   " );
-	do_relative( buf );
+static void bhi(char* buf)
+{
+	sprintf(buf, "bhi   ");
+	do_relative(buf);
 }
 
-static void lbhi( char *buf ) {
-	sprintf( buf, "lbhi  " );
-	do_relative_word( buf );
+static void lbhi(char* buf)
+{
+	sprintf(buf, "lbhi  ");
+	do_relative_word(buf);
 }
 
-static void bls( char *buf ) {
-	sprintf( buf, "bls   " );
-	do_relative( buf );
+static void bls(char* buf)
+{
+	sprintf(buf, "bls   ");
+	do_relative(buf);
 }
 
-static void lbls( char *buf ) {
-	sprintf( buf, "lbls  " );
-	do_relative_word( buf );
+static void lbls(char* buf)
+{
+	sprintf(buf, "lbls  ");
+	do_relative_word(buf);
 }
 
-static void bcc( char *buf ) {
-	sprintf( buf, "bcc   " );
-	do_relative( buf );
+static void bcc(char* buf)
+{
+	sprintf(buf, "bcc   ");
+	do_relative(buf);
 }
 
-static void lbcc( char *buf ) {
-	sprintf( buf, "lbcc  " );
-	do_relative_word( buf );
+static void lbcc(char* buf)
+{
+	sprintf(buf, "lbcc  ");
+	do_relative_word(buf);
 }
 
-static void bcs( char *buf ) {
-	sprintf( buf, "bcs   " );
-	do_relative( buf );
+static void bcs(char* buf)
+{
+	sprintf(buf, "bcs   ");
+	do_relative(buf);
 }
 
-static void lbcs( char *buf ) {
-	sprintf( buf, "lbcs  " );
-	do_relative_word( buf );
+static void lbcs(char* buf)
+{
+	sprintf(buf, "lbcs  ");
+	do_relative_word(buf);
 }
 
-static void bne( char *buf ) {
-	sprintf( buf, "bne   " );
-	do_relative( buf );
+static void bne(char* buf)
+{
+	sprintf(buf, "bne   ");
+	do_relative(buf);
 }
 
-static void lbne( char *buf ) {
-	sprintf( buf, "lbne  " );
-	do_relative_word( buf );
+static void lbne(char* buf)
+{
+	sprintf(buf, "lbne  ");
+	do_relative_word(buf);
 }
 
-static void beq( char *buf ) {
-	sprintf( buf, "beq   " );
-	do_relative( buf );
+static void beq(char* buf)
+{
+	sprintf(buf, "beq   ");
+	do_relative(buf);
 }
 
-static void lbeq( char *buf ) {
-	sprintf( buf, "lbeq  " );
-	do_relative_word( buf );
+static void lbeq(char* buf)
+{
+	sprintf(buf, "lbeq  ");
+	do_relative_word(buf);
 }
 
-static void bvc( char *buf ) {
-	sprintf( buf, "bvc   " );
-	do_relative( buf );
+static void bvc(char* buf)
+{
+	sprintf(buf, "bvc   ");
+	do_relative(buf);
 }
 
-static void lbvc( char *buf ) {
-	sprintf( buf, "lbvc  " );
-	do_relative_word( buf );
+static void lbvc(char* buf)
+{
+	sprintf(buf, "lbvc  ");
+	do_relative_word(buf);
 }
 
-static void bvs( char *buf ) {
-	sprintf( buf, "bvs   " );
-	do_relative( buf );
+static void bvs(char* buf)
+{
+	sprintf(buf, "bvs   ");
+	do_relative(buf);
 }
 
-static void lbvs( char *buf ) {
-	sprintf( buf, "lbvs  " );
-	do_relative_word( buf );
+static void lbvs(char* buf)
+{
+	sprintf(buf, "lbvs  ");
+	do_relative_word(buf);
 }
 
-static void bpl( char *buf ) {
-	sprintf( buf, "bpl   " );
-	do_relative( buf );
+static void bpl(char* buf)
+{
+	sprintf(buf, "bpl   ");
+	do_relative(buf);
 }
 
-static void lbpl( char *buf ) {
-	sprintf( buf, "lbpl  " );
-	do_relative_word( buf );
+static void lbpl(char* buf)
+{
+	sprintf(buf, "lbpl  ");
+	do_relative_word(buf);
 }
 
-static void bmi( char *buf ) {
-	sprintf( buf, "bmi   " );
-	do_relative( buf );
+static void bmi(char* buf)
+{
+	sprintf(buf, "bmi   ");
+	do_relative(buf);
 }
 
-static void lbmi( char *buf ) {
-	sprintf( buf, "lbmi  " );
-	do_relative_word( buf );
+static void lbmi(char* buf)
+{
+	sprintf(buf, "lbmi  ");
+	do_relative_word(buf);
 }
 
-static void bge( char *buf ) {
-	sprintf( buf, "bge   " );
-	do_relative( buf );
+static void bge(char* buf)
+{
+	sprintf(buf, "bge   ");
+	do_relative(buf);
 }
 
-static void lbge( char *buf ) {
-	sprintf( buf, "lbge  " );
-	do_relative_word( buf );
+static void lbge(char* buf)
+{
+	sprintf(buf, "lbge  ");
+	do_relative_word(buf);
 }
 
-static void blt( char *buf ) {
-	sprintf( buf, "blt   " );
-	do_relative( buf );
+static void blt(char* buf)
+{
+	sprintf(buf, "blt   ");
+	do_relative(buf);
 }
 
-static void lblt( char *buf ) {
-	sprintf( buf, "lblt  " );
-	do_relative_word( buf );
+static void lblt(char* buf)
+{
+	sprintf(buf, "lblt  ");
+	do_relative_word(buf);
 }
 
-static void bgt( char *buf ) {
-	sprintf( buf, "bgt   " );
-	do_relative( buf );
+static void bgt(char* buf)
+{
+	sprintf(buf, "bgt   ");
+	do_relative(buf);
 }
 
-static void lbgt( char *buf ) {
-	sprintf( buf, "lbgt  " );
-	do_relative_word( buf );
+static void lbgt(char* buf)
+{
+	sprintf(buf, "lbgt  ");
+	do_relative_word(buf);
 }
 
-static void ble( char *buf ) {
-	sprintf( buf, "ble   " );
-	do_relative( buf );
+static void ble(char* buf)
+{
+	sprintf(buf, "ble   ");
+	do_relative(buf);
 }
 
-static void lble( char *buf ) {
-	sprintf( buf, "lble  " );
-	do_relative_word( buf );
+static void lble(char* buf)
+{
+	sprintf(buf, "lble  ");
+	do_relative_word(buf);
 }
 
-static void clra( char *buf ) {
-	sprintf( buf, "clra" );
+static void clra(char* buf)
+{
+	sprintf(buf, "clra");
 }
 
-static void clrb( char *buf ) {
-	sprintf( buf, "clrb" );
+static void clrb(char* buf)
+{
+	sprintf(buf, "clrb");
 }
 
-static void clrd( char *buf ) {
-	sprintf( buf, "clrd" );
+static void clrd(char* buf)
+{
+	sprintf(buf, "clrd");
 }
 
-static void clrw( char *buf ) {
-	sprintf( buf, "clrw  " );
-	do_addressing( buf );
+static void clrw(char* buf)
+{
+	sprintf(buf, "clrw  ");
+	do_addressing(buf);
 }
 
-static void negd( char *buf ) {
-	sprintf( buf, "negd" );
+static void negd(char* buf)
+{
+	sprintf(buf, "negd");
 }
 
-static void negw( char *buf ) {
-	sprintf( buf, "negw" );
-	do_addressing( buf );
+static void negw(char* buf)
+{
+	sprintf(buf, "negw");
+	do_addressing(buf);
 }
 
-static void incd( char *buf ) {
-	sprintf( buf, "incd" );
+static void incd(char* buf)
+{
+	sprintf(buf, "incd");
 }
 
-static void incw( char *buf ) {
-	sprintf( buf, "incw  " );
-	do_addressing( buf );
+static void incw(char* buf)
+{
+	sprintf(buf, "incw  ");
+	do_addressing(buf);
 }
 
-static void decd( char *buf ) {
-	sprintf( buf, "decd" );
+static void decd(char* buf)
+{
+	sprintf(buf, "decd");
 }
 
-static void decw( char *buf ) {
-	sprintf( buf, "decw  " );
-	do_addressing( buf );
+static void decw(char* buf)
+{
+	sprintf(buf, "decw  ");
+	do_addressing(buf);
 }
 
-static void tstd( char *buf ) {
-	sprintf( buf, "tstd  " );
+static void tstd(char* buf)
+{
+	sprintf(buf, "tstd  ");
 }
 
-static void tstw( char *buf ) {
-	sprintf( buf, "tstw  " );
-	do_addressing( buf );
+static void tstw(char* buf)
+{
+	sprintf(buf, "tstw  ");
+	do_addressing(buf);
 }
 
-static void clr2( char *buf ) {
-	sprintf( buf, "clr   " );
-	do_addressing( buf );
+static void clr2(char* buf)
+{
+	sprintf(buf, "clr   ");
+	do_addressing(buf);
 }
 
-static void coma( char *buf ) {
-	sprintf( buf, "coma" );
+static void coma(char* buf)
+{
+	sprintf(buf, "coma");
 }
 
-static void comb( char *buf ) {
-	sprintf( buf, "comb" );
+static void comb(char* buf)
+{
+	sprintf(buf, "comb");
 }
 
-static void com2( char *buf ) {
-	sprintf( buf, "com   " );
-	do_addressing( buf );
+static void com2(char* buf)
+{
+	sprintf(buf, "com   ");
+	do_addressing(buf);
 }
 
-static void nega( char *buf ) {
-	sprintf( buf, "nega" );
+static void nega(char* buf)
+{
+	sprintf(buf, "nega");
 }
 
-static void negb( char *buf ) {
-	sprintf( buf, "negb" );
+static void negb(char* buf)
+{
+	sprintf(buf, "negb");
 }
 
-static void neg2( char *buf ) {
-	sprintf( buf, "neg   " );
-	do_addressing( buf );
+static void neg2(char* buf)
+{
+	sprintf(buf, "neg   ");
+	do_addressing(buf);
 }
 
-static void inca( char *buf ) {
-	sprintf( buf, "inca" );
+static void inca(char* buf)
+{
+	sprintf(buf, "inca");
 }
 
-static void incb( char *buf ) {
-	sprintf( buf, "incb" );
+static void incb(char* buf)
+{
+	sprintf(buf, "incb");
 }
 
-static void inc2( char *buf ) {
-	sprintf( buf, "inc   " );
-	do_addressing( buf );
+static void inc2(char* buf)
+{
+	sprintf(buf, "inc   ");
+	do_addressing(buf);
 }
 
-static void deca( char *buf ) {
-	sprintf( buf, "deca" );
+static void deca(char* buf)
+{
+	sprintf(buf, "deca");
 }
 
-static void decb( char *buf ) {
-	sprintf( buf, "decb" );
+static void decb(char* buf)
+{
+	sprintf(buf, "decb");
 }
 
-static void dec2( char *buf ) {
-	sprintf( buf, "dec   " );
-	do_addressing( buf );
+static void dec2(char* buf)
+{
+	sprintf(buf, "dec   ");
+	do_addressing(buf);
 }
 
-static void rts( char *buf ) {
-	sprintf( buf, "rts"  );
+static void rts(char* buf)
+{
+	sprintf(buf, "rts");
 	flags = DASMFLAG_STEP_OUT;
 }
 
-static void asla( char *buf ) {
-	sprintf( buf, "asla" );
+static void asla(char* buf)
+{
+	sprintf(buf, "asla");
 }
 
-static void aslb( char *buf ) {
-	sprintf( buf, "aslb" );
+static void aslb(char* buf)
+{
+	sprintf(buf, "aslb");
 }
 
-static void asl2( char *buf ) {
-	sprintf( buf, "asl   " );
-	do_addressing( buf );
+static void asl2(char* buf)
+{
+	sprintf(buf, "asl   ");
+	do_addressing(buf);
 }
 
-static void rora( char *buf ) {
-	sprintf( buf, "rora" );
+static void rora(char* buf)
+{
+	sprintf(buf, "rora");
 }
 
-static void rorb( char *buf ) {
-	sprintf( buf, "rorb" );
+static void rorb(char* buf)
+{
+	sprintf(buf, "rorb");
 }
 
-static void ror2( char *buf ) {
-	sprintf( buf, "ror   " );
-	do_addressing( buf );
+static void ror2(char* buf)
+{
+	sprintf(buf, "ror   ");
+	do_addressing(buf);
 }
 
-static void rti( char *buf ) {
-	sprintf( buf, "rti"  );
+static void rti(char* buf)
+{
+	sprintf(buf, "rti");
 	flags = DASMFLAG_STEP_OUT;
 }
 
-static void jsr2( char *buf ) {
-	sprintf( buf, "jsr   " );
-	do_addressing( buf );
+static void jsr2(char* buf)
+{
+	sprintf(buf, "jsr   ");
+	do_addressing(buf);
 	flags = DASMFLAG_STEP_OVER;
 }
 
-static void jmp2( char *buf ) {
-	sprintf( buf, "jmp   " );
-	do_addressing( buf );
+static void jmp2(char* buf)
+{
+	sprintf(buf, "jmp   ");
+	do_addressing(buf);
 }
 
-static void bsr( char *buf ) {
-	sprintf( buf, "bsr   " );
-	do_relative( buf );
+static void bsr(char* buf)
+{
+	sprintf(buf, "bsr   ");
+	do_relative(buf);
 	flags = DASMFLAG_STEP_OVER;
 }
 
-static void lbsr( char *buf ) {
-	sprintf( buf, "lbsr  " );
-	do_relative_word( buf );
+static void lbsr(char* buf)
+{
+	sprintf(buf, "lbsr  ");
+	do_relative_word(buf);
 	flags = DASMFLAG_STEP_OVER;
 }
 
-static void decbjnz( char *buf ) {
-	sprintf( buf, "decb,jnz " );
-	do_relative( buf );
+static void decbjnz(char* buf)
+{
+	sprintf(buf, "decb,jnz ");
+	do_relative(buf);
 	flags = DASMFLAG_STEP_OVER;
 }
 
-static void decxjnz( char *buf ) {
-	sprintf( buf, "decx,jnz " );
-	do_relative( buf );
+static void decxjnz(char* buf)
+{
+	sprintf(buf, "decx,jnz ");
+	do_relative(buf);
 	flags = DASMFLAG_STEP_OVER;
 }
 
-static void addd( char *buf ) {
+static void addd(char* buf)
+{
 	int val = get_next_byte() << 8;
 
 	val |= get_next_byte();
 
-	sprintf( buf, "addd  #$%04x", val );
+	sprintf(buf, "addd  #$%04x", val);
 }
 
-static void subd( char *buf ) {
+static void subd(char* buf)
+{
 	int val = get_next_byte() << 8;
 
 	val |= get_next_byte();
 
-	sprintf( buf, "subd  #$%04x", val );
+	sprintf(buf, "subd  #$%04x", val);
 }
 
-static void tsta( char *buf ) {
-	sprintf( buf, "tsta" );
+static void tsta(char* buf)
+{
+	sprintf(buf, "tsta");
 }
 
-static void tstb( char *buf ) {
-	sprintf( buf, "tstb" );
+static void tstb(char* buf)
+{
+	sprintf(buf, "tstb");
 }
 
-static void tst2( char *buf ) {
-	sprintf( buf, "tst   " );
-	do_addressing( buf );
+static void tst2(char* buf)
+{
+	sprintf(buf, "tst   ");
+	do_addressing(buf);
 }
 
-static void lsra( char *buf ) {
-	sprintf( buf, "lsra" );
+static void lsra(char* buf)
+{
+	sprintf(buf, "lsra");
 }
 
-static void lsrb( char *buf ) {
-	sprintf( buf, "lsrb" );
+static void lsrb(char* buf)
+{
+	sprintf(buf, "lsrb");
 }
 
-static void lsr2( char *buf ) {
-	sprintf( buf, "lsr   " );
-	do_addressing( buf );
+static void lsr2(char* buf)
+{
+	sprintf(buf, "lsr   ");
+	do_addressing(buf);
 }
 
-static void asra( char *buf ) {
-	sprintf( buf, "asra" );
+static void asra(char* buf)
+{
+	sprintf(buf, "asra");
 }
 
-static void asrb( char *buf ) {
-	sprintf( buf, "asrb" );
+static void asrb(char* buf)
+{
+	sprintf(buf, "asrb");
 }
 
-static void asr2( char *buf ) {
-	sprintf( buf, "asr   " );
-	do_addressing( buf );
+static void asr2(char* buf)
+{
+	sprintf(buf, "asr   ");
+	do_addressing(buf);
 }
 
-static void abx( char *buf ) {
-	sprintf( buf, "abx" );
+static void abx(char* buf)
+{
+	sprintf(buf, "abx");
 }
 
-static void sex( char *buf ) {
-	sprintf( buf, "sex" );
+static void sex(char* buf)
+{
+	sprintf(buf, "sex");
 }
 
-static void daa( char *buf ) {
-	sprintf( buf, "daa" );
+static void daa(char* buf)
+{
+	sprintf(buf, "daa");
 }
 
-static void mul( char *buf ) {
-	sprintf( buf, "mul" );
+static void mul(char* buf)
+{
+	sprintf(buf, "mul");
 }
 
-static void lmul( char *buf ) {
-	sprintf( buf, "lmul" );
+static void lmul(char* buf)
+{
+	sprintf(buf, "lmul");
 }
 
-static void divx( char *buf ) {
-	sprintf( buf, "div   x,b" );
+static void divx(char* buf)
+{
+	sprintf(buf, "div   x,b");
 }
 
-static void andcc( char *buf ) {
-	sprintf( buf, "andcc #$%02x", get_next_byte() );
+static void andcc(char* buf)
+{
+	sprintf(buf, "andcc #$%02x", get_next_byte());
 }
 
-static void orcc( char *buf ) {
-	sprintf( buf, "orcc  #$%02x", get_next_byte() );
+static void orcc(char* buf)
+{
+	sprintf(buf, "orcc  #$%02x", get_next_byte());
 }
 
-static void pushs( char *buf ) {
+static void pushs(char* buf)
+{
 	int mask = get_next_byte(), i;
 
-	sprintf( buf, "pushs " );
+	sprintf(buf, "pushs ");
 
 	for ( i = 0; i < 8; i++ ) {
-		if ( ( mask >> i ) & 1 ) {
-			strcat( buf, stack_reg_s[i] );
-			mask &= ~( 1 << i );
-			if ( mask )
-				strcat( buf, "," );
+		if ((mask >> i) & 1) {
+			strcat(buf, stack_reg_s[i]);
+			mask &= ~(1 << i);
+			if (mask)
+				strcat(buf, ",");
 			else
 				return;
 		}
 	}
 }
 
-static void pushu( char *buf ) {
+static void pushu(char* buf)
+{
 	int mask = get_next_byte(), i;
 
-	sprintf( buf, "pushu " );
+	sprintf(buf, "pushu ");
 
 	for ( i = 0; i < 8; i++ ) {
-		if ( ( mask >> i ) & 1 ) {
-			strcat( buf, stack_reg_u[i] );
-			mask &= ~( 1 << i );
-			if ( mask )
-				strcat( buf, "," );
+		if ((mask >> i) & 1) {
+			strcat(buf, stack_reg_u[i]);
+			mask &= ~(1 << i);
+			if (mask)
+				strcat(buf, ",");
 			else
 				return;
 		}
 	}
 }
 
-static void pulls( char *buf ) {
+static void pulls(char* buf)
+{
 	int mask = get_next_byte(), i;
 
-	sprintf( buf, "pulls " );
+	sprintf(buf, "pulls ");
 
 	for ( i = 0; i < 8; i++ ) {
-		if ( ( mask >> i ) & 1 ) {
-			strcat( buf, stack_reg_s[i] );
+		if ((mask >> i) & 1) {
+			strcat(buf, stack_reg_s[i]);
 			if (i == 7)
 				flags = DASMFLAG_STEP_OUT;
-			mask &= ~( 1 << i );
-			if ( mask )
-				strcat( buf, "," );
+			mask &= ~(1 << i);
+			if (mask)
+				strcat(buf, ",");
 			else
 				return;
 		}
 	}
 }
 
-static void pullu( char *buf ) {
+static void pullu(char* buf)
+{
 	int mask = get_next_byte(), i;
 
-	sprintf( buf, "pullu " );
+	sprintf(buf, "pullu ");
 
 	for ( i = 0; i < 8; i++ ) {
-		if ( ( mask >> i ) & 1 ) {
-			strcat( buf, stack_reg_s[i] );
-			mask &= ~( 1 << i );
-			if ( mask )
-				strcat( buf, "," );
+		if ((mask >> i) & 1) {
+			strcat(buf, stack_reg_s[i]);
+			mask &= ~(1 << i);
+			if (mask)
+				strcat(buf, ",");
 			else
 				return;
 		}
 	}
 }
 
-static void rola( char *buf ) {
-	sprintf( buf, "rola" );
+static void rola(char* buf)
+{
+	sprintf(buf, "rola");
 }
 
-static void rolb( char *buf ) {
-	sprintf( buf, "rolb" );
+static void rolb(char* buf)
+{
+	sprintf(buf, "rolb");
 }
 
-static void rol2( char *buf ) {
-	sprintf( buf, "rol   " );
-	do_addressing( buf );
+static void rol2(char* buf)
+{
+	sprintf(buf, "rol   ");
+	do_addressing(buf);
 }
 
-static void bmove( char *buf ) {
-	sprintf( buf, "bmove y,x,u" );
+static void bmove(char* buf)
+{
+	sprintf(buf, "bmove y,x,u");
 }
 
-static void move( char *buf ) {
-	sprintf( buf, "move  y,x,u" );
+static void move(char* buf)
+{
+	sprintf(buf, "move  y,x,u");
 }
 
-static void bset( char *buf ) {
-	sprintf( buf, "bset  a,x,u" );
+static void bset(char* buf)
+{
+	sprintf(buf, "bset  a,x,u");
 }
 
-static void bset2( char *buf ) {
-	sprintf( buf, "bset  d,x,u" );
+static void bset2(char* buf)
+{
+	sprintf(buf, "bset  d,x,u");
 }
 
-static void nop( char *buf ) {
-	sprintf( buf, "nop" );
+static void nop(char* buf)
+{
+	sprintf(buf, "nop");
 }
 
-static void tfr( char *buf ) {
+static void tfr(char* buf)
+{
 	int mask = get_next_byte();
 
-	sprintf( buf, "tfr   " );
+	sprintf(buf, "tfr   ");
 
-	strcat( buf, tfrexg_reg[ mask & 0x07 ] );
-	strcat( buf, "," );
-	strcat( buf, tfrexg_reg[ ( mask >> 4 ) & 0x07 ] );
+	strcat(buf, tfrexg_reg[ mask & 0x07 ]);
+	strcat(buf, ",");
+	strcat(buf, tfrexg_reg[ (mask >> 4) & 0x07 ]);
 }
 
-static void exg( char *buf ) {
+static void exg(char* buf)
+{
 	int mask = get_next_byte();
 
-	sprintf( buf, "exg   " );
+	sprintf(buf, "exg   ");
 
-	strcat( buf, tfrexg_reg[ mask & 0x07 ] );
-	strcat( buf, "," );
-	strcat( buf, tfrexg_reg[ ( mask >> 4 ) & 0x07 ] );
+	strcat(buf, tfrexg_reg[ mask & 0x07 ]);
+	strcat(buf, ",");
+	strcat(buf, tfrexg_reg[ (mask >> 4) & 0x07 ]);
 }
 
-static void lsrd( char *buf ) {
-	sprintf( buf, "lsrd  #$%02x", get_next_byte() );
+static void lsrd(char* buf)
+{
+	sprintf(buf, "lsrd  #$%02x", get_next_byte());
 }
 
-static void lsrd2( char *buf ) {
-	sprintf( buf, "lsrd  " );
-	do_addressing( buf );
+static void lsrd2(char* buf)
+{
+	sprintf(buf, "lsrd  ");
+	do_addressing(buf);
 }
 
-static void rord( char *buf ) {
-	sprintf( buf, "rord  #$%02x", get_next_byte() );
+static void rord(char* buf)
+{
+	sprintf(buf, "rord  #$%02x", get_next_byte());
 }
 
-static void rord2( char *buf ) {
-	sprintf( buf, "rord  " );
-	do_addressing( buf );
+static void rord2(char* buf)
+{
+	sprintf(buf, "rord  ");
+	do_addressing(buf);
 }
 
-static void asrd( char *buf ) {
-	sprintf( buf, "asrd  #$%02x", get_next_byte() );
+static void asrd(char* buf)
+{
+	sprintf(buf, "asrd  #$%02x", get_next_byte());
 }
 
-static void asrd2( char *buf ) {
-	sprintf( buf, "asrd  " );
-	do_addressing( buf );
+static void asrd2(char* buf)
+{
+	sprintf(buf, "asrd  ");
+	do_addressing(buf);
 }
 
-static void asld( char *buf ) {
-	sprintf( buf, "asld  #$%02x", get_next_byte() );
+static void asld(char* buf)
+{
+	sprintf(buf, "asld  #$%02x", get_next_byte());
 }
 
-static void asld2( char *buf ) {
-	sprintf( buf, "asld  " );
-	do_addressing( buf );
+static void asld2(char* buf)
+{
+	sprintf(buf, "asld  ");
+	do_addressing(buf);
 }
 
-static void rold( char *buf ) {
-	sprintf( buf, "rold  #$%02x", get_next_byte() );
+static void rold(char* buf)
+{
+	sprintf(buf, "rold  #$%02x", get_next_byte());
 }
 
-static void rold2( char *buf ) {
-	sprintf( buf, "rold  " );
-	do_addressing( buf );
+static void rold2(char* buf)
+{
+	sprintf(buf, "rold  ");
+	do_addressing(buf);
 }
 
-static void lsrw( char *buf ) {
-	sprintf( buf, "lsrw  " );
-	do_addressing( buf );
+static void lsrw(char* buf)
+{
+	sprintf(buf, "lsrw  ");
+	do_addressing(buf);
 }
 
-static void rorw( char *buf ) {
-	sprintf( buf, "lsrw  " );
-	do_addressing( buf );
+static void rorw(char* buf)
+{
+	sprintf(buf, "lsrw  ");
+	do_addressing(buf);
 }
 
-static void asrw( char *buf ) {
-	sprintf( buf, "asrw  " );
-	do_addressing( buf );
+static void asrw(char* buf)
+{
+	sprintf(buf, "asrw  ");
+	do_addressing(buf);
 }
 
-static void aslw( char *buf ) {
-	sprintf( buf, "aslw  " );
-	do_addressing( buf );
+static void aslw(char* buf)
+{
+	sprintf(buf, "aslw  ");
+	do_addressing(buf);
 }
 
-static void rolw( char *buf ) {
-	sprintf( buf, "rolw  " );
-	do_addressing( buf );
+static void rolw(char* buf)
+{
+	sprintf(buf, "rolw  ");
+	do_addressing(buf);
 }
 
-static void absa( char *buf ) {
-	sprintf( buf, "absa" );
+static void absa(char* buf)
+{
+	sprintf(buf, "absa");
 }
 
-static void absb( char *buf ) {
-	sprintf( buf, "absb" );
+static void absb(char* buf)
+{
+	sprintf(buf, "absb");
 }
 
-static void absd( char *buf ) {
-	sprintf( buf, "absd" );
+static void absd(char* buf)
+{
+	sprintf(buf, "absd");
 }
 
 typedef struct {
-	void (*decode)( char *buf );
+	void (*decode)(char* buf);
 	int confirmed;
 } konami_opcode_def;
 
 static konami_opcode_def op_table[256] = {
-	/* 00 */	{ illegal, 0 },
-	/* 01 */	{ illegal, 0 },
-	/* 02 */	{ illegal, 0 },
-	/* 03 */	{ illegal, 0 },
-	/* 04 */	{ illegal, 0 },
-	/* 05 */	{ illegal, 0 },
-	/* 06 */	{ illegal, 0 },
-	/* 07 */	{ illegal, 0 },
-	/* 08 */	{ leax, 1 },
-	/* 09 */	{ leay, 1 },
-	/* 0a */	{ leau, 1 },
-	/* 0b */	{ leas, 0 },
-	/* 0c */	{ pushs, 1 },
-	/* 0d */	{ pushu, 0 },
-	/* 0e */	{ pulls, 1 },
-	/* 0f */	{ pullu, 0 },
+	/* 00 */        { illegal, 0 },
+	/* 01 */        { illegal, 0 },
+	/* 02 */        { illegal, 0 },
+	/* 03 */        { illegal, 0 },
+	/* 04 */        { illegal, 0 },
+	/* 05 */        { illegal, 0 },
+	/* 06 */        { illegal, 0 },
+	/* 07 */        { illegal, 0 },
+	/* 08 */        { leax, 1 },
+	/* 09 */        { leay, 1 },
+	/* 0a */        { leau, 1 },
+	/* 0b */        { leas, 0 },
+	/* 0c */        { pushs, 1 },
+	/* 0d */        { pushu, 0 },
+	/* 0e */        { pulls, 1 },
+	/* 0f */        { pullu, 0 },
 
-	/* 10 */	{ lda, 1 },
-	/* 11 */	{ ldb, 1 },
-	/* 12 */	{ lda2, 1 },
-	/* 13 */	{ ldb2, 1 },
-	/* 14 */	{ adda, 1 },
-	/* 15 */	{ addb, 1 },
-	/* 16 */	{ adda2, 1 },
-	/* 17 */	{ addb2, 1 },
-	/* 18 */	{ adca, 1 },
-	/* 19 */	{ adcb, 1 },
-	/* 1a */	{ adca2, 1 },
-	/* 1b */	{ adcb2, 1 },
-	/* 1c */	{ suba, 1 },
-	/* 1d */	{ subb, 1 },
-	/* 1e */	{ suba2, 1 },
-	/* 1f */	{ subb2, 1 },
+	/* 10 */        { lda, 1 },
+	/* 11 */        { ldb, 1 },
+	/* 12 */        { lda2, 1 },
+	/* 13 */        { ldb2, 1 },
+	/* 14 */        { adda, 1 },
+	/* 15 */        { addb, 1 },
+	/* 16 */        { adda2, 1 },
+	/* 17 */        { addb2, 1 },
+	/* 18 */        { adca, 1 },
+	/* 19 */        { adcb, 1 },
+	/* 1a */        { adca2, 1 },
+	/* 1b */        { adcb2, 1 },
+	/* 1c */        { suba, 1 },
+	/* 1d */        { subb, 1 },
+	/* 1e */        { suba2, 1 },
+	/* 1f */        { subb2, 1 },
 
-	/* 20 */	{ sbca, 0 },
-	/* 21 */	{ sbcb, 0 },
-	/* 22 */	{ sbca2, 0 },
-	/* 23 */	{ sbcb2, 0 },
-	/* 24 */	{ anda, 1 },
-	/* 25 */	{ andb, 1 },
-	/* 26 */	{ anda2, 1 },
-	/* 27 */	{ andb2, 1 },
-	/* 28 */	{ bita, 0 },
-	/* 29 */	{ bitb, 0 },
-	/* 2a */	{ bita2, 0 },
-	/* 2b */	{ bitb2, 0 },
-	/* 2c */	{ eora, 0 },
-	/* 2d */	{ eorb, 0 },
-	/* 2e */	{ eora2, 0 },
-	/* 2f */	{ eorb2, 0 },
+	/* 20 */        { sbca, 0 },
+	/* 21 */        { sbcb, 0 },
+	/* 22 */        { sbca2, 0 },
+	/* 23 */        { sbcb2, 0 },
+	/* 24 */        { anda, 1 },
+	/* 25 */        { andb, 1 },
+	/* 26 */        { anda2, 1 },
+	/* 27 */        { andb2, 1 },
+	/* 28 */        { bita, 0 },
+	/* 29 */        { bitb, 0 },
+	/* 2a */        { bita2, 0 },
+	/* 2b */        { bitb2, 0 },
+	/* 2c */        { eora, 0 },
+	/* 2d */        { eorb, 0 },
+	/* 2e */        { eora2, 0 },
+	/* 2f */        { eorb2, 0 },
 
-	/* 30 */	{ ora, 1 },
-	/* 31 */	{ orb, 1 },
-	/* 32 */	{ ora2, 1 },
-	/* 33 */	{ orb2, 1 },
-	/* 34 */	{ cmpa, 1 },
-	/* 35 */	{ cmpb, 1 },
-	/* 36 */	{ cmpa2, 1 },
-	/* 37 */	{ cmpb2, 1 },
-	/* 38 */	{ setlines, 0 },
-	/* 39 */	{ setlines2, 0 },
-	/* 3a */	{ sta2, 1 },
-	/* 3b */	{ stb2, 1 },
-	/* 3c */	{ andcc, 1 },
-	/* 3d */	{ orcc, 0 },
-	/* 3e */	{ exg, 0 },
-	/* 3f */	{ tfr, 0 },
+	/* 30 */        { ora, 1 },
+	/* 31 */        { orb, 1 },
+	/* 32 */        { ora2, 1 },
+	/* 33 */        { orb2, 1 },
+	/* 34 */        { cmpa, 1 },
+	/* 35 */        { cmpb, 1 },
+	/* 36 */        { cmpa2, 1 },
+	/* 37 */        { cmpb2, 1 },
+	/* 38 */        { setlines, 0 },
+	/* 39 */        { setlines2, 0 },
+	/* 3a */        { sta2, 1 },
+	/* 3b */        { stb2, 1 },
+	/* 3c */        { andcc, 1 },
+	/* 3d */        { orcc, 0 },
+	/* 3e */        { exg, 0 },
+	/* 3f */        { tfr, 0 },
 
-	/* 40 */	{ ldd, 1 },
-	/* 41 */	{ ldd2, 1 },
-	/* 42 */	{ ldx, 1 },
-	/* 43 */	{ ldx2, 1 },
-	/* 44 */	{ ldy, 1 },
-	/* 45 */	{ ldy2, 1 },
-	/* 46 */	{ ldu, 1 },
-	/* 47 */	{ ldu2, 1 },
-	/* 48 */	{ lds, 1 },
-	/* 49 */	{ lds2, 1 },
-	/* 4a */	{ cmpd, 1 },
-	/* 4b */	{ cmpd2, 1 },
-	/* 4c */	{ cmpx, 1 },
-	/* 4d */	{ cmpx2, 1 },
-	/* 4e */	{ cmpy, 1 },
-	/* 4f */	{ cmpy2, 1 },
+	/* 40 */        { ldd, 1 },
+	/* 41 */        { ldd2, 1 },
+	/* 42 */        { ldx, 1 },
+	/* 43 */        { ldx2, 1 },
+	/* 44 */        { ldy, 1 },
+	/* 45 */        { ldy2, 1 },
+	/* 46 */        { ldu, 1 },
+	/* 47 */        { ldu2, 1 },
+	/* 48 */        { lds, 1 },
+	/* 49 */        { lds2, 1 },
+	/* 4a */        { cmpd, 1 },
+	/* 4b */        { cmpd2, 1 },
+	/* 4c */        { cmpx, 1 },
+	/* 4d */        { cmpx2, 1 },
+	/* 4e */        { cmpy, 1 },
+	/* 4f */        { cmpy2, 1 },
 
-	/* 50 */	{ cmpu, 1 },
-	/* 51 */	{ cmpu2, 1 },
-	/* 52 */	{ cmps, 1 },
-	/* 53 */	{ cmps2, 1 },
-	/* 54 */	{ addd, 0 },
-	/* 55 */	{ addd2, 0 },
-	/* 56 */	{ subd, 1 },
-	/* 57 */	{ subd2, 0 },
-	/* 58 */	{ std2, 1 },
-	/* 59 */	{ stx2, 1 },
-	/* 5a */	{ sty2, 1 },
-	/* 5b */	{ stu2, 1 },
-	/* 5c */	{ sts2, 1 },
-	/* 5d */	{ illegal, 0 },
-	/* 5e */	{ illegal, 0 },
-	/* 5f */	{ illegal, 0 },
+	/* 50 */        { cmpu, 1 },
+	/* 51 */        { cmpu2, 1 },
+	/* 52 */        { cmps, 1 },
+	/* 53 */        { cmps2, 1 },
+	/* 54 */        { addd, 0 },
+	/* 55 */        { addd2, 0 },
+	/* 56 */        { subd, 1 },
+	/* 57 */        { subd2, 0 },
+	/* 58 */        { std2, 1 },
+	/* 59 */        { stx2, 1 },
+	/* 5a */        { sty2, 1 },
+	/* 5b */        { stu2, 1 },
+	/* 5c */        { sts2, 1 },
+	/* 5d */        { illegal, 0 },
+	/* 5e */        { illegal, 0 },
+	/* 5f */        { illegal, 0 },
 
-	/* 60 */	{ bra, 1 },
-	/* 61 */	{ bhi, 1 },
-	/* 62 */	{ bcc, 1 },
-	/* 63 */	{ bne, 1 },
-	/* 64 */	{ bvc, 1 },
-	/* 65 */	{ bpl, 1 },
-	/* 66 */	{ bge, 1 },
-	/* 67 */	{ bgt, 1 },
-	/* 68 */	{ lbra, 1 },
-	/* 69 */	{ lbhi, 1 },
-	/* 6a */	{ lbcc, 1 },
-	/* 6b */	{ lbne, 1 },
-	/* 6c */	{ lbvc, 1 },
-	/* 6d */	{ lbpl, 1 },
-	/* 6e */	{ lbge, 1 },
-	/* 6f */	{ lbgt, 1 },
+	/* 60 */        { bra, 1 },
+	/* 61 */        { bhi, 1 },
+	/* 62 */        { bcc, 1 },
+	/* 63 */        { bne, 1 },
+	/* 64 */        { bvc, 1 },
+	/* 65 */        { bpl, 1 },
+	/* 66 */        { bge, 1 },
+	/* 67 */        { bgt, 1 },
+	/* 68 */        { lbra, 1 },
+	/* 69 */        { lbhi, 1 },
+	/* 6a */        { lbcc, 1 },
+	/* 6b */        { lbne, 1 },
+	/* 6c */        { lbvc, 1 },
+	/* 6d */        { lbpl, 1 },
+	/* 6e */        { lbge, 1 },
+	/* 6f */        { lbgt, 1 },
 
-	/* 70 */	{ brn, 1 },
-	/* 71 */	{ bls, 1 },
-	/* 72 */	{ bcs, 1 },
-	/* 73 */	{ beq, 1 },
-	/* 74 */	{ bvs, 1 },
-	/* 75 */	{ bmi, 1 },
-	/* 76 */	{ blt, 1 },
-	/* 77 */	{ ble, 1 },
-	/* 78 */	{ lbrn, 1 },
-	/* 79 */	{ lbls, 1 },
-	/* 7a */	{ lbcs, 1 },
-	/* 7b */	{ lbeq, 1 },
-	/* 7c */	{ lbvs, 1 },
-	/* 7d */	{ lbmi, 1 },
-	/* 7e */	{ lblt, 1 },
-	/* 7f */	{ lble, 1 },
+	/* 70 */        { brn, 1 },
+	/* 71 */        { bls, 1 },
+	/* 72 */        { bcs, 1 },
+	/* 73 */        { beq, 1 },
+	/* 74 */        { bvs, 1 },
+	/* 75 */        { bmi, 1 },
+	/* 76 */        { blt, 1 },
+	/* 77 */        { ble, 1 },
+	/* 78 */        { lbrn, 1 },
+	/* 79 */        { lbls, 1 },
+	/* 7a */        { lbcs, 1 },
+	/* 7b */        { lbeq, 1 },
+	/* 7c */        { lbvs, 1 },
+	/* 7d */        { lbmi, 1 },
+	/* 7e */        { lblt, 1 },
+	/* 7f */        { lble, 1 },
 
-	/* 80 */	{ clra, 1 },
-	/* 81 */	{ clrb, 1 },
-	/* 82 */	{ clr2, 1 },
-	/* 83 */	{ coma, 1 },
-	/* 84 */	{ comb, 0 },
-	/* 85 */	{ com2, 0 },
-	/* 86 */	{ nega, 0 },
-	/* 87 */	{ negb, 0 },
-	/* 88 */	{ neg2, 0 },
-	/* 89 */	{ inca, 1 },
-	/* 8a */	{ incb, 1 },
-	/* 8b */	{ inc2, 1 },
-	/* 8c */	{ deca, 1 },
-	/* 8d */	{ decb, 1 },
-	/* 8e */	{ dec2, 1 },
-	/* 8f */	{ rts, 1 },
+	/* 80 */        { clra, 1 },
+	/* 81 */        { clrb, 1 },
+	/* 82 */        { clr2, 1 },
+	/* 83 */        { coma, 1 },
+	/* 84 */        { comb, 0 },
+	/* 85 */        { com2, 0 },
+	/* 86 */        { nega, 0 },
+	/* 87 */        { negb, 0 },
+	/* 88 */        { neg2, 0 },
+	/* 89 */        { inca, 1 },
+	/* 8a */        { incb, 1 },
+	/* 8b */        { inc2, 1 },
+	/* 8c */        { deca, 1 },
+	/* 8d */        { decb, 1 },
+	/* 8e */        { dec2, 1 },
+	/* 8f */        { rts, 1 },
 
-	/* 90 */	{ tsta, 0 },
-	/* 91 */	{ tstb, 0 },
-	/* 92 */	{ tst2, 0 },
-	/* 93 */	{ lsra, 1 },
-	/* 94 */	{ lsrb, 1 },
-	/* 95 */	{ lsr2, 0 },
-	/* 96 */	{ rora, 0 },
-	/* 97 */	{ rorb, 0 },
-	/* 98 */	{ ror2, 0 },
-	/* 99 */	{ asra, 0 },
-	/* 9a */	{ asrb, 0 },
-	/* 9b */	{ asr2, 0 },
-	/* 9c */	{ asla, 1 },
-	/* 9d */	{ aslb, 1 },
-	/* 9e */	{ asl2, 0 },
-	/* 9f */	{ rti, 1 },
+	/* 90 */        { tsta, 0 },
+	/* 91 */        { tstb, 0 },
+	/* 92 */        { tst2, 0 },
+	/* 93 */        { lsra, 1 },
+	/* 94 */        { lsrb, 1 },
+	/* 95 */        { lsr2, 0 },
+	/* 96 */        { rora, 0 },
+	/* 97 */        { rorb, 0 },
+	/* 98 */        { ror2, 0 },
+	/* 99 */        { asra, 0 },
+	/* 9a */        { asrb, 0 },
+	/* 9b */        { asr2, 0 },
+	/* 9c */        { asla, 1 },
+	/* 9d */        { aslb, 1 },
+	/* 9e */        { asl2, 0 },
+	/* 9f */        { rti, 1 },
 
-	/* a0 */	{ rola, 1 },
-	/* a1 */	{ rolb, 0 },
-	/* a2 */	{ rol2, 0 },
-	/* a3 */	{ lsrw, 0 },
-	/* a4 */	{ rorw, 0 },
-	/* a5 */	{ asrw, 0 },
-	/* a6 */	{ aslw, 0 },
-	/* a7 */	{ rolw, 0 },
-	/* a8 */	{ jmp2, 1 },
-	/* a9 */	{ jsr2, 1 },
-	/* aa */	{ bsr, 1 },
-	/* ab */	{ lbsr, 1 },
-	/* ac */	{ decbjnz, 0 },
-	/* ad */	{ decxjnz, 0 },
-	/* ae */	{ nop, 0 },
-	/* af */	{ illegal, 0 },
+	/* a0 */        { rola, 1 },
+	/* a1 */        { rolb, 0 },
+	/* a2 */        { rol2, 0 },
+	/* a3 */        { lsrw, 0 },
+	/* a4 */        { rorw, 0 },
+	/* a5 */        { asrw, 0 },
+	/* a6 */        { aslw, 0 },
+	/* a7 */        { rolw, 0 },
+	/* a8 */        { jmp2, 1 },
+	/* a9 */        { jsr2, 1 },
+	/* aa */        { bsr, 1 },
+	/* ab */        { lbsr, 1 },
+	/* ac */        { decbjnz, 0 },
+	/* ad */        { decxjnz, 0 },
+	/* ae */        { nop, 0 },
+	/* af */        { illegal, 0 },
 
-	/* b0 */	{ abx, 0 },
-	/* b1 */	{ daa, 0 },
-	/* b2 */	{ sex, 0 },
-	/* b3 */	{ mul, 1 },
-	/* b4 */	{ lmul, 0 },
-	/* b5 */	{ divx, 0 },
-	/* b6 */	{ bmove, 1 },
-	/* b7 */	{ move, 0 },
-	/* b8 */	{ lsrd, 0 },
-	/* b9 */	{ lsrd2, 0 },
-	/* ba */	{ rord, 0 },
-	/* bb */	{ rord2, 0 },
-	/* bc */	{ asrd, 0 },
-	/* bd */	{ asrd2, 0 },
-	/* be */	{ asld, 0 },
-	/* bf */	{ asld2, 0 },
+	/* b0 */        { abx, 0 },
+	/* b1 */        { daa, 0 },
+	/* b2 */        { sex, 0 },
+	/* b3 */        { mul, 1 },
+	/* b4 */        { lmul, 0 },
+	/* b5 */        { divx, 0 },
+	/* b6 */        { bmove, 1 },
+	/* b7 */        { move, 0 },
+	/* b8 */        { lsrd, 0 },
+	/* b9 */        { lsrd2, 0 },
+	/* ba */        { rord, 0 },
+	/* bb */        { rord2, 0 },
+	/* bc */        { asrd, 0 },
+	/* bd */        { asrd2, 0 },
+	/* be */        { asld, 0 },
+	/* bf */        { asld2, 0 },
 
-	/* c0 */	{ rold, 0 },
-	/* c1 */	{ rold2, 0 },
-	/* c2 */	{ clrd, 1 },
-	/* c3 */	{ clrw, 0 },
-	/* c4 */	{ negd, 0 },
-	/* c5 */	{ negw, 0 },
-	/* c6 */	{ incd, 0 },
-	/* c7 */	{ incw, 0 },
-	/* c8 */	{ decd, 0 },
-	/* c9 */	{ decw, 0 },
-	/* ca */	{ tstd, 0 },
-	/* cb */	{ tstw, 0 },
-	/* cc */	{ absa, 0 },
-	/* cd */	{ absb, 0 },
-	/* ce */	{ absd, 0 },
-	/* cf */	{ bset, 0 },
+	/* c0 */        { rold, 0 },
+	/* c1 */        { rold2, 0 },
+	/* c2 */        { clrd, 1 },
+	/* c3 */        { clrw, 0 },
+	/* c4 */        { negd, 0 },
+	/* c5 */        { negw, 0 },
+	/* c6 */        { incd, 0 },
+	/* c7 */        { incw, 0 },
+	/* c8 */        { decd, 0 },
+	/* c9 */        { decw, 0 },
+	/* ca */        { tstd, 0 },
+	/* cb */        { tstw, 0 },
+	/* cc */        { absa, 0 },
+	/* cd */        { absb, 0 },
+	/* ce */        { absd, 0 },
+	/* cf */        { bset, 0 },
 
-	/* d0 */	{ bset2, 0 },
-	/* d1 */	{ illegal, 0 },
-	/* d2 */	{ illegal, 0 },
-	/* d3 */	{ illegal, 0 },
-	/* d4 */	{ illegal, 0 },
-	/* d5 */	{ illegal, 0 },
-	/* d6 */	{ illegal, 0 },
-	/* d7 */	{ illegal, 0 },
-	/* d8 */	{ illegal, 0 },
-	/* d9 */	{ illegal, 0 },
-	/* da */	{ illegal, 0 },
-	/* db */	{ illegal, 0 },
-	/* dc */	{ illegal, 0 },
-	/* dd */	{ illegal, 0 },
-	/* de */	{ illegal, 0 },
-	/* df */	{ illegal, 0 },
+	/* d0 */        { bset2, 0 },
+	/* d1 */        { illegal, 0 },
+	/* d2 */        { illegal, 0 },
+	/* d3 */        { illegal, 0 },
+	/* d4 */        { illegal, 0 },
+	/* d5 */        { illegal, 0 },
+	/* d6 */        { illegal, 0 },
+	/* d7 */        { illegal, 0 },
+	/* d8 */        { illegal, 0 },
+	/* d9 */        { illegal, 0 },
+	/* da */        { illegal, 0 },
+	/* db */        { illegal, 0 },
+	/* dc */        { illegal, 0 },
+	/* dd */        { illegal, 0 },
+	/* de */        { illegal, 0 },
+	/* df */        { illegal, 0 },
 
-	/* e0 */	{ illegal, 0 },
-	/* e1 */	{ illegal, 0 },
-	/* e2 */	{ illegal, 0 },
-	/* e3 */	{ illegal, 0 },
-	/* e4 */	{ illegal, 0 },
-	/* e5 */	{ illegal, 0 },
-	/* e6 */	{ illegal, 0 },
-	/* e7 */	{ illegal, 0 },
-	/* e8 */	{ illegal, 0 },
-	/* e9 */	{ illegal, 0 },
-	/* ea */	{ illegal, 0 },
-	/* eb */	{ illegal, 0 },
-	/* ec */	{ illegal, 0 },
-	/* ed */	{ illegal, 0 },
-	/* ee */	{ illegal, 0 },
-	/* ef */	{ illegal, 0 },
+	/* e0 */        { illegal, 0 },
+	/* e1 */        { illegal, 0 },
+	/* e2 */        { illegal, 0 },
+	/* e3 */        { illegal, 0 },
+	/* e4 */        { illegal, 0 },
+	/* e5 */        { illegal, 0 },
+	/* e6 */        { illegal, 0 },
+	/* e7 */        { illegal, 0 },
+	/* e8 */        { illegal, 0 },
+	/* e9 */        { illegal, 0 },
+	/* ea */        { illegal, 0 },
+	/* eb */        { illegal, 0 },
+	/* ec */        { illegal, 0 },
+	/* ed */        { illegal, 0 },
+	/* ee */        { illegal, 0 },
+	/* ef */        { illegal, 0 },
 
-	/* f0 */	{ illegal, 0 },
-	/* f1 */	{ illegal, 0 },
-	/* f2 */	{ illegal, 0 },
-	/* f3 */	{ illegal, 0 },
-	/* f4 */	{ illegal, 0 },
-	/* f5 */	{ illegal, 0 },
-	/* f6 */	{ illegal, 0 },
-	/* f7 */	{ illegal, 0 },
-	/* f8 */	{ illegal, 0 },
-	/* f9 */	{ illegal, 0 },
-	/* fa */	{ illegal, 0 },
-	/* fb */	{ illegal, 0 },
-	/* fc */	{ illegal, 0 },
-	/* fd */	{ illegal, 0 },
-	/* fe */	{ illegal, 0 },
-	/* ff */	{ illegal, 0 }
+	/* f0 */        { illegal, 0 },
+	/* f1 */        { illegal, 0 },
+	/* f2 */        { illegal, 0 },
+	/* f3 */        { illegal, 0 },
+	/* f4 */        { illegal, 0 },
+	/* f5 */        { illegal, 0 },
+	/* f6 */        { illegal, 0 },
+	/* f7 */        { illegal, 0 },
+	/* f8 */        { illegal, 0 },
+	/* f9 */        { illegal, 0 },
+	/* fa */        { illegal, 0 },
+	/* fb */        { illegal, 0 },
+	/* fc */        { illegal, 0 },
+	/* fd */        { illegal, 0 },
+	/* fe */        { illegal, 0 },
+	/* ff */        { illegal, 0 }
 };
 
-offs_t Dasmknmi(char *buffer, UINT32 pc, UINT8 *oprom, UINT8 *opram, int bytes)
+offs_t Dasmknmi(char* buffer, UINT32 pc, UINT8* oprom, UINT8* opram, int bytes)
 {
 	buffer[0] = '\0';
 
@@ -1852,7 +2055,8 @@ offs_t Dasmknmi(char *buffer, UINT32 pc, UINT8 *oprom, UINT8 *opram, int bytes)
 	opram_ptr = opram;
 	flags = 0;
 
-	(op_table[*oprom].decode)( buffer );
+	(op_table[*oprom].decode)(buffer);
 
 	return byte_count | flags | DASMFLAG_SUPPORTED;
 }
+

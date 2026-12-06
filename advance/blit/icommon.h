@@ -42,19 +42,19 @@
 
 /* Dereference a uint8* with a byte index */
 #define P8DER(p, i) *(((uint8*)p) + i)
-#define P8DER0(p) *(uint8*)p
+#define P8DER0(p)   *(uint8*)p
 
 /* Dereference a uint16* with a byte index */
 #define P16DER(p, i) *(uint16*)(((uint8*)p) + i)
-#define P16DER0(p) *(uint16*)p
+#define P16DER0(p)   *(uint16*)p
 
 /* Dereference a uint32* with a byte index */
 #define P32DER(p, i) *(uint32*)(((uint8*)p) + i)
-#define P32DER0(p) *(uint32*)p
+#define P32DER0(p)   *(uint32*)p
 
 /* Dereference a uint64* with a byte index */
 #define P64DER(p, i) *(uint64*)(((uint8*)p) + i)
-#define P64DER0(p) *(uint64*)p
+#define P64DER0(p)   *(uint64*)p
 
 /* Notes
    1) The count argument is the number of source elements (pixels) to process

@@ -139,32 +139,28 @@
 #include "sound/dac.h"
 #include <math.h>
 
-
 /* Jerry registers */
-enum
-{
-	JPIT1,		DSP0,		JPIT2,		DSP1,
-	JPIT3,		DSP2,		JPIT4,		DSP3,
-	CLK1,		CLK2,		CLK3,
-	JINTCTRL = 0x20/2,
-	ASIDATA = 0x30/2,		ASICTRL,	ASICLK,
+enum {
+	JPIT1, DSP0, JPIT2, DSP1,
+	JPIT3, DSP2, JPIT4, DSP3,
+	CLK1, CLK2, CLK3,
+	JINTCTRL = 0x20 / 2,
+	ASIDATA = 0x30 / 2, ASICTRL, ASICLK,
 	DSP_REGS
 };
-
-
 
 /* DSP variables */
 static UINT16 dsp_regs[DSP_REGS];
 
 static UINT16 serial_frequency;
-static void *serial_timer;
+static void* serial_timer;
 
 static UINT8 gpu_irq_state;
 
 #if ENABLE_SPEEDUP_HACKS
 
 static void serial_chunky_callback(int param);
-static WRITE32_HANDLER( dsp_flags_w );
+static WRITE32_HANDLER(dsp_flags_w);
 
 #else
 
@@ -172,32 +168,24 @@ static void serial_callback(int param);
 
 #endif
 
-
-
 void jaguar_dsp_suspend(void)
 {
 	cpunum_suspend(2, SUSPEND_REASON_SPIN, 1);
 }
-
 
 void jaguar_dsp_resume(void)
 {
 	cpunum_resume(2, SUSPEND_REASON_SPIN);
 }
 
-
-
 static void update_gpu_irq(void)
 {
-	if (gpu_irq_state & dsp_regs[JINTCTRL] & 0x1f)
-	{
+	if (gpu_irq_state & dsp_regs[JINTCTRL] & 0x1f) {
 		cpunum_set_input_line(1, 1, ASSERT_LINE);
 		jaguar_gpu_resume();
-	}
-	else
+	} else
 		cpunum_set_input_line(1, 1, CLEAR_LINE);
 }
-
 
 void jaguar_external_int(int state)
 {
@@ -208,15 +196,12 @@ void jaguar_external_int(int state)
 	update_gpu_irq();
 }
 
-
-
 void cojag_sound_init(void)
 {
 	int i;
 
 	/* fill the wave ROM -- these are pretty cheesy guesses */
-	for (i = 0; i < 0x80; i++)
-	{
+	for (i = 0; i < 0x80; i++) {
 		/* F1D000 = triangle wave */
 		jaguar_wave_rom[0x000 + i] = ((i <= 0x40) ? i : 0x80 - i) * 32767 / 0x40;
 
@@ -247,8 +232,6 @@ void cojag_sound_init(void)
 #endif
 }
 
-
-
 void cojag_sound_reset(void)
 {
 #if ENABLE_SPEEDUP_HACKS
@@ -258,48 +241,40 @@ void cojag_sound_reset(void)
 #endif
 }
 
-
-
-READ16_HANDLER( jaguar_jerry_regs_r )
+READ16_HANDLER(jaguar_jerry_regs_r)
 {
-	if (offset != JINTCTRL && offset != JINTCTRL+2)
+	if (offset != JINTCTRL && offset != JINTCTRL + 2)
 		logerror("%08X:jerry read register @ F10%03X\n", activecpu_get_previouspc(), offset * 2);
 
-	switch (offset)
-	{
-		case JINTCTRL:
-			return gpu_irq_state;
+	switch (offset) {
+	case JINTCTRL :
+		return gpu_irq_state;
 	}
 
 	return dsp_regs[offset];
 }
 
-
-WRITE16_HANDLER( jaguar_jerry_regs_w )
+WRITE16_HANDLER(jaguar_jerry_regs_w)
 {
 	COMBINE_DATA(&dsp_regs[offset]);
 
-	switch (offset)
-	{
-		case JINTCTRL:
-			gpu_irq_state &= ~(dsp_regs[JINTCTRL] >> 8);
-			update_gpu_irq();
-			break;
+	switch (offset) {
+	case JINTCTRL :
+		gpu_irq_state &= ~(dsp_regs[JINTCTRL] >> 8);
+		update_gpu_irq();
+		break;
 	}
 
-	if (offset != JINTCTRL && offset != JINTCTRL+2 && offset != ASICTRL)
+	if (offset != JINTCTRL && offset != JINTCTRL + 2 && offset != ASICTRL)
 		logerror("%08X:jerry write register @ F10%03X = %04X\n", activecpu_get_previouspc(), offset * 2, data);
 }
 
-
-
-READ32_HANDLER( jaguar_jerry_regs32_r )
+READ32_HANDLER(jaguar_jerry_regs32_r)
 {
 	return (jaguar_jerry_regs_r(offset * 2, 0) << 16) | jaguar_jerry_regs_r(offset * 2 + 1, 0);
 }
 
-
-WRITE32_HANDLER( jaguar_jerry_regs32_w )
+WRITE32_HANDLER(jaguar_jerry_regs32_w)
 {
 	if (ACCESSING_MSW32)
 		jaguar_jerry_regs_w(offset * 2, data >> 16, mem_mask >> 16);
@@ -307,22 +282,18 @@ WRITE32_HANDLER( jaguar_jerry_regs32_w )
 		jaguar_jerry_regs_w(offset * 2 + 1, data, mem_mask);
 }
 
-
-
 #if ENABLE_SPEEDUP_HACKS
 
-static WRITE32_HANDLER( dsp_flags_w )
+static WRITE32_HANDLER(dsp_flags_w)
 {
 	/* write the data through */
 	jaguardsp_ctrl_w(2, offset, data, mem_mask);
 
 	/* if they were clearing the A2S interrupt, see if we are headed for the spin */
 	/* loop with R22 != 0; if we are, just start spinning again */
-	if (cpu_getactivecpu() == 2 && !(mem_mask & 0x0000ff00) && (data & 0x400))
-	{
+	if (cpu_getactivecpu() == 2 && !(mem_mask & 0x0000ff00) && (data & 0x400)) {
 		/* see if we're going back to the spin loop */
-		if (!(data & 0x04000) && activecpu_get_reg(JAGUAR_R22) != 0)
-		{
+		if (!(data & 0x04000) && activecpu_get_reg(JAGUAR_R22) != 0) {
 			UINT32 r30 = activecpu_get_reg(JAGUAR_R30) & 0xffffff;
 			if (r30 >= 0xf1b124 && r30 <= 0xf1b126)
 				jaguar_dsp_suspend();
@@ -331,8 +302,6 @@ static WRITE32_HANDLER( dsp_flags_w )
 }
 
 #endif
-
-
 
 #if ENABLE_SPEEDUP_HACKS
 
@@ -343,13 +312,12 @@ static void serial_chunky_callback(int param)
 	jaguar_dsp_resume();
 
 	/* fix flaky code in interrupt handler which thwarts our speedup */
-	if ((jaguar_dsp_ram[0x3e/4] & 0xffff) == 0xbfbc &&
-		(jaguar_dsp_ram[0x42/4] & 0xffff) == 0xe400)
-	{
+	if ((jaguar_dsp_ram[0x3e / 4] & 0xffff) == 0xbfbc &&
+		(jaguar_dsp_ram[0x42 / 4] & 0xffff) == 0xe400) {
 		/* move the store r28,(r29) into the branch delay slot, swapping it with */
 		/* the nop that's currently there */
-		jaguar_dsp_ram[0x3e/4] = (jaguar_dsp_ram[0x3e/4] & 0xffff0000) | 0xe400;
-		jaguar_dsp_ram[0x42/4] = (jaguar_dsp_ram[0x42/4] & 0xffff0000) | 0xbfbc;
+		jaguar_dsp_ram[0x3e / 4] = (jaguar_dsp_ram[0x3e / 4] & 0xffff0000) | 0xe400;
+		jaguar_dsp_ram[0x42 / 4] = (jaguar_dsp_ram[0x42 / 4] & 0xffff0000) | 0xbfbc;
 	}
 }
 
@@ -364,49 +332,43 @@ static void serial_callback(int param)
 
 #endif
 
-
-
-READ32_HANDLER( jaguar_serial_r )
+READ32_HANDLER(jaguar_serial_r)
 {
 	logerror("%08X:jaguar_serial_r(%X)\n", activecpu_get_previouspc(), offset);
 	return 0;
 }
 
-
-WRITE32_HANDLER( jaguar_serial_w )
+WRITE32_HANDLER(jaguar_serial_w)
 {
-	switch (offset)
-	{
-		/* right DAC */
-		case 2:
-			DAC_signed_data_16_w(1, (data & 0xffff) ^ 0x8000);
-			break;
+	switch (offset) {
+	/* right DAC */
+	case 2 :
+		DAC_signed_data_16_w(1, (data & 0xffff) ^ 0x8000);
+		break;
 
-		/* left DAC */
-		case 3:
-			DAC_signed_data_16_w(0, (data & 0xffff) ^ 0x8000);
-			break;
+	/* left DAC */
+	case 3 :
+		DAC_signed_data_16_w(0, (data & 0xffff) ^ 0x8000);
+		break;
 
-		/* frequency register */
-		case 4:
-			serial_frequency = data & 0xffff;
-			break;
+	/* frequency register */
+	case 4 :
+		serial_frequency = data & 0xffff;
+		break;
 
-		/* control register -- only very specific modes supported */
-		case 5:
-			if ((data & 0x3f) != 0x15)
-				logerror("Unexpected write to SMODE = %X\n", data);
-			if ((data & 0x3f) == 0x15)
-			{
-				double rate = TIME_IN_HZ(26000000 / (32 * 2 * (serial_frequency + 1)));
-				timer_adjust(serial_timer, rate, 0, rate);
-			}
-			break;
+	/* control register -- only very specific modes supported */
+	case 5 :
+		if ((data & 0x3f) != 0x15)
+			logerror("Unexpected write to SMODE = %X\n", data);
+		if ((data & 0x3f) == 0x15) {
+			double rate = TIME_IN_HZ(26000000 / (32 * 2 * (serial_frequency + 1)));
+			timer_adjust(serial_timer, rate, 0, rate);
+		}
+		break;
 
-		default:
-			logerror("%08X:jaguar_serial_w(%X,%X)\n", activecpu_get_previouspc(), offset, data);
-			break;
+	default :
+		logerror("%08X:jaguar_serial_w(%X,%X)\n", activecpu_get_previouspc(), offset, data);
+		break;
 	}
 }
-
 

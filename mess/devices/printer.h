@@ -3,7 +3,7 @@
 #ifndef PRINTER_H
 #define PRINTER_H
 
-#define MAX_PRINTER	(4)
+#define MAX_PRINTER (4)
 
 #include "messdrv.h"
 
@@ -14,9 +14,10 @@
  * ("online/offline") and output of bytes is supported.
  */
 
-int printer_status(mess_image *img, int newstatus);
-void printer_output(mess_image *img, int data);
+int printer_status(mess_image* img, int newstatus);
+void printer_output(mess_image* img, int data);
 
-void printer_device_getinfo(const device_class *devclass, UINT32 state, union devinfo *info);
+void printer_device_getinfo(const device_class* devclass, UINT32 state, union devinfo* info);
 
 #endif /* PRINTER_H */
+

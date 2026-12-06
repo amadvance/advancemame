@@ -38,8 +38,8 @@
 #include "allegro2.h"
 
 struct joystickb_allegro_context {
-	int id; /**< Joystick identifier. */
-	int allegro_id; /**< Allegro joystick identifier. */
+	int id;              /**< Joystick identifier. */
+	int allegro_id;      /**< Allegro joystick identifier. */
 	target_clock_t last; /**< Time of the last poll. */
 	int calibration_target;
 	int calibration_first;
@@ -179,7 +179,6 @@ static adv_device DEVICE[] = {
 	{ "lightgunlpt2", JOY_TYPE_LIGHTGUN_LPT2, "Lightgun LPT2" },
 	{ "lightgunlpt3", JOY_TYPE_LIGHTGUN_LPT3, "Lightgun LPT3" },
 
-
 /* From Allegro 4.0.1
  *      Joystick driver for N64 controllers.
  *
@@ -289,16 +288,16 @@ adv_error joystickb_allegro_init(int id)
 	allegro_state.id = id;
 
 	switch (id) {
-	case JOY_TYPE_LIGHTGUN_LPT1:
+	case JOY_TYPE_LIGHTGUN_LPT1 :
 		allegro_state.allegro_id = JOY_TYPE_PSXPAD_LPT1;
 		break;
-	case JOY_TYPE_LIGHTGUN_LPT2:
+	case JOY_TYPE_LIGHTGUN_LPT2 :
 		allegro_state.allegro_id = JOY_TYPE_PSXPAD_LPT2;
 		break;
-	case JOY_TYPE_LIGHTGUN_LPT3:
+	case JOY_TYPE_LIGHTGUN_LPT3 :
 		allegro_state.allegro_id = JOY_TYPE_PSXPAD_LPT3;
 		break;
-	default:
+	default :
 		allegro_state.allegro_id = id;
 		break;
 	}

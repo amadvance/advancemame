@@ -370,55 +370,55 @@
 
 #define VREFRESHINLINES 28
 
-#define TIMER1HELPER (ted7360[0]|(ted7360[1]<<8))
-#define TIMER2HELPER (ted7360[2]|(ted7360[3]<<8))
-#define TIMER3HELPER (ted7360[4]|(ted7360[5]<<8))
-#define TIMER1 (TIMER1HELPER?TIMER1HELPER:0x10000)
-#define TIMER2 (TIMER2HELPER?TIMER2HELPER:0x10000)
-#define TIMER3 (TIMER3HELPER?TIMER3HELPER:0x10000)
-#define TEDTIME_IN_CYCLES(a) ((double)(a)/TED7360_CLOCK)
-#define TEDTIME_TO_CYCLES(a) ((int)((a)*TED7360_CLOCK))
+#define TIMER1HELPER (ted7360[0] | (ted7360[1] << 8))
+#define TIMER2HELPER (ted7360[2] | (ted7360[3] << 8))
+#define TIMER3HELPER (ted7360[4] | (ted7360[5] << 8))
+#define TIMER1       (TIMER1HELPER ? TIMER1HELPER : 0x10000)
+#define TIMER2       (TIMER2HELPER ? TIMER2HELPER : 0x10000)
+#define TIMER3       (TIMER3HELPER ? TIMER3HELPER : 0x10000)
+#define TEDTIME_IN_CYCLES(a) ((double)(a) / TED7360_CLOCK)
+#define TEDTIME_TO_CYCLES(a) ((int)((a) * TED7360_CLOCK))
 
 #define TED7360_YPOS 40
-#define RASTERLINE_2_C16(a) ((a+lines-TED7360_YPOS-5)%lines)
-#define C16_2_RASTERLINE(a) ((a+TED7360_YPOS+5)%lines)
+#define RASTERLINE_2_C16(a) ((a + lines - TED7360_YPOS - 5) % lines)
+#define C16_2_RASTERLINE(a) ((a + TED7360_YPOS + 5) % lines)
 #define XPOS 8
 #define YPOS 8
 
-#define SCREENON (ted7360[6]&0x10)
-#define TEST (ted7360[6]&0x80)
-#define VERTICALPOS (ted7360[6]&7)
-#define HORICONTALPOS (ted7360[7]&7)
-#define ECMON (ted7360[6]&0x40)
-#define HIRESON (ted7360[6]&0x20)
-#define MULTICOLORON (ted7360[7]&0x10)
-#define REVERSEON (!(ted7360[7]&0x80))
+#define SCREENON      (ted7360[6] & 0x10)
+#define TEST          (ted7360[6] & 0x80)
+#define VERTICALPOS   (ted7360[6] & 7)
+#define HORICONTALPOS (ted7360[7] & 7)
+#define ECMON         (ted7360[6] & 0x40)
+#define HIRESON       (ted7360[6] & 0x20)
+#define MULTICOLORON  (ted7360[7] & 0x10)
+#define REVERSEON     (!(ted7360[7] & 0x80))
 /* hardware inverts character when bit 7 set (character taken &0x7f) */
 /* instead of fetching character with higher number! */
-#define LINES25 (ted7360[6]&8)		   /* else 24 Lines */
-#define LINES (LINES25?25:24)
-#define YSIZE (LINES*8)
-#define COLUMNS40 (ted7360[7]&8)	   /* else 38 Columns */
-#define COLUMNS (COLUMNS40?40:38)
-#define XSIZE (COLUMNS*8)
+#define LINES25   (ted7360[6] & 8) /* else 24 Lines */
+#define LINES     (LINES25 ? 25 : 24)
+#define YSIZE     (LINES * 8)
+#define COLUMNS40 (ted7360[7] & 8) /* else 38 Columns */
+#define COLUMNS   (COLUMNS40 ? 40 : 38)
+#define XSIZE     (COLUMNS * 8)
 
-#define INROM (ted7360[0x12]&4)
-#define CHARGENADDR (REVERSEON&&!HIRESON&&!MULTICOLORON?\
-		     ((ted7360[0x13]&0xfc)<<8):\
-		     ((ted7360[0x13]&0xf8)<<8) )
-#define BITMAPADDR ((ted7360[0x12]&0x38)<<10)
-#define VIDEOADDR ((ted7360[0x14]&0xf8)<<8)
+#define INROM       (ted7360[0x12] & 4)
+#define CHARGENADDR (REVERSEON && !HIRESON && !MULTICOLORON ? \
+	((ted7360[0x13] & 0xfc) << 8) : \
+	((ted7360[0x13] & 0xf8) << 8))
+#define BITMAPADDR  ((ted7360[0x12] & 0x38) << 10)
+#define VIDEOADDR   ((ted7360[0x14] & 0xf8) << 8)
 
-#define RASTERLINE ( ((ted7360[0xa]&1)<<8)|ted7360[0xb])
-#define CURSOR1POS ( ted7360[0xd]|((ted7360[0xc]&3)<<8) )
-#define CURSOR2POS ( ted7360[0x1b]|((ted7360[0x1a]&3)<<8) )
-#define CURSORRATE ( (ted7360[0x1f]&0x7c)>>2 )
+#define RASTERLINE (((ted7360[0xa] & 1) << 8) | ted7360[0xb])
+#define CURSOR1POS (ted7360[0xd] | ((ted7360[0xc] & 3) << 8))
+#define CURSOR2POS (ted7360[0x1b] | ((ted7360[0x1a] & 3) << 8))
+#define CURSORRATE ((ted7360[0x1f] & 0x7c) >> 2)
 
-#define BACKGROUNDCOLOR (ted7360[0x15]&0x7f)
-#define FOREGROUNDCOLOR (ted7360[0x16]&0x7f)
-#define MULTICOLOR1 (ted7360[0x17]&0x7f)
-#define MULTICOLOR2 (ted7360[0x18]&0x7f)
-#define FRAMECOLOR (ted7360[0x19]&0x7f)
+#define BACKGROUNDCOLOR (ted7360[0x15] & 0x7f)
+#define FOREGROUNDCOLOR (ted7360[0x16] & 0x7f)
+#define MULTICOLOR1     (ted7360[0x17] & 0x7f)
+#define MULTICOLOR2     (ted7360[0x18] & 0x7f)
+#define FRAMECOLOR      (ted7360[0x19] & 0x7f)
 
 unsigned char ted7360_palette[] =
 {
@@ -475,14 +475,14 @@ struct CustomSound_interface ted7360_sound_interface =
 };
 
 UINT8 ted7360[0x20] =
-{0};
+{ 0 };
 
 bool ted7360_pal;
 bool ted7360_rom;
 
 static int lines;
 static int timer1_active, timer2_active, timer3_active;
-static mame_timer *timer1, *timer2, *timer3;
+static mame_timer* timer1, * timer2, * timer3;
 static int cursor1 = FALSE;
 static read8_handler vic_dma_read;
 static read8_handler vic_dma_read_rom;
@@ -493,31 +493,31 @@ static int y_begin, y_end;
 
 static UINT16 c16_bitmap[2], bitmapmulti[4], mono[2], monoinversed[2], multi[4], ecmcolor[2], colors[5];
 
-static mame_bitmap *ted7360_bitmap;
+static mame_bitmap* ted7360_bitmap;
 static int rasterline = 0, lastline = 0;
 static double rastertime;
-static void ted7360_drawlines (int first, int last);
+static void ted7360_drawlines(int first, int last);
 
 static UINT32 cursorcolortable[2] =
-{0};
+{ 0 };
 static gfx_layout cursorlayout =
 {
 	8, 8,
 	1,
 	1,
-	{0},
-	{0, 1, 2, 3, 4, 5, 6, 7},
-	{0 * 8, 1 * 8, 2 * 8, 3 * 8, 4 * 8, 5 * 8, 6 * 8, 7 * 8},
+	{ 0 },
+	{ 0, 1, 2, 3, 4, 5, 6, 7 },
+	{ 0 * 8, 1 * 8, 2 * 8, 3 * 8, 4 * 8, 5 * 8, 6 * 8, 7 * 8 },
 	8 * 8
 };
 
 static UINT8 cursormask[] =
-{0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff};
-static gfx_element *cursorelement;
+{ 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff };
+static gfx_element* cursorelement;
 
-static void ted7360_timer_timeout (int which);
+static void ted7360_timer_timeout(int which);
 
-void ted7360_init (int pal)
+void ted7360_init(int pal)
 {
 	ted7360_pal = pal;
 	lines = TED7360_LINES;
@@ -528,398 +528,365 @@ void ted7360_init (int pal)
 	timer3 = timer_alloc(ted7360_timer_timeout);
 }
 
-void ted7360_set_dma (read8_handler dma_read,
-					  read8_handler dma_read_rom)
+void ted7360_set_dma(read8_handler dma_read,
+	read8_handler dma_read_rom)
 {
 	vic_dma_read = dma_read;
 	vic_dma_read_rom = dma_read_rom;
 }
 
-static void ted7360_set_interrupt (int mask)
+static void ted7360_set_interrupt(int mask)
 {
 	/*
 	 * kernel itself polls for timer 2 shot (interrupt disabled!)
 	 * when cassette loading
 	 */
 	ted7360[9] |= mask;
-	if ((ted7360[0xa] & ted7360[9] & 0x5e))
-	{
-		if (!(ted7360[9] & 0x80))
-		{
-			DBG_LOG (1, "ted7360", (errorlog, "irq start %.2x\n", mask));
+	if ((ted7360[0xa] & ted7360[9] & 0x5e)) {
+		if (!(ted7360[9] & 0x80)) {
+			DBG_LOG(1, "ted7360", (errorlog, "irq start %.2x\n", mask));
 			ted7360[9] |= 0x80;
-			c16_interrupt (1);
+			c16_interrupt(1);
 		}
 	}
 	ted7360[9] |= mask;
 }
 
-static void ted7360_clear_interrupt (int mask)
+static void ted7360_clear_interrupt(int mask)
 {
 	ted7360[9] &= ~mask;
-	if ((ted7360[9] & 0x80) && !(ted7360[9] & ted7360[0xa] & 0x5e))
-	{
-		DBG_LOG (1, "ted7360", (errorlog, "irq end %.2x\n", mask));
+	if ((ted7360[9] & 0x80) && !(ted7360[9] & ted7360[0xa] & 0x5e)) {
+		DBG_LOG(1, "ted7360", (errorlog, "irq end %.2x\n", mask));
 		ted7360[9] &= ~0x80;
-		c16_interrupt (0);
+		c16_interrupt(0);
 	}
 }
 
-static int ted7360_rastercolumn (void)
+static int ted7360_rastercolumn(void)
 {
-	return (int) ((timer_get_time () - rastertime)
-				  * TED7360_VRETRACERATE * lines * 57 * 8 + 0.5);
+	return (int)((timer_get_time() - rastertime)
+		* TED7360_VRETRACERATE * lines * 57 * 8 + 0.5);
 }
 
-static void ted7360_timer_timeout (int which)
+static void ted7360_timer_timeout(int which)
 {
-	DBG_LOG (3, "ted7360 ", (errorlog, "timer %d timeout\n", which));
-	switch (which)
-	{
-	case 1:
-	    /* prooved by digisound of several intros like eoroidpro */
-		timer_adjust(timer1, TEDTIME_IN_CYCLES (TIMER1), 1, 0);
+	DBG_LOG(3, "ted7360 ", (errorlog, "timer %d timeout\n", which));
+	switch (which) {
+	case 1 :
+		/* prooved by digisound of several intros like eoroidpro */
+		timer_adjust(timer1, TEDTIME_IN_CYCLES(TIMER1), 1, 0);
 		timer1_active = 1;
-		ted7360_set_interrupt (8);
+		ted7360_set_interrupt(8);
 		break;
-	case 2:
-		timer_adjust(timer2, TEDTIME_IN_CYCLES (0x10000), 2, 0);
+	case 2 :
+		timer_adjust(timer2, TEDTIME_IN_CYCLES(0x10000), 2, 0);
 		timer2_active = 1;
-		ted7360_set_interrupt (0x10);
+		ted7360_set_interrupt(0x10);
 		break;
-	case 3:
-		timer_adjust(timer3, TEDTIME_IN_CYCLES (0x10000), 3, 0);
+	case 3 :
+		timer_adjust(timer3, TEDTIME_IN_CYCLES(0x10000), 3, 0);
 		timer3_active = 1;
-		ted7360_set_interrupt (0x40);
+		ted7360_set_interrupt(0x40);
 		break;
 	}
 }
 
-INTERRUPT_GEN( ted7360_frame_interrupt )
+INTERRUPT_GEN(ted7360_frame_interrupt)
 {
 	static int count;
 
-	if ((ted7360[0x1f] & 0xf) >= 0x0f)
-	{
+	if ((ted7360[0x1f] & 0xf) >= 0x0f) {
 /* if (count>=CURSORRATE) { */
 		cursor1 ^= TRUE;
 		ted7360[0x1f] &= ~0xf;
 		count = 0;
-	}
-	else
+	} else
 		ted7360[0x1f]++;
 }
 
-WRITE8_HANDLER ( ted7360_port_w )
+WRITE8_HANDLER(ted7360_port_w)
 {
 	int old;
 
-	if ((offset != 8) && ((offset < 0x15) || (offset > 0x19)))
-	{
-		DBG_LOG (1, "ted7360_port_w", (errorlog, "%.2x:%.2x\n", offset, data));
+	if ((offset != 8) && ((offset < 0x15) || (offset > 0x19))) {
+		DBG_LOG(1, "ted7360_port_w", (errorlog, "%.2x:%.2x\n", offset, data));
 	}
-	switch (offset)
-	{
-	case 0xe:
-	case 0xf:
-	case 0x10:
-	case 0x11:
-	case 0x12:
-		ted7360_soundport_w (offset, data);
+	switch (offset) {
+	case 0xe :
+	case 0xf :
+	case 0x10 :
+	case 0x11 :
+	case 0x12 :
+		ted7360_soundport_w(offset, data);
 		break;
 	}
-	switch (offset)
-	{
-	case 0:						   /* stop timer 1 */
+	switch (offset) {
+	case 0 : /* stop timer 1 */
 		ted7360[offset] = data;
-		if (timer1_active)
-		{
-			ted7360[1] = TEDTIME_TO_CYCLES (timer_timeleft (timer1)) >> 8;
+		if (timer1_active) {
+			ted7360[1] = TEDTIME_TO_CYCLES(timer_timeleft(timer1)) >> 8;
 			timer_reset(timer1, TIME_NEVER);
 			timer1_active = 0;
 		}
 		break;
-	case 1:						   /* start timer 1 */
+	case 1 : /* start timer 1 */
 		ted7360[offset] = data;
-		timer_adjust(timer1, TEDTIME_IN_CYCLES (TIMER1), 1, 0);
+		timer_adjust(timer1, TEDTIME_IN_CYCLES(TIMER1), 1, 0);
 		timer1_active = 1;
 		break;
-	case 2:						   /* stop timer 2 */
+	case 2 : /* stop timer 2 */
 		ted7360[offset] = data;
-		if (timer2_active)
-		{
-			ted7360[3] = TEDTIME_TO_CYCLES (timer_timeleft (timer2)) >> 8;
+		if (timer2_active) {
+			ted7360[3] = TEDTIME_TO_CYCLES(timer_timeleft(timer2)) >> 8;
 			timer_reset(timer2, TIME_NEVER);
 			timer2_active = 0;
 		}
 		break;
-	case 3:						   /* start timer 2 */
+	case 3 : /* start timer 2 */
 		ted7360[offset] = data;
-		timer_adjust(timer2, TEDTIME_IN_CYCLES (TIMER2), 2, 0);
+		timer_adjust(timer2, TEDTIME_IN_CYCLES(TIMER2), 2, 0);
 		timer2_active = 1;
 		break;
-	case 4:						   /* stop timer 3 */
+	case 4 : /* stop timer 3 */
 		ted7360[offset] = data;
-		if (timer3_active)
-		{
-			ted7360[5] = TEDTIME_TO_CYCLES (timer_timeleft (timer3)) >> 8;
+		if (timer3_active) {
+			ted7360[5] = TEDTIME_TO_CYCLES(timer_timeleft(timer3)) >> 8;
 			timer_reset(timer3, TIME_NEVER);
 			timer3_active = 0;
 		}
 		break;
-	case 5:						   /* start timer 3 */
+	case 5 : /* start timer 3 */
 		ted7360[offset] = data;
-		timer_adjust(timer3, TEDTIME_IN_CYCLES (TIMER3), 3, 0);
+		timer_adjust(timer3, TEDTIME_IN_CYCLES(TIMER3), 3, 0);
 		timer3_active = 1;
 		break;
-	case 6:
-		if (ted7360[offset] != data)
-		{
-			ted7360_drawlines (lastline, rasterline);
+	case 6 :
+		if (ted7360[offset] != data) {
+			ted7360_drawlines(lastline, rasterline);
 			ted7360[offset] = data;
-			if (LINES25)
-			{
+			if (LINES25) {
 				y_begin = 0;
 				y_end = y_begin + 200;
-			}
-			else
-			{
+			} else {
 				y_begin = 4;
 				y_end = y_begin + 192;
 			}
 			chargenaddr = CHARGENADDR;
 		}
 		break;
-	case 7:
-		if (ted7360[offset] != data)
-		{
-			ted7360_drawlines (lastline, rasterline);
+	case 7 :
+		if (ted7360[offset] != data) {
+			ted7360_drawlines(lastline, rasterline);
 			ted7360[offset] = data;
-			if (COLUMNS40)
-			{
+			if (COLUMNS40) {
 				x_begin = 0;
 				x_end = x_begin + 320;
-			}
-			else
-			{
+			} else {
 				x_begin = HORICONTALPOS;
 				x_end = x_begin + 320;
 			}
-			DBG_LOG (3, "ted7360_port_w", (errorlog, "%s %s\n", data & 0x40 ? "ntsc" : "pal",
-										   data & 0x20 ? "hori freeze" : ""));
+			DBG_LOG(3, "ted7360_port_w", (errorlog, "%s %s\n", data & 0x40 ? "ntsc" : "pal",
+				data & 0x20 ? "hori freeze" : ""));
 			chargenaddr = CHARGENADDR;
 		}
 		break;
-	case 8:
-		ted7360[offset] = c16_read_keyboard (data);
+	case 8 :
+		ted7360[offset] = c16_read_keyboard(data);
 		break;
-	case 9:
+	case 9 :
 		if (data & 8)
-			ted7360_clear_interrupt (8);
+			ted7360_clear_interrupt(8);
 		if (data & 0x10)
-			ted7360_clear_interrupt (0x10);
+			ted7360_clear_interrupt(0x10);
 		if (data & 0x40)
-			ted7360_clear_interrupt (0x40);
+			ted7360_clear_interrupt(0x40);
 		if (data & 2)
-			ted7360_clear_interrupt (2);
+			ted7360_clear_interrupt(2);
 		break;
-	case 0xa:
+	case 0xa :
 		old = data;
 		ted7360[offset] = data | 0xa0;
-		if ((data ^ old) & 1)
-		{
+		if ((data ^ old) & 1) {
 		}
 		break;
-	case 0xb:
-		if (data != ted7360[offset])
-		{
-			ted7360_drawlines (lastline, rasterline);
+	case 0xb :
+		if (data != ted7360[offset]) {
+			ted7360_drawlines(lastline, rasterline);
 			ted7360[offset] = data;
 		}
 		break;
-	case 0xc:
-	case 0xd:
-		if (ted7360[offset] != data)
-		{
-			ted7360_drawlines (lastline, rasterline);
+	case 0xc :
+	case 0xd :
+		if (ted7360[offset] != data) {
+			ted7360_drawlines(lastline, rasterline);
 			ted7360[offset] = data;
 		}
 		break;
-	case 0x12:
-		if (ted7360[offset] != data)
-		{
-			ted7360_drawlines (lastline, rasterline);
+	case 0x12 :
+		if (ted7360[offset] != data) {
+			ted7360_drawlines(lastline, rasterline);
 			ted7360[offset] = data;
 			bitmapaddr = BITMAPADDR;
 			chargenaddr = CHARGENADDR;
-			DBG_LOG (3, "ted7360_port_w", (errorlog, "bitmap %.4x %s\n",
-										   BITMAPADDR, INROM ? "rom" : "ram"));
+			DBG_LOG(3, "ted7360_port_w", (errorlog, "bitmap %.4x %s\n",
+				BITMAPADDR, INROM ? "rom" : "ram"));
 		}
 		break;
-	case 0x13:
-		if (ted7360[offset] != data)
-		{
-			ted7360_drawlines (lastline, rasterline);
+	case 0x13 :
+		if (ted7360[offset] != data) {
+			ted7360_drawlines(lastline, rasterline);
 			ted7360[offset] = data;
 			chargenaddr = CHARGENADDR;
-			DBG_LOG (3, "ted7360_port_w", (errorlog, "chargen %.4x %s %d\n",
-										   CHARGENADDR, data & 2 ? "" : "doubleclock",
-										   data & 1));
+			DBG_LOG(3, "ted7360_port_w", (errorlog, "chargen %.4x %s %d\n",
+				CHARGENADDR, data & 2 ? "" : "doubleclock",
+				data & 1));
 		}
 		break;
-	case 0x14:
-		if (ted7360[offset] != data)
-		{
-			ted7360_drawlines (lastline, rasterline);
+	case 0x14 :
+		if (ted7360[offset] != data) {
+			ted7360_drawlines(lastline, rasterline);
 			ted7360[offset] = data;
 			videoaddr = VIDEOADDR;
-			DBG_LOG (3, "ted7360_port_w", (errorlog, "videoram %.4x\n",
-										   VIDEOADDR));
+			DBG_LOG(3, "ted7360_port_w", (errorlog, "videoram %.4x\n",
+				VIDEOADDR));
 		}
 		break;
-	case 0x15:						   /* backgroundcolor */
-		if (ted7360[offset] != data)
-		{
-			ted7360_drawlines (lastline, rasterline);
+	case 0x15 : /* backgroundcolor */
+		if (ted7360[offset] != data) {
+			ted7360_drawlines(lastline, rasterline);
 			ted7360[offset] = data;
 			monoinversed[1] = mono[0] = bitmapmulti[0] = multi[0] = colors[0] =
 				Machine->pens[BACKGROUNDCOLOR];
 		}
 		break;
-	case 0x16:						   /* foregroundcolor */
-		if (ted7360[offset] != data)
-		{
-			ted7360_drawlines (lastline, rasterline);
+	case 0x16 : /* foregroundcolor */
+		if (ted7360[offset] != data) {
+			ted7360_drawlines(lastline, rasterline);
 			ted7360[offset] = data;
 			bitmapmulti[3] = multi[1] = colors[1] = Machine->pens[FOREGROUNDCOLOR];
 		}
 		break;
-	case 0x17:						   /* multicolor 1 */
-		if (ted7360[offset] != data)
-		{
-			ted7360_drawlines (lastline, rasterline);
+	case 0x17 : /* multicolor 1 */
+		if (ted7360[offset] != data) {
+			ted7360_drawlines(lastline, rasterline);
 			ted7360[offset] = data;
 			multi[2] = colors[2] = Machine->pens[MULTICOLOR1];
 		}
 		break;
-	case 0x18:						   /* multicolor 2 */
-		if (ted7360[offset] != data)
-		{
-			ted7360_drawlines (lastline, rasterline);
+	case 0x18 : /* multicolor 2 */
+		if (ted7360[offset] != data) {
+			ted7360_drawlines(lastline, rasterline);
 			ted7360[offset] = data;
 			colors[3] = Machine->pens[MULTICOLOR2];
 		}
 		break;
-	case 0x19:						   /* framecolor */
-		if (ted7360[offset] != data)
-		{
-			ted7360_drawlines (lastline, rasterline);
+	case 0x19 : /* framecolor */
+		if (ted7360[offset] != data) {
+			ted7360_drawlines(lastline, rasterline);
 			ted7360[offset] = data;
 			colors[4] = Machine->pens[FRAMECOLOR];
 		}
 		break;
-	case 0x1c:
-		ted7360[offset] = data;		   /*? */
-		DBG_LOG (1, "ted7360_port_w", (errorlog, "write to rasterline high %.2x\n",
-									   data));
+	case 0x1c :
+		ted7360[offset] = data; /*? */
+		DBG_LOG(1, "ted7360_port_w", (errorlog, "write to rasterline high %.2x\n",
+			data));
 		break;
-	case 0x1f:
+	case 0x1f :
 		ted7360[offset] = data;
-		DBG_LOG (1, "ted7360_port_w", (errorlog, "write to cursorblink %.2x\n", data));
+		DBG_LOG(1, "ted7360_port_w", (errorlog, "write to cursorblink %.2x\n", data));
 		break;
-	default:
+	default :
 		ted7360[offset] = data;
 		break;
 	}
 }
 
- READ8_HANDLER ( ted7360_port_r )
+READ8_HANDLER(ted7360_port_r)
 {
 	int val = 0;
 
-	switch (offset)
-	{
-	case 0:
+	switch (offset) {
+	case 0 :
 		if (timer1)
-			val = TEDTIME_TO_CYCLES (timer_timeleft (timer1)) & 0xff;
+			val = TEDTIME_TO_CYCLES(timer_timeleft(timer1)) & 0xff;
 		else
 			val = ted7360[offset];
 		break;
-	case 1:
+	case 1 :
 		if (timer1)
-			val = TEDTIME_TO_CYCLES (timer_timeleft (timer1)) >> 8;
+			val = TEDTIME_TO_CYCLES(timer_timeleft(timer1)) >> 8;
 		else
 			val = ted7360[offset];
 		break;
-	case 2:
+	case 2 :
 		if (timer2)
-			val = TEDTIME_TO_CYCLES (timer_timeleft (timer2)) & 0xff;
+			val = TEDTIME_TO_CYCLES(timer_timeleft(timer2)) & 0xff;
 		else
 			val = ted7360[offset];
 		break;
-	case 3:
+	case 3 :
 		if (timer2)
-			val = TEDTIME_TO_CYCLES (timer_timeleft (timer2)) >> 8;
+			val = TEDTIME_TO_CYCLES(timer_timeleft(timer2)) >> 8;
 		else
 			val = ted7360[offset];
 		break;
-	case 4:
+	case 4 :
 		if (timer3)
-			val = TEDTIME_TO_CYCLES (timer_timeleft (timer3)) & 0xff;
+			val = TEDTIME_TO_CYCLES(timer_timeleft(timer3)) & 0xff;
 		else
 			val = ted7360[offset];
 		break;
-	case 5:
+	case 5 :
 		if (timer3)
-			val = TEDTIME_TO_CYCLES (timer_timeleft (timer3)) >> 8;
+			val = TEDTIME_TO_CYCLES(timer_timeleft(timer3)) >> 8;
 		else
 			val = ted7360[offset];
 		break;
-	case 7:
+	case 7 :
 		val = (ted7360[offset] & ~0x40);
 		if (!ted7360_pal)
 			val |= 0x40;
 		break;
-	case 9:
+	case 9 :
 		val = ted7360[offset] | 1;
 		break;
-	case 0xa:
+	case 0xa :
 		val = ted7360[offset];
 		break;
-	case 0xb:
+	case 0xb :
 		val = ted7360[offset];
 		break;
-	case 0x0c:
+	case 0x0c :
 		val = ted7360[offset] |= 0xfc;
 		break;
-	case 0x13:
+	case 0x13 :
 		val = ted7360[offset] & ~1;
 		if (ted7360_rom)
 			val |= 1;
 		break;
-	case 0x1c:						   /*rasterline */
-		ted7360_drawlines (lastline, rasterline);
-		val = ((RASTERLINE_2_C16 (rasterline) & 0x100) >> 8) | 0xfe;	/* expected by matrix */
+	case 0x1c : /*rasterline */
+		ted7360_drawlines(lastline, rasterline);
+		val = ((RASTERLINE_2_C16(rasterline) & 0x100) >> 8) | 0xfe; /* expected by matrix */
 		break;
-	case 0x1d:						   /*rasterline */
-		ted7360_drawlines (lastline, rasterline);
-		val = RASTERLINE_2_C16 (rasterline) & 0xff;
+	case 0x1d : /*rasterline */
+		ted7360_drawlines(lastline, rasterline);
+		val = RASTERLINE_2_C16(rasterline) & 0xff;
 		break;
-	case 0x1e:						   /*rastercolumn */
-		val = ted7360_rastercolumn () / 2;	/* pengo >=0x99 */
+	case 0x1e :                               /*rastercolumn */
+		val = ted7360_rastercolumn() / 2; /* pengo >=0x99 */
 		break;
-	case 0x1f:
+	case 0x1f :
 		val = ((rasterline & 7) << 4) | (ted7360[offset] & 0x0f);
-		DBG_LOG (1, "ted7360_port_w", (errorlog, "read from cursorblink %.2x\n", val));
+		DBG_LOG(1, "ted7360_port_w", (errorlog, "read from cursorblink %.2x\n", val));
 		break;
-	default:
+	default :
 		val = ted7360[offset];
 		break;
 	}
 	if ((offset != 8) && (offset >= 6) && (offset != 0x1c) && (offset != 0x1d) && (offset != 9)
-		&& ((offset < 0x15) || (offset > 0x19)))
-	{
-		DBG_LOG (1, "ted7360_port_r", (errorlog, "%.2x:%.2x\n", offset, val));
+		&& ((offset < 0x15) || (offset > 0x19))) {
+		DBG_LOG(1, "ted7360_port_r", (errorlog, "%.2x:%.2x\n", offset, val));
 	}
 	return val;
 }
@@ -929,7 +896,7 @@ static void ted7360_video_stop(void)
 	freegfx(cursorelement);
 }
 
-VIDEO_START( ted7360 )
+VIDEO_START(ted7360)
 {
 	cursorelement = allocgfx(&cursorlayout);
 	decodegfx(cursorelement, cursormask, 0, 1);
@@ -941,100 +908,95 @@ VIDEO_START( ted7360 )
 	return 0;
 }
 
-static void ted7360_draw_character (int ybegin, int yend, int ch, int yoff, int xoff,
-									UINT16 *color)
+static void ted7360_draw_character(int ybegin, int yend, int ch, int yoff, int xoff,
+	UINT16* color)
 {
 	int y, code;
 
-	for (y = ybegin; y <= yend; y++)
-	{
+	for (y = ybegin; y <= yend; y++) {
 		if (INROM)
-			code = vic_dma_read_rom (chargenaddr + ch * 8 + y);
+			code = vic_dma_read_rom(chargenaddr + ch * 8 + y);
 		else
-			code = vic_dma_read (chargenaddr + ch * 8 + y);
-		*((short *) ted7360_bitmap->line[y + yoff] + xoff) = color[code >> 7];
-		*((short *) ted7360_bitmap->line[y + yoff] + 1 + xoff) = color[(code >> 6) & 1];
-		*((short *) ted7360_bitmap->line[y + yoff] + 2 + xoff) = color[(code >> 5) & 1];
-		*((short *) ted7360_bitmap->line[y + yoff] + 3 + xoff) = color[(code >> 4) & 1];
-		*((short *) ted7360_bitmap->line[y + yoff] + 4 + xoff) = color[(code >> 3) & 1];
-		*((short *) ted7360_bitmap->line[y + yoff] + 5 + xoff) = color[(code >> 2) & 1];
-		*((short *) ted7360_bitmap->line[y + yoff] + 6 + xoff) = color[(code >> 1) & 1];
-		*((short *) ted7360_bitmap->line[y + yoff] + 7 + xoff) = color[code & 1];
+			code = vic_dma_read(chargenaddr + ch * 8 + y);
+		*((short*)ted7360_bitmap->line[y + yoff] + xoff) = color[code >> 7];
+		*((short*)ted7360_bitmap->line[y + yoff] + 1 + xoff) = color[(code >> 6) & 1];
+		*((short*)ted7360_bitmap->line[y + yoff] + 2 + xoff) = color[(code >> 5) & 1];
+		*((short*)ted7360_bitmap->line[y + yoff] + 3 + xoff) = color[(code >> 4) & 1];
+		*((short*)ted7360_bitmap->line[y + yoff] + 4 + xoff) = color[(code >> 3) & 1];
+		*((short*)ted7360_bitmap->line[y + yoff] + 5 + xoff) = color[(code >> 2) & 1];
+		*((short*)ted7360_bitmap->line[y + yoff] + 6 + xoff) = color[(code >> 1) & 1];
+		*((short*)ted7360_bitmap->line[y + yoff] + 7 + xoff) = color[code & 1];
 	}
 }
 
-static void ted7360_draw_character_multi (int ybegin, int yend, int ch, int yoff,
-										  int xoff)
+static void ted7360_draw_character_multi(int ybegin, int yend, int ch, int yoff,
+	int xoff)
 {
 	int y, code;
 
-	for (y = ybegin; y <= yend; y++)
-	{
+	for (y = ybegin; y <= yend; y++) {
 		if (INROM)
-			code = vic_dma_read_rom (chargenaddr + ch * 8 + y);
+			code = vic_dma_read_rom(chargenaddr + ch * 8 + y);
 		else
-			code = vic_dma_read (chargenaddr + ch * 8 + y);
-		*((short *) ted7360_bitmap->line[y + yoff] + xoff) =
-			*((short *) ted7360_bitmap->line[y + yoff] + xoff + 1) = multi[code >> 6];
-		*((short *) ted7360_bitmap->line[y + yoff] + xoff + 2) =
-			*((short *) ted7360_bitmap->line[y + yoff] + xoff + 3) = multi[(code >> 4) & 3];
-		*((short *) ted7360_bitmap->line[y + yoff] + xoff + 4) =
-			*((short *) ted7360_bitmap->line[y + yoff] + xoff + 5) = multi[(code >> 2) & 3];
-		*((short *) ted7360_bitmap->line[y + yoff] + xoff + 6) =
-			*((short *) ted7360_bitmap->line[y + yoff] + xoff + 7) = multi[code & 3];
+			code = vic_dma_read(chargenaddr + ch * 8 + y);
+		*((short*)ted7360_bitmap->line[y + yoff] + xoff) =
+			*((short*)ted7360_bitmap->line[y + yoff] + xoff + 1) = multi[code >> 6];
+		*((short*)ted7360_bitmap->line[y + yoff] + xoff + 2) =
+			*((short*)ted7360_bitmap->line[y + yoff] + xoff + 3) = multi[(code >> 4) & 3];
+		*((short*)ted7360_bitmap->line[y + yoff] + xoff + 4) =
+			*((short*)ted7360_bitmap->line[y + yoff] + xoff + 5) = multi[(code >> 2) & 3];
+		*((short*)ted7360_bitmap->line[y + yoff] + xoff + 6) =
+			*((short*)ted7360_bitmap->line[y + yoff] + xoff + 7) = multi[code & 3];
 	}
 }
 
-static void ted7360_draw_bitmap (int ybegin, int yend,
-								 int ch, int yoff, int xoff)
+static void ted7360_draw_bitmap(int ybegin, int yend,
+	int ch, int yoff, int xoff)
 {
 	int y, code;
 
-	for (y = ybegin; y <= yend; y++)
-	{
-		code = vic_dma_read (bitmapaddr + ch * 8 + y);
-		*((short *) ted7360_bitmap->line[y + yoff] + xoff) = c16_bitmap[code >> 7];
-		*((short *) ted7360_bitmap->line[y + yoff] + 1 + xoff) = c16_bitmap[(code >> 6) & 1];
-		*((short *) ted7360_bitmap->line[y + yoff] + 2 + xoff) = c16_bitmap[(code >> 5) & 1];
-		*((short *) ted7360_bitmap->line[y + yoff] + 3 + xoff) = c16_bitmap[(code >> 4) & 1];
-		*((short *) ted7360_bitmap->line[y + yoff] + 4 + xoff) = c16_bitmap[(code >> 3) & 1];
-		*((short *) ted7360_bitmap->line[y + yoff] + 5 + xoff) = c16_bitmap[(code >> 2) & 1];
-		*((short *) ted7360_bitmap->line[y + yoff] + 6 + xoff) = c16_bitmap[(code >> 1) & 1];
-		*((short *) ted7360_bitmap->line[y + yoff] + 7 + xoff) = c16_bitmap[code & 1];
+	for (y = ybegin; y <= yend; y++) {
+		code = vic_dma_read(bitmapaddr + ch * 8 + y);
+		*((short*)ted7360_bitmap->line[y + yoff] + xoff) = c16_bitmap[code >> 7];
+		*((short*)ted7360_bitmap->line[y + yoff] + 1 + xoff) = c16_bitmap[(code >> 6) & 1];
+		*((short*)ted7360_bitmap->line[y + yoff] + 2 + xoff) = c16_bitmap[(code >> 5) & 1];
+		*((short*)ted7360_bitmap->line[y + yoff] + 3 + xoff) = c16_bitmap[(code >> 4) & 1];
+		*((short*)ted7360_bitmap->line[y + yoff] + 4 + xoff) = c16_bitmap[(code >> 3) & 1];
+		*((short*)ted7360_bitmap->line[y + yoff] + 5 + xoff) = c16_bitmap[(code >> 2) & 1];
+		*((short*)ted7360_bitmap->line[y + yoff] + 6 + xoff) = c16_bitmap[(code >> 1) & 1];
+		*((short*)ted7360_bitmap->line[y + yoff] + 7 + xoff) = c16_bitmap[code & 1];
 	}
 }
 
-static void ted7360_draw_bitmap_multi (int ybegin, int yend,
-									   int ch, int yoff, int xoff)
+static void ted7360_draw_bitmap_multi(int ybegin, int yend,
+	int ch, int yoff, int xoff)
 {
 	int y, code;
 
-	for (y = ybegin; y <= yend; y++)
-	{
-		code = vic_dma_read (bitmapaddr + ch * 8 + y);
-		*((short *) ted7360_bitmap->line[y + yoff] + xoff) =
-			*((short *) ted7360_bitmap->line[y + yoff] + xoff + 1) = bitmapmulti[code >> 6];
-		*((short *) ted7360_bitmap->line[y + yoff] + xoff + 2) =
-			*((short *) ted7360_bitmap->line[y + yoff] + xoff + 3) = bitmapmulti[(code >> 4) & 3];
-		*((short *) ted7360_bitmap->line[y + yoff] + xoff + 4) =
-			*((short *) ted7360_bitmap->line[y + yoff] + xoff + 5) = bitmapmulti[(code >> 2) & 3];
-		*((short *) ted7360_bitmap->line[y + yoff] + xoff + 6) =
-			*((short *) ted7360_bitmap->line[y + yoff] + xoff + 7) = bitmapmulti[code & 3];
+	for (y = ybegin; y <= yend; y++) {
+		code = vic_dma_read(bitmapaddr + ch * 8 + y);
+		*((short*)ted7360_bitmap->line[y + yoff] + xoff) =
+			*((short*)ted7360_bitmap->line[y + yoff] + xoff + 1) = bitmapmulti[code >> 6];
+		*((short*)ted7360_bitmap->line[y + yoff] + xoff + 2) =
+			*((short*)ted7360_bitmap->line[y + yoff] + xoff + 3) = bitmapmulti[(code >> 4) & 3];
+		*((short*)ted7360_bitmap->line[y + yoff] + xoff + 4) =
+			*((short*)ted7360_bitmap->line[y + yoff] + xoff + 5) = bitmapmulti[(code >> 2) & 3];
+		*((short*)ted7360_bitmap->line[y + yoff] + xoff + 6) =
+			*((short*)ted7360_bitmap->line[y + yoff] + xoff + 7) = bitmapmulti[code & 3];
 	}
 }
 
-static void ted7360_draw_cursor (int ybegin, int yend, int yoff, int xoff,
-								 int color)
+static void ted7360_draw_cursor(int ybegin, int yend, int yoff, int xoff,
+	int color)
 {
 	int y;
 
-	for (y = ybegin; y <= yend; y++)
-	{
-		memset16 ((short *) ted7360_bitmap->line[yoff + y] + xoff, color, 8);
+	for (y = ybegin; y <= yend; y++) {
+		memset16((short*)ted7360_bitmap->line[yoff + y] + xoff, color, 8);
 	}
 }
 
-static void ted7360_drawlines (int first, int last)
+static void ted7360_drawlines(int first, int last)
 {
 	int line, vline, end;
 	int attr, ch, c1, c2, ecm;
@@ -1043,7 +1005,7 @@ static void ted7360_drawlines (int first, int last)
 
 	lastline = last;
 
-	if (skip_this_frame ())
+	if (skip_this_frame())
 		return;
 
 	/* top part of display not rastered */
@@ -1054,10 +1016,9 @@ static void ted7360_drawlines (int first, int last)
 	if (first < 0)
 		first = 0;
 
-	if (!SCREENON)
-	{
+	if (!SCREENON) {
 		for (line = first; (line < last) && (line < ted7360_bitmap->height); line++)
-			memset16 (ted7360_bitmap->line[line], Machine->pens[0], ted7360_bitmap->width);
+			memset16(ted7360_bitmap->line[line], Machine->pens[0], ted7360_bitmap->width);
 		return;
 	}
 
@@ -1072,23 +1033,19 @@ static void ted7360_drawlines (int first, int last)
 		end = y_begin + YPOS;
 	{
 		for (line = first; line < end; line++)
-			memset16 (ted7360_bitmap->line[line], Machine->pens[FRAMECOLOR],
+			memset16(ted7360_bitmap->line[line], Machine->pens[FRAMECOLOR],
 				ted7360_bitmap->width);
 	}
-	if (LINES25)
-	{
+	if (LINES25) {
 		vline = line - y_begin - YPOS;
-	}
-	else
-	{
+	} else {
 		vline = line - y_begin - YPOS + 8 - VERTICALPOS;
 	}
 	if (last < y_end + YPOS)
 		end = last;
 	else
 		end = y_end + YPOS;
-	for (; line < end; vline = (vline + 8) & ~7, line = line + 1 + yend - ybegin)
-	{
+	for (; line < end; vline = (vline + 8) & ~7, line = line + 1 + yend - ybegin) {
 		offs = (vline >> 3) * 40;
 		ybegin = vline & 7;
 		yoff = line - ybegin;
@@ -1096,121 +1053,99 @@ static void ted7360_drawlines (int first, int last)
 		/* rendering 39 characters */
 		/* left and right borders are overwritten later */
 
-		for (xoff = x_begin + XPOS; xoff < x_end + XPOS; xoff += 8, offs++)
-		{
-			if (HIRESON)
-			{
-				ch = vic_dma_read ((videoaddr | 0x400) + offs);
-				attr = vic_dma_read (((videoaddr) + offs));
+		for (xoff = x_begin + XPOS; xoff < x_end + XPOS; xoff += 8, offs++) {
+			if (HIRESON) {
+				ch = vic_dma_read((videoaddr | 0x400) + offs);
+				attr = vic_dma_read(((videoaddr) + offs));
 				c1 = ((ch >> 4) & 0xf) | (attr << 4);
 				c2 = (ch & 0xf) | (attr & 0x70);
 				bitmapmulti[1] = c16_bitmap[1] = Machine->pens[c1 & 0x7f];
 				bitmapmulti[2] = c16_bitmap[0] = Machine->pens[c2 & 0x7f];
-				if (MULTICOLORON)
-				{
-					ted7360_draw_bitmap_multi (ybegin, yend, offs, yoff, xoff);
+				if (MULTICOLORON) {
+					ted7360_draw_bitmap_multi(ybegin, yend, offs, yoff, xoff);
+				} else {
+					ted7360_draw_bitmap(ybegin, yend, offs, yoff, xoff);
 				}
-				else
-				{
-					ted7360_draw_bitmap (ybegin, yend, offs, yoff, xoff);
-				}
-			}
-			else
-			{
-				ch = vic_dma_read ((videoaddr | 0x400) + offs);
-				attr = vic_dma_read (((videoaddr) + offs));
+			} else {
+				ch = vic_dma_read((videoaddr | 0x400) + offs);
+				attr = vic_dma_read(((videoaddr) + offs));
 				/* levente harsfalvi's docu says cursor off in ecm and multicolor */
-				if (ECMON)
-				{
+				if (ECMON) {
 					/* hardware reverse off */
 					ecm = ch >> 6;
 					ecmcolor[0] = colors[ecm];
 					ecmcolor[1] = Machine->pens[attr & 0x7f];
-					ted7360_draw_character (ybegin, yend, ch & ~0xC0, yoff, xoff, ecmcolor);
-				}
-				else if (MULTICOLORON)
-				{
+					ted7360_draw_character(ybegin, yend, ch & ~0xC0, yoff, xoff, ecmcolor);
+				} else if (MULTICOLORON) {
 					/* hardware reverse off */
-					if (attr & 8)
-					{
+					if (attr & 8) {
 						multi[3] = Machine->pens[attr & 0x77];
-						ted7360_draw_character_multi (ybegin, yend, ch, yoff, xoff);
-					}
-					else
-					{
+						ted7360_draw_character_multi(ybegin, yend, ch, yoff, xoff);
+					} else {
 						mono[1] = Machine->pens[attr & 0x7f];
-						ted7360_draw_character (ybegin, yend, ch, yoff, xoff, mono);
+						ted7360_draw_character(ybegin, yend, ch, yoff, xoff, mono);
 					}
-				}
-				else if (cursor1 && (offs == CURSOR1POS))
-				{
+				} else if (cursor1 && (offs == CURSOR1POS)) {
 #ifndef GFX
-					ted7360_draw_cursor (ybegin, yend, yoff, xoff,
-							Machine->pens[attr & 0x7f]);
+					ted7360_draw_cursor(ybegin, yend, yoff, xoff,
+						Machine->pens[attr & 0x7f]);
 #else
-					drawgfx (ted7360_bitmap, cursorelement, 0, Machine->pens[attr & 0x7f], 0, 0,
+					drawgfx(ted7360_bitmap, cursorelement, 0, Machine->pens[attr & 0x7f], 0, 0,
 						xoff, yoff, 0, TRANSPARENCY_NONE, 0);
 #endif
-				}
-				else if (REVERSEON && (ch & 0x80))
-				{
+				} else if (REVERSEON && (ch & 0x80)) {
 					monoinversed[0] = Machine->pens[attr & 0x7f];
 					if (cursor1 && (attr & 0x80))
-						ted7360_draw_cursor (ybegin, yend, yoff, xoff, monoinversed[0]);
+						ted7360_draw_cursor(ybegin, yend, yoff, xoff, monoinversed[0]);
 					else
-						ted7360_draw_character (ybegin, yend, ch & ~0x80, yoff, xoff,
+						ted7360_draw_character(ybegin, yend, ch & ~0x80, yoff, xoff,
 							monoinversed);
-				}
-				else
-				{
+				} else {
 					mono[1] = Machine->pens[attr & 0x7f];
 					if (cursor1 && (attr & 0x80))
-						ted7360_draw_cursor (ybegin, yend, yoff, xoff, mono[0]);
+						ted7360_draw_cursor(ybegin, yend, yoff, xoff, mono[0]);
 					else
-						ted7360_draw_character (ybegin, yend, ch, yoff, xoff, mono);
+						ted7360_draw_character(ybegin, yend, ch, yoff, xoff, mono);
 				}
 			}
 		}
 
-		for (i = ybegin; i <= yend; i++)
-		{
-			memset16 (ted7360_bitmap->line[yoff + i], Machine->pens[FRAMECOLOR],
+		for (i = ybegin; i <= yend; i++) {
+			memset16(ted7360_bitmap->line[yoff + i], Machine->pens[FRAMECOLOR],
 				xbegin);
-			memset16 ((short *) ted7360_bitmap->line[yoff + i] + xend,
+			memset16((short*)ted7360_bitmap->line[yoff + i] + xend,
 				Machine->pens[FRAMECOLOR], ted7360_bitmap->width - xend);
 		}
 	}
 
-    if (last < ted7360_bitmap->height)
+	if (last < ted7360_bitmap->height)
 		end = last;
-    else
+	else
 		end = ted7360_bitmap->height;
 
-	for (; line < end; line++)
-	{
-		memset16 (ted7360_bitmap->line[line], Machine->pens[FRAMECOLOR],
+	for (; line < end; line++) {
+		memset16(ted7360_bitmap->line[line], Machine->pens[FRAMECOLOR],
 			ted7360_bitmap->width);
 	}
 }
 
-INTERRUPT_GEN( ted7360_raster_interrupt )
+INTERRUPT_GEN(ted7360_raster_interrupt)
 {
 	rasterline++;
-	rastertime = timer_get_time ();
-	if (rasterline >= lines)
-	{
+	rastertime = timer_get_time();
+	if (rasterline >= lines) {
 		rasterline = 0;
-		ted7360_drawlines (lastline, TED7360_LINES);
+		ted7360_drawlines(lastline, TED7360_LINES);
 		lastline = 0;
 	}
-	if (rasterline == C16_2_RASTERLINE (RASTERLINE))
-	{
-		ted7360_drawlines (lastline, rasterline);
-		ted7360_set_interrupt (2);
+	if (rasterline == C16_2_RASTERLINE(RASTERLINE)) {
+		ted7360_drawlines(lastline, rasterline);
+		ted7360_set_interrupt(2);
 	}
 }
 
-VIDEO_UPDATE( ted7360 )
+VIDEO_UPDATE(ted7360)
 {
 	copybitmap(bitmap, ted7360_bitmap, 0, 0, 0, 0, cliprect, TRANSPARENCY_NONE, 0);
 }
+

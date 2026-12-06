@@ -32,28 +32,24 @@ UINT8 atom_8255_portc;
 static char atom_printer_data = 0x07f;
 
 /* I am not sure if this is correct, the atom appears to have a 2.4Khz timer used for reading tapes?? */
-static int	timer_state = 0;
+static int timer_state = 0;
 
 static void atom_via_irq_func(int state)
 {
-	if (state)
-	{
-		cpunum_set_input_line(0,0, HOLD_LINE);
+	if (state) {
+		cpunum_set_input_line(0, 0, HOLD_LINE);
+	} else {
+		cpunum_set_input_line(0, 0, CLEAR_LINE);
 	}
-	else
-	{
-		cpunum_set_input_line(0,0, CLEAR_LINE);
-	}
-
 
 }
 
-static mess_image *cassette_device_image(void)
+static mess_image* cassette_device_image(void)
 {
 	return image_from_devtype_and_index(IO_CASSETTE, 0);
 }
 
-static mess_image *printer_image(void)
+static mess_image* printer_image(void)
 {
 	return image_from_devtype_and_index(IO_PRINTER, 0);
 }
@@ -61,16 +57,15 @@ static mess_image *printer_image(void)
 /**
  * Printer status
  */
-static  READ8_HANDLER(atom_via_in_a_func)
+static READ8_HANDLER(atom_via_in_a_func)
 {
 	unsigned char data;
 
 	data = atom_printer_data;
 
-	if (!printer_status(printer_image(),0))
-	{
+	if (!printer_status(printer_image(), 0)) {
 		/* offline */
-		data |=0x080;
+		data |= 0x080;
 	}
 
 	return data;
@@ -97,11 +92,9 @@ static unsigned char previous_ca2_data = 0;
 static WRITE8_HANDLER(atom_via_out_ca2_func)
 {
 	/* change in state of ca2 output? */
-	if (((previous_ca2_data^data)&0x01)!=0)
-	{
+	if (((previous_ca2_data ^ data) & 0x01) != 0) {
 		/* only look for one transition state */
-		if (data & 0x01)
-		{
+		if (data & 0x01) {
 			/* output data to printer */
 			printer_output(printer_image(), atom_printer_data);
 		}
@@ -110,34 +103,32 @@ static WRITE8_HANDLER(atom_via_out_ca2_func)
 	previous_ca2_data = data;
 }
 
-struct via6522_interface atom_6522_interface=
+struct via6522_interface atom_6522_interface =
 {
-	atom_via_in_a_func,		/* printer status */
+	atom_via_in_a_func, /* printer status */
 	NULL,
 	NULL,
 	NULL,
 	NULL,
 	NULL,
-	atom_via_out_a_func,	/* printer data */
+	atom_via_out_a_func, /* printer data */
 	NULL,
 	NULL,
 	NULL,
-	atom_via_out_ca2_func,	/* printer strobe */
+	atom_via_out_ca2_func, /* printer strobe */
 	NULL,
 	atom_via_irq_func,
 };
 
-
-
-static	ppi8255_interface	atom_8255_int =
+static ppi8255_interface atom_8255_int =
 {
 	1,
-	{atom_8255_porta_r},
-	{atom_8255_portb_r},
-	{atom_8255_portc_r},
-	{atom_8255_porta_w},
-	{atom_8255_portb_w},
-	{atom_8255_portc_w},
+	{ atom_8255_porta_r },
+	{ atom_8255_portb_r },
+	{ atom_8255_portc_r },
+	{ atom_8255_porta_w },
+	{ atom_8255_portb_w },
+	{ atom_8255_portc_w },
 };
 
 static int previous_i8271_int_state = 0;
@@ -152,10 +143,8 @@ static void atom_8271_interrupt_callback(int state)
 	 */
 	/* I'll emulate it like this to be sure */
 
-	if (state!=previous_i8271_int_state)
-	{
-		if (state)
-		{
+	if (state != previous_i8271_int_state) {
+		if (state) {
 			/*
 			 * I'll pulse it because if I used hold-line I'm not sure
 			 * it would clear - to be checked
@@ -167,7 +156,7 @@ static void atom_8271_interrupt_callback(int state)
 	previous_i8271_int_state = state;
 }
 
-static struct i8271_interface atom_8271_interface=
+static struct i8271_interface atom_8271_interface =
 {
 	atom_8271_interrupt_callback,
 	NULL
@@ -203,13 +192,12 @@ static struct i8271_interface atom_8271_interface=
 static void atom_timer_callback(int dummy)
 {
 	/* change timer state */
-	timer_state^=1;
+	timer_state ^= 1;
 
 	/*
 	 * the 2.4khz signal is notted (A), and nand'ed with the 2.4kz enable, resulting
 	 * in B. The final cassette output is the result of tape output nand'ed with B
 	 */
-
 
 	{
 		unsigned char A;
@@ -219,7 +207,7 @@ static void atom_timer_callback(int dummy)
 		/* 2.4khz signal - notted */
 		A = (~timer_state);
 		/* 2.4khz signal notted, and anded with 2.4khz enable */
-		B = (~(A & (atom_8255_portc>>1))) & 0x01;
+		B = (~(A & (atom_8255_portc >> 1))) & 0x01;
 
 		result = (~(B & atom_8255_portc)) & 0x01;
 
@@ -228,11 +216,10 @@ static void atom_timer_callback(int dummy)
 	}
 }
 
-
 static OPBASE_HANDLER(atom_opbase_handler)
 {
 	/* clear op base override */
-	memory_set_opbase_handler(0,0);
+	memory_set_opbase_handler(0, 0);
 
 	/* this is temporary */
 	/*
@@ -249,9 +236,9 @@ static OPBASE_HANDLER(atom_opbase_handler)
 	return activecpu_get_pc() & 0x0ffff;
 }
 
-MACHINE_RESET( atom )
+MACHINE_RESET(atom)
 {
-	ppi8255_init (&atom_8255_int);
+	ppi8255_init(&atom_8255_int);
 	atom_8255_porta = 0xff;
 	atom_8255_portb = 0xff;
 	atom_8255_portc = 0xff;
@@ -259,24 +246,23 @@ MACHINE_RESET( atom )
 	i8271_init(&atom_8271_interface);
 
 	via_config(0, &atom_6522_interface);
-	via_set_clock(0,1000000);
+	via_set_clock(0, 1000000);
 	via_reset();
 
 	timer_state = 0;
-	timer_pulse(TIME_IN_HZ(2400*2), 0, atom_timer_callback);
+	timer_pulse(TIME_IN_HZ(2400 * 2), 0, atom_timer_callback);
 
-	memory_set_opbase_handler(0,atom_opbase_handler);
+	memory_set_opbase_handler(0, atom_opbase_handler);
 }
 
-struct atm
-{
-	UINT8	atm_name[16];
-	UINT8	atm_start_high;
-	UINT8	atm_start_low;
-	UINT8	atm_exec_high;
-	UINT8	atm_exec_low;
-	UINT8	atm_size_high;
-	UINT8	atm_size_low;
+struct atm {
+	UINT8 atm_name[16];
+	UINT8 atm_start_high;
+	UINT8 atm_start_low;
+	UINT8 atm_exec_high;
+	UINT8 atm_exec_low;
+	UINT8 atm_size_high;
+	UINT8 atm_size_low;
 };
 
 /**
@@ -286,10 +272,10 @@ struct atm
  */
 QUICKLOAD_LOAD(atom)
 {
-	unsigned char *quickload_data;
+	unsigned char* quickload_data;
 	int i;
-	unsigned char *data;
-	struct atm *atm_header;
+	unsigned char* data;
+	struct atm* atm_header;
 	unsigned long addr;
 	unsigned long exec;
 	unsigned long size;
@@ -298,43 +284,40 @@ QUICKLOAD_LOAD(atom)
 	if (!quickload_data)
 		return INIT_FAIL;
 
-	if (mame_fread(fp, quickload_data, quickload_size) != quickload_size)
-	{
+	if (mame_fread(fp, quickload_data, quickload_size) != quickload_size) {
 		free(quickload_data);
 		return INIT_FAIL;
 	}
 
-	atm_header = (struct atm *)quickload_data;
+	atm_header = (struct atm*)quickload_data;
 
 	/* calculate data address */
-	data = (unsigned char *)((unsigned long)quickload_data + sizeof(struct atm));
+	data = (unsigned char*)((unsigned long)quickload_data + sizeof(struct atm));
 
 	/* get start address */
 	addr = (
-			(atm_header->atm_start_low & 0x0ff) |
-			((atm_header->atm_start_high & 0x0ff)<<8)
-			);
+		(atm_header->atm_start_low & 0x0ff) |
+		((atm_header->atm_start_high & 0x0ff) << 8)
+	);
 
 	/* get size */
 	size = (
-			(atm_header->atm_size_low & 0x0ff) |
-			((atm_header->atm_size_high & 0x0ff)<<8)
-			);
+		(atm_header->atm_size_low & 0x0ff) |
+		((atm_header->atm_size_high & 0x0ff) << 8)
+	);
 
 	/* get execute address */
 	exec = (
-		(atm_header->atm_exec_low & 0x0ff)	|
-		((atm_header->atm_exec_high & 0x0ff)<<8)
-		);
+		(atm_header->atm_exec_low & 0x0ff) |
+		((atm_header->atm_exec_high & 0x0ff) << 8)
+	);
 
 	/* copy data into memory */
-	for (i=size-1; i>=0; i--)
-	{
+	for (i = size - 1; i >= 0; i--) {
 		program_write_byte(addr, data[0]);
 		addr++;
 		data++;
 	}
-
 
 	/* set new pc address */
 	activecpu_set_reg(REG_PC, exec);
@@ -344,14 +327,12 @@ QUICKLOAD_LOAD(atom)
 	return INIT_PASS;
 }
 
-
 /**
  * Load floppy
  */
-DEVICE_LOAD( atom_floppy )
+DEVICE_LOAD(atom_floppy)
 {
-	if (device_load_basicdsk_floppy(image, file)==INIT_PASS)
-	{
+	if (device_load_basicdsk_floppy(image, file) == INIT_PASS) {
 		/* sector id's 0-9 */
 		/* drive, tracks, heads, sectors per track, sector length, dir_sector, dir_length, first sector id */
 		basicdsk_set_geometry(image, 80, 1, 10, 256, 0, 0, FALSE);
@@ -362,44 +343,41 @@ DEVICE_LOAD( atom_floppy )
 	return INIT_PASS;
 }
 
-
- READ8_HANDLER (atom_8255_porta_r )
+READ8_HANDLER(atom_8255_porta_r)
 {
-	return (atom_8255_porta);
+	return atom_8255_porta;
 }
 
- READ8_HANDLER ( atom_8255_portb_r )
+READ8_HANDLER(atom_8255_portb_r)
 {
 	/*
 	 * ilogerror("8255: Read port b: %02X %02X\n",
 	 *      readinputport ((atom_8255.atom_8255_porta & 0x0f) + 1),
 	 *      readinputport (11) & 0xc0);
 	 */
-	return ((readinputport ((atom_8255_porta & 0x0f) + 1) & 0x3f) |
-											(readinputport (11) & 0xc0));
+	return (readinputport((atom_8255_porta & 0x0f) + 1) & 0x3f) |
+		(readinputport(11) & 0xc0);
 }
 
- READ8_HANDLER ( atom_8255_portc_r )
+READ8_HANDLER(atom_8255_portc_r)
 {
 
 /* | */
 	atom_8255_portc &= 0x0f;
 
 	/* cassette input */
-	if (cassette_input(cassette_device_image()) > 0.0)
-	{
-		atom_8255_portc |= (1<<5);
+	if (cassette_input(cassette_device_image()) > 0.0) {
+		atom_8255_portc |= (1 << 5);
 	}
 
 	/* 2.4khz input */
-	if (timer_state)
-	{
-		atom_8255_portc |= (1<<4);
+	if (timer_state) {
+		atom_8255_portc |= (1 << 4);
 	}
 
-	atom_8255_portc |= (readinputport (0) & 0x80);
-	atom_8255_portc |= (readinputport (12) & 0x40);
-	return (atom_8255_portc);
+	atom_8255_portc |= (readinputport(0) & 0x80);
+	atom_8255_portc |= (readinputport(12) & 0x40);
+	return atom_8255_portc;
 }
 
 /**
@@ -415,38 +393,36 @@ DEVICE_LOAD( atom_floppy )
  * 1101xxxx    128x192 4
  * 1111xxxx    256x192 2
  */
-WRITE8_HANDLER ( atom_8255_porta_w )
+WRITE8_HANDLER(atom_8255_porta_w)
 {
 	atom_8255_porta = data;
 }
 
-WRITE8_HANDLER ( atom_8255_portb_w )
+WRITE8_HANDLER(atom_8255_portb_w)
 {
 	atom_8255_portb = data;
 }
 
-WRITE8_HANDLER (atom_8255_portc_w)
+WRITE8_HANDLER(atom_8255_portc_w)
 {
 	atom_8255_portc = data;
 	speaker_level_w(0, (data & 0x04) >> 2);
 }
 
-
 /* KT- I've assumed that the atom 8271 is linked in exactly the same way as on the bbc */
- READ8_HANDLER(atom_8271_r)
+READ8_HANDLER(atom_8271_r)
 {
-	switch (offset)
-	{
-		case 0:
-		case 1:
-		case 2:
-		case 3:
-			/* 8271 registers */
-			return i8271_r(offset);
-		case 4:
-			return i8271_data_r(offset);
-		default:
-			break;
+	switch (offset) {
+	case 0 :
+	case 1 :
+	case 2 :
+	case 3 :
+		/* 8271 registers */
+		return i8271_r(offset);
+	case 4 :
+		return i8271_data_r(offset);
+	default :
+		break;
 	}
 
 	return 0x0ff;
@@ -454,32 +430,30 @@ WRITE8_HANDLER (atom_8255_portc_w)
 
 WRITE8_HANDLER(atom_8271_w)
 {
-	switch (offset)
-	{
-		case 0:
-		case 1:
-		case 2:
-		case 3:
-			/* 8271 registers */
-			i8271_w(offset, data);
-			return;
-		case 4:
-			i8271_data_w(offset, data);
-			return;
-		default:
-			break;
+	switch (offset) {
+	case 0 :
+	case 1 :
+	case 2 :
+	case 3 :
+		/* 8271 registers */
+		i8271_w(offset, data);
+		return;
+	case 4 :
+		i8271_data_w(offset, data);
+		return;
+	default :
+		break;
 	}
 }
-
 
 static unsigned char selected_eprom = 0;
 
 static void atom_eprom_box_refresh(void)
 {
-    unsigned char *eprom_data;
+	unsigned char* eprom_data;
 
 	/* get address of eprom data */
-	eprom_data = memory_region(REGION_CPU1) + 0x010000 + (selected_eprom<<12);
+	eprom_data = memory_region(REGION_CPU1) + 0x010000 + (selected_eprom << 12);
 	/* set bank address */
 	memory_set_bankptr(1, eprom_data);
 }
@@ -511,7 +485,7 @@ READ8_HANDLER(atom_eprom_box_r)
 	return selected_eprom;
 }
 
-MACHINE_RESET( atomeb )
+MACHINE_RESET(atomeb)
 {
 	machine_reset_atom();
 	atom_eprom_box_init();

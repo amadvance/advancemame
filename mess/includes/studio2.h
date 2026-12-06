@@ -10,7 +10,8 @@ extern void studio2_video_reset(void);
 
 extern int studio2_in_n(int n);
 
-extern VIDEO_START( studio2 );
-extern VIDEO_UPDATE( studio2 );
+extern VIDEO_START(studio2);
+extern VIDEO_UPDATE(studio2);
 
 #endif
+

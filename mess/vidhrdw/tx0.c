@@ -12,31 +12,28 @@
 #include "includes/tx0.h"
 #include "vidhrdw/crt.h"
 
-
-static mame_bitmap *panel_bitmap;
-static mame_bitmap *typewriter_bitmap;
+static mame_bitmap* panel_bitmap;
+static mame_bitmap* typewriter_bitmap;
 
 static const rectangle panel_bitmap_bounds =
 {
-	0,	panel_window_width-1,	/* min_x, max_x */
-	0,	panel_window_height-1,	/* min_y, max_y */
+	0, panel_window_width - 1,  /* min_x, max_x */
+	0, panel_window_height - 1, /* min_y, max_y */
 };
 
 static const rectangle typewriter_bitmap_bounds =
 {
-	0,	typewriter_window_width-1,	/* min_x, max_x */
-	0,	typewriter_window_height-1,	/* min_y, max_y */
+	0, typewriter_window_width - 1,  /* min_x, max_x */
+	0, typewriter_window_height - 1, /* min_y, max_y */
 };
 
-static void tx0_draw_panel_backdrop(mame_bitmap *bitmap);
-static void tx0_draw_panel(mame_bitmap *bitmap);
-
-
+static void tx0_draw_panel_backdrop(mame_bitmap* bitmap);
+static void tx0_draw_panel(mame_bitmap* bitmap);
 
 /**
  * Video init
  */
-VIDEO_START( tx0 )
+VIDEO_START(tx0)
 {
 	/* alloc bitmaps for our private fun */
 	panel_bitmap = auto_bitmap_alloc(panel_window_width, panel_window_height);
@@ -59,23 +56,21 @@ VIDEO_START( tx0 )
 	return 0;
 }
 
-
 /**
  * Schedule a pixel to be plotted
  */
 void tx0_plot(int x, int y)
 {
 	/* compute pixel coordinates and plot */
-	x = x*crt_window_width/0777;
-	y = y*crt_window_height/0777;
+	x = x * crt_window_width / 0777;
+	y = y * crt_window_height / 0777;
 	crt_plot(x, y);
 }
-
 
 /**
  * video_update_tx0: effectively redraw the screen
  */
-VIDEO_UPDATE( tx0 )
+VIDEO_UPDATE(tx0)
 {
 	video_update_crt(bitmap);
 
@@ -85,63 +80,58 @@ VIDEO_UPDATE( tx0 )
 	copybitmap(bitmap, typewriter_bitmap, 0, 0, typewriter_window_offset_x, typewriter_window_offset_y, &Machine->visible_area, TRANSPARENCY_NONE, 0);
 }
 
-
-
 /* Operator control panel code */
 
-enum
-{
+enum {
 	x_panel_col1a_offset = 0,
 	x_panel_col1b_offset = 24,
-	x_panel_col2_offset = x_panel_col1a_offset+184+8
+	x_panel_col2_offset = x_panel_col1a_offset + 184 + 8
 };
 
-enum
-{
+enum {
 	/* column 1: registers, test accumulator, test buffer, toggle switch storage */
 	y_panel_pc_offset = 0,
-	y_panel_mar_offset = y_panel_pc_offset+2*8,
-	y_panel_mbr_offset = y_panel_mar_offset+2*8,
-	y_panel_ac_offset = y_panel_mbr_offset+2*8,
-	y_panel_lr_offset = y_panel_ac_offset+2*8,
-	y_panel_xr_offset = y_panel_lr_offset+2*8,
-	y_panel_tbr_offset = y_panel_xr_offset+2*8,
-	y_panel_tac_offset = y_panel_tbr_offset+2*8,
-	y_panel_tss_offset = y_panel_tac_offset+2*8,
+	y_panel_mar_offset = y_panel_pc_offset + 2 * 8,
+	y_panel_mbr_offset = y_panel_mar_offset + 2 * 8,
+	y_panel_ac_offset = y_panel_mbr_offset + 2 * 8,
+	y_panel_lr_offset = y_panel_ac_offset + 2 * 8,
+	y_panel_xr_offset = y_panel_lr_offset + 2 * 8,
+	y_panel_tbr_offset = y_panel_xr_offset + 2 * 8,
+	y_panel_tac_offset = y_panel_tbr_offset + 2 * 8,
+	y_panel_tss_offset = y_panel_tac_offset + 2 * 8,
 
 	/* column 2: stop c0, stop c1, cm sel, 1-bit indicators, instr, flags */
 	y_panel_stop_c0_offset = 8,
-	y_panel_stop_c1_offset = y_panel_stop_c0_offset+8,
-	y_panel_gbl_cm_sel_offset = y_panel_stop_c1_offset+8,
-	y_panel_run_offset = y_panel_gbl_cm_sel_offset+8,
-	y_panel_cycle1_offset = y_panel_run_offset+8,
-	y_panel_cycle2_offset = y_panel_cycle1_offset+8,
-	y_panel_rim_offset = y_panel_cycle2_offset+8,
-	y_panel_ioh_offset = y_panel_rim_offset+8,
-	y_panel_ios_offset = y_panel_ioh_offset+8,
-	y_panel_ir_offset = y_panel_ios_offset+8,
-	y_panel_pf_offset = y_panel_ir_offset+2*8
+	y_panel_stop_c1_offset = y_panel_stop_c0_offset + 8,
+	y_panel_gbl_cm_sel_offset = y_panel_stop_c1_offset + 8,
+	y_panel_run_offset = y_panel_gbl_cm_sel_offset + 8,
+	y_panel_cycle1_offset = y_panel_run_offset + 8,
+	y_panel_cycle2_offset = y_panel_cycle1_offset + 8,
+	y_panel_rim_offset = y_panel_cycle2_offset + 8,
+	y_panel_ioh_offset = y_panel_rim_offset + 8,
+	y_panel_ios_offset = y_panel_ioh_offset + 8,
+	y_panel_ir_offset = y_panel_ios_offset + 8,
+	y_panel_pf_offset = y_panel_ir_offset + 2 * 8
 };
 
 /**
  * Draw a small 8*8 LED (or is this a lamp? )
  */
-static void tx0_draw_led(mame_bitmap *bitmap, int x, int y, int state)
+static void tx0_draw_led(mame_bitmap* bitmap, int x, int y, int state)
 {
 	int xx, yy;
 
-	for (yy=1; yy<7; yy++)
-		for (xx=1; xx<7; xx++)
-			plot_pixel(bitmap, x+xx, y+yy, Machine->pens[state ? pen_lit_lamp : pen_unlit_lamp]);
+	for (yy = 1; yy < 7; yy++)
+		for (xx = 1; xx < 7; xx++)
+			plot_pixel(bitmap, x + xx, y + yy, Machine->pens[state ? pen_lit_lamp : pen_unlit_lamp]);
 }
 
 /**
  * Draw nb_bits leds which represent nb_bits bits in value
  */
-static void tx0_draw_multipleled(mame_bitmap *bitmap, int x, int y, int value, int nb_bits)
+static void tx0_draw_multipleled(mame_bitmap* bitmap, int x, int y, int value, int nb_bits)
 {
-	while (nb_bits)
-	{
+	while (nb_bits) {
 		nb_bits--;
 
 		tx0_draw_led(bitmap, x, y, (value >> nb_bits) & 1);
@@ -150,57 +140,50 @@ static void tx0_draw_multipleled(mame_bitmap *bitmap, int x, int y, int value, i
 	}
 }
 
-
 /**
  * Draw a small 8*8 switch
  */
-static void tx0_draw_switch(mame_bitmap *bitmap, int x, int y, int state)
+static void tx0_draw_switch(mame_bitmap* bitmap, int x, int y, int state)
 {
 	int xx, yy;
 	int i;
 
 	/* erase area */
-	for (yy=0; yy<8; yy++)
-		for (xx=0; xx<8; xx++)
-			plot_pixel(bitmap, x+xx, y+yy, Machine->pens[pen_panel_bg]);
-
+	for (yy = 0; yy < 8; yy++)
+		for (xx = 0; xx < 8; xx++)
+			plot_pixel(bitmap, x + xx, y + yy, Machine->pens[pen_panel_bg]);
 
 	/* draw nut (-> circle) */
-	for (i=0; i<4;i++)
-	{
-		plot_pixel(bitmap, x+2+i, y+1, Machine->pens[pen_switch_nut]);
-		plot_pixel(bitmap, x+2+i, y+6, Machine->pens[pen_switch_nut]);
-		plot_pixel(bitmap, x+1, y+2+i, Machine->pens[pen_switch_nut]);
-		plot_pixel(bitmap, x+6, y+2+i, Machine->pens[pen_switch_nut]);
+	for (i = 0; i < 4; i++) {
+		plot_pixel(bitmap, x + 2 + i, y + 1, Machine->pens[pen_switch_nut]);
+		plot_pixel(bitmap, x + 2 + i, y + 6, Machine->pens[pen_switch_nut]);
+		plot_pixel(bitmap, x + 1, y + 2 + i, Machine->pens[pen_switch_nut]);
+		plot_pixel(bitmap, x + 6, y + 2 + i, Machine->pens[pen_switch_nut]);
 	}
-	plot_pixel(bitmap, x+2, y+2, Machine->pens[pen_switch_nut]);
-	plot_pixel(bitmap, x+5, y+2, Machine->pens[pen_switch_nut]);
-	plot_pixel(bitmap, x+2, y+5, Machine->pens[pen_switch_nut]);
-	plot_pixel(bitmap, x+5, y+5, Machine->pens[pen_switch_nut]);
+	plot_pixel(bitmap, x + 2, y + 2, Machine->pens[pen_switch_nut]);
+	plot_pixel(bitmap, x + 5, y + 2, Machine->pens[pen_switch_nut]);
+	plot_pixel(bitmap, x + 2, y + 5, Machine->pens[pen_switch_nut]);
+	plot_pixel(bitmap, x + 5, y + 5, Machine->pens[pen_switch_nut]);
 
 	/* draw button (->disc) */
-	if (! state)
+	if (!state)
 		y += 4;
-	for (i=0; i<2;i++)
-	{
-		plot_pixel(bitmap, x+3+i, y, Machine->pens[pen_switch_button]);
-		plot_pixel(bitmap, x+3+i, y+3, Machine->pens[pen_switch_button]);
+	for (i = 0; i < 2; i++) {
+		plot_pixel(bitmap, x + 3 + i, y, Machine->pens[pen_switch_button]);
+		plot_pixel(bitmap, x + 3 + i, y + 3, Machine->pens[pen_switch_button]);
 	}
-	for (i=0; i<4;i++)
-	{
-		plot_pixel(bitmap, x+2+i, y+1, Machine->pens[pen_switch_button]);
-		plot_pixel(bitmap, x+2+i, y+2, Machine->pens[pen_switch_button]);
+	for (i = 0; i < 4; i++) {
+		plot_pixel(bitmap, x + 2 + i, y + 1, Machine->pens[pen_switch_button]);
+		plot_pixel(bitmap, x + 2 + i, y + 2, Machine->pens[pen_switch_button]);
 	}
 }
-
 
 /**
  * Draw nb_bits switches which represent nb_bits bits in value
  */
-static void tx0_draw_multipleswitch(mame_bitmap *bitmap, int x, int y, int value, int nb_bits)
+static void tx0_draw_multipleswitch(mame_bitmap* bitmap, int x, int y, int value, int nb_bits)
 {
-	while (nb_bits)
-	{
+	while (nb_bits) {
 		nb_bits--;
 
 		tx0_draw_switch(bitmap, x, y, (value >> nb_bits) & 1);
@@ -209,23 +192,21 @@ static void tx0_draw_multipleswitch(mame_bitmap *bitmap, int x, int y, int value
 	}
 }
 
-
 /**
  * Write a single char on screen
  */
-static void tx0_draw_char(mame_bitmap *bitmap, char character, int x, int y, int color)
+static void tx0_draw_char(mame_bitmap* bitmap, char character, int x, int y, int color)
 {
-	drawgfx(bitmap, Machine->gfx[0], character-32, color, 0, 0,
-				x+1, y, &Machine->visible_area, TRANSPARENCY_PEN, 0);
+	drawgfx(bitmap, Machine->gfx[0], character - 32, color, 0, 0,
+		x + 1, y, &Machine->visible_area, TRANSPARENCY_PEN, 0);
 }
 
 /**
  * Write a string on screen
  */
-static void tx0_draw_string(mame_bitmap *bitmap, const char *buf, int x, int y, int color)
+static void tx0_draw_string(mame_bitmap* bitmap, const char* buf, int x, int y, int color)
 {
-	while (* buf)
-	{
+	while (*buf) {
 		tx0_draw_char(bitmap, *buf, x, y, color);
 
 		x += 8;
@@ -233,11 +214,10 @@ static void tx0_draw_string(mame_bitmap *bitmap, const char *buf, int x, int y, 
 	}
 }
 
-
 /**
  * Draw a vertical line
  */
-static void tx0_draw_vline(mame_bitmap *bitmap, int x, int y, int height, int color)
+static void tx0_draw_vline(mame_bitmap* bitmap, int x, int y, int height, int color)
 {
 	while (height--)
 		plot_pixel(bitmap, x, y++, color);
@@ -246,17 +226,16 @@ static void tx0_draw_vline(mame_bitmap *bitmap, int x, int y, int height, int co
 /**
  * Draw a horizontal line
  */
-static void tx0_draw_hline(mame_bitmap *bitmap, int x, int y, int width, int color)
+static void tx0_draw_hline(mame_bitmap* bitmap, int x, int y, int width, int color)
 {
 	while (width--)
 		plot_pixel(bitmap, x++, y, color);
 }
 
-
 /**
  * Draw the operator control panel (fixed backdrop)
  */
-static void tx0_draw_panel_backdrop(mame_bitmap *bitmap)
+static void tx0_draw_panel_backdrop(mame_bitmap* bitmap)
 {
 	int i;
 	char buf[3];
@@ -273,57 +252,54 @@ static void tx0_draw_panel_backdrop(mame_bitmap *bitmap)
 	tx0_draw_string(bitmap, "index register", x_panel_col1b_offset, y_panel_xr_offset, color_panel_caption);
 	tx0_draw_string(bitmap, "TBR", x_panel_col1b_offset, y_panel_tbr_offset, color_panel_caption);
 	tx0_draw_string(bitmap, "TAC", x_panel_col1b_offset, y_panel_tac_offset, color_panel_caption);
-	tx0_draw_string(bitmap, "cm", x_panel_col1a_offset+8, y_panel_tss_offset, color_panel_caption);
-	tx0_draw_string(bitmap, "TSS", x_panel_col1a_offset+24, y_panel_tss_offset, color_panel_caption);
-	tx0_draw_string(bitmap, "lr", x_panel_col1a_offset+168, y_panel_tss_offset, color_panel_caption);
-	for (i=0; i<16; i++)
-	{
+	tx0_draw_string(bitmap, "cm", x_panel_col1a_offset + 8, y_panel_tss_offset, color_panel_caption);
+	tx0_draw_string(bitmap, "TSS", x_panel_col1a_offset + 24, y_panel_tss_offset, color_panel_caption);
+	tx0_draw_string(bitmap, "lr", x_panel_col1a_offset + 168, y_panel_tss_offset, color_panel_caption);
+	for (i = 0; i < 16; i++) {
 		sprintf(buf, "%2o", i);
-		tx0_draw_string(bitmap, buf, x_panel_col1a_offset, y_panel_tss_offset+8+i*8, color_panel_caption);
+		tx0_draw_string(bitmap, buf, x_panel_col1a_offset, y_panel_tss_offset + 8 + i * 8, color_panel_caption);
 	}
 
 	/* column separator */
-	tx0_draw_vline(bitmap, x_panel_col2_offset-4, 8, 248, pen_panel_caption);
+	tx0_draw_vline(bitmap, x_panel_col2_offset - 4, 8, 248, pen_panel_caption);
 
 	/* column 2: stop c0, stop c1, cm sel, 1-bit indicators, instr, flags */
-	tx0_draw_string(bitmap, "stop c0", x_panel_col2_offset+8, y_panel_stop_c0_offset, color_panel_caption);
-	tx0_draw_string(bitmap, "stop c1", x_panel_col2_offset+8, y_panel_stop_c1_offset, color_panel_caption);
-	tx0_draw_string(bitmap, "cm select", x_panel_col2_offset+8, y_panel_gbl_cm_sel_offset, color_panel_caption);
-	tx0_draw_string(bitmap, "run", x_panel_col2_offset+8, y_panel_run_offset, color_panel_caption);
-	tx0_draw_string(bitmap, "cycle1", x_panel_col2_offset+8, y_panel_cycle1_offset, color_panel_caption);
-	tx0_draw_string(bitmap, "cycle2", x_panel_col2_offset+8, y_panel_cycle2_offset, color_panel_caption);
-	tx0_draw_string(bitmap, "read in", x_panel_col2_offset+8, y_panel_rim_offset, color_panel_caption);
-	tx0_draw_string(bitmap, "i-o halt", x_panel_col2_offset+8, y_panel_ioh_offset, color_panel_caption);
-	tx0_draw_string(bitmap, "i-o sync", x_panel_col2_offset+8, y_panel_ios_offset, color_panel_caption);
-	tx0_draw_string(bitmap, "instr", x_panel_col2_offset+8, y_panel_ir_offset, color_panel_caption);
-	tx0_draw_string(bitmap, "pgm flags", x_panel_col2_offset+8, y_panel_pf_offset, color_panel_caption);
+	tx0_draw_string(bitmap, "stop c0", x_panel_col2_offset + 8, y_panel_stop_c0_offset, color_panel_caption);
+	tx0_draw_string(bitmap, "stop c1", x_panel_col2_offset + 8, y_panel_stop_c1_offset, color_panel_caption);
+	tx0_draw_string(bitmap, "cm select", x_panel_col2_offset + 8, y_panel_gbl_cm_sel_offset, color_panel_caption);
+	tx0_draw_string(bitmap, "run", x_panel_col2_offset + 8, y_panel_run_offset, color_panel_caption);
+	tx0_draw_string(bitmap, "cycle1", x_panel_col2_offset + 8, y_panel_cycle1_offset, color_panel_caption);
+	tx0_draw_string(bitmap, "cycle2", x_panel_col2_offset + 8, y_panel_cycle2_offset, color_panel_caption);
+	tx0_draw_string(bitmap, "read in", x_panel_col2_offset + 8, y_panel_rim_offset, color_panel_caption);
+	tx0_draw_string(bitmap, "i-o halt", x_panel_col2_offset + 8, y_panel_ioh_offset, color_panel_caption);
+	tx0_draw_string(bitmap, "i-o sync", x_panel_col2_offset + 8, y_panel_ios_offset, color_panel_caption);
+	tx0_draw_string(bitmap, "instr", x_panel_col2_offset + 8, y_panel_ir_offset, color_panel_caption);
+	tx0_draw_string(bitmap, "pgm flags", x_panel_col2_offset + 8, y_panel_pf_offset, color_panel_caption);
 }
-
 
 /**
  * Draw the operator control panel (dynamic elements)
  */
-static void tx0_draw_panel(mame_bitmap *bitmap)
+static void tx0_draw_panel(mame_bitmap* bitmap)
 {
 	int cm_sel, lr_sel;
 	int i;
 
 	/* column 1: registers, test accumulator, test buffer, toggle switch storage */
-	tx0_draw_multipleled(bitmap, x_panel_col1b_offset+2*8, y_panel_pc_offset+8, cpunum_get_reg(0, TX0_PC), 16);
-	tx0_draw_multipleled(bitmap, x_panel_col1b_offset+2*8, y_panel_mar_offset+8, cpunum_get_reg(0, TX0_MAR), 16);
-	tx0_draw_multipleled(bitmap, x_panel_col1b_offset, y_panel_mbr_offset+8, cpunum_get_reg(0, TX0_MBR), 18);
-	tx0_draw_multipleled(bitmap, x_panel_col1b_offset, y_panel_ac_offset+8, cpunum_get_reg(0, TX0_AC), 18);
-	tx0_draw_multipleled(bitmap, x_panel_col1b_offset, y_panel_lr_offset+8, cpunum_get_reg(0, TX0_LR), 18);
-	tx0_draw_multipleled(bitmap, x_panel_col1b_offset+4*8, y_panel_xr_offset+8, cpunum_get_reg(0, TX0_XR), 14);
-	tx0_draw_multipleswitch(bitmap, x_panel_col1b_offset, y_panel_tbr_offset+8, cpunum_get_reg(0, TX0_TBR), 18);
-	tx0_draw_multipleswitch(bitmap, x_panel_col1b_offset, y_panel_tac_offset+8, cpunum_get_reg(0, TX0_TAC), 18);
+	tx0_draw_multipleled(bitmap, x_panel_col1b_offset + 2 * 8, y_panel_pc_offset + 8, cpunum_get_reg(0, TX0_PC), 16);
+	tx0_draw_multipleled(bitmap, x_panel_col1b_offset + 2 * 8, y_panel_mar_offset + 8, cpunum_get_reg(0, TX0_MAR), 16);
+	tx0_draw_multipleled(bitmap, x_panel_col1b_offset, y_panel_mbr_offset + 8, cpunum_get_reg(0, TX0_MBR), 18);
+	tx0_draw_multipleled(bitmap, x_panel_col1b_offset, y_panel_ac_offset + 8, cpunum_get_reg(0, TX0_AC), 18);
+	tx0_draw_multipleled(bitmap, x_panel_col1b_offset, y_panel_lr_offset + 8, cpunum_get_reg(0, TX0_LR), 18);
+	tx0_draw_multipleled(bitmap, x_panel_col1b_offset + 4 * 8, y_panel_xr_offset + 8, cpunum_get_reg(0, TX0_XR), 14);
+	tx0_draw_multipleswitch(bitmap, x_panel_col1b_offset, y_panel_tbr_offset + 8, cpunum_get_reg(0, TX0_TBR), 18);
+	tx0_draw_multipleswitch(bitmap, x_panel_col1b_offset, y_panel_tac_offset + 8, cpunum_get_reg(0, TX0_TAC), 18);
 	cm_sel = cpunum_get_reg(0, TX0_CM_SEL);
 	lr_sel = cpunum_get_reg(0, TX0_LR_SEL);
-	for (i=0; i<16; i++)
-	{
-		tx0_draw_switch(bitmap, x_panel_col1a_offset+16, y_panel_tss_offset+8+i*8, (cm_sel >> i) & 1);
-		tx0_draw_multipleswitch(bitmap, x_panel_col1a_offset+24, y_panel_tss_offset+8+i*8, cpunum_get_reg(0, TX0_TSS00+i), 18);
-		tx0_draw_switch(bitmap, x_panel_col1a_offset+168, y_panel_tss_offset+8+i*8, (lr_sel >> i) & 1);
+	for (i = 0; i < 16; i++) {
+		tx0_draw_switch(bitmap, x_panel_col1a_offset + 16, y_panel_tss_offset + 8 + i * 8, (cm_sel >> i) & 1);
+		tx0_draw_multipleswitch(bitmap, x_panel_col1a_offset + 24, y_panel_tss_offset + 8 + i * 8, cpunum_get_reg(0, TX0_TSS00 + i), 18);
+		tx0_draw_switch(bitmap, x_panel_col1a_offset + 168, y_panel_tss_offset + 8 + i * 8, (lr_sel >> i) & 1);
 	}
 
 	/* column 2: stop c0, stop c1, cm sel, 1-bit indicators, instr, flags */
@@ -336,14 +312,11 @@ static void tx0_draw_panel(mame_bitmap *bitmap)
 	tx0_draw_led(bitmap, x_panel_col2_offset, y_panel_rim_offset, cpunum_get_reg(0, TX0_RIM));
 	tx0_draw_led(bitmap, x_panel_col2_offset, y_panel_ioh_offset, cpunum_get_reg(0, TX0_IOH));
 	tx0_draw_led(bitmap, x_panel_col2_offset, y_panel_ios_offset, cpunum_get_reg(0, TX0_IOS));
-	tx0_draw_multipleled(bitmap, x_panel_col2_offset, y_panel_ir_offset+8, cpunum_get_reg(0, TX0_IR), 5);
-	tx0_draw_multipleled(bitmap, x_panel_col2_offset, y_panel_pf_offset+8, cpunum_get_reg(0, TX0_PF), 6);
+	tx0_draw_multipleled(bitmap, x_panel_col2_offset, y_panel_ir_offset + 8, cpunum_get_reg(0, TX0_IR), 5);
+	tx0_draw_multipleled(bitmap, x_panel_col2_offset, y_panel_pf_offset + 8, cpunum_get_reg(0, TX0_PF), 6);
 }
 
-
-
 /* Typewriter code */
-
 
 static int pos;
 
@@ -351,32 +324,28 @@ static int case_shift;
 
 static int color = color_typewriter_black;
 
-enum
-{
+enum {
 	typewriter_line_height = 8,
-	typewriter_write_offset_y = typewriter_window_height-typewriter_line_height,
+	typewriter_write_offset_y = typewriter_window_height - typewriter_line_height,
 	typewriter_scroll_step = typewriter_line_height
 };
 static const rectangle typewriter_scroll_clear_window =
 {
-	0, typewriter_window_width-1,	/* min_x, max_x */
-	typewriter_window_height-typewriter_scroll_step, typewriter_window_height-1,	/* min_y, max_y */
+	0, typewriter_window_width - 1,                                                  /* min_x, max_x */
+	typewriter_window_height - typewriter_scroll_step, typewriter_window_height - 1, /* min_y, max_y */
 };
 
-enum
-{
+enum {
 	tab_step = 8
 };
-
 
 static void tx0_typewriter_linefeed(void)
 {
 	UINT8 buf[typewriter_window_width];
 	int y;
 
-	for (y=0; y<typewriter_window_height-typewriter_scroll_step; y++)
-	{
-		extract_scanline8(typewriter_bitmap, 0, y+typewriter_scroll_step, typewriter_window_width, buf);
+	for (y = 0; y < typewriter_window_height - typewriter_scroll_step; y++) {
+		extract_scanline8(typewriter_bitmap, 0, y + typewriter_scroll_step, typewriter_window_width, buf);
 		draw_scanline8(typewriter_bitmap, 0, y, typewriter_window_width, buf, Machine->pens, -1);
 	}
 
@@ -387,106 +356,103 @@ void tx0_typewriter_drawchar(int character)
 {
 	static const char ascii_table[2][64] =
 	{
-		{	/* lower case */
-			'\0',				'\0',				'e',				'8',
-			'\0',				'|',				'a',				'3',
-			' ',				'=',				's',				'4',
-			'i',				'+',				'u',				'2',
-			'\0',/*color shift*/'.',				'd',				'5',
-			'r',				'1',				'j',				'7',
-			'n',				',',				'f',				'6',
-			'c',				'-',				'k',				'\0',
-			't',				'\0',				'z',				'\0',/*back space*/
-			'l',				'\0',/*tab*/		'w',				'\0',
-			'h',				'\0',/*carr. return*/'y',				'\0',
-			'p',				'\0',				'q',				'\0',
-			'o',				'\0',/*stop*/		'b',				'\0',
-			'g',				'\0',				'9',				'\0',
-			'm',				'\0',/*upper case*/	'x',				'\0',
-			'v',				'\0',/*lower case*/	'0',				'\0'/*delete*/
+		{ /* lower case */
+			'\0', '\0', 'e', '8',
+			'\0', '|', 'a', '3',
+			' ', '=', 's', '4',
+			'i', '+', 'u', '2',
+			'\0', /*color shift*/ '.', 'd', '5',
+			'r', '1', 'j', '7',
+			'n', ',', 'f', '6',
+			'c', '-', 'k', '\0',
+			't', '\0', 'z', '\0', /*back space*/
+			'l', '\0', /*tab*/ 'w', '\0',
+			'h', '\0', /*carr. return*/ 'y', '\0',
+			'p', '\0', 'q', '\0',
+			'o', '\0', /*stop*/ 'b', '\0',
+			'g', '\0', '9', '\0',
+			'm', '\0', /*upper case*/ 'x', '\0',
+			'v', '\0', /*lower case*/ '0', '\0' /*delete*/
 		},
-		{	/* upper case */
-			'\0',				'\0',				'E',				'\210',
-			'\0',				'_',				'A',				'\203',
-			' ',				':',				'S',				'\204',
-			'I',				'/',				'U',				'\202',
-			'\0',/*color shift*/')',				'D',				'\205',
-			'R',				'\201',				'J',				'\207',
-			'N',				'(',				'F',				'\206',
-			'C',				'\212',/*macron*/	'K',				'\0',
-			'T',				'\0',				'Z',				'\0',/*back space*/
-			'L',				'\0',/*tab*/		'W',				'\0',
-			'H',				'\0',/*carr. return*/'Y',				'\0',
-			'P',				'\0',				'Q',				'\0',
-			'O',				'\0',/*stop*/		'B',				'\0',
-			'G',				'\0',				'\211',				'\0',
-			'M',				'\0',/*upper case*/	'X',				'\0',
-			'V',				'\0',/*lower case*/	'\200',				'\0'/*delete*/
+		{ /* upper case */
+			'\0', '\0', 'E', '\210',
+			'\0', '_', 'A', '\203',
+			' ', ':', 'S', '\204',
+			'I', '/', 'U', '\202',
+			'\0', /*color shift*/ ')', 'D', '\205',
+			'R', '\201', 'J', '\207',
+			'N', '(', 'F', '\206',
+			'C', '\212', /*macron*/ 'K', '\0',
+			'T', '\0', 'Z', '\0', /*back space*/
+			'L', '\0', /*tab*/ 'W', '\0',
+			'H', '\0', /*carr. return*/ 'Y', '\0',
+			'P', '\0', 'Q', '\0',
+			'O', '\0', /*stop*/ 'B', '\0',
+			'G', '\0', '\211', '\0',
+			'M', '\0', /*upper case*/ 'X', '\0',
+			'V', '\0', /*lower case*/ '\200', '\0' /*delete*/
 		}
 	};
 
-
-
 	character &= 0x3f;
 
-	switch (character)
-	{
-	case 020:
+	switch (character) {
+	case 020 :
 		/* color shift */
 		break;
 
-	case 043:
+	case 043 :
 		/* Backspace */
 		if (pos)
 			pos--;
 		break;
 
-	case 045:
+	case 045 :
 		/* Tab */
 		pos = pos + tab_step - (pos % tab_step);
 		break;
 
-	case 051:
+	case 051 :
 		/* Carriage Return */
 		pos = 0;
 		tx0_typewriter_linefeed();
 		break;
 
-	case 061:
+	case 061 :
 		/* Stop */
 		/* ?????? */
 		break;
 
-	case 071:
+	case 071 :
 		/* Upper case */
 		case_shift = 1;
 		break;
 
-	case 075:
+	case 075 :
 		/* Lower case */
 		case_shift = 0;
 		break;
 
-	case 077:
+	case 077 :
 		/* Delete */
 		/* ?????? */
 		break;
 
-	default:
+	default :
 		/* Any printable character... */
 
-		if (pos >= 80)
-		{	/* if past right border, wrap around. (Right???) */
-			tx0_typewriter_linefeed();	/* next line */
-			pos = 0;					/* return to start of line */
+		if (pos >= 80) {                   /* if past right border, wrap around. (Right???) */
+			tx0_typewriter_linefeed(); /* next line */
+			pos = 0;                   /* return to start of line */
 		}
 
 		/* print character (lookup ASCII equivalent in table) */
 		tx0_draw_char(typewriter_bitmap, ascii_table[case_shift][character],
-						8*pos, typewriter_write_offset_y,
-						color);	/* print char */
+			8 * pos, typewriter_write_offset_y,
+			color); /* print char */
 
-		pos++;		/* step carriage forward */
+		pos++; /* step carriage forward */
 		break;
 	}
 }
+

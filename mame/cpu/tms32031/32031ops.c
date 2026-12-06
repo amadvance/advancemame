@@ -5,64 +5,53 @@
  * Written by Aaron Giles
  */
 
+#define USE_FP 0
 
-#define USE_FP				0
+#define IREG(rnum)    (tms32031.r[rnum].i32[0])
+#define FREGEXP(rnum) (EXPONENT(&tms32031.r[rnum]))
+#define FREGMAN(rnum) (MANTISSA(&tms32031.r[rnum]))
 
+#define FP2LONG(rnum)     ((FREGEXP(rnum) << 24) | ((UINT32)FREGMAN(rnum) >> 8))
+#define LONG2FP(rnum, v)  do { SET_MANTISSA(&tms32031.r[rnum], (v) << 8); SET_EXPONENT(&tms32031.r[rnum], (INT32)(v) >> 24); } while (0)
+#define SHORT2FP(rnum, v) do { \
+		if ((UINT16)(v) == 0x8000) { SET_MANTISSA(&tms32031.r[rnum], 0); SET_EXPONENT(&tms32031.r[rnum], -128); } \
+		else { SET_MANTISSA(&tms32031.r[rnum], (v) << 20); SET_EXPONENT(&tms32031.r[rnum], (INT16)(v) >> 12); } \
+} while (0)
 
+#define DIRECT()          (((IREG(TMR_DP) & 0xff) << 16) | ((UINT16)OP))
+#define INDIRECT_D(o)     ((*indirect_d[((o) >> 3) & 31])(o))
+#define INDIRECT_1(o)     ((*indirect_1[((o) >> 3) & 31])(o))
+#define INDIRECT_1_DEF(o) ((*indirect_1_def[((o) >> 3) & 31])(o))
 
-#define IREG(rnum)			(tms32031.r[rnum].i32[0])
-#define FREGEXP(rnum)		(EXPONENT(&tms32031.r[rnum]))
-#define FREGMAN(rnum)		(MANTISSA(&tms32031.r[rnum]))
+#define SIGN(val) ((val) & 0x80000000)
 
-#define FP2LONG(rnum)		((FREGEXP(rnum) << 24) | ((UINT32)FREGMAN(rnum) >> 8))
-#define LONG2FP(rnum,v)		do { SET_MANTISSA(&tms32031.r[rnum], (v) << 8); SET_EXPONENT(&tms32031.r[rnum], (INT32)(v) >> 24); } while (0)
-#define SHORT2FP(rnum,v)	do { \
-								if ((UINT16)(v) == 0x8000) { SET_MANTISSA(&tms32031.r[rnum], 0); SET_EXPONENT(&tms32031.r[rnum], -128); } \
-								else { SET_MANTISSA(&tms32031.r[rnum], (v) << 20); SET_EXPONENT(&tms32031.r[rnum], (INT16)(v) >> 12); } \
-							} while (0)
+#define OVERFLOW_SUB(a, b, r) ((INT32)(((a) ^ (b)) & ((a) ^ (r))) < 0)
+#define OVERFLOW_ADD(a, b, r) ((INT32)(~((a) ^ (b)) & ((a) ^ (r))) < 0)
 
-#define DIRECT()			(((IREG(TMR_DP) & 0xff) << 16) | ((UINT16)OP))
-#define INDIRECT_D(o)		((*indirect_d[((o) >> 3) & 31])(o))
-#define INDIRECT_1(o)		((*indirect_1[((o) >> 3) & 31])(o))
-#define INDIRECT_1_DEF(o)	((*indirect_1_def[((o) >> 3) & 31])(o))
+#define CLR_FLAGS(f) do { IREG(TMR_ST) &= ~(f); } while (0)
+#define CLR_NVUF()   CLR_FLAGS(NFLAG | VFLAG | UFFLAG)
+#define CLR_NZVUF()  CLR_FLAGS(NFLAG | ZFLAG | VFLAG | UFFLAG)
+#define CLR_NZCVUF() CLR_FLAGS(NFLAG | ZFLAG | VFLAG | CFLAG | UFFLAG)
 
-#define SIGN(val)			((val) & 0x80000000)
+#define OR_C(flag)           do { IREG(TMR_ST) |= flag & CFLAG; } while (0)
+#define OR_NZ(val)           do { IREG(TMR_ST) |= (((val) >> 28) & NFLAG) | (((val) == 0) << 2); } while (0)
+#define OR_NZF(reg)          do { IREG(TMR_ST) |= ((MANTISSA(reg) >> 28) & NFLAG) | ((EXPONENT(reg) == -128) << 2); } while (0)
+#define OR_NUF(reg)          do { int temp = (EXPONENT(reg) == -128) << 4; IREG(TMR_ST) |= ((MANTISSA(reg) >> 28) & NFLAG) | (temp) | (temp << 2); } while (0)
+#define OR_V_SUB(a, b, r)    do { UINT32 temp = ((((a) ^ (b)) & ((a) ^ (r))) >> 30) & VFLAG; IREG(TMR_ST) |= temp | (temp << 4); } while (0)
+#define OR_V_ADD(a, b, r)    do { UINT32 temp = ((~((a) ^ (b)) & ((a) ^ (r))) >> 30) & VFLAG; IREG(TMR_ST) |= temp | (temp << 4); } while (0)
+#define OR_C_SUB(a, b, r)    do { IREG(TMR_ST) |= ((UINT32)(b) > (UINT32)(a)); } while (0)
+#define OR_C_ADD(a, b, r)    do { IREG(TMR_ST) |= ((UINT32)(~(a)) < (UINT32)(b)); } while (0)
+#define OR_NZCV_SUB(a, b, r) do { OR_V_SUB(a, b, r); OR_C_SUB(a, b, r); OR_NZ(r); } while (0)
+#define OR_NZCV_ADD(a, b, r) do { OR_V_ADD(a, b, r); OR_C_ADD(a, b, r); OR_NZ(r); } while (0)
 
-#define OVERFLOW_SUB(a,b,r)	((INT32)(((a) ^ (b)) & ((a) ^ (r))) < 0)
-#define OVERFLOW_ADD(a,b,r)	((INT32)(~((a) ^ (b)) & ((a) ^ (r))) < 0)
+#define OVM (IREG(TMR_ST) &OVMFLAG)
 
-#define CLR_FLAGS(f)		do { IREG(TMR_ST) &= ~(f); } while (0)
-#define CLR_NVUF()			CLR_FLAGS(NFLAG | VFLAG | UFFLAG)
-#define CLR_NZVUF()			CLR_FLAGS(NFLAG | ZFLAG | VFLAG | UFFLAG)
-#define CLR_NZCVUF()		CLR_FLAGS(NFLAG | ZFLAG | VFLAG | CFLAG | UFFLAG)
-
-#define OR_C(flag)			do { IREG(TMR_ST) |= flag & CFLAG; } while (0)
-#define OR_NZ(val)			do { IREG(TMR_ST) |= (((val) >> 28) & NFLAG) | (((val) == 0) << 2); } while (0)
-#define OR_NZF(reg)			do { IREG(TMR_ST) |= ((MANTISSA(reg) >> 28) & NFLAG) | ((EXPONENT(reg) == -128) << 2); } while (0)
-#define OR_NUF(reg)			do { int temp = (EXPONENT(reg) == -128) << 4; IREG(TMR_ST) |= ((MANTISSA(reg) >> 28) & NFLAG) | (temp) | (temp << 2); } while (0)
-#define OR_V_SUB(a,b,r)		do { UINT32 temp = ((((a) ^ (b)) & ((a) ^ (r))) >> 30) & VFLAG; IREG(TMR_ST) |= temp | (temp << 4); } while (0)
-#define OR_V_ADD(a,b,r)		do { UINT32 temp = ((~((a) ^ (b)) & ((a) ^ (r))) >> 30) & VFLAG; IREG(TMR_ST) |= temp | (temp << 4); } while (0)
-#define OR_C_SUB(a,b,r)		do { IREG(TMR_ST) |= ((UINT32)(b) > (UINT32)(a)); } while (0)
-#define OR_C_ADD(a,b,r)		do { IREG(TMR_ST) |= ((UINT32)(~(a)) < (UINT32)(b)); } while (0)
-#define OR_NZCV_SUB(a,b,r)	do { OR_V_SUB(a,b,r); OR_C_SUB(a,b,r); OR_NZ(r); } while (0)
-#define OR_NZCV_ADD(a,b,r)	do { OR_V_ADD(a,b,r); OR_C_ADD(a,b,r); OR_NZ(r); } while (0)
-
-#define OVM					(IREG(TMR_ST) & OVMFLAG)
-
-#define UPDATE_DEF()		if (defptr) { *defptr = defval; defptr = NULL; }
-
-
+#define UPDATE_DEF() if (defptr) { *defptr = defval; defptr = NULL; }
 
 void (*tms32031ops[])(void);
 
-
-
-static UINT32 *defptr;
+static UINT32* defptr;
 static UINT32 defval;
-
-
-
-
 
 static void illegal(void)
 {
@@ -72,18 +61,16 @@ static void illegal(void)
 #endif
 }
 
-
 static void unimplemented(void)
 {
 	fatalerror("Unimplemented op @ %06X: %08X (tbl=%03X)", tms32031.pc - 1, OP, OP >> 21);
 }
 
-
 INLINE void execute_one(void)
 {
 	CALL_MAME_DEBUG;
 	OP = ROPCODE(tms32031.pc);
-	tms32031_icount -= 2;	/* 2 clocks per cycle */
+	tms32031_icount -= 2; /* 2 clocks per cycle */
 	tms32031.pc++;
 #if (LOG_OPCODE_USAGE)
 	hits[OP >> 21]++;
@@ -91,24 +78,19 @@ INLINE void execute_one(void)
 	(*tms32031ops[OP >> 21])();
 }
 
-
 static void update_special(int dreg)
 {
-	if (dreg == TMR_BK)
-	{
+	if (dreg == TMR_BK) {
 		UINT32 temp = IREG(TMR_BK);
 		tms32031.bkmask = temp;
 		while (temp >>= 1)
 			tms32031.bkmask |= temp;
-	}
-	else if (dreg == TMR_IOF)
-	{
+	} else if (dreg == TMR_IOF) {
 		if (tms32031.xf0_w && IREG(TMR_IOF) & 0x002)
 			(*tms32031.xf0_w)((IREG(TMR_IOF) >> 2) & 1);
 		if (tms32031.xf1_w && IREG(TMR_IOF) & 0x020)
 			(*tms32031.xf1_w)((IREG(TMR_IOF) >> 6) & 1);
-	}
-	else if (dreg == TMR_ST || dreg == TMR_IF || dreg == TMR_IE)
+	} else if (dreg == TMR_ST || dreg == TMR_IF || dreg == TMR_IE)
 		check_irqs();
 }
 
@@ -125,63 +107,56 @@ static int interlock_wait(void)
 	return 0;
 }
 
-
-
-
-#define	CONDITION_LO	(IREG(TMR_ST) & CFLAG)
-#define CONDITION_LS	(IREG(TMR_ST) & (CFLAG | ZFLAG))
-#define CONDITION_HI	(!(IREG(TMR_ST) & (CFLAG | ZFLAG)))
-#define CONDITION_HS	(!(IREG(TMR_ST) & CFLAG))
-#define CONDITION_EQ	(IREG(TMR_ST) & ZFLAG)
-#define CONDITION_NE	(!(IREG(TMR_ST) & ZFLAG))
-#define CONDITION_LT	(IREG(TMR_ST) & NFLAG)
-#define CONDITION_LE	(IREG(TMR_ST) & (NFLAG | ZFLAG))
-#define CONDITION_GT	(!(IREG(TMR_ST) & (NFLAG | ZFLAG)))
-#define CONDITION_GE	(!(IREG(TMR_ST) & NFLAG))
-#define CONDITION_NV	(!(IREG(TMR_ST) & VFLAG))
-#define CONDITION_V		(IREG(TMR_ST) & VFLAG)
-#define CONDITION_NUF	(!(IREG(TMR_ST) & UFFLAG))
-#define CONDITION_UF	(IREG(TMR_ST) & UFFLAG)
-#define CONDITION_NLV	(!(IREG(TMR_ST) & LVFLAG))
-#define CONDITION_LV	(IREG(TMR_ST) & LVFLAG)
-#define CONDITION_NLUF	(!(IREG(TMR_ST) & LUFFLAG))
-#define CONDITION_LUF	(IREG(TMR_ST) & LUFFLAG)
-#define CONDITION_ZUF	(IREG(TMR_ST) & (UFFLAG | ZFLAG))
+#define CONDITION_LO   (IREG(TMR_ST) &CFLAG)
+#define CONDITION_LS   (IREG(TMR_ST) & (CFLAG | ZFLAG))
+#define CONDITION_HI   (!(IREG(TMR_ST) & (CFLAG | ZFLAG)))
+#define CONDITION_HS   (!(IREG(TMR_ST) &CFLAG))
+#define CONDITION_EQ   (IREG(TMR_ST) &ZFLAG)
+#define CONDITION_NE   (!(IREG(TMR_ST) &ZFLAG))
+#define CONDITION_LT   (IREG(TMR_ST) &NFLAG)
+#define CONDITION_LE   (IREG(TMR_ST) & (NFLAG | ZFLAG))
+#define CONDITION_GT   (!(IREG(TMR_ST) & (NFLAG | ZFLAG)))
+#define CONDITION_GE   (!(IREG(TMR_ST) &NFLAG))
+#define CONDITION_NV   (!(IREG(TMR_ST) &VFLAG))
+#define CONDITION_V    (IREG(TMR_ST) &VFLAG)
+#define CONDITION_NUF  (!(IREG(TMR_ST) &UFFLAG))
+#define CONDITION_UF   (IREG(TMR_ST) &UFFLAG)
+#define CONDITION_NLV  (!(IREG(TMR_ST) &LVFLAG))
+#define CONDITION_LV   (IREG(TMR_ST) &LVFLAG)
+#define CONDITION_NLUF (!(IREG(TMR_ST) &LUFFLAG))
+#define CONDITION_LUF  (IREG(TMR_ST) &LUFFLAG)
+#define CONDITION_ZUF  (IREG(TMR_ST) & (UFFLAG | ZFLAG))
 
 static int condition(int which)
 {
-	switch (which & 0x1f)
-	{
-		case 0:		return 1;
-		case 1:		return CONDITION_LO;
-		case 2:		return CONDITION_LS;
-		case 3:		return CONDITION_HI;
-		case 4:		return CONDITION_HS;
-		case 5:		return CONDITION_EQ;
-		case 6:		return CONDITION_NE;
-		case 7:		return CONDITION_LT;
-		case 8:		return CONDITION_LE;
-		case 9:		return CONDITION_GT;
-		case 10:	return CONDITION_GE;
-		case 12:	return CONDITION_NV;
-		case 13:	return CONDITION_V;
-		case 14:	return CONDITION_NUF;
-		case 15:	return CONDITION_UF;
-		case 16:	return CONDITION_NLV;
-		case 17:	return CONDITION_LV;
-		case 18:	return CONDITION_NLUF;
-		case 19:	return CONDITION_LUF;
-		case 20:	return CONDITION_ZUF;
-		default:	illegal(); return 1;
+	switch (which & 0x1f) {
+	case 0 :         return 1;
+	case 1 :         return CONDITION_LO;
+	case 2 :         return CONDITION_LS;
+	case 3 :         return CONDITION_HI;
+	case 4 :         return CONDITION_HS;
+	case 5 :         return CONDITION_EQ;
+	case 6 :         return CONDITION_NE;
+	case 7 :         return CONDITION_LT;
+	case 8 :         return CONDITION_LE;
+	case 9 :         return CONDITION_GT;
+	case 10 :        return CONDITION_GE;
+	case 12 :        return CONDITION_NV;
+	case 13 :        return CONDITION_V;
+	case 14 :        return CONDITION_NUF;
+	case 15 :        return CONDITION_UF;
+	case 16 :        return CONDITION_NLV;
+	case 17 :        return CONDITION_LV;
+	case 18 :        return CONDITION_NLUF;
+	case 19 :        return CONDITION_LUF;
+	case 20 :        return CONDITION_ZUF;
+	default :        illegal(); return 1;
 	}
 	return 0;
 }
 
-
-
-
 #if USE_FP
-void double_to_dsp_with_flags(double val, union genreg *result)
+void double_to_dsp_with_flags(double val, union genreg* result)
 {
 	int mantissa, exponent;
 	int_double id;
@@ -191,43 +166,31 @@ void double_to_dsp_with_flags(double val, union genreg *result)
 
 	mantissa = ((id.i[BYTE_XOR_BE(0)] & 0x000fffff) << 11) | ((id.i[BYTE_XOR_BE(1)] & 0xffe00000) >> 21);
 	exponent = ((id.i[BYTE_XOR_BE(0)] & 0x7ff00000) >> 20) - 1023;
-	if (exponent <= -128)
-	{
+	if (exponent <= -128) {
 		SET_MANTISSA(result, 0);
 		SET_EXPONENT(result, -128);
 		IREG(TMR_ST) |= UFFLAG | LUFFLAG | ZFLAG;
-	}
-	else if (exponent > 127)
-	{
+	} else if (exponent > 127) {
 		if ((INT32)id.i[BYTE_XOR_BE(0)] >= 0)
 			SET_MANTISSA(result, 0x7fffffff);
-		else
-		{
+		else {
 			SET_MANTISSA(result, 0x80000001);
 			IREG(TMR_ST) |= NFLAG;
 		}
 		SET_EXPONENT(result, 127);
 		IREG(TMR_ST) |= VFLAG | LVFLAG;
-	}
-	else if (val == 0)
-	{
+	} else if (val == 0) {
 		SET_MANTISSA(result, 0);
 		SET_EXPONENT(result, -128);
 		IREG(TMR_ST) |= ZFLAG;
-	}
-	else if ((INT32)id.i[BYTE_XOR_BE(0)] >= 0)
-	{
+	} else if ((INT32)id.i[BYTE_XOR_BE(0)] >= 0) {
 		SET_MANTISSA(result, mantissa);
 		SET_EXPONENT(result, exponent);
-	}
-	else if (mantissa != 0)
-	{
+	} else if (mantissa != 0) {
 		SET_MANTISSA(result, 0x80000000 | -mantissa);
 		SET_EXPONENT(result, exponent);
 		IREG(TMR_ST) |= NFLAG;
-	}
-	else
-	{
+	} else {
 		SET_MANTISSA(result, 0x80000000);
 		SET_EXPONENT(result, exponent - 1);
 		IREG(TMR_ST) |= NFLAG;
@@ -237,13 +200,13 @@ void double_to_dsp_with_flags(double val, union genreg *result)
 
 /* integer to floating point conversion */
 #if USE_FP
-static void int2float(union genreg *srcdst)
+static void int2float(union genreg* srcdst)
 {
 	double val = MANTISSA(srcdst);
 	double_to_dsp_with_flags(val, srcdst);
 }
 #else
-static void int2float(union genreg *srcdst)
+static void int2float(union genreg* srcdst)
 {
 	UINT32 man = MANTISSA(srcdst);
 	int exp, cnt;
@@ -252,30 +215,23 @@ static void int2float(union genreg *srcdst)
 	CLR_NZVUF();
 
 	/* 0 always has exponent of -128 */
-	if (man == 0)
-	{
+	if (man == 0) {
 		man = 0x80000000;
 		exp = -128;
 	}
-
 	/* check for -1 here because count_leading_ones will infinite loop */
-	else if (man == (UINT32)-1)
-	{
+	else if (man == (UINT32)-1) {
 		man = 0;
 		exp = -1;
 	}
-
 	/* positive values; count leading zeros and shift */
-	else if ((INT32)man > 0)
-	{
+	else if ((INT32)man > 0) {
 		cnt = count_leading_zeros(man);
 		man <<= cnt;
 		exp = 31 - cnt;
 	}
-
 	/* negative values; count leading ones and shift */
-	else
-	{
+	else {
 		cnt = count_leading_ones(man);
 		man <<= cnt;
 		exp = 31 - cnt;
@@ -288,29 +244,26 @@ static void int2float(union genreg *srcdst)
 }
 #endif
 
-
 /* floating point to integer conversion */
 #if USE_FP
-static void float2int(union genreg *srcdst, int setflags)
+static void float2int(union genreg* srcdst, int setflags)
 {
 	INT32 val;
 
 	if (setflags) CLR_NZVUF();
-	if (EXPONENT(srcdst) > 30)
-	{
+	if (EXPONENT(srcdst) > 30) {
 		if ((INT32)MANTISSA(srcdst) >= 0)
 			val = 0x7fffffff;
 		else
 			val = 0x80000000;
 		if (setflags) IREG(TMR_ST) |= VFLAG | LVFLAG;
-	}
-	else
+	} else
 		val = floor(dsp_to_double(srcdst));
 	SET_MANTISSA(srcdst, val);
 	if (setflags) OR_NZ(val);
 }
 #else
-static void float2int(union genreg *srcdst, int setflags)
+static void float2int(union genreg* srcdst, int setflags)
 {
 	INT32 man = MANTISSA(srcdst);
 	int shift = 31 - EXPONENT(srcdst);
@@ -319,12 +272,10 @@ static void float2int(union genreg *srcdst, int setflags)
 	if (setflags) CLR_NZVUF();
 
 	/* if we've got too much to handle, overflow */
-	if (shift <= 0)
-	{
+	if (shift <= 0) {
 		SET_MANTISSA(srcdst, (man >= 0) ? 0x7fffffff : 0x80000000);
 		if (setflags) IREG(TMR_ST) |= VFLAG | LVFLAG;
 	}
-
 	/* if we're too small, go to 0 or -1 */
 	else if (shift > 31)
 		SET_MANTISSA(srcdst, man >> 31);
@@ -338,33 +289,27 @@ static void float2int(union genreg *srcdst, int setflags)
 }
 #endif
 
-
 /* compute the negative of a floating point value */
 #if USE_FP
-static void negf(union genreg *dst, union genreg *src)
+static void negf(union genreg* dst, union genreg* src)
 {
 	double val = -dsp_to_double(src);
 	double_to_dsp_with_flags(val, dst);
 }
 #else
-static void negf(union genreg *dst, union genreg *src)
+static void negf(union genreg* dst, union genreg* src)
 {
 	INT32 man = MANTISSA(src);
 
 	CLR_NZVUF();
 
-	if (EXPONENT(src) == -128)
-	{
+	if (EXPONENT(src) == -128) {
 		SET_MANTISSA(dst, 0);
 		SET_EXPONENT(dst, -128);
-	}
-	else if ((man & 0x7fffffff) != 0)
-	{
+	} else if ((man & 0x7fffffff) != 0) {
 		SET_MANTISSA(dst, -man);
 		SET_EXPONENT(dst, EXPONENT(src));
-	}
-	else if (EXPONENT(src) != -128)
-	{
+	} else if (EXPONENT(src) != -128) {
 		SET_MANTISSA(dst, man ^ 0x80000000);
 		if (man == 0)
 			SET_EXPONENT(dst, EXPONENT(src) - 1);
@@ -375,17 +320,15 @@ static void negf(union genreg *dst, union genreg *src)
 }
 #endif
 
-
-
 /* add two floating point values */
 #if USE_FP
-static void addf(union genreg *dst, union genreg *src1, union genreg *src2)
+static void addf(union genreg* dst, union genreg* src1, union genreg* src2)
 {
 	double val = dsp_to_double(src1) + dsp_to_double(src2);
 	double_to_dsp_with_flags(val, dst);
 }
 #else
-static void addf(union genreg *dst, union genreg *src1, union genreg *src2)
+static void addf(union genreg* dst, union genreg* src1, union genreg* src2)
 {
 	INT64 man;
 	INT64 m1, m2;
@@ -395,14 +338,12 @@ static void addf(union genreg *dst, union genreg *src1, union genreg *src2)
 	CLR_NZVUF();
 
 	/* first check for 0 operands */
-	if (EXPONENT(src1) == -128)
-	{
+	if (EXPONENT(src1) == -128) {
 		*dst = *src2;
 		OR_NZF(dst);
 		return;
 	}
-	if (EXPONENT(src2) == -128)
-	{
+	if (EXPONENT(src2) == -128) {
 		*dst = *src1;
 		OR_NZF(dst);
 		return;
@@ -413,24 +354,19 @@ static void addf(union genreg *dst, union genreg *src1, union genreg *src2)
 	m2 = (INT64)MANTISSA(src2) ^ 0x80000000;
 
 	/* normalize based on the exponent */
-	if (EXPONENT(src1) > EXPONENT(src2))
-	{
+	if (EXPONENT(src1) > EXPONENT(src2)) {
 		exp = EXPONENT(src1);
 		cnt = exp - EXPONENT(src2);
-		if (cnt >= 32)
-		{
+		if (cnt >= 32) {
 			*dst = *src1;
 			OR_NZF(dst);
 			return;
 		}
 		m2 >>= cnt;
-	}
-	else
-	{
+	} else {
 		exp = EXPONENT(src2);
 		cnt = exp - EXPONENT(src1);
-		if (cnt >= 32)
-		{
+		if (cnt >= 32) {
 			*dst = *src2;
 			OR_NZF(dst);
 			return;
@@ -442,30 +378,22 @@ static void addf(union genreg *dst, union genreg *src1, union genreg *src2)
 	man = m1 + m2;
 
 	/* if the mantissa is zero, set the exponent appropriately */
-	if (man == 0 || exp == -128)
-	{
+	if (man == 0 || exp == -128) {
 		exp = -128;
 		man = 0x80000000;
 	}
-
 	/* if the mantissa is >= 2.0 or < -2.0, normalize */
-	else if (man >= ((INT64)2 << 31) || man < ((INT64)-2 << 31))
-	{
+	else if (man >= ((INT64)2 << 31) || man < ((INT64)-2 << 31)) {
 		man >>= 1;
 		exp++;
 	}
-
 	/* if the mantissa is < 1.0 and > -1.0, normalize */
-	else if (man < ((INT64)1 << 31) && man >= ((INT64)-1 << 31))
-	{
-		if (man > 0)
-		{
+	else if (man < ((INT64)1 << 31) && man >= ((INT64)-1 << 31)) {
+		if (man > 0) {
 			cnt = count_leading_zeros((UINT32)man);
 			man <<= cnt;
 			exp -= cnt;
-		}
-		else
-		{
+		} else {
 			cnt = count_leading_ones((UINT32)man);
 			man <<= cnt;
 			exp -= cnt;
@@ -473,16 +401,13 @@ static void addf(union genreg *dst, union genreg *src1, union genreg *src2)
 	}
 
 	/* check for underflow */
-	if (exp <= -128)
-	{
+	if (exp <= -128) {
 		man = 0x80000000;
 		exp = -128;
 		IREG(TMR_ST) |= UFFLAG | LUFFLAG;
 	}
-
 	/* check for overflow */
-	else if (exp > 127)
-	{
+	else if (exp > 127) {
 		man = (man < 0) ? 0x00000000 : 0xffffffff;
 		exp = 127;
 		IREG(TMR_ST) |= VFLAG | LVFLAG;
@@ -496,16 +421,15 @@ static void addf(union genreg *dst, union genreg *src1, union genreg *src2)
 }
 #endif
 
-
 /* subtract two floating point values */
 #if USE_FP
-static void subf(union genreg *dst, union genreg *src1, union genreg *src2)
+static void subf(union genreg* dst, union genreg* src1, union genreg* src2)
 {
 	double val = dsp_to_double(src1) - dsp_to_double(src2);
 	double_to_dsp_with_flags(val, dst);
 }
 #else
-static void subf(union genreg *dst, union genreg *src1, union genreg *src2)
+static void subf(union genreg* dst, union genreg* src1, union genreg* src2)
 {
 	INT64 man;
 	INT64 m1, m2;
@@ -515,8 +439,7 @@ static void subf(union genreg *dst, union genreg *src1, union genreg *src2)
 	CLR_NZVUF();
 
 	/* first check for 0 operands */
-	if (EXPONENT(src2) == -128)
-	{
+	if (EXPONENT(src2) == -128) {
 		*dst = *src1;
 		OR_NZF(dst);
 		return;
@@ -527,24 +450,19 @@ static void subf(union genreg *dst, union genreg *src1, union genreg *src2)
 	m2 = (INT64)MANTISSA(src2) ^ 0x80000000;
 
 	/* normalize based on the exponent */
-	if (EXPONENT(src1) > EXPONENT(src2))
-	{
+	if (EXPONENT(src1) > EXPONENT(src2)) {
 		exp = EXPONENT(src1);
 		cnt = exp - EXPONENT(src2);
-		if (cnt >= 32)
-		{
+		if (cnt >= 32) {
 			*dst = *src1;
 			OR_NZF(dst);
 			return;
 		}
 		m2 >>= cnt;
-	}
-	else
-	{
+	} else {
 		exp = EXPONENT(src2);
 		cnt = exp - EXPONENT(src1);
-		if (cnt >= 32)
-		{
+		if (cnt >= 32) {
 			negf(dst, src2);
 			return;
 		}
@@ -555,30 +473,22 @@ static void subf(union genreg *dst, union genreg *src1, union genreg *src2)
 	man = m1 - m2;
 
 	/* if the mantissa is zero, set the exponent appropriately */
-	if (man == 0 || exp == -128)
-	{
+	if (man == 0 || exp == -128) {
 		exp = -128;
 		man = 0x80000000;
 	}
-
 	/* if the mantissa is >= 2.0 or < -2.0, normalize */
-	else if (man >= ((INT64)2 << 31) || man < ((INT64)-2 << 31))
-	{
+	else if (man >= ((INT64)2 << 31) || man < ((INT64)-2 << 31)) {
 		man >>= 1;
 		exp++;
 	}
-
 	/* if the mantissa is < 1.0 and > -1.0, normalize */
-	else if (man < ((INT64)1 << 31) && man >= ((INT64)-1 << 31))
-	{
-		if (man > 0)
-		{
+	else if (man < ((INT64)1 << 31) && man >= ((INT64)-1 << 31)) {
+		if (man > 0) {
 			cnt = count_leading_zeros((UINT32)man);
 			man <<= cnt;
 			exp -= cnt;
-		}
-		else
-		{
+		} else {
 			cnt = count_leading_ones((UINT32)man);
 			man <<= cnt;
 			exp -= cnt;
@@ -586,18 +496,15 @@ static void subf(union genreg *dst, union genreg *src1, union genreg *src2)
 	}
 
 	/* check for underflow */
-	if (exp <= -128)
-	{
+	if (exp <= -128) {
 		/* make sure a 0 result doesn't set underflow */
 		if (man != 0 || exp < -128)
 			IREG(TMR_ST) |= UFFLAG | LUFFLAG;
 		man = 0x80000000;
 		exp = -128;
 	}
-
 	/* check for overflow */
-	else if (exp > 127)
-	{
+	else if (exp > 127) {
 		man = (man < 0) ? 0x00000000 : 0xffffffff;
 		exp = 127;
 		IREG(TMR_ST) |= VFLAG | LVFLAG;
@@ -611,16 +518,15 @@ static void subf(union genreg *dst, union genreg *src1, union genreg *src2)
 }
 #endif
 
-
 /* multiply two floating point values */
 #if USE_FP
-static void mpyf(union genreg *dst, union genreg *src1, union genreg *src2)
+static void mpyf(union genreg* dst, union genreg* src1, union genreg* src2)
 {
 	double val = (double)dsp_to_float(src1) * (double)dsp_to_float(src2);
 	double_to_dsp_with_flags(val, dst);
 }
 #else
-static void mpyf(union genreg *dst, union genreg *src1, union genreg *src2)
+static void mpyf(union genreg* dst, union genreg* src1, union genreg* src2)
 {
 	INT64 man;
 	INT32 m1, m2;
@@ -630,8 +536,7 @@ static void mpyf(union genreg *dst, union genreg *src1, union genreg *src2)
 	CLR_NZVUF();
 
 	/* first check for 0 multipliers and return 0 in any case */
-	if (EXPONENT(src1) == -128 || EXPONENT(src2) == -128)
-	{
+	if (EXPONENT(src1) == -128 || EXPONENT(src2) == -128) {
 		SET_MANTISSA(dst, 0);
 		SET_EXPONENT(dst, -128);
 		OR_NZF(dst);
@@ -650,42 +555,33 @@ static void mpyf(union genreg *dst, union genreg *src1, union genreg *src2)
 	man >>= 46 - 31;
 
 	/* if the mantissa is zero, set the exponent appropriately */
-	if (man == 0)
-	{
+	if (man == 0) {
 		exp = -128;
 		man = 0x80000000;
 	}
-
 	/* if the mantissa is >= 2.0 or <= -2.0, normalize */
-	else if (man >= ((INT64)2 << 31))
-	{
+	else if (man >= ((INT64)2 << 31)) {
 		man >>= 1;
 		exp++;
-		if (man >= ((INT64)2 << 31))
-		{
+		if (man >= ((INT64)2 << 31)) {
 			man >>= 1;
 			exp++;
 		}
 	}
-
 	/* if the mantissa is >= 2.0 or <= -2.0, normalize */
-	else if (man < ((INT64)-2 << 31))
-	{
+	else if (man < ((INT64)-2 << 31)) {
 		man >>= 1;
 		exp++;
 	}
 
 	/* check for underflow */
-	if (exp <= -128)
-	{
+	if (exp <= -128) {
 		man = 0x80000000;
 		exp = -128;
 		IREG(TMR_ST) |= UFFLAG | LUFFLAG;
 	}
-
 	/* check for overflow */
-	else if (exp > 127)
-	{
+	else if (exp > 127) {
 		man = (man < 0) ? 0x00000000 : 0xffffffff;
 		exp = 127;
 		IREG(TMR_ST) |= VFLAG | LVFLAG;
@@ -699,48 +595,39 @@ static void mpyf(union genreg *dst, union genreg *src1, union genreg *src2)
 }
 #endif
 
-
-
 /* normalize a floating point value */
 #if USE_FP
-static void norm(union genreg *dst, union genreg *src)
+static void norm(union genreg* dst, union genreg* src)
 {
 	fatalerror("norm not implemented");
 }
 #else
-static void norm(union genreg *dst, union genreg *src)
+static void norm(union genreg* dst, union genreg* src)
 {
 	INT32 man = MANTISSA(src);
 	int exp = EXPONENT(src);
 
 	CLR_NZVUF();
 
-	if (exp == -128 || man == 0)
-	{
+	if (exp == -128 || man == 0) {
 		SET_MANTISSA(dst, 0);
 		SET_EXPONENT(dst, -128);
 		if (man != 0)
 			IREG(TMR_ST) |= UFFLAG | LUFFLAG;
-	}
-	else
-	{
+	} else {
 		int cnt;
-		if (man > 0)
-		{
+		if (man > 0) {
 			cnt = count_leading_zeros((UINT32)man);
 			man <<= cnt;
 			exp -= cnt;
-		}
-		else
-		{
+		} else {
 			cnt = count_leading_ones((UINT32)man);
 			man <<= cnt;
 			exp -= cnt;
 		}
 
 		/* check for underflow */
-		if (exp <= -128)
-		{
+		if (exp <= -128) {
 			man = 0x00000000;
 			exp = -128;
 			IREG(TMR_ST) |= UFFLAG | LUFFLAG;
@@ -752,9 +639,6 @@ static void norm(union genreg *dst, union genreg *src)
 	OR_NZF(dst);
 }
 #endif
-
-
-
 
 /**
  * Immediate displacement variants
@@ -823,7 +707,6 @@ static UINT32 mod07_d(UINT8 ar)
 	return result;
 }
 
-
 /**
  * Immediate displacement variants (implied 1)
  */
@@ -884,7 +767,6 @@ static UINT32 mod07_1(UINT8 ar)
 	IREG(reg) = (IREG(reg) & ~tms32031.bkmask) | (temp & tms32031.bkmask);
 	return result;
 }
-
 
 /**
  * IR0 displacement variants
@@ -953,7 +835,6 @@ static UINT32 mod0f(UINT8 ar)
 	return result;
 }
 
-
 /**
  * IR1 displacement variants
  */
@@ -1021,7 +902,6 @@ static UINT32 mod17(UINT8 ar)
 	return result;
 }
 
-
 /**
  * Special variants
  */
@@ -1042,7 +922,6 @@ static UINT32 modillegal(UINT8 ar)
 	illegal();
 	return 0;
 }
-
 
 /**
  * Immediate displacement variants (implied 1)
@@ -1103,7 +982,6 @@ static UINT32 mod07_1_def(UINT8 ar)
 	return result;
 }
 
-
 /**
  * IR0 displacement variants
  */
@@ -1162,7 +1040,6 @@ static UINT32 mod0f_def(UINT8 ar)
 	defval = (IREG(reg) & ~tms32031.bkmask) | (temp & tms32031.bkmask);
 	return result;
 }
-
 
 /**
  * IR1 displacement variants
@@ -1223,50 +1100,44 @@ static UINT32 mod17_def(UINT8 ar)
 	return result;
 }
 
-
 /**
  * Tables
  */
 static UINT32 (*indirect_d[0x20])(UINT8) =
 {
-	mod00_d,	mod01_d,	mod02_d,	mod03_d,	mod04_d,	mod05_d,	mod06_d,	mod07_d,
-	mod08,		mod09,		mod0a,		mod0b,		mod0c,		mod0d,		mod0e,		mod0f,
-	mod10,		mod11,		mod12,		mod13,		mod14,		mod15,		mod16,		mod17,
-	mod18,		mod19,		modillegal,	modillegal,	modillegal,	modillegal,	modillegal,	modillegal
+	mod00_d, mod01_d, mod02_d, mod03_d, mod04_d, mod05_d, mod06_d, mod07_d,
+	mod08, mod09, mod0a, mod0b, mod0c, mod0d, mod0e, mod0f,
+	mod10, mod11, mod12, mod13, mod14, mod15, mod16, mod17,
+	mod18, mod19, modillegal, modillegal, modillegal, modillegal, modillegal, modillegal
 };
-
 
 static UINT32 (*indirect_1[0x20])(UINT8) =
 {
-	mod00_1,	mod01_1,	mod02_1,	mod03_1,	mod04_1,	mod05_1,	mod06_1,	mod07_1,
-	mod08,		mod09,		mod0a,		mod0b,		mod0c,		mod0d,		mod0e,		mod0f,
-	mod10,		mod11,		mod12,		mod13,		mod14,		mod15,		mod16,		mod17,
-	mod18,		mod19,		modillegal,	modillegal,	modillegal,	modillegal,	modillegal,	modillegal
+	mod00_1, mod01_1, mod02_1, mod03_1, mod04_1, mod05_1, mod06_1, mod07_1,
+	mod08, mod09, mod0a, mod0b, mod0c, mod0d, mod0e, mod0f,
+	mod10, mod11, mod12, mod13, mod14, mod15, mod16, mod17,
+	mod18, mod19, modillegal, modillegal, modillegal, modillegal, modillegal, modillegal
 };
-
 
 static UINT32 (*indirect_1_def[0x20])(UINT8) =
 {
-	mod00_1,	mod01_1,	mod02_1_def,mod03_1_def,mod04_1_def,mod05_1_def,mod06_1_def,mod07_1_def,
-	mod08,		mod09,		mod0a_def,	mod0b_def,	mod0c_def,	mod0d_def,	mod0e_def,	mod0f_def,
-	mod10,		mod11,		mod12_def,	mod13_def,	mod14_def,	mod15_def,	mod16_def,	mod17_def,
-	mod18,		mod19,		modillegal,	modillegal,	modillegal,	modillegal,	modillegal,	modillegal
+	mod00_1, mod01_1, mod02_1_def, mod03_1_def, mod04_1_def, mod05_1_def, mod06_1_def, mod07_1_def,
+	mod08, mod09, mod0a_def, mod0b_def, mod0c_def, mod0d_def, mod0e_def, mod0f_def,
+	mod10, mod11, mod12_def, mod13_def, mod14_def, mod15_def, mod16_def, mod17_def,
+	mod18, mod19, modillegal, modillegal, modillegal, modillegal, modillegal, modillegal
 };
 
-
-
-
-#define ABSF(dreg, sreg)												\
-{																		\
-	if ((INT32)FREGMAN(sreg) >= 0)										\
-	{																	\
-		tms32031.r[dreg] = tms32031.r[sreg];							\
-		CLR_NZVUF();													\
-		OR_NZF(&tms32031.r[dreg]);										\
-	}																	\
-	else																\
-		negf(&tms32031.r[dreg], &tms32031.r[sreg]);						\
-}
+#define ABSF(dreg, sreg)                                                                                                \
+	{                                                                                                                                               \
+		if ((INT32)FREGMAN(sreg) >= 0)                                                                          \
+		{                                                                                                                                       \
+			tms32031.r[dreg] = tms32031.r[sreg];                                                    \
+			CLR_NZVUF();                                                                                                    \
+			OR_NZF(&tms32031.r[dreg]);                                                                              \
+		}                                                                                                                                       \
+		else                                                                                                                            \
+		negf(&tms32031.r[dreg], &tms32031.r[sreg]);                                             \
+	}
 
 static void absf_reg(void)
 {
@@ -1298,23 +1169,23 @@ static void absf_imm(void)
 	ABSF(dreg, TMR_TEMP1);
 }
 
-#define ABSI(dreg, src)												\
-{																	\
-	UINT32 _res = ((INT32)src < 0) ? -src : src;					\
-	if (!OVM || _res != 0x80000000)									\
-		IREG(dreg) = _res;											\
-	else															\
-		IREG(dreg) = 0x7fffffff;									\
-	if (dreg < 8)													\
-	{																\
-		CLR_NZVUF();												\
-		OR_NZ(_res);												\
-		if (_res == 0x80000000) 									\
-			IREG(TMR_ST) |= VFLAG | LVFLAG;							\
-	}																\
-	else if (dreg >= TMR_BK)										\
-		update_special(dreg);										\
-}
+#define ABSI(dreg, src)                                                                                         \
+	{                                                                                                                                       \
+		UINT32 _res = ((INT32)src < 0) ? -src : src;                                    \
+		if (!OVM || _res != 0x80000000)                                                                 \
+		IREG(dreg) = _res;                                                                                      \
+		else                                                                                                                    \
+		IREG(dreg) = 0x7fffffff;                                                                        \
+		if (dreg < 8)                                                                                                   \
+		{                                                                                                                               \
+			CLR_NZVUF();                                                                                            \
+			OR_NZ(_res);                                                                                            \
+			if (_res == 0x80000000)                                                                         \
+			IREG(TMR_ST) |= VFLAG | LVFLAG;                                                 \
+		}                                                                                                                               \
+		else if (dreg >= TMR_BK)                                                                                \
+		update_special(dreg);                                                                           \
+	}
 
 static void absi_reg(void)
 {
@@ -1344,22 +1215,22 @@ static void absi_imm(void)
 	ABSI(dreg, src);
 }
 
-#define ADDC(dreg, src1, src2)										\
-{																	\
-	UINT32 _res = src1 + src2 + (IREG(TMR_ST) & CFLAG);				\
-	if (!OVM || !OVERFLOW_ADD(src1,src2,_res))						\
-		IREG(dreg) = _res;											\
-	else															\
-		IREG(dreg) = ((INT32)src1 < 0) ? 0x80000000 : 0x7fffffff;	\
-	if (dreg < 8)													\
-	{																\
-		UINT32 tempc = src2 + (IREG(TMR_ST) & CFLAG);				\
-		CLR_NZCVUF();												\
-		OR_NZCV_ADD(src1,tempc,_res);								\
-	}																\
-	else if (dreg >= TMR_BK)										\
-		update_special(dreg);										\
-}
+#define ADDC(dreg, src1, src2)                                                                          \
+	{                                                                                                                                       \
+		UINT32 _res = src1 + src2 + (IREG(TMR_ST) &CFLAG);                             \
+		if (!OVM || !OVERFLOW_ADD(src1, src2, _res))                                              \
+		IREG(dreg) = _res;                                                                                      \
+		else                                                                                                                    \
+		IREG(dreg) = ((INT32)src1 < 0) ? 0x80000000 : 0x7fffffff;       \
+		if (dreg < 8)                                                                                                   \
+		{                                                                                                                               \
+			UINT32 tempc = src2 + (IREG(TMR_ST) &CFLAG);                           \
+			CLR_NZCVUF();                                                                                           \
+			OR_NZCV_ADD(src1, tempc, _res);                                                           \
+		}                                                                                                                               \
+		else if (dreg >= TMR_BK)                                                                                \
+		update_special(dreg);                                                                           \
+	}
 
 static void addc_reg(void)
 {
@@ -1422,21 +1293,21 @@ static void addf_imm(void)
 	addf(&tms32031.r[dreg], &tms32031.r[dreg], &tms32031.r[TMR_TEMP1]);
 }
 
-#define ADDI(dreg, src1, src2)										\
-{																	\
-	UINT32 _res = src1 + src2;										\
-	if (!OVM || !OVERFLOW_ADD(src1,src2,_res))						\
-		IREG(dreg) = _res;											\
-	else															\
-		IREG(dreg) = ((INT32)src1 < 0) ? 0x80000000 : 0x7fffffff;	\
-	if (dreg < 8)													\
-	{																\
-		CLR_NZCVUF();												\
-		OR_NZCV_ADD(src1,src2,_res);								\
-	}																\
-	else if (dreg >= TMR_BK)										\
-		update_special(dreg);										\
-}
+#define ADDI(dreg, src1, src2)                                                                          \
+	{                                                                                                                                       \
+		UINT32 _res = src1 + src2;                                                                              \
+		if (!OVM || !OVERFLOW_ADD(src1, src2, _res))                                              \
+		IREG(dreg) = _res;                                                                                      \
+		else                                                                                                                    \
+		IREG(dreg) = ((INT32)src1 < 0) ? 0x80000000 : 0x7fffffff;       \
+		if (dreg < 8)                                                                                                   \
+		{                                                                                                                               \
+			CLR_NZCVUF();                                                                                           \
+			OR_NZCV_ADD(src1, src2, _res);                                                            \
+		}                                                                                                                               \
+		else if (dreg >= TMR_BK)                                                                                \
+		update_special(dreg);                                                                           \
+	}
 
 static void addi_reg(void)
 {
@@ -1470,18 +1341,18 @@ static void addi_imm(void)
 	ADDI(dreg, dst, src);
 }
 
-#define AND(dreg, src1, src2)										\
-{																	\
-	UINT32 _res = (src1) & (src2);									\
-	IREG(dreg) = _res;												\
-	if (dreg < 8)													\
-	{																\
-		CLR_NZVUF();												\
-		OR_NZ(_res);												\
-	}																\
-	else if (dreg >= TMR_BK)										\
-		update_special(dreg);										\
-}
+#define AND(dreg, src1, src2)                                                                           \
+	{                                                                                                                                       \
+		UINT32 _res = (src1) & (src2);                                                                  \
+		IREG(dreg) = _res;                                                                                              \
+		if (dreg < 8)                                                                                                   \
+		{                                                                                                                               \
+			CLR_NZVUF();                                                                                            \
+			OR_NZ(_res);                                                                                            \
+		}                                                                                                                               \
+		else if (dreg >= TMR_BK)                                                                                \
+		update_special(dreg);                                                                           \
+	}
 
 static void and_reg(void)
 {
@@ -1515,18 +1386,18 @@ static void and_imm(void)
 	AND(dreg, dst, src);
 }
 
-#define ANDN(dreg, src1, src2)										\
-{																	\
-	UINT32 _res = (src1) & ~(src2);									\
-	IREG(dreg) = _res;												\
-	if (dreg < 8)													\
-	{																\
-		CLR_NZVUF();												\
-		OR_NZ(_res);												\
-	}																\
-	else if (dreg >= TMR_BK)										\
-		update_special(dreg);										\
-}
+#define ANDN(dreg, src1, src2)                                                                          \
+	{                                                                                                                                       \
+		UINT32 _res = (src1) & ~(src2);                                                                 \
+		IREG(dreg) = _res;                                                                                              \
+		if (dreg < 8)                                                                                                   \
+		{                                                                                                                               \
+			CLR_NZVUF();                                                                                            \
+			OR_NZ(_res);                                                                                            \
+		}                                                                                                                               \
+		else if (dreg >= TMR_BK)                                                                                \
+		update_special(dreg);                                                                           \
+	}
 
 static void andn_reg(void)
 {
@@ -1560,45 +1431,45 @@ static void andn_imm(void)
 	ANDN(dreg, dst, src);
 }
 
-#define ASH(dreg, src, count)										\
-{																	\
-	UINT32 _res;													\
-	INT32 _count = (INT16)(count << 9) >> 9;	/* 7 LSBs */		\
-	if (_count < 0)													\
-	{																\
-		if (_count >= -31)											\
-			_res = (INT32)src >> -_count;							\
-		else														\
-			_res = (INT32)src >> 31;								\
-	}																\
-	else															\
-	{																\
-		if (_count <= 31)											\
-			_res = (INT32)src << _count;							\
-		else														\
-			_res = 0;												\
-	}																\
-	IREG(dreg) = _res;												\
-	if (dreg < 8)													\
-	{																\
-		CLR_NZCVUF();												\
-		OR_NZ(_res);												\
-		if (_count < 0)												\
-		{															\
-			if (_count >= -32)										\
-				OR_C(((INT32)src >> (-_count - 1)) & 1);			\
-			else													\
-				OR_C(((INT32)src >> 31) & 1);						\
-		}															\
-		else if (_count > 0)										\
-		{															\
-			if (_count <= 32)										\
-				OR_C(((UINT32)src << (_count - 1)) >> 31);			\
-		}															\
-	}																\
-	else if (dreg >= TMR_BK)										\
-		update_special(dreg);										\
-}
+#define ASH(dreg, src, count)                                                                           \
+	{                                                                                                                                       \
+		UINT32 _res;                                                                                                    \
+		INT32 _count = (INT16)(count << 9) >> 9; /* 7 LSBs */            \
+		if (_count < 0)                                                                                                 \
+		{                                                                                                                               \
+			if (_count >= -31)                                                                                      \
+			_res = (INT32)src >> -_count;                                                   \
+			else                                                                                                            \
+			_res = (INT32)src >> 31;                                                                \
+		}                                                                                                                               \
+		else                                                                                                                    \
+		{                                                                                                                               \
+			if (_count <= 31)                                                                                       \
+			_res = (INT32)src << _count;                                                    \
+			else                                                                                                            \
+			_res = 0;                                                                                               \
+		}                                                                                                                               \
+		IREG(dreg) = _res;                                                                                              \
+		if (dreg < 8)                                                                                                   \
+		{                                                                                                                               \
+			CLR_NZCVUF();                                                                                           \
+			OR_NZ(_res);                                                                                            \
+			if (_count < 0)                                                                                         \
+			{                                                                                                                       \
+				if (_count >= -32)                                                                              \
+				OR_C(((INT32)src >> (-_count - 1)) & 1);                        \
+				else                                                                                                    \
+				OR_C(((INT32)src >> 31) & 1);                                           \
+			}                                                                                                                       \
+			else if (_count > 0)                                                                            \
+			{                                                                                                                       \
+				if (_count <= 32)                                                                               \
+				OR_C(((UINT32)src << (_count - 1)) >> 31);                      \
+			}                                                                                                                       \
+		}                                                                                                                               \
+		else if (dreg >= TMR_BK)                                                                                \
+		update_special(dreg);                                                                           \
+	}
 
 static void ash_reg(void)
 {
@@ -1661,12 +1532,12 @@ static void cmpf_imm(void)
 	subf(&tms32031.r[TMR_TEMP2], &tms32031.r[dreg], &tms32031.r[TMR_TEMP1]);
 }
 
-#define CMPI(src1, src2)											\
-{																	\
-	UINT32 _res = src1 - src2;										\
-	CLR_NZCVUF();													\
-	OR_NZCV_SUB(src1,src2,_res);									\
-}
+#define CMPI(src1, src2)                                                                                        \
+	{                                                                                                                                       \
+		UINT32 _res = src1 - src2;                                                                              \
+		CLR_NZCVUF();                                                                                                   \
+		OR_NZCV_SUB(src1, src2, _res);                                                                    \
+	}
 
 static void cmpi_reg(void)
 {
@@ -1701,7 +1572,7 @@ static void fix_reg(void)
 	int dreg = (OP >> 16) & 31;
 	tms32031.r[TMR_TEMP1] = tms32031.r[OP & 7];
 	float2int(&tms32031.r[TMR_TEMP1], dreg < 8);
-    SET_MANTISSA(&tms32031.r[dreg], MANTISSA(&tms32031.r[TMR_TEMP1]));
+	SET_MANTISSA(&tms32031.r[dreg], MANTISSA(&tms32031.r[TMR_TEMP1]));
 
 }
 
@@ -1728,14 +1599,14 @@ static void fix_imm(void)
 	int dreg = (OP >> 16) & 31;
 	SHORT2FP(TMR_TEMP1, OP);
 	float2int(&tms32031.r[TMR_TEMP1], dreg < 8);
-    SET_MANTISSA(&tms32031.r[dreg], MANTISSA(&tms32031.r[TMR_TEMP1]));
+	SET_MANTISSA(&tms32031.r[dreg], MANTISSA(&tms32031.r[TMR_TEMP1]));
 }
 
-#define FLOAT(dreg, src)											\
-{																	\
-	IREG(dreg) = src;												\
-	int2float(&tms32031.r[dreg]);									\
-}
+#define FLOAT(dreg, src)                                                                                        \
+	{                                                                                                                                       \
+		IREG(dreg) = src;                                                                                               \
+		int2float(&tms32031.r[dreg]);                                                                   \
+	}
 
 static void float_reg(void)
 {
@@ -1848,17 +1719,17 @@ static void ldf_imm(void)
 static void ldfi_dir(void) { unimplemented(); }
 static void ldfi_ind(void) { unimplemented(); }
 
-#define LDI(dreg, src)												\
-{																	\
-	IREG(dreg) = src;												\
-	if (dreg < 8)													\
-	{																\
-		CLR_NZVUF();												\
-		OR_NZ(src);													\
-	}																\
-	else if (dreg >= TMR_BK)										\
-		update_special(dreg);										\
-}
+#define LDI(dreg, src)                                                                                          \
+	{                                                                                                                                       \
+		IREG(dreg) = src;                                                                                               \
+		if (dreg < 8)                                                                                                   \
+		{                                                                                                                               \
+			CLR_NZVUF();                                                                                            \
+			OR_NZ(src);                                                                                                     \
+		}                                                                                                                               \
+		else if (dreg >= TMR_BK)                                                                                \
+		update_special(dreg);                                                                           \
+	}
 
 static void ldi_reg(void)
 {
@@ -1918,43 +1789,43 @@ static void ldm_imm(void)
 	SET_MANTISSA(&tms32031.r[dreg], MANTISSA(&tms32031.r[TMR_TEMP1]));
 }
 
-#define LSH(dreg, src, count)										\
-{																	\
-	UINT32 _res;													\
-	INT32 _count = (INT16)(count << 9) >> 9;	/* 7 LSBs */		\
-	if (_count < 0)													\
-	{																\
-		if (_count >= -31)											\
-			_res = (UINT32)src >> -_count;							\
-		else														\
-			_res = 0;												\
-	}																\
-	else															\
-	{																\
-		if (_count <= 31)											\
-			_res = (UINT32)src << _count;							\
-		else														\
-			_res = 0;												\
-	}																\
-	IREG(dreg) = _res;												\
-	if (dreg < 8)													\
-	{																\
-		CLR_NZCVUF();												\
-		OR_NZ(_res);												\
-		if (_count < 0)												\
-		{															\
-			if (_count >= -32)										\
-				OR_C(((UINT32)src >> (-_count - 1)) & 1);			\
-		}															\
-		else if (_count > 0)										\
-		{															\
-			if (_count <= 32)										\
-				OR_C(((UINT32)src << (_count - 1)) >> 31);			\
-		}															\
-	}																\
-	else if (dreg >= TMR_BK)										\
-		update_special(dreg);										\
-}
+#define LSH(dreg, src, count)                                                                           \
+	{                                                                                                                                       \
+		UINT32 _res;                                                                                                    \
+		INT32 _count = (INT16)(count << 9) >> 9; /* 7 LSBs */            \
+		if (_count < 0)                                                                                                 \
+		{                                                                                                                               \
+			if (_count >= -31)                                                                                      \
+			_res = (UINT32)src >> -_count;                                                  \
+			else                                                                                                            \
+			_res = 0;                                                                                               \
+		}                                                                                                                               \
+		else                                                                                                                    \
+		{                                                                                                                               \
+			if (_count <= 31)                                                                                       \
+			_res = (UINT32)src << _count;                                                   \
+			else                                                                                                            \
+			_res = 0;                                                                                               \
+		}                                                                                                                               \
+		IREG(dreg) = _res;                                                                                              \
+		if (dreg < 8)                                                                                                   \
+		{                                                                                                                               \
+			CLR_NZCVUF();                                                                                           \
+			OR_NZ(_res);                                                                                            \
+			if (_count < 0)                                                                                         \
+			{                                                                                                                       \
+				if (_count >= -32)                                                                              \
+				OR_C(((UINT32)src >> (-_count - 1)) & 1);                       \
+			}                                                                                                                       \
+			else if (_count > 0)                                                                            \
+			{                                                                                                                       \
+				if (_count <= 32)                                                                               \
+				OR_C(((UINT32)src << (_count - 1)) >> 31);                      \
+			}                                                                                                                       \
+		}                                                                                                                               \
+		else if (dreg >= TMR_BK)                                                                                \
+		update_special(dreg);                                                                           \
+	}
 
 static void lsh_reg(void)
 {
@@ -2017,23 +1888,23 @@ static void mpyf_imm(void)
 	mpyf(&tms32031.r[dreg], &tms32031.r[dreg], &tms32031.r[TMR_TEMP1]);
 }
 
-#define MPYI(dreg, src1, src2)										\
-{																	\
-	INT64 _res = (INT64)((INT32)(src1 << 8) >> 8) * (INT64)((INT32)(src2 << 8) >> 8);\
-	if (!OVM || (_res >= -0x80000000 && _res <= 0x7fffffff))		\
-		IREG(dreg) = _res;											\
-	else															\
-		IREG(dreg) = (_res < 0) ? 0x80000000 : 0x7fffffff;			\
-	if (dreg < 8)													\
-	{																\
-		CLR_NZVUF();												\
-		OR_NZ((UINT32)_res);										\
-		if (_res < -(INT64)0x80000000 || _res > (INT64)0x7fffffff)	\
-			IREG(TMR_ST) |= VFLAG | LVFLAG;							\
-	}																\
-	else if (dreg >= TMR_BK)										\
-		update_special(dreg);										\
-}
+#define MPYI(dreg, src1, src2)                                                                          \
+	{                                                                                                                                       \
+		INT64 _res = (INT64)((INT32)(src1 << 8) >> 8) * (INT64)((INT32)(src2 << 8) >> 8); \
+		if (!OVM || (_res >= -0x80000000 && _res <= 0x7fffffff))                \
+		IREG(dreg) = _res;                                                                                      \
+		else                                                                                                                    \
+		IREG(dreg) = (_res < 0) ? 0x80000000 : 0x7fffffff;                      \
+		if (dreg < 8)                                                                                                   \
+		{                                                                                                                               \
+			CLR_NZVUF();                                                                                            \
+			OR_NZ((UINT32)_res);                                                                            \
+			if (_res < -(INT64)0x80000000 || _res > (INT64)0x7fffffff)      \
+			IREG(TMR_ST) |= VFLAG | LVFLAG;                                                 \
+		}                                                                                                                               \
+		else if (dreg >= TMR_BK)                                                                                \
+		update_special(dreg);                                                                           \
+	}
 
 static void mpyi_reg(void)
 {
@@ -2067,22 +1938,22 @@ static void mpyi_imm(void)
 	MPYI(dreg, dst, src);
 }
 
-#define NEGB(dreg, src)												\
-{																	\
-	UINT32 temps = 0 - (IREG(TMR_ST) & CFLAG);						\
-	UINT32 _res = temps - src;										\
-	if (!OVM || !OVERFLOW_SUB(temps,src,_res))						\
-		IREG(dreg) = _res;											\
-	else															\
-		IREG(dreg) = ((INT32)src < 0) ? 0x80000000 : 0x7fffffff;	\
-	if (dreg < 8)													\
-	{																\
-		CLR_NZCVUF();												\
-		OR_NZCV_SUB(temps,src,_res);								\
-	}																\
-	else if (dreg >= TMR_BK)										\
-		update_special(dreg);										\
-}
+#define NEGB(dreg, src)                                                                                         \
+	{                                                                                                                                       \
+		UINT32 temps = 0 - (IREG(TMR_ST) &CFLAG);                                              \
+		UINT32 _res = temps - src;                                                                              \
+		if (!OVM || !OVERFLOW_SUB(temps, src, _res))                                              \
+		IREG(dreg) = _res;                                                                                      \
+		else                                                                                                                    \
+		IREG(dreg) = ((INT32)src < 0) ? 0x80000000 : 0x7fffffff;        \
+		if (dreg < 8)                                                                                                   \
+		{                                                                                                                               \
+			CLR_NZCVUF();                                                                                           \
+			OR_NZCV_SUB(temps, src, _res);                                                            \
+		}                                                                                                                               \
+		else if (dreg >= TMR_BK)                                                                                \
+		update_special(dreg);                                                                           \
+	}
 
 static void negb_reg(void)
 {
@@ -2141,21 +2012,21 @@ static void negf_imm(void)
 	negf(&tms32031.r[dreg], &tms32031.r[TMR_TEMP1]);
 }
 
-#define NEGI(dreg, src)												\
-{																	\
-	UINT32 _res = 0 - src;											\
-	if (!OVM || !OVERFLOW_SUB(0,src,_res))							\
-		IREG(dreg) = _res;											\
-	else															\
-		IREG(dreg) = ((INT32)src < 0) ? 0x80000000 : 0x7fffffff;	\
-	if (dreg < 8)													\
-	{																\
-		CLR_NZCVUF();												\
-		OR_NZCV_SUB(0,src,_res);									\
-	}																\
-	else if (dreg >= TMR_BK)										\
-		update_special(dreg);										\
-}
+#define NEGI(dreg, src)                                                                                         \
+	{                                                                                                                                       \
+		UINT32 _res = 0 - src;                                                                                  \
+		if (!OVM || !OVERFLOW_SUB(0, src, _res))                                                  \
+		IREG(dreg) = _res;                                                                                      \
+		else                                                                                                                    \
+		IREG(dreg) = ((INT32)src < 0) ? 0x80000000 : 0x7fffffff;        \
+		if (dreg < 8)                                                                                                   \
+		{                                                                                                                               \
+			CLR_NZCVUF();                                                                                           \
+			OR_NZCV_SUB(0, src, _res);                                                                        \
+		}                                                                                                                               \
+		else if (dreg >= TMR_BK)                                                                                \
+		update_special(dreg);                                                                           \
+	}
 
 static void negi_reg(void)
 {
@@ -2223,19 +2094,18 @@ static void norm_imm(void)
 	norm(&tms32031.r[dreg], &tms32031.r[TMR_TEMP1]);
 }
 
-
-#define NOT(dreg, src)												\
-{																	\
-	UINT32 _res = ~(src);											\
-	IREG(dreg) = _res;												\
-	if (dreg < 8)													\
-	{																\
-		CLR_NZVUF();												\
-		OR_NZ(_res);												\
-	}																\
-	else if (dreg >= TMR_BK)										\
-		update_special(dreg);										\
-}
+#define NOT(dreg, src)                                                                                          \
+	{                                                                                                                                       \
+		UINT32 _res = ~(src);                                                                                   \
+		IREG(dreg) = _res;                                                                                              \
+		if (dreg < 8)                                                                                                   \
+		{                                                                                                                               \
+			CLR_NZVUF();                                                                                            \
+			OR_NZ(_res);                                                                                            \
+		}                                                                                                                               \
+		else if (dreg >= TMR_BK)                                                                                \
+		update_special(dreg);                                                                           \
+	}
 
 static void not_reg(void)
 {
@@ -2270,12 +2140,10 @@ static void pop(void)
 	int dreg = (OP >> 16) & 31;
 	UINT32 val = RMEM(IREG(TMR_SP)--);
 	IREG(dreg) = val;
-	if (dreg < 8)
-	{
+	if (dreg < 8) {
 		CLR_NZVUF();
 		OR_NZ(val);
-	}
-	else if (dreg >= TMR_BK)
+	} else if (dreg >= TMR_BK)
 		update_special(dreg);
 }
 
@@ -2299,18 +2167,18 @@ static void pushf(void)
 	WMEM(++IREG(TMR_SP), FP2LONG(dreg));
 }
 
-#define OR(dreg, src1, src2)										\
-{																	\
-	UINT32 _res = (src1) | (src2);									\
-	IREG(dreg) = _res;												\
-	if (dreg < 8)													\
-	{																\
-		CLR_NZVUF();												\
-		OR_NZ(_res);												\
-	}																\
-	else if (dreg >= TMR_BK)										\
-		update_special(dreg);										\
-}
+#define OR(dreg, src1, src2)                                                                            \
+	{                                                                                                                                       \
+		UINT32 _res = (src1) | (src2);                                                                  \
+		IREG(dreg) = _res;                                                                                              \
+		if (dreg < 8)                                                                                                   \
+		{                                                                                                                               \
+			CLR_NZVUF();                                                                                            \
+			OR_NZ(_res);                                                                                            \
+		}                                                                                                                               \
+		else if (dreg >= TMR_BK)                                                                                \
+		update_special(dreg);                                                                           \
+	}
 
 static void or_reg(void)
 {
@@ -2346,27 +2214,27 @@ static void or_imm(void)
 
 static void maxspeed(void) { unimplemented(); }
 
-#define RND(dreg)													\
-{																	\
-	INT32 man = FREGMAN(dreg);										\
-	CLR_NVUF();														\
-	if (man < 0x7fffff80)											\
-	{																\
-		SET_MANTISSA(&tms32031.r[dreg], (man + 0x80) & 0xffffff00);	\
-		OR_NUF(&tms32031.r[dreg]);									\
-	}																\
-	else if (FREGEXP(dreg) < 127)									\
-	{																\
-		SET_MANTISSA(&tms32031.r[dreg], (man + 0x80) & 0x7fffff00);	\
-		SET_EXPONENT(&tms32031.r[dreg], FREGEXP(dreg) + 1);			\
-		OR_NUF(&tms32031.r[dreg]);									\
-	}																\
-	else															\
-	{																\
-		SET_MANTISSA(&tms32031.r[dreg], 0x7fffff00);				\
-		IREG(TMR_ST) |= VFLAG | LVFLAG;								\
-	}																\
-}
+#define RND(dreg)                                                                                                       \
+	{                                                                                                                                       \
+		INT32 man = FREGMAN(dreg);                                                                              \
+		CLR_NVUF();                                                                                                             \
+		if (man < 0x7fffff80)                                                                                   \
+		{                                                                                                                               \
+			SET_MANTISSA(&tms32031.r[dreg], (man + 0x80) & 0xffffff00);     \
+			OR_NUF(&tms32031.r[dreg]);                                                                      \
+		}                                                                                                                               \
+		else if (FREGEXP(dreg) < 127)                                                                   \
+		{                                                                                                                               \
+			SET_MANTISSA(&tms32031.r[dreg], (man + 0x80) & 0x7fffff00);     \
+			SET_EXPONENT(&tms32031.r[dreg], FREGEXP(dreg) + 1);                     \
+			OR_NUF(&tms32031.r[dreg]);                                                                      \
+		}                                                                                                                               \
+		else                                                                                                                    \
+		{                                                                                                                               \
+			SET_MANTISSA(&tms32031.r[dreg], 0x7fffff00);                            \
+			IREG(TMR_ST) |= VFLAG | LVFLAG;                                                         \
+		}                                                                                                                               \
+	}
 
 static void rnd_reg(void)
 {
@@ -2406,13 +2274,11 @@ static void rol(void)
 	int newcflag = res >> 31;
 	res = (res << 1) | newcflag;
 	IREG(dreg) = res;
-	if (dreg < 8)
-	{
+	if (dreg < 8) {
 		CLR_NZCVUF();
 		OR_NZ(res);
 		OR_C(newcflag);
-	}
-	else if (dreg >= TMR_BK)
+	} else if (dreg >= TMR_BK)
 		update_special(dreg);
 }
 
@@ -2423,13 +2289,11 @@ static void rolc(void)
 	int newcflag = res >> 31;
 	res = (res << 1) | (IREG(TMR_ST) & CFLAG);
 	IREG(dreg) = res;
-	if (dreg < 8)
-	{
+	if (dreg < 8) {
 		CLR_NZCVUF();
 		OR_NZ(res);
 		OR_C(newcflag);
-	}
-	else if (dreg >= TMR_BK)
+	} else if (dreg >= TMR_BK)
 		update_special(dreg);
 }
 
@@ -2440,13 +2304,11 @@ static void ror(void)
 	int newcflag = res & 1;
 	res = (res >> 1) | (newcflag << 31);
 	IREG(dreg) = res;
-	if (dreg < 8)
-	{
+	if (dreg < 8) {
 		CLR_NZCVUF();
 		OR_NZ(res);
 		OR_C(newcflag);
-	}
-	else if (dreg >= TMR_BK)
+	} else if (dreg >= TMR_BK)
 		update_special(dreg);
 }
 
@@ -2457,13 +2319,11 @@ static void rorc(void)
 	int newcflag = res & 1;
 	res = (res >> 1) | ((IREG(TMR_ST) & CFLAG) << 31);
 	IREG(dreg) = res;
-	if (dreg < 8)
-	{
+	if (dreg < 8) {
 		CLR_NZCVUF();
 		OR_NZ(res);
 		OR_C(newcflag);
-	}
-	else if (dreg >= TMR_BK)
+	} else if (dreg >= TMR_BK)
 		update_special(dreg);
 }
 
@@ -2473,7 +2333,7 @@ static void rtps_reg(void)
 	IREG(TMR_RS) = tms32031.pc;
 	IREG(TMR_RE) = tms32031.pc;
 	IREG(TMR_ST) |= RMFLAG;
-	tms32031_icount -= 3*2;
+	tms32031_icount -= 3 * 2;
 	tms32031.delayed = 1;
 }
 
@@ -2483,7 +2343,7 @@ static void rtps_dir(void)
 	IREG(TMR_RS) = tms32031.pc;
 	IREG(TMR_RE) = tms32031.pc;
 	IREG(TMR_ST) |= RMFLAG;
-	tms32031_icount -= 3*2;
+	tms32031_icount -= 3 * 2;
 	tms32031.delayed = 1;
 }
 
@@ -2493,7 +2353,7 @@ static void rtps_ind(void)
 	IREG(TMR_RS) = tms32031.pc;
 	IREG(TMR_RE) = tms32031.pc;
 	IREG(TMR_ST) |= RMFLAG;
-	tms32031_icount -= 3*2;
+	tms32031_icount -= 3 * 2;
 	tms32031.delayed = 1;
 }
 
@@ -2503,7 +2363,7 @@ static void rtps_imm(void)
 	IREG(TMR_RS) = tms32031.pc;
 	IREG(TMR_RE) = tms32031.pc;
 	IREG(TMR_ST) |= RMFLAG;
-	tms32031_icount -= 3*2;
+	tms32031_icount -= 3 * 2;
 	tms32031.delayed = 1;
 }
 
@@ -2541,22 +2401,22 @@ static void sigi(void)
 	update_special(TMR_IOF);
 }
 
-#define SUBB(dreg, src1, src2)										\
-{																	\
-	UINT32 temps = src1 - (IREG(TMR_ST) & CFLAG);					\
-	UINT32 _res = temps - src2;										\
-	if (!OVM || !OVERFLOW_SUB(temps,src2,_res))						\
-		IREG(dreg) = _res;											\
-	else															\
-		IREG(dreg) = ((INT32)src1 < 0) ? 0x80000000 : 0x7fffffff;	\
-	if (dreg < 8)													\
-	{																\
-		CLR_NZCVUF();												\
-		OR_NZCV_SUB(temps,src2,_res);								\
-	}																\
-	else if (dreg >= TMR_BK)										\
-		update_special(dreg);										\
-}
+#define SUBB(dreg, src1, src2)                                                                          \
+	{                                                                                                                                       \
+		UINT32 temps = src1 - (IREG(TMR_ST) &CFLAG);                                   \
+		UINT32 _res = temps - src2;                                                                             \
+		if (!OVM || !OVERFLOW_SUB(temps, src2, _res))                                             \
+		IREG(dreg) = _res;                                                                                      \
+		else                                                                                                                    \
+		IREG(dreg) = ((INT32)src1 < 0) ? 0x80000000 : 0x7fffffff;       \
+		if (dreg < 8)                                                                                                   \
+		{                                                                                                                               \
+			CLR_NZCVUF();                                                                                           \
+			OR_NZCV_SUB(temps, src2, _res);                                                           \
+		}                                                                                                                               \
+		else if (dreg >= TMR_BK)                                                                                \
+		update_special(dreg);                                                                           \
+	}
 
 static void subb_reg(void)
 {
@@ -2590,16 +2450,16 @@ static void subb_imm(void)
 	SUBB(dreg, dst, src);
 }
 
-#define SUBC(dreg, src)												\
-{																	\
-	UINT32 dst = IREG(dreg);										\
-	if (dst >= src)													\
-		IREG(dreg) = ((dst - src) << 1) | 1;						\
-	else															\
-		IREG(dreg) = dst << 1;										\
-	if (dreg >= TMR_BK)												\
-		update_special(dreg);										\
-}
+#define SUBC(dreg, src)                                                                                         \
+	{                                                                                                                                       \
+		UINT32 dst = IREG(dreg);                                                                                \
+		if (dst >= src)                                                                                                 \
+		IREG(dreg) = ((dst - src) << 1) | 1;                                            \
+		else                                                                                                                    \
+		IREG(dreg) = dst << 1;                                                                          \
+		if (dreg >= TMR_BK)                                                                                             \
+		update_special(dreg);                                                                           \
+	}
 
 static void subc_reg(void)
 {
@@ -2658,21 +2518,21 @@ static void subf_imm(void)
 	subf(&tms32031.r[dreg], &tms32031.r[dreg], &tms32031.r[TMR_TEMP1]);
 }
 
-#define SUBI(dreg, src1, src2)										\
-{																	\
-	UINT32 _res = src1 - src2;										\
-	if (!OVM || !OVERFLOW_SUB(src1,src2,_res))						\
-		IREG(dreg) = _res;											\
-	else															\
-		IREG(dreg) = ((INT32)src1 < 0) ? 0x80000000 : 0x7fffffff;	\
-	if (dreg < 8)													\
-	{																\
-		CLR_NZCVUF();												\
-		OR_NZCV_SUB(src1,src2,_res);								\
-	}																\
-	else if (dreg >= TMR_BK)										\
-		update_special(dreg);										\
-}
+#define SUBI(dreg, src1, src2)                                                                          \
+	{                                                                                                                                       \
+		UINT32 _res = src1 - src2;                                                                              \
+		if (!OVM || !OVERFLOW_SUB(src1, src2, _res))                                              \
+		IREG(dreg) = _res;                                                                                      \
+		else                                                                                                                    \
+		IREG(dreg) = ((INT32)src1 < 0) ? 0x80000000 : 0x7fffffff;       \
+		if (dreg < 8)                                                                                                   \
+		{                                                                                                                               \
+			CLR_NZCVUF();                                                                                           \
+			OR_NZCV_SUB(src1, src2, _res);                                                            \
+		}                                                                                                                               \
+		else if (dreg >= TMR_BK)                                                                                \
+		update_special(dreg);                                                                           \
+	}
 
 static void subi_reg(void)
 {
@@ -2799,12 +2659,12 @@ static void subri_imm(void)
 	SUBI(dreg, src, dst);
 }
 
-#define TSTB(src1, src2)											\
-{																	\
-	UINT32 _res = (src1) & (src2);									\
-	CLR_NZVUF();													\
-	OR_NZ(_res);													\
-}
+#define TSTB(src1, src2)                                                                                        \
+	{                                                                                                                                       \
+		UINT32 _res = (src1) & (src2);                                                                  \
+		CLR_NZVUF();                                                                                                    \
+		OR_NZ(_res);                                                                                                    \
+	}
 
 static void tstb_reg(void)
 {
@@ -2834,18 +2694,18 @@ static void tstb_imm(void)
 	TSTB(dst, src);
 }
 
-#define XOR(dreg, src1, src2)										\
-{																	\
-	UINT32 _res = (src1) ^ (src2);									\
-	IREG(dreg) = _res;												\
-	if (dreg < 8)													\
-	{																\
-		CLR_NZVUF();												\
-		OR_NZ(_res);												\
-	}																\
-	else if (dreg >= TMR_BK)										\
-		update_special(dreg);										\
-}
+#define XOR(dreg, src1, src2)                                                                           \
+	{                                                                                                                                       \
+		UINT32 _res = (src1) ^ (src2);                                                                  \
+		IREG(dreg) = _res;                                                                                              \
+		if (dreg < 8)                                                                                                   \
+		{                                                                                                                               \
+			CLR_NZVUF();                                                                                            \
+			OR_NZ(_res);                                                                                            \
+		}                                                                                                                               \
+		else if (dreg >= TMR_BK)                                                                                \
+		update_special(dreg);                                                                           \
+	}
 
 static void xor_reg(void)
 {
@@ -2898,8 +2758,6 @@ static void iack_ind(void)
 	if (tms32031.iack_w)
 		(*tms32031.iack_w)(CLEAR_LINE, addr);
 }
-
-
 
 static void addc3_regreg(void)
 {
@@ -3467,8 +3325,6 @@ static void xor3_indind(void)
 	XOR(dreg, src1, src2);
 }
 
-
-
 static void ldfu_reg(void)
 {
 	tms32031.r[(OP >> 16) & 7] = tms32031.r[OP & 7];
@@ -3502,8 +3358,7 @@ static void ldflo_reg(void)
 
 static void ldflo_dir(void)
 {
-	if (CONDITION_LO)
-	{
+	if (CONDITION_LO) {
 		UINT32 res = RMEM(DIRECT());
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
@@ -3512,20 +3367,17 @@ static void ldflo_dir(void)
 
 static void ldflo_ind(void)
 {
-	if (CONDITION_LO)
-	{
+	if (CONDITION_LO) {
 		UINT32 res = RMEM(INDIRECT_D(OP >> 8));
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
-	}
-	else
+	} else
 		INDIRECT_D(OP >> 8);
 }
 
 static void ldflo_imm(void)
 {
-	if (CONDITION_LO)
-	{
+	if (CONDITION_LO) {
 		int dreg = (OP >> 16) & 7;
 		SHORT2FP(dreg, OP);
 	}
@@ -3539,8 +3391,7 @@ static void ldfls_reg(void)
 
 static void ldfls_dir(void)
 {
-	if (CONDITION_LS)
-	{
+	if (CONDITION_LS) {
 		UINT32 res = RMEM(DIRECT());
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
@@ -3549,20 +3400,17 @@ static void ldfls_dir(void)
 
 static void ldfls_ind(void)
 {
-	if (CONDITION_LS)
-	{
+	if (CONDITION_LS) {
 		UINT32 res = RMEM(INDIRECT_D(OP >> 8));
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
-	}
-	else
+	} else
 		INDIRECT_D(OP >> 8);
 }
 
 static void ldfls_imm(void)
 {
-	if (CONDITION_LS)
-	{
+	if (CONDITION_LS) {
 		int dreg = (OP >> 16) & 7;
 		SHORT2FP(dreg, OP);
 	}
@@ -3576,8 +3424,7 @@ static void ldfhi_reg(void)
 
 static void ldfhi_dir(void)
 {
-	if (CONDITION_HI)
-	{
+	if (CONDITION_HI) {
 		UINT32 res = RMEM(DIRECT());
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
@@ -3586,20 +3433,17 @@ static void ldfhi_dir(void)
 
 static void ldfhi_ind(void)
 {
-	if (CONDITION_HI)
-	{
+	if (CONDITION_HI) {
 		UINT32 res = RMEM(INDIRECT_D(OP >> 8));
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
-	}
-	else
+	} else
 		INDIRECT_D(OP >> 8);
 }
 
 static void ldfhi_imm(void)
 {
-	if (CONDITION_HI)
-	{
+	if (CONDITION_HI) {
 		int dreg = (OP >> 16) & 7;
 		SHORT2FP(dreg, OP);
 	}
@@ -3613,8 +3457,7 @@ static void ldfhs_reg(void)
 
 static void ldfhs_dir(void)
 {
-	if (CONDITION_HS)
-	{
+	if (CONDITION_HS) {
 		UINT32 res = RMEM(DIRECT());
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
@@ -3623,20 +3466,17 @@ static void ldfhs_dir(void)
 
 static void ldfhs_ind(void)
 {
-	if (CONDITION_HS)
-	{
+	if (CONDITION_HS) {
 		UINT32 res = RMEM(INDIRECT_D(OP >> 8));
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
-	}
-	else
+	} else
 		INDIRECT_D(OP >> 8);
 }
 
 static void ldfhs_imm(void)
 {
-	if (CONDITION_HS)
-	{
+	if (CONDITION_HS) {
 		int dreg = (OP >> 16) & 7;
 		SHORT2FP(dreg, OP);
 	}
@@ -3650,8 +3490,7 @@ static void ldfeq_reg(void)
 
 static void ldfeq_dir(void)
 {
-	if (CONDITION_EQ)
-	{
+	if (CONDITION_EQ) {
 		UINT32 res = RMEM(DIRECT());
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
@@ -3660,20 +3499,17 @@ static void ldfeq_dir(void)
 
 static void ldfeq_ind(void)
 {
-	if (CONDITION_EQ)
-	{
+	if (CONDITION_EQ) {
 		UINT32 res = RMEM(INDIRECT_D(OP >> 8));
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
-	}
-	else
+	} else
 		INDIRECT_D(OP >> 8);
 }
 
 static void ldfeq_imm(void)
 {
-	if (CONDITION_EQ)
-	{
+	if (CONDITION_EQ) {
 		int dreg = (OP >> 16) & 7;
 		SHORT2FP(dreg, OP);
 	}
@@ -3687,8 +3523,7 @@ static void ldfne_reg(void)
 
 static void ldfne_dir(void)
 {
-	if (CONDITION_NE)
-	{
+	if (CONDITION_NE) {
 		UINT32 res = RMEM(DIRECT());
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
@@ -3697,20 +3532,17 @@ static void ldfne_dir(void)
 
 static void ldfne_ind(void)
 {
-	if (CONDITION_NE)
-	{
+	if (CONDITION_NE) {
 		UINT32 res = RMEM(INDIRECT_D(OP >> 8));
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
-	}
-	else
+	} else
 		INDIRECT_D(OP >> 8);
 }
 
 static void ldfne_imm(void)
 {
-	if (CONDITION_NE)
-	{
+	if (CONDITION_NE) {
 		int dreg = (OP >> 16) & 7;
 		SHORT2FP(dreg, OP);
 	}
@@ -3724,8 +3556,7 @@ static void ldflt_reg(void)
 
 static void ldflt_dir(void)
 {
-	if (CONDITION_LT)
-	{
+	if (CONDITION_LT) {
 		UINT32 res = RMEM(DIRECT());
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
@@ -3734,20 +3565,17 @@ static void ldflt_dir(void)
 
 static void ldflt_ind(void)
 {
-	if (CONDITION_LT)
-	{
+	if (CONDITION_LT) {
 		UINT32 res = RMEM(INDIRECT_D(OP >> 8));
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
-	}
-	else
+	} else
 		INDIRECT_D(OP >> 8);
 }
 
 static void ldflt_imm(void)
 {
-	if (CONDITION_LT)
-	{
+	if (CONDITION_LT) {
 		int dreg = (OP >> 16) & 7;
 		SHORT2FP(dreg, OP);
 	}
@@ -3761,8 +3589,7 @@ static void ldfle_reg(void)
 
 static void ldfle_dir(void)
 {
-	if (CONDITION_LE)
-	{
+	if (CONDITION_LE) {
 		UINT32 res = RMEM(DIRECT());
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
@@ -3771,20 +3598,17 @@ static void ldfle_dir(void)
 
 static void ldfle_ind(void)
 {
-	if (CONDITION_LE)
-	{
+	if (CONDITION_LE) {
 		UINT32 res = RMEM(INDIRECT_D(OP >> 8));
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
-	}
-	else
+	} else
 		INDIRECT_D(OP >> 8);
 }
 
 static void ldfle_imm(void)
 {
-	if (CONDITION_LE)
-	{
+	if (CONDITION_LE) {
 		int dreg = (OP >> 16) & 7;
 		SHORT2FP(dreg, OP);
 	}
@@ -3798,8 +3622,7 @@ static void ldfgt_reg(void)
 
 static void ldfgt_dir(void)
 {
-	if (CONDITION_GT)
-	{
+	if (CONDITION_GT) {
 		UINT32 res = RMEM(DIRECT());
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
@@ -3808,20 +3631,17 @@ static void ldfgt_dir(void)
 
 static void ldfgt_ind(void)
 {
-	if (CONDITION_GT)
-	{
+	if (CONDITION_GT) {
 		UINT32 res = RMEM(INDIRECT_D(OP >> 8));
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
-	}
-	else
+	} else
 		INDIRECT_D(OP >> 8);
 }
 
 static void ldfgt_imm(void)
 {
-	if (CONDITION_GT)
-	{
+	if (CONDITION_GT) {
 		int dreg = (OP >> 16) & 7;
 		SHORT2FP(dreg, OP);
 	}
@@ -3835,8 +3655,7 @@ static void ldfge_reg(void)
 
 static void ldfge_dir(void)
 {
-	if (CONDITION_GE)
-	{
+	if (CONDITION_GE) {
 		UINT32 res = RMEM(DIRECT());
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
@@ -3845,20 +3664,17 @@ static void ldfge_dir(void)
 
 static void ldfge_ind(void)
 {
-	if (CONDITION_GE)
-	{
+	if (CONDITION_GE) {
 		UINT32 res = RMEM(INDIRECT_D(OP >> 8));
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
-	}
-	else
+	} else
 		INDIRECT_D(OP >> 8);
 }
 
 static void ldfge_imm(void)
 {
-	if (CONDITION_GE)
-	{
+	if (CONDITION_GE) {
 		int dreg = (OP >> 16) & 7;
 		SHORT2FP(dreg, OP);
 	}
@@ -3872,8 +3688,7 @@ static void ldfnv_reg(void)
 
 static void ldfnv_dir(void)
 {
-	if (CONDITION_NV)
-	{
+	if (CONDITION_NV) {
 		UINT32 res = RMEM(DIRECT());
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
@@ -3882,20 +3697,17 @@ static void ldfnv_dir(void)
 
 static void ldfnv_ind(void)
 {
-	if (CONDITION_NV)
-	{
+	if (CONDITION_NV) {
 		UINT32 res = RMEM(INDIRECT_D(OP >> 8));
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
-	}
-	else
+	} else
 		INDIRECT_D(OP >> 8);
 }
 
 static void ldfnv_imm(void)
 {
-	if (CONDITION_NV)
-	{
+	if (CONDITION_NV) {
 		int dreg = (OP >> 16) & 7;
 		SHORT2FP(dreg, OP);
 	}
@@ -3909,8 +3721,7 @@ static void ldfv_reg(void)
 
 static void ldfv_dir(void)
 {
-	if (CONDITION_V)
-	{
+	if (CONDITION_V) {
 		UINT32 res = RMEM(DIRECT());
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
@@ -3919,20 +3730,17 @@ static void ldfv_dir(void)
 
 static void ldfv_ind(void)
 {
-	if (CONDITION_V)
-	{
+	if (CONDITION_V) {
 		UINT32 res = RMEM(INDIRECT_D(OP >> 8));
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
-	}
-	else
+	} else
 		INDIRECT_D(OP >> 8);
 }
 
 static void ldfv_imm(void)
 {
-	if (CONDITION_V)
-	{
+	if (CONDITION_V) {
 		int dreg = (OP >> 16) & 7;
 		SHORT2FP(dreg, OP);
 	}
@@ -3946,8 +3754,7 @@ static void ldfnuf_reg(void)
 
 static void ldfnuf_dir(void)
 {
-	if (CONDITION_NUF)
-	{
+	if (CONDITION_NUF) {
 		UINT32 res = RMEM(DIRECT());
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
@@ -3956,20 +3763,17 @@ static void ldfnuf_dir(void)
 
 static void ldfnuf_ind(void)
 {
-	if (CONDITION_NUF)
-	{
+	if (CONDITION_NUF) {
 		UINT32 res = RMEM(INDIRECT_D(OP >> 8));
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
-	}
-	else
+	} else
 		INDIRECT_D(OP >> 8);
 }
 
 static void ldfnuf_imm(void)
 {
-	if (CONDITION_NUF)
-	{
+	if (CONDITION_NUF) {
 		int dreg = (OP >> 16) & 7;
 		SHORT2FP(dreg, OP);
 	}
@@ -3983,8 +3787,7 @@ static void ldfuf_reg(void)
 
 static void ldfuf_dir(void)
 {
-	if (CONDITION_UF)
-	{
+	if (CONDITION_UF) {
 		UINT32 res = RMEM(DIRECT());
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
@@ -3993,20 +3796,17 @@ static void ldfuf_dir(void)
 
 static void ldfuf_ind(void)
 {
-	if (CONDITION_UF)
-	{
+	if (CONDITION_UF) {
 		UINT32 res = RMEM(INDIRECT_D(OP >> 8));
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
-	}
-	else
+	} else
 		INDIRECT_D(OP >> 8);
 }
 
 static void ldfuf_imm(void)
 {
-	if (CONDITION_UF)
-	{
+	if (CONDITION_UF) {
 		int dreg = (OP >> 16) & 7;
 		SHORT2FP(dreg, OP);
 	}
@@ -4020,8 +3820,7 @@ static void ldfnlv_reg(void)
 
 static void ldfnlv_dir(void)
 {
-	if (CONDITION_NLV)
-	{
+	if (CONDITION_NLV) {
 		UINT32 res = RMEM(DIRECT());
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
@@ -4030,20 +3829,17 @@ static void ldfnlv_dir(void)
 
 static void ldfnlv_ind(void)
 {
-	if (CONDITION_NLV)
-	{
+	if (CONDITION_NLV) {
 		UINT32 res = RMEM(INDIRECT_D(OP >> 8));
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
-	}
-	else
+	} else
 		INDIRECT_D(OP >> 8);
 }
 
 static void ldfnlv_imm(void)
 {
-	if (CONDITION_NLV)
-	{
+	if (CONDITION_NLV) {
 		int dreg = (OP >> 16) & 7;
 		SHORT2FP(dreg, OP);
 	}
@@ -4057,8 +3853,7 @@ static void ldflv_reg(void)
 
 static void ldflv_dir(void)
 {
-	if (CONDITION_LV)
-	{
+	if (CONDITION_LV) {
 		UINT32 res = RMEM(DIRECT());
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
@@ -4067,20 +3862,17 @@ static void ldflv_dir(void)
 
 static void ldflv_ind(void)
 {
-	if (CONDITION_LV)
-	{
+	if (CONDITION_LV) {
 		UINT32 res = RMEM(INDIRECT_D(OP >> 8));
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
-	}
-	else
+	} else
 		INDIRECT_D(OP >> 8);
 }
 
 static void ldflv_imm(void)
 {
-	if (CONDITION_LV)
-	{
+	if (CONDITION_LV) {
 		int dreg = (OP >> 16) & 7;
 		SHORT2FP(dreg, OP);
 	}
@@ -4094,8 +3886,7 @@ static void ldfnluf_reg(void)
 
 static void ldfnluf_dir(void)
 {
-	if (CONDITION_NLUF)
-	{
+	if (CONDITION_NLUF) {
 		UINT32 res = RMEM(DIRECT());
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
@@ -4104,20 +3895,17 @@ static void ldfnluf_dir(void)
 
 static void ldfnluf_ind(void)
 {
-	if (CONDITION_NLUF)
-	{
+	if (CONDITION_NLUF) {
 		UINT32 res = RMEM(INDIRECT_D(OP >> 8));
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
-	}
-	else
+	} else
 		INDIRECT_D(OP >> 8);
 }
 
 static void ldfnluf_imm(void)
 {
-	if (CONDITION_NLUF)
-	{
+	if (CONDITION_NLUF) {
 		int dreg = (OP >> 16) & 7;
 		SHORT2FP(dreg, OP);
 	}
@@ -4131,8 +3919,7 @@ static void ldfluf_reg(void)
 
 static void ldfluf_dir(void)
 {
-	if (CONDITION_LUF)
-	{
+	if (CONDITION_LUF) {
 		UINT32 res = RMEM(DIRECT());
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
@@ -4141,20 +3928,17 @@ static void ldfluf_dir(void)
 
 static void ldfluf_ind(void)
 {
-	if (CONDITION_LUF)
-	{
+	if (CONDITION_LUF) {
 		UINT32 res = RMEM(INDIRECT_D(OP >> 8));
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
-	}
-	else
+	} else
 		INDIRECT_D(OP >> 8);
 }
 
 static void ldfluf_imm(void)
 {
-	if (CONDITION_LUF)
-	{
+	if (CONDITION_LUF) {
 		int dreg = (OP >> 16) & 7;
 		SHORT2FP(dreg, OP);
 	}
@@ -4168,8 +3952,7 @@ static void ldfzuf_reg(void)
 
 static void ldfzuf_dir(void)
 {
-	if (CONDITION_ZUF)
-	{
+	if (CONDITION_ZUF) {
 		UINT32 res = RMEM(DIRECT());
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
@@ -4178,20 +3961,17 @@ static void ldfzuf_dir(void)
 
 static void ldfzuf_ind(void)
 {
-	if (CONDITION_ZUF)
-	{
+	if (CONDITION_ZUF) {
 		UINT32 res = RMEM(INDIRECT_D(OP >> 8));
 		int dreg = (OP >> 16) & 7;
 		LONG2FP(dreg, res);
-	}
-	else
+	} else
 		INDIRECT_D(OP >> 8);
 }
 
 static void ldfzuf_imm(void)
 {
-	if (CONDITION_ZUF)
-	{
+	if (CONDITION_ZUF) {
 		int dreg = (OP >> 16) & 7;
 		SHORT2FP(dreg, OP);
 	}
@@ -4231,8 +4011,7 @@ static void ldiu_imm(void)
 
 static void ldilo_reg(void)
 {
-	if (CONDITION_LO)
-	{
+	if (CONDITION_LO) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = IREG(OP & 31);
 		if (dreg >= TMR_BK)
@@ -4243,8 +4022,7 @@ static void ldilo_reg(void)
 static void ldilo_dir(void)
 {
 	UINT32 val = RMEM(DIRECT());
-	if (CONDITION_LO)
-	{
+	if (CONDITION_LO) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4255,8 +4033,7 @@ static void ldilo_dir(void)
 static void ldilo_ind(void)
 {
 	UINT32 val = RMEM(INDIRECT_D(OP >> 8));
-	if (CONDITION_LO)
-	{
+	if (CONDITION_LO) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4266,8 +4043,7 @@ static void ldilo_ind(void)
 
 static void ldilo_imm(void)
 {
-	if (CONDITION_LO)
-	{
+	if (CONDITION_LO) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = (INT16)OP;
 		if (dreg >= TMR_BK)
@@ -4277,8 +4053,7 @@ static void ldilo_imm(void)
 
 static void ldils_reg(void)
 {
-	if (CONDITION_LS)
-	{
+	if (CONDITION_LS) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = IREG(OP & 31);
 		if (dreg >= TMR_BK)
@@ -4289,8 +4064,7 @@ static void ldils_reg(void)
 static void ldils_dir(void)
 {
 	UINT32 val = RMEM(DIRECT());
-	if (CONDITION_LS)
-	{
+	if (CONDITION_LS) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4301,8 +4075,7 @@ static void ldils_dir(void)
 static void ldils_ind(void)
 {
 	UINT32 val = RMEM(INDIRECT_D(OP >> 8));
-	if (CONDITION_LS)
-	{
+	if (CONDITION_LS) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4312,8 +4085,7 @@ static void ldils_ind(void)
 
 static void ldils_imm(void)
 {
-	if (CONDITION_LS)
-	{
+	if (CONDITION_LS) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = (INT16)OP;
 		if (dreg >= TMR_BK)
@@ -4323,8 +4095,7 @@ static void ldils_imm(void)
 
 static void ldihi_reg(void)
 {
-	if (CONDITION_HI)
-	{
+	if (CONDITION_HI) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = IREG(OP & 31);
 		if (dreg >= TMR_BK)
@@ -4335,8 +4106,7 @@ static void ldihi_reg(void)
 static void ldihi_dir(void)
 {
 	UINT32 val = RMEM(DIRECT());
-	if (CONDITION_HI)
-	{
+	if (CONDITION_HI) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4347,8 +4117,7 @@ static void ldihi_dir(void)
 static void ldihi_ind(void)
 {
 	UINT32 val = RMEM(INDIRECT_D(OP >> 8));
-	if (CONDITION_HI)
-	{
+	if (CONDITION_HI) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4358,8 +4127,7 @@ static void ldihi_ind(void)
 
 static void ldihi_imm(void)
 {
-	if (CONDITION_HI)
-	{
+	if (CONDITION_HI) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = (INT16)OP;
 		if (dreg >= TMR_BK)
@@ -4369,8 +4137,7 @@ static void ldihi_imm(void)
 
 static void ldihs_reg(void)
 {
-	if (CONDITION_HS)
-	{
+	if (CONDITION_HS) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = IREG(OP & 31);
 		if (dreg >= TMR_BK)
@@ -4381,8 +4148,7 @@ static void ldihs_reg(void)
 static void ldihs_dir(void)
 {
 	UINT32 val = RMEM(DIRECT());
-	if (CONDITION_HS)
-	{
+	if (CONDITION_HS) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4393,8 +4159,7 @@ static void ldihs_dir(void)
 static void ldihs_ind(void)
 {
 	UINT32 val = RMEM(INDIRECT_D(OP >> 8));
-	if (CONDITION_HS)
-	{
+	if (CONDITION_HS) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4404,8 +4169,7 @@ static void ldihs_ind(void)
 
 static void ldihs_imm(void)
 {
-	if (CONDITION_HS)
-	{
+	if (CONDITION_HS) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = (INT16)OP;
 		if (dreg >= TMR_BK)
@@ -4415,8 +4179,7 @@ static void ldihs_imm(void)
 
 static void ldieq_reg(void)
 {
-	if (CONDITION_EQ)
-	{
+	if (CONDITION_EQ) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = IREG(OP & 31);
 		if (dreg >= TMR_BK)
@@ -4427,8 +4190,7 @@ static void ldieq_reg(void)
 static void ldieq_dir(void)
 {
 	UINT32 val = RMEM(DIRECT());
-	if (CONDITION_EQ)
-	{
+	if (CONDITION_EQ) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4439,8 +4201,7 @@ static void ldieq_dir(void)
 static void ldieq_ind(void)
 {
 	UINT32 val = RMEM(INDIRECT_D(OP >> 8));
-	if (CONDITION_EQ)
-	{
+	if (CONDITION_EQ) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4450,8 +4211,7 @@ static void ldieq_ind(void)
 
 static void ldieq_imm(void)
 {
-	if (CONDITION_EQ)
-	{
+	if (CONDITION_EQ) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = (INT16)OP;
 		if (dreg >= TMR_BK)
@@ -4461,8 +4221,7 @@ static void ldieq_imm(void)
 
 static void ldine_reg(void)
 {
-	if (CONDITION_NE)
-	{
+	if (CONDITION_NE) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = IREG(OP & 31);
 		if (dreg >= TMR_BK)
@@ -4473,8 +4232,7 @@ static void ldine_reg(void)
 static void ldine_dir(void)
 {
 	UINT32 val = RMEM(DIRECT());
-	if (CONDITION_NE)
-	{
+	if (CONDITION_NE) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4485,8 +4243,7 @@ static void ldine_dir(void)
 static void ldine_ind(void)
 {
 	UINT32 val = RMEM(INDIRECT_D(OP >> 8));
-	if (CONDITION_NE)
-	{
+	if (CONDITION_NE) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4496,8 +4253,7 @@ static void ldine_ind(void)
 
 static void ldine_imm(void)
 {
-	if (CONDITION_NE)
-	{
+	if (CONDITION_NE) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = (INT16)OP;
 		if (dreg >= TMR_BK)
@@ -4507,8 +4263,7 @@ static void ldine_imm(void)
 
 static void ldilt_reg(void)
 {
-	if (CONDITION_LT)
-	{
+	if (CONDITION_LT) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = IREG(OP & 31);
 		if (dreg >= TMR_BK)
@@ -4519,8 +4274,7 @@ static void ldilt_reg(void)
 static void ldilt_dir(void)
 {
 	UINT32 val = RMEM(DIRECT());
-	if (CONDITION_LT)
-	{
+	if (CONDITION_LT) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4531,8 +4285,7 @@ static void ldilt_dir(void)
 static void ldilt_ind(void)
 {
 	UINT32 val = RMEM(INDIRECT_D(OP >> 8));
-	if (CONDITION_LT)
-	{
+	if (CONDITION_LT) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4542,8 +4295,7 @@ static void ldilt_ind(void)
 
 static void ldilt_imm(void)
 {
-	if (CONDITION_LT)
-	{
+	if (CONDITION_LT) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = (INT16)OP;
 		if (dreg >= TMR_BK)
@@ -4553,8 +4305,7 @@ static void ldilt_imm(void)
 
 static void ldile_reg(void)
 {
-	if (CONDITION_LE)
-	{
+	if (CONDITION_LE) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = IREG(OP & 31);
 		if (dreg >= TMR_BK)
@@ -4565,8 +4316,7 @@ static void ldile_reg(void)
 static void ldile_dir(void)
 {
 	UINT32 val = RMEM(DIRECT());
-	if (CONDITION_LE)
-	{
+	if (CONDITION_LE) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4577,8 +4327,7 @@ static void ldile_dir(void)
 static void ldile_ind(void)
 {
 	UINT32 val = RMEM(INDIRECT_D(OP >> 8));
-	if (CONDITION_LE)
-	{
+	if (CONDITION_LE) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4588,8 +4337,7 @@ static void ldile_ind(void)
 
 static void ldile_imm(void)
 {
-	if (CONDITION_LE)
-	{
+	if (CONDITION_LE) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = (INT16)OP;
 		if (dreg >= TMR_BK)
@@ -4599,8 +4347,7 @@ static void ldile_imm(void)
 
 static void ldigt_reg(void)
 {
-	if (CONDITION_GT)
-	{
+	if (CONDITION_GT) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = IREG(OP & 31);
 		if (dreg >= TMR_BK)
@@ -4611,8 +4358,7 @@ static void ldigt_reg(void)
 static void ldigt_dir(void)
 {
 	UINT32 val = RMEM(DIRECT());
-	if (CONDITION_GT)
-	{
+	if (CONDITION_GT) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4623,8 +4369,7 @@ static void ldigt_dir(void)
 static void ldigt_ind(void)
 {
 	UINT32 val = RMEM(INDIRECT_D(OP >> 8));
-	if (CONDITION_GT)
-	{
+	if (CONDITION_GT) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4634,8 +4379,7 @@ static void ldigt_ind(void)
 
 static void ldigt_imm(void)
 {
-	if (CONDITION_GT)
-	{
+	if (CONDITION_GT) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = (INT16)OP;
 		if (dreg >= TMR_BK)
@@ -4645,8 +4389,7 @@ static void ldigt_imm(void)
 
 static void ldige_reg(void)
 {
-	if (CONDITION_GE)
-	{
+	if (CONDITION_GE) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = IREG(OP & 31);
 		if (dreg >= TMR_BK)
@@ -4657,8 +4400,7 @@ static void ldige_reg(void)
 static void ldige_dir(void)
 {
 	UINT32 val = RMEM(DIRECT());
-	if (CONDITION_GE)
-	{
+	if (CONDITION_GE) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4669,8 +4411,7 @@ static void ldige_dir(void)
 static void ldige_ind(void)
 {
 	UINT32 val = RMEM(INDIRECT_D(OP >> 8));
-	if (CONDITION_GE)
-	{
+	if (CONDITION_GE) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4680,8 +4421,7 @@ static void ldige_ind(void)
 
 static void ldige_imm(void)
 {
-	if (CONDITION_GE)
-	{
+	if (CONDITION_GE) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = (INT16)OP;
 		if (dreg >= TMR_BK)
@@ -4691,8 +4431,7 @@ static void ldige_imm(void)
 
 static void ldinv_reg(void)
 {
-	if (CONDITION_NV)
-	{
+	if (CONDITION_NV) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = IREG(OP & 31);
 		if (dreg >= TMR_BK)
@@ -4703,8 +4442,7 @@ static void ldinv_reg(void)
 static void ldinv_dir(void)
 {
 	UINT32 val = RMEM(DIRECT());
-	if (CONDITION_NV)
-	{
+	if (CONDITION_NV) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4715,8 +4453,7 @@ static void ldinv_dir(void)
 static void ldinv_ind(void)
 {
 	UINT32 val = RMEM(INDIRECT_D(OP >> 8));
-	if (CONDITION_NV)
-	{
+	if (CONDITION_NV) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4726,8 +4463,7 @@ static void ldinv_ind(void)
 
 static void ldinv_imm(void)
 {
-	if (CONDITION_NV)
-	{
+	if (CONDITION_NV) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = (INT16)OP;
 		if (dreg >= TMR_BK)
@@ -4737,8 +4473,7 @@ static void ldinv_imm(void)
 
 static void ldiuf_reg(void)
 {
-	if (CONDITION_UF)
-	{
+	if (CONDITION_UF) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = IREG(OP & 31);
 		if (dreg >= TMR_BK)
@@ -4749,8 +4484,7 @@ static void ldiuf_reg(void)
 static void ldiuf_dir(void)
 {
 	UINT32 val = RMEM(DIRECT());
-	if (CONDITION_UF)
-	{
+	if (CONDITION_UF) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4761,8 +4495,7 @@ static void ldiuf_dir(void)
 static void ldiuf_ind(void)
 {
 	UINT32 val = RMEM(INDIRECT_D(OP >> 8));
-	if (CONDITION_UF)
-	{
+	if (CONDITION_UF) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4772,8 +4505,7 @@ static void ldiuf_ind(void)
 
 static void ldiuf_imm(void)
 {
-	if (CONDITION_UF)
-	{
+	if (CONDITION_UF) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = (INT16)OP;
 		if (dreg >= TMR_BK)
@@ -4783,8 +4515,7 @@ static void ldiuf_imm(void)
 
 static void ldinuf_reg(void)
 {
-	if (CONDITION_NUF)
-	{
+	if (CONDITION_NUF) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = IREG(OP & 31);
 		if (dreg >= TMR_BK)
@@ -4795,8 +4526,7 @@ static void ldinuf_reg(void)
 static void ldinuf_dir(void)
 {
 	UINT32 val = RMEM(DIRECT());
-	if (CONDITION_NUF)
-	{
+	if (CONDITION_NUF) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4807,8 +4537,7 @@ static void ldinuf_dir(void)
 static void ldinuf_ind(void)
 {
 	UINT32 val = RMEM(INDIRECT_D(OP >> 8));
-	if (CONDITION_NUF)
-	{
+	if (CONDITION_NUF) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4818,8 +4547,7 @@ static void ldinuf_ind(void)
 
 static void ldinuf_imm(void)
 {
-	if (CONDITION_NUF)
-	{
+	if (CONDITION_NUF) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = (INT16)OP;
 		if (dreg >= TMR_BK)
@@ -4829,8 +4557,7 @@ static void ldinuf_imm(void)
 
 static void ldiv_reg(void)
 {
-	if (CONDITION_V)
-	{
+	if (CONDITION_V) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = IREG(OP & 31);
 		if (dreg >= TMR_BK)
@@ -4841,8 +4568,7 @@ static void ldiv_reg(void)
 static void ldiv_dir(void)
 {
 	UINT32 val = RMEM(DIRECT());
-	if (CONDITION_V)
-	{
+	if (CONDITION_V) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4853,8 +4579,7 @@ static void ldiv_dir(void)
 static void ldiv_ind(void)
 {
 	UINT32 val = RMEM(INDIRECT_D(OP >> 8));
-	if (CONDITION_V)
-	{
+	if (CONDITION_V) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4864,8 +4589,7 @@ static void ldiv_ind(void)
 
 static void ldiv_imm(void)
 {
-	if (CONDITION_V)
-	{
+	if (CONDITION_V) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = (INT16)OP;
 		if (dreg >= TMR_BK)
@@ -4875,8 +4599,7 @@ static void ldiv_imm(void)
 
 static void ldinlv_reg(void)
 {
-	if (CONDITION_NLV)
-	{
+	if (CONDITION_NLV) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = IREG(OP & 31);
 		if (dreg >= TMR_BK)
@@ -4887,8 +4610,7 @@ static void ldinlv_reg(void)
 static void ldinlv_dir(void)
 {
 	UINT32 val = RMEM(DIRECT());
-	if (CONDITION_NLV)
-	{
+	if (CONDITION_NLV) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4899,8 +4621,7 @@ static void ldinlv_dir(void)
 static void ldinlv_ind(void)
 {
 	UINT32 val = RMEM(INDIRECT_D(OP >> 8));
-	if (CONDITION_NLV)
-	{
+	if (CONDITION_NLV) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4910,8 +4631,7 @@ static void ldinlv_ind(void)
 
 static void ldinlv_imm(void)
 {
-	if (CONDITION_NLV)
-	{
+	if (CONDITION_NLV) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = (INT16)OP;
 		if (dreg >= TMR_BK)
@@ -4921,8 +4641,7 @@ static void ldinlv_imm(void)
 
 static void ldilv_reg(void)
 {
-	if (CONDITION_LV)
-	{
+	if (CONDITION_LV) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = IREG(OP & 31);
 		if (dreg >= TMR_BK)
@@ -4933,8 +4652,7 @@ static void ldilv_reg(void)
 static void ldilv_dir(void)
 {
 	UINT32 val = RMEM(DIRECT());
-	if (CONDITION_LV)
-	{
+	if (CONDITION_LV) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4945,8 +4663,7 @@ static void ldilv_dir(void)
 static void ldilv_ind(void)
 {
 	UINT32 val = RMEM(INDIRECT_D(OP >> 8));
-	if (CONDITION_LV)
-	{
+	if (CONDITION_LV) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4956,8 +4673,7 @@ static void ldilv_ind(void)
 
 static void ldilv_imm(void)
 {
-	if (CONDITION_LV)
-	{
+	if (CONDITION_LV) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = (INT16)OP;
 		if (dreg >= TMR_BK)
@@ -4967,8 +4683,7 @@ static void ldilv_imm(void)
 
 static void ldinluf_reg(void)
 {
-	if (CONDITION_NLUF)
-	{
+	if (CONDITION_NLUF) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = IREG(OP & 31);
 		if (dreg >= TMR_BK)
@@ -4979,8 +4694,7 @@ static void ldinluf_reg(void)
 static void ldinluf_dir(void)
 {
 	UINT32 val = RMEM(DIRECT());
-	if (CONDITION_NLUF)
-	{
+	if (CONDITION_NLUF) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -4991,8 +4705,7 @@ static void ldinluf_dir(void)
 static void ldinluf_ind(void)
 {
 	UINT32 val = RMEM(INDIRECT_D(OP >> 8));
-	if (CONDITION_NLUF)
-	{
+	if (CONDITION_NLUF) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -5002,8 +4715,7 @@ static void ldinluf_ind(void)
 
 static void ldinluf_imm(void)
 {
-	if (CONDITION_NLUF)
-	{
+	if (CONDITION_NLUF) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = (INT16)OP;
 		if (dreg >= TMR_BK)
@@ -5013,8 +4725,7 @@ static void ldinluf_imm(void)
 
 static void ldiluf_reg(void)
 {
-	if (CONDITION_LUF)
-	{
+	if (CONDITION_LUF) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = IREG(OP & 31);
 		if (dreg >= TMR_BK)
@@ -5025,8 +4736,7 @@ static void ldiluf_reg(void)
 static void ldiluf_dir(void)
 {
 	UINT32 val = RMEM(DIRECT());
-	if (CONDITION_LUF)
-	{
+	if (CONDITION_LUF) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -5037,8 +4747,7 @@ static void ldiluf_dir(void)
 static void ldiluf_ind(void)
 {
 	UINT32 val = RMEM(INDIRECT_D(OP >> 8));
-	if (CONDITION_LUF)
-	{
+	if (CONDITION_LUF) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -5048,8 +4757,7 @@ static void ldiluf_ind(void)
 
 static void ldiluf_imm(void)
 {
-	if (CONDITION_LUF)
-	{
+	if (CONDITION_LUF) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = (INT16)OP;
 		if (dreg >= TMR_BK)
@@ -5059,8 +4767,7 @@ static void ldiluf_imm(void)
 
 static void ldizuf_reg(void)
 {
-	if (CONDITION_ZUF)
-	{
+	if (CONDITION_ZUF) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = IREG(OP & 31);
 		if (dreg >= TMR_BK)
@@ -5071,8 +4778,7 @@ static void ldizuf_reg(void)
 static void ldizuf_dir(void)
 {
 	UINT32 val = RMEM(DIRECT());
-	if (CONDITION_ZUF)
-	{
+	if (CONDITION_ZUF) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -5083,8 +4789,7 @@ static void ldizuf_dir(void)
 static void ldizuf_ind(void)
 {
 	UINT32 val = RMEM(INDIRECT_D(OP >> 8));
-	if (CONDITION_ZUF)
-	{
+	if (CONDITION_ZUF) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = val;
 		if (dreg >= TMR_BK)
@@ -5094,16 +4799,13 @@ static void ldizuf_ind(void)
 
 static void ldizuf_imm(void)
 {
-	if (CONDITION_ZUF)
-	{
+	if (CONDITION_ZUF) {
 		int dreg = (OP >> 16) & 31;
 		IREG(dreg) = (INT16)OP;
 		if (dreg >= TMR_BK)
 			update_special(dreg);
 	}
 }
-
-
 
 INLINE void execute_delayed(UINT32 newpc)
 {
@@ -5117,8 +4819,7 @@ INLINE void execute_delayed(UINT32 newpc)
 	UPDATEPC(tms32031.pc);
 
 	tms32031.delayed = 0;
-	if (tms32031.irq_pending)
-	{
+	if (tms32031.irq_pending) {
 		tms32031.irq_pending = 0;
 		check_irqs();
 	}
@@ -5128,7 +4829,7 @@ static void br_imm(void)
 {
 	tms32031.pc = OP & 0xffffff;
 	UPDATEPC(tms32031.pc);
-	tms32031_icount -= 3*2;
+	tms32031_icount -= 3 * 2;
 }
 
 static void brd_imm(void)
@@ -5141,7 +4842,7 @@ static void call_imm(void)
 	WMEM(++IREG(TMR_SP), tms32031.pc);
 	tms32031.pc = OP & 0xffffff;
 	UPDATEPC(tms32031.pc);
-	tms32031_icount -= 3*2;
+	tms32031_icount -= 3 * 2;
 }
 
 static void rptb_imm(void)
@@ -5149,18 +4850,17 @@ static void rptb_imm(void)
 	IREG(TMR_RS) = tms32031.pc;
 	IREG(TMR_RE) = OP & 0xffffff;
 	IREG(TMR_ST) |= RMFLAG;
-	tms32031_icount -= 3*2;
+	tms32031_icount -= 3 * 2;
 }
 
 static void swi(void) { unimplemented(); }
 
 static void brc_reg(void)
 {
-	if (condition(OP >> 16))
-	{
+	if (condition(OP >> 16)) {
 		tms32031.pc = IREG(OP & 31);
 		UPDATEPC(tms32031.pc);
-		tms32031_icount -= 3*2;
+		tms32031_icount -= 3 * 2;
 	}
 }
 
@@ -5172,11 +4872,10 @@ static void brcd_reg(void)
 
 static void brc_imm(void)
 {
-	if (condition(OP >> 16))
-	{
+	if (condition(OP >> 16)) {
 		tms32031.pc += (INT16)OP;
 		UPDATEPC(tms32031.pc);
-		tms32031_icount -= 3*2;
+		tms32031_icount -= 3 * 2;
 	}
 }
 
@@ -5191,11 +4890,10 @@ static void dbc_reg(void)
 	int reg = TMR_AR0 + ((OP >> 22) & 7);
 	int res = (IREG(reg) - 1) & 0xffffff;
 	IREG(reg) = res | (IREG(reg) & 0xff000000);
-	if (condition(OP >> 16) && !(res & 0x800000))
-	{
+	if (condition(OP >> 16) && !(res & 0x800000)) {
 		tms32031.pc = IREG(OP & 31);
 		UPDATEPC(tms32031.pc);
-		tms32031_icount -= 3*2;
+		tms32031_icount -= 3 * 2;
 	}
 }
 
@@ -5213,11 +4911,10 @@ static void dbc_imm(void)
 	int reg = TMR_AR0 + ((OP >> 22) & 7);
 	int res = (IREG(reg) - 1) & 0xffffff;
 	IREG(reg) = res | (IREG(reg) & 0xff000000);
-	if (condition(OP >> 16) && !(res & 0x800000))
-	{
+	if (condition(OP >> 16) && !(res & 0x800000)) {
 		tms32031.pc += (INT16)OP;
 		UPDATEPC(tms32031.pc);
-		tms32031_icount -= 3*2;
+		tms32031_icount -= 3 * 2;
 	}
 }
 
@@ -5232,23 +4929,21 @@ static void dbcd_imm(void)
 
 static void callc_reg(void)
 {
-	if (condition(OP >> 16))
-	{
+	if (condition(OP >> 16)) {
 		WMEM(++IREG(TMR_SP), tms32031.pc);
 		tms32031.pc = IREG(OP & 31);
 		UPDATEPC(tms32031.pc);
-		tms32031_icount -= 3*2;
+		tms32031_icount -= 3 * 2;
 	}
 }
 
 static void callc_imm(void)
 {
-	if (condition(OP >> 16))
-	{
+	if (condition(OP >> 16)) {
 		WMEM(++IREG(TMR_SP), tms32031.pc);
 		tms32031.pc += (INT16)OP;
 		UPDATEPC(tms32031.pc);
-		tms32031_icount -= 3*2;
+		tms32031_icount -= 3 * 2;
 	}
 }
 
@@ -5263,7 +4958,7 @@ static void trap(int trapnum)
 	else
 		tms32031.pc = RMEM(trapnum);
 	UPDATEPC(tms32031.pc);
-	tms32031_icount -= 4*2;
+	tms32031_icount -= 4 * 2;
 }
 
 static void trapc(void)
@@ -5274,26 +4969,22 @@ static void trapc(void)
 
 static void retic_reg(void)
 {
-	if (condition(OP >> 16))
-	{
+	if (condition(OP >> 16)) {
 		tms32031.pc = RMEM(IREG(TMR_SP)--);
 		UPDATEPC(tms32031.pc);
 		IREG(TMR_ST) |= GIEFLAG;
-		tms32031_icount -= 3*2;
+		tms32031_icount -= 3 * 2;
 	}
 }
 
 static void retsc_reg(void)
 {
-	if (condition(OP >> 16))
-	{
+	if (condition(OP >> 16)) {
 		tms32031.pc = RMEM(IREG(TMR_SP)--);
 		UPDATEPC(tms32031.pc);
-		tms32031_icount -= 3*2;
+		tms32031_icount -= 3 * 2;
 	}
 }
-
-
 
 static void mpyaddf_0(void)
 {
@@ -5410,11 +5101,10 @@ static void mpyaddi_0(void)
 	UINT32 ares = src1 + src2;
 
 	CLR_NZVUF();
-	if (OVM)
-	{
+	if (OVM) {
 		if (mres < -(INT64)0x80000000 || mres > (INT64)0x7fffffff)
 			mres = (mres < 0) ? 0x80000000 : 0x7fffffff;
-		if (OVERFLOW_ADD(src1,src2,ares))
+		if (OVERFLOW_ADD(src1, src2, ares))
 			ares = ((INT32)src1 < 0) ? 0x80000000 : 0x7fffffff;
 	}
 	IREG((OP >> 23) & 1) = mres;
@@ -5433,11 +5123,10 @@ static void mpyaddi_1(void)
 	UINT32 ares = src4 + src2;
 
 	CLR_NZVUF();
-	if (OVM)
-	{
+	if (OVM) {
 		if (mres < -(INT64)0x80000000 || mres > (INT64)0x7fffffff)
 			mres = (mres < 0) ? 0x80000000 : 0x7fffffff;
-		if (OVERFLOW_ADD(src4,src2,ares))
+		if (OVERFLOW_ADD(src4, src2, ares))
 			ares = ((INT32)src4 < 0) ? 0x80000000 : 0x7fffffff;
 	}
 	IREG((OP >> 23) & 1) = mres;
@@ -5456,11 +5145,10 @@ static void mpyaddi_2(void)
 	UINT32 ares = src3 + src4;
 
 	CLR_NZVUF();
-	if (OVM)
-	{
+	if (OVM) {
 		if (mres < -(INT64)0x80000000 || mres > (INT64)0x7fffffff)
 			mres = (mres < 0) ? 0x80000000 : 0x7fffffff;
-		if (OVERFLOW_ADD(src3,src4,ares))
+		if (OVERFLOW_ADD(src3, src4, ares))
 			ares = ((INT32)src3 < 0) ? 0x80000000 : 0x7fffffff;
 	}
 	IREG((OP >> 23) & 1) = mres;
@@ -5479,11 +5167,10 @@ static void mpyaddi_3(void)
 	UINT32 ares = src2 + src4;
 
 	CLR_NZVUF();
-	if (OVM)
-	{
+	if (OVM) {
 		if (mres < -(INT64)0x80000000 || mres > (INT64)0x7fffffff)
 			mres = (mres < 0) ? 0x80000000 : 0x7fffffff;
-		if (OVERFLOW_ADD(src2,src4,ares))
+		if (OVERFLOW_ADD(src2, src4, ares))
 			ares = ((INT32)src2 < 0) ? 0x80000000 : 0x7fffffff;
 	}
 	IREG((OP >> 23) & 1) = mres;
@@ -5502,11 +5189,10 @@ static void mpysubi_0(void)
 	UINT32 ares = src1 - src2;
 
 	CLR_NZVUF();
-	if (OVM)
-	{
+	if (OVM) {
 		if (mres < -(INT64)0x80000000 || mres > (INT64)0x7fffffff)
 			mres = (mres < 0) ? 0x80000000 : 0x7fffffff;
-		if (OVERFLOW_SUB(src1,src2,ares))
+		if (OVERFLOW_SUB(src1, src2, ares))
 			ares = ((INT32)src1 < 0) ? 0x80000000 : 0x7fffffff;
 	}
 	IREG((OP >> 23) & 1) = mres;
@@ -5525,11 +5211,10 @@ static void mpysubi_1(void)
 	UINT32 ares = src4 - src2;
 
 	CLR_NZVUF();
-	if (OVM)
-	{
+	if (OVM) {
 		if (mres < -(INT64)0x80000000 || mres > (INT64)0x7fffffff)
 			mres = (mres < 0) ? 0x80000000 : 0x7fffffff;
-		if (OVERFLOW_SUB(src4,src2,ares))
+		if (OVERFLOW_SUB(src4, src2, ares))
 			ares = ((INT32)src4 < 0) ? 0x80000000 : 0x7fffffff;
 	}
 	IREG((OP >> 23) & 1) = mres;
@@ -5548,11 +5233,10 @@ static void mpysubi_2(void)
 	UINT32 ares = src3 - src4;
 
 	CLR_NZVUF();
-	if (OVM)
-	{
+	if (OVM) {
 		if (mres < -(INT64)0x80000000 || mres > (INT64)0x7fffffff)
 			mres = (mres < 0) ? 0x80000000 : 0x7fffffff;
-		if (OVERFLOW_SUB(src3,src4,ares))
+		if (OVERFLOW_SUB(src3, src4, ares))
 			ares = ((INT32)src3 < 0) ? 0x80000000 : 0x7fffffff;
 	}
 	IREG((OP >> 23) & 1) = mres;
@@ -5571,11 +5255,10 @@ static void mpysubi_3(void)
 	UINT32 ares = src2 - src4;
 
 	CLR_NZVUF();
-	if (OVM)
-	{
+	if (OVM) {
 		if (mres < -(INT64)0x80000000 || mres > (INT64)0x7fffffff)
 			mres = (mres < 0) ? 0x80000000 : 0x7fffffff;
-		if (OVERFLOW_SUB(src2,src4,ares))
+		if (OVERFLOW_SUB(src2, src4, ares))
 			ares = ((INT32)src2 < 0) ? 0x80000000 : 0x7fffffff;
 	}
 	IREG((OP >> 23) & 1) = mres;
@@ -5873,527 +5556,526 @@ static void xor3sti(void)
 	UPDATE_DEF();
 }
 
-
-
 void (*tms32031ops[])(void) =
 {
-	absf_reg,		absf_dir,		absf_ind,		absf_imm,		/* 0x00 */
-	absi_reg,		absi_dir,		absi_ind,		absi_imm,
-	addc_reg,		addc_dir,		addc_ind,		addc_imm,
-	addf_reg,		addf_dir,		addf_ind,		addf_imm,
-	addi_reg,		addi_dir,		addi_ind,		addi_imm,
-	and_reg,		and_dir,		and_ind,		and_imm,
-	andn_reg,		andn_dir,		andn_ind,		andn_imm,
-	ash_reg,		ash_dir,		ash_ind,		ash_imm,
-	cmpf_reg,		cmpf_dir,		cmpf_ind,		cmpf_imm,		/* 0x08 */
-	cmpi_reg,		cmpi_dir,		cmpi_ind,		cmpi_imm,
-	fix_reg,		fix_dir,		fix_ind,		fix_imm,
-	float_reg,		float_dir,		float_ind,		float_imm,
-	idle,			idle,			idle,			idle,
-	lde_reg,		lde_dir,		lde_ind,		lde_imm,
-	ldf_reg,		ldf_dir,		ldf_ind,		ldf_imm,
-	illegal,		ldfi_dir,		ldfi_ind,		illegal,
-	ldi_reg,		ldi_dir,		ldi_ind,		ldi_imm,		/* 0x10 */
-	illegal,		ldii_dir,		ldii_ind,		illegal,
-	ldm_reg,		ldm_dir,		ldm_ind,		ldm_imm,
-	lsh_reg,		lsh_dir,		lsh_ind,		lsh_imm,
-	mpyf_reg,		mpyf_dir,		mpyf_ind,		mpyf_imm,
-	mpyi_reg,		mpyi_dir,		mpyi_ind,		mpyi_imm,
-	negb_reg,		negb_dir,		negb_ind,		negb_imm,
-	negf_reg,		negf_dir,		negf_ind,		negf_imm,
-	negi_reg,		negi_dir,		negi_ind,		negi_imm,		/* 0x18 */
-	nop_reg,		illegal,		nop_ind,		illegal,
-	norm_reg,		norm_dir,		norm_ind,		norm_imm,
-	not_reg,		not_dir,		not_ind,		not_imm,
-	illegal,		pop,			illegal,		illegal,
-	illegal,		popf,			illegal,		illegal,
-	illegal,		push,			illegal,		illegal,
-	illegal,		pushf,			illegal,		illegal,
-	or_reg,			or_dir,			or_ind,			or_imm,			/* 0x20 */
-	maxspeed,		maxspeed,		maxspeed,		maxspeed,
-	rnd_reg,		rnd_dir,		rnd_ind,		rnd_imm,
-	illegal,		illegal,		illegal,		rol,
-	illegal,		illegal,		illegal,		rolc,
-	illegal,		illegal,		illegal,		ror,
-	illegal,		illegal,		illegal,		rorc,
-	rtps_reg,		rtps_dir,		rtps_ind,		rtps_imm,
-	illegal,		stf_dir,		stf_ind,		illegal,		/* 0x28 */
-	illegal,		stfi_dir,		stfi_ind,		illegal,
-	illegal,		sti_dir,		sti_ind,		illegal,
-	illegal,		stii_dir,		stii_ind,		illegal,
-	sigi,			illegal,		illegal,		illegal,
-	subb_reg,		subb_dir,		subb_ind,		subb_imm,
-	subc_reg,		subc_dir,		subc_ind,		subc_imm,
-	subf_reg,		subf_dir,		subf_ind,		subf_imm,
-	subi_reg,		subi_dir,		subi_ind,		subi_imm,		/* 0x30 */
-	subrb_reg,		subrb_dir,		subrb_ind,		subrb_imm,
-	subrf_reg,		subrf_dir,		subrf_ind,		subrf_imm,
-	subri_reg,		subri_dir,		subri_ind,		subri_imm,
-	tstb_reg,		tstb_dir,		tstb_ind,		tstb_imm,
-	xor_reg,		xor_dir,		xor_ind,		xor_imm,
-	illegal,		iack_dir,		iack_ind,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,		/* 0x38 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
+	absf_reg, absf_dir, absf_ind, absf_imm, /* 0x00 */
+	absi_reg, absi_dir, absi_ind, absi_imm,
+	addc_reg, addc_dir, addc_ind, addc_imm,
+	addf_reg, addf_dir, addf_ind, addf_imm,
+	addi_reg, addi_dir, addi_ind, addi_imm,
+	and_reg, and_dir, and_ind, and_imm,
+	andn_reg, andn_dir, andn_ind, andn_imm,
+	ash_reg, ash_dir, ash_ind, ash_imm,
+	cmpf_reg, cmpf_dir, cmpf_ind, cmpf_imm, /* 0x08 */
+	cmpi_reg, cmpi_dir, cmpi_ind, cmpi_imm,
+	fix_reg, fix_dir, fix_ind, fix_imm,
+	float_reg, float_dir, float_ind, float_imm,
+	idle, idle, idle, idle,
+	lde_reg, lde_dir, lde_ind, lde_imm,
+	ldf_reg, ldf_dir, ldf_ind, ldf_imm,
+	illegal, ldfi_dir, ldfi_ind, illegal,
+	ldi_reg, ldi_dir, ldi_ind, ldi_imm, /* 0x10 */
+	illegal, ldii_dir, ldii_ind, illegal,
+	ldm_reg, ldm_dir, ldm_ind, ldm_imm,
+	lsh_reg, lsh_dir, lsh_ind, lsh_imm,
+	mpyf_reg, mpyf_dir, mpyf_ind, mpyf_imm,
+	mpyi_reg, mpyi_dir, mpyi_ind, mpyi_imm,
+	negb_reg, negb_dir, negb_ind, negb_imm,
+	negf_reg, negf_dir, negf_ind, negf_imm,
+	negi_reg, negi_dir, negi_ind, negi_imm, /* 0x18 */
+	nop_reg, illegal, nop_ind, illegal,
+	norm_reg, norm_dir, norm_ind, norm_imm,
+	not_reg, not_dir, not_ind, not_imm,
+	illegal, pop, illegal, illegal,
+	illegal, popf, illegal, illegal,
+	illegal, push, illegal, illegal,
+	illegal, pushf, illegal, illegal,
+	or_reg, or_dir, or_ind, or_imm, /* 0x20 */
+	maxspeed, maxspeed, maxspeed, maxspeed,
+	rnd_reg, rnd_dir, rnd_ind, rnd_imm,
+	illegal, illegal, illegal, rol,
+	illegal, illegal, illegal, rolc,
+	illegal, illegal, illegal, ror,
+	illegal, illegal, illegal, rorc,
+	rtps_reg, rtps_dir, rtps_ind, rtps_imm,
+	illegal, stf_dir, stf_ind, illegal, /* 0x28 */
+	illegal, stfi_dir, stfi_ind, illegal,
+	illegal, sti_dir, sti_ind, illegal,
+	illegal, stii_dir, stii_ind, illegal,
+	sigi, illegal, illegal, illegal,
+	subb_reg, subb_dir, subb_ind, subb_imm,
+	subc_reg, subc_dir, subc_ind, subc_imm,
+	subf_reg, subf_dir, subf_ind, subf_imm,
+	subi_reg, subi_dir, subi_ind, subi_imm, /* 0x30 */
+	subrb_reg, subrb_dir, subrb_ind, subrb_imm,
+	subrf_reg, subrf_dir, subrf_ind, subrf_imm,
+	subri_reg, subri_dir, subri_ind, subri_imm,
+	tstb_reg, tstb_dir, tstb_ind, tstb_imm,
+	xor_reg, xor_dir, xor_ind, xor_imm,
+	illegal, iack_dir, iack_ind, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal, /* 0x38 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
 
-	addc3_regreg,	addc3_indreg,	addc3_regind,	addc3_indind,	/* 0x40 */
-	addf3_regreg,	addf3_indreg,	addf3_regind,	addf3_indind,
-	addi3_regreg,	addi3_indreg,	addi3_regind,	addi3_indind,
-	and3_regreg,	and3_indreg,	and3_regind,	and3_indind,
-	andn3_regreg,	andn3_indreg,	andn3_regind,	andn3_indind,
-	ash3_regreg,	ash3_indreg,	ash3_regind,	ash3_indind,
-	cmpf3_regreg,	cmpf3_indreg,	cmpf3_regind,	cmpf3_indind,
-	cmpi3_regreg,	cmpi3_indreg,	cmpi3_regind,	cmpi3_indind,
-	lsh3_regreg,	lsh3_indreg,	lsh3_regind,	lsh3_indind,	/* 0x48 */
-	mpyf3_regreg,	mpyf3_indreg,	mpyf3_regind,	mpyf3_indind,
-	mpyi3_regreg,	mpyi3_indreg,	mpyi3_regind,	mpyi3_indind,
-	or3_regreg,		or3_indreg,		or3_regind,		or3_indind,
-	subb3_regreg,	subb3_indreg,	subb3_regind,	subb3_indind,
-	subf3_regreg,	subf3_indreg,	subf3_regind,	subf3_indind,
-	subi3_regreg,	subi3_indreg,	subi3_regind,	subi3_indind,
-	tstb3_regreg,	tstb3_indreg,	tstb3_regind,	tstb3_indind,
-	xor3_regreg,	xor3_indreg,	xor3_regind,	xor3_indind,	/* 0x50 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,		/* 0x58 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,		/* 0x60 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,		/* 0x68 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,		/* 0x70 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,		/* 0x78 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
+	addc3_regreg, addc3_indreg, addc3_regind, addc3_indind, /* 0x40 */
+	addf3_regreg, addf3_indreg, addf3_regind, addf3_indind,
+	addi3_regreg, addi3_indreg, addi3_regind, addi3_indind,
+	and3_regreg, and3_indreg, and3_regind, and3_indind,
+	andn3_regreg, andn3_indreg, andn3_regind, andn3_indind,
+	ash3_regreg, ash3_indreg, ash3_regind, ash3_indind,
+	cmpf3_regreg, cmpf3_indreg, cmpf3_regind, cmpf3_indind,
+	cmpi3_regreg, cmpi3_indreg, cmpi3_regind, cmpi3_indind,
+	lsh3_regreg, lsh3_indreg, lsh3_regind, lsh3_indind, /* 0x48 */
+	mpyf3_regreg, mpyf3_indreg, mpyf3_regind, mpyf3_indind,
+	mpyi3_regreg, mpyi3_indreg, mpyi3_regind, mpyi3_indind,
+	or3_regreg, or3_indreg, or3_regind, or3_indind,
+	subb3_regreg, subb3_indreg, subb3_regind, subb3_indind,
+	subf3_regreg, subf3_indreg, subf3_regind, subf3_indind,
+	subi3_regreg, subi3_indreg, subi3_regind, subi3_indind,
+	tstb3_regreg, tstb3_indreg, tstb3_regind, tstb3_indind,
+	xor3_regreg, xor3_indreg, xor3_regind, xor3_indind, /* 0x50 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal, /* 0x58 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal, /* 0x60 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal, /* 0x68 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal, /* 0x70 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal, /* 0x78 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
 
-	ldfu_reg,		ldfu_dir,		ldfu_ind,		ldfu_imm,		/* 0x80 */
-	ldflo_reg,		ldflo_dir,		ldflo_ind,		ldflo_imm,
-	ldfls_reg,		ldfls_dir,		ldfls_ind,		ldfls_imm,
-	ldfhi_reg,		ldfhi_dir,		ldfhi_ind,		ldfhi_imm,
-	ldfhs_reg,		ldfhs_dir,		ldfhs_ind,		ldfhs_imm,
-	ldfeq_reg,		ldfeq_dir,		ldfeq_ind,		ldfeq_imm,
-	ldfne_reg,		ldfne_dir,		ldfne_ind,		ldfne_imm,
-	ldflt_reg,		ldflt_dir,		ldflt_ind,		ldflt_imm,
-	ldfle_reg,		ldfle_dir,		ldfle_ind,		ldfle_imm,		/* 0x88 */
-	ldfgt_reg,		ldfgt_dir,		ldfgt_ind,		ldfgt_imm,
-	ldfge_reg,		ldfge_dir,		ldfge_ind,		ldfge_imm,
-	illegal,		illegal,		illegal,		illegal,
-	ldfnv_reg,		ldfnv_dir,		ldfnv_ind,		ldfnv_imm,
-	ldfv_reg,		ldfv_dir,		ldfv_ind,		ldfv_imm,
-	ldfnuf_reg,		ldfnuf_dir,		ldfnuf_ind,		ldfnuf_imm,
-	ldfuf_reg,		ldfuf_dir,		ldfuf_ind,		ldfuf_imm,
-	ldfnlv_reg,		ldfnlv_dir,		ldfnlv_ind,		ldfnlv_imm,		/* 0x90 */
-	ldflv_reg,		ldflv_dir,		ldflv_ind,		ldflv_imm,
-	ldfnluf_reg,	ldfnluf_dir,	ldfnluf_ind,	ldfnluf_imm,
-	ldfluf_reg,		ldfluf_dir,		ldfluf_ind,		ldfluf_imm,
-	ldfzuf_reg,		ldfzuf_dir,		ldfzuf_ind,		ldfzuf_imm,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,		/* 0x98 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	ldiu_reg,		ldiu_dir,		ldiu_ind,		ldiu_imm,		/* 0xa0 */
-	ldilo_reg,		ldilo_dir,		ldilo_ind,		ldilo_imm,
-	ldils_reg,		ldils_dir,		ldils_ind,		ldils_imm,
-	ldihi_reg,		ldihi_dir,		ldihi_ind,		ldihi_imm,
-	ldihs_reg,		ldihs_dir,		ldihs_ind,		ldihs_imm,
-	ldieq_reg,		ldieq_dir,		ldieq_ind,		ldieq_imm,
-	ldine_reg,		ldine_dir,		ldine_ind,		ldine_imm,
-	ldilt_reg,		ldilt_dir,		ldilt_ind,		ldilt_imm,
-	ldile_reg,		ldile_dir,		ldile_ind,		ldile_imm,		/* 0xa8 */
-	ldigt_reg,		ldigt_dir,		ldigt_ind,		ldigt_imm,
-	ldige_reg,		ldige_dir,		ldige_ind,		ldige_imm,
-	illegal,		illegal,		illegal,		illegal,
-	ldinv_reg,		ldinv_dir,		ldinv_ind,		ldinv_imm,
-	ldiv_reg,		ldiv_dir,		ldiv_ind,		ldiv_imm,
-	ldinuf_reg,		ldinuf_dir,		ldinuf_ind,		ldinuf_imm,
-	ldiuf_reg,		ldiuf_dir,		ldiuf_ind,		ldiuf_imm,
-	ldinlv_reg,		ldinlv_dir,		ldinlv_ind,		ldinlv_imm,		/* 0xb0 */
-	ldilv_reg,		ldilv_dir,		ldilv_ind,		ldilv_imm,
-	ldinluf_reg,	ldinluf_dir,	ldinluf_ind,	ldinluf_imm,
-	ldiluf_reg,		ldiluf_dir,		ldiluf_ind,		ldiluf_imm,
-	ldizuf_reg,		ldizuf_dir,		ldizuf_ind,		ldizuf_imm,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,		/* 0xb8 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
+	ldfu_reg, ldfu_dir, ldfu_ind, ldfu_imm, /* 0x80 */
+	ldflo_reg, ldflo_dir, ldflo_ind, ldflo_imm,
+	ldfls_reg, ldfls_dir, ldfls_ind, ldfls_imm,
+	ldfhi_reg, ldfhi_dir, ldfhi_ind, ldfhi_imm,
+	ldfhs_reg, ldfhs_dir, ldfhs_ind, ldfhs_imm,
+	ldfeq_reg, ldfeq_dir, ldfeq_ind, ldfeq_imm,
+	ldfne_reg, ldfne_dir, ldfne_ind, ldfne_imm,
+	ldflt_reg, ldflt_dir, ldflt_ind, ldflt_imm,
+	ldfle_reg, ldfle_dir, ldfle_ind, ldfle_imm, /* 0x88 */
+	ldfgt_reg, ldfgt_dir, ldfgt_ind, ldfgt_imm,
+	ldfge_reg, ldfge_dir, ldfge_ind, ldfge_imm,
+	illegal, illegal, illegal, illegal,
+	ldfnv_reg, ldfnv_dir, ldfnv_ind, ldfnv_imm,
+	ldfv_reg, ldfv_dir, ldfv_ind, ldfv_imm,
+	ldfnuf_reg, ldfnuf_dir, ldfnuf_ind, ldfnuf_imm,
+	ldfuf_reg, ldfuf_dir, ldfuf_ind, ldfuf_imm,
+	ldfnlv_reg, ldfnlv_dir, ldfnlv_ind, ldfnlv_imm, /* 0x90 */
+	ldflv_reg, ldflv_dir, ldflv_ind, ldflv_imm,
+	ldfnluf_reg, ldfnluf_dir, ldfnluf_ind, ldfnluf_imm,
+	ldfluf_reg, ldfluf_dir, ldfluf_ind, ldfluf_imm,
+	ldfzuf_reg, ldfzuf_dir, ldfzuf_ind, ldfzuf_imm,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal, /* 0x98 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	ldiu_reg, ldiu_dir, ldiu_ind, ldiu_imm, /* 0xa0 */
+	ldilo_reg, ldilo_dir, ldilo_ind, ldilo_imm,
+	ldils_reg, ldils_dir, ldils_ind, ldils_imm,
+	ldihi_reg, ldihi_dir, ldihi_ind, ldihi_imm,
+	ldihs_reg, ldihs_dir, ldihs_ind, ldihs_imm,
+	ldieq_reg, ldieq_dir, ldieq_ind, ldieq_imm,
+	ldine_reg, ldine_dir, ldine_ind, ldine_imm,
+	ldilt_reg, ldilt_dir, ldilt_ind, ldilt_imm,
+	ldile_reg, ldile_dir, ldile_ind, ldile_imm, /* 0xa8 */
+	ldigt_reg, ldigt_dir, ldigt_ind, ldigt_imm,
+	ldige_reg, ldige_dir, ldige_ind, ldige_imm,
+	illegal, illegal, illegal, illegal,
+	ldinv_reg, ldinv_dir, ldinv_ind, ldinv_imm,
+	ldiv_reg, ldiv_dir, ldiv_ind, ldiv_imm,
+	ldinuf_reg, ldinuf_dir, ldinuf_ind, ldinuf_imm,
+	ldiuf_reg, ldiuf_dir, ldiuf_ind, ldiuf_imm,
+	ldinlv_reg, ldinlv_dir, ldinlv_ind, ldinlv_imm, /* 0xb0 */
+	ldilv_reg, ldilv_dir, ldilv_ind, ldilv_imm,
+	ldinluf_reg, ldinluf_dir, ldinluf_ind, ldinluf_imm,
+	ldiluf_reg, ldiluf_dir, ldiluf_ind, ldiluf_imm,
+	ldizuf_reg, ldizuf_dir, ldizuf_ind, ldizuf_imm,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal, /* 0xb8 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
 
-	br_imm,			br_imm,			br_imm,			br_imm,			/* 0xc0 */
-	br_imm,			br_imm,			br_imm,			br_imm,
-	brd_imm,		brd_imm,		brd_imm,		brd_imm,
-	brd_imm,		brd_imm,		brd_imm,		brd_imm,
-	call_imm,		call_imm,		call_imm,		call_imm,
-	call_imm,		call_imm,		call_imm,		call_imm,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	rptb_imm,		rptb_imm,		rptb_imm,		rptb_imm,		/* 0xc8 */
-	rptb_imm,		rptb_imm,		rptb_imm,		rptb_imm,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	swi,			illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	brc_reg,		brcd_reg,		illegal,		illegal,		/* 0xd0 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	brc_imm,		brcd_imm,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	dbc_reg,		dbcd_reg,		dbc_reg,		dbcd_reg,		/* 0xd8 */
-	dbc_reg,		dbcd_reg,		dbc_reg,		dbcd_reg,
-	dbc_reg,		dbcd_reg,		dbc_reg,		dbcd_reg,
-	dbc_reg,		dbcd_reg,		dbc_reg,		dbcd_reg,
-	dbc_imm,		dbcd_imm,		dbc_imm,		dbcd_imm,
-	dbc_imm,		dbcd_imm,		dbc_imm,		dbcd_imm,
-	dbc_imm,		dbcd_imm,		dbc_imm,		dbcd_imm,
-	dbc_imm,		dbcd_imm,		dbc_imm,		dbcd_imm,
-	callc_reg,		illegal,		illegal,		illegal,		/* 0xe0 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	callc_imm,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	trapc,			illegal,		illegal,		illegal,		/* 0xe8 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	retic_reg,		illegal,		illegal,		illegal,		/* 0xf0 */
-	retsc_reg,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,		/* 0xf8 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
+	br_imm, br_imm, br_imm, br_imm, /* 0xc0 */
+	br_imm, br_imm, br_imm, br_imm,
+	brd_imm, brd_imm, brd_imm, brd_imm,
+	brd_imm, brd_imm, brd_imm, brd_imm,
+	call_imm, call_imm, call_imm, call_imm,
+	call_imm, call_imm, call_imm, call_imm,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	rptb_imm, rptb_imm, rptb_imm, rptb_imm, /* 0xc8 */
+	rptb_imm, rptb_imm, rptb_imm, rptb_imm,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	swi, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	brc_reg, brcd_reg, illegal, illegal, /* 0xd0 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	brc_imm, brcd_imm, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	dbc_reg, dbcd_reg, dbc_reg, dbcd_reg, /* 0xd8 */
+	dbc_reg, dbcd_reg, dbc_reg, dbcd_reg,
+	dbc_reg, dbcd_reg, dbc_reg, dbcd_reg,
+	dbc_reg, dbcd_reg, dbc_reg, dbcd_reg,
+	dbc_imm, dbcd_imm, dbc_imm, dbcd_imm,
+	dbc_imm, dbcd_imm, dbc_imm, dbcd_imm,
+	dbc_imm, dbcd_imm, dbc_imm, dbcd_imm,
+	dbc_imm, dbcd_imm, dbc_imm, dbcd_imm,
+	callc_reg, illegal, illegal, illegal, /* 0xe0 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	callc_imm, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	trapc, illegal, illegal, illegal, /* 0xe8 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	retic_reg, illegal, illegal, illegal, /* 0xf0 */
+	retsc_reg, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal, /* 0xf8 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
 
-	mpyaddf_0,		mpyaddf_0,		mpyaddf_0,		mpyaddf_0,		/* 0x100 */
-	mpyaddf_0,		mpyaddf_0,		mpyaddf_0,		mpyaddf_0,
-	mpyaddf_1,		mpyaddf_1,		mpyaddf_1,		mpyaddf_1,
-	mpyaddf_1,		mpyaddf_1,		mpyaddf_1,		mpyaddf_1,
-	mpyaddf_2,		mpyaddf_2,		mpyaddf_2,		mpyaddf_2,
-	mpyaddf_2,		mpyaddf_2,		mpyaddf_2,		mpyaddf_2,
-	mpyaddf_3,		mpyaddf_3,		mpyaddf_3,		mpyaddf_3,
-	mpyaddf_3,		mpyaddf_3,		mpyaddf_3,		mpyaddf_3,
-	mpysubf_0,		mpysubf_0,		mpysubf_0,		mpysubf_0,		/* 0x108 */
-	mpysubf_0,		mpysubf_0,		mpysubf_0,		mpysubf_0,
-	mpysubf_1,		mpysubf_1,		mpysubf_1,		mpysubf_1,
-	mpysubf_1,		mpysubf_1,		mpysubf_1,		mpysubf_1,
-	mpysubf_2,		mpysubf_2,		mpysubf_2,		mpysubf_2,
-	mpysubf_2,		mpysubf_2,		mpysubf_2,		mpysubf_2,
-	mpysubf_3,		mpysubf_3,		mpysubf_3,		mpysubf_3,
-	mpysubf_3,		mpysubf_3,		mpysubf_3,		mpysubf_3,
-	mpyaddi_0,		mpyaddi_0,		mpyaddi_0,		mpyaddi_0,		/* 0x110 */
-	mpyaddi_0,		mpyaddi_0,		mpyaddi_0,		mpyaddi_0,
-	mpyaddi_1,		mpyaddi_1,		mpyaddi_1,		mpyaddi_1,
-	mpyaddi_1,		mpyaddi_1,		mpyaddi_1,		mpyaddi_1,
-	mpyaddi_2,		mpyaddi_2,		mpyaddi_2,		mpyaddi_2,
-	mpyaddi_2,		mpyaddi_2,		mpyaddi_2,		mpyaddi_2,
-	mpyaddi_3,		mpyaddi_3,		mpyaddi_3,		mpyaddi_3,
-	mpyaddi_3,		mpyaddi_3,		mpyaddi_3,		mpyaddi_3,
-	mpysubi_0,		mpysubi_0,		mpysubi_0,		mpysubi_0,		/* 0x118 */
-	mpysubi_0,		mpysubi_0,		mpysubi_0,		mpysubi_0,
-	mpysubi_1,		mpysubi_1,		mpysubi_1,		mpysubi_1,
-	mpysubi_1,		mpysubi_1,		mpysubi_1,		mpysubi_1,
-	mpysubi_2,		mpysubi_2,		mpysubi_2,		mpysubi_2,
-	mpysubi_2,		mpysubi_2,		mpysubi_2,		mpysubi_2,
-	mpysubi_3,		mpysubi_3,		mpysubi_3,		mpysubi_3,
-	mpysubi_3,		mpysubi_3,		mpysubi_3,		mpysubi_3,
-	illegal,		illegal,		illegal,		illegal,		/* 0x120 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,		/* 0x128 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,		/* 0x130 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,		/* 0x138 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
+	mpyaddf_0, mpyaddf_0, mpyaddf_0, mpyaddf_0, /* 0x100 */
+	mpyaddf_0, mpyaddf_0, mpyaddf_0, mpyaddf_0,
+	mpyaddf_1, mpyaddf_1, mpyaddf_1, mpyaddf_1,
+	mpyaddf_1, mpyaddf_1, mpyaddf_1, mpyaddf_1,
+	mpyaddf_2, mpyaddf_2, mpyaddf_2, mpyaddf_2,
+	mpyaddf_2, mpyaddf_2, mpyaddf_2, mpyaddf_2,
+	mpyaddf_3, mpyaddf_3, mpyaddf_3, mpyaddf_3,
+	mpyaddf_3, mpyaddf_3, mpyaddf_3, mpyaddf_3,
+	mpysubf_0, mpysubf_0, mpysubf_0, mpysubf_0, /* 0x108 */
+	mpysubf_0, mpysubf_0, mpysubf_0, mpysubf_0,
+	mpysubf_1, mpysubf_1, mpysubf_1, mpysubf_1,
+	mpysubf_1, mpysubf_1, mpysubf_1, mpysubf_1,
+	mpysubf_2, mpysubf_2, mpysubf_2, mpysubf_2,
+	mpysubf_2, mpysubf_2, mpysubf_2, mpysubf_2,
+	mpysubf_3, mpysubf_3, mpysubf_3, mpysubf_3,
+	mpysubf_3, mpysubf_3, mpysubf_3, mpysubf_3,
+	mpyaddi_0, mpyaddi_0, mpyaddi_0, mpyaddi_0, /* 0x110 */
+	mpyaddi_0, mpyaddi_0, mpyaddi_0, mpyaddi_0,
+	mpyaddi_1, mpyaddi_1, mpyaddi_1, mpyaddi_1,
+	mpyaddi_1, mpyaddi_1, mpyaddi_1, mpyaddi_1,
+	mpyaddi_2, mpyaddi_2, mpyaddi_2, mpyaddi_2,
+	mpyaddi_2, mpyaddi_2, mpyaddi_2, mpyaddi_2,
+	mpyaddi_3, mpyaddi_3, mpyaddi_3, mpyaddi_3,
+	mpyaddi_3, mpyaddi_3, mpyaddi_3, mpyaddi_3,
+	mpysubi_0, mpysubi_0, mpysubi_0, mpysubi_0, /* 0x118 */
+	mpysubi_0, mpysubi_0, mpysubi_0, mpysubi_0,
+	mpysubi_1, mpysubi_1, mpysubi_1, mpysubi_1,
+	mpysubi_1, mpysubi_1, mpysubi_1, mpysubi_1,
+	mpysubi_2, mpysubi_2, mpysubi_2, mpysubi_2,
+	mpysubi_2, mpysubi_2, mpysubi_2, mpysubi_2,
+	mpysubi_3, mpysubi_3, mpysubi_3, mpysubi_3,
+	mpysubi_3, mpysubi_3, mpysubi_3, mpysubi_3,
+	illegal, illegal, illegal, illegal, /* 0x120 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal, /* 0x128 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal, /* 0x130 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal, /* 0x138 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
 
-	illegal,		illegal,		illegal,		illegal,		/* 0x140 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,		/* 0x148 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,		/* 0x150 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,		/* 0x158 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,		/* 0x160 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,		/* 0x168 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,		/* 0x170 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,		/* 0x178 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
+	illegal, illegal, illegal, illegal, /* 0x140 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal, /* 0x148 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal, /* 0x150 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal, /* 0x158 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal, /* 0x160 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal, /* 0x168 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal, /* 0x170 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal, /* 0x178 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
 
-	stfstf,			stfstf,			stfstf,			stfstf,			/* 0x180 */
-	stfstf,			stfstf,			stfstf,			stfstf,
-	stfstf,			stfstf,			stfstf,			stfstf,
-	stfstf,			stfstf,			stfstf,			stfstf,
-	stisti,			stisti,			stisti,			stisti,
-	stisti,			stisti,			stisti,			stisti,
-	stisti,			stisti,			stisti,			stisti,
-	stisti,			stisti,			stisti,			stisti,
-	ldfldf,			ldfldf,			ldfldf,			ldfldf,			/* 0x188 */
-	ldfldf,			ldfldf,			ldfldf,			ldfldf,
-	ldfldf,			ldfldf,			ldfldf,			ldfldf,
-	ldfldf,			ldfldf,			ldfldf,			ldfldf,
-	ldildi,			ldildi,			ldildi,			ldildi,
-	ldildi,			ldildi,			ldildi,			ldildi,
-	ldildi,			ldildi,			ldildi,			ldildi,
-	ldildi,			ldildi,			ldildi,			ldildi,
-	absfstf,		absfstf,		absfstf,		absfstf,		/* 0x190 */
-	absfstf,		absfstf,		absfstf,		absfstf,
-	absfstf,		absfstf,		absfstf,		absfstf,
-	absfstf,		absfstf,		absfstf,		absfstf,
-	absisti,		absisti,		absisti,		absisti,
-	absisti,		absisti,		absisti,		absisti,
-	absisti,		absisti,		absisti,		absisti,
-	absisti,		absisti,		absisti,		absisti,
-	addf3stf,		addf3stf,		addf3stf,		addf3stf,		/* 0x198 */
-	addf3stf,		addf3stf,		addf3stf,		addf3stf,
-	addf3stf,		addf3stf,		addf3stf,		addf3stf,
-	addf3stf,		addf3stf,		addf3stf,		addf3stf,
-	addi3sti,		addi3sti,		addi3sti,		addi3sti,
-	addi3sti,		addi3sti,		addi3sti,		addi3sti,
-	addi3sti,		addi3sti,		addi3sti,		addi3sti,
-	addi3sti,		addi3sti,		addi3sti,		addi3sti,
-	and3sti,		and3sti,		and3sti,		and3sti,		/* 0x1a0 */
-	and3sti,		and3sti,		and3sti,		and3sti,
-	and3sti,		and3sti,		and3sti,		and3sti,
-	and3sti,		and3sti,		and3sti,		and3sti,
-	ash3sti,		ash3sti,		ash3sti,		ash3sti,
-	ash3sti,		ash3sti,		ash3sti,		ash3sti,
-	ash3sti,		ash3sti,		ash3sti,		ash3sti,
-	ash3sti,		ash3sti,		ash3sti,		ash3sti,
-	fixsti,			fixsti,			fixsti,			fixsti,			/* 0x1a8 */
-	fixsti,			fixsti,			fixsti,			fixsti,
-	fixsti,			fixsti,			fixsti,			fixsti,
-	fixsti,			fixsti,			fixsti,			fixsti,
-	floatstf,		floatstf,		floatstf,		floatstf,
-	floatstf,		floatstf,		floatstf,		floatstf,
-	floatstf,		floatstf,		floatstf,		floatstf,
-	floatstf,		floatstf,		floatstf,		floatstf,
-	ldfstf,			ldfstf,			ldfstf,			ldfstf,			/* 0x1b0 */
-	ldfstf,			ldfstf,			ldfstf,			ldfstf,
-	ldfstf,			ldfstf,			ldfstf,			ldfstf,
-	ldfstf,			ldfstf,			ldfstf,			ldfstf,
-	ldisti,			ldisti,			ldisti,			ldisti,
-	ldisti,			ldisti,			ldisti,			ldisti,
-	ldisti,			ldisti,			ldisti,			ldisti,
-	ldisti,			ldisti,			ldisti,			ldisti,
-	lsh3sti,		lsh3sti,		lsh3sti,		lsh3sti,		/* 0x1b8 */
-	lsh3sti,		lsh3sti,		lsh3sti,		lsh3sti,
-	lsh3sti,		lsh3sti,		lsh3sti,		lsh3sti,
-	lsh3sti,		lsh3sti,		lsh3sti,		lsh3sti,
-	mpyf3stf,		mpyf3stf,		mpyf3stf,		mpyf3stf,
-	mpyf3stf,		mpyf3stf,		mpyf3stf,		mpyf3stf,
-	mpyf3stf,		mpyf3stf,		mpyf3stf,		mpyf3stf,
-	mpyf3stf,		mpyf3stf,		mpyf3stf,		mpyf3stf,
+	stfstf, stfstf, stfstf, stfstf, /* 0x180 */
+	stfstf, stfstf, stfstf, stfstf,
+	stfstf, stfstf, stfstf, stfstf,
+	stfstf, stfstf, stfstf, stfstf,
+	stisti, stisti, stisti, stisti,
+	stisti, stisti, stisti, stisti,
+	stisti, stisti, stisti, stisti,
+	stisti, stisti, stisti, stisti,
+	ldfldf, ldfldf, ldfldf, ldfldf, /* 0x188 */
+	ldfldf, ldfldf, ldfldf, ldfldf,
+	ldfldf, ldfldf, ldfldf, ldfldf,
+	ldfldf, ldfldf, ldfldf, ldfldf,
+	ldildi, ldildi, ldildi, ldildi,
+	ldildi, ldildi, ldildi, ldildi,
+	ldildi, ldildi, ldildi, ldildi,
+	ldildi, ldildi, ldildi, ldildi,
+	absfstf, absfstf, absfstf, absfstf, /* 0x190 */
+	absfstf, absfstf, absfstf, absfstf,
+	absfstf, absfstf, absfstf, absfstf,
+	absfstf, absfstf, absfstf, absfstf,
+	absisti, absisti, absisti, absisti,
+	absisti, absisti, absisti, absisti,
+	absisti, absisti, absisti, absisti,
+	absisti, absisti, absisti, absisti,
+	addf3stf, addf3stf, addf3stf, addf3stf, /* 0x198 */
+	addf3stf, addf3stf, addf3stf, addf3stf,
+	addf3stf, addf3stf, addf3stf, addf3stf,
+	addf3stf, addf3stf, addf3stf, addf3stf,
+	addi3sti, addi3sti, addi3sti, addi3sti,
+	addi3sti, addi3sti, addi3sti, addi3sti,
+	addi3sti, addi3sti, addi3sti, addi3sti,
+	addi3sti, addi3sti, addi3sti, addi3sti,
+	and3sti, and3sti, and3sti, and3sti, /* 0x1a0 */
+	and3sti, and3sti, and3sti, and3sti,
+	and3sti, and3sti, and3sti, and3sti,
+	and3sti, and3sti, and3sti, and3sti,
+	ash3sti, ash3sti, ash3sti, ash3sti,
+	ash3sti, ash3sti, ash3sti, ash3sti,
+	ash3sti, ash3sti, ash3sti, ash3sti,
+	ash3sti, ash3sti, ash3sti, ash3sti,
+	fixsti, fixsti, fixsti, fixsti, /* 0x1a8 */
+	fixsti, fixsti, fixsti, fixsti,
+	fixsti, fixsti, fixsti, fixsti,
+	fixsti, fixsti, fixsti, fixsti,
+	floatstf, floatstf, floatstf, floatstf,
+	floatstf, floatstf, floatstf, floatstf,
+	floatstf, floatstf, floatstf, floatstf,
+	floatstf, floatstf, floatstf, floatstf,
+	ldfstf, ldfstf, ldfstf, ldfstf, /* 0x1b0 */
+	ldfstf, ldfstf, ldfstf, ldfstf,
+	ldfstf, ldfstf, ldfstf, ldfstf,
+	ldfstf, ldfstf, ldfstf, ldfstf,
+	ldisti, ldisti, ldisti, ldisti,
+	ldisti, ldisti, ldisti, ldisti,
+	ldisti, ldisti, ldisti, ldisti,
+	ldisti, ldisti, ldisti, ldisti,
+	lsh3sti, lsh3sti, lsh3sti, lsh3sti, /* 0x1b8 */
+	lsh3sti, lsh3sti, lsh3sti, lsh3sti,
+	lsh3sti, lsh3sti, lsh3sti, lsh3sti,
+	lsh3sti, lsh3sti, lsh3sti, lsh3sti,
+	mpyf3stf, mpyf3stf, mpyf3stf, mpyf3stf,
+	mpyf3stf, mpyf3stf, mpyf3stf, mpyf3stf,
+	mpyf3stf, mpyf3stf, mpyf3stf, mpyf3stf,
+	mpyf3stf, mpyf3stf, mpyf3stf, mpyf3stf,
 
-	mpyi3sti,		mpyi3sti,		mpyi3sti,		mpyi3sti,		/* 0x1c0 */
-	mpyi3sti,		mpyi3sti,		mpyi3sti,		mpyi3sti,
-	mpyi3sti,		mpyi3sti,		mpyi3sti,		mpyi3sti,
-	mpyi3sti,		mpyi3sti,		mpyi3sti,		mpyi3sti,
-	negfstf,		negfstf,		negfstf,		negfstf,
-	negfstf,		negfstf,		negfstf,		negfstf,
-	negfstf,		negfstf,		negfstf,		negfstf,
-	negfstf,		negfstf,		negfstf,		negfstf,
-	negisti,		negisti,		negisti,		negisti,		/* 0x1c8 */
-	negisti,		negisti,		negisti,		negisti,
-	negisti,		negisti,		negisti,		negisti,
-	negisti,		negisti,		negisti,		negisti,
-	notsti,			notsti,			notsti,			notsti,
-	notsti,			notsti,			notsti,			notsti,
-	notsti,			notsti,			notsti,			notsti,
-	notsti,			notsti,			notsti,			notsti,
-	or3sti,			or3sti,			or3sti,			or3sti,			/* 0x1d0 */
-	or3sti,			or3sti,			or3sti,			or3sti,
-	or3sti,			or3sti,			or3sti,			or3sti,
-	or3sti,			or3sti,			or3sti,			or3sti,
-	subf3stf,		subf3stf,		subf3stf,		subf3stf,
-	subf3stf,		subf3stf,		subf3stf,		subf3stf,
-	subf3stf,		subf3stf,		subf3stf,		subf3stf,
-	subf3stf,		subf3stf,		subf3stf,		subf3stf,
-	subi3sti,		subi3sti,		subi3sti,		subi3sti,		/* 0x1d8 */
-	subi3sti,		subi3sti,		subi3sti,		subi3sti,
-	subi3sti,		subi3sti,		subi3sti,		subi3sti,
-	subi3sti,		subi3sti,		subi3sti,		subi3sti,
-	xor3sti,		xor3sti,		xor3sti,		xor3sti,
-	xor3sti,		xor3sti,		xor3sti,		xor3sti,
-	xor3sti,		xor3sti,		xor3sti,		xor3sti,
-	xor3sti,		xor3sti,		xor3sti,		xor3sti,
-	illegal,		illegal,		illegal,		illegal,		/* 0x1e0 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,		/* 0x1e8 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,		/* 0x1f0 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,		/* 0x1f8 */
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal,
-	illegal,		illegal,		illegal,		illegal
+	mpyi3sti, mpyi3sti, mpyi3sti, mpyi3sti, /* 0x1c0 */
+	mpyi3sti, mpyi3sti, mpyi3sti, mpyi3sti,
+	mpyi3sti, mpyi3sti, mpyi3sti, mpyi3sti,
+	mpyi3sti, mpyi3sti, mpyi3sti, mpyi3sti,
+	negfstf, negfstf, negfstf, negfstf,
+	negfstf, negfstf, negfstf, negfstf,
+	negfstf, negfstf, negfstf, negfstf,
+	negfstf, negfstf, negfstf, negfstf,
+	negisti, negisti, negisti, negisti, /* 0x1c8 */
+	negisti, negisti, negisti, negisti,
+	negisti, negisti, negisti, negisti,
+	negisti, negisti, negisti, negisti,
+	notsti, notsti, notsti, notsti,
+	notsti, notsti, notsti, notsti,
+	notsti, notsti, notsti, notsti,
+	notsti, notsti, notsti, notsti,
+	or3sti, or3sti, or3sti, or3sti, /* 0x1d0 */
+	or3sti, or3sti, or3sti, or3sti,
+	or3sti, or3sti, or3sti, or3sti,
+	or3sti, or3sti, or3sti, or3sti,
+	subf3stf, subf3stf, subf3stf, subf3stf,
+	subf3stf, subf3stf, subf3stf, subf3stf,
+	subf3stf, subf3stf, subf3stf, subf3stf,
+	subf3stf, subf3stf, subf3stf, subf3stf,
+	subi3sti, subi3sti, subi3sti, subi3sti, /* 0x1d8 */
+	subi3sti, subi3sti, subi3sti, subi3sti,
+	subi3sti, subi3sti, subi3sti, subi3sti,
+	subi3sti, subi3sti, subi3sti, subi3sti,
+	xor3sti, xor3sti, xor3sti, xor3sti,
+	xor3sti, xor3sti, xor3sti, xor3sti,
+	xor3sti, xor3sti, xor3sti, xor3sti,
+	xor3sti, xor3sti, xor3sti, xor3sti,
+	illegal, illegal, illegal, illegal, /* 0x1e0 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal, /* 0x1e8 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal, /* 0x1f0 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal, /* 0x1f8 */
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal,
+	illegal, illegal, illegal, illegal
 };
+

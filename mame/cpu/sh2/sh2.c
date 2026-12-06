@@ -93,63 +93,61 @@
 #include "sh2.h"
 
 /* speed up delay loops, bail out of tight loops */
-#define BUSY_LOOP_HACKS 	1
+#define BUSY_LOOP_HACKS 1
 
 #define VERBOSE 0
 
 #if VERBOSE
-#define LOG(x)	logerror x
+#define LOG(x) logerror x
 #else
 #define LOG(x)
 #endif
 
-typedef struct
-{
+typedef struct {
 	int irq_vector;
 	int irq_priority;
 } irq_entry;
 
-typedef struct
-{
-	UINT32	ppc;
-	UINT32	pc;
-	UINT32	pr;
-	UINT32	sr;
-	UINT32	gbr, vbr;
-	UINT32	mach, macl;
-	UINT32	r[16];
-	UINT32	ea;
-	UINT32	delay;
-	UINT32	cpu_off;
-	UINT32	dvsr, dvdnth, dvdntl, dvcr;
-	UINT32	pending_irq;
-	UINT32    test_irq;
-	irq_entry     irq_queue[16];
+typedef struct {
+	UINT32 ppc;
+	UINT32 pc;
+	UINT32 pr;
+	UINT32 sr;
+	UINT32 gbr, vbr;
+	UINT32 mach, macl;
+	UINT32 r[16];
+	UINT32 ea;
+	UINT32 delay;
+	UINT32 cpu_off;
+	UINT32 dvsr, dvdnth, dvdntl, dvcr;
+	UINT32 pending_irq;
+	UINT32 test_irq;
+	irq_entry irq_queue[16];
 
-	INT8	irq_line_state[17];
-	int 	(*irq_callback)(int irqline);
-	UINT32	*m;
-	INT8  nmi_line_state;
+	INT8 irq_line_state[17];
+	int (*irq_callback)(int irqline);
+	UINT32* m;
+	INT8 nmi_line_state;
 
-	UINT16 	frc;
-	UINT16 	ocra, ocrb, icr;
-	UINT32 	frc_base;
-	const UINT8 *frt_shift;
+	UINT16 frc;
+	UINT16 ocra, ocrb, icr;
+	UINT32 frc_base;
+	const UINT8* frt_shift;
 
-	int		frt_input;
-	int 	internal_irq_level;
-	int 	internal_irq_vector;
+	int frt_input;
+	int internal_irq_level;
+	int internal_irq_vector;
 
-	void 	*timer;
-	void    *dma_timer[2];
-	int     dma_timer_active[2];
+	void* timer;
+	void* dma_timer[2];
+	int dma_timer_active[2];
 
-	int     is_slave, cpu_number, program_peripherals;
+	int is_slave, cpu_number, program_peripherals;
 
-	void	(*ftcsr_read_callback)(UINT32 data);
+	void (*ftcsr_read_callback)(UINT32 data);
 
-	UINT8	**jit_rpage;	/* sh2jit.c: this CPU's page tables for direct reads and writes */
-	UINT8	**jit_wpage;
+	UINT8** jit_rpage; /* sh2jit.c: this CPU's page tables for direct reads and writes */
+	UINT8** jit_wpage;
 } SH2;
 
 int sh2_icount;
@@ -161,12 +159,12 @@ int sh2_icount;
  * the whole state out and in. Each CPU's saved state items point into
  * its buffer too, so a state save reads it whether it is active or not.
  */
-static SH2 sh2_boot;			/* before a CPU's buffer is known */
-static SH2 *sh2p = &sh2_boot;
+static SH2 sh2_boot; /* before a CPU's buffer is known */
+static SH2* sh2p = &sh2_boot;
 #define sh2 (*sh2p)
 
 /* a store over translated code flushes the recompiler's cache */
-#define SH2JIT_STORE(A, size)	do { if (sh2_jit_code_present) sh2_jit_ram_written((A) & AM, size); } while (0)
+#define SH2JIT_STORE(A, size) do { if (sh2_jit_code_present) sh2_jit_ram_written((A)&AM, size); } while (0)
 
 /* TCR selects the internal clock divided by 8, 32 or 128, or an external clock. */
 static const UINT8 frt_shift[4] = { 3, 5, 7, 0 };
@@ -181,23 +179,23 @@ enum {
 
 static void sh2_timer_callback(int data);
 
-#define T	0x00000001
-#define S	0x00000002
-#define I	0x000000f0
-#define Q	0x00000100
-#define M	0x00000200
+#define T 0x00000001
+#define S 0x00000002
+#define I 0x000000f0
+#define Q 0x00000100
+#define M 0x00000200
 
-#define AM	0x07ffffff
+#define AM 0x07ffffff
 
-#define FLAGS	(M|Q|I|S|T)
+#define FLAGS (M | Q | I | S | T)
 
-#define Rn	((opcode>>8)&15)
-#define Rm	((opcode>>4)&15)
+#define Rn ((opcode >> 8) & 15)
+#define Rm ((opcode >> 4) & 15)
 
 INLINE UINT8 RB(offs_t A)
 {
 	if (A >= 0xe0000000 && !sh2.program_peripherals)
-		return sh2_internal_r((A & 0x1fc)>>2, ~(0xff << (((~A) & 3)*8))) >> (((~A) & 3)*8);
+		return sh2_internal_r((A & 0x1fc) >> 2, ~(0xff << (((~A) & 3) * 8))) >> (((~A) & 3) * 8);
 
 	if (A >= 0xc0000000)
 		return program_read_byte_32be(A);
@@ -211,7 +209,7 @@ INLINE UINT8 RB(offs_t A)
 INLINE UINT16 RW(offs_t A)
 {
 	if (A >= 0xe0000000 && !sh2.program_peripherals)
-		return sh2_internal_r((A & 0x1fc)>>2, ~(0xffff << (((~A) & 2)*8))) >> (((~A) & 2)*8);
+		return sh2_internal_r((A & 0x1fc) >> 2, ~(0xffff << (((~A) & 2) * 8))) >> (((~A) & 2) * 8);
 
 	if (A >= 0xc0000000)
 		return program_read_word_32be(A);
@@ -225,7 +223,7 @@ INLINE UINT16 RW(offs_t A)
 INLINE UINT32 RL(offs_t A)
 {
 	if (A >= 0xe0000000 && !sh2.program_peripherals)
-		return sh2_internal_r((A & 0x1fc)>>2, 0);
+		return sh2_internal_r((A & 0x1fc) >> 2, 0);
 
 	if (A >= 0xc0000000)
 		return program_read_dword_32be(A);
@@ -233,21 +231,19 @@ INLINE UINT32 RL(offs_t A)
 	if (A >= 0x40000000)
 		return 0xa5a5a5a5;
 
-  return program_read_dword_32be(A & AM);
+	return program_read_dword_32be(A & AM);
 }
 
 INLINE void WB(offs_t A, UINT8 V)
 {
 
-	if (A >= 0xe0000000 && !sh2.program_peripherals)
-	{
-		sh2_internal_w((A & 0x1fc)>>2, V << (((~A) & 3)*8), ~(0xff << (((~A) & 3)*8)));
+	if (A >= 0xe0000000 && !sh2.program_peripherals) {
+		sh2_internal_w((A & 0x1fc) >> 2, V << (((~A) & 3) * 8), ~(0xff << (((~A) & 3) * 8)));
 		return;
 	}
 
-	if (A >= 0xc0000000)
-	{
-		program_write_byte_32be(A,V);
+	if (A >= 0xc0000000) {
+		program_write_byte_32be(A, V);
 		SH2JIT_STORE(A, 1);
 		return;
 	}
@@ -255,21 +251,19 @@ INLINE void WB(offs_t A, UINT8 V)
 	if (A >= 0x40000000)
 		return;
 
-	program_write_byte_32be(A & AM,V);
+	program_write_byte_32be(A & AM, V);
 	SH2JIT_STORE(A, 1);
 }
 
 INLINE void WW(offs_t A, UINT16 V)
 {
-	if (A >= 0xe0000000 && !sh2.program_peripherals)
-	{
-		sh2_internal_w((A & 0x1fc)>>2, V << (((~A) & 2)*8), ~(0xffff << (((~A) & 2)*8)));
+	if (A >= 0xe0000000 && !sh2.program_peripherals) {
+		sh2_internal_w((A & 0x1fc) >> 2, V << (((~A) & 2) * 8), ~(0xffff << (((~A) & 2) * 8)));
 		return;
 	}
 
-	if (A >= 0xc0000000)
-	{
-		program_write_word_32be(A,V);
+	if (A >= 0xc0000000) {
+		program_write_word_32be(A, V);
 		SH2JIT_STORE(A, 2);
 		return;
 	}
@@ -277,21 +271,19 @@ INLINE void WW(offs_t A, UINT16 V)
 	if (A >= 0x40000000)
 		return;
 
-	program_write_word_32be(A & AM,V);
+	program_write_word_32be(A & AM, V);
 	SH2JIT_STORE(A, 2);
 }
 
 INLINE void WL(offs_t A, UINT32 V)
 {
-	if (A >= 0xe0000000 && !sh2.program_peripherals)
-	{
-		sh2_internal_w((A & 0x1fc)>>2, V, 0);
+	if (A >= 0xe0000000 && !sh2.program_peripherals) {
+		sh2_internal_w((A & 0x1fc) >> 2, V, 0);
 		return;
 	}
 
-	if (A >= 0xc0000000)
-	{
-		program_write_dword_32be(A,V);
+	if (A >= 0xc0000000) {
+		program_write_dword_32be(A, V);
 		SH2JIT_STORE(A, 4);
 		return;
 	}
@@ -299,50 +291,41 @@ INLINE void WL(offs_t A, UINT32 V)
 	if (A >= 0x40000000)
 		return;
 
-	program_write_dword_32be(A & AM,V);
+	program_write_dword_32be(A & AM, V);
 	SH2JIT_STORE(A, 4);
 }
 
-INLINE void sh2_exception(const char *message, int irqline)
+INLINE void sh2_exception(const char* message, int irqline)
 {
 	int vector;
 
-	if (irqline != 16)
-	{
+	if (irqline != 16) {
 		if (irqline <= ((sh2.sr >> 4) & 15)) /* If the cpu forbids this interrupt */
 			return;
 
 		/* if this is an sh2 internal irq, use its vector */
-		if (sh2.internal_irq_level == irqline)
-		{
+		if (sh2.internal_irq_level == irqline) {
 			vector = sh2.internal_irq_vector;
 			LOG(("SH-2 #%d exception #%d (internal vector: $%x) after [%s]\n", cpu_getactivecpu(), irqline, vector, message));
-		}
-		else
-		{
-			if(sh2.program_peripherals || (sh2.m[0x38] & 0x00010000))
-			{
+		} else {
+			if (sh2.program_peripherals || (sh2.m[0x38] & 0x00010000)) {
 				vector = sh2.irq_callback(irqline);
 				LOG(("SH-2 #%d exception #%d (external vector: $%x) after [%s]\n", cpu_getactivecpu(), irqline, vector, message));
-			}
-			else
-			{
+			} else {
 				sh2.irq_callback(irqline);
-				vector = 64 + irqline/2;
+				vector = 64 + irqline / 2;
 				LOG(("SH-2 #%d exception #%d (autovector: $%x) after [%s]\n", cpu_getactivecpu(), irqline, vector, message));
 			}
 		}
-	}
-	else
-	{
+	} else {
 		vector = 11;
 		LOG(("SH-2 #%d nmi exception (autovector: $%x) after [%s]\n", cpu_getactivecpu(), vector, message));
 	}
 
 	sh2.r[15] -= 4;
-	WL( sh2.r[15], sh2.sr );		/* push SR onto stack */
+	WL(sh2.r[15], sh2.sr); /* push SR onto stack */
 	sh2.r[15] -= 4;
-	WL( sh2.r[15], sh2.pc );		/* push PC onto stack */
+	WL(sh2.r[15], sh2.pc); /* push PC onto stack */
 
 	/* set I flags in SR */
 	if (irqline > SH2_INT_15)
@@ -351,51 +334,51 @@ INLINE void sh2_exception(const char *message, int irqline)
 		sh2.sr = (sh2.sr & ~I) | (irqline << 4);
 
 	/* fetch PC */
-	sh2.pc = RL( sh2.vbr + vector * 4 );
+	sh2.pc = RL(sh2.vbr + vector * 4);
 	change_pc(sh2.pc & AM);
 }
 
-#define CHECK_PENDING_IRQ(message)				\
-do {											\
-	int irq = -1;								\
-	if (sh2.pending_irq & (1 <<  0)) irq =	0;	\
-	if (sh2.pending_irq & (1 <<  1)) irq =	1;	\
-	if (sh2.pending_irq & (1 <<  2)) irq =	2;	\
-	if (sh2.pending_irq & (1 <<  3)) irq =	3;	\
-	if (sh2.pending_irq & (1 <<  4)) irq =	4;	\
-	if (sh2.pending_irq & (1 <<  5)) irq =	5;	\
-	if (sh2.pending_irq & (1 <<  6)) irq =	6;	\
-	if (sh2.pending_irq & (1 <<  7)) irq =	7;	\
-	if (sh2.pending_irq & (1 <<  8)) irq =	8;	\
-	if (sh2.pending_irq & (1 <<  9)) irq =	9;	\
-	if (sh2.pending_irq & (1 << 10)) irq = 10;	\
-	if (sh2.pending_irq & (1 << 11)) irq = 11;	\
-	if (sh2.pending_irq & (1 << 12)) irq = 12;	\
-	if (sh2.pending_irq & (1 << 13)) irq = 13;	\
-	if (sh2.pending_irq & (1 << 14)) irq = 14;	\
-	if (sh2.pending_irq & (1 << 15)) irq = 15;	\
-	if ((sh2.internal_irq_level != -1) && (sh2.internal_irq_level > irq)) irq = sh2.internal_irq_level; \
-	if (irq >= 0)								\
-		sh2_exception(message,irq); 			\
-} while(0)
+#define CHECK_PENDING_IRQ(message)                              \
+	do {                                                                                    \
+		int irq = -1;                                                           \
+		if (sh2.pending_irq & (1 << 0)) irq = 0;      \
+		if (sh2.pending_irq & (1 << 1)) irq = 1;      \
+		if (sh2.pending_irq & (1 << 2)) irq = 2;      \
+		if (sh2.pending_irq & (1 << 3)) irq = 3;      \
+		if (sh2.pending_irq & (1 << 4)) irq = 4;      \
+		if (sh2.pending_irq & (1 << 5)) irq = 5;      \
+		if (sh2.pending_irq & (1 << 6)) irq = 6;      \
+		if (sh2.pending_irq & (1 << 7)) irq = 7;      \
+		if (sh2.pending_irq & (1 << 8)) irq = 8;      \
+		if (sh2.pending_irq & (1 << 9)) irq = 9;      \
+		if (sh2.pending_irq & (1 << 10)) irq = 10;      \
+		if (sh2.pending_irq & (1 << 11)) irq = 11;      \
+		if (sh2.pending_irq & (1 << 12)) irq = 12;      \
+		if (sh2.pending_irq & (1 << 13)) irq = 13;      \
+		if (sh2.pending_irq & (1 << 14)) irq = 14;      \
+		if (sh2.pending_irq & (1 << 15)) irq = 15;      \
+		if ((sh2.internal_irq_level != -1) && (sh2.internal_irq_level > irq)) irq = sh2.internal_irq_level; \
+		if (irq >= 0)                                                           \
+		sh2_exception(message, irq);                     \
+	} while (0)
 
 /* Layout of the registers in the debugger */
 static UINT8 sh2_reg_layout[] = {
-	SH2_PC, 	SH2_R15, 	SH2_SR, 	SH2_PR,  -1,
-	SH2_GBR,	SH2_VBR,	SH2_MACH,	SH2_MACL,-1,
-	SH2_R0, 	SH2_R1, 	SH2_R2, 	SH2_R3,  -1,
-	SH2_R4, 	SH2_R5, 	SH2_R6, 	SH2_R7,  -1,
-	SH2_R8, 	SH2_R9, 	SH2_R10,	SH2_R11, -1,
-	SH2_R12,	SH2_R13,	SH2_R14,	SH2_EA,   0
+	SH2_PC, SH2_R15, SH2_SR, SH2_PR, -1,
+	SH2_GBR, SH2_VBR, SH2_MACH, SH2_MACL, -1,
+	SH2_R0, SH2_R1, SH2_R2, SH2_R3, -1,
+	SH2_R4, SH2_R5, SH2_R6, SH2_R7, -1,
+	SH2_R8, SH2_R9, SH2_R10, SH2_R11, -1,
+	SH2_R12, SH2_R13, SH2_R14, SH2_EA, 0
 };
 
 /* Layout of the debugger windows x,y,w,h */
 static UINT8 sh2_win_layout[] = {
-	0, 0,80, 6,	/* register window (top rows) */
-	0, 7,39,15,	/* disassembler window  */
-	40, 7,39, 7,	/* memory #1 window (left) */
-	40,15,39, 7,	/* memory #2 window (right) */
-	0,23,80, 1,	/* command line window (bottom rows) */
+	0, 0, 80, 6,   /* register window (top rows) */
+	0, 7, 39, 15,  /* disassembler window  */
+	40, 7, 39, 7,  /* memory #1 window (left) */
+	40, 15, 39, 7, /* memory #2 window (right) */
+	0, 23, 80, 1,  /* command line window (bottom rows) */
 };
 
 /**
@@ -447,29 +430,27 @@ INLINE void ADDV(UINT32 m, UINT32 n)
 {
 	INT32 dest, src, ans;
 
-	if ((INT32) sh2.r[n] >= 0)
+	if ((INT32)sh2.r[n] >= 0)
 		dest = 0;
 	else
 		dest = 1;
-	if ((INT32) sh2.r[m] >= 0)
+	if ((INT32)sh2.r[m] >= 0)
 		src = 0;
 	else
 		src = 1;
 	src += dest;
 	sh2.r[n] += sh2.r[m];
-	if ((INT32) sh2.r[n] >= 0)
+	if ((INT32)sh2.r[n] >= 0)
 		ans = 0;
 	else
 		ans = 1;
 	ans += dest;
-	if (src == 0 || src == 2)
-	{
+	if (src == 0 || src == 2) {
 		if (ans == 1)
 			sh2.sr |= T;
 		else
 			sh2.sr &= ~T;
-	}
-	else
+	} else
 		sh2.sr &= ~T;
 }
 
@@ -482,7 +463,6 @@ INLINE void AND(UINT32 m, UINT32 n)
 {
 	sh2.r[n] &= sh2.r[m];
 }
-
 
 /**
  * Code                 cycles  t-bit
@@ -504,8 +484,8 @@ INLINE void ANDM(UINT32 i)
 	UINT32 temp;
 
 	sh2.ea = sh2.gbr + sh2.r[0];
-	temp = i & RB( sh2.ea );
-	WB( sh2.ea, temp );
+	temp = i & RB(sh2.ea);
+	WB(sh2.ea, temp);
 	sh2_icount -= 2;
 }
 
@@ -516,8 +496,7 @@ INLINE void ANDM(UINT32 i)
  */
 INLINE void BF(UINT32 d)
 {
-	if ((sh2.sr & T) == 0)
-	{
+	if ((sh2.sr & T) == 0) {
 		INT32 disp = ((INT32)d << 24) >> 24;
 		sh2.pc = sh2.ea = sh2.pc + disp * 2 + 2;
 		change_pc(sh2.pc & AM);
@@ -532,8 +511,7 @@ INLINE void BF(UINT32 d)
  */
 INLINE void BFS(UINT32 d)
 {
-	if ((sh2.sr & T) == 0)
-	{
+	if ((sh2.sr & T) == 0) {
 		INT32 disp = ((INT32)d << 24) >> 24;
 		sh2.delay = sh2.pc;
 		sh2.pc = sh2.ea = sh2.pc + disp * 2 + 2;
@@ -551,15 +529,14 @@ INLINE void BRA(UINT32 d)
 	INT32 disp = ((INT32)d << 20) >> 20;
 
 #if BUSY_LOOP_HACKS
-	if (disp == -2)
-	{
+	if (disp == -2) {
 		UINT32 next_opcode = RW(sh2.ppc & AM);
 		/*
 		 * BRA  $
 		 * NOP
 		 */
 		if (next_opcode == 0x0009)
-			sh2_icount %= 3;	/* cycles for BRA $ and NOP taken (3) */
+			sh2_icount %= 3; /* cycles for BRA $ and NOP taken (3) */
 	}
 #endif
 	sh2.delay = sh2.pc;
@@ -614,8 +591,7 @@ INLINE void BSRF(UINT32 m)
  */
 INLINE void BT(UINT32 d)
 {
-	if ((sh2.sr & T) != 0)
-	{
+	if ((sh2.sr & T) != 0) {
 		INT32 disp = ((INT32)d << 24) >> 24;
 		sh2.pc = sh2.ea = sh2.pc + disp * 2 + 2;
 		change_pc(sh2.pc & AM);
@@ -630,8 +606,7 @@ INLINE void BT(UINT32 d)
  */
 INLINE void BTS(UINT32 d)
 {
-	if ((sh2.sr & T) != 0)
-	{
+	if ((sh2.sr & T) != 0) {
 		INT32 disp = ((INT32)d << 24) >> 24;
 		sh2.delay = sh2.pc;
 		sh2.pc = sh2.ea = sh2.pc + disp * 2 + 2;
@@ -680,7 +655,7 @@ INLINE void CMPEQ(UINT32 m, UINT32 n)
  */
 INLINE void CMPGE(UINT32 m, UINT32 n)
 {
-	if ((INT32) sh2.r[n] >= (INT32) sh2.r[m])
+	if ((INT32)sh2.r[n] >= (INT32)sh2.r[m])
 		sh2.sr |= T;
 	else
 		sh2.sr &= ~T;
@@ -693,7 +668,7 @@ INLINE void CMPGE(UINT32 m, UINT32 n)
  */
 INLINE void CMPGT(UINT32 m, UINT32 n)
 {
-	if ((INT32) sh2.r[n] > (INT32) sh2.r[m])
+	if ((INT32)sh2.r[n] > (INT32)sh2.r[m])
 		sh2.sr |= T;
 	else
 		sh2.sr &= ~T;
@@ -706,7 +681,7 @@ INLINE void CMPGT(UINT32 m, UINT32 n)
  */
 INLINE void CMPHI(UINT32 m, UINT32 n)
 {
-	if ((UINT32) sh2.r[n] > (UINT32) sh2.r[m])
+	if ((UINT32)sh2.r[n] > (UINT32)sh2.r[m])
 		sh2.sr |= T;
 	else
 		sh2.sr &= ~T;
@@ -719,12 +694,11 @@ INLINE void CMPHI(UINT32 m, UINT32 n)
  */
 INLINE void CMPHS(UINT32 m, UINT32 n)
 {
-	if ((UINT32) sh2.r[n] >= (UINT32) sh2.r[m])
+	if ((UINT32)sh2.r[n] >= (UINT32)sh2.r[m])
 		sh2.sr |= T;
 	else
 		sh2.sr &= ~T;
 }
-
 
 /**
  * Code                 cycles  t-bit
@@ -733,7 +707,7 @@ INLINE void CMPHS(UINT32 m, UINT32 n)
  */
 INLINE void CMPPL(UINT32 n)
 {
-	if ((INT32) sh2.r[n] > 0)
+	if ((INT32)sh2.r[n] > 0)
 		sh2.sr |= T;
 	else
 		sh2.sr &= ~T;
@@ -746,7 +720,7 @@ INLINE void CMPPL(UINT32 n)
  */
 INLINE void CMPPZ(UINT32 n)
 {
-	if ((INT32) sh2.r[n] >= 0)
+	if ((INT32)sh2.r[n] >= 0)
 		sh2.sr |= T;
 	else
 		sh2.sr &= ~T;
@@ -758,20 +732,19 @@ INLINE void CMPPZ(UINT32 n)
  * CMP_STR  Rm,Rn
  */
 INLINE void CMPSTR(UINT32 m, UINT32 n)
- {
-  UINT32 temp;
-  INT32 HH, HL, LH, LL;
-  temp = sh2.r[n] ^ sh2.r[m];
-  HH = (temp >> 24) & 0xff;
-  HL = (temp >> 16) & 0xff;
-  LH = (temp >> 8) & 0xff;
-  LL = temp & 0xff;
-  if (HH && HL && LH && LL)
-   sh2.sr &= ~T;
-  else
-   sh2.sr |= T;
- }
-
+{
+	UINT32 temp;
+	INT32 HH, HL, LH, LL;
+	temp = sh2.r[n] ^ sh2.r[m];
+	HH = (temp >> 24) & 0xff;
+	HL = (temp >> 16) & 0xff;
+	LH = (temp >> 8) & 0xff;
+	LL = temp & 0xff;
+	if (HH && HL && LH && LL)
+		sh2.sr &= ~T;
+	else
+		sh2.sr |= T;
+}
 
 /**
  * Code                 cycles  t-bit
@@ -837,79 +810,64 @@ INLINE void DIV1(UINT32 m, UINT32 n)
 
 	sh2.r[n] = (sh2.r[n] << 1) | (sh2.sr & T);
 
-	if (!old_q)
-	{
-		if (!(sh2.sr & M))
-		{
+	if (!old_q) {
+		if (!(sh2.sr & M)) {
 			tmp0 = sh2.r[n];
 			sh2.r[n] -= sh2.r[m];
-			if(!(sh2.sr & Q))
-				if(sh2.r[n] > tmp0)
+			if (!(sh2.sr & Q))
+				if (sh2.r[n] > tmp0)
 					sh2.sr |= Q;
 				else
 					sh2.sr &= ~Q;
+			else if (sh2.r[n] > tmp0)
+				sh2.sr &= ~Q;
 			else
-				if(sh2.r[n] > tmp0)
-					sh2.sr &= ~Q;
-				else
-					sh2.sr |= Q;
-		}
-		else
-		{
+				sh2.sr |= Q;
+		} else {
 			tmp0 = sh2.r[n];
 			sh2.r[n] += sh2.r[m];
-			if(!(sh2.sr & Q))
-			{
-				if(sh2.r[n] < tmp0)
+			if (!(sh2.sr & Q)) {
+				if (sh2.r[n] < tmp0)
 					sh2.sr &= ~Q;
 				else
 					sh2.sr |= Q;
-			}
-			else
-			{
-				if(sh2.r[n] < tmp0)
+			} else {
+				if (sh2.r[n] < tmp0)
 					sh2.sr |= Q;
 				else
 					sh2.sr &= ~Q;
 			}
 		}
-	}
-	else
-	{
-		if (!(sh2.sr & M))
-		{
+	} else {
+		if (!(sh2.sr & M)) {
 			tmp0 = sh2.r[n];
 			sh2.r[n] += sh2.r[m];
-			if(!(sh2.sr & Q))
-				if(sh2.r[n] < tmp0)
+			if (!(sh2.sr & Q))
+				if (sh2.r[n] < tmp0)
 					sh2.sr |= Q;
 				else
 					sh2.sr &= ~Q;
+			else if (sh2.r[n] < tmp0)
+				sh2.sr &= ~Q;
 			else
-				if(sh2.r[n] < tmp0)
-					sh2.sr &= ~Q;
-				else
-					sh2.sr |= Q;
-		}
-		else
-		{
+				sh2.sr |= Q;
+		} else {
 			tmp0 = sh2.r[n];
 			sh2.r[n] -= sh2.r[m];
-			if(!(sh2.sr & Q))
-				if(sh2.r[n] > tmp0)
+			if (!(sh2.sr & Q))
+				if (sh2.r[n] > tmp0)
 					sh2.sr &= ~Q;
 				else
 					sh2.sr |= Q;
+			else if (sh2.r[n] > tmp0)
+				sh2.sr |= Q;
 			else
-				if(sh2.r[n] > tmp0)
-					sh2.sr |= Q;
-				else
-					sh2.sr &= ~Q;
+				sh2.sr &= ~Q;
 		}
 	}
 
 	tmp0 = (sh2.sr & (Q | M));
-	if((!tmp0) || (tmp0 == 0x300)) /* if Q == M set T else clear T */
+	if ((!tmp0) || (tmp0 == 0x300)) /* if Q == M set T else clear T */
 		sh2.sr |= T;
 	else
 		sh2.sr &= ~T;
@@ -924,18 +882,18 @@ INLINE void DMULS(UINT32 m, UINT32 n)
 	UINT32 temp0, temp1, temp2, temp3;
 	INT32 tempm, tempn, fnLmL;
 
-	tempn = (INT32) sh2.r[n];
-	tempm = (INT32) sh2.r[m];
+	tempn = (INT32)sh2.r[n];
+	tempm = (INT32)sh2.r[m];
 	if (tempn < 0)
 		tempn = 0 - tempn;
 	if (tempm < 0)
 		tempm = 0 - tempm;
-	if ((INT32) (sh2.r[n] ^ sh2.r[m]) < 0)
+	if ((INT32)(sh2.r[n] ^ sh2.r[m]) < 0)
 		fnLmL = -1;
 	else
 		fnLmL = 0;
-	temp1 = (UINT32) tempn;
-	temp2 = (UINT32) tempm;
+	temp1 = (UINT32)tempn;
+	temp2 = (UINT32)tempm;
 	RnL = temp1 & 0x0000ffff;
 	RnH = (temp1 >> 16) & 0x0000ffff;
 	RmL = temp2 & 0x0000ffff;
@@ -953,8 +911,7 @@ INLINE void DMULS(UINT32 m, UINT32 n)
 	if (Res0 < temp0)
 		Res2++;
 	Res2 = Res2 + ((Res1 >> 16) & 0x0000ffff) + temp3;
-	if (fnLmL < 0)
-	{
+	if (fnLmL < 0) {
 		Res2 = ~Res2;
 		if (Res0 == 0)
 			Res2++;
@@ -1013,12 +970,10 @@ INLINE void DT(UINT32 n)
 		 * DT   Rn
 		 * BF   $-2
 		 */
-		if (next_opcode == 0x8bfd)
-		{
-			while (sh2.r[n] > 1 && sh2_icount > 4)
-			{
+		if (next_opcode == 0x8bfd) {
+			while (sh2.r[n] > 1 && sh2_icount > 4) {
 				sh2.r[n]--;
-				sh2_icount -= 4;	/* cycles for DT (1) and BF taken (3) */
+				sh2_icount -= 4; /* cycles for DT (1) and BF taken (3) */
 			}
 		}
 	}
@@ -1077,7 +1032,6 @@ INLINE void JSR(UINT32 m)
 	sh2_icount--;
 }
 
-
 /**
  * LDC     Rm,SR
  */
@@ -1109,7 +1063,7 @@ INLINE void LDCVBR(UINT32 m)
 INLINE void LDCMSR(UINT32 m)
 {
 	sh2.ea = sh2.r[m];
-	sh2.sr = RL( sh2.ea ) & FLAGS;
+	sh2.sr = RL(sh2.ea) & FLAGS;
 	sh2.r[m] += 4;
 	sh2_icount -= 2;
 	sh2.test_irq = 1;
@@ -1121,7 +1075,7 @@ INLINE void LDCMSR(UINT32 m)
 INLINE void LDCMGBR(UINT32 m)
 {
 	sh2.ea = sh2.r[m];
-	sh2.gbr = RL( sh2.ea );
+	sh2.gbr = RL(sh2.ea);
 	sh2.r[m] += 4;
 	sh2_icount -= 2;
 }
@@ -1132,7 +1086,7 @@ INLINE void LDCMGBR(UINT32 m)
 INLINE void LDCMVBR(UINT32 m)
 {
 	sh2.ea = sh2.r[m];
-	sh2.vbr = RL( sh2.ea );
+	sh2.vbr = RL(sh2.ea);
 	sh2.r[m] += 4;
 	sh2_icount -= 2;
 }
@@ -1167,7 +1121,7 @@ INLINE void LDSPR(UINT32 m)
 INLINE void LDSMMACH(UINT32 m)
 {
 	sh2.ea = sh2.r[m];
-	sh2.mach = RL( sh2.ea );
+	sh2.mach = RL(sh2.ea);
 	sh2.r[m] += 4;
 }
 
@@ -1177,7 +1131,7 @@ INLINE void LDSMMACH(UINT32 m)
 INLINE void LDSMMACL(UINT32 m)
 {
 	sh2.ea = sh2.r[m];
-	sh2.macl = RL( sh2.ea );
+	sh2.macl = RL(sh2.ea);
 	sh2.r[m] += 4;
 }
 
@@ -1187,7 +1141,7 @@ INLINE void LDSMMACL(UINT32 m)
 INLINE void LDSMPR(UINT32 m)
 {
 	sh2.ea = sh2.r[m];
-	sh2.pr = RL( sh2.ea );
+	sh2.pr = RL(sh2.ea);
 	sh2.r[m] += 4;
 }
 
@@ -1200,11 +1154,11 @@ INLINE void MAC_L(UINT32 m, UINT32 n)
 	UINT32 temp0, temp1, temp2, temp3;
 	INT32 tempm, tempn, fnLmL;
 
-	tempn = (INT32) RL( sh2.r[n] );
+	tempn = (INT32)RL(sh2.r[n]);
 	sh2.r[n] += 4;
-	tempm = (INT32) RL( sh2.r[m] );
+	tempm = (INT32)RL(sh2.r[m]);
 	sh2.r[m] += 4;
-	if ((INT32) (tempn ^ tempm) < 0)
+	if ((INT32)(tempn ^ tempm) < 0)
 		fnLmL = -1;
 	else
 		fnLmL = 0;
@@ -1212,8 +1166,8 @@ INLINE void MAC_L(UINT32 m, UINT32 n)
 		tempn = 0 - tempn;
 	if (tempm < 0)
 		tempm = 0 - tempm;
-	temp1 = (UINT32) tempn;
-	temp2 = (UINT32) tempm;
+	temp1 = (UINT32)tempn;
+	temp2 = (UINT32)tempm;
 	RnL = temp1 & 0x0000ffff;
 	RnH = (temp1 >> 16) & 0x0000ffff;
 	RmL = temp2 & 0x0000ffff;
@@ -1231,35 +1185,28 @@ INLINE void MAC_L(UINT32 m, UINT32 n)
 	if (Res0 < temp0)
 		Res2++;
 	Res2 = Res2 + ((Res1 >> 16) & 0x0000ffff) + temp3;
-	if (fnLmL < 0)
-	{
+	if (fnLmL < 0) {
 		Res2 = ~Res2;
 		if (Res0 == 0)
 			Res2++;
 		else
 			Res0 = (~Res0) + 1;
 	}
-	if (sh2.sr & S)
-	{
+	if (sh2.sr & S) {
 		Res0 = sh2.macl + Res0;
 		if (sh2.macl > Res0)
 			Res2++;
 		Res2 += (sh2.mach & 0x0000ffff);
-		if (((INT32) Res2 < 0) && (Res2 < 0xffff8000))
-		{
+		if (((INT32)Res2 < 0) && (Res2 < 0xffff8000)) {
 			Res2 = 0x00008000;
 			Res0 = 0x00000000;
-		}
-		else if (((INT32) Res2 > 0) && (Res2 > 0x00007fff))
-		{
+		} else if (((INT32)Res2 > 0) && (Res2 > 0x00007fff)) {
 			Res2 = 0x00007fff;
 			Res0 = 0xffffffff;
 		}
 		sh2.mach = Res2;
 		sh2.macl = Res0;
-	}
-	else
-	{
+	} else {
 		Res0 = sh2.macl + Res0;
 		if (sh2.macl > Res0)
 			Res2++;
@@ -1278,49 +1225,42 @@ INLINE void MAC_W(UINT32 m, UINT32 n)
 	INT32 tempm, tempn, dest, src, ans;
 	UINT32 templ;
 
-	tempn = (INT32) RW( sh2.r[n] );
+	tempn = (INT32)RW(sh2.r[n]);
 	sh2.r[n] += 2;
-	tempm = (INT32) RW( sh2.r[m] );
+	tempm = (INT32)RW(sh2.r[m]);
 	sh2.r[m] += 2;
 	templ = sh2.macl;
-	tempm = ((INT32) (short) tempn * (INT32) (short) tempm);
-	if ((INT32) sh2.macl >= 0)
+	tempm = ((INT32)(short)tempn * (INT32)(short)tempm);
+	if ((INT32)sh2.macl >= 0)
 		dest = 0;
 	else
 		dest = 1;
-	if ((INT32) tempm >= 0)
-	{
+	if ((INT32)tempm >= 0) {
 		src = 0;
 		tempn = 0;
-	}
-	else
-	{
+	} else {
 		src = 1;
 		tempn = 0xffffffff;
 	}
 	src += dest;
 	sh2.macl += tempm;
-	if ((INT32) sh2.macl >= 0)
+	if ((INT32)sh2.macl >= 0)
 		ans = 0;
 	else
 		ans = 1;
 	ans += dest;
-	if (sh2.sr & S)
-	{
-		if (ans == 1)
-			{
-				if (src == 0)
-					sh2.macl = 0x7fffffff;
-				if (src == 2)
-					sh2.macl = 0x80000000;
-			}
-	}
-	else
-	{
+	if (sh2.sr & S) {
+		if (ans == 1) {
+			if (src == 0)
+				sh2.macl = 0x7fffffff;
+			if (src == 2)
+				sh2.macl = 0x80000000;
+		}
+	} else {
 		sh2.mach += tempn;
 		if (templ > sh2.macl)
 			sh2.mach += 1;
-		}
+	}
 	sh2_icount -= 2;
 }
 
@@ -1338,7 +1278,7 @@ INLINE void MOV(UINT32 m, UINT32 n)
 INLINE void MOVBS(UINT32 m, UINT32 n)
 {
 	sh2.ea = sh2.r[n];
-	WB( sh2.ea, sh2.r[m] & 0x000000ff);
+	WB(sh2.ea, sh2.r[m] & 0x000000ff);
 }
 
 /**
@@ -1347,7 +1287,7 @@ INLINE void MOVBS(UINT32 m, UINT32 n)
 INLINE void MOVWS(UINT32 m, UINT32 n)
 {
 	sh2.ea = sh2.r[n];
-	WW( sh2.ea, sh2.r[m] & 0x0000ffff);
+	WW(sh2.ea, sh2.r[m] & 0x0000ffff);
 }
 
 /**
@@ -1356,7 +1296,7 @@ INLINE void MOVWS(UINT32 m, UINT32 n)
 INLINE void MOVLS(UINT32 m, UINT32 n)
 {
 	sh2.ea = sh2.r[n];
-	WL( sh2.ea, sh2.r[m] );
+	WL(sh2.ea, sh2.r[m]);
 }
 
 /**
@@ -1365,7 +1305,7 @@ INLINE void MOVLS(UINT32 m, UINT32 n)
 INLINE void MOVBL(UINT32 m, UINT32 n)
 {
 	sh2.ea = sh2.r[m];
-	sh2.r[n] = (UINT32)(INT32)(INT16)(INT8) RB( sh2.ea );
+	sh2.r[n] = (UINT32)(INT32)(INT16)(INT8)RB(sh2.ea);
 }
 
 /**
@@ -1374,7 +1314,7 @@ INLINE void MOVBL(UINT32 m, UINT32 n)
 INLINE void MOVWL(UINT32 m, UINT32 n)
 {
 	sh2.ea = sh2.r[m];
-	sh2.r[n] = (UINT32)(INT32)(INT16) RW( sh2.ea );
+	sh2.r[n] = (UINT32)(INT32)(INT16)RW(sh2.ea);
 }
 
 /**
@@ -1383,7 +1323,7 @@ INLINE void MOVWL(UINT32 m, UINT32 n)
 INLINE void MOVLL(UINT32 m, UINT32 n)
 {
 	sh2.ea = sh2.r[m];
-	sh2.r[n] = RL( sh2.ea );
+	sh2.r[n] = RL(sh2.ea);
 }
 
 /**
@@ -1395,7 +1335,7 @@ INLINE void MOVBM(UINT32 m, UINT32 n)
 	UINT32 data = sh2.r[m] & 0x000000ff;
 
 	sh2.r[n] -= 1;
-	WB( sh2.r[n], data );
+	WB(sh2.r[n], data);
 }
 
 /**
@@ -1406,7 +1346,7 @@ INLINE void MOVWM(UINT32 m, UINT32 n)
 	UINT32 data = sh2.r[m] & 0x0000ffff;
 
 	sh2.r[n] -= 2;
-	WW( sh2.r[n], data );
+	WW(sh2.r[n], data);
 }
 
 /**
@@ -1417,7 +1357,7 @@ INLINE void MOVLM(UINT32 m, UINT32 n)
 	UINT32 data = sh2.r[m];
 
 	sh2.r[n] -= 4;
-	WL( sh2.r[n], data );
+	WL(sh2.r[n], data);
 }
 
 /**
@@ -1425,7 +1365,7 @@ INLINE void MOVLM(UINT32 m, UINT32 n)
  */
 INLINE void MOVBP(UINT32 m, UINT32 n)
 {
-	sh2.r[n] = (UINT32)(INT32)(INT16)(INT8) RB( sh2.r[m] );
+	sh2.r[n] = (UINT32)(INT32)(INT16)(INT8)RB(sh2.r[m]);
 	if (n != m)
 		sh2.r[m] += 1;
 }
@@ -1435,7 +1375,7 @@ INLINE void MOVBP(UINT32 m, UINT32 n)
  */
 INLINE void MOVWP(UINT32 m, UINT32 n)
 {
-	sh2.r[n] = (UINT32)(INT32)(INT16) RW( sh2.r[m] );
+	sh2.r[n] = (UINT32)(INT32)(INT16)RW(sh2.r[m]);
 	if (n != m)
 		sh2.r[m] += 2;
 }
@@ -1445,7 +1385,7 @@ INLINE void MOVWP(UINT32 m, UINT32 n)
  */
 INLINE void MOVLP(UINT32 m, UINT32 n)
 {
-	sh2.r[n] = RL( sh2.r[m] );
+	sh2.r[n] = RL(sh2.r[m]);
 	if (n != m)
 		sh2.r[m] += 4;
 }
@@ -1456,7 +1396,7 @@ INLINE void MOVLP(UINT32 m, UINT32 n)
 INLINE void MOVBS0(UINT32 m, UINT32 n)
 {
 	sh2.ea = sh2.r[n] + sh2.r[0];
-	WB( sh2.ea, sh2.r[m] & 0x000000ff );
+	WB(sh2.ea, sh2.r[m] & 0x000000ff);
 }
 
 /**
@@ -1465,7 +1405,7 @@ INLINE void MOVBS0(UINT32 m, UINT32 n)
 INLINE void MOVWS0(UINT32 m, UINT32 n)
 {
 	sh2.ea = sh2.r[n] + sh2.r[0];
-	WW( sh2.ea, sh2.r[m] & 0x0000ffff );
+	WW(sh2.ea, sh2.r[m] & 0x0000ffff);
 }
 
 /**
@@ -1474,7 +1414,7 @@ INLINE void MOVWS0(UINT32 m, UINT32 n)
 INLINE void MOVLS0(UINT32 m, UINT32 n)
 {
 	sh2.ea = sh2.r[n] + sh2.r[0];
-	WL( sh2.ea, sh2.r[m] );
+	WL(sh2.ea, sh2.r[m]);
 }
 
 /**
@@ -1483,7 +1423,7 @@ INLINE void MOVLS0(UINT32 m, UINT32 n)
 INLINE void MOVBL0(UINT32 m, UINT32 n)
 {
 	sh2.ea = sh2.r[m] + sh2.r[0];
-	sh2.r[n] = (UINT32)(INT32)(INT16)(INT8) RB( sh2.ea );
+	sh2.r[n] = (UINT32)(INT32)(INT16)(INT8)RB(sh2.ea);
 }
 
 /**
@@ -1492,7 +1432,7 @@ INLINE void MOVBL0(UINT32 m, UINT32 n)
 INLINE void MOVWL0(UINT32 m, UINT32 n)
 {
 	sh2.ea = sh2.r[m] + sh2.r[0];
-	sh2.r[n] = (UINT32)(INT32)(INT16) RW( sh2.ea );
+	sh2.r[n] = (UINT32)(INT32)(INT16)RW(sh2.ea);
 }
 
 /**
@@ -1501,7 +1441,7 @@ INLINE void MOVWL0(UINT32 m, UINT32 n)
 INLINE void MOVLL0(UINT32 m, UINT32 n)
 {
 	sh2.ea = sh2.r[m] + sh2.r[0];
-	sh2.r[n] = RL( sh2.ea );
+	sh2.r[n] = RL(sh2.ea);
 }
 
 /**
@@ -1509,7 +1449,7 @@ INLINE void MOVLL0(UINT32 m, UINT32 n)
  */
 INLINE void MOVI(UINT32 i, UINT32 n)
 {
-	sh2.r[n] = (UINT32)(INT32)(INT16)(INT8) i;
+	sh2.r[n] = (UINT32)(INT32)(INT16)(INT8)i;
 }
 
 /**
@@ -1519,7 +1459,7 @@ INLINE void MOVWI(UINT32 d, UINT32 n)
 {
 	UINT32 disp = d & 0xff;
 	sh2.ea = sh2.pc + disp * 2 + 2;
-	sh2.r[n] = (UINT32)(INT32)(INT16) RW( sh2.ea );
+	sh2.r[n] = (UINT32)(INT32)(INT16)RW(sh2.ea);
 }
 
 /**
@@ -1529,7 +1469,7 @@ INLINE void MOVLI(UINT32 d, UINT32 n)
 {
 	UINT32 disp = d & 0xff;
 	sh2.ea = ((sh2.pc + 2) & ~3) + disp * 4;
-	sh2.r[n] = RL( sh2.ea );
+	sh2.r[n] = RL(sh2.ea);
 }
 
 /**
@@ -1539,7 +1479,7 @@ INLINE void MOVBLG(UINT32 d)
 {
 	UINT32 disp = d & 0xff;
 	sh2.ea = sh2.gbr + disp;
-	sh2.r[0] = (UINT32)(INT32)(INT16)(INT8) RB( sh2.ea );
+	sh2.r[0] = (UINT32)(INT32)(INT16)(INT8)RB(sh2.ea);
 }
 
 /**
@@ -1549,7 +1489,7 @@ INLINE void MOVWLG(UINT32 d)
 {
 	UINT32 disp = d & 0xff;
 	sh2.ea = sh2.gbr + disp * 2;
-	sh2.r[0] = (INT32)(INT16) RW( sh2.ea );
+	sh2.r[0] = (INT32)(INT16)RW(sh2.ea);
 }
 
 /**
@@ -1559,7 +1499,7 @@ INLINE void MOVLLG(UINT32 d)
 {
 	UINT32 disp = d & 0xff;
 	sh2.ea = sh2.gbr + disp * 4;
-	sh2.r[0] = RL( sh2.ea );
+	sh2.r[0] = RL(sh2.ea);
 }
 
 /**
@@ -1569,7 +1509,7 @@ INLINE void MOVBSG(UINT32 d)
 {
 	UINT32 disp = d & 0xff;
 	sh2.ea = sh2.gbr + disp;
-	WB( sh2.ea, sh2.r[0] & 0x000000ff );
+	WB(sh2.ea, sh2.r[0] & 0x000000ff);
 }
 
 /**
@@ -1579,7 +1519,7 @@ INLINE void MOVWSG(UINT32 d)
 {
 	UINT32 disp = d & 0xff;
 	sh2.ea = sh2.gbr + disp * 2;
-	WW( sh2.ea, sh2.r[0] & 0x0000ffff );
+	WW(sh2.ea, sh2.r[0] & 0x0000ffff);
 }
 
 /**
@@ -1589,7 +1529,7 @@ INLINE void MOVLSG(UINT32 d)
 {
 	UINT32 disp = d & 0xff;
 	sh2.ea = sh2.gbr + disp * 4;
-	WL( sh2.ea, sh2.r[0] );
+	WL(sh2.ea, sh2.r[0]);
 }
 
 /**
@@ -1599,7 +1539,7 @@ INLINE void MOVBS4(UINT32 d, UINT32 n)
 {
 	UINT32 disp = d & 0x0f;
 	sh2.ea = sh2.r[n] + disp;
-	WB( sh2.ea, sh2.r[0] & 0x000000ff );
+	WB(sh2.ea, sh2.r[0] & 0x000000ff);
 }
 
 /**
@@ -1609,7 +1549,7 @@ INLINE void MOVWS4(UINT32 d, UINT32 n)
 {
 	UINT32 disp = d & 0x0f;
 	sh2.ea = sh2.r[n] + disp * 2;
-	WW( sh2.ea, sh2.r[0] & 0x0000ffff );
+	WW(sh2.ea, sh2.r[0] & 0x0000ffff);
 }
 
 /**
@@ -1619,7 +1559,7 @@ INLINE void MOVLS4(UINT32 m, UINT32 d, UINT32 n)
 {
 	UINT32 disp = d & 0x0f;
 	sh2.ea = sh2.r[n] + disp * 4;
-	WL( sh2.ea, sh2.r[m] );
+	WL(sh2.ea, sh2.r[m]);
 }
 
 /**
@@ -1629,7 +1569,7 @@ INLINE void MOVBL4(UINT32 m, UINT32 d)
 {
 	UINT32 disp = d & 0x0f;
 	sh2.ea = sh2.r[m] + disp;
-	sh2.r[0] = (UINT32)(INT32)(INT16)(INT8) RB( sh2.ea );
+	sh2.r[0] = (UINT32)(INT32)(INT16)(INT8)RB(sh2.ea);
 }
 
 /**
@@ -1639,7 +1579,7 @@ INLINE void MOVWL4(UINT32 m, UINT32 d)
 {
 	UINT32 disp = d & 0x0f;
 	sh2.ea = sh2.r[m] + disp * 2;
-	sh2.r[0] = (UINT32)(INT32)(INT16) RW( sh2.ea );
+	sh2.r[0] = (UINT32)(INT32)(INT16)RW(sh2.ea);
 }
 
 /**
@@ -1649,7 +1589,7 @@ INLINE void MOVLL4(UINT32 m, UINT32 d, UINT32 n)
 {
 	UINT32 disp = d & 0x0f;
 	sh2.ea = sh2.r[m] + disp * 4;
-	sh2.r[n] = RL( sh2.ea );
+	sh2.r[n] = RL(sh2.ea);
 }
 
 /**
@@ -1684,7 +1624,7 @@ INLINE void MULL(UINT32 m, UINT32 n)
  */
 INLINE void MULS(UINT32 m, UINT32 n)
 {
-	sh2.macl = (INT16) sh2.r[n] * (INT16) sh2.r[m];
+	sh2.macl = (INT16)sh2.r[n] * (INT16)sh2.r[m];
 }
 
 /**
@@ -1692,7 +1632,7 @@ INLINE void MULS(UINT32 m, UINT32 n)
  */
 INLINE void MULU(UINT32 m, UINT32 n)
 {
-	sh2.macl = (UINT16) sh2.r[n] * (UINT16) sh2.r[m];
+	sh2.macl = (UINT16)sh2.r[n] * (UINT16)sh2.r[m];
 }
 
 /**
@@ -1758,9 +1698,9 @@ INLINE void ORM(UINT32 i)
 	UINT32 temp;
 
 	sh2.ea = sh2.gbr + sh2.r[0];
-	temp = RB( sh2.ea );
+	temp = RB(sh2.ea);
 	temp |= i;
-	WB( sh2.ea, temp );
+	WB(sh2.ea, temp);
 }
 
 /**
@@ -1814,10 +1754,10 @@ INLINE void RTE(void)
 {
 	sh2.ea = sh2.r[15];
 	sh2.delay = sh2.pc;
-	sh2.pc = RL( sh2.ea );
+	sh2.pc = RL(sh2.ea);
 	sh2.r[15] += 4;
 	sh2.ea = sh2.r[15];
-	sh2.sr = RL( sh2.ea ) & FLAGS;
+	sh2.sr = RL(sh2.ea) & FLAGS;
 	sh2.r[15] += 4;
 	sh2_icount -= 3;
 	sh2.test_irq = 1;
@@ -1965,7 +1905,7 @@ INLINE void STCMSR(UINT32 n)
 {
 	sh2.r[n] -= 4;
 	sh2.ea = sh2.r[n];
-	WL( sh2.ea, sh2.sr );
+	WL(sh2.ea, sh2.sr);
 	sh2_icount--;
 }
 
@@ -1976,7 +1916,7 @@ INLINE void STCMGBR(UINT32 n)
 {
 	sh2.r[n] -= 4;
 	sh2.ea = sh2.r[n];
-	WL( sh2.ea, sh2.gbr );
+	WL(sh2.ea, sh2.gbr);
 	sh2_icount--;
 }
 
@@ -1987,7 +1927,7 @@ INLINE void STCMVBR(UINT32 n)
 {
 	sh2.r[n] -= 4;
 	sh2.ea = sh2.r[n];
-	WL( sh2.ea, sh2.vbr );
+	WL(sh2.ea, sh2.vbr);
 	sh2_icount--;
 }
 
@@ -2022,7 +1962,7 @@ INLINE void STSMMACH(UINT32 n)
 {
 	sh2.r[n] -= 4;
 	sh2.ea = sh2.r[n];
-	WL( sh2.ea, sh2.mach );
+	WL(sh2.ea, sh2.mach);
 }
 
 /**
@@ -2032,7 +1972,7 @@ INLINE void STSMMACL(UINT32 n)
 {
 	sh2.r[n] -= 4;
 	sh2.ea = sh2.r[n];
-	WL( sh2.ea, sh2.macl );
+	WL(sh2.ea, sh2.macl);
 }
 
 /**
@@ -2042,7 +1982,7 @@ INLINE void STSMPR(UINT32 n)
 {
 	sh2.r[n] -= 4;
 	sh2.ea = sh2.r[n];
-	WL( sh2.ea, sh2.pr );
+	WL(sh2.ea, sh2.pr);
 }
 
 /**
@@ -2078,29 +2018,27 @@ INLINE void SUBV(UINT32 m, UINT32 n)
 {
 	INT32 dest, src, ans;
 
-	if ((INT32) sh2.r[n] >= 0)
+	if ((INT32)sh2.r[n] >= 0)
 		dest = 0;
 	else
 		dest = 1;
-	if ((INT32) sh2.r[m] >= 0)
+	if ((INT32)sh2.r[m] >= 0)
 		src = 0;
 	else
 		src = 1;
 	src += dest;
 	sh2.r[n] -= sh2.r[m];
-	if ((INT32) sh2.r[n] >= 0)
+	if ((INT32)sh2.r[n] >= 0)
 		ans = 0;
 	else
 		ans = 1;
 	ans += dest;
-	if (src == 1)
-	{
+	if (src == 1) {
 		if (ans == 1)
 			sh2.sr |= T;
 		else
 			sh2.sr &= ~T;
-	}
-	else
+	} else
 		sh2.sr &= ~T;
 }
 
@@ -2136,14 +2074,14 @@ INLINE void TAS(UINT32 n)
 	UINT32 temp;
 	sh2.ea = sh2.r[n];
 	/* Bus Lock enable */
-	temp = RB( sh2.ea );
+	temp = RB(sh2.ea);
 	if (temp == 0)
 		sh2.sr |= T;
 	else
 		sh2.sr &= ~T;
 	temp |= 0x80;
 	/* Bus Lock disable */
-	WB( sh2.ea, temp );
+	WB(sh2.ea, temp);
 	sh2_icount -= 3;
 }
 
@@ -2157,11 +2095,11 @@ INLINE void TRAPA(UINT32 i)
 	sh2.ea = sh2.vbr + imm * 4;
 
 	sh2.r[15] -= 4;
-	WL( sh2.r[15], sh2.sr );
+	WL(sh2.r[15], sh2.sr);
 	sh2.r[15] -= 4;
-	WL( sh2.r[15], sh2.pc );
+	WL(sh2.r[15], sh2.pc);
 
-	sh2.pc = RL( sh2.ea );
+	sh2.pc = RL(sh2.ea);
 	change_pc(sh2.pc & AM);
 
 	sh2_icount -= 7;
@@ -2199,7 +2137,7 @@ INLINE void TSTM(UINT32 i)
 	UINT32 imm = i & 0xff;
 
 	sh2.ea = sh2.gbr + sh2.r[0];
-	if ((imm & RB( sh2.ea )) == 0)
+	if ((imm & RB(sh2.ea)) == 0)
 		sh2.sr |= T;
 	else
 		sh2.sr &= ~T;
@@ -2232,9 +2170,9 @@ INLINE void XORM(UINT32 i)
 	UINT32 temp;
 
 	sh2.ea = sh2.gbr + sh2.r[0];
-	temp = RB( sh2.ea );
+	temp = RB(sh2.ea);
 	temp ^= imm;
-	WB( sh2.ea, temp );
+	WB(sh2.ea, temp);
 	sh2_icount -= 2;
 }
 
@@ -2252,77 +2190,74 @@ INLINE void XTRCT(UINT32 m, UINT32 n)
 
 INLINE void op0000(UINT16 opcode)
 {
-	switch (opcode & 0x3F)
-	{
-	case 0x00: NOP();						break;
-	case 0x01: NOP();						break;
-	case 0x02: STCSR(Rn);					break;
-	case 0x03: BSRF(Rn);					break;
-	case 0x04: MOVBS0(Rm, Rn);				break;
-	case 0x05: MOVWS0(Rm, Rn);				break;
-	case 0x06: MOVLS0(Rm, Rn);				break;
-	case 0x07: MULL(Rm, Rn);				break;
-	case 0x08: CLRT();						break;
-	case 0x09: NOP();						break;
-	case 0x0a: STSMACH(Rn); 				break;
-	case 0x0b: RTS();						break;
-	case 0x0c: MOVBL0(Rm, Rn);				break;
-	case 0x0d: MOVWL0(Rm, Rn);				break;
-	case 0x0e: MOVLL0(Rm, Rn);				break;
-	case 0x0f: MAC_L(Rm, Rn);				break;
+	switch (opcode & 0x3F) {
+	case 0x00 : NOP(); break;
+	case 0x01 : NOP(); break;
+	case 0x02 : STCSR(Rn); break;
+	case 0x03 : BSRF(Rn); break;
+	case 0x04 : MOVBS0(Rm, Rn); break;
+	case 0x05 : MOVWS0(Rm, Rn); break;
+	case 0x06 : MOVLS0(Rm, Rn); break;
+	case 0x07 : MULL(Rm, Rn); break;
+	case 0x08 : CLRT(); break;
+	case 0x09 : NOP(); break;
+	case 0x0a : STSMACH(Rn); break;
+	case 0x0b : RTS(); break;
+	case 0x0c : MOVBL0(Rm, Rn); break;
+	case 0x0d : MOVWL0(Rm, Rn); break;
+	case 0x0e : MOVLL0(Rm, Rn); break;
+	case 0x0f : MAC_L(Rm, Rn); break;
 
-	case 0x10: NOP();						break;
-	case 0x11: NOP();						break;
-	case 0x12: STCGBR(Rn);					break;
-	case 0x13: NOP();						break;
-	case 0x14: MOVBS0(Rm, Rn);				break;
-	case 0x15: MOVWS0(Rm, Rn);				break;
-	case 0x16: MOVLS0(Rm, Rn);				break;
-	case 0x17: MULL(Rm, Rn);				break;
-	case 0x18: SETT();						break;
-	case 0x19: DIV0U(); 					break;
-	case 0x1a: STSMACL(Rn); 				break;
-	case 0x1b: SLEEP(); 					break;
-	case 0x1c: MOVBL0(Rm, Rn);				break;
-	case 0x1d: MOVWL0(Rm, Rn);				break;
-	case 0x1e: MOVLL0(Rm, Rn);				break;
-	case 0x1f: MAC_L(Rm, Rn);				break;
+	case 0x10 : NOP(); break;
+	case 0x11 : NOP(); break;
+	case 0x12 : STCGBR(Rn); break;
+	case 0x13 : NOP(); break;
+	case 0x14 : MOVBS0(Rm, Rn); break;
+	case 0x15 : MOVWS0(Rm, Rn); break;
+	case 0x16 : MOVLS0(Rm, Rn); break;
+	case 0x17 : MULL(Rm, Rn); break;
+	case 0x18 : SETT(); break;
+	case 0x19 : DIV0U(); break;
+	case 0x1a : STSMACL(Rn); break;
+	case 0x1b : SLEEP(); break;
+	case 0x1c : MOVBL0(Rm, Rn); break;
+	case 0x1d : MOVWL0(Rm, Rn); break;
+	case 0x1e : MOVLL0(Rm, Rn); break;
+	case 0x1f : MAC_L(Rm, Rn); break;
 
-	case 0x20: NOP();						break;
-	case 0x21: NOP();						break;
-	case 0x22: STCVBR(Rn);					break;
-	case 0x23: BRAF(Rn);					break;
-	case 0x24: MOVBS0(Rm, Rn);				break;
-	case 0x25: MOVWS0(Rm, Rn);				break;
-	case 0x26: MOVLS0(Rm, Rn);				break;
-	case 0x27: MULL(Rm, Rn);				break;
-	case 0x28: CLRMAC();					break;
-	case 0x29: MOVT(Rn);					break;
-	case 0x2a: STSPR(Rn);					break;
-	case 0x2b: RTE();						break;
-	case 0x2c: MOVBL0(Rm, Rn);				break;
-	case 0x2d: MOVWL0(Rm, Rn);				break;
-	case 0x2e: MOVLL0(Rm, Rn);				break;
-	case 0x2f: MAC_L(Rm, Rn);				break;
+	case 0x20 : NOP(); break;
+	case 0x21 : NOP(); break;
+	case 0x22 : STCVBR(Rn); break;
+	case 0x23 : BRAF(Rn); break;
+	case 0x24 : MOVBS0(Rm, Rn); break;
+	case 0x25 : MOVWS0(Rm, Rn); break;
+	case 0x26 : MOVLS0(Rm, Rn); break;
+	case 0x27 : MULL(Rm, Rn); break;
+	case 0x28 : CLRMAC(); break;
+	case 0x29 : MOVT(Rn); break;
+	case 0x2a : STSPR(Rn); break;
+	case 0x2b : RTE(); break;
+	case 0x2c : MOVBL0(Rm, Rn); break;
+	case 0x2d : MOVWL0(Rm, Rn); break;
+	case 0x2e : MOVLL0(Rm, Rn); break;
+	case 0x2f : MAC_L(Rm, Rn); break;
 
-	case 0x30: NOP();						break;
-	case 0x31: NOP();						break;
-	case 0x32: NOP();						break;
-	case 0x33: NOP();						break;
-	case 0x34: MOVBS0(Rm, Rn);				break;
-	case 0x35: MOVWS0(Rm, Rn);				break;
-	case 0x36: MOVLS0(Rm, Rn);				break;
-	case 0x37: MULL(Rm, Rn);				break;
-	case 0x38: NOP();						break;
-	case 0x39: NOP();						break;
-	case 0x3c: MOVBL0(Rm, Rn);				break;
-	case 0x3d: MOVWL0(Rm, Rn);				break;
-	case 0x3e: MOVLL0(Rm, Rn);				break;
-	case 0x3f: MAC_L(Rm, Rn);				break;
-	case 0x3a: NOP();						break;
-	case 0x3b: NOP();						break;
-
-
+	case 0x30 : NOP(); break;
+	case 0x31 : NOP(); break;
+	case 0x32 : NOP(); break;
+	case 0x33 : NOP(); break;
+	case 0x34 : MOVBS0(Rm, Rn); break;
+	case 0x35 : MOVWS0(Rm, Rn); break;
+	case 0x36 : MOVLS0(Rm, Rn); break;
+	case 0x37 : MULL(Rm, Rn); break;
+	case 0x38 : NOP(); break;
+	case 0x39 : NOP(); break;
+	case 0x3c : MOVBL0(Rm, Rn); break;
+	case 0x3d : MOVWL0(Rm, Rn); break;
+	case 0x3e : MOVLL0(Rm, Rn); break;
+	case 0x3f : MAC_L(Rm, Rn); break;
+	case 0x3a : NOP(); break;
+	case 0x3b : NOP(); break;
 
 	}
 }
@@ -2334,121 +2269,118 @@ INLINE void op0001(UINT16 opcode)
 
 INLINE void op0010(UINT16 opcode)
 {
-	switch (opcode & 15)
-	{
-	case  0: MOVBS(Rm, Rn); 				break;
-	case  1: MOVWS(Rm, Rn); 				break;
-	case  2: MOVLS(Rm, Rn); 				break;
-	case  3: NOP(); 						break;
-	case  4: MOVBM(Rm, Rn); 				break;
-	case  5: MOVWM(Rm, Rn); 				break;
-	case  6: MOVLM(Rm, Rn); 				break;
-	case  7: DIV0S(Rm, Rn); 				break;
-	case  8: TST(Rm, Rn);					break;
-	case  9: AND(Rm, Rn);					break;
-	case 10: XOR(Rm, Rn);					break;
-	case 11: OR(Rm, Rn);					break;
-	case 12: CMPSTR(Rm, Rn);				break;
-	case 13: XTRCT(Rm, Rn); 				break;
-	case 14: MULU(Rm, Rn);					break;
-	case 15: MULS(Rm, Rn);					break;
+	switch (opcode & 15) {
+	case  0 : MOVBS(Rm, Rn); break;
+	case  1 : MOVWS(Rm, Rn); break;
+	case  2 : MOVLS(Rm, Rn); break;
+	case  3 : NOP(); break;
+	case  4 : MOVBM(Rm, Rn); break;
+	case  5 : MOVWM(Rm, Rn); break;
+	case  6 : MOVLM(Rm, Rn); break;
+	case  7 : DIV0S(Rm, Rn); break;
+	case  8 : TST(Rm, Rn); break;
+	case  9 : AND(Rm, Rn); break;
+	case 10 : XOR(Rm, Rn); break;
+	case 11 : OR(Rm, Rn); break;
+	case 12 : CMPSTR(Rm, Rn); break;
+	case 13 : XTRCT(Rm, Rn); break;
+	case 14 : MULU(Rm, Rn); break;
+	case 15 : MULS(Rm, Rn); break;
 	}
 }
 
 INLINE void op0011(UINT16 opcode)
 {
-	switch (opcode & 15)
-	{
-	case  0: CMPEQ(Rm, Rn); 				break;
-	case  1: NOP(); 						break;
-	case  2: CMPHS(Rm, Rn); 				break;
-	case  3: CMPGE(Rm, Rn); 				break;
-	case  4: DIV1(Rm, Rn);					break;
-	case  5: DMULU(Rm, Rn); 				break;
-	case  6: CMPHI(Rm, Rn); 				break;
-	case  7: CMPGT(Rm, Rn); 				break;
-	case  8: SUB(Rm, Rn);					break;
-	case  9: NOP(); 						break;
-	case 10: SUBC(Rm, Rn);					break;
-	case 11: SUBV(Rm, Rn);					break;
-	case 12: ADD(Rm, Rn);					break;
-	case 13: DMULS(Rm, Rn); 				break;
-	case 14: ADDC(Rm, Rn);					break;
-	case 15: ADDV(Rm, Rn);					break;
+	switch (opcode & 15) {
+	case  0 : CMPEQ(Rm, Rn); break;
+	case  1 : NOP(); break;
+	case  2 : CMPHS(Rm, Rn); break;
+	case  3 : CMPGE(Rm, Rn); break;
+	case  4 : DIV1(Rm, Rn); break;
+	case  5 : DMULU(Rm, Rn); break;
+	case  6 : CMPHI(Rm, Rn); break;
+	case  7 : CMPGT(Rm, Rn); break;
+	case  8 : SUB(Rm, Rn); break;
+	case  9 : NOP(); break;
+	case 10 : SUBC(Rm, Rn); break;
+	case 11 : SUBV(Rm, Rn); break;
+	case 12 : ADD(Rm, Rn); break;
+	case 13 : DMULS(Rm, Rn); break;
+	case 14 : ADDC(Rm, Rn); break;
+	case 15 : ADDV(Rm, Rn); break;
 	}
 }
 
 INLINE void op0100(UINT16 opcode)
 {
-	switch (opcode & 0x3F)
-	{
-	case 0x00: SHLL(Rn);					break;
-	case 0x01: SHLR(Rn);					break;
-	case 0x02: STSMMACH(Rn);				break;
-	case 0x03: STCMSR(Rn);					break;
-	case 0x04: ROTL(Rn);					break;
-	case 0x05: ROTR(Rn);					break;
-	case 0x06: LDSMMACH(Rn);				break;
-	case 0x07: LDCMSR(Rn);					break;
-	case 0x08: SHLL2(Rn);					break;
-	case 0x09: SHLR2(Rn);					break;
-	case 0x0a: LDSMACH(Rn); 				break;
-	case 0x0b: JSR(Rn); 					break;
-	case 0x0c: NOP();						break;
-	case 0x0d: NOP();						break;
-	case 0x0e: LDCSR(Rn);					break;
-	case 0x0f: MAC_W(Rm, Rn);				break;
+	switch (opcode & 0x3F) {
+	case 0x00 : SHLL(Rn); break;
+	case 0x01 : SHLR(Rn); break;
+	case 0x02 : STSMMACH(Rn); break;
+	case 0x03 : STCMSR(Rn); break;
+	case 0x04 : ROTL(Rn); break;
+	case 0x05 : ROTR(Rn); break;
+	case 0x06 : LDSMMACH(Rn); break;
+	case 0x07 : LDCMSR(Rn); break;
+	case 0x08 : SHLL2(Rn); break;
+	case 0x09 : SHLR2(Rn); break;
+	case 0x0a : LDSMACH(Rn); break;
+	case 0x0b : JSR(Rn); break;
+	case 0x0c : NOP(); break;
+	case 0x0d : NOP(); break;
+	case 0x0e : LDCSR(Rn); break;
+	case 0x0f : MAC_W(Rm, Rn); break;
 
-	case 0x10: DT(Rn);						break;
-	case 0x11: CMPPZ(Rn);					break;
-	case 0x12: STSMMACL(Rn);				break;
-	case 0x13: STCMGBR(Rn); 				break;
-	case 0x14: NOP();						break;
-	case 0x15: CMPPL(Rn);					break;
-	case 0x16: LDSMMACL(Rn);				break;
-	case 0x17: LDCMGBR(Rn); 				break;
-	case 0x18: SHLL8(Rn);					break;
-	case 0x19: SHLR8(Rn);					break;
-	case 0x1a: LDSMACL(Rn); 				break;
-	case 0x1b: TAS(Rn); 					break;
-	case 0x1c: NOP();						break;
-	case 0x1d: NOP();						break;
-	case 0x1e: LDCGBR(Rn);					break;
-	case 0x1f: MAC_W(Rm, Rn);				break;
+	case 0x10 : DT(Rn); break;
+	case 0x11 : CMPPZ(Rn); break;
+	case 0x12 : STSMMACL(Rn); break;
+	case 0x13 : STCMGBR(Rn); break;
+	case 0x14 : NOP(); break;
+	case 0x15 : CMPPL(Rn); break;
+	case 0x16 : LDSMMACL(Rn); break;
+	case 0x17 : LDCMGBR(Rn); break;
+	case 0x18 : SHLL8(Rn); break;
+	case 0x19 : SHLR8(Rn); break;
+	case 0x1a : LDSMACL(Rn); break;
+	case 0x1b : TAS(Rn); break;
+	case 0x1c : NOP(); break;
+	case 0x1d : NOP(); break;
+	case 0x1e : LDCGBR(Rn); break;
+	case 0x1f : MAC_W(Rm, Rn); break;
 
-	case 0x20: SHAL(Rn);					break;
-	case 0x21: SHAR(Rn);					break;
-	case 0x22: STSMPR(Rn);					break;
-	case 0x23: STCMVBR(Rn); 				break;
-	case 0x24: ROTCL(Rn);					break;
-	case 0x25: ROTCR(Rn);					break;
-	case 0x26: LDSMPR(Rn);					break;
-	case 0x27: LDCMVBR(Rn); 				break;
-	case 0x28: SHLL16(Rn);					break;
-	case 0x29: SHLR16(Rn);					break;
-	case 0x2a: LDSPR(Rn);					break;
-	case 0x2b: JMP(Rn); 					break;
-	case 0x2c: NOP();						break;
-	case 0x2d: NOP();						break;
-	case 0x2e: LDCVBR(Rn);					break;
-	case 0x2f: MAC_W(Rm, Rn);				break;
+	case 0x20 : SHAL(Rn); break;
+	case 0x21 : SHAR(Rn); break;
+	case 0x22 : STSMPR(Rn); break;
+	case 0x23 : STCMVBR(Rn); break;
+	case 0x24 : ROTCL(Rn); break;
+	case 0x25 : ROTCR(Rn); break;
+	case 0x26 : LDSMPR(Rn); break;
+	case 0x27 : LDCMVBR(Rn); break;
+	case 0x28 : SHLL16(Rn); break;
+	case 0x29 : SHLR16(Rn); break;
+	case 0x2a : LDSPR(Rn); break;
+	case 0x2b : JMP(Rn); break;
+	case 0x2c : NOP(); break;
+	case 0x2d : NOP(); break;
+	case 0x2e : LDCVBR(Rn); break;
+	case 0x2f : MAC_W(Rm, Rn); break;
 
-	case 0x30: NOP();						break;
-	case 0x31: NOP();						break;
-	case 0x32: NOP();						break;
-	case 0x33: NOP();						break;
-	case 0x34: NOP();						break;
-	case 0x35: NOP();						break;
-	case 0x36: NOP();						break;
-	case 0x37: NOP();						break;
-	case 0x38: NOP();						break;
-	case 0x39: NOP();						break;
-	case 0x3a: NOP();						break;
-	case 0x3b: NOP();						break;
-	case 0x3c: NOP();						break;
-	case 0x3d: NOP();						break;
-	case 0x3e: NOP();						break;
-	case 0x3f: MAC_W(Rm, Rn);				break;
+	case 0x30 : NOP(); break;
+	case 0x31 : NOP(); break;
+	case 0x32 : NOP(); break;
+	case 0x33 : NOP(); break;
+	case 0x34 : NOP(); break;
+	case 0x35 : NOP(); break;
+	case 0x36 : NOP(); break;
+	case 0x37 : NOP(); break;
+	case 0x38 : NOP(); break;
+	case 0x39 : NOP(); break;
+	case 0x3a : NOP(); break;
+	case 0x3b : NOP(); break;
+	case 0x3c : NOP(); break;
+	case 0x3d : NOP(); break;
+	case 0x3e : NOP(); break;
+	case 0x3f : MAC_W(Rm, Rn); break;
 
 	}
 }
@@ -2460,24 +2392,23 @@ INLINE void op0101(UINT16 opcode)
 
 INLINE void op0110(UINT16 opcode)
 {
-	switch (opcode & 15)
-	{
-	case  0: MOVBL(Rm, Rn); 				break;
-	case  1: MOVWL(Rm, Rn); 				break;
-	case  2: MOVLL(Rm, Rn); 				break;
-	case  3: MOV(Rm, Rn);					break;
-	case  4: MOVBP(Rm, Rn); 				break;
-	case  5: MOVWP(Rm, Rn); 				break;
-	case  6: MOVLP(Rm, Rn); 				break;
-	case  7: NOT(Rm, Rn);					break;
-	case  8: SWAPB(Rm, Rn); 				break;
-	case  9: SWAPW(Rm, Rn); 				break;
-	case 10: NEGC(Rm, Rn);					break;
-	case 11: NEG(Rm, Rn);					break;
-	case 12: EXTUB(Rm, Rn); 				break;
-	case 13: EXTUW(Rm, Rn); 				break;
-	case 14: EXTSB(Rm, Rn); 				break;
-	case 15: EXTSW(Rm, Rn); 				break;
+	switch (opcode & 15) {
+	case  0 : MOVBL(Rm, Rn); break;
+	case  1 : MOVWL(Rm, Rn); break;
+	case  2 : MOVLL(Rm, Rn); break;
+	case  3 : MOV(Rm, Rn); break;
+	case  4 : MOVBP(Rm, Rn); break;
+	case  5 : MOVWP(Rm, Rn); break;
+	case  6 : MOVLP(Rm, Rn); break;
+	case  7 : NOT(Rm, Rn); break;
+	case  8 : SWAPB(Rm, Rn); break;
+	case  9 : SWAPW(Rm, Rn); break;
+	case 10 : NEGC(Rm, Rn); break;
+	case 11 : NEG(Rm, Rn); break;
+	case 12 : EXTUB(Rm, Rn); break;
+	case 13 : EXTUW(Rm, Rn); break;
+	case 14 : EXTSB(Rm, Rn); break;
+	case 15 : EXTSW(Rm, Rn); break;
 	}
 }
 
@@ -2488,27 +2419,25 @@ INLINE void op0111(UINT16 opcode)
 
 INLINE void op1000(UINT16 opcode)
 {
-	switch ( opcode  & (15<<8) )
-	{
-	case  0 << 8: MOVBS4(opcode & 0x0f, Rm); 	break;
-	case  1 << 8: MOVWS4(opcode & 0x0f, Rm); 	break;
-	case  2<< 8: NOP(); 				break;
-	case  3<< 8: NOP(); 				break;
-	case  4<< 8: MOVBL4(Rm, opcode & 0x0f); 	break;
-	case  5<< 8: MOVWL4(Rm, opcode & 0x0f); 	break;
-	case  6<< 8: NOP(); 				break;
-	case  7<< 8: NOP(); 				break;
-	case  8<< 8: CMPIM(opcode & 0xff);		break;
-	case  9<< 8: BT(opcode & 0xff); 		break;
-	case 10<< 8: NOP(); 				break;
-	case 11<< 8: BF(opcode & 0xff); 		break;
-	case 12<< 8: NOP(); 				break;
-	case 13<< 8: BTS(opcode & 0xff);		break;
-	case 14<< 8: NOP(); 				break;
-	case 15<< 8: BFS(opcode & 0xff);		break;
+	switch (opcode & (15 << 8)) {
+	case  0 << 8 : MOVBS4(opcode & 0x0f, Rm); break;
+	case  1 << 8 : MOVWS4(opcode & 0x0f, Rm); break;
+	case  2 << 8 : NOP(); break;
+	case  3 << 8 : NOP(); break;
+	case  4 << 8 : MOVBL4(Rm, opcode & 0x0f); break;
+	case  5 << 8 : MOVWL4(Rm, opcode & 0x0f); break;
+	case  6 << 8 : NOP(); break;
+	case  7 << 8 : NOP(); break;
+	case  8 << 8 : CMPIM(opcode & 0xff); break;
+	case  9 << 8 : BT(opcode & 0xff); break;
+	case 10 << 8 : NOP(); break;
+	case 11 << 8 : BF(opcode & 0xff); break;
+	case 12 << 8 : NOP(); break;
+	case 13 << 8 : BTS(opcode & 0xff); break;
+	case 14 << 8 : NOP(); break;
+	case 15 << 8 : BFS(opcode & 0xff); break;
 	}
 }
-
 
 INLINE void op1001(UINT16 opcode)
 {
@@ -2527,24 +2456,23 @@ INLINE void op1011(UINT16 opcode)
 
 INLINE void op1100(UINT16 opcode)
 {
-	switch (opcode & (15<<8))
-	{
-	case  0<<8: MOVBSG(opcode & 0xff); 		break;
-	case  1<<8: MOVWSG(opcode & 0xff); 		break;
-	case  2<<8: MOVLSG(opcode & 0xff); 		break;
-	case  3<<8: TRAPA(opcode & 0xff);		break;
-	case  4<<8: MOVBLG(opcode & 0xff); 		break;
-	case  5<<8: MOVWLG(opcode & 0xff); 		break;
-	case  6<<8: MOVLLG(opcode & 0xff); 		break;
-	case  7<<8: MOVA(opcode & 0xff);		break;
-	case  8<<8: TSTI(opcode & 0xff);		break;
-	case  9<<8: ANDI(opcode & 0xff);		break;
-	case 10<<8: XORI(opcode & 0xff);		break;
-	case 11<<8: ORI(opcode & 0xff);			break;
-	case 12<<8: TSTM(opcode & 0xff);		break;
-	case 13<<8: ANDM(opcode & 0xff);		break;
-	case 14<<8: XORM(opcode & 0xff);		break;
-	case 15<<8: ORM(opcode & 0xff);			break;
+	switch (opcode & (15 << 8)) {
+	case  0 << 8 : MOVBSG(opcode & 0xff); break;
+	case  1 << 8 : MOVWSG(opcode & 0xff); break;
+	case  2 << 8 : MOVLSG(opcode & 0xff); break;
+	case  3 << 8 : TRAPA(opcode & 0xff); break;
+	case  4 << 8 : MOVBLG(opcode & 0xff); break;
+	case  5 << 8 : MOVWLG(opcode & 0xff); break;
+	case  6 << 8 : MOVLLG(opcode & 0xff); break;
+	case  7 << 8 : MOVA(opcode & 0xff); break;
+	case  8 << 8 : TSTI(opcode & 0xff); break;
+	case  9 << 8 : ANDI(opcode & 0xff); break;
+	case 10 << 8 : XORI(opcode & 0xff); break;
+	case 11 << 8 : ORI(opcode & 0xff); break;
+	case 12 << 8 : TSTM(opcode & 0xff); break;
+	case 13 << 8 : ANDM(opcode & 0xff); break;
+	case 14 << 8 : XORM(opcode & 0xff); break;
+	case 15 << 8 : ORM(opcode & 0xff); break;
 	}
 }
 
@@ -2568,24 +2496,23 @@ INLINE void op1111(UINT16 opcode)
  */
 INLINE void sh2_dispatch(UINT16 opcode)
 {
-	switch (opcode & ( 15 << 12))
-	{
-	case  0<<12: op0000(opcode); break;
-	case  1<<12: op0001(opcode); break;
-	case  2<<12: op0010(opcode); break;
-	case  3<<12: op0011(opcode); break;
-	case  4<<12: op0100(opcode); break;
-	case  5<<12: op0101(opcode); break;
-	case  6<<12: op0110(opcode); break;
-	case  7<<12: op0111(opcode); break;
-	case  8<<12: op1000(opcode); break;
-	case  9<<12: op1001(opcode); break;
-	case 10<<12: op1010(opcode); break;
-	case 11<<12: op1011(opcode); break;
-	case 12<<12: op1100(opcode); break;
-	case 13<<12: op1101(opcode); break;
-	case 14<<12: op1110(opcode); break;
-	default: op1111(opcode); break;
+	switch (opcode & (15 << 12)) {
+	case  0 << 12 : op0000(opcode); break;
+	case  1 << 12 : op0001(opcode); break;
+	case  2 << 12 : op0010(opcode); break;
+	case  3 << 12 : op0011(opcode); break;
+	case  4 << 12 : op0100(opcode); break;
+	case  5 << 12 : op0101(opcode); break;
+	case  6 << 12 : op0110(opcode); break;
+	case  7 << 12 : op0111(opcode); break;
+	case  8 << 12 : op1000(opcode); break;
+	case  9 << 12 : op1001(opcode); break;
+	case 10 << 12 : op1010(opcode); break;
+	case 11 << 12 : op1011(opcode); break;
+	case 12 << 12 : op1100(opcode); break;
+	case 13 << 12 : op1101(opcode); break;
+	case 14 << 12 : op1110(opcode); break;
+	default : op1111(opcode); break;
 	}
 }
 
@@ -2598,8 +2525,7 @@ INLINE void sh2_step(void)
 	/* SH7014 firmware can execute from its on-chip RAM at the top of the bus. */
 	UINT32 opcode = sh2.program_peripherals ? RW(fetch) : cpu_readop16(WORD_XOR_BE(fetch & AM));
 
-	if (sh2.delay)
-	{
+	if (sh2.delay) {
 		change_pc(sh2.pc & AM);
 		sh2.pc -= 2;
 	}
@@ -2612,8 +2538,7 @@ INLINE void sh2_step(void)
 
 	sh2_dispatch(opcode);
 
-	if(sh2.test_irq && !sh2.delay)
-	{
+	if (sh2.test_irq && !sh2.delay) {
 		CHECK_PENDING_IRQ("mame_sh2_execute");
 		sh2.test_irq = 0;
 	}
@@ -2624,11 +2549,11 @@ INLINE void sh2_step(void)
 
 static void sh2_reset(void)
 {
-	void *tsave, *tsaved0, *tsaved1;
-	UINT32 *m;
+	void* tsave, * tsaved0, * tsaved1;
+	UINT32* m;
 	int cpunum;
 	int save_is_slave, save_program_peripherals;
-	const UINT8 *save_frt_shift = sh2.frt_shift;
+	const UINT8* save_frt_shift = sh2.frt_shift;
 
 	void (*f)(UINT32 data);
 	int (*save_irqcallback)(int);
@@ -2692,13 +2617,12 @@ static int sh2_execute(int cycles)
 	if (sh2.cpu_off)
 		return 0;
 
-	do
-	{
+	do{
 		/* a block, when there is one for the PC (no slot or interrupt test pending) */
 		if (jit_enabled && !sh2.delay && !sh2.test_irq && sh2_jit_run())
 			continue;
 		sh2_step();
-	} while( sh2_icount > 0 );
+	} while (sh2_icount > 0);
 
 	return cycles - sh2_icount;
 }
@@ -2706,20 +2630,20 @@ static int sh2_execute(int cycles)
 /**
  * Get registers, return context size
  */
-static void sh2_get_context(void *dst)
+static void sh2_get_context(void* dst)
 {
-	if( dst && dst != (void *)sh2p )
+	if (dst && dst != (void*)sh2p)
 		memcpy(dst, sh2p, sizeof(SH2));
 }
 
 /**
  * Set registers
  */
-static void sh2_set_context(void *src)
+static void sh2_set_context(void* src)
 {
 	/* the core passes a CPU's own buffer: it becomes the live state */
-	if( src )
-		sh2p = (SH2 *)src;
+	if (src)
+		sh2p = (SH2*)src;
 }
 
 static void sh2_timer_resync(void)
@@ -2727,7 +2651,7 @@ static void sh2_timer_resync(void)
 	int divider = sh2.frt_shift[(sh2.m[5] >> 8) & 3];
 	UINT32 cur_time = cpunum_gettotalcycles(sh2.cpu_number);
 
-	if(divider)
+	if (divider)
 		sh2.frc += (cur_time - sh2.frc_base) >> divider;
 	sh2.frc_base = cur_time;
 }
@@ -2740,27 +2664,27 @@ static void sh2_timer_activate(void)
 	timer_adjust(sh2.timer, TIME_NEVER, 0, 0);
 
 	frc = sh2.frc;
-	if(!(sh2.m[4] & OCFA)) {
+	if (!(sh2.m[4] & OCFA)) {
 		UINT16 delta = sh2.ocra - frc;
-		if(delta < max_delta)
+		if (delta < max_delta)
 			max_delta = delta;
 	}
 
-	if(!(sh2.m[4] & OCFB) && (sh2.ocra <= sh2.ocrb || !(sh2.m[4] & 0x010000))) {
+	if (!(sh2.m[4] & OCFB) && (sh2.ocra <= sh2.ocrb || !(sh2.m[4] & 0x010000))) {
 		UINT16 delta = sh2.ocrb - frc;
-		if(delta < max_delta)
+		if (delta < max_delta)
 			max_delta = delta;
 	}
 
-	if(!(sh2.m[4] & OVF) && !(sh2.m[4] & 0x010000)) {
+	if (!(sh2.m[4] & OVF) && !(sh2.m[4] & 0x010000)) {
 		int delta = 0x10000 - frc;
-		if(delta < max_delta)
+		if (delta < max_delta)
 			max_delta = delta;
 	}
 
-	if(max_delta != 0xfffff) {
+	if (max_delta != 0xfffff) {
 		int divider = sh2.frt_shift[(sh2.m[5] >> 8) & 3];
-		if(divider) {
+		if (divider) {
 			max_delta <<= divider;
 			sh2.frc_base = cpunum_gettotalcycles(sh2.cpu_number);
 			timer_adjust(sh2.timer, TIME_IN_CYCLES(max_delta, sh2.cpu_number), sh2.cpu_number, 0);
@@ -2773,19 +2697,17 @@ static void sh2_timer_activate(void)
 static void sh2_recalc_irq(void)
 {
 	int irq = 0, vector = -1;
-	int  level;
+	int level;
 
 	/* Timer irqs */
-	if((sh2.m[4]>>8) & sh2.m[4] & (ICF|OCFA|OCFB|OVF))
-	{
+	if ((sh2.m[4] >> 8) & sh2.m[4] & (ICF | OCFA | OCFB | OVF)) {
 		level = (sh2.m[0x18] >> 24) & 15;
-		if(level > irq)
-		{
-			int mask = (sh2.m[4]>>8) & sh2.m[4];
+		if (level > irq) {
+			int mask = (sh2.m[4] >> 8) & sh2.m[4];
 			irq = level;
-			if(mask & ICF)
+			if (mask & ICF)
 				vector = (sh2.m[0x19] >> 8) & 0x7f;
-			else if(mask & (OCFA|OCFB))
+			else if (mask & (OCFA | OCFB))
 				vector = sh2.m[0x19] & 0x7f;
 			else
 				vector = (sh2.m[0x1a] >> 24) & 0x7f;
@@ -2793,22 +2715,21 @@ static void sh2_recalc_irq(void)
 	}
 
 	/* DMA irqs */
-	if((sh2.m[0x63] & 6) == 6) {
+	if ((sh2.m[0x63] & 6) == 6) {
 		level = (sh2.m[0x38] >> 8) & 15;
-		if(level > irq) {
+		if (level > irq) {
 			irq = level;
 			vector = (sh2.m[0x68] >> 24) & 0x7f;
 		}
 	}
 
-	if((sh2.m[0x67] & 6) == 6) {
+	if ((sh2.m[0x67] & 6) == 6) {
 		level = (sh2.m[0x38] >> 8) & 15;
-		if(level > irq) {
+		if (level > irq) {
 			irq = level;
 			vector = (sh2.m[0x6a] >> 24) & 0x7f;
 		}
 	}
-
 
 	sh2.internal_irq_level = irq;
 	sh2.internal_irq_vector = vector;
@@ -2824,17 +2745,16 @@ static void sh2_timer_callback(int cpunum)
 
 	frc = sh2.frc;
 
-	if(frc == sh2.ocrb)
+	if (frc == sh2.ocrb)
 		sh2.m[4] |= OCFB;
 
-	if(frc == 0x0000)
+	if (frc == 0x0000)
 		sh2.m[4] |= OVF;
 
-	if(frc == sh2.ocra)
-	{
+	if (frc == sh2.ocra) {
 		sh2.m[4] |= OCFA;
 
-		if(sh2.m[4] & 0x010000)
+		if (sh2.m[4] & 0x010000)
 			sh2.frc = 0;
 	}
 
@@ -2851,7 +2771,7 @@ static void sh2_dmac_callback(int dma)
 
 	cpuintrf_push_context(cpunum);
 	LOG(("SH2.%d: DMA %d complete\n", cpunum, dma));
-	sh2.m[0x63+4*dma] |= 2;
+	sh2.m[0x63 + 4 * dma] |= 2;
 	sh2.dma_timer_active[dma] = 0;
 	sh2_recalc_irq();
 	cpuintrf_pop_context();
@@ -2859,111 +2779,100 @@ static void sh2_dmac_callback(int dma)
 
 static void sh2_dmac_check(int dma)
 {
-	if(sh2.m[0x63+4*dma] & sh2.m[0x6c] & 1)
-	{
-		if(!sh2.dma_timer_active[dma] && !(sh2.m[0x63+4*dma] & 2))
-		{
+	if (sh2.m[0x63 + 4 * dma] & sh2.m[0x6c] & 1) {
+		if (!sh2.dma_timer_active[dma] && !(sh2.m[0x63 + 4 * dma] & 2)) {
 			int incs, incd, size;
 			UINT32 src, dst, count;
-			incd = (sh2.m[0x63+4*dma] >> 14) & 3;
-			incs = (sh2.m[0x63+4*dma] >> 12) & 3;
-			size = (sh2.m[0x63+4*dma] >> 10) & 3;
-			if(incd == 3 || incs == 3)
-			{
-				logerror("SH2: DMA: bad increment values (%d, %d, %d, %04x)\n", incd, incs, size, sh2.m[0x63+4*dma]);
+			incd = (sh2.m[0x63 + 4 * dma] >> 14) & 3;
+			incs = (sh2.m[0x63 + 4 * dma] >> 12) & 3;
+			size = (sh2.m[0x63 + 4 * dma] >> 10) & 3;
+			if (incd == 3 || incs == 3) {
+				logerror("SH2: DMA: bad increment values (%d, %d, %d, %04x)\n", incd, incs, size, sh2.m[0x63 + 4 * dma]);
 				return;
 			}
-			src   = sh2.m[0x60+4*dma];
-			dst   = sh2.m[0x61+4*dma];
-			count = sh2.m[0x62+4*dma];
-			if(!count)
+			src = sh2.m[0x60 + 4 * dma];
+			dst = sh2.m[0x61 + 4 * dma];
+			count = sh2.m[0x62 + 4 * dma];
+			if (!count)
 				count = 0x1000000;
 
-			LOG(("SH2: DMA %d start %x, %x, %x, %04x, %d, %d, %d\n", dma, src, dst, count, sh2.m[0x63+4*dma], incs, incd, size));
+			LOG(("SH2: DMA %d start %x, %x, %x, %04x, %d, %d, %d\n", dma, src, dst, count, sh2.m[0x63 + 4 * dma], incs, incd, size));
 
 			sh2.dma_timer_active[dma] = 1;
-			timer_adjust(sh2.dma_timer[dma], TIME_IN_CYCLES(2*count+1, sh2.cpu_number), (sh2.cpu_number<<1)|dma, 0);
+			timer_adjust(sh2.dma_timer[dma], TIME_IN_CYCLES(2 * count + 1, sh2.cpu_number), (sh2.cpu_number << 1) | dma, 0);
 
 			src &= AM;
 			dst &= AM;
 
-			switch(size)
-			{
-			case 0:
-				for(;count > 0; count --)
-				{
-					if(incs == 2)
-						src --;
-					if(incd == 2)
-						dst --;
+			switch (size) {
+			case 0 :
+				for (; count > 0; count--) {
+					if (incs == 2)
+						src--;
+					if (incd == 2)
+						dst--;
 					program_write_byte_32be(dst, program_read_byte_32be(src));
 					SH2JIT_STORE(dst, 1);
-					if(incs == 1)
-						src ++;
-					if(incd == 1)
-						dst ++;
+					if (incs == 1)
+						src++;
+					if (incd == 1)
+						dst++;
 				}
 				break;
-			case 1:
+			case 1 :
 				src &= ~1;
 				dst &= ~1;
-				for(;count > 0; count --)
-				{
-					if(incs == 2)
+				for (; count > 0; count--) {
+					if (incs == 2)
 						src -= 2;
-					if(incd == 2)
+					if (incd == 2)
 						dst -= 2;
 					program_write_word_32be(dst, program_read_word_32be(src));
 					SH2JIT_STORE(dst, 2);
-					if(incs == 1)
+					if (incs == 1)
 						src += 2;
-					if(incd == 1)
+					if (incd == 1)
 						dst += 2;
 				}
 				break;
-			case 2:
+			case 2 :
 				src &= ~3;
 				dst &= ~3;
-				for(;count > 0; count --)
-				{
-					if(incs == 2)
+				for (; count > 0; count--) {
+					if (incs == 2)
 						src -= 4;
-					if(incd == 2)
+					if (incd == 2)
 						dst -= 4;
 					program_write_dword_32be(dst, program_read_dword_32be(src));
 					SH2JIT_STORE(dst, 4);
-					if(incs == 1)
+					if (incs == 1)
 						src += 4;
-					if(incd == 1)
+					if (incd == 1)
 						dst += 4;
 
 				}
 				break;
-			case 3:
+			case 3 :
 				src &= ~3;
 				dst &= ~3;
 				count &= ~3;
-				for(;count > 0; count -= 4)
-				{
-					if(incd == 2)
+				for (; count > 0; count -= 4) {
+					if (incd == 2)
 						dst -= 16;
 					program_write_dword_32be(dst, program_read_dword_32be(src));
-					program_write_dword_32be(dst+4, program_read_dword_32be(src+4));
-					program_write_dword_32be(dst+8, program_read_dword_32be(src+8));
-					program_write_dword_32be(dst+12, program_read_dword_32be(src+12));
+					program_write_dword_32be(dst + 4, program_read_dword_32be(src + 4));
+					program_write_dword_32be(dst + 8, program_read_dword_32be(src + 8));
+					program_write_dword_32be(dst + 12, program_read_dword_32be(src + 12));
 					SH2JIT_STORE(dst, 16);
 					src += 16;
-					if(incd == 1)
+					if (incd == 1)
 						dst += 16;
 				}
 				break;
 			}
 		}
-	}
-	else
-	{
-		if(sh2.dma_timer_active[dma])
-		{
+	} else {
+		if (sh2.dma_timer_active[dma]) {
 			logerror("SH2: DMA %d cancelled in-flight", dma);
 			timer_adjust(sh2.dma_timer[dma], TIME_NEVER, 0, 0);
 			sh2.dma_timer_active[dma] = 0;
@@ -2983,11 +2892,9 @@ static void sh2_divu_start(INT64 dividend)
 
 	sh2.m[0x41] = (UINT32)dividend;
 
-	if (divisor && (dividend != (INT64)((UINT64)1 << 63) || divisor != -1))
-	{
+	if (divisor && (dividend != (INT64)((UINT64)1 << 63) || divisor != -1)) {
 		INT64 q = dividend / divisor;
-		if (q == (INT32)q)
-		{
+		if (q == (INT32)q) {
 			sh2.m[0x45] = (UINT32)q;
 			sh2.m[0x44] = (UINT32)(dividend % divisor);
 			return;
@@ -3000,8 +2907,7 @@ static void sh2_divu_start(INT64 dividend)
 	 */
 	remainder = dividend >> 32;
 	quotient = (UINT32)dividend;
-	for (i = 0; i < 3; i++)
-	{
+	for (i = 0; i < 3; i++) {
 		int subtract = (remainder < 0) == (divisor < 0);
 		remainder = (remainder << 1) | ((quotient >> 31) & 1);
 		quotient <<= 1;
@@ -3015,134 +2921,132 @@ static void sh2_divu_start(INT64 dividend)
 	sh2_recalc_irq();
 }
 
-WRITE32_HANDLER( sh2_internal_w )
+WRITE32_HANDLER(sh2_internal_w)
 {
 	UINT32 old = sh2.m[offset];
-	COMBINE_DATA(sh2.m+offset);
+	COMBINE_DATA(sh2.m + offset);
 
-	switch( offset )
-	{
-		/* Timers */
-	case 0x04: /* TIER, FTCSR, FRC */
-		if((mem_mask & 0x00ffffff) != 0xffffff)
+	switch (offset) {
+	/* Timers */
+	case 0x04 : /* TIER, FTCSR, FRC */
+		if ((mem_mask & 0x00ffffff) != 0xffffff)
 			sh2_timer_resync();
-		logerror("SH2.%d: TIER write %04x @ %04x\n", sh2.cpu_number, data >> 16, mem_mask>>16);
-		sh2.m[4] = (sh2.m[4] & ~(ICF|OCFA|OCFB|OVF)) | (old & sh2.m[4] & (ICF|OCFA|OCFB|OVF));
+		logerror("SH2.%d: TIER write %04x @ %04x\n", sh2.cpu_number, data >> 16, mem_mask >> 16);
+		sh2.m[4] = (sh2.m[4] & ~(ICF | OCFA | OCFB | OVF)) | (old & sh2.m[4] & (ICF | OCFA | OCFB | OVF));
 		COMBINE_DATA(&sh2.frc);
-		if((mem_mask & 0x00ffffff) != 0xffffff)
+		if ((mem_mask & 0x00ffffff) != 0xffffff)
 			sh2_timer_activate();
 		sh2_recalc_irq();
 		break;
-	case 0x05: /* OCRx, TCR, TOCR */
+	case 0x05 : /* OCRx, TCR, TOCR */
 		logerror("SH2.%d: TCR write %08x @ %08x\n", sh2.cpu_number, data, mem_mask);
 		sh2_timer_resync();
-		if(sh2.m[5] & 0x10)
+		if (sh2.m[5] & 0x10)
 			sh2.ocrb = (sh2.ocrb & (mem_mask >> 16)) | ((data & ~mem_mask) >> 16);
 		else
 			sh2.ocra = (sh2.ocra & (mem_mask >> 16)) | ((data & ~mem_mask) >> 16);
 		sh2_timer_activate();
 		break;
 
-	case 0x06: /* ICR */
+	case 0x06 : /* ICR */
 		break;
 
-		/* Interrupt vectors */
-	case 0x18: /* IPRB, VCRA */
-	case 0x19: /* VCRB, VCRC */
-	case 0x1a: /* VCRD */
+	/* Interrupt vectors */
+	case 0x18 : /* IPRB, VCRA */
+	case 0x19 : /* VCRB, VCRC */
+	case 0x1a : /* VCRD */
 		sh2_recalc_irq();
 		break;
 
-		/* DMA */
-	case 0x1c: /* DRCR0, DRCR1 */
+	/* DMA */
+	case 0x1c : /* DRCR0, DRCR1 */
 		break;
 
-		/* Watchdog */
-	case 0x20: /* WTCNT, RSTCSR */
+	/* Watchdog */
+	case 0x20 : /* WTCNT, RSTCSR */
 		break;
 
-		/* Standby and cache */
-	case 0x24: /* SBYCR, CCR */
+	/* Standby and cache */
+	case 0x24 : /* SBYCR, CCR */
 		break;
 
-		/* Interrupt vectors cont. */
-	case 0x38: /* ICR, IRPA */
+	/* Interrupt vectors cont. */
+	case 0x38 : /* ICR, IRPA */
 		break;
-	case 0x39: /* VCRWDT */
+	case 0x39 : /* VCRWDT */
 		break;
 
-		/* Division box */
-	case 0x40: /* DVSR */
+	/* Division box */
+	case 0x40 : /* DVSR */
 		break;
-	case 0x41: /* DVDNT: a 32-bit division, the dividend sign-extended into DVDNTH */
+	case 0x41 : /* DVDNT: a 32-bit division, the dividend sign-extended into DVDNTH */
 		sh2_divu_start((INT32)sh2.m[0x41]);
 		break;
-	case 0x42: /* DVCR: OVF (bit 0) and OVFIE (bit 1) are plain read/write bits */
+	case 0x42 : /* DVCR: OVF (bit 0) and OVFIE (bit 1) are plain read/write bits */
 		break;
-	case 0x43: /* VCRDIV */
+	case 0x43 : /* VCRDIV */
 		sh2_recalc_irq();
 		break;
-	case 0x44: /* DVDNTH */
+	case 0x44 : /* DVDNTH */
 		break;
-	case 0x45: /* DVDNTL: a 64-bit division of DVDNTH:DVDNTL */
+	case 0x45 : /* DVDNTL: a 64-bit division of DVDNTH:DVDNTL */
 		sh2_divu_start((INT64)(((UINT64)sh2.m[0x44] << 32) | sh2.m[0x45]));
 		break;
 
-		/* DMA controller */
-	case 0x60: /* SAR0 */
-	case 0x61: /* DAR0 */
+	/* DMA controller */
+	case 0x60 : /* SAR0 */
+	case 0x61 : /* DAR0 */
 		break;
-	case 0x62: /* DTCR0 */
+	case 0x62 : /* DTCR0 */
 		sh2.m[0x62] &= 0xffffff;
 		break;
-	case 0x63: /* CHCR0 */
+	case 0x63 : /* CHCR0 */
 		sh2.m[0x63] = (sh2.m[0x63] & ~2) | (old & sh2.m[0x63] & 2);
 		sh2_dmac_check(0);
 		break;
-	case 0x64: /* SAR1 */
-	case 0x65: /* DAR1 */
+	case 0x64 : /* SAR1 */
+	case 0x65 : /* DAR1 */
 		break;
-	case 0x66: /* DTCR1 */
+	case 0x66 : /* DTCR1 */
 		sh2.m[0x66] &= 0xffffff;
 		break;
-	case 0x67: /* CHCR1 */
+	case 0x67 : /* CHCR1 */
 		sh2.m[0x67] = (sh2.m[0x67] & ~2) | (old & sh2.m[0x67] & 2);
 		sh2_dmac_check(1);
 		break;
-	case 0x68: /* VCRDMA0 */
-	case 0x6a: /* VCRDMA1 */
+	case 0x68 : /* VCRDMA0 */
+	case 0x6a : /* VCRDMA1 */
 		sh2_recalc_irq();
 		break;
-	case 0x6c: /* DMAOR */
+	case 0x6c : /* DMAOR */
 		sh2.m[0x6c] = (sh2.m[0x6c] & ~6) | (old & sh2.m[0x6c] & 6);
 		sh2_dmac_check(0);
 		sh2_dmac_check(1);
 		break;
 
-		/* Bus controller */
-	case 0x78: /* BCR1 */
-	case 0x79: /* BCR2 */
-	case 0x7a: /* WCR */
-	case 0x7b: /* MCR */
-	case 0x7c: /* RTCSR */
-	case 0x7d: /* RTCNT */
-	case 0x7e: /* RTCOR */
+	/* Bus controller */
+	case 0x78 : /* BCR1 */
+	case 0x79 : /* BCR2 */
+	case 0x7a : /* WCR */
+	case 0x7b : /* MCR */
+	case 0x7c : /* RTCSR */
+	case 0x7d : /* RTCNT */
+	case 0x7e : /* RTCOR */
 		break;
 
-	default:
-		logerror("sh2_internal_w:  Unmapped write %08x, %08x @ %08x\n", 0xfffffe00+offset*4, data, mem_mask);
+	default :
+		logerror("sh2_internal_w:  Unmapped write %08x, %08x @ %08x\n", 0xfffffe00 + offset * 4, data, mem_mask);
 		break;
 	}
 }
 
-READ32_HANDLER( sh2_internal_r )
+READ32_HANDLER(sh2_internal_r)
 {
-	switch( offset )
-	{
-	case 0x04: /* TIER, FTCSR, FRC */
-		if ( mem_mask == 0xff00ffff )
-			if ( sh2.ftcsr_read_callback != NULL )
-				sh2.ftcsr_read_callback( (sh2.m[4] & 0xffff0000) | sh2.frc );
+	switch (offset) {
+	case 0x04 : /* TIER, FTCSR, FRC */
+		if (mem_mask == 0xff00ffff)
+			if (sh2.ftcsr_read_callback != NULL)
+				sh2.ftcsr_read_callback((sh2.m[4] & 0xffff0000) | sh2.frc);
 		/*
 		 * only a read of FRC brings it up to date, as in current MAME (frc_r):
 		 * reading TIER or FTCSR does not (a slave CPU waiting for its input
@@ -3151,25 +3055,25 @@ READ32_HANDLER( sh2_internal_r )
 		if ((mem_mask & 0xffff) != 0xffff)
 			sh2_timer_resync();
 		return (sh2.m[4] & 0xffff0000) | sh2.frc;
-	case 0x05: /* OCRx, TCR, TOCR */
-		if(sh2.m[5] & 0x10)
+	case 0x05 : /* OCRx, TCR, TOCR */
+		if (sh2.m[5] & 0x10)
 			return (sh2.ocrb << 16) | (sh2.m[5] & 0xffff);
 		else
 			return (sh2.ocra << 16) | (sh2.m[5] & 0xffff);
-	case 0x06: /* ICR */
+	case 0x06 : /* ICR */
 		return sh2.icr << 16;
 
-	case 0x38: /* ICR, IPRA */
+	case 0x38 : /* ICR, IPRA */
 		return (sh2.m[0x38] & 0x7fffffff) | (sh2.nmi_line_state == ASSERT_LINE ? 0 : 0x80000000);
 
-	case 0x78: /* BCR1 */
+	case 0x78 : /* BCR1 */
 		return sh2.is_slave ? 0x00008000 : 0;
 
-	case 0x41: /* dvdntl mirrors */
-	case 0x47:
+	case 0x41 : /* dvdntl mirrors */
+	case 0x47 :
 		return sh2.m[0x45];
 
-	case 0x46: /* dvdnth mirror */
+	case 0x46 : /* dvdnth mirror */
 		return sh2.m[0x44];
 	}
 	return sh2.m[offset];
@@ -3177,8 +3081,7 @@ READ32_HANDLER( sh2_internal_r )
 
 void sh2_set_frt_input(int cpunum, int state)
 {
-	if(state == PULSE_LINE)
-	{
+	if (state == PULSE_LINE) {
 		sh2_set_frt_input(cpunum, ASSERT_LINE);
 		sh2_set_frt_input(cpunum, CLEAR_LINE);
 		return;
@@ -3186,20 +3089,20 @@ void sh2_set_frt_input(int cpunum, int state)
 
 	cpuintrf_push_context(cpunum);
 
-	if(sh2.frt_input == state) {
+	if (sh2.frt_input == state) {
 		cpuintrf_pop_context();
 		return;
 	}
 
 	sh2.frt_input = state;
 
-	if(sh2.m[5] & 0x8000) {
-		if(state == CLEAR_LINE) {
+	if (sh2.m[5] & 0x8000) {
+		if (state == CLEAR_LINE) {
 			cpuintrf_pop_context();
 			return;
 		}
 	} else {
-		if(state == ASSERT_LINE) {
+		if (state == ASSERT_LINE) {
 			cpuintrf_pop_context();
 			return;
 		}
@@ -3215,36 +3118,29 @@ void sh2_set_frt_input(int cpunum, int state)
 
 static void set_irq_line(int irqline, int state)
 {
-	if (irqline == INPUT_LINE_NMI)
-    {
+	if (irqline == INPUT_LINE_NMI) {
 		if (sh2.nmi_line_state == state)
 			return;
 		sh2.nmi_line_state = state;
 
-		if( state == CLEAR_LINE )
+		if (state == CLEAR_LINE)
 			LOG(("SH-2 #%d cleared nmi\n", cpu_getactivecpu()));
-		else
-        {
+		else {
 			LOG(("SH-2 #%d assert nmi\n", cpu_getactivecpu()));
 			sh2_exception("sh2_set_irq_line/nmi", 16);
-        }
-	}
-	else
-	{
+		}
+	} else {
 		if (sh2.irq_line_state[irqline] == state)
 			return;
 		sh2.irq_line_state[irqline] = state;
 
-		if( state == CLEAR_LINE )
-		{
+		if (state == CLEAR_LINE) {
 			LOG(("SH-2 #%d cleared irq #%d\n", cpu_getactivecpu(), irqline));
 			sh2.pending_irq &= ~(1 << irqline);
-		}
-		else
-		{
+		} else {
 			LOG(("SH-2 #%d assert irq #%d\n", cpu_getactivecpu(), irqline));
 			sh2.pending_irq |= 1 << irqline;
-			if(sh2.delay)
+			if (sh2.delay)
 				sh2.test_irq = 1;
 			else
 				CHECK_PENDING_IRQ("sh2_set_irq_line");
@@ -3252,22 +3148,22 @@ static void set_irq_line(int irqline, int state)
 	}
 }
 
-static offs_t sh2_dasm(char *buffer, offs_t pc)
+static offs_t sh2_dasm(char* buffer, offs_t pc)
 {
 #ifdef MAME_DEBUG
-	return DasmSH2( buffer, pc );
+	return DasmSH2(buffer, pc);
 #else
-	sprintf( buffer, "$%02X", cpu_readop(pc) );
+	sprintf(buffer, "$%02X", cpu_readop(pc));
 	return 1;
 #endif
 }
 
-static void sh2_init(int index, int clock, const void *config, int (*irqcallback)(int))
+static void sh2_init(int index, int clock, const void* config, int (*irqcallback)(int))
 {
-	const struct sh2_config *conf = config;
+	const struct sh2_config* conf = config;
 
 	/* this CPU's buffer from now on (the core allocated it before the init) */
-	sh2p = (SH2 *)cpunum_get_context_ptr(index);
+	sh2p = (SH2*)cpunum_get_context_ptr(index);
 	if (!sh2p)
 		sh2p = &sh2_boot;
 	memset(sh2p, 0, sizeof(SH2));
@@ -3282,10 +3178,9 @@ static void sh2_init(int index, int clock, const void *config, int (*irqcallback
 	timer_adjust(sh2.dma_timer[1], TIME_NEVER, 0, 0);
 
 	sh2.m = malloc(0x200);
-	if (!sh2.m)
-	{
+	if (!sh2.m) {
 		logerror("SH2 failed to malloc FREGS\n");
-		raise( SIGABRT );
+		raise(SIGABRT);
 	}
 
 	sh2.is_slave = conf && (conf->flags & SH2_CONFIG_SLAVE);
@@ -3321,201 +3216,196 @@ static void sh2_init(int index, int clock, const void *config, int (*irqcallback
 	state_save_register_item("sh2", index, sh2.ea);
 }
 
-
-
-static void sh2_set_info(UINT32 state, union cpuinfo *info)
+static void sh2_set_info(UINT32 state, union cpuinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are set as 64-bit signed integers */
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_VBLIN:	set_irq_line(SH2_INT_VBLIN, info->i);	break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_VBLOUT:	set_irq_line(SH2_INT_VBLOUT, info->i);	break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_HBLIN:	set_irq_line(SH2_INT_HBLIN, info->i);	break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_TIMER0:	set_irq_line(SH2_INT_TIMER0, info->i);	break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_TIMER1:	set_irq_line(SH2_INT_TIMER1, info->i);	break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_DSP:		set_irq_line(SH2_INT_DSP, info->i);	break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_SOUND:	set_irq_line(SH2_INT_SOUND, info->i);	break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_SMPC:	set_irq_line(SH2_INT_SMPC, info->i);	break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_PAD:		set_irq_line(SH2_INT_PAD, info->i);		break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_DMA2:	set_irq_line(SH2_INT_DMA2, info->i);	break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_DMA1:	set_irq_line(SH2_INT_DMA1, info->i);	break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_DMA0:	set_irq_line(SH2_INT_DMA0, info->i);	break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_DMAILL:	set_irq_line(SH2_INT_DMAILL, info->i);	break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_SPRITE:	set_irq_line(SH2_INT_SPRITE, info->i);	break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_14:		set_irq_line(SH2_INT_14, info->i);		break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_15:		set_irq_line(SH2_INT_15, info->i);		break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_ABUS:	set_irq_line(SH2_INT_ABUS, info->i);	break;
-		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI:	set_irq_line(INPUT_LINE_NMI, info->i);	break;
+	switch (state) {
+	/* the following bits of info are set as 64-bit signed integers */
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_VBLIN :   set_irq_line(SH2_INT_VBLIN, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_VBLOUT :  set_irq_line(SH2_INT_VBLOUT, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_HBLIN :   set_irq_line(SH2_INT_HBLIN, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_TIMER0 :  set_irq_line(SH2_INT_TIMER0, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_TIMER1 :  set_irq_line(SH2_INT_TIMER1, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_DSP :             set_irq_line(SH2_INT_DSP, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_SOUND :   set_irq_line(SH2_INT_SOUND, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_SMPC :    set_irq_line(SH2_INT_SMPC, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_PAD :             set_irq_line(SH2_INT_PAD, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_DMA2 :    set_irq_line(SH2_INT_DMA2, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_DMA1 :    set_irq_line(SH2_INT_DMA1, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_DMA0 :    set_irq_line(SH2_INT_DMA0, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_DMAILL :  set_irq_line(SH2_INT_DMAILL, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_SPRITE :  set_irq_line(SH2_INT_SPRITE, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_14 :              set_irq_line(SH2_INT_14, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_15 :              set_irq_line(SH2_INT_15, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_ABUS :    set_irq_line(SH2_INT_ABUS, info->i); break;
+	case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI :  set_irq_line(INPUT_LINE_NMI, info->i); break;
 
-		case CPUINFO_INT_REGISTER + SH2_PC:
-		case CPUINFO_INT_PC:							sh2.pc = info->i; sh2.delay = 0;		break;
-		case CPUINFO_INT_SP:							sh2.r[15] = info->i;    				break;
-		case CPUINFO_INT_REGISTER + SH2_PR:   			sh2.pr = info->i;	   					break;
-		case CPUINFO_INT_REGISTER + SH2_SR:				sh2.sr = info->i; CHECK_PENDING_IRQ("sh2_set_reg"); break;
-		case CPUINFO_INT_REGISTER + SH2_GBR:			sh2.gbr = info->i;						break;
-		case CPUINFO_INT_REGISTER + SH2_VBR:			sh2.vbr = info->i;						break;
-		case CPUINFO_INT_REGISTER + SH2_MACH: 			sh2.mach = info->i;						break;
-		case CPUINFO_INT_REGISTER + SH2_MACL:			sh2.macl = info->i;						break;
-		case CPUINFO_INT_REGISTER + SH2_R0:				sh2.r[ 0] = info->i;					break;
-		case CPUINFO_INT_REGISTER + SH2_R1:				sh2.r[ 1] = info->i;					break;
-		case CPUINFO_INT_REGISTER + SH2_R2:				sh2.r[ 2] = info->i;					break;
-		case CPUINFO_INT_REGISTER + SH2_R3:				sh2.r[ 3] = info->i;					break;
-		case CPUINFO_INT_REGISTER + SH2_R4:				sh2.r[ 4] = info->i;					break;
-		case CPUINFO_INT_REGISTER + SH2_R5:				sh2.r[ 5] = info->i;					break;
-		case CPUINFO_INT_REGISTER + SH2_R6:				sh2.r[ 6] = info->i;					break;
-		case CPUINFO_INT_REGISTER + SH2_R7:				sh2.r[ 7] = info->i;					break;
-		case CPUINFO_INT_REGISTER + SH2_R8:				sh2.r[ 8] = info->i;					break;
-		case CPUINFO_INT_REGISTER + SH2_R9:				sh2.r[ 9] = info->i;					break;
-		case CPUINFO_INT_REGISTER + SH2_R10:			sh2.r[10] = info->i;					break;
-		case CPUINFO_INT_REGISTER + SH2_R11:			sh2.r[11] = info->i;					break;
-		case CPUINFO_INT_REGISTER + SH2_R12:			sh2.r[12] = info->i;					break;
-		case CPUINFO_INT_REGISTER + SH2_R13:			sh2.r[13] = info->i;					break;
-		case CPUINFO_INT_REGISTER + SH2_R14:			sh2.r[14] = info->i;					break;
-		case CPUINFO_INT_REGISTER + SH2_R15:			sh2.r[15] = info->i;					break;
-		case CPUINFO_INT_REGISTER + SH2_EA:				sh2.ea = info->i;						break;
+	case CPUINFO_INT_REGISTER + SH2_PC :
+	case CPUINFO_INT_PC :                                                    sh2.pc = info->i; sh2.delay = 0; break;
+	case CPUINFO_INT_SP :                                                    sh2.r[15] = info->i; break;
+	case CPUINFO_INT_REGISTER + SH2_PR :                     sh2.pr = info->i; break;
+	case CPUINFO_INT_REGISTER + SH2_SR :                             sh2.sr = info->i; CHECK_PENDING_IRQ("sh2_set_reg"); break;
+	case CPUINFO_INT_REGISTER + SH2_GBR :                    sh2.gbr = info->i; break;
+	case CPUINFO_INT_REGISTER + SH2_VBR :                    sh2.vbr = info->i; break;
+	case CPUINFO_INT_REGISTER + SH2_MACH :                   sh2.mach = info->i; break;
+	case CPUINFO_INT_REGISTER + SH2_MACL :                   sh2.macl = info->i; break;
+	case CPUINFO_INT_REGISTER + SH2_R0 :                             sh2.r[ 0] = info->i; break;
+	case CPUINFO_INT_REGISTER + SH2_R1 :                             sh2.r[ 1] = info->i; break;
+	case CPUINFO_INT_REGISTER + SH2_R2 :                             sh2.r[ 2] = info->i; break;
+	case CPUINFO_INT_REGISTER + SH2_R3 :                             sh2.r[ 3] = info->i; break;
+	case CPUINFO_INT_REGISTER + SH2_R4 :                             sh2.r[ 4] = info->i; break;
+	case CPUINFO_INT_REGISTER + SH2_R5 :                             sh2.r[ 5] = info->i; break;
+	case CPUINFO_INT_REGISTER + SH2_R6 :                             sh2.r[ 6] = info->i; break;
+	case CPUINFO_INT_REGISTER + SH2_R7 :                             sh2.r[ 7] = info->i; break;
+	case CPUINFO_INT_REGISTER + SH2_R8 :                             sh2.r[ 8] = info->i; break;
+	case CPUINFO_INT_REGISTER + SH2_R9 :                             sh2.r[ 9] = info->i; break;
+	case CPUINFO_INT_REGISTER + SH2_R10 :                    sh2.r[10] = info->i; break;
+	case CPUINFO_INT_REGISTER + SH2_R11 :                    sh2.r[11] = info->i; break;
+	case CPUINFO_INT_REGISTER + SH2_R12 :                    sh2.r[12] = info->i; break;
+	case CPUINFO_INT_REGISTER + SH2_R13 :                    sh2.r[13] = info->i; break;
+	case CPUINFO_INT_REGISTER + SH2_R14 :                    sh2.r[14] = info->i; break;
+	case CPUINFO_INT_REGISTER + SH2_R15 :                    sh2.r[15] = info->i; break;
+	case CPUINFO_INT_REGISTER + SH2_EA :                             sh2.ea = info->i; break;
 
-		case CPUINFO_INT_SH2_FRT_INPUT:					sh2_set_frt_input(cpu_getactivecpu(), info->i); break;
+	case CPUINFO_INT_SH2_FRT_INPUT :                                 sh2_set_frt_input(cpu_getactivecpu(), info->i); break;
 
-		/* the following bits of info are set as pointers to data or functions */
-		case CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK:		sh2.ftcsr_read_callback = (void (*) (UINT32 ))info->f;		break;
+	/* the following bits of info are set as pointers to data or functions */
+	case CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK :               sh2.ftcsr_read_callback = (void (*)(UINT32)) info->f; break;
 	}
 }
 
-
-
-void sh2_get_info(UINT32 state, union cpuinfo *info)
+void sh2_get_info(UINT32 state, union cpuinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(sh2);					break;
-		case CPUINFO_INT_INPUT_LINES:					info->i = 16;							break;
-		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
-		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_BE;					break;
-		case CPUINFO_INT_CLOCK_DIVIDER:					info->i = 1;							break;
-		case CPUINFO_INT_MIN_INSTRUCTION_BYTES:			info->i = 2;							break;
-		case CPUINFO_INT_MAX_INSTRUCTION_BYTES:			info->i = 2;							break;
-		case CPUINFO_INT_MIN_CYCLES:					info->i = 1;							break;
-		case CPUINFO_INT_MAX_CYCLES:					info->i = 4;							break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case CPUINFO_INT_CONTEXT_SIZE :                                  info->i = sizeof(sh2); break;
+	case CPUINFO_INT_INPUT_LINES :                                   info->i = 16; break;
+	case CPUINFO_INT_DEFAULT_IRQ_VECTOR :                    info->i = 0; break;
+	case CPUINFO_INT_ENDIANNESS :                                    info->i = CPU_IS_BE; break;
+	case CPUINFO_INT_CLOCK_DIVIDER :                                 info->i = 1; break;
+	case CPUINFO_INT_MIN_INSTRUCTION_BYTES :                 info->i = 2; break;
+	case CPUINFO_INT_MAX_INSTRUCTION_BYTES :                 info->i = 2; break;
+	case CPUINFO_INT_MIN_CYCLES :                                    info->i = 1; break;
+	case CPUINFO_INT_MAX_CYCLES :                                    info->i = 4; break;
 
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM:	info->i = 32;					break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM: info->i = 32;					break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM: info->i = 0;					break;
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_DATA:	info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_DATA: 	info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_DATA: 	info->i = 0;					break;
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO:		info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO: 		info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO: 		info->i = 0;					break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 32; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 32; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM : info->i = 0; break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_DATA :    info->i = 0; break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO :              info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO :              info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO :              info->i = 0; break;
 
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_VBLIN:	info->i = sh2.irq_line_state[SH2_INT_VBLIN]; break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_VBLOUT:	info->i = sh2.irq_line_state[SH2_INT_VBLOUT]; break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_HBLIN:	info->i = sh2.irq_line_state[SH2_INT_HBLIN]; break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_TIMER0:	info->i = sh2.irq_line_state[SH2_INT_TIMER0]; break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_TIMER1:	info->i = sh2.irq_line_state[SH2_INT_TIMER1]; break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_DSP:		info->i = sh2.irq_line_state[SH2_INT_DSP]; break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_SOUND:	info->i = sh2.irq_line_state[SH2_INT_SOUND]; break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_SMPC:	info->i = sh2.irq_line_state[SH2_INT_SMPC];	break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_PAD:		info->i = sh2.irq_line_state[SH2_INT_PAD]; break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_DMA2:	info->i = sh2.irq_line_state[SH2_INT_DMA2];	break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_DMA1:	info->i = sh2.irq_line_state[SH2_INT_DMA1];	break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_DMA0:	info->i = sh2.irq_line_state[SH2_INT_DMA0];	break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_DMAILL:	info->i = sh2.irq_line_state[SH2_INT_DMAILL]; break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_SPRITE:	info->i = sh2.irq_line_state[SH2_INT_SPRITE]; break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_14:		info->i = sh2.irq_line_state[SH2_INT_14]; break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_15:		info->i = sh2.irq_line_state[SH2_INT_15]; break;
-		case CPUINFO_INT_INPUT_STATE + SH2_INT_ABUS:	info->i = sh2.irq_line_state[SH2_INT_ABUS];	break;
-		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI:	info->i = sh2.nmi_line_state;			break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_VBLIN :   info->i = sh2.irq_line_state[SH2_INT_VBLIN]; break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_VBLOUT :  info->i = sh2.irq_line_state[SH2_INT_VBLOUT]; break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_HBLIN :   info->i = sh2.irq_line_state[SH2_INT_HBLIN]; break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_TIMER0 :  info->i = sh2.irq_line_state[SH2_INT_TIMER0]; break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_TIMER1 :  info->i = sh2.irq_line_state[SH2_INT_TIMER1]; break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_DSP :             info->i = sh2.irq_line_state[SH2_INT_DSP]; break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_SOUND :   info->i = sh2.irq_line_state[SH2_INT_SOUND]; break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_SMPC :    info->i = sh2.irq_line_state[SH2_INT_SMPC]; break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_PAD :             info->i = sh2.irq_line_state[SH2_INT_PAD]; break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_DMA2 :    info->i = sh2.irq_line_state[SH2_INT_DMA2]; break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_DMA1 :    info->i = sh2.irq_line_state[SH2_INT_DMA1]; break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_DMA0 :    info->i = sh2.irq_line_state[SH2_INT_DMA0]; break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_DMAILL :  info->i = sh2.irq_line_state[SH2_INT_DMAILL]; break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_SPRITE :  info->i = sh2.irq_line_state[SH2_INT_SPRITE]; break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_14 :              info->i = sh2.irq_line_state[SH2_INT_14]; break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_15 :              info->i = sh2.irq_line_state[SH2_INT_15]; break;
+	case CPUINFO_INT_INPUT_STATE + SH2_INT_ABUS :    info->i = sh2.irq_line_state[SH2_INT_ABUS]; break;
+	case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI :  info->i = sh2.nmi_line_state; break;
 
-		case CPUINFO_INT_PREVIOUSPC:					info->i = sh2.ppc;						break;
+	case CPUINFO_INT_PREVIOUSPC :                                    info->i = sh2.ppc; break;
 
-		case CPUINFO_INT_PC:
-		case CPUINFO_INT_REGISTER + SH2_PC:
-			info->i = sh2.delay ? sh2.delay : sh2.pc;
-			if (!sh2.program_peripherals)
-				info->i &= AM;
-			break;
-		case CPUINFO_INT_SP:   							info->i = sh2.r[15];					break;
-		case CPUINFO_INT_REGISTER + SH2_PR:				info->i = sh2.pr;						break;
-		case CPUINFO_INT_REGISTER + SH2_SR:				info->i = sh2.sr;						break;
-		case CPUINFO_INT_REGISTER + SH2_GBR:			info->i = sh2.gbr;						break;
-		case CPUINFO_INT_REGISTER + SH2_VBR:			info->i = sh2.vbr;						break;
-		case CPUINFO_INT_REGISTER + SH2_MACH:			info->i = sh2.mach;						break;
-		case CPUINFO_INT_REGISTER + SH2_MACL:			info->i = sh2.macl;						break;
-		case CPUINFO_INT_REGISTER + SH2_R0:				info->i = sh2.r[ 0];					break;
-		case CPUINFO_INT_REGISTER + SH2_R1:				info->i = sh2.r[ 1];					break;
-		case CPUINFO_INT_REGISTER + SH2_R2:				info->i = sh2.r[ 2];					break;
-		case CPUINFO_INT_REGISTER + SH2_R3:				info->i = sh2.r[ 3];					break;
-		case CPUINFO_INT_REGISTER + SH2_R4:				info->i = sh2.r[ 4];					break;
-		case CPUINFO_INT_REGISTER + SH2_R5:				info->i = sh2.r[ 5];					break;
-		case CPUINFO_INT_REGISTER + SH2_R6:				info->i = sh2.r[ 6];					break;
-		case CPUINFO_INT_REGISTER + SH2_R7:				info->i = sh2.r[ 7];					break;
-		case CPUINFO_INT_REGISTER + SH2_R8:				info->i = sh2.r[ 8];					break;
-		case CPUINFO_INT_REGISTER + SH2_R9:				info->i = sh2.r[ 9];					break;
-		case CPUINFO_INT_REGISTER + SH2_R10:			info->i = sh2.r[10];					break;
-		case CPUINFO_INT_REGISTER + SH2_R11:			info->i = sh2.r[11];					break;
-		case CPUINFO_INT_REGISTER + SH2_R12:			info->i = sh2.r[12];					break;
-		case CPUINFO_INT_REGISTER + SH2_R13:			info->i = sh2.r[13];					break;
-		case CPUINFO_INT_REGISTER + SH2_R14:			info->i = sh2.r[14];					break;
-		case CPUINFO_INT_REGISTER + SH2_R15:			info->i = sh2.r[15];					break;
-		case CPUINFO_INT_REGISTER + SH2_EA:				info->i = sh2.ea;						break;
+	case CPUINFO_INT_PC :
+	case CPUINFO_INT_REGISTER + SH2_PC :
+		info->i = sh2.delay ? sh2.delay : sh2.pc;
+		if (!sh2.program_peripherals)
+			info->i &= AM;
+		break;
+	case CPUINFO_INT_SP :                                                    info->i = sh2.r[15]; break;
+	case CPUINFO_INT_REGISTER + SH2_PR :                             info->i = sh2.pr; break;
+	case CPUINFO_INT_REGISTER + SH2_SR :                             info->i = sh2.sr; break;
+	case CPUINFO_INT_REGISTER + SH2_GBR :                    info->i = sh2.gbr; break;
+	case CPUINFO_INT_REGISTER + SH2_VBR :                    info->i = sh2.vbr; break;
+	case CPUINFO_INT_REGISTER + SH2_MACH :                   info->i = sh2.mach; break;
+	case CPUINFO_INT_REGISTER + SH2_MACL :                   info->i = sh2.macl; break;
+	case CPUINFO_INT_REGISTER + SH2_R0 :                             info->i = sh2.r[ 0]; break;
+	case CPUINFO_INT_REGISTER + SH2_R1 :                             info->i = sh2.r[ 1]; break;
+	case CPUINFO_INT_REGISTER + SH2_R2 :                             info->i = sh2.r[ 2]; break;
+	case CPUINFO_INT_REGISTER + SH2_R3 :                             info->i = sh2.r[ 3]; break;
+	case CPUINFO_INT_REGISTER + SH2_R4 :                             info->i = sh2.r[ 4]; break;
+	case CPUINFO_INT_REGISTER + SH2_R5 :                             info->i = sh2.r[ 5]; break;
+	case CPUINFO_INT_REGISTER + SH2_R6 :                             info->i = sh2.r[ 6]; break;
+	case CPUINFO_INT_REGISTER + SH2_R7 :                             info->i = sh2.r[ 7]; break;
+	case CPUINFO_INT_REGISTER + SH2_R8 :                             info->i = sh2.r[ 8]; break;
+	case CPUINFO_INT_REGISTER + SH2_R9 :                             info->i = sh2.r[ 9]; break;
+	case CPUINFO_INT_REGISTER + SH2_R10 :                    info->i = sh2.r[10]; break;
+	case CPUINFO_INT_REGISTER + SH2_R11 :                    info->i = sh2.r[11]; break;
+	case CPUINFO_INT_REGISTER + SH2_R12 :                    info->i = sh2.r[12]; break;
+	case CPUINFO_INT_REGISTER + SH2_R13 :                    info->i = sh2.r[13]; break;
+	case CPUINFO_INT_REGISTER + SH2_R14 :                    info->i = sh2.r[14]; break;
+	case CPUINFO_INT_REGISTER + SH2_R15 :                    info->i = sh2.r[15]; break;
+	case CPUINFO_INT_REGISTER + SH2_EA :                             info->i = sh2.ea; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case CPUINFO_PTR_SET_INFO:						info->setinfo = sh2_set_info;			break;
-		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = sh2_get_context;		break;
-		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = sh2_set_context;		break;
-		case CPUINFO_PTR_INIT:							info->init = sh2_init;					break;
-		case CPUINFO_PTR_RESET:							info->reset = sh2_reset;				break;
-		case CPUINFO_PTR_EXIT:							info->exit = sh2_exit;					break;
-		case CPUINFO_PTR_EXECUTE:						info->execute = sh2_execute;			break;
-		case CPUINFO_PTR_BURN:							info->burn = NULL;						break;
-		case CPUINFO_PTR_DISASSEMBLE:					info->disassemble = sh2_dasm;			break;
-		case CPUINFO_PTR_INSTRUCTION_COUNTER:			info->icount = &sh2_icount;				break;
-		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = sh2_reg_layout;				break;
-		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = sh2_win_layout;				break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case CPUINFO_PTR_SET_INFO :                                              info->setinfo = sh2_set_info; break;
+	case CPUINFO_PTR_GET_CONTEXT :                                   info->getcontext = sh2_get_context; break;
+	case CPUINFO_PTR_SET_CONTEXT :                                   info->setcontext = sh2_set_context; break;
+	case CPUINFO_PTR_INIT :                                                  info->init = sh2_init; break;
+	case CPUINFO_PTR_RESET :                                                 info->reset = sh2_reset; break;
+	case CPUINFO_PTR_EXIT :                                                  info->exit = sh2_exit; break;
+	case CPUINFO_PTR_EXECUTE :                                               info->execute = sh2_execute; break;
+	case CPUINFO_PTR_BURN :                                                  info->burn = NULL; break;
+	case CPUINFO_PTR_DISASSEMBLE :                                   info->disassemble = sh2_dasm; break;
+	case CPUINFO_PTR_INSTRUCTION_COUNTER :                   info->icount = &sh2_icount; break;
+	case CPUINFO_PTR_REGISTER_LAYOUT :                               info->p = sh2_reg_layout; break;
+	case CPUINFO_PTR_WINDOW_LAYOUT :                                 info->p = sh2_win_layout; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "SH-2"); break;
-		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Hitachi SH7600"); break;
-		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.01"); break;
-		case CPUINFO_STR_CORE_FILE:						strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
-		case CPUINFO_STR_CORE_CREDITS:					strcpy(info->s = cpuintrf_temp_str(), "Copyright (c) 2000 Juergen Buchmueller, all rights reserved."); break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case CPUINFO_STR_NAME :                                                  strcpy(info->s = cpuintrf_temp_str(), "SH-2"); break;
+	case CPUINFO_STR_CORE_FAMILY :                                   strcpy(info->s = cpuintrf_temp_str(), "Hitachi SH7600"); break;
+	case CPUINFO_STR_CORE_VERSION :                                  strcpy(info->s = cpuintrf_temp_str(), "1.01"); break;
+	case CPUINFO_STR_CORE_FILE :                                             strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
+	case CPUINFO_STR_CORE_CREDITS :                                  strcpy(info->s = cpuintrf_temp_str(), "Copyright (c) 2000 Juergen Buchmueller, all rights reserved."); break;
 
-		case CPUINFO_STR_FLAGS:
-			sprintf(info->s = cpuintrf_temp_str(), "%c%c%d%c%c",
-					sh2.sr & M ? 'M':'.',
-					sh2.sr & Q ? 'Q':'.',
-					(sh2.sr & I) >> 4,
-					sh2.sr & S ? 'S':'.',
-					sh2.sr & T ? 'T':'.');
-			break;
+	case CPUINFO_STR_FLAGS :
+		sprintf(info->s = cpuintrf_temp_str(), "%c%c%d%c%c",
+			sh2.sr & M ? 'M' : '.',
+			sh2.sr & Q ? 'Q' : '.',
+			(sh2.sr & I) >> 4,
+			sh2.sr & S ? 'S' : '.',
+			sh2.sr & T ? 'T' : '.');
+		break;
 
-		case CPUINFO_STR_REGISTER + SH2_PC:				sprintf(info->s = cpuintrf_temp_str(), "PC  :%08X", sh2.pc); break;
-		case CPUINFO_STR_REGISTER + SH2_SR:				sprintf(info->s = cpuintrf_temp_str(), "SR  :%08X", sh2.sr); break;
-		case CPUINFO_STR_REGISTER + SH2_PR:				sprintf(info->s = cpuintrf_temp_str(), "PR  :%08X", sh2.pr); break;
-		case CPUINFO_STR_REGISTER + SH2_GBR:			sprintf(info->s = cpuintrf_temp_str(), "GBR :%08X", sh2.gbr); break;
-		case CPUINFO_STR_REGISTER + SH2_VBR:			sprintf(info->s = cpuintrf_temp_str(), "VBR :%08X", sh2.vbr); break;
-		case CPUINFO_STR_REGISTER + SH2_MACH:			sprintf(info->s = cpuintrf_temp_str(), "MACH:%08X", sh2.mach); break;
-		case CPUINFO_STR_REGISTER + SH2_MACL:			sprintf(info->s = cpuintrf_temp_str(), "MACL:%08X", sh2.macl); break;
-		case CPUINFO_STR_REGISTER + SH2_R0:				sprintf(info->s = cpuintrf_temp_str(), "R0  :%08X", sh2.r[ 0]); break;
-		case CPUINFO_STR_REGISTER + SH2_R1:				sprintf(info->s = cpuintrf_temp_str(), "R1  :%08X", sh2.r[ 1]); break;
-		case CPUINFO_STR_REGISTER + SH2_R2:				sprintf(info->s = cpuintrf_temp_str(), "R2  :%08X", sh2.r[ 2]); break;
-		case CPUINFO_STR_REGISTER + SH2_R3:				sprintf(info->s = cpuintrf_temp_str(), "R3  :%08X", sh2.r[ 3]); break;
-		case CPUINFO_STR_REGISTER + SH2_R4:				sprintf(info->s = cpuintrf_temp_str(), "R4  :%08X", sh2.r[ 4]); break;
-		case CPUINFO_STR_REGISTER + SH2_R5:				sprintf(info->s = cpuintrf_temp_str(), "R5  :%08X", sh2.r[ 5]); break;
-		case CPUINFO_STR_REGISTER + SH2_R6:				sprintf(info->s = cpuintrf_temp_str(), "R6  :%08X", sh2.r[ 6]); break;
-		case CPUINFO_STR_REGISTER + SH2_R7:				sprintf(info->s = cpuintrf_temp_str(), "R7  :%08X", sh2.r[ 7]); break;
-		case CPUINFO_STR_REGISTER + SH2_R8:				sprintf(info->s = cpuintrf_temp_str(), "R8  :%08X", sh2.r[ 8]); break;
-		case CPUINFO_STR_REGISTER + SH2_R9:				sprintf(info->s = cpuintrf_temp_str(), "R9  :%08X", sh2.r[ 9]); break;
-		case CPUINFO_STR_REGISTER + SH2_R10:			sprintf(info->s = cpuintrf_temp_str(), "R10 :%08X", sh2.r[10]); break;
-		case CPUINFO_STR_REGISTER + SH2_R11:			sprintf(info->s = cpuintrf_temp_str(), "R11 :%08X", sh2.r[11]); break;
-		case CPUINFO_STR_REGISTER + SH2_R12:			sprintf(info->s = cpuintrf_temp_str(), "R12 :%08X", sh2.r[12]); break;
-		case CPUINFO_STR_REGISTER + SH2_R13:			sprintf(info->s = cpuintrf_temp_str(), "R13 :%08X", sh2.r[13]); break;
-		case CPUINFO_STR_REGISTER + SH2_R14:			sprintf(info->s = cpuintrf_temp_str(), "R14 :%08X", sh2.r[14]); break;
-		case CPUINFO_STR_REGISTER + SH2_R15:			sprintf(info->s = cpuintrf_temp_str(), "R15 :%08X", sh2.r[15]); break;
-		case CPUINFO_STR_REGISTER + SH2_EA:				sprintf(info->s = cpuintrf_temp_str(), "EA  :%08X", sh2.ea);    break;
+	case CPUINFO_STR_REGISTER + SH2_PC :                             sprintf(info->s = cpuintrf_temp_str(), "PC  :%08X", sh2.pc); break;
+	case CPUINFO_STR_REGISTER + SH2_SR :                             sprintf(info->s = cpuintrf_temp_str(), "SR  :%08X", sh2.sr); break;
+	case CPUINFO_STR_REGISTER + SH2_PR :                             sprintf(info->s = cpuintrf_temp_str(), "PR  :%08X", sh2.pr); break;
+	case CPUINFO_STR_REGISTER + SH2_GBR :                    sprintf(info->s = cpuintrf_temp_str(), "GBR :%08X", sh2.gbr); break;
+	case CPUINFO_STR_REGISTER + SH2_VBR :                    sprintf(info->s = cpuintrf_temp_str(), "VBR :%08X", sh2.vbr); break;
+	case CPUINFO_STR_REGISTER + SH2_MACH :                   sprintf(info->s = cpuintrf_temp_str(), "MACH:%08X", sh2.mach); break;
+	case CPUINFO_STR_REGISTER + SH2_MACL :                   sprintf(info->s = cpuintrf_temp_str(), "MACL:%08X", sh2.macl); break;
+	case CPUINFO_STR_REGISTER + SH2_R0 :                             sprintf(info->s = cpuintrf_temp_str(), "R0  :%08X", sh2.r[ 0]); break;
+	case CPUINFO_STR_REGISTER + SH2_R1 :                             sprintf(info->s = cpuintrf_temp_str(), "R1  :%08X", sh2.r[ 1]); break;
+	case CPUINFO_STR_REGISTER + SH2_R2 :                             sprintf(info->s = cpuintrf_temp_str(), "R2  :%08X", sh2.r[ 2]); break;
+	case CPUINFO_STR_REGISTER + SH2_R3 :                             sprintf(info->s = cpuintrf_temp_str(), "R3  :%08X", sh2.r[ 3]); break;
+	case CPUINFO_STR_REGISTER + SH2_R4 :                             sprintf(info->s = cpuintrf_temp_str(), "R4  :%08X", sh2.r[ 4]); break;
+	case CPUINFO_STR_REGISTER + SH2_R5 :                             sprintf(info->s = cpuintrf_temp_str(), "R5  :%08X", sh2.r[ 5]); break;
+	case CPUINFO_STR_REGISTER + SH2_R6 :                             sprintf(info->s = cpuintrf_temp_str(), "R6  :%08X", sh2.r[ 6]); break;
+	case CPUINFO_STR_REGISTER + SH2_R7 :                             sprintf(info->s = cpuintrf_temp_str(), "R7  :%08X", sh2.r[ 7]); break;
+	case CPUINFO_STR_REGISTER + SH2_R8 :                             sprintf(info->s = cpuintrf_temp_str(), "R8  :%08X", sh2.r[ 8]); break;
+	case CPUINFO_STR_REGISTER + SH2_R9 :                             sprintf(info->s = cpuintrf_temp_str(), "R9  :%08X", sh2.r[ 9]); break;
+	case CPUINFO_STR_REGISTER + SH2_R10 :                    sprintf(info->s = cpuintrf_temp_str(), "R10 :%08X", sh2.r[10]); break;
+	case CPUINFO_STR_REGISTER + SH2_R11 :                    sprintf(info->s = cpuintrf_temp_str(), "R11 :%08X", sh2.r[11]); break;
+	case CPUINFO_STR_REGISTER + SH2_R12 :                    sprintf(info->s = cpuintrf_temp_str(), "R12 :%08X", sh2.r[12]); break;
+	case CPUINFO_STR_REGISTER + SH2_R13 :                    sprintf(info->s = cpuintrf_temp_str(), "R13 :%08X", sh2.r[13]); break;
+	case CPUINFO_STR_REGISTER + SH2_R14 :                    sprintf(info->s = cpuintrf_temp_str(), "R14 :%08X", sh2.r[14]); break;
+	case CPUINFO_STR_REGISTER + SH2_R15 :                    sprintf(info->s = cpuintrf_temp_str(), "R15 :%08X", sh2.r[15]); break;
+	case CPUINFO_STR_REGISTER + SH2_EA :                             sprintf(info->s = cpuintrf_temp_str(), "EA  :%08X", sh2.ea); break;
 
-		case CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK:		info->f = (genf*)sh2.ftcsr_read_callback; break;
+	case CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK :               info->f = (genf*)sh2.ftcsr_read_callback; break;
 
 	}
 }
+

@@ -24,10 +24,10 @@
 
 typedef unsigned char byte;
 
-#define FMT(a,b) a, b
+#define FMT(a, b) a, b
 #define PTRS_PER_FORMAT 2
 
-static const char *Formats[] = {
+static const char* Formats[] = {
 	FMT("00000011dddddddd", "add  a,#$%X"),
 	FMT("01101rrr", "add  a,%R"),
 	FMT("0110000r", "add  a,@%R"),
@@ -133,114 +133,105 @@ static const char *Formats[] = {
 #define MAX_OPS (((sizeof(Formats) / sizeof(Formats[0])) - 1) / PTRS_PER_FORMAT)
 
 typedef struct opcode {
-	byte mask;	/* instruction mask */
-	byte bits;	/* constant bits */
-	char extcode;	/* value that gets extension code */
-	const char *parse;	/* how to parse bits */
-	const char *fmt;	/* instruction format */
+	byte mask;         /* instruction mask */
+	byte bits;         /* constant bits */
+	char extcode;      /* value that gets extension code */
+	const char* parse; /* how to parse bits */
+	const char* fmt;   /* instruction format */
 	UINT32 flags;
 } M48Opcode;
 
-static M48Opcode Op[MAX_OPS+1];
+static M48Opcode Op[MAX_OPS + 1];
 static int OpInizialized = 0;
 
 static void InitDasm8039(void)
 {
-	const char *p, **ops;
+	const char* p, ** ops;
 	byte mask, bits;
 	int bit;
 	int i;
 
 	ops = Formats; i = 0;
 	while (*ops) {
-	UINT32 flags = 0;
-	p = *ops;
-	mask = 0; bits = 0; bit = 7;
-	while (*p && bit >= 0) {
-		switch (*p++) {
-			case '1': mask |= 1<<bit; bits |= 1<<bit; bit--; break;
-			case '0': mask |= 1<<bit; bit--; break;
-			case ' ': break;
-			case 'b':
-			case 'a': case 'r': case 'd': case 'p':
-				bit --;
+		UINT32 flags = 0;
+		p = *ops;
+		mask = 0; bits = 0; bit = 7;
+		while (*p && bit >= 0) {
+			switch (*p++) {
+			case '1' : mask |= 1 << bit; bits |= 1 << bit; bit--; break;
+			case '0' : mask |= 1 << bit; bit--; break;
+			case ' ' : break;
+			case 'b' :
+			case 'a' : case 'r' : case 'd' : case 'p' :
+				bit--;
 				break;
-			default:
-				printf("Invalid instruction encoding '%s %s'\n", ops[0],ops[1]);
+			default :
+				printf("Invalid instruction encoding '%s %s'\n", ops[0], ops[1]);
 				exit(1);
+			}
 		}
-	}
-	if (bit != -1 ) {
-		printf("not enough bits in encoding '%s %s' %d\n", ops[0],ops[1],bit);
-		exit(1);
-	}
-	while (isspace(*p)) p++;
-	if (*p) Op[i].extcode = *p;
-	Op[i].bits = bits;
-	Op[i].mask = mask;
-	Op[i].fmt = ops[1];
-	Op[i].parse = ops[0];
+		if (bit != -1) {
+			printf("not enough bits in encoding '%s %s' %d\n", ops[0], ops[1], bit);
+			exit(1);
+		}
+		while (isspace(*p)) p++;
+		if (*p) Op[i].extcode = *p;
+		Op[i].bits = bits;
+		Op[i].mask = mask;
+		Op[i].fmt = ops[1];
+		Op[i].parse = ops[0];
 
-	if (Op[i].fmt[0] == '!')
-	{
-		flags |= DASMFLAG_STEP_OVER;
-		Op[i].fmt++;
-	}
-	if (Op[i].fmt[0] == '^')
-	{
-		flags |= DASMFLAG_STEP_OUT;
-		Op[i].fmt++;
-	}
-	Op[i].flags = flags;
+		if (Op[i].fmt[0] == '!') {
+			flags |= DASMFLAG_STEP_OVER;
+			Op[i].fmt++;
+		}
+		if (Op[i].fmt[0] == '^') {
+			flags |= DASMFLAG_STEP_OUT;
+			Op[i].fmt++;
+		}
+		Op[i].flags = flags;
 
-	ops += PTRS_PER_FORMAT;
-	i++;
+		ops += PTRS_PER_FORMAT;
+		i++;
 	}
 
 	OpInizialized = 1;
 }
 
-unsigned Dasm8039(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, int bytes)
+unsigned Dasm8039(char* buffer, offs_t pc, UINT8* oprom, UINT8* opram, int bytes)
 {
-	int b, a, d, r, p;	/* these can all be filled in by parsing an instruction */
+	int b, a, d, r, p; /* these can all be filled in by parsing an instruction */
 	int i;
 	int op;
 	int cnt = 1;
 	int code, bit;
-	const char *cp;
+	const char* cp;
 
 	if (!OpInizialized) InitDasm8039();
 
 	code = oprom[0];
-	op = -1;	/* no matching opcode */
-	for ( i = 0; i < MAX_OPS; i++)
-	{
-		if( (code & Op[i].mask) == Op[i].bits )
-		{
-			if (op != -1)
-			{
+	op = -1; /* no matching opcode */
+	for ( i = 0; i < MAX_OPS; i++) {
+		if ((code & Op[i].mask) == Op[i].bits) {
+			if (op != -1) {
 				fprintf(stderr, "Error: opcode %02X matches %d (%s) and %d (%s)\n",
-					code,i,Op[i].fmt,op,Op[op].fmt);
+					code, i, Op[i].fmt, op, Op[op].fmt);
 			}
 			op = i;
 		}
 	}
 
-	if (op == -1)
-	{
-		sprintf(buffer,"db   %2.2x",code);
+	if (op == -1) {
+		sprintf(buffer, "db   %2.2x", code);
 		return cnt;
 	}
 
-	if (Op[op].extcode)
-	{
+	if (Op[op].extcode) {
 		cnt++;
 		code <<= 8;
 		code |= opram[1];
 		bit = 15;
-	}
-	else
-	{
+	} else {
 		bit = 7;
 	}
 
@@ -248,48 +239,41 @@ unsigned Dasm8039(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, int bytes
 	cp = Op[op].parse;
 	b = a = d = r = p = 0;
 
-	while (bit >= 0)
-	{
-		switch(*cp)
-		{
-			case 'a': a <<=1; a |= ((code & (1<<bit)) ? 1 : 0); bit--; break;
-			case 'b': b <<=1; b |= ((code & (1<<bit)) ? 1 : 0); bit--; break;
-			case 'd': d <<=1; d |= ((code & (1<<bit)) ? 1 : 0); bit--; break;
-			case 'r': r <<=1; r |= ((code & (1<<bit)) ? 1 : 0); bit--; break;
-			case 'p': p <<=1; p |= ((code & (1<<bit)) ? 1 : 0); bit--; break;
-			case ' ': break;
-			case '1': case '0': bit--; break;
-			case '\0': printf("premature end of parse string, opcode %x, bit = %d\n",code,bit); exit(1);
+	while (bit >= 0) {
+		switch (*cp) {
+		case 'a' : a <<= 1; a |= ((code & (1 << bit)) ? 1 : 0); bit--; break;
+		case 'b' : b <<= 1; b |= ((code & (1 << bit)) ? 1 : 0); bit--; break;
+		case 'd' : d <<= 1; d |= ((code & (1 << bit)) ? 1 : 0); bit--; break;
+		case 'r' : r <<= 1; r |= ((code & (1 << bit)) ? 1 : 0); bit--; break;
+		case 'p' : p <<= 1; p |= ((code & (1 << bit)) ? 1 : 0); bit--; break;
+		case ' ' : break;
+		case '1' : case '0' : bit--; break;
+		case '\0' : printf("premature end of parse string, opcode %x, bit = %d\n", code, bit); exit(1);
 		}
 		cp++;
 	}
 
 	/* now traverse format string */
 	cp = Op[op].fmt;
-	while (*cp)
-	{
-		if (*cp == '%')
-		{
-			char num[10], *q;
+	while (*cp) {
+		if (*cp == '%') {
+			char num[10], * q;
 			cp++;
-			switch (*cp++)
-			{
-				case 'A': sprintf(num,"$%04X",a); break;
-				case 'J': sprintf(num,"$%04X",((pc+1) & 0xf00) | a); break;
-				case 'B': sprintf(num,"%d",b); break;
-				case 'D': sprintf(num,"%d",d); break;
-				case 'X': sprintf(num,"%X",d); break;
-				case 'R': sprintf(num,"r%d",r); break;
-				case 'P': sprintf(num,"p%d",p); break;
-				default:
-					printf("illegal escape character in format '%s'\n",Op[op].fmt);
-					exit(1);
+			switch (*cp++) {
+			case 'A' : sprintf(num, "$%04X", a); break;
+			case 'J' : sprintf(num, "$%04X", ((pc + 1) & 0xf00) | a); break;
+			case 'B' : sprintf(num, "%d", b); break;
+			case 'D' : sprintf(num, "%d", d); break;
+			case 'X' : sprintf(num, "%X", d); break;
+			case 'R' : sprintf(num, "r%d", r); break;
+			case 'P' : sprintf(num, "p%d", p); break;
+			default :
+				printf("illegal escape character in format '%s'\n", Op[op].fmt);
+				exit(1);
 			}
 			q = num; while (*q) *buffer++ = *q++;
 			*buffer = '\0';
-		}
-		else
-		{
+		} else {
 			*buffer++ = *cp++;
 			*buffer = '\0';
 		}
@@ -297,3 +281,4 @@ unsigned Dasm8039(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, int bytes
 
 	return cnt | Op[op].flags | DASMFLAG_SUPPORTED;
 }
+

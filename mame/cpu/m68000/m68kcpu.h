@@ -12,9 +12,6 @@
  * http://kstenerud.cjb.net
  */
 
-
-
-
 #ifndef M68KCPU__HEADER
 #define M68KCPU__HEADER
 
@@ -27,9 +24,9 @@
 
 /* Check for > 32bit sizes */
 #if UINT_MAX > 0xffffffff
-	#define M68K_INT_GT_32_BIT  1
+#define M68K_INT_GT_32_BIT 1
 #else
-	#define M68K_INT_GT_32_BIT  0
+#define M68K_INT_GT_32_BIT 0
 #endif
 
 /* Data types used in this emulation core */
@@ -44,84 +41,76 @@
 #undef sint
 #undef uint
 
-#define sint8  signed   char			/* ASG: changed from char to signed char */
-#define sint16 signed   short
-#define sint32 signed   int			/* AWJ: changed from long to int */
+#define sint8  signed char /* ASG: changed from char to signed char */
+#define sint16 signed short
+#define sint32 signed int /* AWJ: changed from long to int */
 #define uint8  unsigned char
 #define uint16 unsigned short
-#define uint32 unsigned int			/* AWJ: changed from long to int */
+#define uint32 unsigned int /* AWJ: changed from long to int */
 
 /* signed and unsigned int must be at least 32 bits wide */
-#define sint   signed   int
-#define uint   unsigned int
-
+#define sint signed int
+#define uint unsigned int
 
 #if M68K_USE_64_BIT
-#define sint64 signed   long long
+#define sint64 signed long long
 #define uint64 unsigned long long
 #else
 #define sint64 sint32
 #define uint64 uint32
 #endif /* M68K_USE_64_BIT */
 
-
-
 /* Allow for architectures that don't have 8-bit sizes */
 #if UCHAR_MAX == 0xff
-	#define MAKE_INT_8(A) (sint8)(A)
+#define MAKE_INT_8(A) (sint8)(A)
 #else
-	#undef  sint8
-	#define sint8  signed   int
-	#undef  uint8
-	#define uint8  unsigned int
-	INLINE sint MAKE_INT_8(uint value)
-	{
-		return (value & 0x80) ? value | ~0xff : value & 0xff;
-	}
+#undef  sint8
+#define sint8 signed int
+#undef  uint8
+#define uint8 unsigned int
+INLINE sint MAKE_INT_8(uint value)
+{
+	return (value & 0x80) ? value | ~0xff : value & 0xff;
+}
 #endif /* UCHAR_MAX == 0xff */
-
 
 /* Allow for architectures that don't have 16-bit sizes */
 #if USHRT_MAX == 0xffff
-	#define MAKE_INT_16(A) (sint16)(A)
+#define MAKE_INT_16(A) (sint16)(A)
 #else
-	#undef  sint16
-	#define sint16 signed   int
-	#undef  uint16
-	#define uint16 unsigned int
-	INLINE sint MAKE_INT_16(uint value)
-	{
-		return (value & 0x8000) ? value | ~0xffff : value & 0xffff;
-	}
+#undef  sint16
+#define sint16 signed int
+#undef  uint16
+#define uint16 unsigned int
+INLINE sint MAKE_INT_16(uint value)
+{
+	return (value & 0x8000) ? value | ~0xffff : value & 0xffff;
+}
 #endif /* USHRT_MAX == 0xffff */
-
 
 /* Allow for architectures that don't have 32-bit sizes */
 #if UINT_MAX == 0xffffffff
-	#define MAKE_INT_32(A) (sint32)(A)
+#define MAKE_INT_32(A) (sint32)(A)
 #else
-	#undef  sint32
-	#define sint32  signed   int
-	#undef  uint32
-	#define uint32  unsigned int
-	INLINE sint MAKE_INT_32(uint value)
-	{
-		return (value & 0x80000000) ? value | ~0xffffffff : value & 0xffffffff;
-	}
+#undef  sint32
+#define sint32 signed int
+#undef  uint32
+#define uint32 unsigned int
+INLINE sint MAKE_INT_32(uint value)
+{
+	return (value & 0x80000000) ? value | ~0xffffffff : value & 0xffffffff;
+}
 #endif /* ULONG_MAX == 0xffffffff */
 
-
-
-
 /* Exception Vectors handled by emulation */
-#define EXCEPTION_BUS_ERROR                2 /* This one is not emulated! */
-#define EXCEPTION_ADDRESS_ERROR            3 /* This one is partially emulated (doesn't stack a proper frame yet) */
-#define EXCEPTION_ILLEGAL_INSTRUCTION      4
-#define EXCEPTION_ZERO_DIVIDE              5
-#define EXCEPTION_CHK                      6
-#define EXCEPTION_TRAPV                    7
-#define EXCEPTION_PRIVILEGE_VIOLATION      8
-#define EXCEPTION_TRACE                    9
+#define EXCEPTION_BUS_ERROR               2 /* This one is not emulated! */
+#define EXCEPTION_ADDRESS_ERROR           3 /* This one is partially emulated (doesn't stack a proper frame yet) */
+#define EXCEPTION_ILLEGAL_INSTRUCTION     4
+#define EXCEPTION_ZERO_DIVIDE             5
+#define EXCEPTION_CHK                     6
+#define EXCEPTION_TRAPV                   7
+#define EXCEPTION_PRIVILEGE_VIOLATION     8
+#define EXCEPTION_TRACE                   9
 #define EXCEPTION_1010                    10
 #define EXCEPTION_1111                    11
 #define EXCEPTION_FORMAT_ERROR            14
@@ -161,7 +150,6 @@
 #ifndef NULL
 #define NULL ((void*)0)
 #endif
-
 
 /* Bit Isolation Macros */
 #define BIT_0(A)  ((A) & 0x00000001)
@@ -215,22 +203,21 @@
 #define MASK_OUT_ABOVE_2(A)  ((A) & 3)
 #define MASK_OUT_ABOVE_8(A)  ((A) & 0xff)
 #define MASK_OUT_ABOVE_16(A) ((A) & 0xffff)
-#define MASK_OUT_BELOW_2(A)  ((A) & ~3)
-#define MASK_OUT_BELOW_8(A)  ((A) & ~0xff)
-#define MASK_OUT_BELOW_16(A) ((A) & ~0xffff)
+#define MASK_OUT_BELOW_2(A)  ((A)&~3)
+#define MASK_OUT_BELOW_8(A)  ((A)&~0xff)
+#define MASK_OUT_BELOW_16(A) ((A)&~0xffff)
 
 /* No need to mask if we are 32 bit */
 #if M68K_INT_GT_32_BIT || M68K_USE_64_BIT
-	#define MASK_OUT_ABOVE_32(A) ((A) & 0xffffffff)
-	#define MASK_OUT_BELOW_32(A) ((A) & ~0xffffffff)
+#define MASK_OUT_ABOVE_32(A) ((A) & 0xffffffff)
+#define MASK_OUT_BELOW_32(A) ((A)&~0xffffffff)
 #else
-	#define MASK_OUT_ABOVE_32(A) (A)
-	#define MASK_OUT_BELOW_32(A) 0
+#define MASK_OUT_ABOVE_32(A) (A)
+#define MASK_OUT_BELOW_32(A) 0
 #endif /* M68K_INT_GT_32_BIT || M68K_USE_64_BIT */
 
 /* Simulate address lines of 68k family */
 #define ADDRESS_68K(A) ((A)&CPU_ADDRESS_MASK)
-
 
 /* Shift & Rotate Macros. */
 #define LSL(A, C) ((A) << (C))
@@ -238,78 +225,76 @@
 
 /* Some > 32-bit optimizations */
 #if M68K_INT_GT_32_BIT
-	/* Shift left and right */
-	#define LSR_32(A, C) ((A) >> (C))
-	#define LSL_32(A, C) ((A) << (C))
+/* Shift left and right */
+#define LSR_32(A, C) ((A) >> (C))
+#define LSL_32(A, C) ((A) << (C))
 #else
-	/*
+/*
 	 * We have to do this because the morons at ANSI decided that shifts
 	 * by >= data size are undefined.
 	 */
-	#define LSR_32(A, C) ((C) < 32 ? (A) >> (C) : 0)
-	#define LSL_32(A, C) ((C) < 32 ? (A) << (C) : 0)
+#define LSR_32(A, C) ((C) < 32 ? (A) >> (C) : 0)
+#define LSL_32(A, C) ((C) < 32 ? (A) << (C) : 0)
 #endif /* M68K_INT_GT_32_BIT */
 
 #if M68K_USE_64_BIT
-	#define LSL_32_64(A, C) ((A) << (C))
-	#define LSR_32_64(A, C) ((A) >> (C))
-	#define ROL_33_64(A, C) (LSL_32_64(A, C) | LSR_32_64(A, 33-(C)))
-	#define ROR_33_64(A, C) (LSR_32_64(A, C) | LSL_32_64(A, 33-(C)))
+#define LSL_32_64(A, C) ((A) << (C))
+#define LSR_32_64(A, C) ((A) >> (C))
+#define ROL_33_64(A, C) (LSL_32_64(A, C) | LSR_32_64(A, 33 - (C)))
+#define ROR_33_64(A, C) (LSR_32_64(A, C) | LSL_32_64(A, 33 - (C)))
 #endif /* M68K_USE_64_BIT */
 
-#define ROL_8(A, C)      MASK_OUT_ABOVE_8(LSL(A, C) | LSR(A, 8-(C)))
-#define ROL_9(A, C)                      (LSL(A, C) | LSR(A, 9-(C)))
-#define ROL_16(A, C)    MASK_OUT_ABOVE_16(LSL(A, C) | LSR(A, 16-(C)))
-#define ROL_17(A, C)                     (LSL(A, C) | LSR(A, 17-(C)))
-#define ROL_32(A, C)    MASK_OUT_ABOVE_32(LSL_32(A, C) | LSR_32(A, 32-(C)))
-#define ROL_33(A, C)                     (LSL_32(A, C) | LSR_32(A, 33-(C)))
+#define ROL_8(A, C)  MASK_OUT_ABOVE_8(LSL(A, C) | LSR(A, 8 - (C)))
+#define ROL_9(A, C)  (LSL(A, C) | LSR(A, 9 - (C)))
+#define ROL_16(A, C) MASK_OUT_ABOVE_16(LSL(A, C) | LSR(A, 16 - (C)))
+#define ROL_17(A, C) (LSL(A, C) | LSR(A, 17 - (C)))
+#define ROL_32(A, C) MASK_OUT_ABOVE_32(LSL_32(A, C) | LSR_32(A, 32 - (C)))
+#define ROL_33(A, C) (LSL_32(A, C) | LSR_32(A, 33 - (C)))
 
-#define ROR_8(A, C)      MASK_OUT_ABOVE_8(LSR(A, C) | LSL(A, 8-(C)))
-#define ROR_9(A, C)                      (LSR(A, C) | LSL(A, 9-(C)))
-#define ROR_16(A, C)    MASK_OUT_ABOVE_16(LSR(A, C) | LSL(A, 16-(C)))
-#define ROR_17(A, C)                     (LSR(A, C) | LSL(A, 17-(C)))
-#define ROR_32(A, C)    MASK_OUT_ABOVE_32(LSR_32(A, C) | LSL_32(A, 32-(C)))
-#define ROR_33(A, C)                     (LSR_32(A, C) | LSL_32(A, 33-(C)))
-
-
+#define ROR_8(A, C)  MASK_OUT_ABOVE_8(LSR(A, C) | LSL(A, 8 - (C)))
+#define ROR_9(A, C)  (LSR(A, C) | LSL(A, 9 - (C)))
+#define ROR_16(A, C) MASK_OUT_ABOVE_16(LSR(A, C) | LSL(A, 16 - (C)))
+#define ROR_17(A, C) (LSR(A, C) | LSL(A, 17 - (C)))
+#define ROR_32(A, C) MASK_OUT_ABOVE_32(LSR_32(A, C) | LSL_32(A, 32 - (C)))
+#define ROR_33(A, C) (LSR_32(A, C) | LSL_32(A, 33 - (C)))
 
 /* Access the CPU registers */
-#define CPU_TYPE         m68ki_cpu.cpu_type
+#define CPU_TYPE m68ki_cpu.cpu_type
 
-#define REG_DA           m68ki_cpu.dar /* easy access to data and address regs */
-#define REG_D            m68ki_cpu.dar
-#define REG_A            (m68ki_cpu.dar+8)
-#define REG_PPC 		 m68ki_cpu.ppc
-#define REG_PC           m68ki_cpu.pc
-#define REG_SP_BASE      m68ki_cpu.sp
-#define REG_USP          m68ki_cpu.sp[0]
-#define REG_ISP          m68ki_cpu.sp[4]
-#define REG_MSP          m68ki_cpu.sp[6]
-#define REG_SP           m68ki_cpu.dar[15]
-#define REG_VBR          m68ki_cpu.vbr
-#define REG_SFC          m68ki_cpu.sfc
-#define REG_DFC          m68ki_cpu.dfc
-#define REG_CACR         m68ki_cpu.cacr
-#define REG_CAAR         m68ki_cpu.caar
-#define REG_IR           m68ki_cpu.ir
+#define REG_DA      m68ki_cpu.dar /* easy access to data and address regs */
+#define REG_D       m68ki_cpu.dar
+#define REG_A       (m68ki_cpu.dar + 8)
+#define REG_PPC     m68ki_cpu.ppc
+#define REG_PC      m68ki_cpu.pc
+#define REG_SP_BASE m68ki_cpu.sp
+#define REG_USP     m68ki_cpu.sp[0]
+#define REG_ISP     m68ki_cpu.sp[4]
+#define REG_MSP     m68ki_cpu.sp[6]
+#define REG_SP      m68ki_cpu.dar[15]
+#define REG_VBR     m68ki_cpu.vbr
+#define REG_SFC     m68ki_cpu.sfc
+#define REG_DFC     m68ki_cpu.dfc
+#define REG_CACR    m68ki_cpu.cacr
+#define REG_CAAR    m68ki_cpu.caar
+#define REG_IR      m68ki_cpu.ir
 
-#define REG_FP           m68ki_cpu.fpr
-#define REG_FPCR         m68ki_cpu.fpcr
-#define REG_FPSR         m68ki_cpu.fpsr
-#define REG_FPIAR        m68ki_cpu.fpiar
+#define REG_FP    m68ki_cpu.fpr
+#define REG_FPCR  m68ki_cpu.fpcr
+#define REG_FPSR  m68ki_cpu.fpsr
+#define REG_FPIAR m68ki_cpu.fpiar
 
-#define FLAG_T1          m68ki_cpu.t1_flag
-#define FLAG_T0          m68ki_cpu.t0_flag
-#define FLAG_S           m68ki_cpu.s_flag
-#define FLAG_M           m68ki_cpu.m_flag
-#define FLAG_X           m68ki_cpu.x_flag
-#define FLAG_N           m68ki_cpu.n_flag
-#define FLAG_Z           m68ki_cpu.not_z_flag
-#define FLAG_V           m68ki_cpu.v_flag
-#define FLAG_C           m68ki_cpu.c_flag
-#define FLAG_INT_MASK    m68ki_cpu.int_mask
+#define FLAG_T1       m68ki_cpu.t1_flag
+#define FLAG_T0       m68ki_cpu.t0_flag
+#define FLAG_S        m68ki_cpu.s_flag
+#define FLAG_M        m68ki_cpu.m_flag
+#define FLAG_X        m68ki_cpu.x_flag
+#define FLAG_N        m68ki_cpu.n_flag
+#define FLAG_Z        m68ki_cpu.not_z_flag
+#define FLAG_V        m68ki_cpu.v_flag
+#define FLAG_C        m68ki_cpu.c_flag
+#define FLAG_INT_MASK m68ki_cpu.int_mask
 
-#define CPU_INT_LEVEL    m68ki_cpu.int_level /* ASG: changed from CPU_INTS_PENDING */
+#define CPU_INT_LEVEL    m68ki_cpu.int_level  /* ASG: changed from CPU_INTS_PENDING */
 #define CPU_INT_CYCLES   m68ki_cpu.int_cycles /* ASG */
 #define CPU_STOPPED      m68ki_cpu.stopped
 #define CPU_PREF_ADDR    m68ki_cpu.pref_addr
@@ -331,7 +316,6 @@
 #define CYC_SHIFT        m68ki_cpu.cyc_shift
 #define CYC_RESET        m68ki_cpu.cyc_reset
 
-
 #define CALLBACK_INT_ACK      m68ki_cpu.int_ack_callback
 #define CALLBACK_BKPT_ACK     m68ki_cpu.bkpt_ack_callback
 #define CALLBACK_RESET_INSTR  m68ki_cpu.reset_instr_callback
@@ -341,233 +325,223 @@
 #define CALLBACK_SET_FC       m68ki_cpu.set_fc_callback
 #define CALLBACK_INSTR_HOOK   m68ki_cpu.instr_hook_callback
 
-
-
 /* These defines are dependant on the configuration defines in m68kconf.h */
 
 /* Disable certain comparisons if we're not using all CPU types */
 #if M68K_EMULATE_040
-	#define CPU_TYPE_IS_040_PLUS(A)    ((A) & CPU_TYPE_040)
-	#define CPU_TYPE_IS_040_LESS(A)    1
+#define CPU_TYPE_IS_040_PLUS(A) ((A)&CPU_TYPE_040)
+#define CPU_TYPE_IS_040_LESS(A) 1
 #else
-	#define CPU_TYPE_IS_040_PLUS(A)    0
-	#define CPU_TYPE_IS_040_LESS(A)    1
+#define CPU_TYPE_IS_040_PLUS(A) 0
+#define CPU_TYPE_IS_040_LESS(A) 1
 #endif
 
 #if M68K_EMULATE_020
-	#define CPU_TYPE_IS_020_PLUS(A)    ((A) & (CPU_TYPE_020 | CPU_TYPE_040))
-	#define CPU_TYPE_IS_020_LESS(A)    1
+#define CPU_TYPE_IS_020_PLUS(A) ((A)&(CPU_TYPE_020 | CPU_TYPE_040))
+#define CPU_TYPE_IS_020_LESS(A) 1
 #else
-	#define CPU_TYPE_IS_020_PLUS(A)    0
-	#define CPU_TYPE_IS_020_LESS(A)    1
+#define CPU_TYPE_IS_020_PLUS(A) 0
+#define CPU_TYPE_IS_020_LESS(A) 1
 #endif
 
 #if M68K_EMULATE_EC020
-	#define CPU_TYPE_IS_EC020_PLUS(A)  ((A) & (CPU_TYPE_EC020 | CPU_TYPE_020 | CPU_TYPE_040))
-	#define CPU_TYPE_IS_EC020_LESS(A)  ((A) & (CPU_TYPE_000 | CPU_TYPE_008 | CPU_TYPE_010 | CPU_TYPE_EC020))
+#define CPU_TYPE_IS_EC020_PLUS(A) ((A)&(CPU_TYPE_EC020 | CPU_TYPE_020 | CPU_TYPE_040))
+#define CPU_TYPE_IS_EC020_LESS(A) ((A)&(CPU_TYPE_000 | CPU_TYPE_008 | CPU_TYPE_010 | CPU_TYPE_EC020))
 #else
-	#define CPU_TYPE_IS_EC020_PLUS(A)  CPU_TYPE_IS_020_PLUS(A)
-	#define CPU_TYPE_IS_EC020_LESS(A)  CPU_TYPE_IS_020_LESS(A)
+#define CPU_TYPE_IS_EC020_PLUS(A) CPU_TYPE_IS_020_PLUS(A)
+#define CPU_TYPE_IS_EC020_LESS(A) CPU_TYPE_IS_020_LESS(A)
 #endif
 
 #if M68K_EMULATE_010
-	#define CPU_TYPE_IS_010(A)         ((A) == CPU_TYPE_010)
-	#define CPU_TYPE_IS_010_PLUS(A)    ((A) & (CPU_TYPE_010 | CPU_TYPE_EC020 | CPU_TYPE_020 | CPU_TYPE_040))
-	#define CPU_TYPE_IS_010_LESS(A)    ((A) & (CPU_TYPE_000 | CPU_TYPE_008 | CPU_TYPE_010))
+#define CPU_TYPE_IS_010(A)      ((A) == CPU_TYPE_010)
+#define CPU_TYPE_IS_010_PLUS(A) ((A)&(CPU_TYPE_010 | CPU_TYPE_EC020 | CPU_TYPE_020 | CPU_TYPE_040))
+#define CPU_TYPE_IS_010_LESS(A) ((A)&(CPU_TYPE_000 | CPU_TYPE_008 | CPU_TYPE_010))
 #else
-	#define CPU_TYPE_IS_010(A)         0
-	#define CPU_TYPE_IS_010_PLUS(A)    CPU_TYPE_IS_EC020_PLUS(A)
-	#define CPU_TYPE_IS_010_LESS(A)    CPU_TYPE_IS_EC020_LESS(A)
+#define CPU_TYPE_IS_010(A)      0
+#define CPU_TYPE_IS_010_PLUS(A) CPU_TYPE_IS_EC020_PLUS(A)
+#define CPU_TYPE_IS_010_LESS(A) CPU_TYPE_IS_EC020_LESS(A)
 #endif
 
 #if M68K_EMULATE_020 || M68K_EMULATE_EC020
-	#define CPU_TYPE_IS_020_VARIANT(A) ((A) & (CPU_TYPE_EC020 | CPU_TYPE_020))
+#define CPU_TYPE_IS_020_VARIANT(A) ((A)&(CPU_TYPE_EC020 | CPU_TYPE_020))
 #else
-	#define CPU_TYPE_IS_020_VARIANT(A) 0
+#define CPU_TYPE_IS_020_VARIANT(A) 0
 #endif
 
 #if M68K_EMULATE_040 || M68K_EMULATE_020 || M68K_EMULATE_EC020 || M68K_EMULATE_010
-	#define CPU_TYPE_IS_000(A)         ((A) == CPU_TYPE_000 || (A) == CPU_TYPE_008)
+#define CPU_TYPE_IS_000(A) ((A) == CPU_TYPE_000 || (A) == CPU_TYPE_008)
 #else
-	#define CPU_TYPE_IS_000(A)         1
+#define CPU_TYPE_IS_000(A) 1
 #endif
-
 
 #if !M68K_SEPARATE_READS
 #define m68k_read_immediate_16(A) m68ki_read_program_16(A)
 #define m68k_read_immediate_32(A) m68ki_read_program_32(A)
 
-#define m68k_read_pcrelative_8(A) m68ki_read_program_8(A)
+#define m68k_read_pcrelative_8(A)  m68ki_read_program_8(A)
 #define m68k_read_pcrelative_16(A) m68ki_read_program_16(A)
 #define m68k_read_pcrelative_32(A) m68ki_read_program_32(A)
 #endif /* M68K_SEPARATE_READS */
 
-
 /* Enable or disable callback functions */
 #if M68K_EMULATE_INT_ACK
-	#if M68K_EMULATE_INT_ACK == OPT_SPECIFY_HANDLER
-		#define m68ki_int_ack(A) M68K_INT_ACK_CALLBACK(A)
-	#else
-		#define m68ki_int_ack(A) CALLBACK_INT_ACK(A)
-	#endif
+#if M68K_EMULATE_INT_ACK == OPT_SPECIFY_HANDLER
+#define m68ki_int_ack(A) M68K_INT_ACK_CALLBACK(A)
 #else
-	/* Default action is to used autovector mode, which is most common */
-	#define m68ki_int_ack(A) M68K_INT_ACK_AUTOVECTOR
+#define m68ki_int_ack(A) CALLBACK_INT_ACK(A)
+#endif
+#else
+/* Default action is to used autovector mode, which is most common */
+#define m68ki_int_ack(A) M68K_INT_ACK_AUTOVECTOR
 #endif /* M68K_EMULATE_INT_ACK */
 
 #if M68K_EMULATE_BKPT_ACK
-	#if M68K_EMULATE_BKPT_ACK == OPT_SPECIFY_HANDLER
-		#define m68ki_bkpt_ack(A) M68K_BKPT_ACK_CALLBACK(A)
-	#else
-		#define m68ki_bkpt_ack(A) CALLBACK_BKPT_ACK(A)
-	#endif
+#if M68K_EMULATE_BKPT_ACK == OPT_SPECIFY_HANDLER
+#define m68ki_bkpt_ack(A) M68K_BKPT_ACK_CALLBACK(A)
 #else
-	#define m68ki_bkpt_ack(A)
+#define m68ki_bkpt_ack(A) CALLBACK_BKPT_ACK(A)
+#endif
+#else
+#define m68ki_bkpt_ack(A)
 #endif /* M68K_EMULATE_BKPT_ACK */
 
 #if M68K_EMULATE_RESET
-	#if M68K_EMULATE_RESET == OPT_SPECIFY_HANDLER
-		#define m68ki_output_reset() M68K_RESET_CALLBACK()
-	#else
-		#define m68ki_output_reset() CALLBACK_RESET_INSTR()
-	#endif
+#if M68K_EMULATE_RESET == OPT_SPECIFY_HANDLER
+#define m68ki_output_reset() M68K_RESET_CALLBACK()
 #else
-	#define m68ki_output_reset()
+#define m68ki_output_reset() CALLBACK_RESET_INSTR()
+#endif
+#else
+#define m68ki_output_reset()
 #endif /* M68K_EMULATE_RESET */
 
 #if M68K_CMPILD_HAS_CALLBACK
-	#if M68K_CMPILD_HAS_CALLBACK == OPT_SPECIFY_HANDLER
-		#define m68ki_cmpild_callback(v,r) M68K_CMPILD_CALLBACK(v,r)
-	#else
-		#define m68ki_cmpild_callback(v,r) CALLBACK_CMPILD_INSTR(v,r)
-	#endif
+#if M68K_CMPILD_HAS_CALLBACK == OPT_SPECIFY_HANDLER
+#define m68ki_cmpild_callback(v, r) M68K_CMPILD_CALLBACK(v, r)
 #else
-	#define m68ki_cmpild_callback(v,r)
+#define m68ki_cmpild_callback(v, r) CALLBACK_CMPILD_INSTR(v, r)
+#endif
+#else
+#define m68ki_cmpild_callback(v, r)
 #endif /* M68K_CMPILD_HAS_CALLBACK */
 
 #if M68K_RTE_HAS_CALLBACK
-	#if M68K_RTE_HAS_CALLBACK == OPT_SPECIFY_HANDLER
-		#define m68ki_rte_callback() M68K_RTE_CALLBACK()
-	#else
-		#define m68ki_rte_callback() CALLBACK_RTE_INSTR()
-	#endif
+#if M68K_RTE_HAS_CALLBACK == OPT_SPECIFY_HANDLER
+#define m68ki_rte_callback() M68K_RTE_CALLBACK()
 #else
-	#define m68ki_rte_callback()
+#define m68ki_rte_callback() CALLBACK_RTE_INSTR()
+#endif
+#else
+#define m68ki_rte_callback()
 #endif /* M68K_RTE_HAS_CALLBACK */
 
 #if M68K_INSTRUCTION_HOOK
-	#if M68K_INSTRUCTION_HOOK == OPT_SPECIFY_HANDLER
-		#define m68ki_instr_hook() M68K_INSTRUCTION_CALLBACK()
-	#else
-		#define m68ki_instr_hook() CALLBACK_INSTR_HOOK()
-	#endif
+#if M68K_INSTRUCTION_HOOK == OPT_SPECIFY_HANDLER
+#define m68ki_instr_hook() M68K_INSTRUCTION_CALLBACK()
 #else
-	#define m68ki_instr_hook()
+#define m68ki_instr_hook() CALLBACK_INSTR_HOOK()
+#endif
+#else
+#define m68ki_instr_hook()
 #endif /* M68K_INSTRUCTION_HOOK */
 
 #if M68K_MONITOR_PC
-	#if M68K_MONITOR_PC == OPT_SPECIFY_HANDLER
-		#define m68ki_pc_changed(A) M68K_SET_PC_CALLBACK(ADDRESS_68K(A))
-	#else
-		#define m68ki_pc_changed(A) CALLBACK_PC_CHANGED(ADDRESS_68K(A))
-	#endif
+#if M68K_MONITOR_PC == OPT_SPECIFY_HANDLER
+#define m68ki_pc_changed(A) M68K_SET_PC_CALLBACK(ADDRESS_68K(A))
 #else
-	#define m68ki_pc_changed(A)
+#define m68ki_pc_changed(A) CALLBACK_PC_CHANGED(ADDRESS_68K(A))
+#endif
+#else
+#define m68ki_pc_changed(A)
 #endif /* M68K_MONITOR_PC */
-
 
 /* Enable or disable function code emulation */
 #if M68K_EMULATE_FC
-	#if M68K_EMULATE_FC == OPT_SPECIFY_HANDLER
-		#define m68ki_set_fc(A) M68K_SET_FC_CALLBACK(A)
-	#else
-		#define m68ki_set_fc(A) CALLBACK_SET_FC(A)
-	#endif
-	#define m68ki_use_data_space() m68ki_address_space = FUNCTION_CODE_USER_DATA
-	#define m68ki_use_program_space() m68ki_address_space = FUNCTION_CODE_USER_PROGRAM
-	#define m68ki_get_address_space() m68ki_address_space
+#if M68K_EMULATE_FC == OPT_SPECIFY_HANDLER
+#define m68ki_set_fc(A) M68K_SET_FC_CALLBACK(A)
 #else
-	#define m68ki_set_fc(A)
-	#define m68ki_use_data_space()
-	#define m68ki_use_program_space()
-	#define m68ki_get_address_space() FUNCTION_CODE_USER_DATA
+#define m68ki_set_fc(A) CALLBACK_SET_FC(A)
+#endif
+#define m68ki_use_data_space()    m68ki_address_space = FUNCTION_CODE_USER_DATA
+#define m68ki_use_program_space() m68ki_address_space = FUNCTION_CODE_USER_PROGRAM
+#define m68ki_get_address_space() m68ki_address_space
+#else
+#define m68ki_set_fc(A)
+#define m68ki_use_data_space()
+#define m68ki_use_program_space()
+#define m68ki_get_address_space() FUNCTION_CODE_USER_DATA
 #endif /* M68K_EMULATE_FC */
-
 
 /* Enable or disable trace emulation */
 #if M68K_EMULATE_TRACE
-	/* Initiates trace checking before each instruction (t1) */
-	#define m68ki_trace_t1() m68ki_tracing = FLAG_T1
-	/* adds t0 to trace checking if we encounter change of flow */
-	#define m68ki_trace_t0() m68ki_tracing |= FLAG_T0
-	/* Clear all tracing */
-	#define m68ki_clear_trace() m68ki_tracing = 0
-	/* Cause a trace exception if we are tracing */
-	#define m68ki_exception_if_trace() if(m68ki_tracing) m68ki_exception_trace()
+/* Initiates trace checking before each instruction (t1) */
+#define m68ki_trace_t1() m68ki_tracing = FLAG_T1
+/* adds t0 to trace checking if we encounter change of flow */
+#define m68ki_trace_t0() m68ki_tracing |= FLAG_T0
+/* Clear all tracing */
+#define m68ki_clear_trace() m68ki_tracing = 0
+/* Cause a trace exception if we are tracing */
+#define m68ki_exception_if_trace() if (m68ki_tracing) m68ki_exception_trace()
 #else
-	#define m68ki_trace_t1()
-	#define m68ki_trace_t0()
-	#define m68ki_clear_trace()
-	#define m68ki_exception_if_trace()
+#define m68ki_trace_t1()
+#define m68ki_trace_t0()
+#define m68ki_clear_trace()
+#define m68ki_exception_if_trace()
 #endif /* M68K_EMULATE_TRACE */
-
-
 
 /* Address error */
 #if M68K_EMULATE_ADDRESS_ERROR
-	#include <setjmp.h>
-	extern jmp_buf m68ki_aerr_trap;
+#include <setjmp.h>
+extern jmp_buf m68ki_aerr_trap;
 
-	#define m68ki_set_address_error_trap() \
-		if(setjmp(m68ki_aerr_trap) != 0) \
+#define m68ki_set_address_error_trap() \
+	if (setjmp(m68ki_aerr_trap) != 0) \
+	{ \
+		m68ki_exception_address_error(); \
+		if (CPU_STOPPED) \
 		{ \
-			m68ki_exception_address_error(); \
-			if(CPU_STOPPED) \
-			{ \
-				SET_CYCLES(0); \
-				CPU_INT_CYCLES = 0; \
-				return m68ki_initial_cycles; \
-			} \
-		}
+			SET_CYCLES(0); \
+			CPU_INT_CYCLES = 0; \
+			return m68ki_initial_cycles; \
+		} \
+	}
 
-	#define m68ki_check_address_error(ADDR, WRITE_MODE, FC) \
-		if((ADDR)&1) \
-		{ \
-			m68ki_aerr_address = ADDR; \
-			m68ki_aerr_write_mode = WRITE_MODE; \
-			m68ki_aerr_fc = FC; \
-			longjmp(m68ki_aerr_trap, 1); \
-		}
+#define m68ki_check_address_error(ADDR, WRITE_MODE, FC) \
+	if ((ADDR) & 1) \
+	{ \
+		m68ki_aerr_address = ADDR; \
+		m68ki_aerr_write_mode = WRITE_MODE; \
+		m68ki_aerr_fc = FC; \
+		longjmp(m68ki_aerr_trap, 1); \
+	}
 
-	#define m68ki_check_address_error_010_less(ADDR, WRITE_MODE, FC) \
-		if (CPU_TYPE_IS_010_LESS(CPU_TYPE)) \
-		{ \
-			m68ki_check_address_error(ADDR, WRITE_MODE, FC) \
-		}
+#define m68ki_check_address_error_010_less(ADDR, WRITE_MODE, FC) \
+	if (CPU_TYPE_IS_010_LESS(CPU_TYPE)) \
+	{ \
+		m68ki_check_address_error(ADDR, WRITE_MODE, FC) \
+	}
 #else
-	#define m68ki_set_address_error_trap()
-	#define m68ki_check_address_error(ADDR, WRITE_MODE, FC)
-	#define m68ki_check_address_error_010_less(ADDR, WRITE_MODE, FC)
+#define m68ki_set_address_error_trap()
+#define m68ki_check_address_error(ADDR, WRITE_MODE, FC)
+#define m68ki_check_address_error_010_less(ADDR, WRITE_MODE, FC)
 #endif /* M68K_ADDRESS_ERROR */
 
 /* Logging */
 #if M68K_LOG_ENABLE
-	#include <stdio.h>
-	extern FILE* M68K_LOG_FILEHANDLE
-	extern char* m68ki_cpu_names[];
+#include <stdio.h>
+extern FILE* M68K_LOG_FILEHANDLE
+extern char* m68ki_cpu_names[];
 
-	#define M68K_DO_LOG(A) if(M68K_LOG_FILEHANDLE) fprintf A
-	#if M68K_LOG_1010_1111
-		#define M68K_DO_LOG_EMU(A) if(M68K_LOG_FILEHANDLE) fprintf A
-	#else
-		#define M68K_DO_LOG_EMU(A)
-	#endif
+#define M68K_DO_LOG(A) if (M68K_LOG_FILEHANDLE) fprintf A
+#if M68K_LOG_1010_1111
+#define M68K_DO_LOG_EMU(A) if (M68K_LOG_FILEHANDLE) fprintf A
 #else
-	#define M68K_DO_LOG(A)
-	#define M68K_DO_LOG_EMU(A)
+#define M68K_DO_LOG_EMU(A)
 #endif
-
-
+#else
+#define M68K_DO_LOG(A)
+#define M68K_DO_LOG_EMU(A)
+#endif
 
 /*
  * The general instruction format follows this pattern:
@@ -581,92 +555,87 @@
 #define AX (REG_A[(REG_IR >> 9) & 7])
 #define AY (REG_A[REG_IR & 7])
 
-
 /* Effective Address Calculations */
-#define EA_AY_AI_8()   AY                                    /* address register indirect */
-#define EA_AY_AI_16()  EA_AY_AI_8()
-#define EA_AY_AI_32()  EA_AY_AI_8()
-#define EA_AY_PI_8()   (AY++)                                /* postincrement (size = byte) */
-#define EA_AY_PI_16()  ((AY+=2)-2)                           /* postincrement (size = word) */
-#define EA_AY_PI_32()  ((AY+=4)-4)                           /* postincrement (size = long) */
-#define EA_AY_PD_8()   (--AY)                                /* predecrement (size = byte) */
-#define EA_AY_PD_16()  (AY-=2)                               /* predecrement (size = word) */
-#define EA_AY_PD_32()  (AY-=4)                               /* predecrement (size = long) */
-#define EA_AY_DI_8()   (AY+MAKE_INT_16(m68ki_read_imm_16())) /* displacement */
-#define EA_AY_DI_16()  EA_AY_DI_8()
-#define EA_AY_DI_32()  EA_AY_DI_8()
-#define EA_AY_IX_8()   m68ki_get_ea_ix(AY)                   /* indirect + index */
-#define EA_AY_IX_16()  EA_AY_IX_8()
-#define EA_AY_IX_32()  EA_AY_IX_8()
+#define EA_AY_AI_8()  AY /* address register indirect */
+#define EA_AY_AI_16() EA_AY_AI_8()
+#define EA_AY_AI_32() EA_AY_AI_8()
+#define EA_AY_PI_8()  (AY++)                                  /* postincrement (size = byte) */
+#define EA_AY_PI_16() ((AY += 2) - 2)                         /* postincrement (size = word) */
+#define EA_AY_PI_32() ((AY += 4) - 4)                         /* postincrement (size = long) */
+#define EA_AY_PD_8()  (--AY)                                  /* predecrement (size = byte) */
+#define EA_AY_PD_16() (AY -= 2)                               /* predecrement (size = word) */
+#define EA_AY_PD_32() (AY -= 4)                               /* predecrement (size = long) */
+#define EA_AY_DI_8()  (AY + MAKE_INT_16(m68ki_read_imm_16())) /* displacement */
+#define EA_AY_DI_16() EA_AY_DI_8()
+#define EA_AY_DI_32() EA_AY_DI_8()
+#define EA_AY_IX_8()  m68ki_get_ea_ix(AY) /* indirect + index */
+#define EA_AY_IX_16() EA_AY_IX_8()
+#define EA_AY_IX_32() EA_AY_IX_8()
 
-#define EA_AX_AI_8()   AX
-#define EA_AX_AI_16()  EA_AX_AI_8()
-#define EA_AX_AI_32()  EA_AX_AI_8()
-#define EA_AX_PI_8()   (AX++)
-#define EA_AX_PI_16()  ((AX+=2)-2)
-#define EA_AX_PI_32()  ((AX+=4)-4)
-#define EA_AX_PD_8()   (--AX)
-#define EA_AX_PD_16()  (AX-=2)
-#define EA_AX_PD_32()  (AX-=4)
-#define EA_AX_DI_8()   (AX+MAKE_INT_16(m68ki_read_imm_16()))
-#define EA_AX_DI_16()  EA_AX_DI_8()
-#define EA_AX_DI_32()  EA_AX_DI_8()
-#define EA_AX_IX_8()   m68ki_get_ea_ix(AX)
-#define EA_AX_IX_16()  EA_AX_IX_8()
-#define EA_AX_IX_32()  EA_AX_IX_8()
+#define EA_AX_AI_8()  AX
+#define EA_AX_AI_16() EA_AX_AI_8()
+#define EA_AX_AI_32() EA_AX_AI_8()
+#define EA_AX_PI_8()  (AX++)
+#define EA_AX_PI_16() ((AX += 2) - 2)
+#define EA_AX_PI_32() ((AX += 4) - 4)
+#define EA_AX_PD_8()  (--AX)
+#define EA_AX_PD_16() (AX -= 2)
+#define EA_AX_PD_32() (AX -= 4)
+#define EA_AX_DI_8()  (AX + MAKE_INT_16(m68ki_read_imm_16()))
+#define EA_AX_DI_16() EA_AX_DI_8()
+#define EA_AX_DI_32() EA_AX_DI_8()
+#define EA_AX_IX_8()  m68ki_get_ea_ix(AX)
+#define EA_AX_IX_16() EA_AX_IX_8()
+#define EA_AX_IX_32() EA_AX_IX_8()
 
-#define EA_A7_PI_8()   ((REG_A[7]+=2)-2)
-#define EA_A7_PD_8()   (REG_A[7]-=2)
+#define EA_A7_PI_8() ((REG_A[7] += 2) - 2)
+#define EA_A7_PD_8() (REG_A[7] -= 2)
 
-#define EA_AW_8()      MAKE_INT_16(m68ki_read_imm_16())      /* absolute word */
-#define EA_AW_16()     EA_AW_8()
-#define EA_AW_32()     EA_AW_8()
-#define EA_AL_8()      m68ki_read_imm_32()                   /* absolute long */
-#define EA_AL_16()     EA_AL_8()
-#define EA_AL_32()     EA_AL_8()
-#define EA_PCDI_8()    m68ki_get_ea_pcdi()                   /* pc indirect + displacement */
-#define EA_PCDI_16()   EA_PCDI_8()
-#define EA_PCDI_32()   EA_PCDI_8()
-#define EA_PCIX_8()    m68ki_get_ea_pcix()                   /* pc indirect + index */
-#define EA_PCIX_16()   EA_PCIX_8()
-#define EA_PCIX_32()   EA_PCIX_8()
+#define EA_AW_8()    MAKE_INT_16(m68ki_read_imm_16()) /* absolute word */
+#define EA_AW_16()   EA_AW_8()
+#define EA_AW_32()   EA_AW_8()
+#define EA_AL_8()    m68ki_read_imm_32() /* absolute long */
+#define EA_AL_16()   EA_AL_8()
+#define EA_AL_32()   EA_AL_8()
+#define EA_PCDI_8()  m68ki_get_ea_pcdi() /* pc indirect + displacement */
+#define EA_PCDI_16() EA_PCDI_8()
+#define EA_PCDI_32() EA_PCDI_8()
+#define EA_PCIX_8()  m68ki_get_ea_pcix() /* pc indirect + index */
+#define EA_PCIX_16() EA_PCIX_8()
+#define EA_PCIX_32() EA_PCIX_8()
 
-
-#define OPER_I_8()     m68ki_read_imm_8()
-#define OPER_I_16()    m68ki_read_imm_16()
-#define OPER_I_32()    m68ki_read_imm_32()
-
-
+#define OPER_I_8()  m68ki_read_imm_8()
+#define OPER_I_16() m68ki_read_imm_16()
+#define OPER_I_32() m68ki_read_imm_32()
 
 /* Flag Calculation Macros */
-#define CFLAG_8(A) (A)
-#define CFLAG_16(A) ((A)>>8)
+#define CFLAG_8(A)  (A)
+#define CFLAG_16(A) ((A) >> 8)
 
 #if M68K_INT_GT_32_BIT
-	#define CFLAG_ADD_32(S, D, R) ((R)>>24)
-	#define CFLAG_SUB_32(S, D, R) ((R)>>24)
+#define CFLAG_ADD_32(S, D, R) ((R) >> 24)
+#define CFLAG_SUB_32(S, D, R) ((R) >> 24)
 #else
-	#define CFLAG_ADD_32(S, D, R) (((S & D) | (~R & (S | D)))>>23)
-	#define CFLAG_SUB_32(S, D, R) (((S & R) | (~D & (S | R)))>>23)
+#define CFLAG_ADD_32(S, D, R) (((S & D) | (~R & (S | D))) >> 23)
+#define CFLAG_SUB_32(S, D, R) (((S & R) | (~D & (S | R))) >> 23)
 #endif /* M68K_INT_GT_32_BIT */
 
-#define VFLAG_ADD_8(S, D, R) ((S^R) & (D^R))
-#define VFLAG_ADD_16(S, D, R) (((S^R) & (D^R))>>8)
-#define VFLAG_ADD_32(S, D, R) (((S^R) & (D^R))>>24)
+#define VFLAG_ADD_8(S, D, R)  ((S ^ R) & (D ^ R))
+#define VFLAG_ADD_16(S, D, R) (((S ^ R) & (D ^ R)) >> 8)
+#define VFLAG_ADD_32(S, D, R) (((S ^ R) & (D ^ R)) >> 24)
 
-#define VFLAG_SUB_8(S, D, R) ((S^D) & (R^D))
-#define VFLAG_SUB_16(S, D, R) (((S^D) & (R^D))>>8)
-#define VFLAG_SUB_32(S, D, R) (((S^D) & (R^D))>>24)
+#define VFLAG_SUB_8(S, D, R)  ((S ^ D) & (R ^ D))
+#define VFLAG_SUB_16(S, D, R) (((S ^ D) & (R ^ D)) >> 8)
+#define VFLAG_SUB_32(S, D, R) (((S ^ D) & (R ^ D)) >> 24)
 
-#define NFLAG_8(A) (A)
-#define NFLAG_16(A) ((A)>>8)
-#define NFLAG_32(A) ((A)>>24)
-#define NFLAG_64(A) ((A)>>56)
+#define NFLAG_8(A)  (A)
+#define NFLAG_16(A) ((A) >> 8)
+#define NFLAG_32(A) ((A) >> 24)
+#define NFLAG_64(A) ((A) >> 56)
 
-#define ZFLAG_8(A) MASK_OUT_ABOVE_8(A)
+#define ZFLAG_8(A)  MASK_OUT_ABOVE_8(A)
 #define ZFLAG_16(A) MASK_OUT_ABOVE_16(A)
 #define ZFLAG_32(A) MASK_OUT_ABOVE_32(A)
-
 
 /* Flag values */
 #define NFLAG_SET   0x80
@@ -686,23 +655,22 @@
 #define MFLAG_CLEAR 0
 
 /* Turn flag values into 1 or 0 */
-#define XFLAG_AS_1() ((FLAG_X>>8)&1)
-#define NFLAG_AS_1() ((FLAG_N>>7)&1)
-#define VFLAG_AS_1() ((FLAG_V>>7)&1)
+#define XFLAG_AS_1() ((FLAG_X >> 8) & 1)
+#define NFLAG_AS_1() ((FLAG_N >> 7) & 1)
+#define VFLAG_AS_1() ((FLAG_V >> 7) & 1)
 #define ZFLAG_AS_1() (!FLAG_Z)
-#define CFLAG_AS_1() ((FLAG_C>>8)&1)
-
+#define CFLAG_AS_1() ((FLAG_C >> 8) & 1)
 
 /* Conditions */
-#define COND_CS() (FLAG_C&0x100)
+#define COND_CS() (FLAG_C & 0x100)
 #define COND_CC() (!COND_CS())
-#define COND_VS() (FLAG_V&0x80)
+#define COND_VS() (FLAG_V & 0x80)
 #define COND_VC() (!COND_VS())
 #define COND_NE() FLAG_Z
 #define COND_EQ() (!COND_NE())
-#define COND_MI() (FLAG_N&0x80)
+#define COND_MI() (FLAG_N & 0x80)
 #define COND_PL() (!COND_MI())
-#define COND_LT() ((FLAG_N^FLAG_V)&0x80)
+#define COND_LT() ((FLAG_N ^ FLAG_V) & 0x80)
 #define COND_GE() (!COND_LT())
 #define COND_HI() (COND_CC() && COND_NE())
 #define COND_LS() (COND_CS() || COND_EQ())
@@ -726,26 +694,23 @@
 #define COND_NOT_LE() COND_GT()
 
 /* Not real conditions, but here for convenience */
-#define COND_XS() (FLAG_X&0x100)
+#define COND_XS() (FLAG_X & 0x100)
 #define COND_XC() (!COND_XS)
-
 
 /* Get the condition code register */
 #define m68ki_get_ccr() ((COND_XS() >> 4) | \
-						 (COND_MI() >> 4) | \
-						 (COND_EQ() << 2) | \
-						 (COND_VS() >> 6) | \
-						 (COND_CS() >> 8))
+	(COND_MI() >> 4) | \
+	(COND_EQ() << 2) | \
+	(COND_VS() >> 6) | \
+	(COND_CS() >> 8))
 
 /* Get the status register */
-#define m68ki_get_sr() ( FLAG_T1              | \
-						 FLAG_T0              | \
-						(FLAG_S        << 11) | \
-						(FLAG_M        << 11) | \
-						 FLAG_INT_MASK        | \
-						 m68ki_get_ccr())
-
-
+#define m68ki_get_sr() (FLAG_T1 | \
+	FLAG_T0 | \
+	(FLAG_S << 11) | \
+	(FLAG_M << 11) | \
+	FLAG_INT_MASK | \
+	m68ki_get_ccr())
 
 #define ADD_CYCLES(A)    m68ki_remaining_cycles += (A)
 #define USE_CYCLES(A)    m68ki_remaining_cycles -= (A)
@@ -753,17 +718,15 @@
 #define GET_CYCLES()     m68ki_remaining_cycles
 #define USE_ALL_CYCLES() m68ki_remaining_cycles = 0
 
-
-
 /* Read / Write */
 
 /* Read from the current address space */
-#define m68ki_read_8(A)  m68ki_read_8_fc (A, FLAG_S | m68ki_get_address_space())
+#define m68ki_read_8(A)  m68ki_read_8_fc(A, FLAG_S | m68ki_get_address_space())
 #define m68ki_read_16(A) m68ki_read_16_fc(A, FLAG_S | m68ki_get_address_space())
 #define m68ki_read_32(A) m68ki_read_32_fc(A, FLAG_S | m68ki_get_address_space())
 
 /* Write to the current data space */
-#define m68ki_write_8(A, V)  m68ki_write_8_fc (A, FLAG_S | FUNCTION_CODE_USER_DATA, V)
+#define m68ki_write_8(A, V)  m68ki_write_8_fc(A, FLAG_S | FUNCTION_CODE_USER_DATA, V)
 #define m68ki_write_16(A, V) m68ki_write_16_fc(A, FLAG_S | FUNCTION_CODE_USER_DATA, V)
 #define m68ki_write_32(A, V) m68ki_write_32_fc(A, FLAG_S | FUNCTION_CODE_USER_DATA, V)
 
@@ -777,33 +740,29 @@
 #define m68ki_read_imm_8() MASK_OUT_ABOVE_8(m68ki_read_imm_16())
 
 /* Map PC-relative reads */
-#define m68ki_read_pcrel_8(A) m68k_read_pcrelative_8(A)
+#define m68ki_read_pcrel_8(A)  m68k_read_pcrelative_8(A)
 #define m68ki_read_pcrel_16(A) m68k_read_pcrelative_16(A)
 #define m68ki_read_pcrel_32(A) m68k_read_pcrelative_32(A)
 
 /* Read from the program space */
-#define m68ki_read_program_8(A) 	m68ki_read_8_fc(A, FLAG_S | FUNCTION_CODE_USER_PROGRAM)
-#define m68ki_read_program_16(A) 	m68ki_read_16_fc(A, FLAG_S | FUNCTION_CODE_USER_PROGRAM)
-#define m68ki_read_program_32(A) 	m68ki_read_32_fc(A, FLAG_S | FUNCTION_CODE_USER_PROGRAM)
+#define m68ki_read_program_8(A)  m68ki_read_8_fc(A, FLAG_S | FUNCTION_CODE_USER_PROGRAM)
+#define m68ki_read_program_16(A) m68ki_read_16_fc(A, FLAG_S | FUNCTION_CODE_USER_PROGRAM)
+#define m68ki_read_program_32(A) m68ki_read_32_fc(A, FLAG_S | FUNCTION_CODE_USER_PROGRAM)
 
 /* Read from the data space */
-#define m68ki_read_data_8(A) 	m68ki_read_8_fc(A, FLAG_S | FUNCTION_CODE_USER_DATA)
-#define m68ki_read_data_16(A) 	m68ki_read_16_fc(A, FLAG_S | FUNCTION_CODE_USER_DATA)
-#define m68ki_read_data_32(A) 	m68ki_read_32_fc(A, FLAG_S | FUNCTION_CODE_USER_DATA)
+#define m68ki_read_data_8(A)  m68ki_read_8_fc(A, FLAG_S | FUNCTION_CODE_USER_DATA)
+#define m68ki_read_data_16(A) m68ki_read_16_fc(A, FLAG_S | FUNCTION_CODE_USER_DATA)
+#define m68ki_read_data_32(A) m68ki_read_32_fc(A, FLAG_S | FUNCTION_CODE_USER_DATA)
 
-
-
-typedef union
-{
+typedef union {
 	UINT64 i;
 	double f;
 } fp_reg;
 
-typedef struct
-{
+typedef struct {
 	uint cpu_type;     /* CPU Type: 68000, 68008, 68010, 68EC020, or 68020 */
 	uint dar[16];      /* Data and Address Registers */
-	uint ppc;		   /* Previous program counter */
+	uint ppc;          /* Previous program counter */
 	uint pc;           /* Program Counter */
 	uint sp[7];        /* User, Interrupt, and Master Stack Pointers */
 	uint vbr;          /* Vector Base Register (m68010+) */
@@ -812,7 +771,7 @@ typedef struct
 	uint cacr;         /* Cache Control Register (m68020, unemulated) */
 	uint caar;         /* Cache Address Register (m68020, unemulated) */
 	uint ir;           /* Instruction Register */
-    fp_reg fpr[8];     /* FPU Data Register (m68040) */
+	fp_reg fpr[8];     /* FPU Data Register (m68040) */
 	uint fpiar;        /* FPU Instruction Address Register (m68040) */
 	uint fpsr;         /* FPU Status Register (m68040) */
 	uint fpcr;         /* FPU Control Register (m68040) */
@@ -850,7 +809,7 @@ typedef struct
 	uint8* cyc_exception;
 
 	/* Callbacks to host */
-	int  (*int_ack_callback)(int int_line);           /* Interrupt Acknowledge */
+	int (*int_ack_callback)(int int_line);            /* Interrupt Acknowledge */
 	void (*bkpt_ack_callback)(unsigned int data);     /* Breakpoint Acknowledge */
 	void (*reset_instr_callback)(void);               /* Called when a RESET instruction is encountered */
 	void (*cmpild_instr_callback)(unsigned int, int); /* Called when a CMPI.L #v, Dn instruction is encountered */
@@ -861,32 +820,31 @@ typedef struct
 
 } m68ki_cpu_core;
 
-
 extern m68ki_cpu_core m68ki_cpu;
-extern sint           m68ki_remaining_cycles;
-extern uint           m68ki_tracing;
-extern uint8          m68ki_shift_8_table[];
-extern uint16         m68ki_shift_16_table[];
-extern uint           m68ki_shift_32_table[];
-extern uint8          m68ki_exception_cycle_table[][256];
-extern uint           m68ki_address_space;
-extern uint8          m68ki_ea_idx_cycle_table[];
+extern sint m68ki_remaining_cycles;
+extern uint m68ki_tracing;
+extern uint8 m68ki_shift_8_table[];
+extern uint16 m68ki_shift_16_table[];
+extern uint m68ki_shift_32_table[];
+extern uint8 m68ki_exception_cycle_table[][256];
+extern uint m68ki_address_space;
+extern uint8 m68ki_ea_idx_cycle_table[];
 
-extern uint           m68ki_aerr_address;
-extern uint           m68ki_aerr_write_mode;
-extern uint           m68ki_aerr_fc;
+extern uint m68ki_aerr_address;
+extern uint m68ki_aerr_write_mode;
+extern uint m68ki_aerr_fc;
 
 /* Read data immediately after the program counter */
 INLINE uint m68ki_read_imm_16(void);
 INLINE uint m68ki_read_imm_32(void);
 
 /* Read data with specific function code */
-INLINE uint m68ki_read_8_fc  (uint address, uint fc);
-INLINE uint m68ki_read_16_fc (uint address, uint fc);
-INLINE uint m68ki_read_32_fc (uint address, uint fc);
+INLINE uint m68ki_read_8_fc(uint address, uint fc);
+INLINE uint m68ki_read_16_fc(uint address, uint fc);
+INLINE uint m68ki_read_32_fc(uint address, uint fc);
 
 /* Write data with specific function code */
-INLINE void m68ki_write_8_fc (uint address, uint fc, uint value);
+INLINE void m68ki_write_8_fc(uint address, uint fc, uint value);
 INLINE void m68ki_write_16_fc(uint address, uint fc, uint value);
 INLINE void m68ki_write_32_fc(uint address, uint fc, uint value);
 #if M68K_SIMULATE_PD_WRITES
@@ -961,14 +919,14 @@ INLINE void m68ki_branch_16(uint offset);
 INLINE void m68ki_branch_32(uint offset);
 
 /* Status register operations. */
-INLINE void m68ki_set_s_flag(uint value);            /* Only bit 2 of value should be set (i.e. 4 or 0) */
-INLINE void m68ki_set_sm_flag(uint value);           /* only bits 1 and 2 of value should be set */
-INLINE void m68ki_set_ccr(uint value);               /* set the condition code register */
-INLINE void m68ki_set_sr(uint value);                /* set the status register */
-INLINE void m68ki_set_sr_noint(uint value);          /* set the status register */
+INLINE void m68ki_set_s_flag(uint value);   /* Only bit 2 of value should be set (i.e. 4 or 0) */
+INLINE void m68ki_set_sm_flag(uint value);  /* only bits 1 and 2 of value should be set */
+INLINE void m68ki_set_ccr(uint value);      /* set the condition code register */
+INLINE void m68ki_set_sr(uint value);       /* set the status register */
+INLINE void m68ki_set_sr_noint(uint value); /* set the status register */
 
 /* Exception processing */
-INLINE uint m68ki_init_exception(void);              /* Initial exception processing */
+INLINE uint m68ki_init_exception(void); /* Initial exception processing */
 
 INLINE void m68ki_stack_frame_3word(uint pc, uint sr); /* Stack various frame types */
 INLINE void m68ki_stack_frame_buserr(uint sr);
@@ -990,12 +948,10 @@ INLINE void m68ki_exception_illegal(void);
 INLINE void m68ki_exception_format_error(void);
 INLINE void m68ki_exception_address_error(void);
 INLINE void m68ki_exception_interrupt(uint int_level);
-INLINE void m68ki_check_interrupts(void);            /* ASG: check for interrupts */
+INLINE void m68ki_check_interrupts(void); /* ASG: check for interrupts */
 
 /* quick disassembly (used for logging) */
 char* m68ki_disassemble_quick(unsigned int pc, unsigned int cpu_type);
-
-
 
 /* Read Immediate */
 
@@ -1005,19 +961,18 @@ char* m68ki_disassemble_quick(unsigned int pc, unsigned int cpu_type);
  */
 INLINE uint m68ki_read_imm_16(void)
 {
-	m68ki_set_fc(FLAG_S | FUNCTION_CODE_USER_PROGRAM); /* auto-disable (see m68kcpu.h) */
+	m68ki_set_fc(FLAG_S | FUNCTION_CODE_USER_PROGRAM);                                 /* auto-disable (see m68kcpu.h) */
 	m68ki_check_address_error(REG_PC, MODE_READ, FLAG_S | FUNCTION_CODE_USER_PROGRAM); /* auto-disable (see m68kcpu.h) */
 #if M68K_EMULATE_PREFETCH
-	if(MASK_OUT_BELOW_2(REG_PC) != CPU_PREF_ADDR)
-	{
+	if (MASK_OUT_BELOW_2(REG_PC) != CPU_PREF_ADDR) {
 		CPU_PREF_ADDR = MASK_OUT_BELOW_2(REG_PC);
 		CPU_PREF_DATA = m68k_read_immediate_32(ADDRESS_68K(CPU_PREF_ADDR));
 	}
 	REG_PC += 2;
-	return MASK_OUT_ABOVE_16(CPU_PREF_DATA >> ((2-((REG_PC-2)&2))<<3));
+	return MASK_OUT_ABOVE_16(CPU_PREF_DATA >> ((2 - ((REG_PC - 2) & 2)) << 3));
 #else
 	REG_PC += 2;
-	return m68k_read_immediate_16(ADDRESS_68K(REG_PC-2));
+	return m68k_read_immediate_16(ADDRESS_68K(REG_PC - 2));
 #endif /* M68K_EMULATE_PREFETCH */
 }
 INLINE uint m68ki_read_imm_32(void)
@@ -1025,17 +980,15 @@ INLINE uint m68ki_read_imm_32(void)
 #if M68K_EMULATE_PREFETCH
 	uint temp_val;
 
-	m68ki_set_fc(FLAG_S | FUNCTION_CODE_USER_PROGRAM); /* auto-disable (see m68kcpu.h) */
+	m68ki_set_fc(FLAG_S | FUNCTION_CODE_USER_PROGRAM);                                 /* auto-disable (see m68kcpu.h) */
 	m68ki_check_address_error(REG_PC, MODE_READ, FLAG_S | FUNCTION_CODE_USER_PROGRAM); /* auto-disable (see m68kcpu.h) */
-	if(MASK_OUT_BELOW_2(REG_PC) != CPU_PREF_ADDR)
-	{
+	if (MASK_OUT_BELOW_2(REG_PC) != CPU_PREF_ADDR) {
 		CPU_PREF_ADDR = MASK_OUT_BELOW_2(REG_PC);
 		CPU_PREF_DATA = m68k_read_immediate_32(ADDRESS_68K(CPU_PREF_ADDR));
 	}
 	temp_val = CPU_PREF_DATA;
 	REG_PC += 2;
-	if(MASK_OUT_BELOW_2(REG_PC) != CPU_PREF_ADDR)
-	{
+	if (MASK_OUT_BELOW_2(REG_PC) != CPU_PREF_ADDR) {
 		CPU_PREF_ADDR = MASK_OUT_BELOW_2(REG_PC);
 		CPU_PREF_DATA = m68k_read_immediate_32(ADDRESS_68K(CPU_PREF_ADDR));
 		temp_val = MASK_OUT_ABOVE_32((temp_val << 16) | (CPU_PREF_DATA >> 16));
@@ -1044,14 +997,12 @@ INLINE uint m68ki_read_imm_32(void)
 
 	return temp_val;
 #else
-	m68ki_set_fc(FLAG_S | FUNCTION_CODE_USER_PROGRAM); /* auto-disable (see m68kcpu.h) */
+	m68ki_set_fc(FLAG_S | FUNCTION_CODE_USER_PROGRAM);                                 /* auto-disable (see m68kcpu.h) */
 	m68ki_check_address_error(REG_PC, MODE_READ, FLAG_S | FUNCTION_CODE_USER_PROGRAM); /* auto-disable (see m68kcpu.h) */
 	REG_PC += 4;
-	return m68k_read_immediate_32(ADDRESS_68K(REG_PC-4));
+	return m68k_read_immediate_32(ADDRESS_68K(REG_PC - 4));
 #endif /* M68K_EMULATE_PREFETCH */
 }
-
-
 
 /**
  * Handles all memory accesses (except for immediate reads if they are
@@ -1067,13 +1018,13 @@ INLINE uint m68ki_read_8_fc(uint address, uint fc)
 }
 INLINE uint m68ki_read_16_fc(uint address, uint fc)
 {
-	m68ki_set_fc(fc); /* auto-disable (see m68kcpu.h) */
+	m68ki_set_fc(fc);                                           /* auto-disable (see m68kcpu.h) */
 	m68ki_check_address_error_010_less(address, MODE_READ, fc); /* auto-disable (see m68kcpu.h) */
 	return m68k_read_memory_16(ADDRESS_68K(address));
 }
 INLINE uint m68ki_read_32_fc(uint address, uint fc)
 {
-	m68ki_set_fc(fc); /* auto-disable (see m68kcpu.h) */
+	m68ki_set_fc(fc);                                           /* auto-disable (see m68kcpu.h) */
 	m68ki_check_address_error_010_less(address, MODE_READ, fc); /* auto-disable (see m68kcpu.h) */
 	return m68k_read_memory_32(ADDRESS_68K(address));
 }
@@ -1085,13 +1036,13 @@ INLINE void m68ki_write_8_fc(uint address, uint fc, uint value)
 }
 INLINE void m68ki_write_16_fc(uint address, uint fc, uint value)
 {
-	m68ki_set_fc(fc); /* auto-disable (see m68kcpu.h) */
+	m68ki_set_fc(fc);                                            /* auto-disable (see m68kcpu.h) */
 	m68ki_check_address_error_010_less(address, MODE_WRITE, fc); /* auto-disable (see m68kcpu.h) */
 	m68k_write_memory_16(ADDRESS_68K(address), value);
 }
 INLINE void m68ki_write_32_fc(uint address, uint fc, uint value)
 {
-	m68ki_set_fc(fc); /* auto-disable (see m68kcpu.h) */
+	m68ki_set_fc(fc);                                            /* auto-disable (see m68kcpu.h) */
 	m68ki_check_address_error_010_less(address, MODE_WRITE, fc); /* auto-disable (see m68kcpu.h) */
 	m68k_write_memory_32(ADDRESS_68K(address), value);
 }
@@ -1099,12 +1050,11 @@ INLINE void m68ki_write_32_fc(uint address, uint fc, uint value)
 #if M68K_SIMULATE_PD_WRITES
 INLINE void m68ki_write_32_pd_fc(uint address, uint fc, uint value)
 {
-	m68ki_set_fc(fc); /* auto-disable (see m68kcpu.h) */
+	m68ki_set_fc(fc);                                            /* auto-disable (see m68kcpu.h) */
 	m68ki_check_address_error_010_less(address, MODE_WRITE, fc); /* auto-disable (see m68kcpu.h) */
 	m68k_write_memory_32_pd(ADDRESS_68K(address), value);
 }
 #endif
-
 
 /**
  * The program counter relative addressing modes cause operands to be
@@ -1116,7 +1066,6 @@ INLINE uint m68ki_get_ea_pcdi(void)
 	m68ki_use_program_space(); /* auto-disable */
 	return old_pc + MAKE_INT_16(m68ki_read_imm_16());
 }
-
 
 INLINE uint m68ki_get_ea_pcix(void)
 {
@@ -1171,15 +1120,14 @@ INLINE uint m68ki_get_ea_ix(uint An)
 {
 	/* An = base register */
 	uint extension = m68ki_read_imm_16();
-	uint Xn = 0;                        /* Index register */
-	uint bd = 0;                        /* Base Displacement */
-	uint od = 0;                        /* Outer Displacement */
+	uint Xn = 0; /* Index register */
+	uint bd = 0; /* Base Displacement */
+	uint od = 0; /* Outer Displacement */
 
-	if(CPU_TYPE_IS_010_LESS(CPU_TYPE))
-	{
+	if (CPU_TYPE_IS_010_LESS(CPU_TYPE)) {
 		/* Calculate index */
-		Xn = REG_DA[extension>>12];     /* Xn */
-		if(!BIT_B(extension))           /* W/L */
+		Xn = REG_DA[extension >> 12]; /* Xn */
+		if (!BIT_B(extension)) /* W/L */
 			Xn = MAKE_INT_16(Xn);
 
 		/* Add base register and displacement and return */
@@ -1187,15 +1135,14 @@ INLINE uint m68ki_get_ea_ix(uint An)
 	}
 
 	/* Brief extension format */
-	if(!BIT_8(extension))
-	{
+	if (!BIT_8(extension)) {
 		/* Calculate index */
-		Xn = REG_DA[extension>>12];     /* Xn */
-		if(!BIT_B(extension))           /* W/L */
+		Xn = REG_DA[extension >> 12]; /* Xn */
+		if (!BIT_B(extension)) /* W/L */
 			Xn = MAKE_INT_16(Xn);
 		/* Add scale if proper CPU type */
-		if(CPU_TYPE_IS_EC020_PLUS(CPU_TYPE))
-			Xn <<= (extension>>9) & 3;  /* SCALE */
+		if (CPU_TYPE_IS_EC020_PLUS(CPU_TYPE))
+			Xn <<= (extension >> 9) & 3; /* SCALE */
 
 		/* Add base register and displacement and return */
 		return An + Xn + MAKE_INT_8(extension);
@@ -1203,94 +1150,90 @@ INLINE uint m68ki_get_ea_ix(uint An)
 
 	/* Full extension format */
 
-	USE_CYCLES(m68ki_ea_idx_cycle_table[extension&0x3f]);
+	USE_CYCLES(m68ki_ea_idx_cycle_table[extension & 0x3f]);
 
 	/* Check if base register is present */
-	if(BIT_7(extension))                /* BS */
-		An = 0;                         /* An */
+	if (BIT_7(extension)) /* BS */
+		An = 0; /* An */
 
 	/* Check if index is present */
-	if(!BIT_6(extension))               /* IS */
-	{
-		Xn = REG_DA[extension>>12];     /* Xn */
-		if(!BIT_B(extension))           /* W/L */
+	if (!BIT_6(extension)) {              /* IS */
+		Xn = REG_DA[extension >> 12]; /* Xn */
+		if (!BIT_B(extension)) /* W/L */
 			Xn = MAKE_INT_16(Xn);
-		Xn <<= (extension>>9) & 3;      /* SCALE */
+		Xn <<= (extension >> 9) & 3; /* SCALE */
 	}
 
 	/* Check if base displacement is present */
-	if(BIT_5(extension))                /* BD SIZE */
+	if (BIT_5(extension)) /* BD SIZE */
 		bd = BIT_4(extension) ? m68ki_read_imm_32() : MAKE_INT_16(m68ki_read_imm_16());
 
 	/* If no indirect action, we are done */
-	if(!(extension&7))                  /* No Memory Indirect */
+	if (!(extension & 7)) /* No Memory Indirect */
 		return An + bd + Xn;
 
 	/* Check if outer displacement is present */
-	if(BIT_1(extension))                /* I/IS:  od */
+	if (BIT_1(extension)) /* I/IS:  od */
 		od = BIT_0(extension) ? m68ki_read_imm_32() : MAKE_INT_16(m68ki_read_imm_16());
 
 	/* Postindex */
-	if(BIT_2(extension))                /* I/IS:  0 = preindex, 1 = postindex */
+	if (BIT_2(extension)) /* I/IS:  0 = preindex, 1 = postindex */
 		return m68ki_read_32(An + bd) + Xn + od;
 
 	/* Preindex */
 	return m68ki_read_32(An + bd + Xn) + od;
 }
 
-
 /**
  * Fetch operands
  */
-INLINE uint OPER_AY_AI_8(void)  {uint ea = EA_AY_AI_8();  return m68ki_read_8(ea); }
-INLINE uint OPER_AY_AI_16(void) {uint ea = EA_AY_AI_16(); return m68ki_read_16(ea);}
-INLINE uint OPER_AY_AI_32(void) {uint ea = EA_AY_AI_32(); return m68ki_read_32(ea);}
-INLINE uint OPER_AY_PI_8(void)  {uint ea = EA_AY_PI_8();  return m68ki_read_8(ea); }
-INLINE uint OPER_AY_PI_16(void) {uint ea = EA_AY_PI_16(); return m68ki_read_16(ea);}
-INLINE uint OPER_AY_PI_32(void) {uint ea = EA_AY_PI_32(); return m68ki_read_32(ea);}
-INLINE uint OPER_AY_PD_8(void)  {uint ea = EA_AY_PD_8();  return m68ki_read_8(ea); }
-INLINE uint OPER_AY_PD_16(void) {uint ea = EA_AY_PD_16(); return m68ki_read_16(ea);}
-INLINE uint OPER_AY_PD_32(void) {uint ea = EA_AY_PD_32(); return m68ki_read_32(ea);}
-INLINE uint OPER_AY_DI_8(void)  {uint ea = EA_AY_DI_8();  return m68ki_read_8(ea); }
-INLINE uint OPER_AY_DI_16(void) {uint ea = EA_AY_DI_16(); return m68ki_read_16(ea);}
-INLINE uint OPER_AY_DI_32(void) {uint ea = EA_AY_DI_32(); return m68ki_read_32(ea);}
-INLINE uint OPER_AY_IX_8(void)  {uint ea = EA_AY_IX_8();  return m68ki_read_8(ea); }
-INLINE uint OPER_AY_IX_16(void) {uint ea = EA_AY_IX_16(); return m68ki_read_16(ea);}
-INLINE uint OPER_AY_IX_32(void) {uint ea = EA_AY_IX_32(); return m68ki_read_32(ea);}
+INLINE uint OPER_AY_AI_8(void)  { uint ea = EA_AY_AI_8(); return m68ki_read_8(ea); }
+INLINE uint OPER_AY_AI_16(void) { uint ea = EA_AY_AI_16(); return m68ki_read_16(ea); }
+INLINE uint OPER_AY_AI_32(void) { uint ea = EA_AY_AI_32(); return m68ki_read_32(ea); }
+INLINE uint OPER_AY_PI_8(void)  { uint ea = EA_AY_PI_8(); return m68ki_read_8(ea); }
+INLINE uint OPER_AY_PI_16(void) { uint ea = EA_AY_PI_16(); return m68ki_read_16(ea); }
+INLINE uint OPER_AY_PI_32(void) { uint ea = EA_AY_PI_32(); return m68ki_read_32(ea); }
+INLINE uint OPER_AY_PD_8(void)  { uint ea = EA_AY_PD_8(); return m68ki_read_8(ea); }
+INLINE uint OPER_AY_PD_16(void) { uint ea = EA_AY_PD_16(); return m68ki_read_16(ea); }
+INLINE uint OPER_AY_PD_32(void) { uint ea = EA_AY_PD_32(); return m68ki_read_32(ea); }
+INLINE uint OPER_AY_DI_8(void)  { uint ea = EA_AY_DI_8(); return m68ki_read_8(ea); }
+INLINE uint OPER_AY_DI_16(void) { uint ea = EA_AY_DI_16(); return m68ki_read_16(ea); }
+INLINE uint OPER_AY_DI_32(void) { uint ea = EA_AY_DI_32(); return m68ki_read_32(ea); }
+INLINE uint OPER_AY_IX_8(void)  { uint ea = EA_AY_IX_8(); return m68ki_read_8(ea); }
+INLINE uint OPER_AY_IX_16(void) { uint ea = EA_AY_IX_16(); return m68ki_read_16(ea); }
+INLINE uint OPER_AY_IX_32(void) { uint ea = EA_AY_IX_32(); return m68ki_read_32(ea); }
 
-INLINE uint OPER_AX_AI_8(void)  {uint ea = EA_AX_AI_8();  return m68ki_read_8(ea); }
-INLINE uint OPER_AX_AI_16(void) {uint ea = EA_AX_AI_16(); return m68ki_read_16(ea);}
-INLINE uint OPER_AX_AI_32(void) {uint ea = EA_AX_AI_32(); return m68ki_read_32(ea);}
-INLINE uint OPER_AX_PI_8(void)  {uint ea = EA_AX_PI_8();  return m68ki_read_8(ea); }
-INLINE uint OPER_AX_PI_16(void) {uint ea = EA_AX_PI_16(); return m68ki_read_16(ea);}
-INLINE uint OPER_AX_PI_32(void) {uint ea = EA_AX_PI_32(); return m68ki_read_32(ea);}
-INLINE uint OPER_AX_PD_8(void)  {uint ea = EA_AX_PD_8();  return m68ki_read_8(ea); }
-INLINE uint OPER_AX_PD_16(void) {uint ea = EA_AX_PD_16(); return m68ki_read_16(ea);}
-INLINE uint OPER_AX_PD_32(void) {uint ea = EA_AX_PD_32(); return m68ki_read_32(ea);}
-INLINE uint OPER_AX_DI_8(void)  {uint ea = EA_AX_DI_8();  return m68ki_read_8(ea); }
-INLINE uint OPER_AX_DI_16(void) {uint ea = EA_AX_DI_16(); return m68ki_read_16(ea);}
-INLINE uint OPER_AX_DI_32(void) {uint ea = EA_AX_DI_32(); return m68ki_read_32(ea);}
-INLINE uint OPER_AX_IX_8(void)  {uint ea = EA_AX_IX_8();  return m68ki_read_8(ea); }
-INLINE uint OPER_AX_IX_16(void) {uint ea = EA_AX_IX_16(); return m68ki_read_16(ea);}
-INLINE uint OPER_AX_IX_32(void) {uint ea = EA_AX_IX_32(); return m68ki_read_32(ea);}
+INLINE uint OPER_AX_AI_8(void)  { uint ea = EA_AX_AI_8(); return m68ki_read_8(ea); }
+INLINE uint OPER_AX_AI_16(void) { uint ea = EA_AX_AI_16(); return m68ki_read_16(ea); }
+INLINE uint OPER_AX_AI_32(void) { uint ea = EA_AX_AI_32(); return m68ki_read_32(ea); }
+INLINE uint OPER_AX_PI_8(void)  { uint ea = EA_AX_PI_8(); return m68ki_read_8(ea); }
+INLINE uint OPER_AX_PI_16(void) { uint ea = EA_AX_PI_16(); return m68ki_read_16(ea); }
+INLINE uint OPER_AX_PI_32(void) { uint ea = EA_AX_PI_32(); return m68ki_read_32(ea); }
+INLINE uint OPER_AX_PD_8(void)  { uint ea = EA_AX_PD_8(); return m68ki_read_8(ea); }
+INLINE uint OPER_AX_PD_16(void) { uint ea = EA_AX_PD_16(); return m68ki_read_16(ea); }
+INLINE uint OPER_AX_PD_32(void) { uint ea = EA_AX_PD_32(); return m68ki_read_32(ea); }
+INLINE uint OPER_AX_DI_8(void)  { uint ea = EA_AX_DI_8(); return m68ki_read_8(ea); }
+INLINE uint OPER_AX_DI_16(void) { uint ea = EA_AX_DI_16(); return m68ki_read_16(ea); }
+INLINE uint OPER_AX_DI_32(void) { uint ea = EA_AX_DI_32(); return m68ki_read_32(ea); }
+INLINE uint OPER_AX_IX_8(void)  { uint ea = EA_AX_IX_8(); return m68ki_read_8(ea); }
+INLINE uint OPER_AX_IX_16(void) { uint ea = EA_AX_IX_16(); return m68ki_read_16(ea); }
+INLINE uint OPER_AX_IX_32(void) { uint ea = EA_AX_IX_32(); return m68ki_read_32(ea); }
 
-INLINE uint OPER_A7_PI_8(void)  {uint ea = EA_A7_PI_8();  return m68ki_read_8(ea); }
-INLINE uint OPER_A7_PD_8(void)  {uint ea = EA_A7_PD_8();  return m68ki_read_8(ea); }
+INLINE uint OPER_A7_PI_8(void)  { uint ea = EA_A7_PI_8(); return m68ki_read_8(ea); }
+INLINE uint OPER_A7_PD_8(void)  { uint ea = EA_A7_PD_8(); return m68ki_read_8(ea); }
 
-INLINE uint OPER_AW_8(void)     {uint ea = EA_AW_8();     return m68ki_read_8(ea); }
-INLINE uint OPER_AW_16(void)    {uint ea = EA_AW_16();    return m68ki_read_16(ea);}
-INLINE uint OPER_AW_32(void)    {uint ea = EA_AW_32();    return m68ki_read_32(ea);}
-INLINE uint OPER_AL_8(void)     {uint ea = EA_AL_8();     return m68ki_read_8(ea); }
-INLINE uint OPER_AL_16(void)    {uint ea = EA_AL_16();    return m68ki_read_16(ea);}
-INLINE uint OPER_AL_32(void)    {uint ea = EA_AL_32();    return m68ki_read_32(ea);}
-INLINE uint OPER_PCDI_8(void)   {uint ea = EA_PCDI_8();   return m68ki_read_pcrel_8(ea); }
-INLINE uint OPER_PCDI_16(void)  {uint ea = EA_PCDI_16();  return m68ki_read_pcrel_16(ea);}
-INLINE uint OPER_PCDI_32(void)  {uint ea = EA_PCDI_32();  return m68ki_read_pcrel_32(ea);}
-INLINE uint OPER_PCIX_8(void)   {uint ea = EA_PCIX_8();   return m68ki_read_pcrel_8(ea); }
-INLINE uint OPER_PCIX_16(void)  {uint ea = EA_PCIX_16();  return m68ki_read_pcrel_16(ea);}
-INLINE uint OPER_PCIX_32(void)  {uint ea = EA_PCIX_32();  return m68ki_read_pcrel_32(ea);}
-
-
+INLINE uint OPER_AW_8(void)     { uint ea = EA_AW_8(); return m68ki_read_8(ea); }
+INLINE uint OPER_AW_16(void)    { uint ea = EA_AW_16(); return m68ki_read_16(ea); }
+INLINE uint OPER_AW_32(void)    { uint ea = EA_AW_32(); return m68ki_read_32(ea); }
+INLINE uint OPER_AL_8(void)     { uint ea = EA_AL_8(); return m68ki_read_8(ea); }
+INLINE uint OPER_AL_16(void)    { uint ea = EA_AL_16(); return m68ki_read_16(ea); }
+INLINE uint OPER_AL_32(void)    { uint ea = EA_AL_32(); return m68ki_read_32(ea); }
+INLINE uint OPER_PCDI_8(void)   { uint ea = EA_PCDI_8(); return m68ki_read_pcrel_8(ea); }
+INLINE uint OPER_PCDI_16(void)  { uint ea = EA_PCDI_16(); return m68ki_read_pcrel_16(ea); }
+INLINE uint OPER_PCDI_32(void)  { uint ea = EA_PCDI_32(); return m68ki_read_pcrel_32(ea); }
+INLINE uint OPER_PCIX_8(void)   { uint ea = EA_PCIX_8(); return m68ki_read_pcrel_8(ea); }
+INLINE uint OPER_PCIX_16(void)  { uint ea = EA_PCIX_16(); return m68ki_read_pcrel_16(ea); }
+INLINE uint OPER_PCIX_32(void)  { uint ea = EA_PCIX_32(); return m68ki_read_pcrel_32(ea); }
 
 /**
  * Push/pull data from the stack
@@ -1310,15 +1253,14 @@ INLINE void m68ki_push_32(uint value)
 INLINE uint m68ki_pull_16(void)
 {
 	REG_SP = MASK_OUT_ABOVE_32(REG_SP + 2);
-	return m68ki_read_16(REG_SP-2);
+	return m68ki_read_16(REG_SP - 2);
 }
 
 INLINE uint m68ki_pull_32(void)
 {
 	REG_SP = MASK_OUT_ABOVE_32(REG_SP + 4);
-	return m68ki_read_32(REG_SP-4);
+	return m68ki_read_32(REG_SP - 4);
 }
-
 
 /**
  * Increment/decrement the stack as if doing a push/pull but
@@ -1344,7 +1286,6 @@ INLINE void m68ki_fake_pull_32(void)
 	REG_SP = MASK_OUT_ABOVE_32(REG_SP + 4);
 }
 
-
 /**
  * Jump to a new program location or vector.
  * These functions will also call the pc_changed callback if it was enabled
@@ -1358,11 +1299,10 @@ INLINE void m68ki_jump(uint new_pc)
 
 INLINE void m68ki_jump_vector(uint vector)
 {
-	REG_PC = (vector<<2) + REG_VBR;
+	REG_PC = (vector << 2) + REG_VBR;
 	REG_PC = m68ki_read_data_32(REG_PC);
 	m68ki_pc_changed(REG_PC);
 }
-
 
 /**
  * Branch to a new memory location.
@@ -1386,8 +1326,6 @@ INLINE void m68ki_branch_32(uint offset)
 	m68ki_pc_changed(REG_PC);
 }
 
-
-
 /**
  * Set the S flag and change the active stack pointer.
  * Note that value MUST be 4 or 0.
@@ -1395,11 +1333,11 @@ INLINE void m68ki_branch_32(uint offset)
 INLINE void m68ki_set_s_flag(uint value)
 {
 	/* Backup the old stack pointer */
-	REG_SP_BASE[FLAG_S | ((FLAG_S>>1) & FLAG_M)] = REG_SP;
+	REG_SP_BASE[FLAG_S | ((FLAG_S >> 1) & FLAG_M)] = REG_SP;
 	/* Set the S flag */
 	FLAG_S = value;
 	/* Set the new stack pointer */
-	REG_SP = REG_SP_BASE[FLAG_S | ((FLAG_S>>1) & FLAG_M)];
+	REG_SP = REG_SP_BASE[FLAG_S | ((FLAG_S >> 1) & FLAG_M)];
 }
 
 /**
@@ -1409,12 +1347,12 @@ INLINE void m68ki_set_s_flag(uint value)
 INLINE void m68ki_set_sm_flag(uint value)
 {
 	/* Backup the old stack pointer */
-	REG_SP_BASE[FLAG_S | ((FLAG_S>>1) & FLAG_M)] = REG_SP;
+	REG_SP_BASE[FLAG_S | ((FLAG_S >> 1) & FLAG_M)] = REG_SP;
 	/* Set the S and M flags */
 	FLAG_S = value & SFLAG_SET;
 	FLAG_M = value & MFLAG_SET;
 	/* Set the new stack pointer */
-	REG_SP = REG_SP_BASE[FLAG_S | ((FLAG_S>>1) & FLAG_M)];
+	REG_SP = REG_SP_BASE[FLAG_S | ((FLAG_S >> 1) & FLAG_M)];
 }
 
 /**
@@ -1427,17 +1365,16 @@ INLINE void m68ki_set_sm_flag_nosp(uint value)
 	FLAG_M = value & MFLAG_SET;
 }
 
-
 /**
  * Set the condition code register
  */
 INLINE void m68ki_set_ccr(uint value)
 {
-	FLAG_X = BIT_4(value)  << 4;
-	FLAG_N = BIT_3(value)  << 4;
+	FLAG_X = BIT_4(value) << 4;
+	FLAG_N = BIT_3(value) << 4;
 	FLAG_Z = !BIT_2(value);
-	FLAG_V = BIT_1(value)  << 6;
-	FLAG_C = BIT_0(value)  << 8;
+	FLAG_V = BIT_1(value) << 6;
+	FLAG_C = BIT_0(value) << 8;
 }
 
 /**
@@ -1482,7 +1419,6 @@ INLINE void m68ki_set_sr(uint value)
 	m68ki_check_interrupts();
 }
 
-
 /**
  * Initiate exception processing
  */
@@ -1516,12 +1452,11 @@ INLINE void m68ki_stack_frame_3word(uint pc, uint sr)
 INLINE void m68ki_stack_frame_0000(uint pc, uint sr, uint vector)
 {
 	/* Stack a 3-word frame if we are 68000 */
-	if(CPU_TYPE == CPU_TYPE_000 || CPU_TYPE == CPU_TYPE_008)
-	{
+	if (CPU_TYPE == CPU_TYPE_000 || CPU_TYPE == CPU_TYPE_008) {
 		m68ki_stack_frame_3word(pc, sr);
 		return;
 	}
-	m68ki_push_16(vector<<2);
+	m68ki_push_16(vector << 2);
 	m68ki_push_32(pc);
 	m68ki_push_16(sr);
 }
@@ -1532,7 +1467,7 @@ INLINE void m68ki_stack_frame_0000(uint pc, uint sr, uint vector)
  */
 INLINE void m68ki_stack_frame_0001(uint pc, uint sr, uint vector)
 {
-	m68ki_push_16(0x1000 | (vector<<2));
+	m68ki_push_16(0x1000 | (vector << 2));
 	m68ki_push_32(pc);
 	m68ki_push_16(sr);
 }
@@ -1544,11 +1479,10 @@ INLINE void m68ki_stack_frame_0001(uint pc, uint sr, uint vector)
 INLINE void m68ki_stack_frame_0010(uint sr, uint vector)
 {
 	m68ki_push_32(REG_PPC);
-	m68ki_push_16(0x2000 | (vector<<2));
+	m68ki_push_16(0x2000 | (vector << 2));
 	m68ki_push_32(REG_PC);
 	m68ki_push_16(sr);
 }
-
 
 /**
  * Bus error stack frame (68000 only).
@@ -1558,7 +1492,7 @@ INLINE void m68ki_stack_frame_buserr(uint sr)
 	m68ki_push_32(REG_PC);
 	m68ki_push_16(sr);
 	m68ki_push_16(REG_IR);
-	m68ki_push_32(m68ki_aerr_address);	/* access address */
+	m68ki_push_32(m68ki_aerr_address); /* access address */
 	/*
 	 * 0 0 0 0 0 0 0 0 0 0 0 R/W I/N FC
 	 * R/W  0 = write, 1 = read
@@ -1613,7 +1547,7 @@ void m68ki_stack_frame_1000(uint pc, uint sr, uint vector)
 	m68ki_push_16(0);
 
 	/* 1000, VECTOR OFFSET */
-	m68ki_push_16(0x8000 | (vector<<2));
+	m68ki_push_16(0x8000 | (vector << 2));
 
 	/* PROGRAM COUNTER */
 	m68ki_push_32(pc);
@@ -1661,7 +1595,7 @@ void m68ki_stack_frame_1010(uint sr, uint vector, uint pc)
 	m68ki_push_16(0);
 
 	/* 1010, VECTOR OFFSET */
-	m68ki_push_16(0xa000 | (vector<<2));
+	m68ki_push_16(0xa000 | (vector << 2));
 
 	/* PROGRAM COUNTER */
 	m68ki_push_32(pc);
@@ -1734,7 +1668,7 @@ void m68ki_stack_frame_1011(uint sr, uint vector, uint pc)
 	m68ki_push_16(0);
 
 	/* 1011, VECTOR OFFSET */
-	m68ki_push_16(0xb000 | (vector<<2));
+	m68ki_push_16(0xb000 | (vector << 2));
 
 	/* PROGRAM COUNTER */
 	m68ki_push_32(pc);
@@ -1742,7 +1676,6 @@ void m68ki_stack_frame_1011(uint sr, uint vector, uint pc)
 	/* STATUS REGISTER */
 	m68ki_push_16(sr);
 }
-
 
 /**
  * Used for Group 2 exceptions.
@@ -1752,7 +1685,7 @@ INLINE void m68ki_exception_trap(uint vector)
 {
 	uint sr = m68ki_init_exception();
 
-	if(CPU_TYPE_IS_010_LESS(CPU_TYPE))
+	if (CPU_TYPE_IS_010_LESS(CPU_TYPE))
 		m68ki_stack_frame_0000(REG_PC, sr, vector);
 	else
 		m68ki_stack_frame_0010(sr, vector);
@@ -1783,17 +1716,14 @@ INLINE void m68ki_exception_trace(void)
 {
 	uint sr = m68ki_init_exception();
 
-	if(CPU_TYPE_IS_010_LESS(CPU_TYPE))
-	{
-		#if M68K_EMULATE_ADDRESS_ERROR == OPT_ON
-		if(CPU_TYPE_IS_000(CPU_TYPE))
-		{
+	if (CPU_TYPE_IS_010_LESS(CPU_TYPE)) {
+#if M68K_EMULATE_ADDRESS_ERROR == OPT_ON
+		if (CPU_TYPE_IS_000(CPU_TYPE)) {
 			CPU_INSTR_MODE = INSTRUCTION_NO;
 		}
-		#endif /* M68K_EMULATE_ADDRESS_ERROR */
+#endif /* M68K_EMULATE_ADDRESS_ERROR */
 		m68ki_stack_frame_0000(REG_PC, sr, EXCEPTION_TRACE);
-	}
-	else
+	} else
 		m68ki_stack_frame_0010(sr, EXCEPTION_TRACE);
 
 	m68ki_jump_vector(EXCEPTION_TRACE);
@@ -1812,12 +1742,11 @@ INLINE void m68ki_exception_privilege_violation(void)
 {
 	uint sr = m68ki_init_exception();
 
-	#if M68K_EMULATE_ADDRESS_ERROR == OPT_ON
-	if(CPU_TYPE_IS_000(CPU_TYPE))
-	{
+#if M68K_EMULATE_ADDRESS_ERROR == OPT_ON
+	if (CPU_TYPE_IS_000(CPU_TYPE)) {
 		CPU_INSTR_MODE = INSTRUCTION_NO;
 	}
-	#endif /* M68K_EMULATE_ADDRESS_ERROR */
+#endif /* M68K_EMULATE_ADDRESS_ERROR */
 
 	m68ki_stack_frame_0000(REG_PPC, sr, EXCEPTION_PRIVILEGE_VIOLATION);
 	m68ki_jump_vector(EXCEPTION_PRIVILEGE_VIOLATION);
@@ -1834,8 +1763,8 @@ INLINE void m68ki_exception_1010(void)
 	uint sr;
 #if M68K_LOG_1010_1111 == OPT_ON
 	M68K_DO_LOG_EMU((M68K_LOG_FILEHANDLE "%s at %08x: called 1010 instruction %04x (%s)\n",
-					 m68ki_cpu_names[CPU_TYPE], ADDRESS_68K(REG_PPC), REG_IR,
-					 m68ki_disassemble_quick(ADDRESS_68K(REG_PPC))));
+		m68ki_cpu_names[CPU_TYPE], ADDRESS_68K(REG_PPC), REG_IR,
+		m68ki_disassemble_quick(ADDRESS_68K(REG_PPC))));
 #endif
 
 	sr = m68ki_init_exception();
@@ -1855,8 +1784,8 @@ INLINE void m68ki_exception_1111(void)
 
 #if M68K_LOG_1010_1111 == OPT_ON
 	M68K_DO_LOG_EMU((M68K_LOG_FILEHANDLE "%s at %08x: called 1111 instruction %04x (%s)\n",
-					 m68ki_cpu_names[CPU_TYPE], ADDRESS_68K(REG_PPC), REG_IR,
-					 m68ki_disassemble_quick(ADDRESS_68K(REG_PPC))));
+		m68ki_cpu_names[CPU_TYPE], ADDRESS_68K(REG_PPC), REG_IR,
+		m68ki_disassemble_quick(ADDRESS_68K(REG_PPC))));
 #endif
 
 	sr = m68ki_init_exception();
@@ -1875,17 +1804,16 @@ INLINE void m68ki_exception_illegal(void)
 	uint sr;
 
 	M68K_DO_LOG((M68K_LOG_FILEHANDLE "%s at %08x: illegal instruction %04x (%s)\n",
-				 m68ki_cpu_names[CPU_TYPE], ADDRESS_68K(REG_PPC), REG_IR,
-				 m68ki_disassemble_quick(ADDRESS_68K(REG_PPC))));
+		m68ki_cpu_names[CPU_TYPE], ADDRESS_68K(REG_PPC), REG_IR,
+		m68ki_disassemble_quick(ADDRESS_68K(REG_PPC))));
 
 	sr = m68ki_init_exception();
 
-	#if M68K_EMULATE_ADDRESS_ERROR == OPT_ON
-	if(CPU_TYPE_IS_000(CPU_TYPE))
-	{
+#if M68K_EMULATE_ADDRESS_ERROR == OPT_ON
+	if (CPU_TYPE_IS_000(CPU_TYPE)) {
 		CPU_INSTR_MODE = INSTRUCTION_NO;
 	}
-	#endif /* M68K_EMULATE_ADDRESS_ERROR */
+#endif /* M68K_EMULATE_ADDRESS_ERROR */
 
 	m68ki_stack_frame_0000(REG_PPC, sr, EXCEPTION_ILLEGAL_INSTRUCTION);
 	m68ki_jump_vector(EXCEPTION_ILLEGAL_INSTRUCTION);
@@ -1919,9 +1847,8 @@ INLINE void m68ki_exception_address_error(void)
 	 * this is a catastrophic failure.
 	 * Halt the CPU
 	 */
-	if(CPU_RUN_MODE == RUN_MODE_BERR_AERR_RESET)
-	{
-m68k_read_memory_8(0x00ffff01);
+	if (CPU_RUN_MODE == RUN_MODE_BERR_AERR_RESET) {
+		m68k_read_memory_8(0x00ffff01);
 		CPU_STOPPED = STOP_LEVEL_HALT;
 		return;
 	}
@@ -1936,7 +1863,6 @@ m68k_read_memory_8(0x00ffff01);
 	USE_CYCLES(CYC_EXCEPTION[EXCEPTION_ADDRESS_ERROR] - CYC_INSTRUCTION[REG_IR]);
 }
 
-
 /**
  * Service an interrupt request and start exception processing
  */
@@ -1946,34 +1872,32 @@ void m68ki_exception_interrupt(uint int_level)
 	uint sr;
 	uint new_pc;
 
-	#if M68K_EMULATE_ADDRESS_ERROR == OPT_ON
-	if(CPU_TYPE_IS_000(CPU_TYPE))
-	{
+#if M68K_EMULATE_ADDRESS_ERROR == OPT_ON
+	if (CPU_TYPE_IS_000(CPU_TYPE)) {
 		CPU_INSTR_MODE = INSTRUCTION_NO;
 	}
-	#endif /* M68K_EMULATE_ADDRESS_ERROR */
+#endif /* M68K_EMULATE_ADDRESS_ERROR */
 
 	/* Turn off the stopped state */
 	CPU_STOPPED &= ~STOP_LEVEL_STOP;
 
 	/* If we are halted, don't do anything */
-	if(CPU_STOPPED)
+	if (CPU_STOPPED)
 		return;
 
 	/* Acknowledge the interrupt */
 	vector = m68ki_int_ack(int_level);
 
 	/* Get the interrupt vector */
-	if(vector == M68K_INT_ACK_AUTOVECTOR)
+	if (vector == M68K_INT_ACK_AUTOVECTOR)
 		/* Use the autovectors.  This is the most commonly used implementation */
-		vector = EXCEPTION_INTERRUPT_AUTOVECTOR+int_level;
-	else if(vector == M68K_INT_ACK_SPURIOUS)
+		vector = EXCEPTION_INTERRUPT_AUTOVECTOR + int_level;
+	else if (vector == M68K_INT_ACK_SPURIOUS)
 		/* Called if no devices respond to the interrupt acknowledge */
 		vector = EXCEPTION_SPURIOUS_INTERRUPT;
-	else if(vector > 255)
-	{
+	else if (vector > 255) {
 		M68K_DO_LOG_EMU((M68K_LOG_FILEHANDLE "%s at %08x: Interrupt acknowledge returned invalid vector $%x\n",
-				 m68ki_cpu_names[CPU_TYPE], ADDRESS_68K(REG_PC), vector));
+			m68ki_cpu_names[CPU_TYPE], ADDRESS_68K(REG_PC), vector));
 		return;
 	}
 
@@ -1981,22 +1905,21 @@ void m68ki_exception_interrupt(uint int_level)
 	sr = m68ki_init_exception();
 
 	/* Set the interrupt mask to the level of the one being serviced */
-	FLAG_INT_MASK = int_level<<8;
+	FLAG_INT_MASK = int_level << 8;
 
 	/* Get the new PC */
-	new_pc = m68ki_read_data_32((vector<<2) + REG_VBR);
+	new_pc = m68ki_read_data_32((vector << 2) + REG_VBR);
 
 	/* If vector is uninitialized, call the uninitialized interrupt vector */
-	if(new_pc == 0)
-		new_pc = m68ki_read_data_32((EXCEPTION_UNINITIALIZED_INTERRUPT<<2) + REG_VBR);
+	if (new_pc == 0)
+		new_pc = m68ki_read_data_32((EXCEPTION_UNINITIALIZED_INTERRUPT << 2) + REG_VBR);
 
 	/* Generate a stack frame */
 	m68ki_stack_frame_0000(REG_PC, sr, vector);
-	if(FLAG_M && CPU_TYPE_IS_EC020_PLUS(CPU_TYPE))
-	{
+	if (FLAG_M && CPU_TYPE_IS_EC020_PLUS(CPU_TYPE)) {
 		/* Create throwaway frame */
-		m68ki_set_sm_flag(FLAG_S);	/* clear M */
-		sr |= 0x2000; /* Same as SR in master stack frame except S is forced high */
+		m68ki_set_sm_flag(FLAG_S); /* clear M */
+		sr |= 0x2000;              /* Same as SR in master stack frame except S is forced high */
 		m68ki_stack_frame_0001(REG_PC, sr, vector);
 	}
 
@@ -2011,16 +1934,14 @@ void m68ki_exception_interrupt(uint int_level)
 #endif /* M68K_EMULATE_INT_ACK */
 }
 
-
 /**
  * ASG: Check for interrupts
  */
 INLINE void m68ki_check_interrupts(void)
 {
-	if(CPU_INT_LEVEL > FLAG_INT_MASK)
-		m68ki_exception_interrupt(CPU_INT_LEVEL>>8);
+	if (CPU_INT_LEVEL > FLAG_INT_MASK)
+		m68ki_exception_interrupt(CPU_INT_LEVEL >> 8);
 }
 
-
-
 #endif /* M68KCPU__HEADER */
+

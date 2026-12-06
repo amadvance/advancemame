@@ -22,7 +22,7 @@
 
 #include <xml.h>
 
-#define CHUNK_SIZE (64 * 1024)
+#define CHUNK_SIZE    (64 * 1024)
 #define TEXT_BUF_SIZE 16384
 
 struct state_t {
@@ -43,18 +43,18 @@ static void write_escaped_xml(FILE* out, const char* s, size_t len, int is_attr)
 	for (i = 0; i < len; ++i) {
 		unsigned char c = (unsigned char)s[i];
 		switch (c) {
-		case '&': fputs("&amp;", out); break;
-		case '<': fputs("&lt;", out); break;
-		case '>': fputs("&gt;", out); break;
-		case '"':
+		case '&' : fputs("&amp;", out); break;
+		case '<' : fputs("&lt;", out); break;
+		case '>' : fputs("&gt;", out); break;
+		case '"' :
 			if (is_attr) fputs("&quot;", out);
 			else fputc('"', out);
 			break;
-		case '\'':
+		case '\'' :
 			if (is_attr) fputs("&apos;", out);
 			else fputc('\'', out);
 			break;
-		default:
+		default :
 			fputc(c, out);
 			break;
 		}
@@ -73,30 +73,30 @@ static inline void write_attr(FILE* out, const char* key, const char* val)
 static int is_game_child_tag(const char* name)
 {
 	switch (name[0]) {
-	case 'd':
+	case 'd' :
 		return strcmp(name, "description") == 0
 			|| strcmp(name, "driver") == 0
 			|| strcmp(name, "device") == 0
 			|| strcmp(name, "display") == 0
 			|| strcmp(name, "disk") == 0;
-	case 'y':
+	case 'y' :
 		return strcmp(name, "year") == 0;
-	case 'm':
+	case 'm' :
 		return strcmp(name, "manufacturer") == 0;
-	case 'r':
+	case 'r' :
 		return strcmp(name, "rom") == 0
 			|| strcmp(name, "romof") == 0
 			|| strcmp(name, "runnable") == 0;
-	case 'v':
+	case 'v' :
 		return strcmp(name, "video") == 0;
-	case 'n':
+	case 'n' :
 		return strcmp(name, "name") == 0;
-	case 'c':
+	case 'c' :
 		return strcmp(name, "cloneof") == 0;
-	case 'i':
+	case 'i' :
 		return strcmp(name, "isbios") == 0
 			|| strcmp(name, "isdevice") == 0;
-	default:
+	default :
 		return 0;
 	}
 }
@@ -147,9 +147,13 @@ static void start_handler(void* data, const XML_Char* name, const XML_Char** att
 		fputs(name, state->out);
 		for (i = 0; attributes[i]; i += 2) {
 			const char* k = attributes[i];
-			if (strcmp(k, "name") == 0 || strcmp(k, "cloneof") == 0 ||
-				strcmp(k, "romof") == 0 || strcmp(k, "runnable") == 0 ||
-				strcmp(k, "isbios") == 0 || strcmp(k, "isdevice") == 0) {
+			if (strcmp(k, "name") == 0
+				|| strcmp(k, "cloneof") == 0
+				|| strcmp(k, "romof") == 0
+				|| strcmp(k, "runnable") == 0
+				|| strcmp(k, "isbios") == 0
+				|| strcmp(k, "isdevice") == 0
+			) {
 				write_attr(state->out, k, attributes[i + 1]);
 			}
 		}
@@ -160,8 +164,12 @@ static void start_handler(void* data, const XML_Char* name, const XML_Char** att
 			for (i = 0; attributes[i]; i += 2) {
 				const char* k = attributes[i];
 				/* status and optional tell the frontend which files are not required to run the game */
-				if (strcmp(k, "name") == 0 || strcmp(k, "size") == 0 || strcmp(k, "merge") == 0
-					|| strcmp(k, "status") == 0 || strcmp(k, "optional") == 0) {
+				if (strcmp(k, "name") == 0
+					|| strcmp(k, "size") == 0
+					|| strcmp(k, "merge") == 0
+					|| strcmp(k, "status") == 0
+					|| strcmp(k, "optional") == 0
+				) {
 					write_attr(state->out, k, attributes[i + 1]);
 				}
 			}
@@ -170,8 +178,11 @@ static void start_handler(void* data, const XML_Char* name, const XML_Char** att
 			fputs("\t\t<disk", state->out);
 			for (i = 0; attributes[i]; i += 2) {
 				const char* k = attributes[i];
-				if (strcmp(k, "name") == 0 || strcmp(k, "merge") == 0
-					|| strcmp(k, "status") == 0 || strcmp(k, "optional") == 0) {
+				if (strcmp(k, "name") == 0
+					|| strcmp(k, "merge") == 0
+					|| strcmp(k, "status") == 0
+					|| strcmp(k, "optional") == 0
+				) {
 					write_attr(state->out, k, attributes[i + 1]);
 				}
 			}
@@ -182,7 +193,8 @@ static void start_handler(void* data, const XML_Char* name, const XML_Char** att
 				const char* k = attributes[i];
 				if (strcmp(k, "status") == 0
 					|| strcmp(k, "incomplete") == 0
-					|| strcmp(k, "nosoundhardware") == 0) {
+					|| strcmp(k, "nosoundhardware") == 0
+				) {
 					write_attr(state->out, k, attributes[i + 1]);
 				}
 			}
@@ -191,9 +203,13 @@ static void start_handler(void* data, const XML_Char* name, const XML_Char** att
 			fputs("\t\t<video", state->out);
 			for (i = 0; attributes[i]; i += 2) {
 				const char* k = attributes[i];
-				if (strcmp(k, "screen") == 0 || strcmp(k, "orientation") == 0 ||
-					strcmp(k, "width") == 0 || strcmp(k, "height") == 0 ||
-					strcmp(k, "aspectx") == 0 || strcmp(k, "aspecty") == 0) {
+				if (strcmp(k, "screen") == 0
+					|| strcmp(k, "orientation") == 0
+					|| strcmp(k, "width") == 0
+					|| strcmp(k, "height") == 0
+					|| strcmp(k, "aspectx") == 0
+					|| strcmp(k, "aspecty") == 0
+				) {
 					write_attr(state->out, k, attributes[i + 1]);
 				}
 			}
@@ -208,9 +224,16 @@ static void start_handler(void* data, const XML_Char* name, const XML_Char** att
 				}
 			}
 			fputs(">\n", state->out);
-		} else if (strcmp(name, "description") == 0 || strcmp(name, "year") == 0 || strcmp(name, "manufacturer") == 0 ||
-				   strcmp(name, "name") == 0 || strcmp(name, "cloneof") == 0 || strcmp(name, "romof") == 0 ||
-				   strcmp(name, "runnable") == 0 || strcmp(name, "isbios") == 0 || strcmp(name, "isdevice") == 0) {
+		} else if (strcmp(name, "description") == 0
+			|| strcmp(name, "year") == 0
+			|| strcmp(name, "manufacturer") == 0
+			|| strcmp(name, "name") == 0
+			|| strcmp(name, "cloneof") == 0
+			|| strcmp(name, "romof") == 0
+			|| strcmp(name, "runnable") == 0
+			|| strcmp(name, "isbios") == 0
+			|| strcmp(name, "isdevice") == 0
+		) {
 			state->text_len = 0;
 			state->text_accumulating = 1;
 			snprintf(state->text_tag, sizeof(state->text_tag), "%s", name);
@@ -341,3 +364,4 @@ int main(int argc, char* argv[])
 
 	return EXIT_SUCCESS;
 }
+

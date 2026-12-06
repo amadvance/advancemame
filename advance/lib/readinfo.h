@@ -25,20 +25,22 @@
 #ifndef __READINFO_H
 #define __READINFO_H
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /** \addtogroup Info */
 /*@{*/
 
 enum info_t {
-	info_error,      /* generic error in reading */
-	info_eof,        /* end of file got at valid position */
-	info_symbol,     /* symbol */
-	info_open,       /* ( */
-	info_close,      /* ) */
-	info_string      /* c string automatically converted */
+	info_error,  /* generic error in reading */
+	info_eof,    /* end of file got at valid position */
+	info_symbol, /* symbol */
+	info_open,   /* ( */
+	info_close,  /* ) */
+	info_string  /* c string automatically converted */
 };
 
 void info_init(int (*get)(void*), void (*unget)(void*, char), void* arg);
@@ -54,9 +56,11 @@ unsigned info_pos_get(void);
 
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

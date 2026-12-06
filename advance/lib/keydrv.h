@@ -39,9 +39,11 @@
 #include "conf.h"
 #include "key.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /***************************************************************************/
 /* Driver */
@@ -51,7 +53,7 @@ extern "C" {
  * This struct abstract all the driver funtionalities.
  */
 typedef struct keyb_driver_struct {
-	const char* name; /**< Name of the driver. */
+	const char* name;             /**< Name of the driver. */
 	const adv_device* device_map; /**< Vector of supported devices. 0 terminated. */
 
 	adv_error (*load)(adv_conf* context);
@@ -79,13 +81,13 @@ typedef struct keyb_driver_struct {
  * State of the driver system.
  */
 struct keyb_state_struct {
-	adv_bool is_initialized_flag; /**< If the keyb_load() or keyb_default() function was called. */
-	adv_bool is_active_flag; /**< If the keyb_init() function was called. */
-	adv_bool is_enabled_flag; /**< If the keyb_enable() function was called. */
-	unsigned driver_mac; /**< Number of registered drivers. */
+	adv_bool is_initialized_flag;             /**< If the keyb_load() or keyb_default() function was called. */
+	adv_bool is_active_flag;                  /**< If the keyb_init() function was called. */
+	adv_bool is_enabled_flag;                 /**< If the keyb_enable() function was called. */
+	unsigned driver_mac;                      /**< Number of registered drivers. */
 	keyb_driver* driver_map[KEYB_DRIVER_MAX]; /**< Registered drivers. */
-	keyb_driver* driver_current; /**< Current driver active. 0 if none. */
-	char name[DEVICE_NAME_MAX]; /**< Name of the driver to use. */
+	keyb_driver* driver_current;              /**< Current driver active. 0 if none. */
+	char name[DEVICE_NAME_MAX];               /**< Name of the driver to use. */
 };
 
 /**
@@ -100,7 +102,7 @@ extern struct keyb_state_struct keyb_state;
  * Flags for the user.
  */
 /*@{*/
-#define KEYB_DRIVER_FLAGS_USER_BIT0 0x10000 /**< First user flag. */
+#define KEYB_DRIVER_FLAGS_USER_BIT0 0x10000    /**< First user flag. */
 #define KEYB_DRIVER_FLAGS_USER_MASK 0xFFFF0000 /**< Mask. */
 /*@}*/
 
@@ -205,16 +207,15 @@ unsigned keyb_get(unsigned keyboard, unsigned code);
  */
 void keyb_all_get(unsigned keyboard, unsigned char* code_map);
 
-
-#define KEYB_LED_NUML 0x0001
-#define KEYB_LED_CAPSL 0x0002
+#define KEYB_LED_NUML    0x0001
+#define KEYB_LED_CAPSL   0x0002
 #define KEYB_LED_SCROLLL 0x0004
 #define KEYB_LED_COMPOSE 0x0008
-#define KEYB_LED_KANA 0x0010
-#define KEYB_LED_SLEEP 0x0020
+#define KEYB_LED_KANA    0x0010
+#define KEYB_LED_SLEEP   0x0020
 #define KEYB_LED_SUSPEND 0x0040
-#define KEYB_LED_MUTE 0x0080
-#define KEYB_LED_MISC 0x0100
+#define KEYB_LED_MUTE    0x0080
+#define KEYB_LED_MISC    0x0100
 
 /**
  * Set the led state.
@@ -241,9 +242,11 @@ const char* keyb_name(void);
 
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

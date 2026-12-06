@@ -10,15 +10,14 @@
 
 static int sound_status;
 
-READ16_HANDLER( aztarac_sound_r )
+READ16_HANDLER(aztarac_sound_r)
 {
-    return sound_status & 0x01;
+	return sound_status & 0x01;
 }
 
-WRITE16_HANDLER( aztarac_sound_w )
+WRITE16_HANDLER(aztarac_sound_w)
 {
-	if (ACCESSING_LSB)
-	{
+	if (ACCESSING_LSB) {
 		data &= 0xff;
 		soundlatch_w(offset, data);
 		sound_status ^= 0x21;
@@ -27,29 +26,28 @@ WRITE16_HANDLER( aztarac_sound_w )
 	}
 }
 
-READ8_HANDLER( aztarac_snd_command_r )
+READ8_HANDLER(aztarac_snd_command_r)
 {
-    sound_status |= 0x01;
-    sound_status &= ~0x20;
-    return soundlatch_r(offset);
+	sound_status |= 0x01;
+	sound_status &= ~0x20;
+	return soundlatch_r(offset);
 }
 
-READ8_HANDLER( aztarac_snd_status_r )
+READ8_HANDLER(aztarac_snd_status_r)
 {
-    return sound_status & ~0x01;
+	return sound_status & ~0x01;
 }
 
-WRITE8_HANDLER( aztarac_snd_status_w )
+WRITE8_HANDLER(aztarac_snd_status_w)
 {
-    sound_status &= ~0x10;
+	sound_status &= ~0x10;
 }
 
-INTERRUPT_GEN( aztarac_snd_timed_irq )
+INTERRUPT_GEN(aztarac_snd_timed_irq)
 {
-    sound_status ^= 0x10;
+	sound_status ^= 0x10;
 
-    if (sound_status & 0x10)
-        cpunum_set_input_line(1,0,HOLD_LINE);
+	if (sound_status & 0x10)
+		cpunum_set_input_line(1, 0, HOLD_LINE);
 }
-
 

@@ -16,64 +16,61 @@
 static UINT32 f12Op1, f12Op2;
 static UINT8 f12Flag1, f12Flag2;
 
-
 /* Macro to access data in operands decoded with ReadAMAddress() */
 
-#define F12LOADOPBYTE(num)			  \
-	if (f12Flag##num)								\
-		appb = (UINT8)v60.reg[f12Op##num];  \
-	else														\
-		appb = MemRead8(f12Op##num);
+#define F12LOADOPBYTE(num)                        \
+	if (f12Flag ## num)                                                               \
+	appb = (UINT8)v60.reg[f12Op ## num];  \
+	else                                                                                                            \
+	appb = MemRead8(f12Op ## num);
 
-#define F12LOADOPHALF(num)			  \
-	if (f12Flag##num)								\
-		apph = (UINT16)v60.reg[f12Op##num];  \
-	else														\
-		apph = MemRead16(f12Op##num);
+#define F12LOADOPHALF(num)                        \
+	if (f12Flag ## num)                                                               \
+	apph = (UINT16)v60.reg[f12Op ## num];  \
+	else                                                                                                            \
+	apph = MemRead16(f12Op ## num);
 
-#define F12LOADOPWORD(num)			  \
-	if (f12Flag##num)								\
-		appw = v60.reg[f12Op##num];  \
-	else														\
-		appw = MemRead32(f12Op##num);
+#define F12LOADOPWORD(num)                        \
+	if (f12Flag ## num)                                                               \
+	appw = v60.reg[f12Op ## num];  \
+	else                                                                                                            \
+	appw = MemRead32(f12Op ## num);
 
-#define F12STOREOPBYTE(num)				\
-	if (f12Flag##num)								\
-		SETREG8(v60.reg[f12Op##num], appb);	\
-	else														\
-		MemWrite8(f12Op##num,appb);
+#define F12STOREOPBYTE(num)                             \
+	if (f12Flag ## num)                                                               \
+	SETREG8(v60.reg[f12Op ## num], appb);     \
+	else                                                                                                            \
+	MemWrite8(f12Op ## num, appb);
 
-#define F12STOREOPHALF(num)				\
-	if (f12Flag##num)								\
-		SETREG16(v60.reg[f12Op##num], apph);	\
-	else														\
-		MemWrite16(f12Op##num,apph);
+#define F12STOREOPHALF(num)                             \
+	if (f12Flag ## num)                                                               \
+	SETREG16(v60.reg[f12Op ## num], apph);    \
+	else                                                                                                            \
+	MemWrite16(f12Op ## num, apph);
 
-#define F12STOREOPWORD(num)				\
-	if (f12Flag##num)								\
-		v60.reg[f12Op##num] = appw;	\
-	else														\
-		MemWrite32(f12Op##num,appw);
+#define F12STOREOPWORD(num)                             \
+	if (f12Flag ## num)                                                               \
+	v60.reg[f12Op ## num] = appw;     \
+	else                                                                                                            \
+	MemWrite32(f12Op ## num, appw);
 
-#define F12LOADOP1BYTE()  F12LOADOPBYTE(1)
-#define F12LOADOP1HALF()  F12LOADOPHALF(1)
-#define F12LOADOP1WORD()  F12LOADOPWORD(1)
+#define F12LOADOP1BYTE() F12LOADOPBYTE(1)
+#define F12LOADOP1HALF() F12LOADOPHALF(1)
+#define F12LOADOP1WORD() F12LOADOPWORD(1)
 
-#define F12LOADOP2BYTE()  F12LOADOPBYTE(2)
-#define F12LOADOP2HALF()  F12LOADOPHALF(2)
-#define F12LOADOP2WORD()  F12LOADOPWORD(2)
+#define F12LOADOP2BYTE() F12LOADOPBYTE(2)
+#define F12LOADOP2HALF() F12LOADOPHALF(2)
+#define F12LOADOP2WORD() F12LOADOPWORD(2)
 
-#define F12STOREOP1BYTE()  F12STOREOPBYTE(1)
-#define F12STOREOP1HALF()  F12STOREOPHALF(1)
-#define F12STOREOP1WORD()  F12STOREOPWORD(1)
+#define F12STOREOP1BYTE() F12STOREOPBYTE(1)
+#define F12STOREOP1HALF() F12STOREOPHALF(1)
+#define F12STOREOP1WORD() F12STOREOPWORD(1)
 
-#define F12STOREOP2BYTE()  F12STOREOPBYTE(2)
-#define F12STOREOP2HALF()  F12STOREOPHALF(2)
-#define F12STOREOP2WORD()  F12STOREOPWORD(2)
+#define F12STOREOP2BYTE() F12STOREOPBYTE(2)
+#define F12STOREOP2HALF() F12STOREOPHALF(2)
+#define F12STOREOP2WORD() F12STOREOPWORD(2)
 
-
-
-#define F12END()									\
+#define F12END()                                                                        \
 	return amLength1 + amLength2 + 2;
 
 static UINT8 if12;
@@ -87,48 +84,38 @@ static void F12DecodeFirstOperand(UINT32 (*DecodeOp1)(void), UINT8 dim1)
 	if12 = OpRead8(PC + 1);
 
 	/* Check if F1 or F2 */
-	if (if12 & 0x80)
-	{
+	if (if12 & 0x80) {
 		modDim = dim1;
 		modM = if12 & 0x40;
 		modAdd = PC + 2;
 		amLength1 = DecodeOp1();
 		f12Op1 = amOut;
 		f12Flag1 = amFlag;
-	}
-	else
-	{
+	} else {
 		/* Check D flag */
-		if (if12 & 0x20)
-		{
+		if (if12 & 0x20) {
 			modDim = dim1;
 			modM = if12 & 0x40;
 			modAdd = PC + 2;
 			amLength1 = DecodeOp1();
 			f12Op1 = amOut;
 			f12Flag1 = amFlag;
-		}
-		else
-		{
-			if (DecodeOp1==ReadAM)
-			{
-				switch (dim1)
-				{
-				case 0:
+		} else {
+			if (DecodeOp1 == ReadAM) {
+				switch (dim1) {
+				case 0 :
 					f12Op1 = (UINT8)v60.reg[if12 & 0x1F];
 					break;
-				case 1:
+				case 1 :
 					f12Op1 = (UINT16)v60.reg[if12 & 0x1F];
 					break;
-				case 2:
+				case 2 :
 					f12Op1 = v60.reg[if12 & 0x1F];
 					break;
 				}
 
 				f12Flag1 = 0;
-			}
-			else
-			{
+			} else {
 				f12Flag1 = 1;
 				f12Op1 = if12 & 0x1F;
 			}
@@ -143,35 +130,28 @@ static void F12WriteSecondOperand(UINT8 dim2)
 	modDim = dim2;
 
 	/* Check if F1 or F2 */
-	if (if12 & 0x80)
-	{
+	if (if12 & 0x80) {
 		modM = if12 & 0x20;
 		modAdd = PC + 2 + amLength1;
 		modDim = dim2;
 		amLength2 = WriteAM();
-	}
-	else
-	{
+	} else {
 		/* Check D flag */
-		if (if12 & 0x20)
-		{
-			switch (dim2)
-			{
-			case 0:
+		if (if12 & 0x20) {
+			switch (dim2) {
+			case 0 :
 				SETREG8(v60.reg[if12 & 0x1F], modWriteValB);
 				break;
-			case 1:
+			case 1 :
 				SETREG16(v60.reg[if12 & 0x1F], modWriteValH);
 				break;
-			case 2:
+			case 2 :
 				v60.reg[if12 & 0x1F] = modWriteValW;
 				break;
 			}
 
 			amLength2 = 0;
-		}
-		else
-		{
+		} else {
 			modM = if12 & 0x40;
 			modAdd = PC + 2;
 			modDim = dim2;
@@ -179,8 +159,6 @@ static void F12WriteSecondOperand(UINT8 dim2)
 		}
 	}
 }
-
-
 
 /**
  * Decode both format 1/2 operands
@@ -190,8 +168,7 @@ static void F12DecodeOperands(UINT32 (*DecodeOp1)(void), UINT8 dim1, UINT32 (*De
 	UINT8 _if12 = OpRead8(PC + 1);
 
 	/* Check if F1 or F2 */
-	if (_if12 & 0x80)
-	{
+	if (_if12 & 0x80) {
 		modDim = dim1;
 		modM = _if12 & 0x40;
 		modAdd = PC + 2;
@@ -205,28 +182,21 @@ static void F12DecodeOperands(UINT32 (*DecodeOp1)(void), UINT8 dim1, UINT32 (*De
 		amLength2 = DecodeOp2();
 		f12Op2 = amOut;
 		f12Flag2 = amFlag;
-	}
-	else
-	{
+	} else {
 		/* Check D flag */
-		if (_if12 & 0x20)
-		{
-			if (DecodeOp2==ReadAMAddress)
-			{
+		if (_if12 & 0x20) {
+			if (DecodeOp2 == ReadAMAddress) {
 				f12Op2 = _if12 & 0x1F;
 				f12Flag2 = 1;
-			}
-			else
-			{
-				switch (dim2)
-				{
-				case 0:
+			} else {
+				switch (dim2) {
+				case 0 :
 					f12Op2 = (UINT8)v60.reg[_if12 & 0x1F];
 					break;
-				case 1:
+				case 1 :
 					f12Op2 = (UINT16)v60.reg[_if12 & 0x1F];
 					break;
-				case 2:
+				case 2 :
 					f12Op2 = v60.reg[_if12 & 0x1F];
 					break;
 				}
@@ -240,25 +210,19 @@ static void F12DecodeOperands(UINT32 (*DecodeOp1)(void), UINT8 dim1, UINT32 (*De
 			amLength1 = DecodeOp1();
 			f12Op1 = amOut;
 			f12Flag1 = amFlag;
-		}
-		else
-		{
-			if (DecodeOp1==ReadAMAddress)
-			{
+		} else {
+			if (DecodeOp1 == ReadAMAddress) {
 				f12Op1 = _if12 & 0x1F;
 				f12Flag1 = 1;
-			}
-			else
-			{
-				switch (dim1)
-				{
-				case 0:
+			} else {
+				switch (dim1) {
+				case 0 :
 					f12Op1 = (UINT8)v60.reg[_if12 & 0x1F];
 					break;
-				case 1:
+				case 1 :
 					f12Op1 = (UINT16)v60.reg[_if12 & 0x1F];
 					break;
-				case 2:
+				case 2 :
 					f12Op1 = v60.reg[_if12 & 0x1F];
 					break;
 				}
@@ -278,7 +242,7 @@ static void F12DecodeOperands(UINT32 (*DecodeOp1)(void), UINT8 dim1, UINT32 (*De
 static UINT32 opADDB(void) /* TRUSTED (C too!)*/
 {
 	UINT8 appb;
-	F12DecodeOperands(ReadAM,0,ReadAMAddress,0);
+	F12DecodeOperands(ReadAM, 0, ReadAMAddress, 0);
 
 	F12LOADOP2BYTE();
 
@@ -291,7 +255,7 @@ static UINT32 opADDB(void) /* TRUSTED (C too!)*/
 static UINT32 opADDH(void) /* TRUSTED (C too!)*/
 {
 	UINT16 apph;
-	F12DecodeOperands(ReadAM,1,ReadAMAddress,1);
+	F12DecodeOperands(ReadAM, 1, ReadAMAddress, 1);
 
 	F12LOADOP2HALF();
 
@@ -304,7 +268,7 @@ static UINT32 opADDH(void) /* TRUSTED (C too!)*/
 static UINT32 opADDW(void) /* TRUSTED (C too!) */
 {
 	UINT32 appw;
-	F12DecodeOperands(ReadAM,2,ReadAMAddress,2);
+	F12DecodeOperands(ReadAM, 2, ReadAMAddress, 2);
 
 	F12LOADOP2WORD();
 
@@ -318,11 +282,11 @@ static UINT32 opADDCB(void)
 {
 	UINT8 appb, temp;
 
-	F12DecodeOperands(ReadAM,0,ReadAMAddress,0);
+	F12DecodeOperands(ReadAM, 0, ReadAMAddress, 0);
 
 	F12LOADOP2BYTE();
 
-	temp = ((UINT8)f12Op1 + (_CY?1:0));
+	temp = ((UINT8)f12Op1 + (_CY ? 1 : 0));
 	ADDB(appb, temp);
 
 	F12STOREOP2BYTE();
@@ -333,11 +297,11 @@ static UINT32 opADDCH(void)
 {
 	UINT16 apph, temp;
 
-	F12DecodeOperands(ReadAM,1,ReadAMAddress,1);
+	F12DecodeOperands(ReadAM, 1, ReadAMAddress, 1);
 
 	F12LOADOP2HALF();
 
-	temp = ((UINT16)f12Op1 + (_CY?1:0));
+	temp = ((UINT16)f12Op1 + (_CY ? 1 : 0));
 	ADDW(apph, temp);
 
 	F12STOREOP2HALF();
@@ -348,11 +312,11 @@ static UINT32 opADDCW(void)
 {
 	UINT32 appw, temp;
 
-	F12DecodeOperands(ReadAM,2,ReadAMAddress,2);
+	F12DecodeOperands(ReadAM, 2, ReadAMAddress, 2);
 
 	F12LOADOP2WORD();
 
-	temp = f12Op1 + (_CY?1:0);
+	temp = f12Op1 + (_CY ? 1 : 0);
 	ADDL(appw, temp);
 
 	F12STOREOP2WORD();
@@ -362,14 +326,14 @@ static UINT32 opADDCW(void)
 static UINT32 opANDB(void) /* TRUSTED */
 {
 	UINT8 appb;
-	F12DecodeOperands(ReadAM,0,ReadAMAddress,0);
+	F12DecodeOperands(ReadAM, 0, ReadAMAddress, 0);
 
 	F12LOADOP2BYTE();
 
 	appb &= f12Op1;
 	_OV = 0;
-	_S = ((appb&0x80)!=0);
-	_Z = (appb==0);
+	_S = ((appb & 0x80) != 0);
+	_Z = (appb == 0);
 
 	F12STOREOP2BYTE();
 	F12END();
@@ -378,14 +342,14 @@ static UINT32 opANDB(void) /* TRUSTED */
 static UINT32 opANDH(void) /* TRUSTED */
 {
 	UINT16 apph;
-	F12DecodeOperands(ReadAM,1,ReadAMAddress,1);
+	F12DecodeOperands(ReadAM, 1, ReadAMAddress, 1);
 
 	F12LOADOP2HALF();
 
 	apph &= f12Op1;
 	_OV = 0;
-	_S = ((apph&0x8000)!=0);
-	_Z = (apph==0);
+	_S = ((apph & 0x8000) != 0);
+	_Z = (apph == 0);
 
 	F12STOREOP2HALF();
 	F12END();
@@ -394,14 +358,14 @@ static UINT32 opANDH(void) /* TRUSTED */
 static UINT32 opANDW(void) /* TRUSTED */
 {
 	UINT32 appw;
-	F12DecodeOperands(ReadAM,2,ReadAMAddress,2);
+	F12DecodeOperands(ReadAM, 2, ReadAMAddress, 2);
 
 	F12LOADOP2WORD();
 
 	appw &= f12Op1;
 	_OV = 0;
-	_S = ((appw&0x80000000)!=0);
-	_Z = (appw==0);
+	_S = ((appw & 0x80000000) != 0);
+	_Z = (appw == 0);
 
 	F12STOREOP2WORD();
 	F12END();
@@ -409,7 +373,7 @@ static UINT32 opANDW(void) /* TRUSTED */
 
 static UINT32 opCALL(void) /* TRUSTED */
 {
-	F12DecodeOperands(ReadAMAddress,0,ReadAMAddress,2);
+	F12DecodeOperands(ReadAMAddress, 0, ReadAMAddress, 2);
 
 	SP -= 4;
 	MemWrite32(SP, AP);
@@ -425,7 +389,7 @@ static UINT32 opCALL(void) /* TRUSTED */
 
 static UINT32 opCHKAR(void)
 {
-	F12DecodeOperands(ReadAM,0,ReadAM,0);
+	F12DecodeOperands(ReadAM, 0, ReadAM, 0);
 
 	/* No MMU and memory permissions yet @@@ */
 	_Z = 1;
@@ -437,7 +401,7 @@ static UINT32 opCHKAR(void)
 
 static UINT32 opCHKAW(void)
 {
-	F12DecodeOperands(ReadAM,0,ReadAM,0);
+	F12DecodeOperands(ReadAM, 0, ReadAM, 0);
 
 	/* No MMU and memory permissions yet @@@ */
 	_Z = 1;
@@ -449,7 +413,7 @@ static UINT32 opCHKAW(void)
 
 static UINT32 opCHKAE(void)
 {
-	F12DecodeOperands(ReadAM,0,ReadAM,0);
+	F12DecodeOperands(ReadAM, 0, ReadAM, 0);
 
 	/* No MMU and memory permissions yet @@@ */
 	_Z = 1;
@@ -463,28 +427,27 @@ static UINT32 opCHLVL(void)
 {
 	UINT32 oldPSW;
 
-	F12DecodeOperands(ReadAM,0,ReadAM,0);
+	F12DecodeOperands(ReadAM, 0, ReadAM, 0);
 
-	if (f12Op1>3)
-	{
+	if (f12Op1 > 3) {
 		fatalerror("Illegal data field on opCHLVL, PC=%x", PC);
 	}
 
 	oldPSW = v60_update_psw_for_exception(0, f12Op1);
 
 	SP -= 4;
-	MemWrite32(SP,f12Op2);
+	MemWrite32(SP, f12Op2);
 
 	SP -= 4;
-	MemWrite32(SP,EXCEPTION_CODE_AND_SIZE(0x1800 + f12Op1*0x100, 8));
+	MemWrite32(SP, EXCEPTION_CODE_AND_SIZE(0x1800 + f12Op1 * 0x100, 8));
 
 	SP -= 4;
-	MemWrite32(SP,oldPSW);
+	MemWrite32(SP, oldPSW);
 
 	SP -= 4;
-	MemWrite32(SP,PC + amLength1 + amLength2 + 2);
+	MemWrite32(SP, PC + amLength1 + amLength2 + 2);
 
-	PC = GETINTVECT(24+f12Op1);
+	PC = GETINTVECT(24 + f12Op1);
 	ChangePC(PC);
 
 	return 0;
@@ -493,14 +456,14 @@ static UINT32 opCHLVL(void)
 static UINT32 opCLR1(void) /* TRUSTED */
 {
 	UINT32 appw;
-	F12DecodeOperands(ReadAM,2,ReadAMAddress,2);
+	F12DecodeOperands(ReadAM, 2, ReadAMAddress, 2);
 
 	F12LOADOP2WORD();
 
-	_CY = ((appw & (1<<f12Op1))!=0);
+	_CY = ((appw & (1 << f12Op1)) != 0);
 	_Z = !(_CY);
 
-	appw &= ~(1<<f12Op1);
+	appw &= ~(1 << f12Op1);
 
 	F12STOREOP2WORD();
 	F12END();
@@ -509,7 +472,7 @@ static UINT32 opCLR1(void) /* TRUSTED */
 static UINT32 opCMPB(void) /* TRUSTED (C too!) */
 {
 	UINT8 appb;
-	F12DecodeOperands(ReadAM,0,ReadAM,0);
+	F12DecodeOperands(ReadAM, 0, ReadAM, 0);
 
 	appb = (UINT8)f12Op2;
 	SUBB(appb, (UINT8)f12Op1);
@@ -520,7 +483,7 @@ static UINT32 opCMPB(void) /* TRUSTED (C too!) */
 static UINT32 opCMPH(void) /* TRUSTED (C too!) */
 {
 	UINT16 apph;
-	F12DecodeOperands(ReadAM,1,ReadAM,1);
+	F12DecodeOperands(ReadAM, 1, ReadAM, 1);
 
 	apph = (UINT16)f12Op2;
 	SUBW(apph, (UINT16)f12Op1);
@@ -528,10 +491,9 @@ static UINT32 opCMPH(void) /* TRUSTED (C too!) */
 	F12END();
 }
 
-
 static UINT32 opCMPW(void) /* TRUSTED (C too!)*/
 {
-	F12DecodeOperands(ReadAM,2,ReadAM,2);
+	F12DecodeOperands(ReadAM, 2, ReadAM, 2);
 
 	SUBL(f12Op2, (UINT32)f12Op1);
 
@@ -541,15 +503,15 @@ static UINT32 opCMPW(void) /* TRUSTED (C too!)*/
 static UINT32 opDIVB(void) /* TRUSTED */
 {
 	UINT8 appb;
-	F12DecodeOperands(ReadAM,0,ReadAMAddress,0);
+	F12DecodeOperands(ReadAM, 0, ReadAMAddress, 0);
 
 	F12LOADOP2BYTE();
 
-	_OV = ((appb == 0x80) && (f12Op1==0xFF));
+	_OV = ((appb == 0x80) && (f12Op1 == 0xFF));
 	if (f12Op1 && !_OV)
-		appb= (INT8)appb / (INT8)f12Op1;
+		appb = (INT8)appb / (INT8)f12Op1;
 	_Z = (appb == 0);
-	_S = ((appb & 0x80)!=0);
+	_S = ((appb & 0x80) != 0);
 
 	F12STOREOP2BYTE();
 	F12END();
@@ -558,15 +520,15 @@ static UINT32 opDIVB(void) /* TRUSTED */
 static UINT32 opDIVH(void) /* TRUSTED */
 {
 	UINT16 apph;
-	F12DecodeOperands(ReadAM,1,ReadAMAddress,1);
+	F12DecodeOperands(ReadAM, 1, ReadAMAddress, 1);
 
 	F12LOADOP2HALF();
 
-	_OV = ((apph == 0x8000) && (f12Op1==0xFFFF));
+	_OV = ((apph == 0x8000) && (f12Op1 == 0xFFFF));
 	if (f12Op1 && !_OV)
 		apph = (INT16)apph / (INT16)f12Op1;
 	_Z = (apph == 0);
-	_S = ((apph & 0x8000)!=0);
+	_S = ((apph & 0x8000) != 0);
 
 	F12STOREOP2HALF();
 	F12END();
@@ -575,15 +537,15 @@ static UINT32 opDIVH(void) /* TRUSTED */
 static UINT32 opDIVW(void) /* TRUSTED */
 {
 	UINT32 appw;
-	F12DecodeOperands(ReadAM,2,ReadAMAddress,2);
+	F12DecodeOperands(ReadAM, 2, ReadAMAddress, 2);
 
 	F12LOADOP2WORD();
 
-	_OV = ((appw == 0x80000000) && (f12Op1==0xFFFFFFFF));
+	_OV = ((appw == 0x80000000) && (f12Op1 == 0xFFFFFFFF));
 	if (f12Op1 && !_OV)
 		appw = (INT32)appw / (INT32)f12Op1;
 	_Z = (appw == 0);
-	_S = ((appw & 0x80000000)!=0);
+	_S = ((appw & 0x80000000) != 0);
 
 	F12STOREOP2WORD();
 	F12END();
@@ -591,39 +553,33 @@ static UINT32 opDIVW(void) /* TRUSTED */
 
 static UINT32 opDIVX(void)
 {
-	UINT32 a,b;
+	UINT32 a, b;
 	INT64 dv;
 
-	F12DecodeOperands(ReadAM,2,ReadAMAddress,3);
+	F12DecodeOperands(ReadAM, 2, ReadAMAddress, 3);
 
-	if (f12Flag2)
-	{
-		a=v60.reg[f12Op2&0x1F];
-		b=v60.reg[(f12Op2&0x1F)+1];
-	}
-	else
-	{
-		a=MemRead32(f12Op2);
-		b=MemRead32(f12Op2+4);
+	if (f12Flag2) {
+		a = v60.reg[f12Op2 & 0x1F];
+		b = v60.reg[(f12Op2 & 0x1F) + 1];
+	} else {
+		a = MemRead32(f12Op2);
+		b = MemRead32(f12Op2 + 4);
 	}
 
-	dv = ((UINT64)b<<32) | ((UINT64)a);
+	dv = ((UINT64)b << 32) | ((UINT64)a);
 
 	a = dv / (INT64)((INT32)f12Op1);
 	b = dv % (INT64)((INT32)f12Op1);
 
-	_S = ((a & 0x80000000)!=0);
+	_S = ((a & 0x80000000) != 0);
 	_Z = (a == 0);
 
-	if (f12Flag2)
-	{
-		v60.reg[f12Op2&0x1F]=a;
-		v60.reg[(f12Op2&0x1F)+1]=b;
-	}
-	else
-	{
-		MemWrite32(f12Op2,a);
-		MemWrite32(f12Op2+4,b);
+	if (f12Flag2) {
+		v60.reg[f12Op2 & 0x1F] = a;
+		v60.reg[(f12Op2 & 0x1F) + 1] = b;
+	} else {
+		MemWrite32(f12Op2, a);
+		MemWrite32(f12Op2 + 4, b);
 	}
 
 	F12END();
@@ -631,55 +587,48 @@ static UINT32 opDIVX(void)
 
 static UINT32 opDIVUX(void)
 {
-	UINT32 a,b;
+	UINT32 a, b;
 	UINT64 dv;
 
-	F12DecodeOperands(ReadAM,2,ReadAMAddress,3);
+	F12DecodeOperands(ReadAM, 2, ReadAMAddress, 3);
 
-	if (f12Flag2)
-	{
-		a=v60.reg[f12Op2&0x1F];
-		b=v60.reg[(f12Op2&0x1F)+1];
-	}
-	else
-	{
-		a=MemRead32(f12Op2);
-		b=MemRead32(f12Op2+4);
+	if (f12Flag2) {
+		a = v60.reg[f12Op2 & 0x1F];
+		b = v60.reg[(f12Op2 & 0x1F) + 1];
+	} else {
+		a = MemRead32(f12Op2);
+		b = MemRead32(f12Op2 + 4);
 	}
 
-	dv = (UINT64)(((UINT64)b<<32) | (UINT64)a);
+	dv = (UINT64)(((UINT64)b << 32) | (UINT64)a);
 	a = (UINT32)(dv / (UINT64)f12Op1);
 	b = (UINT32)(dv % (UINT64)f12Op1);
 
 	_S = ((a & 0x80000000) != 0);
 	_Z = (a == 0);
 
-	if (f12Flag2)
-	{
-		v60.reg[f12Op2&0x1F]=a;
-		v60.reg[(f12Op2&0x1F)+1]=b;
-	}
-	else
-	{
-		MemWrite32(f12Op2,a);
-		MemWrite32(f12Op2+4,b);
+	if (f12Flag2) {
+		v60.reg[f12Op2 & 0x1F] = a;
+		v60.reg[(f12Op2 & 0x1F) + 1] = b;
+	} else {
+		MemWrite32(f12Op2, a);
+		MemWrite32(f12Op2 + 4, b);
 	}
 
 	F12END();
 }
 
-
 static UINT32 opDIVUB(void) /* TRUSTED */
 {
 	UINT8 appb;
-	F12DecodeOperands(ReadAM,0,ReadAMAddress,0);
+	F12DecodeOperands(ReadAM, 0, ReadAMAddress, 0);
 
 	F12LOADOP2BYTE();
 
 	_OV = 0;
-	if (f12Op1)	appb /= (UINT8)f12Op1;
+	if (f12Op1) appb /= (UINT8)f12Op1;
 	_Z = (appb == 0);
-	_S = ((appb & 0x80)!=0);
+	_S = ((appb & 0x80) != 0);
 
 	F12STOREOP2BYTE();
 	F12END();
@@ -688,14 +637,14 @@ static UINT32 opDIVUB(void) /* TRUSTED */
 static UINT32 opDIVUH(void) /* TRUSTED */
 {
 	UINT16 apph;
-	F12DecodeOperands(ReadAM,1,ReadAMAddress,1);
+	F12DecodeOperands(ReadAM, 1, ReadAMAddress, 1);
 
 	F12LOADOP2HALF();
 
 	_OV = 0;
-	if (f12Op1)	apph /= (UINT16)f12Op1;
+	if (f12Op1) apph /= (UINT16)f12Op1;
 	_Z = (apph == 0);
-	_S = ((apph & 0x8000)!=0);
+	_S = ((apph & 0x8000) != 0);
 
 	F12STOREOP2HALF();
 	F12END();
@@ -704,14 +653,14 @@ static UINT32 opDIVUH(void) /* TRUSTED */
 static UINT32 opDIVUW(void) /* TRUSTED */
 {
 	UINT32 appw;
-	F12DecodeOperands(ReadAM,2,ReadAMAddress,2);
+	F12DecodeOperands(ReadAM, 2, ReadAMAddress, 2);
 
 	F12LOADOP2WORD();
 
 	_OV = 0;
-	if (f12Op1)	appw /= f12Op1;
+	if (f12Op1) appw /= f12Op1;
 	_Z = (appw == 0);
-	_S = ((appw & 0x80000000)!=0);
+	_S = ((appw & 0x80000000) != 0);
 
 	F12STOREOP2WORD();
 	F12END();
@@ -719,11 +668,10 @@ static UINT32 opDIVUW(void) /* TRUSTED */
 
 static UINT32 opINB(void)
 {
-	F12DecodeFirstOperand(ReadAMAddress,0);
-	modWriteValB=PortRead8(f12Op1);
+	F12DecodeFirstOperand(ReadAMAddress, 0);
+	modWriteValB = PortRead8(f12Op1);
 
-	if ( v60_stall_io )
-	{
+	if (v60_stall_io) {
 		v60_stall_io = 0;
 		return 0;
 	}
@@ -734,11 +682,10 @@ static UINT32 opINB(void)
 
 static UINT32 opINH(void)
 {
-	F12DecodeFirstOperand(ReadAMAddress,1);
-	modWriteValH=PortRead16(f12Op1);
+	F12DecodeFirstOperand(ReadAMAddress, 1);
+	modWriteValH = PortRead16(f12Op1);
 
-	if ( v60_stall_io )
-	{
+	if (v60_stall_io) {
 		v60_stall_io = 0;
 		return 0;
 	}
@@ -749,11 +696,10 @@ static UINT32 opINH(void)
 
 static UINT32 opINW(void)
 {
-	F12DecodeFirstOperand(ReadAMAddress,2);
-	modWriteValW=PortRead32(f12Op1);
+	F12DecodeFirstOperand(ReadAMAddress, 2);
+	modWriteValW = PortRead32(f12Op1);
 
-	if ( v60_stall_io )
-	{
+	if (v60_stall_io) {
 		v60_stall_io = 0;
 		return 0;
 	}
@@ -764,16 +710,13 @@ static UINT32 opINW(void)
 
 static UINT32 opLDPR(void)
 {
-	F12DecodeOperands(ReadAMAddress,2,ReadAM,2);
-	if (f12Op2 >= 0 && f12Op2 <= 28)
-	{
-	  if (f12Flag1 &&(!(OpRead8(PC + 1)&0x80 && OpRead8(PC + 2)==0xf4 ) ))
+	F12DecodeOperands(ReadAMAddress, 2, ReadAM, 2);
+	if (f12Op2 >= 0 && f12Op2 <= 28) {
+		if (f12Flag1 && (!(OpRead8(PC + 1) & 0x80 && OpRead8(PC + 2) == 0xf4)))
 			v60.reg[f12Op2 + 36] = v60.reg[f12Op1];
 		else
 			v60.reg[f12Op2 + 36] = f12Op1;
-	}
-	else
-	{
+	} else {
 		fatalerror("Invalid operand on LDPR PC=%x", PC);
 	}
 	F12END();
@@ -782,7 +725,7 @@ static UINT32 opLDPR(void)
 static UINT32 opLDTASK(void)
 {
 	int i;
-	F12DecodeOperands(ReadAMAddress,2,ReadAM,2);
+	F12DecodeOperands(ReadAMAddress, 2, ReadAM, 2);
 
 	v60WritePSW(v60ReadPSW() & 0xefffffff);
 
@@ -790,19 +733,19 @@ static UINT32 opLDTASK(void)
 
 	TKCW = MemRead32(f12Op2);
 	f12Op2 += 4;
-	if(SYCW & 0x100) {
+	if (SYCW & 0x100) {
 		L0SP = MemRead32(f12Op2);
 		f12Op2 += 4;
 	}
-	if(SYCW & 0x200) {
+	if (SYCW & 0x200) {
 		L1SP = MemRead32(f12Op2);
 		f12Op2 += 4;
 	}
-	if(SYCW & 0x400) {
+	if (SYCW & 0x400) {
 		L2SP = MemRead32(f12Op2);
 		f12Op2 += 4;
 	}
-	if(SYCW & 0x800) {
+	if (SYCW & 0x800) {
 		L3SP = MemRead32(f12Op2);
 		f12Op2 += 4;
 	}
@@ -810,8 +753,8 @@ static UINT32 opLDTASK(void)
 	v60ReloadStack();
 
 	/* 31 registers supported, _not_ 32 */
-	for(i=0; i<31; i++)
-		if(f12Op1 & (1<<i)) {
+	for (i = 0; i < 31; i++)
+		if (f12Op1 & (1 << i)) {
 			v60.reg[i] = MemRead32(f12Op2);
 			f12Op2 += 4;
 		}
@@ -823,30 +766,24 @@ static UINT32 opLDTASK(void)
 
 static UINT32 opMOVD(void) /* TRUSTED */
 {
-	UINT32 a,b;
+	UINT32 a, b;
 
-	F12DecodeOperands(ReadAMAddress,3,ReadAMAddress,3);
+	F12DecodeOperands(ReadAMAddress, 3, ReadAMAddress, 3);
 
-	if (f12Flag1)
-	{
-		a=v60.reg[f12Op1&0x1F];
-		b=v60.reg[(f12Op1&0x1F)+1];
-	}
-	else
-	{
-		a=MemRead32(f12Op1);
-		b=MemRead32(f12Op1+4);
+	if (f12Flag1) {
+		a = v60.reg[f12Op1 & 0x1F];
+		b = v60.reg[(f12Op1 & 0x1F) + 1];
+	} else {
+		a = MemRead32(f12Op1);
+		b = MemRead32(f12Op1 + 4);
 	}
 
-	if (f12Flag2)
-	{
-		v60.reg[f12Op2&0x1F]=a;
-		v60.reg[(f12Op2&0x1F)+1]=b;
-	}
-	else
-	{
-		MemWrite32(f12Op2,a);
-		MemWrite32(f12Op2+4,b);
+	if (f12Flag2) {
+		v60.reg[f12Op2 & 0x1F] = a;
+		v60.reg[(f12Op2 & 0x1F) + 1] = b;
+	} else {
+		MemWrite32(f12Op2, a);
+		MemWrite32(f12Op2 + 4, b);
 	}
 
 	F12END();
@@ -854,7 +791,7 @@ static UINT32 opMOVD(void) /* TRUSTED */
 
 static UINT32 opMOVB(void) /* TRUSTED */
 {
-	F12DecodeFirstOperand(ReadAM,0);
+	F12DecodeFirstOperand(ReadAM, 0);
 	modWriteValB = (UINT8)f12Op1;
 	F12WriteSecondOperand(0);
 	F12END();
@@ -862,7 +799,7 @@ static UINT32 opMOVB(void) /* TRUSTED */
 
 static UINT32 opMOVH(void) /* TRUSTED */
 {
-	F12DecodeFirstOperand(ReadAM,1);
+	F12DecodeFirstOperand(ReadAM, 1);
 	modWriteValH = (UINT16)f12Op1;
 	F12WriteSecondOperand(1);
 	F12END();
@@ -870,7 +807,7 @@ static UINT32 opMOVH(void) /* TRUSTED */
 
 static UINT32 opMOVW(void) /* TRUSTED */
 {
-	F12DecodeFirstOperand(ReadAM,2);
+	F12DecodeFirstOperand(ReadAM, 2);
 	modWriteValW = f12Op1;
 	F12WriteSecondOperand(2);
 	F12END();
@@ -878,7 +815,7 @@ static UINT32 opMOVW(void) /* TRUSTED */
 
 static UINT32 opMOVEAB(void) /* TRUSTED */
 {
-	F12DecodeFirstOperand(ReadAMAddress,0);
+	F12DecodeFirstOperand(ReadAMAddress, 0);
 	modWriteValW = f12Op1;
 	F12WriteSecondOperand(2);
 	F12END();
@@ -886,7 +823,7 @@ static UINT32 opMOVEAB(void) /* TRUSTED */
 
 static UINT32 opMOVEAH(void) /* TRUSTED */
 {
-	F12DecodeFirstOperand(ReadAMAddress,1);
+	F12DecodeFirstOperand(ReadAMAddress, 1);
 	modWriteValW = f12Op1;
 	F12WriteSecondOperand(2);
 	F12END();
@@ -894,7 +831,7 @@ static UINT32 opMOVEAH(void) /* TRUSTED */
 
 static UINT32 opMOVEAW(void) /* TRUSTED */
 {
-	F12DecodeFirstOperand(ReadAMAddress,2);
+	F12DecodeFirstOperand(ReadAMAddress, 2);
 	modWriteValW = f12Op1;
 	F12WriteSecondOperand(2);
 	F12END();
@@ -902,39 +839,39 @@ static UINT32 opMOVEAW(void) /* TRUSTED */
 
 static UINT32 opMOVSBH(void) /* TRUSTED */
 {
-	F12DecodeFirstOperand(ReadAM,0);
-	modWriteValH = (INT8)(f12Op1&0xFF);
+	F12DecodeFirstOperand(ReadAM, 0);
+	modWriteValH = (INT8)(f12Op1 & 0xFF);
 	F12WriteSecondOperand(1);
 	F12END();
 }
 
 static UINT32 opMOVSBW(void) /* TRUSTED */
 {
-	F12DecodeFirstOperand(ReadAM,0);
-	modWriteValW = (INT8)(f12Op1&0xFF);
+	F12DecodeFirstOperand(ReadAM, 0);
+	modWriteValW = (INT8)(f12Op1 & 0xFF);
 	F12WriteSecondOperand(2);
 	F12END();
 }
 
 static UINT32 opMOVSHW(void) /* TRUSTED */
 {
-	F12DecodeFirstOperand(ReadAM,1);
-	modWriteValW = (INT16)(f12Op1&0xFFFF);
+	F12DecodeFirstOperand(ReadAM, 1);
+	modWriteValW = (INT16)(f12Op1 & 0xFFFF);
 	F12WriteSecondOperand(2);
 	F12END();
 }
 
 static UINT32 opMOVTHB(void)
 {
-	F12DecodeFirstOperand(ReadAM,1);
-	modWriteValB = (UINT8)(f12Op1&0xFF);
+	F12DecodeFirstOperand(ReadAM, 1);
+	modWriteValB = (UINT8)(f12Op1 & 0xFF);
 
 	/*
 	 * Check for overflow: the truncated bits must match the sign
 	 *  of the result, otherwise overflow
 	 */
-	if (((modWriteValB&0x80)==0x80 && ((f12Op1&0xFF00)==0xFF00)) ||
-		  ((modWriteValB&0x80)==0 && ((f12Op1&0xFF00)==0x0000)))
+	if (((modWriteValB & 0x80) == 0x80 && ((f12Op1 & 0xFF00) == 0xFF00)) ||
+		((modWriteValB & 0x80) == 0 && ((f12Op1 & 0xFF00) == 0x0000)))
 		_OV = 0;
 	else
 		_OV = 1;
@@ -945,15 +882,15 @@ static UINT32 opMOVTHB(void)
 
 static UINT32 opMOVTWB(void)
 {
-	F12DecodeFirstOperand(ReadAM,2);
-	modWriteValB = (UINT8)(f12Op1&0xFF);
+	F12DecodeFirstOperand(ReadAM, 2);
+	modWriteValB = (UINT8)(f12Op1 & 0xFF);
 
 	/*
 	 * Check for overflow: the truncated bits must match the sign
 	 *  of the result, otherwise overflow
 	 */
-	if (((modWriteValB&0x80)==0x80 && ((f12Op1&0xFFFFFF00)==0xFFFFFF00)) ||
-		  ((modWriteValB&0x80)==0 && ((f12Op1&0xFFFFFF00)==0x00000000)))
+	if (((modWriteValB & 0x80) == 0x80 && ((f12Op1 & 0xFFFFFF00) == 0xFFFFFF00)) ||
+		((modWriteValB & 0x80) == 0 && ((f12Op1 & 0xFFFFFF00) == 0x00000000)))
 		_OV = 0;
 	else
 		_OV = 1;
@@ -964,15 +901,15 @@ static UINT32 opMOVTWB(void)
 
 static UINT32 opMOVTWH(void)
 {
-	F12DecodeFirstOperand(ReadAM,2);
-	modWriteValH = (UINT16)(f12Op1&0xFFFF);
+	F12DecodeFirstOperand(ReadAM, 2);
+	modWriteValH = (UINT16)(f12Op1 & 0xFFFF);
 
 	/*
 	 * Check for overflow: the truncated bits must match the sign
 	 *  of the result, otherwise overflow
 	 */
-	if (((modWriteValH&0x8000)==0x8000 && ((f12Op1&0xFFFF0000)==0xFFFF0000)) ||
-		  ((modWriteValH&0x8000)==0 && ((f12Op1&0xFFFF0000)==0x00000000)))
+	if (((modWriteValH & 0x8000) == 0x8000 && ((f12Op1 & 0xFFFF0000) == 0xFFFF0000)) ||
+		((modWriteValH & 0x8000) == 0 && ((f12Op1 & 0xFFFF0000) == 0x00000000)))
 		_OV = 0;
 	else
 		_OV = 1;
@@ -981,10 +918,9 @@ static UINT32 opMOVTWH(void)
 	F12END();
 }
 
-
 static UINT32 opMOVZBH(void) /* TRUSTED */
 {
-	F12DecodeFirstOperand(ReadAM,0);
+	F12DecodeFirstOperand(ReadAM, 0);
 	modWriteValH = (UINT16)f12Op1;
 	F12WriteSecondOperand(1);
 	F12END();
@@ -992,7 +928,7 @@ static UINT32 opMOVZBH(void) /* TRUSTED */
 
 static UINT32 opMOVZBW(void) /* TRUSTED */
 {
-	F12DecodeFirstOperand(ReadAM,0);
+	F12DecodeFirstOperand(ReadAM, 0);
 	modWriteValW = f12Op1;
 	F12WriteSecondOperand(2);
 	F12END();
@@ -1000,7 +936,7 @@ static UINT32 opMOVZBW(void) /* TRUSTED */
 
 static UINT32 opMOVZHW(void) /* TRUSTED */
 {
-	F12DecodeFirstOperand(ReadAM,1);
+	F12DecodeFirstOperand(ReadAM, 1);
 	modWriteValW = f12Op1;
 	F12WriteSecondOperand(2);
 	F12END();
@@ -1010,16 +946,16 @@ static UINT32 opMULB(void)
 {
 	UINT8 appb;
 	UINT32 tmp;
-	F12DecodeOperands(ReadAM,0,ReadAMAddress,0);
+	F12DecodeOperands(ReadAM, 0, ReadAMAddress, 0);
 
 	F12LOADOP2BYTE();
 
 	/* @@@ OV not set!! */
-	tmp=(INT8)appb * (INT32)(INT8)f12Op1;
+	tmp = (INT8)appb * (INT32)(INT8)f12Op1;
 	appb = tmp;
 	_Z = (appb == 0);
-	_S = ((appb & 0x80)!=0);
-	_OV = ((tmp >> 8)!=0);
+	_S = ((appb & 0x80) != 0);
+	_OV = ((tmp >> 8) != 0);
 
 	F12STOREOP2BYTE();
 	F12END();
@@ -1029,16 +965,16 @@ static UINT32 opMULH(void)
 {
 	UINT16 apph;
 	UINT32 tmp;
-	F12DecodeOperands(ReadAM,1,ReadAMAddress,1);
+	F12DecodeOperands(ReadAM, 1, ReadAMAddress, 1);
 
 	F12LOADOP2HALF();
 
 	/* @@@ OV not set!! */
-	tmp=(INT16)apph * (INT32)(INT16)f12Op1;
+	tmp = (INT16)apph * (INT32)(INT16)f12Op1;
 	apph = tmp;
 	_Z = (apph == 0);
-	_S = ((apph & 0x8000)!=0);
-	_OV = ((tmp >> 16)!=0);
+	_S = ((apph & 0x8000) != 0);
+	_OV = ((tmp >> 16) != 0);
 
 	F12STOREOP2HALF();
 	F12END();
@@ -1048,15 +984,15 @@ static UINT32 opMULW(void)
 {
 	UINT32 appw;
 	UINT64 tmp;
-	F12DecodeOperands(ReadAM,2,ReadAMAddress,2);
+	F12DecodeOperands(ReadAM, 2, ReadAMAddress, 2);
 
 	F12LOADOP2WORD();
 
 	/* @@@ OV not set!! */
-	tmp=(INT32)appw * (INT64)(INT32)f12Op1;
+	tmp = (INT32)appw * (INT64)(INT32)f12Op1;
 	appw = tmp;
 	_Z = (appw == 0);
-	_S = ((appw & 0x80000000)!=0);
+	_S = ((appw & 0x80000000) != 0);
 	_OV = ((tmp >> 32) != 0);
 
 	F12STOREOP2WORD();
@@ -1067,7 +1003,7 @@ static UINT32 opMULUB(void)
 {
 	UINT8 appb;
 	UINT32 tmp;
-	F12DecodeOperands(ReadAM,0,ReadAMAddress,0);
+	F12DecodeOperands(ReadAM, 0, ReadAMAddress, 0);
 
 	F12LOADOP2BYTE();
 
@@ -1075,8 +1011,8 @@ static UINT32 opMULUB(void)
 	tmp = appb * (UINT8)f12Op1;
 	appb = tmp;
 	_Z = (appb == 0);
-	_S = ((appb & 0x80)!=0);
-	_OV = ((tmp >> 8)!=0);
+	_S = ((appb & 0x80) != 0);
+	_OV = ((tmp >> 8) != 0);
 
 	F12STOREOP2BYTE();
 	F12END();
@@ -1086,16 +1022,16 @@ static UINT32 opMULUH(void)
 {
 	UINT16 apph;
 	UINT32 tmp;
-	F12DecodeOperands(ReadAM,1,ReadAMAddress,1);
+	F12DecodeOperands(ReadAM, 1, ReadAMAddress, 1);
 
 	F12LOADOP2HALF();
 
 	/* @@@ OV not set!! */
-	tmp=apph * (UINT16)f12Op1;
+	tmp = apph * (UINT16)f12Op1;
 	apph = tmp;
 	_Z = (apph == 0);
-	_S = ((apph & 0x8000)!=0);
-	_OV = ((tmp >> 16)!=0);
+	_S = ((apph & 0x8000) != 0);
+	_OV = ((tmp >> 16) != 0);
 
 	F12STOREOP2HALF();
 	F12END();
@@ -1105,16 +1041,16 @@ static UINT32 opMULUW(void)
 {
 	UINT32 appw;
 	UINT64 tmp;
-	F12DecodeOperands(ReadAM,2,ReadAMAddress,2);
+	F12DecodeOperands(ReadAM, 2, ReadAMAddress, 2);
 
 	F12LOADOP2WORD();
 
 	/* @@@ OV not set!! */
-	tmp=(UINT64)appw * (UINT64)f12Op1;
+	tmp = (UINT64)appw * (UINT64)f12Op1;
 	appw = tmp;
 	_Z = (appw == 0);
-	_S = ((appw & 0x80000000)!=0);
-	_OV = ((tmp >> 32)!=0);
+	_S = ((appw & 0x80000000) != 0);
+	_OV = ((tmp >> 32) != 0);
 
 	F12STOREOP2WORD();
 	F12END();
@@ -1122,7 +1058,7 @@ static UINT32 opMULUW(void)
 
 static UINT32 opNEGB(void) /* TRUSTED  (C too!)*/
 {
-	F12DecodeFirstOperand(ReadAM,0);
+	F12DecodeFirstOperand(ReadAM, 0);
 
 	modWriteValB = 0;
 	SUBB(modWriteValB, (INT8)f12Op1);
@@ -1133,7 +1069,7 @@ static UINT32 opNEGB(void) /* TRUSTED  (C too!)*/
 
 static UINT32 opNEGH(void) /* TRUSTED  (C too!)*/
 {
-	F12DecodeFirstOperand(ReadAM,1);
+	F12DecodeFirstOperand(ReadAM, 1);
 
 	modWriteValH = 0;
 	SUBW(modWriteValH, (INT16)f12Op1);
@@ -1144,7 +1080,7 @@ static UINT32 opNEGH(void) /* TRUSTED  (C too!)*/
 
 static UINT32 opNEGW(void) /* TRUSTED  (C too!)*/
 {
-	F12DecodeFirstOperand(ReadAM,2);
+	F12DecodeFirstOperand(ReadAM, 2);
 
 	modWriteValW = 0;
 	SUBL(modWriteValW, (INT32)f12Op1);
@@ -1155,12 +1091,12 @@ static UINT32 opNEGW(void) /* TRUSTED  (C too!)*/
 
 static UINT32 opNOTB(void) /* TRUSTED */
 {
-	F12DecodeFirstOperand(ReadAM,0);
-	modWriteValB=~f12Op1;
+	F12DecodeFirstOperand(ReadAM, 0);
+	modWriteValB = ~f12Op1;
 
-	_OV=0;
-	_S=((modWriteValB&0x80)!=0);
-	_Z=(modWriteValB==0);
+	_OV = 0;
+	_S = ((modWriteValB & 0x80) != 0);
+	_Z = (modWriteValB == 0);
 
 	F12WriteSecondOperand(0);
 	F12END();
@@ -1168,12 +1104,12 @@ static UINT32 opNOTB(void) /* TRUSTED */
 
 static UINT32 opNOTH(void) /* TRUSTED */
 {
-	F12DecodeFirstOperand(ReadAM,1);
-	modWriteValH=~f12Op1;
+	F12DecodeFirstOperand(ReadAM, 1);
+	modWriteValH = ~f12Op1;
 
-	_OV=0;
-	_S=((modWriteValH&0x8000)!=0);
-	_Z=(modWriteValH==0);
+	_OV = 0;
+	_S = ((modWriteValH & 0x8000) != 0);
+	_Z = (modWriteValH == 0);
 
 	F12WriteSecondOperand(1);
 	F12END();
@@ -1181,12 +1117,12 @@ static UINT32 opNOTH(void) /* TRUSTED */
 
 static UINT32 opNOTW(void) /* TRUSTED */
 {
-	F12DecodeFirstOperand(ReadAM,2);
-	modWriteValW=~f12Op1;
+	F12DecodeFirstOperand(ReadAM, 2);
+	modWriteValW = ~f12Op1;
 
-	_OV=0;
-	_S=((modWriteValW&0x80000000)!=0);
-	_Z=(modWriteValW==0);
+	_OV = 0;
+	_S = ((modWriteValW & 0x80000000) != 0);
+	_Z = (modWriteValW == 0);
 
 	F12WriteSecondOperand(2);
 	F12END();
@@ -1195,17 +1131,17 @@ static UINT32 opNOTW(void) /* TRUSTED */
 static UINT32 opNOT1(void) /* TRUSTED */
 {
 	UINT32 appw;
-	F12DecodeOperands(ReadAM,2,ReadAMAddress,2);
+	F12DecodeOperands(ReadAM, 2, ReadAMAddress, 2);
 
 	F12LOADOP2WORD();
 
-	_CY = ((appw & (1<<f12Op1))!=0);
+	_CY = ((appw & (1 << f12Op1)) != 0);
 	_Z = !(_CY);
 
 	if (_CY)
-		appw &= ~(1<<f12Op1);
+		appw &= ~(1 << f12Op1);
 	else
-		appw |= (1<<f12Op1);
+		appw |= (1 << f12Op1);
 
 	F12STOREOP2WORD();
 	F12END();
@@ -1214,7 +1150,7 @@ static UINT32 opNOT1(void) /* TRUSTED */
 static UINT32 opORB(void) /* TRUSTED  (C too!)*/
 {
 	UINT8 appb;
-	F12DecodeOperands(ReadAM,0,ReadAMAddress,0);
+	F12DecodeOperands(ReadAM, 0, ReadAMAddress, 0);
 
 	F12LOADOP2BYTE();
 
@@ -1227,7 +1163,7 @@ static UINT32 opORB(void) /* TRUSTED  (C too!)*/
 static UINT32 opORH(void) /* TRUSTED (C too!)*/
 {
 	UINT16 apph;
-	F12DecodeOperands(ReadAM,1,ReadAMAddress,1);
+	F12DecodeOperands(ReadAM, 1, ReadAMAddress, 1);
 
 	F12LOADOP2HALF();
 
@@ -1240,7 +1176,7 @@ static UINT32 opORH(void) /* TRUSTED (C too!)*/
 static UINT32 opORW(void) /* TRUSTED (C too!) */
 {
 	UINT32 appw;
-	F12DecodeOperands(ReadAM,2,ReadAMAddress,2);
+	F12DecodeOperands(ReadAM, 2, ReadAMAddress, 2);
 
 	F12LOADOP2WORD();
 
@@ -1252,37 +1188,37 @@ static UINT32 opORW(void) /* TRUSTED (C too!) */
 
 static UINT32 opOUTB(void)
 {
-	F12DecodeOperands(ReadAM,0,ReadAMAddress,2);
-	PortWrite8(f12Op2,(UINT8)f12Op1);
+	F12DecodeOperands(ReadAM, 0, ReadAMAddress, 2);
+	PortWrite8(f12Op2, (UINT8)f12Op1);
 	F12END();
 }
 
 static UINT32 opOUTH(void)
 {
-	F12DecodeOperands(ReadAM,1,ReadAMAddress,2);
-	PortWrite16(f12Op2,(UINT16)f12Op1);
+	F12DecodeOperands(ReadAM, 1, ReadAMAddress, 2);
+	PortWrite16(f12Op2, (UINT16)f12Op1);
 	F12END();
 }
 
 static UINT32 opOUTW(void)
 {
-	F12DecodeOperands(ReadAM,2,ReadAMAddress,2);
-	PortWrite32(f12Op2,f12Op1);
+	F12DecodeOperands(ReadAM, 2, ReadAMAddress, 2);
+	PortWrite32(f12Op2, f12Op1);
 	F12END();
 }
 
 static UINT32 opREMB(void)
 {
 	UINT8 appb;
-	F12DecodeOperands(ReadAM,0,ReadAMAddress,0);
+	F12DecodeOperands(ReadAM, 0, ReadAMAddress, 0);
 
 	F12LOADOP2BYTE();
 
 	_OV = 0;
 	if (f12Op1)
-		appb= (INT8)appb % (INT8)f12Op1;
+		appb = (INT8)appb % (INT8)f12Op1;
 	_Z = (appb == 0);
-	_S = ((appb & 0x80)!=0);
+	_S = ((appb & 0x80) != 0);
 
 	F12STOREOP2BYTE();
 	F12END();
@@ -1291,15 +1227,15 @@ static UINT32 opREMB(void)
 static UINT32 opREMH(void)
 {
 	UINT16 apph;
-	F12DecodeOperands(ReadAM,1,ReadAMAddress,1);
+	F12DecodeOperands(ReadAM, 1, ReadAMAddress, 1);
 
 	F12LOADOP2HALF();
 
 	_OV = 0;
 	if (f12Op1)
-		apph=(INT16)apph % (INT16)f12Op1;
+		apph = (INT16)apph % (INT16)f12Op1;
 	_Z = (apph == 0);
-	_S = ((apph & 0x8000)!=0);
+	_S = ((apph & 0x8000) != 0);
 
 	F12STOREOP2HALF();
 	F12END();
@@ -1308,15 +1244,15 @@ static UINT32 opREMH(void)
 static UINT32 opREMW(void)
 {
 	UINT32 appw;
-	F12DecodeOperands(ReadAM,2,ReadAMAddress,2);
+	F12DecodeOperands(ReadAM, 2, ReadAMAddress, 2);
 
 	F12LOADOP2WORD();
 
 	_OV = 0;
 	if (f12Op1)
-		appw=(INT32)appw % (INT32)f12Op1;
+		appw = (INT32)appw % (INT32)f12Op1;
 	_Z = (appw == 0);
-	_S = ((appw & 0x80000000)!=0);
+	_S = ((appw & 0x80000000) != 0);
 
 	F12STOREOP2WORD();
 	F12END();
@@ -1325,7 +1261,7 @@ static UINT32 opREMW(void)
 static UINT32 opREMUB(void)
 {
 	UINT8 appb;
-	F12DecodeOperands(ReadAM,0,ReadAMAddress,0);
+	F12DecodeOperands(ReadAM, 0, ReadAMAddress, 0);
 
 	F12LOADOP2BYTE();
 
@@ -1333,7 +1269,7 @@ static UINT32 opREMUB(void)
 	if (f12Op1)
 		appb %= (UINT8)f12Op1;
 	_Z = (appb == 0);
-	_S = ((appb & 0x80)!=0);
+	_S = ((appb & 0x80) != 0);
 
 	F12STOREOP2BYTE();
 	F12END();
@@ -1342,7 +1278,7 @@ static UINT32 opREMUB(void)
 static UINT32 opREMUH(void)
 {
 	UINT16 apph;
-	F12DecodeOperands(ReadAM,1,ReadAMAddress,1);
+	F12DecodeOperands(ReadAM, 1, ReadAMAddress, 1);
 
 	F12LOADOP2HALF();
 
@@ -1350,7 +1286,7 @@ static UINT32 opREMUH(void)
 	if (f12Op1)
 		apph %= (UINT16)f12Op1;
 	_Z = (apph == 0);
-	_S = ((apph & 0x8000)!=0);
+	_S = ((apph & 0x8000) != 0);
 
 	F12STOREOP2HALF();
 	F12END();
@@ -1359,7 +1295,7 @@ static UINT32 opREMUH(void)
 static UINT32 opREMUW(void)
 {
 	UINT32 appw;
-	F12DecodeOperands(ReadAM,2,ReadAMAddress,2);
+	F12DecodeOperands(ReadAM, 2, ReadAMAddress, 2);
 
 	F12LOADOP2WORD();
 
@@ -1367,7 +1303,7 @@ static UINT32 opREMUW(void)
 	if (f12Op1)
 		appw %= f12Op1;
 	_Z = (appw == 0);
-	_S = ((appw & 0x80000000)!=0);
+	_S = ((appw & 0x80000000) != 0);
 
 	F12STOREOP2WORD();
 	F12END();
@@ -1376,34 +1312,30 @@ static UINT32 opREMUW(void)
 static UINT32 opROTB(void) /* TRUSTED */
 {
 	UINT8 appb;
-	INT8 i,count;
+	INT8 i, count;
 
-	F12DecodeOperands(ReadAM,0,ReadAMAddress,0);
+	F12DecodeOperands(ReadAM, 0, ReadAMAddress, 0);
 
 	F12LOADOP2BYTE();
 
-	count=(INT8)(f12Op1&0xFF);
-	if (count>0)
-	{
-		for (i=0;i<count;i++)
-			appb = (appb<<1) | ((appb&0x80) >> 7);
+	count = (INT8)(f12Op1 & 0xFF);
+	if (count > 0) {
+		for (i = 0; i < count; i++)
+			appb = (appb << 1) | ((appb & 0x80) >> 7);
 
-		_CY=(appb&0x1)!=0;
-	}
-	else if (count<0)
-	{
-		count=-count;
-		for (i=0;i<count;i++)
-			appb = (appb>>1) | ((appb&0x1) << 7);
+		_CY = (appb & 0x1) != 0;
+	} else if (count < 0) {
+		count = -count;
+		for (i = 0; i < count; i++)
+			appb = (appb >> 1) | ((appb & 0x1) << 7);
 
-		_CY=(appb&0x80)!=0;
-	}
-	else
-		_CY=0;
+		_CY = (appb & 0x80) != 0;
+	} else
+		_CY = 0;
 
-	_OV=0;
-	_S=(appb&0x80)!=0;
-	_Z=(appb==0);
+	_OV = 0;
+	_S = (appb & 0x80) != 0;
+	_Z = (appb == 0);
 
 	F12STOREOP2BYTE();
 	F12END();
@@ -1412,34 +1344,30 @@ static UINT32 opROTB(void) /* TRUSTED */
 static UINT32 opROTH(void) /* TRUSTED */
 {
 	UINT16 apph;
-	INT8 i,count;
+	INT8 i, count;
 
-	F12DecodeOperands(ReadAM,0,ReadAMAddress,1);
+	F12DecodeOperands(ReadAM, 0, ReadAMAddress, 1);
 
 	F12LOADOP2HALF();
 
-	count=(INT8)(f12Op1&0xFF);
-	if (count>0)
-	{
-		for (i=0;i<count;i++)
-			apph = (apph<<1) | ((apph&0x8000) >> 15);
+	count = (INT8)(f12Op1 & 0xFF);
+	if (count > 0) {
+		for (i = 0; i < count; i++)
+			apph = (apph << 1) | ((apph & 0x8000) >> 15);
 
-		_CY=(apph&0x1)!=0;
-	}
-	else if (count<0)
-	{
-		count=-count;
-		for (i=0;i<count;i++)
-			apph = (apph>>1) | ((apph&0x1) << 15);
+		_CY = (apph & 0x1) != 0;
+	} else if (count < 0) {
+		count = -count;
+		for (i = 0; i < count; i++)
+			apph = (apph >> 1) | ((apph & 0x1) << 15);
 
-		_CY=(apph&0x8000)!=0;
-	}
-	else
-		_CY=0;
+		_CY = (apph & 0x8000) != 0;
+	} else
+		_CY = 0;
 
-	_OV=0;
-	_S=(apph&0x8000)!=0;
-	_Z=(apph==0);
+	_OV = 0;
+	_S = (apph & 0x8000) != 0;
+	_Z = (apph == 0);
 
 	F12STOREOP2HALF();
 	F12END();
@@ -1448,34 +1376,30 @@ static UINT32 opROTH(void) /* TRUSTED */
 static UINT32 opROTW(void) /* TRUSTED */
 {
 	UINT32 appw;
-	INT8 i,count;
+	INT8 i, count;
 
-	F12DecodeOperands(ReadAM,0,ReadAMAddress,2);
+	F12DecodeOperands(ReadAM, 0, ReadAMAddress, 2);
 
 	F12LOADOP2WORD();
 
-	count=(INT8)(f12Op1&0xFF);
-	if (count>0)
-	{
-		for (i=0;i<count;i++)
-			appw = (appw<<1) | ((appw&0x80000000) >> 31);
+	count = (INT8)(f12Op1 & 0xFF);
+	if (count > 0) {
+		for (i = 0; i < count; i++)
+			appw = (appw << 1) | ((appw & 0x80000000) >> 31);
 
-		_CY=(appw&0x1)!=0;
-	}
-	else if (count<0)
-	{
-		count=-count;
-		for (i=0;i<count;i++)
-			appw = (appw>>1) | ((appw&0x1) << 31);
+		_CY = (appw & 0x1) != 0;
+	} else if (count < 0) {
+		count = -count;
+		for (i = 0; i < count; i++)
+			appw = (appw >> 1) | ((appw & 0x1) << 31);
 
-		_CY=(appw&0x80000000)!=0;
-	}
-	else
-		_CY=0;
+		_CY = (appw & 0x80000000) != 0;
+	} else
+		_CY = 0;
 
-	_OV=0;
-	_S=(appw&0x80000000)!=0;
-	_Z=(appw==0);
+	_OV = 0;
+	_S = (appw & 0x80000000) != 0;
+	_Z = (appw == 0);
 
 	F12STOREOP2WORD();
 	F12END();
@@ -1484,39 +1408,33 @@ static UINT32 opROTW(void) /* TRUSTED */
 static UINT32 opROTCB(void) /* TRUSTED */
 {
 	UINT8 appb;
-	INT8 i,cy,count;
+	INT8 i, cy, count;
 
-	F12DecodeOperands(ReadAM,0,ReadAMAddress,0);
+	F12DecodeOperands(ReadAM, 0, ReadAMAddress, 0);
 
 	F12LOADOP2BYTE();
 	NORMALIZEFLAGS();
 
-	count=(INT8)(f12Op1&0xFF);
-	if (count>0)
-	{
-		for (i=0;i<count;i++)
-		{
+	count = (INT8)(f12Op1 & 0xFF);
+	if (count > 0) {
+		for (i = 0; i < count; i++) {
 			cy = _CY;
 			_CY = (UINT8)((appb & 0x80) >> 7);
-			appb = (appb<<1) | cy;
+			appb = (appb << 1) | cy;
 		}
-	}
-	else if (count<0)
-	{
-		count=-count;
-		for (i=0;i<count;i++)
-		{
+	} else if (count < 0) {
+		count = -count;
+		for (i = 0; i < count; i++) {
 			cy = _CY;
 			_CY = (appb & 1);
-			appb = (appb>>1) | (cy << 7);
+			appb = (appb >> 1) | (cy << 7);
 		}
-	}
-	else
+	} else
 		_CY = 0;
 
-	_OV=0;
-	_S=(appb&0x80)!=0;
-	_Z=(appb==0);
+	_OV = 0;
+	_S = (appb & 0x80) != 0;
+	_Z = (appb == 0);
 
 	F12STOREOP2BYTE();
 	F12END();
@@ -1525,39 +1443,33 @@ static UINT32 opROTCB(void) /* TRUSTED */
 static UINT32 opROTCH(void) /* TRUSTED */
 {
 	UINT16 apph;
-	INT8 i,cy,count;
+	INT8 i, cy, count;
 
-	F12DecodeOperands(ReadAM,0,ReadAMAddress,1);
+	F12DecodeOperands(ReadAM, 0, ReadAMAddress, 1);
 
 	F12LOADOP2HALF();
 	NORMALIZEFLAGS();
 
-	count=(INT8)(f12Op1&0xFF);
-	if (count>0)
-	{
-		for (i=0;i<count;i++)
-		{
+	count = (INT8)(f12Op1 & 0xFF);
+	if (count > 0) {
+		for (i = 0; i < count; i++) {
 			cy = _CY;
 			_CY = (UINT8)((apph & 0x8000) >> 15);
-			apph = (apph<<1) | cy;
+			apph = (apph << 1) | cy;
 		}
-	}
-	else if (count<0)
-	{
-		count=-count;
-		for (i=0;i<count;i++)
-		{
+	} else if (count < 0) {
+		count = -count;
+		for (i = 0; i < count; i++) {
 			cy = _CY;
 			_CY = (UINT8)(apph & 1);
-			apph = (apph>>1) | ((UINT16)cy << 15);
+			apph = (apph >> 1) | ((UINT16)cy << 15);
 		}
-	}
-	else
+	} else
 		_CY = 0;
 
-	_OV=0;
-	_S=(apph&0x8000)!=0;
-	_Z=(apph==0);
+	_OV = 0;
+	_S = (apph & 0x8000) != 0;
+	_Z = (apph == 0);
 
 	F12STOREOP2HALF();
 	F12END();
@@ -1566,39 +1478,33 @@ static UINT32 opROTCH(void) /* TRUSTED */
 static UINT32 opROTCW(void) /* TRUSTED */
 {
 	UINT32 appw;
-	INT8 i,cy,count;
+	INT8 i, cy, count;
 
-	F12DecodeOperands(ReadAM,0,ReadAMAddress,2);
+	F12DecodeOperands(ReadAM, 0, ReadAMAddress, 2);
 
 	F12LOADOP2WORD();
 	NORMALIZEFLAGS();
 
-	count=(INT8)(f12Op1&0xFF);
-	if (count>0)
-	{
-		for (i=0;i<count;i++)
-		{
+	count = (INT8)(f12Op1 & 0xFF);
+	if (count > 0) {
+		for (i = 0; i < count; i++) {
 			cy = _CY;
 			_CY = (UINT8)((appw & 0x80000000) >> 31);
-			appw = (appw<<1) | cy;
+			appw = (appw << 1) | cy;
 		}
-	}
-	else if (count<0)
-	{
-		count=-count;
-		for (i=0;i<count;i++)
-		{
+	} else if (count < 0) {
+		count = -count;
+		for (i = 0; i < count; i++) {
 			cy = _CY;
 			_CY = (UINT8)(appw & 1);
-			appw = (appw>>1) | ((UINT32)cy << 31);
+			appw = (appw >> 1) | ((UINT32)cy << 31);
 		}
-	}
-	else
-		_CY=0;
+	} else
+		_CY = 0;
 
-	_OV=0;
-	_S=(appw&0x80000000)!=0;
-	_Z=(appw==0);
+	_OV = 0;
+	_S = (appw & 0x80000000) != 0;
+	_Z = (appw == 0);
 
 	F12STOREOP2WORD();
 	F12END();
@@ -1606,17 +1512,17 @@ static UINT32 opROTCW(void) /* TRUSTED */
 
 static UINT32 opRVBIT(void)
 {
-	F12DecodeFirstOperand(ReadAM,0);
+	F12DecodeFirstOperand(ReadAM, 0);
 
-	modWriteValB =(UINT8)
-								(((f12Op1 & (1<<0)) << 7) |
-								 ((f12Op1 & (1<<1)) << 5) |
-								 ((f12Op1 & (1<<2)) << 3) |
-								 ((f12Op1 & (1<<3)) << 1) |
-								 ((f12Op1 & (1<<4)) >> 1) |
-								 ((f12Op1 & (1<<5)) >> 3) |
-								 ((f12Op1 & (1<<6)) >> 5) |
-								 ((f12Op1 & (1<<7)) >> 7));
+	modWriteValB = (UINT8)
+		(((f12Op1 & (1 << 0)) << 7) |
+		((f12Op1 & (1 << 1)) << 5) |
+		((f12Op1 & (1 << 2)) << 3) |
+		((f12Op1 & (1 << 3)) << 1) |
+		((f12Op1 & (1 << 4)) >> 1) |
+		((f12Op1 & (1 << 5)) >> 3) |
+		((f12Op1 & (1 << 6)) >> 5) |
+		((f12Op1 & (1 << 7)) >> 7));
 
 	F12WriteSecondOperand(0);
 	F12END();
@@ -1624,12 +1530,12 @@ static UINT32 opRVBIT(void)
 
 static UINT32 opRVBYT(void) /* TRUSTED */
 {
-	F12DecodeFirstOperand(ReadAM,2);
+	F12DecodeFirstOperand(ReadAM, 2);
 
 	modWriteValW = ((f12Op1 & 0x000000FF) << 24) |
-								 ((f12Op1 & 0x0000FF00) << 8)  |
-								 ((f12Op1 & 0x00FF0000) >> 8)  |
-								 ((f12Op1 & 0xFF000000) >> 24);
+		((f12Op1 & 0x0000FF00) << 8) |
+		((f12Op1 & 0x00FF0000) >> 8) |
+		((f12Op1 & 0xFF000000) >> 24);
 
 	F12WriteSecondOperand(2);
 	F12END();
@@ -1638,90 +1544,88 @@ static UINT32 opRVBYT(void) /* TRUSTED */
 static UINT32 opSET1(void) /* TRUSTED */
 {
 	UINT32 appw;
-	F12DecodeOperands(ReadAM,2,ReadAMAddress,2);
+	F12DecodeOperands(ReadAM, 2, ReadAMAddress, 2);
 
 	F12LOADOP2WORD();
 
-	_CY = ((appw & (1<<f12Op1))!=0);
+	_CY = ((appw & (1 << f12Op1)) != 0);
 	_Z = !(_CY);
 
-	appw |= (1<<f12Op1);
+	appw |= (1 << f12Op1);
 
 	F12STOREOP2WORD();
 	F12END();
 }
 
-
 static UINT32 opSETF(void)
 {
-	F12DecodeFirstOperand(ReadAM,0);
+	F12DecodeFirstOperand(ReadAM, 0);
 
 	/* Normalize the flags */
 	NORMALIZEFLAGS();
 
-	switch (f12Op1 & 0xF)
-	{
-	case 0:
-		if (!_OV) modWriteValB=0;
-		else modWriteValB=1;
+	switch (f12Op1 & 0xF) {
+	case 0 :
+		if (!_OV) modWriteValB = 0;
+		else modWriteValB = 1;
 		break;
-	case 1:
-		if (_OV) modWriteValB=0;
-		else modWriteValB=1;
+	case 1 :
+		if (_OV) modWriteValB = 0;
+		else modWriteValB = 1;
 		break;
-	case 2:
-		if (!_CY) modWriteValB=0;
-		else modWriteValB=1;
+	case 2 :
+		if (!_CY) modWriteValB = 0;
+		else modWriteValB = 1;
 		break;
-	case 3:
-		if (_CY) modWriteValB=0;
-		else modWriteValB=1;
+	case 3 :
+		if (_CY) modWriteValB = 0;
+		else modWriteValB = 1;
 		break;
-	case 4:
-		if (!_Z) modWriteValB=0;
-		else modWriteValB=1;
+	case 4 :
+		if (!_Z) modWriteValB = 0;
+		else modWriteValB = 1;
 		break;
-	case 5:
-		if (_Z) modWriteValB=0;
-		else modWriteValB=1;
+	case 5 :
+		if (_Z) modWriteValB = 0;
+		else modWriteValB = 1;
 		break;
-	case 6:
-		if (!(_CY | _Z)) modWriteValB=0;
-		else modWriteValB=1;
+	case 6 :
+		if (!(_CY | _Z)) modWriteValB = 0;
+		else modWriteValB = 1;
 		break;
-	case 7:
-		if ((_CY | _Z)) modWriteValB=0;
-		else modWriteValB=1;
+	case 7 :
+		if ((_CY | _Z)) modWriteValB = 0;
+		else modWriteValB = 1;
 		break;
-	case 8:
-		if (!_S) modWriteValB=0;
-		else modWriteValB=1;
+	case 8 :
+		if (!_S) modWriteValB = 0;
+		else modWriteValB = 1;
 		break;
-	case 9:
-		if (_S) modWriteValB=0;
-		else modWriteValB=1;
+	case 9 :
+		if (_S) modWriteValB = 0;
+		else modWriteValB = 1;
 		break;
-	case 10:
-		modWriteValB=1;
+	case 10 :
+		modWriteValB = 1;
 		break;
-	case 11:
-		modWriteValB=0;
+	case 11 :
+		modWriteValB = 0;
 		break;
-	case 12:
-		if (!(_S^_OV)) modWriteValB=0;
-		else modWriteValB=1;
+	case 12 :
+		if (!(_S ^ _OV)) modWriteValB = 0;
+		else modWriteValB = 1;
 		break;
-	case 13:
-		if ((_S^_OV)) modWriteValB=0;
-		else modWriteValB=1;
+	case 13 :
+		if ((_S ^ _OV)) modWriteValB = 0;
+		else modWriteValB = 1;
 		break;
-	case 14:
-		if (!((_S^_OV)|_Z)) modWriteValB=0;
-		else modWriteValB=1;
+	case 14 :
+		if (!((_S ^ _OV) | _Z)) modWriteValB = 0;
+		else modWriteValB = 1;
 		break;
-	case 15:
-		if (((_S^_OV)|_Z)) modWriteValB=0;
-		else modWriteValB=1;
+	case 15 :
+		if (((_S ^ _OV) | _Z)) modWriteValB = 0;
+		else modWriteValB = 1;
 		break;
 	}
 
@@ -1744,51 +1648,44 @@ static UINT32 opSETF(void)
 
 /* During the shift, the overflow is set if the sign bit changes at any point during the shift */
 #define SHIFTLEFT_OV(val, count, bitsize) \
-{\
-	UINT32 tmp; \
-	if (count == 32) \
+	{ \
+		UINT32 tmp; \
+		if (count == 32) \
 		tmp = 0xFFFFFFFF; \
-	else \
+		else \
 		tmp = ((1 << (count)) - 1); \
-	tmp <<= (bitsize - (count)); \
-	if (((val) >> (bitsize-1)) & 1) \
+		tmp <<= (bitsize - (count)); \
+		if (((val) >> (bitsize - 1)) & 1) \
 		_OV = (((val) & tmp) != tmp); \
-	else \
+		else \
 		_OV = (((val) & tmp) != 0); \
-}
+	}
 
 #define SHIFTLEFT_CY(val, count, bitsize) \
 	_CY = (UINT8)(((val) >> (bitsize - count)) & 1);
-
-
 
 #define SHIFTARITHMETICRIGHT_OV(val, count, bitsize) \
 	_OV = 0;
 
 #define SHIFTARITHMETICRIGHT_CY(val, count, bitsize) \
-	_CY = (UINT8)(((val) >> (count-1)) & 1);
-
-
+	_CY = (UINT8)(((val) >> (count - 1)) & 1);
 
 static UINT32 opSHAB(void)
 {
 	UINT8 appb;
 	INT8 count;
 
-	F12DecodeOperands(ReadAM,0,ReadAMAddress,0);
+	F12DecodeOperands(ReadAM, 0, ReadAMAddress, 0);
 
 	F12LOADOP2BYTE();
 
-	count=(INT8)(f12Op1&0xFF);
+	count = (INT8)(f12Op1 & 0xFF);
 
 	/* Special case: destination unchanged, flags set */
-	if (count == 0)
-	{
+	if (count == 0) {
 		_CY = _OV = 0;
 		SetSZPF_Byte(appb);
-	}
-	else if (count>0)
-	{
+	} else if (count > 0) {
 		SHIFTLEFT_OV(appb, count, 8);
 
 		/* @@@ Undefined what happens to CY when count >= bitsize */
@@ -1802,9 +1699,7 @@ static UINT32 opSHAB(void)
 
 		/* and set zero and sign */
 		SetSZPF_Byte(appb);
-	}
-	else
-	{
+	} else {
 		count = -count;
 
 		SHIFTARITHMETICRIGHT_OV(appb, count, 8);
@@ -1818,7 +1713,6 @@ static UINT32 opSHAB(void)
 		SetSZPF_Byte(appb);
 	}
 
-
 	F12STOREOP2BYTE();
 	F12END();
 }
@@ -1828,20 +1722,17 @@ static UINT32 opSHAH(void)
 	UINT16 apph;
 	INT8 count;
 
-	F12DecodeOperands(ReadAM,0,ReadAMAddress,1);
+	F12DecodeOperands(ReadAM, 0, ReadAMAddress, 1);
 
 	F12LOADOP2HALF();
 
-	count=(INT8)(f12Op1&0xFF);
+	count = (INT8)(f12Op1 & 0xFF);
 
 	/* Special case: destination unchanged, flags set */
-	if (count == 0)
-	{
+	if (count == 0) {
 		_CY = _OV = 0;
 		SetSZPF_Word(apph);
-	}
-	else if (count>0)
-	{
+	} else if (count > 0) {
 		SHIFTLEFT_OV(apph, count, 16);
 
 		/* @@@ Undefined what happens to CY when count >= bitsize */
@@ -1855,9 +1746,7 @@ static UINT32 opSHAH(void)
 
 		/* and set zero and sign */
 		SetSZPF_Word(apph);
-	}
-	else
-	{
+	} else {
 		count = -count;
 
 		SHIFTARITHMETICRIGHT_OV(apph, count, 16);
@@ -1871,7 +1760,6 @@ static UINT32 opSHAH(void)
 		SetSZPF_Word(apph);
 	}
 
-
 	F12STOREOP2HALF();
 	F12END();
 }
@@ -1881,20 +1769,17 @@ static UINT32 opSHAW(void)
 	UINT32 appw;
 	INT8 count;
 
-	F12DecodeOperands(ReadAM,0,ReadAMAddress,2);
+	F12DecodeOperands(ReadAM, 0, ReadAMAddress, 2);
 
 	F12LOADOP2WORD();
 
-	count=(INT8)(f12Op1&0xFF);
+	count = (INT8)(f12Op1 & 0xFF);
 
 	/* Special case: destination unchanged, flags set */
-	if (count == 0)
-	{
+	if (count == 0) {
 		_CY = _OV = 0;
 		SetSZPF_Long(appw);
-	}
-	else if (count>0)
-	{
+	} else if (count > 0) {
 		SHIFTLEFT_OV(appw, count, 32);
 
 		/* @@@ Undefined what happens to CY when count >= bitsize */
@@ -1908,9 +1793,7 @@ static UINT32 opSHAW(void)
 
 		/* and set zero and sign */
 		SetSZPF_Long(appw);
-	}
-	else
-	{
+	} else {
 		count = -count;
 
 		SHIFTARITHMETICRIGHT_OV(appw, count, 32);
@@ -1924,11 +1807,9 @@ static UINT32 opSHAW(void)
 		SetSZPF_Long(appw);
 	}
 
-
 	F12STOREOP2WORD();
 	F12END();
 }
-
 
 static UINT32 opSHLB(void) /* TRUSTED */
 {
@@ -1936,49 +1817,43 @@ static UINT32 opSHLB(void) /* TRUSTED */
 	INT8 count;
 	UINT32 tmp;
 
-	F12DecodeOperands(ReadAM,0,ReadAMAddress,0);
+	F12DecodeOperands(ReadAM, 0, ReadAMAddress, 0);
 
 	F12LOADOP2BYTE();
 
-	count=(INT8)(f12Op1&0xFF);
-	if (count>0)
-	{
+	count = (INT8)(f12Op1 & 0xFF);
+	if (count > 0) {
 		/*
 		 * left shift flags:
 		 * carry gets the last bit shifted out,
 		 * overflow is always CLEARed
 		 */
 
-		_OV = 0;	/* default to no overflow */
+		_OV = 0; /* default to no overflow */
 
 		/* now handle carry */
 		tmp = appb & 0xff;
 		tmp <<= count;
-		SetCFB(tmp);	/* set carry properly */
+		SetCFB(tmp); /* set carry properly */
 
 		/* do the actual shift... */
 		appb <<= count;
 
 		/* and set zero and sign */
 		SetSZPF_Byte(appb);
-	}
-	else
-	{
-		if (count == 0)
-		{
+	} else {
+		if (count == 0) {
 			/* special case: clear carry and overflow, do nothing else */
 			_CY = _OV = 0;
-			SetSZPF_Byte(appb);	/* doc. is unclear if this is true... */
-		}
-		else
-		{
+			SetSZPF_Byte(appb); /* doc. is unclear if this is true... */
+		} else {
 			/*
 			 * right shift flags:
 			 * carry = last bit shifted out
 			 * overflow always cleared
 			 */
 			tmp = appb & 0xff;
-			tmp >>= ((-count)-1);
+			tmp >>= ((-count) - 1);
 			_CY = (UINT8)(tmp & 0x1);
 			_OV = 0;
 
@@ -1986,7 +1861,6 @@ static UINT32 opSHLB(void) /* TRUSTED */
 			SetSZPF_Byte(appb);
 		}
 	}
-
 
 	F12STOREOP2BYTE();
 	F12END();
@@ -1998,13 +1872,12 @@ static UINT32 opSHLH(void) /* TRUSTED */
 	INT8 count;
 	UINT32 tmp;
 
-	F12DecodeOperands(ReadAM,0,ReadAMAddress,1);
+	F12DecodeOperands(ReadAM, 0, ReadAMAddress, 1);
 
 	F12LOADOP2HALF();
 
-	count=(INT8)(f12Op1&0xFF);
-	if (count>0)
-	{
+	count = (INT8)(f12Op1 & 0xFF);
+	if (count > 0) {
 		/*
 		 * left shift flags:
 		 * carry gets the last bit shifted out,
@@ -2016,31 +1889,26 @@ static UINT32 opSHLH(void) /* TRUSTED */
 		/* now handle carry */
 		tmp = apph & 0xffff;
 		tmp <<= count;
-		SetCFW(tmp);	/* set carry properly */
+		SetCFW(tmp); /* set carry properly */
 
 		/* do the actual shift... */
 		apph <<= count;
 
 		/* and set zero and sign */
 		SetSZPF_Word(apph);
-	}
-	else
-	{
-		if (count == 0)
-		{
+	} else {
+		if (count == 0) {
 			/* special case: clear carry and overflow, do nothing else */
 			_CY = _OV = 0;
-			SetSZPF_Word(apph);	/* doc. is unclear if this is true... */
-		}
-		else
-		{
+			SetSZPF_Word(apph); /* doc. is unclear if this is true... */
+		} else {
 			/*
 			 * right shift flags:
 			 * carry = last bit shifted out
 			 * overflow always cleared
 			 */
 			tmp = apph & 0xffff;
-			tmp >>= ((-count)-1);
+			tmp >>= ((-count) - 1);
 			_CY = (UINT8)(tmp & 0x1);
 			_OV = 0;
 
@@ -2048,7 +1916,6 @@ static UINT32 opSHLH(void) /* TRUSTED */
 			SetSZPF_Word(apph);
 		}
 	}
-
 
 	F12STOREOP2HALF();
 	F12END();
@@ -2060,13 +1927,12 @@ static UINT32 opSHLW(void) /* TRUSTED */
 	INT8 count;
 	UINT64 tmp;
 
-	F12DecodeOperands(ReadAM,0,ReadAMAddress,2);
+	F12DecodeOperands(ReadAM, 0, ReadAMAddress, 2);
 
 	F12LOADOP2WORD();
 
-	count=(INT8)(f12Op1&0xFF);
-	if (count>0)
-	{
+	count = (INT8)(f12Op1 & 0xFF);
+	if (count > 0) {
 		/*
 		 * left shift flags:
 		 * carry gets the last bit shifted out,
@@ -2078,31 +1944,26 @@ static UINT32 opSHLW(void) /* TRUSTED */
 		/* now handle carry */
 		tmp = appw & 0xffffffff;
 		tmp <<= count;
-		SetCFL(tmp);	/* set carry properly */
+		SetCFL(tmp); /* set carry properly */
 
 		/* do the actual shift... */
 		appw <<= count;
 
 		/* and set zero and sign */
 		SetSZPF_Long(appw);
-	}
-	else
-	{
-		if (count == 0)
-		{
+	} else {
+		if (count == 0) {
 			/* special case: clear carry and overflow, do nothing else */
 			_CY = _OV = 0;
-			SetSZPF_Long(appw);	/* doc. is unclear if this is true... */
-		}
-		else
-		{
+			SetSZPF_Long(appw); /* doc. is unclear if this is true... */
+		} else {
 			/*
 			 * right shift flags:
 			 * carry = last bit shifted out
 			 * overflow always cleared
 			 */
 			tmp = (UINT64)(appw & 0xffffffff);
-			tmp >>= ((-count)-1);
+			tmp >>= ((-count) - 1);
 			_CY = (UINT8)(tmp & 0x1);
 			_OV = 0;
 
@@ -2111,29 +1972,26 @@ static UINT32 opSHLW(void) /* TRUSTED */
 		}
 	}
 
-
 	F12STOREOP2WORD();
 	F12END();
 }
 
 static UINT32 opSTPR(void)
 {
-	F12DecodeFirstOperand(ReadAM,2);
+	F12DecodeFirstOperand(ReadAM, 2);
 	if (f12Op1 >= 0 && f12Op1 <= 28)
 		modWriteValW = v60.reg[f12Op1 + 36];
-	else
-	{
+	else {
 		fatalerror("Invalid operand on STPR PC=%x", PC);
 	}
 	F12WriteSecondOperand(2);
 	F12END();
 }
 
-
 static UINT32 opSUBB(void) /* TRUSTED (C too!) */
 {
 	UINT8 appb;
-	F12DecodeOperands(ReadAM,0,ReadAMAddress,0);
+	F12DecodeOperands(ReadAM, 0, ReadAMAddress, 0);
 
 	F12LOADOP2BYTE();
 
@@ -2146,7 +2004,7 @@ static UINT32 opSUBB(void) /* TRUSTED (C too!) */
 static UINT32 opSUBH(void) /* TRUSTED (C too!) */
 {
 	UINT16 apph;
-	F12DecodeOperands(ReadAM,1,ReadAMAddress,1);
+	F12DecodeOperands(ReadAM, 1, ReadAMAddress, 1);
 
 	F12LOADOP2HALF();
 
@@ -2159,7 +2017,7 @@ static UINT32 opSUBH(void) /* TRUSTED (C too!) */
 static UINT32 opSUBW(void) /* TRUSTED (C too!) */
 {
 	UINT32 appw;
-	F12DecodeOperands(ReadAM,2,ReadAMAddress,2);
+	F12DecodeOperands(ReadAM, 2, ReadAMAddress, 2);
 
 	F12LOADOP2WORD();
 
@@ -2169,16 +2027,15 @@ static UINT32 opSUBW(void) /* TRUSTED (C too!) */
 	F12END();
 }
 
-
 static UINT32 opSUBCB(void)
 {
 	UINT8 appb;
 	UINT8 src;
-	F12DecodeOperands(ReadAM,0,ReadAMAddress,0);
+	F12DecodeOperands(ReadAM, 0, ReadAMAddress, 0);
 
 	F12LOADOP2BYTE();
 
-	src = (UINT8)f12Op1 + (_CY?1:0);
+	src = (UINT8)f12Op1 + (_CY ? 1 : 0);
 	SUBB(appb, src);
 
 	F12STOREOP2BYTE();
@@ -2190,11 +2047,11 @@ static UINT32 opSUBCH(void)
 	UINT16 apph;
 	UINT16 src;
 
-	F12DecodeOperands(ReadAM,1,ReadAMAddress,1);
+	F12DecodeOperands(ReadAM, 1, ReadAMAddress, 1);
 
 	F12LOADOP2HALF();
 
-	src = (UINT16)f12Op1 + (_CY?1:0);
+	src = (UINT16)f12Op1 + (_CY ? 1 : 0);
 	SUBW(apph, src);
 
 	F12STOREOP2HALF();
@@ -2206,11 +2063,11 @@ static UINT32 opSUBCW(void)
 	UINT32 appw;
 	UINT32 src;
 
-	F12DecodeOperands(ReadAM,2,ReadAMAddress,2);
+	F12DecodeOperands(ReadAM, 2, ReadAMAddress, 2);
 
 	F12LOADOP2WORD();
 
-	src = (UINT32)f12Op1 + (_CY?1:0);
+	src = (UINT32)f12Op1 + (_CY ? 1 : 0);
 	SUBL(appw, src);
 
 	F12STOREOP2WORD();
@@ -2219,9 +2076,9 @@ static UINT32 opSUBCW(void)
 
 static UINT32 opTEST1(void)
 {
-	F12DecodeOperands(ReadAM,2,ReadAM,2);
+	F12DecodeOperands(ReadAM, 2, ReadAM, 2);
 
-	_CY = ((f12Op2 & (1<<f12Op1))!=0);
+	_CY = ((f12Op2 & (1 << f12Op1)) != 0);
 	_Z = !(_CY);
 
 	F12END();
@@ -2229,7 +2086,7 @@ static UINT32 opTEST1(void)
 
 static UINT32 opUPDPSWW(void)
 {
-	F12DecodeOperands(ReadAM,2,ReadAM,2);
+	F12DecodeOperands(ReadAM, 2, ReadAM, 2);
 
 	/* can only modify condition code and control fields */
 	f12Op2 &= 0xFFFFFF;
@@ -2241,7 +2098,7 @@ static UINT32 opUPDPSWW(void)
 
 static UINT32 opUPDPSWH(void)
 {
-	F12DecodeOperands(ReadAM,2,ReadAM,2);
+	F12DecodeOperands(ReadAM, 2, ReadAM, 2);
 
 	/* can only modify condition code fields */
 	f12Op2 &= 0xFFFF;
@@ -2255,13 +2112,13 @@ static UINT32 opXCHB(void) /* TRUSTED */
 {
 	UINT8 appb, temp;
 
-	F12DecodeOperands(ReadAMAddress,0,ReadAMAddress,0);
+	F12DecodeOperands(ReadAMAddress, 0, ReadAMAddress, 0);
 
 	F12LOADOP1BYTE();
-	temp=appb;
+	temp = appb;
 	F12LOADOP2BYTE();
 	F12STOREOP1BYTE();
-	appb=temp;
+	appb = temp;
 	F12STOREOP2BYTE();
 
 	F12END()
@@ -2271,13 +2128,13 @@ static UINT32 opXCHH(void) /* TRUSTED */
 {
 	UINT16 apph, temp;
 
-	F12DecodeOperands(ReadAMAddress,1,ReadAMAddress,1);
+	F12DecodeOperands(ReadAMAddress, 1, ReadAMAddress, 1);
 
 	F12LOADOP1HALF();
-	temp=apph;
+	temp = apph;
 	F12LOADOP2HALF();
 	F12STOREOP1HALF();
-	apph=temp;
+	apph = temp;
 	F12STOREOP2HALF();
 
 	F12END()
@@ -2287,13 +2144,13 @@ static UINT32 opXCHW(void) /* TRUSTED */
 {
 	UINT32 appw, temp;
 
-	F12DecodeOperands(ReadAMAddress,2,ReadAMAddress,2);
+	F12DecodeOperands(ReadAMAddress, 2, ReadAMAddress, 2);
 
 	F12LOADOP1WORD();
-	temp=appw;
+	temp = appw;
 	F12LOADOP2WORD();
 	F12STOREOP1WORD();
-	appw=temp;
+	appw = temp;
 	F12STOREOP2WORD();
 
 	F12END()
@@ -2302,7 +2159,7 @@ static UINT32 opXCHW(void) /* TRUSTED */
 static UINT32 opXORB(void) /* TRUSTED (C too!) */
 {
 	UINT8 appb;
-	F12DecodeOperands(ReadAM,0,ReadAMAddress,0);
+	F12DecodeOperands(ReadAM, 0, ReadAMAddress, 0);
 
 	F12LOADOP2BYTE();
 
@@ -2315,7 +2172,7 @@ static UINT32 opXORB(void) /* TRUSTED (C too!) */
 static UINT32 opXORH(void) /* TRUSTED (C too!) */
 {
 	UINT16 apph;
-	F12DecodeOperands(ReadAM,1,ReadAMAddress,1);
+	F12DecodeOperands(ReadAM, 1, ReadAMAddress, 1);
 
 	F12LOADOP2HALF();
 
@@ -2328,7 +2185,7 @@ static UINT32 opXORH(void) /* TRUSTED (C too!) */
 static UINT32 opXORW(void) /* TRUSTED (C too!) */
 {
 	UINT32 appw;
-	F12DecodeOperands(ReadAM,2,ReadAMAddress,2);
+	F12DecodeOperands(ReadAM, 2, ReadAMAddress, 2);
 
 	F12LOADOP2WORD();
 
@@ -2340,37 +2197,31 @@ static UINT32 opXORW(void) /* TRUSTED (C too!) */
 
 static UINT32 opMULX(void)
 {
-	INT32 a,b;
+	INT32 a, b;
 	INT64 res;
 
-	F12DecodeOperands(ReadAM,2,ReadAMAddress,3);
+	F12DecodeOperands(ReadAM, 2, ReadAMAddress, 3);
 
-	if (f12Flag2)
-	{
-		a=v60.reg[f12Op2&0x1F];
-	}
-	else
-	{
-		a=MemRead32(f12Op2);
+	if (f12Flag2) {
+		a = v60.reg[f12Op2 & 0x1F];
+	} else {
+		a = MemRead32(f12Op2);
 	}
 
 	res = (INT64)a * (INT64)(INT32)f12Op1;
 
-	b = (INT32)((res >> 32)&0xffffffff);
-	a = (INT32)(res&0xffffffff);
+	b = (INT32)((res >> 32) & 0xffffffff);
+	a = (INT32)(res & 0xffffffff);
 
 	_S = ((b & 0x80000000) != 0);
 	_Z = (a == 0 && b == 0);
 
-	if (f12Flag2)
-	{
-		v60.reg[f12Op2&0x1F]=a;
-		v60.reg[(f12Op2&0x1F)+1]=b;
-	}
-	else
-	{
-		MemWrite32(f12Op2,a);
-		MemWrite32(f12Op2+4,b);
+	if (f12Flag2) {
+		v60.reg[f12Op2 & 0x1F] = a;
+		v60.reg[(f12Op2 & 0x1F) + 1] = b;
+	} else {
+		MemWrite32(f12Op2, a);
+		MemWrite32(f12Op2 + 4, b);
 	}
 
 	F12END();
@@ -2378,37 +2229,32 @@ static UINT32 opMULX(void)
 
 static UINT32 opMULUX(void)
 {
-	INT32 a,b;
+	INT32 a, b;
 	UINT64 res;
 
-	F12DecodeOperands(ReadAM,2,ReadAMAddress,3);
+	F12DecodeOperands(ReadAM, 2, ReadAMAddress, 3);
 
-	if (f12Flag2)
-	{
-		a=v60.reg[f12Op2&0x1F];
-	}
-	else
-	{
-		a=MemRead32(f12Op2);
+	if (f12Flag2) {
+		a = v60.reg[f12Op2 & 0x1F];
+	} else {
+		a = MemRead32(f12Op2);
 	}
 
 	res = (UINT64)a * (UINT64)f12Op1;
-	b = (INT32)((res >> 32)&0xffffffff);
-	a = (INT32)(res&0xffffffff);
+	b = (INT32)((res >> 32) & 0xffffffff);
+	a = (INT32)(res & 0xffffffff);
 
 	_S = ((b & 0x80000000) != 0);
 	_Z = (a == 0 && b == 0);
 
-	if (f12Flag2)
-	{
-		v60.reg[f12Op2&0x1F]=a;
-		v60.reg[(f12Op2&0x1F)+1]=b;
-	}
-	else
-	{
-		MemWrite32(f12Op2,a);
-		MemWrite32(f12Op2+4,b);
+	if (f12Flag2) {
+		v60.reg[f12Op2 & 0x1F] = a;
+		v60.reg[(f12Op2 & 0x1F) + 1] = b;
+	} else {
+		MemWrite32(f12Op2, a);
+		MemWrite32(f12Op2 + 4, b);
 	}
 
 	F12END();
 }
+

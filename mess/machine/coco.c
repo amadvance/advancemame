@@ -81,27 +81,27 @@
 
 UINT8 coco3_gimereg[16];
 
-static UINT8 *coco_rom;
+static UINT8* coco_rom;
 static int coco3_enable_64k;
 static UINT8 coco3_mmu[16];
 static UINT8 coco3_interupt_line;
 static UINT8 gime_firq, gime_irq;
 static int cart_line, cart_inserted;
 
-static WRITE8_HANDLER ( d_pia1_pb_w );
-static WRITE8_HANDLER ( d_pia1_pa_w );
-static READ8_HANDLER ( d_pia1_cb1_r );
-static READ8_HANDLER ( d_pia1_pa_r );
-static READ8_HANDLER ( d_pia1_pb_r_coco );
-static READ8_HANDLER ( d_pia1_pb_r_coco2 );
-static WRITE8_HANDLER ( d_pia0_pa_w );
-static WRITE8_HANDLER ( d_pia0_pb_w );
-static WRITE8_HANDLER ( dragon64_pia1_pb_w );
-static WRITE8_HANDLER ( d_pia1_cb2_w);
-static WRITE8_HANDLER ( d_pia0_cb2_w);
-static WRITE8_HANDLER ( d_pia1_ca2_w);
-static WRITE8_HANDLER ( d_pia0_ca2_w);
-static WRITE8_HANDLER ( coco3_pia0_pb_w );
+static WRITE8_HANDLER(d_pia1_pb_w);
+static WRITE8_HANDLER(d_pia1_pa_w);
+static READ8_HANDLER(d_pia1_cb1_r);
+static READ8_HANDLER(d_pia1_pa_r);
+static READ8_HANDLER(d_pia1_pb_r_coco);
+static READ8_HANDLER(d_pia1_pb_r_coco2);
+static WRITE8_HANDLER(d_pia0_pa_w);
+static WRITE8_HANDLER(d_pia0_pb_w);
+static WRITE8_HANDLER(dragon64_pia1_pb_w);
+static WRITE8_HANDLER(d_pia1_cb2_w);
+static WRITE8_HANDLER(d_pia0_cb2_w);
+static WRITE8_HANDLER(d_pia1_ca2_w);
+static WRITE8_HANDLER(d_pia0_ca2_w);
+static WRITE8_HANDLER(coco3_pia0_pb_w);
 static void d_pia0_irq_a(int state);
 static void d_pia0_irq_b(int state);
 static void d_pia1_firq_a(int state);
@@ -117,30 +117,29 @@ static void d_sam_set_memorysize(int val);
 static void d_sam_set_maptype(int val);
 static void dragon64_sam_set_maptype(int val);
 static void coco3_sam_set_maptype(int val);
-static const UINT8 *coco3_sam_get_rambase(void);
+static const UINT8* coco3_sam_get_rambase(void);
 static void coco_setcartline(int data);
 static void coco3_setcartline(int data);
 static void coco_machine_stop(void);
 
 /* Are we a CoCo or a Dragon ? */
-typedef enum
-{
+typedef enum {
 	AM_COCO,
 	AM_DRAGON
 } coco_or_dragon_t;
 static coco_or_dragon_t coco_or_dragon;
 
 /* Dragon 64 / Alpha shared */
-static int dragon_map_type;					/* Dragonm 64/Alpha map type, used for rom paging */
-static UINT8 *dragon_rom_bank;					/* Dragon 64 / Alpha rom bank in use */
-static void dragon_page_rom(int	romswitch);
+static int dragon_map_type;    /* Dragonm 64/Alpha map type, used for rom paging */
+static UINT8* dragon_rom_bank; /* Dragon 64 / Alpha rom bank in use */
+static void dragon_page_rom(int romswitch);
 
 /* Dragon Alpha only */
-static WRITE8_HANDLER ( dgnalpha_pia2_pa_w );
+static WRITE8_HANDLER(dgnalpha_pia2_pa_w);
 static void d_pia2_firq_a(int state);
 static void d_pia2_firq_b(int state);
 
-static int dgnalpha_just_reset;		/* Reset flag used to ignore first NMI after reset */
+static int dgnalpha_just_reset; /* Reset flag used to ignore first NMI after reset */
 
 /* End Dragon Alpha */
 
@@ -155,24 +154,23 @@ static int dgnalpha_just_reset;		/* Reset flag used to ignore first NMI after re
  * (assuming MAME_DEBUG is on).  "Frequent" options are options that happen
  * enough that they might get in the way.
  */
-#define LOG_PAK			0	/* [Sparse]   Logging on PAK trailers */
-#define LOG_INT_MASKING	1	/* [Sparse]   Logging on changing GIME interrupt masks */
-#define LOG_INT_COCO3	0
-#define LOG_GIME		0
-#define LOG_MMU			0
+#define LOG_PAK         0 /* [Sparse]   Logging on PAK trailers */
+#define LOG_INT_MASKING 1 /* [Sparse]   Logging on changing GIME interrupt masks */
+#define LOG_INT_COCO3   0
+#define LOG_GIME        0
+#define LOG_MMU         0
 #define LOG_TIMER       0
-#define LOG_IRQ_RECALC	0
+#define LOG_IRQ_RECALC  0
 
-#define GIME_TYPE_1987	0
+#define GIME_TYPE_1987 0
 
 static void coco3_timer_hblank(void);
 static int count_bank(void);
 static int is_Orch90(void);
 
 #ifdef MAME_DEBUG
-static unsigned coco_dasm_override(int cpunum, char *buffer, unsigned pc);
+static unsigned coco_dasm_override(int cpunum, char* buffer, unsigned pc);
 #endif /* MAME_DEBUG */
-
 
 /*
  * The bordertop and borderbottom return values are used for calculating
@@ -208,7 +206,7 @@ static unsigned coco_dasm_override(int cpunum, char *buffer, unsigned pc);
 const struct coco3_video_vars coco3_vidvars =
 {
 	/* border tops */
-	38,	36, 132, 25,
+	38, 36, 132, 25,
 
 	/* gime flip (hs/fs) */
 	0, 0,
@@ -220,22 +218,20 @@ const struct coco3_video_vars coco3_vidvars =
 	258, 6
 };
 
-
-
 static const pia6821_interface coco_pia_intf[] =
 {
 	/* PIA 0 */
 	{
 		/*inputs : A/B,CA/B1,CA/B2 */ 0, 0, 0, 0, 0, 0,
-		/*outputs: A/B,CA/B2	   */ d_pia0_pa_w, d_pia0_pb_w, d_pia0_ca2_w, d_pia0_cb2_w,
-		/*irqs	 : A/B			   */ d_pia0_irq_a, d_pia0_irq_b
+		/*outputs: A/B,CA/B2	   */d_pia0_pa_w, d_pia0_pb_w, d_pia0_ca2_w, d_pia0_cb2_w,
+		/*irqs	 : A/B			   */d_pia0_irq_a, d_pia0_irq_b
 	},
 
 	/* PIA 1 */
 	{
 		/*inputs : A/B,CA/B1,CA/B2 */ d_pia1_pa_r, d_pia1_pb_r_coco, 0, d_pia1_cb1_r, 0, 0,
-		/*outputs: A/B,CA/B2	   */ d_pia1_pa_w, d_pia1_pb_w, d_pia1_ca2_w, d_pia1_cb2_w,
-		/*irqs	 : A/B			   */ d_pia1_firq_a, d_pia1_firq_b
+		/*outputs: A/B,CA/B2	   */d_pia1_pa_w, d_pia1_pb_w, d_pia1_ca2_w, d_pia1_cb2_w,
+		/*irqs	 : A/B			   */d_pia1_firq_a, d_pia1_firq_b
 	}
 };
 
@@ -244,15 +240,15 @@ static const pia6821_interface coco2_pia_intf[] =
 	/* PIA 0 */
 	{
 		/*inputs : A/B,CA/B1,CA/B2 */ 0, 0, 0, 0, 0, 0,
-		/*outputs: A/B,CA/B2	   */ d_pia0_pa_w, d_pia0_pb_w, d_pia0_ca2_w, d_pia0_cb2_w,
-		/*irqs	 : A/B			   */ d_pia0_irq_a, d_pia0_irq_b
+		/*outputs: A/B,CA/B2	   */d_pia0_pa_w, d_pia0_pb_w, d_pia0_ca2_w, d_pia0_cb2_w,
+		/*irqs	 : A/B			   */d_pia0_irq_a, d_pia0_irq_b
 	},
 
 	/* PIA 1 */
 	{
 		/*inputs : A/B,CA/B1,CA/B2 */ d_pia1_pa_r, d_pia1_pb_r_coco2, 0, d_pia1_cb1_r, 0, 0,
-		/*outputs: A/B,CA/B2	   */ d_pia1_pa_w, d_pia1_pb_w, d_pia1_ca2_w, d_pia1_cb2_w,
-		/*irqs	 : A/B			   */ d_pia1_firq_a, d_pia1_firq_b
+		/*outputs: A/B,CA/B2	   */d_pia1_pa_w, d_pia1_pb_w, d_pia1_ca2_w, d_pia1_cb2_w,
+		/*irqs	 : A/B			   */d_pia1_firq_a, d_pia1_firq_b
 	}
 };
 
@@ -261,15 +257,15 @@ static const pia6821_interface coco3_pia_intf[] =
 	/* PIA 0 */
 	{
 		/*inputs : A/B,CA/B1,CA/B2 */ 0, d_pia1_pb_r_coco2, 0, 0, 0, 0,
-		/*outputs: A/B,CA/B2	   */ d_pia0_pa_w, coco3_pia0_pb_w, d_pia0_ca2_w, d_pia0_cb2_w,
-		/*irqs	 : A/B			   */ coco3_pia0_irq_a, coco3_pia0_irq_b
+		/*outputs: A/B,CA/B2	   */d_pia0_pa_w, coco3_pia0_pb_w, d_pia0_ca2_w, d_pia0_cb2_w,
+		/*irqs	 : A/B			   */coco3_pia0_irq_a, coco3_pia0_irq_b
 	},
 
 	/* PIA 1 */
 	{
 		/*inputs : A/B,CA/B1,CA/B2 */ d_pia1_pa_r, 0, 0, d_pia1_cb1_r, 0, 0,
-		/*outputs: A/B,CA/B2	   */ d_pia1_pa_w, d_pia1_pb_w, d_pia1_ca2_w, d_pia1_cb2_w,
-		/*irqs	 : A/B			   */ coco3_pia1_firq_a, coco3_pia1_firq_b
+		/*outputs: A/B,CA/B2	   */d_pia1_pa_w, d_pia1_pb_w, d_pia1_ca2_w, d_pia1_cb2_w,
+		/*irqs	 : A/B			   */coco3_pia1_firq_a, coco3_pia1_firq_b
 	}
 };
 
@@ -278,15 +274,15 @@ static const pia6821_interface dragon64_pia_intf[] =
 	/* PIA 0 */
 	{
 		/*inputs : A/B,CA/B1,CA/B2 */ 0, 0, 0, 0, 0, 0,
-		/*outputs: A/B,CA/B2	   */ d_pia0_pa_w, d_pia0_pb_w, d_pia0_ca2_w, d_pia0_cb2_w,
-		/*irqs	 : A/B			   */ d_pia0_irq_a, d_pia0_irq_b
+		/*outputs: A/B,CA/B2	   */d_pia0_pa_w, d_pia0_pb_w, d_pia0_ca2_w, d_pia0_cb2_w,
+		/*irqs	 : A/B			   */d_pia0_irq_a, d_pia0_irq_b
 	},
 
 	/* PIA 1 */
 	{
 		/*inputs : A/B,CA/B1,CA/B2 */ d_pia1_pa_r, d_pia1_pb_r_coco, 0, 0, 0, 0,
-		/*outputs: A/B,CA/B2	   */ d_pia1_pa_w, dragon64_pia1_pb_w, d_pia1_ca2_w, d_pia1_cb2_w,
-		/*irqs	 : A/B			   */ d_pia1_firq_a, d_pia1_firq_b
+		/*outputs: A/B,CA/B2	   */d_pia1_pa_w, dragon64_pia1_pb_w, d_pia1_ca2_w, d_pia1_cb2_w,
+		/*irqs	 : A/B			   */d_pia1_firq_a, d_pia1_firq_b
 	}
 };
 
@@ -296,22 +292,22 @@ static const pia6821_interface dgnalpha_pia_intf[] =
 	/* PIA 0 */
 	{
 		/*inputs : A/B,CA/B1,CA/B2 */ 0, 0, 0, 0, 0, 0,
-		/*outputs: A/B,CA/B2	   */ d_pia0_pa_w, d_pia0_pb_w, d_pia0_ca2_w, d_pia0_cb2_w,
-		/*irqs	 : A/B			   */ d_pia0_irq_a, d_pia0_irq_b
+		/*outputs: A/B,CA/B2	   */d_pia0_pa_w, d_pia0_pb_w, d_pia0_ca2_w, d_pia0_cb2_w,
+		/*irqs	 : A/B			   */d_pia0_irq_a, d_pia0_irq_b
 	},
 
 	/* PIA 1 */
 	{
 		/*inputs : A/B,CA/B1,CA/B2 */ d_pia1_pa_r, d_pia1_pb_r_coco, 0, 0, 0, 0,
-		/*outputs: A/B,CA/B2	   */ d_pia1_pa_w, d_pia1_pb_w, d_pia1_ca2_w, d_pia1_cb2_w,
-		/*irqs	 : A/B			   */ d_pia1_firq_a, d_pia1_firq_b
+		/*outputs: A/B,CA/B2	   */d_pia1_pa_w, d_pia1_pb_w, d_pia1_ca2_w, d_pia1_cb2_w,
+		/*irqs	 : A/B			   */d_pia1_firq_a, d_pia1_firq_b
 	},
 
 	/* PIA 2 */
 	{
 		/*inputs : A/B,CA/B1,CA/B2 */ 0, 0, 0, 0, 0, 0,
-		/*outputs: A/B,CA/B2	   */ dgnalpha_pia2_pa_w, 0, 0, 0,
-		/*irqs	 : A/B	   		   */ d_pia2_firq_a, d_pia2_firq_b
+		/*outputs: A/B,CA/B2	   */dgnalpha_pia2_pa_w, 0, 0, 0,
+		/*irqs	 : A/B	   		   */d_pia2_firq_a, d_pia2_firq_b
 	}
 
 };
@@ -346,7 +342,7 @@ static const sam6883_interface dragon64_sam_intf =
 	dragon64_sam_set_maptype
 };
 
-static const struct cartridge_slot *coco_cart_interface;
+static const struct cartridge_slot* coco_cart_interface;
 
 /**
  * PAK files
@@ -355,18 +351,15 @@ static const struct cartridge_slot *coco_cart_interface;
  * evolved into a snapshot file format, with a file format so convoluted and
  * changing to make it worthy of Microsoft.
  */
-static int load_pak_into_region(mame_file *fp, int *pakbase, int *paklen, UINT8 *mem, int segaddr, int seglen)
+static int load_pak_into_region(mame_file* fp, int* pakbase, int* paklen, UINT8* mem, int segaddr, int seglen)
 {
-	if (*paklen)
-	{
-		if (*pakbase < segaddr)
-		{
+	if (*paklen) {
+		if (*pakbase < segaddr) {
 			/* We have to skip part of the PAK file */
 			int skiplen;
 
 			skiplen = segaddr - *pakbase;
-			if (mame_fseek(fp, skiplen, SEEK_CUR))
-			{
+			if (mame_fseek(fp, skiplen, SEEK_CUR)) {
 				if (LOG_PAK)
 					logerror("Could not fully read PAK.\n");
 				return 1;
@@ -376,16 +369,14 @@ static int load_pak_into_region(mame_file *fp, int *pakbase, int *paklen, UINT8 
 			*paklen -= skiplen;
 		}
 
-		if (*pakbase < segaddr + seglen)
-		{
+		if (*pakbase < segaddr + seglen) {
 			mem += *pakbase - segaddr;
 			seglen -= *pakbase - segaddr;
 
 			if (seglen > *paklen)
 				seglen = *paklen;
 
-			if (mame_fread(fp, mem, seglen) < seglen)
-			{
+			if (mame_fread(fp, mem, seglen) < seglen) {
 				if (LOG_PAK)
 					logerror("Could not fully read PAK.\n");
 				return 1;
@@ -398,7 +389,7 @@ static int load_pak_into_region(mame_file *fp, int *pakbase, int *paklen, UINT8 
 	return 0;
 }
 
-static void pak_load_trailer(const pak_decodedtrailer *trailer)
+static void pak_load_trailer(const pak_decodedtrailer* trailer)
 {
 	cpunum_set_reg(0, M6809_PC, trailer->reg_pc);
 	cpunum_set_reg(0, M6809_X, trailer->reg_x);
@@ -445,12 +436,12 @@ static void pak_load_trailer(const pak_decodedtrailer *trailer)
 	sam_set_state(trailer->sam, 0x7fff);
 }
 
-static int generic_pak_load(mame_file *fp, int rambase_index, int rombase_index, int pakbase_index)
+static int generic_pak_load(mame_file* fp, int rambase_index, int rombase_index, int pakbase_index)
 {
-	UINT8 *ROM;
-	UINT8 *rambase;
-	UINT8 *rombase;
-	UINT8 *pakbase;
+	UINT8* ROM;
+	UINT8* rambase;
+	UINT8* rombase;
+	UINT8* pakbase;
 	int paklength;
 	int pakstart;
 	pak_header header;
@@ -464,15 +455,13 @@ static int generic_pak_load(mame_file *fp, int rambase_index, int rombase_index,
 	rombase = &ROM[rombase_index];
 	pakbase = &ROM[pakbase_index];
 
-	if (mess_ram_size < 0x10000)
-	{
+	if (mess_ram_size < 0x10000) {
 		if (LOG_PAK)
 			logerror("Cannot load PAK files without at least 64k.\n");
 		return INIT_FAIL;
 	}
 
-	if (mame_fread(fp, &header, sizeof(header)) < sizeof(header))
-	{
+	if (mame_fread(fp, &header, sizeof(header)) < sizeof(header)) {
 		if (LOG_PAK)
 			logerror("Could not fully read PAK.\n");
 		return INIT_FAIL;
@@ -483,18 +472,15 @@ static int generic_pak_load(mame_file *fp, int rambase_index, int rombase_index,
 	if (pakstart == 0xc000)
 		cart_inserted = 1;
 
-	if (mame_fseek(fp, paklength, SEEK_CUR))
-	{
+	if (mame_fseek(fp, paklength, SEEK_CUR)) {
 		if (LOG_PAK)
 			logerror("Could not fully read PAK.\n");
 		return INIT_FAIL;
 	}
 
 	trailerlen = mame_fread(fp, trailerraw, sizeof(trailerraw));
-	if (trailerlen)
-	{
-		if (pak_decode_trailer(trailerraw, trailerlen, &trailer))
-		{
+	if (trailerlen) {
+		if (pak_decode_trailer(trailerraw, trailerlen, &trailer)) {
 			if (LOG_PAK)
 				logerror("Invalid or unknown PAK trailer.\n");
 			return INIT_FAIL;
@@ -503,8 +489,7 @@ static int generic_pak_load(mame_file *fp, int rambase_index, int rombase_index,
 		trailer_load = 1;
 	}
 
-	if (mame_fseek(fp, sizeof(pak_header), SEEK_SET))
-	{
+	if (mame_fseek(fp, sizeof(pak_header), SEEK_SET)) {
 		if (LOG_PAK)
 			logerror("Unexpected error while reading PAK.\n");
 		return INIT_FAIL;
@@ -538,12 +523,12 @@ static int generic_pak_load(mame_file *fp, int rambase_index, int rombase_index,
 	return INIT_PASS;
 }
 
-SNAPSHOT_LOAD ( coco_pak )
+SNAPSHOT_LOAD(coco_pak)
 {
 	return generic_pak_load(fp, 0x0000, 0x0000, 0x4000);
 }
 
-SNAPSHOT_LOAD ( coco3_pak )
+SNAPSHOT_LOAD(coco3_pak)
 {
 	return generic_pak_load(fp, (0x70000 % mess_ram_size), 0x0000, 0xc000);
 }
@@ -554,10 +539,10 @@ SNAPSHOT_LOAD ( coco3_pak )
  * ROM files are simply raw dumps of cartridges.  I believe that they should
  * be used in place of PAK files, when possible
  */
-static int generic_rom_load(mess_image *img, mame_file *fp, UINT8 *dest, UINT16 destlength)
+static int generic_rom_load(mess_image* img, mame_file* fp, UINT8* dest, UINT16 destlength)
 {
-	UINT8 *rombase;
-	int   romsize;
+	UINT8* rombase;
+	int romsize;
 
 	romsize = mame_fsize(fp);
 
@@ -570,12 +555,10 @@ static int generic_rom_load(mess_image *img, mame_file *fp, UINT8 *dest, UINT16 
 	 *  the CoCo3 the entire 32K ROM is accessable.
 	 */
 
-	if (image_crc(img) == 0x25C3AA70)     /* Test for Arkanoid  */
-	{
-		if ( destlength == 0x4000 )						/* Test if CoCo2      */
-		{
-			mame_fseek( fp, 0x4000, SEEK_SET );			/* Move ahead in file */
-			romsize -= 0x4000;							/* Adjust ROM size    */
+	if (image_crc(img) == 0x25C3AA70) { /* Test for Arkanoid  */
+		if (destlength == 0x4000) {               /* Test if CoCo2      */
+			mame_fseek(fp, 0x4000, SEEK_SET); /* Move ahead in file */
+			romsize -= 0x4000;                /* Adjust ROM size    */
 		}
 	}
 
@@ -590,8 +573,7 @@ static int generic_rom_load(mess_image *img, mame_file *fp, UINT8 *dest, UINT16 
 	rombase = dest;
 	dest += romsize;
 	destlength -= romsize;
-	while(destlength > 0)
-	{
+	while (destlength > 0) {
 		if (romsize > destlength)
 			romsize = destlength;
 		memcpy(dest, rombase, romsize);
@@ -603,35 +585,32 @@ static int generic_rom_load(mess_image *img, mame_file *fp, UINT8 *dest, UINT16 
 
 DEVICE_LOAD(coco_rom)
 {
-	UINT8 *ROM = memory_region(REGION_CPU1);
+	UINT8* ROM = memory_region(REGION_CPU1);
 	return generic_rom_load(image, file, &ROM[0x4000], 0x4000);
 }
 
 DEVICE_UNLOAD(coco_rom)
 {
-	UINT8 *ROM = memory_region(REGION_CPU1);
+	UINT8* ROM = memory_region(REGION_CPU1);
 	memset(&ROM[0x4000], 0, 0x4000);
-	
-	cart_inserted = 0;	/* Flag cart no longer inserted */
+
+	cart_inserted = 0; /* Flag cart no longer inserted */
 }
 
 DEVICE_LOAD(coco3_rom)
 {
-	UINT8 	*ROM = memory_region(REGION_CPU1);
-	int		count;
+	UINT8* ROM = memory_region(REGION_CPU1);
+	int count;
 
 	count = count_bank();
 	if (file)
 		mame_fseek(file, 0, SEEK_SET);
 
-	if( count == 0 )
-	{
+	if (count == 0) {
 		/* Load roms starting at 0x8000 and mirror upwards. */
 		/* ROM size is 32K max */
 		return generic_rom_load(image, file, &ROM[0x8000], 0x8000);
-	}
-	else
-	{
+	} else {
 		/* Load roms starting at 0x8000 and mirror upwards. */
 		/* ROM bank is 16K max */
 		return generic_rom_load(image, file, &ROM[0x8000], 0x4000);
@@ -640,7 +619,7 @@ DEVICE_LOAD(coco3_rom)
 
 DEVICE_UNLOAD(coco3_rom)
 {
-	UINT8 *ROM = memory_region(REGION_CPU1);
+	UINT8* ROM = memory_region(REGION_CPU1);
 	memset(&ROM[0x8000], 0, 0x8000);
 }
 
@@ -678,16 +657,15 @@ DEVICE_UNLOAD(coco3_rom)
  * CoCo 3 emulator did not handle this properly.
  */
 
-enum
-{
-	COCO3_INT_TMR	= 0x20,		/* Timer */
-	COCO3_INT_HBORD	= 0x10,		/* Horizontal border sync */
-	COCO3_INT_VBORD	= 0x08,		/* Vertical border sync */
-	COCO3_INT_EI2	= 0x04,		/* Serial data */
-	COCO3_INT_EI1	= 0x02,		/* Keyboard */
-	COCO3_INT_EI0	= 0x01,		/* Cartridge */
+enum {
+	COCO3_INT_TMR   = 0x20, /* Timer */
+	COCO3_INT_HBORD = 0x10, /* Horizontal border sync */
+	COCO3_INT_VBORD = 0x08, /* Vertical border sync */
+	COCO3_INT_EI2   = 0x04, /* Serial data */
+	COCO3_INT_EI1   = 0x02, /* Keyboard */
+	COCO3_INT_EI0   = 0x01, /* Cartridge */
 
-	COCO3_INT_ALL	= 0x3f
+	COCO3_INT_ALL   = 0x3f
 };
 
 static int is_cpu_suspended(void)
@@ -714,7 +692,7 @@ static void d_recalc_firq(void)
 	UINT8 pia2_firq_b = pia_get_irq_b(2);
 
 	if ((pia1_firq_a || pia1_firq_b ||
-	     pia2_firq_a || pia2_firq_b) && is_cpu_suspended())
+		pia2_firq_a || pia2_firq_b) && is_cpu_suspended())
 		cpunum_set_input_line(0, M6809_FIRQ_LINE, ASSERT_LINE);
 	else
 		cpunum_set_input_line(0, M6809_FIRQ_LINE, CLEAR_LINE);
@@ -800,18 +778,15 @@ static void coco3_raise_interrupt(UINT8 mask, int state)
 	else
 		coco3_interupt_line &= ~mask;
 
-	if (lowtohigh)
-	{
-		if ((coco3_gimereg[0] & 0x20) && (coco3_gimereg[2] & mask))
-		{
+	if (lowtohigh) {
+		if ((coco3_gimereg[0] & 0x20) && (coco3_gimereg[2] & mask)) {
 			gime_irq |= (coco3_gimereg[2] & mask);
 			coco3_recalc_irq();
 
 			if (LOG_INT_COCO3)
 				logerror("CoCo3 Interrupt: Raising IRQ; scanline=%i\n", cpu_getscanline());
 		}
-		if ((coco3_gimereg[0] & 0x10) && (coco3_gimereg[3] & mask))
-		{
+		if ((coco3_gimereg[0] & 0x10) && (coco3_gimereg[3] & mask)) {
 			gime_firq |= (coco3_gimereg[3] & mask);
 			coco3_recalc_firq();
 
@@ -821,22 +796,16 @@ static void coco3_raise_interrupt(UINT8 mask, int state)
 	}
 }
 
-
-
 void coco3_horizontal_sync_callback(int data)
 {
 	pia_0_ca1_w(0, data);
 	coco3_raise_interrupt(COCO3_INT_HBORD, data);
 }
 
-
-
 void coco3_field_sync_callback(int data)
 {
 	pia_0_cb1_w(0, data);
 }
-
-
 
 void coco3_gime_field_sync_callback(void)
 {
@@ -844,8 +813,6 @@ void coco3_gime_field_sync_callback(void)
 	coco3_raise_interrupt(COCO3_INT_VBORD, 1);
 	coco3_raise_interrupt(COCO3_INT_VBORD, 0);
 }
-
-
 
 static void d_recalc_interrupts(int dummy)
 {
@@ -865,35 +832,30 @@ void coco_set_halt_line(int halt_line)
 {
 	cpunum_set_input_line(0, INPUT_LINE_HALT, halt_line);
 	if (halt_line == CLEAR_LINE)
-		timer_set(TIME_IN_CYCLES(1,0), 0, recalc_interrupts);
+		timer_set(TIME_IN_CYCLES(1, 0), 0, recalc_interrupts);
 }
 
-
-#define JOYSTICK_RIGHT_X	7
-#define JOYSTICK_RIGHT_Y	8
-#define JOYSTICK_LEFT_X		9
-#define JOYSTICK_LEFT_Y		10
+#define JOYSTICK_RIGHT_X 7
+#define JOYSTICK_RIGHT_Y 8
+#define JOYSTICK_LEFT_X  9
+#define JOYSTICK_LEFT_Y  10
 
 static double read_joystick(int joyport)
 {
 	return readinputport(joyport) / 255.0;
 }
 
-
-typedef enum
-{
-	JOYSTICKMODE_NORMAL			= 0x00,
-	JOYSTICKMODE_HIRES			= 0x10,
-	JOYSTICKMODE_HIRES_CC3MAX	= 0x30,
-	JOYSTICKMODE_RAT			= 0x20
+typedef enum {
+	JOYSTICKMODE_NORMAL                     = 0x00,
+	JOYSTICKMODE_HIRES                      = 0x10,
+	JOYSTICKMODE_HIRES_CC3MAX       = 0x30,
+	JOYSTICKMODE_RAT                        = 0x20
 } joystick_mode_t;
 
 static joystick_mode_t joystick_mode(void)
 {
-	return (joystick_mode_t) (int) readinputportbytag_safe("joystick_mode", JOYSTICKMODE_NORMAL);
+	return (joystick_mode_t)(int)readinputportbytag_safe("joystick_mode", JOYSTICKMODE_NORMAL);
 }
-
-
 
 static int coco_hiresjoy_ca = 1;
 static double coco_hiresjoy_xtransitiontime = 0;
@@ -905,13 +867,10 @@ static double coco_hiresjoy_computetransitiontime(int inputport)
 
 	val = read_joystick(inputport);
 
-	if (joystick_mode() == JOYSTICKMODE_HIRES_CC3MAX)
-	{
+	if (joystick_mode() == JOYSTICKMODE_HIRES_CC3MAX) {
 		/* CoCo MAX 3 Interface */
 		val = val * 2500.0 + 400.0;
-	}
-	else
-	{
+	} else {
 		/* Normal Hires Interface */
 		val = val * 4160.0 + 592.0;
 	}
@@ -925,8 +884,7 @@ static void coco_hiresjoy_w(int data)
 		/* Hi to lo */
 		coco_hiresjoy_xtransitiontime = coco_hiresjoy_computetransitiontime(JOYSTICK_RIGHT_X);
 		coco_hiresjoy_ytransitiontime = coco_hiresjoy_computetransitiontime(JOYSTICK_RIGHT_Y);
-	}
-	else if (data && !coco_hiresjoy_ca) {
+	} else if (data && !coco_hiresjoy_ca) {
 		/* Lo to hi */
 		coco_hiresjoy_ytransitiontime = 0;
 		coco_hiresjoy_ytransitiontime = 0;
@@ -962,26 +920,26 @@ static int coco_hiresjoy_ry(void)
  * Source - Tandy Color Computer Service Manual
  */
 
-#define SOUNDMUX_STATUS_ENABLE	4
-#define SOUNDMUX_STATUS_SEL2	2
-#define SOUNDMUX_STATUS_SEL1	1
+#define SOUNDMUX_STATUS_ENABLE 4
+#define SOUNDMUX_STATUS_SEL2   2
+#define SOUNDMUX_STATUS_SEL1   1
 
-static mess_image *cartslot_image(void)
+static mess_image* cartslot_image(void)
 {
 	return image_from_devtype_and_index(IO_CARTSLOT, 0);
 }
 
-static mess_image *cassette_device_image(void)
+static mess_image* cassette_device_image(void)
 {
 	return image_from_devtype_and_index(IO_CASSETTE, 0);
 }
 
-static mess_image *bitbanger_image(void)
+static mess_image* bitbanger_image(void)
 {
 	return image_from_devtype_and_index(IO_BITBANGER, 0);
 }
 
-static mess_image *printer_image(void)
+static mess_image* printer_image(void)
 {
 	return image_from_devtype_and_index(IO_PRINTER, 0);
 }
@@ -1009,17 +967,17 @@ static void soundmux_update(void)
 	cassette_state new_state;
 	int soundmux_status = get_soundmux_status();
 
-	switch(soundmux_status) {
-	case SOUNDMUX_STATUS_ENABLE | SOUNDMUX_STATUS_SEL1:
+	switch (soundmux_status) {
+	case SOUNDMUX_STATUS_ENABLE | SOUNDMUX_STATUS_SEL1 :
 		/* CSN */
 		new_state = CASSETTE_SPEAKER_ENABLED;
 		break;
-	default:
+	default :
 		new_state = CASSETTE_SPEAKER_MUTED;
 		break;
 	}
 
-	coco_cartridge_enablesound(soundmux_status == (SOUNDMUX_STATUS_ENABLE|SOUNDMUX_STATUS_SEL2));
+	coco_cartridge_enablesound(soundmux_status == (SOUNDMUX_STATUS_ENABLE | SOUNDMUX_STATUS_SEL2));
 	cassette_change_state(cassette_device_image(), new_state, CASSETTE_MASK_SPEAKER);
 }
 
@@ -1033,22 +991,21 @@ static void coco_sound_update(void)
 	UINT8 pia1_pb1 = pia_get_output_b(1) & 0x02;
 	int soundmux_status = get_soundmux_status();
 
-	if (soundmux_status & SOUNDMUX_STATUS_ENABLE)
-	{
-		switch(soundmux_status) {
-		case SOUNDMUX_STATUS_ENABLE:
+	if (soundmux_status & SOUNDMUX_STATUS_ENABLE) {
+		switch (soundmux_status) {
+		case SOUNDMUX_STATUS_ENABLE :
 			/* DAC */
-			DAC_data_w(0, pia1_pb1 + (dac >> 1) );  /* Mixing the two sources */
+			DAC_data_w(0, pia1_pb1 + (dac >> 1)); /* Mixing the two sources */
 			break;
-		case SOUNDMUX_STATUS_ENABLE | SOUNDMUX_STATUS_SEL1:
+		case SOUNDMUX_STATUS_ENABLE | SOUNDMUX_STATUS_SEL1 :
 			/* CSN */
 			DAC_data_w(0, pia1_pb1); /* Mixing happens elsewhere */
 			break;
-		case SOUNDMUX_STATUS_ENABLE | SOUNDMUX_STATUS_SEL2:
+		case SOUNDMUX_STATUS_ENABLE | SOUNDMUX_STATUS_SEL2 :
 			/* CART Sound */
 			DAC_data_w(0, pia1_pb1); /* To do: mix in cart signal */
 			break;
-		default:
+		default :
 			/* This pia line is always connected to the output */
 			DAC_data_w(0, pia1_pb1);
 			break;
@@ -1056,30 +1013,29 @@ static void coco_sound_update(void)
 	}
 }
 
-READ8_HANDLER ( dgnalpha_psg_porta_read )
-{	
+READ8_HANDLER(dgnalpha_psg_porta_read)
+{
 	return 0;
 }
 
-WRITE8_HANDLER ( dgnalpha_psg_porta_write )
+WRITE8_HANDLER(dgnalpha_psg_porta_write)
 {
 	/* Bits 0..3 are the drive select lines for the internal floppy interface */
 	/* Bit 4 is the motor on, in the real hardware these are inverted on their way to the drive */
-	/* Bits 5,6,7 are connected to /DDEN, ENP and 5/8 on the WD2797 */ 
-	switch (data & 0xF)
-	{
-		case(0x01) :
-			wd179x_set_drive(0);
-			break;
-		case(0x02) :
-			wd179x_set_drive(1);
-			break;
-		case(0x04) :
-			wd179x_set_drive(2);
-			break;
-		case(0x08) :
-			wd179x_set_drive(3);
-			break;
+	/* Bits 5,6,7 are connected to /DDEN, ENP and 5/8 on the WD2797 */
+	switch (data & 0xF) {
+	case (0x01) :
+		wd179x_set_drive(0);
+		break;
+	case (0x02) :
+		wd179x_set_drive(1);
+		break;
+	case (0x04) :
+		wd179x_set_drive(2);
+		break;
+	case (0x08) :
+		wd179x_set_drive(3);
+		break;
 	}
 }
 
@@ -1093,31 +1049,27 @@ WRITE8_HANDLER ( dgnalpha_psg_porta_write )
  * PIA0 CB1      - M6847 FS (Field Sync)
  * PIA0 CB2      - SEL2 (Used by sound mux and joystick)
  */
-static WRITE8_HANDLER ( d_pia0_ca2_w )
+static WRITE8_HANDLER(d_pia0_ca2_w)
 {
 	soundmux_update();
 }
 
-
-
-static WRITE8_HANDLER ( d_pia0_cb2_w )
+static WRITE8_HANDLER(d_pia0_cb2_w)
 {
 	soundmux_update();
 }
-
-
 
 static UINT8 coco_update_keyboard(void)
 {
 	UINT8 porta = 0x7F;
 	int joyport;
-	const char *joyport_tag;
+	const char* joyport_tag;
 	int joyval;
-	static const int joy_rat_table[] = {15, 24, 42, 33 };
+	static const int joy_rat_table[] = { 15, 24, 42, 33 };
 	UINT8 pia0_pb;
 	UINT8 dac = pia_get_output_a(1) & 0xFC;
 	int joystick_axis, joystick;
-	
+
 	pia0_pb = pia_get_output_b(0);
 	joystick_axis = pia_get_output_ca2(0);
 	joystick = pia_get_output_cb2(0);
@@ -1130,23 +1082,18 @@ static UINT8 coco_update_keyboard(void)
 	if ((input_port_5_r(0) | pia0_pb) != 0xff) porta &= ~0x20;
 	if ((input_port_6_r(0) | pia0_pb) != 0xff) porta &= ~0x40;
 
-	if (joystick_mode() == JOYSTICKMODE_RAT)
-	{
+	if (joystick_mode() == JOYSTICKMODE_RAT) {
 		/* The RAT graphic mouse */
 		joyport_tag = joystick_axis ? "rat_mouse_y" : "rat_mouse_x";
 		joyval = readinputportbytag(joyport_tag);
 
 		if ((dac >> 2) <= joy_rat_table[joyval])
 			porta |= 0x80;
-	}
-	else if (!joystick && (joystick_mode() != JOYSTICKMODE_NORMAL))
-	{
+	} else if (!joystick && (joystick_mode() != JOYSTICKMODE_NORMAL)) {
 		/* Hi res joystick */
 		if (joystick_axis ? coco_hiresjoy_ry() : coco_hiresjoy_rx())
 			porta |= 0x80;
-	}
-	else
-	{
+	} else {
 		/* Normal joystick */
 		joyport = joystick ? (joystick_axis ? JOYSTICK_LEFT_Y : JOYSTICK_LEFT_X) : (joystick_axis ? JOYSTICK_RIGHT_Y : JOYSTICK_RIGHT_X);
 		joyval = read_joystick(joyport) * 64.0;
@@ -1156,12 +1103,10 @@ static UINT8 coco_update_keyboard(void)
 	}
 
 	porta &= ~readinputport(11);
-	
+
 	pia_set_input_a(0, porta);
 	return porta;
 }
-
-
 
 static UINT8 coco3_update_keyboard(void)
 {
@@ -1171,30 +1116,30 @@ static UINT8 coco3_update_keyboard(void)
 	return porta;
 }
 
-
-
-static WRITE8_HANDLER ( d_pia0_pb_w )		{ coco_update_keyboard(); }
-static WRITE8_HANDLER ( coco3_pia0_pb_w )	{ coco3_update_keyboard(); }
-
-static void coco_poll_keyboard(void *param, UINT32 value, UINT32 mask)
+static WRITE8_HANDLER(d_pia0_pb_w)
 {
 	coco_update_keyboard();
 }
-
-static void coco3_poll_keyboard(void *param, UINT32 value, UINT32 mask)
+static WRITE8_HANDLER(coco3_pia0_pb_w)
 {
 	coco3_update_keyboard();
 }
 
+static void coco_poll_keyboard(void* param, UINT32 value, UINT32 mask)
+{
+	coco_update_keyboard();
+}
 
+static void coco3_poll_keyboard(void* param, UINT32 value, UINT32 mask)
+{
+	coco3_update_keyboard();
+}
 
-static WRITE8_HANDLER ( d_pia0_pa_w )
+static WRITE8_HANDLER(d_pia0_pa_w)
 {
 	if (joystick_mode() == JOYSTICKMODE_HIRES_CC3MAX)
 		coco_hiresjoy_w(data & 0x04);
 }
-
-
 
 /**
  * The following hacks are necessary because a large portion of cartridges
@@ -1202,20 +1147,18 @@ static WRITE8_HANDLER ( d_pia0_pa_w )
  * cycle, this would be prohibitively slow to emulate.  Thus we are only
  * going to pulse when the PIA is read from; which seems good enough (for now)
  */
-READ8_HANDLER( coco_pia_1_r )
+READ8_HANDLER(coco_pia_1_r)
 {
-	if (cart_line == CARTLINE_Q)
-	{
+	if (cart_line == CARTLINE_Q) {
 		coco_setcartline(CARTLINE_CLEAR);
 		coco_setcartline(CARTLINE_Q);
 	}
 	return pia_1_r(offset);
 }
 
-READ8_HANDLER( coco3_pia_1_r )
+READ8_HANDLER(coco3_pia_1_r)
 {
-	if (cart_line == CARTLINE_Q)
-	{
+	if (cart_line == CARTLINE_Q) {
 		coco3_setcartline(CARTLINE_CLEAR);
 		coco3_setcartline(CARTLINE_Q);
 	}
@@ -1241,17 +1184,17 @@ READ8_HANDLER( coco3_pia_1_r )
  * PIA1 CB1      - CART (Cartridge Detect)
  * PIA1 CB2      - SNDEN (Sound Enable)
  */
-static  READ8_HANDLER ( d_pia1_cb1_r )
+static READ8_HANDLER(d_pia1_cb1_r)
 {
 	return cart_line ? ASSERT_LINE : CLEAR_LINE;
 }
 
-static WRITE8_HANDLER ( d_pia1_cb2_w )
+static WRITE8_HANDLER(d_pia1_cb2_w)
 {
 	soundmux_update();
 }
 
-static WRITE8_HANDLER ( d_pia1_pa_w )
+static WRITE8_HANDLER(d_pia1_pa_w)
 {
 	/*
 	 * This port appears at $FF20
@@ -1268,22 +1211,20 @@ static WRITE8_HANDLER ( d_pia1_pa_w )
 	if (joystick_mode() == JOYSTICKMODE_HIRES)
 		coco_hiresjoy_w(dac >= 0x80);
 	else
-		cassette_output(cassette_device_image(), ((int) dac - 0x80) / 128.0);
+		cassette_output(cassette_device_image(), ((int)dac - 0x80) / 128.0);
 
-	switch(coco_or_dragon)
-	{
-		case AM_COCO:
-			/* Only the coco has a bitbanger */
-			bitbanger_output(bitbanger_image(), (data & 2) >> 1);
-			break;
-	
-		case AM_DRAGON:
-			/* If strobe bit is high send data from pia0 port b to dragon parallel printer */
-			if (data & 0x02)
-			{
-				printer_output(printer_image(), pia_get_output_b(0));
-			}
-			break;
+	switch (coco_or_dragon) {
+	case AM_COCO :
+		/* Only the coco has a bitbanger */
+		bitbanger_output(bitbanger_image(), (data & 2) >> 1);
+		break;
+
+	case AM_DRAGON :
+		/* If strobe bit is high send data from pia0 port b to dragon parallel printer */
+		if (data & 0x02) {
+			printer_output(printer_image(), pia_get_output_b(0));
+		}
+		break;
 	}
 }
 
@@ -1294,7 +1235,7 @@ static WRITE8_HANDLER ( d_pia1_pa_w )
  * 3 tied them together.  In the process, the CoCo 3 dropped support for the
  * semigraphics modes
  */
-static WRITE8_HANDLER( d_pia1_pb_w )
+static WRITE8_HANDLER(d_pia1_pb_w)
 {
 	m6847_video_changed();
 
@@ -1308,25 +1249,23 @@ static WRITE8_HANDLER( d_pia1_pb_w )
 	coco_sound_update();
 }
 
-enum
-{
+enum {
 	DRAGON64_SAMMAP = 1,
 	DRAGON64_PIAMAP = 2,
 	DRAGON64_ALL = 3
 };
 
-static WRITE8_HANDLER( dragon64_pia1_pb_w )
+static WRITE8_HANDLER(dragon64_pia1_pb_w)
 {
 	d_pia1_pb_w(0, data);
 
-    /* If bit 2 of the pia1 ddra is 1 then this pin is an output so use it */
+	/* If bit 2 of the pia1 ddra is 1 then this pin is an output so use it */
 	/* to control the paging of the 32k and 64k basic roms */
 	/* Otherwise it set as an input, with an internal pull-up so it should */
 	/* always be high (enabling 32k basic rom) */
-	if (pia_get_ddr_b(1) & 0x04)
-	{
+	if (pia_get_ddr_b(1) & 0x04) {
 		dragon_page_rom(data & 0x04);
-	}	
+	}
 }
 
 /**
@@ -1339,36 +1278,34 @@ static WRITE8_HANDLER( dragon64_pia1_pb_w )
  *   PIA2 PB0-PB7    connected to D0..7 of the AY8912.
  *   CB1             DRQ from WD2797 disk controler.
  */
-static WRITE8_HANDLER( dgnalpha_pia2_pa_w )
+static WRITE8_HANDLER(dgnalpha_pia2_pa_w)
 {
-	int	bc_flags;		/* BCDDIR/BC1, as connected to PIA2 port a bits 0 and 1 */
+	int bc_flags; /* BCDDIR/BC1, as connected to PIA2 port a bits 0 and 1 */
 
 	/* If bit 2 of the pia2 ddra is 1 then this pin is an output so use it */
 	/* to control the paging of the boot and basic roms */
 	/* Otherwise it set as an input, with an internal pull-up so it should */
 	/* always be high (enabling boot rom) */
-	if (pia_get_ddr_a(2) & 0x04)
-	{
-		dragon_page_rom(data & 0x04);	/* bit 2 controls boot or basic rom */
+	if (pia_get_ddr_a(2) & 0x04) {
+		dragon_page_rom(data & 0x04); /* bit 2 controls boot or basic rom */
 	}
-	
+
 	/* Bits 0 and 1 for pia2 port a control the BCDIR and BC1 lines of the */
 	/* AY-8912 */
-	bc_flags = data & 0x03;	/* mask out bits */
-	
-	switch (bc_flags)
-	{
-		case 0x00	: 		/* Inactive, do nothing */
-			break;			
-		case 0x01	: 		/* Write to selected port */
-			AY8910_write_port_0_w(0, pia_get_output_b(2));
-			break;
-		case 0x02	: 		/* Read from selected port */
-			pia_set_input_b(2, AY8910_read_port_0_r(0));
-			break;
-		case 0x03	:		/* Select port to write to */
-			AY8910_control_port_0_w(0, pia_get_output_b(2));
-			break;
+	bc_flags = data & 0x03; /* mask out bits */
+
+	switch (bc_flags) {
+	case 0x00       : /* Inactive, do nothing */
+		break;
+	case 0x01       : /* Write to selected port */
+		AY8910_write_port_0_w(0, pia_get_output_b(2));
+		break;
+	case 0x02       : /* Read from selected port */
+		pia_set_input_b(2, AY8910_read_port_0_r(0));
+		break;
+	case 0x03       : /* Select port to write to */
+		AY8910_control_port_0_w(0, pia_get_output_b(2));
+		break;
 	}
 }
 
@@ -1377,46 +1314,44 @@ static WRITE8_HANDLER( dgnalpha_pia2_pa_w )
 /**
  * On the alpha switches between the Boot/Diagnostic rom and the basic rom
  */
-static void dragon_page_rom(int	romswitch)
+static void dragon_page_rom(int romswitch)
 {
-	UINT8 *bank;
-	
-	if (romswitch) 
-		bank = coco_rom;			/* This is the 32k mode basic(64)/boot rom(alpha)  */
-	else
-		bank = coco_rom + 0x8000;	/* This is the 64k mode basic(64)/basic rom(alpha) */
-	
-	dragon_rom_bank = bank;			/* Record which rom we are using so that the irq routine */
-									/* uses the vectors from the correct rom ! (alpha) */
+	UINT8* bank;
 
-	dragon64_sam_set_maptype(dragon_map_type);	/* Call to setup correct mapping */
+	if (romswitch)
+		bank = coco_rom; /* This is the 32k mode basic(64)/boot rom(alpha)  */
+	else
+		bank = coco_rom + 0x8000; /* This is the 64k mode basic(64)/basic rom(alpha) */
+
+	dragon_rom_bank = bank; /* Record which rom we are using so that the irq routine */
+	/* uses the vectors from the correct rom ! (alpha) */
+
+	dragon64_sam_set_maptype(dragon_map_type); /* Call to setup correct mapping */
 }
 
-static void	dgnalpha_fdc_callback(int event)
+static void dgnalpha_fdc_callback(int event)
 {
 	/* As far as I can tell, the NMI just goes straight onto the processor line on the alpha */
 	/* The DRQ line goes through pia2 cb1, in exactly the same way as DRQ from DragonDos does */
 	/* for pia1 cb1 */
-	switch(event) 
-	{
-		case WD179X_IRQ_CLR:
-			cpunum_set_input_line(0, INPUT_LINE_NMI, CLEAR_LINE);
-			break;
-		case WD179X_IRQ_SET:
-		    if(dgnalpha_just_reset)
-				dgnalpha_just_reset=0;
-			else
-			{
-				if (pia_2_ca2_r(0)) 
-					cpunum_set_input_line(0, INPUT_LINE_NMI, ASSERT_LINE);
-			}
-			break;
-		case WD179X_DRQ_CLR:
-			pia_2_cb1_w(0,CARTLINE_CLEAR);
-			break;
-		case WD179X_DRQ_SET:
-			pia_2_cb1_w(0,CARTLINE_ASSERTED);
-			break;
+	switch (event) {
+	case WD179X_IRQ_CLR :
+		cpunum_set_input_line(0, INPUT_LINE_NMI, CLEAR_LINE);
+		break;
+	case WD179X_IRQ_SET :
+		if (dgnalpha_just_reset)
+			dgnalpha_just_reset = 0;
+		else {
+			if (pia_2_ca2_r(0))
+				cpunum_set_input_line(0, INPUT_LINE_NMI, ASSERT_LINE);
+		}
+		break;
+	case WD179X_DRQ_CLR :
+		pia_2_cb1_w(0, CARTLINE_CLEAR);
+		break;
+	case WD179X_DRQ_SET :
+		pia_2_cb1_w(0, CARTLINE_ASSERTED);
+		break;
 	}
 }
 
@@ -1427,52 +1362,49 @@ READ8_HANDLER(wd2797_r)
 {
 	int result = 0;
 
-	switch(offset & 0x03) 
-	{
-		case 0:
-			result = wd179x_data_r(0);
-			break;
-		case 1:
-			result = wd179x_sector_r(0);
-			break;
-		case 2:
-			result = wd179x_track_r(0);
-			break;
-		case 3:
-			result = wd179x_status_r(0);
-			break;
-		default:
-			break;
+	switch (offset & 0x03) {
+	case 0 :
+		result = wd179x_data_r(0);
+		break;
+	case 1 :
+		result = wd179x_sector_r(0);
+		break;
+	case 2 :
+		result = wd179x_track_r(0);
+		break;
+	case 3 :
+		result = wd179x_status_r(0);
+		break;
+	default :
+		break;
 	}
-		
+
 	return result;
 }
 
 WRITE8_HANDLER(wd2797_w)
 {
-    switch(offset & 0x3) 
-	{
-		case 0:
-			wd179x_data_w(0, data);
-			break;
-		case 1:
-			wd179x_sector_w(0, data);
-			break;
-		case 2:
-			wd179x_track_w(0, data);
-			break;
-		case 3:
-			wd179x_command_w(0, data);
+	switch (offset & 0x3) {
+	case 0 :
+		wd179x_data_w(0, data);
+		break;
+	case 1 :
+		wd179x_sector_w(0, data);
+		break;
+	case 2 :
+		wd179x_track_w(0, data);
+		break;
+	case 3 :
+		wd179x_command_w(0, data);
 
-			/* disk head is encoded in the command byte */
-			wd179x_set_side((data & 0x02) ? 1 : 0);
-			break;
-	};
+		/* disk head is encoded in the command byte */
+		wd179x_set_side((data & 0x02) ? 1 : 0);
+		break;
+	}
+	;
 }
 
-
-
-static WRITE8_HANDLER ( d_pia1_ca2_w )
+static WRITE8_HANDLER(d_pia1_ca2_w)
 {
 	cassette_change_state(
 		cassette_device_image(),
@@ -1480,16 +1412,12 @@ static WRITE8_HANDLER ( d_pia1_ca2_w )
 		CASSETTE_MASK_MOTOR);
 }
 
-
-
-static READ8_HANDLER ( d_pia1_pa_r )
+static READ8_HANDLER(d_pia1_pa_r)
 {
 	return (cassette_input(cassette_device_image()) >= 0) ? 1 : 0;
 }
 
-
-
-static READ8_HANDLER ( d_pia1_pb_r_coco )
+static READ8_HANDLER(d_pia1_pb_r_coco)
 {
 	/*
 	 * This handles the reading of the memory sense switch (pb2) for the Dragon and CoCo 1,
@@ -1504,13 +1432,11 @@ static READ8_HANDLER ( d_pia1_pb_r_coco )
 		result = 0x04;
 	else
 		result = 0x00;
-			
+
 	return result;
 }
 
-
-
-static READ8_HANDLER ( d_pia1_pb_r_coco2 )
+static READ8_HANDLER(d_pia1_pb_r_coco2)
 {
 	/*
 	 * This handles the reading of the memory sense switch (pb2) for the CoCo 2 and 3,
@@ -1519,15 +1445,13 @@ static READ8_HANDLER ( d_pia1_pb_r_coco2 )
 	int result;
 
 	if (mess_ram_size <= 0x1000)
-		result = 0x00;					/* 4K: wire pia1_pb2 low */
+		result = 0x00; /* 4K: wire pia1_pb2 low */
 	else if (mess_ram_size <= 0x4000)
-		result = 0x04;					/* 16K: wire pia1_pb2 high */
+		result = 0x04; /* 16K: wire pia1_pb2 high */
 	else
-		result = (pia_get_output_b(0) & 0x40) >> 4;		/* 32/64K: wire output of pia0_pb6 to input pia1_pb2  */
+		result = (pia_get_output_b(0) & 0x40) >> 4; /* 32/64K: wire output of pia0_pb6 to input pia1_pb2  */
 	return result;
 }
-
-
 
 static void d_sam_set_mpurate(int val)
 {
@@ -1554,15 +1478,12 @@ static void d_sam_set_mpurate(int val)
 	 * TODO:  Make the overclock more accurate.  In dual speed, ROM was a fast
 	 * access but RAM was not.  I don't know how to simulate this.
 	 */
-    cpunum_set_clockscale(0, val ? 2 : 1);
+	cpunum_set_clockscale(0, val ? 2 : 1);
 }
 READ8_HANDLER(dragon_alpha_mapped_irq_r)
 {
 	return dragon_rom_bank[0x3ff0 + offset];
 }
-
-
-
 
 static void d_sam_set_pageonemode(int val)
 {
@@ -1603,8 +1524,6 @@ static void d_sam_set_memorysize(int val)
 	 */
 }
 
-
-
 /*
  * CoCo 3 Timer
  *
@@ -1625,7 +1544,7 @@ static void d_sam_set_memorysize(int val)
  * FAQ agrees with this
  */
 
-static mame_timer *coco3_gime_timer;
+static mame_timer* coco3_gime_timer;
 
 static void coco3_timer_reset(void)
 {
@@ -1638,13 +1557,12 @@ static void coco3_timer_reset(void)
 	/* value is from 0-4095 */
 	timer_value = ((coco3_gimereg[4] & 0x0F) * 0x100) | coco3_gimereg[5];
 
-	if (timer_value > 0)
-	{
+	if (timer_value > 0) {
 		/* depending on the GIME type, cannonicalize the value */
 		if (GIME_TYPE_1987)
-			timer_value += 1;	/* the 1987 GIME reset to the value plus one */
+			timer_value += 1; /* the 1987 GIME reset to the value plus one */
 		else
-			timer_value += 2;	/* the 1986 GIME reset to the value plus two */
+			timer_value += 2; /* the 1986 GIME reset to the value plus two */
 
 		/* choose which timing clock source */
 		timing = (coco3_gimereg[1] & 0x20) ? M6847_CLOCK : M6847_HSYNC;
@@ -1659,17 +1577,13 @@ static void coco3_timer_reset(void)
 
 		/* and adjust the timer */
 		mame_timer_adjust(coco3_gime_timer, target_time, 0, time_zero);
-	}
-	else
-	{
+	} else {
 		/* timer is shut off */
 		mame_timer_reset(coco3_gime_timer, time_never);
 		if (LOG_TIMER)
 			logerror("coco3_reset_timer(): timer is off\n");
 	}
 }
-
-
 
 static void coco3_timer_proc(int dummy)
 {
@@ -1679,27 +1593,20 @@ static void coco3_timer_proc(int dummy)
 	coco3_raise_interrupt(COCO3_INT_TMR, 0);
 }
 
-
-
 static void coco3_timer_init(void)
 {
 	coco3_gime_timer = mame_timer_alloc(coco3_timer_proc);
 }
 
-
-
 static void d_sam_set_maptype(int val)
 {
-	UINT8 *readbank;
+	UINT8* readbank;
 	write8_handler writebank;
 
-	if (val && (mess_ram_size > 0x8000))
-	{
+	if (val && (mess_ram_size > 0x8000)) {
 		readbank = &mess_ram[0x8000];
 		writebank = MWA8_BANK2;
-	}
-	else
-	{
+	} else {
 		readbank = coco_rom;
 		writebank = MWA8_ROM;
 	}
@@ -1716,24 +1623,21 @@ static void d_sam_set_maptype(int val)
  */
 static void dragon64_sam_set_maptype(int val)
 {
-	UINT8 *readbank2;
-	UINT8 *readbank3;
+	UINT8* readbank2;
+	UINT8* readbank3;
 	write8_handler writebank2;
 	write8_handler writebank3;
 
-	dragon_map_type = val;				/* Save in global for later use by rom pager */
+	dragon_map_type = val; /* Save in global for later use by rom pager */
 
-	if (val && (mess_ram_size > 0x8000))
-	{
+	if (val && (mess_ram_size > 0x8000)) {
 		readbank2 = &mess_ram[0x8000];
 		readbank3 = &mess_ram[0xc000];
 		writebank2 = MWA8_BANK2;
 		writebank3 = MWA8_BANK3;
-	}
-	else
-	{
-		readbank2 = dragon_rom_bank;	/* Basic/Boot Rom */
-		readbank3 = coco_rom+0x4000;	/* Cartrage rom */
+	} else {
+		readbank2 = dragon_rom_bank;   /* Basic/Boot Rom */
+		readbank3 = coco_rom + 0x4000; /* Cartrage rom */
 		writebank2 = MWA8_ROM;
 		writebank3 = MWA8_ROM;
 	}
@@ -1743,9 +1647,6 @@ static void dragon64_sam_set_maptype(int val)
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8000, 0xbfff, 0, 0, writebank2);
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xc000, 0xfeff, 0, 0, writebank3);
 }
-
-
-
 
 /**
  * coco3_mmu_translate() takes a zero counted bank index and an offset and
@@ -1776,10 +1677,8 @@ offs_t coco3_mmu_translate(int bank, int offset)
 	offs_t result;
 
 	/* Bank 8 is the 0xfe00 block; and it is treated differently */
-	if (bank == 8)
-	{
-		if (coco3_gimereg[0] & 8)
-		{
+	if (bank == 8) {
+		if (coco3_gimereg[0] & 8) {
 			/*
 			 * this GIME register fixes logical addresses $FExx to physical
 			 * addresses $7FExx ($1FExx if 128k
@@ -1790,22 +1689,17 @@ offs_t coco3_mmu_translate(int bank, int offset)
 		bank = 7;
 		offset += 0x1e00;
 		forceram = 1;
-	}
-	else
-	{
+	} else {
 		forceram = 0;
 	}
 
 	/* Perform the MMU lookup */
-	if (coco3_gimereg[0] & 0x40)
-	{
+	if (coco3_gimereg[0] & 0x40) {
 		if (coco3_gimereg[1] & 1)
 			bank += 8;
 		block = coco3_mmu[bank];
-		block |= ((UINT32) ((coco3_gimereg[11] >> 4) & 0x03)) << 8;
-	}
-	else
-	{
+		block |= ((UINT32)((coco3_gimereg[11] >> 4) & 0x03)) << 8;
+	} else {
 		block = bank + 56;
 	}
 
@@ -1822,8 +1716,7 @@ offs_t coco3_mmu_translate(int bank, int offset)
 	 *
 	 * This is the level where ROM is mapped, according to Tepolt (p21)
 	 */
-	if (((block & 0x3f) >= 0x3c) && !coco3_enable_64k && !forceram)
-	{
+	if (((block & 0x3f) >= 0x3c) && !coco3_enable_64k && !forceram) {
 		static const UINT8 rommap[4][4] =
 		{
 			{ 0, 1, 6, 7 },
@@ -1833,20 +1726,15 @@ offs_t coco3_mmu_translate(int bank, int offset)
 		};
 		block = rommap[coco3_gimereg[0] & 3][(block & 0x3f) - 0x3c];
 		result = (block * 0x2000 + offset) | 0x80000000;
-	}
-	else
-	{
+	} else {
 		result = ((block * 0x2000) + offset) % mess_ram_size;
 	}
 	return result;
 }
 
-
-
 static void coco3_mmu_update(int lowblock, int hiblock)
 {
-	static const struct
-	{
+	static const struct {
 		offs_t start;
 		offs_t end;
 	}
@@ -1864,19 +1752,15 @@ static void coco3_mmu_update(int lowblock, int hiblock)
 	};
 
 	int i, offset, writebank;
-	UINT8 *readbank;
+	UINT8* readbank;
 
-	for (i = lowblock; i <= hiblock; i++)
-	{
+	for (i = lowblock; i <= hiblock; i++) {
 		offset = coco3_mmu_translate(i, 0);
-		if (offset & 0x80000000)
-		{
+		if (offset & 0x80000000) {
 			/* an offset into the CoCo 3 ROM */
 			readbank = &coco_rom[offset & ~0x80000000];
 			writebank = STATIC_ROM;
-		}
-		else
-		{
+		} else {
 			/* offset into normal RAM */
 			readbank = &mess_ram[offset];
 			writebank = i + 1;
@@ -1886,16 +1770,13 @@ static void coco3_mmu_update(int lowblock, int hiblock)
 		memory_set_bankptr(i + 1, readbank);
 		memory_install_write_handler(0, ADDRESS_SPACE_PROGRAM, bank_info[i].start, bank_info[i].end, 0, 0, writebank);
 
-		if (LOG_MMU)
-		{
+		if (LOG_MMU) {
 			logerror("CoCo3 GIME MMU: Logical $%04x ==> Physical $%05x\n",
 				(i == 8) ? 0xfe00 : i * 0x2000,
 				offset);
 		}
 	}
 }
-
-
 
 READ8_HANDLER(coco3_mmu_r)
 {
@@ -1906,28 +1787,23 @@ READ8_HANDLER(coco3_mmu_r)
 	return coco3_mmu[offset];
 }
 
-
-
 WRITE8_HANDLER(coco3_mmu_w)
 {
 	coco3_mmu[offset] = data;
 
 	/* Did we modify the live MMU bank? */
-	if ((offset >> 3) == (coco3_gimereg[1] & 1))
-	{
+	if ((offset >> 3) == (coco3_gimereg[1] & 1)) {
 		offset &= 7;
 		coco3_mmu_update(offset, (offset == 7) ? 8 : offset);
 	}
 }
 
-
-
 READ8_HANDLER(coco3_gime_r)
 {
 	UINT8 result = 0;
 
-	switch(offset) {
-	case 2:	/* Read pending IRQs */
+	switch (offset) {
+	case 2 : /* Read pending IRQs */
 		result = gime_irq;
 		if (result) {
 			gime_irq = 0;
@@ -1935,7 +1811,7 @@ READ8_HANDLER(coco3_gime_r)
 		}
 		break;
 
-	case 3:	/* Read pending FIRQs */
+	case 3 : /* Read pending FIRQs */
 		result = gime_firq;
 		if (result) {
 			gime_firq = 0;
@@ -1943,8 +1819,8 @@ READ8_HANDLER(coco3_gime_r)
 		}
 		break;
 
-	case 4:	/* Timer MSB/LSB; these arn't readable */
-	case 5:
+	case 4 : /* Timer MSB/LSB; these arn't readable */
+	case 5 :
 		/*
 		 * JK tells me that these values are indeterminate; and $7E appears
 		 * to be the value most commonly returned
@@ -1952,14 +1828,12 @@ READ8_HANDLER(coco3_gime_r)
 		result = 0x7e;
 		break;
 
-	default:
+	default :
 		result = coco3_gimereg[offset];
 		break;
 	}
 	return result;
 }
-
-
 
 WRITE8_HANDLER(coco3_gime_w)
 {
@@ -1969,10 +1843,9 @@ WRITE8_HANDLER(coco3_gime_w)
 		logerror("CoCo3 GIME: $%04x <== $%02x pc=$%04x\n", offset + 0xff90, data, activecpu_get_pc());
 
 	/* Features marked with '!' are not yet implemented */
-	switch(offset)
-	{
-		case 0:
-			/*
+	switch (offset) {
+	case 0 :
+		/*
 			 * $FF90 Initialization register 0
 			 *       Bit 7 COCO 1=CoCo compatible mode
 			 *       Bit 6 MMUEN 1=MMU enabled
@@ -1983,11 +1856,11 @@ WRITE8_HANDLER(coco3_gime_w)
 			 *       Bit 1 MC1 ROM map control
 			 *       Bit 0 MC0 ROM map control
 			 */
-			coco3_mmu_update(0, 8);
-			break;
+		coco3_mmu_update(0, 8);
+		break;
 
-		case 1:
-			/*
+	case 1 :
+		/*
 			 * $FF91 Initialization register 1
 			 *       Bit 7 Unused
 			 *       Bit 6 Unused
@@ -1998,12 +1871,12 @@ WRITE8_HANDLER(coco3_gime_w)
 			 *       Bit 1 Unused
 			 *       Bit 0 TR Task register select
 			 */
-			coco3_mmu_update(0, 8);
-			coco3_timer_reset();
-			break;
+		coco3_mmu_update(0, 8);
+		coco3_timer_reset();
+		break;
 
-		case 2:
-			/*
+	case 2 :
+		/*
 			 * $FF92 Interrupt request enable register
 			 *       Bit 7 Unused
 			 *       Bit 6 Unused
@@ -2014,20 +1887,19 @@ WRITE8_HANDLER(coco3_gime_w)
 			 *       Bit 1 EI1 Keyboard interrupt
 			 *       Bit 0 EI0 Cartridge interrupt
 			 */
-			if (LOG_INT_MASKING)
-			{
-				logerror("CoCo3 IRQ: Interrupts { %s%s%s%s%s%s} enabled\n",
-					(data & 0x20) ? "TMR " : "",
-					(data & 0x10) ? "HBORD " : "",
-					(data & 0x08) ? "VBORD " : "",
-					(data & 0x04) ? "EI2 " : "",
-					(data & 0x02) ? "EI1 " : "",
-					(data & 0x01) ? "EI0 " : "");
-			}
-			break;
+		if (LOG_INT_MASKING) {
+			logerror("CoCo3 IRQ: Interrupts { %s%s%s%s%s%s} enabled\n",
+				(data & 0x20) ? "TMR " : "",
+				(data & 0x10) ? "HBORD " : "",
+				(data & 0x08) ? "VBORD " : "",
+				(data & 0x04) ? "EI2 " : "",
+				(data & 0x02) ? "EI1 " : "",
+				(data & 0x01) ? "EI0 " : "");
+		}
+		break;
 
-		case 3:
-			/*
+	case 3 :
+		/*
 			 * $FF93 Fast interrupt request enable register
 			 *       Bit 7 Unused
 			 *       Bit 6 Unused
@@ -2038,36 +1910,35 @@ WRITE8_HANDLER(coco3_gime_w)
 			 *       Bit 1 EI1 Keyboard interrupt
 			 *       Bit 0 EI0 Cartridge interrupt
 			 */
-			if (LOG_INT_MASKING)
-			{
-				logerror("CoCo3 FIRQ: Interrupts { %s%s%s%s%s%s} enabled\n",
-					(data & 0x20) ? "TMR " : "",
-					(data & 0x10) ? "HBORD " : "",
-					(data & 0x08) ? "VBORD " : "",
-					(data & 0x04) ? "EI2 " : "",
-					(data & 0x02) ? "EI1 " : "",
-					(data & 0x01) ? "EI0 " : "");
-			}
-			break;
+		if (LOG_INT_MASKING) {
+			logerror("CoCo3 FIRQ: Interrupts { %s%s%s%s%s%s} enabled\n",
+				(data & 0x20) ? "TMR " : "",
+				(data & 0x10) ? "HBORD " : "",
+				(data & 0x08) ? "VBORD " : "",
+				(data & 0x04) ? "EI2 " : "",
+				(data & 0x02) ? "EI1 " : "",
+				(data & 0x01) ? "EI0 " : "");
+		}
+		break;
 
-		case 4:
-			/*
+	case 4 :
+		/*
 			 * $FF94 Timer register MSB
 			 *       Bits 4-7 Unused
 			 *       Bits 0-3 High order four bits of the timer
 			 */
-			coco3_timer_reset();
-			break;
+		coco3_timer_reset();
+		break;
 
-		case 5:
-			/*
+	case 5 :
+		/*
 			 * $FF95 Timer register LSB
 			 *       Bits 0-7 Low order eight bits of the timer
 			 */
-			break;
+		break;
 
-		case 8:
-			/*
+	case 8 :
+		/*
 			 * $FF98 Video Mode Register
 			 *       Bit 7 BP 0 = Text modes, 1 = Graphics modes
 			 *       Bit 6 Unused
@@ -2076,38 +1947,38 @@ WRITE8_HANDLER(coco3_gime_w)
 			 *     ! Bit 3 H50 1 = 50 Hz power, 0 = 60 Hz power
 			 *       Bits 0-2 LPR Lines per row
 			 */
-			break;
+		break;
 
-		case 9:
-			/*
+	case 9 :
+		/*
 			 * $FF99 Video Resolution Register
 			 *       Bit 7 Undefined
 			 *       Bits 5-6 LPF Lines per Field (Number of Rows)
 			 *       Bits 2-4 HRES Horizontal Resolution
 			 *       Bits 0-1 CRES Color Resolution
 			 */
-			break;
+		break;
 
-		case 10:
-			/*
+	case 10 :
+		/*
 			 * $FF9A Border Register
 			 *       Bits 6,7 Unused
 			 *       Bits 0-5 BRDR Border color
 			 */
-			break;
+		break;
 
-		case 12:
-			/*
+	case 12 :
+		/*
 			 * $FF9C Vertical Scroll Register
 			 *       Bits 4-7 Reserved
 			 *     ! Bits 0-3 VSC Vertical Scroll bits
 			 */
-			break;
+		break;
 
-		case 11:
-		case 13:
-		case 14:
-			/*
+	case 11 :
+	case 13 :
+	case 14 :
+		/*
 			 * $FF9B,$FF9D,$FF9E Vertical Offset Registers
 			 *
 			 *  According to JK, if an odd value is placed in $FF9E on the 1986
@@ -2116,31 +1987,26 @@ WRITE8_HANDLER(coco3_gime_w)
 			 * The reason that $FF9B is not mentioned in offical documentation
 			 * is because it is only meaninful in CoCo 3's with the 2MB upgrade
 			 */
-			break;
+		break;
 
-		case 15:
-			/*
+	case 15 :
+		/*
 			 *  $FF9F Horizontal Offset Register
 			 *        Bit 7 HVEN Horizontal Virtual Enable
 			 *        Bits 0-6 X0-X6 Horizontal Offset Address
 			 *
 			 * Unline $FF9D-E, this value can be modified mid frame
 			 */
-			break;
+		break;
 	}
 }
 
-
-
-static const UINT8 *coco3_sam_get_rambase(void)
+static const UINT8* coco3_sam_get_rambase(void)
 {
 	UINT32 video_base;
 	video_base = coco3_get_video_base(0xE0, 0x3F);
 	return &mess_ram[video_base % mess_ram_size];
 }
-
-
-
 
 static void coco3_sam_set_maptype(int val)
 {
@@ -2148,9 +2014,7 @@ static void coco3_sam_set_maptype(int val)
 	coco3_mmu_update(4, 8);
 }
 
-
-
-static void coco_cartrige_init(const struct cartridge_slot *cartinterface, const struct cartridge_callback *callbacks)
+static void coco_cartrige_init(const struct cartridge_slot* cartinterface, const struct cartridge_callback* callbacks)
 {
 	coco_cart_interface = cartinterface;
 
@@ -2169,7 +2033,7 @@ WRITE8_HANDLER(coco_cartridge_w)
 		coco_cart_interface->io_w(offset, data);
 }
 
- READ8_HANDLER(coco3_cartridge_r)
+READ8_HANDLER(coco3_cartridge_r)
 {
 	/* This behavior is documented in Super Extended Basic Unravelled, page 14 */
 	return ((coco3_gimereg[0] & 0x04) || (offset >= 0x10)) ? coco_cartridge_r(offset) : 0;
@@ -2181,7 +2045,6 @@ WRITE8_HANDLER(coco3_cartridge_w)
 	if ((coco3_gimereg[0] & 0x04) || (offset >= 0x10))
 		coco_cartridge_w(offset, data);
 }
-
 
 static void coco_cartridge_enablesound(int enable)
 {
@@ -2196,7 +2059,7 @@ static void coco_setcartline(int data)
 		cart_line = data;
 	else
 		cart_line = 0;
-	
+
 	pia_1_cb1_w(0, data ? ASSERT_LINE : CLEAR_LINE);
 }
 
@@ -2218,7 +2081,7 @@ static void coco3_setcartline(int data)
 static int count_bank(void)
 {
 	unsigned int crc;
-	mess_image *img;
+	mess_image* img;
 
 	img = cartslot_image();
 	if (!image_exists(img))
@@ -2226,23 +2089,22 @@ static int count_bank(void)
 
 	crc = image_crc(img);
 
-	switch( crc )
-	{
-		case 0x83bd6056:		/* Mind-Roll */
-			logerror("ROM cartridge bankswitching enabled: Mind-Roll (26-3100)\n");
-			return 1;
-			break;
-		case 0xBF4AD8F8:		/* Predator */
-			logerror("ROM cartridge bankswitching enabled: Predator (26-3165)\n");
-			return 3;
-			break;
-		case 0xDD94DD06:		/* RoboCop */
-			logerror("ROM cartridge bankswitching enabled: RoboCop (26-3164)\n");
-			return 7;
-			break;
-		default:				/* No bankswitching */
-			return 0;
-			break;
+	switch (crc) {
+	case 0x83bd6056 : /* Mind-Roll */
+		logerror("ROM cartridge bankswitching enabled: Mind-Roll (26-3100)\n");
+		return 1;
+		break;
+	case 0xBF4AD8F8 : /* Predator */
+		logerror("ROM cartridge bankswitching enabled: Predator (26-3165)\n");
+		return 3;
+		break;
+	case 0xDD94DD06 : /* RoboCop */
+		logerror("ROM cartridge bankswitching enabled: RoboCop (26-3164)\n");
+		return 7;
+		break;
+	default : /* No bankswitching */
+		return 0;
+		break;
 	}
 }
 
@@ -2252,7 +2114,7 @@ static int count_bank(void)
 static int is_Orch90(void)
 {
 	unsigned int crc;
-	mess_image *img;
+	mess_image* img;
 
 	img = cartslot_image();
 	if (!image_exists(img))
@@ -2262,12 +2124,11 @@ static int is_Orch90(void)
 	return crc == 0x15FB39AF;
 }
 
-static void generic_setcartbank(int bank, UINT8 *cartpos)
+static void generic_setcartbank(int bank, UINT8* cartpos)
 {
-	mame_file *fp;
+	mame_file* fp;
 
-	if (count_bank() > 0)
-	{
+	if (count_bank() > 0) {
 		/* pin variable to proper bit width */
 		bank &= count_bank();
 
@@ -2300,11 +2161,11 @@ static const struct cartridge_callback coco3_cartcallbacks =
 	coco3_setcartbank
 };
 
-static void generic_init_machine(const pia6821_interface *piaintf, const sam6883_interface *samintf,
-	const struct cartridge_slot *cartinterface, const struct cartridge_callback *cartcallback,
+static void generic_init_machine(const pia6821_interface* piaintf, const sam6883_interface* samintf,
+	const struct cartridge_slot* cartinterface, const struct cartridge_callback* cartcallback,
 	void (*recalc_interrupts_)(int dummy))
 {
-	const struct cartridge_slot *cartslottype;
+	const struct cartridge_slot* cartslottype;
 	int portnum;
 
 	recalc_interrupts = recalc_interrupts_;
@@ -2324,10 +2185,10 @@ static void generic_init_machine(const pia6821_interface *piaintf, const sam6883
 	sam_init(samintf);
 
 	/* HACK for bankswitching carts */
-	if( is_Orch90() )
+	if (is_Orch90())
 		cartslottype = &cartridge_Orch90;
 	else
-	    cartslottype = (count_bank() > 0) ? &cartridge_banks : &cartridge_standard;
+		cartslottype = (count_bank() > 0) ? &cartridge_banks : &cartridge_standard;
 
 	coco_cartrige_init(cart_inserted ? cartslottype : cartinterface, cartcallback);
 
@@ -2341,7 +2202,7 @@ static void generic_init_machine(const pia6821_interface *piaintf, const sam6883
 	add_exit_callback(coco_machine_stop);
 }
 
-MACHINE_START( dragon32 )
+MACHINE_START(dragon32)
 {
 	memory_set_bankptr(1, &mess_ram[0]);
 	generic_init_machine(coco_pia_intf, &coco_sam_intf, &cartridge_fdc_dragon, &coco_cartcallbacks, d_recalc_interrupts);
@@ -2350,34 +2211,34 @@ MACHINE_START( dragon32 )
 	return 0;
 }
 
-MACHINE_START( dragon64 )
+MACHINE_START(dragon64)
 {
 	memory_set_bankptr(1, &mess_ram[0]);
 	generic_init_machine(dragon64_pia_intf, &dragon64_sam_intf, &cartridge_fdc_dragon, &coco_cartcallbacks, d_recalc_interrupts);
 	acia_6551_init();
-	
+
 	coco_or_dragon = AM_DRAGON;
 	return 0;
 }
 
-MACHINE_START( dgnalpha )
+MACHINE_START(dgnalpha)
 {
 	memory_set_bankptr(1, &mess_ram[0]);
 	generic_init_machine(dgnalpha_pia_intf, &dragon64_sam_intf, 0 /*&cartridge_fdc_dragon*/, &coco_cartcallbacks, d_recalc_interrupts);
-    	
+
 	acia_6551_init();
-	
+
 	/* dgnalpha_just_reset, is here to flag that we should ignore the first irq generated */
 	/* by the WD2797, it is reset to 0 after the first inurrupt */
-	dgnalpha_just_reset=1;
-	
+	dgnalpha_just_reset = 1;
+
 	wd179x_init(WD_TYPE_179X, dgnalpha_fdc_callback);
 
 	coco_or_dragon = AM_DRAGON;
 	return 0;
 }
 
-MACHINE_START( coco )
+MACHINE_START(coco)
 {
 	memory_set_bankptr(1, &mess_ram[0]);
 	generic_init_machine(coco_pia_intf, &coco_sam_intf, &cartridge_fdc_coco, &coco_cartcallbacks, d_recalc_interrupts);
@@ -2386,7 +2247,7 @@ MACHINE_START( coco )
 	return 0;
 }
 
-MACHINE_START( coco2 )
+MACHINE_START(coco2)
 {
 	memory_set_bankptr(1, &mess_ram[0]);
 	generic_init_machine(coco2_pia_intf, &coco_sam_intf, &cartridge_fdc_coco, &coco_cartcallbacks, d_recalc_interrupts);
@@ -2403,8 +2264,7 @@ static void coco3_machine_reset(void)
 	coco3_enable_64k = 0;
 	gime_irq = 0;
 	gime_firq = 0;
-	for (i = 0; i < 8; i++)
-	{
+	for (i = 0; i < 8; i++) {
 		coco3_mmu[i] = coco3_mmu[i + 8] = 56 + i;
 		coco3_gimereg[i] = 0;
 	}
@@ -2416,7 +2276,7 @@ static void coco3_state_postload(void)
 	coco3_mmu_update(0, 8);
 }
 
-MACHINE_START( coco3 )
+MACHINE_START(coco3)
 {
 	int portnum;
 
@@ -2426,7 +2286,7 @@ MACHINE_START( coco3 )
 	coco3_timer_init();
 
 	coco3_interupt_line = 0;
-	
+
 	coco_or_dragon = AM_COCO;
 
 	for (portnum = 0; portnum <= 6; portnum++)
@@ -2452,95 +2312,92 @@ static void coco_machine_stop(void)
 
 #ifdef MAME_DEBUG
 
-static const char *os9syscalls[] =
+static const char* os9syscalls[] =
 {
-	"F$Link",          /* Link to Module */
-	"F$Load",          /* Load Module from File */
-	"F$UnLink",        /* Unlink Module */
-	"F$Fork",          /* Start New Process */
-	"F$Wait",          /* Wait for Child Process to Die */
-	"F$Chain",         /* Chain Process to New Module */
-	"F$Exit",          /* Terminate Process */
-	"F$Mem",           /* Set Memory Size */
-	"F$Send",          /* Send Signal to Process */
-	"F$Icpt",          /* Set Signal Intercept */
-	"F$Sleep",         /* Suspend Process */
-	"F$SSpd",          /* Suspend Process */
-	"F$ID",            /* Return Process ID */
-	"F$SPrior",        /* Set Process Priority */
-	"F$SSWI",          /* Set Software Interrupt */
-	"F$PErr",          /* Print Error */
-	"F$PrsNam",        /* Parse Pathlist Name */
-	"F$CmpNam",        /* Compare Two Names */
-	"F$SchBit",        /* Search Bit Map */
-	"F$AllBit",        /* Allocate in Bit Map */
-	"F$DelBit",        /* Deallocate in Bit Map */
-	"F$Time",          /* Get Current Time */
-	"F$STime",         /* Set Current Time */
-	"F$CRC",           /* Generate CRC */
-	"F$GPrDsc",        /* get Process Descriptor copy */
-	"F$GBlkMp",        /* get System Block Map copy */
-	"F$GModDr",        /* get Module Directory copy */
-	"F$CpyMem",        /* Copy External Memory */
-	"F$SUser",         /* Set User ID number */
-	"F$UnLoad",        /* Unlink Module by name */
-	"F$Alarm",         /* Color Computer Alarm Call (system wide) */
+	"F$Link",   /* Link to Module */
+	"F$Load",   /* Load Module from File */
+	"F$UnLink", /* Unlink Module */
+	"F$Fork",   /* Start New Process */
+	"F$Wait",   /* Wait for Child Process to Die */
+	"F$Chain",  /* Chain Process to New Module */
+	"F$Exit",   /* Terminate Process */
+	"F$Mem",    /* Set Memory Size */
+	"F$Send",   /* Send Signal to Process */
+	"F$Icpt",   /* Set Signal Intercept */
+	"F$Sleep",  /* Suspend Process */
+	"F$SSpd",   /* Suspend Process */
+	"F$ID",     /* Return Process ID */
+	"F$SPrior", /* Set Process Priority */
+	"F$SSWI",   /* Set Software Interrupt */
+	"F$PErr",   /* Print Error */
+	"F$PrsNam", /* Parse Pathlist Name */
+	"F$CmpNam", /* Compare Two Names */
+	"F$SchBit", /* Search Bit Map */
+	"F$AllBit", /* Allocate in Bit Map */
+	"F$DelBit", /* Deallocate in Bit Map */
+	"F$Time",   /* Get Current Time */
+	"F$STime",  /* Set Current Time */
+	"F$CRC",    /* Generate CRC */
+	"F$GPrDsc", /* get Process Descriptor copy */
+	"F$GBlkMp", /* get System Block Map copy */
+	"F$GModDr", /* get Module Directory copy */
+	"F$CpyMem", /* Copy External Memory */
+	"F$SUser",  /* Set User ID number */
+	"F$UnLoad", /* Unlink Module by name */
+	"F$Alarm",  /* Color Computer Alarm Call (system wide) */
 	NULL,
 	NULL,
-	"F$NMLink",        /* Color Computer NonMapping Link */
-	"F$NMLoad",        /* Color Computer NonMapping Load */
+	"F$NMLink", /* Color Computer NonMapping Link */
+	"F$NMLoad", /* Color Computer NonMapping Load */
 	NULL,
 	NULL,
-	"F$TPS",           /* Return System's Ticks Per Second */
-	"F$TimAlm",        /* COCO individual process alarm call */
-	"F$VIRQ",          /* Install/Delete Virtual IRQ */
-	"F$SRqMem",        /* System Memory Request */
-	"F$SRtMem",        /* System Memory Return */
-	"F$IRQ",           /* Enter IRQ Polling Table */
-	"F$IOQu",          /* Enter I/O Queue */
-	"F$AProc",         /* Enter Active Process Queue */
-	"F$NProc",         /* Start Next Process */
-	"F$VModul",        /* Validate Module */
-	"F$Find64",        /* Find Process/Path Descriptor */
-	"F$All64",         /* Allocate Process/Path Descriptor */
-	"F$Ret64",         /* Return Process/Path Descriptor */
-	"F$SSvc",          /* Service Request Table Initialization */
-	"F$IODel",         /* Delete I/O Module */
-	"F$SLink",         /* System Link */
-	"F$Boot",          /* Bootstrap System */
-	"F$BtMem",         /* Bootstrap Memory Request */
-	"F$GProcP",        /* Get Process ptr */
-	"F$Move",          /* Move Data (low bound first) */
-	"F$AllRAM",        /* Allocate RAM blocks */
-	"F$AllImg",        /* Allocate Image RAM blocks */
-	"F$DelImg",        /* Deallocate Image RAM blocks */
-	"F$SetImg",        /* Set Process DAT Image */
-	"F$FreeLB",        /* Get Free Low Block */
-	"F$FreeHB",        /* Get Free High Block */
-	"F$AllTsk",        /* Allocate Process Task number */
-	"F$DelTsk",        /* Deallocate Process Task number */
-	"F$SetTsk",        /* Set Process Task DAT registers */
-	"F$ResTsk",        /* Reserve Task number */
-	"F$RelTsk",        /* Release Task number */
-	"F$DATLog",        /* Convert DAT Block/Offset to Logical */
-	"F$DATTmp",        /* Make temporary DAT image (Obsolete) */
-	"F$LDAXY",         /* Load A [X,[Y]] */
-	"F$LDAXYP",        /* Load A [X+,[Y]] */
-	"F$LDDDXY",        /* Load D [D+X,[Y]] */
-	"F$LDABX",         /* Load A from 0,X in task B */
-	"F$STABX",         /* Store A at 0,X in task B */
-	"F$AllPrc",        /* Allocate Process Descriptor */
-	"F$DelPrc",        /* Deallocate Process Descriptor */
-	"F$ELink",         /* Link using Module Directory Entry */
-	"F$FModul",        /* Find Module Directory Entry */
-	"F$MapBlk",        /* Map Specific Block */
-	"F$ClrBlk",        /* Clear Specific Block */
-	"F$DelRAM",        /* Deallocate RAM blocks */
-	"F$GCMDir",        /* Pack module directory */
-	"F$AlHRam",        /* Allocate HIGH RAM Blocks */
-	NULL,
-	NULL,
-	NULL,
+	"F$TPS",    /* Return System's Ticks Per Second */
+	"F$TimAlm", /* COCO individual process alarm call */
+	"F$VIRQ",   /* Install/Delete Virtual IRQ */
+	"F$SRqMem", /* System Memory Request */
+	"F$SRtMem", /* System Memory Return */
+	"F$IRQ",    /* Enter IRQ Polling Table */
+	"F$IOQu",   /* Enter I/O Queue */
+	"F$AProc",  /* Enter Active Process Queue */
+	"F$NProc",  /* Start Next Process */
+	"F$VModul", /* Validate Module */
+	"F$Find64", /* Find Process/Path Descriptor */
+	"F$All64",  /* Allocate Process/Path Descriptor */
+	"F$Ret64",  /* Return Process/Path Descriptor */
+	"F$SSvc",   /* Service Request Table Initialization */
+	"F$IODel",  /* Delete I/O Module */
+	"F$SLink",  /* System Link */
+	"F$Boot",   /* Bootstrap System */
+	"F$BtMem",  /* Bootstrap Memory Request */
+	"F$GProcP", /* Get Process ptr */
+	"F$Move",   /* Move Data (low bound first) */
+	"F$AllRAM", /* Allocate RAM blocks */
+	"F$AllImg", /* Allocate Image RAM blocks */
+	"F$DelImg", /* Deallocate Image RAM blocks */
+	"F$SetImg", /* Set Process DAT Image */
+	"F$FreeLB", /* Get Free Low Block */
+	"F$FreeHB", /* Get Free High Block */
+	"F$AllTsk", /* Allocate Process Task number */
+	"F$DelTsk", /* Deallocate Process Task number */
+	"F$SetTsk", /* Set Process Task DAT registers */
+	"F$ResTsk", /* Reserve Task number */
+	"F$RelTsk", /* Release Task number */
+	"F$DATLog", /* Convert DAT Block/Offset to Logical */
+	"F$DATTmp", /* Make temporary DAT image (Obsolete) */
+	"F$LDAXY",  /* Load A [X,[Y]] */
+	"F$LDAXYP", /* Load A [X+,[Y]] */
+	"F$LDDDXY", /* Load D [D+X,[Y]] */
+	"F$LDABX",  /* Load A from 0,X in task B */
+	"F$STABX",  /* Store A at 0,X in task B */
+	"F$AllPrc", /* Allocate Process Descriptor */
+	"F$DelPrc", /* Deallocate Process Descriptor */
+	"F$ELink",  /* Link using Module Directory Entry */
+	"F$FModul", /* Find Module Directory Entry */
+	"F$MapBlk", /* Map Specific Block */
+	"F$ClrBlk", /* Clear Specific Block */
+	"F$DelRAM", /* Deallocate RAM blocks */
+	"F$GCMDir", /* Pack module directory */
+	"F$AlHRam", /* Allocate HIGH RAM Blocks */
 	NULL,
 	NULL,
 	NULL,
@@ -2566,8 +2423,11 @@ static const char *os9syscalls[] =
 	NULL,
 	NULL,
 	NULL,
-	"F$RegDmp",        /* Ron Lammardo's debugging register dump call */
-	"F$NVRAM",         /* Non Volatile RAM (RTC battery backed static) read/write */
+	NULL,
+	NULL,
+	NULL,
+	"F$RegDmp", /* Ron Lammardo's debugging register dump call */
+	"F$NVRAM",  /* Non Volatile RAM (RTC battery backed static) read/write */
 	NULL,
 	NULL,
 	NULL,
@@ -2582,36 +2442,33 @@ static const char *os9syscalls[] =
 	NULL,
 	NULL,
 	NULL,
-	"I$Attach",        /* Attach I/O Device */
-	"I$Detach",        /* Detach I/O Device */
-	"I$Dup",           /* Duplicate Path */
-	"I$Create",        /* Create New File */
-	"I$Open",          /* Open Existing File */
-	"I$MakDir",        /* Make Directory File */
-	"I$ChgDir",        /* Change Default Directory */
-	"I$Delete",        /* Delete File */
-	"I$Seek",          /* Change Current Position */
-	"I$Read",          /* Read Data */
-	"I$Write",         /* Write Data */
-	"I$ReadLn",        /* Read Line of ASCII Data */
-	"I$WritLn",        /* Write Line of ASCII Data */
-	"I$GetStt",        /* Get Path Status */
-	"I$SetStt",        /* Set Path Status */
-	"I$Close",         /* Close Path */
-	"I$DeletX"         /* Delete from current exec dir */
+	"I$Attach", /* Attach I/O Device */
+	"I$Detach", /* Detach I/O Device */
+	"I$Dup",    /* Duplicate Path */
+	"I$Create", /* Create New File */
+	"I$Open",   /* Open Existing File */
+	"I$MakDir", /* Make Directory File */
+	"I$ChgDir", /* Change Default Directory */
+	"I$Delete", /* Delete File */
+	"I$Seek",   /* Change Current Position */
+	"I$Read",   /* Read Data */
+	"I$Write",  /* Write Data */
+	"I$ReadLn", /* Read Line of ASCII Data */
+	"I$WritLn", /* Write Line of ASCII Data */
+	"I$GetStt", /* Get Path Status */
+	"I$SetStt", /* Set Path Status */
+	"I$Close",  /* Close Path */
+	"I$DeletX"  /* Delete from current exec dir */
 };
 
-
-static unsigned coco_dasm_override(int cpunum, char *buffer, unsigned pc)
+static unsigned coco_dasm_override(int cpunum, char* buffer, unsigned pc)
 {
 	unsigned call;
 	unsigned result = 0;
 
-	if ((cpu_readop(pc + 0) == 0x10) && (cpu_readop(pc + 1) == 0x3F))
-	{
+	if ((cpu_readop(pc + 0) == 0x10) && (cpu_readop(pc + 1) == 0x3F)) {
 		call = cpu_readop(pc + 2);
-		if ((call >= 0) && (call < sizeof(os9syscalls) / sizeof(os9syscalls[0])) && os9syscalls[call])
-		{
+		if ((call >= 0) && (call < sizeof(os9syscalls) / sizeof(os9syscalls[0])) && os9syscalls[call]) {
 			sprintf(buffer, "OS9   %s", os9syscalls[call]);
 			result = 3;
 		}
@@ -2619,6 +2476,5 @@ static unsigned coco_dasm_override(int cpunum, char *buffer, unsigned pc)
 	return result;
 }
 
-
-
 #endif /* MAME_DEBUG */
+

@@ -34,7 +34,7 @@
 /***************************************************************************/
 /* Value */
 
-#define SCRIPT_VALUE_NUM 0x00
+#define SCRIPT_VALUE_NUM  0x00
 #define SCRIPT_VALUE_TEXT 0x01
 
 union script_value_arg {
@@ -96,17 +96,17 @@ struct script_exp_op1f {
 typedef struct script_value* (script_exp_op2fe_evaluator)(struct script_value* arg1, union script_arg_extra argextra);
 
 struct script_exp_op2fe {
-	struct script_exp* arg1; /* expression */
-	union script_arg_extra argextra; /* extra value for the evaluator */
+	struct script_exp* arg1;          /* expression */
+	union script_arg_extra argextra;  /* extra value for the evaluator */
 	script_exp_op2fe_evaluator* eval; /* evaluator */
 };
 
 typedef struct script_value* (script_exp_op3fee_evaluator)(struct script_value* arg1, struct script_value* arg2, union script_arg_extra argextra);
 
 struct script_exp_op3fee {
-	struct script_exp* arg1; /* expression */
-	struct script_exp* arg2; /* expression */
-	union script_arg_extra argextra; /* extra value for the evaluator */
+	struct script_exp* arg1;           /* expression */
+	struct script_exp* arg2;           /* expression */
+	union script_arg_extra argextra;   /* extra value for the evaluator */
 	script_exp_op3fee_evaluator* eval; /* evaluator */
 };
 
@@ -122,14 +122,14 @@ union script_exp_data {
 };
 
 /* Script type */
-#define SCRIPT_EXP_TYPE_2EE 0x100
-#define SCRIPT_EXP_TYPE_1E 0x200
-#define SCRIPT_EXP_TYPE_1V 0x300
-#define SCRIPT_EXP_TYPE_1S 0x400
-#define SCRIPT_EXP_TYPE_1F 0x500
-#define SCRIPT_EXP_TYPE_2FE 0x600
+#define SCRIPT_EXP_TYPE_2EE  0x100
+#define SCRIPT_EXP_TYPE_1E   0x200
+#define SCRIPT_EXP_TYPE_1V   0x300
+#define SCRIPT_EXP_TYPE_1S   0x400
+#define SCRIPT_EXP_TYPE_1F   0x500
+#define SCRIPT_EXP_TYPE_2FE  0x600
 #define SCRIPT_EXP_TYPE_3FEE 0x700
-#define SCRIPT_EXP_TYPE_1T 0x800
+#define SCRIPT_EXP_TYPE_1T   0x800
 #define SCRIPT_EXP_TYPE_MASK 0xF00
 
 static inline int script_exp_type_get(unsigned type)
@@ -138,29 +138,29 @@ static inline int script_exp_type_get(unsigned type)
 }
 
 /* Script expression */
-#define SCRIPT_EXP_VALUE (0x00 | SCRIPT_EXP_TYPE_1V) /* value */
-#define SCRIPT_EXP_VARIABLE (0x01 | SCRIPT_EXP_TYPE_1S) /* symbol */
-#define SCRIPT_EXP_F0 (0x02 | SCRIPT_EXP_TYPE_1F) /* function 0 arg */
-#define SCRIPT_EXP_F1 (0x03 | SCRIPT_EXP_TYPE_2FE) /* function 1 arg */
-#define SCRIPT_EXP_F2 (0x04 | SCRIPT_EXP_TYPE_3FEE) /* function 2 arg */
-#define SCRIPT_EXP_EXPRESSION (0x05 | SCRIPT_EXP_TYPE_1E) /* expression */
-#define SCRIPT_EXP_NOT (0x06 | SCRIPT_EXP_TYPE_1E)
-#define SCRIPT_EXP_LNOT (0x7 | SCRIPT_EXP_TYPE_1E)
-#define SCRIPT_EXP_ADD (0x08 | SCRIPT_EXP_TYPE_2EE)
-#define SCRIPT_EXP_SUB (0x09 | SCRIPT_EXP_TYPE_2EE)
-#define SCRIPT_EXP_AND (0x0a | SCRIPT_EXP_TYPE_2EE)
-#define SCRIPT_EXP_OR (0x0b | SCRIPT_EXP_TYPE_2EE)
-#define SCRIPT_EXP_XOR (0x0c | SCRIPT_EXP_TYPE_2EE)
-#define SCRIPT_EXP_L (0x0d | SCRIPT_EXP_TYPE_2EE)
-#define SCRIPT_EXP_G (0x0e | SCRIPT_EXP_TYPE_2EE)
-#define SCRIPT_EXP_E (0x0f | SCRIPT_EXP_TYPE_2EE)
-#define SCRIPT_EXP_LE (0x10 | SCRIPT_EXP_TYPE_2EE)
-#define SCRIPT_EXP_GE (0x11 | SCRIPT_EXP_TYPE_2EE)
-#define SCRIPT_EXP_SL (0x12 | SCRIPT_EXP_TYPE_2EE)
-#define SCRIPT_EXP_SR (0x13 | SCRIPT_EXP_TYPE_2EE)
-#define SCRIPT_EXP_LOR (0x14 | SCRIPT_EXP_TYPE_2EE)
-#define SCRIPT_EXP_LAND (0x15 | SCRIPT_EXP_TYPE_2EE)
-#define SCRIPT_EXP_TEXT (0x16 | SCRIPT_EXP_TYPE_1T) /* text */
+#define SCRIPT_EXP_VALUE      (0x00 | SCRIPT_EXP_TYPE_1V)   /* value */
+#define SCRIPT_EXP_VARIABLE   (0x01 | SCRIPT_EXP_TYPE_1S)   /* symbol */
+#define SCRIPT_EXP_F0         (0x02 | SCRIPT_EXP_TYPE_1F)   /* function 0 arg */
+#define SCRIPT_EXP_F1         (0x03 | SCRIPT_EXP_TYPE_2FE)  /* function 1 arg */
+#define SCRIPT_EXP_F2         (0x04 | SCRIPT_EXP_TYPE_3FEE) /* function 2 arg */
+#define SCRIPT_EXP_EXPRESSION (0x05 | SCRIPT_EXP_TYPE_1E)   /* expression */
+#define SCRIPT_EXP_NOT        (0x06 | SCRIPT_EXP_TYPE_1E)
+#define SCRIPT_EXP_LNOT       (0x7 | SCRIPT_EXP_TYPE_1E)
+#define SCRIPT_EXP_ADD        (0x08 | SCRIPT_EXP_TYPE_2EE)
+#define SCRIPT_EXP_SUB        (0x09 | SCRIPT_EXP_TYPE_2EE)
+#define SCRIPT_EXP_AND        (0x0a | SCRIPT_EXP_TYPE_2EE)
+#define SCRIPT_EXP_OR         (0x0b | SCRIPT_EXP_TYPE_2EE)
+#define SCRIPT_EXP_XOR        (0x0c | SCRIPT_EXP_TYPE_2EE)
+#define SCRIPT_EXP_L          (0x0d | SCRIPT_EXP_TYPE_2EE)
+#define SCRIPT_EXP_G          (0x0e | SCRIPT_EXP_TYPE_2EE)
+#define SCRIPT_EXP_E          (0x0f | SCRIPT_EXP_TYPE_2EE)
+#define SCRIPT_EXP_LE         (0x10 | SCRIPT_EXP_TYPE_2EE)
+#define SCRIPT_EXP_GE         (0x11 | SCRIPT_EXP_TYPE_2EE)
+#define SCRIPT_EXP_SL         (0x12 | SCRIPT_EXP_TYPE_2EE)
+#define SCRIPT_EXP_SR         (0x13 | SCRIPT_EXP_TYPE_2EE)
+#define SCRIPT_EXP_LOR        (0x14 | SCRIPT_EXP_TYPE_2EE)
+#define SCRIPT_EXP_LAND       (0x15 | SCRIPT_EXP_TYPE_2EE)
+#define SCRIPT_EXP_TEXT       (0x16 | SCRIPT_EXP_TYPE_1T) /* text */
 
 struct script_exp {
 	int type;
@@ -191,10 +191,10 @@ struct script_exp* script_exp_make_op3fee(int type, const char* arg0, struct scr
 /* Commands */
 
 /* Script type */
-#define SCRIPT_CMD_TYPE_1C 0x100
-#define SCRIPT_CMD_TYPE_1E 0x200
-#define SCRIPT_CMD_TYPE_1ED 0x300
-#define SCRIPT_CMD_TYPE_2EC 0x400
+#define SCRIPT_CMD_TYPE_1C   0x100
+#define SCRIPT_CMD_TYPE_1E   0x200
+#define SCRIPT_CMD_TYPE_1ED  0x300
+#define SCRIPT_CMD_TYPE_2EC  0x400
 #define SCRIPT_CMD_TYPE_2ECD 0x500
 #define SCRIPT_CMD_TYPE_MASK 0xF00
 
@@ -204,14 +204,14 @@ static inline int script_cmd_type_get(unsigned type)
 }
 
 /* Script commands */
-#define SCRIPT_CMD_WAIT (0x01 | SCRIPT_CMD_TYPE_1E)
-#define SCRIPT_CMD_LOOP (0x02 | SCRIPT_CMD_TYPE_1C)
-#define SCRIPT_CMD_INNER (0x03 | SCRIPT_CMD_TYPE_1C)
+#define SCRIPT_CMD_WAIT     (0x01 | SCRIPT_CMD_TYPE_1E)
+#define SCRIPT_CMD_LOOP     (0x02 | SCRIPT_CMD_TYPE_1C)
+#define SCRIPT_CMD_INNER    (0x03 | SCRIPT_CMD_TYPE_1C)
 #define SCRIPT_CMD_EVALUATE (0x04 | SCRIPT_CMD_TYPE_1E)
-#define SCRIPT_CMD_WHILE (0x05 | SCRIPT_CMD_TYPE_2EC)
-#define SCRIPT_CMD_IF (0x06 | SCRIPT_CMD_TYPE_2EC)
-#define SCRIPT_CMD_DELAY (0x07 | SCRIPT_CMD_TYPE_1ED)
-#define SCRIPT_CMD_REPEAT (0x08 | SCRIPT_CMD_TYPE_2ECD)
+#define SCRIPT_CMD_WHILE    (0x05 | SCRIPT_CMD_TYPE_2EC)
+#define SCRIPT_CMD_IF       (0x06 | SCRIPT_CMD_TYPE_2EC)
+#define SCRIPT_CMD_DELAY    (0x07 | SCRIPT_CMD_TYPE_1ED)
+#define SCRIPT_CMD_REPEAT   (0x08 | SCRIPT_CMD_TYPE_2ECD)
 
 /* Commands data */
 struct script_cmd_op1e {

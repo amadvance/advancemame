@@ -13,7 +13,7 @@
 
 #include "lh5801.h"
 
-typedef enum { 
+typedef enum {
 	Imp,
 	Reg,
 	Vec, /* imm byte (vector at 0xffxx) */
@@ -43,7 +43,7 @@ typedef enum {
 	P, S
 } Regs;
 
-char *RegNames[]= { 
+char* RegNames[] = {
 	0, "A", "XL", "XH", "X", "YL", "YH", "Y", "UL", "UH", "U", "P", "S"
 };
 
@@ -53,8 +53,8 @@ typedef enum {
 	LDA, STA, LDI, LDX, STX,
 	LDE, SDE, LIN, SIN,
 	TIN, /* (x++)->(y++) */
-	ADC, ADI, ADR, SBC, SBI, 
-	DCA, DCS, /* bcd add and sub */
+	ADC, ADI, ADR, SBC, SBI,
+	DCA, DCS,      /* bcd add and sub */
 	CPA, CPI, CIN, /* A compared with (x++) */
 	AND, ANI, ORA, ORI, EOR, EAI, BIT, BII,
 	INC, DEC,
@@ -63,7 +63,7 @@ typedef enum {
 	SHL, SHR,
 	AEX, /* A nibble swap */
 
-	BCR, BCS, BHR, BHS, BZR, BZS, BVR, BVS, 
+	BCR, BCS, BHR, BHS, BZR, BZS, BVR, BVS,
 	BCH, LOP, /* loop with ul */
 	JMP, SJP, RTN, RTI, HLT,
 	VCR, VCS, VHR, VHS, VVS, VZR, VZS,
@@ -72,31 +72,31 @@ typedef enum {
 	REC, SEC, RIE, SIE,
 
 	AM0, AM1, /* load timer reg */
-	ITA, /* reads input port */
-	ATP, /* akku send to data bus */
-	CDV, /* clears internal divider */
-	OFF, /* clears bf flip flop */
+	ITA,      /* reads input port */
+	ATP,      /* akku send to data bus */
+	CDV,      /* clears internal divider */
+	OFF,      /* clears bf flip flop */
 	RDP, SDP, /* reset display flip flop */
 	RPU, SPU, /* flip flop pu off */
 	RPV, SPV, /* flip flop pv off */
 } Ins;
 
-char *InsNames[]={
+char* InsNames[] = {
 	"ILL", "ILL", 0, "NOP",
 	"LDA", "STA", "LDI", "LDX", "STX",
 	"LDE", "SDE", "LIN", "SIN",
 	"TIN",
-	"ADC", "ADI", "ADR", "SBC", "SBI", 
-	"DCA", "DCS", 
+	"ADC", "ADI", "ADR", "SBC", "SBI",
+	"DCA", "DCS",
 	"CPA", "CPI", "CIN",
 	"AND", "ANI", "ORA", "ORI", "EOR", "EAI", "BIT", "BII",
-	"INC", "DEC", 
+	"INC", "DEC",
 	"DRL", "DRR",
 	"ROL", "ROR",
 	"SHL", "SHR",
-	"AEX", 
-	"BCR", "BCS", "BHR", "BHS", "BZR", "BZS", "BVR", "BVS", 
-	"BCH", "LOP", 
+	"AEX",
+	"BCR", "BCS", "BHR", "BHS", "BZR", "BZS", "BVR", "BVS",
+	"BCH", "LOP",
 	"JMP", "SJP", "RTN", "RTI", "HLT",
 	"VCR", "VCS", "VHR", "VHS", "VVS", "VZR", "VZS",
 	"VMJ", "VEJ",
@@ -115,7 +115,7 @@ char *InsNames[]={
 
 typedef struct { Ins ins; Adr adr; Regs reg; } Entry;
 
-static const Entry table[0x100]={
+static const Entry table[0x100] = {
 	{ SBC, Reg, XL }, /* 0 */
 	{ SBC, ME0, X },
 	{ ADC, Reg, XL },
@@ -373,7 +373,7 @@ static const Entry table[0x100]={
 	{ ILL },
 	{ ILL }
 };
-static const Entry table_fd[0x100]={
+static const Entry table_fd[0x100] = {
 	{ ILL2 }, /* 0x00 */
 	{ SBC, ME1, X },
 	{ ILL2 },
@@ -484,7 +484,7 @@ static const Entry table_fd[0x100]={
 	{ ORI, ME1Imm, U },
 	{ ILL2 },
 	{ BII, ME1Imm, U },
-	{ ILL  },
+	{ ILL },
 	{ ADI, ME1Imm, U },
 	{ ILL2 }, /* 0x70 */
 	{ ILL2 },
@@ -632,92 +632,91 @@ static const Entry table_fd[0x100]={
 	{ ILL2 }
 };
 
-unsigned lh5801_dasm(char *dst, unsigned oldpc)
+unsigned lh5801_dasm(char* dst, unsigned oldpc)
 {
 	int pc;
 	int oper;
 	UINT16 absolut;
-	const Entry *entry;
+	const Entry* entry;
 	int temp;
 
-	oldpc&=0xffff;
-	pc=oldpc;
-	oper=cpu_readmem17(pc++);
-	entry=table+oper;
+	oldpc &= 0xffff;
+	pc = oldpc;
+	oper = cpu_readmem17(pc++);
+	entry = table + oper;
 
-	if (table[oper].ins==PREFD) {
-		oper=cpu_readmem17(pc++);
-		entry=table_fd+oper;
+	if (table[oper].ins == PREFD) {
+		oper = cpu_readmem17(pc++);
+		entry = table_fd + oper;
 	}
 	switch (entry->ins) {
-	case ILL:
-		sprintf(dst,"%s %.2x", InsNames[entry->ins], oper);break;
-	case ILL2:
-		sprintf(dst,"%s fd%.2x", InsNames[entry->ins], oper);break;
-	default:
-		switch(entry->adr) {			
-		case Imp:
-			sprintf(dst,"%s", InsNames[entry->ins]);break;
-		case Reg:
-			sprintf(dst,"%s %s", InsNames[entry->ins],RegNames[entry->reg]);break;
-		case RegImm:
-			sprintf(dst,"%s %s,%.2x", InsNames[entry->ins],
-					RegNames[entry->reg], cpu_readmem17(pc++));
+	case ILL :
+		sprintf(dst, "%s %.2x", InsNames[entry->ins], oper); break;
+	case ILL2 :
+		sprintf(dst, "%s fd%.2x", InsNames[entry->ins], oper); break;
+	default :
+		switch (entry->adr) {
+		case Imp :
+			sprintf(dst, "%s", InsNames[entry->ins]); break;
+		case Reg :
+			sprintf(dst, "%s %s", InsNames[entry->ins], RegNames[entry->reg]); break;
+		case RegImm :
+			sprintf(dst, "%s %s,%.2x", InsNames[entry->ins],
+				RegNames[entry->reg], cpu_readmem17(pc++));
 			break;
-		case RegImm16:
-			absolut=cpu_readmem17(pc++)<<8;
-			absolut|=cpu_readmem17(pc++);
-			sprintf(dst,"%s %s,%.4x", InsNames[entry->ins],RegNames[entry->reg],absolut );
+		case RegImm16 :
+			absolut = cpu_readmem17(pc++) << 8;
+			absolut |= cpu_readmem17(pc++);
+			sprintf(dst, "%s %s,%.4x", InsNames[entry->ins], RegNames[entry->reg], absolut);
 			break;
-		case Vec:
-			sprintf(dst,"%s (ff%.2x)", InsNames[entry->ins],cpu_readmem17(pc++));break;
-		case Vej:
-			sprintf(dst,"%s (ff%.2x)", InsNames[entry->ins], oper);break;		
-		case Imm:
-			sprintf(dst,"%s %.2x", InsNames[entry->ins],cpu_readmem17(pc++));break;
-		case Imm16:
-			absolut=cpu_readmem17(pc++)<<8;
-			absolut|=cpu_readmem17(pc++);
-			sprintf(dst,"%s %.4x", InsNames[entry->ins],absolut );break;
-		case RelP:
-			temp=cpu_readmem17(pc++);
-			sprintf(dst,"%s %.4x", InsNames[entry->ins],pc+temp );break;
-		case RelM:
-			temp=cpu_readmem17(pc++);
-			sprintf(dst,"%s %.4x", InsNames[entry->ins],pc-temp );break;
-		case Abs:
-			absolut=cpu_readmem17(pc++)<<8;
-			absolut|=cpu_readmem17(pc++);
-			sprintf(dst,"%s (%.4x)", InsNames[entry->ins],absolut );break;
-		case ME1Abs:
-			absolut=cpu_readmem17(pc++)<<8;
-			absolut|=cpu_readmem17(pc++);
-			sprintf(dst,"%s #(%.4x)", InsNames[entry->ins],absolut );break;
-		case AbsImm:
-			absolut=cpu_readmem17(pc++)<<8;
-			absolut|=cpu_readmem17(pc++);
-			sprintf(dst,"%s (%.4x),%.2x", InsNames[entry->ins],absolut, 
-					cpu_readmem17(pc++));break;
-		case ME1AbsImm:
-			absolut=cpu_readmem17(pc++)<<8;
-			absolut|=cpu_readmem17(pc++);
-			sprintf(dst,"%s #(%.4x),%.2x", InsNames[entry->ins],absolut, 
-					cpu_readmem17(pc++));break;
-		case ME0:
-			sprintf(dst,"%s (%s)", InsNames[entry->ins],RegNames[entry->reg] );break;		
-		case ME0Imm:
-			sprintf(dst,"%s (%s),%.2x", InsNames[entry->ins],RegNames[entry->reg],cpu_readmem17(pc++) );
-			break;		
-		case ME1:
-			sprintf(dst,"%s #(%s)", InsNames[entry->ins],RegNames[entry->reg] );break;
-		case ME1Imm:
-			sprintf(dst,"%s #(%s),%.2x", InsNames[entry->ins],RegNames[entry->reg],cpu_readmem17(pc++) );
-			break;		
-		}		
+		case Vec :
+			sprintf(dst, "%s (ff%.2x)", InsNames[entry->ins], cpu_readmem17(pc++)); break;
+		case Vej :
+			sprintf(dst, "%s (ff%.2x)", InsNames[entry->ins], oper); break;
+		case Imm :
+			sprintf(dst, "%s %.2x", InsNames[entry->ins], cpu_readmem17(pc++)); break;
+		case Imm16 :
+			absolut = cpu_readmem17(pc++) << 8;
+			absolut |= cpu_readmem17(pc++);
+			sprintf(dst, "%s %.4x", InsNames[entry->ins], absolut); break;
+		case RelP :
+			temp = cpu_readmem17(pc++);
+			sprintf(dst, "%s %.4x", InsNames[entry->ins], pc + temp); break;
+		case RelM :
+			temp = cpu_readmem17(pc++);
+			sprintf(dst, "%s %.4x", InsNames[entry->ins], pc - temp); break;
+		case Abs :
+			absolut = cpu_readmem17(pc++) << 8;
+			absolut |= cpu_readmem17(pc++);
+			sprintf(dst, "%s (%.4x)", InsNames[entry->ins], absolut); break;
+		case ME1Abs :
+			absolut = cpu_readmem17(pc++) << 8;
+			absolut |= cpu_readmem17(pc++);
+			sprintf(dst, "%s #(%.4x)", InsNames[entry->ins], absolut); break;
+		case AbsImm :
+			absolut = cpu_readmem17(pc++) << 8;
+			absolut |= cpu_readmem17(pc++);
+			sprintf(dst, "%s (%.4x),%.2x", InsNames[entry->ins], absolut,
+				cpu_readmem17(pc++)); break;
+		case ME1AbsImm :
+			absolut = cpu_readmem17(pc++) << 8;
+			absolut |= cpu_readmem17(pc++);
+			sprintf(dst, "%s #(%.4x),%.2x", InsNames[entry->ins], absolut,
+				cpu_readmem17(pc++)); break;
+		case ME0 :
+			sprintf(dst, "%s (%s)", InsNames[entry->ins], RegNames[entry->reg]); break;
+		case ME0Imm :
+			sprintf(dst, "%s (%s),%.2x", InsNames[entry->ins], RegNames[entry->reg], cpu_readmem17(pc++));
+			break;
+		case ME1 :
+			sprintf(dst, "%s #(%s)", InsNames[entry->ins], RegNames[entry->reg]); break;
+		case ME1Imm :
+			sprintf(dst, "%s #(%s),%.2x", InsNames[entry->ins], RegNames[entry->reg], cpu_readmem17(pc++));
+			break;
+		}
 	}
 
-	return pc-oldpc;
+	return pc - oldpc;
 }
-#endif	/* MAME_DEBUG */
-
+#endif  /* MAME_DEBUG */
 

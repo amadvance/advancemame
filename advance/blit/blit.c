@@ -43,16 +43,16 @@
 /* SSE2 dispatch */
 
 #if defined(CONFIG_X86_64)
-#define BLITTER(name) (name ## _sse2)
+#define BLITTER(name)   (name ## _sse2)
 #define BLITTER41(name) (__builtin_cpu_supports("sse4.1") ? name ## _sse41 : name ## _def)
 #elif defined(CONFIG_X86_32)
-#define BLITTER(name) (__builtin_cpu_supports("sse2") ? name ## _sse2 : name ## _def)
+#define BLITTER(name)   (__builtin_cpu_supports("sse2") ? name ## _sse2 : name ## _def)
 #define BLITTER41(name) (__builtin_cpu_supports("sse4.1") ? name ## _sse41 : name ## _def)
 #elif defined(CONFIG_NEON) || defined(CONFIG_NEON32)
-#define BLITTER(name) (name ## _neon)
+#define BLITTER(name)   (name ## _neon)
 #define BLITTER41(name) (name ## _neon)
 #else
-#define BLITTER(name) (name ## _def)
+#define BLITTER(name)   (name ## _def)
 #define BLITTER41(name) (name ## _def)
 #endif
 
@@ -162,9 +162,9 @@
 /* Align */
 #define FAST_BUFFER_ALIGN 16 /* SSE2 requirement */
 
-uint8* fast_buffer; /* raw pointer */
+uint8* fast_buffer;         /* raw pointer */
 uint8* fast_buffer_aligned; /* aligned pointer */
-uint8* fast_buffer_ptr; /* top of the stack */
+uint8* fast_buffer_ptr;     /* top of the stack */
 
 static void* video_buffer_mark(void)
 {

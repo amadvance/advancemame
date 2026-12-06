@@ -218,7 +218,6 @@ static ADDRESS_MAP_START(memmap, ADDRESS_SPACE_PROGRAM, 8)
 
 ADDRESS_MAP_END
 
-
 /* CRU map */
 
 static ADDRESS_MAP_START(writecru, ADDRESS_SPACE_IO, 8)
@@ -235,203 +234,198 @@ static ADDRESS_MAP_START(readcru, ADDRESS_SPACE_IO, 8)
 
 ADDRESS_MAP_END
 
-
 /* Input ports, used by machine code for keyboard and joystick emulation. */
 
 #define AT_KEYB_HELPER(bit, text, key1) \
-	PORT_BIT( bit, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME(text) PORT_CODE(key1)
+	PORT_BIT(bit, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME(text) PORT_CODE(key1)
 
 /* 101-key PC XT keyboard + TI joysticks */
 INPUT_PORTS_START(geneve)
 
-	PORT_START	/* config */
-		PORT_BIT( config_speech_mask << config_speech_bit, 1 << config_speech_bit, IPT_DIPSWITCH_NAME) PORT_NAME("Speech synthesis")
-			PORT_DIPSETTING( 0x0000, DEF_STR( Off ) )
-			PORT_DIPSETTING( 1 << config_speech_bit, DEF_STR( On ) )
-		PORT_BIT( config_fdc_mask << config_fdc_bit, fdc_kind_hfdc << config_fdc_bit, IPT_DIPSWITCH_NAME) PORT_NAME("Floppy disk controller")
-			PORT_DIPSETTING( fdc_kind_none << config_fdc_bit, DEF_STR( None ) )
-			PORT_DIPSETTING( fdc_kind_TI << config_fdc_bit, "Texas Instruments SD" )
+	PORT_START /* config */
+	PORT_BIT(config_speech_mask << config_speech_bit, 1 << config_speech_bit, IPT_DIPSWITCH_NAME) PORT_NAME("Speech synthesis")
+	PORT_DIPSETTING(0x0000, DEF_STR(Off))
+	PORT_DIPSETTING(1 << config_speech_bit, DEF_STR(On))
+	PORT_BIT(config_fdc_mask << config_fdc_bit, fdc_kind_hfdc << config_fdc_bit, IPT_DIPSWITCH_NAME) PORT_NAME("Floppy disk controller")
+	PORT_DIPSETTING(fdc_kind_none << config_fdc_bit, DEF_STR(None))
+	PORT_DIPSETTING(fdc_kind_TI << config_fdc_bit, "Texas Instruments SD")
 #if HAS_99CCFDC
-			PORT_DIPSETTING( fdc_kind_CC << config_fdc_bit, "CorComp" )
+	PORT_DIPSETTING(fdc_kind_CC << config_fdc_bit, "CorComp")
 #endif
-			PORT_DIPSETTING( fdc_kind_BwG << config_fdc_bit, "SNUG's BwG" )
-			PORT_DIPSETTING( fdc_kind_hfdc << config_fdc_bit, "Myarc's HFDC" )
-		PORT_BIT( config_ide_mask << config_ide_bit, /*1 << config_ide_bit*/0, IPT_DIPSWITCH_NAME) PORT_NAME("Nouspickel's IDE card")
-			PORT_DIPSETTING( 0x0000, DEF_STR( Off ) )
-			PORT_DIPSETTING( 1 << config_ide_bit, DEF_STR( On ) )
-		PORT_BIT( config_rs232_mask << config_rs232_bit, 1 << config_rs232_bit, IPT_DIPSWITCH_NAME) PORT_NAME("TI RS232 card")
-			PORT_DIPSETTING( 0x0000, DEF_STR( Off ) )
-			PORT_DIPSETTING( 1 << config_rs232_bit, DEF_STR( On ) )
-		PORT_BIT( config_usbsm_mask << config_usbsm_bit, 1 << config_usbsm_bit, IPT_DIPSWITCH_NAME) PORT_NAME("Nouspickel's USB-SM card")
-			PORT_DIPSETTING( 0x0000, DEF_STR( Off ) )
-			PORT_DIPSETTING( 1 << config_usbsm_bit, DEF_STR( On ) )
+	PORT_DIPSETTING(fdc_kind_BwG << config_fdc_bit, "SNUG's BwG")
+	PORT_DIPSETTING(fdc_kind_hfdc << config_fdc_bit, "Myarc's HFDC")
+	PORT_BIT(config_ide_mask << config_ide_bit, /*1 << config_ide_bit*/ 0, IPT_DIPSWITCH_NAME) PORT_NAME("Nouspickel's IDE card")
+	PORT_DIPSETTING(0x0000, DEF_STR(Off))
+	PORT_DIPSETTING(1 << config_ide_bit, DEF_STR(On))
+	PORT_BIT(config_rs232_mask << config_rs232_bit, 1 << config_rs232_bit, IPT_DIPSWITCH_NAME) PORT_NAME("TI RS232 card")
+	PORT_DIPSETTING(0x0000, DEF_STR(Off))
+	PORT_DIPSETTING(1 << config_rs232_bit, DEF_STR(On))
+	PORT_BIT(config_usbsm_mask << config_usbsm_bit, 1 << config_usbsm_bit, IPT_DIPSWITCH_NAME) PORT_NAME("Nouspickel's USB-SM card")
+	PORT_DIPSETTING(0x0000, DEF_STR(Off))
+	PORT_DIPSETTING(1 << config_usbsm_bit, DEF_STR(On))
 
-	PORT_START	/* col 1: "wired handset 1" (= joystick 1) */
-		PORT_BIT(0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP/*, "(1UP)", CODE_NONE, OSD_JOY_UP*/) PORT_PLAYER(1)
-		PORT_BIT(0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN/*, "(1DOWN)", CODE_NONE, OSD_JOY_DOWN, 0*/) PORT_PLAYER(1)
-		PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT/*, "(1RIGHT)", CODE_NONE, OSD_JOY_RIGHT, 0*/) PORT_PLAYER(1)
-		PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT/*, "(1LEFT)", CODE_NONE, OSD_JOY_LEFT, 0*/) PORT_PLAYER(1)
-		PORT_BIT(0x0008, IP_ACTIVE_LOW, IPT_BUTTON1/*, "(1FIRE)", CODE_NONE, OSD_JOY_FIRE, 0*/) PORT_PLAYER(1)
-		PORT_BIT(0x0007, IP_ACTIVE_HIGH, IPT_UNUSED)
-			/* col 2: "wired handset 2" (= joystick 2) */
-		PORT_BIT(0x8000, IP_ACTIVE_LOW, IPT_JOYSTICK_UP/*, "(2UP)", CODE_NONE, OSD_JOY2_UP, 0*/) PORT_PLAYER(2)
-		PORT_BIT(0x4000, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN/*, "(2DOWN)", CODE_NONE, OSD_JOY2_DOWN, 0*/) PORT_PLAYER(2)
-		PORT_BIT(0x2000, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT/*, "(2RIGHT)", CODE_NONE, OSD_JOY2_RIGHT, 0*/) PORT_PLAYER(2)
-		PORT_BIT(0x1000, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT/*, "(2LEFT)", CODE_NONE, OSD_JOY2_LEFT, 0*/) PORT_PLAYER(2)
-		PORT_BIT(0x0800, IP_ACTIVE_LOW, IPT_BUTTON1/*, "(2FIRE)", CODE_NONE, OSD_JOY2_FIRE, 0*/) PORT_PLAYER(2)
-		PORT_BIT(0x0700, IP_ACTIVE_HIGH, IPT_UNUSED)
+	PORT_START /* col 1: "wired handset 1" (= joystick 1) */
+	PORT_BIT(0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP /*, "(1UP)", CODE_NONE, OSD_JOY_UP*/) PORT_PLAYER(1)
+	PORT_BIT(0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN /*, "(1DOWN)", CODE_NONE, OSD_JOY_DOWN, 0*/) PORT_PLAYER(1)
+	PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT /*, "(1RIGHT)", CODE_NONE, OSD_JOY_RIGHT, 0*/) PORT_PLAYER(1)
+	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT /*, "(1LEFT)", CODE_NONE, OSD_JOY_LEFT, 0*/) PORT_PLAYER(1)
+	PORT_BIT(0x0008, IP_ACTIVE_LOW, IPT_BUTTON1 /*, "(1FIRE)", CODE_NONE, OSD_JOY_FIRE, 0*/) PORT_PLAYER(1)
+	PORT_BIT(0x0007, IP_ACTIVE_HIGH, IPT_UNUSED)
+	/* col 2: "wired handset 2" (= joystick 2) */
+	PORT_BIT(0x8000, IP_ACTIVE_LOW, IPT_JOYSTICK_UP /*, "(2UP)", CODE_NONE, OSD_JOY2_UP, 0*/) PORT_PLAYER(2)
+	PORT_BIT(0x4000, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN /*, "(2DOWN)", CODE_NONE, OSD_JOY2_DOWN, 0*/) PORT_PLAYER(2)
+	PORT_BIT(0x2000, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT /*, "(2RIGHT)", CODE_NONE, OSD_JOY2_RIGHT, 0*/) PORT_PLAYER(2)
+	PORT_BIT(0x1000, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT /*, "(2LEFT)", CODE_NONE, OSD_JOY2_LEFT, 0*/) PORT_PLAYER(2)
+	PORT_BIT(0x0800, IP_ACTIVE_LOW, IPT_BUTTON1 /*, "(2FIRE)", CODE_NONE, OSD_JOY2_FIRE, 0*/) PORT_PLAYER(2)
+	PORT_BIT(0x0700, IP_ACTIVE_HIGH, IPT_UNUSED)
 
 	PORT_START /* mouse buttons */
-	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("mouse button 1")
-	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("mouse button 2")
-	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_NAME("mouse button 3")
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("mouse button 1")
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("mouse button 2")
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_NAME("mouse button 3")
 
 	PORT_START /* Mouse - X AXIS */
-	PORT_BIT( 0xff, 0x00, IPT_TRACKBALL_X) PORT_SENSITIVITY(100) PORT_KEYDELTA(0) PORT_MINMAX(0,0) PORT_PLAYER(1)
+	PORT_BIT(0xff, 0x00, IPT_TRACKBALL_X) PORT_SENSITIVITY(100) PORT_KEYDELTA(0) PORT_MINMAX(0, 0) PORT_PLAYER(1)
 
 	PORT_START /* Mouse - Y AXIS */
-	PORT_BIT( 0xff, 0x00, IPT_TRACKBALL_Y) PORT_SENSITIVITY(100) PORT_KEYDELTA(0) PORT_MINMAX(0,0) PORT_PLAYER(1)
+	PORT_BIT(0xff, 0x00, IPT_TRACKBALL_Y) PORT_SENSITIVITY(100) PORT_KEYDELTA(0) PORT_MINMAX(0, 0) PORT_PLAYER(1)
 
-	PORT_START	/* IN3 */
-	PORT_BIT ( 0x0001, 0x0000, IPT_UNUSED ) 	/* unused scancode 0 */
-	AT_KEYB_HELPER( 0x0002, "Esc",			KEYCODE_ESC			) /* Esc						01	81 */
-	AT_KEYB_HELPER( 0x0004, "1 !",			KEYCODE_1			) /* 1							02	82 */
-	AT_KEYB_HELPER( 0x0008, "2 @",			KEYCODE_2			) /* 2							03	83 */
-	AT_KEYB_HELPER( 0x0010, "3 #",			KEYCODE_3			) /* 3							04	84 */
-	AT_KEYB_HELPER( 0x0020, "4 $",			KEYCODE_4			) /* 4							05	85 */
-	AT_KEYB_HELPER( 0x0040, "5 %",			KEYCODE_5			) /* 5							06	86 */
-	AT_KEYB_HELPER( 0x0080, "6 ^",			KEYCODE_6			) /* 6							07	87 */
-	AT_KEYB_HELPER( 0x0100, "7 &",			KEYCODE_7			) /* 7							08	88 */
-	AT_KEYB_HELPER( 0x0200, "8 *",			KEYCODE_8			) /* 8							09	89 */
-	AT_KEYB_HELPER( 0x0400, "9 (",			KEYCODE_9			) /* 9							0A	8A */
-	AT_KEYB_HELPER( 0x0800, "0 )",			KEYCODE_0			) /* 0							0B	8B */
-	AT_KEYB_HELPER( 0x1000, "- _",			KEYCODE_MINUS		) /* -							0C	8C */
-	AT_KEYB_HELPER( 0x2000, "= +",			KEYCODE_EQUALS		) /* =							0D	8D */
-	AT_KEYB_HELPER( 0x4000, "Backspace",	KEYCODE_BACKSPACE	) /* Backspace					0E	8E */
-	AT_KEYB_HELPER( 0x8000, "Tab",			KEYCODE_TAB			) /* Tab						0F	8F */
+	PORT_START                                             /* IN3 */
+	PORT_BIT(0x0001, 0x0000, IPT_UNUSED)                   /* unused scancode 0 */
+	AT_KEYB_HELPER(0x0002, "Esc", KEYCODE_ESC)             /* Esc						01	81 */
+	AT_KEYB_HELPER(0x0004, "1 !", KEYCODE_1)               /* 1							02	82 */
+	AT_KEYB_HELPER(0x0008, "2 @", KEYCODE_2)               /* 2							03	83 */
+	AT_KEYB_HELPER(0x0010, "3 #", KEYCODE_3)               /* 3							04	84 */
+	AT_KEYB_HELPER(0x0020, "4 $", KEYCODE_4)               /* 4							05	85 */
+	AT_KEYB_HELPER(0x0040, "5 %", KEYCODE_5)               /* 5							06	86 */
+	AT_KEYB_HELPER(0x0080, "6 ^", KEYCODE_6)               /* 6							07	87 */
+	AT_KEYB_HELPER(0x0100, "7 &", KEYCODE_7)               /* 7							08	88 */
+	AT_KEYB_HELPER(0x0200, "8 *", KEYCODE_8)               /* 8							09	89 */
+	AT_KEYB_HELPER(0x0400, "9 (", KEYCODE_9)               /* 9							0A	8A */
+	AT_KEYB_HELPER(0x0800, "0 )", KEYCODE_0)               /* 0							0B	8B */
+	AT_KEYB_HELPER(0x1000, "- _", KEYCODE_MINUS)           /* -							0C	8C */
+	AT_KEYB_HELPER(0x2000, "= +", KEYCODE_EQUALS)          /* =							0D	8D */
+	AT_KEYB_HELPER(0x4000, "Backspace", KEYCODE_BACKSPACE) /* Backspace					0E	8E */
+	AT_KEYB_HELPER(0x8000, "Tab", KEYCODE_TAB)             /* Tab						0F	8F */
 
-	PORT_START	/* IN4 */
-	AT_KEYB_HELPER( 0x0001, "Q",			KEYCODE_Q			) /* Q							10	90 */
-	AT_KEYB_HELPER( 0x0002, "W",			KEYCODE_W			) /* W							11	91 */
-	AT_KEYB_HELPER( 0x0004, "E",			KEYCODE_E			) /* E							12	92 */
-	AT_KEYB_HELPER( 0x0008, "R",			KEYCODE_R			) /* R							13	93 */
-	AT_KEYB_HELPER( 0x0010, "T",			KEYCODE_T			) /* T							14	94 */
-	AT_KEYB_HELPER( 0x0020, "Y",			KEYCODE_Y			) /* Y							15	95 */
-	AT_KEYB_HELPER( 0x0040, "U",			KEYCODE_U			) /* U							16	96 */
-	AT_KEYB_HELPER( 0x0080, "I",			KEYCODE_I			) /* I							17	97 */
-	AT_KEYB_HELPER( 0x0100, "O",			KEYCODE_O			) /* O							18	98 */
-	AT_KEYB_HELPER( 0x0200, "P",			KEYCODE_P			) /* P							19	99 */
-	AT_KEYB_HELPER( 0x0400, "[ {",			KEYCODE_OPENBRACE	) /* [							1A	9A */
-	AT_KEYB_HELPER( 0x0800, "] }",			KEYCODE_CLOSEBRACE	) /* ]							1B	9B */
-	AT_KEYB_HELPER( 0x1000, "Enter",		KEYCODE_ENTER		) /* Enter						1C	9C */
-	AT_KEYB_HELPER( 0x2000, "L-Ctrl",		KEYCODE_LCONTROL	) /* Left Ctrl					1D	9D */
-	AT_KEYB_HELPER( 0x4000, "A",			KEYCODE_A			) /* A							1E	9E */
-	AT_KEYB_HELPER( 0x8000, "S",			KEYCODE_S			) /* S							1F	9F */
+	PORT_START                                         /* IN4 */
+	AT_KEYB_HELPER(0x0001, "Q", KEYCODE_Q)             /* Q							10	90 */
+	AT_KEYB_HELPER(0x0002, "W", KEYCODE_W)             /* W							11	91 */
+	AT_KEYB_HELPER(0x0004, "E", KEYCODE_E)             /* E							12	92 */
+	AT_KEYB_HELPER(0x0008, "R", KEYCODE_R)             /* R							13	93 */
+	AT_KEYB_HELPER(0x0010, "T", KEYCODE_T)             /* T							14	94 */
+	AT_KEYB_HELPER(0x0020, "Y", KEYCODE_Y)             /* Y							15	95 */
+	AT_KEYB_HELPER(0x0040, "U", KEYCODE_U)             /* U							16	96 */
+	AT_KEYB_HELPER(0x0080, "I", KEYCODE_I)             /* I							17	97 */
+	AT_KEYB_HELPER(0x0100, "O", KEYCODE_O)             /* O							18	98 */
+	AT_KEYB_HELPER(0x0200, "P", KEYCODE_P)             /* P							19	99 */
+	AT_KEYB_HELPER(0x0400, "[ {", KEYCODE_OPENBRACE)   /* [							1A	9A */
+	AT_KEYB_HELPER(0x0800, "] }", KEYCODE_CLOSEBRACE)  /* ]							1B	9B */
+	AT_KEYB_HELPER(0x1000, "Enter", KEYCODE_ENTER)     /* Enter						1C	9C */
+	AT_KEYB_HELPER(0x2000, "L-Ctrl", KEYCODE_LCONTROL) /* Left Ctrl					1D	9D */
+	AT_KEYB_HELPER(0x4000, "A", KEYCODE_A)             /* A							1E	9E */
+	AT_KEYB_HELPER(0x8000, "S", KEYCODE_S)             /* S							1F	9F */
 
-	PORT_START	/* IN5 */
-	AT_KEYB_HELPER( 0x0001, "D",			KEYCODE_D			) /* D							20	A0 */
-	AT_KEYB_HELPER( 0x0002, "F",			KEYCODE_F			) /* F							21	A1 */
-	AT_KEYB_HELPER( 0x0004, "G",			KEYCODE_G			) /* G							22	A2 */
-	AT_KEYB_HELPER( 0x0008, "H",			KEYCODE_H			) /* H							23	A3 */
-	AT_KEYB_HELPER( 0x0010, "J",			KEYCODE_J			) /* J							24	A4 */
-	AT_KEYB_HELPER( 0x0020, "K",			KEYCODE_K			) /* K							25	A5 */
-	AT_KEYB_HELPER( 0x0040, "L",			KEYCODE_L			) /* L							26	A6 */
-	AT_KEYB_HELPER( 0x0080, "; :",			KEYCODE_COLON		) /* ;							27	A7 */
-	AT_KEYB_HELPER( 0x0100, "' \"",			KEYCODE_QUOTE		) /* '							28	A8 */
-	AT_KEYB_HELPER( 0x0200, "` ~",			KEYCODE_TILDE		) /* `							29	A9 */
-	AT_KEYB_HELPER( 0x0400, "L-Shift",		KEYCODE_LSHIFT		) /* Left Shift					2A	AA */
-	AT_KEYB_HELPER( 0x0800, "\\ |",			KEYCODE_BACKSLASH	) /* \							2B	AB */
-	AT_KEYB_HELPER( 0x1000, "Z",			KEYCODE_Z			) /* Z							2C	AC */
-	AT_KEYB_HELPER( 0x2000, "X",			KEYCODE_X			) /* X							2D	AD */
-	AT_KEYB_HELPER( 0x4000, "C",			KEYCODE_C			) /* C							2E	AE */
-	AT_KEYB_HELPER( 0x8000, "V",			KEYCODE_V			) /* V							2F	AF */
+	PORT_START                                        /* IN5 */
+	AT_KEYB_HELPER(0x0001, "D", KEYCODE_D)            /* D							20	A0 */
+	AT_KEYB_HELPER(0x0002, "F", KEYCODE_F)            /* F							21	A1 */
+	AT_KEYB_HELPER(0x0004, "G", KEYCODE_G)            /* G							22	A2 */
+	AT_KEYB_HELPER(0x0008, "H", KEYCODE_H)            /* H							23	A3 */
+	AT_KEYB_HELPER(0x0010, "J", KEYCODE_J)            /* J							24	A4 */
+	AT_KEYB_HELPER(0x0020, "K", KEYCODE_K)            /* K							25	A5 */
+	AT_KEYB_HELPER(0x0040, "L", KEYCODE_L)            /* L							26	A6 */
+	AT_KEYB_HELPER(0x0080, "; :", KEYCODE_COLON)      /* ;							27	A7 */
+	AT_KEYB_HELPER(0x0100, "' \"", KEYCODE_QUOTE)     /* '							28	A8 */
+	AT_KEYB_HELPER(0x0200, "` ~", KEYCODE_TILDE)      /* `							29	A9 */
+	AT_KEYB_HELPER(0x0400, "L-Shift", KEYCODE_LSHIFT) /* Left Shift					2A	AA */
+	AT_KEYB_HELPER(0x0800, "\\ |", KEYCODE_BACKSLASH) /* \							2B	AB */
+	AT_KEYB_HELPER(0x1000, "Z", KEYCODE_Z)            /* Z							2C	AC */
+	AT_KEYB_HELPER(0x2000, "X", KEYCODE_X)            /* X							2D	AD */
+	AT_KEYB_HELPER(0x4000, "C", KEYCODE_C)            /* C							2E	AE */
+	AT_KEYB_HELPER(0x8000, "V", KEYCODE_V)            /* V							2F	AF */
 
-	PORT_START	/* IN6 */
-	AT_KEYB_HELPER( 0x0001, "B",			KEYCODE_B			) /* B							30	B0 */
-	AT_KEYB_HELPER( 0x0002, "N",			KEYCODE_N			) /* N							31	B1 */
-	AT_KEYB_HELPER( 0x0004, "M",			KEYCODE_M			) /* M							32	B2 */
-	AT_KEYB_HELPER( 0x0008, ", <",			KEYCODE_COMMA		) /* ,							33	B3 */
-	AT_KEYB_HELPER( 0x0010, ". >",			KEYCODE_STOP		) /* .							34	B4 */
-	AT_KEYB_HELPER( 0x0020, "/ ?",			KEYCODE_SLASH		) /* /							35	B5 */
-	AT_KEYB_HELPER( 0x0040, "R-Shift",		KEYCODE_RSHIFT		) /* Right Shift				36	B6 */
-	AT_KEYB_HELPER( 0x0080, "KP * (PrtScr)",KEYCODE_ASTERISK	) /* Keypad *  (PrtSc)			37	B7 */
-	AT_KEYB_HELPER( 0x0100, "Alt",			KEYCODE_LALT		) /* Left Alt					38	B8 */
-	AT_KEYB_HELPER( 0x0200, "Space",		KEYCODE_SPACE		) /* Space						39	B9 */
-	AT_KEYB_HELPER( 0x0400, "Caps",			KEYCODE_CAPSLOCK	) /* Caps Lock					3A	BA */
-	AT_KEYB_HELPER( 0x0800, "F1",			KEYCODE_F1			) /* F1							3B	BB */
-	AT_KEYB_HELPER( 0x1000, "F2",			KEYCODE_F2			) /* F2							3C	BC */
-	AT_KEYB_HELPER( 0x2000, "F3",			KEYCODE_F3			) /* F3							3D	BD */
-	AT_KEYB_HELPER( 0x4000, "F4",			KEYCODE_F4			) /* F4							3E	BE */
-	AT_KEYB_HELPER( 0x8000, "F5",			KEYCODE_F5			) /* F5							3F	BF */
+	PORT_START                                                /* IN6 */
+	AT_KEYB_HELPER(0x0001, "B", KEYCODE_B)                    /* B							30	B0 */
+	AT_KEYB_HELPER(0x0002, "N", KEYCODE_N)                    /* N							31	B1 */
+	AT_KEYB_HELPER(0x0004, "M", KEYCODE_M)                    /* M							32	B2 */
+	AT_KEYB_HELPER(0x0008, ", <", KEYCODE_COMMA)              /* ,							33	B3 */
+	AT_KEYB_HELPER(0x0010, ". >", KEYCODE_STOP)               /* .							34	B4 */
+	AT_KEYB_HELPER(0x0020, "/ ?", KEYCODE_SLASH)              /* /							35	B5 */
+	AT_KEYB_HELPER(0x0040, "R-Shift", KEYCODE_RSHIFT)         /* Right Shift				36	B6 */
+	AT_KEYB_HELPER(0x0080, "KP * (PrtScr)", KEYCODE_ASTERISK) /* Keypad *  (PrtSc)			37	B7 */
+	AT_KEYB_HELPER(0x0100, "Alt", KEYCODE_LALT)               /* Left Alt					38	B8 */
+	AT_KEYB_HELPER(0x0200, "Space", KEYCODE_SPACE)            /* Space						39	B9 */
+	AT_KEYB_HELPER(0x0400, "Caps", KEYCODE_CAPSLOCK)          /* Caps Lock					3A	BA */
+	AT_KEYB_HELPER(0x0800, "F1", KEYCODE_F1)                  /* F1							3B	BB */
+	AT_KEYB_HELPER(0x1000, "F2", KEYCODE_F2)                  /* F2							3C	BC */
+	AT_KEYB_HELPER(0x2000, "F3", KEYCODE_F3)                  /* F3							3D	BD */
+	AT_KEYB_HELPER(0x4000, "F4", KEYCODE_F4)                  /* F4							3E	BE */
+	AT_KEYB_HELPER(0x8000, "F5", KEYCODE_F5)                  /* F5							3F	BF */
 
-	PORT_START	/* IN7 */
-	AT_KEYB_HELPER( 0x0001, "F6",			KEYCODE_F6			) /* F6							40	C0 */
-	AT_KEYB_HELPER( 0x0002, "F7",			KEYCODE_F7			) /* F7							41	C1 */
-	AT_KEYB_HELPER( 0x0004, "F8",			KEYCODE_F8			) /* F8							42	C2 */
-	AT_KEYB_HELPER( 0x0008, "F9",			KEYCODE_F9			) /* F9							43	C3 */
-	AT_KEYB_HELPER( 0x0010, "F10",			KEYCODE_F10			) /* F10						44	C4 */
-	AT_KEYB_HELPER( 0x0020, "NumLock",		KEYCODE_NUMLOCK		) /* Num Lock					45	C5 */
-	AT_KEYB_HELPER( 0x0040, "ScrLock (F14)",KEYCODE_SCRLOCK		) /* Scroll Lock				46	C6 */
-	AT_KEYB_HELPER( 0x0080, "KP 7 (Home)",	KEYCODE_7_PAD		) /* Keypad 7  (Home)			47	C7 */
-	AT_KEYB_HELPER( 0x0100, "KP 8 (Up)",	KEYCODE_8_PAD		) /* Keypad 8  (Up arrow)		48	C8 */
-	AT_KEYB_HELPER( 0x0200, "KP 9 (PgUp)",	KEYCODE_9_PAD		) /* Keypad 9  (PgUp)			49	C9 */
-	AT_KEYB_HELPER( 0x0400, "KP -",			KEYCODE_MINUS_PAD	) /* Keypad -					4A	CA */
-	AT_KEYB_HELPER( 0x0800, "KP 4 (Left)",	KEYCODE_4_PAD		) /* Keypad 4  (Left arrow)		4B	CB */
-	AT_KEYB_HELPER( 0x1000, "KP 5",			KEYCODE_5_PAD		) /* Keypad 5					4C	CC */
-	AT_KEYB_HELPER( 0x2000, "KP 6 (Right)",	KEYCODE_6_PAD		) /* Keypad 6  (Right arrow)	4D	CD */
-	AT_KEYB_HELPER( 0x4000, "KP +",			KEYCODE_PLUS_PAD	) /* Keypad +					4E	CE */
-	AT_KEYB_HELPER( 0x8000, "KP 1 (End)",	KEYCODE_1_PAD		) /* Keypad 1  (End)			4F	CF */
+	PORT_START                                               /* IN7 */
+	AT_KEYB_HELPER(0x0001, "F6", KEYCODE_F6)                 /* F6							40	C0 */
+	AT_KEYB_HELPER(0x0002, "F7", KEYCODE_F7)                 /* F7							41	C1 */
+	AT_KEYB_HELPER(0x0004, "F8", KEYCODE_F8)                 /* F8							42	C2 */
+	AT_KEYB_HELPER(0x0008, "F9", KEYCODE_F9)                 /* F9							43	C3 */
+	AT_KEYB_HELPER(0x0010, "F10", KEYCODE_F10)               /* F10						44	C4 */
+	AT_KEYB_HELPER(0x0020, "NumLock", KEYCODE_NUMLOCK)       /* Num Lock					45	C5 */
+	AT_KEYB_HELPER(0x0040, "ScrLock (F14)", KEYCODE_SCRLOCK) /* Scroll Lock				46	C6 */
+	AT_KEYB_HELPER(0x0080, "KP 7 (Home)", KEYCODE_7_PAD)     /* Keypad 7  (Home)			47	C7 */
+	AT_KEYB_HELPER(0x0100, "KP 8 (Up)", KEYCODE_8_PAD)       /* Keypad 8  (Up arrow)		48	C8 */
+	AT_KEYB_HELPER(0x0200, "KP 9 (PgUp)", KEYCODE_9_PAD)     /* Keypad 9  (PgUp)			49	C9 */
+	AT_KEYB_HELPER(0x0400, "KP -", KEYCODE_MINUS_PAD)        /* Keypad -					4A	CA */
+	AT_KEYB_HELPER(0x0800, "KP 4 (Left)", KEYCODE_4_PAD)     /* Keypad 4  (Left arrow)		4B	CB */
+	AT_KEYB_HELPER(0x1000, "KP 5", KEYCODE_5_PAD)            /* Keypad 5					4C	CC */
+	AT_KEYB_HELPER(0x2000, "KP 6 (Right)", KEYCODE_6_PAD)    /* Keypad 6  (Right arrow)	4D	CD */
+	AT_KEYB_HELPER(0x4000, "KP +", KEYCODE_PLUS_PAD)         /* Keypad +					4E	CE */
+	AT_KEYB_HELPER(0x8000, "KP 1 (End)", KEYCODE_1_PAD)      /* Keypad 1  (End)			4F	CF */
 
-	PORT_START	/* IN8 */
-	AT_KEYB_HELPER( 0x0001, "KP 2 (Down)",	KEYCODE_2_PAD		) /* Keypad 2  (Down arrow)		50	D0 */
-	AT_KEYB_HELPER( 0x0002, "KP 3 (PgDn)",	KEYCODE_3_PAD		) /* Keypad 3  (PgDn)			51	D1 */
-	AT_KEYB_HELPER( 0x0004, "KP 0 (Ins)",	KEYCODE_0_PAD		) /* Keypad 0  (Ins)			52	D2 */
-	AT_KEYB_HELPER( 0x0008, "KP . (Del)",	KEYCODE_DEL_PAD		) /* Keypad .  (Del)			53	D3 */
-	PORT_BIT ( 0x0030, 0x0000, IPT_UNUSED )
-	AT_KEYB_HELPER( 0x0040, "(84/102)\\",	KEYCODE_BACKSLASH2	) /* Backslash 2				56	D6 */
-	AT_KEYB_HELPER( 0x0080, "(101)F11",		KEYCODE_F11			) /* F11						57	D7 */
-	AT_KEYB_HELPER( 0x0100, "(101)F12",		KEYCODE_F12			) /* F12						58	D8 */
-	PORT_BIT ( 0xfe00, 0x0000, IPT_UNUSED )
+	PORT_START                                            /* IN8 */
+	AT_KEYB_HELPER(0x0001, "KP 2 (Down)", KEYCODE_2_PAD)  /* Keypad 2  (Down arrow)		50	D0 */
+	AT_KEYB_HELPER(0x0002, "KP 3 (PgDn)", KEYCODE_3_PAD)  /* Keypad 3  (PgDn)			51	D1 */
+	AT_KEYB_HELPER(0x0004, "KP 0 (Ins)", KEYCODE_0_PAD)   /* Keypad 0  (Ins)			52	D2 */
+	AT_KEYB_HELPER(0x0008, "KP . (Del)", KEYCODE_DEL_PAD) /* Keypad .  (Del)			53	D3 */
+	PORT_BIT(0x0030, 0x0000, IPT_UNUSED)
+	AT_KEYB_HELPER(0x0040, "(84/102)\\", KEYCODE_BACKSLASH2) /* Backslash 2				56	D6 */
+	AT_KEYB_HELPER(0x0080, "(101)F11", KEYCODE_F11)          /* F11						57	D7 */
+	AT_KEYB_HELPER(0x0100, "(101)F12", KEYCODE_F12)          /* F12						58	D8 */
+	PORT_BIT(0xfe00, 0x0000, IPT_UNUSED)
 
-	PORT_START	/* IN9 */
-	AT_KEYB_HELPER( 0x0001, "(101)KP Enter",	KEYCODE_ENTER_PAD	) /* PAD Enter					60	e0 */
-	AT_KEYB_HELPER( 0x0002, "(101)R-Control",	KEYCODE_RCONTROL	) /* Right Control				61	e1 */
-	AT_KEYB_HELPER( 0x0004, "(101)ALTGR",		KEYCODE_RALT		) /* ALTGR						64	e4 */
+	PORT_START                                                 /* IN9 */
+	AT_KEYB_HELPER(0x0001, "(101)KP Enter", KEYCODE_ENTER_PAD) /* PAD Enter					60	e0 */
+	AT_KEYB_HELPER(0x0002, "(101)R-Control", KEYCODE_RCONTROL) /* Right Control				61	e1 */
+	AT_KEYB_HELPER(0x0004, "(101)ALTGR", KEYCODE_RALT)         /* ALTGR						64	e4 */
 
-	AT_KEYB_HELPER( 0x0008, "(101)KP /",		KEYCODE_SLASH_PAD	) /* PAD Slash					62	e2 */
+	AT_KEYB_HELPER(0x0008, "(101)KP /", KEYCODE_SLASH_PAD) /* PAD Slash					62	e2 */
 
-	AT_KEYB_HELPER( 0x0010, "(101)Home",		KEYCODE_HOME		) /* Home						66	e6 */
-	AT_KEYB_HELPER( 0x0020, "(101)Cursor Up",	KEYCODE_UP			) /* Up							67	e7 */
-	AT_KEYB_HELPER( 0x0040, "(101)Page Up",		KEYCODE_PGUP		) /* Page Up					68	e8 */
-	AT_KEYB_HELPER( 0x0080, "(101)Cursor Left",	KEYCODE_LEFT		) /* Left						69	e9 */
-	AT_KEYB_HELPER( 0x0100, "(101)Cursor Right",KEYCODE_RIGHT		) /* Right						6a	ea */
-	AT_KEYB_HELPER( 0x0200, "(101)End",			KEYCODE_END			) /* End						6b	eb */
-	AT_KEYB_HELPER( 0x0400, "(101)Cursor Down",	KEYCODE_DOWN		) /* Down						6c	ec */
-	AT_KEYB_HELPER( 0x0800, "(101)Page Down",	KEYCODE_PGDN		) /* Page Down					6d	ed */
-	AT_KEYB_HELPER( 0x1000, "(101)Insert",		KEYCODE_INSERT		) /* Insert						6e	ee */
-	AT_KEYB_HELPER( 0x2000, "(101)Delete",		KEYCODE_DEL			) /* Delete						6f	ef */
+	AT_KEYB_HELPER(0x0010, "(101)Home", KEYCODE_HOME)          /* Home						66	e6 */
+	AT_KEYB_HELPER(0x0020, "(101)Cursor Up", KEYCODE_UP)       /* Up							67	e7 */
+	AT_KEYB_HELPER(0x0040, "(101)Page Up", KEYCODE_PGUP)       /* Page Up					68	e8 */
+	AT_KEYB_HELPER(0x0080, "(101)Cursor Left", KEYCODE_LEFT)   /* Left						69	e9 */
+	AT_KEYB_HELPER(0x0100, "(101)Cursor Right", KEYCODE_RIGHT) /* Right						6a	ea */
+	AT_KEYB_HELPER(0x0200, "(101)End", KEYCODE_END)            /* End						6b	eb */
+	AT_KEYB_HELPER(0x0400, "(101)Cursor Down", KEYCODE_DOWN)   /* Down						6c	ec */
+	AT_KEYB_HELPER(0x0800, "(101)Page Down", KEYCODE_PGDN)     /* Page Down					6d	ed */
+	AT_KEYB_HELPER(0x1000, "(101)Insert", KEYCODE_INSERT)      /* Insert						6e	ee */
+	AT_KEYB_HELPER(0x2000, "(101)Delete", KEYCODE_DEL)         /* Delete						6f	ef */
 
-	AT_KEYB_HELPER( 0x4000, "(101)PrtScr (F13)",KEYCODE_PRTSCR		) /* Print Screen				63	e3 */
-	AT_KEYB_HELPER( 0x8000, "(101)Pause (F15)",	KEYCODE_PAUSE		) /* Pause						65	e5 */
+	AT_KEYB_HELPER(0x4000, "(101)PrtScr (F13)", KEYCODE_PRTSCR) /* Print Screen				63	e3 */
+	AT_KEYB_HELPER(0x8000, "(101)Pause (F15)", KEYCODE_PAUSE)   /* Pause						65	e5 */
 
-	PORT_START	/* IN10 */
-	PORT_BIT ( 0xffff, 0x0000, IPT_UNUSED )
+	PORT_START /* IN10 */
+	PORT_BIT(0xffff, 0x0000, IPT_UNUSED)
 
 INPUT_PORTS_END
 
-
-
-
 static struct TMS5220interface tms5220interface =
 {
-	NULL,						/* no IRQ callback */
+	NULL, /* no IRQ callback */
 #if 1
-	spchroms_read,				/* speech ROM read handler */
-	spchroms_load_address,		/* speech ROM load address handler */
-	spchroms_read_and_branch	/* speech ROM read and branch handler */
+	spchroms_read,           /* speech ROM read handler */
+	spchroms_load_address,   /* speech ROM load address handler */
+	spchroms_read_and_branch /* speech ROM read and branch handler */
 #endif
 };
-
 
 static MACHINE_DRIVER_START(geneve_60hz)
 
@@ -440,12 +434,12 @@ static MACHINE_DRIVER_START(geneve_60hz)
 	MDRV_CPU_ADD(TMS9995, 12000000)
 	MDRV_CPU_PROGRAM_MAP(memmap, 0)
 	MDRV_CPU_IO_MAP(readcru, writecru)
-	MDRV_CPU_VBLANK_INT(geneve_hblank_interrupt, 262)	/* 262.5 in 60Hz, 312.5 in 50Hz */
+	MDRV_CPU_VBLANK_INT(geneve_hblank_interrupt, 262) /* 262.5 in 60Hz, 312.5 in 50Hz */
 
-	MDRV_FRAMES_PER_SECOND(60)	/* or 50Hz */
+	MDRV_FRAMES_PER_SECOND(60) /* or 50Hz */
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
-	MDRV_MACHINE_START( geneve )
+	MDRV_MACHINE_START(geneve)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -460,14 +454,13 @@ static MACHINE_DRIVER_START(geneve_60hz)
 	MDRV_VIDEO_UPDATE(generic_bitmapped)
 
 	MDRV_SPEAKER_STANDARD_MONO("mono")
-	MDRV_SOUND_ADD(SN76496, 3579545)	/* 3.579545 MHz */
+	MDRV_SOUND_ADD(SN76496, 3579545) /* 3.579545 MHz */
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.75)
 	MDRV_SOUND_ADD(TMS5220, 680000L)
 	MDRV_SOUND_CONFIG(tms5220interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 
 MACHINE_DRIVER_END
-
 
 /*
  * ROM loading
@@ -486,8 +479,8 @@ ROM_START(geneve)
 #if HAS_99CCFDC
 	ROM_LOAD_OPTIONAL("ccfdc.bin", offset_ccfdc_dsr, 0x4000, BAD_DUMP CRC(f69cc69d)) /* CorComp disk DSR ROM */
 #endif
-	ROM_LOAD_OPTIONAL("bwg.bin", offset_bwg_dsr, 0x8000, CRC(06f1ec89) SHA1(6ad77033ed268f986d9a5439e65f7d391c4b7651)) /* BwG disk DSR ROM */
-	ROM_LOAD_OPTIONAL("hfdc.bin", offset_hfdc_dsr, 0x4000, CRC(66fbe0ed) SHA1(11df2ecef51de6f543e4eaf8b2529d3e65d0bd59)) /* HFDC disk DSR ROM */
+	ROM_LOAD_OPTIONAL("bwg.bin", offset_bwg_dsr, 0x8000, CRC(06f1ec89) SHA1(6ad77033ed268f986d9a5439e65f7d391c4b7651))     /* BwG disk DSR ROM */
+	ROM_LOAD_OPTIONAL("hfdc.bin", offset_hfdc_dsr, 0x4000, CRC(66fbe0ed) SHA1(11df2ecef51de6f543e4eaf8b2529d3e65d0bd59))   /* HFDC disk DSR ROM */
 	ROM_LOAD_OPTIONAL("rs232.bin", offset_rs232_dsr, 0x1000, CRC(eab382fb) SHA1(ee609a18a21f1a3ddab334e8798d5f2a0fcefa91)) /* TI rs232 DSR ROM */
 
 	/* TMS5220 ROM space */
@@ -506,8 +499,8 @@ ROM_START(genmod)
 #if HAS_99CCFDC
 	ROM_LOAD_OPTIONAL("ccfdc.bin", offset_ccfdc_dsr, 0x4000, BAD_DUMP CRC(f69cc69d)) /* CorComp disk DSR ROM */
 #endif
-	ROM_LOAD_OPTIONAL("bwg.bin", offset_bwg_dsr, 0x8000, CRC(06f1ec89) SHA1(6ad77033ed268f986d9a5439e65f7d391c4b7651)) /* BwG disk DSR ROM */
-	ROM_LOAD_OPTIONAL("hfdc.bin", offset_hfdc_dsr, 0x4000, CRC(66fbe0ed) SHA1(11df2ecef51de6f543e4eaf8b2529d3e65d0bd59)) /* HFDC disk DSR ROM */
+	ROM_LOAD_OPTIONAL("bwg.bin", offset_bwg_dsr, 0x8000, CRC(06f1ec89) SHA1(6ad77033ed268f986d9a5439e65f7d391c4b7651))     /* BwG disk DSR ROM */
+	ROM_LOAD_OPTIONAL("hfdc.bin", offset_hfdc_dsr, 0x4000, CRC(66fbe0ed) SHA1(11df2ecef51de6f543e4eaf8b2529d3e65d0bd59))   /* HFDC disk DSR ROM */
 	ROM_LOAD_OPTIONAL("rs232.bin", offset_rs232_dsr, 0x1000, CRC(eab382fb) SHA1(ee609a18a21f1a3ddab334e8798d5f2a0fcefa91)) /* TI rs232 DSR ROM */
 
 	/* TMS5220 ROM space */
@@ -515,116 +508,112 @@ ROM_START(genmod)
 	ROM_LOAD_OPTIONAL("spchrom.bin", 0x0000, 0x8000, CRC(58b155f7) SHA1(382292295c00dff348d7e17c5ce4da12a1d87763)) /* system speech ROM */
 ROM_END
 
-static void geneve_floppy_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+static void geneve_floppy_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
 	/* floppy */
-	switch(state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case DEVINFO_INT_COUNT:							info->i = 4; break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case DEVINFO_INT_COUNT :                                                 info->i = 4; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case DEVINFO_PTR_FLOPPY_OPTIONS:				info->p = (void *) floppyoptions_ti99; break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case DEVINFO_PTR_FLOPPY_OPTIONS :                                info->p = (void*)floppyoptions_ti99; break;
 
-		default:										floppy_device_getinfo(devclass, state, info); break;
+	default :                                                                                floppy_device_getinfo(devclass, state, info); break;
 	}
 }
 
-static void geneve_harddisk_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+static void geneve_harddisk_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
 	/* harddisk */
-	switch(state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case DEVINFO_INT_TYPE:							info->i = IO_HARDDISK; break;
-		case DEVINFO_INT_READABLE:						info->i = 1; break;
-		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
-		case DEVINFO_INT_CREATABLE:						info->i = 0; break;
-		case DEVINFO_INT_COUNT:							info->i = 3; break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case DEVINFO_INT_TYPE :                                                  info->i = IO_HARDDISK; break;
+	case DEVINFO_INT_READABLE :                                              info->i = 1; break;
+	case DEVINFO_INT_WRITEABLE :                                             info->i = 1; break;
+	case DEVINFO_INT_CREATABLE :                                             info->i = 0; break;
+	case DEVINFO_INT_COUNT :                                                 info->i = 3; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case DEVINFO_PTR_INIT:							info->init = device_init_mess_hd; break;
-		case DEVINFO_PTR_LOAD:							info->load = device_load_ti99_hd; break;
-		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_ti99_hd; break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case DEVINFO_PTR_INIT :                                                  info->init = device_init_mess_hd; break;
+	case DEVINFO_PTR_LOAD :                                                  info->load = device_load_ti99_hd; break;
+	case DEVINFO_PTR_UNLOAD :                                                info->unload = device_unload_ti99_hd; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "hd"); break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case DEVINFO_STR_FILE_EXTENSIONS :                               strcpy(info->s = device_temp_str(), "hd"); break;
 	}
 }
 
-static void geneve_parallel_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+static void geneve_parallel_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
 	/* parallel */
-	switch(state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case DEVINFO_INT_TYPE:							info->i = IO_PARALLEL; break;
-		case DEVINFO_INT_READABLE:						info->i = 1; break;
-		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
-		case DEVINFO_INT_CREATABLE:						info->i = 1; break;
-		case DEVINFO_INT_COUNT:							info->i = 1; break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case DEVINFO_INT_TYPE :                                                  info->i = IO_PARALLEL; break;
+	case DEVINFO_INT_READABLE :                                              info->i = 1; break;
+	case DEVINFO_INT_WRITEABLE :                                             info->i = 1; break;
+	case DEVINFO_INT_CREATABLE :                                             info->i = 1; break;
+	case DEVINFO_INT_COUNT :                                                 info->i = 1; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case DEVINFO_PTR_LOAD:							info->load = device_load_ti99_4_pio; break;
-		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_ti99_4_pio; break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case DEVINFO_PTR_LOAD :                                                  info->load = device_load_ti99_4_pio; break;
+	case DEVINFO_PTR_UNLOAD :                                                info->unload = device_unload_ti99_4_pio; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), ""); break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case DEVINFO_STR_FILE_EXTENSIONS :                               strcpy(info->s = device_temp_str(), ""); break;
 	}
 }
 
-static void geneve_serial_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+static void geneve_serial_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
 	/* serial */
-	switch(state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case DEVINFO_INT_TYPE:							info->i = IO_SERIAL; break;
-		case DEVINFO_INT_READABLE:						info->i = 1; break;
-		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
-		case DEVINFO_INT_CREATABLE:						info->i = 1; break;
-		case DEVINFO_INT_COUNT:							info->i = 1; break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case DEVINFO_INT_TYPE :                                                  info->i = IO_SERIAL; break;
+	case DEVINFO_INT_READABLE :                                              info->i = 1; break;
+	case DEVINFO_INT_WRITEABLE :                                             info->i = 1; break;
+	case DEVINFO_INT_CREATABLE :                                             info->i = 1; break;
+	case DEVINFO_INT_COUNT :                                                 info->i = 1; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case DEVINFO_PTR_LOAD:							info->load = device_load_ti99_4_rs232; break;
-		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_ti99_4_rs232; break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case DEVINFO_PTR_LOAD :                                                  info->load = device_load_ti99_4_rs232; break;
+	case DEVINFO_PTR_UNLOAD :                                                info->unload = device_unload_ti99_4_rs232; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), ""); break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case DEVINFO_STR_FILE_EXTENSIONS :                               strcpy(info->s = device_temp_str(), ""); break;
 	}
 }
 
-static void geneve_memcard_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+static void geneve_memcard_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
 	/* memcard */
-	switch(state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case DEVINFO_INT_TYPE:							info->i = IO_MEMCARD; break;
-		case DEVINFO_INT_READABLE:						info->i = 1; break;
-		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
-		case DEVINFO_INT_CREATABLE:						info->i = 0; break;
-		case DEVINFO_INT_COUNT:							info->i = 1; break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case DEVINFO_INT_TYPE :                                                  info->i = IO_MEMCARD; break;
+	case DEVINFO_INT_READABLE :                                              info->i = 1; break;
+	case DEVINFO_INT_WRITEABLE :                                             info->i = 1; break;
+	case DEVINFO_INT_CREATABLE :                                             info->i = 0; break;
+	case DEVINFO_INT_COUNT :                                                 info->i = 1; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case DEVINFO_PTR_INIT:							info->init = device_init_smartmedia; break;
-		case DEVINFO_PTR_LOAD:							info->load = device_load_smartmedia; break;
-		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_smartmedia; break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case DEVINFO_PTR_INIT :                                                  info->init = device_init_smartmedia; break;
+	case DEVINFO_PTR_LOAD :                                                  info->load = device_load_smartmedia; break;
+	case DEVINFO_PTR_UNLOAD :                                                info->unload = device_unload_smartmedia; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), ""); break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case DEVINFO_STR_FILE_EXTENSIONS :                               strcpy(info->s = device_temp_str(), ""); break;
 	}
 }
 
 SYSTEM_CONFIG_START(geneve)
-	CONFIG_DEVICE(geneve_floppy_getinfo)
-	CONFIG_DEVICE(geneve_harddisk_getinfo)
-	CONFIG_DEVICE(ti99_ide_harddisk_getinfo)
-	CONFIG_DEVICE(geneve_parallel_getinfo)
-	CONFIG_DEVICE(geneve_serial_getinfo)
-	CONFIG_DEVICE(geneve_memcard_getinfo)
+CONFIG_DEVICE(geneve_floppy_getinfo)
+CONFIG_DEVICE(geneve_harddisk_getinfo)
+CONFIG_DEVICE(ti99_ide_harddisk_getinfo)
+CONFIG_DEVICE(geneve_parallel_getinfo)
+CONFIG_DEVICE(geneve_serial_getinfo)
+CONFIG_DEVICE(geneve_memcard_getinfo)
 SYSTEM_CONFIG_END
 
 /* YEAR	NAME	  PARENT	COMPAT	MACHINE		 INPUT	  INIT		CONFIG	COMPANY		FULLNAME */
-COMP( 1987?,geneve,   0,		0,		geneve_60hz,  geneve,  geneve,	geneve,	"Myarc",	"Geneve 9640" , 0)
-COMP( 199??,genmod,   geneve,	0,		geneve_60hz,  geneve,  genmod,	geneve,	"Myarc",	"Geneve 9640 (with Genmod modification)" , 0)
+COMP(1987 ? , geneve, 0, 0, geneve_60hz, geneve, geneve, geneve, "Myarc", "Geneve 9640", 0)
+COMP(199 ? ? , genmod, geneve, 0, geneve_60hz, geneve, genmod, geneve, "Myarc", "Geneve 9640 (with Genmod modification)", 0)
+

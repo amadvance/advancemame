@@ -34,7 +34,7 @@
 #define inline inline
 #undef INLINE
 #define ZERO_SIZE 1
-#define index index2
+#define index     index2
 
 #include <allegro.h>
 

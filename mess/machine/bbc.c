@@ -26,33 +26,31 @@
 
 #include "image.h"
 
-
 /* BBC Memory Size */
-static int bbc_RAMSize=1;
+static int bbc_RAMSize = 1;
 /* this stores the DIP switch setting for the DFS type being used */
-static int bbc_DFSType=0;
+static int bbc_DFSType = 0;
 /* this stores the DIP switch setting for the SWRAM type being used */
-static int bbc_SWRAMtype=0;
+static int bbc_SWRAMtype = 0;
 
 /*
  * if 0 then we are emulating a BBC B style machine
  * if 1 then we are emulating a BBC Master style machine
  */
-static int bbc_Master=0;
+static int bbc_Master = 0;
 
-
-static int via_system_irq=0;
-static int via_user_irq=0;
-static int MC6850_irq=0;
-static int ACCCON_IRR=0;
+static int via_system_irq = 0;
+static int via_user_irq = 0;
+static int MC6850_irq = 0;
+static int ACCCON_IRR = 0;
 
 static void bbc_setirq(void)
 {
-  cpunum_set_input_line(0, M6502_IRQ_LINE, via_system_irq|via_user_irq|MC6850_irq|ACCCON_IRR);
+	cpunum_set_input_line(0, M6502_IRQ_LINE, via_system_irq | via_user_irq | MC6850_irq | ACCCON_IRR);
 }
 
 /* This is the latch that holds the sideways ROM bank to read */
-static int bbc_rombank=0;
+static int bbc_rombank = 0;
 
 /*
  * This stores the sideways RAM latch type.
@@ -60,51 +58,47 @@ static int bbc_rombank=0;
  * Solidisc use the BBC's userport to select the write bank to be used (type 1)
  */
 
-static int bbc_userport=0;
-
+static int bbc_userport = 0;
 
 /**
  * For the model A just address the 4 on board ROM sockets
  */
-WRITE8_HANDLER ( page_selecta_w )
+WRITE8_HANDLER(page_selecta_w)
 {
-	memory_set_bankptr(4,memory_region(REGION_USER1)+((data&0x03)<<14));
+	memory_set_bankptr(4, memory_region(REGION_USER1) + ((data & 0x03) << 14));
 }
 
-
-WRITE8_HANDLER ( memorya1_w )
+WRITE8_HANDLER(memorya1_w)
 {
-	memory_region(REGION_CPU1)[offset]=data;
+	memory_region(REGION_CPU1)[offset] = data;
 
 	/* this array is set so that the video emulator know which addresses to redraw */
-	vidmem[offset]=1;
+	vidmem[offset] = 1;
 }
 
 /* the model B address all 16 of the ROM sockets */
 /**
  * I have set bank 1 as a special case to load different DFS roms selectable from MESS's DIP settings var:bbc_DFSTypes
  */
-WRITE8_HANDLER ( page_selectb_w )
+WRITE8_HANDLER(page_selectb_w)
 {
-	bbc_rombank=data&0x0f;
-	if (bbc_rombank!=1)
-	{
-		memory_set_bankptr(4,memory_region(REGION_USER1)+(bbc_rombank<<14));
+	bbc_rombank = data & 0x0f;
+	if (bbc_rombank != 1) {
+		memory_set_bankptr(4, memory_region(REGION_USER1) + (bbc_rombank << 14));
 	} else {
-		memory_set_bankptr(4,memory_region(REGION_USER2)+((bbc_DFSType)<<14));
+		memory_set_bankptr(4, memory_region(REGION_USER2) + ((bbc_DFSType) << 14));
 	}
 }
 
-
-WRITE8_HANDLER ( memoryb3_w )
+WRITE8_HANDLER(memoryb3_w)
 {
 	if (bbc_RAMSize) {
-		memory_region(REGION_CPU1)[offset+0x4000]=data;
+		memory_region(REGION_CPU1)[offset + 0x4000] = data;
 		/* this array is set so that the video emulator know which addresses to redraw */
-		vidmem[offset+0x4000]=1;
+		vidmem[offset + 0x4000] = 1;
 	} else {
-		memory_region(REGION_CPU1)[offset]=data;
-		vidmem[offset]=1;
+		memory_region(REGION_CPU1)[offset] = data;
+		vidmem[offset] = 1;
 	}
 
 }
@@ -116,28 +110,26 @@ WRITE8_HANDLER ( memoryb3_w )
  * 2: 64K (banks 4 to 7) for Acorn sideways ram FE30 bank latch
  * 3: 128K (banks 8 to 15) for Acown sideways ram FE30 bank latch
  */
-static unsigned short bbc_SWRAMtype1[16]={0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1};
-static unsigned short bbc_SWRAMtype2[16]={0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0};
-static unsigned short bbc_SWRAMtype3[16]={0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1};
+static unsigned short bbc_SWRAMtype1[16] = { 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1 };
+static unsigned short bbc_SWRAMtype2[16] = { 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0 };
+static unsigned short bbc_SWRAMtype3[16] = { 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1 };
 
-WRITE8_HANDLER ( memoryb4_w )
+WRITE8_HANDLER(memoryb4_w)
 {
-	if (bbc_rombank==1)
-	{
+	if (bbc_rombank == 1) {
 		/* special DFS case for Acorn DFS E00 Hack that can write to the DFS RAM Bank; */
-		if (bbc_DFSType==3) memory_region(REGION_USER2)[((bbc_DFSType)<<14)+offset]=data;
-	} else
-	{
+		if (bbc_DFSType == 3) memory_region(REGION_USER2)[((bbc_DFSType) << 14) + offset] = data;
+	} else {
 		switch (bbc_SWRAMtype) {
-			case 1:	if (bbc_SWRAMtype1[bbc_userport]) memory_region(REGION_USER1)[(bbc_userport<<14)+offset]=data;
-			case 2:	if (bbc_SWRAMtype2[bbc_rombank])  memory_region(REGION_USER1)[(bbc_rombank<<14)+offset]=data;
-			case 3:	if (bbc_SWRAMtype3[bbc_rombank])  memory_region(REGION_USER1)[(bbc_rombank<<14)+offset]=data;
+		case 1 : if (bbc_SWRAMtype1[bbc_userport]) memory_region(REGION_USER1)[(bbc_userport << 14) + offset] = data;
+		case 2 : if (bbc_SWRAMtype2[bbc_rombank]) memory_region(REGION_USER1)[(bbc_rombank << 14) + offset] = data;
+		case 3 : if (bbc_SWRAMtype3[bbc_rombank]) memory_region(REGION_USER1)[(bbc_rombank << 14) + offset] = data;
 		}
 	}
 }
 
-static int pagedRAM=0;
-static int vdusel=0;
+static int pagedRAM = 0;
+static int vdusel = 0;
 
 /**
  * This function should return true if
@@ -149,61 +141,51 @@ static int vdusel=0;
 static int vdudriverset(void)
 {
 	int PC;
-	PC=activecpu_get_pc(); /* this needs to be set to the 6502 program counter */
-	return (((PC>=0xc000) && (PC<=0xdfff)) || ((pagedRAM) && ((PC>=0xa000) && (PC<=0xafff))));
+	PC = activecpu_get_pc(); /* this needs to be set to the 6502 program counter */
+	return ((PC >= 0xc000) && (PC <= 0xdfff)) || ((pagedRAM) && ((PC >= 0xa000) && (PC <= 0xafff)));
 }
-
 
 /**
  * The model B Plus addresses all 16 of the ROM sockets plus the extra 12K of ram at 0x8000
  * and 20K of shadow ram at 0x3000
  */
-WRITE8_HANDLER ( page_selectbp_w )
+WRITE8_HANDLER(page_selectbp_w)
 {
-	if ((offset&0x04)==0)
-	{
-		pagedRAM   =(data>>7)&0x01;
-		bbc_rombank= data    &0x0f;
+	if ((offset & 0x04) == 0) {
+		pagedRAM = (data >> 7) & 0x01;
+		bbc_rombank = data & 0x0f;
 
-		if (pagedRAM)
-		{
+		if (pagedRAM) {
 			/* if paged ram then set 8000 to afff to read from the ram 8000 to afff */
-			memory_set_bankptr(4,memory_region(REGION_CPU1)+0x8000);
+			memory_set_bankptr(4, memory_region(REGION_CPU1) + 0x8000);
 		} else {
 			/* if paged rom then set the rom to be read from 8000 to afff */
-			memory_set_bankptr(4,memory_region(REGION_USER1)+(bbc_rombank<<14));
+			memory_set_bankptr(4, memory_region(REGION_USER1) + (bbc_rombank << 14));
 		};
 
 		/* set the rom to be read from b000 to bfff */
 		memory_set_bank(6, bbc_rombank);
-	}
-	else
-	{
+	} else {
 		/* the video display should now use this flag to display the shadow ram memory */
-		vdusel=(data>>7)&0x01;
+		vdusel = (data >> 7) & 0x01;
 		bbcbp_setvideoshadow(vdusel);
 		/* need to make the video display do a full screen refresh for the new memory area */
-		memory_set_bankptr(2, memory_region(REGION_CPU1)+0x3000);
+		memory_set_bankptr(2, memory_region(REGION_CPU1) + 0x3000);
 	}
 }
-
 
 /**
  * Write to the normal memory from 0x0000 to 0x2fff
  * the writes to this memory are just done the normal
  * way
  */
-WRITE8_HANDLER ( memorybp1_w )
+WRITE8_HANDLER(memorybp1_w)
 {
-	memory_region(REGION_CPU1)[offset]=data;
+	memory_region(REGION_CPU1)[offset] = data;
 
 	/* this array is set so that the video emulator know which addresses to redraw */
-	vidmem[offset]=1;
+	vidmem[offset] = 1;
 }
-
-
-
-
 
 /**
  * The next two function handle reads and write to the shadow video ram area
@@ -214,60 +196,52 @@ WRITE8_HANDLER ( memorybp1_w )
  * and when the instruction being executed is stored in a set range of memory
  * addresses known as the VDU driver instructions.
  */
-static OPBASE_HANDLER( bbcbp_opbase_handler )
+static OPBASE_HANDLER(bbcbp_opbase_handler)
 {
-	if (vdusel==0)
-	{
+	if (vdusel == 0) {
 		/* not in shadow ram mode so just read normal ram */
-		memory_set_bankptr(2, memory_region(REGION_CPU1)+0x3000);
+		memory_set_bankptr(2, memory_region(REGION_CPU1) + 0x3000);
 	} else {
-		if (vdudriverset())
-		{
+		if (vdudriverset()) {
 			/* if VDUDriver set then read from shadow ram */
-			memory_set_bankptr(2, memory_region(REGION_CPU1)+0xb000);
+			memory_set_bankptr(2, memory_region(REGION_CPU1) + 0xb000);
 		} else {
 			/* else read from normal ram */
-			memory_set_bankptr(2, memory_region(REGION_CPU1)+0x3000);
+			memory_set_bankptr(2, memory_region(REGION_CPU1) + 0x3000);
 		}
 	}
 	return address;
 }
 
-
-WRITE8_HANDLER ( memorybp2_w )
+WRITE8_HANDLER(memorybp2_w)
 {
-	if (vdusel==0)
-	{
+	if (vdusel == 0) {
 		/* not in shadow ram mode so just write to normal ram */
-		memory_region(REGION_CPU1)[offset+0x3000]=data;
-		vidmem[offset+0x3000]=1;
+		memory_region(REGION_CPU1)[offset + 0x3000] = data;
+		vidmem[offset + 0x3000] = 1;
 	} else {
-		if (vdudriverset())
-		{
+		if (vdudriverset()) {
 			/* if VDUDriver set then write to shadow ram */
-			memory_region(REGION_CPU1)[offset+0xb000]=data;
-			vidmem[offset+0xb000]=1;
+			memory_region(REGION_CPU1)[offset + 0xb000] = data;
+			vidmem[offset + 0xb000] = 1;
 		} else {
 			/* else write to normal ram */
-			memory_region(REGION_CPU1)[offset+0x3000]=data;
-			vidmem[offset+0x3000]=1;
+			memory_region(REGION_CPU1)[offset + 0x3000] = data;
+			vidmem[offset + 0x3000] = 1;
 		}
 	}
 }
-
 
 /**
  * If the pagedRAM is set write to RAM between 0x8000 to 0xafff
  * otherwise this area contains ROM so no write is required
  */
-WRITE8_HANDLER ( memorybp4_w )
+WRITE8_HANDLER(memorybp4_w)
 {
-	if (pagedRAM)
-	{
-		memory_region(REGION_CPU1)[offset+0x8000]=data;
+	if (pagedRAM) {
+		memory_region(REGION_CPU1)[offset + 0x8000] = data;
 	}
 }
-
 
 /*
  * the BBC B plus 128K had extra ram mapped in replacing the
@@ -278,34 +252,25 @@ WRITE8_HANDLER ( memorybp4_w )
  * which could either be sideways ROM or sideways RAM
  */
 
+static unsigned short bbc_b_plus_sideways_ram_banks[16] = { 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0 };
 
-static unsigned short bbc_b_plus_sideways_ram_banks[16]={ 1,1,0,0,0,0,0,0,0,0,0,0,1,1,0,0 };
-
-
-WRITE8_HANDLER ( memorybp4_128_w )
+WRITE8_HANDLER(memorybp4_128_w)
 {
-	if (pagedRAM)
-	{
-		memory_region(REGION_CPU1)[offset+0x8000]=data;
-	}
-	else
-	{
-		if (bbc_b_plus_sideways_ram_banks[bbc_rombank])
-		{
-			memory_region(REGION_USER1)[offset+(bbc_rombank<<14)]=data;
+	if (pagedRAM) {
+		memory_region(REGION_CPU1)[offset + 0x8000] = data;
+	} else {
+		if (bbc_b_plus_sideways_ram_banks[bbc_rombank]) {
+			memory_region(REGION_USER1)[offset + (bbc_rombank << 14)] = data;
 		}
 	}
 }
 
-WRITE8_HANDLER ( memorybp6_128_w )
+WRITE8_HANDLER(memorybp6_128_w)
 {
-	if (bbc_b_plus_sideways_ram_banks[bbc_rombank])
-	{
-		memory_region(REGION_USER1)[offset+(bbc_rombank<<14)+0x3000]=data;
+	if (bbc_b_plus_sideways_ram_banks[bbc_rombank]) {
+		memory_region(REGION_USER1)[offset + (bbc_rombank << 14) + 0x3000] = data;
 	}
 }
-
-
 
 /*
  * ROMSEL - &FE30 write Only
@@ -353,174 +318,147 @@ WRITE8_HANDLER ( memorybp6_128_w )
  * if the program counter is anywhere else main ram is accessed.
  */
 
-static int ACCCON=0;
+static int ACCCON = 0;
 /* static int ACCCON_IRR=0; This is defined at the top in the IRQ code */
-static int ACCCON_TST=0;
-static int ACCCON_IFJ=0;
-static int ACCCON_ITU=0;
-static int ACCCON_Y=0;
-static int ACCCON_X=0;
-static int ACCCON_E=0;
-static int ACCCON_D=0;
+static int ACCCON_TST = 0;
+static int ACCCON_IFJ = 0;
+static int ACCCON_ITU = 0;
+static int ACCCON_Y = 0;
+static int ACCCON_X = 0;
+static int ACCCON_E = 0;
+static int ACCCON_D = 0;
 
-READ8_HANDLER ( bbcm_ACCCON_read )
+READ8_HANDLER(bbcm_ACCCON_read)
 {
-	logerror("ACCCON read %d\n",offset);
+	logerror("ACCCON read %d\n", offset);
 	return ACCCON;
 }
 
-WRITE8_HANDLER ( bbcm_ACCCON_write )
+WRITE8_HANDLER(bbcm_ACCCON_write)
 {
 	int tempIRR;
-	ACCCON=data;
+	ACCCON = data;
 
-  	logerror("ACCCON write  %d %d \n",offset,data);
+	logerror("ACCCON write  %d %d \n", offset, data);
 
-  	tempIRR=ACCCON_IRR;
-  	ACCCON_IRR=(data>>7)&1;
+	tempIRR = ACCCON_IRR;
+	ACCCON_IRR = (data >> 7) & 1;
 
-  	ACCCON_TST=(data>>6)&1;
-  	ACCCON_IFJ=(data>>5)&1;
-  	ACCCON_ITU=(data>>4)&1;
-  	ACCCON_Y  =(data>>3)&1;
-  	ACCCON_X  =(data>>2)&1;
-  	ACCCON_E  =(data>>1)&1;
-  	ACCCON_D  =(data>>0)&1;
+	ACCCON_TST = (data >> 6) & 1;
+	ACCCON_IFJ = (data >> 5) & 1;
+	ACCCON_ITU = (data >> 4) & 1;
+	ACCCON_Y = (data >> 3) & 1;
+	ACCCON_X = (data >> 2) & 1;
+	ACCCON_E = (data >> 1) & 1;
+	ACCCON_D = (data >> 0) & 1;
 
-  	if (tempIRR!=ACCCON_IRR)
-  	{
+	if (tempIRR != ACCCON_IRR) {
 		bbc_setirq();
 	}
 
-	if (ACCCON_Y)
-	{
-		memory_set_bankptr(7,memory_region(REGION_CPU1)+0x9000);
+	if (ACCCON_Y) {
+		memory_set_bankptr(7, memory_region(REGION_CPU1) + 0x9000);
 	} else {
-		memory_set_bankptr(7,memory_region(REGION_USER1)+0x40000);
+		memory_set_bankptr(7, memory_region(REGION_USER1) + 0x40000);
 	}
 
 	bbcbp_setvideoshadow(ACCCON_D);
 
-
-	if (ACCCON_X)
-	{
-		memory_set_bankptr( 2, memory_region( REGION_CPU1 ) + 0xb000 );
+	if (ACCCON_X) {
+		memory_set_bankptr(2, memory_region(REGION_CPU1) + 0xb000);
 	} else {
-		memory_set_bankptr( 2, memory_region( REGION_CPU1 ) + 0x3000 );
+		memory_set_bankptr(2, memory_region(REGION_CPU1) + 0x3000);
 	}
 
 }
-
 
 static int bbcm_vdudriverset(void)
 {
 	int PC;
-	PC=activecpu_get_pc();
-	return ((PC>=0xc000) && (PC<=0xdfff));
+	PC = activecpu_get_pc();
+	return (PC >= 0xc000) && (PC <= 0xdfff);
 }
 
-
-WRITE8_HANDLER ( page_selectbm_w )
+WRITE8_HANDLER(page_selectbm_w)
 {
-	pagedRAM=(data&0x80)>>7;
-	bbc_rombank=data&0x0f;
+	pagedRAM = (data & 0x80) >> 7;
+	bbc_rombank = data & 0x0f;
 
-	if (pagedRAM)
-	{
-		memory_set_bankptr(4,memory_region(REGION_CPU1)+0x8000);
+	if (pagedRAM) {
+		memory_set_bankptr(4, memory_region(REGION_CPU1) + 0x8000);
 		memory_set_bank(5, bbc_rombank);
 	} else {
-		memory_set_bankptr(4,memory_region(REGION_USER1)+((bbc_rombank)<<14));
+		memory_set_bankptr(4, memory_region(REGION_USER1) + ((bbc_rombank) << 14));
 		memory_set_bank(5, bbc_rombank);
 	}
 }
 
-
-
-WRITE8_HANDLER ( memorybm1_w )
+WRITE8_HANDLER(memorybm1_w)
 {
-	memory_region(REGION_CPU1)[offset]=data;
-	vidmem[offset]=1;
+	memory_region(REGION_CPU1)[offset] = data;
+	vidmem[offset] = 1;
 }
 
-
-static OPBASE_HANDLER( bbcm_opbase_handler )
+static OPBASE_HANDLER(bbcm_opbase_handler)
 {
-	if (ACCCON_X)
-	{
-		memory_set_bankptr( 2, memory_region( REGION_CPU1 ) + 0xb000 );
+	if (ACCCON_X) {
+		memory_set_bankptr(2, memory_region(REGION_CPU1) + 0xb000);
 	} else {
-		if (ACCCON_E && bbcm_vdudriverset())
-		{
-			memory_set_bankptr( 2, memory_region( REGION_CPU1 ) + 0xb000 );
+		if (ACCCON_E && bbcm_vdudriverset()) {
+			memory_set_bankptr(2, memory_region(REGION_CPU1) + 0xb000);
 		} else {
-			memory_set_bankptr( 2, memory_region( REGION_CPU1 ) + 0x3000 );
+			memory_set_bankptr(2, memory_region(REGION_CPU1) + 0x3000);
 		}
 	}
 
 	return address;
 }
 
-
-
-WRITE8_HANDLER ( memorybm2_w )
+WRITE8_HANDLER(memorybm2_w)
 {
-	if (ACCCON_X)
-	{
-		memory_region(REGION_CPU1)[offset+0xb000]=data;
-		vidmem[offset+0xb000]=1;
+	if (ACCCON_X) {
+		memory_region(REGION_CPU1)[offset + 0xb000] = data;
+		vidmem[offset + 0xb000] = 1;
 	} else {
-		if (ACCCON_E && bbcm_vdudriverset())
-		{
-			memory_region(REGION_CPU1)[offset+0xb000]=data;
-			vidmem[offset+0xb000]=1;
+		if (ACCCON_E && bbcm_vdudriverset()) {
+			memory_region(REGION_CPU1)[offset + 0xb000] = data;
+			vidmem[offset + 0xb000] = 1;
 		} else {
-			memory_region(REGION_CPU1)[offset+0x3000]=data;
-			vidmem[offset+0x3000]=1;
+			memory_region(REGION_CPU1)[offset + 0x3000] = data;
+			vidmem[offset + 0x3000] = 1;
 		}
 	}
 }
 
-static unsigned short bbc_master_sideways_ram_banks[16]=
+static unsigned short bbc_master_sideways_ram_banks[16] =
 {
-	0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0
+	0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0
 };
 
-
-WRITE8_HANDLER ( memorybm4_w )
+WRITE8_HANDLER(memorybm4_w)
 {
-	if (pagedRAM)
-	{
-		memory_region(REGION_CPU1)[offset+0x8000]=data;
-	}
-	else
-	{
-		if (bbc_master_sideways_ram_banks[bbc_rombank])
-		{
-			memory_region(REGION_USER1)[offset+(bbc_rombank<<14)]=data;
+	if (pagedRAM) {
+		memory_region(REGION_CPU1)[offset + 0x8000] = data;
+	} else {
+		if (bbc_master_sideways_ram_banks[bbc_rombank]) {
+			memory_region(REGION_USER1)[offset + (bbc_rombank << 14)] = data;
 		}
 	}
 }
 
-
-WRITE8_HANDLER ( memorybm5_w )
+WRITE8_HANDLER(memorybm5_w)
 {
-	if (bbc_master_sideways_ram_banks[bbc_rombank])
-	{
-		memory_region(REGION_USER1)[offset+(bbc_rombank<<14)+0x1000]=data;
+	if (bbc_master_sideways_ram_banks[bbc_rombank]) {
+		memory_region(REGION_USER1)[offset + (bbc_rombank << 14) + 0x1000] = data;
 	}
 }
 
-
-WRITE8_HANDLER ( memorybm7_w )
+WRITE8_HANDLER(memorybm7_w)
 {
-	if (ACCCON_Y)
-	{
-		memory_region(REGION_CPU1)[offset+0x9000]=data;
+	if (ACCCON_Y) {
+		memory_region(REGION_CPU1)[offset + 0x9000] = data;
 	}
 }
-
-
 
 /**
  * &FC00-&FCFF FRED
@@ -543,68 +481,65 @@ WRITE8_HANDLER ( memorybm7_w )
  * &C0-&DF NC              -                       -
  * &E0-&FF Tube ULA        Tube system interface   Tube system interface   32 (32 bytes x  1 ) 2Mhz
  */
-READ8_HANDLER ( bbcm_r )
+READ8_HANDLER(bbcm_r)
 {
-long myo;
+	long myo;
 
-	if ( ACCCON_TST )
-	{
-		return memory_region(REGION_USER1)[offset+0x43c00];
-	};
+	if (ACCCON_TST) {
+		return memory_region(REGION_USER1)[offset + 0x43c00];
+	}
+	;
 
-	if ((offset>=0x000) && (offset<=0x0ff)) /* FRED */
-	{
+	if ((offset >= 0x000) && (offset <= 0x0ff)) { /* FRED */
 		return 0xff;
-	};
+	}
+	;
 
-	if ((offset>=0x100) && (offset<=0x1ff)) /* JIM */
-	{
+	if ((offset >= 0x100) && (offset <= 0x1ff)) { /* JIM */
 		return 0xff;
-	};
+	}
+	;
 
-
-	if ((offset>=0x200) && (offset<=0x2ff)) /* SHEILA */
-	{
-		myo=offset-0x200;
-		if ((myo>=0x00) && (myo<=0x07)) return BBC_6845_r(myo-0x00);		/* Video Controller */
-		if ((myo>=0x08) && (myo<=0x0f)) return BBC_6850_r(myo-0x08);		/* Serial Controller */
-		if ((myo>=0x10) && (myo<=0x17)) return 0xfe;						/* Serial System Chip */
-		if ((myo>=0x18) && (myo<=0x1f)) return uPD7002_r(myo-0x18);			/* A to D converter */
-		if ((myo>=0x20) && (myo<=0x23)) return 0xfe;						/* VideoULA */
-		if ((myo>=0x24) && (myo<=0x27)) return bbcm_wd1770l_read(myo-0x24); /* 1770 */
-		if ((myo>=0x28) && (myo<=0x2f)) return bbcm_wd1770_read(myo-0x28);  /* disc control latch */
-		if ((myo>=0x30) && (myo<=0x33)) return 0xfe;						/* page select */
-		if ((myo>=0x34) && (myo<=0x37)) return bbcm_ACCCON_read(myo-0x34);	/* ACCCON */
-		if ((myo>=0x38) && (myo<=0x3f)) return 0xfe;						/* NC ?? */
-		if ((myo>=0x40) && (myo<=0x5f)) return via_0_r(myo-0x40);
-		if ((myo>=0x60) && (myo<=0x7f)) return via_1_r(myo-0x60);
-		if ((myo>=0x80) && (myo<=0x9f)) return 0xfe;
-		if ((myo>=0xa0) && (myo<=0xbf)) return 0xfe;
-		if ((myo>=0xc0) && (myo<=0xdf)) return 0xfe;
-		if ((myo>=0xe0) && (myo<=0xff)) return 0xfe;
+	if ((offset >= 0x200) && (offset <= 0x2ff)) { /* SHEILA */
+		myo = offset - 0x200;
+		if ((myo >= 0x00) && (myo <= 0x07)) return BBC_6845_r(myo - 0x00);         /* Video Controller */
+		if ((myo >= 0x08) && (myo <= 0x0f)) return BBC_6850_r(myo - 0x08);         /* Serial Controller */
+		if ((myo >= 0x10) && (myo <= 0x17)) return 0xfe;                           /* Serial System Chip */
+		if ((myo >= 0x18) && (myo <= 0x1f)) return uPD7002_r(myo - 0x18);          /* A to D converter */
+		if ((myo >= 0x20) && (myo <= 0x23)) return 0xfe;                           /* VideoULA */
+		if ((myo >= 0x24) && (myo <= 0x27)) return bbcm_wd1770l_read(myo - 0x24);  /* 1770 */
+		if ((myo >= 0x28) && (myo <= 0x2f)) return bbcm_wd1770_read(myo - 0x28);   /* disc control latch */
+		if ((myo >= 0x30) && (myo <= 0x33)) return 0xfe;                           /* page select */
+		if ((myo >= 0x34) && (myo <= 0x37)) return bbcm_ACCCON_read(myo - 0x34);   /* ACCCON */
+		if ((myo >= 0x38) && (myo <= 0x3f)) return 0xfe;                           /* NC ?? */
+		if ((myo >= 0x40) && (myo <= 0x5f)) return via_0_r(myo - 0x40);
+		if ((myo >= 0x60) && (myo <= 0x7f)) return via_1_r(myo - 0x60);
+		if ((myo >= 0x80) && (myo <= 0x9f)) return 0xfe;
+		if ((myo >= 0xa0) && (myo <= 0xbf)) return 0xfe;
+		if ((myo >= 0xc0) && (myo <= 0xdf)) return 0xfe;
+		if ((myo >= 0xe0) && (myo <= 0xff)) return 0xfe;
 	}
 
 	return 0xfe;
 }
 
-WRITE8_HANDLER ( bbcm_w )
+WRITE8_HANDLER(bbcm_w)
 {
-long myo;
+	long myo;
 
-	if ((offset>=0x200) && (offset<=0x2ff)) /* SHEILA */
-	{
-		myo=offset-0x200;
-		if ((myo>=0x00) && (myo<=0x07)) BBC_6845_w(myo-0x00,data);			/* Video Controller */
-		if ((myo>=0x08) && (myo<=0x0f)) BBC_6850_w(myo-0x08,data);			/* Serial Controller */
-		if ((myo>=0x10) && (myo<=0x17)) BBC_SerialULA_w(myo-0x10,data);		/* Serial System Chip */
-		if ((myo>=0x18) && (myo<=0x1f)) uPD7002_w(myo-0x18,data);			/* A to D converter */
-		if ((myo>=0x20) && (myo<=0x23)) videoULA_w(myo-0x20,data);			/* VideoULA */
-		if ((myo>=0x24) && (myo<=0x27)) bbcm_wd1770l_write(myo-0x24,data); 	/* 1770 */
-		if ((myo>=0x28) && (myo<=0x2f)) bbcm_wd1770_write(myo-0x28,data);  	/* disc control latch */
-		if ((myo>=0x30) && (myo<=0x33)) page_selectbm_w(myo-0x30,data);		/* page select */
-		if ((myo>=0x34) && (myo<=0x37)) bbcm_ACCCON_write(myo-0x34,data);	/* ACCCON */
-		if ((myo>=0x40) && (myo<=0x5f)) via_0_w(myo-0x40,data);
-		if ((myo>=0x60) && (myo<=0x7f)) via_1_w(myo-0x60,data);
+	if ((offset >= 0x200) && (offset <= 0x2ff)) { /* SHEILA */
+		myo = offset - 0x200;
+		if ((myo >= 0x00) && (myo <= 0x07)) BBC_6845_w(myo - 0x00, data);          /* Video Controller */
+		if ((myo >= 0x08) && (myo <= 0x0f)) BBC_6850_w(myo - 0x08, data);          /* Serial Controller */
+		if ((myo >= 0x10) && (myo <= 0x17)) BBC_SerialULA_w(myo - 0x10, data);     /* Serial System Chip */
+		if ((myo >= 0x18) && (myo <= 0x1f)) uPD7002_w(myo - 0x18, data);           /* A to D converter */
+		if ((myo >= 0x20) && (myo <= 0x23)) videoULA_w(myo - 0x20, data);          /* VideoULA */
+		if ((myo >= 0x24) && (myo <= 0x27)) bbcm_wd1770l_write(myo - 0x24, data);  /* 1770 */
+		if ((myo >= 0x28) && (myo <= 0x2f)) bbcm_wd1770_write(myo - 0x28, data);   /* disc control latch */
+		if ((myo >= 0x30) && (myo <= 0x33)) page_selectbm_w(myo - 0x30, data);     /* page select */
+		if ((myo >= 0x34) && (myo <= 0x37)) bbcm_ACCCON_write(myo - 0x34, data);   /* ACCCON */
+		if ((myo >= 0x40) && (myo <= 0x5f)) via_0_w(myo - 0x40, data);
+		if ((myo >= 0x60) && (myo <= 0x7f)) via_1_w(myo - 0x60, data);
 		/*
 		 * if ((myo>=0x80) && (myo<=0x9f))
 		 * if ((myo>=0xa0) && (myo<=0xbf))
@@ -614,7 +549,6 @@ long myo;
 	}
 
 }
-
 
 /*
  * System VIA 6522
@@ -711,354 +645,314 @@ static int b5_video1;
 static int b6_caps_lock_led;
 static int b7_shift_lock_led;
 
-
-
-static int MC146818_WR=0;	/* FE30 bit 1 replaces  b1_speech_read */
-static int MC146818_DS=0;	/* FE30 bit 2 replaces  b2_speech_write */
-static int MC146818_AS=0;	/* 6522 port b bit 7 */
-static int MC146818_CE=0;	/* 6522 port b bit 6 */
+static int MC146818_WR = 0; /* FE30 bit 1 replaces  b1_speech_read */
+static int MC146818_DS = 0; /* FE30 bit 2 replaces  b2_speech_write */
+static int MC146818_AS = 0; /* 6522 port b bit 7 */
+static int MC146818_CE = 0; /* 6522 port b bit 6 */
 
 static int via_system_porta;
 
-
 /* this is a counter on the keyboard */
-static int column=0;
+static int column = 0;
 
-
-INTERRUPT_GEN( bbcb_keyscan )
+INTERRUPT_GEN(bbcb_keyscan)
 {
-  	/* only do auto scan if keyboard is not enabled */
-	if (b3_keyboard==1)
-	{
+	/* only do auto scan if keyboard is not enabled */
+	if (b3_keyboard == 1) {
 
-  		/* KBD IC1 4 bit addressable counter */
-  		/* KBD IC3 4 to 10 line decoder */
+		/* KBD IC1 4 bit addressable counter */
+		/* KBD IC3 4 to 10 line decoder */
 		/* keyboard not enabled so increment counter */
-		column=(column+1)%16;
-		if (column<10)
-		{
+		column = (column + 1) % 16;
+		if (column < 10) {
 
-  			/* KBD IC4 8 input NAND gate */
-  			/*
-  			 * set the value of via_system ca2, by checking for any keys
-  			 *   being pressed on the selected column
-  			 */
-
-			if ((readinputport(column)|0x01)!=0xff)
-			{
-				via_0_ca2_w(0,1);
-			} else {
-				via_0_ca2_w(0,0);
-			}
-
-		} else {
-			via_0_ca2_w(0,0);
-		}
-	}
-}
-
-
-INTERRUPT_GEN( bbcm_keyscan )
-{
-  	/* only do auto scan if keyboard is not enabled */
-	if (b3_keyboard==1)
-	{
-
-  		/* KBD IC1 4 bit addressable counter */
-  		/* KBD IC3 4 to 10 line decoder */
-		/* keyboard not enabled so increment counter */
-		column=(column+1)%16;
-
-		/* this IF should be removed as soon as the dip switches (keyboard keys) are set for the master */
-		if (column<10)
-			{
 			/* KBD IC4 8 input NAND gate */
 			/*
 			 * set the value of via_system ca2, by checking for any keys
 			 *   being pressed on the selected column
 			 */
 
-			if ((readinputport(column)|0x01)!=0xff)
-			{
-				via_0_ca2_w(0,1);
+			if ((readinputport(column) | 0x01) != 0xff) {
+				via_0_ca2_w(0, 1);
 			} else {
-				via_0_ca2_w(0,0);
+				via_0_ca2_w(0, 0);
 			}
 
 		} else {
-			via_0_ca2_w(0,0);
+			via_0_ca2_w(0, 0);
 		}
 	}
 }
 
+INTERRUPT_GEN(bbcm_keyscan)
+{
+	/* only do auto scan if keyboard is not enabled */
+	if (b3_keyboard == 1) {
 
+		/* KBD IC1 4 bit addressable counter */
+		/* KBD IC3 4 to 10 line decoder */
+		/* keyboard not enabled so increment counter */
+		column = (column + 1) % 16;
+
+		/* this IF should be removed as soon as the dip switches (keyboard keys) are set for the master */
+		if (column < 10) {
+			/* KBD IC4 8 input NAND gate */
+			/*
+			 * set the value of via_system ca2, by checking for any keys
+			 *   being pressed on the selected column
+			 */
+
+			if ((readinputport(column) | 0x01) != 0xff) {
+				via_0_ca2_w(0, 1);
+			} else {
+				via_0_ca2_w(0, 0);
+			}
+
+		} else {
+			via_0_ca2_w(0, 0);
+		}
+	}
+}
 
 static int bbc_keyboard(int data)
 {
 	int bit;
 	int row;
 	int res;
-	column=data & 0x0f;
-	row=(data>>4) & 0x07;
+	column = data & 0x0f;
+	row = (data >> 4) & 0x07;
 
-	bit=0;
+	bit = 0;
 
-	if (column<10) {
-		res=readinputport(column);
+	if (column < 10) {
+		res = readinputport(column);
 	} else {
-		res=0xff;
+		res = 0xff;
 	}
 
 	/* Normal keyboard result */
-	if ((res&(1<<row))==0)
-		{ bit=1; }
-
-	if ((res|1)!=0xff)
-	{
-		via_0_ca2_w(0,1);
-	} else {
-		via_0_ca2_w(0,0);
+	if ((res & (1 << row)) == 0) {
+		bit = 1;
 	}
 
-	return (data & 0x7f) | (bit<<7);
-}
+	if ((res | 1) != 0xff) {
+		via_0_ca2_w(0, 1);
+	} else {
+		via_0_ca2_w(0, 0);
+	}
 
+	return (data & 0x7f) | (bit << 7);
+}
 
 static void bbcb_IC32_initialise(void)
 {
-	b0_sound=0x01;				/* Sound is negative edge trigered */
-	b1_speech_read=0x01;		/* ???? */
-	b2_speech_write=0x01;		/* ???? */
-	b3_keyboard=0x01;			/* Keyboard is negative edge trigered */
-	b4_video0=0x01;
-	b5_video1=0x01;
-	b6_caps_lock_led=0x01;
-	b7_shift_lock_led=0x01;
+	b0_sound = 0x01;        /* Sound is negative edge trigered */
+	b1_speech_read = 0x01;  /* ???? */
+	b2_speech_write = 0x01; /* ???? */
+	b3_keyboard = 0x01;     /* Keyboard is negative edge trigered */
+	b4_video0 = 0x01;
+	b5_video1 = 0x01;
+	b6_caps_lock_led = 0x01;
+	b7_shift_lock_led = 0x01;
 
 }
-
 
 /**
  * This the BBC Masters Real Time Clock and NVRam IC
  */
 void MC146818_set(void)
 {
-	logerror ("146181 WR=%d DS=%d AS=%d CE=%d \n",MC146818_WR,MC146818_DS,MC146818_AS,MC146818_CE);
+	logerror("146181 WR=%d DS=%d AS=%d CE=%d \n", MC146818_WR, MC146818_DS, MC146818_AS, MC146818_CE);
 
 	/* if chip enabled */
-	if (MC146818_CE)
-	{
+	if (MC146818_CE) {
 		/* if data select is set then access the data in the 146818 */
-		if (MC146818_DS)
-		{
-			if (MC146818_WR)
-			{
-				via_system_porta=mc146818_port_r(1);
+		if (MC146818_DS) {
+			if (MC146818_WR) {
+				via_system_porta = mc146818_port_r(1);
 			} else {
-				mc146818_port_w(1,via_system_porta);
+				mc146818_port_w(1, via_system_porta);
 			}
 		}
 
 		/* if address select is set then set the address in the 146818 */
-		if (MC146818_AS)
-		{
-			mc146818_port_w(0,via_system_porta);
+		if (MC146818_AS) {
+			mc146818_port_w(0, via_system_porta);
 		}
 	}
 }
 
-
-static WRITE8_HANDLER( bbcb_via_system_write_porta )
+static WRITE8_HANDLER(bbcb_via_system_write_porta)
 {
 
-
-	via_system_porta=data;
-	if (b0_sound==0)
-	{
-		SN76496_0_w(0,via_system_porta);
+	via_system_porta = data;
+	if (b0_sound == 0) {
+		SN76496_0_w(0, via_system_porta);
 	}
-	if (b3_keyboard==0)
-	{
-		via_system_porta=bbc_keyboard(via_system_porta);
+	if (b3_keyboard == 0) {
+		via_system_porta = bbc_keyboard(via_system_porta);
 	}
 	if (bbc_Master) MC146818_set();
 }
 
-
-static WRITE8_HANDLER( bbcb_via_system_write_portb )
+static WRITE8_HANDLER(bbcb_via_system_write_portb)
 {
-	int bit,value;
-	bit=data & 0x07;
-	value=(data>>3) &0x01;
-
-
+	int bit, value;
+	bit = data & 0x07;
+	value = (data >> 3) & 0x01;
 
 	if (value) {
 		switch (bit) {
-		case 0:
-			if (b0_sound==0) {
-				b0_sound=1;
+		case 0 :
+			if (b0_sound == 0) {
+				b0_sound = 1;
 			}
 			break;
-		case 1:
-			if (bbc_Master)
-			{
-				if (MC146818_WR==0)
-				{
+		case 1 :
+			if (bbc_Master) {
+				if (MC146818_WR == 0) {
 					/* BBC MASTER has NV RAM Here */
-					MC146818_WR=1;
+					MC146818_WR = 1;
 					MC146818_set();
 				}
 			} else {
-				if (b1_speech_read==0) {
+				if (b1_speech_read == 0) {
 					/* VSP TMS 5220 */
-					b1_speech_read=1;
+					b1_speech_read = 1;
 				}
 			}
 			break;
-		case 2:
-			if (bbc_Master)
-			{
-				if (MC146818_DS==0)
-				{
+		case 2 :
+			if (bbc_Master) {
+				if (MC146818_DS == 0) {
 					/* BBC MASTER has NV RAM Here */
-					MC146818_DS=1;
+					MC146818_DS = 1;
 					MC146818_set();
 				}
 			} else {
-				if (b2_speech_write==0) {
+				if (b2_speech_write == 0) {
 					/* VSP TMS 5220 */
-					b2_speech_write=1;
+					b2_speech_write = 1;
 				}
 			}
 			break;
-		case 3:
-			if (b3_keyboard==0) {
-				b3_keyboard=1;
+		case 3 :
+			if (b3_keyboard == 0) {
+				b3_keyboard = 1;
 			}
 			break;
-		case 4:
-			if (b4_video0==0) {
-				b4_video0=1;
-				setscreenstart(b4_video0,b5_video1);
+		case 4 :
+			if (b4_video0 == 0) {
+				b4_video0 = 1;
+				setscreenstart(b4_video0, b5_video1);
 			}
 			break;
-		case 5:
-			if (b5_video1==0) {
-				b5_video1=1;
-				setscreenstart(b4_video0,b5_video1);
+		case 5 :
+			if (b5_video1 == 0) {
+				b5_video1 = 1;
+				setscreenstart(b4_video0, b5_video1);
 			}
 			break;
-		case 6:
-			if (b6_caps_lock_led==0) {
-				b6_caps_lock_led=1;
+		case 6 :
+			if (b6_caps_lock_led == 0) {
+				b6_caps_lock_led = 1;
 				/* call caps lock led update */
 			}
 			break;
-		case 7:
-			if (b7_shift_lock_led==0) {
-				b7_shift_lock_led=1;
+		case 7 :
+			if (b7_shift_lock_led == 0) {
+				b7_shift_lock_led = 1;
 				/* call shift lock led update */
 			}
 			break;
 
-	}
+		}
 	} else {
 		switch (bit) {
-		case 0:
-			if (b0_sound==1) {
-				b0_sound=0;
-				SN76496_0_w(0,via_system_porta);
+		case 0 :
+			if (b0_sound == 1) {
+				b0_sound = 0;
+				SN76496_0_w(0, via_system_porta);
 			}
 			break;
-		case 1:
-			if (bbc_Master)
-			{
-				if (MC146818_WR==1)
-				{
+		case 1 :
+			if (bbc_Master) {
+				if (MC146818_WR == 1) {
 					/* BBC MASTER has NV RAM Here */
-					MC146818_WR=0;
+					MC146818_WR = 0;
 					MC146818_set();
 				}
 			} else {
-				if (b1_speech_read==1) {
+				if (b1_speech_read == 1) {
 					/* VSP TMS 5220 */
-					b1_speech_read=0;
+					b1_speech_read = 0;
 				}
 			}
 			break;
-		case 2:
-			if (bbc_Master)
-			{
-				if (MC146818_DS==1)
-				{
+		case 2 :
+			if (bbc_Master) {
+				if (MC146818_DS == 1) {
 					/* BBC MASTER has NV RAM Here */
-					MC146818_DS=0;
+					MC146818_DS = 0;
 					MC146818_set();
 				}
 			} else {
-				if (b2_speech_write==1) {
+				if (b2_speech_write == 1) {
 					/* VSP TMS 5220 */
-					b2_speech_write=0;
+					b2_speech_write = 0;
 				}
 			}
 			break;
-		case 3:
-			if (b3_keyboard==1) {
-				b3_keyboard=0;
+		case 3 :
+			if (b3_keyboard == 1) {
+				b3_keyboard = 0;
 				/* call keyboard enabled */
-				via_system_porta=bbc_keyboard(via_system_porta);
+				via_system_porta = bbc_keyboard(via_system_porta);
 			}
 			break;
-		case 4:
-			if (b4_video0==1) {
-				b4_video0=0;
-				setscreenstart(b4_video0,b5_video1);
+		case 4 :
+			if (b4_video0 == 1) {
+				b4_video0 = 0;
+				setscreenstart(b4_video0, b5_video1);
 			}
 			break;
-		case 5:
-			if (b5_video1==1) {
-				b5_video1=0;
-				setscreenstart(b4_video0,b5_video1);
+		case 5 :
+			if (b5_video1 == 1) {
+				b5_video1 = 0;
+				setscreenstart(b4_video0, b5_video1);
 			}
 			break;
-		case 6:
-			if (b6_caps_lock_led==1) {
-				b6_caps_lock_led=0;
+		case 6 :
+			if (b6_caps_lock_led == 1) {
+				b6_caps_lock_led = 0;
 				/* call caps lock led update */
 			}
 			break;
-		case 7:
-			if (b7_shift_lock_led==1) {
-				b7_shift_lock_led=0;
+		case 7 :
+			if (b7_shift_lock_led == 1) {
+				b7_shift_lock_led = 0;
 				/* call shift lock led update */
 			}
 			break;
 		}
 	}
 
-
-
-	if (bbc_Master)
-	{
+	if (bbc_Master) {
 		/* set the Address Select */
-		if (MC146818_AS != ((data>>7)&1))
-		{
-			MC146818_AS=(data>>7)&1;
+		if (MC146818_AS != ((data >> 7) & 1)) {
+			MC146818_AS = (data >> 7) & 1;
 			MC146818_set();
 		}
 
 		/* if CE changes */
-		if (MC146818_CE != ((data>>6)&1))
-		{
-			MC146818_CE=(data>>6)&1;
+		if (MC146818_CE != ((data >> 6) & 1)) {
+			MC146818_CE = (data >> 6) & 1;
 			MC146818_set();
 		}
 	}
 }
 
-
-static  READ8_HANDLER( bbcb_via_system_read_porta )
+static READ8_HANDLER(bbcb_via_system_read_porta)
 {
 	return via_system_porta;
 }
@@ -1071,97 +965,83 @@ static  READ8_HANDLER( bbcb_via_system_read_porta )
  */
 
 /* this is the interupt and ready signal from the BBC B Speech processor */
-static int TMSint=1;
-static int TMSrdy=1;
+static int TMSint = 1;
+static int TMSrdy = 1;
 
-
-
-
-static READ8_HANDLER( bbcb_via_system_read_portb )
+static READ8_HANDLER(bbcb_via_system_read_portb)
 {
 
-
-	return (0xf | readinputport(16)|(TMSint<<6)|(TMSrdy<<7));
-
+	return 0xf | readinputport(16) | (TMSint << 6) | (TMSrdy << 7);
 
 }
-
 
 /**
  * Vertical sync pulse from video circuit
  */
-static  READ8_HANDLER( bbcb_via_system_read_ca1 )
+static READ8_HANDLER(bbcb_via_system_read_ca1)
 {
-  return 0x01;
+	return 0x01;
 }
-
 
 /**
  * Joystick EOC
  */
-static  READ8_HANDLER( bbcb_via_system_read_cb1 )
+static READ8_HANDLER(bbcb_via_system_read_cb1)
 {
-  return uPD7002_EOC_r(0);
+	return uPD7002_EOC_r(0);
 }
-
 
 /**
  * Keyboard pressed detect
  */
-static  READ8_HANDLER( bbcb_via_system_read_ca2 )
+static READ8_HANDLER(bbcb_via_system_read_ca2)
 {
-  return 0x01;
+	return 0x01;
 }
-
 
 /**
  * Light pen strobe detect (not emulated)
  */
-static  READ8_HANDLER( bbcb_via_system_read_cb2 )
+static READ8_HANDLER(bbcb_via_system_read_cb2)
 {
-  return 0x01;
-}
-
-
-/**
- * This is wired as in input port so writing to this port would be bad
- */
-static WRITE8_HANDLER( bbcb_via_system_write_ca2 )
-{
+	return 0x01;
 }
 
 /**
  * This is wired as in input port so writing to this port would be bad
  */
-static WRITE8_HANDLER( bbcb_via_system_write_cb2 )
+static WRITE8_HANDLER(bbcb_via_system_write_ca2)
 {
 }
 
-
+/**
+ * This is wired as in input port so writing to this port would be bad
+ */
+static WRITE8_HANDLER(bbcb_via_system_write_cb2)
+{
+}
 
 static void bbc_via_system_irq(int level)
 {
-  via_system_irq=level;
-  bbc_setirq();
+	via_system_irq = level;
+	bbc_setirq();
 }
 
-
 static struct via6522_interface
-bbcb_system_via= {
-  bbcb_via_system_read_porta,
-  bbcb_via_system_read_portb,
-  bbcb_via_system_read_ca1,
-  bbcb_via_system_read_cb1,
-  bbcb_via_system_read_ca2,
-  bbcb_via_system_read_cb2,
-  bbcb_via_system_write_porta,
-  bbcb_via_system_write_portb,
-  NULL, NULL,
-  bbcb_via_system_write_ca2,
-  bbcb_via_system_write_cb2,
-  bbc_via_system_irq
+	bbcb_system_via = {
+	bbcb_via_system_read_porta,
+	bbcb_via_system_read_portb,
+	bbcb_via_system_read_ca1,
+	bbcb_via_system_read_cb1,
+	bbcb_via_system_read_ca2,
+	bbcb_via_system_read_cb2,
+	bbcb_via_system_write_porta,
+	bbcb_via_system_write_portb,
+	NULL, NULL,
+	bbcb_via_system_write_ca2,
+	bbcb_via_system_write_cb2,
+	bbc_via_system_irq
 };
-
 
 /*
  * USER VIA
@@ -1186,7 +1066,7 @@ int bbc_printer_ca2;
  * USER VIA 6522 port A is buffered as an output through IC70 so
  * reading from this port will always return 0xff
  */
-static  READ8_HANDLER( bbcb_via_user_read_porta )
+static READ8_HANDLER(bbcb_via_user_read_porta)
 {
 	return 0xff;
 }
@@ -1194,89 +1074,85 @@ static  READ8_HANDLER( bbcb_via_user_read_porta )
 /**
  * USER VIA 6522 port B is connected to the BBC user port
  */
-static  READ8_HANDLER( bbcb_via_user_read_portb )
+static READ8_HANDLER(bbcb_via_user_read_portb)
 {
 	return 0xff;
 }
 
-static  READ8_HANDLER( bbcb_via_user_read_ca1 )
+static READ8_HANDLER(bbcb_via_user_read_ca1)
 {
 	return bbc_printer_ca1;
 }
 
-static  READ8_HANDLER( bbcb_via_user_read_ca2 )
+static READ8_HANDLER(bbcb_via_user_read_ca2)
 {
 	return 1;
 }
 
-static WRITE8_HANDLER( bbcb_via_user_write_porta )
+static WRITE8_HANDLER(bbcb_via_user_write_porta)
 {
-	bbc_printer_porta=data;
+	bbc_printer_porta = data;
 }
 
-static WRITE8_HANDLER( bbcb_via_user_write_portb )
+static WRITE8_HANDLER(bbcb_via_user_write_portb)
 {
-	bbc_userport=data;
+	bbc_userport = data;
 }
 
-static WRITE8_HANDLER( bbcb_via_user_write_ca2 )
+static WRITE8_HANDLER(bbcb_via_user_write_ca2)
 {
 	/* write value to printer on rising edge of ca2 */
-	if ((bbc_printer_ca2==0) && (data==1))
-	{
-		logerror("print character $%02X\n",bbc_printer_porta);
+	if ((bbc_printer_ca2 == 0) && (data == 1)) {
+		logerror("print character $%02X\n", bbc_printer_porta);
 	}
-	bbc_printer_ca2=data;
+	bbc_printer_ca2 = data;
 
 	/*
 	 * this is a very bad way of returning an acknowledge
 	 * by just linking the strobe output into the acknowledge input
 	 */
-	bbc_printer_ca1=data;
-	via_1_ca1_w(0,data);
+	bbc_printer_ca1 = data;
+	via_1_ca1_w(0, data);
 }
 
 static void bbc_via_user_irq(int level)
 {
-  via_user_irq=level;
-  bbc_setirq();
+	via_user_irq = level;
+	bbc_setirq();
 }
-
 
 static struct via6522_interface bbcb_user_via =
 {
-	bbcb_via_user_read_porta, /* via_user_read_porta, */
-	bbcb_via_user_read_portb, /* via_user_read_portb, */
-	bbcb_via_user_read_ca1, /* via_user_read_ca1, */
-	0, /* via_user_read_cb1, */
-	bbcb_via_user_read_ca2, /* via_user_read_ca2, */
-	0, /* via_user_read_cb2, */
+	bbcb_via_user_read_porta,  /* via_user_read_porta, */
+	bbcb_via_user_read_portb,  /* via_user_read_portb, */
+	bbcb_via_user_read_ca1,    /* via_user_read_ca1, */
+	0,                         /* via_user_read_cb1, */
+	bbcb_via_user_read_ca2,    /* via_user_read_ca2, */
+	0,                         /* via_user_read_cb2, */
 	bbcb_via_user_write_porta, /* via_user_write_porta, */
 	bbcb_via_user_write_portb, /* via_user_write_portb, */
-	0, /* via_user_write_ca1 */
-	0, /* via_user_write_cb1 */
-	bbcb_via_user_write_ca2, /* via_user_write_ca2, */
-	0, /* via_user_write_cb2, */
-	bbc_via_user_irq /* via_user_irq */
+	0,                         /* via_user_write_ca1 */
+	0,                         /* via_user_write_cb1 */
+	bbcb_via_user_write_ca2,   /* via_user_write_ca2, */
+	0,                         /* via_user_write_cb2, */
+	bbc_via_user_irq           /* via_user_irq */
 };
-
 
 static int BBC_get_analogue_input(int channel_number)
 {
-	switch(channel_number)
-	{
-		case 0:
-			return ((0xff-readinputport(17))<<8);
-			break;
-		case 1:
-			return ((0xff-readinputport(18))<<8);
-			break;
-		case 2:
-			return ((0xff-readinputport(19))<<8);
-			break;
-		case 3:
-			return ((0xff-readinputport(20))<<8);
-			break;
+	switch (channel_number) {
+	case 0 :
+		return (0xff - readinputport(17)) << 8;
+		break;
+	case 1 :
+		return (0xff - readinputport(18)) << 8;
+		break;
+	case 2 :
+		return (0xff - readinputport(19)) << 8;
+		break;
+	case 3 :
+		return (0xff - readinputport(20)) << 8;
+		break;
 	}
 
 	return 0;
@@ -1284,140 +1160,120 @@ static int BBC_get_analogue_input(int channel_number)
 
 static void BBC_uPD7002_EOC(int data)
 {
-	via_0_cb1_w(0,data);
+	via_0_cb1_w(0, data);
 }
 
 static struct uPD7002_interface
-BBC_uPD7002= {
+	BBC_uPD7002 = {
 	BBC_get_analogue_input,
 	BBC_uPD7002_EOC
 };
 
-
-
-
-WRITE8_HANDLER ( BBC_6850_w )
+WRITE8_HANDLER(BBC_6850_w)
 {
-	switch (offset&1)
-	{
-		case 0:
-			MC6850_control_w(0,data);
-			break;
-		case 1:
-			MC6850_data_w(0,data);
-			break;
+	switch (offset & 1) {
+	case 0 :
+		MC6850_control_w(0, data);
+		break;
+	case 1 :
+		MC6850_data_w(0, data);
+		break;
 	}
-
 
 }
 
-READ8_HANDLER (BBC_6850_r)
+READ8_HANDLER(BBC_6850_r)
 {
-	int retval=0;
+	int retval = 0;
 
-	switch (offset&1)
-	{
-		case 0:
-			retval=MC6850_status_r(0);
-			break;
-		case 1:
-			retval=MC6850_data_r(0);
-			break;
+	switch (offset & 1) {
+	case 0 :
+		retval = MC6850_status_r(0);
+		break;
+	case 1 :
+		retval = MC6850_data_r(0);
+		break;
 	}
 	return retval;
 }
 
-
-
 void Serial_interrupt(int level)
 {
-  MC6850_irq=level;
-  bbc_setirq();
+	MC6850_irq = level;
+	bbc_setirq();
 }
 
 static struct MC6850_interface
-BBC_MC6850_calls= {
-	0, /* Transmit data ouput */
-	0, /* Request to Send output */
+	BBC_MC6850_calls = {
+	0,                /* Transmit data ouput */
+	0,                /* Request to Send output */
 	Serial_interrupt, /* Interupt Request output */
 };
-
 
 static double last_dev_val = 0;
 static int wav_len = 0;
 static int shortbit = 0;
 
-void *bbc_tape_timer;
+void* bbc_tape_timer;
 
 static void bbc_tape_timer_cb(int param)
 {
 
 	double dev_val;
-	dev_val=cassette_input(image_from_devtype_and_index(IO_CASSETTE, 0));
+	dev_val = cassette_input(image_from_devtype_and_index(IO_CASSETTE, 0));
 
 	/* look for rising edges on the cassette wave */
-	if ((dev_val>=0.0) && (last_dev_val<0.0))
-	{
+	if ((dev_val >= 0.0) && (last_dev_val < 0.0)) {
 
 		/* 1 1200Hz cycle should be around 14 15 16 17 samples long */
 
-		if(wav_len>=12)
-		{
+		if (wav_len >= 12) {
 			/* Clock a 0 onto the serial line */
 			MC6850_Receive_Clock(0);
-			shortbit=0;
+			shortbit = 0;
 		}
 
 		/* 1 2400Hz cycle should be around 7 8 and 9 samples long */
-		if(wav_len<12)
-		{
+		if (wav_len < 12) {
 			shortbit++;
 			/* 2 2400Hz waves make up a 1 bit */
-			if(shortbit==2)
-			{
+			if (shortbit == 2) {
 				/* Clock a 1 onto the serial line */
-			    MC6850_Receive_Clock(1);
-				shortbit=0;
+				MC6850_Receive_Clock(1);
+				shortbit = 0;
 			}
 		}
 
-		wav_len=0;
+		wav_len = 0;
 	}
 
 	wav_len++;
-	last_dev_val=dev_val;
+	last_dev_val = dev_val;
 
 }
 
 void BBC_Cassette_motor(unsigned char status)
 {
-	if (status)
-	{
-		cassette_change_state(image_from_devtype_and_index(IO_CASSETTE, 0),CASSETTE_MOTOR_ENABLED ,CASSETTE_MASK_MOTOR);
+	if (status) {
+		cassette_change_state(image_from_devtype_and_index(IO_CASSETTE, 0), CASSETTE_MOTOR_ENABLED, CASSETTE_MASK_MOTOR);
 		timer_adjust(bbc_tape_timer, 0, 0, TIME_IN_HZ(19200));
 	} else {
-		cassette_change_state(image_from_devtype_and_index(IO_CASSETTE, 0),CASSETTE_MOTOR_DISABLED,CASSETTE_MASK_MOTOR);
+		cassette_change_state(image_from_devtype_and_index(IO_CASSETTE, 0), CASSETTE_MOTOR_DISABLED, CASSETTE_MASK_MOTOR);
 		timer_reset(bbc_tape_timer, TIME_NEVER);
 	}
 }
 
-
-
-WRITE8_HANDLER ( BBC_SerialULA_w )
+WRITE8_HANDLER(BBC_SerialULA_w)
 {
 	BBC_Cassette_motor((data & 0x80) >> 7);
 }
 
-
-
-
 /**
  * Load floppy disc
  */
-DEVICE_LOAD( bbc_floppy )
+DEVICE_LOAD(bbc_floppy)
 {
-	if (device_load_basicdsk_floppy(image, file)==INIT_PASS)
-	{
+	if (device_load_basicdsk_floppy(image, file) == INIT_PASS) {
 		/* sector id's 0-9 */
 		/* drive, tracks, heads, sectors per track, sector length, dir_sector, dir_length, first sector id */
 		basicdsk_set_geometry(image, 80, 1, 10, 256, 0, 0, FALSE);
@@ -1428,10 +1284,9 @@ DEVICE_LOAD( bbc_floppy )
 	return INIT_FAIL;
 }
 
-
 static int previous_i8271_int_state;
 
-static void	bbc_i8271_interrupt(int state)
+static void bbc_i8271_interrupt(int state)
 {
 	/* I'm assuming that the nmi is edge triggered */
 	/*
@@ -1441,72 +1296,64 @@ static void	bbc_i8271_interrupt(int state)
 	 */
 	/* I'll emulate it like this to be sure */
 
-	if (state!=previous_i8271_int_state)
-	{
-		if (state)
-		{
+	if (state != previous_i8271_int_state) {
+		if (state) {
 			/*
 			 * I'll pulse it because if I used hold-line I'm not sure
 			 * it would clear - to be checked
 			 */
-			cpunum_set_input_line(0, INPUT_LINE_NMI,PULSE_LINE);
+			cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 		}
 	}
 
 	previous_i8271_int_state = state;
 }
 
-
-static i8271_interface bbc_i8271_interface=
+static i8271_interface bbc_i8271_interface =
 {
 	bbc_i8271_interrupt,
-    NULL
+	NULL
 };
 
-
-READ8_HANDLER( bbc_i8271_read )
+READ8_HANDLER(bbc_i8271_read)
 {
-	switch (offset)
-	{
-		case 0:
-		case 1:
-		case 2:
-		case 3:
-			/* 8271 registers */
-			return i8271_r(offset);
-		case 4:
-			return i8271_data_r(offset);
-		default:
-			break;
+	switch (offset) {
+	case 0 :
+	case 1 :
+	case 2 :
+	case 3 :
+		/* 8271 registers */
+		return i8271_r(offset);
+	case 4 :
+		return i8271_data_r(offset);
+	default :
+		break;
 	}
 
 	return 0x0ff;
 }
 
-WRITE8_HANDLER( bbc_i8271_write )
+WRITE8_HANDLER(bbc_i8271_write)
 {
-	switch (offset)
-	{
-		case 0:
-		case 1:
-		case 2:
-		case 3:
-			/* 8271 registers */
-			i8271_w(offset, data);
-			return;
-		case 4:
-			i8271_data_w(offset, data);
-			return;
-		default:
-			break;
+	switch (offset) {
+	case 0 :
+	case 1 :
+	case 2 :
+	case 3 :
+		/* 8271 registers */
+		i8271_w(offset, data);
+		return;
+	case 4 :
+		i8271_data_w(offset, data);
+		return;
+	default :
+		break;
 	}
 }
 
-
-
-static int  drive_control;
+static int drive_control;
 /* bit 0: 1 = drq set, bit 1: 1 = irq set */
-static int	bbc_wd177x_drq_irq_state;
+static int bbc_wd177x_drq_irq_state;
 
 static int previous_wd177x_int_state;
 
@@ -1552,43 +1399,38 @@ static void bbc_wd177x_callback(int event)
 
 	logerror("callback $%02X\n", event);
 
-
 	/* update bbc_wd177x_drq_irq_state depending on event */
-	switch (event)
+	switch (event) {
+	case WD179X_DRQ_SET :
 	{
-        case WD179X_DRQ_SET:
-		{
-			bbc_wd177x_drq_irq_state |= 1;
-		}
-		break;
+		bbc_wd177x_drq_irq_state |= 1;
+	}
+	break;
 
-		case WD179X_DRQ_CLR:
-		{
-			bbc_wd177x_drq_irq_state &= ~1;
-		}
-		break;
+	case WD179X_DRQ_CLR :
+	{
+		bbc_wd177x_drq_irq_state &= ~1;
+	}
+	break;
 
-		case  WD179X_IRQ_SET:
-		{
-			bbc_wd177x_drq_irq_state |= (1<<1);
-		}
-		break;
+	case  WD179X_IRQ_SET :
+	{
+		bbc_wd177x_drq_irq_state |= (1 << 1);
+	}
+	break;
 
-		case WD179X_IRQ_CLR:
-		{
-			bbc_wd177x_drq_irq_state &= ~(1<<1);
-		}
-		break;
+	case WD179X_IRQ_CLR :
+	{
+		bbc_wd177x_drq_irq_state &= ~(1 << 1);
+	}
+	break;
 	}
 
 	/* if drq or irq is set, and interrupt is enabled */
-	if (((bbc_wd177x_drq_irq_state & 3)!=0) && (bbc_1770_IntEnabled))
-	{
+	if (((bbc_wd177x_drq_irq_state & 3) != 0) && (bbc_1770_IntEnabled)) {
 		/* int trigger */
 		state = 1;
-	}
-	else
-	{
+	} else {
 		/* do not trigger int */
 		state = 0;
 	}
@@ -1597,15 +1439,13 @@ static void bbc_wd177x_callback(int event)
 	 * nmi is edge triggered, and triggers when the state goes from clear->set.
 	 * Here we are checking this transition before triggering the nmi
 	 */
-	if (state!=previous_wd177x_int_state)
-	{
-		if (state)
-		{
+	if (state != previous_wd177x_int_state) {
+		if (state) {
 			/*
 			 * I'll pulse it because if I used hold-line I'm not sure
 			 * it would clear - to be checked
 			 */
-			cpunum_set_input_line(0, INPUT_LINE_NMI,PULSE_LINE);
+			cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 		}
 	}
 
@@ -1618,80 +1458,72 @@ WRITE8_HANDLER(bbc_wd177x_status_w)
 	drive_control = data;
 
 	/* set drive */
-	if ((data>>0) & 0x01) wd179x_set_drive(0);
-	if ((data>>1) & 0x01) wd179x_set_drive(1);
+	if ((data >> 0) & 0x01) wd179x_set_drive(0);
+	if ((data >> 1) & 0x01) wd179x_set_drive(1);
 
 	/* set side */
-	wd179x_set_side((data>>2) & 0x01);
+	wd179x_set_side((data >> 2) & 0x01);
 
 	/* set density */
-	if ((data>>3) & 0x01)
-	{
+	if ((data >> 3) & 0x01) {
 		/* single density */
 		wd179x_set_density(DEN_FM_HI);
-	}
-	else
-	{
+	} else {
 		/* double density */
 		wd179x_set_density(DEN_MFM_LO);
 	}
 
-	bbc_1770_IntEnabled=(((data>>4) & 0x01)==0);
+	bbc_1770_IntEnabled = (((data >> 4) & 0x01) == 0);
 
 }
 
-
-
-READ8_HANDLER ( bbc_wd1770_read )
+READ8_HANDLER(bbc_wd1770_read)
 {
-	int retval=0xff;
-	switch (offset)
-	{
-	case 4:
-		retval=wd179x_status_r(0);
+	int retval = 0xff;
+	switch (offset) {
+	case 4 :
+		retval = wd179x_status_r(0);
 		break;
-	case 5:
-		retval=wd179x_track_r(0);
+	case 5 :
+		retval = wd179x_track_r(0);
 		break;
-	case 6:
-		retval=wd179x_sector_r(0);
+	case 6 :
+		retval = wd179x_sector_r(0);
 		break;
-	case 7:
-		retval=wd179x_data_r(0);
+	case 7 :
+		retval = wd179x_data_r(0);
 		break;
-	default:
+	default :
 		break;
 	}
-	logerror("wd177x read: $%02X  $%02X\n", offset,retval);
+	logerror("wd177x read: $%02X  $%02X\n", offset, retval);
 
 	return retval;
 }
 
-WRITE8_HANDLER ( bbc_wd1770_write )
+WRITE8_HANDLER(bbc_wd1770_write)
 {
-	logerror("wd177x write: $%02X  $%02X\n", offset,data);
-	switch (offset)
-	{
-	case 0:
+	logerror("wd177x write: $%02X  $%02X\n", offset, data);
+	switch (offset) {
+	case 0 :
 		bbc_wd177x_status_w(0, data);
 		break;
-	case 4:
+	case 4 :
 		wd179x_command_w(0, data);
 		break;
-	case 5:
+	case 5 :
 		wd179x_track_w(0, data);
 		break;
-	case 6:
+	case 6 :
 		wd179x_sector_w(0, data);
 		break;
-	case 7:
+	case 7 :
 		wd179x_data_w(0, data);
 		break;
-	default:
+	default :
 		break;
 	}
 }
-
 
 /*
  * OPUS CHALLENGER MEMORY MAP
@@ -1726,262 +1558,238 @@ WRITE8_HANDLER ( bbc_wd1770_write )
  */
 static int opusbank;
 
-
-WRITE8_HANDLER( bbc_opus_status_w )
+WRITE8_HANDLER(bbc_opus_status_w)
 {
 	drive_control = data;
 
 	/* set drive */
-	if ((data>>1) & 0x01) wd179x_set_drive(0);
-	if ((data>>2) & 0x01) wd179x_set_drive(1);
+	if ((data >> 1) & 0x01) wd179x_set_drive(0);
+	if ((data >> 2) & 0x01) wd179x_set_drive(1);
 
 	/* set side */
-	wd179x_set_side((data>>0) & 0x01);
+	wd179x_set_side((data >> 0) & 0x01);
 
 	/* set density */
-	if ((data>>5) & 0x01)
-	{
+	if ((data >> 5) & 0x01) {
 		/* single density */
 		wd179x_set_density(DEN_FM_HI);
-	}
-	else
-	{
+	} else {
 		/* double density */
 		wd179x_set_density(DEN_MFM_LO);
 	}
 
-	bbc_1770_IntEnabled=(data>>4) & 0x01;
+	bbc_1770_IntEnabled = (data >> 4) & 0x01;
 
 }
 
-READ8_HANDLER( bbc_opus_read )
+READ8_HANDLER(bbc_opus_read)
 {
 	logerror("wd177x read: $%02X\n", offset);
 
-	if (bbc_DFSType==6)
-	{
-		if (offset<0x100)
-		{
-			switch (offset)
-			{
-				case 0xf8:
-					return wd179x_status_r(0);
-					break;
-				case 0xf9:
-					return wd179x_track_r(0);
-					break;
-				case 0xfa:
-					return wd179x_sector_r(0);
-					break;
-				case 0xfb:
-					return wd179x_data_r(0);
-					break;
+	if (bbc_DFSType == 6) {
+		if (offset < 0x100) {
+			switch (offset) {
+			case 0xf8 :
+				return wd179x_status_r(0);
+				break;
+			case 0xf9 :
+				return wd179x_track_r(0);
+				break;
+			case 0xfa :
+				return wd179x_sector_r(0);
+				break;
+			case 0xfb :
+				return wd179x_data_r(0);
+				break;
 			}
 
 		} else {
-			return memory_region(REGION_DISKS)[offset+(opusbank<<8)];
+			return memory_region(REGION_DISKS)[offset + (opusbank << 8)];
 		}
 	}
 	return 0xff;
 }
 
-WRITE8_HANDLER (bbc_opus_write)
+WRITE8_HANDLER(bbc_opus_write)
 {
-	logerror("wd177x write: $%02X  $%02X\n", offset,data);
+	logerror("wd177x write: $%02X  $%02X\n", offset, data);
 
-	if (bbc_DFSType==6)
-	{
-		if (offset<0x100)
-		{
-			switch (offset)
-			{
-				case 0xf8:
-					wd179x_command_w(0, data);
-					break;
-				case 0xf9:
-					wd179x_track_w(0, data);
-					break;
-				case 0xfa:
-					wd179x_sector_w(0, data);
-					break;
-				case 0xfb:
-					wd179x_data_w(0, data);
-					break;
-				case 0xfc:
-					bbc_opus_status_w(0,data);
-					break;
-				case 0xfe:
-					opusbank=(opusbank & 0xff) | (data<<8);
-					break;
-				case 0xff:
-					opusbank=(opusbank & 0xff00) | data;
-					break;
+	if (bbc_DFSType == 6) {
+		if (offset < 0x100) {
+			switch (offset) {
+			case 0xf8 :
+				wd179x_command_w(0, data);
+				break;
+			case 0xf9 :
+				wd179x_track_w(0, data);
+				break;
+			case 0xfa :
+				wd179x_sector_w(0, data);
+				break;
+			case 0xfb :
+				wd179x_data_w(0, data);
+				break;
+			case 0xfc :
+				bbc_opus_status_w(0, data);
+				break;
+			case 0xfe :
+				opusbank = (opusbank & 0xff) | (data << 8);
+				break;
+			case 0xff :
+				opusbank = (opusbank & 0xff00) | data;
+				break;
 			}
 		} else {
-			memory_region(REGION_DISKS)[offset+(opusbank<<8)]=data;
+			memory_region(REGION_DISKS)[offset + (opusbank << 8)] = data;
 		}
 	}
 }
 
-
-
-READ8_HANDLER ( bbcm_wd1770_read )
+READ8_HANDLER(bbcm_wd1770_read)
 {
-	int retval=0xff;
-	switch (offset)
-	{
-	case 0:
-		retval=wd179x_status_r(0);
+	int retval = 0xff;
+	switch (offset) {
+	case 0 :
+		retval = wd179x_status_r(0);
 		break;
-	case 1:
-		retval=wd179x_track_r(0);
+	case 1 :
+		retval = wd179x_track_r(0);
 		break;
-	case 2:
-		retval=wd179x_sector_r(0);
+	case 2 :
+		retval = wd179x_sector_r(0);
 		break;
-	case 3:
-		retval=wd179x_data_r(0);
+	case 3 :
+		retval = wd179x_data_r(0);
 		break;
-	default:
+	default :
 		break;
 	}
 	return retval;
 }
 
-
-WRITE8_HANDLER ( bbcm_wd1770_write )
+WRITE8_HANDLER(bbcm_wd1770_write)
 {
-	switch (offset)
-	{
-	case 0:
+	switch (offset) {
+	case 0 :
 		wd179x_command_w(0, data);
 		break;
-	case 1:
+	case 1 :
 		wd179x_track_w(0, data);
 		break;
-	case 2:
+	case 2 :
 		wd179x_sector_w(0, data);
 		break;
-	case 3:
+	case 3 :
 		wd179x_data_w(0, data);
 		break;
-	default:
+	default :
 		break;
 	}
 }
 
-
-READ8_HANDLER ( bbcm_wd1770l_read )
+READ8_HANDLER(bbcm_wd1770l_read)
 {
 	return drive_control;
 }
 
-WRITE8_HANDLER ( bbcm_wd1770l_write )
+WRITE8_HANDLER(bbcm_wd1770l_write)
 {
 	drive_control = data;
 
 	/* set drive */
-	if ((data>>0) & 0x01) wd179x_set_drive(0);
-	if ((data>>1) & 0x01) wd179x_set_drive(1);
+	if ((data >> 0) & 0x01) wd179x_set_drive(0);
+	if ((data >> 1) & 0x01) wd179x_set_drive(1);
 
 	/* set side */
-	wd179x_set_side((data>>4) & 0x01);
+	wd179x_set_side((data >> 4) & 0x01);
 
 	/* set density */
-	if ((data>>5) & 0x01)
-	{
+	if ((data >> 5) & 0x01) {
 		/* single density */
 		wd179x_set_density(DEN_FM_HI);
-	}
-	else
-	{
+	} else {
 		/* double density */
 		wd179x_set_density(DEN_MFM_LO);
 	}
 
-	bbc_1770_IntEnabled=1;
+	bbc_1770_IntEnabled = 1;
 
 }
 
-
-READ8_HANDLER( bbc_disc_r )
+READ8_HANDLER(bbc_disc_r)
 {
-	switch (bbc_DFSType){
+	switch (bbc_DFSType) {
 	/* case 0 to 3 are all standard 8271 interfaces */
-	case 0: case 1: case 2: case 3:
+	case 0 : case 1 : case 2 : case 3 :
 		return bbc_i8271_read(offset);
 		break;
 	/* case 4 is the acown 1770 interface */
-	case 4:
+	case 4 :
 		return bbc_wd1770_read(offset);
 		break;
 	/* case 5 is the watford 1770 interface */
-	case 5:
+	case 5 :
 		return bbc_wd1770_read(offset);
 		break;
 	/* case 6 is the Opus challenger interface */
-	case 6:
+	case 6 :
 		/* not connected here, opus drive is connected via the 1Mhz Bus */
 		break;
 	/* case 7 in no disc controller */
-	case 7:
+	case 7 :
 		break;
 	}
 	return 0x0ff;
 }
 
-WRITE8_HANDLER ( bbc_disc_w )
+WRITE8_HANDLER(bbc_disc_w)
 {
-	switch (bbc_DFSType){
+	switch (bbc_DFSType) {
 	/* case 0 to 3 are all standard 8271 interfaces */
-	case 0: case 1: case 2: case 3:
-		bbc_i8271_write(offset,data);
+	case 0 : case 1 : case 2 : case 3 :
+		bbc_i8271_write(offset, data);
 		break;
 	/* case 4 is the acown 1770 interface */
-	case 4:
-		bbc_wd1770_write(offset,data);
+	case 4 :
+		bbc_wd1770_write(offset, data);
 		break;
 	/* case 5 is the watford 1770 interface */
-	case 5:
-		bbc_wd1770_write(offset,data);
+	case 5 :
+		bbc_wd1770_write(offset, data);
 		break;
 	/* case 6 is the Opus challenger interface */
-	case 6:
+	case 6 :
 		/* not connected here, opus drive is connected via the 1Mhz Bus */
 		break;
 	/* case 7 in no disc controller */
-	case 7:
+	case 7 :
 		break;
 	}
 }
 
-
-
-DEVICE_LOAD( bbcb_cart )
+DEVICE_LOAD(bbcb_cart)
 {
-	UINT8 *mem = memory_region (REGION_USER1);
+	UINT8* mem = memory_region(REGION_USER1);
 	int size, read_;
 	int addr = 0;
 
-	size = mame_fsize (file);
+	size = mame_fsize(file);
 
-    addr = 0x8000 + (0x4000 * image_index_in_device(image));
+	addr = 0x8000 + (0x4000 * image_index_in_device(image));
 
-
-	logerror("loading rom %s at %.4x size:%.4x\n",image_filename(image), addr, size);
-
+	logerror("loading rom %s at %.4x size:%.4x\n", image_filename(image), addr, size);
 
 	switch (size) {
-	case 0x2000:
-		read_ = mame_fread (file, mem + addr, size);
-		read_ = mame_fread (file, mem + addr + 0x2000, size);
+	case 0x2000 :
+		read_ = mame_fread(file, mem + addr, size);
+		read_ = mame_fread(file, mem + addr + 0x2000, size);
 		break;
-	case 0x4000:
-		read_ = mame_fread (file, mem + addr, size);
+	case 0x4000 :
+		read_ = mame_fread(file, mem + addr, size);
 		break;
-	default:
+	default :
 		read_ = 0;
-		logerror("bad rom file size of %.4x\n",size);
+		logerror("bad rom file size of %.4x\n", size);
 		break;
 	}
 
@@ -1990,35 +1798,32 @@ DEVICE_LOAD( bbcb_cart )
 	return 0;
 }
 
-
-
-
-DRIVER_INIT( bbc )
+DRIVER_INIT(bbc)
 {
-	bbc_Master=0;
+	bbc_Master = 0;
 	bbc_tape_timer = timer_alloc(bbc_tape_timer_cb);
 }
-DRIVER_INIT( bbcm )
+DRIVER_INIT(bbcm)
 {
-	bbc_Master=1;
+	bbc_Master = 1;
 	bbc_tape_timer = timer_alloc(bbc_tape_timer_cb);
-    mc146818_init(MC146818_STANDARD);
+	mc146818_init(MC146818_STANDARD);
 }
 
-MACHINE_START( bbca )
+MACHINE_START(bbca)
 {
 	via_config(0, &bbcb_system_via);
-	via_set_clock(0,1000000);
+	via_set_clock(0, 1000000);
 	return 0;
 }
 
-MACHINE_RESET( bbca )
+MACHINE_RESET(bbca)
 {
-	memory_set_bankptr(1,memory_region(REGION_CPU1));
-	memory_set_bankptr(3,memory_region(REGION_CPU1));
+	memory_set_bankptr(1, memory_region(REGION_CPU1));
+	memory_set_bankptr(3, memory_region(REGION_CPU1));
 
-	memory_set_bankptr(4,memory_region(REGION_USER1));          /* bank 4 is the paged ROMs     from 8000 to bfff */
-	memory_set_bankptr(7,memory_region(REGION_USER1)+0x10000);  /* bank 7 points at the OS rom  from c000 to ffff */
+	memory_set_bankptr(4, memory_region(REGION_USER1));           /* bank 4 is the paged ROMs     from 8000 to bfff */
+	memory_set_bankptr(7, memory_region(REGION_USER1) + 0x10000); /* bank 7 points at the OS rom  from c000 to ffff */
 
 	via_reset();
 
@@ -2027,51 +1832,48 @@ MACHINE_RESET( bbca )
 	MC6850_config(&BBC_MC6850_calls);
 }
 
-MACHINE_START( bbcb )
+MACHINE_START(bbcb)
 {
-	
-	bbc_DFSType=  (0x03>>0)&0x07;
-	bbc_SWRAMtype=(0x18>>3)&0x03;
-	bbc_RAMSize=  (0x20>>5)&0x01;
-	
 
+	bbc_DFSType = (0x03 >> 0) & 0x07;
+	bbc_SWRAMtype = (0x18 >> 3) & 0x03;
+	bbc_RAMSize = (0x20 >> 5) & 0x01;
 
 	via_config(0, &bbcb_system_via);
-	via_set_clock(0,1000000);
+	via_set_clock(0, 1000000);
 
 	via_config(1, &bbcb_user_via);
-	via_set_clock(1,1000000);
+	via_set_clock(1, 1000000);
 
 	/* set up the required disc controller */
 	switch (bbc_DFSType) {
-	case 0:	case 1: case 2: case 3:
-		previous_i8271_int_state=0;
+	case 0 : case 1 : case 2 : case 3 :
+		previous_i8271_int_state = 0;
 		i8271_init(&bbc_i8271_interface);
 		break;
-	case 4: case 5: case 6:
-		previous_wd177x_int_state=1;
-	    wd179x_init(WD_TYPE_177X,bbc_wd177x_callback);
+	case 4 : case 5 : case 6 :
+		previous_wd177x_int_state = 1;
+		wd179x_init(WD_TYPE_177X, bbc_wd177x_callback);
 		break;
 	}
 	return 0;
 }
 
-MACHINE_RESET( bbcb )
+MACHINE_RESET(bbcb)
 {
-	memory_set_bankptr(1,memory_region(REGION_CPU1));
-	if (bbc_RAMSize)
-	{
+	memory_set_bankptr(1, memory_region(REGION_CPU1));
+	if (bbc_RAMSize) {
 		/* 32K Model B */
-		memory_set_bankptr(3,memory_region(REGION_CPU1)+0x4000);
+		memory_set_bankptr(3, memory_region(REGION_CPU1) + 0x4000);
 		set_video_memory_lookups(32);
 	} else {
 		/* 16K just repeat the lower 16K */
-		memory_set_bankptr(3,memory_region(REGION_CPU1));
+		memory_set_bankptr(3, memory_region(REGION_CPU1));
 		set_video_memory_lookups(16);
 	}
 
-	memory_set_bankptr(4,memory_region(REGION_USER1));          /* bank 4 is the paged ROMs     from 8000 to bfff */
-	memory_set_bankptr(7,memory_region(REGION_USER1)+0x40000);  /* bank 7 points at the OS rom  from c000 to ffff */
+	memory_set_bankptr(4, memory_region(REGION_USER1));           /* bank 4 is the paged ROMs     from 8000 to bfff */
+	memory_set_bankptr(7, memory_region(REGION_USER1) + 0x40000); /* bank 7 points at the OS rom  from c000 to ffff */
 
 	via_reset();
 
@@ -2080,43 +1882,42 @@ MACHINE_RESET( bbcb )
 	uPD7002_config(&BBC_uPD7002);
 	MC6850_config(&BBC_MC6850_calls);
 
-	opusbank=0;
+	opusbank = 0;
 	/* set up the required disc controller */
 	switch (bbc_DFSType) {
-	case 0:	case 1: case 2: case 3:
+	case 0 : case 1 : case 2 : case 3 :
 		i8271_reset();
 		break;
-	case 4: case 5: case 6:
-	    wd179x_reset();
+	case 4 : case 5 : case 6 :
+		wd179x_reset();
 		break;
 	}
 }
 
-
-MACHINE_START( bbcbp )
+MACHINE_START(bbcbp)
 {
 	memory_set_opbase_handler(0, bbcbp_opbase_handler);
 
 	/* bank 6 is the paged ROMs     from b000 to bfff */
-	memory_configure_bank(6, 0, 16, memory_region(REGION_USER1) + 0x3000, 1<<14);
+	memory_configure_bank(6, 0, 16, memory_region(REGION_USER1) + 0x3000, 1 << 14);
 
 	via_config(0, &bbcb_system_via);
-	via_set_clock(0,1000000);
+	via_set_clock(0, 1000000);
 
 	via_config(1, &bbcb_user_via);
-	via_set_clock(1,1000000);
+	via_set_clock(1, 1000000);
 
-	wd179x_init(WD_TYPE_177X,bbc_wd177x_callback);
+	wd179x_init(WD_TYPE_177X, bbc_wd177x_callback);
 	return 0;
 }
 
-MACHINE_RESET( bbcbp )
+MACHINE_RESET(bbcbp)
 {
-	memory_set_bankptr(1,memory_region(REGION_CPU1));
-	memory_set_bankptr(2,memory_region(REGION_CPU1)+0x03000);  /* bank 2 screen/shadow ram     from 3000 to 7fff */
-	memory_set_bankptr(4,memory_region(REGION_USER1));         /* bank 4 is paged ROM or RAM   from 8000 to afff */
+	memory_set_bankptr(1, memory_region(REGION_CPU1));
+	memory_set_bankptr(2, memory_region(REGION_CPU1) + 0x03000); /* bank 2 screen/shadow ram     from 3000 to 7fff */
+	memory_set_bankptr(4, memory_region(REGION_USER1));          /* bank 4 is paged ROM or RAM   from 8000 to afff */
 	memory_set_bank(6, 0);
-	memory_set_bankptr(7,memory_region(REGION_USER1)+0x40000); /* bank 7 points at the OS rom  from c000 to ffff */
+	memory_set_bankptr(7, memory_region(REGION_USER1) + 0x40000); /* bank 7 points at the OS rom  from c000 to ffff */
 
 	via_reset();
 
@@ -2125,36 +1926,34 @@ MACHINE_RESET( bbcbp )
 	uPD7002_config(&BBC_uPD7002);
 	MC6850_config(&BBC_MC6850_calls);
 
-	previous_wd177x_int_state=1;
-    wd179x_reset();
+	previous_wd177x_int_state = 1;
+	wd179x_reset();
 }
 
-
-
-MACHINE_START( bbcm )
+MACHINE_START(bbcm)
 {
 	memory_set_opbase_handler(0, bbcm_opbase_handler);
 
 	/* bank 5 is the paged ROMs     from 9000 to bfff */
-	memory_configure_bank(5, 0, 16, memory_region(REGION_USER1)+0x01000, 1<<14);
+	memory_configure_bank(5, 0, 16, memory_region(REGION_USER1) + 0x01000, 1 << 14);
 
 	via_config(0, &bbcb_system_via);
-	via_set_clock(0,1000000);
+	via_set_clock(0, 1000000);
 
 	via_config(1, &bbcb_user_via);
-	via_set_clock(1,1000000);
+	via_set_clock(1, 1000000);
 
-	wd179x_init(WD_TYPE_177X,bbc_wd177x_callback);
+	wd179x_init(WD_TYPE_177X, bbc_wd177x_callback);
 	return 0;
 }
 
-MACHINE_RESET( bbcm )
+MACHINE_RESET(bbcm)
 {
-	memory_set_bankptr(1,memory_region(REGION_CPU1));			/* bank 1 regular lower ram		from 0000 to 2fff */
-	memory_set_bankptr(2,memory_region(REGION_CPU1)+0x3000);	/* bank 2 screen/shadow ram		from 3000 to 7fff */
-	memory_set_bankptr(4,memory_region(REGION_USER1));         /* bank 4 is paged ROM or RAM   from 8000 to 8fff */
+	memory_set_bankptr(1, memory_region(REGION_CPU1));          /* bank 1 regular lower ram		from 0000 to 2fff */
+	memory_set_bankptr(2, memory_region(REGION_CPU1) + 0x3000); /* bank 2 screen/shadow ram		from 3000 to 7fff */
+	memory_set_bankptr(4, memory_region(REGION_USER1));         /* bank 4 is paged ROM or RAM   from 8000 to 8fff */
 	memory_set_bank(5, 0);
-	memory_set_bankptr(7,memory_region(REGION_USER1)+0x40000); /* bank 6 OS rom of RAM			from c000 to dfff */
+	memory_set_bankptr(7, memory_region(REGION_USER1) + 0x40000); /* bank 6 OS rom of RAM			from c000 to dfff */
 
 	via_reset();
 
@@ -2163,6 +1962,7 @@ MACHINE_RESET( bbcm )
 	uPD7002_config(&BBC_uPD7002);
 	MC6850_config(&BBC_MC6850_calls);
 
-	previous_wd177x_int_state=1;
-    wd179x_reset();
+	previous_wd177x_int_state = 1;
+	wd179x_reset();
 }
+

@@ -38,9 +38,11 @@
 #ifndef __VIDEO_H
 #define __VIDEO_H
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 #include "extra.h"
 #include "videodrv.h"
@@ -61,14 +63,14 @@ adv_error video_load(adv_conf* context, const char* driver_ignore);
 struct video_state_struct {
 	adv_bool active; /**< !=0 if active. */
 
-	unsigned driver_mac; /**< Number of video driver available. */
+	unsigned driver_mac;                      /**< Number of video driver available. */
 	adv_video_driver* driver_map[DEVICE_MAX]; /**< Video drivers available. */
 
 	adv_bool old_mode_required; /**< If at least one mode is set. */
 
 	/* Mode */
-	adv_bool mode_active; /**< !=0 if a mode is selected. */
-	adv_mode mode; /**< Current mode. */
+	adv_bool mode_active;   /**< !=0 if a mode is selected. */
+	adv_mode mode;          /**< Current mode. */
 	adv_mode mode_original; /**< Current mode previously any internal change */
 	unsigned virtual_x;
 	unsigned virtual_y;
@@ -88,12 +90,12 @@ struct video_state_struct {
 	unsigned rgb_blue_len;
 	unsigned rgb_mask_bit; /**< Whole mask of the three channel. */
 	unsigned rgb_high_bit; /**< Highest bits of the three channel. */
-	unsigned rgb_low_bit; /**< Lowest bits of the three channel. */
+	unsigned rgb_low_bit;  /**< Lowest bits of the three channel. */
 
-	unsigned char* fake_text_map; /**< Fake text buffer. */
+	unsigned char* fake_text_map;      /**< Fake text buffer. */
 	unsigned char* fake_text_last_map; /**< Fake text last buffer. */
-	unsigned fake_text_dx; /**< Fake text columns. */
-	unsigned fake_text_dy; /**< Fake text rows. */
+	unsigned fake_text_dx;             /**< Fake text columns. */
+	unsigned fake_text_dy;             /**< Fake text rows. */
 };
 
 extern struct video_state_struct video_state;
@@ -372,9 +374,11 @@ void video_put_char(unsigned x, unsigned y, char c, unsigned color);
 unsigned video_driver_vector_max(void);
 const adv_video_driver* video_driver_vector_pos(unsigned i);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

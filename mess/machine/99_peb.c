@@ -109,29 +109,25 @@
 static int has_16bit_peb;
 
 /* handlers for each of 16 slots + 16 extra slots for ti-99/8 */
-static ti99_peb_card_handlers_t expansion_ports[16+16];
+static ti99_peb_card_handlers_t expansion_ports[16 + 16];
 
 /*
  * expansion card structure for the snug sgcpu 99/4p system, which supports
  * dynamical 16-bit accesses (TI did not design this!)
  */
-typedef struct ti99_4p_peb_card_handlers_t
-{
-	cru_read_handler cru_read;		/* card CRU read handler */
-	cru_write_handler cru_write;	/* card CRU handler */
+typedef struct ti99_4p_peb_card_handlers_t {
+	cru_read_handler cru_read;   /* card CRU read handler */
+	cru_write_handler cru_write; /* card CRU handler */
 
-	enum {width_8bit = 0, width_16bit} width;
-	union
-	{
-		struct
-		{
-			read8_handler mem_read;		/* card mem read handler (8 bits) */
-			write8_handler mem_write;	/* card mem write handler (8 bits) */
+	enum { width_8bit = 0, width_16bit } width;
+	union {
+		struct {
+			read8_handler mem_read;   /* card mem read handler (8 bits) */
+			write8_handler mem_write; /* card mem write handler (8 bits) */
 		} width_8bit;
-		struct
-		{
-			read16_handler mem_read;	/* card mem read handler (16 bits) */
-			write16_handler mem_write;	/* card mem write handler (16 bits) */
+		struct {
+			read16_handler mem_read;   /* card mem read handler (16 bits) */
+			write16_handler mem_write; /* card mem write handler (16 bits) */
 		} width_16bit;
 	} w;
 } ti99_4p_peb_card_handlers_t;
@@ -175,7 +171,6 @@ static int tmp_buffer;
 void (*inta_callback)(int state);
 void (*intb_callback)(int state);
 
-
 /**
  * Resets the expansion card handlers
  *
@@ -211,32 +206,27 @@ void ti99_peb_init(int in_has_16bit_peb, void (*in_inta_callback)(int state), vo
  *     ..., 0x2F00)
  * handler: handler structure for the given card
  */
-void ti99_peb_set_card_handlers(int cru_base, const ti99_peb_card_handlers_t *handler)
+void ti99_peb_set_card_handlers(int cru_base, const ti99_peb_card_handlers_t* handler)
 {
 	int port;
 
 	if (cru_base & 0xff)
 		return;
 
-	if (has_16bit_peb)
-	{
+	if (has_16bit_peb) {
 		port = (cru_base - 0x0400) >> 8;
 
-		if ((port>=0) && (port<28))
-		{
+		if ((port >= 0) && (port < 28)) {
 			ti99_4p_expansion_ports[port].cru_read = handler->cru_read;
 			ti99_4p_expansion_ports[port].cru_write = handler->cru_write;
 			ti99_4p_expansion_ports[port].width = width_8bit;
 			ti99_4p_expansion_ports[port].w.width_8bit.mem_read = handler->mem_read;
 			ti99_4p_expansion_ports[port].w.width_8bit.mem_write = handler->mem_write;
 		}
-	}
-	else
-	{
+	} else {
 		port = (cru_base - 0x1000) >> 8;
 
-		if ((port>=0) && (port</*16*/32))
-		{
+		if ((port >= 0) && (port < /*16*/ 32)) {
 			expansion_ports[port] = *handler;
 		}
 	}
@@ -251,19 +241,17 @@ void ti99_peb_set_card_handlers(int cru_base, const ti99_peb_card_handlers_t *ha
  *     ..., 0x2F00)
  * handler: handler structure for the given card
  */
-void ti99_peb_set_16bit_card_handlers(int cru_base, const ti99_peb_16bit_card_handlers_t *handler)
+void ti99_peb_set_16bit_card_handlers(int cru_base, const ti99_peb_16bit_card_handlers_t* handler)
 {
 	int port;
 
 	if (cru_base & 0xff)
 		return;
 
-	if (has_16bit_peb)
-	{
+	if (has_16bit_peb) {
 		port = (cru_base - 0x0400) >> 8;
 
-		if ((port>=0) && (port<28))
-		{
+		if ((port >= 0) && (port < 28)) {
 			ti99_4p_expansion_ports[port].cru_read = handler->cru_read;
 			ti99_4p_expansion_ports[port].cru_write = handler->cru_write;
 			ti99_4p_expansion_ports[port].width = width_16bit;
@@ -284,16 +272,13 @@ void ti99_peb_set_16bit_card_handlers(int cru_base, const ti99_peb_16bit_card_ha
  */
 void ti99_peb_set_ila_bit(int bit, int state)
 {
-	if (state)
-	{
+	if (state) {
 		ila |= 1 << bit;
 		if (inta_callback)
 			(*inta_callback)(1);
-	}
-	else
-	{
+	} else {
 		ila &= ~(1 << bit);
-		if ((! ila) && inta_callback)
+		if ((!ila) && inta_callback)
 			(*inta_callback)(0);
 	}
 }
@@ -309,23 +294,19 @@ void ti99_peb_set_ila_bit(int bit, int state)
  */
 void ti99_peb_set_ilb_bit(int bit, int state)
 {
-	if (state)
-	{
+	if (state) {
 		ilb |= 1 << bit;
 		if (intb_callback)
 			(*intb_callback)(1);
-	}
-	else
-	{
+	} else {
 		ilb &= ~(1 << bit);
-		if ((! ilb) && intb_callback)
+		if ((!ilb) && intb_callback)
 			(*intb_callback)(0);
 	}
 }
 
-
 /* Read CRU in range >1000->1ffe (>800->fff) (ti-99/4(a)) */
- READ8_HANDLER ( ti99_4x_peb_cru_r )
+READ8_HANDLER(ti99_4x_peb_cru_r)
 {
 	int port;
 	cru_read_handler handler;
@@ -342,7 +323,7 @@ void ti99_peb_set_ilb_bit(int bit, int state)
 /**
  * Write CRU in range >1000->1ffe (>800->fff) (ti-99/4(a))
  */
-WRITE8_HANDLER ( ti99_4x_peb_cru_w )
+WRITE8_HANDLER(ti99_4x_peb_cru_w)
 {
 	int port;
 	cru_write_handler handler;
@@ -354,18 +335,13 @@ WRITE8_HANDLER ( ti99_4x_peb_cru_w )
 		(*handler)(offset & 0x7f, data);
 
 	/* expansion card enable? */
-	if ((offset & 0x7f) == 0)
-	{
-		if (data & 1)
-		{
+	if ((offset & 0x7f) == 0) {
+		if (data & 1) {
 			/* enable */
 			active_card = port;
-		}
-		else
-		{
-			if (port == active_card)	/* geez... who cares? */
-			{
-				active_card = -1;			/* no port selected */
+		} else {
+			if (port == active_card) { /* geez... who cares? */
+				active_card = -1;  /* no port selected */
 			}
 		}
 	}
@@ -374,20 +350,18 @@ WRITE8_HANDLER ( ti99_4x_peb_cru_w )
 /**
  * Read mem in range >4000->5ffe (ti-99/4(a))
  */
-READ16_HANDLER ( ti99_4x_peb_r )
+READ16_HANDLER(ti99_4x_peb_r)
 {
 	int reply = 0;
 	read8_handler handler;
 
 	activecpu_adjust_icount(-4);
 
-	if (active_card != -1)
-	{
+	if (active_card != -1) {
 		handler = expansion_ports[active_card].mem_read;
-		if (handler)
-		{
+		if (handler) {
 			reply = (*handler)((offset << 1) + 1);
-			reply |= ((unsigned) (*handler)(offset << 1)) << 8;
+			reply |= ((unsigned)(*handler)(offset << 1)) << 8;
 		}
 	}
 
@@ -397,7 +371,7 @@ READ16_HANDLER ( ti99_4x_peb_r )
 /**
  * Write mem in range >4000->5ffe (ti-99/4(a))
  */
-WRITE16_HANDLER ( ti99_4x_peb_w )
+WRITE16_HANDLER(ti99_4x_peb_w)
 {
 	write8_handler handler;
 
@@ -406,20 +380,17 @@ WRITE16_HANDLER ( ti99_4x_peb_w )
 	/* simulate byte write */
 	data = (tmp_buffer & mem_mask) | (data & ~mem_mask);
 
-	if (active_card != -1)
-	{
+	if (active_card != -1) {
 		handler = expansion_ports[active_card].mem_write;
-		if (handler)
-		{
+		if (handler) {
 			(*handler)((offset << 1) + 1, data & 0xff);
 			(*handler)(offset << 1, (data >> 8) & 0xff);
 		}
 	}
 }
 
-
 /* Read CRU in range >1000->1ffe (>800->fff) (Geneve) */
- READ8_HANDLER ( geneve_peb_cru_r )
+READ8_HANDLER(geneve_peb_cru_r)
 {
 	int port;
 	cru_read_handler handler;
@@ -436,7 +407,7 @@ WRITE16_HANDLER ( ti99_4x_peb_w )
 /**
  * Write CRU in range >1000->1ffe (>800->fff) (Geneve)
  */
-WRITE8_HANDLER ( geneve_peb_cru_w )
+WRITE8_HANDLER(geneve_peb_cru_w)
 {
 	int port;
 	cru_write_handler handler;
@@ -448,33 +419,27 @@ WRITE8_HANDLER ( geneve_peb_cru_w )
 		(*handler)(offset & 0x7f, data);
 
 	/* expansion card enable? */
-	if ((offset & 0x7f) == 0)
-	{
-		if (data & 1)
-		{
+	if ((offset & 0x7f) == 0) {
+		if (data & 1) {
 			/* enable */
 			active_card = port;
-		}
-		else
-		{
-			if (port == active_card)	/* geez... who cares? */
-			{
-				active_card = -1;			/* no port selected */
+		} else {
+			if (port == active_card) { /* geez... who cares? */
+				active_card = -1;  /* no port selected */
 			}
 		}
 	}
 }
 
 /* Read mem in range >4000->5fff (Geneve) */
- READ8_HANDLER ( geneve_peb_r )
+READ8_HANDLER(geneve_peb_r)
 {
 	int reply = 0;
 	read8_handler handler;
 
 	activecpu_adjust_icount(-8);
 
-	if (active_card != -1)
-	{
+	if (active_card != -1) {
 		handler = expansion_ports[active_card].mem_read;
 		if (handler)
 			reply = (*handler)(offset);
@@ -486,14 +451,13 @@ WRITE8_HANDLER ( geneve_peb_cru_w )
 /**
  * Write mem in range >4000->5fff (Geneve)
  */
-WRITE8_HANDLER ( geneve_peb_w )
+WRITE8_HANDLER(geneve_peb_w)
 {
 	write8_handler handler;
 
 	activecpu_adjust_icount(-8);
 
-	if (active_card != -1)
-	{
+	if (active_card != -1) {
 		handler = expansion_ports[active_card].mem_write;
 		if (handler)
 			(*handler)(offset, data);
@@ -501,7 +465,7 @@ WRITE8_HANDLER ( geneve_peb_w )
 }
 
 /* Read CRU in range >1000->2ffe (>0800->17ff) (ti-99/8) */
- READ8_HANDLER ( ti99_8_peb_cru_r )
+READ8_HANDLER(ti99_8_peb_cru_r)
 {
 	int port;
 	cru_read_handler handler;
@@ -518,7 +482,7 @@ WRITE8_HANDLER ( geneve_peb_w )
 /**
  * Write CRU in range >1000->2ffe (>0800->17ff) (ti-99/8)
  */
-WRITE8_HANDLER ( ti99_8_peb_cru_w )
+WRITE8_HANDLER(ti99_8_peb_cru_w)
 {
 	int port;
 	cru_write_handler handler;
@@ -530,33 +494,27 @@ WRITE8_HANDLER ( ti99_8_peb_cru_w )
 		(*handler)(offset & 0x7f, data);
 
 	/* expansion card enable? */
-	if ((offset & 0x7f) == 0)
-	{
-		if (data & 1)
-		{
+	if ((offset & 0x7f) == 0) {
+		if (data & 1) {
 			/* enable */
 			active_card = port;
-		}
-		else
-		{
-			if (port == active_card)	/* geez... who cares? */
-			{
-				active_card = -1;			/* no port selected */
+		} else {
+			if (port == active_card) { /* geez... who cares? */
+				active_card = -1;  /* no port selected */
 			}
 		}
 	}
 }
 
 /* Read mem in range >4000->5fff (ti-99/8) */
- READ8_HANDLER ( ti99_8_peb_r )
+READ8_HANDLER(ti99_8_peb_r)
 {
 	int reply = 0;
 	read8_handler handler;
 
 	activecpu_adjust_icount(-4);
 
-	if (active_card != -1)
-	{
+	if (active_card != -1) {
 		handler = expansion_ports[active_card].mem_read;
 		if (handler)
 			reply = (*handler)(offset);
@@ -568,14 +526,13 @@ WRITE8_HANDLER ( ti99_8_peb_cru_w )
 /**
  * Write mem in range >4000->5fff (ti-99/8)
  */
-WRITE8_HANDLER ( ti99_8_peb_w )
+WRITE8_HANDLER(ti99_8_peb_w)
 {
 	write8_handler handler;
 
 	activecpu_adjust_icount(-4);
 
-	if (active_card != -1)
-	{
+	if (active_card != -1) {
 		handler = expansion_ports[active_card].mem_write;
 		if (handler)
 			(*handler)(offset, data);
@@ -583,7 +540,7 @@ WRITE8_HANDLER ( ti99_8_peb_w )
 }
 
 /* Read CRU in range >0400->1ffe (>200->fff) (snug sgcpu 99/4p) */
- READ8_HANDLER ( ti99_4p_peb_cru_r )
+READ8_HANDLER(ti99_4p_peb_cru_r)
 {
 	int port;
 	cru_read_handler handler;
@@ -600,7 +557,7 @@ WRITE8_HANDLER ( ti99_8_peb_w )
 /**
  * Write CRU in range >0400->1ffe (>200->fff) (snug sgcpu 99/4p)
  */
-WRITE8_HANDLER ( ti99_4p_peb_cru_w )
+WRITE8_HANDLER(ti99_4p_peb_cru_w)
 {
 	int port;
 	cru_write_handler handler;
@@ -612,32 +569,26 @@ WRITE8_HANDLER ( ti99_4p_peb_cru_w )
 		(*handler)(offset & 0x7f, data);
 
 	/* expansion card enable? */
-	if ((offset & 0x7f) == 0)
-	{
-		if (data & 1)
-		{
+	if ((offset & 0x7f) == 0) {
+		if (data & 1) {
 			/* enable */
 			active_card = port;
 #if ACTIVATE_BIT_EMULATE
 			active_card_mask |= (1 << port);
 #endif
-		}
-		else
-		{
+		} else {
 #if ACTIVATE_BIT_EMULATE
 			active_card_mask &= ~(1 << port);
 #endif
-			if (port == active_card)	/* geez... who cares? */
-			{
-				active_card = -1;			/* no port selected */
+			if (port == active_card) { /* geez... who cares? */
+				active_card = -1;  /* no port selected */
 #if ACTIVATE_BIT_EMULATE
 				active_card_mask &= ~(1 << port);
 
-				if (active_card_mask)
-				{
+				if (active_card_mask) {
 					int i;
 					logerror("Extension card error, trying to recover\n");
-					for (i = 0; i<28; i++)
+					for (i = 0; i < 28; i++)
 						if (active_card_mask & (1 << i))
 							active_card = i;
 				}
@@ -650,41 +601,34 @@ WRITE8_HANDLER ( ti99_4p_peb_cru_w )
 /**
  * Read mem in range >4000->5ffe (snug sgcpu 99/4p)
  */
-READ16_HANDLER ( ti99_4p_peb_r )
+READ16_HANDLER(ti99_4p_peb_r)
 {
 	int reply = 0;
 	read8_handler handler;
 	read16_handler handler16;
 
-
 	if (active_card == -1)
-		activecpu_adjust_icount(-4);	/* ??? */
-	else
-	{
+		activecpu_adjust_icount(-4); /* ??? */
+	else {
 
-		if (ti99_4p_expansion_ports[active_card].width == width_8bit)
-		{
+		if (ti99_4p_expansion_ports[active_card].width == width_8bit) {
 			activecpu_adjust_icount(-4);
 
 			handler = ti99_4p_expansion_ports[active_card].w.width_8bit.mem_read;
-			if (handler)
-			{
+			if (handler) {
 				reply = (*handler)((offset << 1) + 1);
-				reply |= ((unsigned) (*handler)(offset << 1)) << 8;
+				reply |= ((unsigned)(*handler)(offset << 1)) << 8;
 			}
-		}
-		else
-		{
-			activecpu_adjust_icount(-1);	/* ??? */
+		} else {
+			activecpu_adjust_icount(-1); /* ??? */
 
 			handler16 = ti99_4p_expansion_ports[active_card].w.width_16bit.mem_read;
 			if (handler16)
-				reply = (*handler16)(offset, /*mem_mask*/0);
+				reply = (*handler16)(offset, /*mem_mask*/ 0);
 		}
 	}
 
-	if (senila || senilb)
-	{
+	if (senila || senilb) {
 		if ((active_card != -1) || (senila && senilb))
 			/* ah, the smell of burnt silicon... */
 			logerror("<Scrrrrr>: your computer has just burnt (maybe).\n");
@@ -701,36 +645,31 @@ READ16_HANDLER ( ti99_4p_peb_r )
 /**
  * Write mem in range >4000->5ffe (snug sgcpu 99/4p)
  */
-WRITE16_HANDLER ( ti99_4p_peb_w )
+WRITE16_HANDLER(ti99_4p_peb_w)
 {
 	write8_handler handler;
 	write16_handler handler16;
 
 	if (active_card == -1)
-		activecpu_adjust_icount(-4);	/* ??? */
-	else
-	{
+		activecpu_adjust_icount(-4); /* ??? */
+	else {
 		/* simulate byte write */
 		data = (tmp_buffer & mem_mask) | (data & ~mem_mask);
 
-		if (ti99_4p_expansion_ports[active_card].width == width_8bit)
-		{
+		if (ti99_4p_expansion_ports[active_card].width == width_8bit) {
 			activecpu_adjust_icount(-4);
 
 			handler = ti99_4p_expansion_ports[active_card].w.width_8bit.mem_write;
-			if (handler)
-			{
+			if (handler) {
 				(*handler)((offset << 1) + 1, data & 0xff);
 				(*handler)(offset << 1, (data >> 8) & 0xff);
 			}
-		}
-		else
-		{
-			activecpu_adjust_icount(-1);	/* ??? */
+		} else {
+			activecpu_adjust_icount(-1); /* ??? */
 
 			handler16 = ti99_4p_expansion_ports[active_card].w.width_16bit.mem_write;
 			if (handler16)
-				(*handler16)(offset, data, /*mem_mask*/0);
+				(*handler16)(offset, data, /*mem_mask*/ 0);
 		}
 	}
 }
@@ -750,3 +689,4 @@ void ti99_4p_peb_set_senilb(int state)
 {
 	senilb = (state != 0);
 }
+

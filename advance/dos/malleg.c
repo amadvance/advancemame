@@ -38,14 +38,14 @@
 
 struct mouse_context {
 	unsigned buttons_counter; /**< Number of buttons. */
-	int x; /**< Current x pos. */
-	int y; /**< Current y pos. */
+	int x;                    /**< Current x pos. */
+	int y;                    /**< Current y pos. */
 };
 
 struct mouseb_allegro_context {
 	struct mouse_context mouse[2]; /**< Mouse context. */
-	unsigned secondary_at_index; /**< Relative position of the secondary mouse. */
-	unsigned counter; /**< Number of active mouses. */
+	unsigned secondary_at_index;   /**< Relative position of the secondary mouse. */
+	unsigned counter;              /**< Number of active mouses. */
 
 	int mouse2_button; /**< State of secondary mouse buttons. */
 };
@@ -159,9 +159,9 @@ int mouseb_allegro_axe_get(unsigned mouse, unsigned axe)
 	log_debug(("mouseb:allegro: mouseb_allegro_pos_get()\n"));
 
 	switch (axe) {
-	case 0: r = allegro_state.mouse[mouse].x; allegro_state.mouse[mouse].x = 0; break;
-	case 1: r = allegro_state.mouse[mouse].y; allegro_state.mouse[mouse].y = 0; break;
-	default: r = 0;
+	case 0 : r = allegro_state.mouse[mouse].x; allegro_state.mouse[mouse].x = 0; break;
+	case 1 : r = allegro_state.mouse[mouse].y; allegro_state.mouse[mouse].y = 0; break;
+	default : r = 0;
 	}
 
 	return r;

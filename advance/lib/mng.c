@@ -636,33 +636,33 @@ static adv_error mng_read(
 			goto err;
 
 		switch (type) {
-		case ADV_MNG_CN_DEFI:
+		case ADV_MNG_CN_DEFI :
 			if (mng_read_defi(mng, data, size) != 0)
 				goto err_data;
 			free(data);
 			break;
-		case ADV_MNG_CN_MOVE:
+		case ADV_MNG_CN_MOVE :
 			if (mng_read_move(mng, f, data, size) != 0)
 				goto err_data;
 			free(data);
 			break;
-		case ADV_PNG_CN_IHDR:
+		case ADV_PNG_CN_IHDR :
 			if (mng_read_ihdr(mng, f, data, size) != 0)
 				goto err_data;
 			free(data);
 			mng_import(mng, pix_width, pix_height, pix_pixel, dat_ptr, dat_size, pix_ptr, pix_scanline, pal_ptr, pal_size, own);
 			return 0;
-		case ADV_MNG_CN_DHDR:
+		case ADV_MNG_CN_DHDR :
 			if (mng_read_delta(mng, f, data, size) != 0)
 				goto err_data;
 			free(data);
 			mng_import(mng, pix_width, pix_height, pix_pixel, dat_ptr, dat_size, pix_ptr, pix_scanline, pal_ptr, pal_size, own);
 			return 0;
-		case ADV_MNG_CN_MEND:
+		case ADV_MNG_CN_MEND :
 			mng->end_flag = 1;
 			free(data);
 			return 1;
-		case ADV_MNG_CN_FRAM:
+		case ADV_MNG_CN_FRAM :
 			if (size > 1) {
 				unsigned i = 1;
 				while (i < size && data[i])
@@ -679,19 +679,19 @@ static adv_error mng_read(
 			}
 			free(data);
 			break;
-		case ADV_MNG_CN_BACK:
+		case ADV_MNG_CN_BACK :
 			/* ignored OUTOFSPEC */
 			free(data);
 			break;
-		case ADV_MNG_CN_LOOP:
-		case ADV_MNG_CN_ENDL:
-		case ADV_MNG_CN_SAVE:
-		case ADV_MNG_CN_SEEK:
-		case ADV_MNG_CN_TERM:
+		case ADV_MNG_CN_LOOP :
+		case ADV_MNG_CN_ENDL :
+		case ADV_MNG_CN_SAVE :
+		case ADV_MNG_CN_SEEK :
+		case ADV_MNG_CN_TERM :
 			/* ignored */
 			free(data);
 			break;
-		default:
+		default :
 			/* ancillary bit. bit 5 of first byte. 0 (uppercase) = critical, 1 (lowercase) = ancillary. */
 			if ((type & 0x20000000) == 0) {
 				char buf[4];
@@ -746,8 +746,8 @@ adv_error adv_mng_read(
 	adv_fz* f)
 {
 	return mng_read(mng, pix_width, pix_height, pix_pixel,
-		       dat_ptr, dat_size, pix_ptr, pix_scanline,
-		       pal_ptr, pal_size, tick, f, 0);
+			dat_ptr, dat_size, pix_ptr, pix_scanline,
+			pal_ptr, pal_size, tick, f, 0);
 }
 
 /**
@@ -896,7 +896,7 @@ adv_error adv_mng_write_mhdr(
 	unsigned simplicity;
 
 	simplicity = (1 << 0) /* Enable flags */
-		| (1 << 6); /* Enable flags */
+		| (1 << 6);   /* Enable flags */
 	if (is_lc)
 		simplicity |= (1 << 1); /* Basic features */
 
@@ -929,12 +929,12 @@ adv_error adv_mng_write_fram(unsigned tick, adv_fz* f, unsigned* count)
 	if (fi < 1)
 		fi = 1;
 
-	fram[0] = 1; /* Framing_mode: 1 */
-	fram[1] = 0; /* Null byte */
-	fram[2] = 2; /* Reset delay */
-	fram[3] = 0; /* No timeout change */
-	fram[4] = 0; /* No clip change */
-	fram[5] = 0; /* No sync id change */
+	fram[0] = 1;                   /* Framing_mode: 1 */
+	fram[1] = 0;                   /* Null byte */
+	fram[2] = 2;                   /* Reset delay */
+	fram[3] = 0;                   /* No timeout change */
+	fram[4] = 0;                   /* No clip change */
+	fram[5] = 0;                   /* No sync id change */
 	be_uint32_write(fram + 6, fi); /* Delay in tick */
 
 	if (adv_png_write_chunk(f, ADV_MNG_CN_FRAM, fram, 10, count) != 0)

@@ -13,97 +13,78 @@
 #include "opresolv.h"
 #include "driver.h"
 
-enum resolution_entry_state
-{
+enum resolution_entry_state {
 	RESOLUTION_ENTRY_STATE_UNSPECIFIED,
 	RESOLUTION_ENTRY_STATE_SPECIFIED
 };
 
-struct option_resolution_entry
-{
-	const struct OptionGuide *guide_entry;
+struct option_resolution_entry {
+	const struct OptionGuide* guide_entry;
 	enum resolution_entry_state state;
-	union
-	{
+	union {
 		int int_value;
-		const char *str_value;
+		const char* str_value;
 	} u;
 };
 
-struct _option_resolution
-{
+struct _option_resolution {
 	memory_pool pool;
-	const char *specification;
+	const char* specification;
 	size_t option_count;
-	struct option_resolution_entry *entries;
+	struct option_resolution_entry* entries;
 };
-
-
 
 /**
  * Syntax errors are generally indicative of some sort of internal error
  */
-static void syntaxerror(const char *str)
+static void syntaxerror(const char* str)
 {
 #ifdef MAME_DEBUG
 	logerror("Option resolution syntax error! str='%s'\n", str);
 #endif
 }
 
-
-
-static optreserr_t resolve_single_param(const char *specification, int *param_value,
-	struct OptionRange *range, size_t range_count)
+static optreserr_t resolve_single_param(const char* specification, int* param_value,
+	struct OptionRange* range, size_t range_count)
 {
-	int FLAG_IN_RANGE			= 0x01;
-	int FLAG_IN_DEFAULT			= 0x02;
-	int FLAG_DEFAULT_SPECIFIED	= 0x04;
-	int FLAG_HALF_RANGE			= 0x08;
+	int FLAG_IN_RANGE = 0x01;
+	int FLAG_IN_DEFAULT = 0x02;
+	int FLAG_DEFAULT_SPECIFIED = 0x04;
+	int FLAG_HALF_RANGE = 0x08;
 
 	int last_value = 0;
 	int value = 0;
 	int flags = 0;
-	const char *s = specification;
+	const char* s = specification;
 
-	while(*s && !isalpha(*s))
-	{
-		if (*s == '-')
-		{
+	while (*s && !isalpha(*s)) {
+		if (*s == '-') {
 			/* range specifier */
-			if (flags & (FLAG_IN_RANGE|FLAG_IN_DEFAULT))
-			{
+			if (flags & (FLAG_IN_RANGE | FLAG_IN_DEFAULT)) {
 				syntaxerror(NULL);
 				return OPTIONRESOLUTION_ERROR_SYNTAX;
 			}
 			flags |= FLAG_IN_RANGE;
 			s++;
 
-			if (range)
-			{
+			if (range) {
 				range->max = -1;
-				if ((flags & FLAG_HALF_RANGE) == 0)
-				{
+				if ((flags & FLAG_HALF_RANGE) == 0) {
 					range->min = -1;
 					flags |= FLAG_HALF_RANGE;
 				}
 			}
-		}
-		else if (*s == '[')
-		{
+		} else if (*s == '[') {
 			/* begin default value */
-			if (flags & (FLAG_IN_DEFAULT|FLAG_DEFAULT_SPECIFIED))
-			{
+			if (flags & (FLAG_IN_DEFAULT | FLAG_DEFAULT_SPECIFIED)) {
 				syntaxerror(NULL);
 				return OPTIONRESOLUTION_ERROR_SYNTAX;
 			}
 			flags |= FLAG_IN_DEFAULT;
 			s++;
-		}
-		else if (*s == ']')
-		{
+		} else if (*s == ']') {
 			/* end default value */
-			if ((flags & FLAG_IN_DEFAULT) == 0)
-			{
+			if ((flags & FLAG_IN_DEFAULT) == 0) {
 				syntaxerror(NULL);
 				return OPTIONRESOLUTION_ERROR_SYNTAX;
 			}
@@ -113,48 +94,36 @@ static optreserr_t resolve_single_param(const char *specification, int *param_va
 
 			if (param_value && *param_value == -1)
 				*param_value = value;
-		}
-		else if (*s == '/')
-		{
+		} else if (*s == '/') {
 			/* value separator */
-			if (flags & (FLAG_IN_DEFAULT|FLAG_IN_RANGE))
-			{
+			if (flags & (FLAG_IN_DEFAULT | FLAG_IN_RANGE)) {
 				syntaxerror(NULL);
 				return OPTIONRESOLUTION_ERROR_SYNTAX;
 			}
 			s++;
 
 			/* if we are spitting out ranges, complete the range */
-			if (range && (flags & FLAG_HALF_RANGE))
-			{
+			if (range && (flags & FLAG_HALF_RANGE)) {
 				range++;
 				flags &= ~FLAG_HALF_RANGE;
 				if (--range_count == 0)
 					range = NULL;
 			}
-		}
-		else if (*s == ';')
-		{
+		} else if (*s == ';') {
 			/* basic separator */
 			s++;
-		}
-		else if (isdigit(*s))
-		{
+		} else if (isdigit(*s)) {
 			/* numeric value */
 			last_value = value;
 			value = 0;
-			do
-			{
+			do{
 				value *= 10;
 				value += *s - '0';
 				s++;
-			}
-			while(isdigit(*s));
+			}while (isdigit(*s));
 
-			if (range)
-			{
-				if ((flags & FLAG_HALF_RANGE) == 0)
-				{
+			if (range) {
+				if ((flags & FLAG_HALF_RANGE) == 0) {
 					range->min = value;
 					flags |= FLAG_HALF_RANGE;
 				}
@@ -162,26 +131,21 @@ static optreserr_t resolve_single_param(const char *specification, int *param_va
 			}
 
 			/* if we have a value; check to see if it is out of range */
-			if (param_value && (*param_value != -1) && (*param_value != value))
-			{
-				if ((last_value < *param_value) && (*param_value < value))
-				{
+			if (param_value && (*param_value != -1) && (*param_value != value)) {
+				if ((last_value < *param_value) && (*param_value < value)) {
 					if ((flags & FLAG_IN_RANGE) == 0)
 						return OPTIONRESOLUTION_ERROR_PARAMOUTOFRANGE;
 				}
 			}
 			flags &= ~FLAG_IN_RANGE;
-		}
-		else
-		{
+		} else {
 			syntaxerror(NULL);
 			return OPTIONRESOLUTION_ERROR_SYNTAX;
 		}
 	}
 
 	/* we can't have zero length guidelines strings */
-	if (s == specification)
-	{
+	if (s == specification) {
 		syntaxerror(NULL);
 		return OPTIONRESOLUTION_ERROR_SYNTAX;
 	}
@@ -189,29 +153,24 @@ static optreserr_t resolve_single_param(const char *specification, int *param_va
 	return OPTIONRESOLUTION_ERROR_SUCCESS;
 }
 
-
-
-static const char *lookup_in_specification(const char *specification, const struct OptionGuide *option)
+static const char* lookup_in_specification(const char* specification, const struct OptionGuide* option)
 {
-	const char *s;
+	const char* s;
 	s = strchr(specification, option->parameter);
 	return s ? s + 1 : NULL;
 }
 
-
-static optreserr_t read_string(const char *s, char *buffer, size_t buffer_size)
+static optreserr_t read_string(const char* s, char* buffer, size_t buffer_size)
 {
-	if (*s++ != '\'')
-	{
+	if (*s++ != '\'') {
 		syntaxerror(NULL);
 		return OPTIONRESOLUTION_ERROR_SYNTAX;
 	}
-	
+
 	/* save space for trailing NUL */
 	buffer_size--;
 
-	while((s[0] != '\'') || (s[1] == '\''))
-	{
+	while ((s[0] != '\'') || (s[1] == '\'')) {
 		if (!buffer_size)
 			return OPTIONRESOLUTION_ERROR_OUTOFMEMORY;
 		buffer_size--;
@@ -224,12 +183,10 @@ static optreserr_t read_string(const char *s, char *buffer, size_t buffer_size)
 	return OPTIONRESOLUTION_ERROR_SUCCESS;
 }
 
-
-
-option_resolution *option_resolution_create(const struct OptionGuide *guide, const char *specification)
+option_resolution* option_resolution_create(const struct OptionGuide* guide, const char* specification)
 {
-	option_resolution *resolution = NULL;
-	const struct OptionGuide *guide_entry;
+	option_resolution* resolution = NULL;
+	const struct OptionGuide* guide_entry;
 	int option_count;
 	int opt = -1;
 
@@ -256,18 +213,17 @@ option_resolution *option_resolution_create(const struct OptionGuide *guide, con
 	/* initialize each of the entries */
 	opt = 0;
 	guide_entry = guide;
-	while(guide_entry->option_type != OPTIONTYPE_END)
-	{
-		switch(guide_entry->option_type) {
-		case OPTIONTYPE_INT:
-		case OPTIONTYPE_ENUM_BEGIN:
-		case OPTIONTYPE_STRING:
+	while (guide_entry->option_type != OPTIONTYPE_END) {
+		switch (guide_entry->option_type) {
+		case OPTIONTYPE_INT :
+		case OPTIONTYPE_ENUM_BEGIN :
+		case OPTIONTYPE_STRING :
 			if (lookup_in_specification(specification, guide_entry))
 				resolution->entries[opt++].guide_entry = guide_entry;
 			break;
-		case OPTIONTYPE_ENUM_VALUE:
+		case OPTIONTYPE_ENUM_VALUE :
 			break;
-		default:
+		default :
 			goto unexpected;
 		}
 		guide_entry++;
@@ -283,20 +239,16 @@ outofmemory:
 	return NULL;
 }
 
-
-
-optreserr_t option_resolution_add_param(option_resolution *resolution, const char *param, const char *value)
+optreserr_t option_resolution_add_param(option_resolution* resolution, const char* param, const char* value)
 {
 	int i;
 	int must_resolve;
 	optreserr_t err;
-	const char *option_specification;
-	struct option_resolution_entry *entry = NULL;
+	const char* option_specification;
+	struct option_resolution_entry* entry = NULL;
 
-	for (i = 0; i < resolution->option_count; i++)
-	{
-		if (!strcmp(param, resolution->entries[i].guide_entry->identifier))
-		{
+	for (i = 0; i < resolution->option_count; i++) {
+		if (!strcmp(param, resolution->entries[i].guide_entry->identifier)) {
 			entry = &resolution->entries[i];
 			break;
 		}
@@ -307,17 +259,16 @@ optreserr_t option_resolution_add_param(option_resolution *resolution, const cha
 	if (entry->state != RESOLUTION_ENTRY_STATE_UNSPECIFIED)
 		return OPTIONRESOLUTION_ERROR_PARAMALREADYSPECIFIED;
 
-	switch(entry->guide_entry->option_type) {
-	case OPTIONTYPE_INT:
+	switch (entry->guide_entry->option_type) {
+	case OPTIONTYPE_INT :
 		entry->u.int_value = atoi(value);
 		entry->state = RESOLUTION_ENTRY_STATE_SPECIFIED;
 		must_resolve = TRUE;
 		break;
 
-	case OPTIONTYPE_STRING:
+	case OPTIONTYPE_STRING :
 		entry->u.str_value = pool_strdup(&resolution->pool, value);
-		if (!entry->u.str_value)
-		{
+		if (!entry->u.str_value) {
 			err = OPTIONRESOLUTION_ERROR_OUTOFMEMORY;
 			goto done;
 		}
@@ -325,41 +276,36 @@ optreserr_t option_resolution_add_param(option_resolution *resolution, const cha
 		must_resolve = FALSE;
 		break;
 
-	case OPTIONTYPE_ENUM_BEGIN:
-		for (i = 1; entry->guide_entry[i].option_type == OPTIONTYPE_ENUM_VALUE; i++)
-		{
-			if (!mame_stricmp(value, entry->guide_entry[i].identifier))
-			{
+	case OPTIONTYPE_ENUM_BEGIN :
+		for (i = 1; entry->guide_entry[i].option_type == OPTIONTYPE_ENUM_VALUE; i++) {
+			if (!mame_stricmp(value, entry->guide_entry[i].identifier)) {
 				entry->u.int_value = entry->guide_entry[i].parameter;
 				entry->state = RESOLUTION_ENTRY_STATE_SPECIFIED;
 				break;
 			}
 		}
-		if (entry->state != RESOLUTION_ENTRY_STATE_SPECIFIED)
-		{
+		if (entry->state != RESOLUTION_ENTRY_STATE_SPECIFIED) {
 			err = OPTIONRESOLUTION_ERROR_BADPARAM;
 			goto done;
 		}
 		must_resolve = TRUE;
 		break;
 
-	default:
+	default :
 		err = OPTIONRESOLTUION_ERROR_INTERNAL;
 		assert(0);
 		goto done;
 	}
 
 	/* do a resolution step if necessary */
-	if (must_resolve)
-	{
+	if (must_resolve) {
 		option_specification = lookup_in_specification(resolution->specification, entry->guide_entry);
 		err = resolve_single_param(option_specification, &entry->u.int_value, NULL, 0);
 		if (err)
 			goto done;
 
 		/* did we not get a real value? */
-		if (entry->u.int_value < 0)
-		{
+		if (entry->u.int_value < 0) {
 			err = OPTIONRESOLUTION_ERROR_PARAMNOTSPECIFIED;
 			goto done;
 		}
@@ -371,32 +317,26 @@ done:
 	return err;
 }
 
-
-
-void option_resolution_close(option_resolution *resolution)
+void option_resolution_close(option_resolution* resolution)
 {
 	pool_exit(&resolution->pool);
 	free(resolution);
 }
 
-
-
-optreserr_t option_resolution_finish(option_resolution *resolution)
+optreserr_t option_resolution_finish(option_resolution* resolution)
 {
 	int i;
 	optreserr_t err;
-	struct option_resolution_entry *entry;
-	const char *option_specification;
+	struct option_resolution_entry* entry;
+	const char* option_specification;
 
-	for (i = 0; i < resolution->option_count; i++)
-	{
+	for (i = 0; i < resolution->option_count; i++) {
 		entry = &resolution->entries[i];
 
-		if (entry->state == RESOLUTION_ENTRY_STATE_UNSPECIFIED)
-		{
-			switch(entry->guide_entry->option_type) {
-			case OPTIONTYPE_INT:
-			case OPTIONTYPE_ENUM_BEGIN:
+		if (entry->state == RESOLUTION_ENTRY_STATE_UNSPECIFIED) {
+			switch (entry->guide_entry->option_type) {
+			case OPTIONTYPE_INT :
+			case OPTIONTYPE_ENUM_BEGIN :
 				option_specification = lookup_in_specification(resolution->specification, entry->guide_entry);
 				assert(option_specification);
 				entry->u.int_value = -1;
@@ -405,11 +345,11 @@ optreserr_t option_resolution_finish(option_resolution *resolution)
 					return err;
 				break;
 
-			case OPTIONTYPE_STRING:
+			case OPTIONTYPE_STRING :
 				entry->u.str_value = "";
 				break;
 
-			default:
+			default :
 				assert(FALSE);
 				return OPTIONRESOLTUION_ERROR_INTERNAL;
 			}
@@ -419,26 +359,23 @@ optreserr_t option_resolution_finish(option_resolution *resolution)
 	return OPTIONRESOLUTION_ERROR_SUCCESS;
 }
 
-
-
-static const struct option_resolution_entry *option_resolution_lookup_entry(option_resolution *resolution, int option_char)
+static const struct option_resolution_entry* option_resolution_lookup_entry(option_resolution* resolution, int option_char)
 {
 	size_t i;
-	const struct option_resolution_entry *entry;
+	const struct option_resolution_entry* entry;
 
-	for (i = 0; i < resolution->option_count; i++)
-	{
+	for (i = 0; i < resolution->option_count; i++) {
 		entry = &resolution->entries[i];
 
-		switch(entry->guide_entry->option_type) {
-		case OPTIONTYPE_INT:
-		case OPTIONTYPE_STRING:
-		case OPTIONTYPE_ENUM_BEGIN:
+		switch (entry->guide_entry->option_type) {
+		case OPTIONTYPE_INT :
+		case OPTIONTYPE_STRING :
+		case OPTIONTYPE_ENUM_BEGIN :
 			if (entry->guide_entry->parameter == option_char)
 				return entry;
 			break;
 
-		default:
+		default :
 			assert(FALSE);
 			return NULL;
 		}
@@ -446,67 +383,54 @@ static const struct option_resolution_entry *option_resolution_lookup_entry(opti
 	return NULL;
 }
 
-
-
-int option_resolution_lookup_int(option_resolution *resolution, int option_char)
+int option_resolution_lookup_int(option_resolution* resolution, int option_char)
 {
-	const struct option_resolution_entry *entry;
+	const struct option_resolution_entry* entry;
 	entry = option_resolution_lookup_entry(resolution, option_char);
 	return entry ? entry->u.int_value : -1;
 }
 
-
-
-const char *option_resolution_lookup_string(option_resolution *resolution, int option_char)
+const char* option_resolution_lookup_string(option_resolution* resolution, int option_char)
 {
-	const struct option_resolution_entry *entry;
+	const struct option_resolution_entry* entry;
 	entry = option_resolution_lookup_entry(resolution, option_char);
 	return entry ? entry->u.str_value : NULL;
 }
 
-
-
-const char *option_resolution_specification(option_resolution *resolution)
+const char* option_resolution_specification(option_resolution* resolution)
 {
 	return resolution->specification;
 }
 
-
-
-const struct OptionGuide *option_resolution_find_option(option_resolution *resolution, int option_char)
+const struct OptionGuide* option_resolution_find_option(option_resolution* resolution, int option_char)
 {
-	const struct option_resolution_entry *entry;
+	const struct option_resolution_entry* entry;
 	entry = option_resolution_lookup_entry(resolution, option_char);
 	return entry ? entry->guide_entry : NULL;
 }
 
-
-
-const struct OptionGuide *option_resolution_index_option(option_resolution *resolution, int indx)
+const struct OptionGuide* option_resolution_index_option(option_resolution* resolution, int indx)
 {
 	if ((indx < 0) || (indx >= resolution->option_count))
 		return NULL;
 	return resolution->entries[indx].guide_entry;
 }
 
-
-
-int option_resolution_countoptions(const struct OptionGuide *guide, const char *specification)
+int option_resolution_countoptions(const struct OptionGuide* guide, const char* specification)
 {
 	int option_count = 0;
 
-	while(guide->option_type != OPTIONTYPE_END)
-	{
-		switch(guide->option_type) {
-		case OPTIONTYPE_INT:
-		case OPTIONTYPE_STRING:
-		case OPTIONTYPE_ENUM_BEGIN:
+	while (guide->option_type != OPTIONTYPE_END) {
+		switch (guide->option_type) {
+		case OPTIONTYPE_INT :
+		case OPTIONTYPE_STRING :
+		case OPTIONTYPE_ENUM_BEGIN :
 			if (lookup_in_specification(specification, guide))
 				option_count++;
 			break;
-		case OPTIONTYPE_ENUM_VALUE:
+		case OPTIONTYPE_ENUM_VALUE :
 			break;
-		default:
+		default :
 			assert(FALSE);
 			return 0;
 		}
@@ -515,10 +439,8 @@ int option_resolution_countoptions(const struct OptionGuide *guide, const char *
 	return option_count;
 }
 
-
-
-optreserr_t option_resolution_listranges(const char *specification, int option_char,
-	struct OptionRange *range, size_t range_count)
+optreserr_t option_resolution_listranges(const char* specification, int option_char,
+	struct OptionRange* range, size_t range_count)
 {
 	assert(range_count > 0);
 
@@ -527,8 +449,7 @@ optreserr_t option_resolution_listranges(const char *specification, int option_c
 	range_count--;
 
 	specification = strchr(specification, option_char);
-	if (!specification)
-	{
+	if (!specification) {
 		syntaxerror(NULL);
 		return OPTIONRESOLUTION_ERROR_SYNTAX;
 	}
@@ -536,9 +457,7 @@ optreserr_t option_resolution_listranges(const char *specification, int option_c
 	return resolve_single_param(specification + 1, NULL, range, range_count);
 }
 
-
-
-optreserr_t option_resolution_getdefault(const char *specification, int option_char, int *val)
+optreserr_t option_resolution_getdefault(const char* specification, int option_char, int* val)
 {
 	assert(val);
 
@@ -546,8 +465,7 @@ optreserr_t option_resolution_getdefault(const char *specification, int option_c
 	*val = -1;
 
 	specification = strchr(specification, option_char);
-	if (!specification)
-	{
+	if (!specification) {
 		syntaxerror(NULL);
 		return OPTIONRESOLUTION_ERROR_SYNTAX;
 	}
@@ -555,9 +473,7 @@ optreserr_t option_resolution_getdefault(const char *specification, int option_c
 	return resolve_single_param(specification + 1, val, NULL, 0);
 }
 
-
-
-optreserr_t option_resolution_isvalidvalue(const char *specification, int option_char, int val)
+optreserr_t option_resolution_isvalidvalue(const char* specification, int option_char, int val)
 {
 	optreserr_t err;
 	struct OptionRange ranges[256];
@@ -567,36 +483,31 @@ optreserr_t option_resolution_isvalidvalue(const char *specification, int option
 	if (err)
 		return err;
 
-	for (i = 0; (ranges[i].min >= 0) && (ranges[i].max >= 0); i++)
-	{
+	for (i = 0; (ranges[i].min >= 0) && (ranges[i].max >= 0); i++) {
 		if ((ranges[i].min <= val) && (ranges[i].max >= val))
 			return OPTIONRESOLUTION_ERROR_SUCCESS;
 	}
 	return OPTIONRESOLUTION_ERROR_PARAMOUTOFRANGE;
 }
 
-
-
-int option_resolution_contains(const char *specification, int option_char)
+int option_resolution_contains(const char* specification, int option_char)
 {
 	return strchr(specification, option_char) != NULL;
 }
 
-
-
-const char *option_resolution_error_string(optreserr_t err)
+const char* option_resolution_error_string(optreserr_t err)
 {
-	static const char *errors[] =
+	static const char* errors[] =
 	{
-		"The operation completed successfully",		/* OPTIONRESOLUTION_ERROR_SUCCESS */
-		"Out of memory",							/* OPTIONRESOLUTION_ERROR_OUTOFMEMORY */
-		"Parameter out of range",					/* OPTIONRESOLUTION_ERROR_PARAMOUTOFRANGE */
-		"Parameter not specified",					/* OPTIONRESOLUTION_ERROR_PARAMNOTSPECIFIED */
-        "Unknown parameter",						/* OPTIONRESOLUTION_ERROR_PARAMNOTFOUND */
-		"Paramter specified multiple times",		/* OPTIONRESOLUTION_ERROR_PARAMALREADYSPECIFIED */
-		"Invalid parameter",						/* OPTIONRESOLUTION_ERROR_BADPARAM */
-		"Syntax error",								/* OPTIONRESOLUTION_ERROR_SYNTAX */
-		"Internal error"							/* OPTIONRESOLTUION_ERROR_INTERNAL */
+		"The operation completed successfully", /* OPTIONRESOLUTION_ERROR_SUCCESS */
+		"Out of memory",                        /* OPTIONRESOLUTION_ERROR_OUTOFMEMORY */
+		"Parameter out of range",               /* OPTIONRESOLUTION_ERROR_PARAMOUTOFRANGE */
+		"Parameter not specified",              /* OPTIONRESOLUTION_ERROR_PARAMNOTSPECIFIED */
+		"Unknown parameter",                    /* OPTIONRESOLUTION_ERROR_PARAMNOTFOUND */
+		"Paramter specified multiple times",    /* OPTIONRESOLUTION_ERROR_PARAMALREADYSPECIFIED */
+		"Invalid parameter",                    /* OPTIONRESOLUTION_ERROR_BADPARAM */
+		"Syntax error",                         /* OPTIONRESOLUTION_ERROR_SYNTAX */
+		"Internal error"                        /* OPTIONRESOLTUION_ERROR_INTERNAL */
 	};
 
 	if ((err < 0) || (err >= sizeof(errors) / sizeof(errors[0])))

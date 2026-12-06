@@ -33,8 +33,7 @@
 
 #define TOTAL_SOUNDS 16
 
-struct sa
-{
+struct sa {
 	int channel;
 	int num;
 	int looped;
@@ -52,51 +51,50 @@ struct sa
  * It is implemented in segasnd.c.
  */
 
-const char *astrob_sample_names[] =
+const char* astrob_sample_names[] =
 {
 	"*astrob",
-	"invadr1.wav","winvadr1.wav","invadr2.wav","winvadr2.wav",
-	"invadr3.wav","winvadr3.wav","invadr4.wav","winvadr4.wav",
-	"asteroid.wav","refuel.wav",
+	"invadr1.wav", "winvadr1.wav", "invadr2.wav", "winvadr2.wav",
+	"invadr3.wav", "winvadr3.wav", "invadr4.wav", "winvadr4.wav",
+	"asteroid.wav", "refuel.wav",
 
-	"pbullet.wav","ebullet.wav","eexplode.wav","pexplode.wav",
-	"deedle.wav","sonar.wav",
+	"pbullet.wav", "ebullet.wav", "eexplode.wav", "pexplode.wav",
+	"deedle.wav", "sonar.wav",
 	0
 };
 
-enum
-{
-	invadr1 = 0,winvadr1,invadr2,winvadr2,
-	invadr3,winvadr3,invadr4,winvadr4,
-	asteroid,refuel,
-	pbullet,ebullet,eexplode,pexplode,
-	deedle,sonar
+enum {
+	invadr1 = 0, winvadr1, invadr2, winvadr2,
+	invadr3, winvadr3, invadr4, winvadr4,
+	asteroid, refuel,
+	pbullet, ebullet, eexplode, pexplode,
+	deedle, sonar
 };
 
 static struct sa astrob_sa[TOTAL_SOUNDS] =
 {
 	/* Port 0x3E: */
-	{  0, invadr1,  1, 1, 1 },      /* Line  0 - Invader 1 */
-	{  1, invadr2,  1, 1, 1 },      /* Line  1 - Invader 2 */
-	{  2, invadr3,  1, 1, 1 },      /* Line  2 - Invader 3 */
-	{  3, invadr4,  1, 1, 1 },      /* Line  3 - Invader 4 */
-	{  4, asteroid, 1, 1, 1 },      /* Line  4 - Asteroids */
-	{ -1 },                                         /* Line  5 - <Mute> */
-	{  5, refuel,   0, 1, 0 },      /* Line  6 - Refill */
-	{ -1 },                                         /* Line  7 - <Warp Modifier> */
+	{ 0, invadr1, 1, 1, 1 },  /* Line  0 - Invader 1 */
+	{ 1, invadr2, 1, 1, 1 },  /* Line  1 - Invader 2 */
+	{ 2, invadr3, 1, 1, 1 },  /* Line  2 - Invader 3 */
+	{ 3, invadr4, 1, 1, 1 },  /* Line  3 - Invader 4 */
+	{ 4, asteroid, 1, 1, 1 }, /* Line  4 - Asteroids */
+	{ -1 },                   /* Line  5 - <Mute> */
+	{ 5, refuel, 0, 1, 0 },   /* Line  6 - Refill */
+	{ -1 },                   /* Line  7 - <Warp Modifier> */
 
 	/* Port 0x3F: */
-	{  6, pbullet,  0, 0, 1 },      /* Line  0 - Laser #1 */
-	{  7, ebullet,  0, 0, 1 },      /* Line  1 - Laser #2 */
-	{  8, eexplode, 0, 0, 1 },      /* Line  2 - Short Explosion */
-	{  8, pexplode, 0, 0, 1 },      /* Line  3 - Long Explosion */
-	{ -1 },                                         /* Line  4 - <Attack Rate> */
-	{ -1 },                                         /* Line  5 - <Rate Reset> */
-	{  9, deedle,   0, 0, 1 },      /* Line  6 - Bonus */
-	{ 10, sonar,    0, 0, 1 },      /* Line  7 - Sonar */
+	{ 6, pbullet, 0, 0, 1 },  /* Line  0 - Laser #1 */
+	{ 7, ebullet, 0, 0, 1 },  /* Line  1 - Laser #2 */
+	{ 8, eexplode, 0, 0, 1 }, /* Line  2 - Short Explosion */
+	{ 8, pexplode, 0, 0, 1 }, /* Line  3 - Long Explosion */
+	{ -1 },                   /* Line  4 - <Attack Rate> */
+	{ -1 },                   /* Line  5 - <Rate Reset> */
+	{ 9, deedle, 0, 0, 1 },   /* Line  6 - Bonus */
+	{ 10, sonar, 0, 0, 1 },   /* Line  7 - Sonar */
 };
 
-WRITE8_HANDLER( astrob_audio_ports_w )
+WRITE8_HANDLER(astrob_audio_ports_w)
 {
 	int line;
 	int noise;
@@ -105,8 +103,7 @@ WRITE8_HANDLER( astrob_audio_ports_w )
 	/* First, handle special control lines: */
 
 	/* MUTE */
-	if ((offset == 0) && (data & 0x20))
-	{
+	if ((offset == 0) && (data & 0x20)) {
 		/* Note that this also stops our speech from playing. */
 		/*
 		 * (If our speech ever gets synthesized, this will probably
@@ -118,49 +115,39 @@ WRITE8_HANDLER( astrob_audio_ports_w )
 	}
 
 	/* WARP */
-	if ((offset == 0) && (!(data & 0x80)))
-	{
+	if ((offset == 0) && (!(data & 0x80))) {
 		warp = 1;
 	}
 
 	/* ATTACK RATE */
-	if ((offset == 1) && (!(data & 0x10)))
-	{
+	if ((offset == 1) && (!(data & 0x10))) {
 		/* TODO: this seems to modify the speed of the invader sounds */
 	}
 
 	/* RATE RESET */
-	if ((offset == 1) && (!(data & 0x20)))
-	{
+	if ((offset == 1) && (!(data & 0x20))) {
 		/* TODO: this seems to modify the speed of the invader sounds */
 	}
 
 	/* Now, play our discrete sounds */
-	for (line = 0;line < 8;line++)
-	{
+	for (line = 0; line < 8; line++) {
 		noise = 8 * offset + line;
 
-		if (astrob_sa[noise].channel != -1)
-		{
+		if (astrob_sa[noise].channel != -1) {
 			/* trigger sound */
-			if ((data & (1 << line)) == 0)
-			{
+			if ((data & (1 << line)) == 0) {
 				/* Special case: If we're on Invaders sounds, modify with warp */
 				if ((astrob_sa[noise].num >= invadr1) &&
-					(astrob_sa[noise].num <= invadr4))
-				{
+					(astrob_sa[noise].num <= invadr4)) {
 					if (astrob_sa[noise].restartable || !sample_playing(astrob_sa[noise].channel))
 						sample_start(astrob_sa[noise].channel, astrob_sa[noise].num + warp, astrob_sa[noise].looped);
 				}
 				/* All other sounds are normal */
-				else
-				{
+				else {
 					if (astrob_sa[noise].restartable || !sample_playing(astrob_sa[noise].channel))
 						sample_start(astrob_sa[noise].channel, astrob_sa[noise].num, astrob_sa[noise].looped);
 				}
-			}
-			else
-			{
+			} else {
 				if (sample_playing(astrob_sa[noise].channel) && astrob_sa[noise].stoppable)
 					sample_stop(astrob_sa[noise].channel);
 			}
@@ -201,20 +188,20 @@ WRITE8_HANDLER( astrob_audio_ports_w )
 
 static UINT8 sega005_sound_state[2];
 
-const char *s005_sample_names[] =
+const char* s005_sample_names[] =
 {
 	"*005",
-	"lexplode.wav",     /* 0 */
-	"sexplode.wav",     /* 1 */
-	"dropbomb.wav",     /* 2 */
-	"shoot.wav",        /* 3 */
-	"missile.wav",      /* 4 */
-	"helicopt.wav",     /* 5 */
-	"whistle.wav",      /* 6 */
+	"lexplode.wav", /* 0 */
+	"sexplode.wav", /* 1 */
+	"dropbomb.wav", /* 2 */
+	"shoot.wav",    /* 3 */
+	"missile.wav",  /* 4 */
+	"helicopt.wav", /* 5 */
+	"whistle.wav",  /* 6 */
 	0
 };
 
-WRITE8_HANDLER( sega005_sound_a_w )
+WRITE8_HANDLER(sega005_sound_a_w)
 {
 	UINT8 diff = data ^ sega005_sound_state[0];
 	sega005_sound_state[0] = data;
@@ -236,20 +223,20 @@ WRITE8_HANDLER( sega005_sound_a_w )
 
 	/* HELICOPTER: channel 5 */
 	if ((diff & 0x20) && !(data & 0x20) && !sample_playing(5)) sample_start(5, 5, 1);
-	if ((diff & 0x20) &&  (data & 0x20)) sample_stop(5);
+	if ((diff & 0x20) && (data & 0x20)) sample_stop(5);
 
 	/* WHISTLE: channel 6 */
 	if ((diff & 0x40) && !(data & 0x40) && !sample_playing(6)) sample_start(6, 6, 1);
-	if ((diff & 0x40) &&  (data & 0x40)) sample_stop(6);
+	if ((diff & 0x40) && (data & 0x40)) sample_stop(6);
 }
 
-WRITE8_HANDLER( sega005_sound_b_w )
+WRITE8_HANDLER(sega005_sound_b_w)
 {
 	/* Port B controls the melody generator hardware which is not emulated */
 	sega005_sound_state[1] = data;
 }
 
-SOUND_START( 005 )
+SOUND_START(005)
 {
 	static const ppi8255_interface ppi_intf =
 	{
@@ -278,67 +265,61 @@ SOUND_START( 005 )
  * The Sound Board consists solely of sounds created through discrete circuitry.
  */
 
-const char *spaceod_sample_names[] =
+const char* spaceod_sample_names[] =
 {
-		"fire.wav", "bomb.wav", "eexplode.wav", "pexplode.wav",
-		"warp.wav", "birth.wav", "scoreup.wav", "ssound.wav",
-		"accel.wav", "damaged.wav", "erocket.wav",
-		0
+	"fire.wav", "bomb.wav", "eexplode.wav", "pexplode.wav",
+	"warp.wav", "birth.wav", "scoreup.wav", "ssound.wav",
+	"accel.wav", "damaged.wav", "erocket.wav",
+	0
 };
 
-enum
-{
-		sofire = 0,sobomb,soeexplode,sopexplode,
-		sowarp,sobirth,soscoreup,sossound,
-		soaccel,sodamaged,soerocket
+enum {
+	sofire = 0, sobomb, soeexplode, sopexplode,
+	sowarp, sobirth, soscoreup, sossound,
+	soaccel, sodamaged, soerocket
 };
 
 static struct sa spaceod_sa[TOTAL_SOUNDS] =
 {
-		/* Port 0x0E: */
-		{ -1 },                                                 /* Line  0 - background noise */
-		{ -1 },                                                 /* Line  1 - unused */
-		{  1, soeexplode, 0, 0, 1 },    /* Line  2 - Short Explosion */
-		{ -1 },                                                 /* Line  3 - unused */
-		{  2, soaccel,    0, 0, 1 },    /* Line  4 - Accelerate */
-		{  3, soerocket,  0, 0, 1 },    /* Line  5 - Battle Star */
-		{  4, sobomb,     0, 0, 1 },    /* Line  6 - D. Bomb */
-		{  5, sopexplode, 0, 0, 1 },    /* Line  7 - Long Explosion */
-		/* Port 0x0F: */
-		{  6, sofire,     0, 0, 1 },    /* Line  0 - Shot */
-		{  7, soscoreup,  0, 0, 1 },    /* Line  1 - Bonus Up */
-		{ -1 },                                                 /* Line  2 - unused */
-		{  8, sowarp,     0, 0, 1 },    /* Line  3 - Warp */
-		{ -1 },                                                 /* Line  4 - unused */
-		{ -1 },                                                 /* Line  5 - unused */
-		{  9, sobirth,    0, 0, 1 },    /* Line  6 - Appearance UFO */
-		{ 10, sodamaged,  0, 0, 1 },    /* Line  7 - Black Hole */
+	/* Port 0x0E: */
+	{ -1 },                     /* Line  0 - background noise */
+	{ -1 },                     /* Line  1 - unused */
+	{ 1, soeexplode, 0, 0, 1 }, /* Line  2 - Short Explosion */
+	{ -1 },                     /* Line  3 - unused */
+	{ 2, soaccel, 0, 0, 1 },    /* Line  4 - Accelerate */
+	{ 3, soerocket, 0, 0, 1 },  /* Line  5 - Battle Star */
+	{ 4, sobomb, 0, 0, 1 },     /* Line  6 - D. Bomb */
+	{ 5, sopexplode, 0, 0, 1 }, /* Line  7 - Long Explosion */
+	/* Port 0x0F: */
+	{ 6, sofire, 0, 0, 1 },     /* Line  0 - Shot */
+	{ 7, soscoreup, 0, 0, 1 },  /* Line  1 - Bonus Up */
+	{ -1 },                     /* Line  2 - unused */
+	{ 8, sowarp, 0, 0, 1 },     /* Line  3 - Warp */
+	{ -1 },                     /* Line  4 - unused */
+	{ -1 },                     /* Line  5 - unused */
+	{ 9, sobirth, 0, 0, 1 },    /* Line  6 - Appearance UFO */
+	{ 10, sodamaged, 0, 0, 1 }, /* Line  7 - Black Hole */
 };
 
-WRITE8_HANDLER( spaceod_audio_ports_w )
+WRITE8_HANDLER(spaceod_audio_ports_w)
 {
-		int line;
-		int noise;
+	int line;
+	int noise;
 
-		for (line = 0;line < 8;line++)
-		{
-				noise = 8 * offset + line;
+	for (line = 0; line < 8; line++) {
+		noise = 8 * offset + line;
 
-				if (spaceod_sa[noise].channel != -1)
-				{
-						/* trigger sound */
-						if ((data & (1 << line)) == 0)
-						{
-								if (spaceod_sa[noise].restartable || !sample_playing(spaceod_sa[noise].channel))
-										sample_start(spaceod_sa[noise].channel, spaceod_sa[noise].num, spaceod_sa[noise].looped);
-						}
-						else
-						{
-								if (sample_playing(spaceod_sa[noise].channel) && spaceod_sa[noise].stoppable)
-										sample_stop(spaceod_sa[noise].channel);
-						}
-				}
+		if (spaceod_sa[noise].channel != -1) {
+			/* trigger sound */
+			if ((data & (1 << line)) == 0) {
+				if (spaceod_sa[noise].restartable || !sample_playing(spaceod_sa[noise].channel))
+					sample_start(spaceod_sa[noise].channel, spaceod_sa[noise].num, spaceod_sa[noise].looped);
+			} else {
+				if (sample_playing(spaceod_sa[noise].channel) && spaceod_sa[noise].stoppable)
+					sample_stop(spaceod_sa[noise].channel);
+			}
 		}
+	}
 }
 
 /*
@@ -356,27 +337,24 @@ static unsigned int port_8255_c47 = 0;
 static unsigned int port_7751_p27 = 0;
 static unsigned int rom_offset = 0;
 
-const char *monsterb_sample_names[] =
+const char* monsterb_sample_names[] =
 {
-		"*monsterb",
-		"zap.wav","jumpdown.wav",
-		0
+	"*monsterb",
+	"zap.wav", "jumpdown.wav",
+	0
 };
 
-enum
-{
-		mbzap = 0,mbjumpdown
+enum {
+	mbzap = 0, mbjumpdown
 };
-
 
 /**
  * Monster Bash uses an 8255 to control the sounds, much like Zaxxon
  */
-WRITE8_HANDLER( monsterb_audio_8255_w )
+WRITE8_HANDLER(monsterb_audio_8255_w)
 {
 	/* Port A controls the special TMS3617 music chip */
-	if (offset == 0)
-	{
+	if (offset == 0) {
 		int enable_val;
 
 		/* Lower four data lines get decoded into 13 control lines */
@@ -387,19 +365,17 @@ WRITE8_HANDLER( monsterb_audio_8255_w )
 		tms3617_enable_w(0, enable_val >> 2);
 	}
 	/* Port B controls the two discrete sound circuits */
-	else if (offset == 1)
-	{
+	else if (offset == 1) {
 		if (!(data & 0x01))
 			sample_start(0, mbzap, 0);
 
 		if (!(data & 0x02))
 			sample_start(1, mbjumpdown, 0);
 
-        /* TODO: D7 on Port B might affect TMS3617 output (mute?) */
+		/* TODO: D7 on Port B might affect TMS3617 output (mute?) */
 	}
 	/* Port C controls a NEC7751, which is an 8048 CPU with onboard ROM */
-	else if (offset == 2)
-	{
+	else if (offset == 2) {
 		/* D0-D2 = P24-P26, D3 = INT */
 		port_8255_c03 = data & 0x0F;
 		if ((data & 0x08) == 0)
@@ -409,26 +385,25 @@ WRITE8_HANDLER( monsterb_audio_8255_w )
 
 	}
 	/* Write to 8255 control port, this should be 0x80 for "simple mode" */
-	else
-	{
+	else {
 		if (data != 0x80)
-			logerror("8255 Control Port Write = %02X\n",data);
+			logerror("8255 Control Port Write = %02X\n", data);
 	}
 }
 
-READ8_HANDLER( monsterb_audio_8255_r )
+READ8_HANDLER(monsterb_audio_8255_r)
 {
 	/* Only PC4 is hooked up */
 	/* 0x00 = BUSY, 0x10 = NOT BUSY */
-	return (port_8255_c47 & 0x10);
+	return port_8255_c47 & 0x10;
 }
 
 /**
  * Read from BUS
  */
-READ8_HANDLER( monsterb_sh_rom_r )
+READ8_HANDLER(monsterb_sh_rom_r)
 {
-	unsigned char *sound_rom = memory_region(REGION_SOUND1);
+	unsigned char* sound_rom = memory_region(REGION_SOUND1);
 
 	return sound_rom[rom_offset];
 }
@@ -436,7 +411,7 @@ READ8_HANDLER( monsterb_sh_rom_r )
 /**
  * Read from T1
  */
-READ8_HANDLER( monsterb_sh_t1_r )
+READ8_HANDLER(monsterb_sh_t1_r)
 {
 	/* Labelled as "TEST", connected to ground */
 	return 0;
@@ -445,7 +420,7 @@ READ8_HANDLER( monsterb_sh_t1_r )
 /**
  * Read from P2
  */
-READ8_HANDLER( monsterb_sh_command_r )
+READ8_HANDLER(monsterb_sh_command_r)
 {
 	/* 8255's PC0-2 connects to 7751's S0-2 (P24-P26 on an 8048) */
 	return ((port_8255_c03 & 0x07) << 4) | port_7751_p27;
@@ -454,15 +429,15 @@ READ8_HANDLER( monsterb_sh_command_r )
 /**
  * Write to P1
  */
-WRITE8_HANDLER( monsterb_sh_dac_w )
+WRITE8_HANDLER(monsterb_sh_dac_w)
 {
-	DAC_data_w(0,data);
+	DAC_data_w(0, data);
 }
 
 /**
  * Write to P2
  */
-WRITE8_HANDLER( monsterb_sh_busy_w )
+WRITE8_HANDLER(monsterb_sh_busy_w)
 {
 	/*
 	 * 8255's PC0-2 connects to 7751's S0-2 (P24-P26 on an 8048)
@@ -476,7 +451,7 @@ WRITE8_HANDLER( monsterb_sh_busy_w )
 /**
  * Write to P4
  */
-WRITE8_HANDLER( monsterb_sh_offset_a0_a3_w )
+WRITE8_HANDLER(monsterb_sh_offset_a0_a3_w)
 {
 	rom_offset = (rom_offset & 0x1FF0) | (data & 0x0F);
 }
@@ -484,7 +459,7 @@ WRITE8_HANDLER( monsterb_sh_offset_a0_a3_w )
 /**
  * Write to P5
  */
-WRITE8_HANDLER( monsterb_sh_offset_a4_a7_w )
+WRITE8_HANDLER(monsterb_sh_offset_a4_a7_w)
 {
 	rom_offset = (rom_offset & 0x1F0F) | ((data & 0x0F) << 4);
 }
@@ -492,7 +467,7 @@ WRITE8_HANDLER( monsterb_sh_offset_a4_a7_w )
 /**
  * Write to P6
  */
-WRITE8_HANDLER( monsterb_sh_offset_a8_a11_w )
+WRITE8_HANDLER(monsterb_sh_offset_a8_a11_w)
 {
 	rom_offset = (rom_offset & 0x10FF) | ((data & 0x0F) << 8);
 }
@@ -500,7 +475,7 @@ WRITE8_HANDLER( monsterb_sh_offset_a8_a11_w )
 /**
  * Write to P7
  */
-WRITE8_HANDLER( monsterb_sh_rom_select_w )
+WRITE8_HANDLER(monsterb_sh_rom_select_w)
 {
 	rom_offset = (rom_offset & 0x0FFF);
 

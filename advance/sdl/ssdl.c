@@ -69,13 +69,13 @@ struct soundb_sdl_context {
 	SDL_AudioSpec info;
 #if SDL_MAJOR_VERSION == 3
 	SDL_AudioStream* stream;
-	unsigned samples; /**< Estimated device fragment in input frames. */
+	unsigned samples;           /**< Estimated device fragment in input frames. */
 	unsigned requested_samples; /**< Fragment requested when opening the device. */
 #endif
 
-	unsigned fifo_pos; /**< Position of the first sample to play. */
-	unsigned fifo_mac; /**< Number of samples (for all channels) stored. */
-	unsigned fifo_size; /**< Size of the fifo in samples, a power of 2. */
+	unsigned fifo_pos;    /**< Position of the first sample to play. */
+	unsigned fifo_mac;    /**< Number of samples (for all channels) stored. */
+	unsigned fifo_size;   /**< Size of the fifo in samples, a power of 2. */
 	adv_sample* fifo_map; /**< Fifo data. */
 
 	adv_bool started_flag; /**< Samples written by the user, after it underflows are reported. */

@@ -12,3 +12,4 @@
 CASSETTE_FORMATLIST_EXTERN(uef_cassette_formats);
 
 #endif /* UEF_CAS_H */
+

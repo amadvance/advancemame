@@ -48,8 +48,8 @@ int vbe3_set(const card_crtc STACK_PTR* _cp, const card_mode STACK_PTR* cm, cons
 {
 	card_crtc cp = *_cp;
 
-	unsigned hde; /* horizontal display end */
-	unsigned vde; /* vertical display end */
+	unsigned hde;   /* horizontal display end */
+	unsigned vde;   /* vertical display end */
 	unsigned x_mul; /* x_mul = Horizontal Display End * HBASE / WIDTH */
 	unsigned y_mul; /* y_mul = Verical Display End * VBASE / HEIGHT */
 	unsigned y_add;
@@ -64,17 +64,17 @@ int vbe3_set(const card_crtc STACK_PTR* _cp, const card_mode STACK_PTR* cm, cons
 	hde += 1;
 	hde *= 8;
 	if (hde == co->width) {
-		x_mul = 1*HBASE;
-	} else if (hde == 2*co->width) {
-		x_mul = 2*HBASE;
-	} else if (hde == 4*co->width) {
-		x_mul = 4*HBASE;
-	} else if (hde == 8*co->width) {
-		x_mul = 8*HBASE;
-	} else if (hde == 16*co->width) {
-		x_mul = 16*HBASE;
-	} else if (hde == 32*co->width) {
-		x_mul = 32*HBASE;
+		x_mul = 1 * HBASE;
+	} else if (hde == 2 * co->width) {
+		x_mul = 2 * HBASE;
+	} else if (hde == 4 * co->width) {
+		x_mul = 4 * HBASE;
+	} else if (hde == 8 * co->width) {
+		x_mul = 8 * HBASE;
+	} else if (hde == 16 * co->width) {
+		x_mul = 16 * HBASE;
+	} else if (hde == 32 * co->width) {
+		x_mul = 32 * HBASE;
 	} else {
 		CARD_LOG(("vbe3: HDE doesn't match, width:%d, hde:%d\n", co->width, hde));
 		return 0;
@@ -87,29 +87,29 @@ int vbe3_set(const card_crtc STACK_PTR* _cp, const card_mode STACK_PTR* cm, cons
 	vde |= (r << 7) & 0x100;
 	vde |= (r << 3) & 0x200;
 	vde += 1;
-	if (vde == co->height/2) {
-		y_mul = VBASE/2;
+	if (vde == co->height / 2) {
+		y_mul = VBASE / 2;
 		y_add = 0;
-	} else if (vde == co->height/2+1) {
-		y_mul = VBASE/2;
+	} else if (vde == co->height / 2 + 1) {
+		y_mul = VBASE / 2;
 		y_add = 1;
 	} else if (vde == co->height) {
-		y_mul = 1*VBASE;
+		y_mul = 1 * VBASE;
 		y_add = 0;
-	} else if (vde == co->height+1) {
-		y_mul = 1*VBASE;
+	} else if (vde == co->height + 1) {
+		y_mul = 1 * VBASE;
 		y_add = 1;
-	} else if (vde == 2*co->height) {
-		y_mul = 2*VBASE;
+	} else if (vde == 2 * co->height) {
+		y_mul = 2 * VBASE;
 		y_add = 0;
-	} else if (vde == 2*co->height+1) {
-		y_mul = 2*VBASE;
+	} else if (vde == 2 * co->height + 1) {
+		y_mul = 2 * VBASE;
 		y_add = 1;
-	} else if (vde == 4*co->height) {
-		y_mul = 4*VBASE;
+	} else if (vde == 4 * co->height) {
+		y_mul = 4 * VBASE;
 		y_add = 0;
-	} else if (vde == 4*co->height+1) {
-		y_mul = 4*VBASE;
+	} else if (vde == 4 * co->height + 1) {
+		y_mul = 4 * VBASE;
 		y_add = 1;
 	} else {
 		CARD_LOG(("vbe3: VDE doesn't match, height:%d, vde:%d\n", co->height, vde));
@@ -153,3 +153,4 @@ int vbe3_set(const card_crtc STACK_PTR* _cp, const card_mode STACK_PTR* cm, cons
 void vbe3_reset(void)
 {
 }
+

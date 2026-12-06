@@ -51,8 +51,8 @@
 #include <conio.h>
 
 struct target_context {
-	unsigned size_x; /**< Screen size. 0 if not detectable. */
-	unsigned size_y; /**< Screen size. 0 if not detectable. */
+	unsigned size_x;   /**< Screen size. 0 if not detectable. */
+	unsigned size_y;   /**< Screen size. 0 if not detectable. */
 	unsigned aspect_x; /**< Screen aspect. 0 if not detectable. */
 	unsigned aspect_y; /**< Screen aspect. 0 if not detectable. */
 #ifdef USE_VIDEO
@@ -625,17 +625,17 @@ void target_out_va(const char* text, va_list arg)
 	vfprintf(stdout, text, arg);
 }
 
-void target_err_va(const char *text, va_list arg)
+void target_err_va(const char* text, va_list arg)
 {
 	vfprintf(stdout, text, arg);
 }
 
-void target_nfo_va(const char *text, va_list arg)
+void target_nfo_va(const char* text, va_list arg)
 {
 	vfprintf(stdout, text, arg);
 }
 
-void target_out(const char *text, ...)
+void target_out(const char* text, ...)
 {
 	va_list arg;
 	va_start(arg, text);
@@ -643,7 +643,7 @@ void target_out(const char *text, ...)
 	va_end(arg);
 }
 
-void target_err(const char *text, ...)
+void target_err(const char* text, ...)
 {
 	va_list arg;
 	va_start(arg, text);
@@ -651,7 +651,7 @@ void target_err(const char *text, ...)
 	va_end(arg);
 }
 
-void target_nfo(const char *text, ...)
+void target_nfo(const char* text, ...)
 {
 	va_list arg;
 	va_start(arg, text);
@@ -677,11 +677,11 @@ void target_signal(int signum, void* info, void* context)
 	} else {
 
 		switch (signum) {
-		case SIGILL: cprintf("Signal SIGILL\n\r"); break;
-		case SIGFPE: cprintf("Signal SIGFPE\n\r"); break;
-		case SIGSEGV: cprintf("Signal SIGSEGV\n\r"); break;
-		case SIGABRT: cprintf("Signal SIGABRT\n\r"); break;
-		default: cprintf("Signal %d\n\r", signum); break;
+		case SIGILL : cprintf("Signal SIGILL\n\r"); break;
+		case SIGFPE : cprintf("Signal SIGFPE\n\r"); break;
+		case SIGSEGV : cprintf("Signal SIGSEGV\n\r"); break;
+		case SIGABRT : cprintf("Signal SIGABRT\n\r"); break;
+		default : cprintf("Signal %d\n\r", signum); break;
 		}
 		cprintf("Compiled %s, %s\n\r", __DATE__, __TIME__);
 

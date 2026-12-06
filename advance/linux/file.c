@@ -47,15 +47,15 @@
 #endif
 
 struct file_context {
-	char file_abs_buffer[FILE_MAXPATH]; /**< Absolute path returned by file_abs_buffer. */
-	char data_dir_buffer[FILE_MAXPATH]; /**< Data directory. */
-	char home_dir_buffer[FILE_MAXPATH]; /**< Home directory. */
+	char file_abs_buffer[FILE_MAXPATH];    /**< Absolute path returned by file_abs_buffer. */
+	char data_dir_buffer[FILE_MAXPATH];    /**< Data directory. */
+	char home_dir_buffer[FILE_MAXPATH];    /**< Home directory. */
 	char current_dir_buffer[FILE_MAXPATH]; /**< Current directory. */
-	char dir_buffer[FILE_MAXPATH]; /**< Static buffer for the returned strings. */
-	char file_host_buffer[FILE_MAXPATH]; /**< Static buffer for the returned strings. */
-	char file_data_buffer[FILE_MAXPATH]; /**< Static buffer for the returned strings. */
-	char file_home_buffer[FILE_MAXPATH]; /**< Static buffer for the returned strings. */
-	char list_buffer[FILE_MAXPATH * 4]; /**< Static buffer for the returned strings. */
+	char dir_buffer[FILE_MAXPATH];         /**< Static buffer for the returned strings. */
+	char file_host_buffer[FILE_MAXPATH];   /**< Static buffer for the returned strings. */
+	char file_data_buffer[FILE_MAXPATH];   /**< Static buffer for the returned strings. */
+	char file_home_buffer[FILE_MAXPATH];   /**< Static buffer for the returned strings. */
+	char list_buffer[FILE_MAXPATH * 4];    /**< Static buffer for the returned strings. */
 };
 
 static struct file_context FL;
@@ -77,7 +77,6 @@ adv_error file_init(void)
 	/* clear the leading slash if present */
 	if (FL.current_dir_buffer[0] && FL.current_dir_buffer[strlen(FL.current_dir_buffer) - 1] == '/')
 		FL.current_dir_buffer[strlen(FL.current_dir_buffer) - 1] = 0;
-
 
 	/* root */
 	snprintf(FL.data_dir_buffer, sizeof(FL.data_dir_buffer), "%s", ADV_DATADIR);

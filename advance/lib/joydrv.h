@@ -42,9 +42,11 @@
 #include "conf.h"
 #include "joy.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /***************************************************************************/
 /* Driver */
@@ -62,7 +64,7 @@ extern "C" {
  * This struct abstract all the driver funtionalities.
  */
 typedef struct joystickb_driver_struct {
-	const char* name; /**< Name of the driver */
+	const char* name;             /**< Name of the driver */
 	const adv_device* device_map; /**< List of supported devices */
 
 	/** Load the configuration options. Call before init() */
@@ -72,9 +74,9 @@ typedef struct joystickb_driver_struct {
 	void (*reg)(adv_conf* context);
 
 	adv_error (*init)(int device_id); /**< Initialize the driver */
-	void (*done)(void); /**< Deinitialize the driver */
-	adv_error (*enable)(void); /**< Enable the driver */
-	void (*disable)(void); /**< Disable the driver */
+	void (*done)(void);               /**< Deinitialize the driver */
+	adv_error (*enable)(void);        /**< Enable the driver */
+	void (*disable)(void);            /**< Disable the driver */
 
 	unsigned (*flags)(void); /**< Get the capabilities of the driver */
 
@@ -196,9 +198,11 @@ int joystickb_poll(void);
  */
 const char* joystickb_name(void);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

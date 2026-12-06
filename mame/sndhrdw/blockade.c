@@ -11,11 +11,11 @@
  * along with proper mixing and volume control
  */
 
-#define BLOCKADE_NOTE_DATA 		NODE_01
-#define BLOCKADE_NOTE      		NODE_02
+#define BLOCKADE_NOTE_DATA NODE_01
+#define BLOCKADE_NOTE      NODE_02
 
 DISCRETE_SOUND_START(blockade_discrete_interface)
-	DISCRETE_INPUT_DATA  (BLOCKADE_NOTE_DATA)
+	DISCRETE_INPUT_DATA(BLOCKADE_NOTE_DATA)
 
 	/* Note sound is created by a divider circuit. */
 	/* The master clock is the 93681.5 Hz, from the */
@@ -34,32 +34,33 @@ DISCRETE_SOUND_START(blockade_discrete_interface)
 	DISCRETE_OUTPUT(NODE_10, 7500)
 DISCRETE_SOUND_END
 
-WRITE8_HANDLER( blockade_sound_freq_w )
+WRITE8_HANDLER(blockade_sound_freq_w)
 {
 	discrete_sound_w(BLOCKADE_NOTE_DATA, data);
-    return;
+	return;
 }
 
-WRITE8_HANDLER( blockade_env_on_w )
+WRITE8_HANDLER(blockade_env_on_w)
 {
-    sample_start(0,0,0);
-    return;
+	sample_start(0, 0, 0);
+	return;
 }
 
-WRITE8_HANDLER( blockade_env_off_w )
+WRITE8_HANDLER(blockade_env_off_w)
 {
-    return;
+	return;
 }
 
-static const char *blockade_sample_names[] =
+static const char* blockade_sample_names[] =
 {
-    "*blockade",
-    "boom.wav",
-    0   /* end of array */
+	"*blockade",
+	"boom.wav",
+	0 /* end of array */
 };
 
 struct Samplesinterface blockade_samples_interface =
 {
-    1,	/* 1 channel */
+	1, /* 1 channel */
 	blockade_sample_names
 };
+

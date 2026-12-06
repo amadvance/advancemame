@@ -10,42 +10,31 @@
 #include "memory.h"
 #include "timer.h"
 
-
-
 typedef struct _cpu_config cpu_config;
-struct _cpu_config
-{
-	int			cpu_type;					/* index for the CPU type */
-	int			cpu_flags;					/* flags; see #defines below */
-	int			cpu_clock;					/* in Hertz */
+struct _cpu_config {
+	int cpu_type;                                     /* index for the CPU type */
+	int cpu_flags;                                    /* flags; see #defines below */
+	int cpu_clock;                                    /* in Hertz */
 	construct_map_t construct_map[ADDRESS_SPACES][2]; /* 2 memory maps per address space */
-	void 		(*vblank_interrupt)(void);	/* for interrupts tied to VBLANK */
-	int 		vblank_interrupts_per_frame;/* usually 1 */
-	void 		(*timed_interrupt)(void);	/* for interrupts not tied to VBLANK */
-	double 		timed_interrupt_period;		/* period for periodic interrupts */
-	void *		reset_param;				/* parameter for cpu_reset */
-	const char *tag;
+	void (*vblank_interrupt)(void);                   /* for interrupts tied to VBLANK */
+	int vblank_interrupts_per_frame;                  /* usually 1 */
+	void (*timed_interrupt)(void);                    /* for interrupts not tied to VBLANK */
+	double timed_interrupt_period;                    /* period for periodic interrupts */
+	void* reset_param;                                /* parameter for cpu_reset */
+	const char* tag;
 };
 
-
-
-enum
-{
+enum {
 	/* set this flag to disable execution of a CPU (if one is there for documentation */
 	/* purposes only, for example */
 	CPU_DISABLE = 0x0001
 };
-
-
-
 
 /* Prepare CPUs for execution */
 int cpuexec_init(void);
 
 /* Execute for a single timeslice */
 void cpuexec_timeslice(void);
-
-
 
 /* bang on the watchdog */
 void watchdog_reset(void);
@@ -54,17 +43,14 @@ void watchdog_reset(void);
 /* timer is set to reset state when going from disable to enable */
 void watchdog_enable(int enable);
 
-
-
 /* Suspension reasons */
-enum
-{
-	SUSPEND_REASON_HALT 	= 0x0001,
-	SUSPEND_REASON_RESET 	= 0x0002,
-	SUSPEND_REASON_SPIN 	= 0x0004,
-	SUSPEND_REASON_TRIGGER 	= 0x0008,
-	SUSPEND_REASON_DISABLE 	= 0x0010,
-	SUSPEND_ANY_REASON 		= ~0
+enum {
+	SUSPEND_REASON_HALT     = 0x0001,
+	SUSPEND_REASON_RESET    = 0x0002,
+	SUSPEND_REASON_SPIN     = 0x0004,
+	SUSPEND_REASON_TRIGGER  = 0x0008,
+	SUSPEND_REASON_DISABLE  = 0x0010,
+	SUSPEND_ANY_REASON              = ~0
 };
 
 /* Suspend the given CPU for a specific reason */
@@ -102,8 +88,6 @@ void cpunum_set_clockscale(int cpunum, double clockscale);
 /* Temporarily boosts the interleave factor */
 void cpu_boost_interleave(double timeslice_time, double boost_duration);
 
-
-
 /* Returns the number of cycles run so far this timeslice */
 int cycles_currently_ran(void);
 
@@ -126,8 +110,6 @@ void activecpu_eat_cycles(int cycles);
 
 /* Scales a given value by the ratio of fcount / fperiod */
 int cpu_scalebyfcount(int value);
-
-
 
 /* Recomputes the scanling timing after, e.g., a visible area change */
 void cpu_compute_scanline_timing(void);
@@ -152,8 +134,6 @@ int cpu_gethorzbeampos(void);
 /* Returns the current VBLANK state */
 int cpu_getvblank(void);
 
-
-
 /* generate a trigger now */
 void cpu_trigger(int trigger);
 
@@ -167,7 +147,7 @@ void cpu_triggerint(int cpunum);
 void cpu_spinuntil_trigger(int trigger);
 
 /* burn specified CPU cycles until a timer trigger */
-void cpunum_spinuntil_trigger( int cpunum, int trigger );
+void cpunum_spinuntil_trigger(int cpunum, int trigger);
 
 /* yield our timeslice until a timer trigger */
 void cpu_yielduntil_trigger(int trigger);
@@ -190,8 +170,6 @@ void cpu_spinuntil_time(double duration);
 /* yield our timeslice for a specific period of time */
 void cpu_yielduntil_time(double duration);
 
-
-
 /*
  * Returns the number of times the interrupt handler will be called before
  * the end of the current video frame. This is can be useful to interrupt
@@ -201,5 +179,5 @@ void cpu_yielduntil_time(double duration);
  */
 int cpu_getiloops(void);
 
+#endif  /* __CPUEXEC_H__ */
 
-#endif	/* __CPUEXEC_H__ */

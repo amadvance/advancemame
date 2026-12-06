@@ -9,12 +9,12 @@
 
 #include "cpuintrf.h"
 
-#define CDP1802_CYCLES_RESET 		8
-#define CDP1802_CYCLES_INIT			8
-#define CDP1802_CYCLES_FETCH		8
-#define CDP1802_CYCLES_EXECUTE		8
-#define CDP1802_CYCLES_DMA			8
-#define CDP1802_CYCLES_INTERRUPT	8
+#define CDP1802_CYCLES_RESET     8
+#define CDP1802_CYCLES_INIT      8
+#define CDP1802_CYCLES_FETCH     8
+#define CDP1802_CYCLES_EXECUTE   8
+#define CDP1802_CYCLES_DMA       8
+#define CDP1802_CYCLES_INTERRUPT 8
 
 enum {
 	CDP1802_INPUT_LINE_INT,
@@ -85,14 +85,13 @@ enum {
 	CDP1802_I,
 };
 
-void cdp1802_get_info(UINT32 state, union cpuinfo *info);
+void cdp1802_get_info(UINT32 state, union cpuinfo* info);
 
 #ifdef MAME_DEBUG
-offs_t cdp1802_dasm(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, int bytes_available);
+offs_t cdp1802_dasm(char* buffer, offs_t pc, UINT8* oprom, UINT8* opram, int bytes_available);
 #endif
 
-typedef struct
-{
+typedef struct {
 	UINT8 (*mode_r)(void);
 	UINT8 (*ef_r)(void);
 	void (*sc_w)(int state);
@@ -102,3 +101,4 @@ typedef struct
 } CDP1802_CONFIG;
 
 #endif
+

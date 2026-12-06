@@ -82,8 +82,8 @@ static inline __attribute__((target("sse2"))) void internal_rgb_raw128_01_sse2(v
 }
 
 #define internal_rgb_raw128_12carry_sse2 internal_rgb_raw128_012carry_sse2
-#define internal_rgb_raw128_1_sse2 internal_rgb_raw128_01_sse2
-#define internal_rgb_raw128_2_sse2 internal_rgb_raw128_01_sse2
+#define internal_rgb_raw128_1_sse2       internal_rgb_raw128_01_sse2
+#define internal_rgb_raw128_2_sse2       internal_rgb_raw128_01_sse2
 
 static inline __attribute__((target("sse2"))) void internal_rgb_raw64_012carry_sse2(void* dst, const void* src, const void* mask, const void* carry, unsigned count)
 {
@@ -235,8 +235,8 @@ static inline void internal_rgb_raw128_01_neon(void* dst, const void* src, const
 }
 
 #define internal_rgb_raw128_12carry_neon internal_rgb_raw128_012carry_neon
-#define internal_rgb_raw128_1_neon internal_rgb_raw128_01_neon
-#define internal_rgb_raw128_2_neon internal_rgb_raw128_01_neon
+#define internal_rgb_raw128_1_neon       internal_rgb_raw128_01_neon
+#define internal_rgb_raw128_2_neon       internal_rgb_raw128_01_neon
 
 static inline void internal_rgb_raw64_012carry_neon(void* dst, const void* src, const void* mask, const void* carry, unsigned count)
 {
@@ -1056,19 +1056,19 @@ static void internal_rgb_triad16pix_set(const struct video_pipeline_target_struc
 	rgb_raw_mask4_compute(target, data + RGB_TRIAD16PIX_MASK_0_0_0, 0, 0x0000); /* factor 2^0 = 100% */
 	rgb_raw_mask4_compute(target, data + RGB_TRIAD16PIX_MASK_0_1_0, 1, 0x7777); /* factor 2^-1 = 50% */
 	rgb_raw_mask4_compute(target, data + RGB_TRIAD16PIX_MASK_0_2_0, 2, 0x7777); /* factor 2^-2 = 25% */
-	rgb_raw_carry4_compute(target, data + RGB_TRIAD16PIX_MASK_0_c_0, 0x7777); /* carry */
+	rgb_raw_carry4_compute(target, data + RGB_TRIAD16PIX_MASK_0_c_0, 0x7777);   /* carry */
 
 	/* type 1 */
 	rgb_raw_mask4_compute(target, data + RGB_TRIAD16PIX_MASK_1_0_0, 0, 0x2140); /* factor 2^0 = 100% */
 	rgb_raw_mask4_compute(target, data + RGB_TRIAD16PIX_MASK_1_1_0, 1, 0x5637); /* factor 2^-1 = 50% */
 	rgb_raw_mask4_compute(target, data + RGB_TRIAD16PIX_MASK_1_2_0, 2, 0x5637); /* factor 2^-2 = 25% */
-	rgb_raw_carry4_compute(target, data + RGB_TRIAD16PIX_MASK_1_c_0, 0x5637); /* carry */
+	rgb_raw_carry4_compute(target, data + RGB_TRIAD16PIX_MASK_1_c_0, 0x5637);   /* carry */
 
 	/* type 2 */
 	rgb_raw_mask4_compute(target, data + RGB_TRIAD16PIX_MASK_2_0_0, 0, 0x0214); /* factor 2^0 = 100% */
 	rgb_raw_mask4_compute(target, data + RGB_TRIAD16PIX_MASK_2_1_0, 1, 0x7563); /* factor 2^-1 = 50% */
 	rgb_raw_mask4_compute(target, data + RGB_TRIAD16PIX_MASK_2_2_0, 2, 0x7563); /* factor 2^-2 = 25% */
-	rgb_raw_carry4_compute(target, data + RGB_TRIAD16PIX_MASK_2_c_0, 0x7563); /* carry */
+	rgb_raw_carry4_compute(target, data + RGB_TRIAD16PIX_MASK_2_c_0, 0x7563);   /* carry */
 }
 
 #if defined(CONFIG_X86)
@@ -1671,37 +1671,37 @@ static void internal_rgb_triad6pix_set(const struct video_pipeline_target_struct
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD6PIX_MASK_0_0_0, 0, 0x14); /* factor 2^0 = 100% */
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD6PIX_MASK_0_1_0, 1, 0x63); /* factor 2^-1 = 50% */
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD6PIX_MASK_0_2_0, 2, 0x63); /* factor 2^-2 = 25% */
-	rgb_raw_carry2_compute(target, data + RGB_TRIAD6PIX_MASK_0_c_0, 0x63); /* carry */
+	rgb_raw_carry2_compute(target, data + RGB_TRIAD6PIX_MASK_0_c_0, 0x63);   /* carry */
 
 	/* type 1 */
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD6PIX_MASK_1_0_0, 0, 0x12); /* factor 2^0 = 100% */
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD6PIX_MASK_1_1_0, 1, 0x65); /* factor 2^-1 = 50% */
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD6PIX_MASK_1_2_0, 2, 0x65); /* factor 2^-2 = 25% */
-	rgb_raw_carry2_compute(target, data + RGB_TRIAD6PIX_MASK_1_c_0, 0x65); /* carry */
+	rgb_raw_carry2_compute(target, data + RGB_TRIAD6PIX_MASK_1_c_0, 0x65);   /* carry */
 
 	/* type 2 */
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD6PIX_MASK_2_0_0, 0, 0x42); /* factor 2^0 = 100% */
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD6PIX_MASK_2_1_0, 1, 0x35); /* factor 2^-1 = 50% */
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD6PIX_MASK_2_2_0, 2, 0x35); /* factor 2^-2 = 25% */
-	rgb_raw_carry2_compute(target, data + RGB_TRIAD6PIX_MASK_2_c_0, 0x35); /* carry */
+	rgb_raw_carry2_compute(target, data + RGB_TRIAD6PIX_MASK_2_c_0, 0x35);   /* carry */
 
 	/* type 3 */
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD6PIX_MASK_3_0_0, 0, 0x41); /* factor 2^0 = 100% */
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD6PIX_MASK_3_1_0, 1, 0x36); /* factor 2^-1 = 50% */
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD6PIX_MASK_3_2_0, 2, 0x36); /* factor 2^-2 = 25% */
-	rgb_raw_carry2_compute(target, data + RGB_TRIAD6PIX_MASK_3_c_0, 0x36); /* carry */
+	rgb_raw_carry2_compute(target, data + RGB_TRIAD6PIX_MASK_3_c_0, 0x36);   /* carry */
 
 	/* type 4 */
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD6PIX_MASK_4_0_0, 0, 0x21); /* factor 2^0 = 100% */
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD6PIX_MASK_4_1_0, 1, 0x56); /* factor 2^-1 = 50% */
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD6PIX_MASK_4_2_0, 2, 0x56); /* factor 2^-2 = 25% */
-	rgb_raw_carry2_compute(target, data + RGB_TRIAD6PIX_MASK_4_c_0, 0x56); /* carry */
+	rgb_raw_carry2_compute(target, data + RGB_TRIAD6PIX_MASK_4_c_0, 0x56);   /* carry */
 
 	/* type 5 */
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD6PIX_MASK_5_0_0, 0, 0x24); /* factor 2^0 = 100% */
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD6PIX_MASK_5_1_0, 1, 0x53); /* factor 2^-1 = 50% */
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD6PIX_MASK_5_2_0, 2, 0x53); /* factor 2^-2 = 25% */
-	rgb_raw_carry2_compute(target, data + RGB_TRIAD6PIX_MASK_5_c_0, 0x53); /* carry */
+	rgb_raw_carry2_compute(target, data + RGB_TRIAD6PIX_MASK_5_c_0, 0x53);   /* carry */
 }
 
 #if defined(CONFIG_X86)
@@ -2085,19 +2085,19 @@ static void internal_rgb_triad3pix_set(const struct video_pipeline_target_struct
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD3PIX_MASK_0_0_0, 0, 0x41); /* factor 2^0 = 100% */
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD3PIX_MASK_0_1_0, 1, 0x36); /* factor 2^-1 = 50% */
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD3PIX_MASK_0_2_0, 2, 0x36); /* factor 2^-2 = 25% */
-	rgb_raw_carry2_compute(target, data + RGB_TRIAD3PIX_MASK_0_c_0, 0x36); /* carry */
+	rgb_raw_carry2_compute(target, data + RGB_TRIAD3PIX_MASK_0_c_0, 0x36);   /* carry */
 
 	/* type 1 */
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD3PIX_MASK_1_0_0, 0, 0x24); /* factor 2^0 = 100% */
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD3PIX_MASK_1_1_0, 1, 0x53); /* factor 2^-1 = 50% */
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD3PIX_MASK_1_2_0, 2, 0x53); /* factor 2^-2 = 25% */
-	rgb_raw_carry2_compute(target, data + RGB_TRIAD3PIX_MASK_1_c_0, 0x53); /* carry */
+	rgb_raw_carry2_compute(target, data + RGB_TRIAD3PIX_MASK_1_c_0, 0x53);   /* carry */
 
 	/* type 2 */
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD3PIX_MASK_2_0_0, 0, 0x12); /* factor 2^0 = 100% */
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD3PIX_MASK_2_1_0, 1, 0x65); /* factor 2^-1 = 50% */
 	rgb_raw_mask2_compute(target, data + RGB_TRIAD3PIX_MASK_2_2_0, 2, 0x65); /* factor 2^-2 = 25% */
-	rgb_raw_carry2_compute(target, data + RGB_TRIAD3PIX_MASK_2_c_0, 0x65); /* carry */
+	rgb_raw_carry2_compute(target, data + RGB_TRIAD3PIX_MASK_2_c_0, 0x65);   /* carry */
 }
 
 #if defined(CONFIG_X86)

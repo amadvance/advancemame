@@ -68,191 +68,191 @@
 #include "includes/corvushd.h"
 #include "timer.h"
 
-#define VERBOSE 0
-#define VERBOSE_RESPONSES 0
-#define VERSION 1
-#define MAX_COMMAND_SIZE 4096	/* The maximum size of a command packet (the controller only has 5K of RAM...) */
-#define SPARE_TRACKS 7			/* This is a Rev B drive, so 7 it is */
-#define CALLBACK_CTH_MODE 1		/* Set to Controller-to-Host mode when callback fires */
-#define CALLBACK_HTC_MODE 2		/* Set to Host-to-Controller mode when callback fires */
-#define CALLBACK_SAME_MODE 3	/* Leave mode the same when callback fires */
-#define CALLBACK_TIMEOUT 4		/* Four seconds have elapsed.  We're timing out */
-#define TRACK_SEEK_TIME 1667	/* Track-to-track seek time in microseconds (Maximum Access Time / Total Cylinders) */
-#define INTERBYTE_DELAY 5		/* Inter-byte delay in microseconds communicating between controller and host */
-#define INTERSECTOR_DELAY 25000	/* 25ms delay between sectors (4800 RPM = 80 Rev/Second.  Maximum 2 sectors transferred / Rev) */
+#define VERBOSE            0
+#define VERBOSE_RESPONSES  0
+#define VERSION            1
+#define MAX_COMMAND_SIZE   4096  /* The maximum size of a command packet (the controller only has 5K of RAM...) */
+#define SPARE_TRACKS       7     /* This is a Rev B drive, so 7 it is */
+#define CALLBACK_CTH_MODE  1     /* Set to Controller-to-Host mode when callback fires */
+#define CALLBACK_HTC_MODE  2     /* Set to Host-to-Controller mode when callback fires */
+#define CALLBACK_SAME_MODE 3     /* Leave mode the same when callback fires */
+#define CALLBACK_TIMEOUT   4     /* Four seconds have elapsed.  We're timing out */
+#define TRACK_SEEK_TIME    1667  /* Track-to-track seek time in microseconds (Maximum Access Time / Total Cylinders) */
+#define INTERBYTE_DELAY    5     /* Inter-byte delay in microseconds communicating between controller and host */
+#define INTERSECTOR_DELAY  25000 /* 25ms delay between sectors (4800 RPM = 80 Rev/Second.  Maximum 2 sectors transferred / Rev) */
 
 /* Structures */
 
 /* Sector addressing scheme for Rev B/H drives used in various commands (Called a DADR in the docs) */
 typedef struct {
 	UINT8 address_msn_and_drive; /* Most significant nibble: Most signficant nibble of sector address, Least significant nibble: Drive # */
-	UINT8 address_lsb;			/* Least significant byte of sector address */
-	UINT8 address_mid;			/* Middle byte of sector address */
+	UINT8 address_lsb;           /* Least significant byte of sector address */
+	UINT8 address_mid;           /* Middle byte of sector address */
 } dadr_t;
 
 /* Controller structure */
 typedef struct {
-	UINT8	status;				/* Controller status byte (DIRECTION + BUSY/READY) */
-	char	prep_mode;			/* Whether the controller is in Prep Mode or not */
+	UINT8 status;   /* Controller status byte (DIRECTION + BUSY/READY) */
+	char prep_mode; /* Whether the controller is in Prep Mode or not */
 	/* Physical drive info */
-	UINT8	sectors_per_track;	/* Number of sectors per track for this drive */
-	UINT8	tracks_per_cylinder; /* Number of tracks per cylinder (heads) */
-	UINT16	cylinders_per_drive; /* Number of cylinders per drive */
+	UINT8 sectors_per_track;    /* Number of sectors per track for this drive */
+	UINT8 tracks_per_cylinder;  /* Number of tracks per cylinder (heads) */
+	UINT16 cylinders_per_drive; /* Number of cylinders per drive */
 	/* Command Processing */
-	UINT16	offset;				/* Current offset into raw_data buffer */
-	char	awaiting_modifier;	/* We've received a two-byte command and we're waiting for the mod */
-	UINT16	recv_bytes;			/* Number of bytes expected to be received from Host */
-	UINT16	xmit_bytes;			/* Number of bytes expected to be transmitted to host */
+	UINT16 offset;          /* Current offset into raw_data buffer */
+	char awaiting_modifier; /* We've received a two-byte command and we're waiting for the mod */
+	UINT16 recv_bytes;      /* Number of bytes expected to be received from Host */
+	UINT16 xmit_bytes;      /* Number of bytes expected to be transmitted to host */
 	/* Timing-related values */
-	UINT16	last_cylinder;		/* Last cylinder accessed - for calculating seek times */
-	UINT32	delay;				/* Delay in microseconds for callback */
-	mame_timer	*timeout_timer;	/* Four-second timer for timeouts */
+	UINT16 last_cylinder;      /* Last cylinder accessed - for calculating seek times */
+	UINT32 delay;              /* Delay in microseconds for callback */
+	mame_timer* timeout_timer; /* Four-second timer for timeouts */
 
 	/* Union below represents both an input and output buffer and interpretations of it */
 	union {
 		/* Raw Buffer */
-		UINT8		raw_data[MAX_COMMAND_SIZE];
+		UINT8 raw_data[MAX_COMMAND_SIZE];
 		/* Basic interpretation of code and modifier */
 		struct {
-			UINT8	code;		/* First byte of data is the code (command) */
-			UINT8	modifier;	/* Second byte of data is the modifier */
+			UINT8 code;     /* First byte of data is the code (command) */
+			UINT8 modifier; /* Second byte of data is the modifier */
 		} command;
 		/* Basic response code */
 		struct {
-			UINT8	status;		/* Status code returned by the command executed */
+			UINT8 status; /* Status code returned by the command executed */
 		} single_byte_response;
 		/* Read sector command */
 		struct {
-			UINT8	code;		/* Command code */
-			dadr_t	dadr;		/* Encoded drive and sector to read */
+			UINT8 code;  /* Command code */
+			dadr_t dadr; /* Encoded drive and sector to read */
 		} read_sector_command;
 		/* 128-byte Read Sector response */
 		struct {
-			UINT8	status;		/* Status code returned by command executed */
-			UINT8	data[128];	/* Data returned from read */
+			UINT8 status;    /* Status code returned by command executed */
+			UINT8 data[128]; /* Data returned from read */
 		} read_128_response;
 		/* 256-byte Read Sector response */
 		struct {
-			UINT8	status;		/* Status code returned by command executed */
-			UINT8	data[256];	/* Data returned from read */
+			UINT8 status;    /* Status code returned by command executed */
+			UINT8 data[256]; /* Data returned from read */
 		} read_256_reponse;
 		/* 512-byte Read Sector response */
 		struct {
-			UINT8	status;		/* Status code returned by command executed */
-			UINT8	data[512];	/* Data returned by read */
+			UINT8 status;    /* Status code returned by command executed */
+			UINT8 data[512]; /* Data returned by read */
 		} read_512_response;
 		/* Write 128-byte sector command */
 		struct {
-			UINT8	code;		/* Command code */
-			dadr_t	dadr;		/* Encoded drive and sector to write */
-			UINT8	data[128];	/* Data to be written */
+			UINT8 code;      /* Command code */
+			dadr_t dadr;     /* Encoded drive and sector to write */
+			UINT8 data[128]; /* Data to be written */
 		} write_128_command;
 		/* Write 256-byte sector command */
 		struct {
-			UINT8	code;		/* Command code */
-			dadr_t	dadr;		/* Encoded drive and sector to write */
-			UINT8	data[256];	/* Data to be written */
+			UINT8 code;      /* Command code */
+			dadr_t dadr;     /* Encoded drive and sector to write */
+			UINT8 data[256]; /* Data to be written */
 		} write_256_command;
 		/* Write 512-byte sector command */
 		struct {
-			UINT8	code;		/* Command Code */
-			dadr_t	dadr;		/* Encoded drive and sector to write */
-			UINT8	data[512];	/* Data to be written */
+			UINT8 code;      /* Command Code */
+			dadr_t dadr;     /* Encoded drive and sector to write */
+			UINT8 data[512]; /* Data to be written */
 		} write_512_command;
 		/* Semaphore Lock command */
 		struct {
-			UINT8	code;		/* Command code */
-			UINT8	modifier;	/* Command code modifier */
-			UINT8	name[8];	/* Semaphore name */
+			UINT8 code;     /* Command code */
+			UINT8 modifier; /* Command code modifier */
+			UINT8 name[8];  /* Semaphore name */
 		} lock_semaphore_command;
 		/* Semaphore Unlock command */
 		struct {
-			UINT8	code;		/* Command code */
-			UINT8	modifier;	/* Command code modifier */
-			UINT8	name[8];	/* Semaphore name */
+			UINT8 code;     /* Command code */
+			UINT8 modifier; /* Command code modifier */
+			UINT8 name[8];  /* Semaphore name */
 		} unlock_semaphore_command;
 		/* Semaphore Lock/Unlock response */
 		struct {
-			UINT8	status;		/* Disk access status */
-			UINT8	result;		/* Semaphore action status */
-			UINT8	unused[10];	/* Unused */
+			UINT8 status;     /* Disk access status */
+			UINT8 result;     /* Semaphore action status */
+			UINT8 unused[10]; /* Unused */
 		} semaphore_locking_response;
 		/* Initialize Semaphore table command */
 		struct {
-			UINT8	code;		/* Command code */
-			UINT8	modifier;	/* Command code modifier */
-			UINT8	unused[3];	/* Unused */
+			UINT8 code;      /* Command code */
+			UINT8 modifier;  /* Command code modifier */
+			UINT8 unused[3]; /* Unused */
 		} init_semaphore_command;
 		/* Semaphore Status command */
 		struct {
-			UINT8	code;		/* Command code */
-			UINT8	modifier;	/* Command code modifier */
-			UINT8	zero_three;	/* Don't ask me... */
-			UINT8	unused[2];	/* Unused */
+			UINT8 code;       /* Command code */
+			UINT8 modifier;   /* Command code modifier */
+			UINT8 zero_three; /* Don't ask me... */
+			UINT8 unused[2];  /* Unused */
 		} semaphore_status_command;
 		/* Semaphore Status response */
 		struct {
-			UINT8	status;		/* Disk access status */
-			UINT8	table[256];	/* Contents of the semaphore table */
+			UINT8 status;     /* Disk access status */
+			UINT8 table[256]; /* Contents of the semaphore table */
 		} semaphore_status_response;
 		/* Get Drive Parameters command (0x10) */
 		struct {
-			UINT8	code;		/* Command code */
-			UINT8	drive;		/* Drive number (starts at 1) */
+			UINT8 code;  /* Command code */
+			UINT8 drive; /* Drive number (starts at 1) */
 		} get_drive_parameters_command;
 		/* Get Drive Parameters command response */
 		struct {
-			UINT8	status;						/* Status code returned by command executed */
-			UINT8	firmware[32];				/* Firmware message */
-			UINT8	rom_version;				/* ROM Version */
+			UINT8 status;       /* Status code returned by command executed */
+			UINT8 firmware[32]; /* Firmware message */
+			UINT8 rom_version;  /* ROM Version */
 			struct {
-				UINT8	sectors_per_track;		/* Sectors/Track */
-				UINT8	tracks_per_cylinder;	/* Tracks/Cylinder (heads) */
+				UINT8 sectors_per_track;   /* Sectors/Track */
+				UINT8 tracks_per_cylinder; /* Tracks/Cylinder (heads) */
 				struct {
-					UINT8	lsb;
-					UINT8	msb;
-				} cylinders_per_drive;			/* Byte-flipped Cylinders/Drive */
+					UINT8 lsb;
+					UINT8 msb;
+				} cylinders_per_drive; /* Byte-flipped Cylinders/Drive */
 			} track_info;
 			struct {
-				UINT8	lsb;					/* Least significant byte */
-				UINT8	midb;					/* Middle byte */
-				UINT8	msb;					/* Most significant byte */
-			} capacity;							/* 24-bit value, byte-flipped (lsb..msb) */
-			UINT8	unused[16];
-			UINT8	interleave;					/* Interleave factor */
+				UINT8 lsb;  /* Least significant byte */
+				UINT8 midb; /* Middle byte */
+				UINT8 msb;  /* Most significant byte */
+			} capacity; /* 24-bit value, byte-flipped (lsb..msb) */
+			UINT8 unused[16];
+			UINT8 interleave; /* Interleave factor */
 			struct {
-				UINT8	mux_parameters[12];
-				UINT8	pipe_name_table_ptr[2];	/* Pointer to table of 64 entries, 8 bytes each (table of names) */
-				UINT8	pipe_ptr_table_ptr[2];	/* Pointer to table of 64 entries, 8 bytes each.  See pp. 29 - Mass Storage GTI */
-				UINT8	pipe_area_size[2];		/* Size of pipe area (lsb, msb) */
+				UINT8 mux_parameters[12];
+				UINT8 pipe_name_table_ptr[2]; /* Pointer to table of 64 entries, 8 bytes each (table of names) */
+				UINT8 pipe_ptr_table_ptr[2];  /* Pointer to table of 64 entries, 8 bytes each.  See pp. 29 - Mass Storage GTI */
+				UINT8 pipe_area_size[2];      /* Size of pipe area (lsb, msb) */
 				struct {
-					UINT8	track_offset[2];
-				} vdo_table[7];					/* Virtual drive table */
-				UINT8	lsi11_vdo_table[8];
-				UINT8	lsi11_spare_table[8];
+					UINT8 track_offset[2];
+				} vdo_table[7]; /* Virtual drive table */
+				UINT8 lsi11_vdo_table[8];
+				UINT8 lsi11_spare_table[8];
 			} table_info;
-			UINT8	drive_number;				/* Physical drive number */
+			UINT8 drive_number; /* Physical drive number */
 			struct {
-				UINT8	lsb;					/* Least */
-				UINT8	midb;					/* Middle */
-				UINT8	msb;					/* Most */
-			} physical_capacity;				/* Physical capacity of drive */
+				UINT8 lsb;  /* Least */
+				UINT8 midb; /* Middle */
+				UINT8 msb;  /* Most */
+			} physical_capacity; /* Physical capacity of drive */
 		} drive_param_response;
 		/* 2-byte Boot command (0x14) */
 		struct {
-			UINT8	code;		/* Command code */
-			UINT8	boot_block;	/* Which boot block to read (0-7) */
+			UINT8 code;       /* Command code */
+			UINT8 boot_block; /* Which boot block to read (0-7) */
 		} old_boot_command;
 		/* Read Firmware command (Prep Mode 0x32) */
 		struct {
-			UINT8	code;		/* Command Code */
-			UINT8	encoded_h_s; /* Encoded Head (bits 7-5) / Sector (bits 4-0) */
+			UINT8 code;        /* Command Code */
+			UINT8 encoded_h_s; /* Encoded Head (bits 7-5) / Sector (bits 4-0) */
 		} read_firmware_command;
 		/* Write Firmware command (Prep Mode 0x33) */
 		struct {
-			UINT8	code;		/* Command Code */
-			UINT8	encoded_h_s; /* Encoded Head (bits 7-5) / Sector (bits 4-0) */
-			UINT8	data[512];	/* Data to be written */
+			UINT8 code;        /* Command Code */
+			UINT8 encoded_h_s; /* Encoded Head (bits 7-5) / Sector (bits 4-0) */
+			UINT8 data[512];   /* Data to be written */
 		} write_firmware_command;
 		/*
 		 * Format Drive command (Prep Mode 0x01)
@@ -263,8 +263,8 @@ typedef struct {
 		 * all Corvus diagnostic programs send 513 bytes total, including the command, so I'm going with that.
 		 */
 		struct {
-			UINT8	code;		/* Command Code */
-			UINT8	pattern[512]; /* Pattern to be written */
+			UINT8 code;         /* Command Code */
+			UINT8 pattern[512]; /* Pattern to be written */
 		} format_drive_revbh_command;
 	} buffer;
 } corvus_hdc_t;
@@ -272,61 +272,59 @@ typedef struct {
 /* Structure of Block #1, the Disk Parameter Block */
 typedef struct {
 	struct {
-		UINT8	lsb;
-		UINT8	msb;
-	} spared_track[8];			/* Spared track table (0xffff indicates end) */
-	UINT8	interleave;			/* Interleave factor */
-	UINT8	reserved;
+		UINT8 lsb;
+		UINT8 msb;
+	} spared_track[8]; /* Spared track table (0xffff indicates end) */
+	UINT8 interleave;  /* Interleave factor */
+	UINT8 reserved;
 	struct {
-		UINT8 track_offset[2];	/* Virtual drive offsets (lsb, msb) 0xffff indicates unused */
+		UINT8 track_offset[2]; /* Virtual drive offsets (lsb, msb) 0xffff indicates unused */
 	} vdo_table[7];
-	UINT8	lsi11_vdo_table[8];
-	UINT8	lsi11_spare_table[8];
-	UINT8	reserved2[432];
+	UINT8 lsi11_vdo_table[8];
+	UINT8 lsi11_spare_table[8];
+	UINT8 reserved2[432];
 	struct {
-		UINT8	lsb;
-		UINT8	msb;
+		UINT8 lsb;
+		UINT8 msb;
 	} revh_spare_table[16];
 } disk_parameter_block_t;
 
 /* Structure of Block #3, the Constellation Parameter Block */
 typedef struct {
-	UINT8	mux_parameters[12];
-	UINT8	pipe_name_table_ptr[2];
-	UINT8	pipe_ptr_table_ptr[2];
-	UINT8	pipe_area_size[2];
-	UINT8	reserved[470];
-	UINT8	software_protection[12];
-	UINT8	serial_number[12];
+	UINT8 mux_parameters[12];
+	UINT8 pipe_name_table_ptr[2];
+	UINT8 pipe_ptr_table_ptr[2];
+	UINT8 pipe_area_size[2];
+	UINT8 reserved[470];
+	UINT8 software_protection[12];
+	UINT8 serial_number[12];
 } constellation_parameter_block_t;
 
 /* Structure of Block #7, the Semaphore Table Block */
 typedef struct {
 	union {
-		UINT8	semaphore_table[256];			/* Table consists of 256 bytes */
+		UINT8 semaphore_table[256]; /* Table consists of 256 bytes */
 		struct {
-			UINT8	semaphore_name[8];			/* Each semaphore name is 8 bytes */
-		} semaphore_entry[32];					/* 32 Entries */
+			UINT8 semaphore_name[8]; /* Each semaphore name is 8 bytes */
+		} semaphore_entry[32]; /* 32 Entries */
 	} semaphore_block;
-	UINT8	unused[256];						/* Remaining half of block is unused */
+	UINT8 unused[256]; /* Remaining half of block is unused */
 } semaphore_table_block_t;
 
 /* Command size structure (number of bytes to xmit and recv for each command) */
 typedef struct {
-	UINT16	recv_bytes;							/* Number of bytes from host for this command */
-	UINT16	xmit_bytes;							/* Number of bytes to return to host */
+	UINT16 recv_bytes; /* Number of bytes from host for this command */
+	UINT16 xmit_bytes; /* Number of bytes to return to host */
 } corvus_cmd_t;
 
 /* Prototypes */
-static hard_disk_file *corvus_hdc_file(int id);
+static hard_disk_file* corvus_hdc_file(int id);
 static void corvus_hdc_callback(int function);
 
 /* Globals */
-static corvus_hdc_t	corvus_hdc;					/* The controller itself */
-static corvus_cmd_t	corvus_cmd[0xf5][0xc1];		/* Command sizes and their return sizes */
-static corvus_cmd_t	corvus_prep_cmd[0x82];		/* Prep Command sizes and their return sizes */
-
-
+static corvus_hdc_t corvus_hdc;             /* The controller itself */
+static corvus_cmd_t corvus_cmd[0xf5][0xc1]; /* Command sizes and their return sizes */
+static corvus_cmd_t corvus_prep_cmd[0x82];  /* Prep Command sizes and their return sizes */
 
 #if VERBOSE
 /**
@@ -341,21 +339,22 @@ static corvus_cmd_t	corvus_prep_cmd[0x82];		/* Prep Command sizes and their retu
  * Returns:
  *        nada
  */
-void dump_buffer(UINT8 *buffer, UINT16 length) {
+void dump_buffer(UINT8* buffer, UINT16 length)
+{
 
 #include <ctype.h>
 
-	UINT16	offset;
-	char	ascii_dump[16];
-	int		cpos;
+	UINT16 offset;
+	char ascii_dump[16];
+	int cpos;
 
 	logerror("dump_buffer: Dump of %d bytes:\n", length);
 	logerror("Base  00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f ASCII\n");
 	logerror("----  -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- ----------------");
 
-	for(offset=0; offset < length; offset++) {
-		if(offset % 16 == 0) {					/* WHY IS 0 % 16 == 0??? */
-			if(offset > 0 && offset % 16 == 0) 
+	for (offset = 0; offset < length; offset++) {
+		if (offset % 16 == 0) { /* WHY IS 0 % 16 == 0??? */
+			if (offset > 0 && offset % 16 == 0)
 				logerror("%16.16s", ascii_dump);
 			logerror("\n%4.4x: %2.2x ", offset, *(buffer + offset));
 		} else {
@@ -363,13 +362,11 @@ void dump_buffer(UINT8 *buffer, UINT16 length) {
 		}
 		ascii_dump[offset % 16] = isprint(*(buffer + offset)) ? *(buffer + offset) : '.';
 	}
-	if(offset % 16)
+	if (offset % 16)
 		logerror("%.*s", (16 - (offset % 16)) * 3, "                                                     ");
 	logerror("%.*s\n", offset % 16 ? offset % 16 : 16, ascii_dump);
 }
 #endif
-
-
 
 /**
  * Parse_HDC_Command
@@ -386,95 +383,94 @@ void dump_buffer(UINT8 *buffer, UINT16 length) {
  * Returns:
  *        Whether the command was invalid or not (TRUE = invalid command)
  */
-static UINT8 parse_hdc_command(UINT8 data) {
+static UINT8 parse_hdc_command(UINT8 data)
+{
 
-	corvus_hdc_t *c = &corvus_hdc;
+	corvus_hdc_t* c = &corvus_hdc;
 
-	c->awaiting_modifier = FALSE;				/* This is the case by definition */
+	c->awaiting_modifier = FALSE; /* This is the case by definition */
 
-	#if VERBOSE
+#if VERBOSE
 	logerror("parse_hdc_command: Called with data: 0x%2.2x, Prep mode is: %d\n", data, c->prep_mode);
-	#endif
+#endif
 
-	if(!c->prep_mode) {
-		switch(data) {
-			/* Single-byte commands - Non-Prep mode */
-			case READ_SECTOR_256:
-			case WRITE_SECTOR_256:
-			case READ_CHUNK_128:
-			case READ_CHUNK_256:
-			case READ_CHUNK_512:
-			case WRITE_CHUNK_128:
-			case WRITE_CHUNK_256:
-			case WRITE_CHUNK_512:
-			case READTEMPBLOCK:
-			case WRITETEMPBLOCK:
-			case BOOT:
-			case READ_BOOT_BLOCK:
-			case GET_DRIVE_PARAMETERS:
+	if (!c->prep_mode) {
+		switch (data) {
+		/* Single-byte commands - Non-Prep mode */
+		case READ_SECTOR_256 :
+		case WRITE_SECTOR_256 :
+		case READ_CHUNK_128 :
+		case READ_CHUNK_256 :
+		case READ_CHUNK_512 :
+		case WRITE_CHUNK_128 :
+		case WRITE_CHUNK_256 :
+		case WRITE_CHUNK_512 :
+		case READTEMPBLOCK :
+		case WRITETEMPBLOCK :
+		case BOOT :
+		case READ_BOOT_BLOCK :
+		case GET_DRIVE_PARAMETERS :
 		/* case PARK_HEADS_REVH: */
-			case PARK_HEADS_OMNI:
-			case ECHO:
-			case PREP_MODE_SELECT:
-				c->recv_bytes = corvus_cmd[data][0].recv_bytes;
-				c->xmit_bytes = corvus_cmd[data][0].xmit_bytes;
-				#if VERBOSE
-				logerror("parse_hdc_command: Single byte command recoginized: 0x%2.2x, to recv: %d, to xmit: %d\n", data, 
-					c->recv_bytes, c->xmit_bytes);
-				#endif
-				break;
-			/* Double-byte commands */
-			case SEMAPHORE_LOCK_CODE:
+		case PARK_HEADS_OMNI :
+		case ECHO :
+		case PREP_MODE_SELECT :
+			c->recv_bytes = corvus_cmd[data][0].recv_bytes;
+			c->xmit_bytes = corvus_cmd[data][0].xmit_bytes;
+#if VERBOSE
+			logerror("parse_hdc_command: Single byte command recoginized: 0x%2.2x, to recv: %d, to xmit: %d\n", data,
+				c->recv_bytes, c->xmit_bytes);
+#endif
+			break;
+		/* Double-byte commands */
+		case SEMAPHORE_LOCK_CODE :
 		/* case SEMAPHORE_UNLOCK_CODE: */
-			case SEMAPHORE_INIT_CODE:
-			case PIPE_OPEN_WRITE_CODE:
-			case ADDACTIVE_CODE:
-				c->awaiting_modifier = TRUE;
-				#if VERBOSE
-				logerror("parse_hdc_command: Double byte command recoginized: 0x%2.2x\n", data);
-				#endif
-				break;
+		case SEMAPHORE_INIT_CODE :
+		case PIPE_OPEN_WRITE_CODE :
+		case ADDACTIVE_CODE :
+			c->awaiting_modifier = TRUE;
+#if VERBOSE
+			logerror("parse_hdc_command: Double byte command recoginized: 0x%2.2x\n", data);
+#endif
+			break;
 
-			default:							/* This is an INVALID command */
-				c->recv_bytes = 1;
-				c->xmit_bytes = 1;
-				#if VERBOSE
-				logerror("parse_hdc_command: Invalid command detected: 0x%2.2x\n", data);
-				#endif
-				return TRUE;
+		default : /* This is an INVALID command */
+			c->recv_bytes = 1;
+			c->xmit_bytes = 1;
+#if VERBOSE
+			logerror("parse_hdc_command: Invalid command detected: 0x%2.2x\n", data);
+#endif
+			return TRUE;
 		}
 	} else {
-		switch(data) {
-			/* Prep Commands */
-			case PREP_MODE_SELECT:				/* Apparently I need to be able to do this while in Prep mode */
-			case PREP_RESET_DRIVE:
-			case PREP_FORMAT_DRIVE:
-			case PREP_FILL_DRIVE_OMNI:
-			case PREP_VERIFY:
-			case PREP_READ_FIRMWARE:
-			case PREP_WRITE_FIRMWARE:
-				c->recv_bytes = corvus_prep_cmd[data].recv_bytes;
-				c->xmit_bytes = corvus_prep_cmd[data].xmit_bytes;
-				#if VERBOSE
-				logerror("parse_hdc_command: Prep command recognized: 0x%2.2x, to recv: %d, to xmit: %d\n", data, 
-					c->recv_bytes, c->xmit_bytes);
-				#endif
-				break;
+		switch (data) {
+		/* Prep Commands */
+		case PREP_MODE_SELECT : /* Apparently I need to be able to do this while in Prep mode */
+		case PREP_RESET_DRIVE :
+		case PREP_FORMAT_DRIVE :
+		case PREP_FILL_DRIVE_OMNI :
+		case PREP_VERIFY :
+		case PREP_READ_FIRMWARE :
+		case PREP_WRITE_FIRMWARE :
+			c->recv_bytes = corvus_prep_cmd[data].recv_bytes;
+			c->xmit_bytes = corvus_prep_cmd[data].xmit_bytes;
+#if VERBOSE
+			logerror("parse_hdc_command: Prep command recognized: 0x%2.2x, to recv: %d, to xmit: %d\n", data,
+				c->recv_bytes, c->xmit_bytes);
+#endif
+			break;
 
-			default:							/* This is an INVALID prep command */
-				c->recv_bytes = 1;
-				c->xmit_bytes = 1;
-				#if VERBOSE
-				logerror("parse_hdc_command: Invalid Prep command detected: 0x%2.2x\n", data);
-				#endif
-				return TRUE;
+		default : /* This is an INVALID prep command */
+			c->recv_bytes = 1;
+			c->xmit_bytes = 1;
+#if VERBOSE
+			logerror("parse_hdc_command: Invalid Prep command detected: 0x%2.2x\n", data);
+#endif
+			return TRUE;
 		}
-	}	/* if(!prep_mode) */
+	} /* if(!prep_mode) */
 
 	return FALSE;
 }
-
-
 
 /**
  * Corvus_Write_Sector
@@ -490,32 +486,33 @@ static UINT8 parse_hdc_command(UINT8 data) {
  * Returns:
  *        status: Command status
  */
-static UINT8 corvus_write_sector(UINT8 drv, UINT32 sector, UINT8 *buffer, int len) {
+static UINT8 corvus_write_sector(UINT8 drv, UINT32 sector, UINT8* buffer, int len)
+{
 
 	corvus_hdc_t
-			*c = &corvus_hdc;
+	* c = &corvus_hdc;
 	hard_disk_file
-			*disk;				/* Structures for interface to CHD routines */
-	UINT8	tbuffer[512];		/* Buffer to hold an entire sector */
-	UINT16	cylinder;			/* Cylinder this sector resides on */
+	* disk;             /* Structures for interface to CHD routines */
+	UINT8 tbuffer[512]; /* Buffer to hold an entire sector */
+	UINT16 cylinder;    /* Cylinder this sector resides on */
 
-	#if VERBOSE
+#if VERBOSE
 	logerror("corvus_write_sector: Write Drive: %d, physical sector: 0x%5.5x\n", drv, sector);
-	#endif
+#endif
 
-	if(drv >= device_count(IO_HARDDISK)) {
+	if (drv >= device_count(IO_HARDDISK)) {
 		logerror("corvus_write_sector: Attempt to write to non-existant drive: %d\n", drv);
 		return STAT_FATAL_ERR | STAT_DRIVE_NOT_ONLINE;
 	}
 
 	disk = corvus_hdc_file(drv);
-	if(!disk) {
+	if (!disk) {
 		logerror("corvus_write_sector: Failure returned by corvus_hdc_file(%d)\n", drv);
 		return STAT_FATAL_ERR | STAT_DRIVE_NOT_ONLINE;
 	}
 
 	/* Calculate what cylinder the sector resides on for timing purposes */
-	cylinder = (double) sector / (double) c->sectors_per_track / (double) c->tracks_per_cylinder;
+	cylinder = (double)sector / (double)c->sectors_per_track / (double)c->tracks_per_cylinder;
 	c->delay = abs(c->last_cylinder - cylinder) * TRACK_SEEK_TIME + INTERSECTOR_DELAY;
 
 	/*
@@ -524,26 +521,24 @@ static UINT8 corvus_write_sector(UINT8 drv, UINT32 sector, UINT8 *buffer, int le
 	 * sector is written back out.  See pp. 5 of the Mass Storage Systems GTI for the details of this
 	 * wonderful functionality.
 	 */
-	if(len == 512) {
+	if (len == 512) {
 		hard_disk_write(disk, sector, 1, buffer);
 	} else {
-		hard_disk_read(disk, sector, 1, tbuffer);		/* Read the existing data into our temporary buffer */
-		memcpy(tbuffer, buffer, len);					/* Overlay the data with the buffer passed */
-		c->delay += INTERSECTOR_DELAY;					/* Add another delay because of the Read / Write */
-		hard_disk_write(disk, sector, 1, tbuffer);		/* Re-write the data */
+		hard_disk_read(disk, sector, 1, tbuffer);  /* Read the existing data into our temporary buffer */
+		memcpy(tbuffer, buffer, len);              /* Overlay the data with the buffer passed */
+		c->delay += INTERSECTOR_DELAY;             /* Add another delay because of the Read / Write */
+		hard_disk_write(disk, sector, 1, tbuffer); /* Re-write the data */
 	}
 
 	c->last_cylinder = cylinder;
 
-	#if VERBOSE
+#if VERBOSE
 	logerror("corvus_write_sector: Full sector dump on a write of %d bytes follows:\n", len);
 	dump_buffer(len == 512 ? buffer : tbuffer, 512);
-	#endif
+#endif
 
 	return STAT_SUCCESS;
 }
-
-
 
 /**
  * Corvus_Write_Logical_Sector
@@ -558,13 +553,14 @@ static UINT8 corvus_write_sector(UINT8 drv, UINT32 sector, UINT8 *buffer, int le
  * Returns:
  *        status: Corvus status
  */
-static UINT8 corvus_write_logical_sector(dadr_t *dadr, UINT8 *buffer, int len) {
+static UINT8 corvus_write_logical_sector(dadr_t* dadr, UINT8* buffer, int len)
+{
 
 	corvus_hdc_t
-			*c = &corvus_hdc;
-	UINT8	status;				/* Status returned from Physical Sector read */
-	UINT8	drv;				/* Drive number (1 - 15) */
-	UINT32	sector;				/* Sector number on drive */
+	* c = &corvus_hdc;
+	UINT8 status;  /* Status returned from Physical Sector read */
+	UINT8 drv;     /* Drive number (1 - 15) */
+	UINT32 sector; /* Sector number on drive */
 
 	/*
 	 * Unencode the first byte of the DADR
@@ -577,22 +573,21 @@ static UINT8 corvus_write_logical_sector(dadr_t *dadr, UINT8 *buffer, int len) {
 	drv = (dadr->address_msn_and_drive & 0x0f) - 1;
 	sector = (dadr->address_msn_and_drive & 0xf0 << 12) | (dadr->address_mid << 8) | dadr->address_lsb;
 
-	#if VERBOSE
-	logerror("corvus_write_logical_sector: Writing based on DADR: 0x%6.6x, logical sector: 0x%5.5x, drive: %d\n", 
+#if VERBOSE
+	logerror("corvus_write_logical_sector: Writing based on DADR: 0x%6.6x, logical sector: 0x%5.5x, drive: %d\n",
 		dadr->address_msn_and_drive << 16 | dadr->address_lsb << 8 | dadr->address_mid, sector, drv);
-	#endif
+#endif
 
 	/* Shift the logical sector address forward by the number of firmware cylinders (2) + the number of spare tracks (7) */
 	sector += (c->tracks_per_cylinder * c->sectors_per_track * 2) + (SPARE_TRACKS * c->sectors_per_track);
 
 	status = corvus_write_sector(drv, sector, buffer, len);
 
-	if(status != STAT_SUCCESS)
+	if (status != STAT_SUCCESS)
 		c->xmit_bytes = 1;
 
 	return status;
 }
-
 
 /**
  * Corvus_Read_Sector
@@ -608,32 +603,33 @@ static UINT8 corvus_write_logical_sector(dadr_t *dadr, UINT8 *buffer, int len) {
  * Returns:
  *        status: Corvus status
  */
-static UINT8 corvus_read_sector(UINT8 drv, UINT32 sector, UINT8 *buffer, int len) {
+static UINT8 corvus_read_sector(UINT8 drv, UINT32 sector, UINT8* buffer, int len)
+{
 
 	corvus_hdc_t
-			*c = &corvus_hdc;
+	* c = &corvus_hdc;
 	hard_disk_file
-			*disk;				/* Structures for interface to CHD routines */
-	UINT8	tbuffer[512];		/* Buffer to store full sector results in */
-	UINT16	cylinder;
+	* disk;             /* Structures for interface to CHD routines */
+	UINT8 tbuffer[512]; /* Buffer to store full sector results in */
+	UINT16 cylinder;
 
-	#if VERBOSE
+#if VERBOSE
 	logerror("corvus_read_sector: Read Drive: %d, physical sector: 0x%5.5x\n", drv, sector);
-	#endif
+#endif
 
-	if(drv >= device_count(IO_HARDDISK)) {
+	if (drv >= device_count(IO_HARDDISK)) {
 		logerror("corvus_read_sector: Attempt to read from non-existant drive: %d\n", drv);
 		return STAT_FATAL_ERR | STAT_DRIVE_NOT_ONLINE;
 	}
 
 	disk = corvus_hdc_file(drv);
-	if(!disk) {
+	if (!disk) {
 		logerror("corvus_read_sector: Failure returned by corvus_hdc_file(%d)\n", drv);
 		return STAT_FATAL_ERR | STAT_DRIVE_NOT_ONLINE;
 	}
 
 	/* Calculate what cylinder the sector resides on for timing purposes */
-	cylinder = (double) sector / (double) c->sectors_per_track / (double) c->tracks_per_cylinder;
+	cylinder = (double)sector / (double)c->sectors_per_track / (double)c->tracks_per_cylinder;
 	c->delay = abs(c->last_cylinder - cylinder) * TRACK_SEEK_TIME + INTERSECTOR_DELAY;
 
 	hard_disk_read(disk, sector, 1, tbuffer);
@@ -642,15 +638,13 @@ static UINT8 corvus_read_sector(UINT8 drv, UINT32 sector, UINT8 *buffer, int len
 
 	c->last_cylinder = cylinder;
 
-	#if VERBOSE
+#if VERBOSE
 	logerror("corvus_read_sector: Data read follows:\n");
 	dump_buffer(tbuffer, len);
-	#endif
+#endif
 
 	return STAT_SUCCESS;
 }
-
-
 
 /**
  * Corvus_Read_Logical_Sector
@@ -665,13 +659,14 @@ static UINT8 corvus_read_sector(UINT8 drv, UINT32 sector, UINT8 *buffer, int len
  * Returns:
  *        status: Corvus status
  */
-static UINT8 corvus_read_logical_sector(dadr_t *dadr, UINT8 *buffer, int len) {
+static UINT8 corvus_read_logical_sector(dadr_t* dadr, UINT8* buffer, int len)
+{
 
 	corvus_hdc_t
-			*c = &corvus_hdc;
-	UINT8	status;								/* Status returned from Physical Sector read */
-	UINT8	drv;								/* Drive number (1 - 15) */
-	UINT32	sector;								/* Sector number on drive */
+	* c = &corvus_hdc;
+	UINT8 status;  /* Status returned from Physical Sector read */
+	UINT8 drv;     /* Drive number (1 - 15) */
+	UINT32 sector; /* Sector number on drive */
 
 	/*
 	 * Unencode the first byte of the DADR
@@ -684,23 +679,21 @@ static UINT8 corvus_read_logical_sector(dadr_t *dadr, UINT8 *buffer, int len) {
 	drv = (dadr->address_msn_and_drive & 0x0f) - 1;
 	sector = (dadr->address_msn_and_drive & 0xf0 << 12) | (dadr->address_mid << 8) | dadr->address_lsb;
 
-	#if VERBOSE
-	logerror("corvus_read_logical_sector: Reading based on DADR: 0x%6.6x, logical sector: 0x%5.5x, drive: %d\n", 
+#if VERBOSE
+	logerror("corvus_read_logical_sector: Reading based on DADR: 0x%6.6x, logical sector: 0x%5.5x, drive: %d\n",
 		dadr->address_msn_and_drive << 16 | dadr->address_lsb << 8 | dadr->address_mid, sector, drv);
-	#endif
+#endif
 
 	/* Shift the logical sector address forward by the number of firmware cylinders (2) + the number of spare tracks (7) */
 	sector += (c->tracks_per_cylinder * c->sectors_per_track * 2) + (SPARE_TRACKS * c->sectors_per_track);
 
 	status = corvus_read_sector(drv, sector, buffer, len);
 
-	if(status != STAT_SUCCESS)
+	if (status != STAT_SUCCESS)
 		c->xmit_bytes = 1;
 
 	return status;
 }
-
-
 
 /**
  * Corvus_Lock_Semaphore
@@ -716,20 +709,21 @@ static UINT8 corvus_read_logical_sector(dadr_t *dadr, UINT8 *buffer, int len) {
  * Side-effects:
  *        Fills in the semaphore result code
  */
-static UINT8 corvus_lock_semaphore(UINT8 *name) {
+static UINT8 corvus_lock_semaphore(UINT8* name)
+{
 
 	corvus_hdc_t
-			*c = &corvus_hdc;
+	* c = &corvus_hdc;
 	semaphore_table_block_t
-			semaphore_table;
-	UINT8	offset = 0;
-	UINT8	found = FALSE;
-	UINT8	blank_offset = 32;	/* Initialize to invalid offset */
-	UINT8	status;				/* Status returned from Physical Sector read */
+		semaphore_table;
+	UINT8 offset = 0;
+	UINT8 found = FALSE;
+	UINT8 blank_offset = 32; /* Initialize to invalid offset */
+	UINT8 status;            /* Status returned from Physical Sector read */
 
 	/* Read the semaphore table from the drive */
 	status = corvus_read_sector(0, 7, semaphore_table.semaphore_block.semaphore_table, 256);
-	if(status != STAT_SUCCESS) {
+	if (status != STAT_SUCCESS) {
 		logerror("corvus_lock_semaphore: Error reading semaphore table, status: 0x%2.2x\n", status);
 		c->buffer.semaphore_locking_response.result = SEM_DISK_ERROR;
 		return status;
@@ -740,13 +734,13 @@ static UINT8 corvus_lock_semaphore(UINT8 *name) {
 	 * Also look for the first blank entry to stick the new one into
 	 */
 	do {
-		if(blank_offset == 32 && strncmp((char *) &semaphore_table.semaphore_block.semaphore_entry[offset], "        ", 8) == 0)
+		if (blank_offset == 32 && strncmp((char*)&semaphore_table.semaphore_block.semaphore_entry[offset], "        ", 8) == 0)
 			blank_offset = offset;
-		if(strncmp((char *) &semaphore_table.semaphore_block.semaphore_entry[offset], (char *) name, 8) == 0) {
+		if (strncmp((char*)&semaphore_table.semaphore_block.semaphore_entry[offset], (char*)name, 8) == 0) {
 			found = TRUE;
 			break;
 		}
-	} while( ++offset < 32 );
+	} while (++offset < 32);
 
 	/*
 	 * Deal with the found status
@@ -756,27 +750,25 @@ static UINT8 corvus_lock_semaphore(UINT8 *name) {
 	 *
 	 * Once that's done, write the updated table to the disk
 	 */
-	if(!found) {
-		if(blank_offset == 32) {
-			c->buffer.semaphore_locking_response.result = SEM_TABLE_FULL;					/* No space for the semaphore! */
+	if (!found) {
+		if (blank_offset == 32) {
+			c->buffer.semaphore_locking_response.result = SEM_TABLE_FULL; /* No space for the semaphore! */
 		} else {
-			c->buffer.semaphore_locking_response.result = SEM_PRIOR_STATE_NOT_SET;			/* It wasn't there already */
+			c->buffer.semaphore_locking_response.result = SEM_PRIOR_STATE_NOT_SET;           /* It wasn't there already */
 			memcpy(&semaphore_table.semaphore_block.semaphore_entry[blank_offset], name, 8); /* Stick it into the table */
 			status = corvus_write_sector(0, 7, semaphore_table.semaphore_block.semaphore_table, 256);
-			if(status != STAT_SUCCESS) {
+			if (status != STAT_SUCCESS) {
 				logerror("corvus_lock_semaphore: Error updating semaphore table, status: 0x%2.2x\n", status);
 				c->buffer.semaphore_locking_response.result = SEM_DISK_ERROR;
 				return status;
 			}
 		}
 	} else {
-		c->buffer.semaphore_locking_response.result = SEM_PRIOR_STATE_SET;					/* It's already locked -- sorry */
+		c->buffer.semaphore_locking_response.result = SEM_PRIOR_STATE_SET; /* It's already locked -- sorry */
 	}
 
 	return STAT_SUCCESS;
 }
-
-
 
 /**
  * Corvus_Unlock_Semaphore
@@ -792,19 +784,20 @@ static UINT8 corvus_lock_semaphore(UINT8 *name) {
  * Side-effects:
  *        Fills in the semaphore result code
  */
-static UINT8 corvus_unlock_semaphore(UINT8 *name) {
+static UINT8 corvus_unlock_semaphore(UINT8* name)
+{
 
 	corvus_hdc_t
-			*c = &corvus_hdc;
+	* c = &corvus_hdc;
 	semaphore_table_block_t
-			semaphore_table;
-	UINT8	offset = 0;
-	UINT8	found = FALSE;
-	UINT8	status;				/* Status returned from Physical Sector read */
+		semaphore_table;
+	UINT8 offset = 0;
+	UINT8 found = FALSE;
+	UINT8 status; /* Status returned from Physical Sector read */
 
 	/* Read the semaphore table from the drive */
 	status = corvus_read_sector(0, 7, semaphore_table.semaphore_block.semaphore_table, 256);
-	if(status != STAT_SUCCESS) {
+	if (status != STAT_SUCCESS) {
 		logerror("corvus_unlock_semaphore: Error reading semaphore table, status: 0x%2.2x\n", status);
 		c->buffer.semaphore_locking_response.result = SEM_DISK_ERROR;
 		return status;
@@ -812,11 +805,11 @@ static UINT8 corvus_unlock_semaphore(UINT8 *name) {
 
 	/* Search the semaphore table to see if the semaphore already exists--if so it's locked */
 	do {
-		if(strncmp((char *) &semaphore_table.semaphore_block.semaphore_entry[offset], (char *) name, 8) == 0) {
+		if (strncmp((char*)&semaphore_table.semaphore_block.semaphore_entry[offset], (char*)name, 8) == 0) {
 			found = TRUE;
 			break;
 		}
-	} while( ++offset < 32 );
+	} while (++offset < 32);
 
 	/*
 	 * Deal with the found status
@@ -826,13 +819,13 @@ static UINT8 corvus_unlock_semaphore(UINT8 *name) {
 	 *
 	 * Once that's done, write the updated table to the disk
 	 */
-	if(!found) {
-		c->buffer.semaphore_locking_response.result = SEM_PRIOR_STATE_NOT_SET;				/* It wasn't there already */
+	if (!found) {
+		c->buffer.semaphore_locking_response.result = SEM_PRIOR_STATE_NOT_SET; /* It wasn't there already */
 	} else {
-		c->buffer.semaphore_locking_response.result = SEM_PRIOR_STATE_SET;					/* It was there */
-		memcpy(&semaphore_table.semaphore_block.semaphore_entry[offset], "        ", 8);	/* Clear it */
+		c->buffer.semaphore_locking_response.result = SEM_PRIOR_STATE_SET;               /* It was there */
+		memcpy(&semaphore_table.semaphore_block.semaphore_entry[offset], "        ", 8); /* Clear it */
 		status = corvus_write_sector(0, 7, semaphore_table.semaphore_block.semaphore_table, 256);
-		if(status != STAT_SUCCESS) {
+		if (status != STAT_SUCCESS) {
 			logerror("corvus_unlock_semaphore: Error updating semaphore table, status: 0x%2.2x\n", status);
 			c->buffer.semaphore_locking_response.result = SEM_DISK_ERROR;
 			return status;
@@ -841,8 +834,6 @@ static UINT8 corvus_unlock_semaphore(UINT8 *name) {
 
 	return STAT_SUCCESS;
 }
-
-
 
 /**
  * Corvus_Init_Semaphore_Table
@@ -855,24 +846,23 @@ static UINT8 corvus_unlock_semaphore(UINT8 *name) {
  * Returns:
  *        Disk status
  */
-static UINT8 corvus_init_semaphore_table( void ) {
+static UINT8 corvus_init_semaphore_table(void)
+{
 
 	semaphore_table_block_t
-			semaphore_table;
-	UINT8	status;
+		semaphore_table;
+	UINT8 status;
 
 	memset(semaphore_table.semaphore_block.semaphore_table, 0x20, 256);
 
 	status = corvus_write_sector(0, 7, semaphore_table.semaphore_block.semaphore_table, 256);
-	if(status != STAT_SUCCESS) {
+	if (status != STAT_SUCCESS) {
 		logerror("corvus_init_semaphore_table: Error updating semaphore table, status: 0x%2.2x\n", status);
 		return status;
 	}
 
 	return STAT_SUCCESS;
 }
-
-
 
 /**
  * Corvus_Get_Drive_Parameters
@@ -885,30 +875,31 @@ static UINT8 corvus_init_semaphore_table( void ) {
  * Returns:
  *        Status of command
  */
-static UINT8 corvus_get_drive_parameters(UINT8 drv) {
+static UINT8 corvus_get_drive_parameters(UINT8 drv)
+{
 
 	corvus_hdc_t
-			*c = &corvus_hdc;
-	UINT16	capacity;							/* Number of usable 512-byte blocks */
-	UINT16	raw_capacity;						/* Number of actual 512-byte blocks */
+	* c = &corvus_hdc;
+	UINT16 capacity;     /* Number of usable 512-byte blocks */
+	UINT16 raw_capacity; /* Number of actual 512-byte blocks */
 	union {
 		UINT8
 			buffer[512];
 		disk_parameter_block_t
 			dpb;
-	} raw_disk_parameter_block;					/* Buffer for the Disk Parameter Block */
+	} raw_disk_parameter_block; /* Buffer for the Disk Parameter Block */
 	union {
 		UINT8
 			buffer[512];
 		constellation_parameter_block_t
 			cpb;
-	} raw_constellation_parameter_block;		/* Buffer for the Constellation Parameter Block */
-	UINT8	status;								/* Status to return */
+	} raw_constellation_parameter_block; /* Buffer for the Constellation Parameter Block */
+	UINT8 status;                        /* Status to return */
 
 	/* Make sure a valid drive is being accessed */
-	drv -= 1;									/* Internally, drives start at 0 */
+	drv -= 1; /* Internally, drives start at 0 */
 
-	if(drv >= device_count(IO_HARDDISK)) {
+	if (drv >= device_count(IO_HARDDISK)) {
 		logerror("corvus_get_drive_parameters: Attempt to retrieve parameters from non-existant drive: %d\n", drv);
 		c->xmit_bytes = 1;
 		return STAT_FATAL_ERR | STAT_DRIVE_NOT_ONLINE;
@@ -916,7 +907,7 @@ static UINT8 corvus_get_drive_parameters(UINT8 drv) {
 
 	/* Read the Disk Parameter Block (Sector 1) from the drive */
 	status = corvus_read_sector(drv, 1, raw_disk_parameter_block.buffer, 512);
-	if(status != STAT_SUCCESS) {
+	if (status != STAT_SUCCESS) {
 		logerror("corvus_get_drive_parameters: Error status returned reading Disk Parameter Block -- status: 0x%2.2x\n", status);
 		c->xmit_bytes = 1;
 		return status;
@@ -924,14 +915,14 @@ static UINT8 corvus_get_drive_parameters(UINT8 drv) {
 
 	/* Read the Constellation Parameter Block (Sector 3) from the drive */
 	status = corvus_read_sector(drv, 3, raw_constellation_parameter_block.buffer, 512);
-	if(status != STAT_SUCCESS) {
+	if (status != STAT_SUCCESS) {
 		logerror("corvus_get_drive_parameters: Error status returned reading Constellation Parameter Block -- status: 0x%2.2x\n", status);
 		c->xmit_bytes = 1;
 		return status;
 	}
 
 	/* Build up the parameter packet */
-	strcpy((char *) c->buffer.drive_param_response.firmware, "V18.4AP   -- CONST II - 11/82  %");	/* Pulled from some firmware... */
+	strcpy((char*)c->buffer.drive_param_response.firmware, "V18.4AP   -- CONST II - 11/82  %"); /* Pulled from some firmware... */
 	c->buffer.drive_param_response.rom_version = VERSION;
 	c->buffer.drive_param_response.track_info.sectors_per_track = c->sectors_per_track;
 	c->buffer.drive_param_response.track_info.tracks_per_cylinder = c->tracks_per_cylinder;
@@ -962,15 +953,13 @@ static UINT8 corvus_get_drive_parameters(UINT8 drv) {
 	c->buffer.drive_param_response.physical_capacity.midb = (raw_capacity & 0x00ff00) >> 8;
 	c->buffer.drive_param_response.physical_capacity.lsb = (raw_capacity & 0x0000ff);
 
-	#if VERBOSE
+#if VERBOSE
 	logerror("corvus_get_drive_parameters: Drive Parameter packet follows:\n");
 	dump_buffer(c->buffer.raw_data, 110);
-	#endif
+#endif
 
 	return STAT_SUCCESS;
 }
-
-
 
 /**
  * Corvus_Read_Boot_Block
@@ -983,19 +972,18 @@ static UINT8 corvus_get_drive_parameters(UINT8 drv) {
  * Returns:
  *        status: Status of read operation
  */
-static UINT8 corvus_read_boot_block(UINT8 block) {
+static UINT8 corvus_read_boot_block(UINT8 block)
+{
 
-	corvus_hdc_t	*c = &corvus_hdc;			/* Pick up global controller structure */
+	corvus_hdc_t* c = &corvus_hdc; /* Pick up global controller structure */
 
-	#if VERBOSE
+#if VERBOSE
 	logerror("corvus_read_boot_block: Reading boot block: %d\n", block);
-	#endif
+#endif
 
 	return corvus_read_sector(0, 25 + block, c->buffer.read_512_response.data, 512);
-	
+
 }
-
-
 
 /**
  * Corvus_Read_Firmware_Block
@@ -1009,25 +997,24 @@ static UINT8 corvus_read_boot_block(UINT8 block) {
  * Returns:
  *        Status of command
  */
-static UINT8 corvus_read_firmware_block(UINT8 head, UINT8 sector) {
+static UINT8 corvus_read_firmware_block(UINT8 head, UINT8 sector)
+{
 
 	corvus_hdc_t
-			*c = &corvus_hdc;	/* Pick up global controller structure */
-	UINT16	relative_sector;	/* Relative sector on drive for Physical Read */
-	UINT8	status;
+	* c = &corvus_hdc;      /* Pick up global controller structure */
+	UINT16 relative_sector; /* Relative sector on drive for Physical Read */
+	UINT8 status;
 
 	relative_sector = head * c->sectors_per_track + sector;
 
-	#if VERBOSE
+#if VERBOSE
 	logerror("corvus_read_firmware_block: Reading firmware head: 0x%2.2x, sector: 0x%2.2x, relative_sector: 0x%2.2x\n",
 		head, sector, relative_sector);
-	#endif
+#endif
 
-	status = corvus_read_sector(0, relative_sector, c->buffer.read_512_response.data, 512);		/* TODO: Which drive should Prep Mode talk to ??? */
+	status = corvus_read_sector(0, relative_sector, c->buffer.read_512_response.data, 512); /* TODO: Which drive should Prep Mode talk to ??? */
 	return status;
 }
-
-
 
 /**
  * Corvus_Write_Firmware_Block
@@ -1042,25 +1029,24 @@ static UINT8 corvus_read_firmware_block(UINT8 head, UINT8 sector) {
  * Returns:
  *        Status of command
  */
-static UINT8 corvus_write_firmware_block(UINT8 head, UINT8 sector, UINT8 *buffer) {
+static UINT8 corvus_write_firmware_block(UINT8 head, UINT8 sector, UINT8* buffer)
+{
 
 	corvus_hdc_t
-			*c = &corvus_hdc;	/* Pick up global controller structure */
-	UINT16	relative_sector;	/* Relative sector on drive for Physical Read */
-	UINT8	status;
+	* c = &corvus_hdc;      /* Pick up global controller structure */
+	UINT16 relative_sector; /* Relative sector on drive for Physical Read */
+	UINT8 status;
 
 	relative_sector = head * c->sectors_per_track + sector;
 
-	#if VERBOSE
+#if VERBOSE
 	logerror("corvus_write_firmware_block: Writing firmware head: 0x%2.2x, sector: 0x%2.2x, relative_sector: 0x%2.2x\n",
 		head, sector, relative_sector);
-	#endif
+#endif
 
-	status = corvus_write_sector(0, relative_sector, buffer, 512);	/* TODO: Which drive should Prep Mode talk to ??? */
+	status = corvus_write_sector(0, relative_sector, buffer, 512); /* TODO: Which drive should Prep Mode talk to ??? */
 	return status;
 }
-
-
 
 /**
  * Corvus_Format_Drive
@@ -1073,32 +1059,33 @@ static UINT8 corvus_write_firmware_block(UINT8 head, UINT8 sector, UINT8 *buffer
  * Returns:
  *        Status of command
  */
-static UINT8 corvus_format_drive(UINT8 *pattern, UINT16 len) {
+static UINT8 corvus_format_drive(UINT8* pattern, UINT16 len)
+{
 
 	corvus_hdc_t
-			*c = &corvus_hdc;
-	UINT32	sector;
-	UINT32	max_sector;
-	UINT8	status = 0;
-	UINT8	tbuffer[512];
+	* c = &corvus_hdc;
+	UINT32 sector;
+	UINT32 max_sector;
+	UINT8 status = 0;
+	UINT8 tbuffer[512];
 
 	max_sector = c->sectors_per_track * c->tracks_per_cylinder * c->cylinders_per_drive;
 
 	/* If we were passed less than 512 bytes, fill the buffer up with the first byte passed (for Omnidrive Format command) */
-	if(len < 512) {
+	if (len < 512) {
 		memset(tbuffer, *pattern, 512);
 		pattern = tbuffer;
 		len = 512;
 	}
 
-	#if VERBOSE
+#if VERBOSE
 	logerror("corvus_format_drive: Formatting drive with 0x%5.5x sectors, pattern buffer (passed length: %d)follows\n", max_sector, len);
 	dump_buffer(pattern, 512);
-	#endif
+#endif
 
-	for(sector = 0; sector <= max_sector; sector++) {
+	for (sector = 0; sector <= max_sector; sector++) {
 		status = corvus_write_sector(0, sector, pattern, 512);
-		if(status != STAT_SUCCESS) {
+		if (status != STAT_SUCCESS) {
 			logerror("corvus_format_drive: Error while formatting drive in corvus_write_sector--sector: 0x%5.5x, status: 0x%x2.2x\n",
 				sector, status);
 			break;
@@ -1107,8 +1094,6 @@ static UINT8 corvus_format_drive(UINT8 *pattern, UINT16 len) {
 
 	return status;
 }
-
-
 
 /**
  * Corvus_HDC_File
@@ -1121,18 +1106,17 @@ static UINT8 corvus_format_drive(UINT8 *pattern, UINT16 len) {
  * Returns:
  *        hard_disk_file object
  */
-static hard_disk_file *corvus_hdc_file(int id) {
+static hard_disk_file* corvus_hdc_file(int id)
+{
 
-	mess_image *img;
-	
+	mess_image* img;
+
 	img = image_from_devtype_and_index(IO_HARDDISK, id);
 	if (!image_exists(img))
 		return NULL;
 
 	return mess_hd_get_hard_disk_file(img);
 }
-
-
 
 /**
  * Corvus_Process_Command_Packet
@@ -1145,149 +1129,148 @@ static hard_disk_file *corvus_hdc_file(int id) {
  * Returns:
  *        Nothing
  */
-static void corvus_process_command_packet(UINT8 invalid_command_flag) {
+static void corvus_process_command_packet(UINT8 invalid_command_flag)
+{
 
-	corvus_hdc_t	*c = &corvus_hdc;
+	corvus_hdc_t* c = &corvus_hdc;
 
-	#if VERBOSE && VERBOSE_RESPONSES
+#if VERBOSE && VERBOSE_RESPONSES
 	logerror("corvus_hdc_data_w: Complete packet received.  Dump follows:\n");
 	dump_buffer(c->buffer.raw_data, c->offset);
-	#endif
+#endif
 
-	if(!invalid_command_flag) {
-		if(!c->prep_mode) {
-			switch(c->buffer.command.code) {
-				/* Read / Write Chunk commands */
-				case READ_CHUNK_128:
-					c->buffer.read_128_response.status =
-						corvus_read_logical_sector(&c->buffer.read_sector_command.dadr, c->buffer.read_128_response.data, 128);
-					break;
-				case READ_SECTOR_256:
-				case READ_CHUNK_256:
-					c->buffer.read_256_reponse.status =
-						corvus_read_logical_sector(&c->buffer.read_sector_command.dadr, c->buffer.read_256_reponse.data, 256);
-					break;
-				case READ_CHUNK_512:
-					c->buffer.read_512_response.status =
-						corvus_read_logical_sector(&c->buffer.read_sector_command.dadr, c->buffer.read_512_response.data, 512);
-					break;
-				case WRITE_CHUNK_128:
-					c->buffer.single_byte_response.status =
-						corvus_write_logical_sector(&c->buffer.write_128_command.dadr, c->buffer.write_128_command.data, 128);
-					break;
-				case WRITE_SECTOR_256:
-				case WRITE_CHUNK_256:
-					c->buffer.single_byte_response.status =
-						corvus_write_logical_sector(&c->buffer.write_256_command.dadr, c->buffer.write_256_command.data, 256);
-					break;
-				case WRITE_CHUNK_512:
-					c->buffer.single_byte_response.status =
-						corvus_write_logical_sector(&c->buffer.write_512_command.dadr, c->buffer.write_512_command.data, 512);
-					break;
-				/* Semaphore commands */
-				case SEMAPHORE_LOCK_CODE:
+	if (!invalid_command_flag) {
+		if (!c->prep_mode) {
+			switch (c->buffer.command.code) {
+			/* Read / Write Chunk commands */
+			case READ_CHUNK_128 :
+				c->buffer.read_128_response.status =
+					corvus_read_logical_sector(&c->buffer.read_sector_command.dadr, c->buffer.read_128_response.data, 128);
+				break;
+			case READ_SECTOR_256 :
+			case READ_CHUNK_256 :
+				c->buffer.read_256_reponse.status =
+					corvus_read_logical_sector(&c->buffer.read_sector_command.dadr, c->buffer.read_256_reponse.data, 256);
+				break;
+			case READ_CHUNK_512 :
+				c->buffer.read_512_response.status =
+					corvus_read_logical_sector(&c->buffer.read_sector_command.dadr, c->buffer.read_512_response.data, 512);
+				break;
+			case WRITE_CHUNK_128 :
+				c->buffer.single_byte_response.status =
+					corvus_write_logical_sector(&c->buffer.write_128_command.dadr, c->buffer.write_128_command.data, 128);
+				break;
+			case WRITE_SECTOR_256 :
+			case WRITE_CHUNK_256 :
+				c->buffer.single_byte_response.status =
+					corvus_write_logical_sector(&c->buffer.write_256_command.dadr, c->buffer.write_256_command.data, 256);
+				break;
+			case WRITE_CHUNK_512 :
+				c->buffer.single_byte_response.status =
+					corvus_write_logical_sector(&c->buffer.write_512_command.dadr, c->buffer.write_512_command.data, 512);
+				break;
+			/* Semaphore commands */
+			case SEMAPHORE_LOCK_CODE :
 			/* case SEMAPHORE_UNLOCK_CODE: */
-				case SEMAPHORE_INIT_CODE:
-			/* case SEMAPHORE_STATUS_CODE: */
-					switch(c->buffer.command.modifier) {
-						case SEMAPHORE_LOCK_MOD:
-							c->buffer.semaphore_locking_response.status = corvus_lock_semaphore(c->buffer.lock_semaphore_command.name);
-							break;
-						case SEMAPHORE_UNLOCK_MOD:
-							c->buffer.semaphore_locking_response.status =
-								corvus_unlock_semaphore(c->buffer.unlock_semaphore_command.name);
-							break;
-						case SEMAPHORE_INIT_MOD:
-							c->buffer.single_byte_response.status = corvus_init_semaphore_table();
-							break;
-						case SEMAPHORE_STATUS_MOD:
-							c->buffer.semaphore_status_response.status = 
-								corvus_read_sector(0, 7, c->buffer.semaphore_status_response.table, 256);
-							break;
-						default:
-							invalid_command_flag = TRUE;
-					}
+			case SEMAPHORE_INIT_CODE :
+				/* case SEMAPHORE_STATUS_CODE: */
+				switch (c->buffer.command.modifier) {
+				case SEMAPHORE_LOCK_MOD :
+					c->buffer.semaphore_locking_response.status = corvus_lock_semaphore(c->buffer.lock_semaphore_command.name);
 					break;
-				/* Miscellaneous commands */
-				case BOOT:
-					c->buffer.read_512_response.status =
-						corvus_read_boot_block(c->buffer.old_boot_command.boot_block);
+				case SEMAPHORE_UNLOCK_MOD :
+					c->buffer.semaphore_locking_response.status =
+						corvus_unlock_semaphore(c->buffer.unlock_semaphore_command.name);
 					break;
-				case GET_DRIVE_PARAMETERS:
-					c->buffer.drive_param_response.status =
-						corvus_get_drive_parameters(c->buffer.get_drive_parameters_command.drive);
+				case SEMAPHORE_INIT_MOD :
+					c->buffer.single_byte_response.status = corvus_init_semaphore_table();
 					break;
-				case PREP_MODE_SELECT:
-					c->prep_mode = TRUE;
-					c->buffer.single_byte_response.status = STAT_SUCCESS;
+				case SEMAPHORE_STATUS_MOD :
+					c->buffer.semaphore_status_response.status =
+						corvus_read_sector(0, 7, c->buffer.semaphore_status_response.table, 256);
 					break;
-				default:
-					c->xmit_bytes = 1;						/* Return a fatal status */
-					c->buffer.single_byte_response.status = STAT_FAULT | STAT_FATAL_ERR;
-					logerror("corvus_hdc_data_w: Unimplemented command, returning FATAL FAULT status!\n");
-					break;
+				default :
+					invalid_command_flag = TRUE;
+				}
+				break;
+			/* Miscellaneous commands */
+			case BOOT :
+				c->buffer.read_512_response.status =
+					corvus_read_boot_block(c->buffer.old_boot_command.boot_block);
+				break;
+			case GET_DRIVE_PARAMETERS :
+				c->buffer.drive_param_response.status =
+					corvus_get_drive_parameters(c->buffer.get_drive_parameters_command.drive);
+				break;
+			case PREP_MODE_SELECT :
+				c->prep_mode = TRUE;
+				c->buffer.single_byte_response.status = STAT_SUCCESS;
+				break;
+			default :
+				c->xmit_bytes = 1; /* Return a fatal status */
+				c->buffer.single_byte_response.status = STAT_FAULT | STAT_FATAL_ERR;
+				logerror("corvus_hdc_data_w: Unimplemented command, returning FATAL FAULT status!\n");
+				break;
 			}
-		} else {	/* In Prep mode */
-			switch(c->buffer.command.code) {
-				case PREP_MODE_SELECT:
-					c->prep_mode = TRUE;
-					c->buffer.single_byte_response.status = STAT_SUCCESS;
-					break;
-				case PREP_RESET_DRIVE:
-					c->prep_mode = FALSE;
-					c->buffer.single_byte_response.status = STAT_SUCCESS;
-					break;
-				case PREP_READ_FIRMWARE:
-					c->buffer.drive_param_response.status =
-						corvus_read_firmware_block((c->buffer.read_firmware_command.encoded_h_s & 0xe0) >> 5,
-							c->buffer.read_firmware_command.encoded_h_s & 0x1f);
-					break;
-				case PREP_WRITE_FIRMWARE:
-					c->buffer.drive_param_response.status =
-						corvus_write_firmware_block((c->buffer.write_firmware_command.encoded_h_s & 0xe0) >> 5,
-							c->buffer.write_firmware_command.encoded_h_s & 0x1f, c->buffer.write_firmware_command.data);
-					break;
-				case PREP_FORMAT_DRIVE:
-					c->buffer.drive_param_response.status =
-						corvus_format_drive(c->buffer.format_drive_revbh_command.pattern, c->offset - 512);
-					break;
-				default:
-					c->xmit_bytes = 1;
-					c->buffer.single_byte_response.status = STAT_FAULT | STAT_FATAL_ERR;
-					logerror("corvus_hdc_data_w: Unimplemented Prep command, returning FATAL FAULT status!\n");
+		} else { /* In Prep mode */
+			switch (c->buffer.command.code) {
+			case PREP_MODE_SELECT :
+				c->prep_mode = TRUE;
+				c->buffer.single_byte_response.status = STAT_SUCCESS;
+				break;
+			case PREP_RESET_DRIVE :
+				c->prep_mode = FALSE;
+				c->buffer.single_byte_response.status = STAT_SUCCESS;
+				break;
+			case PREP_READ_FIRMWARE :
+				c->buffer.drive_param_response.status =
+					corvus_read_firmware_block((c->buffer.read_firmware_command.encoded_h_s & 0xe0) >> 5,
+						c->buffer.read_firmware_command.encoded_h_s & 0x1f);
+				break;
+			case PREP_WRITE_FIRMWARE :
+				c->buffer.drive_param_response.status =
+					corvus_write_firmware_block((c->buffer.write_firmware_command.encoded_h_s & 0xe0) >> 5,
+						c->buffer.write_firmware_command.encoded_h_s & 0x1f, c->buffer.write_firmware_command.data);
+				break;
+			case PREP_FORMAT_DRIVE :
+				c->buffer.drive_param_response.status =
+					corvus_format_drive(c->buffer.format_drive_revbh_command.pattern, c->offset - 512);
+				break;
+			default :
+				c->xmit_bytes = 1;
+				c->buffer.single_byte_response.status = STAT_FAULT | STAT_FATAL_ERR;
+				logerror("corvus_hdc_data_w: Unimplemented Prep command, returning FATAL FAULT status!\n");
 			}
 		}
-		#if VERBOSE && VERBOSE_RESPONSES
+#if VERBOSE && VERBOSE_RESPONSES
 		logerror("corvus_hdc_data_w: Command execution complete, status: 0x%2.2x.  Response dump follows:\n",
 			c->buffer.single_byte_response.status);
 		dump_buffer(c->buffer.raw_data, c->xmit_bytes);
-		#endif
+#endif
 
 	} /* if(!invalid_command_flag) */
 
 	/* Use a separate "if" in case the Invalid Command Flag was set as a result of a two-byte command */
-	if(invalid_command_flag) {
+	if (invalid_command_flag) {
 		/* An Illegal command was detected (Truly invalid, not just unimplemented) */
-		c->buffer.single_byte_response.status = 
-			STAT_FATAL_ERR | STAT_ILL_CMD_OP_CODE;		/* Respond with an Illegal Op Code */
+		c->buffer.single_byte_response.status =
+			STAT_FATAL_ERR | STAT_ILL_CMD_OP_CODE; /* Respond with an Illegal Op Code */
 
 		logerror("corvus_hdc_data_w: Illegal Command, status: 0x%2.2x\n", c->buffer.single_byte_response.status);
 	}
 	/* Command execution complete, free up the controller */
-	c->offset = 0;									/* Point to beginning of buffer for response */
+	c->offset = 0; /* Point to beginning of buffer for response */
 
-	#if VERBOSE
+#if VERBOSE
 	logerror("corvus_hdc_data_w: Setting one-time mame timer of %d microseconds to simulate disk function\n", c->delay);
-	#endif
+#endif
 
 	/* Set up timers for command completion and timeout from host */
 	mame_timer_set(double_to_mame_time(TIME_IN_USEC(c->delay)), CALLBACK_CTH_MODE, corvus_hdc_callback);
-	mame_timer_enable(c->timeout_timer, 0);			/* We've received enough data, disable the timeout timer */
+	mame_timer_enable(c->timeout_timer, 0); /* We've received enough data, disable the timeout timer */
 
-	c->delay = 0;									/* Reset delay for next function */
+	c->delay = 0; /* Reset delay for next function */
 }
-
-
 
 /**
  * Corvus_HDC_Callback
@@ -1300,58 +1283,57 @@ static void corvus_process_command_packet(UINT8 invalid_command_flag) {
  * Returns:
  *        Nothing
  */
-static void corvus_hdc_callback(int function) {
+static void corvus_hdc_callback(int function)
+{
 
-	corvus_hdc_t	*c = &corvus_hdc;
+	corvus_hdc_t* c = &corvus_hdc;
 
-	switch(function) {
-		case CALLBACK_CTH_MODE:
-			c->status |= CONTROLLER_DIRECTION;				/* Set to Controller-to-Host, Ready mode */
+	switch (function) {
+	case CALLBACK_CTH_MODE :
+		c->status |= CONTROLLER_DIRECTION; /* Set to Controller-to-Host, Ready mode */
+		c->status &= ~(CONTROLLER_BUSY);
+
+#if VERBOSE
+		logerror("corvus_hdc_callback: Callback executed with function CALLBACK_CTH_MODE\n");
+#endif
+
+		break;
+	case CALLBACK_HTC_MODE :
+		c->status &= ~(CONTROLLER_DIRECTION |
+			CONTROLLER_BUSY); /* Set to Host-to-Controller, Ready mode */
+
+#if VERBOSE
+		logerror("corvus_hdc_callback: Callback executed with function CALLBACK_HTC_MODE\n");
+#endif
+
+		break;
+	case CALLBACK_SAME_MODE :
+		c->status &= ~(CONTROLLER_BUSY); /* Set the controller to Ready mode */
+
+		break;
+	case CALLBACK_TIMEOUT : /* We reached a four-second timeout threshold */
+		if (c->offset < c->recv_bytes || (c->offset > c->recv_bytes && c->recv_bytes != 0)) {
+			c->buffer.single_byte_response.status = STAT_TIMEOUT;
+			c->status |= CONTROLLER_DIRECTION;
 			c->status &= ~(CONTROLLER_BUSY);
-
-			#if VERBOSE
-			logerror("corvus_hdc_callback: Callback executed with function CALLBACK_CTH_MODE\n");
-			#endif
-
-			break;
-		case CALLBACK_HTC_MODE:
-			c->status &= ~(CONTROLLER_DIRECTION |
-				CONTROLLER_BUSY);							/* Set to Host-to-Controller, Ready mode */
-
-			#if VERBOSE
-			logerror("corvus_hdc_callback: Callback executed with function CALLBACK_HTC_MODE\n");
-			#endif
-
-			break;
-		case CALLBACK_SAME_MODE:
-			c->status &= ~(CONTROLLER_BUSY);				/* Set the controller to Ready mode */
-
-			break;
-		case CALLBACK_TIMEOUT:								/* We reached a four-second timeout threshold */
-			if(c->offset < c->recv_bytes || (c->offset > c->recv_bytes && c->recv_bytes != 0)) {
-				c->buffer.single_byte_response.status = STAT_TIMEOUT;
-				c->status |= CONTROLLER_DIRECTION;
-				c->status &= ~(CONTROLLER_BUSY);
-				c->recv_bytes = 0;
-				c->xmit_bytes = 1;
-				logerror("corvus_hdc_callback: Exceeded four-second timeout for data from host, resetting communications\n");
-			} else { /* if(c->recv_bytes == 0) 				   This was a variable-size command */
-				#if VERBOSE
-				logerror("corvus_hdc_callback: Executing variable-length command via four-second timeout\n");
-				#endif
-				corvus_process_command_packet(0);			/* Process the command */
-			}
-			break;
-		default:
-			logerror("corvus_hdc_callback: FATAL ERROR -- Unknown callback function: %d\n", function);
-			assert(0);
+			c->recv_bytes = 0;
+			c->xmit_bytes = 1;
+			logerror("corvus_hdc_callback: Exceeded four-second timeout for data from host, resetting communications\n");
+		} else { /* if(c->recv_bytes == 0) 				   This was a variable-size command */
+#if VERBOSE
+			logerror("corvus_hdc_callback: Executing variable-length command via four-second timeout\n");
+#endif
+			corvus_process_command_packet(0); /* Process the command */
+		}
+		break;
+	default :
+		logerror("corvus_hdc_callback: FATAL ERROR -- Unknown callback function: %d\n", function);
+		assert(0);
 	}
-	if(function != CALLBACK_SAME_MODE) {
-		mame_timer_enable(c->timeout_timer, 0);				/* Disable the four-second timer now that we're done */
+	if (function != CALLBACK_SAME_MODE) {
+		mame_timer_enable(c->timeout_timer, 0); /* Disable the four-second timer now that we're done */
 	}
 }
-
-
 
 /**
  * Corvus_HDC_Init
@@ -1364,34 +1346,35 @@ static void corvus_hdc_callback(int function) {
  * Returns:
  *        NULL if there's no file to attach to
  */
-UINT8 corvus_hdc_init() {
+UINT8 corvus_hdc_init()
+{
 
-	corvus_hdc_t			*c = &corvus_hdc;	/* Pick up global controller structure */
-	hard_disk_file	*disk;				/* Structures for interface to CHD routines */
-	hard_disk_info	*info;
+	corvus_hdc_t* c = &corvus_hdc; /* Pick up global controller structure */
+	hard_disk_file* disk;          /* Structures for interface to CHD routines */
+	hard_disk_info* info;
 
-	if((disk = corvus_hdc_file(0)))				/* Attach to the CHD file */
-		info = hard_disk_get_info(disk);		/* Pick up the Head/Cylinder/Sector info */
+	if ((disk = corvus_hdc_file(0))) /* Attach to the CHD file */
+		info = hard_disk_get_info(disk); /* Pick up the Head/Cylinder/Sector info */
 	else
 		return 0;
 
-	c->status &= ~(CONTROLLER_DIRECTION | CONTROLLER_BUSY);	/* Host-to-controller mode, Idle (awaiting command from Host mode) */
-	c->prep_mode = FALSE;						/* We're not in Prep Mode */
+	c->status &= ~(CONTROLLER_DIRECTION | CONTROLLER_BUSY); /* Host-to-controller mode, Idle (awaiting command from Host mode) */
+	c->prep_mode = FALSE;                                   /* We're not in Prep Mode */
 	c->sectors_per_track = info->sectors;
 	c->tracks_per_cylinder = info->heads;
 	c->cylinders_per_drive = info->cylinders;
-	c->offset = 0;								/* Buffer is empty */
-	c->awaiting_modifier = FALSE;				/* We're not in the middle of a two-byte command */
-	c->xmit_bytes = 0;							/* We don't have anything to say to the host */
-	c->recv_bytes = 0;							/* We aren't waiting on additional data from the host */
+	c->offset = 0;                /* Buffer is empty */
+	c->awaiting_modifier = FALSE; /* We're not in the middle of a two-byte command */
+	c->xmit_bytes = 0;            /* We don't have anything to say to the host */
+	c->recv_bytes = 0;            /* We aren't waiting on additional data from the host */
 
-	c->timeout_timer = mame_timer_alloc(corvus_hdc_callback);	/* Set up a timer to handle the four-second host-to-controller timeout */
+	c->timeout_timer = mame_timer_alloc(corvus_hdc_callback); /* Set up a timer to handle the four-second host-to-controller timeout */
 	mame_timer_adjust(c->timeout_timer, double_to_mame_time(TIME_IN_SEC(4)), CALLBACK_TIMEOUT, double_to_mame_time(0));
-	mame_timer_enable(c->timeout_timer, 0);		/* Start this timer out disabled */
+	mame_timer_enable(c->timeout_timer, 0); /* Start this timer out disabled */
 
-	#if VERBOSE
+#if VERBOSE
 	logerror("corvus_hdc_init: Attached to drive image: H:%d, C:%d, S:%d\n", info->heads, info->cylinders, info->sectors);
-	#endif
+#endif
 
 	/* Define all of the packet sizes for the commands */
 
@@ -1424,14 +1407,14 @@ UINT8 corvus_hdc_init() {
 	corvus_cmd[SEMAPHORE_STATUS_CODE][SEMAPHORE_STATUS_MOD].xmit_bytes = 257;
 
 	/* Pipe commands */
-	corvus_cmd[PIPE_READ_CODE][PIPE_READ_MOD].recv_bytes =	5;
-	corvus_cmd[PIPE_READ_CODE][PIPE_READ_MOD].xmit_bytes =	516;
+	corvus_cmd[PIPE_READ_CODE][PIPE_READ_MOD].recv_bytes = 5;
+	corvus_cmd[PIPE_READ_CODE][PIPE_READ_MOD].xmit_bytes = 516;
 	corvus_cmd[PIPE_WRITE_CODE][PIPE_WRITE_MOD].recv_bytes = 517;
 	corvus_cmd[PIPE_WRITE_CODE][PIPE_WRITE_MOD].xmit_bytes = 12;
 	corvus_cmd[PIPE_CLOSE_CODE][PIPE_CLOSE_MOD].recv_bytes = 5;
 	corvus_cmd[PIPE_CLOSE_CODE][PIPE_CLOSE_MOD].xmit_bytes = 12;
 	corvus_cmd[PIPE_STATUS_CODE][PIPE_STATUS_MOD].recv_bytes = 5;
-	corvus_cmd[PIPE_STATUS_CODE][PIPE_STATUS_MOD].xmit_bytes = 513;	/* There are actually two possibilities here */
+	corvus_cmd[PIPE_STATUS_CODE][PIPE_STATUS_MOD].xmit_bytes = 513; /* There are actually two possibilities here */
 	corvus_cmd[PIPE_OPEN_WRITE_CODE][PIPE_OPEN_WRITE_MOD].recv_bytes = 10;
 	corvus_cmd[PIPE_OPEN_WRITE_CODE][PIPE_OPEN_WRITE_MOD].xmit_bytes = 12;
 	corvus_cmd[PIPE_AREA_INIT_CODE][PIPE_AREA_INIT_MOD].recv_bytes = 10;
@@ -1489,14 +1472,12 @@ UINT8 corvus_hdc_init() {
 	corvus_prep_cmd[PREP_WRITE_FIRMWARE].recv_bytes = 514;
 	corvus_prep_cmd[PREP_WRITE_FIRMWARE].xmit_bytes = 1;
 
-	#if VERBOSE
+#if VERBOSE
 	logerror("corvus_hdc_init: Drive structures initialized\n");
-	#endif
+#endif
 
 	return TRUE;
 }
-
-
 
 /**
  * Corvus_HDC_Status_R
@@ -1509,14 +1490,13 @@ UINT8 corvus_hdc_init() {
  * Returns:
  *        Value in the controller status register
  */
-READ8_HANDLER ( corvus_hdc_status_r ) {
+READ8_HANDLER(corvus_hdc_status_r)
+{
 
-	corvus_hdc_t *c = &corvus_hdc;
+	corvus_hdc_t* c = &corvus_hdc;
 
 	return c->status;
 }
-
-
 
 /**
  * Corvus_HDC_Data_R
@@ -1531,44 +1511,43 @@ READ8_HANDLER ( corvus_hdc_status_r ) {
  * Returns:
  *        Value in the controller data register
  */
-READ8_HANDLER ( corvus_hdc_data_r ) {
+READ8_HANDLER(corvus_hdc_data_r)
+{
 
-	corvus_hdc_t *c = &corvus_hdc;
+	corvus_hdc_t* c = &corvus_hdc;
 	UINT8 result;
 
-	if((c->status & CONTROLLER_DIRECTION) == 0) {	/* Check to see if we're in Controller-to-Host mode */
+	if ((c->status & CONTROLLER_DIRECTION) == 0) { /* Check to see if we're in Controller-to-Host mode */
 		logerror("corvus_hdc_data_r: Data register read when in Host-to-Controller mode (status: 0x%2.2x)\n", c->status);
 		return 0;
 	}
 
-	if((c->status & CONTROLLER_BUSY) != 0) {		/* Check to see if we're Busy */
+	if ((c->status & CONTROLLER_BUSY) != 0) { /* Check to see if we're Busy */
 		logerror("corvus_hdc_data_r: Data register read when Busy (status: 0x%2.2x)\n", c->status);
 		return 0;
 	}
 
 	result = c->buffer.raw_data[c->offset++];
 
-	if(c->offset == c->xmit_bytes) {
-		#if VERBOSE
+	if (c->offset == c->xmit_bytes) {
+#if VERBOSE
 		logerror("corvus_hdc_data_r: Finished transmitting %d bytes of data.  Returning to idle mode.\n", c->xmit_bytes);
-		#endif
+#endif
 
-		c->offset = 0;			/* We've reached the end of valid data */
-		c->xmit_bytes = 0;		/* We don't have anything more to say */
-		c->recv_bytes = 0;		/* No active commands */
-		
+		c->offset = 0;     /* We've reached the end of valid data */
+		c->xmit_bytes = 0; /* We don't have anything more to say */
+		c->recv_bytes = 0; /* No active commands */
+
 		mame_timer_set(double_to_mame_time(TIME_IN_USEC(INTERBYTE_DELAY)), CALLBACK_HTC_MODE, corvus_hdc_callback);
 
 /* c->status &= ~(CONTROLLER_DIRECTION | CONTROLLER_BUSY);	// Put us in Idle, Host-to-Controller mode */
 	} else {
 		/* Not finished with this packet.  Insert an interbyte delay and then let the host continue */
-		mame_timer_set(double_to_mame_time(TIME_IN_USEC(INTERBYTE_DELAY)), CALLBACK_SAME_MODE, corvus_hdc_callback);		
+		mame_timer_set(double_to_mame_time(TIME_IN_USEC(INTERBYTE_DELAY)), CALLBACK_SAME_MODE, corvus_hdc_callback);
 	}
 
 	return result;
 }
-
-
 
 /**
  * Corvus_HDC_Data_W
@@ -1581,36 +1560,37 @@ READ8_HANDLER ( corvus_hdc_data_r ) {
  * Returns:
  *        Nothing
  */
-WRITE8_HANDLER ( corvus_hdc_data_w ) {
+WRITE8_HANDLER(corvus_hdc_data_w)
+{
 
-	corvus_hdc_t	*c = &corvus_hdc;
-	static UINT8	invalid_command_flag;		/* I hate this, but it saves a lot more tests */
+	corvus_hdc_t* c = &corvus_hdc;
+	static UINT8 invalid_command_flag; /* I hate this, but it saves a lot more tests */
 
 	/* Received a byte -- check to see if we should really respond */
-	if((c->status & CONTROLLER_DIRECTION) != 0) {		/* System wrote to controller when controller wasn't listening */
+	if ((c->status & CONTROLLER_DIRECTION) != 0) { /* System wrote to controller when controller wasn't listening */
 		logerror("corvus_hdc_data_w: Data register written when in Controller-to-Host mode (status: 0x%2.2x, data: 0x%2.2x)\n",
 			c->status, data);
 		return;
 	}
 
-	if((c->status & CONTROLLER_BUSY) != 0) {			/* System wrote to controller when controller was busy */
+	if ((c->status & CONTROLLER_BUSY) != 0) { /* System wrote to controller when controller was busy */
 		logerror("corvus_hdc_data_w: Data register written when controller not Ready (status: 0x%2.2x, data: 0x%2.2x)\n",
 			c->status, data);
 		return;
 	}
 
 	/* We're supposed to be paying attention.  Make a decision about the data received */
-	if(c->offset == 0)	{													/* First byte of a packet */
-		#if VERBOSE
+	if (c->offset == 0) { /* First byte of a packet */
+#if VERBOSE
 		logerror("corvus_hdc_data_w: Received a byte with c->offset == 0.  Processing as command: 0x%2.2x\n", data);
-		#endif
+#endif
 		invalid_command_flag = parse_hdc_command(data);
 		mame_timer_reset(c->timeout_timer, double_to_mame_time(TIME_IN_SEC(4)));
-		mame_timer_enable(c->timeout_timer, 1);								/* Start our four-second timer */
-	} else if(c->offset == 1 && c->awaiting_modifier) {						/* Second byte of a packet */
-		#if VERBOSE
+		mame_timer_enable(c->timeout_timer, 1);      /* Start our four-second timer */
+	} else if (c->offset == 1 && c->awaiting_modifier) { /* Second byte of a packet */
+#if VERBOSE
 		logerror("corvus_hdc_data_w: Received a byte while awaiting modifier with c->offset == 0.  Processing as modifier: 0x%2.2x\n", data);
-		#endif
+#endif
 		c->awaiting_modifier = FALSE;
 		c->recv_bytes = corvus_cmd[c->buffer.command.code][data].recv_bytes;
 		c->xmit_bytes = corvus_cmd[c->buffer.command.code][data].xmit_bytes;
@@ -1618,14 +1598,14 @@ WRITE8_HANDLER ( corvus_hdc_data_w ) {
 
 	c->buffer.raw_data[c->offset++] = data;
 
-	assert(c->offset <= MAX_COMMAND_SIZE);									/* Something is wrong, or I undersized the buffer */
+	assert(c->offset <= MAX_COMMAND_SIZE); /* Something is wrong, or I undersized the buffer */
 
 	/*
 	 * We now have enough information to make a decision whether to execute the command, respond with a fatal response
 	 * or just wait for more data.  If we can do something, execute the command.  Otherwise, just fall through and return
 	 * to the user with us Ready for more data and in Host-to-Controller mode.
 	 */
-	if(c->offset == c->recv_bytes) {						/* We've received enough data to process */
+	if (c->offset == c->recv_bytes) { /* We've received enough data to process */
 		corvus_process_command_packet(invalid_command_flag);
 	} else {
 		/* Reset the four-second timer since we received some data */
@@ -1636,3 +1616,4 @@ WRITE8_HANDLER ( corvus_hdc_data_w ) {
 		mame_timer_set(double_to_mame_time(TIME_IN_USEC(INTERBYTE_DELAY)), CALLBACK_SAME_MODE, corvus_hdc_callback);
 	}
 }
+

@@ -37,16 +37,18 @@
 
 #include "videodrv.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /**
  * Video driver "none" mode information.
  */
 typedef struct none_video_mode_struct {
 	unsigned index; /**< Mode index. */
-	adv_crtc crtc; /**< CRTC values. */
+	adv_crtc crtc;  /**< CRTC values. */
 } none_video_mode;
 
 /** \addtogroup Video */
@@ -61,9 +63,11 @@ extern adv_video_driver video_none_driver;
 
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

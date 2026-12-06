@@ -21,22 +21,22 @@
 #include "devices/flopdrv.h"
 #include "image.h"
 
-#define VERBOSE		0
-#define FLOPDRVTAG	"flopdrv"
+#define VERBOSE    0
+#define FLOPDRVTAG "flopdrv"
 
-static struct floppy_drive *get_drive(mess_image *img)
+static struct floppy_drive* get_drive(mess_image* img)
 {
 	return image_lookuptag(img, FLOPDRVTAG);
 }
 
-static void	floppy_drive_index_callback(void *image_ptr);
+static void floppy_drive_index_callback(void* image_ptr);
 
 /**
  * This is called on device init
  */
-int floppy_drive_init(mess_image *img, const floppy_interface *iface)
+int floppy_drive_init(mess_image* img, const floppy_interface* iface)
 {
-	struct floppy_drive *pDrive;
+	struct floppy_drive* pDrive;
 
 	assert(image_slotexists(img));
 
@@ -62,35 +62,31 @@ int floppy_drive_init(mess_image *img, const floppy_interface *iface)
 	return INIT_PASS;
 }
 
-
-
 /**
  * This callback is executed every 300 times a second to emulate the index
  * pulse. What is the length of the index pulse??
  */
-static void	floppy_drive_index_callback(void *image_ptr)
+static void floppy_drive_index_callback(void* image_ptr)
 {
-	mess_image *img = image_ptr;
-	struct floppy_drive *pDrive = get_drive(img);
+	mess_image* img = image_ptr;
+	struct floppy_drive* pDrive = get_drive(img);
 
 	if (pDrive->index_pulse_callback)
 		pDrive->index_pulse_callback(img);
 }
 
-
 /**
  * Set the callback for the index pulse
  */
-void floppy_drive_set_index_pulse_callback(mess_image *img, void (*callback)(mess_image *img))
+void floppy_drive_set_index_pulse_callback(mess_image* img, void (*callback)(mess_image* img))
 {
-	struct floppy_drive *pDrive = get_drive(img);
+	struct floppy_drive* pDrive = get_drive(img);
 	pDrive->index_pulse_callback = callback;
 }
 
-
-void floppy_drive_set_ready_state_change_callback(mess_image *img, void (*callback)(mess_image *img, int state))
+void floppy_drive_set_ready_state_change_callback(mess_image* img, void (*callback)(mess_image* img, int state))
 {
-	struct floppy_drive *pDrive = get_drive(img);
+	struct floppy_drive* pDrive = get_drive(img);
 	pDrive->ready_state_change_callback = callback;
 }
 
@@ -100,11 +96,10 @@ void floppy_drive_set_ready_state_change_callback(mess_image *img, void (*callba
  * 1) write protect/enable
  * 2) drive present/missing
  */
-int	floppy_status(mess_image *img, int new_status)
+int floppy_status(mess_image* img, int new_status)
 {
 	/* return current status only? */
-	if (new_status!=-1)
-	{
+	if (new_status != -1) {
 		/*
 		 * we don't set the flags directly.
 		 * The flags are "cooked" when we do a floppy_drive_get_flag_state depending on
@@ -116,15 +111,15 @@ int	floppy_status(mess_image *img, int new_status)
 	}
 
 	/* return current status */
-	return floppy_drive_get_flag_state(img,0x0ff);
+	return floppy_drive_get_flag_state(img, 0x0ff);
 }
 
 /**
  * Set interface for image interface
  */
-void floppy_drive_set_disk_image_interface(mess_image *img, const floppy_interface *iface)
+void floppy_drive_set_disk_image_interface(mess_image* img, const floppy_interface* iface)
 {
-	struct floppy_drive *pDrive = get_drive(img);
+	struct floppy_drive* pDrive = get_drive(img);
 	if (iface)
 		memcpy(&pDrive->interface_, iface, sizeof(floppy_interface));
 	else
@@ -134,9 +129,9 @@ void floppy_drive_set_disk_image_interface(mess_image *img, const floppy_interfa
 /**
  * Set flag state
  */
-void floppy_drive_set_flag_state(mess_image *img, int flag, int state)
+void floppy_drive_set_flag_state(mess_image* img, int flag, int state)
 {
-	struct floppy_drive *drv = get_drive(img);
+	struct floppy_drive* drv = get_drive(img);
 	int prev_state;
 	int new_state;
 
@@ -152,10 +147,8 @@ void floppy_drive_set_flag_state(mess_image *img, int flag, int state)
 	new_state = drv->flags & flag;
 
 	/* changed state? */
-	if (prev_state ^ new_state)
-	{
-		if (flag & FLOPPY_DRIVE_READY)
-		{
+	if (prev_state ^ new_state) {
+		if (flag & FLOPPY_DRIVE_READY) {
 			/* trigger state change callback */
 			if (drv->ready_state_change_callback)
 				drv->ready_state_change_callback(img, new_state);
@@ -163,7 +156,7 @@ void floppy_drive_set_flag_state(mess_image *img, int flag, int state)
 	}
 }
 
-void floppy_drive_set_motor_state(mess_image *img, int state)
+void floppy_drive_set_motor_state(mess_image* img, int state)
 {
 	int new_motor_state = 0;
 	int previous_state = 0;
@@ -175,41 +168,32 @@ void floppy_drive_set_motor_state(mess_image *img, int state)
 	/* calc new state */
 
 	/* drive present? */
-	if (image_slotexists(img))
-	{
+	if (image_slotexists(img)) {
 		/* disk inserted? */
-		if (image_exists(img))
-		{
+		if (image_exists(img)) {
 			/* drive present and disc inserted */
 
 			/* state of motor is same as the programmed state */
-			if (state)
-			{
+			if (state) {
 				new_motor_state = 1;
 			}
 		}
 	}
 
-	if ((new_motor_state^previous_state)!=0)
-	{
+	if ((new_motor_state ^ previous_state) != 0) {
 		/* if timer already setup remove it */
-		if (image_slotexists(img))
-		{
-			struct floppy_drive *pDrive = get_drive(img);
+		if (image_slotexists(img)) {
+			struct floppy_drive* pDrive = get_drive(img);
 			double newpulse;
 
-			if (pDrive->index_timer)
-			{
-				if (new_motor_state)
-				{
+			if (pDrive->index_timer) {
+				if (new_motor_state) {
 					/* off->on */
 					/* check it's in range */
 
 					/* setup timer to trigger at 300 times a second = 300rpm */
 					newpulse = TIME_IN_HZ(300);
-				}
-				else
-				{
+				} else {
 					/* on->off */
 					newpulse = 0;
 				}
@@ -229,48 +213,41 @@ void floppy_drive_set_motor_state(mess_image *img, int state)
 /**
  * Use this to set ready state of drive
  */
-void floppy_drive_set_ready_state(mess_image *img, int state, int flag)
+void floppy_drive_set_ready_state(mess_image* img, int state, int flag)
 {
-	if (flag)
-	{
+	if (flag) {
 		/*
 		 * set ready only if drive is present, disk is in the drive,
 		 * and disk motor is on - for Amstrad, Spectrum and PCW
 		 */
 
 		/* drive present? */
-		if (image_slotexists(img))
-		{
+		if (image_slotexists(img)) {
 			/* disk inserted? */
-			if (image_exists(img))
-			{
-				if (floppy_drive_get_flag_state(img, FLOPPY_DRIVE_MOTOR_ON))
-				{
+			if (image_exists(img)) {
+				if (floppy_drive_get_flag_state(img, FLOPPY_DRIVE_MOTOR_ON)) {
 
 					/* set state */
 					floppy_drive_set_flag_state(img, FLOPPY_DRIVE_READY, state);
-                    return;
+					return;
 				}
 			}
 		}
 
 		floppy_drive_set_flag_state(img, FLOPPY_DRIVE_READY, 0);
-	}
-	else
-	{
+	} else {
 		/* force ready state - for PC driver */
 		floppy_drive_set_flag_state(img, FLOPPY_DRIVE_READY, state);
 	}
 
 }
 
-
 /**
  * Get flag state
  */
-int	floppy_drive_get_flag_state(mess_image *img, int flag)
+int floppy_drive_get_flag_state(mess_image* img, int flag)
 {
-	struct floppy_drive *drv = get_drive(img);
+	struct floppy_drive* drv = get_drive(img);
 	int drive_flags;
 	int flags;
 
@@ -279,109 +256,98 @@ int	floppy_drive_get_flag_state(mess_image *img, int flag)
 	drive_flags = drv->flags;
 
 	/* these flags are independant of a real drive/disk image */
-    flags |= drive_flags & (FLOPPY_DRIVE_READY | FLOPPY_DRIVE_MOTOR_ON | FLOPPY_DRIVE_INDEX);
+	flags |= drive_flags & (FLOPPY_DRIVE_READY | FLOPPY_DRIVE_MOTOR_ON | FLOPPY_DRIVE_INDEX);
 
 	flags |= drive_flags & FLOPPY_DRIVE_HEAD_AT_TRACK_0;
 
 	/* if disk image is read-only return write protected all the time */
-	if (!image_is_writable(img))
-	{
+	if (!image_is_writable(img)) {
 		flags |= FLOPPY_DRIVE_DISK_WRITE_PROTECTED;
-	}
-	else
-	{
+	} else {
 		/* return real state of write protected flag */
 		flags |= drive_flags & FLOPPY_DRIVE_DISK_WRITE_PROTECTED;
 	}
 
 	/* drive present not */
-	if (!image_slotexists(img))
-	{
+	if (!image_slotexists(img)) {
 		/* adjust some flags if drive is not present */
 		flags &= ~FLOPPY_DRIVE_HEAD_AT_TRACK_0;
 		flags |= FLOPPY_DRIVE_DISK_WRITE_PROTECTED;
 	}
 
-    flags &= flag;
+	flags &= flag;
 
 	return flags;
 }
 
-
-void floppy_drive_set_geometry(mess_image *img, floppy_type type)
+void floppy_drive_set_geometry(mess_image* img, floppy_type type)
 {
 	int max_track, num_sides;
 
 	switch (type) {
-	case FLOPPY_DRIVE_SS_40:	/* single sided, 40 track drive e.g. Amstrad CPC internal 3" drive */
+	case FLOPPY_DRIVE_SS_40 : /* single sided, 40 track drive e.g. Amstrad CPC internal 3" drive */
 		max_track = 42;
 		num_sides = 1;
 		break;
 
-	case FLOPPY_DRIVE_DS_80:
+	case FLOPPY_DRIVE_DS_80 :
 		max_track = 83;
 		num_sides = 2;
 		break;
 
-	default:
+	default :
 		assert(0);
 		return;
 	}
 	floppy_drive_set_geometry_absolute(img, max_track, num_sides);
 }
 
-void floppy_drive_set_geometry_absolute(mess_image *img, int tracks, int sides)
+void floppy_drive_set_geometry_absolute(mess_image* img, int tracks, int sides)
 {
-	struct floppy_drive *pDrive = get_drive(img);
+	struct floppy_drive* pDrive = get_drive(img);
 	pDrive->max_track = tracks;
 	pDrive->num_sides = sides;
 }
 
-void floppy_drive_seek(mess_image *img, signed int signed_tracks)
+void floppy_drive_seek(mess_image* img, signed int signed_tracks)
 {
-	struct floppy_drive *pDrive;
+	struct floppy_drive* pDrive;
 
 	pDrive = get_drive(img);
 
 #if VERBOSE
-	logerror("seek from: %d delta: %d\n",pDrive->current_track, signed_tracks);
+	logerror("seek from: %d delta: %d\n", pDrive->current_track, signed_tracks);
 #endif
 
 	/* update position */
-	pDrive->current_track+=signed_tracks;
+	pDrive->current_track += signed_tracks;
 
-	if (pDrive->current_track<0)
-	{
+	if (pDrive->current_track < 0) {
 		pDrive->current_track = 0;
-	}
-	else
-	if (pDrive->current_track>=pDrive->max_track)
-	{
-		pDrive->current_track = pDrive->max_track-1;
+	} else if (pDrive->current_track >= pDrive->max_track) {
+		pDrive->current_track = pDrive->max_track - 1;
 	}
 
 	/* set track 0 flag */
 	pDrive->flags &= ~FLOPPY_DRIVE_HEAD_AT_TRACK_0;
 
-	if (pDrive->current_track==0)
-	{
+	if (pDrive->current_track == 0) {
 		pDrive->flags |= FLOPPY_DRIVE_HEAD_AT_TRACK_0;
 	}
 
 	/* inform disk image of step operation so it can cache information */
 	if (image_exists(img) && pDrive->interface_.seek_callback)
 		pDrive->interface_.seek_callback(img, pDrive->current_track);
-        
-        pDrive->id_index = 0;
-}
 
+	pDrive->id_index = 0;
+}
 
 /**
  * This is not accurate. But it will do for now
  */
-int	floppy_drive_get_next_id(mess_image *img, int side, chrn_id *id)
+int floppy_drive_get_next_id(mess_image* img, int side, chrn_id* id)
 {
-	struct floppy_drive *pDrive;
+	struct floppy_drive* pDrive;
 	int spt;
 
 	pDrive = get_drive(img);
@@ -392,24 +358,20 @@ int	floppy_drive_get_next_id(mess_image *img, int side, chrn_id *id)
 		spt = pDrive->interface_.get_sectors_per_track(img, side);
 
 	/* set index */
-	if ((pDrive->id_index==(spt-1)) || (spt==0))
-	{
+	if ((pDrive->id_index == (spt - 1)) || (spt == 0)) {
 		floppy_drive_set_flag_state(img, FLOPPY_DRIVE_INDEX, 1);
-	}
-	else
-	{
+	} else {
 		floppy_drive_set_flag_state(img, FLOPPY_DRIVE_INDEX, 0);
 	}
 
 	/* get id */
-	if (spt!=0)
-	{
+	if (spt != 0) {
 		if (pDrive->interface_.get_id_callback)
 			pDrive->interface_.get_id_callback(img, id, pDrive->id_index, side);
 	}
 
 	pDrive->id_index++;
-	if (spt!=0)
+	if (spt != 0)
 		pDrive->id_index %= spt;
 	else
 		pDrive->id_index = 0;
@@ -417,59 +379,54 @@ int	floppy_drive_get_next_id(mess_image *img, int side, chrn_id *id)
 	return (spt == 0) ? 0 : 1;
 }
 
-int	floppy_drive_get_current_track(mess_image *img)
+int floppy_drive_get_current_track(mess_image* img)
 {
-	struct floppy_drive *drv = get_drive(img);
+	struct floppy_drive* drv = get_drive(img);
 	return drv->current_track;
 }
 
-void floppy_drive_read_track_data_info_buffer(mess_image *img, int side, void *ptr, int *length )
+void floppy_drive_read_track_data_info_buffer(mess_image* img, int side, void* ptr, int* length)
 {
-	if (image_exists(img))
-	{
-		struct floppy_drive *drv = get_drive(img);
+	if (image_exists(img)) {
+		struct floppy_drive* drv = get_drive(img);
 		if (drv->interface_.read_track_data_info_buffer)
 			drv->interface_.read_track_data_info_buffer(img, side, ptr, length);
 	}
 }
 
-void floppy_drive_write_track_data_info_buffer(mess_image *img, int side, const void *ptr, int *length )
+void floppy_drive_write_track_data_info_buffer(mess_image* img, int side, const void* ptr, int* length)
 {
-	if (image_exists(img))
-	{
-		struct floppy_drive *drv = get_drive(img);
+	if (image_exists(img)) {
+		struct floppy_drive* drv = get_drive(img);
 		if (drv->interface_.write_track_data_info_buffer)
 			drv->interface_.write_track_data_info_buffer(img, side, ptr, length);
 	}
 }
 
-void floppy_drive_format_sector(mess_image *img, int side, int sector_index,int c,int h, int r, int n, int filler)
+void floppy_drive_format_sector(mess_image* img, int side, int sector_index, int c, int h, int r, int n, int filler)
 {
-	if (image_exists(img))
-	{
-		struct floppy_drive *drv = get_drive(img);
+	if (image_exists(img)) {
+		struct floppy_drive* drv = get_drive(img);
 		if (drv->interface_.format_sector)
-			drv->interface_.format_sector(img, side, sector_index,c, h, r, n, filler);
+			drv->interface_.format_sector(img, side, sector_index, c, h, r, n, filler);
 	}
 }
 
-void floppy_drive_read_sector_data(mess_image *img, int side, int index1, void *pBuffer, int length)
+void floppy_drive_read_sector_data(mess_image* img, int side, int index1, void* pBuffer, int length)
 {
-	if (image_exists(img))
-	{
-		struct floppy_drive *drv = get_drive(img);
+	if (image_exists(img)) {
+		struct floppy_drive* drv = get_drive(img);
 		if (drv->interface_.read_sector_data_into_buffer)
-			drv->interface_.read_sector_data_into_buffer(img, side, index1, pBuffer,length);
+			drv->interface_.read_sector_data_into_buffer(img, side, index1, pBuffer, length);
 	}
 }
 
-void floppy_drive_write_sector_data(mess_image *img, int side, int index1, const void *pBuffer,int length, int ddam)
+void floppy_drive_write_sector_data(mess_image* img, int side, int index1, const void* pBuffer, int length, int ddam)
 {
-	if (image_exists(img))
-	{
-		struct floppy_drive *drv = get_drive(img);
+	if (image_exists(img)) {
+		struct floppy_drive* drv = get_drive(img);
 		if (drv->interface_.write_sector_data_from_buffer)
-			drv->interface_.write_sector_data_from_buffer(img, side, index1, pBuffer,length,ddam);
+			drv->interface_.write_sector_data_from_buffer(img, side, index1, pBuffer, length, ddam);
 	}
 }
 
@@ -477,33 +434,33 @@ int floppy_drive_get_datarate_in_us(DENSITY density)
 {
 	int usecs;
 	/* 64 for single density */
-	switch (density)
+	switch (density) {
+	case DEN_FM_LO :
 	{
-		case DEN_FM_LO:
-		{
-			usecs = 128;
-		}
-		break;
+		usecs = 128;
+	}
+	break;
 
-		case DEN_FM_HI:
-		{
-			usecs = 64;
-		}
-		break;
+	case DEN_FM_HI :
+	{
+		usecs = 64;
+	}
+	break;
 
-		default:
-		case DEN_MFM_LO:
-		{
-			usecs = 32;
-		}
-		break;
+	default :
+	case DEN_MFM_LO :
+	{
+		usecs = 32;
+	}
+	break;
 
-		case DEN_MFM_HI:
-		{
-			usecs = 16;
-		}
-		break;
+	case DEN_MFM_HI :
+	{
+		usecs = 16;
+	}
+	break;
 	}
 
 	return usecs;
 }
+

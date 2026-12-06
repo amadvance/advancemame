@@ -11,7 +11,7 @@
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details. 
+ * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
@@ -20,15 +20,18 @@
 
 #include "compil.h"
 
-void dosmemget(unsigned long offset, unsigned length, void far* buffer) {
-	memcpy(buffer,MK_FP(offset >> 4,offset & 0xF),length);
+void dosmemget(unsigned long offset, unsigned length, void far* buffer)
+{
+	memcpy(buffer, MK_FP(offset >> 4, offset & 0xF), length);
 }
 
-int __dpmi_int(int vector, regs_32 far *regs) {
+int __dpmi_int(int vector, regs_32 far* regs)
+{
 	regs_32_preset(regs);
-	int_32_call(vector,regs);
+	int_32_call(vector, regs);
 	return 0;
 }
 
 /* It is never a sys */
 int tsr_sys = 0;
+

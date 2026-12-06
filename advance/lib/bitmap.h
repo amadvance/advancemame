@@ -40,20 +40,22 @@
 #include "rgb.h"
 #include "fz.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /**
  * Bitmap.
  */
 typedef struct adv_bitmap_struct {
-	unsigned size_x; /**< Width of the bitmap. */
-	unsigned size_y; /**< height of the bitmap. */
-	unsigned bytes_per_pixel; /**< Bytes per pixel of the bitmap. */
+	unsigned size_x;             /**< Width of the bitmap. */
+	unsigned size_y;             /**< height of the bitmap. */
+	unsigned bytes_per_pixel;    /**< Bytes per pixel of the bitmap. */
 	unsigned bytes_per_scanline; /**< Bytes per scanline of the bitmap. */
-	uint8* ptr; /**< Pointer at the first pixel. */
-	uint8* heap; /**< Pointer at the allocated data. */
+	uint8* ptr;                  /**< Pointer at the first pixel. */
+	uint8* heap;                 /**< Pointer at the allocated data. */
 } adv_bitmap;
 
 /** \addtogroup BitMap */
@@ -129,12 +131,12 @@ void adv_bitmap_cutoff(adv_bitmap* bitmap, unsigned* cx, unsigned* cy);
  */
 /*@{*/
 #define ADV_ORIENTATION_FLIP_XY 0x01 /**< Swap the X and Y axes. */
-#define ADV_ORIENTATION_FLIP_X 0x02 /**< Mirror on the X axe. */
-#define ADV_ORIENTATION_FLIP_Y 0x04 /**< Mirror on the Y axe. */
-#define ADV_ORIENTATION_ROT0 0
-#define ADV_ORIENTATION_ROT90 (ADV_ORIENTATION_FLIP_XY | ADV_ORIENTATION_FLIP_X)
-#define ADV_ORIENTATION_ROT180 (ADV_ORIENTATION_FLIP_X | ADV_ORIENTATION_FLIP_Y)
-#define ADV_ORIENTATION_ROT270 (ADV_ORIENTATION_FLIP_XY | ADV_ORIENTATION_FLIP_Y)
+#define ADV_ORIENTATION_FLIP_X  0x02 /**< Mirror on the X axe. */
+#define ADV_ORIENTATION_FLIP_Y  0x04 /**< Mirror on the Y axe. */
+#define ADV_ORIENTATION_ROT0    0
+#define ADV_ORIENTATION_ROT90   (ADV_ORIENTATION_FLIP_XY | ADV_ORIENTATION_FLIP_X)
+#define ADV_ORIENTATION_ROT180  (ADV_ORIENTATION_FLIP_X | ADV_ORIENTATION_FLIP_Y)
+#define ADV_ORIENTATION_ROT270  (ADV_ORIENTATION_FLIP_XY | ADV_ORIENTATION_FLIP_Y)
 
 unsigned adv_orientation_rev(unsigned orientation_mask);
 void adv_bitmap_orientation(adv_bitmap* bmp, unsigned orientation_mask);
@@ -170,9 +172,11 @@ adv_bitmap* adv_bitmap_load_png_palette(adv_color_rgb* rgb_map, unsigned* rgb_ma
 
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

@@ -37,9 +37,11 @@
 
 #include "joydrv.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /**
  * Joystick driver "allegro".
@@ -47,9 +49,11 @@ extern "C" {
  */
 extern joystickb_driver joystickb_allegro_driver;
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

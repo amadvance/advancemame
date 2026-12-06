@@ -39,9 +39,11 @@
 #include "conf.h"
 #include "mouse.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /***************************************************************************/
 /* Driver */
@@ -51,8 +53,8 @@ extern "C" {
  * This struct abstract all the driver funtionalities.
  */
 typedef struct mouseb_driver_struct {
-	const char* name; /**< Name of the driver */
-	const adv_device* device_map;  /**< Vector of supported devices. 0 terminated. */
+	const char* name;             /**< Name of the driver */
+	const adv_device* device_map; /**< Vector of supported devices. 0 terminated. */
 
 	/** Load the configuration options. Call before init() */
 	adv_error (*load)(adv_conf* context);
@@ -61,9 +63,9 @@ typedef struct mouseb_driver_struct {
 	void (*reg)(adv_conf* context);
 
 	adv_error (*init)(int device_id); /**< Initialize the driver */
-	void (*done)(void); /**< Deinitialize the driver */
-	adv_error (*enable)(void); /**< Enable the driver */
-	void (*disable)(void); /**< Disable the driver */
+	void (*done)(void);               /**< Deinitialize the driver */
+	adv_error (*enable)(void);        /**< Enable the driver */
+	void (*disable)(void);            /**< Disable the driver */
 
 	unsigned (*flags)(void); /**< Get the capabilities of the driver */
 
@@ -89,13 +91,13 @@ typedef struct mouseb_driver_struct {
  * State of the driver system.
  */
 struct mouseb_state_struct {
-	adv_bool is_initialized_flag; /**< If the mouseb_load() or mouseb_default() function was called. */
-	adv_bool is_active_flag; /**< If the mouseb_init() function was called. */
-	adv_bool is_enabled_flag; /**< If the mouseb_enable() function was called. */
-	unsigned driver_mac; /**< Number of registered drivers. */
+	adv_bool is_initialized_flag;                /**< If the mouseb_load() or mouseb_default() function was called. */
+	adv_bool is_active_flag;                     /**< If the mouseb_init() function was called. */
+	adv_bool is_enabled_flag;                    /**< If the mouseb_enable() function was called. */
+	unsigned driver_mac;                         /**< Number of registered drivers. */
 	mouseb_driver* driver_map[MOUSE_DRIVER_MAX]; /**< Registered drivers. */
-	mouseb_driver* driver_current; /**< Current driver active. 0 if none. */
-	char name[DEVICE_NAME_MAX]; /**< Name of the driver to use. */
+	mouseb_driver* driver_current;               /**< Current driver active. 0 if none. */
+	char name[DEVICE_NAME_MAX];                  /**< Name of the driver to use. */
 	char axe_name_buffer[DEVICE_NAME_MAX];
 	char button_name_buffer[DEVICE_NAME_MAX];
 };
@@ -164,9 +166,11 @@ const char* mouseb_name(void);
 
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

@@ -30,24 +30,26 @@
 
 #include "extra.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /** \name Joystick buttons
  * Joystick button definitions.
  */
 /*@{*/
-#define JOYB_0 0
-#define JOYB_1 1
-#define JOYB_2 2
-#define JOYB_3 3
-#define JOYB_4 4
-#define JOYB_5 5
-#define JOYB_6 6
-#define JOYB_7 7
-#define JOYB_8 8
-#define JOYB_9 9
+#define JOYB_0  0
+#define JOYB_1  1
+#define JOYB_2  2
+#define JOYB_3  3
+#define JOYB_4  4
+#define JOYB_5  5
+#define JOYB_6  6
+#define JOYB_7  7
+#define JOYB_8  8
+#define JOYB_9  9
 #define JOYB_10 10
 #define JOYB_11 11
 #define JOYB_12 12
@@ -57,24 +59,24 @@ extern "C" {
 
 #define JOYB_BASE 128 /* start of named code */
 
-#define JOYB_A 128
-#define JOYB_B 129
-#define JOYB_C 130
-#define JOYB_X 131
-#define JOYB_Y 132
-#define JOYB_Z 133
-#define JOYB_TL 134 /* gamepad top left */
-#define JOYB_TR 135 /* gamepad top right */
-#define JOYB_TL2 136 /* gamepad top left 2 */
-#define JOYB_TR2 137 /* gamepad top right 2 */
-#define JOYB_SELECT 138 /* gamepad select/back */
-#define JOYB_START 139 /* gamepad start */
-#define JOYB_MODE 140 /* gamepad mode */
-#define JOYB_THUMBL 141 /* gamepad thumb left */
-#define JOYB_THUMBR 142 /* gamepad thumb right */
+#define JOYB_A         128
+#define JOYB_B         129
+#define JOYB_C         130
+#define JOYB_X         131
+#define JOYB_Y         132
+#define JOYB_Z         133
+#define JOYB_TL        134 /* gamepad top left */
+#define JOYB_TR        135 /* gamepad top right */
+#define JOYB_TL2       136 /* gamepad top left 2 */
+#define JOYB_TR2       137 /* gamepad top right 2 */
+#define JOYB_SELECT    138 /* gamepad select/back */
+#define JOYB_START     139 /* gamepad start */
+#define JOYB_MODE      140 /* gamepad mode */
+#define JOYB_THUMBL    141 /* gamepad thumb left */
+#define JOYB_THUMBR    142 /* gamepad thumb right */
 #define JOYB_GEAR_DOWN 143 /* wheel */
-#define JOYB_GEAR_UP 144 /* wheel */
-#define JOYB_PLAY 145 /* play */
+#define JOYB_GEAR_UP   144 /* wheel */
+#define JOYB_PLAY      145 /* play */
 
 #define JOYB_MAX 256
 /*@}*/
@@ -83,9 +85,11 @@ const char* joy_button_name(unsigned code);
 unsigned joy_button_code(const char* name);
 adv_bool joy_button_is_defined(unsigned code);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 };
 #endif
+/* *INDENT-ON* */
 
 #endif
 

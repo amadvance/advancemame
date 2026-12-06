@@ -11,8 +11,7 @@
  * Do not alter this order!
  */
 
-enum
-{
+enum {
 	/* these interrupts are maskable */
 	M37710_LINE_ADC = 0,
 	M37710_LINE_UART1XMIT,
@@ -51,17 +50,14 @@ enum
 };
 
 /* Registers - used by m37710_set_reg() and m37710_get_reg() */
-enum
-{
+enum {
 	M37710_PC=1, M37710_S, M37710_P, M37710_A, M37710_B, M37710_X, M37710_Y,
 	M37710_PB, M37710_DB, M37710_D, M37710_E,
 	M37710_NMI_STATE, M37710_IRQ_STATE
 };
 
-
 /* I/O ports */
-enum
-{
+enum {
 	M37710_PORT0 = 0,
 	M37710_PORT1, M37710_PORT2, M37710_PORT3, M37710_PORT4,
 	M37710_PORT5, M37710_PORT6, M37710_PORT7, M37710_PORT8,
@@ -80,32 +76,32 @@ void m37710_set_idle_loop(int cpunum, UINT32 pc, int count);
 /* Timer output pins are not CPU input lines (the core reserves lines 32-34). */
 void m37710_set_timer_output(int cpunum, int timer, int state);
 
-extern int m37710_ICount;				/* cycle count */
+extern int m37710_ICount; /* cycle count */
 
 /* Clean up after the emulation core - Not used in this core - */
 void m37710_exit(void);
 
 /* Save the current CPU state to disk */
-void m37710_state_save(void *file);
+void m37710_state_save(void* file);
 
 /* Load a CPU state from disk */
-void m37710_state_load(void *file);
+void m37710_state_load(void* file);
 
 /* Disassemble an instruction */
-unsigned m37710_dasm(char *buffer, unsigned pc);
+unsigned m37710_dasm(char* buffer, unsigned pc);
 
 #undef M37710_CALL_DEBUGGER
 
 #define M37710_CALL_DEBUGGER CALL_MAME_DEBUG
-#define m37710_read_8(addr) 			program_read_byte_16le(addr)
-#define m37710_write_8(addr,data)		program_write_byte_16le(addr,data)
-#define m37710_read_8_immediate(A)		program_read_byte_16le(A)
-#define m37710_read_16(addr) 			program_read_word_16le(addr)
-#define m37710_write_16(addr,data)		program_write_word_16le(addr,data)
-#define m37710_jumping(A)			change_pc(A)
+#define m37710_read_8(addr)         program_read_byte_16le(addr)
+#define m37710_write_8(addr, data)  program_write_byte_16le(addr, data)
+#define m37710_read_8_immediate(A)  program_read_byte_16le(A)
+#define m37710_read_16(addr)        program_read_word_16le(addr)
+#define m37710_write_16(addr, data) program_write_word_16le(addr, data)
+#define m37710_jumping(A)           change_pc(A)
 #define m37710_branching(A)
 
-
-void m37710_get_info(UINT32 state, union cpuinfo *info);
+void m37710_get_info(UINT32 state, union cpuinfo* info);
 
 #endif /* HEADER__M37710 */
+

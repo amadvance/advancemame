@@ -364,15 +364,15 @@ static void draw_text_index(int x, int y, int dx)
 		unsigned index;
 		unsigned color;
 		switch (i) {
-		default:
-		case 0: text = "text"; index = MODE_FLAGS_INDEX_TEXT; break;
-		case 1: text = "palette8"; index = MODE_FLAGS_INDEX_PALETTE8; break;
-		case 2: text = "bgr8"; index = MODE_FLAGS_INDEX_BGR8; break;
-		case 3: text = "bgr15"; index = MODE_FLAGS_INDEX_BGR15; break;
-		case 4: text = "bgr16"; index = MODE_FLAGS_INDEX_BGR16; break;
-		case 5: text = "bgr24"; index = MODE_FLAGS_INDEX_BGR24; break;
-		case 6: text = "bgr32"; index = MODE_FLAGS_INDEX_BGR32; break;
-		case 7: text = "yuy2"; index = MODE_FLAGS_INDEX_YUY2; break;
+		default :
+		case 0 : text = "text"; index = MODE_FLAGS_INDEX_TEXT; break;
+		case 1 : text = "palette8"; index = MODE_FLAGS_INDEX_PALETTE8; break;
+		case 2 : text = "bgr8"; index = MODE_FLAGS_INDEX_BGR8; break;
+		case 3 : text = "bgr15"; index = MODE_FLAGS_INDEX_BGR15; break;
+		case 4 : text = "bgr16"; index = MODE_FLAGS_INDEX_BGR16; break;
+		case 5 : text = "bgr24"; index = MODE_FLAGS_INDEX_BGR24; break;
+		case 6 : text = "bgr32"; index = MODE_FLAGS_INDEX_BGR32; break;
+		case 7 : text = "yuy2"; index = MODE_FLAGS_INDEX_YUY2; break;
 		}
 		if (the_mode_index == index)
 			color = COLOR_SELECTED;
@@ -597,8 +597,6 @@ static int test_svgaline(int x, int y, svgaline_video_mode* mode)
 }
 #endif
 
-
-
 #ifdef USE_VIDEO_SVGALIB
 static int test_svgalib(int x, int y, svgalib_video_mode* mode)
 {
@@ -763,161 +761,161 @@ static adv_bool test_exe_crtc(int userkey, adv_crtc* crtc)
 		xdelta = 8;
 
 	switch (userkey) {
-	case 'i':
+	case 'i' :
 		pred_t = crtc->ht;
 		crtc->ht -= crtc->ht % xdelta;
 		crtc->ht -= xdelta;
 		crtc->pixelclock = (double)crtc->pixelclock * crtc->ht / pred_t;
 		modify = 1;
 		break;
-	case 'I':
+	case 'I' :
 		pred_t = crtc->ht;
 		crtc->ht -= crtc->ht % xdelta;
 		crtc->ht += xdelta;
 		crtc->pixelclock = (double)crtc->pixelclock * crtc->ht / pred_t;
 		modify = 1;
 		break;
-	case 'k':
+	case 'k' :
 		crtc->vt -= 1;
 		modify = 1;
 		break;
-	case 'K':
+	case 'K' :
 		crtc->vt += 1;
 		modify = 1;
 		break;
-	case INPUTB_LEFT:
+	case INPUTB_LEFT :
 		crtc->hrs -= crtc->hrs % xdelta;
 		crtc->hrs += xdelta;
 		crtc->hre -= crtc->hre % xdelta;
 		crtc->hre += xdelta;
 		modify = 1;
 		break;
-	case INPUTB_RIGHT:
+	case INPUTB_RIGHT :
 		crtc->hrs -= crtc->hrs % xdelta;
 		crtc->hrs -= xdelta;
 		crtc->hre -= crtc->hre % xdelta;
 		crtc->hre -= xdelta;
 		modify = 1;
 		break;
-	case INPUTB_DOWN:
+	case INPUTB_DOWN :
 		crtc->vrs -= 1;
 		crtc->vre -= 1;
 		modify = 1;
 		break;
-	case INPUTB_UP:
+	case INPUTB_UP :
 		crtc->vrs += 1;
 		crtc->vre += 1;
 		modify = 1;
 		break;
-	case 'u':
-	case 'U':
+	case 'u' :
+	case 'U' :
 		modify = 1;
 		if (crtc_is_nhsync(crtc))
 			crtc_phsync_set(crtc);
 		else
 			crtc_nhsync_set(crtc);
 		break;
-	case 'j':
-	case 'J':
+	case 'j' :
+	case 'J' :
 		modify = 1;
 		if (crtc_is_nvsync(crtc))
 			crtc_pvsync_set(crtc);
 		else
 			crtc_nvsync_set(crtc);
 		break;
-	case 'e':
+	case 'e' :
 		crtc->hrs -= crtc->hrs % xdelta;
 		crtc->hrs += xdelta;
 		modify = 1;
 		break;
-	case 'E':
+	case 'E' :
 		crtc->hrs -= crtc->hrs % xdelta;
 		crtc->hrs -= xdelta;
 		modify = 1;
 		break;
-	case 'r':
+	case 'r' :
 		crtc->hre -= crtc->hre % xdelta;
 		crtc->hre += xdelta;
 		modify = 1;
 		break;
-	case 'R':
+	case 'R' :
 		crtc->hre -= crtc->hre % xdelta;
 		crtc->hre -= xdelta;
 		modify = 1;
 		break;
-	case 'y':
+	case 'y' :
 		crtc->ht -= crtc->ht % xdelta;
 		crtc->ht += xdelta;
 		modify = 1;
 		break;
-	case 'Y':
+	case 'Y' :
 		crtc->ht -= crtc->ht % xdelta;
 		crtc->ht -= xdelta;
 		modify = 1;
 		break;
-	case 'q':
+	case 'q' :
 		crtc->hde -= crtc->hde % xdelta;
 		crtc->hde += xdelta;
 		modify = 1;
 		break;
-	case 'Q':
+	case 'Q' :
 		crtc->hde -= crtc->hde % xdelta;
 		crtc->hde -= xdelta;
 		modify = 1;
 		break;
-	case 'a':
+	case 'a' :
 		++crtc->vde;
 		modify = 1;
 		break;
-	case 'A':
+	case 'A' :
 		--crtc->vde;
 		modify = 1;
 		break;
-	case 'd':
+	case 'd' :
 		++crtc->vrs;
 		modify = 1;
 		break;
-	case 'D':
+	case 'D' :
 		--crtc->vrs;
 		modify = 1;
 		break;
-	case 'f':
+	case 'f' :
 		++crtc->vre;
 		modify = 1;
 		break;
-	case 'F':
+	case 'F' :
 		--crtc->vre;
 		modify = 1;
 		break;
-	case 'h':
+	case 'h' :
 		++crtc->vt;
 		modify = 1;
 		break;
-	case 'H':
+	case 'H' :
 		--crtc->vt;
 		modify = 1;
 		break;
-	case 'x':
-	case 'X':
+	case 'x' :
+	case 'X' :
 		modify = 1;
 		if (crtc_is_doublescan(crtc))
 			crtc_singlescan_set(crtc);
 		else
 			crtc_doublescan_set(crtc);
 		break;
-	case 'c':
-	case 'C':
+	case 'c' :
+	case 'C' :
 		modify = 1;
 		if (crtc_is_interlace(crtc))
 			crtc_singlescan_set(crtc);
 		else
 			crtc_interlace_set(crtc);
 		break;
-	case 'v':
+	case 'v' :
 		modify = 1;
 		crtc->pixelclock += 100000;
 		break;
-	case 'V':
+	case 'V' :
 		modify = 1;
 		crtc->pixelclock -= 100000;
 		break;
@@ -932,25 +930,25 @@ static void cmd_type(int key)
 {
 	if (key == INPUTB_RIGHT) {
 		switch (the_mode_index) {
-		case MODE_FLAGS_INDEX_TEXT: the_mode_index = MODE_FLAGS_INDEX_PALETTE8; break;
-		case MODE_FLAGS_INDEX_PALETTE8: the_mode_index = MODE_FLAGS_INDEX_BGR8; break;
-		case MODE_FLAGS_INDEX_BGR8: the_mode_index = MODE_FLAGS_INDEX_BGR15; break;
-		case MODE_FLAGS_INDEX_BGR15: the_mode_index = MODE_FLAGS_INDEX_BGR16; break;
-		case MODE_FLAGS_INDEX_BGR16: the_mode_index = MODE_FLAGS_INDEX_BGR24; break;
-		case MODE_FLAGS_INDEX_BGR24: the_mode_index = MODE_FLAGS_INDEX_BGR32; break;
-		case MODE_FLAGS_INDEX_BGR32: the_mode_index = MODE_FLAGS_INDEX_YUY2; break;
-		case MODE_FLAGS_INDEX_YUY2: the_mode_index = MODE_FLAGS_INDEX_TEXT; break;
+		case MODE_FLAGS_INDEX_TEXT : the_mode_index = MODE_FLAGS_INDEX_PALETTE8; break;
+		case MODE_FLAGS_INDEX_PALETTE8 : the_mode_index = MODE_FLAGS_INDEX_BGR8; break;
+		case MODE_FLAGS_INDEX_BGR8 : the_mode_index = MODE_FLAGS_INDEX_BGR15; break;
+		case MODE_FLAGS_INDEX_BGR15 : the_mode_index = MODE_FLAGS_INDEX_BGR16; break;
+		case MODE_FLAGS_INDEX_BGR16 : the_mode_index = MODE_FLAGS_INDEX_BGR24; break;
+		case MODE_FLAGS_INDEX_BGR24 : the_mode_index = MODE_FLAGS_INDEX_BGR32; break;
+		case MODE_FLAGS_INDEX_BGR32 : the_mode_index = MODE_FLAGS_INDEX_YUY2; break;
+		case MODE_FLAGS_INDEX_YUY2 : the_mode_index = MODE_FLAGS_INDEX_TEXT; break;
 		}
 	} else {
 		switch (the_mode_index) {
-		case MODE_FLAGS_INDEX_TEXT: the_mode_index = MODE_FLAGS_INDEX_YUY2; break;
-		case MODE_FLAGS_INDEX_PALETTE8: the_mode_index = MODE_FLAGS_INDEX_TEXT; break;
-		case MODE_FLAGS_INDEX_BGR8: the_mode_index = MODE_FLAGS_INDEX_PALETTE8; break;
-		case MODE_FLAGS_INDEX_BGR15: the_mode_index = MODE_FLAGS_INDEX_BGR8; break;
-		case MODE_FLAGS_INDEX_BGR16: the_mode_index = MODE_FLAGS_INDEX_BGR15; break;
-		case MODE_FLAGS_INDEX_BGR24: the_mode_index = MODE_FLAGS_INDEX_BGR16; break;
-		case MODE_FLAGS_INDEX_BGR32: the_mode_index = MODE_FLAGS_INDEX_BGR24; break;
-		case MODE_FLAGS_INDEX_YUY2: the_mode_index = MODE_FLAGS_INDEX_BGR32; break;
+		case MODE_FLAGS_INDEX_TEXT : the_mode_index = MODE_FLAGS_INDEX_YUY2; break;
+		case MODE_FLAGS_INDEX_PALETTE8 : the_mode_index = MODE_FLAGS_INDEX_TEXT; break;
+		case MODE_FLAGS_INDEX_BGR8 : the_mode_index = MODE_FLAGS_INDEX_PALETTE8; break;
+		case MODE_FLAGS_INDEX_BGR15 : the_mode_index = MODE_FLAGS_INDEX_BGR8; break;
+		case MODE_FLAGS_INDEX_BGR16 : the_mode_index = MODE_FLAGS_INDEX_BGR15; break;
+		case MODE_FLAGS_INDEX_BGR24 : the_mode_index = MODE_FLAGS_INDEX_BGR16; break;
+		case MODE_FLAGS_INDEX_BGR32 : the_mode_index = MODE_FLAGS_INDEX_BGR24; break;
+		case MODE_FLAGS_INDEX_YUY2 : the_mode_index = MODE_FLAGS_INDEX_BGR32; break;
 		}
 	}
 }
@@ -1055,13 +1053,13 @@ static adv_error cmd_onvideo_test(void)
 		userkey = inputb_get();
 
 		switch (userkey) {
-		case INPUTB_ESC:
+		case INPUTB_ESC :
 			done = 1;
 			/* restore */
 			*crtc = crtc_save;
 			the_modes_modified = crtc_save_modified;
 			break;
-		case INPUTB_ENTER:
+		case INPUTB_ENTER :
 			done = 1;
 			break;
 		}
@@ -1375,7 +1373,7 @@ static adv_error cmd_mode_clock(void)
 
 	sncpy(buffer, sizeof(buffer), "");
 	switch (cmd_input_key(" Set Vertical/Horizontal/Pixel clock ? ", "vhp")) {
-	case 0:
+	case 0 :
 		if (cmd_input_string(" Vertical clock [Hz] (example 60.0) : ", buffer, 10) != 0)
 			return 0;
 		freq = strtod(buffer, 0);
@@ -1389,7 +1387,7 @@ static adv_error cmd_mode_clock(void)
 		if (crtc_is_doublescan(crtc))
 			crtc->pixelclock *= 2;
 		break;
-	case 1:
+	case 1 :
 		if (cmd_input_string(" Horizontal clock [kHz] (example 31.5) : ", buffer, 10) != 0)
 			return 0;
 		freq = strtod(buffer, 0) * 1E3;
@@ -1399,7 +1397,7 @@ static adv_error cmd_mode_clock(void)
 		}
 		crtc->pixelclock = freq * crtc->ht;
 		break;
-	case 2:
+	case 2 :
 		if (cmd_input_string(" Pixel clock [MHz] (example 14.0) : ", buffer, 10) != 0)
 			return 0;
 		freq = strtod(buffer, 0) * 1E6;
@@ -1409,7 +1407,7 @@ static adv_error cmd_mode_clock(void)
 		}
 		crtc->pixelclock = freq;
 		break;
-	default: return 0;
+	default : return 0;
 	}
 
 	menu_modify();
@@ -1468,17 +1466,17 @@ static adv_error cmd_exit(void)
 /* Menu main */
 
 /* Window coordinate */
-#define MENU_X 0
-#define MENU_Y 3
+#define MENU_X  0
+#define MENU_Y  3
 #define MENU_DX (text_size_x())
 #define MENU_DY (text_size_y() - 7)
 
-#define INFO_X 0
-#define INFO_Y (text_size_y() - 4)
+#define INFO_X  0
+#define INFO_Y  (text_size_y() - 4)
 #define INFO_DX (text_size_x())
 #define INFO_DY 3
 
-#define BAR_X 0
+#define BAR_X  0
 #define BAR_Y1 0
 #define BAR_Y2 (text_size_y() - 1)
 #define BAR_DX (text_size_x())
@@ -1513,13 +1511,13 @@ static int menu_run(void)
 		userkey = inputb_get();
 
 		switch (userkey) {
-		case INPUTB_UP:
+		case INPUTB_UP :
 			cmd_gotopos(menu_base + menu_rel - 1);
 			break;
-		case INPUTB_DOWN:
+		case INPUTB_DOWN :
 			cmd_gotopos(menu_base + menu_rel + 1);
 			break;
-		case INPUTB_HOME: {
+		case INPUTB_HOME : {
 			int i = menu_base + menu_rel - 1;
 			if (i < 0)
 				i = 0;
@@ -1528,7 +1526,7 @@ static int menu_run(void)
 			cmd_gotopos(i);
 			break;
 		}
-		case INPUTB_END: {
+		case INPUTB_END : {
 			int i = menu_base + menu_rel + 1;
 			if (i >= menu_max)
 				i = menu_max - 1;
@@ -1537,27 +1535,27 @@ static int menu_run(void)
 			cmd_gotopos(i);
 			break;
 		}
-		case INPUTB_PGDN:
+		case INPUTB_PGDN :
 			cmd_gotopos(menu_base + menu_rel + menu_rel_max);
 			break;
-		case INPUTB_PGUP:
+		case INPUTB_PGUP :
 			cmd_gotopos(menu_base + menu_rel - menu_rel_max);
 			break;
-		case INPUTB_F2:
+		case INPUTB_F2 :
 			cmd_save();
 			break;
-		case INPUTB_LEFT:
-		case INPUTB_RIGHT:
+		case INPUTB_LEFT :
+		case INPUTB_RIGHT :
 			cmd_type(userkey);
 			break;
-		case INPUTB_ESC:
+		case INPUTB_ESC :
 			done = cmd_exit();
 			break;
-		case INPUTB_SPACE:
+		case INPUTB_SPACE :
 			cmd_select();
 			cmd_gotopos(menu_base + menu_rel + 1);
 			break;
-		case INPUTB_ENTER:
+		case INPUTB_ENTER :
 			if (cmd_onvideo_test() != 0) {
 				text_reset();
 				draw_text_error();
@@ -1565,7 +1563,7 @@ static int menu_run(void)
 				text_reset();
 			}
 			break;
-		case INPUTB_F9:
+		case INPUTB_F9 :
 			if (cmd_onvideo_calib() != 0) {
 				text_reset();
 				draw_text_error();
@@ -1573,7 +1571,7 @@ static int menu_run(void)
 				text_reset();
 			}
 			break;
-		case INPUTB_F10:
+		case INPUTB_F10 :
 			if (cmd_onvideo_animate() != 0) {
 				text_reset();
 				draw_text_error();
@@ -1581,10 +1579,10 @@ static int menu_run(void)
 				text_reset();
 			}
 			break;
-		case INPUTB_TAB:
+		case INPUTB_TAB :
 			cmd_rename();
 			break;
-		case INPUTB_F5:
+		case INPUTB_F5 :
 			if (cmd_modeline_create(1) != 0) {
 				text_reset();
 				draw_text_error();
@@ -1592,7 +1590,7 @@ static int menu_run(void)
 				text_reset();
 			}
 			break;
-		case INPUTB_F6:
+		case INPUTB_F6 :
 			if (cmd_modeline_create(0) != 0) {
 				text_reset();
 				draw_text_error();
@@ -1600,10 +1598,10 @@ static int menu_run(void)
 				text_reset();
 			}
 			break;
-		case INPUTB_F7:
+		case INPUTB_F7 :
 			cmd_copy();
 			break;
-		case INPUTB_F8:
+		case INPUTB_F8 :
 			if (cmd_mode_clock() != 0) {
 				text_reset();
 				draw_text_error();
@@ -1611,14 +1609,14 @@ static int menu_run(void)
 				text_reset();
 			}
 			break;
-		case INPUTB_DEL:
+		case INPUTB_DEL :
 			cmd_del();
 			cmd_gotopos(menu_base + menu_rel);
 			break;
-		case INPUTB_F1:
+		case INPUTB_F1 :
 			draw_text_help();
 			break;
-		default:
+		default :
 			if (cmd_offvideo_test(userkey) != 0) {
 				draw_text_error();
 			}
@@ -1681,7 +1679,7 @@ static void msdos_rut(void)
 /***************************************************************************/
 /* Main */
 
-void adv_svgalib_log_va(const char *text, va_list arg)
+void adv_svgalib_log_va(const char* text, va_list arg)
 {
 	log_va(text, arg);
 }
@@ -1825,13 +1823,13 @@ int os_main(int argc, char* argv[])
 
 	if (!opt_rc) {
 		switch (the_advance) {
-		case advance_vbe: opt_rc = "vbe.rc"; break;
-		case advance_vga: opt_rc = "vga.rc"; break;
-		case advance_menu: opt_rc = file_config_file_home("advmenu.rc"); break;
-		case advance_mame: opt_rc = file_config_file_home("advmame.rc"); break;
-		case advance_mess: opt_rc = file_config_file_home("advmess.rc"); break;
-		case advance_pac: opt_rc = file_config_file_home("advpac.rc"); break;
-		default: opt_rc = "advv.rc"; break;
+		case advance_vbe : opt_rc = "vbe.rc"; break;
+		case advance_vga : opt_rc = "vga.rc"; break;
+		case advance_menu : opt_rc = file_config_file_home("advmenu.rc"); break;
+		case advance_mame : opt_rc = file_config_file_home("advmame.rc"); break;
+		case advance_mess : opt_rc = file_config_file_home("advmess.rc"); break;
+		case advance_pac : opt_rc = file_config_file_home("advpac.rc"); break;
+		default : opt_rc = "advv.rc"; break;
 		}
 	}
 

@@ -38,8 +38,7 @@ static void rtc_end_update_callback(int dummy);
  */
 /* #define UPDATE_CYCLE_DELAY TIME_IN_USEC(244) */
 
-static struct
-{
+static struct {
 	/*
 	 * 64 8-bit registers (10 clock registers, 4 control/status registers, and
 	 * 50 bytes of user RAM)
@@ -48,22 +47,21 @@ static struct
 	int cur_reg;
 
 	/* extended RAM: 4kbytes of battery-backed RAM (in pages of 32 bytes) */
-	UINT8 *xram;
+	UINT8* xram;
 	int cur_xram_page;
 
 	/* update timer: called every second */
-	void *update_timer;
+	void* update_timer;
 
 	/* SQW timer: called every periodic clock half-period */
-	void *SQW_timer;
+	void* SQW_timer;
 	int SQW_internal_state;
 
 	/* callback called when interrupt pin state changes (may be NULL) */
 	void (*interrupt_callback)(int state);
 } rtc;
 
-enum
-{
+enum {
 	reg_second = 0,
 	reg_alarm_second,
 	reg_minute,
@@ -80,27 +78,26 @@ enum
 	reg_D
 };
 
-enum
-{
-	reg_A_UIP	= 0x80,
-	reg_A_DV	= 0x70,
-	reg_A_RS	= 0x0F,
+enum {
+	reg_A_UIP       = 0x80,
+	reg_A_DV        = 0x70,
+	reg_A_RS        = 0x0F,
 
-	reg_B_SET	= 0x80,
-	reg_B_PIE	= 0x40,
-	reg_B_AIE	= 0x20,
-	reg_B_UIE	= 0x10,
-	reg_B_SQW	= 0x08,
-	reg_B_DM	= 0x04,
-	reg_B_24h	= 0x02,
-	reg_B_DSE	= 0x01,
+	reg_B_SET       = 0x80,
+	reg_B_PIE       = 0x40,
+	reg_B_AIE       = 0x20,
+	reg_B_UIE       = 0x10,
+	reg_B_SQW       = 0x08,
+	reg_B_DM        = 0x04,
+	reg_B_24h       = 0x02,
+	reg_B_DSE       = 0x01,
 
-	reg_C_IRQF	= 0x80,
-	reg_C_PF	= 0x40,
-	reg_C_AF	= 0x20,
-	reg_C_UF	= 0x10,
+	reg_C_IRQF      = 0x80,
+	reg_C_PF        = 0x40,
+	reg_C_AF        = 0x20,
+	reg_C_UF        = 0x10,
 
-	reg_D_VRT	= 0x80
+	reg_D_VRT       = 0x80
 };
 
 static const double SQW_period_table[16] =
@@ -123,7 +120,6 @@ static const double SQW_period_table[16] =
 	TIME_IN_HZ(2.),
 };
 
-
 /* BCD utilities */
 
 /**
@@ -131,24 +127,20 @@ static const double SQW_period_table[16] =
  */
 static UINT8 increment_binary(UINT8 data)
 {
-	return data+1;
+	return data + 1;
 }
-
 
 /**
  * Increment a BCD-encoded UINT8
  */
 static UINT8 increment_BCD(UINT8 data)
 {
-	if ((data & 0x0f) < 0x09)
-	{
+	if ((data & 0x0f) < 0x09) {
 		if ((data & 0xf0) < 0xa0)
 			data++;
 		else
 			data = data + 0x01 - 0xa0;
-	}
-	else
-	{
+	} else {
 		if ((data & 0xf0) < 0xa0)
 			data = data - 0x09 + 0x10;
 		else
@@ -157,7 +149,6 @@ static UINT8 increment_BCD(UINT8 data)
 	return data;
 }
 
-
 /**
  * Convert a binary-encoded UINT8 to BCD
  */
@@ -165,9 +156,8 @@ static UINT8 binary_to_BCD(UINT8 data)
 {
 	data %= 100;
 
-	return ((data / 10) << 4) | (data %10);
+	return ((data / 10) << 4) | (data % 10);
 }
-
 
 /**
  * Convert a BCD-encoded UINT8 to binary
@@ -182,20 +172,17 @@ static UINT8 BCD_to_binary(UINT8 data)
 	return (data & 0x0f) + (((data & 0xf0) >> 4) * 10);
 }
 
-
 /* Public functions */
-
 
 /**
  * Load the SRAM and register contents from file
  */
-int rtc65271_file_load(mame_file *file)
+int rtc65271_file_load(mame_file* file)
 {
 	UINT8 buf;
 
-
 	/* version flag */
-	if (mame_fread(file, & buf, 1) != 1)
+	if (mame_fread(file, &buf, 1) != 1)
 		return 1;
 	if (buf != 0)
 		return 1;
@@ -217,20 +204,20 @@ int rtc65271_file_load(mame_file *file)
 		return 1;
 
 	/* user RAM */
-	if (mame_fread(file, rtc.regs+14, 50) != 50)
+	if (mame_fread(file, rtc.regs + 14, 50) != 50)
 		return 1;
 
 	/* extended RAM */
 	if (mame_fread(file, rtc.xram, 4096) != 4096)
 		return 1;
 
-	rtc.regs[reg_D] |= reg_D_VRT;	/* the data was backed up successfully */
+	rtc.regs[reg_D] |= reg_D_VRT; /* the data was backed up successfully */
 
 	{
 		/* Now we copy the host clock into the rtc */
 		/* All these functions should be ANSI */
 		time_t cur_time = mame_get_time(NULL);
-		struct tm expanded_time = *mame_get_localtime(& cur_time);
+		struct tm expanded_time = *mame_get_localtime(&cur_time);
 
 		/* set clock registers */
 		rtc.regs[reg_second] = expanded_time.tm_sec;
@@ -238,14 +225,11 @@ int rtc65271_file_load(mame_file *file)
 		if (rtc.regs[reg_B] & reg_B_24h)
 			/* 24-hour mode */
 			rtc.regs[reg_hour] = expanded_time.tm_hour;
-		else
-		{	/* 12-hour mode */
-			if (expanded_time.tm_hour >= 12)
-			{
+		else { /* 12-hour mode */
+			if (expanded_time.tm_hour >= 12) {
 				rtc.regs[reg_hour] = 0x80;
 				expanded_time.tm_hour -= 12;
-			}
-			else
+			} else
 				rtc.regs[reg_hour] = 0;
 			rtc.regs[reg_hour] |= expanded_time.tm_hour ? expanded_time.tm_hour : 12;
 		}
@@ -253,8 +237,7 @@ int rtc65271_file_load(mame_file *file)
 		rtc.regs[reg_monthday] = expanded_time.tm_mday;
 		rtc.regs[reg_month] = expanded_time.tm_mon + 1;
 		rtc.regs[reg_year] = expanded_time.tm_year % 100;
-		if (! (rtc.regs[reg_B] & reg_B_DM))
-		{	/* BCD mode */
+		if (!(rtc.regs[reg_B] & reg_B_DM)) { /* BCD mode */
 			rtc.regs[reg_second] = binary_to_BCD(rtc.regs[reg_second]);
 			rtc.regs[reg_minute] = binary_to_BCD(rtc.regs[reg_minute]);
 			rtc.regs[reg_hour] = (rtc.regs[reg_hour] & 0x80) | binary_to_BCD(rtc.regs[reg_hour] & 0x7f);
@@ -270,14 +253,13 @@ int rtc65271_file_load(mame_file *file)
 /**
  * Save the SRAM and register contents to file
  */
-int rtc65271_file_save(mame_file *file)
+int rtc65271_file_save(mame_file* file)
 {
 	UINT8 buf;
 
-
 	/* version flag */
 	buf = 0;
-	if (mame_fwrite(file, & buf, 1) != 1)
+	if (mame_fwrite(file, &buf, 1) != 1)
 		return 1;
 
 	/* control registers */
@@ -297,7 +279,7 @@ int rtc65271_file_save(mame_file *file)
 		return 1;
 
 	/* user RAM */
-	if (mame_fwrite(file, rtc.regs+14, 50) != 50)
+	if (mame_fwrite(file, rtc.regs + 14, 50) != 50)
 		return 1;
 
 	/* extended RAM */
@@ -314,7 +296,7 @@ int rtc65271_file_save(mame_file *file)
  * interrupt_callback: callback called when interrupt pin state changes (may
  *     be NULL)
  */
-void rtc65271_init(UINT8 *xram, void (*interrupt_callback)(int state))
+void rtc65271_init(UINT8* xram, void (*interrupt_callback)(int state))
 {
 	memset(&rtc, 0, sizeof(rtc));
 
@@ -336,32 +318,28 @@ UINT8 rtc65271_r(int xramsel, offs_t offset)
 {
 	int reply;
 
-	if (xramsel)
-	{
+	if (xramsel) {
 		if (offset & 0x20)
 			/* XRAM page register */
 			reply = rtc.cur_xram_page;
 		else
 			/* XRAM data */
-			reply = rtc.xram[(offset & 0x1f) + 0x0020*rtc.cur_xram_page];
-	}
-	else
-	{
+			reply = rtc.xram[(offset & 0x1f) + 0x0020 * rtc.cur_xram_page];
+	} else {
 		if (offset & 0x01)
 			/* data register */
-			switch (rtc.cur_reg)
-			{
-			case reg_C:
+			switch (rtc.cur_reg) {
+			case reg_C :
 				reply = rtc.regs[rtc.cur_reg];
 				rtc.regs[rtc.cur_reg] = 0;
 				field_interrupts();
 				break;
-			case reg_D:
+			case reg_D :
 				reply = rtc.regs[rtc.cur_reg];
-				rtc.regs[rtc.cur_reg] = /*0*/reg_D_VRT;	/* set VRT flag so that the computer does not complain that the battery is low */
+				rtc.regs[rtc.cur_reg] = /*0*/ reg_D_VRT; /* set VRT flag so that the computer does not complain that the battery is low */
 				break;
 
-			default:
+			default :
 				reply = rtc.regs[rtc.cur_reg];
 				break;
 			}
@@ -373,7 +351,6 @@ UINT8 rtc65271_r(int xramsel, offs_t offset)
 	return reply;
 }
 
-
 /**
  * Read a byte from clock
  *
@@ -382,22 +359,18 @@ UINT8 rtc65271_r(int xramsel, offs_t offset)
  */
 void rtc65271_w(int xramsel, offs_t offset, UINT8 data)
 {
-	if (xramsel)
-	{
+	if (xramsel) {
 		if (offset & 0x20)
 			/* XRAM page register */
 			rtc.cur_xram_page = data & 0x7f;
 		else
 			/* XRAM data */
-			rtc.xram[(offset & 0x1f) + 0x0020*rtc.cur_xram_page] = data;
-	}
-	else
-	{
+			rtc.xram[(offset & 0x1f) + 0x0020 * rtc.cur_xram_page] = data;
+	} else {
 		if (offset & 0x01)
 			/* data register */
-			switch (rtc.cur_reg)
-			{
-			case reg_second:
+			switch (rtc.cur_reg) {
+			case reg_second :
 				/*
 				 * the data sheet says bit 7 is read-only.  (I have no idea of
 				 * the reason why it is.)
@@ -405,32 +378,25 @@ void rtc65271_w(int xramsel, offs_t offset, UINT8 data)
 				rtc.regs[reg_second] = data & 0x7f;
 				break;
 
-			case reg_A:
-				if ((data & reg_A_RS) != (rtc.regs[rtc.cur_reg] & reg_A_RS))
-				{
-					if (data & reg_A_RS)
-					{
+			case reg_A :
+				if ((data & reg_A_RS) != (rtc.regs[rtc.cur_reg] & reg_A_RS)) {
+					if (data & reg_A_RS) {
 						double period = SQW_period_table[data & reg_A_RS];
 						double time_to_half_period;
 
-						time_to_half_period = period*.5 - fmod(timer_timeelapsed(rtc.update_timer), period);
-						if (time_to_half_period > 0)
-						{
+						time_to_half_period = period * .5 - fmod(timer_timeelapsed(rtc.update_timer), period);
+						if (time_to_half_period > 0) {
 							/* first half period */
-							rtc.SQW_internal_state = 1;	/* or is it 0??? */
-							timer_adjust(rtc.SQW_timer, time_to_half_period, 0, period*.5);
-						}
-						else
-						{
+							rtc.SQW_internal_state = 1; /* or is it 0??? */
+							timer_adjust(rtc.SQW_timer, time_to_half_period, 0, period * .5);
+						} else {
 							/* second half period */
-							rtc.SQW_internal_state = 0;	/* or is it 1??? */
-							timer_adjust(rtc.SQW_timer, time_to_half_period+period*.5, 0, period*.5);
+							rtc.SQW_internal_state = 0; /* or is it 1??? */
+							timer_adjust(rtc.SQW_timer, time_to_half_period + period * .5, 0, period * .5);
 						}
-					}
-					else
-					{
+					} else {
 						/* if (rtc.SQW_internal_state) */
-							rtc.SQW_internal_state = 0;	/* right??? */
+						rtc.SQW_internal_state = 0; /* right??? */
 
 						/* Stop the divider used for SQW and periodic interrupts. */
 						timer_adjust(rtc.SQW_timer, TIME_NEVER, 0, 0.);
@@ -440,22 +406,21 @@ void rtc65271_w(int xramsel, offs_t offset, UINT8 data)
 				rtc.regs[reg_A] = (data & ~reg_A_UIP) | (rtc.regs[reg_A] & reg_A_UIP);
 				break;
 
-			case reg_B:
+			case reg_B :
 				rtc.regs[rtc.cur_reg] = data;
-				if (data & reg_B_SET)
-				{
+				if (data & reg_B_SET) {
 					/* if we are in SET mode, clear update cycle */
 					rtc.regs[reg_A] &= ~reg_A_UIP;
-					rtc.regs[reg_B] &= ~reg_B_UIE;	/* the data sheet tells this, but I wonder how much sense it makes */
+					rtc.regs[reg_B] &= ~reg_B_UIE; /* the data sheet tells this, but I wonder how much sense it makes */
 					field_interrupts();
 				}
 				break;
 
-			case reg_C:
-			case reg_D:
+			case reg_C :
+			case reg_D :
 				break;
 
-			default:
+			default :
 				rtc.regs[rtc.cur_reg] = data;
 				break;
 			}
@@ -467,20 +432,16 @@ void rtc65271_w(int xramsel, offs_t offset, UINT8 data)
 
 static void field_interrupts(void)
 {
-	if (rtc.regs[reg_C] & rtc.regs[reg_B] & (reg_C_PF | reg_C_AF | reg_C_UF))
-	{
+	if (rtc.regs[reg_C] & rtc.regs[reg_B] & (reg_C_PF | reg_C_AF | reg_C_UF)) {
 		rtc.regs[reg_C] |= reg_C_IRQF;
 		if (rtc.interrupt_callback)
 			rtc.interrupt_callback(1);
-	}
-	else
-	{
+	} else {
 		rtc.regs[reg_C] &= ~reg_C_IRQF;
 		if (rtc.interrupt_callback)
 			rtc.interrupt_callback(0);
 	}
 }
-
 
 /* Timer handlers */
 
@@ -490,9 +451,8 @@ static void field_interrupts(void)
  */
 static void rtc_SQW_callback(int dummy)
 {
-	rtc.SQW_internal_state = ! rtc.SQW_internal_state;
-	if (! rtc.SQW_internal_state)
-	{
+	rtc.SQW_internal_state = !rtc.SQW_internal_state;
+	if (!rtc.SQW_internal_state) {
 		/* high-to-low??? transition -> interrupt (or should it be low-to-high?) */
 		rtc.regs[reg_C] |= reg_C_PF;
 		field_interrupts();
@@ -504,10 +464,9 @@ static void rtc_SQW_callback(int dummy)
  */
 static void rtc_begin_update_callback(int dummy)
 {
-	(void) dummy;
+	(void)dummy;
 
-	if (((rtc.regs[reg_A] & reg_A_DV) == 0x20) && ! (rtc.regs[reg_B] & reg_B_SET))
-	{
+	if (((rtc.regs[reg_A] & reg_A_DV) == 0x20) && !(rtc.regs[reg_B] & reg_B_SET)) {
 		rtc.regs[reg_A] |= reg_A_UIP;
 
 		/* schedule end of update cycle */
@@ -523,20 +482,19 @@ static void rtc_end_update_callback(int dummy)
 {
 	static const int days_in_month_table[12] =
 	{
-		31,28,31, 30,31,30,
-		31,31,30, 31,30,31
+		31, 28, 31, 30, 31, 30,
+		31, 31, 30, 31, 30, 31
 	};
 	UINT8 (*increment)(UINT8 data);
 	int c59, c23, c12, c11, c29;
 
-	(void) dummy;
+	(void)dummy;
 
-	if (! (rtc.regs[reg_A] & reg_A_UIP))
+	if (!(rtc.regs[reg_A] & reg_A_UIP))
 		/* abort if update cycle has been canceled */
 		return;
 
-	if (rtc.regs[reg_B] & reg_B_DM)
-	{
+	if (rtc.regs[reg_B] & reg_B_DM) {
 		/* binary mode */
 		increment = increment_binary;
 		c59 = 59;
@@ -544,9 +502,7 @@ static void rtc_end_update_callback(int dummy)
 		c12 = 12;
 		c11 = 11;
 		c29 = 29;
-	}
-	else
-	{
+	} else {
 		/* BCD mode */
 		increment = increment_BCD;
 		c59 = 0x59;
@@ -559,43 +515,35 @@ static void rtc_end_update_callback(int dummy)
 	/* increment second */
 	if (rtc.regs[reg_second] < c59)
 		rtc.regs[reg_second] = (*increment)(rtc.regs[reg_second]);
-	else
-	{
+	else {
 		rtc.regs[reg_second] = 0;
 
 		/* increment minute */
 		if (rtc.regs[reg_minute] < c59)
 			rtc.regs[reg_minute] = (*increment)(rtc.regs[reg_minute]);
-		else
-		{
+		else {
 			rtc.regs[reg_minute] = 0;
 
 			/* increment hour */
-			if (rtc.regs[reg_B] & reg_B_24h)
-			{
+			if (rtc.regs[reg_B] & reg_B_24h) {
 				/* 24 hour mode */
 				if (rtc.regs[reg_hour] < c23)
 					rtc.regs[reg_hour] = (*increment)(rtc.regs[reg_hour]);
 				else
 					rtc.regs[reg_hour] = 0;
-			}
-			else
-			{
+			} else {
 				/* 12 hour mode */
-				if (rtc.regs[reg_hour] < c12)
-				{
+				if (rtc.regs[reg_hour] < c12) {
 					if ((rtc.regs[reg_hour] & 0x7f) == c11)
 						rtc.regs[reg_hour] ^= 0x80;
 					rtc.regs[reg_hour] = ((*increment)(rtc.regs[reg_hour] & 0x7f) & 0x7f)
-											| (rtc.regs[reg_hour] & 0x80);
-				}
-				else
+						| (rtc.regs[reg_hour] & 0x80);
+				} else
 					rtc.regs[reg_hour] = 1 | (rtc.regs[reg_hour] & 0x80);
 			}
 
 			/* increment day if needed */
-			if (rtc.regs[reg_hour] == ((rtc.regs[reg_B] & reg_B_24h) ? 0 : c12))
-			{
+			if (rtc.regs[reg_hour] == ((rtc.regs[reg_B] & reg_B_24h) ? 0 : c12)) {
 				/* increment day */
 				int days_in_month;
 
@@ -604,46 +552,36 @@ static void rtc_end_update_callback(int dummy)
 				else
 					rtc.regs[reg_weekday] = 1;
 
-				if ((rtc.regs[reg_month] != 2) || (rtc.regs[reg_year] & 0x03))
-				{
-					if (rtc.regs[reg_B] & reg_B_DM)
-					{
+				if ((rtc.regs[reg_month] != 2) || (rtc.regs[reg_year] & 0x03)) {
+					if (rtc.regs[reg_B] & reg_B_DM) {
 						/* binary mode */
 						days_in_month = days_in_month_table[rtc.regs[reg_month] - 1];
-					}
-					else
-					{
+					} else {
 						/* BCD mode */
 						days_in_month = binary_to_BCD(days_in_month_table[BCD_to_binary(rtc.regs[reg_month]) - 1]);
 					}
-				}
-				else
+				} else
 					days_in_month = c29;
 
 				if (rtc.regs[reg_monthday] < days_in_month)
 					rtc.regs[reg_monthday] = (*increment)(rtc.regs[reg_monthday]);
-				else
-				{
+				else {
 					/* increment month */
 					rtc.regs[reg_monthday] = 1;
 
 					if (rtc.regs[reg_month] < c12)
 						rtc.regs[reg_month] = (*increment)(rtc.regs[reg_month]);
-					else
-					{
+					else {
 						/* increment year */
 						rtc.regs[reg_month] = 1;
 
-						if (rtc.regs[reg_B] & reg_B_DM)
-						{
+						if (rtc.regs[reg_B] & reg_B_DM) {
 							/* binary mode */
 							if (rtc.regs[reg_year] < 99)
 								rtc.regs[reg_year]++;
 							else
 								rtc.regs[reg_year] = 0;
-						}
-						else
-						{
+						} else {
 							/* BCD mode */
 							rtc.regs[reg_year] = increment_BCD(rtc.regs[reg_year]);
 						}
@@ -658,9 +596,10 @@ static void rtc_end_update_callback(int dummy)
 
 	/* test for alarm (values in range 0xc0-0xff mean "don't care") */
 	if ((((rtc.regs[reg_alarm_second] & 0xc0) == 0xc0) || (rtc.regs[reg_alarm_second] == rtc.regs[reg_second]))
-			&& (((rtc.regs[reg_alarm_minute] & 0xc0) == 0xc0) || (rtc.regs[reg_alarm_minute] == rtc.regs[reg_minute]))
-			&& (((rtc.regs[reg_alarm_hour] & 0xc0) == 0xc0) || (rtc.regs[reg_alarm_hour] == rtc.regs[reg_hour])))
+		&& (((rtc.regs[reg_alarm_minute] & 0xc0) == 0xc0) || (rtc.regs[reg_alarm_minute] == rtc.regs[reg_minute]))
+		&& (((rtc.regs[reg_alarm_hour] & 0xc0) == 0xc0) || (rtc.regs[reg_alarm_hour] == rtc.regs[reg_hour])))
 		rtc.regs[reg_C] |= reg_C_AF;
 
 	field_interrupts();
 }
+

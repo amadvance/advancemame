@@ -38,11 +38,11 @@ int play_attenuation_get();
 void play_mute_set(bool mute);
 bool play_mute_get();
 
-#define PLAY_PRIORITY_END 4
-#define PLAY_PRIORITY_EVENT 3
-#define PLAY_PRIORITY_BACKGROUND 2
+#define PLAY_PRIORITY_END             4
+#define PLAY_PRIORITY_EVENT           3
+#define PLAY_PRIORITY_BACKGROUND      2
 #define PLAY_PRIORITY_GAME_BACKGROUND 1
-#define PLAY_PRIORITY_NONE 0
+#define PLAY_PRIORITY_NONE            0
 
 void play_foreground_effect_begin(const resource& s);
 void play_foreground_effect_stop(const resource& s);

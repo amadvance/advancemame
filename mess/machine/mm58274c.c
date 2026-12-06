@@ -24,50 +24,47 @@ static void increment_rtc(int which);
 
 #define MAX_58274 2
 
-static struct
-{
-	int status;		/* status register (*read* from address 0 = control register) */
-	int control;	/* control register (*write* to address 0) */
+static struct {
+	int status;  /* status register (*read* from address 0 = control register) */
+	int control; /* control register (*write* to address 0) */
 
-	int clk_set;	/* clock setting register */
-	int int_ctl;	/* interrupt control register */
+	int clk_set; /* clock setting register */
+	int int_ctl; /* interrupt control register */
 
-
-	int wday;		/* day of the week (1-7 (1=monday, 7=sunday)) */
-	int years1;		/* years (BCD: 0-99) */
+	int wday;   /* day of the week (1-7 (1=monday, 7=sunday)) */
+	int years1; /* years (BCD: 0-99) */
 	int years2;
-	int months1;	/* months (BCD: 1-12) */
+	int months1; /* months (BCD: 1-12) */
 	int months2;
-	int days1;		/* days (BCD: 1-31) */
+	int days1; /* days (BCD: 1-31) */
 	int days2;
-	int hours1;		/* hours (BCD : 0-23) */
+	int hours1; /* hours (BCD : 0-23) */
 	int hours2;
-	int minutes1;	/* minutes (BCD : 0-59) */
+	int minutes1; /* minutes (BCD : 0-59) */
 	int minutes2;
-	int seconds1;	/* seconds (BCD : 0-59) */
+	int seconds1; /* seconds (BCD : 0-59) */
 	int seconds2;
-	int tenths;		/* tenths of second (BCD : 0-9) */
+	int tenths; /* tenths of second (BCD : 0-9) */
 
-	void *interrupt_timer;
+	void* interrupt_timer;
 } rtc[MAX_58274];
 
-enum
-{
-	st_dcf = 0x8,		/* data-changed flag */
-	st_if = 0x1,		/* interrupt flag */
+enum {
+	st_dcf = 0x8, /* data-changed flag */
+	st_if = 0x1,  /* interrupt flag */
 
-	ctl_test = 0x8,		/* test mode (0=normal, 1=test) (not emulated) */
-	ctl_clkstop = 0x4,	/* clock start/stop (0=run, 1=stop) */
-	ctl_intsel = 0x2,	/* interrupt select (0=clock setting register, 1=interrupt register) */
-	ctl_intstop = 0x1,	/* interrupt start stop (0=interrupt run, 1=interrupt stop) */
+	ctl_test = 0x8,    /* test mode (0=normal, 1=test) (not emulated) */
+	ctl_clkstop = 0x4, /* clock start/stop (0=run, 1=stop) */
+	ctl_intsel = 0x2,  /* interrupt select (0=clock setting register, 1=interrupt register) */
+	ctl_intstop = 0x1, /* interrupt start stop (0=interrupt run, 1=interrupt stop) */
 
-	clk_set_leap = 0xc,		/* leap year counter (0 indicates a leap year) */
-	clk_set_leap_inc = 0x4,	/* leap year increment */
-	clk_set_pm = 0x2,		/* am/pm indicator (0 = am, 1 = pm, 0 in 24-hour mode) */
-	clk_set_24 = 0x1,		/* 12/24-hour select bit (1= 24-hour mode) */
+	clk_set_leap = 0xc,     /* leap year counter (0 indicates a leap year) */
+	clk_set_leap_inc = 0x4, /* leap year increment */
+	clk_set_pm = 0x2,       /* am/pm indicator (0 = am, 1 = pm, 0 in 24-hour mode) */
+	clk_set_24 = 0x1,       /* 12/24-hour select bit (1= 24-hour mode) */
 
-	int_ctl_rpt = 0x8,		/* 1 for repeated interrupt */
-	int_ctl_dly = 0x7		/* 0 no interrupt, 1 = .1 second, 2=.5, 3=1, 4=5, 5=10, 6=30, 7=60 */
+	int_ctl_rpt = 0x8, /* 1 for repeated interrupt */
+	int_ctl_dly = 0x7  /* 0 no interrupt, 1 = .1 second, 2=.5, 3=1, 4=5, 5=10, 6=30, 7=60 */
 };
 
 static const double interrupt_period_table[8] =
@@ -82,7 +79,6 @@ static const double interrupt_period_table[8] =
 	TIME_IN_SEC(60)
 };
 
-
 void mm58274c_init(int which, int mode24)
 {
 	memset(&rtc[which], 0, sizeof(rtc[which]));
@@ -94,7 +90,7 @@ void mm58274c_init(int which, int mode24)
 		/* Now we copy the host clock into the rtc */
 		/* All these functions should be ANSI */
 		time_t cur_time = mame_get_time(NULL);
-		struct tm expanded_time = *mame_get_localtime(& cur_time);
+		struct tm expanded_time = *mame_get_localtime(&cur_time);
 
 		rtc[which].clk_set = expanded_time.tm_year & 3 << 2;
 		if (mode24)
@@ -108,11 +104,9 @@ void mm58274c_init(int which, int mode24)
 		rtc[which].months2 = (expanded_time.tm_mon + 1) % 10;
 		rtc[which].days1 = expanded_time.tm_mday / 10;
 		rtc[which].days2 = expanded_time.tm_mday % 10;
-		if (! mode24)
-		{
+		if (!mode24) {
 			/* 12-hour mode */
-			if (expanded_time.tm_hour > 12)
-			{
+			if (expanded_time.tm_hour > 12) {
 				expanded_time.tm_hour -= 12;
 				rtc[which].clk_set |= clk_set_pm;
 			}
@@ -129,83 +123,79 @@ void mm58274c_init(int which, int mode24)
 	}
 }
 
-
 int mm58274c_r(int which, int offset)
 {
 	int reply;
 
-
 	offset &= 0xf;
 
-	switch (offset)
-	{
-	case 0x0:	/* Control Register */
+	switch (offset) {
+	case 0x0 : /* Control Register */
 		reply = rtc[which].status;
 		rtc[which].status = 0;
 		break;
 
-	case 0x1:	/* Tenths of Seconds */
+	case 0x1 : /* Tenths of Seconds */
 		reply = rtc[which].tenths;
 		break;
 
-	case 0x2:	/* Units Seconds */
+	case 0x2 : /* Units Seconds */
 		reply = rtc[which].seconds2;
 		break;
 
-	case 0x3:	/* Tens Seconds */
+	case 0x3 : /* Tens Seconds */
 		reply = rtc[which].seconds1;
 		break;
 
-	case 0x04:	/* Units Minutes */
+	case 0x04 : /* Units Minutes */
 		reply = rtc[which].minutes2;
 		break;
 
-	case 0x5:	/* Tens Minutes */
+	case 0x5 : /* Tens Minutes */
 		reply = rtc[which].minutes1;
 		break;
 
-	case 0x6:	/* Units Hours */
+	case 0x6 : /* Units Hours */
 		reply = rtc[which].hours2;
 		break;
 
-	case 0x7:	/* Tens Hours */
+	case 0x7 : /* Tens Hours */
 		reply = rtc[which].hours1;
 		break;
 
-	case 0x8:	/* Units Days */
+	case 0x8 : /* Units Days */
 		reply = rtc[which].days2;
 		break;
 
-	case 0x9:	/* Tens Days */
+	case 0x9 : /* Tens Days */
 		reply = rtc[which].days1;
 		break;
 
-	case 0xA:	/* Units Months */
+	case 0xA : /* Units Months */
 		reply = rtc[which].months2;
 		break;
 
-	case 0xB:	/* Tens Months */
+	case 0xB : /* Tens Months */
 		reply = rtc[which].months1;
 		break;
 
-	case 0xC:	/* Units Years */
+	case 0xC : /* Units Years */
 		reply = rtc[which].years2;
 		break;
 
-	case 0xD:	/* Tens Years */
+	case 0xD : /* Tens Years */
 		reply = rtc[which].years1;
 		break;
 
-	case 0xE:	/* Day of Week */
+	case 0xE : /* Day of Week */
 		reply = rtc[which].wday;
 		break;
 
-	case 0xF:	/* Clock Setting & Interrupt Registers */
+	case 0xF : /* Clock Setting & Interrupt Registers */
 		if (rtc[which].control & ctl_intsel)
 			/* interrupt register */
 			reply = rtc[which].int_ctl;
-		else
-		{	/* clock setting register */
+		else { /* clock setting register */
 			if (rtc[which].clk_set & clk_set_24)
 				/* 24-hour mode */
 				reply = rtc[which].clk_set & ~clk_set_pm;
@@ -215,7 +205,7 @@ int mm58274c_r(int which, int offset)
 		}
 		break;
 
-	default:
+	default :
 		reply = 0;
 		break;
 	}
@@ -223,20 +213,17 @@ int mm58274c_r(int which, int offset)
 	return reply;
 }
 
-
 void mm58274c_w(int which, int offset, int data)
 {
 	offset &= 0xf;
 	data &= 0xf;
 
-	switch (offset)
-	{
-	case 0x0:	/* Control Register (test mode and interrupt not emulated) */
-		if ((! (rtc[which].control & ctl_intstop)) && (data & ctl_intstop))
+	switch (offset) {
+	case 0x0 : /* Control Register (test mode and interrupt not emulated) */
+		if ((!(rtc[which].control & ctl_intstop)) && (data & ctl_intstop))
 			/* interrupt stop */
 			timer_enable(rtc[which].interrupt_timer, 0);
-		else if ((rtc[which].control & ctl_intstop) && (! (data & ctl_intstop)))
-		{
+		else if ((rtc[which].control & ctl_intstop) && (!(data & ctl_intstop))) {
 			/* interrupt run */
 			double period = interrupt_period_table[rtc[which].int_ctl & int_ctl_dly];
 
@@ -248,83 +235,78 @@ void mm58274c_w(int which, int offset, int data)
 		rtc[which].control = data;
 		break;
 
-	case 0x1:	/* Tenths of Seconds: cannot be written */
+	case 0x1 : /* Tenths of Seconds: cannot be written */
 		break;
 
-	case 0x2:	/* Units Seconds */
+	case 0x2 : /* Units Seconds */
 		rtc[which].seconds2 = data;
 		break;
 
-	case 0x3:	/* Tens Seconds */
+	case 0x3 : /* Tens Seconds */
 		rtc[which].seconds1 = data;
 		break;
 
-	case 0x4:	/* Units Minutes */
+	case 0x4 : /* Units Minutes */
 		rtc[which].minutes2 = data;
 		break;
 
-	case 0x5:	/* Tens Minutes */
+	case 0x5 : /* Tens Minutes */
 		rtc[which].minutes1 = data;
 		break;
 
-	case 0x6:	/* Units Hours */
+	case 0x6 : /* Units Hours */
 		rtc[which].hours2 = data;
 		break;
 
-	case 0x7:	/* Tens Hours */
+	case 0x7 : /* Tens Hours */
 		rtc[which].hours1 = data;
 		break;
 
-	case 0x8:	/* Units Days */
+	case 0x8 : /* Units Days */
 		rtc[which].days2 = data;
 		break;
 
-	case 0x9:	/* Tens Days */
+	case 0x9 : /* Tens Days */
 		rtc[which].days1 = data;
 		break;
 
-	case 0xA:	/* Units Months */
+	case 0xA : /* Units Months */
 		rtc[which].months2 = data;
 		break;
 
-	case 0xB:	/* Tens Months */
+	case 0xB : /* Tens Months */
 		rtc[which].months1 = data;
 		break;
 
-	case 0xC:	/* Units Years */
+	case 0xC : /* Units Years */
 		rtc[which].years2 = data;
 		break;
 
-	case 0xD:	/* Tens Years */
+	case 0xD : /* Tens Years */
 		rtc[which].years1 = data;
 		break;
 
-	case 0xE:	/* Day of Week */
+	case 0xE : /* Day of Week */
 		rtc[which].wday = data;
 		break;
 
-	case 0xF:	/* Clock Setting & Interrupt Registers */
-		if (rtc[which].control & ctl_intsel)
-		{
+	case 0xF : /* Clock Setting & Interrupt Registers */
+		if (rtc[which].control & ctl_intsel) {
 			/* interrupt register (not emulated) */
 			rtc[which].int_ctl = data;
-			if (! (rtc[which].control & ctl_intstop))
-			{
+			if (!(rtc[which].control & ctl_intstop)) {
 				/* interrupt run */
 				double period = interrupt_period_table[rtc[which].int_ctl & int_ctl_dly];
 
 				timer_adjust(rtc[which].interrupt_timer, period, which, rtc[which].int_ctl & int_ctl_rpt ? period : 0.);
 			}
-		}
-		else
-		{
+		} else {
 			/* clock setting register */
 			rtc[which].clk_set = data;
 		}
 		break;
 	}
 }
-
 
 /**
  * Set RTC interrupt flag
@@ -334,72 +316,59 @@ static void rtc_interrupt_callback(int which)
 	rtc[which].status |= st_if;
 }
 
-
 /**
  * Increment RTC clock (timed interrupt every 1/10s)
  */
 static void increment_rtc(int which)
 {
-	if (! (rtc[which].control & ctl_clkstop))
-	{
+	if (!(rtc[which].control & ctl_clkstop)) {
 		rtc[which].status |= st_dcf;
 
-		if ((++rtc[which].tenths) == 10)
-		{
+		if ((++rtc[which].tenths) == 10) {
 			rtc[which].tenths = 0;
 
-			if ((++rtc[which].seconds2) == 10)
-			{
+			if ((++rtc[which].seconds2) == 10) {
 				rtc[which].seconds2 = 0;
 
-				if ((++rtc[which].seconds1) == 6)
-				{
+				if ((++rtc[which].seconds1) == 6) {
 					rtc[which].seconds1 = 0;
 
-					if ((++rtc[which].minutes2) == 10)
-					{
+					if ((++rtc[which].minutes2) == 10) {
 						rtc[which].minutes2 = 0;
 
-						if ((++rtc[which].minutes1) == 6)
-						{
+						if ((++rtc[which].minutes1) == 6) {
 							rtc[which].minutes1 = 0;
 
-							if ((++rtc[which].hours2) == 10)
-							{
+							if ((++rtc[which].hours2) == 10) {
 								rtc[which].hours2 = 0;
 
 								rtc[which].hours1++;
 							}
 
 							/* handle wrap-around */
-							if ((! (rtc[which].clk_set & clk_set_24))
-									&& ((rtc[which].hours1*10 + rtc[which].hours2) == 12))
-							{
+							if ((!(rtc[which].clk_set & clk_set_24))
+								&& ((rtc[which].hours1 * 10 + rtc[which].hours2) == 12)) {
 								rtc[which].clk_set ^= clk_set_pm;
 							}
-							if ((! (rtc[which].clk_set & clk_set_24))
-									&& ((rtc[which].hours1*10 + rtc[which].hours2) == 13))
-							{
+							if ((!(rtc[which].clk_set & clk_set_24))
+								&& ((rtc[which].hours1 * 10 + rtc[which].hours2) == 13)) {
 								rtc[which].hours1 = 0;
 								rtc[which].hours2 = 1;
 							}
 
 							if ((rtc[which].clk_set & clk_set_24)
-								&& ((rtc[which].hours1*10 + rtc[which].hours2) == 24))
-							{
+								&& ((rtc[which].hours1 * 10 + rtc[which].hours2) == 24)) {
 								rtc[which].hours1 = rtc[which].hours2 = 0;
 							}
 
 							/* increment day if needed */
 							if ((rtc[which].clk_set & clk_set_24)
-								? ((rtc[which].hours1*10 + rtc[which].hours2) == 0)
-								: (((rtc[which].hours1*10 + rtc[which].hours2) == 12)
-									&& (! (rtc[which].clk_set & clk_set_pm))))
-							{
+								? ((rtc[which].hours1 * 10 + rtc[which].hours2) == 0)
+								: (((rtc[which].hours1 * 10 + rtc[which].hours2) == 12)
+								&& (!(rtc[which].clk_set & clk_set_pm)))) {
 								int days_in_month;
 
-								if ((++rtc[which].days2) == 10)
-								{
+								if ((++rtc[which].days2) == 10) {
 									rtc[which].days2 = 0;
 
 									rtc[which].days1++;
@@ -411,39 +380,34 @@ static void increment_rtc(int which)
 								{
 									static const int days_in_month_array[] =
 									{
-										31,28,31, 30,31,30,
-										31,31,30, 31,30,31
+										31, 28, 31, 30, 31, 30,
+										31, 31, 30, 31, 30, 31
 									};
 
-									if (((rtc[which].months1*10 + rtc[which].months2) != 2) || (rtc[which].clk_set & clk_set_leap))
-										days_in_month = days_in_month_array[rtc[which].months1*10 + rtc[which].months2 - 1];
+									if (((rtc[which].months1 * 10 + rtc[which].months2) != 2) || (rtc[which].clk_set & clk_set_leap))
+										days_in_month = days_in_month_array[rtc[which].months1 * 10 + rtc[which].months2 - 1];
 									else
 										days_in_month = 29;
 								}
 
-
-								if ((rtc[which].days1*10 + rtc[which].days2) == days_in_month+1)
-								{
+								if ((rtc[which].days1 * 10 + rtc[which].days2) == days_in_month + 1) {
 									rtc[which].days1 = 0;
 									rtc[which].days2 = 1;
 
-									if ((++rtc[which].months2) == 10)
-									{
+									if ((++rtc[which].months2) == 10) {
 										rtc[which].months2 = 0;
 
 										rtc[which].months1++;
 									}
 
-									if ((rtc[which].months1*10 + rtc[which].months2) == 13)
-									{
+									if ((rtc[which].months1 * 10 + rtc[which].months2) == 13) {
 										rtc[which].months1 = 0;
 										rtc[which].months2 = 1;
 
 										rtc[which].clk_set = (rtc[which].clk_set & ~clk_set_leap)
-															| ((rtc[which].clk_set + clk_set_leap_inc) & clk_set_leap);
+											| ((rtc[which].clk_set + clk_set_leap_inc) & clk_set_leap);
 
-										if ((++rtc[which].years2) == 10)
-										{
+										if ((++rtc[which].years2) == 10) {
 											rtc[which].years2 = 0;
 
 											if ((++rtc[which].years1) == 10)
@@ -459,3 +423,4 @@ static void increment_rtc(int which)
 		}
 	}
 }
+

@@ -3,35 +3,33 @@
 
 #define MAX_MFM_DRIVES 4
 
-#define MFM_TRACK_SIZE			6250
-#define DISC_ROTATION_SPEED		300
+#define MFM_TRACK_SIZE      6250
+#define DISC_ROTATION_SPEED 300
 
-struct mfm_track
-{
+struct mfm_track {
 	/* used to speed up calculations */
 	/*
 	 * these hold the number of id marks on the track
 	 * and the number of data marks
 	 */
-	int		num_id_marks;
-	int		num_data_marks;
-	unsigned long *id_mark_offsets;
-	unsigned long *data_mark_offsets;
+	int num_id_marks;
+	int num_data_marks;
+	unsigned long* id_mark_offsets;
+	unsigned long* data_mark_offsets;
 
 	/* density this track is written in */
-	DENSITY	density;
+	DENSITY density;
 };
 
-struct mfm_drive
-{
+struct mfm_drive {
 	/* current track */
 	unsigned long current_track;
 	/* current side */
 	unsigned long current_side;
 	/* state of motor */
-	int		motor_state;
+	int motor_state;
 	/* timer for index pulse */
-	void	*index_timer;
+	void* index_timer;
 
 	/* when index pulse occurs, execute callback */
 	/*
@@ -41,8 +39,7 @@ struct mfm_drive
 	void (*index_pulse_callback)(int drive_id);
 };
 
-struct mfm_data
-{
+struct mfm_data {
 	/* setup by mfm_set_density */
 	double data_rate_time;
 	/* setup by mfm_set_density */
@@ -54,31 +51,25 @@ static struct mfm_drive drives[MAX_MFM_DRIVES];
 /**
  * Get time in cycles for a complete track
  */
-double	mfm_get_track_time(void)
+double mfm_get_track_time(void)
 {
 	return mfm.track_time;
-	MFM_TRACK_SIZE * mfm_time_data_rate();
+	MFM_TRACK_SIZE* mfm_time_data_rate();
 }
 
+TIME_IN_US(32);
 
-
-	TIME_IN_US(32);
-
-
-
-double	mfm_time_data_rate(void)
+double mfm_time_data_rate(void)
 {
 	return mfm.data_rate_time;
 }
 
-
-
 /**
  * Get pointer to drive info
  */
-static struct mfm_drive *mfm_get_drive(int drive_id)
+static struct mfm_drive* mfm_get_drive(int drive_id)
 {
-	if ((drive_id<0) || (drive_id>=MAX_MFM_DRIVES))
+	if ((drive_id < 0) || (drive_id >= MAX_MFM_DRIVES))
 		return NULL;
 
 	return &drives[drive_id];
@@ -87,37 +78,33 @@ static struct mfm_drive *mfm_get_drive(int drive_id)
 /**
  * Called every 300rpm when index is sensed
  */
-static void	index_timer_callback(int drive_id)
+static void index_timer_callback(int drive_id)
 {
-	struct mfm_drive *drive = mfm_get_drive(drive_id);
-	
-	if (drive!=NULL)
-	{
+	struct mfm_drive* drive = mfm_get_drive(drive_id);
+
+	if (drive != NULL) {
 		if (drive->index_pulse_callback)
 			drive->index_pulse_callback(drive_id);
 	}
 }
 
-void	mfm_drive_init(int drive_id)
+void mfm_drive_init(int drive_id)
 {
-	struct mfm_drive *drive = mfm_get_drive(drive_id);
+	struct mfm_drive* drive = mfm_get_drive(drive_id);
 
-	if (drive!=NULL)
-	{
+	if (drive != NULL) {
 		drive->index_timer = NULL;
 		drive->index_pulse_callback = NULL;
 	}
 }
 
-void	mfm_drive_exit(int drive_id)
+void mfm_drive_exit(int drive_id)
 {
-	struct mfm_drive *drive = mfm_get_drive(drive_id);
+	struct mfm_drive* drive = mfm_get_drive(drive_id);
 
-	if (drive!=NULL)
-	{
-		if (drive->index_timer!=NULL)
-		{
-			timer_reset(drive->index_timer, TIME_NEVER);	/* FIXME - timers should only be allocated once */
+	if (drive != NULL) {
+		if (drive->index_timer != NULL) {
+			timer_reset(drive->index_timer, TIME_NEVER); /* FIXME - timers should only be allocated once */
 			drive->index_timer = NULL;
 		}
 	}
@@ -126,37 +113,32 @@ void	mfm_drive_exit(int drive_id)
 /**
  * Set callback function when index pulses
  */
-void	mfm_drive_set_index_callback(int drive_id, void (*callback)(int,int))
+void mfm_drive_set_index_callback(int drive_id, void (*callback)(int, int))
 {
-	struct mfm_drive *drive = mfm_get_drive(drive_id);
+	struct mfm_drive* drive = mfm_get_drive(drive_id);
 
-	if (drive!=NULL)
-	{
+	if (drive != NULL) {
 		drive->index_pulse_callback = callback;
 	}
 }
 
-
-void	mfm_drive_motor(int drive_id, int motor)
+void mfm_drive_motor(int drive_id, int motor)
 {
-	struct mfm_drive *drive = mfm_get_drive(drive_id);
+	struct mfm_drive* drive = mfm_get_drive(drive_id);
 
-	if (drive==NULL)
+	if (drive == NULL)
 		return;
 
-	if (motor^drive->motor_state)
-	{
+	if (motor ^ drive->motor_state) {
 		/* motor changed state */
 
 		/* shut off timer */
-		if (drive->index_timer!=NULL)
-		{
-			timer_reset(drive->index_timer, TIME_NEVER);	/* FIXME - timers should only be allocated once */
+		if (drive->index_timer != NULL) {
+			timer_reset(drive->index_timer, TIME_NEVER); /* FIXME - timers should only be allocated once */
 			drive->index_timer = NULL;
 		}
 
-		if (motor!=0)
-		{
+		if (motor != 0) {
 			/* switched on. start timer */
 			/*
 			 * this is not quite correct. if the motor is stopped in the middle
@@ -168,37 +150,29 @@ void	mfm_drive_motor(int drive_id, int motor)
 
 		drive->motor_state = motor;
 	}
-	
+
 }
-
-
 
 /**
  * This function is called when a drive/side is selected by the floppy disc controller
  */
-void	mfm_drive_select(int drive_id, int side)
+void mfm_drive_select(int drive_id, int side)
 {
 
-
-
-
 }
-
-
 
 /* 300rpm -> 5 revolutions per second. */
 /* 32us per byte, 31250 bytes per second, 31250/5 = 6250 bytes per revolution */
 
-
 /**
  * Initialise crc
  */
-static void mfm_init_crc(unsigned short *crc)
+static void mfm_init_crc(unsigned short* crc)
 {
 	*crc = 0x0ffff;
 }
 
-static void mfm_update_crc(unsigned short *crc, unsigned char byte)
+static void mfm_update_crc(unsigned short* crc, unsigned char byte)
 {
 	UINT8 l, h;
 
@@ -223,31 +197,24 @@ static void mfm_update_crc(unsigned short *crc, unsigned char byte)
 static unsigned char mfm_get_byte(int drive_id)
 {
 
-
 }
 
-int		mfm_get_track_size(DENSITY density)
+int mfm_get_track_size(DENSITY density)
 {
-	switch (density)
+	switch (density) {
+	case DEN_MFM_LO :
 	{
-		case DEN_MFM_LO:
-		{
 
-
-		}
-		break;
+	}
+	break;
 	}
 }
 
-
-unsigned char *mfm_alloc_internal_image(int num_tracks, int num_sides, DENSITY density)
+unsigned char* mfm_alloc_internal_image(int num_tracks, int num_sides, DENSITY density)
 {
-	unsigned char *image;
-
-
+	unsigned char* image;
 
 }
-
 
 /* write byte to buffer without updating crc */
 #define mfm_put_byte_to_buffer(buffer_ptr, data) \
@@ -260,15 +227,15 @@ unsigned char *mfm_alloc_internal_image(int num_tracks, int num_sides, DENSITY d
 	buffer_ptr[0] = data; \
 	buffer++; \
 	buffer = buffer % MFM_TRACK_SIZE; \
-	mfm_update_crc(crc_ptr,data)
+	mfm_update_crc(crc_ptr, data)
 
 /**
  * Helper function to setup id. crc will be valid for id
  */
-void	mfm_put_id(unsigned char **buffer, unsigned char c, unsigned char h, unsigned char r, unsigned char n)
+void mfm_put_id(unsigned char** buffer, unsigned char c, unsigned char h, unsigned char r, unsigned char n)
 {
 	unsigned short crc;
-	unsigned char *buffer_ptr = *buffer;
+	unsigned char* buffer_ptr = *buffer;
 
 	/* 12 * 0x00 */
 	mfm_put_byte_to_buffer_and_update_crc(buffer_ptr, 0x00, &crc);
@@ -291,25 +258,25 @@ void	mfm_put_id(unsigned char **buffer, unsigned char c, unsigned char h, unsign
 	mfm_put_byte_to_buffer_and_update_crc(buffer_ptr, 0x0a1, &crc);
 	mfm_put_byte_to_buffer_and_update_crc(buffer_ptr, 0x0a1, &crc);
 	mfm_put_byte_to_buffer_and_update_crc(buffer_ptr, 0x0a1, &crc);
-	/* id mark */	
+	/* id mark */
 	mfm_put_byte_to_buffer_and_update_crc(buffer_ptr, MFM_ID_MARK, &crc);
 	/* id data */
-	mfm_put_byte_to_buffer_and_update_crc(buffer_ptr, c,&crc);
-	mfm_put_byte_to_buffer_and_update_crc(buffer_ptr, h,&crc);
-	mfm_put_byte_to_buffer_and_update_crc(buffer_ptr, r,&crc);
-	mfm_put_byte_to_buffer_and_update_crc(buffer_ptr, n,&crc);
+	mfm_put_byte_to_buffer_and_update_crc(buffer_ptr, c, &crc);
+	mfm_put_byte_to_buffer_and_update_crc(buffer_ptr, h, &crc);
+	mfm_put_byte_to_buffer_and_update_crc(buffer_ptr, r, &crc);
+	mfm_put_byte_to_buffer_and_update_crc(buffer_ptr, n, &crc);
 	/* put crc */
-	mfm_put_byte_to_buffer(buffer_ptr, (crc>>8));
+	mfm_put_byte_to_buffer(buffer_ptr, (crc >> 8));
 	mfm_put_byte_to_buffer(buffer_ptr, (crc & 0x0ff));
 
 	*buffer = buffer_ptr;
 }
 
-void mfm_put_data(unsigned char *buffer, unsigned char data_id, unsigned char *data, unsigned long size)
+void mfm_put_data(unsigned char* buffer, unsigned char data_id, unsigned char* data, unsigned long size)
 {
-	unsigned char *local_data_ptr;
+	unsigned char* local_data_ptr;
 	unsigned short crc;
-	unsigned char *buffer_ptr = *buffer;
+	unsigned char* buffer_ptr = *buffer;
 
 	/* 12 * 0x00 */
 	mfm_put_byte_to_buffer_and_update_crc(buffer_ptr, 0x00, &crc);
@@ -336,8 +303,7 @@ void mfm_put_data(unsigned char *buffer, unsigned char data_id, unsigned char *d
 	mfm_put_byte_to_buffer_and_update_crc(buffer_ptr, data_id, &crc);
 
 	local_data_ptr = data;
-	for (i=0; i<size; i++)
-	{
+	for (i = 0; i < size; i++) {
 		unsigned char data_byte;
 
 		data_byte = local_data_ptr[0];
@@ -347,8 +313,9 @@ void mfm_put_data(unsigned char *buffer, unsigned char data_id, unsigned char *d
 	}
 
 	/* put crc */
-	mfm_put_byte_to_buffer(buffer_ptr, (crc>>8));
+	mfm_put_byte_to_buffer(buffer_ptr, (crc >> 8));
 	mfm_put_byte_to_buffer(buffer_ptr, (crc & 0x0ff));
 
 	*buffer = buffer_ptr;
 }
+

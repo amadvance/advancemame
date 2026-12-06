@@ -11,31 +11,31 @@
  * its own.
  */
 
-#define CLEAR_ALU_FLAGS()           do { m_core->astat &= ~(AZ | AN | AV | AC | AS | AI); } while (0)
+#define CLEAR_ALU_FLAGS() do { m_core->astat &= ~(AZ | AN | AV | AC | AS | AI); } while (0)
 
-#define SET_FLAG_AZ(r)              do { m_core->astat |= ((r) == 0) ? AZ : 0; } while (0)
-#define SET_FLAG_AN(r)              do { m_core->astat |= ((r) & 0x80000000) ? AN : 0; } while (0)
-#define SET_FLAG_AC_ADD(r,a,b)      do { m_core->astat |= ((UINT32)(r) < (UINT32)(a)) ? AC : 0; } while (0)
-#define SET_FLAG_AC_SUB(r,a,b)      do { m_core->astat |= ((UINT32)(r) <= (UINT32)(a)) ? AC : 0; } while (0)
-#define SET_FLAG_AV_ADD(r,a,b)      do { if (~((UINT32)(a) ^ (UINT32)(b)) & ((UINT32)(a) ^ (UINT32)(r)) & 0x80000000) { m_core->astat |= AV; m_core->stky |= AOS; } } while (0)
-#define SET_FLAG_AV_SUB(r,a,b)      do { if (((UINT32)(a) ^ (UINT32)(b)) & ((UINT32)(a) ^ (UINT32)(r)) & 0x80000000) { m_core->astat |= AV; m_core->stky |= AOS; } } while (0)
+#define SET_FLAG_AZ(r)           do { m_core->astat |= ((r) == 0) ? AZ : 0; } while (0)
+#define SET_FLAG_AN(r)           do { m_core->astat |= ((r) & 0x80000000) ? AN : 0; } while (0)
+#define SET_FLAG_AC_ADD(r, a, b) do { m_core->astat |= ((UINT32)(r) < (UINT32)(a)) ? AC : 0; } while (0)
+#define SET_FLAG_AC_SUB(r, a, b) do { m_core->astat |= ((UINT32)(r) <= (UINT32)(a)) ? AC : 0; } while (0)
+#define SET_FLAG_AV_ADD(r, a, b) do { if (~((UINT32)(a) ^ (UINT32)(b)) & ((UINT32)(a) ^ (UINT32)(r)) & 0x80000000) { m_core->astat |= AV; m_core->stky |= AOS; } } while (0)
+#define SET_FLAG_AV_SUB(r, a, b) do { if (((UINT32)(a) ^ (UINT32)(b)) & ((UINT32)(a) ^ (UINT32)(r)) & 0x80000000) { m_core->astat |= AV; m_core->stky |= AOS; } } while (0)
 
-#define CLEAR_MULTIPLIER_FLAGS()    do { m_core->astat &= ~(MN | MV | MU | MI); } while (0)
+#define CLEAR_MULTIPLIER_FLAGS() do { m_core->astat &= ~(MN | MV | MU | MI); } while (0)
 
-#define SET_FLAG_MN(r)              do { m_core->astat |= (((r) & 0x80000000) ? MN : 0); } while (0)
-#define SET_FLAG_MV(r)              do { m_core->astat |= ((((UINT32)((UINT64)(r) >> 32)) != 0) && (((UINT32)((UINT64)(r) >> 32)) != 0xffffffff)) ? MV : 0; } while (0)
+#define SET_FLAG_MN(r) do { m_core->astat |= (((r) & 0x80000000) ? MN : 0); } while (0)
+#define SET_FLAG_MV(r) do { m_core->astat |= ((((UINT32)((UINT64)(r) >> 32)) != 0) && (((UINT32)((UINT64)(r) >> 32)) != 0xffffffff)) ? MV : 0; } while (0)
 
 /* TODO: MU needs 80-bit result */
-#define SET_FLAG_MU(r)              do { m_core->astat |= ((((UINT32)((UINT64)(r) >> 32)) == 0) && ((UINT32)(r)) != 0) ? MU : 0; } while (0)
+#define SET_FLAG_MU(r) do { m_core->astat |= ((((UINT32)((UINT64)(r) >> 32)) == 0) && ((UINT32)(r)) != 0) ? MU : 0; } while (0)
 
 /* saturate overflowed result */
-#define SATURATE(r)                 do { (r) = (UINT32)((((INT32)(r)) >> 31) ^ 0x80000000); } while (0)
+#define SATURATE(r) do { (r) = (UINT32)((((INT32)(r)) >> 31) ^ 0x80000000); } while (0)
 
-#define IS_FLOAT_ZERO(r)                ((((UINT32)(r)) & (FLOAT_EXPONENT_MASK | FLOAT_MANTISSA_MASK)) == 0)
-#define IS_FLOAT_DENORMAL(r)            (((((UINT32)(r)) & FLOAT_EXPONENT_MASK) == 0) && ((((UINT32)(r)) & FLOAT_MANTISSA_MASK) != 0))
-#define IS_FLOAT_DENORMAL_OR_ZERO(r)    ((((UINT32)(r)) & FLOAT_EXPONENT_MASK) == 0)
-#define IS_FLOAT_NAN(r)                 (((((UINT32)(r)) & FLOAT_EXPONENT_MASK) == FLOAT_EXPONENT_MASK) && ((((UINT32)(r)) & FLOAT_MANTISSA_MASK) != 0))
-#define IS_FLOAT_INFINITY(r)            ((((UINT32)(r)) & (FLOAT_EXPONENT_MASK | FLOAT_MANTISSA_MASK)) == FLOAT_INFINITY)
+#define IS_FLOAT_ZERO(r)             ((((UINT32)(r)) & (FLOAT_EXPONENT_MASK | FLOAT_MANTISSA_MASK)) == 0)
+#define IS_FLOAT_DENORMAL(r)         (((((UINT32)(r)) & FLOAT_EXPONENT_MASK) == 0) && ((((UINT32)(r)) & FLOAT_MANTISSA_MASK) != 0))
+#define IS_FLOAT_DENORMAL_OR_ZERO(r) ((((UINT32)(r)) & FLOAT_EXPONENT_MASK) == 0)
+#define IS_FLOAT_NAN(r)              (((((UINT32)(r)) & FLOAT_EXPONENT_MASK) == FLOAT_EXPONENT_MASK) && ((((UINT32)(r)) & FLOAT_MANTISSA_MASK) != 0))
+#define IS_FLOAT_INFINITY(r)         ((((UINT32)(r)) & (FLOAT_EXPONENT_MASK | FLOAT_MANTISSA_MASK)) == FLOAT_INFINITY)
 
 static int IS_FLOAT_NAN_ADD(UINT32 a, UINT32 b)
 {
@@ -58,7 +58,7 @@ static int IS_FLOAT_NAN_MUL(UINT32 a, UINT32 b)
 	return (aemax && (((a & FLOAT_MANTISSA_MASK) != 0) || IS_FLOAT_ZERO(b))) || (bemax && (((b & FLOAT_MANTISSA_MASK) != 0) || IS_FLOAT_ZERO(a)));
 }
 
-#define FLOAT_FLUSH_DENORMAL(r)     (IS_FLOAT_DENORMAL_OR_ZERO(r) ? (((UINT32)(r)) & FLOAT_SIGN_MASK) : ((UINT32)(r)))
+#define FLOAT_FLUSH_DENORMAL(r) (IS_FLOAT_DENORMAL_OR_ZERO(r) ? (((UINT32)(r)) & FLOAT_SIGN_MASK) : ((UINT32)(r)))
 
 /**
  * nearbyintf() with the default FE_TONEAREST rounding (ties to even),
@@ -71,14 +71,12 @@ static float sharc_nearbyintf(float x)
 	double diff = d - fl;
 	if (diff > 0.5)
 		fl += 1.0;
-	else if (diff == 0.5)
-	{
+	else if (diff == 0.5) {
 		if (fmod(fl, 2.0) != 0.0)
 			fl += 1.0;
 	}
 	return (float)fl;
 }
-
 
 /* Mantissa lookup-table for RECIPS opcode */
 static const UINT32 recips_mantissa_lookup[128] =
@@ -154,35 +152,28 @@ static const UINT32 rsqrts_mantissa_lookup[128] =
 	0x00370000, 0x00370000, 0x00360000, 0x00350000,
 };
 
-
 /**
  * Fx + Fy
  */
 static UINT32 FADD(int fx, int fy)
 {
 	SHARC_REG r;
-	if (IS_FLOAT_NAN_ADD(REG(fx), REG(fy)))
-	{
+	if (IS_FLOAT_NAN_ADD(REG(fx), REG(fy))) {
 		r.r = (INT32)FLOAT_CANONICAL_NAN;
 		m_core->astat |= AI;
 		m_core->stky |= AIS;
-	}
-	else
-	{
+	} else {
 		SHARC_REG x, y;
 		x.r = (INT32)FLOAT_FLUSH_DENORMAL(REG(fx));
 		y.r = (INT32)FLOAT_FLUSH_DENORMAL(REG(fy));
 		r.f = x.f + y.f;
 
-		if (IS_FLOAT_INFINITY(r.r))
-		{
+		if (IS_FLOAT_INFINITY(r.r)) {
 			m_core->astat |= AV;
 			m_core->stky |= AVS;
 			if (m_core->mode1 & MODE1_TRUNCATE)
 				r.r = (INT32)((r.r & FLOAT_SIGN_MASK) | 0x7f7fffff);
-		}
-		else if (IS_FLOAT_DENORMAL_OR_ZERO(r.r))
-		{
+		} else if (IS_FLOAT_DENORMAL_OR_ZERO(r.r)) {
 			m_core->astat |= AZ;
 			m_core->stky |= ((r.r & FLOAT_MANTISSA_MASK) != 0) ? AUS : 0;
 			r.r &= FLOAT_SIGN_MASK;
@@ -200,28 +191,22 @@ static UINT32 FADD(int fx, int fy)
 static UINT32 FSUB(int fx, int fy)
 {
 	SHARC_REG r;
-	if (IS_FLOAT_NAN_SUB(REG(fx), REG(fy)))
-	{
+	if (IS_FLOAT_NAN_SUB(REG(fx), REG(fy))) {
 		r.r = (INT32)FLOAT_CANONICAL_NAN;
 		m_core->astat |= AI;
 		m_core->stky |= AIS;
-	}
-	else
-	{
+	} else {
 		SHARC_REG x, y;
 		x.r = (INT32)FLOAT_FLUSH_DENORMAL(REG(fx));
 		y.r = (INT32)FLOAT_FLUSH_DENORMAL(REG(fy));
 		r.f = x.f - y.f;
 
-		if (IS_FLOAT_INFINITY(r.r))
-		{
+		if (IS_FLOAT_INFINITY(r.r)) {
 			m_core->astat |= AV;
 			m_core->stky |= AVS;
 			if (m_core->mode1 & MODE1_TRUNCATE)
 				r.r = (INT32)((r.r & FLOAT_SIGN_MASK) | 0x7f7fffff);
-		}
-		else if (IS_FLOAT_DENORMAL_OR_ZERO(r.r))
-		{
+		} else if (IS_FLOAT_DENORMAL_OR_ZERO(r.r)) {
 			m_core->astat |= AZ;
 			m_core->stky |= ((r.r & FLOAT_MANTISSA_MASK) != 0) ? AUS : 0;
 			r.r &= FLOAT_SIGN_MASK;
@@ -239,29 +224,23 @@ static UINT32 FSUB(int fx, int fy)
 static UINT32 FAVG(int fx, int fy)
 {
 	SHARC_REG r;
-	if (IS_FLOAT_NAN_ADD(REG(fx), REG(fy)))
-	{
+	if (IS_FLOAT_NAN_ADD(REG(fx), REG(fy))) {
 		r.r = (INT32)FLOAT_CANONICAL_NAN;
 		m_core->astat |= AI;
 		m_core->stky |= AIS;
-	}
-	else
-	{
+	} else {
 		/* TODO: this loses one bit of range due to the intermediate sub being constrained to single precision */
 		SHARC_REG x, y;
 		x.r = (INT32)FLOAT_FLUSH_DENORMAL(REG(fx));
 		y.r = (INT32)FLOAT_FLUSH_DENORMAL(REG(fy));
 		r.f = (x.f + y.f) * 0.5f;
 
-		if (IS_FLOAT_INFINITY(r.r))
-		{
+		if (IS_FLOAT_INFINITY(r.r)) {
 			m_core->astat |= AV;
 			m_core->stky |= AVS;
 			if (m_core->mode1 & MODE1_TRUNCATE)
 				r.r = (INT32)((r.r & FLOAT_SIGN_MASK) | 0x7f7fffff);
-		}
-		else if (IS_FLOAT_DENORMAL_OR_ZERO(r.r))
-		{
+		} else if (IS_FLOAT_DENORMAL_OR_ZERO(r.r)) {
 			m_core->astat |= AZ;
 			m_core->stky |= ((r.r & FLOAT_MANTISSA_MASK) != 0) ? AUS : 0;
 			r.r &= FLOAT_SIGN_MASK;
@@ -279,21 +258,15 @@ static UINT32 FAVG(int fx, int fy)
 static UINT32 FABS(int fx)
 {
 	SHARC_REG r;
-	if (IS_FLOAT_NAN(REG(fx)))
-	{
+	if (IS_FLOAT_NAN(REG(fx))) {
 		r.r = (INT32)FLOAT_CANONICAL_NAN;
 		m_core->astat |= AI;
 		m_core->stky |= AIS;
-	}
-	else
-	{
-		if (IS_FLOAT_DENORMAL_OR_ZERO(REG(fx)))
-		{
+	} else {
+		if (IS_FLOAT_DENORMAL_OR_ZERO(REG(fx))) {
 			r.r = 0;
 			m_core->astat |= AZ;
-		}
-		else
-		{
+		} else {
 			r.r = (INT32)(REG(fx) & ~FLOAT_SIGN_MASK);
 		}
 		m_core->astat |= (REG(fx) & FLOAT_SIGN_MASK) ? AS : 0;
@@ -309,14 +282,11 @@ static UINT32 FABS(int fx)
 static UINT32 FMIN(int fx, int fy)
 {
 	SHARC_REG r;
-	if (IS_FLOAT_NAN(REG(fx)) || IS_FLOAT_NAN(REG(fy)))
-	{
+	if (IS_FLOAT_NAN(REG(fx)) || IS_FLOAT_NAN(REG(fy))) {
 		r.r = (INT32)FLOAT_CANONICAL_NAN;
 		m_core->astat |= AI;
 		m_core->stky |= AIS;
-	}
-	else
-	{
+	} else {
 		/* TODO: flush denormals to zero, handle negative versus positive zero */
 		/* std::min(a, b) */
 		r = (FREG(fy) < FREG(fx)) ? m_core->r[fy] : m_core->r[fx];
@@ -335,14 +305,11 @@ static UINT32 FMIN(int fx, int fy)
 static UINT32 FMAX(int fx, int fy)
 {
 	SHARC_REG r;
-	if (IS_FLOAT_NAN(REG(fx)) || IS_FLOAT_NAN(REG(fy)))
-	{
+	if (IS_FLOAT_NAN(REG(fx)) || IS_FLOAT_NAN(REG(fy))) {
 		r.r = (INT32)FLOAT_CANONICAL_NAN;
 		m_core->astat |= AI;
 		m_core->stky |= AIS;
-	}
-	else
-	{
+	} else {
 		/* TODO: flush denormals to zero, handle negative versus positive zero */
 		/* std::max(a, b) */
 		r = (FREG(fx) < FREG(fy)) ? m_core->r[fy] : m_core->r[fx];
@@ -358,21 +325,18 @@ static UINT32 FMAX(int fx, int fy)
 /**
  * Fx + Fy,   Fx - Fy
  */
-static void FADD_FSUB(int fx, int fy, SHARC_REG *first, SHARC_REG *second)
+static void FADD_FSUB(int fx, int fy, SHARC_REG* first, SHARC_REG* second)
 {
 	int xemax = (REG(fx) & FLOAT_EXPONENT_MASK) == FLOAT_EXPONENT_MASK;
 	int yemax = (REG(fy) & FLOAT_EXPONENT_MASK) == FLOAT_EXPONENT_MASK;
 
-	if ((xemax && ((REG(fx) & FLOAT_MANTISSA_MASK) != 0)) || (yemax && (REG(fy) & FLOAT_MANTISSA_MASK) != 0))
-	{
+	if ((xemax && ((REG(fx) & FLOAT_MANTISSA_MASK) != 0)) || (yemax && (REG(fy) & FLOAT_MANTISSA_MASK) != 0)) {
 		/* at least one NaN */
 		first->r = (INT32)FLOAT_CANONICAL_NAN;
 		second->r = (INT32)FLOAT_CANONICAL_NAN;
 		m_core->astat |= AI;
 		m_core->stky |= AIS;
-	}
-	else if (!xemax || !yemax)
-	{
+	} else if (!xemax || !yemax) {
 		/* neither NaN, at least one not infinity */
 		SHARC_REG x, y;
 		x.r = (INT32)FLOAT_FLUSH_DENORMAL(REG(fx));
@@ -380,48 +344,37 @@ static void FADD_FSUB(int fx, int fy, SHARC_REG *first, SHARC_REG *second)
 		first->f = x.f + y.f;
 		second->f = x.f - y.f;
 
-		if (IS_FLOAT_INFINITY(first->r))
-		{
+		if (IS_FLOAT_INFINITY(first->r)) {
 			m_core->astat |= AV;
 			m_core->stky |= AVS;
 			if (m_core->mode1 & MODE1_TRUNCATE)
 				first->r = (INT32)((first->r & FLOAT_SIGN_MASK) | 0x7f7fffff);
-		}
-		else if (IS_FLOAT_DENORMAL_OR_ZERO(first->r))
-		{
+		} else if (IS_FLOAT_DENORMAL_OR_ZERO(first->r)) {
 			m_core->astat |= AZ;
 			m_core->stky |= ((first->r & FLOAT_MANTISSA_MASK) != 0) ? AUS : 0;
 			first->r &= FLOAT_SIGN_MASK;
 		}
 
-		if (IS_FLOAT_INFINITY(second->r))
-		{
+		if (IS_FLOAT_INFINITY(second->r)) {
 			m_core->astat |= AV;
 			m_core->stky |= AVS;
 			if (m_core->mode1 & MODE1_TRUNCATE)
 				second->r = (INT32)((second->r & FLOAT_SIGN_MASK) | 0x7f7fffff);
-		}
-		else if (IS_FLOAT_DENORMAL_OR_ZERO(second->r))
-		{
+		} else if (IS_FLOAT_DENORMAL_OR_ZERO(second->r)) {
 			m_core->astat |= AZ;
 			m_core->stky |= ((second->r & FLOAT_MANTISSA_MASK) != 0) ? AUS : 0;
 			second->r &= FLOAT_SIGN_MASK;
 		}
 
 		m_core->astat |= ((first->r | second->r) & FLOAT_SIGN_MASK) ? AN : 0;
-	}
-	else
-	{
+	} else {
 		/* both infinity */
 		/* note: as in MAME, the integer bit pattern is converted to float here */
-		if ((REG(fx) ^ REG(fy)) & FLOAT_SIGN_MASK)
-		{
+		if ((REG(fx) ^ REG(fy)) & FLOAT_SIGN_MASK) {
 			/* opposite signs - sum is NaN */
 			first->r = (INT32)FLOAT_CANONICAL_NAN;
 			second->f = (float)(UINT32)((REG(fx) & FLOAT_SIGN_MASK) | ((m_core->mode1 & MODE1_TRUNCATE) ? 0x7f7fffff : FLOAT_INFINITY));
-		}
-		else
-		{
+		} else {
 			/* same sign - difference is NaN */
 			first->f = (float)(UINT32)((REG(fx) & FLOAT_SIGN_MASK) | ((m_core->mode1 & MODE1_TRUNCATE) ? 0x7f7fffff : FLOAT_INFINITY));
 			second->r = (INT32)FLOAT_CANONICAL_NAN;
@@ -443,24 +396,18 @@ static UINT32 SCALB(SHARC_REG fx, int ry)
 	int exponent = float_get_unbiased_exponent(fx.r);
 	exponent += (INT32)REG(ry);
 
-	if (exponent > 127)
-	{
+	if (exponent > 127) {
 		/* overflow */
 		m_core->astat |= AV;
 		return sign | FLOAT_INFINITY;
-	}
-	else if (exponent < -126)
-	{
+	} else if (exponent < -126) {
 		/* denormal */
 		m_core->astat |= AZ;
 		return sign;
-	}
-	else
-	{
+	} else {
 		return sign | float_make_biased_exponent(exponent) | mantissa;
 	}
 }
-
 
 /**
  * Fn = Fx * Fy
@@ -468,14 +415,11 @@ static UINT32 SCALB(SHARC_REG fx, int ry)
 static UINT32 FMUL(int fx, int fy)
 {
 	SHARC_REG r;
-	if (IS_FLOAT_NAN_MUL(REG(fx), REG(fy)))
-	{
+	if (IS_FLOAT_NAN_MUL(REG(fx), REG(fy))) {
 		r.r = (INT32)FLOAT_CANONICAL_NAN;
 		m_core->astat |= MI;
 		m_core->stky |= MIS;
-	}
-	else
-	{
+	} else {
 		r.f = FREG(fx) * FREG(fy);
 
 		m_core->astat |= (r.r & FLOAT_SIGN_MASK) ? MN : 0;
@@ -486,7 +430,6 @@ static UINT32 FMUL(int fx, int fy)
 	}
 	return (UINT32)r.r;
 }
-
 
 /**
  * Rn = Rx + Ry
@@ -716,8 +659,7 @@ static void compute_abs(int rn, int rx)
 	UINT32 r = (REG(rx) < 0) ? (0 - UIREG(rx)) : UIREG(rx);
 
 	CLEAR_ALU_FLAGS();
-	if ((INT32)r < 0)
-	{
+	if ((INT32)r < 0) {
 		m_core->astat |= AV;
 		m_core->stky |= AOS;
 		if (m_core->mode1 & MODE1_ALUSAT)
@@ -864,7 +806,6 @@ static void compute_clip(int rn, int rx, int ry)
 	m_core->astat &= ~AF;
 }
 
-
 /**
  * Fn = Fx + Fy
  */
@@ -892,29 +833,23 @@ static void compute_fadd_abs(int fn, int fx, int fy)
 
 	CLEAR_ALU_FLAGS();
 
-	if (IS_FLOAT_NAN_ADD(REG(fx), REG(fy)))
-	{
+	if (IS_FLOAT_NAN_ADD(REG(fx), REG(fy))) {
 		r.r = (INT32)FLOAT_CANONICAL_NAN;
 		m_core->astat |= AI;
 		m_core->stky |= AIS;
-	}
-	else
-	{
+	} else {
 		SHARC_REG x, y;
 		x.r = (INT32)FLOAT_FLUSH_DENORMAL(REG(fx));
 		y.r = (INT32)FLOAT_FLUSH_DENORMAL(REG(fy));
 		r.f = x.f + y.f;
 		r.r &= ~FLOAT_SIGN_MASK;
 
-		if ((UINT32)r.r == FLOAT_EXPONENT_MASK) /* sign bit won't be set, avoid redundant masking */
-		{
+		if ((UINT32)r.r == FLOAT_EXPONENT_MASK) { /* sign bit won't be set, avoid redundant masking */
 			m_core->astat |= AV;
 			m_core->stky |= AVS;
 			if (m_core->mode1 & MODE1_TRUNCATE)
 				r.r = 0x7f7fffff;
-		}
-		else if (IS_FLOAT_DENORMAL_OR_ZERO(r.r))
-		{
+		} else if (IS_FLOAT_DENORMAL_OR_ZERO(r.r)) {
 			m_core->astat |= AZ;
 			m_core->stky |= ((r.r & FLOAT_MANTISSA_MASK) != 0) ? AUS : 0;
 			r.r = 0;
@@ -934,29 +869,23 @@ static void compute_fsub_abs(int fn, int fx, int fy)
 
 	CLEAR_ALU_FLAGS();
 
-	if (IS_FLOAT_NAN_SUB(REG(fx), REG(fy)))
-	{
+	if (IS_FLOAT_NAN_SUB(REG(fx), REG(fy))) {
 		r.r = (INT32)FLOAT_CANONICAL_NAN;
 		m_core->astat |= AI;
 		m_core->stky |= AIS;
-	}
-	else
-	{
+	} else {
 		SHARC_REG x, y;
 		x.r = (INT32)FLOAT_FLUSH_DENORMAL(REG(fx));
 		y.r = (INT32)FLOAT_FLUSH_DENORMAL(REG(fy));
 		r.f = x.f - y.f;
 		r.r &= ~FLOAT_SIGN_MASK;
 
-		if ((UINT32)r.r == FLOAT_EXPONENT_MASK) /* sign bit won't be set, avoid redundant masking */
-		{
+		if ((UINT32)r.r == FLOAT_EXPONENT_MASK) { /* sign bit won't be set, avoid redundant masking */
 			m_core->astat |= AV;
 			m_core->stky |= AVS;
 			if (m_core->mode1 & MODE1_TRUNCATE)
 				r.r = 0x7f7fffff;
-		}
-		else if (IS_FLOAT_DENORMAL_OR_ZERO(r.r))
-		{
+		} else if (IS_FLOAT_DENORMAL_OR_ZERO(r.r)) {
 			m_core->astat |= AZ;
 			m_core->stky |= ((r.r & FLOAT_MANTISSA_MASK) != 0) ? AUS : 0;
 			r.r = 0;
@@ -984,13 +913,10 @@ static void compute_fcomp(int fx, int fy)
 	UINT32 comp_accum;
 
 	CLEAR_ALU_FLAGS();
-	if (IS_FLOAT_NAN(REG(fx)) || IS_FLOAT_NAN(REG(fy)))
-	{
+	if (IS_FLOAT_NAN(REG(fx)) || IS_FLOAT_NAN(REG(fy))) {
 		m_core->astat |= AI;
 		m_core->stky |= AIS;
-	}
-	else
-	{
+	} else {
 		if (FREG(fx) == FREG(fy))
 			m_core->astat |= AZ;
 		else if (FREG(fx) < FREG(fy))
@@ -1018,21 +944,15 @@ static void compute_fneg(int fn, int fx)
 
 	CLEAR_ALU_FLAGS();
 
-	if (IS_FLOAT_NAN(REG(fx)))
-	{
+	if (IS_FLOAT_NAN(REG(fx))) {
 		r.r = (INT32)FLOAT_CANONICAL_NAN;
 		m_core->astat |= AI;
 		m_core->stky |= AIS;
-	}
-	else
-	{
-		if (IS_FLOAT_DENORMAL_OR_ZERO(REG(fx)))
-		{
+	} else {
+		if (IS_FLOAT_DENORMAL_OR_ZERO(REG(fx))) {
 			r.r = (INT32)(~UIREG(fx) & FLOAT_SIGN_MASK);
 			m_core->astat |= AZ;
-		}
-		else
-		{
+		} else {
 			r.r = (INT32)(UIREG(fx) ^ FLOAT_SIGN_MASK);
 		}
 		m_core->astat |= (r.r & FLOAT_SIGN_MASK) ? AN : 0;
@@ -1060,21 +980,15 @@ static void compute_fpass(int fn, int fx)
 
 	CLEAR_ALU_FLAGS();
 
-	if (IS_FLOAT_NAN(REG(fx)))
-	{
+	if (IS_FLOAT_NAN(REG(fx))) {
 		r.r = (INT32)FLOAT_CANONICAL_NAN;
 		m_core->astat |= AI;
 		m_core->stky |= AIS;
-	}
-	else
-	{
-		if (IS_FLOAT_DENORMAL_OR_ZERO(REG(fx)))
-		{
+	} else {
+		if (IS_FLOAT_DENORMAL_OR_ZERO(REG(fx))) {
 			r.r = (INT32)(UIREG(fx) & FLOAT_SIGN_MASK);
 			m_core->astat |= AZ;
-		}
-		else
-		{
+		} else {
 			r.r = REG(fx);
 		}
 		m_core->astat |= (r.r & FLOAT_SIGN_MASK) ? AN : 0;
@@ -1093,15 +1007,12 @@ static void compute_scalb(int fn, int fx, int ry)
 	SHARC_REG r;
 	CLEAR_ALU_FLAGS();
 
-	if (IS_FLOAT_NAN(REG(fx)))
-	{
+	if (IS_FLOAT_NAN(REG(fx))) {
 		m_core->astat |= AI;
 		m_core->stky |= AIS;
 
 		REG(fn) = (INT32)FLOAT_CANONICAL_NAN;
-	}
-	else
-	{
+	} else {
 		r.r = (INT32)SCALB(m_core->r[fx], ry);
 
 		/* AN */
@@ -1126,27 +1037,20 @@ static void compute_logb(int rn, int fx)
 
 	CLEAR_ALU_FLAGS();
 
-	if (IS_FLOAT_INFINITY(REG(fx)))
-	{
+	if (IS_FLOAT_INFINITY(REG(fx))) {
 		REG(rn) = (INT32)FLOAT_INFINITY;
 
 		m_core->astat |= AV;
-	}
-	else if (IS_FLOAT_ZERO(REG(fx)))
-	{
+	} else if (IS_FLOAT_ZERO(REG(fx))) {
 		REG(rn) = (INT32)(FLOAT_SIGN_MASK | FLOAT_INFINITY);
 
 		m_core->astat |= AV;
-	}
-	else if (IS_FLOAT_NAN(REG(fx)))
-	{
+	} else if (IS_FLOAT_NAN(REG(fx))) {
 		REG(rn) = (INT32)FLOAT_CANONICAL_NAN;
 
 		m_core->astat |= AI;
 		m_core->stky |= AIS;
-	}
-	else
-	{
+	} else {
 		int exponent = float_get_unbiased_exponent(r);
 
 		/* AN */
@@ -1168,12 +1072,9 @@ static void compute_fix_scaled(int rn, int fx, int ry)
 	SHARC_REG r_alu;
 
 	r_alu.r = (INT32)SCALB(m_core->r[fx], ry);
-	if (m_core->mode1 & MODE1_TRUNCATE)
-	{
+	if (m_core->mode1 & MODE1_TRUNCATE) {
 		{ double t = floor(r_alu.f); alu_i = (INT32)t; }
-	}
-	else
-	{
+	} else {
 		{ float t = sharc_nearbyintf(r_alu.f); alu_i = (INT32)t; } /* assume rounding mode is set to FE_TONEAREST */
 	}
 
@@ -1200,12 +1101,9 @@ static void compute_fix(int rn, int fx)
 	SHARC_REG r_alu;
 
 	r_alu = m_core->r[fx];
-	if (m_core->mode1 & MODE1_TRUNCATE)
-	{
+	if (m_core->mode1 & MODE1_TRUNCATE) {
 		{ double t = floor(r_alu.f); alu_i = (INT32)t; }
-	}
-	else
-	{
+	} else {
 		{ float t = sharc_nearbyintf(r_alu.f); alu_i = (INT32)t; } /* assume rounding mode is set to FE_TONEAREST */
 	}
 
@@ -1276,8 +1174,7 @@ static void compute_recips(int fn, int fx)
 
 	CLEAR_ALU_FLAGS();
 
-	if (IS_FLOAT_NAN(REG(fx)))
-	{
+	if (IS_FLOAT_NAN(REG(fx))) {
 		/* NaN */
 		r = FLOAT_CANONICAL_NAN;
 
@@ -1286,16 +1183,12 @@ static void compute_recips(int fn, int fx)
 
 		/* AIS */
 		m_core->stky |= AIS;
-	}
-	else if (IS_FLOAT_ZERO(REG(fx)))
-	{
+	} else if (IS_FLOAT_ZERO(REG(fx))) {
 		/* +- Zero */
 		r = (UIREG(fx) & FLOAT_SIGN_MASK) | FLOAT_INFINITY;
 
 		m_core->astat |= AV;
-	}
-	else
-	{
+	} else {
 		UINT32 mantissa = UIREG(fx) & FLOAT_MANTISSA_MASK;
 		UINT32 sign = UIREG(fx) & FLOAT_SIGN_MASK;
 
@@ -1303,13 +1196,10 @@ static void compute_recips(int fn, int fx)
 
 		UINT32 res_mantissa = recips_mantissa_lookup[mantissa >> 16];
 
-		if (res_exponent > 125 || res_exponent < -126)
-		{
+		if (res_exponent > 125 || res_exponent < -126) {
 			res_exponent = 0;
 			res_mantissa = 0;
-		}
-		else
-		{
+		} else {
 			res_exponent = (res_exponent + FLOAT_EXPONENT_BIAS) & 0xff;
 		}
 
@@ -1332,19 +1222,14 @@ static void compute_rsqrts(int fn, int fx)
 	/* verified */
 	UINT32 r;
 
-	if (UIREG(fx) > 0x80000000)
-	{
+	if (UIREG(fx) > 0x80000000) {
 		/* non-zero negative */
 		r = FLOAT_CANONICAL_NAN;
-	}
-	else if (IS_FLOAT_NAN(REG(fx)))
-	{
+	} else if (IS_FLOAT_NAN(REG(fx))) {
 		/* NaN */
 		r = FLOAT_CANONICAL_NAN;
-	}
-	else
-	{
-		UINT32 mantissa = UIREG(fx) & 0xffffff;   /* mantissa + LSB of biased exponent */
+	} else {
+		UINT32 mantissa = UIREG(fx) & 0xffffff; /* mantissa + LSB of biased exponent */
 		UINT32 sign = UIREG(fx) & FLOAT_SIGN_MASK;
 
 		INT32 res_exponent = -(float_get_unbiased_exponent(UIREG(fx)) >> 1) - 1;
@@ -1363,7 +1248,7 @@ static void compute_rsqrts(int fn, int fx)
 	/* AI */
 	m_core->astat |= (IS_FLOAT_NAN(REG(fx)) || (UIREG(fx) & FLOAT_SIGN_MASK)) ? AI : 0;
 	/* AIS */
-	if (m_core->astat & AI)   m_core->stky |= AIS;
+	if (m_core->astat & AI) m_core->stky |= AIS;
 
 	REG(fn) = (INT32)r;
 	m_core->astat |= AF;
@@ -1378,14 +1263,11 @@ static void compute_fcopysign(int fn, int fx, int fy)
 
 	CLEAR_ALU_FLAGS();
 
-	if (IS_FLOAT_NAN(REG(fx)) || IS_FLOAT_NAN(REG(fy)))
-	{
+	if (IS_FLOAT_NAN(REG(fx)) || IS_FLOAT_NAN(REG(fy))) {
 		r.r = (INT32)FLOAT_CANONICAL_NAN;
 		m_core->astat |= AI;
 		m_core->stky |= AIS;
-	}
-	else
-	{
+	} else {
 		r.r = (INT32)(UIREG(fy) & FLOAT_SIGN_MASK);
 		m_core->astat |= r.r ? AN : 0; /* only the sign bit is set here so it avoids need to mask */
 		if (IS_FLOAT_DENORMAL_OR_ZERO(REG(fx)))
@@ -1425,21 +1307,15 @@ static void compute_fclip(int fn, int fx, int fy)
 
 	CLEAR_ALU_FLAGS();
 
-	if (IS_FLOAT_NAN(REG(fx)) || IS_FLOAT_NAN(REG(fy)))
-	{
+	if (IS_FLOAT_NAN(REG(fx)) || IS_FLOAT_NAN(REG(fy))) {
 		r.r = (INT32)FLOAT_CANONICAL_NAN;
 		m_core->astat |= AI;
 		m_core->stky |= AIS;
-	}
-	else
-	{
-		if (IS_FLOAT_DENORMAL_OR_ZERO(REG(fx)) || IS_FLOAT_DENORMAL_OR_ZERO(REG(fy)))
-		{
+	} else {
+		if (IS_FLOAT_DENORMAL_OR_ZERO(REG(fx)) || IS_FLOAT_DENORMAL_OR_ZERO(REG(fy))) {
 			r.r = (INT32)(UIREG(fx) & FLOAT_SIGN_MASK);
 			m_core->astat |= AZ;
-		}
-		else
-		{
+		} else {
 			SHARC_REG absry, negabsry;
 			absry.r = (INT32)(UIREG(fy) & ~FLOAT_SIGN_MASK);
 			negabsry.r = (INT32)(UIREG(fy) | FLOAT_SIGN_MASK);
@@ -1458,7 +1334,6 @@ static void compute_fclip(int fn, int fx, int fy)
 	m_core->r[fn] = r;
 	m_core->astat |= AF;
 }
-
 
 /**
  * Rn = (unsigned)Rx * (unsigned)Ry, integer, no rounding
@@ -1536,15 +1411,14 @@ static void compute_fmul(int fn, int fx, int fy)
  */
 static void compute_multi_mr_to_reg(int ai, int rk)
 {
-	switch (ai)
-	{
-		case 0:     SET_UREG(rk, (UINT32)m_core->mrf); break;
-		case 1:     SET_UREG(rk, (UINT32)(m_core->mrf >> 32)); break;
-		case 2:     sharc_error("SHARC: tried to load MR2F\n"); break;
-		case 4:     SET_UREG(rk, (UINT32)m_core->mrb); break;
-		case 5:     SET_UREG(rk, (UINT32)(m_core->mrb >> 32)); break;
-		case 6:     sharc_error("SHARC: tried to load MR2B\n"); break;
-		default:    sharc_error("SHARC: unknown ai %d in mr_to_reg\n", ai); break;
+	switch (ai) {
+	case 0 :     SET_UREG(rk, (UINT32)m_core->mrf); break;
+	case 1 :     SET_UREG(rk, (UINT32)(m_core->mrf >> 32)); break;
+	case 2 :     sharc_error("SHARC: tried to load MR2F\n"); break;
+	case 4 :     SET_UREG(rk, (UINT32)m_core->mrb); break;
+	case 5 :     SET_UREG(rk, (UINT32)(m_core->mrb >> 32)); break;
+	case 6 :     sharc_error("SHARC: tried to load MR2B\n"); break;
+	default :    sharc_error("SHARC: unknown ai %d in mr_to_reg\n", ai); break;
 	}
 
 	CLEAR_MULTIPLIER_FLAGS();
@@ -1556,15 +1430,14 @@ static void compute_multi_reg_to_mr(int ai, int rk)
 	 * note: as in MAME, ~0xffffffff is a 32-bit constant here, so the
 	 * whole register is replaced by the low word
 	 */
-	switch (ai)
-	{
-		case 0:     m_core->mrf &= (UINT32)~0xffffffff; m_core->mrf |= GET_UREG(rk); break;
-		case 1:     m_core->mrf &= 0xffffffff; m_core->mrf |= (UINT64)GET_UREG(rk) << 32; break;
-		case 2:     sharc_error("SHARC: tried to write MR2F\n"); break;
-		case 4:     m_core->mrb &= (UINT32)~0xffffffff; m_core->mrb |= GET_UREG(rk); break;
-		case 5:     m_core->mrb &= 0xffffffff; m_core->mrb |= (UINT64)GET_UREG(rk) << 32; break;
-		case 6:     sharc_error("SHARC: tried to write MR2B\n"); break;
-		default:    sharc_error("SHARC: unknown ai %d in reg_to_mr\n", ai); break;
+	switch (ai) {
+	case 0 :     m_core->mrf &= (UINT32) ~0xffffffff; m_core->mrf |= GET_UREG(rk); break;
+	case 1 :     m_core->mrf &= 0xffffffff; m_core->mrf |= (UINT64)GET_UREG(rk) << 32; break;
+	case 2 :     sharc_error("SHARC: tried to write MR2F\n"); break;
+	case 4 :     m_core->mrb &= (UINT32) ~0xffffffff; m_core->mrb |= GET_UREG(rk); break;
+	case 5 :     m_core->mrb &= 0xffffffff; m_core->mrb |= (UINT64)GET_UREG(rk) << 32; break;
+	case 6 :     sharc_error("SHARC: tried to write MR2B\n"); break;
+	default :    sharc_error("SHARC: unknown ai %d in reg_to_mr\n", ai); break;
 	}
 
 	CLEAR_MULTIPLIER_FLAGS();
@@ -1581,15 +1454,13 @@ static void compute_dual_add_sub(int ra, int rs, int rx, int ry)
 	int av_sub = ((UIREG(rx) ^ UIREG(ry)) & (UIREG(rx) ^ r_sub) & 0x80000000) != 0;
 
 	CLEAR_ALU_FLAGS();
-	if (av_add || av_sub)
-	{
+	if (av_add || av_sub) {
 		m_core->astat |= AV;
 		m_core->stky |= AOS;
 	}
 	m_core->astat |= ((r_add < UIREG(rx)) || (r_sub <= UIREG(rx))) ? AC : 0;
 
-	if (m_core->mode1 & MODE1_ALUSAT)
-	{
+	if (m_core->mode1 & MODE1_ALUSAT) {
 		if (av_add) SATURATE(r_add);
 		if (av_sub) SATURATE(r_sub);
 	}
@@ -1623,7 +1494,6 @@ static void compute_mul_ssfr_add(int rm, int rxm, int rym, int ra, int rxa, int 
 	SET_FLAG_AV_ADD(r_add, REG(rxa), REG(rya));
 	SET_FLAG_AC_ADD(r_add, REG(rxa), REG(rya));
 
-
 	REG(rm) = (INT32)r_mul;
 	REG(ra) = (INT32)r_add;
 
@@ -1650,13 +1520,11 @@ static void compute_mul_ssfr_sub(int rm, int rxm, int rym, int ra, int rxa, int 
 	SET_FLAG_AV_SUB(r_sub, REG(rxa), REG(rya));
 	SET_FLAG_AC_SUB(r_sub, REG(rxa), REG(rya));
 
-
 	REG(rm) = (INT32)r_mul;
 	REG(ra) = (INT32)r_sub;
 
 	m_core->astat &= ~AF;
 }
-
 
 /**
  * Fa = Fx + Fy,   Fs = Fx - Fy
@@ -1669,7 +1537,6 @@ static void compute_dual_fadd_fsub(int fa, int fs, int fx, int fy)
 	m_core->r[fa] = r_add;
 	m_core->r[fs] = r_sub;
 }
-
 
 /**
  * Fm = Fxm * Fym,   Fa = Fxa + Fya
@@ -1748,12 +1615,9 @@ static void compute_fmul_fix_scaled(int fm, int fxm, int fym, int ra, int fxa, i
 
 	r_alu.r = (INT32)SCALB(m_core->r[fxa], rya);
 
-	if (m_core->mode1 & MODE1_TRUNCATE)
-	{
+	if (m_core->mode1 & MODE1_TRUNCATE) {
 		alu_i = (INT32)(r_alu.f);
-	}
-	else
-	{
+	} else {
 		{ float t = sharc_nearbyintf(r_alu.f); alu_i = (INT32)t; } /* assume rounding mode is set to FE_TONEAREST */
 	}
 
@@ -1816,7 +1680,6 @@ static void compute_fmul_fmax(int fm, int fxm, int fym, int fa, int fxa, int fya
 	m_core->r[fa] = r_alu;
 }
 
-
 /**
  * Fm = Fxm * Fym,   Fa = MIN(Fxa, Fya)
  */
@@ -1833,7 +1696,6 @@ static void compute_fmul_fmin(int fm, int fxm, int fym, int fa, int fxa, int fya
 	m_core->r[fm] = r_mul;
 	m_core->r[fa] = r_alu;
 }
-
 
 /**
  * Fm = Fxm * Fym,   Fa = Fxa + Fya,   Fs = Fxa - Fya
@@ -1852,3 +1714,4 @@ static void compute_fmul_dual_fadd_fsub(int fm, int fxm, int fym, int fa, int fs
 	m_core->r[fa] = r_add;
 	m_core->r[fs] = r_sub;
 }
+

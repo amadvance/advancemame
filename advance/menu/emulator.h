@@ -39,7 +39,7 @@ struct config_emulator_state;
 
 class emulator {
 	mutable config_emulator_state* config; ///< Pointer at the emulator configuration.
-	bool state; ///< If the emulator is listed or not.
+	bool state;                            ///< If the emulator is listed or not.
 
 	emulator();
 protected:
@@ -56,7 +56,7 @@ protected:
 
 	std::string name;
 
-	std::string user_exe_path; // emulator path (in OS format)
+	std::string user_exe_path;   // emulator path (in OS format)
 	std::string config_exe_path; // absolute emulator path (in UNIVERSAL format)
 
 	std::string user_cmd_arg; // argument to pass at the emulator
@@ -495,7 +495,6 @@ inline bool pgame_by_timepersession_less(const game* A, const game* B)
 
 	return vA > vB;
 }
-
 
 #endif
 

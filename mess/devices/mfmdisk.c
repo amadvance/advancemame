@@ -15,51 +15,48 @@
 #include "devices/mfmdisk.h"
 #include "devices/flopdrv.h"
 
-static void mfm_disk_seek_callback(mess_image *image, int);
-static int mfm_disk_get_sectors_per_track(mess_image *image, int);
-static void mfm_disk_get_id_callback(mess_image *image, chrn_id *, int, int);
-static void mfm_disk_read_sector_data_into_buffer(mess_image *image, int side, int index1, char *ptr, int length);
-static void mfm_disk_write_sector_data_from_buffer(mess_image *image, int side, int index1, const char *ptr, int length,int ddam);
+static void mfm_disk_seek_callback(mess_image* image, int);
+static int mfm_disk_get_sectors_per_track(mess_image* image, int);
+static void mfm_disk_get_id_callback(mess_image* image, chrn_id*, int, int);
+static void mfm_disk_read_sector_data_into_buffer(mess_image* image, int side, int index1, char* ptr, int length);
+static void mfm_disk_write_sector_data_from_buffer(mess_image* image, int side, int index1, const char* ptr, int length, int ddam);
 
 const floppy_interface mfm_disk_floppy_interface =
 {
 	mfm_disk_seek_callback,
-	mfm_disk_get_sectors_per_track,             /* done */
-	mfm_disk_get_id_callback,                   /* done */
-	mfm_disk_read_sector_data_into_buffer,      /* done */
+	mfm_disk_get_sectors_per_track,         /* done */
+	mfm_disk_get_id_callback,               /* done */
+	mfm_disk_read_sector_data_into_buffer,  /* done */
 	mfm_disk_write_sector_data_from_buffer, /* done */
 	NULL,
 	NULL
 };
 
-
-#define MFM_ID	"MFM_DISK"
+#define MFM_ID "MFM_DISK"
 
 #define MFM_DISK_DENSITY_FM_HIGH 1
-#define MFM_DISK_DENSITY_MFM_LO 2
+#define MFM_DISK_DENSITY_MFM_LO  2
 
 /* size of header */
-#define mfm_disk_header_size	0x0100
+#define mfm_disk_header_size 0x0100
 
 /* size of a double density track in this image */
 const int TrackSizeMFMLo = 0x01900;
 
 /* number of disk images that this code can handle at one time */
-#define MAX_MFM_DISK	4
+#define MAX_MFM_DISK 4
 
 /* max number of sectors that info can be stored about */
-#define MAX_SECTORS		32
+#define MAX_SECTORS 32
 
-struct mfm_disk_sector_info
-{
-	unsigned char *id_ptr;
-	unsigned char *data_ptr;
+struct mfm_disk_sector_info {
+	unsigned char* id_ptr;
+	unsigned char* data_ptr;
 };
 
-struct mfm_disk_info
-{
+struct mfm_disk_info {
 	/* pointer to image data */
-	unsigned char *pData;
+	unsigned char* pData;
 
 	/* current track */
 	int CurrentTrack;
@@ -73,18 +70,15 @@ struct mfm_disk_info
 	/* from header */
 	unsigned long Density;
 
-
-
 	/* these apply to the current track */
 	int CachedTrack, CachedSide;
 	unsigned long NumSectors;
-	struct mfm_disk_sector_info	sectors[32];
-
+	struct mfm_disk_sector_info sectors[32];
 
 };
 
 /* the disk images */
-static struct mfm_disk_info	mfm_disks[MAX_MFM_DISK];
+static struct mfm_disk_info mfm_disks[MAX_MFM_DISK];
 
 /**
  * This code is not very clever. It assumes that the data is stored as:
@@ -104,7 +98,7 @@ static struct mfm_disk_info	mfm_disks[MAX_MFM_DISK];
  * or jump into the middle of a sector and then get confused about a id mark/data mark/
  * deleted data mark and data in the sector field!
  */
-static struct mfm_disk_info *get_disk(mess_image *image)
+static struct mfm_disk_info* get_disk(mess_image* image)
 {
 	int disk = image_index_in_device(image);
 	return &mfm_disks[disk];
@@ -114,7 +108,7 @@ static struct mfm_disk_info *get_disk(mess_image *image)
  * TODO: Error checking if a id is found at very end of track, or a sector which
  * goes over end of track
  */
-static void mfm_info_cache_sector_info(mess_image *image,unsigned char *pTrackPtr, unsigned long Length)
+static void mfm_info_cache_sector_info(mess_image* image, unsigned char* pTrackPtr, unsigned long Length)
 {
 	/* initialise these with single density values if single density */
 	unsigned char IdMark = 0x0fe;
@@ -124,107 +118,96 @@ static void mfm_info_cache_sector_info(mess_image *image,unsigned char *pTrackPt
 	unsigned long SectorCount;
 	unsigned long N = 0;
 	unsigned long SearchCode = 0;
-	unsigned char *pStart = pTrackPtr;
-	struct mfm_disk_info *mfm_disk = get_disk(image);
+	unsigned char* pStart = pTrackPtr;
+	struct mfm_disk_info* mfm_disk = get_disk(image);
 
 	SectorCount = 0;
 
-	do
-	{
-		switch (SearchCode)
+	do{
+		switch (SearchCode) {
+		/* searching for id's */
+		case 0 :
 		{
-			/* searching for id's */
-			case 0:
-			{
-				/* found id mark? */
-				if (pTrackPtr[0] == IdMark)
-				{
-					/* store pointer to id mark */
-					mfm_disk->sectors[SectorCount].id_ptr = pTrackPtr;
-					SectorCount++;
+			/* found id mark? */
+			if (pTrackPtr[0] == IdMark) {
+				/* store pointer to id mark */
+				mfm_disk->sectors[SectorCount].id_ptr = pTrackPtr;
+				SectorCount++;
 
-					/* grab N value - used to skip data in data field */
-					N = pTrackPtr[4];
+				/* grab N value - used to skip data in data field */
+				N = pTrackPtr[4];
 
-					/* skip past id field and crc */
-					pTrackPtr+=7;
+				/* skip past id field and crc */
+				pTrackPtr += 7;
 
-					/* now looking for data field */
-					SearchCode = 1;
-				}
-				else
-				{
-					/* update position */
-					pTrackPtr++;
-				}
+				/* now looking for data field */
+				SearchCode = 1;
+			} else {
+				/* update position */
+				pTrackPtr++;
 			}
-			break;
-
-			/* searching for data id's */
-			case 1:
-			{
-				/* found data or deleted data? */
-				if ((pTrackPtr[0] == DataMark) || (pTrackPtr[0] == DeletedDataMark))
-				{
-					/* yes */
-					mfm_disk->sectors[SectorCount-1].data_ptr = pTrackPtr;
-
-					/* skip data field and id */
-					pTrackPtr+=(1<<(N+7)) + 3;
-
-					/* now looking for id field */
-					SearchCode = 0;
-
-				}
-				else
-				{
-					pTrackPtr++;
-				}
-			}
-			break;
-
-			default:
-				break;
 		}
-	}
-	while ((pTrackPtr-pStart)<Length);
+		break;
+
+		/* searching for data id's */
+		case 1 :
+		{
+			/* found data or deleted data? */
+			if ((pTrackPtr[0] == DataMark) || (pTrackPtr[0] == DeletedDataMark)) {
+				/* yes */
+				mfm_disk->sectors[SectorCount - 1].data_ptr = pTrackPtr;
+
+				/* skip data field and id */
+				pTrackPtr += (1 << (N + 7)) + 3;
+
+				/* now looking for id field */
+				SearchCode = 0;
+
+			} else {
+				pTrackPtr++;
+			}
+		}
+		break;
+
+		default :
+			break;
+		}
+	}while ((pTrackPtr - pStart) < Length);
 
 	mfm_disk->NumSectors = SectorCount;
-	logerror("mfm disk: Num Sectors %02x\n,", (int) SectorCount);
+	logerror("mfm disk: Num Sectors %02x\n,", (int)SectorCount);
 
 }
 
-static unsigned long mfm_disk_get_track_size(mess_image *image)
+static unsigned long mfm_disk_get_track_size(mess_image* image)
 {
-	struct mfm_disk_info *pDisk = get_disk(image);
-	switch (pDisk->Density)
-	{
-		case MFM_DISK_DENSITY_MFM_LO:
-			return TrackSizeMFMLo;
+	struct mfm_disk_info* pDisk = get_disk(image);
+	switch (pDisk->Density) {
+	case MFM_DISK_DENSITY_MFM_LO :
+		return TrackSizeMFMLo;
 
-		default:
-			break;
+	default :
+		break;
 	}
 
 	return 0;
 }
 
-
-static unsigned char *mfm_disk_get_track_ptr(mess_image *image, int track, int side)
+static unsigned char* mfm_disk_get_track_ptr(mess_image* image, int track, int side)
 {
-	struct mfm_disk_info *pDisk = get_disk(image);
+	struct mfm_disk_info* pDisk = get_disk(image);
 
 	unsigned long TrackSize;
 
 	TrackSize = mfm_disk_get_track_size(image);
 
-	return (unsigned char *)((unsigned long)pDisk->pData + mfm_disk_header_size + (unsigned long)(TrackSize*((track*pDisk->NumSides)+side)));
+	return (unsigned char*)((unsigned long)pDisk->pData + mfm_disk_header_size + (unsigned long)(TrackSize * ((track * pDisk->NumSides) + side)));
 }
 
 /**
  * This is endian safe
  */
-static unsigned long mfm_get_long(unsigned char *addr)
+static unsigned long mfm_get_long(unsigned char* addr)
 {
 	int i;
 	unsigned long Data = 0;
@@ -233,26 +216,23 @@ static unsigned long mfm_get_long(unsigned char *addr)
 	Shift = 0;
 
 	/* get 4 bytes */
-	for (i=0; i<4; i++)
-	{
+	for (i = 0; i < 4; i++) {
 		/* get byte, shift it up and combine with existing value so far */
-		Data = Data | ((addr[i] & 0x0ff)<<Shift);
+		Data = Data | ((addr[i] & 0x0ff) << Shift);
 		/* update shift */
-		Shift = Shift+8;
+		Shift = Shift + 8;
 	}
 
 	return Data;
 }
 
-
-
 /**
  * Load image
  */
-int device_load_mfm_disk(mess_image *image, mame_file *file)
+int device_load_mfm_disk(mess_image* image, mame_file* file)
 {
 	UINT64 datasize;
-	struct mfm_disk_info *pDisk = get_disk(image);
+	struct mfm_disk_info* pDisk = get_disk(image);
 
 	datasize = mame_fsize(file);
 	if (datasize <= 0)
@@ -281,13 +261,12 @@ int device_load_mfm_disk(mess_image *image, mame_file *file)
 /**
  * Cache info about track
  */
-static void mfm_disk_cache_data(mess_image *image, int track, int side)
+static void mfm_disk_cache_data(mess_image* image, int track, int side)
 {
-	struct mfm_disk_info *mfm_disk = get_disk(image);
+	struct mfm_disk_info* mfm_disk = get_disk(image);
 
-	if ((track!=mfm_disk->CachedTrack) || (side!=mfm_disk->CachedSide))
-	{
-		unsigned char *pTrackPtr = mfm_disk_get_track_ptr(image, track, side);
+	if ((track != mfm_disk->CachedTrack) || (side != mfm_disk->CachedSide)) {
+		unsigned char* pTrackPtr = mfm_disk_get_track_ptr(image, track, side);
 		unsigned long TrackSize = mfm_disk_get_track_size(image);
 
 		mfm_info_cache_sector_info(image, pTrackPtr, TrackSize);
@@ -297,16 +276,13 @@ static void mfm_disk_cache_data(mess_image *image, int track, int side)
 	}
 }
 
-
-
-static void mfm_disk_get_id_callback(mess_image *image, chrn_id *id, int id_index, int side)
+static void mfm_disk_get_id_callback(mess_image* image, chrn_id* id, int id_index, int side)
 {
-	struct mfm_disk_info *mfm_disk = get_disk(image);
+	struct mfm_disk_info* mfm_disk = get_disk(image);
 
 	mfm_disk_cache_data(image, mfm_disk->CurrentTrack, side);
 
-	if (id_index<mfm_disk->NumSectors)
-	{
+	if (id_index < mfm_disk->NumSectors) {
 		/* construct a id value */
 		id->C = mfm_disk->sectors[id_index].id_ptr[1];
 		id->H = mfm_disk->sectors[id_index].id_ptr[2];
@@ -316,20 +292,18 @@ static void mfm_disk_get_id_callback(mess_image *image, chrn_id *id, int id_inde
 		id->flags = 0;
 
 		/* get dam - assumes double density - to be fixed */
-		if (mfm_disk->sectors[id_index].data_ptr[0]==0x0f8)
-		{
+		if (mfm_disk->sectors[id_index].data_ptr[0] == 0x0f8) {
 			id->flags |= ID_FLAG_DELETED_DATA;
 		}
 	}
 }
 
-static int mfm_disk_get_sectors_per_track(mess_image *image, int side)
+static int mfm_disk_get_sectors_per_track(mess_image* image, int side)
 {
-	struct mfm_disk_info *mfm_disk = get_disk(image);
+	struct mfm_disk_info* mfm_disk = get_disk(image);
 
 	/* attempting to access an invalid side or track? */
-	if ((side>=mfm_disk->NumSides) || (mfm_disk->CurrentTrack>=mfm_disk->NumTracks))
-	{
+	if ((side >= mfm_disk->NumSides) || (mfm_disk->CurrentTrack >= mfm_disk->NumTracks)) {
 		/* no sectors */
 		return 0;
 	}
@@ -339,9 +313,9 @@ static int mfm_disk_get_sectors_per_track(mess_image *image, int side)
 	return mfm_disk->NumSectors;
 }
 
-static void mfm_disk_seek_callback(mess_image *image, int physical_track)
+static void mfm_disk_seek_callback(mess_image* image, int physical_track)
 {
-	struct mfm_disk_info *mfm_disk = get_disk(image);
+	struct mfm_disk_info* mfm_disk = get_disk(image);
 	mfm_disk->CurrentTrack = physical_track;
 }
 
@@ -349,26 +323,26 @@ static void mfm_disk_seek_callback(mess_image *image, int physical_track)
  * Reading and writing are not clever, they need to be so that the data is correctly written back
  * to the image
  */
-static void mfm_disk_write_sector_data_from_buffer(mess_image *image, int side, int index1, const char *ptr, int length, int ddam)
+static void mfm_disk_write_sector_data_from_buffer(mess_image* image, int side, int index1, const char* ptr, int length, int ddam)
 {
-	struct mfm_disk_info *mfm_disk = get_disk(image);
-	unsigned char *pSectorPtr;
+	struct mfm_disk_info* mfm_disk = get_disk(image);
+	unsigned char* pSectorPtr;
 
 	mfm_disk_cache_data(image, mfm_disk->CurrentTrack, side);
 
-	pSectorPtr = mfm_disk->sectors[index1].data_ptr+1;
+	pSectorPtr = mfm_disk->sectors[index1].data_ptr + 1;
 
 	memcpy(pSectorPtr, ptr, length);
 }
 
-static void mfm_disk_read_sector_data_into_buffer(mess_image *image, int side, int index1, char *ptr, int length)
+static void mfm_disk_read_sector_data_into_buffer(mess_image* image, int side, int index1, char* ptr, int length)
 {
-	struct mfm_disk_info *mfm_disk = get_disk(image);
-	unsigned char *pSectorPtr;
+	struct mfm_disk_info* mfm_disk = get_disk(image);
+	unsigned char* pSectorPtr;
 
 	mfm_disk_cache_data(image, mfm_disk->CurrentTrack, side);
 
-	pSectorPtr = mfm_disk->sectors[index1].data_ptr+1;
+	pSectorPtr = mfm_disk->sectors[index1].data_ptr + 1;
 
 	memcpy(ptr, pSectorPtr, length);
 }

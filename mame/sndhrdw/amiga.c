@@ -13,51 +13,38 @@
 #include "includes/amiga.h"
 #include "cpu/m68000/m68000.h"
 
-
 #define LOG(x)
 /* #define LOG(x)    logerror x */
 
-
-
-#define CLOCK_DIVIDER	16
-
-
+#define CLOCK_DIVIDER 16
 
 typedef struct _audio_channel audio_channel;
-struct _audio_channel
-{
-	mame_timer *	irq_timer;
-	UINT32			curlocation;
-	UINT16			curlength;
-	UINT16			curticks;
-	UINT8			index;
-	UINT8			dmaenabled;
-	UINT8			manualmode;
-	INT8			latched;
+struct _audio_channel {
+	mame_timer* irq_timer;
+	UINT32 curlocation;
+	UINT16 curlength;
+	UINT16 curticks;
+	UINT8 index;
+	UINT8 dmaenabled;
+	UINT8 manualmode;
+	INT8 latched;
 };
-
 
 typedef struct _amiga_audio amiga_audio;
-struct _amiga_audio
-{
-	audio_channel	channel[4];
-	sound_stream *	stream;
-	double			sample_period;
+struct _amiga_audio {
+	audio_channel channel[4];
+	sound_stream* stream;
+	double sample_period;
 };
 
-
-
-static amiga_audio *audio_state;
-
-
+static amiga_audio* audio_state;
 
 static void signal_irq(int which)
 {
 	amiga_custom_w(REG_INTREQ, 0x8000 | (0x80 << which), 0);
 }
 
-
-static void dma_reload(audio_channel *chan, int startup)
+static void dma_reload(audio_channel* chan, int startup)
 {
 	chan->curlocation = CUSTOM_REG_LONG(REG_AUD0LCH + chan->index * 8);
 	chan->curlength = CUSTOM_REG(REG_AUD0LEN + chan->index * 8);
@@ -68,16 +55,13 @@ static void dma_reload(audio_channel *chan, int startup)
 	LOG(("dma_reload(%d): offs=%05X len=%04X\n", chan->index, chan->curlocation, chan->curlength));
 }
 
-
-
 void amiga_audio_dmacon_w(UINT16 data)
 {
 	int channum;
 
 	/* Latch the initial buffer before software programs the following loop. */
-	for (channum = 0; channum < 4; channum++)
-	{
-		audio_channel *chan = &audio_state->channel[channum];
+	for (channum = 0; channum < 4; channum++) {
+		audio_channel* chan = &audio_state->channel[channum];
 		int enabled = (data & 0x0200) && ((data >> channum) & 1);
 		if (enabled && !chan->dmaenabled)
 			dma_reload(chan, TRUE);
@@ -85,41 +69,34 @@ void amiga_audio_dmacon_w(UINT16 data)
 	}
 }
 
-
 void amiga_audio_data_w(int which, UINT16 data)
 {
 	audio_state->channel[which].manualmode = TRUE;
 }
-
-
 
 void amiga_audio_update(void)
 {
 	stream_update(audio_state->stream, 0);
 }
 
-
-
-static void amiga_stream_update(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int length)
+static void amiga_stream_update(void* param, stream_sample_t** inputs, stream_sample_t** outputs, int length)
 {
-	amiga_audio *audio = param;
+	amiga_audio* audio = param;
 	int channum, sampoffs = 0;
 
 	length *= CLOCK_DIVIDER;
 
 	/* if all DMA off, disable all channels */
-	if (!(CUSTOM_REG(REG_DMACON) & 0x0200))
-	{
+	if (!(CUSTOM_REG(REG_DMACON) & 0x0200)) {
 		audio->channel[0].dmaenabled =
-		audio->channel[1].dmaenabled =
-		audio->channel[2].dmaenabled =
-		audio->channel[3].dmaenabled = FALSE;
+			audio->channel[1].dmaenabled =
+			audio->channel[2].dmaenabled =
+			audio->channel[3].dmaenabled = FALSE;
 		return;
 	}
 
 	/* loop until done */
-	while (length > 0)
-	{
+	while (length > 0) {
 		int nextper, nextvol;
 		int ticks = length;
 
@@ -135,11 +112,10 @@ static void amiga_stream_update(void *param, stream_sample_t **inputs, stream_sa
 
 		/* loop over channels */
 		nextper = nextvol = -1;
-		for (channum = 0; channum < 4; channum++)
-		{
+		for (channum = 0; channum < 4; channum++) {
 			int volume = (nextvol == -1) ? CUSTOM_REG(REG_AUD0VOL + channum * 8) : nextvol;
 			int period = (nextper == -1) ? CUSTOM_REG(REG_AUD0PER + channum * 8) : nextper;
-			audio_channel *chan = &audio->channel[channum];
+			audio_channel* chan = &audio->channel[channum];
 			stream_sample_t sample;
 			int i;
 
@@ -148,24 +124,19 @@ static void amiga_stream_update(void *param, stream_sample_t **inputs, stream_sa
 			volume *= 4;
 
 			/* are we modulating the period of the next channel? */
-			if ((CUSTOM_REG(REG_ADKCON) >> channum) & 0x10)
-			{
+			if ((CUSTOM_REG(REG_ADKCON) >> channum) & 0x10) {
 				nextper = CUSTOM_REG(REG_AUD0DAT + channum * 8);
 				nextvol = -1;
 				sample = 0;
 			}
-
 			/* are we modulating the volume of the next channel? */
-			else if ((CUSTOM_REG(REG_ADKCON) >> channum) & 0x01)
-			{
+			else if ((CUSTOM_REG(REG_ADKCON) >> channum) & 0x01) {
 				nextper = -1;
 				nextvol = CUSTOM_REG(REG_AUD0DAT + channum * 8);
 				sample = 0;
 			}
-
 			/* otherwise, we are generating data */
-			else
-			{
+			else {
 				nextper = nextvol = -1;
 				sample = chan->latched * volume;
 			}
@@ -176,8 +147,7 @@ static void amiga_stream_update(void *param, stream_sample_t **inputs, stream_sa
 
 			/* account for the ticks; if we hit 0, advance */
 			chan->curticks -= ticks;
-			if (chan->curticks == 0)
-			{
+			if (chan->curticks == 0) {
 				/* reset the clock and ensure we're above the minimum ticks */
 				chan->curticks = period;
 				if (chan->curticks < 124)
@@ -186,15 +156,13 @@ static void amiga_stream_update(void *param, stream_sample_t **inputs, stream_sa
 				/* move forward one byte; if we move to an even byte, fetch new */
 				if (chan->dmaenabled || chan->manualmode)
 					chan->curlocation++;
-				if (chan->dmaenabled && !(chan->curlocation & 1))
-				{
+				if (chan->dmaenabled && !(chan->curlocation & 1)) {
 					CUSTOM_REG(REG_AUD0DAT + channum * 8) = amiga_chip_ram_r(chan->curlocation);
 					if (chan->curlength != 0)
 						chan->curlength--;
 
 					/* if we run out of data, reload the dma */
-					if (chan->curlength == 0)
-					{
+					if (chan->curlength == 0) {
 						dma_reload(chan, FALSE);
 						/* The fetched word belongs past the old buffer; latch the new loop instead. */
 						CUSTOM_REG(REG_AUD0DAT + channum * 8) = amiga_chip_ram_r(chan->curlocation);
@@ -208,8 +176,7 @@ static void amiga_stream_update(void *param, stream_sample_t **inputs, stream_sa
 					chan->latched = CUSTOM_REG(REG_AUD0DAT + channum * 8) >> 0;
 
 				/* if we're in manual mode, signal an interrupt once we latch the low byte */
-				if (!chan->dmaenabled && chan->manualmode && (chan->curlocation & 1))
-				{
+				if (!chan->dmaenabled && chan->manualmode && (chan->curlocation & 1)) {
 					signal_irq(channum);
 					chan->manualmode = FALSE;
 				}
@@ -222,17 +189,14 @@ static void amiga_stream_update(void *param, stream_sample_t **inputs, stream_sa
 	}
 }
 
-
-
-void *amiga_sh_start(int clock, const struct CustomSound_interface *config)
+void* amiga_sh_start(int clock, const struct CustomSound_interface* config)
 {
 	int i;
 
 	/* allocate a new audio state */
 	audio_state = auto_malloc(sizeof(*audio_state));
 	memset(audio_state, 0, sizeof(*audio_state));
-	for (i = 0; i < 4; i++)
-	{
+	for (i = 0; i < 4; i++) {
 		audio_state->channel[i].index = i;
 		audio_state->channel[i].irq_timer = timer_alloc(signal_irq);
 	}
@@ -244,3 +208,4 @@ void *amiga_sh_start(int clock, const struct CustomSound_interface *config)
 	audio_state->stream = stream_create(0, 4, clock / CLOCK_DIVIDER, audio_state, amiga_stream_update);
 	return audio_state;
 }
+

@@ -34,7 +34,7 @@
 
 class category {
 	std::string name;
-	bool state; /// if the category is listed or not
+	bool state;     /// if the category is listed or not
 	bool undefined; /// if it's the undefined category
 
 	category();

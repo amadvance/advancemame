@@ -41,21 +41,23 @@
 #include "video.h"
 #include "crtc.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 typedef struct adv_gtf_struct {
-	double margin_frac; /* margin as fract of active */
-	unsigned v_min_frontporch_lines; /* minimum front porch in lines */
-	unsigned v_sync_lines; /* width of V sync in lines */
-	double h_sync_frac; /* width of H sync as factor of total */
+	double margin_frac;               /* margin as fract of active */
+	unsigned v_min_frontporch_lines;  /* minimum front porch in lines */
+	unsigned v_sync_lines;            /* width of V sync in lines */
+	double h_sync_frac;               /* width of H sync as factor of total */
 	double v_min_sync_backporch_time; /* minimum vertical sync + back time (seconds) */
-	double m; /* blanking formula gradient */
-	double c; /* blanking formula offset */
+	double m;                         /* blanking formula gradient */
+	double c;                         /* blanking formula offset */
 } adv_gtf;
 
-#define GTF_ADJUST_EXACT CRTC_ADJUST_EXACT
+#define GTF_ADJUST_EXACT  CRTC_ADJUST_EXACT
 #define GTF_ADJUST_VCLOCK CRTC_ADJUST_VCLOCK
 #define GTF_ADJUST_VTOTAL CRTC_ADJUST_VTOTAL
 adv_error gtf_find(adv_crtc* crtc, unsigned hsize, unsigned vsize, double vclock, const adv_monitor* monitor, const adv_gtf* gtf, unsigned capability, unsigned adjust);
@@ -68,9 +70,11 @@ void gtf_save(adv_conf* context, const adv_gtf* gtf);
 void gtf_clear(adv_conf* context);
 void gtf_register(adv_conf* context);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

@@ -234,19 +234,19 @@ err:
 static adv_bool advance_safequit_is_entry_set(struct safequit_entry* entry, unsigned char result)
 {
 	switch (entry->action) {
-	case safequit_action_match:
+	case safequit_action_match :
 		if ((result & entry->mask) == entry->result) {
 			return 1;
 		}
 		break;
-	case safequit_action_nomatch:
+	case safequit_action_nomatch :
 		if ((result & entry->mask) != entry->result) {
 			return 1;
 		}
 		break;
-	case safequit_action_on:
+	case safequit_action_on :
 		return 1;
-	case safequit_action_off:
+	case safequit_action_off :
 		return 0;
 	}
 

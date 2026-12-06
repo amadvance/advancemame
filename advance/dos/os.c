@@ -76,7 +76,7 @@ static struct os_context OS;
 
 #ifdef USE_CONFIG_ALLEGRO_WRAPPER
 
-const char* __wrap_get_config_string(const char *section, const char *name, const char *def)
+const char* __wrap_get_config_string(const char* section, const char* name, const char* def)
 {
 	char allegro_name_buffer[256];
 	const char* result;
@@ -98,7 +98,7 @@ const char* __wrap_get_config_string(const char *section, const char *name, cons
 		return def;
 }
 
-int __wrap_get_config_int(const char *section, const char *name, int def)
+int __wrap_get_config_int(const char* section, const char* name, int def)
 {
 	char allegro_name_buffer[256];
 	const char* result;
@@ -115,7 +115,7 @@ int __wrap_get_config_int(const char *section, const char *name, int def)
 		return def;
 }
 
-int __wrap_get_config_id(const char *section, const char *name, int def)
+int __wrap_get_config_id(const char* section, const char* name, int def)
 {
 	char allegro_name_buffer[256];
 	const char* result;
@@ -138,7 +138,7 @@ int __wrap_get_config_id(const char *section, const char *name, int def)
 		return def;
 }
 
-void __wrap_set_config_string(const char *section, const char *name, const char *val)
+void __wrap_set_config_string(const char* section, const char* name, const char* val)
 {
 	char allegro_name_buffer[256];
 
@@ -157,7 +157,7 @@ void __wrap_set_config_string(const char *section, const char *name, const char 
 	}
 }
 
-void __wrap_set_config_int(const char *section, const char *name, int val)
+void __wrap_set_config_int(const char* section, const char* name, int val)
 {
 	char allegro_name_buffer[256];
 	char int_buffer[16];
@@ -174,7 +174,7 @@ void __wrap_set_config_int(const char *section, const char *name, int val)
 	conf_string_set(OS.allegro_conf, "", allegro_name_buffer, int_buffer); /* ignore error */
 }
 
-void __wrap_set_config_id(const char *section, const char *name, int val)
+void __wrap_set_config_id(const char* section, const char* name, int val)
 {
 	char allegro_name_buffer[256];
 	char id_buffer[16];
@@ -230,7 +230,7 @@ static void ticker_measure(target_clock_t* map, unsigned max)
 	}
 }
 
-static int ticker_cmp(const void *e1, const void *e2)
+static int ticker_cmp(const void* e1, const void* e2)
 {
 	const target_clock_t* t1 = (const target_clock_t*)e1;
 	const target_clock_t* t2 = (const target_clock_t*)e2;
@@ -343,7 +343,7 @@ adv_bool os_internal_brokenint10_active(void)
 	unsigned dh = (OS.pci_vga_device >> 8) & 0xFF;
 
 	return OS.pci_vga_vendor == 0x1002 /* ATI */
-	       && (dh != 0x43 && dh != 0x45 && dh != 0x46 && dh != 0x47 && dh != 0x56);
+		&& (dh != 0x43 && dh != 0x45 && dh != 0x46 && dh != 0x47 && dh != 0x56);
 /*
         0x43 Mach64
         0x45 Mach64
@@ -363,7 +363,7 @@ int os_inner_init(const char* title)
 	/* print the compiler version */
 #if defined(__GNUC__) && defined(__GNUC_MINOR__) && defined(__GNUC_PATCHLEVEL__) /* OSDEF Detect compiler version */
 #define COMPILER_RESOLVE(a) #a
-#define COMPILER(a, b, c) COMPILER_RESOLVE(a) "." COMPILER_RESOLVE(b) "." COMPILER_RESOLVE(c)
+#define COMPILER(a, b, c)   COMPILER_RESOLVE(a) "." COMPILER_RESOLVE(b) "." COMPILER_RESOLVE(c)
 	log_std(("os: compiler GNU %s\n", COMPILER(__GNUC__, __GNUC_MINOR__, __GNUC_PATCHLEVEL__)));
 #else
 	log_std(("os: compiler unknown\n"));
@@ -395,13 +395,13 @@ int os_inner_init(const char* title)
 #endif
 
 	/* set some signal handlers */
-	signal(SIGABRT, (void (*)(int))os_signal);
-	signal(SIGFPE, (void (*)(int))os_signal);
-	signal(SIGILL, (void (*)(int))os_signal);
-	signal(SIGINT, (void (*)(int))os_signal);
-	signal(SIGSEGV, (void (*)(int))os_signal);
-	signal(SIGTERM, (void (*)(int))os_signal);
-	signal(SIGQUIT, (void (*)(int))os_signal);
+	signal(SIGABRT, (void (*)(int)) os_signal);
+	signal(SIGFPE, (void (*)(int)) os_signal);
+	signal(SIGILL, (void (*)(int)) os_signal);
+	signal(SIGINT, (void (*)(int)) os_signal);
+	signal(SIGSEGV, (void (*)(int)) os_signal);
+	signal(SIGTERM, (void (*)(int)) os_signal);
+	signal(SIGQUIT, (void (*)(int)) os_signal);
 
 	return 0;
 }

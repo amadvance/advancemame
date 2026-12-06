@@ -4,8 +4,6 @@
 #include "cpu/i8039/i8039.h"
 #include "sound/flt_rc.h"
 
-
-
 /* The timer clock which feeds the upper 4 bits of */
 /* AY-3-8910 port A is based on the same clock */
 /* feeding the sound CPU Z80.  It is a divide by */
@@ -28,7 +26,7 @@ static int gyruss_timer[10] =
 	0x00, 0x01, 0x02, 0x03, 0x04, 0x09, 0x0a, 0x0b, 0x0a, 0x0d
 };
 
-READ8_HANDLER( gyruss_portA_r )
+READ8_HANDLER(gyruss_portA_r)
 {
 	/* need to protect from totalcycles overflow */
 	static int last_totalcycles = 0;
@@ -39,51 +37,46 @@ READ8_HANDLER( gyruss_portA_r )
 	int current_totalcycles;
 
 	current_totalcycles = activecpu_gettotalcycles();
-	clock = (clock + (current_totalcycles-last_totalcycles)) % 10240;
+	clock = (clock + (current_totalcycles - last_totalcycles)) % 10240;
 
 	last_totalcycles = current_totalcycles;
 
-	return gyruss_timer[clock/1024];
+	return gyruss_timer[clock / 1024];
 }
 
-
-
-static void filter_w(int chip,int data)
+static void filter_w(int chip, int data)
 {
 	int i;
 
-
-	for (i = 0;i < 3;i++)
-	{
+	for (i = 0; i < 3; i++) {
 		int C;
 
-
 		C = 0;
-		if (data & 1) C += 47000;	/* 47000pF = 0.047uF */
-		if (data & 2) C += 220000;	/* 220000pF = 0.22uF */
+		if (data & 1) C += 47000;   /* 47000pF = 0.047uF */
+		if (data & 2) C += 220000;  /* 220000pF = 0.22uF */
 		data >>= 2;
-		filter_rc_set_RC(3*chip + i,1000,2200,200,C);
+		filter_rc_set_RC(3 * chip + i, 1000, 2200, 200, C);
 	}
 }
 
-WRITE8_HANDLER( gyruss_filter0_w )
+WRITE8_HANDLER(gyruss_filter0_w)
 {
-	filter_w(0,data);
+	filter_w(0, data);
 }
 
-WRITE8_HANDLER( gyruss_filter1_w )
+WRITE8_HANDLER(gyruss_filter1_w)
 {
-	filter_w(1,data);
+	filter_w(1, data);
 }
 
-
-WRITE8_HANDLER( gyruss_sh_irqtrigger_w )
+WRITE8_HANDLER(gyruss_sh_irqtrigger_w)
 {
 	/* writing to this register triggers IRQ on the sound CPU */
-	cpunum_set_input_line_and_vector(2,0,HOLD_LINE,0xff);
+	cpunum_set_input_line_and_vector(2, 0, HOLD_LINE, 0xff);
 }
 
-WRITE8_HANDLER( gyruss_i8039_irq_w )
+WRITE8_HANDLER(gyruss_i8039_irq_w)
 {
 	cpunum_set_input_line(3, 0, PULSE_LINE);
 }
+

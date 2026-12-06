@@ -26,8 +26,7 @@
  *     (...)
  */
 
-typedef struct tms9902_t
-{
+typedef struct tms9902_t {
 	/* driver-specific configuration */
 	/* tms9902 clock rate (PHI* pin, normally connected to TMS9900 Phi3*) */
 	/*
@@ -37,14 +36,13 @@ typedef struct tms9902_t
 	 */
 	double clock_rate;
 
-	void (*int_callback)(int which, int INT);	/* called when interrupt pin state changes */
-	void (*rts_callback)(int which, int RTS);	/* called when Request To Send pin state changes */
-	void (*brk_callback)(int which, int BRK);	/* called when BReaK state changes */
-	void (*xmit_callback)(int which, int data);	/* called when a character is transmitted */
-
+	void (*int_callback)(int which, int INT);   /* called when interrupt pin state changes */
+	void (*rts_callback)(int which, int RTS);   /* called when Request To Send pin state changes */
+	void (*brk_callback)(int which, int BRK);   /* called when BReaK state changes */
+	void (*xmit_callback)(int which, int data); /* called when a character is transmitted */
 
 	/* CRU interface */
-	int register_select;	/* bits which select which register is being written to */
+	int register_select; /* bits which select which register is being written to */
 
 	/* inputs pins */
 	unsigned int CTS : 1;
@@ -58,15 +56,15 @@ typedef struct tms9902_t
 	unsigned int BRKON : 1;
 	unsigned int BRK : 1;
 
-	unsigned int XBR : 8;		/* transmit buffer register */
-	unsigned int XSR : 8;		/* transmit shift register */
+	unsigned int XBR : 8; /* transmit buffer register */
+	unsigned int XSR : 8; /* transmit shift register */
 
 	unsigned int XBRE : 1;
 	unsigned int XSRE : 1;
 
 	/* receiver registers */
 
-	unsigned int RBR : 8;		/* receive buffer register */
+	unsigned int RBR : 8; /* receive buffer register */
 	unsigned int RBRL : 1;
 	unsigned int ROVER : 1;
 
@@ -92,15 +90,14 @@ typedef struct tms9902_t
 	unsigned int XDV8 : 1;
 	unsigned int XDR : 10;
 
-	unsigned int TMR : 8;		/* interval timer */
+	unsigned int TMR : 8; /* interval timer */
 
 	/* clock registers */
-	void *timer;			/* MESS timer, used to emulate the decrementer register */
+	void* timer; /* MESS timer, used to emulate the decrementer register */
 } tms9902_t;
 
 /* bits in register_select */
-enum
-{
+enum {
 	register_select_LXDR = 0x1,
 	register_select_LRDR = 0x2,
 	register_select_LDIR = 0x4,
@@ -108,7 +105,6 @@ enum
 };
 
 static tms9902_t tms9902[MAX_9902];
-
 
 /* prototypes */
 
@@ -119,14 +115,12 @@ static void set_rts(int which, int state);
 static void set_brk(int which, int state);
 static void initiate_transmit(int which);
 
-
 /* utilities */
-
 
 /**
  * Initialize the tms9902 core
  */
-void tms9902_init(int which, const tms9902reset_param *param)
+void tms9902_init(int which, const tms9902reset_param* param)
 {
 	tms9902[which].clock_rate = param->clock_rate;
 
@@ -140,12 +134,10 @@ void tms9902_init(int which, const tms9902reset_param *param)
 	reset(which);
 }
 
-
 void tms9902_cleanup(int which)
 {
-	if (tms9902[which].timer)
-	{
-		timer_reset(tms9902[which].timer, TIME_NEVER);	/* FIXME - timers should only be allocated once */
+	if (tms9902[which].timer) {
+		timer_reset(tms9902[which].timer, TIME_NEVER); /* FIXME - timers should only be allocated once */
 		tms9902[which].timer = NULL;
 	}
 }
@@ -186,19 +178,17 @@ static void reset(int which)
 static void field_interrupts(int which)
 {
 	int new_int = (tms9902[which].DSCH && tms9902[which].DSCENB)
-							|| (tms9902[which].RBRL && tms9902[which].RIENB)
-							|| (tms9902[which].XBRE && tms9902[which].XBIENB)
-							|| (tms9902[which].TIMELP && tms9902[which].TIMENB);
+		|| (tms9902[which].RBRL && tms9902[which].RIENB)
+		|| (tms9902[which].XBRE && tms9902[which].XBIENB)
+		|| (tms9902[which].TIMELP && tms9902[which].TIMENB);
 
-	if (new_int != tms9902[which].INT)
-	{
+	if (new_int != tms9902[which].INT) {
 		tms9902[which].INT = new_int;
 
 		if (tms9902[which].int_callback)
 			(*tms9902[which].int_callback)(which, new_int);
 	}
 }
-
 
 /**
  * Function which should be called by the driver when the state of CTS changes
@@ -210,22 +200,19 @@ void tms9902_set_cts(int which, int state)
 {
 	state = state != 0;
 
-	if (state != tms9902[which].CTS)
-	{
+	if (state != tms9902[which].CTS) {
 		tms9902[which].CTS = state;
 		tms9902[which].DSCH = 1;
 		field_interrupts(which);
 
-		if (state && tms9902[which].RTS && tms9902[which].XSRE)
-		{
-			if ((! tms9902[which].XBRE) && ! tms9902[which].BRK)
+		if (state && tms9902[which].RTS && tms9902[which].XSRE) {
+			if ((!tms9902[which].XBRE) && !tms9902[which].BRK)
 				initiate_transmit(which);
 			else if (tms9902[which].BRKON)
 				set_brk(which, 1);
 		}
 	}
 }
-
 
 /**
  * Function which should be called by the driver when the state of DSR changes
@@ -237,28 +224,23 @@ void tms9902_set_dsr(int which, int state)
 {
 	state = state != 0;
 
-	if (state != tms9902[which].DSR)
-	{
+	if (state != tms9902[which].DSR) {
 		tms9902[which].DSR = state;
 		tms9902[which].DSCH = 1;
 		field_interrupts(which);
 	}
 }
 
-
 void tms9902_push_data(int which, int data)
 {
 	tms9902[which].RBR = data;
 
-	if (! tms9902[which].RBRL)
-	{
+	if (!tms9902[which].RBRL) {
 		tms9902[which].RBRL = 1;
 		field_interrupts(which);
-	}
-	else
+	} else
 		tms9902[which].ROVER = 1;
 }
-
 
 /**
  * This call-back is called by the MESS timer system when the decrementer
@@ -277,25 +259,20 @@ static void decrementer_callback(int which)
  */
 static void reload_interval_timer(int which)
 {
-	if (tms9902[which].TMR)
-	{	/* reset clock interval */
+	if (tms9902[which].TMR) { /* reset clock interval */
 		timer_adjust(tms9902[which].timer,
-						(double) tms9902[which].TMR / (tms9902[which].clock_rate / ((tms9902[which].CLK4M) ? 4. : 3.) / 64.),
-						which,
-						(double) tms9902[which].TMR / (tms9902[which].clock_rate / ((tms9902[which].CLK4M) ? 4. : 3.) / 64.));
-	}
-	else
-	{	/* clock interval == 0 -> no timer */
+			(double)tms9902[which].TMR / (tms9902[which].clock_rate / ((tms9902[which].CLK4M) ? 4. : 3.) / 64.),
+			which,
+			(double)tms9902[which].TMR / (tms9902[which].clock_rate / ((tms9902[which].CLK4M) ? 4. : 3.) / 64.));
+	} else { /* clock interval == 0 -> no timer */
 		timer_enable(tms9902[which].timer, 0);
 	}
 }
 
-
 static void set_rts(int which, int state)
 {
 
-	if (state != tms9902[which].RTS)
-	{
+	if (state != tms9902[which].RTS) {
 		tms9902[which].RTS = state;
 
 		if (tms9902[which].rts_callback)
@@ -303,19 +280,16 @@ static void set_rts(int which, int state)
 	}
 }
 
-
 static void set_brk(int which, int state)
 {
 
-	if (state != tms9902[which].BRK)
-	{
+	if (state != tms9902[which].BRK) {
 		tms9902[which].BRK = state;
 
 		if (tms9902[which].brk_callback)
 			(*tms9902[which].brk_callback)(which, state);
 	}
 }
-
 
 static void initiate_transmit(int which)
 {
@@ -328,22 +302,20 @@ static void initiate_transmit(int which)
 	/* Do transmit at once (I will add a timer delay some day, maybe) */
 
 	if (tms9902[which].xmit_callback)
-		(*tms9902[which].xmit_callback)(which, tms9902[which].XSR & (0xff >> (3-tms9902[which].RCL)));
+		(*tms9902[which].xmit_callback)(which, tms9902[which].XSR & (0xff >> (3 - tms9902[which].RCL)));
 
 	tms9902[which].XSRE = 1;
 
-	if ((! tms9902[which].XBRE) /*&& tms9902[which].RTS*/ && tms9902[which].CTS /*&& ! tms9902[which].BRK*/)
+	if ((!tms9902[which].XBRE) /*&& tms9902[which].RTS*/ && tms9902[which].CTS /*&& ! tms9902[which].BRK*/)
 		/* load next byte */
 		initiate_transmit(which);
 	else if (tms9902[which].BRKON /*&& tms9902[which].RTS*/ && tms9902[which].CTS)
 		/* enter break mode */
 		set_brk(which, 1);
-	else if ((! tms9902[which].RTSON) && ((! tms9902[which].CTS) || (tms9902[which].XBRE && ! tms9902[which].BRK)))
+	else if ((!tms9902[which].RTSON) && ((!tms9902[which].CTS) || (tms9902[which].XBRE && !tms9902[which].BRK)))
 		/* clear RTS output */
 		set_rts(which, 0);
 }
-
-
 
 /* TMS9902 CRU interface. */
 
@@ -366,36 +338,35 @@ int tms9902_cru_r(int which, int offset)
 
 	offset &= 0x003;
 
-	switch (offset)
-	{
-	case 0:
+	switch (offset) {
+	case 0 :
 		answer = tms9902[which].RBR;
 		break;
 
-	case 1:
+	case 1 :
 		answer = (tms9902[which].ROVER << 3)
-					| (tms9902[which].ROVER << 1);
+			| (tms9902[which].ROVER << 1);
 		break;
 
-	case 2:
+	case 2 :
 		answer = (tms9902[which].XSRE << 7)
-					| (tms9902[which].XBRE << 6)
-					| (tms9902[which].RBRL << 5)
-					| ((tms9902[which].DSCH & tms9902[which].DSCENB) << 4)
-					| ((tms9902[which].TIMELP & tms9902[which].TIMENB) << 3)
-					| ((tms9902[which].XBRE & tms9902[which].XBIENB) << 1)
-					| (tms9902[which].RBRL & tms9902[which].RIENB);
+			| (tms9902[which].XBRE << 6)
+			| (tms9902[which].RBRL << 5)
+			| ((tms9902[which].DSCH & tms9902[which].DSCENB) << 4)
+			| ((tms9902[which].TIMELP & tms9902[which].TIMENB) << 3)
+			| ((tms9902[which].XBRE & tms9902[which].XBIENB) << 1)
+			| (tms9902[which].RBRL & tms9902[which].RIENB);
 		break;
 
-	case 3:
+	case 3 :
 		answer = (tms9902[which].INT << 7)
-					| ((tms9902[which].register_select != 0) << 6)
-					| (tms9902[which].DSCH << 5)
-					| (tms9902[which].CTS << 4)
-					| (tms9902[which].DSR << 3)
-					| (tms9902[which].RTS << 2)
-					| (tms9902[which].TIMELP << 1)
-					| (tms9902[which].TIMERR);
+			| ((tms9902[which].register_select != 0) << 6)
+			| (tms9902[which].DSCH << 5)
+			| (tms9902[which].CTS << 4)
+			| (tms9902[which].DSR << 3)
+			| (tms9902[which].RTS << 2)
+			| (tms9902[which].TIMELP << 1)
+			| (tms9902[which].TIMERR);
 		break;
 	}
 
@@ -410,151 +381,129 @@ int tms9902_cru_r(int which, int offset)
  */
 void tms9902_cru_w(int which, int offset, int data)
 {
-	data &= 1;	/* clear extra bits */
+	data &= 1; /* clear extra bits */
 	offset &= 0x01F;
 
-	switch (offset)
-	{
-	case 0x00:
-	case 0x01:
-	case 0x02:
-	case 0x03:
-	case 0x04:
-	case 0x05:
-	case 0x06:
-	case 0x07:
-	case 0x08:
-	case 0x09:
-	case 0x0A:
+	switch (offset) {
+	case 0x00 :
+	case 0x01 :
+	case 0x02 :
+	case 0x03 :
+	case 0x04 :
+	case 0x05 :
+	case 0x06 :
+	case 0x07 :
+	case 0x08 :
+	case 0x09 :
+	case 0x0A :
 		/* write to a register */
-		{
-			int mask = 1 << offset;
+	{
+		int mask = 1 << offset;
 
-			if (tms9902[which].register_select & register_select_LDCTRL)
-			{	/* Control Register */
-				if (offset <= 7)
-				{
-					switch (offset)
-					{
-					case 0:
-					case 1:
-						if (data)
-							tms9902[which].RCL |= mask;
-						else
-							tms9902[which].RCL &= ~mask;
-						break;
+		if (tms9902[which].register_select & register_select_LDCTRL) { /* Control Register */
+			if (offset <= 7) {
+				switch (offset) {
+				case 0 :
+				case 1 :
+					if (data)
+						tms9902[which].RCL |= mask;
+					else
+						tms9902[which].RCL &= ~mask;
+					break;
 
-					case 3:
-						tms9902[which].CLK4M = data;
-						break;
+				case 3 :
+					tms9902[which].CLK4M = data;
+					break;
 
 					/* ... */
-					}
+				}
 
-					if (offset == 7)
-						tms9902[which].register_select &= ~register_select_LDCTRL;
+				if (offset == 7)
+					tms9902[which].register_select &= ~register_select_LDCTRL;
+			}
+		} else if (tms9902[which].register_select & register_select_LDIR) { /* Interval Register */
+			if (offset <= 7) {
+				if (data)
+					tms9902[which].TMR |= mask;
+				else
+					tms9902[which].TMR &= ~mask;
+
+				if (offset == 7) {
+					reload_interval_timer(which);
+					tms9902[which].register_select &= ~register_select_LDIR;
 				}
 			}
-			else if (tms9902[which].register_select & register_select_LDIR)
-			{	/* Interval Register */
-				if (offset <= 7)
-				{
+		} else if (tms9902[which].register_select & (register_select_LRDR | register_select_LXDR)) { /* Receive&Transmit Data Rate Register */
+			if (offset < 10) {
+				if (tms9902[which].register_select & register_select_LRDR) {
 					if (data)
-						tms9902[which].TMR |= mask;
+						tms9902[which].RDR |= mask;
 					else
-						tms9902[which].TMR &= ~mask;
-
-					if (offset == 7)
-					{
-						reload_interval_timer(which);
-						tms9902[which].register_select &= ~register_select_LDIR;
-					}
+						tms9902[which].RDR &= ~mask;
 				}
-			}
-			else if (tms9902[which].register_select & (register_select_LRDR | register_select_LXDR))
-			{	/* Receive&Transmit Data Rate Register */
-				if (offset < 10)
-				{
-					if (tms9902[which].register_select & register_select_LRDR)
-					{
-						if (data)
-							tms9902[which].RDR |= mask;
-						else
-							tms9902[which].RDR &= ~mask;
-					}
-					if (tms9902[which].register_select & register_select_LXDR)
-					{
-						if (data)
-							tms9902[which].XDR |= mask;
-						else
-							tms9902[which].XDR &= ~mask;
-					}
-				}
-				else if (offset == 10)
-				{
-					if (tms9902[which].register_select & register_select_LRDR)
-						tms9902[which].RDV8 = data;
-					if (tms9902[which].register_select & register_select_LXDR)
-						tms9902[which].XDV8 = data;
-
-					/* set data rate */
-					/* ... */
-
-					tms9902[which].register_select &= ~ (register_select_LRDR | register_select_LXDR);
-				}
-			}
-			else
-			{	/* Transmit Buffer Register */
-				if (offset <= 7)
-				{
+				if (tms9902[which].register_select & register_select_LXDR) {
 					if (data)
-						tms9902[which].XBR |= mask;
+						tms9902[which].XDR |= mask;
 					else
-						tms9902[which].XBR &= ~mask;
+						tms9902[which].XDR &= ~mask;
+				}
+			} else if (offset == 10) {
+				if (tms9902[which].register_select & register_select_LRDR)
+					tms9902[which].RDV8 = data;
+				if (tms9902[which].register_select & register_select_LXDR)
+					tms9902[which].XDV8 = data;
 
-					if (offset == 7)
-					{	/* transmit */
-						tms9902[which].XBRE = 0;
-						if (tms9902[which].XSRE && tms9902[which].RTS && tms9902[which].CTS && ! tms9902[which].BRK)
-						{
-							initiate_transmit(which);
-						}
+				/* set data rate */
+				/* ... */
+
+				tms9902[which].register_select &= ~(register_select_LRDR | register_select_LXDR);
+			}
+		} else { /* Transmit Buffer Register */
+			if (offset <= 7) {
+				if (data)
+					tms9902[which].XBR |= mask;
+				else
+					tms9902[which].XBR &= ~mask;
+
+				if (offset == 7) { /* transmit */
+					tms9902[which].XBRE = 0;
+					if (tms9902[which].XSRE && tms9902[which].RTS && tms9902[which].CTS && !tms9902[which].BRK) {
+						initiate_transmit(which);
 					}
 				}
 			}
 		}
-		break;
+	}
+	break;
 
-	case 0x0B:	/* LXDR */
-	case 0x0C:	/* LRDR */
-	case 0x0D:	/* LDIR */
-	case 0x0E:	/* LDCTRL */
-		{
-			int mask = 1 << (offset - 0x0B);
+	case 0x0B : /* LXDR */
+	case 0x0C : /* LRDR */
+	case 0x0D : /* LDIR */
+	case 0x0E : /* LDCTRL */
+	{
+		int mask = 1 << (offset - 0x0B);
 
-			if ((offset == 0x0D) && (! data) && (tms9902[which].register_select & register_select_LDIR))
-				/* clearing LDIR reloads the interval timer (right???) */
-				reload_interval_timer(which);
+		if ((offset == 0x0D) && (!data) && (tms9902[which].register_select & register_select_LDIR))
+			/* clearing LDIR reloads the interval timer (right???) */
+			reload_interval_timer(which);
 
-			if (data)
-				tms9902[which].register_select |= mask;
-			else
-				tms9902[which].register_select &= ~mask;
-		}
-		break;
+		if (data)
+			tms9902[which].register_select |= mask;
+		else
+			tms9902[which].register_select &= ~mask;
+	}
+	break;
 
-	case 0x0F:	/* TSTMD */
+	case 0x0F : /* TSTMD */
 		/* ... */
 		break;
 
-	case 0x10:	/* RTSON */
+	case 0x10 : /* RTSON */
 		tms9902[which].RTSON = data;
-		if (data || (tms9902[which].XBRE && tms9902[which].XSRE && ! tms9902[which].BRK))
-		{
+		if (data || (tms9902[which].XBRE && tms9902[which].XSRE && !tms9902[which].BRK)) {
 			set_rts(which, data);
-			if (data && tms9902[which].CTS)
-			{
-				if (tms9902[which].XSRE && (! tms9902[which].XBRE) && ! tms9902[which].BRK)
+			if (data && tms9902[which].CTS) {
+				if (tms9902[which].XSRE && (!tms9902[which].XBRE) && !tms9902[which].BRK)
 					initiate_transmit(which);
 				else if (tms9902[which].BRKON)
 					set_brk(which, 1);
@@ -562,61 +511,58 @@ void tms9902_cru_w(int which, int offset, int data)
 		}
 		break;
 
-	case 0x11:	/* BRKON */
+	case 0x11 : /* BRKON */
 		tms9902[which].BRKON = data;
-		if (tms9902[which].BRK && ! data)
-		{
+		if (tms9902[which].BRK && !data) {
 			tms9902[which].BRK = 0;
-			if ((! tms9902[which].XBRE) && tms9902[which].CTS)
+			if ((!tms9902[which].XBRE) && tms9902[which].CTS)
 				/* transmit next byte */
 				initiate_transmit(which);
-			else if (! tms9902[which].RTSON)
+			else if (!tms9902[which].RTSON)
 				/* clear RTS */
 				set_rts(which, 0);
-		}
-		else if (tms9902[which].XBRE && tms9902[which].XSRE && tms9902[which].RTS && tms9902[which].CTS)
-		{
+		} else if (tms9902[which].XBRE && tms9902[which].XSRE && tms9902[which].RTS && tms9902[which].CTS) {
 			set_brk(which, data);
 		}
 		break;
 
-	case 0x12:	/* RIENB */
+	case 0x12 : /* RIENB */
 		tms9902[which].RIENB = data;
 		tms9902[which].RBRL = 0;
 		field_interrupts(which);
 		break;
 
-	case 0x13:	/* XBIENB */
+	case 0x13 : /* XBIENB */
 		tms9902[which].XBIENB = data;
 		field_interrupts(which);
 		break;
 
-	case 0x14:	/* TIMENB */
+	case 0x14 : /* TIMENB */
 		tms9902[which].TIMENB = data;
 		tms9902[which].TIMELP = 0;
 		tms9902[which].TIMERR = 0;
 		field_interrupts(which);
 		break;
 
-	case 0x15:	/* DSCENB */
+	case 0x15 : /* DSCENB */
 		tms9902[which].DSCENB = data;
 		tms9902[which].DSCH = 0;
 		field_interrupts(which);
 		break;
 
-	case 0x1F:	/* RESET */
+	case 0x1F : /* RESET */
 		reset(which);
 		break;
 	}
 }
 
-
- READ8_HANDLER ( tms9902_0_cru_r )
+READ8_HANDLER(tms9902_0_cru_r)
 {
 	return tms9902_cru_r(0, offset);
 }
 
-WRITE8_HANDLER ( tms9902_0_cru_w )
+WRITE8_HANDLER(tms9902_0_cru_w)
 {
 	tms9902_cru_w(0, offset, data);
 }
+

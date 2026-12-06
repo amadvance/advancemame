@@ -37,9 +37,11 @@
 
 #include "sounddrv.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /**
  * Sound driver "sdl".
@@ -49,9 +51,11 @@ extern soundb_driver soundb_sdl_driver;
 
 void soundb_sdl_default(void);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

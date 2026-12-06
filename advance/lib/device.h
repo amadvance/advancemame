@@ -59,8 +59,8 @@
  * more than one device.
  */
 typedef struct adv_device_struct {
-	const char *name; /** Name of the device. */
-	int id; /** Identifier of the device. This identifier must be passed at the driver init() function. */
+	const char* name; /** Name of the device. */
+	int id;           /** Identifier of the device. This identifier must be passed at the driver init() function. */
 	const char* desc; /** Description of the device. */
 } adv_device;
 
@@ -69,7 +69,7 @@ typedef struct adv_device_struct {
  * This structure define the common entries for all the drivers.
  */
 typedef struct adv_driver_struct {
-	const char *name; /** Name of the driver. */
+	const char* name;             /** Name of the driver. */
 	const adv_device* device_map; /** List of supported device. */
 } adv_driver;
 

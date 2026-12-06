@@ -178,14 +178,14 @@ static void ui_menu(struct advance_ui_context* context, adv_bitmap* dst, struct 
 	pos_s = 0;
 	for (i = 0; i < menu_mac; ++i) {
 		switch (menu_map[i].type) {
-		case ui_menu_text:
-		case ui_menu_option:
+		case ui_menu_text :
+		case ui_menu_option :
 			if (menu_sel == pos_r) {
 				pos_s = i;
 			}
 			++pos_r;
 			break;
-		default:
+		default :
 			break;
 		}
 	}
@@ -214,24 +214,24 @@ static void ui_menu(struct advance_ui_context* context, adv_bitmap* dst, struct 
 		}
 
 		switch (menu_map[i].type) {
-		case ui_menu_title:
+		case ui_menu_title :
 			width = border_x * 2 + adv_font_sizex_string(context->state.ui_font, menu_map[i].text_buffer, menu_map[i].text_buffer + strlen(menu_map[i].text_buffer));
 			height = step_y;
 			break;
-		case ui_menu_text:
+		case ui_menu_text :
 			width = border_x * 2 + adv_font_sizex_string(context->state.ui_font, menu_map[i].text_buffer, menu_map[i].text_buffer + strlen(menu_map[i].text_buffer));
 			height = step_y;
 			break;
-		case ui_menu_option:
+		case ui_menu_option :
 			width = border_x * 2 + adv_font_sizex_string(context->state.ui_font, menu_map[i].text_buffer, menu_map[i].text_buffer + strlen(menu_map[i].text_buffer));
 			width += border_x * 3 + adv_font_sizex_string(context->state.ui_font, menu_map[i].option_buffer, menu_map[i].option_buffer + strlen(menu_map[i].option_buffer));
 			height = step_y;
 			break;
-		case ui_menu_dft:
+		case ui_menu_dft :
 			width = dft_dx;
 			height = dft_dy;
 			break;
-		default:
+		default :
 			width = 0;
 			height = 0;
 			break;
@@ -570,11 +570,11 @@ static unsigned ui_menu_select(struct ui_menu* menu)
 	count = 0;
 	for (i = 0; i < menu->mac; ++i) {
 		switch (menu->map[i].type) {
-		case ui_menu_text:
-		case ui_menu_option:
+		case ui_menu_text :
+		case ui_menu_option :
 			++count;
 			break;
-		default:
+		default :
 			break;
 		}
 	}
@@ -767,19 +767,19 @@ void advance_ui_scroll(struct advance_ui_context* context, const char* begin, co
 adv_bool advance_ui_buffer_active(struct advance_ui_context* context)
 {
 	return __atomic_load_n(&context->state.ui_extra_flag, __ATOMIC_SEQ_CST)
-	       || context->state.ui_message_flag
-	       || context->state.ui_help_flag
-	       || context->state.ui_menu_flag
-	       || context->state.ui_osd_flag
-	       || context->state.ui_scroll_flag;
+		|| context->state.ui_message_flag
+		|| context->state.ui_help_flag
+		|| context->state.ui_menu_flag
+		|| context->state.ui_osd_flag
+		|| context->state.ui_scroll_flag;
 }
 
 adv_bool advance_ui_direct_active(struct advance_ui_context* context)
 {
 	return context->state.ui_direct_text_flag
-	       || context->state.ui_direct_slow_flag
-	       || context->state.ui_direct_frameskip_flag
-	       || context->state.ui_direct_fast_flag;
+		|| context->state.ui_direct_slow_flag
+		|| context->state.ui_direct_frameskip_flag
+		|| context->state.ui_direct_fast_flag;
 }
 
 /**************************************************************************/
@@ -813,13 +813,13 @@ static void ui_help_update_key(adv_bitmap* dst, adv_bitmap* src, int x, int y, i
 	}
 }
 
-#define UI_HELP_GAP 10 /**< Space between the help items. */
+#define UI_HELP_GAP         10 /**< Space between the help items. */
 #define UI_HELP_ANALOG_SIZE 40 /**< Size of the analog control drawings. */
 #define UI_HELP_ANALOG_HOLD 15 /**< Frames to keep highlighted an analog control after its last use. */
-#define UI_HELP_LABEL_GAP 2 /**< Space between an analog control and its label. */
-#define UI_HELP_FONT_DX 5 /**< Width of the label characters. */
-#define UI_HELP_FONT_DY 9 /**< Height of the label characters. */
-#define UI_HELP_FONT_SPACE 1 /**< Space between the label characters. */
+#define UI_HELP_LABEL_GAP   2  /**< Space between an analog control and its label. */
+#define UI_HELP_FONT_DX     5  /**< Width of the label characters. */
+#define UI_HELP_FONT_DY     9  /**< Height of the label characters. */
+#define UI_HELP_FONT_SPACE  1  /**< Space between the label characters. */
 
 /**
  * Font of the analog control labels, for 0-9 and A-Z.
@@ -1718,8 +1718,8 @@ static void ui_setup_color(struct advance_ui_context* context, struct ui_color_s
 	unsigned translucency = context->config.ui_translucency;
 
 	switch (color_def_type_get(color_def)) {
-	case adv_color_type_rgb:
-	case adv_color_type_yuy2:
+	case adv_color_type_rgb :
+	case adv_color_type_yuy2 :
 		if (color->def != color_def) {
 			ui_color_alpha_set(color->ui_alpha, &map[UI_COLOR_INTERFACE_F], &map[UI_COLOR_INTERFACE_B], buffer_def, translucency);
 			ui_color_alpha_set(color->title_alpha, &map[UI_COLOR_TAG_F], &map[UI_COLOR_TAG_B], buffer_def, translucency);
@@ -1737,7 +1737,7 @@ static void ui_setup_color(struct advance_ui_context* context, struct ui_color_s
 			ui_color_rgb_set(&color->help_u, &map[UI_COLOR_HELP_OTHER], color_def, buffer_def, translucency, 0);
 		}
 		break;
-	case adv_color_type_palette:
+	case adv_color_type_palette :
 		ui_color_palette_set(&color->ui_f, &map[UI_COLOR_INTERFACE_F], palette_map, palette_max);
 		ui_color_palette_set(&color->ui_b, &map[UI_COLOR_INTERFACE_B], palette_map, palette_max);
 		color->title_f = color->ui_f;
@@ -1750,7 +1750,7 @@ static void ui_setup_color(struct advance_ui_context* context, struct ui_color_s
 		ui_color_palette_set(&color->help_p4, &map[UI_COLOR_HELP_P4], palette_map, palette_max);
 		ui_color_palette_set(&color->help_u, &map[UI_COLOR_HELP_OTHER], palette_map, palette_max);
 		break;
-	default:
+	default :
 		assert(0);
 		break;
 	}
@@ -1844,7 +1844,7 @@ adv_error advance_ui_init(struct advance_ui_context* context, adv_conf* cfg_cont
 	context->state.ui_font = 0;
 	context->state.ui_font_oriented = 0;
 	context->state.buffer_def = color_def_make_rgb_from_sizelenpos(4, 8, 16, 8, 8, 8, 0); /* BGRA */
-	context->state.color_map.def = 0; /* invalidate the color map */
+	context->state.color_map.def = 0;                                                     /* invalidate the color map */
 
 	conf_bool_register_default(cfg_context, "debug_speedmark", 0);
 	conf_string_register_multi(cfg_context, "ui_helptag");
@@ -2162,7 +2162,7 @@ void osd_ui_message(const char* s, int second)
 	advance_ui_message(context, "%s", s);
 }
 
-void osd_ui_menu(const ui_menu_item *items, int numitems, int selected)
+void osd_ui_menu(const ui_menu_item* items, int numitems, int selected)
 {
 	unsigned menu_mac;
 	struct ui_menu menu;
@@ -2225,7 +2225,7 @@ void osd_ui_menu(const ui_menu_item *items, int numitems, int selected)
 	advance_ui_menu_done(&menu, context, menu_sel);
 }
 
-void osd_ui_osd(const char *text, int percentage, int default_percentage)
+void osd_ui_osd(const char* text, int percentage, int default_percentage)
 {
 	struct advance_ui_context* context = &CONTEXT.ui;
 

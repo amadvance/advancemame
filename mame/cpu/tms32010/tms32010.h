@@ -1,6 +1,6 @@
 // license:BSD-3-Clause
 // copyright-holders:Tony La Porta
- /*
+/*
  *            Texas Instruments TMS32010 DSP Emulator
  *
  *             Copyright (C) 1999-2002+ Tony La Porta
@@ -13,10 +13,7 @@
 #ifndef _TMS32010_H
 #define _TMS32010_H
 
-
 #include "cpuintrf.h"
-
-
 
 /*
  * Internal Clock divisor
@@ -25,8 +22,7 @@
  * used in carrying out an instruction (machine) cycle.
  */
 
-#define TMS32010_CLOCK_DIVIDER		4
-
+#define TMS32010_CLOCK_DIVIDER 4
 
 /*
  * Use this in the I/O port address fields of your driver for the BIO pin
@@ -34,63 +30,48 @@
  *  AM_RANGE(TMS32010_BIO, TMS32010_BIO) AM_READ(twincobr_bio_line_r)
  */
 
-#define TMS32010_BIO			0x10		/* BIO input */
+#define TMS32010_BIO 0x10 /* BIO input */
 
+#define TMS32010_INT_PENDING 0x80000000
+#define TMS32010_INT_NONE    0
 
-#define TMS32010_INT_PENDING	0x80000000
-#define TMS32010_INT_NONE		0
-
-#define  TMS32010_ADDR_MASK  0x0fff		/* TMS32010 can only address 0x0fff */
-										/* however other TMS3201x devices */
-										/* can address up to 0xffff (incase */
-										/* their support is ever added). */
-
+#define  TMS32010_ADDR_MASK 0x0fff /* TMS32010 can only address 0x0fff */
+/* however other TMS3201x devices */
+/* can address up to 0xffff (incase */
+/* their support is ever added). */
 
 enum {
-	TMS32010_PC=1, TMS32010_SP,   TMS32010_STR,  TMS32010_ACC,
-	TMS32010_PREG, TMS32010_TREG, TMS32010_AR0,  TMS32010_AR1,
+	TMS32010_PC=1, TMS32010_SP, TMS32010_STR, TMS32010_ACC,
+	TMS32010_PREG, TMS32010_TREG, TMS32010_AR0, TMS32010_AR1,
 	TMS32010_STK0, TMS32010_STK1, TMS32010_STK2, TMS32010_STK3
 };
 
-
-void tms32010_get_info(UINT32 state, union cpuinfo *info);
-void tms32015_get_info(UINT32 state, union cpuinfo *info);
-
-
+void tms32010_get_info(UINT32 state, union cpuinfo* info);
+void tms32015_get_info(UINT32 state, union cpuinfo* info);
 
 /* Read the state of the BIO pin */
 
-#define TMS32010_BIO_In (io_read_word_16be(TMS32010_BIO<<1))
+#define TMS32010_BIO_In (io_read_word_16be(TMS32010_BIO << 1))
 
+#define TMS32010_In(Port) (io_read_word_16be((Port) << 1))
 
-#define TMS32010_In(Port) (io_read_word_16be((Port)<<1))
-
-
-#define TMS32010_Out(Port,Value) (io_write_word_16be((Port)<<1,Value))
-
-
+#define TMS32010_Out(Port, Value) (io_write_word_16be((Port) << 1, Value))
 
 /* Read a word from given ROM memory location */
 
-#define TMS32010_ROM_RDMEM(A) (program_read_word_16be((A)<<1))
-
+#define TMS32010_ROM_RDMEM(A) (program_read_word_16be((A) << 1))
 
 /* Write a word to given ROM memory location */
 
-#define TMS32010_ROM_WRMEM(A,V) (program_write_word_16be((A)<<1,V))
-
-
+#define TMS32010_ROM_WRMEM(A, V) (program_write_word_16be((A) << 1, V))
 
 /* Read a word from given RAM memory location */
 
-#define TMS32010_RAM_RDMEM(A) (data_read_word_16be((A)<<1))
-
+#define TMS32010_RAM_RDMEM(A) (data_read_word_16be((A) << 1))
 
 /* Write a word to given RAM memory location */
 
-#define TMS32010_RAM_WRMEM(A,V) (data_write_word_16be((A)<<1,V))
-
-
+#define TMS32010_RAM_WRMEM(A, V) (data_write_word_16be((A) << 1, V))
 
 /*
  * TMS32010_RDOP() is identical to TMS32010_RDMEM() except it is used for reading
@@ -98,8 +79,7 @@ void tms32015_get_info(UINT32 state, union cpuinfo *info);
  * used to greatly speed up emulation
  */
 
-#define TMS32010_RDOP(A) (cpu_readop16((A)<<1))
-
+#define TMS32010_RDOP(A) (cpu_readop16((A) << 1))
 
 /*
  * TMS32010_RDOP_ARG() is identical to TMS32010_RDOP() except it is used
@@ -107,12 +87,11 @@ void tms32015_get_info(UINT32 state, union cpuinfo *info);
  * that use different encoding mechanisms for opcodes and opcode arguments
  */
 
-#define TMS32010_RDOP_ARG(A) (cpu_readop_arg16((A)<<1))
+#define TMS32010_RDOP_ARG(A) (cpu_readop_arg16((A) << 1))
 
-
-
-#ifdef	MAME_DEBUG
-extern unsigned Dasm32010(char *buffer, unsigned pc);
+#ifdef  MAME_DEBUG
+extern unsigned Dasm32010(char* buffer, unsigned pc);
 #endif
 
-#endif	/* _TMS32010_H */
+#endif  /* _TMS32010_H */
+

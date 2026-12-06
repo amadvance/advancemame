@@ -14,17 +14,13 @@
 #include "debug/debugcpu.h"
 #endif
 
-
-
 #define VERBOSE 0
 
 #if VERBOSE
-#define LOG(x)	logerror x
+#define LOG(x) logerror x
 #else
 #define LOG(x)
 #endif
-
-
 
 #define VERIFY_ACTIVECPU(name) \
 	int activecpu = cpu_getactivecpu(); \
@@ -37,46 +33,38 @@
 #define VERIFY_CPUNUM(name) \
 	assert_always(cpunum >= 0 && cpunum < cpu_gettotalcpu(), #name "() called for invalid cpu num!")
 
-
-
-enum
-{
-	TRIGGER_TIMESLICE 	= -1000,
-	TRIGGER_INT 		= -2000,
-	TRIGGER_YIELDTIME 	= -3000,
+enum {
+	TRIGGER_TIMESLICE       = -1000,
+	TRIGGER_INT             = -2000,
+	TRIGGER_YIELDTIME       = -3000,
 	TRIGGER_SUSPENDTIME = -4000
 };
 
-
-
 typedef struct _cpuexec_data cpuexec_data;
-struct _cpuexec_data
-{
-	UINT8	saveable;				/* true if saveable */
+struct _cpuexec_data {
+	UINT8 saveable; /* true if saveable */
 
-	UINT8	suspend;				/* suspend reason mask (0 = not suspended) */
-	UINT8	nextsuspend;			/* pending suspend reason mask */
-	UINT8	eatcycles;				/* true if we eat cycles while suspended */
-	UINT8	nexteatcycles;			/* pending value */
-	INT32	trigger;				/* pending trigger to release a trigger suspension */
+	UINT8 suspend;       /* suspend reason mask (0 = not suspended) */
+	UINT8 nextsuspend;   /* pending suspend reason mask */
+	UINT8 eatcycles;     /* true if we eat cycles while suspended */
+	UINT8 nexteatcycles; /* pending value */
+	INT32 trigger;       /* pending trigger to release a trigger suspension */
 
-	INT32 	iloops; 				/* number of interrupts remaining this frame */
+	INT32 iloops; /* number of interrupts remaining this frame */
 
-	UINT64 	totalcycles;			/* total CPU cycles executed */
-	mame_time localtime;			/* local time, relative to the timer system's global time */
-	INT32	clock;					/* current active clock */
-	double	clockscale;				/* current active clock scale factor */
+	UINT64 totalcycles;  /* total CPU cycles executed */
+	mame_time localtime; /* local time, relative to the timer system's global time */
+	INT32 clock;         /* current active clock */
+	double clockscale;   /* current active clock scale factor */
 
-	INT32	vblankint_countdown;	/* number of vblank callbacks left until we interrupt */
-	INT32 	vblankint_multiplier;	/* number of vblank callbacks per interrupt */
-	void *	vblankint_timer;		/* reference to elapsed time counter */
-	mame_time vblankint_period;		/* timing period of the VBLANK interrupt */
+	INT32 vblankint_countdown;  /* number of vblank callbacks left until we interrupt */
+	INT32 vblankint_multiplier; /* number of vblank callbacks per interrupt */
+	void* vblankint_timer;      /* reference to elapsed time counter */
+	mame_time vblankint_period; /* timing period of the VBLANK interrupt */
 
-	void *	timedint_timer;			/* reference to this CPU's timer */
-	mame_time timedint_period; 		/* timing period of the timed interrupt */
+	void* timedint_timer;      /* reference to this CPU's timer */
+	mame_time timedint_period; /* timing period of the timed interrupt */
 };
-
-
 
 static cpuexec_data cpu[MAX_CPU];
 
@@ -87,16 +75,13 @@ static INT32 watchdog_counter;
 static int cycles_running;
 static int cycles_stolen;
 
-
-
 /*
  * Approximate time-to-cycle conversion using a cached long double
  * reciprocal. There is deliberately no integer quotient correction, so
  * rounding can move values near a cycle boundary to the adjacent cycle.
  * Recompute the reciprocal whenever the CPU period changes.
  */
-static struct
-{
+static struct {
 	subseconds_t divisor;
 	long double reciprocal;
 } cycle_division[MAX_CPU];
@@ -104,11 +89,9 @@ static struct
 INLINE int cpu_time_to_cycles(int cpunum, mame_time time)
 {
 	subseconds_t period = subseconds_per_cycle[cpunum];
-	if (time.subseconds >= 0 && period > 0)
-	{
+	if (time.subseconds >= 0 && period > 0) {
 		subseconds_t quotient;
-		if (cycle_division[cpunum].divisor != period)
-		{
+		if (cycle_division[cpunum].divisor != period) {
 			cycle_division[cpunum].reciprocal = 1.0L / (long double)period;
 			cycle_division[cpunum].divisor = period;
 		}
@@ -129,29 +112,26 @@ INLINE mame_time cpu_time_in_cycles(int cycles, int cpunum)
 	return MAME_TIME_IN_CYCLES(cycles, cpunum);
 }
 
-
-static mame_timer *vblank_timer;
+static mame_timer* vblank_timer;
 static INT32 vblank_countdown;
 static INT32 vblank_multiplier;
 static mame_time vblank_period;
 
-static mame_timer *update_timer;
+static mame_timer* update_timer;
 
-static mame_timer *refresh_timer;
+static mame_timer* refresh_timer;
 static mame_time refresh_period;
 
-static mame_timer *timeslice_timer;
+static mame_timer* timeslice_timer;
 static mame_time timeslice_period;
 
 static mame_time scanline_period;
 
-static mame_timer *interleave_boost_timer;
-static mame_timer *interleave_boost_timer_end;
+static mame_timer* interleave_boost_timer;
+static mame_timer* interleave_boost_timer_end;
 static mame_time perfect_interleave;
 
-static mame_timer *watchdog_timer;
-
-
+static mame_timer* watchdog_timer;
 
 static void cpuexec_exit(void);
 static void cpuexec_reset(void);
@@ -164,16 +144,11 @@ static void end_interleave_boost(int param);
 static void compute_perfect_interleave(void);
 static void watchdog_setup(int alloc_new);
 
-
-
-#define WATCHDOG_IS_STARTED_DISABLED	-1
-#define WATCHDOG_IS_DISABLED			-2
-#define WATCHDOG_IS_TIMER_BASED			-3
-#define WATCHDOG_IS_INVALID				-4
-#define WATCHDOG_IS_BEING_STARTED		-5
-
-
-
+#define WATCHDOG_IS_STARTED_DISABLED -1
+#define WATCHDOG_IS_DISABLED         -2
+#define WATCHDOG_IS_TIMER_BASED      -3
+#define WATCHDOG_IS_INVALID          -4
+#define WATCHDOG_IS_BEING_STARTED    -5
 
 /**
  * Initialize all the CPUs
@@ -186,8 +161,7 @@ int cpuexec_init(void)
 	init_refresh_timer();
 
 	/* loop over all our CPUs */
-	for (cpunum = 0; cpunum < MAX_CPU; cpunum++)
-	{
+	for (cpunum = 0; cpunum < MAX_CPU; cpunum++) {
 		int cputype = Machine->drv->cpu[cpunum].cpu_type;
 		int num_regs;
 
@@ -234,8 +208,7 @@ int cpuexec_init(void)
 		state_save_pop_tag();
 
 		/* if no state registered for saving, we can't save */
-		if (num_regs == 0)
-		{
+		if (num_regs == 0) {
 			logerror("CPU #%d (%s) did not register any state to save!\n", cpunum, cputype_name(cputype));
 			if (Machine->gamedrv->flags & GAME_SUPPORTS_SAVE)
 				fatalerror("CPU #%d (%s) did not register any state to save!", cpunum, cputype_name(cputype));
@@ -258,8 +231,6 @@ int cpuexec_init(void)
 	return 0;
 }
 
-
-
 static void cpuexec_reset(void)
 {
 	int cpunum;
@@ -273,8 +244,7 @@ static void cpuexec_reset(void)
 	osd_reset();
 
 	/* first pass over CPUs */
-	for (cpunum = 0; cpunum < cpu_gettotalcpu(); cpunum++)
-	{
+	for (cpunum = 0; cpunum < cpu_gettotalcpu(); cpunum++) {
 		/* enable all CPUs (except for disabled CPUs) */
 		if (!(Machine->drv->cpu[cpunum].cpu_flags & CPU_DISABLE))
 			cpunum_resume(cpunum, SUSPEND_ANY_REASON);
@@ -294,8 +264,6 @@ static void cpuexec_reset(void)
 	current_frame = 0;
 }
 
-
-
 static void cpuexec_exit(void)
 {
 	int cpunum;
@@ -305,45 +273,31 @@ static void cpuexec_exit(void)
 		cpuintrf_exit_cpu(cpunum);
 }
 
-
-
-
-
 static void watchdog_callback(int param)
 {
 	logerror("reset caused by the (time) watchdog\n");
 	mame_schedule_soft_reset();
 }
 
-
-
 static void watchdog_setup(int alloc_new)
 {
-	if (watchdog_counter != WATCHDOG_IS_DISABLED)
-	{
-		if (Machine->drv->watchdog_vblank_count)
-		{
+	if (watchdog_counter != WATCHDOG_IS_DISABLED) {
+		if (Machine->drv->watchdog_vblank_count) {
 			/* Start a vblank based watchdog. */
 			watchdog_counter = Machine->drv->watchdog_vblank_count;
-		}
-		else if (Machine->drv->watchdog_time != 0)
-		{
+		} else if (Machine->drv->watchdog_time != 0) {
 			/* Start a time based watchdog. */
 			if (alloc_new)
 				watchdog_timer = timer_alloc(watchdog_callback);
 			timer_adjust(watchdog_timer, Machine->drv->watchdog_time, 0, 0);
 			watchdog_counter = WATCHDOG_IS_TIMER_BASED;
-		}
-		else if (watchdog_counter == WATCHDOG_IS_INVALID)
-		{
+		} else if (watchdog_counter == WATCHDOG_IS_INVALID) {
 			/*
 			 * The watchdog was not initialized in the MACHINE_DRIVER,
 			 * so we will start with it disabled.
 			 */
 			watchdog_counter = WATCHDOG_IS_STARTED_DISABLED;
-		}
-		else
-		{
+		} else {
 			/*
 			 * The watchdog was not initialized in the MACHINE_DRIVER.
 			 * But it has been manually started, so we will default to
@@ -359,18 +313,12 @@ static void watchdog_setup(int alloc_new)
 	}
 }
 
-
-
 void watchdog_reset(void)
 {
-	if (watchdog_counter == WATCHDOG_IS_TIMER_BASED)
-	{
+	if (watchdog_counter == WATCHDOG_IS_TIMER_BASED) {
 		timer_reset(watchdog_timer, Machine->drv->watchdog_time);
-	}
-	else
-	{
-		if (watchdog_counter == WATCHDOG_IS_STARTED_DISABLED)
-		{
+	} else {
+		if (watchdog_counter == WATCHDOG_IS_STARTED_DISABLED) {
 			watchdog_counter = WATCHDOG_IS_BEING_STARTED;
 			logerror("(vblank) watchdog armed by reset\n");
 		}
@@ -379,29 +327,21 @@ void watchdog_reset(void)
 	}
 }
 
-
-
 void watchdog_enable(int enable)
 {
-	if (!enable)
-	{
+	if (!enable) {
 		/* Disable all timers */
 		watchdog_counter = WATCHDOG_IS_DISABLED;
-	}
-	else
+	} else
 	/*
 	 * Setup only on change from disable to enable.
 	 * Do not setup if watchdog is disabled from machine init.
 	 */
-	if (watchdog_counter == WATCHDOG_IS_DISABLED)
-	{
+	if (watchdog_counter == WATCHDOG_IS_DISABLED) {
 		watchdog_counter = WATCHDOG_IS_BEING_STARTED;
 		watchdog_setup(FALSE);
 	}
 }
-
-
-
 
 /**
  * Execute all the CPUs for one
@@ -422,8 +362,7 @@ void cpuexec_timeslice(void)
 	LOG(("cpu_timeslice: target = %.9f\n", mame_time_to_double(target)));
 
 	/* process any pending suspends */
-	for (cpunum = 0; cpunum < total_cpus; cpunum++)
-	{
+	for (cpunum = 0; cpunum < total_cpus; cpunum++) {
 		if (cpu[cpunum].suspend != cpu[cpunum].nextsuspend)
 			LOG(("--> updated CPU%d suspend from %X to %X\n", cpunum, cpu[cpunum].suspend, cpu[cpunum].nextsuspend));
 		cpu[cpunum].suspend = cpu[cpunum].nextsuspend;
@@ -431,18 +370,15 @@ void cpuexec_timeslice(void)
 	}
 
 	/* loop over CPUs */
-	for (cpunum = 0; cpunum < total_cpus; cpunum++)
-	{
+	for (cpunum = 0; cpunum < total_cpus; cpunum++) {
 		/* only process if we're not suspended */
-		if (!cpu[cpunum].suspend)
-		{
+		if (!cpu[cpunum].suspend) {
 			/* compute how long to run */
 			cycles_running = cpu_time_to_cycles(cpunum, sub_mame_times(target, cpu[cpunum].localtime));
 			LOG(("  cpu %d: %d cycles\n", cpunum, cycles_running));
 
 			/* run for the requested number of cycles */
-			if (cycles_running > 0)
-			{
+			if (cycles_running > 0) {
 				profiler_mark(PROFILER_CPU1 + cpunum);
 				cycles_stolen = 0;
 				ran = cpunum_execute(cpunum, cycles_running);
@@ -461,8 +397,7 @@ void cpuexec_timeslice(void)
 				LOG(("         %d ran, %d total, time = %.9f\n", ran, (INT32)cpu[cpunum].totalcycles, mame_time_to_double(cpu[cpunum].localtime)));
 
 				/* if the new local CPU time is less than our target, move the target up */
-				if (compare_mame_times(cpu[cpunum].localtime, target) < 0)
-				{
+				if (compare_mame_times(cpu[cpunum].localtime, target) < 0) {
 					if (compare_mame_times(cpu[cpunum].localtime, base) > 0)
 						target = cpu[cpunum].localtime;
 					else
@@ -474,11 +409,9 @@ void cpuexec_timeslice(void)
 	}
 
 	/* update the local times of all CPUs */
-	for (cpunum = 0; cpunum < total_cpus; cpunum++)
-	{
+	for (cpunum = 0; cpunum < total_cpus; cpunum++) {
 		/* if we're suspended and counting, process */
-		if (cpu[cpunum].suspend && cpu[cpunum].eatcycles && compare_mame_times(cpu[cpunum].localtime, target) < 0)
-		{
+		if (cpu[cpunum].suspend && cpu[cpunum].eatcycles && compare_mame_times(cpu[cpunum].localtime, target) < 0) {
 			/* compute how long to run */
 			cycles_running = cpu_time_to_cycles(cpunum, sub_mame_times(target, cpu[cpunum].localtime));
 			LOG(("  cpu %d: %d cycles (suspended)\n", cpunum, cycles_running));
@@ -499,15 +432,13 @@ void cpuexec_timeslice(void)
 	mame_timer_set_global_time(target);
 
 	/* huh? something for the debugger */
-	#if defined(MAME_DEBUG) && !defined(NEW_DEBUGGER)
+#if defined(MAME_DEBUG) && !defined(NEW_DEBUGGER)
 	{
 		extern int debug_key_delay;
 		debug_key_delay = 0x7ffe;
 	}
-	#endif
+#endif
 }
-
-
 
 /**
  * Abort the timeslice for the
@@ -527,8 +458,6 @@ void activecpu_abort_timeslice(void)
 	activecpu_adjust_icount(-current_icount);
 }
 
-
-
 /**
  * Return the current local time for
  * a CPU, relative to the current
@@ -542,15 +471,12 @@ mame_time cpunum_get_localtime(int cpunum)
 
 	/* if we're active, add in the time from the current slice */
 	result = cpu[cpunum].localtime;
-	if (cpunum == cpu_getexecutingcpu())
-	{
+	if (cpunum == cpu_getexecutingcpu()) {
 		int cycles = cycles_currently_ran();
 		result = add_mame_times(result, cpu_time_in_cycles(cycles, cpunum));
 	}
 	return result;
 }
-
-
 
 /**
  * Set a suspend reason for the
@@ -568,8 +494,6 @@ void cpunum_suspend(int cpunum, int reason, int eatcycles)
 		activecpu_abort_timeslice();
 }
 
-
-
 /**
  * Clear a suspend reason for a
  * given CPU
@@ -585,8 +509,6 @@ void cpunum_resume(int cpunum, int reason)
 		activecpu_abort_timeslice();
 }
 
-
-
 /**
  * Return true if a given CPU is
  * suspended
@@ -594,18 +516,14 @@ void cpunum_resume(int cpunum, int reason)
 int cpunum_is_suspended(int cpunum, int reason)
 {
 	VERIFY_CPUNUM(cpunum_suspend);
-	return ((cpu[cpunum].nextsuspend & reason) != 0);
+	return (cpu[cpunum].nextsuspend & reason) != 0;
 }
-
-
 
 int cpunum_get_clock(int cpunum)
 {
 	VERIFY_CPUNUM(cpunum_get_clock);
 	return cpu[cpunum].clock;
 }
-
-
 
 void cpunum_set_clock(int cpunum, int clock)
 {
@@ -621,14 +539,12 @@ void cpunum_set_clock(int cpunum, int clock)
 	compute_perfect_interleave();
 }
 
-
-
 void cpunum_set_clock_period(int cpunum, subseconds_t clock_period)
 {
 	VERIFY_CPUNUM(cpunum_set_clock);
 
 	cpu[cpunum].clock = MAX_SUBSECONDS / clock_period;
-	sec_to_cycles[cpunum] = (double) (MAX_SUBSECONDS / clock_period) * cpu[cpunum].clockscale;
+	sec_to_cycles[cpunum] = (double)(MAX_SUBSECONDS / clock_period) * cpu[cpunum].clockscale;
 	cycles_to_sec[cpunum] = 1.0 / sec_to_cycles[cpunum];
 	cycles_per_second[cpunum] = sec_to_cycles[cpunum];
 	subseconds_per_cycle[cpunum] = clock_period;
@@ -636,8 +552,6 @@ void cpunum_set_clock_period(int cpunum, subseconds_t clock_period)
 	/* re-compute the perfect interleave factor */
 	compute_perfect_interleave();
 }
-
-
 
 /**
  * Returns the current scaling factor
@@ -648,8 +562,6 @@ double cpunum_get_clockscale(int cpunum)
 	VERIFY_CPUNUM(cpunum_get_clockscale);
 	return cpu[cpunum].clockscale;
 }
-
-
 
 /**
  * Sets the current scaling factor
@@ -668,8 +580,6 @@ void cpunum_set_clockscale(int cpunum, double clockscale)
 	/* re-compute the perfect interleave factor */
 	compute_perfect_interleave();
 }
-
-
 
 /**
  * Temporarily boosts the interleave
@@ -693,9 +603,6 @@ void cpu_boost_interleave(double _timeslice_time, double _boost_duration)
 	mame_timer_adjust(interleave_boost_timer_end, boost_duration, 0, time_never);
 }
 
-
-
-
 /**
  * Return cycles ran this iteration
  */
@@ -704,8 +611,6 @@ int cycles_currently_ran(void)
 	VERIFY_EXECUTINGCPU(cycles_currently_ran);
 	return cycles_running - activecpu_get_icount();
 }
-
-
 
 /**
  * Return cycles remaining in this
@@ -716,8 +621,6 @@ int cycles_left_to_run(void)
 	VERIFY_EXECUTINGCPU(cycles_left_to_run);
 	return activecpu_get_icount();
 }
-
-
 
 /*
  * Return total number of CPU cycles
@@ -753,7 +656,6 @@ UINT32 cpunum_gettotalcycles(int cpunum)
 		return cpu[cpunum].totalcycles;
 }
 
-
 UINT64 activecpu_gettotalcycles64(void)
 {
 	VERIFY_ACTIVECPU(activecpu_gettotalcycles64);
@@ -772,8 +674,6 @@ UINT64 cpunum_gettotalcycles64(int cpunum)
 		return cpu[cpunum].totalcycles;
 }
 
-
-
 /**
  * Return cycles until next interrupt
  * handler call
@@ -788,8 +688,6 @@ int activecpu_geticount(void)
 	return (result < 0) ? 0 : result;
 }
 
-
-
 /**
  * Safely eats cycles so we don't
  * cross a timeslice boundary
@@ -801,8 +699,6 @@ void activecpu_eat_cycles(int cycles)
 		cycles = cyclesleft;
 	activecpu_adjust_icount(-cycles);
 }
-
-
 
 /**
  * Scales a given value by the fraction
@@ -824,9 +720,6 @@ int cpu_scalebyfcount(int value)
 		return (result > value) ? result : value;
 }
 
-
-
-
 static void init_refresh_timer(void)
 {
 	/* we rely on this being NULL for the time being */
@@ -838,8 +731,6 @@ static void init_refresh_timer(void)
 	/* while we're at it, compute the scanline times */
 	cpu_compute_scanline_timing();
 }
-
-
 
 void cpu_compute_scanline_timing(void)
 {
@@ -853,18 +744,14 @@ void cpu_compute_scanline_timing(void)
 
 	/* recompute the scanline period */
 	scanline_period = refresh_period;
-	if (Machine->drv->vblank_duration)
-	{
+	if (Machine->drv->vblank_duration) {
 		scanline_period.subseconds -= DOUBLE_TO_SUBSECONDS(TIME_IN_USEC(Machine->drv->vblank_duration));
 		scanline_period.subseconds /= Machine->drv->default_visible_area.max_y - Machine->drv->default_visible_area.min_y + 1;
-	}
-	else
+	} else
 		scanline_period.subseconds /= Machine->drv->screen_height;
 
 	LOG(("cpu_compute_scanline_timing: refresh=%.9f vblank=%.9f scanline=%.9f\n", mame_time_to_double(refresh_period), mame_time_to_double(vblank_period), mame_time_to_double(scanline_period)));
 }
-
-
 
 /**
  * Note: cpu_getscanline() counts from 0, 0 being the first
@@ -877,8 +764,6 @@ int cpu_getscanline(void)
 	mame_time elapsed = mame_timer_timeelapsed(refresh_timer);
 	return (int)(elapsed.subseconds / scanline_period.subseconds);
 }
-
-
 
 mame_time cpu_getscanlinetime_mt(int scanline)
 {
@@ -898,30 +783,21 @@ mame_time cpu_getscanlinetime_mt(int scanline)
 	return sub_mame_times(scantime, abstime);
 }
 
-
-
-
 double cpu_getscanlinetime(int scanline)
 {
 	mame_time t = cpu_getscanlinetime_mt(scanline);
 	return mame_time_to_double(t);
 }
 
-
-
 mame_time cpu_getscanlineperiod_mt(void)
 {
 	return scanline_period;
 }
 
-
-
 double cpu_getscanlineperiod(void)
 {
 	return mame_time_to_double(scanline_period);
 }
-
-
 
 /**
  * Returns a crude approximation
@@ -936,22 +812,15 @@ int cpu_gethorzbeampos(void)
 	return time_since_scanline.subseconds * Machine->drv->screen_width / scanline_period.subseconds;
 }
 
-
-
 int cpu_getvblank(void)
 {
 	return vblank;
 }
 
-
-
 int cpu_getcurrentframe(void)
 {
 	return current_frame;
 }
-
-
-
 
 /**
  * Generate a specific trigger
@@ -965,22 +834,18 @@ void cpu_trigger(int trigger)
 		activecpu_abort_timeslice();
 
 	/* look for suspended CPUs waiting for this trigger and unsuspend them */
-	for (cpunum = 0; cpunum < MAX_CPU; cpunum++)
-	{
+	for (cpunum = 0; cpunum < MAX_CPU; cpunum++) {
 		/* if this is a dummy, stop looking */
 		if (Machine->drv->cpu[cpunum].cpu_type == CPU_DUMMY)
 			break;
 
 		/* see if this is a matching trigger */
-		if (cpu[cpunum].suspend && cpu[cpunum].trigger == trigger)
-		{
+		if (cpu[cpunum].suspend && cpu[cpunum].trigger == trigger) {
 			cpunum_resume(cpunum, SUSPEND_REASON_TRIGGER);
 			cpu[cpunum].trigger = 0;
 		}
 	}
 }
-
-
 
 /**
  * Generate a trigger in the future
@@ -990,8 +855,6 @@ void cpu_triggertime(double duration, int trigger)
 	mame_timer_set(double_to_mame_time(duration), trigger, cpu_trigger);
 }
 
-
-
 /**
  * Generate a trigger for an int
  */
@@ -999,8 +862,6 @@ void cpu_triggerint(int cpunum)
 {
 	cpu_trigger(TRIGGER_INT + cpunum);
 }
-
-
 
 void cpu_spinuntil_trigger(int trigger)
 {
@@ -1015,7 +876,7 @@ void cpu_spinuntil_trigger(int trigger)
 	cpu[cpunum].trigger = trigger;
 }
 
-void cpunum_spinuntil_trigger( int cpunum, int trigger )
+void cpunum_spinuntil_trigger(int cpunum, int trigger)
 {
 	VERIFY_CPUNUM(cpunum_spinuntil_trigger);
 
@@ -1039,8 +900,6 @@ void cpu_yielduntil_trigger(int trigger)
 	cpu[cpunum].trigger = trigger;
 }
 
-
-
 /**
  * Burn/yield CPU cycles until an
  * interrupt
@@ -1051,14 +910,11 @@ void cpu_spinuntil_int(void)
 	cpu_spinuntil_trigger(TRIGGER_INT + activecpu);
 }
 
-
 void cpu_yielduntil_int(void)
 {
 	VERIFY_EXECUTINGCPU(cpu_yielduntil_int);
 	cpu_yielduntil_trigger(TRIGGER_INT + activecpu);
 }
-
-
 
 /**
  * Burn/yield CPU cycles until the
@@ -1069,13 +925,10 @@ void cpu_spin(void)
 	cpu_spinuntil_trigger(TRIGGER_TIMESLICE);
 }
 
-
 void cpu_yield(void)
 {
 	cpu_yielduntil_trigger(TRIGGER_TIMESLICE);
 }
-
-
 
 /**
  * Burn/yield CPU cycles for a
@@ -1090,7 +943,6 @@ void cpu_spinuntil_time(double duration)
 	timetrig = (timetrig + 1) & 255;
 }
 
-
 void cpu_yielduntil_time(double duration)
 {
 	static int timetrig = 0;
@@ -1099,9 +951,6 @@ void cpu_yielduntil_time(double duration)
 	cpu_triggertime(duration, TRIGGER_YIELDTIME + timetrig);
 	timetrig = (timetrig + 1) & 255;
 }
-
-
-
 
 /*
  * Returns the number of times the
@@ -1122,8 +971,6 @@ int cpu_getiloops(void)
 	return cpu[activecpu].iloops;
 }
 
-
-
 /**
  * Hook for updating things on the
  * real VBLANK (once per frame)
@@ -1136,26 +983,21 @@ static void cpu_vblankreset(void)
 	input_port_vblank_start();
 
 	/* check the watchdog */
-	if (watchdog_counter > 0)
-	{
-		if (--watchdog_counter == 0)
-		{
+	if (watchdog_counter > 0) {
+		if (--watchdog_counter == 0) {
 			logerror("reset caused by the (vblank) watchdog\n");
 			mame_schedule_soft_reset();
 		}
 	}
 
 	/* reset the cycle counters */
-	for (cpunum = 0; cpunum < cpu_gettotalcpu(); cpunum++)
-	{
+	for (cpunum = 0; cpunum < cpu_gettotalcpu(); cpunum++) {
 		if (!(cpu[cpunum].suspend & SUSPEND_REASON_DISABLE))
 			cpu[cpunum].iloops = Machine->drv->cpu[cpunum].vblank_interrupts_per_frame - 1;
 		else
 			cpu[cpunum].iloops = -1;
 	}
 }
-
-
 
 static void cpu_firstvblankcallback(int param)
 {
@@ -1166,8 +1008,6 @@ static void cpu_firstvblankcallback(int param)
 	cpu_vblankcallback(param);
 }
 
-
-
 static void cpu_vblankcallback(int param)
 {
 	int cpunum;
@@ -1176,20 +1016,15 @@ static void cpu_vblankcallback(int param)
 		vblank = 1;
 
 	/* loop over CPUs */
-	for (cpunum = 0; cpunum < cpu_gettotalcpu(); cpunum++)
-	{
+	for (cpunum = 0; cpunum < cpu_gettotalcpu(); cpunum++) {
 		/* if the interrupt multiplier is valid */
-		if (cpu[cpunum].vblankint_multiplier != -1)
-		{
+		if (cpu[cpunum].vblankint_multiplier != -1) {
 			/* decrement; if we hit zero, generate the interrupt and reset the countdown */
-			if (!--cpu[cpunum].vblankint_countdown)
-			{
+			if (!--cpu[cpunum].vblankint_countdown) {
 				/* a param of -1 means don't call any callbacks */
-				if (param != -1)
-				{
+				if (param != -1) {
 					/* if the CPU has a VBLANK handler, call it */
-					if (Machine->drv->cpu[cpunum].vblank_interrupt && !cpunum_is_suspended(cpunum, SUSPEND_REASON_HALT | SUSPEND_REASON_RESET | SUSPEND_REASON_DISABLE))
-					{
+					if (Machine->drv->cpu[cpunum].vblank_interrupt && !cpunum_is_suspended(cpunum, SUSPEND_REASON_HALT | SUSPEND_REASON_RESET | SUSPEND_REASON_DISABLE)) {
 						cpuintrf_push_context(cpunum);
 						(*Machine->drv->cpu[cpunum].vblank_interrupt)();
 						cpuintrf_pop_context();
@@ -1204,15 +1039,13 @@ static void cpu_vblankcallback(int param)
 				mame_timer_adjust(cpu[cpunum].vblankint_timer, time_never, 0, time_never);
 			}
 		}
-
 		/* else reset the VBLANK timer if this is going to be a real VBLANK */
 		else if (vblank_countdown == 1)
 			mame_timer_adjust(cpu[cpunum].vblankint_timer, time_never, 0, time_never);
 	}
 
 	/* is it a real VBLANK? */
-	if (!--vblank_countdown)
-	{
+	if (!--vblank_countdown) {
 		/* do we update the screen now? */
 		if (!(Machine->drv->video_attributes & VIDEO_UPDATE_AFTER_VBLANK))
 			updatescreen();
@@ -1232,8 +1065,6 @@ static void cpu_vblankcallback(int param)
 #endif
 	}
 }
-
-
 
 static void cpu_updatecallback(int param)
 {
@@ -1256,8 +1087,6 @@ static void cpu_updatecallback(int param)
 	mame_timer_adjust(refresh_timer, time_never, 0, time_never);
 }
 
-
-
 /**
  * Callback for timed interrupts
  * (not tied to a VBLANK)
@@ -1265,22 +1094,17 @@ static void cpu_updatecallback(int param)
 static void cpu_timedintcallback(int param)
 {
 	/* bail if there is no routine */
-	if (Machine->drv->cpu[param].timed_interrupt && !cpunum_is_suspended(param, SUSPEND_REASON_HALT | SUSPEND_REASON_RESET | SUSPEND_REASON_DISABLE))
-	{
+	if (Machine->drv->cpu[param].timed_interrupt && !cpunum_is_suspended(param, SUSPEND_REASON_HALT | SUSPEND_REASON_RESET | SUSPEND_REASON_DISABLE)) {
 		cpuintrf_push_context(param);
 		(*Machine->drv->cpu[param].timed_interrupt)();
 		cpuintrf_pop_context();
 	}
 }
 
-
-
 static void cpu_timeslicecallback(int param)
 {
 	cpu_trigger(TRIGGER_TIMESLICE);
 }
-
-
 
 /**
  * Callback to end a temporary
@@ -1291,8 +1115,6 @@ static void end_interleave_boost(int param)
 	mame_timer_adjust(interleave_boost_timer, time_never, 0, time_never);
 	LOG(("end_interleave_boost\n"));
 }
-
-
 
 /**
  * Compute the "perfect" interleave
@@ -1306,15 +1128,12 @@ static void compute_perfect_interleave(void)
 	/* start with a huge time factor and find the 2nd smallest cycle time */
 	perfect_interleave = time_zero;
 	perfect_interleave.subseconds = MAX_SUBSECONDS - 1;
-	for (cpunum = 1; Machine->drv->cpu[cpunum].cpu_type != CPU_DUMMY; cpunum++)
-	{
+	for (cpunum = 1; Machine->drv->cpu[cpunum].cpu_type != CPU_DUMMY; cpunum++) {
 		/* find the 2nd smallest cycle interval */
-		if (subseconds_per_cycle[cpunum] < smallest)
-		{
+		if (subseconds_per_cycle[cpunum] < smallest) {
 			perfect_interleave.subseconds = smallest;
 			smallest = subseconds_per_cycle[cpunum];
-		}
-		else if (subseconds_per_cycle[cpunum] < perfect_interleave.subseconds)
+		} else if (subseconds_per_cycle[cpunum] < perfect_interleave.subseconds)
 			perfect_interleave.subseconds = subseconds_per_cycle[cpunum];
 	}
 
@@ -1324,8 +1143,6 @@ static void compute_perfect_interleave(void)
 
 	LOG(("Perfect interleave = %.9f, smallest = %.9f\n", mame_time_to_double(perfect_interleave), SUBSECONDS_TO_DOUBLE(smallest)));
 }
-
-
 
 static void cpu_inittimers(void)
 {
@@ -1352,8 +1169,7 @@ static void cpu_inittimers(void)
 
 	/* find the CPU with the maximum interrupts per frame */
 	max = 1;
-	for (cpunum = 0; cpunum < cpu_gettotalcpu(); cpunum++)
-	{
+	for (cpunum = 0; cpunum < cpu_gettotalcpu(); cpunum++) {
 		ipf = Machine->drv->cpu[cpunum].vblank_interrupts_per_frame;
 		if (ipf > max)
 			max = ipf;
@@ -1361,10 +1177,8 @@ static void cpu_inittimers(void)
 
 	/* now find the LCD with the rest of the CPUs (brute force - these numbers aren't huge) */
 	vblank_multiplier = max;
-	while (1)
-	{
-		for (cpunum = 0; cpunum < cpu_gettotalcpu(); cpunum++)
-		{
+	while (1) {
+		for (cpunum = 0; cpunum < cpu_gettotalcpu(); cpunum++) {
 			ipf = Machine->drv->cpu[cpunum].vblank_interrupts_per_frame;
 			if (ipf > 0 && (vblank_multiplier % ipf) != 0)
 				break;
@@ -1375,8 +1189,7 @@ static void cpu_inittimers(void)
 	}
 
 	/* initialize the countdown timers and intervals */
-	for (cpunum = 0; cpunum < cpu_gettotalcpu(); cpunum++)
-	{
+	for (cpunum = 0; cpunum < cpu_gettotalcpu(); cpunum++) {
 		ipf = Machine->drv->cpu[cpunum].vblank_interrupts_per_frame;
 		if (ipf > 0)
 			cpu[cpunum].vblankint_countdown = cpu[cpunum].vblankint_multiplier = vblank_multiplier / ipf;
@@ -1398,8 +1211,7 @@ static void cpu_inittimers(void)
 	 */
 
 	/* start the CPU interrupt timers */
-	for (cpunum = 0; cpunum < cpu_gettotalcpu(); cpunum++)
-	{
+	for (cpunum = 0; cpunum < cpu_gettotalcpu(); cpunum++) {
 		ipf = Machine->drv->cpu[cpunum].vblank_interrupts_per_frame;
 
 		/* compute the average number of cycles per interrupt */
@@ -1409,8 +1221,7 @@ static void cpu_inittimers(void)
 		cpu[cpunum].vblankint_timer = mame_timer_alloc(NULL);
 
 		/* see if we need to allocate a CPU timer */
-		if (Machine->drv->cpu[cpunum].timed_interrupt_period)
-		{
+		if (Machine->drv->cpu[cpunum].timed_interrupt_period) {
 			cpu[cpunum].timedint_period = double_to_mame_time(Machine->drv->cpu[cpunum].timed_interrupt_period);
 			cpu[cpunum].timedint_timer = mame_timer_alloc(cpu_timedintcallback);
 			mame_timer_adjust(cpu[cpunum].timedint_timer, cpu[cpunum].timedint_period, cpunum, cpu[cpunum].timedint_period);
@@ -1423,8 +1234,7 @@ static void cpu_inittimers(void)
 	 * positive time. That time will be the time of the first VBLANK timer callback
 	 */
 	first_time = add_mame_times(double_to_mame_time(-TIME_IN_USEC(Machine->drv->vblank_duration)), vblank_period);
-	while (compare_mame_times(first_time, time_zero) < 0)
-	{
+	while (compare_mame_times(first_time, time_zero) < 0) {
 		cpu_vblankcallback(-1);
 		first_time = add_mame_times(first_time, vblank_period);
 	}

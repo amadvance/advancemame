@@ -59,7 +59,7 @@
  * both the counters and their inline updates in generated code.
  */
 #define JIT_CACHE_POLICY_ROUND_ROBIN 0
-#define JIT_CACHE_POLICY_TREE_PLRU 1
+#define JIT_CACHE_POLICY_TREE_PLRU   1
 #ifndef JIT_CACHE_POLICY
 #define JIT_CACHE_POLICY JIT_CACHE_POLICY_ROUND_ROBIN
 #endif
@@ -96,9 +96,8 @@
 #define JIT_CACHE_COUNT(field) ((void)0)
 #endif
 
-struct jit_cache
-{
-	struct jit_block *table;
+struct jit_cache {
+	struct jit_block* table;
 #if JIT_CACHE_WAYS > 1
 #if JIT_CACHE_POLICY == JIT_CACHE_POLICY_TREE_PLRU
 	UINT8 tree[JIT_CACHE_SETS];
@@ -107,8 +106,7 @@ struct jit_cache
 #endif
 #endif
 #if JIT_CACHE_STATS
-	struct
-	{
+	struct {
 		UINT64 lookups, hits, misses, negative_hits;
 		UINT64 insertions, evictions, invalidations, flushes;
 		UINT64 chain_lookups, chain_hits, chain_misses, chain_negative_hits, short_slices;
@@ -149,12 +147,12 @@ static inline UINT8 jit_cache_tree_bits(int way)
 #endif
 }
 
-static inline void jit_cache_touch(struct jit_cache *cache, UINT32 index, int way)
+static inline void jit_cache_touch(struct jit_cache* cache, UINT32 index, int way)
 {
 	cache->tree[index] = (cache->tree[index] & ~jit_cache_tree_mask(way)) | jit_cache_tree_bits(way);
 }
 
-static inline int jit_cache_victim(struct jit_cache *cache, UINT32 index)
+static inline int jit_cache_victim(struct jit_cache* cache, UINT32 index)
 {
 	UINT8 tree = cache->tree[index];
 #if JIT_CACHE_WAYS == 2
@@ -169,9 +167,9 @@ static inline int jit_cache_victim(struct jit_cache *cache, UINT32 index)
 /**
  * Uncounted probe for invalidation and other maintenance.
  */
-static inline struct jit_block *jit_cache_probe(struct jit_cache *cache, UINT32 pc)
+static inline struct jit_block* jit_cache_probe(struct jit_cache* cache, UINT32 pc)
 {
-	struct jit_block *set = &cache->table[jit_cache_set(pc) * JIT_CACHE_WAYS];
+	struct jit_block* set = &cache->table[jit_cache_set(pc) * JIT_CACHE_WAYS];
 	int way;
 	for (way = 0; way < JIT_CACHE_WAYS; way++)
 		if (set[way].valid && set[way].pc == pc)
@@ -179,12 +177,11 @@ static inline struct jit_block *jit_cache_probe(struct jit_cache *cache, UINT32 
 	return NULL;
 }
 
-static inline struct jit_block *jit_cache_find(struct jit_cache *cache, UINT32 pc)
+static inline struct jit_block* jit_cache_find(struct jit_cache* cache, UINT32 pc)
 {
-	struct jit_block *block = jit_cache_probe(cache, pc);
+	struct jit_block* block = jit_cache_probe(cache, pc);
 	JIT_CACHE_COUNT(lookups);
-	if (block)
-	{
+	if (block) {
 #if JIT_CACHE_WAYS > 1 && JIT_CACHE_POLICY == JIT_CACHE_POLICY_TREE_PLRU
 		UINT32 index = jit_cache_set(pc);
 		jit_cache_touch(cache, index, (int)(block - &cache->table[index * JIT_CACHE_WAYS]));
@@ -192,13 +189,12 @@ static inline struct jit_block *jit_cache_find(struct jit_cache *cache, UINT32 p
 		JIT_CACHE_COUNT(hits);
 		if (!block->len)
 			JIT_CACHE_COUNT(negative_hits);
-	}
-	else
+	} else
 		JIT_CACHE_COUNT(misses);
 	return block;
 }
 
-static void jit_cache_drop(struct jit_block *block)
+static void jit_cache_drop(struct jit_block* block)
 {
 	if (block->code)
 		sljit_free_code(block->code, NULL);
@@ -209,17 +205,16 @@ static void jit_cache_drop(struct jit_block *block)
  * Reserve only after the CPU has decided that compilation is allowed.
  * No compiled block may be executing while a slot is dropped or reused.
  */
-static inline struct jit_block *jit_cache_reserve(struct jit_cache *cache, UINT32 pc)
+static inline struct jit_block* jit_cache_reserve(struct jit_cache* cache, UINT32 pc)
 {
 	UINT32 index = jit_cache_set(pc);
-	struct jit_block *set = &cache->table[index * JIT_CACHE_WAYS];
+	struct jit_block* set = &cache->table[index * JIT_CACHE_WAYS];
 	int way;
 	JIT_CACHE_COUNT(insertions);
 	for (way = 0; way < JIT_CACHE_WAYS; way++)
 		if (!set[way].valid)
 			break;
-	if (way == JIT_CACHE_WAYS)
-	{
+	if (way == JIT_CACHE_WAYS) {
 #if JIT_CACHE_WAYS > 1
 #if JIT_CACHE_POLICY == JIT_CACHE_POLICY_TREE_PLRU
 		way = jit_cache_victim(cache, index);
@@ -239,7 +234,7 @@ static inline struct jit_block *jit_cache_reserve(struct jit_cache *cache, UINT3
 	return &set[way];
 }
 
-static void jit_cache_clear(struct jit_cache *cache)
+static void jit_cache_clear(struct jit_cache* cache)
 {
 	int i;
 	if (!cache->table)
@@ -257,18 +252,17 @@ static void jit_cache_clear(struct jit_cache *cache)
 }
 
 #if defined(JIT_CACHE_INVALIDATE) && JIT_CACHE_INVALIDATE
-static void jit_cache_invalidate(struct jit_cache *cache, UINT32 pc)
+static void jit_cache_invalidate(struct jit_cache* cache, UINT32 pc)
 {
-	struct jit_block *block = jit_cache_probe(cache, pc);
-	if (block)
-	{
+	struct jit_block* block = jit_cache_probe(cache, pc);
+	if (block) {
 		jit_cache_drop(block);
 		JIT_CACHE_COUNT(invalidations);
 	}
 }
 #endif
 
-static void jit_cache_init(struct jit_cache *cache)
+static void jit_cache_init(struct jit_cache* cache)
 {
 	cache->table = calloc(JIT_TABLE_SIZE, sizeof(*cache->table));
 #if JIT_CACHE_WAYS > 1
@@ -283,11 +277,10 @@ static void jit_cache_init(struct jit_cache *cache)
 #endif
 }
 
-static void jit_cache_exit(struct jit_cache *cache)
+static void jit_cache_exit(struct jit_cache* cache)
 {
 #if JIT_CACHE_STATS
-	if (cache->table)
-	{
+	if (cache->table) {
 		double lookups = (double)cache->stats.lookups + (double)cache->stats.chain_lookups;
 		double hits = (double)cache->stats.hits + (double)cache->stats.chain_hits;
 #define JIT_CACHE_PRINT(field) fprintf(stderr, " " #field "=%llu", (unsigned long long)cache->stats.field)
@@ -316,7 +309,7 @@ static void jit_cache_exit(struct jit_cache *cache)
 
 #if JIT_CACHE_CHAIN
 #if JIT_CACHE_STATS
-static void jit_cache_emit_count(struct sljit_compiler *C, UINT64 *counter)
+static void jit_cache_emit_count(struct sljit_compiler* C, UINT64* counter)
 {
 #if defined(SLJIT_64BIT_ARCHITECTURE) && SLJIT_64BIT_ARCHITECTURE
 	sljit_emit_op2(C, SLJIT_ADD, SLJIT_MEM0(), (sljit_sw)counter, SLJIT_MEM0(), (sljit_sw)counter, SLJIT_IMM, 1);
@@ -338,28 +331,25 @@ static void jit_cache_emit_count(struct sljit_compiler *C, UINT64 *counter)
  * required), holding the set's tree pointer across the way probes.
  * All blocks must share a prologue; entry points follow that prologue.
  */
-static void jit_cache_emit_chain(struct jit_cache *cache, struct sljit_compiler *C, sljit_s32 src, sljit_sw srcw,
+static void jit_cache_emit_chain(struct jit_cache* cache, struct sljit_compiler* C, sljit_s32 src, sljit_sw srcw,
 	sljit_s32 cycles, sljit_sw cyclesw)
 {
-	struct sljit_jump *done[JIT_CACHE_WAYS * 3];
-	struct sljit_jump *next[2], *found;
-	struct sljit_label *out;
+	struct sljit_jump* done[JIT_CACHE_WAYS * 3];
+	struct sljit_jump* next[2], * found;
+	struct sljit_label* out;
 	int way, i, ndone = 0;
 
 	if (src == SLJIT_IMM && ((UINT32)srcw & ((1 << JIT_CACHE_PC_SHIFT) - 1)))
 		return;
 	JIT_CACHE_EMIT_COUNT(chain_lookups);
-	if (src == SLJIT_IMM)
-	{
+	if (src == SLJIT_IMM) {
 		sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_R1, 0, SLJIT_IMM,
-			(sljit_sw)&cache->table[jit_cache_set((UINT32)srcw) * JIT_CACHE_WAYS]);
+			(sljit_sw) & cache->table[jit_cache_set((UINT32)srcw) * JIT_CACHE_WAYS]);
 #if JIT_CACHE_WAYS > 1 && JIT_CACHE_POLICY == JIT_CACHE_POLICY_TREE_PLRU
 		sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_R3, 0, SLJIT_IMM,
-			(sljit_sw)&cache->tree[jit_cache_set((UINT32)srcw)]);
+			(sljit_sw) & cache->tree[jit_cache_set((UINT32)srcw)]);
 #endif
-	}
-	else
-	{
+	} else {
 		sljit_emit_op2(C, SLJIT_LSHR32, SLJIT_R1, 0, src, srcw, SLJIT_IMM, JIT_CACHE_PC_SHIFT);
 #if JIT_CACHE_XOR_SHIFT
 		sljit_emit_op2(C, SLJIT_LSHR32, SLJIT_R2, 0, src, srcw, SLJIT_IMM, JIT_CACHE_XOR_SHIFT);
@@ -373,8 +363,7 @@ static void jit_cache_emit_chain(struct jit_cache *cache, struct sljit_compiler 
 		sljit_emit_op2(C, SLJIT_MUL, SLJIT_R1, 0, SLJIT_R1, 0, SLJIT_IMM, JIT_CACHE_WAYS * sizeof(struct jit_block));
 		sljit_emit_op2(C, SLJIT_ADD, SLJIT_R1, 0, SLJIT_R1, 0, SLJIT_IMM, (sljit_sw)cache->table);
 	}
-	for (way = 0; way < JIT_CACHE_WAYS; way++)
-	{
+	for (way = 0; way < JIT_CACHE_WAYS; way++) {
 		sljit_emit_op1(C, SLJIT_MOV_U8, SLJIT_R2, 0, SLJIT_MEM1(SLJIT_R1), offsetof(struct jit_block, valid));
 		next[0] = sljit_emit_cmp(C, SLJIT_EQUAL, SLJIT_R2, 0, SLJIT_IMM, 0);
 		next[1] = sljit_emit_cmp(C, SLJIT_NOT_EQUAL | SLJIT_32, SLJIT_MEM1(SLJIT_R1), offsetof(struct jit_block, pc), src, srcw);
@@ -414,3 +403,4 @@ static void jit_cache_emit_chain(struct jit_cache *cache, struct sljit_compiler 
 		sljit_set_label(done[i], out);
 }
 #endif
+

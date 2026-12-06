@@ -13,25 +13,22 @@
 #include "streams.h"
 
 /* private area */
-typedef struct _SID6581
-{
-    sound_stream *mixer_channel; /* mame stream/ mixer channel */
+typedef struct _SID6581 {
+	sound_stream* mixer_channel; /* mame stream/ mixer channel */
 
-    int (*ad_read) (int which);
-    SIDTYPE type;
-    UINT32 clock;
+	int (*ad_read) (int which);
+	SIDTYPE type;
+	UINT32 clock;
 
-    UINT16 PCMfreq; /* samplerate of the current systems soundcard/DAC */
-    UINT32 PCMsid, PCMsidNoise;
+	UINT16 PCMfreq; /* samplerate of the current systems soundcard/DAC */
+	UINT32 PCMsid, PCMsidNoise;
 
 	int reg[0x20];
 
 	UINT8 masterVolume;
 	UINT16 masterVolumeAmplIndex;
 
-
-	struct
-	{
+	struct {
 		bool Enabled;
 		UINT8 Type, CurType;
 		float Dy, ResDy;
@@ -39,23 +36,23 @@ typedef struct _SID6581
 	} filter;
 
 	sidOperator optr1, optr2, optr3;
-    int optr3_outputmask;
+	int optr3_outputmask;
 } SID6581;
 
-void sid6581_init (SID6581 *This);
+void sid6581_init(SID6581* This);
 
-bool sidEmuReset(SID6581 *This);
+bool sidEmuReset(SID6581* This);
 
-int sid6581_port_r (SID6581 *This, int offset);
-void sid6581_port_w (SID6581 *This, int offset, int data);
+int sid6581_port_r(SID6581* This, int offset);
+void sid6581_port_w(SID6581* This, int offset, int data);
 
-void sid_set_type(SID6581 *This, SIDTYPE type);
+void sid_set_type(SID6581* This, SIDTYPE type);
 
 void initMixerEngine(void);
 void filterTableInit(void);
 extern void MixerInit(bool threeVoiceAmplify);
 
-void sidEmuFillBuffer(SID6581 *This, stream_sample_t *buffer, UINT32 bufferLen );
-
+void sidEmuFillBuffer(SID6581* This, stream_sample_t* buffer, UINT32 bufferLen);
 
 #endif
+

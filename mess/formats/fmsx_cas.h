@@ -12,3 +12,4 @@
 CASSETTE_FORMATLIST_EXTERN(fmsx_cassette_formats);
 
 #endif /* FMSX_CAS_H */
+

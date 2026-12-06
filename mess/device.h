@@ -12,10 +12,9 @@
 #include "fileio.h"
 #include "mamecore.h"
 
-#define MAX_DEV_INSTANCES	5
+#define MAX_DEV_INSTANCES 5
 
-enum
-{
+enum {
 	DEVINFO_CREATE_OPTMAX = 32,
 
 	/* the following bits of info are returned as 64-bit signed integers */
@@ -32,7 +31,7 @@ enum
 	DEVINFO_INT_NOT_WORKING,
 	DEVINFO_INT_CREATE_OPTCOUNT,
 
-	DEVINFO_INT_DEV_SPECIFIC = 0x08000,					/* R/W: Device-specific values start here */
+	DEVINFO_INT_DEV_SPECIFIC = 0x08000, /* R/W: Device-specific values start here */
 
 	/* the following bits of info are returned as pointers to data or functions */
 	DEVINFO_PTR_FIRST = 0x10000,
@@ -49,9 +48,9 @@ enum
 	DEVINFO_PTR_GET_DISPOSITIONS,
 	DEVINFO_PTR_CREATE_OPTGUIDE,
 	DEVINFO_PTR_CREATE_OPTSPEC,
-	DEVINFO_PTR_VALIDITY_CHECK = DEVINFO_PTR_CREATE_OPTSPEC + DEVINFO_CREATE_OPTMAX,	/* R/O: int (*validity_check)(const device_class *devclass) */
+	DEVINFO_PTR_VALIDITY_CHECK = DEVINFO_PTR_CREATE_OPTSPEC + DEVINFO_CREATE_OPTMAX, /* R/O: int (*validity_check)(const device_class *devclass) */
 
-	DEVINFO_PTR_DEV_SPECIFIC = 0x18000,					/* R/W: Device-specific values start here */
+	DEVINFO_PTR_DEV_SPECIFIC = 0x18000, /* R/W: Device-specific values start here */
 
 	/* the following bits of info are returned as NULL-terminated strings */
 	DEVINFO_STR_FIRST = 0x20000,
@@ -68,38 +67,36 @@ enum
 	DEVINFO_STR_SHORT_NAME = DEVINFO_STR_NAME + DEVINFO_CREATE_OPTMAX,
 	DEVINFO_STR_DESCRIPTION = DEVINFO_STR_SHORT_NAME + MAX_DEV_INSTANCES,
 
-	DEVINFO_STR_DEV_SPECIFIC = 0x28000,					/* R/W: Device-specific values start here */
+	DEVINFO_STR_DEV_SPECIFIC = 0x28000, /* R/W: Device-specific values start here */
 
 	/* the following bits of info are returned as doubles */
 	DEVINFO_FLOAT_FIRST = 0x30000,
 
-	DEVINFO_FLOAT_DEV_SPECIFIC = 0x38000				/* R/W: Device-specific values start here */
+	DEVINFO_FLOAT_DEV_SPECIFIC = 0x38000 /* R/W: Device-specific values start here */
 };
-
 
 struct IODevice;
 
-typedef int (*device_init_handler)(mess_image *img);
-typedef void (*device_exit_handler)(mess_image *img);
-typedef int (*device_load_handler)(mess_image *img, mame_file *fp);
-typedef int (*device_create_handler)(mess_image *img, mame_file *fp, int format_type, option_resolution *format_options);
-typedef void (*device_unload_handler)(mess_image *img);
-typedef int (*device_verify_handler)(const UINT8 *buf, size_t size);
-typedef void (*device_partialhash_handler)(char *, const unsigned char *, unsigned long, unsigned int);
-typedef void (*device_getdispositions_handler)(const struct IODevice *dev, int id,
-	unsigned int *readable, unsigned int *writeable, unsigned int *creatable);
-typedef void (*device_display_handler)(mess_image *img);
-typedef const char *(*device_getname_handler)(const struct IODevice *dev, int id, char *buf, size_t bufsize);
+typedef int (*device_init_handler)(mess_image* img);
+typedef void (*device_exit_handler)(mess_image* img);
+typedef int (*device_load_handler)(mess_image* img, mame_file* fp);
+typedef int (*device_create_handler)(mess_image* img, mame_file* fp, int format_type, option_resolution* format_options);
+typedef void (*device_unload_handler)(mess_image* img);
+typedef int (*device_verify_handler)(const UINT8* buf, size_t size);
+typedef void (*device_partialhash_handler)(char*, const unsigned char*, unsigned long, unsigned int);
+typedef void (*device_getdispositions_handler)(const struct IODevice* dev, int id,
+	unsigned int* readable, unsigned int* writeable, unsigned int* creatable);
+typedef void (*device_display_handler)(mess_image* img);
+typedef const char*(*device_getname_handler)(const struct IODevice* dev, int id, char* buf, size_t bufsize);
 
 struct _device_class;
 
-union devinfo
-{
-	INT64	i;											/* generic integers */
-	void *	p;											/* generic pointers */
-	genf *  f;											/* generic function pointers */
-	char *s;											/* generic strings */
-	double	d;											/* generic floating points */
+union devinfo {
+	INT64 i;  /* generic integers */
+	void* p;  /* generic pointers */
+	genf* f;  /* generic function pointers */
+	char* s;  /* generic strings */
+	double d; /* generic floating points */
 
 	device_init_handler init;
 	device_exit_handler exit;
@@ -114,20 +111,17 @@ union devinfo
 	device_display_handler display;
 	device_getname_handler name;
 
-	int (*validity_check)(const struct _device_class *devclass);
+	int (*validity_check)(const struct _device_class* devclass);
 };
 
-typedef void (*device_getinfo_handler)(const struct _device_class *devclass, UINT32 state, union devinfo *info);
+typedef void (*device_getinfo_handler)(const struct _device_class* devclass, UINT32 state, union devinfo* info);
 
-typedef struct _device_class
-{
+typedef struct _device_class {
 	device_getinfo_handler get_info;
-	const game_driver *gamedrv;
+	const game_driver* gamedrv;
 } device_class;
 
-
-
-INLINE INT64 device_get_info_int(const device_class *devclass, UINT32 state)
+INLINE INT64 device_get_info_int(const device_class* devclass, UINT32 state)
 {
 	union devinfo info;
 	info.i = 0;
@@ -135,9 +129,7 @@ INLINE INT64 device_get_info_int(const device_class *devclass, UINT32 state)
 	return info.i;
 }
 
-
-
-INLINE void *device_get_info_ptr(const device_class *devclass, UINT32 state)
+INLINE void* device_get_info_ptr(const device_class* devclass, UINT32 state)
 {
 	union devinfo info;
 	info.p = NULL;
@@ -145,7 +137,7 @@ INLINE void *device_get_info_ptr(const device_class *devclass, UINT32 state)
 	return info.p;
 }
 
-INLINE genf *device_get_info_fct(const device_class *devclass, UINT32 state)
+INLINE genf* device_get_info_fct(const device_class* devclass, UINT32 state)
 {
 	union devinfo info;
 	info.f = NULL;
@@ -153,7 +145,7 @@ INLINE genf *device_get_info_fct(const device_class *devclass, UINT32 state)
 	return info.f;
 }
 
-INLINE const char *device_get_info_string(const device_class *devclass, UINT32 state)
+INLINE const char* device_get_info_string(const device_class* devclass, UINT32 state)
 {
 	union devinfo info;
 	info.s = NULL;
@@ -161,7 +153,7 @@ INLINE const char *device_get_info_string(const device_class *devclass, UINT32 s
 	return info.s;
 }
 
-INLINE double device_get_info_double(const device_class *devclass, UINT32 state)
+INLINE double device_get_info_double(const device_class* devclass, UINT32 state)
 {
 	union devinfo info;
 	info.d = 0.0;
@@ -169,57 +161,50 @@ INLINE double device_get_info_double(const device_class *devclass, UINT32 state)
 	return info.d;
 }
 
-INLINE char *device_temp_str(void)
+INLINE char* device_temp_str(void)
 {
-	extern char *cpuintrf_temp_str(void);
+	extern char* cpuintrf_temp_str(void);
 	return cpuintrf_temp_str();
 }
 
-const char *device_instancename(const device_class *devclass, int id);
-const char *device_briefinstancename(const device_class *devclass, int id);
+const char* device_instancename(const device_class* devclass, int id);
+const char* device_briefinstancename(const device_class* devclass, int id);
 
-
-
-typedef enum
-{
+typedef enum {
 	/* List of all supported devices.  Refer to the device by these names only */
-	IO_CARTSLOT,	/*  0 - Cartridge Port, as found on most console and on some computers */
-	IO_FLOPPY,		/*  1 - Floppy Disk unit */
-	IO_HARDDISK,	/*  2 - Hard Disk unit */
-	IO_CYLINDER,	/*  3 - Magnetically-Coated Cylinder */
-	IO_CASSETTE,	/*  4 - Cassette Recorder (common on early home computers) */
-	IO_PUNCHCARD,	/*  5 - Card Puncher/Reader */
-	IO_PUNCHTAPE,	/*  6 - Tape Puncher/Reader (reels instead of punchcards) */
-	IO_PRINTER,		/*  7 - Printer device */
-	IO_SERIAL,		/*  8 - Generic Serial Port */
-	IO_PARALLEL,    /*  9 - Generic Parallel Port */
-	IO_SNAPSHOT,	/* 10 - Complete 'snapshot' of the state of the computer */
-	IO_QUICKLOAD,	/* 11 - Allow to load program/data into memory, without matching any actual device */
-	IO_MEMCARD,		/* 12 - Memory card */
-	IO_CDROM,		/* 13 - optical CD-ROM disc */
-	IO_COUNT		/* 14 - Total Number of IO_devices for searching */
+	IO_CARTSLOT,  /*  0 - Cartridge Port, as found on most console and on some computers */
+	IO_FLOPPY,    /*  1 - Floppy Disk unit */
+	IO_HARDDISK,  /*  2 - Hard Disk unit */
+	IO_CYLINDER,  /*  3 - Magnetically-Coated Cylinder */
+	IO_CASSETTE,  /*  4 - Cassette Recorder (common on early home computers) */
+	IO_PUNCHCARD, /*  5 - Card Puncher/Reader */
+	IO_PUNCHTAPE, /*  6 - Tape Puncher/Reader (reels instead of punchcards) */
+	IO_PRINTER,   /*  7 - Printer device */
+	IO_SERIAL,    /*  8 - Generic Serial Port */
+	IO_PARALLEL,  /*  9 - Generic Parallel Port */
+	IO_SNAPSHOT,  /* 10 - Complete 'snapshot' of the state of the computer */
+	IO_QUICKLOAD, /* 11 - Allow to load program/data into memory, without matching any actual device */
+	IO_MEMCARD,   /* 12 - Memory card */
+	IO_CDROM,     /* 13 - optical CD-ROM disc */
+	IO_COUNT      /* 14 - Total Number of IO_devices for searching */
 } iodevice_t;
 
-
-
-struct CreateImageOptions
-{
-	const char *name;
-	const char *description;
-	const char *extensions;
-	const char *optspec;
+struct CreateImageOptions {
+	const char* name;
+	const char* description;
+	const char* extensions;
+	const char* optspec;
 };
 
-struct IODevice
-{
+struct IODevice {
 	device_class devclass;
 
 	/* the basics */
-	const char *tag;
+	const char* tag;
 	iodevice_t type;
 	int position;
 	int count;
-	const char *file_extensions;
+	const char* file_extensions;
 
 	/* open dispositions */
 	unsigned int readable : 1;
@@ -238,38 +223,38 @@ struct IODevice
 	device_load_handler load;
 	device_create_handler create;
 	device_unload_handler unload;
-	int (*imgverify)(const UINT8 *buf, size_t size);
+	int (*imgverify)(const UINT8* buf, size_t size);
 	device_partialhash_handler partialhash;
-	void (*getdispositions)(const struct IODevice *dev, int id,
-		unsigned int *readable, unsigned int *writeable, unsigned int *creatable);
+	void (*getdispositions)(const struct IODevice* dev, int id,
+		unsigned int* readable, unsigned int* writeable, unsigned int* creatable);
 
 	/* cosmetic/UI callbacks */
-	void (*display)(mess_image *img);
-	const char *(*name)(const struct IODevice *dev, int id, char *buf, size_t bufsize);
+	void (*display)(mess_image* img);
+	const char*(*name)(const struct IODevice* dev, int id, char* buf, size_t bufsize);
 
 	/* image creation options */
-	const struct OptionGuide *createimage_optguide;
-	struct CreateImageOptions *createimage_options; 
+	const struct OptionGuide* createimage_optguide;
+	struct CreateImageOptions* createimage_options;
 };
 
-
 /* device naming */
-const char *device_typename(iodevice_t type);
-const char *device_brieftypename(iodevice_t type);
-int device_typeid(const char *name);
+const char* device_typename(iodevice_t type);
+const char* device_brieftypename(iodevice_t type);
+int device_typeid(const char* name);
 
 /* device allocation */
-struct IODevice *devices_allocate(const game_driver *gamedrv);
+struct IODevice* devices_allocate(const game_driver* gamedrv);
 
 /* device lookup */
-const struct IODevice *device_find_tag(const struct IODevice *devices, const char *tag);
-int device_count_tag(const struct IODevice *devices, const char *tag);
+const struct IODevice* device_find_tag(const struct IODevice* devices, const char* tag);
+int device_count_tag(const struct IODevice* devices, const char* tag);
 
 /* device lookup; both of these function assume only one of each type of device */
-const struct IODevice *device_find(const struct IODevice *devices, iodevice_t type);
+const struct IODevice* device_find(const struct IODevice* devices, iodevice_t type);
 int device_count(iodevice_t type);
 
 /* diagnostics */
 int device_valididtychecks(void);
 
 #endif /* DEVICE_H */
+

@@ -8,22 +8,20 @@
 #include "sound/discrete.h"
 
 /* Discrete Sound Input Nodes */
-#define QIX_DAC_DATA		NODE_01
-#define QIX_VOL_DATA		NODE_02
-#define QIX_VOL_DATA_L		NODE_03
-#define QIX_VOL_DATA_R		NODE_04
+#define QIX_DAC_DATA   NODE_01
+#define QIX_VOL_DATA   NODE_02
+#define QIX_VOL_DATA_L NODE_03
+#define QIX_VOL_DATA_R NODE_04
 
-
-WRITE8_HANDLER( qix_dac_w )
+WRITE8_HANDLER(qix_dac_w)
 {
 	discrete_sound_w(QIX_DAC_DATA, data);
 }
 
-WRITE8_HANDLER( qix_vol_w )
+WRITE8_HANDLER(qix_vol_w)
 {
 	discrete_sound_w(QIX_VOL_DATA, data);
 }
-
 
 /*
  * This hardware is capable of independant L/R volume control,
@@ -38,13 +36,13 @@ WRITE8_HANDLER( qix_vol_w )
 static struct discrete_comp_adder_table qix_attn_table =
 {
 	DISC_COMP_P_RESISTOR, 0, 4,
-	{RES_K(22)+250, RES_K(10)+250, RES_K(5.6)+250, RES_K(3.3)+250}
+	{ RES_K(22) + 250, RES_K(10) + 250, RES_K(5.6) + 250, RES_K(3.3) + 250 }
 };
 
 DISCRETE_SOUND_START(qix_discrete_interface)
 	/* NODE */
-	DISCRETE_INPUTX_DATA(QIX_DAC_DATA, 128, -128*128, 128)
-	DISCRETE_INPUT_DATA (QIX_VOL_DATA)
+	DISCRETE_INPUTX_DATA(QIX_DAC_DATA, 128, -128 * 128, 128)
+	DISCRETE_INPUT_DATA(QIX_VOL_DATA)
 
 	/* Seperate the two 4-bit channels. */
 	DISCRETE_TRANSFORM3(QIX_VOL_DATA_L, 1, QIX_VOL_DATA, 16, 0x0f, "01/2&")
@@ -69,3 +67,4 @@ DISCRETE_SOUND_START(qix_discrete_interface)
 	DISCRETE_OUTPUT(NODE_13, 1)
 	DISCRETE_OUTPUT(NODE_23, 1)
 DISCRETE_SOUND_END
+

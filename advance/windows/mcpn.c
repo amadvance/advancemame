@@ -44,10 +44,10 @@
 /* include the CPN support */
 #include "lapi.c"
 
-#define RAW_MOUSE_MAX 8
-#define RAW_MOUSE_NAME_MAX 128
+#define RAW_MOUSE_MAX        8
+#define RAW_MOUSE_NAME_MAX   128
 #define RAW_MOUSE_BUTTON_MAX 8
-#define RAW_MOUSE_AXE_MAX 8
+#define RAW_MOUSE_AXE_MAX    8
 
 struct mouse_button_context {
 	unsigned code;
@@ -92,7 +92,8 @@ static adv_device DEVICE[] = {
 	{ 0, 0, 0 }
 };
 
-static void __cdecl mouseb_callback(int number, signed int dx, signed int dy, unsigned int buttons, int suspended){
+static void __cdecl mouseb_callback(int number, signed int dx, signed int dy, unsigned int buttons, int suspended)
+{
 	unsigned i;
 	struct raw_context* c;
 	POINT p;
@@ -170,8 +171,8 @@ static void mouseb_setup(struct mouse_item_context* item)
 		if (item->axe_mac < RAW_MOUSE_AXE_MAX) {
 			item->axe_map[item->axe_mac].code = axe_map[i].code;
 			switch (axe_map[i].code) {
-			case 0: item->axe_map[item->axe_mac].pvalue = &item->context.x; break;
-			case 1: item->axe_map[item->axe_mac].pvalue = &item->context.y; break;
+			case 0 : item->axe_map[item->axe_mac].pvalue = &item->context.x; break;
+			case 1 : item->axe_map[item->axe_mac].pvalue = &item->context.y; break;
 			}
 			sncpy(item->axe_map[item->axe_mac].name, sizeof(item->axe_map[item->axe_mac].name), axe_map[i].name);
 			++item->axe_mac;
@@ -266,14 +267,14 @@ static DWORD WINAPI mouseb_thread(void* arg)
 
 		r = WaitForSingleObjectEx(raw_state.forward_event, INFINITE, TRUE);
 		switch (r) {
-		case WAIT_OBJECT_0:
+		case WAIT_OBJECT_0 :
 			/* event signaled */
 			done = 1;
 			break;
-		case WAIT_IO_COMPLETION:
+		case WAIT_IO_COMPLETION :
 			/* APC callback */
 			break;
-		default:
+		default :
 			log_std(("WARNING:mouseb:cpn: thread WaitForSingleObjectEx() -> %d\n", (unsigned)r));
 			break;
 		}

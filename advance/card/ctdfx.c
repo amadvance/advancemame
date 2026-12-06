@@ -46,22 +46,22 @@ struct tdfx_id {
 	int div_max;
 	int p_min;
 	int p_max;
-	long ref; /* kHz */
+	long ref;     /* kHz */
 	long vco_min; /* kHz */
 	long vco_max; /* kHz */
 };
 
 /* Configuration */
 #define TDFX_CONF_UNSUPPORTED 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-#define TDFX_CONF_BANSHEE 1, 3, 257, 3, 65, 0, 3, 14318, 96000, 270000
-#define TDFX_CONF_VOODOO3 1, 3, 257, 3, 65, 0, 3, 14318, 96000, 300000
-#define TDFX_CONF_VOODOO5 1, 3, 257, 3, 65, 0, 3, 14318, 96000, 350000
+#define TDFX_CONF_BANSHEE     1, 3, 257, 3, 65, 0, 3, 14318, 96000, 270000
+#define TDFX_CONF_VOODOO3     1, 3, 257, 3, 65, 0, 3, 14318, 96000, 300000
+#define TDFX_CONF_VOODOO5     1, 3, 257, 3, 65, 0, 3, 14318, 96000, 350000
 
 static struct tdfx_id tdfx_id_list[] = {
-{ 0x0003, "3dfx Banshee", TDFX_CONF_BANSHEE },
-{ 0x0005, "3dfx Voodoo3", TDFX_CONF_VOODOO3 },
-{ 0x0009, "3dfx Voodoo5", TDFX_CONF_VOODOO5 },
-{ 0, 0, TDFX_CONF_UNSUPPORTED }
+	{ 0x0003, "3dfx Banshee", TDFX_CONF_BANSHEE },
+	{ 0x0005, "3dfx Voodoo3", TDFX_CONF_VOODOO3 },
+	{ 0x0009, "3dfx Voodoo5", TDFX_CONF_VOODOO5 },
+	{ 0, 0, TDFX_CONF_UNSUPPORTED }
 };
 
 static int tdfx_io_base;
@@ -77,7 +77,7 @@ static void tdfx_doublescan_set(int flag)
 	if (flag == 0) {
 		d0 = card_inl(tdfx_io_base + 0x5C) & ~0x10;
 		card_outl(tdfx_io_base + 0x5C, d0);
-	}else{
+	} else {
 		d0 = card_inl(tdfx_io_base + 0x5C) | 0x10;
 		card_outl(tdfx_io_base + 0x5C, d0);
 	}
@@ -92,7 +92,7 @@ static void tdfx_dac_mode_set(int flag)
 	card_outl(tdfx_io_base + 0x4C, d0);
 }
 
-static void tdfx_screen_size_set(card_crtc STACK_PTR *cp, const card_mode STACK_PTR* cm)
+static void tdfx_screen_size_set(card_crtc STACK_PTR* cp, const card_mode STACK_PTR* cm)
 {
 	int width;
 	int height;
@@ -131,17 +131,17 @@ static void tdfx_pll_set(void)
 	card_out(0x3C2, d0);
 }
 
-static void tdfx_ext_set(card_crtc STACK_PTR *cp)
+static void tdfx_ext_set(card_crtc STACK_PTR* cp)
 {
 	DWORD d0;
 
 	d0 = 0;
 	d0 = card_bitmov(d0, 0, (cp->HTotal >> 3) - 5, 8);
 	d0 = card_bitmov(d0, 2, (cp->HDisp >> 3) - 1, 8);
-	d0 = card_bitmov(d0, 4, (cp->HBStart >> 3) , 8);
-	d0 = card_bitmov(d0, 5, (cp->HBEnd >> 3) , 6);
-	d0 = card_bitmov(d0, 6, (cp->HSStart >> 3) , 8);
-	d0 = card_bitmov(d0, 7, (cp->HSEnd >> 3) , 5);
+	d0 = card_bitmov(d0, 4, (cp->HBStart >> 3), 8);
+	d0 = card_bitmov(d0, 5, (cp->HBEnd >> 3), 6);
+	d0 = card_bitmov(d0, 6, (cp->HSStart >> 3), 8);
+	d0 = card_bitmov(d0, 7, (cp->HSEnd >> 3), 5);
 	card_crtc_set(0x1A, d0); /* ext horz reg */
 
 	d0 = 0;
@@ -177,13 +177,13 @@ int tdfx_detect(void)
 	int i;
 	DWORD reg;
 
-	if (pci_detect()!=0) {
+	if (pci_detect() != 0) {
 		CARD_LOG(("3dfx: PCI BIOS not installed.\n"));
 		return 0;
 	}
 
-	for(i=0;tdfx_id_list[i].name;++i) {
-		if (pci_find_device(0x0000121A, tdfx_id_list[i].value, 0, &tdfx_bus_device_func)==0)
+	for (i = 0; tdfx_id_list[i].name; ++i) {
+		if (pci_find_device(0x0000121A, tdfx_id_list[i].value, 0, &tdfx_bus_device_func) == 0)
 			break;
 	}
 
@@ -200,8 +200,8 @@ int tdfx_detect(void)
 
 	tdfx_card = tdfx_id_list + i;
 
-	if (pci_read_dword(tdfx_bus_device_func, 0x18, &reg)!=0) {
-		CARD_LOG(( "3dfx: pci_read_dword\n"));
+	if (pci_read_dword(tdfx_bus_device_func, 0x18, &reg) != 0) {
+		CARD_LOG(("3dfx: pci_read_dword\n"));
 		return 0;
 	}
 

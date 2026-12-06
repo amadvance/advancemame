@@ -55,12 +55,12 @@
  */
 typedef struct adv_string_struct {
 	char buffer_map0[1 << STR_MIN]; /**< First substring */
-	char* buffer_map[STR_MAX]; /**< Vector of substring */
-	unsigned buffer_mac; /**< Number of substrings */
-	unsigned current_mac; /**< Space used in the current substring */
-	unsigned current_max; /**< Total space in the current substring */
-	char* current; /**< Current substring */
-	unsigned result_mac; /**< Current length */
+	char* buffer_map[STR_MAX];      /**< Vector of substring */
+	unsigned buffer_mac;            /**< Number of substrings */
+	unsigned current_mac;           /**< Space used in the current substring */
+	unsigned current_max;           /**< Total space in the current substring */
+	char* current;                  /**< Current substring */
+	unsigned result_mac;            /**< Current length */
 } adv_string;
 
 /** \addtogroup String */
