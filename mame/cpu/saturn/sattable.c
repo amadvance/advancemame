@@ -33,7 +33,7 @@ static const int reg_right[]={B,C,A,C,A,B,C,D};
 static const int add_left[]={ A,B,C,D, 0,0,0,0, B,C,A,C };
 static const int add_right[]={ B,C,A,C, 0,0,0,0, A,B,C,D };
 static const int sub_left[]={A,B,C,D, 0,0,0,0, B,C,A,C, A,B,C,D};
-static const int sub_right[]={B,C,A,C, 0,0,0,0, A,B,C,D, A,B,C,D };
+static const int sub_right[]={B,C,A,C, 0,0,0,0, A,B,C,D, B,C,A,C };
 
 INLINE void saturn_instruction_0e(void)
 {
@@ -370,17 +370,17 @@ static void saturn_instruction_81(void)
 				saturn_add_const(A+reg, saturn.p, 1, READ_OP()+1);
 				break;
 			case 8: case 9: case 0xa: case 0xb:
-				saturn_sub_const(A+reg, saturn.p, 1, READ_OP()+1);
+				saturn_sub_const(A+(reg&3), saturn.p, 1, READ_OP()+1);
 				break;
 			}
 			break;
 		case 1:
 			switch (reg=READ_OP()) {
 			case 0: case 1: case 2: case 3:
-				saturn_add_const(A+reg, 1, saturn.p+1, READ_OP()+1);
+				saturn_add_const(A+reg, 0, saturn.p+1, READ_OP()+1);
 				break;
 			case 8: case 9: case 0xa: case 0xb:
-				saturn_sub_const(A+reg, 1, saturn.p+1, READ_OP()+1);
+				saturn_sub_const(A+(reg&3), 0, saturn.p+1, READ_OP()+1);
 				break;
 			}
 			break;
@@ -390,7 +390,7 @@ static void saturn_instruction_81(void)
 				saturn_add_const(A+reg, adr_af_begin[adr], adr_af_count[adr], READ_OP()+1);
 				break;
 			case 8: case 9: case 0xa: case 0xb:
-				saturn_sub_const(A+reg, adr_af_begin[adr], adr_af_count[adr], READ_OP()+1);
+				saturn_sub_const(A+(reg&3), adr_af_begin[adr], adr_af_count[adr], READ_OP()+1);
 				break;
 			}
 			break;
@@ -627,13 +627,13 @@ static void saturn_instruction_a(void)
 		switch (reg=READ_OP()) {
 		case 0: case 1: case 2: case 3:
 		case 8: case 9: case 0xa: case 0xb:
-			saturn_add(add_left[reg], 1, saturn.p+1, add_right[reg]);
+			saturn_add(add_left[reg], 0, saturn.p+1, add_right[reg]);
 			break;
 		case 4: case 5: case 6: case 7:
-			saturn_shift_left(A+(reg&3), 1, saturn.p+1);
+			saturn_shift_left(A+(reg&3), 0, saturn.p+1);
 			break;
 		case 0xc: case 0xd: case 0xe: case 0xf:
-			saturn_decrement(A+(reg&3), 1, saturn.p+1);
+			saturn_decrement(A+(reg&3), 0, saturn.p+1);
 			break;
 		}
 		break;
@@ -707,12 +707,12 @@ static void saturn_instruction_b(void)
 		switch(reg=READ_OP()) {
 		case 0: case 1: case 2: case 3:
 		case 8: case 9: case 0xa: case 0xb:
-			saturn_sub(sub_left[reg], saturn.p, 1, S64_READ_P(sub_right[reg]));
+			saturn_sub(sub_left[reg], saturn.p, 1, sub_right[reg]);
 			break;
 		case 4: case 5: case 6: case 7:
 			saturn_increment(A+(reg&3), saturn.p, 1); break; // a=a+1 p
 		case 0xc: case 0xd: case 0xe: case 0xf:
-			saturn_sub2(sub_left[reg], saturn.p, 1, S64_READ_P(sub_right[reg]));
+			saturn_sub2(sub_left[reg], saturn.p, 1, sub_right[reg]);
 			break;
 		}
 		break;
@@ -720,12 +720,12 @@ static void saturn_instruction_b(void)
 		switch(reg=READ_OP()) {
 		case 0: case 1: case 2: case 3:
 		case 8: case 9: case 0xa: case 0xb:
-			saturn_sub(sub_left[reg], 1, saturn.p+1, sub_right[reg]);
+			saturn_sub(sub_left[reg], 0, saturn.p+1, sub_right[reg]);
 			break;
 		case 4: case 5: case 6: case 7:
-			saturn_increment(A+(reg&3), 1, saturn.p+1); break; // a=a+1 wp
+			saturn_increment(A+(reg&3), 0, saturn.p+1); break; // a=a+1 wp
 		case 0xc: case 0xd: case 0xe: case 0xf:
-			saturn_sub2(sub_left[reg], 1, saturn.p+1, sub_right[reg]);
+			saturn_sub2(sub_left[reg], 0, saturn.p+1, sub_right[reg]);
 			break;
 		}
 		break;
@@ -893,13 +893,13 @@ static void saturn_instruction(void)
 		switch(reg=READ_OP()) {
 		case 0: case 1: case 2: case 3:
 		case 8: case 9: case 0xa: case 0xb:
-			saturn_sub(sub_left[reg], BEGIN_A, COUNT_A, S64_READ_A(sub_right[reg]));
+			saturn_sub(sub_left[reg], BEGIN_A, COUNT_A, sub_right[reg]);
 			break;
 		case 4: case 5: case 6: case 7:
 			saturn_increment(A+(reg&3), BEGIN_A, COUNT_A); 
 			break; // a=a+1 a
 		case 0xc: case 0xd: case 0xe: case 0xf:
-			saturn_sub2(sub_left[reg], BEGIN_A, COUNT_A, S64_READ_A(sub_right[reg]));
+			saturn_sub2(sub_left[reg], BEGIN_A, COUNT_A, sub_right[reg]);
 			break;
 		}
 		break;
