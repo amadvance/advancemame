@@ -1,5 +1,5 @@
 // license:BSD-3-Clause
-// copyright-holders:R. Belmont, David Haywood, Jesus Ramos
+// copyright-holders:R. Belmont, David Haywood, Jesus Ramos, Andrea Mazzoleni
 /***************************************************************************
 
     sh3jit.c
@@ -34,6 +34,14 @@
     block, and so does a state load.
 
 ***************************************************************************/
+
+/*
+    Differences from MAME:
+
+    Not in MAME, which runs the SH-3 in the SH-4 core with its UML recompiler
+    (src/devices/cpu/sh). This recompiler is built on sljit and gives the
+    same results of the interpreter, cycle for cycle.
+*/
 
 /* the sljit build shared by the recompilers decides where this one runs */
 #include "sljit_mame.h"

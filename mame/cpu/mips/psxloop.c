@@ -1,5 +1,5 @@
 // license:BSD-3-Clause
-// copyright-holders:smf, Aaron Giles
+// copyright-holders:smf, Aaron Giles, Andrea Mazzoleni
 /***************************************************************************
 
     psxloop.c
@@ -34,6 +34,12 @@
     from anything else (I/O, shared RAM) are never skipped over.
 
 ***************************************************************************/
+
+/*
+    Differences from MAME:
+
+    Not in MAME, which runs these loops one instruction at a time.
+*/
 
 #define LOOP_PURE		1
 #define LOOP_COUNT		2

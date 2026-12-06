@@ -1,5 +1,5 @@
 // license:BSD-3-Clause
-// copyright-holders:Aaron Giles
+// copyright-holders:Aaron Giles, Andrea Mazzoleni
 /*************************************************************************
 
     3dfx Voodoo Graphics SST-1/2 emulator
@@ -7,6 +7,26 @@
     emulator by Aaron Giles
 
 **************************************************************************/
+
+/*
+    Differences from MAME:
+
+    See voodoo.c. The rasterizer macros here also:
+    - clip the scanline before the pixel loop, counting the clipped pixels
+      as the per-pixel test does;
+    - leave out the TMUs that don't change the texel and the texture
+      combination of the identity equations;
+    - skip the blending of the opaque pixels when it doesn't change them;
+    - reuse the perspective lookup across the scanlines where its input is
+      constant;
+    - filter the textures and interpolate the colors with SSE2 and NEON
+      (voodsimd.h);
+    - point sample the filtered textures with the fast rendering
+      (misc_render);
+    - store the depth of the pipelined LFB writes as written, without the
+      W/Z conversion and the depth bias, else the Golden Tee Fore! golfer
+      fails the depth test and disappears.
+*/
 
 
 /*************************************

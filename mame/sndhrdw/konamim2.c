@@ -1,6 +1,25 @@
 // license:BSD-3-Clause
-// copyright-holders:Philip Bennett, Ryan Holtz
+// copyright-holders:Philip Bennett, Ryan Holtz, Andrea Mazzoleni
 /* 3DO M2 Bulldog audio DSP */
+
+/*
+    Differences from MAME:
+
+    Written in C from the MAME 3DO M2 Bulldog DSP (dspp.cpp) and adapted
+    to the 0.106 core. The DSP is not a CPU of the machine: it runs in this
+    module, catching up with the emulated time at each host access and at
+    each output sample (44100 Hz).
+
+    The DMA FIFO readiness is kept in bitmasks updated when the FIFO depth
+    crosses the threshold, instead of scanning the channels at each
+    instruction.
+
+    With the jit option, the arithmetic instructions are translated into
+    native code by konamim2jit.c, built on sljit, in place of the MAME UML
+    recompiler (dsppdrc.cpp), and the polling loop that waits for room in
+    the output FIFO is skipped up to the next sample, with the same state
+    as running it.
+*/
 
 #include "driver.h"
 #include "includes/konamim2.h"

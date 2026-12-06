@@ -1,5 +1,5 @@
 // license:BSD-3-Clause
-// copyright-holders:smf, Aaron Giles
+// copyright-holders:smf, Aaron Giles, Andrea Mazzoleni
 /***************************************************************************
 
     psxjit.c
@@ -37,6 +37,12 @@
     the translation cache, and so does a state load.
 
 ***************************************************************************/
+
+/*
+    Differences from MAME:
+
+    Not in MAME, which runs the PSX CPU only with the interpreter.
+*/
 
 /* the sljit build shared by the recompilers decides where this one runs */
 #include <stddef.h>

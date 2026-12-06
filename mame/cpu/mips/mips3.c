@@ -1,5 +1,5 @@
 // license:BSD-3-Clause
-// copyright-holders:Aaron Giles
+// copyright-holders:Aaron Giles, Andrea Mazzoleni
 /***************************************************************************
 
     mips3.c
@@ -21,6 +21,24 @@
 
     Indexed COP1X stores use the FS field for the source register, matching
     the MAME recompiler.
+
+    The MIPS III/IV code is translated by mips3jit.c, built on sljit, in
+    place of the MAME UML recompiler (mips3drc.cpp), when a driver enables
+    it with mips3_set_jit(). The recompiler checks the COP1 usability and
+    the FR mode at run time, so changing them doesn't flush its cache.
+
+    The fast RAM regions (mips3_add_fastram) are read and written directly
+    by the interpreter too, with optional read wait states.
+
+    The idle loop hotspots of the MAME 0.287 drivers (mips3_add_hotspot) add
+    the same extra cycles in the interpreter and in the recompiler. The
+    loops that poll the Cause register for an interrupt skip the whole
+    passes that still fit in the timeslice, with the same registers and
+    cycles (mips3_set_cause_poll_skip).
+
+    The Compare timer is rescheduled only when Count, Compare or the CPU
+    clock change, instead of at every timeslice, and also when it's more
+    than 100 ms away.
 */
 
 #include <math.h>

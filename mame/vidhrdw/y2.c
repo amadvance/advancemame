@@ -1,5 +1,5 @@
 // license:BSD-3-Clause
-// copyright-holders:Peter Wilhelmsen, R. Belmont, David Haywood
+// copyright-holders:Peter Wilhelmsen, R. Belmont, David Haywood, Andrea Mazzoleni
 /* SI Electronics System Board Y2 (2009). */
 
 /*
@@ -8,8 +8,14 @@
     Triangles use polylgcy custom extents and its scanline worker threads.
     Palettes are captured in polygon data; textures are sampled from RAM.
     Feedback draws wait for queued work and execute in scanline order.
-    The triangles of a list render in the background after its end (see
-    y2_poly_fence).
+    The triangles of a list render in the background after its end, in the
+    OSD async thread (POLYFLAG_ASYNC and y2_poly_fence), while the status
+    and the interrupt still say at once that the list is done. The games
+    touch the buffers and the textures of a list only after the frame is
+    shown, and the DMA and the movie decoder don't write them meanwhile, so
+    the driver waits for the rendering (y2_poly_flush) only at the video
+    update, at the start of the next geometry and render lists, at a change
+    of the render target, at the feedback draws and at reset.
     Unfiltered textured triangles on an RGB565 target with a 16-bit or no
     depth buffer (nearly all the pixels of KOF 2002 UM) use a specialized
     span with plane equations set up once per triangle, as FBNeo does with

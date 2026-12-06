@@ -1,5 +1,5 @@
 // license:BSD-3-Clause
-// copyright-holders:David Haywood, Paul Priest, Luca Elia, Andrea Bogazzi
+// copyright-holders:David Haywood, Paul Priest, Luca Elia, Andrea Bogazzi, Andrea Mazzoleni
 /* Jaleco MegaSystem 32 Video Hardware
 
    Ported from current MAME (ms32_v.cpp, ms32_sprite.cpp: David Haywood,
@@ -14,6 +14,14 @@
    - ROZ: 16x16 8bpp tiles, 128x128 tiles, per-line ("super") or whole
      screen rotation and zoom
    - ASCII (text): 8x8 8bpp tiles, 64x64 tiles
+*/
+
+/*
+    Differences from MAME:
+
+    The priority RAM lookups of the mixer are precomputed for each sprite
+    priority at every frame, and the lines without sprites are mixed
+    without them.
 */
 
 #include "driver.h"

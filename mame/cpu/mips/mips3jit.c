@@ -1,5 +1,5 @@
 // license:BSD-3-Clause
-// copyright-holders:Aaron Giles
+// copyright-holders:Aaron Giles, Andrea Mazzoleni
 /***************************************************************************
 
     mips3jit.c
@@ -43,6 +43,15 @@
     Off unless a driver enables it with mips3_set_jit().
 
 ***************************************************************************/
+
+/*
+    Differences from MAME:
+
+    Not in MAME, which translates the MIPS III code with its UML recompiler
+    (mips3drc.cpp). This recompiler is built on sljit, translates only the
+    instructions listed above and leaves everything else to the interpreter,
+    with the same timing.
+*/
 
 #if MIPS3_JIT_SUPPORTED
 
