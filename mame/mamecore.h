@@ -560,7 +560,11 @@ INLINE int gregorian_days_in_month(int month, int year)
 #if defined(__GNUC__) && (__GNUC__ >= 3)
 #define ATTR_UNUSED				__attribute__((__unused__))
 #define ATTR_NORETURN			__attribute__((noreturn))
+#ifdef __MINGW_PRINTF_FORMAT
+#define ATTR_PRINTF(x,y)		__attribute__((format(__MINGW_PRINTF_FORMAT, x, y)))
+#else
 #define ATTR_PRINTF(x,y)		__attribute__((format(printf, x, y)))
+#endif
 #define ATTR_MALLOC				__attribute__((malloc))
 #define ATTR_PURE				__attribute__((pure))
 #define ATTR_CONST				__attribute__((const))
