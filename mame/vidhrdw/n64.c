@@ -1707,7 +1707,9 @@ static void render_spans_32(int start, int end, int tilenum, int shade, int text
 					sst = st;
 				}
 
-				if (sr > 0xff) sr = 0xff;	if (sg > 0xff) sg = 0xff;	if (sb > 0xff) sb = 0xff;
+				if (sr > 0xff) sr = 0xff;
+				if (sg > 0xff) sg = 0xff;
+				if (sb > 0xff) sb = 0xff;
 
 				shade_color.r = sr; shade_color.g = sg; shade_color.b = sb; shade_color.a = sa;
 
@@ -1909,7 +1911,9 @@ static void render_spans_16(int start, int end, int tilenum, int shade, int text
 					sst = st;
 				}
 
-				if (sr > 0xff) sr = 0xff;	if (sg > 0xff) sg = 0xff;	if (sb > 0xff) sb = 0xff;
+				if (sr > 0xff) sr = 0xff;
+				if (sg > 0xff) sg = 0xff;
+				if (sb > 0xff) sb = 0xff;
 
 				shade_color.r = sr; shade_color.g = sg; shade_color.b = sb; shade_color.a = sa;
 

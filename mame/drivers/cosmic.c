@@ -294,7 +294,8 @@ static WRITE8_HANDLER( cosmica_sound_output_w )
 			break;
 
 		case 12:
-			if (data) sample_start(11,12, 0); break; /*Insert Coin*/
+				if (data) sample_start(11,12, 0);
+				break; /*Insert Coin*/
 		}
 	}
 

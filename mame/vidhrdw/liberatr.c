@@ -307,9 +307,9 @@ VIDEO_START( liberatr )
     liberatr_planet_segs[0] = 0;
     liberatr_planet_segs[1] = 0;
 
-    /* allocate a tmpbitmap */
-    if ((tmpbitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0)
-    	return 1;
+	/* allocate a tmpbitmap */
+	if ((tmpbitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0)
+		return 1;
 
 	liberatr_videoram = auto_malloc(Machine->drv->screen_width * Machine->drv->screen_height);
 

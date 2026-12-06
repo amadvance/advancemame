@@ -4085,8 +4085,8 @@ static UINT32 register_r(voodoo_state *v, offs_t offset)
             v->last_status_pc = pc;
             v->last_status_value = result;
         }
-        if (regnum == cmdFifoRdPtr)
-        	logit = FALSE;
+		if (regnum == cmdFifoRdPtr)
+			logit = FALSE;
 
 		if (logit)
 			logerror("VOODOO.%d.REG:%s read = %08X\n", v->index, v->regnames[regnum], result);

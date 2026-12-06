@@ -114,7 +114,7 @@ static  READ8_HANDLER( channelf_2102A_r )	/* SKR */
 		return port_read_with_latch(0xff,pdata);
 	} else
 		LOG(("rhA: r_w=%d\n",r2102.r_w));
-		return port_read_with_latch(0xff,latch[4]);
+	return port_read_with_latch(0xff,latch[4]);
 }
 
 static  READ8_HANDLER( channelf_2102B_r )  /* SKR */

@@ -161,7 +161,7 @@ static READ8_HANDLER (pio_port_c_r )
     if (cassette_input(image_from_devtype_and_index(IO_CASSETTE,0)) > 0.0038)
         data |= 0x20;       /* set the RDATA status */
 
-	if (ne556_out[0])
+    if (ne556_out[0])
         data |= 0x40;           /* set the 556OUT status */
 
     data |= readinputport(0);   /* get VBLANK in bit 7 */
